@@ -34,7 +34,15 @@ extern "C" {
 	#define SEEKFILESND_BEGIN		FILE_BEGIN
 	#define SEEKFILESND_CURRENT		FILE_CURRENT
 #else
-	#ifdef DREAMCAST
+	#if !defined(GAMECONSOLE)
+		/* PC in C-ANSI file mode: the exe's SND/sndfile.h values (its handle is a C runtime
+		   stream, the numbers stay the Win32 ones) */
+		#define OPENFILESND_READ		0x80000000UL
+		#define OPENFILESND_WRITE		0x40000000UL
+		#define OPENFILESND_FAILED		((tdhSndFile)(long)-1)
+		#define SEEKFILESND_BEGIN		0
+		#define SEEKFILESND_CURRENT		1
+	#elif defined(DREAMCAST)
 		#define OPENFILESND_READ		0
 		#define OPENFILESND_WRITE		0
 		#define OPENFILESND_FAILED		NULL

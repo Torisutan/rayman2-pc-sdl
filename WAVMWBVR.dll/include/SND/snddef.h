@@ -148,7 +148,9 @@
 #endif
 #endif
 
-#if !defined(GAMECONSOLE)  || defined(GENERIC)
+/* Win32 file API (CreateFile), unless the SDL backend or RAYMAN2_C_RUNTIME asks for the C runtime:
+   the same condition as the exe's SND/snddef.h, so a sound file handle means the same in both */
+#if (!defined(GAMECONSOLE)  || defined(GENERIC)) && !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
 #define FILE_MODE_C_WIN95
 #if (defined(_MSC_VER) && !defined(VISUAL))     || (defined(__WACTOMC__) && !defined(WATCOM))
 #pragma message("Macros definitions are not homogenious")

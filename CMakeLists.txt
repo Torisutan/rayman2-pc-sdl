@@ -205,7 +205,8 @@ if(R2_SND_LINKED)
     set_target_properties(${drv} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
     target_include_directories(${drv} PRIVATE ${dir}/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include)
     target_compile_definitions(${drv} PRIVATE VISUAL ${R2_SND_DISABLE} _CRT_SECURE_NO_WARNINGS
-      $<$<BOOL:${R2_USE_SDL}>:USE_SDL> $<$<BOOL:${R2_SND_MMX_ASM}>:OPTIMIZED_FOR_MMX_WITH_ASM>)
+      $<$<BOOL:${R2_USE_SDL}>:USE_SDL> $<$<BOOL:${R2_C_RUNTIME}>:RAYMAN2_C_RUNTIME>
+      $<$<BOOL:${R2_SND_MMX_ASM}>:OPTIMIZED_FOR_MMX_WITH_ASM>)
     target_compile_options(${drv} PRIVATE $<$<AND:$<COMPILE_LANGUAGE:C>,$<NOT:$<CONFIG:Debug>>>:/O2 /Gy>)
     if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
       target_compile_options(${drv} PRIVATE $<$<COMPILE_LANGUAGE:C>:
