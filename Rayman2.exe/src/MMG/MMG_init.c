@@ -952,8 +952,10 @@ L_cd_epi:;
 #endif /* RAYMAN2_NO_PROTECTION */
 void __cdecl MMG_fn_vInit(int bInitMMG)
 {
+#ifndef RAYMAN2_NO_PROTECTION   /* seed of the protection's LCG */
     LARGE_INTEGER qpc;
     BOOL qpcOk;
+#endif /* RAYMAN2_NO_PROTECTION */
     unsigned int uSeed;
     unsigned int *pTable;
     unsigned int i;
