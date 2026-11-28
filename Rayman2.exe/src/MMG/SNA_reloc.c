@@ -842,9 +842,9 @@ unsigned long  SNA_pc_g_ulUnitDenominator;    /* 0x005117C0 */
 unsigned long  SNA_pc_g_ulOffsetMul;          /* 0x005117BC */
 long           SNA_pc_g_lOffsetBase;          /* 0x00511754 */
 
+#ifndef RAYMAN2_NO_PROTECTION
 BOOL __stdcall SNA_pc_fn_bReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD dwToRead, LPDWORD lpRead, LPOVERLAPPED lpOverlapped);
 
-#ifndef RAYMAN2_NO_PROTECTION
 void __cdecl SNA_pc_vVerifyCdLevelsFile(void)
 {
     char           a_cPath[0x108];
@@ -973,11 +973,11 @@ void __cdecl SNA_pc_vVerifyCdLevelsFile(void)
 }
 #endif /* RAYMAN2_NO_PROTECTION */
 
+#ifndef RAYMAN2_NO_PROTECTION   /* Win32 calls through code-pool stubs, called only by the protection */
 /* 0x0044E750 */
 BOOL __stdcall SNA_pc_fn_bReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD dwToRead,
                                    LPDWORD lpRead, LPOVERLAPPED lpOverlapped)
 {
-#ifndef RAYMAN2_NO_PROTECTION   /* Win32 call through a code-pool stub */
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
     BOOL bResult;
@@ -994,9 +994,6 @@ BOOL __stdcall SNA_pc_fn_bReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD dwToRead
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
     return bResult;
-#else
-    return SNA_pc_M_bReadFile(hFile, lpBuffer, dwToRead, lpRead);   /* lpOverlapped: NULL */
-#endif /* RAYMAN2_NO_PROTECTION */
 }
 
 HANDLE __stdcall SNA_pc_fn_hCreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
@@ -1004,7 +1001,6 @@ HANDLE __stdcall SNA_pc_fn_hCreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess
                                         DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes,
                                         HANDLE hTemplateFile)
 {
-#ifndef RAYMAN2_NO_PROTECTION   /* Win32 call through a code-pool stub */
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
     HANDLE hResult;
@@ -1022,17 +1018,11 @@ HANDLE __stdcall SNA_pc_fn_hCreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
     return hResult;
-#else
-    /* the callers pass share 0, no security, no template */
-    return SNA_pc_M_hOpenFile(lpFileName, dwDesiredAccess, dwCreationDisposition,
-                              dwFlagsAndAttributes);
-#endif /* RAYMAN2_NO_PROTECTION */
 }
 
 DWORD __stdcall SNA_pc_fn_dwSetFilePointer(HANDLE hFile, LONG lDistanceToMove,
                                            PLONG lpDistanceToMoveHigh, DWORD dwMoveMethod)
 {
-#ifndef RAYMAN2_NO_PROTECTION   /* Win32 call through a code-pool stub */
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
     DWORD dwResult;
@@ -1049,10 +1039,8 @@ DWORD __stdcall SNA_pc_fn_dwSetFilePointer(HANDLE hFile, LONG lDistanceToMove,
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
     return dwResult;
-#else
-    return SNA_pc_M_ulSeekFile(hFile, lDistanceToMove, dwMoveMethod);   /* no high part: NULL */
-#endif /* RAYMAN2_NO_PROTECTION */
 }
+#endif /* RAYMAN2_NO_PROTECTION */
 
 void *SNA_pc_g_pOpenEmbeddedFrame1;   /* 0x00510DC4 */
 void *SNA_pc_g_pOpenEmbeddedFrame2;   /* 0x00510C04 */
