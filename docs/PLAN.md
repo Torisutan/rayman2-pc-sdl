@@ -993,7 +993,30 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `ogl_drv.c` without `LONG_PTR` (8a6cc81). Measured with the M60 edits: Linux GliGL3 54/54 files,
    0 errors in both passes (were 53 failing at `windows.h`); the Windows GL3 driver identical but
    the link timestamp.
-   Still open for Linux: the CMake Linux branch, then run time (paths with `\`, case).
+   **CMake Linux branch, 28.11.2026.** `cmake -S . -B build-linux -G Ninja --toolchain
+   tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release -DR2_USE_SDL=ON -DR2_SND_LINKED=ON
+   -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON` (WSL, gcc 15, CMake 4.2, Ninja); the configure stops with that
+   line when one of the four is missing (Linux has one configuration). The toolchain file sets
+   `-m32` and the i386 multiarch folder (SDL3's CMake package from `libsdl3-dev:i386`). In the
+   CMake files: `LINUX` for the exe, both sound drivers and GliGL3; `-include Linux_Precomp.h` for
+   the same; `LDR/Specif/U_script.c` and `GLI/GLI_linkdrv.c` in the exe; forwarders for the
+   drivers' backslash includes generated at configure time (`-idirafter`); `-std=gnu17`
+   (gcc 15 defaults to C23); `libm`. Windows-only parts under `WIN32`: `local.json`, the RC
+   language and icon, `/MAP /MANIFEST:NO`, the export list, the Win32 libraries,
+   `NO_STRICT`/`RAYMAN2_WINDOW_ICON`; MASM only with `R2_SND_MMX_ASM`. The optimisation flags
+   (`/O2 /Gy` or `-O2`) and the warning policy (clang, clang-cl, gcc) are one variable each. The
+   GliGL3 shader rule needed `VERBATIM` (the shell split `-DFILES=a;b`). `INLINE`: the original
+   engine's form for every compiler but CodeWarrior, `static __inline`, in the Linux branch of
+   `TMR/Specif/u_define.h` (included first through the prefix, so it wins over the decomp's
+   `#ifndef INLINE` / `__inline` in `MTH_fopt.h`, `MTH3D.h`).
+   Result: every file compiles; `libGliGL3vf.so` links (ELF i386, nothing undefined beyond libc
+   and SDL3). The exe link is short five names, the decomp's hand-written import slots
+   (`_imp__time`/`_imp__srand`/`_imp__rand` in `INO/INO.c`, `_imp__fread` in `IPT/IPT_Save.c`,
+   `_imp__exit` in `GLI/Init_Gli.c`); with those five supplied by a scratch object the exe links
+   (ELF i386 PIE), nothing else undefined. Ordered as calls by name (M62). Windows: same flags
+   (define order aside); suites = `base_modern` (MSVC, and `--gl3`) and `base_clang`, 5/5 each.
+   Still open for Linux: M62, then run time (paths with `\`, case, the GL module file name: the
+   module builds as `DLL/libGliGL3vf.so`, the loader asks for `dll/%s%s.dll`).
    Saves compile on Linux since the C runtime branch (66cf4a9); left for them is only where they
    live, the per-user folder of "User folder" (a feature, not a Linux blocker).
 
