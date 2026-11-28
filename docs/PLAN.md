@@ -1015,7 +1015,12 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `_imp__exit` in `GLI/Init_Gli.c`); with those five supplied by a scratch object the exe links
    (ELF i386 PIE), nothing else undefined. Ordered as calls by name (M62). Windows: same flags
    (define order aside); suites = `base_modern` (MSVC, and `--gl3`) and `base_clang`, 5/5 each.
-   Still open for Linux: M62, then run time (paths with `\`, case, the GL module file name: the
+   M62 done by the decomp (R44, public 975a012, merged 6c4eda5): VC5 refuses a `dllimport`
+   redeclaration after the C headers, so on `WIN32` each name is a macro onto its slot and the code
+   calls the C names (also `pc_winmain.c`'s ubi.ini block); objects identical. **The Linux exe
+   links** (ELF i386 PIE, nothing undefined beyond libc and SDL3); suites on the merge =
+   `base_modern` (MSVC and `--gl3`). Python is needed only on Windows (the icon).
+   Still open for Linux: run time (paths with `\`, case, the GL module file name: the
    module builds as `DLL/libGliGL3vf.so`, the loader asks for `dll/%s%s.dll`).
    Saves compile on Linux since the C runtime branch (66cf4a9); left for them is only where they
    live, the per-user folder of "User folder" (a feature, not a Linux blocker).
