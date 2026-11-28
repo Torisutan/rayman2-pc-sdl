@@ -863,17 +863,26 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    compiles the new branches); Linux pass 1 43 -> 37 sites, pass 2 28 -> 26 files, 232 -> 220
    sites. Seen on the way: `build-clang` fails at HEAD in `ERM/CpaError.c` (`SAI/SAI.h`:
    conflicting types for `SAI_fn_p_vGetTableValuePointerOf`), not caused by this step.
-   **`windows.h` includes, ordered 28.11.2026.** After M41 (merged 77947c8) Linux pass 1 is 126 of
-   222 exe files, 36 sites (27 fatal `windows.h`), pass 2 23 files, 100 sites. The original engine
-   includes `windows.h` in few places, each fenced (`CpaError.c`, `CpaMmg.c` `#ifdef WIN32`,
-   `SND/snddef.h`, `SND/sndfile.h`, `PIC.h`); other files get the Win32 names through those module
-   headers. Ordered from the decomp (M43, byte-neutral, together with its rehoming of functions
-   into their proper files): the original's places and fences, includes the original lacks
-   dropped where objects stay identical. Fence as the original, `#ifdef WIN32` (user, 28.11.2026:
-   original engine style): M44 asks the decomp to put `/D WIN32` on the VC5 command line as the original's PC
-   projects do (byte-neutral or reported back). Once that holds, the "Win32 stays the `#else`"
-   rule for upstream files can be revisited: `WIN32` then means Windows in every build. Fork side of the rest list after that:
-   backslash includes, `snd_pc.h` forward declaration, the SND fences, CRT forms.
+   **`windows.h` includes, done 28.11.2026.** After M41 (merged 77947c8) Linux pass 1 was 126 of
+   222 exe files, 36 sites (27 fatal `windows.h`). The original engine includes `windows.h` in few
+   places, each fenced (`CpaError.c`, `CpaMmg.c` `#ifdef WIN32`, `SND/snddef.h`, `SND/sndfile.h`
+   under `FILE_MODE_C_WIN95`, `PIC.h`); other files get the Win32 names through those module
+   headers. Done by the decomp (orders M43 + M44, R33, private 1b10085e, merged 48d1a13), in the
+   original's form (user, 28.11.2026: original engine style):
+   - `/D WIN32` on every VC5 compile (exe, three drivers), as the original's PC projects;
+     byte-neutral (VC5's `ole2.h` defines `WIN32` only when unset);
+   - `#ifdef WIN32` around `windows.h` at the original's places; ~20 includes the original lacks
+     dropped (objects identical), the rest kept under `#ifdef WIN32` where dropping changed an
+     object or broke the compile;
+   - merge: the original's `FILE_MODE_C_WIN95` line, new in the exe's `SND/snddef.h`, carries the
+     fork's `!USE_SDL && !RAYMAN2_C_RUNTIME` (the fork's separate block is gone).
+   `WIN32` now means Windows in every build, so the "Win32 stays the `#else`" rule for upstream
+   files can be revisited. Measured: suites = `base_modern` (SDL) and `base_vc5` (VC5 with
+   `/D WIN32`); Linux pass 1 exe 126 -> 52 of 222 files fail. Left fatal: the SND fence
+   (`snddef.h`'s `windows.h` holds on Linux), `app/regress.h`, `GLI_fastload.c`, `io.h`, `direct.h`,
+   `tlhelp32.h`, `intrin.h`; drivers: `SNDinc.h` backslash include, GliDX6vf headers. Fork side of
+   the rest list after that: SND fences, CRT headers and forms, backslash includes, `snd_pc.h`
+   forward declaration.
 
 **Platform macros (decided 2026-11-24).** Modelled on the original engine's three kinds: target
 macros named after the platform (`U64`, `NITRO`, `WIN32`), a group macro derived from them
