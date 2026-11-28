@@ -63,12 +63,27 @@ set(R2_GL3_SOURCES
   ${R2_GL3_DX6}/texture/GLI_vSelectPixelFormatForTexture.c
   ${R2_GL3_DX6}/texture/GLI_vTextureLoadError.c)
 
-add_library(GliGL3vf SHARED ${R2_GL3_SOURCES})
+# The shaders (shaders/, without #version: shared by the GL drivers) as string literals in a
+# generated header, rebuilt when a shader file changes
+set(R2_GL3_SHADERS
+  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_TLVertex.vert
+  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_TLVertex.frag)
+set(R2_GL3_SHADER_H ${CMAKE_CURRENT_BINARY_DIR}/gen/GliGL3vf/GLI_Shaders.h)
+add_custom_command(OUTPUT ${R2_GL3_SHADER_H}
+  COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_GL3_SHADER_H}"
+          "-DNAMES=gs_szTLVertexShader$<SEMICOLON>gs_szTLFragmentShader"
+          "-DFILES=$<JOIN:${R2_GL3_SHADERS},$<SEMICOLON>>"
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake
+  DEPENDS ${R2_GL3_SHADERS} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake
+  COMMENT "GliGL3vf: shaders")
+
+add_library(GliGL3vf SHARED ${R2_GL3_SOURCES} ${R2_GL3_SHADER_H})
 set_target_properties(GliGL3vf PROPERTIES
   MSVC_RUNTIME_LIBRARY MultiThreadedDLL
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>/DLL)
 target_include_directories(GliGL3vf PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
+  ${CMAKE_CURRENT_BINARY_DIR}/gen
   ${CMAKE_SOURCE_DIR}/GliDX6vf.dll/include
   ${CMAKE_SOURCE_DIR}/Rayman2.exe/include)
 target_compile_definitions(GliGL3vf PRIVATE USE_GLI_GL USE_SDL inline=__inline)

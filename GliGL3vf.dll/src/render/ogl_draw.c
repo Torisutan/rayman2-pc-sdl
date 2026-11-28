@@ -67,67 +67,11 @@ static GLint gs_iUFogColor;
 static float gs_xScreenWidth = 640.0f;
 static float gs_xScreenHeight = 480.0f;
 
-/* Vertex shader: screen coordinates back to clip space. Direct3D 6 puts pixel centres on
-   integer coordinates, GL half a pixel further; w = 1 / rhw keeps texturing and fog
-   perspective-correct; the depth keeps Direct3D's [0, 1] meaning (cleared to 0, GEQUAL). */
-static const char gs_szVertexShader[] =
-    "#version 330 core\n"
-    "in vec4 a_Position;\n"
-    "in vec4 a_Color;\n"
-    "in vec4 a_Specular;\n"
-    "in vec2 a_UV;\n"
-    "uniform vec2 u_ScreenSize;\n"
-    "out vec4 v_Color;\n"
-    "out vec2 v_UV;\n"
-    "out float v_Fog;\n"
-    "void main()\n"
-    "{\n"
-    "    float w = 1.0 / a_Position.w;\n"
-    "    vec2 ndc = vec2((a_Position.x + 0.5) / u_ScreenSize.x * 2.0 - 1.0,\n"
-    "                    1.0 - (a_Position.y + 0.5) / u_ScreenSize.y * 2.0);\n"
-    "    gl_Position = vec4(ndc * w, (a_Position.z * 2.0 - 1.0) * w, w);\n"
-    "    v_Color = a_Color.zyxw;\n"
-    "    v_UV = a_UV;\n"
-    "    v_Fog = a_Specular.w;\n"
-    "}\n";
+/* The shaders (GliGL3vf.dll/shaders, shared by the GL drivers): gs_szTLVertexShader,
+   gs_szTLFragmentShader, without #version: this driver passes its own first */
+#include "GliGL3vf/GLI_Shaders.h"
 
-/* Fragment shader: texture stage 0, alpha test, colour key and fog of the Direct3D 6
-   device. Without a texture the texture argument reads white, as on the device. */
-static const char gs_szFragmentShader[] =
-    "#version 330 core\n"
-    "in vec4 v_Color;\n"
-    "in vec2 v_UV;\n"
-    "in float v_Fog;\n"
-    "uniform sampler2D u_Texture;\n"
-    "uniform int u_HasTexture;\n"
-    "uniform int u_AlphaFormat;\n"
-    "uniform int u_ColorOp;\n"
-    "uniform int u_AlphaOp;\n"
-    "uniform int u_ColorKey;\n"
-    "uniform int u_AlphaTest;\n"
-    "uniform float u_AlphaRef;\n"
-    "uniform int u_Fog;\n"
-    "uniform vec4 u_FogColor;\n"
-    "out vec4 o_Color;\n"
-    "void main()\n"
-    "{\n"
-    "    vec4 t = vec4(1.0);\n"
-    "    vec4 c;\n"
-    "    if (u_HasTexture != 0) {\n"
-    "        t = texture(u_Texture, v_UV);\n"
-    "        if (u_ColorKey != 0 && t.a < 0.5 / 255.0) discard;\n"
-    "        if (u_AlphaFormat == 0) t.a = 1.0;\n"
-    "    }\n"
-    "    if (u_ColorOp == 2) c.rgb = t.rgb;\n"
-    "    else if (u_ColorOp == 4) c.rgb = t.rgb * v_Color.rgb;\n"
-    "    else c.rgb = v_Color.rgb;\n"
-    "    if (u_AlphaOp == 2) c.a = t.a;\n"
-    "    else if (u_AlphaOp == 4) c.a = t.a * v_Color.a;\n"
-    "    else c.a = v_Color.a;\n"
-    "    if (u_AlphaTest != 0 && c.a < u_AlphaRef) discard;\n"
-    "    if (u_Fog != 0) c.rgb = mix(u_FogColor.rgb, c.rgb, v_Fog);\n"
-    "    o_Color = c;\n"
-    "}\n";
+static const char gs_szGLSLVersion[] = "#version 330 core\n";
 
 /*
  ----------------------------------------------------------------------------------------
@@ -149,12 +93,15 @@ static long fn_bLoadGLFunctions(void)
 
 static GLuint fn_uiCompileShader(GLenum eType, const char *szSource)
 {
+    const char *a_szSource[2];
     GLuint uiShader;
     GLint iStatus = 0;
     char szLog[512];
 
     uiShader = M_GL(CreateShader)(eType);
-    M_GL(ShaderSource)(uiShader, 1, &szSource, NULL);
+    a_szSource[0] = gs_szGLSLVersion;
+    a_szSource[1] = szSource;
+    M_GL(ShaderSource)(uiShader, 2, a_szSource, NULL);
     M_GL(CompileShader)(uiShader);
     M_GL(GetShaderiv)(uiShader, GL_COMPILE_STATUS, &iStatus);
     if ( !iStatus )
@@ -184,8 +131,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
         return 0;
     }
 
-    uiVertex = fn_uiCompileShader(GL_VERTEX_SHADER, gs_szVertexShader);
-    uiFragment = fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szFragmentShader);
+    uiVertex = fn_uiCompileShader(GL_VERTEX_SHADER, gs_szTLVertexShader);
+    uiFragment = fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szTLFragmentShader);
     if ( uiVertex == 0 || uiFragment == 0 )
     {
         return 0;
