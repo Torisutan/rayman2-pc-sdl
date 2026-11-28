@@ -1,8 +1,10 @@
 #pragma once
 
+#if defined(WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <objbase.h>
+#endif
 
 #include "GLI/GLI_BigGlobals.h"
 
@@ -37,11 +39,12 @@ typedef struct GLI_IDirect3DDevice3 GLI_IDirect3DDevice3;
 typedef struct GLI_IDirect3DViewport3 GLI_IDirect3DViewport3;
 
 typedef int (__cdecl *GLI_CommonFunction)();
-typedef void (__cdecl *GLI_TimerGetCounterFunction)(short timerType, LARGE_INTEGER *counter);
+typedef void (__cdecl *GLI_TimerGetCounterFunction)(short timerType, void *counter);
 typedef unsigned long (__cdecl *GLI_TimerTickPerSecondFunction)(short timerType);
 typedef void *(__cdecl *GLI_GetDefinedPixelFormatFunction)(long formatIndex);
 typedef long (__cdecl *GLI_AddDefinedPixelFormatFunction)(void *pixelFormat);
 
+#if defined(WIN32)
 typedef struct GLI_IUnknownVtbl {
     HRESULT (STDMETHODCALLTYPE *QueryInterface)(void *self, const GUID *riid, void **ppvObj);
     ULONG (STDMETHODCALLTYPE *AddRef)(void *self);
@@ -249,6 +252,7 @@ extern GLI_IDirectDrawSurface4 *GLI_g_pPrimarySurface;
 extern GLI_IDirectDrawSurface4 *GLI_g_pBackBufferSurface;
 extern GLI_IDirectDrawSurface4 *GLI_g_pZBufferSurface;
 extern GLI_DDCAPS_DX6 GLI_g_HalCaps;
+#endif
 extern BOOL GLI_g_IsFullscreen;
 extern BOOL GLI_g_ActivateGliFlag;
 extern LONG GLI_g_SavedWidth;

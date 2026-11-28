@@ -5,7 +5,9 @@
 
 #define GLI_TEXTURE_ERROR_NAME_OFFSET 0x46
 
+#if defined(WIN32)
 typedef ULONG (STDMETHODCALLTYPE *GLI_RawReleaseFunction)(void *self);
+#endif
 
 void __cdecl GLI_vTextureLoadError(void *textureRecord, unsigned int hr, char const *errorString)
 {
@@ -15,6 +17,7 @@ void __cdecl GLI_vTextureLoadError(void *textureRecord, unsigned int hr, char co
     sprintf(message, "texture.c :%s : %X -> ", errorString, hr);
     GLI_g_ErmPrintMessage(message, (unsigned char *)textureRecord + GLI_TEXTURE_ERROR_NAME_OFFSET);
 
+#if defined(WIN32)
     if (GLI_g_pTexTempTexture != NULL) {
         do {
             releaseResult = (int)((GLI_RawReleaseFunction)(*(void ***)GLI_g_pTexTempTexture)[2])(GLI_g_pTexTempTexture);
@@ -34,4 +37,5 @@ void __cdecl GLI_vTextureLoadError(void *textureRecord, unsigned int hr, char co
             ((GLI_RawReleaseFunction)(*(void ***)GLI_g_pTexDestSurface)[2])(GLI_g_pTexDestSurface);
         }
     }
+#endif
 }

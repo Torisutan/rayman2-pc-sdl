@@ -1,5 +1,6 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 
+#if defined(WIN32)
 GUID GLI_g_DirectDrawGuid = {0};
 GUID GLI_g_DeviceGuid = {0};
 GLI_IDirectDraw *GLI_g_pDirectDraw = NULL;
@@ -11,6 +12,7 @@ GLI_IDirectDrawSurface4 *GLI_g_pPrimarySurface = NULL;
 GLI_IDirectDrawSurface4 *GLI_g_pBackBufferSurface = NULL;
 GLI_IDirectDrawSurface4 *GLI_g_pZBufferSurface = NULL;
 GLI_DDCAPS_DX6 GLI_g_HalCaps;
+#endif
 /* 0x1000DF44 */
 BOOL GLI_g_IsFullscreen = TRUE;
 BOOL GLI_g_ActivateGliFlag = TRUE;

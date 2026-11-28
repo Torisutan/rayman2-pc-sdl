@@ -1,5 +1,6 @@
 #pragma once
 
+#if defined(WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <objbase.h>
@@ -7,6 +8,7 @@
 #if defined(_MSC_VER) && _MSC_VER < 1200
 typedef HANDLE HMONITOR;
 typedef long LONG_PTR;
+#endif
 #endif
 
 #ifdef __cplusplus
@@ -74,10 +76,14 @@ void __cdecl GLI_SetBeginSceneOpaqueTextureState(void);
 void __cdecl GLI_EnsureZWriteEnabled(void);
 void __cdecl GLI_DisableZWriteIfEnabled(void);
 
+#if defined(WIN32)
 HRESULT __cdecl GLI_QueryAvailableVidMem(void *directDraw4, DWORD caps, DWORD *total, DWORD *freeBytes); /* 0x10007360 */
+#endif
 void __cdecl GLI_vSortValuesAscending(unsigned int *values, int count);                                 /* 0x100073a0 */
+#if defined(WIN32)
 HRESULT __cdecl GLI_ReadDirectDrawCaps(void *gliCaps, DWORD capsSelector, void *directDraw4);            /* 0x100073e0 */
 HRESULT __cdecl GLI_ReadDeviceCaps(void *gliCaps, void *directDraw4, void *deviceDesc);                  /* 0x10007630 */
+#endif
 unsigned int __cdecl GLI_lDeviceUsesVideoMemory(void);                                                   /* 0x10008590 */
 unsigned int __cdecl GLI_ulGetDeviceDescFlags(void);                                                     /* 0x100085a0 */
 void *__cdecl GLI_pGetDeviceDesc(void);                                                                  /* 0x100085b0 */
@@ -102,7 +108,9 @@ void __cdecl GLI_vAnalyzeColorMask(unsigned int mask, int *shiftOut, int *adjust
 void __cdecl GLI_vSelectPixelFormatForTexture(unsigned int textureFlags, void *pixelFormat);           /* 0x10009d60 */
 unsigned long __cdecl GLI_ulGetTextureSurfaceCaps(void *texture, int textureMode, int allowNonLocal);  /* 0x10009e10 */
 int __cdecl GLI_lApplyTextureColorKey(void *texture, void *surface);                                   /* 0x10009fc0 */
+#if defined(WIN32)
 HRESULT CALLBACK GLI_EnumZBufferFormatsCallback(void *pixelFormat, void *context);
+#endif
 
 /* 0x1000d3f8 */
 typedef struct GLI_tdstDllInfo_

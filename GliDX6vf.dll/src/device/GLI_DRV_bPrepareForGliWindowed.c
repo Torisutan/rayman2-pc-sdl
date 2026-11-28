@@ -3,7 +3,7 @@
 
 __declspec(dllexport) long __cdecl GLI_DRV_bPrepareForGliWindowed(HWND hwnd)
 {
-    HRESULT result;
+    int result;
 
     if (GLI_g_IsGliInit() == 0) {
         return 0;
