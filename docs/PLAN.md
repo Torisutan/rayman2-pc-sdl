@@ -1020,8 +1020,15 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    calls the C names (also `pc_winmain.c`'s ubi.ini block); objects identical. **The Linux exe
    links** (ELF i386 PIE, nothing undefined beyond libc and SDL3); suites on the merge =
    `base_modern` (MSVC and `--gl3`). Python is needed only on Windows (the icon).
-   Still open for Linux: run time (paths with `\`, case, the GL module file name: the
-   module builds as `DLL/libGliGL3vf.so`, the loader asks for `dll/%s%s.dll`).
+   **GL3 module loads on Linux, 29.11.2026** (fd301df): `GLI_fn_hLoadDriver`'s `LINUX` branch
+   swaps the engine's `.dll` for `.so`, the module builds without the `lib` prefix, and its
+   `DllMain` work (`GLI_vInitDllInfo`) runs from a load-time constructor (without it the name check
+   fails: "Graphics Dll not found"). First boot (WSLg, retail data in an ext4 sandbox) gets past
+   `GAM_pc_fn_vLoadGliDll` and stops at `GAM_pc_fn_vOpenDsbFile` ("Please insert the CD":
+   `Data\Game.dsb`).
+   Still open for Linux: run time: data paths with `\` (about 100 OS file call sites: `fopen` 37,
+   profile strings 48, `_findfirst` 14, ...), case (`dll/` vs the install's `DLL/`), and where
+   `ubi.ini` and saves live (the per-user folder of "User folder"; on Linux the XDG folders).
    Saves compile on Linux since the C runtime branch (66cf4a9); left for them is only where they
    live, the per-user folder of "User folder" (a feature, not a Linux blocker).
 
