@@ -9,6 +9,7 @@
 
 #include "TMR/Specif/u_define.h"
 #include "LDR/Specif/u_types.h"
+#include "LDR/Specif/u_script.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

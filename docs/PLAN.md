@@ -912,6 +912,23 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    backslash spellings (as `linux_check.py` pass 2). Measured: builds clean, suites = base, 5/5
    each; Linux pass 1 exe 24 of 222 files fail, 105 sites, no fatal header left (more sites:
    the headers no longer stop files); WAVMWBVR pass 2 0 errors.
+   **CRT names, done 28.11.2026** (fork side of M46 item 1): `LDR/Specif/u_script.h`, reached
+   through `cpa_std.h`'s `LINUX` branch beside `u_types.h` (the original's console `Ultra.h`
+   includes its `u_script.h` the same way). As the original's console headers: a name the C
+   library has is a macro onto it (`u_string.h`: `strnicmp`), so `_stricmp`, `_strnicmp`,
+   `_access`, `_chdir`, `_getcwd`, `_rmdir`, `_unlink`, and `_alloca` (object-like onto
+   `__builtin_alloca`: `GAM/GamOpt.c` declares `_alloca` itself); a name it lacks is declared
+   there (`u_script.h`: `_strupr`) and implemented in the Linux-only `LDR/Specif/U_script.c`:
+   `_itoa` (sign only in base 10), `_strupr`, `_mkdir`, `_snprintf` (-1 on truncation, as the
+   Microsoft runtime; the cut text keeps its terminator). Left for step 4 (module seams):
+   `_open`/`_close`/`_filelength`/`_stat`/`_chmod` and `_findfirst` & co (`FIL/File.c`,
+   `GAM/GamOpt.c`, with their `_S_*`/`_A_*` constants). The backslash includes
+   (`SND\snddef.h`, `SND\sndhandl.h`) get forwarders the Linux build generates (no such file name
+   on Windows, so not committed; `linux_check.py` pass 1 writes them, the CMake Linux branch will).
+   Measured: Windows builds include none of it (`LINUX` unset, `U_script.c` not in `tu.json`);
+   Linux pass 1 exe 24 of 223 files, 105 sites (unchanged, `U_script.c` clean), sound drivers now
+   stop at `windows.h` in `WAVMWBVR` `SND/sndfile.h` (the `FILE_MODE_C_WIN95` open below); pass 2
+   23 files, 100 sites (unchanged), the names above gone from its implicit declarations.
    **Open:** the drivers' `FILE_MODE_C_WIN95` (`WAVMWBVR` `snddef.h`, `!GAMECONSOLE || GENERIC`)
    still holds on Linux. Its file branch is `HANDLE` with the Win32 values, which the exe's C
    runtime branch keeps on purpose (`SND/sndfile.h`: a driver tests a failed open against
