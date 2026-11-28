@@ -180,9 +180,11 @@ SndBool	SND_pc_fn_bCheckVersionResourceADPCM(tdstBlockResourceDisk *disk);
 long	SND_pc_fn_lGetNbVoiceWishedADPCM(void);
 SndBool	SND_pc_fn_bSetResourceStaticVolumeADPCM(tduRefRes res,unsigned char ucVolume);
 
+#if defined(_DLL_COMPILATION_MODE)
 void SND_DllInitEntryPoints_StaticFunctions(HMODULE hModule);
 void SND_pc_DllInitEntryPoints_SxdFunctions(HMODULE hModule);
 extern HMODULE SND_pc_hWavModule;
+#endif
 
 void SND_CALL SND_fn_vParam3Dto2D(SoundParam *par3D,SampleParam *par2D);
 long SND_CALL SND_fn_lCreateNewBufferExSxd(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,long user_id);

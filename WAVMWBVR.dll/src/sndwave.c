@@ -11,7 +11,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#if !defined(LINUX)
 #include <process.h>
+#endif
 
 #define SND_pc_C_NbVoices 64
 

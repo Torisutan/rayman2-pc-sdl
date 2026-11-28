@@ -88,7 +88,7 @@ long SND_pc_fn_lOpenStreamADPCM(char *szFileName,SND_pc_tdstVoiceADPCM *p_stVoic
 
 	SND_fn_vResolveFileName(szFileName,szPath);
 	p_stVoice->hFile = SND_fn_hOpenFileReadSnd(szPath);
-	if (p_stVoice->hFile == INVALID_HANDLE_VALUE)
+	if (p_stVoice->hFile == OPENFILESND_FAILED)
 	{
 		SND_fn_vDisplayError(E_uwSndCannotOpenFile,szPath);
 		lErr = 0xD;
@@ -115,10 +115,10 @@ long SND_pc_fn_lOpenStreamADPCM(char *szFileName,SND_pc_tdstVoiceADPCM *p_stVoic
 
 long SND_pc_fn_lCloseStreamADPCM(SND_pc_tdstVoiceADPCM *p_stVoice)
 {
-	if (p_stVoice->hFile != INVALID_HANDLE_VALUE)
+	if (p_stVoice->hFile != OPENFILESND_FAILED)
 	{
 		SND_fn_vCloseFileSnd(p_stVoice->hFile);
-		p_stVoice->hFile = INVALID_HANDLE_VALUE;
+		p_stVoice->hFile = OPENFILESND_FAILED;
 		return 0;
 	}
 	return 1;
@@ -760,7 +760,7 @@ long FUN_10001fc0(SND_pc_tdstVoiceADPCM *p_stVoice,SND_pc_tdstVoiceADPCM **pp_st
 	p_stVoice->bEnded = FALSE;
 	p_stVoice->bActive = TRUE;
 	p_stVoice->pp_stHandle = pp_stHandle;
-	p_stVoice->hFile = INVALID_HANDLE_VALUE;
+	p_stVoice->hFile = OPENFILESND_FAILED;
 	p_stVoice->wNbChannels = p_stRes->uRes.stSample.uwNbChannels;
 	p_stVoice->uwFreq = (*pp_stHandle)->uwFreq;
 	p_stVoice->p_stRes = p_stRes;
