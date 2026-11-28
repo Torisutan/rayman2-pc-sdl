@@ -5,9 +5,11 @@
 #define GAMECONSOLE
 #endif
 
-#if (!defined(GAMECONSOLE))  || defined(WIN32) || defined(WIN95)
+#if defined(LINUX)
+/* not a console, no Win32: the types come from LDR/Specif/u_types.h (cpa_std.h) */
+#elif (!defined(GAMECONSOLE))  || defined(WIN32) || defined(WIN95)
 #include <windows.h>
-#endif
+#endif /* LINUX */
 
 #if !defined(GAMECONSOLE)
 #include <stdio.h>
@@ -238,7 +240,9 @@ typedef struct _SND_tdstInitStruct
 
 } SND_tdstInitStruct;
 
-#if !defined(GAMECONSOLE) || defined(WIN95) || defined(WIN32)
+#if defined(LINUX)
+#define SND_CALL
+#elif !defined(GAMECONSOLE) || defined(WIN95) || defined(WIN32)
 
 #define SND_CALL WINAPI
 #else

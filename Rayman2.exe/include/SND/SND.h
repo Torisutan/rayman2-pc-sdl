@@ -5,7 +5,9 @@
 #endif
 
 #ifndef SND_CALL
-#if !defined(GAMECONSOLE) || defined(WIN95) || defined(WIN32)
+#if defined(LINUX)
+#define SND_CALL
+#elif !defined(GAMECONSOLE) || defined(WIN95) || defined(WIN32)
 #define SND_CALL WINAPI
 #else
 #define SND_CALL
