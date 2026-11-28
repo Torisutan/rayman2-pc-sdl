@@ -934,6 +934,34 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    runtime branch keeps on purpose (`SND/sndfile.h`: a driver tests a failed open against
    `INVALID_HANDLE_VALUE`); the drivers' other branches (`long`, values 1..5) would not match the
    exe. Decide with the module seams (step 4).
+   **Module seams (step 4), GLI driver binding, done 28.11.2026.** The original's console GLI has
+   no driver modules (linked driver, no handle); its SND names `HMODULE` only under
+   `_DLL_COMPILATION_MODE` (PC). Handle names per module as `GLD_tdhDevice`, in the macro form of
+   the original's `SND/sndfile.h` (`#define tdhSndFile HANDLE`): `GLI_tdhDriver` /
+   `GLI_tdpfnDriverProc`. Decomp (M50/R36, public 0ad37a9): `GLI/GLI_pc.h` Win32 branch
+   `HMODULE`/`FARPROC` (typedefs changed `Init_Gli.obj`, macros do not), `Init_Gli.c` uses the
+   names. Fork (ba4fab8 + merge): `GLI_pc.h` fork branch `USE_GLI_DX6 || LINUX` ->
+   `GLI/GLI_linkdrv.[ch]`: `WIN32` `HMODULE`/`FARPROC` (`LoadLibraryA`/`GetProcAddress` fallback),
+   `LINUX` `SDL_SharedObject *`/`SDL_FunctionPointer` (`SDL_LoadObject`/`SDL_LoadFunction`, 6f);
+   the linked-in table stays `USE_GLI_DX6`. Measured: suites = `base_modern` (SDL, and `--gl3`
+   through the module fallback), Linux pass 1 exe 92 -> 60 sites (`Init_Gli.c`, `sdl_main.c`
+   clean). Open for run time: the module file name on Linux (`GLI_fnv_SetDllFileName` builds
+   `dll/%s%s.dll`).
+   Same day, from the decomp (M51/R37, M52/R38, public e531994, merged 720cbe5, byte-neutral):
+   declarations gcc rejects made to agree (`Basic.c` vs `SAI.h`, which also unblocks
+   `build-clang`; `Dynam.c`; `Operator.c` as the original's prototypes; `WPG_fn_lGetArcCapabilities`
+   declared in `WPgraphe.c`, in `WPgraphe.h` it changed 6 objects); the Win32 window backend
+   prototypes and `timeGetTime` under `#ifndef USE_SDL` as their definitions; `CPA_FREE` without
+   `(HGLOBAL)` as the original; `main.c` a `LINUX` `main` beside `WinMain` (the original's
+   per-platform entry, as `NitroMain`). Fork (f1a9b69): `SNA_reloc.c`'s three Win32 file wrappers,
+   called only by the protection, under `RAYMAN2_NO_PROTECTION`; `LDR/Specif/u_script.h` maps
+   `_stat` (structure and call, object-like) for `FIL/File.c`; `app/regress.c` sizes its
+   environment buffer with its own `REGRESS_C_lMaxPath` instead of `MAX_PATH`. Measured: suites =
+   `base_modern` (SDL and `--gl3`), `base_vc5`, `base_clang` (5/5 each; `build-clang` builds again);
+   Linux pass 1 exe 18 -> 2 of 223 files fail, 92 -> 29 sites; left: saves (`GamOpt.c` 25),
+   `INO/dinput_dx6.h` 4 (DirectInput slot table shared with the device layer).
+   Saves (`GAM/GamOpt.c`: `Find*FileA`, `_findfirst` & co., 25 sites) wait for their own design
+   with "User folder" (the original's console saves have no PC counterpart).
 
 **Platform macros (decided 2026-11-24).** Modelled on the original engine's three kinds: target
 macros named after the platform (`U64`, `NITRO`, `WIN32`), a group macro derived from them
@@ -979,9 +1007,9 @@ its condition.
   `ReleaseSemaphore` declaration now in the Win32 `#else`), the MMG lock (`CpaMmg.h`,
   `MMG_alloc.h`), `Erm_fn_iMessageBox` (`ERM/CpaError.c` -> `ERM/sdl_erm.c`). Fork files: the Win32 calls of `sdl_main.c` fenced `WIN32` (single-instance
   mutex, `SetErrorMode`, the Windows-folder `ubi.ini`; other targets take the game folder until
-  "User folder"); `GLI_linkdrv.[ch]` stay Win32 as a whole (Direct3D 6 only exists there): the
-  `WIN32` fence for the DLL fallback and neutral handle types come with the second linked-in
-  driver (`USE_GLI_GL`), not before. Fork `#endif`s name their condition; file-local macros
+  "User folder"); `GLI_linkdrv.[ch]` serve `USE_GLI_DX6` and `LINUX` (28.11.2026): the
+  DLL fallback per platform (`WIN32` / `LINUX` SDL) and the handle names `GLI_tdhDriver` /
+  `GLI_tdpfnDriverProc`; Direct3D 6 stays Win32. Fork `#endif`s name their condition; file-local macros
   carry the module prefix (`SNA_M_bIsNoFile`, `GLI_M_LinkedProc`), as the original's
   `<MOD>_M_*` (d0703c0, f02ea3e).
 - Backend function names (decided 25.11.2026, as the original engine: its file functions are
@@ -1022,7 +1050,7 @@ the game's binaries; sound left to Sound, below):
 | FIL ini | **done** (cf740d7, 6d31e2b): C runtime branch in `FIL/FIL_pc.h` without `FILE_MODE_C_WIN95` -> `FIL/FIL_ini.c` (`FIL_fn_*`) | `GAM_init.c`, `GLI/Init_Gli_helpers.c`, `SND/SND.c` | `FIL_pc_M_ulGetProfileString`, `FIL_pc_M_bWriteProfileString` | fork |
 | GAM draw lock | **done** (f12d3b2): empty `USE_SDL` branch in `GAM/GAM_pc_DrawLock.h` and in `GAM_GameEng.c`'s copy (an include there changes a function's bytes); the driver gets NULL | `GLD.c`, `Basic.c`, `GAM_GameEng.c`, `ToolCam.c`, `Texture.c`, `ui_state.c` | `GAM_pc_M_ulWaitDrawSemaphore`, `GAM_pc_M_bReleaseDrawSemaphore`; **empty** with one engine thread: the original's console build has no draw lock (`fn_hGetDrawSemaphore` returns 0) | fork |
 | TMR tick count | **done** (edf95ba): `GetTickCount` declared and defined in `TMR/sdl_timer.[ch]` only `#ifndef WIN32` | `RND.c`, `GLI_fastload.c` | **none**: the original's console timer code declares its own `GetTickCount(void)`; on Windows the system's serves | original engine |
-| GLI driver binding | **done** (109cdcf): `USE_GLI_DX6` branch in `GLI/GLI_pc.h` -> `GLI/GLI_linkdrv.c` (`GLI_fn_*`; linked-in drivers, DLL fallback), Win32 `#else` | `GLI_fnl_InitDll` | `GLI_pc_M_hLoadDriver`, `GLI_pc_M_pfnGetDriverProc` | fork |
+| GLI driver binding | **done** (109cdcf; `LINUX` 28.11.2026): `USE_GLI_DX6 \|\| LINUX` branch in `GLI/GLI_pc.h` -> `GLI/GLI_linkdrv.c` (`GLI_fn_*`; linked-in drivers, module fallback `LoadLibraryA` / `SDL_LoadObject`; types `GLI_tdhDriver`, `GLI_tdpfnDriverProc`), Win32 `#else` | `GLI_fnl_InitDll` | `GLI_pc_M_hLoadDriver`, `GLI_pc_M_pfnGetDriverProc` | fork |
 | GLI window handle | **done** (7cc0a2a, e4d0867): `HWND` on every target, GLD's window fields `HWND` | `GLD.c`, `Init_Gli.c`, `pc_winmain.c`, `sdl_main.c` | `HWND`, declared by a non-Windows target's types header | original engine (console types headers) |
 | GLI fatal exit | **done** (8225e50): the engine-thread path is the `#else` of a `USE_SDL` fence (no engine thread there), only `GLI_RT_exit(-2)` left | `GLI_FatalExitOrSleep`, path taken only with an engine thread | none | original engine (consoles: no engine thread) |
 | GLD thread id | **done** (5f1b3da): `MMG_pc_M_ulGetCurrentThreadId()` at the 8 `GLD.c` sites (from the decomp); `USE_SDL` branch in `MMG/MMG_pubaccess.h` -> `MMG_fn_ulGetCurrentThreadId` (`MMG/sdl_mmg.c`, `SDL_GetCurrentThreadID`), Win32 `#else`. The real id, not channel 0 as on the original's consoles: the sound code still asks with `GetCurrentThreadId` and must get the same channel | MMG channel of the calling thread (`Mmg_fn_ucGiveChannelId`) | `MMG_pc_M_ulGetCurrentThreadId` | decomp, original engine style |
