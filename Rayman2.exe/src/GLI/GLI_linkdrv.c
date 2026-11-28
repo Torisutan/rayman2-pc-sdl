@@ -107,6 +107,12 @@ static const GLI_tdstLinkedDriver *gs_p_stLinkedDriver = NULL;
 
 #endif /* USE_GLI_DX6 */
 
+#ifdef LINUX
+/* The driver module's file name on this target: GLI_pc_g_szDllFileName's size, the suffix */
+#define GLI_C_lMaxModuleName    260
+#define GLI_C_szModuleSuffix    ".so"
+#endif /* LINUX */
+
 /*
  ----------------------------------------------------------------------------------------
   Description   : Load the renderer driver. A linked-in driver gets the exe's own module
@@ -134,7 +140,21 @@ GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
 #if defined(WIN32)
     return LoadLibraryA(szFileName);
 #elif defined(LINUX)
-    return SDL_LoadObject(szFileName);
+    {
+        /* The engine names the Win32 file ("dll/%s%s.dll"); the module of this target is the
+           same name with its own suffix (".so", built without the "lib" prefix) */
+        char a_cModuleName[GLI_C_lMaxModuleName];
+        size_t ulLength = strlen(szFileName);
+
+        if ( ulLength >= 4 && strcmp(szFileName + ulLength - 4, ".dll") == 0
+            && ulLength - 4 + sizeof(GLI_C_szModuleSuffix) <= sizeof(a_cModuleName) )
+        {
+            memcpy(a_cModuleName, szFileName, ulLength - 4);
+            strcpy(a_cModuleName + ulLength - 4, GLI_C_szModuleSuffix);
+            return SDL_LoadObject(a_cModuleName);
+        }
+        return SDL_LoadObject(szFileName);
+    }
 #endif /* WIN32 */
 }
 

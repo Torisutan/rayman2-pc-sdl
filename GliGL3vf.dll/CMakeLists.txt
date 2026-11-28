@@ -79,8 +79,10 @@ add_custom_command(OUTPUT ${R2_GL3_SHADER_H}
   VERBATIM)
 
 add_library(GliGL3vf SHARED ${R2_GL3_SOURCES} ${R2_GL3_SHADER_H})
-# DLL/ beside the exe (a shared library is a LIBRARY output on Linux, a RUNTIME one on Windows)
+# DLL/ beside the exe (a shared library is a LIBRARY output on Linux, a RUNTIME one on Windows);
+# no "lib" prefix: the engine loads it by its driver name (GliGL3vf.so, GLI/GLI_linkdrv.c)
 set_target_properties(GliGL3vf PROPERTIES
+  PREFIX ""
   MSVC_RUNTIME_LIBRARY MultiThreadedDLL
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>/DLL
   LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>/DLL)

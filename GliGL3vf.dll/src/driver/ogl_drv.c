@@ -45,6 +45,12 @@ BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID pReserved)
     GLI_vInitDllInfo();
     return TRUE;
 }
+#elif defined(LINUX)
+/* DllMain's work when the loader maps the module */
+__attribute__((constructor)) static void GLI_vAttachModule(void)
+{
+    GLI_vInitDllInfo();
+}
 #endif /* WIN32 */
 
 /*
