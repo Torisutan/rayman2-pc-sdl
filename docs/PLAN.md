@@ -984,10 +984,18 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    (`_beginthread`, the Win32 callback thread) under `!LINUX`. Measured: Linux pass 1 WAVMWBVR
    8/8, APMmxBVR 3/3 files, 0 errors (were all failing at `windows.h`); `build-sndlink` suite
    `build/regress/l12_sndlink` = `base_modern`, 5/5 identical.
-   Still open for Linux: GliGL3's shared Win32/D3D types (6f), the CMake Linux branch, then run
-   time (paths with `\`, case).
-   Saves (`GAM/GamOpt.c`: `Find*FileA`, `_findfirst` & co., 25 sites) wait for their own design
-   with "User folder" (the original's console saves have no PC counterpart).
+   **GliGL3 compiles on Linux, 28.11.2026.** The shared GliDX6vf headers take the exe's form:
+   `windows.h` / `objbase.h` under `WIN32`, and so do the Direct3D 6 parts no GL3 file uses (COM
+   vtables and interface structs, GUIDs, interface pointers, `GLI_DDCAPS_DX6`, the `HRESULT`
+   DirectDraw prototypes, their definitions in `GliDX6vf_State.c`, the surface release in
+   `GLI_vTextureLoadError.c`); the timer callback type takes `void *` as the exe's
+   `fn_vTimerGetCounter`. Decomp order M60 (byte-neutral, its driver build defines `WIN32`); fork:
+   `ogl_drv.c` without `LONG_PTR` (8a6cc81). Measured with the M60 edits: Linux GliGL3 54/54 files,
+   0 errors in both passes (were 53 failing at `windows.h`); the Windows GL3 driver identical but
+   the link timestamp.
+   Still open for Linux: the CMake Linux branch, then run time (paths with `\`, case).
+   Saves compile on Linux since the C runtime branch (66cf4a9); left for them is only where they
+   live, the per-user folder of "User folder" (a feature, not a Linux blocker).
 
 **Platform macros (decided 2026-11-24).** Modelled on the original engine's three kinds: target
 macros named after the platform (`U64`, `NITRO`, `WIN32`), a group macro derived from them
@@ -1306,7 +1314,8 @@ way. Linked-in GL (`USE_GLI_GL`) only where a target has no driver modules.
   windowed / fullscreen switching by hand.
 - 6e. Windows x64 (with step 8's `WIN64` data work).
 - 6f. Linux, then macOS (with step 8): the driver module through `SDL_LoadObject`, the shared
-  files' Win32 types (`GliDX6vf.h` includes `windows.h`) get a types header.
+  files' Win32 / Direct3D 6 parts sit under `WIN32` (order M60, 28.11.2026; the basic Windows
+  names come from the target's `LDR/Specif/u_types.h`), so GliGL3 compiles on Linux.
 
 **Answered from the DX6 driver (27.11.2026).**
 - Texture formats: DX6 selects 4444 (slot 0, alpha textures), 1555 (slot 1), 565 (slot 2), no
