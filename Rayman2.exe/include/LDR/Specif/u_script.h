@@ -16,6 +16,8 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <alloca.h>
+#include <stdint.h>
+#include <time.h>
 
 /*----------------------------------------------------------------------------
  * names the C library has, same arguments and result
@@ -29,6 +31,7 @@
 #define _unlink( a )                unlink( a )
 /* object-like: the structure (struct _stat) and the call (_stat(a, b)) share the name */
 #define _stat                       stat
+#define _close( a )                 close( a )
 /* object-like: the shared code also declares it (extern void *_alloca(unsigned int)) */
 #define _alloca                     __builtin_alloca
 
@@ -39,6 +42,42 @@ extern char *_itoa( int iValue, char *szString, int iRadix );
 extern char *_strupr( char *szString );
 extern int _mkdir( const char *szPath );
 extern int _snprintf( char *szBuffer, size_t ulCount, const char *szFormat, ... );
+
+/* io.h / fcntl.h: low-level files with the Microsoft flag values (U_script.c maps them) */
+#define _O_RDONLY                   0x0000
+#define _O_WRONLY                   0x0001
+#define _O_RDWR                     0x0002
+#define _O_APPEND                   0x0008
+#define _O_CREAT                    0x0100
+#define _O_TRUNC                    0x0200
+#define _O_EXCL                     0x0400
+#define _O_TEXT                     0x4000
+#define _O_BINARY                   0x8000
+
+extern int _open( const char *szPath, int iFlags, ... );
+extern long _filelength( int iHandle );
+
+/* io.h: file search and the read-only attribute */
+#define _A_NORMAL                   0x00
+#define _A_RDONLY                   0x01
+#define _A_SUBDIR                   0x10
+#define _S_IREAD                    0x0100
+#define _S_IWRITE                   0x0080
+
+struct _finddata_t
+{
+    unsigned        attrib;
+    time_t          time_create;
+    time_t          time_access;
+    time_t          time_write;
+    unsigned long   size;
+    char            name[260];
+};
+
+extern intptr_t _findfirst( const char *szPattern, struct _finddata_t *p_stFind );
+extern int _findnext( intptr_t hFind, struct _finddata_t *p_stFind );
+extern int _findclose( intptr_t hFind );
+extern int _chmod( const char *szPath, int iMode );
 
 #endif /* LINUX */
 

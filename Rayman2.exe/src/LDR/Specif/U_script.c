@@ -4,13 +4,31 @@
  * lacks, with the Microsoft C runtime's behaviour.
  ****************************************/
 
+#if defined(LINUX)
+#define _GNU_SOURCE     /* fnmatch's FNM_CASEFOLD */
+#endif /* LINUX */
 #include "cpa_std.h"
 
 #if defined(LINUX)
 
 #include <ctype.h>
 #include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
+#include <dirent.h>
+#include <fnmatch.h>
+#include <fcntl.h>
 #include "LDR/Specif/u_script.h"
+
+#define C_lMaxPath  260
+
+/* A search of _findfirst: the directory, the name pattern, the open directory */
+typedef struct tdstFind_
+{
+    DIR  *p_stDir;
+    char szDir[C_lMaxPath];
+    char szPattern[C_lMaxPath];
+} tdstFind;
 
 /********************************************************************************************
  * Name: _itoa
@@ -83,6 +101,175 @@ int _snprintf( char *szBuffer, size_t ulCount, const char *szFormat, ... )
     iLen = vsnprintf( szBuffer, ulCount, szFormat, stArgs );
     va_end( stArgs );
     return ( iLen < 0 || (size_t)iLen >= ulCount ) ? -1 : iLen;
+}
+
+/********************************************************************************************
+ * Name: _open
+ * Goal: open a file with the Microsoft flag values (_O_*); text and binary are the same
+ *       here; a created file is read-only without _S_IWRITE in the optional mode, as the
+ *       Microsoft C runtime. The descriptor, or -1.
+ ********************************************************************************************/
+int _open( const char *szPath, int iFlags, ... )
+{
+    int iSysFlags;
+    mode_t xMode = 0666;
+
+    switch ( iFlags & ( _O_WRONLY | _O_RDWR ) )
+    {
+        case _O_WRONLY: iSysFlags = O_WRONLY; break;
+        case _O_RDWR:   iSysFlags = O_RDWR; break;
+        default:        iSysFlags = O_RDONLY; break;
+    }
+    if ( iFlags & _O_APPEND ) iSysFlags |= O_APPEND;
+    if ( iFlags & _O_TRUNC )  iSysFlags |= O_TRUNC;
+    if ( iFlags & _O_EXCL )   iSysFlags |= O_EXCL;
+    if ( iFlags & _O_CREAT )
+    {
+        va_list stArgs;
+
+        va_start( stArgs, iFlags );
+        if ( ( va_arg( stArgs, int ) & _S_IWRITE ) == 0 )
+            xMode = 0444;
+        va_end( stArgs );
+        iSysFlags |= O_CREAT;
+    }
+    return open( szPath, iSysFlags, xMode );
+}
+
+/********************************************************************************************
+ * Name: _filelength
+ * Goal: the size of an open file in bytes, -1 on error
+ ********************************************************************************************/
+long _filelength( int iHandle )
+{
+    struct stat stStat;
+
+    if ( fstat( iHandle, &stStat ) != 0 )
+        return -1L;
+    return (long)stStat.st_size;
+}
+
+/********************************************************************************************
+ * Name: fn_bFillFindData
+ * Goal: the _finddata_t of one directory entry; 0 if it cannot be read
+ ********************************************************************************************/
+static int fn_bFillFindData( tdstFind *p_stFind, const char *szName, struct _finddata_t *p_stData )
+{
+    char szPath[C_lMaxPath * 2];
+    struct stat stStat;
+
+    snprintf( szPath, sizeof(szPath), "%s/%s", p_stFind->szDir, szName );
+    if ( stat( szPath, &stStat ) != 0 )
+        return 0;
+    p_stData->attrib = _A_NORMAL;
+    if ( S_ISDIR( stStat.st_mode ) )
+        p_stData->attrib |= _A_SUBDIR;
+    if ( ( stStat.st_mode & S_IWUSR ) == 0 )
+        p_stData->attrib |= _A_RDONLY;
+    p_stData->time_create = stStat.st_ctime;
+    p_stData->time_access = stStat.st_atime;
+    p_stData->time_write = stStat.st_mtime;
+    p_stData->size = (unsigned long)stStat.st_size;
+    strncpy( p_stData->name, szName, sizeof(p_stData->name) - 1 );
+    p_stData->name[sizeof(p_stData->name) - 1] = '\0';
+    return 1;
+}
+
+/********************************************************************************************
+ * Name: _findnext
+ * Goal: the next entry matching the search's pattern; 0, or -1 when there is none
+ ********************************************************************************************/
+int _findnext( intptr_t hFind, struct _finddata_t *p_stData )
+{
+    tdstFind *p_stFind = (tdstFind *)hFind;
+    struct dirent *p_stEntry;
+
+    while ( ( p_stEntry = readdir( p_stFind->p_stDir ) ) != NULL )
+    {
+        if ( fnmatch( p_stFind->szPattern, p_stEntry->d_name, FNM_CASEFOLD ) == 0
+          && fn_bFillFindData( p_stFind, p_stEntry->d_name, p_stData ) )
+            return 0;
+    }
+    return -1;
+}
+
+/********************************************************************************************
+ * Name: _findfirst
+ * Goal: start a search for the names matching the last part of szPattern (wildcards * and
+ *       ?, no case, "*.*" also matches names without a dot, as the Microsoft C runtime) in
+ *       its directory; the search handle, or -1 when nothing matches.
+ *       The directory part is split at '/' (path separators are the caller's concern).
+ ********************************************************************************************/
+intptr_t _findfirst( const char *szPattern, struct _finddata_t *p_stData )
+{
+    tdstFind *p_stFind;
+    const char *szName = strrchr( szPattern, '/' );
+
+    p_stFind = (tdstFind *)malloc( sizeof(tdstFind) );
+    if ( p_stFind == NULL )
+        return -1;
+    if ( szName == NULL )
+    {
+        strcpy( p_stFind->szDir, "." );
+        szName = szPattern;
+    }
+    else
+    {
+        size_t ulLen = (size_t)( szName - szPattern );
+
+        if ( ulLen >= sizeof(p_stFind->szDir) )
+            ulLen = sizeof(p_stFind->szDir) - 1;
+        memcpy( p_stFind->szDir, szPattern, ulLen );
+        p_stFind->szDir[ulLen] = '\0';
+        if ( ulLen == 0 )
+            strcpy( p_stFind->szDir, "/" );
+        szName++;
+    }
+    strncpy( p_stFind->szPattern, strcmp( szName, "*.*" ) == 0 ? "*" : szName,
+             sizeof(p_stFind->szPattern) - 1 );
+    p_stFind->szPattern[sizeof(p_stFind->szPattern) - 1] = '\0';
+
+    p_stFind->p_stDir = opendir( p_stFind->szDir );
+    if ( p_stFind->p_stDir == NULL || _findnext( (intptr_t)p_stFind, p_stData ) != 0 )
+    {
+        _findclose( (intptr_t)p_stFind );
+        return -1;
+    }
+    return (intptr_t)p_stFind;
+}
+
+/********************************************************************************************
+ * Name: _findclose
+ * Goal: end a search; 0
+ ********************************************************************************************/
+int _findclose( intptr_t hFind )
+{
+    tdstFind *p_stFind = (tdstFind *)hFind;
+
+    if ( p_stFind->p_stDir != NULL )
+        closedir( p_stFind->p_stDir );
+    free( p_stFind );
+    return 0;
+}
+
+/********************************************************************************************
+ * Name: _chmod
+ * Goal: the read-only attribute only, as the Microsoft C runtime: _S_IWRITE in iMode makes
+ *       the file writable for its owner, without it read-only; other permission bits stay
+ ********************************************************************************************/
+int _chmod( const char *szPath, int iMode )
+{
+    struct stat stStat;
+    mode_t xMode;
+
+    if ( stat( szPath, &stStat ) != 0 )
+        return -1;
+    xMode = stStat.st_mode & 07777;
+    if ( iMode & _S_IWRITE )
+        xMode |= S_IWUSR;
+    else
+        xMode &= ~(mode_t)( S_IWUSR | S_IWGRP | S_IWOTH );
+    return chmod( szPath, xMode );
 }
 
 #endif /* LINUX */
