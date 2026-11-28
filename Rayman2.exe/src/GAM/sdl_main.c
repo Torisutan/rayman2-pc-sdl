@@ -657,7 +657,7 @@ void GAM_pc_fn_vChooseTheGoodInit(void)
                   drivers (Direct3D 6) do not know the name; their window stays as it was.
  ----------------------------------------------------------------------------------------
  */
-extern HMODULE GLI_g_hDll;     /* GLI/Init_Gli.c: the bound renderer driver */
+extern GLI_tdhDriver GLI_g_hDll;   /* GLI/Init_Gli.c: the bound renderer driver */
 
 static SDL_WindowFlags fn_ulDriverWindowFlags(void)
 {
