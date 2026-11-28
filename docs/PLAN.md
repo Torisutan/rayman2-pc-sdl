@@ -1256,6 +1256,15 @@ diffuse -> shader switch; `WRAP` / `CLAMP` -> sampler wrap modes; linear min/mag
 sampler filter; cull none; specular off. The vertex shader rebuilds the clip position from screen
 x, y, z and `rhw` (perspective-correct texturing and fog); Z keeps DX6's [0, 1] depth meaning.
 
+**Shader files (28.11.2026).** The shaders are files, `GliGL3vf.dll/shaders/GLI_TLVertex.vert` /
+`.frag` (driver-neutral names: they serve the Direct3D 6 driver's pre-transformed vertices, so
+every GL driver can share them, as GliGL3 shares the clip files). They carry no `#version` line:
+each driver passes its own first (`glShaderSource` with two strings; GliGL3 `#version 330 core`,
+a GLES driver would add `precision mediump float;`). The build embeds them as string literals
+(`shaders/embed.cmake` writes `gen/GliGL3vf/GLI_Shaders.h`, rebuilt when a shader changes), so a
+driver finds no file at run time. Measured: the GLSL the driver compiles is the former text
+(apart from the files' head comment); suite `--gl3` = `base_modern`.
+
 **Threads.** A GL context belongs to one thread. The GL driver runs only with the SDL backend
 (`USE_SDL`: engine loop on the main thread, as the consoles; the window thread never renders).
 `GliGL3` with the Win32 window and engine thread (`pc_winmain.c`) is not supported; selecting it
