@@ -929,8 +929,8 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    Linux pass 1 exe 24 of 223 files, 105 sites (unchanged, `U_script.c` clean), sound drivers now
    stop at `windows.h` in `WAVMWBVR` `SND/sndfile.h` (the `FILE_MODE_C_WIN95` open below); pass 2
    23 files, 100 sites (unchanged), the names above gone from its implicit declarations.
-   **Open:** the drivers' `FILE_MODE_C_WIN95` (`WAVMWBVR` `snddef.h`, `!GAMECONSOLE || GENERIC`)
-   still holds on Linux. Its file branch is `HANDLE` with the Win32 values, which the exe's C
+   **Open (closed 28.11.2026, below: "Sound drivers compile on Linux"):** the drivers'
+   `FILE_MODE_C_WIN95` (`WAVMWBVR` `snddef.h`, `!GAMECONSOLE || GENERIC`) still holds on Linux. Its file branch is `HANDLE` with the Win32 values, which the exe's C
    runtime branch keeps on purpose (`SND/sndfile.h`: a driver tests a failed open against
    `INVALID_HANDLE_VALUE`); the drivers' other branches (`long`, values 1..5) would not match the
    exe. Decide with the module seams (step 4).
@@ -971,11 +971,21 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `FIL/File.h`, including `FIL_pc.h` in those TUs changed VC5 objects); fork C runtime branch beside
    it (`!FILE_MODE_C_WIN95`, 66cf4a9) with `FIL/FIL_file.c` (copy keeping times and read-only state,
    current folder). Measured: suites = base_modern (SDL, ansi, --gl3), base_vc5, base_clang; WSL
-   tests of the runtime functions. **Not measured yet:** the save-slot scenarios
-   (`tools/local/save_scenarios.py`, live desktop) on `build-ansi`, the only Windows build that runs
-   the C runtime save branch; the suite does not copy or delete slots.
-   Still open for Linux: sound drivers (`FILE_MODE_C_WIN95` in the drivers' `snddef.h`), GliGL3's
-   shared Win32/D3D types (6f), the CMake Linux branch, then run time (paths with `\`, case).
+   tests of the runtime functions. Save-slot scenarios (`tools/local/save_scenarios.py`, live
+   desktop, 28.11.2026): `build-ansi` (the only Windows build on the C runtime save branch) =
+   `build-cmake` (Win32 branch), 21 of 21 scenarios identical (trees with sizes, SHA-1, times).
+   **Sound drivers compile on Linux, 28.11.2026.** The drivers' `SND/snddef.h` sets
+   `FILE_MODE_C_WIN95` under the exe's condition (not under `USE_SDL` / `RAYMAN2_C_RUNTIME`, which
+   CMake now passes to the linked drivers too), so a sound file handle means the same on both sides;
+   their `sndfile.h`/`sndtype.h` get a PC C-ANSI branch beside the console ones with the exe's
+   values (`void *`, the Win32 numbers). Decomp (M58/R42, public 58e440c, byte-neutral): APMmxBVR
+   tests `OPENFILESND_FAILED` instead of `INVALID_HANDLE_VALUE`, its `HMODULE` entry-point
+   declarations sit under `_DLL_COMPILATION_MODE` as their caller, `sndwave.c`'s `<process.h>`
+   (`_beginthread`, the Win32 callback thread) under `!LINUX`. Measured: Linux pass 1 WAVMWBVR
+   8/8, APMmxBVR 3/3 files, 0 errors (were all failing at `windows.h`); `build-sndlink` suite
+   `build/regress/l12_sndlink` = `base_modern`, 5/5 identical.
+   Still open for Linux: GliGL3's shared Win32/D3D types (6f), the CMake Linux branch, then run
+   time (paths with `\`, case).
    Saves (`GAM/GamOpt.c`: `Find*FileA`, `_findfirst` & co., 25 sites) wait for their own design
    with "User folder" (the original's console saves have no PC counterpart).
 
