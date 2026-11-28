@@ -29,11 +29,18 @@
 #include "ERM/CpaError.h"
 #include "SND/SND.h"
 
-#include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "app/regress.h"
+
+#if defined(WIN32)
+#include <io.h>
+#define GAM_M_iAccess(szPath,iMode)		_access((szPath),(iMode))
+#else
+#include <unistd.h>
+#define GAM_M_iAccess(szPath,iMode)		access((szPath),(iMode))
+#endif /* WIN32 */
 
 void __cdecl MMG_fn_vInit(int bInitMMG);
 long __cdecl GLI_xIsGliInit(void);
@@ -729,7 +736,7 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
 #if defined(WIN32) && !defined(RAYMAN2_LOCAL_UBIINI)
     GetWindowsDirectoryA(szIniPath, 0x104);
     strcat(szIniPath, "\\UbiSoft");
-    if ( _access(szIniPath, 0) != 0 )
+    if ( GAM_M_iAccess(szIniPath, 0) != 0 )
     {
         CreateDirectoryA(szIniPath, NULL);
     }
@@ -739,7 +746,7 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
     strcpy(szIniPath, ".");
 #endif /* WIN32 && !RAYMAN2_LOCAL_UBIINI */
     strcat(szIniPath, "\\ubi.ini");
-    if ( _access(szIniPath, 0) != 0 )
+    if ( GAM_M_iAccess(szIniPath, 0) != 0 )
     {
         p_stFile = fopen(szIniPath, "wt");
         if ( p_stFile != NULL )

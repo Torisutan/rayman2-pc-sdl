@@ -13,7 +13,9 @@
  */
 #ifdef RAYMAN2_FAST_LOADING
 
+#ifdef WIN32
 #include <windows.h>
+#endif /* WIN32 */
 #include "TMR/sdl_timer.h"   /* USE_SDL: GetTickCount from the SDL timer */
 #include "GLI/Texture.h"
 #include "GLI/GLI_fastload.h"

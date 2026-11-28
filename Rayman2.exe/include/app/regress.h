@@ -2,7 +2,9 @@
 /* Regression harness (fork-only, compiled with RAYMAN2_REGRESS). See src/app/regress.c. */
 
 #ifdef RAYMAN2_REGRESS
+#ifdef WIN32
 #include <windows.h>
+#endif /* WIN32 */
 
 /* Nonzero when a regression run is active (R2_REGRESS_OUT is set). */
 int  __cdecl REGRESS_fn_bActive(void);
