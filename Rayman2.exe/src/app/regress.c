@@ -169,14 +169,16 @@ int __cdecl REGRESS_fn_bActive(void)
 
 /* ---- virtual clock ------------------------------------------------------------------------ */
 
-int __cdecl REGRESS_fn_bGetCounter(short channel, LARGE_INTEGER *p_stOut)
+int __cdecl REGRESS_fn_bGetCounter(short channel, void *p_vTarget)
 {
+    stTimerCount *p_stCount = (stTimerCount *)p_vTarget;
     unsigned __int64 ullTicks;
     if (!REGRESS_fn_bActive() || channel < 0 || channel > 2) {
         return 0;
     }
     ullTicks = (unsigned __int64)gs_ulFrame * TMR_a3_ulTimerFrequency[channel] / REGRESS_C_ulFps;
-    p_stOut->QuadPart = (__int64)ullTicks;
+    p_stCount->m_ulLowPart  = (unsigned long)ullTicks;
+    p_stCount->m_ulHighPart = (unsigned long)(ullTicks >> 32);
     return 1;
 }
 

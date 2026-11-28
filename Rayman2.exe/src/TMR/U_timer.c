@@ -88,7 +88,7 @@ unsigned long __cdecl fn_ulTimerEventTickPerSecond(short channel)
 void __cdecl fn_vTimerGetCounter(short channel, void *p_vTarget)
 {
 #ifdef RAYMAN2_REGRESS
-    if (REGRESS_fn_bGetCounter(channel, p_stOut))
+    if (REGRESS_fn_bGetCounter(channel, p_vTarget))
         return;
 #endif /* RAYMAN2_REGRESS */
 

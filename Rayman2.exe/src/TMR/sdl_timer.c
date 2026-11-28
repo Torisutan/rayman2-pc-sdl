@@ -50,22 +50,27 @@ unsigned long __cdecl fn_ulTimerEventTickPerSecond(short wTimerType)
   Description   : Current count of a timer channel
  ----------------------------------------------------------------------------------------
  */
-void __cdecl fn_vTimerGetCounter(short wTimerType, LARGE_INTEGER *p_stOut)
+void __cdecl fn_vTimerGetCounter(short wTimerType, void *p_vTarget)
 {
+    stTimerCount *p_stCount = (stTimerCount *)p_vTarget;
+    Uint64 ullCount;
+
 #ifdef RAYMAN2_REGRESS
-    if ( REGRESS_fn_bGetCounter(wTimerType, p_stOut) )
+    if ( REGRESS_fn_bGetCounter(wTimerType, p_vTarget) )
         return;
 #endif /* RAYMAN2_REGRESS */
 
     switch ( wTimerType )
     {
         case C_wTimerFrequencyLow:
-            p_stOut->u.LowPart  = (DWORD)SDL_GetTicks();
-            p_stOut->u.HighPart = 0;
+            p_stCount->m_ulLowPart  = (unsigned long)SDL_GetTicks();
+            p_stCount->m_ulHighPart = 0;
             break;
         case C_wTimerFrequencyMedium:
         case C_wTimerFrequencyHigh:
-            p_stOut->QuadPart = (LONGLONG)SDL_GetPerformanceCounter();
+            ullCount = SDL_GetPerformanceCounter();
+            p_stCount->m_ulLowPart  = (unsigned long)ullCount;
+            p_stCount->m_ulHighPart = (unsigned long)(ullCount >> 32);
             break;
     }
 }
