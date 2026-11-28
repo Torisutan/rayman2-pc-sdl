@@ -855,6 +855,162 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     return p_stDynamic;
 }
 
+/* 0x004329B0 */
+void __cdecl MEC_vImposeRotationMatrix(DNM_tdstDynamics *p_stDynamic,
+                                       POS_tdxHandleToPosition hRotationMatrix)
+{
+    POS_tdxHandleToPosition hCurrentMatrix;
+    MTH3D_tdstVector *p_stCurrentTranslation, *p_stMatrixTranslation;
+    MTH3D_tdstVector stMove;
+
+    if (DNM_M_bDynamicsIsInit(p_stDynamic)) return;
+
+    hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix(p_stDynamic);
+
+    DNM_M_vDynamicsSetImposeRotation(p_stDynamic, 1  );
+    DNM_M_vDynamicsSetImposeRotationMatrix(p_stDynamic,
+        POS_fn_vGetRotationMatrixReadOnly(hRotationMatrix));
+
+    p_stCurrentTranslation = POS_fn_p_stGetTranslationVector(hCurrentMatrix);
+    p_stMatrixTranslation  = POS_fn_p_stGetTranslationVector(hRotationMatrix);
+
+    MTH3D_M_vSubVector(&stMove, p_stMatrixTranslation, p_stCurrentTranslation);
+    DNM_M_vDynamicsSetAddTranslation(p_stDynamic, &stMove);
+
+    if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
+        MEC_fn_vCancelTilt(p_stDynamic);
+}
+
+/* 0x00432A90 */
+void __cdecl MEC_vImposeRotationVector(DNM_tdstDynamics *p_stDynamic,
+                                       MTH3D_tdstVector *p_stX,
+                                       MTH3D_tdstVector *p_stY,
+                                       MTH3D_tdstVector *p_stZ)
+{
+    MTH3D_tdstMatrix *p_stImposeRotationMatrix;
+
+    if (DNM_M_bDynamicsIsInit(p_stDynamic)) return;
+
+    p_stImposeRotationMatrix = DNM_M_p_stDynamicsGetImposeRotationMatrix(p_stDynamic);
+    MTH3D_M_vSetVectorsInMatrix(p_stImposeRotationMatrix, p_stX, p_stY, p_stZ);
+
+    DNM_M_vDynamicsSetImposeRotation(p_stDynamic, 1  );
+}
+
+/* 0x00432B10 */
+void __cdecl MEC_vImposeRelativeRotation(DNM_tdstDynamics *p_stDynamic,
+                                         MTH3D_tdstMatrix *p_stRotationMatrix)
+{
+    MTH3D_tdstVector *p_stI, *p_stJ, *p_stK;
+    MTH3D_tdstMatrix stMatrix;
+    POS_tdxHandleToPosition hCurrentMatrix;
+
+    if (DNM_M_bDynamicsIsInit(p_stDynamic)) return;
+    hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix(p_stDynamic);
+    POS_fn_vGetRotationVector(hCurrentMatrix, &p_stI, &p_stJ, &p_stK);
+    MTH3D_M_vSetVectorsInMatrix(&stMatrix, p_stI, p_stJ, p_stK);
+    MTH3D_M_vMulMatrixMatrix(&stMatrix, &stMatrix, p_stRotationMatrix);
+    MTH3D_M_vGetVectorsInMatrix(p_stI, p_stJ, p_stK, &stMatrix);
+    MEC_fn_vUpdateMatrix(p_stDynamic, hCurrentMatrix);
+
+    if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
+        MEC_fn_vCancelTilt(p_stDynamic);
+}
+
+/* 0x00432D30 */
+void __cdecl MEC_vImposeTranslation(DNM_tdstDynamics *p_stDynamic,
+                                    MTH3D_tdstVector *p_stVector)
+{
+    MTH3D_tdstVector stVector;
+    MTH3D_tdstVector *p_stCurrentTranslation;
+    POS_tdxHandleToPosition hCurrentMatrix;
+
+    if (DNM_M_bDynamicsIsInit(p_stDynamic)) return;
+
+    DNM_M_vDynamicsSetImposeTranslation(p_stDynamic, 1  );
+    hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix(p_stDynamic);
+    p_stCurrentTranslation = POS_fn_p_stGetTranslationVector(hCurrentMatrix);
+
+    MTH3D_M_vSubVector(&stVector, p_stVector, p_stCurrentTranslation);
+    MTH3D_M_vCopyVector(DNM_M_pDynamicsGetAddTranslation(p_stDynamic), &stVector);
+    MTH3D_M_vNullVector(DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic));
+}
+
+void __cdecl MEC_vInitTranslation(DNM_tdstDynamics *p_stDynamic,
+                                  HIE_tdstSuperObject *hSupObj,
+                                  MTH3D_tdstVector *p_stVector)
+{
+    POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix;
+    POS_tdxHandleToPosition hAbsolutePreviousMatrix, hPrevPreviousMatrix;
+    POS_tdxHandleToPosition hGlobalMatrix;
+
+    if (DNM_M_bDynamicsIsInit(p_stDynamic))
+    {
+        hGlobalMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(hSupObj);
+        POS_fn_vSetTranslationVector(hGlobalMatrix, p_stVector);
+    }
+    else
+    {
+
+        hCurrentMatrix  = DNM_M_p_stDynamicsGetCurrentMatrix(p_stDynamic);
+        hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix(p_stDynamic);
+        hGlobalMatrix   = HIE_fn_hGetSuperObjectGlobalMatrix(hSupObj);
+
+        POS_fn_vSetTranslationVector(hCurrentMatrix, p_stVector);
+        POS_fn_vSetTranslationVector(hPreviousMatrix, p_stVector);
+        POS_fn_vCopyMatrix(hGlobalMatrix, hCurrentMatrix);
+
+        if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
+        {
+            hAbsolutePreviousMatrix = DNM_M_p_stDynamicsGetAbsolutePreviousMatrix(p_stDynamic);
+            hPrevPreviousMatrix     = DNM_M_p_stDynamicsGetPrevPreviousMatrix(p_stDynamic);
+
+            POS_fn_vSetTranslationVector(hAbsolutePreviousMatrix, p_stVector);
+            POS_fn_vSetTranslationVector(hPrevPreviousMatrix, p_stVector);
+        }
+    }
+
+    HIE_fn_vComputeNewRelativeMatrix(hSupObj);
+
+    MTH3D_M_vNullVector(DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic));
+    MTH3D_M_vNullVector(DNM_M_pDynamicsGetAddTranslation(p_stDynamic));
+
+    if (DNM_M_bDynamicsIsAdvancedSize(p_stDynamic))
+    {
+        MTH3D_M_vNullVector(DNM_M_pDynamicsGetInertiaTranslation(p_stDynamic));
+    }
+}
+
+/* 0x00432E60 */
+void __cdecl MEC_fn_vImposeActorMatrix(HIE_tdstSuperObject *hSupObj)
+{
+    POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix;
+    POS_tdxHandleToPosition hAbsolutePreviousMatrix, hPrevPreviousMatrix;
+    POS_tdxHandleToPosition hGlobalMatrix;
+    DNM_tdstDynamics *p_stDynamic;
+
+    p_stDynamic = fn_p_stDynamGetDynamicsSO(hSupObj);
+    if (!p_stDynamic) return;
+
+    hCurrentMatrix  = DNM_M_p_stDynamicsGetCurrentMatrix(p_stDynamic);
+    hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix(p_stDynamic);
+    hGlobalMatrix   = HIE_fn_hGetSuperObjectGlobalMatrix(hSupObj);
+
+    POS_fn_vCopyMatrix(hCurrentMatrix, hGlobalMatrix);
+    POS_fn_vCopyMatrix(hPreviousMatrix, hGlobalMatrix);
+    MTH3D_M_vNullVector(DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic));
+    DNM_M_vDynamicsSetActorMove(p_stDynamic, 1  );
+
+    if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
+    {
+        hAbsolutePreviousMatrix = DNM_M_p_stDynamicsGetAbsolutePreviousMatrix(p_stDynamic);
+        hPrevPreviousMatrix     = DNM_M_p_stDynamicsGetPrevPreviousMatrix(p_stDynamic);
+
+        POS_fn_vCopyMatrix(hAbsolutePreviousMatrix, hGlobalMatrix);
+        POS_fn_vCopyMatrix(hPrevPreviousMatrix, hGlobalMatrix);
+    }
+}
+
 /* 0x510BA0 */
 void __cdecl MEC_vTurnAroundZAxis(DNM_tdstDynamics *p_stDynamic,
                                   MTH_tdxReal xAngle)

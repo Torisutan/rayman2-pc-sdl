@@ -8773,42 +8773,42 @@
 {
 "addr": "0x004329B0",
 "name": "MEC_vImposeRotationMatrix",
-"src": "src/MEC/DNMCame.c",
+"src": "src/MEC/MECBase.c",
 "len": 211,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00432A90",
 "name": "MEC_vImposeRotationVector",
-"src": "src/MEC/DNMCame.c",
+"src": "src/MEC/MECBase.c",
 "len": 113,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00432B10",
 "name": "MEC_vImposeRelativeRotation",
-"src": "src/MEC/DNMCame.c",
+"src": "src/MEC/MECBase.c",
 "len": 535,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00432D30",
 "name": "MEC_vImposeTranslation",
-"src": "src/MEC/DNMCame.c",
+"src": "src/MEC/MECBase.c",
 "len": 111,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00432DA0",
 "name": "MEC_vInitTranslation",
-"src": "src/MEC/DNMCame.c",
+"src": "src/MEC/MECBase.c",
 "len": 179,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00432E60",
 "name": "MEC_fn_vImposeActorMatrix",
-"src": "src/MEC/DNMCame.c",
+"src": "src/MEC/MECBase.c",
 "len": 123,
 "verdict": "EXACT"
 },
@@ -8915,7 +8915,7 @@
 "name": "DNM_p_stObstacleCameraObstacle",
 "src": "src/MEC/DNMCame.c",
 "len": 4054,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00435640",
@@ -9566,14 +9566,14 @@
 "name": "MTH_p_stRotationComputeRotationWith2Vectors",
 "src": "src/MEC/DNMCame.c",
 "len": 495,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00440990",
 "name": "MTH_p_stRotationMulVector",
 "src": "src/MEC/DNMCame.c",
 "len": 331,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00440AE0",
