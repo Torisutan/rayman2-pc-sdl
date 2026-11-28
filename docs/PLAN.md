@@ -901,6 +901,17 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    suites = `base_modern` (SDL) and `base_vc5`, 5/5 each (Windows objects unchanged: `LINUX` is
    unset there; the hash text is the same); Linux pass 1 exe 52 -> 25 of 222 files fail, 153 -> 81
    sites (left fatal: the M46 headers); pass 2 unchanged (23 files, 100 sites).
+   M46 result (R34, private 00907de2, merged 0fed194): `io.h`/`direct.h` (`FIL/File.c`,
+   `GAM/GamOpt.c`), `tlhelp32.h` (`MMG/MMG_init.c`), and the unused `intrin.h` (`MMG/SNA.c`) and
+   `io.h` (`GAM/pc_winmain.c`) under `#ifdef WIN32` (dropping those two changes VC5's objects);
+   the `snd_pc.h` forward declaration. Not byte-neutral, so fork side: the CRT names (`stricmp`
+   & co. move the import thunks in the link) and the drivers' `SND\` backslash includes (the
+   original's form; objects change in static-local numbering). Fork answer: the Linux target
+   declares the underscore names the shared code spells (the original's console `u_script.h`
+   declares `_strupr` that way), and the Linux build supplies forwarding headers for the
+   backslash spellings (as `linux_check.py` pass 2). Measured: builds clean, suites = base, 5/5
+   each; Linux pass 1 exe 24 of 222 files fail, 105 sites, no fatal header left (more sites:
+   the headers no longer stop files); WAVMWBVR pass 2 0 errors.
    **Open:** the drivers' `FILE_MODE_C_WIN95` (`WAVMWBVR` `snddef.h`, `!GAMECONSOLE || GENERIC`)
    still holds on Linux. Its file branch is `HANDLE` with the Win32 values, which the exe's C
    runtime branch keeps on purpose (`SND/sndfile.h`: a driver tests a failed open against
