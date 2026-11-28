@@ -73,6 +73,16 @@ cmake -S . -B build-sdl -A Win32 -DR2_USE_SDL=ON -DVCPKG_TARGET_TRIPLET=x86-wind
 cmake --build build-sdl --config Release
 ```
 
+Linux (work in progress: it compiles and links, it does not run yet): 32-bit x86, gcc with
+32-bit support (`gcc-multilib`), CMake 3.20+, Ninja and the i386 SDL3 (`libsdl3-dev:i386`, e.g.
+Ubuntu 26.04 with `dpkg --add-architecture i386`). The renderer is the OpenGL 3.3 driver module:
+
+```
+cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
+      -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+cmake --build build-linux
+```
+
 The original-toolchain build of upstream (byte matching) is described in
 [BUILDING.md](BUILDING.md).
 

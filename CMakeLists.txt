@@ -57,7 +57,6 @@ if(NOT MSVC)
   set(CMAKE_C_STANDARD 17)
   set(CMAKE_C_EXTENSIONS ON)
 endif()
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # Keep any build tree out of git, whatever its name.
 file(WRITE ${CMAKE_BINARY_DIR}/.gitignore "*
 ")
@@ -92,6 +91,7 @@ endforeach()
 set(R2_RC)
 set(R2_ICO)
 if(WIN32)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
   set(R2_ICO ${CMAKE_BINARY_DIR}/Rayman2.ico)
   add_custom_command(
     OUTPUT ${R2_ICO}
