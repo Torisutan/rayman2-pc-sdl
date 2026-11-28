@@ -18,16 +18,44 @@
 # in manifest mode (vcpkg.json, feature "sdl"), linked statically:
 #   cmake -S . -B build-sdl -A Win32 -DR2_USE_SDL=ON -DVCPKG_TARGET_TRIPLET=x86-windows-static-md
 #         -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
+#
+# Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): the SDL backend, the sound drivers linked in and
+# the OpenGL 3.3 renderer module; SDL3 from the system (libsdl3-dev:i386):
+#   cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
+#         -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+#   cmake --build build-linux
 cmake_minimum_required(VERSION 3.20)
 option(R2_USE_SDL "Window, events and timers through SDL3 (USE_SDL; needs the vcpkg toolchain)" OFF)
 if(R2_USE_SDL)
   # Read by the vcpkg toolchain at project(): installs the manifest's "sdl" feature.
   list(APPEND VCPKG_MANIFEST_FEATURES sdl)
 endif()
-project(Rayman2 C RC)
+project(Rayman2 C)
+if(WIN32)
+  enable_language(RC)
+endif()
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
-  message(FATAL_ERROR "Rayman2 builds as 32-bit x86 only: configure with -A Win32")
+  message(FATAL_ERROR "Rayman2 builds as 32-bit x86 only: configure with -A Win32 (Linux: --toolchain tools/linux-i686.cmake)")
+endif()
+# Compiler forms used below: MSVC's optimisation flags or gcc/clang's; the warning policy of the
+# compilers that make these C89-era forms errors (clang, clang-cl, gcc 14 and later).
+if(MSVC)
+  set(R2_OPT_FLAGS /O2 /Gy)
+else()
+  set(R2_OPT_FLAGS -O2)
+endif()
+set(R2_LAX_FLAGS)
+if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
+  # MSVC only warns on these (C4133, C4013, C4047): Phase 4 cleans them.
+  set(R2_LAX_FLAGS -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration
+    -Wno-error=int-conversion)
+endif()
+if(NOT MSVC)
+  # gnu17, not the compiler's default (gcc 15: C23, where an empty parameter list means void and
+  # bool/true/false are keywords).
+  set(CMAKE_C_STANDARD 17)
+  set(CMAKE_C_EXTENSIONS ON)
 endif()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # Keep any build tree out of git, whatever its name.
@@ -37,13 +65,16 @@ file(WRITE ${CMAKE_BINARY_DIR}/.gitignore "*
 set(R2_DIR ${CMAKE_SOURCE_DIR}/Rayman2.exe)
 
 # ---- local.json ---------------------------------------------------------------------------------
-set(R2_LOCAL ${CMAKE_SOURCE_DIR}/local.json)
-if(NOT EXISTS ${R2_LOCAL})
-  message(FATAL_ERROR "local.json missing: run `python tools/build.py --vc5 .. --vc6 .. --gog ..` once (BUILDING.md)")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${R2_DIR}/tu.json ${R2_DIR}/exports.txt)
+if(WIN32)
+  set(R2_LOCAL ${CMAKE_SOURCE_DIR}/local.json)
+  if(NOT EXISTS ${R2_LOCAL})
+    message(FATAL_ERROR "local.json missing: run `python tools/build.py --vc5 .. --vc6 .. --gog ..` once (BUILDING.md)")
+  endif()
+  file(READ ${R2_LOCAL} R2_LOCAL_JSON)
+  string(JSON R2_VC6 GET ${R2_LOCAL_JSON} vc6)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${R2_LOCAL})
 endif()
-file(READ ${R2_LOCAL} R2_LOCAL_JSON)
-string(JSON R2_VC6 GET ${R2_LOCAL_JSON} vc6)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${R2_LOCAL} ${R2_DIR}/tu.json ${R2_DIR}/exports.txt)
 
 # ---- translation units, in link order ---------------------------------------------------------
 file(READ ${R2_DIR}/tu.json R2_TU_JSON)
@@ -58,15 +89,19 @@ foreach(i RANGE ${R2_TU_LAST})
 endforeach()
 
 # ---- resources: own icon and manifest (src/app/Rayman2.rc); the icon is generated ------------
-set(R2_ICO ${CMAKE_BINARY_DIR}/Rayman2.ico)
-add_custom_command(
-  OUTPUT ${R2_ICO}
-  COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/make_icon.py ${R2_ICO}
-  DEPENDS ${CMAKE_SOURCE_DIR}/tools/make_icon.py
-  COMMENT "Generating Rayman2.ico"
-  VERBATIM)
-set(R2_RC ${R2_DIR}/src/app/Rayman2.rc)
-set_source_files_properties(${R2_RC} PROPERTIES OBJECT_DEPENDS "${R2_ICO};${R2_DIR}/src/app/Rayman2.manifest")
+set(R2_RC)
+set(R2_ICO)
+if(WIN32)
+  set(R2_ICO ${CMAKE_BINARY_DIR}/Rayman2.ico)
+  add_custom_command(
+    OUTPUT ${R2_ICO}
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/make_icon.py ${R2_ICO}
+    DEPENDS ${CMAKE_SOURCE_DIR}/tools/make_icon.py
+    COMMENT "Generating Rayman2.ico"
+    VERBATIM)
+  set(R2_RC ${R2_DIR}/src/app/Rayman2.rc)
+  set_source_files_properties(${R2_RC} PROPERTIES OBJECT_DEPENDS "${R2_ICO};${R2_DIR}/src/app/Rayman2.manifest")
+endif()
 
 # ---- exports: the sound driver DLLs call back into these ---------------------------------------
 file(STRINGS ${R2_DIR}/exports.txt R2_EXPORTS)
@@ -77,6 +112,28 @@ foreach(e ${R2_EXPORTS})
     list(APPEND R2_EXPORT_FLAGS "/EXPORT:${e}")
   endif()
 endforeach()
+
+# ---- Linux: the configuration it builds, and its files ------------------------------------------
+# One configuration (docs/PLAN.md Phase 5 step 8): window, input, timers and sound output through
+# SDL; the sound drivers linked in (no driver DLLs); the OpenGL 3.3 renderer module, the only
+# renderer without Direct3D. The target prefix Linux_Precomp.h comes first in every file (exe and
+# both driver kinds), as the console projects of the original engine structure include theirs.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  # (checked here, before the options below get their Windows defaults)
+  if(NOT R2_USE_SDL OR NOT R2_SND_LINKED OR NOT DEFINED R2_GLI_DX6 OR R2_GLI_DX6 OR NOT R2_GLI_GL3)
+    message(FATAL_ERROR "Linux builds with -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON")
+  endif()
+  set(R2_TARGET_PREFIX -include ${R2_DIR}/include/Linux_Precomp.h)
+  # The Linux target's C runtime names (LDR/Specif/u_script.h) and the renderer module loader
+  # (GLI/GLI_linkdrv.c, SDL_LoadObject).
+  list(APPEND R2_SOURCES ${R2_DIR}/src/LDR/Specif/U_script.c ${R2_DIR}/src/GLI/GLI_linkdrv.c)
+  # The sound drivers spell some includes with a backslash (SND\snddef.h, the original's form): a
+  # forwarder per name, generated (no such file name on Windows).
+  set(R2_FWD_DIR ${CMAKE_BINARY_DIR}/linux_fwd)
+  foreach(h snddef sndhandl)
+    file(WRITE "${R2_FWD_DIR}/SND\\${h}.h" "#include \"SND/${h}.h\"\n")
+  endforeach()
+endif()
 
 # ---- fork-only code (Rayman2.exe/src/app), each part behind its own define -----------------------
 option(R2_REGRESS "Compile in the regression harness (src/app/regress.c; inactive unless R2_REGRESS_OUT is set)" ON)
@@ -149,12 +206,7 @@ if(R2_GLI_DX6)
   target_include_directories(GliDX6vf INTERFACE ${R2_GLI_DIR}/include)
   # inline=__inline: as tu.json's base_flags and the Rayman2 target (the engine headers write inline).
   target_compile_definitions(GliDX6vf PRIVATE inline=__inline)
-  target_compile_options(GliDX6vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:/O2 /Gy>)
-  if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
-    # Same policy as for Rayman2 below.
-    target_compile_options(GliDX6vf PRIVATE
-      -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion)
-  endif()
+  target_compile_options(GliDX6vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS})
   list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_linkdrv.c)
   list(APPEND R2_FORK_DEFINES USE_GLI_DX6)
 endif()
@@ -177,7 +229,9 @@ if(R2_SND_LINKED)
   if(R2_SND_MMX_ASM AND NOT (MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4))
     message(FATAL_ERROR "R2_SND_MMX_ASM needs a 32-bit x86 MSVC or clang-cl build")
   endif()
-  enable_language(ASM_MASM)
+  if(R2_SND_MMX_ASM)
+    enable_language(ASM_MASM)
+  endif()
   foreach(drv WAVMWBVR APMmxBVR)
     set(dir ${CMAKE_SOURCE_DIR}/${drv}.dll)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${dir}/tu.json)
@@ -207,10 +261,10 @@ if(R2_SND_LINKED)
     target_compile_definitions(${drv} PRIVATE VISUAL ${R2_SND_DISABLE} _CRT_SECURE_NO_WARNINGS
       $<$<BOOL:${R2_USE_SDL}>:USE_SDL> $<$<BOOL:${R2_C_RUNTIME}>:RAYMAN2_C_RUNTIME>
       $<$<BOOL:${R2_SND_MMX_ASM}>:OPTIMIZED_FOR_MMX_WITH_ASM>)
-    target_compile_options(${drv} PRIVATE $<$<AND:$<COMPILE_LANGUAGE:C>,$<NOT:$<CONFIG:Debug>>>:/O2 /Gy>)
-    if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
-      target_compile_options(${drv} PRIVATE $<$<COMPILE_LANGUAGE:C>:
-        -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion>)
+    target_compile_options(${drv} PRIVATE $<$<AND:$<COMPILE_LANGUAGE:C>,$<NOT:$<CONFIG:Debug>>>:${R2_OPT_FLAGS}>
+      $<$<COMPILE_LANGUAGE:C>:${R2_LAX_FLAGS}>)
+    if(R2_TARGET_PREFIX)
+      target_compile_options(${drv} PRIVATE ${R2_TARGET_PREFIX} -idirafter ${R2_FWD_DIR})
     endif()
   endforeach()
 else()
@@ -250,14 +304,14 @@ target_include_directories(Rayman2 PRIVATE ${R2_DIR}/include $<$<COMPILE_LANGUAG
 # RAYMAN2_WINDOW_ICON: the window class loads icon group 1 of Rayman2.rc (DEVIATIONS 12).
 # _DLL_COMPILATION_MODE (R2_FORK_DEFINES unless R2_SND_LINKED): as tu.json, the retail exe's sound
 # binding layer (SND loads its drivers as DLLs).
-target_compile_definitions(Rayman2 PRIVATE inline=__inline RAYMAN2_STANDALONE NO_STRICT RAYMAN2_WINDOW_ICON ${R2_FORK_DEFINES})
+target_compile_definitions(Rayman2 PRIVATE inline=__inline RAYMAN2_STANDALONE ${R2_FORK_DEFINES})
 # WIN32: the Windows target macro (docs/PLAN.md "Platform macros"). MSVC got it only from CMake's
 # default flags, clang-cl did not.
 # _CRT_SECURE_NO_WARNINGS: the sources use the standard C string and file functions (strcpy,
 # sprintf, fopen, ...) on every target; the Microsoft C runtime flags them as deprecated in favour
 # of its own *_s variants, which the other targets do not have.
 if(WIN32)
-  target_compile_definitions(Rayman2 PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
+  target_compile_definitions(Rayman2 PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS NO_STRICT RAYMAN2_WINDOW_ICON)
   if(TARGET GliDX6vf)
     target_compile_definitions(GliDX6vf PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
   endif()
@@ -266,30 +320,37 @@ if(WIN32)
       target_compile_definitions(${drv} PRIVATE WIN32)
     endif()
   endforeach()
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  # LINUX: the Linux target macro (docs/PLAN.md "Platform macros").
+  target_compile_definitions(Rayman2 PRIVATE LINUX)
+  target_compile_definitions(WAVMWBVR PRIVATE LINUX)
+  target_compile_definitions(APMmxBVR PRIVATE LINUX)
 endif()
 # Debug (--config Debug): CMake's /Od /RTC1 instead, to run the regression with run-time checks
 # (docs/BUGS.md). /O2 would conflict with /RTC1.
-target_compile_options(Rayman2 PRIVATE $<$<NOT:$<CONFIG:Debug>>:/O2 /Gy>)
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
-  # Same policy as MSVC, which only warns on these (C4133, C4013, C4047): Phase 4 cleans them.
-  target_compile_options(Rayman2 PRIVATE
-    -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion)
-  # DINPUT.LIB (VC6) has no SEH tables: link.exe then drops SAFESEH silently, lld-link stops.
-  target_link_options(Rayman2 PRIVATE /SAFESEH:NO)
+target_compile_options(Rayman2 PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS} ${R2_TARGET_PREFIX})
+if(WIN32)
+  if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
+    # DINPUT.LIB (VC6) has no SEH tables: link.exe then drops SAFESEH silently, lld-link stops.
+    target_link_options(Rayman2 PRIVATE /SAFESEH:NO)
+  endif()
+  # /MANIFEST:NO: the linker's default manifest (UAC only) would clash with the one in Rayman2.rc,
+  # which makes the exe DPI aware.
+  target_link_options(Rayman2 PRIVATE /MAP /MANIFEST:NO)
+  if(NOT R2_SND_LINKED)
+    # Linked-in drivers call SND directly; only driver DLLs need the exports.
+    target_link_options(Rayman2 PRIVATE ${R2_EXPORT_FLAGS})
+  endif()
+  target_link_libraries(Rayman2 PRIVATE
+    kernel32 user32 gdi32 winmm advapi32 shell32
+    # The sources call some CRT functions through their import slots (_imp__fprintf, ...). The UCRT
+    # inlines the printf family, so it has no fprintf slot; this library supplies one.
+    legacy_stdio_definitions
+    ${R2_VC6}/VC98/Lib/DINPUT.LIB dxguid)
+else()
+  # the C library's math functions (libm)
+  target_link_libraries(Rayman2 PRIVATE m)
 endif()
-# /MANIFEST:NO: the linker's default manifest (UAC only) would clash with the one in Rayman2.rc,
-# which makes the exe DPI aware.
-target_link_options(Rayman2 PRIVATE /MAP /MANIFEST:NO)
-if(NOT R2_SND_LINKED)
-  # Linked-in drivers call SND directly; only driver DLLs need the exports.
-  target_link_options(Rayman2 PRIVATE ${R2_EXPORT_FLAGS})
-endif()
-target_link_libraries(Rayman2 PRIVATE
-  kernel32 user32 gdi32 winmm advapi32 shell32
-  # The sources call some CRT functions through their import slots (_imp__fprintf, ...). The UCRT
-  # inlines the printf family, so it has no fprintf slot; this library supplies one.
-  legacy_stdio_definitions
-  ${R2_VC6}/VC98/Lib/DINPUT.LIB dxguid)
 if(R2_GLI_DX6)
   # ddraw: DirectDrawCreate and DirectDrawEnumerateExA, the driver's only imports beyond kernel32/user32.
   target_link_libraries(Rayman2 PRIVATE GliDX6vf ddraw)

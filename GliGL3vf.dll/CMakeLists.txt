@@ -75,12 +75,15 @@ add_custom_command(OUTPUT ${R2_GL3_SHADER_H}
           "-DFILES=$<JOIN:${R2_GL3_SHADERS},$<SEMICOLON>>"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake
   DEPENDS ${R2_GL3_SHADERS} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake
-  COMMENT "GliGL3vf: shaders")
+  COMMENT "GliGL3vf: shaders"
+  VERBATIM)
 
 add_library(GliGL3vf SHARED ${R2_GL3_SOURCES} ${R2_GL3_SHADER_H})
+# DLL/ beside the exe (a shared library is a LIBRARY output on Linux, a RUNTIME one on Windows)
 set_target_properties(GliGL3vf PROPERTIES
   MSVC_RUNTIME_LIBRARY MultiThreadedDLL
-  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>/DLL)
+  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>/DLL
+  LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>/DLL)
 target_include_directories(GliGL3vf PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
   ${CMAKE_CURRENT_BINARY_DIR}/gen
@@ -89,10 +92,10 @@ target_include_directories(GliGL3vf PRIVATE
 target_compile_definitions(GliGL3vf PRIVATE USE_GLI_GL USE_SDL inline=__inline)
 if(WIN32)
   target_compile_definitions(GliGL3vf PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_compile_definitions(GliGL3vf PRIVATE LINUX)
 endif()
-target_compile_options(GliGL3vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:/O2 /Gy>)
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
-  target_compile_options(GliGL3vf PRIVATE
-    -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion)
-endif()
+# the parent's compiler forms and target prefix (CMakeLists.txt)
+target_compile_options(GliGL3vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS}
+  ${R2_TARGET_PREFIX})
 target_link_libraries(GliGL3vf PRIVATE SDL3::SDL3-shared)

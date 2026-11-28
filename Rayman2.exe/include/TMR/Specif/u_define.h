@@ -2,7 +2,7 @@
  * TIMER
  * u_define.h
  * Calling conventions of the targets without MSVC: one convention per
- * target, the keywords spell nothing. Reached through cpa_std.h.
+ * target, the keywords spell nothing; their INLINE. Reached through cpa_std.h.
  ****************************************/
 
 #ifndef __U_DEFINE_H__
@@ -26,6 +26,13 @@
 #ifndef __declspec
 #define __declspec(x)
 #endif /*__declspec*/
+
+/* functions defined in headers: the original engine's INLINE for every
+   compiler but CodeWarrior. A plain __inline is an inline definition only in
+   C99 and later, with no external symbol for a call not inlined. */
+#ifndef INLINE
+#define INLINE static __inline
+#endif /*INLINE*/
 
 #endif /* LINUX */
 
