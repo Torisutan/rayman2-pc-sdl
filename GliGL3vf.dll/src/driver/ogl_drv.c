@@ -225,20 +225,20 @@ GLI_DRV_fn_lGetAllDisplayConfig(GLI_tdfn_lAddDisplayInfo p_fn_lAddDisplayInfo)
     p_fn_lAddDisplayInfo(0, 0, 0, "dll_bmp", 2);
 
     GLI_g_DisplayConfigDisplayNode = GLI_g_pAddDisplayInfo(0, 0, 0, "dispadd", 0);
-    GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "dispname", (long)(LONG_PTR)"display");
-    GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "dispdesc", (long)(LONG_PTR)"Primary display");
+    GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "dispname", (long)"display");
+    GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "dispdesc", (long)"Primary display");
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "dispparam", 0);
 
     GLI_g_DisplayConfigDeviceNode = GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "dev_add", 0);
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, GLI_g_DisplayConfigDeviceNode, 0,
-                          "dev_name", (long)(LONG_PTR)"OpenGL 3.3");
+                          "dev_name", (long)"OpenGL 3.3");
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, GLI_g_DisplayConfigDeviceNode, 0,
-                          "dev_desc", (long)(LONG_PTR)"OpenGL 3.3 core profile");
+                          "dev_desc", (long)"OpenGL 3.3 core profile");
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, GLI_g_DisplayConfigDeviceNode, 0, "dev_param", 0);
     memset(&stCaps, 0, sizeof(stCaps));
     fn_vReadCaps(&stCaps, 16);
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, GLI_g_DisplayConfigDeviceNode, 0,
-                          "dev_caps", (long)(LONG_PTR)&stCaps);
+                          "dev_caps", (long)&stCaps);
 
     return fn_lForEachDisplayMode(fn_vAddConfigMode);
 }
