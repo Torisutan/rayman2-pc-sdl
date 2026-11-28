@@ -355,7 +355,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDotOperator(
     {
         unsigned char ucVarId = (unsigned char)M_ucVarIdInterpret(p_stTree);
         p_stTree++;
-        fn_vOperatorGetDsgVar(ucVarId, ucIndex, hSuperObjPerso, p_lValue);
+        fn_vOperatorGetDsgVar(ucVarId, ucIndex, hSuperObjPerso, (AI_tdstGetSetParam *)p_lValue);
     }
     else if (eTypeInterpret == 0x09)
     {
