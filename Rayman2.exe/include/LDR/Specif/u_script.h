@@ -27,6 +27,8 @@
 #define _getcwd( a, b )             getcwd( a, b )
 #define _rmdir( a )                 rmdir( a )
 #define _unlink( a )                unlink( a )
+/* object-like: the structure (struct _stat) and the call (_stat(a, b)) share the name */
+#define _stat                       stat
 /* object-like: the shared code also declares it (extern void *_alloca(unsigned int)) */
 #define _alloca                     __builtin_alloca
 

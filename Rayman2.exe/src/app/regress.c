@@ -49,6 +49,7 @@ extern unsigned char GAM_pc_g_ucMode6SaveFlag_storage;                /* GAM/GAM
 #define REGRESS_C_ulFps            60
 #define REGRESS_C_lSettleFrames    60
 #define REGRESS_C_ulMaxScriptLines 512
+#define REGRESS_C_lMaxPath         260   /* a path from the environment (MAX_PATH on Windows) */
 
 typedef struct REGRESS_tdstScriptLine_
 {
@@ -140,7 +141,7 @@ static void REGRESS_fn_vLoadScript(const char *szPath)
 
 int __cdecl REGRESS_fn_bActive(void)
 {
-    char szBuf[MAX_PATH];
+    char szBuf[REGRESS_C_lMaxPath];
     if (gs_iActive >= 0) {
         return gs_iActive;
     }
