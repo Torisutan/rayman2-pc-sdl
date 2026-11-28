@@ -1,9 +1,11 @@
 #include "GLI/timer_sub2.h"
 #include "TMR/TMR_globals.h"
 
+#ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <mmsystem.h>
+#endif
 
 #ifndef USE_SDL   /* the SDL counterpart of the PC timer functions: TMR/sdl_timer.c */
 

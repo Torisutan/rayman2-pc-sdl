@@ -8,7 +8,6 @@
 #include "ERM/CpaError.h"
 #include "GLI/ui_reset_redraw.h"
 #include <string.h>
-#include <windows.h>
 #ifdef RAYMAN2_FAST_LOADING
 #include "GLI/GLI_fastload.h"
 #endif /* RAYMAN2_FAST_LOADING */

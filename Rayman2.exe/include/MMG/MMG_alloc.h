@@ -9,8 +9,10 @@ extern "C" {
 extern uint8_t MMG_g_ucActiveMode;
 extern uint8_t MMG_g_bAllocDisabled;
 
+#ifdef WIN32
 #include <windows.h>
 
+#endif
 /* The MMG lock (TypeCriticalSection in the original engine's CpaMmg.h): a Win32 critical
    section on PC; with USE_SDL an SDL mutex, reentrant as well (MMG/sdl_mmg.c). */
 #if defined(USE_SDL)

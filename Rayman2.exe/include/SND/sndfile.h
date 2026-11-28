@@ -37,6 +37,10 @@ void			SND_fn_vFreeErrorTextAnsi(char *szText);
 #define SND_pc_M_ulFormatErrorText(ulErr,pp_szText)		SND_fn_ulFormatErrorTextAnsi(pp_szText)
 #define SND_pc_M_vFreeErrorText(szText)					SND_fn_vFreeErrorTextAnsi(szText)
 #else
+#ifdef FILE_MODE_C_WIN95
+#include <windows.h>
+#endif
+
 #define OPENFILESND_READ		GENERIC_READ
 #define OPENFILESND_WRITE		GENERIC_WRITE
 #define OPENFILESND_FAILED		INVALID_HANDLE_VALUE

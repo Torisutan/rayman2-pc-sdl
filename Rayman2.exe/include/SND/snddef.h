@@ -6,17 +6,17 @@
 #define GAMECONSOLE
 #endif /* U64 || NITRO || PSX || DREAMCAST || PSP || WIIU */
 
-/* Win32 API for files, ini files and memory (CreateFile, profile strings, GlobalAlloc), unless
-   a target or RAYMAN2_C_RUNTIME asks for the C runtime */
-#if !defined(GAMECONSOLE) && !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
-#define FILE_MODE_C_WIN95
-#endif /* !GAMECONSOLE && !USE_SDL && !RAYMAN2_C_RUNTIME */
-
 #if (!defined(GAMECONSOLE))  || defined(WIN32) || defined(WIN95)
 #include <windows.h>
 #endif
 
 #define NB_MICRO_MAX 2
+
+/* Win32 API for files, ini files and memory (CreateFile, profile strings, GlobalAlloc), unless
+   the SDL backend or RAYMAN2_C_RUNTIME asks for the C runtime */
+#if (!defined(GAMECONSOLE)  || defined(GENERIC)) && !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
+#define FILE_MODE_C_WIN95
+#endif
 
 #if !defined(GAMECONSOLE) || defined(WIN95) || defined(WIN32)
 
