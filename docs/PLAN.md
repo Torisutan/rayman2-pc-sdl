@@ -863,6 +863,15 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    compiles the new branches); Linux pass 1 43 -> 37 sites, pass 2 28 -> 26 files, 232 -> 220
    sites. Seen on the way: `build-clang` fails at HEAD in `ERM/CpaError.c` (`SAI/SAI.h`:
    conflicting types for `SAI_fn_p_vGetTableValuePointerOf`), not caused by this step.
+   **`windows.h` includes, ordered 28.11.2026.** After M41 (merged 77947c8) Linux pass 1 is 126 of
+   222 exe files, 36 sites (27 fatal `windows.h`), pass 2 23 files, 100 sites. The original engine
+   includes `windows.h` in few places, each fenced (`CpaError.c`, `CpaMmg.c` `#ifdef WIN32`,
+   `SND/snddef.h`, `SND/sndfile.h`, `PIC.h`); other files get the Win32 names through those module
+   headers. Ordered from the decomp (M43, byte-neutral, together with its rehoming of functions
+   into their proper files): the original's places and fences, `WIN32` written as the fork's
+   `!(LINUX || OSX || PSP || WIIU)` (VC5 has no `WIN32` on its command line), includes the
+   original lacks dropped where objects stay identical. Fork side of the rest list after that:
+   backslash includes, `snd_pc.h` forward declaration, the SND fences, CRT forms.
 
 **Platform macros (decided 2026-11-24).** Modelled on the original engine's three kinds: target
 macros named after the platform (`U64`, `NITRO`, `WIN32`), a group macro derived from them
