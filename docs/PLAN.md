@@ -960,6 +960,22 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `base_modern` (SDL and `--gl3`), `base_vc5`, `base_clang` (5/5 each; `build-clang` builds again);
    Linux pass 1 exe 18 -> 2 of 223 files fail, 92 -> 29 sites; left: saves (`GamOpt.c` 25),
    `INO/dinput_dx6.h` 4 (DirectInput slot table shared with the device layer).
+   **Exe compiles on Linux, 28.11.2026** (pass 1: 224 of 224 files, 0 errors). INO (M54/R39,
+   merged a52cb37): `dinput_dx6.h` and the DirectInput slot table under `#ifndef USE_SDL`, as every
+   use. Saves: the Microsoft C runtime's `_findfirst`/`_findnext`/`_findclose`/`_chmod`/`_open`/
+   `_filelength`/`_close` declared and implemented for `LINUX` in `LDR/Specif/u_script.h` /
+   `U_script.c` (7fb2030), the original's console way for runtime names the
+   target lacks; the Win32 save calls (`Find*FileA`, `CopyFileA`, `DeleteFileA`, `RemoveDirectoryA`,
+   `Get/SetCurrentDirectoryA`) through `FIL_pc_M_*` / `FIL_pc_tdstFindData` / `FIL_pc_tdhFind`
+   (M55/R40: Win32 branch and call sites in `GAM/GamOpt.c`, `SAI/SAI_Save.c`; the names sit in
+   `FIL/File.h`, including `FIL_pc.h` in those TUs changed VC5 objects); fork C runtime branch beside
+   it (`!FILE_MODE_C_WIN95`, 66cf4a9) with `FIL/FIL_file.c` (copy keeping times and read-only state,
+   current folder). Measured: suites = base_modern (SDL, ansi, --gl3), base_vc5, base_clang; WSL
+   tests of the runtime functions. **Not measured yet:** the save-slot scenarios
+   (`tools/local/save_scenarios.py`, live desktop) on `build-ansi`, the only Windows build that runs
+   the C runtime save branch; the suite does not copy or delete slots.
+   Still open for Linux: sound drivers (`FILE_MODE_C_WIN95` in the drivers' `snddef.h`), GliGL3's
+   shared Win32/D3D types (6f), the CMake Linux branch, then run time (paths with `\`, case).
    Saves (`GAM/GamOpt.c`: `Find*FileA`, `_findfirst` & co., 25 sites) wait for their own design
    with "User folder" (the original's console saves have no PC counterpart).
 
