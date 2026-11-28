@@ -868,9 +868,11 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    includes `windows.h` in few places, each fenced (`CpaError.c`, `CpaMmg.c` `#ifdef WIN32`,
    `SND/snddef.h`, `SND/sndfile.h`, `PIC.h`); other files get the Win32 names through those module
    headers. Ordered from the decomp (M43, byte-neutral, together with its rehoming of functions
-   into their proper files): the original's places and fences, `WIN32` written as the fork's
-   `!(LINUX || OSX || PSP || WIIU)` (VC5 has no `WIN32` on its command line), includes the
-   original lacks dropped where objects stay identical. Fork side of the rest list after that:
+   into their proper files): the original's places and fences, includes the original lacks
+   dropped where objects stay identical. Fence as the original, `#ifdef WIN32` (user, 28.11.2026:
+   original engine style): M44 asks the decomp to put `/D WIN32` on the VC5 command line as the original's PC
+   projects do (byte-neutral or reported back). Once that holds, the "Win32 stays the `#else`"
+   rule for upstream files can be revisited: `WIN32` then means Windows in every build. Fork side of the rest list after that:
    backslash includes, `snd_pc.h` forward declaration, the SND fences, CRT forms.
 
 **Platform macros (decided 2026-11-24).** Modelled on the original engine's three kinds: target
