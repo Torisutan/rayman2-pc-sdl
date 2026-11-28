@@ -883,6 +883,29 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `tlhelp32.h`, `intrin.h`; drivers: `SNDinc.h` backslash include, GliDX6vf headers. Fork side of
    the rest list after that: SND fences, CRT headers and forms, backslash includes, `snd_pc.h`
    forward declaration.
+   **SND fences and fork files, done 28.11.2026.** The original's SND headers know two kinds of
+   target: consoles (`GAMECONSOLE`, no Win32) and PC (`!GAMECONSOLE`, Windows): `windows.h` and
+   `SND_CALL WINAPI` under `!GAMECONSOLE || WIN32 || WIN95`. Linux is neither: it is not a console
+   (the PC options, `SND_tdstInitStruct`'s window handles, stay), and it has no Win32. So
+   `LINUX` does not join `GAMECONSOLE`; it gets its own branch before the original's condition,
+   whose text stays: `#if defined(LINUX)` (no `windows.h`; the names come from `u_types.h`) /
+   `#elif <original>` in `SND/snddef.h` (exe and `WAVMWBVR` copies) and `SND/SND.h` (`SND_CALL`
+   empty). Fork files: `app/regress.h` and `GLI/GLI_fastload.c` include `windows.h` under
+   `#ifdef WIN32`; `GAM/sdl_main.c` takes `access` as `SND/SND_file.c` takes `chdir`
+   (`GAM_M_iAccess`, `_access` under `WIN32`, `unistd.h` otherwise); `app/regress.c` writes its
+   64-bit hash as two 32-bit halves (`%08lx%08lx`, the same text as `%016I64x`). Upstream rest
+   ordered (M46): the original's CRT names (`stricmp`, `strnicmp`, `itoa`: the original's shared
+   code calls these, its console targets declare them in `LDR/Specif/u_script.h`), the CRT/SDK
+   headers (`intrin.h` unused, `tlhelp32.h` to the protection fence, `io.h`/`direct.h`), the
+   drivers' backslash includes, the `snd_pc.h` forward declaration. Measured: builds clean,
+   suites = `base_modern` (SDL) and `base_vc5`, 5/5 each (Windows objects unchanged: `LINUX` is
+   unset there; the hash text is the same); Linux pass 1 exe 52 -> 25 of 222 files fail, 153 -> 81
+   sites (left fatal: the M46 headers); pass 2 unchanged (23 files, 100 sites).
+   **Open:** the drivers' `FILE_MODE_C_WIN95` (`WAVMWBVR` `snddef.h`, `!GAMECONSOLE || GENERIC`)
+   still holds on Linux. Its file branch is `HANDLE` with the Win32 values, which the exe's C
+   runtime branch keeps on purpose (`SND/sndfile.h`: a driver tests a failed open against
+   `INVALID_HANDLE_VALUE`); the drivers' other branches (`long`, values 1..5) would not match the
+   exe. Decide with the module seams (step 4).
 
 **Platform macros (decided 2026-11-24).** Modelled on the original engine's three kinds: target
 macros named after the platform (`U64`, `NITRO`, `WIN32`), a group macro derived from them
@@ -898,7 +921,7 @@ its condition.
 | `OSX` | target | macOS (in scope, postponed) |
 | `PSP` | target | PSP |
 | `WIIU` | target | Wii U |
-| `GAMECONSOLE` | group | any console: `snddef.h`'s list plus `PSP` and `WIIU` |
+| `GAMECONSOLE` | group | any console: `snddef.h`'s list plus `PSP` and `WIIU`. Not `LINUX`/`OSX`: no console, no Win32; they get their own branch before the original's `!GAMECONSOLE \|\| WIN32` tests (Phase 5 step 8, "SND fences") |
 | `USE_SDL` | backend | window, events, input, audio output and timers through SDL (SDL3; SDL2 on `WIIU`), on any target that takes it (Windows too, to compare against the Win32 path) |
 | `USE_GLI_DX6` | renderer | Direct3D 6 driver linked in (`GLI_DllFile=GliDX6`; CMake `R2_GLI_DX6`) |
 | `USE_GLI_GL` | renderer | the OpenGL driver: set when compiling it (the shared Direct3D 6 files take its branch of `GLI_DRV_M_*`); in the exe only on a target without driver modules, where it is linked in (desktops load `GliGL3`, ... as modules) |
