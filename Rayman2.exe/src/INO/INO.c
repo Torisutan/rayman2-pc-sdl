@@ -14,9 +14,16 @@ INO_tdhDevice INO_pc_a_hDevices_storage[INO_C_wNbMaxDevice];
 #define INO_pc_a_hDevices  (INO_pc_a_hDevices_storage)
 
 #define INO_pc_FUN_DInputInit  INO_pc_bInitDirectInput
+#if defined(WIN32)
 extern long (__cdecl *_imp__time)(long *pTimer);
 extern void (__cdecl *_imp__srand)(unsigned int uiSeed);
 extern int  (__cdecl *_imp__rand)(void);
+#define time  (*_imp__time)
+#define srand (*_imp__srand)
+#define rand  (*_imp__rand)
+#else
+#include <time.h>
+#endif
 
 #define INO_pc_pfn_Alloc        GLI_pc_fn_p_vAlloc
 #define INO_pc_pfn_FreeClear(p) GLI_pc_fn_vFree((void **)(p))
@@ -163,7 +170,7 @@ short __cdecl INO_fn_wInit(HINSTANCE hInstance, HWND hWindow)
             return 0;
         }
         INO_pc_g_bInited = 1;
-        (*_imp__srand)((unsigned int)(*_imp__time)((long *)0));
+        srand((unsigned int)time((long *)0));
         INO_pc_g_bInputProduced = 0;
     }
     return 1;
@@ -871,7 +878,7 @@ short __cdecl INO_pc_wReadMouseDemo(INO_tdstDevice *pDevice)
 
     pstMouse = (INO_pc_tdstMouseState *)pDevice->p_stState;
     (void)INO_pc_lGetInputProduced();
-    pfnRand = _imp__rand;
+    pfnRand = rand;
     pstMouse->ucStatus = (unsigned char)((pstMouse->ucStatus & 0xFB) | 0x02);
 
     xRand = (float)pfnRand() * INO_pc_C_fDemoScale;
@@ -1567,7 +1574,7 @@ short __cdecl INO_pc_wReadJoystickDemo(INO_tdstDevice *pDevice)
     pstJoy = (INO_pc_tdstJoyState *)pDevice->p_stState;
 
     pstAxis = ((INO_pc_tdstAxisDeviceCaps *)pDevice->p_stCaps)->a_stAxis;
-    pfnRand = _imp__rand;
+    pfnRand = rand;
     pstJoy->ucStatus = (unsigned char)((pstJoy->ucStatus & (unsigned char)~INO_C_ucAccessError) | INO_C_ucAcquired);
 
 #define INO_pc_M_DemoAxis(n)                                                                \

@@ -1725,37 +1725,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stIsMorphing(
     return p_stTree;
 }
 
-/* 0x00488480 */
-AI_tdstNodeInterpret *__cdecl fn_p_stMagnetActivated(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
-{
-    unsigned long        eCondId = AI_M_eCondIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    MS_tdxHandleToMSMagnet hMagnet;
-
-    fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
-
-    hMagnet = (MS_tdxHandleToMSMagnet)((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_MSMagnet;
-    if (hMagnet != NULL)
-    {
-        switch (fn_lMSMagnetGetStatus(hMagnet))   /* 0x00415210 */
-        {
-        case 0:
-        case 3:
-            *p_lValue = (long)FALSE;
-            break;
-        case 1:
-        case 2:
-            *p_lValue = (long)TRUE;
-            break;
-        default:
-            break;
-        }
-    }
-    return p_stTree;
-}
-
 #define eCond_IsNotInCollWithMap              0x72
 #define eCond_IsNotInCollWithProjectile       0x73
 #define eCond_IsNotInCollWithSecondCharacter  0x74

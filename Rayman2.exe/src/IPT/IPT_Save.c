@@ -5,8 +5,10 @@
 /* 0x0042E0C0 */
 __declspec(dllimport) int __cdecl _stricmp(const char *szA, const char *szB);
 
-/* 0x0042EA10 */
+#if defined(WIN32)
 extern unsigned int (__cdecl *_imp__fread)(void *pBuffer, unsigned int uSize, unsigned int uCount, FILE *p_stFile);
+#define fread (*_imp__fread)
+#endif
 
 /* 0x0042E0C0 */
 IPT_tdstEntryElement *__cdecl IPT_pc_fn_p_stFindEntryByName(char *szName)
@@ -72,7 +74,7 @@ unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile)
     IPT_tdstEntryElement  *hEntryElement;
     unsigned int         (__cdecl *pfnFread)(void *, unsigned int, unsigned int, FILE *);
 
-    pfnFread = _imp__fread;
+    pfnFread = fread;
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#7) */
     /* A damaged file: an unknown entry name dereferenced NULL, a short read repeated the last

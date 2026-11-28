@@ -53,8 +53,10 @@ long g_lGliInit = 0;
 extern void __cdecl SND_fn_vReleaseDriverSound(void);
 extern void __cdecl GAM_pc_fn_vPostWindowCmd(unsigned short);   /* 0x00401650 */
 
+#if defined(WIN32)
 extern void (__cdecl *_imp__exit)(int iStatus);
-#define GLI_RT_exit (*_imp__exit)
+#define exit (*_imp__exit)
+#endif
 
 static long GLI_g_bFirstInitPending_storage = 1;   /* 0x0049FD0C */
 #define GLI_g_bFirstInitPending  GLI_g_bFirstInitPending_storage
@@ -107,7 +109,7 @@ void __cdecl GLI_FatalExitOrSleep(void)
         return;
     }
 #endif /* USE_SDL */
-    GLI_RT_exit(-2);
+    exit(-2);
 }
 
 void __cdecl GLI_xInitGli(void)

@@ -722,56 +722,34 @@ void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
 
 void __cdecl fn_vKillAllAlwaysModel(void)
 {
-    int *p_stNode;
-    int *p_stNext;
+    long i;
+    ALW_tdxHandleToModelList h_AlwaysModelChild, h_AlwaysModelNextChild;
 
-    p_stNode = (int *)ALW_g_h_LstAlwaysModel;
-    p_stNext = (p_stNode != (int *)0) ? (int *)*p_stNode : (int *)0;
-
-    while (p_stNode != (int *)0)
+    LST2_M_DynamicForEachMovingElementOf(&(g_stAlways.ALW_h_LstAlwaysModel), h_AlwaysModelChild, h_AlwaysModelNextChild, i)
     {
-        if (fn_bIsInFix((struct tdstEngineObject_ *)p_stNode[4]) != 0)
+
+        if (fn_bIsInFix(h_AlwaysModelChild->p_stAlwaysObject))
         {
-            fn_vDesinitOneObject((struct tdstEngineObject_ *)p_stNode[4], 1);
+            fn_vDesinitOneObject(h_AlwaysModelChild->p_stAlwaysObject, OTI_MapLoaded);
         }
         else
         {
-            int  iObject;
+            LST2_M_DynamicIsolate(h_AlwaysModelChild);
 
-            if (p_stNode[0] != 0)
-                ((int *)p_stNode[0])[1] = p_stNode[1];
-            if (p_stNode[1] != 0)
-                ((int *)p_stNode[1])[0] = p_stNode[0];
-
-            if (p_stNode[2] != 0)
-            {
-                ((int *)p_stNode[2])[2] -= 1;
-                if ((int *)((int *)p_stNode[2])[0] == p_stNode)
-                    ((int *)p_stNode[2])[0] = p_stNode[0];
-                if ((int *)((int *)p_stNode[2])[1] == p_stNode)
-                    ((int *)p_stNode[2])[1] = p_stNode[1];
-            }
-
-            iObject = p_stNode[4];
-            p_stNode[0] = 0;
-            p_stNode[1] = 0;
-            p_stNode[2] = 0;
-            p_stNode[4] = (int)fn_p_stFreeEngineObject((struct tdstEngineObject_ *)iObject);
+            h_AlwaysModelChild->p_stAlwaysObject = fn_p_stFreeEngineObject(h_AlwaysModelChild->p_stAlwaysObject);
         }
-
-        p_stNode = p_stNext;
-        p_stNext = (p_stNode != (int *)0) ? (int *)*p_stNode : (int *)0;
     }
 }
 
 /* 0x0040BC30 */
 void __cdecl fn_vInitAlwaysModel(int eObjIniType)
 {
-    unsigned int *p_stNode;
+    unsigned long i;
+    ALW_tdxHandleToModelList h_AlwaysModelChild;
 
-    for (p_stNode = ALW_g_h_LstAlwaysModel; p_stNode != (unsigned int *)0;
-         p_stNode = (unsigned int *)*p_stNode) {
-        GAM_p_vInitOneObject((void *)p_stNode[4], eObjIniType);
+    LST2_M_DynamicForEachElementOf(&(g_stAlways.ALW_h_LstAlwaysModel), h_AlwaysModelChild, i)
+    {
+        fn_vInitOneObject(h_AlwaysModelChild->p_stAlwaysObject, eObjIniType);
     }
 }
 

@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-#if !defined(LINUX)
+#if defined(WIN32)
 #include <process.h>
 #endif
 

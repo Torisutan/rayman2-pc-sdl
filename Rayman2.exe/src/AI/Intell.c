@@ -612,6 +612,27 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalProcedure(
     return p_stTree;
 }
 
+/* 0x00480950 */
+AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter(AI_tdstNodeInterpret *p_stTree)
+{
+    unsigned char ucDepth = M_DepthInterpret(p_stTree);
+
+    p_stTree++;
+    while ((M_DepthInterpret(p_stTree) >= ucDepth) && (!M_IsTheEndOfTree(p_stTree)))
+        p_stTree++;
+    return p_stTree;
+}
+
+/* 0x00480980 */
+AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter2(AI_tdstNodeInterpret *p_stTree)
+{
+    unsigned char ucDepth = M_DepthInterpret(p_stTree - 1);
+
+    while ((M_DepthInterpret(p_stTree) > ucDepth) && (!M_IsTheEndOfTree(p_stTree)))
+        p_stTree++;
+    return p_stTree;
+}
+
 /* 0x004809B0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSkipThisArgument(AI_tdstNodeInterpret *p_stTree)
 {

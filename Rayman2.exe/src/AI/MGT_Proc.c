@@ -136,3 +136,33 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
     }
     return p_stNext;
 }
+unsigned char __cdecl fn_ucGetConditionUltraOperator(unsigned long eCondId);
+
+/* 0x00488480 */
+AI_tdstNodeInterpret *__cdecl fn_p_stMagnetActivated(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
+{
+    HIE_tdstSuperObject *hNewSuperObjPerso;
+    MS_tdxHandleToMSMagnet hMagnet;
+    unsigned long        eCondId = AI_M_eCondIdInterpret(p_stTree - 1);
+
+    fn_vGetUltraOperatorPerso(
+        fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
+
+    hMagnet = M_GetMSHandle(hNewSuperObjPerso, MSMagnet);
+    if (hMagnet)
+    {
+        switch (fn_lMSMagnetGetStatus(hMagnet))   /* 0x00415210 */
+        {
+        case MAGNETOFF:
+        case MAGNETRECOVERING:
+            *p_lValue = FALSE;
+            break;
+        case MAGNETON:
+        case MAGNETGROWING:
+            *p_lValue = TRUE;
+            break;
+        }
+    }
+    return p_stTree;
+}

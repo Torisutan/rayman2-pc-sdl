@@ -19098,14 +19098,14 @@
 {
 "addr": "0x00480950",
 "name": "fn_p_stSwapNextParameter",
-"src": "src/AI/StrIntel.c",
+"src": "src/AI/Intell.c",
 "len": 40,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00480980",
 "name": "fn_p_stSwapNextParameter2",
-"src": "src/AI/StrIntel.c",
+"src": "src/AI/Intell.c",
 "len": 37,
 "verdict": "EXACT"
 },
@@ -20547,7 +20547,7 @@
 {
 "addr": "0x00488480",
 "name": "fn_p_stMagnetActivated",
-"src": "src/AI/Cond.c",
+"src": "src/AI/MGT_Proc.c",
 "len": 120,
 "verdict": "EXACT"
 },

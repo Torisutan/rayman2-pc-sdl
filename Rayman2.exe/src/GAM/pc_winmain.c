@@ -207,10 +207,16 @@ extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *
 #define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 
 #ifndef USE_SDL
+#if defined(WIN32)
 extern int   (__cdecl *_imp__access)(const char *pszPath, int iMode);
 extern FILE *(__cdecl *_imp__fopen)(const char *pszPath, const char *pszMode);
 extern int   (__cdecl *_imp__fprintf)(FILE *pFile, const char *pszFmt, ...);
 extern int   (__cdecl *_imp__fclose)(FILE *pFile);
+#define _access (*_imp__access)
+#define fopen   (*_imp__fopen)
+#define fprintf (*_imp__fprintf)
+#define fclose  (*_imp__fclose)
+#endif
 
 unsigned long GAM_pc_g_ulMainThreadId;   /* 0x004A6A94 */
 #endif /* USE_SDL */
@@ -1022,7 +1028,7 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
 #ifndef RAYMAN2_LOCAL_UBIINI
     GetWindowsDirectoryA(szIniPath, 0x104);
     strcat(szIniPath, "\\UbiSoft");
-    if ((*_imp__access)(szIniPath, 0) != 0)
+    if (_access(szIniPath, 0) != 0)
     {
         CreateDirectoryA(szIniPath, NULL);
     }
@@ -1030,13 +1036,13 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
     strcpy(szIniPath, ".");   /* ubi.ini in the working directory (the game folder) */
 #endif /* RAYMAN2_LOCAL_UBIINI */
     strcat(szIniPath, "\\ubi.ini");
-    if ((*_imp__access)(szIniPath, 0) != 0)
+    if (_access(szIniPath, 0) != 0)
     {
-        pFile = (*_imp__fopen)(szIniPath, "wt");
+        pFile = fopen(szIniPath, "wt");
         if (pFile != NULL)
         {
-            (*_imp__fprintf)(pFile, "[Rayman2]\r\nChoose = 1\r\n");
-            (*_imp__fclose)(pFile);
+            fprintf(pFile, "[Rayman2]\r\nChoose = 1\r\n");
+            fclose(pFile);
         }
     }
 
