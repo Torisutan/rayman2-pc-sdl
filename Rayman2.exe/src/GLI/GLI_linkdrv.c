@@ -1,26 +1,31 @@
 /*
  =======================================================================================
   Name        : GLI_linkdrv.c
-  Description : Renderer drivers linked into the exe (USE_GLI_DX6)
+  Description : Renderer driver modules: drivers linked into the exe (USE_GLI_DX6), and
+                the driver module loader of the targets without Win32 (LINUX: SDL)
 
   GLI_fnl_InitDll loads the driver DLL that ubi.ini names (GLI_DllFile) and binds its
   GLI_DRV entry points by name. A driver linked into the exe answers the same names from
   a table, so the binding code and the driver interface stay as they are; a driver that
   is not linked in is still loaded from the driver folder. Linked in: the Direct3D 6
-  driver (GliDX6vf.dll sources).
+  driver (GliDX6vf.dll sources). Driver modules: LoadLibraryA on Win32, SDL_LoadObject
+  on LINUX.
 
   This file sees the drivers' own declarations, not the engine's GLI headers: there the
   GLI_DRV_* names stand for the engine's function pointers.
  =======================================================================================
  */
-#ifdef USE_GLI_DX6
+#if defined(USE_GLI_DX6) || defined(LINUX)
 
-#include "GliDX6vf/GliDX6vf.h"
 #include "GLI/GLI_linkdrv.h"
 #include <string.h>
 
-/* An entry point of any type: GLI_fn_pfnGetDriverProc hands it out as FARPROC, and the binding
-   code casts it to the entry point's own type, as for GetProcAddress */
+#ifdef USE_GLI_DX6
+
+#include "GliDX6vf/GliDX6vf.h"
+
+/* An entry point of any type: GLI_fn_pfnGetDriverProc hands it out as GLI_tdpfnDriverProc,
+   and the binding code casts it to the entry point's own type, as for GetProcAddress */
 typedef void (__cdecl *GLI_tdpfnLinkedProc)(void);
 
 /* One entry point of a linked-in driver */
@@ -100,14 +105,18 @@ static const GLI_tdstLinkedDriver gs_a_stLinkedDrivers[] =
 /* The driver GLI_fn_hLoadDriver returned last when it is linked in, else NULL */
 static const GLI_tdstLinkedDriver *gs_p_stLinkedDriver = NULL;
 
+#endif /* USE_GLI_DX6 */
+
 /*
  ----------------------------------------------------------------------------------------
-  Description   : LoadLibraryA for the renderer driver. A linked-in driver gets the exe's
-                  own module handle (it lives there) and its DllMain work done once.
+  Description   : Load the renderer driver. A linked-in driver gets the exe's own module
+                  handle (it lives there) and its DllMain work done once; any other is a
+                  driver module: LoadLibraryA (WIN32), SDL_LoadObject (LINUX).
  ----------------------------------------------------------------------------------------
  */
-HMODULE __stdcall GLI_fn_hLoadDriver(const char *szFileName)
+GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
 {
+#ifdef USE_GLI_DX6
     long lDriver;
 
     gs_p_stLinkedDriver = NULL;
@@ -120,28 +129,42 @@ HMODULE __stdcall GLI_fn_hLoadDriver(const char *szFileName)
             return GetModuleHandleA(NULL);
         }
     }
+#endif /* USE_GLI_DX6 */
+
+#if defined(WIN32)
     return LoadLibraryA(szFileName);
+#elif defined(LINUX)
+    return SDL_LoadObject(szFileName);
+#endif /* WIN32 */
 }
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : GetProcAddress for the driver GLI_fn_hLoadDriver returned last.
+  Description   : An entry point of the driver GLI_fn_hLoadDriver returned last.
                   A name the linked-in driver does not have gives NULL, as for a DLL.
  ----------------------------------------------------------------------------------------
  */
-FARPROC __stdcall GLI_fn_pfnGetDriverProc(HMODULE hDriver, const char *szName)
+GLI_tdpfnDriverProc __stdcall GLI_fn_pfnGetDriverProc(GLI_tdhDriver hDriver, const char *szName)
 {
+#ifdef USE_GLI_DX6
     const GLI_tdstLinkedProc *p_stProc;
 
-    if ( gs_p_stLinkedDriver == NULL )
-        return GetProcAddress(hDriver, szName);
-
-    for ( p_stProc = gs_p_stLinkedDriver->d_stProcs ; p_stProc->szName != NULL ; p_stProc++ )
+    if ( gs_p_stLinkedDriver != NULL )
     {
-        if ( strcmp(szName, p_stProc->szName) == 0 )
-            return (FARPROC)p_stProc->pfnProc;
+        for ( p_stProc = gs_p_stLinkedDriver->d_stProcs ; p_stProc->szName != NULL ; p_stProc++ )
+        {
+            if ( strcmp(szName, p_stProc->szName) == 0 )
+                return (GLI_tdpfnDriverProc)p_stProc->pfnProc;
+        }
+        return NULL;
     }
-    return NULL;
+#endif /* USE_GLI_DX6 */
+
+#if defined(WIN32)
+    return GetProcAddress(hDriver, szName);
+#elif defined(LINUX)
+    return SDL_LoadFunction(hDriver, szName);
+#endif /* WIN32 */
 }
 
-#endif /* USE_GLI_DX6 */
+#endif /* USE_GLI_DX6 || LINUX */

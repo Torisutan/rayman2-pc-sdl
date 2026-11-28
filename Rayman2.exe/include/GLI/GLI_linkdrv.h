@@ -2,24 +2,35 @@
 /*
  =======================================================================================
   Name        : GLI_linkdrv.h
-  Description : Renderer drivers linked into the exe (USE_GLI_DX6)
+  Description : Renderer driver modules: drivers linked into the exe (USE_GLI_DX6), and
+                the driver module loader of the targets without Win32 (LINUX: SDL)
  =======================================================================================
  */
-#ifdef USE_GLI_DX6
+#if defined(USE_GLI_DX6) || defined(LINUX)
 
+/* A loaded driver module, and one of its entry points (any type: the binding code casts it
+   to the entry point's own type); macros, as GLI/GLI_pc.h's Win32 branch */
+#if defined(WIN32)
 #include <windows.h>
+#define GLI_tdhDriver           HMODULE
+#define GLI_tdpfnDriverProc     FARPROC
+#elif defined(LINUX)
+#include <SDL3/SDL_loadso.h>
+#define GLI_tdhDriver           SDL_SharedObject *
+#define GLI_tdpfnDriverProc     SDL_FunctionPointer
+#endif /* WIN32 */
 
 /**********************************************************************************************/
 /* Name: GLI_fn_hLoadDriver */
-/* Goal: LoadLibraryA for the renderer driver: a driver linked into the exe when one has this */
-/*       file name (GLI_fnv_SetDllFileName), else the DLL from the driver folder */
+/* Goal: Load the renderer driver: a driver linked into the exe when one has this file name */
+/*       (GLI_fnv_SetDllFileName), else the driver module from the driver folder */
 /**********************************************************************************************/
-HMODULE __stdcall GLI_fn_hLoadDriver(const char *szFileName);
+GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_pfnGetDriverProc */
-/* Goal: GetProcAddress for the driver GLI_fn_hLoadDriver returned last */
+/* Goal: An entry point of the driver GLI_fn_hLoadDriver returned last, NULL if it has none */
 /**********************************************************************************************/
-FARPROC __stdcall GLI_fn_pfnGetDriverProc(HMODULE hDriver, const char *szName);
+GLI_tdpfnDriverProc __stdcall GLI_fn_pfnGetDriverProc(GLI_tdhDriver hDriver, const char *szName);
 
-#endif /* USE_GLI_DX6 */
+#endif /* USE_GLI_DX6 || LINUX */
