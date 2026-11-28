@@ -534,7 +534,9 @@ void __cdecl REGRESS_fn_vBeforeFrame(void)
     }
     if (gs_ulFrame > 0) {
         REGRESS_fn_vHashFrame();
-        fprintf(gs_p_stOut, "%lu %016I64x%s\n", gs_ulFrame - 1, gs_ullHash, gs_szLine);
+        /* two 32-bit halves: the text of %016I64x, in a form every C runtime takes */
+        fprintf(gs_p_stOut, "%lu %08lx%08lx%s\n", gs_ulFrame - 1,
+                (unsigned long)(gs_ullHash >> 32), (unsigned long)gs_ullHash, gs_szLine);
     }
     if (gs_lLevelStart >= 0 && (long)gs_ulFrame - gs_lLevelStart >= gs_lFrames) {
         fclose(gs_p_stOut);
