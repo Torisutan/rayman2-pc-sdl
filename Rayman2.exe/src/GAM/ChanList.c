@@ -3,6 +3,19 @@
 #include "TMP/TmpMem.h"
 #include "MOR/MOR.h"
 
+/* 0x004194D0 */
+void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray, unsigned long ulNumberOfChannels)
+{
+    unsigned long ulI;
+
+    *p_hChannelArray = (CHN_tdxHandleToChannelArray)TMP_M_p_Malloc(sizeof(tdstAChannel) * ulNumberOfChannels);
+    for (ulI = 0; ulI < ulNumberOfChannels; ulI++)
+    {
+        (*p_hChannelArray)[ulI].bActiveChannel = TRUE;
+        (*p_hChannelArray)[ulI].bControlledChannel = FALSE;
+    }
+}
+
 /* 0x00419510 */
 void __cdecl fn_vFreeCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray)
 {

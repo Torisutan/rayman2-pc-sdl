@@ -1010,7 +1010,7 @@
 {
 "addr": "0x004062A0",
 "name": "fn_vKillEngineObjectOrAlwaysByPointer",
-"src": "src/GAM/GameEng.c",
+"src": "src/GAM/Objinit.c",
 "len": 77,
 "verdict": "EXACT"
 },
@@ -1649,7 +1649,7 @@
 "name": "fn_vTreatDynamicHierarchyOfPlatForms",
 "src": "src/GAM/GameEng.c",
 "len": 379,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040AB90",
@@ -1822,14 +1822,14 @@
 {
 "addr": "0x0040BB80",
 "name": "fn_vKillAllAlwaysModel",
-"src": "src/GAM/Objinit.c",
+"src": "src/GAM/Always.c",
 "len": 170,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0040BC30",
 "name": "fn_vInitAlwaysModel",
-"src": "src/GAM/Objinit.c",
+"src": "src/GAM/Always.c",
 "len": 38,
 "verdict": "EXACT"
 },
@@ -1878,7 +1878,7 @@
 {
 "addr": "0x0040C2F0",
 "name": "fn_vKillAllAlwaysInNonActiveSectors",
-"src": "src/GAM/GameEng.c",
+"src": "src/GAM/Always.c",
 "len": 121,
 "verdict": "EXACT"
 },
@@ -2529,14 +2529,14 @@
 {
 "addr": "0x004113B0",
 "name": "fn_vMicroDesinit",
-"src": "src/GAM/Objinit.c",
+"src": "src/GAM/Actions/MS_Micro.c",
 "len": 104,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00411420",
 "name": "fn_vMicroCopyClone",
-"src": "src/GAM/Objinit.c",
+"src": "src/GAM/Actions/MS_Micro.c",
 "len": 40,
 "verdict": "EXACT"
 },
@@ -2725,7 +2725,7 @@
 {
 "addr": "0x00412230",
 "name": "fn_vMakeCharacterReact",
-"src": "src/GAM/GameEng.c",
+"src": "src/GAM/ia_dnm.c",
 "len": 113,
 "verdict": "EXACT"
 },
@@ -5007,7 +5007,7 @@
 {
 "addr": "0x004194D0",
 "name": "fn_vInitCSOList",
-"src": "src/GAM/PlayAnim/PlayAnim.c",
+"src": "src/GAM/ChanList.c",
 "len": 59,
 "verdict": "EXACT"
 },
@@ -6015,14 +6015,14 @@
 {
 "addr": "0x00420B00",
 "name": "GLI_pc_fn_vBeginScene",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/DevVpt.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00420B10",
 "name": "GLI_pc_fn_vEndScene",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/DevVpt.c",
 "len": 6,
 "verdict": "EXACT"
 },
@@ -6995,7 +6995,7 @@
 {
 "addr": "0x00425A90",
 "name": "GLI_pc_fn_vAverageDwordPairs",
-"src": "src/GLI/texture_mipmap.c",
+"src": "src/GLI/Texture.c",
 "len": 71,
 "verdict": "MISMATCH"
 },
@@ -9431,7 +9431,7 @@
 {
 "addr": "0x0043E250",
 "name": "MEC_fn_vCancelTilt",
-"src": "src/MEC/DNMCame.c",
+"src": "src/MEC/MECOpt.c",
 "len": 250,
 "verdict": "MISMATCH"
 },
@@ -9522,7 +9522,7 @@
 {
 "addr": "0x0043F940",
 "name": "MEC_fn_vFillCollisionReport",
-"src": "src/MEC/MECBhv.c",
+"src": "src/MEC/MECCol.c",
 "len": 255,
 "verdict": "EXACT"
 },

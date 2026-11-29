@@ -706,6 +706,18 @@ long __cdecl GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport 
     return 1;
 }
 
+/* 0x00420b10 */
+void __cdecl GLI_pc_fn_vEndScene(unsigned short hDevice)
+{
+    (*(void (__cdecl **)(void))GLI_DRV_bEndScene_)();
+}
+
+/* 0x00420b00 */
+void __cdecl GLI_pc_fn_vBeginScene(unsigned short hDevice)
+{
+    (*(void (__cdecl **)(void))GLI_DRV_bBeginScene)();
+}
+
 void __cdecl GLD_pc_fn_vExitCallback(void)
 {
     GLD_bReleaseViewportAndDevice(0, 0);

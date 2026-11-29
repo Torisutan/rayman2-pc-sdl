@@ -329,6 +329,23 @@ void __cdecl fn_vKillEngineObjectNotAlways(struct tdstEngineObject_ *p_stObject)
     SND_fn_vKillObjectSound2((long)M_GetSuperObject(p_stObject), GAM_g_lSoundObjectTypeAnim);
 }
 
+void fn_vKillEngineObjectOrAlwaysByPointer(struct tdstEngineObject_ *p_stEngObj)
+{
+    MS_tdxHandleToStandardGame hStdGame = p_stEngObj->h_StandardGame;
+
+    if (hStdGame->otObjectFamilyType != C_InvalidObjectType)
+    {
+        if (hStdGame->otObjectPersonalType >= C_AlwaysObjectType)
+            fn_vKillAlwaysByPersonalType(hStdGame->otObjectPersonalType);
+        else
+            fn_vKillEngineObjectNotAlways(p_stEngObj);   /* 0x406220 */
+    }
+    else
+    {
+        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x38, -1, 0xff, 0xff, NULL);
+    }
+}
+
 /* 0x004062F0 */
 void __cdecl fn_vInitAllObjectsWhenMapJustLoaded(void)
 {
@@ -720,64 +737,10 @@ void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
     }
 }
 
-void __cdecl fn_vKillAllAlwaysModel(void)
-{
-    long i;
-    ALW_tdxHandleToModelList h_AlwaysModelChild, h_AlwaysModelNextChild;
-
-    LST2_M_DynamicForEachMovingElementOf(&(g_stAlways.ALW_h_LstAlwaysModel), h_AlwaysModelChild, h_AlwaysModelNextChild, i)
-    {
-
-        if (fn_bIsInFix(h_AlwaysModelChild->p_stAlwaysObject))
-        {
-            fn_vDesinitOneObject(h_AlwaysModelChild->p_stAlwaysObject, OTI_MapLoaded);
-        }
-        else
-        {
-            LST2_M_DynamicIsolate(h_AlwaysModelChild);
-
-            h_AlwaysModelChild->p_stAlwaysObject = fn_p_stFreeEngineObject(h_AlwaysModelChild->p_stAlwaysObject);
-        }
-    }
-}
-
-/* 0x0040BC30 */
-void __cdecl fn_vInitAlwaysModel(int eObjIniType)
-{
-    unsigned long i;
-    ALW_tdxHandleToModelList h_AlwaysModelChild;
-
-    LST2_M_DynamicForEachElementOf(&(g_stAlways.ALW_h_LstAlwaysModel), h_AlwaysModelChild, i)
-    {
-        fn_vInitOneObject(h_AlwaysModelChild->p_stAlwaysObject, eObjIniType);
-    }
-}
-
 /* 0x00412410 */
 unsigned long __cdecl GAM_pc_fn_ulGetHolderSize8(void)
 {
     return 8;
-}
-
-void __cdecl fn_vMicroDesinit(void *p_pOwner)
-{
-    if (p_pOwner == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
-    }
-    if (((struct tdstEngineObject_ *)p_pOwner)->h_Micro == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
-    }
-}
-void __cdecl fn_vMicroCopyClone(void *p_pDst, void *p_pSrc)
-{
-    unsigned long ulSize;
-
-    ulSize = GAM_pc_fn_ulGetHolderSize8();
-    memcpy(((struct tdstEngineObject_ *)p_pDst)->h_Micro, ((struct tdstEngineObject_ *)p_pSrc)->h_Micro, ulSize);
 }
 
 unsigned long __cdecl fn_ulSectInfoSizeOf(void);

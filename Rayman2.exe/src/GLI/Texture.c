@@ -549,6 +549,22 @@ void __cdecl GLI_pc_fn_vColorKeyNeighborhoodPassA(uint32_t *pPixels,
     }
 }
 
+/* 0x00425a90 */
+void __cdecl GLI_pc_fn_vAverageDwordPairs(unsigned long *p_ulSrc, long *p_lDst, int lStride, int lSize)
+{
+    long *p_lEnd;
+    long lHalf;
+
+    lHalf = lSize >> 1;
+    if (1 < lHalf) {
+        p_lEnd = p_lDst + lHalf * lStride;
+        for (; p_lDst < p_lEnd; p_lDst = p_lDst + 1) {
+            *p_lDst = (long)(((p_ulSrc[1] >> 1) & 0x7f7f7f7ful) + ((*p_ulSrc >> 1) & 0x7f7f7f7ful));
+            p_ulSrc = p_ulSrc + 2;
+        }
+    }
+}
+
 /* 0x00425ae0 */
 void __cdecl GLI_pc_fn_vAverageDwordPairsOfRows(unsigned long *p_ulSrc, long *p_lDst, int lSize, int lRowLen)
 {
@@ -932,6 +948,7 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
 }
 
 /* 0x0045f030 */
+typedef int Texture_GLI_BlendPixelIntoUiSurface_knob0;
 void __cdecl GLI_BlendPixelIntoUiSurface(int p_stUiObject,
                                          int x,
                                          int y,

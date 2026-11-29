@@ -1690,20 +1690,8 @@ tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, uns
     return &p_stA3dGeneral[uwNumOfA3dGENERAL & 0xffff];
 }
 
-/* 0x004194D0 */
-void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray, unsigned long ulNumberOfChannels)
-{
-    unsigned long ulI;
-
-    *p_hChannelArray = (CHN_tdxHandleToChannelArray)TMP_M_p_Malloc(sizeof(tdstAChannel) * ulNumberOfChannels);
-    for (ulI = 0; ulI < ulNumberOfChannels; ulI++)
-    {
-        (*p_hChannelArray)[ulI].bActiveChannel = TRUE;
-        (*p_hChannelArray)[ulI].bControlledChannel = FALSE;
-    }
-}
-
 /* 0x0041A610 */
+typedef int PlayAnim_fn_vUpdateFrameMatrix_knob0, PlayAnim_fn_vUpdateFrameMatrix_knob1, PlayAnim_fn_vUpdateFrameMatrix_knob2, PlayAnim_fn_vUpdateFrameMatrix_knob3;
 void __cdecl fn_vUpdateFrameMatrix(HIE_tdstSuperObject *_p_stSuperObject, tdstFrame3d *_p_stFrame,
                                    tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame,
                                    unsigned char ucForceUpdate, tdstAChannel *d_stChannelArray)

@@ -77,11 +77,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/GameEng.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GAM/pc_anim_stacks.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -130,6 +125,11 @@
   },
   {
    "src": "src/GAM/Micros.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GAM/GameEng.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -393,13 +393,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/texture_mipmap.c",
-   "flags": [
-    "G6"
-   ],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GLI/pc_light_pipeline.c",
    "flags": [
     "G6"
@@ -430,6 +423,13 @@
   {
    "src": "src/GLI/MatrixStack.c",
    "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GLI/texture_mipmap.c",
+   "flags": [
+    "G6"
+   ],
    "toolchain": "vc5sp3"
   },
   {

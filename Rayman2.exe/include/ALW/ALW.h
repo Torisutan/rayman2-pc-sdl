@@ -47,8 +47,7 @@ typedef struct tdstStructureHandleFunction_
     void          (__cdecl *p_fn_vDesinitFunction)(struct tdstEngineObject_ *, int);
 } tdstStructureHandleFunction;
 
-#define OTI_AlwaysCreated  5
-
+/* 0x0040BCC0 */
 HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
     tdObjectType                otObjectModelType,
     HIE_tdxHandleToSuperObject  p_stFatherSuperObject,

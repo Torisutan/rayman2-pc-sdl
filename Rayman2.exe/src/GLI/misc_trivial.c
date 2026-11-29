@@ -72,18 +72,6 @@ unsigned long __cdecl GAM_pc_fn_ulGetEngineTrameNumber(void)
     return GAM_g_ulEngineTrameNumber;
 }
 
-/* 0x00420b00 */
-void __cdecl GLI_pc_fn_vBeginScene(unsigned short hDevice)
-{
-    (*(void (__cdecl **)(void))GLI_DRV_bBeginScene)();
-}
-
-/* 0x00420b10 */
-void __cdecl GLI_pc_fn_vEndScene(unsigned short hDevice)
-{
-    (*(void (__cdecl **)(void))GLI_DRV_bEndScene_)();
-}
-
 /* 0x00421820 */
 void __cdecl FUN_00421820(void)
 {

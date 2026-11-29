@@ -161,6 +161,35 @@ void __cdecl MEC_fn_vAddTiltSpeed ( DNM_tdstDynamics *p_stDynamic, MTH_tdxReal x
 	}
 }
 
+/* 0x0043E250 */
+void __cdecl MEC_fn_vCancelTilt(DNM_tdstDynamics *p_stDynamic)
+{
+    MTH3D_tdstVector stInitialTranslation, stVector;
+    MTH3D_tdstVector *p_stCurrentI, *p_stCurrentJ, *p_stCurrentK;
+    MTH3D_tdstVector stOriginTranslation;
+    MTH3D_tdstVector *p_stTranslation;
+    POS_tdxHandleToPosition hCurrentMatrix;
+    MTH_tdxReal xAngle;
+
+    xAngle = DNM_M_xDynamicsGetTiltAngle(p_stDynamic);
+    if (MTH_M_bEqual(xAngle,MTH_C_ZERO)) return;
+
+    hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix(p_stDynamic);
+    POS_fn_vGetRotationVector(hCurrentMatrix, &p_stCurrentI, &p_stCurrentJ, &p_stCurrentK);
+    p_stTranslation = POS_fn_p_stGetTranslationVector(hCurrentMatrix);
+    MTH3D_M_vSetBaseJVector(&stVector);
+
+    MTH3D_M_vMulScalarVector(&stOriginTranslation,
+                              DNM_M_xDynamicsGetTiltOrigin(p_stDynamic),
+                              p_stCurrentK);
+    MTH3D_M_vCopyVector(&stInitialTranslation, p_stTranslation);
+    MTH3D_M_vSubVector(p_stTranslation, p_stTranslation, &stOriginTranslation);
+    POS_fn_vRotatePositionAroundAxis(hCurrentMatrix, &stVector, MTH_M_xNeg(xAngle));
+    POS_fn_vSetTranslationVector(hCurrentMatrix, &stInitialTranslation);
+
+    DNM_M_vDynamicsSetTiltAngle(p_stDynamic, MTH_C_ZERO);
+}
+
 void __cdecl MEC_fn_vImposeSpeed
 (
 	DNM_tdstDynamics *p_stDynamic,

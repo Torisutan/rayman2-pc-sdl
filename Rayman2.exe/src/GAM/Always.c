@@ -4,6 +4,7 @@
 #define M_ObjectGetPersonalType(p_stObject) ((p_stObject)->h_StandardGame->otObjectPersonalType)
 
 #include "ALW/ALW.h"
+#include "GAM/InitEnum.h"
 #include "MMG/MMG_globals.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/GAM_pc_session.h"
@@ -70,6 +71,9 @@ extern void  __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector,
                                                   HIE_tdstSuperObject *hCharacter);/* 0x412740 */
 
 void fn_vKillAllAlways(void);
+void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
+ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
+void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 
 /* 0x0040BB50 */
 void fn_vLastDesinitAlwaysStructure(void)
@@ -81,6 +85,40 @@ void fn_vLastDesinitAlwaysStructure(void)
         g_stAlways.d_stAlwaysEngineObjectInit = NULL;
         g_stAlways.d_stAlwaysSuperObject      = NULL;
         g_stAlways.d_hAlwaysGenerator         = NULL;
+    }
+}
+struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObject_ *p_stObject);
+
+void __cdecl fn_vKillAllAlwaysModel(void)
+{
+    long i;
+    ALW_tdxHandleToModelList h_AlwaysModelChild, h_AlwaysModelNextChild;
+
+    LST2_M_DynamicForEachMovingElementOf(&(g_stAlways.ALW_h_LstAlwaysModel), h_AlwaysModelChild, h_AlwaysModelNextChild, i)
+    {
+
+        if (fn_bIsInFix(h_AlwaysModelChild->p_stAlwaysObject))
+        {
+            fn_vDesinitOneObject(h_AlwaysModelChild->p_stAlwaysObject, OTI_MapLoaded);
+        }
+        else
+        {
+            LST2_M_DynamicIsolate(h_AlwaysModelChild);
+
+            h_AlwaysModelChild->p_stAlwaysObject = fn_p_stFreeEngineObject(h_AlwaysModelChild->p_stAlwaysObject);
+        }
+    }
+}
+
+/* 0x0040BC30 */
+void __cdecl fn_vInitAlwaysModel(int eObjIniType)
+{
+    unsigned long i;
+    ALW_tdxHandleToModelList h_AlwaysModelChild;
+
+    LST2_M_DynamicForEachElementOf(&(g_stAlways.ALW_h_LstAlwaysModel), h_AlwaysModelChild, i)
+    {
+        fn_vInitOneObject(h_AlwaysModelChild->p_stAlwaysObject, eObjIniType);
     }
 }
 
@@ -367,6 +405,41 @@ unsigned long __cdecl fn_ulGetNumberOfAlwaysBelongingToMe(HIE_tdstSuperObject *_
 		}
 	}
 	return ulReturn;
+}
+
+void fn_vKillAllAlwaysInNonActiveSectors(void)
+{
+    struct tdstEngineObject_ *p_stAlwaysEngObj;
+    HIE_tdstSuperObject     **p_hGenerator, **p_hLastGenerator;
+    HIE_tdstSuperObject      *hAlwaysSuperObject;
+
+    hAlwaysSuperObject = GAM_g_p_stAlwaysSuperObject;
+    p_hGenerator       = (HIE_tdstSuperObject **)GAM_g_p_hAlwaysGenerator;
+    p_hLastGenerator   = p_hGenerator + GAM_g_ulMaxNumberOfAlways;
+
+    for (; p_hGenerator < p_hLastGenerator; hAlwaysSuperObject++, p_hGenerator++)
+    {
+        p_stAlwaysEngObj =
+            (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hAlwaysSuperObject);
+
+        if (p_stAlwaysEngObj->h_StandardGame
+            &&
+            (
+              (fn_eStandardGameGetInitFlagWhenOutOfZone(p_stAlwaysEngObj->h_StandardGame)
+                   == OI_WhenGeneratorIsDesactivated
+               && !M_ObjectIsActive(
+                       (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(*p_hGenerator)))
+              ||
+              ((fn_ulStandardGameGetCustomBits(p_stAlwaysEngObj->h_StandardGame)
+                    & GAM_C_CustBitDestroyWhenAnimEnded)
+               && PLA_fn_bTestIfEndOfAction(hAlwaysSuperObject))
+            ))
+        {
+            fn_vKillEngineObjectOrAlwaysByPointer(p_stAlwaysEngObj);
+        }
+        if (*p_hGenerator == NULL)
+            hAlwaysSuperObject->p_stNextBrother = NULL;
+    }
 }
 
 /* 0x0040C370 */

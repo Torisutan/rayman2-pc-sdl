@@ -454,6 +454,51 @@ void __cdecl MEC_fn_vReportCollision (DNM_tdstDynamics *p_stDynamic, HIE_tdstSup
 	if (bCeil)
 		DNM_M_ulReportAddSurfaceState (&g_stReport,C_WOT_ulCeiling);
 }
+#include "DNM/DNMRepor.h"
+#include "DNM/DNMObsta.h"
+
+void __cdecl MEC_fn_vFillCollisionReport (DNM_tdstDynamics *p_stDynamic)
+{
+	DNM_tdstReport *p_stReport;
+
+	if (!DNM_M_bDynamicsIsCollisionReport(p_stDynamic)) return;
+	if (DNM_M_ulReportGetSurfaceState(&g_stReport)==0) return;
+
+	p_stReport = DNM_M_p_stDynamicsGetReport (p_stDynamic);
+
+	DNM_M_ReportSetObstacle ( p_stReport, DNM_M_p_stReportGetObstacle(&g_stReport) );
+
+	if ( DNM_M_ulReportGetSurfaceState(&g_stReport) & C_WOT_ulMobile )
+	{
+		DNM_M_ulReportAddSurfaceState (p_stReport,C_WOT_ulMobile);
+		DNM_M_ReportSetCharacter ( p_stReport, DNM_M_p_stReportGetCharacter(&g_stReport) );
+	}
+
+	if ( DNM_M_ulReportGetSurfaceState(&g_stReport) & C_WOT_ulWater )
+	{
+		DNM_M_ulReportAddSurfaceState (p_stReport,C_WOT_ulWater);
+		DNM_M_ReportSetWater ( p_stReport, DNM_M_p_stReportGetWater(&g_stReport) );
+	}
+
+	if ( DNM_M_ulReportGetSurfaceState(&g_stReport) & C_WOT_ulGround )
+	{
+		DNM_M_ulReportAddSurfaceState (p_stReport,C_WOT_ulGround);
+		DNM_M_ReportSetGround ( p_stReport, DNM_M_p_stReportGetGround(&g_stReport) );
+	}
+
+	if ( DNM_M_ulReportGetSurfaceState(&g_stReport) & C_WOT_ulWall )
+	{
+		DNM_M_ulReportAddSurfaceState (p_stReport,C_WOT_ulWall);
+		DNM_M_ReportSetWall ( p_stReport, DNM_M_p_stReportGetWall(&g_stReport) );
+	}
+
+	if ( DNM_M_ulReportGetSurfaceState(&g_stReport) & C_WOT_ulCeiling )
+	{
+		DNM_M_ulReportAddSurfaceState (p_stReport,C_WOT_ulCeiling);
+		DNM_M_ReportSetCeil ( p_stReport, DNM_M_p_stReportGetCeil(&g_stReport) );
+	}
+
+}
 
 ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVector, DNM_tdstDynamics *p_stDynamic,
                                                  long lObstacle, DNM_tdstMecObstacle *p_stObstacle, long lObstacleMin)
@@ -555,6 +600,8 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 #endif
 
 typedef int MEC_tdxCtxKnob0, MEC_tdxCtxKnob1, MEC_tdxCtxKnob2, MEC_tdxCtxKnob3;
+
+typedef int MECCol_MEC_fn_vEdgeAnalysis_knob0;
 void __cdecl MEC_fn_vEdgeAnalysis ( DNM_tdstDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstMecObstacle *p_stGround )
 {
 	long lCounter;

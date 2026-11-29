@@ -621,6 +621,7 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
     HIE_fn_bPopMatrix();
 }
 
+typedef int GameEng_fn_vTreatDynamicHierarchyOfPlatForms_knob0, GameEng_fn_vTreatDynamicHierarchyOfPlatForms_knob1;
 void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
 {
     HIE_tdstSuperObject        *hChild, *hNextChild;
@@ -695,57 +696,7 @@ void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
     HIE_fn_bPopMatrix();
 }
 
-void fn_vKillAllAlwaysInNonActiveSectors(void)
-{
-    struct tdstEngineObject_ *p_stAlwaysEngObj;
-    HIE_tdstSuperObject     **p_hGenerator, **p_hLastGenerator;
-    HIE_tdstSuperObject      *hAlwaysSuperObject;
-
-    hAlwaysSuperObject = GAM_g_p_stAlwaysSuperObject;
-    p_hGenerator       = (HIE_tdstSuperObject **)GAM_g_p_hAlwaysGenerator;
-    p_hLastGenerator   = p_hGenerator + GAM_g_ulMaxNumberOfAlways;
-
-    for (; p_hGenerator < p_hLastGenerator; hAlwaysSuperObject++, p_hGenerator++)
-    {
-        p_stAlwaysEngObj =
-            (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hAlwaysSuperObject);
-
-        if (p_stAlwaysEngObj->h_StandardGame
-            &&
-            (
-              (fn_eStandardGameGetInitFlagWhenOutOfZone(p_stAlwaysEngObj->h_StandardGame)
-                   == OI_WhenGeneratorIsDesactivated
-               && !M_ObjectIsActive(
-                       (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(*p_hGenerator)))
-              ||
-              ((fn_ulStandardGameGetCustomBits(p_stAlwaysEngObj->h_StandardGame)
-                    & GAM_C_CustBitDestroyWhenAnimEnded)
-               && PLA_fn_bTestIfEndOfAction(hAlwaysSuperObject))
-            ))
-        {
-            fn_vKillEngineObjectOrAlwaysByPointer(p_stAlwaysEngObj);
-        }
-        if (*p_hGenerator == NULL)
-            hAlwaysSuperObject->p_stNextBrother = NULL;
-    }
-}
-
-void fn_vKillEngineObjectOrAlwaysByPointer(struct tdstEngineObject_ *p_stEngObj)
-{
-    MS_tdxHandleToStandardGame hStdGame = p_stEngObj->h_StandardGame;
-
-    if (hStdGame->otObjectFamilyType != C_InvalidObjectType)
-    {
-        if (hStdGame->otObjectPersonalType >= C_AlwaysObjectType)
-            fn_vKillAlwaysByPersonalType(hStdGame->otObjectPersonalType);
-        else
-            fn_vKillEngineObjectNotAlways(p_stEngObj);   /* 0x406220 */
-    }
-    else
-    {
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x38, -1, 0xff, 0xff, NULL);
-    }
-}
+void fn_vKillAllAlwaysInNonActiveSectors(void);
 
 #define GAM_g_hNewMainCharacterSO   (*(HIE_tdstSuperObject **)(GAM_ENGINE_BASE + 0x1FC)) /* 0x50057C */
 
@@ -949,41 +900,7 @@ void fn_vDisplayAll(void)
 
 extern void __cdecl GEO_fn_vComputeCameraParametersForCulling(void *, float);
 
-void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj)
-{
-    unsigned long              ulCurrentBits;
-    MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(p_stSuperObj, StandardGame);
-
-    ulCurrentBits = fn_ulStandardGameGetCustomBits(hStdGame);
-
-    if ((ulCurrentBits & (GAM_C_CustBitUnseenFrozen | GAM_C_CustBitOutOfVisibility))
-        != (GAM_C_CustBitUnseenFrozen | GAM_C_CustBitOutOfVisibility))
-    {
-
-        if (!((ulCurrentBits & GAM_C_CustBitNoAI)
-#ifdef RAYMAN2_NO_PROTECTION
-              /* Copy protection removed: the protection actors (their scripts check the
-                 relocation-table keys and the code image) do not think. */
-              || (ulCurrentBits & GAM_C_CustBitProtection)
-#endif /* RAYMAN2_NO_PROTECTION */
-              || ((ulCurrentBits & GAM_C_CustBitNoAIWhenTooFar)
-                  && fn_bStandardGameIsTooFar(hStdGame))))
-        {
-            fn_vMakeCharacterThink(p_stSuperObj);
-
-            if ((hStdGame = M_GetMSHandle(p_stSuperObj, StandardGame)) != NULL)
-                ulCurrentBits = fn_ulStandardGameGetCustomBits(hStdGame);
-        }
-
-        if (hStdGame
-            && !((ulCurrentBits & GAM_C_CustBitNoMechanic)
-                 || ((ulCurrentBits & GAM_C_CustBitNoMecaWhenTooFar)
-                     && fn_bStandardGameIsTooFar(hStdGame))))
-        {
-            fn_vMakeCharacterMechanicallyReact(p_stSuperObj);
-        }
-    }
-}
+void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj);
 void fn_vDisplayFix(void)
 {
 
@@ -1066,3 +983,6 @@ unsigned char __cdecl GAM_fn_bIsCharacterActive(HIE_tdstSuperObject *hSuperObj)
              && (fn_bf1StandardGameGetIsActive(GAM_M_GetEngineObjectOfActor(hSuperObj)->h_StandardGame)==1)
            );
 }
+
+extern void GAM_knob0(void), GAM_knob1(void), GAM_knob2(void), GAM_knob3(void), GAM_knob4(void),
+	GAM_knob5(void);

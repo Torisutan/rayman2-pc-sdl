@@ -324,3 +324,39 @@ void __cdecl fn_vMakeCharacterMechanicallyReact(HIE_tdstSuperObject *p_stSuperOb
         fn_vDynamSetUsedMechanics(h_Dynam, DNM_fn_eIdentityCardGetType(h_IdentityCard));
     }
 }
+
+void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj)
+{
+    unsigned long              ulCurrentBits;
+    MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(p_stSuperObj, StandardGame);
+
+    ulCurrentBits = fn_ulStandardGameGetCustomBits(hStdGame);
+
+    if ((ulCurrentBits & (GAM_C_CustBitUnseenFrozen | GAM_C_CustBitOutOfVisibility))
+        != (GAM_C_CustBitUnseenFrozen | GAM_C_CustBitOutOfVisibility))
+    {
+
+        if (!((ulCurrentBits & GAM_C_CustBitNoAI)
+#ifdef RAYMAN2_NO_PROTECTION
+              /* Copy protection removed: the protection actors (their scripts check the
+                 relocation-table keys and the code image) do not think. */
+              || (ulCurrentBits & GAM_C_CustBitProtection)
+#endif /* RAYMAN2_NO_PROTECTION */
+              || ((ulCurrentBits & GAM_C_CustBitNoAIWhenTooFar)
+                  && fn_bStandardGameIsTooFar(hStdGame))))
+        {
+            fn_vMakeCharacterThink(p_stSuperObj);
+
+            if ((hStdGame = M_GetMSHandle(p_stSuperObj, StandardGame)) != NULL)
+                ulCurrentBits = fn_ulStandardGameGetCustomBits(hStdGame);
+        }
+
+        if (hStdGame
+            && !((ulCurrentBits & GAM_C_CustBitNoMechanic)
+                 || ((ulCurrentBits & GAM_C_CustBitNoMecaWhenTooFar)
+                     && fn_bStandardGameIsTooFar(hStdGame))))
+        {
+            fn_vMakeCharacterMechanicallyReact(p_stSuperObj);
+        }
+    }
+}

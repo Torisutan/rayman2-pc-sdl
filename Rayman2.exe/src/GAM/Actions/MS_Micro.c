@@ -165,6 +165,27 @@ void __cdecl fn_vActivateMicroForObject(struct tdstEngineObject_ *hEngObj, long 
         break;
     }
 }
+void __cdecl fn_vMicroCopyClone(void *p_pDst, void *p_pSrc)
+{
+    unsigned long ulSize;
+
+    ulSize = GAM_pc_fn_ulGetHolderSize8();
+    memcpy(((struct tdstEngineObject_ *)p_pDst)->h_Micro, ((struct tdstEngineObject_ *)p_pSrc)->h_Micro, ulSize);
+}
+
+void __cdecl fn_vMicroDesinit(void *p_pOwner)
+{
+    if (p_pOwner == (void *)0)
+    {
+        ERM_fn_vClearLastError(0);
+        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
+    }
+    if (((struct tdstEngineObject_ *)p_pOwner)->h_Micro == (void *)0)
+    {
+        ERM_fn_vClearLastError(0);
+        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
+    }
+}
 
 /* 0x00411450 */
 void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex)

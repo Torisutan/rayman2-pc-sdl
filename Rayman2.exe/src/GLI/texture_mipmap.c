@@ -2,22 +2,6 @@
 #include "GLI/GLI_globals.h"
 #include "GLI/GLI_types.h"
 
-/* 0x00425a90 */
-void __cdecl GLI_pc_fn_vAverageDwordPairs(unsigned long *p_ulSrc, long *p_lDst, int lStride, int lSize)
-{
-    long *p_lEnd;
-    long lHalf;
-
-    lHalf = lSize >> 1;
-    if (1 < lHalf) {
-        p_lEnd = p_lDst + lHalf * lStride;
-        for (; p_lDst < p_lEnd; p_lDst = p_lDst + 1) {
-            *p_lDst = (long)(((p_ulSrc[1] >> 1) & 0x7f7f7f7ful) + ((*p_ulSrc >> 1) & 0x7f7f7f7ful));
-            p_ulSrc = p_ulSrc + 2;
-        }
-    }
-}
-
 #include "GAM/MS_Micro.h"
 
 unsigned char __cdecl fn_bMicroGetActivationFlag(void *h_MS_Micro)
