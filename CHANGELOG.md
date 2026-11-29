@@ -5,6 +5,15 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+### Game
+- **Settings and saves per user (SDL builds):** `ubi.ini`, the options and the save games now live
+  in the user's folders instead of the game folder: Windows `Documents\UbiSoft\Rayman 2`; Linux
+  `ubi.ini` and `Options/` in `~/.config/UbiSoft/Rayman 2`, `SaveGame/` in
+  `~/.local/share/UbiSoft/Rayman 2` (or where `XDG_CONFIG_HOME` / `XDG_DATA_HOME` point). The first
+  start copies the game folder's `ubi.ini`, `Data/Options` and `Data/SaveGame` there once; the game
+  folder is never written and nothing is overwritten. Put an empty `portable.txt` in the game folder
+  to keep everything there as before. CMake `R2_USER_FOLDER` (on).
+
 ### Build
 - **Linux (32-bit x86, source only):** the game starts, shows the menu and plays levels with the
   OpenGL 3.3 renderer module (`tools/linux-i686.cmake`, see `CMakeLists.txt` for the configure

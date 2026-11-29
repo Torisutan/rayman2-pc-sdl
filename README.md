@@ -73,6 +73,12 @@ cmake -S . -B build-sdl -A Win32 -DR2_USE_SDL=ON -DVCPKG_TARGET_TRIPLET=x86-wind
 cmake --build build-sdl --config Release
 ```
 
+SDL builds keep `ubi.ini`, options and saves per user (`R2_USER_FOLDER`, `RAYMAN2_USER_FOLDER`,
+on): Windows `Documents\UbiSoft\Rayman 2`; Linux `ubi.ini` and `Options/` in
+`$XDG_CONFIG_HOME/UbiSoft/Rayman 2`, `SaveGame/` in `$XDG_DATA_HOME/UbiSoft/Rayman 2`. The first
+start copies the game folder's files there once. A file named `portable.txt` in the game folder
+keeps everything in the game folder.
+
 Linux (work in progress: it compiles and links, it does not run yet): 32-bit x86, gcc with
 32-bit support (`gcc-multilib`), CMake 3.20+, Ninja and the i386 SDL3 (`libsdl3-dev:i386`, e.g.
 Ubuntu 26.04 with `dpkg --add-architecture i386`). The renderer is the OpenGL 3.3 driver module:

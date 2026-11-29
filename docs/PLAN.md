@@ -218,7 +218,7 @@ CMake option `R2_WIDESCREEN` (on); VC5 reference: `tools/build_ref.py --define R
   (`fn_p_stCode4TextAffiche`) were not on screen in the test runs; windowed/fullscreen toggle
   and window resize are not tested; 21:9 needs windowed mode (no such monitor mode here).
 
-### User folder: `ubi.ini`, options and saves per user (decided 24./29.11.2026)
+### User folder: `ubi.ini`, options and saves per user (decided 24./29.11.2026; done 29.11.2026)
 User decisions: the game folder decides by a marker file (24.11.2026); Linux follows the XDG base
 directories, the game folder's files are copied once, Windows moves too (29.11.2026).
 - **`portable.txt` in the game folder:** everything stays local: `ubi.ini` in the game folder
@@ -246,8 +246,7 @@ directories, the game folder's files are copied once, Windows moves too (29.11.2
 - **Switch:** `RAYMAN2_USER_FOLDER`, CMake `R2_USER_FOLDER`, SDL builds only (`GAM/GAM_userdir.c`,
   `SDL_GetUserFolder`, `SDL_CreateDirectory`, `SDL_EnumerateDirectory`; files through the save
   code's `FIL_pc_M_bCopyFile`). The engine's sites are byte-neutral fenced branches in upstream files
-  (decomp order); the option stays off until they are merged, then on, with a DEVIATIONS row and a
-  CHANGELOG entry.
+  (decomp order, merged 29.11.2026). **On by default** since 29.11.2026 (DEVIATIONS 21, CHANGELOG).
 - **Tests stay out of the user's folders:** `tools/run.py` (and `tools/regress.py`) put
   `portable.txt` in their sandbox.
 - **Measured 29.11.2026** with the sites applied locally: user-folder mode, menu scenario (new game,
