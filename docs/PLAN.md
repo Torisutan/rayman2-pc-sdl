@@ -1669,6 +1669,128 @@ mixer and decoders from the file formats):
      `base_modern`; capture of Morb_00, 2,967 buffers, RMS per second within the spread of the asm
      captures of item 14.
 
+## Advanced settings and Dreamcast levels (inventory 29.11.2026)
+
+User goal (29.11.2026): the main menu's website entry becomes "Advanced Settings" (every shipped
+language); its first entry "Use Dreamcast Levels" on/off, selectable only when `DCDATA/` (the
+Dreamcast disc's data folder, copied by the player into the game folder) is present; the language
+screen only at the first start. Steps: inventory (this section), language once, the settings page,
+Dreamcast level loading (several sessions), docs.
+
+**Switches (chosen 29.11.2026, one per feature, all off in the regression build):**
+
+| Define | CMake | What |
+|---|---|---|
+| `RAYMAN2_LANGUAGE_ONCE` | `R2_LANGUAGE_ONCE` | language screen only until a language was chosen |
+| `RAYMAN2_ADVANCED_SETTINGS` | `R2_ADVANCED_SETTINGS` | "Advanced Settings" page in place of the website entry |
+| `RAYMAN2_DREAMCAST_LEVELS` | `R2_DREAMCAST_LEVELS` | reading the Dreamcast data (`DCDATA/`) |
+
+ubi.ini keys, in the original's `[Rayman2]` section beside `Language` (written with the original's
+`fn_vWriteProfileString` path, so the user folder applies): `LanguageChosen=1` (written when the
+language screen sets the language), `DreamcastLevels=0|1`.
+
+### Menu (measured: AI trees of the Menu level dumped at run time, local tool)
+- **Owner.** The front end is the actor `YAM_GenMenu` (family `Gen_YAM`) of the `Menu` level; its
+  27 intelligence and 7 reflex behaviours draw every page. Nothing of the menu is in the exe.
+- **Page model.** A page fills four parallel arrays of the actor's design variables, one slot per
+  entry: dsgvar 11 (text array: the entry's text handle), 12/13 and 15/16 (integer arrays: x and y
+  positions), 14 (integer array: entry state), and dsgvar 21 = number of entries, 17 = selected
+  entry. A loop draws each entry with `fn_p_stJFFTXTProcedure` (text slot, position, text, alpha).
+  On confirm (button), the page's behaviour branches on dsgvar 17.
+- **Main menu** (intelligence behaviour 0, rule 3; again in behaviours 1 and 3 for the return paths):
+  entries 0-5 = text handles 0x166 NEW GAME, 0x167 LOAD, 0x16D DELETE, 0x168 OPTIONS,
+  **0x16A website**, 0x16B EXIT. Entry 4 selected and confirmed (behaviour 2, rule 2):
+  procedure 0x171 (`fn_p_stShellExecuteProcedure`) with the string node "http://www.rayman2.com/".
+  The in-game pause menu has the same list with 0x16C SAVE and 0x170 (abandon) and the same entry 4.
+- **Inactive entries exist:** entry state 1 is drawn with alpha dsgvar 1 (= 90) instead of 255,
+  and the cursor selects only entries with state > 1 and != 4. The main menu uses it for LOAD
+  (state 1 when no save slot exists, `OPTION_GetNbSlotsAvailable`) and DELETE (at most one slot).
+  "Use Dreamcast Levels" without `DCDATA/` takes state 1 the same way.
+- **Options page** (behaviour 3 and 4): VIDEO 0x173, SOUND 0x174, CONTROL 0x175, LANGUAGE 0x172;
+  sub-pages: video (resolution low/medium/high 0x17D-0x17F, save resolution 0x17C, brightness
+  0x181), sound (music 0x179, effects 0x17A), control (pad calibration 0x176). No page has an
+  on/off entry; the video page's choice entries (low/medium/high) are the nearest model.
+- **Engine-side change, no data change:** the Menu level's trees are in the level's memory after
+  load. Under `RAYMAN2_ADVANCED_SETTINGS` the engine changes them after the Menu level's load:
+  the website entry's text handle becomes the new "Advanced Settings" text, and the confirm branch
+  of entry 4 opens the new page instead of procedure 0x171. The page itself (title, one entry with
+  its value, inactive state, back) is built the same way the existing pages are: a behaviour of
+  `YAM_GenMenu` copied from the control page (title + one entry) with its texts and the confirm
+  action replaced. How the copy is made and found (by the text handles and the string node
+  measured above, not by addresses) is step 3's design; the value is applied by a fork procedure.
+
+### Texts (measured)
+- Text handles below 20000 index the current language's table
+  (`FON_g_stGeneral->d_sLanguageArray[GAM_g_ucCurrentLanguage]`), from 20000 the common table
+  (`FON_fn_szGetTextPointerForHandle`). Languages: 0 English, 1 French, 2 Spanish, 3 Italian,
+  4 German. Each language table holds 666 texts of 1090 reserved, the common table 859 of 1366
+  (`uwNumberOfTexts` / `uwMaxNumberOfTexts`).
+- **No on/off text exists** in any language (searched all five tables). The fork's new strings
+  ("Advanced Settings", "Use Dreamcast Levels", "On", "Off") are the fork's own text, in the five
+  languages, kept in the exe and appended to each language table after the fix loads (handles
+  666 and up; reserve checked at run time, else the feature stays off). Translations are drafts to
+  be checked by a speaker of each language.
+
+### Language screen (measured)
+- At the first arrival in the `Menu` level (`MAP_GetUsedExitIdentifier` = 0/0, dsgvar 24),
+  behaviour 0 rule 3 tests **bit 1006 of the global actor's boolean array** (actor `global`, model
+  `GlobalActorModel`, dsgvar 42, `ACT_GetBooleanInArray`): set = main menu, clear = language page.
+  The language page (behaviour 6) sets the language with procedure 0xF2 (`fn_p_stStringProc`:
+  `GAM_g_ucCurrentLanguage`, and `[Rayman2] Language` written to ubi.ini) and then sets bit 1006.
+  The bit is not kept across starts, so the screen shows at every start; the language is kept.
+- **Smallest engine-side way:** under `RAYMAN2_LANGUAGE_ONCE`, procedure 0xF2 also writes
+  `LanguageChosen=1`; at the start, when the key is set, the engine sets bit 1006 in the global
+  actor before the Menu level's first AI frame. The regression build keeps it off (the `menu`
+  scenario starts with the language screen).
+
+### Dreamcast data (measured on the user's disc copy, 29.11.2026)
+- **Container.** `FIX.DAT` and per level `NAME.DAT`: raw memory images of the console's RAM, loaded
+  at a fixed address (fix: the dword at 0x10, 0x8CCE4B20; level: the dword at 0x94, e.g. Menu
+  0x8CA542E0, Morb_00 0x8C8DCAE0), little-endian, 32-bit pointers as absolute console addresses.
+  A level image points into the fix image (dwords whose value lies in the fix image's range:
+  Menu 355, Morb_00 1464; the ranges do not overlap), so **a Dreamcast level loads only with the Dreamcast fix**: Dreamcast mode means the
+  whole Dreamcast data set (fix, levels, texts), chosen before the fix loads, i.e. at start.
+- **No pointer table measured.** `NAME.TMP` (header: 0x10, count n, offset of a second table,
+  count m; then n addresses, then m address/value pairs) is not the level's relocation table:
+  of 40620 Menu entries, 11955 lie in the level image and 625 of the values there are pointers.
+  Its purpose is open. The open-source OpenSpace viewer (Raymap; read as documentation only, its
+  licence unchecked) treats every dword in an image's address range as a pointer. A loader in the
+  engine needs exact pointer slots: from walking the structures (below), not from a range guess.
+- **Structures.** Same engine generation as the PC data: the viewer reads Dreamcast Rayman 2 with
+  the PC's AI tables (same ids for procedures, functions, conditions) and its PC structure readers,
+  with Dreamcast branches in about 25 places: linked lists (single-linked, no tail/count), script
+  nodes (12 bytes: an extra dword after the parameter), matrices, lights, texture info, visual
+  materials, sprites, animation events, design variables, collision sets, object lists, waypoint
+  graphs, standard game, physical objects, entry actions and keywords, behaviours. Every one of
+  them needs a conversion into the PC engine's layout; everything else can be relocated as is.
+- **Textures.** `NAME.TEX` / `FIX.TEX`: LZSS-compressed PowerVR textures (`GBIX`/`PVRT` headers,
+  twiddled and VQ formats); `TEXTURE_NAME.LOG` lists their names. Decoded to the PC's texture
+  formats at load time.
+- **Texts.** `TEXTS/<LANGUAGE>.LNG`: per language a table of console pointers + strings, based at
+  an address given in `FIX.DAT`.
+- **Sound: the Dreamcast scripts carry no sound events.** Every `SoundEventRef` node in the
+  Dreamcast scripts has parameter 0 (Menu 50 of 50, Morb_00 152 of 152); text refs carry their
+  handles. The banks differ too (PC: 405 `Bnk_N.bnm`; Dreamcast: 79 `BNK_N.DAT` + `.OSB`, music
+  `.DCZ`, driver `MANATEE.DRV`). So with the PC sound system the Dreamcast levels load and play
+  **without sound** from scripts (still to check: animation sound events, and that a null event is
+  safe in every sound procedure). Sound for Dreamcast levels means reading the Dreamcast sound
+  data: user decision (open questions).
+- **Levels.** Dreamcast 78 levels, PC 70 (69 + `Mapmonde`). Only on the Dreamcast: `B_DISC`,
+  `B_INVADE`, `B_LIFT`, `B_PYRAM`, `B_TOILE`, `GLOBVILL`, `GLODISC_CINE`, `LIBER_10`, `MAPMONDE2`
+  (its hall of doors). Only on PC: `Mapmonde`. The Dreamcast level list is in `FIX.DAT`.
+- **Saves.** The level set and the hall of doors differ, so a PC save and a Dreamcast-data save
+  are not interchangeable (not measured further): Dreamcast mode needs its own save folder.
+- **Placement:** read at load time by the engine (`RAYMAN2_DREAMCAST_LEVELS`), from `DCDATA/` in the
+  game folder; nothing converted is written to disk.
+
+### Open questions (user)
+- Dreamcast mode switches the whole data set (fix + levels): the setting takes effect at the next
+  start. Agreed?
+- Saves in Dreamcast mode in their own folder (e.g. `SaveGame/Dreamcast`)?
+- Sound: Dreamcast levels without script sound first, Dreamcast sound later (by the rule "only if
+  necessary" they load and play without it)?
+- Size: step 4 converts ~25 structure kinds and the PowerVR textures; several sessions.
+
 ## Animation: smoother playback (to evaluate)
 
 **Status:** idea, not decided (user, 2026-11-24). Evaluate first, then choose one of the two
