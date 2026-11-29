@@ -104,9 +104,6 @@ extern void __cdecl FIL_pc_fn_vSetDataDir(char *param_1);
 void *GAM_pc_g_pvGliLoadResume;   /* 0x00511414 */
 void *GAM_pc_g_pvGliLoadExit;     /* 0x00511334 */
 #endif /* RAYMAN2_NO_PROTECTION */
-
-static const char GAM_pc_c_szGliLoadErrMsg[]   = GLILOAD_ERR_MSG;     /* 0x0049F3C8 */
-static const char GAM_pc_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F3EC */
 extern void __cdecl GLI_FatalExitOrSleep(void);   /* 0x004011C0 */
 
 #define GAM_pc_M_vNop8 \
@@ -302,129 +299,7 @@ void __cdecl AI_fn_vAIUseFixMemory(void);
 void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
 void __cdecl GAM_fn_vSetGameMemoryInFix(void);
 
-#ifdef RAYMAN2_NO_PROTECTION
-/* Only the protection gate needs the naked body below (label addresses, room for a decrypted
-   body); without it the function is plain C. */
-void __cdecl GAM_pc_fn_vLoadGliDll(void)
-{
-    g_cIsLevelOk = 0;
-    FUN_0044f500(0);
-    if ( !GLI_fnl_InitDll() )
-    {
-        Erm_fn_iMessageBox((char *)GAM_pc_c_szGliLoadErrMsg, (char *)GAM_pc_c_szGliLoadErrTitle, 0x40010);
-        GLI_FatalExitOrSleep();
-    }
-    FUN_00404ba0();
-}
-#else
-__declspec(naked) void __cdecl GAM_pc_fn_vLoadGliDll(void)
-{
-    __asm {
-        push    ebp
-        mov     ebp, esp
-        sub     esp, 0x28
-#ifndef RAYMAN2_NO_PROTECTION   /* protection gate */
-        mov     eax, dword ptr [SNA_g_lProtectionGate]
-        test    eax, eax
-        je      L_gate
-        mov     dword ptr [GAM_pc_g_pvGliLoadResume], offset L_body
-        mov     dword ptr [GAM_pc_g_pvGliLoadExit], offset L_epi
-        mov     esp, ebp
-        pop     ebp
-        ret
-L_gate:
-#endif /* RAYMAN2_NO_PROTECTION */
-        push    edi
-        mov     byte ptr [g_cIsLevelOk], 0
-#ifndef RAYMAN2_NO_PROTECTION   /* room for a decrypted body */
-L_body:
-        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
-        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
-        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
-        __asm _emit 0x90 __asm _emit 0x90
-L_epi:
-#endif /* RAYMAN2_NO_PROTECTION */
-        push    0
-        call    FUN_0044f500
-        add     esp, 4
-        call    GLI_fnl_InitDll
-        test    eax, eax
-        jne     L_ok
-        push    0x40010
-        push    offset GAM_pc_c_szGliLoadErrTitle
-        push    offset GAM_pc_c_szGliLoadErrMsg
-        call    Erm_fn_iMessageBox
-        add     esp, 0xC
-        call    GLI_FatalExitOrSleep
-L_ok:
-        call    FUN_00404ba0
-        pop     edi
-        mov     esp, ebp
-        pop     ebp
-        ret
-    }
-}
-#endif /* RAYMAN2_NO_PROTECTION */
-
 void __cdecl FUN_00414e70(float xRate);
-
-/* 0x00405a30 */
-void FUN_00405a30(void)
-{
-
-    char szValue[256];
-    char szIniPath[260];
-    float xRate;
-    int   bHasRate;
-
-#if defined(RAYMAN2_USER_FOLDER)
-    strcpy(szIniPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#elif !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(szIniPath, 0x104);
-#else
-    strcpy(szIniPath, ".");
-#endif
-    strcat(szIniPath, UBIINI_FILE);                              /* 0x0049f40c */
-
-    /* 0x4a6abc */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
-    GLI_fnv_SetDllFileName(szValue);   /* 0x00421e60 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, 0xff, szIniPath);
-    GLI_fnv_SetDllName(szValue);   /* 0x00421e80 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, 0xff, szIniPath);
-    GLI_fnv_SetDriverName(szValue);     /* 0x00421eb0 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
-    GLI_fnv_SetDeviceName(szValue);     /* 0x00421ee0 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
-    GLI_fnv_SetModeByString(szValue);           /* 0x00421f10 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, 0xff, szIniPath);
-    GLI_pc_fn_vParseTexturesMemIni(szValue);    /* 0x00424ef0 */
-
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, 0x104, szIniPath);
-    if (_stricmp(szValue, UBIINI_V_NULL) == 0)                   /* 0x0049f450 */
-        FUN_00414e70(0.0f);                  /* 0x00414e70 */
-    bHasRate = 0;
-    if (_stricmp(szValue, UBIINI_V_LOW) == 0)                    /* 0x0049f44c */
-    {
-        xRate = 1.0f; bHasRate = 1;
-    }
-    else if (_stricmp(szValue, UBIINI_D_MEDIUM) == 0)            /* 0x0049f468 */
-    {
-        xRate = 2.0f; bHasRate = 1;
-    }
-    else if (_stricmp(szValue, UBIINI_V_HIGH) == 0)              /* 0x0049f444 */
-    {
-        xRate = 3.0f; bHasRate = 1;
-    }
-    if (bHasRate)
-        FUN_00414e70(xRate);                 /* 0x00414e70 */
-
-    /* 0x0049f430 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, 0x104, szIniPath);
-    sscanf(szValue, "%d", (int *)&GAM_pc_g_lSoundOnHD);
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, 0x104, szIniPath);
-    sscanf(szValue, "%d", (int *)&GAM_pc_g_lComplete);
-}
 
 #include "GAM/a3x_mem.h"
 

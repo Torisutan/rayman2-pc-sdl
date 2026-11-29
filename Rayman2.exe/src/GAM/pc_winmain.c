@@ -1456,35 +1456,3 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice);
 void fn_vCreateGameViewPortCamera(void);
 
 void __cdecl fn_vCreateFixCamera(void);
-
-void __cdecl fn_vCreateFixViewPort(short _hDevice)
-{
-
-	GAM_M_stFixViewportAttr.dwWidthInPercent	= 100;
-	GAM_M_stFixViewportAttr.dwHeightInPercent	= 100;
-	GAM_M_stFixViewportAttr.dwClipTopInPerMille = 0;
-	GAM_M_stFixViewportAttr.dwClipBottomInPerMille = 1000;
-	GAM_M_stFixViewportAttr.dwClipLeftInPerMille = 0;
-	GAM_M_stFixViewportAttr.dwClipRightInPerMille = 1000;
-	GAM_M_stFixViewportAttr.iOffsetPosX = 0;
-	GAM_M_stFixViewportAttr.iOffsetPosY = 0;
-
-	if (!GLD_bCreateViewport(_hDevice,(unsigned long *)&GAM_M_stFixViewportAttr,&GAM_g_stEngineStructure.hGLDFixViewport)) {
-		ERM_fn_vClearLastError(0);
-		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
-	}
-	if (!GLD_bGiveSpecificAttributesToViewport(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,&GAM_g_stEngineStructure.stFixAttributes3D)) {
-		ERM_fn_vClearLastError(0);
-		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
-	}
-
-	GLD_bGetViewportAttributes(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,&GAM_M_stFixViewportAttr);
-
-	if(GAM_g_stEngineStructure.p_stFixCamera==NULL)
-	{
-		fn_vCreateFixCamera();
-	}
-
-	GLI_xAdjustCameraToViewport(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,GAM_g_stEngineStructure.p_stFixCamera);
-	GLI_xSetViewportCamera(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,(long)GAM_g_stEngineStructure.p_stFixCamera);
-}

@@ -98,35 +98,7 @@ typedef struct GLD_tdstDeviceAttributes_
 
 static struct GLI_tdstCamera_ *p_stCamAntiBug;   /* 0x004A723C */
 
-void __cdecl GLI_pc_fn_vReadIniString(const char *szSection, const char *szKey,
-                                      unsigned long ulSize, char *szReturnBuf)
-{
-    char acPath[260];
-#if defined(RAYMAN2_USER_FOLDER)
-    strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#elif !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(acPath, sizeof(acPath));
-#else
-    strcpy(acPath, ".");
-#endif
-    strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_pc_M_ulGetProfileString(szSection, szKey, szReturnBuf, szReturnBuf, ulSize, acPath);
-}
-
-void __cdecl GLI_pc_fn_vWriteIniString(const char *szSection, const char *szKey,
-                                       const char *szValue)
-{
-    char acPath[260];
-#if defined(RAYMAN2_USER_FOLDER)
-    strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#elif !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(acPath, sizeof(acPath));
-#else
-    strcpy(acPath, ".");
-#endif
-    strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_pc_M_bWriteProfileString(szSection, szKey, szValue, acPath);
-}
+void __cdecl GLI_pc_fn_vWriteIniString(const char *szSection, const char *szKey, const char *szValue);
 
 void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName)
 {

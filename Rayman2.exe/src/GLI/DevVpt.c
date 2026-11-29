@@ -67,8 +67,6 @@ typedef struct { unsigned long a[0x18]; } GLD_pc_tdstDevAttrCopy;
 
 typedef struct { unsigned long a[0x1c]; } GLD_pc_tdstVptAttrCopy;
 
-typedef struct GLD_tdstViewportAttributes_ GLD_tdstViewportAttributes;
-
 typedef struct { unsigned long a[0x10]; } GLD_pc_tdstVpSlotCopy;
 extern void __cdecl SND_PrintUsedStaticMemory(void);
 #define GLD_pc_fn_vDebugReport                                                     \
@@ -95,72 +93,6 @@ long __cdecl _ftol(void);
 
 long __cdecl GLD_bSetViewportPosition(short hNotUsed, short hVP, void *pstViewAttrib);
 long __cdecl GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, void *pstViewAttrib);
-void __cdecl fn_vChangeViewPortPercent(
-    unsigned long _ulMode,
-    unsigned long _ulWhat,
-    unsigned long _ulWidth,
-    unsigned long _ulHeight,
-    unsigned long _ulClipTop,
-    unsigned long _ulClipLeft,
-    unsigned long _ulClipBottom,
-    unsigned long _ulClipRight,
-    int           _iPosX,
-    int           _iPosY)
-{
-    GLD_tdstViewportAttributes  stViewAttrib;
-    struct GLI_tdstCamera_      *p_stCam;
-
-    GAM_pc_M_ulWaitDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
-
-  {
-
-    if(_ulMode == 1)
-        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &p_stCam);
-    else
-        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &p_stCam);
-
-    if(p_stCam!=NULL)
-    {
-        GLD_bGetViewportAttributes(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
-
-        if(_ulWhat == 1)
-        {
-            stViewAttrib.dwWidthInPercent = _ulWidth;
-            stViewAttrib.dwHeightInPercent = _ulHeight;
-        }
-        else if(_ulWhat == 2)
-        {
-            stViewAttrib.dwClipTopInPerMille = _ulClipTop;
-            stViewAttrib.dwClipLeftInPerMille = _ulClipLeft;
-            stViewAttrib.dwClipBottomInPerMille = _ulClipBottom;
-            stViewAttrib.dwClipRightInPerMille = _ulClipRight;
-        }
-        else if(_ulWhat == 3)
-        {
-            stViewAttrib.iOffsetPosX = _iPosX;
-            stViewAttrib.iOffsetPosY = _iPosY;
-        }
-        else if ( _ulWhat == 4 )
-        {
-            stViewAttrib.iOffsetPosX = (_iPosX * (int) stViewAttrib.dwWidth) / 1000;
-            stViewAttrib.iOffsetPosY = (_iPosY * (int) stViewAttrib.dwHeight) / 1000;
-        }
-
-        if(_ulMode == 1)
-        {
-            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
-            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_stCam);
-        }
-        else
-        {
-            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &stViewAttrib);
-            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, p_stCam);
-        }
-    }
-    }
-
-    GAM_pc_M_bReleaseDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
-}
 
 long __cdecl GLD_bReleaseViewportAndDevice(short hDev, short hVP);
 
@@ -1224,6 +1156,10 @@ void __cdecl GLD_pc_fn_vWriteScanlineRgb24(float *p_xSrc, unsigned char *p_ucDst
     }
 }
 
+typedef int DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob0, DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob1,
+	DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob2, DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob3,
+	DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob4, DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob5,
+	DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob6, DevVpt_GLI_pc_fn_vBlendScanlineRGB_knob7;
 void __cdecl GLI_pc_fn_vBlendScanlineRGB(float *p_xTable, float *p_xOut,
                                          unsigned long ulCountA, unsigned long ulCountB, float xWeight)
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-struct GLD_tdstViewportAttributes_
+typedef struct GLD_tdstViewportAttributes_
 {
     unsigned long dwInitialHeight;
     unsigned long dwInitialWidth;
@@ -31,4 +31,4 @@ struct GLD_tdstViewportAttributes_
     void         *p_vSpecificToXD;
     short         hDevice;
     short         hViewport;
-};
+} GLD_tdstViewportAttributes, *GLD_tdpstViewportAttributes;

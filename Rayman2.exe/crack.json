@@ -151,6 +151,9 @@
   "0x0049F3EC": [
    "GAM_pc_c_szGliLoadErrTitle"
   ],
+  "0x0049F40C": [
+   "??_C"
+  ],
   "0x004A06C0": [
    "GAM_pc_szPleaseInsertCD",
    "GLI_CD_szInsertMsg",

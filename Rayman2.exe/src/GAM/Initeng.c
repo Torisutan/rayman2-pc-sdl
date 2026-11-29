@@ -105,6 +105,7 @@ static void gam_fix_rekey_reloc_table(void)
 
 #include "GAM/a3x_mem.h"
 #include "IPT/IPT_Str.h"
+#include "IPT/IPT.h"
 
 extern void __cdecl SNA_pc_vVerifyCdLevelsFile(void);   /* 0x44DE60 */
 extern char __cdecl FUN_00418960(void);
@@ -243,8 +244,6 @@ void __cdecl GAM_pc_fn_vLoadFixStreams(void)
     extern int *p_stFramesKF;                               /* 0x500274 */
     extern short *p_stAngularSpeedQuats;                    /* 0x5002A0 */
     extern struct IPT_tdstInput_ IPT_g_hInputStructure;     /* 0x509E60 */
-    extern struct IPT_tdstKeyAndPadDefine_ *IPT_gd_hKeyAndPadDefine; /* 0x50A980 */
-    extern void *IPT_g_hEngineMonitoredEntry;               /* 0x5002C0 */
 
     char szFixSnaPath[0x218];
     char szFixGptPath[0x114];
@@ -720,7 +719,6 @@ void __cdecl GAM_pc_fn_vReseedLoadTables(void);
 extern unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
 extern void __cdecl fn_vInitAllObjectsWhenSavedGameJustLoaded(void);
 void __cdecl InitArrayOfDynamicFunction(void **p_pfnRecord);
-#include "IPT/IPT.h"
 extern void __cdecl FUN_0045edf0(void);
 #include "GLI/ui_reset_redraw.h"
 #include "GLI/GLI_globals.h"

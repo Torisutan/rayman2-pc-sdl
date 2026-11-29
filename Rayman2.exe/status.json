@@ -814,8 +814,8 @@
 {
 "addr": "0x00404E70",
 "name": "fn_vChangeViewPortPercent",
-"src": "src/GLI/DevVpt.c",
-"len": 432,
+"src": "src/GAM/Basic.c",
+"len": 408,
 "verdict": "MISMATCH"
 },
 {
@@ -849,7 +849,7 @@
 {
 "addr": "0x00405180",
 "name": "fn_vCreateFixViewPort",
-"src": "src/GAM/pc_winmain.c",
+"src": "src/GAM/Basic.c",
 "len": 279,
 "verdict": "EXACT"
 },
@@ -905,28 +905,28 @@
 {
 "addr": "0x00405850",
 "name": "GAM_pc_fn_vLoadGliDll",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/Basic.c",
 "len": 210,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00405930",
 "name": "GLI_pc_fn_vReadIniString",
-"src": "src/GLI/Init_Gli_helpers.c",
+"src": "src/GAM/Basic.c",
 "len": 125,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x004059B0",
 "name": "GLI_pc_fn_vWriteIniString",
-"src": "src/GLI/Init_Gli_helpers.c",
+"src": "src/GAM/Basic.c",
 "len": 116,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00405A30",
 "name": "FUN_00405a30",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/Basic.c",
 "len": 681,
 "verdict": "MISMATCH"
 },

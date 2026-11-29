@@ -2,6 +2,9 @@
 #include "HIE/HIE_types.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/GAM_pc.h"
+#if defined(RAYMAN2_USER_FOLDER)
+#include "GAM/GAM_userdir.h"
+#endif
 #include "ERM/CpaError.h"
 #include "TMR/TMR.h"
 #include "GLI/Camera.h"
@@ -190,6 +193,77 @@ unsigned char GAM_fn_bIsSlotValid(short _wSlotdId)
 
     return(ucReturn);
 }
+#include "GLI/GLI_globals.h"
+#include "GLD/Specif/DevVpt.h"
+#include "GLI/GLD.h"
+long __cdecl GLD_bSetViewportPosition(short hNotUsed, short hVP, void *pstViewAttrib);
+
+void __cdecl fn_vChangeViewPortPercent(
+    unsigned long _ulMode,
+    unsigned long _ulWhat,
+    unsigned long _ulWidth,
+    unsigned long _ulHeight,
+    unsigned long _ulClipTop,
+    unsigned long _ulClipLeft,
+    unsigned long _ulClipBottom,
+    unsigned long _ulClipRight,
+    int           _iPosX,
+    int           _iPosY)
+{
+    GLD_tdstViewportAttributes  stViewAttrib;
+    struct GLI_tdstCamera_      *p_stCam;
+
+    GAM_pc_M_ulWaitDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
+
+  {
+
+    if(_ulMode == 1)
+        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &p_stCam);
+    else
+        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &p_stCam);
+
+    if(p_stCam!=NULL)
+    {
+        GLD_bGetViewportAttributes(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
+
+        if(_ulWhat == 1)
+        {
+            stViewAttrib.dwWidthInPercent = _ulWidth;
+            stViewAttrib.dwHeightInPercent = _ulHeight;
+        }
+        else if(_ulWhat == 2)
+        {
+            stViewAttrib.dwClipTopInPerMille = _ulClipTop;
+            stViewAttrib.dwClipLeftInPerMille = _ulClipLeft;
+            stViewAttrib.dwClipBottomInPerMille = _ulClipBottom;
+            stViewAttrib.dwClipRightInPerMille = _ulClipRight;
+        }
+        else if(_ulWhat == 3)
+        {
+            stViewAttrib.iOffsetPosX = _iPosX;
+            stViewAttrib.iOffsetPosY = _iPosY;
+        }
+        else if ( _ulWhat == 4 )
+        {
+            stViewAttrib.iOffsetPosX = (_iPosX * (int) stViewAttrib.dwWidth) / 1000;
+            stViewAttrib.iOffsetPosY = (_iPosY * (int) stViewAttrib.dwHeight) / 1000;
+        }
+
+        if(_ulMode == 1)
+        {
+            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
+            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_stCam);
+        }
+        else
+        {
+            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &stViewAttrib);
+            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, p_stCam);
+        }
+    }
+    }
+
+    GAM_pc_M_bReleaseDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
+}
 
 /* 0x00405010 */
 void fn_vChangeViewportRatio(unsigned long ulMode, MTH_tdxReal xRatio)
@@ -253,6 +327,50 @@ void fn_vDestroyFixViewPort(short _hDevice);
 void GAM_pc_fn_vDeleteEngineFixViewport(void)
 {
     fn_vDestroyFixViewPort((short)GAM_g_stEngineStructure.hGLDDevice);
+}
+#define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
+long          __cdecl GLD_bCreateViewport(short          hDev,
+                                          unsigned long *p_ulViewAttribs,
+                                          short         *p_hVP);
+long          __cdecl GLD_bGiveSpecificAttributesToViewport(
+                                          short          hDev_unused,
+                                          short          hVpPacked,
+                                          void          *p_vAttribs);
+extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
+void __cdecl fn_vCreateFixCamera(void);
+#include "GLD/GLD_Pub.h"
+#include "GLI/misc_trivial.h"
+
+void __cdecl fn_vCreateFixViewPort(short _hDevice)
+{
+
+	GAM_M_stFixViewportAttr.dwWidthInPercent	= 100;
+	GAM_M_stFixViewportAttr.dwHeightInPercent	= 100;
+	GAM_M_stFixViewportAttr.dwClipTopInPerMille = 0;
+	GAM_M_stFixViewportAttr.dwClipBottomInPerMille = 1000;
+	GAM_M_stFixViewportAttr.dwClipLeftInPerMille = 0;
+	GAM_M_stFixViewportAttr.dwClipRightInPerMille = 1000;
+	GAM_M_stFixViewportAttr.iOffsetPosX = 0;
+	GAM_M_stFixViewportAttr.iOffsetPosY = 0;
+
+	if (!GLD_bCreateViewport(_hDevice,(unsigned long *)&GAM_M_stFixViewportAttr,&GAM_g_stEngineStructure.hGLDFixViewport)) {
+		ERM_fn_vClearLastError(0);
+		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
+	}
+	if (!GLD_bGiveSpecificAttributesToViewport(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,&GAM_g_stEngineStructure.stFixAttributes3D)) {
+		ERM_fn_vClearLastError(0);
+		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
+	}
+
+	GLD_bGetViewportAttributes(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,&GAM_M_stFixViewportAttr);
+
+	if(GAM_g_stEngineStructure.p_stFixCamera==NULL)
+	{
+		fn_vCreateFixCamera();
+	}
+
+	GLI_xAdjustCameraToViewport(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,GAM_g_stEngineStructure.p_stFixCamera);
+	GLI_xSetViewportCamera(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,(long)GAM_g_stEngineStructure.p_stFixCamera);
 }
 long __cdecl GLD_bDeleteViewport(short hDev_unused, short hVpPacked);
 
@@ -441,6 +559,205 @@ void __cdecl GAM_fn_vSetEngineInLevelMode(void)
     GAM_fn_vSetGameMemoryInLevel();
     AI_fn_vAIUseLevelMemory();
     SAI_fn_vSAIUseLevelMemory();
+}
+#include "MMG/MMG_globals.h"
+#  define GLILOAD_ERR_MSG    "Graphics Dll not found, run install"  /* 0x0049f3c8 */
+#  define GLILOAD_ERR_TITLE  "Setup problem"                        /* 0x0049f3ec */
+#define GAM_pc_M_vNop8 \
+    __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
+    __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
+void FUN_00404ba0(void);
+extern void __cdecl GLI_FatalExitOrSleep(void);
+extern long __cdecl GLI_fnl_InitDll(void);
+void __cdecl FUN_0044f500(unsigned char ucValue);
+#ifndef RAYMAN2_NO_PROTECTION   /* protection gate of FUN_00405850 */
+extern void *GAM_pc_g_pvGliLoadExit;
+extern void *GAM_pc_g_pvGliLoadResume;
+#endif /* RAYMAN2_NO_PROTECTION */
+
+static const char GAM_pc_c_szGliLoadErrMsg[]   = GLILOAD_ERR_MSG;     /* 0x0049F3C8 */
+
+static const char GAM_pc_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F3EC */
+
+#ifdef RAYMAN2_NO_PROTECTION
+/* Only the protection gate needs the naked body below (label addresses, room for a decrypted
+   body); without it the function is plain C. */
+void __cdecl GAM_pc_fn_vLoadGliDll(void)
+{
+    g_cIsLevelOk = 0;
+    FUN_0044f500(0);
+    if ( !GLI_fnl_InitDll() )
+    {
+        Erm_fn_iMessageBox((char *)GAM_pc_c_szGliLoadErrMsg, (char *)GAM_pc_c_szGliLoadErrTitle, 0x40010);
+        GLI_FatalExitOrSleep();
+    }
+    FUN_00404ba0();
+}
+#else
+__declspec(naked) void __cdecl GAM_pc_fn_vLoadGliDll(void)
+{
+    __asm {
+        push    ebp
+        mov     ebp, esp
+        sub     esp, 0x28
+#ifndef RAYMAN2_NO_PROTECTION   /* protection gate */
+        mov     eax, dword ptr [SNA_g_lProtectionGate]
+        test    eax, eax
+        je      L_gate
+        mov     dword ptr [GAM_pc_g_pvGliLoadResume], offset L_body
+        mov     dword ptr [GAM_pc_g_pvGliLoadExit], offset L_epi
+        mov     esp, ebp
+        pop     ebp
+        ret
+L_gate:
+#endif /* RAYMAN2_NO_PROTECTION */
+        push    edi
+        mov     byte ptr [g_cIsLevelOk], 0
+#ifndef RAYMAN2_NO_PROTECTION   /* room for a decrypted body */
+L_body:
+        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
+        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
+        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
+        __asm _emit 0x90 __asm _emit 0x90
+L_epi:
+#endif /* RAYMAN2_NO_PROTECTION */
+        push    0
+        call    FUN_0044f500
+        add     esp, 4
+        call    GLI_fnl_InitDll
+        test    eax, eax
+        jne     L_ok
+        push    0x40010
+        push    offset GAM_pc_c_szGliLoadErrTitle
+        push    offset GAM_pc_c_szGliLoadErrMsg
+        call    Erm_fn_iMessageBox
+        add     esp, 0xC
+        call    GLI_FatalExitOrSleep
+L_ok:
+        call    FUN_00404ba0
+        pop     edi
+        mov     esp, ebp
+        pop     ebp
+        ret
+    }
+}
+#endif /* RAYMAN2_NO_PROTECTION */
+#include "FIL/FIL_pc.h"
+#  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
+
+void __cdecl GLI_pc_fn_vReadIniString(const char *szSection, const char *szKey,
+                                      unsigned long ulSize, char *szReturnBuf)
+{
+    char acPath[260];
+#if defined(RAYMAN2_USER_FOLDER)
+    strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
+#elif !defined(RAYMAN2_LOCAL_UBIINI)
+    GetWindowsDirectoryA(acPath, sizeof(acPath));
+#else
+    strcpy(acPath, ".");
+#endif
+    strcat(acPath, GLI_PC_UBIINI_NAME);
+    FIL_pc_M_ulGetProfileString(szSection, szKey, szReturnBuf, szReturnBuf, ulSize, acPath);
+}
+
+void __cdecl GLI_pc_fn_vWriteIniString(const char *szSection, const char *szKey,
+                                       const char *szValue)
+{
+    char acPath[260];
+#if defined(RAYMAN2_USER_FOLDER)
+    strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
+#elif !defined(RAYMAN2_LOCAL_UBIINI)
+    GetWindowsDirectoryA(acPath, sizeof(acPath));
+#else
+    strcpy(acPath, ".");
+#endif
+    strcat(acPath, GLI_PC_UBIINI_NAME);
+    FIL_pc_M_bWriteProfileString(szSection, szKey, szValue, acPath);
+}
+#include "FIL/FIL_pc.h"
+#  define UBIINI_FILE        "\\Ubi.ini"        /* 0x0049f40c */
+#  define UBIINI_SEC_GLI     "Rayman2"          /* 0x0049f2f0 */
+#  define UBIINI_K_DLLFILE   "GLI_DllFile"      /* 0x0049f4ac */
+#  define UBIINI_EMPTY       ""                 /* 0x004a6abc */
+#  define UBIINI_K_DLL       "GLI_Dll"          /* 0x0049f4a4 */
+#  define UBIINI_K_DRIVER    "GLI_Driver"       /* 0x0049f498 */
+#  define UBIINI_K_DEVICE    "GLI_Device"       /* 0x0049f48c */
+#  define UBIINI_K_MODE      "GLI_Mode"         /* 0x0049f480 */
+#  define UBIINI_K_TEXMEM    "TexturesMem"      /* 0x0049f470 */
+#  define UBIINI_D_AGP       "Agp"              /* 0x0049f47c */
+#  define UBIINI_SEC_GAME    "RAYMAN2"          /* 0x0049f310 */
+#  define UBIINI_K_PARTRATE  "ParticuleRate"    /* 0x0049f458 */
+#  define UBIINI_D_MEDIUM    "Medium"           /* 0x0049f468 */
+#  define UBIINI_V_NULL      "Null"             /* 0x0049f450 */
+#  define UBIINI_V_LOW       "Low"              /* 0x0049f44c */
+#  define UBIINI_V_HIGH      "High"             /* 0x0049f444 */
+#  define UBIINI_K_SOUNDHD   "SoundOnHD"        /* 0x0049f434 */
+#  define UBIINI_D_ZERO      "0"                /* 0x0049f440 */
+#  define UBIINI_K_COMPLETE  "Complete"         /* 0x0049f420 */
+#  define UBIINI_D_ONE       "1"                /* 0x0049f42c */
+extern void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName);
+extern void __cdecl GLI_fnv_SetDriverName(const char *name);
+extern void __cdecl GLI_fnv_SetDeviceName(const char *name);
+void __cdecl FUN_00414e70(float xRate);
+extern long GAM_pc_g_lSoundOnHD;
+extern long GAM_pc_g_lComplete;
+
+/* 0x00405a30 */
+void FUN_00405a30(void)
+{
+
+    char szValue[256];
+    char szIniPath[260];
+    float xRate;
+    int   bHasRate;
+
+#if defined(RAYMAN2_USER_FOLDER)
+    strcpy(szIniPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
+#elif !defined(RAYMAN2_LOCAL_UBIINI)
+    GetWindowsDirectoryA(szIniPath, 0x104);
+#else
+    strcpy(szIniPath, ".");
+#endif
+    strcat(szIniPath, UBIINI_FILE);                              /* 0x0049f40c */
+
+    /* 0x4a6abc */
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    GLI_fnv_SetDllFileName(szValue);   /* 0x00421e60 */
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    GLI_fnv_SetDllName(szValue);   /* 0x00421e80 */
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    GLI_fnv_SetDriverName(szValue);     /* 0x00421eb0 */
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    GLI_fnv_SetDeviceName(szValue);     /* 0x00421ee0 */
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    GLI_fnv_SetModeByString(szValue);           /* 0x00421f10 */
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, 0xff, szIniPath);
+    GLI_pc_fn_vParseTexturesMemIni(szValue);    /* 0x00424ef0 */
+
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, 0x104, szIniPath);
+    if (_stricmp(szValue, UBIINI_V_NULL) == 0)                   /* 0x0049f450 */
+        FUN_00414e70(0.0f);                  /* 0x00414e70 */
+    bHasRate = 0;
+    if (_stricmp(szValue, UBIINI_V_LOW) == 0)                    /* 0x0049f44c */
+    {
+        xRate = 1.0f; bHasRate = 1;
+    }
+    else if (_stricmp(szValue, UBIINI_D_MEDIUM) == 0)            /* 0x0049f468 */
+    {
+        xRate = 2.0f; bHasRate = 1;
+    }
+    else if (_stricmp(szValue, UBIINI_V_HIGH) == 0)              /* 0x0049f444 */
+    {
+        xRate = 3.0f; bHasRate = 1;
+    }
+    if (bHasRate)
+        FUN_00414e70(xRate);                 /* 0x00414e70 */
+
+    /* 0x0049f430 */
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, 0x104, szIniPath);
+    sscanf(szValue, "%d", (int *)&GAM_pc_g_lSoundOnHD);
+    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, 0x104, szIniPath);
+    sscanf(szValue, "%d", (int *)&GAM_pc_g_lComplete);
 }
 
 void fn_vSetEngineInPaused(void)

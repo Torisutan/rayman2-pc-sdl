@@ -235,6 +235,8 @@ void GEO_xGrowSphereWithPoint(
     MTH3D_M_vLinearInterpolVector(p_stOutCenter, p_stInCenter, p_stPoint, xT);
     *p_xOutRadius = (xDist + xInRadius) * 0.5f;
 }
+
+typedef int Culling_GEO_xComputeSpriteRadius_knob0, Culling_GEO_xComputeSpriteRadius_knob1;
 void GEO_xComputeSpriteRadius(GEO_tdstIndexedSprite *p_stSprite, MTH_tdxReal *p_xOutRadius)
 {
     MTH2D_tdstVector *p_xDimA = p_stSprite->hSprite->d_xSizeOfSprite;

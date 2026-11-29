@@ -36,11 +36,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/GAM_init.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GAM/Objinit.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -62,6 +57,11 @@
   },
   {
    "src": "src/GAM/Family.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GAM/GAM_init.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
