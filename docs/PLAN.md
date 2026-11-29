@@ -1975,6 +1975,49 @@ language screen sets the language), `DreamcastLevels=0|1`.
   yet), a fix object table nothing in the images points to (to find in the executable's fix
   reader), the always list's 0x2C-byte entries, some super-object and design-variable memory
   fields, and the fix header's remaining pointers.
+- **Walk, third pass (29.11.2026): Menu and Morb_00 fully explained.** Level and fix 100 % of
+  the dwords in range reached as pointers (Menu 12207 / 12207 and 19819 / 19819, Morb_00
+  39063 / 39063 and 19819 / 19819), no anomaly; `INFO.LOG`: super-objects now 90/90 and 351/351,
+  states, behaviours, animation references, sectors, graphs 100 %; minds 36/50 and 118/158, the
+  missing ones being exactly the always slots' placeholder minds (14 and 40: blocks filled with
+  the slot number, set at spawn, no data). Taken from the console executable's level and fix
+  header readers and the original engine's structures:
+  - level header: dwords 0-9 the animation bank (its 10 arrays hold **no pointers**: index data,
+    one starts on a 2-byte boundary), 10/11 the level's animation events (6 bytes each), appended
+    after the fix's; 23 is the count of the fix-character table at 25 (24 is not), and an entry
+    is only the perso (4 bytes) when the perso is an always model (personal type >= 0x10000 or
+    one of the always model list's), else 0x84 bytes (perso, super-object, 0x68-byte matrix,
+    then the super-object's flags and brothers / father); 26 a pointer kept by the reader (a
+    super-object at +0); 27 a second double list of super-objects like 29; 37 the header
+    itself; 39 and 40 the demo lists (array, count): game materials and super-objects
+    (0x2C-byte entries, super-object at +0, read by the demo playback; the PC level has the
+    demo super-object list too);
+  - always structure = the original `tdstAlways`: max count, model list (elements next, prev,
+    father, type, perso), super-object array (max count x 0x48), engine-object init array (max
+    count x 0x2C, the "0x2C-byte entries"), generator array;
+  - perso = the original `tdstEngineObject` with the console build's throw defines: 11 fields,
+    cine info +0x10 (init, current, visibility, work: 0x7C bytes each, targeted super-objects at
+    +0x68/+0x6C), micro +0x24 (matrix, active flag), sound +0x28 (two roll-off distances, no
+    pointers; the "super-object +0x28" slots were these);
+  - 3D data: `tdstFrame3d` at 0xAC (elements, speed matrix and vector, hierarchy couples, anim
+    at 0xC0), morph channel list 0xC8, shadow game material 0xDC, shadow texture 0xE0;
+  - object table element = the original `tdstObjectsTableElement`: the target's kind is the
+    type word at +0xC (0 physical object, 5 event, 0xFFFF none), not the viewer's "third dword
+    set" test;
+  - design variables: the typed arrays (perso, waypoint, text) are the original `tdstArray`
+    (element type, max size, 4-byte elements);
+  - sector = the original `SECT_tdstSector`: after activity also sound interaction (+0x38;
+    sector, volume) and sound events (+0x40; sector, event, the event 0xCDCDCDCD on the console),
+    8-byte array elements; activation lists longer than 256 entries exist;
+  - fix header (the executable's fix reader): dword 0 the text base (LNG image), 4 the header
+    itself, 7 a table of 42 entry actions (0xA8 bytes copied by the reader), 43 a perso, 47 a
+    geometric object, 49 a table of 16-bit pairs; **41 and 48 point below the fix image** (a
+    run-time buffer of the console, not in the data: the loader must not relocate them).
+  **All levels of the disc (same walk):** 58 of 78 at 100 % / 100 %; the fix is 100 % from every
+  level. The other 20 (e.g. BAST_22, GLODISC_CINE 96.6 %, JAIL_20, MINE_10, RODEO_40) hold kinds
+  Menu and Morb_00 do not: structures no walked field reaches (most of the ~2400 slots left), more
+  waypoint and radiosity forms, collide set fields, and 3 levels with an `mslight` anomaly (a
+  light layout to check). They belong to step 4 ("the other levels"), not to the Menu loader.
 - **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
   readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
   `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
