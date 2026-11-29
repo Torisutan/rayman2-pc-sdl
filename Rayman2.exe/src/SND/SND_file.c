@@ -22,13 +22,10 @@
 
 #if defined(WIN32)
 #include <direct.h>
+#endif /* WIN32 */
+/* LINUX: LDR/Specif/u_script.h (a Windows path) */
 #define M_iChangeDir(szDir)				_chdir(szDir)
 #define M_szGetDir(szDir,iMax)			_getcwd((szDir),(iMax))
-#else
-#include <unistd.h>
-#define M_iChangeDir(szDir)				chdir(szDir)
-#define M_szGetDir(szDir,iMax)			getcwd((szDir),(size_t)(iMax))
-#endif /* WIN32 */
 
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"

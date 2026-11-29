@@ -24,20 +24,35 @@
  *--------------------------------------------------------------------------*/
 #define _stricmp( a, b )            strcasecmp( a, b )
 #define _strnicmp( a, b, c )        strncasecmp( a, b, c )
-#define _access( a, b )             access( a, b )
-#define _chdir( a )                 chdir( a )
 #define _getcwd( a, b )             getcwd( a, b )
-#define _rmdir( a )                 rmdir( a )
-#define _unlink( a )                unlink( a )
-/* object-like: the structure (struct _stat) and the call (_stat(a, b)) share the name */
-#define _stat                       stat
 #define _close( a )                 close( a )
 /* object-like: the shared code also declares it (extern void *_alloca(unsigned int)) */
 #define _alloca                     __builtin_alloca
 
 /*----------------------------------------------------------------------------
- * names the C library lacks (U_script.c)
+ * names the C library lacks (U_script.c); a path is a Windows path
+ * (LDR/Specif/u_files.h)
  *--------------------------------------------------------------------------*/
+extern int _access( const char *szPath, int iMode );
+extern int _chdir( const char *szPath );
+extern int _rmdir( const char *szPath );
+extern int _unlink( const char *szPath );
+
+/* sys/stat.h: the structure and the call share the name. The C library's
+ * time members are macros (st_atime), so this one has none: no caller reads them */
+struct _stat
+{
+    unsigned int    st_dev;
+    unsigned short  st_ino;
+    unsigned short  st_mode;
+    short           st_nlink;
+    short           st_uid;
+    short           st_gid;
+    unsigned int    st_rdev;
+    long            st_size;
+};
+extern int _stat( const char *szPath, struct _stat *p_stStat );
+
 extern char *_itoa( int iValue, char *szString, int iRadix );
 extern char *_strupr( char *szString );
 extern int _mkdir( const char *szPath );

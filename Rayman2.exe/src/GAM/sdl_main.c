@@ -36,11 +36,9 @@
 
 #if defined(WIN32)
 #include <io.h>
-#define GAM_M_iAccess(szPath,iMode)		_access((szPath),(iMode))
-#else
-#include <unistd.h>
-#define GAM_M_iAccess(szPath,iMode)		access((szPath),(iMode))
 #endif /* WIN32 */
+/* LINUX: LDR/Specif/u_script.h (a Windows path) */
+#define GAM_M_iAccess(szPath,iMode)		_access((szPath),(iMode))
 
 void __cdecl MMG_fn_vInit(int bInitMMG);
 long __cdecl GLI_xIsGliInit(void);

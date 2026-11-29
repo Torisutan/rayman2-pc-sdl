@@ -19,6 +19,7 @@
 #include <fnmatch.h>
 #include <fcntl.h>
 #include "LDR/Specif/u_script.h"
+#include "LDR/Specif/u_files.h"
 
 #define C_lMaxPath  260
 
@@ -83,7 +84,9 @@ char *_strupr( char *szString )
  ********************************************************************************************/
 int _mkdir( const char *szPath )
 {
-    return mkdir( szPath, 0777 );
+    char szSystem[LDR_C_lMaxPath];
+
+    return mkdir( LDR_fn_szSystemPath( szPath, szSystem ), 0777 );
 }
 
 /********************************************************************************************
@@ -111,6 +114,7 @@ int _snprintf( char *szBuffer, size_t ulCount, const char *szFormat, ... )
  ********************************************************************************************/
 int _open( const char *szPath, int iFlags, ... )
 {
+    char szSystem[LDR_C_lMaxPath];
     int iSysFlags;
     mode_t xMode = 0666;
 
@@ -133,7 +137,7 @@ int _open( const char *szPath, int iFlags, ... )
         va_end( stArgs );
         iSysFlags |= O_CREAT;
     }
-    return open( szPath, iSysFlags, xMode );
+    return open( LDR_fn_szSystemPath( szPath, szSystem ), iSysFlags, xMode );
 }
 
 /********************************************************************************************
@@ -198,12 +202,13 @@ int _findnext( intptr_t hFind, struct _finddata_t *p_stData )
  * Goal: start a search for the names matching the last part of szPattern (wildcards * and
  *       ?, no case, "*.*" also matches names without a dot, as the Microsoft C runtime) in
  *       its directory; the search handle, or -1 when nothing matches.
- *       The directory part is split at '/' (path separators are the caller's concern).
+ *       szPattern is a Windows path (LDR/Specif/u_files.h).
  ********************************************************************************************/
-intptr_t _findfirst( const char *szPattern, struct _finddata_t *p_stData )
+intptr_t _findfirst( const char *szWindowsPattern, struct _finddata_t *p_stData )
 {
+    char szPattern[LDR_C_lMaxPath];
     tdstFind *p_stFind;
-    const char *szName = strrchr( szPattern, '/' );
+    const char *szName = strrchr( LDR_fn_szSystemPath( szWindowsPattern, szPattern ), '/' );
 
     p_stFind = (tdstFind *)malloc( sizeof(tdstFind) );
     if ( p_stFind == NULL )
@@ -259,17 +264,72 @@ int _findclose( intptr_t hFind )
  ********************************************************************************************/
 int _chmod( const char *szPath, int iMode )
 {
+    char szSystem[LDR_C_lMaxPath];
     struct stat stStat;
     mode_t xMode;
 
-    if ( stat( szPath, &stStat ) != 0 )
+    if ( stat( LDR_fn_szSystemPath( szPath, szSystem ), &stStat ) != 0 )
         return -1;
     xMode = stStat.st_mode & 07777;
     if ( iMode & _S_IWRITE )
         xMode |= S_IWUSR;
     else
         xMode &= ~(mode_t)( S_IWUSR | S_IWGRP | S_IWOTH );
-    return chmod( szPath, xMode );
+    return chmod( szSystem, xMode );
+}
+
+/********************************************************************************************
+ * Name: _access, _chdir, _rmdir, _unlink
+ * Goal: the C library's calls on a Windows path
+ ********************************************************************************************/
+int _access( const char *szPath, int iMode )
+{
+    char szSystem[LDR_C_lMaxPath];
+
+    return access( LDR_fn_szSystemPath( szPath, szSystem ), iMode );
+}
+
+int _chdir( const char *szPath )
+{
+    char szSystem[LDR_C_lMaxPath];
+
+    return chdir( LDR_fn_szSystemPath( szPath, szSystem ) );
+}
+
+int _rmdir( const char *szPath )
+{
+    char szSystem[LDR_C_lMaxPath];
+
+    return rmdir( LDR_fn_szSystemPath( szPath, szSystem ) );
+}
+
+int _unlink( const char *szPath )
+{
+    char szSystem[LDR_C_lMaxPath];
+
+    return unlink( LDR_fn_szSystemPath( szPath, szSystem ) );
+}
+
+/********************************************************************************************
+ * Name: _stat
+ * Goal: the state of a file on a Windows path, in the Microsoft structure; 0, or -1
+ ********************************************************************************************/
+int _stat( const char *szPath, struct _stat *p_stStat )
+{
+    char szSystem[LDR_C_lMaxPath];
+    struct stat stStat;
+
+    if ( stat( LDR_fn_szSystemPath( szPath, szSystem ), &stStat ) != 0 )
+        return -1;
+    p_stStat->st_dev = (unsigned int)stStat.st_dev;
+    p_stStat->st_ino = (unsigned short)stStat.st_ino;
+    p_stStat->st_mode = (unsigned short)stStat.st_mode;
+    p_stStat->st_nlink = (short)stStat.st_nlink;
+    p_stStat->st_uid = (short)stStat.st_uid;
+    p_stStat->st_gid = (short)stStat.st_gid;
+    p_stStat->st_rdev = (unsigned int)stStat.st_rdev;
+    p_stStat->st_size = (long)stStat.st_size;
+    return 0;
 }
 
 #endif /* LINUX */

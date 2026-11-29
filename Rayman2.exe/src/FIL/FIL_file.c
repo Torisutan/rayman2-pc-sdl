@@ -47,6 +47,14 @@ int __cdecl FIL_fn_bCopyFile(const char *szSrc, const char *szDst, int bFailIfEx
     int             bOk = 1;
     struct stat     stStat;
     FIL_tdstFileTimes stTimes;
+#if defined(LINUX)
+    /* stat and utime take the target's paths (LDR/Specif/u_files.h) */
+    char            szSrcSystem[LDR_C_lMaxPath];
+    char            szDstSystem[LDR_C_lMaxPath];
+
+    szSrc = LDR_fn_szSystemPath(szSrc, szSrcSystem);
+    szDst = LDR_fn_szSystemPath(szDst, szDstSystem);
+#endif /* LINUX */
 
     if ( stat(szSrc, &stStat) != 0 )
         return 0;

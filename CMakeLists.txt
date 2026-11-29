@@ -124,9 +124,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     message(FATAL_ERROR "Linux builds with -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON")
   endif()
   set(R2_TARGET_PREFIX -include ${R2_DIR}/include/Linux_Precomp.h)
-  # The Linux target's C runtime names (LDR/Specif/u_script.h) and the renderer module loader
-  # (GLI/GLI_linkdrv.c, SDL_LoadObject).
-  list(APPEND R2_SOURCES ${R2_DIR}/src/LDR/Specif/U_script.c ${R2_DIR}/src/GLI/GLI_linkdrv.c)
+  # The Linux target's C runtime names and Windows paths (LDR/Specif/u_script.h, u_files.h) and the
+  # renderer module loader (GLI/GLI_linkdrv.c, SDL_LoadObject).
+  list(APPEND R2_SOURCES ${R2_DIR}/src/LDR/Specif/U_script.c ${R2_DIR}/src/LDR/Specif/U_files.c
+    ${R2_DIR}/src/GLI/GLI_linkdrv.c)
   # The sound drivers spell some includes with a backslash (SND\snddef.h, the original's form): a
   # forwarder per name, generated (no such file name on Windows).
   set(R2_FWD_DIR ${CMAKE_BINARY_DIR}/linux_fwd)

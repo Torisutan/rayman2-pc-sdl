@@ -142,8 +142,10 @@ GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
 #elif defined(LINUX)
     {
         /* The engine names the Win32 file ("dll/%s%s.dll"); the module of this target is the
-           same name with its own suffix (".so", built without the "lib" prefix) */
+           same name with its own suffix (".so", built without the "lib" prefix), a Windows
+           path (LDR/Specif/u_files.h) */
         char a_cModuleName[GLI_C_lMaxModuleName];
+        char a_cSystemName[LDR_C_lMaxPath];
         size_t ulLength = strlen(szFileName);
 
         if ( ulLength >= 4 && strcmp(szFileName + ulLength - 4, ".dll") == 0
@@ -151,9 +153,9 @@ GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
         {
             memcpy(a_cModuleName, szFileName, ulLength - 4);
             strcpy(a_cModuleName + ulLength - 4, GLI_C_szModuleSuffix);
-            return SDL_LoadObject(a_cModuleName);
+            return SDL_LoadObject(LDR_fn_szSystemPath(a_cModuleName, a_cSystemName));
         }
-        return SDL_LoadObject(szFileName);
+        return SDL_LoadObject(LDR_fn_szSystemPath(szFileName, a_cSystemName));
     }
 #endif /* WIN32 */
 }
