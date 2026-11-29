@@ -9,6 +9,10 @@ int  __cdecl REGRESS_fn_bActive(void);
 void __cdecl REGRESS_fn_vBeforeFrame(void);
 /* Timer counter source while a run is active: nonzero = *p_stOut was set (virtual clock). */
 int  __cdecl REGRESS_fn_bGetCounter(short channel, void *p_vTarget);
+/* Timer rates while a run is active: nonzero = *p_ulTicks was set. Fixed values, so the virtual
+   clock's counts are the same on every system (the performance counter runs at 10 MHz on current
+   Windows, at 1 GHz on Linux). */
+int  __cdecl REGRESS_fn_bGetTickPerSecond(short channel, unsigned long *p_ulTicks);
 
 /* Fixed seeds while a run is active. */
 #define REGRESS_C_ulLcgSeed   0x12345678u

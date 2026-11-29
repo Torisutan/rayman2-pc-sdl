@@ -48,6 +48,7 @@ extern unsigned char GAM_pc_g_ucMode6SaveFlag_storage;                /* GAM/GAM
 
 #define REGRESS_C_ulFps            60
 #define REGRESS_C_lSettleFrames    60
+#define REGRESS_C_ulCounterRate    10000000ul   /* channels 1 and 2: the performance counter's rate on Windows */
 #define REGRESS_C_ulMaxScriptLines 512
 #define REGRESS_C_lMaxPath         260   /* a path from the environment (MAX_PATH on Windows) */
 
@@ -180,6 +181,15 @@ int __cdecl REGRESS_fn_bGetCounter(short channel, void *p_vTarget)
     ullTicks = (unsigned __int64)gs_ulFrame * TMR_a3_ulTimerFrequency[channel] / REGRESS_C_ulFps;
     p_stCount->m_ulLowPart  = (unsigned long)ullTicks;
     p_stCount->m_ulHighPart = (unsigned long)(ullTicks >> 32);
+    return 1;
+}
+
+int __cdecl REGRESS_fn_bGetTickPerSecond(short channel, unsigned long *p_ulTicks)
+{
+    if (!REGRESS_fn_bActive() || channel < 0 || channel > 2) {
+        return 0;
+    }
+    *p_ulTicks = channel == 0 ? 1000ul : REGRESS_C_ulCounterRate;
     return 1;
 }
 

@@ -82,6 +82,13 @@ void __cdecl fn_vTimerGetCounter(short wTimerType, void *p_vTarget)
  */
 unsigned long __cdecl fn_ulTimerTickPerSecond(short wTimerType)
 {
+#ifdef RAYMAN2_REGRESS
+    unsigned long ulTicks;
+
+    if ( REGRESS_fn_bGetTickPerSecond(wTimerType, &ulTicks) )
+        return ulTicks;
+#endif /* RAYMAN2_REGRESS */
+
     switch ( wTimerType )
     {
         case C_wTimerFrequencyLow:
