@@ -43,7 +43,9 @@ endif()
 if(MSVC)
   set(R2_OPT_FLAGS /O2 /Gy)
 else()
-  set(R2_OPT_FLAGS -O2)
+  # MSVC's semantics, which the engine's code relies on: values read through a pointer of another
+  # type (*(long *)&xFloat, everywhere in the math and the renderer) and signed overflow that wraps
+  set(R2_OPT_FLAGS -O2 -fno-strict-aliasing -fwrapv)
 endif()
 set(R2_LAX_FLAGS)
 if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
