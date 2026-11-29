@@ -5,6 +5,13 @@ must be exactly the dwords whose value lies in one of the images (fix, level, te
 field may hold a value outside them, and after relocation every slot must point at the byte its
 console address named, every other dword unchanged.
 
+Between walk and relocation, GAM/Specif/DCConv.c rebuilds the structures whose Dreamcast layout
+differs in a conversion image. Checked here with the script's own field tables (MOVES, from the
+PC structures): the conversion image is exactly the moved fields of every rebuilt array (0
+elsewhere), its slots are exactly the moved slots, and every slot's value is its Dreamcast value
+pointed at the same field of the rebuilt copy (no slot at a dropped field, no overlapping
+arrays). The script nodes rebuilt must be exactly the console's own node list in LEVEL.TMP.
+
   python tools/dc_walk_check.py DCDATA [LEVEL ...]          MSVC 5.0 (paths from local.json)
   python3 tools/dc_walk_check.py DCDATA [LEVEL ...] --gcc   gcc -m32 (Linux)
 
@@ -14,7 +21,9 @@ own Dreamcast disc; nothing of it is written. Exit code 0 when every level passe
 MSVC 5.0 build outside a VS shell.
 """
 import argparse
+import bisect
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -23,8 +32,29 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 
 SRC = os.path.join(build.ROOT, "tools", "dc_walk_check")
-GAM_C = [os.path.join(build.EXE_DIR, "src", "GAM", "Specif", n) for n in ("DCLoad.c", "DCWalk.c")]
+GAM_C = [os.path.join(build.EXE_DIR, "src", "GAM", "Specif", n)
+         for n in ("DCLoad.c", "DCWalk.c", "DCConv.c")]
+WALK_H = os.path.join(build.INC, "GAM", "Specif", "DCWalk.h")
 OUT = os.path.join(build.BUILD, "dc_walk_check")
+
+# Per rebuilt kind: Dreamcast size, PC size, moves (Dreamcast offset, PC offset, size). From the
+# PC structures (AI_tdstNodeInterpret, AI_tdstComport, tdstStandardGame) and the PLAN's
+# difference table, written apart from GAM/Specif/DCConv.c.
+MOVES = {
+    "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1)]),
+    "eVisitBehaviourArray": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
+    "eVisitBehaviour": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
+    "eVisitStdGame": (0x30, 0x34, [(0, 0, 12), (12, 12, 4), (0x10, 0x14, 1), (0x11, 0x10, 1),
+                                   (0x14, 0x18, 0x1C)]),
+}
+
+
+def visit_kinds():
+    """GAM_tdeDCVisit: name -> value, from the header."""
+    text = open(WALK_H).read()
+    body = re.search(r"typedef enum GAM_tdeDCVisit_\s*\{(.*?)\}", text, re.S).group(1)
+    names = [n.split("=")[0].strip() for n in body.replace("\n", " ").split(",") if n.strip()]
+    return {n: i for i, n in enumerate(names)}
 
 
 def run(cmd, env=None):
@@ -67,9 +97,85 @@ def in_range(images):
     return out
 
 
+def check_conv(images, data, slots, ranges, after, conv):
+    """The conversion: image bytes, its slots, every slot's value. Returns (ok, text)."""
+    kinds = visit_kinds()
+    names = {v: n for n, v in kinds.items()}
+    by_value = {kinds[n]: m for n, m in MOVES.items()}
+    base = images[3][0]
+    starts = [r[1] for r in ranges]
+    bad = []
+
+    def raw(addr, size):
+        for i in range(3):
+            b0, d0 = images[i][0], data[i]
+            if b0 <= addr and addr + size <= b0 + len(d0):
+                return d0[addr - b0:addr - b0 + size]
+        return None
+
+    def redirect(v):
+        k = bisect.bisect_right(starts, v) - 1
+        if k < 0:
+            return v
+        kind, old, count, new = ranges[k]
+        osize, nsize, moves = by_value[kind]
+        index, offset = divmod(v - old, osize)
+        if index >= count:
+            return v
+        for mo, mn, ms in moves:
+            if mo <= offset < mo + ms:
+                return new + index * nsize + mn + offset - mo
+        bad.append("value %08x at a dropped field" % v)
+        return v
+
+    want = bytearray(images[3][1])
+    want_slots = {}
+    for kind, old, count, new in ranges:
+        osize, nsize, moves = by_value[kind]
+        for e in range(count):
+            for mo, mn, ms in moves:
+                src = raw(old + e * osize + mo, ms)
+                if src is None:
+                    continue
+                at = new - base + e * nsize + mn
+                want[at:at + ms] = src
+                for k in range(0, ms - 3, 4):
+                    a = old + e * osize + mo + k
+                    if any(a in slots[i] for i in range(3)):
+                        want_slots[new + e * nsize + mn + k] = struct.unpack_from("<I", src, k)[0]
+    if bytes(want) != conv:
+        # pointer fields hold redirected values: compare the other bytes only
+        diff = [o for o in range(len(want)) if want[o] != conv[o]
+                and (base + (o & ~3)) not in want_slots]
+        if diff or len(want) != len(conv):
+            bad.append("conversion image: %d bytes differ (first at +%x)" % (len(diff), diff[0] if diff else 0))
+    expect = {}
+    for i in range(3):
+        b0, d0 = images[i][0], data[i]
+        for a in slots[i]:
+            expect[(i, a)] = redirect(struct.unpack_from("<I", d0, a - b0)[0])
+    for a, v in want_slots.items():
+        expect[(3, a)] = redirect(v)
+    got = {(i, a): v for i, a, v in after}
+    if set(got) != set(expect):
+        bad.append("slots after the conversion: %d missing, %d extra"
+                   % (len(set(expect) - set(got)), len(set(got) - set(expect))))
+    wrong = [k for k in expect if k in got and got[k] != expect[k]]
+    if wrong:
+        bad.append("%d slot values wrong (first %d %08x: %08x, want %08x)"
+                   % (len(wrong), wrong[0][0], wrong[0][1], got[wrong[0]], expect[wrong[0]]))
+    per = {}
+    for kind, old, count, new in ranges:
+        per[kind] = per.get(kind, 0) + count
+    text = "converted " + ", ".join("%s %d" % (names[k][len("eVisit"):], c) for k, c in sorted(per.items()))
+    return not bad, text + ("" if not bad else "; " + "; ".join(bad))
+
+
 def check_level(exe, d, level, language):
-    p = subprocess.run([exe, d, level, language], capture_output=True, text=True)
-    images, slots, walk, reloc = {}, [set(), set(), set()], None, None
+    conv_path = os.path.join(OUT, level + ".conv")
+    p = subprocess.run([exe, d, level, language, conv_path], capture_output=True, text=True)
+    images, slots, walk, reloc, conv = {}, [set(), set(), set(), set()], None, None, None
+    ranges, after = [], []
     for line in p.stdout.splitlines():
         f = line.split()
         if f[0] == "I":
@@ -78,11 +184,19 @@ def check_level(exe, d, level, language):
             slots[int(f[1])].add(int(f[2], 16))
         elif f[0] == "W":
             walk = tuple(int(x) for x in f[1:])
+        elif f[0] == "K":
+            conv = tuple(int(x) for x in f[1:])
+        elif f[0] == "C":
+            ranges.append((int(f[1]), int(f[2], 16), int(f[3]), int(f[4], 16)))
+        elif f[0] == "T":
+            after.append((int(f[1]), int(f[2], 16), int(f[3], 16)))
         elif f[0] == "R":
             reloc = tuple(int(x) for x in f[1:])
+        elif f[0] == "V":
+            pass
         else:
             print("%s: %s" % (level, line))
-    if walk is None or reloc is None or len(images) != 3:
+    if walk is None or reloc is None or conv is None or len(images) != 4:
         print("%s: C exit %d, incomplete output" % (level, p.returncode))
         return False
     paths = (os.path.join(d, "FIX.DAT"), os.path.join(d, level, level + ".DAT"),
@@ -90,6 +204,30 @@ def check_level(exe, d, level, language):
     data = [open(x, "rb").read() for x in paths]
     want = in_range([(images[i][0], data[i]) for i in range(3)])
     ok = walk[1] == 0 and walk[2] == 0 and reloc[1] == 0 and p.returncode == 0
+    ok_conv, conv_text = check_conv(images, data, slots, ranges, after, open(conv_path, "rb").read())
+    conv_text += ("; %d redirected (%d at the structure after an array), %d at a dropped field, "
+                  "%d overlaps" % (conv[3], conv[5], conv[4], conv[6]))
+    ok_conv = ok_conv and conv[4] == 0 and conv[6] == 0
+    # the console's own list of script nodes (LEVEL.TMP: 0x10, count, ..., then the node
+    # addresses, whose function field it fills at load) against the nodes the walk found
+    tmp = open(os.path.join(d, level, level + ".TMP"), "rb").read()
+    count = struct.unpack_from("<I", tmp, 4)[0]
+    listed = set(struct.unpack_from("<%dI" % count, tmp, 16))
+    node_kind = visit_kinds()["eVisitNodes"]
+    walked = {old + 12 * i for kind, old, n, new in ranges if kind == node_kind for i in range(n)}
+    conv_text += "; nodes vs %s.TMP: %d / %d" % (level, len(walked & listed), len(listed))
+    if walked != listed:
+        conv_text += " (%d not walked, %d not listed)" % (len(listed - walked), len(walked - listed))
+        ok_conv = False
+    # every behaviour the walk met (through models, nodes, design variables) is rebuilt, in
+    # its array or alone
+    rebuilt = (visit_kinds()["eVisitBehaviourArray"], visit_kinds()["eVisitBehaviour"])
+    elements = {old + 16 * i for kind, old, n, new in ranges if kind in rebuilt for i in range(n)}
+    met = {int(f[2], 16) for f in (x.split() for x in p.stdout.splitlines())
+           if f[0] == "V" and int(f[1]) == visit_kinds()["eVisitBehaviour"]}
+    conv_text += "; behaviours rebuilt %d / %d" % (len(met & elements), len(met))
+    ok_conv = ok_conv and met <= elements
+    ok = ok and ok_conv
     parts = []
     for i, name in ((0, "fix"), (1, "level")):
         missing, extra = want[i] - slots[i], slots[i] - want[i]
@@ -97,8 +235,8 @@ def check_level(exe, d, level, language):
         parts.append("%s %d / %d%s" % (name, len(slots[i] & want[i]), len(want[i]),
                                        " (%d not reached, %d outside)" % (len(missing), len(extra))
                                        if missing or extra else ""))
-    print("%s: %s; texts %d slots; %d anomalies, %d unaligned; relocated %d, %d wrong: %s"
-          % (level, ", ".join(parts), len(slots[2]), walk[1], walk[2], reloc[0], reloc[1],
+    print("%s: %s; texts %d slots; %d anomalies, %d unaligned; %s; relocated %d, %d wrong: %s"
+          % (level, ", ".join(parts), len(slots[2]), walk[1], walk[2], conv_text, reloc[0], reloc[1],
              "ok" if ok else "FAILED"))
     return ok
 

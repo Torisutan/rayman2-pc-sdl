@@ -1847,11 +1847,11 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | Structure | Dreamcast vs PC | Conversion |
   |---|---|---|
   | linked lists | PC: double (header head, tail, count; elements next, prev, father). Dreamcast: single by default (header head + count; elements a next pointer only), and lists the data marks "minimised" are arrays (elements one after another, no link fields); the object-type name lists keep prev pointers, next and father are filled at load (the viewer's `FillLinkedListPointers`) | every list element structure is shorter: rewrite with the PC's link fields |
-  | script node | 12 bytes, extra dword after the parameter | new 8-byte arrays, tree pointers moved |
-  | behaviour (comport) | an extra dword after the two tree pointers: 16 bytes (**checked**: `INFO.LOG`'s comport addresses fall on this stride) | new array, refs moved |
-  | design variable memory | the current buffer holds only the fill byte 0xAB (**checked**, Morb_00: 78 buffers, 6272 bytes); values only in the initial buffer | copy initial to current |
+  | script node | 12 bytes, extra dword after the parameter (the console's function field, filled at load from the node list in `LEVEL.TMP`) | new 8-byte arrays, tree pointers moved (**done, 4.3b**) |
+  | behaviour (comport) | an extra dword after the two tree pointers: 16 bytes (**checked**: `INFO.LOG`'s comport addresses fall on this stride) | new array, refs moved (**done, 4.3b**); script AI and intelligence unchanged (their default and initial behaviour are pointers on the PC too) |
+  | design variable memory | the current buffer holds only the fill byte 0xAB (**checked**, Morb_00: 78 buffers, 6272 bytes); values only in the initial buffer | copy initial to current, unless the engine's reinit already does (`fn_vReinitDesignerVariablesWithFlags`): check in 4.3c |
   | matrix | 0x68 bytes: type, rotation 3x3, scale 3x4, translation, a float 1.0 (**checked**); PC `POS_tdstCompletePosition` 0x58: type, translation, rotation 3x3, transform 3x3 | rewrite |
-  | standard game | 0x30 bytes instead of 0x34 (**checked**): the two init enums are bytes in one dword at 0x10, the rest follows 4 bytes earlier | rewrite |
+  | standard game | 0x30 bytes instead of 0x34 (**checked**): the two init enums are bytes in one dword at 0x10, dead-or-taken first (**measured**, Menu and Morb_00: that byte 0 or 5 = `OI_NeverBackWhenTaken`, the other 0 to 3), the rest follows 4 bytes earlier | rewrite (**done, 4.3b**) |
   | object list entry | 4 bytes shorter (no last dword): 16 bytes (**checked by the walk**) | new array |
   | physical object | no level-of-detail table: the visual set is 16 bytes (material?, geometric object, 2 zero dwords) (**checked by the walk**) | rewrite |
   | waypoint graph | no name pointers (**checked by the walk**, `INFO.LOG` graphs all reached) | rewrite |
@@ -2038,6 +2038,36 @@ language screen sets the language), `DreamcastLevels=0|1`.
   otherwise): the 64-bit targets need the structures rebuilt, decide with "64-bit data" (Phase 5);
   the images are read with the C runtime (`fopen`, `malloc`), to move onto the engine's file and
   memory modules when the hooks go in (4.3c).
+- **4.3b, first part (29.11.2026): the conversion machinery and the AI/game kinds.** Design
+  (user decision): convert from the walk's record, not from callbacks. `DCWalk.c` keeps its visit
+  table after the walk, sorted by kind and address, with the element count of the arrays
+  (`fn_ulDCWalkVisits`; script nodes, behaviour arrays). `GAM/Specif/DCConv.c`: per kind a table
+  of moves (Dreamcast offset, PC offset, size; other bytes 0); every visited array of a converted
+  kind is rebuilt in a fourth image (`GAM_C_lDCConv`, placed above the others), moved pointer
+  fields stay slots, then every slot of every image whose value lies in a rebuilt array is pointed
+  at the same field of its copy (so pointers into an array follow), and `fn_lDCRelocateSlots`
+  relocates the four images. An element kind (a behaviour) is rebuilt alone where no array of
+  its kind holds it. Kinds so far: script nodes (12 -> 8), behaviour arrays and lone behaviours
+  (16 -> 12), standard game (0x30 -> 0x34).
+  Measured (`tools/dc_walk_check.py`, its own field tables): the conversion image is exactly the
+  moved fields, its slots exactly the moved slots, every slot's value its Dreamcast value
+  redirected; no slot at a dropped field, no overlapping arrays; **the rebuilt nodes are exactly
+  the console's node list in `LEVEL.TMP`** (Menu 40620, Morb_00 41939; all 78 levels equal); every
+  behaviour the walk met is rebuilt (Morb_00: 8 lone ones named by script nodes, one rule each;
+  Mine_10: a model's empty default behaviour). All 78 levels convert with these checks clean (37
+  pass completely, the others only miss walk coverage). Menu and Morb_00 relocate with 0 wrong.
+  Slots equal to an array's end (Menu 857) point at the structure allocated after it (a
+  behaviour's rule scripts after a node array, a perso's brain after its standard game), not at
+  an end: left as they are.
+  Found on the way: the script AI's default behaviour and the intelligence's initial one are
+  pointers on the Dreamcast; on the PC the fields are `unsigned long` (`ulNoComportInitDefault`,
+  `ulNoComportInit`) but hold the pointer too (the engine casts them to `AI_tdstComport *`), so
+  neither structure changes.
+  Next (4.3b, rest): the list elements (single lists and arrays to the PC's double lists), the
+  0x68-byte matrices (also inline in 3D data and dynamics, which shifts their later fields),
+  object tables (12-byte list headers, 16-byte elements), visual set, sprite, light, texture
+  info and visual material, waypoint graph, animation events (6 bytes); design variables as in
+  the table.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

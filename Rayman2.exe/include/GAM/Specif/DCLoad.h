@@ -14,7 +14,8 @@
 #define GAM_C_lDCFix        0   /* FIX.DAT */
 #define GAM_C_lDCLevel      1   /* LEVEL/LEVEL.DAT */
 #define GAM_C_lDCTexts      2   /* TEXTS/LANGUAGE.LNG, mapped right after the level by the console */
-#define GAM_C_lDCNbImages   3
+#define GAM_C_lDCConv       3   /* the structures rebuilt in the PC's layout (GAM/Specif/DCConv.c) */
+#define GAM_C_lDCNbImages   4
 
 /* One image as the console maps it: its first byte is at the console address ulBase. */
 typedef struct GAM_tdstDCImage_
@@ -31,6 +32,9 @@ extern GAM_tdstDCImage GAM_g_a_stDCImage[GAM_C_lDCNbImages];
    Returns 0 when a file is missing or does not look like the Dreamcast data. */
 extern unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const char *szLanguage);
 extern void fn_vDCFreeImages(void);
+/* Allocates image lImage (zeroed, no slots) at a console address above every loaded image.
+   Returns 0 when memory runs out or the addresses would pass 4 GB. */
+extern unsigned char fn_bDCNewImage(long lImage, unsigned long ulSize);
 
 /* Console address -> the byte in its image, NULL outside the images. */
 extern unsigned char *fn_p_ucDCAddress(unsigned long ulAddress);

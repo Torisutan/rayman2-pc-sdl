@@ -27,25 +27,6 @@
 #include "GAM/Specif/DCLoad.h"
 #include "GAM/Specif/DCWalk.h"
 
-/* structure kinds, each visited once per address */
-typedef enum tdeVisit_
-{
-    eVisitNone = 0,
-    eVisitSuperObject, eVisitIpo, eVisitSector, eVisitRadiosity, eVisitGraph, eVisitGraphNode,
-    eVisitWaypoint, eVisitArcList, eVisitArc, eVisitAnim3d, eVisitPerso, eVisitCineInfo,
-    eVisitCineInfoInternal, eVisitMicro, eVisitDynam, eVisitDynamics, eVisitCollSet,
-    eVisitZdxList, eVisitActivation, eVisitZoneList, eVisitMsWay, eVisitMsLight, eVisitSectInfo,
-    eVisitSectorNode, eVisitStdGame, eVisitBrain, eVisit3dData, eVisitFamily, eVisitState,
-    eVisitObjectList, eVisitPhysical, eVisitCollideSet, eVisitVisualSet, eVisitGeometric,
-    eVisitTriangles, eVisitSprites, eVisitCollideGeo, eVisitCollideElement, eVisitOctree,
-    eVisitOctreeNode, eVisitEdgeMaterials, eVisitGeometricMaterials, eVisitCollideMaterials,
-    eVisitGameMaterial, eVisitVisualMaterial, eVisitAnimTexture, eVisitMind, eVisitIntelligence,
-    eVisitActionTable, eVisitDsgMem, eVisitAIModel, eVisitBehaviours, eVisitDsgVar, eVisitMacros,
-    eVisitBehaviour, eVisitNodes, eVisitMacro, eVisitAlways, eVisitObjectTypes, eVisitObjectType,
-    eVisitHeader26, eVisitSuperObjectList, eVisitSuperObjectListElement, eVisitFamilies,
-    eVisitDemoGameMaterials, eVisitDemoSuperObjects, eVisitLocalisation, eVisitInput
-} tdeVisit;
-
 /* script node types whose parameter is a pointer (the original engine's DefType.h order) */
 #define C_ucNodeFamily          22
 #define C_ucNodePerso           23
@@ -64,13 +45,7 @@ typedef enum tdeVisit_
 #define C_lChainMax             5000    /* elements followed through a list's previous pointers */
 #define C_lSuperObjectDepthMax  40
 
-typedef struct tdstVisit_
-{
-    unsigned long ulAddress;
-    unsigned long ulKind;
-} tdstVisit;
-
-static tdstVisit *gs_d_stVisit;
+static GAM_tdstDCVisit *gs_d_stVisit;     /* open addressing while walking, sorted after */
 static unsigned long gs_ulVisitSize;    /* a power of 2 */
 static unsigned long gs_ulVisitCount;
 static unsigned char gs_bNoMemory;
@@ -130,13 +105,13 @@ static unsigned long fn_ulHash(unsigned long ulAddress, unsigned long ulKind)
 
 static unsigned char fn_bGrowVisits(void)
 {
-    tdstVisit *d_stOld = gs_d_stVisit;
+    GAM_tdstDCVisit *d_stOld = gs_d_stVisit;
     unsigned long ulOldSize = gs_ulVisitSize;
     unsigned long ulIndex;
     unsigned long ulSlot;
 
     gs_ulVisitSize = ulOldSize ? 2 * ulOldSize : 0x4000;
-    gs_d_stVisit = (tdstVisit *)calloc(gs_ulVisitSize, sizeof(tdstVisit));
+    gs_d_stVisit = (GAM_tdstDCVisit *)calloc(gs_ulVisitSize, sizeof(GAM_tdstDCVisit));
     if (gs_d_stVisit == NULL)
     {
         gs_d_stVisit = d_stOld;
@@ -158,7 +133,7 @@ static unsigned char fn_bGrowVisits(void)
 }
 
 /* 1 the first time a structure of this kind is met at this address */
-static unsigned char fn_bOnce(tdeVisit eKind, unsigned long ulAddress)
+static unsigned char fn_bOnce(GAM_tdeDCVisit eKind, unsigned long ulAddress)
 {
     unsigned long ulSlot;
 
@@ -177,6 +152,25 @@ static unsigned char fn_bOnce(tdeVisit eKind, unsigned long ulAddress)
     gs_d_stVisit[ulSlot].ulKind = (unsigned long)eKind;
     gs_ulVisitCount++;
     return 1;
+}
+
+/* the element count of an array visited at this address (the conversions' input) */
+static void fn_vCount(GAM_tdeDCVisit eKind, unsigned long ulAddress, unsigned long ulCount)
+{
+    unsigned long ulSlot;
+
+    if (gs_d_stVisit == NULL)
+        return;
+    ulSlot = fn_ulHash(ulAddress, (unsigned long)eKind);
+    while (gs_d_stVisit[ulSlot].ulKind != eVisitNone)
+    {
+        if (gs_d_stVisit[ulSlot].ulAddress == ulAddress && gs_d_stVisit[ulSlot].ulKind == (unsigned long)eKind)
+        {
+            gs_d_stVisit[ulSlot].ulCount = ulCount;
+            return;
+        }
+        ulSlot = (ulSlot + 1) & (gs_ulVisitSize - 1);
+    }
 }
 
 /* The elements of a Dreamcast double list from its tail through the previous pointers, in
@@ -746,7 +740,7 @@ static void fn_vGeoExtra(unsigned long ulGeo)
 }
 
 /* the third field: one game material per vertex (count at +0x2C) */
-static void fn_vPointMaterials(unsigned long ulGeo, tdeVisit eKind)
+static void fn_vPointMaterials(unsigned long ulGeo, GAM_tdeDCVisit eKind)
 {
     unsigned long ulArray = fn_ulDCRead32(ulGeo + 8);
     unsigned long ulCount;
@@ -1004,12 +998,13 @@ static unsigned char fn_bIsPointerNodeType(unsigned char ucType)
    4 bytes (depth at +10, type at +11) */
 static void fn_vScript(unsigned long ulScript)
 {
+    unsigned long ulFirst;
     unsigned long ulNode;
     unsigned long ulTarget;
     unsigned char ucType;
     long lIndex;
 
-    ulNode = fn_ulPointer(ulScript);
+    ulFirst = ulNode = fn_ulPointer(ulScript);
     if (!ulNode || !fn_bOnce(eVisitNodes, ulNode))
         return;
     for (lIndex = 0; lIndex < 100000; lIndex++, ulNode += 12)
@@ -1024,6 +1019,7 @@ static void fn_vScript(unsigned long ulScript)
         if (fn_ucDCRead8(ulNode + 10) == 0)    /* the end of the tree has depth 0 */
             break;
     }
+    fn_vCount(eVisitNodes, ulFirst, (unsigned long)lIndex + 1);
 }
 
 static void fn_vBehaviour(unsigned long ulBehaviour)
@@ -1070,6 +1066,8 @@ static void fn_vAIModel(unsigned long ulModel)
         ulEntries = fn_ulPointer(a_ulList[lList]);
         fn_ulPointer(a_ulList[lList] + 8);
         ulCount = fn_ulMin(fn_ulDCRead32(a_ulList[lList] + 4), 1000);
+        if (ulEntries && ulCount && fn_bOnce(eVisitBehaviourArray, ulEntries))
+            fn_vCount(eVisitBehaviourArray, ulEntries, ulCount);
         for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
             fn_vBehaviour(ulEntries + 16 * ulIndex);
     }
@@ -1467,6 +1465,18 @@ static void fn_vFixHeader(unsigned long ulHeader)
 
 /*----------------------------------------------------------------------------------------*/
 
+static int fn_iCompareVisits(const void *p_vA, const void *p_vB)
+{
+    const GAM_tdstDCVisit *p_stA = (const GAM_tdstDCVisit *)p_vA;
+    const GAM_tdstDCVisit *p_stB = (const GAM_tdstDCVisit *)p_vB;
+
+    if (p_stA->ulKind != p_stB->ulKind)
+        return p_stA->ulKind < p_stB->ulKind ? -1 : 1;
+    if (p_stA->ulAddress != p_stB->ulAddress)
+        return p_stA->ulAddress < p_stB->ulAddress ? -1 : 1;
+    return 0;
+}
+
 unsigned char fn_bDCWalk(GAM_tdstDCWalkResult *p_stResult)
 {
     unsigned long ulFix = GAM_g_a_stDCImage[GAM_C_lDCFix].ulBase;
@@ -1474,9 +1484,9 @@ unsigned char fn_bDCWalk(GAM_tdstDCWalkResult *p_stResult)
     unsigned long ulSo;
     long lIndex;
 
+    fn_vDCWalkFree();
     memset(&gs_stResult, 0, sizeof(gs_stResult));
     gs_bNoMemory = 0;
-    gs_ulVisitCount = 0;
 
     fn_vFixHeader(ulFix);
     /* level header: 0-9 the animation bank (index data, no pointers inside), 10 the level's
@@ -1497,12 +1507,50 @@ unsigned char fn_bDCWalk(GAM_tdstDCWalkResult *p_stResult)
     }
     fn_vLevelHeaderRest(ulLevel);
 
+    /* keep the visits for the conversions, sorted by kind and address */
+    if (gs_d_stVisit != NULL)
+    {
+        unsigned long ulFrom;
+        unsigned long ulTo = 0;
+
+        for (ulFrom = 0; ulFrom < gs_ulVisitSize; ulFrom++)
+        {
+            if (gs_d_stVisit[ulFrom].ulKind != eVisitNone)
+                gs_d_stVisit[ulTo++] = gs_d_stVisit[ulFrom];
+        }
+        qsort(gs_d_stVisit, ulTo, sizeof(GAM_tdstDCVisit), fn_iCompareVisits);
+    }
+    *p_stResult = gs_stResult;
+    return (unsigned char)!gs_bNoMemory;
+}
+
+unsigned long fn_ulDCWalkVisits(GAM_tdeDCVisit eKind, GAM_tdstDCVisit **pp_stFirst)
+{
+    unsigned long ulLow = 0;
+    unsigned long ulHigh = gs_ulVisitCount;
+    unsigned long ulMiddle;
+    unsigned long ulEnd;
+
+    while (ulLow < ulHigh)
+    {
+        ulMiddle = (ulLow + ulHigh) / 2;
+        if (gs_d_stVisit[ulMiddle].ulKind < (unsigned long)eKind)
+            ulLow = ulMiddle + 1;
+        else
+            ulHigh = ulMiddle;
+    }
+    for (ulEnd = ulLow; ulEnd < gs_ulVisitCount && gs_d_stVisit[ulEnd].ulKind == (unsigned long)eKind; ulEnd++)
+        ;
+    *pp_stFirst = gs_d_stVisit + ulLow;
+    return ulEnd - ulLow;
+}
+
+void fn_vDCWalkFree(void)
+{
     free(gs_d_stVisit);
     gs_d_stVisit = NULL;
     gs_ulVisitSize = 0;
     gs_ulVisitCount = 0;
-    *p_stResult = gs_stResult;
-    return (unsigned char)!gs_bNoMemory;
 }
 
 #endif /* RAYMAN2_DREAMCAST_LEVELS */

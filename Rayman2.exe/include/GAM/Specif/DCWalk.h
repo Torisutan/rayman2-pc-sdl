@@ -10,6 +10,33 @@
 
 #ifdef RAYMAN2_DREAMCAST_LEVELS
 
+/* structure kinds, each visited once per address (the walk's record, read by the conversions) */
+typedef enum GAM_tdeDCVisit_
+{
+    eVisitNone = 0,
+    eVisitSuperObject, eVisitIpo, eVisitSector, eVisitRadiosity, eVisitGraph, eVisitGraphNode,
+    eVisitWaypoint, eVisitArcList, eVisitArc, eVisitAnim3d, eVisitPerso, eVisitCineInfo,
+    eVisitCineInfoInternal, eVisitMicro, eVisitDynam, eVisitDynamics, eVisitCollSet,
+    eVisitZdxList, eVisitActivation, eVisitZoneList, eVisitMsWay, eVisitMsLight, eVisitSectInfo,
+    eVisitSectorNode, eVisitStdGame, eVisitBrain, eVisit3dData, eVisitFamily, eVisitState,
+    eVisitObjectList, eVisitPhysical, eVisitCollideSet, eVisitVisualSet, eVisitGeometric,
+    eVisitTriangles, eVisitSprites, eVisitCollideGeo, eVisitCollideElement, eVisitOctree,
+    eVisitOctreeNode, eVisitEdgeMaterials, eVisitGeometricMaterials, eVisitCollideMaterials,
+    eVisitGameMaterial, eVisitVisualMaterial, eVisitAnimTexture, eVisitMind, eVisitIntelligence,
+    eVisitActionTable, eVisitDsgMem, eVisitAIModel, eVisitBehaviours, eVisitDsgVar, eVisitMacros,
+    eVisitBehaviour, eVisitNodes, eVisitMacro, eVisitAlways, eVisitObjectTypes, eVisitObjectType,
+    eVisitHeader26, eVisitSuperObjectList, eVisitSuperObjectListElement, eVisitFamilies,
+    eVisitDemoGameMaterials, eVisitDemoSuperObjects, eVisitLocalisation, eVisitInput,
+    eVisitBehaviourArray
+} GAM_tdeDCVisit;
+
+typedef struct GAM_tdstDCVisit_
+{
+    unsigned long ulAddress;    /* console address of the structure */
+    unsigned long ulKind;       /* GAM_tdeDCVisit */
+    unsigned long ulCount;      /* elements of an array kind (script nodes, behaviours), else 0 */
+} GAM_tdstDCVisit;
+
 typedef struct GAM_tdstDCWalkResult_
 {
     unsigned long ulSlots;      /* pointer slots marked */
@@ -20,6 +47,11 @@ typedef struct GAM_tdstDCWalkResult_
 /* Walks the fix and the level header of the images loaded by fn_bDCLoadImages and marks
    every pointer slot reached (fn_bDCMarkSlot). Returns 0 when memory ran out. */
 extern unsigned char fn_bDCWalk(GAM_tdstDCWalkResult *p_stResult);
+
+/* After fn_bDCWalk: the structures of one kind it visited, sorted by address; returns their
+   count. Valid until fn_vDCWalkFree or the next walk. */
+extern unsigned long fn_ulDCWalkVisits(GAM_tdeDCVisit eKind, GAM_tdstDCVisit **pp_stFirst);
+extern void fn_vDCWalkFree(void);
 
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 

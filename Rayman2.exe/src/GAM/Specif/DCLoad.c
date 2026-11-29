@@ -109,6 +109,39 @@ void fn_vDCFreeImages(void)
     }
 }
 
+unsigned char fn_bDCNewImage(long lImage, unsigned long ulSize)
+{
+    GAM_tdstDCImage *p_stImage = &GAM_g_a_stDCImage[lImage];
+    unsigned long ulBase = 0;
+    long lOther;
+
+    free(p_stImage->p_ucData);
+    free(p_stImage->p_ucSlot);
+    memset(p_stImage, 0, sizeof(GAM_tdstDCImage));
+    for (lOther = 0; lOther < GAM_C_lDCNbImages; lOther++)
+    {
+        if (GAM_g_a_stDCImage[lOther].p_ucData != NULL
+            && GAM_g_a_stDCImage[lOther].ulBase + GAM_g_a_stDCImage[lOther].ulSize > ulBase)
+            ulBase = GAM_g_a_stDCImage[lOther].ulBase + GAM_g_a_stDCImage[lOther].ulSize;
+    }
+    ulBase = (ulBase + 0xFFFF) & ~0xFFFFUL;
+    if (ulBase == 0 || ulSize > 0xFFFFFFFFUL - ulBase)
+        return 0;
+    ulSize = (ulSize + 3) & ~3UL;
+    p_stImage->p_ucData = (unsigned char *)calloc((size_t)ulSize + 4, 1);
+    p_stImage->p_ucSlot = (unsigned char *)calloc((size_t)ulSize / 32 + 1, 1);
+    if (p_stImage->p_ucData == NULL || p_stImage->p_ucSlot == NULL)
+    {
+        free(p_stImage->p_ucData);
+        free(p_stImage->p_ucSlot);
+        memset(p_stImage, 0, sizeof(GAM_tdstDCImage));
+        return 0;
+    }
+    p_stImage->ulBase = ulBase;
+    p_stImage->ulSize = ulSize;
+    return 1;
+}
+
 static GAM_tdstDCImage *fn_p_stImageOf(unsigned long ulAddress)
 {
     long lImage;
