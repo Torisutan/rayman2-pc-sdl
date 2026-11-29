@@ -163,6 +163,15 @@ option(R2_LOCAL_UBIINI "Read ubi.ini from the working directory, not the Windows
 if(R2_LOCAL_UBIINI)
   list(APPEND R2_FORK_DEFINES RAYMAN2_LOCAL_UBIINI)
 endif()
+# ubi.ini, options and saves in the user's folders unless the game folder has portable.txt
+# (Windows: Documents\UbiSoft\Rayman 2; Linux: the XDG config and data folders); the folders come
+# from SDL, so only with R2_USE_SDL. Off until the engine's ini, save and options sites take the
+# folder (docs/PLAN.md User folder).
+option(R2_USER_FOLDER "ubi.ini, options and saves in the user's folders (RAYMAN2_USER_FOLDER, docs/PLAN.md User folder)" OFF)
+if(R2_USER_FOLDER AND R2_USE_SDL)
+  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_userdir.c)
+  list(APPEND R2_FORK_DEFINES RAYMAN2_USER_FOLDER)
+endif()
 option(R2_FIX_BUGS "Fix the original engine's crashes and undefined behaviour (RAYMAN2_FIX_BUGS, docs/BUGS.md)" ON)
 if(R2_FIX_BUGS)
   list(APPEND R2_FORK_DEFINES RAYMAN2_FIX_BUGS)

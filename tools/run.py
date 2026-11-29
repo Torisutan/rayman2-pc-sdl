@@ -4,7 +4,8 @@
 The sandbox (build/run) borrows the game data of your install (the folder of the GOG exe named in
 local.json) without ever writing into it: DLL/, Data/World/Sound and every Data/World/Levels/<map>
 are junctions, the other data files hardlinks (the game only reads them), and Data/Options,
-Data/SaveGame and ubi.ini are fresh copies before every run. The exe is copied into the sandbox
+Data/SaveGame and ubi.ini are fresh copies before every run. portable.txt in the sandbox keeps
+ubi.ini, options and saves there (builds with RAYMAN2_USER_FOLDER use the user's folders without it). The exe is copied into the sandbox
 and started there (it expects the game folder as its own folder and working directory).
 
   python tools/run.py EXE                       alive + visible window after --seconds?
@@ -186,6 +187,7 @@ def build_sandbox(exe):
         elif not os.path.lexists(d):
             link_file(d, s)
     shutil.copyfile(os.path.join(game, "ubi.ini"), os.path.join(BOX, "ubi.ini"))
+    open(os.path.join(BOX, "portable.txt"), "w").close()
     dst = os.path.join(BOX, os.path.basename(exe))
     shutil.copyfile(exe, dst)
     shutil.copymode(exe, dst)

@@ -33,6 +33,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "app/regress.h"
+#include "GAM/GAM_userdir.h"
+#include "FIL/FIL_pc.h"
 
 #if defined(WIN32)
 #include <io.h>
@@ -716,6 +718,28 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
     return 1;
 }
 
+#if defined(LINUX)
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : The OpenGL 3.3 module is the only renderer on Linux: an ubi.ini that
+                  names another (a Windows install's, or a new one without keys) gets its
+                  keys; the display mode stays as written
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vSetLinuxRenderer(const char *szIniPath)
+{
+    char szValue[64];
+
+    FIL_pc_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szValue, sizeof(szValue), szIniPath);
+    if ( _stricmp(szValue, "GliGL3") == 0 )
+        return;
+    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_DllFile", "GliGL3", szIniPath);
+    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Dll", "OpenGL3", szIniPath);
+    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Driver", "display", szIniPath);
+    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Device", "OpenGL 3.3", szIniPath);
+}
+#endif /* LINUX */
+
 /*
  ----------------------------------------------------------------------------------------
   Description   : Application entry: ubi.ini, single instance, SDL, engine init, window,
@@ -731,6 +755,11 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
     FILE *p_stFile;
     int   iResult = -1;
 
+#if defined(RAYMAN2_USER_FOLDER)
+    /* the user's ubi.ini (GAM/GAM_userdir.c): on the first start a copy of the game
+       folder's, which holds the renderer the installer chose */
+    GAM_fn_vGetUserPath(GAM_C_lUserIni, "\\ubi.ini", szIniPath);
+#else
 #if defined(WIN32) && !defined(RAYMAN2_LOCAL_UBIINI)
     GetWindowsDirectoryA(szIniPath, 0x104);
     strcat(szIniPath, "\\UbiSoft");
@@ -739,11 +768,11 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
         CreateDirectoryA(szIniPath, NULL);
     }
 #else
-    /* ubi.ini in the working directory (the game folder); other targets too, until the
-       user folder is decided (docs/PLAN.md "User folder") */
+    /* ubi.ini in the working directory (the game folder) */
     strcpy(szIniPath, ".");
 #endif /* WIN32 && !RAYMAN2_LOCAL_UBIINI */
     strcat(szIniPath, "\\ubi.ini");
+#endif /* RAYMAN2_USER_FOLDER */
     if ( GAM_M_iAccess(szIniPath, 0) != 0 )
     {
         p_stFile = fopen(szIniPath, "wt");
@@ -753,6 +782,9 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
             fclose(p_stFile);
         }
     }
+#if defined(LINUX)
+    fn_vSetLinuxRenderer(szIniPath);
+#endif /* LINUX */
 
     if ( hPrevInstance != NULL )
     {
