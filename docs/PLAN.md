@@ -1879,11 +1879,18 @@ language screen sets the language), `DreamcastLevels=0|1`.
   instantiated and physical objects (the visual set is the geometric object), geometric objects
   (R2 layout) and their triangle elements, sector list heads. A pointer field whose value lies
   outside both images is counted as an anomaly: none (two wrong layouts found and fixed this way).
-  Reached as pointers, of the dwords in range: Menu level 3792 / 12207 (31.1 %), fix 7914 / 19818
-  (39.9 %); Morb_00 level 9943 / 39063 (25.5 %), fix 9092 / 19818 (45.9 %). Of the rest, most point
-  to structures not walked yet (materials, texture infos, vertex and index arrays, lights,
-  collision, animation bank, dynamics, waypoints) and 792 (Morb_00) to super-objects from lists not
-  walked yet (sector actor lists, list heads).
+  Then the level header's rest (always list and spawnable actors, the fix characters' patch table
+  of 0x84-byte entries, families from the tail through the previous pointers, texture list).
+  Reached as pointers, of the dwords in range: Menu level 3900 / 12207 (31.9 %), fix 11159 / 19818
+  (56.3 %); Morb_00 level 10644 / 39063 (27.2 %), fix 12118 / 19818 (61.1 %).
+  **Checked against the console's own `INFO.LOG`** (addresses of states, behaviours, minds,
+  sectors, animation references, graphs, super-objects): walked Menu states 426/426, animation
+  references 324/324, sectors 7/7, behaviours 243/279, super-objects 75/90, minds 35/50; Morb_00
+  616/616, 462/462, 38/38, 359/361, 311/351, 118/158 (the missing super-objects and minds: the
+  always list's reusable slots); graphs 0 (not walked yet). So the layouts used are right. Of the
+  slots not reached, 95 % lie in structure kinds not walked yet (object-type name lists, materials,
+  texture infos, collision, lights, sector lists, waypoints/graphs, dynamics, animation bank, fix
+  header), not in fields missed in the walked ones.
 - **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
   readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
   `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
