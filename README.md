@@ -93,6 +93,8 @@ CMake options (all on by default):
 | `R2_NO_PROTECTION` | `RAYMAN2_NO_PROTECTION` | Copy protection excluded |
 | `R2_LOCAL_UBIINI` | `RAYMAN2_LOCAL_UBIINI` | `ubi.ini` from the game folder, not the Windows folder |
 | `R2_WIDESCREEN` | `RAYMAN2_WIDESCREEN` | Hor+ 3D view and 4:3 UI at wide resolutions |
+| `R2_LANGUAGE_ONCE` | `RAYMAN2_LANGUAGE_ONCE` | Language screen only until a language was chosen (`LanguageChosen=1` in `ubi.ini`) |
+| `R2_ADVANCED_SETTINGS` | `RAYMAN2_ADVANCED_SETTINGS` | "Advanced Settings" page in place of the website entry; its "Dreamcast levels" entry needs `DCDATA/` (the data folder of your own Dreamcast disc) in the game folder; the levels are not read yet |
 | `R2_REGRESS` | `RAYMAN2_REGRESS` | Regression harness (inactive unless started by `tools/regress.py`) |
 
 SDL3 backend (work in progress, off by default): `R2_USE_SDL` (`USE_SDL`) takes the window and

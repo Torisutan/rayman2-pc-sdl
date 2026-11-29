@@ -3,6 +3,20 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
+## Unreleased
+
+### Game
+- **Language screen only at the first start:** once a language was chosen, later starts go
+  straight to the main menu (the choice is kept in `ubi.ini`, `LanguageChosen=1`; the language
+  itself is still `Language=` and can be changed under Options > Language). CMake
+  `R2_LANGUAGE_ONCE` (on).
+- **Advanced Settings page:** the main menu's website entry is replaced by "Advanced Settings"
+  (English, French, Spanish, Italian, German; the translations are drafts). Its first entry,
+  "Dreamcast levels", is on/off (`DreamcastLevels=` in `ubi.ini`) and selectable only when the
+  Dreamcast data folder `DCDATA/` from your own disc is in the game folder. The levels themselves
+  are not read yet (PLAN "Advanced settings and Dreamcast levels"). Nothing of the game's data is
+  changed on disk. CMake `R2_ADVANCED_SETTINGS` (on).
+
 ## v0.2.0 (2026-11-29)
 
 First Linux build (32-bit x86) with AppImage, `.deb` and Arch packages; settings and saves per user

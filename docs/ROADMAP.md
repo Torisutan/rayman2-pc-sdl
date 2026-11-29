@@ -14,10 +14,11 @@ say so.
 | v0.6 | Frame rate decoupled from game logic | planned |
 | v1.0 | Windows (32- and 64-bit) and Linux | planned |
 | later | macOS | in scope, postponed |
-| later | Advanced settings menu (replaces the website entry) | open |
+| later | Advanced settings menu (replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) |
+| later | Language screen only at the first start | **done** (2026-11-29) |
 | later | Gamepad rumble | open |
 | later | Homebrew ports (PSP, Wii U) | open |
-| later | Reading the Dreamcast level files | open |
+| later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open |
 
 ## v0.1: modern build (done)
 CMake build with current MSVC, copy protection removed at the source, `ubi.ini` from the game
