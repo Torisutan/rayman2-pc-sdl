@@ -1932,13 +1932,13 @@ language screen sets the language), `DreamcastLevels=0|1`.
   branch for the Menu level only (relocate, convert, input mapping, texts), measured by the menu
   showing and reacting; 4. the other levels, by family of structures; 5. sound (if decided).
 
-### Open questions (user)
-- Dreamcast mode switches the whole data set (fix + levels): the setting takes effect at the next
-  start. Agreed?
-- Saves in Dreamcast mode in their own folder (e.g. `SaveGame/Dreamcast`)?
-- Sound: Dreamcast levels without script sound first, Dreamcast sound later (by the rule "only if
-  necessary" they load and play without it)?
-- Size: step 4 converts ~25 structure kinds and the PowerVR textures; several sessions.
+### Decisions (user, 29.11.2026; were the open questions)
+- Dreamcast mode switches the whole data set (fix + levels); the setting takes effect at the next
+  start.
+- Saves in Dreamcast mode go to their own folder (e.g. `SaveGame/Dreamcast`).
+- Sound: Dreamcast levels without script sound first, Dreamcast sound later.
+- Size: step 4 (~25 structure kinds, input mapping, PowerVR textures) goes on, over several
+  sessions.
 
 ## Animation: smoother playback (to evaluate)
 
