@@ -20,7 +20,7 @@ extern MTH3D_tdstVector *MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotati
                                                    MTH3D_tdstVector *_p_stSource,
                                                    MTH3D_tdstVector *_p_stResult);
 
-static void fnv_MoveAToB
+void fnv_MoveAToB
 (
     HIE_tdstSuperObject *p_SuperObjPerso,
     MTH3D_tdstVector    *_p_stSource,
@@ -63,7 +63,7 @@ static void fnv_MoveAToB
     MTH3D_M_vAddVector(_p_stDest, &stTempVector, _p_stCurrent);
 }
 
-static void fnv_TurnAWithB
+void fnv_TurnAWithB
 (
     HIE_tdstSuperObject *p_SuperObjPerso,
     MTH3D_tdstVector    *_p_stSource,

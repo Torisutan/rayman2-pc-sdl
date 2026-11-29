@@ -46,11 +46,61 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetMyAbsolutePosition(
 }
 
 static const unsigned long AI_FUNC_xDegToRad_bits = 0x3C8EFA35u;
-#define AI_FUNC_xDegToRad   (*(const float *)&AI_FUNC_xDegToRad_bits)
-#define AI_FUNC_xRadToDeg   AI_K_xRadToDeg   /* 0x0049CCE4 */
 
 /* 0x00449C70 */
 extern float __cdecl RND_fn_xGetRealRandomValue(long _lIndexNumber, float _xMin, float _xMax);
+/* 0x00482D20 */
+extern MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector);
+/* 0x00482E50 */
+float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue);
+float __cdecl fn_xComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
+/* 0x00482C50 */
+extern float __cdecl fn_xExtendedDistanceBetweenPerso(void *, void *, unsigned char);
+extern float __cdecl fn_xDistanceBetweenPersoAndWP(void *, void *);
+
+/* 0x004838F0 */
+extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
+
+/* 0x00487860 */
+extern void __cdecl WP_fnv_WayPoint_ComputeLocation(void *_hWayPoint, float *_p_stVertex);
+#define AI_M_pfn_WP_fnv_WayPoint_ComputeLocation \
+    ((void (__cdecl *)(const void *, float *))WP_fnv_WayPoint_ComputeLocation)
+
+/* 0x0047B860 */
+AI_tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+{
+    const float *p_hWP;
+
+    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+    p_hWP    = (const float *)p_stValue->uParam.p_stEngObjValue;
+
+    if (p_hWP != (const float *)0)
+    {
+        if (*(const void *const *)(p_hWP + 4) != (const void *)0)
+        {
+            AI_M_pfn_WP_fnv_WayPoint_ComputeLocation(p_hWP, p_stValue->uParam.a_xVectorValue);
+            p_stValue->eType = 0x15;
+        }
+        else
+        {
+            p_stValue->uParam.a_xVectorValue[0] = p_hWP[0];
+            p_stValue->uParam.a_xVectorValue[1] = p_hWP[1];
+            p_stValue->uParam.a_xVectorValue[2] = p_hWP[2];
+            p_stValue->eType = 0x15;
+        }
+    }
+    else
+    {
+        p_stValue->uParam.a_xVectorValue[0] = 0.0f;
+        p_stValue->uParam.a_xVectorValue[1] = 0.0f;
+        p_stValue->uParam.a_xVectorValue[2] = 0.0f;
+        p_stValue->eType = 0x15;
+    }
+    return p_stTree;
+}
+#define AI_FUNC_xDegToRad   (*(const float *)&AI_FUNC_xDegToRad_bits)
+#define AI_FUNC_xRadToDeg   AI_K_xRadToDeg   /* 0x0049CCE4 */
 #define AI_M_pfn_fn_xGetRealRandomValue  ((float (__cdecl *)(long, float, float))&RND_fn_xGetRealRandomValue)
 
 #define AI_M_pfn_fn_p_stSkipArgFunc      ((AI_tdstNodeInterpret *(__cdecl *)(AI_tdstNodeInterpret *))&fn_p_stSkipThisArgument)
@@ -59,41 +109,6 @@ extern float __cdecl RND_fn_xGetRealRandomValue(long _lIndexNumber, float _xMin,
 
 #define AI_FUNC_ulUsefulDeltaTimeMs   GAM_g_ulUsefulDeltaTime  /* 0x500434 */
 #define AI_FUNC_xFrameLength          GAM_g_xFrameLength  /* 0x50043C */
-
-/* 0x0047C810 */
-AI_tdstNodeInterpret *__cdecl fn_p_stRealFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
-{
-    AI_tdstNodeInterpret *p_stNext;
-    float xValue1, xCoeff, xValue2, xResult, xTmp;
-    long  iNbFrames;
-
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    xValue1  = AI_FUNC_xReadReal(p_stValue);
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, p_stValue);
-    xCoeff   = AI_FUNC_xReadReal(p_stValue);
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, p_stValue);
-    xValue2  = AI_FUNC_xReadReal(p_stValue);
-
-    iNbFrames = (long)((float)AI_FUNC_ulUsefulDeltaTimeMs
-                       / (AI_FUNC_xFrameLength * 1000.0f) + 0.5f);
-
-    switch (iNbFrames)
-    {
-    case 1:  xResult = xCoeff;                          break;
-    case 2:  xResult = xCoeff * xCoeff;                 break;
-    case 3:  xResult = xCoeff * xCoeff * xCoeff;        break;
-    case 4:  xTmp = xCoeff * xCoeff; xResult = xTmp * xTmp;          break;
-    case 5:  xTmp = xCoeff * xCoeff; xResult = xTmp * xTmp * xCoeff; break;
-    default: xTmp = xCoeff * xCoeff * xCoeff; xResult = xTmp * xTmp; break;
-    }
-
-    xResult = (xValue1 - xValue2) * xResult + xValue2;
-
-    p_stValue->uParam.xValue = xResult;
-    p_stValue->eType         = 8;
-    return p_stNext;
-}
 
 #define AI_M_pfn_fn_h_StandardGameGetSuperObject  fn_h_StandardGameGetSuperObject
 #define AI_FUNC_ulInfinitPlus   (0x7F7FFFF8u)
@@ -110,17 +125,9 @@ static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
     POS_fn_vMulMatrixVector((MTH3D_tdstVector *)(d), (POS_tdstCompletePosition *)(m), (MTH3D_tdstVector *)(s))
 #define AI_M_pfn_POS_fn_vGetTranslationVector(m, v) \
     POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)(m), (MTH3D_tdstVector *)(v))
-/* 0x00482D20 */
-extern MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector);
 #define AI_M_pfn_fn_xComputeDirectionAngle(v)         fn_xComputeDirectionAngle((MTH3D_tdstVector *)(v))
-/* 0x00482E50 */
-float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue);
 #define AI_M_pfn_fn_xRealModuloAround                 fn_xRealModuloAround
-float __cdecl fn_xComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
 #define AI_M_pfn_fn_xComputeBestEcartDirectionAngle   fn_xComputeBestEcartDirectionAngle
-/* 0x00482C50 */
-extern float __cdecl fn_xExtendedDistanceBetweenPerso(void *, void *, unsigned char);
-extern float __cdecl fn_xDistanceBetweenPersoAndWP(void *, void *);
 #define AI_M_pfn_fn_xExtendedDistanceBetweenPerso     ((float (__cdecl *)(void *, void *, unsigned char))fn_xExtendedDistanceBetweenPerso)
 #define AI_M_pfn_fn_xDistanceBetweenPersoAndWP        ((float (__cdecl *)(void *, void *))fn_xDistanceBetweenPersoAndWP)
 
@@ -585,49 +592,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGlobalToLocal(
 }
 
 #define AI_FUNC_ucReadBit(v)  ((unsigned char)((v)->eType == 8 ? (long)(v)->uParam.xValue : (v)->uParam.lValue))
-
-/* 0x004838F0 */
-extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
 #define AI_M_pfn_fn_p_stGetPersoInList  ((HIE_tdstSuperObject *(__cdecl *)(void *, unsigned char))fn_p_stGetPersoInList)
-
-/* 0x00487860 */
-extern void __cdecl WP_fnv_WayPoint_ComputeLocation(void *_hWayPoint, float *_p_stVertex);
-#define AI_M_pfn_WP_fnv_WayPoint_ComputeLocation \
-    ((void (__cdecl *)(const void *, float *))WP_fnv_WayPoint_ComputeLocation)
-
-/* 0x0047B860 */
-AI_tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
-{
-    const float *p_hWP;
-
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    p_hWP    = (const float *)p_stValue->uParam.p_stEngObjValue;
-
-    if (p_hWP != (const float *)0)
-    {
-        if (*(const void *const *)(p_hWP + 4) != (const void *)0)
-        {
-            AI_M_pfn_WP_fnv_WayPoint_ComputeLocation(p_hWP, p_stValue->uParam.a_xVectorValue);
-            p_stValue->eType = 0x15;
-        }
-        else
-        {
-            p_stValue->uParam.a_xVectorValue[0] = p_hWP[0];
-            p_stValue->uParam.a_xVectorValue[1] = p_hWP[1];
-            p_stValue->uParam.a_xVectorValue[2] = p_hWP[2];
-            p_stValue->eType = 0x15;
-        }
-    }
-    else
-    {
-        p_stValue->uParam.a_xVectorValue[0] = 0.0f;
-        p_stValue->uParam.a_xVectorValue[1] = 0.0f;
-        p_stValue->uParam.a_xVectorValue[2] = 0.0f;
-        p_stValue->eType = 0x15;
-    }
-    return p_stTree;
-}
 
 #include "GAM/HitPts.h"
 
@@ -1216,8 +1181,7 @@ extern unsigned long __cdecl GAM_pc_fn_ulEraseSaveSlotDir(long lSlotIndex);
 extern unsigned char __cdecl fn_bSaveCurrentGameOptions(void);
 #define AI_M_pfn_sav_vOp5d2               fn_bSaveCurrentGameOptions
 
-extern long GAM_g_lSaveSlotDirty;        /* 0x500244 */
-#define AI_SAV_g_ulCurrentSlot   GAM_g_lSaveSlotDirty
+#include "GAM/GamOpt.h"
 
 extern unsigned long GAM_gs_ulSaveSlotCount2;   /* 0x4A7068 */
 #define AI_SAV_g_ulSlotCount     GAM_gs_ulSaveSlotCount2
@@ -1316,14 +1280,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
                 if ((bReturn = AI_M_pfn_sav_bPlayerSaveAll()) == 0)
                     break;
                 bReturn = AI_M_pfn_sav_ucSaveInSlot(lSlotId);
-                AI_SAV_g_ulCurrentSlot = 1;
+                g_stGameOptions.ulCurrentSlot = 1;
                 break;
 
             case 0x5b:
                 if (lSlotId != 0)
                 {
                     bReturn = AI_M_pfn_sav_ucLoadSlot(lSlotId);
-                    AI_SAV_g_ulCurrentSlot = lSlotId;
+                    g_stGameOptions.ulCurrentSlot = lSlotId;
                     if (AI_M_pfn_sav_cPostLoadTest() && bReturn)
                         AI_M_pfn_sav_vAfterLoad(4);
                 }
@@ -1333,15 +1297,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
                 if (lSlotId == 0) { AI_M_pfn_sav_vEnsureDefaultSlot(); lSlotId = 1; }
                 AI_M_pfn_sav_vErasePrep(lSlotId);
                 bReturn = (unsigned char)AI_M_pfn_sav_ucEraseSlot(lSlotId);
-                if (lSlotId == AI_SAV_g_ulCurrentSlot)
-                    AI_SAV_g_ulCurrentSlot = 0;
+                if (lSlotId == g_stGameOptions.ulCurrentSlot)
+                    g_stGameOptions.ulCurrentSlot = 0;
                 break;
 
             case 0x5d:
                 bReturn = (unsigned char)AI_M_pfn_sav_ucOp5d(lSlotId);
-                AI_SAV_g_ulCurrentSlot = lSlotId;
+                g_stGameOptions.ulCurrentSlot = lSlotId;
                 if (AI_SAV_g_ulSlotCount == 0)
-                    AI_SAV_g_ulCurrentSlot = 1;
+                    g_stGameOptions.ulCurrentSlot = 1;
                 AI_M_pfn_sav_vOp5d2();
                 AI_SAV_g_ulFlag4b9c10 = 1;
                 break;
@@ -1353,7 +1317,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
         break;
 
     case 0x5e:
-        bReturn = (unsigned char)AI_SAV_g_ulCurrentSlot;
+        bReturn = (unsigned char)g_stGameOptions.ulCurrentSlot;
         break;
 
     default:
@@ -1656,6 +1620,41 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdstSuperObject *p_Super
         break;
     }
     return(p_stTree);
+}
+
+/* 0x0047C810 */
+AI_tdstNodeInterpret *__cdecl fn_p_stRealFunction(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+{
+    AI_tdstNodeInterpret *p_stNext;
+    float xValue1, xCoeff, xValue2, xResult, xTmp;
+    long  iNbFrames;
+
+    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+    xValue1  = AI_FUNC_xReadReal(p_stValue);
+    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, p_stValue);
+    xCoeff   = AI_FUNC_xReadReal(p_stValue);
+    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, p_stValue);
+    xValue2  = AI_FUNC_xReadReal(p_stValue);
+
+    iNbFrames = (long)((float)AI_FUNC_ulUsefulDeltaTimeMs
+                       / (AI_FUNC_xFrameLength * 1000.0f) + 0.5f);
+
+    switch (iNbFrames)
+    {
+    case 1:  xResult = xCoeff;                          break;
+    case 2:  xResult = xCoeff * xCoeff;                 break;
+    case 3:  xResult = xCoeff * xCoeff * xCoeff;        break;
+    case 4:  xTmp = xCoeff * xCoeff; xResult = xTmp * xTmp;          break;
+    case 5:  xTmp = xCoeff * xCoeff; xResult = xTmp * xTmp * xCoeff; break;
+    default: xTmp = xCoeff * xCoeff * xCoeff; xResult = xTmp * xTmp; break;
+    }
+
+    xResult = (xValue1 - xValue2) * xResult + xValue2;
+
+    p_stValue->uParam.xValue = xResult;
+    p_stValue->eType         = 8;
+    return p_stNext;
 }
 
 #include "AI/DsgMem.h"

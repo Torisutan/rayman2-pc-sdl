@@ -103,21 +103,6 @@ typedef struct tdstBlockInfoPriv_PC {
     void *p_cMaxMem;
 } tdstBlockInfoPriv_PC;
 
-/* 0x00442650 */
-void __cdecl Mmg_fn_vDeleteBlock(
-    unsigned char ucBlockId,
-    unsigned char ucModuleId,
-    void         *p_stMyBlocksInfo)
-{
-    Mmg_tdstBlockInfoPriv_PC *p_stMyBlockInfo =
-        (Mmg_tdstBlockInfoPriv_PC *)p_stMyBlocksInfo + ucBlockId;
-
-    (void)ucModuleId;
-
-    CPA_FREE(p_stMyBlockInfo->p_cBeginBlock);
-    p_stMyBlockInfo->p_cBeginBlock = (char *)C_p_cBlockNotValidKey;
-}
-
 void __cdecl Mmg_fn_vTestMallocIntegrityAt(void *p_vMemBlock)
 {
     (void)p_vMemBlock;
@@ -274,6 +259,7 @@ void __cdecl Mmg_fn_vInitSpecificBlock(
 }
 
 /* 0x004425d0 */
+typedef int CpaMmg_Mmg_fn_vFreeBlock_knob0, CpaMmg_Mmg_fn_vFreeBlock_knob1;
 void __cdecl Mmg_fn_vFreeBlock(
     unsigned char ucBlockId,
     unsigned char ucModuleId,
@@ -318,6 +304,21 @@ void __cdecl Mmg_fn_vFreeBlock(
             Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem + 1);
         }
     }
+}
+
+/* 0x00442650 */
+void __cdecl Mmg_fn_vDeleteBlock(
+    unsigned char ucBlockId,
+    unsigned char ucModuleId,
+    void         *p_stMyBlocksInfo)
+{
+    Mmg_tdstBlockInfoPriv_PC *p_stMyBlockInfo =
+        (Mmg_tdstBlockInfoPriv_PC *)p_stMyBlocksInfo + ucBlockId;
+
+    (void)ucModuleId;
+
+    CPA_FREE(p_stMyBlockInfo->p_cBeginBlock);
+    p_stMyBlockInfo->p_cBeginBlock = (char *)C_p_cBlockNotValidKey;
 }
 
 void *__cdecl fn_p_vDynAlloc(uint32_t ulSize, unsigned char ucChannel)

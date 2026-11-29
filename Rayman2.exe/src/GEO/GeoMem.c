@@ -30,6 +30,17 @@ void __cdecl GEO_xCreateMemoryChannel(unsigned char ucChannel, unsigned long ulS
     Mmg_fn_vInitSpecificBlock(ucChannel, g_ucGEOModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGEOModuleId],
                               ulSize, 300000, 1, 0);
 }
+extern void __cdecl FUN_00421860(unsigned int arg);
+
+void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode)
+{
+    if (5 < (unsigned char)uiMode && (unsigned char)uiMode != 0xff) {
+        ERM_fn_vClearLastError(0);
+        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 2, -1, 0xff, 0xff, "Malloc allocation");
+    }
+    g_ucGEOMMemMallocMode = (unsigned char)uiMode;
+    FUN_00421860(uiMode);
+}
 
 /* 0x0041BCB0 */
 void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel)

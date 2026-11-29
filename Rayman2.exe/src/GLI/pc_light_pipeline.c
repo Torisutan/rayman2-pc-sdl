@@ -32,22 +32,6 @@ unsigned long __fastcall GLI_pc_fn_ulClassifyLightVsSphere(struct GLI_tdstLight_
     return ulResult;
 }
 
-void __cdecl GLI_pc_fn_vAccumulateLightColor(struct GLI_tdstLight_ *p_stLight, void *p_vUnused, float *p_xAccum)
-{
-    unsigned char ucMode = p_stLight->ucIsAlpha;
-
-    if (ucMode == 1) {
-        p_xAccum[3] = p_stLight->stColor.xA + p_xAccum[3];
-        return;
-    }
-    p_xAccum[0] = p_stLight->stColor.xR + p_xAccum[0];
-    p_xAccum[1] = p_stLight->stColor.xG + p_xAccum[1];
-    p_xAccum[2] = p_stLight->stColor.xB + p_xAccum[2];
-    if (p_stLight->ucIsAlpha == 0) {
-        p_xAccum[3] = p_stLight->stColor.xA + p_xAccum[3];
-    }
-}
-
 void __cdecl GLI_pc_fn_vOffsetVerticesByLightProjection(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlock,
                                                         float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {
@@ -310,6 +294,14 @@ void __cdecl GLI_pc_fn_vAccumulateLightNormalGated(struct GLI_tdstLight_ *p_stLi
     }
 }
 
+typedef int pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob0,
+	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob1,
+	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob2,
+	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob3,
+	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob4,
+	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob5,
+	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob6,
+	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob7;
 void __cdecl GLI_pc_fn_vAccumulateLightScaledNormalGated(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                          unsigned long ulUnused, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
@@ -474,18 +466,6 @@ unsigned long __fastcall GLI_pc_fn_ulTestLightRangeVsSphere(struct GLI_tdstLight
     return 0UL;
 }
 
-void __cdecl GLI_pc_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc,
-                                                 float *p_xDst, float *p_xVec)
-{
-    float *p_xEnd = p_xDst + lNbOfValues;
-    if (p_xDst < p_xEnd) {
-        do {
-            *p_xDst++ = p_stSrc->xY * p_xVec[1] + p_stSrc->xX * p_xVec[0] + p_stSrc->xZ * p_xVec[2];
-            p_stSrc++;
-        } while (p_xDst < p_xEnd);
-    }
-}
-
 void __cdecl GLI_pc_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                              float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
@@ -577,6 +557,8 @@ void __cdecl GLI_pc_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLigh
         } while (lVtx < lCount);
     }
 }
+
+void __cdecl GLI_pc_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc, float *p_xDst, float *p_xVec);
 
 void __cdecl GLI_pc_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                      float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
@@ -759,6 +741,22 @@ void __cdecl GLI_pc_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_st
     }
 }
 
+void __cdecl GLI_pc_fn_vAccumulateLightColor(struct GLI_tdstLight_ *p_stLight, void *p_vUnused, float *p_xAccum)
+{
+    unsigned char ucMode = p_stLight->ucIsAlpha;
+
+    if (ucMode == 1) {
+        p_xAccum[3] = p_stLight->stColor.xA + p_xAccum[3];
+        return;
+    }
+    p_xAccum[0] = p_stLight->stColor.xR + p_xAccum[0];
+    p_xAccum[1] = p_stLight->stColor.xG + p_xAccum[1];
+    p_xAccum[2] = p_stLight->stColor.xB + p_xAccum[2];
+    if (p_stLight->ucIsAlpha == 0) {
+        p_xAccum[3] = p_stLight->stColor.xA + p_xAccum[3];
+    }
+}
+
 /* 0x00503C20 */
 extern unsigned char GLI_s_aucActiveLightForChar_00503C20[300];
 /* 0x004239F0 */
@@ -806,6 +804,21 @@ void __cdecl GLI_vSendObjectToLights(struct GLI_tdstLight_ **p_pstLights, GEO_td
         }
     }
     GLI_pc_fn_vAddWaterDepthColorToVertices(p_stEngine, 0L, (long)p_stVtxBlk->xNbPoints);
+}
+
+typedef int pc_light_pipeline_GLI_pc_fn_vDotVertexArrayWithVector_knob0,
+	pc_light_pipeline_GLI_pc_fn_vDotVertexArrayWithVector_knob1,
+	pc_light_pipeline_GLI_pc_fn_vDotVertexArrayWithVector_knob2;
+void __cdecl GLI_pc_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc,
+                                                 float *p_xDst, float *p_xVec)
+{
+    float *p_xEnd = p_xDst + lNbOfValues;
+    if (p_xDst < p_xEnd) {
+        do {
+            *p_xDst++ = p_stSrc->xY * p_xVec[1] + p_stSrc->xX * p_xVec[0] + p_stSrc->xZ * p_xVec[2];
+            p_stSrc++;
+        } while (p_xDst < p_xEnd);
+    }
 }
 
 #define GLI_pc_M_ulBits(f)        (*(unsigned long *)&(f))

@@ -28,25 +28,6 @@ unsigned char __cdecl fn_ucIsRuleInActionTable(AI_tdstIntelligence *p_stIntellig
     return ucNbEntries;
 }
 
-/* 0x00482730 */
-unsigned char __cdecl fn_ucFindPlaceInActionTable(AI_tdstIntelligence *p_stIntelligence)
-{
-    unsigned char ucCurrentEntry;
-    unsigned char ucNbEntries = AI_M_ActionTableNbEntries(p_stIntelligence);
-
-    if (AI_M_ActionTableNbEntriesUsed(p_stIntelligence) < ucNbEntries)
-    {
-        AI_tdstActionTableEntry *p_stEntry = &AI_M_ActionTableEntryN(p_stIntelligence, 0);
-
-        for (ucCurrentEntry = 0; ucCurrentEntry < ucNbEntries; ucCurrentEntry++, p_stEntry++)
-        {
-            if (!p_stEntry->bUsed)
-                return ucCurrentEntry;
-        }
-    }
-    return ucNbEntries;
-}
-
 /* 0x004826E0 */
 unsigned char __cdecl fn_ucIsRuleAndNodeInActionTable(AI_tdstIntelligence *p_stIntelligence,
                                                       unsigned char ucNumRule,
@@ -69,6 +50,25 @@ unsigned char __cdecl fn_ucIsRuleAndNodeInActionTable(AI_tdstIntelligence *p_stI
                         return ucCurrentEntry;
                 }
             }
+        }
+    }
+    return ucNbEntries;
+}
+
+/* 0x00482730 */
+unsigned char __cdecl fn_ucFindPlaceInActionTable(AI_tdstIntelligence *p_stIntelligence)
+{
+    unsigned char ucCurrentEntry;
+    unsigned char ucNbEntries = AI_M_ActionTableNbEntries(p_stIntelligence);
+
+    if (AI_M_ActionTableNbEntriesUsed(p_stIntelligence) < ucNbEntries)
+    {
+        AI_tdstActionTableEntry *p_stEntry = &AI_M_ActionTableEntryN(p_stIntelligence, 0);
+
+        for (ucCurrentEntry = 0; ucCurrentEntry < ucNbEntries; ucCurrentEntry++, p_stEntry++)
+        {
+            if (!p_stEntry->bUsed)
+                return ucCurrentEntry;
         }
     }
     return ucNbEntries;

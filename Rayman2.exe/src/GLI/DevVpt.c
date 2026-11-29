@@ -59,25 +59,144 @@ static unsigned char GLD_pc_g_ucOptionPercent_storage = 70;
 int __cdecl _stricmp(const char *szA, const char *szB);
 int __cdecl atoi(const char *szText);
 
-void __cdecl GLD_vSetFrameSynchro(const char *szKey, const char *szValue, const char *szPercent)
-{
-    int iValue;
+/* 0x004A721C */
+static unsigned long GLD_pc_g_ulViewportClearValue;
+#define GLD_PC_VIEWPORT_CLEAR_VALUE  GLD_pc_g_ulViewportClearValue
 
-    if (_stricmp(szKey, "OFF") == 0) {
-        GLD_pc_g_ucOptionIndex = 0xFF;
-    }
-    else {
-        if (_stricmp(szKey, "ON") == 0) {
-            iValue = atoi(szValue);
-            if (iValue >= 0 && iValue <= 7) {
-                GLD_pc_g_ucOptionIndex = (unsigned char)iValue;
-            }
+typedef struct { unsigned long a[0x18]; } GLD_pc_tdstDevAttrCopy;
+
+typedef struct { unsigned long a[0x1c]; } GLD_pc_tdstVptAttrCopy;
+
+typedef struct GLD_tdstViewportAttributes_ GLD_tdstViewportAttributes;
+
+typedef struct { unsigned long a[0x10]; } GLD_pc_tdstVpSlotCopy;
+extern void __cdecl SND_PrintUsedStaticMemory(void);
+#define GLD_pc_fn_vDebugReport                                                     \
+    ((void (__cdecl *)(const char *, const char *, const char *))SND_PrintUsedStaticMemory)
+
+long __cdecl fn_bGetVPHandle(GLD_tdhDevice hDev, GLD_tdhViewport *phVP);
+
+void __cdecl GLD_pc_fn_vRestartFrameTimer(void);
+
+long __cdecl GLD_pc_lFindFreeDeviceHandle(short *p_hDev);
+
+/* 0x0042B480 */
+void __cdecl GLI_pc_fn_vBlendScanlineRGB(float *p_xTable, float *p_xOut,
+                                         unsigned long ulCountA, unsigned long ulCountB, float xWeight);
+
+unsigned char GLD_pc_g_a_ucRgbScanline[0x8000];        /* 0x004A72B8 */
+unsigned char GLD_pc_g_a_ucFloatRgbScanline[0x8000];   /* 0x004AF2B8 */
+static const float GLI_pc_g_xBlendOne;                  /* 0x0049C674 */
+extern long __cdecl _ftol(void);
+
+extern void GLI_xAdjustCameraToViewport(short hDevice, short hViewport, struct GLI_tdstCamera_ *p_stCam);
+
+long __cdecl _ftol(void);
+
+long __cdecl GLD_bSetViewportPosition(short hNotUsed, short hVP, void *pstViewAttrib);
+long __cdecl GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, void *pstViewAttrib);
+void __cdecl fn_vChangeViewPortPercent(
+    unsigned long _ulMode,
+    unsigned long _ulWhat,
+    unsigned long _ulWidth,
+    unsigned long _ulHeight,
+    unsigned long _ulClipTop,
+    unsigned long _ulClipLeft,
+    unsigned long _ulClipBottom,
+    unsigned long _ulClipRight,
+    int           _iPosX,
+    int           _iPosY)
+{
+    GLD_tdstViewportAttributes  stViewAttrib;
+    struct GLI_tdstCamera_      *p_stCam;
+
+    GAM_pc_M_ulWaitDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
+
+  {
+
+    if(_ulMode == 1)
+        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &p_stCam);
+    else
+        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &p_stCam);
+
+    if(p_stCam!=NULL)
+    {
+        GLD_bGetViewportAttributes(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
+
+        if(_ulWhat == 1)
+        {
+            stViewAttrib.dwWidthInPercent = _ulWidth;
+            stViewAttrib.dwHeightInPercent = _ulHeight;
+        }
+        else if(_ulWhat == 2)
+        {
+            stViewAttrib.dwClipTopInPerMille = _ulClipTop;
+            stViewAttrib.dwClipLeftInPerMille = _ulClipLeft;
+            stViewAttrib.dwClipBottomInPerMille = _ulClipBottom;
+            stViewAttrib.dwClipRightInPerMille = _ulClipRight;
+        }
+        else if(_ulWhat == 3)
+        {
+            stViewAttrib.iOffsetPosX = _iPosX;
+            stViewAttrib.iOffsetPosY = _iPosY;
+        }
+        else if ( _ulWhat == 4 )
+        {
+            stViewAttrib.iOffsetPosX = (_iPosX * (int) stViewAttrib.dwWidth) / 1000;
+            stViewAttrib.iOffsetPosY = (_iPosY * (int) stViewAttrib.dwHeight) / 1000;
+        }
+
+        if(_ulMode == 1)
+        {
+            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
+            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_stCam);
+        }
+        else
+        {
+            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &stViewAttrib);
+            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, p_stCam);
         }
     }
-    iValue = atoi(szPercent);
-    if (iValue >= 0 && iValue <= 0x64) {
-        GLD_pc_g_ucOptionPercent = (unsigned char)iValue;
     }
+
+    GAM_pc_M_bReleaseDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
+}
+
+long __cdecl GLD_bReleaseViewportAndDevice(short hDev, short hVP);
+
+void __cdecl GLD_pc_fn_vExitCallback(void)
+{
+    GLD_bReleaseViewportAndDevice(0, 0);
+    exit(-4);
+}
+
+long __cdecl GLD_pc_bFirstTimeInit(void)
+{
+    int           iSlot;
+    void        **ppDeviceTable;
+
+    Erm_fn_vSetCallBackForExit(GLD_pc_fn_vExitCallback);
+
+    if (g_ucGLDModuleId == 0xFF) {
+        g_ucGLDModuleId = Erm_fn_ucInitErrMsg();
+    }
+
+    Mmg_fn_v_InitMmg(g_ucGLDModuleId, 4, 0x186A0u);
+    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xFF, 0);
+
+    ppDeviceTable = (void **)GLD_pc_g_a_pDeviceTable;
+    for (iSlot = 0; iSlot < 0x10; iSlot++) {
+        ppDeviceTable[iSlot] = NULL;
+    }
+
+    if ((short)TMR_fn_wInitLibrary() == 0x7FFF) {
+        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x36, -1, 0xFF, 0xFF,
+                                (char *)GLD_g_szDriverVersion);
+        return 0;
+    }
+
+    GLD_pc_fn_vRestartFrameTimer();
+    return 1;
 }
 
 BOOL __cdecl GLD_bIsDeviceHandleValid(short hDev)
@@ -99,14 +218,11 @@ void * __cdecl GLD_pc_pGetDevice(short hDev)
     return ((void **)GLD_pc_g_a_pDeviceTable)[hDev];
 }
 
-long __cdecl GLD_bWriteToViewportFinished(short hDev_unused, short hVpPacked)
+long __cdecl GLD_bClearDeviceWithChoice(short hDev_unused, short choice);
+
+long __cdecl GLD_bClearDevice(short hDev)
 {
-    int iPacked = (int)hVpPacked;
-    short hDev = (short)(iPacked / 16);
-    void *p_stDevice = GLD_pc_pGetDevice(hDev);
-    ((struct GLD_stDevice *)p_stDevice)->lWriteInProgress = 0;
-    (void)hDev_unused;
-    return 1;
+    return GLD_bClearDeviceWithChoice(*(unsigned long *)&hDev, 3);
 }
 
 long __cdecl GLD_bClearDeviceWithChoice(short hDev_unused, short choice)
@@ -128,18 +244,8 @@ long __cdecl GLD_bClearDeviceWithChoice(short hDev_unused, short choice)
     return 1;
 }
 
-/* 0x004A721C */
-static unsigned long GLD_pc_g_ulViewportClearValue;
-#define GLD_PC_VIEWPORT_CLEAR_VALUE  GLD_pc_g_ulViewportClearValue
-
-/* 0x00421620 */
-long __cdecl GLD_bSetBackgroundColorForDevice(GLD_tdhDevice hDev,
-                                              unsigned long crRGBA)
-{
-    (void)hDev;
-    GLD_PC_VIEWPORT_CLEAR_VALUE = crRGBA;
-    return 1;
-}
+static const float GLI_pc_g_xBlendZero = 0.0f;   /* 0x0049C670 */
+static const float GLI_pc_g_xBlendOne  = 1.0f;   /* 0x0049C674 */
 
 long __cdecl GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
                                           GLD_tdhViewport hViewport_unused,
@@ -150,11 +256,6 @@ long __cdecl GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
     (void)hDev_unused;
     (void)hViewport_unused;
     return 1;
-}
-
-long __cdecl GLD_bClearDevice(short hDev)
-{
-    return GLD_bClearDeviceWithChoice(*(unsigned long *)&hDev, 3);
 }
 
 long __cdecl GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
@@ -174,144 +275,83 @@ long __cdecl GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
     return 1;
 }
 
-long __cdecl GLD_bSwapDeviceMode(short hDev, int bRebuildMode)
+long __cdecl GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_hDev)
 {
-    if (*(volatile unsigned long *)GLD_ADDR_7210 != 0) {
-        for (;;) {   }
-    }
-    *(volatile unsigned long *)GLD_ADDR_720C = 1;
+    int            iInitOk;
+    short          sScan;
+    int           *pDevice;
+    DWORD          ulTid;
+    unsigned char  ucChannel;
 
-    {
-        GLD_tdstDevice *p_stDev = (GLD_tdstDevice *)GLD_pc_pGetDevice((short)hDev);
-        if (!p_stDev) {
-            *(volatile unsigned long *)GLD_ADDR_720C = 0;
+    if (pstDevAttrib->hNormalModeWnd == 0) { pstDevAttrib->hNormalModeWnd = pstDevAttrib->hFullScreenModeWnd; }
+    if (pstDevAttrib->hFullScreenModeWnd == 0) { pstDevAttrib->hFullScreenModeWnd = pstDevAttrib->hNormalModeWnd; }
+
+    if (GLD_pc_g_ulFirstTimeInit != 0) {
+        iInitOk = GLD_pc_bFirstTimeInit();
+        if (iInitOk == 0) {
             return 0;
         }
-        p_stDev->stDevAttrib.bFullScreen = 0;
+        GLD_pc_g_ulFirstTimeInit = 0;
+    }
 
-        if (bRebuildMode == 0) {
-            (*(void (__cdecl **)(HWND, int))&GLI_DRV_g_vActivateGli)(p_stDev->stDevAttrib.hNormalModeWnd, 0);
-            *(volatile unsigned long *)GLD_ADDR_720C = 0;
-            return 1;
-        }
-
-        {
-            long lPrepOk = (*(long (__cdecl **)(HWND))&GLI_DRV_g_bPrepareForGliWindowed)(p_stDev->stDevAttrib.hNormalModeWnd);
-            if (lPrepOk == 0) {
-                *(volatile unsigned long *)GLD_ADDR_720C = 0;
-                return 0;
-            }
-            {
-                long lResult = GLD_pc_bRecreateDevice(hDev, (unsigned long *)p_stDev);
-                *(volatile unsigned long *)GLD_ADDR_720C = 0;
-                return lResult;
+    if (pstDevAttrib->bFullScreen != 0) {
+        for (sScan = 0; sScan < 0x10; sScan++) {
+            GLD_tdstDevice *p_stExistingDev = ((GLD_tdstDevice **)GLD_pc_g_a_pDeviceTable)[sScan];
+            if (p_stExistingDev != NULL &&
+                p_stExistingDev->stDevAttrib.bFullScreen != 0) {
+                pstDevAttrib->bFullScreen = 0;
+                break;
             }
         }
-    }
-}
-
-long __cdecl GLD_bSwapToWindowedMode(short hDev, int bRebuildMode)
-{
-
-    if (*(volatile unsigned long *)GLD_ADDR_7210 != 0) {
-        for (;;) {   }
-    }
-    *(volatile unsigned long *)GLD_ADDR_720C = 1;
-
-    {
-        GLD_tdstDevice *p_stDev = (GLD_tdstDevice *)GLD_pc_pGetDevice((short)hDev);
-        if (!p_stDev) {
-            *(volatile unsigned long *)GLD_ADDR_720C = 0;
-            return 0;
-        }
-        p_stDev->stDevAttrib.bFullScreen = 1;
-
-        if (bRebuildMode == 0) {
-            (*(void (__cdecl **)(HWND, int))&GLI_DRV_g_vActivateGli)(p_stDev->stDevAttrib.hNormalModeWnd, 1);
-            *(volatile unsigned long *)GLD_ADDR_720C = 0;
-            return 1;
-        }
-
-        {
-            long lResult;
-            (*(void (__cdecl **)(HWND))&GLI_DRV_g_vPrepareForGliFullScreen)(p_stDev->stDevAttrib.hFullScreenModeWnd);
-            lResult = GLD_pc_bRecreateDevice(hDev, (unsigned long *)p_stDev);
-            *(volatile unsigned long *)GLD_ADDR_720C = 0;
-            return lResult;
-        }
-    }
-}
-
-typedef struct { unsigned long a[0x18]; } GLD_pc_tdstDevAttrCopy;
-
-typedef struct { unsigned long a[0x1c]; } GLD_pc_tdstVptAttrCopy;
-
-long __cdecl GLD_bReleaseViewportAndDevice(short hDev, short hVP)
-{
-
-    GLD_bDeleteViewport(*(unsigned long *)&hDev, *(unsigned long *)&hVP);
-
-    {
-        unsigned long ulBusy = *(volatile unsigned long *)GLD_ADDR_720C;
-        *(volatile unsigned long *)GLD_ADDR_7210 = 1;
-        if (ulBusy != 0) {
-            for (;;) {   }
-        }
-    }
-
-    GLD_bDeleteDevice((short)hDev);
-    return 1;
-}
-
-long __cdecl GLD_bDeleteDevice(short hDev)
-{
-    int          *pDevice;
-    int          *pSlot;
-    int           iSlotCount;
-    int          *p_iScribble;
-    int           iScribbleCount;
-
-    pDevice = (int *)GLD_pc_pGetDevice(hDev);
-
-    if (*(volatile unsigned long *)GLD_ADDR_720C == 0) {
-        pSlot = pDevice + 0x18;
-        iSlotCount = 0x10;
-        do {
-            if (*pSlot != 0) {
-                int *pVp = (int *)*pSlot;
-                p_iScribble = pVp;
-                for (iScribbleCount = 0x1d; iScribbleCount != 0; iScribbleCount--) {
-                    *p_iScribble = (int)0xCCCCCCCCu;
-                    p_iScribble++;
-                }
-                *pSlot = 0;
-            }
-            pSlot++;
-            iSlotCount--;
-        } while (iSlotCount != 0);
-    }
-
-    p_iScribble = pDevice;
-    for (iScribbleCount = 0x30; iScribbleCount != 0; iScribbleCount--) {
-        *p_iScribble = (int)0xCCCCCCCCu;
-        p_iScribble++;
     }
 
     {
         DWORD (__cdecl *pfnChannelForTid)(DWORD, char) =
             (DWORD (__cdecl *)(DWORD, char))Mmg_fn_ucGiveChannelId;
-
         Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
-        fn_vGenFree(pDevice, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
+        pDevice = (int *)fn_p_vGenAlloc(0xc0, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
     }
 
-    ((int *)GLD_pc_g_a_pDeviceTable)[hDev] = 0;
+    memset(pDevice, 0, 0xc0);
+
+    pstDevAttrib->dwWidth  = pstDevAttrib->dwFullScreenModeX;
+    pstDevAttrib->dwHeight = pstDevAttrib->dwFullScreenModeY;
+
+    {
+        GLD_pc_lFindFreeDeviceHandle(p_hDev);
+    }
+
+    ((int **)GLD_pc_g_a_pDeviceTable)[*p_hDev] = pDevice;
+
+    pstDevAttrib->xInvPixelDimensionX = 0.0003125f;
+    pstDevAttrib->xInvPixelDimensionY = 0.0003125f;
+    pstDevAttrib->p_cVirtualScreen    = NULL;
+    pstDevAttrib->lPitch              = -1;
+
+    memcpy(pDevice, pstDevAttrib, 0x60);
+
+    pDevice[0x28] = 0;
+
+    pDevice[0x2f] = 0;
+
     return 1;
 }
 
-typedef struct GLD_tdstViewportAttributes_ GLD_tdstViewportAttributes;
+long __cdecl GLD_pc_lFindFreeDeviceHandle(short *p_hDev)
+{
+    short sSlot;
 
-static void fn_vUpdateViewportSizesInPixels( GLD_tdstDevice *p_stDev, GLD_tdstViewport *p_stVP )
+    for (sSlot = 0; sSlot < 0x10; sSlot++) {
+        if (((void **)GLD_pc_g_a_pDeviceTable)[sSlot] == NULL) {
+            *p_hDev = sSlot;
+            return 1;
+        }
+    }
+    *p_hDev = -1;
+    return 0;
+}
+
+void fn_vUpdateViewportSizesInPixels( GLD_tdstDevice *p_stDev, GLD_tdstViewport *p_stVP )
 {
 
     int    iLeft, iTop, iRight, iBottom, iClipLeft, iClipRight, iClipTop, iClipBottom, iWidth, iHeight;
@@ -441,183 +481,6 @@ long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib)
     return 1;
 }
 
-typedef struct { unsigned long a[0x10]; } GLD_pc_tdstVpSlotCopy;
-extern void __cdecl SND_PrintUsedStaticMemory(void);
-#define GLD_pc_fn_vDebugReport                                                     \
-    ((void (__cdecl *)(const char *, const char *, const char *))SND_PrintUsedStaticMemory)
-
-long __cdecl GLD_pc_bRecreateDevice(short hDev, unsigned long *p_ulDevice)
-{
-    GLD_pc_tdstDevAttrCopy stAttrib;
-    GLD_pc_tdstVpSlotCopy  stVpSlots;
-    unsigned long          ulSavedBc;
-    unsigned long         *p_ulNew;
-    unsigned long         *p_ulSlot;
-    int                    iSlot;
-
-    stAttrib  = *(GLD_pc_tdstDevAttrCopy *)p_ulDevice;
-    stVpSlots = *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulDevice)->pstViewports;
-    ulSavedBc = p_ulDevice[0x2f];
-
-    if (GLD_bDeleteDevice(hDev) == 0) {
-        *(volatile unsigned long *)GLD_ADDR_720C = 0;
-        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x19, -1, 0xFF, 0xFF,
-                                (char *)GLD_g_szDriverVersion);
-        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
-                               "GLD_bDeleteDevice failed");
-        return 0;
-    }
-    if (GLD_bCreateDevice((GLD_tdstDeviceAttributes *)&stAttrib, &hDev) == 0) {
-        *(volatile unsigned long *)GLD_ADDR_720C = 0;
-        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
-                               "GLD_bCreateDevice failed");
-        return 0;
-    }
-
-    p_ulNew = (unsigned long *)GLD_pc_pGetDevice(hDev);
-    *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulNew)->pstViewports = stVpSlots;
-    p_ulSlot = (unsigned long *)(((GLD_tdstDevice *)p_ulNew)->pstViewports + 15);
-    for (iSlot = 0x10; iSlot != 0; iSlot--) {
-        if (*p_ulSlot != 0) {
-            fn_vUpdateViewportSizesInPixels((GLD_tdstDevice *)p_ulNew,
-                                            (GLD_tdstViewport *)(*p_ulSlot));
-        }
-        p_ulSlot--;
-    }
-    p_ulNew[0x2f] = ulSavedBc;
-    ((void (__cdecl *)(unsigned long, unsigned long, unsigned long, unsigned long))
-        GLI_DRV_g_hChangeMode)(0, 0, 0, 0);
-    return 1;
-}
-
-/* 0x00421420 */
-long __cdecl GLD_fn_bChangeDeviceDisplayMode(GLD_tdhDevice hDev)
-{
-    GLD_pc_tdstDevAttrCopy stAttrib;
-    GLD_pc_tdstVpSlotCopy  stVpSlots;
-    unsigned long          ulSavedBc;
-    unsigned long         *p_ulDevice;
-    unsigned long         *p_ulSlot;
-    int                    iSlot;
-
-    p_ulDevice = (unsigned long *)GLD_pc_pGetDevice(hDev);
-    if (GLI_fn_lIsFullScreenMode() == 0 && ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.bFullScreen == 0)
-        return 1;
-    if (GLI_fn_lIsFullScreenMode() != 0 && ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.bFullScreen != 0 &&
-        GLI_fn_lDisplayModeWidth() == ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.dwFullScreenModeX &&
-        GLI_fn_lDisplayModeHeight() == ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.dwFullScreenModeY)
-        return 1;
-
-    stAttrib  = *(GLD_pc_tdstDevAttrCopy *)p_ulDevice;
-    stVpSlots = *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulDevice)->pstViewports;
-    ulSavedBc = p_ulDevice[0x2f];
-    if (*(volatile unsigned long *)GLD_ADDR_7210 != 0) {
-        for (;;) {   }
-    }
-    *(volatile unsigned long *)GLD_ADDR_720C = 1;
-    ((GLD_tdstDeviceAttributes *)stAttrib.a)->dwFullScreenModeX = GLI_fn_lDisplayModeWidth();
-    ((GLD_tdstDeviceAttributes *)stAttrib.a)->dwFullScreenModeY = GLI_fn_lDisplayModeHeight();
-
-    if (GLD_bDeleteDevice(hDev) == 0) {
-        *(volatile unsigned long *)GLD_ADDR_720C = 0;
-        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x19, -1, 0xFF, 0xFF,
-                                (char *)GLD_g_szDriverVersion);
-        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
-                               "GLD_bDeleteDevice failed");
-        return 0;
-    }
-    if (GLD_bCreateDevice((GLD_tdstDeviceAttributes *)&stAttrib, &hDev) == 0) {
-        *(volatile unsigned long *)GLD_ADDR_720C = 0;
-        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
-                               "GLD_bCreateDevice failed");
-        return 0;
-    }
-
-    p_ulDevice = (unsigned long *)GLD_pc_pGetDevice(hDev);
-    *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulDevice)->pstViewports = stVpSlots;
-    p_ulSlot = (unsigned long *)(((GLD_tdstDevice *)p_ulDevice)->pstViewports + 15);
-    for (iSlot = 0x10; iSlot != 0; iSlot--) {
-        if (*p_ulSlot != 0) {
-            fn_vUpdateViewportSizesInPixels((GLD_tdstDevice *)p_ulDevice,
-                                            (GLD_tdstViewport *)(*p_ulSlot));
-        }
-        p_ulSlot--;
-    }
-    p_ulDevice[0x2f] = ulSavedBc;
-    *(volatile unsigned long *)GLD_ADDR_720C = 0;
-    return 1;
-}
-
-long __cdecl GLD_bSetViewportPosition(short hNotUsed, short hVP, void *pstViewAttrib)
-{
-    short hDev;
-    short hOldVP;
-    void *p_stDev;
-    GLD_tdstViewport *pstView;
-
-    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
-    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
-        for (;;) {   }
-    }
-    hDev = (short)(hVP / 16);
-    p_stDev = GLD_pc_pGetDevice(hDev);
-    hOldVP = (short)(hVP % 16);
-    pstView = (GLD_tdstViewport *)GLD_pGetViewport(hDev, hOldVP);
-    memset(pstView, 0, sizeof(GLD_tdstViewport));
-    memcpy(&pstView->stViewAttrib, pstViewAttrib, sizeof(GLD_tdstViewportAttributes));
-    fn_vUpdateViewportSizesInPixels((GLD_tdstDevice *)p_stDev, pstView);
-    pstView->stViewAttrib.p_cVirtualScreen = NULL;
-    pstView->stViewAttrib.lPitch = -1;
-    memcpy(pstViewAttrib, &pstView->stViewAttrib, sizeof(GLD_tdstViewportAttributes));
-    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
-    return 1;
-}
-
-long __cdecl GLD_bDeleteViewport(short hDev_unused, short hVpPacked)
-{
-    int           iSignedPacked;
-    short         sDev;
-    short         sVp;
-    int          *pDevice;
-    int          *pViewport;
-    int          *p_iScribble;
-    int           iScribbleCount;
-
-    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
-    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
-        for (;;) {   }
-    }
-
-    iSignedPacked = (int)(short)hVpPacked;
-    sDev          = (short)(iSignedPacked / 16);
-    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
-
-    sVp           = (short)(iSignedPacked % 16);
-    pViewport = (int *)GLD_pGetViewport(sDev, sVp);
-
-    p_iScribble = pViewport;
-    for (iScribbleCount = 0x1d; iScribbleCount != 0; iScribbleCount--) {
-        *p_iScribble = (int)0xCCCCCCCCu;
-        p_iScribble++;
-    }
-
-    {
-        DWORD (__cdecl *pfnChannelForTid)(DWORD, char) =
-            (DWORD (__cdecl *)(DWORD, char))Mmg_fn_ucGiveChannelId;
-
-        Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
-        fn_vGenFree(pViewport, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
-    }
-
-    ((struct GLD_stDevice *)pDevice)->pstViewports[sVp] = 0;
-
-    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
-    (void)hDev_unused;
-    return 1;
-}
-
-long __cdecl fn_bGetVPHandle(GLD_tdhDevice hDev, GLD_tdhViewport *phVP);
-
 long __cdecl GLD_bCreateViewport(GLD_tdhDevice  hDev,
                                   unsigned long *p_ulViewAttribs,
                                   GLD_tdhViewport *p_hVP)
@@ -706,53 +569,161 @@ long __cdecl GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport 
     return 1;
 }
 
-/* 0x00420b10 */
-void __cdecl GLI_pc_fn_vEndScene(unsigned short hDevice)
-{
-    (*(void (__cdecl **)(void))GLI_DRV_bEndScene_)();
-}
-
 /* 0x00420b00 */
 void __cdecl GLI_pc_fn_vBeginScene(unsigned short hDevice)
 {
     (*(void (__cdecl **)(void))GLI_DRV_bBeginScene)();
 }
 
-void __cdecl GLD_pc_fn_vExitCallback(void)
+/* 0x00420b10 */
+void __cdecl GLI_pc_fn_vEndScene(unsigned short hDevice)
 {
-    GLD_bReleaseViewportAndDevice(0, 0);
-    exit(-4);
+    (*(void (__cdecl **)(void))GLI_DRV_bEndScene_)();
 }
 
-void __cdecl GLD_pc_fn_vRestartFrameTimer(void);
-
-long __cdecl GLD_pc_bFirstTimeInit(void)
+long __cdecl GLD_bRequestWriteToViewport(short hDev_unused,
+                                          short hVpPacked,
+                                          unsigned long *p_ulOutAttribs,
+                                          unsigned long *p_ulOutCanWrite)
 {
-    int           iSlot;
-    void        **ppDeviceTable;
+    int             iSignedPacked;
+    short           sDev;
+    short           sVp;
+    int            *pDevice;
+    unsigned long  *pVp;
 
-    Erm_fn_vSetCallBackForExit(GLD_pc_fn_vExitCallback);
-
-    if (g_ucGLDModuleId == 0xFF) {
-        g_ucGLDModuleId = Erm_fn_ucInitErrMsg();
+    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
+    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
+        for (;;) {   }
     }
 
-    Mmg_fn_v_InitMmg(g_ucGLDModuleId, 4, 0x186A0u);
-    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xFF, 0);
+    iSignedPacked = (int)(short)hVpPacked;
+    sDev          = (short)(iSignedPacked / 16);
+    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
 
-    ppDeviceTable = (void **)GLD_pc_g_a_pDeviceTable;
-    for (iSlot = 0; iSlot < 0x10; iSlot++) {
-        ppDeviceTable[iSlot] = NULL;
-    }
+    sVp           = (short)(iSignedPacked % 16);
+    pVp           = (unsigned long *)GLD_pGetViewport(sDev, sVp);
 
-    if ((short)TMR_fn_wInitLibrary() == 0x7FFF) {
-        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x36, -1, 0xFF, 0xFF,
-                                (char *)GLD_g_szDriverVersion);
-        return 0;
-    }
+    *p_ulOutCanWrite = 1;
+    *(GLD_pc_tdstVptAttrCopy *)p_ulOutAttribs = *(GLD_pc_tdstVptAttrCopy *)pVp;
 
-    GLD_pc_fn_vRestartFrameTimer();
+    ((struct GLD_stDevice *)pDevice)->lWriteInProgress = 1;
+    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
+
+    (void)hDev_unused;
     return 1;
+}
+
+long __cdecl GLD_bWriteToViewportFinished(short hDev_unused, short hVpPacked)
+{
+    int iPacked = (int)hVpPacked;
+    short hDev = (short)(iPacked / 16);
+    void *p_stDevice = GLD_pc_pGetDevice(hDev);
+    ((struct GLD_stDevice *)p_stDevice)->lWriteInProgress = 0;
+    (void)hDev_unused;
+    return 1;
+}
+
+long __cdecl GLD_bRequestWriteToViewport2D(short hDev_unused,
+                                            short hVpPacked,
+                                            unsigned long *p_ulOutAttribs,
+                                            long          *p_lOutCanWrite)
+{
+    int             iSignedPacked;
+    short           sDev;
+    short           sVp;
+    int            *pDevice;
+    struct GLD_stViewport *pVp;
+    unsigned long  *pCursor;
+    int             iLoop;
+    long            lDriverOk;
+
+    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
+    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
+        for (;;) {   }
+    }
+
+    iSignedPacked = (int)(short)hVpPacked;
+    sDev          = (short)(iSignedPacked / 16);
+    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
+
+    *p_lOutCanWrite = 0;
+    pCursor = p_ulOutAttribs;
+    for (iLoop = 0x1c; iLoop != 0; iLoop--) {
+        *pCursor = 0xCCCCCCCCu;
+        pCursor++;
+    }
+
+    sVp      = (short)(iSignedPacked % 16);
+    pVp      = (struct GLD_stViewport *)GLD_pGetViewport(sDev, sVp);
+
+    *(GLD_pc_tdstVptAttrCopy *)p_ulOutAttribs = *(GLD_pc_tdstVptAttrCopy *)pVp;
+
+    lDriverOk = ((long (__cdecl *)(unsigned long *, unsigned long *))GLI_DRV_g_bLockDevice)((unsigned long *)&pVp->stViewAttrib.p_cVirtualScreen,
+                                                                                         (unsigned long *)&pVp->stViewAttrib.lPitch);
+    *p_lOutCanWrite = lDriverOk;
+
+    if (lDriverOk == 1) {
+
+        *(GLD_pc_tdstVptAttrCopy *)p_ulOutAttribs = *(GLD_pc_tdstVptAttrCopy *)pVp;
+
+        pVp->bIsLocked = 1;
+
+        ((struct GLD_stDevice *)pDevice)->lWriteInProgress = 1;
+        *(volatile unsigned long *)GLD_ADDR_7210 = 0;
+        (void)hDev_unused;
+        return 1;
+    }
+
+    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
+    (void)hDev_unused;
+    return 0;
+}
+
+long __cdecl GLD_bWriteToViewportFinished2D(short hDev_unused,
+                                             short hVpPacked)
+{
+    int             iSignedPacked;
+    short           sDev;
+    short           sVp;
+    int            *pDevice;
+    int            *pVp;
+
+    iSignedPacked = (int)(short)hVpPacked;
+    sDev          = (short)(iSignedPacked / 16);
+    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
+
+    sVp           = (short)(iSignedPacked % 16);
+    pVp           = (int *)GLD_pGetViewport(sDev, sVp);
+
+    ((void (__cdecl *)(void))GLI_DRV_g_bUnlockDevice)();
+
+    ((struct GLD_stViewport *)pVp)->bIsLocked = 0;
+    ((struct GLD_stDevice *)pDevice)->lWriteInProgress = 0;
+
+    (void)hDev_unused;
+    return 1;
+}
+
+void __cdecl GLD_vSetFrameSynchro(const char *szKey, const char *szValue, const char *szPercent)
+{
+    int iValue;
+
+    if (_stricmp(szKey, "OFF") == 0) {
+        GLD_pc_g_ucOptionIndex = 0xFF;
+    }
+    else {
+        if (_stricmp(szKey, "ON") == 0) {
+            iValue = atoi(szValue);
+            if (iValue >= 0 && iValue <= 7) {
+                GLD_pc_g_ucOptionIndex = (unsigned char)iValue;
+            }
+        }
+    }
+    iValue = atoi(szPercent);
+    if (iValue >= 0 && iValue <= 0x64) {
+        GLD_pc_g_ucOptionPercent = (unsigned char)iValue;
+    }
 }
 
 void __cdecl GLD_pc_fn_vRestartFrameTimer(void)
@@ -845,82 +816,313 @@ void __cdecl GLD_pc_vSimulateFlipSynchroWithoutVSync(long lFrameCount)
     } while (stCount.m_ulLowPart < ulTarget && stCount.m_ulHighPart == 0);
 }
 
-long __cdecl GLD_pc_lFindFreeDeviceHandle(short *p_hDev);
-
-long __cdecl GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_hDev)
+long __cdecl GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, int eSynchro_unused)
 {
-    int            iInitOk;
-    short          sScan;
-    int           *pDevice;
-    DWORD          ulTid;
-    unsigned char  ucChannel;
 
-    if (pstDevAttrib->hNormalModeWnd == 0) { pstDevAttrib->hNormalModeWnd = pstDevAttrib->hFullScreenModeWnd; }
-    if (pstDevAttrib->hFullScreenModeWnd == 0) { pstDevAttrib->hFullScreenModeWnd = pstDevAttrib->hNormalModeWnd; }
+    GLD_g_ulRenderCounter7208_storage++;
 
-    if (GLD_pc_g_ulFirstTimeInit != 0) {
-        iInitOk = GLD_pc_bFirstTimeInit();
-        if (iInitOk == 0) {
-            return 0;
-        }
-        GLD_pc_g_ulFirstTimeInit = 0;
+    GLD_g_ulDrawSync7210_storage = 1;
+    while (GLD_g_ulDrawSync720C_storage)
+        ;
+
+    {
+        void (__cdecl *pfnDrvFlip)(void) =
+            (void (__cdecl *)(void))*GLI_DRV_vFlipDeviceWithSyncro_;
+        pfnDrvFlip();
     }
 
-    if (pstDevAttrib->bFullScreen != 0) {
-        for (sScan = 0; sScan < 0x10; sScan++) {
-            GLD_tdstDevice *p_stExistingDev = ((GLD_tdstDevice **)GLD_pc_g_a_pDeviceTable)[sScan];
-            if (p_stExistingDev != NULL &&
-                p_stExistingDev->stDevAttrib.bFullScreen != 0) {
-                pstDevAttrib->bFullScreen = 0;
-                break;
-            }
-        }
+    GLD_g_ulDrawSync7210_storage = 0;
+
+    TMR_fn_wResetTimer((short)GLD_pc_g_wTimerHandle);
+    TMR_fn_wStartTimer((short)GLD_pc_g_wTimerHandle);
+
+    return 1;
+}
+
+long __cdecl GLD_bSetViewportPosition(short hNotUsed, short hVP, void *pstViewAttrib)
+{
+    short hDev;
+    short hOldVP;
+    void *p_stDev;
+    GLD_tdstViewport *pstView;
+
+    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
+    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
+        for (;;) {   }
+    }
+    hDev = (short)(hVP / 16);
+    p_stDev = GLD_pc_pGetDevice(hDev);
+    hOldVP = (short)(hVP % 16);
+    pstView = (GLD_tdstViewport *)GLD_pGetViewport(hDev, hOldVP);
+    memset(pstView, 0, sizeof(GLD_tdstViewport));
+    memcpy(&pstView->stViewAttrib, pstViewAttrib, sizeof(GLD_tdstViewportAttributes));
+    fn_vUpdateViewportSizesInPixels((GLD_tdstDevice *)p_stDev, pstView);
+    pstView->stViewAttrib.p_cVirtualScreen = NULL;
+    pstView->stViewAttrib.lPitch = -1;
+    memcpy(pstViewAttrib, &pstView->stViewAttrib, sizeof(GLD_tdstViewportAttributes));
+    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
+    return 1;
+}
+
+long __cdecl GLD_bDeleteViewport(short hDev_unused, short hVpPacked)
+{
+    int           iSignedPacked;
+    short         sDev;
+    short         sVp;
+    int          *pDevice;
+    int          *pViewport;
+    int          *p_iScribble;
+    int           iScribbleCount;
+
+    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
+    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
+        for (;;) {   }
+    }
+
+    iSignedPacked = (int)(short)hVpPacked;
+    sDev          = (short)(iSignedPacked / 16);
+    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
+
+    sVp           = (short)(iSignedPacked % 16);
+    pViewport = (int *)GLD_pGetViewport(sDev, sVp);
+
+    p_iScribble = pViewport;
+    for (iScribbleCount = 0x1d; iScribbleCount != 0; iScribbleCount--) {
+        *p_iScribble = (int)0xCCCCCCCCu;
+        p_iScribble++;
     }
 
     {
         DWORD (__cdecl *pfnChannelForTid)(DWORD, char) =
             (DWORD (__cdecl *)(DWORD, char))Mmg_fn_ucGiveChannelId;
+
         Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
-        pDevice = (int *)fn_p_vGenAlloc(0xc0, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
+        fn_vGenFree(pViewport, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
     }
 
-    memset(pDevice, 0, 0xc0);
+    ((struct GLD_stDevice *)pDevice)->pstViewports[sVp] = 0;
 
-    pstDevAttrib->dwWidth  = pstDevAttrib->dwFullScreenModeX;
-    pstDevAttrib->dwHeight = pstDevAttrib->dwFullScreenModeY;
-
-    {
-        GLD_pc_lFindFreeDeviceHandle(p_hDev);
-    }
-
-    ((int **)GLD_pc_g_a_pDeviceTable)[*p_hDev] = pDevice;
-
-    pstDevAttrib->xInvPixelDimensionX = 0.0003125f;
-    pstDevAttrib->xInvPixelDimensionY = 0.0003125f;
-    pstDevAttrib->p_cVirtualScreen    = NULL;
-    pstDevAttrib->lPitch              = -1;
-
-    memcpy(pDevice, pstDevAttrib, 0x60);
-
-    pDevice[0x28] = 0;
-
-    pDevice[0x2f] = 0;
-
+    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
+    (void)hDev_unused;
     return 1;
 }
 
-long __cdecl GLD_pc_lFindFreeDeviceHandle(short *p_hDev)
+long __cdecl GLD_bDeleteDevice(short hDev)
 {
-    short sSlot;
+    int          *pDevice;
+    int          *pSlot;
+    int           iSlotCount;
+    int          *p_iScribble;
+    int           iScribbleCount;
 
-    for (sSlot = 0; sSlot < 0x10; sSlot++) {
-        if (((void **)GLD_pc_g_a_pDeviceTable)[sSlot] == NULL) {
-            *p_hDev = sSlot;
+    pDevice = (int *)GLD_pc_pGetDevice(hDev);
+
+    if (*(volatile unsigned long *)GLD_ADDR_720C == 0) {
+        pSlot = pDevice + 0x18;
+        iSlotCount = 0x10;
+        do {
+            if (*pSlot != 0) {
+                int *pVp = (int *)*pSlot;
+                p_iScribble = pVp;
+                for (iScribbleCount = 0x1d; iScribbleCount != 0; iScribbleCount--) {
+                    *p_iScribble = (int)0xCCCCCCCCu;
+                    p_iScribble++;
+                }
+                *pSlot = 0;
+            }
+            pSlot++;
+            iSlotCount--;
+        } while (iSlotCount != 0);
+    }
+
+    p_iScribble = pDevice;
+    for (iScribbleCount = 0x30; iScribbleCount != 0; iScribbleCount--) {
+        *p_iScribble = (int)0xCCCCCCCCu;
+        p_iScribble++;
+    }
+
+    {
+        DWORD (__cdecl *pfnChannelForTid)(DWORD, char) =
+            (DWORD (__cdecl *)(DWORD, char))Mmg_fn_ucGiveChannelId;
+
+        Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
+        fn_vGenFree(pDevice, pfnChannelForTid(MMG_pc_M_ulGetCurrentThreadId(), 0));
+    }
+
+    ((int *)GLD_pc_g_a_pDeviceTable)[hDev] = 0;
+    return 1;
+}
+
+long __cdecl GLD_bSwapDeviceMode(short hDev, int bRebuildMode);
+
+long __cdecl GLD_pc_bRecreateDevice(short hDev, unsigned long *p_ulDevice)
+{
+    GLD_pc_tdstDevAttrCopy stAttrib;
+    GLD_pc_tdstVpSlotCopy  stVpSlots;
+    unsigned long          ulSavedBc;
+    unsigned long         *p_ulNew;
+    unsigned long         *p_ulSlot;
+    int                    iSlot;
+
+    stAttrib  = *(GLD_pc_tdstDevAttrCopy *)p_ulDevice;
+    stVpSlots = *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulDevice)->pstViewports;
+    ulSavedBc = p_ulDevice[0x2f];
+
+    if (GLD_bDeleteDevice(hDev) == 0) {
+        *(volatile unsigned long *)GLD_ADDR_720C = 0;
+        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x19, -1, 0xFF, 0xFF,
+                                (char *)GLD_g_szDriverVersion);
+        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
+                               "GLD_bDeleteDevice failed");
+        return 0;
+    }
+    if (GLD_bCreateDevice((GLD_tdstDeviceAttributes *)&stAttrib, &hDev) == 0) {
+        *(volatile unsigned long *)GLD_ADDR_720C = 0;
+        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
+                               "GLD_bCreateDevice failed");
+        return 0;
+    }
+
+    p_ulNew = (unsigned long *)GLD_pc_pGetDevice(hDev);
+    *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulNew)->pstViewports = stVpSlots;
+    p_ulSlot = (unsigned long *)(((GLD_tdstDevice *)p_ulNew)->pstViewports + 15);
+    for (iSlot = 0x10; iSlot != 0; iSlot--) {
+        if (*p_ulSlot != 0) {
+            fn_vUpdateViewportSizesInPixels((GLD_tdstDevice *)p_ulNew,
+                                            (GLD_tdstViewport *)(*p_ulSlot));
+        }
+        p_ulSlot--;
+    }
+    p_ulNew[0x2f] = ulSavedBc;
+    ((void (__cdecl *)(unsigned long, unsigned long, unsigned long, unsigned long))
+        GLI_DRV_g_hChangeMode)(0, 0, 0, 0);
+    return 1;
+}
+
+long __cdecl GLD_bSwapDeviceMode(short hDev, int bRebuildMode)
+{
+    if (*(volatile unsigned long *)GLD_ADDR_7210 != 0) {
+        for (;;) {   }
+    }
+    *(volatile unsigned long *)GLD_ADDR_720C = 1;
+
+    {
+        GLD_tdstDevice *p_stDev = (GLD_tdstDevice *)GLD_pc_pGetDevice((short)hDev);
+        if (!p_stDev) {
+            *(volatile unsigned long *)GLD_ADDR_720C = 0;
+            return 0;
+        }
+        p_stDev->stDevAttrib.bFullScreen = 0;
+
+        if (bRebuildMode == 0) {
+            (*(void (__cdecl **)(HWND, int))&GLI_DRV_g_vActivateGli)(p_stDev->stDevAttrib.hNormalModeWnd, 0);
+            *(volatile unsigned long *)GLD_ADDR_720C = 0;
             return 1;
         }
+
+        {
+            long lPrepOk = (*(long (__cdecl **)(HWND))&GLI_DRV_g_bPrepareForGliWindowed)(p_stDev->stDevAttrib.hNormalModeWnd);
+            if (lPrepOk == 0) {
+                *(volatile unsigned long *)GLD_ADDR_720C = 0;
+                return 0;
+            }
+            {
+                long lResult = GLD_pc_bRecreateDevice(hDev, (unsigned long *)p_stDev);
+                *(volatile unsigned long *)GLD_ADDR_720C = 0;
+                return lResult;
+            }
+        }
     }
-    *p_hDev = -1;
-    return 0;
+}
+
+long __cdecl GLD_bSwapToWindowedMode(short hDev, int bRebuildMode)
+{
+
+    if (*(volatile unsigned long *)GLD_ADDR_7210 != 0) {
+        for (;;) {   }
+    }
+    *(volatile unsigned long *)GLD_ADDR_720C = 1;
+
+    {
+        GLD_tdstDevice *p_stDev = (GLD_tdstDevice *)GLD_pc_pGetDevice((short)hDev);
+        if (!p_stDev) {
+            *(volatile unsigned long *)GLD_ADDR_720C = 0;
+            return 0;
+        }
+        p_stDev->stDevAttrib.bFullScreen = 1;
+
+        if (bRebuildMode == 0) {
+            (*(void (__cdecl **)(HWND, int))&GLI_DRV_g_vActivateGli)(p_stDev->stDevAttrib.hNormalModeWnd, 1);
+            *(volatile unsigned long *)GLD_ADDR_720C = 0;
+            return 1;
+        }
+
+        {
+            long lResult;
+            (*(void (__cdecl **)(HWND))&GLI_DRV_g_vPrepareForGliFullScreen)(p_stDev->stDevAttrib.hFullScreenModeWnd);
+            lResult = GLD_pc_bRecreateDevice(hDev, (unsigned long *)p_stDev);
+            *(volatile unsigned long *)GLD_ADDR_720C = 0;
+            return lResult;
+        }
+    }
+}
+
+/* 0x00421420 */
+long __cdecl GLD_fn_bChangeDeviceDisplayMode(GLD_tdhDevice hDev)
+{
+    GLD_pc_tdstDevAttrCopy stAttrib;
+    GLD_pc_tdstVpSlotCopy  stVpSlots;
+    unsigned long          ulSavedBc;
+    unsigned long         *p_ulDevice;
+    unsigned long         *p_ulSlot;
+    int                    iSlot;
+
+    p_ulDevice = (unsigned long *)GLD_pc_pGetDevice(hDev);
+    if (GLI_fn_lIsFullScreenMode() == 0 && ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.bFullScreen == 0)
+        return 1;
+    if (GLI_fn_lIsFullScreenMode() != 0 && ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.bFullScreen != 0 &&
+        GLI_fn_lDisplayModeWidth() == ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.dwFullScreenModeX &&
+        GLI_fn_lDisplayModeHeight() == ((GLD_tdstDevice *)p_ulDevice)->stDevAttrib.dwFullScreenModeY)
+        return 1;
+
+    stAttrib  = *(GLD_pc_tdstDevAttrCopy *)p_ulDevice;
+    stVpSlots = *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulDevice)->pstViewports;
+    ulSavedBc = p_ulDevice[0x2f];
+    if (*(volatile unsigned long *)GLD_ADDR_7210 != 0) {
+        for (;;) {   }
+    }
+    *(volatile unsigned long *)GLD_ADDR_720C = 1;
+    ((GLD_tdstDeviceAttributes *)stAttrib.a)->dwFullScreenModeX = GLI_fn_lDisplayModeWidth();
+    ((GLD_tdstDeviceAttributes *)stAttrib.a)->dwFullScreenModeY = GLI_fn_lDisplayModeHeight();
+
+    if (GLD_bDeleteDevice(hDev) == 0) {
+        *(volatile unsigned long *)GLD_ADDR_720C = 0;
+        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x19, -1, 0xFF, 0xFF,
+                                (char *)GLD_g_szDriverVersion);
+        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
+                               "GLD_bDeleteDevice failed");
+        return 0;
+    }
+    if (GLD_bCreateDevice((GLD_tdstDeviceAttributes *)&stAttrib, &hDev) == 0) {
+        *(volatile unsigned long *)GLD_ADDR_720C = 0;
+        GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
+                               "GLD_bCreateDevice failed");
+        return 0;
+    }
+
+    p_ulDevice = (unsigned long *)GLD_pc_pGetDevice(hDev);
+    *(GLD_pc_tdstVpSlotCopy *)((GLD_tdstDevice *)p_ulDevice)->pstViewports = stVpSlots;
+    p_ulSlot = (unsigned long *)(((GLD_tdstDevice *)p_ulDevice)->pstViewports + 15);
+    for (iSlot = 0x10; iSlot != 0; iSlot--) {
+        if (*p_ulSlot != 0) {
+            fn_vUpdateViewportSizesInPixels((GLD_tdstDevice *)p_ulDevice,
+                                            (GLD_tdstViewport *)(*p_ulSlot));
+        }
+        p_ulSlot--;
+    }
+    p_ulDevice[0x2f] = ulSavedBc;
+    *(volatile unsigned long *)GLD_ADDR_720C = 0;
+    return 1;
 }
 
 long __cdecl GLD_bGiveSpecificAttributesToViewport(short hDev_unused,
@@ -946,140 +1148,29 @@ long __cdecl GLD_bGiveSpecificAttributesToViewport(short hDev_unused,
     return 1;
 }
 
-long __cdecl GLD_bRequestWriteToViewport(short hDev_unused,
-                                          short hVpPacked,
-                                          unsigned long *p_ulOutAttribs,
-                                          unsigned long *p_ulOutCanWrite)
+/* 0x00421620 */
+long __cdecl GLD_bSetBackgroundColorForDevice(GLD_tdhDevice hDev,
+                                              unsigned long crRGBA)
 {
-    int             iSignedPacked;
-    short           sDev;
-    short           sVp;
-    int            *pDevice;
-    unsigned long  *pVp;
-
-    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
-    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
-        for (;;) {   }
-    }
-
-    iSignedPacked = (int)(short)hVpPacked;
-    sDev          = (short)(iSignedPacked / 16);
-    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
-
-    sVp           = (short)(iSignedPacked % 16);
-    pVp           = (unsigned long *)GLD_pGetViewport(sDev, sVp);
-
-    *p_ulOutCanWrite = 1;
-    *(GLD_pc_tdstVptAttrCopy *)p_ulOutAttribs = *(GLD_pc_tdstVptAttrCopy *)pVp;
-
-    ((struct GLD_stDevice *)pDevice)->lWriteInProgress = 1;
-    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
-
-    (void)hDev_unused;
+    (void)hDev;
+    GLD_PC_VIEWPORT_CLEAR_VALUE = crRGBA;
     return 1;
 }
 
-long __cdecl GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, int eSynchro_unused)
+long __cdecl GLD_bReleaseViewportAndDevice(short hDev, short hVP)
 {
 
-    GLD_g_ulRenderCounter7208_storage++;
-
-    GLD_g_ulDrawSync7210_storage = 1;
-    while (GLD_g_ulDrawSync720C_storage)
-        ;
+    GLD_bDeleteViewport(*(unsigned long *)&hDev, *(unsigned long *)&hVP);
 
     {
-        void (__cdecl *pfnDrvFlip)(void) =
-            (void (__cdecl *)(void))*GLI_DRV_vFlipDeviceWithSyncro_;
-        pfnDrvFlip();
+        unsigned long ulBusy = *(volatile unsigned long *)GLD_ADDR_720C;
+        *(volatile unsigned long *)GLD_ADDR_7210 = 1;
+        if (ulBusy != 0) {
+            for (;;) {   }
+        }
     }
 
-    GLD_g_ulDrawSync7210_storage = 0;
-
-    TMR_fn_wResetTimer((short)GLD_pc_g_wTimerHandle);
-    TMR_fn_wStartTimer((short)GLD_pc_g_wTimerHandle);
-
-    return 1;
-}
-
-long __cdecl GLD_bRequestWriteToViewport2D(short hDev_unused,
-                                            short hVpPacked,
-                                            unsigned long *p_ulOutAttribs,
-                                            long          *p_lOutCanWrite)
-{
-    int             iSignedPacked;
-    short           sDev;
-    short           sVp;
-    int            *pDevice;
-    struct GLD_stViewport *pVp;
-    unsigned long  *pCursor;
-    int             iLoop;
-    long            lDriverOk;
-
-    *(volatile unsigned long *)GLD_ADDR_7210 = 1;
-    if (*(volatile unsigned long *)GLD_ADDR_720C != 0) {
-        for (;;) {   }
-    }
-
-    iSignedPacked = (int)(short)hVpPacked;
-    sDev          = (short)(iSignedPacked / 16);
-    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
-
-    *p_lOutCanWrite = 0;
-    pCursor = p_ulOutAttribs;
-    for (iLoop = 0x1c; iLoop != 0; iLoop--) {
-        *pCursor = 0xCCCCCCCCu;
-        pCursor++;
-    }
-
-    sVp      = (short)(iSignedPacked % 16);
-    pVp      = (struct GLD_stViewport *)GLD_pGetViewport(sDev, sVp);
-
-    *(GLD_pc_tdstVptAttrCopy *)p_ulOutAttribs = *(GLD_pc_tdstVptAttrCopy *)pVp;
-
-    lDriverOk = ((long (__cdecl *)(unsigned long *, unsigned long *))GLI_DRV_g_bLockDevice)((unsigned long *)&pVp->stViewAttrib.p_cVirtualScreen,
-                                                                                         (unsigned long *)&pVp->stViewAttrib.lPitch);
-    *p_lOutCanWrite = lDriverOk;
-
-    if (lDriverOk == 1) {
-
-        *(GLD_pc_tdstVptAttrCopy *)p_ulOutAttribs = *(GLD_pc_tdstVptAttrCopy *)pVp;
-
-        pVp->bIsLocked = 1;
-
-        ((struct GLD_stDevice *)pDevice)->lWriteInProgress = 1;
-        *(volatile unsigned long *)GLD_ADDR_7210 = 0;
-        (void)hDev_unused;
-        return 1;
-    }
-
-    *(volatile unsigned long *)GLD_ADDR_7210 = 0;
-    (void)hDev_unused;
-    return 0;
-}
-
-long __cdecl GLD_bWriteToViewportFinished2D(short hDev_unused,
-                                             short hVpPacked)
-{
-    int             iSignedPacked;
-    short           sDev;
-    short           sVp;
-    int            *pDevice;
-    int            *pVp;
-
-    iSignedPacked = (int)(short)hVpPacked;
-    sDev          = (short)(iSignedPacked / 16);
-    pDevice       = (int *)GLD_pc_pGetDevice(sDev);
-
-    sVp           = (short)(iSignedPacked % 16);
-    pVp           = (int *)GLD_pGetViewport(sDev, sVp);
-
-    ((void (__cdecl *)(void))GLI_DRV_g_bUnlockDevice)();
-
-    ((struct GLD_stViewport *)pVp)->bIsLocked = 0;
-    ((struct GLD_stDevice *)pDevice)->lWriteInProgress = 0;
-
-    (void)hDev_unused;
+    GLD_bDeleteDevice((short)hDev);
     return 1;
 }
 
@@ -1132,88 +1223,6 @@ void __cdecl GLD_pc_fn_vWriteScanlineRgb24(float *p_xSrc, unsigned char *p_ucDst
         p_ucDst++;
     }
 }
-
-/* 0x0042B480 */
-void __cdecl GLI_pc_fn_vBlendScanlineRGB(float *p_xTable, float *p_xOut,
-                                         unsigned long ulCountA, unsigned long ulCountB, float xWeight);
-
-unsigned char GLD_pc_g_a_ucRgbScanline[0x8000];        /* 0x004A72B8 */
-unsigned char GLD_pc_g_a_ucFloatRgbScanline[0x8000];   /* 0x004AF2B8 */
-static const float GLI_pc_g_xBlendOne;                  /* 0x0049C674 */
-extern long __cdecl _ftol(void);
-
-extern void GLI_xAdjustCameraToViewport(short hDevice, short hViewport, struct GLI_tdstCamera_ *p_stCam);
-void __cdecl fn_vChangeViewPortPercent(
-    unsigned long _ulMode,
-    unsigned long _ulWhat,
-    unsigned long _ulWidth,
-    unsigned long _ulHeight,
-    unsigned long _ulClipTop,
-    unsigned long _ulClipLeft,
-    unsigned long _ulClipBottom,
-    unsigned long _ulClipRight,
-    int           _iPosX,
-    int           _iPosY)
-{
-    GLD_tdstViewportAttributes  stViewAttrib;
-    struct GLI_tdstCamera_      *p_stCam;
-
-    GAM_pc_M_ulWaitDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
-
-  {
-
-    if(_ulMode == 1)
-        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &p_stCam);
-    else
-        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &p_stCam);
-
-    if(p_stCam!=NULL)
-    {
-        GLD_bGetViewportAttributes(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
-
-        if(_ulWhat == 1)
-        {
-            stViewAttrib.dwWidthInPercent = _ulWidth;
-            stViewAttrib.dwHeightInPercent = _ulHeight;
-        }
-        else if(_ulWhat == 2)
-        {
-            stViewAttrib.dwClipTopInPerMille = _ulClipTop;
-            stViewAttrib.dwClipLeftInPerMille = _ulClipLeft;
-            stViewAttrib.dwClipBottomInPerMille = _ulClipBottom;
-            stViewAttrib.dwClipRightInPerMille = _ulClipRight;
-        }
-        else if(_ulWhat == 3)
-        {
-            stViewAttrib.iOffsetPosX = _iPosX;
-            stViewAttrib.iOffsetPosY = _iPosY;
-        }
-        else if ( _ulWhat == 4 )
-        {
-            stViewAttrib.iOffsetPosX = (_iPosX * (int) stViewAttrib.dwWidth) / 1000;
-            stViewAttrib.iOffsetPosY = (_iPosY * (int) stViewAttrib.dwHeight) / 1000;
-        }
-
-        if(_ulMode == 1)
-        {
-            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &stViewAttrib);
-            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_stCam);
-        }
-        else
-        {
-            GLD_bSetViewportPosition(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &stViewAttrib);
-            GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, p_stCam);
-        }
-    }
-    }
-
-    GAM_pc_M_bReleaseDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
-}
-
-long __cdecl _ftol(void);
-
-static const float GLI_pc_g_xBlendZero = 0.0f;   /* 0x0049C670 */
-static const float GLI_pc_g_xBlendOne  = 1.0f;   /* 0x0049C674 */
 
 void __cdecl GLI_pc_fn_vBlendScanlineRGB(float *p_xTable, float *p_xOut,
                                          unsigned long ulCountA, unsigned long ulCountB, float xWeight)

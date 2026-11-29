@@ -852,7 +852,7 @@ L_body:
     return MMG_pc_fn_ulCountExportersToolhelp(p_stImport);
 L_epi:;
 }
-static void FUN_00448e30(void)
+void FUN_00448e30(void)
 {
     long lDrive;
     char a_cVolumeName[0x84];

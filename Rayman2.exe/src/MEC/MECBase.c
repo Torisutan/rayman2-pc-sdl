@@ -216,7 +216,7 @@ static __inline void MEC_fn_vRegisterCollisionTranslation(DNM_tdstDynamics *_p_s
     MTH3D_M_vCopyVector(p_stColTrans, p_stTrans);
 }
 
-static long MEC_fn_lComputeCall(DNM_tdstDynamics *p_stDynamic,
+long MEC_fn_lComputeCall(DNM_tdstDynamics *p_stDynamic,
                                 HIE_tdstSuperObject *hSupObj,
                                 MTH_tdxReal xDT, MTH_tdxReal xCoef)
 {
@@ -255,7 +255,7 @@ static long MEC_fn_lComputeCall(DNM_tdstDynamics *p_stDynamic,
     return lCall;
 }
 
-static void MEC_fn_vBaseManager(DNM_tdstDynamics *p_stDynamic,
+void MEC_fn_vBaseManager(DNM_tdstDynamics *p_stDynamic,
                                 HIE_tdstSuperObject *hSupObj,
                                 MTH_tdxReal xDT)
 {
@@ -280,7 +280,7 @@ static void MEC_fn_vBaseManager(DNM_tdstDynamics *p_stDynamic,
     }
 }
 
-static void MEC_fn_vWalkManager(DNM_tdstDynamics *p_stDynamic,
+void MEC_fn_vWalkManager(DNM_tdstDynamics *p_stDynamic,
                                 HIE_tdstSuperObject *hSupObj,
                                 MTH_tdxReal xDT)
 {

@@ -1,5 +1,4 @@
 #pragma once
 
-/* 0x00423ab0 */
-void __cdecl FUN_00423ab0(void);
-void __cdecl GLI_pc_fn_vUpdateCosPhase(unsigned long ulDeltaTime);   /* 0x423c90 */
+void __cdecl GLI_vInitWaterplaneModule(void);
+void __cdecl GLI_vUpdateEffectData(unsigned long _ulDeltaT);   /* 0x423c90 */

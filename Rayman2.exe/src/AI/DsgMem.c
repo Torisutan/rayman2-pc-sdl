@@ -72,6 +72,9 @@ tdstDsgVarTypeTableEntry a_stDsgVarTypeTable[eNbDsgVarType]=
 	#undef M_DEFINE_DSGVAR_TYPE
 };
 
+tdp_fn_ucGetDsgVarFunctionPtr fn_p_fn_pGetDsgVarGetFunctionPtr(enum tdeDsgVarTypeId_ eDsgVarTypeId);
+unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,tdeDsgVarTypeId eDsgVarTypeId,AI_tdstGetSetParam *p_stGetSetParam);
+
 /* 0x00481260 */
 unsigned long fn_ulSizeOfDsgVar(tdeDsgVarTypeId eDsgVarTypeId, unsigned char ucNbElt)
 {
@@ -301,8 +304,6 @@ unsigned char fn_ucGetDsgVarGameMaterial(void *pMyVarAddr,unsigned char ucIndex,
 	return(C_VALID_GET);
 }
 
-tdp_fn_ucGetDsgVarFunctionPtr fn_p_fn_pGetDsgVarGetFunctionPtr(enum tdeDsgVarTypeId_ eDsgVarTypeId);
-
 /* 0x004815A0 */
 unsigned char fn_ucGetDsgVarArray(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam)
 {
@@ -316,20 +317,19 @@ unsigned char fn_ucGetDsgVarArray(void *pMyVarAddr,unsigned char ucIndex,AI_tdst
 	return(ret);
 }
 
-/* 0x00481630 */
-unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,tdeDsgVarTypeId eDsgVarTypeId,AI_tdstGetSetParam *p_stGetSetParam)
-{
-	tdp_fn_ucGetDsgVarFunctionPtr p_fn_ucGetDsgVar=fn_p_fn_pGetDsgVarGetFunctionPtr(eDsgVarTypeId);
-	return(p_fn_ucGetDsgVar(pMyVarAddr,ucIndex,p_stGetSetParam));
-}
-unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,tdeDsgVarTypeId eDsgVarTypeId,AI_tdstGetSetParam *p_stGetSetParam);
-
 /* 0x004815F0 */
 unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex,
                                      AI_tdstMind *p_stMind, AI_tdstGetSetParam *p_stGetSetParam)
 {
     return (fn_ucGetDsgVarValue((void *)M_GetDsgVarAddr(p_stMind, ucId), ucIndex,
                                 M_GetDsgVarType(p_stMind, ucId), p_stGetSetParam));
+}
+
+/* 0x00481630 */
+unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,tdeDsgVarTypeId eDsgVarTypeId,AI_tdstGetSetParam *p_stGetSetParam)
+{
+	tdp_fn_ucGetDsgVarFunctionPtr p_fn_ucGetDsgVar=fn_p_fn_pGetDsgVarGetFunctionPtr(eDsgVarTypeId);
+	return(p_fn_ucGetDsgVar(pMyVarAddr,ucIndex,p_stGetSetParam));
 }
 
 /* 0x00481660 */

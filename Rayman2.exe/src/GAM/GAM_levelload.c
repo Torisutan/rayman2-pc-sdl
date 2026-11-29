@@ -66,8 +66,8 @@ extern void __cdecl DNM_p_stDynamicsCameraMechanics(void);
 extern void __cdecl MEC_p_stDynamicsBaseMechanics(void);
 
 /* 0x004B7300 */
-extern unsigned long GAM_pc_g_ulNbFixObject_storage;
-extern unsigned long GAM_pc_g_a_ulFixObject_storage[21];
+extern unsigned long GAM_pc_g_ulNbFixObject;
+extern unsigned long GAM_pc_g_a_ulFixObject[21];
 
 /* 0x0049F2B4 */
 static unsigned long GAM_pc_g_ul49f2b4 = 1;
@@ -235,11 +235,11 @@ void fn_vInitLevelLoop(void)
         SNA_vOpenGptFile(szPath480);
 
         uReadCount = SNA_ulReadAndRelocateLong();
-        GAM_pc_g_ulNbFixObject_storage = uReadCount;
+        GAM_pc_g_ulNbFixObject = uReadCount;
         uIdx = 0;
         if (uReadCount != 0)
         {
-            p_ulObjSlot = (unsigned int *)GAM_pc_g_a_ulFixObject_storage;
+            p_ulObjSlot = (unsigned int *)GAM_pc_g_a_ulFixObject;
             do
             {
                 unsigned int uObj = SNA_ulReadAndRelocateLong();
@@ -265,7 +265,7 @@ void fn_vInitLevelLoop(void)
                 }
                 uIdx++;
                 p_ulObjSlot++;
-            } while (uIdx < GAM_pc_g_ulNbFixObject_storage);
+            } while (uIdx < GAM_pc_g_ulNbFixObject);
         }
         GAM_pc_g_ucFirstLevelLoadDone = 1;
 
@@ -523,7 +523,7 @@ void fn_vInitLevelLoop(void)
     FUN_0045edf0();
     FUN_0045fc70(&GLI_pc_g_stProgressUi);
     GLI_g_cGlobalFogIsOn = 0;   /* 0x004A7248 */
-    FUN_00423ab0();
+    GLI_vInitWaterplaneModule();
     IPT_fn_vActivateAllEntryElements();
     IPT_fn_vReadInput();
     IPT_fn_vReadInput();

@@ -22,11 +22,6 @@ HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 
 extern void *__cdecl fn_hMSLightGetLightNodeInSector(void *_hMSLight);
 
-void __cdecl fn_vSectInfoSetCurrentSector(void *h_SectInfo, void *hCurrentSector)
-{
-    *(void **)h_SectInfo = hCurrentSector;
-}
-
 extern unsigned char __cdecl fn_bMSLightGetLocalLight(void *h_MSLight);       /* 0x416220 */
 extern unsigned char __cdecl fn_bMSLightGetOnlyLocalLight(void *h_MSLight);   /* 0x416240 */
 
@@ -83,12 +78,22 @@ static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3
 
 void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
+void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void);
+void __cdecl fn_vGameFreeInHLM(void *p_vObject);
+extern unsigned long GAM_pc_g_ulNbFixObject;
+extern unsigned long GAM_pc_g_a_ulFixObject[21];
+
+void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
+
+void __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);
+void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
+
+void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
 
 unsigned long __cdecl fn_ulSectInfoSizeOf(void)
 {
     return 0x14;
 }
-void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void);
 
 void __cdecl fn_vSectInfoAlloc(void *p_pOwner)
 {
@@ -104,7 +109,19 @@ void __cdecl fn_vSectInfoAlloc(void *p_pOwner)
     }
     ((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo = GAM_pc_fn_p_stAllocLinkedHolder();
 }
-void __cdecl fn_vGameFreeInHLM(void *p_vObject);
+#include "GAM/GAM_globals.h"
+extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
+
+void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void)
+{
+    unsigned long *pulHolder;
+    void *pElement;
+
+    pulHolder = (unsigned long *)fnp_vGameMallocInHLM((unsigned int)fn_ulSectInfoSizeOf());
+    pElement = SECT_fn_hCreateElementLstDNMLights();
+    pulHolder[1] = (unsigned long)pElement;
+    return pulHolder;
+}
 
 void __cdecl fn_vSectInfoFree(void *p_pOwner)
 {
@@ -120,6 +137,16 @@ void __cdecl fn_vSectInfoFree(void *p_pOwner)
     }
     fn_vGameFreeInHLM(((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo);
     ((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo = (void *)0;
+}
+
+ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
+{
+    unsigned char ucIndex;
+
+    for (ucIndex = 0; (unsigned long)ucIndex < GAM_pc_g_ulNbFixObject; ucIndex++)
+        if (GAM_pc_g_a_ulFixObject[ucIndex] == (unsigned long)p_stObject)
+            return 1;
+    return 0;
 }
 
 void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
@@ -179,8 +206,6 @@ void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 		}
 	}
 }
-
-void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
 void __cdecl fn_vSectInfoDesinit(struct tdstEngineObject_ *p_stObject, long eObjectInit)
 {
     if (p_stObject == NULL)
@@ -244,9 +269,6 @@ void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter,
     fn_vInsertObjectInSectorList(hSectInfo->hCurrentSector, hCharacter);
 }
 
-void __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);
-void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
-
 /* 0x00412740 */
 void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter)
 {
@@ -294,8 +316,6 @@ void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter)
         SECT_fn_vIsolateCharListNode(fn_hMSLightGetLightNodeInSector(M_GetMSHandle(hCharacter,MSLight)));
     }
 }
-
-void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
 
 /* 0x00412850 */
 HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter)
@@ -407,4 +427,9 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo)
 {
     return *(void **)h_SectInfo;
+}
+
+void __cdecl fn_vSectInfoSetCurrentSector(void *h_SectInfo, void *hCurrentSector)
+{
+    *(void **)h_SectInfo = hCurrentSector;
 }

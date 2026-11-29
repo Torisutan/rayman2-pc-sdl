@@ -5,6 +5,7 @@
 #include "MMG/MMG_globals.h"
 #include "AI/AI_types.h"
 #include "GAM/GAM_globals.h"
+#include "GAM/GamOpt.h"
 #include "GAM/GAM_pc_session.h"
 #include "MGT/MGT_globals.h"
 #include "GAM/GAM_types.h"
@@ -43,19 +44,9 @@ extern void __cdecl fn_vTestUnusedComport(void);
 
 static const char GAM_ENG_szGameName[]       = "Rayman2";
 static const char GAM_ENG_szFixPtxPath[]     = "\\world\\levels\\fix.ptx";
-static const char GAM_ENG_szGeneralSaveFmt[] = "%s\\%s\\General.sav";
-static const char GAM_ENG_szSlotSaveFmt[]    = "%s\\%s\\%s_%d.sav";
 /* 0x0049F8C0 */
 static const char GAM_ENG_szHiddenSlot[]     = "HiddenSlot";
 char *GAM_gs_pszHiddenSlot = (char *)GAM_ENG_szHiddenSlot;  /* 0x0049F8C0 */
-#define GAM_ENG_pszHiddenSlot     GAM_gs_pszHiddenSlot
-
-unsigned int GAM_g_ul500248_storage;
-unsigned int GAM_g_ul500250_storage;
-unsigned int GAM_g_ul500254_storage;
-#define GAM_g_ul500248  GAM_g_ul500248_storage
-#define GAM_g_ul500250  GAM_g_ul500250_storage
-#define GAM_g_ul500254  GAM_g_ul500254_storage
 
 /* 0x0049F8D4 */
 unsigned char GAM_pc_g_ucMode6SaveFlag_storage = 1;
@@ -478,7 +469,7 @@ void fn_vInitDeadLoop(void)
         GAM_g_stEngineStructure.bResurection = 0;
         g_hSOCurrentMainSector = NULL;
         *(unsigned char *)GLI_g_cGlobalFogIsOn_ADDR = 0;   /* 0x004A7248 */
-        FUN_00423ab0();
+        GLI_vInitWaterplaneModule();
     }
 
     /* 0x40b040 */
@@ -512,7 +503,7 @@ void fn_vReinitTheMap(void)
     fn_vForceReinitAllObjects();
     fn_vReinitTheStaticHierarchie((HIE_tdstSuperObject *)SECT_hFatherSector);
     CAM_fn_vActualizeAViewport(1);
-    FUN_00423ab0();
+    GLI_vInitWaterplaneModule();
     if (GAM_pc_g_ucMapMusicIsOn != 0)
         GAM_fn_lSaveBlockEventSlotMemory((void *)GAM_pc_g_hMapMusicSound, 0);
     MOR_fn_vRemoveAllMorphedObjects();
@@ -535,6 +526,24 @@ void fn_vReinitTheStaticHierarchie(HIE_tdstSuperObject *hSuperObject)
     for (hChild = hSuperObject->p_stFirstChild; hChild != NULL; hChild = hChild->p_stNextBrother)
     {
         fn_vReinitTheStaticHierarchie(hChild);
+    }
+}
+
+/* 0x0049F618 */
+static const unsigned long GAM_g_aulMemoryCanary[6] = {1, 2, 3, 4, 5, 6};
+
+void GAM_pc_fn_vCheckMemoryCanary(void)
+{
+    if (GAM_g_aulMemoryCanary[0] != 1 ||
+        GAM_g_aulMemoryCanary[1] != 2 ||
+        GAM_g_aulMemoryCanary[2] != 3 ||
+        GAM_g_aulMemoryCanary[3] != 4 ||
+        GAM_g_aulMemoryCanary[4] != 5 ||
+        GAM_g_aulMemoryCanary[5] != 6)
+    {
+        ERM_fn_vClearLastError(0);
+        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x15,
+                                -1, 0xff, 0xff, (char *)0);
     }
 }
 
@@ -815,87 +824,6 @@ void fn_vDestroyFixViewPort(short _hDevice)
 void __cdecl fn_vChangeDetailsValue(unsigned long ulValue);
 void __cdecl fn_vChangeMusicVolumeValue(unsigned long ulValue);
 void __cdecl fn_vChangeFxVolumeValue(unsigned long ulValue);
-
-/* 0x4084e0 */
-void fn_vValidateAllOption(void)
-{
-    fn_vChangeDetailsValue(GAM_g_ul500248);
-    fn_vChangeMusicVolumeValue(GAM_g_ul500254);
-    fn_vChangeFxVolumeValue(GAM_g_ul500250);
-}
-
-void __cdecl fn_vChangeDetailsValue(unsigned long ulValue)
-{
-    GAM_g_ul500248 = ulValue;
-}
-
-void __cdecl fn_vChangeMusicVolumeValue(unsigned long ulValue)
-{
-    if (ulValue > 127)
-        ulValue = 127;
-    GAM_g_ul500254 = ulValue;
-    SND_fn_vSetVolumeLineSound(GAM_g_lSoundVolumeLineMusic, ulValue);
-}
-
-/* 0x00408550 */
-void __cdecl fn_vChangeFxVolumeValue(unsigned long ulValue)
-{
-    if (ulValue > 127)
-        ulValue = 127;
-    GAM_g_ul500250 = ulValue;
-    SND_fn_vSetVolumeLineSound(GAM_g_lSoundVolumeLineSound, ulValue);
-}
-
-unsigned char fn_bPlayerSaveGameAll(void)
-{
-    char  szPath[260];
-
-    sprintf(szPath, (char *)GAM_ENG_szGeneralSaveFmt, FUN_00492700(), GAM_ENG_pszHiddenSlot);
-    /* 0x004103f0 */
-    return fn_bPlayerSaveGameGeneral(szPath);
-}
-
-unsigned char fn_bLevelSaveGameAll(void)
-{
-    /* 0x00404db0 */
-    char  szPath[260];
-
-    sprintf(szPath, (char *)GAM_ENG_szSlotSaveFmt, FUN_00492700(), GAM_ENG_pszHiddenSlot,
-            fn_p_szGetLevelName(), (int)((unsigned long)fn_lGetSubMapNumber() >> 0x10));
-    /* 0x00410400 */
-    return fn_bLevelSaveGameItSelf(szPath);
-}
-
-/* 0x004103f0 */
-unsigned char __cdecl fn_bPlayerSaveGameGeneral(char *szPath)
-{
-    return SAI_fn_ucPlayerSaveValues(szPath);
-}
-
-unsigned char __cdecl fn_bLevelSaveGameItSelf(char *szPath)
-{
-    return SAI_fn_ucLevelSaveValues(szPath);
-}
-
-/* 0x00410410 */
-unsigned char fn_bLoadPlayerSaveGameAfterLoadLevel(void)
-{
-    char  szPath[260];
-
-    sprintf(szPath, (char *)GAM_ENG_szGeneralSaveFmt, FUN_00492700(), GAM_ENG_pszHiddenSlot);
-    /* 0x00410410 */
-    return SAI_fn_ucLoadPlayerValues(szPath);
-}
-
-/* 0x00410450 */
-unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void)
-{
-    char  szPath[260];
-
-    sprintf(szPath, (char *)GAM_ENG_szSlotSaveFmt, FUN_00492700(), GAM_ENG_pszHiddenSlot,
-            fn_p_szGetLevelName(), (int)((unsigned long)fn_lGetSubMapNumber() >> 0x10));
-    return SAI_fn_ucLoadPlayerValues(szPath);
-}
 
 /* 0x00403430 */
 void __cdecl GAM_pc_fn_vCreateEngineGameMaterial(void)

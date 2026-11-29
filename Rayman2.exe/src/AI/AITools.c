@@ -80,7 +80,7 @@ MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperOb
 #define AITOOLS_C_DISTANCE_XYZ  7
 
 /* 0x00482B50 */
-static MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucFlags)
+MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucFlags)
 {
     MTH_tdxReal xX, xY, xZ;
     MTH3D_tdstVector stVec = *p_stVector;

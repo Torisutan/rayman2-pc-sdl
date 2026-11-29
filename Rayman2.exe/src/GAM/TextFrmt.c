@@ -204,7 +204,6 @@ void __cdecl TFMT_vInitScapingTable(MTH_tdxReal _xValue)
 }
 
 MTH_tdxReal TFMT_ga_fLetterScale[TFMT_C_MAX_WIDTHTABLEELEMENT] ;
-unsigned long TFMT_ga_ulNbScale = 0 ;
 
 /* 0x00409B20 */
 void TFMT_vUpdateSpacingTable ( char *szText ) {
@@ -226,6 +225,7 @@ void TFMT_vUpdateSpacingTable ( char *szText ) {
     }
   }
 }
+unsigned long TFMT_ga_ulNbScale = 0 ;
 
 /* 0x00409BB0 */
 void TFMT_vUpdateScaleTable ( char *szText ) {
@@ -282,7 +282,7 @@ void __cdecl TFMT_vInitFormatterStatus(TFMT_tdstStatus *_p_stStatus,
 
 /* 0x00408660 */
 static __inline MTH_tdxReal GetLetterSpacing(unsigned char ucChar);
-static char *__cdecl TFMT_pszReadNextChar(TFMT_tdstStatus *_p_stStatus,
+char *__cdecl TFMT_pszReadNextChar(TFMT_tdstStatus *_p_stStatus,
                                           HIE_tdstSuperObject *_hSuperObjPerso,
                                           char *_pszCurrentChar,
                                           unsigned char *_p_ucReturnedChar,
@@ -410,7 +410,7 @@ static char *__cdecl TFMT_pszReadNextChar(TFMT_tdstStatus *_p_stStatus,
 }
 
 /* 0x00408960 */
-static unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(TFMT_tdstStatus *_p_stStatus,
+unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(TFMT_tdstStatus *_p_stStatus,
                                                    HIE_tdstSuperObject *_hSuperObjPerso,
                                                    char *_pszText, float *_p_xActualWidth)
 {
@@ -587,7 +587,7 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
 }
 
 /* 0x00408DD0 */
-static long TFMT_lProcessFormater(TFMT_tdstStatus *p_stStatus, char *szString,
+long TFMT_lProcessFormater(TFMT_tdstStatus *p_stStatus, char *szString,
                                   ACP_tdxBool *p_bLineBreak, ACP_tdxBool *p_bStartLine)
 {
     long i = 1;
@@ -692,7 +692,7 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, TFMT_tdstStatus *p_st
 }
 
 /* 0x00409060 */
-static char *TFMT_pszReadNextChar2(
+char *TFMT_pszReadNextChar2(
                              TFMT_tdstStatus            *_p_stStatus,
                              HIE_tdstSuperObject        *_hSuperObjPerso,
                              char                       *_pszCurrentChar,
@@ -893,7 +893,7 @@ static char *TFMT_pszReadNextChar2(
 }
 
 /* 0x004094C0 */
-static void __cdecl TFMT_pc_vInitChannelArray(MS_tdxHandleTo3dData h_Current3dData, unsigned short uwNbChannels)
+void __cdecl TFMT_pc_vInitChannelArray(MS_tdxHandleTo3dData h_Current3dData, unsigned short uwNbChannels)
 {
     /* 0x004094D5 */
     CHN_tdxHandleToChannelArray hChannelArray;
@@ -905,7 +905,7 @@ static void __cdecl TFMT_pc_vInitChannelArray(MS_tdxHandleTo3dData h_Current3dDa
 }
 
 /* 0x00409500 */
-static void __cdecl TFMT_pc_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChannelIndex,
+void __cdecl TFMT_pc_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChannelIndex,
                                              short wSourceObject, MTH_tdxReal xBaseCharX,
                                              MTH_tdxReal xBaseCharZ, MTH_tdxReal xCurCharWidth,
                                              MTH_tdxReal xRandomPosRadius, MTH_tdxReal xCurCharZoom)

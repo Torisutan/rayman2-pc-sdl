@@ -5,10 +5,7 @@
 
 long __cdecl SND_fn_lGetSwitchIndice(long objecttype, long objectid, tduRefRes uRes);
 
-SndBool SND_fn_bIsResourceSwitch(tduRefRes res)
-{
-	return (((res.pstPtr!=NULL) && (res.pstPtr->eType==TYPE_SWITCH)) ? TRUE : FALSE);
-}
+SndBool SND_fn_bIsResourceSwitch(tduRefRes res);
 
 tduRefRes SND_fn_tdGetEffectiveResourceSwitch(tduRefRes res_switch,struct SoundParam_ *par,unsigned char *pucScale_out)
 {
@@ -151,6 +148,7 @@ void SND_CALL SND_fn_vResumeSnd(long voie);
 SndReal SND_CALL SND_fn_rGetPosSnd(long voie);
 
 /* 0x0045A6F0 */
+typedef int sndswtch_SND_fn_bSetParamSwitch_knob0;
 SndBool SND_CALL SND_fn_bSetParamSwitch(long voice,SoundParam* par)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;
@@ -321,4 +319,9 @@ tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, struct SoundParam_ 
 tduRefRes SND_fn_tduGetLowestResourceSwitch(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval)
 {
 	return SND_fn_tduGetLowestResourceSnd(SND_fn_tdGetEffectiveResourceSwitch(uHighRes,par,(unsigned char *)&eval),par,eval);
+}
+
+SndBool SND_fn_bIsResourceSwitch(tduRefRes res)
+{
+	return (((res.pstPtr!=NULL) && (res.pstPtr->eType==TYPE_SWITCH)) ? TRUE : FALSE);
 }

@@ -97,6 +97,13 @@ void __cdecl GLI_xSendObjectToViewport(
     GLI_vSetGlobalAlpha(xSavedAlpha);
     GLI_vClearListOfLightInViewport(p_stVpt);
 }
+extern unsigned long GLI_g_ul4a72b0;
+
+/* 0x0042a980 */
+void __cdecl FUN_0042a980(unsigned long arg, unsigned long argExtra)
+{
+    GLI_g_ul4a72b0 = arg;
+}
 
 void __cdecl GLI_xSendObjectElement(
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
@@ -193,23 +200,201 @@ void __cdecl GLI_pc_fn_vSendTriangleElement(
 extern unsigned char GLI_M_g_bTakeCareOfAnimCoord_storage; /* 0x4a7274 */
 extern unsigned char GLI_M_g_bOneShotAnim_storage;         /* 0x4a7278 */
 extern unsigned char GLI_M_g_bAnimFinishedFlag_storage;    /* 0x4a7270 */
-#define GLI_g_bTakeCareOfAnimCoord_ADDR  (&GLI_M_g_bTakeCareOfAnimCoord_storage)
-#define GLI_g_bOneShotAnim_ADDR          (&GLI_M_g_bOneShotAnim_storage)
-#define GLI_g_bAnimFinishedFlag_ADDR     (&GLI_M_g_bAnimFinishedFlag_storage)
 
 extern float GLI_M_g_xBaseTimeForAnim_storage;   /* 0x503d60 */
-#define GLI_g_xBaseTimeForAnim_ADDR      (&GLI_M_g_xBaseTimeForAnim_storage)
 
 extern float AGO_g_xZValueForSprite;   /* 0x4a07d4 */
-#define GLI_g_fZValueForSprite_ADDR  (&AGO_g_xZValueForSprite)
 
 extern float GLI_g_xBrightness_storage;       /* 0x4a0488 */
 static const float GLI_OBJ_K_xHalf = 0.5f;    /* 0x49c64c */
-#define GLI_BRIGHT_IMM  OFFSET GLI_g_xBrightness_storage
-#define GLI_HALF_IMM    OFFSET GLI_OBJ_K_xHalf
 
 static const float GLI_gs_xSpriteNearClip = 0.0f;   /* 0x0049c614 */
 static const float GLI_gs_xSpriteFarClip  = 4.0f;   /* 0x0049c61c */
+
+/* 0x0042A410 */
+typedef void (__cdecl *GLI_pfn_vDoMaterialSelection_t)(void *p_stGlobals);
+
+typedef void (__cdecl *GLI_pfn_xPerspectiveProject_t)(
+    void *p_stCam, long lCount, float *p_stSource, float *p_stDest);
+
+static const float GLI_gs_xOnePercent = 0.01f;   /* 0x0049c618 */
+
+unsigned char g_GLI_bForceAAAColor;   /* 0x004A72AC */
+
+unsigned char GLI_g_aForcedAAAColor_ADDR[3];   /* 0x00503748 */
+
+/* 0x00429F70 */
+static const double GLI_pc_dInvPi = 0.3183098861837907;
+
+static const unsigned long GLI_OBJ_K_dOne_bits[2]   = { 0x00000000UL, 0x3FF00000UL }; /* 0x0049C650 */
+static const unsigned long GLI_OBJ_K_x255_bits      = 0x437F0000UL;   /* 0x0049C644 */
+static const unsigned long GLI_OBJ_K_xM49152_bits   = 0xC7400000UL;   /* 0x0049C658 */
+static const unsigned long GLI_OBJ_K_xMinus2_bits   = 0xC0000000UL;   /* 0x0049C660 */
+static const unsigned long GLI_OBJ_K_xMinusEps_bits = 0xB8D1B717UL;   /* 0x0049C664 */
+static const unsigned long GLI_OBJ_K_xM0_9_bits     = 0xBF666666UL;   /* 0x0049C668 */
+extern long __cdecl _ftol(void);
+
+void __cdecl GLI_pc_fn_vComputeObjectClipFlags();             /* 0x0042A720 */
+void __cdecl GLI_pc_fn_vTransformObjectVerticesSinusClipped(); /* 0x0042CCF0 */
+void __cdecl GLI_pc_fn_vTransformObjectVerticesSinus();       /* 0x0042D020 */
+void __cdecl GLI_pc_fn_vTransformObjectVerticesClipped();     /* 0x0042CB30 */
+void __cdecl GLI_pc_fn_vTransformObjectVertices();            /* 0x0042CEC0 */
+void __cdecl GLI_pc_fn_vSetSinusEffectVertexColors();         /* 0x00423D00 */
+void __cdecl GLI_vSendObjectToLights();                       /* 0x00428CB0 */
+extern unsigned long GLI_g_ul4a72b0;                           /* 0x004A72B0 */
+extern int g_lActiveLightCount;                                /* 0x00503D4C */
+
+extern void *g_p_stCurrentInCamCoordsMatrix;   /* 0x00514D64 */
+/* 0x0042AAE0 */
+void __cdecl GLI_xSendObjectToViewportWithLights(
+    struct GLD_tdstViewportAttributes *p_stVpt,
+    void                              *p_stObj,
+    long                               lDrawModeMask)
+{
+    struct GEO_tdstGeometricObject_ *p_stGeo;
+    struct GLI_tdstCamera_          *p_stCam;
+    POS_tdstCompletePosition         stSavedMatrix;
+    unsigned long                    ulSavedRadius;
+    unsigned long                    ulTexOverride;
+    long                             lMask;
+    long                             lCount;
+    long                             i;
+
+    p_stGeo = (struct GEO_tdstGeometricObject_ *)p_stObj;
+    if ((short)p_stGeo->xNbPoints > 2500)
+    {
+        return;
+    }
+
+    lMask = lDrawModeMask | 0x100000;
+    GLI_BIG_GLOBALS->p_stVpt = (struct GLD_tdstViewportAttributes_ *)p_stVpt;
+    GLI_BIG_GLOBALS->lHierachDrawMask = lMask;
+    GLI_BIG_GLOBALS->lClippingModeMask = 0;
+    GLI_BIG_GLOBALS->p_stObj = p_stGeo;
+    GLI_BIG_GLOBALS->gs_st_CurrentMatrix = (POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix;
+    p_stCam = *(struct GLI_tdstCamera_ **)p_stVpt->p_vSpecificToXD;
+    GLI_BIG_GLOBALS->gs_st_CameraMatrix = &p_stCam->stMatrix;
+    GLI_BIG_GLOBALS->p_stCurrentCamera = p_stCam;
+    (*(void (__cdecl **)(unsigned long, void *))GLI_DRV_vSetZClip_PTR)(
+        *(unsigned long *)&p_stCam->xNear, GLI_BIG_GLOBALS);
+    (*(void (__cdecl **)(float, float, float, float, void *))GLI_DRV_vSetClipWindow_PTR)(
+        (float)(__int64)p_stVpt->dwClipLeftInPix,
+        (float)(__int64)p_stVpt->dwClipRightInPix,
+        (float)(__int64)p_stVpt->dwClipTopInPix,
+        (float)(__int64)p_stVpt->dwClipBottomInPix,
+        GLI_BIG_GLOBALS);
+
+    if (GEO_bIsLookAt(p_stGeo))
+    {
+        stSavedMatrix = *(POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix;
+        GEO_vTurnLookAt(p_stGeo, p_stVpt, (POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix);
+        POS_fn_vMulMatrixMatrix(&GLI_BIG_GLOBALS->gs_st_CurrentMatrixMultiplyedWithCameraMatrix,
+                                &p_stCam->stMatrix,
+                                GLI_BIG_GLOBALS->gs_st_CurrentMatrix);
+    }
+    else
+    {
+        GLI_BIG_GLOBALS->gs_st_CurrentMatrixMultiplyedWithCameraMatrix =
+            *(POS_tdstCompletePosition *)g_p_stCurrentInCamCoordsMatrix;
+    }
+
+    if ((GLI_pc_g_cSinusEffectState == 1 && (lMask & 0x80000000) == 0)
+        || (GLI_pc_g_cSinusEffectState == 2 && (lMask & 0x80000000) != 0)
+        || GLI_pc_g_cSinusEffectState == 3)
+    {
+        ulSavedRadius = *(unsigned long *)&p_stGeo->xBoudingSphereRadius;
+        p_stGeo->xBoudingSphereRadius = p_stGeo->xBoudingSphereRadius
+            - (((GLI_pc_stSinEffectAmp.xX + GLI_pc_stSinEffectAmp.xY) + GLI_pc_stSinEffectAmp.xZ)
+               * (*(const float *)&GLI_OBJ_K_xMinus2_bits));
+        GLI_pc_fn_vComputeObjectClipFlags(GLI_BIG_GLOBALS);
+        *(unsigned long *)&p_stGeo->xBoudingSphereRadius = ulSavedRadius;
+        if ((GLI_BIG_GLOBALS->lClippingModeMask & 0x100) != 0)
+        {
+            GLI_pc_fn_vTransformObjectVerticesSinusClipped(GLI_BIG_GLOBALS);
+        }
+        else
+        {
+            GLI_pc_fn_vTransformObjectVerticesSinus(GLI_BIG_GLOBALS);
+        }
+    }
+    else
+    {
+        GLI_pc_fn_vComputeObjectClipFlags(GLI_BIG_GLOBALS);
+        if ((GLI_BIG_GLOBALS->lClippingModeMask & 0x100) != 0)
+        {
+            GLI_pc_fn_vTransformObjectVerticesClipped(GLI_BIG_GLOBALS);
+        }
+        else
+        {
+            GLI_pc_fn_vTransformObjectVertices(GLI_BIG_GLOBALS);
+        }
+    }
+
+    ulTexOverride = GLI_g_ul4a72b0;
+    if (ulTexOverride != 0 && (lMask & 0x1000) != 0)
+    {
+        lCount = (short)p_stGeo->xNbPoints;
+        FUN_00428da0((int)GLI_BIG_GLOBALS, (short *)ulTexOverride, 0, lCount);
+        if ((lMask & 0x20000000) == 0 || GLI_pc_g_cSinusEffectState == 3)
+        {
+            GLI_pc_fn_vSetSinusEffectVertexColors(GLI_BIG_GLOBALS, 0, lCount);
+        }
+        GLI_g_ul4a72b0 = 0;
+    }
+    else
+    {
+        lCount = (short)p_stGeo->xNbPoints;
+        for (i = 0; i < lCount; i++)
+        {
+            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xR = 0.0f;
+            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xG = 0.0f;
+            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xB = 0.0f;
+            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xA = 0.0f;
+        }
+    }
+
+    GLI_vSendObjectToLights(GLI_gs_aDEF_p_CurrentListOfLight,
+                            p_stGeo,
+                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID,
+                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS,
+                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIA,
+                            g_lActiveLightCount,
+                            GLI_BIG_GLOBALS);
+    (*(void (__cdecl **)(void *))GLI_DRV_vComputeFogEffect_PTR)(GLI_BIG_GLOBALS);
+
+    if ((GLI_BIG_GLOBALS->lHierachDrawMask & 0x40000) == 0)
+    {
+        lCount = (short)p_stGeo->xNbPoints;
+        for (i = 0; i < lCount; i++)
+        {
+            GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ = GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ
+                                                      - (*(const float *)&GLI_OBJ_K_xMinusEps_bits);
+        }
+    }
+
+    if (GLI_BIG_GLOBALS->lDisplayMenuIsDetected != 0)
+    {
+        lCount = (short)p_stGeo->xNbPoints;
+        for (i = 0; i < lCount; i++)
+        {
+            GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ = GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ
+                                                      - (*(const float *)&GLI_OBJ_K_xM0_9_bits);
+        }
+    }
+
+    GLI_xSendObjectElement(GLI_BIG_GLOBALS);
+    if (GEO_bIsLookAt(p_stGeo))
+    {
+        *(POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix = stSavedMatrix;
+    }
+}
+#define GLI_g_bTakeCareOfAnimCoord_ADDR  (&GLI_M_g_bTakeCareOfAnimCoord_storage)
+#define GLI_g_bOneShotAnim_ADDR          (&GLI_M_g_bOneShotAnim_storage)
+#define GLI_g_bAnimFinishedFlag_ADDR     (&GLI_M_g_bAnimFinishedFlag_storage)
+#define GLI_g_xBaseTimeForAnim_ADDR      (&GLI_M_g_xBaseTimeForAnim_storage)
+#define GLI_g_fZValueForSprite_ADDR  (&AGO_g_xZValueForSprite)
+#define GLI_BRIGHT_IMM  OFFSET GLI_g_xBrightness_storage
+#define GLI_HALF_IMM    OFFSET GLI_OBJ_K_xHalf
 #define GLI_g_xSpriteNearClip_ADDR       (&GLI_gs_xSpriteNearClip)
 #define GLI_g_xSpriteFarClip_ADDR        (&GLI_gs_xSpriteFarClip)
 
@@ -220,20 +405,8 @@ static const float GLI_gs_xSpriteFarClip  = 4.0f;   /* 0x0049c61c */
 #define GLI_GLOBALS_bForceNoLight_OFFSET       0x2d3c0
 
 #define GLI_SPRITE_MATERIAL_MASK   0xFFFFFBF7UL
-
-/* 0x0042A410 */
-typedef void (__cdecl *GLI_pfn_vDoMaterialSelection_t)(void *p_stGlobals);
-
-typedef void (__cdecl *GLI_pfn_xPerspectiveProject_t)(
-    void *p_stCam, long lCount, float *p_stSource, float *p_stDest);
-
-static const float GLI_gs_xOnePercent = 0.01f;   /* 0x0049c618 */
 #define GLI_g_xOnePercent_ADDR  (&GLI_gs_xOnePercent)
-
-unsigned char g_GLI_bForceAAAColor;   /* 0x004A72AC */
 #define GLI_g_bDrawingText_ADDR ((const unsigned char *)&g_GLI_bForceAAAColor)
-
-unsigned char GLI_g_aForcedAAAColor_ADDR[3];   /* 0x00503748 */
 
 #define GLI_GLOBALS_ulColorInitForSprite_OFFSET  0x2d3d4
 
@@ -454,9 +627,6 @@ unsigned char __cdecl GLI_vDrawWorldSprite(
     return *GLI_g_bAnimFinishedFlag_ADDR;
 }
 
-/* 0x00429F70 */
-static const double GLI_pc_dInvPi = 0.3183098861837907;
-
 unsigned char __cdecl GLI_pc_fn_bSubmitAngleQuad(void *hCamSector, void *hCamera, void *p_stVpt)
 {
     struct GLD_tdstViewportAttributes_ *p_stVptAttr;
@@ -541,6 +711,13 @@ unsigned char __cdecl GLI_pc_fn_bSubmitAngleQuad(void *hCamSector, void *hCamera
 
 #define GLI_PRJ_K_xOne    GLI_K_xOne   /* 0x0049c63c */
 
+typedef int Object_GLI_pc_vProjectVerticesToScreen_knob0,
+	Object_GLI_pc_vProjectVerticesToScreen_knob1, Object_GLI_pc_vProjectVerticesToScreen_knob2,
+	Object_GLI_pc_vProjectVerticesToScreen_knob3, Object_GLI_pc_vProjectVerticesToScreen_knob4,
+	Object_GLI_pc_vProjectVerticesToScreen_knob5, Object_GLI_pc_vProjectVerticesToScreen_knob6,
+	Object_GLI_pc_vProjectVerticesToScreen_knob7, Object_GLI_pc_vProjectVerticesToScreen_knob8,
+	Object_GLI_pc_vProjectVerticesToScreen_knob9, Object_GLI_pc_vProjectVerticesToScreen_knob10,
+	Object_GLI_pc_vProjectVerticesToScreen_knob11;
 void __cdecl GLI_pc_vProjectVerticesToScreen(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
     float *p_xSrc;
@@ -564,24 +741,6 @@ void __cdecl GLI_pc_vProjectVerticesToScreen(struct GLI_tdstInternalGlobalValues
         } while (p_xSrc < p_xSrcEnd);
     }
 }
-
-static const unsigned long GLI_OBJ_K_dOne_bits[2]   = { 0x00000000UL, 0x3FF00000UL }; /* 0x0049C650 */
-static const unsigned long GLI_OBJ_K_x255_bits      = 0x437F0000UL;   /* 0x0049C644 */
-static const unsigned long GLI_OBJ_K_xM49152_bits   = 0xC7400000UL;   /* 0x0049C658 */
-static const unsigned long GLI_OBJ_K_xMinus2_bits   = 0xC0000000UL;   /* 0x0049C660 */
-static const unsigned long GLI_OBJ_K_xMinusEps_bits = 0xB8D1B717UL;   /* 0x0049C664 */
-static const unsigned long GLI_OBJ_K_xM0_9_bits     = 0xBF666666UL;   /* 0x0049C668 */
-extern long __cdecl _ftol(void);
-
-void __cdecl GLI_pc_fn_vComputeObjectClipFlags();             /* 0x0042A720 */
-void __cdecl GLI_pc_fn_vTransformObjectVerticesSinusClipped(); /* 0x0042CCF0 */
-void __cdecl GLI_pc_fn_vTransformObjectVerticesSinus();       /* 0x0042D020 */
-void __cdecl GLI_pc_fn_vTransformObjectVerticesClipped();     /* 0x0042CB30 */
-void __cdecl GLI_pc_fn_vTransformObjectVertices();            /* 0x0042CEC0 */
-void __cdecl GLI_pc_fn_vSetSinusEffectVertexColors();         /* 0x00423D00 */
-void __cdecl GLI_vSendObjectToLights();                       /* 0x00428CB0 */
-extern unsigned long GLI_g_ul4a72b0_storage;                   /* 0x004A72B0 */
-extern int g_lActiveLightCount;                                /* 0x00503D4C */
 void __cdecl GLI_vDoMaterialSelection(
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
@@ -687,151 +846,6 @@ void __cdecl GLI_vDoMaterialSelection(
     p_stGlobals->GLI_stColorsMul.xR = xTmp + p_stGlobals->GLI_stColorsMul.xR;
     p_stGlobals->GLI_stColorsMul.xG = xTmp + p_stGlobals->GLI_stColorsMul.xG;
     p_stGlobals->GLI_stColorsMul.xB = xTmp + p_stGlobals->GLI_stColorsMul.xB;
-}
-
-extern void *g_p_stCurrentInCamCoordsMatrix;   /* 0x00514D64 */
-/* 0x0042AAE0 */
-void __cdecl GLI_xSendObjectToViewportWithLights(
-    struct GLD_tdstViewportAttributes *p_stVpt,
-    void                              *p_stObj,
-    long                               lDrawModeMask)
-{
-    struct GEO_tdstGeometricObject_ *p_stGeo;
-    struct GLI_tdstCamera_          *p_stCam;
-    POS_tdstCompletePosition         stSavedMatrix;
-    unsigned long                    ulSavedRadius;
-    unsigned long                    ulTexOverride;
-    long                             lMask;
-    long                             lCount;
-    long                             i;
-
-    p_stGeo = (struct GEO_tdstGeometricObject_ *)p_stObj;
-    if ((short)p_stGeo->xNbPoints > 2500)
-    {
-        return;
-    }
-
-    lMask = lDrawModeMask | 0x100000;
-    GLI_BIG_GLOBALS->p_stVpt = (struct GLD_tdstViewportAttributes_ *)p_stVpt;
-    GLI_BIG_GLOBALS->lHierachDrawMask = lMask;
-    GLI_BIG_GLOBALS->lClippingModeMask = 0;
-    GLI_BIG_GLOBALS->p_stObj = p_stGeo;
-    GLI_BIG_GLOBALS->gs_st_CurrentMatrix = (POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix;
-    p_stCam = *(struct GLI_tdstCamera_ **)p_stVpt->p_vSpecificToXD;
-    GLI_BIG_GLOBALS->gs_st_CameraMatrix = &p_stCam->stMatrix;
-    GLI_BIG_GLOBALS->p_stCurrentCamera = p_stCam;
-    (*(void (__cdecl **)(unsigned long, void *))GLI_DRV_vSetZClip_PTR)(
-        *(unsigned long *)&p_stCam->xNear, GLI_BIG_GLOBALS);
-    (*(void (__cdecl **)(float, float, float, float, void *))GLI_DRV_vSetClipWindow_PTR)(
-        (float)(__int64)p_stVpt->dwClipLeftInPix,
-        (float)(__int64)p_stVpt->dwClipRightInPix,
-        (float)(__int64)p_stVpt->dwClipTopInPix,
-        (float)(__int64)p_stVpt->dwClipBottomInPix,
-        GLI_BIG_GLOBALS);
-
-    if (GEO_bIsLookAt(p_stGeo))
-    {
-        stSavedMatrix = *(POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix;
-        GEO_vTurnLookAt(p_stGeo, p_stVpt, (POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix);
-        POS_fn_vMulMatrixMatrix(&GLI_BIG_GLOBALS->gs_st_CurrentMatrixMultiplyedWithCameraMatrix,
-                                &p_stCam->stMatrix,
-                                GLI_BIG_GLOBALS->gs_st_CurrentMatrix);
-    }
-    else
-    {
-        GLI_BIG_GLOBALS->gs_st_CurrentMatrixMultiplyedWithCameraMatrix =
-            *(POS_tdstCompletePosition *)g_p_stCurrentInCamCoordsMatrix;
-    }
-
-    if ((GLI_pc_g_cSinusEffectState == 1 && (lMask & 0x80000000) == 0)
-        || (GLI_pc_g_cSinusEffectState == 2 && (lMask & 0x80000000) != 0)
-        || GLI_pc_g_cSinusEffectState == 3)
-    {
-        ulSavedRadius = *(unsigned long *)&p_stGeo->xBoudingSphereRadius;
-        p_stGeo->xBoudingSphereRadius = p_stGeo->xBoudingSphereRadius
-            - (((GLI_pc_stSinEffectAmp.xX + GLI_pc_stSinEffectAmp.xY) + GLI_pc_stSinEffectAmp.xZ)
-               * (*(const float *)&GLI_OBJ_K_xMinus2_bits));
-        GLI_pc_fn_vComputeObjectClipFlags(GLI_BIG_GLOBALS);
-        *(unsigned long *)&p_stGeo->xBoudingSphereRadius = ulSavedRadius;
-        if ((GLI_BIG_GLOBALS->lClippingModeMask & 0x100) != 0)
-        {
-            GLI_pc_fn_vTransformObjectVerticesSinusClipped(GLI_BIG_GLOBALS);
-        }
-        else
-        {
-            GLI_pc_fn_vTransformObjectVerticesSinus(GLI_BIG_GLOBALS);
-        }
-    }
-    else
-    {
-        GLI_pc_fn_vComputeObjectClipFlags(GLI_BIG_GLOBALS);
-        if ((GLI_BIG_GLOBALS->lClippingModeMask & 0x100) != 0)
-        {
-            GLI_pc_fn_vTransformObjectVerticesClipped(GLI_BIG_GLOBALS);
-        }
-        else
-        {
-            GLI_pc_fn_vTransformObjectVertices(GLI_BIG_GLOBALS);
-        }
-    }
-
-    ulTexOverride = GLI_g_ul4a72b0_storage;
-    if (ulTexOverride != 0 && (lMask & 0x1000) != 0)
-    {
-        lCount = (short)p_stGeo->xNbPoints;
-        FUN_00428da0((int)GLI_BIG_GLOBALS, (short *)ulTexOverride, 0, lCount);
-        if ((lMask & 0x20000000) == 0 || GLI_pc_g_cSinusEffectState == 3)
-        {
-            GLI_pc_fn_vSetSinusEffectVertexColors(GLI_BIG_GLOBALS, 0, lCount);
-        }
-        GLI_g_ul4a72b0_storage = 0;
-    }
-    else
-    {
-        lCount = (short)p_stGeo->xNbPoints;
-        for (i = 0; i < lCount; i++)
-        {
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xR = 0.0f;
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xG = 0.0f;
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xB = 0.0f;
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xA = 0.0f;
-        }
-    }
-
-    GLI_vSendObjectToLights(GLI_gs_aDEF_p_CurrentListOfLight,
-                            p_stGeo,
-                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID,
-                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS,
-                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIA,
-                            g_lActiveLightCount,
-                            GLI_BIG_GLOBALS);
-    (*(void (__cdecl **)(void *))GLI_DRV_vComputeFogEffect_PTR)(GLI_BIG_GLOBALS);
-
-    if ((GLI_BIG_GLOBALS->lHierachDrawMask & 0x40000) == 0)
-    {
-        lCount = (short)p_stGeo->xNbPoints;
-        for (i = 0; i < lCount; i++)
-        {
-            GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ = GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ
-                                                      - (*(const float *)&GLI_OBJ_K_xMinusEps_bits);
-        }
-    }
-
-    if (GLI_BIG_GLOBALS->lDisplayMenuIsDetected != 0)
-    {
-        lCount = (short)p_stGeo->xNbPoints;
-        for (i = 0; i < lCount; i++)
-        {
-            GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ = GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ
-                                                      - (*(const float *)&GLI_OBJ_K_xM0_9_bits);
-        }
-    }
-
-    GLI_xSendObjectElement(GLI_BIG_GLOBALS);
-    if (GEO_bIsLookAt(p_stGeo))
-    {
-        *(POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix = stSavedMatrix;
-    }
 }
 
 extern float GLI_RD_g_xMagic7244_storage;
@@ -1108,33 +1122,6 @@ unsigned short __cdecl GLI_pc_fn_usClipQuadToScreenRect(void *p_stObj,
 
 static float GLI_pc_xSinusPhaseScale = 1.0f; /* 0x004A0700 */
 
-void __cdecl GLI_pc_fn_vOffsetPointBySinusEffect(float *p_xPoint)
-{
-    float  fVar1;
-    float  fNewX;
-    float  fNewY;
-    float  fIdx;
-    float *pfBase = (float *)GLI_M_a3_lSinEffectBase;
-
-    if (GLI_BIG_GLOBALS->lDisplayMenuIsDetected != 0) {
-        fVar1 = *(float *)&GLI_M_lSinEffectBase;
-    } else {
-        fVar1 = GLI_RD_g_xMagic7244_storage;
-    }
-
-    fIdx = p_xPoint[2] + (p_xPoint[1] + (fVar1 + pfBase[0]));
-    fNewX = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xX
-            + p_xPoint[0];
-    fIdx = p_xPoint[2] + (p_xPoint[0] + fVar1 + pfBase[1]);
-    fNewY = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xY
-            + p_xPoint[1];
-    fIdx = p_xPoint[1] + (p_xPoint[0] + fVar1 + pfBase[2]);
-    p_xPoint[2] = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xZ
-                + p_xPoint[2];
-    p_xPoint[0] = fNewX;
-    p_xPoint[1] = fNewY;
-}
-
 static const float GLI_pc_xNegOneConst = -1.0f;
 
 void __cdecl GLI_pc_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
@@ -1173,6 +1160,14 @@ void __cdecl GLI_pc_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValue
     }
 }
 
+typedef int Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob0,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob1,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob2,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob3,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob4,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob5,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob6,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob7;
 void __cdecl GLI_pc_fn_vSetSinusEffectVertexColors(char *p_stGlobals,
                                                   long   lFirstVertex,
                                                   long   lNbVertices)
@@ -1203,6 +1198,33 @@ void __cdecl GLI_pc_fn_vSetSinusEffectVertexColors(char *p_stGlobals,
         pfVar2 = pfVar2 + 1;
         pfVar1 = pfVar1 + 3;
     }
+}
+
+void __cdecl GLI_pc_fn_vOffsetPointBySinusEffect(float *p_xPoint)
+{
+    float  fVar1;
+    float  fNewX;
+    float  fNewY;
+    float  fIdx;
+    float *pfBase = (float *)GLI_M_a3_lSinEffectBase;
+
+    if (GLI_BIG_GLOBALS->lDisplayMenuIsDetected != 0) {
+        fVar1 = *(float *)&GLI_M_lSinEffectBase;
+    } else {
+        fVar1 = GLI_RD_g_xMagic7244_storage;
+    }
+
+    fIdx = p_xPoint[2] + (p_xPoint[1] + (fVar1 + pfBase[0]));
+    fNewX = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xX
+            + p_xPoint[0];
+    fIdx = p_xPoint[2] + (p_xPoint[0] + fVar1 + pfBase[1]);
+    fNewY = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xY
+            + p_xPoint[1];
+    fIdx = p_xPoint[1] + (p_xPoint[0] + fVar1 + pfBase[2]);
+    p_xPoint[2] = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xZ
+                + p_xPoint[2];
+    p_xPoint[0] = fNewX;
+    p_xPoint[1] = fNewY;
 }
 
 /* 0x0050FBA0 */
@@ -1267,85 +1289,8 @@ void __cdecl GLI_pc_fn_vComputeObjectClipFlags(char *p_stGlobals)
     }
 }
 
-void __cdecl GLI_pc_fn_vTransformObjectVertices(char *p_stGlobals)
-{
-    GLI_tdstCamera   *p_stCam;
-    MTH3D_tdstVector  stI, stJ, stK, stT;
-    float             fVar2, fVar3, fVar5;
-    float             fScaleX, fScaleY;
-    float            *pfVar6;
-    float            *pfVar7;
-    float            *pfVar4;
-
-    p_stCam = ((struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)p_stGlobals)->p_stCurrentCamera;
-    fScaleX = p_stCam->stScale.xX * p_stCam->xScreen;
-    fScaleY = p_stCam->stScale.xY * p_stCam->xScreen;
-    POS_fn_vGetTransformMatrix((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stI, &stJ, &stK);
-    fVar3 = stK.xY; fVar2 = stK.xX; fVar5 = stJ.xX;
-    stJ.xX = stI.xY; stK.xX = stI.xZ; stI.xY = fVar5;
-    stK.xY = stJ.xZ; stI.xZ = fVar2; stJ.xZ = fVar3;
-    POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stT);
-
-    pfVar7 = *(float **)(*(char **)(p_stGlobals + 4));
-    pfVar6 = (float *)(p_stGlobals + 0x2c);
-    pfVar4 = pfVar6 + *(short *)(*(char **)(p_stGlobals + 4) + 0x2c) * 4;
-    for (; pfVar6 < pfVar4; pfVar6 = pfVar6 + 4) {
-        pfVar6[2] = pfVar7[2] * stK.xZ + pfVar7[0] * stK.xX + pfVar7[1] * stK.xY + stT.xZ;
-        pfVar6[0] = pfVar7[2] * stI.xZ + pfVar7[0] * stI.xX + pfVar7[1] * stI.xY + stT.xX;
-        pfVar6[1] = pfVar7[2] * stJ.xZ + pfVar7[0] * stJ.xX + pfVar7[1] * stJ.xY + stT.xY;
-        /* 0x42CFA2 */
-        fVar5 = MTH_fn_fInverseOpt(pfVar6[2]);
-        pfVar6[10000] = pfVar6[0] * fVar5 * fScaleX + p_stCam->stTrans.xX;
-        pfVar6[0x2711] = fVar5 * fScaleY * pfVar6[1] + p_stCam->stTrans.xY;
-        pfVar6[0x2712] = fVar5 * 0.25f;
-        pfVar7 = pfVar7 + 3;
-    }
-}
-
-void __cdecl GLI_pc_fn_vTransformObjectVerticesSinus(char *p_stGlobals)
-{
-    GLI_tdstCamera   *p_stCam;
-    MTH3D_tdstVector  stI, stJ, stK, stT;
-    float             fVar2, fVar3, fVar4;
-    float             fScaleX, fScaleY;
-    float            *pfVar5;
-    float            *pfVar6;
-    float            *pfVar7;
-    float            *pfEnd;
-    float             fZ;
-    float             fRecip;
-
-    p_stCam = ((struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)p_stGlobals)->p_stCurrentCamera;
-    fScaleX = p_stCam->stScale.xX * p_stCam->xScreen;
-    fScaleY = p_stCam->stScale.xY * p_stCam->xScreen;
-    POS_fn_vGetTransformMatrix((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stI, &stJ, &stK);
-    fVar4 = stK.xY; fVar3 = stK.xX; fVar2 = stJ.xX;
-    stJ.xX = stI.xY; stK.xX = stI.xZ; stI.xY = fVar2;
-    stK.xY = stJ.xZ; stJ.xZ = fVar4; stI.xZ = fVar3;
-    POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stT);
-
-    pfVar5 = (float *)(p_stGlobals + 0x2c);
-    pfVar7 = *(float **)(*(char **)(p_stGlobals + 4));
-    pfEnd  = pfVar5 + *(short *)(*(char **)(p_stGlobals + 4) + 0x2c) * 4;
-    if (pfVar5 < pfEnd) {
-        do {
-            pfVar5[0] = pfVar7[2] * stI.xZ + pfVar7[0] * stI.xX + pfVar7[1] * stI.xY + stT.xX;
-            pfVar5[1] = pfVar7[2] * stJ.xZ + pfVar7[0] * stJ.xX + pfVar7[1] * stJ.xY + stT.xY;
-            pfVar5[2] = pfVar7[2] * stK.xZ + pfVar7[0] * stK.xX + pfVar7[1] * stK.xY + stT.xZ;
-            GLI_pc_fn_vOffsetPointBySinusEffect(pfVar5);
-            fZ = pfVar5[2];
-
-            fRecip = MTH_fn_fInverseOpt(fZ);
-            pfVar5[10000] = pfVar5[0] * fRecip * fScaleX + p_stCam->stTrans.xX;
-            pfVar6 = pfVar5 + 4;
-            pfVar7 = pfVar7 + 3;
-            pfVar5[0x2711] = fRecip * fScaleY * pfVar5[1] + p_stCam->stTrans.xY;
-            pfVar5[0x2712] = p_stCam->xNear * fRecip;
-            pfVar5 = pfVar6;
-        } while (pfVar6 < pfEnd);
-    }
-}
-
+typedef int Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob0,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob1;
 void __cdecl GLI_pc_fn_vTransformObjectVerticesClipped(char *p_stGlobals)
 {
     GLI_tdstCamera   *p_stCam;
@@ -1450,5 +1395,84 @@ void __cdecl GLI_pc_fn_vTransformObjectVerticesSinusClipped(char *p_stGlobals)
             pfVar6 = pfVar6 + 4;
             pfVar7 = pfVar7 + 3;
         } while (pfVar5 < pfEnd);
+    }
+}
+
+void __cdecl GLI_pc_fn_vTransformObjectVertices(char *p_stGlobals)
+{
+    GLI_tdstCamera   *p_stCam;
+    MTH3D_tdstVector  stI, stJ, stK, stT;
+    float             fVar2, fVar3, fVar5;
+    float             fScaleX, fScaleY;
+    float            *pfVar6;
+    float            *pfVar7;
+    float            *pfVar4;
+
+    p_stCam = ((struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)p_stGlobals)->p_stCurrentCamera;
+    fScaleX = p_stCam->stScale.xX * p_stCam->xScreen;
+    fScaleY = p_stCam->stScale.xY * p_stCam->xScreen;
+    POS_fn_vGetTransformMatrix((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stI, &stJ, &stK);
+    fVar3 = stK.xY; fVar2 = stK.xX; fVar5 = stJ.xX;
+    stJ.xX = stI.xY; stK.xX = stI.xZ; stI.xY = fVar5;
+    stK.xY = stJ.xZ; stI.xZ = fVar2; stJ.xZ = fVar3;
+    POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stT);
+
+    pfVar7 = *(float **)(*(char **)(p_stGlobals + 4));
+    pfVar6 = (float *)(p_stGlobals + 0x2c);
+    pfVar4 = pfVar6 + *(short *)(*(char **)(p_stGlobals + 4) + 0x2c) * 4;
+    for (; pfVar6 < pfVar4; pfVar6 = pfVar6 + 4) {
+        pfVar6[2] = pfVar7[2] * stK.xZ + pfVar7[0] * stK.xX + pfVar7[1] * stK.xY + stT.xZ;
+        pfVar6[0] = pfVar7[2] * stI.xZ + pfVar7[0] * stI.xX + pfVar7[1] * stI.xY + stT.xX;
+        pfVar6[1] = pfVar7[2] * stJ.xZ + pfVar7[0] * stJ.xX + pfVar7[1] * stJ.xY + stT.xY;
+        /* 0x42CFA2 */
+        fVar5 = MTH_fn_fInverseOpt(pfVar6[2]);
+        pfVar6[10000] = pfVar6[0] * fVar5 * fScaleX + p_stCam->stTrans.xX;
+        pfVar6[0x2711] = fVar5 * fScaleY * pfVar6[1] + p_stCam->stTrans.xY;
+        pfVar6[0x2712] = fVar5 * 0.25f;
+        pfVar7 = pfVar7 + 3;
+    }
+}
+
+void __cdecl GLI_pc_fn_vTransformObjectVerticesSinus(char *p_stGlobals)
+{
+    GLI_tdstCamera   *p_stCam;
+    MTH3D_tdstVector  stI, stJ, stK, stT;
+    float             fVar2, fVar3, fVar4;
+    float             fScaleX, fScaleY;
+    float            *pfVar5;
+    float            *pfVar6;
+    float            *pfVar7;
+    float            *pfEnd;
+    float             fZ;
+    float             fRecip;
+
+    p_stCam = ((struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)p_stGlobals)->p_stCurrentCamera;
+    fScaleX = p_stCam->stScale.xX * p_stCam->xScreen;
+    fScaleY = p_stCam->stScale.xY * p_stCam->xScreen;
+    POS_fn_vGetTransformMatrix((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stI, &stJ, &stK);
+    fVar4 = stK.xY; fVar3 = stK.xX; fVar2 = stJ.xX;
+    stJ.xX = stI.xY; stK.xX = stI.xZ; stI.xY = fVar2;
+    stK.xY = stJ.xZ; stJ.xZ = fVar4; stI.xZ = fVar3;
+    POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)(p_stGlobals + 0x2d344), &stT);
+
+    pfVar5 = (float *)(p_stGlobals + 0x2c);
+    pfVar7 = *(float **)(*(char **)(p_stGlobals + 4));
+    pfEnd  = pfVar5 + *(short *)(*(char **)(p_stGlobals + 4) + 0x2c) * 4;
+    if (pfVar5 < pfEnd) {
+        do {
+            pfVar5[0] = pfVar7[2] * stI.xZ + pfVar7[0] * stI.xX + pfVar7[1] * stI.xY + stT.xX;
+            pfVar5[1] = pfVar7[2] * stJ.xZ + pfVar7[0] * stJ.xX + pfVar7[1] * stJ.xY + stT.xY;
+            pfVar5[2] = pfVar7[2] * stK.xZ + pfVar7[0] * stK.xX + pfVar7[1] * stK.xY + stT.xZ;
+            GLI_pc_fn_vOffsetPointBySinusEffect(pfVar5);
+            fZ = pfVar5[2];
+
+            fRecip = MTH_fn_fInverseOpt(fZ);
+            pfVar5[10000] = pfVar5[0] * fRecip * fScaleX + p_stCam->stTrans.xX;
+            pfVar6 = pfVar5 + 4;
+            pfVar7 = pfVar7 + 3;
+            pfVar5[0x2711] = fRecip * fScaleY * pfVar5[1] + p_stCam->stTrans.xY;
+            pfVar5[0x2712] = p_stCam->xNear * fRecip;
+            pfVar5 = pfVar6;
+        } while (pfVar6 < pfEnd);
     }
 }

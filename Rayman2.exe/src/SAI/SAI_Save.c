@@ -153,7 +153,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
 static unsigned char __cdecl fn_uReadBit(FILE *p_File);
 
 /* 0x0044aaf0 */
-static unsigned char __cdecl fn_ucLoadGameTableValue(SAI_tdxHandleToListEntry hListEntry, FILE *p_File)
+unsigned char __cdecl fn_ucLoadGameTableValue(SAI_tdxHandleToListEntry hListEntry, FILE *p_File)
 {
     unsigned char bReturn = SAI_TRUE;
 

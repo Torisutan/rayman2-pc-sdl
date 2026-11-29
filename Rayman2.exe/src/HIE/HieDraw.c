@@ -89,7 +89,7 @@ struct tdstFogParams_
 };
 
 /* 0x0042b1d0 */
-static void HIE_pc_fn_vRenderLODFrameAtDistance(void *_hVpt, GEO_tdstVisualSet *_hVS, float _xDistance,
+void HIE_pc_fn_vRenderLODFrameAtDistance(void *_hVpt, GEO_tdstVisualSet *_hVS, float _xDistance,
                                                 long _lDrawMask)
 {
     int    iLastIndex;
@@ -118,7 +118,7 @@ static void HIE_pc_fn_vRenderLODFrameAtDistance(void *_hVpt, GEO_tdstVisualSet *
 }
 
 /* 0x0042b230 */
-static void HIE_pc_fn_vRenderLODByCenterDistance(void *_hVpt, GEO_tdstVisualSet *_hVS,
+void HIE_pc_fn_vRenderLODByCenterDistance(void *_hVpt, GEO_tdstVisualSet *_hVS,
                                                  MTH3D_tdstVector *_p_stCenter, long _lDrawMask)
 {
     MTH3D_tdstVector stVector;
@@ -516,7 +516,7 @@ zero_blend:
 }
 
 /* 0x0042af70 */
-static void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
+void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
                                       long _lDrawMask, void *_pFrameTable)
 {
     float aVector[3];
@@ -576,7 +576,7 @@ static void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3
 }
 
 /* 0x0042b0c0 */
-static void HIE_pc_fn_vRenderLODByRadius(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
+void HIE_pc_fn_vRenderLODByRadius(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
                                          float _fRadius, long _lDrawMask)
 {
     float aVector[3];
@@ -802,23 +802,7 @@ extern unsigned char fn_ucGetNumberOfRLIFromCharacter(HIE_tdstSuperObject *hSprO
                                                       unsigned char *p_ucIndex2,
                                                       MTH_tdxReal *p_xPercent);
 
-/* 0x00418920 */
-static void HIE_pc_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj)
-{
-    signed char *pcObj;
-    char         cVar2;
-
-    if (hSprObj != NULL) {
-        pcObj = (signed char *)*(void **)hSprObj->hLinkedObject.p_Void;
-        if (pcObj != NULL) {
-            cVar2 = (char)(pcObj[0x104] + 1);
-            pcObj[0x104] = cVar2;
-            if ((int)cVar2 == (unsigned int)(unsigned char)pcObj[0x103]) {
-                pcObj[0x104] = 0;
-            }
-        }
-    }
-}
+void HIE_pc_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj);
 
 char __cdecl FUN_00418960(void);
 

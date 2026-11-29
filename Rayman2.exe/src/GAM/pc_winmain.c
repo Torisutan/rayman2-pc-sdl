@@ -201,8 +201,6 @@ long          __cdecl GLD_bGiveSpecificAttributesToViewport(
 /* 0x00420a80 */
 extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
 
-#define GAM_pc_g_p2DCamera  (GAM_g_stEngineStructure.p_stFixCamera)
-
 #include "GLD/GLD_Pub.h"
 #define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 
@@ -1504,35 +1502,4 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 
 	GLI_xAdjustCameraToViewport(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,GAM_g_stEngineStructure.p_stFixCamera);
 	GLI_xSetViewportCamera(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,(long)GAM_g_stEngineStructure.p_stFixCamera);
-}
-
-/* 0x004052c0 */
-void __cdecl fn_vCreateFixCamera(void)
-{
-    POS_tdstCompletePosition stCamMatrix;
-    POS_tdstCompletePosition stRotMatrix;
-    MTH3D_tdstVector         stTrans;
-
-    GLI_xCreateCamera((GLI_tdstCamera **)&GAM_pc_g_p2DCamera, 0x67);
-    GLI_xSetCameraAspectAndRatio(GAM_pc_g_p2DCamera, 1.5f, 0.75f);
-    GLI_xSetCameraNearFar(GAM_pc_g_p2DCamera, 0.1f, 1000.0f);
-    GLI_xGetCameraMatrix(GAM_pc_g_p2DCamera, (long *)&stCamMatrix);
-
-    MTH3D_M_vSetVectorElements(&stTrans, 0.0f, 0.0f, 5.0f);
-    POS_fn_vSetTranslationVector(&stCamMatrix, &stTrans);
-    POS_fn_vRotateX(&stCamMatrix, 1.5707964f);
-
-    MTH3D_M_vSetVectorElements(&stRotMatrix.stTranslationVector, 0.0f, 0.0f, 0.0f);
-    MTH3D_M_vSetVectorElements(&stRotMatrix.stRotationMatrix.stCol_0, 1.0f, 0.0f, 0.0f);
-    MTH3D_M_vSetVectorElements(&stRotMatrix.stRotationMatrix.stCol_1, 0.0f, 1.0f, 0.0f);
-    MTH3D_M_vSetVectorElements(&stRotMatrix.stRotationMatrix.stCol_2, 0.0f, 0.0f, 1.0f);
-    MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrix.stCol_0, 1.0f, 0.0f, 0.0f);
-    MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrix.stCol_1, 0.0f, 1.0f, 0.0f);
-    MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrix.stCol_2, 0.0f, 0.0f, 1.0f);
-    stRotMatrix.ulType = POS_C_ulIdentityMatrixFlag;
-    POS_fn_vRotateZ(&stRotMatrix, 3.1415927f);
-
-    POS_fn_vMulMatrixMatrix(&stCamMatrix, &stRotMatrix, &stCamMatrix);
-    POS_fn_vNormalizeMatrix(&stCamMatrix);
-    GLI_xSetCameraMatrix(GAM_pc_g_p2DCamera, (long *)&stCamMatrix);
 }

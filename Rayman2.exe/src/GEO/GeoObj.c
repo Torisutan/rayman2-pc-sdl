@@ -174,7 +174,7 @@ void GEO_xComputeObjectNormals2(GEO_tdstGeometricObject *p_stObj)
 }
 
 /* 0x41c410 */
-static void GEO_xComputeIndexUsedByElements(GEO_tdstGeometricObject *p_stObj)
+void GEO_xComputeIndexUsedByElements(GEO_tdstGeometricObject *p_stObj)
 {
     GEO_tdstElementIndexedTriangles *p_stLocalElement;
     ACP_tdxIndex  xIndex, xTriangleIndex;
@@ -233,7 +233,7 @@ static void GEO_xComputeIndexUsedByElements(GEO_tdstGeometricObject *p_stObj)
 }
 
 /* 0x41c760 */
-static ACP_tdxHandleOfObject GEO_hAllocGeometricObject(
+ACP_tdxHandleOfObject GEO_hAllocGeometricObject(
     ACP_tdxIndex xNbPoints, ACP_tdxIndex xNbElements)
 {
     GEO_tdstGeometricObject *p_stObjectToCreate;
@@ -257,7 +257,7 @@ static ACP_tdxHandleOfObject GEO_hAllocGeometricObject(
 }
 
 /* 0x0041cc80 */
-static ACP_tdxHandleOfObject GEO_hAllocTMPGeometricObject(
+ACP_tdxHandleOfObject GEO_hAllocTMPGeometricObject(
     ACP_tdxIndex xNbPoints, ACP_tdxIndex xNbElements)
 {
     GEO_tdstGeometricObject *p_stObjectToCreate;
@@ -284,7 +284,7 @@ static ACP_tdxHandleOfObject GEO_hAllocTMPGeometricObject(
 }
 
 /* 0x0041ccf0 */
-static void GEO_vInitGeometricObject(
+void GEO_vInitGeometricObject(
     GEO_tdstGeometricObject *p_stObjectToCreate,
     ACP_tdxIndex xNbPoints, ACP_tdxIndex xNbElements)
 {

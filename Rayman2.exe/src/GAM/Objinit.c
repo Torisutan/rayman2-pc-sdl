@@ -75,10 +75,8 @@ extern void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCha
 /* 0x00418A20 */
 extern void __cdecl fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData, unsigned short _wNumberOfElts3d);
 
-unsigned long GAM_pc_g_ulNbFixObject_storage;
-unsigned long GAM_pc_g_a_ulFixObject_storage[21];
-#define GAM_pc_g_ulNbFixObject   GAM_pc_g_ulNbFixObject_storage
-#define GAM_pc_g_a_ulFixObject   GAM_pc_g_a_ulFixObject_storage
+unsigned long GAM_pc_g_ulNbFixObject;        /* 0x004B7300 */
+unsigned long GAM_pc_g_a_ulFixObject[21];    /* 0x004B7304 */
 
 extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
 
@@ -355,7 +353,7 @@ void __cdecl fn_vInitAllObjectsWhenMapJustLoaded(void)
 }
 
 /* 0x00406310 */
-static void fn_vInitAllObjectsWorld(int eObjIniType)
+void fn_vInitAllObjectsWorld(int eObjIniType)
 {
     GAM_p_vInitAllObjectTree(eObjIniType, gp_stDynamicWorld);
     GAM_p_vInitAllObjectTree(eObjIniType, gp_stInactiveDynamicWorld);
@@ -746,27 +744,6 @@ unsigned long __cdecl GAM_pc_fn_ulGetHolderSize8(void)
 unsigned long __cdecl fn_ulSectInfoSizeOf(void);
 
 void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void);
-
-void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void)
-{
-    unsigned long *pulHolder;
-    void *pElement;
-
-    pulHolder = (unsigned long *)fnp_vGameMallocInHLM((unsigned int)fn_ulSectInfoSizeOf());
-    pElement = SECT_fn_hCreateElementLstDNMLights();
-    pulHolder[1] = (unsigned long)pElement;
-    return pulHolder;
-}
-
-ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
-{
-    unsigned char ucIndex;
-
-    for (ucIndex = 0; (unsigned long)ucIndex < GAM_pc_g_ulNbFixObject; ucIndex++)
-        if (GAM_pc_g_a_ulFixObject[ucIndex] == (unsigned long)p_stObject)
-            return 1;
-    return 0;
-}
 #define GAM_g_uw5115d0  GAM_g_uw5115d0_storage
 
 /* 0x0044C440 */

@@ -1707,24 +1707,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
 
 #define eCond_MagnetIsActivated  0x71
 
-/* 0x00488100 */
-AI_tdstNodeInterpret *__cdecl fn_p_stIsMorphing(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
-{
-    unsigned long        eCondId = AI_M_eCondIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    AI_tdstGetSetParam   stValue;
-
-    fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
-
-    p_stTree  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue);
-    *p_lValue = (long)(MOR_fn_bIsChannelMorphed(
-                           p_SuperObjPerso, M_GetSetParam_lValue(&stValue)) & 0xff);
-
-    return p_stTree;
-}
-
 #define eCond_IsNotInCollWithMap              0x72
 #define eCond_IsNotInCollWithProjectile       0x73
 #define eCond_IsNotInCollWithSecondCharacter  0x74
@@ -1882,6 +1864,24 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsSharpnessMax(
 {
     (void)p_SuperObjPerso;
     *p_lValue = 1;
+    return p_stTree;
+}
+
+/* 0x00488100 */
+AI_tdstNodeInterpret *__cdecl fn_p_stIsMorphing(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
+{
+    unsigned long        eCondId = AI_M_eCondIdInterpret(p_stTree - 1);
+    HIE_tdstSuperObject *hNewSuperObjPerso;
+    AI_tdstGetSetParam   stValue;
+
+    fn_vGetUltraOperatorPerso(
+        AI_M_pfn_fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
+
+    p_stTree  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue);
+    *p_lValue = (long)(MOR_fn_bIsChannelMorphed(
+                           p_SuperObjPerso, M_GetSetParam_lValue(&stValue)) & 0xff);
+
     return p_stTree;
 }
 

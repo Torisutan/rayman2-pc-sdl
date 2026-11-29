@@ -28,76 +28,9 @@ void GLI_pc_vTransformPointsByObject(long lCount, float *p_xSrc, float *p_xDst, 
 #include "GLI/GLI_globals.h"
 #include "GLI/mater_st.h"
 
-void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *p_stViewport,
-                               float c[3][3],
-                               float uvs[3][2],
-                               void *pVisualMaterial)
-{
-    GLI_tdstCamera *p_stCam;
-    long lSavedDrawMode;
-    float aSrc[9];
-    float aCam[12];
-    float aProj[12];
-    unsigned long aUv[6];
-
-    p_stCam = ((GLI_tdstSpecificAttributesFor3D *)p_stViewport->p_vSpecificToXD)->p_stCam;
-
-    aSrc[0] = c[0][0];
-    aSrc[1] = c[0][1];
-    aSrc[2] = c[0][2];
-    aSrc[3] = c[1][0];
-    aSrc[4] = c[1][1];
-    aSrc[5] = c[1][2];
-    aSrc[6] = c[2][0];
-    aSrc[7] = c[2][1];
-    aSrc[8] = c[2][2];
-    aUv[0] = *(unsigned long *)&uvs[0][0];
-    aUv[1] = *(unsigned long *)&uvs[0][1];
-    aUv[2] = *(unsigned long *)&uvs[1][0];
-    aUv[3] = *(unsigned long *)&uvs[1][1];
-    aUv[4] = *(unsigned long *)&uvs[2][0];
-    aUv[5] = *(unsigned long *)&uvs[2][1];
-
-    GLI_pc_vTransformPointsByObject(3, aSrc, aCam, &p_stCam->stMatrix);
-    GLI_xSerialProjection(p_stCam, 3, aCam, aProj);
-
-    GLI_BIG_GLOBALS->hCurrentMaterial = (struct GLI_tdstMaterial_ *)pVisualMaterial;
-
-    lSavedDrawMode = GLI_BIG_GLOBALS->lHierachDrawMask;
-    GLI_BIG_GLOBALS->lHierachDrawMask = lSavedDrawMode & 0xFFFFFBF7;
-    GLI_BIG_GLOBALS->lCurrentDrawMask = GLI_BIG_GLOBALS->lHierachDrawMask;
-
-    GLI_vDoMaterialSelection(GLI_BIG_GLOBALS);
-    GLI_DRV_g_vSendSingleTrianglesToClip((struct GLI_tdstAligned2DVector_ *)aProj,
-                                         (struct GLI_tdst2DUVValues_ *)aUv,
-                                         GLI_BIG_GLOBALS);
-
-    GLI_BIG_GLOBALS->lHierachDrawMask = lSavedDrawMode;
-}
-
-void GLI_pc_vTransformPointsByObject(long lCount, float *p_xSrc, float *p_xDst, void *p_stObj)
-{
-    MTH3D_tdstVector stI;
-    MTH3D_tdstVector stJ;
-    MTH3D_tdstVector stK;
-    MTH3D_tdstVector stT;
-    float *p_xDstEnd;
-    float *p_xDstCur;
-
-    POS_fn_vGetTransformMatrix((POS_tdstCompletePosition *)p_stObj, &stI, &stJ, &stK);
-    POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)p_stObj, &stT);
-
-    p_xDstEnd = p_xDst + lCount * 4;
-    p_xDstCur = p_xDst;
-    for (; p_xDstCur < p_xDstEnd; p_xDstCur = p_xDstCur + 4)
-    {
-
-        p_xDstCur[0] = p_xSrc[1] * stJ.xX + p_xSrc[0] * stI.xX + p_xSrc[2] * stK.xX + stT.xX;
-        p_xDstCur[1] = p_xSrc[1] * stJ.xY + p_xSrc[0] * stI.xY + p_xSrc[2] * stK.xY + stT.xY;
-        p_xDstCur[2] = p_xSrc[1] * stJ.xZ + p_xSrc[0] * stI.xZ + p_xSrc[2] * stK.xZ + stT.xZ;
-        p_xSrc = p_xSrc + 3;
-    }
-}
+typedef int u_Draw_GLI_pc_vTransformPointsByObject_knob0,
+	u_Draw_GLI_pc_vTransformPointsByObject_knob1, u_Draw_GLI_pc_vTransformPointsByObject_knob2,
+	u_Draw_GLI_pc_vTransformPointsByObject_knob3;
 
 /* 0x00424860 */
 void __cdecl GLI_xSetMaterialAmbientCoef(void *hMaterial, void *p_stColor);
@@ -180,6 +113,33 @@ extern unsigned char GLI_M_g_bTakeCareOfAnimCoord_storage;  /* 0x4a7274 */
 extern unsigned char GLI_M_g_bOneShotAnim_storage;          /* 0x4a7278 */
 extern float         GLI_M_g_xBaseTimeForAnim_storage;      /* 0x503d60 */
 
+void __cdecl GLI_vDisplayFrame(float *p_stTopLeft,
+                                float *p_stBottomRight,
+                                float  xAlpha,
+                                void  *p_stViewport)
+{
+    float  xSavedAlpha;
+
+    xSavedAlpha = GLI_fn_xGetGlobalAlpha();
+    GLI_vSetGlobalAlpha(xAlpha);
+
+    ((struct GLI_tdstMaterial_ *)GLI_pc_g_hDefaultMaterial)->stAmbient.xB = 0.0f;
+    ((struct GLI_tdstMaterial_ *)GLI_pc_g_hDefaultMaterial)->stAmbient.xG = 0.0f;
+    ((struct GLI_tdstMaterial_ *)GLI_pc_g_hDefaultMaterial)->stAmbient.xR = 0.0f;
+
+    GLI_vDraw2DSpriteWithPercent(
+        p_stViewport,
+        p_stTopLeft[0],     p_stTopLeft[1],
+        p_stBottomRight[0], p_stBottomRight[1],
+        GLI_pc_g_hDefaultMaterial);
+
+    GLI_vSetGlobalAlpha(xSavedAlpha);
+}
+
+typedef int u_Draw_GLI_vDrawWorldPlanarSprite_knob0, u_Draw_GLI_vDrawWorldPlanarSprite_knob1,
+	u_Draw_GLI_vDrawWorldPlanarSprite_knob2, u_Draw_GLI_vDrawWorldPlanarSprite_knob3,
+	u_Draw_GLI_vDrawWorldPlanarSprite_knob4, u_Draw_GLI_vDrawWorldPlanarSprite_knob5,
+	u_Draw_GLI_vDrawWorldPlanarSprite_knob6, u_Draw_GLI_vDrawWorldPlanarSprite_knob7;
 int GLI_vDrawWorldPlanarSprite(MTH3D_tdstVector *pPosition,
                                void *pVisualMaterial,
                                MTH_tdxReal fscaleX,
@@ -322,25 +282,72 @@ int GLI_vDrawWorldOrthoPlanarSprite(MTH3D_tdstVector *pPosition,
     return GLI_M_g_bAnimFinishedFlag_storage;
 }
 
-void __cdecl GLI_vDisplayFrame(float *p_stTopLeft,
-                                float *p_stBottomRight,
-                                float  xAlpha,
-                                void  *p_stViewport)
+void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *p_stViewport,
+                               float c[3][3],
+                               float uvs[3][2],
+                               void *pVisualMaterial)
 {
-    float  xSavedAlpha;
+    GLI_tdstCamera *p_stCam;
+    long lSavedDrawMode;
+    float aSrc[9];
+    float aCam[12];
+    float aProj[12];
+    unsigned long aUv[6];
 
-    xSavedAlpha = GLI_fn_xGetGlobalAlpha();
-    GLI_vSetGlobalAlpha(xAlpha);
+    p_stCam = ((GLI_tdstSpecificAttributesFor3D *)p_stViewport->p_vSpecificToXD)->p_stCam;
 
-    ((struct GLI_tdstMaterial_ *)GLI_pc_g_hDefaultMaterial)->stAmbient.xB = 0.0f;
-    ((struct GLI_tdstMaterial_ *)GLI_pc_g_hDefaultMaterial)->stAmbient.xG = 0.0f;
-    ((struct GLI_tdstMaterial_ *)GLI_pc_g_hDefaultMaterial)->stAmbient.xR = 0.0f;
+    aSrc[0] = c[0][0];
+    aSrc[1] = c[0][1];
+    aSrc[2] = c[0][2];
+    aSrc[3] = c[1][0];
+    aSrc[4] = c[1][1];
+    aSrc[5] = c[1][2];
+    aSrc[6] = c[2][0];
+    aSrc[7] = c[2][1];
+    aSrc[8] = c[2][2];
+    aUv[0] = *(unsigned long *)&uvs[0][0];
+    aUv[1] = *(unsigned long *)&uvs[0][1];
+    aUv[2] = *(unsigned long *)&uvs[1][0];
+    aUv[3] = *(unsigned long *)&uvs[1][1];
+    aUv[4] = *(unsigned long *)&uvs[2][0];
+    aUv[5] = *(unsigned long *)&uvs[2][1];
 
-    GLI_vDraw2DSpriteWithPercent(
-        p_stViewport,
-        p_stTopLeft[0],     p_stTopLeft[1],
-        p_stBottomRight[0], p_stBottomRight[1],
-        GLI_pc_g_hDefaultMaterial);
+    GLI_pc_vTransformPointsByObject(3, aSrc, aCam, &p_stCam->stMatrix);
+    GLI_xSerialProjection(p_stCam, 3, aCam, aProj);
 
-    GLI_vSetGlobalAlpha(xSavedAlpha);
+    GLI_BIG_GLOBALS->hCurrentMaterial = (struct GLI_tdstMaterial_ *)pVisualMaterial;
+
+    lSavedDrawMode = GLI_BIG_GLOBALS->lHierachDrawMask;
+    GLI_BIG_GLOBALS->lHierachDrawMask = lSavedDrawMode & 0xFFFFFBF7;
+    GLI_BIG_GLOBALS->lCurrentDrawMask = GLI_BIG_GLOBALS->lHierachDrawMask;
+
+    GLI_vDoMaterialSelection(GLI_BIG_GLOBALS);
+    GLI_DRV_g_vSendSingleTrianglesToClip((struct GLI_tdstAligned2DVector_ *)aProj,
+                                         (struct GLI_tdst2DUVValues_ *)aUv,
+                                         GLI_BIG_GLOBALS);
+
+    GLI_BIG_GLOBALS->lHierachDrawMask = lSavedDrawMode;
+}
+void GLI_pc_vTransformPointsByObject(long lCount, float *p_xSrc, float *p_xDst, void *p_stObj)
+{
+    MTH3D_tdstVector stI;
+    MTH3D_tdstVector stJ;
+    MTH3D_tdstVector stK;
+    MTH3D_tdstVector stT;
+    float *p_xDstEnd;
+    float *p_xDstCur;
+
+    POS_fn_vGetTransformMatrix((POS_tdstCompletePosition *)p_stObj, &stI, &stJ, &stK);
+    POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)p_stObj, &stT);
+
+    p_xDstEnd = p_xDst + lCount * 4;
+    p_xDstCur = p_xDst;
+    for (; p_xDstCur < p_xDstEnd; p_xDstCur = p_xDstCur + 4)
+    {
+
+        p_xDstCur[0] = p_xSrc[1] * stJ.xX + p_xSrc[0] * stI.xX + p_xSrc[2] * stK.xX + stT.xX;
+        p_xDstCur[1] = p_xSrc[1] * stJ.xY + p_xSrc[0] * stI.xY + p_xSrc[2] * stK.xY + stT.xY;
+        p_xDstCur[2] = p_xSrc[1] * stJ.xZ + p_xSrc[0] * stI.xZ + p_xSrc[2] * stK.xZ + stT.xZ;
+        p_xSrc = p_xSrc + 3;
+    }
 }

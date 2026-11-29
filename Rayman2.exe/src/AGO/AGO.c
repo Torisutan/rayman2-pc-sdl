@@ -66,32 +66,6 @@ MTH_tdxReal AGO_fGetTimeInSeconds(void)
     return (MTH_tdxReal)((float)AGO_g_ulCurrentTimerCount * AGO_C_fSecondsPerTick);
 }
 
-/* 0x00460600 */
-void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt)
-{
-    int i;
-
-    for (i = 0; i < MAX_ICONES; i++)
-    {
-        if ((!GAM_g_bEngineFrozen) || ((i > 14) && (i < 25)))
-            if (AGO_g_TheIcones[i].Transparency > 0)
-            {
-#ifdef RAYMAN2_WIDESCREEN
-                /* HUD (engine not frozen): the icon's group may go to a screen edge */
-                GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyIcone(i));
-#endif /* RAYMAN2_WIDESCREEN */
-                GLI_vSetGlobalAlpha((float)AGO_g_TheIcones[i].Transparency);
-                GLI_vDraw2DSpriteWithPercent(p_stVpt,
-                    AGO_g_TheIcones[i].Coords[0], AGO_g_TheIcones[i].Coords[1],
-                    AGO_g_TheIcones[i].Coords[2], AGO_g_TheIcones[i].Coords[3],
-                    AGO_g_TheIcones[i].Material);
-#ifdef RAYMAN2_WIDESCREEN
-                GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
-#endif /* RAYMAN2_WIDESCREEN */
-            }
-    }
-}
-
 AGO_Part AGO_g_AGO[AGO_MAX_NUMBER_OF_AGOS + 1];   /* 0x004E5800 */
 
 extern float gs_fCoefOfMultiplicationForAnimatedTexture;
@@ -138,7 +112,7 @@ void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVec
 }
 
 /* 0x00460020 */
-static long AGO_ulGetElderOne(void)
+long AGO_ulGetElderOne(void)
 {
 
     unsigned long i;
@@ -199,6 +173,9 @@ static const unsigned long
 #define AGO_C_xInv9   (*(const float *)&AGO_C_xInv9_bits)
 #define AGO_C_xN0_5   (*(const float *)&AGO_C_xN0_5_bits)
 
+typedef int AGO_AGO_vCreatePart_knob0, AGO_AGO_vCreatePart_knob1, AGO_AGO_vCreatePart_knob2,
+	AGO_AGO_vCreatePart_knob3, AGO_AGO_vCreatePart_knob4, AGO_AGO_vCreatePart_knob5,
+	AGO_AGO_vCreatePart_knob6;
 AGO_Part *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPosition,
                           MTH3D_tdstVector *pDirection, MTH_tdxReal TimeLimit,
                           MTH_tdxReal fScaleX, MTH_tdxReal fScaleY,
@@ -339,14 +316,6 @@ void AGO_pc_vRemoveMustDieParts(void)
         pSrc++;
     }
     AGO_g_ulNumberOfAgos -= iRemoved;
-}
-
-/* 0x004610F0 */
-void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul)
-{
-    int i;
-    for (i = 0; i < 3; i++)
-        pfdest[i] = pfdest[i] + pfsrc[i] * mul;
 }
 
 #define AGO_g_bInGameMenu          (*(char *)&GAM_g_bInGameMenu)  /* 0x004B9BC8 */
@@ -610,8 +579,12 @@ static const float AGO_k_f1_25 = 1.25f;
 #define FLOAT_RANGED_RANDOM(mn, mx) \
     ((float)rand() * ((mx) - (mn)) * AGO_C_xRandN - (-(mn)))
 
+void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul);
+
 #define AGO_vVectorMulAdd(pfdest, pfsrc, mul) AGO_vVectorMulAddInternal((MTH_tdxReal *)(pfdest), (MTH_tdxReal *)(pfsrc), (MTH_tdxReal)(mul))
 
+typedef int AGO_AGO_vProcessPart_knob0, AGO_AGO_vProcessPart_knob1, AGO_AGO_vProcessPart_knob2,
+	AGO_AGO_vProcessPart_knob3, AGO_AGO_vProcessPart_knob4;
 void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt)
 {
     AGO_Part *p;
@@ -1188,6 +1161,14 @@ LAB_undo:
         pf[7] = pf[7] - local_38;
         pf[8] = fVar13 - local_34;
     }
+}
+
+/* 0x004610F0 */
+void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul)
+{
+    int i;
+    for (i = 0; i < 3; i++)
+        pfdest[i] = pfdest[i] + pfsrc[i] * mul;
 }
 
 #define AGO_call_vCreatePart AGO_vCreatePart
@@ -2604,6 +2585,82 @@ void AGO_vDisplayLogo(GLD_tdstViewportAttributes *p_stVpt)
     }
 }
 
+void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt);
+
+void __cdecl InitGauges(void)
+{
+    int i;
+    for (i = 0; i < MAX_GAUGES; i++)
+    {
+        AGO_g_TheGauges[i].Transparency = 0;
+        AGO_g_TheGauges[i].Position     = 0;
+    }
+}
+
+void __cdecl InitIcones(void)
+{
+    int i;
+    for (i = 0; i < MAX_ICONES; i++)
+        AGO_g_TheIcones[i].Transparency = 0;
+}
+
+/* 0x00460530 */
+void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num,
+                      void *EmptyMat, void *FullMat)
+{
+    long lIdx;
+
+    lIdx = (long)Num;
+    AGO_g_TheGauges[lIdx].Coords[0] = V1[0];
+    AGO_g_TheGauges[lIdx].Coords[1] = V1[1];
+    AGO_g_TheGauges[lIdx].Coords[2] = V2[0];
+    AGO_g_TheGauges[lIdx].Coords[3] = V2[1];
+    AGO_g_TheGauges[lIdx].EmptyMaterial = EmptyMat;
+    AGO_g_TheGauges[lIdx].FullMaterial = FullMat;
+    AGO_g_TheGauges[lIdx].Position = V1[2];
+    AGO_g_TheGauges[lIdx].Transparency = (long)V2[2];
+}
+
+/* 0x004605A0 */
+void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat)
+{
+    long lIdx;
+
+    lIdx = (long)Num;
+    AGO_g_TheIcones[lIdx].Coords[0] = V1[0];
+    AGO_g_TheIcones[lIdx].Coords[1] = V1[1];
+    AGO_g_TheIcones[lIdx].Coords[2] = V2[0];
+    AGO_g_TheIcones[lIdx].Coords[3] = V2[1];
+    AGO_g_TheIcones[lIdx].Material = Mat;
+    AGO_g_TheIcones[lIdx].Transparency = (long)V2[2];
+}
+
+/* 0x00460600 */
+void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt)
+{
+    int i;
+
+    for (i = 0; i < MAX_ICONES; i++)
+    {
+        if ((!GAM_g_bEngineFrozen) || ((i > 14) && (i < 25)))
+            if (AGO_g_TheIcones[i].Transparency > 0)
+            {
+#ifdef RAYMAN2_WIDESCREEN
+                /* HUD (engine not frozen): the icon's group may go to a screen edge */
+                GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyIcone(i));
+#endif /* RAYMAN2_WIDESCREEN */
+                GLI_vSetGlobalAlpha((float)AGO_g_TheIcones[i].Transparency);
+                GLI_vDraw2DSpriteWithPercent(p_stVpt,
+                    AGO_g_TheIcones[i].Coords[0], AGO_g_TheIcones[i].Coords[1],
+                    AGO_g_TheIcones[i].Coords[2], AGO_g_TheIcones[i].Coords[3],
+                    AGO_g_TheIcones[i].Material);
+#ifdef RAYMAN2_WIDESCREEN
+                GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
+#endif /* RAYMAN2_WIDESCREEN */
+            }
+    }
+}
+
 void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 {
     int i;
@@ -2665,54 +2722,6 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 
     AGO_g_xZValueForSprite = AGO_C_xZOverlay;
     JFFTXT_vAffiche(p_stVpt); /* 0x465C10 */
-}
-
-void __cdecl InitGauges(void)
-{
-    int i;
-    for (i = 0; i < MAX_GAUGES; i++)
-    {
-        AGO_g_TheGauges[i].Transparency = 0;
-        AGO_g_TheGauges[i].Position     = 0;
-    }
-}
-
-void __cdecl InitIcones(void)
-{
-    int i;
-    for (i = 0; i < MAX_ICONES; i++)
-        AGO_g_TheIcones[i].Transparency = 0;
-}
-
-/* 0x00460530 */
-void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num,
-                      void *EmptyMat, void *FullMat)
-{
-    long lIdx;
-
-    lIdx = (long)Num;
-    AGO_g_TheGauges[lIdx].Coords[0] = V1[0];
-    AGO_g_TheGauges[lIdx].Coords[1] = V1[1];
-    AGO_g_TheGauges[lIdx].Coords[2] = V2[0];
-    AGO_g_TheGauges[lIdx].Coords[3] = V2[1];
-    AGO_g_TheGauges[lIdx].EmptyMaterial = EmptyMat;
-    AGO_g_TheGauges[lIdx].FullMaterial = FullMat;
-    AGO_g_TheGauges[lIdx].Position = V1[2];
-    AGO_g_TheGauges[lIdx].Transparency = (long)V2[2];
-}
-
-/* 0x004605A0 */
-void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat)
-{
-    long lIdx;
-
-    lIdx = (long)Num;
-    AGO_g_TheIcones[lIdx].Coords[0] = V1[0];
-    AGO_g_TheIcones[lIdx].Coords[1] = V1[1];
-    AGO_g_TheIcones[lIdx].Coords[2] = V2[0];
-    AGO_g_TheIcones[lIdx].Coords[3] = V2[1];
-    AGO_g_TheIcones[lIdx].Material = Mat;
-    AGO_g_TheIcones[lIdx].Transparency = (long)V2[2];
 }
 
 void __cdecl JFFTXT_vInit(void)
@@ -2838,6 +2847,73 @@ void __cdecl JFFTXT_vModifyCaracter(int StringNumber, int Position, unsigned cha
             p->pString[Position] = newcar;
         }
     }
+}
+
+extern unsigned char GLI_g_aForcedAAAColor_ADDR[3];
+extern unsigned char g_GLI_bForceAAAColor;
+extern void *__cdecl GLI_pGetVisualMaterialForLetter(int c);
+
+void __cdecl JFFTXT_vGetStringExtents(AGO_JFFTXT *p, MTH3D_tdstVector *x1, MTH3D_tdstVector *x2);
+void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, AGO_JFFTXT *p);
+
+void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
+{
+    AGO_JFFTXT *p;
+    int i;
+
+    for (i = 0; i < MAX_JFFTXT; i++)
+    {
+        p = &(AGO_g_JFFTXT[i]);
+
+        if ((p->ucTransparency != 0) && (p->pString != NULL))
+        {
+            if ((i < 15) || (!GAM_g_bEngineFrozen))
+            {
+                if (p->bOther & JFFTXT_FADEIN)
+                {
+                    long trsp;
+                    trsp = MTH_M_xRealToLong(MTH_M_xSub(MTH_M_xLongToReal(p->ucTransparency), MTH_M_xMul(AGO_g_fTimeDifference, MTH_M_xLongToReal(-200))));
+                    if (trsp >= 255)
+                    {
+                        trsp = 255;
+                        p->bOther &= ~JFFTXT_FADEIN;
+                    }
+                    p->ucTransparency = (unsigned char)trsp;
+                }
+                else if (p->bOther & JFFTXT_FADEOUT)
+                {
+                    long trsp;
+                    trsp = MTH_M_xRealToLong(MTH_M_xSub(MTH_M_xLongToReal(p->ucTransparency), MTH_M_xMul(AGO_g_fTimeDifference, MTH_M_xLongToReal(200))));
+                    if (trsp <= 0)
+                    {
+                        trsp = 0;
+                        p->bOther &= ~JFFTXT_FADEOUT;
+                    }
+                    p->ucTransparency = (unsigned char)trsp;
+                }
+
+#ifdef RAYMAN2_WIDESCREEN
+                /* HUD (engine not frozen): the string's group may go to a screen edge */
+                GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyText(i));
+#endif /* RAYMAN2_WIDESCREEN */
+                if (p->bOther & JFFTXT_AUTOFRAME)
+                {
+                    MTH3D_tdstVector x1, x2;
+
+                    JFFTXT_vGetStringExtents(p, &x1, &x2);
+
+                    GLI_vDisplayFrame((float *)&x1, (float *)&x2,
+                        MTH_M_xLongToReal(MTH_M_xRealToLong(MTH_M_xMul(MTH_M_xLongToReal(p->ucTransparency), MTH_M_xConstFloatToReal(0.7f)))),
+                        p_stVpt);
+                }
+                JFFTXT_vDrawString(p_stVpt, p);
+#ifdef RAYMAN2_WIDESCREEN
+                GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
+#endif /* RAYMAN2_WIDESCREEN */
+            }
+        }
+    }
+    g_GLI_bForceAAAColor = 0;
 }
 
 unsigned int __cdecl JFFTXT_toupper(unsigned int c)
@@ -3015,10 +3091,6 @@ void __cdecl JFFTXT_vGetStringExtents(AGO_JFFTXT *p, MTH3D_tdstVector *x1, MTH3D
 #define JFFTXT_pc_YELLOW_R 255
 #define JFFTXT_pc_YELLOW_G 255
 #define JFFTXT_pc_YELLOW_B 120
-
-extern unsigned char GLI_g_aForcedAAAColor_ADDR[3];
-extern unsigned char g_GLI_bForceAAAColor;
-extern void *__cdecl GLI_pGetVisualMaterialForLetter(int c);
 
 void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, AGO_JFFTXT *p)
 {
@@ -3357,66 +3429,6 @@ void AGO_vDisplayTriangles(GLD_tdstViewportAttributes *p_stVpt)
             i++;
         }
     }
-}
-
-void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
-{
-    AGO_JFFTXT *p;
-    int i;
-
-    for (i = 0; i < MAX_JFFTXT; i++)
-    {
-        p = &(AGO_g_JFFTXT[i]);
-
-        if ((p->ucTransparency != 0) && (p->pString != NULL))
-        {
-            if ((i < 15) || (!GAM_g_bEngineFrozen))
-            {
-                if (p->bOther & JFFTXT_FADEIN)
-                {
-                    long trsp;
-                    trsp = MTH_M_xRealToLong(MTH_M_xSub(MTH_M_xLongToReal(p->ucTransparency), MTH_M_xMul(AGO_g_fTimeDifference, MTH_M_xLongToReal(-200))));
-                    if (trsp >= 255)
-                    {
-                        trsp = 255;
-                        p->bOther &= ~JFFTXT_FADEIN;
-                    }
-                    p->ucTransparency = (unsigned char)trsp;
-                }
-                else if (p->bOther & JFFTXT_FADEOUT)
-                {
-                    long trsp;
-                    trsp = MTH_M_xRealToLong(MTH_M_xSub(MTH_M_xLongToReal(p->ucTransparency), MTH_M_xMul(AGO_g_fTimeDifference, MTH_M_xLongToReal(200))));
-                    if (trsp <= 0)
-                    {
-                        trsp = 0;
-                        p->bOther &= ~JFFTXT_FADEOUT;
-                    }
-                    p->ucTransparency = (unsigned char)trsp;
-                }
-
-#ifdef RAYMAN2_WIDESCREEN
-                /* HUD (engine not frozen): the string's group may go to a screen edge */
-                GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyText(i));
-#endif /* RAYMAN2_WIDESCREEN */
-                if (p->bOther & JFFTXT_AUTOFRAME)
-                {
-                    MTH3D_tdstVector x1, x2;
-
-                    JFFTXT_vGetStringExtents(p, &x1, &x2);
-
-                    GLI_vDisplayFrame((float *)&x1, (float *)&x2,
-                        MTH_M_xLongToReal(MTH_M_xRealToLong(MTH_M_xMul(MTH_M_xLongToReal(p->ucTransparency), MTH_M_xConstFloatToReal(0.7f)))),
-                        p_stVpt);
-                }
-                JFFTXT_vDrawString(p_stVpt, p);
-#ifdef RAYMAN2_WIDESCREEN
-                GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
-#endif /* RAYMAN2_WIDESCREEN */
-            }
-        }
-    }
-    g_GLI_bForceAAAColor = 0;
 }
 
 void __cdecl AGO_vInit(void)

@@ -471,133 +471,133 @@
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vKillSupervisaterDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vSetSupervisaterActiveDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vRefreshSupervisaterDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vDesInitRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vDesInitMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vReleaseDriverMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vRestoreDriverMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vSynchroMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vDesInitCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vReleaseDriverCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vRestoreDriverCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vSynchroCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vDesInitSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vReleaseDriverSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vRestoreDriverSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vForceReleaseDriverSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vForceRestoreDriverSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vSetupTargetSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403290",
 "name": "SND_pc_fn_vSynchroSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1,
 "verdict": "EXACT"
 },
@@ -618,7 +618,7 @@
 {
 "addr": "0x004033C0",
 "name": "GAM_pc_fn_vCheckMemoryCanary",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/GAM_engine.c",
 "len": 99,
 "verdict": "EXACT"
 },
@@ -863,7 +863,7 @@
 {
 "addr": "0x004052C0",
 "name": "fn_vCreateFixCamera",
-"src": "src/GAM/pc_winmain.c",
+"src": "src/GAM/Basic.c",
 "len": 406,
 "verdict": "EXACT"
 },
@@ -1129,7 +1129,7 @@
 {
 "addr": "0x004077C0",
 "name": "GAM_fn_vSetGameMemoryInFix",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/ZeMem.c",
 "len": 8,
 "verdict": "EXACT"
 },
@@ -1143,7 +1143,7 @@
 {
 "addr": "0x004077E0",
 "name": "fnp_vGameMallocInHLM",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/ZeMem.c",
 "len": 212,
 "verdict": "EXACT"
 },
@@ -1205,7 +1205,7 @@
 },
 {
 "addr": "0x00407B20",
-"name": "GAM_pc_fn_vSetLoadFileName",
+"name": "fn_vSetDefaultGameOptionsFileName",
 "src": "src/GAM/GamOpt.c",
 "len": 41,
 "verdict": "EXACT"
@@ -1233,7 +1233,7 @@
 },
 {
 "addr": "0x00407E50",
-"name": "GAM_pc_fn_bLoadSaveStateFromLoadFile",
+"name": "fn_bLoadDefaultGameOptions",
 "src": "src/GAM/GamOpt.c",
 "len": 14,
 "verdict": "EXACT"
@@ -1297,28 +1297,28 @@
 {
 "addr": "0x004084E0",
 "name": "fn_vValidateAllOption",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamOpt.c",
 "len": 45,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00408510",
 "name": "fn_vChangeDetailsValue",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamOpt.c",
 "len": 10,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00408520",
 "name": "fn_vChangeMusicVolumeValue",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamOpt.c",
 "len": 35,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00408550",
 "name": "fn_vChangeFxVolumeValue",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamOpt.c",
 "len": 35,
 "verdict": "EXACT"
 },
@@ -1663,7 +1663,7 @@
 "name": "fn_vSendBackGroundColor",
 "src": "src/GAM/GameEng.c",
 "len": 151,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040ADA0",
@@ -2013,7 +2013,7 @@
 "name": "fn_bIsThisZdeInClashWithCharacterZdeOfTypes",
 "src": "src/GAM/ZdxStuff.c",
 "len": 743,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040D290",
@@ -2062,7 +2062,7 @@
 "name": "fn_bIsCharacterTWODetectedByCharacterOne",
 "src": "src/GAM/ZdxStuff.c",
 "len": 352,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040D940",
@@ -2361,133 +2361,133 @@
 {
 "addr": "0x00410360",
 "name": "fn_bPlayerSaveGameAll",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamSave.c",
 "len": 56,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004103A0",
 "name": "fn_bLevelSaveGameAll",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamSave.c",
 "len": 71,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004103F0",
 "name": "fn_bPlayerSaveGameGeneral",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamSave.c",
 "len": 14,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410400",
 "name": "fn_bLevelSaveGameItSelf",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamSave.c",
 "len": 14,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410410",
 "name": "fn_bLoadPlayerSaveGameAfterLoadLevel",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamSave.c",
 "len": 56,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410450",
 "name": "fn_bLoadLevelSaveGameAfterLoadLevel",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/GamSave.c",
 "len": 71,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004104A0",
 "name": "GAM_pc_fn_bDeleteSaveSlot",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/GamSave.c",
 "len": 106,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410510",
 "name": "GAM_pc_fn_bCopyDirectoryTree",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 398,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x004106A0",
 "name": "GAM_pc_fn_bDeleteDirectoryTree",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 450,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00410870",
 "name": "fn_bSaveGameInSlot",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 262,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00410980",
 "name": "GAM_pc_fn_bBuildSaveSlotPath",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 123,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410A00",
 "name": "GAM_pc_fn_ucUpdateSaveSlotList",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 117,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410A80",
 "name": "GAM_pc_fn_ucSortSaveSlotsByDate",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 430,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00410C50",
 "name": "GAM_pc_fn_lCompareSaveSlotDates",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 340,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410DB0",
 "name": "GAM_pc_fn_szFormatSaveSlotDate",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 245,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00410EC0",
 "name": "GAM_pc_fn_ucIsSaveSlotPathValid",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 86,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410F20",
 "name": "fn_bLoadGameFromSlot",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 203,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00410FF0",
 "name": "GAM_pc_fn_ucErasePrepSaveSlot",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 237,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004110E0",
 "name": "GAM_pc_fn_ulEraseSaveSlotDir",
-"src": "src/GAM/GamOpt.c",
+"src": "src/GAM/GamSave.c",
 "len": 161,
 "verdict": "MISMATCH"
 },
@@ -2746,7 +2746,7 @@
 {
 "addr": "0x00412330",
 "name": "GAM_pc_fn_p_stAllocLinkedHolder",
-"src": "src/GAM/Objinit.c",
+"src": "src/GAM/Actions/SectInfo.c",
 "len": 29,
 "verdict": "EXACT"
 },
@@ -2760,7 +2760,7 @@
 {
 "addr": "0x004123D0",
 "name": "fn_bIsInFix",
-"src": "src/GAM/Objinit.c",
+"src": "src/GAM/Actions/SectInfo.c",
 "len": 59,
 "verdict": "EXACT"
 },
@@ -4811,7 +4811,7 @@
 {
 "addr": "0x00418920",
 "name": "HIE_pc_fn_vStepWrappingCounter",
-"src": "src/HIE/HieDraw.c",
+"src": "src/GAM/Actions/3dData.c",
 "len": 54,
 "verdict": "EXACT"
 },
@@ -5378,7 +5378,7 @@
 {
 "addr": "0x0041BC60",
 "name": "GEO_xSelectMemoryChannel",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GEO/GeoMem.c",
 "len": 79,
 "verdict": "EXACT"
 },
@@ -6588,64 +6588,64 @@
 },
 {
 "addr": "0x00423AB0",
-"name": "FUN_00423ab0",
-"src": "src/GLI/RasterDefaults.c",
+"name": "GLI_vInitWaterplaneModule",
+"src": "src/GLI/WatrPlan.c",
 "len": 298,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00423C00",
 "name": "GLI_fn_SinusEffect_vSetState",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 10,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423C10",
 "name": "GLI_fn_SinusEffect_vGetState",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423C20",
 "name": "GLI_fn_SinusEffect_vSetFlag",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 10,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423C30",
 "name": "GLI_fn_SinusEffect_vGetFlag",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423C40",
 "name": "GLI_fn_SinusEffect_cIsSecondViewportAffected",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 11,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423C50",
 "name": "GLI_fn_SinusEffect_vSetFreq",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 30,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423C70",
 "name": "GLI_fn_SinusEffect_vSetAmplitude",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 30,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423C90",
-"name": "GLI_pc_fn_vUpdateCosPhase",
-"src": "src/GLI/RasterDefaults.c",
+"name": "GLI_vUpdateEffectData",
+"src": "src/GLI/WatrPlan.c",
 "len": 101,
 "verdict": "EXACT"
 },
@@ -6666,35 +6666,35 @@
 {
 "addr": "0x00423E60",
 "name": "GLI_vSetSinusEffectOnRLIAmp",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 30,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423E80",
 "name": "GLI_vSetSinusEffectOnRLIBase",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 30,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423EA0",
 "name": "GLI_vSetSinEffetBase",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 10,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423EB0",
 "name": "GLI_vSaveSinusContext",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 171,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00423F60",
 "name": "GLI_vRestoreSinusContext",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/WatrPlan.c",
 "len": 171,
 "verdict": "EXACT"
 },
@@ -7499,7 +7499,7 @@
 {
 "addr": "0x00428F00",
 "name": "GLI_vInitLensFlare",
-"src": "src/GLI/Init_Gli_helpers.c",
+"src": "src/GLI/misc_trivial.c",
 "len": 11,
 "verdict": "EXACT"
 },
@@ -7618,7 +7618,7 @@
 {
 "addr": "0x0042A980",
 "name": "FUN_0042a980",
-"src": "src/GLI/misc_trivial.c",
+"src": "src/GLI/Object.c",
 "len": 10,
 "verdict": "EXACT"
 },
@@ -7886,7 +7886,7 @@
 "name": "GLI_pc_fn_vTrackMaxTextureBytes",
 "src": "src/GLI/cluster3_texture_table.c",
 "len": 87,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0042C780",
@@ -9209,7 +9209,7 @@
 "name": "MEC_fn_vDeleteHangingObstacle",
 "src": "src/MEC/MECTools.c",
 "len": 373,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00437970",
@@ -11195,14 +11195,14 @@
 {
 "addr": "0x0044D410",
 "name": "FUN_0044d410",
-"src": "src/GAM/GAM_init.c",
+"src": "src/MMG/SNA_reloc.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044D420",
 "name": "FUN_0044d420",
-"src": "src/GAM/GAM_init.c",
+"src": "src/MMG/SNA_reloc.c",
 "len": 8,
 "verdict": "EXACT"
 },
@@ -11300,161 +11300,161 @@
 {
 "addr": "0x0044F4D0",
 "name": "FUN_0044f4d0",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 10,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F4E0",
 "name": "FUN_0044f4e0",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F4F0",
 "name": "FUN_0044f4f0",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F500",
 "name": "FUN_0044f500",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 10,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F510",
 "name": "GAM_pc_fn_vCloseExternalCtrlFile",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 23,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F530",
 "name": "GAM_pc_fn_vOpenDsbFile",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 817,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F870",
 "name": "FUN_0044f870",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 51,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F8B0",
 "name": "GAM_pc_fn_vReadExternalCtrlDwordInto",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 23,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F8D0",
 "name": "GAM_pc_fn_ulReadExternalCtrlDword",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F8F0",
 "name": "GAM_pc_fn_vReadExternalCtrlLengthPrefixedBytes",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 56,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F930",
 "name": "GAM_pc_fn_vReadExternalCtrlBytes",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 26,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F950",
 "name": "GAM_pc_fn_ulReadExternalCtrlCmd",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 68,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044F9A0",
 "name": "GAM_pc_fn_vReadExternalCtrlLevelNames",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 220,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044FA80",
 "name": "GAM_pc_fn_vReadExternalCtrlRandomTable",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 218,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0044FB60",
 "name": "GAM_pc_fn_vReadExternalCtrlDirectories",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 1172,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00450000",
 "name": "GAM_pc_fn_vReadExternalCtrlCommands",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 560,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00450230",
 "name": "GAM_pc_fn_vReadExternalCtrlProgressUi",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 592,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00450480",
 "name": "GAM_pc_fn_vReadExternalCtrlOpenDataFiles",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 340,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004505E0",
 "name": "GAM_pc_fn_vReadExternalCtrlFileAndGldOptions",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 195,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004506B0",
 "name": "GAM_pc_fn_vReadExternalCtrlInputDevices",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 252,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004507B0",
 "name": "GAM_pc_fn_vLoadExternalCtrlSoundBanks",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 146,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00450850",
 "name": "GAM_pc_fn_vReadExternalCtrlAlwaysMaxAndBanks",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 76,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004508A0",
 "name": "GAM_pc_fn_vProcessExternalCtrlCmds",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_external_ctrl.c",
 "len": 321,
 "verdict": "MISMATCH"
 },
@@ -12525,112 +12525,112 @@
 {
 "addr": "0x00454F10",
 "name": "SND_fn_bCanFreeDataMPEG@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bNop0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bIsSupervisaterActiveDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_pstGetSelectedResourceDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bDoesSupervisaterSelectResourceDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bTestInitMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bCanFreeDataMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bTestInitCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bGetStereoSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bGetReverseStereoSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bTestInitSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bCanFreeDataSampleDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_bCanSetupTargetSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_lGetNbVoiceOptimumSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_lGetNbVoiceWishedSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F30",
 "name": "SND_pc_fn_eGetMainFormatSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
@@ -12686,364 +12686,364 @@
 {
 "addr": "0x00454F40",
 "name": "SND_fn_lPlaySxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 49,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F80",
 "name": "SND_pc_fn_lPlayMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F80",
 "name": "SND_pc_fn_lPlayTransitionMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F80",
 "name": "SND_pc_fn_lPlayCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F80",
 "name": "SND_pc_fn_lPlaySxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F80",
 "name": "SND_pc_fn_lPlayTransitionExSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454F90",
 "name": "SND_fn_bSetParamSxd@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bTestFormatRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_lCreateBufferRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bLoadResScriptMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetParamMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetParamTransitionMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetNextTransitionMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bDoTransitionWithFadeMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bLoadResScriptCdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetParamCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetResourceStaticVolumeCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetResourceStaticVolumeMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetParamSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_lPushBufferExSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bLoadResScriptSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetParamTransitionSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetNextTransitionSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bDoTransitionWithFadeSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FC0",
 "name": "SND_pc_fn_bSetResourceStaticVolumeSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FD0",
 "name": "SND_fn_bTestIsPlayingSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bIsBufferFullDuplexRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bStartRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bIsWorkingRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bManageMsgForRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_iInitRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bIsResLoadedMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bTestIsPlayingMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_iInitMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_rGetPosMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_rGetLengthMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bTestIsPlayingCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_iInitCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_rGetPosCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_rGetLengthCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bTestIsPlayingSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_iInitSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_lCreateMicroSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_pvGetPtrBufferSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_lGetPosBufferExSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_bIsResLoadedSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_rGetPosSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_rGetLengthSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00454FF0",
 "name": "SND_pc_fn_rGetPosBufferSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455000",
 "name": "SND_fn_vStopSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455020",
 "name": "SND_fn_vPauseSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455040",
 "name": "SND_fn_vResumeSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
@@ -13057,1127 +13057,1127 @@
 {
 "addr": "0x00455060",
 "name": "SND_pc_fn_ucGetInstantVuMeterRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455060",
 "name": "SND_pc_fn_ucGetSoundVolumeSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455070",
 "name": "SND_fn_vSetStereoSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455090",
 "name": "SND_fn_bGetStereoSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004550B0",
 "name": "SND_fn_iInitSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004550D0",
 "name": "SND_fn_vDesInitSxd@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004550F0",
 "name": "SND_fn_vSetEffectSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455110",
 "name": "SND_fn_vSetDopplerFactorSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455130",
 "name": "SND_fn_lCreateMicroSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455150",
 "name": "SND_fn_vSetMicroParamSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vKillEventToObjectDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vSetPosObjectDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vSetPosMicroDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vSetVolumeLineDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vSetParVoiceSampleDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vInitListesSxdVirtualDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vSetMicroParamSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vSetParamBufferSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vGetTargetLabelSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vParam3Dto2DDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455180",
 "name": "SND_pc_fn_vSetNbVoiceWishedSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455190",
 "name": "SND_fn_vDestroyMicroSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004551B0",
 "name": "SND_fn_vSynchroSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004551D0",
 "name": "SND_pc_fn_lCreateNewBufferSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004551E0",
 "name": "SND_pc_fn_lCreateNewBufferExSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 6,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004551F0",
 "name": "SND_pc_fn_vAddVoiceSampleDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004551F0",
 "name": "SND_pc_fn_vConvertResDiskToMemSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455200",
 "name": "SND_fn_bLoadResBinarySxd@12",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 39,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455230",
 "name": "SND_pc_fn_lPushBufferToRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455230",
 "name": "SND_pc_fn_bLoadResBinaryMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455230",
 "name": "SND_pc_fn_bDoTransitionWithFadeMidi2Default",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455230",
 "name": "SND_pc_fn_bLoadResBinaryCdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455230",
 "name": "SND_pc_fn_bLoadResBinarySxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455230",
 "name": "SND_pc_fn_bDoTransitionWithFadeSxd2Default",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455240",
 "name": "SND_fn_vUnLoadResSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455260",
 "name": "SND_fn_rGetPosSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455280",
 "name": "SND_fn_lPlayTransitionExSxd@20",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 49,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004552C0",
 "name": "SND_fn_bSetParamTransitionSxd@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004552F0",
 "name": "SND_fn_bSetNextTransitionSxd@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455320",
 "name": "SND_fn_bDoTransitionWithFadeSxd@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455350",
 "name": "SND_fn_bDoTransitionWithFadeSxd2@12",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 39,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455380",
 "name": "SND_fn_vStopTransitionSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004553A0",
 "name": "SND_fn_vPauseTransitionSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004553C0",
 "name": "SND_fn_vResumeTransitionSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004553E0",
 "name": "SND_fn_vReleaseDriverSxd@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455400",
 "name": "SND_fn_vRestoreDriverSxd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455420",
 "name": "SND_fn_bCanFreeDataSample@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455440",
 "name": "SND_fn_vSetDefaultRollOffSxd@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455460",
 "name": "SND_pc_fn_bCheckVersionResourceCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455460",
 "name": "SND_pc_fn_bCheckVersionResourceMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455460",
 "name": "SND_pc_fn_bCheckVersionResourceSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455470",
 "name": "SND_fn_bSetResourceStaticVolumeSxd@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004554A0",
 "name": "SND_fn_iInitRecord@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004554C0",
 "name": "SND_fn_vDesInitRecord@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004554E0",
 "name": "SND_fn_bLoadResBinaryMidi@12",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 39,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455510",
 "name": "SND_fn_bSetParamMidi@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455540",
 "name": "SND_fn_bTestIsPlayingMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455560",
 "name": "SND_fn_iInitMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455580",
 "name": "SND_fn_lPlayMidi",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 49,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004555C0",
 "name": "SND_pc_fn_lPlayMidiWithFadeDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004555D0",
 "name": "SND_fn_vDesInitMidi@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004555F0",
 "name": "SND_fn_vPauseMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455610",
 "name": "SND_fn_vResumeMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455630",
 "name": "SND_fn_vStopMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455650",
 "name": "SND_fn_vUnLoadResMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455670",
 "name": "SND_fn_vReleaseDriverMidi",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455690",
 "name": "SND_fn_vRestoreDriverMidi",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004556B0",
 "name": "SND_fn_rGetPosMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004556D0",
 "name": "SND_fn_vSynchroMidi",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004556F0",
 "name": "SND_fn_lPlayTransitionMidi@20",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 49,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455730",
 "name": "SND_fn_bSetParamTransitionMidi@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455760",
 "name": "SND_fn_bSetNextTransitionMidi@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455790",
 "name": "SND_fn_vStopTransitionMidi@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004557B0",
 "name": "SND_fn_vResumeTransitionMidi",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004557D0",
 "name": "SND_fn_vPauseTransitionMidi",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004557F0",
 "name": "SND_fn_bDoTransitionWithFadeMidi@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455820",
 "name": "SND_fn_bDoTransitionWithFadeMidi2@12",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 39,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455850",
 "name": "SND_fn_bCanFreeDataMidi@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455870",
 "name": "SND_fn_bSetResourceStaticVolumeMidi@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004558A0",
 "name": "SND_fn_bLoadResBinaryCd@12",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 39,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004558D0",
 "name": "SND_fn_bSetParamCD@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455900",
 "name": "SND_fn_bTestIsPlayingCD@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455920",
 "name": "SND_fn_iInitCD@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455940",
 "name": "SND_pc_fn_lPlayCD",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 49,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455980",
 "name": "SND_fn_vDesInitCD@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004559A0",
 "name": "SND_fn_vPauseCD@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004559C0",
 "name": "SND_fn_vResumeCD@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004559E0",
 "name": "SND_fn_vStopCD@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455A00",
 "name": "SND_fn_vReleaseDriverCD@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455A20",
 "name": "SND_fn_vRestoreDriverCD",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455A40",
 "name": "SND_fn_rGetPosCD@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455A60",
 "name": "SND_fn_vSynchroCD",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455A80",
 "name": "SND_fn_bSetResourceStaticVolumeCD@8",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455AB0",
 "name": "SND_fn_vLaunchSupervisater@4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455AD0",
 "name": "SND_fn_vKillSupervisater@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455AF0",
 "name": "SND_fn_vSetSupervisaterActive@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455B10",
 "name": "SND_fn_vAddEventToObject",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 44,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455B40",
 "name": "SND_pc_fn_vAddEventToObjectDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455B50",
 "name": "SND_fn_vKillEventToObject",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455B80",
 "name": "SND_fn_vSetPosObject",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455BB0",
 "name": "SND_fn_vAddMicro",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455BD0",
 "name": "SND_fn_vKillMicro",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455BF0",
 "name": "SND_fn_vSetPosMicro",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455C20",
 "name": "SND_fn_vAddHistoric",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 49,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455C60",
 "name": "SND_pc_fn_vAddHistoricDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455C70",
 "name": "SND_fn_vKillVolumeLine",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455C90",
 "name": "SND_fn_vAddVolumeLine",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CB0",
 "name": "SND_fn_vSetVolumeLine",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 34,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vNopStd4",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vLaunchSupervisaterDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetProjectTitleForSuperVisaterDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vAddMicroDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vKillMicroDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vKillVolumeLineDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vAddVolumeLineDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vLoadBankDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vUnLoadBankDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vDelVoiceSampleDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vPauseVoiceSampleDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vResumeVoiceSampleDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetProcessTimeSampleDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vRajListesSxdVirtual2Default",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vStopRecordDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vPauseMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vResumeMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vRemoveCallbackMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vStopMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vUnLoadResMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vStopTransitionMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vResumeTransitionMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vPauseTransitionMidiDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vPauseCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vRemoveCallbackCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vResumeCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vStopCDDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vRemoveCallbackSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vStopSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vPauseSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vResumeSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetSoundVolumeSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetStereoSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetReverseStereoSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetDopplerFactorSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetEffectSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vDestroyMicroSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vDeleteBufferSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vPauseBufferSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vResumeBufferSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vUnLoadResSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vStopTransitionSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vPauseTransitionSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vResumeTransitionSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CE0",
 "name": "SND_pc_fn_vSetDefaultRollOffSxdDefault",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 3,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455CF0",
 "name": "SND_fn_bCanFreeDataADPCM@0",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 21,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455D10",
 "name": "SND_pc_fn_pfnGetDriverProc",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 109,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455D80",
 "name": "SND_pc_fn_vLoadCanFreeDataMPEG",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 61,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00455DC0",
 "name": "SND_pc_fn_vLoadSxdProcs",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 2361,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00456700",
 "name": "SND_pc_fn_vLoadRecordProcs",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 437,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004568C0",
 "name": "SND_pc_fn_vLoadMidiCdProcs",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1916,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00457040",
 "name": "SND_pc_fn_vLoadDbgProcs",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 1066,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00457470",
 "name": "SND_pc_fn_vLoadCanFreeDataADPCM",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/snddll.c",
 "len": 61,
 "verdict": "EXACT"
 },
@@ -14674,42 +14674,42 @@
 {
 "addr": "0x004588B0",
 "name": "SND_pc_fn_hLoadDriverDll",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_drivers.c",
 "len": 681,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00458B60",
 "name": "SND_pc_fn_vLoadSxdDistances",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_drivers.c",
 "len": 326,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00458CB0",
 "name": "SND_pc_fn_vLoadDriversFromIni",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_drivers.c",
 "len": 1700,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00459360",
 "name": "SND_pc_fn_vFreeDriverDlls",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_drivers.c",
 "len": 81,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004593C0",
 "name": "SND_fn_bGetOptions",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_drivers.c",
 "len": 119,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00459440",
 "name": "SND_fn_vSetOptions",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_drivers.c",
 "len": 29,
 "verdict": "EXACT"
 },
@@ -14996,7 +14996,7 @@
 {
 "addr": "0x0045A4F0",
 "name": "SND_pc_fn_iSetNodeByteStd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndrndom.c",
 "len": 19,
 "verdict": "EXACT"
 },
@@ -15262,42 +15262,42 @@
 {
 "addr": "0x0045B430",
 "name": "SND_pc_fn_vProbeCpu",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_cputest.c",
 "len": 96,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0045B490",
 "name": "SND_fn_bTestSnd_Pentium",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_cputest.c",
 "len": 29,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0045B4B0",
 "name": "SND_fn_bTestSnd_MMX",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_cputest.c",
 "len": 52,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0045B4F0",
 "name": "SND_fn_bTestSnd_WinMM",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_cputest.c",
 "len": 203,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0045B5C0",
 "name": "SND_fn_bTestSnd_Win32",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_cputest.c",
 "len": 58,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0045B600",
 "name": "SND_fn_bTestSnd_WinNT",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/pc_cputest.c",
 "len": 57,
 "verdict": "EXACT"
 },
@@ -21947,7 +21947,7 @@
 {
 "addr": "0x00492860",
 "name": "FUN_00492860",
-"src": "src/GAM/GAM_init.c",
+"src": "src/FIL/File.c",
 "len": 87,
 "verdict": "EXACT"
 },
@@ -21961,7 +21961,7 @@
 {
 "addr": "0x004928D0",
 "name": "FUN_004928d0",
-"src": "src/GAM/GAM_init.c",
+"src": "src/FIL/File.c",
 "len": 27,
 "verdict": "EXACT"
 },
@@ -22689,63 +22689,63 @@
 {
 "addr": "0x00497470",
 "name": "SND_fn_vInitMallocSnd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 196,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00497540",
 "name": "SND_fn_vDesInitMallocSnd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 113,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004975C0",
 "name": "SND_fn_pvMallocSnd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 148,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00497660",
 "name": "SND_fn_pvMallocSndEx",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 158,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00497700",
 "name": "SND_fn_pvReAllocSnd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 150,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004977A0",
 "name": "SND_fn_pvReAllocSndEx",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 162,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00497850",
 "name": "SND_fn_vFreeSnd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 146,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004978F0",
 "name": "SND_fn_vFreeSndEx",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 159,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00497990",
 "name": "SND_fn_vResizeMemoryBlockSnd",
-"src": "src/SND/sound3d.c",
+"src": "src/SND/sndmem.c",
 "len": 48,
 "verdict": "EXACT"
 },

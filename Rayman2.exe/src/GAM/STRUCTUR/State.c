@@ -1,5 +1,18 @@
 #include "GAM/STRUCTUR/State.h"
 
+tdxHandleToState __cdecl fn_hGetTargetStateInTransition(tdxHandleToTransition h_Transition);
+
+unsigned char __cdecl fn_ucGetLinkingTypeInTransition(tdxHandleToTransition h_Transition)
+{
+    return (h_Transition->ucLinkingType);
+}
+
+void __cdecl fn_vSetLinkingTypeInTransition(tdxHandleToTransition h_Transition,
+                                            unsigned char ucLinkingType)
+{
+    h_Transition->ucLinkingType = ucLinkingType;
+}
+
 tdxHandleToState __cdecl fn_hGetStateToGoInTransition(tdxHandleToTransition h_Transition)
 {
     return (h_Transition->h_StateToGo);
@@ -26,8 +39,6 @@ unsigned char __cdecl fn_ucGetStateCustomBits(tdxHandleToState h_State)
 {
     return (h_State->ucCustomBits);
 }
-
-tdxHandleToState __cdecl fn_hGetTargetStateInTransition(tdxHandleToTransition h_Transition);
 
 /* 0x004199B0 */
 tdxHandleToTransition __cdecl fn_hIfExistTransitionalWithTargetState(
@@ -59,17 +70,6 @@ long __cdecl fn_hIfExistProhibitedState(tdxHandleToState h_State, tdxHandleToSta
         ++i;
     }
     return (0);
-}
-
-unsigned char __cdecl fn_ucGetLinkingTypeInTransition(tdxHandleToTransition h_Transition)
-{
-    return (h_Transition->ucLinkingType);
-}
-
-void __cdecl fn_vSetLinkingTypeInTransition(tdxHandleToTransition h_Transition,
-                                            unsigned char ucLinkingType)
-{
-    h_Transition->ucLinkingType = ucLinkingType;
 }
 
 /* 0x00419970 */

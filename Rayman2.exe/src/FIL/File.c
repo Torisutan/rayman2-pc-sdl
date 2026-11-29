@@ -331,245 +331,7 @@ void __cdecl FIL_fn_vCloseFileInConcatFile(FIL_tdstFileInConcatFile **hHandleToF
     }
 }
 
-/* 0x00493c20 */
-void __cdecl FIL_fn_vInitGlobalHandleToFileInConcatFile(void)
-{
-    if (FIL_g_hGlobalFileInConcatFile == NULL) {
-        FIL_g_hGlobalFileInConcatFile =
-            (FIL_tdstFileInConcatFile *)GLI_pc_fn_p_vAlloc(0x28);
-        FIL_g_hGlobalFileInConcatFile->bUseConcatFile = 1;
-        FIL_g_hGlobalFileInConcatFile->ulCacheCheckSum = 0;
-        FIL_g_hGlobalFileInConcatFile->p_ucCache =
-            (unsigned char *)GLI_pc_fn_p_vAlloc(0x40000);
-        FIL_g_hGlobalFileInConcatFile->ulCacheSize = 0x40000;
-        FIL_g_hGlobalFileInConcatFile->ulCacheSeek =
-            FIL_g_hGlobalFileInConcatFile->ulCacheSize;
-    }
-}
-
-/* 0x00493c80 */
-void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void)
-{
-    if (FIL_g_hGlobalFileInConcatFile != NULL) {
-
-        FIL_g_hGlobalFileInConcatFile->ulCacheCheckSum =
-            FIL_g_hGlobalFileInConcatFile->ulFileCheckSum;
-
-        FIL_g_hGlobalFileInConcatFile->ulCacheSize  = 0x40000;
-        FIL_g_hGlobalFileInConcatFile->ulCacheSeek  =
-            FIL_g_hGlobalFileInConcatFile->ulCacheSize;
-        FIL_fn_vCloseFileInConcatFile(&FIL_g_hGlobalFileInConcatFile);
-    }
-}
-
 static void __cdecl FIL_vSearchOneDirectory(FIL_tdstFileNameListAnchor *p_stAnchor, char *szPattern, unsigned long ulAttrib);
-
-/* 0x00492900 */
-void *__cdecl FIL_fn_hSearchFile(char *_szFileName, unsigned long ulAttrib)
-{
-    FIL_tdstFileNameListAnchor *p_stAnchor;
-
-    p_stAnchor = (FIL_tdstFileNameListAnchor *)GLI_pc_fn_p_vAlloc(0xc);
-    p_stAnchor->p_stHead = NULL;
-    p_stAnchor->p_stTail = NULL;
-    p_stAnchor->iCount   = 0;
-
-    FIL_vSearchOneDirectory(p_stAnchor, _szFileName, ulAttrib);
-    return p_stAnchor;
-}
-
-/* 0x00492930 */
-void __cdecl FIL_fn_vDestroyOnElementInFileNameList(FIL_tdstFileNameListElement *hFileNameListElement)
-{
-
-    if (hFileNameListElement->p_stNext != NULL) {
-        hFileNameListElement->p_stNext->p_stPrev = hFileNameListElement->p_stPrev;
-    }
-    if (hFileNameListElement->p_stPrev != NULL) {
-        hFileNameListElement->p_stPrev->p_stNext = hFileNameListElement->p_stNext;
-    }
-
-    if (hFileNameListElement->p_stAnchor != NULL) {
-        hFileNameListElement->p_stAnchor->iCount--;
-        if (hFileNameListElement->p_stAnchor->p_stHead == hFileNameListElement) {
-            hFileNameListElement->p_stAnchor->p_stHead = hFileNameListElement->p_stNext;
-        }
-        if (hFileNameListElement->p_stAnchor->p_stTail == hFileNameListElement) {
-            hFileNameListElement->p_stAnchor->p_stTail = hFileNameListElement->p_stPrev;
-        }
-    }
-
-    hFileNameListElement->p_stNext   = NULL;
-    hFileNameListElement->p_stPrev   = NULL;
-    hFileNameListElement->p_stAnchor = NULL;
-
-    GLI_pc_fn_vFree((void **)&hFileNameListElement->szFileName);
-    GLI_pc_fn_vFree((void **)&hFileNameListElement);
-}
-
-/* 0x004929c0 */
-unsigned char __cdecl FIL_fn_bIsFileExist(char *_szFileName)
-{
-    FILE *p_stFile;
-    unsigned char bExists;
-
-    bExists = 0;
-    p_stFile = fopen(_szFileName, FIL_g_szModeRb);
-    if (p_stFile != NULL) {
-        fclose(p_stFile);
-        bExists = 1;
-    }
-    return bExists;
-}
-
-/* 0x004929f0 */
-unsigned char __cdecl FIL_fn_bIsValidPath(char *_szFileName)
-{
-    struct _stat local_stat;
-    return (unsigned char)(_stat(_szFileName, &local_stat) == 0);
-}
-
-/* 0x00492a10 */
-unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFileName)
-{
-    char *pcVar;
-    int   iVar;
-    char *pcComp;
-    size_t uLen;
-    volatile unsigned char local_20a;
-    unsigned char ucSavedDrv2;
-    unsigned char ucSavedDrv3;
-    char local_208[260];
-    char local_104[260];
-
-    local_20a = 1;
-
-    while (strchr(_p_szStartPath, '/') != NULL) {
-        *strchr(_p_szStartPath, '/') = '\\';
-    }
-    while (strchr(_p_szFileName, '/') != NULL) {
-        *strchr(_p_szFileName, '/') = '\\';
-    }
-
-    uLen = strlen(_p_szStartPath);
-
-    if ((_p_szStartPath[uLen - 1] == '\\') || (_p_szStartPath[0] == '\0')) {
-        sprintf(local_208, "%s%s", _p_szStartPath, _p_szFileName);
-    } else {
-        sprintf(local_208, "%s\\%s", _p_szStartPath, _p_szFileName);
-    }
-
-    pcVar = strrchr(local_208, '\\');
-    *pcVar = '\0';
-
-    if (_access(local_208, 0) != -1) {
-        return local_20a;
-    }
-
-    *pcVar = '\\';
-    pcComp = local_208;
-    _getcwd(local_104, (int)sizeof(local_104));
-
-    if ((local_208[0] != '\0') && (local_208[1] == ':')) {
-        ucSavedDrv2 = (unsigned char)local_208[2];
-        ucSavedDrv3 = (unsigned char)local_208[3];
-        local_208[2] = '\\';
-        local_208[3] = '\0';
-        iVar = _chdir(local_208);
-        local_20a = (unsigned char)(iVar != -1);
-        local_208[2] = (char)ucSavedDrv2;
-        local_208[3] = (char)ucSavedDrv3;
-    }
-
-    while (local_20a && (pcVar = strchr(pcComp, '\\')) != NULL) {
-        *pcVar = '\0';
-        if (*pcComp == '\0') {
-
-            _chdir("\\");
-
-        } else {
-            iVar = _chdir(pcComp);
-            if (iVar == -1) {
-                _mkdir(pcComp);
-                iVar = _chdir(pcComp);
-                if (iVar == -1) {
-                    local_20a = 0;
-                }
-            }
-            *pcVar  = '\\';
-            pcComp  = pcVar + 1;
-
-        }
-    }
-
-    iVar = _chdir(local_104);
-    if (iVar == -1) {
-        local_20a = 0;
-    }
-
-    return local_20a;
-}
-
-#define FIL_g_szSearchPathPrefix ("")
-
-/* 0x00494040 */
-static void __cdecl FIL_vAddMatchToFileNameList(FIL_tdstFileNameListAnchor *p_stAnchor,
-                                                char *szBase,
-                                                FIL_tdstFindData32 *p_stFindData,
-                                                unsigned long ulAttribMask)
-{
-    FIL_tdstFileNameListElement *p_stElem;
-
-    if ((p_stFindData->attrib & ulAttribMask) == 0)
-        return;
-
-    if (strcmp(p_stFindData->name, ".") == 0 ||
-        strcmp(p_stFindData->name, "..") == 0)
-        return;
-
-    p_stElem = (FIL_tdstFileNameListElement *)GLI_pc_fn_p_vAlloc(sizeof(FIL_tdstFileNameListElement));
-
-    if (*szBase == '\0') {
-        p_stElem->szFileName =
-            (char *)GLI_pc_fn_p_vAlloc(strlen(p_stFindData->name) + 1);
-        sprintf(p_stElem->szFileName, "%s", p_stFindData->name);
-    } else {
-        p_stElem->szFileName =
-            (char *)GLI_pc_fn_p_vAlloc((strlen(szBase) + 1) +
-                                     (strlen(p_stFindData->name) + 1));
-        sprintf(p_stElem->szFileName, "%s\\%s", szBase, p_stFindData->name);
-    }
-
-    p_stElem->p_stAnchor = p_stAnchor;
-    p_stElem->p_stPrev   = p_stAnchor->p_stTail;
-    if (p_stAnchor->p_stHead == NULL) {
-        p_stAnchor->p_stHead = p_stElem;
-    } else {
-        p_stAnchor->p_stTail->p_stNext = p_stElem;
-    }
-    p_stAnchor->p_stTail = p_stElem;
-    p_stAnchor->iCount++;
-}
-
-/* 0x004941d0 */
-static void __cdecl FIL_vSearchOneDirectory(FIL_tdstFileNameListAnchor *p_stAnchor,
-                                            char *szPattern,
-                                            unsigned long ulAttrib)
-{
-    long               _FindHandle;
-    FIL_tdstFindData32 finddata;
-
-    _FindHandle = s_findfirst(szPattern, &finddata);
-    if (_FindHandle != -1) {
-        FIL_vAddMatchToFileNameList(p_stAnchor, FIL_g_szSearchPathPrefix,
-                                    &finddata, ulAttrib);
-        while (s_findnext(_FindHandle, &finddata) != -1) {
-            FIL_vAddMatchToFileNameList(p_stAnchor, FIL_g_szSearchPathPrefix,
-                                        &finddata, ulAttrib);
-        }
-        s_findclose(_FindHandle);
-    }
-}
 
 /* 0x00493960 */
 long __cdecl FIL_fn_lReadFileInConcatFile(void *p_vBuffer, long lSize, long lNumber,
@@ -727,6 +489,255 @@ void __cdecl FIL_LoadGFLikeImageToRecord(void       *hConcatFile,
     FIL_fn_vCloseFileInConcatFile(&hStream);
 }
 
+/* 0x00493c20 */
+void __cdecl FIL_fn_vInitGlobalHandleToFileInConcatFile(void)
+{
+    if (FIL_g_hGlobalFileInConcatFile == NULL) {
+        FIL_g_hGlobalFileInConcatFile =
+            (FIL_tdstFileInConcatFile *)GLI_pc_fn_p_vAlloc(0x28);
+        FIL_g_hGlobalFileInConcatFile->bUseConcatFile = 1;
+        FIL_g_hGlobalFileInConcatFile->ulCacheCheckSum = 0;
+        FIL_g_hGlobalFileInConcatFile->p_ucCache =
+            (unsigned char *)GLI_pc_fn_p_vAlloc(0x40000);
+        FIL_g_hGlobalFileInConcatFile->ulCacheSize = 0x40000;
+        FIL_g_hGlobalFileInConcatFile->ulCacheSeek =
+            FIL_g_hGlobalFileInConcatFile->ulCacheSize;
+    }
+}
+
+/* 0x00493c80 */
+void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void)
+{
+    if (FIL_g_hGlobalFileInConcatFile != NULL) {
+
+        FIL_g_hGlobalFileInConcatFile->ulCacheCheckSum =
+            FIL_g_hGlobalFileInConcatFile->ulFileCheckSum;
+
+        FIL_g_hGlobalFileInConcatFile->ulCacheSize  = 0x40000;
+        FIL_g_hGlobalFileInConcatFile->ulCacheSeek  =
+            FIL_g_hGlobalFileInConcatFile->ulCacheSize;
+        FIL_fn_vCloseFileInConcatFile(&FIL_g_hGlobalFileInConcatFile);
+    }
+}
+
+/* 0x00492900 */
+void *__cdecl FIL_fn_hSearchFile(char *_szFileName, unsigned long ulAttrib)
+{
+    FIL_tdstFileNameListAnchor *p_stAnchor;
+
+    p_stAnchor = (FIL_tdstFileNameListAnchor *)GLI_pc_fn_p_vAlloc(0xc);
+    p_stAnchor->p_stHead = NULL;
+    p_stAnchor->p_stTail = NULL;
+    p_stAnchor->iCount   = 0;
+
+    FIL_vSearchOneDirectory(p_stAnchor, _szFileName, ulAttrib);
+    return p_stAnchor;
+}
+
+/* 0x00492930 */
+void __cdecl FIL_fn_vDestroyOnElementInFileNameList(FIL_tdstFileNameListElement *hFileNameListElement)
+{
+
+    if (hFileNameListElement->p_stNext != NULL) {
+        hFileNameListElement->p_stNext->p_stPrev = hFileNameListElement->p_stPrev;
+    }
+    if (hFileNameListElement->p_stPrev != NULL) {
+        hFileNameListElement->p_stPrev->p_stNext = hFileNameListElement->p_stNext;
+    }
+
+    if (hFileNameListElement->p_stAnchor != NULL) {
+        hFileNameListElement->p_stAnchor->iCount--;
+        if (hFileNameListElement->p_stAnchor->p_stHead == hFileNameListElement) {
+            hFileNameListElement->p_stAnchor->p_stHead = hFileNameListElement->p_stNext;
+        }
+        if (hFileNameListElement->p_stAnchor->p_stTail == hFileNameListElement) {
+            hFileNameListElement->p_stAnchor->p_stTail = hFileNameListElement->p_stPrev;
+        }
+    }
+
+    hFileNameListElement->p_stNext   = NULL;
+    hFileNameListElement->p_stPrev   = NULL;
+    hFileNameListElement->p_stAnchor = NULL;
+
+    GLI_pc_fn_vFree((void **)&hFileNameListElement->szFileName);
+    GLI_pc_fn_vFree((void **)&hFileNameListElement);
+}
+
+/* 0x004929c0 */
+unsigned char __cdecl FIL_fn_bIsFileExist(char *_szFileName)
+{
+    FILE *p_stFile;
+    unsigned char bExists;
+
+    bExists = 0;
+    p_stFile = fopen(_szFileName, FIL_g_szModeRb);
+    if (p_stFile != NULL) {
+        fclose(p_stFile);
+        bExists = 1;
+    }
+    return bExists;
+}
+
+/* 0x004929f0 */
+unsigned char __cdecl FIL_fn_bIsValidPath(char *_szFileName)
+{
+    struct _stat local_stat;
+    return (unsigned char)(_stat(_szFileName, &local_stat) == 0);
+}
+
+/* 0x00492a10 */
+unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFileName)
+{
+    char *pcVar;
+    int   iVar;
+    char *pcComp;
+    size_t uLen;
+    volatile unsigned char local_20a;
+    unsigned char ucSavedDrv2;
+    unsigned char ucSavedDrv3;
+    char local_208[260];
+    char local_104[260];
+
+    local_20a = 1;
+
+    while (strchr(_p_szStartPath, '/') != NULL) {
+        *strchr(_p_szStartPath, '/') = '\\';
+    }
+    while (strchr(_p_szFileName, '/') != NULL) {
+        *strchr(_p_szFileName, '/') = '\\';
+    }
+
+    uLen = strlen(_p_szStartPath);
+
+#if defined(RAYMAN2_USER_FOLDER)
+
+    if ((_p_szFileName[0] == '\\') || ((_p_szFileName[0] != '\0') && (_p_szFileName[1] == ':'))) {
+        strcpy(local_208, _p_szFileName);
+    } else
+#endif
+    if ((_p_szStartPath[uLen - 1] == '\\') || (_p_szStartPath[0] == '\0')) {
+        sprintf(local_208, "%s%s", _p_szStartPath, _p_szFileName);
+    } else {
+        sprintf(local_208, "%s\\%s", _p_szStartPath, _p_szFileName);
+    }
+
+    pcVar = strrchr(local_208, '\\');
+    *pcVar = '\0';
+
+    if (_access(local_208, 0) != -1) {
+        return local_20a;
+    }
+
+    *pcVar = '\\';
+    pcComp = local_208;
+    _getcwd(local_104, (int)sizeof(local_104));
+
+    if ((local_208[0] != '\0') && (local_208[1] == ':')) {
+        ucSavedDrv2 = (unsigned char)local_208[2];
+        ucSavedDrv3 = (unsigned char)local_208[3];
+        local_208[2] = '\\';
+        local_208[3] = '\0';
+        iVar = _chdir(local_208);
+        local_20a = (unsigned char)(iVar != -1);
+        local_208[2] = (char)ucSavedDrv2;
+        local_208[3] = (char)ucSavedDrv3;
+    }
+
+    while (local_20a && (pcVar = strchr(pcComp, '\\')) != NULL) {
+        *pcVar = '\0';
+        if (*pcComp == '\0') {
+
+            _chdir("\\");
+#if defined(RAYMAN2_USER_FOLDER)
+
+            *pcVar = '\\';
+            pcComp = pcVar + 1;
+#endif
+
+        } else {
+            iVar = _chdir(pcComp);
+            if (iVar == -1) {
+                _mkdir(pcComp);
+                iVar = _chdir(pcComp);
+                if (iVar == -1) {
+                    local_20a = 0;
+                }
+            }
+            *pcVar  = '\\';
+            pcComp  = pcVar + 1;
+
+        }
+    }
+
+    iVar = _chdir(local_104);
+    if (iVar == -1) {
+        local_20a = 0;
+    }
+
+    return local_20a;
+}
+
+#define FIL_g_szSearchPathPrefix ("")
+
+/* 0x00494040 */
+void __cdecl FIL_vAddMatchToFileNameList(FIL_tdstFileNameListAnchor *p_stAnchor,
+                                                char *szBase,
+                                                FIL_tdstFindData32 *p_stFindData,
+                                                unsigned long ulAttribMask)
+{
+    FIL_tdstFileNameListElement *p_stElem;
+
+    if ((p_stFindData->attrib & ulAttribMask) == 0)
+        return;
+
+    if (strcmp(p_stFindData->name, ".") == 0 ||
+        strcmp(p_stFindData->name, "..") == 0)
+        return;
+
+    p_stElem = (FIL_tdstFileNameListElement *)GLI_pc_fn_p_vAlloc(sizeof(FIL_tdstFileNameListElement));
+
+    if (*szBase == '\0') {
+        p_stElem->szFileName =
+            (char *)GLI_pc_fn_p_vAlloc(strlen(p_stFindData->name) + 1);
+        sprintf(p_stElem->szFileName, "%s", p_stFindData->name);
+    } else {
+        p_stElem->szFileName =
+            (char *)GLI_pc_fn_p_vAlloc((strlen(szBase) + 1) +
+                                     (strlen(p_stFindData->name) + 1));
+        sprintf(p_stElem->szFileName, "%s\\%s", szBase, p_stFindData->name);
+    }
+
+    p_stElem->p_stAnchor = p_stAnchor;
+    p_stElem->p_stPrev   = p_stAnchor->p_stTail;
+    if (p_stAnchor->p_stHead == NULL) {
+        p_stAnchor->p_stHead = p_stElem;
+    } else {
+        p_stAnchor->p_stTail->p_stNext = p_stElem;
+    }
+    p_stAnchor->p_stTail = p_stElem;
+    p_stAnchor->iCount++;
+}
+
+/* 0x004941d0 */
+static void __cdecl FIL_vSearchOneDirectory(FIL_tdstFileNameListAnchor *p_stAnchor,
+                                            char *szPattern,
+                                            unsigned long ulAttrib)
+{
+    long               _FindHandle;
+    FIL_tdstFindData32 finddata;
+
+    _FindHandle = s_findfirst(szPattern, &finddata);
+    if (_FindHandle != -1) {
+        FIL_vAddMatchToFileNameList(p_stAnchor, FIL_g_szSearchPathPrefix,
+                                    &finddata, ulAttrib);
+        while (s_findnext(_FindHandle, &finddata) != -1) {
+            FIL_vAddMatchToFileNameList(p_stAnchor, FIL_g_szSearchPathPrefix,
+                                        &finddata, ulAttrib);
+        }
+        s_findclose(_FindHandle);
+    }
+}
+
 #pragma pack(push, 1)
 typedef struct
 {
@@ -753,7 +764,7 @@ typedef struct
 } FIL_tdstPcBmpInfoHeader;
 
 /* 0x00493170 */
-static FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
+FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
 {
     char *pcAt;
     char *pcDot;
@@ -1147,9 +1158,34 @@ char *__cdecl FUN_00492810(void)          { return FIL_PATH_BUFFER(8); }
 /* 0x00492820 */
 void  __cdecl FUN_00492820(char *param_1) { strcpy(FIL_PATH_BUFFER(9), param_1); }
 char *__cdecl FUN_00492850(void)          { return FIL_PATH_BUFFER(9); }
+#include "FIL/FIL_pc.h"
+
+/* 0x00492860 */
+void FUN_00492860(void)
+{
+    char  *szTemp = FIL_PATH_BUFFER(10);   /* 0x004fb508 */
+    size_t ulLen;
+
+    FIL_pc_M_ulGetTempPath(0x104, szTemp);
+
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#5) */
+    /* an empty path (GetTempPathA failed) indexed the byte before the buffer */
+    if (szTemp[0] == '\0')
+        return;
+#endif /* RAYMAN2_FIX_BUGS */
+    if (szTemp[strlen(szTemp) - 1] == '\\' || szTemp[strlen(szTemp) - 1] == '/')
+        szTemp[strlen(szTemp) - 1] = '\0';
+}
 
 /* 0x004928c0 */
 char *__cdecl FUN_004928c0(void)          { return FIL_PATH_BUFFER(10); }
+void FUN_004928d0(void)
+{
+    if (FIL_g_ucFILModuleId == 0xff)
+        FIL_g_ucFILModuleId = Erm_fn_ucInitErrMsg();
+    FIL_pc_g_ucInitMarker = 0xff;
+}
 
 /* 0x004928f0 */
 unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory(char *_szFileName)

@@ -136,7 +136,7 @@ void __cdecl GLI_xInitGli(void)
         GLI_xCreateMaterial((void **)GLI_pc_p_hDefaultMaterial);
         GLI_pc_fn_vEmptyTextureCache();
         SND_PrintUsedStaticMemory();
-        FUN_00423ab0();
+        GLI_vInitWaterplaneModule();
         SND_PrintUsedStaticMemory();
         GLI_vInitLensFlare();
         GLI_xInitMatrixStack();

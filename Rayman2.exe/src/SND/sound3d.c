@@ -46,41 +46,12 @@ typedef SndBool (__stdcall *t_SND_PerTypeSetParamFn)(long, struct SoundParam_ *)
 typedef SndReal (__stdcall *t_SND_PerTypeRealFn)(long);
 
 #if defined(_DLL_COMPILATION_MODE)
-
-t_SND_TransitionFn g_pfn_SND_PauseTransitionSxd;
-t_SND_TransitionFn g_pfn_SND_ResumeTransitionSxd;
-t_SND_DriverFn     g_pfn_SND_ReleaseDriverSxd;
-t_SND_DriverFn     g_pfn_SND_RestoreDriverSxd;
-t_SND_DriverFn     g_pfn_SND_ReleaseDriverMidi;
-t_SND_DriverFn     g_pfn_SND_RestoreDriverMidi;
-t_SND_TransitionFn g_pfn_SND_ResumeTransitionMidi;
-t_SND_TransitionFn g_pfn_SND_PauseTransitionMidi;
-t_SND_DriverFn     g_pfn_SND_ReleaseDriverCD;
-t_SND_DriverFn     g_pfn_SND_RestoreDriverCD;
-
-static t_SND_PerTypeFn g_pfn_SND_PauseSxd_s,  g_pfn_SND_ResumeSxd_s,
-                       g_pfn_SND_PauseMidi_s, g_pfn_SND_ResumeMidi_s,
-                       g_pfn_SND_PauseCD_s,   g_pfn_SND_ResumeCD_s;
 #define g_pfn_SND_PauseSxd             g_pfn_SND_PauseSxd_s
 #define g_pfn_SND_ResumeSxd            g_pfn_SND_ResumeSxd_s
 #define g_pfn_SND_PauseMidi            g_pfn_SND_PauseMidi_s
 #define g_pfn_SND_ResumeMidi           g_pfn_SND_ResumeMidi_s
 #define g_pfn_SND_PauseCD              g_pfn_SND_PauseCD_s
 #define g_pfn_SND_ResumeCD             g_pfn_SND_ResumeCD_s
-
-t_SND_PerTypeFn     g_pfn_SND_StopSxd;
-t_SND_PerTypeFn     g_pfn_SND_StopMidi;
-t_SND_PerTypeFn     g_pfn_SND_StopCD;
-t_SND_PerTypeBoolFn g_pfn_SND_TestIsPlayingSxd;
-t_SND_PerTypeBoolFn g_pfn_SND_TestIsPlayingMidi;
-t_SND_PerTypeBoolFn g_pfn_SND_TestIsPlayingCD;
-
-t_SND_PerTypeSetParamFn g_pfn_SND_SetParamSxd;
-t_SND_PerTypeSetParamFn g_pfn_SND_SetParamMidi;
-t_SND_PerTypeSetParamFn g_pfn_SND_SetParamCD;
-t_SND_PerTypeRealFn     g_pfn_SND_GetPosSxd;
-t_SND_PerTypeRealFn     g_pfn_SND_GetPosMidi;
-t_SND_PerTypeRealFn     g_pfn_SND_GetPosCD;
 #endif
 
 #include "SND/sndplay_pc.h"
@@ -178,208 +149,18 @@ SndBool __cdecl SND_fn_bIsMusicPlayingSound(void)
 
 #if defined(_DLL_COMPILATION_MODE)
 
-void SND_CALL SND_fn_vReleaseDriverSxd(void)
-{
-    if (g_pfn_SND_ReleaseDriverSxd == NULL) DebugBreak();
-    g_pfn_SND_ReleaseDriverSxd();
-}
-
-void SND_CALL SND_fn_vRestoreDriverSxd(void)
-{
-    if (g_pfn_SND_RestoreDriverSxd == NULL) DebugBreak();
-    g_pfn_SND_RestoreDriverSxd();
-}
-void SND_CALL SND_fn_vReleaseDriverMidi(void)
-{
-    if (g_pfn_SND_ReleaseDriverMidi == NULL) DebugBreak();
-    g_pfn_SND_ReleaseDriverMidi();
-}
+#pragma optimize("", on)
 
 #pragma optimize("", on)
-void SND_CALL SND_fn_vRestoreDriverMidi(void)
-{
-    if (g_pfn_SND_RestoreDriverMidi == NULL) DebugBreak();
-    g_pfn_SND_RestoreDriverMidi();
-}
-void __stdcall SND_fn_vReleaseDriverCD(void)
-{
-    if (g_pfn_SND_ReleaseDriverCD == NULL) DebugBreak();
-    g_pfn_SND_ReleaseDriverCD();
-}
-
-#pragma optimize("", on)
-void __stdcall SND_fn_vRestoreDriverCD(void)
-{
-    if (g_pfn_SND_RestoreDriverCD == NULL) DebugBreak();
-    g_pfn_SND_RestoreDriverCD();
-}
 #pragma optimize("", off)
 #pragma optimize("", on)
-
-/* 0x00458470 */
-void SND_CALL SND_fn_vPauseTransitionSxd(long voice)
-{
-    if (g_pfn_SND_PauseTransitionSxd == NULL) DebugBreak();
-    g_pfn_SND_PauseTransitionSxd(voice);
-}
-
-void SND_CALL SND_fn_vResumeTransitionSxd(long voice)
-{
-    if (g_pfn_SND_ResumeTransitionSxd == NULL) DebugBreak();
-    g_pfn_SND_ResumeTransitionSxd(voice);
-}
-
-void SND_CALL SND_fn_vPauseTransitionMidi(long voice)
-{
-    if (g_pfn_SND_PauseTransitionMidi == NULL) DebugBreak();
-    g_pfn_SND_PauseTransitionMidi(voice);
-}
-
-void SND_CALL SND_fn_vResumeTransitionMidi(long voice)
-{
-    if (g_pfn_SND_ResumeTransitionMidi == NULL) DebugBreak();
-    g_pfn_SND_ResumeTransitionMidi(voice);
-}
 #pragma optimize("", on)
-
-void SND_CALL SND_fn_vPauseSxd(long voice_sxd)
-{
-    if (g_pfn_SND_PauseSxd == NULL) DebugBreak();
-    g_pfn_SND_PauseSxd(voice_sxd);
-}
-
-/* 0x00455040 */
-void SND_CALL SND_fn_vResumeSxd(long voice_sxd)
-{
-    if (g_pfn_SND_ResumeSxd == NULL) DebugBreak();
-    g_pfn_SND_ResumeSxd(voice_sxd);
-}
-
-void SND_CALL SND_fn_vPauseMidi(long voice_sxd)
-{
-    if (g_pfn_SND_PauseMidi == NULL) DebugBreak();
-    g_pfn_SND_PauseMidi(voice_sxd);
-}
-
-void SND_CALL SND_fn_vResumeMidi(long voice_sxd)
-{
-    if (g_pfn_SND_ResumeMidi == NULL) DebugBreak();
-    g_pfn_SND_ResumeMidi(voice_sxd);
-}
-
-void __stdcall SND_fn_vPauseCD(long voice_sxd)
-{
-    if (g_pfn_SND_PauseCD == NULL) DebugBreak();
-    g_pfn_SND_PauseCD(voice_sxd);
-}
-
-void __stdcall SND_fn_vResumeCD(long voice_sxd)
-{
-    if (g_pfn_SND_ResumeCD == NULL) DebugBreak();
-    g_pfn_SND_ResumeCD(voice_sxd);
-}
-
-static t_SND_PerTypeFn g_pfn_SND_SetStereoSxd_s;
 #define g_pfn_SND_SetStereoSxd  g_pfn_SND_SetStereoSxd_s
-
-void SND_CALL SND_fn_vSetStereoSxd(SndBool active)
-{
-    if (g_pfn_SND_SetStereoSxd == NULL) DebugBreak();
-    g_pfn_SND_SetStereoSxd(active);
-}
 
 /* 0x00455090 */
 typedef SndBool (__stdcall *t_SND_GetBoolFn)(void);
-static t_SND_GetBoolFn g_pfn_SND_GetStereoSxd_s;
 #define g_pfn_SND_GetStereoSxd  g_pfn_SND_GetStereoSxd_s
-
-SndBool SND_CALL SND_fn_bGetStereoSxd(void)
-{
-    if (g_pfn_SND_GetStereoSxd == NULL) DebugBreak();
-    return g_pfn_SND_GetStereoSxd();
-}
-
-/* 0x004550F0 */
-static t_SND_PerTypeFn g_pfn_SND_SetEffectSxd_s;
 #define g_pfn_SND_SetEffectSxd  g_pfn_SND_SetEffectSxd_s
-
-void SND_CALL SND_fn_vSetEffectSxd(long num)
-{
-    if (g_pfn_SND_SetEffectSxd == NULL) DebugBreak();
-    g_pfn_SND_SetEffectSxd(num);
-}
-
-void SND_CALL SND_fn_vStopSxd(long voice_sxd)
-{
-    if (g_pfn_SND_StopSxd == NULL) DebugBreak();
-    g_pfn_SND_StopSxd(voice_sxd);
-}
-
-void SND_CALL SND_fn_vStopMidi(long voice_sxd)
-{
-    if (g_pfn_SND_StopMidi == NULL) DebugBreak();
-    g_pfn_SND_StopMidi(voice_sxd);
-}
-
-void __stdcall SND_fn_vStopCD(long voice_sxd)
-{
-    if (g_pfn_SND_StopCD == NULL) DebugBreak();
-    g_pfn_SND_StopCD(voice_sxd);
-}
-
-SndBool SND_CALL SND_fn_bTestIsPlayingSxd(long voice_sxd)
-{
-    if (g_pfn_SND_TestIsPlayingSxd == NULL) DebugBreak();
-    return g_pfn_SND_TestIsPlayingSxd(voice_sxd);
-}
-
-SndBool SND_CALL SND_fn_bTestIsPlayingMidi(long voice_sxd)
-{
-    if (g_pfn_SND_TestIsPlayingMidi == NULL) DebugBreak();
-    return g_pfn_SND_TestIsPlayingMidi(voice_sxd);
-}
-
-SndBool __stdcall SND_fn_bTestIsPlayingCD(long voice_sxd)
-{
-    if (g_pfn_SND_TestIsPlayingCD == NULL) DebugBreak();
-    return g_pfn_SND_TestIsPlayingCD(voice_sxd);
-}
-
-SndBool SND_CALL SND_fn_bSetParamSxd(long voice_sxd, struct SoundParam_ *par)
-{
-    if (g_pfn_SND_SetParamSxd == NULL) DebugBreak();
-    return g_pfn_SND_SetParamSxd(voice_sxd, par);
-}
-
-SndBool SND_CALL SND_fn_bSetParamMidi(long voice_sxd, struct SoundParam_ *par)
-{
-    if (g_pfn_SND_SetParamMidi == NULL) DebugBreak();
-    return g_pfn_SND_SetParamMidi(voice_sxd, par);
-}
-
-SndBool __stdcall SND_fn_bSetParamCD(long voice_sxd, struct SoundParam_ *par)
-{
-    if (g_pfn_SND_SetParamCD == NULL) DebugBreak();
-    return g_pfn_SND_SetParamCD(voice_sxd, par);
-}
-
-SndReal SND_CALL SND_fn_rGetPosSxd(long voice_sxd)
-{
-    if (g_pfn_SND_GetPosSxd == NULL) DebugBreak();
-    return g_pfn_SND_GetPosSxd(voice_sxd);
-}
-
-SndReal SND_CALL SND_fn_rGetPosMidi(long voice_sxd)
-{
-    if (g_pfn_SND_GetPosMidi == NULL) DebugBreak();
-    return g_pfn_SND_GetPosMidi(voice_sxd);
-}
-
-SndReal __stdcall SND_fn_rGetPosCD(long voice_sxd)
-{
-    if (g_pfn_SND_GetPosCD == NULL) DebugBreak();
-    return g_pfn_SND_GetPosCD(voice_sxd);
-}
 
 typedef int       (__stdcall *t_SND_IntPtrFn)(void *);
 typedef long      (__stdcall *t_SND_LongPtrFn)(MicroParam *);
@@ -392,280 +173,13 @@ typedef SndBool   (__stdcall *t_SND_LongLongRealBoolFn)(long, long, SndReal);
 typedef long      (__stdcall *t_SND_PlayTransitionFn)(tduRefRes, tduRefRes, SND_td_pfn_vSoundCallback, long, struct SoundParam_ *);
 typedef void      (__stdcall *t_SND_RollOffFn)(RollOffParam *);
 
-static t_SND_GetBoolFn g_pfn_SND_CanFreeDataMPEG_s;   /* 0x004B864C */
-SndBool __stdcall SND_fn_bCanFreeDataMPEG(void)
-{
-    if (g_pfn_SND_CanFreeDataMPEG_s == NULL) DebugBreak();
-    return g_pfn_SND_CanFreeDataMPEG_s();
-}
+void __stdcall SND_fn_vKillMicro(long indice);
 
-static t_SND_IntPtrFn g_pfn_SND_InitSxd_s;            /* 0x004B8684 */
-int SND_CALL SND_fn_iInitSxd(void *pInitStruct)
-{
-    if (g_pfn_SND_InitSxd_s == NULL) DebugBreak();
-    return g_pfn_SND_InitSxd_s(pInitStruct);
-}
+void __stdcall SND_fn_vLaunchSupervisater(void *pInitStruct);
 
-static t_SND_VoidFn g_pfn_SND_DesInitSxd_s;           /* 0x004B868C */
-void SND_CALL SND_fn_vDesInitSxd(void)
-{
-    if (g_pfn_SND_DesInitSxd_s == NULL) DebugBreak();
-    g_pfn_SND_DesInitSxd_s();
-}
+void __stdcall SND_fn_vKillSupervisater(void);
 
-static t_SND_LongPtrFn g_pfn_SND_CreateMicroSxd_s;    /* 0x004B8698 */
-long SND_CALL SND_fn_lCreateMicroSxd(MicroParam *par)
-{
-    if (g_pfn_SND_CreateMicroSxd_s == NULL) DebugBreak();
-    return g_pfn_SND_CreateMicroSxd_s(par);
-}
-
-static t_SND_PerTypeFn g_pfn_SND_DestroyMicroSxd_s;   /* 0x004B86A0 */
-void SND_CALL SND_fn_vDestroyMicroSxd(long sxdId)
-{
-    if (g_pfn_SND_DestroyMicroSxd_s == NULL) DebugBreak();
-    g_pfn_SND_DestroyMicroSxd_s(sxdId);
-}
-
-static t_SND_LoadResFn g_pfn_SND_LoadResBinarySxd_s;  /* 0x004B86D8 */
-SndBool SND_CALL SND_fn_bLoadResBinarySxd(tdstBlockResourceDisk *disk, tdstBlockResourceMem *mem, char *pDataBloc)
-{
-    if (g_pfn_SND_LoadResBinarySxd_s == NULL) DebugBreak();
-    return g_pfn_SND_LoadResBinarySxd_s(disk, mem, pDataBloc);
-}
-
-static t_SND_UnLoadResFn g_pfn_SND_UnLoadResSxd_s;    /* 0x004B86DC */
-void SND_CALL SND_fn_vUnLoadResSxd(tdstBlockResourceMem *mem)
-{
-    if (g_pfn_SND_UnLoadResSxd_s == NULL) DebugBreak();
-    g_pfn_SND_UnLoadResSxd_s(mem);
-}
-
-static t_SND_PlayTransitionFn g_pfn_SND_PlayTransitionExSxd_s; /* 0x004B86F0 */
-long SND_CALL SND_fn_lPlayTransitionExSxd(tduRefRes FirstRes, tduRefRes NextRes, SND_td_pfn_vSoundCallback transition_callback,
-                                           long param_callback, struct SoundParam_ *par)
-{
-    if (g_pfn_SND_PlayTransitionExSxd_s == NULL) DebugBreak();
-    return g_pfn_SND_PlayTransitionExSxd_s(FirstRes, NextRes, transition_callback, param_callback, par);
-}
-
-static t_SND_PerTypeSetParamFn g_pfn_SND_SetParamTransitionSxd_s; /* 0x004B86F4 */
-SndBool SND_CALL SND_fn_bSetParamTransitionSxd(long voice, struct SoundParam_ *par)
-{
-    if (g_pfn_SND_SetParamTransitionSxd_s == NULL) DebugBreak();
-    return g_pfn_SND_SetParamTransitionSxd_s(voice, par);
-}
-
-static t_SND_LongLongBoolFn g_pfn_SND_SetNextTransitionSxd_s; /* 0x004B86F8 */
-SndBool SND_CALL SND_fn_bSetNextTransitionSxd(long voice, long new_res)
-{
-    if (g_pfn_SND_SetNextTransitionSxd_s == NULL) DebugBreak();
-    return g_pfn_SND_SetNextTransitionSxd_s(voice, new_res);
-}
-
-static t_SND_LongLongBoolFn g_pfn_SND_DoTransitionWithFadeSxd_s; /* 0x004B86FC */
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd(long voice, long new_res)
-{
-    if (g_pfn_SND_DoTransitionWithFadeSxd_s == NULL) DebugBreak();
-    return g_pfn_SND_DoTransitionWithFadeSxd_s(voice, new_res);
-}
-
-static t_SND_LongLongRealBoolFn g_pfn_SND_DoTransitionWithFadeSxd2_s; /* 0x004B8700 */
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd2(long voice, long new_res, SndReal rDuration)
-{
-    if (g_pfn_SND_DoTransitionWithFadeSxd2_s == NULL) DebugBreak();
-    return g_pfn_SND_DoTransitionWithFadeSxd2_s(voice, new_res, rDuration);
-}
-
-static t_SND_PerTypeFn g_pfn_SND_StopTransitionSxd_s; /* 0x004B8704 */
-void SND_CALL SND_fn_vStopTransitionSxd(long voice)
-{
-    if (g_pfn_SND_StopTransitionSxd_s == NULL) DebugBreak();
-    g_pfn_SND_StopTransitionSxd_s(voice);
-}
-
-static t_SND_GetBoolFn g_pfn_SND_CanFreeDataSample_s; /* 0x004B8730 */
-SndBool SND_CALL SND_fn_bCanFreeDataSample(void)
-{
-    if (g_pfn_SND_CanFreeDataSample_s == NULL) DebugBreak();
-    return g_pfn_SND_CanFreeDataSample_s();
-}
-
-static t_SND_RollOffFn g_pfn_SND_SetDefaultRollOffSxd_s; /* 0x004B8734 */
-void SND_CALL SND_fn_vSetDefaultRollOffSxd(RollOffParam *rolloff)
-{
-    if (g_pfn_SND_SetDefaultRollOffSxd_s == NULL) DebugBreak();
-    g_pfn_SND_SetDefaultRollOffSxd_s(rolloff);
-}
-
-static t_SND_LongLongBoolFn g_pfn_SND_SetResourceStaticVolumeSxd_s; /* 0x004B8760 */
-SndBool __stdcall SND_fn_bSetResourceStaticVolumeSxd(long a, long b)
-{
-    if (g_pfn_SND_SetResourceStaticVolumeSxd_s == NULL) DebugBreak();
-    return g_pfn_SND_SetResourceStaticVolumeSxd_s(a, b);
-}
-
-static t_SND_IntPtrFn g_pfn_SND_InitRecord_s;         /* 0x004B8784 */
-int __stdcall SND_fn_iInitRecord(void *pInitStruct)
-{
-    if (g_pfn_SND_InitRecord_s == NULL) DebugBreak();
-    return g_pfn_SND_InitRecord_s(pInitStruct);
-}
-
-static t_SND_VoidFn g_pfn_SND_DesInitRecord_s;        /* 0x004B8788 */
-void __stdcall SND_fn_vDesInitRecord(void)
-{
-    if (g_pfn_SND_DesInitRecord_s == NULL) DebugBreak();
-    g_pfn_SND_DesInitRecord_s();
-}
-
-static t_SND_LoadResFn g_pfn_SND_LoadResBinaryMidi_s; /* 0x004B8794 */
-SndBool SND_CALL SND_fn_bLoadResBinaryMidi(tdstBlockResourceDisk *disk, tdstBlockResourceMem *mem, char *pDataBloc)
-{
-    if (g_pfn_SND_LoadResBinaryMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_LoadResBinaryMidi_s(disk, mem, pDataBloc);
-}
-
-static t_SND_IntPtrFn g_pfn_SND_InitMidi_s;           /* 0x004B87A8 */
-int SND_CALL SND_fn_iInitMidi(void *pInitStruct)
-{
-    if (g_pfn_SND_InitMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_InitMidi_s(pInitStruct);
-}
-
-static t_SND_VoidFn g_pfn_SND_DesInitMidi_s;          /* 0x004B87B4 */
-void SND_CALL SND_fn_vDesInitMidi(void)
-{
-    if (g_pfn_SND_DesInitMidi_s == NULL) DebugBreak();
-    g_pfn_SND_DesInitMidi_s();
-}
-
-static t_SND_UnLoadResFn g_pfn_SND_UnLoadResMidi_s;   /* 0x004B87C8 */
-void SND_CALL SND_fn_vUnLoadResMidi(tdstBlockResourceMem *mem)
-{
-    if (g_pfn_SND_UnLoadResMidi_s == NULL) DebugBreak();
-    g_pfn_SND_UnLoadResMidi_s(mem);
-}
-
-static t_SND_PlayTransitionFn g_pfn_SND_PlayTransitionMidi_s; /* 0x004B87E0 */
-long SND_CALL SND_fn_lPlayTransitionMidi(tduRefRes FirstRes, tduRefRes NextRes, SND_td_pfn_vSoundCallback transition_callback,
-                                          long param_callback, struct SoundParam_ *par)
-{
-    if (g_pfn_SND_PlayTransitionMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_PlayTransitionMidi_s(FirstRes, NextRes, transition_callback, param_callback, par);
-}
-
-static t_SND_PerTypeSetParamFn g_pfn_SND_SetParamTransitionMidi_s; /* 0x004B87E4 */
-SndBool SND_CALL SND_fn_bSetParamTransitionMidi(long voice, struct SoundParam_ *par)
-{
-    if (g_pfn_SND_SetParamTransitionMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_SetParamTransitionMidi_s(voice, par);
-}
-
-static t_SND_LongLongBoolFn g_pfn_SND_SetNextTransitionMidi_s; /* 0x004B87E8 */
-SndBool SND_CALL SND_fn_bSetNextTransitionMidi(long voice, long new_res)
-{
-    if (g_pfn_SND_SetNextTransitionMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_SetNextTransitionMidi_s(voice, new_res);
-}
-
-static t_SND_PerTypeFn g_pfn_SND_StopTransitionMidi_s; /* 0x004B87EC */
-void SND_CALL SND_fn_vStopTransitionMidi(long voice)
-{
-    if (g_pfn_SND_StopTransitionMidi_s == NULL) DebugBreak();
-    g_pfn_SND_StopTransitionMidi_s(voice);
-}
-
-static t_SND_LongLongBoolFn g_pfn_SND_DoTransitionWithFadeMidi_s; /* 0x004B87F8 */
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeMidi(long voice, long new_res)
-{
-    if (g_pfn_SND_DoTransitionWithFadeMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_DoTransitionWithFadeMidi_s(voice, new_res);
-}
-
-static t_SND_LongLongRealBoolFn g_pfn_SND_DoTransitionWithFadeMidi2_s; /* 0x004B87FC */
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeMidi2(long voice, long new_res, SndReal rDuration)
-{
-    if (g_pfn_SND_DoTransitionWithFadeMidi2_s == NULL) DebugBreak();
-    return g_pfn_SND_DoTransitionWithFadeMidi2_s(voice, new_res, rDuration);
-}
-
-static t_SND_GetBoolFn g_pfn_SND_CanFreeDataMidi_s;   /* 0x004B8804 */
-SndBool SND_CALL SND_fn_bCanFreeDataMidi(void)
-{
-    if (g_pfn_SND_CanFreeDataMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_CanFreeDataMidi_s();
-}
-
-static t_SND_LongLongBoolFn g_pfn_SND_SetResourceStaticVolumeMidi_s; /* 0x004B8808 */
-SndBool __stdcall SND_fn_bSetResourceStaticVolumeMidi(long a, long b)
-{
-    if (g_pfn_SND_SetResourceStaticVolumeMidi_s == NULL) DebugBreak();
-    return g_pfn_SND_SetResourceStaticVolumeMidi_s(a, b);
-}
-
-static t_SND_LoadResFn g_pfn_SND_LoadResBinaryCd_s;   /* 0x004B8810 */
-SndBool __stdcall SND_fn_bLoadResBinaryCd(tdstBlockResourceDisk *disk, tdstBlockResourceMem *mem, char *pDataBloc)
-{
-    if (g_pfn_SND_LoadResBinaryCd_s == NULL) DebugBreak();
-    return g_pfn_SND_LoadResBinaryCd_s(disk, mem, pDataBloc);
-}
-
-static t_SND_IntPtrFn g_pfn_SND_InitCD_s;             /* 0x004B8820 */
-int __stdcall SND_fn_iInitCD(void *pInitStruct)
-{
-    if (g_pfn_SND_InitCD_s == NULL) DebugBreak();
-    return g_pfn_SND_InitCD_s(pInitStruct);
-}
-
-static t_SND_VoidFn g_pfn_SND_DesInitCD_s;            /* 0x004B8830 */
-void __stdcall SND_fn_vDesInitCD(void)
-{
-    if (g_pfn_SND_DesInitCD_s == NULL) DebugBreak();
-    g_pfn_SND_DesInitCD_s();
-}
-
-static t_SND_LongLongBoolFn g_pfn_SND_SetResourceStaticVolumeCD_s; /* 0x004B8860 */
-SndBool __stdcall SND_fn_bSetResourceStaticVolumeCD(long a, long b)
-{
-    if (g_pfn_SND_SetResourceStaticVolumeCD_s == NULL) DebugBreak();
-    return g_pfn_SND_SetResourceStaticVolumeCD_s(a, b);
-}
-
-static t_SND_VoidPtrFn g_pfn_SND_LaunchSupervisater_s; /* 0x004B8864 */
-void __stdcall SND_fn_vLaunchSupervisater(void *pInitStruct)
-{
-    if (g_pfn_SND_LaunchSupervisater_s == NULL) DebugBreak();
-    g_pfn_SND_LaunchSupervisater_s(pInitStruct);
-}
-
-static t_SND_VoidFn g_pfn_SND_KillSupervisater_s;     /* 0x004B8868 */
-void __stdcall SND_fn_vKillSupervisater(void)
-{
-    if (g_pfn_SND_KillSupervisater_s == NULL) DebugBreak();
-    g_pfn_SND_KillSupervisater_s();
-}
-
-static t_SND_VoidFn g_pfn_SND_SetSupervisaterActive_s; /* 0x004B886C */
-void __stdcall SND_fn_vSetSupervisaterActive(void)
-{
-    if (g_pfn_SND_SetSupervisaterActive_s == NULL) DebugBreak();
-    g_pfn_SND_SetSupervisaterActive_s();
-}
-
-static t_SND_PerTypeFn g_pfn_SND_KillMicro_s;          /* 0x004B8888 */
-void __stdcall SND_fn_vKillMicro(long indice)
-{
-    if (g_pfn_SND_KillMicro_s == NULL) DebugBreak();
-    g_pfn_SND_KillMicro_s(indice);
-}
-
-static t_SND_GetBoolFn g_pfn_SND_CanFreeDataADPCM_s;  /* 0x004B88D4 */
-SndBool __stdcall SND_fn_bCanFreeDataADPCM(void)
-{
-    if (g_pfn_SND_CanFreeDataADPCM_s == NULL) DebugBreak();
-    return g_pfn_SND_CanFreeDataADPCM_s();
-}
+void __stdcall SND_fn_vSetSupervisaterActive(void);
 #endif
 
 /* 0x004584F0 */
@@ -925,15 +439,7 @@ void __cdecl check_micro_fct(void)
 
 typedef void (__stdcall *t_SND_fn_vSetDopplerFactorSxd)(long);
 #if defined(_DLL_COMPILATION_MODE)
-static t_SND_fn_vSetDopplerFactorSxd g_pfn_SND_SetDopplerFactorSxd_s;
 #define g_pfn_SND_SetDopplerFactorSxd  g_pfn_SND_SetDopplerFactorSxd_s
-
-/* 0x00455110 */
-void SND_CALL SND_fn_vSetDopplerFactorSxd(long factor)
-{
-    if (g_pfn_SND_SetDopplerFactorSxd == NULL) DebugBreak();
-    g_pfn_SND_SetDopplerFactorSxd(factor);
-}
 #endif
 
 #define SND_C_NO_DOPPLER (M_IntToRealSnd(0))
@@ -945,14 +451,9 @@ typedef void (__cdecl *t_SND_fn_vSetDopplerFactorSnd)(long);
 typedef void (__stdcall *t_SND_fn_vKillEventToObject)(long indice, void *asso);
 
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_fn_vKillEventToObject g_pfn_SND_KillEventToObject;
 #define SND_M_g_pfnKillEventToObject  (g_pfn_SND_KillEventToObject)
-/* 0x00455B50 */
-void __stdcall SND_fn_vKillEventToObject(long indice, void *asso)
-{
-    if (SND_M_g_pfnKillEventToObject == NULL) DebugBreak();
-    SND_M_g_pfnKillEventToObject(indice, asso);
-}
+
+void __stdcall SND_fn_vKillEventToObject(long indice, void *asso);
 #endif
 
 void __cdecl stop_son_all(void);
@@ -978,15 +479,9 @@ typedef void (__stdcall *t_SND_fn_vAddHistoric)(
     SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
 
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_fn_vAddHistoric g_pfn_SND_AddHistoric;
 #define SND_M_g_pfnAddHistoric   (g_pfn_SND_AddHistoric)
 
-/* 0x00455C20 */
-void __stdcall SND_fn_vAddHistoric(SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res)
-{
-    if (SND_M_g_pfnAddHistoric == NULL) DebugBreak();
-    SND_M_g_pfnAddHistoric(evt, indice, type, asso, res);
-}
+void __stdcall SND_fn_vAddHistoric(SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
 #endif
 
 #define EVT_FANTOME_PTR NULL
@@ -1032,14 +527,9 @@ long __cdecl SND_fn_rGetRandomSnd(long max);
 typedef void (__stdcall *t_SND_fn_vAddEventToObject)(long, long, void *, SND_tduRefEvt);
 
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_fn_vAddEventToObject g_pfn_SND_AddEventToObject;
 #define SND_M_g_pfnAddEventToObject  (g_pfn_SND_AddEventToObject)
-/* 0x00455B10 */
-void __stdcall SND_fn_vAddEventToObject(long indice, long type, void *asso, SND_tduRefEvt evt)
-{
-    if (SND_M_g_pfnAddEventToObject == NULL) DebugBreak();
-    SND_M_g_pfnAddEventToObject(indice, type, asso, evt);
-}
+
+void __stdcall SND_fn_vAddEventToObject(long indice, long type, void *asso, SND_tduRefEvt evt);
 #endif
 
 void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
@@ -1235,25 +725,15 @@ SndVector __cdecl SND_pc_fn_stAddAxisCombinationToBase(SndVector stBase, SndVect
 /* 0x00455150 */
 typedef void (__stdcall *t_SND_fn_vSetMicroParamSxd)(long sndId, MicroParam *par);
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_fn_vSetMicroParamSxd g_pfn_SND_SetMicroParamSxd;
 #define SND_M_g_pfnSetMicroParamSxd  (g_pfn_SND_SetMicroParamSxd)
-void SND_CALL SND_fn_vSetMicroParamSxd(long sndId, MicroParam *par)
-{
-    if (SND_M_g_pfnSetMicroParamSxd == NULL) DebugBreak();
-    SND_M_g_pfnSetMicroParamSxd(sndId, par);
-}
 #endif
 
 /* 0x00455BF0 */
 typedef void (__stdcall *t_SND_fn_vSetPosMicro)(void *pMicro, MicroParam *par);
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_fn_vSetPosMicro g_pfn_SND_SetPosMicro;
 #define SND_M_g_pfnSetPosMicro  (g_pfn_SND_SetPosMicro)
-void __stdcall SND_fn_vSetPosMicro(void *pMicro, MicroParam *par)
-{
-    if (SND_M_g_pfnSetPosMicro == NULL) DebugBreak();
-    SND_M_g_pfnSetPosMicro(pMicro, par);
-}
+
+void __stdcall SND_fn_vSetPosMicro(void *pMicro, MicroParam *par);
 #endif
 /* 0x00452510 */
 typedef void (__cdecl   *t_SND_fn_get_param_objet2)(long indice, long type,
@@ -1263,33 +743,9 @@ typedef void (__cdecl   *t_SND_fn_get_param_objet2)(long indice, long type,
 
 typedef void (__stdcall *t_SND_SynchroFn)(void);
 #if defined(_DLL_COMPILATION_MODE)
-static t_SND_SynchroFn g_pfn_SND_SynchroSxd_s;
 #define g_pfn_SND_SynchroSxd  g_pfn_SND_SynchroSxd_s
-
-void SND_CALL SND_fn_vSynchroSxd(void)
-{
-    if (g_pfn_SND_SynchroSxd == NULL) DebugBreak();
-    g_pfn_SND_SynchroSxd();
-}
-
-static t_SND_SynchroFn g_pfn_SND_SynchroMidi_s;
 #define g_pfn_SND_SynchroMidi  g_pfn_SND_SynchroMidi_s
-
-void SND_CALL SND_fn_vSynchroMidi(void)
-{
-    if (g_pfn_SND_SynchroMidi == NULL) DebugBreak();
-    g_pfn_SND_SynchroMidi();
-}
-
-/* 0x00455A60 */
-static t_SND_SynchroFn g_pfn_SND_SynchroCD_s;
 #define g_pfn_SND_SynchroCD  g_pfn_SND_SynchroCD_s
-
-void __stdcall SND_fn_vSynchroCD(void)
-{
-    if (g_pfn_SND_SynchroCD == NULL) DebugBreak();
-    g_pfn_SND_SynchroCD();
-}
 #endif
 
 #define SND_RT_fn_vSynchroSnd SND_fn_vSynchroSnd
@@ -1312,13 +768,9 @@ typedef struct LISTE_MICRO_{
 static LISTE_MICRO micros_sound;   /* 0x004B7490 */
 
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_cbMicroPost g_pfn_SND_SetPosObject;
 #define SND_M_g_pfnSetPosObject  (g_pfn_SND_SetPosObject)
-void __stdcall SND_fn_vSetPosObject(long indice, void *param)
-{
-    if (SND_M_g_pfnSetPosObject == NULL) DebugBreak();
-    SND_M_g_pfnSetPosObject(indice, param);
-}
+
+void __stdcall SND_fn_vSetPosObject(long indice, void *param);
 #endif
 
 void __cdecl fill_pre_filled_param(long key,long indice,long type,SoundParam* pstPreFilledParam)
@@ -1863,26 +1315,18 @@ void __cdecl SND_fn_vSetRetMicroSound(tdstAllRetMicroSound *ptrfct)
 typedef void (__stdcall *t_SND_fn_vSetVolumeLine)(void *pLine, long lNewVolume);
 
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_fn_vSetVolumeLine g_pfn_SND_SetVolumeLine;
 #define SND_M_g_pfnSetVolumeLine  (g_pfn_SND_SetVolumeLine)
-void __stdcall SND_fn_vSetVolumeLine(void *pLine, long lNewVolume)
-{
-    if (SND_M_g_pfnSetVolumeLine == NULL) DebugBreak();
-    SND_M_g_pfnSetVolumeLine(pLine, lNewVolume);
-}
+
+void __stdcall SND_fn_vSetVolumeLine(void *pLine, long lNewVolume);
 #endif
 
 /* 0x00455C90 */
 typedef void (__stdcall *t_SND_fn_vAddVolumeLine)(void *pLine);
 
 #if defined(_DLL_COMPILATION_MODE)
-t_SND_fn_vAddVolumeLine g_pfn_SND_AddVolumeLine;
 #define SND_M_g_pfnAddVolumeLine  (g_pfn_SND_AddVolumeLine)
-void __stdcall SND_fn_vAddVolumeLine(void *pLine)
-{
-    if (SND_M_g_pfnAddVolumeLine == NULL) DebugBreak();
-    SND_M_g_pfnAddVolumeLine(pLine);
-}
+
+void __stdcall SND_fn_vAddVolumeLine(void *pLine);
 #endif
 
 /* 0x00453370 */
@@ -2107,10 +1551,6 @@ void SND_fn_vUpdateLastError(unsigned long ulChannelId, unsigned short uwErrNum,
     }
 }
 
-void __cdecl SND_fn_vCheckMemory(void)
-{
-}
-
 #define SND_M_fn_p_vGenAlloc(ulSize, ucChannel) \
     (((void *(__cdecl *)(unsigned long, unsigned char))fn_p_vGenAlloc)((ulSize), (ucChannel)))
 #define SND_M_fn_vGenFree(p_vBlock, ucChannel) \
@@ -2118,87 +1558,22 @@ void __cdecl SND_fn_vCheckMemory(void)
 
 #if defined(_DLL_COMPILATION_MODE)
 typedef long (__stdcall *t_SND_PlayDriverFn)(long, void *, long, void *, long);
-
-t_SND_PlayDriverFn SND_g_pfnPlaySxdDriver;
-t_SND_PlayDriverFn SND_g_pfnPlayMidiDriver;
-t_SND_PlayDriverFn SND_g_pfnPlayCDDriver;
 #define SND_M_g_pfnPlaySxd   (SND_g_pfnPlaySxdDriver)
 #define SND_M_g_pfnPlayMidi  (SND_g_pfnPlayMidiDriver)
 #define SND_M_g_pfnPlayCD    (SND_g_pfnPlayCDDriver)
-
-/* 0x00454F40 */
-long SND_CALL SND_fn_lPlaySxd(long a1, void *a2, long a3, void *a4, long a5)
-{
-    if (SND_M_g_pfnPlaySxd == NULL) DebugBreak();
-    return SND_M_g_pfnPlaySxd(a1, a2, a3, a4, a5);
-}
-
-/* 0x00455580 */
-long SND_CALL SND_fn_lPlayMidi(long a1, void *a2, long a3, void *a4, long a5)
-{
-    if (SND_M_g_pfnPlayMidi == NULL) DebugBreak();
-    return SND_M_g_pfnPlayMidi(a1, a2, a3, a4, a5);
-}
-
-/* 0x00455940 */
-long __stdcall SND_pc_fn_lPlayCD(long a1, void *a2, long a3, void *a4, long a5)
-{
-    if (SND_M_g_pfnPlayCD == NULL) DebugBreak();
-    return SND_M_g_pfnPlayCD(a1, a2, a3, a4, a5);
-}
 
 #endif
 #include <stdio.h>
 #if defined(_DLL_COMPILATION_MODE)
 
-static long SND_g_lDbgProcsLoaded;              /* 0x004B8900 */
-
 typedef void (__stdcall *t_SND_Void2Fn)(long, void *);
 typedef void (__stdcall *t_SND_Void3Fn)(long, long, void *);
 typedef void *(__stdcall *t_SND_PtrVoidFn)(void);
-static t_SND_PerTypeFn g_pfn_SND_AddMicro_s;            /* 0x004B8884 */
-static t_SND_PerTypeFn g_pfn_SND_KillVolumeLine_s;      /* 0x004B8894 */
-static t_SND_PerTypeFn g_pfn_SND_LoadBank_s;            /* 0x004B88A0 */
-static t_SND_PerTypeFn g_pfn_SND_UnLoadBank_s;          /* 0x004B88A4 */
-static t_SND_Void3Fn   g_pfn_SND_AddVoiceSample_s;      /* 0x004B88A8 */
-static t_SND_Void2Fn   g_pfn_SND_SetParVoiceSample_s;   /* 0x004B88AC */
-static t_SND_PerTypeFn g_pfn_SND_DelVoiceSample_s;      /* 0x004B88B0 */
-static t_SND_PerTypeFn g_pfn_SND_PauseVoiceSample_s;    /* 0x004B88B4 */
-static t_SND_PerTypeFn g_pfn_SND_ResumeVoiceSample_s;   /* 0x004B88B8 */
-static t_SND_PerTypeFn g_pfn_SND_SetProcessTimeSample_s;/* 0x004B88BC */
-static t_SND_PtrVoidFn g_pfn_SND_GetSelectedResource_s; /* 0x004B88C0 */
-static t_SND_GetBoolFn g_pfn_SND_DoesSelectResource_s;  /* 0x004B88C4 */
-static t_SND_VoidPtrFn g_pfn_SND_RajListesSxdVirtual2_s;/* 0x004B88C8 */
-static t_SND_Void2Fn   g_pfn_SND_InitListesSxdVirtual_s;/* 0x004B88CC */
-static t_SND_VoidFn    g_pfn_SND_RefreshSupervisater_s; /* 0x004B88D0 */
-static t_SND_VoidPtrFn g_pfn_SND_SetProjectTitle_s;     /* 0x004B8874 */
-static t_SND_GetBoolFn g_pfn_SND_IsSupervisaterActive_s;/* 0x004B8870 */
 #endif
-/* 0x00454F30 */
-SndBool __stdcall SND_pc_fn_bNop0(void)                                   { return 0; }
 
-/* 0x00455CE0 */
-void __stdcall SND_pc_fn_vNopStd4(long a)                                 { (void)a; }
+SndBool __stdcall SND_pc_fn_bNop0(void);
 
 #if defined(_DLL_COMPILATION_MODE)
-
-/* 0x00455D10 */
-FARPROC __cdecl SND_pc_fn_pfnGetDriverProc(HMODULE hModule, char *pszName)
-{
-    FARPROC pfn;
-    char szModuleName[0x100];
-    char szMsg[0x100];
-
-    pfn = GetProcAddress(hModule, pszName);
-    if (pfn == NULL)
-    {
-        GetModuleFileNameA(hModule, szModuleName, 0x100);
-        sprintf(szMsg, "Function cannot be loaded dynamically:\n%.20s\nfrom module %.80s",
-                pszName, szModuleName);
-        SND_fn_vDisplayError(0x1d, szMsg);
-    }
-    return pfn;
-}
 
 #define SND_M_DbgSlotLoad(slot, type, name, fallback)                              \
     if (hModule != NULL)                                                           \
@@ -2208,509 +1583,26 @@ FARPROC __cdecl SND_pc_fn_pfnGetDriverProc(HMODULE hModule, char *pszName)
     }                                                                              \
     else (slot) = (type)(fallback)
 
-void __stdcall SND_pc_fn_vLaunchSupervisaterDefault(long a)                     { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vKillSupervisaterDefault(void)                         { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vSetSupervisaterActiveDefault(void)                    { }  /* 0x00403290 */
-SndBool __stdcall SND_pc_fn_bIsSupervisaterActiveDefault(void)                  { return 0; }  /* 0x00454F30 */
-void __stdcall SND_pc_fn_vSetProjectTitleForSuperVisaterDefault(long a)         { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vAddEventToObjectDefault(long a, long b, long c, long d) { (void)a; (void)b; (void)c; (void)d; }  /* 0x00455B40 */
-void __stdcall SND_pc_fn_vKillEventToObjectDefault(long a, long b)              { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vSetPosObjectDefault(long a, long b)                   { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vAddMicroDefault(long a)                               { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vKillMicroDefault(long a)                              { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vSetPosMicroDefault(long a, long b)                    { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vAddHistoricDefault(long a, long b, long c, long d, long e) { (void)a; (void)b; (void)c; (void)d; (void)e; }  /* 0x00455C60 */
-void __stdcall SND_pc_fn_vKillVolumeLineDefault(long a)                         { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vAddVolumeLineDefault(long a)                          { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vSetVolumeLineDefault(long a, long b)                  { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vLoadBankDefault(long a)                               { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vUnLoadBankDefault(long a)                             { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vAddVoiceSampleDefault(long a, long b, long c)         { (void)a; (void)b; (void)c; }  /* 0x004551F0 */
-void __stdcall SND_pc_fn_vSetParVoiceSampleDefault(long a, long b)              { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vDelVoiceSampleDefault(long a)                         { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vPauseVoiceSampleDefault(long a)                       { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vResumeVoiceSampleDefault(long a)                      { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vSetProcessTimeSampleDefault(long a)                   { (void)a; }  /* 0x00455CE0 */
-void * __stdcall SND_pc_fn_pstGetSelectedResourceDefault(void)                  { return 0; }  /* 0x00454F30 */
-SndBool __stdcall SND_pc_fn_bDoesSupervisaterSelectResourceDefault(void)        { return 0; }  /* 0x00454F30 */
-void __stdcall SND_pc_fn_vRajListesSxdVirtual2Default(long a)                   { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vInitListesSxdVirtualDefault(long a, long b)           { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vRefreshSupervisaterDefault(void)                      { }  /* 0x00403290 */
+void __cdecl SND_pc_fn_vLoadCanFreeDataMPEG(HMODULE hModule);
 
-/* 0x00457040 */
-void __cdecl SND_pc_fn_vLoadDbgProcs(HMODULE hModule)
-{
-    if (SND_g_lDbgProcsLoaded != 0) return;
+void __cdecl SND_pc_fn_vLoadDbgProcs(HMODULE hModule);
 
-    SND_M_DbgSlotLoad(g_pfn_SND_LaunchSupervisater_s, t_SND_VoidPtrFn, "_SND_fn_vLaunchSupervisater@4", SND_pc_fn_vLaunchSupervisaterDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_KillSupervisater_s, t_SND_VoidFn, "_SND_fn_vKillSupervisater@0", SND_pc_fn_vKillSupervisaterDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetSupervisaterActive_s, t_SND_VoidFn, "_SND_fn_vSetSupervisaterActive@0", SND_pc_fn_vSetSupervisaterActiveDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_IsSupervisaterActive_s, t_SND_GetBoolFn, "_SND_fn_bIsSupervisaterActive@0", SND_pc_fn_bIsSupervisaterActiveDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetProjectTitle_s, t_SND_VoidPtrFn, "_dbgSND_fn_vSetProjectTitleForSuperVisater@4", SND_pc_fn_vSetProjectTitleForSuperVisaterDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_AddEventToObject, t_SND_fn_vAddEventToObject, "_dbgSND_fn_vAddEventToObject@16", SND_pc_fn_vAddEventToObjectDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_KillEventToObject, t_SND_fn_vKillEventToObject, "_dbgSND_fn_vKillEventToObject@8", SND_pc_fn_vKillEventToObjectDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetPosObject, t_SND_cbMicroPost, "_dbgSND_fn_vSetPosObject@8", SND_pc_fn_vSetPosObjectDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_AddMicro_s, t_SND_PerTypeFn, "_dbgSND_fn_vAddMicro@4", SND_pc_fn_vAddMicroDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_KillMicro_s, t_SND_PerTypeFn, "_dbgSND_fn_vKillMicro@4", SND_pc_fn_vKillMicroDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetPosMicro, t_SND_fn_vSetPosMicro, "_dbgSND_fn_vSetPosMicro@8", SND_pc_fn_vSetPosMicroDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_AddHistoric, t_SND_fn_vAddHistoric, "_dbgSND_fn_vAddHistoric@20", SND_pc_fn_vAddHistoricDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_KillVolumeLine_s, t_SND_PerTypeFn, "_dbgSND_fn_vKillVolumeLine@4", SND_pc_fn_vKillVolumeLineDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_AddVolumeLine, t_SND_fn_vAddVolumeLine, "_dbgSND_fn_vAddVolumeLine@4", SND_pc_fn_vAddVolumeLineDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetVolumeLine, t_SND_fn_vSetVolumeLine, "_dbgSND_fn_vSetVolumeLine@8", SND_pc_fn_vSetVolumeLineDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_LoadBank_s, t_SND_PerTypeFn, "_dbgSND_fn_vLoadBank@4", SND_pc_fn_vLoadBankDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_UnLoadBank_s, t_SND_PerTypeFn, "_dbgSND_fn_vUnLoadBank@4", SND_pc_fn_vUnLoadBankDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_AddVoiceSample_s, t_SND_Void3Fn, "_dbgSND_fn_vAddVoiceSample@12", SND_pc_fn_vAddVoiceSampleDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetParVoiceSample_s, t_SND_Void2Fn, "_dbgSND_fn_vSetParVoiceSample@8", SND_pc_fn_vSetParVoiceSampleDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DelVoiceSample_s, t_SND_PerTypeFn, "_dbgSND_fn_vDelVoiceSample@4", SND_pc_fn_vDelVoiceSampleDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PauseVoiceSample_s, t_SND_PerTypeFn, "_dbgSND_fn_vPauseVoiceSample@4", SND_pc_fn_vPauseVoiceSampleDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ResumeVoiceSample_s, t_SND_PerTypeFn, "_dbgSND_fn_vResumeVoiceSample@4", SND_pc_fn_vResumeVoiceSampleDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetProcessTimeSample_s, t_SND_PerTypeFn, "_dbgSND_fn_vSetProcessTimeSample@4", SND_pc_fn_vSetProcessTimeSampleDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetSelectedResource_s, t_SND_PtrVoidFn, "_dbgSND_fn_pstGetSelectedResource@0", SND_pc_fn_pstGetSelectedResourceDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoesSelectResource_s, t_SND_GetBoolFn, "_dbgSND_fn_bDoesSupervisaterSelectResource@0", SND_pc_fn_bDoesSupervisaterSelectResourceDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RajListesSxdVirtual2_s, t_SND_VoidPtrFn, "_dbgSND_fn_vRajListesSxdVirtual2@4", SND_pc_fn_vRajListesSxdVirtual2Default);
-    SND_M_DbgSlotLoad(g_pfn_SND_InitListesSxdVirtual_s, t_SND_Void2Fn, "_dbgSND_fn_vInitListesSxdVirtual@8", SND_pc_fn_vInitListesSxdVirtualDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RefreshSupervisater_s, t_SND_VoidFn, "_dbgSND_fn_vRefreshSupervisater@0", SND_pc_fn_vRefreshSupervisaterDefault);
-
-    SND_g_lDbgProcsLoaded = 1;
-}
-
-static long SND_g_lCanFreeMPEGLoaded;           /* 0x004B88F4 */
-static long SND_g_lCanFreeADPCMLoaded;          /* 0x004B8904 */
-
-void __cdecl SND_pc_fn_vLoadCanFreeDataMPEG(HMODULE hModule)
-{
-    if (SND_g_lCanFreeMPEGLoaded == 0)
-    {
-        if (hModule == NULL ||
-            (g_pfn_SND_CanFreeDataMPEG_s = (t_SND_GetBoolFn)SND_pc_fn_pfnGetDriverProc(hModule, "_SND_fn_bCanFreeDataMPEG@0")) == NULL)
-        {
-            g_pfn_SND_CanFreeDataMPEG_s = SND_pc_fn_bNop0;
-        }
-        SND_g_lCanFreeMPEGLoaded = 1;
-    }
-}
-
-void __cdecl SND_pc_fn_vLoadCanFreeDataADPCM(HMODULE hModule)
-{
-    if (SND_g_lCanFreeADPCMLoaded == 0)
-    {
-        if (hModule == NULL ||
-            (g_pfn_SND_CanFreeDataADPCM_s = (t_SND_GetBoolFn)SND_pc_fn_pfnGetDriverProc(hModule, "_SND_fn_bCanFreeDataADPCM@0")) == NULL)
-        {
-            g_pfn_SND_CanFreeDataADPCM_s = SND_pc_fn_bNop0;
-        }
-        SND_g_lCanFreeADPCMLoaded = 1;
-    }
-}
+void __cdecl SND_pc_fn_vLoadCanFreeDataADPCM(HMODULE hModule);
 #endif
 
-/* 0x0045B430 */
-void SND_pc_fn_vProbeCpu(long *p_lHasCpuid, long *p_lHasMMX)
-{
-#if defined(WIN64) || defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
-    /* targets without x86 inline assembly (as MTH_C_DEV in MTH/MTH_def.h). Their sound drivers are linked
-     * in, so nothing chooses a driver DLL by this answer; it is the one of any current PC, which keeps the
-     * retail choice (WAVMW, APMMX) in a driver-DLL measurement build */
-    *p_lHasCpuid = 1;
-    *p_lHasMMX = 1;
-#else
-    __asm
-    {
-        pushfd
-        mov     esi, p_lHasCpuid
-        mov     edi, p_lHasMMX
-        pop     eax
-        mov     ebx, eax
-        xor     eax, 0x200000
-        push    eax
-        popfd
-        pushfd
-        pop     eax
-        push    ebx
-        popfd
-        and     eax, 0x200000
-        and     ebx, 0x200000
-        cmp     eax, ebx
-        jnz     l_HasCpuid
-        mov     dword ptr [esi], 0
-        mov     dword ptr [edi], 0
-        jmp     l_Done
-    l_HasCpuid:
-        mov     dword ptr [esi], 1
-        mov     eax, 1
-        _emit   0x0f
-        _emit   0xa2
-        test    edx, 0x800000
-        jnz     l_HasMMX
-        mov     dword ptr [edi], 0
-        jmp     l_Done
-    l_HasMMX:
-        mov     dword ptr [edi], 1
-    l_Done:
-    }
-#endif /* WIN64 || LINUX || OSX || PSP || WIIU */
-}
+SndBool __stdcall SND_fn_bTestSnd_Win32(void);
 
-/* 0x0045B490 */
-SndBool __stdcall SND_fn_bTestSnd_Pentium(void)
-{
-    long lHasCpuid;
-    long lHasMMX;
+void SND_CALL SND_fn_vInitMallocSnd(void);
 
-    SND_pc_fn_vProbeCpu(&lHasCpuid, &lHasMMX);
-    return lHasCpuid;
-}
+void SND_CALL SND_fn_vDesInitMallocSnd(void);
 
-/* 0x0045B4B0 */
-SndBool __stdcall SND_fn_bTestSnd_MMX(void)
-{
-    long lHasCpuid;
-    long lHasMMX;
+void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes);
 
-    SND_pc_fn_vProbeCpu(&lHasCpuid, &lHasMMX);
-    if (lHasCpuid && lHasMMX)
-        return 1;
-    return 0;
-}
-
-/* 0x0045B4F0 */
-SndBool __stdcall SND_fn_bTestSnd_WinMM(SND_pc_tdstWaveFormat *p_stFormat)
-{
-    unsigned long a_ulFormatBits[12];
-    SND_pc_tdstDeviceCaps stCaps;
-    long          lRateIndex;
-
-    a_ulFormatBits[0]  = SND_pc_C_ulFormat1M08;
-    a_ulFormatBits[1]  = SND_pc_C_ulFormat1S08;
-    a_ulFormatBits[2]  = SND_pc_C_ulFormat1M16;
-    a_ulFormatBits[3]  = SND_pc_C_ulFormat1S16;
-    a_ulFormatBits[4]  = SND_pc_C_ulFormat2M08;
-    a_ulFormatBits[5]  = SND_pc_C_ulFormat2S08;
-    a_ulFormatBits[6]  = SND_pc_C_ulFormat2M16;
-    a_ulFormatBits[7]  = SND_pc_C_ulFormat2S16;
-    a_ulFormatBits[8]  = SND_pc_C_ulFormat4M08;
-    a_ulFormatBits[9]  = SND_pc_C_ulFormat4S08;
-    a_ulFormatBits[10] = SND_pc_C_ulFormat4M16;
-    a_ulFormatBits[11] = SND_pc_C_ulFormat4S16;
-    if (SND_pc_M_ulGetDeviceCaps(&stCaps) == 0)
-    {
-        if (p_stFormat->nSamplesPerSec <= 11025)
-            lRateIndex = 0;
-        else
-            lRateIndex = (p_stFormat->nSamplesPerSec > 22050) ? 8 : 4;
-        if (a_ulFormatBits[lRateIndex + (p_stFormat->nChannels - 1) + ((p_stFormat->wBitsPerSample >> 3) - 1) * 2]
-            & stCaps.dwFormats)
-            return 1;
-    }
-    return 0;
-}
-
-/* 0x0045B5C0 */
-SndBool __stdcall SND_fn_bTestSnd_Win32(void)
-{
-    SND_pc_tdstOsVersion stVersion;
-    unsigned long *pulCur;
-    int iCount;
-
-    pulCur = (unsigned long *)&stVersion;
-    for (iCount = 0x25; iCount != 0; iCount = iCount - 1)
-    {
-        *pulCur = 0;
-        pulCur = pulCur + 1;
-    }
-    stVersion.dwOSVersionInfoSize = 0x94;
-    SND_pc_M_bGetOsVersion(&stVersion);
-    return stVersion.dwPlatformId != 0;
-}
-
-/* 0x0045B600 */
-SndBool __stdcall SND_fn_bTestSnd_WinNT(void)
-{
-    SND_pc_tdstOsVersion stVersion;
-    unsigned long *pulCur;
-    int iCount;
-
-    pulCur = (unsigned long *)&stVersion;
-    for (iCount = 0x25; iCount != 0; iCount = iCount - 1)
-    {
-        *pulCur = 0;
-        pulCur = pulCur + 1;
-    }
-    stVersion.dwOSVersionInfoSize = 0x94;
-    SND_pc_M_bGetOsVersion(&stVersion);
-    return stVersion.dwPlatformId == 2;
-}
-
-void SND_CALL SND_fn_vInitMallocSnd(void)
-{
-    Mmg_fn_v_InitMmg(g_ucSndModuleId, 2, 0x186A0);
-    Mmg_fn_vInitSpecificBlock(0, g_ucSndModuleId,
-                              g_a_p_stMmgModuleBlocksInfo[g_ucSndModuleId],
-                              0x19000, 0x186A0, 1, 0);
-    Mmg_fn_vInitSpecificBlock(1, g_ucSndModuleId,
-                              g_a_p_stMmgModuleBlocksInfo[g_ucSndModuleId],
-                              0x2800, 0x186A0, 1, 0);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_fn_uwCheckError(g_ucSndModuleId,
-                            (unsigned long)SND_pc_M_ulGetCurrentThreadId()) != 0) {
-        ERM_fn_vClearLastError((unsigned long)SND_pc_M_ulGetCurrentThreadId());
-        ERM_fn_vUpdateLastError(7, g_ucSndModuleId,
-                                (unsigned long)SND_pc_M_ulGetCurrentThreadId(),
-                                1, -1, 0xFF, 0xFF, SND_C_szEmpty);
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-}
-
-void SND_CALL SND_fn_vDesInitMallocSnd(void)
-{
-    Mmg_fn_vFreeBlock(0, g_ucSndModuleId,
-                      g_a_p_stMmgModuleBlocksInfo[g_ucSndModuleId]);
-    Mmg_fn_vFreeBlock(1, g_ucSndModuleId,
-                      g_a_p_stMmgModuleBlocksInfo[g_ucSndModuleId]);
-    Mmg_fn_vDeleteBlock(0, g_ucSndModuleId,
-                        g_a_p_stMmgModuleBlocksInfo[g_ucSndModuleId]);
-    Mmg_fn_vDeleteBlock(1, g_ucSndModuleId,
-                        g_a_p_stMmgModuleBlocksInfo[g_ucSndModuleId]);
-}
-
-void *SND_CALL SND_fn_pvMallocSnd(unsigned long nb_octets)
-{
-    void          *ptr_temp;
-    unsigned char  ucChannel;
-
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_pc_M_ulGetCurrentThreadId(), 0);
-    Mmg_fn_v_SetModeAlloc(g_ucSndModuleId, 0xFF, ucChannel);
-    ptr_temp = SND_M_fn_p_vGenAlloc(nb_octets, ucChannel);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId,
-                            (unsigned long)SND_pc_M_ulGetCurrentThreadId()) != 0) {
-        SND_PrintUsedStaticMemory();
-        ERM_fn_vClearLastError((unsigned long)SND_pc_M_ulGetCurrentThreadId());
-        SND_fn_vDisplayError(8, (char *)SND_C_szEmpty);
-        ptr_temp = NULL;
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-
-    Mmg_fn_vReleaseChannelId(ucChannel);
-    return ptr_temp;
-}
-
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes)
-{
-    unsigned char  ucChannel;
-    void          *ptr_temp;
-
-    SND_fn_vCheckMemory();             /* 0x403290 */
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_pc_M_ulGetCurrentThreadId(), 0);
-    Mmg_fn_v_SetModeAlloc(g_ucSndModuleId, id_block, ucChannel);
-    ptr_temp = SND_M_fn_p_vGenAlloc(ulNbBytes, ucChannel);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId,
-                            (unsigned long)SND_pc_M_ulGetCurrentThreadId()) != 0) {
-        SND_fn_vCheckMemory();
-        ERM_fn_vClearLastError((unsigned long)SND_pc_M_ulGetCurrentThreadId());
-        SND_fn_vDisplayError(8, (char *)SND_C_szEmpty);
-        ptr_temp = NULL;
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-
-    Mmg_fn_vReleaseChannelId(ucChannel);
-    SND_fn_vCheckMemory();             /* 0x403290 */
-    return ptr_temp;
-}
-
-void *SND_CALL SND_fn_pvReAllocSnd(void *pvPtr, unsigned long ulNbBytes)
-{
-    unsigned char  ucChannel;
-    void          *pvNew;
-
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_pc_M_ulGetCurrentThreadId(), 0);
-    Mmg_fn_v_SetModeAlloc(g_ucSndModuleId, 0xFF, ucChannel);
-    pvNew = fn_p_vGenRealloc(pvPtr, ulNbBytes, ucChannel);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId,
-                            (unsigned long)SND_pc_M_ulGetCurrentThreadId()) != 0) {
-        SND_PrintUsedStaticMemory();
-        ERM_fn_vClearLastError((unsigned long)SND_pc_M_ulGetCurrentThreadId());
-        SND_fn_vDisplayError(8, (char *)SND_C_szEmpty);
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-
-    Mmg_fn_vReleaseChannelId(ucChannel);
-    return pvNew;
-}
-
-void *SND_CALL SND_fn_pvReAllocSndEx(unsigned char id_block, void *pvPtr,
-                                      unsigned int ulNbBytes)
-{
-    unsigned char  ucChannel;
-    void          *p_vPtr;
-
-    SND_fn_vCheckMemory();             /* 0x403290 */
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_pc_M_ulGetCurrentThreadId(), 0);
-    Mmg_fn_v_SetModeAlloc(g_ucSndModuleId, id_block, ucChannel);
-    p_vPtr = fn_p_vGenRealloc(pvPtr, ulNbBytes, ucChannel);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId,
-                            (unsigned long)SND_pc_M_ulGetCurrentThreadId()) != 0) {
-        SND_fn_vCheckMemory();
-        ERM_fn_vClearLastError((unsigned long)SND_pc_M_ulGetCurrentThreadId());
-        SND_fn_vDisplayError(8, (char *)SND_C_szEmpty);
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-
-    Mmg_fn_vReleaseChannelId(ucChannel);
-    SND_fn_vCheckMemory();             /* 0x403290 */
-    return p_vPtr;
-}
-
-void SND_CALL SND_fn_vFreeSnd(void *pvPtr)
-{
-    unsigned char ucChannel;
-
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_pc_M_ulGetCurrentThreadId(), 0);
-    Mmg_fn_v_SetModeAlloc(g_ucSndModuleId, 0xFF, ucChannel);
-    Mmg_fn_vTestMallocIntegrityAt(pvPtr);  /* 0x403290 */
-    SND_M_fn_vGenFree(pvPtr, ucChannel);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId,
-                            (unsigned long)SND_pc_M_ulGetCurrentThreadId()) != 0) {
-        ERM_fn_vClearLastError((unsigned long)SND_pc_M_ulGetCurrentThreadId());
-        SND_fn_vDisplayError(8, (char *)SND_C_szEmpty);
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-
-    Mmg_fn_vReleaseChannelId(ucChannel);
-}
-
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr)
-{
-    unsigned char ucChannel;
-
-    SND_pc_M_ulGetCurrentThreadId();
-    SND_fn_vCheckMemory();              /* 0x403290 */
-    ucChannel = Mmg_fn_ucGiveChannelId(SND_pc_M_ulGetCurrentThreadId(), 0);
-    Mmg_fn_v_SetModeAlloc(g_ucSndModuleId, id_block, ucChannel);
-    Mmg_fn_vTestMallocIntegrityAt(pvPtr);   /* 0x403290 */
-    SND_M_fn_vGenFree(pvPtr, ucChannel);
-
-    SND_fn_vEnterCriticalSectionForErrorDisplay();
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId,
-                            (unsigned long)SND_pc_M_ulGetCurrentThreadId()) != 0) {
-        ERM_fn_vClearLastError((unsigned long)SND_pc_M_ulGetCurrentThreadId());
-        SND_fn_vDisplayError(8, (char *)SND_C_szEmpty);
-    }
-    SND_fn_vQuitCriticalSectionForErrorDisplay();
-
-    Mmg_fn_vReleaseChannelId(ucChannel);
-    SND_fn_vCheckMemory();              /* 0x403290 */
-}
-
-void SND_CALL SND_fn_vResizeMemoryBlockSnd(unsigned char id_block, unsigned long ulSize)
-{
-    Mmg_fn_vInitSpecificBlock(id_block, g_ucSndModuleId,
-                              g_a_p_stMmgModuleBlocksInfo[g_ucSndModuleId],
-                              ulSize, 0x186A0, 1, 0);
-}
-
-static char SND_pc_szDllDir[0x100];       /* 0x004A3E18 */
-static char SND_pc_szCpaIniPath[0x100];   /* 0x004B94B8 */
-
-/* 0x004593C0 */
-SndBool __stdcall SND_fn_bGetOptions(LPCSTR pszSection, LPCSTR pszKey, char *pszValue, DWORD ulSize)
-{
-    FIL_pc_M_ulGetProfileString(pszSection, pszKey, "None", pszValue, ulSize, SND_pc_szCpaIniPath);
-    return strcmp(pszValue, "None") != 0;
-}
-
-/* 0x00459440 */
-void __stdcall SND_fn_vSetOptions(LPCSTR pszSection, LPCSTR pszKey, LPCSTR pszValue)
-{
-    FIL_pc_M_bWriteProfileString(pszSection, pszKey, pszValue, SND_pc_szCpaIniPath);
-}
+void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
 
 #if defined(_DLL_COMPILATION_MODE)
 
 #pragma intrinsic(strcmp)
-HMODULE __cdecl SND_pc_fn_hLoadDriverDll(LPCSTR pszSection, HMODULE *phModules, int iCount)
-{
-    char szValue[0x100];
-    char szDllPath[0x100];
-    char szKey[0x100];
-    FARPROC pfn;
-    HMODULE hLib;
-    int iIndex;
-    int iProc;
-    int bContinue;
-
-    /* 0x004588B0 */
-    pfn = NULL;
-    FIL_pc_M_ulGetProfileString(pszSection, "Unconditionnal", "None", szValue, 0xff, SND_pc_szCpaIniPath);
-    if (strcmp(szValue, "None") != 0)
-    {
-        sprintf(szDllPath, "%s\\%s%c%c%c.dll", SND_pc_szDllDir, szValue, 'b', 'v', 'r');
-        hLib = LoadLibraryA(szDllPath);
-        if (hLib == NULL)
-        {
-            SND_fn_vDisplayError(0x0f, szDllPath);
-        }
-        return hLib;
-    }
-
-    iIndex = 0;
-    bContinue = 1;
-    do
-    {
-        sprintf(szKey, "Test%x", iIndex);
-        FIL_pc_M_ulGetProfileString(pszSection, szKey, "None", szValue, 0xff, SND_pc_szCpaIniPath);
-        if (strcmp(szValue, "None") != 0)
-        {
-            for (iProc = 0; iProc < iCount; iProc++)
-            {
-                pfn = GetProcAddress(phModules[iProc], szValue);
-                if (pfn != NULL) break;
-            }
-            if (pfn != NULL)
-            {
-                if (((int (__cdecl *)(void))pfn)())
-                {
-                    sprintf(szKey, "File%x", iIndex);
-                    FIL_pc_M_ulGetProfileString(pszSection, szKey, "None", szValue, 0xff, SND_pc_szCpaIniPath);
-                    bContinue = 0;
-                }
-            }
-            else
-            {
-                SND_fn_vDisplayError(0x0e, szValue);
-            }
-            iIndex++;
-        }
-        else
-        {
-            FIL_pc_M_ulGetProfileString(pszSection, "Default", "None", szValue, 0xff, SND_pc_szCpaIniPath);
-            bContinue = 0;
-        }
-    } while (bContinue);
-
-    if (strcmp(szValue, "None") != 0)
-    {
-        sprintf(szDllPath, "%s\\%s%c%c%c.dll", SND_pc_szDllDir, szValue, 'b', 'v', 'r');
-        hLib = LoadLibraryA(szDllPath);
-        if (hLib == NULL)
-        {
-            GetLastError();
-            SND_fn_vDisplayError(0x0f, szDllPath);
-        }
-        return hLib;
-    }
-    return NULL;
-}
 #endif
 
 /* 0x00457B00 */
@@ -2739,370 +1631,25 @@ SndBool __cdecl SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk* disk,tdstBlockRe
 
 #if defined(_DLL_COMPILATION_MODE)
 
-static long SND_g_lRecordProcsLoaded;           /* 0x004B8908 */
-
 typedef SndBool (__stdcall *t_SND_RecTestFormatFn)(void *, int);
 typedef long    (__stdcall *t_SND_RecCreateBufferFn)(void *, void *);
 typedef long    (__stdcall *t_SND_RecPushBufferFn)(long, void *, int);
 typedef unsigned char (__stdcall *t_SND_UcharVoidFn)(void);
 
-static t_SND_RecTestFormatFn   g_pfn_SND_TestFormatRecord_s;         /* 0x004B8764 */
-static t_SND_RecCreateBufferFn g_pfn_SND_CreateBufferRecord_s;       /* 0x004B8768 */
-static t_SND_PerTypeBoolFn     g_pfn_SND_IsBufferFullDuplexRecord_s; /* 0x004B876C */
-static t_SND_PerTypeBoolFn     g_pfn_SND_StartRecord_s;              /* 0x004B8770 */
-static t_SND_PerTypeFn         g_pfn_SND_StopRecord_s;               /* 0x004B8774 */
-static t_SND_PerTypeBoolFn     g_pfn_SND_IsWorkingRecord_s;          /* 0x004B8778 */
-static t_SND_RecPushBufferFn   g_pfn_SND_PushBufferToRecord_s;       /* 0x004B877C */
-static t_SND_PerTypeBoolFn     g_pfn_SND_ManageMsgForRecord_s;       /* 0x004B8780 */
-static t_SND_UcharVoidFn       g_pfn_SND_GetInstantVuMeterRecord_s;  /* 0x004B878C */
-
-SndBool __stdcall SND_pc_fn_bTestFormatRecordDefault(long a, long b)           { (void)a; (void)b; return 0; }
-long __stdcall SND_pc_fn_lCreateBufferRecordDefault(long a, long b)            { (void)a; (void)b; return 0; }
-SndBool __stdcall SND_pc_fn_bIsBufferFullDuplexRecordDefault(long a)           { (void)a; return 0; }
-SndBool __stdcall SND_pc_fn_bStartRecordDefault(long a)                        { (void)a; return 0; }
-void __stdcall SND_pc_fn_vStopRecordDefault(long a)                            { (void)a; }
-SndBool __stdcall SND_pc_fn_bIsWorkingRecordDefault(long a)                    { (void)a; return 0; }
-long __stdcall SND_pc_fn_lPushBufferToRecordDefault(long a, long b, long c)    { (void)a; (void)b; (void)c; return 0; }
-SndBool __stdcall SND_pc_fn_bManageMsgForRecordDefault(long a)                 { (void)a; return 0; }
-int __stdcall SND_pc_fn_iInitRecordDefault(void *a)                            { (void)a; return 0; }
-void __stdcall SND_pc_fn_vDesInitRecordDefault(void)                           { }
-unsigned char __stdcall SND_pc_fn_ucGetInstantVuMeterRecordDefault(void)       { return 0; }
-
-void __cdecl SND_pc_fn_vLoadRecordProcs(HMODULE hModule)
-{
-    if (SND_g_lRecordProcsLoaded != 0) return;
-
-    SND_M_DbgSlotLoad(g_pfn_SND_TestFormatRecord_s, t_SND_RecTestFormatFn, "_SND_fn_bTestFormatRecord@8", SND_pc_fn_bTestFormatRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CreateBufferRecord_s, t_SND_RecCreateBufferFn, "_SND_fn_lCreateBufferRecord@8", SND_pc_fn_lCreateBufferRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_IsBufferFullDuplexRecord_s, t_SND_PerTypeBoolFn, "_SND_fn_bIsBufferFullDuplexRecord@4", SND_pc_fn_bIsBufferFullDuplexRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_StartRecord_s, t_SND_PerTypeBoolFn, "_SND_fn_bStartRecord@4", SND_pc_fn_bStartRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_StopRecord_s, t_SND_PerTypeFn, "_SND_fn_vStopRecord@4", SND_pc_fn_vStopRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_IsWorkingRecord_s, t_SND_PerTypeBoolFn, "_SND_fn_bIsWorkingRecord@4", SND_pc_fn_bIsWorkingRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PushBufferToRecord_s, t_SND_RecPushBufferFn, "_SND_fn_lPushBufferToRecord@12", SND_pc_fn_lPushBufferToRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ManageMsgForRecord_s, t_SND_PerTypeBoolFn, "_SND_fn_bManageMsgForRecord@4", SND_pc_fn_bManageMsgForRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_InitRecord_s, t_SND_IntPtrFn, "_SND_fn_iInitRecord@4", SND_pc_fn_iInitRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DesInitRecord_s, t_SND_VoidFn, "_SND_fn_vDesInitRecord@0", SND_pc_fn_vDesInitRecordDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetInstantVuMeterRecord_s, t_SND_UcharVoidFn, "_SND_fn_ucGetInstantVuMeterRecord@0", SND_pc_fn_ucGetInstantVuMeterRecordDefault);
-
-    SND_g_lRecordProcsLoaded = 1;
-}
-
-static long SND_g_lMidiCdProcsLoaded;           /* 0x004B88FC */
-
 typedef long (__stdcall *t_SND_Play7Fn)(long, long, long, long, long, long, long);
-
-static t_SND_LongLongBoolFn g_pfn_SND_LoadResScriptMidi_s;          /* 0x004B8790 */
-static t_SND_PerTypeBoolFn  g_pfn_SND_IsResLoadedMidi_s;            /* 0x004B8798 */
-static t_SND_GetBoolFn      g_pfn_SND_TestInitMidi_s;               /* 0x004B87A0 */
-static t_SND_Play7Fn        g_pfn_SND_PlayMidiWithFade_s;           /* 0x004B87B0 */
-static t_SND_PerTypeFn      g_pfn_SND_RemoveCallbackMidi_s;         /* 0x004B87C0 */
-static t_SND_PerTypeRealFn  g_pfn_SND_GetLengthMidi_s;              /* 0x004B87D8 */
-static t_SND_PerTypeBoolFn  g_pfn_SND_CheckVersionResourceMidi_s;   /* 0x004B8800 */
-static t_SND_LongLongBoolFn g_pfn_SND_LoadResScriptCd_s;            /* 0x004B880C */
-static t_SND_GetBoolFn      g_pfn_SND_TestInitCD_s;                 /* 0x004B8818 */
-static t_SND_PerTypeFn      g_pfn_SND_RemoveCallbackCD_s;           /* 0x004B8838 */
-static t_SND_PerTypeRealFn  g_pfn_SND_GetLengthCD_s;                /* 0x004B8854 */
-static t_SND_PerTypeBoolFn  g_pfn_SND_CheckVersionResourceCD_s;     /* 0x004B885C */
-
-SndBool __stdcall SND_pc_fn_bLoadResScriptMidiDefault(long a, long b)           { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bLoadResBinaryMidiDefault(long a, long b, long c)   { (void)a; (void)b; (void)c; return 0; }  /* 0x00455230 */
-SndBool __stdcall SND_pc_fn_bIsResLoadedMidiDefault(long a)                     { (void)a; return 0; }  /* 0x00454FF0 */
-SndBool __stdcall SND_pc_fn_bSetParamMidiDefault(long a, long b)                { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bTestInitMidiDefault(void)                          { return 0; }  /* 0x00454F30 */
-SndBool __stdcall SND_pc_fn_bTestIsPlayingMidiDefault(long a)                   { (void)a; return 0; }  /* 0x00454FF0 */
-int __stdcall SND_pc_fn_iInitMidiDefault(long a)                                { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_lPlayMidiDefault(long a, long b, long c, long d, long e) { (void)a; (void)b; (void)c; (void)d; (void)e; return -1; }  /* 0x00454F80 */
-long __stdcall SND_pc_fn_lPlayMidiWithFadeDefault(long a, long b, long c, long d, long e, long f, long g) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)f; (void)g; return 0; }  /* 0x004555C0 */
-void __stdcall SND_pc_fn_vDesInitMidiDefault(void)                              { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vPauseMidiDefault(long a)                              { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vResumeMidiDefault(long a)                             { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vRemoveCallbackMidiDefault(long a)                     { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vStopMidiDefault(long a)                               { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vUnLoadResMidiDefault(long a)                          { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bCanFreeDataMidiDefault(void)                       { return 0; }  /* 0x00454F30 */
-void __stdcall SND_pc_fn_vReleaseDriverMidiDefault(void)                        { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vRestoreDriverMidiDefault(void)                        { }  /* 0x00403290 */
-long __stdcall SND_pc_fn_rGetPosMidiDefault(long a)                             { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_rGetLengthMidiDefault(long a)                          { (void)a; return 0; }  /* 0x00454FF0 */
-void __stdcall SND_pc_fn_vSynchroMidiDefault(void)                              { }  /* 0x00403290 */
-long __stdcall SND_pc_fn_lPlayTransitionMidiDefault(long a, long b, long c, long d, long e) { (void)a; (void)b; (void)c; (void)d; (void)e; return -1; }  /* 0x00454F80 */
-SndBool __stdcall SND_pc_fn_bSetParamTransitionMidiDefault(long a, long b)      { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bSetNextTransitionMidiDefault(long a, long b)       { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-void __stdcall SND_pc_fn_vStopTransitionMidiDefault(long a)                     { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vResumeTransitionMidiDefault(long a)                   { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vPauseTransitionMidiDefault(long a)                    { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bDoTransitionWithFadeMidiDefault(long a, long b)    { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bDoTransitionWithFadeMidi2Default(long a, long b, long c) { (void)a; (void)b; (void)c; return 0; }  /* 0x00455230 */
-SndBool __stdcall SND_pc_fn_bLoadResScriptCdDefault(long a, long b)             { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bLoadResBinaryCdDefault(long a, long b, long c)     { (void)a; (void)b; (void)c; return 0; }  /* 0x00455230 */
-SndBool __stdcall SND_pc_fn_bSetParamCDDefault(long a, long b)                  { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bTestInitCDDefault(void)                            { return 0; }  /* 0x00454F30 */
-SndBool __stdcall SND_pc_fn_bTestIsPlayingCDDefault(long a)                     { (void)a; return 0; }  /* 0x00454FF0 */
-int __stdcall SND_pc_fn_iInitCDDefault(long a)                                  { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_lPlayCDDefault(long a, long b, long c, long d, long e) { (void)a; (void)b; (void)c; (void)d; (void)e; return -1; }  /* 0x00454F80 */
-void __stdcall SND_pc_fn_vDesInitCDDefault(void)                                { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vPauseCDDefault(long a)                                { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vRemoveCallbackCDDefault(long a)                       { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vResumeCDDefault(long a)                               { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vStopCDDefault(long a)                                 { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vReleaseDriverCDDefault(void)                          { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vRestoreDriverCDDefault(void)                          { }  /* 0x00403290 */
-long __stdcall SND_pc_fn_rGetPosCDDefault(long a)                               { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_rGetLengthCDDefault(long a)                            { (void)a; return 0; }  /* 0x00454FF0 */
-void __stdcall SND_pc_fn_vSynchroCDDefault(void)                                { }  /* 0x00403290 */
-SndBool __stdcall SND_pc_fn_bCheckVersionResourceCDDefault(long a)              { (void)a; return 1; }  /* 0x00455460 */
-SndBool __stdcall SND_pc_fn_bCheckVersionResourceMidiDefault(long a)            { (void)a; return 1; }  /* 0x00455460 */
-SndBool __stdcall SND_pc_fn_bSetResourceStaticVolumeCDDefault(long a, long b)   { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bSetResourceStaticVolumeMidiDefault(long a, long b) { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-
-void __cdecl SND_pc_fn_vLoadMidiCdProcs(HMODULE hModule)
-{
-    if (SND_g_lMidiCdProcsLoaded != 0) return;
-
-    SND_M_DbgSlotLoad(g_pfn_SND_LoadResScriptMidi_s, t_SND_LongLongBoolFn, "_SND_fn_bLoadResScriptMidi@8", SND_pc_fn_bLoadResScriptMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_LoadResBinaryMidi_s, t_SND_LoadResFn, "_SND_fn_bLoadResBinaryMidi@12", SND_pc_fn_bLoadResBinaryMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_IsResLoadedMidi_s, t_SND_PerTypeBoolFn, "_SND_fn_bIsResLoadedMidi@4", SND_pc_fn_bIsResLoadedMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetParamMidi, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamMidi@8", SND_pc_fn_bSetParamMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_TestInitMidi_s, t_SND_GetBoolFn, "_SND_fn_bTestInitMidi@0", SND_pc_fn_bTestInitMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_TestIsPlayingMidi, t_SND_PerTypeBoolFn, "_SND_fn_bTestIsPlayingMidi@4", SND_pc_fn_bTestIsPlayingMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_InitMidi_s, t_SND_IntPtrFn, "_SND_fn_iInitMidi@4", SND_pc_fn_iInitMidiDefault);
-    SND_M_DbgSlotLoad(SND_M_g_pfnPlayMidi, t_SND_PlayDriverFn, "_SND_fn_lPlayMidi@20", SND_pc_fn_lPlayMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PlayMidiWithFade_s, t_SND_Play7Fn, "_SND_fn_lPlayMidiWithFade@28", SND_pc_fn_lPlayMidiWithFadeDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DesInitMidi_s, t_SND_VoidFn, "_SND_fn_vDesInitMidi@0", SND_pc_fn_vDesInitMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PauseMidi, t_SND_PerTypeFn, "_SND_fn_vPauseMidi@4", SND_pc_fn_vPauseMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ResumeMidi, t_SND_PerTypeFn, "_SND_fn_vResumeMidi@4", SND_pc_fn_vResumeMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RemoveCallbackMidi_s, t_SND_PerTypeFn, "_SND_fn_vRemoveCallbackMidi@4", SND_pc_fn_vRemoveCallbackMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_StopMidi, t_SND_PerTypeFn, "_SND_fn_vStopMidi@4", SND_pc_fn_vStopMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_UnLoadResMidi_s, t_SND_UnLoadResFn, "_SND_fn_vUnLoadResMidi@4", SND_pc_fn_vUnLoadResMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CanFreeDataMidi_s, t_SND_GetBoolFn, "_SND_fn_bCanFreeDataMidi@0", SND_pc_fn_bCanFreeDataMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ReleaseDriverMidi, t_SND_DriverFn, "_SND_fn_vReleaseDriverMidi@0", SND_pc_fn_vReleaseDriverMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RestoreDriverMidi, t_SND_DriverFn, "_SND_fn_vRestoreDriverMidi@0", SND_pc_fn_vRestoreDriverMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetPosMidi, t_SND_PerTypeRealFn, "_SND_fn_rGetPosMidi@4", SND_pc_fn_rGetPosMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetLengthMidi_s, t_SND_PerTypeRealFn, "_SND_fn_rGetLengthMidi@4", SND_pc_fn_rGetLengthMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SynchroMidi, t_SND_SynchroFn, "_SND_fn_vSynchroMidi@0", SND_pc_fn_vSynchroMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PlayTransitionMidi_s, t_SND_PlayTransitionFn, "_SND_fn_lPlayTransitionMidi@20", SND_pc_fn_lPlayTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetParamTransitionMidi_s, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamTransitionMidi@8", SND_pc_fn_bSetParamTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetNextTransitionMidi_s, t_SND_LongLongBoolFn, "_SND_fn_bSetNextTransitionMidi@8", SND_pc_fn_bSetNextTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_StopTransitionMidi_s, t_SND_PerTypeFn, "_SND_fn_vStopTransitionMidi@4", SND_pc_fn_vStopTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ResumeTransitionMidi, t_SND_TransitionFn, "_SND_fn_vResumeTransitionMidi@4", SND_pc_fn_vResumeTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PauseTransitionMidi, t_SND_TransitionFn, "_SND_fn_vPauseTransitionMidi@4", SND_pc_fn_vPauseTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeMidi_s, t_SND_LongLongBoolFn, "_SND_fn_bDoTransitionWithFadeMidi@8", SND_pc_fn_bDoTransitionWithFadeMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeMidi2_s, t_SND_LongLongRealBoolFn, "_SND_fn_bDoTransitionWithFadeMidi2@12", SND_pc_fn_bDoTransitionWithFadeMidi2Default);
-    SND_M_DbgSlotLoad(g_pfn_SND_LoadResScriptCd_s, t_SND_LongLongBoolFn, "_SND_fn_bLoadResScriptCd@8", SND_pc_fn_bLoadResScriptCdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_LoadResBinaryCd_s, t_SND_LoadResFn, "_SND_fn_bLoadResBinaryCd@12", SND_pc_fn_bLoadResBinaryCdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetParamCD, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamCD@8", SND_pc_fn_bSetParamCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_TestInitCD_s, t_SND_GetBoolFn, "_SND_fn_bTestInitCD@0", SND_pc_fn_bTestInitCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_TestIsPlayingCD, t_SND_PerTypeBoolFn, "_SND_fn_bTestIsPlayingCD@4", SND_pc_fn_bTestIsPlayingCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_InitCD_s, t_SND_IntPtrFn, "_SND_fn_iInitCD@4", SND_pc_fn_iInitCDDefault);
-    SND_M_DbgSlotLoad(SND_M_g_pfnPlayCD, t_SND_PlayDriverFn, "_SND_fn_lPlayCD@20", SND_pc_fn_lPlayCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DesInitCD_s, t_SND_VoidFn, "_SND_fn_vDesInitCD@0", SND_pc_fn_vDesInitCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PauseCD, t_SND_PerTypeFn, "_SND_fn_vPauseCD@4", SND_pc_fn_vPauseCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RemoveCallbackCD_s, t_SND_PerTypeFn, "_SND_fn_vRemoveCallbackCD@4", SND_pc_fn_vRemoveCallbackCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ResumeCD, t_SND_PerTypeFn, "_SND_fn_vResumeCD@4", SND_pc_fn_vResumeCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_StopCD, t_SND_PerTypeFn, "_SND_fn_vStopCD@4", SND_pc_fn_vStopCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ReleaseDriverCD, t_SND_DriverFn, "_SND_fn_vReleaseDriverCD@0", SND_pc_fn_vReleaseDriverCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RestoreDriverCD, t_SND_DriverFn, "_SND_fn_vRestoreDriverCD@0", SND_pc_fn_vRestoreDriverCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetPosCD, t_SND_PerTypeRealFn, "_SND_fn_rGetPosCD@4", SND_pc_fn_rGetPosCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetLengthCD_s, t_SND_PerTypeRealFn, "_SND_fn_rGetLengthCD@4", SND_pc_fn_rGetLengthCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SynchroCD, t_SND_SynchroFn, "_SND_fn_vSynchroCD@0", SND_pc_fn_vSynchroCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SynchroMidi, t_SND_SynchroFn, "_SND_fn_vSynchroMidi@0", SND_pc_fn_vSynchroMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CheckVersionResourceCD_s, t_SND_PerTypeBoolFn, "_SND_fn_bCheckVersionResourceCD@4", SND_pc_fn_bCheckVersionResourceCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CheckVersionResourceMidi_s, t_SND_PerTypeBoolFn, "_SND_fn_bCheckVersionResourceMidi@4", SND_pc_fn_bCheckVersionResourceMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetResourceStaticVolumeCD_s, t_SND_LongLongBoolFn, "_SND_fn_bSetResourceStaticVolumeCD@8", SND_pc_fn_bSetResourceStaticVolumeCDDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetResourceStaticVolumeMidi_s, t_SND_LongLongBoolFn, "_SND_fn_bSetResourceStaticVolumeMidi@8", SND_pc_fn_bSetResourceStaticVolumeMidiDefault);
-
-    SND_g_lMidiCdProcsLoaded = 1;
-}
-
-static long SND_g_lSxdProcsLoaded;              /* 0x004B88F8 */
 
 typedef long (__stdcall *t_SND_Play4Fn)(long, long, long, long);
 typedef void *(__stdcall *t_SND_PtrPerTypeFn)(long);
 
-static t_SND_PerTypeFn      g_pfn_SND_RemoveCallbackSxd_s;          /* 0x004B8654 */
-static t_SND_PerTypeFn      g_pfn_SND_SetSoundVolumeSxd_s;          /* 0x004B866C */
-static t_SND_UcharVoidFn    g_pfn_SND_GetSoundVolumeSxd_s;          /* 0x004B8670 */
-static t_SND_PerTypeFn      g_pfn_SND_SetReverseStereoSxd_s;        /* 0x004B867C */
-static t_SND_GetBoolFn      g_pfn_SND_GetReverseStereoSxd_s;        /* 0x004B8680 */
-static t_SND_GetBoolFn      g_pfn_SND_TestInitSxd_s;                /* 0x004B8688 */
-static t_SND_Play7Fn        g_pfn_SND_CreateNewBufferSxd_s;         /* 0x004B86A8 */
-static t_SND_Void2Fn        g_pfn_SND_SetParamBufferSxd_s;          /* 0x004B86AC */
-static t_SND_PerTypeFn      g_pfn_SND_DeleteBufferSxd_s;            /* 0x004B86B0 */
-static t_SND_PerTypeFn      g_pfn_SND_PauseBufferSxd_s;             /* 0x004B86B4 */
-static t_SND_PerTypeFn      g_pfn_SND_ResumeBufferSxd_s;            /* 0x004B86B8 */
-static t_SND_PtrPerTypeFn   g_pfn_SND_GetPtrBufferSxd_s;            /* 0x004B86BC */
-static t_SND_Play4Fn        g_pfn_SND_CreateNewBufferExSxd_s;       /* 0x004B86C4 */
-static t_SND_PerTypeRealFn  g_pfn_SND_GetPosBufferExSxd_s;          /* 0x004B86C8 */
-static t_SND_LongLongBoolFn g_pfn_SND_PushBufferExSxd_s;            /* 0x004B86CC */
-static t_SND_Void3Fn        g_pfn_SND_ConvertResDiskToMemSxd_s;     /* 0x004B86D0 */
-static t_SND_LongLongBoolFn g_pfn_SND_LoadResScriptSxd_s;           /* 0x004B86D4 */
-static t_SND_PerTypeBoolFn  g_pfn_SND_IsResLoadedSxd_s;             /* 0x004B86E0 */
-static t_SND_DriverFn       g_pfn_SND_ForceReleaseDriverSxd_s;      /* 0x004B8718 */
-static t_SND_DriverFn       g_pfn_SND_ForceRestoreDriverSxd_s;      /* 0x004B871C */
-static t_SND_PerTypeRealFn  g_pfn_SND_GetLengthSxd_s;               /* 0x004B86EC */
-static t_SND_PerTypeRealFn  g_pfn_SND_GetPosBufferSxd_s;            /* 0x004B86C0 */
-static t_SND_Void2Fn        g_pfn_SND_GetTargetLabelSxd_s;          /* 0x004B8720 */
-static t_SND_VoidFn         g_pfn_SND_SetupTargetSxd_s;             /* 0x004B8724 */
-static t_SND_GetBoolFn      g_pfn_SND_CanSetupTargetSxd_s;          /* 0x004B8728 */
-static t_SND_Void2Fn        g_pfn_SND_Param3Dto2D_s;                /* 0x004B872C */
-static t_SND_PerTypeBoolFn  g_pfn_SND_CheckVersionResourceSxd_s;    /* 0x004B874C */
-static t_SND_Void2Fn        g_pfn_SND_SetNbVoiceWishedSxd_s;        /* 0x004B8750 */
-static t_SND_GetBoolFn      g_pfn_SND_GetNbVoiceOptimumSxd_s;       /* 0x004B8758 */
-static t_SND_GetBoolFn      g_pfn_SND_GetNbVoiceWishedSxd_s;        /* 0x004B8754 */
-static t_SND_GetBoolFn      g_pfn_SND_GetMainFormatSxd_s;           /* 0x004B875C */
+void __cdecl SND_pc_fn_vLoadSxdProcs(HMODULE hModule);
 
-long __stdcall SND_pc_fn_lPlaySxdDefault(long a, long b, long c, long d, long e) { (void)a; (void)b; (void)c; (void)d; (void)e; return -1; }  /* 0x00454F80 */
-void __stdcall SND_pc_fn_vRemoveCallbackSxdDefault(long a)                      { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bSetParamSxdDefault(long a, long b)                 { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bTestIsPlayingSxdDefault(long a)                    { (void)a; return 0; }  /* 0x00454FF0 */
-void __stdcall SND_pc_fn_vStopSxdDefault(long a)                                { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vPauseSxdDefault(long a)                               { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vResumeSxdDefault(long a)                              { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vSetSoundVolumeSxdDefault(long a)                      { (void)a; }  /* 0x00455CE0 */
-unsigned char __stdcall SND_pc_fn_ucGetSoundVolumeSxdDefault(void)              { return 0; }  /* 0x00455060 */
-void __stdcall SND_pc_fn_vSetStereoSxdDefault(long a)                           { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bGetStereoSxdDefault(void)                          { return 0; }  /* 0x00454F30 */
-void __stdcall SND_pc_fn_vSetReverseStereoSxdDefault(long a)                    { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bGetReverseStereoSxdDefault(void)                   { return 0; }  /* 0x00454F30 */
-int __stdcall SND_pc_fn_iInitSxdDefault(long a)                                 { (void)a; return 0; }  /* 0x00454FF0 */
-SndBool __stdcall SND_pc_fn_bTestInitSxdDefault(void)                           { return 0; }  /* 0x00454F30 */
-void __stdcall SND_pc_fn_vDesInitSxdDefault(void)                               { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vSetDopplerFactorSxdDefault(long a)                    { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vSetEffectSxdDefault(long a)                           { (void)a; }  /* 0x00455CE0 */
-long __stdcall SND_pc_fn_lCreateMicroSxdDefault(long a)                         { (void)a; return 0; }  /* 0x00454FF0 */
-void __stdcall SND_pc_fn_vSetMicroParamSxdDefault(long a, long b)               { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vDestroyMicroSxdDefault(long a)                        { (void)a; }  /* 0x00455CE0 */
-long __stdcall SND_pc_fn_lCreateNewBufferSxdDefault(long a, long b, long c, long d, long e, long f, long g) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)f; (void)g; return -1; }  /* 0x004551D0 */
-void __stdcall SND_pc_fn_vSetParamBufferSxdDefault(long a, long b)              { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vDeleteBufferSxdDefault(long a)                        { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vPauseBufferSxdDefault(long a)                         { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vResumeBufferSxdDefault(long a)                        { (void)a; }  /* 0x00455CE0 */
-void * __stdcall SND_pc_fn_pvGetPtrBufferSxdDefault(long a)                     { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_lCreateNewBufferExSxdDefault(long a, long b, long c, long d) { (void)a; (void)b; (void)c; (void)d; return -1; }  /* 0x004551E0 */
-long __stdcall SND_pc_fn_lGetPosBufferExSxdDefault(long a)                      { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_lPushBufferExSxdDefault(long a, long b)                { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-void __stdcall SND_pc_fn_vConvertResDiskToMemSxdDefault(long a, long b, long c) { (void)a; (void)b; (void)c; }  /* 0x004551F0 */
-SndBool __stdcall SND_pc_fn_bLoadResScriptSxdDefault(long a, long b)            { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bLoadResBinarySxdDefault(long a, long b, long c)    { (void)a; (void)b; (void)c; return 0; }  /* 0x00455230 */
-void __stdcall SND_pc_fn_vUnLoadResSxdDefault(long a)                           { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bIsResLoadedSxdDefault(long a)                      { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_lPlayTransitionExSxdDefault(long a, long b, long c, long d, long e) { (void)a; (void)b; (void)c; (void)d; (void)e; return -1; }  /* 0x00454F80 */
-SndBool __stdcall SND_pc_fn_bSetParamTransitionSxdDefault(long a, long b)       { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bSetNextTransitionSxdDefault(long a, long b)        { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bDoTransitionWithFadeSxdDefault(long a, long b)     { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
-SndBool __stdcall SND_pc_fn_bDoTransitionWithFadeSxd2Default(long a, long b, long c) { (void)a; (void)b; (void)c; return 0; }  /* 0x00455230 */
-void __stdcall SND_pc_fn_vStopTransitionSxdDefault(long a)                      { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vPauseTransitionSxdDefault(long a)                     { (void)a; }  /* 0x00455CE0 */
-void __stdcall SND_pc_fn_vResumeTransitionSxdDefault(long a)                    { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bCanFreeDataSampleDefault(void)                     { return 0; }  /* 0x00454F30 */
-void __stdcall SND_pc_fn_vReleaseDriverSxdDefault(void)                         { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vRestoreDriverSxdDefault(void)                         { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vForceReleaseDriverSxdDefault(void)                    { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vForceRestoreDriverSxdDefault(void)                    { }  /* 0x00403290 */
-long __stdcall SND_pc_fn_rGetPosSxdDefault(long a)                              { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_rGetLengthSxdDefault(long a)                           { (void)a; return 0; }  /* 0x00454FF0 */
-long __stdcall SND_pc_fn_rGetPosBufferSxdDefault(long a)                        { (void)a; return 0; }  /* 0x00454FF0 */
-void __stdcall SND_pc_fn_vGetTargetLabelSxdDefault(long a, long b)              { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vSetupTargetSxdDefault(void)                           { }  /* 0x00403290 */
-SndBool __stdcall SND_pc_fn_bCanSetupTargetSxdDefault(void)                     { return 0; }  /* 0x00454F30 */
-void __stdcall SND_pc_fn_vSynchroSxdDefault(void)                               { }  /* 0x00403290 */
-void __stdcall SND_pc_fn_vParam3Dto2DDefault(long a, long b)                    { (void)a; (void)b; }  /* 0x00455180 */
-void __stdcall SND_pc_fn_vSetDefaultRollOffSxdDefault(long a)                   { (void)a; }  /* 0x00455CE0 */
-SndBool __stdcall SND_pc_fn_bCheckVersionResourceSxdDefault(long a)             { (void)a; return 1; }  /* 0x00455460 */
-void __stdcall SND_pc_fn_vSetNbVoiceWishedSxdDefault(long a, long b)            { (void)a; (void)b; }  /* 0x00455180 */
-long __stdcall SND_pc_fn_lGetNbVoiceOptimumSxdDefault(void)                     { return 0; }  /* 0x00454F30 */
-long __stdcall SND_pc_fn_lGetNbVoiceWishedSxdDefault(void)                      { return 0; }  /* 0x00454F30 */
-long __stdcall SND_pc_fn_eGetMainFormatSxdDefault(void)                         { return 0; }  /* 0x00454F30 */
-SndBool __stdcall SND_pc_fn_bSetResourceStaticVolumeSxdDefault(long a, long b)  { (void)a; (void)b; return 0; }  /* 0x00454FC0 */
+void __cdecl SND_pc_fn_vLoadRecordProcs(HMODULE hModule);
 
-void __cdecl SND_pc_fn_vLoadSxdProcs(HMODULE hModule)
-{
-    if (SND_g_lSxdProcsLoaded != 0) return;
-
-    SND_M_DbgSlotLoad(SND_M_g_pfnPlaySxd, t_SND_PlayDriverFn, "_SND_fn_lPlaySxd@20", SND_pc_fn_lPlaySxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RemoveCallbackSxd_s, t_SND_PerTypeFn, "_SND_fn_vRemoveCallbackSxd@4", SND_pc_fn_vRemoveCallbackSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetParamSxd, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamSxd@8", SND_pc_fn_bSetParamSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_TestIsPlayingSxd, t_SND_PerTypeBoolFn, "_SND_fn_bTestIsPlayingSxd@4", SND_pc_fn_bTestIsPlayingSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_StopSxd, t_SND_PerTypeFn, "_SND_fn_vStopSxd@4", SND_pc_fn_vStopSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PauseSxd, t_SND_PerTypeFn, "_SND_fn_vPauseSxd@4", SND_pc_fn_vPauseSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ResumeSxd, t_SND_PerTypeFn, "_SND_fn_vResumeSxd@4", SND_pc_fn_vResumeSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetSoundVolumeSxd_s, t_SND_PerTypeFn, "_SND_fn_vSetSoundVolumeSxd@4", SND_pc_fn_vSetSoundVolumeSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetSoundVolumeSxd_s, t_SND_UcharVoidFn, "_SND_fn_ucGetSoundVolumeSxd@0", SND_pc_fn_ucGetSoundVolumeSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetStereoSxd_s, t_SND_PerTypeFn, "_SND_fn_vSetStereoSxd@4", SND_pc_fn_vSetStereoSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetStereoSxd_s, t_SND_GetBoolFn, "_SND_fn_bGetStereoSxd@0", SND_pc_fn_bGetStereoSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetReverseStereoSxd_s, t_SND_PerTypeFn, "_SND_fn_vSetReverseStereoSxd@4", SND_pc_fn_vSetReverseStereoSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetReverseStereoSxd_s, t_SND_GetBoolFn, "_SND_fn_bGetReverseStereoSxd@0", SND_pc_fn_bGetReverseStereoSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_InitSxd_s, t_SND_IntPtrFn, "_SND_fn_iInitSxd@4", SND_pc_fn_iInitSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_TestInitSxd_s, t_SND_GetBoolFn, "_SND_fn_bTestInitSxd@0", SND_pc_fn_bTestInitSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DesInitSxd_s, t_SND_VoidFn, "_SND_fn_vDesInitSxd@0", SND_pc_fn_vDesInitSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetDopplerFactorSxd, t_SND_fn_vSetDopplerFactorSxd, "_SND_fn_vSetDopplerFactorSxd@4", SND_pc_fn_vSetDopplerFactorSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetEffectSxd, t_SND_PerTypeFn, "_SND_fn_vSetEffectSxd@4", SND_pc_fn_vSetEffectSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CreateMicroSxd_s, t_SND_LongPtrFn, "_SND_fn_lCreateMicroSxd@4", SND_pc_fn_lCreateMicroSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetMicroParamSxd, t_SND_fn_vSetMicroParamSxd, "_SND_fn_vSetMicroParamSxd@8", SND_pc_fn_vSetMicroParamSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DestroyMicroSxd_s, t_SND_PerTypeFn, "_SND_fn_vDestroyMicroSxd@4", SND_pc_fn_vDestroyMicroSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CreateNewBufferSxd_s, t_SND_Play7Fn, "_SND_fn_lCreateNewBufferSxd@28", SND_pc_fn_lCreateNewBufferSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetParamBufferSxd_s, t_SND_Void2Fn, "_SND_fn_vSetParamBufferSxd@8", SND_pc_fn_vSetParamBufferSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DeleteBufferSxd_s, t_SND_PerTypeFn, "_SND_fn_vDeleteBufferSxd@4", SND_pc_fn_vDeleteBufferSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PauseBufferSxd_s, t_SND_PerTypeFn, "_SND_fn_vPauseBufferSxd@4", SND_pc_fn_vPauseBufferSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ResumeBufferSxd_s, t_SND_PerTypeFn, "_SND_fn_vResumeBufferSxd@4", SND_pc_fn_vResumeBufferSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetPtrBufferSxd_s, t_SND_PtrPerTypeFn, "_SND_fn_pvGetPtrBufferSxd@4", SND_pc_fn_pvGetPtrBufferSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CreateNewBufferExSxd_s, t_SND_Play4Fn, "_SND_fn_lCreateNewBufferExSxd@16", SND_pc_fn_lCreateNewBufferExSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetPosBufferExSxd_s, t_SND_PerTypeRealFn, "_SND_fn_lGetPosBufferExSxd@4", SND_pc_fn_lGetPosBufferExSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PushBufferExSxd_s, t_SND_LongLongBoolFn, "_SND_fn_lPushBufferExSxd@8", SND_pc_fn_lPushBufferExSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ConvertResDiskToMemSxd_s, t_SND_Void3Fn, "_SND_fn_vConvertResDiskToMemSxd@12", SND_pc_fn_vConvertResDiskToMemSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_LoadResScriptSxd_s, t_SND_LongLongBoolFn, "_SND_fn_bLoadResScriptSxd@8", SND_pc_fn_bLoadResScriptSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_LoadResBinarySxd_s, t_SND_LoadResFn, "_SND_fn_bLoadResBinarySxd@12", SND_pc_fn_bLoadResBinarySxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_UnLoadResSxd_s, t_SND_UnLoadResFn, "_SND_fn_vUnLoadResSxd@4", SND_pc_fn_vUnLoadResSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_IsResLoadedSxd_s, t_SND_PerTypeBoolFn, "_SND_fn_bIsResLoadedSxd@4", SND_pc_fn_bIsResLoadedSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PlayTransitionExSxd_s, t_SND_PlayTransitionFn, "_SND_fn_lPlayTransitionExSxd@20", SND_pc_fn_lPlayTransitionExSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetParamTransitionSxd_s, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamTransitionSxd@8", SND_pc_fn_bSetParamTransitionSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetNextTransitionSxd_s, t_SND_LongLongBoolFn, "_SND_fn_bSetNextTransitionSxd@8", SND_pc_fn_bSetNextTransitionSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeSxd_s, t_SND_LongLongBoolFn, "_SND_fn_bDoTransitionWithFadeSxd@8", SND_pc_fn_bDoTransitionWithFadeSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeSxd2_s, t_SND_LongLongRealBoolFn, "_SND_fn_bDoTransitionWithFadeSxd2@12", SND_pc_fn_bDoTransitionWithFadeSxd2Default);
-    SND_M_DbgSlotLoad(g_pfn_SND_StopTransitionSxd_s, t_SND_PerTypeFn, "_SND_fn_vStopTransitionSxd@4", SND_pc_fn_vStopTransitionSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_PauseTransitionSxd, t_SND_TransitionFn, "_SND_fn_vPauseTransitionSxd@4", SND_pc_fn_vPauseTransitionSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ResumeTransitionSxd, t_SND_TransitionFn, "_SND_fn_vResumeTransitionSxd@4", SND_pc_fn_vResumeTransitionSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CanFreeDataSample_s, t_SND_GetBoolFn, "_SND_fn_bCanFreeDataSample@0", SND_pc_fn_bCanFreeDataSampleDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ReleaseDriverSxd, t_SND_DriverFn, "_SND_fn_vReleaseDriverSxd@0", SND_pc_fn_vReleaseDriverSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_RestoreDriverSxd, t_SND_DriverFn, "_SND_fn_vRestoreDriverSxd@0", SND_pc_fn_vRestoreDriverSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ForceReleaseDriverSxd_s, t_SND_DriverFn, "_SND_fn_vForceReleaseDriverSxd@0", SND_pc_fn_vForceReleaseDriverSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_ForceRestoreDriverSxd_s, t_SND_DriverFn, "_SND_fn_vForceRestoreDriverSxd@0", SND_pc_fn_vForceRestoreDriverSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetPosSxd, t_SND_PerTypeRealFn, "_SND_fn_rGetPosSxd@4", SND_pc_fn_rGetPosSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetLengthSxd_s, t_SND_PerTypeRealFn, "_SND_fn_rGetLengthSxd@4", SND_pc_fn_rGetLengthSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetPosBufferSxd_s, t_SND_PerTypeRealFn, "_SND_fn_rGetPosBufferSxd@4", SND_pc_fn_rGetPosBufferSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetTargetLabelSxd_s, t_SND_Void2Fn, "_SND_fn_vGetTargetLabelSxd@8", SND_pc_fn_vGetTargetLabelSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetupTargetSxd_s, t_SND_VoidFn, "_SND_fn_vSetupTargetSxd@0", SND_pc_fn_vSetupTargetSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CanSetupTargetSxd_s, t_SND_GetBoolFn, "_SND_fn_bCanSetupTargetSxd@0", SND_pc_fn_bCanSetupTargetSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SynchroSxd, t_SND_SynchroFn, "_SND_fn_vSynchroSxd@0", SND_pc_fn_vSynchroSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_Param3Dto2D_s, t_SND_Void2Fn, "_SND_fn_vParam3Dto2D@8", SND_pc_fn_vParam3Dto2DDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetDefaultRollOffSxd_s, t_SND_RollOffFn, "_SND_fn_vSetDefaultRollOffSxd@4", SND_pc_fn_vSetDefaultRollOffSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_CheckVersionResourceSxd_s, t_SND_PerTypeBoolFn, "_SND_fn_bCheckVersionResourceSxd@4", SND_pc_fn_bCheckVersionResourceSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetNbVoiceWishedSxd_s, t_SND_Void2Fn, "_SND_fn_vSetNbVoiceWishedSxd@8", SND_pc_fn_vSetNbVoiceWishedSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetNbVoiceOptimumSxd_s, t_SND_GetBoolFn, "_SND_fn_lGetNbVoiceOptimumSxd@0", SND_pc_fn_lGetNbVoiceOptimumSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetNbVoiceWishedSxd_s, t_SND_GetBoolFn, "_SND_fn_lGetNbVoiceWishedSxd@0", SND_pc_fn_lGetNbVoiceWishedSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetMainFormatSxd_s, t_SND_GetBoolFn, "_SND_fn_eGetMainFormatSxd@0", SND_pc_fn_eGetMainFormatSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetResourceStaticVolumeSxd_s, t_SND_LongLongBoolFn, "_SND_fn_bSetResourceStaticVolumeSxd@8", SND_pc_fn_bSetResourceStaticVolumeSxdDefault);
-
-    SND_g_lSxdProcsLoaded = 1;
-}
+void __cdecl SND_pc_fn_vLoadMidiCdProcs(HMODULE hModule);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
-
-HMODULE SND_pc_hModuleSxd;               /* 0x004B88D8 */
-HMODULE SND_pc_hModuleCd;                /* 0x004B88DC */
-HMODULE SND_pc_hModuleMpeg;              /* 0x004B88E0 */
-HMODULE SND_pc_hModuleDbg;               /* 0x004B88E4 */
-HMODULE SND_pc_hModuleAdpcm;             /* 0x004B88E8 */
-HMODULE SND_pc_hModuleRecord;            /* 0x004B88EC */
 #endif
-static long SND_pc_lMpegOn;                     /* 0x004B94A0 */
-static long SND_pc_lCdOn;                       /* 0x004B94A4 */
-static long SND_pc_lWavOn;                      /* 0x004B94A8 */
-static long SND_pc_lAdpcmOn;                    /* 0x004B94AC */
-static long SND_pc_lRecordOn;                   /* 0x004B94B0 */
-static long SND_pc_lSupervisaterOn;             /* 0x004B94B4 */
-static long SND_pc_lSoundOnOff;                 /* 0x004A3F18 */
 
 void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist);
 
@@ -3143,6 +1690,30 @@ static SND_pc_tdhWindow SND_pc_hMainWindow;
 /* 0x0049F14C */
 extern unsigned char g_ucErmModuleId;
 #define SND_pc_ucErmUnregisteredId g_ucErmModuleId
+
+void init_micro_fct(void);
+
+void init_object_type(void);
+
+void init_association(void);
+
+/* 0x0045AB10 */
+void SND_fn_vDesInitSeq(void);
+
+void SND_pc_fn_vFreeObjectTypeTable(void);
+
+void SND_pc_fn_vFreeVolumeLines(void);
+
+void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo);
+
+void __cdecl SND_fn_vDestroyAllMicroSound(void);
+
+static long SND_pc_g_lUnnamedA207C = 3;   /* 0x004A207C */
+
+long __cdecl SND_pc_fn_lGetTwicePlus25(void)
+{
+    return SND_pc_g_lUnnamedA207C * 2 + 0x19;
+}
 
 void SND_CALL SND_fn_vInitErrorSnd(void *pInitStruct)
 {
@@ -3254,67 +1825,23 @@ int SND_CALL SND_fn_iErreurInit(int idErr)
     return iRet;
 }
 
-static void init_micro_fct(void);
-
-static void init_object_type(void);
-
-static void init_association(void);
-
 #if defined(_DLL_COMPILATION_MODE)
-void __stdcall SND_fn_vKillVolumeLine(long indice)
-{
-    if (g_pfn_SND_KillVolumeLine_s == NULL) DebugBreak();
-    g_pfn_SND_KillVolumeLine_s(indice);
-}
-#endif
 
-/* 0x0045AB10 */
-void SND_fn_vDesInitSeq(void);
+void __stdcall SND_fn_vKillVolumeLine(long indice);
+#endif
 
 void __cdecl SND_fn_vDesInitTheme(void)
 {
 }
 
 #if defined(_DLL_COMPILATION_MODE)
-void __cdecl SND_pc_fn_vFreeDriverDlls(void)
-{
-    if (SND_pc_hModuleSxd != NULL)
-    {
-        FreeLibrary(SND_pc_hModuleSxd);
-    }
-    if (SND_pc_hModuleCd != NULL)
-    {
-        FreeLibrary(SND_pc_hModuleCd);
-    }
-    if (SND_pc_hModuleMpeg != NULL)
-    {
-        FreeLibrary(SND_pc_hModuleMpeg);
-    }
-    if (SND_pc_hModuleDbg != NULL)
-    {
-        FreeLibrary(SND_pc_hModuleDbg);
-    }
-    if (SND_pc_hModuleAdpcm != NULL)
-    {
-        FreeLibrary(SND_pc_hModuleAdpcm);
-    }
-    if (SND_pc_hModuleRecord != NULL)
-    {
-        FreeLibrary(SND_pc_hModuleRecord);
-    }
-}
+
+void __cdecl SND_pc_fn_vFreeDriverDlls(void);
 #endif
 
-void SND_pc_fn_vFreeObjectTypeTable(void);
-
-void SND_pc_fn_vFreeVolumeLines(void);
-
 #if defined(_DLL_COMPILATION_MODE)
-void __stdcall SND_fn_vAddMicro(long indice)
-{
-    if (g_pfn_SND_AddMicro_s == NULL) DebugBreak();
-    g_pfn_SND_AddMicro_s(indice);
-}
+
+void __stdcall SND_fn_vAddMicro(long indice);
 #endif
 
 int __cdecl SND_pc_fn_iSetSplitNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)
@@ -3389,7 +1916,7 @@ static long fn_rRetMicroSoundSndReal1Default(long indice)
     return 0x10000;
 }
 
-static void init_micro_fct(void)
+void init_micro_fct(void)
 {
         SNDLST2_M_DynamicInitAnchor(&micros_sound.pList);
         g_iNbActiveMicros=0;
@@ -3409,7 +1936,7 @@ static void init_micro_fct(void)
         g_st_pfnRetMicroSound.Filtre=fn_lRetMicroSoundFILTREDefault;
 }
 
-static void init_object_type(void)
+void init_object_type(void)
 {
     nb_object_type = 0;
     SND_fn_lAddObjectTypeSound2((void *)SND_M_g_astTypeObjectSoundInfosDefault, (void *)0);
@@ -3435,12 +1962,10 @@ void SND_pc_fn_vFreeVolumeLines(void)
     nb_volume_lines = 0;
 }
 
-static void init_association(void)
+void init_association(void)
 {
         SNDLST2_M_DynamicInitAnchor(&association.pList);
 }
-
-void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo);
 
 int SND_fn_iInitSound(void *pInitStruct)
 {
@@ -3466,8 +1991,6 @@ int SND_fn_iInitSound(void *pInitStruct)
 
     return iRet;
 }
-
-void __cdecl SND_fn_vDestroyAllMicroSound(void);
 
 void __cdecl SND_fn_vDesInitSound(void)
 {
@@ -3565,205 +2088,10 @@ void __cdecl SND_fn_vDestroyAllMicroSound(void)
     SND_RT_fn_vQuitCriticalSectionThreadSnd();
 }
 
-static long SND_pc_g_lUnnamedA207C = 3;   /* 0x004A207C */
-
-long __cdecl SND_pc_fn_lGetTwicePlus25(void)
-{
-    return SND_pc_g_lUnnamedA207C * 2 + 0x19;
-}
-
 void __cdecl SND_pc_fn_vCopyTypeSubTableDefault(long lTypeId)
 {
     memcpy(&g_d_pstTypeObjectSoundInfos[lTypeId].pc_stRetObjectSoundKey,
            &SND_pc_g_stRetObjectSoundKeyDefault, sizeof(SND_pc_tdstAllRetObjectSoundKey));
-}
-void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist)
-{
-    char szValue[0x100];
-    float fBack;
-    float fSatur;
-
-    FIL_pc_M_ulGetProfileString("Options", "SXD_DIST_SATUR", "None", szValue, 0xff, SND_pc_szCpaIniPath);
-    if (strcmp(szValue, "None") == 0)
-    {
-        plDist[0] = 0x7ffffffeL;
-    }
-    else
-    {
-        sscanf(szValue, "%f", &fSatur);
-        plDist[0] = (long)(fSatur * 65536.0f);
-    }
-    FIL_pc_M_ulGetProfileString("Options", "SXD_DIST_BACK", "None", szValue, 0xff, SND_pc_szCpaIniPath);
-    if (strcmp(szValue, "None") == 0)
-    {
-        plDist[1] = 0x7ffffffeL;
-    }
-    else
-    {
-        sscanf(szValue, "%f", &fBack);
-        plDist[1] = (long)(fBack * 65536.0f);
-    }
-}
-
-void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
-{
-    char szValue[0x100];
-#if defined(_DLL_COMPILATION_MODE)
-    char szKey[0x100];
-    char szPath[0x100];
-    HMODULE hModules[10];
-#endif
-    long lDistances[2];
-#if defined(_DLL_COMPILATION_MODE)
-    int iCount;
-    int iIndex;
-    int bContinue;
-#endif
-
-    strncpy(SND_pc_szDllDir, SND_fn_szGetSoftDirectory(), 0xff);
-    strncpy(SND_pc_szCpaIniPath, SND_pc_szDllDir, 0xff);
-    strncat(SND_pc_szCpaIniPath, "\\", 0xff - strlen(SND_pc_szCpaIniPath));
-    strncat(SND_pc_szCpaIniPath, "SND_CPA.INI", 0xff - strlen(SND_pc_szCpaIniPath));
-
-    if (SND_fn_bTestSnd_Win32() == 0)
-    {
-        SND_fn_vDisplayError(4, "Windows needed");
-    }
-
-    FIL_pc_M_ulGetProfileString(NULL, NULL, "None", szValue, 0xff, SND_pc_szCpaIniPath);
-    if (szValue[0] == '\0' || strcmp(szValue, "None") == 0)
-    {
-        sprintf(szValue, "The INI file doesn't exist (%s)", SND_pc_szCpaIniPath);
-        SND_fn_vDisplayError(0xc, szValue);
-    }
-
-    FIL_pc_M_ulGetProfileString("Options", "Sound_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
-    if (strcmp(szValue, "OFF") == 0)
-    {
-        SND_pc_lSoundOnOff = 0;
-        SND_pc_lAdpcmOn = 0;
-        SND_pc_lMpegOn = 0;
-        SND_pc_lCdOn = 0;
-        SND_pc_lWavOn = 0;
-        SND_pc_lRecordOn = 0;
-        SND_pc_lSupervisaterOn = 0;
-    }
-    else
-    {
-        FIL_pc_M_ulGetProfileString("Options", "MPEG_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
-        if (strcmp(szValue, "ON") == 0)
-        {
-            SND_pc_lMpegOn = 1;
-        }
-        FIL_pc_M_ulGetProfileString("Options", "CD_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
-        if (strcmp(szValue, "ON") == 0)
-        {
-            SND_pc_lCdOn = 1;
-        }
-        FIL_pc_M_ulGetProfileString("Options", "WAV_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
-        if (strcmp(szValue, "ON") == 0)
-        {
-            SND_pc_lWavOn = 1;
-        }
-        FIL_pc_M_ulGetProfileString("Options", "ADPCM_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
-        if (strcmp(szValue, "ON") == 0)
-        {
-            SND_pc_lAdpcmOn = 1;
-        }
-        FIL_pc_M_ulGetProfileString("Options", "RECORD_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
-        if (strcmp(szValue, "ON") == 0)
-        {
-            SND_pc_lRecordOn = 1;
-        }
-    }
-
-#if defined(_DLL_COMPILATION_MODE)
-    hModules[0] = (HMODULE)plAppInfo[0];
-    bContinue = 1;
-    iCount = 1;
-    /* 0x00458CB0 */
-    while (bContinue && iCount < 10)
-    {
-        sprintf(szKey, "File%x", iCount - 1);
-        FIL_pc_M_ulGetProfileString("DLL_Test", szKey, "None", szValue, 0x100, SND_pc_szCpaIniPath);
-        if (strcmp(szValue, "None") != 0)
-        {
-            sprintf(szPath, "%s\\%s%c%c%c.dll", SND_pc_szDllDir, szValue, 'b', 'v', 'r');
-            hModules[iCount] = LoadLibraryA(szPath);
-            if (hModules[iCount] == NULL)
-            {
-                SND_fn_vDisplayError(0xf, szPath);
-            }
-            iCount++;
-        }
-        else
-        {
-            bContinue = 0;
-        }
-    }
-
-    if (SND_pc_lWavOn) SND_pc_hModuleSxd = SND_pc_fn_hLoadDriverDll("DLL_Sxd", hModules, iCount);
-    else SND_pc_hModuleSxd = NULL;
-
-    if (SND_pc_lCdOn) SND_pc_hModuleCd = SND_pc_fn_hLoadDriverDll("DLL_Cd", hModules, iCount);
-    else SND_pc_hModuleCd = NULL;
-
-    if (SND_pc_lMpegOn) SND_pc_hModuleMpeg = SND_pc_fn_hLoadDriverDll("DLL_MPEG", hModules, iCount);
-    else SND_pc_hModuleMpeg = NULL;
-
-    if (SND_pc_lAdpcmOn) SND_pc_hModuleAdpcm = SND_pc_fn_hLoadDriverDll("DLL_Adpcm", hModules, iCount);
-    else SND_pc_hModuleAdpcm = NULL;
-
-    if (SND_pc_lRecordOn) SND_pc_hModuleRecord = SND_pc_fn_hLoadDriverDll("DLL_Record", hModules, iCount);
-    else SND_pc_hModuleRecord = NULL;
-
-    SND_pc_fn_vLoadSxdProcs(SND_pc_hModuleSxd);
-    SND_pc_fn_vLoadMidiCdProcs(SND_pc_hModuleCd);
-    SND_pc_fn_vLoadCanFreeDataMPEG(SND_pc_hModuleMpeg);
-    SND_pc_fn_vLoadCanFreeDataADPCM(SND_pc_hModuleAdpcm);
-    SND_pc_fn_vLoadRecordProcs(SND_pc_hModuleRecord);
-
-    if (iCount > 1)
-    {
-        for (iIndex = 1; iIndex < iCount; iIndex = iIndex + 1)
-        {
-            FreeLibrary(hModules[iIndex]);
-        }
-    }
-#endif
-
-    SND_pc_fn_vLoadSxdDistances(lDistances);
-    SND_fn_vSetDefaultRollOff((RollOffParam *)lDistances);
-
-    FIL_pc_M_ulGetProfileString("Options", "SUPERVISATER_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
-    if (strcmp(szValue, "ON") == 0)
-    {
-        SND_pc_lSupervisaterOn = 1;
-    }
-#if defined(_DLL_COMPILATION_MODE)
-    if (SND_pc_lSupervisaterOn)
-    {
-        strncpy(szPath, SND_pc_szDllDir, 0x100);
-        strncat(szPath, "\\SNDdbgV.DLL", 0xff - strlen(szPath));
-        SND_pc_hModuleDbg = LoadLibraryA(szPath);
-    }
-    else
-    {
-        SND_pc_hModuleDbg = NULL;
-    }
-    SND_pc_fn_vLoadDbgProcs(SND_pc_hModuleDbg);
-    if (SND_pc_lSupervisaterOn != 0)
-    {
-        SND_fn_vSetSupervisaterActive();
-    }
-#endif
-}
-
-/* 0x00457C80 */
-int __stdcall SND_pc_fn_iSetNodeByteStd(tdstBlockResourceMem *pRes, unsigned char ucVolume)
-{
-    pRes->ucVolume = ucVolume;
-    return TRUE;
 }
 
 int __cdecl SND_pc_fn_iSetSequenceNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)

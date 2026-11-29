@@ -41,18 +41,18 @@ void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message, int
 struct SoundParam_;
 long SND_fn_lPlaySnd(tduRefRes res, struct SoundParam_ *par, long prio, SND_td_pfn_vSoundCallback fn_callback, long par_callback, SndBool *valid);
 
-static long get_SoundParam_member_size(SoundParam *par)
+long get_SoundParam_member_size(SoundParam *par)
 {
 	return sizeof(SoundParam)+par->iNbLinks*sizeof(MicroLink);
 }
 
-static void refresh_SoundParam_member(tdstActiveSequence *seq,SoundParam *new_par)
+void refresh_SoundParam_member(tdstActiveSequence *seq,SoundParam *new_par)
 {
 	seq->pstSoundParam=SND_fn_pvReAllocSndEx(E_ucSndBlockMain,seq->pstSoundParam,get_SoundParam_member_size(new_par));
 	memcpy(seq->pstSoundParam,new_par,get_SoundParam_member_size(new_par));
 }
 
-static void create_SoundParam_member(tdstActiveSequence *seq,SoundParam *new_par)
+void create_SoundParam_member(tdstActiveSequence *seq,SoundParam *new_par)
 {
 	seq->pstSoundParam=SND_fn_pvMallocSndEx(E_ucSndBlockMain,get_SoundParam_member_size(new_par));
 	memcpy(seq->pstSoundParam,new_par,get_SoundParam_member_size(new_par));
@@ -61,13 +61,13 @@ static void create_SoundParam_member(tdstActiveSequence *seq,SoundParam *new_par
 void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
 
 /* 0x0045AB10 */
-static void free_SoundParam_member(tdstActiveSequence *seq)
+void free_SoundParam_member(tdstActiveSequence *seq)
 {
     SND_fn_vFreeSndEx(E_ucSndBlockMain,seq->pstSoundParam);
 }
 
 /* 0x0045AB20 */
-static void SND_fn_vConvertResDiskToMemSeq(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,tdstInfoTrackList *ptr)
+void SND_fn_vConvertResDiskToMemSeq(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,tdstInfoTrackList *ptr)
 {
         mem->Id=disk->Id;
         mem->eType=disk->eType;
@@ -201,7 +201,7 @@ int  SND_CALL SND_fn_bSetParamSnd(long voie, struct SoundParam_ *par);
 int  __cdecl   SND_fn_bTestIsPlayingSnd(long voie);
 void SND_CALL SND_fn_vNextElement(long voice);
 
-static void test_next_element(long voice,SoundParam* par,SndBool bSetParam)
+void test_next_element(long voice,SoundParam* par,SndBool bSetParam)
 {
 	SndBool bRet;
 

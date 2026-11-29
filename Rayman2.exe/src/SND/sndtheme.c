@@ -337,7 +337,7 @@ void SND_fn_vInitTheme(void)
 }
 
 /* 0x00459800 */
-static void SND_fn_vConvertResDiskToMemTheme(tdstBlockResourceDisk* disk
+void SND_fn_vConvertResDiskToMemTheme(tdstBlockResourceDisk* disk
                                       ,tdstBlockResourceMem *mem
                                       ,void* ptrBegin)
 {

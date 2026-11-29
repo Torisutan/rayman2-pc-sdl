@@ -18,7 +18,7 @@
 #define MEC_C_xFpsHi          200.0f                /* 0x0049C7E4 */
 
 /* 0x004370A0 */
-static MTH_tdxReal s_xConvertScaleFrameComp(MTH_tdxReal xValue, ACP_tdxBool _bFrameComp)
+MTH_tdxReal s_xConvertScaleFrameComp(MTH_tdxReal xValue, ACP_tdxBool _bFrameComp)
 {
 	MTH_tdxReal xResult;
 
@@ -44,7 +44,7 @@ static MTH_tdxReal s_xConvertScaleFrameComp(MTH_tdxReal xValue, ACP_tdxBool _bFr
 }
 
 /* 0x0043DDA0 */
-static void MEC_fn_vInertiaCoeff(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
+void MEC_fn_vInertiaCoeff(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 	MTH_tdxReal xInertiaX, MTH_tdxReal xInertiaY, MTH_tdxReal xInertiaZ,
 	POS_tdxHandleToPosition hMatrix, POS_tdxHandleToPosition hInvMatrix)
 {
@@ -87,6 +87,35 @@ static void MEC_fn_vInertiaCoeff(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 	MTH3D_M_vAddVector(p_stCurrentPosition, p_stPreviousPosition, &stBlend);
 }
 
+void __cdecl MEC_fn_vGravitySpeed(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT)
+{
+	MTH_tdxReal xGravity = DNM_M_xDynamicsGetGravityFactor(p_stDynamic);
+	MTH3D_tdstVector *p_stPreviousTranslation, *p_stCurrentTranslation;
+	MTH3D_tdstVector *p_stSpeed;
+	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
+	MTH_tdxReal xZ;
+
+	if (DNM_M_bDynamicsIsNoGravity(p_stDynamic))
+		return;
+
+	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
+	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
+
+	p_stPreviousTranslation = POS_fn_p_stGetTranslationVector ( hPreviousMatrix );
+	p_stCurrentTranslation = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
+
+	p_stSpeed = DNM_M_pDynamicsGetPreviousSpeed ( p_stDynamic );
+
+	/* 0x0043DF40 */
+	xGravity = MTH_M_xMul ( MTH_M_xMul ( xGravity, MTH_C_MinusONE ), xDT );
+	xGravity = MTH_M_xAdd ( xGravity, MTH3D_M_xGetZofVector(p_stSpeed) );
+	xGravity = MTH_M_xMul ( xGravity, xDT );
+
+	xZ = MTH_M_xAdd (MTH3D_M_xGetZofVector(p_stPreviousTranslation), xGravity);
+
+	MTH3D_M_vSetZofVector ( p_stCurrentTranslation, xZ );
+}
+
 /* 0x0043DF70 */
 void __cdecl MEC_fn_vInertia(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 	POS_tdxHandleToPosition hMatrix, POS_tdxHandleToPosition hInvMatrix)
@@ -110,6 +139,7 @@ void __cdecl MEC_fn_vInertia(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 }
 
 /* 0x0043E0A0 */
+typedef int MECOpt_MEC_fn_vAddTiltSpeed_knob0;
 void __cdecl MEC_fn_vAddTiltSpeed ( DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDt )
 {
 	MTH3D_tdstVector *p_stPreviousI, *p_stPreviousJ, *p_stPreviousK;
@@ -303,35 +333,6 @@ void __cdecl MEC_fn_vProposeSpeed(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT
 		POS_fn_vRotateVector ( &stTranslation, hMatrix, &stTranslation );
 
 	MTH3D_M_vAddVector ( p_stCurrentPosition, p_stPreviousPosition, &stTranslation );
-}
-
-void __cdecl MEC_fn_vGravitySpeed(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT)
-{
-	MTH_tdxReal xGravity = DNM_M_xDynamicsGetGravityFactor(p_stDynamic);
-	MTH3D_tdstVector *p_stPreviousTranslation, *p_stCurrentTranslation;
-	MTH3D_tdstVector *p_stSpeed;
-	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
-	MTH_tdxReal xZ;
-
-	if (DNM_M_bDynamicsIsNoGravity(p_stDynamic))
-		return;
-
-	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
-	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
-
-	p_stPreviousTranslation = POS_fn_p_stGetTranslationVector ( hPreviousMatrix );
-	p_stCurrentTranslation = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
-
-	p_stSpeed = DNM_M_pDynamicsGetPreviousSpeed ( p_stDynamic );
-
-	/* 0x0043DF40 */
-	xGravity = MTH_M_xMul ( MTH_M_xMul ( xGravity, MTH_C_MinusONE ), xDT );
-	xGravity = MTH_M_xAdd ( xGravity, MTH3D_M_xGetZofVector(p_stSpeed) );
-	xGravity = MTH_M_xMul ( xGravity, xDT );
-
-	xZ = MTH_M_xAdd (MTH3D_M_xGetZofVector(p_stPreviousTranslation), xGravity);
-
-	MTH3D_M_vSetZofVector ( p_stCurrentTranslation, xZ );
 }
 
 void __cdecl MEC_fn_vAddStream (

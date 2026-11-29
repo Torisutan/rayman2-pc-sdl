@@ -17,67 +17,7 @@
 #define MTH_M_xConstFloatToReal(_x) ((MTH_tdxReal)(_x))
 #endif
 
-void __cdecl MEC_fn_vComputeSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT)
-{
-	MTH3D_tdstVector stSpeed;
-
-	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
-	MTH3D_tdstVector *p_stCurrentTranslation, *p_stPreviousTranslation;
-
-	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
-	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
-
-	p_stCurrentTranslation = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
-	p_stPreviousTranslation = POS_fn_p_stGetTranslationVector ( hPreviousMatrix );
-
-	MTH3D_M_vSubVector (&stSpeed,p_stCurrentTranslation,p_stPreviousTranslation);
-
-	MTH3D_M_vDivScalarVector (&stSpeed, &stSpeed, xDT);
-
-	DNM_M_vDynamicsSetPreviousSpeed (p_stDynamic, &stSpeed);
-}
-
-void __cdecl MEC_fn_vInitMatrix (DNM_tdstDynamics *p_stDynamic)
-{
-	POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix, hAbsolutePreviousMatrix;
-	POS_tdxHandleToPosition hPrevPreviousMatrix;
-
-	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
-	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
-
-	if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
-	{
-		hAbsolutePreviousMatrix = DNM_M_p_stDynamicsGetAbsolutePreviousMatrix (p_stDynamic);
-		hPrevPreviousMatrix	= DNM_M_p_stDynamicsGetPrevPreviousMatrix (p_stDynamic);
-		POS_fn_vCopyMatrix ( hPrevPreviousMatrix, hPreviousMatrix );
-		POS_fn_vCopyMatrix ( hAbsolutePreviousMatrix, hCurrentMatrix );
-	}
-
-	POS_fn_vCopyMatrix ( hPreviousMatrix, hCurrentMatrix );
-}
-
-void __cdecl MEC_fn_vCorrectMatrix (DNM_tdstDynamics *p_stDynamic, POS_tdxHandleToPosition hMatrix)
-{
-	MTH3D_tdstVector stI, stJ, stK;
-	POS_fn_vNormalizeMatrix (hMatrix);
-	MTH3D_M_vSetVectorElements ( &stI, DNM_M_p_stDynamicsGetScaleX(p_stDynamic), MTH_C_ZERO, MTH_C_ZERO );
-	MTH3D_M_vSetVectorElements ( &stJ, MTH_C_ZERO, DNM_M_p_stDynamicsGetScaleY(p_stDynamic), MTH_C_ZERO );
-	MTH3D_M_vSetVectorElements ( &stK, MTH_C_ZERO, MTH_C_ZERO, DNM_M_p_stDynamicsGetScaleZ(p_stDynamic) );
-	POS_fn_vSetScaleMatrix (hMatrix, &stI, &stJ, &stK);
-	return;
-}
-
 ACP_tdxBool __cdecl MEC_fn_bIsEqualTransformMatrix (POS_tdxHandleToPosition hMatrix1, POS_tdxHandleToPosition hMatrix2);
-
-ACP_tdxBool __cdecl MEC_fn_bIsEqualMatrix (POS_tdxHandleToPosition hMatrix1, POS_tdxHandleToPosition hMatrix2)
-{
-	MTH3D_tdstVector *p_stTranslation1, *p_stTranslation2;
-
-	p_stTranslation1 = POS_fn_p_stGetTranslationVector ( hMatrix1 );
-	p_stTranslation2 = POS_fn_p_stGetTranslationVector ( hMatrix2 );
-
-	return MTH3D_M_bEqualVector (p_stTranslation1,p_stTranslation2) && MEC_fn_bIsEqualTransformMatrix (hMatrix1,hMatrix2);
-}
 
 ACP_tdxBool __cdecl MEC_fn_bIsEqualTransformMatrix (POS_tdxHandleToPosition hMatrix1, POS_tdxHandleToPosition hMatrix2)
 {
@@ -123,16 +63,6 @@ void __cdecl MEC_fn_vSetInitialFrameTranslation ( DNM_tdstDynamics *p_stDynamic,
 
 	p_stCurrentPosition = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
 	MTH3D_M_vAddVector (p_stCurrentPosition, p_stCurrentPosition, p_stVector);
-}
-
-void __cdecl MEC_fn_vTranslateMatrixOff (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stMatrixTranslation)
-{
-	POS_tdxHandleToPosition hCurrentMatrix;
-	MTH3D_tdstVector *p_stCurrentVector;
-
-	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
-	p_stCurrentVector = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
-	MTH3D_M_vAddVector ( p_stCurrentVector, p_stCurrentVector, p_stMatrixTranslation );
 }
 
 void __cdecl MEC_fn_vComputeStream ( MTH3D_tdstVector *p_stStream, DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT, ACP_tdxBool bSlide)
@@ -246,31 +176,23 @@ DNM_tdstMecMatCharacteristics * __cdecl DNM_fn_p_stMecMatCharacteristicsGiveBack
 	return (DNM_tdstMecMatCharacteristics *)_hMatCharacteristics;
 }
 
-void __cdecl MEC_fn_vAdjustSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT)
+void __cdecl MEC_fn_vTranslateMatrixOff (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stMatrixTranslation)
 {
-	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
-	MTH3D_tdstVector *p_stPreviousPosition, *p_stCurrentPosition;
-	MTH3D_tdstVector stTranslation;
-	MTH_tdxReal xDotProd;
+	POS_tdxHandleToPosition hCurrentMatrix;
+	MTH3D_tdstVector *p_stCurrentVector;
 
 	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
-	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
-
-	p_stPreviousPosition = POS_fn_p_stGetTranslationVector ( hPreviousMatrix );
-	p_stCurrentPosition = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
-
-	MTH3D_M_vSubVector ( &stTranslation, p_stCurrentPosition, p_stPreviousPosition);
-
-	if (!MEC_fn_bIsNullVector(&stTranslation))
-	{	MTH3D_M_vNormalizeVector (&stTranslation, &stTranslation);	}
-	else
-		MTH3D_M_vNullVector (&stTranslation);
-
-	xDotProd = MTH3D_M_xDotProductVector (&stTranslation, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic));
-	MTH3D_M_vMulScalarVector (&stTranslation, MTH_M_xMul(xDotProd, xDT), &stTranslation);
-
-	MTH3D_M_vAddVector (p_stCurrentPosition, p_stPreviousPosition, &stTranslation);
+	p_stCurrentVector = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
+	MTH3D_M_vAddVector ( p_stCurrentVector, p_stCurrentVector, p_stMatrixTranslation );
 }
+
+typedef int MECTools_MEC_fn_vAdjustSpeed_knob0;
+
+typedef int MECTools_MEC_fn_vAdjustSpeed_knob0, MECTools_MEC_fn_vAdjustSpeed_knob1,
+	MECTools_MEC_fn_vAdjustSpeed_knob2, MECTools_MEC_fn_vAdjustSpeed_knob3,
+	MECTools_MEC_fn_vAdjustSpeed_knob4, MECTools_MEC_fn_vAdjustSpeed_knob5,
+	MECTools_MEC_fn_vAdjustSpeed_knob6, MECTools_MEC_fn_vAdjustSpeed_knob7,
+	MECTools_MEC_fn_vAdjustSpeed_knob8;
 
 void __cdecl DNM_fn_vInvalidateMatCharacteristics (DNM_tdxHandleToMecMatCharacteristics *_p_hMatCharacteristics)
 {
@@ -442,11 +364,96 @@ void __cdecl MEC_fn_vComputeCollisionTranslation ( long lObstacle, DNM_tdstMecOb
 	}
 }
 
+void __cdecl MEC_fn_vComputeSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT)
+{
+	MTH3D_tdstVector stSpeed;
+
+	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
+	MTH3D_tdstVector *p_stCurrentTranslation, *p_stPreviousTranslation;
+
+	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
+	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
+
+	p_stCurrentTranslation = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
+	p_stPreviousTranslation = POS_fn_p_stGetTranslationVector ( hPreviousMatrix );
+
+	MTH3D_M_vSubVector (&stSpeed,p_stCurrentTranslation,p_stPreviousTranslation);
+
+	MTH3D_M_vDivScalarVector (&stSpeed, &stSpeed, xDT);
+
+	DNM_M_vDynamicsSetPreviousSpeed (p_stDynamic, &stSpeed);
+}
+
+void __cdecl MEC_fn_vInitMatrix (DNM_tdstDynamics *p_stDynamic)
+{
+	POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix, hAbsolutePreviousMatrix;
+	POS_tdxHandleToPosition hPrevPreviousMatrix;
+
+	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
+	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
+
+	if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
+	{
+		hAbsolutePreviousMatrix = DNM_M_p_stDynamicsGetAbsolutePreviousMatrix (p_stDynamic);
+		hPrevPreviousMatrix	= DNM_M_p_stDynamicsGetPrevPreviousMatrix (p_stDynamic);
+		POS_fn_vCopyMatrix ( hPrevPreviousMatrix, hPreviousMatrix );
+		POS_fn_vCopyMatrix ( hAbsolutePreviousMatrix, hCurrentMatrix );
+	}
+
+	POS_fn_vCopyMatrix ( hPreviousMatrix, hCurrentMatrix );
+}
+
+void __cdecl MEC_fn_vCorrectMatrix (DNM_tdstDynamics *p_stDynamic, POS_tdxHandleToPosition hMatrix)
+{
+	MTH3D_tdstVector stI, stJ, stK;
+	POS_fn_vNormalizeMatrix (hMatrix);
+	MTH3D_M_vSetVectorElements ( &stI, DNM_M_p_stDynamicsGetScaleX(p_stDynamic), MTH_C_ZERO, MTH_C_ZERO );
+	MTH3D_M_vSetVectorElements ( &stJ, MTH_C_ZERO, DNM_M_p_stDynamicsGetScaleY(p_stDynamic), MTH_C_ZERO );
+	MTH3D_M_vSetVectorElements ( &stK, MTH_C_ZERO, MTH_C_ZERO, DNM_M_p_stDynamicsGetScaleZ(p_stDynamic) );
+	POS_fn_vSetScaleMatrix (hMatrix, &stI, &stJ, &stK);
+	return;
+}
+
+ACP_tdxBool __cdecl MEC_fn_bIsEqualMatrix (POS_tdxHandleToPosition hMatrix1, POS_tdxHandleToPosition hMatrix2)
+{
+	MTH3D_tdstVector *p_stTranslation1, *p_stTranslation2;
+
+	p_stTranslation1 = POS_fn_p_stGetTranslationVector ( hMatrix1 );
+	p_stTranslation2 = POS_fn_p_stGetTranslationVector ( hMatrix2 );
+
+	return MTH3D_M_bEqualVector (p_stTranslation1,p_stTranslation2) && MEC_fn_bIsEqualTransformMatrix (hMatrix1,hMatrix2);
+}
+
 void __cdecl MEC_fn_vAdjustScaleVector (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stVector)
 {
 	MTH3D_M_vSetXofVector ( p_stVector, MTH_M_xMul(MTH3D_M_xGetXofVector (p_stVector),DNM_M_p_stDynamicsGetScaleX(p_stDynamic)) );
 	MTH3D_M_vSetYofVector ( p_stVector, MTH_M_xMul(MTH3D_M_xGetYofVector (p_stVector),DNM_M_p_stDynamicsGetScaleY(p_stDynamic)) );
 	MTH3D_M_vSetZofVector ( p_stVector, MTH_M_xMul(MTH3D_M_xGetZofVector (p_stVector),DNM_M_p_stDynamicsGetScaleZ(p_stDynamic)) );
+}
+void __cdecl MEC_fn_vAdjustSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT)
+{
+	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
+	MTH3D_tdstVector *p_stPreviousPosition, *p_stCurrentPosition;
+	MTH3D_tdstVector stTranslation;
+	MTH_tdxReal xDotProd;
+
+	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
+	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
+
+	p_stPreviousPosition = POS_fn_p_stGetTranslationVector ( hPreviousMatrix );
+	p_stCurrentPosition = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
+
+	MTH3D_M_vSubVector ( &stTranslation, p_stCurrentPosition, p_stPreviousPosition);
+
+	if (!MEC_fn_bIsNullVector(&stTranslation))
+	{	MTH3D_M_vNormalizeVector (&stTranslation, &stTranslation);	}
+	else
+		MTH3D_M_vNullVector (&stTranslation);
+
+	xDotProd = MTH3D_M_xDotProductVector (&stTranslation, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic));
+	MTH3D_M_vMulScalarVector (&stTranslation, MTH_M_xMul(xDotProd, xDT), &stTranslation);
+
+	MTH3D_M_vAddVector (p_stCurrentPosition, p_stPreviousPosition, &stTranslation);
 }
 
 MTH_tdxReal __cdecl MEC_fn_vRoundReal (MTH_tdxReal xReal, MTH_tdxReal xEpsilon)

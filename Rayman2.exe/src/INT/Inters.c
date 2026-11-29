@@ -99,7 +99,7 @@ INT_fn_ulGetPositionPointWithBox(MTH3D_tdstVector *p_stPoint,
 }
 
 /* 0x004903F0 */
-static ACP_tdxBool
+ACP_tdxBool
 INT_fn_bInXYRange(MTH3D_tdstVector *p_stPoint,
                   MTH3D_tdstVector *p_stMinPoint,
                   MTH3D_tdstVector *p_stMaxPoint)
@@ -116,7 +116,7 @@ INT_fn_bInXYRange(MTH3D_tdstVector *p_stPoint,
     return TRUE;
 }
 
-static ACP_tdxBool
+ACP_tdxBool
 INT_fn_bInYZRange(MTH3D_tdstVector *p_stPoint,
                   MTH3D_tdstVector *p_stMinPoint,
                   MTH3D_tdstVector *p_stMaxPoint)
@@ -134,7 +134,7 @@ INT_fn_bInYZRange(MTH3D_tdstVector *p_stPoint,
 }
 
 /* 0x004904B0 */
-static ACP_tdxBool
+ACP_tdxBool
 INT_fn_bInXZRange(MTH3D_tdstVector *p_stPoint,
                   MTH3D_tdstVector *p_stMinPoint,
                   MTH3D_tdstVector *p_stMaxPoint)
@@ -173,66 +173,7 @@ INT_fn_bGetInclusionPointInBox(MTH3D_tdstVector *p_stPoint,
     return TRUE;
 }
 
-/* 0x004915E0 */
-ACP_tdxBool
-INT_fn_bGetInclusionPointInSphere(MTH3D_tdstVector *p_stPoint,
-                                  MTH3D_tdstVector *p_stSphereCenter,
-                                  MTH_tdxReal       xSphereRadius)
-{
-    return MTH_M_bLessEqual(MTH3D_M_xVectorGapSqr(p_stPoint, p_stSphereCenter),
-                            MTH_M_xSqr(xSphereRadius));
-}
-
-/* 0x00491650 */
-ACP_tdxBool
-INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
-                                             MTH3D_tdstVector *p_stVect12,
-                                             MTH3D_tdstVector *p_stSphereCenter,
-                                             MTH_tdxReal       xSphereRadius)
-{
-    MTH3D_tdstVector stM;
-    MTH3D_tdstVector stMP;
-    MTH_tdxReal      xNegSphereRadius;
-
-    MTH3D_M_vSubVector(&stM, p_stVertex1, p_stSphereCenter);
-    MTH3D_M_vAddVector(&stMP, &stM, p_stVect12);
-    xNegSphereRadius = MTH_M_xNeg(xSphereRadius);
-
-    if (MTH_M_bGreaterZero(p_stVect12->xX))
-    {
-        if (MTH_M_bGreater(stM.xX, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stMP.xX, xNegSphereRadius))   return FALSE;
-    }
-    else
-    {
-        if (MTH_M_bLess(stM.xX, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stMP.xX, xSphereRadius))   return FALSE;
-    }
-
-    if (MTH_M_bGreaterZero(p_stVect12->xY))
-    {
-        if (MTH_M_bGreater(stM.xY, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stMP.xY, xNegSphereRadius))   return FALSE;
-    }
-    else
-    {
-        if (MTH_M_bLess(stM.xY, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stMP.xY, xSphereRadius))   return FALSE;
-    }
-
-    if (MTH_M_bGreaterZero(p_stVect12->xZ))
-    {
-        if (MTH_M_bGreater(stM.xZ, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stMP.xZ, xNegSphereRadius))   return FALSE;
-    }
-    else
-    {
-        if (MTH_M_bLess(stM.xZ, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stMP.xZ, xSphereRadius))   return FALSE;
-    }
-
-    return TRUE;
-}
+ACP_tdxBool INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stSphereCenter, MTH_tdxReal xSphereRadius);
 
 /* 0x00491810 */
 ACP_tdxBool
@@ -290,8 +231,89 @@ INT_fn_bIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
 
     return FALSE;
 }
+extern MTH3D_tdstVector COL_g_a6_stBoxSidesNormal[6];
 
-/* 0x00491D50 */
+static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stMinPoint, MTH3D_tdstVector *p_stMaxPoint, MTH_tdxReal xT, char cFace);
+
+ACP_tdxBool
+INT_fn_bDetectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertexA,
+                                         MTH3D_tdstVector *p_stVectAB,
+                                         MTH3D_tdstVector *p_stSphereCenter,
+                                         MTH_tdxReal       xSphereRadius)
+{
+    MTH3D_tdstVector stVectCA;
+    MTH3D_tdstVector stVectCB;
+    MTH_tdxReal      xdist, xTemp;
+    MTH_tdxReal      xNegSphereRadius;
+    MTH_tdxReal      xSpecialRadius;
+    MTH_tdxReal      NormAB;
+
+    /* 0x00491A50 */
+    MTH3D_M_vSubVector(&stVectCA, p_stVertexA, p_stSphereCenter);
+    MTH3D_M_vAddVector(&stVectCB, &stVectCA, p_stVectAB);
+    xNegSphereRadius = MTH_M_xNeg(xSphereRadius);
+    xSpecialRadius   = MTH_M_xSqr(xSphereRadius);
+
+    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCB), xSpecialRadius))
+        return TRUE;
+
+    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCA), xSpecialRadius))
+        return TRUE;
+
+    if (MTH_M_bGreaterZero(p_stVectAB->xX)) {
+        if (MTH_M_bGreater(stVectCA.xX, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stVectCB.xX, xNegSphereRadius))    return FALSE;
+    } else {
+        if (MTH_M_bLess(stVectCA.xX, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stVectCB.xX, xSphereRadius))    return FALSE;
+    }
+    if (MTH_M_bGreaterZero(p_stVectAB->xY)) {
+        if (MTH_M_bGreater(stVectCA.xY, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stVectCB.xY, xNegSphereRadius))    return FALSE;
+    } else {
+        if (MTH_M_bLess(stVectCA.xY, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stVectCB.xY, xSphereRadius))    return FALSE;
+    }
+    if (MTH_M_bGreaterZero(p_stVectAB->xZ)) {
+        if (MTH_M_bGreater(stVectCA.xZ, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stVectCB.xZ, xNegSphereRadius))    return FALSE;
+    } else {
+        if (MTH_M_bLess(stVectCA.xZ, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stVectCB.xZ, xSphereRadius))    return FALSE;
+    }
+
+    xTemp = MTH3D_M_xDotProductVector(&stVectCA, p_stVectAB);
+    if (MTH_M_bGreater(xTemp, MTH_C_ZERO))
+        return FALSE;
+
+    NormAB = MTH3D_M_xSqrVector(p_stVectAB);
+    if (MTH_M_bGreater(MTH_M_xNeg(xTemp), NormAB))
+        return FALSE;
+
+    xSpecialRadius = MTH_M_xMul(xSpecialRadius, NormAB);
+
+    xdist = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xY),
+                       MTH_M_xMul(stVectCA.xY, p_stVectAB->xX));
+    xdist = MTH_M_xSqr(xdist);
+    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
+        return FALSE;
+
+    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xZ),
+                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xX));
+    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
+    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
+        return FALSE;
+
+    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xY, p_stVectAB->xZ),
+                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xY));
+    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
+    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
+        return FALSE;
+
+    return TRUE;
+}
+
+typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0;
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
                                      MTH3D_tdstVector *p_stVect12,
@@ -399,6 +421,14 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     return FALSE;
 }
 
+/* 0x00491D50 */
+typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0,
+	Inters_INT_fn_bIntersectSegmentWithCylinder_knob1,
+	Inters_INT_fn_bIntersectSegmentWithCylinder_knob2,
+	Inters_INT_fn_bIntersectSegmentWithCylinder_knob3,
+	Inters_INT_fn_bIntersectSegmentWithCylinder_knob4,
+	Inters_INT_fn_bIntersectSegmentWithCylinder_knob5;
+
 #define M_GetCoord(p_stVect,Num) \
 	*( ((MTH_tdxReal*)p_stVect) + Num)
 
@@ -408,7 +438,6 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
 #define COL_C_xYMax 3
 #define COL_C_xZMin 4
 #define COL_C_xZMax 5
-extern MTH3D_tdstVector COL_g_a6_stBoxSidesNormal[6];
 
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
@@ -507,8 +536,6 @@ INT_fn_bIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
 
     return FALSE;
 }
-
-static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stMinPoint, MTH3D_tdstVector *p_stMaxPoint, MTH_tdxReal xT, char cFace);
 
 ACP_tdxBool
 INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
@@ -731,84 +758,6 @@ static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector	*p_stVertex1,
 	return 2;
 }
 
-ACP_tdxBool
-INT_fn_bDetectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertexA,
-                                         MTH3D_tdstVector *p_stVectAB,
-                                         MTH3D_tdstVector *p_stSphereCenter,
-                                         MTH_tdxReal       xSphereRadius)
-{
-    MTH3D_tdstVector stVectCA;
-    MTH3D_tdstVector stVectCB;
-    MTH_tdxReal      xdist, xTemp;
-    MTH_tdxReal      xNegSphereRadius;
-    MTH_tdxReal      xSpecialRadius;
-    MTH_tdxReal      NormAB;
-
-    /* 0x00491A50 */
-    MTH3D_M_vSubVector(&stVectCA, p_stVertexA, p_stSphereCenter);
-    MTH3D_M_vAddVector(&stVectCB, &stVectCA, p_stVectAB);
-    xNegSphereRadius = MTH_M_xNeg(xSphereRadius);
-    xSpecialRadius   = MTH_M_xSqr(xSphereRadius);
-
-    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCB), xSpecialRadius))
-        return TRUE;
-
-    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCA), xSpecialRadius))
-        return TRUE;
-
-    if (MTH_M_bGreaterZero(p_stVectAB->xX)) {
-        if (MTH_M_bGreater(stVectCA.xX, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stVectCB.xX, xNegSphereRadius))    return FALSE;
-    } else {
-        if (MTH_M_bLess(stVectCA.xX, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stVectCB.xX, xSphereRadius))    return FALSE;
-    }
-    if (MTH_M_bGreaterZero(p_stVectAB->xY)) {
-        if (MTH_M_bGreater(stVectCA.xY, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stVectCB.xY, xNegSphereRadius))    return FALSE;
-    } else {
-        if (MTH_M_bLess(stVectCA.xY, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stVectCB.xY, xSphereRadius))    return FALSE;
-    }
-    if (MTH_M_bGreaterZero(p_stVectAB->xZ)) {
-        if (MTH_M_bGreater(stVectCA.xZ, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stVectCB.xZ, xNegSphereRadius))    return FALSE;
-    } else {
-        if (MTH_M_bLess(stVectCA.xZ, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stVectCB.xZ, xSphereRadius))    return FALSE;
-    }
-
-    xTemp = MTH3D_M_xDotProductVector(&stVectCA, p_stVectAB);
-    if (MTH_M_bGreater(xTemp, MTH_C_ZERO))
-        return FALSE;
-
-    NormAB = MTH3D_M_xSqrVector(p_stVectAB);
-    if (MTH_M_bGreater(MTH_M_xNeg(xTemp), NormAB))
-        return FALSE;
-
-    xSpecialRadius = MTH_M_xMul(xSpecialRadius, NormAB);
-
-    xdist = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xY),
-                       MTH_M_xMul(stVectCA.xY, p_stVectAB->xX));
-    xdist = MTH_M_xSqr(xdist);
-    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
-        return FALSE;
-
-    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xZ),
-                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xX));
-    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
-    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
-        return FALSE;
-
-    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xY, p_stVectAB->xZ),
-                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xY));
-    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
-    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
-        return FALSE;
-
-    return TRUE;
-}
-
 #define FUT_M_xMaxValue3(A, B, C) \
     ((((A) > (B)) && ((A) > (C))) ? (A) : (((B) > (C)) ? (B) : (C)))
 #define FUT_M_xMinValue3(A, B, C) \
@@ -861,7 +810,7 @@ INT_fn_bGetPointInTriangle(MTH3D_tdstVector *p_stPoint,
 }
 
 /* 0x00490FA0 */
-static ACP_tdxBool
+ACP_tdxBool
 INT_fn_bFastRejectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
                                                MTH3D_tdstVector *p_stVectAB,
                                                MTH3D_tdstVector *p_stVertex1,
@@ -903,6 +852,14 @@ INT_fn_bFastRejectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
 }
 
 /* 0x00491380 */
+typedef int Inters_INT_fn_bIntersectSegmentWithTriangle2_knob0,
+	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob1,
+	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob2,
+	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob3,
+	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob4,
+	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob5,
+	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob6,
+	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob7;
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
                                       MTH3D_tdstVector *p_stVectAB,
@@ -945,6 +902,67 @@ INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
         return FALSE;
     }
     return FALSE;
+}
+
+/* 0x004915E0 */
+ACP_tdxBool
+INT_fn_bGetInclusionPointInSphere(MTH3D_tdstVector *p_stPoint,
+                                  MTH3D_tdstVector *p_stSphereCenter,
+                                  MTH_tdxReal       xSphereRadius)
+{
+    return MTH_M_bLessEqual(MTH3D_M_xVectorGapSqr(p_stPoint, p_stSphereCenter),
+                            MTH_M_xSqr(xSphereRadius));
+}
+
+/* 0x00491650 */
+ACP_tdxBool
+INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
+                                             MTH3D_tdstVector *p_stVect12,
+                                             MTH3D_tdstVector *p_stSphereCenter,
+                                             MTH_tdxReal       xSphereRadius)
+{
+    MTH3D_tdstVector stM;
+    MTH3D_tdstVector stMP;
+    MTH_tdxReal      xNegSphereRadius;
+
+    MTH3D_M_vSubVector(&stM, p_stVertex1, p_stSphereCenter);
+    MTH3D_M_vAddVector(&stMP, &stM, p_stVect12);
+    xNegSphereRadius = MTH_M_xNeg(xSphereRadius);
+
+    if (MTH_M_bGreaterZero(p_stVect12->xX))
+    {
+        if (MTH_M_bGreater(stM.xX, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stMP.xX, xNegSphereRadius))   return FALSE;
+    }
+    else
+    {
+        if (MTH_M_bLess(stM.xX, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stMP.xX, xSphereRadius))   return FALSE;
+    }
+
+    if (MTH_M_bGreaterZero(p_stVect12->xY))
+    {
+        if (MTH_M_bGreater(stM.xY, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stMP.xY, xNegSphereRadius))   return FALSE;
+    }
+    else
+    {
+        if (MTH_M_bLess(stM.xY, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stMP.xY, xSphereRadius))   return FALSE;
+    }
+
+    if (MTH_M_bGreaterZero(p_stVect12->xZ))
+    {
+        if (MTH_M_bGreater(stM.xZ, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stMP.xZ, xNegSphereRadius))   return FALSE;
+    }
+    else
+    {
+        if (MTH_M_bLess(stM.xZ, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stMP.xZ, xSphereRadius))   return FALSE;
+    }
+
+    return TRUE;
 }
 
 #pragma optimize("y", off)

@@ -367,7 +367,7 @@ MTH_tdxReal GEO_xGetZFarTransparencyLevel(void)
     return GEO_g_xZFarTransparencyLevel;
 }
 
-static long GEO_lMainCullingSphere
+long GEO_lMainCullingSphere
 (
 	struct GLD_tdstViewportAttributes_	*p_stVpt ,
 	MTH3D_tdstVector			*p_stShereCenter ,

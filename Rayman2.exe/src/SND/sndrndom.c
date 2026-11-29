@@ -15,7 +15,7 @@
 long __cdecl SND_fn_rGetRandomSnd(long max);
 #define SND_RT_fn_rGetRandomSnd SND_fn_rGetRandomSnd
 
-static tduRefRes SND_fn_tdGetEffectiveResourceRandom(tduRefRes res_random)
+tduRefRes SND_fn_tdGetEffectiveResourceRandom(tduRefRes res_random)
 {
 	tdstRandomElement *pRandomElement;
 	tdstTypeRandomMem *pRandomList;
@@ -92,7 +92,7 @@ static tduRefRes SND_fn_tdGetEffectiveResourceRandom(tduRefRes res_random)
     return uRes;
 }
 
-static tduRefRes SND_fn_tdGetResourceChoosenRandom(tduRefRes res_random)
+tduRefRes SND_fn_tdGetResourceChoosenRandom(tduRefRes res_random)
 {
 	tdstRandomElement *pRandomElement;
 	int i;
@@ -243,7 +243,7 @@ SndReal SND_CALL SND_fn_rGetPosRandom(long voice)
 }
 
 /* 0x0045A3F0 */
-static void SND_fn_vConvertResDiskToMemRandom(tdstBlockResourceDisk* disk,tdstBlockResourceMem* mem,void* ptrBegin)
+void SND_fn_vConvertResDiskToMemRandom(tdstBlockResourceDisk* disk,tdstBlockResourceMem* mem,void* ptrBegin)
 {
     mem->Id = disk->Id;
     mem->eType = disk->eType;
@@ -289,4 +289,11 @@ tduRefRes SND_fn_tduGetLowestResourceRandom(tduRefRes uHighRes, struct SoundPara
 		uResRandom = SND_fn_tdGetResourceChoosenRandom(uHighRes);
 
 	return SND_fn_tduGetLowestResourceSnd(uResRandom,par,eval);
+}
+
+/* 0x00457C80 */
+int __stdcall SND_pc_fn_iSetNodeByteStd(tdstBlockResourceMem *pRes, unsigned char ucVolume)
+{
+    pRes->ucVolume = ucVolume;
+    return TRUE;
 }

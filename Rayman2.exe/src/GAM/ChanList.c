@@ -118,7 +118,7 @@ void __cdecl fn_vActivateChannel(HIE_tdstSuperObject *_hPerso, unsigned short _u
     }
 }
 
-static tdstMorphChannelList *fn_p_stCreateMorphListElement(void)
+tdstMorphChannelList *fn_p_stCreateMorphListElement(void)
 {
     tdstMorphChannelList *p_stMorphList;
 

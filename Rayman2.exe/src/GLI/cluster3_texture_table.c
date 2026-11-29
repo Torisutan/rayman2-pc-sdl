@@ -66,62 +66,9 @@ long __cdecl GLD_fn_lAddDefinedPixelFormat(void *p_stFormat)
 }
 
 #include "GLI/GLI_types.h"
-unsigned long __cdecl GLI_pc_ulVerifyTextureIsReallyAlpha(GLI_tdstTexture *p_stTexture)
-{
-    unsigned long  ulAlpha = 0xFF000000u;
-    unsigned int   uiCount  = (unsigned int)p_stTexture->uwHeight * (unsigned int)p_stTexture->uwWidth;
 
-    if (uiCount > 0) {
-        unsigned long *pulTexel = (unsigned long *)p_stTexture->p_vBitMap;
-        do {
-            ulAlpha &= *pulTexel++;
-        } while (--uiCount != 0);
-    }
-    return ulAlpha;
-}
-
-int __cdecl FUN_0042c6e0(void)
-{
-    typedef int (__cdecl *pfn_GetSize)(void *);
-    int   lTotal = 0;
-    int   i;
-
-    for (i = 0; i < 0x400; i++) {
-        unsigned long ulKey = GLI_gs_aDEFTableOfTextureMemoryChannels[i];
-        GLI_tdstTexture *p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[i];
-
-        if (ulKey != 0xC0DE0005ul && p_stTex != NULL) {
-            /* 0x00504824 */
-            lTotal += ((pfn_GetSize)*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(p_stTex);
-        }
-    }
-    return lTotal;
-}
-
-unsigned long __cdecl GLI_pc_fn_vTrackMaxTextureBytes(void)
-{
-    int i;
-    int lMax = 0;
-
-    for (i = 0; i < 0x400; i++) {
-        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] != 0xC0DE0005ul) {
-            GLI_tdstTexture *p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[i];
-
-            if (p_stTex != NULL) {
-                int lPixels = (int)p_stTex->uwRealHeight * (int)p_stTex->uwRealWidth;
-                int lBytes = lPixels * 6;
-
-                if ((p_stTex->ulTextureCaps & GLI_C_Tex_lMAATexture) != 0) {
-                    lBytes += lBytes;
-                }
-                if (lMax < lBytes) {
-                    lMax = lBytes;
-                }
-            }
-        }
-    }
-    return (unsigned long)lMax;
-}
+typedef int cluster3_texture_table_GLI_pc_fn_vTrackMaxTextureBytes_knob0,
+	cluster3_texture_table_GLI_pc_fn_vTrackMaxTextureBytes_knob1;
 
 void __cdecl FUN_0042c780(void)
 {
@@ -158,6 +105,16 @@ ACP_tdxBool __cdecl GLD_bGetPixelFormatOfDevice(GLD_tdpstPixelFormat p_stDstPixe
     return 1;
 }
 
+typedef int cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob0,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob1,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob2,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob3,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob4,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob5,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob6,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob7,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob8,
+	cluster3_texture_table_GLD_vBitmapConvert16bPixelFormat_knob9;
 void __cdecl GLD_vBitmapConvert16bPixelFormat(GLD_tdpstPixelFormat p_stDstPixelFormat,
                                               GLD_tdpstPixelFormat p_stSrcPixelFormat,
                                               unsigned short *p_usBuffer, long lBufferSize)
@@ -277,4 +234,62 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
         lYAcc += lHSrc;
         fYAcc += fYStep;
     }
+}
+
+typedef int cluster3_texture_table_GLI_pc_ulVerifyTextureIsReallyAlpha_knob0,
+	cluster3_texture_table_GLI_pc_ulVerifyTextureIsReallyAlpha_knob1;
+unsigned long __cdecl GLI_pc_ulVerifyTextureIsReallyAlpha(GLI_tdstTexture *p_stTexture)
+{
+    unsigned long  ulAlpha = 0xFF000000u;
+    unsigned int   uiCount  = (unsigned int)p_stTexture->uwHeight * (unsigned int)p_stTexture->uwWidth;
+
+    if (uiCount > 0) {
+        unsigned long *pulTexel = (unsigned long *)p_stTexture->p_vBitMap;
+        do {
+            ulAlpha &= *pulTexel++;
+        } while (--uiCount != 0);
+    }
+    return ulAlpha;
+}
+
+int __cdecl FUN_0042c6e0(void)
+{
+    typedef int (__cdecl *pfn_GetSize)(void *);
+    int   lTotal = 0;
+    int   i;
+
+    for (i = 0; i < 0x400; i++) {
+        unsigned long ulKey = GLI_gs_aDEFTableOfTextureMemoryChannels[i];
+        GLI_tdstTexture *p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[i];
+
+        if (ulKey != 0xC0DE0005ul && p_stTex != NULL) {
+            /* 0x00504824 */
+            lTotal += ((pfn_GetSize)*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(p_stTex);
+        }
+    }
+    return lTotal;
+}
+unsigned long __cdecl GLI_pc_fn_vTrackMaxTextureBytes(void)
+{
+    int i;
+    int lMax = 0;
+
+    for (i = 0; i < 0x400; i++) {
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] != 0xC0DE0005ul) {
+            GLI_tdstTexture *p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[i];
+
+            if (p_stTex != NULL) {
+                int lPixels = (int)p_stTex->uwRealHeight * (int)p_stTex->uwRealWidth;
+                int lBytes = lPixels * 6;
+
+                if ((p_stTex->ulTextureCaps & GLI_C_Tex_lMAATexture) != 0) {
+                    lBytes += lBytes;
+                }
+                if (lMax < lBytes) {
+                    lMax = lBytes;
+                }
+            }
+        }
+    }
+    return (unsigned long)lMax;
 }

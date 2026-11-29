@@ -19,7 +19,7 @@ extern void *__cdecl SECT_fn_p_stGetMinPointInBorder(void *_hSector);           
 extern void *__cdecl SECT_fn_p_stGetMaxPointInBorder(void *_hSector);            /* 0x0044C300 */
 
 /* 0x0044ADC0 */
-static void SECT_fn_vSendDynamicLightsOfASector(
+void SECT_fn_vSendDynamicLightsOfASector(
 	void	*_p_stVpt,
 	SECT_tdxHandleOfSectorObject _hSectorObject,
 	long _lCullingResult)

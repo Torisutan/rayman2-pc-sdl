@@ -9,7 +9,7 @@ SndReal SND_CALL SND_fn_rNormeVectorSnd(SndVector *v)
 }
 
 /* 0x0045B2C0 */
-static SndReal calcul_pseudo_d(SndReal a, SndReal b)
+SndReal calcul_pseudo_d(SndReal a, SndReal b)
 {
     SndReal aa, bb;
     aa = abss(a); bb = abss(b);

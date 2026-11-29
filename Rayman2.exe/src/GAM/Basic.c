@@ -248,6 +248,37 @@ void __cdecl GAM_fn_vCreateGameDeviceAndViewPorts(void)
     fn_vCreateGameViewPortCamera();
 }
 
+/* 0x004052c0 */
+void __cdecl fn_vCreateFixCamera(void)
+{
+    POS_tdstCompletePosition stCamMatrix;
+    POS_tdstCompletePosition stRotMatrix;
+    MTH3D_tdstVector         stTrans;
+
+    GLI_xCreateCamera((GLI_tdstCamera **)&GAM_g_stEngineStructure.p_stFixCamera, 0x67);
+    GLI_xSetCameraAspectAndRatio(GAM_g_stEngineStructure.p_stFixCamera, 1.5f, 0.75f);
+    GLI_xSetCameraNearFar(GAM_g_stEngineStructure.p_stFixCamera, 0.1f, 1000.0f);
+    GLI_xGetCameraMatrix(GAM_g_stEngineStructure.p_stFixCamera, (long *)&stCamMatrix);
+
+    MTH3D_M_vSetVectorElements(&stTrans, 0.0f, 0.0f, 5.0f);
+    POS_fn_vSetTranslationVector(&stCamMatrix, &stTrans);
+    POS_fn_vRotateX(&stCamMatrix, 1.5707964f);
+
+    MTH3D_M_vSetVectorElements(&stRotMatrix.stTranslationVector, 0.0f, 0.0f, 0.0f);
+    MTH3D_M_vSetVectorElements(&stRotMatrix.stRotationMatrix.stCol_0, 1.0f, 0.0f, 0.0f);
+    MTH3D_M_vSetVectorElements(&stRotMatrix.stRotationMatrix.stCol_1, 0.0f, 1.0f, 0.0f);
+    MTH3D_M_vSetVectorElements(&stRotMatrix.stRotationMatrix.stCol_2, 0.0f, 0.0f, 1.0f);
+    MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrix.stCol_0, 1.0f, 0.0f, 0.0f);
+    MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrix.stCol_1, 0.0f, 1.0f, 0.0f);
+    MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrix.stCol_2, 0.0f, 0.0f, 1.0f);
+    stRotMatrix.ulType = POS_C_ulIdentityMatrixFlag;
+    POS_fn_vRotateZ(&stRotMatrix, 3.1415927f);
+
+    POS_fn_vMulMatrixMatrix(&stCamMatrix, &stRotMatrix, &stCamMatrix);
+    POS_fn_vNormalizeMatrix(&stCamMatrix);
+    GLI_xSetCameraMatrix(GAM_g_stEngineStructure.p_stFixCamera, (long *)&stCamMatrix);
+}
+
 void fn_vReputGameViewportCamera(void)
 {
 	GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice,GAM_g_stEngineStructure.hGLDViewport,(long)GAM_g_stEngineStructure.p_stGameViewportCamera);

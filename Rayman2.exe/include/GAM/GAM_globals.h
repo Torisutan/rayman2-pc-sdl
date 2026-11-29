@@ -18,7 +18,8 @@ extern HANDLE g_hWnd_storage;
 
 EXTERN long GAM_g_stIndexMicrosList_lCount;
 EXTERN unsigned char GAM_g_ucRefreshUi;
-EXTERN long GAM_g_lSaveSlotDirty;
+
+typedef long GAM_globals_h_knob0;
 EXTERN long GAM_g_lSoundObjectTypeMenu;
 EXTERN unsigned long PLA_g_ulMaxOccupationOfSupObjHeap;
 EXTERN unsigned long g_Randomhandle;

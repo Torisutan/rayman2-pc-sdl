@@ -817,7 +817,6 @@ extern void *GAM_gs_pSaveSlotHead;
 extern long GAM_gs_lNbSaveSlots;     /* 0x4A7064 */
 extern unsigned long GAM_gs_ulSaveSlotCount2;   /* 0x4A7068 */
 extern char GAM_g_szSlotNameWork_storage[4];    /* 0x49F8D0 */
-extern char GAM_g_a_szOptionsSlotNames[3][9];   /* 0x500228 */
 extern void *__cdecl GLI_pc_fn_p_vAlloc(unsigned long ulSize);   /* 0x45DC60 */
 
 /* 0x00470450 */
@@ -5118,6 +5117,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_LinkControl(
 }
 
 /* 0x0046E450 */
+typedef int Procedur_fn_p_stReadAnalogJoystickMario_knob0;
 AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
@@ -5879,6 +5879,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveCurrentSoundRequest(
 #ifdef RAYMAN2_NO_PROTECTION
 void __cdecl AI_pc_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso);   /* Function.c */
 #endif /* RAYMAN2_NO_PROTECTION */
+#include "GAM/GamOpt.h"
 
 /* 0x00470000 */
 AI_tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
@@ -5996,7 +5997,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
 
     if (pName == NULL)
     {
-        GAM_g_a_szOptionsSlotNames[lSlot - 1][8] = 0;
+        g_stGameOptions.a_szSlotNames[lSlot - 1][C_ucSaveGameSlotNameLength] = 0;
         return p_stNext;
     }
 

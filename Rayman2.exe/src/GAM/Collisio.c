@@ -30,7 +30,7 @@ extern void *__cdecl fn_hMakeOneObjectFromManyZdx(unsigned char ucZoneType, void
 #define fn_bCollSetGetCharNoCollWithMap(h)                fn_bCollSetGetCharacterNoCollisionWithMap((void *)(h))
 
 /* 0x00494420 */
-static void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
+void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
                                                    ACP_tdxHandleOfObject _hDynamicZdm,
                                                    HIE_tdstSuperObject *hStaticCharacter,
                                                    POS_tdstCompletePosition *p_stStartMatrix,
@@ -148,13 +148,13 @@ ACP_tdxHandleOfObject PCS_fn_hGetGeoObjOfPhysicalCollSet(unsigned char ucZoneTyp
 }
 
 /* 0x00494270 */
-static ACP_tdxBool fn_bIsGeometricObjectValidForCollision(ACP_tdxHandleOfObject _hGeoObj)
+ACP_tdxBool fn_bIsGeometricObjectValidForCollision(ACP_tdxHandleOfObject _hGeoObj)
 {
     return (ACP_tdxBool)(GEO_xGetGeometricObjectNumberOfPoints(_hGeoObj) >= 1);
 }
 
 /* 0x004943C0 */
-static void fn_vCollideStaticCharacterWithStaticPhysicals(
+void fn_vCollideStaticCharacterWithStaticPhysicals(
     HIE_tdstSuperObject      *_hDynamicCharacter,
     ACP_tdxHandleOfObject     _hDynamicGeoCol,
     HIE_tdstSuperObject      *_hModule,
@@ -183,7 +183,7 @@ static void fn_vCollideStaticCharacterWithStaticPhysicals(
 #define COL_PC_C_ulCustomBit_Projectile  0x00000008u
 
 /* 0x00494420 */
-static void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
+void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
                                                    ACP_tdxHandleOfObject _hDynamicZdm,
                                                    HIE_tdstSuperObject *hStaticCharacter,
                                                    POS_tdstCompletePosition *p_stStartMatrix,

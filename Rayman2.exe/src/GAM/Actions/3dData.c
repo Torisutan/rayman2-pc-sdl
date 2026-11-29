@@ -428,6 +428,24 @@ void __cdecl fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dDat
         h_3dData->cLightCounter = 0;
 }
 
+/* 0x00418920 */
+void HIE_pc_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj)
+{
+    signed char *pcObj;
+    char         cVar2;
+
+    if (hSprObj != NULL) {
+        pcObj = (signed char *)*(void **)hSprObj->hLinkedObject.p_Void;
+        if (pcObj != NULL) {
+            cVar2 = (char)(pcObj[0x104] + 1);
+            pcObj[0x104] = cVar2;
+            if ((int)cVar2 == (unsigned int)(unsigned char)pcObj[0x103]) {
+                pcObj[0x104] = 0;
+            }
+        }
+    }
+}
+
 /* 0x00418960 */
 char __cdecl FUN_00418960(void)
 {

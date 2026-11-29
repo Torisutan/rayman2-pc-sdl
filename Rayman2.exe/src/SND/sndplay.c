@@ -684,7 +684,7 @@ SndBool __cdecl SND_pc_fn_bLoadResRatioStride36(tdstBlockResourceDisk *_pBRDisk,
         return FALSE;
 }
 
-static void pre_initSnd(void)
+void pre_initSnd(void)
 {
     int i;
 

@@ -10,12 +10,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "FIL/FIL_pc.h"
+#if defined(RAYMAN2_USER_FOLDER)
+#include "GAM/GAM_userdir.h"
+#endif
 
 #include "GLI/sprite.h"
-void __cdecl GLI_vInitLensFlare (void)
-{
-    GLI_pc_g_stLensFlareTab.lNumberOfLensFlare = 0;
-}
 
 typedef struct GLI_pc_tdstStandardDisplayMode_
 {
@@ -36,6 +35,106 @@ static long          GLI_pc_g_lCurrentModeIndex;
 static GLI_pc_tdstStandardDisplayMode GLI_pc_a_stStandardDisplayMode[3];   /* 0x00504300 */
 
 static GLI_pc_tdstDisplayMode GLI_pc_a_stDisplayMode[36];   /* 0x00504320 */
+
+/* 0x004A0484 */
+static long GLI_pc_gs_lDeferredModeSentinel = -1;
+
+#include "ACP/ACP_types.h"
+#include "GLI/VisuS_st.h"
+
+#  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
+
+static const char GLI_HELP_szDllFmt_storage[]      = "dll/%s%s.dll";
+static const char GLI_HELP_szDllSuffix_storage[]   = "vf";
+static const char GLI_HELP_szErrTitle_storage[]    = "%s setup error";
+static const char GLI_HELP_szErrBodyProblem_storage[] =
+    "Display initialisation error : problem during resolutions enumeration."
+    "\n\nDriver : %s\nDevice : %s\n\nPlease run install.";
+static const char GLI_HELP_szErrBodyCould_storage[] =
+    "Display initialisation error : could not find any resolution."
+    "\n\nDriver : %s\nDevice : %s\n\nPlease run install.";
+#define GLI_HELP_szDllFmt          GLI_HELP_szDllFmt_storage
+#define GLI_HELP_szDllSuffix       GLI_HELP_szDllSuffix_storage
+#define GLI_HELP_szErrTitle        GLI_HELP_szErrTitle_storage
+#define GLI_HELP_szErrBodyProblem  GLI_HELP_szErrBodyProblem_storage
+#define GLI_HELP_szErrBodyCould    GLI_HELP_szErrBodyCould_storage
+
+extern int __cdecl Erm_fn_iMessageBox(const char *, const char *, int);
+
+extern void __cdecl GLI_vCloseGli(void);
+extern void __cdecl GLI_xInitGli(void);
+extern void __cdecl GLI_vComputeTextures(void);
+extern long __cdecl GLD_fn_bChangeDeviceDisplayMode(short hDev);
+extern void __cdecl GAM_fn_vActualizeAllGameViewportSize(void);
+
+/* 0x00420890 */
+long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
+/* 0x00420a80 */
+long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
+/* 0x00422ab0 */
+struct GLI_tdstCamera_;
+void __cdecl GLI_xAdjustCameraToViewport2(void *p_stDev, void *p_stVpt, struct GLI_tdstCamera_ *p_stCam);
+
+typedef struct GLD_tdstDeviceAttributes_
+{
+    DWORD           dwHeight;
+    DWORD           dwWidth;
+    float           xInvPixelDimensionX ;
+    float           xInvPixelDimensionY ;
+    char            *p_cVirtualScreen;
+    LONG            lPitch;
+    short           *p_sZBuffer;
+    DWORD           dwFullScreenModeX;
+    DWORD           dwFullScreenModeY;
+    DWORD           dwFullScreenModeBpp;
+    HWND            hFullScreenModeWnd;
+    HWND            hNormalModeWnd;
+    BOOL            bFullScreen;
+    unsigned int    uiTypeDriver;
+    POINT           pClientOnPrimary;
+    RECT            rtClientRect;
+    RECT            rtWindowRect;
+} GLD_tdstDeviceAttributes;
+
+static struct GLI_tdstCamera_ *p_stCamAntiBug;   /* 0x004A723C */
+
+void __cdecl GLI_pc_fn_vReadIniString(const char *szSection, const char *szKey,
+                                      unsigned long ulSize, char *szReturnBuf)
+{
+    char acPath[260];
+#if defined(RAYMAN2_USER_FOLDER)
+    strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
+#elif !defined(RAYMAN2_LOCAL_UBIINI)
+    GetWindowsDirectoryA(acPath, sizeof(acPath));
+#else
+    strcpy(acPath, ".");
+#endif
+    strcat(acPath, GLI_PC_UBIINI_NAME);
+    FIL_pc_M_ulGetProfileString(szSection, szKey, szReturnBuf, szReturnBuf, ulSize, acPath);
+}
+
+void __cdecl GLI_pc_fn_vWriteIniString(const char *szSection, const char *szKey,
+                                       const char *szValue)
+{
+    char acPath[260];
+#if defined(RAYMAN2_USER_FOLDER)
+    strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
+#elif !defined(RAYMAN2_LOCAL_UBIINI)
+    GetWindowsDirectoryA(acPath, sizeof(acPath));
+#else
+    strcpy(acPath, ".");
+#endif
+    strcat(acPath, GLI_PC_UBIINI_NAME);
+    FIL_pc_M_bWriteProfileString(szSection, szKey, szValue, acPath);
+}
+
+void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName)
+{
+    sprintf((char *)GLI_pc_g_szDllFileName,
+            GLI_HELP_szDllFmt,
+            szBaseName,
+            GLI_HELP_szDllSuffix);
+}
 
 /* 0x00422060 */
 unsigned long __cdecl GLI_fn_lIsFullScreenMode(void)
@@ -107,8 +206,54 @@ void __cdecl GLI_pc_fn_vAddDisplayMode(long lModeId, long lWidth, long lHeight, 
     GLI_pc_g_ulNbDisplayModes++;
 }
 
-/* 0x004A0484 */
-static long GLI_pc_gs_lDeferredModeSentinel = -1;
+/* 0x004221D0 */
+long __cdecl pc_GLI_lIsResolutionAvailable(long lSlot)
+{
+    if (lSlot < 0 || lSlot > 2)
+        return 0;
+    return (char)GLI_pc_a_stStandardDisplayMode[lSlot].ucEnabled;
+}
+
+/* 0x004221F0 */
+long __cdecl pc_GLI_lGetNbResolutions(void)
+{
+    return (long)GLI_pc_g_ulNbDisplayModes;
+}
+
+/* 0x00422200 */
+long __cdecl pc_GLI_lGetCurrentResolution(void)
+{
+    long lSlot;
+
+    for (lSlot = 0; lSlot < 3; lSlot++)
+    {
+        if (GLI_pc_a_stStandardDisplayMode[lSlot].ucEnabled != 0
+            && GLI_pc_a_stStandardDisplayMode[lSlot].lModeIndex == GLI_pc_g_lCurrentModeIndex)
+            return lSlot;
+    }
+    return 3;
+}
+
+/* 0x00422230 */
+long __cdecl pc_GLI_bGetResolutionSize(long lMode, long *p_lWidth, long *p_lHeight)
+{
+    if (lMode < 0 || lMode >= (long)GLI_pc_g_ulNbDisplayModes)
+        return 0;
+    *p_lWidth  = GLI_pc_a_stDisplayMode[lMode].ulWidth;
+    *p_lHeight = GLI_pc_a_stDisplayMode[lMode].ulHeight;
+    return 1;
+}
+
+/* 0x00422270 */
+long __cdecl pc_GLI_bGetResolutionName(long lMode, char *szName)
+{
+    long lWidth, lHeight;
+
+    if (!pc_GLI_bGetResolutionSize(lMode, &lWidth, &lHeight))
+        return 0;
+    sprintf(szName, "%dx%d", (int)lWidth, (int)lHeight);
+    return 1;
+}
 
 long __cdecl GLI_fn_lRequestNewDisplayMode(long lSlot)
 {
@@ -122,6 +267,32 @@ long __cdecl GLI_fn_lRequestNewDisplayMode(long lSlot)
     GLI_pc_gs_lDeferredModeSentinel = lSlot;
 
     GAM_pc_fn_vPostResumeAfterFocus();
+}
+long __cdecl GLI_pc_fn_bApplyDeferredMode(void)
+{
+    int idx = GLI_pc_gs_lDeferredModeSentinel;            /* 0x004a0484 */
+    if (idx == -1 || idx > 2)
+        return 0;
+    if (GLI_pc_a_stStandardDisplayMode[idx].ucEnabled == 0)
+        return 0;
+    GLI_pc_g_lCurrentModeIndex = GLI_pc_a_stStandardDisplayMode[idx].lModeIndex;
+    ((void (__cdecl *)(void))&GLI_vCloseGli)();
+    GLI_xInitGli();
+    GLI_vComputeTextures();
+    GLD_fn_bChangeDeviceDisplayMode(0);
+    GAM_fn_vActualizeAllGameViewportSize();
+    GLI_pc_gs_lDeferredModeSentinel = -1;                 /* 0x004a0484 */
+    return 1;
+}
+
+/* 0x00422360 */
+long __cdecl pc_GLI_lSaveVideoModeToConfig(void)
+{
+    char szMode[32];
+
+    sprintf(szMode, "%d - %d x %d x %d", (int)GLI_fn_lIsFullScreenMode(), (int)GLI_fn_lDisplayModeWidth(), (int)GLI_fn_lDisplayModeHeight(), (int)FUN_00422090());
+    GLI_pc_fn_vWriteIniString("Rayman2", "GLI_Mode", szMode);
+    return 1;
 }
 
 long __cdecl GLI_pc_lFindDisplayMode(unsigned long ulWidth, unsigned long ulHeight, unsigned long ulBpp)
@@ -141,73 +312,6 @@ long __cdecl GLI_pc_lFindDisplayMode(unsigned long ulWidth, unsigned long ulHeig
     return -1;
 }
 
-#include "ACP/ACP_types.h"
-#include "GLI/VisuS_st.h"
-
-struct GEO_tdstGeometricObject_ *__cdecl GLI_hGetVisualSetGeometricForADistance(GEO_tdstVisualSet *p_stVSE, MTH_tdxReal xThreshold)
-{
-    int i;
-    int nKeys = (int)p_stVSE->xNbLodDefinitions;
-
-    for (i = 0; i < nKeys - 1; i++) {
-        if (p_stVSE->d_xThresholdsTable[i + 1] > xThreshold) {
-            break;
-        }
-    }
-    return p_stVSE->d_p_stLodDefinitions[i];
-}
-
-#  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
-
-void __cdecl GLI_pc_fn_vReadIniString(const char *szSection, const char *szKey,
-                                      unsigned long ulSize, char *szReturnBuf)
-{
-    char acPath[260];
-#ifndef RAYMAN2_LOCAL_UBIINI
-    GetWindowsDirectoryA(acPath, sizeof(acPath));
-#else
-    strcpy(acPath, ".");   /* ubi.ini in the working directory (the game folder) */
-#endif /* RAYMAN2_LOCAL_UBIINI */
-    strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_pc_M_ulGetProfileString(szSection, szKey, szReturnBuf, szReturnBuf, ulSize, acPath);
-}
-
-void __cdecl GLI_pc_fn_vWriteIniString(const char *szSection, const char *szKey,
-                                       const char *szValue)
-{
-    char acPath[260];
-#ifndef RAYMAN2_LOCAL_UBIINI
-    GetWindowsDirectoryA(acPath, sizeof(acPath));
-#else
-    strcpy(acPath, ".");   /* ubi.ini in the working directory (the game folder) */
-#endif /* RAYMAN2_LOCAL_UBIINI */
-    strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_pc_M_bWriteProfileString(szSection, szKey, szValue, acPath);
-}
-
-static const char GLI_HELP_szDllFmt_storage[]      = "dll/%s%s.dll";
-static const char GLI_HELP_szDllSuffix_storage[]   = "vf";
-static const char GLI_HELP_szErrTitle_storage[]    = "%s setup error";
-static const char GLI_HELP_szErrBodyProblem_storage[] =
-    "Display initialisation error : problem during resolutions enumeration."
-    "\n\nDriver : %s\nDevice : %s\n\nPlease run install.";
-static const char GLI_HELP_szErrBodyCould_storage[] =
-    "Display initialisation error : could not find any resolution."
-    "\n\nDriver : %s\nDevice : %s\n\nPlease run install.";
-#define GLI_HELP_szDllFmt          GLI_HELP_szDllFmt_storage
-#define GLI_HELP_szDllSuffix       GLI_HELP_szDllSuffix_storage
-#define GLI_HELP_szErrTitle        GLI_HELP_szErrTitle_storage
-#define GLI_HELP_szErrBodyProblem  GLI_HELP_szErrBodyProblem_storage
-#define GLI_HELP_szErrBodyCould    GLI_HELP_szErrBodyCould_storage
-
-void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName)
-{
-    sprintf((char *)GLI_pc_g_szDllFileName,
-            GLI_HELP_szDllFmt,
-            szBaseName,
-            GLI_HELP_szDllSuffix);
-}
-
 long __cdecl GLI_fn_lChooseDisplayMode(void)
 {
     long (__cdecl *pfnFindMode)(unsigned long, unsigned long, unsigned long) =
@@ -224,8 +328,6 @@ long __cdecl GLI_fn_lChooseDisplayMode(void)
     }
     return 1;
 }
-
-extern int __cdecl Erm_fn_iMessageBox(const char *, const char *, int);
 long __cdecl GLI_pc_bInitDisplayModes(void)
 {
     char acTitle[256];
@@ -261,59 +363,6 @@ long __cdecl GLI_pc_bInitDisplayModes(void)
     return 1;
 }
 
-extern void __cdecl GLI_vCloseGli(void);
-extern void __cdecl GLI_xInitGli(void);
-extern void __cdecl GLI_vComputeTextures(void);
-extern long __cdecl GLD_fn_bChangeDeviceDisplayMode(short hDev);
-extern void __cdecl GAM_fn_vActualizeAllGameViewportSize(void);
-long __cdecl GLI_pc_fn_bApplyDeferredMode(void)
-{
-    int idx = GLI_pc_gs_lDeferredModeSentinel;            /* 0x004a0484 */
-    if (idx == -1 || idx > 2)
-        return 0;
-    if (GLI_pc_a_stStandardDisplayMode[idx].ucEnabled == 0)
-        return 0;
-    GLI_pc_g_lCurrentModeIndex = GLI_pc_a_stStandardDisplayMode[idx].lModeIndex;
-    ((void (__cdecl *)(void))&GLI_vCloseGli)();
-    GLI_xInitGli();
-    GLI_vComputeTextures();
-    GLD_fn_bChangeDeviceDisplayMode(0);
-    GAM_fn_vActualizeAllGameViewportSize();
-    GLI_pc_gs_lDeferredModeSentinel = -1;                 /* 0x004a0484 */
-    return 1;
-}
-
-/* 0x00420890 */
-long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
-/* 0x00420a80 */
-long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
-/* 0x00422ab0 */
-struct GLI_tdstCamera_;
-void __cdecl GLI_xAdjustCameraToViewport2(void *p_stDev, void *p_stVpt, struct GLI_tdstCamera_ *p_stCam);
-
-typedef struct GLD_tdstDeviceAttributes_
-{
-    DWORD           dwHeight;
-    DWORD           dwWidth;
-    float           xInvPixelDimensionX ;
-    float           xInvPixelDimensionY ;
-    char            *p_cVirtualScreen;
-    LONG            lPitch;
-    short           *p_sZBuffer;
-    DWORD           dwFullScreenModeX;
-    DWORD           dwFullScreenModeY;
-    DWORD           dwFullScreenModeBpp;
-    HWND            hFullScreenModeWnd;
-    HWND            hNormalModeWnd;
-    BOOL            bFullScreen;
-    unsigned int    uiTypeDriver;
-    POINT           pClientOnPrimary;
-    RECT            rtClientRect;
-    RECT            rtWindowRect;
-} GLD_tdstDeviceAttributes;
-
-static struct GLI_tdstCamera_ *p_stCamAntiBug;   /* 0x004A723C */
-
 void GLI_xAdjustCameraToViewport( GLD_tdhDevice hDevice, GLD_tdhViewport hViewport, struct GLI_tdstCamera_ *p_stCam )
 {
 	GLD_tdstDeviceAttributes        stDevAttrib;
@@ -333,61 +382,15 @@ void GLI_xAdjustCameraToViewport( GLD_tdhDevice hDevice, GLD_tdhViewport hViewpo
 	GLI_xAdjustCameraToViewport2( &stDevAttrib, &stViewAttrib, p_stCam );
 }
 
-/* 0x004221D0 */
-long __cdecl pc_GLI_lIsResolutionAvailable(long lSlot)
+struct GEO_tdstGeometricObject_ *__cdecl GLI_hGetVisualSetGeometricForADistance(GEO_tdstVisualSet *p_stVSE, MTH_tdxReal xThreshold)
 {
-    if (lSlot < 0 || lSlot > 2)
-        return 0;
-    return (char)GLI_pc_a_stStandardDisplayMode[lSlot].ucEnabled;
-}
+    int i;
+    int nKeys = (int)p_stVSE->xNbLodDefinitions;
 
-/* 0x004221F0 */
-long __cdecl pc_GLI_lGetNbResolutions(void)
-{
-    return (long)GLI_pc_g_ulNbDisplayModes;
-}
-
-/* 0x00422200 */
-long __cdecl pc_GLI_lGetCurrentResolution(void)
-{
-    long lSlot;
-
-    for (lSlot = 0; lSlot < 3; lSlot++)
-    {
-        if (GLI_pc_a_stStandardDisplayMode[lSlot].ucEnabled != 0
-            && GLI_pc_a_stStandardDisplayMode[lSlot].lModeIndex == GLI_pc_g_lCurrentModeIndex)
-            return lSlot;
+    for (i = 0; i < nKeys - 1; i++) {
+        if (p_stVSE->d_xThresholdsTable[i + 1] > xThreshold) {
+            break;
+        }
     }
-    return 3;
-}
-
-/* 0x00422360 */
-long __cdecl pc_GLI_lSaveVideoModeToConfig(void)
-{
-    char szMode[32];
-
-    sprintf(szMode, "%d - %d x %d x %d", (int)GLI_fn_lIsFullScreenMode(), (int)GLI_fn_lDisplayModeWidth(), (int)GLI_fn_lDisplayModeHeight(), (int)FUN_00422090());
-    GLI_pc_fn_vWriteIniString("Rayman2", "GLI_Mode", szMode);
-    return 1;
-}
-
-/* 0x00422230 */
-long __cdecl pc_GLI_bGetResolutionSize(long lMode, long *p_lWidth, long *p_lHeight)
-{
-    if (lMode < 0 || lMode >= (long)GLI_pc_g_ulNbDisplayModes)
-        return 0;
-    *p_lWidth  = GLI_pc_a_stDisplayMode[lMode].ulWidth;
-    *p_lHeight = GLI_pc_a_stDisplayMode[lMode].ulHeight;
-    return 1;
-}
-
-/* 0x00422270 */
-long __cdecl pc_GLI_bGetResolutionName(long lMode, char *szName)
-{
-    long lWidth, lHeight;
-
-    if (!pc_GLI_bGetResolutionSize(lMode, &lWidth, &lHeight))
-        return 0;
-    sprintf(szName, "%dx%d", (int)lWidth, (int)lHeight);
-    return 1;
+    return p_stVSE->d_p_stLodDefinitions[i];
 }

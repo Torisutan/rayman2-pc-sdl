@@ -73,7 +73,7 @@ void CAM_fn_vComputeRefAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector	
 }
 
 #include "GAM/PlayAnim.h"
-static void CAM_fn_vComputeTargetedPersoPos(
+void CAM_fn_vComputeTargetedPersoPos(
 	CAM_tdstUpdateCamera		*_p_stStruct,
 	HIE_tdstSuperObject			*_hPerso,
 	MTH3D_tdstVector			*_p_stTargetedPersoPos,
@@ -199,13 +199,6 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 	}
 }
 
-static void CAM_fn_vTakeCareOfFather(CAM_tdstUpdateCamera *_p_stStruct)
-{
-	HIE_tdstSuperObject			*hFather;
-
-	hFather = CAM_fn_hGetFather(_p_stStruct->hCineinfoWork->hSuperObjectTargeted);
-}
-
 #define C_IAFlags_NoShiftUntilPosReached  0x0040
 extern struct tdstInternalStructurCineinfo_ gst_Ideal;
 void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct);
@@ -250,7 +243,7 @@ void CAM_fn_vComputeAnglesBetweenTwoVectors(MS_tdxHandleToInternalCineinfo _hInt
 	MTH3D_tdstVector *_p_stSourceVector, MTH3D_tdstVector *_p_stTargetVector,
 	MTH_tdxReal *_p_xHorizontalAngle, MTH_tdxReal *_p_xVerticalAngle, MTH3D_tdstVector *_p_stRefAxisZ);
 
-static void CAM_fn_vBoundAngleWithTolerance
+void CAM_fn_vBoundAngleWithTolerance
 (
 	CAM_tdstUpdateCamera	*_p_stStruct,
 	MTH_tdxReal				*_p_xAngleToBound,
@@ -323,7 +316,7 @@ static void CAM_fn_vBoundAngleWithTolerance
 	*_p_xAngleToBound = xNewAngle;
 }
 
-static void CAM_fn_vComputeCameraAxisAngles
+void CAM_fn_vComputeCameraAxisAngles
 (
 	CAM_tdstUpdateCamera	*_p_stStruct,
 	MTH3D_tdstVector		*_p_stCameraAxis,
@@ -371,7 +364,7 @@ static void CAM_fn_vComputeCameraAxisAngles
 					xAngleTheta, xShiftTheta);
 }
 
-static void CAM_fn_vRotateCameraAxis(MTH3D_tdstVector *_p_stCameraAxis, MTH_tdxReal _xHorAngle, MTH_tdxReal _xVerAngle, MTH3D_tdstVector *_p_stRefAxisZ)
+void CAM_fn_vRotateCameraAxis(MTH3D_tdstVector *_p_stCameraAxis, MTH_tdxReal _xHorAngle, MTH_tdxReal _xVerAngle, MTH3D_tdstVector *_p_stRefAxisZ)
 {
 	MTH_tdstRotation	stRotation;
 
@@ -561,6 +554,8 @@ void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct)
 }
 
 typedef int CAM_tdxCtxKnob0;
+
+typedef int CAM_Base_CAM_fn_vComputeSpeed_knob0, CAM_Base_CAM_fn_vComputeSpeed_knob1;
 void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 {
 
@@ -718,7 +713,7 @@ char cJustBetterPos = 0;
 char CAM_fn_cIsWantedPosIncorrect(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWantedPos, char _cMode);
 void CAM_fn_vInitCameraStructure(HIE_tdstSuperObject *_hSuperObjPerso, CAM_tdstUpdateCamera *_p_stStruct);
 
-static char CAM_fn_cConstraintMoveCutTestAngle(CAM_tdstUpdateCamera *_p_stStruct, MTH_tdxReal _xAngle)
+char CAM_fn_cConstraintMoveCutTestAngle(CAM_tdstUpdateCamera *_p_stStruct, MTH_tdxReal _xAngle)
 {
 
 	struct tdstInternalStructurCineinfo_	stTemp;
@@ -760,7 +755,7 @@ static char CAM_fn_cConstraintMoveCutTestAngle(CAM_tdstUpdateCamera *_p_stStruct
 	return 1;
 }
 
-static MTH_tdxReal CAM_fn_xOppositeAngle(CAM_tdstUpdateCamera *_p_stStruct)
+MTH_tdxReal CAM_fn_xOppositeAngle(CAM_tdstUpdateCamera *_p_stStruct)
 {
 
 	MTH_tdxReal		xNewAngle;
@@ -775,7 +770,7 @@ static MTH_tdxReal CAM_fn_xOppositeAngle(CAM_tdstUpdateCamera *_p_stStruct)
 
 #define CONSTANT_CUT_COL		(CAM_g_stCameraConstants.wFlags & 0x0001)
 
-static void CAM_fn_vConstraintMoveCutAngles(CAM_tdstUpdateCamera *_p_stStruct)
+void CAM_fn_vConstraintMoveCutAngles(CAM_tdstUpdateCamera *_p_stStruct)
 {
 
 	MTH_tdxReal		xNewAngle;
@@ -882,6 +877,13 @@ void CAM_fn_vConstraintMove(CAM_tdstUpdateCamera *_p_stStruct)
 	{
 		CAM_fn_vConstraintNoMove(_p_stStruct, &_p_stStruct->stWantedCameraPos);
 	}
+}
+
+void CAM_fn_vTakeCareOfFather(CAM_tdstUpdateCamera *_p_stStruct)
+{
+	HIE_tdstSuperObject			*hFather;
+
+	hFather = CAM_fn_hGetFather(_p_stStruct->hCineinfoWork->hSuperObjectTargeted);
 }
 
 #define CONSTANT_NORMALIFJOIN                   (CAM_g_stCameraConstants.wFlags & 0x0010)

@@ -19,8 +19,7 @@
 #endif /* RAYMAN2_WIDESCREEN */
 
 static void *GLI_pc_g_p_vLensFlareRef;   /* 0x004A72A8 */
-unsigned long GLI_g_ul4a72b0_storage;   /* 0x004A72B0 */
-#define GLI_g_ul4a72b0   GLI_g_ul4a72b0_storage
+unsigned long GLI_g_ul4a72b0;   /* 0x004A72B0 */
 
 void          __cdecl GLI_pc_fn_vLoadTexGlobalsTail(void);     /* 0x00423640 */
 void          __cdecl GLI_pc_fn_vLoadTexGlobalsFull(void);     /* 0x004237f0 */
@@ -332,104 +331,6 @@ void __cdecl FUN_004239e0(void)
     GLI_M_WaterDepthColorFlags |= 0x20u;
 }
 
-/* 0x00423c00 */
-void __cdecl GLI_fn_SinusEffect_vSetState(unsigned char v)
-{
-    GLI_pc_g_cSinusEffectState = v;
-}
-
-/* 0x00423c10 */
-unsigned char __cdecl GLI_fn_SinusEffect_vGetState(void)
-{
-    return GLI_pc_g_cSinusEffectState;
-}
-
-/* 0x00423C20 */
-void __cdecl GLI_fn_SinusEffect_vSetFlag(char _cFlag)
-{
-    g_cSinusEffectFlag = _cFlag;
-}
-
-/* 0x00423C30 */
-char __cdecl GLI_fn_SinusEffect_vGetFlag(void)
-{
-    return g_cSinusEffectFlag;
-}
-
-/* 0x00423c40 */
-char __cdecl GLI_fn_SinusEffect_cIsSecondViewportAffected(void)
-{
-    return (char)(g_cSinusEffectFlag & 0x01);
-}
-
-/* 0x00423C50 */
-void __cdecl GLI_fn_SinusEffect_vSetFreq(long _lXFreq, long _lYFreq, long _lZFreq)
-{
-    GLI_M_a3_lSinEffectFreq[0] = _lXFreq;
-    GLI_M_a3_lSinEffectFreq[1] = _lYFreq;
-    GLI_M_a3_lSinEffectFreq[2] = _lZFreq;
-}
-
-/* 0x00423C70 */
-void __cdecl GLI_fn_SinusEffect_vSetAmplitude(MTH3D_tdstVector *_p_stAmpVector)
-{
-    MTH3D_M_vCopyVector(&GLI_M_stSinEffectAmp, _p_stAmpVector);
-}
-
-/* 0x00423E60 */
-void __cdecl GLI_vSetSinusEffectOnRLIAmp(long xRed, long xGreen, long xBlue)
-{
-    GLI_M_a3_lSinRLIAmp[0] = xRed;
-    GLI_M_a3_lSinRLIAmp[1] = xGreen;
-    GLI_M_a3_lSinRLIAmp[2] = xBlue;
-}
-
-/* 0x00423E80 */
-void __cdecl GLI_vSetSinusEffectOnRLIBase(long xRed, long xGreen, long xBlue)
-{
-    GLI_M_a3_lSinRLIBase[0] = xRed;
-    GLI_M_a3_lSinRLIBase[1] = xGreen;
-    GLI_M_a3_lSinRLIBase[2] = xBlue;
-}
-
-/* 0x00423EA0 */
-void __cdecl GLI_vSetSinEffetBase(long xBase)
-{
-    GLI_M_lSinEffectBase = xBase;
-}
-
-/* 0x00423EB0 */
-void __cdecl GLI_vSaveSinusContext(void)
-{
-    a3_lSinEffectFreqSaved[0] = GLI_M_a3_lSinEffectFreq[0];
-    a3_lSinEffectFreqSaved[1] = GLI_M_a3_lSinEffectFreq[1];
-    a3_lSinEffectFreqSaved[2] = GLI_M_a3_lSinEffectFreq[2];
-    a3_xSinEffectBaseSaved[0] = GLI_M_a3_lSinEffectBase[0];
-    a3_xSinEffectBaseSaved[1] = GLI_M_a3_lSinEffectBase[1];
-    a3_xSinEffectBaseSaved[2] = GLI_M_a3_lSinEffectBase[2];
-    stSinEffectAmpSaved = GLI_M_stSinEffectAmp;
-    stSinEffectVectorSaved = stSinEffectVector;
-    xSinusEffectDepthStartSaved = xSinusEffectDepthStart;
-    g_cSinusEffectStateSaved = (char)GLI_pc_g_cSinusEffectState;
-    g_cSinusEffectFlagSaved = g_cSinusEffectFlag;
-}
-
-/* 0x00423F60 */
-void __cdecl GLI_vRestoreSinusContext(void)
-{
-    GLI_M_a3_lSinEffectFreq[0] = a3_lSinEffectFreqSaved[0];
-    GLI_M_a3_lSinEffectFreq[1] = a3_lSinEffectFreqSaved[1];
-    GLI_M_a3_lSinEffectFreq[2] = a3_lSinEffectFreqSaved[2];
-    GLI_M_a3_lSinEffectBase[0] = a3_xSinEffectBaseSaved[0];
-    GLI_M_a3_lSinEffectBase[1] = a3_xSinEffectBaseSaved[1];
-    GLI_M_a3_lSinEffectBase[2] = a3_xSinEffectBaseSaved[2];
-    GLI_M_stSinEffectAmp = stSinEffectAmpSaved;
-    stSinEffectVector = stSinEffectVectorSaved;
-    xSinusEffectDepthStart = xSinusEffectDepthStartSaved;
-    GLI_pc_g_cSinusEffectState = (unsigned char)g_cSinusEffectStateSaved;
-    g_cSinusEffectFlag = g_cSinusEffectFlagSaved;
-}
-
 void __cdecl GLI_pc_fn_vParseTexturesMemIni(char *szValue)
 {
     if (!_stricmp(szValue, "Vram"))
@@ -538,6 +439,10 @@ long __cdecl GLI_lLensFlareExist(void *p_vRef)
         }
     }
     return -1;
+}
+void __cdecl GLI_vInitLensFlare (void)
+{
+    GLI_pc_g_stLensFlareTab.lNumberOfLensFlare = 0;
 }
 
 #include "GEO/GeoSprit.h"
@@ -779,12 +684,6 @@ void __cdecl GLI_vDrawIndexedSprite(void *p_stVpt,
                                       p_stGlobals);
         p_stGlobals->lHierachDrawMask = (long)ulFlagsG;
     }
-}
-
-/* 0x0042a980 */
-void __cdecl FUN_0042a980(unsigned long arg, unsigned long argExtra)
-{
-    GLI_g_ul4a72b0 = arg;
 }
 
 /* 0x0042af60 */

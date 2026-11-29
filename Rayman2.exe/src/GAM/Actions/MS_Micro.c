@@ -79,6 +79,11 @@ typedef struct MS_stMicroLocal *MS_tdxHandleToMicro;
 unsigned long __cdecl GAM_pc_fn_ulGetHolderSize8(void);
 #define fn_ulMicroSizeOf GAM_pc_fn_ulGetHolderSize8
 MS_tdxHandleToMicro fn_h_MicroRealAlloc(void);
+void __cdecl fn_vGameFreeInHLM(void *p_vObject);
+
+void __cdecl fn_vAddMicro(struct tdstEngineObject_ *hEngObj);
+
+void __cdecl GAM_fn_vChangeCharacterForMicro(void *_hCharacter);
 
 void fn_vMicroAlloc(struct tdstEngineObject_ *p_stObject)
 {
@@ -117,7 +122,6 @@ MS_tdxHandleToMicro fn_h_MicroRealAlloc()
    h_MS_Micro->hMicroMatrix = GEO_fn_hCreateMatrix();
    return(h_MS_Micro);
 }
-void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 /* 0x004111A0 */
 void __cdecl fn_vMicroFree(void *p_pOwner)
@@ -135,8 +139,6 @@ void __cdecl fn_vMicroFree(void *p_pOwner)
     fn_vGameFreeInHLM(((struct tdstEngineObject_ *)p_pOwner)->h_Micro);
     ((struct tdstEngineObject_ *)p_pOwner)->h_Micro = (void *)0;
 }
-
-void __cdecl fn_vAddMicro(struct tdstEngineObject_ *hEngObj);
 
 /* 0x00411320 */
 void __cdecl fn_vActivateMicroForObject(struct tdstEngineObject_ *hEngObj, long lActivate)
@@ -165,13 +167,6 @@ void __cdecl fn_vActivateMicroForObject(struct tdstEngineObject_ *hEngObj, long 
         break;
     }
 }
-void __cdecl fn_vMicroCopyClone(void *p_pDst, void *p_pSrc)
-{
-    unsigned long ulSize;
-
-    ulSize = GAM_pc_fn_ulGetHolderSize8();
-    memcpy(((struct tdstEngineObject_ *)p_pDst)->h_Micro, ((struct tdstEngineObject_ *)p_pSrc)->h_Micro, ulSize);
-}
 
 void __cdecl fn_vMicroDesinit(void *p_pOwner)
 {
@@ -185,6 +180,13 @@ void __cdecl fn_vMicroDesinit(void *p_pOwner)
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
     }
+}
+void __cdecl fn_vMicroCopyClone(void *p_pDst, void *p_pSrc)
+{
+    unsigned long ulSize;
+
+    ulSize = GAM_pc_fn_ulGetHolderSize8();
+    memcpy(((struct tdstEngineObject_ *)p_pDst)->h_Micro, ((struct tdstEngineObject_ *)p_pSrc)->h_Micro, ulSize);
 }
 
 /* 0x00411450 */
@@ -595,8 +597,6 @@ void __cdecl fn_vInitMicrosFunction(void)
     GAM_g_stIndexMicrosList_hLast  = 0;
     GAM_g_stIndexMicrosList_lCount = 0;
 }
-
-void __cdecl GAM_fn_vChangeCharacterForMicro(void *_hCharacter);
 
 /* 0x00411CC0 */
 void *__cdecl fn_p_stGetFirstEngineObjectInMicroList(void)

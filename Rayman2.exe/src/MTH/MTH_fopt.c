@@ -8,7 +8,7 @@ unsigned long MTH_g_a2048_fSquareRootTable[1024*2];    /* 0x0050DB80 */
 unsigned long MTH_g_a1024_fInverse[1024];              /* 0x0050FBA0 */
 
 /* 0x004445E0 */
-static void MTH_pc_vBuildSquareRootTable(void)
+void MTH_pc_vBuildSquareRootTable(void)
 {
     float xTmp;
     int   i;
@@ -21,7 +21,7 @@ static void MTH_pc_vBuildSquareRootTable(void)
 }
 
 /* 0x00444660 */
-static void MTH_pc_vBuildInverseTable(void)
+void MTH_pc_vBuildInverseTable(void)
 {
     float xTmp;
     int   i;
@@ -33,7 +33,7 @@ static void MTH_pc_vBuildInverseTable(void)
 }
 
 /* 0x0050bb60 */
-static void MTH_pc_vBuildInvSquareRootTable(void)
+void MTH_pc_vBuildInvSquareRootTable(void)
 {
     float xTmp;
     int   i;

@@ -733,6 +733,18 @@ void __cdecl SNA_pc_vSortLoadList(SNA_tdstLoadListEntry *_p_stList, int _iCount)
     }
 }
 
+/* 0x0044d410 */
+void FUN_0044d410(void)
+{
+    SNA_g_ucLoadListMode = 1;
+}
+
+/* 0x0044d420 */
+void __cdecl FUN_0044d420(void)
+{
+    SNA_g_ucLoadListMode = 0;
+}
+
 /* 0x0044D430 */
 unsigned long __cdecl SNA_pc_bIsBlockInLoadList(unsigned char _ucModuleId,
                                                 char _cBlockId)
