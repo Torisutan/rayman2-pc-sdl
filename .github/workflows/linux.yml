@@ -23,8 +23,16 @@ jobs:
           dpkg --add-architecture i386
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates curl git file \
-            cmake ninja-build gcc-multilib python3 libsdl3-dev:i386 \
+            cmake ninja-build gcc-multilib pkgconf python3 libsdl3-dev:i386 \
             appstream desktop-file-utils
+          # headers of the backends the AppImage's SDL3 loads at run time (its docs/README-linux.md)
+          apt-get install -y --no-install-recommends wayland-protocols \
+            libx11-dev:i386 libxext-dev:i386 libxcursor-dev:i386 libxi-dev:i386 libxfixes-dev:i386 \
+            libxrandr-dev:i386 libxss-dev:i386 libxtst-dev:i386 libwayland-dev:i386 \
+            libxkbcommon-dev:i386 libdecor-0-dev:i386 libegl-dev:i386 libgl-dev:i386 \
+            libgles-dev:i386 libdrm-dev:i386 libgbm-dev:i386 libasound2-dev:i386 libpulse-dev:i386 \
+            libpipewire-0.3-dev:i386 libsndio-dev:i386 libjack-jackd2-dev:i386 libdbus-1-dev:i386 \
+            libudev-dev:i386
 
       - uses: actions/checkout@v4
         with:
@@ -47,6 +55,25 @@ jobs:
           cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
             -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
           cmake --build build-linux
+
+      # SDL3 for the AppImage: the upstream release with its default run-time loading of the video
+      # and audio backends (SDL_DEPS_SHARED), so it links only the C runtime. Debian's
+      # libSDL3.so.0 links them directly (tools/linux/package.sh). The .deb uses Debian's.
+      - name: SDL3 for the AppImage
+        env:
+          SDL3_VERSION: 3.4.20
+          SDL3_SHA256: f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f
+        run: |
+          curl -fsSL -o sdl3.tar.gz \
+            https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-$SDL3_VERSION.tar.gz
+          echo "$SDL3_SHA256  sdl3.tar.gz" | sha256sum -c -
+          tar xzf sdl3.tar.gz
+          PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig \
+            cmake -S SDL3-$SDL3_VERSION -B build-sdl3 -G Ninja --toolchain "$PWD/tools/linux-i686.cmake" \
+            -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF \
+            -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+          cmake --build build-sdl3
+          echo "SDL3_LIB=$PWD/build-sdl3/libSDL3.so.0" >> "$GITHUB_ENV"
 
       - name: AppImage tools
         run: |

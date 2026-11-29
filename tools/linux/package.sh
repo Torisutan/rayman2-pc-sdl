@@ -11,9 +11,11 @@
 #   usr/lib/rayman2-pc-sdl/DLL/GliGL3vf.so      OpenGL 3.3 renderer module (DEVIATIONS 22)
 #   usr/share/{applications,metainfo,icons}     desktop entry, AppStream metadata, icon
 # deb: needs dpkg-deb. appimage: needs $APPIMAGETOOL (appimagetool) and $APPIMAGE_RUNTIME (the
-# type2 runtime-i686), and bundles the 32-bit libSDL3.so.0 ($SDL3_LIB, default the i386 multiarch
-# one): most 64-bit systems do not have it. glibc and libGL are never bundled; they come from the
-# system (32-bit).
+# type2 runtime-i686) and $SDL3_LIB: the 32-bit libSDL3.so.0 it bundles (most 64-bit systems do
+# not have one). That SDL3 must load its video and audio backends at run time (upstream's default,
+# SDL_DEPS_SHARED) and link only the C runtime; a distribution build that links X11, Wayland,
+# PipeWire, ... directly (Debian's) does not start where one of them is missing, so it is refused.
+# glibc and libGL are never bundled; they come from the system (32-bit).
 set -eu
 
 [ $# -ge 3 ] || { sed -n '5p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
@@ -25,7 +27,6 @@ shift 3
 ME=rayman2-pc-sdl
 ID=io.github.torisutan.rayman2_pc_sdl
 SRC=$(readlink -f "$(dirname "$0")/../..")
-SDL3_LIB=${SDL3_LIB:-/usr/lib/i386-linux-gnu/libSDL3.so.0}
 
 for f in "$BUILD/Release/Rayman2" "$BUILD/Release/DLL/GliGL3vf.so"; do
     [ -f "$f" ] || { echo "package.sh: $f not found (build first)" >&2; exit 1; }
@@ -77,10 +78,19 @@ EOF
         ;;
     appimage)
         : "${APPIMAGETOOL:?appimage needs APPIMAGETOOL}" "${APPIMAGE_RUNTIME:?appimage needs APPIMAGE_RUNTIME}"
+        : "${SDL3_LIB:?appimage needs SDL3_LIB}"
+        extra=$(readelf -d "$SDL3_LIB" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' |
+            grep -v -x -e 'libc\.so\.6' -e 'libm\.so\.6' -e 'libdl\.so\.2' -e 'libpthread\.so\.0' \
+                -e 'librt\.so\.1' -e 'libgcc_s\.so\.1' -e 'ld-linux\.so\.2' || true)
+        if [ -n "$extra" ]; then
+            echo "package.sh: $SDL3_LIB links" $extra "directly; bundle an SDL3 built with SDL_DEPS_SHARED" >&2
+            exit 1
+        fi
         APPDIR=$OUT/AppDir
         rm -rf "$APPDIR"
         cp -a "$ROOT" "$APPDIR"
         install -m 644 "$(readlink -f "$SDL3_LIB")" "$APPDIR/usr/lib/libSDL3.so.0"
+        strip --strip-unneeded "$APPDIR/usr/lib/libSDL3.so.0"
         cp "$ROOT/usr/share/applications/$ID.desktop" "$APPDIR/$ID.desktop"
         cp "$ROOT/usr/share/icons/hicolor/256x256/apps/$ID.png" "$APPDIR/$ID.png"
         # AppRun: the launcher, with the bundled SDL3 found first.
