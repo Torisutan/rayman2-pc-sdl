@@ -218,36 +218,42 @@ CMake option `R2_WIDESCREEN` (on); VC5 reference: `tools/build_ref.py --define R
   (`fn_p_stCode4TextAffiche`) were not on screen in the test runs; windowed/fullscreen toggle
   and window resize are not tested; 21:9 needs windowed mode (no such monitor mode here).
 
-### User folder: `ubi.ini` and saves per user (planned, 24.11.2026)
-User decision: the game folder decides by a marker file, not by an ini setting.
-- **`portable.txt` in the game folder:** everything stays local, as today: `ubi.ini` in the game
-  folder (DEVIATIONS 1), saves in `Data/SaveGame`.
-- **No `portable.txt`:** `ubi.ini` and the save folder live in `Documents/UbiSoft/Rayman 2`
-  (`ubi.ini`, `SaveGame/`), created when missing. Documents comes from the system: on Windows the
-  Documents known folder (not a fixed `C:/Users/...` path, it can be redirected); in the SDL build
-  `SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS)`, which also serves Linux. If no Documents folder can be
-  found, fall back to the game folder and say so in the log.
-- **Game folder:** the working directory, as `RAYMAN2_LOCAL_UBIINI` already assumes (the installs
-  start the game there).
-- **What moves, from the code:** the ini path is the one of DEVIATIONS 1 (`FUN_00405a30`,
-  `GAM_pc_fn_WinMain`, `GLI_pc_fn_vRead/WriteIniString`). The save path is the data directory plus a
-  name from `Game.dsb` (`GAM_pc_fn_vReadExternalCtrlDirectories`, tag `0x2e`, stored by
-  `FUN_004926d0`, read by the save code through `FUN_00492700`), so one site sets it to the user
-  folder instead. Other directories of that table stay in the game folder.
-- **Switch:** `RAYMAN2_USER_FOLDER`, CMake `R2_USER_FOLDER` (on); off keeps today's behaviour.
-  New code in a new file (`GAM/GAM_userdir.c`), a DEVIATIONS row, a CHANGELOG entry (where the
-  saves are now, and how to stay portable).
-- **Proposed, to be confirmed:** on the first start without a per-user `ubi.ini`, copy the game
-  folder's `ubi.ini` (it holds the renderer choice the installer made), and copy
-  `Data/SaveGame` when the user folder has no saves yet. Copy only: never overwrite, never delete
-  the game folder's files.
-- **Open:** whether `Data/Options` (`Current.cfg`, the in-game options) moves with the saves; its
-  directory's tag in `Game.dsb` is unchecked. `DLL/Snd_Cpa.ini` stays in the game folder (driver
-  choice, not user data).
-- **Tests stay out of Documents:** `tools/run.py` and `tools/regress.py` put `portable.txt` in
-  their sandbox. Measure: both modes start, save to a slot and load it; regression identical.
-- **Order:** with Phase 4, after the wider regression (it touches saves, which the wider
-  regression and the save slot work cover).
+### User folder: `ubi.ini`, options and saves per user (decided 24./29.11.2026)
+User decisions: the game folder decides by a marker file (24.11.2026); Linux follows the XDG base
+directories, the game folder's files are copied once, Windows moves too (29.11.2026).
+- **`portable.txt` in the game folder:** everything stays local: `ubi.ini` in the game folder
+  (DEVIATIONS 1), options in `Data/Options`, saves in `Data/SaveGame`.
+- **No `portable.txt`:** Windows: `ubi.ini`, `Options/` and `SaveGame/` in
+  `Documents\UbiSoft\Rayman 2` (the Documents known folder through SDL, not a fixed path). Linux:
+  `ubi.ini` and `Options/` in `$XDG_CONFIG_HOME/UbiSoft/Rayman 2` (default `~/.config`),
+  `SaveGame/` in `$XDG_DATA_HOME/UbiSoft/Rayman 2` (default `~/.local/share`); a variable that is
+  unset, empty or not absolute takes the default. Folders are created when missing. If the system
+  gives no folder, or a folder name would not leave room in the engine's 260-character paths, the
+  game folder's are used and the log says so.
+- **First start:** a file or folder the user's folder lacks is copied once from the game folder
+  (`ubi.ini`: it holds the renderer the installer chose; `Data/Options`, `Data/SaveGame`): never
+  overwritten, the game folder never written. Files keep their write time and folders theirs (the
+  save code orders slots by `General.sav`'s time, a slot without one by its folder's). On Linux an
+  `ubi.ini` naming another renderer than the GL3 module gets the module's keys (`GAM/sdl_main.c`).
+- **What moves, from the code:** the ini path (`FUN_00405a30`, `GLI_pc_fn_vRead/WriteIniString`,
+  and the creation in `GAM_pc_fn_WinMain`); Game.dsb's save folder (tag `0x2e`, `FUN_004926d0`) and
+  options folder (tag `0x31`, `FUN_00492820`), built from the user folder instead of the data folder.
+  The other directories of that table stay in the game folder; `DLL/Snd_Cpa.ini` too.
+- **Absolute save folder:** the save code creates folders with `FIL_fn_bValidatePath(".", file)`,
+  which takes names relative to the game folder (an absolute one got `.\` in front, and the walk
+  stopped at the empty root component: the new-game slot folder was never made). Under the switch
+  it takes absolute names.
+- **Switch:** `RAYMAN2_USER_FOLDER`, CMake `R2_USER_FOLDER`, SDL builds only (`GAM/GAM_userdir.c`,
+  `SDL_GetUserFolder`, `SDL_CreateDirectory`, `SDL_EnumerateDirectory`; files through the save
+  code's `FIL_pc_M_bCopyFile`). The engine's sites are byte-neutral fenced branches in upstream files
+  (decomp order); the option stays off until they are merged, then on, with a DEVIATIONS row and a
+  CHANGELOG entry.
+- **Tests stay out of the user's folders:** `tools/run.py` (and `tools/regress.py`) put
+  `portable.txt` in their sandbox.
+- **Measured 29.11.2026** with the sites applied locally: user-folder mode, menu scenario (new game,
+  save into a new slot, level change): Linux with the XDG folders on tmpfs = `base_linux`, Windows
+  (Documents) = `base_modern`, 2400 frames each; ini, options and saves in the user's folders, the
+  sandbox not written. Portable mode: suites unchanged (Phase 5, "Levels play on Linux").
 
 ### Loading screen: bounded refresh rate (`RAYMAN2_FAST_LOADING`)
 CMake option `R2_FAST_LOADING` (on); VC5 reference: `tools/build_ref.py --define RAYMAN2_FAST_LOADING`.
@@ -1049,6 +1055,27 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    input), and a Linux regression runner.
    Saves compile on Linux since the C runtime branch (66cf4a9); left for them is only where they
    live, the per-user folder of "User folder" (a feature, not a Linux blocker).
+   **Levels play on Linux; Linux regression, 29.11.2026.** The menu renders (GL3 module, WSLg).
+   Five causes, each measured against the Windows gates:
+   - Microsoft C runtime behaviours the shared code relies on, given by the target's C runtime layer
+     (`LDR/Specif/u_script.h`, 53d092d): `rand` with 15-bit results (glibc: 31; AGO scales by
+     1/32767, the loading-screen pick and RND's table use it) and `sprintf` with the buffer as an
+     argument (`GLI_pc_fn_vLoadProgressUiImage`: glibc lost the prefix, the vignette was not found,
+     the first level load faulted).
+   - The harness's virtual clock used the system's counter rate (Windows 10 MHz, Linux 1 GHz), so
+     the frame length rounded differently: fixed rates while a run is active (a5bb0e9; Windows
+     SDL/GL3 suite `l16_gl3` = `base_modern`).
+   - gcc's i386 floats on the x87 and its type-based aliasing (`*(long *)&xZ` culls NaN depths in
+     the projection): `-msse2 -mfpmath=sse` (MSVC's `/arch:SSE2`), `-fno-strict-aliasing -fwrapv`
+     (fda01b6). Before: matrices from frame 0, garbage sprites, the level flow diverged.
+   - `_findfirst` lists in the order NTFS does (names compared upper case), not the file system's
+     (tmpfs gives the newest first); the save slots are found through it.
+   - Regression runs on Linux (54c7d7c): `python3 tools/regress.py suite build-linux/Release/<exe>
+     OUTDIR` in WSL, sandbox in `$XDG_CACHE_HOME/rayman2-pc-sdl/run` (ext4).
+   Result: Linux suite against Windows `base_noasm` (the MTH C branch, which Linux takes): menu,
+   morb_00, ski_10, boat01 identical; water_10 differs from frame 560 (`world.matrix`, then
+   `actor.matrix`, `drv.2d`, `rnd.index`), float results, cause not measured (candidate: the C
+   libraries' math functions). Linux gates on its own baseline `base_linux`.
 
 **Platform macros (decided 2026-11-24).** Modelled on the original engine's three kinds: target
 macros named after the platform (`U64`, `NITRO`, `WIN32`), a group macro derived from them

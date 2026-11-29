@@ -5,6 +5,17 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+### Build
+- **Linux (32-bit x86, source only):** the game starts, shows the menu and plays levels with the
+  OpenGL 3.3 renderer module (`tools/linux-i686.cmake`, see `CMakeLists.txt` for the configure
+  line). Its engine state matches the Windows build that uses the same C math branch frame for
+  frame in four of the five regression scenarios. The exe now goes to `<build>/<configuration>/`
+  with every generator, beside its `DLL/` folder.
+
+### Tools
+- `tools/regress.py` runs on Linux too (`python3`, sandbox in the user's cache folder).
+- The regression harness gives fixed timer rates, so runs on different systems can be compared.
+
 ## v0.1.2 (2026-11-24)
 
 Widescreen HUD fix, Direct3D 6 renderer built in. The prebuilt `Rayman2.exe` is the default
