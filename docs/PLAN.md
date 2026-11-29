@@ -1725,8 +1725,8 @@ language screen sets the language), `DreamcastLevels=0|1`.
   19000; each call of 0x171 with a web address (main menu behaviours 2 and 11) becomes a copy of
   the control page's setup block (the Then block with texts 0x175/0x176) with handles 19000/19001,
   entry 1's state 1 when `DCDATA/FIX.DAT` is missing, and its comport change pointed at the fork's
-  page behaviour. That behaviour has the options page's two back rules (copied; the cursor goes back
-  to entry 4 instead of 3) and a confirm rule `If <confirm button> Then { 0x171 "<action>"; <setup
+  page behaviour. That behaviour has the options page's two back rules (copied; where one puts the
+  cursor back on entry 3, the copy puts it on entry 4) and a confirm rule `If <confirm button> Then { 0x171 "<action>"; <setup
   block> }` (redraws the page with the new value). Procedure 0x171 is the fork's on every target
   (`AI/ConvProc.c`): the action string switches `DreamcastLevels`; other strings as before. Texts
   (drafts): EN/FR/ES/IT/DE title and "Dreamcast levels - on/off"; accented letters in lower case,
@@ -1735,8 +1735,13 @@ language screen sets the language), `DreamcastLevels=0|1`.
   website's 53 + 7), entry 4 opens the page (43 glyphs: title 23 + "DREAMCAST-LEVELS - AUS" 20);
   without `DCDATA` confirm changes nothing; with it 43 -> 42 ("AN") -> 43, ubi.ini written; ESC back
   to the main menu (60). English: main menu 44 (39 + 5), page 35 -> 34 ("ON") -> 35; Spanish page
-  38. Inactive under the harness otherwise: suite 5/5 = `base_modern`; Linux builds. Not seen yet:
-  the page on screen (screen capture fails on this machine today); the cursor position after back.
+  38. Inactive under the harness otherwise: suite 5/5 = `base_modern`; Linux builds.
+  Seen on screen (GL3 driver, frames read back with a local `glReadPixels` dump; the desktop was
+  locked): the page in all five languages, off and on, the accented letters drawn; without
+  `DCDATA` the entry drawn dimmed (alpha 90) with the cursor on it (it is the page's only entry).
+  ESC from the page returns to the main menu with the cursor on NEW GAME, as ESC from the options
+  page does in the original (its other back rule, the one copied with the cursor set to 4 instead
+  of 3, is the second back button's).
 
 ### Texts (measured)
 - Text handles below 20000 index the current language's table
