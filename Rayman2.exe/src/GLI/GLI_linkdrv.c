@@ -146,6 +146,9 @@ GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
            path (LDR/Specif/u_files.h) */
         char a_cModuleName[GLI_C_lMaxModuleName];
         char a_cSystemName[LDR_C_lMaxPath];
+        char a_cBesideExe[LDR_C_lMaxPath];
+        const char *szBasePath;
+        GLI_tdhDriver hDriver;
         size_t ulLength = strlen(szFileName);
 
         if ( ulLength >= 4 && strcmp(szFileName + ulLength - 4, ".dll") == 0
@@ -153,9 +156,24 @@ GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
         {
             memcpy(a_cModuleName, szFileName, ulLength - 4);
             strcpy(a_cModuleName + ulLength - 4, GLI_C_szModuleSuffix);
-            return SDL_LoadObject(LDR_fn_szSystemPath(a_cModuleName, a_cSystemName));
         }
-        return SDL_LoadObject(LDR_fn_szSystemPath(szFileName, a_cSystemName));
+        else if ( ulLength < sizeof(a_cModuleName) )
+            strcpy(a_cModuleName, szFileName);
+        else
+            return NULL;
+
+        /* the game folder (the working directory) first, as the original */
+        hDriver = SDL_LoadObject(LDR_fn_szSystemPath(a_cModuleName, a_cSystemName));
+        if ( hDriver != NULL )
+            return hDriver;
+        /* then beside the exe: an installed package keeps its module there, not in the game
+           folder (DEVIATIONS 22) */
+        szBasePath = SDL_GetBasePath();
+        if ( szBasePath == NULL || strlen(szBasePath) + strlen(a_cModuleName) >= sizeof(a_cBesideExe) )
+            return NULL;
+        strcpy(a_cBesideExe, szBasePath);
+        strcat(a_cBesideExe, a_cModuleName);
+        return SDL_LoadObject(LDR_fn_szSystemPath(a_cBesideExe, a_cSystemName));
     }
 #endif /* WIN32 */
 }
