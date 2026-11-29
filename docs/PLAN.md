@@ -294,6 +294,63 @@ CMake option `R2_FAST_LOADING` (on); VC5 reference: `tools/build_ref.py --define
   The per-step refreshes are the whole cost; showing the vignette is not. Regression identical
   (Morb_00, 1860 frames). Not checked by eye yet: the bar visibly advancing during a load.
 
+### Display: frame rate decoupled from game logic (`RAYMAN2_HIGH_FRAMERATE`; planned 29.11.2026)
+ROADMAP v0.6. Decided (user, 29.11.2026): logic at a fixed 60 Hz step, one define for the whole
+feature, work starts now, one step per session.
+
+**Measured in the code (29.11.2026).**
+- **The step follows the display.** `GLI_xInitGli` sets `GLI_pc_g_lTickBudget` = timer ticks per
+  second / `xRefreshRate` (accepted 40-210 Hz, else 60); `FUN_00409c80` derives
+  `GAM_g_xFrameLength` = 1 / refresh from it. DX6 measures the refresh, GL3 takes SDL's display
+  mode (`ogl_drv.c`). On a 144 Hz display the logic step is 1/144 s. The original engine structure
+  fixes it on the consoles (`fn_vInitFrameLenght`: 1/60, PAL 1/50); PC is the only target where it
+  varies.
+- **One frame = one step + one draw** (`GAM_fn_vEngine`): world update, flip with synchro
+  (`GLD_bFlipDeviceWithSynchro`, extra waits `GLD_pc_lComputeWaitFrameForSmoothSynchro` /
+  `GLD_pc_vSimulateFlipSynchroWithoutVSync`), `fn_vActualizeEngineClock`, render.
+- **Clock.** `ulDeltaTimerCount` = measured ms, summed into `ulCurrentTimerCount`;
+  `ulUsefulDeltaTime` = `fn_ulDetermineUsefulDT`: the delta rounded to 1-8 frame lengths, never
+  below one.
+- **Readers.**
+
+  | Clock | Read by |
+  |---|---|
+  | useful DT (frame-length multiples) | mechanics (`ia_dnm.c`; `MEC_fn_lComputeCall` counts frame lengths), magnets, morphs, effects, cycling textures, `MS_Micro`, AI functions, cine camera |
+  | ms clock `ulCurrentTimerCount` | animation frame choice (`PlayAnim.c`: stored rate x elapsed ms, no blending), AI timers, camera actions, particles, AGO |
+  | frame counters `ulTrameNumber`, `a_ulCounter` | animation frame skip (`GameEng.c`), frames since mechanics event (`Cond.c`), AI `ulLastTrame` |
+
+- **Consequences.** Above 60 Hz the game already behaves differently (shorter mechanics step,
+  frame-counted logic runs faster). Drawing faster than the step without splitting the loop would
+  clamp the useful DT up to one frame length per drawn frame: the game would run ~2.4x fast at
+  144 Hz.
+- **Regression.** Virtual clock at 60 fps (`app/regress.c`), flip wait skipped. `tmr.framelen`
+  is hashed from the driver's refresh: the gates are valid only on a 60 Hz display (step 0
+  checks).
+
+**Steps** (each measured; suites unchanged unless said):
+0. **Measure, no code.** Confirm the gate baselines' frame length is 1/60. One suite with the
+   virtual clock and the frame length at 144 Hz (temporary, not committed): how far the logic
+   diverges from the 60 Hz run. Result here.
+1. **Fixed step.** Under the define, `GAM_g_xFrameLength` = 1/60 from a constant, as a platform
+   branch beside the PC one (console form of `fn_vInitFrameLenght`); presentation capped at 60
+   by the existing software pacing. Result: the 60 Hz game on any display. Suites unchanged by
+   construction.
+2. **Split logic and render.** `fn_vOneTrame` becomes a fixed-step loop: as many logic steps as
+   real time asks for (each with DT = 1/60, the clock advanced per step), then one render per
+   display frame; vsync at the display's rate. Proof: a regression mode drawing 2-3 times per
+   step gives identical hashes (the draw path changes no logic state).
+3. **Inventory of the draw path**, written here before code: superobject global matrices,
+   animation channel matrices, camera, particles, morphs, lights, lens flare, water, HUD / fix
+   viewport, and the steps done inside the render today (`GLI_vUpdateEffectData`,
+   `GEO_fn_vMorphAddInMainLoop`).
+4. **Interpolation, display only.** Previous and current matrices per step (actors, channels,
+   camera); the draw swaps in blended matrices (lerp translation, nlerp rotation) and restores
+   them, so logic never sees them. Teleports, camera cuts and sector changes snap. HUD and
+   cycling textures stay on the step.
+5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
+
+Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
+
 ### Phase 4: make the codebase solid
 - Clean warnings at a high level (`/W4`, `-Wall -Wextra`), static analysis, and AddressSanitizer
   runs of the regression sequence.

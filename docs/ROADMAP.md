@@ -86,12 +86,14 @@ Today the engine runs one logic step per displayed frame: `fn_vActualizeEngineCl
 frame time and `fn_ulDetermineUsefulDT` rounds it to a whole number of frame lengths (1 to 8), and
 the flip waits for the display. Goal: the logic keeps the original step, and the display runs at
 any refresh rate, drawing positions interpolated between the last two logic steps.
-- The logic step stays as is, so the regression run is unchanged by construction.
+- The logic step is fixed at 1/60 s (retail on a 60 Hz display; today it follows the display's
+  refresh), so the regression run is unchanged by construction.
 - Inventory first: everything the draw path reads that moves per step (actor matrices, camera,
   particles, animations, texture and sinus effects) and what the step changes outside the
   hashed state.
 - Display side: interpolate transforms per drawn frame, decide what is not interpolated (UI,
   cycling textures), and make the flip and frame pacing independent of the step.
+- Plan and measurements: PLAN, "Display: frame rate decoupled from game logic" (29.11.2026).
 
 ## v1.0: desktop platforms
 Windows (32- and 64-bit) and Linux from one source, each checked against its own regression
