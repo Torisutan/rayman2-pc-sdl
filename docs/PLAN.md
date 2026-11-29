@@ -1848,10 +1848,10 @@ language screen sets the language), `DreamcastLevels=0|1`.
   |---|---|---|
   | linked lists | PC: double (header head, tail, count; elements next, prev, father). Dreamcast: single by default (header head + count; elements a next pointer only), and lists the data marks "minimised" are arrays (elements one after another, no link fields); the object-type name lists keep prev pointers, next and father are filled at load (the viewer's `FillLinkedListPointers`) | every list element structure is shorter: rewrite with the PC's link fields |
   | script node | 12 bytes, extra dword after the parameter | new 8-byte arrays, tree pointers moved |
-  | behaviour (comport) | an extra dword after the two tree pointers | new array, refs moved |
-  | design variable memory | the current buffer is empty; values only in the initial buffer | copy initial to current |
-  | matrix | rotation 3x3, scale 3x4 (4th column), translation last; PC: translation first | rewrite |
-  | standard game | tail: 3 dwords + 4 bytes instead of the PC's fields | rewrite |
+  | behaviour (comport) | an extra dword after the two tree pointers: 16 bytes (**checked**: `INFO.LOG`'s comport addresses fall on this stride) | new array, refs moved |
+  | design variable memory | the current buffer holds only the fill byte 0xAB (**checked**, Morb_00: 78 buffers, 6272 bytes); values only in the initial buffer | copy initial to current |
+  | matrix | 0x68 bytes: type, rotation 3x3, scale 3x4, translation, a float 1.0 (**checked**); PC `POS_tdstCompletePosition` 0x58: type, translation, rotation 3x3, transform 3x3 | rewrite |
+  | standard game | 0x30 bytes instead of 0x34 (**checked**): the two init enums are bytes in one dword at 0x10, the rest follows 4 bytes earlier | rewrite |
   | object list entry | 4 bytes shorter (no last dword) | new array |
   | physical object | no level-of-detail header (visual set direct) | rewrite |
   | waypoint graph | no name pointers | rewrite |
