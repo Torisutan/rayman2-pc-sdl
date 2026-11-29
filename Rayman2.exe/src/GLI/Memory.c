@@ -9,6 +9,16 @@
 #include "GLI/ErrGLI.h"
 
 void __cdecl GLI_pc_fn_vFree(void **ppUser);
+extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
+
+/* 0x0045dbb0 */
+void FUN_0045dbb0(void)
+{
+    if (g_ucGliModuleId == 0xff)
+        g_ucGliModuleId = Erm_fn_ucInitErrMsg();
+    Mmg_fn_v_InitMmg(g_ucGliModuleId, 2, 0x186a0);
+    Mmg_fn_cCheckAlignmentValidity();
+}
 
 /* 0x0045DBE0 */
 void __cdecl GLI_pc_fn_vInitGliBlock0(uint32_t ulSize)

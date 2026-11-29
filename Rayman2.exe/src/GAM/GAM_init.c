@@ -215,7 +215,7 @@ void fn_vInitEngineWhenInitApplication(void)
     FUN_00403690();
 }
 
-static void FUN_0045dbb0(void);
+void FUN_0045dbb0(void);
 void FUN_004928d0(void);
 void FUN_0044d410(void);
 unsigned char __cdecl FUN_0044f4f0(void);
@@ -224,50 +224,8 @@ void FUN_00405810(void);
 void FUN_00492860(void);
 void FUN_0044f870(unsigned long ulArg);
 void __cdecl GAM_pc_fn_vLoadGliDll(void);
-static void FUN_00405a30(void);
+void FUN_00405a30(void);
 void __cdecl GAM_pc_fn_vProcessExternalCtrlCmds(short nCount);
-void FUN_00403690(void)
-{
-    /* 0x004508a0 */
-    unsigned char ucCond;
-
-    if (g_ucGameModuleId == 0xff)
-        g_ucGameModuleId = Erm_fn_ucInitErrMsg();
-
-    FUN_00492860();
-    FUN_00405a30();
-    GAM_pc_fn_vLoadGliDll();
-
-    GAM_g_stEngineStructure.eEngineMode = E_EM_ModeStartingProgram;
-
-    GEO_xInitGEOError();
-    IPT_fn_vFirstInitInput();
-    RND_fn_vFirstInitRandom();
-    FUN_0048d2a0();
-    SAI_fn_vFirstInit();
-    FUN_0045dbb0();
-    FUN_004928d0();
-    FUN_0045ec20();
-    fn_vFirstInitAIMemory();
-    fn_vFirstInitGameMemory();
-    SND_PrintUsedStaticMemory();
-    FUN_0044d410();
-
-    ucCond = FUN_0044f4f0();
-    if (ucCond == 1)
-    {
-        FUN_0044f870(1);
-        /* 0x004b7468 */
-        GAM_g_ul4b7468 = 1;
-        GAM_pc_fn_vProcessExternalCtrlCmds(1);
-    }
-    else
-    {
-        FUN_0044f4d0(0);
-    }
-
-    FUN_00405810();
-}
 
 void GAM_pc_fn_vPruneDscLessDirectories(void)
 {
@@ -411,7 +369,7 @@ L_ok:
 void __cdecl FUN_00414e70(float xRate);
 
 /* 0x00405a30 */
-static void FUN_00405a30(void)
+void FUN_00405a30(void)
 {
 
     char szValue[256];
@@ -469,27 +427,6 @@ static void FUN_00405a30(void)
 }
 
 #include "GAM/a3x_mem.h"
-
-void fn_v_UnclearPreviousLoadedAnims( void )
-{
-    unsigned short uwNumStack;
-
-    for (uwNumStack = 0; uwNumStack < eStackNbMax; uwNumStack++)
-        tdstStacks[uwNumStack].ulResetPos = tdstStacks[uwNumStack].ulStackPos;
-}
-
-/* 0x004067F0 */
-void fn_v_ClearLoadedAnims(unsigned char ucClearAll)
-{
-    unsigned short uwNumStack;
-
-    for (uwNumStack = 0; uwNumStack < eStackNbMax; uwNumStack++)
-    {
-        if (ucClearAll)
-            tdstStacks[uwNumStack].ulResetPos = 0;
-        M_v_ResetOneStack(uwNumStack);
-    }
-}
 
 /* 0x00403604 */
 void FUN_00407ad0(void)
@@ -575,13 +512,4 @@ void __cdecl IPT_pc_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstanc
 void __cdecl GAM_pc_fn_vSetParticuleRate(float xRate)
 {
     GAM_pc_g_xParticuleRate = xRate;
-}
-
-/* 0x0045dbb0 */
-static void FUN_0045dbb0(void)
-{
-    if (g_ucGliModuleId == 0xff)
-        g_ucGliModuleId = Erm_fn_ucInitErrMsg();
-    Mmg_fn_v_InitMmg(g_ucGliModuleId, 2, 0x186a0);
-    Mmg_fn_cCheckAlignmentValidity();
 }

@@ -115,11 +115,6 @@ void __cdecl Mmg_fn_cCheckAlignmentValidity(void)
 /* 0x00404540 */
 extern void __cdecl Mmg_fn_vStopMmgModule(void);
 
-void __cdecl FUN_00404540(void)
-{
-    Mmg_fn_vStopMmgModule();
-}
-
 void __cdecl Mmg_fn_vWriteOverflowCheckKey(void *pDst)
 {
     char *p_cTarget = (char *)pDst;
@@ -260,6 +255,9 @@ void __cdecl Mmg_fn_vInitSpecificBlock(
 
 /* 0x004425d0 */
 typedef int CpaMmg_Mmg_fn_vFreeBlock_knob0, CpaMmg_Mmg_fn_vFreeBlock_knob1;
+
+typedef int CpaMmg_Mmg_fn_vFreeBlock_knob0, CpaMmg_Mmg_fn_vFreeBlock_knob1,
+	CpaMmg_Mmg_fn_vFreeBlock_knob2, CpaMmg_Mmg_fn_vFreeBlock_knob3;
 void __cdecl Mmg_fn_vFreeBlock(
     unsigned char ucBlockId,
     unsigned char ucModuleId,

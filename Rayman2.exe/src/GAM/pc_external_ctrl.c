@@ -43,6 +43,8 @@ extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
 
 extern void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel);
 extern void __cdecl GMT_fn_vInitFor3DOS(void);
+/* 0x0042DEC0 */
+void __cdecl IPT_pc_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam);
 /* 0x00403290 */
 extern void __cdecl SND_PrintUsedStaticMemory(void);
 /* 0x00403290 */

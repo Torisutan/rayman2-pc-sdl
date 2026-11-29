@@ -56,7 +56,28 @@ static const char GAM_AS_szStackSizeErr[] =
 extern void __cdecl fn_v_InitSinTab(void);
 
 extern void __cdecl GEO_xSelectMemoryChannel(unsigned char);
-void FUN_00406820(void)
+
+void fn_v_UnclearPreviousLoadedAnims( void )
+{
+    unsigned short uwNumStack;
+
+    for (uwNumStack = 0; uwNumStack < eStackNbMax; uwNumStack++)
+        tdstStacks[uwNumStack].ulResetPos = tdstStacks[uwNumStack].ulStackPos;
+}
+
+/* 0x004067F0 */
+void fn_v_ClearLoadedAnims(unsigned char ucClearAll)
+{
+    unsigned short uwNumStack;
+
+    for (uwNumStack = 0; uwNumStack < eStackNbMax; uwNumStack++)
+    {
+        if (ucClearAll)
+            tdstStacks[uwNumStack].ulResetPos = 0;
+        M_v_ResetOneStack(uwNumStack);
+    }
+}
+void fn_v_InitInterpol(void)
 {
 
     unsigned char  ucSavedMode;

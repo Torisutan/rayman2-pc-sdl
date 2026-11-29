@@ -21,12 +21,12 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/GAM_levelload.c",
+   "src": "src/GAM/Initeng.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/GAM_engine.c",
+   "src": "src/GAM/Engine.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -36,17 +36,17 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/Objinit.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GAM/GAM_init.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/pc_anim_stacks.c",
+   "src": "src/GAM/Objinit.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GAM/PlayAnim/a3x_mem.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -440,6 +440,11 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GAM/GAM_levelload.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/IPT/IPT_Kwan.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -468,6 +473,11 @@
   },
   {
    "src": "src/MEC/MECTools.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GAM/GAM_engine.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },

@@ -422,28 +422,28 @@
 {
 "addr": "0x00402960",
 "name": "GAM_pc_fn_vLoadFixStreams",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 912,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x004030C0",
 "name": "fn_vInitGameLoop",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 134,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403150",
 "name": "fn_vInitDeadLoop",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 292,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403280",
 "name": "fn_vDesInitDeadLoop",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 15,
 "verdict": "EXACT"
 },
@@ -604,105 +604,105 @@
 {
 "addr": "0x004032A0",
 "name": "fn_vReinitTheMap",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 227,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403390",
 "name": "fn_vReinitTheStaticHierarchie",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 42,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004033C0",
 "name": "GAM_pc_fn_vCheckMemoryCanary",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 99,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403430",
 "name": "fn_vFirstInitEngine",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 594,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403690",
 "name": "FUN_00403690",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/Initeng.c",
 "len": 154,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00403730",
 "name": "fn_vInitLevelLoop",
-"src": "src/GAM/GAM_levelload.c",
+"src": "src/GAM/Initeng.c",
 "len": 2692,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x004044A0",
 "name": "fn_vDesInitLevelLoop",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Initeng.c",
 "len": 147,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00404540",
 "name": "FUN_00404540",
-"src": "src/MMG/CpaMmg.c",
+"src": "src/GAM/Initeng.c",
 "len": 5,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00404550",
 "name": "GAM_pc_fn_vProtectFlaggedObjects",
-"src": "src/GAM/GAM_levelload.c",
+"src": "src/GAM/Initeng.c",
 "len": 153,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004045F0",
 "name": "GAM_pc_fn_vReseedLoadTables",
-"src": "src/GAM/GAM_levelload.c",
+"src": "src/GAM/Initeng.c",
 "len": 204,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004046C0",
 "name": "GAM_fn_bIsStoppingProgram",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Engine.c",
 "len": 16,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004046D0",
 "name": "GAM_fn_bIsDesInitMode",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Engine.c",
 "len": 35,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00404700",
 "name": "GAM_fn_vChooseTheGoodInit",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Engine.c",
 "len": 416,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00404940",
 "name": "fn_vChooseTheGoodDesInit",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Engine.c",
 "len": 158,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004049E0",
 "name": "fn_vOneTrame",
-"src": "src/GAM/pc_winmain.c",
+"src": "src/GAM/Engine.c",
 "len": 85,
 "verdict": "EXACT"
 },
@@ -842,7 +842,7 @@
 {
 "addr": "0x00405170",
 "name": "GAM_pc_fn_vDeleteEngineFixViewport",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Basic.c",
 "len": 16,
 "verdict": "EXACT"
 },
@@ -856,7 +856,7 @@
 {
 "addr": "0x004052A0",
 "name": "fn_vDestroyFixViewPort",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GAM/Basic.c",
 "len": 21,
 "verdict": "EXACT"
 },
@@ -1087,21 +1087,21 @@
 {
 "addr": "0x004067D0",
 "name": "fn_v_UnclearPreviousLoadedAnims",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/PlayAnim/a3x_mem.c",
 "len": 22,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004067F0",
 "name": "fn_v_ClearLoadedAnims",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/PlayAnim/a3x_mem.c",
 "len": 41,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00406820",
-"name": "FUN_00406820",
-"src": "src/GAM/pc_anim_stacks.c",
+"name": "fn_v_InitInterpol",
+"src": "src/GAM/PlayAnim/a3x_mem.c",
 "len": 3890,
 "verdict": "EXACT"
 },
@@ -15675,7 +15675,7 @@
 {
 "addr": "0x0045DBB0",
 "name": "FUN_0045dbb0",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GLI/Memory.c",
 "len": 40,
 "verdict": "EXACT"
 },

@@ -131,13 +131,15 @@ static void fn_vEmptyFunction(void) { }
 void __cdecl GAM_fn_vEngine(void);
 void __cdecl fn_vDisplayAll(void);
 void __cdecl fn_vEngineReadInput(void);
-static void (__cdecl *p_fn_vNetEngine)(void)   = fn_vEmptyFunction;
 
+/* 0x0049F374 */
+void (__cdecl *p_fn_vReadInput)(void)          = fn_vEngineReadInput;
+/* 0x0049F378 */
+void (__cdecl *p_fn_vNetEngine)(void)          = fn_vEmptyFunction;
 /* 0x0049F37C */
 void (__cdecl *p_fn_vEngine)(void)             = fn_vEmptyFunction;
 /* 0x0049F380 */
 void (__cdecl *p_fn_vDisplayAll)(void)         = fn_vEmptyFunction;
-static void (__cdecl *p_fn_vReadInput)(void)   = fn_vEngineReadInput;
 
 #ifndef USE_SDL
 /* 0x004E0ED8 */
@@ -1449,23 +1451,6 @@ int FUN_00402580(MSG *p_msg)
     return iRet;
 }
 #endif /* USE_SDL */
-
-void fn_vOneTrame(void)
-{
-
-    GAM_g_stEngineStructure.hGLDDevice   = (short)FUN_00401340(0);
-    GAM_g_stEngineStructure.hGLDViewport = (short)FUN_00401350(0);
-    GAM_g_stEngineStructure.hDrawSem     = fn_hGetDrawSemaphore();
-
-    p_fn_vNetEngine();
-    if (GAM_fn_bIsStoppingProgram())
-        return;
-    p_fn_vEngine();
-    if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeStoppingProgram)
-        return;
-    p_fn_vDisplayAll();
-    p_fn_vReadInput();
-}
 
 void __cdecl fn_vCreateFixViewPort(short _hDevice);
 void fn_vCreateGameViewPortCamera(void);

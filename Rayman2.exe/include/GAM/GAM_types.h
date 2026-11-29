@@ -496,7 +496,7 @@ void                fn_vValidateAllOption(void);
 unsigned char       FUN_0044f4e0(void);
 void                GAM_pc_fn_vRewindEngineClock(void);
 void                FUN_00403690(void);
-void                FUN_00406820(void);
+void                fn_v_InitInterpol(void);  /* 0x00406820 */
 void                FUN_0044c310(short param_1);
 
 ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithMap(void *hCollSet);

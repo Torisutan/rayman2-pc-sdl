@@ -247,6 +247,19 @@ void __cdecl GAM_fn_vCreateGameDeviceAndViewPorts(void)
     fn_vCreateFixViewPort(GAM_g_stEngineStructure.hGLDDevice);
     fn_vCreateGameViewPortCamera();
 }
+void fn_vDestroyFixViewPort(short _hDevice);
+
+/* 0x00405170 */
+void GAM_pc_fn_vDeleteEngineFixViewport(void)
+{
+    fn_vDestroyFixViewPort((short)GAM_g_stEngineStructure.hGLDDevice);
+}
+long __cdecl GLD_bDeleteViewport(short hDev_unused, short hVpPacked);
+
+void fn_vDestroyFixViewPort(short _hDevice)
+{
+    GLD_bDeleteViewport(_hDevice, *(short *)&GAM_g_stEngineStructure.hGLDFixViewport);
+}
 
 /* 0x004052c0 */
 void __cdecl fn_vCreateFixCamera(void)
