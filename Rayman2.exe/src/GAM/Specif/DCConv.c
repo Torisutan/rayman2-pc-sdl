@@ -13,6 +13,10 @@
   rebuilt array is pointed at the same field of the rebuilt copy, so pointers into an array
   (a script's node, a behaviour of a model) follow. fn_lDCRelocateSlots relocates the
   conversion image with the others.
+  The Dreamcast's static lists are arrays (anchor: first element, count); the PC's are single
+  link lists (anchor: first, last, count; each element starts with its next brother). Two
+  more moves fill those links with Dreamcast addresses, made slots, so the redirection points
+  them at the copies: the next element of the same array, and an anchor's last element.
  =======================================================================================
  */
 #ifdef RAYMAN2_DREAMCAST_LEVELS
@@ -24,11 +28,20 @@
 #include "GAM/Specif/DCWalk.h"
 #include "GAM/Specif/DCConv.h"
 
+typedef enum tdeMove_
+{
+    eMoveCopy,      /* uwSize bytes from uwOld to uwNew */
+    eMoveNext,      /* at uwNew: the next element of the same array, 0 for the last one */
+    eMoveLast       /* at uwNew: the last element of the anchor at uwOld (first, count), whose
+                       elements are uwSize bytes on the Dreamcast; 0 when empty */
+} tdeMove;
+
 typedef struct tdstMove_
 {
     unsigned short uwOld;
     unsigned short uwNew;
     unsigned short uwSize;
+    unsigned short uwType;              /* tdeMove */
 } tdstMove;
 
 typedef struct tdstConvKind_
@@ -47,13 +60,13 @@ typedef struct tdstConvKind_
    LEVEL.TMP lists: exactly the walked nodes) */
 static const tdstMove gs_a_stMoveNode[] =
 {
-    { 0x0, 0x0, 4 }, { 0x8, 0x4, 4 }
+    { 0x0, 0x0, 4, eMoveCopy }, { 0x8, 0x4, 4, eMoveCopy }
 };
 /* AI_tdstComport: rules, schedule, rule count; the Dreamcast behaviour has a dword before
    the count */
 static const tdstMove gs_a_stMoveComport[] =
 {
-    { 0x0, 0x0, 8 }, { 0xC, 0x8, 1 }
+    { 0x0, 0x0, 8, eMoveCopy }, { 0xC, 0x8, 1, eMoveCopy }
 };
 /* tdstStandardGame: the Dreamcast keeps the two init flags (enums on the PC) as bytes in
    the dword at 0x10, dead or taken first (values 0 and OI_NeverBackWhenTaken; out of zone
@@ -61,7 +74,45 @@ static const tdstMove gs_a_stMoveComport[] =
    earlier */
 static const tdstMove gs_a_stMoveStdGame[] =
 {
-    { 0x00, 0x00, 0x10 }, { 0x10, 0x14, 1 }, { 0x11, 0x10, 1 }, { 0x14, 0x18, 0x1C }
+    { 0x00, 0x00, 0x10, eMoveCopy }, { 0x10, 0x14, 1, eMoveCopy }, { 0x11, 0x10, 1, eMoveCopy }, { 0x14, 0x18, 0x1C, eMoveCopy }
+};
+
+/* tdstFamily: brothers, father, type; the anchors of the states (0x20 bytes on the Dreamcast)
+   and of the object tables (0xC) get their last element; bounding sphere, channels,
+   priority, optimised */
+static const tdstMove gs_a_stMoveFamily[] =
+{
+    { 0x00, 0x00, 0x14, eMoveCopy }, { 0x10, 0x14, 0x20, eMoveLast }, { 0x14, 0x18, 0x0C, eMoveCopy },
+    { 0x1C, 0x24, 0x0C, eMoveLast }, { 0x20, 0x28, 0x0E, eMoveCopy }
+};
+/* tdstState: next brother; animation; the anchors of the transitions (0xC bytes on the
+   Dreamcast) and of the prohibited states (4); next state, mechanics card, the four flags */
+static const tdstMove gs_a_stMoveState[] =
+{
+    { 0, 0x00, 4, eMoveNext }, { 0x00, 0x04, 0x08, eMoveCopy }, { 0x04, 0x0C, 0x0C, eMoveLast },
+    { 0x08, 0x10, 0x08, eMoveCopy }, { 0x0C, 0x18, 0x04, eMoveLast }, { 0x10, 0x1C, 0x10, eMoveCopy }
+};
+/* tdstTransition: next brother, target state, state to go, linking type */
+static const tdstMove gs_a_stMoveTransition[] =
+{
+    { 0, 0x0, 4, eMoveNext }, { 0x0, 0x4, 9, eMoveCopy }
+};
+/* tdstProhibit: next brother, prohibited state */
+static const tdstMove gs_a_stMoveProhibit[] =
+{
+    { 0, 0x0, 4, eMoveNext }, { 0x0, 0x4, 4, eMoveCopy }
+};
+/* tdstObjectsTablesList: next brother; table, initial table (0 on the Dreamcast: the engine
+   then keeps the table at reinit, fn_v3dDataInit), number of elements, ZDx used */
+static const tdstMove gs_a_stMoveObjectList[] =
+{
+    { 0, 0x0, 4, eMoveNext }, { 0x0, 0x4, 0xC, eMoveCopy }
+};
+/* tdstObjectsTableElement: the console form (original engine structure: no phoneme,
+   intensity and expression, which only the lips synchro reads; 0 here) */
+static const tdstMove gs_a_stMoveObjectTable[] =
+{
+    { 0x0, 0x0, 0xE, eMoveCopy }
 };
 
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
@@ -77,7 +128,16 @@ static const tdstConvKind gs_a_stKind[] =
     /* a behaviour no model's array holds: named by script nodes (Morb_00: 8, one rule each)
        or a model's empty default behaviour (Mine_10) */
     M_Kind(eVisitBehaviour, 16, 12, gs_a_stMoveComport, eVisitBehaviourArray),
-    M_Kind(eVisitStdGame, 0x30, 0x34, gs_a_stMoveStdGame, eVisitNone)
+    M_Kind(eVisitStdGame, 0x30, 0x34, gs_a_stMoveStdGame, eVisitNone),
+    /* the family's static lists: arrays on the Dreamcast, single link lists on the PC */
+    M_Kind(eVisitFamily, 0x30, 0x38, gs_a_stMoveFamily, eVisitNone),
+    M_Kind(eVisitStateArray, 0x20, 0x2C, gs_a_stMoveState, eVisitNone),
+    M_Kind(eVisitTransitionArray, 0xC, 0x10, gs_a_stMoveTransition, eVisitNone),
+    M_Kind(eVisitProhibitArray, 4, 8, gs_a_stMoveProhibit, eVisitNone),
+    M_Kind(eVisitObjectListArray, 0xC, 0x10, gs_a_stMoveObjectList, eVisitNone),
+    /* an object table no family lists: named by script nodes (Menu: 5) */
+    M_Kind(eVisitObjectList, 0xC, 0x10, gs_a_stMoveObjectList, eVisitObjectListArray),
+    M_Kind(eVisitObjectTable, 0x10, 0x14, gs_a_stMoveObjectTable, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 
@@ -136,18 +196,48 @@ static void fn_vPut32(unsigned char *p_ucData, unsigned long ulValue)
     p_ucData[3] = (unsigned char)(ulValue >> 24);
 }
 
-/* one structure: its moves, and the slots among the moved dwords */
-static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld, unsigned long ulNew)
+/* a list link: a Dreamcast address, made a slot (the redirection points it at the copy) */
+static void fn_vPutLink(unsigned long ulNew, unsigned long ulOld)
+{
+    unsigned char *p_ucTo = fn_p_ucDCAddress(ulNew);
+
+    if (p_ucTo == NULL || ulOld == 0)
+        return;
+    fn_vPut32(p_ucTo, ulOld);
+    fn_bDCMarkSlot(ulNew);
+}
+
+/* element ulElement of ulCount: its moves, and the slots among the moved dwords */
+static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld, unsigned long ulNew,
+                               unsigned long ulElement, unsigned long ulCount)
 {
     const tdstMove *p_stMove;
     unsigned char *p_ucFrom;
     unsigned char *p_ucTo;
+    unsigned long ulFirst;
+    unsigned long ulNumber;
     unsigned long ulByte;
     long lMove;
 
     for (lMove = 0; lMove < p_stKind->lNbMoves; lMove++)
     {
         p_stMove = &p_stKind->d_stMove[lMove];
+        if (p_stMove->uwType == eMoveNext)
+        {
+            if (ulElement + 1 < ulCount)
+                fn_vPutLink(ulNew + p_stMove->uwNew, ulOld + p_stKind->ulOldSize);
+            continue;
+        }
+        if (p_stMove->uwType == eMoveLast)
+        {
+            if (fn_p_ucDCAddress(ulOld + p_stMove->uwOld + 7) == NULL)
+                continue;
+            ulFirst = fn_ulDCRead32(ulOld + p_stMove->uwOld);
+            ulNumber = fn_ulDCRead32(ulOld + p_stMove->uwOld + 4);
+            if (ulFirst && ulNumber && fn_bDCIsSlot(ulOld + p_stMove->uwOld))
+                fn_vPutLink(ulNew + p_stMove->uwNew, ulFirst + (ulNumber - 1) * p_stMove->uwSize);
+            continue;
+        }
         p_ucFrom = fn_p_ucDCAddress(ulOld + p_stMove->uwOld);
         p_ucTo = fn_p_ucDCAddress(ulNew + p_stMove->uwNew);
         if (p_ucFrom == NULL || p_ucTo == NULL
@@ -187,7 +277,7 @@ static void fn_vRedirect(unsigned char *p_ucSlot, GAM_tdstDCConvResult *p_stResu
     for (lMove = 0; lMove < p_stKind->lNbMoves; lMove++)
     {
         p_stMove = &p_stKind->d_stMove[lMove];
-        if (ulOffset >= p_stMove->uwOld && ulOffset < (unsigned long)p_stMove->uwOld + p_stMove->uwSize)
+        if (p_stMove->uwType == eMoveCopy && ulOffset >= p_stMove->uwOld && ulOffset < (unsigned long)p_stMove->uwOld + p_stMove->uwSize)
         {
             fn_vPut32(p_ucSlot, p_stRange->ulNew + ulIndex * p_stKind->ulNewSize
                                 + p_stMove->uwNew + (ulOffset - p_stMove->uwOld));
@@ -288,7 +378,8 @@ unsigned char fn_bDCConvert(GAM_tdstDCConvResult *p_stResult)
         p_stRange->ulNew += GAM_g_a_stDCImage[GAM_C_lDCConv].ulBase;
         for (ulElement = 0; ulElement < p_stRange->ulCount; ulElement++)
             fn_vConvertElement(p_stKind, p_stRange->ulOld + ulElement * p_stKind->ulOldSize,
-                               p_stRange->ulNew + ulElement * p_stKind->ulNewSize);
+                               p_stRange->ulNew + ulElement * p_stKind->ulNewSize, ulElement,
+                               p_stRange->ulCount);
     }
 
     /* every slot, the rebuilt ones included, follows its target */

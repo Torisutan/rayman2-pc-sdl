@@ -561,11 +561,15 @@ static void fn_vFamily(unsigned long ulFamily)
     fn_ulPointer(ulFamily + 0x24);
     /* states: arrays of 0x20 bytes; object tables: 0xC bytes */
     ulCount = ulStates ? fn_ulMin(fn_ulDCRead32(ulFamily + 0x14), 2000) : 0;
+    if (ulCount && fn_bOnce(eVisitStateArray, ulStates))
+        fn_vCount(eVisitStateArray, ulStates, ulCount);
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
         fn_vState(ulStates + 0x20 * ulIndex);
     if (ulDefault)
         fn_vObjectList(ulDefault);
     ulCount = ulLists ? fn_ulMin(fn_ulDCRead32(ulFamily + 0x20), 500) : 0;
+    if (ulCount && fn_bOnce(eVisitObjectListArray, ulLists))
+        fn_vCount(eVisitObjectListArray, ulLists, ulCount);
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
         fn_vObjectList(ulLists + 0xC * ulIndex);
 }
@@ -589,12 +593,16 @@ static void fn_vState(unsigned long ulState)
     fn_ulPointer(ulState + 0x18);                   /* mechanics card */
     /* transitions (12 bytes), prohibited states */
     ulCount = ulTransitions ? fn_ulMin(fn_ulDCRead32(ulState + 0x8), 500) : 0;
+    if (ulCount && fn_bOnce(eVisitTransitionArray, ulTransitions))
+        fn_vCount(eVisitTransitionArray, ulTransitions, ulCount);
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
     {
         fn_ulPointer(ulTransitions + 12 * ulIndex);
         fn_ulPointer(ulTransitions + 12 * ulIndex + 4);
     }
     ulCount = ulProhibited ? fn_ulMin(fn_ulDCRead32(ulState + 0x10), 500) : 0;
+    if (ulCount && fn_bOnce(eVisitProhibitArray, ulProhibited))
+        fn_vCount(eVisitProhibitArray, ulProhibited, ulCount);
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
         fn_ulPointer(ulProhibited + 4 * ulIndex);
 }
@@ -613,6 +621,8 @@ static void fn_vObjectList(unsigned long ulList)
     ulStart = fn_ulPointer(ulList);
     fn_ulPointer(ulList + 4);
     ulCount = ulStart ? fn_ulMin(fn_ulDCRead32(ulList + 8) & 0xFFFF, 2000) : 0;
+    if (ulCount && fn_bOnce(eVisitObjectTable, ulStart))
+        fn_vCount(eVisitObjectTable, ulStart, ulCount);
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
     {
         /* the original tdstObjectsTableElement (16 bytes here): custom zoom, target, channel

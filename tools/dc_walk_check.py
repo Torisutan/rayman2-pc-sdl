@@ -11,6 +11,8 @@ PC structures): the conversion image is exactly the moved fields of every rebuil
 elsewhere), its slots are exactly the moved slots, and every slot's value is its Dreamcast value
 pointed at the same field of the rebuilt copy (no slot at a dropped field, no overlapping
 arrays). The script nodes rebuilt must be exactly the console's own node list in LEVEL.TMP.
+The PC's single link lists get their links: each element's next brother is the next element of
+its array (0 for the last), each anchor's last element is first + (count - 1) elements.
 
   python tools/dc_walk_check.py DCDATA [LEVEL ...]          MSVC 5.0 (paths from local.json)
   python3 tools/dc_walk_check.py DCDATA [LEVEL ...] --gcc   gcc -m32 (Linux)
@@ -38,15 +40,33 @@ WALK_H = os.path.join(build.INC, "GAM", "Specif", "DCWalk.h")
 OUT = os.path.join(build.BUILD, "dc_walk_check")
 
 # Per rebuilt kind: Dreamcast size, PC size, moves (Dreamcast offset, PC offset, size). From the
-# PC structures (AI_tdstNodeInterpret, AI_tdstComport, tdstStandardGame) and the PLAN's
-# difference table, written apart from GAM/Specif/DCConv.c.
+# PC structures (AI_tdstNodeInterpret, AI_tdstComport, tdstStandardGame, tdstFamily, tdstState,
+# tdstTransition, tdstProhibit, tdstObjectsTablesList, tdstObjectsTableElement) and the PLAN's
+# difference table, written apart from GAM/Specif/DCConv.c. ("next", PC offset): the next
+# brother; ("last", Dreamcast anchor offset, PC offset, Dreamcast element size): an anchor's
+# last element.
 MOVES = {
     "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1)]),
     "eVisitBehaviourArray": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
     "eVisitBehaviour": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
     "eVisitStdGame": (0x30, 0x34, [(0, 0, 12), (12, 12, 4), (0x10, 0x14, 1), (0x11, 0x10, 1),
                                    (0x14, 0x18, 0x1C)]),
+    "eVisitFamily": (0x30, 0x38, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 4),
+                                  (0x10, 0x10, 4), ("last", 0x10, 0x14, 0x20), (0x14, 0x18, 4),
+                                  (0x18, 0x1C, 4),
+                                  (0x1C, 0x20, 4), ("last", 0x1C, 0x24, 0xC), (0x20, 0x28, 4),
+                                  (0x24, 0x2C, 4), (0x28, 0x30, 4), (0x2C, 0x34, 1), (0x2D, 0x35, 1)]),
+    "eVisitStateArray": (0x20, 0x2C, [("next", 0), (0, 4, 4),
+                                      (4, 8, 4), ("last", 4, 0xC, 0xC), (8, 0x10, 4),
+                                      (0xC, 0x14, 4), ("last", 0xC, 0x18, 4), (0x10, 0x1C, 4),
+                                      (0x14, 0x20, 4), (0x18, 0x24, 4), (0x1C, 0x28, 4)]),
+    "eVisitTransitionArray": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 1)]),
+    "eVisitProhibitArray": (4, 8, [("next", 0), (0, 4, 4)]),
+    "eVisitObjectListArray": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
+    "eVisitObjectList": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
+    "eVisitObjectTable": (0x10, 0x14, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 2)]),
 }
+COPIES = {k: [m for m in v[2] if not isinstance(m[0], str)] for k, v in MOVES.items()}
 
 
 def visit_kinds():
@@ -102,6 +122,7 @@ def check_conv(images, data, slots, ranges, after, conv):
     kinds = visit_kinds()
     names = {v: n for n, v in kinds.items()}
     by_value = {kinds[n]: m for n, m in MOVES.items()}
+    copies = {kinds[n]: m for n, m in COPIES.items()}
     base = images[3][0]
     starts = [r[1] for r in ranges]
     bad = []
@@ -122,7 +143,7 @@ def check_conv(images, data, slots, ranges, after, conv):
         index, offset = divmod(v - old, osize)
         if index >= count:
             return v
-        for mo, mn, ms in moves:
+        for mo, mn, ms in copies[kind]:
             if mo <= offset < mo + ms:
                 return new + index * nsize + mn + offset - mo
         bad.append("value %08x at a dropped field" % v)
@@ -133,7 +154,23 @@ def check_conv(images, data, slots, ranges, after, conv):
     for kind, old, count, new in ranges:
         osize, nsize, moves = by_value[kind]
         for e in range(count):
-            for mo, mn, ms in moves:
+            for m in moves:
+                if m[0] == "next":
+                    if e + 1 < count:
+                        at = new + e * nsize + m[1]
+                        want[at - base:at - base + 4] = struct.pack("<I", old + (e + 1) * osize)
+                        want_slots[at] = old + (e + 1) * osize
+                    continue
+                if m[0] == "last":
+                    anchor = old + e * osize + m[1]
+                    src = raw(anchor, 8)
+                    first, number = struct.unpack("<II", src) if src else (0, 0)
+                    if first and number and any(anchor in slots[i] for i in range(3)):
+                        at = new + e * nsize + m[2]
+                        want[at - base:at - base + 4] = struct.pack("<I", first + (number - 1) * m[3])
+                        want_slots[at] = first + (number - 1) * m[3]
+                    continue
+                mo, mn, ms = m
                 src = raw(old + e * osize + mo, ms)
                 if src is None:
                     continue
@@ -227,6 +264,15 @@ def check_level(exe, d, level, language):
            if f[0] == "V" and int(f[1]) == visit_kinds()["eVisitBehaviour"]}
     conv_text += "; behaviours rebuilt %d / %d" % (len(met & elements), len(met))
     ok_conv = ok_conv and met <= elements
+    # likewise every state and object table the walk met
+    for single, arrays, size in (("eVisitState", ("eVisitStateArray",), 0x20),
+                                 ("eVisitObjectList", ("eVisitObjectListArray", "eVisitObjectList"), 0xC)):
+        rebuilt = {visit_kinds()[n] for n in arrays}
+        elements = {old + size * i for kind, old, n, new in ranges if kind in rebuilt for i in range(n)}
+        met = {int(f[2], 16) for f in (x.split() for x in p.stdout.splitlines())
+               if f[0] == "V" and int(f[1]) == visit_kinds()[single]}
+        conv_text += "; %s rebuilt %d / %d" % (single[len("eVisit"):], len(met & elements), len(met))
+        ok_conv = ok_conv and met <= elements
     ok = ok and ok_conv
     parts = []
     for i, name in ((0, "fix"), (1, "level")):

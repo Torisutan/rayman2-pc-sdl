@@ -1921,13 +1921,13 @@ language screen sets the language), `DreamcastLevels=0|1`.
 
   | Structure | Dreamcast vs PC | Conversion |
   |---|---|---|
-  | linked lists | PC: double (header head, tail, count; elements next, prev, father). Dreamcast: single by default (header head + count; elements a next pointer only), and lists the data marks "minimised" are arrays (elements one after another, no link fields); the object-type name lists keep prev pointers, next and father are filled at load (the viewer's `FillLinkedListPointers`) | every list element structure is shorter: rewrite with the PC's link fields |
+  | linked lists | PC: double (header head, tail, count; elements next, prev, father). Dreamcast: single by default (header head + count; elements a next pointer only), and lists the data marks "minimised" are arrays (elements one after another, no link fields); the object-type name lists keep prev pointers, next and father are filled at load (the viewer's `FillLinkedListPointers`). **Checked for the family's static lists** (states, transitions, prohibited states, object tables): arrays on the Dreamcast (anchor first + count), single link lists on the PC's release build (anchor first, last, count; element starts with its next brother; original engine structure `LST2_StaticIsSingleLink`) | every list element structure is shorter: rewrite with the PC's link fields (**done for the family's lists, 4.3b**) |
   | script node | 12 bytes, extra dword after the parameter (the console's function field, filled at load from the node list in `LEVEL.TMP`) | new 8-byte arrays, tree pointers moved (**done, 4.3b**) |
   | behaviour (comport) | an extra dword after the two tree pointers: 16 bytes (**checked**: `INFO.LOG`'s comport addresses fall on this stride) | new array, refs moved (**done, 4.3b**); script AI and intelligence unchanged (their default and initial behaviour are pointers on the PC too) |
   | design variable memory | the current buffer holds only the fill byte 0xAB (**checked**, Morb_00: 78 buffers, 6272 bytes); values only in the initial buffer | copy initial to current, unless the engine's reinit already does (`fn_vReinitDesignerVariablesWithFlags`): check in 4.3c |
   | matrix | 0x68 bytes: type, rotation 3x3, scale 3x4, translation, a float 1.0 (**checked**); PC `POS_tdstCompletePosition` 0x58: type, translation, rotation 3x3, transform 3x3 | rewrite |
   | standard game | 0x30 bytes instead of 0x34 (**checked**): the two init enums are bytes in one dword at 0x10, dead-or-taken first (**measured**, Menu and Morb_00: that byte 0 or 5 = `OI_NeverBackWhenTaken`, the other 0 to 3), the rest follows 4 bytes earlier | rewrite (**done, 4.3b**) |
-  | object list entry | 4 bytes shorter (no last dword): 16 bytes (**checked by the walk**) | new array |
+  | object list entry | 4 bytes shorter: 16 bytes, the console form of the original structure (no phoneme, intensity, expression; only the lips synchro reads them) (**checked by the walk**); the table header 12 bytes (no list link), its initial table 0 (**measured**, all levels: `fn_v3dDataInit` then keeps the table at reinit) | new array, the three bytes 0 (**done, 4.3b**) |
   | physical object | no level-of-detail table: the visual set is 16 bytes (material?, geometric object, 2 zero dwords) (**checked by the walk**) | rewrite |
   | waypoint graph | no name pointers (**checked by the walk**, `INFO.LOG` graphs all reached) | rewrite |
   | light | different padding (no dword, an extra dword, no four zero dwords, one float for two dwords) | rewrite |
@@ -2138,9 +2138,21 @@ language screen sets the language), `DreamcastLevels=0|1`.
   pointers on the Dreamcast; on the PC the fields are `unsigned long` (`ulNoComportInitDefault`,
   `ulNoComportInit`) but hold the pointer too (the engine casts them to `AI_tdstComport *`), so
   neither structure changes.
-  Next (4.3b, rest): the list elements (single lists and arrays to the PC's double lists), the
-  0x68-byte matrices (also inline in 3D data and dynamics, which shifts their later fields),
-  object tables (12-byte list headers, 16-byte elements), visual set, sprite, light, texture
+- **4.3b, second part (30.11.2026): the family and its static lists.** `DCConv.c` moves get a
+  type: a copy, the next brother (the next element of the same array, 0 for the last), an
+  anchor's last element (first + (count - 1) Dreamcast elements); both links are written as
+  Dreamcast addresses and made slots, so the redirection points them at the copies. The walk
+  records the family's arrays with their counts (states, transitions, prohibited states, object
+  tables, object table elements). Kinds: family 0x30 -> 0x38 (two anchors), states 0x20 -> 0x2C,
+  transitions 0xC -> 0x10, prohibited states 4 -> 8, object table headers 0xC -> 0x10 (in the
+  family's array, or alone: Menu has 5 named only by script nodes), elements 0x10 -> 0x14.
+  Measured (`dc_walk_check.py`, own tables with the two links): all 74 levels convert clean
+  (37 pass completely, as before; the rest only walk coverage or a walk anomaly); every state
+  and object table the walk met is rebuilt. The family list itself (a dynamic double list) has
+  the PC's layout; whether the console fills its next pointers at load (the walk follows it
+  from the tail) is for the level header reader (4.3c).
+  Next (4.3b, rest): the 0x68-byte matrices (also inline in 3D data and dynamics, which shifts their later fields),
+  visual set, sprite, light, texture
   info and visual material, waypoint graph, animation events (6 bytes); design variables as in
   the table.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
