@@ -1931,6 +1931,21 @@ language screen sets the language), `DreamcastLevels=0|1`.
   (slot, value) pairs whose value is resolved by a lookup function at load. A level header reader
   fills the double lists' previous and father fields at load. The executable is the reference
   where the viewer is silent.
+- **Compared with the original engine's other targets (checked in its source, 29.11.2026):**
+  the console targets (U64, NITRO) do not load memory images. Their data is binarized into
+  compact structures of their own (`U64_tdst...` in the original's `Rom64.h`: 16-bit vectors and
+  colours, a bin info header with a coordinate scale), whose references are 16-bit indices
+  (`U64_tdxIndex`) into per-type tables (`tdstStructMainTable`: offset, length). The level
+  loading (`GAM/Specif/LoadLvl.c`: `fn_vLoadLevelDsc`, `fn_p_stLoadCharacterAndCreateSuperObject`,
+  all by index) builds the engine's run-time structures from them, on the console loader module
+  (`LDR`). The PC reads its blocks and relocates pointers (`GAM/Initeng.c`'s stream readers).
+  The Dreamcast data is a third case, closest to the PC's: a memory image with real pointers and
+  the PC-family structures (deltas in the difference table above). **Consequence for the fork's
+  style:** the Dreamcast loading is a platform branch beside these, as the original does it: its
+  own module file (as `LoadLvl.c` / `LDR` for the consoles), reading the Dreamcast data and
+  building the engine's run-time structures; the PC path stays as it is. Only the structure
+  definitions are shared with the console branches (the Dreamcast data matches the original's
+  structures), not their loading code.
 - **Walk, second pass (29.11.2026):** Menu level 11962 / 12207 (98.0 %), fix 19449 / 19819
   (98.1 %); Morb_00 level 38335 / 39063 (98.1 %), fix 19483 / 19819 (98.3 %); no anomaly;
   `INFO.LOG` behaviours now 279/279 and 361/361 (states, animation references, sectors and graphs
