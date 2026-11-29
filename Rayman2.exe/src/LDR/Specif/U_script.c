@@ -31,12 +31,13 @@
 /* state of the generator of rand (the Microsoft C runtime starts at 1) */
 static unsigned int s_uiRandSeed = 1;
 
-/* A search of _findfirst: the directory, the name pattern, the open directory */
+/* A search of _findfirst: the directory, its matching names in order, the next one */
 typedef struct tdstFind_
 {
-    DIR  *p_stDir;
-    char szDir[C_lMaxPath];
-    char szPattern[C_lMaxPath];
+    char  szDir[C_lMaxPath];
+    char  **d_szName;
+    long  lNbNames;
+    long  lNext;
 } tdstFind;
 
 /********************************************************************************************
@@ -231,18 +232,38 @@ static int fn_bFillFindData( tdstFind *p_stFind, const char *szName, struct _fin
 }
 
 /********************************************************************************************
+ * Name: fn_iCompareNames
+ * Goal: the order NTFS lists a folder in: names compared upper case, character by character
+ *       (on a case-sensitive file system, names equal but for case follow in byte order)
+ ********************************************************************************************/
+static int fn_iCompareNames( const void *p_vA, const void *p_vB )
+{
+    const unsigned char *pucA = *(const unsigned char * const *)p_vA;
+    const unsigned char *pucB = *(const unsigned char * const *)p_vB;
+    const unsigned char *pucCaseA = pucA;
+    const unsigned char *pucCaseB = pucB;
+
+    while ( *pucA != '\0' && toupper( *pucA ) == toupper( *pucB ) )
+    {
+        pucA++;
+        pucB++;
+    }
+    if ( toupper( *pucA ) != toupper( *pucB ) )
+        return toupper( *pucA ) - toupper( *pucB );
+    return strcmp( (const char *)pucCaseA, (const char *)pucCaseB );
+}
+
+/********************************************************************************************
  * Name: _findnext
  * Goal: the next entry matching the search's pattern; 0, or -1 when there is none
  ********************************************************************************************/
 int _findnext( intptr_t hFind, struct _finddata_t *p_stData )
 {
     tdstFind *p_stFind = (tdstFind *)hFind;
-    struct dirent *p_stEntry;
 
-    while ( ( p_stEntry = readdir( p_stFind->p_stDir ) ) != NULL )
+    while ( p_stFind->lNext < p_stFind->lNbNames )
     {
-        if ( fnmatch( p_stFind->szPattern, p_stEntry->d_name, FNM_CASEFOLD ) == 0
-          && fn_bFillFindData( p_stFind, p_stEntry->d_name, p_stData ) )
+        if ( fn_bFillFindData( p_stFind, p_stFind->d_szName[p_stFind->lNext++], p_stData ) )
             return 0;
     }
     return -1;
@@ -252,7 +273,9 @@ int _findnext( intptr_t hFind, struct _finddata_t *p_stData )
  * Name: _findfirst
  * Goal: start a search for the names matching the last part of szPattern (wildcards * and
  *       ?, no case, "*.*" also matches names without a dot, as the Microsoft C runtime) in
- *       its directory; the search handle, or -1 when nothing matches.
+ *       its directory, in the order NTFS lists them (the engine's save slots depend on it;
+ *       the order of the target's file system varies, tmpfs gives the newest first);
+ *       the search handle, or -1 when nothing matches.
  *       szPattern is a Windows path (LDR/Specif/u_files.h).
  ********************************************************************************************/
 intptr_t _findfirst( const char *szWindowsPattern, struct _finddata_t *p_stData )
@@ -260,8 +283,11 @@ intptr_t _findfirst( const char *szWindowsPattern, struct _finddata_t *p_stData 
     char szPattern[LDR_C_lMaxPath];
     tdstFind *p_stFind;
     const char *szName = strrchr( LDR_fn_szSystemPath( szWindowsPattern, szPattern ), '/' );
+    DIR *p_stDir;
+    struct dirent *p_stEntry;
+    long lCapacity = 0;
 
-    p_stFind = (tdstFind *)malloc( sizeof(tdstFind) );
+    p_stFind = (tdstFind *)calloc( 1, sizeof(tdstFind) );
     if ( p_stFind == NULL )
         return -1;
     if ( szName == NULL )
@@ -281,12 +307,34 @@ intptr_t _findfirst( const char *szWindowsPattern, struct _finddata_t *p_stData 
             strcpy( p_stFind->szDir, "/" );
         szName++;
     }
-    strncpy( p_stFind->szPattern, strcmp( szName, "*.*" ) == 0 ? "*" : szName,
-             sizeof(p_stFind->szPattern) - 1 );
-    p_stFind->szPattern[sizeof(p_stFind->szPattern) - 1] = '\0';
+    if ( strcmp( szName, "*.*" ) == 0 )
+        szName = "*";
 
-    p_stFind->p_stDir = opendir( p_stFind->szDir );
-    if ( p_stFind->p_stDir == NULL || _findnext( (intptr_t)p_stFind, p_stData ) != 0 )
+    p_stDir = opendir( p_stFind->szDir );
+    while ( p_stDir != NULL && ( p_stEntry = readdir( p_stDir ) ) != NULL )
+    {
+        if ( fnmatch( szName, p_stEntry->d_name, FNM_CASEFOLD ) != 0 )
+            continue;
+        if ( p_stFind->lNbNames == lCapacity )
+        {
+            char **d_szGrown;
+
+            lCapacity = lCapacity ? lCapacity * 2 : 16;
+            d_szGrown = (char **)realloc( p_stFind->d_szName, (size_t)lCapacity * sizeof(char *) );
+            if ( d_szGrown == NULL )
+                break;
+            p_stFind->d_szName = d_szGrown;
+        }
+        p_stFind->d_szName[p_stFind->lNbNames] = strdup( p_stEntry->d_name );
+        if ( p_stFind->d_szName[p_stFind->lNbNames] != NULL )
+            p_stFind->lNbNames++;
+    }
+    if ( p_stDir != NULL )
+        closedir( p_stDir );
+    if ( p_stFind->lNbNames > 1 )
+        qsort( p_stFind->d_szName, (size_t)p_stFind->lNbNames, sizeof(char *), fn_iCompareNames );
+
+    if ( _findnext( (intptr_t)p_stFind, p_stData ) != 0 )
     {
         _findclose( (intptr_t)p_stFind );
         return -1;
@@ -301,9 +349,11 @@ intptr_t _findfirst( const char *szWindowsPattern, struct _finddata_t *p_stData 
 int _findclose( intptr_t hFind )
 {
     tdstFind *p_stFind = (tdstFind *)hFind;
+    long lName;
 
-    if ( p_stFind->p_stDir != NULL )
-        closedir( p_stFind->p_stDir );
+    for ( lName = 0; lName < p_stFind->lNbNames; lName++ )
+        free( p_stFind->d_szName[lName] );
+    free( p_stFind->d_szName );
     free( p_stFind );
     return 0;
 }
