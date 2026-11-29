@@ -254,6 +254,19 @@ directories, the game folder's files are copied once, Windows moves too (29.11.2
   (Documents) = `base_modern`, 2400 frames each; ini, options and saves in the user's folders, the
   sandbox not written. Portable mode: suites unchanged (Phase 5, "Levels play on Linux").
 
+### Display: high resolutions (`RAYMAN2_HIGH_RESOLUTION`; started 29.11.2026)
+CMake option `R2_HIGH_RESOLUTION` (on); VC5 reference: `tools/build_ref.py --define RAYMAN2_HIGH_RESOLUTION`.
+- **Goal.** The game starts in the ini's mode up to 3840 x 2160 (4K), with the ini's `x 32` or
+  `x 16`.
+- **Step 1 (done 29.11.2026).** The renderers list 16-bit modes only; `GLI_fn_lChooseDisplayMode`
+  needed an exact match, so `x 32` fell back to 640 x 480 x 16. Now the same size at 16 bits is
+  taken first (DEVIATIONS 25). 32-bit modes stay unlisted: the engine's 32-bit path is not the
+  one retail runs, and its loading-screen copy reads `w * h * 2` bytes of the 640 x 480 24-bit
+  bitmap.
+- **Next (under `RAYMAN2_FIX_BUGS`, one BUGS.md row each):** the loading overlay buffer
+  (`w * h * 2` from the GLI memory block, too small at 4K) and `GLD_fn_vBlitStretched16b`'s
+  2048-entry stack tables (overrun above 2048 pixels); then 3840 x 2160 x 16 on the Arch box.
+
 ### Loading screen: bounded refresh rate (`RAYMAN2_FAST_LOADING`)
 CMake option `R2_FAST_LOADING` (on); VC5 reference: `tools/build_ref.py --define RAYMAN2_FAST_LOADING`.
 - **Cause.** `GLI_AddToProgressBar` redraws the loading screen whenever the bar moves by more than

@@ -303,6 +303,14 @@ long __cdecl GLI_fn_lChooseDisplayMode(void)
     GLI_pc_g_lCurrentModeIndex = pfnFindMode(GLI_pc_g_ulRequestedWidth,
                                        GLI_pc_g_ulRequestedHeight,
                                        GLI_pc_g_ulRequestedBpp);
+#ifdef RAYMAN2_HIGH_RESOLUTION
+    /* The renderers list 16-bit modes only: a request at another depth (ubi.ini "x 32") takes
+       its size at 16 bits before the 640 x 480 fallback (docs/DEVIATIONS.md). */
+    if (GLI_pc_g_lCurrentModeIndex == -1) {
+        GLI_pc_g_lCurrentModeIndex = pfnFindMode(GLI_pc_g_ulRequestedWidth,
+                                           GLI_pc_g_ulRequestedHeight, 0x10);
+    }
+#endif /* RAYMAN2_HIGH_RESOLUTION */
     if (GLI_pc_g_lCurrentModeIndex == -1) {
         GLI_pc_g_lCurrentModeIndex = pfnFindMode(0x280, 0x1E0, 0x10);
         if (GLI_pc_g_lCurrentModeIndex == -1) {
