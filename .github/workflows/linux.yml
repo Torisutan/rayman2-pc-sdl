@@ -1,0 +1,71 @@
+# Linux packages (32-bit x86): builds the engine with the i386 toolchain and makes the .deb and the
+# AppImage (tools/linux/package.sh). Debian trixie: the first release with SDL3 for i386.
+# Packages hold the engine only, no game data.
+name: linux
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    env:
+      # appimagetool runs without FUSE in the container
+      APPIMAGE_EXTRACT_AND_RUN: 1
+    steps:
+      - name: Toolchain
+        run: |
+          dpkg --add-architecture i386
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git file \
+            cmake ninja-build gcc-multilib python3 libsdl3-dev:i386 \
+            appstream desktop-file-utils
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Version
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # tag v0.2.0 -> 0.2.0; else from the last tag: v0.1.2-30-g32ff032 -> 0.1.2+git30.g32ff032
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            v=${GITHUB_REF_NAME#v}
+          else
+            v=$(git describe --tags --long | sed 's/^v//; s/-\([0-9]*\)-\(g[0-9a-f]*\)$/+git\1.\2/')
+          fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "version $v"
+
+      - name: Build
+        run: |
+          cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
+            -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+          cmake --build build-linux
+
+      - name: AppImage tools
+        run: |
+          mkdir -p tools-dl
+          curl -fsSL -o tools-dl/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          curl -fsSL -o tools-dl/runtime-i686 \
+            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686
+          chmod +x tools-dl/appimagetool
+
+      - name: Package
+        run: |
+          APPIMAGETOOL=$PWD/tools-dl/appimagetool APPIMAGE_RUNTIME=$PWD/tools-dl/runtime-i686 \
+            sh tools/linux/package.sh "$VERSION" build-linux dist deb appimage
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rayman2-pc-sdl-${{ env.VERSION }}-linux-i386
+          path: |
+            dist/*.deb
+            dist/*.AppImage

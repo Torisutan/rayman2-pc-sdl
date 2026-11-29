@@ -5,6 +5,7 @@ with a blue gradient and a gold ring. One PNG image per size (16, 32, 48, 256 px
 an .ico. Standard library only.
 
     python tools/make_icon.py OUT.ico
+    python tools/make_icon.py OUT.png     (one 256 px image: the Linux packages' icon)
 """
 import math
 import struct
@@ -59,4 +60,4 @@ def ico():
 
 if __name__ == "__main__":
     with open(sys.argv[1], "wb") as f:
-        f.write(ico())
+        f.write(png(SIZES[-1]) if sys.argv[1].lower().endswith(".png") else ico())

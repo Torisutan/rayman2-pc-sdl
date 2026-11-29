@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Rayman 2 (rayman2-pc-sdl)
+GenericName=Platform game
+Comment=Engine for Rayman 2: The Great Escape; plays the data of your own copy of the game
+Exec=rayman2-pc-sdl
+Icon=io.github.torisutan.rayman2_pc_sdl
+Terminal=false
+Categories=Game;ActionGame;
+Keywords=rayman;platformer;
