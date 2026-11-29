@@ -1413,7 +1413,9 @@ way. Linked-in GL (`USE_GLI_GL`) only where a target has no driver modules.
 - Colour key: DX6 packs the key in the surface format, clears the alpha of key texels, moves near
   misses off the key, sets it as the surface's source colour key; `COLORKEYENABLE` then drops key
   texels. GL3: key texels get alpha 0, the shader discards alpha 0 while the key is on.
-- Mode list: 16 bpp, as DX6 (the ini mode names one of those).
+- Mode list: 16 bpp, as DX6 (the ini mode names one of those). Since 29.11.2026 each size also at
+  32 bpp (listed first), so an ini mode with `x 32` is found instead of falling back to
+  640 x 480 x 16; the engine's mode table holds 128 modes for that (BUGS.md #10).
 
 **Open questions.**
 - Texture memory: GL3 reports a fixed 1 GB (`C_ulTextureMemory`); DX6 reports what DirectDraw

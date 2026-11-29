@@ -162,13 +162,18 @@ GLI_DRV_xInitDriver(HWND hwnd, BOOL fullscreen, LONG width, LONG height, int bpp
 
 /*
  ----------------------------------------------------------------------------------------
-  Description : display modes of the primary display, each size once, at 16 bits per
-                pixel: the Direct3D 6 driver lists only its 16-bit modes, and the engine's
-                mode choice (ubi.ini GLI_Mode) names one of them. The driver and device
-                names are those GLI_DRV_fn_lGetAllDisplayConfig reports; any is accepted.
+  Description : display modes of the primary display, each size once, at lBpp bits per
+                pixel. The Direct3D 6 driver lists only its 16-bit modes. This driver lists
+                each size at 32 bits too, since the engine's mode choice (ubi.ini GLI_Mode)
+                needs an exact match and a 32-bit mode there would fall back to 640 x 480 x
+                16. The 32-bit list goes first: the engine inserts each mode before those
+                of the same size and fixes its standard modes (640, 800, 1024 at 16 bits)
+                only when it adds them, so each 16-bit mode must come after the 32-bit
+                one. The driver and device names are those GLI_DRV_fn_lGetAllDisplayConfig
+                reports; any is accepted.
  ----------------------------------------------------------------------------------------
  */
-static long fn_lForEachDisplayMode(void (*p_fn_vAddMode)(long lWidth, long lHeight))
+static long fn_lForEachDisplayMode(void (*p_fn_vAddMode)(long lWidth, long lHeight, long lBpp), long lBpp)
 {
     SDL_DisplayMode **d_p_stModes;
     int iNbModes = 0;
@@ -190,32 +195,32 @@ static long fn_lForEachDisplayMode(void (*p_fn_vAddMode)(long lWidth, long lHeig
         }
         if ( j == i )
         {
-            p_fn_vAddMode(d_p_stModes[i]->w, d_p_stModes[i]->h);
+            p_fn_vAddMode(d_p_stModes[i]->w, d_p_stModes[i]->h, lBpp);
         }
     }
     SDL_free(d_p_stModes);
     return iNbModes > 0;
 }
 
-static void fn_vAddEngineMode(long lWidth, long lHeight)
+static void fn_vAddEngineMode(long lWidth, long lHeight, long lBpp)
 {
-    GLI_g_AddDisplayMode(1, lWidth, lHeight, 16);
+    GLI_g_AddDisplayMode(1, lWidth, lHeight, lBpp);
 }
 
 __declspec(dllexport) long __cdecl GLI_DRV_fnl_EnumModes(char *driverName, char *deviceName)
 {
     (void)driverName;
     (void)deviceName;
-    return fn_lForEachDisplayMode(fn_vAddEngineMode);
+    return fn_lForEachDisplayMode(fn_vAddEngineMode, 32) && fn_lForEachDisplayMode(fn_vAddEngineMode, 16);
 }
 
-static void fn_vAddConfigMode(long lWidth, long lHeight)
+static void fn_vAddConfigMode(long lWidth, long lHeight, long lBpp)
 {
     long lMode;
 
     lMode = GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "modeadd", 0);
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, lMode, "modefs", 1);
-    GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, lMode, "modebpp", 16);
+    GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, lMode, "modebpp", lBpp);
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, lMode, "modew", lWidth);
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, lMode, "modeh", lHeight);
 }
@@ -246,7 +251,7 @@ GLI_DRV_fn_lGetAllDisplayConfig(GLI_tdfn_lAddDisplayInfo p_fn_lAddDisplayInfo)
     GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, GLI_g_DisplayConfigDeviceNode, 0,
                           "dev_caps", (long)&stCaps);
 
-    return fn_lForEachDisplayMode(fn_vAddConfigMode);
+    return fn_lForEachDisplayMode(fn_vAddConfigMode, 32) && fn_lForEachDisplayMode(fn_vAddConfigMode, 16);
 }
 
 /*
