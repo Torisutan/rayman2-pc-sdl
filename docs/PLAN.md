@@ -263,9 +263,11 @@ CMake option `R2_HIGH_RESOLUTION` (on); VC5 reference: `tools/build_ref.py --def
   taken first (DEVIATIONS 25). 32-bit modes stay unlisted: the engine's 32-bit path is not the
   one retail runs, and its loading-screen copy reads `w * h * 2` bytes of the 640 x 480 24-bit
   bitmap.
-- **Next (under `RAYMAN2_FIX_BUGS`, one BUGS.md row each):** the loading overlay buffer
-  (`w * h * 2` from the GLI memory block, too small at 4K) and `GLD_fn_vBlitStretched16b`'s
-  2048-entry stack tables (overrun above 2048 pixels); then 3840 x 2160 x 16 on the Arch box.
+- **Step 2 (done 29.11.2026, under `RAYMAN2_FIX_BUGS`):** the loading overlay buffer from the C
+  heap (BUGS 11) and `GLD_fn_vBlitStretched16b`'s tables sized from the destination (BUGS 12).
+  Suites unchanged; not yet run above 2048 pixels (the Windows test display is 1920 x 1080).
+- **Next:** 3840 x 2160 x 16 on the Arch box until Learn_40 and Morb_00 play; check the 4:3
+  band/HUD.
 
 ### Loading screen: bounded refresh rate (`RAYMAN2_FAST_LOADING`)
 CMake option `R2_FAST_LOADING` (on); VC5 reference: `tools/build_ref.py --define RAYMAN2_FAST_LOADING`.
