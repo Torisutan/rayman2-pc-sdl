@@ -1784,7 +1784,10 @@ language screen sets the language), `DreamcastLevels=0|1`.
 - **No pointer table measured.** `NAME.TMP` (header: 0x10, count n, offset of a second table,
   count m; then n addresses, then m address/value pairs) is not the level's relocation table:
   of 40620 Menu entries, 11955 lie in the level image and 625 of the values there are pointers.
-  Its purpose is open. The open-source OpenSpace viewer (Raymap; read as documentation only, its
+  The entries are addresses in groups of three (mostly fix-fix-fix or level-level-level, stride 12
+  within each column) of plain values (floats such as 5.0, small integers); the second table pairs
+  a level address with two 16-bit numbers. So it lists values, probably to save or reinitialise,
+  not pointer slots. The open-source OpenSpace viewer (Raymap; read as documentation only, its
   licence unchecked) treats every dword in an image's address range as a pointer. A loader in the
   engine needs exact pointer slots: from walking the structures (below), not from a range guess.
 - **Structures.** Same engine generation as the PC data: the viewer reads Dreamcast Rayman 2 with
@@ -1843,7 +1846,7 @@ language screen sets the language), `DreamcastLevels=0|1`.
 
   | Structure | Dreamcast vs PC | Conversion |
   |---|---|---|
-  | linked lists ("minimised") | elements keep the previous pointer only; next and father fields are filled at load (the viewer's `FillLinkedListPointers`) | fill at load |
+  | linked lists | PC: double (header head, tail, count; elements next, prev, father). Dreamcast: single by default (header head + count; elements a next pointer only), and lists the data marks "minimised" are arrays (elements one after another, no link fields); the object-type name lists keep prev pointers, next and father are filled at load (the viewer's `FillLinkedListPointers`) | every list element structure is shorter: rewrite with the PC's link fields |
   | script node | 12 bytes, extra dword after the parameter | new 8-byte arrays, tree pointers moved |
   | behaviour (comport) | an extra dword after the two tree pointers | new array, refs moved |
   | design variable memory | the current buffer is empty; values only in the initial buffer | copy initial to current |
@@ -1868,6 +1871,14 @@ language screen sets the language), `DreamcastLevels=0|1`.
   converting the structures above. A slot not reached by the walk is not relocated. Treating every
   dword in the image's range as a pointer (the viewer's way) is not safe for the engine: packed
   colours (e.g. alpha 0x8C) fall in that range.
+- **Walker started (29.11.2026, local tool):** level header, super-objects, actors, standard game,
+  brain, mind, intelligences, AI model, behaviours (16 bytes), 12-byte script nodes (pointer
+  parameters by node type), macros, design variables and their buffers (pointer types). Menu: 2027
+  of the level image's 12207 dwords in range reached as pointers (16.6 %), 984 of the fix's 19818
+  (5.0 %); every slot it reads is in range (none outside the set). Left: 3D data, families (double
+  lists, next filled at load), states/transitions/prohibitions and object lists (arrays), animation
+  bank, physical and geometric objects, materials and textures, sectors, lights, collision,
+  dynamics, waypoints: a faithful port of the viewer's readers with the list rules above.
 - **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
   readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
   `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
