@@ -140,6 +140,7 @@ The original-toolchain build of upstream (byte matching) is described in
 | `python tools/regress.py run EXE OUT` | Regression run: fixed input, per-frame state hashes |
 | `python tools/regress.py diff A B` | Compare two regression runs |
 | `python tools/build_ref.py --define ...` | Original-toolchain build with the fork's defines (reference) |
+| `python tools/dc_tex_check.py DCDATA` | Check the Dreamcast texture decoder on every texture of your own disc's data folder |
 
 ## Documentation
 

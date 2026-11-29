@@ -1796,7 +1796,25 @@ language screen sets the language), `DreamcastLevels=0|1`.
   them needs a conversion into the PC engine's layout; everything else can be relocated as is.
 - **Textures.** `NAME.TEX` / `FIX.TEX`: LZSS-compressed PowerVR textures (`GBIX`/`PVRT` headers,
   twiddled and VQ formats); `TEXTURE_NAME.LOG` lists their names. Decoded to the PC's texture
-  formats at load time.
+  formats at load time. **Measured over the whole disc (79 files, 9654 textures, local tool):**
+  container = "LZSS", then per texture a dword (packed size + 4) and the packed bytes (the viewer's
+  LZSS); every texture has `GBIX` + `PVRT`. Pixel formats 0, 1, 2 (ARGB1555, RGB565, ARGB4444 in
+  the PowerVR numbering), data formats 1 (square twiddled, 399), 2 (square twiddled with mipmaps,
+  6207), 4 (VQ with mipmaps, 529), 13 (rectangular twiddled, 2519); sizes 8x8 to 512x64, powers of
+  two. Data lengths: formats 1 and 13 = 2·w·h; format 2 = the mipmap chain (2·n² for n = w..1)
+  + 2; format 4 = 2048-byte codebook + the index chain ((n/2)² for n = w..2) + 11, constant over
+  all 529. In each the full-size level is the last block. Twiddled = Morton order (y in the even
+  bits, x in the odd); rectangles = square blocks of the short side in a row; VQ = 2x2 blocks,
+  indices twiddled, entry texels twiddled. Decoded this way, the Menu's textures show the expected
+  images (Murfy, flames, the VMU icons, the title logo); some come out mirrored or upside down, so
+  the orientation is checked against the PC texture of the same name when the engine uses them.
+  **Decoder done 29.11.2026 (step 4.1):** `GLI/GLI_pvr.c` (`RAYMAN2_DREAMCAST_LEVELS`, CMake
+  `R2_DREAMCAST_LEVELS`, off until levels load): container unpacking, header check (only the
+  measured formats, bounds checked), full-size level to 32-bit ARGB. `tools/dc_tex_check.py
+  DCDATA` builds it with MSVC 5.0 (or `--gcc`) and compares every texture with an independent numpy
+  decoder: 79 containers, 9654 textures, 0 differ; `--sheet` draws a level's textures (Menu and
+  Morb_00 checked by eye). gcc -m32 `-std=c89 -Wall -Wextra -pedantic`: no warning. Not decided
+  yet: the format handed to the renderer (the PC texture path is read when the loader is built).
 - **Texts.** `TEXTS/<LANGUAGE>.LNG`: per language a table of console pointers + strings, based at
   an address given in `FIX.DAT`.
 - **Sound: the Dreamcast scripts carry no sound events.** Every `SoundEventRef` node in the
@@ -1813,6 +1831,51 @@ language screen sets the language), `DreamcastLevels=0|1`.
   are not interchangeable (not measured further): Dreamcast mode needs its own save folder.
 - **Placement:** read at load time by the engine (`RAYMAN2_DREAMCAST_LEVELS`), from `DCDATA/` in the
   game folder; nothing converted is written to disk.
+
+### Dreamcast loading: differences and design (groundwork 29.11.2026)
+- **Checked against the data:** the level header (11 animation pointers, a dword, a pointer, then
+  actual world, dynamic world, inactive dynamic world, father sector); the super-object layout is
+  the PC's (`HIE_tdstSuperObject`: walking the Menu image with it gives consistent fathers and child
+  counts: 75 objects in the actual world, 39 actors in the dynamic world, 7 sectors; PC Menu: 38
+  actors); script nodes are 12 bytes (parameter, an extra dword, then the PC's 4 bytes; the extra
+  dword is 13 in every text, string and sound node found in Menu and Morb_00); scripts' sound refs are 0 (above).
+- **Per the OpenSpace viewer's Dreamcast branches (documentation, not yet checked one by one):**
+
+  | Structure | Dreamcast vs PC | Conversion |
+  |---|---|---|
+  | linked lists ("minimised") | elements keep the previous pointer only; next and father fields are filled at load (the viewer's `FillLinkedListPointers`) | fill at load |
+  | script node | 12 bytes, extra dword after the parameter | new 8-byte arrays, tree pointers moved |
+  | behaviour (comport) | an extra dword after the two tree pointers | new array, refs moved |
+  | design variable memory | the current buffer is empty; values only in the initial buffer | copy initial to current |
+  | matrix | rotation 3x3, scale 3x4 (4th column), translation last; PC: translation first | rewrite |
+  | standard game | tail: 3 dwords + 4 bytes instead of the PC's fields | rewrite |
+  | object list entry | 4 bytes shorter (no last dword) | new array |
+  | physical object | no level-of-detail header (visual set direct) | rewrite |
+  | waypoint graph | no name pointers | rewrite |
+  | light | different padding (no dword, an extra dword, no four zero dwords, one float for two dwords) | rewrite |
+  | texture info, visual material | other fields; animated textures with a 0xD0-byte gap | rewrite |
+  | sprite element | one sprite inline instead of a pointer + count | rewrite |
+  | animation event | 6 bytes instead of 12 | new arrays |
+  | input structure, entry actions, keywords | Dreamcast pad: other layout (0x278 bytes before the entry actions), a second name pointer per entry action, the Dreamcast key codes and keyword function table | **keep the PC's input**: map the scripts' button nodes from the Dreamcast entry actions to the PC's by index (both have 43) |
+  | localisation | no `field4`; the texts in `TEXTS/<LANGUAGE>.LNG` | read the LNG files |
+  | fix and level headers | other order than the PC's SNA/GPT streams; the level patches the fix characters it uses (perso, super-object, matrix 0x68, flags, brothers/father), as the PC's GPT does (`GAM_pc_g_a_ulFixObject`) | own header readers |
+
+  Structures with the same layout (super-object, perso, brain/mind/model, families, states,
+  animation channels and frames, geometry, sectors, collision sets per the viewer) are relocated
+  as they are.
+- **Pointers:** no pointer table was found, so the loader finds every pointer slot by walking the
+  structures from the headers (as the viewer reads them), relocating them in the walk and
+  converting the structures above. A slot not reached by the walk is not relocated. Treating every
+  dword in the image's range as a pointer (the viewer's way) is not safe for the engine: packed
+  colours (e.g. alpha 0x8C) fall in that range.
+- **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
+  readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
+  `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
+- **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
+  on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
+  structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
+  branch for the Menu level only (relocate, convert, input mapping, texts), measured by the menu
+  showing and reacting; 4. the other levels, by family of structures; 5. sound (if decided).
 
 ### Open questions (user)
 - Dreamcast mode switches the whole data set (fix + levels): the setting takes effect at the next
