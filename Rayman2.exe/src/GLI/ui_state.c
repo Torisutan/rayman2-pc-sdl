@@ -20,6 +20,12 @@ extern void __cdecl GLI_pc_fn_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long 
 
 void __cdecl GLI_pc_fn_vShowProgressUiImage(char *p_stUiObject);
 
+#ifdef RAYMAN2_FIX_BUGS
+#include <stdlib.h>
+/* FIX(BUGS.md#11) */
+static unsigned long GLI_pc_gs_ulOverlayBufferCapacity = 0;
+#endif /* RAYMAN2_FIX_BUGS */
+
 void __cdecl FUN_0045ec20(void)
 {
     GLI_pc_g_ucRandomPickEnabled = 0;
@@ -44,8 +50,28 @@ void __cdecl FUN_0045ec40(void)
                                a_ulRect);
 
     ulSize = a_ulRect[3] * a_ulRect[2] * 2;
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#11) */
+    /* The GLI memory block cannot hold the buffer above about 2 M pixels: take it from the C
+       heap. Kept while it is large enough, since UI objects copy the pointer; a smaller one is
+       left allocated, as retail leaves every buffer. Zeroed like a GLI block allocation. */
+    if (ulSize > GLI_pc_gs_ulOverlayBufferCapacity) {
+        GLI_pc_g_p_vOverlayBuffer = calloc(1, ulSize);
+        GLI_pc_gs_ulOverlayBufferCapacity = (GLI_pc_g_p_vOverlayBuffer != NULL) ? ulSize : 0;
+    }
+    else if (ulSize != 0)
+        memset(GLI_pc_g_p_vOverlayBuffer, 0, ulSize);
+    if (GLI_pc_g_p_vOverlayBuffer == NULL) {
+        /* No buffer: a 0 x 0 overlay instead of retail's write through NULL. */
+        ulSize = 0;
+        a_ulRect[2] = 0;
+        a_ulRect[3] = 0;
+    }
+    GLI_pc_g_lOverlayBufferSize = (long)ulSize;
+#else
     GLI_pc_g_lOverlayBufferSize = (long)ulSize;
     GLI_pc_g_p_vOverlayBuffer   = TMP_fnp_vMalloc(ulSize);
+#endif /* RAYMAN2_FIX_BUGS */
     GLI_pc_g_lOverlayBufferDimC = (long)a_ulRect[3];
     GLI_pc_g_lOverlayBufferDim8 = (long)a_ulRect[2];
 
