@@ -21,6 +21,9 @@
 #include "GLI/devinfo.h"
 
 #include <string.h>
+#ifdef RAYMAN2_FIX_BUGS
+#include <stdlib.h>
+#endif /* RAYMAN2_FIX_BUGS */
 #include "GLI/GLI_pc.h"
 
 /* 0x00403290 */
@@ -328,8 +331,14 @@ long __cdecl GLI_fn_lGetBrightness(void)
 /* 0x0042BC20 */
 void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pusBufferDst, long lPitch, long lWSrc, long lHSrc, unsigned short *pusBufferSrc)
 {
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#12) */
+    long           *alYMap;
+    long           *alXMap;
+#else
     long            alYMap[0x800];
     long            alXMap[0x800];
+#endif /* RAYMAN2_FIX_BUGS */
     long            lSum;
     long            lCount;
     long            lQuot;
@@ -339,6 +348,16 @@ void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pu
     long            lCol;
     long            lBase;
 
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#12) */
+    /* One table entry per destination column and row, instead of 2048 of each on the stack. */
+    if (lHDst <= 0)
+        return;
+    alYMap = (long *)malloc((size_t)(lHDst + (0 < lWDst ? lWDst : 0)) * sizeof(long));
+    if (alYMap == NULL)
+        return;
+    alXMap = alYMap + lHDst;
+#endif /* RAYMAN2_FIX_BUGS */
     if (0 < lWDst) {
         lSum = 0;
         plMap = alXMap;
@@ -382,6 +401,10 @@ void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pu
             lRow--;
         } while (lRow != 0);
     }
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#12) */
+    free(alYMap);
+#endif /* RAYMAN2_FIX_BUGS */
 }
 
 void __cdecl GLI_pc_fn_vCompressTex565(GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut)
