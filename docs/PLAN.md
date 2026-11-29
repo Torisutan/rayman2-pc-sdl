@@ -1923,6 +1923,43 @@ language screen sets the language), `DreamcastLevels=0|1`.
   objects' radiosity, the design variables' current buffers, object-type name lists, camera
   lists, the animation bank, and the fix from its own header. Where the viewer is silent, the
   original engine's structures fill in (as for the octree).
+- **The console executable (`1ST_READ.BIN`, measured 29.11.2026):** it keeps its source file
+  names in asserts, among them a Dreamcast loader module. It loads `FIX.DAT` and the level `.DAT`
+  at the addresses they were written for: **the console relocates nothing** (so there is no
+  pointer table to find). The `.tmp` files hold only run-time fixups: a list of script nodes whose
+  function pointer (node +4) is set from a table indexed by the node type (node +0xB), and
+  (slot, value) pairs whose value is resolved by a lookup function at load. A level header reader
+  fills the double lists' previous and father fields at load. The executable is the reference
+  where the viewer is silent.
+- **Walk, second pass (29.11.2026):** Menu level 11962 / 12207 (98.0 %), fix 19449 / 19819
+  (98.1 %); Morb_00 level 38335 / 39063 (98.1 %), fix 19483 / 19819 (98.3 %); no anomaly;
+  `INFO.LOG` behaviours now 279/279 and 361/361 (states, animation references, sectors and graphs
+  unchanged at 100 %). Layouts found, each the original engine's structure:
+  - visual set = `GEO_tdstVisualSet` with one level of detail inline: last distance, geometric
+    object, RLI table, number of RLI (the viewer's "material?" and "always 0" fields); each RLI
+    is the radiosity structure (LOD count, LOD array of colour count and colours);
+  - animated textures: visual material +0x138 first node, +0x13C current, +0x140 count; node
+    texture, time, next;
+  - script node parameters follow the node type in the original `DefType.h` order (family 22,
+    perso 23, state 24, super-object 25, behaviour 28, object table 31, game material 32, model
+    35, graph 38, macro 39); object tables reached only through scripts exist (as on the PC);
+  - 3D data = `tdst3dData` with the 0x68-byte matrix inline at 0x18: absolute matrix 0x80, event
+    activation 0x88, hierarchy couples 0x8C, state in last frame 0x94, wanted state 0x98,
+    channels 0xA0, first active channel 0xA8;
+  - dynamics = `tdstDynam` (dynamics, parsing data, mechanics id) with `DNM_tdstDynamics` after
+    it; with 0x68-byte matrices the base block's collision report is at +0x170 (the "only
+    pointer at +0x170" above); identity card +4;
+  - graph node 0x1C bytes (next, prev, graph, waypoint, 2 dwords, arc list); arc list (head,
+    tail, count); arc 0x20 bytes (next, prev, list, target node, capabilities x2, weights x2);
+  - collide triangles have the extra array at 0x18 too; activation lists are arrays (entries,
+    count) of {zone list, index}, a zone list an array (indices, count);
+  - behaviour list header: entries, count, a third pointer;
+  - level header 20: three object-type name lists (elements next, prev, father, name, index);
+    header 29: a double list of super-objects (elements data, next, prev, father).
+  Left (about 2 %): the level header's 11 animation pointers (the animation bank, not walked
+  yet), a fix object table nothing in the images points to (to find in the executable's fix
+  reader), the always list's 0x2C-byte entries, some super-object and design-variable memory
+  fields, and the fix header's remaining pointers.
 - **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
   readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
   `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
