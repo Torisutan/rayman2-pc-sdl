@@ -1677,7 +1677,8 @@ Dreamcast disc's data folder, copied by the player into the game folder) is pres
 screen only at the first start. Steps: inventory (this section), language once, the settings page,
 Dreamcast level loading (several sessions), docs.
 
-**Switches (chosen 29.11.2026, one per feature, all off in the regression build):**
+**Switches (chosen 29.11.2026, one per feature; each leaves the regression scenarios unchanged:
+off, or inactive with the sandbox's ubi.ini):**
 
 | Define | CMake | What |
 |---|---|---|
@@ -1740,8 +1741,15 @@ language screen sets the language), `DreamcastLevels=0|1`.
   The bit is not kept across starts, so the screen shows at every start; the language is kept.
 - **Smallest engine-side way:** under `RAYMAN2_LANGUAGE_ONCE`, procedure 0xF2 also writes
   `LanguageChosen=1`; at the start, when the key is set, the engine sets bit 1006 in the global
-  actor before the Menu level's first AI frame. The regression build keeps it off (the `menu`
-  scenario starts with the language screen).
+  actor before the Menu level's first AI frame. The regression's `menu` scenario must still start
+  with the language screen.
+- **Done 29.11.2026** (`GAM/GAM_langonce.c`, DEVIATIONS 23): the key is written by procedure 0xF2,
+  and at the end of every level load (`fn_vInitLevelLoop`, before the language is read) the bit is
+  set when the key is there. On by default: the regression sandbox copies the install's ubi.ini
+  before every run, and it has no such key, so the scenarios still start with the language screen.
+  Measured (menu input, 400 frames): without the key, frames 0-127 draw the language list (37
+  glyphs) and after the choice ubi.ini holds `LanguageChosen=1`; with the key, frame 0 already draws
+  the main menu (53 glyphs, as the first run after its choice). Suite: see the commit.
 
 ### Dreamcast data (measured on the user's disc copy, 29.11.2026)
 - **Container.** `FIX.DAT` and per level `NAME.DAT`: raw memory images of the console's RAM, loaded
