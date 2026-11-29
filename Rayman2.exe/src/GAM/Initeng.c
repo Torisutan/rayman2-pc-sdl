@@ -722,6 +722,9 @@ extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 #include "GLI/Texture.h"
 extern void __cdecl FUN_0044f4d0(unsigned char);
 void __cdecl GAM_pc_fn_vReseedLoadTables(void);
+#ifdef RAYMAN2_NO_PROTECTION
+void __cdecl GAM_fn_vPassProtectionCodeChecks(void);
+#endif /* RAYMAN2_NO_PROTECTION */
 extern unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
 extern void __cdecl fn_vInitAllObjectsWhenSavedGameJustLoaded(void);
 void __cdecl InitArrayOfDynamicFunction(void **p_pfnRecord);
@@ -1080,6 +1083,8 @@ void fn_vInitLevelLoop(void)
         FUN_0044f4d0(4);
 #ifndef RAYMAN2_NO_PROTECTION
         GAM_pc_fn_vReseedLoadTables();
+#else
+        GAM_fn_vPassProtectionCodeChecks();
 #endif /* RAYMAN2_NO_PROTECTION */
         fn_vInitAllObjectsWhenMapJustLoaded();   /* 0x4062f0 */
         GLI_AddToProgressBar(1);
@@ -1279,6 +1284,66 @@ void __cdecl GAM_pc_fn_vReseedLoadTables(void)
         SNA_pc_g_a_ulTableState[ulIdx] = uState;
     } while (++ulIdx < ulCount);
     MMG_g_ulLCGState = uState;
+}
+#endif /* RAYMAN2_NO_PROTECTION */
+
+#ifdef RAYMAN2_NO_PROTECTION
+#include "AI/AI_Struc.h"
+#include "AI/DsgMem.h"
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : Copy protection removed, level-load part. A protection actor whose DsgVar 0
+                  is 2 is a code check: the original's tamper pass (GAM_pc_fn_vProtectFlaggedObjects)
+                  runs the x86 code held in its DsgVars and stores the result in DsgVar 4; its
+                  script compares it with DsgVar 2 and only on equality enables level content
+                  (for example the planks of Learn_40), else it punishes. The game data requires
+                  the check to pass: DsgVar 4 gets DsgVar 2, the result of an untampered
+                  original, and the actor loses its protection bit so it thinks
+                  (fn_vMakeCharacterReact). Other protection actors are left as they are.
+                  Called on every level load, as the original's tamper pass; an object of
+                  the fix was handled at the first load already (its bit is cleared).
+ ----------------------------------------------------------------------------------------
+ */
+static void GAM_fn_vPassProtectionCodeCheck(struct tdstEngineObject_ *p_stObj)
+{
+    MS_tdxHandleToStandardGame hStdGame = p_stObj->h_StandardGame;
+    MS_tdxHandleToBrain        hBrain;
+    AI_tdstMind               *p_stMind;
+
+    if (hStdGame == NULL || (hStdGame->ulCustomBits & GAM_C_CustBitProtection) == 0)
+        return;
+    hBrain = (MS_tdxHandleToBrain)p_stObj->h_Brain;
+    if (hBrain == NULL || (p_stMind = hBrain->p_stMind) == NULL || M_GetDsgMemBufferInit(p_stMind) == NULL
+        || M_GetNbDsgVar(p_stMind) <= 4
+        || M_GetDsgVarType(p_stMind, 0) != eDsgVarType_Integer
+        || M_GetDsgVarType(p_stMind, 2) != eDsgVarType_Integer
+        || M_GetDsgVarType(p_stMind, 4) != eDsgVarType_Integer
+        || *(long *)M_GetDsgVarAddrInit(p_stMind, 0) != 2)
+        return;
+    *(long *)M_GetDsgVarAddrInit(p_stMind, 4) = *(long *)M_GetDsgVarAddrInit(p_stMind, 2);
+    /* both copies: objects of the fix get their bits back from the saved ones at map load */
+    hStdGame->ulCustomBits &= ~GAM_C_CustBitProtection;
+    hStdGame->ulSaveCustomBits &= ~GAM_C_CustBitProtection;
+}
+
+void __cdecl GAM_fn_vPassProtectionCodeChecks(void)
+{
+    ALW_tdxHandleToModelList hModel;
+    HIE_tdstSuperObject     *p_stChild;
+
+    hModel = LST2_M_DynamicGetFirstElement(&g_stAlways.ALW_h_LstAlwaysModel);
+    while (hModel != NULL)
+    {
+        GAM_fn_vPassProtectionCodeCheck(hModel->p_stAlwaysObject);
+        hModel = LST2_M_DynamicGetNextElement(hModel);
+    }
+    p_stChild = gp_stDynamicWorld->p_stFirstChild;
+    while (p_stChild != NULL)
+    {
+        GAM_fn_vPassProtectionCodeCheck((struct tdstEngineObject_ *)p_stChild->hLinkedObject.p_Void);
+        p_stChild = p_stChild->p_stNextBrother;
+    }
 }
 #endif /* RAYMAN2_NO_PROTECTION */
 
