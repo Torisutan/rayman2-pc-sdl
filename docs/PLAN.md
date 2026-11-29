@@ -1026,9 +1026,27 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    fails: "Graphics Dll not found"). First boot (WSLg, retail data in an ext4 sandbox) gets past
    `GAM_pc_fn_vLoadGliDll` and stops at `GAM_pc_fn_vOpenDsbFile` ("Please insert the CD":
    `Data\Game.dsb`).
-   Still open for Linux: run time: data paths with `\` (about 100 OS file call sites: `fopen` 37,
-   profile strings 48, `_findfirst` 14, ...), case (`dll/` vs the install's `DLL/`), and where
-   `ubi.ini` and saves live (the per-user folder of "User folder"; on Linux the XDG folders).
+   **Windows paths on Linux, 29.11.2026** (user: path seam before the user folder). The original's
+   console targets supply the shared code's C runtime file calls themselves (`LDR/Specif/u_files.h`
+   / `U_files.c`: `fopen`, `remove`, `chdir`, ... "Windows compatible"). The fork's `LINUX` branch
+   of that file: `LDR_fn_szSystemPath` turns a Windows path into the target's (`\` -> `/`, each name
+   takes the case it has on disk; a name not found and the rest stay as written, so creating works),
+   and `fopen` / `remove` are macros onto `LDR_fn_p_stOpenFile` / `LDR_fn_iRemoveFile` (the C
+   library owns the names; `cpa_std.h` includes `u_files.h` after `stdio.h`). The Microsoft path
+   calls of `u_script.h` take the same path (`_access`, `_chdir`, `_rmdir`, `_unlink`, `_stat`,
+   `_mkdir`, `_open`, `_findfirst`, `_chmod`; `struct _stat` without the time members: the C
+   library's are macros, no caller reads them); fork files call those names on every target
+   (`sdl_main.c`, `SND/SND_file.c`), `FIL_file.c`'s copy translates for `stat`/`utime`, the module
+   loader for `SDL_LoadObject`. No call site of the shared code changed; no decomp order.
+   Measured: WSLg boot in the ext4 sandbox without the two measuring hacks loads `ubi.ini`, the GL3
+   module from `DLL/`, `Game.dsb`, `Fix`, the menu level (`Menu.sna`, ...), the sound banks and
+   streams the menu music; alive at 30 s, no message box. Windows: the Win32 text of the two fork
+   files is the same; suite `build/regress/l15_paths` = `base_modern`, 5/5 identical.
+   Still open for Linux: text mode (`"rt"`/`"wt"` keep CR LF on Linux; the ini reader takes both;
+   whether a text read of the shared code needs the Microsoft translation is not measured), where
+   `ubi.ini` and saves live (the per-user folder of "User folder"; on Linux the XDG folders; until
+   then the working directory, as `RAYMAN2_LOCAL_UBIINI`), a look at the running menu (picture,
+   input), and a Linux regression runner.
    Saves compile on Linux since the C runtime branch (66cf4a9); left for them is only where they
    live, the per-user folder of "User folder" (a feature, not a Linux blocker).
 
