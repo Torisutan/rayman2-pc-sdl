@@ -1704,6 +1704,26 @@ options, or neither. No code before the evaluation is written down here.
 **Order:** after Phase 4, and not before the playtest and the wider regression. Placing it
 relative to sound and the GL driver is the user's call.
 
+## Releases
+
+Versions are git tags `vX.Y.Z`; notes from `CHANGELOG.md`. Every release says that it holds no game
+data; packages hold the engine only, never game data or Ubisoft binaries.
+- **Windows:** `Rayman2.exe`, default options, as a zip.
+- **Linux (from v0.2.0, decided 29.11.2026):** `.github/workflows/linux.yml` builds in Debian 13
+  (the first release with an i386 SDL3) with `tools/linux-i686.cmake`; `tools/linux/package.sh`
+  makes the `.deb` (Debian's SDL3) and the i686 AppImage (SDL3 built from the upstream tarball,
+  sha256 pinned, with its default run-time backend loading, so it links only the C runtime). The
+  tag's run gives the release's Linux files. Version: the tag, else `X.Y.Z+gitN.gSHA`.
+- **Arch:** `tools/linux/PKGBUILD` builds the tag's tarball with makepkg's flags, without LTO
+  (gcc warns of types that differ across files). Publishing it on the AUR needs the user's
+  account; `sha256sums` are set for the tag.
+- **Game data:** the launcher (`tools/linux/rayman2-pc-sdl.sh`) takes an installed game folder or
+  the GOG offline installer (innoextract) and extracts only `Data/`, `DLL/Snd_Cpa.ini`, `ubi.ini`.
+- **Measured for v0.2.0:** suite with the AppImage's engine and SDL3, with the makepkg package's
+  engine and with the installed package = `base_linux` 5/5 identical (Arch); the `.deb` installs
+  and starts its launcher in a Debian 13 container.
+- Open: license (none so far, see below; the PKGBUILD has a placeholder and the metainfo none).
+
 ## Open decisions
 - Platform layer: see Phase 5, open decisions.
 - Cross-build bit equality: does anything need it (demo playback, save data that stores

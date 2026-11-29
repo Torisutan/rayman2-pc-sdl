@@ -23,11 +23,43 @@ You need your own copy of the game. This repository contains no game data and no
 - Original engine crashes fixed, faster loading, HUD at the screen edges at wide modes.
 - The Direct3D 6 renderer is built into the exe (`GLI_DllFile=GliDX6`); an optional SDL build
   (window, input, timers through SDL) is the first step towards other platforms.
+- Linux (32-bit x86, SDL3, OpenGL 3.3 renderer): starts, shows the menu and plays levels; packages
+  as AppImage, `.deb` and an AUR `PKGBUILD` (see [Linux](#linux)).
 - Every change is measured with a regression harness: a fixed input sequence, the engine state
   hashed every frame, compared against a recorded baseline.
 
 See [CHANGELOG.md](CHANGELOG.md) for the details and [docs/ROADMAP.md](docs/ROADMAP.md) for what
 comes next.
+
+## Linux
+
+The Linux packages hold the engine, its OpenGL 3.3 renderer module and a launcher; no game data.
+They play the data of your own copy of the game (GOG release). Download them from
+[Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases):
+
+- **AppImage** (`rayman2-pc-sdl-VERSION-i686.AppImage`): any distribution; brings its own SDL3.
+  Make it executable (`chmod +x`) and run it.
+- **`.deb`** (`rayman2-pc-sdl_VERSION_i386.deb`, Debian 13 / Ubuntu 26.04 or later):
+  `sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install ./rayman2-pc-sdl_*_i386.deb`
+- **Arch Linux:** `tools/linux/PKGBUILD` (`makepkg -si`; needs the `multilib` repository).
+
+The engine is a 32-bit program, so it needs the system's 32-bit C library, OpenGL driver and
+window and audio libraries. The `.deb` and the AUR package pull them in. For the AppImage, the
+simplest way is the distribution's 32-bit SDL3 package, which depends on them: Arch `lib32-sdl3`
+(and `lib32-mesa`, or your driver's lib32 package), Debian/Ubuntu `libsdl3-0:i386`.
+
+First start: tell the launcher where the game is, once.
+
+```
+rayman2-pc-sdl --setup /path/to/Rayman2           # an installed game folder (holds Data/)
+rayman2-pc-sdl --setup setup_rayman_2_*.exe       # the GOG offline installer (needs innoextract)
+rayman2-pc-sdl                                    # play
+rayman2-pc-sdl --where                            # print the game folder in use
+```
+
+The installer is extracted to `~/.local/share/games/Rayman 2`, only what the game reads (`Data/`,
+`DLL/Snd_Cpa.ini`, `ubi.ini`). The game folder is only read: settings and saves go to the user's
+folders (below). `RAYMAN2_GAME_DIR` overrides the game folder.
 
 ## Building
 
@@ -79,15 +111,21 @@ on): Windows `Documents\UbiSoft\Rayman 2`; Linux `ubi.ini` and `Options/` in
 start copies the game folder's files there once. A file named `portable.txt` in the game folder
 keeps everything in the game folder.
 
-Linux (work in progress: it compiles and links, it does not run yet): 32-bit x86, gcc with
-32-bit support (`gcc-multilib`), CMake 3.20+, Ninja and the i386 SDL3 (`libsdl3-dev:i386`, e.g.
-Ubuntu 26.04 with `dpkg --add-architecture i386`). The renderer is the OpenGL 3.3 driver module:
+Linux: 32-bit x86, gcc with 32-bit support, CMake 3.20+, Ninja and the 32-bit SDL3 (Debian/Ubuntu:
+`gcc-multilib` and `libsdl3-dev:i386` after `dpkg --add-architecture i386`; Arch: `lib32-sdl3`
+from `multilib`). The renderer is the OpenGL 3.3 driver module:
 
 ```
 cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
       -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
 cmake --build build-linux
 ```
+
+Run `build-linux/Release/Rayman2` in the game folder, or package it:
+`tools/linux/package.sh VERSION build-linux OUT deb appimage` makes the `.deb` (needs `dpkg-deb`)
+and the AppImage (needs `appimagetool`, the i686 type2 runtime and an SDL3 that loads its backends
+at run time; the script's header has the details). `.github/workflows/linux.yml` builds both in
+Debian 13 on every push; `tools/linux/PKGBUILD` is the Arch package.
 
 The original-toolchain build of upstream (byte matching) is described in
 [BUILDING.md](BUILDING.md).

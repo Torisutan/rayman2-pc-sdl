@@ -15,11 +15,17 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   to keep everything there as before. CMake `R2_USER_FOLDER` (on).
 
 ### Build
-- **Linux (32-bit x86, source only):** the game starts, shows the menu and plays levels with the
+- **Linux (32-bit x86):** the game starts, shows the menu and plays levels with the
   OpenGL 3.3 renderer module (`tools/linux-i686.cmake`, see `CMakeLists.txt` for the configure
   line). Its engine state matches the Windows build that uses the same C math branch frame for
   frame in four of the five regression scenarios. The exe now goes to `<build>/<configuration>/`
   with every generator, beside its `DLL/` folder.
+- **Linux packages:** AppImage (i686, own SDL3), `.deb` (i386) and an Arch `PKGBUILD`, engine
+  only. The launcher `rayman2-pc-sdl --setup` takes an installed game folder or extracts the GOG
+  offline installer (innoextract), only what the game reads; see the README's Linux section.
+  Built in CI (`.github/workflows/linux.yml`, `tools/linux/package.sh`).
+- The Linux build keeps one rounding per float operation with any `-march` (`-ffp-contract=off`):
+  distribution flags with FMA changed the results.
 
 ### Tools
 - `tools/regress.py` runs on Linux too (`python3`, sandbox in the user's cache folder).
