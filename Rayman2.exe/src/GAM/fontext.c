@@ -30,11 +30,11 @@ char *__cdecl FON_fn_szGetTextPointerForHandle(FON_tdxHandleOfText hString)
 {
     if (hString == FON_C_xInvalidTextHandle)
         return NULL;
-#ifdef RAYMAN2_ADVANCED_SETTINGS   /* the advanced settings page's own texts */
+#ifdef RAYMAN2_ADVANCED_SETTINGS
     if (hString >= GAM_C_hFirstAdvancedSettingsText
         && hString < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAdvancedSettingsTexts)
         return GAM_fn_szGetAdvancedSettingsText(hString);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
+#endif
 
     if (hString < FON_C_HandleOffsetForCommonLanguage)
     {

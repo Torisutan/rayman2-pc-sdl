@@ -2419,9 +2419,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stStringProc(
         AI_M_pfn_fn_vWriteProfileString(
             "RAYMAN2", "Language",
             ((tdstLanguageStructure *)GAM_g_stEngineStructure.p_stLanguageTable)[stParam.uParam.ucValue].szLanguageCode);
-#ifdef RAYMAN2_LANGUAGE_ONCE   /* the language screen only until a language was chosen */
+#ifdef RAYMAN2_LANGUAGE_ONCE
         GAM_fn_vLanguageChosen();
-#endif /* RAYMAN2_LANGUAGE_ONCE */
+#endif
         break;
 
     case 0xef:

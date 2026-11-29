@@ -16152,7 +16152,7 @@
 "addr": "0x00462A90",
 "name": "CreateType21AGO",
 "src": "src/AGO/AGO.c",
-"len": 324,
+"len": 281,
 "verdict": "MISMATCH"
 },
 {

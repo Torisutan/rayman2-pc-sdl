@@ -15,13 +15,13 @@
 #include "ERM/CpaError.h"
 
 #include "GAM/GAM_pc.h"
+
 #if defined(RAYMAN2_LANGUAGE_ONCE)
 #include "GAM/GAM_langonce.h"
 #endif
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GAM/GAM_advset.h"
 #endif
-
 #include "HIE/HIE_types.h"
 
 #include "POS/POS_types.h"
@@ -1133,12 +1133,12 @@ void fn_vInitLevelLoop(void)
     *(unsigned int *)&g_hSOCurrentMainSector = 0;
     *(unsigned int *)&g_hSOPreviousMainSector = 0;
     AGO_vInit();
-#ifdef RAYMAN2_LANGUAGE_ONCE   /* the language screen only until a language was chosen */
+#ifdef RAYMAN2_LANGUAGE_ONCE
     GAM_fn_vLanguageOnceAfterLoad();
-#endif /* RAYMAN2_LANGUAGE_ONCE */
-#ifdef RAYMAN2_ADVANCED_SETTINGS   /* the website entry becomes the advanced settings page */
+#endif
+#ifdef RAYMAN2_ADVANCED_SETTINGS
     GAM_fn_vAdvancedSettingsAfterLoad();
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
+#endif
 
     szSaveFirstName[0] = '\0';
     GLI_pc_fn_vReadIniString((char *)GAM_LL_szRegSection, (char *)GAM_LL_szRegLanguage, 0x104, szSaveFirstName);

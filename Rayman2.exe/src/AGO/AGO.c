@@ -1573,25 +1573,21 @@ void CreateType21AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	MTH3D_tdstVector Pos;
 	MTH3D_tdstVector Direction;
 	int i;
-	MTH_tdxReal fi;
+	int j;
 	/* 0x4B9B18 */
 	MTH_tdxReal xTemp;
 
 	xTemp = MTH_M_xInv(parameter);
 
-	Direction.xX = MTH_M_xMul(MTH_M_xSub(p_stDirection->xX, p_stPosition->xX), xTemp);
-	Direction.xY = MTH_M_xMul(MTH_M_xSub(p_stDirection->xY, p_stPosition->xY), xTemp);
-	Direction.xZ = MTH_M_xMul(MTH_M_xSub(p_stDirection->xZ, p_stPosition->xZ), xTemp);
+	for (j = 0; j < 3; j++)
+		((MTH_tdxReal *)&Direction)[j] = MTH_M_xMul(MTH_M_xSub(((MTH_tdxReal *)p_stDirection)[j], ((MTH_tdxReal *)p_stPosition)[j]), xTemp);
 
-	i = 0;
-	fi = AGO_asm_K_c9dc;
-	while (fi < parameter)
+	for (i = 0 ; MTH_M_xLongToReal(i) < parameter ; i++)
 	{
 		AGO_Part *p;
 
-		Pos.xX = MTH_M_xAdd(p_stPosition->xX, MTH_M_xMul(MTH_M_xAdd(fi, AGO_g_Type21Offset), Direction.xX));
-		Pos.xY = MTH_M_xAdd(p_stPosition->xY, MTH_M_xMul(MTH_M_xAdd(fi, AGO_g_Type21Offset), Direction.xY));
-		Pos.xZ = MTH_M_xAdd(p_stPosition->xZ, MTH_M_xMul(MTH_M_xAdd(fi, AGO_g_Type21Offset), Direction.xZ));
+		for (j = 0; j < 3; j++)
+			((MTH_tdxReal *)&Pos)[j] = MTH_M_xAdd(((MTH_tdxReal *)p_stPosition)[j], MTH_M_xMul(MTH_M_xAdd(MTH_M_xLongToReal(i), AGO_g_Type21Offset), ((MTH_tdxReal *)&Direction)[j]));
 
 		p = AGO_vCreatePart( AGO_STILL |  AGO_SHADE_TWOFRAMES,  &Pos,  NULL,  MTH_C_2 , MTH_M_xConstFloatToReal(0.7f), MTH_M_xConstFloatToReal(0.7f), hVisualMaterial);
 		if (p)
