@@ -1902,12 +1902,18 @@ language screen sets the language), `DreamcastLevels=0|1`.
   name, second name, data), texture list.
   The Dreamcast triangle element has one more pointer at 0x18 after the PC's four arrays (0x20
   holds one only sometimes). Visual element types found: 1 (triangles) and 3 (sprites) only.
-  Reached as pointers, of the dwords in range: Menu level 10970 / 12207 (89.9 %), fix 15703 /
-  19819 (79.2 %); Morb_00 level 34703 / 39063 (88.8 %), fix 16663 / 19819 (84.1 %); no anomaly.
-  The rest is a long tail of small fields (`tools/local/dc_left.py` groups it by the walked field
-  nearest below): radiosity of instantiated objects, action tables, sector-list nodes, collision
-  activation lists, animated textures, the triangle element's 0x20 field, and structures not
-  reached by any walked field.
+  Then radiosity (LOD count + array of colour count/pointer), the intelligences' script pointer
+  and action table, each actor's preallocated sector node (super-object at +0; the sectors'
+  actor lists themselves are empty in the image, filled at run time), and waypoint graphs (double
+  lists with header pointers: nodes next/prev/header/graph/waypoint/2 dwords/arc list, arcs
+  next/prev/header/node; `INFO.LOG` graphs 2/2 and 10/10 walked; each graph's first node has a
+  non-pointer in its previous field).
+  Reached as pointers, of the dwords in range: Menu level 11171 / 12207 (91.5 %), fix 15725 /
+  19819 (79.3 %); Morb_00 level 35749 / 39063 (91.5 %), fix 16689 / 19819 (84.2 %). The rest is a
+  long tail (`tools/local/dc_left.py` groups it by the walked field nearest below): collision
+  activation lists and zones, sector placeholder lists, animated textures, the triangle element's
+  0x20 field, dynamics, cinematic info, camera lists, object-type names, and structures no walked
+  field reaches.
   **Checked against the console's own `INFO.LOG`** (addresses of states, behaviours, minds,
   sectors, animation references, graphs, super-objects): walked Menu states 426/426, animation
   references 324/324, sectors 7/7, behaviours 243/279, super-objects 75/90, minds 35/50; Morb_00
