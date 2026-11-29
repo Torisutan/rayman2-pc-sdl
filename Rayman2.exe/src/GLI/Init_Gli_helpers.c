@@ -34,7 +34,13 @@ typedef struct GLI_pc_tdstDisplayMode_
 static long          GLI_pc_g_lCurrentModeIndex;
 static GLI_pc_tdstStandardDisplayMode GLI_pc_a_stStandardDisplayMode[3];   /* 0x00504300 */
 
-static GLI_pc_tdstDisplayMode GLI_pc_a_stDisplayMode[36];   /* 0x00504320 */
+#ifdef RAYMAN2_FIX_BUGS
+/* FIX(BUGS.md#10) */
+#define GLI_pc_C_lMaxDisplayModes   128
+#else
+#define GLI_pc_C_lMaxDisplayModes   36
+#endif /* RAYMAN2_FIX_BUGS */
+static GLI_pc_tdstDisplayMode GLI_pc_a_stDisplayMode[GLI_pc_C_lMaxDisplayModes];   /* 0x00504320 */
 
 /* 0x004A0484 */
 static long GLI_pc_gs_lDeferredModeSentinel = -1;
@@ -136,6 +142,11 @@ void __cdecl GLI_pc_fn_vAddDisplayMode(long lModeId, long lWidth, long lHeight, 
     long           lIndex   = 0;
     int            bDid640or800 = 0;
 
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#10) */
+    if ((long)GLI_pc_g_ulNbDisplayModes >= GLI_pc_C_lMaxDisplayModes)
+        return;
+#endif /* RAYMAN2_FIX_BUGS */
     while (lIndex < (long)GLI_pc_g_ulNbDisplayModes
            && (lWidth > (long)p_stTable[lIndex].ulWidth
                || (lWidth == (long)p_stTable[lIndex].ulWidth && lHeight > (long)p_stTable[lIndex].ulHeight))) {
