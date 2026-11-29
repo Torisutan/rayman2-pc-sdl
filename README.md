@@ -14,7 +14,7 @@ layout, data structures and coding style. Every departure is listed with its rea
 
 You need your own copy of the game. This repository contains no game data and no executables.
 
-## Status (v0.1.2)
+## Status (v0.2.0)
 
 - Builds with current MSVC as a 32-bit Windows exe; runs the whole game with the retail game
   data and the install's renderer and sound DLLs.
@@ -157,7 +157,7 @@ The original-toolchain build of upstream (byte matching) is described in
 ## Legal
 
 This repository contains no game data, executables or toolchain binaries. The prebuilt
-`Rayman2.exe` on the Releases page is compiled from this source with the default options. It
-contains no game data, assets or original Ubisoft binaries, and it runs only with your own copy of
-the game (GOG release). Rayman is a trademark of Ubisoft. This project is not
-affiliated with or endorsed by Ubisoft.
+`Rayman2.exe` and the Linux packages on the Releases page are compiled from this source (the exe
+with the default options). They contain no game data, assets or original Ubisoft binaries, and
+they run only with your own copy of the game (GOG release). Rayman is a trademark of Ubisoft. This
+project is not affiliated with or endorsed by Ubisoft.

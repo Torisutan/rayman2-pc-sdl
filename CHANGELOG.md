@@ -3,7 +3,10 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
-## Unreleased
+## v0.2.0 (2026-11-29)
+
+First Linux build (32-bit x86) with AppImage, `.deb` and Arch packages; settings and saves per user
+in SDL builds. The prebuilt Windows `Rayman2.exe` is the default build as before.
 
 ### Game
 - **Settings and saves per user (SDL builds):** `ubi.ini`, the options and the save games now live
