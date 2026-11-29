@@ -1900,8 +1900,14 @@ language screen sets the language), `DreamcastLevels=0|1`.
   fix animation events, 280 fix textures): text tables (into the `.LNG` image, which lies right
   after the level in the console's memory), entry actions (0x1C bytes: keyword count, keywords,
   name, second name, data), texture list.
-  Reached as pointers, of the dwords in range: Menu level 10855 / 12207 (88.9 %), fix 15634 /
-  19819 (78.9 %); Morb_00 level 34387 / 39063 (88.0 %), fix 16594 / 19819 (83.7 %); no anomaly.
+  The Dreamcast triangle element has one more pointer at 0x18 after the PC's four arrays (0x20
+  holds one only sometimes). Visual element types found: 1 (triangles) and 3 (sprites) only.
+  Reached as pointers, of the dwords in range: Menu level 10970 / 12207 (89.9 %), fix 15703 /
+  19819 (79.2 %); Morb_00 level 34703 / 39063 (88.8 %), fix 16663 / 19819 (84.1 %); no anomaly.
+  The rest is a long tail of small fields (`tools/local/dc_left.py` groups it by the walked field
+  nearest below): radiosity of instantiated objects, action tables, sector-list nodes, collision
+  activation lists, animated textures, the triangle element's 0x20 field, and structures not
+  reached by any walked field.
   **Checked against the console's own `INFO.LOG`** (addresses of states, behaviours, minds,
   sectors, animation references, graphs, super-objects): walked Menu states 426/426, animation
   references 324/324, sectors 7/7, behaviours 243/279, super-objects 75/90, minds 35/50; Morb_00
