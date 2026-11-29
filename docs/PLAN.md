@@ -1852,12 +1852,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | design variable memory | the current buffer holds only the fill byte 0xAB (**checked**, Morb_00: 78 buffers, 6272 bytes); values only in the initial buffer | copy initial to current |
   | matrix | 0x68 bytes: type, rotation 3x3, scale 3x4, translation, a float 1.0 (**checked**); PC `POS_tdstCompletePosition` 0x58: type, translation, rotation 3x3, transform 3x3 | rewrite |
   | standard game | 0x30 bytes instead of 0x34 (**checked**): the two init enums are bytes in one dword at 0x10, the rest follows 4 bytes earlier | rewrite |
-  | object list entry | 4 bytes shorter (no last dword) | new array |
-  | physical object | no level-of-detail header (visual set direct) | rewrite |
-  | waypoint graph | no name pointers | rewrite |
+  | object list entry | 4 bytes shorter (no last dword): 16 bytes (**checked by the walk**) | new array |
+  | physical object | no level-of-detail table: the visual set is 16 bytes (material?, geometric object, 2 zero dwords) (**checked by the walk**) | rewrite |
+  | waypoint graph | no name pointers (**checked by the walk**, `INFO.LOG` graphs all reached) | rewrite |
   | light | different padding (no dword, an extra dword, no four zero dwords, one float for two dwords) | rewrite |
-  | texture info, visual material | other fields; animated textures with a 0xD0-byte gap | rewrite |
-  | sprite element | one sprite inline instead of a pointer + count | rewrite |
+  | texture info, visual material | texture info 28 bytes without pointers (pixels from the `.TEX` file, in order); visual material: an extra dword at 4, texture at 0x4C, animated textures after a 0xD0-byte gap (**material checked by the walk**) | rewrite |
+  | sprite element | one sprite inline instead of a pointer + count (**checked by the walk**) | rewrite |
   | animation event | 6 bytes instead of 12 | new arrays |
   | input structure, entry actions, keywords | Dreamcast pad: other layout (0x278 bytes before the entry actions), a second name pointer per entry action, the Dreamcast key codes and keyword function table | **keep the PC's input**: map the scripts' button nodes from the Dreamcast entry actions to the PC's **by name** (measured: the Dreamcast fix has 156 entry actions of 0x1C bytes, each named, e.g. `Action_Pad_AxeX`, `CheatMurfy`, `SoftReset`; the PC's entry actions are named the same way, `tools/local/ipt_dump.py`; the counts differ) |
   | localisation | no `field4`; the texts in `TEXTS/<LANGUAGE>.LNG` | read the LNG files |
