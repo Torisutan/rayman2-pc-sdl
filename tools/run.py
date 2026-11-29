@@ -10,6 +10,7 @@ and started there (it expects the game folder as its own folder and working dire
 
   python tools/run.py EXE                       alive + visible window after --seconds?
   python tools/run.py EXE --level Morb_00       once the menu plays, load that level directly
+  python tools/run.py --levels                  the known level codes (--level takes any case)
   python tools/run.py EXE --shot 10,20          screen captures at those seconds (build/run/shots)
   python tools/run.py EXE --mode 1440x1080      display mode written into the sandbox's ubi.ini
   python tools/run.py EXE --keys 12:esc,13:down key presses at those seconds (DirectInput scancodes)
@@ -243,6 +244,89 @@ def image_base(hproc):
 
 E_EM_ModeChangeLevel, E_EM_ModePlaying = 6, 9
 
+# Known levels: code (the map folder's spelling) -> name in the game's order
+KNOWN_LEVELS = [
+    ("Menu", "Main Menu"),
+    ("Jail_10", "Opening / Prologue - Stormy Seas"),
+    ("Jail_20", "Rayman meets Globox / Prologue - Jail"),
+    ("Learn_10", "The Woods of Light"),
+    ("Mapmonde", "The Hall of Doors"),
+    ("Learn_30", "The Fairy Glade part 1"),
+    ("Learn_31", "The Fairy Glade part 2 / revisited"),
+    ("Bast_20", "The Fairy Glade part 3"),
+    ("Bast_22", "The Fairy Glade part 4"),
+    ("Learn_60", "The Fairy Glade part 5"),
+    ("Raycap", "Score Screen"),
+    ("Bonux", "Bonus Level"),
+    ("Ski_10", "The Marshes of Awakening part 1"),
+    ("Ski_60", "The Marshes of Awakening part 2"),
+    ("Batam_10", "Meanwhile on the Pirate Prison-Ship"),
+    ("Chase_10", "The Bayou part 1"),
+    ("Chase_22", "The Bayou part 2"),
+    ("Ly_10", "The Walk of Life"),
+    ("Nego_10", "Council Chamber of the Teensies"),
+    ("Water_10", "The Sanctuary of Water and Ice part 1"),
+    ("Water_20", "The Sanctuary of Water and Ice part 2"),
+    ("Poloc_10", "First Mask is given to Polokus"),
+    ("Rodeo_10", "The Menhir Hills part 1"),
+    ("Rodeo_40", "The Menhir Hills part 2"),
+    ("Rodeo_60", "The Menhir Hills part 3"),
+    ("Vulca_10", "The Cave of Bad Dreams part 1"),
+    ("Vulca_20", "The Cave of Bad Dreams part 2"),
+    ("GLob_30", "The Canopy part 1"),
+    ("GLob_10", "The Canopy part 2"),
+    ("GLob_20", "The Canopy part 3"),
+    ("Whale_00", "Whale Bay part 1"),
+    ("Whale_05", "Whale Bay part 2"),
+    ("Whale_10", "Whale Bay part 3"),
+    ("Plum_00", "The Sanctuary of Stone and Fire part 1"),
+    ("Plum_20", "The Sanctuary of Stone and Fire optional part"),
+    ("Plum_10", "The Sanctuary of Stone and Fire part 2"),
+    ("Poloc_20", "Second Mask is given to Polokus"),
+    ("Bast_09", "The Echoing Caves intro"),
+    ("Bast_10", "The Echoing Caves part 1"),
+    ("Cask_10", "The Echoing Caves part 2"),
+    ("Cask_30", "The Echoing Caves part 3"),
+    ("Nave_10", "The Precipice part 1"),
+    ("Nave_15", "The Precipice part 2"),
+    ("Nave_20", "The Precipice part 3"),
+    ("Seat_10", "The Top of the World part 1"),
+    ("Seat_11", "The Top of the World part 2"),
+    ("Earth_10", "The Sanctuary of Rock and Lava part 1"),
+    ("Earth_20", "The Sanctuary of Rock and Lava part 2"),
+    ("Earth_30", "The Sanctuary of Rock and Lava part 3"),
+    ("Ly_20", "The Walk of Power"),
+    ("Helic_10", "Beneath the Sanctuary of Rock and Lava part 1"),
+    ("Helic_20", "Beneath the Sanctuary of Rock and Lava part 2"),
+    ("Helic_30", "Beneath the Sanctuary of Rock and Lava part 3"),
+    ("Poloc_30", "Third Mask is given to Polokus"),
+    ("Morb_00", "Tomb of the Ancients part 1"),
+    ("Morb_10", "Tomb of the Ancients part 2"),
+    ("Morb_20", "Tomb of the Ancients part 3"),
+    ("Learn_40", "The Iron Mountains part 1"),
+    ("Ball", "The Iron Mountains balloon flight"),
+    ("Ile_10", "The Iron Mountains part 2 / The Gloomy Island"),
+    ("Mine_10", "The Iron Mountains part 3 / The Pirate Mines"),
+    ("Poloc_40", "Fourth Mask is given to Polokus"),
+    ("Batam_20", "Razorbeard buys the Grolgoth"),
+    ("Boat01", "The Prison Ship part 1"),
+    ("Boat02", "The Prison Ship part 2"),
+    ("Astro_00", "The Prison Ship part 3"),
+    ("Astro_10", "The Prison Ship part 4"),
+    ("Rhop_10", "The Crow's Nest"),
+    ("End_10", "Ending"),
+    ("Staff_10", "Credits / Staff Roll"),
+]
+
+
+def level_code(level):
+    """The known spelling of a level code (case-insensitive), else the code as given."""
+    for code, _ in KNOWN_LEVELS:
+        if code.lower() == level.lower():
+            return code
+    print("level: %s is not a known level code (--levels lists them)" % level)
+    return level
+
 
 class LevelPoke:
     """Once the engine plays (mode 9; the menu is a level too) for `settle` seconds, request the
@@ -253,7 +337,7 @@ class LevelPoke:
         eng, save = syms.get("GAM_g_stEngineStructure_storage"), syms.get("GAM_pc_g_ucMode6SaveFlag_storage")
         if eng is None or save is None:
             sys.exit("--level: engine structure / save flag not in %s" % map_path)
-        self.h, self.level, self.settle = hproc, level, settle
+        self.h, self.level, self.settle = hproc, level_code(level), settle
         self.cells = {"mode": eng, "name": eng + 0x01, "next": eng + 0x1F, "save": save}
         self.preferred = preferred_base
         self.delta = None
@@ -290,14 +374,15 @@ class LevelPoke:
                 self._write("mode", bytes([E_EM_ModeChangeLevel]))
                 self.t_poke = now
                 print("level: change to %s requested at %.1fs" % (self.level, now))
-        elif mode == E_EM_ModePlaying and name == self.level:
+        elif mode == E_EM_ModePlaying and name is not None and name.lower() == self.level.lower():
             self.t_loaded = now
             print("level: %s loaded at %.1fs" % (self.level, now))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("exe")
+    ap.add_argument("exe", nargs="?")
+    ap.add_argument("--levels", action="store_true", help="list the known level codes and exit")
     ap.add_argument("--seconds", type=float, default=20)
     ap.add_argument("--level")
     ap.add_argument("--shot", default="", help="comma-separated seconds")
@@ -308,6 +393,12 @@ def main():
                     help="set a key of the sandbox's ubi.ini (repeatable)")
     ap.add_argument("--keep", action="store_true", help="leave the game running at the end")
     a = ap.parse_args()
+    if a.levels:
+        for code, name in KNOWN_LEVELS:
+            print("%-10s %s" % (code, name))
+        return 0
+    if not a.exe:
+        ap.error("EXE is required")
     map_path = a.map or os.path.splitext(os.path.abspath(a.exe))[0] + ".map"
     if not os.path.exists(map_path):
         map_path = os.path.join(os.path.dirname(os.path.abspath(a.exe)), "Rayman2.map")
