@@ -6,7 +6,7 @@ tools/build_ref.py for the VC5 reference). See Rayman2.exe/src/app/regress.c for
 and hashed.
 
   python tools/regress.py run EXE OUT [--level Morb_00] [--frames 1800] [--input SCRIPT]
-                                      [--record SCRIPT] [--timeout 300] [--dx6 | --gl3]
+                                      [--record SCRIPT] [--slot N] [--timeout 300] [--dx6 | --gl3]
       run EXE in the sandbox (tools/run.py) and write the per-frame hash file OUT
   python tools/regress.py suite EXE OUTDIR [--only NAME ...] [--suite FILE] [--dx6 | --gl3]
       run every scenario of tools/regress/suite.txt (level, frames, input script) into
@@ -60,6 +60,8 @@ def do_run(a):
     env = dict(os.environ, R2_REGRESS_OUT=out, R2_REGRESS_FRAMES=str(a.frames))
     if a.level and a.level != "-":
         env["R2_REGRESS_LEVEL"] = a.level
+    if getattr(a, "slot", None):
+        env["R2_REGRESS_SLOT"] = str(a.slot)
     if a.record:
         env["R2_REGRESS_RECORD"] = os.path.abspath(a.record)
     else:
@@ -169,6 +171,7 @@ def main():
     r.add_argument("--frames", type=int, default=1800)
     r.add_argument("--input", default=DEFAULT_INPUT)
     r.add_argument("--record")
+    r.add_argument("--slot", type=int, help="load the save folder SlotN before the level")
     r.add_argument("--timeout", type=float, default=300)
     r.add_argument("--mode", help="display mode WxH (default: the install's ubi.ini, 1920x1080)")
     r.add_argument("--dx6", action="store_true", help="the Direct3D 6 driver (docs/PLAYTEST.md DX6 keys)")

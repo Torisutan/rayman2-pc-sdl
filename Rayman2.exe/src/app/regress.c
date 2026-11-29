@@ -9,7 +9,8 @@
  *     R2_REGRESS_RECORD the real keyboard is read instead and written in the script format;
  *   - once the menu has played REGRESS_C_lSettleFrames frames, the level R2_REGRESS_LEVEL is
  *     requested the way GAM_fn_vAskToChangeLevel requests one; R2_REGRESS_FRAMES frames after
- *     it plays, the process exits.
+ *     it plays, the process exits. With R2_REGRESS_SLOT=N the save folder SlotN is loaded first,
+ *     the way the menu's load does, so the level plays with that game's progress (powers, lums);
  *
  * Output (R2_REGRESS_OUT): one line per frame, "frame hash field=value ...", the state the previous
  * frame left: engine structure fields (no pointers, handles or real-time counts), main actor
@@ -34,6 +35,7 @@
 
 #include "app/regress.h"
 #include "GAM/GAM_types.h"
+#include "GAM/GamOpt.h"
 #include "HIE/HIE_types.h"
 #include "POS/POS_types.h"
 #include "MMG/MMG_globals.h"
@@ -45,11 +47,15 @@
 
 extern INO_tdhDevice INO_pc_a_hDevices_storage[INO_C_wNbMaxDevice];   /* INO/INO.c */
 extern unsigned char GAM_pc_g_ucMode6SaveFlag_storage;                /* GAM/GAM_engine.c */
+extern unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId); /* GAM/GamSave.c */
+extern unsigned char __cdecl SAI_fn_bInitAllWhen(unsigned short eUserFlags); /* SAI/SAI_Pub.c */
+extern unsigned char __cdecl GAM_pc_fn_ucIsSaveSlotPathValid(unsigned long ulSlotId); /* GAM/GamSave.c */
+extern long __cdecl GAM_pc_fn_lGetSaveSlotId(long lSlotId);           /* GAM/GamSave.c */
 
 #define REGRESS_C_ulFps            60
 #define REGRESS_C_lSettleFrames    60
 #define REGRESS_C_ulCounterRate    10000000ul   /* channels 1 and 2: the performance counter's rate on Windows */
-#define REGRESS_C_ulMaxScriptLines 512
+#define REGRESS_C_ulMaxScriptLines 65536   /* a recorded script has one line per frame with a key down */
 #define REGRESS_C_lMaxPath         260   /* a path from the environment (MAX_PATH on Windows) */
 
 typedef struct REGRESS_tdstScriptLine_
@@ -64,6 +70,7 @@ static int            gs_iActive = -1;            /* -1 = environment not read y
 static FILE          *gs_p_stOut;
 static FILE          *gs_p_stRecord;
 static char           gs_szLevel[GAM_C_MAX_NAME_LEVEL];
+static unsigned long  gs_ulSlot;   /* R2_REGRESS_SLOT: save folder loaded before the level (0 = none) */
 static long           gs_lFrames = 1800;
 static unsigned long  gs_ulFrame;                 /* frames started so far (virtual clock) */
 static long           gs_lPlayingFrames;          /* menu frames played before the request */
@@ -118,11 +125,17 @@ static void REGRESS_fn_vLoadScript(const char *szPath)
     if (p_stFile == NULL) {
         return;
     }
-    while (fgets(szLine, sizeof(szLine), p_stFile) != NULL && gs_iNbScript < REGRESS_C_ulMaxScriptLines) {
-        REGRESS_tdstScriptLine *p_stLine = &gs_a_stScript[gs_iNbScript];
+    while (fgets(szLine, sizeof(szLine), p_stFile) != NULL) {
+        REGRESS_tdstScriptLine *p_stLine;
         char *p_cHash = strchr(szLine, '#');
         char  szKeys[200];
         char *szTok;
+        if (gs_iNbScript >= REGRESS_C_ulMaxScriptLines) {
+            fprintf(stderr, "regress: %s has more than %d lines, the rest is ignored\n", szPath,
+                    (int)REGRESS_C_ulMaxScriptLines);
+            break;
+        }
+        p_stLine = &gs_a_stScript[gs_iNbScript];
         if (p_cHash != NULL) {
             *p_cHash = 0;
         }
@@ -156,6 +169,9 @@ int __cdecl REGRESS_fn_bActive(void)
     }
     if (REGRESS_fn_bEnv("R2_REGRESS_LEVEL", szBuf, sizeof(szBuf))) {
         strncpy(gs_szLevel, szBuf, sizeof(gs_szLevel) - 1);
+    }
+    if (REGRESS_fn_bEnv("R2_REGRESS_SLOT", szBuf, sizeof(szBuf))) {
+        gs_ulSlot = (unsigned long)atol(szBuf);
     }
     if (REGRESS_fn_bEnv("R2_REGRESS_FRAMES", szBuf, sizeof(szBuf))) {
         gs_lFrames = atol(szBuf);
@@ -269,6 +285,7 @@ static short REGRESS_fn_wReadKeyboardRecord(INO_tdstDevice *hDevice)
     }
     if (!bFirst) {
         fputc('\n', gs_p_stRecord);
+        fflush(gs_p_stRecord); /* a run that crashes keeps every key up to the crash */
     }
     return wRet;
 }
@@ -529,6 +546,21 @@ static void REGRESS_fn_vScenario(void)
         if (p_stEng->eEngineMode != E_EM_ModePlaying) {
             gs_lPlayingFrames = 0;
         } else if (++gs_lPlayingFrames >= REGRESS_C_lSettleFrames) {
+            if (gs_ulSlot != 0) {
+                /* the menu's load (AI function 0x5b): slot -> HiddenSlot, player values read.
+                   R2_REGRESS_SLOT names the folder (SlotN); the menu lists the folders by date */
+                unsigned long ulEntry = 1;
+                unsigned char bLoaded;
+                while (GAM_pc_fn_ucIsSaveSlotPathValid(ulEntry)
+                       && GAM_pc_fn_lGetSaveSlotId((long)ulEntry) != (long)gs_ulSlot) {
+                    ulEntry++;
+                }
+                bLoaded = fn_bLoadGameFromSlot(ulEntry);
+                g_stGameOptions.ulCurrentSlot = ulEntry;
+                if (fn_bLoadPlayerSaveGameAfterLoadLevel() && bLoaded) {
+                    SAI_fn_bInitAllWhen(4);
+                }
+            }
             strcpy(p_stEng->szNextLevelName, gs_szLevel);
             GAM_pc_g_ucMode6SaveFlag_storage = 0;
             p_stEng->eEngineMode = E_EM_ModeChangeLevel;
