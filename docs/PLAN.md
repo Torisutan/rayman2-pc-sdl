@@ -214,6 +214,9 @@ CMake option `R2_WIDESCREEN` (on); VC5 reference: `tools/build_ref.py --define R
   cursor, HUD (head, health bar, lum/cage counters and icons), pause menu (text, counters,
   masks; swirl background full width) and the loading vignette and bar keep 4:3 proportions
   in the band; the 3D view is Hor+. 1280x960 is unchanged.
+- **Open (2026-11-29):** user report: in `Glob_30` the health bar once stayed in the band. Not
+  reproduced: a fresh `Glob_30` run anchors it left (same boxes and group as Morb_00, not frozen).
+  Postponed until a reproduction (save or steps) exists.
 - **Not verified yet:** the logo path (`AGO_vDisplayLogo`) and script text
   (`fn_p_stCode4TextAffiche`) were not on screen in the test runs; windowed/fullscreen toggle
   and window resize are not tested; 21:9 needs windowed mode (no such monitor mode here).
