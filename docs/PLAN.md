@@ -1873,12 +1873,17 @@ language screen sets the language), `DreamcastLevels=0|1`.
   colours (e.g. alpha 0x8C) fall in that range.
 - **Walker started (29.11.2026, local tool):** level header, super-objects, actors, standard game,
   brain, mind, intelligences, AI model, behaviours (16 bytes), 12-byte script nodes (pointer
-  parameters by node type), macros, design variables and their buffers (pointer types). Menu: 2027
-  of the level image's 12207 dwords in range reached as pointers (16.6 %), 984 of the fix's 19818
-  (5.0 %); every slot it reads is in range (none outside the set). Left: 3D data, families (double
-  lists, next filled at load), states/transitions/prohibitions and object lists (arrays), animation
-  bank, physical and geometric objects, materials and textures, sectors, lights, collision,
-  dynamics, waypoints: a faithful port of the viewer's readers with the list rules above.
+  parameters by node type), macros, design variables and their buffers (pointer types), 3D data,
+  families, states (arrays of 0x20 bytes), transitions (12), prohibitions, object lists (12) and
+  their entries (16; an entry's object only when its third dword is set, as the viewer),
+  instantiated and physical objects (the visual set is the geometric object), geometric objects
+  (R2 layout) and their triangle elements, sector list heads. A pointer field whose value lies
+  outside both images is counted as an anomaly: none (two wrong layouts found and fixed this way).
+  Reached as pointers, of the dwords in range: Menu level 3792 / 12207 (31.1 %), fix 7914 / 19818
+  (39.9 %); Morb_00 level 9943 / 39063 (25.5 %), fix 9092 / 19818 (45.9 %). Of the rest, most point
+  to structures not walked yet (materials, texture infos, vertex and index arrays, lights,
+  collision, animation bank, dynamics, waypoints) and 792 (Morb_00) to super-objects from lists not
+  walked yet (sector actor lists, list heads).
 - **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
   readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
   `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
