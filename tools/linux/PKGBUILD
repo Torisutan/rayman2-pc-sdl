@@ -1,0 +1,31 @@
+# AUR package of the engine (32-bit x86, as tools/linux/package.sh): the engine, its renderer
+# module and the launcher; never game data or Ubisoft binaries. Publish: copy this file to the AUR
+# repository, set sha256sums for the tag tarball, run makepkg --printsrcinfo > .SRCINFO.
+# Maintainer: Torisutan <Torisutan@users.noreply.github.com>
+pkgname=rayman2-pc-sdl
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Engine for Rayman 2: The Great Escape, from a decompilation of the PC version (no game data)'
+arch=('x86_64')
+url='https://github.com/Torisutan/rayman2-pc-sdl'
+license=('unknown')
+depends=('lib32-glibc' 'lib32-gcc-libs' 'lib32-sdl3' 'hicolor-icon-theme' 'sh')
+makedepends=('cmake' 'ninja' 'python')
+optdepends=('innoextract: rayman2-pc-sdl --setup with the GOG offline installer'
+            'libnotify: launcher messages when started from the desktop')
+# package.sh strips the engine and its module. No LTO: some functions and globals are declared
+# with other types in other files, and gcc warns that LTO may misoptimize them.
+options=('!debug' '!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja --toolchain "$srcdir/$pkgname-$pkgver/tools/linux-i686.cmake" \
+        -DCMAKE_BUILD_TYPE=Release -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+    cmake --build build
+}
+
+package() {
+    sh "$pkgname-$pkgver/tools/linux/package.sh" "$pkgver" build stage
+    cp -a stage/root/. "$pkgdir/"
+}
