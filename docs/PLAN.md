@@ -2021,6 +2021,23 @@ language screen sets the language), `DreamcastLevels=0|1`.
 - **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
   readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
   `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
+- **Module split (user, 29.11.2026):** `GAM/Specif/`, as the original engine's console loaders
+  (`GAM/Specif/LoadLvl.c`, `u_Ld*.c`) and the console executable's own loader module (`DCLoad.c`):
+  `DCLoad.c` (the images, their slot bitmaps, the relocation), `DCWalk.c` (the walk), `DCConv.c`
+  (the difference table's conversions; split per family later if it grows), `DCInput.c` (entry
+  actions by name); `GAM/Initeng.c` gets only two fenced calls (fix and level), by order to the
+  decomp. Sub-steps, one per session: 4.3a load + walk + relocate, checked offline; 4.3b the
+  conversions; 4.3c hooks, input, texts and textures, measured by the menu.
+- **4.3a done (29.11.2026):** `GAM/Specif/DCLoad.c` and `DCWalk.c` (the walk of the local tool, in
+  C, same order of visits). `tools/dc_walk_check.py` (MSVC 5.0, or `--gcc`): Menu and Morb_00, the
+  slots are exactly the fix's and level's dwords in range (Menu 19819 + 12207, Morb_00 19819 +
+  39063), no anomaly, no unaligned field, and after relocation every slot points at its target's
+  byte and every other dword is unchanged; also equal slot by slot to the local tool's set. Not
+  called by the game yet; with the option off nothing is compiled (suite unchanged). Open for the
+  next sub-steps: relocation in place needs 4-byte pointers (`fn_lDCRelocateSlots` refuses
+  otherwise): the 64-bit targets need the structures rebuilt, decide with "64-bit data" (Phase 5);
+  the images are read with the C runtime (`fopen`, `malloc`), to move onto the engine's file and
+  memory modules when the hooks go in (4.3c).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
