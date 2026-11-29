@@ -3,6 +3,19 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
+## v0.3.1 (2026-11-29)
+
+Hotfix for a hang when the rings spawn their particles.
+
+### Fixes
+- **Hang at the rings:** shooting the rings in Learn_40 (and any other place that spawns the
+  ring sparkle particles, type 21) froze the game for good. The decompiled particle loop never
+  advanced its counter; it now ends as in retail (decompilation fix, from upstream). All platforms.
+
+### Known issues
+- As v0.3.0: `GLI_Mode` in `ubi.ini` must end in `x 16`; modes wider or taller than 2048 pixels
+  crash at start.
+
 ## v0.3.0 (2026-11-29)
 
 Hotfix for missing level objects, plus the language and Advanced Settings changes since v0.2.0.
