@@ -18,6 +18,9 @@
 #if defined(RAYMAN2_LANGUAGE_ONCE)
 #include "GAM/GAM_langonce.h"
 #endif
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+#include "GAM/GAM_advset.h"
+#endif
 
 #include "HIE/HIE_types.h"
 
@@ -1128,6 +1131,9 @@ void fn_vInitLevelLoop(void)
 #ifdef RAYMAN2_LANGUAGE_ONCE   /* the language screen only until a language was chosen */
     GAM_fn_vLanguageOnceAfterLoad();
 #endif /* RAYMAN2_LANGUAGE_ONCE */
+#ifdef RAYMAN2_ADVANCED_SETTINGS   /* the website entry becomes the advanced settings page */
+    GAM_fn_vAdvancedSettingsAfterLoad();
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
     szSaveFirstName[0] = '\0';
     GLI_pc_fn_vReadIniString((char *)GAM_LL_szRegSection, (char *)GAM_LL_szRegLanguage, 0x104, szSaveFirstName);

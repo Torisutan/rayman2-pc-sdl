@@ -1,0 +1,491 @@
+/*
+ =======================================================================================
+  Name        : GAM_advset.c
+  Description : "Advanced Settings" page in place of the main menu's website entry
+                (RAYMAN2_ADVANCED_SETTINGS, docs/PLAN.md "Advanced settings and Dreamcast
+                levels")
+
+  The front end is the Menu level's menu actor: its behaviours fill the page arrays of its
+  design variables (texts, positions, entry states, number of entries, selected entry),
+  draw them and change to the page's behaviour; one reflex moves the cursor over any page.
+  Its main menu's entry 4 (text 0x16A) calls procedure 0x171 with the game's web address.
+  After the Menu level is loaded, its trees are changed here, never the data on disk:
+  - text 0x16A becomes the fork's "Advanced Settings" text;
+  - the call of procedure 0x171 with the web address becomes a copy of the control page's
+    setup (title + one entry, the page model with that shape), with the fork's texts, the
+    entry inactive (state 1, as the original's empty LOAD entry) when DCDATA/ is missing,
+    and the page behaviour built here;
+  - the page behaviour: the options page's back rules (to the main menu, the cursor put
+    back on entry 4) and a confirm rule that calls procedure 0x171 with the page's action
+    string, then draws the page again.
+  Trees are copied, never moved: depth alone delimits a node's arguments
+  (fn_p_stSkipThisArgument). Without the expected nodes nothing is changed and the entry
+  stays the website.
+ =======================================================================================
+ */
+#ifdef RAYMAN2_ADVANCED_SETTINGS
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "AI/AI_types.h"
+#include "AI/AI_Struc.h"
+#include "AI/EnumType.h"
+#include "AI/EnumKey.h"
+#include "AI/StrIntel.h"
+#include "GAM/GAM_types.h"
+#include "GAM/GAM_advset.h"
+#include "GLI/Init_Gli_helpers.h"
+#ifdef RAYMAN2_REGRESS
+#include "app/regress.h"
+#endif /* RAYMAN2_REGRESS */
+
+/* ubi.ini section of the original's Language key */
+#define C_szIniSection          "RAYMAN2"
+/* the Dreamcast data folder in the game folder, as on the disc */
+#define C_szDreamcastFix        "DCDATA/FIX.DAT"
+/* the page's action, the string parameter of procedure 0x171 in the page's confirm rule */
+#define C_szActionDreamcast     "R2:AdvancedSettings:DreamcastLevels"
+
+/* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
+#define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
+#define C_ulOperatorAffect      0x0B    /* operator := */
+#define C_hTextWebsite          0x16A   /* main menu entry 4 */
+#define C_hTextControl          0x175   /* control page title */
+#define C_hTextCalibration      0x176   /* control page entry */
+#define C_ulDsgSelected         17      /* selected entry */
+#define C_ulDsgEntryState       14      /* entry states: 1 inactive, 2 normal, 4 title */
+#define C_lEntryOptions         3       /* main menu entry the options page returns to */
+#define C_lEntryWebsite         4       /* main menu entry of the website */
+#define C_lStateInactive        1
+
+#define C_lMaxPatchedTrees      8
+#define C_lMaxPageRules         8
+
+/*----------------------------------------------------------------------------------------*/
+/* Texts: drafts, to be checked by a speaker of each language. Index: the language number
+   of the fix (0 English, 1 French, 2 Spanish, 3 Italian, 4 German). Accented letters as the
+   game's texts write them: lower case (code page 1252), also inside capitals. */
+static char *const gs_a_szTitle[] =
+{
+    "/C:ADVANCED SETTINGS",
+    "/C:PARAMETRES AVANCES",
+    "/C:OPCIONES AVANZADAS",
+    "/C:IMPOSTAZIONI AVANZATE",
+    "/C:ERWEITERTE EINSTELLUNGEN"
+};
+static char *const gs_a_szDreamcastOn[] =
+{
+    "/C:DREAMCAST LEVELS - ON",
+    "/C:NIVEAUX DREAMCAST - OUI",
+    "/C:NIVELES DE DREAMCAST - S\xED",
+    "/C:LIVELLI DREAMCAST - S\xEC",
+    "/C:DREAMCAST-LEVELS - AN"
+};
+static char *const gs_a_szDreamcastOff[] =
+{
+    "/C:DREAMCAST LEVELS - OFF",
+    "/C:NIVEAUX DREAMCAST - NON",
+    "/C:NIVELES DE DREAMCAST - NO",
+    "/C:LIVELLI DREAMCAST - NO",
+    "/C:DREAMCAST-LEVELS - AUS"
+};
+#define C_lNbLanguages  ((long)(sizeof(gs_a_szTitle) / sizeof(gs_a_szTitle[0])))
+
+static ACP_tdxBool gs_bDreamcastLevels;
+
+static char gs_szActionDreamcast[] = C_szActionDreamcast;
+
+/*----------------------------------------------------------------------------------------*/
+char *GAM_fn_szGetAdvancedSettingsText(long hText)
+{
+    long lLanguage = (long)(GAM_g_ucCurrentLanguage & 0xFF);
+
+    if (lLanguage >= C_lNbLanguages)
+        lLanguage = 0;
+    if (hText == GAM_C_hAdvancedSettingsDreamcast)
+        return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
+    return gs_a_szTitle[lLanguage];
+}
+
+/*----------------------------------------------------------------------------------------*/
+static ACP_tdxBool fn_bDreamcastDataPresent(void)
+{
+    FILE *p_stFile = fopen(C_szDreamcastFix, "rb");
+
+    if (p_stFile == NULL)
+        return FALSE;
+    fclose(p_stFile);
+    return TRUE;
+}
+
+static void fn_vReadDreamcastLevels(void)
+{
+    char szValue[8];
+
+    szValue[0] = '\0';
+    GLI_pc_fn_vReadIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
+    gs_bDreamcastLevels = (ACP_tdxBool)(strcmp(szValue, "1") == 0);
+}
+
+/*----------------------------------------------------------------------------------------*/
+#if !(defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU))
+extern AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
+#endif /* LINUX || OSX || PSP || WIIU */
+
+AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
+{
+    AI_tdstGetSetParam    stParam;
+    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    char                 *szString = fn_szGetStringFromTextOrStringParam(&stParam);
+
+    if (szString != NULL && strcmp(szString, C_szActionDreamcast) == 0)
+    {
+        if (fn_bDreamcastDataPresent())
+        {
+            gs_bDreamcastLevels = (ACP_tdxBool)!gs_bDreamcastLevels;
+            GLI_pc_fn_vWriteIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, gs_bDreamcastLevels ? "1" : "0");
+        }
+        return p_stNext;
+    }
+#if !(defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU))
+    return fn_p_stShellExecuteProcedure(p_SuperObjPerso, p_stTree);
+#else
+    return p_stNext;
+#endif /* LINUX || OSX || PSP || WIIU */
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* Trees */
+
+static AI_tdstNodeInterpret *gs_a_p_stAllocated[C_lMaxPatchedTrees + C_lMaxPageRules];
+static long gs_lNbAllocated;
+
+static AI_tdstComport gs_stPageComport;
+static AI_tdstTreeInterpret gs_a_stPageRules[C_lMaxPageRules];
+
+static AI_tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
+{
+    AI_tdstNodeInterpret *p_stTree;
+
+    if (gs_lNbAllocated >= (long)(sizeof(gs_a_p_stAllocated) / sizeof(gs_a_p_stAllocated[0])))
+        return NULL;
+    p_stTree = (AI_tdstNodeInterpret *)malloc((size_t)lNbNodes * sizeof(AI_tdstNodeInterpret));
+    if (p_stTree != NULL)
+        gs_a_p_stAllocated[gs_lNbAllocated++] = p_stTree;
+    return p_stTree;
+}
+
+static void fn_vFreeTrees(void)
+{
+    while (gs_lNbAllocated > 0)
+        free(gs_a_p_stAllocated[--gs_lNbAllocated]);
+}
+
+/* Number of nodes, the end of tree included */
+static long fn_lTreeLength(AI_tdstNodeInterpret *p_stTree)
+{
+    long l = 0;
+
+    while (!M_IsTheEndOfTree(p_stTree + l))
+        l++;
+    return l + 1;
+}
+
+/* Index of the first node at or after lFrom whose depth is not greater than ucDepth */
+static long fn_lEndOfArgument(AI_tdstNodeInterpret *p_stTree, long lFrom, unsigned char ucDepth)
+{
+    while (!M_IsTheEndOfTree(p_stTree + lFrom) && p_stTree[lFrom].ucDepth > ucDepth)
+        lFrom++;
+    return lFrom;
+}
+
+static long fn_lFindNode(AI_tdstNodeInterpret *p_stTree, long lFrom, unsigned char eType, unsigned long ulId)
+{
+    for (; !M_IsTheEndOfTree(p_stTree + lFrom); lFrom++)
+    {
+        if (p_stTree[lFrom].eType == eType && p_stTree[lFrom].uId == ulId)
+            return lFrom;
+    }
+    return -1;
+}
+
+/* The website call: procedure 0x171 whose only argument is a string node */
+static long fn_lFindWebsiteCall(AI_tdstNodeInterpret *p_stTree)
+{
+    long l = 0;
+
+    while ((l = fn_lFindNode(p_stTree, l, E_ti_Procedure, C_ulProcShellExecute)) >= 0)
+    {
+        AI_tdstNodeInterpret *p_stArg = p_stTree + l + 1;
+        if (p_stArg->eType == E_ti_String && p_stArg->ucDepth == p_stTree[l].ucDepth + 1
+            && fn_lEndOfArgument(p_stTree, l + 2, p_stTree[l].ucDepth) == l + 2
+            && p_stArg->uParam.szString != NULL && strncmp(p_stArg->uParam.szString, "http", 4) == 0)
+            return l;
+        l++;
+    }
+    return -1;
+}
+
+/* The statements of the Then block around node lNode: [*p_lBegin, *p_lEnd) */
+static ACP_tdxBool fn_bFindThenBlock(AI_tdstNodeInterpret *p_stTree, long lNode, long *p_lBegin, long *p_lEnd)
+{
+    unsigned char ucMin = p_stTree[lNode].ucDepth;
+    long l;
+
+    for (l = lNode - 1; l >= 0; l--)
+    {
+        if (p_stTree[l].ucDepth < ucMin)
+        {
+            ucMin = p_stTree[l].ucDepth;
+            if (p_stTree[l].eType == E_ti_KeyWord && p_stTree[l].uId == eKeyWord_Then)
+            {
+                *p_lBegin = l + 1;
+                *p_lEnd = fn_lEndOfArgument(p_stTree, l + 1, p_stTree[l].ucDepth);
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+/* Copy of lNb nodes, depths moved by cShift */
+static void fn_vCopyNodes(AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p_stSrc, long lNb, int iShift)
+{
+    long l;
+
+    for (l = 0; l < lNb; l++)
+    {
+        p_stDst[l] = p_stSrc[l];
+        p_stDst[l].ucDepth = (unsigned char)(p_stSrc[l].ucDepth + iShift);
+    }
+}
+
+/* A copied statement "dsgvar := constant": the constant set to lNew when it is lOld */
+static void fn_vPatchAffectConstant(AI_tdstNodeInterpret *p_stNodes, long lNb, unsigned long ulDsg, long lOld, long lNew)
+{
+    long l;
+
+    for (l = 0; l + 2 < lNb; l++)
+    {
+        if (p_stNodes[l].eType == E_ti_Operator && p_stNodes[l].uId == C_ulOperatorAffect
+            && p_stNodes[l + 1].eType == E_ti_DsgVarRef && p_stNodes[l + 1].uId == ulDsg
+            && p_stNodes[l + 2].eType == E_ti_Constant && p_stNodes[l + 2].uParam.lValue == lOld
+            && p_stNodes[l + 1].ucDepth == p_stNodes[l].ucDepth + 1 && p_stNodes[l + 2].ucDepth == p_stNodes[l].ucDepth + 1)
+            p_stNodes[l + 2].uParam.lValue = lNew;
+    }
+}
+
+/* The copied control page setup made the advanced settings page's */
+static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell, ACP_tdxBool bActive)
+{
+    AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
+    long l;
+
+    for (l = 0; l < lNb; l++)
+    {
+        AI_tdstNodeInterpret *p_stNode = p_stNodes + l;
+
+        if (p_stNode->eType == E_ti_TextRef && p_stNode->uParam.hText == C_hTextControl)
+            p_stNode->uParam.hText = GAM_C_hAdvancedSettingsTitle;
+        else if (p_stNode->eType == E_ti_TextRef && p_stNode->uParam.hText == C_hTextCalibration)
+            p_stNode->uParam.hText = GAM_C_hAdvancedSettingsDreamcast;
+        else if (p_stNode->eType == E_ti_ComportRef && p_stNode->uParam.pComport >= p_stFirst
+                 && p_stNode->uParam.pComport < p_stFirst + p_stIntell->ulNbComport)
+            p_stNode->uParam.pComport = &gs_stPageComport;   /* the control page's behaviour */
+        /* entry 1's state: "dsgvar 14 [1] := 2" */
+        else if (!bActive && l + 4 < lNb && p_stNode->eType == E_ti_Operator && p_stNode->uId == C_ulOperatorAffect
+                 && p_stNodes[l + 2].eType == E_ti_DsgVarRef && p_stNodes[l + 2].uId == C_ulDsgEntryState
+                 && p_stNodes[l + 3].eType == E_ti_Constant && p_stNodes[l + 3].uParam.lValue == 1
+                 && p_stNodes[l + 4].eType == E_ti_Constant)
+            p_stNodes[l + 4].uParam.lValue = C_lStateInactive;
+    }
+}
+
+static void fn_vPatchTexts(AI_tdstNodeInterpret *p_stTree)
+{
+    long l = 0;
+
+    while ((l = fn_lFindNode(p_stTree, l, E_ti_TextRef, C_hTextWebsite)) >= 0)
+        p_stTree[l++].uParam.hText = GAM_C_hAdvancedSettingsTitle;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* The control page setup: the Then block holding texts 0x175 and 0x176 */
+static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport **p_p_stComport, unsigned char *p_ucRule,
+                                     long *p_lBegin, long *p_lEnd)
+{
+    unsigned long c;
+    unsigned char r;
+
+    for (c = 0; c < p_stIntell->ulNbComport; c++)
+    {
+        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+        for (r = 0; r < p_stComport->ucNbRules; r++)
+        {
+            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
+            long l = fn_lFindNode(p_stTree, 0, E_ti_TextRef, C_hTextCalibration);
+            long lBegin, lEnd, k;
+
+            if (l < 0 || !fn_bFindThenBlock(p_stTree, l, &lBegin, &lEnd))
+                continue;
+            k = fn_lFindNode(p_stTree, lBegin, E_ti_TextRef, C_hTextControl);
+            if (k < 0 || k >= lEnd)
+                continue;
+            *p_p_stComport = p_stComport;
+            *p_ucRule = r;
+            *p_lBegin = lBegin;
+            *p_lEnd = lEnd;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
+{
+    AI_tdstComport *p_stOptions;
+    AI_tdstNodeInterpret *p_stConfirm, *p_stSetup;
+    unsigned char ucConfirmRule, r;
+    long lBegin, lEnd, lSetup, lNb;
+    unsigned long c;
+    ACP_tdxBool bActive = fn_bDreamcastDataPresent();
+
+    /* the page setup to copy, in the options page's confirm rule (its first nodes: If, the
+       button condition and its button, Then) */
+    if (!fn_bFindPageSetup(p_stIntell, &p_stOptions, &ucConfirmRule, &lBegin, &lEnd))
+        return;
+    p_stConfirm = p_stOptions->p_stRules[ucConfirmRule].p_stNodeInterpret;
+    if (p_stConfirm[0].eType != E_ti_KeyWord || p_stConfirm[0].uId != eKeyWord_If
+        || p_stConfirm[3].eType != E_ti_KeyWord || p_stConfirm[3].uId != eKeyWord_Then
+        || p_stOptions->ucNbRules > C_lMaxPageRules)
+        return;
+    p_stSetup = p_stConfirm + lBegin;
+    lSetup = lEnd - lBegin;
+
+    /* the page behaviour: the options page's other rules (its way back to the main menu),
+       then: If <confirm> Then { 0x171 <action>; <page setup> } */
+    gs_stPageComport.p_stRules = gs_a_stPageRules;
+    gs_stPageComport.p_stSchedule = NULL;
+    gs_stPageComport.ucNbRules = 0;
+    for (r = 0; r < p_stOptions->ucNbRules; r++)
+    {
+        AI_tdstNodeInterpret *p_stRule = p_stOptions->p_stRules[r].p_stNodeInterpret, *p_stCopy;
+
+        if (r == ucConfirmRule)
+            continue;
+        lNb = fn_lTreeLength(p_stRule);
+        if ((p_stCopy = fn_p_stNewTree(lNb)) == NULL)
+            return;
+        fn_vCopyNodes(p_stCopy, p_stRule, lNb, 0);
+        fn_vPatchAffectConstant(p_stCopy, lNb, C_ulDsgSelected, C_lEntryOptions, C_lEntryWebsite);
+        fn_vPatchTexts(p_stCopy);
+        gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stCopy;
+    }
+    {
+        AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + 2 + lSetup + 1);
+        unsigned char ucStatement = (unsigned char)(p_stConfirm[3].ucDepth + 1);
+
+        if (p_stRule == NULL)
+            return;
+        fn_vCopyNodes(p_stRule, p_stConfirm, 4, 0);
+        p_stRule[4] = p_stSetup[0];
+        p_stRule[4].eType = E_ti_Procedure;
+        p_stRule[4].uId = C_ulProcShellExecute;
+        p_stRule[4].ucDepth = ucStatement;
+        p_stRule[5] = p_stRule[4];
+        p_stRule[5].eType = E_ti_String;
+        p_stRule[5].uParam.szString = gs_szActionDreamcast;
+        p_stRule[5].ucDepth = (unsigned char)(ucStatement + 1);
+        fn_vCopyNodes(p_stRule + 6, p_stSetup, lSetup, (int)ucStatement - (int)p_stSetup[0].ucDepth);
+        fn_vPatchPageSetup(p_stRule + 6, lSetup, p_stIntell, bActive);
+        p_stRule[6 + lSetup] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
+        gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stRule;
+    }
+
+    /* the website calls: the page setup instead */
+    for (c = 0; c < p_stIntell->ulNbComport; c++)
+    {
+        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+        for (r = 0; r < p_stComport->ucNbRules; r++)
+        {
+            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stNew;
+            long lCall = fn_lFindWebsiteCall(p_stTree);
+
+            if (lCall >= 0)
+            {
+                lNb = fn_lTreeLength(p_stTree);
+                if ((p_stNew = fn_p_stNewTree(lNb - 2 + lSetup)) == NULL)
+                    return;
+                fn_vCopyNodes(p_stNew, p_stTree, lCall, 0);
+                fn_vCopyNodes(p_stNew + lCall, p_stSetup, lSetup, (int)p_stTree[lCall].ucDepth - (int)p_stSetup[0].ucDepth);
+                fn_vPatchPageSetup(p_stNew + lCall, lSetup, p_stIntell, bActive);
+                fn_vCopyNodes(p_stNew + lCall + lSetup, p_stTree + lCall + 2, lNb - lCall - 2, 0);
+                p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
+            }
+            fn_vPatchTexts(p_stComport->p_stRules[r].p_stNodeInterpret);
+        }
+        if (p_stComport->p_stSchedule != NULL)
+            fn_vPatchTexts(p_stComport->p_stSchedule->p_stNodeInterpret);
+    }
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* The menu actor: the one whose behaviours call procedure 0x171 with a web address */
+static AI_tdstScriptAI *fn_p_stFindMenuModel(HIE_tdstSuperObject *p_stSO)
+{
+    HIE_tdstSuperObject *p_stChild;
+    AI_tdstScriptAI *p_stFound;
+
+    if (p_stSO == NULL)
+        return NULL;
+    if (p_stSO->ulTypeOfLinkedObject == HIE_C_ulActor && p_stSO->hLinkedObject.p_Void != NULL)
+    {
+        tdstEngineObject *p_stObject = (tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
+        AI_tdstBrain *p_stBrain = (AI_tdstBrain *)p_stObject->h_Brain;
+
+        if (p_stBrain != NULL && p_stBrain->p_stMind != NULL && p_stBrain->p_stMind->p_stAIModel != NULL)
+        {
+            AI_tdstScriptAI *p_stIntell = p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell;
+            unsigned long c;
+            unsigned char r;
+
+            for (c = 0; p_stIntell != NULL && c < p_stIntell->ulNbComport; c++)
+            {
+                AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+                for (r = 0; r < p_stComport->ucNbRules; r++)
+                {
+                    if (fn_lFindWebsiteCall(p_stComport->p_stRules[r].p_stNodeInterpret) >= 0)
+                        return p_stIntell;
+                }
+            }
+        }
+    }
+    for (p_stChild = p_stSO->p_stFirstChild; p_stChild != NULL; p_stChild = p_stChild->p_stNextBrother)
+    {
+        if ((p_stFound = fn_p_stFindMenuModel(p_stChild)) != NULL)
+            return p_stFound;
+    }
+    return NULL;
+}
+
+void GAM_fn_vAdvancedSettingsAfterLoad(void)
+{
+    AI_tdstScriptAI *p_stIntell;
+
+    fn_vReadDreamcastLevels();
+    /* the trees of the previous Menu level went with its memory */
+    fn_vFreeTrees();
+#ifdef RAYMAN2_REGRESS
+    /* the regression scenarios keep the original menu; R2_REGRESS_ADVSET=1 tests the page */
+    if (REGRESS_fn_bActive() && (getenv("R2_REGRESS_ADVSET") == NULL || strcmp(getenv("R2_REGRESS_ADVSET"), "1") != 0))
+        return;
+#endif /* RAYMAN2_REGRESS */
+    if ((p_stIntell = fn_p_stFindMenuModel(gp_stDynamicWorld)) != NULL)
+        fn_vPatchMenuModel(p_stIntell);
+}
+
+#endif /* RAYMAN2_ADVANCED_SETTINGS */

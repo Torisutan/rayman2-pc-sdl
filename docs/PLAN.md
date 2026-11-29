@@ -1719,6 +1719,24 @@ language screen sets the language), `DreamcastLevels=0|1`.
   `YAM_GenMenu` copied from the control page (title + one entry) with its texts and the confirm
   action replaced. How the copy is made and found (by the text handles and the string node
   measured above, not by addresses) is step 3's design; the value is applied by a fork procedure.
+- **Done 29.11.2026 (step 3, `GAM/GAM_advset.c`, DEVIATIONS 24).** Script nodes delimit their
+  arguments by depth only (`fn_p_stSkipThisArgument`; `uwNodeToSkip` is never read), so trees are
+  copied with a depth shift. After the Menu level loads: text 0x16A becomes the fork's handle
+  19000; each call of 0x171 with a web address (main menu behaviours 2 and 11) becomes a copy of
+  the control page's setup block (the Then block with texts 0x175/0x176) with handles 19000/19001,
+  entry 1's state 1 when `DCDATA/FIX.DAT` is missing, and its comport change pointed at the fork's
+  page behaviour. That behaviour has the options page's two back rules (copied; the cursor goes back
+  to entry 4 instead of 3) and a confirm rule `If <confirm button> Then { 0x171 "<action>"; <setup
+  block> }` (redraws the page with the new value). Procedure 0x171 is the fork's on every target
+  (`AI/ConvProc.c`): the action string switches `DreamcastLevels`; other strings as before. Texts
+  (drafts): EN/FR/ES/IT/DE title and "Dreamcast levels - on/off"; accented letters in lower case,
+  as the game's own texts (only lower-case accents occur in the five tables).
+  Measured (menu input, 950 frames, `R2_REGRESS_ADVSET=1`, German): main menu 60 glyphs (the
+  website's 53 + 7), entry 4 opens the page (43 glyphs: title 23 + "DREAMCAST-LEVELS - AUS" 20);
+  without `DCDATA` confirm changes nothing; with it 43 -> 42 ("AN") -> 43, ubi.ini written; ESC back
+  to the main menu (60). English: main menu 44 (39 + 5), page 35 -> 34 ("ON") -> 35; Spanish page
+  38. Inactive under the harness otherwise: suite 5/5 = `base_modern`; Linux builds. Not seen yet:
+  the page on screen (screen capture fails on this machine today); the cursor position after back.
 
 ### Texts (measured)
 - Text handles below 20000 index the current language's table

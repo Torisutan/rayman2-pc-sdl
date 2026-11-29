@@ -1,0 +1,38 @@
+/*
+ =======================================================================================
+  Name        : GAM_advset.h
+  Description : "Advanced Settings" page in place of the main menu's website entry
+                (RAYMAN2_ADVANCED_SETTINGS, GAM/GAM_advset.c)
+ =======================================================================================
+ */
+#ifndef __GAM_ADVSET_H__
+#define __GAM_ADVSET_H__
+
+#ifdef RAYMAN2_ADVANCED_SETTINGS
+
+#include "AI/AI_types.h"
+
+/* The fork's texts: handles in the language range (below FON_C_HandleOffsetForCommonLanguage)
+   that no language table reaches (each holds at most 1090) */
+#define GAM_C_hFirstAdvancedSettingsText    19000
+#define GAM_C_hAdvancedSettingsTitle        19000   /* main menu entry and page title */
+#define GAM_C_hAdvancedSettingsDreamcast    19001   /* "Use Dreamcast levels" with its value */
+#define GAM_C_lNbAdvancedSettingsTexts      2
+
+/* ubi.ini key beside the original's Language, in its section: 0 or 1 */
+#define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
+
+/* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
+extern char *GAM_fn_szGetAdvancedSettingsText(long hText);
+
+/* Procedure 0x171 (the website entry's procedure): the page's on/off action; any other
+   string as the original (Windows: opened by the shell; other targets: nothing) */
+extern AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
+
+/* End of a level load: in the Menu level, the website entry becomes the page's entry */
+extern void GAM_fn_vAdvancedSettingsAfterLoad(void);
+
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
+
+#endif /* __GAM_ADVSET_H__ */

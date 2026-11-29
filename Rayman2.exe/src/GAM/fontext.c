@@ -2,6 +2,9 @@
 #include "GAM/GAM_types.h"
 #include "FON/fontext.h"
 #include "RND/RND.h"
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+#include "GAM/GAM_advset.h"
+#endif
 
 #include <stddef.h>
 
@@ -27,6 +30,11 @@ char *__cdecl FON_fn_szGetTextPointerForHandle(FON_tdxHandleOfText hString)
 {
     if (hString == FON_C_xInvalidTextHandle)
         return NULL;
+#ifdef RAYMAN2_ADVANCED_SETTINGS   /* the advanced settings page's own texts */
+    if (hString >= GAM_C_hFirstAdvancedSettingsText
+        && hString < GAM_C_hFirstAdvancedSettingsText + GAM_C_lNbAdvancedSettingsTexts)
+        return GAM_fn_szGetAdvancedSettingsText(hString);
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
     if (hString < FON_C_HandleOffsetForCommonLanguage)
     {
