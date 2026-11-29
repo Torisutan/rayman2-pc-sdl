@@ -1859,7 +1859,7 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | texture info, visual material | other fields; animated textures with a 0xD0-byte gap | rewrite |
   | sprite element | one sprite inline instead of a pointer + count | rewrite |
   | animation event | 6 bytes instead of 12 | new arrays |
-  | input structure, entry actions, keywords | Dreamcast pad: other layout (0x278 bytes before the entry actions), a second name pointer per entry action, the Dreamcast key codes and keyword function table | **keep the PC's input**: map the scripts' button nodes from the Dreamcast entry actions to the PC's by index (both have 43) |
+  | input structure, entry actions, keywords | Dreamcast pad: other layout (0x278 bytes before the entry actions), a second name pointer per entry action, the Dreamcast key codes and keyword function table | **keep the PC's input**: map the scripts' button nodes from the Dreamcast entry actions to the PC's **by name** (measured: the Dreamcast fix has 156 entry actions of 0x1C bytes, each named, e.g. `Action_Pad_AxeX`, `CheatMurfy`, `SoftReset`; the PC's entry actions are named the same way, `tools/local/ipt_dump.py`; the counts differ) |
   | localisation | no `field4`; the texts in `TEXTS/<LANGUAGE>.LNG` | read the LNG files |
   | fix and level headers | other order than the PC's SNA/GPT streams; the level patches the fix characters it uses (perso, super-object, matrix 0x68, flags, brothers/father), as the PC's GPT does (`GAM_pc_g_a_ulFixObject`) | own header readers |
 
@@ -1895,9 +1895,13 @@ language screen sets the language), `DreamcastLevels=0|1`.
   0x18 and a face list at 0x1C, the original's octree structures) and edge materials, then the
   actors' collision sets (12 pointers; zone lists = arrays of collision objects), waypoints,
   lights (0x2C-0x34) and sector info.
-  Reached as pointers, of the dwords in range: Menu level 10855 / 12207 (88.9 %), fix 14104 /
-  19818 (71.2 %); Morb_00 level 34387 / 39063 (88.0 %), fix 15064 / 19818 (76.0 %); no anomaly.
-  The fix is reached only through the level's references so far (its own header not walked).
+  Then the fix from its own header (the viewer's order, matching the data: language base, text
+  count 887, texts, input structure, 12 pointers, 10 zero dwords, level names x78, languages x5,
+  fix animation events, 280 fix textures): text tables (into the `.LNG` image, which lies right
+  after the level in the console's memory), entry actions (0x1C bytes: keyword count, keywords,
+  name, second name, data), texture list.
+  Reached as pointers, of the dwords in range: Menu level 10855 / 12207 (88.9 %), fix 15634 /
+  19819 (78.9 %); Morb_00 level 34387 / 39063 (88.0 %), fix 16594 / 19819 (83.7 %); no anomaly.
   **Checked against the console's own `INFO.LOG`** (addresses of states, behaviours, minds,
   sectors, animation references, graphs, super-objects): walked Menu states 426/426, animation
   references 324/324, sectors 7/7, behaviours 243/279, super-objects 75/90, minds 35/50; Morb_00
