@@ -1880,17 +1880,29 @@ language screen sets the language), `DreamcastLevels=0|1`.
   (R2 layout) and their triangle elements, sector list heads. A pointer field whose value lies
   outside both images is counted as an anomaly: none (two wrong layouts found and fixed this way).
   Then the level header's rest (always list and spawnable actors, the fix characters' patch table
-  of 0x84-byte entries, families from the tail through the previous pointers, texture list).
-  Reached as pointers, of the dwords in range: Menu level 3900 / 12207 (31.9 %), fix 11159 / 19818
-  (56.3 %); Morb_00 level 10644 / 39063 (27.2 %), fix 12118 / 19818 (61.1 %).
+  of 0x84-byte entries, families from the tail through the previous pointers, texture list), and
+  (same day) the Dreamcast visual set (16 bytes: material?, geometric object, 2 zero dwords; the
+  PC's LOD table is absent), game materials (visual, mechanics, -, collide), visual materials
+  (texture at 0x4C, animated textures at 0x138/0x13C after the 0xD0-byte gap), sprite elements,
+  the per-vertex game material arrays (third field, count at +0x2C), collide sets (zdr at +0xC)
+  and collision geometry with triangle, sphere (12-byte) and box (8-byte) elements, sector lists
+  (actors from the tail, static light pointers, neighbour arrays of 8/4/4 bytes; from 0x48 a
+  bounding box, not the PC's fields) and animation references (events +4, morph data +0x14).
+  Reached as pointers, of the dwords in range: Menu level 8084 / 12207 (66.2 %), fix 13868 /
+  19818 (70.0 %); Morb_00 level 21820 / 39063 (55.9 %), fix 14827 / 19818 (74.8 %); no anomaly.
+  The Morb_00 image's first 2.5 MB (geometry, scripts) is fully accounted for; the rest lies in
+  its last 1.5 MB (the objects part).
   **Checked against the console's own `INFO.LOG`** (addresses of states, behaviours, minds,
   sectors, animation references, graphs, super-objects): walked Menu states 426/426, animation
   references 324/324, sectors 7/7, behaviours 243/279, super-objects 75/90, minds 35/50; Morb_00
   616/616, 462/462, 38/38, 359/361, 311/351, 118/158 (the missing super-objects and minds: the
-  always list's reusable slots); graphs 0 (not walked yet). So the layouts used are right. Of the
-  slots not reached, 95 % lie in structure kinds not walked yet (object-type name lists, materials,
-  texture infos, collision, lights, sector lists, waypoints/graphs, dynamics, animation bank, fix
-  header), not in fields missed in the walked ones.
+  always list's reusable slots); graphs 0 (not walked yet). So the layouts used are right. Left
+  (Morb_00): next to the collision geometry's extra pointer at +0x18 (the octree and parallel
+  boxes, which the viewer does not read either: their layout comes from the original engine's
+  collision module), the actors' other parts (dynamics, collision set, waypoints, lights, sector
+  info, cinematic info), the instantiated objects' radiosity, the design variables' current
+  buffers, graphs, object-type name lists, the animation bank and the fix header; about 5000 of
+  the rest are empty list headers pointing at themselves.
 - **Engine side:** a Dreamcast branch of the fix and level loading (`GAM/Initeng.c`'s stream
   readers), behind `RAYMAN2_DREAMCAST_LEVELS`, taken at start when `DreamcastLevels=1` and
   `DCDATA/FIX.DAT` exists. New code in a new module file; the PC path unchanged.
