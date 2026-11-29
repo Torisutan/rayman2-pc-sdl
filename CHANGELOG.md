@@ -3,7 +3,25 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
-## Unreleased
+## v0.3.0 (2026-11-29)
+
+Hotfix for missing level objects, plus the language and Advanced Settings changes since v0.2.0.
+
+### Fixes
+- **Missing level objects:** level content gated by the original's code checks did not appear,
+  for example the planks bridge at the start of Learn_40 (65 such checks in 27 levels, among them
+  Morb_00, Bast_10, Earth_10-30, Helic_30, Mine_10, Nave_10, Plum_20, Whale_00). The copy
+  protection's removal kept these checks from running; they now get the result of an untampered
+  original game, so their scripts enable the content as in retail (docs/DEVIATIONS.md 5-6). All
+  platforms.
+- **Display mode table:** the engine's mode table holds 128 modes instead of 36, so displays that
+  report many modes (a 4K display under Wayland: 29) no longer overrun it (docs/BUGS.md 10).
+
+### Known issues
+- `GLI_Mode` in `ubi.ini` must end in `x 16` (as Direct3D 6, the renderers list 16-bit modes);
+  with `x 32` the game starts at 640 x 480.
+- Modes wider or taller than 2048 pixels (2560 x 1440, 3840 x 2160) crash at start; use
+  1920 x 1080 (the size the regression runs use) until a later release.
 
 ### Game
 - **Language screen only at the first start:** once a language was chosen, later starts go

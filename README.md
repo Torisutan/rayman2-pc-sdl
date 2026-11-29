@@ -14,7 +14,7 @@ layout, data structures and coding style. Every departure is listed with its rea
 
 You need your own copy of the game. This repository contains no game data and no executables.
 
-## Status (v0.2.0)
+## Status (v0.3.0)
 
 - Builds with current MSVC as a 32-bit Windows exe; runs the whole game with the retail game
   data and the install's renderer and sound DLLs.
