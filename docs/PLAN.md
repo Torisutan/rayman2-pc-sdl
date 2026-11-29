@@ -1722,7 +1722,9 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
 - **Measured for v0.2.0:** suite with the AppImage's engine and SDL3, with the makepkg package's
   engine and with the installed package = `base_linux` 5/5 identical (Arch); the `.deb` installs
   and starts its launcher in a Debian 13 container.
-- Open: license (none so far, see below; the PKGBUILD has a placeholder and the metainfo none).
+- License (29.11.2026, until the open decision below changes it): the packages state that none is
+  granted (`tools/linux/copyright`, in each package's doc folder; PKGBUILD `LicenseRef-none`,
+  metainfo `LicenseRef-proprietary`).
 
 ## Open decisions
 - Platform layer: see Phase 5, open decisions.

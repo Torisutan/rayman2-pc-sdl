@@ -48,6 +48,7 @@ mkdir -p "$ROOT/usr/share/icons/hicolor/256x256/apps"
 python3 "$SRC/tools/make_icon.py" "$ROOT/usr/share/icons/hicolor/256x256/apps/$ID.png"
 install -D -m 644 "$SRC/README.md" "$ROOT/usr/share/doc/$ME/README.md"
 install -D -m 644 "$SRC/CHANGELOG.md" "$ROOT/usr/share/doc/$ME/CHANGELOG.md"
+install -D -m 644 "$SRC/tools/linux/copyright" "$ROOT/usr/share/doc/$ME/copyright"
 
 for target in "$@"; do
     case "$target" in

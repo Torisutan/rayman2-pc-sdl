@@ -8,7 +8,8 @@ pkgrel=1
 pkgdesc='Engine for Rayman 2: The Great Escape, from a decompilation of the PC version (no game data)'
 arch=('x86_64')
 url='https://github.com/Torisutan/rayman2-pc-sdl'
-license=('unknown')
+# no license is granted (tools/linux/copyright)
+license=('LicenseRef-none')
 depends=('lib32-glibc' 'lib32-gcc-libs' 'lib32-sdl3' 'hicolor-icon-theme' 'sh')
 makedepends=('cmake' 'ninja' 'python')
 optdepends=('innoextract: rayman2-pc-sdl --setup with the GOG offline installer'
@@ -28,4 +29,5 @@ build() {
 package() {
     sh "$pkgname-$pkgver/tools/linux/package.sh" "$pkgver" build stage
     cp -a stage/root/. "$pkgdir/"
+    install -D -m 644 "$pkgname-$pkgver/tools/linux/copyright" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

@@ -1,0 +1,11 @@
+rayman2-pc-sdl
+https://github.com/Torisutan/rayman2-pc-sdl
+
+This package holds an engine built from a decompilation of the PC version of Rayman 2: The Great
+Escape (its source: https://github.com/Torisutan/rayman2-pc-decomp). It holds no game data, assets
+or original Ubisoft binaries; it plays the data of your own copy of the game.
+
+License: none. No license is granted for this source or these binaries; the repository and its
+upstream carry no license file.
+
+Rayman is a trademark of Ubisoft. This project is not affiliated with or endorsed by Ubisoft.

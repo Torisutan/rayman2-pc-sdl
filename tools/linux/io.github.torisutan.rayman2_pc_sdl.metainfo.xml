@@ -3,6 +3,8 @@
 <component type="desktop-application">
   <id>io.github.torisutan.rayman2_pc_sdl</id>
   <metadata_license>CC0-1.0</metadata_license>
+  <!-- no license is granted (tools/linux/copyright) -->
+  <project_license>LicenseRef-proprietary</project_license>
   <name>Rayman 2 (rayman2-pc-sdl)</name>
   <summary>Engine for Rayman 2: The Great Escape</summary>
   <description>
