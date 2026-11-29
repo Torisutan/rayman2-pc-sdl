@@ -21,7 +21,15 @@
 #include "LDR/Specif/u_script.h"
 #include "LDR/Specif/u_files.h"
 
+/* the C library's own calls (u_script.h puts the target's in their place) */
+#undef rand
+#undef srand
+#undef sprintf
+
 #define C_lMaxPath  260
+
+/* state of the generator of rand (the Microsoft C runtime starts at 1) */
+static unsigned int s_uiRandSeed = 1;
 
 /* A search of _findfirst: the directory, the name pattern, the open directory */
 typedef struct tdstFind_
@@ -30,6 +38,49 @@ typedef struct tdstFind_
     char szDir[C_lMaxPath];
     char szPattern[C_lMaxPath];
 } tdstFind;
+
+/********************************************************************************************
+ * Name: LDR_fn_iRand, LDR_fn_vSeedRand
+ * Goal: rand and srand of the Microsoft C runtime: a linear congruential generator, the
+ *       high 15 bits of each step (0 .. 0x7fff)
+ ********************************************************************************************/
+int LDR_fn_iRand( void )
+{
+    s_uiRandSeed = s_uiRandSeed * 214013u + 2531011u;
+    return (int)( ( s_uiRandSeed >> 16 ) & 0x7fff );
+}
+
+void LDR_fn_vSeedRand( unsigned int uiSeed )
+{
+    s_uiRandSeed = uiSeed;
+}
+
+/********************************************************************************************
+ * Name: LDR_fn_iSprintf
+ * Goal: sprintf with the arguments read before the buffer is written (u_script.h): the
+ *       text is formatted apart, then copied; its length, or a negative value on error
+ ********************************************************************************************/
+int LDR_fn_iSprintf( char *szBuffer, const char *szFormat, ... )
+{
+    va_list stArgs;
+    int iLen;
+    char *szText;
+
+    va_start( stArgs, szFormat );
+    iLen = vsnprintf( NULL, 0, szFormat, stArgs );
+    va_end( stArgs );
+    if ( iLen < 0 )
+        return iLen;
+    szText = (char *)malloc( (size_t)iLen + 1 );
+    if ( szText == NULL )
+        return -1;
+    va_start( stArgs, szFormat );
+    vsnprintf( szText, (size_t)iLen + 1, szFormat, stArgs );
+    va_end( stArgs );
+    memcpy( szBuffer, szText, (size_t)iLen + 1 );
+    free( szText );
+    return iLen;
+}
 
 /********************************************************************************************
  * Name: _itoa

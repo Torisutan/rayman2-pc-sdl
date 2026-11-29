@@ -12,6 +12,9 @@
 
 #if defined(LINUX)
 
+/* the C library's declarations first: names below take the place of some */
+#include <stdio.h>
+#include <stdlib.h>
 #include <strings.h>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -28,6 +31,25 @@
 #define _close( a )                 close( a )
 /* object-like: the shared code also declares it (extern void *_alloca(unsigned int)) */
 #define _alloca                     __builtin_alloca
+
+/*----------------------------------------------------------------------------
+ * names the C library has with another behaviour than the Microsoft C
+ * runtime's, which the shared code relies on (U_script.c)
+ *--------------------------------------------------------------------------*/
+/* stdlib.h: the Microsoft generator, 15-bit results (the shared code scales
+ * them by 1/32767) and the same sequence for a seed */
+#undef RAND_MAX
+#define RAND_MAX                    0x7fff
+extern int LDR_fn_iRand( void );
+extern void LDR_fn_vSeedRand( unsigned int uiSeed );
+#define rand                        LDR_fn_iRand
+#define srand                       LDR_fn_vSeedRand
+
+/* stdio.h: the arguments are read before the buffer is written, so the
+ * buffer may also be an argument (sprintf( p, "%s%02d", p, i ): undefined in
+ * C, appends with the Microsoft C runtime) */
+extern int LDR_fn_iSprintf( char *szBuffer, const char *szFormat, ... );
+#define sprintf                     LDR_fn_iSprintf
 
 /*----------------------------------------------------------------------------
  * names the C library lacks (U_script.c); a path is a Windows path

@@ -96,6 +96,10 @@ if(WIN32)
   target_compile_definitions(GliGL3vf PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_compile_definitions(GliGL3vf PRIVATE LINUX)
+  # the target's C runtime names and Windows paths the prefix maps (LDR/Specif/u_script.h,
+  # u_files.h): the module's own copy
+  target_sources(GliGL3vf PRIVATE ${CMAKE_SOURCE_DIR}/Rayman2.exe/src/LDR/Specif/U_script.c
+    ${CMAKE_SOURCE_DIR}/Rayman2.exe/src/LDR/Specif/U_files.c)
 endif()
 # the parent's compiler forms and target prefix (CMakeLists.txt)
 target_compile_options(GliGL3vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS}
