@@ -19,6 +19,10 @@ own level change does (GAM_fn_vAskToChangeLevel): szNextLevelName, the mode-6 sa
 eEngineMode = 6. Addresses come from the exe's LINK map (EXE with .map next to it).
 
 Exit code 0 = alive with a visible window at the end (and the level loaded, with --level).
+
+On Linux only the sandbox is used (tools/regress.py runs there): it lives in the user's cache folder
+($XDG_CACHE_HOME/rayman2-pc-sdl/run, default ~/.cache/...) on the Linux file system, links are
+symbolic, and local.json's Windows path of the install reads as WSL's /mnt/<drive>/... path.
 """
 import argparse
 import ctypes
@@ -31,24 +35,45 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BOX = os.path.join(ROOT, "build", "run")
+WINDOWS = os.name == "nt"
+if WINDOWS:
+    BOX = os.path.join(ROOT, "build", "run")
+else:
+    BOX = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+                       "rayman2-pc-sdl", "run")
 DATA_RW = ("Options", "SaveGame")       # what the game writes: fresh copies per run
 
-user32 = ctypes.windll.user32
-kernel32 = ctypes.windll.kernel32
-psapi = ctypes.windll.psapi
+if WINDOWS:
+    user32 = ctypes.windll.user32
+    kernel32 = ctypes.windll.kernel32
+    psapi = ctypes.windll.psapi
 
 
 def game_dir():
     cfg = json.load(open(os.path.join(ROOT, "local.json")))
     if not cfg.get("gog"):
         sys.exit("local.json has no gog entry (run tools/build.py --gog EXE once)")
-    return os.path.dirname(cfg["gog"])
+    path = cfg["gog"]
+    if not WINDOWS and len(path) > 2 and path[1] == ":":     # C:\... under WSL
+        path = "/mnt/%s/%s" % (path[0].lower(), path[3:].replace("\\", "/"))
+    return os.path.dirname(path)
 
 
 def junction(link, target):
-    if not os.path.exists(link):
+    if os.path.lexists(link):
+        return
+    if WINDOWS:
         subprocess.check_call(["cmd", "/c", "mklink", "/J", link, target], stdout=subprocess.DEVNULL)
+    else:
+        os.symlink(target, link)
+
+
+def link_file(link, target):
+    """A read-only file of the install in the sandbox: hardlink (Windows), symbolic link (Linux)."""
+    if WINDOWS:
+        os.link(target, link)
+    else:
+        os.symlink(target, link)
 
 
 def mirror(dst, src):
@@ -58,8 +83,8 @@ def mirror(dst, src):
         s, d = os.path.join(src, name), os.path.join(dst, name)
         if os.path.isdir(s):
             junction(d, s)
-        elif not os.path.exists(d):
-            os.link(s, d)
+        elif not os.path.lexists(d):
+            link_file(d, s)
 
 
 def set_ini(ini, key, value):
@@ -110,8 +135,12 @@ def build_dll_folder(exe, game):
     build's copied over them. Libraries beside the exe (SDL3.dll) are copied beside the sandbox's."""
     box, gdll = os.path.join(BOX, "DLL"), os.path.join(game, "DLL")
     own = os.path.join(os.path.dirname(exe), "DLL")
-    if os.path.isjunction(box) != (not os.path.isdir(own)) and os.path.lexists(box):
-        if os.path.isjunction(box):
+    if os.path.isjunction(box) or os.path.islink(box):
+        is_link = True
+    else:
+        is_link = False
+    if is_link != (not os.path.isdir(own)) and os.path.lexists(box):
+        if is_link:
             os.rmdir(box)                       # the link only, never the install's folder
         else:
             for name in os.listdir(box):        # hardlinks and copies only (mirror() of files)
@@ -121,17 +150,17 @@ def build_dll_folder(exe, game):
         os.makedirs(box, exist_ok=True)
         for name in os.listdir(gdll):
             s, d = os.path.join(gdll, name), os.path.join(box, name)
-            if os.path.isfile(s) and not os.path.exists(d):
-                os.link(s, d)
+            if os.path.isfile(s) and not os.path.lexists(d):
+                link_file(d, s)
         for name in os.listdir(own):
             d = os.path.join(box, name)
-            if os.path.exists(d):
-                os.remove(d)                    # a hardlink of the install's file: unlinked only
+            if os.path.lexists(d):
+                os.remove(d)                    # a link of the install's file: unlinked only
             shutil.copyfile(os.path.join(own, name), d)
     else:
         junction(box, gdll)
     for name in os.listdir(os.path.dirname(exe)):
-        if name.lower().endswith(".dll"):
+        if WINDOWS and name.lower().endswith(".dll"):
             shutil.copyfile(os.path.join(os.path.dirname(exe), name), os.path.join(BOX, name))
 
 
@@ -154,11 +183,12 @@ def build_sandbox(exe):
             mirror(os.path.join(d, "Levels"), os.path.join(s, "Levels"))
         elif os.path.isdir(s):
             junction(d, s)
-        elif not os.path.exists(d):
-            os.link(s, d)
+        elif not os.path.lexists(d):
+            link_file(d, s)
     shutil.copyfile(os.path.join(game, "ubi.ini"), os.path.join(BOX, "ubi.ini"))
-    dst = os.path.join(BOX, "Rayman2.exe")
+    dst = os.path.join(BOX, os.path.basename(exe))
     shutil.copyfile(exe, dst)
+    shutil.copymode(exe, dst)
     return dst
 
 

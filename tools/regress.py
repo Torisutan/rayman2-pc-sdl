@@ -22,6 +22,9 @@ and hashed.
 --gl3: the OpenGL 3.3 driver module (GliGL3vf.dll, built into DLL/ beside the exe), same mode.
 The display mode is part of the keys; --mode, given too, replaces it.
 
+On Linux (python3 there; EXE is build-linux/Release/Rayman2) the GL3 keys are always set: the
+module is the only renderer there. The sandbox is tools/run.py's (the user's cache folder).
+
 Exit code 0 = run complete / files identical.
 """
 import argparse
@@ -43,10 +46,11 @@ DEFAULT_SUITE = os.path.join(HERE, "regress", "suite.txt")
 
 
 def do_run(a):
-    subprocess.run(["taskkill", "/F", "/IM", "Rayman2.exe"], capture_output=True)
-    time.sleep(0.5)
+    if run.WINDOWS:
+        subprocess.run(["taskkill", "/F", "/IM", "Rayman2.exe"], capture_output=True)
+        time.sleep(0.5)
     exe = run.build_sandbox(os.path.abspath(a.exe))
-    for key, value in (DX6_KEYS if a.dx6 else GL3_KEYS if a.gl3 else []):
+    for key, value in (DX6_KEYS if a.dx6 else GL3_KEYS if a.gl3 or not run.WINDOWS else []):
         run.set_ini(os.path.join(run.BOX, "ubi.ini"), key, value)
     if a.mode:
         run.set_mode(os.path.join(run.BOX, "ubi.ini"), a.mode)
@@ -70,6 +74,7 @@ def do_run(a):
     n = sum(1 for _ in open(out)) if os.path.exists(out) else 0
     print("%s: %d frames in %.0fs, %s" % (os.path.basename(out), n, time.time() - t0,
                                           "exit 0" if rc == 0 else "TIMEOUT" if rc is None
+                                          else "signal %d" % -rc if rc < 0
                                           else "exit 0x%08X" % (rc & 0xFFFFFFFF)))
     return 0 if rc == 0 else 1
 
