@@ -7,7 +7,7 @@
 #include "AI/AI_Struc.h"
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCScript.h"
-#endif
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 unsigned char g_ucAIModuleId = 0xFF;
 

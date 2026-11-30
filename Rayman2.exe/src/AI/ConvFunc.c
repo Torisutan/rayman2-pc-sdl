@@ -1,7 +1,7 @@
 #include "AI/AI_types.h"
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCScript.h"
-#endif
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 AI_tdstNodeInterpret *__cdecl fn_p_ExecuteVariable();
 

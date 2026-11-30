@@ -43,7 +43,7 @@ void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
 #include "GAM/STRUCTUR/Engmode.h"
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCInput.h"
-#endif
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 void __cdecl IPT_fn_vReadInput(void);
 void __cdecl fn_vAnalyse3DOSSpecialInputActions(void);
 

@@ -21,7 +21,7 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif /* __cplusplus */
 
 /* ---- GL types and constants used by the driver (OpenGL 3.3 core) ------------------- */
 typedef unsigned int    GLenum;
@@ -201,6 +201,6 @@ void __cdecl GLI_fn_vInitTextureFormats(void);
 
 #ifdef __cplusplus
 }
-#endif
+#endif /* __cplusplus */
 
 #endif /* GLIGL3VF_H */

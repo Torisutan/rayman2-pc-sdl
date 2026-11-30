@@ -36,7 +36,7 @@ void			SND_fn_vFreeErrorTextAnsi(char *szText);
 /* the C runtime's text of the failed call (errno); ulErr, the last error, gives no more */
 #define SND_pc_M_ulFormatErrorText(ulErr,pp_szText)		SND_fn_ulFormatErrorTextAnsi(pp_szText)
 #define SND_pc_M_vFreeErrorText(szText)					SND_fn_vFreeErrorTextAnsi(szText)
-#else
+#else /* original Win32 */
 #ifdef FILE_MODE_C_WIN95
 #include <windows.h>
 #endif

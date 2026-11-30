@@ -212,7 +212,7 @@
 #define SND_pc_tdulMessageParam			void *
 #define SND_pc_tdlMessageParam			void *
 #define SND_pc_tduiDeviceResult			unsigned int	/* 0 = done, else an SND_fn_ulGetDeviceErrorText number */
-#else
+#else /* original Win32 */
 #define SND_pc_tdhLock					HANDLE
 #define SND_pc_tdhEvent					HANDLE
 #define SND_pc_tdhThread				HANDLE
@@ -301,7 +301,7 @@ typedef struct _SND_tdstInitStruct
 
 #define SND_pc_M_vErrorBox(szText,szCaption)	SND_fn_vErrorBox((szText),(szCaption))
 #define SND_pc_M_vBreak()						SND_fn_vBreak()
-#else
+#else /* original Win32 */
 #define SND_pc_C_ulWaitForever			INFINITE
 #define SND_pc_C_ulWaitTimedOut			WAIT_TIMEOUT
 

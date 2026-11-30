@@ -17,7 +17,7 @@ unsigned char __cdecl Mmg_fn_ucGiveChannelId(unsigned long ulThreadId,
 /* The calling thread's id with USE_SDL (MMG/sdl_mmg.c) */
 unsigned long __cdecl MMG_fn_ulGetCurrentThreadId(void);
 #define MMG_pc_M_ulGetCurrentThreadId() MMG_fn_ulGetCurrentThreadId()
-#else
+#else /* original Win32 */
 #define MMG_pc_M_ulGetCurrentThreadId() GetCurrentThreadId()
 #endif /* USE_SDL */
 

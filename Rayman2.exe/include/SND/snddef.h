@@ -96,7 +96,7 @@ typedef void (SND_CALL *SND_td_pfn_vSoundCallback)(long par);
 
 #define SND_pc_M_bGetOsVersion(p_stVersion)		SND_fn_bGetOsVersionSnd(p_stVersion)
 #define SND_pc_M_ulGetDeviceCaps(p_stCaps)		SND_fn_ulGetDeviceCapsSnd(p_stCaps)
-#else
+#else /* original Win32 */
 #define SND_pc_tdhLock					HANDLE
 #define SND_pc_tdhEvent					HANDLE
 #define SND_pc_tdhWaitable				HANDLE

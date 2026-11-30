@@ -13,7 +13,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure();
 #endif
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCScript.h"
-#endif
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 #define AI_M_PR(f, u)  { (AI_tdp_fn_p_stProcedureFunctionPtr)(f), (u) }
 
