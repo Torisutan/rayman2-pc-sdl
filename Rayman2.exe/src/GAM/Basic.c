@@ -914,11 +914,20 @@ unsigned long fn_ulDetermineUsefulDT(void)
     return (unsigned long)(long)((float)lFrames * xFM);
 }
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* Set when the clock starts (level start, dead loop, map reinit): the next display frame steps
+   before it draws, as the original's first frame does (GAM_fn_ulComputeStepsToDo) */
+static unsigned char gs_bStepDueAfterStart = 0;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
 void fn_vStartEngineClock(void)
 {
     stTimerCount stCurrent;
     unsigned long i;
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    gs_bStepDueAfterStart = 1;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     TMR_fn_wResetTimer(GAM_g_sTimerHandle);
     TMR_fn_wStartTimer(GAM_g_sTimerHandle);
     TMR_fn_wReadTimer(GAM_g_sTimerHandle, &stCurrent);
@@ -1033,7 +1042,8 @@ void GAM_fn_vSampleFrameTime(void)
                   the last two flips, added to what was not stepped yet, in whole steps of
                   one 60 Hz frame. The rest (under one step) is kept: the part of a step the
                   display is ahead of the logic. A timer that went back (fn_vStartEngineClock,
-                  fn_vLoadEngineClock) counts as no time.
+                  fn_vLoadEngineClock) counts as no time. The first frame after the clock
+                  started always steps.
  ----------------------------------------------------------------------------------------
  */
 unsigned long GAM_fn_ulComputeStepsToDo(void)
@@ -1076,6 +1086,19 @@ unsigned long GAM_fn_ulComputeStepsToDo(void)
         gs_llStepLag = 0;
     }
 #endif /* RAYMAN2_REGRESS */
+
+    /* Right after the clock started nothing was stepped yet: the original's first frame steps,
+       and a draw before it would set what the first step reads (the fix viewport's attributes,
+       filled by the draw request, are read by the AI) */
+    if (gs_bStepDueAfterStart)
+    {
+        gs_bStepDueAfterStart = 0;
+        if (ulSteps == 0)
+        {
+            ulSteps      = 1;
+            gs_llStepLag = 0;
+        }
+    }
 
     return ulSteps;
 }
