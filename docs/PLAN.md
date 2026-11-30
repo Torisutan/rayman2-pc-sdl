@@ -2397,6 +2397,20 @@ language screen sets the language), `DreamcastLevels=0|1`.
   skipped, functions 0, conditions true as the original's dummy; the Menu's controller and
   memory-card conditions 129-132 are then all true). Candidates to give a PC behaviour later:
   527/528 (controller), 377-379 (screen position), the Menu's memory-card rows.
+- **4.3c2c (30.11.2026): sound references NULL.** The console resolves its sound references at
+  load from the `.TMP` (slot, value) pairs (value: bank << 16 | element): `FIX.TMP` is only the
+  pairs (count at fix header dword 40: 260), `LEVEL.TMP` has them after its node list.
+  Measured, all 78 levels (16592 level pairs, 260 fix pairs): every slot lies in its own image
+  on a dword; the images hold 0 there (8255 `SoundEventRef` parameters), 0x88888888 (8140
+  event table entries' `p_xEvent`, 147 more in the fix; these are every 0x88888888 dword of the
+  images) or 0xCDCDCDCD (197, owner not yet named). The event table entry
+  (`tdstEventInTable`, 8 bytes) has the PC's layout. With "Dreamcast levels without script sound
+  first" `fn_bDCLoadImages` sets every such slot to NULL (`DCLoad.c fn_bClearSoundSlots`), which
+  the PC's sound module takes as no sound; the Dreamcast sound step will resolve them instead.
+  Measured (`build-dc`): `dc_walk_check` Menu, Morb_00 pass; the Menu runs past the sound
+  fault, then faults at about 5 s in `SECT_fn_vSendDynamicLightsFromWhereIAmToViewport`
+  (`Sectdraw.c:58`): a sector's `stListOfSectorsInGraphicInteraction` yields element 6, so the
+  sector's static lists are still in the console's form (the next step).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

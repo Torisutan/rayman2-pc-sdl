@@ -28,7 +28,8 @@ typedef struct GAM_tdstDCImage_
 
 extern GAM_tdstDCImage GAM_g_a_stDCImage[GAM_C_lDCNbImages];
 
-/* Reads FIX.DAT, LEVEL/LEVEL.DAT and TEXTS/LANGUAGE.LNG of the folder szFolder.
+/* Reads FIX.DAT, LEVEL/LEVEL.DAT and TEXTS/LANGUAGE.LNG of the folder szFolder, and sets the
+   sound references FIX.TMP and LEVEL/LEVEL.TMP name to NULL (no Dreamcast sound yet).
    Returns 0 when a file is missing or does not look like the Dreamcast data. */
 extern unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const char *szLanguage);
 extern void fn_vDCFreeImages(void);
