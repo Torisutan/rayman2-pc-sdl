@@ -2230,6 +2230,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
   info + PVR); c4 the LNG texts; c5 input; c6 the play-time event resolver. **Input map
   computed at load** (user decision): in Dreamcast mode the PC level scripts are read too and
   the button nodes matched by tree position, so the PC data stays needed beside `DCDATA`.
+  **Hooks (order M72 to the decomp, 30.11.2026):** `fn_vDCLoadFix` as the last statement of
+  `GAM_pc_fn_vLoadFixStreams`, `fn_vDCLoadLevel` in `fn_vInitLevelLoop` after the level's
+  `.snd` read (before the map-loaded inits). Both run after the PC's own reader, which keeps
+  the PC's input (it lives in the PC fix) and the PC level's scripts for the input map; in
+  Dreamcast mode they replace the globals the PC reader filled, else they return. Cost: the PC
+  data loads too.
 - **4.3c1, the header map (30.11.2026):** every dword the console's fix loader
   (`FUN_8c03af20`) and level loader (`FUN_8c03b6e0`) reads, with the PC global the PC's
   `GAM_pc_fn_vLoadFixStreams` / level GPT reader (`fn_vInitLevelLoop`) fills. How each row is
