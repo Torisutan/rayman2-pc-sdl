@@ -205,6 +205,9 @@ def check_conv(images, data, slots, ranges, after, conv):
         index, offset = divmod(v - old, osize)
         if index >= count:
             return v
+        if offset == 0:
+            # a pointer to the structure: the copy's start, whatever its first field becomes
+            return new + index * nsize
         for mo, mn, ms in copies[kind]:
             if mo <= offset < mo + ms:
                 return new + index * nsize + mn + offset - mo
@@ -279,6 +282,27 @@ def check_conv(images, data, slots, ranges, after, conv):
     if set(got) != set(expect):
         bad.append("slots after the conversion: %d missing, %d extra"
                    % (len(set(expect) - set(got)), len(set(got) - set(expect))))
+    # the links, apart from the redirection rule: a next brother is the next copy's start, an
+    # anchor's last element the start of a copy of the anchor's kind of element
+    starts_new = {}
+    for kind, old, count, new in ranges:
+        for e in range(count):
+            starts_new[new + e * by_value[kind][1]] = kind
+    links_bad = 0
+    for kind, old, count, new in ranges:
+        osize, nsize, moves = by_value[kind]
+        for m in moves:
+            if m[0] == "next":
+                for e in range(count - 1):
+                    if got.get((3, new + e * nsize + m[1])) != new + (e + 1) * nsize:
+                        links_bad += 1
+            elif m[0] == "last":
+                for e in range(count):
+                    v = got.get((3, new + e * nsize + m[2]))
+                    if v is not None and v not in starts_new:
+                        links_bad += 1
+    if links_bad:
+        bad.append("%d list links not at a copy's start" % links_bad)
     wrong = [k for k in expect if k in got and got[k] != expect[k]]
     if wrong:
         bad.append("%d slot values wrong (first %d %08x: %08x, want %08x)"

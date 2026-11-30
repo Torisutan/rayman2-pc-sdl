@@ -2172,6 +2172,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
   **Visual set and visual material done (30.11.2026):** visual set 0x10 -> 0x20 (a new move
   type points the copy's fields at its own tail), material 0x14C -> 0x78; the check verifies
   the material's dropped bytes are 0 on all levels. 74 levels clean, 37 pass completely.
+  **Fixed (30.11.2026):** a pointer at a structure's start now points at its copy's start; it
+  had followed the copy move of the first field, which the PC moves for the list elements (a
+  state's animation, at 4 behind the next brother): every pointer to a state, transition,
+  prohibited state or object table and every list link was 4 bytes off. The check shared the
+  rule; it now also tests the links on their own (next brother = next copy's start, last =
+  a copy's start: the old code fails Menu with 2300).
   **Lights done (30.11.2026):** the walk records the lights (sectors, actors' lights); 11200 on
   the 74 levels, all clean, verdicts unchanged.
   Next (4.3b, rest): the sprite elements (the PC's complex form to build, see the table); the

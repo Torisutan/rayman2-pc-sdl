@@ -348,7 +348,8 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
     }
 }
 
-/* a slot's value in a rebuilt array: the same field of the copy */
+/* a slot's value in a rebuilt array: the copy's start for a structure's start, else the same
+   field of the copy */
 static void fn_vRedirect(unsigned char *p_ucSlot, GAM_tdstDCConvResult *p_stResult)
 {
     unsigned long ulValue = fn_ulGet32(p_ucSlot);
@@ -369,6 +370,13 @@ static void fn_vRedirect(unsigned char *p_ucSlot, GAM_tdstDCConvResult *p_stResu
     {
         if (ulIndex == p_stRange->ulCount && ulOffset == 0)
             p_stResult->ulEnds++;
+        return;
+    }
+    /* the structure itself: the copy's start (its first field may move, a state's animation) */
+    if (ulOffset == 0)
+    {
+        fn_vPut32(p_ucSlot, p_stRange->ulNew + ulIndex * p_stKind->ulNewSize);
+        p_stResult->ulRedirected++;
         return;
     }
     for (lMove = 0; lMove < p_stKind->lNbMoves; lMove++)
