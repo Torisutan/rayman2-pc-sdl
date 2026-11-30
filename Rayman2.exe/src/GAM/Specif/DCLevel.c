@@ -31,6 +31,7 @@
 #include "GAM/GAM_types.h"
 #include "GAM/ObjType.h"
 #include "GAM/GAM_advset.h"
+#include "GAM/STRUCTUR/Engmode.h"
 #include "GLI/Cache.h"
 #include "GLI/GLI_globals.h"
 #include "GLI/GLI_pvr.h"
@@ -49,11 +50,9 @@
 #error "the Dreamcast levels are switched on the Advanced Settings page (RAYMAN2_ADVANCED_SETTINGS)"
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 
-/* the data folder in the game folder, as on the disc; the ubi.ini section and language key
-   the PC's level loader reads (GAM/Initeng.c) */
+/* the data folder in the game folder, as on the disc; the ubi.ini section of the setting */
 #define C_szDCFolder        "DCDATA"
 #define C_szDCIniSection    "RAYMAN2"
-#define C_szDCIniLanguage   "Language"
 
 /* the PC reader's globals the Dreamcast level replaces (GAM/Initeng.c) */
 extern unsigned long GAM_pc_g_ulNbFixObject;
@@ -354,39 +353,116 @@ static void fn_vDCTextures(const char *szLevel)
 }
 
 /* The texts (docs/PLAN.md, Dreamcast loading, 4.3c4). The Dreamcast scripts' text handles
-number the console's tables, not the PC's: the language's (fix header dword 0, the text
-table at the start of the language's .LNG; dword 2 its count) and the common one (the
-localisation, fix header dword 5, names it at +0xC as the original FON_tdstLanguage). The
-font module gets both. One language is loaded, as on the console: the ini's Language key,
-which the language page writes; every language entry names it, so a change shows from the
-next level load on. */
+number the console's tables, not the PC's: the language's (the text table at the start of
+the language's .LNG, fix header dword 0 its console address, dword 2 its count; the five
+files share the numbering) and the common one (the localisation, fix header dword 5, names
+it at +0xC as the original FON_tdstLanguage). The console loads the current language's file
+only; here each language entry of the font module gets its own file, named by the engine's
+language table (the codes the ini and the language page use), so the engine's current
+language picks its texts at any time, as on the PC. */
 #define C_lDCMaxLanguages   8
 
 static FON_tdstLanguage gs_a_stDCLanguage[C_lDCMaxLanguages];
+static unsigned char *gs_a_p_ucDCLanguageFile[C_lDCMaxLanguages];
+static char **gs_a_d_szDCLanguageTexts[C_lDCMaxLanguages];
+
+static void fn_vDCFreeTexts(void)
+{
+    long lLanguage;
+
+    for (lLanguage = 0; lLanguage < C_lDCMaxLanguages; lLanguage++)
+    {
+        fn_vDCFree(gs_a_p_ucDCLanguageFile[lLanguage]);
+        fn_vDCFree(gs_a_d_szDCLanguageTexts[lLanguage]);
+        gs_a_p_ucDCLanguageFile[lLanguage] = NULL;
+        gs_a_d_szDCLanguageTexts[lLanguage] = NULL;
+    }
+}
+
+/* The folder names on the disc: upper case */
+static void fn_vDCUpper(char *szName)
+{
+    for (; *szName; szName++)
+        *szName = (char)toupper((unsigned char)*szName);
+}
+
+/* Language lLanguage's code in the engine's language table, upper case (its file's name) */
+static void fn_vDCLanguageName(long lLanguage, char *szName, unsigned long ulSize)
+{
+    strncpy(szName, ((tdstLanguageStructure *)GAM_g_stEngineStructure.p_stLanguageTable)[lLanguage].szLanguageCode,
+            ulSize - 1);
+    szName[ulSize - 1] = '\0';
+    fn_vDCUpper(szName);
+}
+
+/* TEXTS/szLanguage.LNG with its text table (ulCount console addresses from ulBase on) as host
+   pointers into it; 0 when the file is missing or a text lies outside it */
+static unsigned char fn_bDCLoadLanguage(long lLanguage, const char *szLanguage, unsigned long ulBase,
+                                        unsigned long ulCount)
+{
+    char szPath[64];
+    unsigned char *p_ucData;
+    char **d_szTexts;
+    unsigned long ulSize;
+    unsigned long ulText;
+    unsigned long ulOffset;
+
+    if (strlen(szLanguage) + sizeof(C_szDCFolder "/TEXTS/.LNG") > sizeof(szPath))
+        return 0;
+    sprintf(szPath, C_szDCFolder "/TEXTS/%s.LNG", szLanguage);
+    p_ucData = fn_p_ucDCReadFile(szPath, 4 * ulCount, &ulSize);
+    d_szTexts = (char **)fn_p_vDCAlloc(ulCount * sizeof(char *));
+    gs_a_p_ucDCLanguageFile[lLanguage] = p_ucData;
+    gs_a_d_szDCLanguageTexts[lLanguage] = d_szTexts;
+    if (p_ucData == NULL || d_szTexts == NULL)
+        return 0;
+    for (ulText = 0; ulText < ulCount; ulText++)
+    {
+        ulOffset = ((unsigned long)p_ucData[4 * ulText] | ((unsigned long)p_ucData[4 * ulText + 1] << 8)
+                    | ((unsigned long)p_ucData[4 * ulText + 2] << 16) | ((unsigned long)p_ucData[4 * ulText + 3] << 24))
+                   - ulBase;
+        if (ulOffset < 4 * ulCount || ulOffset >= ulSize || memchr(p_ucData + ulOffset, 0, ulSize - ulOffset) == NULL)
+            return 0;
+        d_szTexts[ulText] = (char *)p_ucData + ulOffset;
+    }
+    gs_a_stDCLanguage[lLanguage].d_pTextsArray = d_szTexts;
+    return 1;
+}
 
 static void fn_vDCTexts(void)
 {
     unsigned char *p_ucLocalisation = (unsigned char *)fn_p_vDCHeader(GAM_C_lDCFix, 5);
     unsigned long ulCount = fn_ulDCHeaderValue(GAM_C_lDCFix, 2);
     FON_tdstLanguage *p_stCommon;
+    char szLanguage[32];
     long lLanguage;
+    long lLoaded = 0;
 
+    fn_vDCFreeTexts();
     if (p_ucLocalisation == NULL || ulCount == 0 || ulCount > 0xFFFF
-        || FON_g_stGeneral->uwNumberOfLanguages > C_lDCMaxLanguages)
+        || FON_g_stGeneral->uwNumberOfLanguages > C_lDCMaxLanguages
+        || FON_g_stGeneral->uwNumberOfLanguages > GAM_g_stEngineStructure.ucNbLanguages)
     {
         fprintf(stderr, "DCLoad: texts not loaded\n");
         return;
     }
     memcpy(&p_stCommon, p_ucLocalisation + 0xC, sizeof(p_stCommon));
-    for (lLanguage = 0; lLanguage < C_lDCMaxLanguages; lLanguage++)
+    for (lLanguage = 0; lLanguage < FON_g_stGeneral->uwNumberOfLanguages; lLanguage++)
     {
+        /* a language without its file keeps the image's table (the current language's) */
         gs_a_stDCLanguage[lLanguage].d_pTextsArray = (char **)fn_p_vDCHeader(GAM_C_lDCFix, 0);
         gs_a_stDCLanguage[lLanguage].uwMaxNumberOfTexts = (unsigned short)ulCount;
         gs_a_stDCLanguage[lLanguage].uwNumberOfTexts = (unsigned short)ulCount;
+        fn_vDCLanguageName(lLanguage, szLanguage, sizeof(szLanguage));
+        if (fn_bDCLoadLanguage(lLanguage, szLanguage, GAM_g_a_stDCImage[GAM_C_lDCTexts].ulBase, ulCount))
+            lLoaded++;
+        else
+            fprintf(stderr, "DCLoad: no texts for %s\n", szLanguage);
     }
     FON_g_stGeneral->d_sLanguageArray = gs_a_stDCLanguage;
     FON_g_stGeneral->p_stCommonLanguage = p_stCommon;
-    fprintf(stderr, "DCLoad: texts %lu, common %u\n", ulCount, p_stCommon ? p_stCommon->uwNumberOfTexts : 0);
+    fprintf(stderr, "DCLoad: texts %lu in %ld of %u languages, common %u\n", ulCount, lLoaded,
+            FON_g_stGeneral->uwNumberOfLanguages, p_stCommon ? p_stCommon->uwNumberOfTexts : 0);
 }
 
 void fn_vDCLoadFix(void)
@@ -407,13 +483,6 @@ void fn_vDCLoadFix(void)
     gs_bDCMode = 1;
 }
 
-/* The folder names on the disc: upper case */
-static void fn_vDCUpper(char *szName)
-{
-    for (; *szName; szName++)
-        *szName = (char)toupper((unsigned char)*szName);
-}
-
 void fn_vDCLoadLevel(void)
 {
     char szLevel[GAM_C_MAX_NAME_LEVEL];
@@ -430,9 +499,9 @@ void fn_vDCLoadLevel(void)
     strncpy(szLevel, fn_p_szGetLevelName(), sizeof(szLevel) - 1);
     szLevel[sizeof(szLevel) - 1] = '\0';
     fn_vDCUpper(szLevel);
-    szLanguage[0] = '\0';
-    GLI_pc_fn_vReadIniString(C_szDCIniSection, C_szDCIniLanguage, sizeof(szLanguage), szLanguage);
-    fn_vDCUpper(szLanguage);
+    /* the image's .LNG: the engine's current language (fn_vDCTexts gives each language its own) */
+    fn_vDCLanguageName(GAM_g_ucCurrentLanguage < GAM_g_stEngineStructure.ucNbLanguages ? GAM_g_ucCurrentLanguage : 0,
+                       szLanguage, sizeof(szLanguage));
 
     fn_vDCWalkFree();
     fn_vDCConvFree();

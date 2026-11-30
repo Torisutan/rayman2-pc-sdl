@@ -2485,15 +2485,16 @@ language screen sets the language), `DreamcastLevels=0|1`.
   localisation's language array is 0 in the data (the console builds it); the common table is
   the localisation's +0xC, the original `FON_tdstLanguage` (915 texts in the fix). The walk
   now marks the 887 `.LNG` slots (`dc_walk_check` checks the texts image too: 887 / 887);
-  `DCLevel.c fn_vDCTexts` points `FON_g_stGeneral`'s language array (every entry the loaded
-  language) and common language at them. The language is the ini's `Language` key (the user's
-  install: German, hence the German Menu); one `.LNG` is loaded, as on the console, so a change
-  on the language page shows from the next level load on (**open**: reload at once). The
-  advanced settings' handles (19000 on) do not meet the Dreamcast's. Measured: `build-dc`
-  Menu in English shows the main page as the user's console shot (MAIN MENU, NEW GAME, LOAD,
-  OPTIONS, RAYMAN II WEB SITE); the earlier "save page" was this page with the PC's texts.
-  **Open:** the console shot's cursor is blue, ours yellow (texture order of 4.3c3 or a
-  colour from the material or script; to compare).
+  `DCLevel.c fn_vDCTexts` points `FON_g_stGeneral`'s common language at the fix's table and
+  gives each language entry its own `.LNG` (named by the engine's language table, the codes
+  the ini and the language page use; the five files share the numbering), so the engine's
+  current language picks the texts at any time, as on the PC; the console loads the current
+  one only. The image's `.LNG` (the walk's) is the engine's current language, no longer an
+  ini read of its own (that read could disagree with the engine's language). The advanced
+  settings' handles (19000 on) do not meet the Dreamcast's. Measured: `build-dc` Menu shows
+  the main page as the user's console shot (MAIN MENU, NEW GAME, LOAD, OPTIONS, RAYMAN II WEB
+  SITE; German with the install's `Language=German`, 5 of 5 languages loaded); the earlier
+  "save page" was this page with the PC's texts.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
