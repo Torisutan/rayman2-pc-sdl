@@ -358,6 +358,26 @@ feature, work starts now, one step per session.
    branch beside the PC one (console form of `fn_vInitFrameLenght`); presentation capped at 60
    by the existing software pacing. Result: the 60 Hz game on any display. Suites unchanged by
    construction.
+   **Result (30.11.2026).** Form chosen: the PC one with the refresh pinned, not the console
+   form's float 1/60 (that would be 0x3C888889 and change every gate hash). `GLI_xInitGli`
+   (`RAYMAN2_HIGH_FRAMERATE`, CMake `R2_HIGH_FRAMERATE`, off): a reported rate other than 60 Hz
+   becomes 60 Hz and is marked defaulted (`GLI_pc_C_ulDrvCapsRefreshRateDefaulted`), as the
+   original does for a rate out of range (DEVIATIONS row 28). All four readers then see 60: tick
+   budget, frame length (`FUN_00409c80`), flip pacing (`DevVpt.c`), cycling textures (`Material.c`,
+   which counts in frames: `xDisplayTime * xRefreshRate` against the useful DT in frame lengths).
+   The defaulted mark is needed, not only the number: with it both drivers (DX6, GL3) flip without
+   waiting for the vertical blank and the engine times the frame (`GLD_pc_vSimulateFlipSynchroWithoutVSync`);
+   a vsynced flip on a 144 Hz display would return 144 times a second and, with the useful DT
+   rounded up to one frame length, run the game ~2.4x fast. On a 60 Hz display nothing changes
+   (vsync kept).
+   - Measured (SDL off, MSVC gate config, no Dreamcast levels; suites against `harness2`): define
+     off: 5 identical. Define on, 60 Hz display: 5 identical. Define on, driver reporting 144 Hz
+     (temporary hook after the driver init, not committed): 5 identical. Control, same hook with
+     the define off: all 5 differ from frame 0 (`tmr.framelen`, `tmr.useful`, `world.matrix`), so
+     the hook took effect and the pin removes the dependency.
+   - Not measured: a live run on a display above 60 Hz (this machine has 60 Hz only). The pacing
+     path it takes is the original's for an out-of-range rate.
+   - Presentation is now capped at 60 on every display; step 2 lifts it.
 2. **Split logic and render.** `fn_vOneTrame` becomes a fixed-step loop: as many logic steps as
    real time asks for (each with DT = 1/60, the clock advanced per step), then one render per
    display frame; vsync at the display's rate. Proof: a regression mode drawing 2-3 times per
