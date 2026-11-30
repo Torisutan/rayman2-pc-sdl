@@ -2174,9 +2174,10 @@ language screen sets the language), `DreamcastLevels=0|1`.
   the material's dropped bytes are 0 on all levels. 74 levels clean, 37 pass completely.
   **Lights done (30.11.2026):** the walk records the lights (sectors, actors' lights); 11200 on
   the 74 levels, all clean, verdicts unchanged.
-  Next (4.3b, rest): sprite, light, texture
-  info and visual material, animation events (6 bytes, see the table); design variables as in
-  the table.
+  Next (4.3b, rest): the sprite elements (the PC's complex form to build, see the table); the
+  animation events (open, see the table: which event arrays the console plays, the level's or
+  the animation bank's); texture information with the textures (4.3c); design variables as
+  in the table (4.3c).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
