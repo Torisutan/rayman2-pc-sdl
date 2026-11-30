@@ -1364,7 +1364,7 @@ its condition.
   with its counterpart in an SDL file: `pc_winmain.c` (window, message loop, engine thread ->
   `GAM/sdl_main.c`), `INO.c` (DirectInput -> `INO/sdl_ino.c`), `cpu_timer.c`, `timer_sub2.c`
   (-> `TMR/sdl_timer.c`), the draw lock (`GAM_pc_DrawLock.h`, `GAM_GameEng.c`, its
-  `ReleaseSemaphore` declaration now in the Win32 `#else`), the MMG lock (`CpaMmg.h`,
+  `ReleaseSemaphore` declaration fenced where upstream has it), the MMG lock (`CpaMmg.h`,
   `MMG_alloc.h`), `Erm_fn_iMessageBox` (`ERM/CpaError.c` -> `ERM/sdl_erm.c`). Fork files: the Win32 calls of `sdl_main.c` fenced `WIN32` (single-instance
   mutex, `SetErrorMode`, the Windows-folder `ubi.ini`; other targets take the game folder until
   "User folder"); `GLI_linkdrv.[ch]` serve `USE_GLI_DX6` and `LINUX` (28.11.2026): the

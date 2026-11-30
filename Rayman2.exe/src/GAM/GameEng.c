@@ -531,7 +531,6 @@ static const unsigned char GAM_g_ucEraseBackground_storage = 1;
 #define GAM_pc_M_bReleaseDrawSemaphore(hSemaphore)
 #else /* original Win32 */
 __declspec(dllimport) unsigned long __stdcall WaitForSingleObject(void *hHandle, unsigned long dwMilliseconds);
-__declspec(dllimport) int __stdcall ReleaseSemaphore(void *hSemaphore, long lReleaseCount, long *lpPreviousCount);
 
 #define GAM_pc_M_ulWaitDrawSemaphore(hSemaphore)   WaitForSingleObject((hSemaphore), 0xFFFFFFFF)
 #define GAM_pc_M_bReleaseDrawSemaphore(hSemaphore) ReleaseSemaphore((hSemaphore), 1, 0)
@@ -782,6 +781,10 @@ void fn_vDestructAllFatherSonLinks(void)
     fn_vRecurseDestructChildLink(gp_stDynamicWorld);
     fn_vRecurseDestructChildLink(gp_stInactiveDynamicWorld);
 }
+
+#ifndef USE_SDL
+__declspec(dllimport) int __stdcall ReleaseSemaphore(void *hSemaphore, long lReleaseCount, long *lpPreviousCount);
+#endif /* USE_SDL */
 
 void fn_vDisplayAll(void)
 {
