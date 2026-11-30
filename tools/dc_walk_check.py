@@ -174,6 +174,22 @@ MOVES = {
     # tdstEngineObject: 3D data .. micro, (no particle source), sound, (no animation effect,
     # no magnet)
     "eVisitPerso": (0x2C, 0x38, [(4 * i, 4 * i, 4) for i in range(10)] + [(0x28, 0x2C, 4)]),
+    # SECT_tdstSector: characters (dynamic), static lights, dynamic lights (dynamic), sectors in
+    # graphic, collision, activity, sound interaction, sound events (static: first, count ->
+    # first, last, count); bounding box .. sky material, fog intensity
+    "eVisitSector": (0x70, 0x88, [(0, 0, 0xC), (0xC, 0xC, 4), ("last", 0xC, 0x10, 4), (0x10, 0x14, 4),
+                                  (0x14, 0x18, 0xC)]
+                     + [m for i, size in enumerate((8, 4, 4, 8, 8))
+                        for m in ((0x20 + 8 * i, 0x24 + 0xC * i, 4), ("last", 0x20 + 8 * i, 0x28 + 0xC * i, size),
+                                  (0x24 + 8 * i, 0x2C + 0xC * i, 4))]
+                     + [(0x48, 0x60, 0x24), (0x6C, 0x84, 1)]),
+    # its list elements: fields, then the next brother
+    "eVisitStaticLights": (4, 8, [(0, 0, 4), ("next", 4)]),
+    "eVisitGraphicInteraction": (8, 0xC, [(0, 0, 8), ("next", 8)]),
+    "eVisitCollisionInteraction": (4, 8, [(0, 0, 4), ("next", 4)]),
+    "eVisitActivityInteraction": (4, 8, [(0, 0, 4), ("next", 4)]),
+    "eVisitSoundInteraction": (8, 0xC, [(0, 0, 8), ("next", 8)]),
+    "eVisitSoundEvent": (8, 0xC, [(0, 0, 8), ("next", 8)]),
 }
 COPIES = {k: [m for m in v[2] if not isinstance(m[0], str)] for k, v in MOVES.items()}
 
@@ -445,6 +461,17 @@ def check_level(exe, d, level, language):
         src = lev_events - lev_base
         dst = fix_events + 6 * fix_count - fix_base
         data[0][dst:dst + 6 * lev_count] = data[1][src:src + 6 * lev_count]
+    # the sound references the console resolves at load (FIX.TMP: the pairs, their count at fix
+    # header 40; LEVEL.TMP: pairs at header +8, count at +12) are NULL without the Dreamcast sound
+    fix_tmp = open(os.path.join(d, "FIX.TMP"), "rb").read()
+    lev_tmp = open(os.path.join(d, level, level + ".TMP"), "rb").read()
+    pairs = [struct.unpack_from("<I", fix_tmp, 8 * i)[0]
+             for i in range(struct.unpack_from("<I", data[0], 4 * 40)[0])]
+    first, count = struct.unpack_from("<II", lev_tmp, 8)
+    pairs += [struct.unpack_from("<I", lev_tmp, first + 8 * i)[0] for i in range(count)]
+    for slot in pairs:
+        i = 0 if fix_base <= slot < fix_base + len(data[0]) else 1
+        data[i][slot - images[i][0]:slot - images[i][0] + 4] = bytes(4)
     data = [bytes(x) for x in data]
     want = in_range([(images[i][0], data[i]) for i in range(3)])
     ok = walk[1] == 0 and walk[2] == 0 and reloc[1] == 0 and p.returncode == 0

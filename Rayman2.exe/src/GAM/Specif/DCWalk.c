@@ -304,6 +304,11 @@ static void fn_vSector(unsigned long ulSector)
         { 0x20, 0x24, 8, 4 }, { 0x28, 0x2C, 4, 0 }, { 0x30, 0x34, 4, 0 },
         { 0x38, 0x3C, 8, 0 }, { 0x40, 0x44, 8, 0 }
     };
+    static const GAM_tdeDCVisit a_eArray[5] =
+    {
+        eVisitGraphicInteraction, eVisitCollisionInteraction, eVisitActivityInteraction,
+        eVisitSoundInteraction, eVisitSoundEvent
+    };
     static const unsigned char a_ucHead[] = { 0x0, 0x4, 0xC, 0x14, 0x18, 0x20, 0x28, 0x30, 0x38, 0x40 };
     unsigned long *d_ulElement;
     unsigned long ulArray;
@@ -325,12 +330,16 @@ static void fn_vSector(unsigned long ulSector)
     /* static lights */
     ulArray = fn_ulDCRead32(ulSector + 0xC);
     ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulSector + 0x10), 256) : 0;
+    if (ulCount && fn_bOnce(eVisitStaticLights, ulArray))
+        fn_vCount(eVisitStaticLights, ulArray, ulCount);
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
         fn_vLight(fn_ulPointer(ulArray + 4 * ulIndex));
     for (lIndex = 0; lIndex < 5; lIndex++)
     {
         ulArray = fn_ulDCRead32(ulSector + a_ucArray[lIndex][0]);
         ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulSector + a_ucArray[lIndex][1]), 1024) : 0;
+        if (ulCount && fn_bOnce(a_eArray[lIndex], ulArray))
+            fn_vCount(a_eArray[lIndex], ulArray, ulCount);
         for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
             fn_ulPointer(ulArray + a_ucArray[lIndex][2] * ulIndex + a_ucArray[lIndex][3]);
     }

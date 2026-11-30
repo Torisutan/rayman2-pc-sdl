@@ -32,6 +32,10 @@ typedef enum GAM_tdeDCVisit_
     eVisitDynamicsComplex, eVisitLight, eVisitAnimEvents,
     eVisitFixCharacter,     /* an entry of the level's fix character table; count: its size */
     eVisitZdxArray, eVisitActivationArray, eVisitZoneIndexArray,
+    /* a sector's static lists (arrays): static lights, sectors in graphic, collision,
+       activity and sound interaction, sound events */
+    eVisitStaticLights, eVisitGraphicInteraction, eVisitCollisionInteraction,
+    eVisitActivityInteraction, eVisitSoundInteraction, eVisitSoundEvent,
     eVisitNbKinds
 } GAM_tdeDCVisit;
 

@@ -2411,6 +2411,22 @@ language screen sets the language), `DreamcastLevels=0|1`.
   fault, then faults at about 5 s in `SECT_fn_vSendDynamicLightsFromWhereIAmToViewport`
   (`Sectdraw.c:58`): a sector's `stListOfSectorsInGraphicInteraction` yields element 6, so the
   sector's static lists are still in the console's form (the next step).
+  The 197 0xCDCDCDCD slots are the sectors' sound events (sector, event).
+- **4.3c2d (30.11.2026): sectors.** The Dreamcast sector is the original `SECT_tdstSector`
+  with minimised static lists, 0x70 bytes; the PC's 0x88 (single link lists). Measured on the
+  1427 sectors of all levels: the dynamic lists' anchors (characters, dynamic lights) are the
+  PC's (first, last, count); characters always empty; dynamic lights empty but in 7 sectors
+  (BATAM_10 3, BOAT02, CHASE_22, NAVE_10, NAVE_15: one element each, the PC's element layout
+  {light, next, prev, father}, its father not the sector's anchor; elements and their light
+  **not walked yet, open**); graphic interaction elements {level of detail 1 or 2, display mode
+  0..2, sector}; the tail (bounding box, far plane, virtual, camera type, counter, priority,
+  sky material, fog intensity) in the PC's order. Rebuilt in `DCConv.c` (`eVisitSector` and
+  six element kinds: static lights, graphic, collision, activity and sound interaction, sound
+  events; walk records in `fn_vSector`); `dc_walk_check` has its own tables and now also
+  applies the `.TMP` sound clearing. Menu, Morb_00 pass.
+  Measured (`build-dc`): **the Menu runs 30 s** and draws its world (textures blank, as planned
+  until c3) and the save page (load, delete, cheat, back to game, used): likely the dummied
+  memory-card conditions 129-132, all true (open rows, c2b).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

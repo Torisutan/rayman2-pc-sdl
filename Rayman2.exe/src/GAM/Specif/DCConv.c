@@ -297,6 +297,37 @@ static const tdstMove gs_a_stMoveZoneIndexArray[] =
     { 0, 0x0, 4, eMoveNext }, { 0x0, 0x4, 2, eMoveCopy }
 };
 
+/* SECT_tdstSector: the Dreamcast has the original structure with its minimised static
+   lists (anchor: first, count); the PC's are single link lists (anchor: first, last,
+   count), the rest the same 4 or 8 bytes earlier (measured, the 1427 sectors of all levels:
+   the dynamic lists' anchors (characters, dynamic lights) as the PC's, characters always
+   empty; bounding box, far plane, virtual flag, camera type, counter, priority, sky
+   material and fog intensity in the PC's order) */
+static const tdstMove gs_a_stMoveSector[] =
+{
+    { 0x00, 0x00, 0xC, eMoveCopy },
+    { 0x0C, 0x0C, 4, eMoveCopy }, { 0x0C, 0x10, 4, eMoveLast }, { 0x10, 0x14, 4, eMoveCopy },
+    { 0x14, 0x18, 0xC, eMoveCopy },
+    { 0x20, 0x24, 4, eMoveCopy }, { 0x20, 0x28, 8, eMoveLast }, { 0x24, 0x2C, 4, eMoveCopy },
+    { 0x28, 0x30, 4, eMoveCopy }, { 0x28, 0x34, 4, eMoveLast }, { 0x2C, 0x38, 4, eMoveCopy },
+    { 0x30, 0x3C, 4, eMoveCopy }, { 0x30, 0x40, 4, eMoveLast }, { 0x34, 0x44, 4, eMoveCopy },
+    { 0x38, 0x48, 4, eMoveCopy }, { 0x38, 0x4C, 8, eMoveLast }, { 0x3C, 0x50, 4, eMoveCopy },
+    { 0x40, 0x54, 4, eMoveCopy }, { 0x40, 0x58, 8, eMoveLast }, { 0x44, 0x5C, 4, eMoveCopy },
+    { 0x48, 0x60, 0x24, eMoveCopy }, { 0x6C, 0x84, 1, eMoveCopy }
+};
+/* the sector's list elements: their fields, then the next brother. A static light or a
+   sector in collision or activity interaction (4 bytes); a sector in graphic interaction
+   (level of detail, display mode, sector), in sound interaction (sector, volume) or a sound
+   event (sector, event): 8 bytes */
+static const tdstMove gs_a_stMoveSectorArray4[] =
+{
+    { 0x0, 0x0, 4, eMoveCopy }, { 0, 0x4, 4, eMoveNext }
+};
+static const tdstMove gs_a_stMoveSectorArray8[] =
+{
+    { 0x0, 0x0, 8, eMoveCopy }, { 0, 0x8, 4, eMoveNext }
+};
+
 /* tdstEngineObject: the console's defines keep 11 handles, the PC's 14: the Dreamcast has
    no particle source, animation effect and magnet (0 here); its last handle is the sound
    (two roll-off distances, as the PC's tdstMSSound) */
@@ -347,7 +378,14 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitActivationArray, 8, 0xC, gs_a_stMoveActivationArray, eVisitNone),
     M_Kind(eVisitZoneList, 8, 0xC, gs_a_stMoveZoneList, eVisitNone),
     M_Kind(eVisitZoneIndexArray, 2, 8, gs_a_stMoveZoneIndexArray, eVisitNone),
-    M_Kind(eVisitPerso, 0x2C, 0x38, gs_a_stMovePerso, eVisitNone)
+    M_Kind(eVisitPerso, 0x2C, 0x38, gs_a_stMovePerso, eVisitNone),
+    M_Kind(eVisitSector, 0x70, 0x88, gs_a_stMoveSector, eVisitNone),
+    M_Kind(eVisitStaticLights, 4, 8, gs_a_stMoveSectorArray4, eVisitNone),
+    M_Kind(eVisitGraphicInteraction, 8, 0xC, gs_a_stMoveSectorArray8, eVisitNone),
+    M_Kind(eVisitCollisionInteraction, 4, 8, gs_a_stMoveSectorArray4, eVisitNone),
+    M_Kind(eVisitActivityInteraction, 4, 8, gs_a_stMoveSectorArray4, eVisitNone),
+    M_Kind(eVisitSoundInteraction, 8, 0xC, gs_a_stMoveSectorArray8, eVisitNone),
+    M_Kind(eVisitSoundEvent, 8, 0xC, gs_a_stMoveSectorArray8, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 
