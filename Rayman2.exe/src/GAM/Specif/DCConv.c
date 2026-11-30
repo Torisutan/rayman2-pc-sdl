@@ -34,7 +34,9 @@ typedef enum tdeMove_
     eMoveNext,      /* at uwNew: the next element of the same array, 0 for the last one */
     eMoveLast,      /* at uwNew: the last element of the anchor at uwOld (first, count), whose
                        elements are uwSize bytes on the Dreamcast; 0 when empty */
-    eMoveConst      /* uwSize bytes of value uwOld at uwNew: a field the Dreamcast lacks */
+    eMoveConst,     /* uwSize bytes of value uwOld at uwNew: a field the Dreamcast lacks */
+    eMoveSelf       /* at uwNew: the address of byte uwOld of the copy itself (an array the
+                       PC keeps apart, placed in the copy's tail) */
 } tdeMove;
 
 typedef struct tdstMove_
@@ -152,6 +154,25 @@ static const tdstMove gs_a_stMoveDynamicsAdvanced[] =
     M_DynamicsBase, { 0x174, 0x154, 0x85, eMoveCopy }
 };
 
+/* GEO_tdstVisualSet: the Dreamcast keeps one level of detail inline (last distance,
+   geometric object, RLI table and count; measured: all 41374 of the 78 levels); the PC's
+   threshold table and level of detail array (one element each) follow the copy, the
+   threshold 0 as the engine's allocation sets it (GLI_p_stCreateVisualSet; with one level
+   of detail the drawing reads none) */
+static const tdstMove gs_a_stMoveVisualSet[] =
+{
+    { 0x0, 0x00, 4, eMoveCopy }, { 1, 0x04, 1, eMoveConst }, { 0x18, 0x08, 4, eMoveSelf },
+    { 0x1C, 0x0C, 4, eMoveSelf }, { 0x8, 0x10, 8, eMoveCopy }, { 0x4, 0x1C, 4, eMoveCopy }
+};
+/* GLI_tdstMaterial: the Dreamcast has a dword after the type (0) and 0xD0 bytes (0) after
+   the texture (measured: all levels, dc_walk_check); the texture still names the
+   Dreamcast's texture information (the textures are built from it later); one byte after
+   the lock (0x149) has no PC field: dropped */
+static const tdstMove gs_a_stMoveVisualMaterial[] =
+{
+    { 0x000, 0x00, 0x04, eMoveCopy }, { 0x008, 0x04, 0x48, eMoveCopy }, { 0x120, 0x4C, 0x29, eMoveCopy }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -182,7 +203,9 @@ static const tdstConvKind gs_a_stKind[] =
     /* the three sizes of the dynamics (DNM_C_AdvancedSize, DNM_C_ComplexSize) */
     M_Kind(eVisitDynamics, 0x174, 0x154, gs_a_stMoveDynamics, eVisitNone),
     M_Kind(eVisitDynamicsAdvanced, 0x1FC, 0x1DC, gs_a_stMoveDynamicsAdvanced, eVisitNone),
-    M_Kind(eVisitDynamicsComplex, 0x380, 0x338, gs_a_stMoveDynamicsAdvanced, eVisitNone)
+    M_Kind(eVisitDynamicsComplex, 0x380, 0x338, gs_a_stMoveDynamicsAdvanced, eVisitNone),
+    M_Kind(eVisitVisualSet, 0x10, 0x20, gs_a_stMoveVisualSet, eVisitNone),
+    M_Kind(eVisitVisualMaterial, 0x14C, 0x78, gs_a_stMoveVisualMaterial, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 
@@ -273,6 +296,16 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
                 fn_vPutLink(ulNew + p_stMove->uwNew, ulOld + p_stKind->ulOldSize);
             continue;
         }
+        if (p_stMove->uwType == eMoveSelf)
+        {
+            p_ucTo = fn_p_ucDCAddress(ulNew + p_stMove->uwNew);
+            if (p_ucTo != NULL)
+            {
+                fn_vPut32(p_ucTo, ulNew + p_stMove->uwOld);
+                fn_bDCMarkSlot(ulNew + p_stMove->uwNew);
+            }
+            continue;
+        }
         if (p_stMove->uwType == eMoveConst)
         {
             p_ucTo = fn_p_ucDCAddress(ulNew + p_stMove->uwNew);
@@ -315,7 +348,8 @@ static void fn_vRedirect(unsigned char *p_ucSlot, GAM_tdstDCConvResult *p_stResu
     unsigned long ulOffset;
     long lMove;
 
-    if (p_stRange == NULL)
+    /* already a copy's address (eMoveSelf) */
+    if (p_stRange == NULL || ulValue >= GAM_g_a_stDCImage[GAM_C_lDCConv].ulBase)
         return;
     p_stKind = fn_p_stKindOf(p_stRange->ulKind);
     ulIndex = (ulValue - p_stRange->ulOld) / p_stKind->ulOldSize;

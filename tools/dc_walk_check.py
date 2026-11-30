@@ -45,7 +45,8 @@ OUT = os.path.join(build.BUILD, "dc_walk_check")
 # tdstTransition, tdstProhibit, tdstObjectsTablesList, tdstObjectsTableElement) and the PLAN's
 # difference table, written apart from GAM/Specif/DCConv.c. ("next", PC offset): the next
 # brother; ("last", Dreamcast anchor offset, PC offset, Dreamcast element size): an anchor's
-# last element; ("const", PC offset, bytes): a field the Dreamcast lacks.
+# last element; ("const", PC offset, bytes): a field the Dreamcast lacks; ("self", PC offset,
+# PC target offset): a pointer to the copy's own byte.
 
 
 def matrix(o, n):
@@ -61,7 +62,8 @@ def matrix(o, n):
 DYN_BASE = ([(4 * i, 4 * i, 4) for i in range(30)] + matrix(0x78, 0x78) + matrix(0xE0, 0xD0)
             + [(0x148, 0x128, 36), (0x16C, 0x14C, 1), (0x170, 0x150, 4)])
 # bytes a rebuilt kind drops that must hold nothing: kind -> (start, end, dwords allowed 1.0)
-DROPPED_ZERO = {"eVisitDynamicsComplex": (0x1FC, 0x380, (0x314, 0x37C))}
+DROPPED_ZERO = {"eVisitDynamicsComplex": [(0x1FC, 0x380, (0x314, 0x37C))],
+                "eVisitVisualMaterial": [(4, 8, ()), (0x50, 0x120, ())]}
 
 MOVES = {
     "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1)]),
@@ -84,6 +86,15 @@ MOVES = {
     "eVisitObjectList": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
     "eVisitObjectTable": (0x10, 0x14, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 2)]),
     "eVisitMatrix": (0x68, 0x58, matrix(0, 0)),
+    # GEO_tdstVisualSet: last distance, one level of detail, threshold table and level of
+    # detail array (one each) after it, RLI table and count
+    "eVisitVisualSet": (0x10, 0x20, [(0, 0, 4), ("const", 4, bytes([1, 0])), ("self", 8, 0x18),
+                                     ("self", 0xC, 0x1C), (8, 0x10, 4), (0xC, 0x14, 4), (4, 0x1C, 4)]),
+    # GLI_tdstMaterial: type; ambient, diffuse, specular, color, exponent, texture; add and
+    # constant add (u, v), increment, refresh, animated texture nodes (first, current, count),
+    # display time, lock
+    "eVisitVisualMaterial": (0x14C, 0x78, [(0, 0, 4)] + [(8 + 4 * i, 4 + 4 * i, 4) for i in range(18)]
+                             + [(0x120 + 4 * i, 0x4C + 4 * i, 4) for i in range(10)] + [(0x148, 0x74, 1)]),
     # DNM_tdstDynamics: base block (two matrices), advanced block; the complex block stays 0
     "eVisitDynamics": (0x174, 0x154, DYN_BASE),
     "eVisitDynamicsAdvanced": (0x1FC, 0x1DC, DYN_BASE + [(0x174 + 4 * i, 0x154 + 4 * i, 4) for i in range(33)]
@@ -196,9 +207,8 @@ def check_conv(images, data, slots, ranges, after, conv):
     for kind, old, count, new in ranges:
         if kind not in zero_kinds:
             continue
-        start, end, ones = zero_kinds[kind]
         osize = by_value[kind][0]
-        for e in range(count):
+        for (start, end, ones), e in ((z, e) for z in zero_kinds[kind] for e in range(count)):
             for o in range(start, end, 4):
                 v = raw(old + e * osize + o, 4)
                 if v is not None and v != struct.pack("<I", 0x3F800000 if o in ones else 0):
@@ -215,6 +225,11 @@ def check_conv(images, data, slots, ranges, after, conv):
                         at = new + e * nsize + m[1]
                         want[at - base:at - base + 4] = struct.pack("<I", old + (e + 1) * osize)
                         want_slots[at] = old + (e + 1) * osize
+                    continue
+                if m[0] == "self":
+                    at = new + e * nsize + m[1]
+                    want[at - base:at - base + 4] = struct.pack("<I", new + e * nsize + m[2])
+                    want_slots[at] = new + e * nsize + m[2]
                     continue
                 if m[0] == "const":
                     at = new + e * nsize + m[1]
