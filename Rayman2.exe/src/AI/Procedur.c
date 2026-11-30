@@ -5883,7 +5883,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveCurrentSoundRequest(
 
 #include "AI/AI_Erm.h"
 #ifdef RAYMAN2_NO_PROTECTION
-void __cdecl AI_pc_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso);   /* Function.c */
+void __cdecl AI_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso);   /* Function.c */
 #endif /* RAYMAN2_NO_PROTECTION */
 #include "GAM/GamOpt.h"
 
@@ -5913,7 +5913,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
         *p_ucScrub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
 #else
-    AI_pc_fn_vSetProtectionActor(p_SuperObjPerso);   /* see Function.c */
+    AI_fn_vSetProtectionActor(p_SuperObjPerso);   /* see Function.c */
 #endif /* RAYMAN2_NO_PROTECTION */
 
     if (ulProcId != 0x170)

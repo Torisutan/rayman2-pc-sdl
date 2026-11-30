@@ -945,7 +945,7 @@ L_epi:
 #else
 /* Copy protection removed: LEVELS0.DAT is read from the data directory (no CD drive letter, no
    code-pool stubs). Its header carries the selector math of the embedded relocation tables. */
-static const char SNA_pc_szFmtLevels[] = "%s\\%s";
+static const char C_szFmtLevels[] = "%s\\%s";
 
 void __cdecl SNA_pc_vVerifyCdLevelsFile(void)
 {
@@ -960,7 +960,7 @@ void __cdecl SNA_pc_vVerifyCdLevelsFile(void)
     if (SNA_p_bEmbeddedGate() == 0) {
         return;
     }
-    sprintf(a_cPath, SNA_pc_szFmtLevels, SNA_p_pcGetBaseDir(), SNA_pc_a_pszLevelFile[0]);
+    sprintf(a_cPath, C_szFmtLevels, SNA_p_pcGetBaseDir(), SNA_pc_a_pszLevelFile[0]);
     hFile = SNA_pc_M_hOpenFile(a_cPath, SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting,
                                SNA_pc_C_ulAttributeNormal);
     if (hFile == SNA_pc_C_hInvalidFile) {
@@ -1339,7 +1339,7 @@ HANDLE __cdecl SNA_pc_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
     double         dFloor1;
     double         dFloor2;
 
-    sprintf(a_cPath, SNA_pc_szFmtLevels, SNA_p_pcGetBaseDir(), SNA_pc_a_pszLevelFile[0]);
+    sprintf(a_cPath, C_szFmtLevels, SNA_p_pcGetBaseDir(), SNA_pc_a_pszLevelFile[0]);
     hFile = SNA_pc_M_hOpenFile(a_cPath, SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting,
                                SNA_pc_C_ulAttributeNormal);
     if (hFile == SNA_pc_C_hInvalidFile) {

@@ -23,7 +23,7 @@ void __cdecl GLI_pc_fn_vShowProgressUiImage(char *p_stUiObject);
 #ifdef RAYMAN2_FIX_BUGS
 #include <stdlib.h>
 /* FIX(BUGS.md#11) */
-static unsigned long GLI_pc_gs_ulOverlayBufferCapacity = 0;
+static unsigned long gs_ulOverlayBufferCapacity = 0;
 #endif /* RAYMAN2_FIX_BUGS */
 
 void __cdecl FUN_0045ec20(void)
@@ -55,9 +55,9 @@ void __cdecl FUN_0045ec40(void)
     /* The GLI memory block cannot hold the buffer above about 2 M pixels: take it from the C
        heap. Kept while it is large enough, since UI objects copy the pointer; a smaller one is
        left allocated, as retail leaves every buffer. Zeroed like a GLI block allocation. */
-    if (ulSize > GLI_pc_gs_ulOverlayBufferCapacity) {
+    if (ulSize > gs_ulOverlayBufferCapacity) {
         GLI_pc_g_p_vOverlayBuffer = calloc(1, ulSize);
-        GLI_pc_gs_ulOverlayBufferCapacity = (GLI_pc_g_p_vOverlayBuffer != NULL) ? ulSize : 0;
+        gs_ulOverlayBufferCapacity = (GLI_pc_g_p_vOverlayBuffer != NULL) ? ulSize : 0;
     }
     else if (ulSize != 0)
         memset(GLI_pc_g_p_vOverlayBuffer, 0, ulSize);

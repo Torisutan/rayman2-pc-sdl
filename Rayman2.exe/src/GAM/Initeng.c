@@ -1314,7 +1314,7 @@ void __cdecl GAM_pc_fn_vReseedLoadTables(void)
                   the fix was handled at the first load already (its bit is cleared).
  ----------------------------------------------------------------------------------------
  */
-static void GAM_fn_vPassProtectionCodeCheck(struct tdstEngineObject_ *p_stObj)
+static void fn_vPassProtectionCodeCheck(struct tdstEngineObject_ *p_stObj)
 {
     MS_tdxHandleToStandardGame hStdGame = p_stObj->h_StandardGame;
     MS_tdxHandleToBrain        hBrain;
@@ -1344,13 +1344,13 @@ void __cdecl GAM_fn_vPassProtectionCodeChecks(void)
     hModel = LST2_M_DynamicGetFirstElement(&g_stAlways.ALW_h_LstAlwaysModel);
     while (hModel != NULL)
     {
-        GAM_fn_vPassProtectionCodeCheck(hModel->p_stAlwaysObject);
+        fn_vPassProtectionCodeCheck(hModel->p_stAlwaysObject);
         hModel = LST2_M_DynamicGetNextElement(hModel);
     }
     p_stChild = gp_stDynamicWorld->p_stFirstChild;
     while (p_stChild != NULL)
     {
-        GAM_fn_vPassProtectionCodeCheck((struct tdstEngineObject_ *)p_stChild->hLinkedObject.p_Void);
+        fn_vPassProtectionCodeCheck((struct tdstEngineObject_ *)p_stChild->hLinkedObject.p_Void);
         p_stChild = p_stChild->p_stNextBrother;
     }
 }

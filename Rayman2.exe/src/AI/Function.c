@@ -1680,7 +1680,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stRealFunction(
    (PRO_ExecuteVariable, ACT_ComputeProtectKey, MATH_Xor/.../MemoryValue, ACT_UpdateChecksum; the
    console versions of the engine have none of them) mark their calling actor as a protection
    actor: it stops thinking (fn_vMakeCharacterReact), so its checks never run. */
-void __cdecl AI_pc_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso)
+void __cdecl AI_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso)
 {
     MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(p_SuperObjPerso, StandardGame);
 
@@ -1763,7 +1763,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_ExecuteVariable(
     AI_tdstMind       *v1;
     unsigned long      v4;
 
-    AI_pc_fn_vSetProtectionActor(p_SuperObjPerso);
+    AI_fn_vSetProtectionActor(p_SuperObjPerso);
     if (AI_M_eFuncIdInterpret(p_stTree-1) == 0x111)
     {
         M_vEvalNextVarId(v1, v4);
@@ -1788,7 +1788,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeProtectKey(
     fn_vGetUltraOperatorPerso(
         AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 #ifdef RAYMAN2_NO_PROTECTION
-    AI_pc_fn_vSetProtectionActor(p_SuperObjPerso);
+    AI_fn_vSetProtectionActor(p_SuperObjPerso);
 #endif /* RAYMAN2_NO_PROTECTION */
 
     M_EvalNextParameter(&stParam);
@@ -1820,7 +1820,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeXor(
 #ifndef RAYMAN2_NO_PROTECTION
     AI_PRO_M_vCallModuleStub(ulModule);
 #else
-    AI_pc_fn_vSetProtectionActor(p_SuperObjPerso);
+    AI_fn_vSetProtectionActor(p_SuperObjPerso);
 #endif /* RAYMAN2_NO_PROTECTION */
 
     M_EvalNextParameter(&stParam1);
@@ -1864,7 +1864,7 @@ AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stComputeNotU(
 #ifndef RAYMAN2_NO_PROTECTION
     AI_PRO_M_vCallModuleStub(ulModule);
 #else
-    AI_pc_fn_vSetProtectionActor(p_SuperObjPerso);
+    AI_fn_vSetProtectionActor(p_SuperObjPerso);
 #endif /* RAYMAN2_NO_PROTECTION */
 
     M_EvalNextParameter(&stParam);

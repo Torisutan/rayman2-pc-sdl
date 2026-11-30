@@ -198,7 +198,7 @@ CMake option `R2_WIDESCREEN` (on); VC5 reference: `tools/build_ref.py --define R
   strings drawn in the frame are grouped where they touch (gap up to 1 % of the 4:3 layout), and
   each group gets one anchor: left screen edge when it starts in the left third and ends in the
   left half or has its middle in the left third (a late save's long health bar ends past the
-  middle), right edge mirrored, else the centred band (`AGO_fn_vComputeSafeAreaAnchors`,
+  middle), right edge mirrored, else the centred band (`fn_vComputeSafeAreaAnchors`,
   `GLI_fn_vComputeSafeAreaAnchors`, DEVIATIONS 11). A group keeps its 4:3 inner layout.
   Why groups: the tables do not pair an icon with its counter (measured: the hall of doors puts
   the lum counter in text slot 1 beside icon 1, Morb_00 in text slot 15 beside icon 2), so the

@@ -14,7 +14,7 @@
 #define AGO_M_lSafeAreaKeyGauge(i)  (i)
 #define AGO_M_lSafeAreaKeyIcone(i)  (MAX_GAUGES + (i))
 #define AGO_M_lSafeAreaKeyText(i)   (MAX_GAUGES + MAX_ICONES + (i))
-static void AGO_fn_vComputeSafeAreaAnchors(void);
+static void fn_vComputeSafeAreaAnchors(void);
 #endif /* RAYMAN2_WIDESCREEN */
 
 static const float AGO_asm_K_c9dc = 0.0f;   /* 0x49c9dc */
@@ -2725,7 +2725,7 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
     int i;
 
 #ifdef RAYMAN2_WIDESCREEN
-    AGO_fn_vComputeSafeAreaAnchors();
+    fn_vComputeSafeAreaAnchors();
 #endif /* RAYMAN2_WIDESCREEN */
 
     for (i = 0; i < MAX_GAUGES; i++)
@@ -3357,7 +3357,7 @@ void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, AGO_JFFTXT 
                   touch, so an icon and its counter go to a screen edge together
  ----------------------------------------------------------------------------------------
  */
-static void AGO_fn_vComputeSafeAreaAnchors(void)
+static void fn_vComputeSafeAreaAnchors(void)
 {
     MTH3D_tdstVector stMin, stMax;
     int i;
