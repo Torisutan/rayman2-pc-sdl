@@ -71,9 +71,9 @@ short __cdecl INO_fn_wReadMouseSDL(INO_tdstDevice *pDevice);
 /**********************************************************************************************/
 short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice);
 
-#define INO_pc_bInitDirectInput            INO_fn_bInitSDLInput
-#define INO_pc_fn_vReleaseDirectInput      INO_fn_vReleaseSDLInput
-#define INO_pc_wReadMouseDI                INO_fn_wReadMouseSDL
-#define INO_pc_wReadJoystickDI             INO_fn_wReadJoystickSDL
+#define INO_pc_M_bInitInput(hInstance, hWindow)    INO_fn_bInitSDLInput((hInstance), (hWindow))
+#define INO_pc_M_vReleaseInput()                   INO_fn_vReleaseSDLInput()
+#define INO_pc_M_wReadMouse(pDevice)               INO_fn_wReadMouseSDL(pDevice)
+#define INO_pc_M_wReadJoystick(pDevice)            INO_fn_wReadJoystickSDL(pDevice)
 
 #endif /* USE_SDL */

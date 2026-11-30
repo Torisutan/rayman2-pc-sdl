@@ -722,8 +722,8 @@ Afterwards "Animation: smoother playback" option 1 (blending animation keys) reu
   saves port: Win32 file calls in `GAM_save_slot.c`, `SAI_Save.c`).
   **Rerun after the decomp rewrote the seven (upstream ce07441, 26.11.2026):** all 21 trees still
   identical to retail; regression unchanged on all gates.
-- **Engine style review (30.11.2026; steps 1-8 fixed the same day; open: step 9's second half,
-  waiting for the decomp's `INO_pc_M_*` names).** Everything the fork adds or changes in C
+- **Engine style review (30.11.2026; all 9 steps fixed the same day; step 9's second half after
+  the decomp's `INO_pc_M_*` call-site names, upstream f2405b1).** Everything the fork adds or changes in C
   against upstream (126 files: 61 new, 65 upstream files touched; `tools/` excluded) checked
   against Rules 1, 2 and 5 and the platform glue: names, fencing, glue, comments and form,
   mergeability, deviation rows, public text. 14 findings:
