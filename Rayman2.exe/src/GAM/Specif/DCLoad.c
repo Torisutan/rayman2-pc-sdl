@@ -12,15 +12,22 @@
   pointer table: the walk (GAM/Specif/DCWalk.c) finds every pointer slot from the headers
   and marks it here, then fn_lDCRelocateSlots rewrites the slots for the images' place in
   memory.
+  The files are read with the level data files' calls (MMG/SNA_pc.h) and the images live in
+  the game module's dynamic memory (MMG), from one level load to the next.
  =======================================================================================
  */
 #ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
+#include "MMG/SNA_pc.h"
+#include "MMG/MMG_alloc.h"
+#include "MMG/CpaMmg.h"
 #include "GAM/Specif/DCLoad.h"
+
+/* the game module (GAM/GAM_types.h) */
+extern unsigned char g_ucGameModuleId;
 
 #define C_lFixBaseOffset    0x10    /* fix header dword 4 */
 #define C_lLevelBaseOffset  0x94    /* level header dword 37 */
@@ -34,33 +41,65 @@ static unsigned long fn_ulGet32(const unsigned char *p_ucData)
          | ((unsigned long)p_ucData[2] << 16) | ((unsigned long)p_ucData[3] << 24);
 }
 
+void *fn_p_vDCAlloc(unsigned long ulSize)
+{
+    void *p_vMemory;
+
+    if (ulSize == 0)
+        ulSize = 1;
+    Mmg_M_SetModeAlloc4Ch(Game, E_ucDynamic, C_ucMmgDefaultChannel);
+    p_vMemory = Mmg_fn_p_vAlloc4Ch(ulSize, C_ucMmgDefaultChannel);
+    if (p_vMemory != NULL)
+        memset(p_vMemory, 0, ulSize);
+    return p_vMemory;
+}
+
+void fn_vDCFree(void *p_vMemory)
+{
+    if (p_vMemory == NULL)
+        return;
+    Mmg_M_SetModeAlloc4Ch(Game, E_ucDynamic, C_ucMmgDefaultChannel);
+    Mmg_fn_vFree(p_vMemory);
+}
+
+/* A whole file of at least ulMinSize bytes into memory of fn_p_vDCAlloc; NULL when it is
+   missing, shorter or cannot be read */
+static unsigned char *fn_p_ucReadFile(const char *szPath, unsigned long ulMinSize, unsigned long *p_ulSize)
+{
+    SNA_pc_tdhFile hFile;
+    unsigned long ulSize;
+    unsigned long ulRead = 0;
+    unsigned char *p_ucData = NULL;
+
+    hFile = SNA_pc_M_hOpenFile(szPath, SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting, SNA_pc_C_ulAttributeNormal);
+    if (hFile == SNA_pc_C_hInvalidFile)
+        return NULL;
+    ulSize = SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekEnd);
+    if (ulSize != 0xFFFFFFFFUL && ulSize >= ulMinSize && SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekBegin) == 0)
+    {
+        p_ucData = (unsigned char *)fn_p_vDCAlloc(ulSize);
+        if (p_ucData != NULL
+            && (!SNA_pc_M_bReadFile(hFile, p_ucData, ulSize, &ulRead) || ulRead != ulSize))
+        {
+            fn_vDCFree(p_ucData);
+            p_ucData = NULL;
+        }
+    }
+    SNA_pc_M_bCloseFile(hFile);
+    *p_ulSize = ulSize;
+    return p_ucData;
+}
+
 static unsigned char fn_bReadImage(const char *szPath, GAM_tdstDCImage *p_stImage)
 {
-    FILE *p_stFile;
-    long lSize;
+    unsigned long ulSize;
 
-    p_stFile = fopen(szPath, "rb");
-    if (p_stFile == NULL)
+    p_stImage->p_ucData = fn_p_ucReadFile(szPath, 0x100, &ulSize);
+    if (p_stImage->p_ucData == NULL)
         return 0;
-    lSize = -1;
-    if (fseek(p_stFile, 0, SEEK_END) == 0)
-        lSize = ftell(p_stFile);
-    if (lSize < 0x100 || fseek(p_stFile, 0, SEEK_SET) != 0)
-    {
-        fclose(p_stFile);
-        return 0;
-    }
-    p_stImage->p_ucData = (unsigned char *)malloc((size_t)lSize);
-    p_stImage->p_ucSlot = (unsigned char *)calloc((size_t)lSize / 32 + 1, 1);
-    if (p_stImage->p_ucData == NULL || p_stImage->p_ucSlot == NULL
-        || fread(p_stImage->p_ucData, 1, (size_t)lSize, p_stFile) != (size_t)lSize)
-    {
-        fclose(p_stFile);
-        return 0;
-    }
-    fclose(p_stFile);
-    p_stImage->ulSize = (unsigned long)lSize;
-    return 1;
+    p_stImage->ulSize = ulSize;
+    p_stImage->p_ucSlot = (unsigned char *)fn_p_vDCAlloc(ulSize / 32 + 1);
+    return p_stImage->p_ucSlot != NULL;
 }
 
 /* The level's animation events (level header dwords 10 and 11: array, count; 6 bytes each)
@@ -98,28 +137,17 @@ static unsigned char fn_bAppendLevelEvents(void)
    0xCDCDCDCD (197). */
 static unsigned char fn_bClearSoundSlots(const char *szPath, long lImage)
 {
-    FILE *p_stFile;
-    unsigned char *p_ucData = NULL;
+    unsigned char *p_ucData;
     unsigned char *p_ucSlot;
     unsigned long ulFirst;
     unsigned long ulCount;
     unsigned long ulPair;
     unsigned long ulSlot;
-    long lSize = -1;
-    unsigned char bOk = 0;
+    unsigned long ulSize;
+    unsigned char bOk;
 
-    p_stFile = fopen(szPath, "rb");
-    if (p_stFile == NULL)
-        return 0;
-    if (fseek(p_stFile, 0, SEEK_END) == 0)
-        lSize = ftell(p_stFile);
-    if (lSize >= 0x10 && fseek(p_stFile, 0, SEEK_SET) == 0)
-    {
-        p_ucData = (unsigned char *)malloc((size_t)lSize);
-        bOk = p_ucData != NULL && fread(p_ucData, 1, (size_t)lSize, p_stFile) == (size_t)lSize;
-    }
-    fclose(p_stFile);
-
+    p_ucData = fn_p_ucReadFile(szPath, 0x10, &ulSize);
+    bOk = p_ucData != NULL;
     if (bOk)
     {
         if (lImage == GAM_C_lDCFix)
@@ -132,7 +160,7 @@ static unsigned char fn_bClearSoundSlots(const char *szPath, long lImage)
             ulFirst = fn_ulGet32(p_ucData + 8);
             ulCount = fn_ulGet32(p_ucData + 12);
         }
-        if (ulFirst > (unsigned long)lSize || ulCount > ((unsigned long)lSize - ulFirst) / 8)
+        if (ulFirst > ulSize || ulCount > (ulSize - ulFirst) / 8)
             bOk = 0;
         for (ulPair = 0; bOk && ulPair < ulCount; ulPair++)
         {
@@ -144,7 +172,7 @@ static unsigned char fn_bClearSoundSlots(const char *szPath, long lImage)
                 memset(p_ucSlot, 0, 4);
         }
     }
-    free(p_ucData);
+    fn_vDCFree(p_ucData);
     return bOk;
 }
 
@@ -196,8 +224,8 @@ void fn_vDCFreeImages(void)
 
     for (lImage = 0; lImage < GAM_C_lDCNbImages; lImage++)
     {
-        free(GAM_g_a_stDCImage[lImage].p_ucData);
-        free(GAM_g_a_stDCImage[lImage].p_ucSlot);
+        fn_vDCFree(GAM_g_a_stDCImage[lImage].p_ucData);
+        fn_vDCFree(GAM_g_a_stDCImage[lImage].p_ucSlot);
         memset(&GAM_g_a_stDCImage[lImage], 0, sizeof(GAM_tdstDCImage));
     }
 }
@@ -208,8 +236,8 @@ unsigned char fn_bDCNewImage(long lImage, unsigned long ulSize)
     unsigned long ulBase = 0;
     long lOther;
 
-    free(p_stImage->p_ucData);
-    free(p_stImage->p_ucSlot);
+    fn_vDCFree(p_stImage->p_ucData);
+    fn_vDCFree(p_stImage->p_ucSlot);
     memset(p_stImage, 0, sizeof(GAM_tdstDCImage));
     for (lOther = 0; lOther < GAM_C_lDCNbImages; lOther++)
     {
@@ -221,12 +249,12 @@ unsigned char fn_bDCNewImage(long lImage, unsigned long ulSize)
     if (ulBase == 0 || ulSize > 0xFFFFFFFFUL - ulBase)
         return 0;
     ulSize = (ulSize + 3) & ~3UL;
-    p_stImage->p_ucData = (unsigned char *)calloc((size_t)ulSize + 4, 1);
-    p_stImage->p_ucSlot = (unsigned char *)calloc((size_t)ulSize / 32 + 1, 1);
+    p_stImage->p_ucData = (unsigned char *)fn_p_vDCAlloc(ulSize + 4);
+    p_stImage->p_ucSlot = (unsigned char *)fn_p_vDCAlloc(ulSize / 32 + 1);
     if (p_stImage->p_ucData == NULL || p_stImage->p_ucSlot == NULL)
     {
-        free(p_stImage->p_ucData);
-        free(p_stImage->p_ucSlot);
+        fn_vDCFree(p_stImage->p_ucData);
+        fn_vDCFree(p_stImage->p_ucSlot);
         memset(p_stImage, 0, sizeof(GAM_tdstDCImage));
         return 0;
     }

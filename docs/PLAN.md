@@ -2140,7 +2140,7 @@ language screen sets the language), `DreamcastLevels=0|1`.
   next sub-steps: relocation in place needs 4-byte pointers (`fn_lDCRelocateSlots` refuses
   otherwise): the 64-bit targets need the structures rebuilt, decide with "64-bit data" (Phase 5);
   the images are read with the C runtime (`fopen`, `malloc`), to move onto the engine's file and
-  memory modules when the hooks go in (4.3c).
+  memory modules when the hooks go in (4.3c; done, 4.3c2e).
 - **4.3b, first part (29.11.2026): the conversion machinery and the AI/game kinds.** Design
   (user decision): convert from the walk's record, not from callbacks. `DCWalk.c` keeps its visit
   table after the walk, sorted by kind and address, with the element count of the arrays
@@ -2427,6 +2427,24 @@ language screen sets the language), `DreamcastLevels=0|1`.
   Measured (`build-dc`): **the Menu runs 30 s** and draws its world (textures blank, as planned
   until c3) and the save page (load, delete, cheat, back to game, used): likely the dummied
   memory-card conditions 129-132, all true (open rows, c2b).
+- **4.3c2e (30.11.2026): the images on the engine's file and memory modules.** The `.DAT`,
+  `.LNG` and `.TMP` files are read with the level data files' calls (`SNA_pc_M_hOpenFile`,
+  `_ulSeekFile`, `_bReadFile`, `_bCloseFile`: Win32, or `MMG/SNA_file.c` on the C runtime), as is
+  the `DCDATA/FIX.DAT` test at start; the images, their slot bitmaps, the conversion image and the
+  animation bank's buffers are the game module's dynamic memory (`fn_p_vDCAlloc`/`fn_vDCFree` in
+  `DCLoad.c`: `Mmg_M_SetModeAlloc4Ch(Game, E_ucDynamic, ...)`, as GEO's dynamic channel; the
+  original name `E_ucDynamic` added to `MMG/CpaMmg.h`), sized by the files and kept from one level
+  load to the next, as before. Not the game's fix and level blocks: their sizes are the PC data's
+  memory description, which the Dreamcast images would overflow (an own block per image: open,
+  when the PC data no longer loads beside them). The walk's and the conversion's work tables
+  (visit records, stacks, ranges) stay on the C runtime: the engine's dynamic realloc
+  (`fn_p_vDynRealloc`) takes no NULL block (it reads the block's header), and the tables are loader
+  bookkeeping, not engine data. `dc_walk_check` links C runtime stand-ins of the memory calls
+  (`tools/dc_walk_check/engine.c`); its gcc build adds `MMG/SNA_file.c` (not run yet, the Linux
+  machine). Measured: `dc_walk_check` Menu, Morb_00 pass (same counts); `build-dc` Menu runs
+  30 s as in 4.3c2d (`DCLoad: MENU: 32026 slots, 0 anomalies, 0 unaligned; 48725 rebuilt, 0
+  unmapped; relocation 0`). The default builds compile none of it (suite unchanged by
+  construction: one unused macro in `CpaMmg.h`).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

@@ -6,6 +6,8 @@
 #define C_ucTrue (0xFF)
 #define C_ucFalse (0)
 
+#define E_ucDynamic 0xff
+
 #define C_uwAllocSize (4)
 #define C_uwShiftAllocSize (2)
 

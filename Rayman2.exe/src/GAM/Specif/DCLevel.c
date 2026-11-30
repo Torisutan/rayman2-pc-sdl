@@ -32,6 +32,7 @@
 #include "GLI/Init_Gli_helpers.h"
 #include "GLI/mater_st.h"
 #include "HIE/HIE_types.h"
+#include "MMG/SNA_pc.h"
 #include "GAM/Specif/DCLoad.h"
 #include "GAM/Specif/DCWalk.h"
 #include "GAM/Specif/DCConv.h"
@@ -119,7 +120,7 @@ static unsigned char fn_bDCCopyAnimArrays(void)
 
     for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
     {
-        free(gs_a_p_vDCAnimArray[lArray]);
+        fn_vDCFree(gs_a_p_vDCAnimArray[lArray]);
         gs_a_p_vDCAnimArray[lArray] = NULL;
     }
     for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
@@ -136,7 +137,7 @@ static unsigned char fn_bDCCopyAnimArrays(void)
         }
         ulCount = (ulEnd - ulStart) / gs_a_stDCAnimArray[lArray].ulSize;
         ulMax = tdstStacks[gs_a_stDCAnimArray[lArray].lStack].ulMaxPos;
-        gs_a_p_vDCAnimArray[lArray] = calloc(ulCount > ulMax ? ulCount : ulMax, gs_a_stDCAnimArray[lArray].ulSize);
+        gs_a_p_vDCAnimArray[lArray] = fn_p_vDCAlloc((ulCount > ulMax ? ulCount : ulMax) * gs_a_stDCAnimArray[lArray].ulSize);
         if (gs_a_p_vDCAnimArray[lArray] == NULL)
             return 0;
         memcpy(gs_a_p_vDCAnimArray[lArray], fn_p_ucDCAddress(ulStart), ulCount * gs_a_stDCAnimArray[lArray].ulSize);
@@ -274,17 +275,18 @@ static void fn_vDCBlankTextures(void)
 void fn_vDCLoadFix(void)
 {
     char szValue[8];
-    FILE *p_stFile;
+    SNA_pc_tdhFile hFile;
 
     szValue[0] = '\0';
     GLI_pc_fn_vReadIniString(C_szDCIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
     gs_bDCMode = 0;
     if (strcmp(szValue, "1") != 0)
         return;
-    p_stFile = fopen(C_szDCFolder "/FIX.DAT", "rb");
-    if (p_stFile == NULL)
+    hFile = SNA_pc_M_hOpenFile(C_szDCFolder "/FIX.DAT", SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting,
+                               SNA_pc_C_ulAttributeNormal);
+    if (hFile == SNA_pc_C_hInvalidFile)
         return;
-    fclose(p_stFile);
+    SNA_pc_M_bCloseFile(hFile);
     gs_bDCMode = 1;
 }
 

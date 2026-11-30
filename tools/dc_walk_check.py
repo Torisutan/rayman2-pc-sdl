@@ -217,7 +217,7 @@ def build_vc5(a):
     cl = build.cl_exe(a, "vc5sp3")
     base = ["/nologo", "/c", "/O2", "/W3", "/I" + build.INC, "/DRAYMAN2_DREAMCAST_LEVELS"]
     objs = []
-    for src in GAM_C + [os.path.join(SRC, "check.c")]:
+    for src in GAM_C + [os.path.join(SRC, "check.c"), os.path.join(SRC, "engine.c")]:
         obj = os.path.splitext(os.path.basename(src))[0] + ".obj"
         run([cl] + base + ["/Fo" + obj, src], env)
         objs.append(obj)
@@ -228,8 +228,11 @@ def build_vc5(a):
 
 def build_gcc():
     exe = os.path.join(OUT, "dc_walk_check")
-    run(["gcc", "-m32", "-O2", "-Wall", "-I" + build.INC, "-DRAYMAN2_DREAMCAST_LEVELS", "-o", exe,
-         os.path.join(SRC, "check.c")] + GAM_C)
+    # the C runtime's file calls (MMG/SNA_file.c), as the Linux build
+    run(["gcc", "-m32", "-O2", "-Wall", "-I" + build.INC, "-DRAYMAN2_DREAMCAST_LEVELS", "-DLINUX",
+         "-DUSE_SDL", "-DRAYMAN2_NO_PROTECTION", "-D__cdecl=__attribute__((cdecl))", "-o", exe,
+         os.path.join(SRC, "check.c"), os.path.join(SRC, "engine.c"),
+         os.path.join(build.EXE_DIR, "src", "MMG", "SNA_file.c")] + GAM_C)
     return exe
 
 

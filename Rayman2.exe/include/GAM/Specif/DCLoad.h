@@ -33,6 +33,10 @@ extern GAM_tdstDCImage GAM_g_a_stDCImage[GAM_C_lDCNbImages];
    Returns 0 when a file is missing or does not look like the Dreamcast data. */
 extern unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const char *szLanguage);
 extern void fn_vDCFreeImages(void);
+/* Memory of the Dreamcast data (images, the animation bank's buffers): the game module's
+   dynamic allocation, zeroed; NULL when it runs out */
+extern void *fn_p_vDCAlloc(unsigned long ulSize);
+extern void fn_vDCFree(void *p_vMemory);
 /* Allocates image lImage (zeroed, no slots) at a console address above every loaded image.
    Returns 0 when memory runs out or the addresses would pass 4 GB. */
 extern unsigned char fn_bDCNewImage(long lImage, unsigned long ulSize);
