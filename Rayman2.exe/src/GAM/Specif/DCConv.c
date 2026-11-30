@@ -136,6 +136,22 @@ static const tdstMove gs_a_stMove3dData[] =
     { 1, 0x103, 1, eMoveConst }, { 0xFF, 0x104, 1, eMoveConst }, { 0x114, 0x108, 0x10, eMoveCopy }
 };
 
+/* DNM_tdstDynamics: the base block with its two matrices (previous, current), then the
+   impose rotation, frame count and collision report 0x20 earlier; the advanced block the
+   PC's. The complex block (0x184 bytes on the Dreamcast, its prefix 8 bytes longer than the
+   PC's) is 0 on the disc but for its two matrices' 1.0 (measured: all 318 complex
+   dynamics); the engine fills it at run time, so it stays 0. */
+#define M_DynamicsBase     { 0x00, 0x00, 0x78, eMoveCopy }, M_Matrix(0x78, 0x78), M_Matrix(0xE0, 0xD0),     { 0x148, 0x128, 0x25, eMoveCopy }, { 0x170, 0x150, 0x04, eMoveCopy }
+
+static const tdstMove gs_a_stMoveDynamics[] =
+{
+    M_DynamicsBase
+};
+static const tdstMove gs_a_stMoveDynamicsAdvanced[] =
+{
+    M_DynamicsBase, { 0x174, 0x154, 0x85, eMoveCopy }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -162,7 +178,11 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisit3dData, 0x124, 0x118, gs_a_stMove3dData, eVisitNone),
     /* a matrix not inline in a 3D data (there: the super-object's global matrix, 8954 of the
        78 levels) */
-    M_Kind(eVisitMatrix, 0x68, 0x58, gs_a_stMoveMatrix, eVisit3dData)
+    M_Kind(eVisitMatrix, 0x68, 0x58, gs_a_stMoveMatrix, eVisit3dData),
+    /* the three sizes of the dynamics (DNM_C_AdvancedSize, DNM_C_ComplexSize) */
+    M_Kind(eVisitDynamics, 0x174, 0x154, gs_a_stMoveDynamics, eVisitNone),
+    M_Kind(eVisitDynamicsAdvanced, 0x1FC, 0x1DC, gs_a_stMoveDynamicsAdvanced, eVisitNone),
+    M_Kind(eVisitDynamicsComplex, 0x380, 0x338, gs_a_stMoveDynamicsAdvanced, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 

@@ -216,6 +216,18 @@ static unsigned long fn_ulMin(unsigned long ulA, unsigned long ulB)
     return ulA < ulB ? ulA : ulB;
 }
 
+/* DNM_C_ComplexSize, DNM_C_AdvancedSize in the end flags */
+static GAM_tdeDCVisit fn_eDynamicsKind(unsigned long ulDynamics)
+{
+    unsigned long ulEndFlags = fn_ulDCRead32(ulDynamics + 0xC);
+
+    if (ulEndFlags & 0x4)
+        return eVisitDynamicsComplex;
+    if (ulEndFlags & 0x2)
+        return eVisitDynamicsAdvanced;
+    return eVisitDynamics;
+}
+
 /* a 0x68-byte matrix a pointer names (the conversions' input; no pointer fields): free, or
    the one inline in a 3D data */
 static void fn_vMatrix(unsigned long ulMatrix)
@@ -467,12 +479,13 @@ static void fn_vPerso(unsigned long ulPerso, unsigned char bPlaceholder)
     if (a_ulField[0])
         fn_v3dData(a_ulField[0]);
     /* the original tdstDynam: dynamics, parsing data; DNM_tdstDynamics with the 0x68-byte
-       matrices: identity card +4, collision report +0x170 */
+       matrices: identity card +4, collision report +0x170; its size (base, advanced or
+       complex) from the end flags at +0xC, as the engine allocates it */
     if (a_ulField[2] && fn_bOnce(eVisitDynam, a_ulField[2]))
     {
         ulDynamics = fn_ulPointer(a_ulField[2]);
         fn_ulPointer(a_ulField[2] + 4);
-        if (ulDynamics && fn_bOnce(eVisitDynamics, ulDynamics))
+        if (ulDynamics && fn_bOnce(fn_eDynamicsKind(ulDynamics), ulDynamics))
         {
             fn_ulPointer(ulDynamics + 4);
             fn_ulPointer(ulDynamics + 0x170);

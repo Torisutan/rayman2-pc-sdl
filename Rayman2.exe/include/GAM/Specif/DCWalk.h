@@ -28,7 +28,8 @@ typedef enum GAM_tdeDCVisit_
     eVisitHeader26, eVisitSuperObjectList, eVisitSuperObjectListElement, eVisitFamilies,
     eVisitDemoGameMaterials, eVisitDemoSuperObjects, eVisitLocalisation, eVisitInput,
     eVisitBehaviourArray, eVisitStateArray, eVisitTransitionArray, eVisitProhibitArray,
-    eVisitObjectListArray, eVisitObjectTable, eVisitMatrix,
+    eVisitObjectListArray, eVisitObjectTable, eVisitMatrix, eVisitDynamicsAdvanced,
+    eVisitDynamicsComplex,
     eVisitNbKinds
 } GAM_tdeDCVisit;
 

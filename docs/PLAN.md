@@ -2165,7 +2165,11 @@ language screen sets the language), `DreamcastLevels=0|1`.
   matrices at 0x78 and 0xE0, the rest as the PC 0x20 later after them; advanced block the
   PC's; complex block 0 on all 318 except its two matrices' 1.0 (at 0x2B0 and 0x318: its
   prefix is 8 bytes longer than the PC's, all 0).
-  Next (4.3b, rest): the dynamics, visual set, sprite, light, texture
+  **Dynamics done (30.11.2026):** the walk records each dynamics under its size's kind (end
+  flags, as the engine allocates it); kinds 0x174 -> 0x154, 0x1FC -> 0x1DC, 0x380 -> 0x338, the
+  complex block left 0; `dc_walk_check.py` also checks that the dropped bytes are empty (the
+  complex block but for its matrices' 1.0). 74 levels clean, 37 pass completely (unchanged).
+  Next (4.3b, rest): visual set, sprite, light, texture
   info and visual material, animation events (6 bytes, see the table); design variables as in
   the table.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked

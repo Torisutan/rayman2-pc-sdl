@@ -55,6 +55,13 @@ def matrix(o, n):
 
 
 
+# DNM_tdstDynamicsBaseBlock: 4 dwords, 5 floats, 7 vectors, previous and current matrix,
+# impose rotation, frame count, collision report
+DYN_BASE = ([(4 * i, 4 * i, 4) for i in range(30)] + matrix(0x78, 0x78) + matrix(0xE0, 0xD0)
+            + [(0x148, 0x128, 36), (0x16C, 0x14C, 1), (0x170, 0x150, 4)])
+# bytes a rebuilt kind drops that must hold nothing: kind -> (start, end, dwords allowed 1.0)
+DROPPED_ZERO = {"eVisitDynamicsComplex": (0x1FC, 0x380, (0x314, 0x37C))}
+
 MOVES = {
     "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1)]),
     "eVisitBehaviourArray": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
@@ -76,6 +83,12 @@ MOVES = {
     "eVisitObjectList": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
     "eVisitObjectTable": (0x10, 0x14, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 2)]),
     "eVisitMatrix": (0x68, 0x58, matrix(0, 0)),
+    # DNM_tdstDynamics: base block (two matrices), advanced block; the complex block stays 0
+    "eVisitDynamics": (0x174, 0x154, DYN_BASE),
+    "eVisitDynamicsAdvanced": (0x1FC, 0x1DC, DYN_BASE + [(0x174 + 4 * i, 0x154 + 4 * i, 4) for i in range(33)]
+                               + [(0x1F8, 0x1D8, 1)]),
+    "eVisitDynamicsComplex": (0x380, 0x338, DYN_BASE + [(0x174 + 4 * i, 0x154 + 4 * i, 4) for i in range(33)]
+                              + [(0x1F8, 0x1D8, 1)]),
     # tdst3dData: 6 pointers, the matrix, then the PC's 0x70..0x102 at +0x10, light frequency 1
     # and counter -1 (fn_h_3dDataRealAlloc), deformation vector and shadow height
     "eVisit3dData": (0x124, 0x118, [(0, 0, 0x18)] + matrix(0x18, 0x18)
@@ -177,7 +190,19 @@ def check_conv(images, data, slots, ranges, after, conv):
         bad.append("value %08x at a dropped field" % v)
         return v
 
+    zero_kinds = {kinds[n]: z for n, z in DROPPED_ZERO.items()}
+    for kind, old, count, new in ranges:
+        if kind not in zero_kinds:
+            continue
+        start, end, ones = zero_kinds[kind]
+        osize = by_value[kind][0]
+        for e in range(count):
+            for o in range(start, end, 4):
+                v = raw(old + e * osize + o, 4)
+                if v is not None and v != struct.pack("<I", 0x3F800000 if o in ones else 0):
+                    bad.append("%s %08x: dropped dword +%x not empty" % (names[kind], old + e * osize, o))
     want = bytearray(images[3][1])
+
     want_slots = {}
     for kind, old, count, new in ranges:
         osize, nsize, moves = by_value[kind]
