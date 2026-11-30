@@ -2204,8 +2204,9 @@ language screen sets the language), `DreamcastLevels=0|1`.
     bank (value >> 16)` (0x20-byte elements, `FUN_8c061b70`), 0xFFFFFFFF none. **Measured, all
     levels:** 8255 are parameters of script nodes of type 30 (the scripts' sound references, 0
     in the image), 8140 the `p_xEvent` of animation event table entries (the events' sounds),
-    197 others. With "Dreamcast levels without script sound first" they stay 0: 4.3c must check
-    the PC engine takes a NULL sound event (`fn_vPlayEvent`) and sound node.
+    197 others. With "Dreamcast levels without script sound first" they stay 0, which the PC
+    engine takes: a sound request with a NULL event returns at once (`EVT_FANTOME_PTR` is NULL in
+    `SND_fn_lSendRequestSoundIndexed`; animation events go through it from `fn_vPlayEvent`).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
