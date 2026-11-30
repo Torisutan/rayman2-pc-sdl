@@ -1551,10 +1551,15 @@ static void fn_vFixHeader(unsigned long ulHeader)
             fn_ulPointer(ulEntries + 0x1C * ulIndex + 0xC);
         }
     }
-    /* 0 the text image, 4 the header itself, 43 a perso, 49 a table of 16-bit pairs, 7 a
-       table of 42 entry actions, 47 a geometric object; 41 and 48 point below the fix image
-       (a run-time buffer of the console, not in the data) and are no slots */
-    fn_ulPointer(ulHeader);
+    /* 0 the text image: the language's text table at its start, dword 2 its count (the
+       console builds the language from both, the localisation's array is 0 in the data) */
+    ulArray = fn_ulPointer(ulHeader);
+    ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulHeader + 4 * 2), 4096) : 0;
+    for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
+        fn_ulPointer(ulArray + 4 * ulIndex);
+    /* 4 the header itself, 43 a perso, 49 a table of 16-bit pairs, 7 a table of 42 entry
+       actions, 47 a geometric object; 41 and 48 point below the fix image (a run-time buffer
+       of the console, not in the data) and are no slots */
     fn_ulPointer(ulHeader + 4 * 4);
     fn_ulPointer(ulHeader + 4 * 43);
     fn_ulPointer(ulHeader + 4 * 49);

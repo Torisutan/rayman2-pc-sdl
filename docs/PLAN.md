@@ -2426,7 +2426,8 @@ language screen sets the language), `DreamcastLevels=0|1`.
   applies the `.TMP` sound clearing. Menu, Morb_00 pass.
   Measured (`build-dc`): **the Menu runs 30 s** and draws its world (textures blank, as planned
   until c3) and the save page (load, delete, cheat, back to game, used): likely the dummied
-  memory-card conditions 129-132, all true (open rows, c2b).
+  memory-card conditions 129-132, all true (open rows, c2b). **Corrected in 4.3c4:** it was the
+  main page with the PC's texts at the Dreamcast's text handles.
 - **4.3c2e (30.11.2026): the images on the engine's file and memory modules.** The `.DAT`,
   `.LNG` and `.TMP` files are read with the level data files' calls (`SNA_pc_M_hOpenFile`,
   `_ulSeekFile`, `_bReadFile`, `_bCloseFile`: Win32, or `MMG/SNA_file.c` on the C runtime), as is
@@ -2476,6 +2477,23 @@ language screen sets the language), `DreamcastLevels=0|1`.
   their blending, not the texture; to compare); the PVR's rows are stored bottom-up (the logo
   words decode upside down) and go to the engine as stored: whether the engine then draws
   them upright is not checked yet (the title page with the logo words).
+- **4.3c4 (30.11.2026): the texts.** The Dreamcast scripts' text handles number the console's
+  tables, not the PC's (measured: Menu and Morb_00 use 163 handles, 0x129 to 0x5072; 0x167,
+  0x16D, 0x16F, 0x171 are the Menu's "MAIN MENU", "NEW GAME", "OPTIONS", "Rayman II Web site"
+  in the Dreamcast language table). The language table is the `.LNG`'s
+  pointer array at its start (fix header dword 0; dword 2 the count, 887 in all five), the
+  localisation's language array is 0 in the data (the console builds it); the common table is
+  the localisation's +0xC, the original `FON_tdstLanguage` (915 texts in the fix). The walk
+  now marks the 887 `.LNG` slots (`dc_walk_check` checks the texts image too: 887 / 887);
+  `DCLevel.c fn_vDCTexts` points `FON_g_stGeneral`'s language array (every entry the loaded
+  language) and common language at them. The language is the ini's `Language` key (the user's
+  install: German, hence the German Menu); one `.LNG` is loaded, as on the console, so a change
+  on the language page shows from the next level load on (**open**: reload at once). The
+  advanced settings' handles (19000 on) do not meet the Dreamcast's. Measured: `build-dc`
+  Menu in English shows the main page as the user's console shot (MAIN MENU, NEW GAME, LOAD,
+  OPTIONS, RAYMAN II WEB SITE); the earlier "save page" was this page with the PC's texts.
+  **Open:** the console shot's cursor is blue, ours yellow (texture order of 4.3c3 or a
+  colour from the material or script; to compare).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

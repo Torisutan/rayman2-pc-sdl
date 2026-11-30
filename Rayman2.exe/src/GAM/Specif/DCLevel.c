@@ -23,6 +23,7 @@
 #include "AI/DsgMem.h"
 #include "ALW/ALW.h"
 #include "ALW/ALW_globals.h"
+#include "FON/FON_globals.h"
 #include "GAM/A3d.h"
 #include "GAM/a3x_mem.h"
 #include "GAM/Family.h"
@@ -352,6 +353,42 @@ static void fn_vDCTextures(const char *szLevel)
     GLI_vComputeTextures();
 }
 
+/* The texts (docs/PLAN.md, Dreamcast loading, 4.3c4). The Dreamcast scripts' text handles
+number the console's tables, not the PC's: the language's (fix header dword 0, the text
+table at the start of the language's .LNG; dword 2 its count) and the common one (the
+localisation, fix header dword 5, names it at +0xC as the original FON_tdstLanguage). The
+font module gets both. One language is loaded, as on the console: the ini's Language key,
+which the language page writes; every language entry names it, so a change shows from the
+next level load on. */
+#define C_lDCMaxLanguages   8
+
+static FON_tdstLanguage gs_a_stDCLanguage[C_lDCMaxLanguages];
+
+static void fn_vDCTexts(void)
+{
+    unsigned char *p_ucLocalisation = (unsigned char *)fn_p_vDCHeader(GAM_C_lDCFix, 5);
+    unsigned long ulCount = fn_ulDCHeaderValue(GAM_C_lDCFix, 2);
+    FON_tdstLanguage *p_stCommon;
+    long lLanguage;
+
+    if (p_ucLocalisation == NULL || ulCount == 0 || ulCount > 0xFFFF
+        || FON_g_stGeneral->uwNumberOfLanguages > C_lDCMaxLanguages)
+    {
+        fprintf(stderr, "DCLoad: texts not loaded\n");
+        return;
+    }
+    memcpy(&p_stCommon, p_ucLocalisation + 0xC, sizeof(p_stCommon));
+    for (lLanguage = 0; lLanguage < C_lDCMaxLanguages; lLanguage++)
+    {
+        gs_a_stDCLanguage[lLanguage].d_pTextsArray = (char **)fn_p_vDCHeader(GAM_C_lDCFix, 0);
+        gs_a_stDCLanguage[lLanguage].uwMaxNumberOfTexts = (unsigned short)ulCount;
+        gs_a_stDCLanguage[lLanguage].uwNumberOfTexts = (unsigned short)ulCount;
+    }
+    FON_g_stGeneral->d_sLanguageArray = gs_a_stDCLanguage;
+    FON_g_stGeneral->p_stCommonLanguage = p_stCommon;
+    fprintf(stderr, "DCLoad: texts %lu, common %u\n", ulCount, p_stCommon ? p_stCommon->uwNumberOfTexts : 0);
+}
+
 void fn_vDCLoadFix(void)
 {
     char szValue[8];
@@ -449,6 +486,7 @@ void fn_vDCLoadLevel(void)
     fn_vDCLinkLists();
     fn_vDCFixCharacters();
     fn_vDCDesignVariables();
+    fn_vDCTexts();
     fn_vDCTextures(szLevel);
 }
 

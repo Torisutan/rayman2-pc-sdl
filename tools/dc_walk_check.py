@@ -541,14 +541,14 @@ def check_level(exe, d, level, language):
     ok_conv = ok_conv and not missed
     ok = ok and ok_conv
     parts = []
-    for i, name in ((0, "fix"), (1, "level")):
+    for i, name in ((0, "fix"), (1, "level"), (2, "texts")):
         missing, extra = want[i] - slots[i], slots[i] - want[i]
         ok = ok and not missing and not extra
         parts.append("%s %d / %d%s" % (name, len(slots[i] & want[i]), len(want[i]),
                                        " (%d not reached, %d outside)" % (len(missing), len(extra))
                                        if missing or extra else ""))
-    print("%s: %s; texts %d slots; %d anomalies, %d unaligned; %s; relocated %d, %d wrong: %s"
-          % (level, ", ".join(parts), len(slots[2]), walk[1], walk[2], conv_text, reloc[0], reloc[1],
+    print("%s: %s; %d anomalies, %d unaligned; %s; relocated %d, %d wrong: %s"
+          % (level, ", ".join(parts), walk[1], walk[2], conv_text, reloc[0], reloc[1],
              "ok" if ok else "FAILED"))
     return ok
 
