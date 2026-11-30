@@ -9,6 +9,7 @@
 #include <intrin.h>
 #endif
 
+#include "MTH/MTH_def.h" /* target selection: NO_ASSEMBLY_IN_SNA */
 #include "MMG/SNA.h"
 #include "MMG/SNA_pc.h"
 #include "MMG/MMG_globals.h"
@@ -87,12 +88,12 @@ unsigned char __cdecl SNA_pc_bOpenFile(const char *_szPath, char _cMode,
         ulAccess   = SNA_pc_C_ulAccessRead;
         break;
     default:
-#if defined(WIN64) || defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
-        /* targets without x86 inline assembly (as MTH_C_DEV in MTH/MTH_def.h): no stop for the
+#ifdef NO_ASSEMBLY_IN_SNA
+        /* targets without x86 inline assembly (MTH/MTH_def.h): no stop for the
          * debugger, as the original's Erm_M_StopForDebug without the error window */
 #else
         __asm int 3
-#endif /* WIN64 || LINUX || OSX || PSP || WIIU */
+#endif /* NO_ASSEMBLY_IN_SNA */
         break;
     }
 

@@ -143,6 +143,10 @@
 #define MTH_RealIsFloat
 #define OPTIMIZED_FOR_PC_FLOATS
 #define NO_ASSEMBLY_IN_GLI
+/* the other modules' x86 inline assembly sites, as NO_ASSEMBLY_IN_GLI */
+#define NO_ASSEMBLY_IN_AI
+#define NO_ASSEMBLY_IN_SNA
+#define NO_ASSEMBLY_IN_SND
 #endif /* MTH_C_DEV */
 
 #ifdef MTH_PC_FINAL

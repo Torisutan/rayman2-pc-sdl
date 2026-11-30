@@ -739,8 +739,9 @@ Afterwards "Animation: smoother playback" option 1 (blending animation keys) reu
   Order of fixes (one concern per commit, regression gates unchanged): (1) the `#endif`/`#else`
   forms; (2) file-static names in fork files; (3) the same in the sound C branches; (4) fork names
   in upstream files; (5) `SND_fn_*Ansi` to the module's `SND_fn_*Snd` form, GL3 macro prefix;
-  (6) one group macro for "no x86 inline assembly" (open decision, platform macros table), then its
-  sites; (7) level-file types, `GameEng.c` declaration back in place; (8) the missing DEVIATIONS
+  (6) "no x86 inline assembly" as the original engine does it: no group macro, `MTH_C_DEV` sets one
+  `NO_ASSEMBLY_IN_<MOD>` per module beside the original's `NO_ASSEMBLY_IN_GLI` and each site
+  tests its module's (decided 30.11.2026; platform macros table); (7) level-file types, `GameEng.c` declaration back in place; (8) the missing DEVIATIONS
   rows and the exception list; (9) neutral `INO_pc_M_*` call-site names (from the decomp), then
   the SDL branch. Steps touching the frame-rate work's files wait until it lands.
 ### Phase 5 (later): platform layer and ports
@@ -1340,6 +1341,7 @@ its condition.
 | `OPTIMIZED_FOR_PC_FLOATS_WITH_ASM` | feature | MTH asm branch: 32-bit x86 MSVC / clang-cl only, not with `WIN64` |
 | `OPTIMIZED_FOR_PC_FLOATS` | feature | MTH C branch: every other target (Phase 2) |
 | `MTH_C_DEV` | MTH target | set in `MTH/MTH_def.h` beside the original's `MTH_PC_DEV`/`MTH_U64_DEV`/`MTH_NITRO_DEV` when `WIN64`, `LINUX`, `OSX`, `PSP` or `WIIU` is defined: `OPTIMIZED_FOR_PC_FLOATS` without `..._WITH_ASM` (Phase 4 "MTH target selection") |
+| `NO_ASSEMBLY_IN_AI`, `NO_ASSEMBLY_IN_SNA`, `NO_ASSEMBLY_IN_SND` | feature | set by `MTH_C_DEV` in `MTH/MTH_def.h` beside the original's `NO_ASSEMBLY_IN_GLI` (which its non-PC targets set and `GLI` tests): the module's C form instead of its x86 inline assembly (`AI/FuncRay2.c` CPU counter, `MMG/SNA.c` debugger stop, `SND/pc_cputest.c` CPU probe; `GLI/timer_sub2.c` defines the counter AI's C form reads under `NO_ASSEMBLY_IN_AI`); the PC asm stays the `#else` |
 | `OPTIMIZED_FOR_MMX_WITH_ASM` | feature | the linked sound drivers' MMX asm objects (`WAVMWBVR.dll/src/mixer/mix*.asm`, `APMmxBVR.dll/src/mmx/mmx*.asm`), set only on request (CMake `R2_SND_MMX_ASM`, 32-bit x86 MSVC / clang-cl, for comparison); by default and on every other target their C branches `src/mixer/sndmix_pc.c`, `src/mmx/sndadpcm_mmx_pc.c` |
 | `FILE_MODE_C_WIN95` | feature | Win32 API for level data files, ini files and MMG memory; set in `SND/snddef.h` unless `GAMECONSOLE`, `USE_SDL` or `RAYMAN2_C_RUNTIME`; C runtime otherwise |
 | `RAYMAN2_C_RUNTIME` | fork | takes the C runtime branches on Windows too, to check them against the regression run (CMake `R2_C_RUNTIME`) |

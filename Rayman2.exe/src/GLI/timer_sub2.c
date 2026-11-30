@@ -1,3 +1,4 @@
+#include "MTH/MTH_def.h" /* target selection: NO_ASSEMBLY_IN_AI */
 #include "GLI/timer_sub2.h"
 #include "TMR/TMR_globals.h"
 
@@ -21,7 +22,7 @@ void __cdecl TMR_pc_fn_vReadTSC(unsigned __int64 *p_uOut)
     }
 }
 
-#if defined(WIN64) || defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
+#ifdef NO_ASSEMBLY_IN_AI
 /* the timer library's fast counter (TMR/Specif/counter.h) for AI/FuncRay2.c's C branch: the low
  * 32 bits of the time stamp counter, as that function's PC form reads them inline */
 unsigned long TMR_fn_ulFastGetInternalCounter(void)
@@ -31,7 +32,7 @@ unsigned long TMR_fn_ulFastGetInternalCounter(void)
     TMR_pc_fn_vReadTSC(&u64Counter);
     return (unsigned long)u64Counter;
 }
-#endif /* WIN64 || LINUX || OSX || PSP || WIIU */
+#endif /* NO_ASSEMBLY_IN_AI */
 
 unsigned long __cdecl TMR_pc_fn_ulCalibrateTscFreq(void)
 {
