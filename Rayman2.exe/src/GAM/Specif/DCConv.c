@@ -32,8 +32,9 @@ typedef enum tdeMove_
 {
     eMoveCopy,      /* uwSize bytes from uwOld to uwNew */
     eMoveNext,      /* at uwNew: the next element of the same array, 0 for the last one */
-    eMoveLast       /* at uwNew: the last element of the anchor at uwOld (first, count), whose
+    eMoveLast,      /* at uwNew: the last element of the anchor at uwOld (first, count), whose
                        elements are uwSize bytes on the Dreamcast; 0 when empty */
+    eMoveConst      /* uwSize bytes of value uwOld at uwNew: a field the Dreamcast lacks */
 } tdeMove;
 
 typedef struct tdstMove_
@@ -115,6 +116,26 @@ static const tdstMove gs_a_stMoveObjectTable[] =
     { 0x0, 0x0, 0xE, eMoveCopy }
 };
 
+/* POS_tdstCompletePosition: the Dreamcast keeps a 4x4 form: type, rotation, the transform
+   matrix as three rows of four floats (the fourth 0), translation, 1.0 (measured: all
+   18541 free matrices of the 78 levels); the PC: type, translation, rotation, transform */
+#define M_Matrix(o, n)     { (o) + 0x00, (n) + 0x00, 0x04, eMoveCopy }, { (o) + 0x58, (n) + 0x04, 0x0C, eMoveCopy },     { (o) + 0x04, (n) + 0x10, 0x24, eMoveCopy }, { (o) + 0x28, (n) + 0x34, 0x0C, eMoveCopy },     { (o) + 0x38, (n) + 0x40, 0x0C, eMoveCopy }, { (o) + 0x48, (n) + 0x4C, 0x0C, eMoveCopy }
+
+static const tdstMove gs_a_stMoveMatrix[] =
+{
+    M_Matrix(0, 0)
+};
+/* tdst3dData: states, object tables, family; the matrix inline at 0x18; from the absolute
+   matrix to the transparency the PC's fields 0x10 earlier; the Dreamcast has no light
+   computation frequency and counter (measured: its shadow deformation vector and height
+   follow the transparency's byte hole, all 9698 3D data of the 78 levels), so they get the
+   values of the engine's 3D data allocation (fn_h_3dDataRealAlloc: 1, -1) */
+static const tdstMove gs_a_stMove3dData[] =
+{
+    { 0x00, 0x00, 0x18, eMoveCopy }, M_Matrix(0x18, 0x18), { 0x80, 0x70, 0x93, eMoveCopy },
+    { 1, 0x103, 1, eMoveConst }, { 0xFF, 0x104, 1, eMoveConst }, { 0x114, 0x108, 0x10, eMoveCopy }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -137,7 +158,11 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitObjectListArray, 0xC, 0x10, gs_a_stMoveObjectList, eVisitNone),
     /* an object table no family lists: named by script nodes (Menu: 5) */
     M_Kind(eVisitObjectList, 0xC, 0x10, gs_a_stMoveObjectList, eVisitObjectListArray),
-    M_Kind(eVisitObjectTable, 0x10, 0x14, gs_a_stMoveObjectTable, eVisitNone)
+    M_Kind(eVisitObjectTable, 0x10, 0x14, gs_a_stMoveObjectTable, eVisitNone),
+    M_Kind(eVisit3dData, 0x124, 0x118, gs_a_stMove3dData, eVisitNone),
+    /* a matrix not inline in a 3D data (there: the super-object's global matrix, 8954 of the
+       78 levels) */
+    M_Kind(eVisitMatrix, 0x68, 0x58, gs_a_stMoveMatrix, eVisit3dData)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 
@@ -226,6 +251,13 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
         {
             if (ulElement + 1 < ulCount)
                 fn_vPutLink(ulNew + p_stMove->uwNew, ulOld + p_stKind->ulOldSize);
+            continue;
+        }
+        if (p_stMove->uwType == eMoveConst)
+        {
+            p_ucTo = fn_p_ucDCAddress(ulNew + p_stMove->uwNew);
+            if (p_ucTo != NULL)
+                memset(p_ucTo, p_stMove->uwOld, p_stMove->uwSize);
             continue;
         }
         if (p_stMove->uwType == eMoveLast)

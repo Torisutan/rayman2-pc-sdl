@@ -58,7 +58,7 @@ int main(int argc, char **argv)
     }
 
     /* the walk's record: "V kind address count" */
-    for (lImage = 1; lImage <= eVisitBehaviourArray; lImage++)
+    for (lImage = 1; lImage < eVisitNbKinds; lImage++)
     {
         GAM_tdstDCVisit *p_stVisit;
 

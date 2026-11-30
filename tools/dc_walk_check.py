@@ -44,7 +44,17 @@ OUT = os.path.join(build.BUILD, "dc_walk_check")
 # tdstTransition, tdstProhibit, tdstObjectsTablesList, tdstObjectsTableElement) and the PLAN's
 # difference table, written apart from GAM/Specif/DCConv.c. ("next", PC offset): the next
 # brother; ("last", Dreamcast anchor offset, PC offset, Dreamcast element size): an anchor's
-# last element.
+# last element; ("const", PC offset, bytes): a field the Dreamcast lacks.
+
+
+def matrix(o, n):
+    """POS_tdstCompletePosition (PC: type, translation, rotation, transform) from the Dreamcast's
+    type, rotation, transform rows of four floats, translation, 1.0."""
+    return ([(o, n, 4), (o + 0x58, n + 4, 12), (o + 4, n + 0x10, 36)]
+            + [(o + 0x28 + 16 * r, n + 0x34 + 12 * r, 12) for r in range(3)])
+
+
+
 MOVES = {
     "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1)]),
     "eVisitBehaviourArray": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
@@ -65,6 +75,24 @@ MOVES = {
     "eVisitObjectListArray": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
     "eVisitObjectList": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
     "eVisitObjectTable": (0x10, 0x14, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 2)]),
+    "eVisitMatrix": (0x68, 0x58, matrix(0, 0)),
+    # tdst3dData: 6 pointers, the matrix, then the PC's 0x70..0x102 at +0x10, light frequency 1
+    # and counter -1 (fn_h_3dDataRealAlloc), deformation vector and shadow height
+    "eVisit3dData": (0x124, 0x118, [(0, 0, 0x18)] + matrix(0x18, 0x18)
+                     + [(0x80, 0x70, 4), (0x84, 0x74, 2), (0x86, 0x76, 1), (0x87, 0x77, 1),
+                        (0x88, 0x78, 4), (0x8C, 0x7C, 4), (0x90, 0x80, 2), (0x92, 0x82, 2),
+                        (0x94, 0x84, 4), (0x98, 0x88, 4), (0x9C, 0x8C, 2), (0x9E, 0x8E, 1),
+                        (0x9F, 0x8F, 1), (0xA0, 0x90, 4), (0xA4, 0x94, 4), (0xA8, 0x98, 4),
+                        (0xAC, 0x9C, 0x1C),     # tdstFrame3d
+                        (0xC8, 0xB8, 4), (0xCC, 0xBC, 4), (0xD0, 0xC0, 4), (0xD4, 0xC4, 4),
+                        (0xD8, 0xC8, 2), (0xDA, 0xCA, 1), (0xDB, 0xCB, 1), (0xDC, 0xCC, 4),
+                        (0xE0, 0xD0, 4), (0xE4, 0xD4, 4), (0xE8, 0xD8, 4), (0xEC, 0xDC, 2),
+                        (0xEE, 0xDE, 2), (0xF0, 0xE0, 1), (0xF1, 0xE1, 1), (0xF2, 0xE2, 2),
+                        (0xF4, 0xE4, 4), (0xF8, 0xE8, 4), (0xFC, 0xEC, 4), (0x100, 0xF0, 12),
+                        (0x10C, 0xFC, 1), (0x10D, 0xFD, 1), (0x10E, 0xFE, 1), (0x10F, 0xFF, 1),
+                        (0x110, 0x100, 2), (0x112, 0x102, 1),
+                        ("const", 0x103, bytes([1])), ("const", 0x104, bytes([0xFF])),
+                        (0x114, 0x108, 12), (0x120, 0x114, 4)]),
 }
 COPIES = {k: [m for m in v[2] if not isinstance(m[0], str)] for k, v in MOVES.items()}
 
@@ -160,6 +188,10 @@ def check_conv(images, data, slots, ranges, after, conv):
                         at = new + e * nsize + m[1]
                         want[at - base:at - base + 4] = struct.pack("<I", old + (e + 1) * osize)
                         want_slots[at] = old + (e + 1) * osize
+                    continue
+                if m[0] == "const":
+                    at = new + e * nsize + m[1]
+                    want[at - base:at - base + len(m[2])] = m[2]
                     continue
                 if m[0] == "last":
                     anchor = old + e * osize + m[1]
@@ -264,11 +296,15 @@ def check_level(exe, d, level, language):
            if f[0] == "V" and int(f[1]) == visit_kinds()["eVisitBehaviour"]}
     conv_text += "; behaviours rebuilt %d / %d" % (len(met & elements), len(met))
     ok_conv = ok_conv and met <= elements
-    # likewise every state and object table the walk met
+    # likewise every state and object table the walk met, and every matrix (free, or the one
+    # inline in a 3D data at +0x18)
     for single, arrays, size in (("eVisitState", ("eVisitStateArray",), 0x20),
+                                 ("eVisitMatrix", ("eVisitMatrix",), 0x68),
                                  ("eVisitObjectList", ("eVisitObjectListArray", "eVisitObjectList"), 0xC)):
         rebuilt = {visit_kinds()[n] for n in arrays}
         elements = {old + size * i for kind, old, n, new in ranges if kind in rebuilt for i in range(n)}
+        if single == "eVisitMatrix":
+            elements |= {old + 0x18 for kind, old, n, new in ranges if kind == visit_kinds()["eVisit3dData"]}
         met = {int(f[2], 16) for f in (x.split() for x in p.stdout.splitlines())
                if f[0] == "V" and int(f[1]) == visit_kinds()[single]}
         conv_text += "; %s rebuilt %d / %d" % (single[len("eVisit"):], len(met & elements), len(met))

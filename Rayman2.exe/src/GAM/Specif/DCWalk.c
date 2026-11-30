@@ -216,6 +216,14 @@ static unsigned long fn_ulMin(unsigned long ulA, unsigned long ulB)
     return ulA < ulB ? ulA : ulB;
 }
 
+/* a 0x68-byte matrix a pointer names (the conversions' input; no pointer fields): free, or
+   the one inline in a 3D data */
+static void fn_vMatrix(unsigned long ulMatrix)
+{
+    if (ulMatrix && fn_bInImage(ulMatrix))
+        fn_bOnce(eVisitMatrix, ulMatrix);
+}
+
 /*----------------------------------------------------------------------------------------*/
 /* hierarchy                                                                               */
 /*----------------------------------------------------------------------------------------*/
@@ -341,6 +349,9 @@ static void fn_vSuperObject(unsigned long ulSo, long lDepth)
         return;
     for (lIndex = 0; lIndex < (long)sizeof(a_ucField); lIndex++)
         fn_ulPointer(ulSo + a_ucField[lIndex]);
+    /* local and global matrix */
+    fn_vMatrix(fn_ulDCRead32(ulSo + 0x20));
+    fn_vMatrix(fn_ulDCRead32(ulSo + 0x24));
     ulType = fn_ulDCRead32(ulSo);
     ulData = fn_ulPointer(ulSo + 4);
     if (ulType == 2 && ulData)
@@ -452,7 +463,7 @@ static void fn_vPerso(unsigned long ulPerso, unsigned char bPlaceholder)
     }
     /* micro: matrix, active flag */
     if (a_ulField[9] && fn_bOnce(eVisitMicro, a_ulField[9]))
-        fn_ulPointer(a_ulField[9]);
+        fn_vMatrix(fn_ulPointer(a_ulField[9]));
     if (a_ulField[0])
         fn_v3dData(a_ulField[0]);
     /* the original tdstDynam: dynamics, parsing data; DNM_tdstDynamics with the 0x68-byte
@@ -528,6 +539,7 @@ static void fn_v3dData(unsigned long ul3dData)
         a_ulField[lIndex] = fn_ulPointer(ul3dData + 4 * lIndex);
     for (lIndex = 0; lIndex < (long)sizeof(a_ucField); lIndex++)
         fn_ulPointer(ul3dData + a_ucField[lIndex]);
+    fn_vMatrix(fn_ulDCRead32(ul3dData + 0x80));
     ulAnim = fn_ulPointer(ul3dData + 0xC0);
     if (ulAnim)
         fn_vAnim3d(ulAnim);

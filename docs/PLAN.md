@@ -1925,15 +1925,15 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | script node | 12 bytes, extra dword after the parameter (the console's function field, filled at load from the node list in `LEVEL.TMP`) | new 8-byte arrays, tree pointers moved (**done, 4.3b**) |
   | behaviour (comport) | an extra dword after the two tree pointers: 16 bytes (**checked**: `INFO.LOG`'s comport addresses fall on this stride) | new array, refs moved (**done, 4.3b**); script AI and intelligence unchanged (their default and initial behaviour are pointers on the PC too) |
   | design variable memory | the current buffer holds only the fill byte 0xAB (**checked**, Morb_00: 78 buffers, 6272 bytes); values only in the initial buffer | copy initial to current, unless the engine's reinit already does (`fn_vReinitDesignerVariablesWithFlags`): check in 4.3c |
-  | matrix | 0x68 bytes: type, rotation 3x3, scale 3x4, translation, a float 1.0 (**checked**); PC `POS_tdstCompletePosition` 0x58: type, translation, rotation 3x3, transform 3x3 | rewrite |
+  | matrix | 0x68 bytes: type, rotation 3x3, the transform 3x3 as three rows of four floats (fourth 0), translation, a float 1.0 (**measured**, all 18541 free matrices: pads 0, last 1.0; type 3 transform = rotation, type 4 rotation x scale); PC `POS_tdstCompletePosition` 0x58: type, translation, rotation 3x3, transform 3x3. Inline in the 3D data at 0x18 (the super-object's global matrix points there: 8954 on the 78 levels), in the dynamics (two in the base block, two in the complex one) | rewrite (**done, 4.3b**: free ones and the 3D data's) |
   | standard game | 0x30 bytes instead of 0x34 (**checked**): the two init enums are bytes in one dword at 0x10, dead-or-taken first (**measured**, Menu and Morb_00: that byte 0 or 5 = `OI_NeverBackWhenTaken`, the other 0 to 3), the rest follows 4 bytes earlier | rewrite (**done, 4.3b**) |
   | object list entry | 4 bytes shorter: 16 bytes, the console form of the original structure (no phoneme, intensity, expression; only the lips synchro reads them) (**checked by the walk**); the table header 12 bytes (no list link), its initial table 0 (**measured**, all levels: `fn_v3dDataInit` then keeps the table at reinit) | new array, the three bytes 0 (**done, 4.3b**) |
   | physical object | no level-of-detail table: the visual set is 16 bytes (material?, geometric object, 2 zero dwords) (**checked by the walk**) | rewrite |
-  | waypoint graph | no name pointers (**checked by the walk**, `INFO.LOG` graphs all reached) | rewrite |
+  | waypoint graph | no name pointers (**checked by the walk**, `INFO.LOG` graphs all reached); the PC structures the engine uses have none either (graph = node anchor 12 bytes, node 0x1C, arc 0x20, waypoint 0x14; the names exist only in the original engine's script build) | none: same layout |
   | light | different padding (no dword, an extra dword, no four zero dwords, one float for two dwords) | rewrite |
   | texture info, visual material | texture info 28 bytes without pointers (pixels from the `.TEX` file, in order); visual material: an extra dword at 4, texture at 0x4C, animated textures after a 0xD0-byte gap (**material checked by the walk**) | rewrite |
   | sprite element | one sprite inline instead of a pointer + count (**checked by the walk**) | rewrite |
-  | animation event | 6 bytes instead of 12 | new arrays |
+  | animation event | 6 bytes instead of 12: number in the table, frame, channel; no table pointer (**measured**: 12636 anims with events, 3643 more whose events are only the 0xCD fill). The original engine's console path (`fn_p_GetEventsAddress`, interpolated animations) resolves the table entry at play time: the current object table's element of that number (type 5, event), its target; the PC's `fn_vInitAllEvents` reads every event's entry | new arrays, the pointer from the object table: open, the PC path's reading of it to check first |
   | input structure, entry actions, keywords | Dreamcast pad: other layout (0x278 bytes before the entry actions), a second name pointer per entry action, the Dreamcast key codes and keyword function table | **keep the PC's input**: map the scripts' button nodes from the Dreamcast entry actions to the PC's **by name** (measured: the Dreamcast fix has 156 entry actions of 0x1C bytes, each named, e.g. `Action_Pad_AxeX`, `CheatMurfy`, `SoftReset`; the PC's entry actions are named the same way, `tools/local/ipt_dump.py`; the counts differ) |
   | localisation | no `field4`; the texts in `TEXTS/<LANGUAGE>.LNG` | read the LNG files |
   | fix and level headers | other order than the PC's SNA/GPT streams; the level patches the fix characters it uses (perso, super-object, matrix 0x68, flags, brothers/father), as the PC's GPT does (`GAM_pc_g_a_ulFixObject`) | own header readers |
@@ -2151,9 +2151,22 @@ language screen sets the language), `DreamcastLevels=0|1`.
   and object table the walk met is rebuilt. The family list itself (a dynamic double list) has
   the PC's layout; whether the console fills its next pointers at load (the walk follows it
   from the tail) is for the level header reader (4.3c).
-  Next (4.3b, rest): the 0x68-byte matrices (also inline in 3D data and dynamics, which shifts their later fields),
-  visual set, sprite, light, texture
-  info and visual material, waypoint graph, animation events (6 bytes); design variables as in
+- **4.3b, third part (30.11.2026): matrices and the 3D data.** The walk records the matrices
+  pointers name (super-object local and global, micro, the 3D data's absolute matrix). Kinds:
+  matrix 0x68 -> 0x58 (rebuilt alone unless inline in a 3D data), 3D data 0x124 -> 0x118 (the
+  matrix inline; from the absolute matrix to the transparency the PC's fields 0x10 earlier;
+  the Dreamcast has no light computation frequency and counter, **measured**: its shadow
+  deformation vector and height (0.2 in 9308 of 9698) follow the transparency's byte hole; the
+  PC fields get the values of the engine's allocation, `fn_h_3dDataRealAlloc`: 1, -1; a new
+  move type writes them). Measured: 74 levels convert clean, 37 pass completely (unchanged);
+  every matrix met is rebuilt, the global matrices that point into a 3D data follow it.
+  Dynamics (measured, for the next part): `ulEndFlags` 2 / 4 choose advanced / complex
+  (0x174, 0x1FC, 0x380 bytes on the Dreamcast; PC 0x154, 0x1DC, 0x338); base block: the two
+  matrices at 0x78 and 0xE0, the rest as the PC 0x20 later after them; advanced block the
+  PC's; complex block 0 on all 318 except its two matrices' 1.0 (at 0x2B0 and 0x318: its
+  prefix is 8 bytes longer than the PC's, all 0).
+  Next (4.3b, rest): the dynamics, visual set, sprite, light, texture
+  info and visual material, animation events (6 bytes, see the table); design variables as in
   the table.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
