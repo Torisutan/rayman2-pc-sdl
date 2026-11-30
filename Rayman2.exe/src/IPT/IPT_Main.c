@@ -177,6 +177,107 @@ void __cdecl IPT_fn_vInitMemory(unsigned long _ulMemSize)
                               g_a_p_stMmgModuleBlocksInfo[(unsigned char)*(unsigned long *)&g_ucIPTModuleId],
                               _ulMemSize, 0x186a0, 4, 0xd);
 }
+extern void *__cdecl GLI_pc_fn_p_vAlloc(unsigned long ulSize);                         /* 0x0045DC60 */
+void __cdecl IPT_pc_fn_vCreateMouseDevice(long _lParam);               /* 0x0042E040 */
+
+/* 0x0042DEC0 */
+void __cdecl IPT_pc_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam)
+{
+    void *pBuffer;
+    INO_tdstDevice *pDevice;
+    struct INO_tdstDevice_ **pPadSlot;
+    short swNbPads;
+    int iPad;
+    unsigned long ulBufferSize;
+
+    IPT_g_hInputStructure.sEventHistoricSize = sHistoricSize;
+    ulBufferSize = (unsigned long)((int)sHistoricSize * 6);
+    pBuffer = GLI_pc_fn_p_vAlloc(ulBufferSize);
+    IPT_g_hInputStructure.hEventHistoric = (IPT_tdstHistoricElement *)pBuffer;
+    memset(pBuffer, 0, ulBufferSize);
+
+    memset(IPT_g_hInputStructure.p_ucKeyboardCounter, 0, sizeof(IPT_g_hInputStructure.p_ucKeyboardCounter));
+    memset(IPT_g_hInputStructure.p_ucPadAndJoyCounter, 0, sizeof(IPT_g_hInputStructure.p_ucPadAndJoyCounter));
+
+    memset(IPT_g_hInputStructure.p_ucValideAndActiveDevice, 0, IPT_E_MouseDeviceEvent);
+    memset(IPT_g_hInputStructure.a_ucMouseButtonsCounter, 0, sizeof(IPT_g_hInputStructure.a_ucMouseButtonsCounter));
+    IPT_g_hInputStructure.ucOnePadActivate = 0;
+    IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_MouseDeviceEvent] = IPT_C_InvalideDevice;
+
+    if ((short)INO_fn_wInit(hInstance, hWindow) != 0)
+    {
+        pDevice = INO_fn_hCreateDevice(INO_C_uwKeyboard, 2);
+        if (pDevice != NULL)
+        {
+            IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_KeyboardDeviceEvent] = IPT_C_ValideDevice;
+            IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent] = pDevice;
+            IPT_g_hInputStructure.ucKeyboardType = (unsigned char)(2 - (((INO_tdstKeyboardCaps *)pDevice->p_stCaps)->wIsAzerty != 0));
+        }
+        IPT_g_hInputStructure.ucOnePadActivate = IPT_C_ValideDevice;
+
+        iPad = 0;
+        swNbPads = INO_fn_wGetNbDevices(INO_C_uwJoystick);
+        if (0 < swNbPads)
+        {
+            pPadSlot = &IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent];
+            do
+            {
+                pDevice = INO_fn_hCreateDevice(INO_C_uwJoystick, 2);
+                if (pDevice != NULL)
+                {
+                    if ((pDevice->p_stState->ucStatus & INO_C_ucConnected) == 0)
+                    {
+                        INO_fn_wReleaseDevice(pDevice);
+                    }
+                    else
+                    {
+                        *pPadSlot = pDevice;
+                        IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent + iPad] = IPT_C_ValideDevice;
+                    }
+                }
+                iPad = iPad + 1;
+                pPadSlot = pPadSlot + 1;
+                swNbPads = INO_fn_wGetNbDevices(INO_C_uwJoystick);
+            } while (iPad < (int)swNbPads);
+        }
+        IPT_pc_fn_vCreateMouseDevice(lParam);
+    }
+}
+#define GAM_pc_a_hINODevice   (IPT_g_hInputStructure.a_hINODevice)
+#define GAM_pc_C_lNbINODevice IPT_E_NumberOfDeviceEvent
+extern void  __cdecl INO_pc_fn_vShutdown(void);
+
+void __cdecl GAM_pc_fn_vShutdownInputDevices(void)
+{
+    struct INO_tdstDevice_ **ppDevice;
+
+    ppDevice = GAM_pc_a_hINODevice;
+    do {
+        INO_pc_wCheckInitReturnZero((void *)ppDevice);
+        ppDevice = ppDevice + 1;
+    } while ((long)ppDevice < (long)&GAM_pc_a_hINODevice[GAM_pc_C_lNbINODevice]);
+    INO_pc_fn_vShutdown();
+}
+extern INO_tdhDevice __cdecl INO_pc_hCreateMouseDevice(unsigned short uwHistoricSize);
+extern short __cdecl INO_pc_wInitMouseState(INO_tdstDevice *pDevice, short hDev);
+
+/* 0x0042E040 */
+void __cdecl IPT_pc_fn_vCreateMouseDevice(long _lParam)
+{
+    INO_tdhDevice hDevice;
+
+    if (IPT_pc_g_bMouseEnabled != 0 && IPT_g_hInputStructure.a_hINODevice[IPT_E_MouseDeviceEvent] == (void *)0)
+    {
+        hDevice = INO_pc_hCreateMouseDevice(2);
+        if (hDevice != (INO_tdhDevice)0 && (hDevice->p_stState->ucStatus & INO_C_ucConnected) != 0)
+        {
+            IPT_g_hInputStructure.a_hINODevice[IPT_E_MouseDeviceEvent] = hDevice;
+            IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_MouseDeviceEvent] = IPT_C_ValideDevice;
+            ((INO_pc_tdstMouseState *)hDevice->p_stState)->p_fnInitMouseState = INO_pc_wInitMouseState;
+            ((INO_pc_tdstMouseState *)hDevice->p_stState)->p_fnInitMouseState(hDevice, (short)_lParam);
+        }
+    }
+}
 
 void __cdecl IPT_fn_vResetInputEntry(void)
 {

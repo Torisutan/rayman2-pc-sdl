@@ -208,15 +208,6 @@ extern float AGO_g_xZValueForSprite;   /* 0x4a07d4 */
 extern float GLI_g_xBrightness_storage;       /* 0x4a0488 */
 static const float GLI_OBJ_K_xHalf = 0.5f;    /* 0x49c64c */
 
-static const float GLI_gs_xSpriteNearClip = 0.0f;   /* 0x0049c614 */
-static const float GLI_gs_xSpriteFarClip  = 4.0f;   /* 0x0049c61c */
-
-/* 0x0042A410 */
-typedef void (__cdecl *GLI_pfn_vDoMaterialSelection_t)(void *p_stGlobals);
-
-typedef void (__cdecl *GLI_pfn_xPerspectiveProject_t)(
-    void *p_stCam, long lCount, float *p_stSource, float *p_stDest);
-
 static const float GLI_gs_xOnePercent = 0.01f;   /* 0x0049c618 */
 
 unsigned char g_GLI_bForceAAAColor;   /* 0x004A72AC */
@@ -395,8 +386,6 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
 #define GLI_g_fZValueForSprite_ADDR  (&AGO_g_xZValueForSprite)
 #define GLI_BRIGHT_IMM  OFFSET GLI_g_xBrightness_storage
 #define GLI_HALF_IMM    OFFSET GLI_OBJ_K_xHalf
-#define GLI_g_xSpriteNearClip_ADDR       (&GLI_gs_xSpriteNearClip)
-#define GLI_g_xSpriteFarClip_ADDR        (&GLI_gs_xSpriteFarClip)
 
 #define GLI_GLOBALS_lHierachDrawMask_OFFSET    0x000c
 #define GLI_GLOBALS_lCurrentDrawMask_OFFSET    0x0010
@@ -405,13 +394,12 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
 #define GLI_GLOBALS_bForceNoLight_OFFSET       0x2d3c0
 
 #define GLI_SPRITE_MATERIAL_MASK   0xFFFFFBF7UL
-#define GLI_g_xOnePercent_ADDR  (&GLI_gs_xOnePercent)
 #define GLI_g_bDrawingText_ADDR ((const unsigned char *)&g_GLI_bForceAAAColor)
 
 #define GLI_GLOBALS_ulColorInitForSprite_OFFSET  0x2d3d4
 
 void __cdecl GLI_vDraw2DSpriteWithPercent(
-    struct GLD_tdstViewportAttributes *p_stViewport,
+    GLD_tdstViewportAttributes *p_stViewport,
     MTH_tdxReal XMin, MTH_tdxReal YMin,
     MTH_tdxReal XMax, MTH_tdxReal YMax,
     void *hMaterial)
@@ -424,11 +412,11 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
     float fWidth, fHeight;
     float fXMinScaled, fXMaxScaled, fYMinScaled, fYMaxScaled;
     fWidth  = MTH_M_xLongToReal(ulRightInPix);
-    fXMinScaled = XMin * *GLI_g_xOnePercent_ADDR * fWidth;
-    fXMaxScaled = XMax * *GLI_g_xOnePercent_ADDR * fWidth;
+    fXMinScaled = XMin * GLI_gs_xOnePercent * fWidth;
+    fXMaxScaled = XMax * GLI_gs_xOnePercent * fWidth;
     fHeight = MTH_M_xLongToReal(ulBottomInPix);
-    fYMinScaled = YMin * *GLI_g_xOnePercent_ADDR * fHeight;
-    fYMaxScaled = YMax * *GLI_g_xOnePercent_ADDR * fHeight;
+    fYMinScaled = YMin * GLI_gs_xOnePercent * fHeight;
+    fYMaxScaled = YMax * GLI_gs_xOnePercent * fHeight;
 #ifdef RAYMAN2_WIDESCREEN
     /* in the 4:3 band, except full-width sprites (backgrounds, fades) */
     if ( GLI_g_xSafeAreaRatio < MTH_C_ONE
@@ -459,12 +447,8 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
     p_stGlobals = (char *)GLI_BIG_GLOBALS;
     *(unsigned long *)(p_stGlobals + GLI_GLOBALS_lCurrentDrawMask_OFFSET) = GLI_SPRITE_MATERIAL_MASK;
 
-    {
-        GLI_pfn_vDoMaterialSelection_t fn_vDoMaterialSelection =
-            (GLI_pfn_vDoMaterialSelection_t)&GLI_vDoMaterialSelection;
-        p_stGlobals = (char *)GLI_BIG_GLOBALS;
-        fn_vDoMaterialSelection(p_stGlobals);
-    }
+    p_stGlobals = (char *)GLI_BIG_GLOBALS;
+    GLI_vDoMaterialSelection((struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)p_stGlobals);
     p_stGlobals = (char *)GLI_BIG_GLOBALS;
     *(unsigned long *)(p_stGlobals + GLI_GLOBALS_xTextureDontAcceptFog_OFFSET) = 1;
 
@@ -513,118 +497,6 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
     }
 
     }
-}
-
-unsigned char __cdecl GLI_vDrawWorldSprite(
-    MTH3D_tdstVector           *pPosition,
-    void                       *hMaterial,
-    MTH_tdxReal                 xScaleX,
-    MTH_tdxReal                 xScaleY,
-    struct GLD_tdstViewportAttributes *p_stViewport,
-    unsigned long               ulAnimTime)
-{
-    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals;
-
-    void *p_vSpecificToXD = p_stViewport->p_vSpecificToXD;
-    void *p_stCam         = *(void **)p_vSpecificToXD;
-
-    MTH3D_tdstVector stSrc;
-    float aTransformed[4];
-    float aProjCenter[4];
-    float aSpriteCorners[12];
-    float aProjCorners[12];
-
-    struct { float xX, xY, xZ, xW; } aQuad[4];
-    MTH_tdxReal xAnimTime;
-
-    *GLI_g_bTakeCareOfAnimCoord_ADDR = 1;
-    *GLI_g_bOneShotAnim_ADDR         = 1;
-    *GLI_g_bAnimFinishedFlag_ADDR    = 0;
-
-    xAnimTime = MTH_M_xLongToReal(ulAnimTime);
-    *GLI_g_xBaseTimeForAnim_ADDR = xAnimTime;
-
-    stSrc.xX = pPosition->xX;
-    stSrc.xY = pPosition->xY;
-    stSrc.xZ = pPosition->xZ;
-    POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aTransformed,
-                            &((GLI_tdstCamera *)p_stCam)->stMatrix,
-                            &stSrc);
-
-    GLI_xSerialProjection(p_stCam, 1, aTransformed, aProjCenter);
-
-    aSpriteCorners[0]  = xScaleX;
-    aSpriteCorners[1]  = 0.0f;
-    aSpriteCorners[2]  = aTransformed[2];
-    aSpriteCorners[3]  = 0.0f;
-    aSpriteCorners[4]  = 0.0f;
-    aSpriteCorners[5]  = -xScaleY;
-    aSpriteCorners[6]  = aTransformed[2];
-    aSpriteCorners[7]  = 0.0f;
-    aSpriteCorners[8]  = 0.0f;
-    aSpriteCorners[9]  = 0.0f;
-
-    aSpriteCorners[10] = aTransformed[2];
-    aSpriteCorners[11] = 0.0f;
-
-    {
-        GLI_pfn_xPerspectiveProject_t fn_xPerspProject =
-            (GLI_pfn_xPerspectiveProject_t)GLI_xSerialProjectionNoTrans;   /* 0x0042C7D0 */
-        fn_xPerspProject(p_stCam, 3, aSpriteCorners, aProjCorners);
-    }
-
-    aQuad[0].xX = ((aProjCenter[0] - aProjCorners[0]) - aProjCorners[4]) + aProjCorners[8];
-    aQuad[0].xY = ((aProjCenter[1] - aProjCorners[1]) - aProjCorners[5]) + aProjCorners[9];
-    aQuad[1].xX = ((aProjCorners[0] + aProjCenter[0]) - aProjCorners[4]) + aProjCorners[8];
-    aQuad[1].xY = ((aProjCorners[1] + aProjCenter[1]) - aProjCorners[5]) + aProjCorners[9];
-    aQuad[2].xX = aProjCorners[0] + aProjCorners[4] + aProjCorners[8] + aProjCenter[0];
-    aQuad[2].xY = aProjCorners[1] + aProjCorners[5] + aProjCorners[9] + aProjCenter[1];
-    aQuad[3].xX = aProjCorners[4] + aProjCorners[8] + (aProjCenter[0] - aProjCorners[0]);
-    aQuad[3].xY = aProjCorners[5] + aProjCorners[9] + (aProjCenter[1] - aProjCorners[1]);
-
-    *GLI_g_bTakeCareOfAnimCoord_ADDR = 1;
-    *GLI_g_bOneShotAnim_ADDR         = 1;
-    *GLI_g_bAnimFinishedFlag_ADDR    = 0;
-    *GLI_g_xBaseTimeForAnim_ADDR = xAnimTime;
-
-    p_stGlobals = GLI_BIG_GLOBALS;
-    p_stGlobals->hCurrentMaterial = hMaterial;
-
-    {
-        unsigned long ulSavedDrawMode;
-        GLI_pfn_vDoMaterialSelection_t fn_vDoMaterialSelection =
-            (GLI_pfn_vDoMaterialSelection_t)&GLI_vDoMaterialSelection;
-
-        ulSavedDrawMode = (unsigned long)p_stGlobals->lHierachDrawMask;
-        p_stGlobals->lHierachDrawMask = GLI_SPRITE_MATERIAL_MASK;
-
-        p_stGlobals = GLI_BIG_GLOBALS;
-        fn_vDoMaterialSelection(p_stGlobals);
-
-        p_stGlobals = GLI_BIG_GLOBALS;
-        p_stGlobals->xTextureDontAcceptFog = 1;
-        p_stGlobals = GLI_BIG_GLOBALS;
-        p_stGlobals->xWaterPlaneDistance = 0;
-
-        if (*GLI_g_xSpriteNearClip_ADDR < aProjCenter[2] &&
-            aProjCenter[2] <= *GLI_g_xSpriteFarClip_ADDR)
-        {
-            p_stGlobals = GLI_BIG_GLOBALS;
-            (*GLI_DRV_vSendSpriteToClip_)(
-                (struct GLI_tdstAligned2DVector_ *)&aQuad[0],
-                aProjCenter[2],
-                p_stGlobals);
-        }
-
-        p_stGlobals = GLI_BIG_GLOBALS;
-        p_stGlobals->lHierachDrawMask = ulSavedDrawMode;
-    }
-
-    *GLI_g_bTakeCareOfAnimCoord_ADDR = 0;
-    *GLI_g_bOneShotAnim_ADDR         = 0;
-
-    /* 0x4a7270 */
-    return *GLI_g_bAnimFinishedFlag_ADDR;
 }
 
 unsigned char __cdecl GLI_pc_fn_bSubmitAngleQuad(void *hCamSector, void *hCamera, void *p_stVpt)
@@ -854,6 +726,84 @@ extern long  GLI_RD_g_l06f8_storage;
 void GEO_vGetPointOfObject(void *hObject, float *p_stPoint, short xIndexOfPoint);
 void GLI_pc_vTransformPointsByObject(long lCount, float *p_xSrc, float *p_xDst, void *p_stObj);
 void __cdecl GLI_pc_fn_vOffsetPointBySinusEffect(float *p_xPoint);
+
+static float GLI_pc_xSinusPhaseScale = 1.0f; /* 0x004A0700 */
+
+static const float GLI_pc_xNegOneConst = -1.0f;
+
+void __cdecl GLI_pc_fn_vComputeObjectClipFlags(char *p_stGlobals)
+{
+    char             *p_stObj;
+    GLI_tdstCamera   *p_stCam;
+    float             fVar1;
+    float             fVar3;
+    MTH3D_tdstVector  stCentre;
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stG;
+
+    p_stG = (struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)p_stGlobals;
+    p_stObj = (char *)p_stG->p_stObj;
+    POS_fn_vMulMatrixVertex(&p_stG->stCenterOfCurrentBoundingSphere,
+                            p_stG->gs_st_CurrentMatrix,
+                            &((struct GEO_tdstGeometricObject_ *)p_stObj)->xBoudingSphereCenter);
+    p_stObj = (char *)p_stG->p_stObj;
+    fVar3 = POS_fn_xGetMaxScale(p_stG->gs_st_CurrentMatrix);
+    fVar1 = ((struct GEO_tdstGeometricObject_ *)p_stObj)->xBoudingSphereRadius;
+    p_stG->lClippingModeMask = 0;
+    p_stG->stRadiusOfCurrentBoundingSphere = fVar3 * fVar1;
+    if (p_stG->stRadiusOfCurrentBoundingSphere == 0.0f) {
+        p_stG->lClippingModeMask = 0x10f;
+        return;
+    }
+    POS_fn_vMulMatrixVertex(&stCentre,
+                            &p_stG->gs_st_CurrentMatrixMultiplyedWithCameraMatrix,
+                            &((struct GEO_tdstGeometricObject_ *)p_stObj)->xBoudingSphereCenter);
+
+    if (stCentre.xZ - p_stG->stRadiusOfCurrentBoundingSphere
+        <= GLI_BIG_GLOBALS->p_stCurrentCamera->xNear) {
+        p_stG->lClippingModeMask |= 0x100UL;
+    }
+    p_stCam = p_stG->p_stCurrentCamera;
+    if (p_stCam->xDistPlaneLeft - p_stG->stRadiusOfCurrentBoundingSphere
+        <= p_stCam->stNormPlaneLeft.xZ * stCentre.xZ
+         + p_stCam->stNormPlaneLeft.xX * stCentre.xX
+         + p_stCam->stNormPlaneLeft.xY * stCentre.xY) {
+        p_stG->lClippingModeMask |= 2UL;
+    }
+    if (GLI_BIG_GLOBALS->p_stCurrentCamera->xDistPlaneRight - p_stG->stRadiusOfCurrentBoundingSphere
+        <= p_stCam->stNormPlaneRight.xZ * stCentre.xZ
+         + p_stCam->stNormPlaneRight.xX * stCentre.xX
+         + p_stCam->stNormPlaneRight.xY * stCentre.xY) {
+        p_stG->lClippingModeMask |= 1UL;
+    }
+    if (p_stCam->xDistPlaneUp - p_stG->stRadiusOfCurrentBoundingSphere
+        <= p_stCam->stNormPlaneUp.xZ * stCentre.xZ
+         + p_stCam->stNormPlaneUp.xX * stCentre.xX
+         + p_stCam->stNormPlaneUp.xY * stCentre.xY) {
+        p_stG->lClippingModeMask |= 4UL;
+    }
+    if (p_stCam->xDistPlaneDown - p_stG->stRadiusOfCurrentBoundingSphere
+        <= p_stCam->stNormPlaneDown.xZ * stCentre.xZ
+         + p_stCam->stNormPlaneDown.xX * stCentre.xX
+         + p_stCam->stNormPlaneDown.xY * stCentre.xY) {
+        p_stG->lClippingModeMask |= 8UL;
+    }
+}
+
+typedef int Object_GLI_pc_vProjectVerticesToScreen_knob0,
+	Object_GLI_pc_vProjectVerticesToScreen_knob1, Object_GLI_pc_vProjectVerticesToScreen_knob2,
+	Object_GLI_pc_vProjectVerticesToScreen_knob3, Object_GLI_pc_vProjectVerticesToScreen_knob4,
+	Object_GLI_pc_vProjectVerticesToScreen_knob5, Object_GLI_pc_vProjectVerticesToScreen_knob6,
+	Object_GLI_pc_vProjectVerticesToScreen_knob7, Object_GLI_pc_vProjectVerticesToScreen_knob8,
+	Object_GLI_pc_vProjectVerticesToScreen_knob9, Object_GLI_pc_vProjectVerticesToScreen_knob10,
+	Object_GLI_pc_vProjectVerticesToScreen_knob11;
+
+typedef int Object_GLI_pc_vProjectVerticesToScreen_knob0,
+	Object_GLI_pc_vProjectVerticesToScreen_knob1, Object_GLI_pc_vProjectVerticesToScreen_knob2,
+	Object_GLI_pc_vProjectVerticesToScreen_knob3, Object_GLI_pc_vProjectVerticesToScreen_knob4,
+	Object_GLI_pc_vProjectVerticesToScreen_knob5, Object_GLI_pc_vProjectVerticesToScreen_knob6,
+	Object_GLI_pc_vProjectVerticesToScreen_knob7, Object_GLI_pc_vProjectVerticesToScreen_knob8,
+	Object_GLI_pc_vProjectVerticesToScreen_knob9, Object_GLI_pc_vProjectVerticesToScreen_knob10,
+	Object_GLI_pc_vProjectVerticesToScreen_knob11;
 
 unsigned short __cdecl GLI_pc_fn_usClipQuadToScreenRect(void *p_stObj,
                                                         unsigned long *p_stMatA,
@@ -1120,10 +1070,6 @@ unsigned short __cdecl GLI_pc_fn_usClipQuadToScreenRect(void *p_stObj,
     }
 }
 
-static float GLI_pc_xSinusPhaseScale = 1.0f; /* 0x004A0700 */
-
-static const float GLI_pc_xNegOneConst = -1.0f;
-
 void __cdecl GLI_pc_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
                                                     long   lFirstVertex,
                                                     long   lNbVertices)
@@ -1165,9 +1111,7 @@ typedef int Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob0,
 	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob2,
 	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob3,
 	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob4,
-	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob5,
-	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob6,
-	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob7;
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob5;
 void __cdecl GLI_pc_fn_vSetSinusEffectVertexColors(char *p_stGlobals,
                                                   long   lFirstVertex,
                                                   long   lNbVertices)
@@ -1227,70 +1171,42 @@ void __cdecl GLI_pc_fn_vOffsetPointBySinusEffect(float *p_xPoint)
     p_xPoint[1] = fNewY;
 }
 
+typedef int Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob0,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob1,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob2,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob3;
+
+typedef int Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob0,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob1,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob2,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob3,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob4,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob5;
+
+typedef int Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob0,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob1,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob2,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob3,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob4,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob5,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob6,
+	Object_GLI_pc_fn_vSetSinusEffectVertexColors_knob7;
+
 /* 0x0050FBA0 */
 extern unsigned long MTH_g_a1024_fInverse[1024];
 #define GLI_g_aFastInverseZLUT_storage  MTH_g_a1024_fInverse
 
-void __cdecl GLI_pc_fn_vComputeObjectClipFlags(char *p_stGlobals)
-{
-    char             *p_stObj;
-    GLI_tdstCamera   *p_stCam;
-    float             fVar1;
-    float             fVar3;
-    MTH3D_tdstVector  stCentre;
-    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stG;
-
-    p_stG = (struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)p_stGlobals;
-    p_stObj = (char *)p_stG->p_stObj;
-    POS_fn_vMulMatrixVertex(&p_stG->stCenterOfCurrentBoundingSphere,
-                            p_stG->gs_st_CurrentMatrix,
-                            &((struct GEO_tdstGeometricObject_ *)p_stObj)->xBoudingSphereCenter);
-    p_stObj = (char *)p_stG->p_stObj;
-    fVar3 = POS_fn_xGetMaxScale(p_stG->gs_st_CurrentMatrix);
-    fVar1 = ((struct GEO_tdstGeometricObject_ *)p_stObj)->xBoudingSphereRadius;
-    p_stG->lClippingModeMask = 0;
-    p_stG->stRadiusOfCurrentBoundingSphere = fVar3 * fVar1;
-    if (p_stG->stRadiusOfCurrentBoundingSphere == 0.0f) {
-        p_stG->lClippingModeMask = 0x10f;
-        return;
-    }
-    POS_fn_vMulMatrixVertex(&stCentre,
-                            &p_stG->gs_st_CurrentMatrixMultiplyedWithCameraMatrix,
-                            &((struct GEO_tdstGeometricObject_ *)p_stObj)->xBoudingSphereCenter);
-
-    if (stCentre.xZ - p_stG->stRadiusOfCurrentBoundingSphere
-        <= GLI_BIG_GLOBALS->p_stCurrentCamera->xNear) {
-        p_stG->lClippingModeMask |= 0x100UL;
-    }
-    p_stCam = p_stG->p_stCurrentCamera;
-    if (p_stCam->xDistPlaneLeft - p_stG->stRadiusOfCurrentBoundingSphere
-        <= p_stCam->stNormPlaneLeft.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneLeft.xX * stCentre.xX
-         + p_stCam->stNormPlaneLeft.xY * stCentre.xY) {
-        p_stG->lClippingModeMask |= 2UL;
-    }
-    if (GLI_BIG_GLOBALS->p_stCurrentCamera->xDistPlaneRight - p_stG->stRadiusOfCurrentBoundingSphere
-        <= p_stCam->stNormPlaneRight.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneRight.xX * stCentre.xX
-         + p_stCam->stNormPlaneRight.xY * stCentre.xY) {
-        p_stG->lClippingModeMask |= 1UL;
-    }
-    if (p_stCam->xDistPlaneUp - p_stG->stRadiusOfCurrentBoundingSphere
-        <= p_stCam->stNormPlaneUp.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneUp.xX * stCentre.xX
-         + p_stCam->stNormPlaneUp.xY * stCentre.xY) {
-        p_stG->lClippingModeMask |= 4UL;
-    }
-    if (p_stCam->xDistPlaneDown - p_stG->stRadiusOfCurrentBoundingSphere
-        <= p_stCam->stNormPlaneDown.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneDown.xX * stCentre.xX
-         + p_stCam->stNormPlaneDown.xY * stCentre.xY) {
-        p_stG->lClippingModeMask |= 8UL;
-    }
-}
-
 typedef int Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob0,
 	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob1;
+
+typedef int Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob0,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob1,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob2,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob3,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob4,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob5,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob6,
+	Object_GLI_pc_fn_vTransformObjectVerticesClipped_knob7;
 void __cdecl GLI_pc_fn_vTransformObjectVerticesClipped(char *p_stGlobals)
 {
     GLI_tdstCamera   *p_stCam;

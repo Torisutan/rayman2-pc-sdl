@@ -587,6 +587,13 @@ void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc 
             xMax
         );
 }
+void __cdecl GAM_pc_fn_vSetParticuleRate(float xRate);
+
+/* 0x00414e70 */
+void __cdecl FUN_00414e70(float xRate)
+{
+    GAM_pc_fn_vSetParticuleRate(xRate);
+}
 
 void __cdecl fn_vMSPrtSrcSavedValueSAI(void *h_MSPrtSrc)
 {

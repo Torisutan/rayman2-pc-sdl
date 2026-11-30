@@ -314,112 +314,10 @@ INT_fn_bDetectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertexA,
 }
 
 typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0;
-ACP_tdxBool
-INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
-                                     MTH3D_tdstVector *p_stVect12,
-                                     MTH3D_tdstVector *p_stVertexA,
-                                     MTH3D_tdstVector *p_stVectAB,
-                                     MTH_tdxReal       xCylinderRadius,
-                                     MTH_tdxReal      *p_xTSegment,
-                                     MTH3D_tdstVector *p_stHitSegment,
-                                     MTH3D_tdstVector *p_stHitLine)
-{
-    MTH3D_tdstVector stVectA1;
-    MTH3D_tdstVector stVectP;
-    MTH3D_tdstVector stVectQ;
-    MTH_tdxReal      xTLine, xK, xL, xM, xTmp;
-    MTH_tdxReal      xA, xB, xC, xT1, xT2;
-    MTH_tdxReal      xMin, xMax;
-    ACP_tdxBool      bGreaterZero1, bGreaterZero2;
 
-    MTH3D_M_vAddVector(&stVectP,  p_stVertex1, p_stVect12);
-    MTH3D_M_vAddVector(&stVectA1, p_stVertexA, p_stVectAB);
+typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0;
 
-    bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xX);
-    bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xX);
-    xMin = bGreaterZero1 ? p_stVertex1->xX : stVectP.xX;
-    xMax = bGreaterZero2 ? stVectA1.xX : p_stVertexA->xX;
-    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
-    xMax = bGreaterZero1 ? stVectP.xX : p_stVertex1->xX;
-    xMin = bGreaterZero2 ? p_stVertexA->xX : stVectA1.xX;
-    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
-
-    bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xY);
-    bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xY);
-    xMin = bGreaterZero1 ? p_stVertex1->xY : stVectP.xY;
-    xMax = bGreaterZero2 ? stVectA1.xY : p_stVertexA->xY;
-    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
-    xMax = bGreaterZero1 ? stVectP.xY : p_stVertex1->xY;
-    xMin = bGreaterZero2 ? p_stVertexA->xY : stVectA1.xY;
-    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
-
-    bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xZ);
-    bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xZ);
-    xMin = bGreaterZero1 ? p_stVertex1->xZ : stVectP.xZ;
-    xMax = bGreaterZero2 ? stVectA1.xZ : p_stVertexA->xZ;
-    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
-    xMax = bGreaterZero1 ? stVectP.xZ : p_stVertex1->xZ;
-    xMin = bGreaterZero2 ? p_stVertexA->xZ : stVectA1.xZ;
-    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
-
-    MTH3D_M_vSubVector(&stVectA1, p_stVertex1, p_stVertexA);
-
-    xM = MTH3D_M_xSqrVector(p_stVectAB);
-    if (MTH_M_bEqualZero(xM))
-        return FALSE;
-    xM = MTH_M_xInv(xM);
-
-    xK = MTH3D_M_xDotProductVector(p_stVectAB, p_stVect12);
-    xL = MTH3D_M_xDotProductVector(p_stVectAB, &stVectA1);
-
-    xTmp = MTH_M_xMul(xK, xM);
-    MTH3D_M_vMulScalarVector(&stVectP, xTmp, p_stVectAB);
-
-    if (MTH3D_M_bEqualVector(&stVectP, p_stVect12))
-        return FALSE;
-
-    MTH3D_M_vSubVector(&stVectP, &stVectP, p_stVect12);
-
-    xTmp = MTH_M_xMul(xL, xM);
-    MTH3D_M_vMulScalarVector(&stVectQ, xTmp, p_stVectAB);
-    MTH3D_M_vSubVector(&stVectQ, &stVectQ, &stVectA1);
-
-    xA = MTH3D_M_xSqrVector(&stVectP);
-    xB = MTH3D_M_xDotProductVector(&stVectP, &stVectQ);
-    xB = MTH_M_xAdd(xB, xB);
-    xC = MTH_M_xSub(MTH3D_M_xSqrVector(&stVectQ), MTH_M_xSqr(xCylinderRadius));
-
-    switch (INT_fn_xTrinomeResolution(xA, xB, xC, &xT1, &xT2))
-    {
-    case INT_C_xTwoSolutions:
-        *p_xTSegment = MTH_M_xMin(xT1, xT2);
-        if (!(MTH_M_bGreaterEqual(*p_xTSegment, MTH_C_ZERO) && MTH_M_bLessEqual(*p_xTSegment, MTH_C_ONE)))
-            return FALSE;
-        break;
-    case INT_C_xNoSolution:
-        return FALSE;
-    case INT_C_xOneSolution:
-        if (MTH_M_bGreaterEqual(xT1, MTH_C_ZERO) && MTH_M_bLessEqual(xT1, MTH_C_ONE))
-            *p_xTSegment = xT1;
-        else
-            return FALSE;
-        break;
-    default:
-        break;
-    }
-
-    MTH3D_M_vMulAddVector(p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1);
-
-    xTLine = MTH_M_xAdd(MTH_M_xMul(xK, *p_xTSegment), xL);
-    xTLine = MTH_M_xMul(xTLine, xM);
-
-    if (MTH_M_bGreaterEqual(xTLine, MTH_C_ZERO) && MTH_M_bLessEqual(xTLine, MTH_C_ONE))
-    {
-        MTH3D_M_vMulAddVector(p_stHitLine, xTLine, p_stVectAB, p_stVertexA);
-        return TRUE;
-    }
-    return FALSE;
-}
+typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0;
 
 /* 0x00491D50 */
 typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0,
@@ -963,6 +861,112 @@ INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
     }
 
     return TRUE;
+}
+ACP_tdxBool
+INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
+                                     MTH3D_tdstVector *p_stVect12,
+                                     MTH3D_tdstVector *p_stVertexA,
+                                     MTH3D_tdstVector *p_stVectAB,
+                                     MTH_tdxReal       xCylinderRadius,
+                                     MTH_tdxReal      *p_xTSegment,
+                                     MTH3D_tdstVector *p_stHitSegment,
+                                     MTH3D_tdstVector *p_stHitLine)
+{
+    MTH3D_tdstVector stVectA1;
+    MTH3D_tdstVector stVectP;
+    MTH3D_tdstVector stVectQ;
+    MTH_tdxReal      xTLine, xK, xL, xM, xTmp;
+    MTH_tdxReal      xA, xB, xC, xT1, xT2;
+    MTH_tdxReal      xMin, xMax;
+    ACP_tdxBool      bGreaterZero1, bGreaterZero2;
+
+    MTH3D_M_vAddVector(&stVectP,  p_stVertex1, p_stVect12);
+    MTH3D_M_vAddVector(&stVectA1, p_stVertexA, p_stVectAB);
+
+    bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xX);
+    bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xX);
+    xMin = bGreaterZero1 ? p_stVertex1->xX : stVectP.xX;
+    xMax = bGreaterZero2 ? stVectA1.xX : p_stVertexA->xX;
+    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
+    xMax = bGreaterZero1 ? stVectP.xX : p_stVertex1->xX;
+    xMin = bGreaterZero2 ? p_stVertexA->xX : stVectA1.xX;
+    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
+
+    bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xY);
+    bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xY);
+    xMin = bGreaterZero1 ? p_stVertex1->xY : stVectP.xY;
+    xMax = bGreaterZero2 ? stVectA1.xY : p_stVertexA->xY;
+    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
+    xMax = bGreaterZero1 ? stVectP.xY : p_stVertex1->xY;
+    xMin = bGreaterZero2 ? p_stVertexA->xY : stVectA1.xY;
+    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
+
+    bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xZ);
+    bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xZ);
+    xMin = bGreaterZero1 ? p_stVertex1->xZ : stVectP.xZ;
+    xMax = bGreaterZero2 ? stVectA1.xZ : p_stVertexA->xZ;
+    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
+    xMax = bGreaterZero1 ? stVectP.xZ : p_stVertex1->xZ;
+    xMin = bGreaterZero2 ? p_stVertexA->xZ : stVectA1.xZ;
+    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
+
+    MTH3D_M_vSubVector(&stVectA1, p_stVertex1, p_stVertexA);
+
+    xM = MTH3D_M_xSqrVector(p_stVectAB);
+    if (MTH_M_bEqualZero(xM))
+        return FALSE;
+    xM = MTH_M_xInv(xM);
+
+    xK = MTH3D_M_xDotProductVector(p_stVectAB, p_stVect12);
+    xL = MTH3D_M_xDotProductVector(p_stVectAB, &stVectA1);
+
+    xTmp = MTH_M_xMul(xK, xM);
+    MTH3D_M_vMulScalarVector(&stVectP, xTmp, p_stVectAB);
+
+    if (MTH3D_M_bEqualVector(&stVectP, p_stVect12))
+        return FALSE;
+
+    MTH3D_M_vSubVector(&stVectP, &stVectP, p_stVect12);
+
+    xTmp = MTH_M_xMul(xL, xM);
+    MTH3D_M_vMulScalarVector(&stVectQ, xTmp, p_stVectAB);
+    MTH3D_M_vSubVector(&stVectQ, &stVectQ, &stVectA1);
+
+    xA = MTH3D_M_xSqrVector(&stVectP);
+    xB = MTH3D_M_xDotProductVector(&stVectP, &stVectQ);
+    xB = MTH_M_xAdd(xB, xB);
+    xC = MTH_M_xSub(MTH3D_M_xSqrVector(&stVectQ), MTH_M_xSqr(xCylinderRadius));
+
+    switch (INT_fn_xTrinomeResolution(xA, xB, xC, &xT1, &xT2))
+    {
+    case INT_C_xTwoSolutions:
+        *p_xTSegment = MTH_M_xMin(xT1, xT2);
+        if (!(MTH_M_bGreaterEqual(*p_xTSegment, MTH_C_ZERO) && MTH_M_bLessEqual(*p_xTSegment, MTH_C_ONE)))
+            return FALSE;
+        break;
+    case INT_C_xNoSolution:
+        return FALSE;
+    case INT_C_xOneSolution:
+        if (MTH_M_bGreaterEqual(xT1, MTH_C_ZERO) && MTH_M_bLessEqual(xT1, MTH_C_ONE))
+            *p_xTSegment = xT1;
+        else
+            return FALSE;
+        break;
+    default:
+        break;
+    }
+
+    MTH3D_M_vMulAddVector(p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1);
+
+    xTLine = MTH_M_xAdd(MTH_M_xMul(xK, *p_xTSegment), xL);
+    xTLine = MTH_M_xMul(xTLine, xM);
+
+    if (MTH_M_bGreaterEqual(xTLine, MTH_C_ZERO) && MTH_M_bLessEqual(xTLine, MTH_C_ONE))
+    {
+        MTH3D_M_vMulAddVector(p_stHitLine, xTLine, p_stVectAB, p_stVertexA);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 #pragma optimize("y", off)

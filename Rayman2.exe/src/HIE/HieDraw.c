@@ -88,6 +88,119 @@ struct tdstFogParams_
     MTH_tdxReal xInfinite;
 };
 
+static short HIE_pc_fn_sGetFrameTableCount(short *p_sTable);
+unsigned long HIE_pc_fn_ulGetFrameTableEntry(void *p_stTable, short sIndex);
+
+/* 0x0042af70 */
+void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
+                                      long _lDrawMask, void *_pFrameTable)
+{
+    float aVector[3];
+    float fDistance;
+    short sIndex;
+    short sCount;
+    int   iLast;
+    int   iIdx;
+    GLI_tdstCamera *pCamera;
+    void *hFrame;
+
+    FUN_0042a980(0, 0);
+    if (_hVS->xNbLodDefinitions != 1 ||
+        (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
+         GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
+    {
+        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector, GLI_g_p_stCurrentMatrix,
+                                _p_stCenter);
+        pCamera = ((GLI_tdstSpecificAttributesFor3D *)
+                   ((struct GLD_tdstViewportAttributes_ *)_hVpt)->p_vSpecificToXD)->p_stCam;
+        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector,
+                                &pCamera->stMatrix,
+                                (MTH3D_tdstVector *)aVector);
+        fDistance = MTH_M_xSqrt(aVector[2] * aVector[2] + aVector[0] * aVector[0] + aVector[1] * aVector[1]);
+        if (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
+            GLI_BIG_GLOBALS->p_stActiveFog->xInfinite <= fDistance)
+        {
+            return;
+        }
+        iLast = _hVS->xNbLodDefinitions - 1;
+        sIndex = 0;
+        if (0 < iLast) {
+            iIdx = 0;
+            do {
+                if (fDistance < _hVS->d_xThresholdsTable[iIdx + 1]) {
+                    break;
+                }
+                sIndex = sIndex + 1;
+                iIdx = (int)sIndex;
+            } while (iIdx < iLast);
+        }
+    }
+    else {
+        sIndex = 0;
+    }
+    if (_pFrameTable != NULL) {
+        sCount = HIE_pc_fn_sGetFrameTableCount((short *)_pFrameTable);
+        if (sIndex <= sCount) {
+            FUN_0042a980(HIE_pc_fn_ulGetFrameTableEntry(_pFrameTable, sIndex), 0);
+        }
+    }
+    hFrame = ((void **)(_hVS->d_p_stLodDefinitions))[sIndex];
+    if (hFrame != NULL) {
+        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hFrame,
+                                            _lDrawMask);
+    }
+}
+
+/* 0x0042b0c0 */
+void HIE_pc_fn_vRenderLODByRadius(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
+                                         float _fRadius, long _lDrawMask)
+{
+    float aVector[3];
+    float fDistance;
+    int   iLast;
+    int   iIdx;
+    GLI_tdstCamera *pCamera;
+    void *hFrame;
+
+    FUN_0042a980(0, 0);
+    if (_hVS->xNbLodDefinitions != 1 ||
+        (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
+         GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
+    {
+        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector, GLI_g_p_stCurrentMatrix,
+                                _p_stCenter);
+        pCamera = ((GLI_tdstSpecificAttributesFor3D *)
+                   ((struct GLD_tdstViewportAttributes_ *)_hVpt)->p_vSpecificToXD)->p_stCam;
+        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector,
+                                &pCamera->stMatrix,
+                                (MTH3D_tdstVector *)aVector);
+        fDistance = MTH_M_xSqrt(aVector[2] * aVector[2] + aVector[0] * aVector[0] + aVector[1] * aVector[1]);
+        if (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
+            GLI_BIG_GLOBALS->p_stActiveFog->xInfinite <= fDistance)
+        {
+            return;
+        }
+        iLast = _hVS->xNbLodDefinitions - 1;
+        iIdx = 0;
+        if (0 < iLast) {
+            do {
+                if (fDistance < _hVS->d_xThresholdsTable[iIdx + 1]) {
+                    break;
+                }
+                iIdx = iIdx + 1;
+            } while (iIdx < iLast);
+        }
+    }
+    else {
+        iIdx = 0;
+    }
+    hFrame = ((void **)(_hVS->d_p_stLodDefinitions))[iIdx];
+    if (hFrame != NULL) {
+        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hFrame,
+                                            _lDrawMask);
+    }
+}
+
 /* 0x0042b1d0 */
 void HIE_pc_fn_vRenderLODFrameAtDistance(void *_hVpt, GEO_tdstVisualSet *_hVS, float _xDistance,
                                                 long _lDrawMask)
@@ -513,116 +626,6 @@ zero_blend:
         }
     }
     return psDst;
-}
-
-/* 0x0042af70 */
-void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
-                                      long _lDrawMask, void *_pFrameTable)
-{
-    float aVector[3];
-    float fDistance;
-    short sIndex;
-    short sCount;
-    int   iLast;
-    int   iIdx;
-    GLI_tdstCamera *pCamera;
-    void *hFrame;
-
-    FUN_0042a980(0, 0);
-    if (_hVS->xNbLodDefinitions != 1 ||
-        (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
-         GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
-    {
-        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector, GLI_g_p_stCurrentMatrix,
-                                _p_stCenter);
-        pCamera = ((GLI_tdstSpecificAttributesFor3D *)
-                   ((struct GLD_tdstViewportAttributes_ *)_hVpt)->p_vSpecificToXD)->p_stCam;
-        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector,
-                                &pCamera->stMatrix,
-                                (MTH3D_tdstVector *)aVector);
-        fDistance = MTH_M_xSqrt(aVector[2] * aVector[2] + aVector[0] * aVector[0] + aVector[1] * aVector[1]);
-        if (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
-            GLI_BIG_GLOBALS->p_stActiveFog->xInfinite <= fDistance)
-        {
-            return;
-        }
-        iLast = _hVS->xNbLodDefinitions - 1;
-        sIndex = 0;
-        if (0 < iLast) {
-            iIdx = 0;
-            do {
-                if (fDistance < _hVS->d_xThresholdsTable[iIdx + 1]) {
-                    break;
-                }
-                sIndex = sIndex + 1;
-                iIdx = (int)sIndex;
-            } while (iIdx < iLast);
-        }
-    }
-    else {
-        sIndex = 0;
-    }
-    if (_pFrameTable != NULL) {
-        sCount = HIE_pc_fn_sGetFrameTableCount((short *)_pFrameTable);
-        if (sIndex <= sCount) {
-            FUN_0042a980(HIE_pc_fn_ulGetFrameTableEntry(_pFrameTable, sIndex), 0);
-        }
-    }
-    hFrame = ((void **)(_hVS->d_p_stLodDefinitions))[sIndex];
-    if (hFrame != NULL) {
-        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hFrame,
-                                            _lDrawMask);
-    }
-}
-
-/* 0x0042b0c0 */
-void HIE_pc_fn_vRenderLODByRadius(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
-                                         float _fRadius, long _lDrawMask)
-{
-    float aVector[3];
-    float fDistance;
-    int   iLast;
-    int   iIdx;
-    GLI_tdstCamera *pCamera;
-    void *hFrame;
-
-    FUN_0042a980(0, 0);
-    if (_hVS->xNbLodDefinitions != 1 ||
-        (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
-         GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
-    {
-        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector, GLI_g_p_stCurrentMatrix,
-                                _p_stCenter);
-        pCamera = ((GLI_tdstSpecificAttributesFor3D *)
-                   ((struct GLD_tdstViewportAttributes_ *)_hVpt)->p_vSpecificToXD)->p_stCam;
-        POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector,
-                                &pCamera->stMatrix,
-                                (MTH3D_tdstVector *)aVector);
-        fDistance = MTH_M_xSqrt(aVector[2] * aVector[2] + aVector[0] * aVector[0] + aVector[1] * aVector[1]);
-        if (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
-            GLI_BIG_GLOBALS->p_stActiveFog->xInfinite <= fDistance)
-        {
-            return;
-        }
-        iLast = _hVS->xNbLodDefinitions - 1;
-        iIdx = 0;
-        if (0 < iLast) {
-            do {
-                if (fDistance < _hVS->d_xThresholdsTable[iIdx + 1]) {
-                    break;
-                }
-                iIdx = iIdx + 1;
-            } while (iIdx < iLast);
-        }
-    }
-    else {
-        iIdx = 0;
-    }
-    hFrame = ((void **)(_hVS->d_p_stLodDefinitions))[iIdx];
-    if (hFrame != NULL) {
-        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hFrame,
-                                            _lDrawMask);
-    }
 }
 
 void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,

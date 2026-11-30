@@ -22,6 +22,23 @@ void __cdecl fnRandomPad(void)
     AI_PAD_lCurXValue = (long)((double)AI_PAD_lCurXValue * xFactor);
     AI_PAD_lCurYValue = (long)((double)AI_PAD_lCurYValue * xFactor);
 }
+#include "IPT/IPT.h"
+#include "GAM/GAM_types.h"
+void __cdecl GAM_pc_fn_vTakeSnapShot(void);
+
+/* 0x00413860 */
+void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
+{
+
+    unsigned char bSnapShot = ((unsigned char)IPT_fn_bIsJustValidated(IPT_g_hEngineMonitoredEntry) == IPT_C_TRUE);
+
+    if (bSnapShot)
+    {
+        fn_vSaveEngineClock();
+        GAM_pc_fn_vTakeSnapShot();
+        fn_vLoadEngineClock();
+    }
+}
 #include "GAM/GAM_types.h"
 #include "GAM/STRUCTUR/Engmode.h"
 void __cdecl IPT_fn_vReadInput(void);

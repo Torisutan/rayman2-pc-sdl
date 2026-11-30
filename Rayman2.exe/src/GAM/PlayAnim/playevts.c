@@ -432,6 +432,41 @@ unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent *_p_stEvent)
 {
     return _p_stEvent->p_stfEventInTBL->ucPeriod;
 }
+#include "GLI/GLD.h"
+#include "FIL/File.h"
+#include "GLD/GLD_Pub.h"
+#define IPT_pc_ulEngineViewportWidth \
+    (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)
+#define IPT_pc_ulEngineViewportHeight \
+    (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwHeight)
+
+/* 0x004A71A0 */
+static long GAM_pc_g_lSnapShotCounter;
+
+/* 0x0041B110 */
+void __cdecl GAM_pc_fn_vTakeSnapShot(void)
+{
+    unsigned long  ulWidth;
+    unsigned long  ulHeight;
+    unsigned char *p_ucBuffer;
+    char           szFileName[260];
+
+    ulWidth    = IPT_pc_ulEngineViewportWidth;
+    ulHeight   = IPT_pc_ulEngineViewportHeight;
+    p_ucBuffer = (unsigned char *)malloc(ulHeight * ulWidth * 3);
+    if (p_ucBuffer != NULL)
+    {
+        GLD_vGetFrontBufferIn24BitsAA(GAM_g_stEngineStructure.hGLDDevice,
+                                      GAM_g_stEngineStructure.hGLDViewport,
+                                      ulWidth, ulHeight, p_ucBuffer);
+        do
+        {
+            sprintf(szFileName, "SnapShot\\Snap%04d.bmp", (int)GAM_pc_g_lSnapShotCounter++);
+        } while (FIL_fn_bIsFileExist(szFileName));
+        FIL_fn_vSaveBMPInFile(szFileName, (int)p_ucBuffer, ulWidth, ulHeight, 3, 3);
+        free(p_ucBuffer);
+    }
+}
 
 static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
 {

@@ -226,26 +226,6 @@ void __cdecl CAM_fn_vCameraManagement(void)
     }
 }
 
-/* 0x00414080 */
-void __cdecl CAM_fn_vSetCineinfoCurrentFromInit(struct tdstCineinfo_ *hCineinfo)
-{
-    unsigned long *pulSrc = (unsigned long *)hCineinfo->hInit;
-    unsigned long *pulDst = (unsigned long *)hCineinfo->hCurrent;
-    memcpy(pulDst, pulSrc, 0x1f * 4);
-    hCineinfo->ucVolIAFlags |= C_VolIAFlags_InitJustCopiedInCurrent;
-}
-
-/* 0x004140A0 */
-void __cdecl CAM_fn_vSetCineinfoWorkFromCurrent(struct tdstCineinfo_ *hCineinfo)
-{
-    if ((hCineinfo->ucVolIAFlags & C_VolIAFlags_CurrentAlreadyCopiedInWork) == 0) {
-        unsigned long *pulSrc = (unsigned long *)hCineinfo->hCurrent;
-        unsigned long *pulDst = (unsigned long *)hCineinfo->hWork;
-        hCineinfo->ucVolIAFlags |= C_VolIAFlags_CurrentAlreadyCopiedInWork;
-        memcpy(pulDst, pulSrc, 0x1f * 4);
-    }
-}
-
 void __cdecl CAM_vDisplayInfo(void)
 {
 }

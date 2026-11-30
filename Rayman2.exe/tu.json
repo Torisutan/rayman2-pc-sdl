@@ -61,11 +61,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/GAM_init.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GAM/ObjType.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -248,6 +243,11 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GAM/GAM_engine.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/GEO/GeoMem.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -406,11 +406,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/Path.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GLI/texture_mipmap.c",
    "flags": [
     "G6"
@@ -424,9 +419,7 @@
   },
   {
    "src": "src/IPT/IPT_Main.c",
-   "flags": [
-    "none"
-   ],
+   "flags": [],
    "toolchain": "vc5sp3"
   },
   {
@@ -473,11 +466,6 @@
   },
   {
    "src": "src/MEC/MECTools.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GAM/GAM_engine.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -765,11 +753,6 @@
   },
   {
    "src": "src/TMR/U_timer.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GLI/CdFileLoader.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -1074,6 +1057,11 @@
   },
   {
    "src": "src/GAM/GAM_globals.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GAM/GAM_init.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },

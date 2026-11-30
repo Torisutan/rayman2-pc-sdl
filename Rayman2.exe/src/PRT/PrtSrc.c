@@ -39,3 +39,10 @@ ACP_tdxIndex PRT_fn_xComputeNbParticlesToInject ( PRT_tdstParticlesSource *_p_st
 		return (ACP_tdxIndex) RND_fn_lGetLongRandomValue ( 0, _p_stParticlesSource->xNbMin, _p_stParticlesSource->xNbMax );
 	return 0;
 }
+#include "GAM/GAM_globals.h"
+
+/* 0x004468d0 */
+void __cdecl GAM_pc_fn_vSetParticuleRate(float xRate)
+{
+    GAM_pc_g_xParticuleRate = xRate;
+}

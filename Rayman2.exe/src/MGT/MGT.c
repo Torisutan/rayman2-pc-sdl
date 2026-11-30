@@ -66,6 +66,35 @@ ACP_tdxBool fn_bMSMagnetIsNearFarModified(MS_tdxHandleToMSMagnet h_MSMagnet);
 void fn_vMSMagnetSetPositionModification(MS_tdxHandleToMSMagnet h_MSMagnet,ACP_tdxBool _bModified);
 
 void __cdecl MGT_pc_fn_vUpdateMagnetTarget(int iMagnet, MS_tdxHandleToMSMagnet p_stTarget, int iSlot);
+void __cdecl MGT_fn_vLastDesInitMagnet(void)
+{
+    short sIdx;
+    MGT_tdstModifiedObject **pp_stObj;
+    int iSlot;
+    int iRemain;
+
+    sIdx = 0;
+    pp_stObj = g_aModifiedObjects;
+    if (0 < g_lNbPendingMagnets) {
+        do {
+            if (*pp_stObj != (MGT_tdstModifiedObject *)0) {
+                iSlot = 0;
+                iRemain = MGT_MAX_NUMBEROF_MAGNETS;
+                do {
+                    if ((*pp_stObj)->aDEF_hMagnet[iSlot] != (MGT_tdstMagnetModification *)0)
+                        MGT_pc_fn_vDestroyMagnetModification((*pp_stObj)->aDEF_hMagnet[iSlot]);
+                    iSlot = iSlot + 1;
+                    iRemain = iRemain - 1;
+                } while (iRemain != 0);
+                MGT_pc_fn_vDestroyModifiedObject(sIdx);
+            }
+            sIdx = (short)(sIdx + 1);
+            pp_stObj = pp_stObj + 1;
+        } while (sIdx < g_lNbPendingMagnets);
+    }
+    g_lNbPendingMagnets = 0;
+    MGT_pc_fn_vReleaseActiveMagnetsClearMods();
+}
 
 /* 0x00440B50 */
 void __cdecl MGT_fn_vAddObjectToMagnetList(struct HIE_tdstSuperObject *p_stObject)

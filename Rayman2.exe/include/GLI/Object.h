@@ -2,6 +2,7 @@
 
 #include "GLI/GLI_globals.h"
 #include "MTH/MTH3D.h"
+#include "GLD/GLD_Pub.h"
 
 /* 0x0042A990 */
 void __cdecl GLI_xSendObjectElement(
@@ -13,7 +14,7 @@ unsigned char __cdecl GLI_vDrawWorldSprite(
     void                              *hMaterial,
     MTH_tdxReal                        xScaleX,
     MTH_tdxReal                        xScaleY,
-    struct GLD_tdstViewportAttributes *p_stViewport,
+    GLD_tdstViewportAttributes        *p_stViewport,
     unsigned long                      ulAnimTime);
 
 /* 0x0042AAE0 */
@@ -28,7 +29,7 @@ void __cdecl GLI_vDoMaterialSelection(
 
 /* 0x00429670 */
 void __cdecl GLI_vDraw2DSpriteWithPercent(
-    struct GLD_tdstViewportAttributes *p_stViewport,
+    GLD_tdstViewportAttributes        *p_stViewport,
     MTH_tdxReal                        XMin,
     MTH_tdxReal                        YMin,
     MTH_tdxReal                        XMax,

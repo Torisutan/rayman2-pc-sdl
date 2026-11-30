@@ -220,6 +220,32 @@ extern int   (__cdecl *_imp__fclose)(FILE *pFile);
 
 unsigned long GAM_pc_g_ulMainThreadId;   /* 0x004A6A94 */
 #endif /* USE_SDL */
+#define GAM_pc_g_ucErmChannelIdA g_ucErmModuleId
+#define GAM_pc_g_ucErmChannelIdB GAM_pc_gs_ucErmChannelIdB
+extern void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel);
+extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
+/* 0x0049F01C */
+static unsigned char GAM_pc_gs_ucErmChannelIdB = 0xFF;
+
+void fn_vInitEngineWhenInitApplication(void)
+{
+
+    if (GAM_pc_g_ucErmChannelIdA == 0xFF)
+        GAM_pc_g_ucErmChannelIdA = Erm_fn_ucInitErrMsg();
+    if (MMG_g_ucErmChannelId == 0xFF)
+        MMG_g_ucErmChannelId = Erm_fn_ucInitErrMsg();
+
+    /* 0x004433c0 */
+    Mmg_fn_vFirstInitMmgModule(10);
+
+    /* 0x0042daa0 */
+    GMT_fn_vInitFor3DOS();
+
+    if (GAM_pc_g_ucErmChannelIdB == 0xFF)
+        GAM_pc_g_ucErmChannelIdB = Erm_fn_ucInitErrMsg();
+
+    FUN_00403690();
+}
 void FUN_00401050(void)
 {
 

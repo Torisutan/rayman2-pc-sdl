@@ -58,6 +58,89 @@ extern void __cdecl CAM_fn_vForceCameraTgt(HIE_tdstSuperObject *hCamera, void *p
 extern void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *p_vValue, unsigned short eFlags);
 extern void __cdecl fn_vInitObjectsWhenPlayerChangeSector(long lUnused, void *p_pFirst, void *p_pSecond);
 extern void __cdecl GAM_pc_fn_vStopMatchingSounds(long lKey, void *p_pObject);
+#include "FIL/File.h"
+
+/* 0x45fe70 */
+static const char GAM_INIT_szGlobFmt[]      = "%s/*";
+
+static const char GAM_INIT_szGlobFmtDrive[] = "%c\\\\%s/*";
+
+static const char GAM_INIT_szPathFmt[]      = "%s/%s/%s.%s";
+
+static const char GAM_INIT_szPathFmtDrive[] = "%c\\\\%s/%s/%s.%s";
+
+static const char GAM_INIT_szDscExt[]       = "dsc";
+
+void GAM_fn_vCreateListOfLevel(void)
+{
+    char  szPath[260];
+    int  *pList;
+    int  *pCur;
+    int  *pNext;
+    char *szName;
+
+    sprintf(szPath, GAM_INIT_szGlobFmt, FUN_00492770());
+    pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
+    GAM_g_stEngineStructure.hLevelNameList = pList;
+
+    if (pList[2] != 0)
+    {
+        pCur  = (int *)pList[0];
+        pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
+        while (pCur != (int *)0)
+        {
+            szName = (char *)pCur[3];
+            sprintf(szPath, GAM_INIT_szPathFmt,
+                    FUN_00492770(), szName, szName, (char *)GAM_INIT_szDscExt);
+            if (FIL_fn_bIsFileExist(szPath) == 0)
+                FIL_fn_vDestroyOnElementInFileNameList(
+                    (struct FIL_tdstFileNameListElement_ *)pCur);
+            pCur  = pNext;
+            pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
+        }
+    }
+    else
+    {
+
+        sprintf(szPath, GAM_INIT_szGlobFmtDrive,
+                g_cCDROM, FUN_00492770());
+        pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
+        GAM_g_stEngineStructure.hLevelNameList = pList;
+        pCur  = (int *)pList[0];
+        pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
+        while (pCur != (int *)0)
+        {
+            szName = (char *)pCur[3];
+            sprintf(szPath, GAM_INIT_szPathFmtDrive,
+                    g_cCDROM, FUN_00492770(), szName, szName,
+                    (char *)GAM_INIT_szDscExt);
+            if (FIL_fn_bIsFileExist(szPath) == 0)
+                FIL_fn_vDestroyOnElementInFileNameList(
+                    (struct FIL_tdstFileNameListElement_ *)pCur);
+            pCur  = pNext;
+            pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
+        }
+    }
+
+    GAM_g_stEngineStructure.lSubMapNumber = 0xff00ff;
+}
+void __cdecl FUN_0044f500(unsigned char ucValue);
+void __cdecl FUN_0044f4d0(unsigned char ucValue);
+
+/* 0x00404ba0 */
+void FUN_00404ba0(void)
+{
+    char szData[8];
+    /* 0x404BA3 */
+    szData[0] = 'D';
+    szData[1] = 'a';
+    szData[3] = 'a';
+    szData[4] = '\0';
+    szData[2] = 't';
+    FIL_pc_fn_vSetDataDir(szData);
+    FUN_0044f500(1);
+    FUN_0044f4d0(1);
+}
 
 void fn_vChangeEngineMode(GAM_tdeEngineMode ucMode)
 {

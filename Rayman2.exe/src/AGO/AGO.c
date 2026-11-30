@@ -60,6 +60,232 @@ float AGO_g_xZValueForSprite = 1.0f;
 #define AGO_C_xZOverlay       1.0f
 #define AGO_C_fSecondsPerTick 0.001f  /* 0x0049C9E0 */
 
+extern float gs_fCoefOfMultiplicationForAnimatedTexture;
+
+static const unsigned long
+  AGO_C_xR7_bits=0x40E00000u, AGO_C_xRandN_bits=0x38000100u, AGO_C_x3_5_bits=0x40600000u,
+  AGO_C_x3_bits=0x40400000u, AGO_C_x1_5_bits=0x3FC00000u, AGO_C_xN1_bits=0xBF800000u,
+  AGO_C_x0_5_bits=0x3F000000u, AGO_C_x0_005_bits=0x3BA3D70Au, AGO_C_x0_1_bits=0x3DCCCCCDu,
+  AGO_C_x0_05_bits=0x3D4CCCCDu, AGO_C_xN5_bits=0xC0A00000u, AGO_C_xInv9_bits=0x3DE38E39u,
+  AGO_C_xN0_5_bits=0xBF000000u;
+
+typedef int AGO_AGO_vCreatePart_knob0, AGO_AGO_vCreatePart_knob1, AGO_AGO_vCreatePart_knob2,
+	AGO_AGO_vCreatePart_knob3, AGO_AGO_vCreatePart_knob4, AGO_AGO_vCreatePart_knob5,
+	AGO_AGO_vCreatePart_knob6;
+/* 0x004A4074 */
+static int AGO_g_MustReinitStaticVars_storage = 1;
+#define AGO_g_MustReinitStaticVars (AGO_g_MustReinitStaticVars_storage)
+static const unsigned long AGO_C_x6_bits = 0x40C00000u;
+
+/* 0x0042A360 */
+extern float __cdecl GLI_fn_xGetGlobalAlpha(void);
+
+/* 0x00461120 */
+static const float AGO_k_f0 = 0.0f;
+static const float AGO_k_f0_001 = 0.00100000005f;
+static const float AGO_k_f7 = 7.0f;
+static const float AGO_k_f3_05185em05 = 3.05185094e-05f;
+static const float AGO_k_f3_5 = 3.5f;
+static const float AGO_k_f3 = 3.0f;
+static const float AGO_k_f1_5 = 1.5f;
+static const float AGO_k_fMinus1 = -1.0f;
+static const float AGO_k_f0_5 = 0.5f;
+static const float AGO_k_f0_1 = 0.100000001f;
+static const float AGO_k_f0_05_a = 0.0500000007f;
+static const float AGO_k_fMinus0_5 = -0.5f;
+static const float AGO_k_f100 = 100.0f;
+static const float AGO_k_f0_01 = 0.00999999978f;
+static const float AGO_k_f1 = 1.0f;
+static const float AGO_k_f6 = 6.0f;
+static const float AGO_k_f255 = 255.0f;
+static const float AGO_k_f39_24 = 39.2400017f;
+static const float AGO_k_f6_5 = 6.5f;
+static const float AGO_k_f8 = 8.0f;
+static const float AGO_k_fMinus1_6 = -1.60000002f;
+static const float AGO_k_f0_25 = 0.25f;
+static const float AGO_k_f1_51 = 1.50999999f;
+static const float AGO_k_f1_1 = 1.10000002f;
+static const float AGO_k_f1_01 = 1.00999999f;
+static const float AGO_k_f0_9 = 0.899999976f;
+static const float AGO_k_f0_98 = 0.980000019f;
+static const float AGO_k_fMinus6_5 = -6.5f;
+static const float AGO_k_fMinus0_2 = -0.200000003f;
+static const float AGO_k_f0_707 = 0.707000017f;
+static const float AGO_k_f4_5 = 4.5f;
+static const float AGO_k_f1_3 = 1.29999995f;
+static const float AGO_k_f3_7 = 3.70000005f;
+static const float AGO_k_f9_5 = 9.5f;
+static const float AGO_k_fMinus3_5 = -3.5f;
+static const float AGO_k_fMinus5_3 = -5.30000019f;
+static const float AGO_k_fMinus20_5 = -20.5f;
+static const float AGO_k_fMinus60 = -60.0f;
+static const float AGO_k_f16_5 = 16.5f;
+static const float AGO_k_f5 = 5.0f;
+static const float AGO_k_fMinus61_5 = -61.5f;
+static const float AGO_k_f10 = 10.0f;
+static const float AGO_k_f60 = 60.0f;
+static const float AGO_k_f0_4_a = 0.400000036f;
+static const float AGO_k_f160 = 160.0f;
+static const float AGO_k_f260 = 260.0f;
+static const float AGO_k_f350 = 350.0f;
+static const float AGO_k_f850 = 850.0f;
+static const float AGO_k_f2500 = 2500.0f;
+static const float AGO_k_fMinus350 = -350.0f;
+static const float AGO_k_fMinus100 = -100.0f;
+static const float AGO_k_f155 = 155.0f;
+static const float AGO_k_fMinus0_6 = -0.600000024f;
+static const float AGO_k_fMinus0_7 = -0.699999988f;
+static const float AGO_k_fMinus0_8 = -0.800000012f;
+static const float AGO_k_f0_56 = 0.560000002f;
+static const float AGO_k_fMinus0_53 = -0.529999971f;
+static const float AGO_k_fMinus1_5 = -1.5f;
+static const float AGO_k_fMinus0_98 = -0.980000019f;
+static const float AGO_k_f0_23 = 0.230000004f;
+static const float AGO_k_f0_16 = 0.159999996f;
+static const float AGO_k_f0_13 = 0.129999995f;
+static const float AGO_k_fMinus0_29 = -0.289999992f;
+static const float AGO_k_fMinus0_63 = -0.629999995f;
+static const float AGO_k_f0_4_b = 0.400000006f;
+static const float AGO_k_f0_0004 = 0.00039999999f;
+static const float AGO_k_fMinus0_4 = -0.400000006f;
+static const float AGO_k_f0_6 = 0.600000024f;
+static const float AGO_k_fMinus0_05 = -0.0500000007f;
+static const float AGO_k_f0_8 = 0.800000012f;
+static const float AGO_k_f4 = 4.0f;
+static const float AGO_k_fMinus4 = -4.0f;
+static const float AGO_k_fMinus0_3 = -0.300000012f;
+static const float AGO_k_f0_2 = 0.200000003f;
+static const float AGO_k_f0_05_b = 0.0499999821f;
+static const float AGO_k_fMinus2 = -2.0f;
+static const float AGO_k_f0_02 = 0.0200000014f;
+static const float AGO_k_fMinus0_03 = -0.0299999993f;
+static const float AGO_k_f2 = 2.0f;
+static const float AGO_k_f0_09 = 0.0900000036f;
+static const float AGO_k_fMinus0_01 = -0.00999999978f;
+static const float AGO_k_f12_56 = 12.5600004f;
+static const float AGO_k_f6_28 = 6.28000021f;
+static const float AGO_k_f2_8 = 2.79999995f;
+static const float AGO_k_f1_7 = 1.70000005f;
+static const float AGO_k_f0_7 = 0.699999988f;
+static const float AGO_k_f0_3_a = 0.300000012f;
+static const float AGO_k_fMinus6_12346 = -6.123456f;
+static const float AGO_k_f0_05_c = 0.0500000045f;
+static const float AGO_k_fMinus0_1 = -0.100000001f;
+static const float AGO_k_fMinus8 = -8.0f;
+static const float AGO_k_fMinus2_5 = -2.5f;
+static const float AGO_k_f0_15 = 0.150000006f;
+static const float AGO_k_fMinus0_13 = -0.129999995f;
+static const float AGO_k_f300 = 300.0f;
+static const float AGO_k_f6_2 = 6.19999981f;
+static const float AGO_k_fMinus0_19 = -0.189999998f;
+static const float AGO_k_f0_08 = 0.0799999982f;
+static const float AGO_k_fMinus0_02 = -0.0199999996f;
+static const float AGO_k_f3_2 = 3.20000005f;
+static const float AGO_k_f0_3_b = 0.299999982f;
+static const float AGO_k_fMinus0_35 = -0.349999994f;
+static const float AGO_k_f9 = 9.0f;
+static const float AGO_k_f4_2 = 4.19999981f;
+static const float AGO_k_f0_07 = 0.0699999928f;
+static const float AGO_k_f0_57735 = 0.577350259f;
+static const float AGO_k_fMinus6_9 = -6.9000001f;
+static const float AGO_k_fMinus3_1564 = -3.15639997f;
+static const float AGO_k_f16 = 16.0f;
+/* 0x00463390 */
+static const float AGO_k_f0_07_b = 0.07f;
+static const float AGO_k_fMinus0_12 = -0.12f;   /* 0x49CB90 */
+static const float AGO_k_f1_0999999 = 1.0999999f;
+static const float AGO_k_f1_25 = 1.25f;
+
+void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul);
+
+typedef int AGO_AGO_vProcessPart_knob0, AGO_AGO_vProcessPart_knob1, AGO_AGO_vProcessPart_knob2,
+	AGO_AGO_vProcessPart_knob3, AGO_AGO_vProcessPart_knob4;
+/* 0x00429890 */
+extern unsigned char __cdecl GLI_vDrawWorldSprite(void *pPosition, void *hMaterial,
+                                                  float xScaleX, float xScaleY,
+                                                  void *p_stViewport, unsigned long ulAnimTime);
+
+void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *EmptyMat, void *FullMat);
+void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat);
+void CreateType72AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
+                     void *hVisualMaterial, MTH_tdxReal parameter);
+void CreateType83AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
+                     void *hVisualMaterial, MTH_tdxReal parameter);
+void CreateType104AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
+                      void *hVisualMaterial, MTH_tdxReal parameter);
+void CreateType158AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
+                      void *hVisualMaterial, MTH_tdxReal parameter);
+void AGO_vAddLogoPart(MTH_tdxReal parameter, void *hVisualMaterial);
+void AGO_vActivateLogoDisplay(MTH3D_tdstVector *pPosition, MTH3D_tdstVector *pDirection, MTH_tdxReal parameter);
+
+void AGO_vAddParticleContd(unsigned long PartType, MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
+
+struct GLD_tdstViewportAttributes_
+{
+    unsigned long dwInitialHeight;
+    unsigned long dwInitialWidth;
+    unsigned long dwHeight;
+    unsigned long dwWidth;
+    unsigned long dwTopInPix;
+    unsigned long dwBottomInPix;
+    unsigned long dwLeftInPix;
+    unsigned long dwRightInPix;
+    unsigned long dwTopInPixForClip;
+    unsigned long dwBottomInPixForClip;
+    unsigned long dwLeftInPixForClip;
+    unsigned long dwRightInPixForClip;
+    unsigned long dwWidthInPercent;
+    unsigned long dwHeightInPercent;
+    unsigned long dwClipTopInPix;
+    unsigned long dwClipBottomInPix;
+    unsigned long dwClipLeftInPix;
+    unsigned long dwClipRightInPix;
+    unsigned long dwClipTopInPercent;
+    unsigned long dwClipBottomInPercent;
+    unsigned long dwClipLeftInPercent;
+    unsigned long dwClipRightInPercent;
+    int           iOffsetPosX;
+    int           iOffsetPosY;
+    char         *p_cVirtualScreen;
+    long          lPitch;
+    void         *p_vSpecificToXD;
+    short         hDevice;
+    short         hViewport;
+};
+void *AGO_g_LogoMaterials[6 * 3];   /* 0x004E1020 */
+
+void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt);
+
+extern unsigned char GLI_g_aForcedAAAColor_ADDR[3];
+extern unsigned char g_GLI_bForceAAAColor;
+extern void *__cdecl GLI_pGetVisualMaterialForLetter(int c);
+
+void __cdecl JFFTXT_vGetStringExtents(AGO_JFFTXT *p, MTH3D_tdstVector *x1, MTH3D_tdstVector *x2);
+void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, AGO_JFFTXT *p);
+
+void __cdecl InitGauges(void);
+void __cdecl InitIcones(void);
+void __cdecl JFFTXT_vInit(void);
+void AGO_vTrianglesInit(void);
+
+void __cdecl AGO_vInit(void)
+{
+    AGO_g_ulNumberOfAgos       = 0;   /* 0x4B9AD0 */
+    AGO_g_bUsingMapMondeAGOs   = 0;   /* 0x4B9AE0 */
+    AGO_g_ffLastFrameTime      = 0;   /* 0x4B9B00 */
+    AGO_g_NumberOfZeldaAgos    = 0;   /* 0x4B9B08 */
+    AGO_g_MustReinitStaticVars = 1;   /* 0x4A4074 */
+    AGO_g_PloufMaterial        = 0;   /* 0x4B9AD8 */
+    AGO_g_Timer7               = 0;   /* 0x4B9B0C */
+    AGO_g_SplashFlag           = 0;   /* 0x4B9AF8 */
+    AGO_g_xLogoTransparency    = 0;   /* 0x4B9B10 */
+
+    InitGauges();
+    InitIcones();
+    JFFTXT_vInit();
+    AGO_vTrianglesInit();
+}
+
 /* 0x0045FFF0 */
 MTH_tdxReal AGO_fGetTimeInSeconds(void)
 {
@@ -67,49 +293,7 @@ MTH_tdxReal AGO_fGetTimeInSeconds(void)
 }
 
 AGO_Part AGO_g_AGO[AGO_MAX_NUMBER_OF_AGOS + 1];   /* 0x004E5800 */
-
-extern float gs_fCoefOfMultiplicationForAnimatedTexture;
 #define AGO_g_ulVBLTime         (gs_fCoefOfMultiplicationForAnimatedTexture)
-
-/* 0x004656E0 */
-void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVector *p_stV1, MTH3D_tdstVector *p_stV2)
-{
-	MTH3D_tdstVector stV1, stV2, stV3;
-	MTH_tdxReal xNorm1, xNorm2, xNorm3;
-
-	stV1.xX = (-(p_stDirection->xY)); stV1.xY = p_stDirection->xX; stV1.xZ = MTH_C_ZERO;
-	stV2.xX = (-(p_stDirection->xZ)); stV2.xY = MTH_C_ZERO; stV2.xZ = p_stDirection->xX;
-	stV3.xX = MTH_C_ZERO; stV3.xY = (-(p_stDirection->xZ)); stV3.xZ = p_stDirection->xY;
-
-	xNorm1 = MTH3D_M_xSqrVector(&stV1);
-	xNorm2 = MTH3D_M_xSqrVector(&stV2);
-	xNorm3 = MTH3D_M_xSqrVector(&stV3);
-
-	if (MTH_M_bGreater(xNorm3, xNorm1))
-	{
-		stV1.xX = stV3.xX;
-		stV1.xY = stV3.xY;
-		stV1.xZ = stV3.xZ;
-		xNorm1 = xNorm3;
-	}
-	if (MTH_M_bGreater(xNorm2, xNorm1))
-	{
-		stV1.xX = stV2.xX;
-		stV1.xY = stV2.xY;
-		stV1.xZ = stV2.xZ;
-		xNorm1 = xNorm2;
-	}
-
-	MTH3D_M_vNormalizeVector(&stV1, &stV1);
-
-	p_stV2->xX = MTH_M_xMulSubMul(p_stDirection->xY, stV1.xZ, p_stDirection->xZ, stV1.xY);
-	p_stV2->xY = MTH_M_xMulSubMul(p_stDirection->xZ, stV1.xX, p_stDirection->xX, stV1.xZ);
-	p_stV2->xZ = MTH_M_xMulSubMul(p_stDirection->xX, stV1.xY, p_stDirection->xY, stV1.xX);
-
-	p_stV1->xX = stV1.xX;
-	p_stV1->xY = stV1.xY;
-	p_stV1->xZ = stV1.xZ;
-}
 
 /* 0x00460020 */
 long AGO_ulGetElderOne(void)
@@ -152,13 +336,6 @@ long AGO_ulGetElderOne(void)
     }
     return ulOldestIndex;
 }
-
-static const unsigned long
-  AGO_C_xR7_bits=0x40E00000u, AGO_C_xRandN_bits=0x38000100u, AGO_C_x3_5_bits=0x40600000u,
-  AGO_C_x3_bits=0x40400000u, AGO_C_x1_5_bits=0x3FC00000u, AGO_C_xN1_bits=0xBF800000u,
-  AGO_C_x0_5_bits=0x3F000000u, AGO_C_x0_005_bits=0x3BA3D70Au, AGO_C_x0_1_bits=0x3DCCCCCDu,
-  AGO_C_x0_05_bits=0x3D4CCCCDu, AGO_C_xN5_bits=0xC0A00000u, AGO_C_xInv9_bits=0x3DE38E39u,
-  AGO_C_xN0_5_bits=0xBF000000u;
 #define AGO_C_xR7     (*(const float *)&AGO_C_xR7_bits)
 #define AGO_C_xRandN  (*(const float *)&AGO_C_xRandN_bits)
 #define AGO_C_x3_5    (*(const float *)&AGO_C_x3_5_bits)
@@ -173,9 +350,12 @@ static const unsigned long
 #define AGO_C_xInv9   (*(const float *)&AGO_C_xInv9_bits)
 #define AGO_C_xN0_5   (*(const float *)&AGO_C_xN0_5_bits)
 
+void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVector *p_stV1, MTH3D_tdstVector *p_stV2);
+
 typedef int AGO_AGO_vCreatePart_knob0, AGO_AGO_vCreatePart_knob1, AGO_AGO_vCreatePart_knob2,
 	AGO_AGO_vCreatePart_knob3, AGO_AGO_vCreatePart_knob4, AGO_AGO_vCreatePart_knob5,
-	AGO_AGO_vCreatePart_knob6;
+	AGO_AGO_vCreatePart_knob6, AGO_AGO_vCreatePart_knob7, AGO_AGO_vCreatePart_knob8,
+	AGO_AGO_vCreatePart_knob9;
 AGO_Part *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPosition,
                           MTH3D_tdstVector *pDirection, MTH_tdxReal TimeLimit,
                           MTH_tdxReal fScaleX, MTH_tdxReal fScaleY,
@@ -318,15 +498,57 @@ void AGO_pc_vRemoveMustDieParts(void)
     AGO_g_ulNumberOfAgos -= iRemoved;
 }
 
-#define AGO_g_bInGameMenu          (*(char *)&GAM_g_bInGameMenu)  /* 0x004B9BC8 */
-/* 0x004A4074 */
-static int AGO_g_MustReinitStaticVars_storage = 1;
-#define AGO_g_MustReinitStaticVars (AGO_g_MustReinitStaticVars_storage)
-static const unsigned long AGO_C_x6_bits = 0x40C00000u;
-#define AGO_C_x6                   (*(const float *)&AGO_C_x6_bits)
+typedef int AGO_AGO_vProcessPart_knob0, AGO_AGO_vProcessPart_knob1, AGO_AGO_vProcessPart_knob2,
+	AGO_AGO_vProcessPart_knob3, AGO_AGO_vProcessPart_knob4, AGO_AGO_vProcessPart_knob5,
+	AGO_AGO_vProcessPart_knob6, AGO_AGO_vProcessPart_knob7, AGO_AGO_vProcessPart_knob8,
+	AGO_AGO_vProcessPart_knob9;
+/* 0x4E1068 */
+typedef int AGO_AGO_vDisplayPart_knob0, AGO_AGO_vDisplayPart_knob1, AGO_AGO_vDisplayPart_knob2,
+	AGO_AGO_vDisplayPart_knob3, AGO_AGO_vDisplayPart_knob4;
 
-/* 0x0042A360 */
-extern float __cdecl GLI_fn_xGetGlobalAlpha(void);
+void __cdecl InitGauges(void)
+{
+    int i;
+    for (i = 0; i < MAX_GAUGES; i++)
+    {
+        AGO_g_TheGauges[i].Transparency = 0;
+        AGO_g_TheGauges[i].Position     = 0;
+    }
+}
+
+/* 0x00460530 */
+void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num,
+                      void *EmptyMat, void *FullMat)
+{
+    long lIdx;
+
+    lIdx = (long)Num;
+    AGO_g_TheGauges[lIdx].Coords[0] = V1[0];
+    AGO_g_TheGauges[lIdx].Coords[1] = V1[1];
+    AGO_g_TheGauges[lIdx].Coords[2] = V2[0];
+    AGO_g_TheGauges[lIdx].Coords[3] = V2[1];
+    AGO_g_TheGauges[lIdx].EmptyMaterial = EmptyMat;
+    AGO_g_TheGauges[lIdx].FullMaterial = FullMat;
+    AGO_g_TheGauges[lIdx].Position = V1[2];
+    AGO_g_TheGauges[lIdx].Transparency = (long)V2[2];
+}
+
+/* 0x004605A0 */
+void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat)
+{
+    long lIdx;
+
+    lIdx = (long)Num;
+    AGO_g_TheIcones[lIdx].Coords[0] = V1[0];
+    AGO_g_TheIcones[lIdx].Coords[1] = V1[1];
+    AGO_g_TheIcones[lIdx].Coords[2] = V2[0];
+    AGO_g_TheIcones[lIdx].Coords[3] = V2[1];
+    AGO_g_TheIcones[lIdx].Material = Mat;
+    AGO_g_TheIcones[lIdx].Transparency = (long)V2[2];
+}
+
+#define AGO_g_bInGameMenu          (*(char *)&GAM_g_bInGameMenu)  /* 0x004B9BC8 */
+#define AGO_C_x6                   (*(const float *)&AGO_C_x6_bits)
 #define GLI_vGetGlobalAlpha   GLI_fn_xGetGlobalAlpha
 
 #define AGO_call_vAddParticle AGO_vAddParticle
@@ -411,122 +633,6 @@ void AGO_vProcessAllParts(GLD_tdstViewportAttributes *p_stVpt)
     AGO_g_MustReinitStaticVars = 0;
 }
 
-/* 0x00461120 */
-static const float AGO_k_f0 = 0.0f;
-static const float AGO_k_f0_001 = 0.00100000005f;
-static const float AGO_k_f7 = 7.0f;
-static const float AGO_k_f3_05185em05 = 3.05185094e-05f;
-static const float AGO_k_f3_5 = 3.5f;
-static const float AGO_k_f3 = 3.0f;
-static const float AGO_k_f1_5 = 1.5f;
-static const float AGO_k_fMinus1 = -1.0f;
-static const float AGO_k_f0_5 = 0.5f;
-static const float AGO_k_f0_1 = 0.100000001f;
-static const float AGO_k_f0_05_a = 0.0500000007f;
-static const float AGO_k_fMinus0_5 = -0.5f;
-static const float AGO_k_f100 = 100.0f;
-static const float AGO_k_f0_01 = 0.00999999978f;
-static const float AGO_k_f1 = 1.0f;
-static const float AGO_k_f6 = 6.0f;
-static const float AGO_k_f255 = 255.0f;
-static const float AGO_k_f39_24 = 39.2400017f;
-static const float AGO_k_f6_5 = 6.5f;
-static const float AGO_k_f8 = 8.0f;
-static const float AGO_k_fMinus1_6 = -1.60000002f;
-static const float AGO_k_f0_25 = 0.25f;
-static const float AGO_k_f1_51 = 1.50999999f;
-static const float AGO_k_f1_1 = 1.10000002f;
-static const float AGO_k_f1_01 = 1.00999999f;
-static const float AGO_k_f0_9 = 0.899999976f;
-static const float AGO_k_f0_98 = 0.980000019f;
-static const float AGO_k_fMinus6_5 = -6.5f;
-static const float AGO_k_fMinus0_2 = -0.200000003f;
-static const float AGO_k_f0_707 = 0.707000017f;
-static const float AGO_k_f4_5 = 4.5f;
-static const float AGO_k_f1_3 = 1.29999995f;
-static const float AGO_k_f3_7 = 3.70000005f;
-static const float AGO_k_f9_5 = 9.5f;
-static const float AGO_k_fMinus3_5 = -3.5f;
-static const float AGO_k_fMinus5_3 = -5.30000019f;
-static const float AGO_k_fMinus20_5 = -20.5f;
-static const float AGO_k_fMinus60 = -60.0f;
-static const float AGO_k_f16_5 = 16.5f;
-static const float AGO_k_f5 = 5.0f;
-static const float AGO_k_fMinus61_5 = -61.5f;
-static const float AGO_k_f10 = 10.0f;
-static const float AGO_k_f60 = 60.0f;
-static const float AGO_k_f0_4_a = 0.400000036f;
-static const float AGO_k_f160 = 160.0f;
-static const float AGO_k_f260 = 260.0f;
-static const float AGO_k_f350 = 350.0f;
-static const float AGO_k_f850 = 850.0f;
-static const float AGO_k_f2500 = 2500.0f;
-static const float AGO_k_fMinus350 = -350.0f;
-static const float AGO_k_fMinus100 = -100.0f;
-static const float AGO_k_f155 = 155.0f;
-static const float AGO_k_fMinus0_6 = -0.600000024f;
-static const float AGO_k_fMinus0_7 = -0.699999988f;
-static const float AGO_k_fMinus0_8 = -0.800000012f;
-static const float AGO_k_f0_56 = 0.560000002f;
-static const float AGO_k_fMinus0_53 = -0.529999971f;
-static const float AGO_k_fMinus1_5 = -1.5f;
-static const float AGO_k_fMinus0_98 = -0.980000019f;
-static const float AGO_k_f0_23 = 0.230000004f;
-static const float AGO_k_f0_16 = 0.159999996f;
-static const float AGO_k_f0_13 = 0.129999995f;
-static const float AGO_k_fMinus0_29 = -0.289999992f;
-static const float AGO_k_fMinus0_63 = -0.629999995f;
-static const float AGO_k_f0_4_b = 0.400000006f;
-static const float AGO_k_f0_0004 = 0.00039999999f;
-static const float AGO_k_fMinus0_4 = -0.400000006f;
-static const float AGO_k_f0_6 = 0.600000024f;
-static const float AGO_k_fMinus0_05 = -0.0500000007f;
-static const float AGO_k_f0_8 = 0.800000012f;
-static const float AGO_k_f4 = 4.0f;
-static const float AGO_k_fMinus4 = -4.0f;
-static const float AGO_k_fMinus0_3 = -0.300000012f;
-static const float AGO_k_f0_2 = 0.200000003f;
-static const float AGO_k_f0_05_b = 0.0499999821f;
-static const float AGO_k_fMinus2 = -2.0f;
-static const float AGO_k_f0_02 = 0.0200000014f;
-static const float AGO_k_fMinus0_03 = -0.0299999993f;
-static const float AGO_k_f2 = 2.0f;
-static const float AGO_k_f0_09 = 0.0900000036f;
-static const float AGO_k_fMinus0_01 = -0.00999999978f;
-static const float AGO_k_f12_56 = 12.5600004f;
-static const float AGO_k_f6_28 = 6.28000021f;
-static const float AGO_k_f2_8 = 2.79999995f;
-static const float AGO_k_f1_7 = 1.70000005f;
-static const float AGO_k_f0_7 = 0.699999988f;
-static const float AGO_k_f0_3_a = 0.300000012f;
-static const float AGO_k_fMinus6_12346 = -6.123456f;
-static const float AGO_k_f0_05_c = 0.0500000045f;
-static const float AGO_k_fMinus0_1 = -0.100000001f;
-static const float AGO_k_fMinus8 = -8.0f;
-static const float AGO_k_fMinus2_5 = -2.5f;
-static const float AGO_k_f0_15 = 0.150000006f;
-static const float AGO_k_fMinus0_13 = -0.129999995f;
-static const float AGO_k_f300 = 300.0f;
-static const float AGO_k_f6_2 = 6.19999981f;
-static const float AGO_k_fMinus0_19 = -0.189999998f;
-static const float AGO_k_f0_08 = 0.0799999982f;
-static const float AGO_k_fMinus0_02 = -0.0199999996f;
-static const float AGO_k_f3_2 = 3.20000005f;
-static const float AGO_k_f0_3_b = 0.299999982f;
-static const float AGO_k_fMinus0_35 = -0.349999994f;
-static const float AGO_k_f9 = 9.0f;
-static const float AGO_k_f4_2 = 4.19999981f;
-static const float AGO_k_f0_07 = 0.0699999928f;
-static const float AGO_k_f0_57735 = 0.577350259f;
-static const float AGO_k_fMinus6_9 = -6.9000001f;
-static const float AGO_k_fMinus3_1564 = -3.15639997f;
-static const float AGO_k_f16 = 16.0f;
-/* 0x00463390 */
-static const float AGO_k_f0_07_b = 0.07f;
-static const float AGO_k_fMinus0_12 = -0.12f;   /* 0x49CB90 */
-static const float AGO_k_f1_0999999 = 1.0999999f;
-static const float AGO_k_f1_25 = 1.25f;
-
 #define AGO_call_vDisplayPart AGO_vDisplayPart
 
 #define AGO_FALLING               0x00000001
@@ -579,12 +685,7 @@ static const float AGO_k_f1_25 = 1.25f;
 #define FLOAT_RANGED_RANDOM(mn, mx) \
     ((float)rand() * ((mx) - (mn)) * AGO_C_xRandN - (-(mn)))
 
-void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul);
-
 #define AGO_vVectorMulAdd(pfdest, pfsrc, mul) AGO_vVectorMulAddInternal((MTH_tdxReal *)(pfdest), (MTH_tdxReal *)(pfsrc), (MTH_tdxReal)(mul))
-
-typedef int AGO_AGO_vProcessPart_knob0, AGO_AGO_vProcessPart_knob1, AGO_AGO_vProcessPart_knob2,
-	AGO_AGO_vProcessPart_knob3, AGO_AGO_vProcessPart_knob4;
 void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt)
 {
     AGO_Part *p;
@@ -975,13 +1076,12 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
         *(unsigned long *)&(t), (struct MTH3D_tdstVector_ *)(a), (struct MTH3D_tdstVector_ *)(b), 0)
 #define GLI_drawXYPlan(p, m, w, h, v, t) \
     GLI_vDrawWorldPlanarSprite((struct MTH3D_tdstVector_ *)(p), (void *)(m), (w), (h), (v), *(unsigned long *)&(t))
-/* 0x00429890 */
-extern unsigned char __cdecl GLI_vDrawWorldSprite(void *pPosition, void *hMaterial,
-                                                  float xScaleX, float xScaleY,
-                                                  void *p_stViewport, unsigned long ulAnimTime);
 #define GLI_drawBillboard(p, m, w, h, v, t) \
     GLI_vDrawWorldSprite((p), (void *)(m), (w), (h), (v), *(unsigned long *)&(t))
-/* 0x4E1068 */
+
+typedef int AGO_AGO_vDisplayPart_knob0, AGO_AGO_vDisplayPart_knob1, AGO_AGO_vDisplayPart_knob2,
+	AGO_AGO_vDisplayPart_knob3, AGO_AGO_vDisplayPart_knob4, AGO_AGO_vDisplayPart_knob5,
+	AGO_AGO_vDisplayPart_knob6;
 void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt)
 {
     unsigned long *pu = (unsigned long *)&AGO_g_AGO[ulPartNumber];
@@ -1234,19 +1334,6 @@ void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxR
 #define AGO_SCALING_FASTEST 0x00000400
 #endif
 
-void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *EmptyMat, void *FullMat);
-void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat);
-void CreateType72AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
-                     void *hVisualMaterial, MTH_tdxReal parameter);
-void CreateType83AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
-                     void *hVisualMaterial, MTH_tdxReal parameter);
-void CreateType104AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
-                      void *hVisualMaterial, MTH_tdxReal parameter);
-void CreateType158AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
-                      void *hVisualMaterial, MTH_tdxReal parameter);
-void AGO_vAddLogoPart(MTH_tdxReal parameter, void *hVisualMaterial);
-void AGO_vActivateLogoDisplay(MTH3D_tdstVector *pPosition, MTH3D_tdstVector *pDirection, MTH_tdxReal parameter);
-
 void CreateType5AGO(MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir,
                       void *hVisualMaterial, float parameter)
 {
@@ -1477,6 +1564,7 @@ void CreateType62AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 }
 
 /* 0x004626B0 */
+typedef int AGO_CreateType35AGO_knob0, AGO_CreateType35AGO_knob1, AGO_CreateType35AGO_knob2;
 void CreateType35AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
                        void *hVisualMaterial, float parameter)
 {
@@ -1746,8 +1834,6 @@ void AGO_vTransformHandVector(MTH3D_tdstVector *Position, MTH3D_tdstVector *Dire
     Position->xX = Position->xX - other[0] * -0.300000012f;
     Position->xY = Position->xY - other[1] * -0.300000012f;
 }
-
-void AGO_vAddParticleContd(unsigned long PartType, MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
 
 void AGO_vAddParticle(unsigned long PartType,
 					  MTH3D_tdstVector *p_stPosition,
@@ -2495,43 +2581,49 @@ void AGO_vAddParticleContd(unsigned long PartType, MTH3D_tdstVector *pPos,
     }
 }
 
+/* 0x004656E0 */
+void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVector *p_stV1, MTH3D_tdstVector *p_stV2)
+{
+	MTH3D_tdstVector stV1, stV2, stV3;
+	MTH_tdxReal xNorm1, xNorm2, xNorm3;
+
+	stV1.xX = (-(p_stDirection->xY)); stV1.xY = p_stDirection->xX; stV1.xZ = MTH_C_ZERO;
+	stV2.xX = (-(p_stDirection->xZ)); stV2.xY = MTH_C_ZERO; stV2.xZ = p_stDirection->xX;
+	stV3.xX = MTH_C_ZERO; stV3.xY = (-(p_stDirection->xZ)); stV3.xZ = p_stDirection->xY;
+
+	xNorm1 = MTH3D_M_xSqrVector(&stV1);
+	xNorm2 = MTH3D_M_xSqrVector(&stV2);
+	xNorm3 = MTH3D_M_xSqrVector(&stV3);
+
+	if (MTH_M_bGreater(xNorm3, xNorm1))
+	{
+		stV1.xX = stV3.xX;
+		stV1.xY = stV3.xY;
+		stV1.xZ = stV3.xZ;
+		xNorm1 = xNorm3;
+	}
+	if (MTH_M_bGreater(xNorm2, xNorm1))
+	{
+		stV1.xX = stV2.xX;
+		stV1.xY = stV2.xY;
+		stV1.xZ = stV2.xZ;
+		xNorm1 = xNorm2;
+	}
+
+	MTH3D_M_vNormalizeVector(&stV1, &stV1);
+
+	p_stV2->xX = MTH_M_xMulSubMul(p_stDirection->xY, stV1.xZ, p_stDirection->xZ, stV1.xY);
+	p_stV2->xY = MTH_M_xMulSubMul(p_stDirection->xZ, stV1.xX, p_stDirection->xX, stV1.xZ);
+	p_stV2->xZ = MTH_M_xMulSubMul(p_stDirection->xX, stV1.xY, p_stDirection->xY, stV1.xX);
+
+	p_stV1->xX = stV1.xX;
+	p_stV1->xY = stV1.xY;
+	p_stV1->xZ = stV1.xZ;
+}
+
 AGO_Triangles AGO_g_pAGO_Triangles[AGO_MAX_TRIANGLES];   /* 0x004E1620 */
 
-struct GLD_tdstViewportAttributes_
-{
-    unsigned long dwInitialHeight;
-    unsigned long dwInitialWidth;
-    unsigned long dwHeight;
-    unsigned long dwWidth;
-    unsigned long dwTopInPix;
-    unsigned long dwBottomInPix;
-    unsigned long dwLeftInPix;
-    unsigned long dwRightInPix;
-    unsigned long dwTopInPixForClip;
-    unsigned long dwBottomInPixForClip;
-    unsigned long dwLeftInPixForClip;
-    unsigned long dwRightInPixForClip;
-    unsigned long dwWidthInPercent;
-    unsigned long dwHeightInPercent;
-    unsigned long dwClipTopInPix;
-    unsigned long dwClipBottomInPix;
-    unsigned long dwClipLeftInPix;
-    unsigned long dwClipRightInPix;
-    unsigned long dwClipTopInPercent;
-    unsigned long dwClipBottomInPercent;
-    unsigned long dwClipLeftInPercent;
-    unsigned long dwClipRightInPercent;
-    int           iOffsetPosX;
-    int           iOffsetPosY;
-    char         *p_cVirtualScreen;
-    long          lPitch;
-    void         *p_vSpecificToXD;
-    short         hDevice;
-    short         hViewport;
-};
-
 float AGO_g_LogoPosition[4];        /* 0x004E1600 */
-void *AGO_g_LogoMaterials[6 * 3];   /* 0x004E1020 */
 
 #define GLI_vDraw2DSpritePixels GLI_vDraw2DSprite
 
@@ -2581,54 +2673,11 @@ void AGO_vDisplayLogo(GLD_tdstViewportAttributes *p_stVpt)
     }
 }
 
-void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt);
-
-void __cdecl InitGauges(void)
-{
-    int i;
-    for (i = 0; i < MAX_GAUGES; i++)
-    {
-        AGO_g_TheGauges[i].Transparency = 0;
-        AGO_g_TheGauges[i].Position     = 0;
-    }
-}
-
 void __cdecl InitIcones(void)
 {
     int i;
     for (i = 0; i < MAX_ICONES; i++)
         AGO_g_TheIcones[i].Transparency = 0;
-}
-
-/* 0x00460530 */
-void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num,
-                      void *EmptyMat, void *FullMat)
-{
-    long lIdx;
-
-    lIdx = (long)Num;
-    AGO_g_TheGauges[lIdx].Coords[0] = V1[0];
-    AGO_g_TheGauges[lIdx].Coords[1] = V1[1];
-    AGO_g_TheGauges[lIdx].Coords[2] = V2[0];
-    AGO_g_TheGauges[lIdx].Coords[3] = V2[1];
-    AGO_g_TheGauges[lIdx].EmptyMaterial = EmptyMat;
-    AGO_g_TheGauges[lIdx].FullMaterial = FullMat;
-    AGO_g_TheGauges[lIdx].Position = V1[2];
-    AGO_g_TheGauges[lIdx].Transparency = (long)V2[2];
-}
-
-/* 0x004605A0 */
-void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat)
-{
-    long lIdx;
-
-    lIdx = (long)Num;
-    AGO_g_TheIcones[lIdx].Coords[0] = V1[0];
-    AGO_g_TheIcones[lIdx].Coords[1] = V1[1];
-    AGO_g_TheIcones[lIdx].Coords[2] = V2[0];
-    AGO_g_TheIcones[lIdx].Coords[3] = V2[1];
-    AGO_g_TheIcones[lIdx].Material = Mat;
-    AGO_g_TheIcones[lIdx].Transparency = (long)V2[2];
 }
 
 /* 0x00460600 */
@@ -2844,13 +2893,6 @@ void __cdecl JFFTXT_vModifyCaracter(int StringNumber, int Position, unsigned cha
         }
     }
 }
-
-extern unsigned char GLI_g_aForcedAAAColor_ADDR[3];
-extern unsigned char g_GLI_bForceAAAColor;
-extern void *__cdecl GLI_pGetVisualMaterialForLetter(int c);
-
-void __cdecl JFFTXT_vGetStringExtents(AGO_JFFTXT *p, MTH3D_tdstVector *x1, MTH3D_tdstVector *x2);
-void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, AGO_JFFTXT *p);
 
 void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
 {
@@ -3425,22 +3467,4 @@ void AGO_vDisplayTriangles(GLD_tdstViewportAttributes *p_stVpt)
             i++;
         }
     }
-}
-
-void __cdecl AGO_vInit(void)
-{
-    AGO_g_ulNumberOfAgos       = 0;   /* 0x4B9AD0 */
-    AGO_g_bUsingMapMondeAGOs   = 0;   /* 0x4B9AE0 */
-    AGO_g_ffLastFrameTime      = 0;   /* 0x4B9B00 */
-    AGO_g_NumberOfZeldaAgos    = 0;   /* 0x4B9B08 */
-    AGO_g_MustReinitStaticVars = 1;   /* 0x4A4074 */
-    AGO_g_PloufMaterial        = 0;   /* 0x4B9AD8 */
-    AGO_g_Timer7               = 0;   /* 0x4B9B0C */
-    AGO_g_SplashFlag           = 0;   /* 0x4B9AF8 */
-    AGO_g_xLogoTransparency    = 0;   /* 0x4B9B10 */
-
-    InitGauges();
-    InitIcones();
-    JFFTXT_vInit();
-    AGO_vTrianglesInit();
 }

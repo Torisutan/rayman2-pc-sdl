@@ -91,8 +91,8 @@ extern void __cdecl TFMT_vInitTextAfficheStructure(void);
 
 void         GAM_pc_fn_vCheckMemoryCanary(void);
 void __cdecl FUN_004668e0(int iIgnored);
-void         FUN_00407ad0(void);
-void         GAM_pc_fn_vPruneDscLessDirectories(void);
+void         fn_vFirstInitObjectTypeStructure(void);
+void         GAM_fn_vCreateListOfLevel(void);
 void         fn_v_UnclearPreviousLoadedAnims(void);
 unsigned char __cdecl GAM_pc_fn_bDeleteSaveSlot(unsigned int uSlot);
 
@@ -602,8 +602,8 @@ void fn_vFirstInitEngine(void)
     fn_vInitMicrosFunction();        /* 0x00411c20 */
     GAM_pc_fn_bDeleteSaveSlot(0);
     SND_PrintUsedStaticMemory();
-    GAM_pc_fn_vPruneDscLessDirectories();
-    FUN_00407ad0();
+    GAM_fn_vCreateListOfLevel();
+    fn_vFirstInitObjectTypeStructure();
     fn_v_UnclearPreviousLoadedAnims();
     GAM_pc_fn_vLoadFixStreams();   /* 0x00402960 */
     fn_bLoadCurrentGameOptions();

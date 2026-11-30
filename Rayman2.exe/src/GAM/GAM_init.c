@@ -34,11 +34,6 @@ extern char *GAM_gs_pszHiddenSlot;
 /* 0x004A7064 */
 extern long GAM_gs_lNbSaveSlots;
 
-extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
-static unsigned char GAM_pc_gs_ucErmChannelIdB = 0xFF;
-#define GAM_pc_g_ucErmChannelIdA g_ucErmModuleId
-#define GAM_pc_g_ucErmChannelIdB GAM_pc_gs_ucErmChannelIdB
-
 extern void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel);
 extern void __cdecl GMT_fn_vInitFor3DOS(void);
 /* 0x00403290 */
@@ -181,36 +176,9 @@ struct FIL_tdstFileNameListElement_;
 extern void          __cdecl FIL_fn_vDestroyOnElementInFileNameList(
                                  struct FIL_tdstFileNameListElement_ *hElem);  /* 0x00492930 */
 
-/* 0x45fe70 */
-static const char GAM_INIT_szGlobFmt[]      = "%s/*";
-static const char GAM_INIT_szGlobFmtDrive[] = "%c\\\\%s/*";
-static const char GAM_INIT_szPathFmt[]      = "%s/%s/%s.%s";
-static const char GAM_INIT_szPathFmtDrive[] = "%c\\\\%s/%s/%s.%s";
-static const char GAM_INIT_szDscExt[]       = "dsc";
-
 extern unsigned char __cdecl GAM_pc_fn_bBuildSaveSlotPath(char *p_szOut, long lSlot);
 
 void FUN_00403690(void);
-
-void fn_vInitEngineWhenInitApplication(void)
-{
-
-    if (GAM_pc_g_ucErmChannelIdA == 0xFF)
-        GAM_pc_g_ucErmChannelIdA = Erm_fn_ucInitErrMsg();
-    if (MMG_g_ucErmChannelId == 0xFF)
-        MMG_g_ucErmChannelId = Erm_fn_ucInitErrMsg();
-
-    /* 0x004433c0 */
-    Mmg_fn_vFirstInitMmgModule(10);
-
-    /* 0x0042daa0 */
-    GMT_fn_vInitFor3DOS();
-
-    if (GAM_pc_g_ucErmChannelIdB == 0xFF)
-        GAM_pc_g_ucErmChannelIdB = Erm_fn_ucInitErrMsg();
-
-    FUN_00403690();
-}
 
 void FUN_0045dbb0(void);
 void FUN_004928d0(void);
@@ -224,76 +192,7 @@ void __cdecl GAM_pc_fn_vLoadGliDll(void);
 void FUN_00405a30(void);
 void __cdecl GAM_pc_fn_vProcessExternalCtrlCmds(short nCount);
 
-void GAM_pc_fn_vPruneDscLessDirectories(void)
-{
-    char  szPath[260];
-    int  *pList;
-    int  *pCur;
-    int  *pNext;
-    char *szName;
-
-    sprintf(szPath, GAM_INIT_szGlobFmt, FUN_00492770());
-    pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
-    GAM_g_stEngineStructure.hLevelNameList = pList;
-
-    if (pList[2] != 0)
-    {
-        pCur  = (int *)pList[0];
-        pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
-        while (pCur != (int *)0)
-        {
-            szName = (char *)pCur[3];
-            sprintf(szPath, GAM_INIT_szPathFmt,
-                    FUN_00492770(), szName, szName, (char *)GAM_INIT_szDscExt);
-            if (FIL_fn_bIsFileExist(szPath) == 0)
-                FIL_fn_vDestroyOnElementInFileNameList(
-                    (struct FIL_tdstFileNameListElement_ *)pCur);
-            pCur  = pNext;
-            pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
-        }
-    }
-    else
-    {
-
-        sprintf(szPath, GAM_INIT_szGlobFmtDrive,
-                g_cCDROM, FUN_00492770());
-        pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
-        GAM_g_stEngineStructure.hLevelNameList = pList;
-        pCur  = (int *)pList[0];
-        pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
-        while (pCur != (int *)0)
-        {
-            szName = (char *)pCur[3];
-            sprintf(szPath, GAM_INIT_szPathFmtDrive,
-                    g_cCDROM, FUN_00492770(), szName, szName,
-                    (char *)GAM_INIT_szDscExt);
-            if (FIL_fn_bIsFileExist(szPath) == 0)
-                FIL_fn_vDestroyOnElementInFileNameList(
-                    (struct FIL_tdstFileNameListElement_ *)pCur);
-            pCur  = pNext;
-            pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
-        }
-    }
-
-    GAM_g_stEngineStructure.lSubMapNumber = 0xff00ff;
-}
-
 void __cdecl FUN_0044f500(unsigned char ucValue);
-
-/* 0x00404ba0 */
-void FUN_00404ba0(void)
-{
-    char szData[8];
-    /* 0x404BA3 */
-    szData[0] = 'D';
-    szData[1] = 'a';
-    szData[3] = 'a';
-    szData[4] = '\0';
-    szData[2] = 't';
-    FIL_pc_fn_vSetDataDir(szData);
-    FUN_0044f500(1);
-    FUN_0044f4d0(1);
-}
 
 void __cdecl AI_fn_vAIUseFixMemory(void);
 void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
@@ -303,88 +202,4 @@ void __cdecl FUN_00414e70(float xRate);
 
 #include "GAM/a3x_mem.h"
 
-/* 0x00403604 */
-void FUN_00407ad0(void)
-{
-    LST2_M_DynamicInitAnchor(&g_stObjectTypes.hFamilyType);
-    LST2_M_DynamicInitAnchor(&g_stObjectTypes.hModelType);
-    LST2_M_DynamicInitAnchor(&g_stObjectTypes.hPersonalType);
-}
-
 void __cdecl GAM_pc_fn_vSetParticuleRate(float xRate);
-
-/* 0x00414e70 */
-void __cdecl FUN_00414e70(float xRate)
-{
-    GAM_pc_fn_vSetParticuleRate(xRate);
-}
-
-/* 0x0042DEC0 */
-void __cdecl IPT_pc_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam)
-{
-    void *pBuffer;
-    INO_tdstDevice *pDevice;
-    struct INO_tdstDevice_ **pPadSlot;
-    short swNbPads;
-    int iPad;
-    unsigned long ulBufferSize;
-
-    IPT_g_hInputStructure.sEventHistoricSize = sHistoricSize;
-    ulBufferSize = (unsigned long)((int)sHistoricSize * 6);
-    pBuffer = GLI_pc_fn_p_vAlloc(ulBufferSize);
-    IPT_g_hInputStructure.hEventHistoric = (IPT_tdstHistoricElement *)pBuffer;
-    memset(pBuffer, 0, ulBufferSize);
-
-    memset(IPT_g_hInputStructure.p_ucKeyboardCounter, 0, sizeof(IPT_g_hInputStructure.p_ucKeyboardCounter));
-    memset(IPT_g_hInputStructure.p_ucPadAndJoyCounter, 0, sizeof(IPT_g_hInputStructure.p_ucPadAndJoyCounter));
-
-    memset(IPT_g_hInputStructure.p_ucValideAndActiveDevice, 0, IPT_E_MouseDeviceEvent);
-    memset(IPT_g_hInputStructure.a_ucMouseButtonsCounter, 0, sizeof(IPT_g_hInputStructure.a_ucMouseButtonsCounter));
-    IPT_g_hInputStructure.ucOnePadActivate = 0;
-    IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_MouseDeviceEvent] = IPT_C_InvalideDevice;
-
-    if ((short)INO_fn_wInit(hInstance, hWindow) != 0)
-    {
-        pDevice = INO_fn_hCreateDevice(INO_C_uwKeyboard, 2);
-        if (pDevice != NULL)
-        {
-            IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_KeyboardDeviceEvent] = IPT_C_ValideDevice;
-            IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent] = pDevice;
-            IPT_g_hInputStructure.ucKeyboardType = (unsigned char)(2 - (((INO_tdstKeyboardCaps *)pDevice->p_stCaps)->wIsAzerty != 0));
-        }
-        IPT_g_hInputStructure.ucOnePadActivate = IPT_C_ValideDevice;
-
-        iPad = 0;
-        swNbPads = INO_fn_wGetNbDevices(INO_C_uwJoystick);
-        if (0 < swNbPads)
-        {
-            pPadSlot = &IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent];
-            do
-            {
-                pDevice = INO_fn_hCreateDevice(INO_C_uwJoystick, 2);
-                if (pDevice != NULL)
-                {
-                    if ((pDevice->p_stState->ucStatus & INO_C_ucConnected) == 0)
-                    {
-                        INO_fn_wReleaseDevice(pDevice);
-                    }
-                    else
-                    {
-                        *pPadSlot = pDevice;
-                        IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent + iPad] = IPT_C_ValideDevice;
-                    }
-                }
-                iPad = iPad + 1;
-                pPadSlot = pPadSlot + 1;
-                swNbPads = INO_fn_wGetNbDevices(INO_C_uwJoystick);
-            } while (iPad < (int)swNbPads);
-        }
-        IPT_pc_fn_vCreateMouseDevice(lParam);
-    }
-}
-
-/* 0x004468d0 */
-void __cdecl GAM_pc_fn_vSetParticuleRate(float xRate)
-{
-    GAM_pc_g_xParticuleRate = xRate;
-}

@@ -473,6 +473,23 @@ void __cdecl CAM_fn_vRemindTime(struct tdstCineinfo_ *hCineinfo, MTH_tdxReal _dt
     hCineinfo->AveragePosition.a_CheckedTime[7] = _dt;
 }
 
+/* 0x00414080 */
+void CAM_fn_vSetCineinfoCurrentFromInit(MS_tdxHandleToCineinfo _hCineinfo)
+{
+	*_hCineinfo->hCurrent = *_hCineinfo->hInit;
+	_hCineinfo->ucVolIAFlags |= C_VolIAFlags_InitJustCopiedInCurrent;
+}
+
+/* 0x004140A0 */
+void CAM_fn_vSetCineinfoWorkFromCurrent(MS_tdxHandleToCineinfo _hCineinfo)
+{
+	if (!(_hCineinfo->ucVolIAFlags & C_VolIAFlags_CurrentAlreadyCopiedInWork))
+	{
+		_hCineinfo->ucVolIAFlags |= C_VolIAFlags_CurrentAlreadyCopiedInWork;
+		*_hCineinfo->hWork = *_hCineinfo->hCurrent;
+	}
+}
+
 void CAM_fn_vSetCineinfoVisibilityFromCurrent(MS_tdxHandleToCineinfo _hCineinfo)
 {
 	if(!(_hCineinfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied))
@@ -483,20 +500,16 @@ void CAM_fn_vSetCineinfoVisibilityFromCurrent(MS_tdxHandleToCineinfo _hCineinfo)
 }
 
 /* 0x00414100 */
-void __cdecl CAM_fn_vSetCineinfoCurrentFromVisibility(struct tdstCineinfo_ *hCineinfo)
+void CAM_fn_vSetCineinfoCurrentFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 {
-    unsigned long *pulSrc = (unsigned long *)hCineinfo->hVisibility;
-    unsigned long *pulDst = (unsigned long *)hCineinfo->hCurrent;
-    memcpy(pulDst, pulSrc, 0x1f * 4);
-    hCineinfo->ucPerIAFlags &= ~C_PerIAFlags_VisibilityCopied;
+	*_hCineinfo->hCurrent = *_hCineinfo->hVisibility;
+	_hCineinfo->ucPerIAFlags &= ~C_PerIAFlags_VisibilityCopied;
 }
 
 /* 0x00414120 */
-void __cdecl CAM_fn_vSetCineinfoWorkFromVisibility(struct tdstCineinfo_ *hCineinfo)
+void CAM_fn_vSetCineinfoWorkFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 {
-    unsigned long *pulSrc = (unsigned long *)hCineinfo->hVisibility;
-    unsigned long *pulDst = (unsigned long *)hCineinfo->hWork;
-    memcpy(pulDst, pulSrc, 0x1f * 4);
+	*_hCineinfo->hWork = *_hCineinfo->hVisibility;
 }
 
 void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject *_hSupObjectCamera)

@@ -126,36 +126,6 @@ void TFMT_vChangeLetter
 	}
 }
 
-/* 0x004099D0 */
-void __cdecl TFMT_vInitTextAfficheStructure(void)
-{
-    register int iCpt = 0;
-    register int iSizeOfStructure = TFMT_C_sizeofInfoTextAffiche;
-
-    for (; iCpt < TFMT_C_MAX_TEXTAFFICHE; iCpt++)
-    {
-        memset(TFMT_g_stInfoTextAffiche + iCpt * TFMT_C_sizeofInfoTextAffiche, 0x00, iSizeOfStructure);
-        *(unsigned long *)(TFMT_g_stInfoTextAffiche + iCpt * TFMT_C_sizeofInfoTextAffiche) = 1;
-        TFMT_g_bFreeTextAfficheBlocs[iCpt] = 1;
-        TFMT_gp_SuperObjPersoGenerated[iCpt] = NULL;
-    }
-}
-
-/* 0x00409A20 */
-unsigned char TFMT_ucNumberOfCurrentTextAffiche( HIE_tdstSuperObject *p_SuperObjPersoTreated )
-{
-    register unsigned char i;
-    for (i = 0; i < TFMT_C_MAX_TEXTAFFICHE; i++)
-    {
-        if (p_SuperObjPersoTreated == TFMT_gp_SuperObjPersoGenerated[i])
-        {
-            return i;
-        }
-    }
-
-    return i ;
-}
-
 /* 0x00409A50 */
 unsigned char __cdecl TFMT_ucSetNumber4CurrentTextAffiche(void)
 {
@@ -692,6 +662,15 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, TFMT_tdstStatus *p_st
 }
 
 /* 0x00409060 */
+typedef int TextFrmt_TFMT_pszReadNextChar2_knob0, TextFrmt_TFMT_pszReadNextChar2_knob1,
+	TextFrmt_TFMT_pszReadNextChar2_knob2, TextFrmt_TFMT_pszReadNextChar2_knob3;
+
+typedef int TextFrmt_TFMT_pszReadNextChar2_knob0, TextFrmt_TFMT_pszReadNextChar2_knob1,
+	TextFrmt_TFMT_pszReadNextChar2_knob2, TextFrmt_TFMT_pszReadNextChar2_knob3,
+	TextFrmt_TFMT_pszReadNextChar2_knob4, TextFrmt_TFMT_pszReadNextChar2_knob5,
+	TextFrmt_TFMT_pszReadNextChar2_knob6, TextFrmt_TFMT_pszReadNextChar2_knob7,
+	TextFrmt_TFMT_pszReadNextChar2_knob8, TextFrmt_TFMT_pszReadNextChar2_knob9,
+	TextFrmt_TFMT_pszReadNextChar2_knob10;
 char *TFMT_pszReadNextChar2(
                              TFMT_tdstStatus            *_p_stStatus,
                              HIE_tdstSuperObject        *_hSuperObjPerso,
@@ -1092,4 +1071,34 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
     }
 
     return ulEvent;
+}
+
+/* 0x004099D0 */
+void __cdecl TFMT_vInitTextAfficheStructure(void)
+{
+    register int iCpt = 0;
+    register int iSizeOfStructure = TFMT_C_sizeofInfoTextAffiche;
+
+    for (; iCpt < TFMT_C_MAX_TEXTAFFICHE; iCpt++)
+    {
+        memset(TFMT_g_stInfoTextAffiche + iCpt * TFMT_C_sizeofInfoTextAffiche, 0x00, iSizeOfStructure);
+        *(unsigned long *)(TFMT_g_stInfoTextAffiche + iCpt * TFMT_C_sizeofInfoTextAffiche) = 1;
+        TFMT_g_bFreeTextAfficheBlocs[iCpt] = 1;
+        TFMT_gp_SuperObjPersoGenerated[iCpt] = NULL;
+    }
+}
+
+/* 0x00409A20 */
+unsigned char TFMT_ucNumberOfCurrentTextAffiche( HIE_tdstSuperObject *p_SuperObjPersoTreated )
+{
+    register unsigned char i;
+    for (i = 0; i < TFMT_C_MAX_TEXTAFFICHE; i++)
+    {
+        if (p_SuperObjPersoTreated == TFMT_gp_SuperObjPersoGenerated[i])
+        {
+            return i;
+        }
+    }
+
+    return i ;
 }

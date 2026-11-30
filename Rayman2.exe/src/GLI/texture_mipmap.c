@@ -9,6 +9,14 @@ unsigned char __cdecl fn_bMicroGetActivationFlag(void *h_MS_Micro)
    return( ((MS_tdxHandleToMicro)h_MS_Micro)->bIsActive );
 }
 
+/* 0x00501540 */
+static char GLI_pc_gs_aszTexturePath[0x104];
+
+char *__cdecl GLI_fn_szGetPathOfTexture(void)
+{
+    return GLI_pc_gs_aszTexturePath;
+}
+
 /* 0x0042d1c0 */
 int __cdecl GLI_pc_fn_lHalveTextureWidth(void *hTexture)
 {

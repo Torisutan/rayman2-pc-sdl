@@ -77,6 +77,61 @@ void __cdecl FUN_0045ec40(void)
 
     GAM_pc_M_bReleaseDrawSemaphore((HANDLE)GLI_pc_g_hOverlaySemaphore);
 }
+#include "GAM/GAM_globals.h"
+#define GLI_pc_p_hCdFallbackFile (&GLI_pc_g_hCdFallbackFile)
+extern void __cdecl GLI_FatalExitOrSleep(void);
+
+static const char GLI_CD_szInsertMsg[] = "Please insert the CD";
+
+static const char GLI_CD_szPathFmt[]   = "%c\\\\%s";
+
+void __cdecl GLI_pc_fn_vOpenFileWithCdFallback(char *path)
+{
+    typedef int   (__cdecl *pfn_msgbox_t)(const char *body,
+                                            const char *title,
+                                            unsigned int uFlags);
+    typedef void  (__cdecl *pfn_exit_t  )(void);
+
+    pfn_msgbox_t fn_004028f0 = (pfn_msgbox_t)&Erm_fn_iMessageBox;
+    pfn_exit_t   fn_004011c0 = (pfn_exit_t  )&GLI_FatalExitOrSleep;
+
+    char  szSaved[256];
+    void *pHandle;
+
+    pHandle = FIL_fn_vOpenConcatFile(path);
+    *GLI_pc_p_hCdFallbackFile = pHandle;
+
+    if (pHandle == NULL) {
+        strcpy(szSaved, path);
+        sprintf(path,
+                GLI_CD_szPathFmt,
+                (int)g_cCDROM,
+                szSaved);
+        pHandle = FIL_fn_vOpenConcatFile(path);
+        *GLI_pc_p_hCdFallbackFile = pHandle;
+
+        while (pHandle == NULL) {
+            int iRc = fn_004028f0(
+                GLI_CD_szInsertMsg,
+                GLI_CD_szInsertMsg,
+                0x40035u);
+            if (iRc == 2) {
+                fn_004011c0();
+            }
+            pHandle = FIL_fn_vOpenConcatFile(path);
+            *GLI_pc_p_hCdFallbackFile = pHandle;
+        }
+
+        strcpy(path, szSaved);
+    }
+}
+void __cdecl GAM_pc_fn_vCloseCdFallbackFile(void)
+{
+    extern void *GLI_pc_g_hCdFallbackFile;
+
+    FIL_fn_vCloseConcatFile((void **)&GLI_pc_g_hCdFallbackFile);
+    FIL_fn_vFreeGlobalHandleToFileInConcatFile();
+}
 
 void __cdecl FUN_0045edc0(unsigned short p_uArg1, unsigned short p_uArg2, void *h_pGdiHandle)
 {

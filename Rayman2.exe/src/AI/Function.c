@@ -22,6 +22,102 @@ static void AI_fn_vStorePersoPosition(HIE_tdstSuperObject *p_SuperObj, AI_tdstGe
     p_stValue->eType = 0x15;
 }
 
+static const unsigned long AI_FUNC_xDegToRad_bits = 0x3C8EFA35u;
+
+/* 0x00449C70 */
+extern float __cdecl RND_fn_xGetRealRandomValue(long _lIndexNumber, float _xMin, float _xMax);
+/* 0x00482D20 */
+extern MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector);
+/* 0x00482E50 */
+float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue);
+float __cdecl fn_xComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
+/* 0x00482C50 */
+extern float __cdecl fn_xExtendedDistanceBetweenPerso(void *, void *, unsigned char);
+extern float __cdecl fn_xDistanceBetweenPersoAndWP(void *, void *);
+
+/* 0x004838F0 */
+extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
+
+/* 0x00487860 */
+extern void __cdecl WP_fnv_WayPoint_ComputeLocation(void *_hWayPoint, float *_p_stVertex);
+
+/* 0x0047B480 */
+AI_tdstNodeInterpret *__cdecl fn_p_stDistanceToPersoCenter(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+{
+	long							eFuncId=AI_M_eFuncIdInterpret(p_stTree-1);
+	GEO_tdxHandleToBoundingSphere	hBoundingSphere1,hBoundingSphere2;
+	MTH3D_tdstVector				stCenter1, *p_stCenter1;
+	MTH3D_tdstVector				stCenter2, *p_stCenter2;
+	MTH3D_tdstVector				stVect;
+	HIE_tdstSuperObject				*p_SuperObjTarget;
+	MTH3D_tdstVector				stGlobalCenter1,stGlobalCenter2;
+
+    HIE_tdstSuperObject *hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
+
+	M_EvalNextParameter(p_stValue);
+	p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
+
+	hBoundingSphere1 = (GEO_tdxHandleToBoundingSphere)p_SuperObjTarget->hBoundingVolume;
+	hBoundingSphere2 = (GEO_tdxHandleToBoundingSphere)hNewSuperObjPerso->hBoundingVolume;
+
+	if (hBoundingSphere1)
+	{
+
+		p_stCenter1 = &stCenter1;
+		MTH3D_M_vMulMatrixVector(&stGlobalCenter1, &HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObjTarget)->stRotationMatrix, &(hBoundingSphere1->stCenterPoint));
+		MTH3D_M_vAddVector (p_stCenter1,&stGlobalCenter1,POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix));
+	}
+	else
+		p_stCenter1 = POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix);
+
+	if (hBoundingSphere2)
+	{
+
+		p_stCenter2 = &stCenter2;
+		MTH3D_M_vMulMatrixVector(&stGlobalCenter2, &HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso)->stRotationMatrix, &(hBoundingSphere2->stCenterPoint));
+		MTH3D_M_vAddVector (p_stCenter2,&stGlobalCenter2,POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
+	}
+	else
+		p_stCenter2 = POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix);
+
+	MTH3D_M_vSubVector(&stVect,p_stCenter1,p_stCenter2);
+
+	M_Full_GetSetParam_Float(p_stValue, MTH_fn_fSquareRootOpt(MTH3D_M_xSqrVector(&stVect)));
+	return(p_stTree);
+}
+
+/* 0x0047B6C0 */
+AI_tdstNodeInterpret *__cdecl fn_p_stDistanceToPerso(
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+{
+    long                  eFuncId=AI_M_eFuncIdInterpret(p_stTree-1);
+    MTH3D_tdstVector      stVect;
+    HIE_tdstSuperObject  *p_SuperObjTarget;
+
+    HIE_tdstSuperObject  *hNewSuperObjPerso;
+    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
+
+    M_EvalNextParameter(p_stValue);
+
+    if (M_GetSetParam_xValue(p_stValue)==0)
+    {
+
+        M_Full_GetSetParam_Float(p_stValue, MTH_C_InfinitPlus);
+        return(p_stTree);
+    }
+
+    p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
+
+    MTH3D_M_vSubVector(&stVect,
+        POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix),
+        POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
+
+    M_Full_GetSetParam_Float(p_stValue, MTH_fn_fSquareRootOpt(MTH3D_M_xSqrVector(&stVect)));
+    return(p_stTree);
+}
+
 /* 0x0047B7D0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stGetPersoAbsolutePosition(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
@@ -44,25 +140,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetMyAbsolutePosition(
     M_Full_GetSetParam_p_stVertex(p_stValue, POS_fn_vGetTranslationVectorReadOnly(p_SuperObjPerso->hGlobalMatrix));
     return(p_stTree);
 }
-
-static const unsigned long AI_FUNC_xDegToRad_bits = 0x3C8EFA35u;
-
-/* 0x00449C70 */
-extern float __cdecl RND_fn_xGetRealRandomValue(long _lIndexNumber, float _xMin, float _xMax);
-/* 0x00482D20 */
-extern MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector);
-/* 0x00482E50 */
-float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue);
-float __cdecl fn_xComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
-/* 0x00482C50 */
-extern float __cdecl fn_xExtendedDistanceBetweenPerso(void *, void *, unsigned char);
-extern float __cdecl fn_xDistanceBetweenPersoAndWP(void *, void *);
-
-/* 0x004838F0 */
-extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
-
-/* 0x00487860 */
-extern void __cdecl WP_fnv_WayPoint_ComputeLocation(void *_hWayPoint, float *_p_stVertex);
 #define AI_M_pfn_WP_fnv_WayPoint_ComputeLocation \
     ((void (__cdecl *)(const void *, float *))WP_fnv_WayPoint_ComputeLocation)
 
@@ -473,83 +550,6 @@ static const MTH3D_tdstVector *AI_fn_p_xComputePersoGlobalCenter(HIE_tdstSuperOb
                   + hBoundingSphere->stCenterPoint.xX * hGlobalMatrix->stRotationMatrix.stCol_0.xZ
                   + hGlobalMatrix->stTranslationVector.xZ;
     return p_stLocal;
-}
-
-/* 0x0047B480 */
-AI_tdstNodeInterpret *__cdecl fn_p_stDistanceToPersoCenter(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
-{
-	long							eFuncId=AI_M_eFuncIdInterpret(p_stTree-1);
-	GEO_tdxHandleToBoundingSphere	hBoundingSphere1,hBoundingSphere2;
-	MTH3D_tdstVector				stCenter1, *p_stCenter1;
-	MTH3D_tdstVector				stCenter2, *p_stCenter2;
-	MTH3D_tdstVector				stVect;
-	HIE_tdstSuperObject				*p_SuperObjTarget;
-	MTH3D_tdstVector				stGlobalCenter1,stGlobalCenter2;
-
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
-
-	M_EvalNextParameter(p_stValue);
-	p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
-
-	hBoundingSphere1 = (GEO_tdxHandleToBoundingSphere)p_SuperObjTarget->hBoundingVolume;
-	hBoundingSphere2 = (GEO_tdxHandleToBoundingSphere)hNewSuperObjPerso->hBoundingVolume;
-
-	if (hBoundingSphere1)
-	{
-
-		p_stCenter1 = &stCenter1;
-		MTH3D_M_vMulMatrixVector(&stGlobalCenter1, &HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObjTarget)->stRotationMatrix, &(hBoundingSphere1->stCenterPoint));
-		MTH3D_M_vAddVector (p_stCenter1,&stGlobalCenter1,POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix));
-	}
-	else
-		p_stCenter1 = POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix);
-
-	if (hBoundingSphere2)
-	{
-
-		p_stCenter2 = &stCenter2;
-		MTH3D_M_vMulMatrixVector(&stGlobalCenter2, &HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso)->stRotationMatrix, &(hBoundingSphere2->stCenterPoint));
-		MTH3D_M_vAddVector (p_stCenter2,&stGlobalCenter2,POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
-	}
-	else
-		p_stCenter2 = POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix);
-
-	MTH3D_M_vSubVector(&stVect,p_stCenter1,p_stCenter2);
-
-	M_Full_GetSetParam_Float(p_stValue, MTH_fn_fSquareRootOpt(MTH3D_M_xSqrVector(&stVect)));
-	return(p_stTree);
-}
-
-/* 0x0047B6C0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stDistanceToPerso(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
-{
-    long                  eFuncId=AI_M_eFuncIdInterpret(p_stTree-1);
-    MTH3D_tdstVector      stVect;
-    HIE_tdstSuperObject  *p_SuperObjTarget;
-
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
-
-    M_EvalNextParameter(p_stValue);
-
-    if (M_GetSetParam_xValue(p_stValue)==0)
-    {
-
-        M_Full_GetSetParam_Float(p_stValue, MTH_C_InfinitPlus);
-        return(p_stTree);
-    }
-
-    p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
-
-    MTH3D_M_vSubVector(&stVect,
-        POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix),
-        POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
-
-    M_Full_GetSetParam_Float(p_stValue, MTH_fn_fSquareRootOpt(MTH3D_M_xSqrVector(&stVect)));
-    return(p_stTree);
 }
 
 /* 0x0047C1A0 */

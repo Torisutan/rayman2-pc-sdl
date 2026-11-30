@@ -39,56 +39,14 @@ extern void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName, int iPixelData, in
 
 long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement);
 void __cdecl GAM_pc_fn_vTakeSnapShot(void);
-
-/* 0x00413860 */
-void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
-{
-
-    unsigned char bSnapShot = ((unsigned char)IPT_fn_bIsJustValidated(IPT_g_hEngineMonitoredEntry) == IPT_C_TRUE);
-
-    if (bSnapShot)
-    {
-        fn_vSaveEngineClock();
-        GAM_pc_fn_vTakeSnapShot();
-        fn_vLoadEngineClock();
-    }
-}
 #define IPT_pc_ulEngineViewportHeight \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwHeight)
 #define IPT_pc_ulEngineViewportWidth \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)
 
-/* 0x004A71A0 */
-static long GAM_pc_g_lSnapShotCounter;
-
 #include "GAM/STRUCTUR/Engmode.h"
 
 void __cdecl IPT_fn_vReadInput(void);
-
-/* 0x0041B110 */
-void __cdecl GAM_pc_fn_vTakeSnapShot(void)
-{
-    unsigned long  ulWidth;
-    unsigned long  ulHeight;
-    unsigned char *p_ucBuffer;
-    char           szFileName[260];
-
-    ulWidth    = IPT_pc_ulEngineViewportWidth;
-    ulHeight   = IPT_pc_ulEngineViewportHeight;
-    p_ucBuffer = (unsigned char *)malloc(ulHeight * ulWidth * 3);
-    if (p_ucBuffer != NULL)
-    {
-        GLD_vGetFrontBufferIn24BitsAA(GAM_g_stEngineStructure.hGLDDevice,
-                                      GAM_g_stEngineStructure.hGLDViewport,
-                                      ulWidth, ulHeight, p_ucBuffer);
-        do
-        {
-            sprintf(szFileName, "SnapShot\\Snap%04d.bmp", (int)GAM_pc_g_lSnapShotCounter++);
-        } while (FIL_fn_bIsFileExist(szFileName));
-        FIL_fn_vSaveBMPInFile(szFileName, (int)p_ucBuffer, ulWidth, ulHeight, 3, 3);
-        free(p_ucBuffer);
-    }
-}
 
 long __cdecl IPT_fn_bIsValidated(IPT_tdstEntryElement *_hEntryElement);
 long __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement);

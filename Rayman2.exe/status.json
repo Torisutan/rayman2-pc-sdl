@@ -2,7 +2,7 @@
 {
 "addr": "0x00401000",
 "name": "fn_vInitEngineWhenInitApplication",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/pc_winmain.c",
 "len": 77,
 "verdict": "EXACT"
 },
@@ -708,15 +708,15 @@
 },
 {
 "addr": "0x00404A40",
-"name": "GAM_pc_fn_vPruneDscLessDirectories",
-"src": "src/GAM/GAM_init.c",
+"name": "GAM_fn_vCreateListOfLevel",
+"src": "src/GAM/Basic.c",
 "len": 345,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00404BA0",
 "name": "FUN_00404ba0",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/Basic.c",
 "len": 65,
 "verdict": "EXACT"
 },
@@ -1191,8 +1191,8 @@
 },
 {
 "addr": "0x00407AD0",
-"name": "FUN_00407ad0",
-"src": "src/GAM/GAM_init.c",
+"name": "fn_vFirstInitObjectTypeStructure",
+"src": "src/GAM/ObjType.c",
 "len": 48,
 "verdict": "EXACT"
 },
@@ -3089,7 +3089,7 @@
 {
 "addr": "0x00413860",
 "name": "fn_vAnalyse3DOSSpecialInputActions",
-"src": "src/IPT/IPT_Anal.c",
+"src": "src/GAM/Input.c",
 "len": 41,
 "verdict": "EXACT"
 },
@@ -3201,14 +3201,14 @@
 {
 "addr": "0x00414080",
 "name": "CAM_fn_vSetCineinfoCurrentFromInit",
-"src": "src/GAM/ToolCam.c",
+"src": "src/GAM/Actions/cineinfo.c",
 "len": 30,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004140A0",
 "name": "CAM_fn_vSetCineinfoWorkFromCurrent",
-"src": "src/GAM/ToolCam.c",
+"src": "src/GAM/Actions/cineinfo.c",
 "len": 34,
 "verdict": "EXACT"
 },
@@ -3495,7 +3495,7 @@
 {
 "addr": "0x00414E70",
 "name": "FUN_00414e70",
-"src": "src/GAM/GAM_init.c",
+"src": "src/GAM/Actions/MSPrtSrc.c",
 "len": 14,
 "verdict": "EXACT"
 },
@@ -5203,7 +5203,7 @@
 {
 "addr": "0x0041A610",
 "name": "fn_vUpdateFrameMatrix",
-"src": "src/GAM/PlayAnim/PlayAnim.c",
+"src": "src/GAM/PlayAnim/a3x_intn.c",
 "len": 485,
 "verdict": "MISMATCH"
 },
@@ -5294,7 +5294,7 @@
 {
 "addr": "0x0041B110",
 "name": "GAM_pc_fn_vTakeSnapShot",
-"src": "src/IPT/IPT_Anal.c",
+"src": "src/GAM/PlayAnim/playevts.c",
 "len": 159,
 "verdict": "EXACT"
 },
@@ -7541,7 +7541,7 @@
 {
 "addr": "0x00429890",
 "name": "GLI_vDrawWorldSprite",
-"src": "src/GLI/Object.c",
+"src": "src/GLI/u_Draw.c",
 "len": 672,
 "verdict": "MISMATCH"
 },
@@ -7961,7 +7961,7 @@
 {
 "addr": "0x0042D1B0",
 "name": "GLI_fn_szGetPathOfTexture",
-"src": "src/GLI/Path.c",
+"src": "src/GLI/texture_mipmap.c",
 "len": 6,
 "verdict": "EXACT"
 },
@@ -8199,21 +8199,21 @@
 {
 "addr": "0x0042DEC0",
 "name": "IPT_pc_fn_vInitInputDevices",
-"src": "src/GAM/GAM_init.c",
+"src": "src/IPT/IPT_Main.c",
 "len": 330,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0042E010",
 "name": "GAM_pc_fn_vShutdownInputDevices",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/IPT/IPT_Main.c",
 "len": 33,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0042E040",
 "name": "IPT_pc_fn_vCreateMouseDevice",
-"src": "src/IPT/IPT_Kwan.c",
+"src": "src/IPT/IPT_Main.c",
 "len": 78,
 "verdict": "EXACT"
 },
@@ -9578,7 +9578,7 @@
 {
 "addr": "0x00440AE0",
 "name": "MGT_fn_vLastDesInitMagnet",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/MGT/MGT.c",
 "len": 100,
 "verdict": "EXACT"
 },
@@ -10348,7 +10348,7 @@
 {
 "addr": "0x004468D0",
 "name": "GAM_pc_fn_vSetParticuleRate",
-"src": "src/GAM/GAM_init.c",
+"src": "src/PRT/PrtSrc.c",
 "len": 10,
 "verdict": "EXACT"
 },
@@ -15864,14 +15864,14 @@
 {
 "addr": "0x0045ECC0",
 "name": "GLI_pc_fn_vOpenFileWithCdFallback",
-"src": "src/GLI/CdFileLoader.c",
+"src": "src/GLI/ui_state.c",
 "len": 210,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0045EDA0",
 "name": "GAM_pc_fn_vCloseCdFallbackFile",
-"src": "src/GAM/GAM_engine.c",
+"src": "src/GLI/ui_state.c",
 "len": 18,
 "verdict": "EXACT"
 },

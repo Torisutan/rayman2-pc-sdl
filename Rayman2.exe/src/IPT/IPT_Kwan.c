@@ -82,24 +82,6 @@ enum { IPT_C_lAxisCapsRangeOffset = (int)&((INO_pc_tdstAxisDeviceCaps *)0)->a_st
 extern INO_tdhDevice __cdecl INO_pc_hCreateMouseDevice(unsigned short uwHistoricSize);
 extern short __cdecl INO_pc_wInitMouseState(INO_tdstDevice *pDevice, short hDev);
 
-/* 0x0042E040 */
-void __cdecl IPT_pc_fn_vCreateMouseDevice(long _lParam)
-{
-    INO_tdhDevice hDevice;
-
-    if (IPT_pc_g_bMouseEnabled != 0 && IPT_g_hInputStructure.a_hINODevice[IPT_E_MouseDeviceEvent] == (void *)0)
-    {
-        hDevice = INO_pc_hCreateMouseDevice(2);
-        if (hDevice != (INO_tdhDevice)0 && (hDevice->p_stState->ucStatus & INO_C_ucConnected) != 0)
-        {
-            IPT_g_hInputStructure.a_hINODevice[IPT_E_MouseDeviceEvent] = hDevice;
-            IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_MouseDeviceEvent] = IPT_C_ValideDevice;
-            ((INO_pc_tdstMouseState *)hDevice->p_stState)->p_fnInitMouseState = INO_pc_wInitMouseState;
-            ((INO_pc_tdstMouseState *)hDevice->p_stState)->p_fnInitMouseState(hDevice, (short)_lParam);
-        }
-    }
-}
-
 /* 0x0042EAF0 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_And(IPT_tdstKeyWordElement *_hKeyWordElement)
 {

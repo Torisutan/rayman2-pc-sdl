@@ -86,105 +86,13 @@ void fn_vInsertActorInDynamicHierarchy(HIE_tdstSuperObject *_hCharacter, ACP_tdx
     }
 }
 
-void fn_vFillDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector, ACP_tdxBool _bInit)
-{
-    long                                            i,j;
-    SECT_tdxHandleOfElementLstCharacter             hCharacterList;
-    SECT_tdxHandleOfElementLstActivityInteraction   hActivityList;
-    HIE_tdxHandleToSuperObject                      hCharacter;
-    HIE_tdxHandleToSuperObject                      hChildSector;
-    tdxHandleToAlwaysActiveCharacterNode            hCharAlwaysActiveNode;
-    HIE_tdxHandleToSuperObject                      *p_hGenerator;
-    HIE_tdxHandleToSuperObject                      *p_hLastGenerator;
-    ACP_tdxIndex                                    xIndex , xIndexMax;
-    char                                            cCounter;
-    ACP_tdxBool                                     bNewSector;
-
-    cCounter = (char)GAM_g_ulEngineTrameNumber;
-
-    bNewSector = (ACP_tdxBool) (_bInit || ( SECT_cGetCounterInSector(_hSOCurrentSector) != cCounter ));
-
-    SECT_M_ForEachCharListInSector(_hSOCurrentSector,hCharacterList,i)
-    {
-        hCharacter = SECT_GetCharacterInList(hCharacterList);
-        fn_vInsertActorInDynamicHierarchy(hCharacter , bNewSector);
-    }
-
-    SECT_M_ForEachActivityNodeInActivityInteractionList(_hSOCurrentSector,hActivityList,i)
-    {
-        hChildSector = SECT_GetSectorInActivityList(hActivityList);
-        bNewSector = (ACP_tdxBool) (_bInit || ( SECT_cGetCounterInSector(hChildSector) != cCounter ));
-        SECT_M_ForEachCharListInSector(hChildSector,hCharacterList,j)
-        {
-            hCharacter = SECT_GetCharacterInList(hCharacterList);
-            fn_vInsertActorInDynamicHierarchy(hCharacter , bNewSector);
-        }
-    }
-
-    M_ForEachAlwaysActiveCharacterNode(hCharAlwaysActiveNode,i)
-    {
-        hCharacter = fn_hGetCharacterInAlwaysActiveCharacterNode(hCharAlwaysActiveNode);
-        fn_vInsertActorInDynamicHierarchy(hCharacter , _bInit);
-    }
-
-    hCharacter = g_stAlways.d_stAlwaysSuperObject;
-    p_hGenerator = g_stAlways.d_hAlwaysGenerator;
-    p_hLastGenerator = p_hGenerator + g_stAlways.ulMaxNumberOfAlways;
-    for( ; p_hGenerator < p_hLastGenerator; hCharacter++, p_hGenerator++ )
-    {
-        if( M_GetMSHandle(hCharacter, StandardGame) )
-        {
-
-            bNewSector = (ACP_tdxBool) (_bInit ||
-                        (   ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo &&
-                            fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo) &&
-                            (SECT_cGetCounterInSector(fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo)) != cCounter) ));
-
-            fn_vInsertActorInDynamicHierarchy(hCharacter , bNewSector);
-        }
-    }
-
-    xIndexMax = HIE_g_xFixIndex;
-    for ( xIndex=0 ; xIndex<xIndexMax ; xIndex++)
-    {
-        HIE_tdxHandleToSuperObject hFixSPO ;
-
-        hFixSPO = HIE_fn_hGetElementFormFixViewport (xIndex) ;
-        fn_vInsertActorInDynamicHierarchy(hFixSPO , _bInit);
-    }
-}
-
 void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);   /* 0x00419B90 */
 
 void fn_vClearDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector);
 
 void fn_vDesinitInactivePerso();
 
-void fn_vUpdateDynamicHierarchy(void)
-{
-    HIE_tdstSuperObject *hActualSector;
-    HIE_tdstSuperObject *hOldSector;
-    ACP_tdxBool          bInit;
-
-    /* 0x00419B90 */
-    hActualSector = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(
-        ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(GAM_pc_g_hMainCharacterSO))->h_SectInfo);
-
-    if (hActualSector != g_hSOCurrentMainSector)
-    {
-        bInit = (ACP_tdxBool)(g_hSOCurrentMainSector == NULL);
-
-        hOldSector              = g_hSOCurrentMainSector;
-        g_hSOPreviousMainSector = hOldSector;
-        g_hSOCurrentMainSector  = hActualSector;
-
-        fn_vClearDynamicHierarchy(hOldSector);
-
-        fn_vFillDynamicHierarchy(g_hSOCurrentMainSector, bInit);
-
-        fn_vDesinitInactivePerso();
-    }
-}
+void fn_vFillDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector, ACP_tdxBool _bInit);
 
 #define GAM_g_hMainCharacterSO   (GAM_g_stEngineStructure.g_hMainActor)
 
@@ -326,6 +234,15 @@ extern void __cdecl fn_v_DynamicFree(void *param_1);
 
 typedef int GameEng_fn_vTreatCameraHierarchy_knob0, GameEng_fn_vTreatCameraHierarchy_knob1,
 	GameEng_fn_vTreatCameraHierarchy_knob2, GameEng_fn_vTreatCameraHierarchy_knob3;
+
+typedef int GameEng_fn_vTreatCameraHierarchy_knob0, GameEng_fn_vTreatCameraHierarchy_knob1,
+	GameEng_fn_vTreatCameraHierarchy_knob2, GameEng_fn_vTreatCameraHierarchy_knob3,
+	GameEng_fn_vTreatCameraHierarchy_knob4;
+
+typedef int GameEng_fn_vTreatCameraHierarchy_knob0, GameEng_fn_vTreatCameraHierarchy_knob1,
+	GameEng_fn_vTreatCameraHierarchy_knob2, GameEng_fn_vTreatCameraHierarchy_knob3,
+	GameEng_fn_vTreatCameraHierarchy_knob4, GameEng_fn_vTreatCameraHierarchy_knob5,
+	GameEng_fn_vTreatCameraHierarchy_knob6, GameEng_fn_vTreatCameraHierarchy_knob7;
 void __cdecl fn_vTreatCameraHierarchy(HIE_tdstSuperObject *hSuperObj,
                                       ACP_tdxBool bForcedActivity)
 {
@@ -655,6 +572,8 @@ unsigned char __cdecl GLI_pc_fn_bSubmitAngleQuad(void *hCamSector, void *hCamera
 
 extern void __cdecl FUN_0044c440(void);   /* 0x5115D0 */
 extern void __cdecl GLI_pc_fn_vDisplayMagicMirror(void *pvParam);
+
+void fn_vUpdateDynamicHierarchy(void);
 void GAM_fn_vEngine(void)
 {
 
@@ -858,39 +777,6 @@ void fn_vDisplayAll(void)
 extern void __cdecl GEO_fn_vComputeCameraParametersForCulling(void *, float);
 
 void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj);
-void fn_vDisplayFix(void)
-{
-
-    /* 0x00460670 */
-    int bEnabledWrite;
-
-    if (GAM_g_ucRefreshUi)
-        GLI_RefreshUiSurfaceUnsynchronized(GAM_pc_g_szUiSurfaceName);
-
-    GLI_ClearZBufferRegion(GAM_g_r_stFixViewportAttr.dwLeftInPixForClip, GAM_g_r_stFixViewportAttr.dwRightInPixForClip,
-                           GAM_g_r_stFixViewportAttr.dwTopInPixForClip, GAM_g_r_stFixViewportAttr.dwBottomInPixForClip);
-
-    GLI_xClearViewingList();
-
-    if (GLD_bRequestWriteToViewport(GAM_g_hDevice3D, GAM_g_hGLDFixViewport,
-                                    GAM_g_p_stFixViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x2a, -1, 0xff, 0xff, NULL);
-    }
-
-    GEO_fn_vComputeCameraParametersForCulling(GAM_g_p_stFixViewportAttr, 0.0f);
-
-    HIE_fn_bSendSPOToFixViewport(GAM_g_p_stFixViewportAttr, GAM_g_ulDisplayMode);
-    AGO_vDisplayGAUGES(GAM_g_p_stFixViewportAttr);
-    GLI_xSendListToViewport((unsigned long)GAM_g_p_stFixViewportAttr);
-
-    if (GLD_bWriteToViewportFinished(GAM_g_hDevice3D, GAM_g_hGLDFixViewport) == 0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x2b, -1, 0xff, 0xff, NULL);
-    }
-}
 
 #define GAM_M_GetEngineObjectOfActor(p_stSuperObject) \
     ((((p_stSuperObject)->ulTypeOfLinkedObject) != HIE_C_ulActor) ? NULL : \
@@ -1013,6 +899,133 @@ void fn_vDesinitInactivePerso()
 			SND_fn_vKillObjectSound2((long)hCharacter,GAM_g_lSoundObjectTypeAnim);
 		}
 	}
+}
+
+void fn_vFillDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector, ACP_tdxBool _bInit)
+{
+    long                                            i,j;
+    SECT_tdxHandleOfElementLstCharacter             hCharacterList;
+    SECT_tdxHandleOfElementLstActivityInteraction   hActivityList;
+    HIE_tdxHandleToSuperObject                      hCharacter;
+    HIE_tdxHandleToSuperObject                      hChildSector;
+    tdxHandleToAlwaysActiveCharacterNode            hCharAlwaysActiveNode;
+    HIE_tdxHandleToSuperObject                      *p_hGenerator;
+    HIE_tdxHandleToSuperObject                      *p_hLastGenerator;
+    ACP_tdxIndex                                    xIndex , xIndexMax;
+    char                                            cCounter;
+    ACP_tdxBool                                     bNewSector;
+
+    cCounter = (char)GAM_g_ulEngineTrameNumber;
+
+    bNewSector = (ACP_tdxBool) (_bInit || ( SECT_cGetCounterInSector(_hSOCurrentSector) != cCounter ));
+
+    SECT_M_ForEachCharListInSector(_hSOCurrentSector,hCharacterList,i)
+    {
+        hCharacter = SECT_GetCharacterInList(hCharacterList);
+        fn_vInsertActorInDynamicHierarchy(hCharacter , bNewSector);
+    }
+
+    SECT_M_ForEachActivityNodeInActivityInteractionList(_hSOCurrentSector,hActivityList,i)
+    {
+        hChildSector = SECT_GetSectorInActivityList(hActivityList);
+        bNewSector = (ACP_tdxBool) (_bInit || ( SECT_cGetCounterInSector(hChildSector) != cCounter ));
+        SECT_M_ForEachCharListInSector(hChildSector,hCharacterList,j)
+        {
+            hCharacter = SECT_GetCharacterInList(hCharacterList);
+            fn_vInsertActorInDynamicHierarchy(hCharacter , bNewSector);
+        }
+    }
+
+    M_ForEachAlwaysActiveCharacterNode(hCharAlwaysActiveNode,i)
+    {
+        hCharacter = fn_hGetCharacterInAlwaysActiveCharacterNode(hCharAlwaysActiveNode);
+        fn_vInsertActorInDynamicHierarchy(hCharacter , _bInit);
+    }
+
+    hCharacter = g_stAlways.d_stAlwaysSuperObject;
+    p_hGenerator = g_stAlways.d_hAlwaysGenerator;
+    p_hLastGenerator = p_hGenerator + g_stAlways.ulMaxNumberOfAlways;
+    for( ; p_hGenerator < p_hLastGenerator; hCharacter++, p_hGenerator++ )
+    {
+        if( M_GetMSHandle(hCharacter, StandardGame) )
+        {
+
+            bNewSector = (ACP_tdxBool) (_bInit ||
+                        (   ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo &&
+                            fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo) &&
+                            (SECT_cGetCounterInSector(fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo)) != cCounter) ));
+
+            fn_vInsertActorInDynamicHierarchy(hCharacter , bNewSector);
+        }
+    }
+
+    xIndexMax = HIE_g_xFixIndex;
+    for ( xIndex=0 ; xIndex<xIndexMax ; xIndex++)
+    {
+        HIE_tdxHandleToSuperObject hFixSPO ;
+
+        hFixSPO = HIE_fn_hGetElementFormFixViewport (xIndex) ;
+        fn_vInsertActorInDynamicHierarchy(hFixSPO , _bInit);
+    }
+}
+
+void fn_vUpdateDynamicHierarchy(void)
+{
+    HIE_tdstSuperObject *hActualSector;
+    HIE_tdstSuperObject *hOldSector;
+    ACP_tdxBool          bInit;
+
+    /* 0x00419B90 */
+    hActualSector = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(
+        ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(GAM_pc_g_hMainCharacterSO))->h_SectInfo);
+
+    if (hActualSector != g_hSOCurrentMainSector)
+    {
+        bInit = (ACP_tdxBool)(g_hSOCurrentMainSector == NULL);
+
+        hOldSector              = g_hSOCurrentMainSector;
+        g_hSOPreviousMainSector = hOldSector;
+        g_hSOCurrentMainSector  = hActualSector;
+
+        fn_vClearDynamicHierarchy(hOldSector);
+
+        fn_vFillDynamicHierarchy(g_hSOCurrentMainSector, bInit);
+
+        fn_vDesinitInactivePerso();
+    }
+}
+void fn_vDisplayFix(void)
+{
+
+    /* 0x00460670 */
+    int bEnabledWrite;
+
+    if (GAM_g_ucRefreshUi)
+        GLI_RefreshUiSurfaceUnsynchronized(GAM_pc_g_szUiSurfaceName);
+
+    GLI_ClearZBufferRegion(GAM_g_r_stFixViewportAttr.dwLeftInPixForClip, GAM_g_r_stFixViewportAttr.dwRightInPixForClip,
+                           GAM_g_r_stFixViewportAttr.dwTopInPixForClip, GAM_g_r_stFixViewportAttr.dwBottomInPixForClip);
+
+    GLI_xClearViewingList();
+
+    if (GLD_bRequestWriteToViewport(GAM_g_hDevice3D, GAM_g_hGLDFixViewport,
+                                    GAM_g_p_stFixViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
+    {
+        ERM_fn_vClearLastError(0);
+        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x2a, -1, 0xff, 0xff, NULL);
+    }
+
+    GEO_fn_vComputeCameraParametersForCulling(GAM_g_p_stFixViewportAttr, 0.0f);
+
+    HIE_fn_bSendSPOToFixViewport(GAM_g_p_stFixViewportAttr, GAM_g_ulDisplayMode);
+    AGO_vDisplayGAUGES(GAM_g_p_stFixViewportAttr);
+    GLI_xSendListToViewport((unsigned long)GAM_g_p_stFixViewportAttr);
+
+    if (GLD_bWriteToViewportFinished(GAM_g_hDevice3D, GAM_g_hGLDFixViewport) == 0)
+    {
+        ERM_fn_vClearLastError(0);
+        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x2b, -1, 0xff, 0xff, NULL);
+    }
 }
 
 extern void GAM_knob0(void), GAM_knob1(void), GAM_knob2(void), GAM_knob3(void), GAM_knob4(void),

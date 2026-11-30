@@ -135,6 +135,121 @@ void __cdecl GLI_vDisplayFrame(float *p_stTopLeft,
 
     GLI_vSetGlobalAlpha(xSavedAlpha);
 }
+#define GLI_g_bTakeCareOfAnimCoord_ADDR  (&GLI_M_g_bTakeCareOfAnimCoord_storage)
+#define GLI_g_bOneShotAnim_ADDR          (&GLI_M_g_bOneShotAnim_storage)
+#define GLI_g_bAnimFinishedFlag_ADDR     (&GLI_M_g_bAnimFinishedFlag_storage)
+#define GLI_g_xBaseTimeForAnim_ADDR      (&GLI_M_g_xBaseTimeForAnim_storage)
+#define GLI_SPRITE_MATERIAL_MASK   0xFFFFFBF7UL
+
+static const float GLI_gs_xSpriteNearClip = 0.0f;   /* 0x0049c614 */
+
+static const float GLI_gs_xSpriteFarClip  = 4.0f;   /* 0x0049c61c */
+
+unsigned char __cdecl GLI_vDrawWorldSprite(
+    MTH3D_tdstVector           *pPosition,
+    void                       *hMaterial,
+    MTH_tdxReal                 xScaleX,
+    MTH_tdxReal                 xScaleY,
+    GLD_tdstViewportAttributes *p_stViewport,
+    unsigned long               ulAnimTime)
+{
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals;
+
+    void *p_vSpecificToXD = p_stViewport->p_vSpecificToXD;
+    void *p_stCam         = *(void **)p_vSpecificToXD;
+
+    MTH3D_tdstVector stSrc;
+    float aTransformed[4];
+    float aProjCenter[4];
+    float aSpriteCorners[12];
+    float aProjCorners[12];
+
+    struct { float xX, xY, xZ, xW; } aQuad[4];
+    MTH_tdxReal xAnimTime;
+
+    *GLI_g_bTakeCareOfAnimCoord_ADDR = 1;
+    *GLI_g_bOneShotAnim_ADDR         = 1;
+    *GLI_g_bAnimFinishedFlag_ADDR    = 0;
+
+    xAnimTime = MTH_M_xLongToReal(ulAnimTime);
+    *GLI_g_xBaseTimeForAnim_ADDR = xAnimTime;
+
+    stSrc.xX = pPosition->xX;
+    stSrc.xY = pPosition->xY;
+    stSrc.xZ = pPosition->xZ;
+    POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aTransformed,
+                            &((GLI_tdstCamera *)p_stCam)->stMatrix,
+                            &stSrc);
+
+    GLI_xSerialProjection(p_stCam, 1, aTransformed, aProjCenter);
+
+    aSpriteCorners[0]  = xScaleX;
+    aSpriteCorners[1]  = 0.0f;
+    aSpriteCorners[2]  = aTransformed[2];
+    aSpriteCorners[3]  = 0.0f;
+    aSpriteCorners[4]  = 0.0f;
+    aSpriteCorners[5]  = -xScaleY;
+    aSpriteCorners[6]  = aTransformed[2];
+    aSpriteCorners[7]  = 0.0f;
+    aSpriteCorners[8]  = 0.0f;
+    aSpriteCorners[9]  = 0.0f;
+
+    aSpriteCorners[10] = aTransformed[2];
+    aSpriteCorners[11] = 0.0f;
+
+    GLI_xSerialProjectionNoTrans(p_stCam, 3, aSpriteCorners, aProjCorners);
+
+    aQuad[0].xX = ((aProjCenter[0] - aProjCorners[0]) - aProjCorners[4]) + aProjCorners[8];
+    aQuad[0].xY = ((aProjCenter[1] - aProjCorners[1]) - aProjCorners[5]) + aProjCorners[9];
+    aQuad[1].xX = ((aProjCorners[0] + aProjCenter[0]) - aProjCorners[4]) + aProjCorners[8];
+    aQuad[1].xY = ((aProjCorners[1] + aProjCenter[1]) - aProjCorners[5]) + aProjCorners[9];
+    aQuad[2].xX = aProjCorners[0] + aProjCorners[4] + aProjCorners[8] + aProjCenter[0];
+    aQuad[2].xY = aProjCorners[1] + aProjCorners[5] + aProjCorners[9] + aProjCenter[1];
+    aQuad[3].xX = aProjCorners[4] + aProjCorners[8] + (aProjCenter[0] - aProjCorners[0]);
+    aQuad[3].xY = aProjCorners[5] + aProjCorners[9] + (aProjCenter[1] - aProjCorners[1]);
+
+    *GLI_g_bTakeCareOfAnimCoord_ADDR = 1;
+    *GLI_g_bOneShotAnim_ADDR         = 1;
+    *GLI_g_bAnimFinishedFlag_ADDR    = 0;
+    *GLI_g_xBaseTimeForAnim_ADDR = xAnimTime;
+
+    p_stGlobals = GLI_BIG_GLOBALS;
+    p_stGlobals->hCurrentMaterial = hMaterial;
+
+    {
+        unsigned long ulSavedDrawMode;
+
+        ulSavedDrawMode = (unsigned long)p_stGlobals->lHierachDrawMask;
+        p_stGlobals->lHierachDrawMask = GLI_SPRITE_MATERIAL_MASK;
+
+        p_stGlobals = GLI_BIG_GLOBALS;
+        GLI_vDoMaterialSelection(p_stGlobals);
+
+        p_stGlobals = GLI_BIG_GLOBALS;
+        p_stGlobals->xTextureDontAcceptFog = 1;
+        p_stGlobals = GLI_BIG_GLOBALS;
+        p_stGlobals->xWaterPlaneDistance = 0;
+
+        if (GLI_gs_xSpriteNearClip < aProjCenter[2] &&
+            aProjCenter[2] <= GLI_gs_xSpriteFarClip)
+        {
+            p_stGlobals = GLI_BIG_GLOBALS;
+            (*GLI_DRV_vSendSpriteToClip_)(
+                (struct GLI_tdstAligned2DVector_ *)&aQuad[0],
+                aProjCenter[2],
+                p_stGlobals);
+        }
+
+        p_stGlobals = GLI_BIG_GLOBALS;
+        p_stGlobals->lHierachDrawMask = ulSavedDrawMode;
+    }
+
+    *GLI_g_bTakeCareOfAnimCoord_ADDR = 0;
+    *GLI_g_bOneShotAnim_ADDR         = 0;
+
+    /* 0x4a7270 */
+    return *GLI_g_bAnimFinishedFlag_ADDR;
+}
 
 typedef int u_Draw_GLI_vDrawWorldPlanarSprite_knob0, u_Draw_GLI_vDrawWorldPlanarSprite_knob1,
 	u_Draw_GLI_vDrawWorldPlanarSprite_knob2, u_Draw_GLI_vDrawWorldPlanarSprite_knob3,
