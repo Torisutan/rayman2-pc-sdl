@@ -440,6 +440,23 @@ def check_level(exe, d, level, language):
                if f[0] == "V" and int(f[1]) == visit_kinds()[single]}
         conv_text += "; %s rebuilt %d / %d" % (single[len("eVisit"):], len(met & elements), len(met))
         ok_conv = ok_conv and met <= elements
+    # every animation's events (the array at +4, count at +0x1A) are rebuilt, whichever
+    # structure the walk met the animation through
+    ev_kind = visit_kinds()["eVisitAnimEvents"]
+    rebuilt_ev = {old for kind, old, n, new in ranges if kind == ev_kind}
+
+    def rd32(addr):
+        for i in range(3):
+            b0, d0 = images[i][0], data[i]
+            if b0 <= addr and addr + 4 <= b0 + len(d0):
+                return struct.unpack_from("<I", d0, addr - b0)[0]
+        return 0
+    anims = [int(f[2], 16) for f in (x.split() for x in p.stdout.splitlines())
+             if f[0] == "V" and int(f[1]) == visit_kinds()["eVisitAnim3d"]]
+    with_events = [a for a in anims if rd32(a + 4) and (rd32(a + 0x18) >> 16) & 0xFF]
+    missed = [a for a in with_events if rd32(a + 4) not in rebuilt_ev]
+    conv_text += "; animation events rebuilt %d / %d" % (len(with_events) - len(missed), len(with_events))
+    ok_conv = ok_conv and not missed
     ok = ok and ok_conv
     parts = []
     for i, name in ((0, "fix"), (1, "level")):
