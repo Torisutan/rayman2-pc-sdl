@@ -103,7 +103,7 @@ void GLI_fn_vAddSafeAreaBox(long lKey, MTH_tdxReal xLeft, MTH_tdxReal xTop, MTH_
     p_stBox->lGroup  = lKey;
 }
 
-static unsigned char GLI_fn_bSafeAreaBoxesTouch(GLI_tdstSafeAreaBox *p_stA, GLI_tdstSafeAreaBox *p_stB)
+static unsigned char fn_bSafeAreaBoxesTouch(GLI_tdstSafeAreaBox *p_stA, GLI_tdstSafeAreaBox *p_stB)
 {
     return (unsigned char)(    p_stA->xLeft   <= MTH_M_xAdd( p_stB->xRight,  GLI_C_xSafeAreaGroupGap )
                             && p_stB->xLeft   <= MTH_M_xAdd( p_stA->xRight,  GLI_C_xSafeAreaGroupGap )
@@ -128,7 +128,7 @@ void GLI_fn_vComputeSafeAreaAnchors(MTH_tdxReal xFull)
         {
             if ( gs_a_stSafeAreaBox[j].lGroup < 0
               || gs_a_stSafeAreaBox[j].lGroup == gs_a_stSafeAreaBox[i].lGroup
-              || !GLI_fn_bSafeAreaBoxesTouch( &gs_a_stSafeAreaBox[i], &gs_a_stSafeAreaBox[j] ) )
+              || !fn_bSafeAreaBoxesTouch( &gs_a_stSafeAreaBox[i], &gs_a_stSafeAreaBox[j] ) )
                 continue;
             lOld = gs_a_stSafeAreaBox[j].lGroup;
             lNew = gs_a_stSafeAreaBox[i].lGroup;

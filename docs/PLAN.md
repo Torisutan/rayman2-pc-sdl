@@ -1603,7 +1603,7 @@ way. Linked-in GL (`USE_GLI_GL`) only where a target has no driver modules.
 **Measuring.**
 1. Regression: the suite with `GliGL3` against `base_modern` must be unchanged. This checks the
    claim that the hashed state does not depend on the renderer: `drv.2d` counts the 2D sends on
-   the exe side (`REGRESS_fn_vAddSends`), before the driver; the paths where the driver feeds back
+   the exe side (`fn_vAddSends`), before the driver; the paths where the driver feeds back
    (mode list, texture sizes, flip timing) are the suspects if it changes.
 2. Screenshots: `tools/run.py --shot` at fixed frames of the five suite scenarios, DX6 and GL,
    compared by a small diff tool (per-pixel tolerance for filtering and dithering; report

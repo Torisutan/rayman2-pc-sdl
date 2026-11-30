@@ -54,7 +54,7 @@ static const int gs_a_iErmButtonResult[6][ERM_C_ucMaxButtons] =
     { ERM_C_iResultRetry,  ERM_C_iResultCancel, 0                    }
 };
 
-static const char *Erm_fn_szButtonText(int iResult)
+static const char *fn_szButtonText(int iResult)
 {
     switch (iResult)
     {
@@ -84,7 +84,7 @@ int Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle)
     {
         a_stButton[i].flags    = 0;
         a_stButton[i].buttonID = gs_a_iErmButtonResult[uiButtons][i];
-        a_stButton[i].text     = Erm_fn_szButtonText(gs_a_iErmButtonResult[uiButtons][i]);
+        a_stButton[i].text     = fn_szButtonText(gs_a_iErmButtonResult[uiButtons][i]);
         iNbButtons++;
     }
     /* Return takes the first button; Escape takes cancel, or the only button */

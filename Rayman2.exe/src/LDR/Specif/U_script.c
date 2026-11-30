@@ -29,7 +29,7 @@
 #define C_lMaxPath  260
 
 /* state of the generator of rand (the Microsoft C runtime starts at 1) */
-static unsigned int s_uiRandSeed = 1;
+static unsigned int gs_uiRandSeed = 1;
 
 /* A search of _findfirst: the directory, its matching names in order, the next one */
 typedef struct tdstFind_
@@ -47,13 +47,13 @@ typedef struct tdstFind_
  ********************************************************************************************/
 int LDR_fn_iRand( void )
 {
-    s_uiRandSeed = s_uiRandSeed * 214013u + 2531011u;
-    return (int)( ( s_uiRandSeed >> 16 ) & 0x7fff );
+    gs_uiRandSeed = gs_uiRandSeed * 214013u + 2531011u;
+    return (int)( ( gs_uiRandSeed >> 16 ) & 0x7fff );
 }
 
 void LDR_fn_vSeedRand( unsigned int uiSeed )
 {
-    s_uiRandSeed = uiSeed;
+    gs_uiRandSeed = uiSeed;
 }
 
 /********************************************************************************************
