@@ -1663,8 +1663,11 @@ way. Linked-in GL (`USE_GLI_GL`) only where a target has no driver modules.
   frames of a synchronised flip are timed by the engine (`SimulateFlipSynchroWithoutVSync`) since a
   GL swap cannot wait for a blank without presenting.
 - Expected differences in the screenshots: 32-bit colour buffer and no dithering (DX6 renders into
-  a 16-bit mode), key discard after filtering, a texture-less stage reads white (as Direct3D's
-  fixed function, assumed).
+  a 16-bit mode), key discard after filtering.
+- Settled 30.11.2026: a texture-less stage gives the diffuse colour whatever its operation. The
+  shared files leave SELECTARG1 (texture) set for a texture-less draw that follows an additive
+  texture; DX6 draws the diffuse colour there (hall of doors' level-name window after a save
+  load: black translucent), while reading the texture as white drew it opaque white.
 - With the key on, GL3 also discards alpha-0 texels of alpha formats (Direct3D compares colour only).
 - Which of the 26 non-matching DX6 functions are among the shared files (they specify the GL
   driver too).
