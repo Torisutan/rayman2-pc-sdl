@@ -950,8 +950,8 @@ static const char SNA_pc_szFmtLevels[] = "%s\\%s";
 void __cdecl SNA_pc_vVerifyCdLevelsFile(void)
 {
     char           a_cPath[0x108];
-    HANDLE         hFile;
-    DWORD          dwRead;
+    SNA_pc_tdhFile hFile;
+    unsigned long  ulRead;
     unsigned long  ulWord;
     unsigned long  a_ulHdr[4];
     unsigned long  a_ulValue[8];
@@ -968,9 +968,9 @@ void __cdecl SNA_pc_vVerifyCdLevelsFile(void)
     }
 
     /* eight header words, each (word - a) ^ b with a += c, b += d after every word */
-    SNA_pc_M_bReadFile(hFile, a_ulHdr, 0x10, &dwRead);
+    SNA_pc_M_bReadFile(hFile, a_ulHdr, 0x10, &ulRead);
     for (i = 0; i < 8; i++) {
-        SNA_pc_M_bReadFile(hFile, &ulWord, 4, &dwRead);
+        SNA_pc_M_bReadFile(hFile, &ulWord, 4, &ulRead);
         a_ulValue[i] = (ulWord - a_ulHdr[0]) ^ a_ulHdr[1];
         a_ulHdr[0] += a_ulHdr[2];
         a_ulHdr[1] += a_ulHdr[3];
@@ -1114,8 +1114,8 @@ L_epi:
 #else
 unsigned char __cdecl SNA_pc_bOpenEmbeddedSna(void *_p_stFile)
 {
-    HANDLE         hFile;
-    DWORD          ulOffset;
+    SNA_pc_tdhFile hFile;
+    DWORD          ulOffset;   /* the declaration's type (SNA_pc_fn_hOpenFileAtSinusOffset) */
     unsigned long  ulWord;
     unsigned long  ulX;
     unsigned long  ulPos;
@@ -1124,7 +1124,7 @@ unsigned char __cdecl SNA_pc_bOpenEmbeddedSna(void *_p_stFile)
     if (hFile == SNA_pc_C_hInvalidFile) {
         return 0;
     }
-    SNA_pc_M_ulSeekFile(hFile, (LONG)ulOffset, SNA_pc_C_ulSeekBegin);
+    SNA_pc_M_ulSeekFile(hFile, (long)ulOffset, SNA_pc_C_ulSeekBegin);
 
     SNA_pc_vInitStream(6, _p_stFile);
     SNA_pc_g_a_ucLoadKey[3] = (unsigned char)~SNA_pc_g_a_ucLoadKey[2];
@@ -1322,8 +1322,8 @@ L_epi:
 HANDLE __cdecl SNA_pc_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
 {
     char           a_cPath[0x104];
-    HANDLE         hFile;
-    DWORD          dwRead;
+    SNA_pc_tdhFile hFile;
+    unsigned long  ulRead;
     unsigned long  ulWord;
     unsigned long  a_ulHdr[4];
     unsigned long  ulCount;
@@ -1367,11 +1367,11 @@ HANDLE __cdecl SNA_pc_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
     lPos = (long)dFloor2 * (long)SNA_pc_g_ulOffsetMul + SNA_pc_g_lOffsetBase;
 
     SNA_pc_M_ulSeekFile(hFile, lPos, SNA_pc_C_ulSeekBegin);
-    SNA_pc_M_bReadFile(hFile, a_ulHdr, 0x10, &dwRead);
+    SNA_pc_M_bReadFile(hFile, a_ulHdr, 0x10, &ulRead);
     a_ulHdr[0] += a_ulHdr[2] * ulCount;
     a_ulHdr[1] += a_ulHdr[3] * ulCount;
-    SNA_pc_M_ulSeekFile(hFile, (LONG)(ulCount * 4), SNA_pc_C_ulSeekCurrent);
-    SNA_pc_M_bReadFile(hFile, &ulWord, 4, &dwRead);
+    SNA_pc_M_ulSeekFile(hFile, (long)(ulCount * 4), SNA_pc_C_ulSeekCurrent);
+    SNA_pc_M_bReadFile(hFile, &ulWord, 4, &ulRead);
     *p_ulOffset = (ulWord - a_ulHdr[0]) ^ a_ulHdr[1];
 
     /* The CD split this stream into files of (ulUnitNumerator / ulUnitDenominator) << 11 bytes
