@@ -19,6 +19,8 @@
  *     before the frames that follow; tools/regress.py skips '#' lines;
  *   - R2_REGRESS_PRESENT=N: the driver presents every Nth frame only (0: never), so the run is
  *     not held to the display's refresh (REGRESS_fn_vFlip);
+ *   - with RAYMAN2_HIGH_FRAMERATE a frame is one logic step; R2_REGRESS_DRAWS=N draws N times per
+ *     step (REGRESS_fn_lStepsToDo), which must leave every line unchanged;
  *
  * Output (R2_REGRESS_OUT): one line per frame, "frame hash field=value ...", the state the previous
  * frame left: engine structure fields (no pointers, handles or real-time counts), main actor
@@ -90,6 +92,10 @@ static int            gs_iNbLevel;
 static int            gs_iLevel;                  /* index of gs_szLevel in gs_a_szLevel */
 static unsigned long  gs_ulRequestFrame;          /* gs_ulFrame of the last request */
 static unsigned long  gs_ulPresentEvery = 1;      /* R2_REGRESS_PRESENT (REGRESS_fn_vFlip) */
+#ifdef RAYMAN2_HIGH_FRAMERATE
+static unsigned long  gs_ulDrawsPerStep = 1;      /* R2_REGRESS_DRAWS (REGRESS_fn_lStepsToDo) */
+static unsigned long  gs_ulDraw;                  /* display frames started so far */
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 static unsigned long  gs_ulSlot;   /* R2_REGRESS_SLOT: save folder loaded before the level (0 = none) */
 static long           gs_lFrames = 1800;
 static unsigned long  gs_ulFrame;                 /* frames started so far (virtual clock) */
@@ -220,6 +226,11 @@ int __cdecl REGRESS_fn_bActive(void)
     if (REGRESS_fn_bEnv("R2_REGRESS_PRESENT", szBuf, sizeof(szBuf))) {
         gs_ulPresentEvery = (unsigned long)atol(szBuf);
     }
+#ifdef RAYMAN2_HIGH_FRAMERATE
+    if (REGRESS_fn_bEnv("R2_REGRESS_DRAWS", szBuf, sizeof(szBuf)) && atol(szBuf) > 0) {
+        gs_ulDrawsPerStep = (unsigned long)atol(szBuf);
+    }
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     if (REGRESS_fn_bEnv("R2_REGRESS_RECORD", szBuf, sizeof(szBuf))) {
         gs_p_stRecord = fopen(szBuf, "wt");
     } else if (REGRESS_fn_bEnv("R2_REGRESS_INPUT", szBuf, sizeof(szBuf))) {
@@ -367,6 +378,9 @@ static void REGRESS_fn_vHookDevices(void)
 #define REGRESS_C_lSendLine       4
 #define REGRESS_C_lNbSend         5
 
+/* 1 while the sends are counted: always without the fixed step; with it, from a step through the
+   draw that follows it (further draws of the same step are not counted: REGRESS_fn_vBeforeDraw) */
+static unsigned long gs_ulCountSend = 1;
 static unsigned long gs_ulNbSendElement;   /* 3D elements: GLI_DRV_g_xSendElementTIToClip_TRIANGLES calls */
 static void (__cdecl *gs_pfnRealSendElement)(void *, void *);
 
@@ -388,28 +402,28 @@ static void (*gs_pfnRealSendLine)(struct GLD_tdstViewportAttributes *, struct GL
 static void REGRESS_fn_vSendSprite(struct GLI_tdstAligned2DVector_ *p_stVertex, MTH_tdxReal xZ,
                                    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
-    gs_a_ulNbSend[REGRESS_C_lSendSprite]++;
+    gs_a_ulNbSend[REGRESS_C_lSendSprite] += gs_ulCountSend;
     gs_pfnRealSendSprite(p_stVertex, xZ, p_stGlobals);
 }
 
 static void REGRESS_fn_vSendSpriteUV(struct GLI_tdstAligned2DVector_ *p_stVertex, MTH_tdxReal *p_xUV, MTH_tdxReal xZ,
                                      struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
-    gs_a_ulNbSend[REGRESS_C_lSendSpriteUV]++;
+    gs_a_ulNbSend[REGRESS_C_lSendSpriteUV] += gs_ulCountSend;
     gs_pfnRealSendSpriteUV(p_stVertex, p_xUV, xZ, p_stGlobals);
 }
 
 static void REGRESS_fn_vSendSpriteCol(struct GLI_tdstAligned2DVector_ *p_stVertex, unsigned long *p_ulColors,
                                       unsigned long ulArg, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
-    gs_a_ulNbSend[REGRESS_C_lSendSpriteCol]++;
+    gs_a_ulNbSend[REGRESS_C_lSendSpriteCol] += gs_ulCountSend;
     gs_pfnRealSendSpriteCol(p_stVertex, p_ulColors, ulArg, p_stGlobals);
 }
 
 static void REGRESS_fn_vSendTriangles(struct GLI_tdstAligned2DVector_ *p_stVertex, struct GLI_tdst2DUVValues_ *p_stUV,
                                       struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
-    gs_a_ulNbSend[REGRESS_C_lSendTriangles]++;
+    gs_a_ulNbSend[REGRESS_C_lSendTriangles] += gs_ulCountSend;
     gs_pfnRealSendTriangles(p_stVertex, p_stUV, p_stGlobals);
 }
 
@@ -419,7 +433,7 @@ static void REGRESS_fn_vSendLine(struct GLD_tdstViewportAttributes *p_stVpt, str
                                  struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, long lDrawModeMask,
                                  struct GEO_tdstColor *p_stColor)
 {
-    gs_a_ulNbSend[REGRESS_C_lSendLine]++;
+    gs_a_ulNbSend[REGRESS_C_lSendLine] += gs_ulCountSend;
     gs_pfnRealSendLine(p_stVpt, p_stVertex1, p_st2DVertex1, p_stVertex2, p_st2DVertex2, p_stGlobals, lDrawModeMask,
                        p_stColor);
 }
@@ -427,7 +441,7 @@ static void REGRESS_fn_vSendLine(struct GLD_tdstViewportAttributes *p_stVpt, str
 /* Both callers pass two arguments (the element or a count, the globals): passed on as they come. */
 static void __cdecl REGRESS_fn_vSendElement(void *p_vElement, void *p_vGlobals)
 {
-    gs_ulNbSendElement++;
+    gs_ulNbSendElement += gs_ulCountSend;
     gs_pfnRealSendElement(p_vElement, p_vGlobals);
 }
 
@@ -808,6 +822,29 @@ void __cdecl REGRESS_fn_vBeforeFrame(void)
     REGRESS_fn_vHookDevices();
     REGRESS_fn_vHookDriver();
     gs_ulFrame++;
+    gs_ulCountSend = 1;
 }
+
+#ifdef RAYMAN2_HIGH_FRAMERATE
+/* With the fixed step a frame of the run is a logic step: the virtual clock, the hash line and the
+ * input script advance per step (REGRESS_fn_vBeforeFrame before each one). R2_REGRESS_DRAWS=N
+ * draws N times per step (default 1): one display frame with the step, N-1 without. The draw path
+ * changes no logic state, so every N gives the same lines (drv.* counts the first draw only). */
+long __cdecl REGRESS_fn_lStepsToDo(void)
+{
+    if (!REGRESS_fn_bActive()) {
+        return -1;
+    }
+    return gs_ulDraw++ % gs_ulDrawsPerStep == 0 ? 1 : 0;
+}
+
+void __cdecl REGRESS_fn_vBeforeDraw(void)
+{
+    if (!REGRESS_fn_bActive()) {
+        return;
+    }
+    gs_ulCountSend = 0;
+}
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 #endif /* RAYMAN2_REGRESS */

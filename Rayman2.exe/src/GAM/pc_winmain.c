@@ -347,9 +347,9 @@ void FUN_00401160(void)
         fn_vResetEngineFromPaused();
         ResetEvent(*g_hEngineEventIsPaused);
     }
-#ifdef RAYMAN2_REGRESS
-    REGRESS_fn_vBeforeFrame();
-#endif /* RAYMAN2_REGRESS */
+#if defined(RAYMAN2_REGRESS) && !defined(RAYMAN2_HIGH_FRAMERATE)
+    REGRESS_fn_vBeforeFrame();   /* with the fixed step: before each step (fn_vOneTrame) */
+#endif /* RAYMAN2_REGRESS && !RAYMAN2_HIGH_FRAMERATE */
     fn_vOneTrame();             /* 0x004049E0 */
 }
 #endif /* USE_SDL */

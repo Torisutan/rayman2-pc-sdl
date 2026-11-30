@@ -382,6 +382,42 @@ feature, work starts now, one step per session.
    real time asks for (each with DT = 1/60, the clock advanced per step), then one render per
    display frame; vsync at the display's rate. Proof: a regression mode drawing 2-3 times per
    step gives identical hashes (the draw path changes no logic state).
+   **Result (30.11.2026; define off by default, DEVIATIONS 28-29).**
+   - Loop: `fn_vOneTrame` runs the steps due as passes of `GAM_fn_vEngine` that step without
+     drawing (input read after each), then one pass that steps and draws (the original frame), or
+     only draws when no step is due. The body of `GAM_fn_vEngine` is kept; each part carries a
+     gate (`M_IfCanDoFullStep` / `M_IfCanDoDraw`, after the original engine structure's debug step
+     mode). Step: sound synchro, the logic block, the clock, `GLI_vUpdateEffectData`,
+     `GEO_fn_vMorphAddInMainLoop` (both advance by the useful DT, so they left the render). Draw:
+     flip, clear, scene, `fn_vDisplayAll`, and `FUN_0044c440` (it resets a counter the sector draw
+     increments, `SCT/Sector.c`).
+   - Clock: `fn_vActualizeEngineClock` still reads the timer (the pause and the AI freeze,
+     procedure 0x132, rewind it through `fn_vSaveEngineClock` / `fn_vLoadEngineClock`), but a step
+     counts one 60 Hz frame; right after the clock was set elsewhere the measured time stays. A
+     first version that never read the timer differed at the first frame after an AI freeze
+     (ski_10, Mapmonde frame 941: the original's delta is 0 there).
+   - Schedule (`GAM_fn_ulComputeStepsToDo`): the engine timer is read right after the flip
+     (`GAM_fn_vSampleFrameTime`), as the original reads its clock after the synchro; the time
+     between two flips is added to what was not stepped yet and taken in whole steps (at most 8,
+     the rest dropped); a timer that went back counts as no time. The rest, under one step, is
+     the blend factor step 4 needs. In a regression run the harness says when to step.
+   - Flip: the rate stays pinned to 60 for the readers but is no longer marked defaulted, so the
+     flip waits for the display's own vertical blank (DEVIATIONS 28).
+   - Harness: with the define, one hash line per step (`REGRESS_fn_vBeforeFrame` before each);
+     `R2_REGRESS_DRAWS=N` draws N times per step; `drv.*` count the first draw after a step.
+   - Measured (MSVC gate config, SDL off, no Dreamcast levels; suites against `harness2`): define
+     off 5/5 identical; define on, one draw per step 5/5 identical.
+   - **Proof not met: two draws per step differ in all 5** (three draws: the same first
+     differences). The draw path writes state the hash reads; these are step 3's first targets:
+     - `world.matrix` from the first frames of a level (Morb_00, Boat01 frame 60; menu run at the
+       Jail_10 intro, 829): in Morb_00 a single dynamic-world actor that appears at frame 61 gets
+       its global matrix from the draw (one draw: translation (-0.276, -5, 0.153), scale x/z 0.75;
+       two draws: (-0.227, -5, 0.154), scale 2.25), then keeps it. Main actor, designer variables
+       and standard game values stay identical in the whole Morb_00 run.
+     - `drv.2d` (Ski_10, Water_10 frame 125; Morb_00): 3 more sprites in the first draw after a
+       step: 2D state advancing per draw.
+     - Boat01: `world.game` differs from frame 609: a real logic divergence, cause not traced.
+   - Not measured: a live run above 60 Hz (none here), frame pacing on a real display.
 3. **Inventory of the draw path**, written here before code: superobject global matrices,
    animation channel matrices, camera, particles, morphs, lights, lens flare, water, HUD / fix
    viewport, and the steps done inside the render today (`GLI_vUpdateEffectData`,

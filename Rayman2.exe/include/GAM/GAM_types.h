@@ -464,6 +464,16 @@ long                fn_lGetSubMapNumber(void);
 unsigned long       fn_ulDetermineUsefulDT(void);
 void                fn_vFirstInitEngineClock(void);   /* 0x00409c50 */
 void                fn_vActualizeEngineClock(void);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* Fixed logic step (docs/PLAN.md "Display: frame rate decoupled from game logic"): fn_vOneTrame
+   runs the steps the real time asks for (GAM_fn_ulComputeStepsToDo), then one draw. A pass of
+   GAM_fn_vEngine does the step, the draw or both (both = the original frame). */
+#define GAM_C_ucEnginePassStep  0x01
+#define GAM_C_ucEnginePassDraw  0x02
+extern unsigned char GAM_g_ucEnginePass;
+unsigned long       GAM_fn_ulComputeStepsToDo(void);
+void                GAM_fn_vSampleFrameTime(void);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 void                fn_vInitEngineWhenInitApplication(void);
 void                fn_vStopEngineClock(void);
 void                fn_vSaveEngineClock(void);

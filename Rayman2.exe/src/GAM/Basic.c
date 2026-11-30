@@ -939,6 +939,12 @@ void fn_vStopEngineClock(void)
     TMR_fn_wStopTimer(GAM_g_sTimerHandle);
 }
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* The engine timer as the last step read it: the clock was set elsewhere when it differs */
+static unsigned long gs_ulStepTimerCountLow  = 0;
+static unsigned long gs_ulStepTimerCountHigh = 0;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
 void fn_vActualizeEngineClock(void)
 {
     stTimerCount stCurrentTimerCount;
@@ -961,6 +967,21 @@ void fn_vActualizeEngineClock(void)
                     : (stCurrentTimerCount.m_ulLowPart - GAM_g_ulCurrentTimerCountLow)))
         / GAM_g_ulTimerScale;
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    /* A logic step lasts one 60 Hz frame, as the retail game's frame on a 60 Hz display (the same
+       ticks-to-ms truncation), however many steps this display frame runs. Right after the clock
+       was set elsewhere (fn_vStartEngineClock, fn_vLoadEngineClock: level start, pause, freeze)
+       the measured time stays, as in the original. The read itself is kept, so the pause still
+       counts from the last read. */
+    if ((GAM_g_ulCurrentTimerCountLow == gs_ulStepTimerCountLow)
+        && (GAM_g_ulCurrentTimerCountHigh == gs_ulStepTimerCountHigh))
+    {
+        GAM_g_ulDeltaTimerCount = (unsigned long)GLI_pc_g_lTickBudget / GAM_g_ulTimerScale;
+    }
+    gs_ulStepTimerCountLow  = stCurrentTimerCount.m_ulLowPart;
+    gs_ulStepTimerCountHigh = stCurrentTimerCount.m_ulHighPart;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
     GAM_g_ulCurrentTimerCountLow  = stCurrentTimerCount.m_ulLowPart;
     GAM_g_ulCurrentTimerCountHigh = stCurrentTimerCount.m_ulHighPart;
 
@@ -976,6 +997,89 @@ void fn_vActualizeEngineClock(void)
             GAM_g_a_ulCounter[i]++;
     }
 }
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+#ifdef RAYMAN2_REGRESS
+#include "app/regress.h"
+#endif /* RAYMAN2_REGRESS */
+
+/* At most this many steps per display frame, as fn_ulDetermineUsefulDT takes at most 8 frame
+   lengths at once; a longer stall is dropped */
+#define C_ulMaxStepsPerFrame    8
+
+/* The engine timer right after the last flip (GAM_fn_vSampleFrameTime), and the time since then
+   not stepped yet, in ticks: between 0 and one step after each GAM_fn_ulComputeStepsToDo */
+static stTimerCount  gs_stFlipTimerCount;
+static stTimerCount  gs_stLastFlipTimerCount;
+static unsigned char gs_bFlipSampled = 0;
+static __int64       gs_llStepLag = 0;
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : Reads the engine timer right after the flip, as the original reads its
+                  clock "right after the VBL synchro": with the vertical sync the reads are
+                  one display frame apart, without the jitter of the frame's own work.
+ ----------------------------------------------------------------------------------------
+ */
+void GAM_fn_vSampleFrameTime(void)
+{
+    TMR_fn_wReadTimer(GAM_g_sTimerHandle, &gs_stFlipTimerCount);
+    gs_bFlipSampled = 1;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : Number of logic steps this display frame: the engine timer's time between
+                  the last two flips, added to what was not stepped yet, in whole steps of
+                  one 60 Hz frame. The rest (under one step) is kept: the part of a step the
+                  display is ahead of the logic. A timer that went back (fn_vStartEngineClock,
+                  fn_vLoadEngineClock) counts as no time.
+ ----------------------------------------------------------------------------------------
+ */
+unsigned long GAM_fn_ulComputeStepsToDo(void)
+{
+    __int64        llBudget = (__int64)GLI_pc_g_lTickBudget;
+    __int64        llDelta;
+    unsigned long  ulSteps;
+#ifdef RAYMAN2_REGRESS
+    long           lRegressSteps;
+#endif /* RAYMAN2_REGRESS */
+
+    if (!gs_bFlipSampled)
+    {
+        GAM_fn_vSampleFrameTime();
+        gs_stLastFlipTimerCount = gs_stFlipTimerCount;
+    }
+    llDelta = (__int64)(((unsigned __int64)gs_stFlipTimerCount.m_ulHighPart << 32) | gs_stFlipTimerCount.m_ulLowPart)
+            - (__int64)(((unsigned __int64)gs_stLastFlipTimerCount.m_ulHighPart << 32) | gs_stLastFlipTimerCount.m_ulLowPart);
+    gs_stLastFlipTimerCount = gs_stFlipTimerCount;
+    if (llDelta > 0)
+        gs_llStepLag += llDelta;
+
+    ulSteps = (llBudget > 0) ? (unsigned long)(gs_llStepLag / llBudget) : 1;
+    if (ulSteps > C_ulMaxStepsPerFrame)
+    {
+        ulSteps      = C_ulMaxStepsPerFrame;
+        gs_llStepLag = 0;
+    }
+    else
+    {
+        gs_llStepLag -= (__int64)ulSteps * llBudget;
+    }
+
+#ifdef RAYMAN2_REGRESS
+    /* a regression run's virtual clock advances per step: the harness says when to step */
+    lRegressSteps = REGRESS_fn_lStepsToDo();
+    if (lRegressSteps >= 0)
+    {
+        ulSteps      = (unsigned long)lRegressSteps;
+        gs_llStepLag = 0;
+    }
+#endif /* RAYMAN2_REGRESS */
+
+    return ulSteps;
+}
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 void fn_vSaveEngineClock(void)
 {

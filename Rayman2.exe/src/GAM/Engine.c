@@ -394,8 +394,15 @@ void fn_vChooseTheGoodDesInit(void)
     }
 }
 
+#if defined(RAYMAN2_HIGH_FRAMERATE) && defined(RAYMAN2_REGRESS)
+#include "app/regress.h"
+#endif /* RAYMAN2_HIGH_FRAMERATE && RAYMAN2_REGRESS */
+
 void fn_vOneTrame(void)
 {
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    unsigned long ulSteps;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     GAM_g_stEngineStructure.hGLDDevice   = (short)FUN_00401340(0);
     GAM_g_stEngineStructure.hGLDViewport = (short)FUN_00401350(0);
@@ -404,11 +411,45 @@ void fn_vOneTrame(void)
     p_fn_vNetEngine();
     if (GAM_fn_bIsStoppingProgram())
         return;
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    /* Fixed logic step: the steps the real time asks for (each one 60 Hz frame: logic, clock,
+       input), then one draw, at the display's rate. The last step and the draw are one pass, the
+       original frame; with no step due the pass only draws. A step that leaves the playing mode
+       (level change, end) ends the steps, as the original leaves its loop after that frame. */
+    ulSteps = GAM_fn_ulComputeStepsToDo();
+    while (ulSteps > 1)
+    {
+#ifdef RAYMAN2_REGRESS
+        REGRESS_fn_vBeforeFrame();
+#endif /* RAYMAN2_REGRESS */
+        GAM_g_ucEnginePass = GAM_C_ucEnginePassStep;
+        p_fn_vEngine();
+        GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
+        if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeStoppingProgram)
+            return;
+        p_fn_vReadInput();
+        ulSteps = (GAM_g_stEngineStructure.eEngineMode == E_EM_ModePlaying) ? ulSteps - 1 : 0;
+    }
+    GAM_g_ucEnginePass = (unsigned char)((ulSteps == 1)
+                         ? (GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw) : GAM_C_ucEnginePassDraw);
+#ifdef RAYMAN2_REGRESS
+    if (ulSteps == 1)
+        REGRESS_fn_vBeforeFrame();
+    else
+        REGRESS_fn_vBeforeDraw();
+#endif /* RAYMAN2_REGRESS */
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     p_fn_vEngine();
     if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeStoppingProgram)
         return;
     p_fn_vDisplayAll();
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    if (GAM_g_ucEnginePass & GAM_C_ucEnginePassStep)
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     p_fn_vReadInput();
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 }
 
 void fn_vDestroyFixViewPort(short _hDevice);

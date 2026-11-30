@@ -4,9 +4,16 @@
 #ifdef RAYMAN2_REGRESS
 /* Nonzero when a regression run is active (R2_REGRESS_OUT is set). */
 int  __cdecl REGRESS_fn_bActive(void);
-/* Called by the engine thread before every fn_vOneTrame: hashes the state the previous frame
-   left, advances the virtual clock, drives the scenario and the input. */
+/* Called by the engine thread before every fn_vOneTrame (with RAYMAN2_HIGH_FRAMERATE: before every
+   logic step): hashes the state the previous frame left, advances the virtual clock, drives the
+   scenario and the input. */
 void __cdecl REGRESS_fn_vBeforeFrame(void);
+#ifdef RAYMAN2_HIGH_FRAMERATE
+/* Logic steps for this display frame while a run is active (R2_REGRESS_DRAWS), else -1. */
+long __cdecl REGRESS_fn_lStepsToDo(void);
+/* Called before a draw without a step: its driver sends are not counted. */
+void __cdecl REGRESS_fn_vBeforeDraw(void);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 /* Timer counter source while a run is active: nonzero = *p_stOut was set (virtual clock). */
 int  __cdecl REGRESS_fn_bGetCounter(short channel, void *p_vTarget);
 /* Timer rates while a run is active: nonzero = *p_ulTicks was set. Fixed values, so the virtual

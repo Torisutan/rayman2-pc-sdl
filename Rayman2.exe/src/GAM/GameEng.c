@@ -574,6 +574,22 @@ extern void __cdecl FUN_0044c440(void);   /* 0x5115D0 */
 extern void __cdecl GLI_pc_fn_vDisplayMagicMirror(void *pvParam);
 
 void fn_vUpdateDynamicHierarchy(void);
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* What this pass of the engine does (GAM_types.h; fn_vOneTrame sets it). As the original engine
+   structure's step mode (M_IfCanDoFullStep: a pass that draws without stepping), with a pass that
+   steps without drawing beside it. The step: sound, logic, clock, the effects and morphs that
+   advance with the useful DT. The draw: the rest; it changes no logic state. */
+unsigned char GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
+#define M_IfCanDoFullStep()     if ( GAM_g_ucEnginePass & GAM_C_ucEnginePassStep )
+#define M_IfCanDoDraw()         if ( GAM_g_ucEnginePass & GAM_C_ucEnginePassDraw )
+#define M_IfCannotDoDraw()      if ( !( GAM_g_ucEnginePass & GAM_C_ucEnginePassDraw ) )
+#else
+#define M_IfCanDoFullStep()     if ( 1 )
+#define M_IfCanDoDraw()         if ( 1 )
+#define M_IfCannotDoDraw()      if ( 0 )
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
 void GAM_fn_vEngine(void)
 {
 
@@ -586,18 +602,21 @@ void GAM_fn_vEngine(void)
     unsigned short hDevice3D   = GAM_g_hDevice3D;
     unsigned short hViewport3D = GAM_g_hViewport3D;
 
-#ifdef RAYMAN2_FIX_BUGS
+#if defined(RAYMAN2_FIX_BUGS) || defined(RAYMAN2_HIGH_FRAMERATE)
     /* FIX(BUGS.md#1) */
     /* read by the magnet test below before GLD_bRequestWriteToViewport sets it; on PC that call
-       only ever stores 1 */
+       only ever stores 1. A step without a draw never calls it. */
     int bEnabledWrite = 1;
 #else
     int bEnabledWrite;
-#endif /* RAYMAN2_FIX_BUGS */
+#endif /* RAYMAN2_FIX_BUGS || RAYMAN2_HIGH_FRAMERATE */
 
+    M_IfCanDoFullStep()
     SND_fn_vSynchroSound();   /* 0x452B70 */
+    M_IfCanDoDraw()           /* counts per draw (SCT/Sector.c) */
     FUN_0044c440();
 
+    M_IfCanDoFullStep()
     if (!fn_bIsEngineInPause())
     {
         HIE_tdstSuperObject *hMainChar;
@@ -628,16 +647,24 @@ void GAM_fn_vEngine(void)
             (float)(unsigned long)GAM_g_ulUsefulDeltaTime / (GAM_g_xFrameLength * 1000.0f));
     }
 
+    M_IfCanDoDraw()
     GAM_pc_M_ulWaitDrawSemaphore(GAM_g_hDrawSemaphore);
 
+    M_IfCanDoDraw()
     if (GLD_bFlipDeviceWithSynchro(hDevice3D, 0xfe) == 0)
     {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x2c, -1, 0xff, 0xff, NULL);
     }
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    M_IfCanDoDraw()           /* the display's time, right after the synchro */
+    GAM_fn_vSampleFrameTime();
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
+    M_IfCanDoFullStep()
     fn_vActualizeEngineClock();
 
+    M_IfCanDoDraw()
     if (GAM_g_ucEraseBackground)
     {
         if (GLD_bClearViewportWithChoice(hDevice3D, GAM_g_hGLDFixViewport, 3) == 0)
@@ -655,10 +682,14 @@ void GAM_fn_vEngine(void)
         }
     }
 
+    M_IfCanDoDraw()
     GLI_xClearViewingList();
+    M_IfCanDoDraw()
     GLI_pc_fn_vBeginScene(hDevice3D);
+    M_IfCanDoFullStep()
     GLI_vUpdateEffectData(GAM_g_ulUsefulDeltaTime);
 
+    M_IfCanDoDraw()
     if (GLD_bRequestWriteToViewport(hDevice3D, hViewport3D,
                                     GAM_g_p_stViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
     {
@@ -672,7 +703,10 @@ void GAM_fn_vEngine(void)
         HIE_tdstSuperObject *hCamera;
         void                *hCamSector;
 
+        M_IfCanDoFullStep()
         GEO_fn_vMorphAddInMainLoop();
+        M_IfCannotDoDraw()
+            return;
 
         hCamera    = CAM_fn_hGetActiveCamera(1);
         POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hCamera), &stCameraPos);

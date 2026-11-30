@@ -169,16 +169,13 @@ void __cdecl GLI_xInitGli(void)
      * fn_vInitFrameLenght in the original engine structure fix the frame length too, there as the
      * float 1/60). Every reader of the rate takes the 60 Hz display's value: the tick budget below
      * and the frame length made from it (FUN_00409c80, bit for bit the retail game's on a 60 Hz
-     * display), the flip pacing (DevVpt.c) and the cycling textures (Material.c, in frames). On
-     * any other display the flip must not wait for its vertical blank: the rate is marked
-     * defaulted, as for a rate out of range above, and the drivers time the frame in software
-     * (GLD_pc_vSimulateFlipSynchroWithoutVSync). */
+     * display), the flip pacing (DevVpt.c) and the cycling textures (Material.c, in frames). The
+     * logic steps by the engine timer, not by the flip (fn_vOneTrame, GAM_fn_ulComputeStepsToDo),
+     * so the flip keeps waiting for the display's own vertical blank and the game draws at the
+     * display's rate. A rate out of range stays marked defaulted, as above: those frames are
+     * timed in software at 60 Hz (GLD_pc_vSimulateFlipSynchroWithoutVSync). */
     if (GLI_pc_g_stGliCaps.xRefreshRate != GLI_K_xFixedRefreshRate) {
-        long lCapsFlags;
-        lCapsFlags = GLI_pc_g_stGliCaps.ulDriverCaps;
-        lCapsFlags |= GLI_pc_C_ulDrvCapsRefreshRateDefaulted;
         GLI_pc_g_stGliCaps.xRefreshRate = GLI_K_xFixedRefreshRate;
-        GLI_pc_g_stGliCaps.ulDriverCaps = (tdeDriverCaps)lCapsFlags;
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
