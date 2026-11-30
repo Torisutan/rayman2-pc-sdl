@@ -86,15 +86,17 @@ int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture *p_stTexture, uint32_t *p_ulBu
 
     p_stTexture->uwRealWidth = (unsigned short)stInfo.lWidth;
     p_stTexture->uwRealHeight = (unsigned short)stInfo.lHeight;
-    /* the texel field holds 0xAARRGGBB, as decoded (checked by eye on the Menu: the cursor's
-       yellow); with the colour key, a hole of the console (alpha 0) is a texel of the key
-       colour */
+    /* the texel field holds 0xAABBGGRR, the decoder gives 0xAARRGGBB: red and blue change
+       places (measured: Rayman's red scarf and orange hair, the title's gold logo letters and
+       the console's blue Menu cursor come out right only so); with the colour key, a hole of
+       the console (alpha 0) is a texel of the key colour */
     ulKey = p_stTexture->ulChromakeyColorRGBA & 0x00FFFFFFUL;
     lNbTexels = stInfo.lWidth * stInfo.lHeight;
     p_ulTexel = (unsigned long *)p_ulBuffer;
     for (lTexel = 0; lTexel < lNbTexels; lTexel++)
     {
         ulTexel = p_ulTexel[lTexel];
+        ulTexel = (ulTexel & 0xFF00FF00UL) | ((ulTexel >> 16) & 0xFFUL) | ((ulTexel & 0xFFUL) << 16);
         if ((p_stTexture->ulTextureCaps & C_ulCapsNZ) && (ulTexel & 0xFF000000UL) == 0)
             ulTexel = ulKey;
         p_ulTexel[lTexel] = ulTexel;

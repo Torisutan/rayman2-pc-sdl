@@ -2466,8 +2466,8 @@ language screen sets the language), `DreamcastLevels=0|1`.
   table of textures (fix in channel 1, level in channel 2, the PC reader's channels, measured)
   and creates them again (`GLI_vComputeTextures`; the PC level's were created before the hook).
   `GLI_xLoadTextureInTexelField` gets one fenced branch: a texture with a PVR takes its texels
-  from `GLI_fn_bLoadPvrTexture` (decoded `0xAARRGGBB`, the texel field's order: checked by eye,
-  the Menu cursor yellow as in the reference decoder, blue with red and blue swapped); with the
+  from `GLI_fn_bLoadPvrTexture` (decoded `0xAARRGGBB`; the texel field's order is `0xAABBGGRR`,
+  see the correction after 4.3c4); with the
   colour key a texel of alpha 0 becomes the key colour, so the PC's colour-key step makes the
   console's holes (Menu and fix: 13544 of 188354 alpha-0 texels have a colour). The rest of the
   PC path (cycling, mirror expansion, colour key, mipmaps) is unchanged. Measured (`build-dc`):
@@ -2495,6 +2495,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
   the main page as the user's console shot (MAIN MENU, NEW GAME, LOAD, OPTIONS, RAYMAN II WEB
   SITE; German with the install's `Language=German`, 5 of 5 languages loaded); the earlier
   "save page" was this page with the PC's texts.
+- **4.3c3 correction (30.11.2026): the texel order.** The engine's texel field is
+  `0xAABBGGRR`: `GLI_fn_bLoadPvrTexture` swaps red and blue of the decoded `0xAARRGGBB`.
+  Measured on `build-dc`: before, Rayman's hair cyan and scarf blue (Morb_00), the title's
+  logo letters blue, the Menu cursor yellow; after, hair orange, scarf red, logo gold, cursor
+  blue as on the user's console shot. The reference decoder's colours (Rayman's scarf decodes
+  red) were right; c3's check by eye judged the cursor by the decoder's yellow.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
