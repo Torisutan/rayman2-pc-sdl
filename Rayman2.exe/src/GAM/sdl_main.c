@@ -718,18 +718,23 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
     return 1;
 }
 
-#if defined(LINUX)
 /*
  ----------------------------------------------------------------------------------------
-  Description   : The OpenGL 3.3 module is the only renderer on Linux: an ubi.ini that
-                  names another (a Windows install's, or a new one without keys) gets its
-                  keys; the display mode stays as written
+  Description   : The OpenGL 3.3 module is the standard renderer: an ubi.ini that names
+                  another (the installer's, or a new one without keys) gets its keys; the
+                  display mode stays as written. Linux has no other renderer; on Windows
+                  only while the module is installed (DLL\GliGL3vf.dll), so removing it
+                  gives back the install's renderer
  ----------------------------------------------------------------------------------------
  */
 static void fn_vSetDefaultRenderer(const char *szIniPath)
 {
     char szValue[64];
 
+#if defined(WIN32)
+    if ( GAM_M_iAccess("DLL\\GliGL3vf.dll", 0) != 0 )
+        return;
+#endif /* WIN32 */
     FIL_pc_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szValue, sizeof(szValue), szIniPath);
     if ( _stricmp(szValue, "GliGL3") == 0 )
         return;
@@ -738,7 +743,6 @@ static void fn_vSetDefaultRenderer(const char *szIniPath)
     FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Driver", "display", szIniPath);
     FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Device", "OpenGL 3.3", szIniPath);
 }
-#endif /* LINUX */
 
 /*
  ----------------------------------------------------------------------------------------
@@ -782,9 +786,7 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
             fclose(p_stFile);
         }
     }
-#if defined(LINUX)
     fn_vSetDefaultRenderer(szIniPath);
-#endif /* LINUX */
 
     if ( hPrevInstance != NULL )
     {
