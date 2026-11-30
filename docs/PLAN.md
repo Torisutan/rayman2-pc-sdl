@@ -2208,7 +2208,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
     animation pointers of the PC's fix GPT (`p_stA3dGeneral` .. `p_stKeyFrames`); then it copies
     the level's events (dword 10, count dword 11) after the fix's (as `DCLoad.c` now does);
     dwords 12-17 into globals (13-16 the worlds), dword 18: 0x1C bytes copied. The arrays'
-    element layouts against the PC's: still to compare.
+    element sizes are the PC's (**measured**, Morb_00: each array's span divides by the PC's
+    size: A3dGENERAL 0x38 (462 = the animations' distinct indices), vectors 12, quaternions 8,
+    couples 4, NTTO 6, only frames 10 (+2 alignment bytes), channels 0x10, frames 2, frames KF
+    4), and with the PC's field offsets every animation's channels and only frames (Menu,
+    Morb_00, Plum_10, Ski_10) and every channel's key frames lie inside their arrays: the bank
+    looks like the PC's layout (key frames, 0x24, not yet checked field by field).
   - `LEVEL.TMP`: header (0x10, node count, offset of the second table, its count); the node
     list (each node's function field from a table by the node type byte at +0xB); the second
     table, (address, value) pairs: at load `*address = element (value & 0xFFFF) of resource
