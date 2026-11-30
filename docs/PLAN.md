@@ -28,7 +28,11 @@ homebrew targets such as PSP and Wii U. You need your own copy of the game data.
    `TypeCriticalSection` in `MMG/MMG_alloc.h`). Never `#define` a system API name (`CreateFileA`,
    `WaitForSingleObject`, ...) to something else, and no Win32 types in a non-Win32 branch
    (Phase 5, "Platform glue"), except names the original engine keeps on every target and
-   declares per platform itself (`HWND`, `GetTickCount`).
+   declares per platform itself (`HWND`, `GetTickCount`; the console types header
+   `LDR/Specif/u_types.h` declares `BYTE` .. `DWORD`, `HANDLE`, `RECT`, ... for those targets, as
+   the original's console `u_types.h` does, and `LDR/Specif/u_script.h` the CRT names such as
+   `_strupr`). Those headers are the only place for such names; code of a non-Win32 branch uses
+   the module's own types where it has them (`SNA_pc_tdhFile`).
 
 ## Phases
 
