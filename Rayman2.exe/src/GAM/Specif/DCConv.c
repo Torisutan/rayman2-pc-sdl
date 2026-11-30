@@ -35,8 +35,9 @@ typedef enum tdeMove_
     eMoveLast,      /* at uwNew: the last element of the anchor at uwOld (first, count), whose
                        elements are uwSize bytes on the Dreamcast; 0 when empty */
     eMoveConst,     /* uwSize bytes of value uwOld at uwNew: a field the Dreamcast lacks */
-    eMoveSelf       /* at uwNew: the address of byte uwOld of the copy itself (an array the
+    eMoveSelf,      /* at uwNew: the address of byte uwOld of the copy itself (an array the
                        PC keeps apart, placed in the copy's tail) */
+    eMoveConstHigh  /* uwSize / 4 dwords of value uwOld << 16 at uwNew (1.0f: 0x3F80) */
 } tdeMove;
 
 typedef struct tdstMove_
@@ -183,6 +184,24 @@ static const tdstMove gs_a_stMoveLight[] =
     { 0x8C, 0x94, 0x10, eMoveCopy }, { 0x9C, 0xA4, 0x04, eMoveCopy }, { 0xA0, 0xA8, 0x58, eMoveCopy }
 };
 
+/* GEO_tdstElementSprite: the Dreamcast has the original engine's simple form (visual
+   material, size, parallel box, center point, draw mode); the PC the complex one, built in
+   the copy: the element (one indexed sprite), the indexed sprite, its GEO_tdstSprite, the
+   sprite's arrays (draw mode, threshold, size, displacement, game material; one each) and a
+   game material for the visual material. The values the simple form lacks as the PC's own
+   data has them (measured: 334 sprite elements of 13 PC levels: indexed size 1, 1, axis
+   and UV 0, fast draw 0, threshold 0, displacement 0 but for a few hundredths, game
+   material: no mechanics, sound and collide -1) */
+static const tdstMove gs_a_stMoveSprites[] =
+{
+    { 0x0C, 0x00, 4, eMoveSelf }, { 1, 0x04, 1, eMoveConst }, { 0x0C, 0x06, 2, eMoveCopy },
+    { 0x38, 0x0C, 4, eMoveSelf }, { 0x3F80, 0x10, 8, eMoveConstHigh }, { 0x0E, 0x34, 2, eMoveCopy },
+    { 1, 0x38, 1, eMoveConst }, { 0x50, 0x3C, 4, eMoveSelf }, { 0x54, 0x40, 4, eMoveSelf },
+    { 0x58, 0x44, 4, eMoveSelf }, { 0x60, 0x48, 4, eMoveSelf }, { 0x68, 0x4C, 4, eMoveSelf },
+    { 0x10, 0x50, 2, eMoveCopy }, { 0x04, 0x58, 8, eMoveCopy }, { 0x6C, 0x68, 4, eMoveSelf },
+    { 0x00, 0x6C, 4, eMoveCopy }, { 0xFF, 0x74, 8, eMoveConst }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -216,7 +235,8 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitDynamicsComplex, 0x380, 0x338, gs_a_stMoveDynamicsAdvanced, eVisitNone),
     M_Kind(eVisitVisualSet, 0x10, 0x20, gs_a_stMoveVisualSet, eVisitNone),
     M_Kind(eVisitVisualMaterial, 0x14C, 0x78, gs_a_stMoveVisualMaterial, eVisitNone),
-    M_Kind(eVisitLight, 0xF8, 0x100, gs_a_stMoveLight, eVisitNone)
+    M_Kind(eVisitLight, 0xF8, 0x100, gs_a_stMoveLight, eVisitNone),
+    M_Kind(eVisitSprites, 0x14, 0x7C, gs_a_stMoveSprites, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 
@@ -314,6 +334,16 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
             {
                 fn_vPut32(p_ucTo, ulNew + p_stMove->uwOld);
                 fn_bDCMarkSlot(ulNew + p_stMove->uwNew);
+            }
+            continue;
+        }
+        if (p_stMove->uwType == eMoveConstHigh)
+        {
+            for (ulByte = 0; ulByte + 4 <= p_stMove->uwSize; ulByte += 4)
+            {
+                p_ucTo = fn_p_ucDCAddress(ulNew + p_stMove->uwNew + ulByte);
+                if (p_ucTo != NULL)
+                    fn_vPut32(p_ucTo, (unsigned long)p_stMove->uwOld << 16);
             }
             continue;
         }

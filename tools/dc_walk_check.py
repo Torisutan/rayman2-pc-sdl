@@ -87,6 +87,18 @@ MOVES = {
     "eVisitObjectList": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
     "eVisitObjectTable": (0x10, 0x14, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 2)]),
     "eVisitMatrix": (0x68, 0x58, matrix(0, 0)),
+    # the simple sprite element (visual material, size, parallel box, center, draw mode) as the
+    # PC's complex form: GEO_tdstElementSprite (list, count, parallel box, fast draw),
+    # GEO_tdstIndexedSprite at 0xC (sprite, size, axis, UV position and size, center),
+    # GEO_tdstSprite at 0x38 (count, draw modes, thresholds, sizes, displacements, game
+    # materials), the five arrays at 0x50..0x68, GMT_tdstGameMaterial at 0x6C
+    "eVisitSprites": (0x14, 0x7C, [("self", 0, 0xC), ("const", 4, bytes([1, 0])), (0xC, 6, 2),
+                                   ("self", 0xC, 0x38), ("const", 0x10, struct.pack("<ff", 1.0, 1.0)),
+                                   (0xE, 0x34, 2),
+                                   ("const", 0x38, bytes([1, 0])), ("self", 0x3C, 0x50), ("self", 0x40, 0x54),
+                                   ("self", 0x44, 0x58), ("self", 0x48, 0x60), ("self", 0x4C, 0x68),
+                                   (0x10, 0x50, 2), (4, 0x58, 4), (8, 0x5C, 4), ("self", 0x68, 0x6C),
+                                   (0, 0x6C, 4), ("const", 0x74, struct.pack("<ii", -1, -1))]),
     # GLI_tdstLight: on/off; type, far, near, little and big alpha, little and big tangent;
     # matrix; color; valid, object lighted, painting, alpha; four box corners, box center;
     # radius, intensities min and max; background color
