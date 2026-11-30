@@ -66,8 +66,27 @@ DROPPED_ZERO = {"eVisitDynamicsComplex": [(0x1FC, 0x380, (0x314, 0x37C))],
                 "eVisitVisualMaterial": [(4, 8, ()), (0x50, 0x120, ())],
                 "eVisitLight": [(0x20, 0x24, ())]}
 
+# The console's script numbers -> the PC's rows (docs/PLAN.md, Dreamcast loading, c2b): per
+# node type (condition 1, function 3, procedure 4) the rows the console's table inserts into
+# the PC's, each with its PC row ("dummy": the row the PC tables get in Dreamcast mode,
+# 149, 314, 514); a number between them is lowered by the rows inserted below it.
+SCRIPT_DUMMY = {1: 149, 3: 314, 4: 514}
+SCRIPT_ROWS = {1: dict([(n, "dummy") for n in range(125, 134)] + [(136, 126), (138, 127)]),
+               3: dict([(n, "dummy") for n in (19, 96, 97, 98, 99, 290, 291)] + [(101, 95)]),
+               4: {n: "dummy" for n in (356, 357, 369) + tuple(range(372, 380)) + (454, 455, 527, 528, 529)}}
+
+
+def script_id(node_type, number):
+    rows = SCRIPT_ROWS.get(node_type)
+    if rows is None:
+        return number
+    if number in rows:
+        return SCRIPT_DUMMY[node_type] if rows[number] == "dummy" else rows[number]
+    return number - sum(1 for n in rows if n < number)
+
+
 MOVES = {
-    "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1)]),
+    "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1), ("script", 0, 0, 0xB)]),
     "eVisitBehaviourArray": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
     "eVisitBehaviour": (16, 12, [(0, 0, 4), (4, 4, 4), (12, 8, 1)]),
     "eVisitStdGame": (0x30, 0x34, [(0, 0, 12), (12, 12, 4), (0x10, 0x14, 1), (0x11, 0x10, 1),
@@ -267,6 +286,14 @@ def check_conv(images, data, slots, ranges, after, conv, owners):
                         at = new + e * nsize + m[1]
                         want[at - base:at - base + 4] = struct.pack("<I", old + (e + 1) * osize)
                         want_slots[at] = old + (e + 1) * osize
+                    continue
+                if m[0] == "script":
+                    # ("script", Dreamcast number offset, PC offset, Dreamcast type offset)
+                    src = raw(old + e * osize + m[1], 4)
+                    typ = raw(old + e * osize + m[3], 1)
+                    if src is not None and typ is not None:
+                        at = new - base + e * nsize + m[2]
+                        want[at:at + 4] = struct.pack("<I", script_id(typ[0], struct.unpack("<I", src)[0]))
                     continue
                 if m[0] == "entry":
                     # every object table of the family (default and listed) that has the

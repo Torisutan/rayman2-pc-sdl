@@ -38,8 +38,10 @@ typedef enum tdeMove_
     eMoveSelf,      /* at uwNew: the address of byte uwOld of the copy itself (an array the
                        PC keeps apart, placed in the copy's tail) */
     eMoveConstHigh, /* uwSize / 4 dwords of value uwOld << 16 at uwNew (1.0f: 0x3F80) */
-    eMoveEventEntry /* at uwNew: the event table entry the event number at uwOld names in
+    eMoveEventEntry,/* at uwNew: the event table entry the event number at uwOld names in
                        the owner family's object tables */
+    eMoveScriptId   /* at uwNew: the PC's row for the console's script number at uwOld, by
+                       the node type at uwSize (fn_ulScriptId) */
 } tdeMove;
 
 typedef struct tdstMove_
@@ -63,11 +65,57 @@ typedef struct tdstConvKind_
 
 /* AI_tdstNodeInterpret: parameter, node to skip, depth, type; the Dreamcast node has a
    dword after the parameter, the console's function field (filled at load for the nodes
-   LEVEL.TMP lists: exactly the walked nodes) */
+   LEVEL.TMP lists: exactly the walked nodes). A condition's, function's or procedure's
+   number becomes the PC's row */
 static const tdstMove gs_a_stMoveNode[] =
 {
-    { 0x0, 0x0, 4, eMoveCopy }, { 0x8, 0x4, 4, eMoveCopy }
+    { 0x0, 0x0, 4, eMoveCopy }, { 0x8, 0x4, 4, eMoveCopy }, { 0x0, 0x0, 0xB, eMoveScriptId }
 };
+
+/* The console's script numbers (docs/PLAN.md, Dreamcast loading, c2b). Its condition,
+   function and procedure tables (handler and ultra flag per row) are the PC's with rows
+   inserted: aligned by handler and flag, every PC row has its console row, and the handlers'
+   own number tests name console rows (conditions 62 of 63, functions 120 of 129, procedures
+   183 of 183; by the PC's numbers 58, 34, 121). Keywords (20) and operators (28) agree.
+   Each inserted row: the PC row with the same handler where that handler ignores its number,
+   else the Dreamcast row (GAM/Specif/DCScript.h). A console number between them is the PC's
+   number lowered by the rows inserted below it. */
+typedef struct tdstScriptRow_
+{
+    unsigned short uwConsole;
+    unsigned short uwPC;
+} tdstScriptRow;
+
+static const tdstScriptRow gs_a_stConditionRow[] =
+{
+    { 125, GAM_C_uwDCConditionDummy }, { 126, GAM_C_uwDCConditionDummy }, { 127, GAM_C_uwDCConditionDummy },
+    { 128, GAM_C_uwDCConditionDummy }, { 129, GAM_C_uwDCConditionDummy }, { 130, GAM_C_uwDCConditionDummy },
+    { 131, GAM_C_uwDCConditionDummy }, { 132, GAM_C_uwDCConditionDummy }, { 133, GAM_C_uwDCConditionDummy },
+    { 136, 126 },   /* IsMusicPlaying */
+    { 138, 127 }    /* IsSharpnessMax */
+};
+static const tdstScriptRow gs_a_stFunctionRow[] =
+{
+    { 19, GAM_C_uwDCFunctionDummy },    /* the distance functions' handler, a test of its own */
+    { 96, GAM_C_uwDCFunctionDummy }, { 97, GAM_C_uwDCFunctionDummy }, { 98, GAM_C_uwDCFunctionDummy },
+    { 99, GAM_C_uwDCFunctionDummy },
+    { 101, 95 },    /* IsAValidSlotName */
+    { 290, GAM_C_uwDCFunctionDummy }, { 291, GAM_C_uwDCFunctionDummy }
+};
+static const tdstScriptRow gs_a_stProcedureRow[] =
+{
+    { 356, GAM_C_uwDCProcedureDummy }, { 357, GAM_C_uwDCProcedureDummy }, { 369, GAM_C_uwDCProcedureDummy },
+    { 372, GAM_C_uwDCProcedureDummy }, { 373, GAM_C_uwDCProcedureDummy }, { 374, GAM_C_uwDCProcedureDummy },
+    { 375, GAM_C_uwDCProcedureDummy }, { 376, GAM_C_uwDCProcedureDummy }, { 377, GAM_C_uwDCProcedureDummy },
+    { 378, GAM_C_uwDCProcedureDummy }, { 379, GAM_C_uwDCProcedureDummy }, { 454, GAM_C_uwDCProcedureDummy },
+    { 455, GAM_C_uwDCProcedureDummy }, { 527, GAM_C_uwDCProcedureDummy }, { 528, GAM_C_uwDCProcedureDummy },
+    { 529, GAM_C_uwDCProcedureDummy }
+};
+
+/* node types (AI/DefType.h) */
+#define C_ucTypeCondition   1
+#define C_ucTypeFunction    3
+#define C_ucTypeProcedure   4
 /* AI_tdstComport: rules, schedule, rule count; the Dreamcast behaviour has a dword before
    the count */
 static const tdstMove gs_a_stMoveComport[] =
@@ -391,6 +439,39 @@ static unsigned long fn_ulEventEntry(unsigned long ulFamily, unsigned short uwNu
     return (bDiffer && ulDefault) ? ulDefault : ulEntry;
 }
 
+/* the PC's row for the console's number ulNumber of a node of type ucType; other types keep
+   their number */
+static unsigned long fn_ulScriptId(unsigned char ucType, unsigned long ulNumber)
+{
+    const tdstScriptRow *d_stRow;
+    long lNbRows;
+    long lRow;
+
+    switch (ucType)
+    {
+    case C_ucTypeCondition:
+        d_stRow = gs_a_stConditionRow;
+        lNbRows = sizeof(gs_a_stConditionRow) / sizeof(gs_a_stConditionRow[0]);
+        break;
+    case C_ucTypeFunction:
+        d_stRow = gs_a_stFunctionRow;
+        lNbRows = sizeof(gs_a_stFunctionRow) / sizeof(gs_a_stFunctionRow[0]);
+        break;
+    case C_ucTypeProcedure:
+        d_stRow = gs_a_stProcedureRow;
+        lNbRows = sizeof(gs_a_stProcedureRow) / sizeof(gs_a_stProcedureRow[0]);
+        break;
+    default:
+        return ulNumber;
+    }
+    for (lRow = 0; lRow < lNbRows && d_stRow[lRow].uwConsole <= ulNumber; lRow++)
+    {
+        if (d_stRow[lRow].uwConsole == ulNumber)
+            return d_stRow[lRow].uwPC;
+    }
+    return ulNumber - lRow;
+}
+
 /* a list link: a Dreamcast address, made a slot (the redirection points it at the copy) */
 static void fn_vPutLink(unsigned long ulNew, unsigned long ulOld)
 {
@@ -437,6 +518,14 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
         {
             fn_vPutLink(ulNew + p_stMove->uwNew,
                         fn_ulEventEntry(ulOwner, fn_uwDCRead16(ulOld + p_stMove->uwOld)));
+            continue;
+        }
+        if (p_stMove->uwType == eMoveScriptId)
+        {
+            p_ucFrom = fn_p_ucDCAddress(ulOld + p_stMove->uwSize);
+            p_ucTo = fn_p_ucDCAddress(ulNew + p_stMove->uwNew);
+            if (p_ucFrom != NULL && p_ucTo != NULL)
+                fn_vPut32(p_ucTo, fn_ulScriptId(*p_ucFrom, fn_ulDCRead32(ulOld + p_stMove->uwOld)));
             continue;
         }
         if (p_stMove->uwType == eMoveConstHigh)

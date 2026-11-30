@@ -2365,6 +2365,38 @@ language screen sets the language), `DreamcastLevels=0|1`.
   (`a_stProcedureTable` ..., same handler runs), and check it against the scripts: a PC and a
   Dreamcast tree of the same behaviour, node by node (the PC's trees dumped at load). Never
   guess an entry; an unmatched number stays an open row.
+- **4.3c2b (30.11.2026): the script number map.** The console executable's tables, found by
+  their shape (8 bytes per row: handler, ultra flag; 1.0f-filled gaps between them): conditions
+  160 rows, functions 322, procedures 530; keywords 20 and operators 28 as the PC's (same
+  handler runs). Aligned to the PC's tables (`Intell.c`, `ConvFunc.c`, `ConvProc.c`) by handler
+  identity (each PC handler one console handler) and ultra flag: every PC row has its console
+  row, in order; the console inserts 11 conditions (125-133, 136, 138), 8 functions (19, 96-99,
+  101, 290, 291) and 16 procedures (356, 357, 369, 372-379, 454, 455, 527-529). **Checked** by
+  the console handlers' own number tests (a handler that serves several rows compares its
+  node's number, the node before its parameters): the constants name rows of that same handler
+  in the console's numbering for conditions 62 of 63, functions 120 of 129 (the other 9 test
+  other values), procedures 183 of 183; read in the PC's numbering only 58, 34 and 121 fit.
+  The node type byte (+0xB) and depth agree. Applied in `DCConv.c` (move `eMoveScriptId`, in
+  the node kind; `dc_walk_check` keeps its own copy of the map: Menu, Morb_00 pass, and a
+  changed row fails). An inserted row that repeats a PC handler which ignores its number takes
+  that PC row (conditions 136 -> 126 IsMusicPlaying, 138 -> 127 IsSharpnessMax; function
+  101 -> 95 IsAValidSlotName); the others take the row each PC table gets in Dreamcast mode
+  (149, 314, 514: the original engine's dummies, `GAM/Specif/DCScript.c`, DEVIATIONS 26;
+  fenced in the three tables).
+  Used by the data (LEVEL.TMP node lists, fix and level): procedure 527 (1984 nodes, every
+  level: two parameters clamped to 0x4F and 7, a controller call), 528 (323), 377-379 (79 each:
+  a value stepped by 1 within -50..50 and -17..17, a change flag set: the screen position),
+  356 (82: one parameter into a global); functions 97, 99, 291 and condition 138 in every
+  level; the rest in Menu only (conditions 125-133: controller and memory-card state; functions
+  96, 98; procedures 369, 373-376) or one level (function 19 GLOBVILL, 290 and procedure 455
+  B_DISC, procedure 454 STAFF_10).
+  Measured (`build-dc`): the Menu's scripts run past the first fault (procedure 0x1AD), frames
+  run for about 5 s; then an animation event plays a Dreamcast sound event through the PC's
+  sound module (`SND_fn_lSendRequestSoundIndexed`, `fn_vPlayEvent`): the sound step.
+  **Open rows (c2b):** what each dummied row should do on the PC (for now: nothing, parameters
+  skipped, functions 0, conditions true as the original's dummy; the Menu's controller and
+  memory-card conditions 129-132 are then all true). Candidates to give a PC behaviour later:
+  527/528 (controller), 377-379 (screen position), the Menu's memory-card rows.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

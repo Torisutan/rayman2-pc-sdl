@@ -11,6 +11,12 @@
 
 #ifdef RAYMAN2_DREAMCAST_LEVELS
 
+/* The row each PC script table gets in Dreamcast mode, past its own (GAM/Specif/DCScript.h):
+   the console rows the PC has no handler for */
+#define GAM_C_uwDCConditionDummy    149
+#define GAM_C_uwDCFunctionDummy     314
+#define GAM_C_uwDCProcedureDummy    514
+
 typedef struct GAM_tdstDCConvResult_
 {
     unsigned long ulRanges;     /* arrays rebuilt (a single structure is an array of one) */

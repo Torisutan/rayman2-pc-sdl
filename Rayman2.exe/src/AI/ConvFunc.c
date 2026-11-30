@@ -1,10 +1,17 @@
 #include "AI/AI_types.h"
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCScript.h"
+#endif
 
 AI_tdstNodeInterpret *__cdecl fn_p_ExecuteVariable();
 
 #define AI_M_FN(f, u)  { (AI_tdp_fn_p_stFunctionFunctionPtr)(f), (u) }
 
+#if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
+AI_tdstFunctionEntry a_stFunctionTable[314 + 1] =
+#else
 AI_tdstFunctionEntry a_stFunctionTable[314] =   /* 0x004A5460 */
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 {
       AI_M_FN(fn_p_stGetPersoAbsolutePosition, 1), AI_M_FN(fn_p_stGetMyAbsolutePosition, 0), AI_M_FN(fn_p_stDistanceFunction, 1),
       AI_M_FN(fn_p_stDistanceToPerso, 1), AI_M_FN(fn_p_stDistanceFunction, 1), AI_M_FN(fn_p_stDistanceFunction, 1),
@@ -111,6 +118,9 @@ AI_tdstFunctionEntry a_stFunctionTable[314] =   /* 0x004A5460 */
       AI_M_FN(CAM_fn_p_stGetTargetedSuperObject, 1), AI_M_FN(CAM_fn_p_stGetTypeOfViewport, 1), AI_M_FN(CAM_fn_p_stGetCameraOfViewport, 0),
       AI_M_FN(CAM_fn_p_stGetCameraOfViewport, 0), AI_M_FN(CAM_fn_p_stComputeTargetWithTgtPerso, 1), AI_M_FN(CAM_fn_p_stComputeCurrentTarget, 1),
       AI_M_FN(CAM_fn_p_stGetSectorCameraType, 1), AI_M_FN(CAM_fn_p_stGetBestPos, 1)
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    , AI_M_FN(fn_p_stDummyFunction, 0)
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
 
 /* 0x00487810 */

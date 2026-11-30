@@ -11,10 +11,17 @@ AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure();
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GAM/GAM_advset.h"
 #endif
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCScript.h"
+#endif
 
 #define AI_M_PR(f, u)  { (AI_tdp_fn_p_stProcedureFunctionPtr)(f), (u) }
 
+#if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
+AI_tdstProcedureEntry a_stProcedureTable[514 + 1] =
+#else
 AI_tdstProcedureEntry a_stProcedureTable[514] =   /* 0x004A43E0 */
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 {
       AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0),
       AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0),
@@ -199,6 +206,9 @@ AI_tdstProcedureEntry a_stProcedureTable[514] =   /* 0x004A43E0 */
       AI_M_PR(fn_p_stJFFTXTProcedure, 0), AI_M_PR(fn_p_stNoneProcedure, 1), AI_M_PR(fn_p_stNoneProcedure, 1),
       AI_M_PR(AI_fn_p_stSetPcEngineFlags, 0), AI_M_PR(AI_fn_p_stSetPcEngineFlags, 0), AI_M_PR(AI_fn_p_stSetPcEngineFlags, 0),
       AI_M_PR(AI_fn_p_stSetPcEngineFlags, 0)
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    , AI_M_PR(fn_p_stDummy, 0)
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
 
 unsigned char __cdecl fn_ucGetProcedureUltraOperator(unsigned long eProcId)

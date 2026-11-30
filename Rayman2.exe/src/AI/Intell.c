@@ -5,6 +5,9 @@
 #include "AI/MetaAction.h"
 #include "AI/StrIntel.h"
 #include "AI/AI_Struc.h"
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCScript.h"
+#endif
 
 unsigned char g_ucAIModuleId = 0xFF;
 
@@ -48,7 +51,11 @@ typedef struct AI_tdstConditionEntry_
     unsigned char                      ucUltraOperator;
 } AI_tdstConditionEntry;
 #define AI_M_CD(f, u)  { (AI_tdp_fn_p_stConditionFunctionPtr)(f), (u) }
+#if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
+static AI_tdstConditionEntry a_stConditionTable[149 + 1] =
+#else
 static AI_tdstConditionEntry a_stConditionTable[149] =
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 {
       AI_M_CD(fn_p_stBooleanCondition, 0), AI_M_CD(fn_p_stBooleanCondition, 0), AI_M_CD(fn_p_stBooleanCondition, 0), AI_M_CD(fn_p_stBooleanCondition, 0),
       AI_M_CD(fn_p_stComparisonCondition, 0), AI_M_CD(fn_p_stComparisonCondition, 0), AI_M_CD(fn_p_stComparisonCondition, 0), AI_M_CD(fn_p_stComparisonCondition, 0), AI_M_CD(fn_p_stComparisonCondition, 0), AI_M_CD(fn_p_stComparisonCondition, 0),
@@ -85,6 +92,9 @@ static AI_tdstConditionEntry a_stConditionTable[149] =
       AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1),
       AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1),
       AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1), AI_M_CD(AI_fn_p_stCameraCondition, 1)
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+    , AI_M_CD(fn_p_stDummyCondition, 0)
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
 extern AI_tdstFunctionEntry  a_stFunctionTable[];    /* 0x004A5460 */
 extern AI_tdstProcedureEntry a_stProcedureTable[];   /* 0x004A43E0 */
