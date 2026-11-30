@@ -385,6 +385,34 @@ Afterwards "Animation: smoother playback" option 1 (blending animation keys) reu
   also `eng.prevlevel` (776). Every such difference comes after the matrices differ. So the gate
   is each target against its own baseline; `diff base_vc5 NEW --report actor.matrix --report
   world.matrix` is a report (menu and boat01 stay identical in every other field).
+- **Automated regression (2026-11-30).** `tools/regress.py all EXE OUTDIR --base BASEDIR` runs
+  everything unattended: the suite, then a sweep of every level of the install (70, 900 frames
+  each, `play.txt` input), then the diff. The harness takes a level list (`R2_REGRESS_LEVEL=A,B,C`)
+  and chains the levels in one launch (batches of 10, resumed after a crash or hang; outcome per
+  level in `levels/status.txt`). Runs are headless: on Windows the game starts on a desktop of its
+  own, so no window, mode change or focus reaches the user's screen. That works for every build,
+  the VC5 reference and retail included. (Hiding the main window does not: the display driver
+  shows it again, and a hidden Win32 window ends in 0xC000041D.) New hashed fields: `world.game`
+  (standard game values of every actor: types, capabilities, hit points, custom bits, flags),
+  `world.dsg` (designer variables of the scalar types, no pointers or arrays), `world.hp`,
+  `drv.3d` (3D element sends). Fields only one file has do not gate, so the older baselines still
+  compare. Every earlier field identical to the last suite run (`fix12`); `base_modern` predates
+  the display-mode commits (7c9d744, BUGS #11/#12) and differs from frame 0 in `world.matrix` and
+  `drv.2d`: re-record it. A level's start state includes `eng.prevlevel`, `eng.exitid` and the
+  global designer variables left by the level before it in the chain: per-level files compare only
+  between sweeps with the same level list and batch size (the defaults of `all`). Linux: still
+  windowed.
+  **Uncapped.** With the virtual clock the only real-time wait left was the driver's flip (vsync):
+  the harness wraps `GLI_DRV_g_vFlipDeviceWithSyncro` and presents every Nth frame
+  (`R2_REGRESS_PRESENT`, `--present N`, default 0 = never): a 10-level batch 158 s -> ~108 s
+  (CPU-bound after that), the suite's menu scenario unchanged (~45 s). Measured: without a
+  present every frame, plain sprite counts (`drv.2d`, first column) differed between two
+  identical runs in 2 of 10 levels (Whale, Water_20, ...), every other field identical. Cause:
+  sound plays in real time, and some sprite effects follow it. With sound off
+  (`Sound_ON_OFF=OFF` in the sandbox's `DLL/Snd_Cpa.ini`, the default; `--sound` keeps it) two
+  uncapped runs are identical, and no field except `drv.2d` in 3 Whale levels differs from a run
+  with sound. So the gate needs runs with sound off; a sound-on run at 60 fps only matched itself
+  because real time and the virtual clock moved together.
 - **Warnings (inventory 2026-11-26; open).** Measured with extra build folders, configured as the
   gate builds plus `CMAKE_C_FLAGS` `/W4` (MSVC, with and without SDL) and clang-cl `/W4` (= `-Wall
   -Wextra`), every TU rebuilt; a site counts once per file, line and warning. Before: MSVC 882

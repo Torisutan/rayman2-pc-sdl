@@ -11,13 +11,23 @@
  *     requested the way GAM_fn_vAskToChangeLevel requests one; R2_REGRESS_FRAMES frames after
  *     it plays, the process exits. With R2_REGRESS_SLOT=N the save folder SlotN is loaded first,
  *     the way the menu's load does, so the level plays with that game's progress (powers, lums);
+ *   - R2_REGRESS_LEVEL may be a list "A,B,C" (a sweep): when a level has played R2_REGRESS_FRAMES
+ *     frames, the next one is requested in the same run, with the random indices the table's init
+ *     gives (each level starts as if it were the first, whatever the levels before it drew); a level
+ *     that does not start within REGRESS_C_lStartTimeout frames of its request is skipped. Every
+ *     request (also of a single level) writes the line "# level NAME" (and "# skipped NAME")
+ *     before the frames that follow; tools/regress.py skips '#' lines;
+ *   - R2_REGRESS_PRESENT=N: the driver presents every Nth frame only (0: never), so the run is
+ *     not held to the display's refresh (REGRESS_fn_vFlip);
  *
  * Output (R2_REGRESS_OUT): one line per frame, "frame hash field=value ...", the state the previous
  * frame left: engine structure fields (no pointers, handles or real-time counts), main actor
  * global matrix, number and global matrices of the dynamic world's actors, random indices and
  * table (not the MMG LCG: protection state only), and how many sprites, single triangles and single
  * lines the frame sent to the display driver (the 2D objects; the same count can be taken on retail
- * at the driver entry points).
+ * at the driver entry points), and how many 3D elements it sent. Per actor of the dynamic world:
+ * the standard game values (types, capabilities, hit points, custom bits, flags) and the designer
+ * variables of the scalar types (no pointers, no arrays), as one digest each.
  * tools/regress.py compares two files.
  *
  * Input script: lines "FIRST LAST KEY[,KEY...]", frames counted from the level start (frame 0 =
@@ -44,6 +54,8 @@
 #include "TMR/TMR_globals.h"
 #include "INO/INO.h"
 #include "GLI/GLI_globals.h"
+#include "AI/AI_types.h"
+#include "AI/DsgMem.h"
 
 extern INO_tdhDevice INO_pc_a_hDevices_storage[INO_C_wNbMaxDevice];   /* INO/INO.c */
 extern unsigned char GAM_pc_g_ucMode6SaveFlag_storage;                /* GAM/GAM_engine.c */
@@ -57,6 +69,9 @@ extern long __cdecl GAM_pc_fn_lGetSaveSlotId(long lSlotId);           /* GAM/Gam
 #define REGRESS_C_ulCounterRate    10000000ul   /* channels 1 and 2: the performance counter's rate on Windows */
 #define REGRESS_C_ulMaxScriptLines 65536   /* a recorded script has one line per frame with a key down */
 #define REGRESS_C_lMaxPath         260   /* a path from the environment (MAX_PATH on Windows) */
+#define REGRESS_C_lMaxLevels       128   /* names in a sweep's R2_REGRESS_LEVEL */
+#define REGRESS_C_lMaxLevelList    (REGRESS_C_lMaxLevels * GAM_C_MAX_NAME_LEVEL)
+#define REGRESS_C_lStartTimeout    3600  /* frames from a request to the level's first frame */
 
 typedef struct REGRESS_tdstScriptLine_
 {
@@ -69,7 +84,12 @@ typedef struct REGRESS_tdstScriptLine_
 static int            gs_iActive = -1;            /* -1 = environment not read yet */
 static FILE          *gs_p_stOut;
 static FILE          *gs_p_stRecord;
-static char           gs_szLevel[GAM_C_MAX_NAME_LEVEL];
+static char           gs_szLevel[GAM_C_MAX_NAME_LEVEL];   /* the level of the list being played */
+static char           gs_a_szLevel[REGRESS_C_lMaxLevels][GAM_C_MAX_NAME_LEVEL];
+static int            gs_iNbLevel;
+static int            gs_iLevel;                  /* index of gs_szLevel in gs_a_szLevel */
+static unsigned long  gs_ulRequestFrame;          /* gs_ulFrame of the last request */
+static unsigned long  gs_ulPresentEvery = 1;      /* R2_REGRESS_PRESENT (REGRESS_fn_vFlip) */
 static unsigned long  gs_ulSlot;   /* R2_REGRESS_SLOT: save folder loaded before the level (0 = none) */
 static long           gs_lFrames = 1800;
 static unsigned long  gs_ulFrame;                 /* frames started so far (virtual clock) */
@@ -153,6 +173,29 @@ static void REGRESS_fn_vLoadScript(const char *szPath)
     fclose(p_stFile);
 }
 
+/* R2_REGRESS_LEVEL: names separated by commas. */
+static void REGRESS_fn_vReadLevels(void)
+{
+    static char s_szList[REGRESS_C_lMaxLevelList];
+    char *szTok;
+    if (!REGRESS_fn_bEnv("R2_REGRESS_LEVEL", s_szList, sizeof(s_szList))) {
+        return;
+    }
+    for (szTok = strtok(s_szList, ","); szTok != NULL; szTok = strtok(NULL, ",")) {
+        if (gs_iNbLevel >= REGRESS_C_lMaxLevels) {
+            fprintf(stderr, "regress: more than %d levels, the rest is ignored\n", (int)REGRESS_C_lMaxLevels);
+            break;
+        }
+        if (szTok[0] != 0) {
+            strncpy(gs_a_szLevel[gs_iNbLevel], szTok, GAM_C_MAX_NAME_LEVEL - 1);
+            gs_iNbLevel++;
+        }
+    }
+    if (gs_iNbLevel > 0) {
+        strcpy(gs_szLevel, gs_a_szLevel[0]);
+    }
+}
+
 int __cdecl REGRESS_fn_bActive(void)
 {
     char szBuf[REGRESS_C_lMaxPath];
@@ -167,14 +210,15 @@ int __cdecl REGRESS_fn_bActive(void)
     if (gs_p_stOut == NULL) {
         return 0;
     }
-    if (REGRESS_fn_bEnv("R2_REGRESS_LEVEL", szBuf, sizeof(szBuf))) {
-        strncpy(gs_szLevel, szBuf, sizeof(gs_szLevel) - 1);
-    }
+    REGRESS_fn_vReadLevels();
     if (REGRESS_fn_bEnv("R2_REGRESS_SLOT", szBuf, sizeof(szBuf))) {
         gs_ulSlot = (unsigned long)atol(szBuf);
     }
     if (REGRESS_fn_bEnv("R2_REGRESS_FRAMES", szBuf, sizeof(szBuf))) {
         gs_lFrames = atol(szBuf);
+    }
+    if (REGRESS_fn_bEnv("R2_REGRESS_PRESENT", szBuf, sizeof(szBuf))) {
+        gs_ulPresentEvery = (unsigned long)atol(szBuf);
     }
     if (REGRESS_fn_bEnv("R2_REGRESS_RECORD", szBuf, sizeof(szBuf))) {
         gs_p_stRecord = fopen(szBuf, "wt");
@@ -323,6 +367,9 @@ static void REGRESS_fn_vHookDevices(void)
 #define REGRESS_C_lSendLine       4
 #define REGRESS_C_lNbSend         5
 
+static unsigned long gs_ulNbSendElement;   /* 3D elements: GLI_DRV_g_xSendElementTIToClip_TRIANGLES calls */
+static void (__cdecl *gs_pfnRealSendElement)(void *, void *);
+
 static unsigned long gs_a_ulNbSend[REGRESS_C_lNbSend];
 
 static void (*gs_pfnRealSendSprite)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal,
@@ -377,6 +424,26 @@ static void REGRESS_fn_vSendLine(struct GLD_tdstViewportAttributes *p_stVpt, str
                        p_stColor);
 }
 
+/* Both callers pass two arguments (the element or a count, the globals): passed on as they come. */
+static void __cdecl REGRESS_fn_vSendElement(void *p_vElement, void *p_vGlobals)
+{
+    gs_ulNbSendElement++;
+    gs_pfnRealSendElement(p_vElement, p_vGlobals);
+}
+
+/* The present: the driver's flip waits for the display's refresh, the only real-time wait left in
+ * a run (GLD_pc_vSimulateFlipSynchroWithoutVSync returns at once). R2_REGRESS_PRESENT=N presents
+ * every Nth frame, 0 never (default 1: every frame). The state the harness hashes is the engine's,
+ * up to the driver calls: presenting less changes no field. */
+static void (*gs_pfnRealFlip)(void);
+
+static void REGRESS_fn_vFlip(void)
+{
+    if (gs_ulPresentEvery != 0 && gs_ulFrame % gs_ulPresentEvery == 0) {
+        gs_pfnRealFlip();
+    }
+}
+
 /* The driver fills the pointers when it loads (and again if it is reloaded): wrap whatever is new. */
 #define REGRESS_M_HookSend(pfnDrv, pfnReal, pfnOurs) \
     if ((pfnDrv) != NULL && (pfnDrv) != (pfnOurs)) { (pfnReal) = (pfnDrv); (pfnDrv) = (pfnOurs); }
@@ -388,6 +455,15 @@ static void REGRESS_fn_vHookDriver(void)
     REGRESS_M_HookSend(GLI_DRV_g_vSendSpriteToClipWithColors, gs_pfnRealSendSpriteCol, REGRESS_fn_vSendSpriteCol);
     REGRESS_M_HookSend(GLI_DRV_g_vSendSingleTrianglesToClip, gs_pfnRealSendTriangles, REGRESS_fn_vSendTriangles);
     REGRESS_M_HookSend(GLI_DRV_g_vSendSingleLineToClip, gs_pfnRealSendLine, REGRESS_fn_vSendLine);
+    if (gs_ulPresentEvery != 1) {
+        REGRESS_M_HookSend(GLI_DRV_g_vFlipDeviceWithSyncro, gs_pfnRealFlip, REGRESS_fn_vFlip);
+    }
+    /* declared void *, as the original keeps the pointers it only calls through a cast */
+    if (GLI_DRV_g_xSendElementTIToClip_TRIANGLES != NULL
+        && GLI_DRV_g_xSendElementTIToClip_TRIANGLES != (void *)REGRESS_fn_vSendElement) {
+        gs_pfnRealSendElement = (void (__cdecl *)(void *, void *))GLI_DRV_g_xSendElementTIToClip_TRIANGLES;
+        GLI_DRV_g_xSendElementTIToClip_TRIANGLES = (void *)REGRESS_fn_vSendElement;
+    }
 }
 
 /* ---- state hash --------------------------------------------------------------------------- */
@@ -432,35 +508,122 @@ static void REGRESS_fn_vAddField(const char *szName, const void *p_vData, unsign
 
 #define REGRESS_M_Field(name, lvalue) REGRESS_fn_vAddField(name, &(lvalue), sizeof(lvalue))
 
-/* Every actor of the dynamic world: their number, and their global matrices in tree order (one
- * digest; covers what the main actor's matrix does not: enemies, AI, scripted objects). Only while
- * a level plays: during a level change the tree is being rebuilt. */
+/* Bytes into a field's running 32-bit digest and into the frame hash. */
+static void REGRESS_fn_vDigest(unsigned long *p_ulDigest, const void *p_vData, unsigned long ulSize)
+{
+    const unsigned char *p_ucData = (const unsigned char *)p_vData;
+    unsigned long i;
+    for (i = 0; i < ulSize; i++) {
+        *p_ulDigest = (*p_ulDigest ^ p_ucData[i]) * 0x01000193u;
+        gs_ullHash = (gs_ullHash ^ p_ucData[i]) * REGRESS_C_ullFnvPrime;
+    }
+}
+
+static void REGRESS_fn_vAddDigest(const char *szName, unsigned long ulDigest)
+{
+    char szValue[16];
+    sprintf(szValue, "%08lx", ulDigest);
+    REGRESS_fn_vAddText(szName, szValue);
+}
+
+#define REGRESS_M_Digest(p_ulDigest, lvalue) REGRESS_fn_vDigest(p_ulDigest, &(lvalue), sizeof(lvalue))
+
+/* Size of a designer variable whose value holds no pointer (DsgMem.h C_SizeOf*), 0 for the others:
+ * pointers differ per run and per target, arrays carry a header. */
+static unsigned long REGRESS_fn_ulDsgScalarSize(tdeDsgVarTypeId eType)
+{
+    switch (eType) {
+    case eDsgVarType_Boolean:         return C_SizeOfBoolean;
+    case eDsgVarType__128To127:       return C_SizeOf_128To127;
+    case eDsgVarType_0To255:          return C_SizeOf0To255;
+    case eDsgVarType__32768To32767:   return C_SizeOf_32768To32767;
+    case eDsgVarType_0To65535:        return C_SizeOf0To65535;
+    case eDsgVarType_Integer:         return C_SizeOfInteger;
+    case eDsgVarType_PositiveInteger: return C_SizeOfPositiveInteger;
+    case eDsgVarType_Float:           return C_SizeOfFloat;
+    case eDsgVarType_Vector:          return C_SizeOfVector;
+    case eDsgVarType_Text:            return C_SizeOfText;
+    case eDsgVarType_Caps:            return C_SizeOfCaps;
+    default:                          return 0;
+    }
+}
+
+/* One actor's standard game values and scalar designer variables. */
+static void REGRESS_fn_vAddActorGame(HIE_tdstSuperObject *p_stActor, unsigned long *p_ulGame,
+                                     unsigned long *p_ulDsg, long *p_lHitPoints)
+{
+    tdstEngineObject *p_stObject;
+    MS_tdxHandleToStandardGame h_StdGame;
+    MS_tdxHandleToBrain h_Brain;
+    AI_tdstMind *p_stMind;
+    unsigned char ucId;
+
+    if (p_stActor->ulTypeOfLinkedObject != HIE_C_ulActor || p_stActor->hLinkedObject.p_Void == NULL) {
+        return;
+    }
+    p_stObject = (tdstEngineObject *)p_stActor->hLinkedObject.p_Void;
+    h_StdGame = p_stObject->h_StandardGame;
+    if (h_StdGame != NULL) {
+        REGRESS_M_Digest(p_ulGame, h_StdGame->otObjectFamilyType);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->otObjectModelType);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->otObjectPersonalType);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->ubf32Capabilities);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->ucHitPoints);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->ucHitPointsMax);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->ucHitPointsMaxMax);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->ulCustomBits);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->ucPlatFormType);
+        REGRESS_M_Digest(p_ulGame, h_StdGame->ucMiscFlags);
+        *p_lHitPoints += h_StdGame->ucHitPoints;
+    }
+    h_Brain = (MS_tdxHandleToBrain)p_stObject->h_Brain;
+    p_stMind = h_Brain != NULL ? h_Brain->p_stMind : NULL;
+    if (p_stMind == NULL || M_GetDsgMem(p_stMind) == NULL || M_GetDsgMem(p_stMind)->p_p_stDsgVar == NULL
+        || M_GetDsgVar(p_stMind) == NULL || M_GetDsgMemBuffer(p_stMind) == NULL) {
+        return;
+    }
+    for (ucId = 0; ucId < M_GetDsgVar(p_stMind)->ucNbDsgVar; ucId++) {
+        unsigned long ulSize = REGRESS_fn_ulDsgScalarSize(M_GetDsgVarType(p_stMind, ucId));
+        if (ulSize != 0) {
+            REGRESS_fn_vDigest(p_ulDsg, M_GetDsgVarAddr(p_stMind, ucId), ulSize);
+        }
+    }
+}
+
+/* Every actor of the dynamic world: their number, their global matrices in tree order (one
+ * digest; covers what the main actor's matrix does not: enemies, AI, scripted objects), their game
+ * values and designer variables (one digest each) and the sum of their hit points. Only while a
+ * level plays: during a level change the tree is being rebuilt. */
 static void REGRESS_fn_vAddWorld(void)
 {
     HIE_tdstSuperObject *p_stChild;
-    unsigned long ulDigest = 0x811C9DC5u;
-    long  lNbActors = 0;
+    unsigned long ulMatrix = 0x811C9DC5u, ulGame = 0x811C9DC5u, ulDsg = 0x811C9DC5u;
+    long  lNbActors = 0, lHitPoints = 0;
     char  szValue[16];
-    unsigned long i;
 
     if (GAM_g_stEngineStructure.eEngineMode != E_EM_ModePlaying || gp_stDynamicWorld == NULL) {
         REGRESS_fn_vAddText("world.nb", "-");
         REGRESS_fn_vAddText("world.matrix", "-");
+        REGRESS_fn_vAddText("world.game", "-");
+        REGRESS_fn_vAddText("world.dsg", "-");
+        REGRESS_fn_vAddText("world.hp", "-");
         return;
     }
     for (p_stChild = gp_stDynamicWorld->p_stFirstChild; p_stChild != NULL; p_stChild = p_stChild->p_stNextBrother) {
         if (p_stChild->hGlobalMatrix != NULL) {
-            const unsigned char *p_ucData = (const unsigned char *)p_stChild->hGlobalMatrix;
-            for (i = 0; i < sizeof(POS_tdstCompletePosition); i++) {
-                ulDigest = (ulDigest ^ p_ucData[i]) * 0x01000193u;
-                gs_ullHash = (gs_ullHash ^ p_ucData[i]) * REGRESS_C_ullFnvPrime;
-            }
+            REGRESS_fn_vDigest(&ulMatrix, p_stChild->hGlobalMatrix, sizeof(POS_tdstCompletePosition));
         }
         lNbActors++;
     }
     REGRESS_M_Field("world.nb", lNbActors);
-    sprintf(szValue, "%08lx", ulDigest);
-    REGRESS_fn_vAddText("world.matrix", szValue);
+    REGRESS_fn_vAddDigest("world.matrix", ulMatrix);
+    for (p_stChild = gp_stDynamicWorld->p_stFirstChild; p_stChild != NULL; p_stChild = p_stChild->p_stNextBrother) {
+        REGRESS_fn_vAddActorGame(p_stChild, &ulGame, &ulDsg, &lHitPoints);
+    }
+    REGRESS_fn_vAddDigest("world.game", ulGame);
+    REGRESS_fn_vAddDigest("world.dsg", ulDsg);
+    sprintf(szValue, "%ld", lHitPoints);
+    REGRESS_fn_vAddText("world.hp", szValue);
 }
 
 /* The 2D sends of the frame, as counts "sprite,uv,colors,triangles,lines" (readable: a missing
@@ -478,6 +641,13 @@ static void REGRESS_fn_vAddSends(void)
             gs_a_ulNbSend[REGRESS_C_lSendLine]);
     REGRESS_fn_vAddText("drv.2d", szValue);
     memset(gs_a_ulNbSend, 0, sizeof(gs_a_ulNbSend));
+    {
+        unsigned long ulDummy = 0;   /* the count goes into the frame hash; the line shows it as a number */
+        REGRESS_M_Digest(&ulDummy, gs_ulNbSendElement);
+    }
+    sprintf(szValue, "%lu", gs_ulNbSendElement);
+    REGRESS_fn_vAddText("drv.3d", szValue);
+    gs_ulNbSendElement = 0;
 }
 
 static void REGRESS_fn_vHashFrame(void)
@@ -533,6 +703,49 @@ static void REGRESS_fn_vHashFrame(void)
 
 /* ---- per frame ---------------------------------------------------------------------------- */
 
+static void REGRESS_fn_vFinish(void)
+{
+    fclose(gs_p_stOut);
+    if (gs_p_stRecord != NULL) {
+        fclose(gs_p_stRecord);
+    }
+#ifdef WIN32
+    ExitProcess(0);
+#else
+    /* the engine registers no atexit handler: as ExitProcess, plus a stream flush */
+    exit(0);
+#endif /* WIN32 */
+}
+
+/* The request GAM_fn_vAskToChangeLevel makes, for gs_szLevel. */
+static void REGRESS_fn_vRequestLevel(void)
+{
+    GAM_tdstEngineStructure *p_stEng = &GAM_g_stEngineStructure;
+    if (gs_iLevel > 0) {
+        /* a sweep's later level: the indices RND_fn_vRemapRandomTable leaves */
+        memset(RND_g_stRandomStructure.a_ulIndex, 0, sizeof(RND_g_stRandomStructure.a_ulIndex));
+    }
+    fprintf(gs_p_stOut, "# level %s\n", gs_szLevel);
+    fflush(gs_p_stOut);   /* a run that crashes keeps every level up to the crash */
+    strcpy(p_stEng->szNextLevelName, gs_szLevel);
+    GAM_pc_g_ucMode6SaveFlag_storage = 0;
+    p_stEng->eEngineMode = E_EM_ModeChangeLevel;
+    gs_bRequested = 1;
+    gs_ulRequestFrame = gs_ulFrame;
+}
+
+/* The level after gs_szLevel, requested at the next playing frame; the run ends after the last. */
+static void REGRESS_fn_vNextLevel(void)
+{
+    if (++gs_iLevel >= gs_iNbLevel) {
+        REGRESS_fn_vFinish();
+    }
+    strcpy(gs_szLevel, gs_a_szLevel[gs_iLevel]);
+    gs_bRequested = 0;
+    gs_lLevelStart = -1;
+    gs_lPlayingFrames = 0;
+}
+
 static void REGRESS_fn_vScenario(void)
 {
     GAM_tdstEngineStructure *p_stEng = &GAM_g_stEngineStructure;
@@ -545,8 +758,8 @@ static void REGRESS_fn_vScenario(void)
     if (!gs_bRequested) {
         if (p_stEng->eEngineMode != E_EM_ModePlaying) {
             gs_lPlayingFrames = 0;
-        } else if (++gs_lPlayingFrames >= REGRESS_C_lSettleFrames) {
-            if (gs_ulSlot != 0) {
+        } else if (++gs_lPlayingFrames >= (gs_iLevel == 0 ? REGRESS_C_lSettleFrames : 1)) {
+            if (gs_ulSlot != 0 && gs_iLevel == 0) {
                 /* the menu's load (AI function 0x5b): slot -> HiddenSlot, player values read.
                    R2_REGRESS_SLOT names the folder (SlotN); the menu lists the folders by date */
                 unsigned long ulEntry = 1;
@@ -561,14 +774,15 @@ static void REGRESS_fn_vScenario(void)
                     SAI_fn_bInitAllWhen(4);
                 }
             }
-            strcpy(p_stEng->szNextLevelName, gs_szLevel);
-            GAM_pc_g_ucMode6SaveFlag_storage = 0;
-            p_stEng->eEngineMode = E_EM_ModeChangeLevel;
-            gs_bRequested = 1;
+            REGRESS_fn_vRequestLevel();
         }
     } else if (gs_lLevelStart < 0 && p_stEng->eEngineMode == E_EM_ModePlaying
                && _stricmp(p_stEng->szLevelName, gs_szLevel) == 0) {
         gs_lLevelStart = (long)gs_ulFrame;
+    } else if (gs_lLevelStart < 0 && gs_iNbLevel > 1
+               && gs_ulFrame - gs_ulRequestFrame >= (unsigned long)REGRESS_C_lStartTimeout) {
+        fprintf(gs_p_stOut, "# skipped %s\n", gs_szLevel);
+        REGRESS_fn_vNextLevel();
     }
 }
 
@@ -584,16 +798,11 @@ void __cdecl REGRESS_fn_vBeforeFrame(void)
                 (unsigned long)(gs_ullHash >> 32), (unsigned long)gs_ullHash, gs_szLine);
     }
     if (gs_lLevelStart >= 0 && (long)gs_ulFrame - gs_lLevelStart >= gs_lFrames) {
-        fclose(gs_p_stOut);
-        if (gs_p_stRecord != NULL) {
-            fclose(gs_p_stRecord);
+        if (gs_iNbLevel > 1) {
+            REGRESS_fn_vNextLevel();
+        } else {
+            REGRESS_fn_vFinish();
         }
-#ifdef WIN32
-        ExitProcess(0);
-#else
-        /* the engine registers no atexit handler: as ExitProcess, plus a stream flush */
-        exit(0);
-#endif /* WIN32 */
     }
     REGRESS_fn_vScenario();
     REGRESS_fn_vHookDevices();

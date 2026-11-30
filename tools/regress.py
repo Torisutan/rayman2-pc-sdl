@@ -5,19 +5,37 @@ The exe must be built with the harness (RAYMAN2_REGRESS: CMake option R2_REGRESS
 tools/build_ref.py for the VC5 reference). See Rayman2.exe/src/app/regress.c for what is pinned
 and hashed.
 
+  python tools/regress.py all EXE OUTDIR [--base BASEDIR] [--frames 900] [--levels A,B,...]
+      everything, unattended: the suite into OUTDIR, the level sweep into OUTDIR/levels, then (with
+      --base) the diff of OUTDIR against BASEDIR. Exit code 0 = all ran (and all identical).
   python tools/regress.py run EXE OUT [--level Morb_00] [--frames 1800] [--input SCRIPT]
                                       [--record SCRIPT] [--slot N] [--timeout 300] [--dx6 | --gl3]
       run EXE in the sandbox (tools/run.py) and write the per-frame hash file OUT
   python tools/regress.py suite EXE OUTDIR [--only NAME ...] [--suite FILE] [--dx6 | --gl3]
       run every scenario of tools/regress/suite.txt (level, frames, input script) into
       OUTDIR/NAME.txt
+  python tools/regress.py sweep EXE OUTDIR [--levels A,B,...] [--frames 900] [--input SCRIPT]
+                                           [--batch 10]
+      every level of the install (Data/World/Levels), or the --levels list, FRAMES frames each
+      with the same input script, chained in one launch per batch of levels (the harness's level
+      list): OUTDIR/levels/LEVEL.txt per level and OUTDIR/levels/status.txt (ok / skipped: did
+      not start / crash CODE / hang). A launch that crashes or hangs is resumed after that level.
   python tools/regress.py diff A B [--report FIELD ...]
       compare two hash files: first differing frame and the fields that differ there. With two
-      suite folders, every scenario file of A against the same file in B.
+      suite folders, every scenario file of A against the same file in B, and A/levels against
+      B/levels when A has a sweep (statuses first). A field only one side has (a baseline from
+      before the field existed) does not gate; it is listed once.
       --report FIELD: FIELD does not gate; its first difference is reported. Use it to compare
       builds whose arithmetic differs (docs/PLAN.md Phase 2: modern build against VC5 with
       --report actor.matrix); the modern build gates against its own baseline.
 
+Runs are headless on Windows: the game starts on a desktop of its own (CreateDesktop), so its
+window and display mode changes never reach the user's screen and it needs no foreground; works for
+every build (VC5 reference, retail too). --window runs it on the user's desktop.
+Runs are as fast as the machine allows: the clock is virtual, and the driver's flip (which waits for
+the display's refresh) is skipped (--present N: every Nth frame; harness R2_REGRESS_PRESENT).
+Sound is off (sandbox Snd_Cpa.ini; --sound keeps it): it plays in real time, and at more than 60 fps
+the sprite effects that follow it would differ from run to run.
 --dx6: the Direct3D 6 driver (docs/PLAYTEST.md DX6 keys) instead of the install's ubi.ini driver.
 --gl3: the OpenGL 3.3 driver module (GliGL3vf.dll, built into DLL/ beside the exe), same mode.
 The display mode is part of the keys; --mode, given too, replaces it.
@@ -28,6 +46,7 @@ module is the only renderer there. The sandbox is tools/run.py's (the user's cac
 Exit code 0 = run complete / files identical.
 """
 import argparse
+import ctypes
 import os
 import subprocess
 import sys
@@ -42,42 +61,140 @@ sys.path.insert(0, HERE)
 import run  # noqa: E402
 
 DEFAULT_INPUT = os.path.join(HERE, "regress", "morb_00.txt")
+DEFAULT_PLAY = os.path.join(HERE, "regress", "play.txt")
 DEFAULT_SUITE = os.path.join(HERE, "regress", "suite.txt")
+LEVELS = "levels"            # the sweep's subfolder of an OUTDIR
+STATUS = "status.txt"        # the sweep's per-level outcome, in LEVELS
 
 
-def do_run(a):
+def rc_text(rc):
+    return ("exit 0" if rc == 0 else "TIMEOUT" if rc is None else "signal %d" % -rc if rc < 0
+            else "exit 0x%08X" % (rc & 0xFFFFFFFF))
+
+
+def launch(a, out, env_add, timeout):
+    """EXE in a fresh sandbox with the harness variables env_add; the exit code, None on timeout."""
     if run.WINDOWS:
         subprocess.run(["taskkill", "/F", "/IM", "Rayman2.exe"], capture_output=True)
         time.sleep(0.5)
     exe = run.build_sandbox(os.path.abspath(a.exe))
+    if not a.sound:
+        sound_off()
     for key, value in (DX6_KEYS if a.dx6 else GL3_KEYS if a.gl3 or not run.WINDOWS else []):
         run.set_ini(os.path.join(run.BOX, "ubi.ini"), key, value)
     if a.mode:
         run.set_mode(os.path.join(run.BOX, "ubi.ini"), a.mode)
-    out = os.path.abspath(a.out)
     if os.path.exists(out):
         os.remove(out)
-    env = dict(os.environ, R2_REGRESS_OUT=out, R2_REGRESS_FRAMES=str(a.frames))
+    env = dict(os.environ, R2_REGRESS_OUT=out, R2_REGRESS_PRESENT=str(a.present), **env_add)
+    if run.WINDOWS and not a.window:
+        return launch_on_desktop(exe, run.BOX, env, timeout)
+    p = subprocess.Popen([exe], cwd=run.BOX, env=env)
+    try:
+        return p.wait(timeout)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+        return None
+
+
+def sound_off():
+    """Sound_ON_OFF=OFF in the sandbox's DLL/Snd_Cpa.ini. Sound plays in real time: in a run faster
+    than 60 fps, sprite effects that follow it differ from run to run (measured: two runs, plain
+    sprite counts in 2 of 10 levels; every other field identical, also against a run with sound).
+    DLL/ is often a junction to the install's folder: it becomes a folder of hardlinks first (as
+    run.py makes it for a build with modules of its own; run.py turns it back), and only the
+    sandbox's link of the file is replaced, never the install's file."""
+    box = os.path.join(run.BOX, "DLL")
+    if os.path.isjunction(box) or os.path.islink(box):
+        target = os.path.realpath(box)
+        os.rmdir(box)                           # the link only
+        run.mirror(box, target)
+    ini = os.path.join(box, "Snd_Cpa.ini")
+    data = open(ini, "rb").read()
+    if b"Sound_ON_OFF=ON" not in data:
+        return
+    if os.path.realpath(os.path.dirname(ini)) != os.path.realpath(box) or os.path.islink(box):
+        raise RuntimeError("sandbox DLL/ is not a folder of its own: %s" % box)
+    os.remove(ini)                              # this folder's hardlink only
+    with open(ini, "wb") as f:
+        f.write(data.replace(b"Sound_ON_OFF=ON", b"Sound_ON_OFF=OFF"))
+
+
+HIDDEN_DESKTOP = "Rayman2Regress"
+
+
+def launch_on_desktop(exe, cwd, env, timeout):
+    """exe on the desktop HIDDEN_DESKTOP of the user's window station (created if needed, never
+    shown); the exit code, None on timeout (the process is then killed)."""
+    from ctypes import wintypes as w
+    k32, u32 = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("user32", use_last_error=True)
+
+    class STARTUPINFO(ctypes.Structure):
+        _fields_ = [("cb", w.DWORD), ("lpReserved", w.LPWSTR), ("lpDesktop", w.LPWSTR), ("lpTitle", w.LPWSTR),
+                    ("dwX", w.DWORD), ("dwY", w.DWORD), ("dwXSize", w.DWORD), ("dwYSize", w.DWORD),
+                    ("dwXCountChars", w.DWORD), ("dwYCountChars", w.DWORD), ("dwFillAttribute", w.DWORD),
+                    ("dwFlags", w.DWORD), ("wShowWindow", w.WORD), ("cbReserved2", w.WORD),
+                    ("lpReserved2", ctypes.c_void_p), ("hStdInput", w.HANDLE), ("hStdOutput", w.HANDLE),
+                    ("hStdError", w.HANDLE)]
+
+    class PROCESS_INFORMATION(ctypes.Structure):
+        _fields_ = [("hProcess", w.HANDLE), ("hThread", w.HANDLE), ("dwProcessId", w.DWORD), ("dwThreadId", w.DWORD)]
+
+    u32.CreateDesktopW.restype = w.HANDLE
+    u32.CreateDesktopW.argtypes = [w.LPCWSTR, w.LPCWSTR, ctypes.c_void_p, w.DWORD, w.DWORD, ctypes.c_void_p]
+    u32.CloseDesktop.argtypes = [w.HANDLE]
+    k32.CreateProcessW.argtypes = [w.LPCWSTR, w.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, w.BOOL, w.DWORD,
+                                   ctypes.c_void_p, w.LPCWSTR, ctypes.POINTER(STARTUPINFO),
+                                   ctypes.POINTER(PROCESS_INFORMATION)]
+    k32.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
+    k32.GetExitCodeProcess.argtypes = [w.HANDLE, ctypes.POINTER(w.DWORD)]
+    k32.TerminateProcess.argtypes = [w.HANDLE, w.UINT]
+    k32.CloseHandle.argtypes = [w.HANDLE]
+    GENERIC_ALL, CREATE_UNICODE_ENVIRONMENT, WAIT_TIMEOUT = 0x10000000, 0x00000400, 0x102
+
+    desk = u32.CreateDesktopW(HIDDEN_DESKTOP, None, None, 0, GENERIC_ALL, None)
+    if not desk:
+        raise OSError("CreateDesktop failed: %d" % ctypes.get_last_error())
+    block = ctypes.create_unicode_buffer("".join("%s=%s\0" % kv for kv in env.items()) + "\0")
+    si = STARTUPINFO(cb=ctypes.sizeof(STARTUPINFO), lpDesktop=HIDDEN_DESKTOP)
+    pi = PROCESS_INFORMATION()
+    cmd = ctypes.create_unicode_buffer('"%s"' % exe)
+    try:
+        if not k32.CreateProcessW(exe, cmd, None, None, False, CREATE_UNICODE_ENVIRONMENT, block, cwd,
+                                  ctypes.byref(si), ctypes.byref(pi)):
+            raise OSError("CreateProcess failed: %d" % ctypes.get_last_error())
+        if k32.WaitForSingleObject(pi.hProcess, int(timeout * 1000)) == WAIT_TIMEOUT:
+            k32.TerminateProcess(pi.hProcess, 1)
+            k32.WaitForSingleObject(pi.hProcess, 10000)
+            rc = None
+        else:
+            code = w.DWORD()
+            k32.GetExitCodeProcess(pi.hProcess, ctypes.byref(code))
+            rc = code.value
+        k32.CloseHandle(pi.hThread)
+        k32.CloseHandle(pi.hProcess)
+        return rc
+    finally:
+        u32.CloseDesktop(desk)
+
+
+def do_run(a):
+    out = os.path.abspath(a.out)
+    env = {"R2_REGRESS_FRAMES": str(a.frames)}
     if a.level and a.level != "-":
         env["R2_REGRESS_LEVEL"] = a.level
     if getattr(a, "slot", None):
         env["R2_REGRESS_SLOT"] = str(a.slot)
     if a.record:
         env["R2_REGRESS_RECORD"] = os.path.abspath(a.record)
+        a.present = 1                      # someone plays: every frame on screen
     else:
         env["R2_REGRESS_INPUT"] = os.path.abspath(a.input)
     t0 = time.time()
-    p = subprocess.Popen([exe], cwd=run.BOX, env=env)
-    try:
-        rc = p.wait(a.timeout)
-    except subprocess.TimeoutExpired:
-        p.kill()
-        rc = None
+    rc = launch(a, out, env, a.timeout)
     n = sum(1 for _ in open(out)) if os.path.exists(out) else 0
-    print("%s: %d frames in %.0fs, %s" % (os.path.basename(out), n, time.time() - t0,
-                                          "exit 0" if rc == 0 else "TIMEOUT" if rc is None
-                                          else "signal %d" % -rc if rc < 0
-                                          else "exit 0x%08X" % (rc & 0xFFFFFFFF)))
+    print("%s: %d frames in %.0fs, %s" % (os.path.basename(out), n, time.time() - t0, rc_text(rc)))
     return 0 if rc == 0 else 1
 
 
@@ -100,63 +217,190 @@ def do_suite(a):
             continue
         r = argparse.Namespace(exe=a.exe, out=os.path.join(a.outdir, name + ".txt"), level=level,
                                frames=frames, input=script, record=None, timeout=a.timeout, mode=a.mode,
-                               dx6=a.dx6, gl3=a.gl3)
+                               dx6=a.dx6, gl3=a.gl3, window=a.window, present=a.present, sound=a.sound)
         rc |= do_run(r)
     return rc
 
+
+# ---- level sweep ----------------------------------------------------------------------------
+
+def install_levels():
+    """The level folders of the install's Data/World/Levels, sorted."""
+    root = os.path.join(run.game_dir(), "Data", "World", "Levels")
+    return sorted(n for n in os.listdir(root) if os.path.isdir(os.path.join(root, n)))
+
+
+def split_sweep(raw):
+    """{level: (frame lines, skipped)} in request order, from a harness output with a level list."""
+    out, cur = {}, None
+    for line in open(raw) if os.path.exists(raw) else []:
+        if line.startswith("# level "):
+            cur = line[8:].strip()
+            out[cur] = ([], False)
+        elif line.startswith("# skipped ") and cur is not None:
+            out[cur] = (out[cur][0], True)
+        elif cur is not None and not line.startswith("#"):
+            out[cur][0].append(line)
+    return out
+
+
+def do_sweep(a):
+    levels = a.levels.split(",") if a.levels else install_levels()
+    folder = os.path.join(os.path.abspath(a.outdir), LEVELS)
+    os.makedirs(folder, exist_ok=True)
+    raw = os.path.join(folder, "_launch.log")
+    env = {"R2_REGRESS_FRAMES": str(a.frames), "R2_REGRESS_INPUT": os.path.abspath(a.input)}
+    status, rc_all, todo = {}, 0, list(levels)
+    t_all = time.time()
+    while todo:
+        batch = todo[:a.batch]
+        t0 = time.time()
+        rc = launch(a, raw, dict(env, R2_REGRESS_LEVEL=",".join(batch)), a.level_timeout * len(batch))
+        seen = split_sweep(raw)
+        done = 0
+        for i, level in enumerate(batch):
+            if level not in seen:
+                break
+            lines, skipped = seen[level]
+            with open(os.path.join(folder, level + ".txt"), "w", newline="") as f:
+                f.writelines(lines)
+            finished = i + 1 < len(batch) and batch[i + 1] in seen or rc == 0
+            if skipped:
+                status[level] = "skipped"
+            elif finished:
+                status[level] = "ok"
+            else:
+                status[level] = "hang" if rc is None else "crash " + rc_text(rc)
+            print("  %-10s %5d frames  %s" % (level, len(lines), status[level]))
+            done = i + 1
+            if not finished and not skipped:
+                break
+        if done == 0:                      # nothing requested: the launch failed before the first level
+            status[batch[0]] = "crash before the level: " + rc_text(rc)
+            print("  %-10s %s" % (batch[0], status[batch[0]]))
+            done = 1
+        if any(not status[lv].startswith(("ok", "skipped")) for lv in batch[:done]):
+            rc_all = 1
+        print("batch of %d: %.0fs, %s" % (done, time.time() - t0, rc_text(rc)))
+        todo = todo[done:]
+    with open(os.path.join(folder, STATUS), "w", newline="") as f:
+        for level in levels:
+            f.write("%s %s\n" % (level, status.get(level, "not run")))
+    if os.path.exists(raw):
+        os.remove(raw)
+    bad = [lv for lv in levels if not status.get(lv, "").startswith("ok")]
+    print("sweep: %d levels in %.0fs, %d ok%s" % (len(levels), time.time() - t_all, len(levels) - len(bad),
+                                                 (", not ok: " + " ".join(bad)) if bad else ""))
+    return rc_all
+
+
+def do_all(a):
+    os.makedirs(a.outdir, exist_ok=True)
+    rc = do_suite(a)
+    rc |= do_sweep(a)
+    if a.base:
+        print("diff %s %s:" % (a.base, a.outdir))
+        rc |= do_diff(argparse.Namespace(a=a.base, b=a.outdir, report=a.report, quiet=True))
+    print("all: %s" % ("OK" if rc == 0 else "FAILED (see above)"))
+    return rc
+
+
+# ---- diff -----------------------------------------------------------------------------------
 
 def parse(line):
     parts = line.split()
     return int(parts[0]), parts[1], dict(p.split("=", 1) for p in parts[2:])
 
 
-def do_diff(a):
-    if os.path.isdir(a.a):
-        rc = 0
-        for name in sorted(n for n in os.listdir(a.a) if n.endswith(".txt")):
+def frame_lines(path):
+    return [x for x in open(path).read().splitlines() if x and not x.startswith("#")]
+
+
+def diff_status(path_a, path_b):
+    sa = dict(x.split(" ", 1) for x in open(path_a).read().splitlines() if x)
+    sb = dict(x.split(" ", 1) for x in open(path_b).read().splitlines() if x) if os.path.exists(path_b) else {}
+    changed = [(lv, sa[lv], sb.get(lv, "missing")) for lv in sa if sa[lv] != sb.get(lv, "missing")]
+    for lv, x, y in changed:
+        print("  status %-10s %s | %s" % (lv, x, y))
+    return 1 if changed else 0
+
+
+def diff_folder(dir_a, dir_b, report, quiet, counts):
+    rc = 0
+    for name in sorted(n for n in os.listdir(dir_a) if n.endswith(".txt") and n != STATUS):
+        b = os.path.join(dir_b, name)
+        if not os.path.exists(b):
+            print("%s: missing in %s" % (name[:-4], dir_b))
+            counts["missing"] += 1
+            rc = 1
+            continue
+        if not quiet:
             print("%s:" % name[:-4])
-            b = os.path.join(a.b, name)
-            if not os.path.exists(b):
-                print("  missing in %s" % a.b)
-                rc = 1
-                continue
-            rc |= diff_files(os.path.join(a.a, name), b, a.report)
-        return rc
-    return diff_files(a.a, a.b, a.report)
+        r = diff_files(os.path.join(dir_a, name), b, report, name[:-4] + ": " if quiet else None)
+        counts["differ" if r else "identical"] += 1
+        rc |= r
+    return rc
 
 
-def diff_files(path_a, path_b, report):
-    la, lb = open(path_a).read().splitlines(), open(path_b).read().splitlines()
+def do_diff(a):
+    if not os.path.isdir(a.a):
+        return diff_files(a.a, a.b, a.report)
+    quiet = getattr(a, "quiet", False)
+    counts = {"identical": 0, "differ": 0, "missing": 0}
+    rc = diff_folder(a.a, a.b, a.report, quiet, counts)
+    la, lb = os.path.join(a.a, LEVELS), os.path.join(a.b, LEVELS)
+    if os.path.isdir(la):
+        print("%s:" % LEVELS)
+        if os.path.exists(os.path.join(la, STATUS)):
+            rc |= diff_status(os.path.join(la, STATUS), os.path.join(lb, STATUS))
+        if os.path.isdir(lb):
+            rc |= diff_folder(la, lb, a.report, True, counts)
+        else:
+            print("  missing in %s" % a.b)
+            rc = 1
+    print("summary: %(identical)d identical, %(differ)d differ, %(missing)d missing" % counts)
+    return rc
+
+
+def diff_files(path_a, path_b, report, prefix=None):
+    """prefix: one line per file, starting with it (sweeps); None: the file's name was printed."""
+    say = (lambda s: print(prefix + s)) if prefix is not None else print
+    la, lb = frame_lines(path_a), frame_lines(path_b)
     reported = {}                                   # field -> first frame where it differs
+    one_side = set()                                # fields only one file has: not compared
     rc = 0
     for x, y in zip(la, lb):
         if x == y:
             continue
         fa, ha, da = parse(x)
         fb, hb, db = parse(y)
-        keys = [k for k in list(da) + [k for k in db if k not in da] if da.get(k) != db.get(k)]
+        one_side.update(k for k in da if k not in db)
+        one_side.update(k for k in db if k not in da)
+        keys = [k for k in da if k in db and da[k] != db[k]]
         for k in keys:
             if k in report and k not in reported:
                 reported[k] = (fa, da.get(k), db.get(k))
         gating = [k for k in keys if k not in report]
         if gating:
-            print("first difference at frame %d (mode %s, level %s)" % (fa, da.get("mode"), da.get("lvl")))
+            say("first difference at frame %d (mode %s, level %s)" % (fa, da.get("mode"), da.get("lvl")))
             for k in gating:
                 print("  %-14s %s | %s" % (k, da.get(k), db.get(k)))
             rc = 1
             break
     else:
         if len(la) != len(lb):
-            print("identical for %d frames, then lengths differ: %d | %d" % (min(len(la), len(lb)), len(la), len(lb)))
+            say("identical for %d frames, then lengths differ: %d | %d" % (min(len(la), len(lb)), len(la), len(lb)))
             rc = 1
         elif report:
-            print("identical: %d frames (except reported fields)" % len(la))
+            say("identical: %d frames (except reported fields)" % len(la))
         else:
-            print("identical: %d frames" % len(la))
+            say("identical: %d frames" % len(la))
+    if one_side and prefix is None:
+        print("  not compared (only one side has them): %s" % " ".join(sorted(one_side)))
     for k in report:
         if k in reported:
             print("  reported: %-14s first difference at frame %d (%s | %s)" % ((k,) + reported[k]))
-        elif rc == 0:
+        elif rc == 0 and prefix is None:
             print("  reported: %-14s identical" % k)
     return rc
 
@@ -164,6 +408,26 @@ def diff_files(path_a, path_b, report):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def launch_args(p, timeout):
+        p.add_argument("--timeout", type=float, default=timeout)
+        p.add_argument("--mode", help="display mode WxH (default: the install's ubi.ini, 1920x1080)")
+        p.add_argument("--dx6", action="store_true", help="the Direct3D 6 driver (docs/PLAYTEST.md DX6 keys)")
+        p.add_argument("--gl3", action="store_true", help="the OpenGL 3.3 driver module (DLL/GliGL3vf.dll beside the exe)")
+        p.add_argument("--window", action="store_true", help="run on the user's desktop (runs are headless by default)")
+        p.add_argument("--sound", action="store_true",
+                       help="keep sound on (off by default: it plays in real time, see sound_off)")
+        p.add_argument("--present", type=int, default=0, metavar="N",
+                       help="present every Nth frame (default 0: never; the flip waits for the display's refresh, "
+                            "so 1 holds the run to ~60 fps). The hashes do not depend on it")
+
+    def sweep_args(p):
+        p.add_argument("--levels", help="comma-separated level names (default: every level of the install)")
+        p.add_argument("--frames", type=int, default=900, help="frames per level (default 900: 15 s)")
+        p.add_argument("--input", default=DEFAULT_PLAY, help="input script, the same in every level")
+        p.add_argument("--batch", type=int, default=10, help="levels per launch")
+        p.add_argument("--level-timeout", type=float, default=120, help="seconds per level before a launch counts as hung")
+
     r = sub.add_parser("run")
     r.add_argument("exe")
     r.add_argument("out")
@@ -172,26 +436,35 @@ def main():
     r.add_argument("--input", default=DEFAULT_INPUT)
     r.add_argument("--record")
     r.add_argument("--slot", type=int, help="load the save folder SlotN before the level")
-    r.add_argument("--timeout", type=float, default=300)
-    r.add_argument("--mode", help="display mode WxH (default: the install's ubi.ini, 1920x1080)")
-    r.add_argument("--dx6", action="store_true", help="the Direct3D 6 driver (docs/PLAYTEST.md DX6 keys)")
-    r.add_argument("--gl3", action="store_true", help="the OpenGL 3.3 driver module (DLL/GliGL3vf.dll beside the exe)")
+    launch_args(r, 300)
     u = sub.add_parser("suite")
     u.add_argument("exe")
     u.add_argument("outdir")
     u.add_argument("--suite", default=DEFAULT_SUITE)
     u.add_argument("--only", action="append", default=[], metavar="NAME", help="scenario to run (repeatable)")
-    u.add_argument("--timeout", type=float, default=300)
-    u.add_argument("--mode", help="display mode WxH (default: the install's ubi.ini, 1920x1080)")
-    u.add_argument("--dx6", action="store_true", help="the Direct3D 6 driver (docs/PLAYTEST.md DX6 keys)")
-    u.add_argument("--gl3", action="store_true", help="the OpenGL 3.3 driver module (DLL/GliGL3vf.dll beside the exe)")
+    launch_args(u, 300)
+    w = sub.add_parser("sweep")
+    w.add_argument("exe")
+    w.add_argument("outdir")
+    sweep_args(w)
+    launch_args(w, 300)
+    al = sub.add_parser("all")
+    al.add_argument("exe")
+    al.add_argument("outdir")
+    al.add_argument("--base", help="folder of an earlier 'all' (or suite) run to diff against")
+    al.add_argument("--suite", default=DEFAULT_SUITE)
+    al.add_argument("--report", action="append", default=[], metavar="FIELD")
+    sweep_args(al)
+    launch_args(al, 300)
     d = sub.add_parser("diff")
     d.add_argument("a")
     d.add_argument("b")
     d.add_argument("--report", action="append", default=[], metavar="FIELD",
                    help="field reported at its first difference, not gating (repeatable)")
     a = ap.parse_args()
-    return {"run": do_run, "suite": do_suite, "diff": do_diff}[a.cmd](a)
+    if a.cmd == "all":
+        a.only = []
+    return {"run": do_run, "suite": do_suite, "sweep": do_sweep, "all": do_all, "diff": do_diff}[a.cmd](a)
 
 
 if __name__ == "__main__":
