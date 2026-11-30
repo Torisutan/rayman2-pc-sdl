@@ -2186,6 +2186,26 @@ language screen sets the language), `DreamcastLevels=0|1`.
   **4.3b is complete** but for what belongs to 4.3c: the texture information (with the
   textures), the design variables' post-load copy, the 322 events needing the play-time
   table entry (all in the table).
+- **4.3c groundwork (30.11.2026, from the console executable's loader):**
+  - Fix loader (`FUN_8c03af20`, the console's own `DCLoad.c`): fix header dword 5 (the
+    localisation) copied 0x10 bytes into its font structure (the PC's `FON_g_stGeneral` block is
+    0x14); dword 6, the input structure, copied 0x288 bytes; dword 7 a 0xA8-byte block (the PC's
+    fix GPT has an 0xAC-byte block, `IPT_g_hEngineMonitoredEntry` first); dwords 8, 29, 31, 42,
+    43, 47 stored into globals; dword 9 used in place (its address kept); dword 30: 0x960 bytes
+    into the engine structure at +0x2CE, with the bytes of dwords 32 and 33 beside; dword 35
+    the fix's animation events (36 their count), 41 as found before (below the fix image).
+    Which PC global each console global is: still to identify (the PC's fix GPT order is
+    `GAM_pc_fn_vLoadFixStreams`: identity matrix, 50 matrix stack entries, matrix count, two
+    collision objects, the 0xAC block, key and pad define, input structure, entry elements,
+    font block, stacks, 13 animation bank pointers).
+  - `LEVEL.TMP`: header (0x10, node count, offset of the second table, its count); the node
+    list (each node's function field from a table by the node type byte at +0xB); the second
+    table, (address, value) pairs: at load `*address = element (value & 0xFFFF) of resource
+    bank (value >> 16)` (0x20-byte elements, `FUN_8c061b70`), 0xFFFFFFFF none. **Measured, all
+    levels:** 8255 are parameters of script nodes of type 30 (the scripts' sound references, 0
+    in the image), 8140 the `p_xEvent` of animation event table entries (the events' sounds),
+    197 others. With "Dreamcast levels without script sound first" they stay 0: 4.3c must check
+    the PC engine takes a NULL sound event (`fn_vPlayEvent`) and sound node.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
