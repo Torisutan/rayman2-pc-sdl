@@ -228,6 +228,13 @@ static GAM_tdeDCVisit fn_eDynamicsKind(unsigned long ulDynamics)
     return eVisitDynamics;
 }
 
+/* a light (0xF8 bytes, no pointer fields): the conversions' input */
+static void fn_vLight(unsigned long ulLight)
+{
+    if (ulLight && fn_bInImage(ulLight))
+        fn_bOnce(eVisitLight, ulLight);
+}
+
 /* a 0x68-byte matrix a pointer names (the conversions' input; no pointer fields): free, or
    the one inline in a 3D data */
 static void fn_vMatrix(unsigned long ulMatrix)
@@ -286,7 +293,7 @@ static void fn_vSector(unsigned long ulSector)
     ulArray = fn_ulDCRead32(ulSector + 0xC);
     ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulSector + 0x10), 256) : 0;
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
-        fn_ulPointer(ulArray + 4 * ulIndex);
+        fn_vLight(fn_ulPointer(ulArray + 4 * ulIndex));
     for (lIndex = 0; lIndex < 5; lIndex++)
     {
         ulArray = fn_ulDCRead32(ulSector + a_ucArray[lIndex][0]);
@@ -502,7 +509,7 @@ static void fn_vPerso(unsigned long ulPerso, unsigned char bPlaceholder)
     /* light: light, visual light, node in sector */
     if (a_ulField[7] && fn_bOnce(eVisitMsLight, a_ulField[7]))
     {
-        fn_ulPointer(a_ulField[7] + 0x2C);
+        fn_vLight(fn_ulPointer(a_ulField[7] + 0x2C));
         fn_ulPointer(a_ulField[7] + 0x30);
         fn_ulPointer(a_ulField[7] + 0x34);
     }

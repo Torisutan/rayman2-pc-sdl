@@ -173,6 +173,16 @@ static const tdstMove gs_a_stMoveVisualMaterial[] =
     { 0x000, 0x00, 0x04, eMoveCopy }, { 0x008, 0x04, 0x48, eMoveCopy }, { 0x120, 0x4C, 0x29, eMoveCopy }
 };
 
+/* GLI_tdstLight: on, type, far, near, the angles and tangents; a dword (0), the matrix;
+   no ZBuffered flag and no ZBuffer block (0, as GLI_xCreateLight leaves them); then the
+   PC's color, flags, boxes, radius, intensities, background color (measured: the lights
+   of the sectors and of the actors' lights, 0xF8 bytes) */
+static const tdstMove gs_a_stMoveLight[] =
+{
+    { 0x00, 0x00, 0x04, eMoveCopy }, { 0x04, 0x08, 0x1C, eMoveCopy }, M_Matrix(0x24, 0x24),
+    { 0x8C, 0x94, 0x10, eMoveCopy }, { 0x9C, 0xA4, 0x04, eMoveCopy }, { 0xA0, 0xA8, 0x58, eMoveCopy }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -205,7 +215,8 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitDynamicsAdvanced, 0x1FC, 0x1DC, gs_a_stMoveDynamicsAdvanced, eVisitNone),
     M_Kind(eVisitDynamicsComplex, 0x380, 0x338, gs_a_stMoveDynamicsAdvanced, eVisitNone),
     M_Kind(eVisitVisualSet, 0x10, 0x20, gs_a_stMoveVisualSet, eVisitNone),
-    M_Kind(eVisitVisualMaterial, 0x14C, 0x78, gs_a_stMoveVisualMaterial, eVisitNone)
+    M_Kind(eVisitVisualMaterial, 0x14C, 0x78, gs_a_stMoveVisualMaterial, eVisitNone),
+    M_Kind(eVisitLight, 0xF8, 0x100, gs_a_stMoveLight, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 

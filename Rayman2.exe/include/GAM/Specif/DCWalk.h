@@ -29,7 +29,7 @@ typedef enum GAM_tdeDCVisit_
     eVisitDemoGameMaterials, eVisitDemoSuperObjects, eVisitLocalisation, eVisitInput,
     eVisitBehaviourArray, eVisitStateArray, eVisitTransitionArray, eVisitProhibitArray,
     eVisitObjectListArray, eVisitObjectTable, eVisitMatrix, eVisitDynamicsAdvanced,
-    eVisitDynamicsComplex,
+    eVisitDynamicsComplex, eVisitLight,
     eVisitNbKinds
 } GAM_tdeDCVisit;
 

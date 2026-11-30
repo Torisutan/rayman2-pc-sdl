@@ -63,7 +63,8 @@ DYN_BASE = ([(4 * i, 4 * i, 4) for i in range(30)] + matrix(0x78, 0x78) + matrix
             + [(0x148, 0x128, 36), (0x16C, 0x14C, 1), (0x170, 0x150, 4)])
 # bytes a rebuilt kind drops that must hold nothing: kind -> (start, end, dwords allowed 1.0)
 DROPPED_ZERO = {"eVisitDynamicsComplex": [(0x1FC, 0x380, (0x314, 0x37C))],
-                "eVisitVisualMaterial": [(4, 8, ()), (0x50, 0x120, ())]}
+                "eVisitVisualMaterial": [(4, 8, ()), (0x50, 0x120, ())],
+                "eVisitLight": [(0x20, 0x24, ())]}
 
 MOVES = {
     "eVisitNodes": (12, 8, [(0, 0, 4), (8, 4, 2), (10, 6, 1), (11, 7, 1)]),
@@ -86,6 +87,13 @@ MOVES = {
     "eVisitObjectList": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
     "eVisitObjectTable": (0x10, 0x14, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 2)]),
     "eVisitMatrix": (0x68, 0x58, matrix(0, 0)),
+    # GLI_tdstLight: on/off; type, far, near, little and big alpha, little and big tangent;
+    # matrix; color; valid, object lighted, painting, alpha; four box corners, box center;
+    # radius, intensities min and max; background color
+    "eVisitLight": (0xF8, 0x100, [(0, 0, 4)] + [(4 + 4 * i, 8 + 4 * i, 4) for i in range(7)]
+                    + matrix(0x24, 0x24) + [(0x8C + 4 * i, 0x94 + 4 * i, 4) for i in range(4)]
+                    + [(0x9C + i, 0xA4 + i, 1) for i in range(4)]
+                    + [(0xA0 + 4 * i, 0xA8 + 4 * i, 4) for i in range(22)]),
     # GEO_tdstVisualSet: last distance, one level of detail, threshold table and level of
     # detail array (one each) after it, RLI table and count
     "eVisitVisualSet": (0x10, 0x20, [(0, 0, 4), ("const", 4, bytes([1, 0])), ("self", 8, 0x18),
@@ -342,6 +350,7 @@ def check_level(exe, d, level, language):
     # inline in a 3D data at +0x18)
     for single, arrays, size in (("eVisitState", ("eVisitStateArray",), 0x20),
                                  ("eVisitMatrix", ("eVisitMatrix",), 0x68),
+                                 ("eVisitLight", ("eVisitLight",), 0xF8),
                                  ("eVisitObjectList", ("eVisitObjectListArray", "eVisitObjectList"), 0xC)):
         rebuilt = {visit_kinds()[n] for n in arrays}
         elements = {old + size * i for kind, old, n, new in ranges if kind in rebuilt for i in range(n)}
