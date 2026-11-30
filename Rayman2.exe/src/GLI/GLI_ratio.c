@@ -115,7 +115,7 @@ void GLI_fn_vComputeSafeAreaAnchors(MTH_tdxReal xFull)
 {
     MTH_tdxReal           xThird = MTH_M_xDiv( xFull, MTH_M_xLongToReal(3) );
     MTH_tdxReal           xHalf  = MTH_M_xMul( xFull, MTH_C_Inv2 );
-    MTH_tdxReal           xLeft, xRight;
+    MTH_tdxReal           xLeft, xRight, xMiddle;
     GLI_tdeSafeAreaAnchor eAnchor;
     long                  i, j, k, lOld, lNew;
 
@@ -154,9 +154,14 @@ void GLI_fn_vComputeSafeAreaAnchors(MTH_tdxReal xFull)
                     xRight = gs_a_stSafeAreaBox[k].xRight;
             }
 
-        if ( xLeft <= xThird && xRight <= xHalf )
+        /* an edge group: in the outer third and the near half, or with its middle in the
+           outer third (a long health bar of a late save ends past the middle; a centred
+           string has its middle at the middle) */
+        xMiddle = MTH_M_xMul( MTH_M_xAdd( xLeft, xRight ), MTH_C_Inv2 );
+        if ( xLeft <= xThird && ( xRight <= xHalf || xMiddle <= xThird ) )
             eAnchor = GLI_C_eSafeAreaLeft;
-        else if ( xRight >= MTH_M_xSub( xFull, xThird ) && xLeft >= xHalf )
+        else if ( xRight >= MTH_M_xSub( xFull, xThird )
+               && ( xLeft >= xHalf || xMiddle >= MTH_M_xSub( xFull, xThird ) ) )
             eAnchor = GLI_C_eSafeAreaRight;
         else
             eAnchor = GLI_C_eSafeAreaCentre;
