@@ -24,6 +24,7 @@ MSVC 5.0 build outside a VS shell.
 """
 import argparse
 import bisect
+import functools
 import os
 import re
 import struct
@@ -110,8 +111,9 @@ MOVES = {
 COPIES = {k: [m for m in v[2] if not isinstance(m[0], str)] for k, v in MOVES.items()}
 
 
+@functools.lru_cache(maxsize=None)
 def visit_kinds():
-    """GAM_tdeDCVisit: name -> value, from the header."""
+    """GAM_tdeDCVisit: name -> value, from the header (read once)."""
     text = open(WALK_H).read()
     body = re.search(r"typedef enum GAM_tdeDCVisit_\s*\{(.*?)\}", text, re.S).group(1)
     names = [n.split("=")[0].strip() for n in body.replace("\n", " ").split(",") if n.strip()]
