@@ -2501,6 +2501,28 @@ language screen sets the language), `DreamcastLevels=0|1`.
   logo letters blue, the Menu cursor yellow; after, hair orange, scarf red, logo gold, cursor
   blue as on the user's console shot. The reference decoder's colours (Rayman's scarf decodes
   red) were right; c3's check by eye judged the cursor by the decoder's yellow.
+- **4.3c5 (30.11.2026): the input map.** The PC's input stays; each rebuilt Dreamcast button
+  node is pointed at a PC entry action (`GAM/Specif/DCInput.c`, hooks in `DCLevel.c`). The PC
+  level's AI models are noted while the PC reader's globals stand, the Dreamcast's after the
+  hooks; both from the dynamic worlds and the fix characters, keyed by the model's name (the
+  always models are left out: at the hook the PC has not created their characters yet, and its
+  always list's forward links are not filled; measured, a crash). Per paired model, each
+  Dreamcast tree with a button takes the PC tree that aligns best (longest common subsequence
+  of type, depth and the numbers of keywords .. meta-actions), at least 80 % of the longer tree
+  and no tie; its aligned button pairs vote. **Measured:** the votes keep one order in both
+  entry arrays (Menu 24 anchors, Morb_00 25; none breaks the order, no conflict): the PC's 138
+  entry actions are the console's 156 in the same order with some left out (the `_Multi_n`
+  copies, the cheats' Dreamcast forms, ...) and a few of the PC's own. So between two anchors
+  spanning as many entries on both sides the entries pair one to one (**inferred**, logged
+  apart: Menu 30, Morb_00 29; e.g. Button_1/Button_2 -> PC 63/64, the only two of that stretch
+  with keywords on the PC). Uneven gaps stay unmapped; their buttons get an entry action that is
+  never pressed. Result (stderr `DCInput:`): Menu 19 of 24 models paired, buttons 218 voted, 26
+  inferred, 10 never pressed; Morb_00 33 of 35, 210 / 25 / 8. Live: in Morb_00 Rayman walks
+  and turns with the arrow keys. The Menu's cursor starts on NEW GAME as on the console (it sat
+  on the last entry before) but does not move: the main menu model (`YAM_GenMenuSimple`) runs
+  dummied console rows in 30 of its trees (conditions 125-133, controller and memory card, all
+  true as dummies; c2b open rows). **Next:** what the console handlers of those rows do, then a
+  PC behaviour per row.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

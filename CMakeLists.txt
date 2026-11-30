@@ -197,6 +197,7 @@ if(R2_DREAMCAST_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/DCWalk.c
                          ${R2_DIR}/src/GAM/Specif/DCConv.c
                          ${R2_DIR}/src/GAM/Specif/DCLevel.c
+                         ${R2_DIR}/src/GAM/Specif/DCInput.c
                          ${R2_DIR}/src/GAM/Specif/DCScript.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_DREAMCAST_LEVELS)
 endif()

@@ -45,6 +45,7 @@
 #include "GAM/Specif/DCLoad.h"
 #include "GAM/Specif/DCWalk.h"
 #include "GAM/Specif/DCConv.h"
+#include "GAM/Specif/DCInput.h"
 
 #ifndef RAYMAN2_ADVANCED_SETTINGS
 #error "the Dreamcast levels are switched on the Advanced Settings page (RAYMAN2_ADVANCED_SETTINGS)"
@@ -526,6 +527,9 @@ void fn_vDCLoadLevel(void)
         return;
     }
 
+    /* the PC level's AI models, for the input map, while the PC reader's globals stand */
+    fn_vDCInputNotePCModels();
+
     /* level header (docs/PLAN.md, 4.3c1 header map) */
     for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
         *gs_a_stDCAnimArray[lArray].p_p_vGlobal = gs_a_p_vDCAnimArray[lArray];
@@ -555,6 +559,7 @@ void fn_vDCLoadLevel(void)
     fn_vDCLinkLists();
     fn_vDCFixCharacters();
     fn_vDCDesignVariables();
+    fn_vDCInputMapButtons();
     fn_vDCTexts();
     fn_vDCTextures(szLevel);
 }
