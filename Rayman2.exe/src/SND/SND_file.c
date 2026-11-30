@@ -43,7 +43,7 @@
                   only), else for reading ("rb")
  ----------------------------------------------------------------------------------------
  */
-tdhSndFile SND_fn_hOpenFileAnsi(const char *szName,unsigned long ulAccess)
+tdhSndFile SND_fn_hOpenFileSnd(const char *szName,unsigned long ulAccess)
 {
 	FILE *p_stFile = fopen(szName,(ulAccess & OPENFILESND_WRITE) ? "r+b" : "rb");
 
@@ -56,7 +56,7 @@ tdhSndFile SND_fn_hOpenFileAnsi(const char *szName,unsigned long ulAccess)
                   error
  ----------------------------------------------------------------------------------------
  */
-int SND_fn_bReadFileAnsi(tdhSndFile hFile,void *pvDst,unsigned long ulNb,unsigned long *p_ulRead)
+int SND_fn_bReadFileSnd(tdhSndFile hFile,void *pvDst,unsigned long ulNb,unsigned long *p_ulRead)
 {
 	size_t ulRead;
 
@@ -71,7 +71,7 @@ int SND_fn_bReadFileAnsi(tdhSndFile hFile,void *pvDst,unsigned long ulNb,unsigne
 	return ferror((FILE *)hFile) ? 0 : 1;
 }
 
-int SND_fn_bWriteFileAnsi(tdhSndFile hFile,const void *pvSrc,unsigned long ulNb,unsigned long *p_ulDone)
+int SND_fn_bWriteFileSnd(tdhSndFile hFile,const void *pvSrc,unsigned long ulNb,unsigned long *p_ulDone)
 {
 	size_t ulDone;
 
@@ -93,7 +93,7 @@ int SND_fn_bWriteFileAnsi(tdhSndFile hFile,const void *pvSrc,unsigned long ulNb,
                   the current position (1); the new position, or C_ulFileFailed
  ----------------------------------------------------------------------------------------
  */
-unsigned long SND_fn_ulSeekFileAnsi(tdhSndFile hFile,unsigned long ulOffset,unsigned long ulOrigin)
+unsigned long SND_fn_ulSeekFileSnd(tdhSndFile hFile,unsigned long ulOffset,unsigned long ulOrigin)
 {
 	long lPosition;
 
@@ -113,7 +113,7 @@ unsigned long SND_fn_ulSeekFileAnsi(tdhSndFile hFile,unsigned long ulOffset,unsi
   Description   : Size of the file in bytes; the position stays where it was
  ----------------------------------------------------------------------------------------
  */
-unsigned long SND_fn_ulGetFileSizeAnsi(tdhSndFile hFile)
+unsigned long SND_fn_ulGetFileSizeSnd(tdhSndFile hFile)
 {
 	long lPosition;
 	long lSize;
@@ -132,7 +132,7 @@ unsigned long SND_fn_ulGetFileSizeAnsi(tdhSndFile hFile)
 }
 
 /* closing no file fails and does nothing, as CloseHandle on an invalid handle */
-int SND_fn_bCloseFileAnsi(tdhSndFile hFile)
+int SND_fn_bCloseFileSnd(tdhSndFile hFile)
 {
 	if (SND_M_bIsNoFile(hFile))
 	{
@@ -142,13 +142,13 @@ int SND_fn_bCloseFileAnsi(tdhSndFile hFile)
 	return fclose((FILE *)hFile) == 0;
 }
 
-int SND_fn_bSetCurrentDirectoryAnsi(const char *szDir)
+int SND_fn_bSetCurrentDirectorySnd(const char *szDir)
 {
 	return M_iChangeDir(szDir) == 0;
 }
 
 /* the length of the path written, 0 on failure (GetCurrentDirectoryA's success case) */
-unsigned long SND_fn_ulGetCurrentDirectoryAnsi(char *szDir,unsigned long ulMax)
+unsigned long SND_fn_ulGetCurrentDirectorySnd(char *szDir,unsigned long ulMax)
 {
 	if (ulMax == 0 || M_szGetDir(szDir,(int)ulMax) == NULL)
 		return 0;
@@ -158,10 +158,10 @@ unsigned long SND_fn_ulGetCurrentDirectoryAnsi(char *szDir,unsigned long ulMax)
 /*
  ----------------------------------------------------------------------------------------
   Description   : The text of the C runtime's last error into a new block (*pp_szText, free it
-                  with SND_fn_vFreeErrorTextAnsi); its length, 0 when no block
+                  with SND_fn_vFreeErrorTextSnd); its length, 0 when no block
  ----------------------------------------------------------------------------------------
  */
-unsigned long SND_fn_ulFormatErrorTextAnsi(char **pp_szText)
+unsigned long SND_fn_ulFormatErrorTextSnd(char **pp_szText)
 {
 	const char *szError = strerror(errno);
 	size_t ulLength = strlen(szError);
@@ -173,7 +173,7 @@ unsigned long SND_fn_ulFormatErrorTextAnsi(char **pp_szText)
 	return (unsigned long)ulLength;
 }
 
-void SND_fn_vFreeErrorTextAnsi(char *szText)
+void SND_fn_vFreeErrorTextSnd(char *szText)
 {
 	free(szText);
 }

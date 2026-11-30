@@ -14,28 +14,28 @@
 
 #define tdhSndFile				void *
 
-tdhSndFile		SND_fn_hOpenFileAnsi(const char *szName,unsigned long ulAccess);
-int				SND_fn_bReadFileAnsi(tdhSndFile hFile,void *pvDst,unsigned long ulNb,unsigned long *p_ulRead);
-int				SND_fn_bWriteFileAnsi(tdhSndFile hFile,const void *pvSrc,unsigned long ulNb,unsigned long *p_ulDone);
-unsigned long	SND_fn_ulSeekFileAnsi(tdhSndFile hFile,unsigned long ulOffset,unsigned long ulOrigin);
-unsigned long	SND_fn_ulGetFileSizeAnsi(tdhSndFile hFile);
-int				SND_fn_bCloseFileAnsi(tdhSndFile hFile);
-int				SND_fn_bSetCurrentDirectoryAnsi(const char *szDir);
-unsigned long	SND_fn_ulGetCurrentDirectoryAnsi(char *szDir,unsigned long ulMax);
-unsigned long	SND_fn_ulFormatErrorTextAnsi(char **pp_szText);
-void			SND_fn_vFreeErrorTextAnsi(char *szText);
+tdhSndFile		SND_fn_hOpenFileSnd(const char *szName,unsigned long ulAccess);
+int				SND_fn_bReadFileSnd(tdhSndFile hFile,void *pvDst,unsigned long ulNb,unsigned long *p_ulRead);
+int				SND_fn_bWriteFileSnd(tdhSndFile hFile,const void *pvSrc,unsigned long ulNb,unsigned long *p_ulDone);
+unsigned long	SND_fn_ulSeekFileSnd(tdhSndFile hFile,unsigned long ulOffset,unsigned long ulOrigin);
+unsigned long	SND_fn_ulGetFileSizeSnd(tdhSndFile hFile);
+int				SND_fn_bCloseFileSnd(tdhSndFile hFile);
+int				SND_fn_bSetCurrentDirectorySnd(const char *szDir);
+unsigned long	SND_fn_ulGetCurrentDirectorySnd(char *szDir,unsigned long ulMax);
+unsigned long	SND_fn_ulFormatErrorTextSnd(char **pp_szText);
+void			SND_fn_vFreeErrorTextSnd(char *szText);
 
-#define SND_pc_M_hOpenFile(szName,ulAccess)				SND_fn_hOpenFileAnsi((szName),(ulAccess))
-#define SND_pc_M_bReadFile(hFile,pvDst,ulNb,p_ulRead)	SND_fn_bReadFileAnsi((hFile),(pvDst),(ulNb),(p_ulRead))
-#define SND_pc_M_bWriteFile(hFile,pvSrc,ulNb,p_ulDone)	SND_fn_bWriteFileAnsi((hFile),(pvSrc),(ulNb),(p_ulDone))
-#define SND_pc_M_ulSeekFile(hFile,ulOffset,ulOrigin)	SND_fn_ulSeekFileAnsi((hFile),(ulOffset),(ulOrigin))
-#define SND_pc_M_ulGetFileSize(hFile)					SND_fn_ulGetFileSizeAnsi(hFile)
-#define SND_pc_M_bCloseFile(hFile)						SND_fn_bCloseFileAnsi(hFile)
-#define SND_pc_M_bSetCurrentDirectory(szDir)			SND_fn_bSetCurrentDirectoryAnsi(szDir)
-#define SND_pc_M_ulGetCurrentDirectory(szDir,ulMax)		SND_fn_ulGetCurrentDirectoryAnsi((szDir),(ulMax))
+#define SND_pc_M_hOpenFile(szName,ulAccess)				SND_fn_hOpenFileSnd((szName),(ulAccess))
+#define SND_pc_M_bReadFile(hFile,pvDst,ulNb,p_ulRead)	SND_fn_bReadFileSnd((hFile),(pvDst),(ulNb),(p_ulRead))
+#define SND_pc_M_bWriteFile(hFile,pvSrc,ulNb,p_ulDone)	SND_fn_bWriteFileSnd((hFile),(pvSrc),(ulNb),(p_ulDone))
+#define SND_pc_M_ulSeekFile(hFile,ulOffset,ulOrigin)	SND_fn_ulSeekFileSnd((hFile),(ulOffset),(ulOrigin))
+#define SND_pc_M_ulGetFileSize(hFile)					SND_fn_ulGetFileSizeSnd(hFile)
+#define SND_pc_M_bCloseFile(hFile)						SND_fn_bCloseFileSnd(hFile)
+#define SND_pc_M_bSetCurrentDirectory(szDir)			SND_fn_bSetCurrentDirectorySnd(szDir)
+#define SND_pc_M_ulGetCurrentDirectory(szDir,ulMax)		SND_fn_ulGetCurrentDirectorySnd((szDir),(ulMax))
 /* the C runtime's text of the failed call (errno); ulErr, the last error, gives no more */
-#define SND_pc_M_ulFormatErrorText(ulErr,pp_szText)		SND_fn_ulFormatErrorTextAnsi(pp_szText)
-#define SND_pc_M_vFreeErrorText(szText)					SND_fn_vFreeErrorTextAnsi(szText)
+#define SND_pc_M_ulFormatErrorText(ulErr,pp_szText)		SND_fn_ulFormatErrorTextSnd(pp_szText)
+#define SND_pc_M_vFreeErrorText(szText)					SND_fn_vFreeErrorTextSnd(szText)
 #else /* original Win32 */
 #ifdef FILE_MODE_C_WIN95
 #include <windows.h>
