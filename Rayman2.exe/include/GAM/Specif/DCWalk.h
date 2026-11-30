@@ -29,7 +29,7 @@ typedef enum GAM_tdeDCVisit_
     eVisitDemoGameMaterials, eVisitDemoSuperObjects, eVisitLocalisation, eVisitInput,
     eVisitBehaviourArray, eVisitStateArray, eVisitTransitionArray, eVisitProhibitArray,
     eVisitObjectListArray, eVisitObjectTable, eVisitMatrix, eVisitDynamicsAdvanced,
-    eVisitDynamicsComplex, eVisitLight,
+    eVisitDynamicsComplex, eVisitLight, eVisitAnimEvents,
     eVisitNbKinds
 } GAM_tdeDCVisit;
 
@@ -38,7 +38,8 @@ typedef struct GAM_tdstDCVisit_
     unsigned long ulAddress;    /* console address of the structure */
     unsigned long ulKind;       /* GAM_tdeDCVisit */
     unsigned long ulCount;      /* elements of an array kind (script nodes, behaviours, the
-                                   family's static lists), else 0 */
+                                   family's static lists, animation events), else 0 */
+    unsigned long ulOwner;      /* the family of an animation's events, else 0 */
 } GAM_tdstDCVisit;
 
 typedef struct GAM_tdstDCWalkResult_

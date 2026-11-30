@@ -173,6 +173,25 @@ static void fn_vCount(GAM_tdeDCVisit eKind, unsigned long ulAddress, unsigned lo
     }
 }
 
+/* the family whose object tables an animation's events name */
+static void fn_vOwner(GAM_tdeDCVisit eKind, unsigned long ulAddress, unsigned long ulOwner)
+{
+    unsigned long ulSlot;
+
+    if (gs_d_stVisit == NULL)
+        return;
+    ulSlot = fn_ulHash(ulAddress, (unsigned long)eKind);
+    while (gs_d_stVisit[ulSlot].ulKind != eVisitNone)
+    {
+        if (gs_d_stVisit[ulSlot].ulAddress == ulAddress && gs_d_stVisit[ulSlot].ulKind == (unsigned long)eKind)
+        {
+            gs_d_stVisit[ulSlot].ulOwner = ulOwner;
+            return;
+        }
+        ulSlot = (ulSlot + 1) & (gs_ulVisitSize - 1);
+    }
+}
+
 /* The elements of a Dreamcast double list from its tail through the previous pointers, in
    list order. Returns the count; *pp_ulElement is to be freed by the caller. */
 static long fn_lPrevChain(unsigned long ulTail, unsigned long **pp_ulElement)
@@ -226,6 +245,20 @@ static GAM_tdeDCVisit fn_eDynamicsKind(unsigned long ulDynamics)
     if (ulEndFlags & 0x2)
         return eVisitDynamicsAdvanced;
     return eVisitDynamics;
+}
+
+/* the events of a state's animation (6 bytes each, count at +0x1A), with the family whose
+   object tables their numbers index (the conversions' input) */
+static void fn_vAnimEvents(unsigned long ulFamily, unsigned long ulAnim)
+{
+    unsigned long ulEvents = ulAnim ? fn_ulDCRead32(ulAnim + 4) : 0;
+    unsigned long ulCount = ulEvents ? fn_ucDCRead8(ulAnim + 0x1A) : 0;
+
+    if (ulCount && fn_bInImage(ulEvents) && fn_bOnce(eVisitAnimEvents, ulEvents))
+    {
+        fn_vCount(eVisitAnimEvents, ulEvents, ulCount);
+        fn_vOwner(eVisitAnimEvents, ulEvents, ulFamily);
+    }
 }
 
 /* a light (0xF8 bytes, no pointer fields): the conversions' input */
@@ -596,7 +629,10 @@ static void fn_vFamily(unsigned long ulFamily)
     if (ulCount && fn_bOnce(eVisitStateArray, ulStates))
         fn_vCount(eVisitStateArray, ulStates, ulCount);
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
+    {
         fn_vState(ulStates + 0x20 * ulIndex);
+        fn_vAnimEvents(ulFamily, fn_ulDCRead32(ulStates + 0x20 * ulIndex));
+    }
     if (ulDefault)
         fn_vObjectList(ulDefault);
     ulCount = ulLists ? fn_ulMin(fn_ulDCRead32(ulFamily + 0x20), 500) : 0;

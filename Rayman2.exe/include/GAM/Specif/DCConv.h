@@ -29,6 +29,7 @@ typedef struct GAM_tdstDCConvRange_
     unsigned long ulCount;
     unsigned long ulNew;
     unsigned long ulKind;
+    unsigned long ulOwner;      /* the walk's owner (an animation's events: the family) */
 } GAM_tdstDCConvRange;
 
 /* After fn_bDCWalk, before fn_lDCRelocateSlots: rebuilds the structures the walk visited

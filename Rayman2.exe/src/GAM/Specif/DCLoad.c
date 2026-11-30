@@ -63,6 +63,31 @@ static unsigned char fn_bReadImage(const char *szPath, GAM_tdstDCImage *p_stImag
     return 1;
 }
 
+/* The level's animation events (level header dwords 10 and 11: array, count; 6 bytes each)
+   go right after the fix's (fix header dwords 35 and 36), where the level's animations name
+   them, as the console's level loader puts them (that part of the fix image holds only the
+   fill byte). */
+static unsigned char fn_bAppendLevelEvents(void)
+{
+    unsigned long ulFix = GAM_g_a_stDCImage[GAM_C_lDCFix].ulBase;
+    unsigned long ulLevel = GAM_g_a_stDCImage[GAM_C_lDCLevel].ulBase;
+    unsigned long ulFrom = fn_ulDCRead32(ulLevel + 4 * 10);
+    unsigned long ulSize = 6 * fn_ulDCRead32(ulLevel + 4 * 11);
+    unsigned long ulTo = fn_ulDCRead32(ulFix + 4 * 35) + 6 * fn_ulDCRead32(ulFix + 4 * 36);
+    unsigned char *p_ucFrom;
+    unsigned char *p_ucTo;
+
+    if (ulSize == 0)
+        return 1;
+    p_ucFrom = fn_p_ucDCAddress(ulFrom);
+    p_ucTo = fn_p_ucDCAddress(ulTo);
+    if (p_ucFrom == NULL || p_ucTo == NULL || fn_p_ucDCAddress(ulFrom + ulSize - 1) == NULL
+        || fn_p_ucDCAddress(ulTo + ulSize - 1) != p_ucTo + ulSize - 1)
+        return 0;
+    memcpy(p_ucTo, p_ucFrom, ulSize);
+    return 1;
+}
+
 unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const char *szLanguage)
 {
     char szPath[512];
@@ -89,6 +114,8 @@ unsigned char fn_bDCLoadImages(const char *szFolder, const char *szLevel, const 
     p_stTexts->ulBase = fn_ulGet32(p_stFix->p_ucData + C_lTextsBaseOffset);
     /* the images are dword aligned and do not overlap */
     if ((p_stFix->ulBase | p_stLevel->ulBase | p_stTexts->ulBase) & 3)
+        goto Fail;
+    if (!fn_bAppendLevelEvents())
         goto Fail;
     return 1;
 

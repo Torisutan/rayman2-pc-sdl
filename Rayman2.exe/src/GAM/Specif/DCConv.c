@@ -37,7 +37,9 @@ typedef enum tdeMove_
     eMoveConst,     /* uwSize bytes of value uwOld at uwNew: a field the Dreamcast lacks */
     eMoveSelf,      /* at uwNew: the address of byte uwOld of the copy itself (an array the
                        PC keeps apart, placed in the copy's tail) */
-    eMoveConstHigh  /* uwSize / 4 dwords of value uwOld << 16 at uwNew (1.0f: 0x3F80) */
+    eMoveConstHigh, /* uwSize / 4 dwords of value uwOld << 16 at uwNew (1.0f: 0x3F80) */
+    eMoveEventEntry /* at uwNew: the event table entry the event number at uwOld names in
+                       the owner family's object tables */
 } tdeMove;
 
 typedef struct tdstMove_
@@ -202,6 +204,17 @@ static const tdstMove gs_a_stMoveSprites[] =
     { 0x00, 0x6C, 4, eMoveCopy }, { 0xFF, 0x74, 8, eMoveConst }
 };
 
+/* tdstEvent: the Dreamcast has no table entry pointer, only the number (then frame, channel).
+   Its console resolves the entry when it plays the animation: the target of that element of
+   the actor's current object table (non-0, in range), else of its family's default table.
+   Where that target is the same in every object table of the family (all but 322 of the
+   about 34000 events of the 74 levels, the level's events appended), the entry is resolved
+   here once; the others stay 0 (a play-time resolution, docs/PLAN.md). */
+static const tdstMove gs_a_stMoveAnimEvents[] =
+{
+    { 0x0, 0x0, 4, eMoveEventEntry }, { 0x0, 0x4, 6, eMoveCopy }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -236,7 +249,8 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitVisualSet, 0x10, 0x20, gs_a_stMoveVisualSet, eVisitNone),
     M_Kind(eVisitVisualMaterial, 0x14C, 0x78, gs_a_stMoveVisualMaterial, eVisitNone),
     M_Kind(eVisitLight, 0xF8, 0x100, gs_a_stMoveLight, eVisitNone),
-    M_Kind(eVisitSprites, 0x14, 0x7C, gs_a_stMoveSprites, eVisitNone)
+    M_Kind(eVisitSprites, 0x14, 0x7C, gs_a_stMoveSprites, eVisitNone),
+    M_Kind(eVisitAnimEvents, 6, 12, gs_a_stMoveAnimEvents, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 
@@ -295,6 +309,33 @@ static void fn_vPut32(unsigned char *p_ucData, unsigned long ulValue)
     p_ucData[3] = (unsigned char)(ulValue >> 24);
 }
 
+/* the target of element uwNumber of the family's object tables (default and listed), 0
+   when none has it or two differ (the console's result then depends on the actor's
+   current table: 322 events of 9 levels; see docs/PLAN.md) */
+static unsigned long fn_ulEventEntry(unsigned long ulFamily, unsigned short uwNumber)
+{
+    unsigned long ulList = fn_ulDCRead32(ulFamily + 0x18);
+    unsigned long ulLists = fn_ulDCRead32(ulFamily + 0x1C);
+    unsigned long ulCount = ulLists ? fn_ulDCRead32(ulFamily + 0x20) : 0;
+    unsigned long ulEntry = 0;
+    unsigned long ulTarget;
+    unsigned long ulIndex;
+
+    for (ulIndex = 0; ulIndex <= ulCount; ulIndex++)
+    {
+        if (ulIndex > 0)
+            ulList = ulLists + 0xC * (ulIndex - 1);
+        if (ulList == 0 || uwNumber >= fn_uwDCRead16(ulList + 8))
+            continue;
+        ulTarget = fn_ulDCRead32(fn_ulDCRead32(ulList) + 0x10 * uwNumber + 4);
+        if (ulTarget && ulEntry && ulTarget != ulEntry)
+            return 0;
+        if (ulTarget)
+            ulEntry = ulTarget;
+    }
+    return ulEntry;
+}
+
 /* a list link: a Dreamcast address, made a slot (the redirection points it at the copy) */
 static void fn_vPutLink(unsigned long ulNew, unsigned long ulOld)
 {
@@ -308,7 +349,7 @@ static void fn_vPutLink(unsigned long ulNew, unsigned long ulOld)
 
 /* element ulElement of ulCount: its moves, and the slots among the moved dwords */
 static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld, unsigned long ulNew,
-                               unsigned long ulElement, unsigned long ulCount)
+                               unsigned long ulElement, unsigned long ulCount, unsigned long ulOwner)
 {
     const tdstMove *p_stMove;
     unsigned char *p_ucFrom;
@@ -335,6 +376,12 @@ static void fn_vConvertElement(const tdstConvKind *p_stKind, unsigned long ulOld
                 fn_vPut32(p_ucTo, ulNew + p_stMove->uwOld);
                 fn_bDCMarkSlot(ulNew + p_stMove->uwNew);
             }
+            continue;
+        }
+        if (p_stMove->uwType == eMoveEventEntry)
+        {
+            fn_vPutLink(ulNew + p_stMove->uwNew,
+                        fn_ulEventEntry(ulOwner, fn_uwDCRead16(ulOld + p_stMove->uwOld)));
             continue;
         }
         if (p_stMove->uwType == eMoveConstHigh)
@@ -474,6 +521,7 @@ unsigned char fn_bDCConvert(GAM_tdstDCConvResult *p_stResult)
                 p_stRange->ulOld = p_stVisit[ulIndex].ulAddress;
                 p_stRange->ulCount = p_stVisit[ulIndex].ulCount ? p_stVisit[ulIndex].ulCount : 1;
                 p_stRange->ulKind = (unsigned long)gs_a_stKind[lKind].eVisit;
+                p_stRange->ulOwner = p_stVisit[ulIndex].ulOwner;
             }
         }
         if (lPass == 0)
@@ -514,7 +562,7 @@ unsigned char fn_bDCConvert(GAM_tdstDCConvResult *p_stResult)
         for (ulElement = 0; ulElement < p_stRange->ulCount; ulElement++)
             fn_vConvertElement(p_stKind, p_stRange->ulOld + ulElement * p_stKind->ulOldSize,
                                p_stRange->ulNew + ulElement * p_stKind->ulNewSize, ulElement,
-                               p_stRange->ulCount);
+                               p_stRange->ulCount, p_stRange->ulOwner);
     }
 
     /* every slot, the rebuilt ones included, follows its target */

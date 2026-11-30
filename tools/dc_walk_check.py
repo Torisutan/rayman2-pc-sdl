@@ -87,6 +87,9 @@ MOVES = {
     "eVisitObjectList": (0xC, 0x10, [("next", 0), (0, 4, 4), (4, 8, 4), (8, 0xC, 2), (0xA, 0xE, 2)]),
     "eVisitObjectTable": (0x10, 0x14, [(0, 0, 4), (4, 4, 4), (8, 8, 4), (0xC, 0xC, 2)]),
     "eVisitMatrix": (0x68, 0x58, matrix(0, 0)),
+    # tdstEvent: table entry (resolved in the owner family's object tables), number, frame,
+    # channel
+    "eVisitAnimEvents": (6, 12, [("entry", 0, 0), (0, 4, 2), (2, 6, 2), (4, 8, 2)]),
     # the simple sprite element (visual material, size, parallel box, center, draw mode) as the
     # PC's complex form: GEO_tdstElementSprite (list, count, parallel box, fast draw),
     # GEO_tdstIndexedSprite at 0xC (sprite, size, axis, UV position and size, center),
@@ -191,7 +194,7 @@ def in_range(images):
     return out
 
 
-def check_conv(images, data, slots, ranges, after, conv):
+def check_conv(images, data, slots, ranges, after, conv, owners):
     """The conversion: image bytes, its slots, every slot's value. Returns (ok, text)."""
     kinds = visit_kinds()
     names = {v: n for n, v in kinds.items()}
@@ -236,6 +239,7 @@ def check_conv(images, data, slots, ranges, after, conv):
                 v = raw(old + e * osize + o, 4)
                 if v is not None and v != struct.pack("<I", 0x3F800000 if o in ones else 0):
                     bad.append("%s %08x: dropped dword +%x not empty" % (names[kind], old + e * osize, o))
+    entries = {}
     want = bytearray(images[3][1])
 
     want_slots = {}
@@ -248,6 +252,30 @@ def check_conv(images, data, slots, ranges, after, conv):
                         at = new + e * nsize + m[1]
                         want[at - base:at - base + 4] = struct.pack("<I", old + (e + 1) * osize)
                         want_slots[at] = old + (e + 1) * osize
+                    continue
+                if m[0] == "entry":
+                    # every object table of the family (default and listed) that has the
+                    # element: its target must be one and the same
+                    fam = owners.get((kind, old), 0)
+                    number = struct.unpack("<H", raw(old + e * osize + m[1], 2))[0]
+                    lists = []
+                    if fam:
+                        d = struct.unpack("<I", raw(fam + 0x18, 4))[0]
+                        first, n = struct.unpack("<II", raw(fam + 0x1C, 8))
+                        lists = ([d] if d else []) + ([first + 0xC * i for i in range(n)] if first else [])
+                    targets = set()
+                    for lst in lists:
+                        table, cnt = struct.unpack("<I", raw(lst, 4))[0], struct.unpack("<H", raw(lst + 8, 2))[0]
+                        if number < cnt:
+                            t = struct.unpack("<I", raw(table + 16 * number + 4, 4))[0]
+                            if t:
+                                targets.add(t)
+                    entries[len(targets)] = entries.get(len(targets), 0) + 1
+                    if len(targets) == 1:
+                        at = new + e * nsize + m[2]
+                        t = targets.pop()
+                        want[at - base:at - base + 4] = struct.pack("<I", t)
+                        want_slots[at] = t
                     continue
                 if m[0] == "self":
                     at = new + e * nsize + m[1]
@@ -315,6 +343,7 @@ def check_conv(images, data, slots, ranges, after, conv):
                         links_bad += 1
     if links_bad:
         bad.append("%d list links not at a copy's start" % links_bad)
+
     wrong = [k for k in expect if k in got and got[k] != expect[k]]
     if wrong:
         bad.append("%d slot values wrong (first %d %08x: %08x, want %08x)"
@@ -323,6 +352,9 @@ def check_conv(images, data, slots, ranges, after, conv):
     for kind, old, count, new in ranges:
         per[kind] = per.get(kind, 0) + count
     text = "converted " + ", ".join("%s %d" % (names[k][len("eVisit"):], c) for k, c in sorted(per.items()))
+    if entries:
+        text += "; event entries resolved %d, none %d, ambiguous %d (left 0)" % (
+            entries.get(1, 0), entries.get(0, 0), sum(v for k, v in entries.items() if k > 1))
     return not bad, text + ("" if not bad else "; " + "; ".join(bad))
 
 
@@ -356,10 +388,22 @@ def check_level(exe, d, level, language):
         return False
     paths = (os.path.join(d, "FIX.DAT"), os.path.join(d, level, level + ".DAT"),
              os.path.join(d, "TEXTS", language + ".LNG"))
-    data = [open(x, "rb").read() for x in paths]
+    data = [bytearray(open(x, "rb").read()) for x in paths]
+    # the level's animation events after the fix's, as the console's level loader puts them
+    # (level header 10, 11: array, count; fix header 35, 36)
+    fix_base, lev_base = images[0][0], images[1][0]
+    lev_events, lev_count = struct.unpack_from("<II", data[1], 40)
+    fix_events, fix_count = struct.unpack_from("<II", data[0], 4 * 35)
+    if lev_count:
+        src = lev_events - lev_base
+        dst = fix_events + 6 * fix_count - fix_base
+        data[0][dst:dst + 6 * lev_count] = data[1][src:src + 6 * lev_count]
+    data = [bytes(x) for x in data]
     want = in_range([(images[i][0], data[i]) for i in range(3)])
     ok = walk[1] == 0 and walk[2] == 0 and reloc[1] == 0 and p.returncode == 0
-    ok_conv, conv_text = check_conv(images, data, slots, ranges, after, open(conv_path, "rb").read())
+    owners = {(int(f[1]), int(f[2], 16)): int(f[4], 16) for f in (x.split() for x in p.stdout.splitlines())
+              if f[0] == "V" and len(f) > 4}
+    ok_conv, conv_text = check_conv(images, data, slots, ranges, after, open(conv_path, "rb").read(), owners)
     conv_text += ("; %d redirected (%d at the structure after an array), %d at a dropped field, "
                   "%d overlaps" % (conv[3], conv[5], conv[4], conv[6]))
     ok_conv = ok_conv and conv[4] == 0 and conv[6] == 0

@@ -63,7 +63,8 @@ int main(int argc, char **argv)
         GAM_tdstDCVisit *p_stVisit;
 
         for (ulDword = fn_ulDCWalkVisits((GAM_tdeDCVisit)lImage, &p_stVisit); ulDword > 0; ulDword--, p_stVisit++)
-            printf("V %ld %08lx %lu\n", lImage, p_stVisit->ulAddress, p_stVisit->ulCount);
+            printf("V %ld %08lx %lu %08lx\n", lImage, p_stVisit->ulAddress, p_stVisit->ulCount,
+                   p_stVisit->ulOwner);
     }
 
     if (!fn_bDCConvert(&stConv))
