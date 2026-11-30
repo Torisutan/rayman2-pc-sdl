@@ -722,8 +722,8 @@ Afterwards "Animation: smoother playback" option 1 (blending animation keys) reu
   saves port: Win32 file calls in `GAM_save_slot.c`, `SAI_Save.c`).
   **Rerun after the decomp rewrote the seven (upstream ce07441, 26.11.2026):** all 21 trees still
   identical to retail; regression unchanged on all gates.
-- **Engine style review (30.11.2026; steps 1, 2, 4, 6-8 fixed the same day; open: the sound C
-  branches' statics, `SND_fn_*Ansi`, the GL3 macro prefix, step 9).** Everything the fork adds or changes in C
+- **Engine style review (30.11.2026; steps 1-8 fixed the same day; open: step 9's second half,
+  waiting for the decomp's `INO_pc_M_*` names).** Everything the fork adds or changes in C
   against upstream (126 files: 61 new, 65 upstream files touched; `tools/` excluded) checked
   against Rules 1, 2 and 5 and the platform glue: names, fencing, glue, comments and form,
   mergeability, deviation rows, public text. 14 findings:
@@ -743,12 +743,14 @@ Afterwards "Animation: smoother playback" option 1 (blending animation keys) reu
   C branches, as the sound driver sources write their headers.
   Order of fixes (one concern per commit, regression gates unchanged): (1) the `#endif`/`#else`
   forms; (2) file-static names in fork files; (3) the same in the sound C branches; (4) fork names
-  in upstream files; (5) `SND_fn_*Ansi` to the module's `SND_fn_*Snd` form, GL3 macro prefix;
+  in upstream files; (5) `SND_fn_*Ansi` to the module's `SND_fn_*Snd` form (the GL3 file macros `M_*` are no
+  finding: the original's `.c` files write file-local macros that way, see Backend library);
   (6) "no x86 inline assembly" as the original engine does it: no group macro, `MTH_C_DEV` sets one
   `NO_ASSEMBLY_IN_<MOD>` per module beside the original's `NO_ASSEMBLY_IN_GLI` and each site
   tests its module's (decided 30.11.2026; platform macros table); (7) level-file types, `GameEng.c` declaration back in place; (8) the missing DEVIATIONS
-  rows and the exception list; (9) neutral `INO_pc_M_*` call-site names (from the decomp), then
-  the SDL branch. Steps touching the frame-rate work's files wait until it lands.
+  rows and the exception list; (9) the four neutral-named INO calls go to stand-in functions of the same name in
+  `INO/sdl_ino.c`; the four DirectInput-named ones take neutral `INO_pc_M_*` call-site names
+  (from the decomp), then the SDL branch. Steps touching the frame-rate work's files wait until it lands.
 ### Phase 5 (later): platform layer and ports
 The engine already has seams at the right places: the renderer function table (`GLI_DRV`), input
 devices (`INO`), the sound driver interface (`SND`), files (`FIL`) and timers (`TMR`). The platform
@@ -1370,14 +1372,20 @@ its condition.
   mutex, `SetErrorMode`, the Windows-folder `ubi.ini`; other targets take the game folder until
   "User folder"); `GLI_linkdrv.[ch]` serve `USE_GLI_DX6` and `LINUX` (28.11.2026): the
   DLL fallback per platform (`WIN32` / `LINUX` SDL) and the handle names `GLI_tdhDriver` /
-  `GLI_tdpfnDriverProc`; Direct3D 6 stays Win32. Fork `#endif`s name their condition; file-local macros
-  carry the module prefix (`SNA_M_bIsNoFile`, `GLI_M_LinkedProc`), as the original's
-  `<MOD>_M_*` (d0703c0, f02ea3e).
+  `GLI_tdpfnDriverProc`; Direct3D 6 stays Win32. Fork `#endif`s name their condition. Header macros carry the module prefix
+  (`<MOD>_M_*`); file-local macros may (`SNA_M_bIsNoFile`, `GLI_M_LinkedProc`, d0703c0, f02ea3e)
+  or may not: the original's `.c` files define 189 `M_*` against 62 `<MOD>_M_*` (counted
+  30.11.2026), so `M_GL`, `M_TexUL` in the GL3 driver stay.
 - Backend function names (decided 25.11.2026, as the original engine: its file functions are
   `SND_fn_*` whatever the file mode, the platform only in branches and file names):
   `<MOD>_fn_*`, no platform infix, no suffix. `FIL_fn_ulGetProfileString`, `SNA_fn_hOpenFile`,
   `MMG_fn_vEnterCriticalSection`, `GLI_fn_hLoadDriver`, ... (were `FIL_pc_fn_*C`,
   `SNA_pc_fn_*C`, `MMG_sdl_fn_*`, `GLI_pc_fn_*`). The decomp's own `<MOD>_pc_*` names stay.
+  Sound keeps one suffix per layer (decided 30.11.2026): the exe's glue `SND_fn_*Snd`, the
+  form of the original's exe file layer (`SND_fn_hOpenFileReadSnd`), also for the C runtime file
+  calls (`SND_fn_hOpenFileSnd`, were `*Ansi`); the driver's glue (`WAVMWBVR.dll`
+  `SND/snddef.h`) `SND_fn_*` without suffix. The linked build (`R2_SND_LINKED`) puts both layers
+  in one image, so their names must differ (`SND_fn_hCreateLockSnd` / `SND_fn_hCreateLock`).
 
 **Platform glue (decided 2026-11-25).** Below the seams (files, ini, locks, semaphores, tick
 counts, `Sleep`, thread ids) shared code calls module-owned names, not system API names:
@@ -1456,7 +1464,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   a function that stands in for a PC function keeps its name (`fn_vTimerGetCounter` in both
   timer files); other external functions `<MOD>_fn_*`; file-static functions `fn_*`; file-static
   globals `gs_*`, shared globals `g_*`; file constants `C_*`, header constants `<MOD>_C_*`;
-  macros `<MOD>_M_*`; types `<MOD>_tdst*`. A platform word appears only inside a name whose value
+  header macros `<MOD>_M_*`, file-local macros `M_*` or `<MOD>_M_*`; types `<MOD>_tdst*`. A platform word appears only inside a name whose value
   is the platform's own (the original's `g_uNextNitroCache`, `Nitro_Init3D`; here
   `gs_p_stSDLWindow`, `INO_fn_wReadMouseSDL` beside the decomp's `INO_pc_wReadMouseDI`).
   Hungarian type prefixes, `/* */` comments, file headers and description blocks as in the
