@@ -62,9 +62,7 @@ void fn_vDCFree(void *p_vMemory)
     Mmg_fn_vFree(p_vMemory);
 }
 
-/* A whole file of at least ulMinSize bytes into memory of fn_p_vDCAlloc; NULL when it is
-   missing, shorter or cannot be read */
-static unsigned char *fn_p_ucReadFile(const char *szPath, unsigned long ulMinSize, unsigned long *p_ulSize)
+unsigned char *fn_p_ucDCReadFile(const char *szPath, unsigned long ulMinSize, unsigned long *p_ulSize)
 {
     SNA_pc_tdhFile hFile;
     unsigned long ulSize;
@@ -94,7 +92,7 @@ static unsigned char fn_bReadImage(const char *szPath, GAM_tdstDCImage *p_stImag
 {
     unsigned long ulSize;
 
-    p_stImage->p_ucData = fn_p_ucReadFile(szPath, 0x100, &ulSize);
+    p_stImage->p_ucData = fn_p_ucDCReadFile(szPath, 0x100, &ulSize);
     if (p_stImage->p_ucData == NULL)
         return 0;
     p_stImage->ulSize = ulSize;
@@ -146,7 +144,7 @@ static unsigned char fn_bClearSoundSlots(const char *szPath, long lImage)
     unsigned long ulSize;
     unsigned char bOk;
 
-    p_ucData = fn_p_ucReadFile(szPath, 0x10, &ulSize);
+    p_ucData = fn_p_ucDCReadFile(szPath, 0x10, &ulSize);
     bOk = p_ucData != NULL;
     if (bOk)
     {

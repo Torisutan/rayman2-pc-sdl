@@ -224,6 +224,16 @@ static const tdstMove gs_a_stMoveVisualMaterial[] =
     { 0x000, 0x00, 0x04, eMoveCopy }, { 0x008, 0x04, 0x48, eMoveCopy }, { 0x120, 0x4C, 0x29, eMoveCopy }
 };
 
+/* GLI_tdstTexture (0xC8 bytes): the Dreamcast keeps the availability, the caps and the
+   cycling mode, every other field 0 (measured: all levels, dc_walk_check); the caps are the
+   PC's before loading and the cycling mode the PC's (Menu: 293 of the 295 textures named as
+   a PC texture). Sizes and bitmap come from the PowerVR texture when the level is loaded
+   (GAM/Specif/DCLevel.c) */
+static const tdstMove gs_a_stMoveTextureInfo[] =
+{
+    { 0x00, 0x00, 0x04, eMoveCopy }, { 0x04, 0x14, 0x04, eMoveCopy }, { 0x18, 0x45, 0x01, eMoveCopy }
+};
+
 /* GLI_tdstLight: on, type, far, near, the angles and tangents; a dword (0), the matrix;
    no ZBuffered flag and no ZBuffer block (0, as GLI_xCreateLight leaves them); then the
    PC's color, flags, boxes, radius, intensities, background color (measured: the lights
@@ -385,7 +395,8 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitCollisionInteraction, 4, 8, gs_a_stMoveSectorArray4, eVisitNone),
     M_Kind(eVisitActivityInteraction, 4, 8, gs_a_stMoveSectorArray4, eVisitNone),
     M_Kind(eVisitSoundInteraction, 8, 0xC, gs_a_stMoveSectorArray8, eVisitNone),
-    M_Kind(eVisitSoundEvent, 8, 0xC, gs_a_stMoveSectorArray8, eVisitNone)
+    M_Kind(eVisitSoundEvent, 8, 0xC, gs_a_stMoveSectorArray8, eVisitNone),
+    M_Kind(eVisitTextureInfo, 0x1C, 0xC8, gs_a_stMoveTextureInfo, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 

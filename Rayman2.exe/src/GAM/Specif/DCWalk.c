@@ -268,6 +268,13 @@ static void fn_vLight(unsigned long ulLight)
         fn_bOnce(eVisitLight, ulLight);
 }
 
+/* a texture's information (28 bytes, no pointer fields): the conversions' input */
+static void fn_vTextureInfo(unsigned long ulTexture)
+{
+    if (ulTexture && fn_bInImage(ulTexture))
+        fn_bOnce(eVisitTextureInfo, ulTexture);
+}
+
 /* a 0x68-byte matrix a pointer names (the conversions' input; no pointer fields): free, or
    the one inline in a 3D data */
 static void fn_vMatrix(unsigned long ulMatrix)
@@ -989,7 +996,7 @@ static void fn_vVisualMaterial(unsigned long ulMaterial)
         return;
     /* the texture at 0x4C; after the 0xD0-byte gap the animated textures: first node 0x138,
        current 0x13C, count 0x140; a node: texture, time, next */
-    fn_ulPointer(ulMaterial + 0x4C);
+    fn_vTextureInfo(fn_ulPointer(ulMaterial + 0x4C));
     fn_ulPointer(ulMaterial + 0x13C);
     ulNode = fn_ulPointer(ulMaterial + 0x138);
     ulCount = fn_ulMin(fn_uwDCRead16(ulMaterial + 0x140), 256);
@@ -997,7 +1004,7 @@ static void fn_vVisualMaterial(unsigned long ulMaterial)
     {
         if (!ulNode || !fn_bOnce(eVisitAnimTexture, ulNode))
             break;
-        fn_ulPointer(ulNode);
+        fn_vTextureInfo(fn_ulPointer(ulNode));
         ulNode = fn_ulPointer(ulNode + 8);
     }
 }
@@ -1454,7 +1461,7 @@ static void fn_vLevelHeaderRest(unsigned long ulHeader)
     ulArray = fn_ulDCRead32(ulHeader + 4 * 36);
     ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulHeader + 4 * 35), 4096) : 0;
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
-        fn_ulPointer(ulArray + 4 * ulIndex);
+        fn_vTextureInfo(fn_ulPointer(ulArray + 4 * ulIndex));
     /* the header itself, a dword, then the demo lists (array, count): game materials, and
        super-objects (0x2C-byte entries, super-object at +0) read by the demo playback */
     fn_ulPointer(ulHeader + 4 * 37);
@@ -1561,7 +1568,7 @@ static void fn_vFixHeader(unsigned long ulHeader)
     ulArray = fn_ulDCRead32(ulHeader + 4 * 38);
     ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulHeader + 4 * 37), 4096) : 0;
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
-        fn_ulPointer(ulArray + 4 * ulIndex);
+        fn_vTextureInfo(fn_ulPointer(ulArray + 4 * ulIndex));
 }
 
 /*----------------------------------------------------------------------------------------*/

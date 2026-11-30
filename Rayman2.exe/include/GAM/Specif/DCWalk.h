@@ -36,6 +36,7 @@ typedef enum GAM_tdeDCVisit_
        activity and sound interaction, sound events */
     eVisitStaticLights, eVisitGraphicInteraction, eVisitCollisionInteraction,
     eVisitActivityInteraction, eVisitSoundInteraction, eVisitSoundEvent,
+    eVisitTextureInfo,      /* a texture's information (28 bytes, no pointer fields) */
     eVisitNbKinds
 } GAM_tdeDCVisit;
 

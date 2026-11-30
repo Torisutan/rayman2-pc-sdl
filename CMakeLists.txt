@@ -192,6 +192,7 @@ endif()
 option(R2_DREAMCAST_LEVELS "Read the Dreamcast levels (RAYMAN2_DREAMCAST_LEVELS, docs/PLAN.md Advanced settings; work in progress)" OFF)
 if(R2_DREAMCAST_LEVELS)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_pvr.c
+                         ${R2_DIR}/src/GLI/GLI_pvrtex.c
                          ${R2_DIR}/src/GAM/Specif/DCLoad.c
                          ${R2_DIR}/src/GAM/Specif/DCWalk.c
                          ${R2_DIR}/src/GAM/Specif/DCConv.c

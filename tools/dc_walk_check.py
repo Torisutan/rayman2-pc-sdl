@@ -64,7 +64,8 @@ DYN_BASE = ([(4 * i, 4 * i, 4) for i in range(30)] + matrix(0x78, 0x78) + matrix
 # bytes a rebuilt kind drops that must hold nothing: kind -> (start, end, dwords allowed 1.0)
 DROPPED_ZERO = {"eVisitDynamicsComplex": [(0x1FC, 0x380, (0x314, 0x37C))],
                 "eVisitVisualMaterial": [(4, 8, ()), (0x50, 0x120, ())],
-                "eVisitLight": [(0x20, 0x24, ())]}
+                "eVisitLight": [(0x20, 0x24, ())],
+                "eVisitTextureInfo": [(8, 0x18, ()), (0x19, 0x1C, ())]}
 
 # The console's script numbers -> the PC's rows (docs/PLAN.md, Dreamcast loading, c2b): per
 # node type (condition 1, function 3, procedure 4) the rows the console's table inserts into
@@ -185,6 +186,8 @@ MOVES = {
                      + [(0x48, 0x60, 0x24), (0x6C, 0x84, 1)]),
     # its list elements: fields, then the next brother
     "eVisitStaticLights": (4, 8, [(0, 0, 4), ("next", 4)]),
+    # GLI_tdstTexture (0xC8 bytes): availability, caps (0x14), cycling mode (0x45)
+    "eVisitTextureInfo": (0x1C, 0xC8, [(0, 0, 4), (4, 0x14, 4), (0x18, 0x45, 1)]),
     "eVisitGraphicInteraction": (8, 0xC, [(0, 0, 8), ("next", 8)]),
     "eVisitCollisionInteraction": (4, 8, [(0, 0, 4), ("next", 4)]),
     "eVisitActivityInteraction": (4, 8, [(0, 0, 4), ("next", 4)]),
@@ -289,8 +292,9 @@ def check_conv(images, data, slots, ranges, after, conv, owners):
         osize = by_value[kind][0]
         for (start, end, ones), e in ((z, e) for z in zero_kinds[kind] for e in range(count)):
             for o in range(start, end, 4):
-                v = raw(old + e * osize + o, 4)
-                if v is not None and v != struct.pack("<I", 0x3F800000 if o in ones else 0):
+                n = min(4, end - o)
+                v = raw(old + e * osize + o, n)
+                if v is not None and v != (struct.pack("<I", 0x3F800000) if o in ones else bytes(n)):
                     bad.append("%s %08x: dropped dword +%x not empty" % (names[kind], old + e * osize, o))
     entries = {}
     want = bytearray(images[3][1])
@@ -508,6 +512,7 @@ def check_level(exe, d, level, language):
     for single, arrays, size in (("eVisitState", ("eVisitStateArray",), 0x20),
                                  ("eVisitMatrix", ("eVisitMatrix",), 0x68),
                                  ("eVisitLight", ("eVisitLight",), 0xF8),
+                                 ("eVisitTextureInfo", ("eVisitTextureInfo",), 0x1C),
                                  ("eVisitObjectList", ("eVisitObjectListArray", "eVisitObjectList"), 0xC)):
         rebuilt = {visit_kinds()[n] for n in arrays}
         elements = {old + size * i for kind, old, n, new in ranges if kind in rebuilt for i in range(n)}

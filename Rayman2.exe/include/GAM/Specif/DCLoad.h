@@ -37,6 +37,9 @@ extern void fn_vDCFreeImages(void);
    dynamic allocation, zeroed; NULL when it runs out */
 extern void *fn_p_vDCAlloc(unsigned long ulSize);
 extern void fn_vDCFree(void *p_vMemory);
+/* A whole file of at least ulMinSize bytes into memory of fn_p_vDCAlloc (*p_ulSize its size);
+   NULL when it is missing, shorter or cannot be read */
+extern unsigned char *fn_p_ucDCReadFile(const char *szPath, unsigned long ulMinSize, unsigned long *p_ulSize);
 /* Allocates image lImage (zeroed, no slots) at a console address above every loaded image.
    Returns 0 when memory runs out or the addresses would pass 4 GB. */
 extern unsigned char fn_bDCNewImage(long lImage, unsigned long ulSize);

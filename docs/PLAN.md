@@ -2445,6 +2445,37 @@ language screen sets the language), `DreamcastLevels=0|1`.
   30 s as in 4.3c2d (`DCLoad: MENU: 32026 slots, 0 anomalies, 0 unaligned; 48725 rebuilt, 0
   unmapped; relocation 0`). The default builds compile none of it (suite unchanged by
   construction: one unused macro in `CpaMmg.h`).
+- **4.3c3 (30.11.2026): textures.** The texture information (28 bytes) is the PC's
+  `GLI_tdstTexture` cut down: availability (0), the caps (dword 1, the PC's caps before
+  loading: `0x80000000` and `0x02` colour key, `0x08` alpha, `0x10`, `0x20`, `0x40`, `0x200`,
+  `0x800`), byte 24 the cycling mode, every other byte 0 (**measured**, all levels through
+  `dc_walk_check`). Against the PC's records of the same name (Menu, 295 of 352 named alike):
+  caps equal up to what loading changes, cycling mode equal on 293, colour key 0 and
+  bilinear mode 0 on both; sizes the PVR's (often half the PC's); the PC's LOD count does not
+  follow the PVR's mipmap format (129 PC textures without LODs have PVR mipmaps). The texture
+  lists (fix 37/38, level 35/36) name them in the containers' order (**measured**, all 78
+  levels: counts and order equal to `TEXTURE_*.LOG` and the `.TEX` containers; GBIX is 0
+  everywhere, so the order is the only key; checked by eye: the Menu's logo words in log
+  order). Built: a conversion kind (`eVisitTextureInfo`, 0x1C -> 0xC8: availability, caps at
+  0x14, cycling mode at 0x45; the walk records the lists', materials' and animated textures'
+  references), so every pointer at a texture follows. `DCLevel.c` unpacks `FIX.TEX` and
+  `LEVEL/LEVEL.TEX` (`GLI_fn_lUnpackNextPvr`), gives each texture its PVR
+  (`GLI/GLI_pvrtex.c`: sizes from the PVR, `lNumberOfLod` 1 for the mipmapped formats 2 and 4
+  so the engine counts them, else 0: a choice, the console mipmaps exactly those), refills the
+  table of textures (fix in channel 1, level in channel 2, the PC reader's channels, measured)
+  and creates them again (`GLI_vComputeTextures`; the PC level's were created before the hook).
+  `GLI_xLoadTextureInTexelField` gets one fenced branch: a texture with a PVR takes its texels
+  from `GLI_fn_bLoadPvrTexture` (decoded `0xAARRGGBB`, the texel field's order: checked by eye,
+  the Menu cursor yellow as in the reference decoder, blue with red and blue swapped); with the
+  colour key a texel of alpha 0 becomes the key colour, so the PC's colour-key step makes the
+  console's holes (Menu and fix: 13544 of 188354 alpha-0 texels have a colour). The rest of the
+  PC path (cycling, mirror expansion, colour key, mipmaps) is unchanged. Measured (`build-dc`):
+  Menu 352 textures, runs 30 s, textured (rocks, water, waterfalls, the cursor, the texts);
+  Menu -> Morb_00 459 textures, runs, textured. **Open:** Morb_00 shows a blocky black patch
+  at Rayman where the PC draws blue sparkles (the sparkle textures have caps 0x20 on both:
+  their blending, not the texture; to compare); the PVR's rows are stored bottom-up (the logo
+  words decode upside down) and go to the engine as stored: whether the engine then draws
+  them upright is not checked yet (the title page with the logo words).
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

@@ -11,6 +11,9 @@
 #ifdef RAYMAN2_FAST_LOADING
 #include "GLI/GLI_fastload.h"
 #endif /* RAYMAN2_FAST_LOADING */
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+#include "GLI/GLI_pvrtex.h"
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 extern unsigned char __cdecl FUN_0044f4e0(void);
 
@@ -831,6 +834,11 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
     uwSavedWidth  = pTex->uwWidth;
     ulCaps        = pTex->ulTextureCaps;
 
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+    if (GLI_fn_bLoadPvrTexture(pTex, pBuffer)) {
+        /* a Dreamcast texture: its PowerVR texture (GLI/GLI_pvrtex.c) */
+    } else
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
     if ((ulCaps & 0x80000000u) != 0) {
         GLI_pc_fn_vLoadTextureSourceA(p_stTexture, pTex->szFileName, pBuffer);
     } else if ((ulCaps & 0x40000000u) != 0) {

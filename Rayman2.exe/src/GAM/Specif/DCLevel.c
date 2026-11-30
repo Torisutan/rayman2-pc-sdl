@@ -14,6 +14,7 @@
 #ifdef RAYMAN2_DREAMCAST_LEVELS
 
 #include <ctype.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,8 +30,14 @@
 #include "GAM/GAM_types.h"
 #include "GAM/ObjType.h"
 #include "GAM/GAM_advset.h"
+#include "GLI/Cache.h"
+#include "GLI/GLI_globals.h"
+#include "GLI/GLI_pvr.h"
+#include "GLI/GLI_pvrtex.h"
+#include "GLI/GLI_types.h"
 #include "GLI/Init_Gli_helpers.h"
 #include "GLI/mater_st.h"
+#include "GLI/texture_lifecycle.h"
 #include "HIE/HIE_types.h"
 #include "MMG/SNA_pc.h"
 #include "GAM/Specif/DCLoad.h"
@@ -241,35 +248,108 @@ static void fn_vDCDesignVariables(void)
     }
 }
 
-/* Textures come later (4.3c3): every visual material is drawn without one */
-static void fn_vDCBlankTextures(void)
-{
-    GAM_tdstDCConvRange *d_stRange;
-    unsigned long ulNbRanges;
-    unsigned long ulRange;
-    unsigned long ulMaterial;
-    struct GLI_tdstMaterial_ *p_stMaterial;
-    GLI_tdstAnimatedTextureNode *p_stNode;
-    long lNode;
+/* The textures (docs/PLAN.md, Dreamcast loading, 4.3c3). The fix's and the level's texture
+   lists (fix header dwords 37, 38; level header dwords 35, 36) name the textures in the order
+   of the containers FIX.TEX and LEVEL/LEVEL.TEX (measured: all 78 levels, as TEXTURE_*.LOG
+   lists them). Each texture, rebuilt as the PC's (GAM/Specif/DCConv.c), gets its PowerVR
+   texture (GLI/GLI_pvrtex.c); the table of textures to create holds the fix's then the
+   level's, in the memory channels the PC reader gives them (measured, Menu: fix 1, level 2).
+   The PC level's textures were created before this call: they are created again. */
+#define C_lDCMaxPvrSize     0x100000    /* an unpacked texture (measured, every container: at most 0x2AACC) */
+#define C_ulDCFixChannel    1
+#define C_ulDCLevelChannel  2
+#define C_lDCNbTextureSlots 1024        /* GLI_gs_aDEFTableOfTextureAlreadyRead */
 
-    ulNbRanges = fn_ulDCConvRanges(&d_stRange);
-    for (ulRange = 0; ulRange < ulNbRanges; ulRange++)
+static unsigned char *gs_a_p_ucDCTextures[2];  /* the unpacked textures of the fix, the level */
+
+/* the rebuilt texture is the PC's (GAM/Specif/DCConv.c: 0xC8 bytes, caps at 0x14, cycling
+   mode at 0x45) */
+typedef char tdDCTextureLayout[(sizeof(GLI_tdstTexture) == 0xC8 && offsetof(GLI_tdstTexture, ulTextureCaps) == 0x14
+                                && offsetof(GLI_tdstTexture, ucCyclingMode) == 0x45) ? 1 : -1];
+
+static void fn_vDCFreeTextures(void)
+{
+    GLI_pc_fn_vResetTextureSlotTables();
+    GLI_fn_vResetPvrTextures();
+    fn_vDCFree(gs_a_p_ucDCTextures[0]);
+    fn_vDCFree(gs_a_p_ucDCTextures[1]);
+    gs_a_p_ucDCTextures[0] = NULL;
+    gs_a_p_ucDCTextures[1] = NULL;
+}
+
+/* Unpacks the container szPath (its textures dword aligned one after the other, into
+   *p_p_ucData) and gives the list's ulCount textures their PowerVR textures, in order, each
+   added to the table of textures from slot *p_lSlot on */
+static unsigned char fn_bDCLoadTextures(const char *szPath, GLI_tdstTexture **d_p_stTexture, unsigned long ulCount,
+                                        unsigned long ulChannel, unsigned char **p_p_ucData, long *p_lSlot)
+{
+    unsigned char *p_ucContainer;
+    unsigned char *p_ucTemp;
+    unsigned char *p_ucData = NULL;
+    unsigned long ulContainerSize;
+    unsigned long ulIndex = 0;
+    long lPos = 4;
+    long lSize = -1;
+    long lTotal = 0;
+    long lDone;
+    unsigned char bOk = 0;
+
+    p_ucContainer = fn_p_ucDCReadFile(szPath, 4, &ulContainerSize);
+    if (p_ucContainer == NULL)
+        return 0;
+    p_ucTemp = (unsigned char *)fn_p_vDCAlloc(C_lDCMaxPvrSize);
+    if (p_ucTemp != NULL && d_p_stTexture != NULL && memcmp(p_ucContainer, "LZSS", 4) == 0)
     {
-        if (d_stRange[ulRange].ulKind != (unsigned long)eVisitVisualMaterial)
-            continue;
-        for (ulMaterial = 0; ulMaterial < d_stRange[ulRange].ulCount; ulMaterial++)
+        while ((lSize = GLI_fn_lUnpackNextPvr(p_ucContainer, (long)ulContainerSize, &lPos, p_ucTemp,
+                                              C_lDCMaxPvrSize)) > 0)
         {
-            p_stMaterial = (struct GLI_tdstMaterial_ *)fn_p_ucDCAddress(d_stRange[ulRange].ulNew
-                                                                + ulMaterial * sizeof(struct GLI_tdstMaterial_));
-            p_stMaterial->p_stTexture = NULL;
-            p_stNode = p_stMaterial->p_stFistAnimatedTExtureNode;
-            for (lNode = 0; p_stNode != NULL && lNode < p_stMaterial->lNumberOfDisplayNode; lNode++)
+            lTotal += (lSize + 3) & ~3L;
+            ulIndex++;
+        }
+    }
+    if (lSize == 0 && ulIndex == ulCount && lTotal > 0)
+        p_ucData = (unsigned char *)fn_p_vDCAlloc((unsigned long)lTotal);
+    if (p_ucData != NULL)
+    {
+        bOk = 1;
+        lPos = 4;
+        lDone = 0;
+        for (ulIndex = 0; bOk && ulIndex < ulCount; ulIndex++)
+        {
+            lSize = GLI_fn_lUnpackNextPvr(p_ucContainer, (long)ulContainerSize, &lPos, p_ucData + lDone,
+                                          lTotal - lDone);
+            bOk = lSize > 0 && *p_lSlot < C_lDCNbTextureSlots && d_p_stTexture[ulIndex] != NULL
+                  && GLI_fn_bAddPvrTexture(d_p_stTexture[ulIndex], p_ucData + lDone, lSize);
+            if (bOk)
             {
-                p_stNode->p_stTexture = NULL;
-                p_stNode = p_stNode->p_stNextDisplayNode;
+                GLI_gs_aDEFTableOfTextureAlreadyRead[*p_lSlot] = d_p_stTexture[ulIndex];
+                GLI_gs_aDEFTableOfTextureMemoryChannels[*p_lSlot] = ulChannel;
+                (*p_lSlot)++;
+                lDone += (lSize + 3) & ~3L;
             }
         }
     }
+    *p_p_ucData = p_ucData;
+    fn_vDCFree(p_ucTemp);
+    fn_vDCFree(p_ucContainer);
+    return bOk;
+}
+
+static void fn_vDCTextures(const char *szLevel)
+{
+    char szPath[2 * GAM_C_MAX_NAME_LEVEL + 16];
+    long lSlot = 0;
+    unsigned char bOk;
+
+    bOk = fn_bDCLoadTextures(C_szDCFolder "/FIX.TEX", (GLI_tdstTexture **)fn_p_vDCHeader(GAM_C_lDCFix, 38),
+                             fn_ulDCHeaderValue(GAM_C_lDCFix, 37), C_ulDCFixChannel, &gs_a_p_ucDCTextures[0], &lSlot);
+    sprintf(szPath, C_szDCFolder "/%s/%s.TEX", szLevel, szLevel);
+    bOk = fn_bDCLoadTextures(szPath, (GLI_tdstTexture **)fn_p_vDCHeader(GAM_C_lDCLevel, 36),
+                             fn_ulDCHeaderValue(GAM_C_lDCLevel, 35), C_ulDCLevelChannel, &gs_a_p_ucDCTextures[1],
+                             &lSlot) && bOk;
+    fprintf(stderr, "DCLoad: %s: %ld textures%s\n", szLevel, lSlot, bOk ? "" : " (not all)");
+    GLI_gs_lNumberOfTextureToCreate = lSlot;
+    GLI_vComputeTextures();
 }
 
 void fn_vDCLoadFix(void)
@@ -308,6 +388,7 @@ void fn_vDCLoadLevel(void)
 
     if (!gs_bDCMode)
         return;
+    fn_vDCFreeTextures();
 
     strncpy(szLevel, fn_p_szGetLevelName(), sizeof(szLevel) - 1);
     szLevel[sizeof(szLevel) - 1] = '\0';
@@ -368,7 +449,7 @@ void fn_vDCLoadLevel(void)
     fn_vDCLinkLists();
     fn_vDCFixCharacters();
     fn_vDCDesignVariables();
-    fn_vDCBlankTextures();
+    fn_vDCTextures(szLevel);
 }
 
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
