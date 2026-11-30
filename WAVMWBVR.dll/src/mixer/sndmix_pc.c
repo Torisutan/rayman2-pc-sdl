@@ -42,81 +42,81 @@ extern long				SND_pc_l21E34;
 extern long				SND_pc_l21E38;
 extern unsigned char	SND_pc_a560A0_9930[0x2AF80];
 
-static char		SND_pc_s_a_cReverbSend[SND_pc_C_lReverbSendSize];
+static char		gs_a_cReverbSend[SND_pc_C_lReverbSendSize];
 /* send cursor, a byte offset into the ring (the asm keeps an address in SND_pc_a27C90[3], null until the
  * first send: a reverb pass before any send would fault there; here it starts at the head) */
-static long		SND_pc_s_lReverbSendCursor = 0x40;
-static char		SND_pc_s_a_cEchoRing[SND_pc_C_lRingSize];
-static char		SND_pc_s_a_cSweptCombRing[SND_pc_C_lRingSize];
-static char		SND_pc_s_a_cVoiceEchoRing[SND_pc_C_lRingSize];
+static long		gs_lReverbSendCursor = 0x40;
+static char		gs_a_cEchoRing[SND_pc_C_lRingSize];
+static char		gs_a_cSweptCombRing[SND_pc_C_lRingSize];
+static char		gs_a_cVoiceEchoRing[SND_pc_C_lRingSize];
 /* + 8: with a delay that is not a multiple of 16 the asm writes one qword at 0x8000 before it wraps */
-static char		SND_pc_s_a_cVoiceCombRing[SND_pc_C_lRingSize + 8];
-static long		SND_pc_s_a_lVoiceEchoIndex[4];
-static long		SND_pc_s_a_lVoiceEchoSideIndex[2];
-static long		SND_pc_s_a_lVoiceCombIndex[2];	/* written by vMixMono16Comb, read only by vApplySweptComb */
-static long		SND_pc_s_a_lVoiceCombDelay[4];
-static char		SND_pc_s_a_cFirHistory[0x1000];
+static char		gs_a_cVoiceCombRing[SND_pc_C_lRingSize + 8];
+static long		gs_a_lVoiceEchoIndex[4];
+static long		gs_a_lVoiceEchoSideIndex[2];
+static long		gs_a_lVoiceCombIndex[2];	/* written by vMixMono16Comb, read only by vApplySweptComb */
+static long		gs_a_lVoiceCombDelay[4];
+static char		gs_a_cFirHistory[0x1000];
 
 /*---- lane arithmetic (the MMX operations the asm uses, one 16-bit lane at a time) */
 /* low 16 bits of a register value, as the lane a punpcklwd broadcast takes */
 #define SND_pc_M_wLow(ul)		((short)(unsigned short)((unsigned long)(ul) & 0xFFFF))
 
-static short SND_pc_fn_wAddSat(long lA,long lB)	/* paddsw */
+static short fn_wAddSat(long lA,long lB)	/* paddsw */
 {
 	long lSum = lA + lB;
 	return (short)(lSum > 32767 ? 32767 : (lSum < -32768 ? -32768 : lSum));
 }
 
-static short SND_pc_fn_wSubSat(long lA,long lB)	/* psubsw */
+static short fn_wSubSat(long lA,long lB)	/* psubsw */
 {
-	return SND_pc_fn_wAddSat(lA,-lB);
+	return fn_wAddSat(lA,-lB);
 }
 
-static short SND_pc_fn_wMulHigh(short wA,short wB)	/* pmulhw */
+static short fn_wMulHigh(short wA,short wB)	/* pmulhw */
 {
 	return (short)(((long)wA * wB) >> 16);
 }
 
 /* pmaddwd lane then psrad 16, as the low word: bits 16..31 of wA0 * wGain + wA1 * wGain (32 bits) */
-static short SND_pc_fn_wPairGain(short wA0,short wA1,short wGain)
+static short fn_wPairGain(short wA0,short wA1,short wGain)
 {
 	unsigned long ulSum = (unsigned long)((long)wA0 * wGain) + (unsigned long)((long)wA1 * wGain);
 	return SND_pc_M_wLow((ulSum & 0xFFFFFFFFUL) >> 16);
 }
 
-static short SND_pc_fn_wRead(const char *p)
+static short fn_wRead(const char *p)
 {
 	short w;
 	memcpy(&w,p,sizeof(w));
 	return w;
 }
 
-static void SND_pc_fn_vWrite(char *p,short w)
+static void fn_vWrite(char *p,short w)
 {
 	memcpy(p,&w,sizeof(w));
 }
 
 /* stores 4 lanes at pDst, added with saturation when bAdd */
-static void SND_pc_fn_vPut4(short *pDst,const short *pwLanes,long bAdd)
+static void fn_vPut4(short *pDst,const short *pwLanes,long bAdd)
 {
 	long k;
 	for (k = 0; k < 4; k++)
-		pDst[k] = bAdd ? SND_pc_fn_wAddSat(pDst[k],pwLanes[k]) : pwLanes[k];
+		pDst[k] = bAdd ? fn_wAddSat(pDst[k],pwLanes[k]) : pwLanes[k];
 }
 
 /* L/R interleave of 4 frames (punpcklwd / punpckhwd), stored as two qwords */
-static void SND_pc_fn_vPutFrames(short *pDst,const short *pwL,const short *pwR,long bAdd)
+static void fn_vPutFrames(short *pDst,const short *pwL,const short *pwR,long bAdd)
 {
 	short a_wLo[4], a_wHi[4];
 	a_wLo[0] = pwL[0]; a_wLo[1] = pwR[0]; a_wLo[2] = pwL[1]; a_wLo[3] = pwR[1];
 	a_wHi[0] = pwL[2]; a_wHi[1] = pwR[2]; a_wHi[2] = pwL[3]; a_wHi[3] = pwR[3];
-	SND_pc_fn_vPut4(pDst,a_wLo,bAdd);
-	SND_pc_fn_vPut4(pDst + 4,a_wHi,bAdd);
+	fn_vPut4(pDst,a_wLo,bAdd);
+	fn_vPut4(pDst + 4,a_wHi,bAdd);
 }
 
 /* the two gain words of the asm's "ror eax, 16; add eax, ebx" form: lanes 0 and 2 take the low word,
  * lanes 1 and 3 the high word */
-static void SND_pc_fn_vSplitGain(unsigned long ulGain,short *p_wLo,short *p_wHi)
+static void fn_vSplitGain(unsigned long ulGain,short *p_wLo,short *p_wHi)
 {
 	unsigned long ulSum = ((((ulGain >> 16) | (ulGain << 16)) & 0xFFFFFFFFUL) + ulGain) & 0xFFFFFFFFUL;
 	*p_wLo = SND_pc_M_wLow(ulSum);
@@ -124,13 +124,13 @@ static void SND_pc_fn_vSplitGain(unsigned long ulGain,short *p_wLo,short *p_wHi)
 }
 
 /* "imul bl" on lVol: AX = (signed char)lVol * (signed char)bl, the upper half of lVol kept, then << 1 */
-static unsigned long SND_pc_fn_ulGain8(long lVol,long lFactor)
+static unsigned long fn_ulGain8(long lVol,long lFactor)
 {
 	unsigned long ulAx = (unsigned long)((long)(signed char)lVol * (signed char)lFactor) & 0xFFFF;
 	return ((((unsigned long)lVol & 0xFFFF0000UL) | ulAx) << 1) & 0xFFFFFFFFUL;
 }
 
-static void SND_pc_fn_vStopVoice(SND_pc_tdstSampleVoice *pVoice)
+static void fn_vStopVoice(SND_pc_tdstSampleVoice *pVoice)
 {
 	pVoice->bPlaying = 0;
 	pVoice->ulPos = 0;
@@ -141,7 +141,7 @@ void SND_pc_fn_vClearReverbSend(long lOffset,long lLength)
 {
 	unsigned long ulNb = (unsigned long)lLength >> 3;
 	if (ulNb)
-		memset(SND_pc_s_a_cReverbSend + 0x40 + lOffset,0,ulNb * 8);
+		memset(gs_a_cReverbSend + 0x40 + lOffset,0,ulNb * 8);
 }
 
 void SND_pc_fn_vMixMono16NativeSend(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuffer,long lLength,long bSide,long lOffset,long lUnused)
@@ -155,8 +155,8 @@ void SND_pc_fn_vMixMono16NativeSend(struct _SND_pc_tdstSampleVoice *pVoice,char 
 	char *pSend;
 
 	if (lOffset == 0)
-		memcpy(SND_pc_s_a_cReverbSend,SND_pc_s_a_cReverbSend + 0xABE0,0x40);
-	SND_pc_s_lReverbSendCursor = 0x40 + lOffset;
+		memcpy(gs_a_cReverbSend,gs_a_cReverbSend + 0xABE0,0x40);
+	gs_lReverbSendCursor = 0x40 + lOffset;
 	wGainL = SND_pc_M_wLow(((unsigned long)pVoice->lVol * pVoice->lPan * (0x80 - pVoice->lSpace) & 0xFFFFFFFFUL) >> 5);
 	wGainR = SND_pc_M_wLow(((unsigned long)pVoice->lVol * (0x80 - pVoice->lPan) * (0x80 - pVoice->lSpace) & 0xFFFFFFFFUL) >> 5);
 	wGainSend = SND_pc_M_wLow((unsigned long)pVoice->lVol * pVoice->lSpace << 1);
@@ -173,23 +173,23 @@ void SND_pc_fn_vMixMono16NativeSend(struct _SND_pc_tdstSampleVoice *pVoice,char 
 			/* the block is skipped: nothing written, the output does not advance */
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 7);
 			continue;
 		}
-		pSend = SND_pc_s_a_cReverbSend + SND_pc_s_lReverbSendCursor;
-		SND_pc_s_lReverbSendCursor += 8;
+		pSend = gs_a_cReverbSend + gs_lReverbSendCursor;
+		gs_lReverbSendCursor += 8;
 		for (k = 0; k < 4; k++)
 		{
-			a_wS[k] = SND_pc_fn_wRead(pData + lPos + 2 * k);
-			SND_pc_fn_vWrite(pSend + 2 * k,SND_pc_fn_wAddSat(SND_pc_fn_wMulHigh(a_wS[k],wGainSend),SND_pc_fn_wRead(pSend + 2 * k)));
-			a_wL[k] = SND_pc_fn_wMulHigh(a_wS[k],wGainL);
-			a_wR[k] = SND_pc_fn_wMulHigh(a_wS[k],wGainR);
+			a_wS[k] = fn_wRead(pData + lPos + 2 * k);
+			fn_vWrite(pSend + 2 * k,fn_wAddSat(fn_wMulHigh(a_wS[k],wGainSend),fn_wRead(pSend + 2 * k)));
+			a_wL[k] = fn_wMulHigh(a_wS[k],wGainL);
+			a_wR[k] = fn_wMulHigh(a_wS[k],wGainR);
 		}
 		lPos += 8;
-		SND_pc_fn_vPutFrames(pDst,a_wL,a_wR,1);
+		fn_vPutFrames(pDst,a_wL,a_wR,1);
 		pDst += 8;
 	} while (--ulNb);
 	pVoice->ulPos = (unsigned long)lPos << 7;
@@ -205,7 +205,7 @@ void SND_pc_fn_vMixMono16StepSend(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 	short *pDst;
 	char *pSend;
 
-	SND_pc_s_lReverbSendCursor = 0x40 + lOffset;
+	gs_lReverbSendCursor = 0x40 + lOffset;
 	wGainL = SND_pc_M_wLow(((unsigned long)pVoice->lVol * pVoice->lPan * (0x80 - pVoice->lSpace) & 0xFFFFFFFFUL) >> 6);
 	wGainR = SND_pc_M_wLow(((unsigned long)pVoice->lVol * (0x80 - pVoice->lPan) * (0x80 - pVoice->lSpace) & 0xFFFFFFFFUL) >> 6);
 	wGainSend = SND_pc_M_wLow((unsigned long)pVoice->lVol * (0x80 - pVoice->lSpace) << 1);
@@ -231,7 +231,7 @@ void SND_pc_fn_vMixMono16StepSend(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 				ulPos -= lEnd;
 				if (!pVoice->bResLoop)
 				{
-					SND_pc_fn_vStopVoice(pVoice);
+					fn_vStopVoice(pVoice);
 					return;
 				}
 				ulPos += pVoice->ulLoop;
@@ -243,17 +243,17 @@ void SND_pc_fn_vMixMono16StepSend(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 			ulPos += pVoice->lInc;
 			bCheck = (k < 4);
 		}
-		if (0x40 + 0xABE0 - SND_pc_s_lReverbSendCursor <= 0)
-			SND_pc_s_lReverbSendCursor = 0x40;
-		pSend = SND_pc_s_a_cReverbSend + SND_pc_s_lReverbSendCursor;
+		if (0x40 + 0xABE0 - gs_lReverbSendCursor <= 0)
+			gs_lReverbSendCursor = 0x40;
+		pSend = gs_a_cReverbSend + gs_lReverbSendCursor;
 		for (k = 0; k < 4; k++)
 		{
-			SND_pc_fn_vWrite(pSend + 2 * k,SND_pc_fn_wAddSat(SND_pc_fn_wMulHigh(a_wS[k],wGainSend),SND_pc_fn_wRead(pSend + 2 * k)));
-			a_wL[k] = SND_pc_fn_wMulHigh(a_wS[k],wGainL);
-			a_wR[k] = SND_pc_fn_wMulHigh(a_wS[k],wGainR);
+			fn_vWrite(pSend + 2 * k,fn_wAddSat(fn_wMulHigh(a_wS[k],wGainSend),fn_wRead(pSend + 2 * k)));
+			a_wL[k] = fn_wMulHigh(a_wS[k],wGainL);
+			a_wR[k] = fn_wMulHigh(a_wS[k],wGainR);
 		}
-		SND_pc_s_lReverbSendCursor += 8;
-		SND_pc_fn_vPutFrames(pDst,a_wL,a_wR,1);
+		gs_lReverbSendCursor += 8;
+		fn_vPutFrames(pDst,a_wL,a_wR,1);
 		pDst += 8;
 	} while (--ulNb);
 	pVoice->ulPos = ulPos;
@@ -267,7 +267,7 @@ void SND_pc_fn_vMixReverbFir32(char *pBuffer,short *pwCoefs,long lLength,long lU
 	short wTap;
 	long d, k;
 
-	lSrc = SND_pc_s_lReverbSendCursor - (long)((unsigned long)lLength >> 1);
+	lSrc = gs_lReverbSendCursor - (long)((unsigned long)lLength >> 1);
 	ulNb = (unsigned long)lLength >> 4;
 	if (!ulNb)
 		return;
@@ -284,11 +284,11 @@ void SND_pc_fn_vMixReverbFir32(char *pBuffer,short *pwCoefs,long lLength,long lU
 				 * the memory in front of it (in the retail image the voices), here zeros (DEVIATIONS) */
 				lTap = lSrc + 2 * (d + k - 32);
 				if (lTap >= 0)
-					ulSum += (unsigned long)((long)SND_pc_fn_wRead(SND_pc_s_a_cReverbSend + lTap) * pwCoefs[k]);
+					ulSum += (unsigned long)((long)fn_wRead(gs_a_cReverbSend + lTap) * pwCoefs[k]);
 			}
 			wTap = SND_pc_M_wLow((ulSum & 0xFFFFFFFFUL) >> 13);	/* psrad 13: bits 13..28 */
-			pDst[2 * d] = SND_pc_fn_wAddSat(pDst[2 * d],wTap);
-			pDst[2 * d + 1] = SND_pc_fn_wSubSat(pDst[2 * d + 1],wTap);
+			pDst[2 * d] = fn_wAddSat(pDst[2 * d],wTap);
+			pDst[2 * d + 1] = fn_wSubSat(pDst[2 * d + 1],wTap);
 		}
 		pDst += 8;
 		lSrc += 8;
@@ -305,8 +305,8 @@ void SND_pc_fn_vMixFirHistory(char *pSrc,char *pDst,short *pwCoefs,long lNbFrame
 
 	/* the asm walks a pointer: the copy of pSrc's first lNbFrames frames behind the history, then pSrc
 	 * itself once lNbFrames frames are out; taps reach lNbFrames frames back */
-	memcpy(SND_pc_s_a_cFirHistory + 4 * lNbFrames,pSrc,4 * lNbFrames);
-	pIn = SND_pc_s_a_cFirHistory + 4 * lNbFrames;
+	memcpy(gs_a_cFirHistory + 4 * lNbFrames,pSrc,4 * lNbFrames);
+	pIn = gs_a_cFirHistory + 4 * lNbFrames;
 	ulNb = (unsigned long)lLength >> 3;
 	if (!ulNb)
 		return;
@@ -323,22 +323,22 @@ void SND_pc_fn_vMixFirHistory(char *pSrc,char *pDst,short *pwCoefs,long lNbFrame
 			p = pIn + 4 * lTap - 4 * lNbFrames;
 			for (j = 0; j < 4; j++)
 			{
-				a_ulSum[0] += (unsigned long)((long)SND_pc_fn_wRead(p + 4 * j) * pwCoefs[lTap + j]);
-				a_ulSum[1] += (unsigned long)((long)SND_pc_fn_wRead(p + 4 * j + 2) * pwCoefs[lTap + j]);
-				a_ulSum[2] += (unsigned long)((long)SND_pc_fn_wRead(p + 4 * j + 4) * pwCoefs[lTap + j]);
-				a_ulSum[3] += (unsigned long)((long)SND_pc_fn_wRead(p + 4 * j + 6) * pwCoefs[lTap + j]);
+				a_ulSum[0] += (unsigned long)((long)fn_wRead(p + 4 * j) * pwCoefs[lTap + j]);
+				a_ulSum[1] += (unsigned long)((long)fn_wRead(p + 4 * j + 2) * pwCoefs[lTap + j]);
+				a_ulSum[2] += (unsigned long)((long)fn_wRead(p + 4 * j + 4) * pwCoefs[lTap + j]);
+				a_ulSum[3] += (unsigned long)((long)fn_wRead(p + 4 * j + 6) * pwCoefs[lTap + j]);
 			}
 		}
 		for (j = 0; j < 4; j++)
 			a_wOut[j] = SND_pc_M_wLow((a_ulSum[j] & 0xFFFFFFFFUL) >> 16);	/* psrad 16: bits 16..31 */
-		SND_pc_fn_vWrite(pOut,SND_pc_fn_wAddSat(SND_pc_fn_wRead(pOut),a_wOut[0]));
-		SND_pc_fn_vWrite(pOut + 2,SND_pc_fn_wAddSat(SND_pc_fn_wRead(pOut + 2),a_wOut[1]));
-		SND_pc_fn_vWrite(pOut + 4,SND_pc_fn_wAddSat(SND_pc_fn_wRead(pOut + 4),a_wOut[2]));
-		SND_pc_fn_vWrite(pOut + 6,SND_pc_fn_wAddSat(SND_pc_fn_wRead(pOut + 6),a_wOut[3]));
+		fn_vWrite(pOut,fn_wAddSat(fn_wRead(pOut),a_wOut[0]));
+		fn_vWrite(pOut + 2,fn_wAddSat(fn_wRead(pOut + 2),a_wOut[1]));
+		fn_vWrite(pOut + 4,fn_wAddSat(fn_wRead(pOut + 4),a_wOut[2]));
+		fn_vWrite(pOut + 6,fn_wAddSat(fn_wRead(pOut + 6),a_wOut[3]));
 		pOut += 8;
 		pIn += 8;
 	} while (--ulNb);
-	memcpy(SND_pc_s_a_cFirHistory,pSrc + lLength - 4 * lNbFrames,4 * lNbFrames);
+	memcpy(gs_a_cFirHistory,pSrc + lLength - 4 * lNbFrames,4 * lNbFrames);
 }
 
 /*---- post-mix effects */
@@ -363,12 +363,12 @@ void SND_pc_fn_vApplyEchoDelay(char *pBuffer,long lLength,long lMode)
 		lTap = lIndex < lDelay ? lIndex + lDelay : lIndex - lDelay;
 		for (k = 0; k < 4; k++)
 		{
-			wY = SND_pc_fn_wAddSat(pBuf[k],SND_pc_fn_wRead(SND_pc_s_a_cEchoRing + lTap + 2 * k));
+			wY = fn_wAddSat(pBuf[k],fn_wRead(gs_a_cEchoRing + lTap + 2 * k));
 			pBuf[k] = wY;
 			if (lMode == 0)
-				SND_pc_fn_vWrite(SND_pc_s_a_cEchoRing + lIndex + 2 * k,(short)(wY - (wY >> 2)));
+				fn_vWrite(gs_a_cEchoRing + lIndex + 2 * k,(short)(wY - (wY >> 2)));
 			else
-				SND_pc_fn_vWrite(SND_pc_s_a_cEchoRing + lIndex + 2 * k,(short)(wY >> lShift));
+				fn_vWrite(gs_a_cEchoRing + lIndex + 2 * k,(short)(wY >> lShift));
 		}
 		lIndex += 8;
 		if (lIndex >= 2 * lDelay)
@@ -379,7 +379,7 @@ void SND_pc_fn_vApplyEchoDelay(char *pBuffer,long lLength,long lMode)
 }
 
 /* the swept delay's triangle: every 200 qwords one step of 8 bytes, turning at 0x400 and 0x2000 */
-static void SND_pc_fn_vSweepStep(void)
+static void fn_vSweepStep(void)
 {
 	if (--SND_pc_g_lSweepCounter == 0)
 	{
@@ -398,7 +398,7 @@ static void SND_pc_fn_vSweepStep(void)
 /* the swept comb's delayed qword. Below the delay the asm reads at index + 0x8000 + delay, past the end of
  * the ring: in the retail image three sndwave.c variables (0x18 bytes: here zeros, DEVIATIONS), the comb
  * mixer's index (8 bytes), then the echo ring; with the sweep's delays (0x400 and up) the echo ring */
-static void SND_pc_fn_vSweptCombTap(long lIndex,long lDelay,short *pwTap)
+static void fn_vSweptCombTap(long lIndex,long lDelay,short *pwTap)
 {
 	long lTap = lIndex < lDelay ? lIndex + SND_pc_C_lRingSize + lDelay : lIndex - lDelay;
 	long k;
@@ -406,14 +406,14 @@ static void SND_pc_fn_vSweptCombTap(long lIndex,long lDelay,short *pwTap)
 
 	if (lTap < SND_pc_C_lRingSize)
 		for (k = 0; k < 4; k++)
-			pwTap[k] = SND_pc_fn_wRead(SND_pc_s_a_cSweptCombRing + lTap + 2 * k);
+			pwTap[k] = fn_wRead(gs_a_cSweptCombRing + lTap + 2 * k);
 	else if ((lTap -= SND_pc_C_lRingSize) >= 0x20)
 		for (k = 0; k < 4; k++)
-			pwTap[k] = SND_pc_fn_wRead(SND_pc_s_a_cEchoRing + lTap - 0x20 + 2 * k);
+			pwTap[k] = fn_wRead(gs_a_cEchoRing + lTap - 0x20 + 2 * k);
 	else if (lTap >= 0x18)
 		for (k = 0; k < 4; k++)
 		{
-			ulIndex = (unsigned long)SND_pc_s_a_lVoiceCombIndex[k >> 1];
+			ulIndex = (unsigned long)gs_a_lVoiceCombIndex[k >> 1];
 			pwTap[k] = SND_pc_M_wLow((k & 1) ? ulIndex >> 16 : ulIndex);
 		}
 	else
@@ -431,16 +431,16 @@ void SND_pc_fn_vApplySweptComb(char *pBuffer,long lLength,long lUnused)
 
 	while (ulNb--)
 	{
-		SND_pc_fn_vSweptCombTap(lIndex,lDelay,a_wTap);
+		fn_vSweptCombTap(lIndex,lDelay,a_wTap);
 		for (k = 0; k < 4; k++)
 		{
-			wY = SND_pc_fn_wSubSat(pBuf[k],a_wTap[k]);
-			SND_pc_fn_vWrite(SND_pc_s_a_cSweptCombRing + lIndex + 2 * k,(short)(wY >> 2));
+			wY = fn_wSubSat(pBuf[k],a_wTap[k]);
+			fn_vWrite(gs_a_cSweptCombRing + lIndex + 2 * k,(short)(wY >> 2));
 			pBuf[k] = wY;
 		}
 		/* the delay steps in its global; this loop reads it again only on the next call */
 		SND_pc_g_lSweepDelay = lDelay;
-		SND_pc_fn_vSweepStep();
+		fn_vSweepStep();
 		lDelay = SND_pc_g_lSweepDelay;
 		if (lIndex >= 0x7FF8)
 			lIndex = 0;
@@ -465,10 +465,10 @@ void SND_pc_fn_vApplySideEcho(char *pBuffer,long lLength)
 		lTap = lIndex < 0x4000 ? lIndex + 0x4000 : lIndex - 0x4000;
 		for (k = 0; k < 4; k++)
 		{
-			wY = SND_pc_fn_wAddSat(pSide[k],SND_pc_fn_wRead(SND_pc_s_a_cEchoRing + lTap + 2 * k));
+			wY = fn_wAddSat(pSide[k],fn_wRead(gs_a_cEchoRing + lTap + 2 * k));
 			pSide[k] = 0;
-			pBuf[k] = SND_pc_fn_wAddSat(pBuf[k],wY);
-			SND_pc_fn_vWrite(SND_pc_s_a_cEchoRing + lIndex + 2 * k,(short)(wY >> 1));
+			pBuf[k] = fn_wAddSat(pBuf[k],wY);
+			fn_vWrite(gs_a_cEchoRing + lIndex + 2 * k,(short)(wY >> 1));
 		}
 		lIndex += 8;
 		if (lIndex >= 0x8000)
@@ -490,10 +490,10 @@ void SND_pc_fn_vFillBuffer(char *pBuffer,long lValue,long lLength)
 
 /*---- mono 16-bit voices */
 /* gain words of the Native, HalfRate and DoubleRate mixers ("imul bl": low bytes of lVol and pan) */
-static void SND_pc_fn_vGains8(SND_pc_tdstSampleVoice *pVoice,short *p_wGainL,short *p_wGainR)
+static void fn_vGains8(SND_pc_tdstSampleVoice *pVoice,short *p_wGainL,short *p_wGainR)
 {
-	*p_wGainR = SND_pc_M_wLow(SND_pc_fn_ulGain8(pVoice->lVol,pVoice->lPan));
-	*p_wGainL = SND_pc_M_wLow(SND_pc_fn_ulGain8(pVoice->lVol,0x80 - pVoice->lPan));
+	*p_wGainR = SND_pc_M_wLow(fn_ulGain8(pVoice->lVol,pVoice->lPan));
+	*p_wGainL = SND_pc_M_wLow(fn_ulGain8(pVoice->lVol,0x80 - pVoice->lPan));
 }
 
 void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuffer,long lLength,long lUnused,long bAdd)
@@ -505,7 +505,7 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 	const short *pData = (const short *)pVoice->pvData;
 	short *pDst = (short *)pBuffer;
 
-	SND_pc_fn_vGains8(pVoice,&wGainL,&wGainR);
+	fn_vGains8(pVoice,&wGainL,&wGainR);
 	ulNb = (unsigned long)lLength >> 4;
 	lPos = (long)((pVoice->ulPos & 0xFFFFFFFFUL) >> 8);
 	lEnd = (long)((pVoice->ulEnd & 0xFFFFFFFFUL) >> 8) - 4;
@@ -514,11 +514,11 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 		for (k = 0; k < 4; k++)
 		{
 			a_wS[k] = pData[lPos + k];
-			a_wL[k] = (short)(SND_pc_fn_wMulHigh(a_wS[k],wGainL) << 1);
-			a_wR[k] = (short)(SND_pc_fn_wMulHigh(a_wS[k],wGainR) << 1);
+			a_wL[k] = (short)(fn_wMulHigh(a_wS[k],wGainL) << 1);
+			a_wR[k] = (short)(fn_wMulHigh(a_wS[k],wGainR) << 1);
 		}
 		lPos += 4;
-		SND_pc_fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
+		fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
 		pDst += 8;
 		if (lPos > lEnd)
 		{
@@ -532,15 +532,15 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 				for (k = 0; k < 4; k++)
 				{
 					a_wS[k] = (k >= 4 - lRest) ? pData[lEnd + k] : 0;
-					a_wL[k] = SND_pc_fn_wMulHigh(a_wS[k],wGainL);
-					a_wR[k] = SND_pc_fn_wMulHigh(a_wS[k],wGainR);
+					a_wL[k] = fn_wMulHigh(a_wS[k],wGainL);
+					a_wR[k] = fn_wMulHigh(a_wS[k],wGainR);
 				}
-				SND_pc_fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
+				fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
 				pDst += 8;
 			}
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
@@ -551,24 +551,24 @@ void SND_pc_fn_vMixMono16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 
 /* HalfRate block: samples s0, s1 give frames s0, (s0+s1)/2, s1, (s1+s2)/2 (pmulhw first, then the
  * midpoint, then << 1) */
-static void SND_pc_fn_vHalfRateBlock(const short *pwS,short wGainL,short wGainR,short *pDst,long bAdd)
+static void fn_vHalfRateBlock(const short *pwS,short wGainL,short wGainR,short *pDst,long bAdd)
 {
 	short a_wA[4], a_wB[4], a_wL[4], a_wR[4];
 	long k;
 
 	for (k = 0; k < 4; k++)
 	{
-		a_wA[k] = SND_pc_fn_wMulHigh(pwS[k],wGainL);
-		a_wB[k] = SND_pc_fn_wMulHigh(pwS[k],wGainR);
+		a_wA[k] = fn_wMulHigh(pwS[k],wGainL);
+		a_wB[k] = fn_wMulHigh(pwS[k],wGainR);
 	}
 	for (k = 0; k < 2; k++)
 	{
 		a_wL[2 * k] = (short)(a_wA[k] << 1);
-		a_wL[2 * k + 1] = (short)((SND_pc_fn_wAddSat(a_wA[k],a_wA[k + 1]) >> 1) << 1);
+		a_wL[2 * k + 1] = (short)((fn_wAddSat(a_wA[k],a_wA[k + 1]) >> 1) << 1);
 		a_wR[2 * k] = (short)(a_wB[k] << 1);
-		a_wR[2 * k + 1] = (short)((SND_pc_fn_wAddSat(a_wB[k],a_wB[k + 1]) >> 1) << 1);
+		a_wR[2 * k + 1] = (short)((fn_wAddSat(a_wB[k],a_wB[k + 1]) >> 1) << 1);
 	}
-	SND_pc_fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
+	fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
 }
 
 void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuffer,long lLength,long lUnused,long bAdd)
@@ -580,7 +580,7 @@ void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 	const short *pData = (const short *)pVoice->pvData;
 	short *pDst = (short *)pBuffer;
 
-	SND_pc_fn_vGains8(pVoice,&wGainL,&wGainR);
+	fn_vGains8(pVoice,&wGainL,&wGainR);
 	ulNb = (unsigned long)lLength >> 4;
 	lPos = (long)((pVoice->ulPos & 0xFFFFFFFFUL) >> 8);
 	lEnd = (long)((pVoice->ulEnd & 0xFFFFFFFFUL) >> 8) - 3;
@@ -588,7 +588,7 @@ void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 	{
 		for (k = 0; k < 4; k++)
 			a_wS[k] = pData[lPos + k];
-		SND_pc_fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,bAdd);
+		fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,bAdd);
 		pDst += 8;
 		lPos += 2;
 		if (lPos >= lEnd)
@@ -609,11 +609,11 @@ void SND_pc_fn_vMixMono16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 				a_wS[2] = pData[0];
 				a_wS[3] = pData[1];
 			}
-			SND_pc_fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,bAdd);
+			fn_vHalfRateBlock(a_wS,wGainL,wGainR,pDst,bAdd);
 			pDst += 8;
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
@@ -632,7 +632,7 @@ void SND_pc_fn_vMixMono16DoubleRate(struct _SND_pc_tdstSampleVoice *pVoice,char 
 	short *pDst = (short *)pBuffer;
 	long bStop;
 
-	SND_pc_fn_vGains8(pVoice,&wGainL,&wGainR);
+	fn_vGains8(pVoice,&wGainL,&wGainR);
 	ulNb = (unsigned long)lLength >> 3;
 	lPos = (long)((pVoice->ulPos & 0xFFFFFFFFUL) >> 8);
 	lEnd = (long)((pVoice->ulEnd & 0xFFFFFFFFUL) >> 8) - 4;
@@ -650,22 +650,22 @@ void SND_pc_fn_vMixMono16DoubleRate(struct _SND_pc_tdstSampleVoice *pVoice,char 
 			{
 				/* the loop's first two samples are added onto the block's last two */
 				lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
-				a_wS[2] = SND_pc_fn_wAddSat(a_wS[2],pData[lPos]);
-				a_wS[3] = SND_pc_fn_wAddSat(a_wS[3],pData[lPos + 1]);
+				a_wS[2] = fn_wAddSat(a_wS[2],pData[lPos]);
+				a_wS[3] = fn_wAddSat(a_wS[3],pData[lPos + 1]);
 				lPos += 2;
 			}
 		}
 		/* two frames from four samples: pair sums times the gain, >> 16 */
 		for (k = 0; k < 2; k++)
 		{
-			a_wOut[2 * k] = SND_pc_fn_wPairGain(a_wS[2 * k],a_wS[2 * k + 1],wGainL);
-			a_wOut[2 * k + 1] = SND_pc_fn_wPairGain(a_wS[2 * k],a_wS[2 * k + 1],wGainR);
+			a_wOut[2 * k] = fn_wPairGain(a_wS[2 * k],a_wS[2 * k + 1],wGainL);
+			a_wOut[2 * k + 1] = fn_wPairGain(a_wS[2 * k],a_wS[2 * k + 1],wGainR);
 		}
-		SND_pc_fn_vPut4(pDst,a_wOut,bAdd);
+		fn_vPut4(pDst,a_wOut,bAdd);
 		pDst += 4;
 		if (bStop)
 		{
-			SND_pc_fn_vStopVoice(pVoice);
+			fn_vStopVoice(pVoice);
 			return;
 		}
 	} while (--ulNb);
@@ -683,8 +683,8 @@ void SND_pc_fn_vMixMono16StepSwapPan(struct _SND_pc_tdstSampleVoice *pVoice,char
 	const short *pData = (const short *)pVoice->pvData;
 	short *pDst;
 
-	SND_pc_fn_vSplitGain(((unsigned long)pVoice->lVol * pVoice->lPan << 1) & 0xFFFFFFFFUL,&wGainLo,&wGainHi);
-	SND_pc_fn_vSplitGain(((unsigned long)pVoice->lVol * (0x80 - pVoice->lPan) << 1) & 0xFFFFFFFFUL,&wGainLo2,&wGainHi2);
+	fn_vSplitGain(((unsigned long)pVoice->lVol * pVoice->lPan << 1) & 0xFFFFFFFFUL,&wGainLo,&wGainHi);
+	fn_vSplitGain(((unsigned long)pVoice->lVol * (0x80 - pVoice->lPan) << 1) & 0xFFFFFFFFUL,&wGainLo2,&wGainHi2);
 	ulNb = (unsigned long)lLength >> 4;
 	ulPos = pVoice->ulPos;
 	lEnd = (long)pVoice->ulEnd;
@@ -698,7 +698,7 @@ void SND_pc_fn_vMixMono16StepSwapPan(struct _SND_pc_tdstSampleVoice *pVoice,char
 			{
 				if (!pVoice->bResLoop)
 				{
-					SND_pc_fn_vStopVoice(pVoice);
+					fn_vStopVoice(pVoice);
 					return;
 				}
 				ulPos = pVoice->ulLoop;
@@ -720,7 +720,7 @@ void SND_pc_fn_vMixMono16StepSwapPan(struct _SND_pc_tdstSampleVoice *pVoice,char
 					ulPos -= lEnd;
 					if (!pVoice->bResLoop)
 					{
-						SND_pc_fn_vStopVoice(pVoice);
+						fn_vStopVoice(pVoice);
 						return;
 					}
 					ulPos += pVoice->ulLoop;
@@ -731,21 +731,21 @@ void SND_pc_fn_vMixMono16StepSwapPan(struct _SND_pc_tdstSampleVoice *pVoice,char
 		}
 		for (k = 0; k < 4; k++)
 		{
-			a_wA[k] = (short)(SND_pc_fn_wMulHigh(a_wD[k],(k & 1) ? wGainHi : wGainLo) << 1);
-			a_wB[k] = (short)(SND_pc_fn_wMulHigh(a_wD[k],(k & 1) ? wGainHi2 : wGainLo2) << 1);
+			a_wA[k] = (short)(fn_wMulHigh(a_wD[k],(k & 1) ? wGainHi : wGainLo) << 1);
+			a_wB[k] = (short)(fn_wMulHigh(a_wD[k],(k & 1) ? wGainHi2 : wGainLo2) << 1);
 		}
 		a_wLo[0] = a_wA[0]; a_wLo[1] = a_wB[0]; a_wLo[2] = a_wA[1]; a_wLo[3] = a_wB[1];
 		a_wHi[0] = a_wA[2]; a_wHi[1] = a_wB[2]; a_wHi[2] = a_wA[3]; a_wHi[3] = a_wB[3];
 		if (bSide == 1)
 		{
 			/* the side path stores the two halves the other way round */
-			SND_pc_fn_vPut4(pDst,a_wHi,bAdd);
-			SND_pc_fn_vPut4(pDst + 4,a_wLo,bAdd);
+			fn_vPut4(pDst,a_wHi,bAdd);
+			fn_vPut4(pDst + 4,a_wLo,bAdd);
 		}
 		else
 		{
-			SND_pc_fn_vPut4(pDst,a_wLo,bAdd);
-			SND_pc_fn_vPut4(pDst + 4,a_wHi,bAdd);
+			fn_vPut4(pDst,a_wLo,bAdd);
+			fn_vPut4(pDst + 4,a_wHi,bAdd);
 		}
 		pDst += 8;
 	} while (--ulNb);
@@ -777,7 +777,7 @@ void SND_pc_fn_vMixMono16Step(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 				ulPos = pVoice->lInc - (ulPos - lEnd) + pVoice->ulLoop;
 				if (!pVoice->bResLoop)
 				{
-					SND_pc_fn_vStopVoice(pVoice);
+					fn_vStopVoice(pVoice);
 					return;
 				}
 			}
@@ -786,17 +786,17 @@ void SND_pc_fn_vMixMono16Step(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 		}
 		for (k = 0; k < 4; k++)
 		{
-			a_wL[k] = (short)(SND_pc_fn_wMulHigh(a_wS[k],wGainL) << 1);
-			a_wR[k] = (short)(SND_pc_fn_wMulHigh(a_wS[k],wGainR) << 1);
+			a_wL[k] = (short)(fn_wMulHigh(a_wS[k],wGainL) << 1);
+			a_wR[k] = (short)(fn_wMulHigh(a_wS[k],wGainR) << 1);
 		}
-		SND_pc_fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
+		fn_vPutFrames(pDst,a_wL,a_wR,bAdd);
 		pDst += 8;
 	} while (--ulNb);
 	pVoice->ulPos = ulPos;
 }
 
 /* the 4 reversed lanes of the Echo/EchoSide/Comb mixers: no end test while fetching */
-static void SND_pc_fn_vFetchReversed(SND_pc_tdstSampleVoice *pVoice,unsigned long *p_ulPos,short *pwD)
+static void fn_vFetchReversed(SND_pc_tdstSampleVoice *pVoice,unsigned long *p_ulPos,short *pwD)
 {
 	const short *pData = (const short *)pVoice->pvData;
 	long k;
@@ -809,23 +809,23 @@ static void SND_pc_fn_vFetchReversed(SND_pc_tdstSampleVoice *pVoice,unsigned lon
 
 /* their gains: lanes A (lPan) and B (0x80 - lPan) of 4 reversed samples, no << 1; frames 0-1 in pwLo,
  * frames 2-3 in pwHi */
-static void SND_pc_fn_vScaleReversed(SND_pc_tdstSampleVoice *pVoice,const short *pwD,short *pwLo,short *pwHi)
+static void fn_vScaleReversed(SND_pc_tdstSampleVoice *pVoice,const short *pwD,short *pwLo,short *pwHi)
 {
 	short wALo, wAHi, wBLo, wBHi, a_wA[4], a_wB[4];
 	long k;
 
-	SND_pc_fn_vSplitGain(SND_pc_fn_ulGain8(pVoice->lVol,pVoice->lPan),&wALo,&wAHi);
-	SND_pc_fn_vSplitGain(SND_pc_fn_ulGain8(pVoice->lVol,0x80 - pVoice->lPan),&wBLo,&wBHi);
+	fn_vSplitGain(fn_ulGain8(pVoice->lVol,pVoice->lPan),&wALo,&wAHi);
+	fn_vSplitGain(fn_ulGain8(pVoice->lVol,0x80 - pVoice->lPan),&wBLo,&wBHi);
 	for (k = 0; k < 4; k++)
 	{
-		a_wA[k] = SND_pc_fn_wMulHigh(pwD[k],(k & 1) ? wAHi : wALo);
-		a_wB[k] = SND_pc_fn_wMulHigh(pwD[k],(k & 1) ? wBHi : wBLo);
+		a_wA[k] = fn_wMulHigh(pwD[k],(k & 1) ? wAHi : wALo);
+		a_wB[k] = fn_wMulHigh(pwD[k],(k & 1) ? wBHi : wBLo);
 	}
 	pwLo[0] = a_wA[0]; pwLo[1] = a_wB[0]; pwLo[2] = a_wA[1]; pwLo[3] = a_wB[1];
 	pwHi[0] = a_wA[2]; pwHi[1] = a_wB[2]; pwHi[2] = a_wA[3]; pwHi[3] = a_wB[3];
 }
 
-static long SND_pc_fn_lEchoTap(long lIndex)
+static long fn_lEchoTap(long lIndex)
 {
 	return lIndex < 0x4000 ? lIndex + 0x4000 : lIndex - 0x4000;
 }
@@ -838,18 +838,18 @@ void SND_pc_fn_vMixMono16Echo(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 	short *pDst = (short *)pBuffer;
 
 	SND_pc_g_lEchoLoopCount = (long)((unsigned long)lLength >> 4);
-	lIndex = SND_pc_s_a_lVoiceEchoIndex[lSlot];
+	lIndex = gs_a_lVoiceEchoIndex[lSlot];
 	ulPos = pVoice->ulPos;
 	for (;;)
 	{
-		SND_pc_fn_vFetchReversed(pVoice,&ulPos,a_wD);
-		SND_pc_fn_vScaleReversed(pVoice,a_wD,a_wLo,a_wHi);
+		fn_vFetchReversed(pVoice,&ulPos,a_wD);
+		fn_vScaleReversed(pVoice,a_wD,a_wLo,a_wHi);
 		if ((long)ulPos >= (long)pVoice->ulEnd)
 		{
 			/* the block is not written, the output still advances */
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vStopVoice(pVoice);
 				break;
 			}
 			ulPos = pVoice->ulLoop;
@@ -857,16 +857,16 @@ void SND_pc_fn_vMixMono16Echo(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 		else
 		{
 			for (k = 0; k < 4; k++)
-				SND_pc_fn_vWrite(SND_pc_s_a_cVoiceEchoRing + lIndex + 2 * k,a_wLo[k]);
-			lTap = SND_pc_fn_lEchoTap(lIndex);
+				fn_vWrite(gs_a_cVoiceEchoRing + lIndex + 2 * k,a_wLo[k]);
+			lTap = fn_lEchoTap(lIndex);
 			lIndex += 8;
 			for (k = 0; k < 4; k++)
-				pDst[k] = SND_pc_fn_wAddSat(SND_pc_fn_wAddSat(a_wLo[k],SND_pc_fn_wRead(SND_pc_s_a_cVoiceEchoRing + lTap + 2 * k)),pDst[k]);
+				pDst[k] = fn_wAddSat(fn_wAddSat(a_wLo[k],fn_wRead(gs_a_cVoiceEchoRing + lTap + 2 * k)),pDst[k]);
 			for (k = 0; k < 4; k++)
-				SND_pc_fn_vWrite(SND_pc_s_a_cVoiceEchoRing + lIndex + 2 * k,a_wHi[k]);
-			lTap = SND_pc_fn_lEchoTap(lIndex);
+				fn_vWrite(gs_a_cVoiceEchoRing + lIndex + 2 * k,a_wHi[k]);
+			lTap = fn_lEchoTap(lIndex);
 			for (k = 0; k < 4; k++)
-				pDst[4 + k] = SND_pc_fn_wAddSat(SND_pc_fn_wAddSat(a_wHi[k],SND_pc_fn_wRead(SND_pc_s_a_cVoiceEchoRing + lTap + 2 * k)),pDst[4 + k]);
+				pDst[4 + k] = fn_wAddSat(fn_wAddSat(a_wHi[k],fn_wRead(gs_a_cVoiceEchoRing + lTap + 2 * k)),pDst[4 + k]);
 			lIndex += 8;
 			if (lIndex >= 0x8000)
 				lIndex = 0;
@@ -878,7 +878,7 @@ void SND_pc_fn_vMixMono16Echo(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 			break;
 		}
 	}
-	SND_pc_s_a_lVoiceEchoIndex[lSlot] = lIndex;
+	gs_a_lVoiceEchoIndex[lSlot] = lIndex;
 }
 
 void SND_pc_fn_vMixMono16EchoSide(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuffer,long lLength,long lSlot,long lUnused)
@@ -888,41 +888,41 @@ void SND_pc_fn_vMixMono16EchoSide(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 	long lIndex, lTap, k;
 	short wY;
 	/* output into the echo ring, from its start, not into pBuffer */
-	short *pDst = (short *)SND_pc_s_a_cEchoRing;
+	short *pDst = (short *)gs_a_cEchoRing;
 
 	SND_pc_g_lEchoLoopCount = (long)((unsigned long)lLength >> 4);
-	lIndex = SND_pc_s_a_lVoiceEchoSideIndex[lSlot];
+	lIndex = gs_a_lVoiceEchoSideIndex[lSlot];
 	/* the asm loads ulPos, then reuses the register for lSlot * 4: the fetch starts there */
 	ulPos = (unsigned long)lSlot << 2;
 	for (;;)
 	{
-		SND_pc_fn_vFetchReversed(pVoice,&ulPos,a_wD);
-		SND_pc_fn_vScaleReversed(pVoice,a_wD,a_wLo,a_wHi);
+		fn_vFetchReversed(pVoice,&ulPos,a_wD);
+		fn_vScaleReversed(pVoice,a_wD,a_wLo,a_wHi);
 		if ((long)ulPos >= (long)pVoice->ulEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vStopVoice(pVoice);
 				break;
 			}
 			ulPos = pVoice->ulLoop;
 		}
 		else
 		{
-			lTap = SND_pc_fn_lEchoTap(lIndex);
+			lTap = fn_lEchoTap(lIndex);
 			for (k = 0; k < 4; k++)
 			{
-				wY = SND_pc_fn_wAddSat(a_wLo[k],SND_pc_fn_wRead(SND_pc_s_a_cVoiceEchoRing + lTap + 2 * k));
-				SND_pc_fn_vWrite(SND_pc_s_a_cVoiceEchoRing + lIndex + 2 * k,(short)(wY >> 1));
-				pDst[k] = SND_pc_fn_wAddSat(wY,pDst[k]);
+				wY = fn_wAddSat(a_wLo[k],fn_wRead(gs_a_cVoiceEchoRing + lTap + 2 * k));
+				fn_vWrite(gs_a_cVoiceEchoRing + lIndex + 2 * k,(short)(wY >> 1));
+				pDst[k] = fn_wAddSat(wY,pDst[k]);
 			}
 			lIndex += 8;
-			lTap = SND_pc_fn_lEchoTap(lIndex);
+			lTap = fn_lEchoTap(lIndex);
 			for (k = 0; k < 4; k++)
 			{
-				wY = SND_pc_fn_wAddSat(a_wHi[k],SND_pc_fn_wRead(SND_pc_s_a_cVoiceEchoRing + lTap + 2 * k));
-				SND_pc_fn_vWrite(SND_pc_s_a_cVoiceEchoRing + lIndex + 2 * k,(short)(wY >> 1));
-				pDst[4 + k] = SND_pc_fn_wAddSat(wY,pDst[4 + k]);
+				wY = fn_wAddSat(a_wHi[k],fn_wRead(gs_a_cVoiceEchoRing + lTap + 2 * k));
+				fn_vWrite(gs_a_cVoiceEchoRing + lIndex + 2 * k,(short)(wY >> 1));
+				pDst[4 + k] = fn_wAddSat(wY,pDst[4 + k]);
 			}
 			lIndex += 8;
 			if (lIndex >= 0x8000)
@@ -935,13 +935,13 @@ void SND_pc_fn_vMixMono16EchoSide(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 			break;
 		}
 	}
-	SND_pc_s_a_lVoiceEchoSideIndex[lSlot] = lIndex;
+	gs_a_lVoiceEchoSideIndex[lSlot] = lIndex;
 }
 
 /* comb ring value: (y/2 + y) / 2, saturated */
-static short SND_pc_fn_wCombFeed(short wY)
+static short fn_wCombFeed(short wY)
 {
-	return (short)(SND_pc_fn_wAddSat(wY >> 1,wY) >> 1);
+	return (short)(fn_wAddSat(wY >> 1,wY) >> 1);
 }
 
 void SND_pc_fn_vMixMono16Comb(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuffer,long lLength,long lSlot,long lUnused)
@@ -957,17 +957,17 @@ void SND_pc_fn_vMixMono16Comb(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 	 * voices mixed so far: past slot 3 the asm reads beyond its 4-entry table; here the delay is 0
 	 * (DEVIATIONS) */
 	ulPos = (unsigned long)lSlot << 2;
-	lIndex = (lSlot >= 0 && lSlot < 4) ? SND_pc_s_a_lVoiceCombDelay[lSlot] : 0;
+	lIndex = (lSlot >= 0 && lSlot < 4) ? gs_a_lVoiceCombDelay[lSlot] : 0;
 	SND_pc_g_lSweepDelay = lIndex;
 	for (;;)
 	{
-		SND_pc_fn_vFetchReversed(pVoice,&ulPos,a_wD);
-		SND_pc_fn_vScaleReversed(pVoice,a_wD,a_wLo,a_wHi);
+		fn_vFetchReversed(pVoice,&ulPos,a_wD);
+		fn_vScaleReversed(pVoice,a_wD,a_wLo,a_wHi);
 		if ((long)ulPos >= (long)pVoice->ulEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vStopVoice(pVoice);
 				break;
 			}
 			ulPos = pVoice->ulLoop;
@@ -977,9 +977,9 @@ void SND_pc_fn_vMixMono16Comb(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 			lTap = lIndex < SND_pc_g_lSweepDelay ? lIndex + 0x8000 - SND_pc_g_lSweepDelay : lIndex - SND_pc_g_lSweepDelay;
 			for (k = 0; k < 4; k++)
 			{
-				a_wLo[k] = SND_pc_fn_wSubSat(a_wLo[k],SND_pc_fn_wRead(SND_pc_s_a_cVoiceCombRing + lTap + 2 * k));
-				SND_pc_fn_vWrite(SND_pc_s_a_cVoiceCombRing + lIndex + 2 * k,SND_pc_fn_wCombFeed(a_wLo[k]));
-				pDst[k] = SND_pc_fn_wAddSat(a_wLo[k],pDst[k]);
+				a_wLo[k] = fn_wSubSat(a_wLo[k],fn_wRead(gs_a_cVoiceCombRing + lTap + 2 * k));
+				fn_vWrite(gs_a_cVoiceCombRing + lIndex + 2 * k,fn_wCombFeed(a_wLo[k]));
+				pDst[k] = fn_wAddSat(a_wLo[k],pDst[k]);
 			}
 			lIndex += 8;
 			/* the asm subtracts the second qword's delayed value only when the index is below the delay
@@ -988,15 +988,15 @@ void SND_pc_fn_vMixMono16Comb(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 			{
 				lTap = lIndex + 0x8000 - SND_pc_g_lSweepDelay;
 				for (k = 0; k < 4; k++)
-					a_wHi[k] = SND_pc_fn_wSubSat(a_wHi[k],SND_pc_fn_wRead(SND_pc_s_a_cVoiceCombRing + lTap + 2 * k));
+					a_wHi[k] = fn_wSubSat(a_wHi[k],fn_wRead(gs_a_cVoiceCombRing + lTap + 2 * k));
 			}
 			for (k = 0; k < 4; k++)
 			{
-				SND_pc_fn_vWrite(SND_pc_s_a_cVoiceCombRing + lIndex + 2 * k,SND_pc_fn_wCombFeed(a_wHi[k]));
-				pDst[4 + k] = SND_pc_fn_wAddSat(a_wHi[k],pDst[4 + k]);
+				fn_vWrite(gs_a_cVoiceCombRing + lIndex + 2 * k,fn_wCombFeed(a_wHi[k]));
+				pDst[4 + k] = fn_wAddSat(a_wHi[k],pDst[4 + k]);
 			}
 			lIndex += 8;
-			SND_pc_fn_vSweepStep();
+			fn_vSweepStep();
 			if (lIndex >= 0x8000)
 				lIndex = 0;
 		}
@@ -1008,19 +1008,19 @@ void SND_pc_fn_vMixMono16Comb(struct _SND_pc_tdstSampleVoice *pVoice,char *pBuff
 		}
 	}
 	/* index and delay go back to slot 0 only */
-	SND_pc_s_a_lVoiceCombIndex[0] = lIndex;
-	SND_pc_s_a_lVoiceCombDelay[0] = SND_pc_g_lSweepDelay;
+	gs_a_lVoiceCombIndex[0] = lIndex;
+	gs_a_lVoiceCombDelay[0] = SND_pc_g_lSweepDelay;
 }
 
 /*---- stereo 16-bit voices (frames of two words; no pan) */
-static void SND_pc_fn_vScaleFrames(const short *pwS,short wGain,short *pwOut)
+static void fn_vScaleFrames(const short *pwS,short wGain,short *pwOut)
 {
 	long k;
 	for (k = 0; k < 4; k++)
-		pwOut[k] = SND_pc_fn_wMulHigh(pwS[k],wGain);
+		pwOut[k] = fn_wMulHigh(pwS[k],wGain);
 }
 
-static void SND_pc_fn_vReadFrames(const short *pData,long lFrame,long lNbFrames,short *pwS)
+static void fn_vReadFrames(const short *pData,long lFrame,long lNbFrames,short *pwS)
 {
 	memcpy(pwS,pData + 2 * lFrame,lNbFrames * 2 * sizeof(short));
 }
@@ -1041,39 +1041,39 @@ void SND_pc_fn_vMixStereo16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 
 	do
 	{
-		SND_pc_fn_vReadFrames(pData,lPos,2,a_wS1);
+		fn_vReadFrames(pData,lPos,2,a_wS1);
 		lPos += 2;
 		if (lPos >= lEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
 				/* end: stale second qword, first one at half gain */
-				SND_pc_fn_vScaleFrames(a_wS1,wGain,a_wOut1);
-				SND_pc_fn_vPut4(pDst,a_wOut1,bAdd);
-				SND_pc_fn_vPut4(pDst + 4,a_wOut2,bAdd);
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vScaleFrames(a_wS1,wGain,a_wOut1);
+				fn_vPut4(pDst,a_wOut1,bAdd);
+				fn_vPut4(pDst + 4,a_wOut2,bAdd);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
 		}
-		SND_pc_fn_vReadFrames(pData,lPos,2,a_wS2);
+		fn_vReadFrames(pData,lPos,2,a_wS2);
 		lPos += 2;
 		if (lPos >= lEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
 				/* end: both qwords at half gain */
-				SND_pc_fn_vScaleFrames(a_wS1,wGain,a_wOut1);
-				SND_pc_fn_vScaleFrames(a_wS2,wGain,a_wOut2);
-				SND_pc_fn_vPut4(pDst,a_wOut1,bAdd);
-				SND_pc_fn_vPut4(pDst + 4,a_wOut2,bAdd);
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vScaleFrames(a_wS1,wGain,a_wOut1);
+				fn_vScaleFrames(a_wS2,wGain,a_wOut2);
+				fn_vPut4(pDst,a_wOut1,bAdd);
+				fn_vPut4(pDst + 4,a_wOut2,bAdd);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
 		}
-		SND_pc_fn_vScaleFrames(a_wS1,wGain,a_wOut1);
-		SND_pc_fn_vScaleFrames(a_wS2,wGain,a_wOut2);
+		fn_vScaleFrames(a_wS1,wGain,a_wOut1);
+		fn_vScaleFrames(a_wS2,wGain,a_wOut2);
 		/* psllq: the qword shifts left by one, each lane takes the top bit of the lane below */
 		for (k = 3; k >= 0; k--)
 		{
@@ -1082,8 +1082,8 @@ void SND_pc_fn_vMixStereo16Native(struct _SND_pc_tdstSampleVoice *pVoice,char *p
 			lShifted = ((unsigned short)a_wOut2[k] << 1) | (k ? ((unsigned short)a_wOut2[k - 1] >> 15) : 0);
 			a_wOut2[k] = SND_pc_M_wLow(lShifted);
 		}
-		SND_pc_fn_vPut4(pDst,a_wOut1,bAdd);
-		SND_pc_fn_vPut4(pDst + 4,a_wOut2,bAdd);
+		fn_vPut4(pDst,a_wOut1,bAdd);
+		fn_vPut4(pDst + 4,a_wOut2,bAdd);
 		/* the register holds what was stored */
 		memcpy(a_wOut2,pDst + 4,sizeof(a_wOut2));
 		pDst += 8;
@@ -1104,53 +1104,53 @@ void SND_pc_fn_vMixStereo16HalfRate(struct _SND_pc_tdstSampleVoice *pVoice,char 
 	do
 	{
 		/* frames A, B at the position; C, D one frame on (C = B unless it wrapped) */
-		SND_pc_fn_vReadFrames(pData,lPos,2,a_wAB);
+		fn_vReadFrames(pData,lPos,2,a_wAB);
 		lPos += 1;
 		if (lPos >= lEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
 				/* end: A at gain, then B, B unscaled */
-				a_wOut1[0] = a_wOut1[2] = SND_pc_fn_wMulHigh(a_wAB[0],wGain);
-				a_wOut1[1] = a_wOut1[3] = SND_pc_fn_wMulHigh(a_wAB[1],wGain);
+				a_wOut1[0] = a_wOut1[2] = fn_wMulHigh(a_wAB[0],wGain);
+				a_wOut1[1] = a_wOut1[3] = fn_wMulHigh(a_wAB[1],wGain);
 				a_wOut2[0] = a_wOut2[2] = a_wAB[2];
 				a_wOut2[1] = a_wOut2[3] = a_wAB[3];
-				SND_pc_fn_vPut4(pDst,a_wOut1,bAdd);
-				SND_pc_fn_vPut4(pDst + 4,a_wOut2,bAdd);
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vPut4(pDst,a_wOut1,bAdd);
+				fn_vPut4(pDst + 4,a_wOut2,bAdd);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
 		}
-		SND_pc_fn_vReadFrames(pData,lPos,2,a_wCD);
+		fn_vReadFrames(pData,lPos,2,a_wCD);
 		lPos += 1;
 		if (lPos >= lEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
 				/* end: A, then B at gain */
-				a_wOut1[0] = a_wOut1[2] = SND_pc_fn_wMulHigh(a_wAB[0],wGain);
-				a_wOut1[1] = a_wOut1[3] = SND_pc_fn_wMulHigh(a_wAB[1],wGain);
-				a_wOut2[0] = a_wOut2[2] = SND_pc_fn_wMulHigh(a_wAB[2],wGain);
-				a_wOut2[1] = a_wOut2[3] = SND_pc_fn_wMulHigh(a_wAB[3],wGain);
-				SND_pc_fn_vPut4(pDst,a_wOut1,bAdd);
-				SND_pc_fn_vPut4(pDst + 4,a_wOut2,bAdd);
-				SND_pc_fn_vStopVoice(pVoice);
+				a_wOut1[0] = a_wOut1[2] = fn_wMulHigh(a_wAB[0],wGain);
+				a_wOut1[1] = a_wOut1[3] = fn_wMulHigh(a_wAB[1],wGain);
+				a_wOut2[0] = a_wOut2[2] = fn_wMulHigh(a_wAB[2],wGain);
+				a_wOut2[1] = a_wOut2[3] = fn_wMulHigh(a_wAB[3],wGain);
+				fn_vPut4(pDst,a_wOut1,bAdd);
+				fn_vPut4(pDst + 4,a_wOut2,bAdd);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
 		}
 		/* frames A, A+C, C, B+D (pair sums times the gain, >> 16) */
-		a_wOut1[0] = SND_pc_fn_wPairGain(a_wAB[0],a_wAB[0],wGain);
-		a_wOut1[1] = SND_pc_fn_wPairGain(a_wAB[1],a_wAB[1],wGain);
-		a_wOut1[2] = SND_pc_fn_wPairGain(a_wAB[0],a_wCD[0],wGain);
-		a_wOut1[3] = SND_pc_fn_wPairGain(a_wAB[1],a_wCD[1],wGain);
-		a_wOut2[0] = SND_pc_fn_wPairGain(a_wCD[0],a_wCD[0],wGain);
-		a_wOut2[1] = SND_pc_fn_wPairGain(a_wCD[1],a_wCD[1],wGain);
-		a_wOut2[2] = SND_pc_fn_wPairGain(a_wAB[2],a_wCD[2],wGain);
-		a_wOut2[3] = SND_pc_fn_wPairGain(a_wAB[3],a_wCD[3],wGain);
-		SND_pc_fn_vPut4(pDst,a_wOut1,bAdd);
-		SND_pc_fn_vPut4(pDst + 4,a_wOut2,bAdd);
+		a_wOut1[0] = fn_wPairGain(a_wAB[0],a_wAB[0],wGain);
+		a_wOut1[1] = fn_wPairGain(a_wAB[1],a_wAB[1],wGain);
+		a_wOut1[2] = fn_wPairGain(a_wAB[0],a_wCD[0],wGain);
+		a_wOut1[3] = fn_wPairGain(a_wAB[1],a_wCD[1],wGain);
+		a_wOut2[0] = fn_wPairGain(a_wCD[0],a_wCD[0],wGain);
+		a_wOut2[1] = fn_wPairGain(a_wCD[1],a_wCD[1],wGain);
+		a_wOut2[2] = fn_wPairGain(a_wAB[2],a_wCD[2],wGain);
+		a_wOut2[3] = fn_wPairGain(a_wAB[3],a_wCD[3],wGain);
+		fn_vPut4(pDst,a_wOut1,bAdd);
+		fn_vPut4(pDst + 4,a_wOut2,bAdd);
 		pDst += 8;
 	} while (--ulNb);
 	pVoice->ulPos = (unsigned long)lPos << 8;
@@ -1168,34 +1168,34 @@ void SND_pc_fn_vMixStereo16DoubleRate(struct _SND_pc_tdstSampleVoice *pVoice,cha
 
 	do
 	{
-		SND_pc_fn_vReadFrames(pData,lPos,2,a_wAB);
+		fn_vReadFrames(pData,lPos,2,a_wAB);
 		lPos += 2;
 		if (lPos >= lEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);	/* the block is not written */
+				fn_vStopVoice(pVoice);	/* the block is not written */
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
 		}
-		SND_pc_fn_vReadFrames(pData,lPos,2,a_wCD);
+		fn_vReadFrames(pData,lPos,2,a_wCD);
 		lPos += 2;
 		if (lPos >= lEnd)
 		{
 			if (!pVoice->bResLoop)
 			{
-				SND_pc_fn_vStopVoice(pVoice);
+				fn_vStopVoice(pVoice);
 				return;
 			}
 			lPos = (long)((pVoice->ulLoop & 0xFFFFFFFFUL) >> 8);
 		}
 		/* the asm's lane pairing: L = A.R + B.L, R = A.R + B.R (C, D alike) */
-		a_wOut[0] = SND_pc_fn_wPairGain(a_wAB[1],a_wAB[2],wGain);
-		a_wOut[1] = SND_pc_fn_wPairGain(a_wAB[1],a_wAB[3],wGain);
-		a_wOut[2] = SND_pc_fn_wPairGain(a_wCD[1],a_wCD[2],wGain);
-		a_wOut[3] = SND_pc_fn_wPairGain(a_wCD[1],a_wCD[3],wGain);
-		SND_pc_fn_vPut4(pDst,a_wOut,bAdd);
+		a_wOut[0] = fn_wPairGain(a_wAB[1],a_wAB[2],wGain);
+		a_wOut[1] = fn_wPairGain(a_wAB[1],a_wAB[3],wGain);
+		a_wOut[2] = fn_wPairGain(a_wCD[1],a_wCD[2],wGain);
+		a_wOut[3] = fn_wPairGain(a_wCD[1],a_wCD[3],wGain);
+		fn_vPut4(pDst,a_wOut,bAdd);
 		pDst += 4;
 	} while (--ulNb);
 	pVoice->ulPos = (unsigned long)lPos << 8;
@@ -1222,18 +1222,18 @@ void SND_pc_fn_vMixStereo16Step(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 				ulPos -= lEnd;
 				if (!pVoice->bResLoop)
 				{
-					SND_pc_fn_vStopVoice(pVoice);	/* the block is not written */
+					fn_vStopVoice(pVoice);	/* the block is not written */
 					return;
 				}
 				ulPos += pVoice->ulLoop;
 			}
-			SND_pc_fn_vReadFrames(pData,(long)((ulPos & 0xFFFFFFFFUL) >> 8),1,a_wS + 2 * k);
+			fn_vReadFrames(pData,(long)((ulPos & 0xFFFFFFFFUL) >> 8),1,a_wS + 2 * k);
 			ulPos += pVoice->lInc;
 		}
 		for (k = 0; k < 8; k++)
-			a_wOut[k] = (short)(SND_pc_fn_wMulHigh(a_wS[k],wGain) << 1);
-		SND_pc_fn_vPut4(pDst,a_wOut,bAdd);
-		SND_pc_fn_vPut4(pDst + 4,a_wOut + 4,bAdd);
+			a_wOut[k] = (short)(fn_wMulHigh(a_wS[k],wGain) << 1);
+		fn_vPut4(pDst,a_wOut,bAdd);
+		fn_vPut4(pDst + 4,a_wOut + 4,bAdd);
 		pDst += 8;
 	} while (--ulNb);
 	pVoice->ulPos = ulPos;

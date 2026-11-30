@@ -51,19 +51,19 @@ long	SND_pc_a_lStepTableADPCM[89] =
 #define SND_pc_M_wLow16(ul)		((short)(unsigned short)((unsigned long)(ul) & 0xFFFF))
 
 /* a 32-bit register value as a signed long */
-static long SND_pc_fn_lSigned32ADPCM(unsigned long ulValue)
+static long fn_lSigned32ADPCM(unsigned long ulValue)
 {
 	ulValue = SND_pc_M_ulLow32(ulValue);
 	return (ulValue & 0x80000000UL) ? -(long)(0xFFFFFFFFUL - ulValue) - 1 : (long)ulValue;
 }
 
-static short SND_pc_fn_wSat16ADPCM(long lValue)	/* packssdw / paddsw */
+static short fn_wSat16ADPCM(long lValue)	/* packssdw / paddsw */
 {
 	return (short)(lValue > 32767 ? 32767 : (lValue < -32768 ? -32768 : lValue));
 }
 
 /* high dword of a 32 x 32 bit unsigned product (mul) */
-static unsigned long SND_pc_fn_ulMulHigh32ADPCM(unsigned long ulA,unsigned long ulB)
+static unsigned long fn_ulMulHigh32ADPCM(unsigned long ulA,unsigned long ulB)
 {
 	unsigned long ulALo = ulA & 0xFFFF, ulAHi = (ulA >> 16) & 0xFFFF;
 	unsigned long ulBLo = ulB & 0xFFFF, ulBHi = (ulB >> 16) & 0xFFFF;
@@ -78,14 +78,14 @@ typedef struct SND_pc_tdstQwordADPCM_
 	unsigned long	ulHi;
 } SND_pc_tdstQwordADPCM;
 
-static SND_pc_tdstQwordADPCM SND_pc_fn_stShiftQwordADPCM(SND_pc_tdstQwordADPCM stQ,long lBits)
+static SND_pc_tdstQwordADPCM fn_stShiftQwordADPCM(SND_pc_tdstQwordADPCM stQ,long lBits)
 {
 	stQ.ulLo = SND_pc_M_ulLow32((stQ.ulLo >> lBits) | (stQ.ulHi << (32 - lBits)));
 	stQ.ulHi >>= lBits;
 	return stQ;
 }
 
-static SND_pc_tdstQwordADPCM SND_pc_fn_stShiftDwordsADPCM(SND_pc_tdstQwordADPCM stQ,long lBits)
+static SND_pc_tdstQwordADPCM fn_stShiftDwordsADPCM(SND_pc_tdstQwordADPCM stQ,long lBits)
 {
 	stQ.ulLo >>= lBits;
 	stQ.ulHi >>= lBits;
@@ -93,7 +93,7 @@ static SND_pc_tdstQwordADPCM SND_pc_fn_stShiftDwordsADPCM(SND_pc_tdstQwordADPCM 
 }
 
 /* the source dword at a 4-aligned pointer, little-endian as the data */
-static unsigned long SND_pc_fn_ulReadDwordADPCM(const unsigned char *p_ucSrc)
+static unsigned long fn_ulReadDwordADPCM(const unsigned char *p_ucSrc)
 {
 	return (unsigned long)p_ucSrc[0] | ((unsigned long)p_ucSrc[1] << 8) | ((unsigned long)p_ucSrc[2] << 16)
 		| ((unsigned long)p_ucSrc[3] << 24);
@@ -101,24 +101,24 @@ static unsigned long SND_pc_fn_ulReadDwordADPCM(const unsigned char *p_ucSrc)
 
 /*---- decoders */
 /* new step index word: idx + delta, then clamped through the asm's biases (0..88 for the index word) */
-static short SND_pc_fn_wClampIndexADPCM(short wIndex,short wDelta,short wMaxBias)
+static short fn_wClampIndexADPCM(short wIndex,short wDelta,short wMaxBias)
 {
-	short w = SND_pc_fn_wSat16ADPCM((long)wIndex + wDelta);
-	w = SND_pc_fn_wSat16ADPCM((long)SND_pc_fn_wSat16ADPCM((long)w + wMaxBias) - wMaxBias);
-	return SND_pc_fn_wSat16ADPCM((long)SND_pc_fn_wSat16ADPCM((long)w - 32768) + 32768);
+	short w = fn_wSat16ADPCM((long)wIndex + wDelta);
+	w = fn_wSat16ADPCM((long)fn_wSat16ADPCM((long)w + wMaxBias) - wMaxBias);
+	return fn_wSat16ADPCM((long)fn_wSat16ADPCM((long)w - 32768) + 32768);
 }
 
-static unsigned long SND_pc_fn_ulNextIndexADPCM(unsigned long ulIndex,long lTableValue)
+static unsigned long fn_ulNextIndexADPCM(unsigned long ulIndex,long lTableValue)
 {
 	unsigned long ulDelta = (unsigned long)lTableValue;
-	unsigned short uwLo = (unsigned short)SND_pc_fn_wClampIndexADPCM(SND_pc_M_wLow16(ulIndex),SND_pc_M_wLow16(ulDelta),0x7FA7);
-	unsigned short uwHi = (unsigned short)SND_pc_fn_wClampIndexADPCM(SND_pc_M_wLow16(ulIndex >> 16),SND_pc_M_wLow16(ulDelta >> 16),0x7FFF);
+	unsigned short uwLo = (unsigned short)fn_wClampIndexADPCM(SND_pc_M_wLow16(ulIndex),SND_pc_M_wLow16(ulDelta),0x7FA7);
+	unsigned short uwHi = (unsigned short)fn_wClampIndexADPCM(SND_pc_M_wLow16(ulIndex >> 16),SND_pc_M_wLow16(ulDelta >> 16),0x7FFF);
 	return ((unsigned long)uwHi << 16) | uwLo;
 }
 
 /* the nibble's magnitude lanes (pand, pcmpgtw, por 1): lane 0 always, lanes 1 and 3 test bits 0 and 2 of
  * the register's high dword, lane 2 bit 1 of its low dword */
-static void SND_pc_fn_vMagnitudeLanesADPCM(SND_pc_tdstQwordADPCM stNibble,short *pwLanes)
+static void fn_vMagnitudeLanesADPCM(SND_pc_tdstQwordADPCM stNibble,short *pwLanes)
 {
 	unsigned long ulA = stNibble.ulLo & 7, ulB = stNibble.ulHi & 7;
 	pwLanes[0] = 1;
@@ -128,13 +128,13 @@ static void SND_pc_fn_vMagnitudeLanesADPCM(SND_pc_tdstQwordADPCM stNibble,short 
 }
 
 /* pmaddwd of the 4 step parts with the lanes, both dwords summed */
-static long SND_pc_fn_lDiffADPCM(const short *pwParts,const short *pwLanes)
+static long fn_lDiffADPCM(const short *pwParts,const short *pwLanes)
 {
 	unsigned long ulSum = 0;
 	long k;
 	for (k = 0; k < 4; k++)
 		ulSum += (unsigned long)((long)pwParts[k] * pwLanes[k]);
-	return SND_pc_fn_lSigned32ADPCM(ulSum);
+	return fn_lSigned32ADPCM(ulSum);
 }
 
 void SND_pc_fn_vDecodeMonoADPCM(unsigned long ulNbSamples,char **pp_cSrc,long **pp_lDest,SND_pc_tdstDecoderStateADPCM *p_stState)
@@ -167,54 +167,54 @@ void SND_pc_fn_vDecodeMonoADPCM(unsigned long ulNbSamples,char **pp_cSrc,long **
 			/* a new byte, high nibble first: a new dword at a 4-aligned pointer, else the next byte */
 			p_stState->a7_l[0]++;
 			if (((size_t)p_ucSrc & 3) == 0)
-				stSrc.ulLo = stSrc.ulHi = SND_pc_fn_ulReadDwordADPCM(p_ucSrc);
+				stSrc.ulLo = stSrc.ulHi = fn_ulReadDwordADPCM(p_ucSrc);
 			else
-				stSrc = SND_pc_fn_stShiftQwordADPCM(stSrc,8);
-			stNibble = SND_pc_fn_stShiftQwordADPCM(stSrc,4);
+				stSrc = fn_stShiftQwordADPCM(stSrc,8);
+			stNibble = fn_stShiftQwordADPCM(stSrc,4);
 			p_ucSrc++;
 		}
 		ulNibble = stNibble.ulLo & 0xF;
-		ulIndex = SND_pc_fn_ulNextIndexADPCM(ulIndex,SND_pc_a_lIndexTableADPCM[ulNibble]);
+		ulIndex = fn_ulNextIndexADPCM(ulIndex,SND_pc_a_lIndexTableADPCM[ulNibble]);
 		/* step * 1, 2, 4, 8 >> 3 from pmulhw and pmullw: floor(step * k / 8) */
 		for (k = 0; k < 4; k++)
 		{
 			lProduct = (long)wStep << k;
 			a_wParts[k] = SND_pc_M_wLow16(((unsigned long)(lProduct >> 16) << 13) + (((unsigned long)lProduct & 0xFFFF) >> 3));
 		}
-		SND_pc_fn_vMagnitudeLanesADPCM(stNibble,a_wLanes);
+		fn_vMagnitudeLanesADPCM(stNibble,a_wLanes);
 		if (ulNibble & 8)
-			lPred = SND_pc_fn_lSigned32ADPCM((unsigned long)lPred - (unsigned long)SND_pc_fn_lDiffADPCM(a_wParts,a_wLanes));
+			lPred = fn_lSigned32ADPCM((unsigned long)lPred - (unsigned long)fn_lDiffADPCM(a_wParts,a_wLanes));
 		else
-			lPred = SND_pc_fn_lSigned32ADPCM((unsigned long)lPred + (unsigned long)SND_pc_fn_lDiffADPCM(a_wParts,a_wLanes));
-		lPred = SND_pc_fn_wSat16ADPCM(lPred);
+			lPred = fn_lSigned32ADPCM((unsigned long)lPred + (unsigned long)fn_lDiffADPCM(a_wParts,a_wLanes));
+		lPred = fn_wSat16ADPCM(lPred);
 		*p_lDest++ = lPred;
 		wStep = SND_pc_M_wLow16(SND_pc_a_lStepTableADPCM[ulIndex]);
 	} while (--ulNbSamples);
 	p_stState->a7_l[1] = lPred;
-	p_stState->a7_l[3] = SND_pc_fn_lSigned32ADPCM(stSrc.ulLo);
-	p_stState->a7_l[2] = SND_pc_fn_lSigned32ADPCM(ulIndex);
+	p_stState->a7_l[3] = fn_lSigned32ADPCM(stSrc.ulLo);
+	p_stState->a7_l[2] = fn_lSigned32ADPCM(ulIndex);
 	*pp_cSrc = (char *)p_ucSrc;
 	*pp_lDest = p_lDest;
 }
 
 /* one channel of a stereo frame */
-static long SND_pc_fn_lDecodeChannelADPCM(SND_pc_tdstQwordADPCM stNibble,unsigned long *p_ulIndex,long lPred,long lStepEntry)
+static long fn_lDecodeChannelADPCM(SND_pc_tdstQwordADPCM stNibble,unsigned long *p_ulIndex,long lPred,long lStepEntry)
 {
 	unsigned long ulNibble = stNibble.ulLo & 0xF;
 	unsigned short uwStep8 = (unsigned short)(SND_pc_M_wLow16(lStepEntry)) >> 3;	/* psrlw 3: low 3 bits lost */
 	short a_wParts[4], a_wLanes[4];
 	long k, lDiff;
 
-	*p_ulIndex = SND_pc_fn_ulNextIndexADPCM(*p_ulIndex,SND_pc_a_lIndexTableADPCM[ulNibble]);
+	*p_ulIndex = fn_ulNextIndexADPCM(*p_ulIndex,SND_pc_a_lIndexTableADPCM[ulNibble]);
 	for (k = 0; k < 4; k++)
 		a_wParts[k] = SND_pc_M_wLow16((unsigned long)uwStep8 << k);	/* pmullw by 1, 2, 4, 8 */
-	SND_pc_fn_vMagnitudeLanesADPCM(stNibble,a_wLanes);
-	lDiff = SND_pc_fn_lDiffADPCM(a_wParts,a_wLanes);
+	fn_vMagnitudeLanesADPCM(stNibble,a_wLanes);
+	lDiff = fn_lDiffADPCM(a_wParts,a_wLanes);
 	if (ulNibble & 8)
-		lPred = SND_pc_fn_lSigned32ADPCM((unsigned long)lPred - (unsigned long)lDiff);
+		lPred = fn_lSigned32ADPCM((unsigned long)lPred - (unsigned long)lDiff);
 	else
-		lPred = SND_pc_fn_lSigned32ADPCM((unsigned long)lPred + (unsigned long)lDiff);
-	return SND_pc_fn_wSat16ADPCM(lPred);
+		lPred = fn_lSigned32ADPCM((unsigned long)lPred + (unsigned long)lDiff);
+	return fn_wSat16ADPCM(lPred);
 }
 
 void SND_pc_fn_vDecodeStereoADPCM(unsigned long ulNbSamples,char **pp_cSrc,long **pp_lDest,SND_pc_tdstDecoderStateADPCM *p_stState)
@@ -238,7 +238,7 @@ void SND_pc_fn_vDecodeStereoADPCM(unsigned long ulNbSamples,char **pp_cSrc,long 
 	{
 		/* left = first byte of the pair, right = second; high nibbles one frame, low nibbles the next */
 		stLeft = stSrc;
-		stRight = SND_pc_fn_stShiftDwordsADPCM(stSrc,8);
+		stRight = fn_stShiftDwordsADPCM(stSrc,8);
 		if (p_stState->a7_l[0])
 			p_stState->a7_l[0] = 0;
 		else
@@ -246,55 +246,55 @@ void SND_pc_fn_vDecodeStereoADPCM(unsigned long ulNbSamples,char **pp_cSrc,long 
 			p_stState->a7_l[0] = 1;
 			if (((size_t)p_ucSrc & 3) == 0)
 			{
-				stSrc.ulLo = stSrc.ulHi = SND_pc_fn_ulReadDwordADPCM(p_ucSrc);
+				stSrc.ulLo = stSrc.ulHi = fn_ulReadDwordADPCM(p_ucSrc);
 				stLeft = stSrc;
-				stRight = SND_pc_fn_stShiftQwordADPCM(stSrc,8);
+				stRight = fn_stShiftQwordADPCM(stSrc,8);
 			}
 			else
 			{
-				stSrc = SND_pc_fn_stShiftQwordADPCM(stSrc,16);
-				stLeft = SND_pc_fn_stShiftQwordADPCM(stLeft,16);
-				stRight = SND_pc_fn_stShiftQwordADPCM(stRight,16);
+				stSrc = fn_stShiftQwordADPCM(stSrc,16);
+				stLeft = fn_stShiftQwordADPCM(stLeft,16);
+				stRight = fn_stShiftQwordADPCM(stRight,16);
 			}
-			stLeft = SND_pc_fn_stShiftQwordADPCM(stLeft,4);
-			stRight = SND_pc_fn_stShiftQwordADPCM(stRight,4);
+			stLeft = fn_stShiftQwordADPCM(stLeft,4);
+			stRight = fn_stShiftQwordADPCM(stRight,4);
 			p_ucSrc += 2;
 		}
-		p_stState->a7_l[4] = SND_pc_fn_lDecodeChannelADPCM(stLeft,&ulIndexL,p_stState->a7_l[4],lStepL);
-		p_stState->a7_l[1] = SND_pc_fn_lDecodeChannelADPCM(stRight,&ulIndexR,p_stState->a7_l[1],lStepR);
+		p_stState->a7_l[4] = fn_lDecodeChannelADPCM(stLeft,&ulIndexL,p_stState->a7_l[4],lStepL);
+		p_stState->a7_l[1] = fn_lDecodeChannelADPCM(stRight,&ulIndexR,p_stState->a7_l[1],lStepR);
 		*p_lDest++ = p_stState->a7_l[4];
 		*p_lDest++ = p_stState->a7_l[1];
 		lStepL = SND_pc_a_lStepTableADPCM[ulIndexL];
 		lStepR = SND_pc_a_lStepTableADPCM[ulIndexR];
 	} while (--ulNbSamples);
-	p_stState->a7_l[5] = SND_pc_fn_lSigned32ADPCM(ulIndexL);
-	p_stState->a7_l[2] = SND_pc_fn_lSigned32ADPCM(ulIndexR);
-	p_stState->a7_l[6] = SND_pc_fn_lSigned32ADPCM(stSrc.ulLo);
-	p_stState->a7_l[3] = SND_pc_fn_lSigned32ADPCM(stSrc.ulLo >> 8);
+	p_stState->a7_l[5] = fn_lSigned32ADPCM(ulIndexL);
+	p_stState->a7_l[2] = fn_lSigned32ADPCM(ulIndexR);
+	p_stState->a7_l[6] = fn_lSigned32ADPCM(stSrc.ulLo);
+	p_stState->a7_l[3] = fn_lSigned32ADPCM(stSrc.ulLo >> 8);
 	*pp_cSrc = (char *)p_ucSrc;
 	*pp_lDest = p_lDest;
 }
 
 /*---- mixer */
 /* the MMX lane: sat16(sat16(mix) + ((sample * gain word) >> 16 << 1)), stored sign-extended */
-static long SND_pc_fn_lMixLaneADPCM(long lMix,short wSample,short wGain)
+static long fn_lMixLaneADPCM(long lMix,short wSample,short wGain)
 {
 	short wScaled = SND_pc_M_wLow16((unsigned long)(((long)wSample * wGain) >> 16) << 1);
-	return SND_pc_fn_wSat16ADPCM((long)SND_pc_fn_wSat16ADPCM(lMix) + wScaled);
+	return fn_wSat16ADPCM((long)fn_wSat16ADPCM(lMix) + wScaled);
 }
 
 /* the gain word of the MMX parts: psllw 1 on both words of the gain, then packssdw */
-static short SND_pc_fn_wGainWordADPCM(unsigned long ulGain)
+static short fn_wGainWordADPCM(unsigned long ulGain)
 {
 	unsigned long ulDword = ((((ulGain >> 16) << 1) & 0xFFFF) << 16) | ((ulGain << 1) & 0xFFFF);
-	return SND_pc_fn_wSat16ADPCM(SND_pc_fn_lSigned32ADPCM(ulDword));
+	return fn_wSat16ADPCM(fn_lSigned32ADPCM(ulDword));
 }
 
 /* the scalar tail: mix += (sample * gain) >> 14, 32 bits, no saturation */
-static long SND_pc_fn_lTailADPCM(long lMix,long lSample,unsigned long ulGain)
+static long fn_lTailADPCM(long lMix,long lSample,unsigned long ulGain)
 {
-	long lProduct = SND_pc_fn_lSigned32ADPCM((unsigned long)lSample * ulGain);
-	return SND_pc_fn_lSigned32ADPCM((unsigned long)lMix + (unsigned long)(lProduct >> 14));
+	long lProduct = fn_lSigned32ADPCM((unsigned long)lSample * ulGain);
+	return fn_lSigned32ADPCM((unsigned long)lMix + (unsigned long)(lProduct >> 14));
 }
 
 void SND_pc_fn_vMixVoiceADPCM(long *p_lMix,long *p_lMixEnd,long *p_lDecoded,SND_pc_tdstVoiceADPCM *p_stVoice)
@@ -311,11 +311,11 @@ void SND_pc_fn_vMixVoiceADPCM(long *p_lMix,long *p_lMixEnd,long *p_lDecoded,SND_
 	if (p_stVoice->bFade)
 	{
 		ulFade = SND_pc_M_ulLow32(p_stVoice->ulFadeStep * p_stVoice->ulFadeLength);
-		ulGainL = SND_pc_fn_ulMulHigh32ADPCM(ulFade,ulGainL);
-		ulGainR = SND_pc_fn_ulMulHigh32ADPCM(ulFade,ulGainR);
+		ulGainL = fn_ulMulHigh32ADPCM(ulFade,ulGainL);
+		ulGainR = fn_ulMulHigh32ADPCM(ulFade,ulGainR);
 	}
-	wGainL = SND_pc_fn_wGainWordADPCM(ulGainL);
-	wGainR = SND_pc_fn_wGainWordADPCM(ulGainR);
+	wGainL = fn_wGainWordADPCM(ulGainL);
+	wGainR = fn_wGainWordADPCM(ulGainR);
 	ulStep = SND_pc_M_ulLow32(p_stVoice->ulStep);
 	bStereo = (p_stVoice->wNbChannels & 3) == 2;
 	p_lBlockEnd = p_lMix + ((p_lMixEnd - p_lMix) & ~(ptrdiff_t)7);
@@ -329,24 +329,24 @@ void SND_pc_fn_vMixVoiceADPCM(long *p_lMix,long *p_lMixEnd,long *p_lDecoded,SND_
 			if (ulStep == 0x200)
 			{
 				/* native rate: the decoded samples in order (saturated to 16 bits) */
-				wL = SND_pc_fn_wSat16ADPCM(bStereo ? p_lDecoded[2 * k] : p_lDecoded[k]);
-				wR = bStereo ? SND_pc_fn_wSat16ADPCM(p_lDecoded[2 * k + 1]) : wL;
+				wL = fn_wSat16ADPCM(bStereo ? p_lDecoded[2 * k] : p_lDecoded[k]);
+				wR = bStereo ? fn_wSat16ADPCM(p_lDecoded[2 * k + 1]) : wL;
 			}
 			else
 			{
 				/* any rate: frame floor(pos / 512); mono takes the low 16 bits, stereo saturates */
 				if (bStereo)
 				{
-					wL = SND_pc_fn_wSat16ADPCM(p_lDecoded[2 * ulIndex]);
-					wR = SND_pc_fn_wSat16ADPCM(p_lDecoded[2 * ulIndex + 1]);
+					wL = fn_wSat16ADPCM(p_lDecoded[2 * ulIndex]);
+					wR = fn_wSat16ADPCM(p_lDecoded[2 * ulIndex + 1]);
 				}
 				else
 					wL = wR = SND_pc_M_wLow16(p_lDecoded[ulIndex]);
 				ulPos = SND_pc_M_ulLow32(ulPos + ulStep);
 				ulIndex = ulPos >> 9;
 			}
-			p_lMix[2 * k] = SND_pc_fn_lMixLaneADPCM(p_lMix[2 * k],wL,wGainL);
-			p_lMix[2 * k + 1] = SND_pc_fn_lMixLaneADPCM(p_lMix[2 * k + 1],wR,wGainR);
+			p_lMix[2 * k] = fn_lMixLaneADPCM(p_lMix[2 * k],wL,wGainL);
+			p_lMix[2 * k + 1] = fn_lMixLaneADPCM(p_lMix[2 * k + 1],wR,wGainR);
 		}
 		if (ulStep == 0x200)
 			p_lDecoded += bStereo ? 8 : 4;
@@ -359,13 +359,13 @@ void SND_pc_fn_vMixVoiceADPCM(long *p_lMix,long *p_lMixEnd,long *p_lDecoded,SND_
 		{
 			if (bStereo)
 			{
-				p_lMix[0] = SND_pc_fn_lTailADPCM(p_lMix[0],p_lDecoded[2 * ulIndex],ulGainL);
-				p_lMix[1] = SND_pc_fn_lTailADPCM(p_lMix[1],p_lDecoded[2 * ulIndex + 1],ulGainR);
+				p_lMix[0] = fn_lTailADPCM(p_lMix[0],p_lDecoded[2 * ulIndex],ulGainL);
+				p_lMix[1] = fn_lTailADPCM(p_lMix[1],p_lDecoded[2 * ulIndex + 1],ulGainR);
 			}
 			else
 			{
-				p_lMix[0] = SND_pc_fn_lTailADPCM(p_lMix[0],p_lDecoded[ulIndex],ulGainL);
-				p_lMix[1] = SND_pc_fn_lTailADPCM(p_lMix[1],p_lDecoded[ulIndex],ulGainR);
+				p_lMix[0] = fn_lTailADPCM(p_lMix[0],p_lDecoded[ulIndex],ulGainL);
+				p_lMix[1] = fn_lTailADPCM(p_lMix[1],p_lDecoded[ulIndex],ulGainR);
 			}
 			ulPos = SND_pc_M_ulLow32(ulPos + ulStep);
 			ulIndex = ulPos >> 9;
@@ -388,15 +388,15 @@ void SND_pc_fn_vSaturateMixToPcm16ADPCM(long *p_lMix,long *p_lMixEnd,void **pp_v
 	while (p_lMix < p_lBlockEnd)
 	{
 		for (k = 0; k < 16; k++)
-			p_wDest[k] = SND_pc_fn_wSat16ADPCM(p_lMix[k]);
+			p_wDest[k] = fn_wSat16ADPCM(p_lMix[k]);
 		p_lMix += 16;
 		p_wDest += 16;
 	}
 	/* one frame per step: an odd number of longs writes one frame past the end */
 	while (p_lMix < p_lMixEnd)
 	{
-		p_wDest[0] = SND_pc_fn_wSat16ADPCM(p_lMix[0]);
-		p_wDest[1] = SND_pc_fn_wSat16ADPCM(p_lMix[1]);
+		p_wDest[0] = fn_wSat16ADPCM(p_lMix[0]);
+		p_wDest[1] = fn_wSat16ADPCM(p_lMix[1]);
 		p_lMix += 2;
 		p_wDest += 2;
 	}
