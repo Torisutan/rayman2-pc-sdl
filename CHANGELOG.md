@@ -3,6 +3,31 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
+## v0.4.0 (2026-12-01)
+
+Gamepad layout, OpenGL 3.3 as the standard renderer on Windows too, high resolutions.
+
+### Windows build
+- **The prebuilt Windows exe is now the SDL3 build with the OpenGL 3.3 renderer** (as on Linux):
+  the zip holds `Rayman2.exe`, `SDL3.dll` and `DLL/GliGL3vf.dll`. At start an `ubi.ini` naming
+  another renderer is switched to OpenGL 3.3 while `DLL/GliGL3vf.dll` is installed; delete that
+  file to go back to the install's renderer (the Direct3D 6 renderer stays built in).
+- Settings and saves now live in `Documents\UbiSoft\Rayman 2` (as in v0.2.0's SDL builds): the
+  first start copies the game folder's `ubi.ini`, options and saves there once. An empty
+  `portable.txt` in the game folder keeps everything in the game folder.
+
+### Game
+- **Gamepad layout (SDL builds, Windows and Linux):** A jump, X shoot, Y or LB + RB look, LB / RB
+  and the right stick turn the camera, RT strafe, Start opens the menu, the d-pad moves like the
+  left stick; menus A confirm, B back. The original data bound the pad for the DirectInput pads of
+  1999 (on an Xbox pad: B jumped, A shot, Back/Start turned the camera, Start did not open the
+  menu; X, Y, the triggers, the right stick and the d-pad did nothing). See the README's Controls.
+- **High resolutions:** a `GLI_Mode` ending in `x 32` now takes its size (it fell back to
+  640 x 480), and modes wider or taller than 2048 pixels (2560 x 1440, 3840 x 2160) no longer
+  crash at start (docs/BUGS.md 11, 12). Both v0.3.x known issues are gone.
+- Widescreen: a HUD group centred in an outer third keeps its edge anchor.
+- OpenGL 3.3 renderer: untextured surfaces get their diffuse colour.
+
 ## v0.3.1 (2026-11-29)
 
 Hotfix for a hang when the rings spawn their particles.

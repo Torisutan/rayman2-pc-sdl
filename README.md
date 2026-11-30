@@ -9,7 +9,7 @@ is kept; every departure is listed in [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 
 You need your own copy of the game. This repository contains no game data and no executables.
 
-## Status (v0.3.1)
+## Status (v0.4.0)
 
 - Windows (32-bit, current MSVC) and Linux (32-bit x86, SDL3, OpenGL 3.3) play the whole game
   with the retail data.
@@ -24,8 +24,10 @@ Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Download from [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
-- **Windows:** back up the game folder's `Rayman2.exe` and copy the release's in. Needs the Visual
-  C++ 2015-2022 x86 redistributable.
+- **Windows:** back up the game folder's `Rayman2.exe`, then copy the zip's contents
+  (`Rayman2.exe`, `SDL3.dll`, `DLL/GliGL3vf.dll`) into the game folder. Needs the Visual C++
+  2015-2022 x86 redistributable. The OpenGL 3.3 renderer is used while `DLL/GliGL3vf.dll` is
+  there; delete it to go back to the install's renderer.
 - **Linux:** the AppImage (any distribution; make it executable) or the `.deb` (Debian 13 /
   Ubuntu 26.04+, after `dpkg --add-architecture i386`); Arch: `tools/linux/PKGBUILD`. The engine is
   32-bit and needs the system's 32-bit OpenGL, window and audio libraries (Arch `lib32-sdl3`
