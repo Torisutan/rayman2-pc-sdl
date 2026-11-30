@@ -331,6 +331,29 @@ feature, work starts now, one step per session.
 0. **Measure, no code.** Confirm the gate baselines' frame length is 1/60. One suite with the
    virtual clock and the frame length at 144 Hz (temporary, not committed): how far the logic
    diverges from the 60 Hz run. Result here.
+   **Result (30.11.2026; temporary patch, not committed: virtual clock and refresh at N Hz, input
+   scripts, frame counts and the menu's settle time scaled by N/60 so the same real times are
+   compared; SDL gate config without Dreamcast levels).**
+   - The gates ran with `xFrameLength` 0x3C888865 (0.0166666 s: 1/60 through the integer tick
+     budget at the regress counter's 10 MHz, not the float 1/60 0x3C888889), in all four
+     baselines. The regression run does not pin the refresh: the gates hold only on a 60 Hz
+     display (this machine: 60 Hz). Step 1 pins it.
+   - Control: the patched build at 60 Hz equals the two newest suite runs (`base_modern` itself
+     predates fields and menu changes added since; it differs from frame 0 at HEAD).
+   - 144 Hz against 60 Hz, compared at equal real time: every scenario diverges after 0.08 s
+     (first common sample): main actor and world matrices, designer variables. Standard game
+     values follow at ~3 s, actor counts and hit points at 7-11 s. The random index differs from
+     the first frame (draws are per step). Menu flow keeps real time: menu 13.8 s, the Jail_10
+     intro 5.55 s at both rates (time-driven). Main actor position (raw print), Morb_00: equal while
+     standing, up to 10 units apart at 15-20 s. **Ski_10: at 60 Hz Rayman reaches the exit portal
+     after 13.0 s; at 144 Hz he has not reached it after 25 s.** Boat01: up to 13 units apart at
+     25 s.
+   - 50 Hz: the same first divergence (0.1 s), smaller drift (Morb_00 under 0.5 units to 20 s;
+     Boat01 under 3 units); Ski_10 still reaches the portal (13.8 s against 13.0 s).
+   - So the logic is not rate-independent in either direction: above 60 Hz the gameplay changes
+     enough to fail a route the 60 Hz game takes. Which readers cause it (useful DT rounding,
+     frame-counted logic, the ms clock) is not split out; step 1 removes the dependency, so it is
+     not needed for the plan.
 1. **Fixed step.** Under the define, `GAM_g_xFrameLength` = 1/60 from a constant, as a platform
    branch beside the PC one (console form of `fn_vInitFrameLenght`); presentation capped at 60
    by the existing software pacing. Result: the 60 Hz game on any display. Suites unchanged by
