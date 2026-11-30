@@ -5944,7 +5944,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
     return p_stTree;
 }
 
-#if !(defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU))
+#if defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
+/* ShellExecute: Windows only (see above) */
+#else
 AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {

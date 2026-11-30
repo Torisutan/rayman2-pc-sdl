@@ -130,10 +130,10 @@ static void fn_vReadDreamcastLevels(void)
 }
 
 /*----------------------------------------------------------------------------------------*/
-#if !(defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU))
+#ifdef WIN32
 extern AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
-#endif /* LINUX || OSX || PSP || WIIU */
+#endif /* WIN32 */
 
 AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
@@ -151,11 +151,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         }
         return p_stNext;
     }
-#if !(defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU))
+#ifdef WIN32
     return fn_p_stShellExecuteProcedure(p_SuperObjPerso, p_stTree);
 #else
     return p_stNext;
-#endif /* LINUX || OSX || PSP || WIIU */
+#endif /* WIN32 */
 }
 
 /*----------------------------------------------------------------------------------------*/
