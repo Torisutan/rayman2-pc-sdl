@@ -557,11 +557,25 @@ void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat)
 
 #define AGO_call_vDisplayTriangles AGO_vDisplayTriangles
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+static void AGO_vRedisplayAllParts(GLD_tdstViewportAttributes *p_stVpt);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
 void AGO_vProcessAllParts(GLD_tdstViewportAttributes *p_stVpt)
 {
     AGO_Part     *p;
     unsigned long i;
     float         fAlphaTemp;
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    /* A draw without a logic step (fn_vOneTrame): the parts and triangles are drawn as the last
+       step left them; nothing moves, fades, dies or counts frames */
+    if ( !( GAM_g_ucEnginePass & GAM_C_ucEnginePassStep ) )
+    {
+        AGO_vRedisplayAllParts(p_stVpt);
+        return;
+    }
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     AGO_g_ffFrameTime = AGO_fGetTimeInSeconds();
     if (AGO_g_ffLastFrameTime != 0.0f)
@@ -3468,3 +3482,42 @@ void AGO_vDisplayTriangles(GLD_tdstViewportAttributes *p_stVpt)
         }
     }
 }
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : The display half of AGO_vProcessAllParts, for a draw without a logic
+                  step: each part is drawn from a copy (AGO_vDisplayPart writes the part:
+                  its rotation offset added and taken back, a culled part marked to die),
+                  the triangles with the transparency their last step gave them.
+ ----------------------------------------------------------------------------------------
+ */
+static void AGO_vRedisplayAllParts(GLD_tdstViewportAttributes *p_stVpt)
+{
+    AGO_Part       stPart;
+    AGO_Triangles *p;
+    unsigned long  i;
+    float          fAlphaTemp;
+
+    if (AGO_g_ulNumberOfAgos != 0)
+    {
+        fAlphaTemp = GLI_vGetGlobalAlpha();
+        for (i = 0; i < AGO_g_ulNumberOfAgos; i++)
+        {
+            stPart = AGO_g_AGO[i];
+            AGO_vDisplayPart(i, p_stVpt);
+            AGO_g_AGO[i] = stPart;
+        }
+    }
+
+    for (i = 0; i < AGO_g_NbAGO_Triangles; i++)
+    {
+        p = &AGO_g_pAGO_Triangles[i];
+        GLI_vSetGlobalAlpha(p->fTransparency);
+        GLI_vDisplayWorldTriangle(p_stVpt, p->c, p->uv, p->VisualMaterial);
+    }
+
+    if (AGO_g_ulNumberOfAgos != 0)
+        GLI_vSetGlobalAlpha(fAlphaTemp);
+}
+#endif /* RAYMAN2_HIGH_FRAMERATE */

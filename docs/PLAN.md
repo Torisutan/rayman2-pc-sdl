@@ -422,6 +422,39 @@ feature, work starts now, one step per session.
    animation channel matrices, camera, particles, morphs, lights, lens flare, water, HUD / fix
    viewport, and the steps done inside the render today (`GLI_vUpdateEffectData`,
    `GEO_fn_vMorphAddInMainLoop`).
+   **Result (30.11.2026; DEVIATIONS 29-30).** The three targets of step 2 had two causes.
+   - **The first step of a level read the draw's fix viewport.** The Morb_00 actor was a
+     superimposed object (family 2, the HUD's 3D objects): its AI procedure (0x199,
+     `fn_p_stSPOSuperimpoed`) places it from the fix viewport's attributes (size and the 4:3
+     band's width). `fn_vDisplayFix` fills those through `GLD_bRequestWriteToViewport`; after a
+     level load they hold the 640x480 defaults until the first draw. The original's first frame
+     steps before it draws, so its first AI step sees 640x480 (scale 0.75); with an extra draw
+     between the load and that step it saw 1920x1080 (scale 2.25). Found with a temporary hardware
+     write watch on the actor's matrix (stack per write). Fix: the first frame after the clock
+     starts always steps (`GAM_fn_ulComputeStepsToDo`), which a real display needs as well (the
+     timer reset counts as no time, so that frame could draw only). The Boat01 logic divergence and
+     the menu run's difference were the same cause.
+   - **Particles advanced per draw.** Every extra 2D send came from `AGO_vProcessAllParts`, called
+     from the sector draw: it reads the time, moves, fades and kills the parts, toggles the
+     alternate-frame flag, calls `rand()`, counts frames for the AGO triangles and draws, all in
+     one call (the original engine structure has the same single call on every target). In a
+     draw without a step it now only draws, each part from a copy (the display writes the part).
+   - **Measured** (MSVC gate config, SDL off, no Dreamcast levels; suites against `harness2`):
+     define off 5/5, define on with one, two and three draws per step 5/5 identical.
+   - **Inventory.** Logic state the hash reads is no longer written by a draw (two and three
+     draws per step change no line). What the draw keeps per draw, by part (step 4 and 5 work):
+
+     | Part | Where it advances | Note |
+     |---|---|---|
+     | actor and world global matrices | step (`fn_vTreatDynamicHierarchy`, AI) | the write watch saw no draw-path writes |
+     | animation channel matrices | step (animation player in the hierarchy pass) | not hashed; not checked per draw |
+     | camera | step (`CAM_fn_vCameraManagement`); the draw adjusts the GLI camera to the viewport (`GLI_xAdjustCameraToViewport2`, the 4:3 band ratio) | same value every draw |
+     | fix viewport attributes | draw (`fn_vDisplayFix` request) | read by the AI: stable after the first draw of a level |
+     | particles, AGO triangles | the pass that steps and draws | a draw without a step shows them as the step left them. Steps without a draw (several steps in one display frame) skip them, as the original skips them in a dropped frame: time-driven motion and fades catch up in one jump, the per-call counters (alternate frame, triangle lifetimes, random shade) advance once per display frame. Once per step: step 5 |
+     | morphs, sinus effects, cycling textures | step (step 2) | |
+     | lens flare | draw: its fade counter (`lCounter`) counts draws, its visibility test is keyed on the step's frame number | visual only; fades faster above 60 Hz: step 5 |
+     | HUD gauges, icons, text | draw (`AGO_vDisplayGAUGES`, text display) | gauges read their step values; text fades not checked |
+     | lights, water | not checked | not hashed |
 4. **Interpolation, display only.** Previous and current matrices per step (actors, channels,
    camera); the draw swaps in blended matrices (lerp translation, nlerp rotation) and restores
    them, so logic never sees them. Teleports, camera cuts and sector changes snap. HUD and
