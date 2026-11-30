@@ -70,6 +70,21 @@ static long gs_lNbPairs;
 /* the entry action of the Dreamcast buttons no tree pairs: never pressed */
 static IPT_tdstEntryElement gs_stDCNeverPressed;
 
+/* The pad's axes as the console's scripts read them (their analog value) and the PC's arrow
+   entry actions that feed them (fn_vDCInputKeysToAxes); index C_lDCAxisX .. C_lDCKeyRight */
+#define C_lDCAxisX      0
+#define C_lDCAxisY      1
+#define C_lDCKeyUp      2
+#define C_lDCKeyDown    3
+#define C_lDCKeyLeft    4
+#define C_lDCKeyRight   5
+#define C_lDCNbAxisEntries 6
+static const char *const gs_a_szDCAxisEntry[C_lDCNbAxisEntries] = {
+    "Action_Pad_AxeX", "Action_Pad_AxeY", "Action_Clavier_Haut", "Action_Clavier_Bas", "Action_Clavier_Gauche",
+    "Action_Clavier_Droite"
+};
+static IPT_tdstEntryElement *gs_a_hDCAxisEntry[C_lDCNbAxisEntries];
+
 /* A header dword of image lImage after the relocation: a pointer in host memory */
 static void *fn_p_vDCHeaderPointer(long lImage, long lDword)
 {
@@ -146,6 +161,7 @@ static void fn_vDCNoteModels(tdstDCModel *a_stModel, long *p_lNbModels)
 
 void fn_vDCInputNotePCModels(void)
 {
+    memset(gs_a_hDCAxisEntry, 0, sizeof(gs_a_hDCAxisEntry));
     fn_vDCNoteModels(gs_a_stPCModel, &gs_lNbPCModels);
 }
 
@@ -526,14 +542,38 @@ void fn_vDCInputMapButtons(void)
     for (lEntry = 0; lEntry < (long)ulNbDCEntries; lEntry++)
     {
         char *szName = NULL;
+        long lAxis;
 
         memcpy(&szName, p_ucDCArray + C_lDCEntrySize * lEntry + 8, sizeof(szName));
+        for (lAxis = 0; szName != NULL && lAxis < C_lDCNbAxisEntries; lAxis++)
+        {
+            if (strcmp(szName, gs_a_szDCAxisEntry[lAxis]) == 0)
+                gs_a_hDCAxisEntry[lAxis] = (IPT_tdstEntryElement *)gs_a_hDCEntryMap[lEntry];
+        }
         fprintf(stderr, "DCInput: %3ld %-28s -> %3ld %s\n", lEntry, szName != NULL ? szName : "-",
                 gs_a_hDCEntryMap[lEntry] != NULL
                     ? (long)((IPT_tdstEntryElement *)gs_a_hDCEntryMap[lEntry] - IPT_g_hInputStructure.d_stEntryElementArray)
                     : -1L,
                 gs_a_ucDCEntryHow[lEntry] == 1 ? "voted" : gs_a_ucDCEntryHow[lEntry] == 2 ? "inferred" : "");
     }
+}
+
+/* One axis: the joystick's value stands; at rest, an arrow entry action held gives the full
+   deflection (-100 for hMinus, the up or left arrow; +100 for hPlus) */
+static void fn_vDCKeysToAxis(IPT_tdstEntryElement *hAxis, IPT_tdstEntryElement *hMinus, IPT_tdstEntryElement *hPlus)
+{
+    if (hAxis == NULL || hAxis->xAnalogicValue != 0.0f)
+        return;
+    if (hMinus != NULL && IPT_fn_bIsValidated(hMinus))
+        hAxis->xAnalogicValue = -100.0f;
+    else if (hPlus != NULL && IPT_fn_bIsValidated(hPlus))
+        hAxis->xAnalogicValue = 100.0f;
+}
+
+void fn_vDCInputKeysToAxes(void)
+{
+    fn_vDCKeysToAxis(gs_a_hDCAxisEntry[C_lDCAxisX], gs_a_hDCAxisEntry[C_lDCKeyLeft], gs_a_hDCAxisEntry[C_lDCKeyRight]);
+    fn_vDCKeysToAxis(gs_a_hDCAxisEntry[C_lDCAxisY], gs_a_hDCAxisEntry[C_lDCKeyUp], gs_a_hDCAxisEntry[C_lDCKeyDown]);
 }
 
 #endif /* RAYMAN2_DREAMCAST_LEVELS */

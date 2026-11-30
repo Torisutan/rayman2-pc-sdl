@@ -41,6 +41,9 @@ void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
 }
 #include "GAM/GAM_types.h"
 #include "GAM/STRUCTUR/Engmode.h"
+#if defined(RAYMAN2_DREAMCAST_LEVELS)
+#include "GAM/Specif/DCInput.h"
+#endif
 void __cdecl IPT_fn_vReadInput(void);
 void __cdecl fn_vAnalyse3DOSSpecialInputActions(void);
 
@@ -49,6 +52,9 @@ void __cdecl fn_vEngineReadInput(void)
 	if (GAM_g_stEngineStructure.eInputMode==IM_Normal)
 	{
 		IPT_fn_vReadInput();
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+		fn_vDCInputKeysToAxes();
+#endif /* RAYMAN2_DREAMCAST_LEVELS */
 		fn_vAnalyse3DOSSpecialInputActions();
 
 	}

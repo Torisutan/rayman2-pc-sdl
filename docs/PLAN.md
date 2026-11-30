@@ -2523,6 +2523,28 @@ language screen sets the language), `DreamcastLevels=0|1`.
   dummied console rows in 30 of its trees (conditions 125-133, controller and memory card, all
   true as dummies; c2b open rows). **Next:** what the console handlers of those rows do, then a
   PC behaviour per row.
+- **4.3c5b (30.11.2026): the Menu's cursor; the console rows read.** The console handlers of the
+  Menu's dummied rows (c2b), read from the console executable: conditions 129/130 a memory card
+  in slot 1/2 of the active pad, 131/132 the selected card is slot 1/2, 133 Start pressed on some
+  pad (that pad becomes the active one), 128 a flag set once at start (a start-up block signed
+  `SEGA`), 125/126 two system-library globals (meaning not found); functions 96 another save slot
+  holds this 3-letter name (slot + 1, else 0), 97 the status of the card in port n (1 ready, -1
+  none, -3/-4 full, 0 no port), 98 select card port n (n, -1 failure; 0 deselects), 99 the
+  selected port + 1 (0 none); procedures 369 the next attract demo (`demos/*/demo000.sav`,
+  shuffled), 373 quit the program (engine mode stopping program), 374/375 select card slot 1/2
+  and read it, 376 deselect. **Measured** (a local trace of the dummies and the input queries):
+  in the Menu only conditions 128, 129, 131, 133 run (once), functions 97 and 99 every frame,
+  and setting 97 = 1, 99 = 1 changes nothing on the main page. The cursor reads up and down only
+  as an analog value: `InputAnalogicValue` of `Action_Pad_AxeX` / `Action_Pad_AxeY` (PC entry
+  actions 0 and 1), which on the PC only a joystick sets (the keyboard keywords set no analog
+  value). Rayman walks in Morb_00 because his trees also read the arrow entry actions; the Menu
+  does not. Fix (`GAM/Specif/DCInput.c` `fn_vDCInputKeysToAxes`, after `IPT_fn_vReadInput` in
+  `GAM/Input.c`; DEVIATIONS 27): while the joystick is at rest, the arrows' entry actions
+  (`Action_Clavier_Haut/Bas/Gauche/Droite`, found through the console's entry names and the
+  input map) give the axes -100 / +100. **Measured:** the Menu cursor moves one row per press
+  (NEW GAME -> LOAD -> OPTIONS); Morb_00: Rayman still walks with the arrows. The dummied rows
+  stay as they are (open, c2b): none blocks the main page; the memory-card rows (97/99, 129-132)
+  matter for the load and save pages, decided when those are reached.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
