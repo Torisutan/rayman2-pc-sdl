@@ -726,7 +726,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
                   keys; the display mode stays as written
  ----------------------------------------------------------------------------------------
  */
-static void fn_vSetLinuxRenderer(const char *szIniPath)
+static void fn_vSetDefaultRenderer(const char *szIniPath)
 {
     char szValue[64];
 
@@ -783,7 +783,7 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
         }
     }
 #if defined(LINUX)
-    fn_vSetLinuxRenderer(szIniPath);
+    fn_vSetDefaultRenderer(szIniPath);
 #endif /* LINUX */
 
     if ( hPrevInstance != NULL )
