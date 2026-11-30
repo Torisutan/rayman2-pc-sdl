@@ -25,6 +25,9 @@
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCLoad.h"
 #endif
+#if defined(USE_SDL)
+#include "IPT/Specif/sdl_ipt.h"
+#endif
 #include "HIE/HIE_types.h"
 
 #include "POS/POS_types.h"
@@ -384,6 +387,9 @@ void __cdecl GAM_pc_fn_vLoadFixStreams(void)
 #ifdef RAYMAN2_DREAMCAST_LEVELS
     fn_vDCLoadFix();
 #endif
+#ifdef USE_SDL
+    IPT_fn_vInitPadMapping();
+#endif /* USE_SDL */
 }
 void fn_vInitGameLoop(void)
 {

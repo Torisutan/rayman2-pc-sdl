@@ -18,9 +18,11 @@
             left and right shoulder, back, start, left and right stick; axes X/Y left
             stick, Rx/Ry right stick, range 0..65535 (DirectInput's default). The
             triggers share the Z axis there; which trigger moves it which way is
-            unchecked (docs/PLAN.md), so Z stays centred and the triggers are unused.
-            The d-pad is DirectInput's point of view, which the PC reader does not
-            read either.
+            unchecked (docs/PLAN.md), so Z stays centred. The triggers are buttons
+            10 (left) and 11 (right) instead, past DirectInput's ten. The d-pad is
+            DirectInput's point of view, which the PC reader does not read; here it
+            moves the left stick's axes to their ends while the stick is at rest.
+            IPT/Specif/sdl_ipt.c binds the entry actions to this layout.
 
   As with DirectInput in its foreground mode, devices give no input while the window
   does not have the keyboard focus.
@@ -46,7 +48,9 @@ extern unsigned short INO_pc_g_a_wActiveKey_storage[];    /* INO/INO.c */
 #define C_lWheelDelta     120
 #define C_ucNbMouseButton 4
 #define C_ucNbPadButton   10
+#define C_ucNbPadTrigger  2
 #define C_lAxisMax        65535
+#define C_lTriggerPressed 0x2000
 
 /* Key code (DIK_) -> SDL scancode; the PC set-1 scan codes, as SDL's own Windows table,
    except 0x45 NumLock and 0xC5 Pause, which DirectInput tells apart that way */
@@ -386,7 +390,7 @@ static short fn_wSetupJoystick(INO_tdstDevice *pDevice, short wSlot)
     }
 
     pCaps = (INO_pc_tdstAxisDeviceCaps *)pDevice->p_stCaps;
-    pCaps->stDev.ucNbButtons = C_ucNbPadButton;
+    pCaps->stDev.ucNbButtons = C_ucNbPadButton + C_ucNbPadTrigger;
     pCaps->ucNbAxes = 5;
     pCaps->ucNbPOVs = 1;
     /* X, Y, Z, Rx, Ry; Rz absent. Range 0..65535: centre, half range, quarter range
@@ -703,6 +707,30 @@ short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice)
     pstJoy->a_lAxis[4] = fn_lPadAxis(p_stGamepad, SDL_GAMEPAD_AXIS_RIGHTY) - pstCaps->a_stAxis[4].m_lCenter;
     pstJoy->a_lAxis[5] = 0;
 
+    /* D-pad: the left stick's axes at their ends while the stick is at rest */
+    if ( pstJoy->a_lAxis[0] > -pstCaps->a_stAxis[0].m_lThreshold
+         && pstJoy->a_lAxis[0] < pstCaps->a_stAxis[0].m_lThreshold
+         && pstJoy->a_lAxis[1] > -pstCaps->a_stAxis[1].m_lThreshold
+         && pstJoy->a_lAxis[1] < pstCaps->a_stAxis[1].m_lThreshold )
+    {
+        if ( SDL_GetGamepadButton(p_stGamepad, SDL_GAMEPAD_BUTTON_DPAD_LEFT) )
+        {
+            pstJoy->a_lAxis[0] = -pstCaps->a_stAxis[0].m_lRange;
+        }
+        else if ( SDL_GetGamepadButton(p_stGamepad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) )
+        {
+            pstJoy->a_lAxis[0] = pstCaps->a_stAxis[0].m_lRange;
+        }
+        if ( SDL_GetGamepadButton(p_stGamepad, SDL_GAMEPAD_BUTTON_DPAD_UP) )
+        {
+            pstJoy->a_lAxis[1] = -pstCaps->a_stAxis[1].m_lRange;
+        }
+        else if ( SDL_GetGamepadButton(p_stGamepad, SDL_GAMEPAD_BUTTON_DPAD_DOWN) )
+        {
+            pstJoy->a_lAxis[1] = pstCaps->a_stAxis[1].m_lRange;
+        }
+    }
+
     pstJoy->ulButtons = 0UL;
     for ( i = 0; i < C_ucNbPadButton && i < pDevice->p_stCaps->ucNbButtons; i++ )
     {
@@ -710,6 +738,15 @@ short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice)
         {
             pstJoy->ulButtons |= 1UL << i;
         }
+    }
+    /* Triggers: buttons 10 and 11 */
+    if ( SDL_GetGamepadAxis(p_stGamepad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > C_lTriggerPressed )
+    {
+        pstJoy->ulButtons |= 1UL << C_ucNbPadButton;
+    }
+    if ( SDL_GetGamepadAxis(p_stGamepad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > C_lTriggerPressed )
+    {
+        pstJoy->ulButtons |= 1UL << (C_ucNbPadButton + 1);
     }
     if ( (pstJoy->uwDirection & C_ulJoyZDown) == C_ulJoyZDown )
     {

@@ -946,7 +946,8 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    scancode table (AZERTY found as on PC), mouse (relative motion, wheel, four buttons), one
    joystick device per SDL gamepad present at init, laid out as DirectInput shows an XInput
    gamepad; no input without keyboard focus, as DirectInput's foreground mode. Not tested: mouse
-   (enabled only by a data command) and gamepads (none attached).
+   (enabled only by a data command). Gamepads tested 01.12.2026 (Xbox pad): default layout,
+   triggers and d-pad below ("Default gamepad layout").
 6. OpenGL driver behind `GLI_DRV`, specified by the Direct3D 6 driver, compared by screenshots on
    Windows first. Plan below ("OpenGL driver"), sub-steps 6a-6f.
 7. Sound (below) at any point, independently.
@@ -1496,28 +1497,33 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   `DIK_` (SDL: scancode table in `INO/sdl_ino.c`).
 - **Gamepad triggers:** DirectInput puts an XInput gamepad's two triggers on one Z axis, and the
   PC reader turns "Z down" into button 5. Which trigger moves Z which way is unchecked (needs a
-  gamepad on the DirectInput build); until then the SDL backend leaves Z centred.
-- **Gamepad defaults against the Dreamcast scheme (measured 26.11.2026; user decision 24.11.2026:
-  the SDL default pad mapping follows the Dreamcast version).** The pad bindings are IPT entry
-  actions from the level data, read at run time (local tool, Morb_00 loaded, SDL build): 138
-  entries, names not kept in the retail data; pad operands are `JoystickOrPadPressed pad button`
-  with button 10 + n = DirectInput button n (`IPT_g_hScriptPadValue`), axes 4/5/6 = X/Y/Z. Entries
-  with a pad operand, by their PC keys (DirectInput codes):
-  - Enter/Space (#9, #11, #21, #103): button 0 (XInput A, south): jump / confirm. Dreamcast A: same.
-  - A key (#10, #15, #104): button 1 (B, east): shoot / back. Dreamcast B: same.
-  - Q/Del (#17): button 2 (X, west); W/PgDn (#16): button 3 (Y, north); both (#18, with numpad 0):
-    camera. Dreamcast X = camera left, Y = camera right: same positions.
-  - #12: button 4 (LB) or Z axis below -50 (a trigger, which one is the open "Gamepad triggers"
-    question); #13 Ctrl and #14 Z/Y key validate when #12 does. Dreamcast L trigger: target / strafe.
-  - J (#24): button 5 (RB). Menu lists: up/down (#101, #102) RB/LB, confirm/back (#103, #104) A/B;
-    the two four-button chords #99/#100 (LB+RB with A, B in sequence).
-  - Esc (#7: menu) and F1 (#22, #23): **no pad operand**. Dreamcast: Start = menu, R trigger = info,
-    D-pad up = Knowledge of the World; whether F1 or another key is the PC's info / knowledge
-    action is unchecked (names are not in the data: confirm in play).
-  So with the SDL backend's XInput order the face buttons already sit where the Dreamcast has them.
-  Left for the automapping: Start (button 7) for the menu entry, the triggers, and the info /
-  knowledge entries once identified; done as default pad operands of those entries after the level
-  load (IPT, fork change), not in INO.
+  gamepad on the DirectInput build). The SDL backend leaves Z centred and reports the triggers as
+  buttons 10 (left) and 11 (right) instead (DEVIATIONS 33).
+- **Gamepad data bindings (measured 26.11.2026, corrected 01.12.2026 with an Xbox pad).** The pad
+  bindings are IPT entry actions from the fix, read at run time (local tool, Morb_00 loaded, SDL
+  build): 138 entries, names not kept in the retail data; pad operands are `JoystickOrPadPressed
+  pad action`, axes 4/5/6/7 = X/Y/Z/Rx. A button action is 10 + n, and **`IPT_g_ulPadAndJoyButtonFlag`
+  maps n to a device button out of order** (n 0..7 -> button 0, 1, 6, 7, 4, 5, 2, 3; then n -> n):
+  on an XInput pad action 10 = A, 11 = B, 12 = Back, 13 = Start, 14 = LB, 15 = RB, 16 = X, 17 = Y.
+  The 26.11 reading missed that table and swapped jump and shoot. The retail data, by PC keys:
+  - A key / numpad 8 (#10, #15): jump, pad B. Space / numpad 1 (#11, #21): shoot, pad A.
+  - Enter / Space (#9): the main menu's confirm (`YAM_GenMenu`), pad A; Backspace (#8): its back,
+    pad B; Esc (#7): its back too, no pad operand. In-level menus: up/down (#101, #102) RB/LB,
+    confirm/back (#103, #104) A/B (KeyJustPressed entries).
+  - Q / Del (#17): camera, Back; W / PgDn (#16): camera, Start; numpad 0 or Back+Start held (#18):
+    look. Strafe (#12): LB or Z below -50; #13 Ctrl, #14 Z/Y key validate when #12 does.
+  - J (#24): RB. F1 (#22, #23): no pad operand. Two chords #99/#100 (LB+RB, then A/B in sequence).
+  - Nothing binds X, Y, the triggers, the right stick or the d-pad; the PC reader never fills the
+    point-of-view flags (`C_ulJoyPOV*`).
+- **Default gamepad layout (SDL build; user decision 01.12.2026, after the Rayman 3 Xbox layout:
+  A jump, X attack, Y look; DEVIATIONS 33).** `IPT/Specif/sdl_ipt.c` rewrites the fix's pad
+  operands after the fix is read: A jump, X shoot, Y or LB+RB look, LB/RB camera left/right (and
+  the right stick's X beyond 50 %), RT strafe, Start the Esc entry, Back the J entry; menus keep A
+  confirm, B back, LB/RB down/up. The d-pad moves the left stick's axes while the stick is at rest
+  (`INO/sdl_ino.c`). The DirectInput build keeps the retail bindings. Open: Start also goes back
+  in the main menu (it shares the Esc entry); the camera direction of #16/#17 checked in play only;
+  what J (#24), F1 (#22, #23) and Backspace (#8) do in a level; a customisation option
+  (`docs/prompts/controller_2.md`).
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
