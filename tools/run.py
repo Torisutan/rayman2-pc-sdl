@@ -188,6 +188,9 @@ def build_sandbox(exe):
         elif not os.path.lexists(d):
             link_file(d, s)
     shutil.copyfile(os.path.join(game, "ubi.ini"), os.path.join(BOX, "ubi.ini"))
+    # the Dreamcast data the player copied into the game folder (RAYMAN2_DREAMCAST_LEVELS)
+    if os.path.isdir(os.path.join(game, "DCDATA")):
+        junction(os.path.join(BOX, "DCDATA"), os.path.join(game, "DCDATA"))
     open(os.path.join(BOX, "portable.txt"), "w").close()
     dst = os.path.join(BOX, os.path.basename(exe))
     shutil.copyfile(exe, dst)
@@ -414,7 +417,8 @@ def main():
     shots = sorted(float(s) for s in a.shot.split(",") if s)
     if shots:
         os.makedirs(os.path.join(BOX, "shots"), exist_ok=True)
-    p = subprocess.Popen([exe], cwd=BOX)
+    # the game's diagnostics (stderr) into the sandbox
+    p = subprocess.Popen([exe], cwd=BOX, stderr=open(os.path.join(BOX, "stderr.txt"), "w"))
     hproc = kernel32.OpenProcess(0x0010 | 0x0020 | 0x0008 | 0x0400, False, p.pid)  # VM_READ|WRITE|OP|QUERY
     poke = LevelPoke(hproc, map_path, a.level) if a.level else None
     t0 = time.time()
