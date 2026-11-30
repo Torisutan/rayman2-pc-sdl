@@ -648,6 +648,31 @@ Afterwards "Animation: smoother playback" option 1 (blending animation keys) reu
   saves port: Win32 file calls in `GAM_save_slot.c`, `SAI_Save.c`).
   **Rerun after the decomp rewrote the seven (upstream ce07441, 26.11.2026):** all 21 trees still
   identical to retail; regression unchanged on all gates.
+- **Engine style review (30.11.2026; fixes open).** Everything the fork adds or changes in C
+  against upstream (126 files: 61 new, 65 upstream files touched; `tools/` excluded) checked
+  against Rules 1, 2 and 5 and the platform glue: names, fencing, glue, comments and form,
+  mergeability, deviation rows, public text. 14 findings:
+  | Rule | Findings | Scope |
+  |---|---|---|
+  | Names | 3 | 96 file-static functions and globals with the module prefix instead of `fn_*` / `gs_*` / `C_*` (mostly the sound C branches and `app/regress.c`); 13 fork names with a platform or mode word (`SND_fn_*Ansi`, `AI_pc_fn_vSetProtectionActor`, `GLI_pc_C_lMaxDisplayModes`, ...); 1 file macro without module prefix (GL3 driver) |
+  | Fencing | 2 | the "no x86 inline assembly" target list repeated at 4 sites and the "no ShellExecute" list at 4 (one in a fork file where `WIN32` belongs); 6 `#endif` without their condition |
+  | Platform glue | 3 | `INO/sdl_ino.h` reaches the SDL backend by `#define` of 8 decomp names (the rename pattern); Win32 types in the C form of the no-protection level-file reads where `SNA_pc_tdhFile` exists; the rule's exception list (`HWND`, `GetTickCount`) is narrower than `LDR/Specif/u_types.h`, which follows the original's console types header |
+  | Comments, form | 2 | 5 platform `#else` without `/* original Win32 */`; `E_ucDynamic` without comment (also in `GEO/GeoMem.h`) |
+  | Mergeability | 1 | `GAM/GameEng.c` moves the `ReleaseSemaphore` declaration |
+  | Deviations | 3 | no row for the C branches of targets without x86 asm outside MTH (`FuncRay2.c`, `SNA.c`, `pc_cputest.c`), for the `RAYMAN2_REGRESS` hooks, for the Dreamcast loading hooks (`Texture.c`, `Initeng.c`) |
+  | Public text | 0 | |
+
+  Compliant: every new file fenced whole with a named `#endif`; no `#define` of a Win32 API name;
+  SDL only in backend files; stand-in functions keep the PC names; BUGS rows and `FIX` sites
+  match one to one; DEVIATIONS rows 1-27 have comments at their sites; `//` only in the two sound
+  C branches, as the sound driver sources write their headers.
+  Order of fixes (one concern per commit, regression gates unchanged): (1) the `#endif`/`#else`
+  forms; (2) file-static names in fork files; (3) the same in the sound C branches; (4) fork names
+  in upstream files; (5) `SND_fn_*Ansi` to the module's `SND_fn_*Snd` form, GL3 macro prefix;
+  (6) one group macro for "no x86 inline assembly" (open decision, platform macros table), then its
+  sites; (7) level-file types, `GameEng.c` declaration back in place; (8) the missing DEVIATIONS
+  rows and the exception list; (9) neutral `INO_pc_M_*` call-site names (from the decomp), then
+  the SDL branch. Steps touching the frame-rate work's files wait until it lands.
 ### Phase 5 (later): platform layer and ports
 The engine already has seams at the right places: the renderer function table (`GLI_DRV`), input
 devices (`INO`), the sound driver interface (`SND`), files (`FIL`) and timers (`TMR`). The platform
