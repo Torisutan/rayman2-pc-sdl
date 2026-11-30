@@ -2183,6 +2183,9 @@ language screen sets the language), `DreamcastLevels=0|1`.
   **Sprites done (30.11.2026):** 5626 elements on the 74 levels, clean, verdicts unchanged (a
   32-bit constant move type for the 1.0 sizes).
   **Animation events done (30.11.2026):** see the table; 33969 events on the 74 levels.
+  Second compiler (30.11.2026): the check program built with clang-cl (32-bit, `/W4`: no
+  warning) gives output and conversion image identical to the MSVC 5.0 build (Menu, Morb_00,
+  Plum_10, Batam_10). The gcc run on Linux is still to do (the test machine was off).
   **4.3b is complete** but for what belongs to 4.3c: the texture information (with the
   textures), the design variables' post-load copy, the 322 events needing the play-time
   table entry (all in the table).
