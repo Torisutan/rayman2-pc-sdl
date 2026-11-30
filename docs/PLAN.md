@@ -2201,6 +2201,14 @@ language screen sets the language), `DreamcastLevels=0|1`.
     `GAM_pc_fn_vLoadFixStreams`: identity matrix, 50 matrix stack entries, matrix count, two
     collision objects, the 0xAC block, key and pad define, input structure, entry elements,
     font block, stacks, 13 animation bank pointers).
+  - Level header reader (`FUN_8c03b6e0`): dwords 0-9 into ten consecutive globals, the one
+    after them getting the fix's events (fix loader, dword 35): the original animation module's
+    order (`a3x_mem.c`: `p_stA3dGENERAL`, vectors, quaternions, hierarchies, NTTO, only frames,
+    channels, frames, frames KF, key frames, then events), the same order as the first ten
+    animation pointers of the PC's fix GPT (`p_stA3dGeneral` .. `p_stKeyFrames`); then it copies
+    the level's events (dword 10, count dword 11) after the fix's (as `DCLoad.c` now does);
+    dwords 12-17 into globals (13-16 the worlds), dword 18: 0x1C bytes copied. The arrays'
+    element layouts against the PC's: still to compare.
   - `LEVEL.TMP`: header (0x10, node count, offset of the second table, its count); the node
     list (each node's function field from a table by the node type byte at +0xB); the second
     table, (address, value) pairs: at load `*address = element (value & 0xFFFF) of resource
