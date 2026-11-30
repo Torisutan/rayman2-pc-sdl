@@ -2293,6 +2293,50 @@ language screen sets the language), `DreamcastLevels=0|1`.
   stacks (the console's arrays are complete per level), `GAM_pc_g_l4b72f4`..`fc`, the text
   materials, texture, geometric objects, tagged faces, alphabet and `GAM_ADDR_4a724c`: c2
   takes the PC's values where the engine needs them, or opens a question.
+- **4.3c2, first part (30.11.2026): the hooks fill the engine; the Menu level loads and its
+  scripts run.** New file `GAM/Specif/DCLevel.c` (the engine side; `DCLoad.c` stays the image
+  machinery `tools/dc_walk_check.py` builds alone). `fn_vDCLoadFix` takes Dreamcast mode at
+  start (`DreamcastLevels=1` and `DCDATA/FIX.DAT`); `fn_vDCLoadLevel` loads fix, level and the
+  `Language` key's LNG (folder names upper case), walks, converts, relocates, then fills from
+  the map: the animation bank (level 0-9, 12) into buffers of its own, as large as the
+  Dreamcast array and the PC stack's maximum (the next level's PC reader writes its part
+  through these pointers), the worlds (13-16), 17, `g_stAlways` (18), the fix 29 / level 19
+  link, `g_stObjectTypes` (20), the engine fields 26 and 28-33, the lists' next and father
+  links as the PC reader completes them, the fix characters (the walk now records each table
+  entry with its size: fix object table, standard game super-object, the 3D data's matrix,
+  transparency, flags, links; first load clears the misc flag, later ones init the dynamics,
+  as the PC reader), the design variables' initial buffers copied into the current ones, and
+  every visual material's texture 0 (c3). The PC values stay for 21, the fix 43 and 47
+  candidates, `ucCurrentLevel` (the PC's index of the same name) and the level names.
+  Found while running the Menu (each fixed, `dc_walk_check` field tables extended, Menu and
+  Morb_00 pass, 74 levels below):
+  - the collide set's ZDx lists (array, count, the count again as 16 bits: equal on all 1983),
+    activation lists (array of {zone list, 16-bit index}) and zone lists (16-bit indices) are
+    arrays, the PC's single link lists: six kinds (anchor 0xC / 0x8 -> 0x10 / 0xC, elements
+    4 -> 8, 8 -> 0xC, 2 -> 8); the "current" pointers name zone lists (2033 of 9440);
+  - the actor (`tdstEngineObject`) has 11 handles (0x2C), the PC's 14: the Dreamcast's last is
+    the sound (8 bytes, two roll-off distances, the PC's `tdstMSSound`); particle source,
+    animation effect and magnet 0;
+  - the events whose entry differs between the family's object tables now take the default
+    table's (the console's choice for an actor in its default table) until c6; Menu 29.
+  Measured with `build-dc` (RelWithDebInfo under cdb, `tools/run.py` now links `DCDATA` into
+  the sandbox and keeps the game's stderr): `DCLoad: MENU: 32026 slots, 0 anomalies, 0
+  unaligned; 48563 rebuilt, 0 unmapped; relocation 0`; the map-loaded inits pass, frames run,
+  the actors' scripts run.
+  **Found: the script numbers differ.** The Dreamcast's condition, function and procedure
+  numbers go past the PC's tables (Menu: procedures up to 529, PC 514 entries, 561 of 2878
+  procedure nodes past the end; functions up to 321, PC 314; conditions up to 157, PC 149;
+  keywords, fields, meta-actions within). The low numbers agree (Menu's most used: change
+  behaviour 0x45-0x47, change action 0x48, sound request 0x73), so the console inserted
+  entries. The OpenSpace viewer reads both with one table (so it names them wrongly past the
+  insertions). First fault from it: procedure 0x1AD (change character) given another
+  procedure as its actor, then a camera procedure on an actor without cine info. Next
+  (**c2b**): a map per node type (condition, function, procedure; keywords and operators
+  checked too), applied to the rebuilt nodes. Derive it from the console executable's own
+  tables (handler pointer + ultra flag per number) aligned to the PC's tables
+  (`a_stProcedureTable` ..., same handler runs), and check it against the scripts: a PC and a
+  Dreamcast tree of the same behaviour, node by node (the PC's trees dumped at load). Never
+  guess an entry; an unmatched number stays an open row.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine

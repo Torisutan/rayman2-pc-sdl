@@ -1,0 +1,372 @@
+/*
+ =======================================================================================
+  Name        : DCLevel.c
+  Description : Dreamcast levels: the engine's two calls (RAYMAN2_DREAMCAST_LEVELS,
+                docs/PLAN.md "Dreamcast loading", 4.3c)
+
+  GAM/Initeng.c calls fn_vDCLoadFix after the PC's fix reader and fn_vDCLoadLevel after
+  the PC's level reader. In Dreamcast mode the level call loads the images (fix, level,
+  texts), walks them, rebuilds the structures whose layout differs, relocates, then fills
+  the globals the PC reader filled from the level header's map. The PC's fix stays (input,
+  fonts), and the PC level's data stays loaded beside the Dreamcast one.
+ =======================================================================================
+ */
+#ifdef RAYMAN2_DREAMCAST_LEVELS
+
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "AI/AI_types.h"
+#include "AI/DsgMem.h"
+#include "ALW/ALW.h"
+#include "ALW/ALW_globals.h"
+#include "GAM/A3d.h"
+#include "GAM/a3x_mem.h"
+#include "GAM/Family.h"
+#include "GAM/GAM_globals.h"
+#include "GAM/GAM_types.h"
+#include "GAM/ObjType.h"
+#include "GAM/GAM_advset.h"
+#include "GLI/Init_Gli_helpers.h"
+#include "GLI/mater_st.h"
+#include "HIE/HIE_types.h"
+#include "GAM/Specif/DCLoad.h"
+#include "GAM/Specif/DCWalk.h"
+#include "GAM/Specif/DCConv.h"
+
+#ifndef RAYMAN2_ADVANCED_SETTINGS
+#error "the Dreamcast levels are switched on the Advanced Settings page (RAYMAN2_ADVANCED_SETTINGS)"
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
+
+/* the data folder in the game folder, as on the disc; the ubi.ini section and language key
+   the PC's level loader reads (GAM/Initeng.c) */
+#define C_szDCFolder        "DCDATA"
+#define C_szDCIniSection    "RAYMAN2"
+#define C_szDCIniLanguage   "Language"
+
+/* the PC reader's globals the Dreamcast level replaces (GAM/Initeng.c) */
+extern unsigned long GAM_pc_g_ulNbFixObject;
+extern unsigned long GAM_pc_g_a_ulFixObject[21];
+extern unsigned int *GAM_pc_g_p_ul4b72f0;
+extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
+
+/* Dreamcast mode: chosen at start (the setting takes effect at the next start) */
+static unsigned char gs_bDCMode;
+/* the PC reader's first level load clears a flag of the fix characters; later ones init
+   their dynamics: the same for the Dreamcast's */
+static unsigned char gs_bDCFirstLevelDone;
+
+/* The animation bank (level header dwords 0-9 and 12, the PC's stack order). The next
+   level's PC reader writes its own part through these pointers (up to the stack's maximum),
+   so they get buffers of their own, as large as the Dreamcast array and the PC's stack. */
+typedef struct tdstDCAnimArray_
+{
+    long lDword;            /* level header dword */
+    long lStack;            /* tdstStacks index */
+    unsigned long ulSize;   /* element size (the PC's; the Dreamcast's is the same, measured) */
+    void **p_p_vGlobal;
+} tdstDCAnimArray;
+
+static const tdstDCAnimArray gs_a_stDCAnimArray[] =
+{
+    { 0, eStackA3dGENERAL, sizeof(tdstA3dGENERAL), (void **)&p_stA3dGeneral },
+    { 1, eStackVertexes, sizeof(MTH3D_tdstVector), (void **)&p_stSpeedVectors },
+    { 2, eStackQuaternions, 8, (void **)&p_stAngularSpeedQuats },
+    { 3, eStackHierarchies, sizeof(tdstCouple), (void **)&p_stHierarchies },
+    { 4, eStackNTTO, sizeof(tdstNTTO), (void **)&p_stNTTO },
+    { 5, eStackOnlyFrames, sizeof(tdstOnlyFrame), (void **)&p_stOnlyFrames },
+    { 6, eStackChannels, sizeof(tdstA3dChannel), (void **)&p_stChannels },
+    { 7, eStackFrames, sizeof(tdstA3dFrame), (void **)&p_stFrames },
+    { 8, eStackFramesKF, sizeof(int), (void **)&p_stFramesKF },
+    { 9, eStackKeyFrames, sizeof(tdstKeyFrame), (void **)&p_stKeyFrames },
+    { 12, eStackMorphData, 8, &GAM_g_pAnimStack500288 }
+};
+#define C_lDCNbAnimArrays ((long)(sizeof(gs_a_stDCAnimArray) / sizeof(gs_a_stDCAnimArray[0])))
+
+static void *gs_a_p_vDCAnimArray[C_lDCNbAnimArrays];
+
+/* A header dword after the relocation: a pointer in host memory */
+static void *fn_p_vDCHeader(long lImage, long lDword)
+{
+    void *p_vValue;
+
+    memcpy(&p_vValue, GAM_g_a_stDCImage[lImage].p_ucData + 4 * lDword, sizeof(void *));
+    return p_vValue;
+}
+
+static unsigned long fn_ulDCHeaderValue(long lImage, long lDword)
+{
+    const unsigned char *p_ucData = GAM_g_a_stDCImage[lImage].p_ucData + 4 * lDword;
+
+    return (unsigned long)p_ucData[0] | ((unsigned long)p_ucData[1] << 8)
+         | ((unsigned long)p_ucData[2] << 16) | ((unsigned long)p_ucData[3] << 24);
+}
+
+/* Before the relocation: the bytes of each animation array, up to the next structure the
+   level header names (the arrays follow one another in the image) or the image's end */
+static unsigned char fn_bDCCopyAnimArrays(void)
+{
+    GAM_tdstDCImage *p_stLevel = &GAM_g_a_stDCImage[GAM_C_lDCLevel];
+    unsigned long ulStart;
+    unsigned long ulEnd;
+    unsigned long ulOther;
+    unsigned long ulCount;
+    unsigned long ulMax;
+    long lArray;
+    long lDword;
+
+    for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
+    {
+        free(gs_a_p_vDCAnimArray[lArray]);
+        gs_a_p_vDCAnimArray[lArray] = NULL;
+    }
+    for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
+    {
+        ulStart = fn_ulDCHeaderValue(GAM_C_lDCLevel, gs_a_stDCAnimArray[lArray].lDword);
+        if (ulStart < p_stLevel->ulBase || ulStart - p_stLevel->ulBase >= p_stLevel->ulSize)
+            return 0;
+        ulEnd = p_stLevel->ulBase + p_stLevel->ulSize;
+        for (lDword = 0; lDword < 44; lDword++)
+        {
+            ulOther = fn_ulDCHeaderValue(GAM_C_lDCLevel, lDword);
+            if (ulOther > ulStart && ulOther < ulEnd)
+                ulEnd = ulOther;
+        }
+        ulCount = (ulEnd - ulStart) / gs_a_stDCAnimArray[lArray].ulSize;
+        ulMax = tdstStacks[gs_a_stDCAnimArray[lArray].lStack].ulMaxPos;
+        gs_a_p_vDCAnimArray[lArray] = calloc(ulCount > ulMax ? ulCount : ulMax, gs_a_stDCAnimArray[lArray].ulSize);
+        if (gs_a_p_vDCAnimArray[lArray] == NULL)
+            return 0;
+        memcpy(gs_a_p_vDCAnimArray[lArray], fn_p_ucDCAddress(ulStart), ulCount * gs_a_stDCAnimArray[lArray].ulSize);
+    }
+    return 1;
+}
+
+/* The fix characters of the level (the walk's records, in table order): the PC reader's
+   fix object table and, for those with a super-object in the level, its record (super-
+   object, the 3D data's matrix, flags, transparency, links) */
+static void fn_vDCFixCharacters(void)
+{
+    GAM_tdstDCVisit *d_stEntry;
+    unsigned long ulNbEntries;
+    unsigned long ulEntry;
+    unsigned char *p_ucEntry;
+    struct tdstEngineObject_ *p_stPerso;
+    HIE_tdstSuperObject *p_stSuperObject;
+    MS_tdxHandleToStandardGame h_StdGame;
+
+    ulNbEntries = fn_ulDCWalkVisits(eVisitFixCharacter, &d_stEntry);
+    if (ulNbEntries > sizeof(GAM_pc_g_a_ulFixObject) / sizeof(GAM_pc_g_a_ulFixObject[0]))
+        ulNbEntries = sizeof(GAM_pc_g_a_ulFixObject) / sizeof(GAM_pc_g_a_ulFixObject[0]);
+    GAM_pc_g_ulNbFixObject = ulNbEntries;
+    for (ulEntry = 0; ulEntry < ulNbEntries; ulEntry++)
+    {
+        p_ucEntry = fn_p_ucDCAddress(d_stEntry[ulEntry].ulAddress);
+        memcpy(&p_stPerso, p_ucEntry, sizeof(void *));
+        GAM_pc_g_a_ulFixObject[ulEntry] = (unsigned long)(size_t)p_stPerso;
+        if (d_stEntry[ulEntry].ulCount != 0x84 || p_stPerso == NULL)
+            continue;
+        memcpy(&p_stSuperObject, p_ucEntry + 4, sizeof(void *));
+        h_StdGame = p_stPerso->h_StandardGame;
+        fn_vStandardGameSetSuperObject(h_StdGame, p_stSuperObject);
+        fn_vDCConvertMatrix(p_ucEntry + 0xC, (unsigned char *)p_stPerso->h_3dData + 0x18);
+        memcpy(&p_stSuperObject->fTransparenceLevel, p_ucEntry + 8, 4);
+        memcpy(&p_stSuperObject->ulFlags, p_ucEntry + 0x74, 4);
+        memcpy(&p_stSuperObject->p_stNextBrother, p_ucEntry + 0x78, sizeof(void *));
+        memcpy(&p_stSuperObject->p_stPrevBrother, p_ucEntry + 0x7C, sizeof(void *));
+        memcpy(&p_stSuperObject->p_stFather, p_ucEntry + 0x80, sizeof(void *));
+        if (!gs_bDCFirstLevelDone)
+            h_StdGame->ucMiscFlags &= 0xF7;
+        else if (p_stPerso->h_Dynam != NULL)
+            fn_vDynamInit(p_stPerso, 0);
+    }
+    gs_bDCFirstLevelDone = 1;
+}
+
+/* The lists the PC reader completes after reading them: next brothers and fathers from the
+   tail */
+#define M_DCLinkObjectTypes(hAnchor)                                                          hTypeNext = NULL;                                                                        for (hType = g_stObjectTypes.hAnchor.hLastElementDyn; hType != NULL; hType = hType->hPrevBrotherDyn)     {                                                                                            hType->hNextBrotherDyn = hTypeNext;                                                      hType->hFatherDyn = &g_stObjectTypes.hAnchor;                                            hTypeNext = hType;                                                                   }
+
+static void fn_vDCLinkLists(void)
+{
+    tdstFamilyList *p_stFamilyNext;
+    tdstFamilyList *p_stFamily;
+    ALW_tdxHandleToModelList hModelNext;
+    ALW_tdxHandleToModelList hModel;
+    tdhHandleToObjectTypeElement hTypeNext;
+    tdhHandleToObjectTypeElement hType;
+
+    p_stFamilyNext = NULL;
+    for (p_stFamily = GAM_g_stEngineStructure.hFamilyList_hLastElementDyn; p_stFamily != NULL;
+         p_stFamily = p_stFamily->hPrevBrother)
+    {
+        p_stFamily->hNextBrother = p_stFamilyNext;
+        p_stFamily->hFather = (tdstFamilyListAnchor *)&GAM_g_stEngineStructure.hFamilyList_hFirstElementDyn;
+        p_stFamilyNext = p_stFamily;
+    }
+    hModelNext = NULL;
+    for (hModel = g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn; hModel != NULL;
+         hModel = hModel->hPrevBrotherDyn)
+    {
+        hModel->hNextBrotherDyn = hModelNext;
+        hModel->hFatherDyn = &g_stAlways.ALW_h_LstAlwaysModel;
+        hModelNext = hModel;
+    }
+    M_DCLinkObjectTypes(hFamilyType);
+    M_DCLinkObjectTypes(hModelType);
+    M_DCLinkObjectTypes(hPersonalType);
+}
+
+/* Copies the initial design variable buffer of every mind into its current one (the
+   Dreamcast's current buffers hold only the fill byte) */
+static void fn_vDCDesignVariables(void)
+{
+    GAM_tdstDCVisit *d_stDsgMem;
+    unsigned long ulNbDsgMem;
+    unsigned long ulDsgMem;
+    AI_tdstDsgMem *p_stDsgMem;
+
+    ulNbDsgMem = fn_ulDCWalkVisits(eVisitDsgMem, &d_stDsgMem);
+    for (ulDsgMem = 0; ulDsgMem < ulNbDsgMem; ulDsgMem++)
+    {
+        p_stDsgMem = (AI_tdstDsgMem *)fn_p_ucDCAddress(d_stDsgMem[ulDsgMem].ulAddress);
+        if (p_stDsgMem->p_p_stDsgVar == NULL || *p_stDsgMem->p_p_stDsgVar == NULL
+            || p_stDsgMem->p_cDsgMemBufferInit == NULL || p_stDsgMem->p_cDsgMemBuffer == NULL)
+            continue;
+        memcpy(p_stDsgMem->p_cDsgMemBuffer, p_stDsgMem->p_cDsgMemBufferInit,
+               (*p_stDsgMem->p_p_stDsgVar)->ulSize);
+    }
+}
+
+/* Textures come later (4.3c3): every visual material is drawn without one */
+static void fn_vDCBlankTextures(void)
+{
+    GAM_tdstDCConvRange *d_stRange;
+    unsigned long ulNbRanges;
+    unsigned long ulRange;
+    unsigned long ulMaterial;
+    struct GLI_tdstMaterial_ *p_stMaterial;
+    GLI_tdstAnimatedTextureNode *p_stNode;
+    long lNode;
+
+    ulNbRanges = fn_ulDCConvRanges(&d_stRange);
+    for (ulRange = 0; ulRange < ulNbRanges; ulRange++)
+    {
+        if (d_stRange[ulRange].ulKind != (unsigned long)eVisitVisualMaterial)
+            continue;
+        for (ulMaterial = 0; ulMaterial < d_stRange[ulRange].ulCount; ulMaterial++)
+        {
+            p_stMaterial = (struct GLI_tdstMaterial_ *)fn_p_ucDCAddress(d_stRange[ulRange].ulNew
+                                                                + ulMaterial * sizeof(struct GLI_tdstMaterial_));
+            p_stMaterial->p_stTexture = NULL;
+            p_stNode = p_stMaterial->p_stFistAnimatedTExtureNode;
+            for (lNode = 0; p_stNode != NULL && lNode < p_stMaterial->lNumberOfDisplayNode; lNode++)
+            {
+                p_stNode->p_stTexture = NULL;
+                p_stNode = p_stNode->p_stNextDisplayNode;
+            }
+        }
+    }
+}
+
+void fn_vDCLoadFix(void)
+{
+    char szValue[8];
+    FILE *p_stFile;
+
+    szValue[0] = '\0';
+    GLI_pc_fn_vReadIniString(C_szDCIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
+    gs_bDCMode = 0;
+    if (strcmp(szValue, "1") != 0)
+        return;
+    p_stFile = fopen(C_szDCFolder "/FIX.DAT", "rb");
+    if (p_stFile == NULL)
+        return;
+    fclose(p_stFile);
+    gs_bDCMode = 1;
+}
+
+/* The folder names on the disc: upper case */
+static void fn_vDCUpper(char *szName)
+{
+    for (; *szName; szName++)
+        *szName = (char)toupper((unsigned char)*szName);
+}
+
+void fn_vDCLoadLevel(void)
+{
+    char szLevel[GAM_C_MAX_NAME_LEVEL];
+    char szLanguage[32];
+    GAM_tdstDCWalkResult stWalk;
+    GAM_tdstDCConvResult stConv;
+    long lWrong;
+    long lArray;
+
+    if (!gs_bDCMode)
+        return;
+
+    strncpy(szLevel, fn_p_szGetLevelName(), sizeof(szLevel) - 1);
+    szLevel[sizeof(szLevel) - 1] = '\0';
+    fn_vDCUpper(szLevel);
+    szLanguage[0] = '\0';
+    GLI_pc_fn_vReadIniString(C_szDCIniSection, C_szDCIniLanguage, sizeof(szLanguage), szLanguage);
+    fn_vDCUpper(szLanguage);
+
+    fn_vDCWalkFree();
+    fn_vDCConvFree();
+    if (!fn_bDCLoadImages(C_szDCFolder, szLevel, szLanguage))
+    {
+        fprintf(stderr, "DCLoad: %s: no Dreamcast data (%s)\n", szLevel, szLanguage);
+        return;
+    }
+    if (!fn_bDCWalk(&stWalk) || !fn_bDCConvert(&stConv) || !fn_bDCCopyAnimArrays())
+    {
+        fprintf(stderr, "DCLoad: %s: out of memory\n", szLevel);
+        fn_vDCFreeImages();
+        return;
+    }
+    lWrong = fn_lDCRelocateSlots();
+    fprintf(stderr, "DCLoad: %s: %lu slots, %lu anomalies, %lu unaligned; %lu rebuilt, %lu unmapped; relocation %ld\n",
+            szLevel, stWalk.ulSlots, stWalk.ulAnomalies, stWalk.ulUnaligned, stConv.ulElements,
+            stConv.ulUnmapped, lWrong);
+    if (lWrong != 0)
+    {
+        fn_vDCFreeImages();
+        return;
+    }
+
+    /* level header (docs/PLAN.md, 4.3c1 header map) */
+    for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
+        *gs_a_stDCAnimArray[lArray].p_p_vGlobal = gs_a_p_vDCAnimArray[lArray];
+    GAM_g_ul5013c8 = (unsigned long)(size_t)fn_p_vDCHeader(GAM_C_lDCLevel, 13);
+    gp_stDynamicWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 14);
+    gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 15);
+    SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 16);
+    GAM_g_ul4a6ac8 = (unsigned long)(size_t)SECT_hFatherSector;
+    GAM_pc_g_ulMapLinkPosListHead = (unsigned int)fn_ulDCHeaderValue(GAM_C_lDCLevel, 17);
+    memcpy(&g_stAlways, fn_p_vDCHeader(GAM_C_lDCLevel, 18), 0x1C);
+    GAM_pc_g_p_ul4b72f0 = (unsigned int *)fn_p_vDCHeader(GAM_C_lDCFix, 29);
+    if (GAM_pc_g_p_ul4b72f0 != NULL)
+    {
+        *GAM_pc_g_p_ul4b72f0 = (unsigned int)(size_t)fn_p_vDCHeader(GAM_C_lDCLevel, 19);
+        if (*GAM_pc_g_p_ul4b72f0 != 0)
+            *(unsigned int **)((size_t)*GAM_pc_g_p_ul4b72f0 + 4) = GAM_pc_g_p_ul4b72f0;
+    }
+    memcpy(&g_stObjectTypes, fn_p_vDCHeader(GAM_C_lDCLevel, 20), sizeof(tdstObjectType));
+    GAM_g_stEngineStructure.a_hViewportArray = fn_p_vDCHeader(GAM_C_lDCLevel, 26);
+    memcpy(&GAM_g_stEngineStructure.hFamilyList_hFirstElementDyn, fn_p_vDCHeader(GAM_C_lDCLevel, 28), 0xC);
+    memcpy(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList_hFirstElementDyn,
+           fn_p_vDCHeader(GAM_C_lDCLevel, 29), 0xC);
+    GAM_g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 30);
+    GAM_g_stEngineStructure.g_hNextMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 31);
+    GAM_g_stEngineStructure.h_StdCamCaracter = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 32);
+    GAM_g_stEngineStructure.lSubMapNumber = (long)fn_ulDCHeaderValue(GAM_C_lDCLevel, 33);
+    fn_vDCLinkLists();
+    fn_vDCFixCharacters();
+    fn_vDCDesignVariables();
+    fn_vDCBlankTextures();
+}
+
+#endif /* RAYMAN2_DREAMCAST_LEVELS */

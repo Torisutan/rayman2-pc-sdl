@@ -30,6 +30,8 @@ typedef enum GAM_tdeDCVisit_
     eVisitBehaviourArray, eVisitStateArray, eVisitTransitionArray, eVisitProhibitArray,
     eVisitObjectListArray, eVisitObjectTable, eVisitMatrix, eVisitDynamicsAdvanced,
     eVisitDynamicsComplex, eVisitLight, eVisitAnimEvents,
+    eVisitFixCharacter,     /* an entry of the level's fix character table; count: its size */
+    eVisitZdxArray, eVisitActivationArray, eVisitZoneIndexArray,
     eVisitNbKinds
 } GAM_tdeDCVisit;
 

@@ -215,6 +215,48 @@ static const tdstMove gs_a_stMoveAnimEvents[] =
     { 0x0, 0x0, 4, eMoveEventEntry }, { 0x0, 0x4, 6, eMoveCopy }
 };
 
+/* The collide set's static lists: arrays on the Dreamcast (measured, all levels), single
+   link lists on the PC (anchor: first, last, count; element: next first).
+   tdstZdxList: anchor of collide objects, then the count again (16 bits, equal to the
+   count on all 1983 lists); its elements are the objects themselves (4 bytes) */
+static const tdstMove gs_a_stMoveZdxList[] =
+{
+    { 0x0, 0x0, 4, eMoveCopy }, { 0x0, 0x4, 4, eMoveLast }, { 0x4, 0x8, 4, eMoveCopy }, { 0x8, 0xC, 2, eMoveCopy }
+};
+/* tdstGeometricZdxList: next brother, collide object */
+static const tdstMove gs_a_stMoveZdxArray[] =
+{
+    { 0, 0x0, 4, eMoveNext }, { 0x0, 0x4, 4, eMoveCopy }
+};
+/* tdstCsaList: anchor of zone set encapsulations, {zone list, 16-bit index} on the Dreamcast */
+static const tdstMove gs_a_stMoveActivation[] =
+{
+    { 0x0, 0x0, 4, eMoveCopy }, { 0x0, 0x4, 8, eMoveLast }, { 0x4, 0x8, 4, eMoveCopy }
+};
+/* tdstZoneSetEncapsulation: next brother, zone list, index */
+static const tdstMove gs_a_stMoveActivationArray[] =
+{
+    { 0, 0x0, 4, eMoveNext }, { 0x0, 0x4, 4, eMoveCopy }, { 0x4, 0x8, 2, eMoveCopy }
+};
+/* tdstZoneSetList: anchor of zone indices, 16 bits each on the Dreamcast */
+static const tdstMove gs_a_stMoveZoneList[] =
+{
+    { 0x0, 0x0, 4, eMoveCopy }, { 0x0, 0x4, 2, eMoveLast }, { 0x4, 0x8, 4, eMoveCopy }
+};
+/* tdstZdxIndexList: next brother, index */
+static const tdstMove gs_a_stMoveZoneIndexArray[] =
+{
+    { 0, 0x0, 4, eMoveNext }, { 0x0, 0x4, 2, eMoveCopy }
+};
+
+/* tdstEngineObject: the console's defines keep 11 handles, the PC's 14: the Dreamcast has
+   no particle source, animation effect and magnet (0 here); its last handle is the sound
+   (two roll-off distances, as the PC's tdstMSSound) */
+static const tdstMove gs_a_stMovePerso[] =
+{
+    { 0x00, 0x00, 0x28, eMoveCopy }, { 0x28, 0x2C, 0x04, eMoveCopy }
+};
+
 #define M_Kind(eVisit, ulOld, ulNew, a_stMove, eArrayOf) \
     { eVisit, ulOld, ulNew, a_stMove, sizeof(a_stMove) / sizeof(tdstMove), eArrayOf }
 
@@ -250,7 +292,14 @@ static const tdstConvKind gs_a_stKind[] =
     M_Kind(eVisitVisualMaterial, 0x14C, 0x78, gs_a_stMoveVisualMaterial, eVisitNone),
     M_Kind(eVisitLight, 0xF8, 0x100, gs_a_stMoveLight, eVisitNone),
     M_Kind(eVisitSprites, 0x14, 0x7C, gs_a_stMoveSprites, eVisitNone),
-    M_Kind(eVisitAnimEvents, 6, 12, gs_a_stMoveAnimEvents, eVisitNone)
+    M_Kind(eVisitAnimEvents, 6, 12, gs_a_stMoveAnimEvents, eVisitNone),
+    M_Kind(eVisitZdxList, 0xC, 0x10, gs_a_stMoveZdxList, eVisitNone),
+    M_Kind(eVisitZdxArray, 4, 8, gs_a_stMoveZdxArray, eVisitNone),
+    M_Kind(eVisitActivation, 8, 0xC, gs_a_stMoveActivation, eVisitNone),
+    M_Kind(eVisitActivationArray, 8, 0xC, gs_a_stMoveActivationArray, eVisitNone),
+    M_Kind(eVisitZoneList, 8, 0xC, gs_a_stMoveZoneList, eVisitNone),
+    M_Kind(eVisitZoneIndexArray, 2, 8, gs_a_stMoveZoneIndexArray, eVisitNone),
+    M_Kind(eVisitPerso, 0x2C, 0x38, gs_a_stMovePerso, eVisitNone)
 };
 #define C_lNbKinds ((long)(sizeof(gs_a_stKind) / sizeof(gs_a_stKind[0])))
 
@@ -310,16 +359,20 @@ static void fn_vPut32(unsigned char *p_ucData, unsigned long ulValue)
 }
 
 /* the target of element uwNumber of the family's object tables (default and listed), 0
-   when none has it or two differ (the console's result then depends on the actor's
-   current table: 322 events of 9 levels; see docs/PLAN.md) */
+   when none has it. Where two differ (the console's result then depends on the actor's
+   current table: 322 events of 9 levels; see docs/PLAN.md), the default table's, the
+   console's own choice for an actor in its default table, until the play-time resolution
+   (4.3c6) */
 static unsigned long fn_ulEventEntry(unsigned long ulFamily, unsigned short uwNumber)
 {
     unsigned long ulList = fn_ulDCRead32(ulFamily + 0x18);
     unsigned long ulLists = fn_ulDCRead32(ulFamily + 0x1C);
     unsigned long ulCount = ulLists ? fn_ulDCRead32(ulFamily + 0x20) : 0;
+    unsigned long ulDefault = 0;
     unsigned long ulEntry = 0;
     unsigned long ulTarget;
     unsigned long ulIndex;
+    unsigned char bDiffer = 0;
 
     for (ulIndex = 0; ulIndex <= ulCount; ulIndex++)
     {
@@ -328,12 +381,14 @@ static unsigned long fn_ulEventEntry(unsigned long ulFamily, unsigned short uwNu
         if (ulList == 0 || uwNumber >= fn_uwDCRead16(ulList + 8))
             continue;
         ulTarget = fn_ulDCRead32(fn_ulDCRead32(ulList) + 0x10 * uwNumber + 4);
+        if (ulIndex == 0)
+            ulDefault = ulTarget;
         if (ulTarget && ulEntry && ulTarget != ulEntry)
-            return 0;
-        if (ulTarget)
+            bDiffer = 1;
+        if (ulTarget && !ulEntry)
             ulEntry = ulTarget;
     }
-    return ulEntry;
+    return (bDiffer && ulDefault) ? ulDefault : ulEntry;
 }
 
 /* a list link: a Dreamcast address, made a slot (the redirection points it at the copy) */
@@ -589,6 +644,16 @@ void fn_vDCConvFree(void)
     free(gs_d_stRange);
     gs_d_stRange = NULL;
     gs_ulNbRanges = 0;
+}
+
+void fn_vDCConvertMatrix(const unsigned char *p_ucOld, unsigned char *p_ucNew)
+{
+    long lMove;
+
+    memset(p_ucNew, 0, 0x58);
+    for (lMove = 0; lMove < (long)(sizeof(gs_a_stMoveMatrix) / sizeof(tdstMove)); lMove++)
+        memcpy(p_ucNew + gs_a_stMoveMatrix[lMove].uwNew, p_ucOld + gs_a_stMoveMatrix[lMove].uwOld,
+               gs_a_stMoveMatrix[lMove].uwSize);
 }
 
 #endif /* RAYMAN2_DREAMCAST_LEVELS */

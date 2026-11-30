@@ -141,6 +141,20 @@ MOVES = {
                         (0x110, 0x100, 2), (0x112, 0x102, 1),
                         ("const", 0x103, bytes([1])), ("const", 0x104, bytes([0xFF])),
                         (0x114, 0x108, 12), (0x120, 0x114, 4)]),
+    # the collide set's static lists (single link on the PC: anchor first, last, count;
+    # element next first). tdstZdxList: collide objects, count again (16 bits);
+    # tdstGeometricZdxList: next, object
+    "eVisitZdxList": (0xC, 0x10, [(0, 0, 4), ("last", 0, 4, 4), (4, 8, 4), (8, 0xC, 2)]),
+    "eVisitZdxArray": (4, 8, [("next", 0), (0, 4, 4)]),
+    # tdstCsaList: zone set encapsulations; tdstZoneSetEncapsulation: next, zone list, index
+    "eVisitActivation": (8, 0xC, [(0, 0, 4), ("last", 0, 4, 8), (4, 8, 4)]),
+    "eVisitActivationArray": (8, 0xC, [("next", 0), (0, 4, 4), (4, 8, 2)]),
+    # tdstZoneSetList: zone indices; tdstZdxIndexList: next, index
+    "eVisitZoneList": (8, 0xC, [(0, 0, 4), ("last", 0, 4, 2), (4, 8, 4)]),
+    "eVisitZoneIndexArray": (2, 8, [("next", 0), (0, 4, 2)]),
+    # tdstEngineObject: 3D data .. micro, (no particle source), sound, (no animation effect,
+    # no magnet)
+    "eVisitPerso": (0x2C, 0x38, [(4 * i, 4 * i, 4) for i in range(10)] + [(0x28, 0x2C, 4)]),
 }
 COPIES = {k: [m for m in v[2] if not isinstance(m[0], str)] for k, v in MOVES.items()}
 
@@ -150,6 +164,7 @@ def visit_kinds():
     """GAM_tdeDCVisit: name -> value, from the header (read once)."""
     text = open(WALK_H).read()
     body = re.search(r"typedef enum GAM_tdeDCVisit_\s*\{(.*?)\}", text, re.S).group(1)
+    body = re.sub(r"/\*.*?\*/", " ", body, flags=re.S)
     names = [n.split("=")[0].strip() for n in body.replace("\n", " ").split(",") if n.strip()]
     return {n: i for i, n in enumerate(names)}
 
@@ -263,17 +278,22 @@ def check_conv(images, data, slots, ranges, after, conv, owners):
                         d = struct.unpack("<I", raw(fam + 0x18, 4))[0]
                         first, n = struct.unpack("<II", raw(fam + 0x1C, 8))
                         lists = ([d] if d else []) + ([first + 0xC * i for i in range(n)] if first else [])
+                    # where they differ: the default table's (the console's choice for an
+                    # actor in its default table), else the first table's that has one
                     targets = set()
+                    ordered = []
                     for lst in lists:
                         table, cnt = struct.unpack("<I", raw(lst, 4))[0], struct.unpack("<H", raw(lst + 8, 2))[0]
-                        if number < cnt:
-                            t = struct.unpack("<I", raw(table + 16 * number + 4, 4))[0]
-                            if t:
-                                targets.add(t)
+                        t = struct.unpack("<I", raw(table + 16 * number + 4, 4))[0] if number < cnt else 0
+                        ordered.append((lst == d, t))
+                        if t:
+                            targets.add(t)
                     entries[len(targets)] = entries.get(len(targets), 0) + 1
-                    if len(targets) == 1:
+                    if targets:
+                        t = [t for _, t in ordered if t][0]
+                        if len(targets) > 1 and ordered and ordered[0][0] and ordered[0][1]:
+                            t = ordered[0][1]
                         at = new + e * nsize + m[2]
-                        t = targets.pop()
                         want[at - base:at - base + 4] = struct.pack("<I", t)
                         want_slots[at] = t
                     continue

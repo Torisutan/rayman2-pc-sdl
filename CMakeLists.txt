@@ -194,7 +194,8 @@ if(R2_DREAMCAST_LEVELS)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_pvr.c
                          ${R2_DIR}/src/GAM/Specif/DCLoad.c
                          ${R2_DIR}/src/GAM/Specif/DCWalk.c
-                         ${R2_DIR}/src/GAM/Specif/DCConv.c)
+                         ${R2_DIR}/src/GAM/Specif/DCConv.c
+                         ${R2_DIR}/src/GAM/Specif/DCLevel.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_DREAMCAST_LEVELS)
 endif()
 option(R2_FIX_BUGS "Fix the original engine's crashes and undefined behaviour (RAYMAN2_FIX_BUGS, docs/BUGS.md)" ON)

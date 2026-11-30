@@ -440,12 +440,14 @@ static void fn_vCollSet(unsigned long ulCollSet)
     unsigned long ulIndex;
     unsigned long ulGeo;
     unsigned long ulZone;
+    unsigned long ulIndices;
+    unsigned long ulNbIndices;
     long lIndex;
 
-    /* ZDx lists, activation lists, current ones */
+    /* ZDx lists, activation lists, current ones (zone lists) */
     for (lIndex = 0; lIndex < 12; lIndex++)
         fn_ulPointer(ulCollSet + 4 * lIndex);
-    /* a ZDx list: array (head, count) of collide objects */
+    /* a ZDx list: array (head, count) of collide objects, the count again (16 bits) */
     for (lIndex = 0; lIndex < 4; lIndex++)
     {
         ulList = fn_ulDCRead32(ulCollSet + 4 * lIndex);
@@ -453,6 +455,8 @@ static void fn_vCollSet(unsigned long ulCollSet)
             continue;
         ulArray = fn_ulPointer(ulList);
         ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulList + 4), 256) : 0;
+        if (ulCount && fn_bOnce(eVisitZdxArray, ulArray))
+            fn_vCount(eVisitZdxArray, ulArray, ulCount);
         for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
         {
             ulGeo = fn_ulPointer(ulArray + 4 * ulIndex);
@@ -460,7 +464,8 @@ static void fn_vCollSet(unsigned long ulCollSet)
                 fn_vCollideGeo(ulGeo);
         }
     }
-    /* an activation list: array (head, count) of {zone list, index}; a zone list: (indices, count) */
+    /* an activation list: array (head, count) of {zone list, 16-bit index}; a zone list:
+       (16-bit indices, count) */
     for (lIndex = 4; lIndex < 8; lIndex++)
     {
         ulList = fn_ulDCRead32(ulCollSet + 4 * lIndex);
@@ -468,11 +473,17 @@ static void fn_vCollSet(unsigned long ulCollSet)
             continue;
         ulArray = fn_ulPointer(ulList);
         ulCount = ulArray ? fn_ulMin(fn_ulDCRead32(ulList + 4), 65536) : 0;
+        if (ulCount && fn_bOnce(eVisitActivationArray, ulArray))
+            fn_vCount(eVisitActivationArray, ulArray, ulCount);
         for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
         {
             ulZone = fn_ulPointer(ulArray + 8 * ulIndex);
-            if (ulZone && fn_bOnce(eVisitZoneList, ulZone))
-                fn_ulPointer(ulZone);
+            if (!(ulZone && fn_bOnce(eVisitZoneList, ulZone)))
+                continue;
+            ulIndices = fn_ulPointer(ulZone);
+            ulNbIndices = ulIndices ? fn_ulMin(fn_ulDCRead32(ulZone + 4), 256) : 0;
+            if (ulNbIndices && fn_bOnce(eVisitZoneIndexArray, ulIndices))
+                fn_vCount(eVisitZoneIndexArray, ulIndices, ulNbIndices);
         }
     }
 }
@@ -1330,6 +1341,9 @@ static void fn_vFixCharacters(unsigned long ulHeader, unsigned long ulAlways)
         bAlways = (unsigned char)(ulType >= 0x10000);
         for (lType = 0; !bAlways && lType < lTypes; lType++)
             bAlways = (unsigned char)(d_ulType[lType] == ulType);
+        /* the loader reads the entries in table order (GAM/Specif/DCLoad.c) */
+        if (fn_bOnce(eVisitFixCharacter, ulEntry))
+            fn_vCount(eVisitFixCharacter, ulEntry, bAlways ? 4 : 0x84);
         if (bAlways)
         {
             ulEntry += 4;

@@ -54,7 +54,8 @@ extern unsigned char fn_bDCIsSlot(unsigned long ulSlot);
 extern long fn_lDCRelocateSlots(void);
 
 /* The engine's two calls (GAM/Initeng.c), each after the PC's own reader: in Dreamcast mode
-   the fix and level images replace the globals that reader filled; otherwise they return. */
+   the fix and level images replace the globals that reader filled; otherwise they return
+   (GAM/Specif/DCLevel.c). */
 extern void fn_vDCLoadFix(void);
 extern void fn_vDCLoadLevel(void);
 

@@ -41,6 +41,8 @@ extern unsigned char fn_bDCConvert(GAM_tdstDCConvResult *p_stResult);
    fn_vDCConvFree or the next conversion. */
 extern unsigned long fn_ulDCConvRanges(GAM_tdstDCConvRange **pp_stFirst);
 extern void fn_vDCConvFree(void);
+/* A Dreamcast matrix (0x68 bytes, the 4x4 form) in the PC's layout (0x58 bytes) */
+extern void fn_vDCConvertMatrix(const unsigned char *p_ucOld, unsigned char *p_ucNew);
 
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 
