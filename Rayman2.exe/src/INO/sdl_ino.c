@@ -239,7 +239,7 @@ void __cdecl INO_fn_vReleaseSDLInput(void)
     {
         if ( gs_a_stSlot[wSlot].p_stDevice != NULL )
         {
-            INO_fn_wReleaseDeviceSlot(gs_a_stSlot[wSlot].p_stDevice);
+            INO_pc_wReleaseDeviceSlot(gs_a_stSlot[wSlot].p_stDevice);
         }
     }
     SDL_RemoveEventWatch(fn_bWatchEvent, NULL);
@@ -321,7 +321,7 @@ static short fn_wSetupKeyboard(INO_tdstDevice *pDevice)
     INO_fn_wAddActiveKey(0xDD);
 
     /* AZERTY when the key at Q's place gives an 'a' */
-    ucProbe = (unsigned char)INO_fn_ulTranslateKeyToAscii(0x10, pDevice);
+    ucProbe = (unsigned char)INO_pc_ulTranslateScanCodeToAscii(0x10, pDevice);
     ((INO_tdstKeyboardCaps *)pDevice->p_stCaps)->wIsAzerty =
         (unsigned short)(ucProbe == 0x61 || ucProbe == 0x41);
     return 1;
@@ -406,7 +406,7 @@ static short fn_wSetupJoystick(INO_tdstDevice *pDevice, short wSlot)
   Description   : A device to a free slot: read function, caps, status
  ----------------------------------------------------------------------------------------
  */
-short __cdecl INO_fn_wAssignDeviceSlot(INO_tdstDevice *pDevice)
+short __cdecl INO_pc_wAssignDeviceSlot(INO_tdstDevice *pDevice)
 {
     short wSlot;
     short wSetup;
@@ -459,7 +459,7 @@ short __cdecl INO_fn_wAssignDeviceSlot(INO_tdstDevice *pDevice)
   Description   : The slot of a device freed
  ----------------------------------------------------------------------------------------
  */
-short __cdecl INO_fn_wReleaseDeviceSlot(INO_tdstDevice *pDevice)
+short __cdecl INO_pc_wReleaseDeviceSlot(INO_tdstDevice *pDevice)
 {
     short wSlot = fn_wFindSlot(pDevice);
 
@@ -481,7 +481,7 @@ short __cdecl INO_fn_wReleaseDeviceSlot(INO_tdstDevice *pDevice)
   Description   : Connected status: keyboard and mouse always, a gamepad while SDL has it
  ----------------------------------------------------------------------------------------
  */
-short __cdecl INO_fn_wRefreshDeviceCaps(INO_tdstDevice *pDevice)
+short __cdecl INO_pc_wRefreshDeviceCaps(INO_tdstDevice *pDevice)
 {
     short             wSlot = fn_wFindSlot(pDevice);
     INO_tdstDevState *pState = pDevice->p_stState;
@@ -507,7 +507,7 @@ short __cdecl INO_fn_wRefreshDeviceCaps(INO_tdstDevice *pDevice)
                   on, keypad operators always; other keys from SDL's keymap.
  ----------------------------------------------------------------------------------------
  */
-unsigned int __cdecl INO_fn_ulTranslateKeyToAscii(unsigned int uiKey, INO_tdstDevice *pDevice)
+unsigned int __cdecl INO_pc_ulTranslateScanCodeToAscii(unsigned int uiKey, INO_tdstDevice *pDevice)
 {
     SDL_Scancode eScancode;
     SDL_Keycode  xKey;
