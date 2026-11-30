@@ -2223,6 +2223,70 @@ language screen sets the language), `DreamcastLevels=0|1`.
     197 others. With "Dreamcast levels without script sound first" they stay 0, which the PC
     engine takes: a sound request with a NULL event returns at once (`EVT_FANTOME_PTR` is NULL in
     `SND_fn_lSendRequestSoundIndexed`; animation events go through it from `fn_vPlayEvent`).
+- **4.3c plan (user, 30.11.2026):** one sub-step per session: c1 the header map below (offline);
+  c2 the hooks (the two fenced calls, file and memory modules, relocation and conversion at
+  load, the PC globals filled from the map, the design-variable copy), measured by the Menu
+  level loading and running its scripts, **textures blank** until c3; c3 textures (texture
+  info + PVR); c4 the LNG texts; c5 input; c6 the play-time event resolver. **Input map
+  computed at load** (user decision): in Dreamcast mode the PC level scripts are read too and
+  the button nodes matched by tree position, so the PC data stays needed beside `DCDATA`.
+- **4.3c1, the header map (30.11.2026):** every dword the console's fix loader
+  (`FUN_8c03af20`) and level loader (`FUN_8c03b6e0`) reads, with the PC global the PC's
+  `GAM_pc_fn_vLoadFixStreams` / level GPT reader (`fn_vInitLevelLoop`) fills. How each row is
+  known: **code** (the console's loader or the code using the global), **data** (values on
+  Menu and Morb_00), **order** (only the PC's order; to confirm in c2). The console's loader
+  copies blocks by pointer (`memcpy(global, header[n], size)`); the PC reads them inline.
+  Fix header (`FIX.DAT` at its base):
+  | dword | console | PC | known |
+  |---|---|---|---|
+  | 0, 2 | 8 bytes into the font structure +8: text buffer address (below the fix image), the text count (887) twice as 16-bit | the LNG texts (c4) | code |
+  | 1, 3, 4 | text buffer size (0x19000, LNG loader), 0x200000, the image base | loader only | code, data |
+  | 5 | 0x10 bytes: the localisation (language count at +4, languages, misc table) | `FON_g_stGeneral` (0x14) | code |
+  | 6 | 0x288 bytes: the Dreamcast input structure | `IPT_g_hInputStructure` (kept, c5) | code |
+  | 7 | 0xA8 bytes: 42 entry-action pointers | the 0xAC block (`IPT_g_hEngineMonitoredEntry` first; 43 on the PC, which one more open) | code, data |
+  | 8 | the identity matrix (the console fills it, as the PC) | `POS_g_p_stIdentityMatrix` | code |
+  | 9-28, 42 | the fix's objects, used in place (20 slots, count 10) | `GAM_pc_g_a_ulFixObject`, `GAM_pc_g_ulNbFixObject` (the PC reads them from the level GPT) | code, data |
+  | 29 | a list head the level links into (level dword 19) | `GAM_pc_g_p_ul4b72f0` (fix GPT's last pointer) | code |
+  | 30, 32 | 0x960 bytes, the level names; their count (78, byte) | `a_szLevelName`, `ucNumberOfLevels` | code, data |
+  | 31 | the language table | `p_stLanguageTable` | code |
+  | 33 | 5 (byte) | `ucNbLanguages` | code, data |
+  | 34 | 78 again | unread | |
+  | 35, 36 | the fix's animation events, count | `GAM_g_pAnimStack500298` (events) | code |
+  | 37, 38 | the fix's texture list (count, array) | c3 | code |
+  | 40, 41, 48 | `FIX.TMP` sound patches (count, pairs, buffer) | none (NULL sounds) | code |
+  | 43 | a perso (one of the fix objects) | candidate `g_hCharacterLauchingSoundEvents` | open |
+  | 47 | a geometric object | candidate one of the two collision objects | open |
+  | 49 | a table of 16-bit pairs (a `%s.dat` list loader) | open | |
+  | 39, 44-46 | 0; 322, 530, 160 | unread by the loaders | |
+  Level header (`LEVEL.DAT` at its base):
+  | dword | console | PC | known |
+  |---|---|---|---|
+  | 0-9 | the animation bank (10 arrays) | `p_stA3dGeneral` .. `p_stKeyFrames` (fix GPT) | code, data |
+  | 10, 11 | the level's events, count (appended after the fix's) | `GAM_g_pAnimStack500298` | code |
+  | 12 | 8-byte array indexed by `A3dGENERAL` +0x34 | `GAM_g_pAnimStack500288` (morph data) | code |
+  | 13-16 | actual, dynamic, inactive dynamic world, father sector | `GAM_g_ul5013c8`, `gp_stDynamicWorld`, `gp_stInactiveDynamicWorld`, `SECT_hFatherSector` | order, walk |
+  | 17 | a list keyed by two 16-bit values (0 on both) | `GAM_pc_g_ulMapLinkPosListHead` | order |
+  | 18 | 0x1C bytes (the model list anchor at +4, links filled at load) | `g_stAlways` (the PC reads the anchor separately) | code |
+  | 19 | linked into fix dword 29 | the `GAM_pc_g_p_ul4b72f0` link | code |
+  | 20 | 0x24 bytes, three lists filled at load | `g_stObjectTypes` | code |
+  | 21 | a pointer to a global (no other user found) | candidate `gp_stLight` | open |
+  | 22 | the main character's super-object (= dword 30) | `GAM_pc_g_hMainCharacterSO` | code, data |
+  | 23, 25 | per fix object: super-object, 0x68 matrix, 5 dwords | the PC's fix-object records (0x58 matrix) | code |
+  | 26 | engine +0x1C0 (the camera list after it zeroed) | `a_hViewportArray` | code |
+  | 28, 29 | 0xC each into engine +0x1D0, +0x1DC | family list, always-active list | code, walk |
+  | 30-33 | engine +0x1E8 .. +0x1F0, +0x2C8 | main actor, next main actor, standard camera, `lSubMapNumber` | code, data |
+  | 34 | byte at engine +0xC2F (Morb_00 58) | `ucCurrentLevel` | code, data |
+  | 35, 36 | the texture list (count, array) | c3 | code, walk |
+  | 39, 40 | the demo lists | demo playback | walk |
+  | 42 | a resource (bank 0x2E or 0x30, element 0) into a global and its flag | candidate the map music (sound later) | open |
+  | 24, 27, 37, 38, 41, 43 | 5; a super-object list; the header; 2; the fix size; an allocation count | unread or loader only | |
+  The Dreamcast engine structure is the PC's from `a_hViewportArray` on, **0x10 bytes
+  earlier** to the language table, no `hLevelNameList`, 0x68-byte positions (so the level
+  names 0xC later than the PC's): every loaded field's offset agrees with that (code, data).
+  Not in either header: the PC's matrix stack (50) and its count, the key and pad define, the
+  stacks (the console's arrays are complete per level), `GAM_pc_g_l4b72f4`..`fc`, the text
+  materials, texture, geometric objects, tagged faces, alphabet and `GAM_ADDR_4a724c`: c2
+  takes the PC's values where the engine needs them, or opens a question.
 - **Order of the work (one step each, measured):** 1. PowerVR textures: LZSS + PVR decoding, checked
   on every texture of the disc (done, see Textures); 2. the walker over fix + level as a local measurement tool (every
   structure reached, pointer slots counted, compared with the dwords in range); 3. the engine
