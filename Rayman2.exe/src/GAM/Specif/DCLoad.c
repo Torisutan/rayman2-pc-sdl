@@ -288,4 +288,15 @@ long fn_lDCRelocateSlots(void)
     return 0;
 }
 
+/*----------------------------------------------------------------------------------------*/
+
+/* Dreamcast mode is not taken yet (4.3c2): the PC's data stays. */
+void fn_vDCLoadFix(void)
+{
+}
+
+void fn_vDCLoadLevel(void)
+{
+}
+
 #endif /* RAYMAN2_DREAMCAST_LEVELS */

@@ -53,6 +53,11 @@ extern unsigned char fn_bDCIsSlot(unsigned long ulSlot);
    do not fit a slot (4 bytes). */
 extern long fn_lDCRelocateSlots(void);
 
+/* The engine's two calls (GAM/Initeng.c), each after the PC's own reader: in Dreamcast mode
+   the fix and level images replace the globals that reader filled; otherwise they return. */
+extern void fn_vDCLoadFix(void);
+extern void fn_vDCLoadLevel(void);
+
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 
 #endif /* __DCLOAD_H__ */
