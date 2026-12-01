@@ -2369,6 +2369,18 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   visual materials 50; node parameters 10,190, game materials' visual materials 9,546, sound
   events in tables 4,709, designer memories 3,928, aligned boxes 230, 3D data's shadow materials
   88.
+  **After step 14 (01.12.2026): families and states through the list macros.** On the decomp's
+  original LST2 declarations (M79: `GAM/GAMHandl.h`, `GAM/GAMLst.h`; `tdstFamily`,
+  `otObjectFamilyType`): `WideFml.c` builds the family list (`LST2_M_DynamicAddTail`, again each
+  level, in a list of its own: on x86 the engine's anchor stays the engine's read; fathers = the
+  engine's anchor), each family's states and each state's transitions and prohibitions
+  (`LST2_M_StaticAddTail`; a table under `LST2_StaticIsOptimised` for transitions and
+  prohibitions; the optimised state list needs the original's reference stack and stays
+  unwritten, an `#error` there). The family's objects tables keep the image's links: the retail
+  lists are not all well formed (measured: anchors counting past the chain, last tables with a
+  next, one table its own next; 10 differences when added again). Sweep: 0 differences
+  (families 1,215, states 10,204, transitions 3,588, prohibitions 239, objects tables 881);
+  level slots reached 1,298,468, fix 19,594.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
