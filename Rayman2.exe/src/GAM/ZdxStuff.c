@@ -10,9 +10,6 @@
 #include "INT/IntersGO.h"
 #include "GAM/ObjsTbls.h"
 
-#define C_ucTypeZdd 0u
-#define C_ucTypeZde 2u
-
 #define C_ucNbPointsInGeometricAccelerator   30
 #define C_ucNbElementsInGeometricAccelerator 4
 #define C_ucNumberBidulesInElements          10
@@ -20,37 +17,8 @@
 ACP_tdxHandleOfObject g_hCollisionGeoObj;        /* 0x0050036c */
 ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;  /* 0x00501404 */
 
-typedef struct tdstZdxIndexList_ *ZDX_tdxHandleToZdxIndexList;
-typedef struct tdstGeometricZdxList_ *ZDX_tdxHandleToGeoZdxList;
-typedef struct tdstZdxList_ *ZDX_tdxHandleToZdxList;
-typedef struct tdstZoneSetList_ *ZDX_tdxHandleToZoneSetList;
-
-LST2_M_StaticUseListOf(ZDX_tdxHandleToZdxIndexList);
-LST2_M_StaticUseListOf(ZDX_tdxHandleToGeoZdxList);
-LST2_M_StaticUseListOf(ZDX_tdxHandleToZoneSetList);
-
-typedef struct tdstZdxIndexList_
-{
-   LST2_M_StaticElementDeclaration(ZDX_tdxHandleToZdxIndexList)
-   unsigned short uwZdxIndex;
-} tdstZdxIndexList;
-
-typedef struct tdstZdxList_
-{
-   LST2_M_StaticAnchorDeclaration(ZDX_tdxHandleToGeoZdxList) hGeoZdxList;
-   unsigned short uwNumberOfZdx;
-} tdstZdxList;
-
-typedef struct tdstGeometricZdxList_
-{
-   LST2_M_StaticElementDeclaration(ZDX_tdxHandleToGeoZdxList)
-   ACP_tdxHandleOfObject hGeoObj;
-} tdstGeometricZdxList;
-
-typedef struct tdstZoneSetList_
-{
-   LST2_M_StaticAnchorDeclaration(ZDX_tdxHandleToZdxIndexList) hZdxIndexList;
-} tdstZoneSetList;
+#define D_ZdxStuff_StructureDefine
+#include "GAM/ZdxStuff.h"
 
 void *fn_p_stGetCurrentZoneSetOfType2(unsigned char ucZoneType, void *hSuperObj);
 
@@ -76,21 +44,7 @@ typedef int ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob0,
 	ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob7, ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob8,
 	ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob9, ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob10;
 
-typedef struct tdstZoneSetEncapsulation_ *ZDX_tdxHandleToZoneSetEncapsulation;
-LST2_M_StaticUseListOf(ZDX_tdxHandleToZoneSetEncapsulation);
-typedef struct tdstZoneSetEncapsulation_
-{
-    LST2_M_StaticElementDeclaration(ZDX_tdxHandleToZoneSetEncapsulation)
-    void *p_stZoneSetList;
-    unsigned short uwIndex;
-} tdstZoneSetEncapsulation;
-
 extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);  /* 0x004077E0 */
-
-typedef struct tdstCsaList_
-{
-   LST2_M_StaticAnchorDeclaration(ZDX_tdxHandleToZoneSetEncapsulation) hZoneSetEncapsulationList;
-} tdstCsaList;
 
 ZDX_tdxHandleToZoneSetEncapsulation fn_p_stCreateZoneSetEncapsulation(void);
 
@@ -1188,9 +1142,6 @@ typedef int ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob0,
 	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob6,
 	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob7,
 	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob8;
-
-#define C_ucTypeZdm 1u
-#define C_ucTypeZdr 3u
 
 #include "GAM/Family.h"
 

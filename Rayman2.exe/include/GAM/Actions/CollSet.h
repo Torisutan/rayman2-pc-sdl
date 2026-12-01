@@ -4,21 +4,25 @@
 #define C_wCollsetNbCollisionVectors 2
 #define C_wCollsetNbCollisionReals	2
 
+typedef struct tdstCsaList_ *                ZDX_tdxHandleToCsaList;
+typedef struct tdstZdxList_ *                ZDX_tdxHandleToZdxList;
+typedef struct tdstZoneSetList_ *            ZDX_tdxHandleToZoneSetList;
+
 typedef struct tdstCollSet_
 {
-   void *hZddList;
-   void *hZdeList;
-   void *hZdmList;
-   void *hZdrList;
-   void *hZddActivationList;
-   void *hZdeActivationList;
-   void *hZdmActivationList;
-   void *hZdrActivationList;
+   ZDX_tdxHandleToZdxList hZddList;
+   ZDX_tdxHandleToZdxList hZdeList;
+   ZDX_tdxHandleToZdxList hZdmList;
+   ZDX_tdxHandleToZdxList hZdrList;
+   ZDX_tdxHandleToCsaList hZddActivationList;
+   ZDX_tdxHandleToCsaList hZdeActivationList;
+   ZDX_tdxHandleToCsaList hZdmActivationList;
+   ZDX_tdxHandleToCsaList hZdrActivationList;
 
-   void *hZddCurrentActivation;
-   void *hZdeCurrentActivation;
-   void *hZdrCurrentActivation;
-   void *hZdmCurrentActivation;
+   ZDX_tdxHandleToZoneSetList hZddCurrentActivation;
+   ZDX_tdxHandleToZoneSetList hZdeCurrentActivation;
+   ZDX_tdxHandleToZoneSetList hZdrCurrentActivation;
+   ZDX_tdxHandleToZoneSetList hZdmCurrentActivation;
 
 	unsigned long ulFBZddPriviligedZones;
 	unsigned long ulFBZdePriviligedZones;

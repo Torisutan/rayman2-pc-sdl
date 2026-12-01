@@ -17,29 +17,8 @@ extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 #define GAM_h_MSLight(hSO)  (*(void **)((char *)HIE_fn_hGetSuperObjectObject(hSO) + 0x1c))
 
-struct tdstMSLight_
-{
-    unsigned char    bLocalLight;
-    unsigned char    bOnlyLocalLight;
-    unsigned char    bGiroPhare;
-    unsigned char    bPulsing;
-    MTH3D_tdstVector stOffsetVect;
-    MTH3D_tdstVector stAngle;
-    MTH_tdxReal      xStepGiro;
-    MTH_tdxReal      xStepPulse;
-    MTH_tdxReal      xMaxRangePulse;
-    MTH_tdxReal      xGiroAngle;
-    struct GLI_tdstLight_ *p_stLight;
-    void            *p_stVisuLight;
-    void            *hLightInSector;
-
-    unsigned char    ucNbRLIUse;
-    unsigned char    ucFirstRLI;
-    unsigned char    ucSecondRLI;
-    MTH_tdxReal      ucBlendPercent;
-
-};
-typedef struct tdstMSLight_ *MS_tdxHandleToMSLight;
+#define D_MSLight_StructureDefine
+#include "GAM/MSlight.h"
 
 #define M_MSL(_h) ((MS_tdxHandleToMSLight)(_h))
 

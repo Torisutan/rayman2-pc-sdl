@@ -7,15 +7,8 @@
 #include "ERM/CpaError.h"
 #include "GAM/MSlight.h"
 
-typedef struct tdstSectInfo_
-{
-
-   HIE_tdstSuperObject *hCurrentSector;
-   SECT_tdxHandleOfElementLstCharacter hNodeInSector;
-
-   MTH3D_tdstVector stPreviousPosition;
-} tdstSectInfo;
-typedef struct tdstSectInfo_ * MS_tdxHandleToSectInfo;
+#define D_SectInfo_StructureDefine
+#include "GAM/Actions/SectInfo.h"
 
 /* 0x004FF764 */
 HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;

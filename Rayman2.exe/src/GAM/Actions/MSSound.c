@@ -1,12 +1,8 @@
-#include "GAM/MSSound.h"
 #include "GAM/GAM_types.h"
 #include "SND/SND.h"
 
-struct tdstMSSound_
-{
-    RollOffParam stRollOff;
-
-};
+#define D_MSSound_StructureDefine
+#include "GAM/MSSound.h"
 
 /* 0x0042DB20 */
 void __cdecl fn_vMSSoundSetSaturationDistance(MS_tdxHandleToMSSound h_MSSound, long xSaturationDistance)

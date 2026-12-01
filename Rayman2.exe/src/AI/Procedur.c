@@ -5123,7 +5123,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_LinkControl(
 }
 
 /* 0x0046E450 */
-typedef int Procedur_fn_p_stReadAnalogJoystickMario_knob0;
+typedef int Procedur_fn_p_stReadAnalogJoystickMario_knob0, Procedur_fn_p_stReadAnalogJoystickMario_knob1,
+	Procedur_fn_p_stReadAnalogJoystickMario_knob2, Procedur_fn_p_stReadAnalogJoystickMario_knob3,
+	Procedur_fn_p_stReadAnalogJoystickMario_knob4;
 AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
