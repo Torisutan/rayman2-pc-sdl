@@ -28,7 +28,9 @@ void *GLI_g_hGLContext = NULL;
 long  GLI_g_lDrawableWidth = 0;
 long  GLI_g_lDrawableHeight = 0;
 
-static int gs_iSwapInterval = -1;
+/* the swap interval last set; C_iNoSwapInterval: none yet (requests are -1, 0 and 1) */
+#define C_iNoSwapInterval   2
+static int gs_iSwapInterval = C_iNoSwapInterval;
 
 /*
  ----------------------------------------------------------------------------------------
@@ -94,7 +96,7 @@ long __cdecl GLI_fn_bCreateGLContext(HWND hWnd)
         return 0;
     }
     SDL_GL_MakeCurrent((SDL_Window *)GLI_g_p_stSDLWindow, (SDL_GLContext)GLI_g_hGLContext);
-    gs_iSwapInterval = -1;
+    gs_iSwapInterval = C_iNoSwapInterval;
     if ( !GLI_fn_bInitRenderer() )
     {
         GLI_fn_vDestroyGLContext();
