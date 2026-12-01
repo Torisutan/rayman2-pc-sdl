@@ -2268,6 +2268,35 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   its character, light, graphic, collision, activity and sound lists); the GLI light stays
   deferred with the lights. The types declared in .c files (sector info, MS light, MS sound, the
   six ZDx list types) go to their headers first (orchestra M77).
+  **Step 13 done (01.12.2026): the persos' other parts.** Types from the decomp (M77, under the
+  original's `D_<X>_StructureDefine` guards). Files as the original's module split:
+  `GAM/Specif/WideDynm.c` (`fn_h_LoadCharacterDyn`, kind `dynam`; the dynamics `dynamics`
+  allocated at the size its end flags name, report `report`, parsing data `parsing`),
+  `WideCine.c` (`fn_vLoadCineInfo`, `cineinfo`, internal structures `icineinfo`), `WideMicr.c`
+  (`fn_h_LoadMicro`, `micro`; its matrix through `fn_p_stLoadMatrix`), `WideWLst.c`
+  (`fn_h_LoadCharacterWay`, `way`; the path deferred with the graphs), `WideColl.c`
+  (`fn_h_LoadCharacterCollSet`, `collset`), `WideZdx.c` (`fn_h_LoadZdxArray`, `zdxlist`,
+  elements `geozdx` with their geometric objects through `fn_h_LoadGeometricObject`),
+  `WideAcz.c` (`fn_h_LoadArrayOfZoneSet` `csalist`, elements `zse`; `fn_p_stLoadActivationZone`
+  `zonesetlist`, elements `zdxindex`), `WideSnd.c` (`fn_h_LoadSound`, `sound`), `WideLgt.c`
+  (`fn_h_LoadCharacterLight`, `mslight`; the visual light through `fn_h_LoadGeometricObject`), the
+  sector info in `WideLvl.c` (`GAM_fn_hWideLoadSectInfo`, `sectinfo`: current sector, previous
+  position). The PC's single-link lists are linked again element by element (anchor count,
+  each element's next; the last element through the memo). Measured, Arch i686, Menu + 70
+  levels in one launch: 0 differences; the end flags give the allocated size of all 1,452
+  dynamics (scratch probe); checked: dynamics 1,452 (reports 1,249), collision sets 1,773 (ZDx
+  lists 1,275, their elements 1,659, activation lists 768, zone set encapsulations 12,693,
+  zone set lists 1,430, index elements 1,030), sounds 2,171, sector infos 5,115, ways 387,
+  lights 12, cine info 1, micro 1 (the fix's: checked at the first level); 0 unresolved
+  references, 0 pointer reads off a slot, 0 wrong targets, every `.gpt` exact. Coverage: level
+  slots reached 1,228,941 of 1,505,879 (81.6 %; step 12: 1,159,858); fix 19,604 of 29,495 (step
+  12: 17,974). The option builds with MSVC (Win32, not run). Deferred now (fields the engine
+  has set, sweep): persos 0 (step 12: 10,912); sector infos' nodes 5,115 and the lights' sector
+  nodes 12 (step 14, the sectors), the lights' GLI lights 12; aligned boxes (element type 8)
+  230, all in the ZDx zones' geometric objects (the geometry's loader has no aligned box yet);
+  node parameters 10,190, game materials' visual materials (with the textures), sound events in
+  tables 4,709, designer memories 3,928, super-object linked sectors 1,413, 3D data's shadow
+  materials 88.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
