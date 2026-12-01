@@ -46,7 +46,7 @@
 #define C_ulCollSetColliderPriority     0x65
 #define C_ulCollSetColliderUnused       0x66
 
-MS_tdxHandleToCollSet fn_h_LoadCharacterCollSet(SNA_tdxWideAddress _xCollSet)
+MS_tdxHandleToCollSet fn_h_LoadCharacterCollSet(SNA_tdxWideAddress _xCollSet, tdstEngineObject *p_stCharacter)
 {
     MS_tdxHandleToCollSet h_CollSet;
     long lIndex;
@@ -64,10 +64,10 @@ MS_tdxHandleToCollSet fn_h_LoadCharacterCollSet(SNA_tdxWideAddress _xCollSet)
     h_CollSet->hZdeList = fn_h_LoadZdxArray(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdeList));
     h_CollSet->hZdmList = fn_h_LoadZdxArray(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdmList));
     h_CollSet->hZdrList = fn_h_LoadZdxArray(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdrList));
-    h_CollSet->hZddActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZddActivationList));
-    h_CollSet->hZdeActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdeActivationList));
-    h_CollSet->hZdmActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdmActivationList));
-    h_CollSet->hZdrActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdrActivationList));
+    h_CollSet->hZddActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZddActivationList), p_stCharacter);
+    h_CollSet->hZdeActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdeActivationList), p_stCharacter);
+    h_CollSet->hZdmActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdmActivationList), p_stCharacter);
+    h_CollSet->hZdrActivationList = fn_h_LoadArrayOfZoneSet(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZdrActivationList), p_stCharacter);
     h_CollSet->hZddCurrentActivation =
         fn_p_stLoadActivationZone(SNA_fn_xWideReadPointer(_xCollSet + C_ulCollSetZddCurrentActivation));
     h_CollSet->hZdeCurrentActivation =

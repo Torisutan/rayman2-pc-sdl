@@ -255,7 +255,7 @@ tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
     p_stEngineObject->h_Dynam = fn_h_LoadCharacterDyn(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterDynam));
     fn_vLoadCineInfo(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterCineinfo), p_stEngineObject);
     p_stEngineObject->h_CollSet =
-        fn_h_LoadCharacterCollSet(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterCollSet));
+        fn_h_LoadCharacterCollSet(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterCollSet), p_stEngineObject);
     p_stEngineObject->h_MSLight = fn_h_LoadCharacterLight(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterLight));
     p_stEngineObject->h_SectInfo = GAM_fn_hWideLoadSectInfo(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterSectInfo));
     p_stEngineObject->h_Micro = fn_h_LoadMicro(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterMicro));
