@@ -19,6 +19,14 @@ State: 26.11.2026, `main` at ff1a53e, upstream 27c4e53. Rerun the measurement af
   not measured. A Linux target cannot parse the MSVC and Windows SDK headers the sources still
   include; it needs a Linux toolchain (first Linux build, PLAN step 8). The known sites are
   listed below from reading the code.
+- **Linux x86_64 (01.12.2026):** the Linux configuration (SDL, GL3 driver, linked sound, the
+  gate's feature options) built natively with gcc 16 on x86_64 (LP64), the 32-bit check in
+  `CMakeLists.txt` bypassed for the run only, `-Wpointer-to-int-cast -Wint-to-pointer-cast
+  -Wint-conversion`, `ninja -k 0`. Distinct sites: 77 layout asserts fail (the same 9 files as
+  section 6.4), 109 integer-to-pointer casts, 57 pointer-to-integer casts, 14 incompatible
+  pointer types, 5 implicit declarations, 1 int conversion. gcc reports fewer casts than the
+  clang-cl x64 run because a cast between a pointer and `long` is size-neutral on LP64; those
+  sites are `long` sites instead (section 3), which no compiler diagnostic counts.
 - **Packing, byte order:** read from the code (`#pragma pack`, file readers).
 - **Inline asm:** listed in PLAN Phase 4 "MTH target selection" (x86 only; not repeated here).
 
