@@ -670,11 +670,27 @@ loop and in the GF reader; ms per level:
 
   Against step 3 (on 3,619, 3,515) a level load takes about 300-320 ms instead of 360 here.
 
+**Step 5: level load, BGRA texture uploads (tried 01.12.2026, dropped).** The conversion wrote
+B, G, R, A from the low byte and `glTexImage2D` took `GL_BGRA` (internal `GL_RGBA8` as before),
+with `GL_UNSIGNED_INT_8_8_8_8_REV` and with `GL_UNSIGNED_BYTE`. Picture: frame hashes over the
+sweep (`--window --present 1`), Windows and Linux (Mesa, profiler build `build-linux-prof`):
+every gameplay frame identical, only loading-bar frames differ, as between two runs of one build.
+Measured (define on, interleaved, three runs each; ms, ten level loads after the boot load):
+
+| Build | `Load` sum | `DrvTexture` sum |
+|---|---|---|
+| RGBA (HEAD) | 5,146 (outlier), 2,950, 2,971, 2,970, 2,931, 2,951 | 2,796, 1,834, 1,853, 1,861, 1,840, 1,823 |
+| BGRA, `8_8_8_8_REV` | 3,139, 2,996, 3,070 | 1,948, 1,879, 1,921 |
+| BGRA, `UNSIGNED_BYTE` | 3,093, 3,004, 2,920 | 1,962, 1,864, 1,799 |
+
+No gain on this driver (Intel UHD 620): the upload's cost does not depend on the channel order
+here. Not committed; other drivers unmeasured.
+
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: steps 2-4 above. Left per level: `glTexImage2D` (about 90 ms: RGBA uploads; a
-   BGRA upload may be the driver's native path, untested), the texture conversion (47), the bar
+2. Level load: steps 2-4 above. Left per level: `glTexImage2D` (about 90 ms; BGRA uploads no
+   faster, step 5), the texture conversion (47), the bar
    refreshes (about 45, at most one per 100 ms), the two presents of the loading image (30,
    display waits), the sound banks (20-38), the cache fills of the texture files (17).
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
