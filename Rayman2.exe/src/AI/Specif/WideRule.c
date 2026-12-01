@@ -118,6 +118,9 @@ static unsigned long fn_ulNodeKind(unsigned char ucType)
     case E_ti_FamilyRef:        return eWideKindFamily;
     case E_ti_GameMaterialRef:  return eWideKindGameMaterial;
     case E_ti_Light:            return eWideKindLight;
+    case E_ti_String:           return eWideKindString;
+    case E_ti_WayPointRef:      return eWideKindWayPoint;
+    case E_ti_Graph:            return eWideKindGraph;
     default:                    return eWideKindNone;
     }
 }
@@ -125,6 +128,32 @@ static unsigned long fn_ulNodeKind(unsigned char ucType)
 /*----------------------------------------------------------------------------------------*/
 /* scripts                                                                                 */
 /*----------------------------------------------------------------------------------------*/
+
+/* a string parameter, copied to its terminator (the original's fn_vReadStringNode:
+   fn_vCreateNodeString) */
+static char *fn_szLoadNodeString(SNA_tdxWideAddress _xString)
+{
+    char *szString;
+    unsigned long ulLength;
+    unsigned long ulChar;
+
+    if (_xString == 0)
+        return NULL;
+    szString = (char *)SNA_fn_p_vWideFind(_xString, eWideKindString);
+    if (szString != NULL)
+        return szString;
+    for (ulLength = 0; SNA_fn_ucWideReadByte(_xString + ulLength) != 0; ulLength++)
+        ;
+    szString = (char *)SNA_fn_p_vWideAlloc(_xString, ulLength + 1);
+    if (szString == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xString, eWideKindString, szString);
+    for (ulChar = 0; ulChar < ulLength; ulChar++)
+        szString[ulChar] = (char)SNA_fn_ucWideReadByte(_xString + ulChar);
+    szString[ulLength] = 0;
+    return szString;
+}
+
 
 static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNode)
 {
@@ -185,8 +214,18 @@ static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNod
     case eWideKindLight:
         p_stNode->uParam.p_stLight = fn_p_stLoadStaticLight(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
         break;
+    case eWideKindString:
+        p_stNode->uParam.szString = fn_szLoadNodeString(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
+        break;
+    case eWideKindWayPoint:
+        p_stNode->uParam.m_hWayPoint = fn_h_LoadWaypoint(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
+        break;
+    case eWideKindGraph:
+        p_stNode->uParam.hGraph = fn_hLoadGraph(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
+        break;
     default:
-        /* waypoints, sound events (with the .rts table), ...: deferred (their loaders) */
+        /* buttons (the fix's input entries), sound events (with the .rts table): deferred (their
+           loaders) */
         break;
     }
 }
@@ -580,6 +619,11 @@ void AI_fn_vWideCheckNode(void *_p_vNative, void *_p_vEngine)
         GAM_M_vWideCheckDeferred(p_stE, uParam.p_stMacro);
     else
         GAM_M_vWideCheckPointer(p_stN, p_stE, uParam.p_stMacro, ulKind);
+}
+
+void AI_fn_vWideCheckString(void *_p_vNative, void *_p_vEngine)
+{
+    GAM_fn_vWideCheckField((unsigned char)(strcmp((char *)_p_vNative, (char *)_p_vEngine) == 0), "string");
 }
 
 void AI_fn_vWideCheckMacro(void *_p_vNative, void *_p_vEngine)

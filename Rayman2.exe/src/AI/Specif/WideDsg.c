@@ -230,8 +230,13 @@ static void fn_vLoadDsgVarValue(char *p_cValue, SNA_tdxWideAddress xValue, tdeDs
                                     + (p_stArray->eType == eDsgVarType_Vector ? C_ulSizeofVector : C_ulSizeofArrayElement) * ucElt,
                                 p_stArray->eType);
         break;
+    case eDsgVarType_WayPoint:
+        *(struct WP_tdstWayPoint_ **)p_cValue = fn_h_LoadWaypoint(SNA_fn_xWideReadPointer(xValue));
+        break;
+    case eDsgVarType_Graph:
+        *(struct WP_tdstGraph_ **)p_cValue = fn_hLoadGraph(SNA_fn_xWideReadPointer(xValue));
+        break;
     default:
-        /* waypoints, graphs: deferred (their loaders) */
         break;
     }
 }
@@ -392,8 +397,10 @@ static void fn_vCheckDsgVarValue(char *p_cN, char *p_cE, tdeDsgVarTypeId eType)
         GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer(*(void **)p_cN, *(void **)p_cE, eWideKindGameMaterial), szType);
         break;
     case eDsgVarType_WayPoint:
+        GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer(*(void **)p_cN, *(void **)p_cE, eWideKindWayPoint), szType);
+        break;
     case eDsgVarType_Graph:
-        GAM_fn_vWideCheckDeferred(*(void **)p_cE, szType);
+        GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer(*(void **)p_cN, *(void **)p_cE, eWideKindGraph), szType);
         break;
     case eDsgVarType_List:
         p_stListN = (tdstList1 *)p_cN;

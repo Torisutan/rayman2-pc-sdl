@@ -235,6 +235,8 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/IPO/Specif/WideIPO.c
                          ${R2_DIR}/src/AI/Specif/WideRule.c
                          ${R2_DIR}/src/AI/Specif/WideDsg.c
+                         ${R2_DIR}/src/AI/Specif/WideWP.c
+                         ${R2_DIR}/src/AI/Specif/WideGrph.c
                          ${R2_DIR}/src/MEC/Specif/WideDnm.c
                          ${R2_DIR}/src/GMT/Specif/WideGmt.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_WIDE_LEVELS)

@@ -168,6 +168,12 @@ typedef enum GAM_tdeWideKind_
     eWideKindSectSoundInteraction,     /* SECT_tdstListOfSOSectorsInSoundInteraction */
     eWideKindSectSoundEvent,    /* SCT_tdstListOfSoundEvent */
     eWideKindLight,             /* GLI_tdstLight */
+    eWideKindWayPoint,          /* WP_tdstWayPoint */
+    eWideKindGraph,             /* WP_tdstGraph */
+    eWideKindGraphNode,         /* WP_tdstGraphNode: one element of a graph's node list */
+    eWideKindListOfArc,         /* WP_tdstListOfArc */
+    eWideKindArc,               /* WP_tdstWayArc: one element of an arc list */
+    eWideKindString,            /* a script's string (copied, checked by its contents) */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -297,6 +303,12 @@ extern struct GEO_tdstSprite_ *fn_h_LoadSprite(SNA_tdxWideAddress _xSprite);
    perso's) */
 struct GLI_tdstLight_;
 extern struct GLI_tdstLight_ *fn_p_stLoadStaticLight(SNA_tdxWideAddress _xLight);
+/* AI/Specif/WideWP.c, WideGrph.c (the original's AI/AIBase/Specif/u_LdWP.c, u_LdGrph.c): the
+   waypoints and the waypoint graphs (nodes, arc lists, arcs) */
+struct WP_tdstWayPoint_;
+struct WP_tdstGraph_;
+extern struct WP_tdstWayPoint_ *fn_h_LoadWaypoint(SNA_tdxWideAddress _xWayPoint);
+extern struct WP_tdstGraph_ *fn_hLoadGraph(SNA_tdxWideAddress _xGraph);
 /* COL/Specif/WideOct.c: a geometric object's octree, copied (the console builds it at load,
    COL_fn_bCreateOctree; the PC's image holds it) */
 struct COL_tdstOctree_;
@@ -447,6 +459,12 @@ extern void SECT_fn_vWideCheckActivityInteraction(void *_p_vNative, void *_p_vEn
 extern void SECT_fn_vWideCheckSoundInteraction(void *_p_vNative, void *_p_vEngine);
 extern void SECT_fn_vWideCheckSoundEvent(void *_p_vNative, void *_p_vEngine);
 extern void GLI_fn_vWideCheckLight(void *_p_vNative, void *_p_vEngine);
+extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
+extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
+extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);
+extern void WP_fn_vWideCheckListOfArc(void *_p_vNative, void *_p_vEngine);
+extern void WP_fn_vWideCheckArc(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckString(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 
