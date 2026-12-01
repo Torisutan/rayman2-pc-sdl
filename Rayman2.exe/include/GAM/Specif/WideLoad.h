@@ -121,6 +121,9 @@ typedef enum GAM_tdeWideKind_
     eWideKindBoundingSphere,    /* GEO_tdstBoundingSphere: a family's or a super-object's bounding volume */
     eWideKindParallelBox,       /* GEO_tdstParallelBox: a super-object's bounding volume */
     eWideKindMecIdCard,         /* DNM_tdstMecBaseIdCard or DNM_tdstMecCameraIdCard, by its identity */
+    eWideKindGameMaterial,      /* GMT_tdstGameMaterial */
+    eWideKindCollideMaterial,   /* GMT_tdstCollideMaterial: a game material's */
+    eWideKindMecMatCharacteristics, /* DNM_tdstMecMatCharacteristics: a game material's mechanics material */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -158,6 +161,14 @@ extern void GAM_fn_vWideLoadFamilyList(SNA_tdxWideAddress _xLastFamily);
 /* MEC/Specif/WideDnm.c (the original's MEC/Specif/DNMLoadI.c): a mechanics identity card,
    base or camera by its identity; untyped as the fields that hold it */
 extern void *fn_hLoadMecIdCard(SNA_tdxWideAddress _xIdCard);
+struct DNM_stMecMatCharacteristics;
+extern struct DNM_stMecMatCharacteristics *fn_h_LoadMecMatCharacteristics(SNA_tdxWideAddress _xMecMat);
+/* GMT/Specif/WideGmt.c (the original's GMT/Specif/GmtLoad.c, GmtZnLod.c): game materials (the
+   visual material deferred) and their collide materials */
+struct GMT_tdstGameMaterial_;
+struct GMT_tdstCollideMaterial_;
+extern struct GMT_tdstGameMaterial_ *fn_h_LoadGameMaterial(SNA_tdxWideAddress _xGameMaterial);
+extern struct GMT_tdstCollideMaterial_ *fn_h_LoadCollideMaterial(SNA_tdxWideAddress _xCollideMaterial);
 /* GAM/Specif/WideTbl.c (the original's GAM/Specif/TBLLoad.c): objects tables */
 extern struct tdstObjectsTablesList_ *fn_h_LoadObjectsTable(SNA_tdxWideAddress _xTable);
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
@@ -237,6 +248,9 @@ extern void GAM_fn_vWideCheckVector(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckBoundingSphere(void *_p_vNative, void *_p_vEngine);
 extern void HIE_fn_vWideCheckParallelBox(void *_p_vNative, void *_p_vEngine);
 extern void DNM_fn_vWideCheckMecIdCard(void *_p_vNative, void *_p_vEngine);
+extern void GMT_fn_vWideCheckGameMaterial(void *_p_vNative, void *_p_vEngine);
+extern void GMT_fn_vWideCheckCollideMaterial(void *_p_vNative, void *_p_vEngine);
+extern void DNM_fn_vWideCheckMecMatCharacteristics(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

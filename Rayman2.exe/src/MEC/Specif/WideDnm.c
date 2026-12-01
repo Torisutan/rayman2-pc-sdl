@@ -4,7 +4,8 @@
   Description : level data for targets with wide pointers: the mechanics identity cards,
                 built from the 32-bit images (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit
                 data"; the original engine's console loader: MEC/Specif/DNMLoadI.c,
-                fn_hLoadMecIdCard, fn_hLoadBaseIdentityCard, fn_hLoadCameraIdentityCard)
+                fn_hLoadMecIdCard, fn_hLoadBaseIdentityCard, fn_hLoadCameraIdentityCard;
+                fn_h_LoadMecMatCharacteristics, a game material's mechanics material)
 
   The console loader takes the card's type from its binary record; the PC's image holds
   the card itself, its identity first (DNM_fn_eIdentityCardGetType), which names the type.
@@ -39,6 +40,28 @@
 #define C_ulCameraIdCardLinearSpeed     0x04
 #define C_ulCameraIdCardAngularSpeed    0x08
 #define C_ulCameraIdCardSpeedingUp      0x0C
+
+/* DNM_tdstMecMatCharacteristics, retail layout (0x08 bytes) */
+#define C_ulMecMatSlide                 0x00
+#define C_ulMecMatRebound               0x04
+
+DNM_tdstMecMatCharacteristics *fn_h_LoadMecMatCharacteristics(SNA_tdxWideAddress _xMecMat)
+{
+    DNM_tdstMecMatCharacteristics *p_stMecMat;
+
+    if (_xMecMat == 0)
+        return NULL;
+    p_stMecMat = (DNM_tdstMecMatCharacteristics *)SNA_fn_p_vWideFind(_xMecMat, eWideKindMecMatCharacteristics);
+    if (p_stMecMat != NULL)
+        return p_stMecMat;
+    p_stMecMat = (DNM_tdstMecMatCharacteristics *)SNA_fn_p_vWideAlloc(_xMecMat, sizeof(DNM_tdstMecMatCharacteristics));
+    if (p_stMecMat == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xMecMat, eWideKindMecMatCharacteristics, p_stMecMat);
+    p_stMecMat->m_xSlide = SNA_fn_fWideReadFloat(_xMecMat + C_ulMecMatSlide);
+    p_stMecMat->m_xRebound = SNA_fn_fWideReadFloat(_xMecMat + C_ulMecMatRebound);
+    return p_stMecMat;
+}
 
 static void *fn_hLoadBaseIdentityCard(SNA_tdxWideAddress _xIdCard)
 {
@@ -137,6 +160,15 @@ void DNM_fn_vWideCheckMecIdCard(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, m_xTiltInertia);
     GAM_M_vWideCheckValue(p_stN, p_stE, m_xTiltOrigin);
     GAM_M_vWideCheckValue(p_stN, p_stE, m_stMaxSpeed);
+}
+
+void DNM_fn_vWideCheckMecMatCharacteristics(void *_p_vNative, void *_p_vEngine)
+{
+    DNM_tdstMecMatCharacteristics *p_stN = (DNM_tdstMecMatCharacteristics *)_p_vNative;
+    DNM_tdstMecMatCharacteristics *p_stE = (DNM_tdstMecMatCharacteristics *)_p_vEngine;
+
+    GAM_M_vWideCheckValue(p_stN, p_stE, m_xSlide);
+    GAM_M_vWideCheckValue(p_stN, p_stE, m_xRebound);
 }
 
 #endif /* RAYMAN2_WIDE_LEVELS */
