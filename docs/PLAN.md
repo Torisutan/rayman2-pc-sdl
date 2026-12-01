@@ -1998,6 +1998,35 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   level slots reached 256,136 of 1,505,879 (17.0 %; step 3: 224,488); fix 2,329 of 29,495.
   Deferred in the memories: 3,928 pointers of the deferred types. The option builds with MSVC
   (Win32, not run). Not run yet: a 64-bit build of the layout (no 64-bit target loads levels).
+  **Step 5 done (01.12.2026): the families (`GAM/Specif/WideFml.c`, `WideTbl.c`).** Chosen by
+  the deferred fields per field (scratch tally, sweep): the 3D data's states, objects tables and
+  families 30,246 plus the state, objects table and family node parameters 8,584; game materials
+  11,409, bounding volumes 10,957, sound events 7,386, linked objects 6,238, waypoints and graphs
+  4,560. The original console loader's names (`LoadFml.c`, `TBLLoad.c`): `fn_h_LoadFamily`
+  (default objects table, the objects tables list, `fn_vLoadStateList`, channels), `fn_h_LoadState`
+  (transitions and prohibited states: static lists, elements in the anchor's count, linked again;
+  next state), `fn_h_LoadObjectsTable` (both element arrays, stride 0x14, elements remembered one
+  by one; custom zoom vectors; events in table). Lists of states and of objects tables are single
+  links through each element's first field: the element's next is a reference
+  (`SNA_fn_vWideLoadRef`), the list loader loads the elements in order. The 3D data loads its
+  family first, then its states (initial, current, first of action, last frame, wanted) and objects
+  tables; node parameters of type action (state), objects table and family, and designer variables
+  of type action, through these loaders. The family list: walked from the engine structure's last
+  family (its `.gpt` root) through the previous brothers; next brothers and father set as
+  `GAM/Initeng.c` sets them after its read. Portability: the state's first field (the list link)
+  was declared as four bytes; now the original's `hNextBrotherSLk` pointer (same x86 layout).
+  Measured, Arch i686, Menu + 70 levels in one launch: 0 differences; checked families 1,215
+  (17,010 fields), states 10,204 (122,448), transitions 3,588, prohibitions 239, objects tables 881,
+  table elements 15,808 (115,468 fields), events in table 4,812 (generic events' values equal, the
+  engine does not relocate them), custom zooms 857; references pushed 9,164, 0 unresolved; 0 pointer
+  reads off a slot. The fix's transitions (most of the 129,448 built) are checked at the first level
+  only, as every fix object. Coverage: level slots reached 326,896 of 1,505,879 (21.7 %; step 4:
+  256,136); fix 9,000 of 29,495 (step 4: 2,329). Deferred now (fields the engine has set, sweep):
+  super-object bounding volumes 10,957 and linked objects 6,238, table element targets (physical
+  objects, ...) 9,934, state animations 9,772 and mechanics cards 9,368, node parameters 16,584
+  (sound events 7,386, game materials 6,394, strings 1,869, ...), persos 10,912, brains 5,015, sound
+  events in tables 4,709, designer memories 3,928 (waypoints, graphs), family bounding spheres
+  1,193. The option builds with MSVC (Win32, not run).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
