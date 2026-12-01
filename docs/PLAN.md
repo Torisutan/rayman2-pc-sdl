@@ -1892,6 +1892,44 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   images by slot); the fix objects' test runs after the engine's read on x86, while on a 64-bit
   target the loader is the read itself and tests the native fix persos before it sets this
   level's super-object.
+  **Step 2 done (01.12.2026): first loader family, x86 check field by field.** The original
+  engine's console loaders give names and form: `fn_h_LoadSuperObject`, `fn_p_stLoadMatrix`
+  (`HIE/Specif/WideHie.c`), `fn_p_stLoadCharacter`, `fn_h_Load3DData` and the brain
+  (`GAM/Specif/WideLvl.c`), `fn_h_LoadStandardGame` (`GAM/Specif/WideStdG.c`), `fn_p_stLoadBrain`
+  (the mind, `AI/Specif/WideRule.c`): memo first, allocate, remember, fill field by field from
+  the retail offsets (named constants per structure), load references through their loaders. A
+  super-object loads its children; one reached from elsewhere loads its father first; brothers
+  are set once the child list is built. The 3D data is loaded before the standard game (its
+  inline matrix is the perso super-object's matrix). A pointer field of a kind without a loader
+  stays NULL ("deferred": counted by the check, its slot unreached). Native memory: per source
+  block, freed with it (`SNA_fn_p_vWideAlloc`). Driver `GAM_fn_vWideLoadLevel`: fix objects, the
+  worlds, father sector, main character, then the level `.gpt`'s fix-object patches (super-object
+  links, flags, transparence, the 3D data's matrix, the first level's misc flag), as the engine
+  applies them. Readers are byte-order independent (floats from the dword's bits).
+  Found on the way (both now handled): (1) a fix object's super-object lies in the fix image; the
+  level's `.gpt` links it into the level's child lists, so a child list is followed through the
+  `.gpt`'s links for those (`GAM_fn_bWideFixLinks`), not the fix image's old ones. (2) A file's
+  header names the base it was written for of every block, the fix's included, and the engine
+  relocates by the delta from the last header (`SNA_C_pRelocDelta` is set for blocks it does not
+  load): Morb_00 was written with fix block 4/0 8 bytes off, so its pointers into the fix are
+  moved by that difference (`SNA_wide.c`: per-file alias, image and `.gpt` slots).
+  The check (x86, `GAM_fn_vWideCheck`, report lines `kind`/`difference`): every memo entry against
+  the engine's relocated object at its source address; values byte-equal, pointers equal through
+  the memo (the native target is the object built from the engine target's source address); fix
+  objects only at the first level (later, play has changed them). Measured, Arch i686, Menu + 70
+  levels in one launch: 0 differences; checked super-objects 11,320 (163,278 fields), matrices
+  10,043, persos 4,803, standard games 4,803 (105,666 fields), 3D data 4,803 (206,529 fields),
+  brains 4,707, minds 4,707; 0 pointer reads off a slot, 0 wrong targets, every `.gpt` exact.
+  Coverage: level slots reached 89,804 of 1,505,879 (6.0 %; Morb_00 4/1 606 of 5,303, 5/2 1,614
+  of 29,173, 13/1 0); fix 64 of 29,495.
+  Next families (deferred fields by count, sweep): AI (model, intelligence, reflex, designer
+  variables; 14,039 mind fields), the 3D data's family, states, object tables, channels and
+  frame (29,187), the super-objects' other linked objects (sectors, physical objects) and
+  bounding volumes (17,195), the perso's other parts (dynamics, collision set, way, light,
+  sector info, micro, ...: 10,086); then the always list, object types, engine structure, and the
+  `.ptx`/`.snd` tables. Not verified: the option on with MSVC (built with gcc only); the later
+  levels' fix-object patches (fix objects are checked at the first level only) and the
+  dynamics' init they trigger (`fn_vDynamInit`, with the dynamics' loader).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
