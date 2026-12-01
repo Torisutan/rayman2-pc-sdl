@@ -2381,6 +2381,24 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   next, one table its own next; 10 differences when added again). Sweep: 0 differences
   (families 1,215, states 10,204, transitions 3,588, prohibitions 239, objects tables 881);
   level slots reached 1,298,468, fix 19,594.
+  **Step 15 done (01.12.2026): the lights (`GLI/Specif/WideLight.c`).** Chosen (user) over the
+  node parameters, visual materials and the smaller families. The original console loader's name
+  (`GLI/Specif/LgtLoad.c`): `fn_p_stLoadStaticLight` (kind `light`), one loader for every light
+  the images hold: the sectors' static lights and DNM lights (in the list loop and in the DNM
+  node's own loader), the perso's light (`tdstMSLight` +2C) and the scripts' light parameters
+  (`E_ti_Light`). The PC image holds the light itself (`GLI_tdstLight`, 0x100 as declared): every
+  field read at its retail offset, the matrix in place (0x24, 0x58). The z-buffer maps are not
+  loaded (the light holds no size for them): deferred, and null in every image (0 deferred).
+  Measured, WSL i686 (the Arch box unreachable; same report, `R2_WIDE_REPORT=F python3
+  tools/regress.py sweep EXE OUT --frames 30 --batch 70`), Menu + 70 levels in one launch, 70 ok:
+  0 differences; lights checked 10,816 (28 fields each; static light elements 21,233, DNM nodes
+  12, perso lights 12 now point at them); 0 unresolved references, 0 pointer reads off a slot, 0
+  wrong targets. Coverage: level slots reached 1,319,734 of 1,505,879 (87.6 %; before: 1,298,468,
+  +21,266: the 21,256 light slots and 10 light parameters); fix 19,594 of 29,495 (unchanged: no
+  light in the fix). Deferred now (fields the engine has set, sweep): node parameters 10,180,
+  game materials' visual materials 9,546, sound events in tables 4,709, designer memories 3,928,
+  aligned boxes 230, sound events in sectors 201, 3D data's shadow materials 88, sky visual
+  materials 50. The option builds with MSVC (Win32, not run).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
