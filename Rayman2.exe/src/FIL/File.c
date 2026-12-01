@@ -234,17 +234,59 @@ void __cdecl FIL_fn_vBuildConcatCompleteFileName(char *szCompleteFilename, void 
 void * __cdecl FIL_fn_hOpenFileInConcatFile( void *hConcatFile, char *p_szPath, char *p_szFilename);
 
 #if defined(RAYMAN2_PERFORMANCE)
-/* One byte of the stream: straight from its cache while the cache holds one, otherwise through
-   the read, which refills the cache and answers the end of the file. Same byte, same seeks as
-   the read alone; the RLE decode below reads every byte of a texture this way
-   (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance). */
-#define M_FIL_lReadByteInConcatFile(_p_ucByte, _hStream) \
-    ( (_hStream)->ulCacheSeek < (_hStream)->ulCacheSize \
-      ? (*(_p_ucByte) = (_hStream)->p_ucCache[(_hStream)->ulCacheSeek++], 1L) \
-      : FIL_fn_lReadFileInConcatFile((_p_ucByte), 1, 1, (_hStream)) )
-#else
-#define M_FIL_lReadByteInConcatFile(_p_ucByte, _hStream) \
-    FIL_fn_lReadFileInConcatFile((_p_ucByte), 1, 1, (_hStream))
+/* The RLE decode of FIL_LoadGFLikeImageToRecord with the header values, the stream's cache and
+   the write position in locals: a byte store into the bitmap no longer makes the compiler reload
+   them, and the write steps by the bytes per pixel instead of a product per byte. A byte comes
+   straight from the cache while it holds one, otherwise through the read, which refills the
+   cache and answers the end of the file (the byte then keeps its value, as with the read alone).
+   Same bytes written in the same order, same reads and seeks (RAYMAN2_PERFORMANCE,
+   docs/PLAN.md Performance). */
+#define M_FIL_vReadByteOfDecode(_ucByte) \
+    if (ulCacheSeek < ulCacheSize) { \
+        (_ucByte) = p_ucCache[ulCacheSeek++]; \
+    } else { \
+        hStream->ulCacheSeek = ulCacheSeek; \
+        FIL_fn_lReadFileInConcatFile(&(_ucByte), 1, 1, hStream); \
+        p_ucCache   = hStream->p_ucCache; \
+        ulCacheSeek = hStream->ulCacheSeek; \
+        ulCacheSize = hStream->ulCacheSize; \
+    }
+
+static void FIL_fn_vDecodeGFPlanes(unsigned char *p_ucBitMap, unsigned long ulBpp,
+                                   unsigned long ulImageSize, unsigned char ucRLECode,
+                                   struct FIL_tdstFileInConcatFile_ *hStream)
+{
+    unsigned char *p_ucCache   = hStream->p_ucCache;
+    unsigned long  ulCacheSeek = hStream->ulCacheSeek;
+    unsigned long  ulCacheSize = hStream->ulCacheSize;
+    unsigned char *p_ucDst;
+    unsigned long  ulPlane, ulPixel, ulCount;
+    unsigned char  ucByte = 0, ucRepeatVal = 0, ucRepeatCount = 0;
+
+    for (ulPlane = 0; ulPlane < ulBpp; ulPlane++) {
+        p_ucDst = p_ucBitMap + ulPlane;
+        ulPixel = 0;
+        while (ulPixel < ulImageSize) {
+            M_FIL_vReadByteOfDecode(ucByte);
+            if (ucByte == ucRLECode) {
+                M_FIL_vReadByteOfDecode(ucRepeatVal);
+                M_FIL_vReadByteOfDecode(ucRepeatCount);
+                for (ulCount = ucRepeatCount; ulCount != 0; ulCount--) {
+                    *p_ucDst = ucRepeatVal;
+                    p_ucDst += ulBpp;
+                }
+                ulPixel += (unsigned long)ucRepeatCount;
+            } else {
+                *p_ucDst = ucByte;
+                p_ucDst += ulBpp;
+                ulPixel++;
+            }
+        }
+    }
+    hStream->ulCacheSeek = ulCacheSeek;
+}
+
+#undef M_FIL_vReadByteOfDecode
 #endif /* RAYMAN2_PERFORMANCE */
 
 /* 0x00493a40 */
@@ -313,14 +355,21 @@ void __cdecl FIL_LoadGFLikeImageToRecord(void       *hConcatFile,
     }
 
     pBitMap = pGF->p_ucBitMap;
+#if defined(RAYMAN2_PERFORMANCE)
+    FIL_fn_vDecodeGFPlanes(pBitMap, (unsigned long)pGF->stFileHeader.ucBpp,
+                           (unsigned long)pGF->stFileHeader.ulImageSize,
+                           pGF->stFileHeader.ucRLECode, hStream);
+    (void)uPlane; (void)uPixel; (void)k;
+    (void)ucByte; (void)ucRepeatVal; (void)ucRepeatCount;
+#else
     if (pGF->stFileHeader.ucBpp != 0) {
         for (uPlane = 0; uPlane < (unsigned long)pGF->stFileHeader.ucBpp; uPlane++) {
             uPixel = 0;
             while (uPixel < (unsigned long)pGF->stFileHeader.ulImageSize) {
-                M_FIL_lReadByteInConcatFile(&ucByte, hStream);
+                FIL_fn_lReadFileInConcatFile(&ucByte, 1, 1, hStream);
                 if (ucByte == pGF->stFileHeader.ucRLECode) {
-                    M_FIL_lReadByteInConcatFile(&ucRepeatVal,   hStream);
-                    M_FIL_lReadByteInConcatFile(&ucRepeatCount, hStream);
+                    FIL_fn_lReadFileInConcatFile(&ucRepeatVal,   1, 1, hStream);
+                    FIL_fn_lReadFileInConcatFile(&ucRepeatCount, 1, 1, hStream);
                     for (k = 0; k < (unsigned long)ucRepeatCount; k++) {
                         pBitMap[(uPixel + k) *
                                 (unsigned long)pGF->stFileHeader.ucBpp + uPlane] = ucRepeatVal;
@@ -333,6 +382,7 @@ void __cdecl FIL_LoadGFLikeImageToRecord(void       *hConcatFile,
             }
         }
     }
+#endif /* RAYMAN2_PERFORMANCE */
 
     FIL_fn_vCloseFileInConcatFile(&hStream);
 }
