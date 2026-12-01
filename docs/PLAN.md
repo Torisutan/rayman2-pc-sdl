@@ -2027,6 +2027,22 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   (sound events 7,386, game materials 6,394, strings 1,869, ...), persos 10,912, brains 5,015, sound
   events in tables 4,709, designer memories 3,928 (waypoints, graphs), family bounding spheres
   1,193. The option builds with MSVC (Win32, not run).
+  **Step 6 done (01.12.2026): the bounding volumes.** Chosen over the physical objects (16,172
+  deferred, but they pull in geometry) and the animations (9,772) as the smallest family: plain
+  float structures without pointers. The original console loader's names: `fn_hLoadBoundingVolume`
+  (`LoadFml.c`, the family's sphere; `GAM/Specif/WideFml.c`) and the super-object's box built in
+  `fn_h_LoadSuperObject` (`HieLoad.c`; `HIE/Specif/WideHie.c`). The console builds a box for every
+  super-object; the PC holds a box or a sphere, named by `HIE_C_Flag_ulTypeOfBoundingVolume`, so the
+  super-object's loader reads its flags first and loads a box (kind `box`, GEO_tdstParallelBox,
+  0x18) or a sphere (kind `sphere`, GEO_tdstBoundingSphere, 0x10). A perso's super-object holds
+  its family's sphere in the image (`GAM/Objinit.c` and `GAM/Always.c` set the same at init).
+  Measured, Arch i686, Menu + 70 levels in one launch: 0 differences; checked boxes 6,238,
+  spheres 1,193 (every super-object sphere is its family's); deferred super-object fields 17,195
+  -> 6,238 (the linked objects), family 1,193 -> 0; 0 pointer reads off a slot. Coverage: level
+  slots reached 339,037 of 1,505,879 (22.5 %; step 5: 326,896); fix 9,009 of 29,495. Deferred
+  now: table element targets 9,934 and super-object linked objects 6,238 (physical objects,
+  sectors), state animations 9,772 and mechanics cards 9,368, node parameters 16,584, persos
+  10,912, brains 5,015, sound events in tables 4,709, designer memories 3,928.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
