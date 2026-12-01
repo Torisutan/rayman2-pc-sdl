@@ -118,7 +118,8 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     IPO_fn_vWideCheckInstanciatedPhysicalObject, ISI_fn_vWideCheckRLI, NULL, NULL,
     GEO_fn_vWideCheckVisualSet, PCS_fn_vWideCheckCollideSet, GEO_fn_vWideCheckGeometricObject,
     GEO_fn_vWideCheckElementIndexedTriangles, GEO_fn_vWideCheckElementSprites, GEO_fn_vWideCheckSprite,
-    GEO_fn_vWideCheckElementSpheres, GEO_fn_vWideCheckElementCones, COL_fn_vWideCheckOctree,
+    GEO_fn_vWideCheckElementSpheres, GEO_fn_vWideCheckElementCones, GEO_fn_vWideCheckElementAlignedBoxes,
+    COL_fn_vWideCheckOctree,
     COL_fn_vWideCheckOctreeNode, DNM_fn_vWideCheckDynam, DNM_fn_vWideCheckDynamics, DNM_fn_vWideCheckReport,
     DNM_fn_vWideCheckParsingDatas, CAM_fn_vWideCheckCineinfo, CAM_fn_vWideCheckInternalCineinfo,
     GAM_fn_vWideCheckMicro, GAM_fn_vWideCheckWay, GAM_fn_vWideCheckCollSet, GAM_fn_vWideCheckZdxList,
@@ -131,7 +132,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GLI_fn_vWideCheckLight, WP_fn_vWideCheckWayPoint, WP_fn_vWideCheckGraph, WP_fn_vWideCheckGraphNode,
     WP_fn_vWideCheckListOfArc, WP_fn_vWideCheckArc, AI_fn_vWideCheckString,
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
-    IPT_fn_vWideCheckEntryElement, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    IPT_fn_vWideCheckEntryElement, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -140,13 +141,13 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "actionentry", "dsgvar", "dsgmem", "dsgbuffer", "family", "state", "transition", "prohibit",
     "objectstable", "otelement", "eventintable", "vector", "sphere", "box", "idcard", "gamemat",
     "collidemat", "mecmat", "anim", "po", "ipo", "rli", "lodrli", "colors", "vs", "cs", "geo",
-    "it", "sprites", "sprite", "spheres", "cones", "octree", "onode", "dynam", "dynamics", "report",
+    "it", "sprites", "sprite", "spheres", "cones", "aboxes", "octree", "onode", "dynam", "dynamics", "report",
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
     "vmat", "atexnode", "texture", "entry",
     "reals", "indices",
-    "facelist", "pointers", "isprites", "ispheres", "icones", "keywords"
+    "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };
 
 /* the kinds the fix's loaders build at its load (the input actions): checked then, before the

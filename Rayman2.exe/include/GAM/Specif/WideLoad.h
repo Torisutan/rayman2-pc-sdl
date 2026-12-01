@@ -138,6 +138,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindSprite,            /* GEO_tdstSprite: an indexed sprite's */
     eWideKindElementSpheres,    /* GEO_tdstElementSpheres */
     eWideKindElementCones,      /* GEO_tdstElementCones */
+    eWideKindElementAlignedBoxes, /* GEO_tdstElementAlignedBoxes */
     eWideKindOctree,            /* COL_tdstOctree: a geometric object's */
     eWideKindOctreeNode,        /* COL_tdstOctreeNode */
     eWideKindDynam,             /* MS_tdstDynam: a perso's mechanics */
@@ -186,6 +187,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindIndexedSprites,    /* GEO_tdstIndexedSprite: an element's sprites */
     eWideKindIndexedSpheres,    /* GEO_tdstIndexedSphere: an element's spheres */
     eWideKindIndexedCones,      /* GEO_tdstIndexedCone: an element's cones */
+    eWideKindIndexedAlignedBoxes, /* GEO_tdstIndexedAlignedBox: an element's aligned boxes */
     eWideKindKeyWordElements,   /* IPT_tdstKeyWordElement: an entry element's key words */
     eWideKindNbKinds
 } GAM_tdeWideKind;
@@ -451,6 +453,7 @@ extern void GEO_fn_vWideCheckElementSprites(void *_p_vNative, void *_p_vEngine);
 extern void GEO_fn_vWideCheckSprite(void *_p_vNative, void *_p_vEngine);
 extern void GEO_fn_vWideCheckElementSpheres(void *_p_vNative, void *_p_vEngine);
 extern void GEO_fn_vWideCheckElementCones(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckElementAlignedBoxes(void *_p_vNative, void *_p_vEngine);
 extern void COL_fn_vWideCheckOctree(void *_p_vNative, void *_p_vEngine);
 extern void COL_fn_vWideCheckOctreeNode(void *_p_vNative, void *_p_vEngine);
 extern void DNM_fn_vWideCheckDynam(void *_p_vNative, void *_p_vEngine);
