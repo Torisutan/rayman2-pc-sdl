@@ -550,7 +550,7 @@ void fn_vDCLoadLevel(void)
     memcpy(&g_stObjectTypes, fn_p_vDCHeader(GAM_C_lDCLevel, 20), sizeof(tdstObjectType));
     GAM_g_stEngineStructure.a_hViewportArray = fn_p_vDCHeader(GAM_C_lDCLevel, 26);
     memcpy(&GAM_g_stEngineStructure.hFamilyList, fn_p_vDCHeader(GAM_C_lDCLevel, 28), 0xC);
-    memcpy(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList_hFirstElementDyn,
+    memcpy(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList,
            fn_p_vDCHeader(GAM_C_lDCLevel, 29), 0xC);
     GAM_g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 30);
     GAM_g_stEngineStructure.g_hNextMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 31);

@@ -1649,7 +1649,7 @@
 "name": "fn_vTreatDynamicHierarchyOfPlatForms",
 "src": "src/GAM/GameEng.c",
 "len": 379,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040AB90",
@@ -2013,7 +2013,7 @@
 "name": "fn_bIsThisZdeInClashWithCharacterZdeOfTypes",
 "src": "src/GAM/ZdxStuff.c",
 "len": 743,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040D290",
@@ -2104,7 +2104,7 @@
 "name": "fn_hMakeOneObjectFromManyOthers",
 "src": "src/GAM/ZdxStuff.c",
 "len": 353,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040DD40",
@@ -3322,7 +3322,7 @@
 "name": "CAM_fn_vAverageSpeed",
 "src": "src/GAM/Actions/cineinfo.c",
 "len": 301,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00414550",
@@ -17034,7 +17034,7 @@
 "addr": "0x0046E450",
 "name": "fn_p_stReadAnalogJoystickMario",
 "src": "src/AI/Procedur.c",
-"len": 4879,
+"len": 4881,
 "verdict": "MISMATCH"
 },
 {
@@ -17189,7 +17189,7 @@
 "name": "fn_p_stCode4ChangeCaractere",
 "src": "src/AI/Procedur.c",
 "len": 260,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00470770",

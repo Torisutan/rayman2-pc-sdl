@@ -39,8 +39,6 @@ EXTERN void * GAM_g_lSoundVolumeLineSound;
 EXTERN void * GAM_g_lSoundVolumeLineMusic;
 EXTERN void * CAM_g_hOldTargetedPerso;
 
-struct tdstNodeCamera_;
-
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
 #define EXTERN extern
@@ -58,8 +56,6 @@ EXTERN unsigned char GAM_g_ucIsEdInGhostMode;
 #endif
 
 EXTERN void *gp_stLight;
-
-#define CAM_g_hCameraListHead      (GAM_g_stEngineStructure.hCameraList_hFirstElementDyn)
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)

@@ -295,7 +295,9 @@ HIE_tdstSuperObject *CAM_fn_hGetFather(HIE_tdstSuperObject *_h_SuperObjPerso)
 	return DNM_M_hDynamicsGetPlatformSO(p_stDynamics);
 }
 
-typedef int CAM_Tool_CAM_fn_vComputeProjection_knob0;
+typedef int CAM_Tool_CAM_fn_vComputeProjection_knob0,
+	CAM_Tool_CAM_fn_vComputeProjection_knob1,
+	CAM_Tool_CAM_fn_vComputeProjection_knob2;
 void CAM_fn_vComputeProjection(
 	MTH3D_tdstVector	*_p_sDestVector,
 	MTH3D_tdstVector	*_p_sSrcVector,

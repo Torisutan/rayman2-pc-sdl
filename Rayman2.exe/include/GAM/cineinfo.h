@@ -3,6 +3,7 @@
 
 #include "MTH/MTH_types.h"
 #include "ACP/ACP_types.h"
+#include "GAM/GAMLst.h"
 
 struct HIE_tdstSuperObject;
 
@@ -131,10 +132,8 @@ typedef struct tdstCineinfo_ *MS_tdxHandleToCineinfo;
 
 typedef struct tdstNodeCamera_
 {
-    struct HIE_tdstSuperObject *p_stSuperObjectCamera;
-    struct tdstNodeCamera_     *hNext;
-    struct tdstNodeCamera_     *hPrev;
-    void                       *hFather;
+	struct HIE_tdstSuperObject *p_stSuperObjectCamera;
+	LST2_M_DynamicElementDeclaration(tdxHandleToNodeCamera)
 } tdstNodeCamera;
 
 void __cdecl CAM_fn_vInitCompleteCineinfo(struct tdstCineinfo_ *hCineinfo);       /* 0x00413DB0 */

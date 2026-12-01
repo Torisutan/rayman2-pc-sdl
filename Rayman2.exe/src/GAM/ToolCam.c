@@ -82,13 +82,7 @@ void __cdecl CAM_fn_vReInitCameras(void)
         hViewport->bValid = FALSE;
     }
 
-    for (i = 0,
-         p_stTempNodeCamera = CAM_g_hCameraListHead,
-         p_stNextNodeCamera = (p_stTempNodeCamera != NULL) ? p_stTempNodeCamera->hNext : NULL;
-         p_stTempNodeCamera != NULL;
-         i++,
-         p_stTempNodeCamera = p_stNextNodeCamera,
-         p_stNextNodeCamera = (p_stTempNodeCamera != NULL) ? p_stTempNodeCamera->hNext : NULL)
+    LST2_M_DynamicForEachMovingElementOf(&GAM_g_stEngineStructure.hCameraList,p_stTempNodeCamera, p_stNextNodeCamera, i)
     {
         if (p_stTempNodeCamera != NULL)
         {
@@ -183,7 +177,6 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
     GAM_pc_M_bReleaseDrawSemaphore(CAM_g_hDrawSemaphore);
 }
 
-/* 0x500554 */
 void __cdecl CAM_fn_vCameraManagement(void)
 {
     tdstNodeCamera                 *p_stNodeCamera;
@@ -193,8 +186,7 @@ void __cdecl CAM_fn_vCameraManagement(void)
     tdxHandleToViewportManagement   hViewport;
     long                            i;
 
-    for (p_stNodeCamera = CAM_g_hCameraListHead; p_stNodeCamera != NULL;
-         p_stNodeCamera = p_stNodeCamera->hNext)
+    LST2_M_DynamicForEachElementOf(&GAM_g_stEngineStructure.hCameraList, p_stNodeCamera, i)
     {
         if (p_stNodeCamera != NULL)
         {

@@ -8,3 +8,6 @@ typedef struct tdstTransition_ *    tdxHandleToTransition;
 typedef struct tdstProhibit_ *    tdxHandleToProhibit;
 typedef struct tdstObjectsTableElement_ *  tdxHandleToObjectsTableElement;
 typedef struct tdstObjectsTablesList_  * tdxHandleToObjectsTablesList;
+
+typedef struct tdstNodeCamera_ *             tdxHandleToNodeCamera;
+typedef struct tdstAlwaysActiveCharacter_    *tdxHandleToAlwaysActiveCharacterNode;

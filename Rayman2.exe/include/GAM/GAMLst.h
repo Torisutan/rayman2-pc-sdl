@@ -8,3 +8,7 @@ LST2_M_StaticUseListOf(tdxHandleToState);
 LST2_M_StaticUseListOf(tdxHandleToTransition);
 LST2_M_StaticUseListOf(tdxHandleToProhibit);
 LST2_M_StaticUseListOf(tdxHandleToObjectsTablesList);
+
+LST2_M_DynamicUseListOf(tdxHandleToNodeCamera);
+
+LST2_M_DynamicUseListOf(tdxHandleToAlwaysActiveCharacterNode);

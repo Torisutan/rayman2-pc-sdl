@@ -514,28 +514,12 @@ void CAM_fn_vSetCineinfoWorkFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 
 void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject *_hSupObjectCamera)
 {
-	tdstNodeCamera *p_stTempNodeCamera;
+	tdstNodeCamera	*p_stTempNodeCamera;
 
-	p_stTempNodeCamera = (tdstNodeCamera *)fnp_vGameMallocInHLM(sizeof(tdstNodeCamera));
+	p_stTempNodeCamera=(tdstNodeCamera *)fnp_vGameMallocInHLM(sizeof(tdstNodeCamera));
 	p_stTempNodeCamera->p_stSuperObjectCamera = _hSupObjectCamera;
-
-	p_stTempNodeCamera->hPrev = NULL;
-	p_stTempNodeCamera->hFather = NULL;
-
-	p_stTempNodeCamera->hNext = NULL;
-	p_stTempNodeCamera->hPrev = GAM_g_stEngineStructure.hCameraList_hLastElementDyn;
-	p_stTempNodeCamera->hFather = &GAM_g_stEngineStructure.hCameraList_hFirstElementDyn;
-
-	if (GAM_g_stEngineStructure.hCameraList_hFirstElementDyn == NULL)
-	{
-		GAM_g_stEngineStructure.hCameraList_hFirstElementDyn = p_stTempNodeCamera;
-		GAM_g_stEngineStructure.hCameraList_hLastElementDyn = p_stTempNodeCamera;
-		GAM_g_stEngineStructure.hCameraList_lNumberOfElementsDyn++;
-		return;
-	}
-	((tdstNodeCamera *)GAM_g_stEngineStructure.hCameraList_hLastElementDyn)->hNext = p_stTempNodeCamera;
-	GAM_g_stEngineStructure.hCameraList_hLastElementDyn = p_stTempNodeCamera;
-	GAM_g_stEngineStructure.hCameraList_lNumberOfElementsDyn++;
+	LST2_M_DynamicInitElement(p_stTempNodeCamera);
+	LST2_M_DynamicAddTail(&GAM_g_stEngineStructure.hCameraList,p_stTempNodeCamera);
 }
 
 #define E_uwGameCineInfoSuperObjectNull ((unsigned short)0x10)

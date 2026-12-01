@@ -79,11 +79,6 @@ extern void __cdecl FUN_00423610(const char *name);
 #define GAM_g_stMainCharacterPosition (GAM_g_stEngineStructure.stMainCharacterPosition)
 #define GAM_g_stMainCameraPosition    (GAM_g_stEngineStructure.stMainCameraPosition)
 
-#define GAM_g_hCameraList_hLastElement       (GAM_g_stEngineStructure.hCameraList_hLastElementDyn)
-#define GAM_g_hCameraList_lNumberOfElements  (GAM_g_stEngineStructure.hCameraList_lNumberOfElementsDyn)
-#define GAM_g_hAlwaysActive_hLastElement       (GAM_g_stEngineStructure.hAlwaysActiveCharactersList_hLastElementDyn)
-#define GAM_g_hAlwaysActive_lNumberOfElements  (GAM_g_stEngineStructure.hAlwaysActiveCharactersList_lNumberOfElementsDyn)
-
 /* 0x4543c0 */
 extern unsigned char fn_bLoadCurrentGameOptions(void);
 

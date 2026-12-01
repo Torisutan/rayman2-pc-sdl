@@ -3,6 +3,24 @@
 
 #include "GAM/GAM_types.h"
 
+#if defined(D_AlwAct_StructureDefine)
+
+typedef struct tdstAlwaysActiveCharacter_
+{
+ struct HIE_tdstSuperObject *hAlwActSuperObject;
+ LST2_M_DynamicElementDeclaration(tdxHandleToAlwaysActiveCharacterNode)
+} tdstAlwaysActiveCharacter;
+
+static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode,struct HIE_tdstSuperObject *hCharacter)
+{
+	tdstAlwaysActiveCharacter *p_stCharNode;
+
+	p_stCharNode = (tdstAlwaysActiveCharacter *)hCharNode;
+	p_stCharNode->hAlwActSuperObject = hCharacter;
+}
+
+#endif
+
 #define M_ForEachAlwaysActiveCharacterNode(_hCharNode,_i) \
 for														\
 (														\

@@ -309,9 +309,9 @@ typedef struct GAM_tdstEngineStructure_
     void              *p_stFixCamera;                     /* 0x0050054c */
 
     void              *a_hViewportArray;                  /* 0x00500550 */
-    void *hCameraList_hFirstElementDyn, *hCameraList_hLastElementDyn; long hCameraList_lNumberOfElementsDyn;
+    LST2_M_DynamicAnchorDeclaration(tdxHandleToNodeCamera) hCameraList;
     LST2_M_DynamicAnchorDeclaration(tdxHandleToFamilyList) hFamilyList;
-    void *hAlwaysActiveCharactersList_hFirstElementDyn, *hAlwaysActiveCharactersList_hLastElementDyn; long hAlwaysActiveCharactersList_lNumberOfElementsDyn;
+    LST2_M_DynamicAnchorDeclaration(tdxHandleToAlwaysActiveCharacterNode) hAlwaysActiveCharactersList;
     HIE_tdstSuperObject *g_hMainActor;                    /* 0x00500578 */
     HIE_tdstSuperObject *g_hNextMainActor;                /* 0x0050057c */
     HIE_tdstSuperObject *h_StdCamCaracter;                /* 0x00500580 */
@@ -411,29 +411,9 @@ extern unsigned char g_ucGameModuleId;
 #define GAM_g_p_stAlwaysSuperObject     (*(HIE_tdstSuperObject **)&g_stAlways.d_stAlwaysSuperObject)
 #define GAM_g_p_hAlwaysGenerator        (*(void **)&g_stAlways.d_hAlwaysGenerator)
 
-typedef struct tdstAlwaysActiveCharacter tdstAlwaysActiveCharacter;
-typedef tdstAlwaysActiveCharacter *tdxHandleToAlwaysActiveCharacterNode;
-
-struct tdstAlwaysActiveCharacter
-{
-
-    struct HIE_tdstSuperObject *hAlwActSuperObject;
-
-    tdxHandleToAlwaysActiveCharacterNode p_stNext;
-};
-
-#define GAM_g_hFirstAlwaysActiveCharNode (GAM_g_stEngineStructure.hAlwaysActiveCharactersList_hFirstElementDyn)
-
 tdxHandleToAlwaysActiveCharacterNode fn_hGetFirstAlwaysActiveCharNode(void);
 HIE_tdstSuperObject *fn_hGetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode);
 tdxHandleToAlwaysActiveCharacterNode fn_hGetNextAlwaysActiveCharNode(tdxHandleToAlwaysActiveCharacterNode hCharNode);
-
-static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(
-    tdxHandleToAlwaysActiveCharacterNode hCharNode,
-    HIE_tdstSuperObject                 *hCharacter)
-{
-    hCharNode->hAlwActSuperObject = hCharacter;
-}
 
 static __inline ACP_tdxBool fn_bGetIfCharacterIsInAlwaysActiveCharacterList(
     HIE_tdstSuperObject *hCharacter)
