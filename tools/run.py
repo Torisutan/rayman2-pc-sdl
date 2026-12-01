@@ -143,7 +143,10 @@ def build_dll_folder(exe, game):
         is_link = False
     if is_link != (not os.path.isdir(own)) and os.path.lexists(box):
         if is_link:
-            os.rmdir(box)                       # the link only, never the install's folder
+            if os.path.islink(box):
+                os.remove(box)                  # Linux symlink: unlinked, as rmdir refuses it
+            else:
+                os.rmdir(box)                   # the link only, never the install's folder
         else:
             for name in os.listdir(box):        # hardlinks and copies only (mirror() of files)
                 os.remove(os.path.join(box, name))
