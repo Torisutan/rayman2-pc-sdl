@@ -81,6 +81,17 @@ extern unsigned char      SNA_fn_bWideRemember(SNA_tdxWideAddress _xAddress, uns
 extern unsigned char      SNA_fn_bWideNextMemo(unsigned long *_p_ulCursor, SNA_tdxWideAddress *_p_xAddress,
                                                unsigned long *_p_ulKind, void **_pp_vNative);
 
+/* A field pointing at an object of one kind that may be built later (the original console
+   loader's fn_vPushRef): written now when the memo has the object, else when the references
+   are resolved. _ucSize: the field's size (a pointer, or an unsigned long holding one). */
+extern void               SNA_fn_vWideLoadRef(void *_p_vField, unsigned char _ucSize,
+                                              SNA_tdxWideAddress _xTarget, unsigned long _ulKind);
+/* after the level's loaders: the references still open written; returns how many found no
+   object (their fields stay NULL); *_p_ulPushed: how many were open */
+extern unsigned long      SNA_fn_ulWideResolveRefs(unsigned long *_p_ulPushed);
+/* 1 for an address the relocation tables name a pointer slot (marks nothing) */
+extern unsigned char      SNA_fn_bWideIsSlot(SNA_tdxWideAddress _xAddress);
+
 /* The x86 check (native layout = retail layout): where SNA_pc_vLoadAndRelocate put a source
    address, and the source address of an engine pointer (0 outside the blocks kept). */
 extern void              *SNA_fn_p_vWideEngine(SNA_tdxWideAddress _xAddress);

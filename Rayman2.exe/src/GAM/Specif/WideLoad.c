@@ -102,11 +102,16 @@ typedef void (*tdfn_vWideCheck)(void *_p_vNative, void *_p_vEngine);
 static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
 {
     NULL, HIE_fn_vWideCheckSuperObject, HIE_fn_vWideCheckMatrix, GAM_fn_vWideCheckCharacter,
-    GAM_fn_vWideCheckStandardGame, GAM_fn_vWideCheck3dData, GAM_fn_vWideCheckBrain, AI_fn_vWideCheckMind
+    GAM_fn_vWideCheckStandardGame, GAM_fn_vWideCheck3dData, GAM_fn_vWideCheckBrain, AI_fn_vWideCheckMind,
+    AI_fn_vWideCheckAIModel, AI_fn_vWideCheckScriptAI, AI_fn_vWideCheckComport, AI_fn_vWideCheckTree,
+    AI_fn_vWideCheckNode, AI_fn_vWideCheckMacro, AI_fn_vWideCheckIntelligence, AI_fn_vWideCheckActionTable,
+    AI_fn_vWideCheckActionEntry
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
-    "none", "superobject", "matrix", "character", "stdgame", "3ddata", "brain", "mind"
+    "none", "superobject", "matrix", "character", "stdgame", "3ddata", "brain", "mind",
+    "aimodel", "scriptai", "comport", "tree", "node", "macro", "intelligence", "actiontable",
+    "actionentry"
 };
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
@@ -116,6 +121,9 @@ static SNA_tdxWideAddress gs_xCheckAddress;
 static char gs_a_szDifference[C_lMaxDifferences][160];
 static char gs_szPointerDetail[128];     /* the targets of the last pointer compared */
 static long gs_lNbDifferences;
+
+static unsigned long gs_ulRefsPushed;     /* references resolved after the level's loaders */
+static unsigned long gs_ulRefsLeft;
 
 static GAM_tdstWideRoot *gs_d_stRoot;
 static unsigned long gs_ulNbRoots;
@@ -391,6 +399,8 @@ void GAM_fn_vWideLoadLevel(void)
         /* the dynamics' init of the later levels (fn_vDynamInit): with the dynamics' loader */
     }
     gs_bFirstLevelDone = 1;
+    /* the references to objects built after the field that names them (behaviours) */
+    gs_ulRefsLeft = SNA_fn_ulWideResolveRefs(&gs_ulRefsPushed);
 }
 
 /*----------------------------------------------------------------------------------------*/
@@ -531,6 +541,9 @@ void GAM_fn_vWideReport(const char *_szLevel)
                 gs_a_szKind[ulRoot], gs_a_stCheck[ulRoot].ulBuilt, gs_a_stCheck[ulRoot].ulChecked,
                 gs_a_stCheck[ulRoot].ulSkipped, gs_a_stCheck[ulRoot].ulFields,
                 gs_a_stCheck[ulRoot].ulDifferences, gs_a_stCheck[ulRoot].ulDeferred);
+    AI_fn_vWideCounts(&ulSlots, &ulReached);
+    fprintf(p_stFile, "refs pushed %lu unresolved %lu; ai node type/slot mismatches %lu, action parameter slots %lu\n",
+            gs_ulRefsPushed, gs_ulRefsLeft, ulSlots, ulReached);
     for (lBlock = 0; lBlock < gs_lNbDifferences; lBlock++)
         fprintf(p_stFile, "difference %s\n", gs_a_szDifference[lBlock]);
     fclose(p_stFile);

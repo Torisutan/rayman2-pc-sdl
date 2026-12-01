@@ -98,6 +98,15 @@ typedef enum GAM_tdeWideKind_
     eWideKind3dData,            /* tdst3dData */
     eWideKindBrain,             /* AI_tdstBrain */
     eWideKindMind,              /* AI_tdstMind */
+    eWideKindAIModel,           /* AI_tdstAIModel */
+    eWideKindScriptAI,          /* AI_tdstScriptAI */
+    eWideKindComport,           /* AI_tdstComport: one element of a script AI's array */
+    eWideKindTree,              /* AI_tdstTreeInterpret: a rule, a schedule, a macro's tree */
+    eWideKindNode,              /* AI_tdstNodeInterpret: one element of a tree's node list */
+    eWideKindMacro,             /* AI_tdstMacro */
+    eWideKindIntelligence,      /* AI_tdstIntelligence (intelligence or reflex) */
+    eWideKindActionTable,       /* AI_tdstActionTable */
+    eWideKindActionEntry,       /* AI_tdstActionTableEntry: one element of a table's array */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -120,8 +129,16 @@ extern struct tdst3dData_ *fn_h_Load3DData(SNA_tdxWideAddress _x3dData);
 extern struct AI_tdstBrain_ *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain);
 /* GAM/Specif/WideStdG.c (the original's GAM/Specif/u_LdStdG.c) */
 extern struct tdstStandardGame_ *fn_h_LoadStandardGame(SNA_tdxWideAddress _xStandardGame);
-/* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind */
+/* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
+   scripts (behaviours, rules, schedules, node lists, macros), intelligence and reflex */
+struct AI_tdstAIModel_;
+struct AI_tdstMacro_;
 extern struct AI_tdstMind_ *fn_p_stLoadBrain(SNA_tdxWideAddress _xMind);
+extern struct AI_tdstAIModel_ *fn_pstLoadAIModel(SNA_tdxWideAddress _xAIModel);
+extern struct AI_tdstMacro_ *fn_p_stLoadMacro(SNA_tdxWideAddress _xMacro);
+/* the AI's own counts for the report: node parameters whose slot disagrees with the node
+   type, action table parameter dwords that are slots */
+extern void AI_fn_vWideCounts(unsigned long *_p_ulNodeMismatches, unsigned long *_p_ulActionSlots);
 
 /* The level's objects from its roots (GAM/Specif/WideLoad.c, after GAM_fn_bWideLoadLevelRoots):
    the fix objects patched as the engine's .gpt read patches them, the worlds, the main
@@ -158,6 +175,15 @@ extern void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckBrain(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckStandardGame(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckMind(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckAIModel(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckScriptAI(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckComport(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckTree(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckNode(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckMacro(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckIntelligence(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckActionTable(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckActionEntry(void *_p_vNative, void *_p_vEngine);
 
 #endif /* RAYMAN2_WIDE_LEVELS */
 

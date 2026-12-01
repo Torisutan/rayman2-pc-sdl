@@ -421,28 +421,46 @@ SNA_tdxWideAddress SNA_fn_xWideSource(void *_p_vEngine)
     return 0;
 }
 
+/* the index of the slot at an address, or the block's slot count when there is none */
+static unsigned long fn_ulSlotIndex(tdstBlock *p_stBlock, SNA_tdxWideAddress xSlot)
+{
+    unsigned long ulLow, ulHigh, ulMiddle;
+
+    ulLow = 0;
+    ulHigh = p_stBlock->ulNbSlots;
+    while (ulLow < ulHigh)
+    {
+        ulMiddle = (ulLow + ulHigh) / 2;
+        if (p_stBlock->d_stSlot[ulMiddle].ulAddress < xSlot)
+            ulLow = ulMiddle + 1;
+        else
+            ulHigh = ulMiddle;
+    }
+    if (ulLow < p_stBlock->ulNbSlots && p_stBlock->d_stSlot[ulLow].ulAddress != xSlot)
+        return p_stBlock->ulNbSlots;
+    return ulLow;
+}
+
+unsigned char SNA_fn_bWideIsSlot(SNA_tdxWideAddress _xAddress)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xAddress);
+
+    return (unsigned char)(p_stBlock != NULL && fn_ulSlotIndex(p_stBlock, _xAddress) < p_stBlock->ulNbSlots);
+}
+
 SNA_tdxWideAddress SNA_fn_xWideReadPointer(SNA_tdxWideAddress _xSlot)
 {
     tdstBlock *p_stBlock = fn_p_stBlockOf(_xSlot);
     tdstBlock *p_stTarget;
-    unsigned long ulLow, ulHigh, ulMiddle;
+    unsigned long ulLow;
     unsigned long ulValue;
     tdstSlot *p_stSlot;
 
     if (p_stBlock == NULL)
         return 0;
     ulValue = SNA_fn_ulWideReadDword(_xSlot);
-    ulLow = 0;
-    ulHigh = p_stBlock->ulNbSlots;
-    while (ulLow < ulHigh)
-    {
-        ulMiddle = (ulLow + ulHigh) / 2;
-        if (p_stBlock->d_stSlot[ulMiddle].ulAddress < _xSlot)
-            ulLow = ulMiddle + 1;
-        else
-            ulHigh = ulMiddle;
-    }
-    if (ulLow == p_stBlock->ulNbSlots || p_stBlock->d_stSlot[ulLow].ulAddress != _xSlot)
+    ulLow = fn_ulSlotIndex(p_stBlock, _xSlot);
+    if (ulLow == p_stBlock->ulNbSlots)
     {
         if (ulValue != 0)
             p_stBlock->ulNotSlot++;
@@ -652,6 +670,83 @@ unsigned char SNA_fn_bWideNextMemo(unsigned long *_p_ulCursor, SNA_tdxWideAddres
     }
     *_p_ulCursor = ulSlot;
     return 0;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* references to objects built later                                                       */
+/*----------------------------------------------------------------------------------------*/
+
+typedef struct tdstRef_
+{
+    void              *p_vField;
+    unsigned char      ucSize;
+    SNA_tdxWideAddress xTarget;
+    unsigned long      ulKind;
+} tdstRef;
+
+static tdstRef *gs_d_stRef;
+static unsigned long gs_ulNbRefs;
+static unsigned long gs_ulMaxRefs;
+static unsigned long gs_ulRefsLost;     /* no memory for the list */
+
+static void fn_vWriteRef(void *p_vField, unsigned char ucSize, void *p_vNative)
+{
+    if (ucSize == sizeof(void *))
+        *(void **)p_vField = p_vNative;
+    else
+        *(unsigned long *)p_vField = (unsigned long)(size_t)p_vNative;
+}
+
+void SNA_fn_vWideLoadRef(void *_p_vField, unsigned char _ucSize, SNA_tdxWideAddress _xTarget, unsigned long _ulKind)
+{
+    tdstRef *d_stNew;
+    void *p_vNative;
+
+    if (_xTarget == 0)
+    {
+        fn_vWriteRef(_p_vField, _ucSize, NULL);
+        return;
+    }
+    p_vNative = SNA_fn_p_vWideFind(_xTarget, _ulKind);
+    fn_vWriteRef(_p_vField, _ucSize, p_vNative);
+    if (p_vNative != NULL)
+        return;
+    if (gs_ulNbRefs == gs_ulMaxRefs)
+    {
+        d_stNew = (tdstRef *)realloc(gs_d_stRef, (gs_ulMaxRefs + 1024) * sizeof(tdstRef));
+        if (d_stNew == NULL)
+        {
+            gs_ulRefsLost++;
+            return;
+        }
+        gs_d_stRef = d_stNew;
+        gs_ulMaxRefs += 1024;
+    }
+    gs_d_stRef[gs_ulNbRefs].p_vField = _p_vField;
+    gs_d_stRef[gs_ulNbRefs].ucSize = _ucSize;
+    gs_d_stRef[gs_ulNbRefs].xTarget = _xTarget;
+    gs_d_stRef[gs_ulNbRefs].ulKind = _ulKind;
+    gs_ulNbRefs++;
+}
+
+unsigned long SNA_fn_ulWideResolveRefs(unsigned long *_p_ulPushed)
+{
+    unsigned long ulRef;
+    unsigned long ulLeft = gs_ulRefsLost;
+    void *p_vNative;
+
+    for (ulRef = 0; ulRef < gs_ulNbRefs; ulRef++)
+    {
+        p_vNative = SNA_fn_p_vWideFind(gs_d_stRef[ulRef].xTarget, gs_d_stRef[ulRef].ulKind);
+        if (p_vNative == NULL)
+            ulLeft++;
+        else
+            fn_vWriteRef(gs_d_stRef[ulRef].p_vField, gs_d_stRef[ulRef].ucSize, p_vNative);
+    }
+    *_p_ulPushed = gs_ulNbRefs + gs_ulRefsLost;
+    gs_ulNbRefs = 0;
+    gs_ulRefsLost = 0;
+    return ulLeft;
 }
 
 /*----------------------------------------------------------------------------------------*/
