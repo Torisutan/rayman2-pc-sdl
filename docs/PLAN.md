@@ -586,10 +586,43 @@ The mixer takes about 0.07 ms per 16.3 ms frame, under 0.5 % of one core (mean f
 ms, one per run in three of eight runs) are single outliers, not a load. On a one-core machine the
 mixer costs less than the engine's own frame work; nothing to optimise here.
 
+**Step 2: level load, GL3 texture conversion (`GliGL3vf.dll/src/texture/ogl_tex.c`, done
+01.12.2026).** Measured with `regress.py sweep` (one launch, ten levels chained: Morb_00, Ski_10,
+Boat01, Water_10, Learn_10, Chase_10, Vulca_10, GLob_10, Seat_10, Whale_00; 60 frames each,
+`--sound --gl3 --present 1`) and the `Load` / `DrvTexture` chronos, same machine.
+- Where a load goes (define on, before the change, temporary sub-chronos in the driver's texture
+  load, ten loads): `DrvTexture` 4.6 s of 6.9 s `Load`. Inside it: the pixel conversion
+  (`fn_vConvertLevel`, 19,097 levels of 4,103 textures) 2.2 s, the engine's texel read
+  (`GLI_g_LoadTextureInTexelField`) 0.93 s, `glTexImage2D` 0.85 s, the loading screen refreshes
+  (`AddToProgressBar`, 107 calls, at most one per 100 ms, `RAYMAN2_FAST_LOADING`) 0.56 s, the mip
+  halving 0.03 s.
+- Change (under the define): the conversion widened each channel with `fn_ulWiden`, which scans
+  the channel's mask bit by bit, four times per texel. It now reads a 256-entry table per format
+  and channel (built once from the five formats). The table holds the same widening written
+  out: `fn_ulWiden`'s scan of the top bit of `0xff000000` shifts by 32 (undefined in C; x86
+  gives the intended 8 bits, clang -O2 does not when the call is inlined into a table fill).
+- Proof: every value of every channel of the five formats (2,084) against `fn_ulWiden`, clang
+  -O0 and -O2: identical. Frame hashes (`R2_PRF_FRAMEHASH`, `--window --present 1`, the ten
+  levels, 120 frames each): every level's frames after its loading screen are identical off and
+  on (119-127 per level); the 1-5 loading-screen frames per load differ, as between two runs of
+  one build (the bar follows real time).
+- Measured (interleaved, two runs each; ms, the ten level loads after the boot load):
+
+  | Build | `Load` sum | `DrvTexture` sum | `Load` per level |
+  |---|---|---|---|
+  | define off | 5,678, 5,732 | 4,333, 4,338 | 392-707 |
+  | define on | 3,778, 3,880 | 2,444, 2,483 | 261-490 |
+
+  A level load takes a third less (about 570 to 380 ms here); the texture load 43 % less.
+- Still in a load (define on): `glTexImage2D` and the engine's texel read (about 0.09 s per
+  level each, measured before the change), the loading screen refreshes (0.06 s per level), and
+  about 0.13 s per level outside the texture load, not split yet.
+
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: `Load` and `DrvTexture` chronos exist, not analysed.
+2. Level load: step 2 above. Left: the part outside the texture load (about 0.13 s per level,
+   no chrono yet), the engine's texel read and the uploads.
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
