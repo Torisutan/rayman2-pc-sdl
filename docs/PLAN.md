@@ -1930,6 +1930,39 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   `.ptx`/`.snd` tables. Not verified: the option on with MSVC (built with gcc only); the later
   levels' fix-object patches (fix objects are checked at the first level only) and the
   dynamics' init they trigger (`fn_vDynamInit`, with the dynamics' loader).
+  **Step 3 done (01.12.2026): the AI scripts (`AI/Specif/WideRule.c`).** The original console
+  loader's names and order (`u_RdRule.c`): `fn_p_stLoadBrain` loads the mind's model
+  (`fn_pstLoadAIModel`: intelligence and reflex script AIs), then its intelligence and reflex;
+  `fn_pstLoadScriptAI`, `fn_pstLoadComportList`/`fn_p_stLoadComport` (behaviours: an array,
+  stride 0xC), `fn_pstLoadRulesList`/`fn_pstLoadRule` (trees), `fn_pstLoadNodeList` (8-byte PC
+  nodes to the end node, depth 0), `fn_p_stLoadMacro`; the intelligence (0x18) and its action
+  table (entries 0x68). Elements of the arrays (behaviours, trees, nodes, action entries) are
+  remembered one by one: the intelligence's current schedule and the action entries point at a
+  node, nodes and intelligences at a behaviour, and the intelligence's `p_p_stScriptAI` at the
+  model's field (intelligence or reflex script AI, as `fn_p_stSimulateAllocIntelligence` sets
+  it). A behaviour may be named before its script AI is loaded: `SNA_fn_vWideLoadRef` writes the
+  field now or after the level's loaders (`SNA_fn_ulWideResolveRefs`, the original's
+  `fn_vPushRef`). Node parameters by type (`tdeTypeInterpret`): perso, super-object, behaviour,
+  AI model and macro loaded; states, families, waypoints, strings, object tables, game
+  materials, lights, graphs, ... deferred; values by type (real, signed constant, else the
+  dword). Measured: every node parameter the type set calls a pointer is a slot of the block's
+  table and no other is, except the sound event's (type 30): its pointer is not in the `.sna`
+  table, the engine writes it from the sound table (`.rts`; deferred with that table).
+  Sweep, Arch i686, Menu + 70 levels in one launch: 0 differences; checked AI models 1,902,
+  script AIs 2,115, behaviours 12,133, trees 20,687, nodes 955,392 (3,796,400 fields), macros
+  1,049, intelligences 5,377, action tables 5,377 (entries 16,131); references pushed 1,129,
+  0 unresolved; 0 node type/slot mismatches; 0 slots among the action parameters (run-time
+  data). Coverage: level slots reached 224,488 of 1,505,879 (14.9 %; step 2: 89,804); fix
+  2,277 of 29,495. Deferred now (fields the engine has set, sweep): designer variables (mind
+  4,576, model 1,776), node parameters 25,168, the 3D data's family side 30,334 (more persos
+  reached through nodes), super-objects 17,195, persos 10,912, brains 5,015. The option on
+  builds with MSVC (Win32, not run). Open: `ulNoComportInitDefault` and `ulNoComportInit` hold a
+  behaviour in an `unsigned long` (as the original): fine where `long` is pointer-wide (x86,
+  LP64), not on LLP64 (Windows x64): decide with the `WIN64` target.
+  Next: the designer variables (`fn_pstLoadDsgVar`, the mind's memory: declaration, info,
+  default/initial/current buffers; lists and arrays by type). The buffers' offsets are written
+  for 4-byte pointers: a 64-bit target needs its own offsets (a layout rule from the variable
+  types, provable on x86 when it gives the retail offsets for every model): decide first.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
