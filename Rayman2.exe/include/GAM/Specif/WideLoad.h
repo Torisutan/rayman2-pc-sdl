@@ -125,6 +125,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindCollideMaterial,   /* GMT_tdstCollideMaterial: a game material's */
     eWideKindMecMatCharacteristics, /* DNM_tdstMecMatCharacteristics: a game material's mechanics material */
     eWideKindAnim,              /* tdstAnim3d: a state's animation (its events checked with it) */
+    eWideKindPhysicalObject,    /* PO_tdstPhysicalObject */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -186,6 +187,10 @@ extern unsigned char GAM_fn_bWideInitAnimStacks(SNA_tdxWideAddress _xAnimEvents,
 extern unsigned long *GAM_fn_d_ulWideLevelAnimEvents(unsigned long _ulReset, unsigned long _ulCount);
 /* events written and stack addresses outside the stacks (none expected), since the last call */
 extern void GAM_fn_vWideAnimCounts(unsigned long *_p_ulEventsWritten, unsigned long *_p_ulOutside);
+/* PO/Specif/WidePO.c (the original's PO/Specif/POLoad.c): physical objects (the visual set and
+   the collide set deferred) */
+struct PO_tdstPhysicalObject_;
+extern struct PO_tdstPhysicalObject_ *fn_h_LoadPhysicalObject(SNA_tdxWideAddress _xPhysicalObject);
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
    scripts (behaviours, rules, schedules, node lists, macros), intelligence and reflex */
 struct AI_tdstAIModel_;
@@ -267,6 +272,7 @@ extern void GMT_fn_vWideCheckGameMaterial(void *_p_vNative, void *_p_vEngine);
 extern void GMT_fn_vWideCheckCollideMaterial(void *_p_vNative, void *_p_vEngine);
 extern void DNM_fn_vWideCheckMecMatCharacteristics(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAnim(void *_p_vNative, void *_p_vEngine);
+extern void PO_fn_vWideCheckPhysicalObject(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

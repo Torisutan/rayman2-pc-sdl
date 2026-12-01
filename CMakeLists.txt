@@ -216,6 +216,7 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/WideAni.c
                          ${R2_DIR}/src/GAM/Specif/WideStdG.c
                          ${R2_DIR}/src/HIE/Specif/WideHie.c
+                         ${R2_DIR}/src/PO/Specif/WidePO.c
                          ${R2_DIR}/src/AI/Specif/WideRule.c
                          ${R2_DIR}/src/AI/Specif/WideDsg.c
                          ${R2_DIR}/src/MEC/Specif/WideDnm.c

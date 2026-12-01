@@ -113,7 +113,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GAM_fn_vWideCheckObjectsTable, GAM_fn_vWideCheckObjectsTableElement, GAM_fn_vWideCheckEventInTable,
     GAM_fn_vWideCheckVector, GAM_fn_vWideCheckBoundingSphere, HIE_fn_vWideCheckParallelBox,
     DNM_fn_vWideCheckMecIdCard, GMT_fn_vWideCheckGameMaterial, GMT_fn_vWideCheckCollideMaterial,
-    DNM_fn_vWideCheckMecMatCharacteristics, GAM_fn_vWideCheckAnim
+    DNM_fn_vWideCheckMecMatCharacteristics, GAM_fn_vWideCheckAnim, PO_fn_vWideCheckPhysicalObject
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -121,7 +121,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "aimodel", "scriptai", "comport", "tree", "node", "macro", "intelligence", "actiontable",
     "actionentry", "dsgvar", "dsgmem", "dsgbuffer", "family", "state", "transition", "prohibit",
     "objectstable", "otelement", "eventintable", "vector", "sphere", "box", "idcard", "gamemat",
-    "collidemat", "mecmat", "anim"
+    "collidemat", "mecmat", "anim", "po"
 };
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];

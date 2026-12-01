@@ -90,10 +90,12 @@ static void fn_vLoadObjectsTableElement(tdstObjectsTableElement *p_stObject, SNA
     p_stObject->p_stCustomZoom = fn_p_stLoadCustomZoom(SNA_fn_xWideReadPointer(xObject + C_ulElementCustomZoom));
     p_stObject->uwChannelNumber = SNA_fn_ulWideReadDword(xObject + C_ulElementChannelNumber);
     p_stObject->wTypeOfTarget = SNA_fn_uwWideReadWord(xObject + C_ulElementTypeOfTarget);
-    /* the target by its type: events loaded; physical objects, animations, lights, cameras,
+    /* the target by its type: events and physical objects loaded; animations, lights, cameras,
        mirrors deferred (their loaders) */
     if (p_stObject->wTypeOfTarget == C_wTdO_Event)
         p_stObject->h_Target = fn_p_stLoadEventInTable(SNA_fn_xWideReadPointer(xObject + C_ulElementTarget));
+    else if (p_stObject->wTypeOfTarget == C_wTdO_PhysicalObject)
+        p_stObject->h_Target = fn_h_LoadPhysicalObject(SNA_fn_xWideReadPointer(xObject + C_ulElementTarget));
     p_stObject->ucPhoneme = SNA_fn_ucWideReadByte(xObject + C_ulElementPhoneme);
     p_stObject->ucIntensity = SNA_fn_ucWideReadByte(xObject + C_ulElementIntensity);
     p_stObject->ucExpression = SNA_fn_ucWideReadByte(xObject + C_ulElementExpression);
@@ -174,6 +176,8 @@ void GAM_fn_vWideCheckObjectsTableElement(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stCustomZoom, eWideKindVector);
     if (p_stE->wTypeOfTarget == C_wTdO_Event)
         GAM_M_vWideCheckPointer(p_stN, p_stE, h_Target, eWideKindEventInTable);
+    else if (p_stE->wTypeOfTarget == C_wTdO_PhysicalObject)
+        GAM_M_vWideCheckPointer(p_stN, p_stE, h_Target, eWideKindPhysicalObject);
     else
         GAM_M_vWideCheckDeferred(p_stE, h_Target);
     GAM_M_vWideCheckValue(p_stN, p_stE, uwChannelNumber);
