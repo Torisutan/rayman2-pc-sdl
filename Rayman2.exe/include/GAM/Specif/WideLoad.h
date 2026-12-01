@@ -130,6 +130,24 @@ typedef enum GAM_tdeWideKind_
     eWideKindRLI,               /* ISI_tdstRLI: a received light intensity */
     eWideKindLODRLI,            /* ISI_tdstLODRLI: an RLI's LOD entries, checked by the RLI */
     eWideKindVertexColor,       /* ISI_tdstColor: a LOD entry's colours, checked by the RLI */
+    eWideKindVisualSet,         /* GEO_tdstVisualSet */
+    eWideKindCollideSet,        /* tdstPhysicalCollSet */
+    eWideKindGeometricObject,   /* GEO_tdstGeometricObject */
+    eWideKindElementIndexedTriangles, /* GEO_tdstElementIndexedTriangles */
+    eWideKindElementSprites,    /* GEO_tdstElementSprite */
+    eWideKindSprite,            /* GEO_tdstSprite: an indexed sprite's */
+    eWideKindElementSpheres,    /* GEO_tdstElementSpheres */
+    eWideKindElementCones,      /* GEO_tdstElementCones */
+    eWideKindOctree,            /* COL_tdstOctree: a geometric object's */
+    eWideKindOctreeNode,        /* COL_tdstOctreeNode */
+    /* arrays, checked by their owner */
+    eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
+    eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
+    eWideKindFaceIndexList,     /* COL_tdxFaceIndex: an octree node's face index list (copied) */
+    eWideKindPointerList,       /* an array of pointers, loaded element by element */
+    eWideKindIndexedSprites,    /* GEO_tdstIndexedSprite: an element's sprites */
+    eWideKindIndexedSpheres,    /* GEO_tdstIndexedSphere: an element's spheres */
+    eWideKindIndexedCones,      /* GEO_tdstIndexedCone: an element's cones */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -201,6 +219,22 @@ struct IPO_tdstInstanciatedPhysicalObject_;
 struct ISI_tdstRLI_;
 extern struct IPO_tdstInstanciatedPhysicalObject_ *fn_h_LoadInstanciatedPhysicalObject(SNA_tdxWideAddress _xInstanciatedPhysicalObject);
 extern struct ISI_tdstRLI_ *fn_h_LoadRLI(SNA_tdxWideAddress _xRLI);
+/* PO/Specif/WideVS.c, WideCS.c (the original's PO/Specif/VSLoad.c, CSLoad.c): visual sets and
+   collide sets */
+struct GEO_tdstVisualSet_;
+struct tdstPhysicalCollSet_;
+extern struct GEO_tdstVisualSet_ *fn_h_LoadVisualSet(SNA_tdxWideAddress _xVisualSet);
+extern struct tdstPhysicalCollSet_ *fn_h_LoadCollideSet(SNA_tdxWideAddress _xCollideSet);
+/* GLI/Specif/WideGeo.c (the original's GLI/Specif/load.c): geometric objects, their elements
+   (indexed triangles, sprites, spheres, cones; the other types deferred) and sprites */
+struct GEO_tdstGeometricObject_;
+struct GEO_tdstSprite_;
+extern struct GEO_tdstGeometricObject_ *fn_h_LoadGeometricObject(SNA_tdxWideAddress _xGeometricObject);
+extern struct GEO_tdstSprite_ *fn_h_LoadSprite(SNA_tdxWideAddress _xSprite);
+/* COL/Specif/WideOct.c: a geometric object's octree, copied (the console builds it at load,
+   COL_fn_bCreateOctree; the PC's image holds it) */
+struct COL_tdstOctree_;
+extern struct COL_tdstOctree_ *COL_fn_p_stWideLoadOctree(SNA_tdxWideAddress _xOctree, long _lNbElements);
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
    scripts (behaviours, rules, schedules, node lists, macros), intelligence and reflex */
 struct AI_tdstAIModel_;
@@ -222,6 +256,17 @@ extern struct AI_tdstDsgVar_ *fn_pstLoadDsgVar(SNA_tdxWideAddress _xDsgVar);
 extern struct AI_tdstDsgMem_ *fn_p_stLoadDsgMem(SNA_tdxWideAddress _xDsgMem);
 /* models whose zones met the 1-byte variables (none expected), since the last call */
 extern unsigned long AI_fn_ulWideDsgOverflows(void);
+
+/* Arrays without pointers, copied element by element (the images are little-endian), once per
+   source address and kind (GAM/Specif/WideLoad.c): NULL for a null address; an array of no
+   element is allocated still (the engine's pointer is set). */
+extern float *GAM_fn_d_fWideLoadReals(SNA_tdxWideAddress _xArray, unsigned long _ulNbReals);
+extern short *GAM_fn_d_wWideLoadIndices(SNA_tdxWideAddress _xArray, unsigned long _ulNbIndices);
+extern unsigned char *GAM_fn_d_ucWideLoadBytes(SNA_tdxWideAddress _xArray, unsigned long _ulNbBytes, unsigned long _ulKind);
+/* An array of pointers (kind eWideKindPointerList): the native array, its elements NULL, when
+   it is new (the caller loads them); NULL when it was built before (*_ppp_vOld: that one) or
+   for a null address */
+extern void **GAM_fn_d_p_vWideNewPointers(SNA_tdxWideAddress _xArray, unsigned long _ulNb, void ***_ppp_vOld);
 
 /* The level's objects from its roots (GAM/Specif/WideLoad.c, after GAM_fn_bWideLoadLevelRoots):
    the fix objects patched as the engine's .gpt read patches them, the worlds, the main
@@ -249,6 +294,19 @@ extern void GAM_fn_vWideCheckDeferred(void *_p_vEngine, const char *_szField);
     GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer((void *)(_p_N)->_Field, (void *)(_p_E)->_Field, (unsigned long)(_eKind)), #_Field)
 #define GAM_M_vWideCheckDeferred(_p_E, _Field) \
     GAM_fn_vWideCheckDeferred((void *)(_p_E)->_Field, #_Field)
+/* an array field: its pointer through the memo, then _ulBytes of it byte-equal */
+extern void GAM_fn_vWideCheckArray(void *_p_vNative, void *_p_vEngine, unsigned long _ulBytes, unsigned long _ulKind,
+                                   const char *_szField);
+#define GAM_M_vWideCheckArray(_p_N, _p_E, _Field, _ulNb, _eKind) \
+    GAM_fn_vWideCheckArray((void *)(_p_N)->_Field, (void *)(_p_E)->_Field, \
+                           (unsigned long)(_ulNb) * sizeof(*(_p_E)->_Field), (unsigned long)(_eKind), #_Field)
+/* an array of pointers: its pointer through the memo (eWideKindPointerList), then each element
+   through the memo as _ulKind */
+extern void GAM_fn_vWideCheckPointers(void **_d_p_vNative, void **_d_p_vEngine, unsigned long _ulNb,
+                                      unsigned long _ulKind, const char *_szField);
+#define GAM_M_vWideCheckPointers(_p_N, _p_E, _Field, _ulNb, _eKind) \
+    GAM_fn_vWideCheckPointers((void **)(_p_N)->_Field, (void **)(_p_E)->_Field, (unsigned long)(_ulNb), \
+                              (unsigned long)(_eKind), #_Field)
 
 /* the check of one kind: native object, engine object */
 extern void HIE_fn_vWideCheckSuperObject(void *_p_vNative, void *_p_vEngine);
@@ -285,6 +343,16 @@ extern void GAM_fn_vWideCheckAnim(void *_p_vNative, void *_p_vEngine);
 extern void PO_fn_vWideCheckPhysicalObject(void *_p_vNative, void *_p_vEngine);
 extern void IPO_fn_vWideCheckInstanciatedPhysicalObject(void *_p_vNative, void *_p_vEngine);
 extern void ISI_fn_vWideCheckRLI(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckVisualSet(void *_p_vNative, void *_p_vEngine);
+extern void PCS_fn_vWideCheckCollideSet(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckGeometricObject(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckElementIndexedTriangles(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckElementSprites(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckSprite(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckElementSpheres(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckElementCones(void *_p_vNative, void *_p_vEngine);
+extern void COL_fn_vWideCheckOctree(void *_p_vNative, void *_p_vEngine);
+extern void COL_fn_vWideCheckOctreeNode(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

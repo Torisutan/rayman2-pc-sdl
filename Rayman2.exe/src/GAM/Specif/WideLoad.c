@@ -114,7 +114,11 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GAM_fn_vWideCheckVector, GAM_fn_vWideCheckBoundingSphere, HIE_fn_vWideCheckParallelBox,
     DNM_fn_vWideCheckMecIdCard, GMT_fn_vWideCheckGameMaterial, GMT_fn_vWideCheckCollideMaterial,
     DNM_fn_vWideCheckMecMatCharacteristics, GAM_fn_vWideCheckAnim, PO_fn_vWideCheckPhysicalObject,
-    IPO_fn_vWideCheckInstanciatedPhysicalObject, ISI_fn_vWideCheckRLI, NULL, NULL
+    IPO_fn_vWideCheckInstanciatedPhysicalObject, ISI_fn_vWideCheckRLI, NULL, NULL,
+    GEO_fn_vWideCheckVisualSet, PCS_fn_vWideCheckCollideSet, GEO_fn_vWideCheckGeometricObject,
+    GEO_fn_vWideCheckElementIndexedTriangles, GEO_fn_vWideCheckElementSprites, GEO_fn_vWideCheckSprite,
+    GEO_fn_vWideCheckElementSpheres, GEO_fn_vWideCheckElementCones, COL_fn_vWideCheckOctree,
+    COL_fn_vWideCheckOctreeNode, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -122,7 +126,9 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "aimodel", "scriptai", "comport", "tree", "node", "macro", "intelligence", "actiontable",
     "actionentry", "dsgvar", "dsgmem", "dsgbuffer", "family", "state", "transition", "prohibit",
     "objectstable", "otelement", "eventintable", "vector", "sphere", "box", "idcard", "gamemat",
-    "collidemat", "mecmat", "anim", "po", "ipo", "rli", "lodrli", "colors"
+    "collidemat", "mecmat", "anim", "po", "ipo", "rli", "lodrli", "colors", "vs", "cs", "geo",
+    "it", "sprites", "sprite", "spheres", "cones", "octree", "onode", "reals", "indices",
+    "facelist", "pointers", "isprites", "ispheres", "icones"
 };
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
@@ -439,6 +445,71 @@ void GAM_fn_vWideLoadLevel(void)
 }
 
 /*----------------------------------------------------------------------------------------*/
+/* arrays                                                                                  */
+/*----------------------------------------------------------------------------------------*/
+
+/* the native array of a source address and kind, new (zeroed) or built before */
+static void *fn_p_vArray(SNA_tdxWideAddress xArray, unsigned long ulBytes, unsigned long ulKind, unsigned char *p_bNew)
+{
+    void *p_vArray;
+
+    *p_bNew = 0;
+    if (xArray == 0)
+        return NULL;
+    p_vArray = SNA_fn_p_vWideFind(xArray, ulKind);
+    if (p_vArray != NULL)
+        return p_vArray;
+    p_vArray = SNA_fn_p_vWideAlloc(xArray, ulBytes);
+    if (p_vArray == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(xArray, ulKind, p_vArray);
+    *p_bNew = 1;
+    return p_vArray;
+}
+
+float *GAM_fn_d_fWideLoadReals(SNA_tdxWideAddress _xArray, unsigned long _ulNbReals)
+{
+    unsigned char bNew;
+    unsigned long ulReal;
+    float *d_fArray = (float *)fn_p_vArray(_xArray, _ulNbReals * sizeof(float), eWideKindReals, &bNew);
+
+    for (ulReal = 0; bNew && ulReal < _ulNbReals; ulReal++)
+        d_fArray[ulReal] = SNA_fn_fWideReadFloat(_xArray + 4 * ulReal);
+    return d_fArray;
+}
+
+short *GAM_fn_d_wWideLoadIndices(SNA_tdxWideAddress _xArray, unsigned long _ulNbIndices)
+{
+    unsigned char bNew;
+    unsigned long ulIndex;
+    short *d_wArray = (short *)fn_p_vArray(_xArray, _ulNbIndices * sizeof(short), eWideKindIndices, &bNew);
+
+    for (ulIndex = 0; bNew && ulIndex < _ulNbIndices; ulIndex++)
+        d_wArray[ulIndex] = (short)SNA_fn_uwWideReadWord(_xArray + 2 * ulIndex);
+    return d_wArray;
+}
+
+unsigned char *GAM_fn_d_ucWideLoadBytes(SNA_tdxWideAddress _xArray, unsigned long _ulNbBytes, unsigned long _ulKind)
+{
+    unsigned char bNew;
+    unsigned long ulByte;
+    unsigned char *d_ucArray = (unsigned char *)fn_p_vArray(_xArray, _ulNbBytes, _ulKind, &bNew);
+
+    for (ulByte = 0; bNew && ulByte < _ulNbBytes; ulByte++)
+        d_ucArray[ulByte] = SNA_fn_ucWideReadByte(_xArray + ulByte);
+    return d_ucArray;
+}
+
+void **GAM_fn_d_p_vWideNewPointers(SNA_tdxWideAddress _xArray, unsigned long _ulNb, void ***_ppp_vOld)
+{
+    unsigned char bNew;
+    void **d_p_vArray = (void **)fn_p_vArray(_xArray, _ulNb * sizeof(void *), eWideKindPointerList, &bNew);
+
+    *_ppp_vOld = bNew ? NULL : d_p_vArray;
+    return bNew ? d_p_vArray : NULL;
+}
+
+/*----------------------------------------------------------------------------------------*/
 /* the x86 check                                                                           */
 /*----------------------------------------------------------------------------------------*/
 
@@ -501,6 +572,35 @@ void GAM_fn_vWideCheckDeferred(void *_p_vEngine, const char *_szField)
     (void)_szField;
     if (_p_vEngine != NULL)
         gs_a_stCheck[gs_ulCheckKind].ulDeferred++;
+}
+
+void GAM_fn_vWideCheckArray(void *_p_vNative, void *_p_vEngine, unsigned long _ulBytes, unsigned long _ulKind,
+                            const char *_szField)
+{
+    char szElements[64];
+    unsigned char bSame = GAM_fn_bWideSamePointer(_p_vNative, _p_vEngine, _ulKind);
+
+    GAM_fn_vWideCheckField(bSame, _szField);
+    if (!bSame || _p_vEngine == NULL || _ulBytes == 0)
+        return;
+    sprintf(szElements, "%.60s[]", _szField);
+    GAM_fn_vWideCheckField((unsigned char)(memcmp(_p_vNative, _p_vEngine, _ulBytes) == 0), szElements);
+}
+
+void GAM_fn_vWideCheckPointers(void **_d_p_vNative, void **_d_p_vEngine, unsigned long _ulNb, unsigned long _ulKind,
+                               const char *_szField)
+{
+    char szElements[64];
+    unsigned char bSame = GAM_fn_bWideSamePointer((void *)_d_p_vNative, (void *)_d_p_vEngine, eWideKindPointerList);
+    unsigned long ulElement;
+
+    GAM_fn_vWideCheckField(bSame, _szField);
+    if (!bSame || _d_p_vEngine == NULL)
+        return;
+    sprintf(szElements, "%.60s[]", _szField);
+    for (ulElement = 0; ulElement < _ulNb; ulElement++)
+        GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer(_d_p_vNative[ulElement], _d_p_vEngine[ulElement], _ulKind),
+                               szElements);
 }
 
 void GAM_fn_vWideCheck(void)
