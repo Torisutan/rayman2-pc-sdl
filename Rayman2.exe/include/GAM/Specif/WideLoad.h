@@ -110,6 +110,14 @@ typedef enum GAM_tdeWideKind_
     eWideKindDsgVar,            /* AI_tdstDsgVar: a model's designer variables */
     eWideKindDsgMem,            /* AI_tdstDsgMem: a mind's designer variable memory */
     eWideKindDsgBuffer,         /* a designer variable buffer (default, initial, current): checked by its owner */
+    eWideKindFamily,            /* tdstFamilyList */
+    eWideKindState,             /* tdstState */
+    eWideKindTransition,        /* tdstTransition */
+    eWideKindProhibit,          /* tdstProhibit */
+    eWideKindObjectsTable,      /* tdstObjectsTablesList */
+    eWideKindObjectsTableElement, /* tdstObjectsTableElement: one element of a table's array */
+    eWideKindEventInTable,      /* tdstEventInTable: an objects table's event */
+    eWideKindVector,            /* MTH3D_tdstVector: an objects table element's custom zoom */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -132,6 +140,17 @@ extern struct tdst3dData_ *fn_h_Load3DData(SNA_tdxWideAddress _x3dData);
 extern struct AI_tdstBrain_ *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain);
 /* GAM/Specif/WideStdG.c (the original's GAM/Specif/u_LdStdG.c) */
 extern struct tdstStandardGame_ *fn_h_LoadStandardGame(SNA_tdxWideAddress _xStandardGame);
+/* GAM/Specif/WideFml.c (the original's GAM/Specif/LoadFml.c): families, states */
+struct tdstFamilyList_;
+struct tdstState_;
+struct tdstObjectsTablesList_;
+extern struct tdstFamilyList_ *fn_h_LoadFamily(SNA_tdxWideAddress _xFamily);
+extern struct tdstState_ *fn_h_LoadState(SNA_tdxWideAddress _xState);
+/* the engine's family list from its last element (the engine structure's), brothers and
+   father set as the engine sets them after its read */
+extern void GAM_fn_vWideLoadFamilyList(SNA_tdxWideAddress _xLastFamily);
+/* GAM/Specif/WideTbl.c (the original's GAM/Specif/TBLLoad.c): objects tables */
+extern struct tdstObjectsTablesList_ *fn_h_LoadObjectsTable(SNA_tdxWideAddress _xTable);
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
    scripts (behaviours, rules, schedules, node lists, macros), intelligence and reflex */
 struct AI_tdstAIModel_;
@@ -198,6 +217,14 @@ extern void AI_fn_vWideCheckMacro(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckIntelligence(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckActionTable(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckActionEntry(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckFamily(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckState(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckTransition(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckProhibit(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckObjectsTable(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckObjectsTableElement(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckEventInTable(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckVector(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

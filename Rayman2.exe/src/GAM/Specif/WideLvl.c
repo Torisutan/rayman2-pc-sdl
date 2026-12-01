@@ -13,6 +13,7 @@
 
 #include "GAM/GAM_types.h"
 #include "GAM/PlayAnim.h"
+#include "GAM/Family.h"
 #include "AI/AI_types.h"
 #include "GAM/Specif/WideLoad.h"
 
@@ -23,6 +24,12 @@
 #define C_ulCharacterBrain              0x0C
 
 /* tdst3dData, retail layout (0x118 bytes) */
+#define C_ul3dDataInitialState          0x00
+#define C_ul3dDataCurrentState          0x04
+#define C_ul3dDataFirstStateOfAction    0x08
+#define C_ul3dDataInitialObjectsTable   0x0C
+#define C_ul3dDataCurrentObjectsTable   0x10
+#define C_ul3dDataFamily                0x14
 #define C_ul3dDataObjectMatrix          0x18    /* POS_tdstCompletePosition, inline */
 #define C_ul3dDataAbsoluteMatrix        0x70
 #define C_ul3dDataCurrentFrame          0x74
@@ -30,6 +37,8 @@
 #define C_ul3dDataNextEvent             0x77
 #define C_ul3dDataCurrentHieNbCouples   0x80
 #define C_ul3dDataSizeOfArrayOfElts3d   0x82
+#define C_ul3dDataStateInLastFrame      0x84
+#define C_ul3dDataWantedState           0x88
 #define C_ul3dDataForcedFrame           0x8C
 #define C_ul3dDataFlagEndState          0x8E
 #define C_ul3dDataFlagEndOfAnim         0x8F
@@ -95,7 +104,15 @@ tdst3dData *fn_h_Load3DData(SNA_tdxWideAddress _x3dData)
         return NULL;
     SNA_fn_bWideRemember(_x3dData, eWideKind3dData, h_3dData);
 
-    /* states, objects tables, family: deferred (the family loaders) */
+    /* the family first: its lists hold the states and objects tables named here */
+    h_3dData->h_Family = fn_h_LoadFamily(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataFamily));
+    h_3dData->h_InitialState = fn_h_LoadState(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataInitialState));
+    h_3dData->h_CurrentState = fn_h_LoadState(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataCurrentState));
+    h_3dData->h_FirstStateOfAction = fn_h_LoadState(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataFirstStateOfAction));
+    h_3dData->h_InitialObjectsTable =
+        fn_h_LoadObjectsTable(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataInitialObjectsTable));
+    h_3dData->h_CurrentObjectsTable =
+        fn_h_LoadObjectsTable(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataCurrentObjectsTable));
     /* the matrix inline: the super-object's global matrix points here */
     for (ulDword = 0; ulDword < 0x58 / 4; ulDword++)
         a_ulDword[ulDword] = SNA_fn_ulWideReadDword(_x3dData + C_ul3dDataObjectMatrix + 4 * ulDword);
@@ -109,7 +126,8 @@ tdst3dData *fn_h_Load3DData(SNA_tdxWideAddress _x3dData)
     /* event activation, current hierarchy couples: deferred */
     h_3dData->wCurrentHieNbCouples = SNA_fn_uwWideReadWord(_x3dData + C_ul3dDataCurrentHieNbCouples);
     h_3dData->wSizeOfArrayOfElts3d = SNA_fn_uwWideReadWord(_x3dData + C_ul3dDataSizeOfArrayOfElts3d);
-    /* state in last frame, wanted state: deferred */
+    h_3dData->h_StateInLastFrame = fn_h_LoadState(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataStateInLastFrame));
+    h_3dData->h_WantedState = fn_h_LoadState(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataWantedState));
     h_3dData->uwForcedFrame = SNA_fn_uwWideReadWord(_x3dData + C_ul3dDataForcedFrame);
     h_3dData->ucFlagEndState = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataFlagEndState);
     h_3dData->ucFlagEndOfAnim = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataFlagEndOfAnim);
@@ -232,12 +250,12 @@ void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine)
     tdst3dData *p_stN = (tdst3dData *)_p_vNative;
     tdst3dData *p_stE = (tdst3dData *)_p_vEngine;
 
-    GAM_M_vWideCheckDeferred(p_stE, h_InitialState);
-    GAM_M_vWideCheckDeferred(p_stE, h_CurrentState);
-    GAM_M_vWideCheckDeferred(p_stE, h_FirstStateOfAction);
-    GAM_M_vWideCheckDeferred(p_stE, h_InitialObjectsTable);
-    GAM_M_vWideCheckDeferred(p_stE, h_CurrentObjectsTable);
-    GAM_M_vWideCheckDeferred(p_stE, h_Family);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_InitialState, eWideKindState);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_CurrentState, eWideKindState);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_FirstStateOfAction, eWideKindState);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_InitialObjectsTable, eWideKindObjectsTable);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_CurrentObjectsTable, eWideKindObjectsTable);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_Family, eWideKindFamily);
     GAM_M_vWideCheckValue(p_stN, p_stE, stGLIObjectMatrix);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stGLIObjectAbsoluteMatrix, eWideKindMatrix);
     GAM_M_vWideCheckValue(p_stN, p_stE, uwCurrentFrame);
@@ -247,8 +265,8 @@ void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckDeferred(p_stE, p_stCurrentHieCouples);
     GAM_M_vWideCheckValue(p_stN, p_stE, wCurrentHieNbCouples);
     GAM_M_vWideCheckValue(p_stN, p_stE, wSizeOfArrayOfElts3d);
-    GAM_M_vWideCheckDeferred(p_stE, h_StateInLastFrame);
-    GAM_M_vWideCheckDeferred(p_stE, h_WantedState);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_StateInLastFrame, eWideKindState);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_WantedState, eWideKindState);
     GAM_M_vWideCheckValue(p_stN, p_stE, uwForcedFrame);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucFlagEndState);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucFlagEndOfAnim);

@@ -62,6 +62,7 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ulPerso3dData             0x00
 #define C_ul3dDataMatrix            0x18
 #define C_ulTextFontField           0x14
+#define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList_hLastElementDyn */
 
 /* What the level's .gpt patches into a fix object that has a super-object in the level
    (GAM/Initeng.c): the super-object's matrix in the perso's 3D data, its flags, brothers,
@@ -105,13 +106,17 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GAM_fn_vWideCheckStandardGame, GAM_fn_vWideCheck3dData, GAM_fn_vWideCheckBrain, AI_fn_vWideCheckMind,
     AI_fn_vWideCheckAIModel, AI_fn_vWideCheckScriptAI, AI_fn_vWideCheckComport, AI_fn_vWideCheckTree,
     AI_fn_vWideCheckNode, AI_fn_vWideCheckMacro, AI_fn_vWideCheckIntelligence, AI_fn_vWideCheckActionTable,
-    AI_fn_vWideCheckActionEntry, AI_fn_vWideCheckDsgVar, AI_fn_vWideCheckDsgMem, NULL
+    AI_fn_vWideCheckActionEntry, AI_fn_vWideCheckDsgVar, AI_fn_vWideCheckDsgMem, NULL,
+    GAM_fn_vWideCheckFamily, GAM_fn_vWideCheckState, GAM_fn_vWideCheckTransition, GAM_fn_vWideCheckProhibit,
+    GAM_fn_vWideCheckObjectsTable, GAM_fn_vWideCheckObjectsTableElement, GAM_fn_vWideCheckEventInTable,
+    GAM_fn_vWideCheckVector
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
     "none", "superobject", "matrix", "character", "stdgame", "3ddata", "brain", "mind",
     "aimodel", "scriptai", "comport", "tree", "node", "macro", "intelligence", "actiontable",
-    "actionentry", "dsgvar", "dsgmem", "dsgbuffer"
+    "actionentry", "dsgvar", "dsgmem", "dsgbuffer", "family", "state", "transition", "prohibit",
+    "objectstable", "otelement", "eventintable", "vector"
 };
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
@@ -367,6 +372,11 @@ void GAM_fn_vWideLoadLevel(void)
         case eWideRootFatherSector:
         case eWideRootMainCharacter:
             fn_h_LoadSuperObject(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootEngineStructure:
+            /* the family list, from its last element (GAM/Initeng.c) */
+            if (gs_d_stRoot[ulRoot].ulIndex == C_ulEngineFamilyListLast / 4)
+                GAM_fn_vWideLoadFamilyList(gs_d_stRoot[ulRoot].xAddress);
             break;
         default:
             break;

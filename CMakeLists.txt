@@ -211,6 +211,8 @@ if(R2_WIDE_LEVELS)
   list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/SNA_wide.c
                          ${R2_DIR}/src/GAM/Specif/WideLoad.c
                          ${R2_DIR}/src/GAM/Specif/WideLvl.c
+                         ${R2_DIR}/src/GAM/Specif/WideFml.c
+                         ${R2_DIR}/src/GAM/Specif/WideTbl.c
                          ${R2_DIR}/src/GAM/Specif/WideStdG.c
                          ${R2_DIR}/src/HIE/Specif/WideHie.c
                          ${R2_DIR}/src/AI/Specif/WideRule.c

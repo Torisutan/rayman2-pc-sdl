@@ -198,6 +198,9 @@ static void fn_vLoadDsgVarValue(char *p_cValue, SNA_tdxWideAddress xValue, tdeDs
         /* a behaviour of a script AI that may be loaded later */
         SNA_fn_vWideLoadRef(p_cValue, sizeof(void *), SNA_fn_xWideReadPointer(xValue), eWideKindComport);
         break;
+    case eDsgVarType_Action:
+        *(struct tdstState_ **)p_cValue = fn_h_LoadState(SNA_fn_xWideReadPointer(xValue));
+        break;
     case eDsgVarType_List:
         p_stList = (tdstList1 *)p_cValue;
         p_stList->ucNbElt = SNA_fn_ucWideReadByte(xValue + C_ulList1NbElt);
@@ -225,7 +228,7 @@ static void fn_vLoadDsgVarValue(char *p_cValue, SNA_tdxWideAddress xValue, tdeDs
                                 p_stArray->eType);
         break;
     default:
-        /* waypoints, actions (states), game materials, graphs: deferred (their loaders) */
+        /* waypoints, game materials, graphs: deferred (their loaders) */
         break;
     }
 }
@@ -379,8 +382,10 @@ static void fn_vCheckDsgVarValue(char *p_cN, char *p_cE, tdeDsgVarTypeId eType)
     case eDsgVarType_Comport:
         GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer(*(void **)p_cN, *(void **)p_cE, eWideKindComport), szType);
         break;
-    case eDsgVarType_WayPoint:
     case eDsgVarType_Action:
+        GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer(*(void **)p_cN, *(void **)p_cE, eWideKindState), szType);
+        break;
+    case eDsgVarType_WayPoint:
     case eDsgVarType_GameMaterial:
     case eDsgVarType_Graph:
         GAM_fn_vWideCheckDeferred(*(void **)p_cE, szType);
