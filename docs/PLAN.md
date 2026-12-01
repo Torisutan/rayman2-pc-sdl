@@ -2159,6 +2159,25 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   `ipo`, and the RLI with its LOD entries and colours copied), super-objects of type IPO and IPO
   mirror loaded through it, check field by field, 0 differences on Menu + Morb_00, then the
   sweep.
+  **Step 11 done (01.12.2026): the instantiated physical objects (`IPO/Specif/WideIPO.c`).**
+  Types and names from the decomp (M76): `IPO_tdstInstanciatedPhysicalObject` {hPhysicalObject,
+  hReceivedLightIntensity}, `ISI_tdstRLI` {xNbLOD, d_stLODRLI}, `ISI_tdstLODRLI` {xNbVertices,
+  d_stVertexColor}, `ISI_tdstColor`. `fn_h_LoadInstanciatedPhysicalObject` (kind `ipo`) loads the
+  physical object through `fn_h_LoadPhysicalObject` and the RLI through `fn_h_LoadRLI`: a kind of
+  its own (`rli`), as the visual sets' RLI tables will reach the same type. The LOD entries
+  (`lodrli`) and the colours (`colors`, four shorts read one by one) are copied into native
+  arrays and checked by the RLI (pointers through the memo, colours byte-equal). Super-objects of
+  type IPO and IPO mirror load their linked object through it. Measured, Arch i686, Menu + 70
+  levels in one launch: 0 differences; instantiated physical objects built and checked 4,825
+  (9,650 fields), RLIs 4,825 (24,125 fields: one LOD each, its vertex count, pointers and colours);
+  super-object linked objects deferred 6,238 -> 1,413 (the sectors); 0 unresolved references, 0
+  pointer reads off a slot, 0 wrong targets, every `.gpt` exact. Coverage: level slots reached
+  415,283 of 1,505,879 (27.6 %; step 10: 386,351); fix 11,485 of 29,495 (unchanged: no IPO in
+  the fix). The option builds with MSVC (Win32, not run). Deferred now (fields the engine has set,
+  sweep): physical objects' visual sets and collide sets 28,342 (step 10: 19,868; the IPOs'
+  physical objects added), persos 10,912, node parameters
+  10,190, sound events in tables 4,709, designer memories 3,928, super-object linked objects 1,413
+  (sectors), visual materials 657, 3D data's shadow materials 88.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
