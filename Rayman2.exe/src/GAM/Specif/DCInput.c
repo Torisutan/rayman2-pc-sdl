@@ -205,7 +205,7 @@ static long fn_lDCTreeLength(const AI_tdstNodeInterpret *p_stTree)
 static unsigned char fn_bDCSameNode(const AI_tdstNodeInterpret *p_stDC, const AI_tdstNodeInterpret *p_stPC)
 {
     return p_stDC->eType == p_stPC->eType && p_stDC->ucDepth == p_stPC->ucDepth
-           && (p_stDC->eType > C_ucDCNodeLastId || p_stDC->uId == p_stPC->uId);
+           && (p_stDC->eType > C_ucDCNodeLastId || memcmp(&p_stDC->uId, &p_stPC->uId, sizeof(p_stDC->uId)) == 0);
 }
 
 /* Two trees aligned node by node (the longest common subsequence: the console's trees can

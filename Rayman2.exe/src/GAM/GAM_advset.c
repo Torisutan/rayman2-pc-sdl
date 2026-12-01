@@ -203,11 +203,19 @@ static long fn_lEndOfArgument(AI_tdstNodeInterpret *p_stTree, long lFrom, unsign
     return lFrom;
 }
 
+/* The number a procedure or text node names */
+static unsigned long fn_ulNodeId(AI_tdstNodeInterpret *p_stNode)
+{
+    if (p_stNode->eType == E_ti_TextRef)
+        return (unsigned long)p_stNode->uParam.hText;
+    return (unsigned long)M_eProcedureIdInterpret(p_stNode);
+}
+
 static long fn_lFindNode(AI_tdstNodeInterpret *p_stTree, long lFrom, unsigned char eType, unsigned long ulId)
 {
     for (; !M_IsTheEndOfTree(p_stTree + lFrom); lFrom++)
     {
-        if (p_stTree[lFrom].eType == eType && p_stTree[lFrom].uId == ulId)
+        if (p_stTree[lFrom].eType == eType && fn_ulNodeId(&p_stTree[lFrom]) == ulId)
             return lFrom;
     }
     return -1;
@@ -241,7 +249,7 @@ static ACP_tdxBool fn_bFindThenBlock(AI_tdstNodeInterpret *p_stTree, long lNode,
         if (p_stTree[l].ucDepth < ucMin)
         {
             ucMin = p_stTree[l].ucDepth;
-            if (p_stTree[l].eType == E_ti_KeyWord && p_stTree[l].uId == eKeyWord_Then)
+            if (p_stTree[l].eType == E_ti_KeyWord && M_eKeyWordIdInterpret(&p_stTree[l]) == eKeyWord_Then)
             {
                 *p_lBegin = l + 1;
                 *p_lEnd = fn_lEndOfArgument(p_stTree, l + 1, p_stTree[l].ucDepth);
@@ -271,8 +279,8 @@ static void fn_vPatchAffectConstant(AI_tdstNodeInterpret *p_stNodes, long lNb, u
 
     for (l = 0; l + 2 < lNb; l++)
     {
-        if (p_stNodes[l].eType == E_ti_Operator && p_stNodes[l].uId == C_ulOperatorAffect
-            && p_stNodes[l + 1].eType == E_ti_DsgVarRef && p_stNodes[l + 1].uId == ulDsg
+        if (p_stNodes[l].eType == E_ti_Operator && M_eOperatorIdInterpret(&p_stNodes[l]) == C_ulOperatorAffect
+            && p_stNodes[l + 1].eType == E_ti_DsgVarRef && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 1]) == ulDsg
             && p_stNodes[l + 2].eType == E_ti_Constant && p_stNodes[l + 2].uParam.lValue == lOld
             && p_stNodes[l + 1].ucDepth == p_stNodes[l].ucDepth + 1 && p_stNodes[l + 2].ucDepth == p_stNodes[l].ucDepth + 1)
             p_stNodes[l + 2].uParam.lValue = lNew;
@@ -297,8 +305,8 @@ static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tds
                  && p_stNode->uParam.pComport < p_stFirst + p_stIntell->ulNbComport)
             p_stNode->uParam.pComport = &gs_stPageComport;   /* the control page's behaviour */
         /* entry 1's state: "dsgvar 14 [1] := 2" */
-        else if (!bActive && l + 4 < lNb && p_stNode->eType == E_ti_Operator && p_stNode->uId == C_ulOperatorAffect
-                 && p_stNodes[l + 2].eType == E_ti_DsgVarRef && p_stNodes[l + 2].uId == C_ulDsgEntryState
+        else if (!bActive && l + 4 < lNb && p_stNode->eType == E_ti_Operator && M_eOperatorIdInterpret(p_stNode) == C_ulOperatorAffect
+                 && p_stNodes[l + 2].eType == E_ti_DsgVarRef && M_lDsgVarIdInterpret(&p_stNodes[l + 2]) == C_ulDsgEntryState
                  && p_stNodes[l + 3].eType == E_ti_Constant && p_stNodes[l + 3].uParam.lValue == 1
                  && p_stNodes[l + 4].eType == E_ti_Constant)
             p_stNodes[l + 4].uParam.lValue = C_lStateInactive;
@@ -359,8 +367,8 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     if (!fn_bFindPageSetup(p_stIntell, &p_stOptions, &ucConfirmRule, &lBegin, &lEnd))
         return;
     p_stConfirm = p_stOptions->p_stRules[ucConfirmRule].p_stNodeInterpret;
-    if (p_stConfirm[0].eType != E_ti_KeyWord || p_stConfirm[0].uId != eKeyWord_If
-        || p_stConfirm[3].eType != E_ti_KeyWord || p_stConfirm[3].uId != eKeyWord_Then
+    if (p_stConfirm[0].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stConfirm[0]) != eKeyWord_If
+        || p_stConfirm[3].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stConfirm[3]) != eKeyWord_Then
         || p_stOptions->ucNbRules > C_lMaxPageRules)
         return;
     p_stSetup = p_stConfirm + lBegin;
@@ -394,7 +402,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         fn_vCopyNodes(p_stRule, p_stConfirm, 4, 0);
         p_stRule[4] = p_stSetup[0];
         p_stRule[4].eType = E_ti_Procedure;
-        p_stRule[4].uId = C_ulProcShellExecute;
+        M_eProcedureIdInterpret(&p_stRule[4]) = C_ulProcShellExecute;
         p_stRule[4].ucDepth = ucStatement;
         p_stRule[5] = p_stRule[4];
         p_stRule[5].eType = E_ti_String;
