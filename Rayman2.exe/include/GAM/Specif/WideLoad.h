@@ -374,6 +374,9 @@ extern void GAM_fn_vWideCheck(void);
 extern void GAM_fn_vWideCheckField(unsigned char _bSame, const char *_szField);
 extern unsigned char GAM_fn_bWideSamePointer(void *_p_vNative, void *_p_vEngine, unsigned long _ulKind);
 extern void GAM_fn_vWideCheckDeferred(void *_p_vEngine, const char *_szField);
+/* the sound event fields (SNA_fn_vWideLoadSoundEvent) against the engine's, after its .snd
+   load (GAM/Initeng.c); appends the sound tables' counts to the report */
+extern void GAM_fn_vWideCheckSoundEvents(void);
 
 #define GAM_M_vWideCheckValue(_p_N, _p_E, _Field) \
     GAM_fn_vWideCheckField((unsigned char)(memcmp(&(_p_N)->_Field, &(_p_E)->_Field, sizeof((_p_N)->_Field)) == 0), #_Field)

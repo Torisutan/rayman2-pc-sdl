@@ -217,6 +217,20 @@ static unsigned long fn_ulGet32(const unsigned char *p_ucData)
          | ((unsigned long)p_ucData[2] << 16) | ((unsigned long)p_ucData[3] << 24);
 }
 
+/* the sound table of a .gpt's file (same path, .snd: GAM/Initeng.c's formats), with the
+   engine's key */
+static unsigned char fn_bLoadSoundTable(const char *_szGptFile)
+{
+    char szFile[0x200];
+    size_t xLength = strlen(_szGptFile);
+
+    if (xLength < 4 || xLength >= sizeof(szFile))
+        return 0;
+    strcpy(szFile, _szGptFile);
+    strcpy(szFile + xLength - 4, ".snd");
+    return SNA_fn_bWideLoadSoundTable(szFile);
+}
+
 unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
 {
     unsigned long ulIndex;
@@ -253,7 +267,9 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
                                     xMorphData, fn_ulGet32(a_ucStacks + 16 * C_ulStackMorphData + C_ulStackMaxPos)))
         gs_bNoMemory = 1;
     gs_ulNbFixRoots = gs_ulNbRoots;
-    return (unsigned char)(SNA_fn_bWideCloseGpt() && !gs_bNoMemory);
+    if (!SNA_fn_bWideCloseGpt() || gs_bNoMemory)
+        return 0;
+    return fn_bLoadSoundTable(_szGptFile);
 }
 
 unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
@@ -364,6 +380,8 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     fn_ulLong(eWideRootMapMusic, 0);
     fn_ulLong(eWideRootMapMusic, 1);
     if (!SNA_fn_bWideCloseGpt() || gs_bNoMemory)
+        return 0;
+    if (!fn_bLoadSoundTable(_szGptFile))
         return 0;
     GAM_fn_vWideLoadLevel();
     GAM_fn_vWideCheck();
@@ -657,6 +675,52 @@ void GAM_fn_vWideCheck(void)
         gs_a_stCheck[ulKind].ulChecked++;
         gs_a_fn_vCheck[ulKind](p_vNative, p_vEngine);
     }
+}
+
+void GAM_fn_vWideCheckSoundEvents(void)
+{
+    unsigned long ulCursor = 0;
+    unsigned long ulChecked = 0;
+    unsigned long ulDifferences = 0;
+    unsigned long a_ulFix[3], a_ulLevel[3], ulNotSlot;
+    void *p_vField;
+    void *p_vEngine;
+    void *p_vNativeEvent;
+    void *p_vEngineEvent;
+    SNA_tdxWideAddress xSlot;
+    SNA_tdxWideAddress a_xDifference[C_lMaxDifferences];
+    const char *szFile = getenv("R2_WIDE_REPORT");
+    FILE *p_stFile;
+    long lDifference;
+
+    while (SNA_fn_bWideNextSoundField(&ulCursor, &p_vField, &xSlot))
+    {
+        p_vEngine = SNA_fn_p_vWideEngine(xSlot);
+        if (!GAM_M_bWideRetailLayout() || p_vEngine == NULL)
+            continue;
+        memcpy(&p_vNativeEvent, p_vField, sizeof(void *));
+        memcpy(&p_vEngineEvent, p_vEngine, sizeof(void *));
+        ulChecked++;
+        if (p_vNativeEvent != p_vEngineEvent)
+        {
+            if (ulDifferences < C_lMaxDifferences)
+                a_xDifference[ulDifferences] = xSlot;
+            ulDifferences++;
+        }
+    }
+    SNA_fn_vWideSoundCounts(a_ulFix, a_ulLevel, &ulNotSlot);
+    if (szFile == NULL || *szFile == 0)
+        return;
+    p_stFile = fopen(szFile, "a");
+    if (p_stFile == NULL)
+        return;
+    fprintf(p_stFile, "snd fix slots %lu reached %lu bad %lu level slots %lu reached %lu bad %lu notslot %lu"
+            " checked %lu differences %lu\n", a_ulFix[0], a_ulFix[1], a_ulFix[2], a_ulLevel[0], a_ulLevel[1],
+            a_ulLevel[2], ulNotSlot, ulChecked, ulDifferences);
+    for (lDifference = 0; lDifference < (long)ulDifferences && lDifference < C_lMaxDifferences; lDifference++)
+        fprintf(p_stFile, "difference sndevent %08lx%s\n", a_xDifference[lDifference],
+                SNA_fn_bWideIsFix(a_xDifference[lDifference]) ? " (fix)" : "");
+    fclose(p_stFile);
 }
 
 unsigned long GAM_fn_ulWideRoots(GAM_tdstWideRoot **_pp_stFirst)

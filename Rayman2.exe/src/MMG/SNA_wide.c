@@ -32,6 +32,11 @@
 #include "MMG/SNA_reloc.h"
 #include "MMG/SNA_wide.h"
 #include "MMG/MMG_globals.h"
+#include "SND/snddef.h"
+#include "SND/SND.h"
+#include "SND/sndres.h"
+#include "SND/sndevent.h"
+#include "SND/sndldbin.h"
 
 extern void __cdecl Mmg_fn_vGiveInformationBlock(unsigned char ucModuleId, unsigned char ucBlockId,
                                                  tdstBlockInfo *p_stMyBlockInfo);
@@ -100,6 +105,35 @@ static unsigned long gs_ulGptReached;
 static unsigned long gs_ulGptStreams;
 static unsigned long gs_ulGptBad;
 static unsigned char gs_bGptFix;
+
+/* the sound tables (.snd, key kind 2), the fix's and the level's (C_lAliasFix, C_lAliasLevel):
+   the slots a sound event is written to, with its bank id */
+typedef struct tdstSoundSlot_
+{
+    unsigned long ulAddress;
+    unsigned long ulBinId;
+} tdstSoundSlot;
+
+typedef struct tdstSoundTable_
+{
+    tdstSoundSlot *d_stSlot;        /* sorted by address */
+    unsigned long  ulNbSlots;
+    unsigned char *d_ucReached;     /* a bit per slot */
+    unsigned long  ulBad;           /* pairs the .rts table does not name */
+} tdstSoundTable;
+
+/* a native field set from a sound slot, for the x86 check after the engine's .snd */
+typedef struct tdstSoundField_
+{
+    void              *p_vField;
+    SNA_tdxWideAddress xSlot;
+} tdstSoundField;
+
+static tdstSoundTable gs_a_stSound[2];
+static unsigned long gs_ulSoundNotSlot;
+static tdstSoundField *gs_d_stSoundField;
+static unsigned long gs_ulNbSoundFields;
+static unsigned long gs_ulMaxSoundFields;
 
 static unsigned long fn_ulGet32(const unsigned char *p_ucData)
 {
@@ -579,6 +613,166 @@ unsigned char SNA_fn_bWideCloseGpt(void)
     gs_d_ucGpt = NULL;
     gs_ulGptSize = gs_ulGptPos = 0;
     return bOk;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the sound tables                                                                        */
+/*----------------------------------------------------------------------------------------*/
+
+static int fn_iCompareSoundSlots(const void *p_vA, const void *p_vB)
+{
+    unsigned long ulA = ((const tdstSoundSlot *)p_vA)->ulAddress;
+    unsigned long ulB = ((const tdstSoundSlot *)p_vB)->ulAddress;
+
+    return ulA < ulB ? -1 : ulA > ulB;
+}
+
+unsigned char SNA_fn_bWideLoadSoundTable(char *_szFile)
+{
+    SNA_pc_tdhFile hFile;
+    SNA_pc_tdstGptTable *p_stTable;
+    SNA_pc_tdstRelocSlot *p_stSlot;
+    tdstSoundTable *p_stSound;
+    unsigned char *d_ucFile;
+    unsigned long ulSize;
+    unsigned long ulRead = 0;
+    unsigned long ulPair;
+    unsigned long ulNbTableSlots = 0;
+    unsigned long ulAddress;
+    unsigned char ucKind;
+    unsigned char bFix = (unsigned char)(SNA_g_ucNextRelocationTableToLoad == 0xFF);
+
+    p_stSound = &gs_a_stSound[bFix ? C_lAliasFix : C_lAliasLevel];
+    free(p_stSound->d_stSlot);
+    free(p_stSound->d_ucReached);
+    memset(p_stSound, 0, sizeof(tdstSoundTable));
+    hFile = SNA_pc_M_hOpenFile(_szFile, SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting, SNA_pc_C_ulAttributeNormal);
+    if (hFile == SNA_pc_C_hInvalidFile)
+        return 0;
+    ulSize = SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekEnd);
+    SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekBegin);
+    d_ucFile = (unsigned char *)malloc(ulSize + 8);
+    if (d_ucFile == NULL || !SNA_pc_M_bReadFile(hFile, d_ucFile, ulSize, &ulRead) || ulRead != ulSize)
+    {
+        SNA_pc_M_bCloseFile(hFile);
+        free(d_ucFile);
+        return 0;
+    }
+    SNA_pc_M_bCloseFile(hFile);
+    /* the table as SNA_pc_vOpenSndFile reads it: the engine's key with the sound table's kind
+       (read before the engine's, as the loaders need it; the read changes no load state
+       without the protection) */
+    ucKind = SNA_pc_g_ucNextRelocationTableKind;
+    SNA_pc_g_ucNextRelocationTableKind = 2;
+    p_stTable = SNA_pc_pReadGptTable();
+    SNA_pc_g_ucNextRelocationTableKind = ucKind;
+    p_stSlot = NULL;
+    if (p_stTable != NULL && p_stTable->ucNbRecords != 0)
+    {
+        p_stSlot = p_stTable->d_stRecord[0].d_stSlot;
+        ulNbTableSlots = p_stTable->d_stRecord[0].ulNbSlots;
+    }
+    /* the file: (bank id, slot) pairs; each slot moved by the delta of the block the table's
+       next slot names (SNA_pc_vReadAndRelocateSnd) */
+    p_stSound->ulNbSlots = ulSize / 8;
+    p_stSound->d_stSlot = (tdstSoundSlot *)malloc(p_stSound->ulNbSlots * sizeof(tdstSoundSlot) + 1);
+    p_stSound->d_ucReached = (unsigned char *)calloc(p_stSound->ulNbSlots / 8 + 1, 1);
+    if (p_stSound->d_stSlot == NULL || p_stSound->d_ucReached == NULL)
+    {
+        SNA_pc_vFreeGptTable(p_stTable);
+        free(d_ucFile);
+        p_stSound->ulNbSlots = 0;
+        return 0;
+    }
+    for (ulPair = 0; ulPair < p_stSound->ulNbSlots; ulPair++)
+    {
+        ulAddress = fn_ulGet32(d_ucFile + 8 * ulPair + 4);
+        if (ulPair < ulNbTableSlots && p_stSlot[ulPair].ulValue == ulAddress)
+            ulAddress = fn_ulAliased(ulAddress, p_stSlot[ulPair].ucModule, p_stSlot[ulPair].ucBlock, bFix);
+        else
+            p_stSound->ulBad++;
+        p_stSound->d_stSlot[ulPair].ulAddress = ulAddress;
+        p_stSound->d_stSlot[ulPair].ulBinId = fn_ulGet32(d_ucFile + 8 * ulPair);
+    }
+    if (ulNbTableSlots != p_stSound->ulNbSlots)
+        p_stSound->ulBad++;
+    qsort(p_stSound->d_stSlot, p_stSound->ulNbSlots, sizeof(tdstSoundSlot), fn_iCompareSoundSlots);
+    SNA_pc_vFreeGptTable(p_stTable);
+    free(d_ucFile);
+    return (unsigned char)(p_stSound->ulBad == 0);
+}
+
+void SNA_fn_vWideLoadSoundEvent(void *_p_vField, SNA_tdxWideAddress _xSlot)
+{
+    tdstSoundTable *p_stSound;
+    tdstSoundField *d_stGrown;
+    unsigned long ulLow, ulHigh, ulMiddle;
+    void *p_vEvent = NULL;
+
+    p_stSound = &gs_a_stSound[SNA_fn_bWideIsFix(_xSlot) ? C_lAliasFix : C_lAliasLevel];
+    ulLow = 0;
+    ulHigh = p_stSound->ulNbSlots;
+    while (ulLow < ulHigh)
+    {
+        ulMiddle = (ulLow + ulHigh) / 2;
+        if (p_stSound->d_stSlot[ulMiddle].ulAddress < _xSlot)
+            ulLow = ulMiddle + 1;
+        else
+            ulHigh = ulMiddle;
+    }
+    if (ulLow < p_stSound->ulNbSlots && p_stSound->d_stSlot[ulLow].ulAddress == _xSlot)
+    {
+        p_stSound->d_ucReached[ulLow >> 3] |= (unsigned char)(1 << (ulLow & 7));
+        p_vEvent = (void *)SND_fn_pGetBinEvent(p_stSound->d_stSlot[ulLow].ulBinId);
+    }
+    else if (SNA_fn_ulWideReadDword(_xSlot) != 0)
+        gs_ulSoundNotSlot++;
+    memcpy(_p_vField, &p_vEvent, sizeof(void *));
+    if (gs_ulNbSoundFields == gs_ulMaxSoundFields)
+    {
+        d_stGrown = (tdstSoundField *)realloc(gs_d_stSoundField,
+                                              (gs_ulMaxSoundFields * 2 + 256) * sizeof(tdstSoundField));
+        if (d_stGrown == NULL)
+            return;
+        gs_d_stSoundField = d_stGrown;
+        gs_ulMaxSoundFields = gs_ulMaxSoundFields * 2 + 256;
+    }
+    gs_d_stSoundField[gs_ulNbSoundFields].p_vField = _p_vField;
+    gs_d_stSoundField[gs_ulNbSoundFields].xSlot = _xSlot;
+    gs_ulNbSoundFields++;
+}
+
+unsigned char SNA_fn_bWideNextSoundField(unsigned long *_p_ulCursor, void **_pp_vField, SNA_tdxWideAddress *_p_xSlot)
+{
+    if (*_p_ulCursor >= gs_ulNbSoundFields)
+    {
+        gs_ulNbSoundFields = 0;
+        return 0;
+    }
+    *_pp_vField = gs_d_stSoundField[*_p_ulCursor].p_vField;
+    *_p_xSlot = gs_d_stSoundField[*_p_ulCursor].xSlot;
+    (*_p_ulCursor)++;
+    return 1;
+}
+
+void SNA_fn_vWideSoundCounts(unsigned long *_a3_ulFix, unsigned long *_a3_ulLevel, unsigned long *_p_ulNotSlot)
+{
+    unsigned long *a_ulCount;
+    tdstSoundTable *p_stSound;
+    unsigned long ulSlot;
+    long lTable;
+
+    for (lTable = 0; lTable < 2; lTable++)
+    {
+        p_stSound = &gs_a_stSound[lTable];
+        a_ulCount = lTable == C_lAliasFix ? _a3_ulFix : _a3_ulLevel;
+        a_ulCount[0] = p_stSound->ulNbSlots;
+        a_ulCount[1] = 0;
+        for (ulSlot = 0; ulSlot < p_stSound->ulNbSlots; ulSlot++)
+            a_ulCount[1] += (p_stSound->d_ucReached[ulSlot >> 3] >> (ulSlot & 7)) & 1;
+        a_ulCount[2] = p_stSound->ulBad;
+    }
+    *_p_ulNotSlot = gs_ulSoundNotSlot;
 }
 
 /*----------------------------------------------------------------------------------------*/

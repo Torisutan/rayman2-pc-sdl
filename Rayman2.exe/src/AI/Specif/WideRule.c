@@ -180,6 +180,12 @@ static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNod
             p_stNode->uId = SNA_fn_ulWideReadDword(xNode + C_ulNodeParam);
         return;
     }
+    if (p_stNode->eType == E_ti_SoundEventRef)
+    {
+        /* the sound table's (.snd), as the engine's sound load writes it */
+        SNA_fn_vWideLoadSoundEvent(&p_stNode->uParam.pSoundEvent, xNode + C_ulNodeParam);
+        return;
+    }
     switch (fn_ulNodeKind(p_stNode->eType))
     {
     case eWideKindCharacter:
@@ -224,8 +230,7 @@ static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNod
         p_stNode->uParam.hGraph = fn_hLoadGraph(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
         break;
     default:
-        /* buttons (the fix's input entries), sound events (with the .rts table): deferred (their
-           loaders) */
+        /* buttons (the fix's input entries): deferred (the input module's loader) */
         break;
     }
 }
@@ -614,6 +619,9 @@ void AI_fn_vWideCheckNode(void *_p_vNative, void *_p_vEngine)
         GAM_M_vWideCheckValue(p_stN, p_stE, uId);
         return;
     }
+    /* a sound event: checked after the engine's .snd load (GAM_fn_vWideCheckSoundEvents) */
+    if (p_stE->eType == E_ti_SoundEventRef)
+        return;
     ulKind = fn_ulNodeKind(p_stE->eType);
     if (ulKind == eWideKindNone)
         GAM_M_vWideCheckDeferred(p_stE, uParam.p_stMacro);

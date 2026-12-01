@@ -73,6 +73,24 @@ extern void               SNA_fn_vWideGptRaw(void *_p_vBuffer, unsigned long _ul
 /* closes the stream; returns 1 when it ended where the file ends and every slot was met */
 extern unsigned char      SNA_fn_bWideCloseGpt(void);
 
+/* The sound table (.snd, key kind 2: the engine's key with the sound table's kind): the
+   (bank id, slot) pairs SNA_pc_vReadAndRelocateSnd writes the sound events from, kept per
+   file (the fix's, the level's). Read before the loaders. Returns 0 when the file is missing
+   or a pair does not match the .rts table. */
+extern unsigned char      SNA_fn_bWideLoadSoundTable(char *_szFile);
+/* A sound event field: the event of the slot's bank id (SND_fn_pGetBinEvent, as the engine's
+   .snd load), NULL for a slot the table does not name; _p_vField: a pointer-sized field. The
+   field is kept for the x86 check, which reads the engine's after its .snd load. */
+extern void               SNA_fn_vWideLoadSoundEvent(void *_p_vField, SNA_tdxWideAddress _xSlot);
+/* the fields kept, one by one: *_p_ulCursor 0 first; returns 0 after the last and forgets
+   them */
+extern unsigned char      SNA_fn_bWideNextSoundField(unsigned long *_p_ulCursor, void **_pp_vField,
+                                                     SNA_tdxWideAddress *_p_xSlot);
+/* the tables' counts, the fix's and the level's: slots, slots reached, bad pairs; and the
+   nonzero sound fields whose slot no table names */
+extern void               SNA_fn_vWideSoundCounts(unsigned long *_a3_ulFix, unsigned long *_a3_ulLevel,
+                                                  unsigned long *_p_ulNotSlot);
+
 /* The memo: the native object built from a source address as one kind of structure. */
 extern void              *SNA_fn_p_vWideFind(SNA_tdxWideAddress _xAddress, unsigned long _ulKind);
 extern unsigned char      SNA_fn_bWideRemember(SNA_tdxWideAddress _xAddress, unsigned long _ulKind,

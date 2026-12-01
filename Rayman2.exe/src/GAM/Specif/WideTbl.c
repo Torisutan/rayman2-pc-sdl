@@ -77,8 +77,11 @@ tdstEventInTable *fn_p_stLoadEventInTable(SNA_tdxWideAddress _xEvent)
     p_stEvent->ucPriority = SNA_fn_ucWideReadByte(_xEvent + C_ulEventPriority);
     p_stEvent->ucFirstCall = SNA_fn_ucWideReadByte(_xEvent + C_ulEventFirstCall);
     p_stEvent->ucPeriod = SNA_fn_ucWideReadByte(_xEvent + C_ulEventPeriod);
-    /* a sound event: deferred (with the sound table, .rts); a generic event: its value */
-    if (p_stEvent->ucTypeOfEvent != C_ucSOUND_EVENT)
+    /* a sound event: the sound table's (.snd), as the engine's sound load writes it; a generic
+       event: its value */
+    if (p_stEvent->ucTypeOfEvent == C_ucSOUND_EVENT)
+        SNA_fn_vWideLoadSoundEvent(&p_stEvent->p_xEvent, _xEvent + C_ulEventEvent);
+    else
         p_stEvent->p_xEvent = (void *)(size_t)SNA_fn_ulWideReadDword(_xEvent + C_ulEventEvent);
     return p_stEvent;
 }
@@ -193,9 +196,8 @@ void GAM_fn_vWideCheckEventInTable(void *_p_vNative, void *_p_vEngine)
     tdstEventInTable *p_stN = (tdstEventInTable *)_p_vNative;
     tdstEventInTable *p_stE = (tdstEventInTable *)_p_vEngine;
 
-    if (p_stE->ucTypeOfEvent == C_ucSOUND_EVENT)
-        GAM_M_vWideCheckDeferred(p_stE, p_xEvent);
-    else
+    /* a sound event: checked after the engine's .snd load (GAM_fn_vWideCheckSoundEvents) */
+    if (p_stE->ucTypeOfEvent != C_ucSOUND_EVENT)
         GAM_M_vWideCheckValue(p_stN, p_stE, p_xEvent);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucTypeOfEvent);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucPriority);

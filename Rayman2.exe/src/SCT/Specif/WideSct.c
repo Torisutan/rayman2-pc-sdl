@@ -203,7 +203,8 @@ static void fn_vFillSoundInteraction(SECT_tdxHandleOfElementLstSoundInteraction 
 static void fn_vFillSoundEvent(SCT_tdxHandleOfLstSoundEvent _hElement, SNA_tdxWideAddress _xElement)
 {
     _hElement->hPointerOfSectorSO = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xElement + C_ulSoundEventSector));
-    /* the sound event: deferred (the sound events) */
+    /* the sound table's (.snd), as the engine's sound load writes it */
+    SNA_fn_vWideLoadSoundEvent(&_hElement->uSoundEvent, _xElement + C_ulSoundEventEvent);
 }
 
 /*----------------------------------------------------------------------------------------*/
@@ -485,7 +486,7 @@ void SECT_fn_vWideCheckSoundEvent(void *_p_vNative, void *_p_vEngine)
     SCT_tdxHandleOfLstSoundEvent p_stE = (SCT_tdxHandleOfLstSoundEvent)_p_vEngine;
 
     GAM_M_vWideCheckPointer(p_stN, p_stE, hPointerOfSectorSO, eWideKindSuperObject);
-    GAM_M_vWideCheckDeferred(p_stE, uSoundEvent);
+    /* the sound event: checked after the engine's .snd load (GAM_fn_vWideCheckSoundEvents) */
     GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherSLk, eWideKindSectSoundEvent);
 }
 
