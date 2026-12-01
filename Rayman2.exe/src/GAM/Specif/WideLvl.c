@@ -65,6 +65,8 @@
 #define C_ul3dDataLastFrame             0xC8
 #define C_ul3dDataStateJustModified     0xCA
 #define C_ul3dDataSkipCurrentFrame      0xCB
+#define C_ul3dDataShadowMaterial        0xCC
+#define C_ul3dDataShadowTexture         0xD0
 #define C_ul3dDataShadowScaleX          0xD4
 #define C_ul3dDataShadowScaleY          0xD8
 #define C_ul3dDataShadowQuality         0xDC
@@ -162,7 +164,8 @@ tdst3dData *fn_h_Load3DData(SNA_tdxWideAddress _x3dData)
     h_3dData->sLastFrame = (short)SNA_fn_uwWideReadWord(_x3dData + C_ul3dDataLastFrame);
     h_3dData->bStateJustModified = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataStateJustModified);
     h_3dData->bSkipCurrentFrame = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataSkipCurrentFrame);
-    /* shadow material and texture: deferred */
+    h_3dData->p_stShadowMaterial = fn_h_LoadGameMaterial(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataShadowMaterial));
+    h_3dData->p_stShadowTexture = fn_p_stLoadTexture(SNA_fn_xWideReadPointer(_x3dData + C_ul3dDataShadowTexture));
     h_3dData->xShadowScaleX = SNA_fn_fWideReadFloat(_x3dData + C_ul3dDataShadowScaleX);
     h_3dData->xShadowScaleY = SNA_fn_fWideReadFloat(_x3dData + C_ul3dDataShadowScaleY);
     h_3dData->xShadowQuality = (short)SNA_fn_uwWideReadWord(_x3dData + C_ul3dDataShadowQuality);
@@ -345,8 +348,8 @@ void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, sLastFrame);
     GAM_M_vWideCheckValue(p_stN, p_stE, bStateJustModified);
     GAM_M_vWideCheckValue(p_stN, p_stE, bSkipCurrentFrame);
-    GAM_M_vWideCheckDeferred(p_stE, p_stShadowMaterial);
-    GAM_M_vWideCheckDeferred(p_stE, p_stShadowTexture);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stShadowMaterial, eWideKindGameMaterial);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stShadowTexture, eWideKindTexture);
     GAM_M_vWideCheckValue(p_stN, p_stE, xShadowScaleX);
     GAM_M_vWideCheckValue(p_stN, p_stE, xShadowScaleY);
     GAM_M_vWideCheckValue(p_stN, p_stE, xShadowQuality);

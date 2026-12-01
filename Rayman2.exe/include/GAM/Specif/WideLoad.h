@@ -174,6 +174,9 @@ typedef enum GAM_tdeWideKind_
     eWideKindListOfArc,         /* WP_tdstListOfArc */
     eWideKindArc,               /* WP_tdstWayArc: one element of an arc list */
     eWideKindString,            /* a script's string (copied, checked by its contents) */
+    eWideKindVisualMaterial,    /* GLI_tdstMaterial */
+    eWideKindAnimatedTextureNode, /* GLI_tdstAnimatedTextureNode: one element of a visual material's chain */
+    eWideKindTexture,           /* GLI_tdstTexture */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -255,8 +258,8 @@ extern void GAM_fn_vWideLoadFamilyList(SNA_tdxWideAddress _xLastFamily);
 extern void *fn_hLoadMecIdCard(SNA_tdxWideAddress _xIdCard);
 struct DNM_stMecMatCharacteristics;
 extern struct DNM_stMecMatCharacteristics *fn_h_LoadMecMatCharacteristics(SNA_tdxWideAddress _xMecMat);
-/* GMT/Specif/WideGmt.c (the original's GMT/Specif/GmtLoad.c, GmtZnLod.c): game materials (the
-   visual material deferred) and their collide materials */
+/* GMT/Specif/WideGmt.c (the original's GMT/Specif/GmtLoad.c, GmtZnLod.c): game materials and
+   their collide materials */
 struct GMT_tdstGameMaterial_;
 struct GMT_tdstCollideMaterial_;
 extern struct GMT_tdstGameMaterial_ *fn_h_LoadGameMaterial(SNA_tdxWideAddress _xGameMaterial);
@@ -303,6 +306,12 @@ extern struct GEO_tdstSprite_ *fn_h_LoadSprite(SNA_tdxWideAddress _xSprite);
    perso's) */
 struct GLI_tdstLight_;
 extern struct GLI_tdstLight_ *fn_p_stLoadStaticLight(SNA_tdxWideAddress _xLight);
+/* GLI/Specif/WideVmt.c (the original's GLI/Specif/load.c): visual materials (their animated
+   texture nodes) and textures (the bitmaps the texture loader's) */
+struct GLI_tdstMaterial_;
+struct GLI_tdstTexture;
+extern struct GLI_tdstMaterial_ *fn_h_LoadVisualMaterial(SNA_tdxWideAddress _xVisualMaterial);
+extern struct GLI_tdstTexture *fn_p_stLoadTexture(SNA_tdxWideAddress _xTexture);
 /* AI/Specif/WideWP.c, WideGrph.c (the original's AI/AIBase/Specif/u_LdWP.c, u_LdGrph.c): the
    waypoints and the waypoint graphs (nodes, arc lists, arcs) */
 struct WP_tdstWayPoint_;
@@ -459,6 +468,9 @@ extern void SECT_fn_vWideCheckActivityInteraction(void *_p_vNative, void *_p_vEn
 extern void SECT_fn_vWideCheckSoundInteraction(void *_p_vNative, void *_p_vEngine);
 extern void SECT_fn_vWideCheckSoundEvent(void *_p_vNative, void *_p_vEngine);
 extern void GLI_fn_vWideCheckLight(void *_p_vNative, void *_p_vEngine);
+extern void GLI_fn_vWideCheckVisualMaterial(void *_p_vNative, void *_p_vEngine);
+extern void GLI_fn_vWideCheckAnimatedTextureNode(void *_p_vNative, void *_p_vEngine);
+extern void GLI_fn_vWideCheckTexture(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);

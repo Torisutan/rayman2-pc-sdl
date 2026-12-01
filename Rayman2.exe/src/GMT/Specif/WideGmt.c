@@ -64,7 +64,8 @@ GMT_tdxHandleToGameMaterial fn_h_LoadGameMaterial(SNA_tdxWideAddress _xGameMater
         return NULL;
     SNA_fn_bWideRemember(_xGameMaterial, eWideKindGameMaterial, h_GameMaterial);
 
-    /* the visual material: deferred (the visual materials' loaders, with the textures) */
+    GMT_M_vSetVisualMaterial(h_GameMaterial, fn_h_LoadVisualMaterial(
+        SNA_fn_xWideReadPointer(_xGameMaterial + C_ulGameMaterialVisualMaterial)));
     GMT_M_vSetMechanicsMaterial(h_GameMaterial, fn_h_LoadMecMatCharacteristics(
         SNA_fn_xWideReadPointer(_xGameMaterial + C_ulGameMaterialMechanicsMaterial)));
     GMT_M_vSetSoundMaterial(h_GameMaterial, SNA_fn_lWideReadLong(_xGameMaterial + C_ulGameMaterialSoundMaterial));
@@ -89,7 +90,7 @@ void GMT_fn_vWideCheckGameMaterial(void *_p_vNative, void *_p_vEngine)
     GMT_tdstGameMaterial *p_stN = (GMT_tdstGameMaterial *)_p_vNative;
     GMT_tdstGameMaterial *p_stE = (GMT_tdstGameMaterial *)_p_vEngine;
 
-    GAM_M_vWideCheckDeferred(p_stE, hVisualMaterial);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hVisualMaterial, eWideKindVisualMaterial);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hMechanicsMaterial, eWideKindMecMatCharacteristics);
     GAM_M_vWideCheckValue(p_stN, p_stE, hSoundMaterial);
     if (p_stE->hCollideMaterial == GMT_C_InvalidCollideMaterial)

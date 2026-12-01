@@ -128,7 +128,8 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     SECT_fn_vWideCheckGraphicInteraction, SECT_fn_vWideCheckCollisionInteraction,
     SECT_fn_vWideCheckActivityInteraction, SECT_fn_vWideCheckSoundInteraction, SECT_fn_vWideCheckSoundEvent,
     GLI_fn_vWideCheckLight, WP_fn_vWideCheckWayPoint, WP_fn_vWideCheckGraph, WP_fn_vWideCheckGraphNode,
-    WP_fn_vWideCheckListOfArc, WP_fn_vWideCheckArc, AI_fn_vWideCheckString, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    WP_fn_vWideCheckListOfArc, WP_fn_vWideCheckArc, AI_fn_vWideCheckString,
+    GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -141,6 +142,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
+    "vmat", "atexnode", "texture",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones"
 };
@@ -417,6 +419,16 @@ void GAM_fn_vWideLoadLevel(void)
         case eWideRootFatherSector:
         case eWideRootMainCharacter:
             fn_h_LoadSuperObject(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootTextVisualMaterial:
+            fn_h_LoadVisualMaterial(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootTextGameMaterialPub:
+        case eWideRootTextGameMaterial:
+            fn_h_LoadGameMaterial(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootTextTexture:
+            fn_p_stLoadTexture(gs_d_stRoot[ulRoot].xAddress);
             break;
         case eWideRootEngineStructure:
             /* the family list, from its last element (GAM/Initeng.c) */

@@ -11,8 +11,8 @@
   list linked element by element (anchor: first, last, number of elements). An element of the
   character or DNM light list reached from outside (a perso's sector info, a perso's light)
   loads its sector, which builds it in its list; one in no list keeps its links as stored.
-  The GLI lights through their loader (GLI/Specif/WideLight.c); the sky material stays
-  deferred with the visual materials, the sound events with the sound events.
+  The GLI lights and the sky material through their loaders (GLI/Specif/WideLight.c,
+  WideVmt.c); the sound events stay deferred with the sound events.
  =======================================================================================
  */
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -307,7 +307,8 @@ SECT_tdxHandleOfSectorObject fn_h_LoadSector(SNA_tdxWideAddress _xSector)
     hSector->cCameraType = (char)SNA_fn_ucWideReadByte(_xSector + C_ulSectorCameraType);
     hSector->cCounter = (char)SNA_fn_ucWideReadByte(_xSector + C_ulSectorCounter);
     hSector->cPriority = (char)SNA_fn_ucWideReadByte(_xSector + C_ulSectorPriority);
-    /* the sky visual material: deferred (the visual materials) */
+    hSector->pSkyVisualMaterial = fn_h_LoadVisualMaterial(
+        SNA_fn_xWideReadPointer(_xSector + C_ulSectorSkyVisualMaterial));
     hSector->FogIntensity = SNA_fn_ucWideReadByte(_xSector + C_ulSectorFogIntensity);
 
     M_vCreateDynamicList(hSector, _xSector, stListOfCharacters, C_ulSectorCharacters,
@@ -402,7 +403,7 @@ void SECT_fn_vWideCheckSector(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, cCameraType);
     GAM_M_vWideCheckValue(p_stN, p_stE, cCounter);
     GAM_M_vWideCheckValue(p_stN, p_stE, cPriority);
-    GAM_M_vWideCheckDeferred(p_stE, pSkyVisualMaterial);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, pSkyVisualMaterial, eWideKindVisualMaterial);
     GAM_M_vWideCheckValue(p_stN, p_stE, FogIntensity);
 }
 
