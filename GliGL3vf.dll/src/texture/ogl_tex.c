@@ -147,22 +147,30 @@ static unsigned long fn_ulWiden(unsigned long ulPacked, unsigned long ulMask)
 #else /* RAYMAN2_PERFORMANCE */
 /* the 8-bit value of a channel packed under a mask, for every value the channel takes (the
    widening of the branch above, bit replication included): the texel masked and shifted
-   right by lShift (to its 8 high bits at most) indexes a_ucValue */
+   right by lShift (to its 8 high bits at most) indexes a_ucValue. A source byte of the
+   channel indexes a_ulPacked (its term of the packed texel, M_Term) and a_ulDirect (that term
+   widened, in the channel's byte of the GL texel) */
 typedef struct tdstWidenTable_
 {
     unsigned long ulMask;
     long lShift;
     unsigned char a_ucValue[256];
+    unsigned long a_ulPacked[256];
+    unsigned long a_ulDirect[256];
 } tdstWidenTable;
 
 /* the tables of the channels R, G, B, A of each format of gs_a_stFormats */
 static tdstWidenTable gs_a_a_stWidenTable[C_lNbFormats][4];
 static long gs_bWidenTablesReady = 0;
 
-static void fn_vInitWidenTable(tdstWidenTable *p_stTable, unsigned long ulMask)
+#define M_Widen(Table, Packed) ((unsigned long)(Table).a_ucValue[((Packed) & (Table).ulMask) >> (Table).lShift])
+
+/* lChannel: 0 to 3 for R, G, B, A (the source byte and the byte of the GL texel) */
+static void fn_vInitWidenTable(tdstWidenTable *p_stTable, unsigned long ulMask, long lChannel)
 {
     long lShift = 0, lBits = 0;
     unsigned long ulValue;
+    int lTermShift, lTermAdjust;
 
     if ( ulMask != 0 )
     {
@@ -199,6 +207,17 @@ static void fn_vInitWidenTable(tdstWidenTable *p_stTable, unsigned long ulMask)
         }
         p_stTable->a_ucValue[ulValue] = (unsigned char)ulWide;
     }
+
+    GLI_vAnalyzeColorMask(ulMask, &lTermShift, &lTermAdjust);
+    for ( ulValue = 0 ; ulValue < 256 ; ulValue++ )
+    {
+        unsigned char ucSource = (unsigned char)ulValue;
+
+        /* a channel without mask packs to 0 (M_Term would shift by 32 before its mask) */
+        p_stTable->a_ulPacked[ulValue] = ulMask == 0 ? 0
+                                         : (unsigned long)M_Term(&ucSource, 0, lTermAdjust, lTermShift, ulMask);
+        p_stTable->a_ulDirect[ulValue] = M_Widen(*p_stTable, p_stTable->a_ulPacked[ulValue]) << (8 * lChannel);
+    }
 }
 
 /* the four tables of a format: its own if it is one of gs_a_stFormats, else filled into a_stLocal */
@@ -211,10 +230,10 @@ static const tdstWidenTable *fn_p_stGetWidenTables(const tdstPixelFormat *p_stFo
     {
         for ( lFormat = 0 ; lFormat < C_lNbFormats ; lFormat++ )
         {
-            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][0], gs_a_stFormats[lFormat].ulRMask);
-            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][1], gs_a_stFormats[lFormat].ulGMask);
-            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][2], gs_a_stFormats[lFormat].ulBMask);
-            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][3], gs_a_stFormats[lFormat].ulAMask);
+            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][0], gs_a_stFormats[lFormat].ulRMask, 0);
+            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][1], gs_a_stFormats[lFormat].ulGMask, 1);
+            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][2], gs_a_stFormats[lFormat].ulBMask, 2);
+            fn_vInitWidenTable(&gs_a_a_stWidenTable[lFormat][3], gs_a_stFormats[lFormat].ulAMask, 3);
         }
         gs_bWidenTablesReady = 1;
     }
@@ -228,14 +247,12 @@ static const tdstWidenTable *fn_p_stGetWidenTables(const tdstPixelFormat *p_stFo
             return gs_a_a_stWidenTable[lFormat];
         }
     }
-    fn_vInitWidenTable(&a_stLocal[0], p_stFormat->ulRMask);
-    fn_vInitWidenTable(&a_stLocal[1], p_stFormat->ulGMask);
-    fn_vInitWidenTable(&a_stLocal[2], p_stFormat->ulBMask);
-    fn_vInitWidenTable(&a_stLocal[3], p_stFormat->ulAMask);
+    fn_vInitWidenTable(&a_stLocal[0], p_stFormat->ulRMask, 0);
+    fn_vInitWidenTable(&a_stLocal[1], p_stFormat->ulGMask, 1);
+    fn_vInitWidenTable(&a_stLocal[2], p_stFormat->ulBMask, 2);
+    fn_vInitWidenTable(&a_stLocal[3], p_stFormat->ulAMask, 3);
     return a_stLocal;
 }
-
-#define M_Widen(Table, Packed) ((unsigned long)(Table).a_ucValue[((Packed) & (Table).ulMask) >> (Table).lShift])
 #endif /* RAYMAN2_PERFORMANCE */
 
 /*
@@ -257,6 +274,7 @@ static void fn_vConvertLevel(const unsigned long *p_ulSource, unsigned long *p_u
 #if defined(RAYMAN2_PERFORMANCE)
     tdstWidenTable a_stLocal[4];
     const tdstWidenTable *p_stWiden = fn_p_stGetWidenTables(p_stFormat, a_stLocal);
+    long bApart;
 #endif /* RAYMAN2_PERFORMANCE */
 
     GLI_vAnalyzeColorMask(p_stFormat->ulRMask, &lRShift, &lRAdjust);
@@ -272,14 +290,48 @@ static void fn_vConvertLevel(const unsigned long *p_ulSource, unsigned long *p_u
                 M_Term(p_ucTexture, C_lTexChromaKey + 1, lGAdjust, lGShift, p_stFormat->ulGMask);
     }
 
+#if defined(RAYMAN2_PERFORMANCE)
+    /* the masks apart (and in 16 bits for a 16-bit format): each channel of the GL texel comes
+       from its own source byte alone */
+    bApart = (p_stFormat->ulRMask & p_stFormat->ulGMask) == 0 && (p_stFormat->ulRMask & p_stFormat->ulBMask) == 0
+          && (p_stFormat->ulRMask & p_stFormat->ulAMask) == 0 && (p_stFormat->ulGMask & p_stFormat->ulBMask) == 0
+          && (p_stFormat->ulGMask & p_stFormat->ulAMask) == 0 && (p_stFormat->ulBMask & p_stFormat->ulAMask) == 0
+          && (p_stFormat->ulBitCount != 16
+              || ((p_stFormat->ulRMask | p_stFormat->ulGMask | p_stFormat->ulBMask | p_stFormat->ulAMask)
+                  & ~0xfffful) == 0);
+#endif /* RAYMAN2_PERFORMANCE */
+
     for ( i = 0 ; i < lWidth * lHeight ; i++ )
     {
         long bIsKey = 0;
 
-        ulPacked = M_Term(p_ulSource, 0, lRAdjust, lRShift, p_stFormat->ulRMask) |
-                   M_Term(p_ulSource, 1, lGAdjust, lGShift, p_stFormat->ulGMask) |
-                   M_Term(p_ulSource, 2, lBAdjust, lBShift, p_stFormat->ulBMask) |
-                   M_Term(p_ulSource, 3, lAAdjust, lAShift, p_stFormat->ulAMask);
+#if defined(RAYMAN2_PERFORMANCE)
+        if ( bApart )
+        {
+            const unsigned char *p_ucSource = (const unsigned char *)p_ulSource;
+
+            if ( bKey )
+            {
+                ulPacked = p_stWiden[0].a_ulPacked[p_ucSource[0]] | p_stWiden[1].a_ulPacked[p_ucSource[1]] |
+                           p_stWiden[2].a_ulPacked[p_ucSource[2]] | p_stWiden[3].a_ulPacked[p_ucSource[3]];
+            }
+            /* not the key: the four widened channels of the source bytes */
+            if ( !bKey || (ulPacked & ~p_stFormat->ulAMask & 0xffff) != ulKey )
+            {
+                p_ulDest[i] = p_stWiden[0].a_ulDirect[p_ucSource[0]] | p_stWiden[1].a_ulDirect[p_ucSource[1]] |
+                              p_stWiden[2].a_ulDirect[p_ucSource[2]] | p_stWiden[3].a_ulDirect[p_ucSource[3]];
+                p_ulSource++;
+                continue;
+            }
+        }
+        else
+#endif /* RAYMAN2_PERFORMANCE */
+        {
+            ulPacked = M_Term(p_ulSource, 0, lRAdjust, lRShift, p_stFormat->ulRMask) |
+                       M_Term(p_ulSource, 1, lGAdjust, lGShift, p_stFormat->ulGMask) |
+                       M_Term(p_ulSource, 2, lBAdjust, lBShift, p_stFormat->ulBMask) |
+                       M_Term(p_ulSource, 3, lAAdjust, lAShift, p_stFormat->ulAMask);
+        }
         if ( p_stFormat->ulBitCount == 16 )
         {
             ulPacked &= 0xffff;
