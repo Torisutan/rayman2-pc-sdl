@@ -48,6 +48,8 @@ extern unsigned long GAM_pc_g_a_ulFixObject[21];
 /* tdstStackInfos (ulPosAlloc, ulStackPos, ulMaxPos, ulResetPos), eStackNbMax of them */
 #define C_ulNbStacks                12
 #define C_ulStackEvents             10      /* eStackEvents */
+#define C_ulStackMorphData          11      /* eStackMorphData */
+#define C_ulStackMaxPos             8       /* tdstStackInfos: ulMaxPos */
 /* elements of the stacks read raw (GAM/A3d.h), in eStack order; the events (0xC) are relocated */
 static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 {
@@ -111,7 +113,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GAM_fn_vWideCheckObjectsTable, GAM_fn_vWideCheckObjectsTableElement, GAM_fn_vWideCheckEventInTable,
     GAM_fn_vWideCheckVector, GAM_fn_vWideCheckBoundingSphere, HIE_fn_vWideCheckParallelBox,
     DNM_fn_vWideCheckMecIdCard, GMT_fn_vWideCheckGameMaterial, GMT_fn_vWideCheckCollideMaterial,
-    DNM_fn_vWideCheckMecMatCharacteristics
+    DNM_fn_vWideCheckMecMatCharacteristics, GAM_fn_vWideCheckAnim
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -119,7 +121,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "aimodel", "scriptai", "comport", "tree", "node", "macro", "intelligence", "actiontable",
     "actionentry", "dsgvar", "dsgmem", "dsgbuffer", "family", "state", "transition", "prohibit",
     "objectstable", "otelement", "eventintable", "vector", "sphere", "box", "idcard", "gamemat",
-    "collidemat", "mecmat"
+    "collidemat", "mecmat", "anim"
 };
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
@@ -195,6 +197,8 @@ static unsigned long fn_ulGet32(const unsigned char *p_ucData)
 unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
 {
     unsigned long ulIndex;
+    unsigned long ulValue;
+    SNA_tdxWideAddress xAnimEvents = 0, xMorphData = 0;
     unsigned char a_ucStacks[C_ulNbStacks * 16];
 
     gs_ulNbRoots = 0;
@@ -213,8 +217,18 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     fn_ulLong(eWideRootEntryElementArray, 0);
     fn_vBlock(eWideRootFontGeneral, 0, C_ulSizeofFontGeneral, NULL);
     SNA_fn_vWideGptRaw(a_ucStacks, sizeof(a_ucStacks));
+    /* the stacks' addresses (in the fix's image), in eStack order */
     for (ulIndex = 0; ulIndex < C_ulNbAnimStacks; ulIndex++)
-        fn_ulLong(eWideRootAnimStack, ulIndex);
+    {
+        ulValue = fn_ulLong(eWideRootAnimStack, ulIndex);
+        if (ulIndex == C_ulStackEvents)
+            xAnimEvents = (SNA_tdxWideAddress)ulValue;
+        else if (ulIndex == C_ulStackMorphData)
+            xMorphData = (SNA_tdxWideAddress)ulValue;
+    }
+    if (!GAM_fn_bWideInitAnimStacks(xAnimEvents, fn_ulGet32(a_ucStacks + 16 * C_ulStackEvents + C_ulStackMaxPos),
+                                    xMorphData, fn_ulGet32(a_ucStacks + 16 * C_ulStackMorphData + C_ulStackMaxPos)))
+        gs_bNoMemory = 1;
     gs_ulNbFixRoots = gs_ulNbRoots;
     return (unsigned char)(SNA_fn_bWideCloseGpt() && !gs_bNoMemory);
 }
@@ -232,6 +246,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     SNA_tdxWideAddress xEntry, xLinked;
     tdstEngineObject *p_stFixObject;
     tdstFixPatch *p_stPatch;
+    unsigned long *p_ulEvents;
     unsigned char a_ucStacks[C_ulNbStacks * 16];
 
     /* the level's roots follow the fix's */
@@ -309,7 +324,13 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
         ulReset = fn_ulGet32(a_ucStacks + 16 * ulStack + 12);
         ulCount = ulPos - ulReset;
         if (ulStack == C_ulStackEvents)
-            fn_vBlock(eWideRootAnimEvent, 0, ulCount * gs_a_ulStackElementSize[ulStack], NULL);
+        {
+            /* kept for the animations' loader (GAM/Specif/WideAni.c) */
+            p_ulEvents = GAM_fn_d_ulWideLevelAnimEvents(ulReset, ulCount);
+            if (p_ulEvents == NULL && ulCount != 0)
+                gs_bNoMemory = 1;
+            fn_vBlock(eWideRootAnimEvent, 0, ulCount * gs_a_ulStackElementSize[ulStack], p_ulEvents);
+        }
         else
             SNA_fn_vWideGptRaw(NULL, ulCount * gs_a_ulStackElementSize[ulStack]);
     }
@@ -558,6 +579,8 @@ void GAM_fn_vWideReport(const char *_szLevel)
     fprintf(p_stFile, "refs pushed %lu unresolved %lu; ai node type/slot mismatches %lu, action parameter slots %lu\n",
             gs_ulRefsPushed, gs_ulRefsLeft, ulSlots, ulReached);
     fprintf(p_stFile, "dsgvar layout overflows %lu\n", AI_fn_ulWideDsgOverflows());
+    GAM_fn_vWideAnimCounts(&ulSlots, &ulReached);
+    fprintf(p_stFile, "anim events written %lu, outside the stacks %lu\n", ulSlots, ulReached);
     for (lBlock = 0; lBlock < gs_lNbDifferences; lBlock++)
         fprintf(p_stFile, "difference %s\n", gs_a_szDifference[lBlock]);
     fclose(p_stFile);

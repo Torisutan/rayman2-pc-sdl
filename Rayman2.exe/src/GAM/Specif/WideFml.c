@@ -33,6 +33,7 @@
 
 /* tdstState, retail layout (0x2C bytes) */
 #define C_ulStateNextBrother            0x00    /* the family's state list (single link) */
+#define C_ulStateAnim                   0x04
 #define C_ulStateTransitionArray        0x08    /* LST2_tdstStaticAnchor (first, last, count) */
 #define C_ulStateProhibitArray          0x14
 #define C_ulStateNextState              0x20
@@ -161,7 +162,7 @@ tdxHandleToState fn_h_LoadState(SNA_tdxWideAddress _xState)
     /* the family's list: the next state is loaded by the list (fn_vLoadStateList) */
     SNA_fn_vWideLoadRef(&h_State->hNextBrotherSLk, sizeof(void *),
                         SNA_fn_xWideReadPointer(_xState + C_ulStateNextBrother), eWideKindState);
-    /* the animation: deferred (the animation loaders) */
+    h_State->p_stAnim = fn_p_stLoadAnim(SNA_fn_xWideReadPointer(_xState + C_ulStateAnim));
     fn_vLoadStateArray(&h_State->hForTransitionArray, _xState + C_ulStateTransitionArray, 1);
     fn_vLoadStateArray(&h_State->hForProhibitArray, _xState + C_ulStateProhibitArray, 0);
     h_State->h_NextState = fn_h_LoadState(SNA_fn_xWideReadPointer(_xState + C_ulStateNextState));
@@ -299,7 +300,7 @@ void GAM_fn_vWideCheckState(void *_p_vNative, void *_p_vEngine)
     tdstState *p_stE = (tdstState *)_p_vEngine;
 
     GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherSLk, eWideKindState);
-    GAM_M_vWideCheckDeferred(p_stE, p_stAnim);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stAnim, eWideKindAnim);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hForTransitionArray.hFirst, eWideKindTransition);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hForTransitionArray.hLast, eWideKindTransition);
     GAM_M_vWideCheckValue(p_stN, p_stE, hForTransitionArray.lCount);

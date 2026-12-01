@@ -124,6 +124,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindGameMaterial,      /* GMT_tdstGameMaterial */
     eWideKindCollideMaterial,   /* GMT_tdstCollideMaterial: a game material's */
     eWideKindMecMatCharacteristics, /* DNM_tdstMecMatCharacteristics: a game material's mechanics material */
+    eWideKindAnim,              /* tdstAnim3d: a state's animation (its events checked with it) */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -171,6 +172,20 @@ extern struct GMT_tdstGameMaterial_ *fn_h_LoadGameMaterial(SNA_tdxWideAddress _x
 extern struct GMT_tdstCollideMaterial_ *fn_h_LoadCollideMaterial(SNA_tdxWideAddress _xCollideMaterial);
 /* GAM/Specif/WideTbl.c (the original's GAM/Specif/TBLLoad.c): objects tables */
 extern struct tdstObjectsTablesList_ *fn_h_LoadObjectsTable(SNA_tdxWideAddress _xTable);
+struct tdstEventInTable_;
+extern struct tdstEventInTable_ *fn_p_stLoadEventInTable(SNA_tdxWideAddress _xEvent);
+/* GAM/Specif/WideAni.c (the original's GAM/Specif/LoadAni.c): animations; their events in a
+   native event stack, the other animation stacks the engine's as read */
+struct tdstAnim3d_;
+extern struct tdstAnim3d_ *fn_p_stLoadAnim(SNA_tdxWideAddress _xAnim);
+/* the stacks' source addresses and sizes (the fix's .gpt): the native event stack allocated */
+extern unsigned char GAM_fn_bWideInitAnimStacks(SNA_tdxWideAddress _xAnimEvents, unsigned long _ulMaxEvents,
+                                                SNA_tdxWideAddress _xMorphData, unsigned long _ulMaxMorphData);
+/* the buffer for the level's events as its .gpt holds them (from the stack's reset position;
+   NULL for none or no memory) */
+extern unsigned long *GAM_fn_d_ulWideLevelAnimEvents(unsigned long _ulReset, unsigned long _ulCount);
+/* events written and stack addresses outside the stacks (none expected), since the last call */
+extern void GAM_fn_vWideAnimCounts(unsigned long *_p_ulEventsWritten, unsigned long *_p_ulOutside);
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
    scripts (behaviours, rules, schedules, node lists, macros), intelligence and reflex */
 struct AI_tdstAIModel_;
@@ -251,6 +266,7 @@ extern void DNM_fn_vWideCheckMecIdCard(void *_p_vNative, void *_p_vEngine);
 extern void GMT_fn_vWideCheckGameMaterial(void *_p_vNative, void *_p_vEngine);
 extern void GMT_fn_vWideCheckCollideMaterial(void *_p_vNative, void *_p_vEngine);
 extern void DNM_fn_vWideCheckMecMatCharacteristics(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckAnim(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

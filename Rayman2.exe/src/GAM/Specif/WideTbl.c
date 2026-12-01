@@ -60,7 +60,7 @@ static MTH3D_tdstVector *fn_p_stLoadCustomZoom(SNA_tdxWideAddress _xZoom)
     return p_stZoom;
 }
 
-static tdstEventInTable *fn_p_stLoadEventInTable(SNA_tdxWideAddress _xEvent)
+tdstEventInTable *fn_p_stLoadEventInTable(SNA_tdxWideAddress _xEvent)
 {
     tdstEventInTable *p_stEvent;
 
