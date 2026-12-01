@@ -1887,6 +1887,11 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   - reached so far (roots only, as expected): Fix 4/0 10, 5/1 6, every other block 0;
   - block bases: the fix's and a level's do not overlap (Fix 0x00142E78-0x022D3790, every level from
     0x07900020), so a source address names one byte of the loaded images.
+  Open for the next steps: the `.ptx` and `.snd` tables (Fix 257 and 281 slots, levels 3 to 209 and
+  4 to 418) are not read on the wide side yet (textures and sound events are written into the
+  images by slot); the fix objects' test runs after the engine's read on x86, while on a 64-bit
+  target the loader is the read itself and tests the native fix persos before it sets this
+  level's super-object.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
