@@ -212,7 +212,7 @@ AI_tdstBrain *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain)
 }
 
 /* the sector info (no console loader: fn_vSectInfoAlloc allocates it); its node in the
-   sector's character list stays deferred with the sectors */
+   sector's character list through the sector's loader (SCT/Specif/WideSct.c) */
 MS_tdxHandleToSectInfo GAM_fn_hWideLoadSectInfo(SNA_tdxWideAddress _xSectInfo)
 {
     MS_tdxHandleToSectInfo h_SectInfo;
@@ -227,6 +227,7 @@ MS_tdxHandleToSectInfo GAM_fn_hWideLoadSectInfo(SNA_tdxWideAddress _xSectInfo)
         return NULL;
     SNA_fn_bWideRemember(_xSectInfo, eWideKindSectInfo, h_SectInfo);
     h_SectInfo->hCurrentSector = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSectInfo + C_ulSectInfoCurrentSector));
+    h_SectInfo->hNodeInSector = SECT_fn_hWideLoadCharacterNode(SNA_fn_xWideReadPointer(_xSectInfo + C_ulSectInfoNodeInSector));
     fn_vReadVector(&h_SectInfo->stPreviousPosition, _xSectInfo + C_ulSectInfoPreviousPosition);
     return h_SectInfo;
 }
@@ -296,7 +297,7 @@ void GAM_fn_vWideCheckSectInfo(void *_p_vNative, void *_p_vEngine)
     MS_tdxHandleToSectInfo p_stE = (MS_tdxHandleToSectInfo)_p_vEngine;
 
     GAM_M_vWideCheckPointer(p_stN, p_stE, hCurrentSector, eWideKindSuperObject);
-    GAM_M_vWideCheckDeferred(p_stE, hNodeInSector);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hNodeInSector, eWideKindSectCharacterNode);
     GAM_M_vWideCheckValue(p_stN, p_stE, stPreviousPosition);
 }
 

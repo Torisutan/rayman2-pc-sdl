@@ -158,6 +158,15 @@ typedef enum GAM_tdeWideKind_
     eWideKindSound,             /* tdstMSSound */
     eWideKindMSLight,           /* tdstMSLight */
     eWideKindSectInfo,          /* tdstSectInfo */
+    eWideKindSector,            /* SECT_tdstSector */
+    eWideKindSectCharacterNode, /* SECT_tdstListOfSOCharacters: one element of a sector's character list */
+    eWideKindSectStaticLight,   /* SECT_tdstListOfStaticLights */
+    eWideKindSectDNMLightNode,  /* SECT_tdstListOfDNMLights */
+    eWideKindSectGraphicInteraction,   /* SECT_tdstListOfSOSectorsInGraphicInteraction */
+    eWideKindSectCollisionInteraction, /* SECT_tdstListOfSOSectorsInCollisionInteraction */
+    eWideKindSectActivityInteraction,  /* SECT_tdstListOfSOSectorsInActivityInteraction */
+    eWideKindSectSoundInteraction,     /* SECT_tdstListOfSOSectorsInSoundInteraction */
+    eWideKindSectSoundEvent,    /* SCT_tdstListOfSoundEvent */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -214,6 +223,14 @@ extern struct tdstZoneSetList_ *fn_p_stLoadActivationZone(SNA_tdxWideAddress _xZ
 extern struct tdstMSSound_ *fn_h_LoadSound(SNA_tdxWideAddress _xSound);
 extern struct tdstMSLight_ *fn_h_LoadCharacterLight(SNA_tdxWideAddress _xMSLight);
 extern struct tdstSectInfo_ *GAM_fn_hWideLoadSectInfo(SNA_tdxWideAddress _xSectInfo);
+/* SCT/Specif/WideSct.c (the original's SCT/Specif/Sectload.c): sectors and their lists; the
+   elements of the character and DNM light lists also from a perso's sector info and light */
+struct SECT_tdstSector_;
+struct SECT_tdstListOfSOCharacters_;
+struct SECT_tdstListOfDNMLights_;
+extern struct SECT_tdstSector_ *fn_h_LoadSector(SNA_tdxWideAddress _xSector);
+extern struct SECT_tdstListOfSOCharacters_ *SECT_fn_hWideLoadCharacterNode(SNA_tdxWideAddress _xNode);
+extern struct SECT_tdstListOfDNMLights_ *SECT_fn_hWideLoadDNMLightNode(SNA_tdxWideAddress _xNode);
 /* GAM/Specif/WideFml.c (the original's GAM/Specif/LoadFml.c): families, states */
 struct tdstFamilyList_;
 struct tdstState_;
@@ -415,6 +432,15 @@ extern void GAM_fn_vWideCheckZdxIndexElement(void *_p_vNative, void *_p_vEngine)
 extern void GAM_fn_vWideCheckSound(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckMSLight(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckSectInfo(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckSector(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckCharacterNode(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckStaticLight(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckDNMLightNode(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckGraphicInteraction(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckCollisionInteraction(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckActivityInteraction(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckSoundInteraction(void *_p_vNative, void *_p_vEngine);
+extern void SECT_fn_vWideCheckSoundEvent(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

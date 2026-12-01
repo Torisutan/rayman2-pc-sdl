@@ -123,7 +123,11 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GAM_fn_vWideCheckMicro, GAM_fn_vWideCheckWay, GAM_fn_vWideCheckCollSet, GAM_fn_vWideCheckZdxList,
     GAM_fn_vWideCheckGeoZdxElement, GAM_fn_vWideCheckCsaList, GAM_fn_vWideCheckZoneSetEncapsulation,
     GAM_fn_vWideCheckZoneSetList, GAM_fn_vWideCheckZdxIndexElement, GAM_fn_vWideCheckSound,
-    GAM_fn_vWideCheckMSLight, GAM_fn_vWideCheckSectInfo, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GAM_fn_vWideCheckMSLight, GAM_fn_vWideCheckSectInfo, SECT_fn_vWideCheckSector,
+    SECT_fn_vWideCheckCharacterNode, SECT_fn_vWideCheckStaticLight, SECT_fn_vWideCheckDNMLightNode,
+    SECT_fn_vWideCheckGraphicInteraction, SECT_fn_vWideCheckCollisionInteraction,
+    SECT_fn_vWideCheckActivityInteraction, SECT_fn_vWideCheckSoundInteraction, SECT_fn_vWideCheckSoundEvent,
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -134,7 +138,8 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "collidemat", "mecmat", "anim", "po", "ipo", "rli", "lodrli", "colors", "vs", "cs", "geo",
     "it", "sprites", "sprite", "spheres", "cones", "octree", "onode", "dynam", "dynamics", "report",
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
-    "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "reals", "indices",
+    "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
+    "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones"
 };
 

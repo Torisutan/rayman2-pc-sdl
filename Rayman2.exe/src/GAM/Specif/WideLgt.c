@@ -5,8 +5,8 @@
                 the 32-bit images (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data"; the
                 original engine's console loader: GAM/Specif/u_LdLgt.c, fn_h_LoadCharacterLight)
 
-  The GLI light stays deferred with the lights, the light's element in its sector's light
-  list with the sectors.
+  The GLI light stays deferred with the lights; the light's element in its sector's light
+  list comes through the sector's loader (SCT/Specif/WideSct.c).
  =======================================================================================
  */
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -69,8 +69,9 @@ MS_tdxHandleToMSLight fn_h_LoadCharacterLight(SNA_tdxWideAddress _xMSLight)
     h_MSLight->xStepPulse = SNA_fn_fWideReadFloat(_xMSLight + C_ulMSLightStepPulse);
     h_MSLight->xMaxRangePulse = SNA_fn_fWideReadFloat(_xMSLight + C_ulMSLightMaxRangePulse);
     h_MSLight->xGiroAngle = SNA_fn_fWideReadFloat(_xMSLight + C_ulMSLightGiroAngle);
-    /* the GLI light and the element in the sector's light list: deferred */
+    /* the GLI light: deferred */
     h_MSLight->p_stVisuLight = fn_h_LoadGeometricObject(SNA_fn_xWideReadPointer(_xMSLight + C_ulMSLightVisuLight));
+    h_MSLight->hLightInSector = SECT_fn_hWideLoadDNMLightNode(SNA_fn_xWideReadPointer(_xMSLight + C_ulMSLightLightInSector));
     h_MSLight->ucNbRLIUse = SNA_fn_ucWideReadByte(_xMSLight + C_ulMSLightNbRLIUse);
     h_MSLight->ucFirstRLI = SNA_fn_ucWideReadByte(_xMSLight + C_ulMSLightFirstRLI);
     h_MSLight->ucSecondRLI = SNA_fn_ucWideReadByte(_xMSLight + C_ulMSLightSecondRLI);
@@ -99,7 +100,7 @@ void GAM_fn_vWideCheckMSLight(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, xGiroAngle);
     GAM_M_vWideCheckDeferred(p_stE, p_stLight);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stVisuLight, eWideKindGeometricObject);
-    GAM_M_vWideCheckDeferred(p_stE, hLightInSector);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hLightInSector, eWideKindSectDNMLightNode);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucNbRLIUse);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucFirstRLI);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucSecondRLI);
