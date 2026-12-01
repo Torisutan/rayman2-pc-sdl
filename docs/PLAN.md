@@ -2506,6 +2506,17 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   1,505,879 (step 18: 1,380,905); fix 21,516 of 29,495 (step 18: 21,062); block 6/0 229 of 311.
   Deferred now (sweep): aligned boxes 230 (element type 8). The option builds with MSVC (Win32
   wide, gate and Dreamcast configurations).
+  **Step 20 done (01.12.2026): the aligned boxes.** Chosen (user) over the anchors, globals and
+  wide targets. Types in the fork's headers already (`GEO_tdstElementAlignedBoxes` 0x08: list,
+  count, parallel box index; `GEO_tdstIndexedAlignedBox` 0x08: min point, max point, game
+  material), no decomp order. `GLI/Specif/WideGeo.c` `fn_h_LoadElementAlignedBoxes` (the
+  original's console loader's name; kinds `aboxes`, the boxes `iaboxes` checked by their
+  element). Measured, WSL i686, Menu + 70 levels in one launch, 70 ok: 0 differences; aligned
+  box elements 230 checked (1,380 fields), every box material a game material; 0 unresolved
+  references, 0 pointer reads off a slot, 0 wrong targets, every `.gpt` exact; sound fields
+  12,296, 0 differences. Coverage: level slots reached 1,381,820 of 1,505,879 (step 19:
+  1,381,360); fix 21,516 of 29,495. Deferred now (sweep): none. The option builds with MSVC
+  (Win32 wide).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
