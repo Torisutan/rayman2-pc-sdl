@@ -9,7 +9,7 @@
 #include "GLI/Object.h"
 #include "HIE/HIE_globals.h"
 #include "PO/POProto.h"
-#include "PO/IPOProto.h"
+#include "IPO/IPOProto.h"
 #include "GLI/VisuSet.h"
 #include "GEO/GEO_globals.h"
 #include "MMG/MMG_alloc.h"
@@ -46,28 +46,14 @@ extern void HIE_fn_vPopOnCameraMatrixStack(void);
 #define HIE_g_p_MmgPoolRangeLo (MMG_g_p_GmtPalBlockInfo->p_cBeginBlock)
 #define HIE_g_p_MmgPoolRangeHi (MMG_g_p_GmtPalBlockInfo->p_cEndBlock)
 
-typedef struct HIE_pc_tdstFrameEntry_
-{
-    short  sSubCount;
-    short  _pad02;
-    void  *pSubArray;
-} HIE_pc_tdstFrameEntry;
+#include "ISI/ISI_Ext.h"
 
-typedef struct HIE_pc_tdstFrameTable_
-{
-    short                  sCount;
-    short                  _pad02;
-    HIE_pc_tdstFrameEntry *pEntries;
-} HIE_pc_tdstFrameTable;
-
-short *HIE_pc_fn_p_stCreateFrameTable(short sCount);
+ACP_tdxHandleToRadiosity ISI_pc_fn_hCreateRLI(ACP_tdxIndex xNbLOD);
 
 /* 0x0042B2D0 */
-short *GLI_hComputeBlendRLI(void *hVS, long lShadowIdx, long lMirrorIdx,
+ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI(void *hVS, long lShadowIdx, long lMirrorIdx,
                                            void *p_vIndex, float xBlend);
 
-/* 0x0042a980 */
-extern void __cdecl FUN_0042a980(unsigned long arg, unsigned long argExtra);
 /* 0x00506b00 */
 extern struct POS_tdstCompletePosition_ *GLI_g_p_stCurrentMatrix;
 
@@ -88,12 +74,12 @@ struct tdstFogParams_
     MTH_tdxReal xInfinite;
 };
 
-static short HIE_pc_fn_sGetFrameTableCount(short *p_sTable);
-unsigned long HIE_pc_fn_ulGetFrameTableEntry(void *p_stTable, short sIndex);
+static ACP_tdxIndex ISI_pc_fn_xGetNumberOfLOD(ACP_tdxHandleToRadiosity hRLI);
+ISI_tdstColor *ISI_pc_fn_d_stGetVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
 
 /* 0x0042af70 */
-void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
-                                      long _lDrawMask, void *_pFrameTable)
+void GLI_lSendVisualSetToViewportWithRLI2(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
+                                      long _lDrawMask, ACP_tdxHandleToRadiosity hISI)
 {
     float aVector[3];
     float fDistance;
@@ -102,9 +88,9 @@ void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstV
     int   iLast;
     int   iIdx;
     GLI_tdstCamera *pCamera;
-    void *hFrame;
+    void *hObject;
 
-    FUN_0042a980(0, 0);
+    GLI_xSetRLIForNextObjectToDraw(0, 0);
     if (_hVS->xNbLodDefinitions != 1 ||
         (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
          GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
@@ -138,21 +124,21 @@ void HIE_pc_fn_vRenderLODFrame(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstV
     else {
         sIndex = 0;
     }
-    if (_pFrameTable != NULL) {
-        sCount = HIE_pc_fn_sGetFrameTableCount((short *)_pFrameTable);
+    if (hISI != NULL) {
+        sCount = ISI_pc_fn_xGetNumberOfLOD(hISI);
         if (sIndex <= sCount) {
-            FUN_0042a980(HIE_pc_fn_ulGetFrameTableEntry(_pFrameTable, sIndex), 0);
+            GLI_xSetRLIForNextObjectToDraw((unsigned long)ISI_pc_fn_d_stGetVertexColorsOfLOD(hISI, sIndex), 0);
         }
     }
-    hFrame = ((void **)(_hVS->d_p_stLodDefinitions))[sIndex];
-    if (hFrame != NULL) {
-        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hFrame,
+    hObject = ((void **)(_hVS->d_p_stLodDefinitions))[sIndex];
+    if (hObject != NULL) {
+        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hObject,
                                             _lDrawMask);
     }
 }
 
 /* 0x0042b0c0 */
-void HIE_pc_fn_vRenderLODByRadius(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
+void GLI_lSendVisualSetToViewportBV2(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,
                                          float _fRadius, long _lDrawMask)
 {
     float aVector[3];
@@ -160,9 +146,9 @@ void HIE_pc_fn_vRenderLODByRadius(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_td
     int   iLast;
     int   iIdx;
     GLI_tdstCamera *pCamera;
-    void *hFrame;
+    void *hObject;
 
-    FUN_0042a980(0, 0);
+    GLI_xSetRLIForNextObjectToDraw(0, 0);
     if (_hVS->xNbLodDefinitions != 1 ||
         (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
          GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
@@ -194,23 +180,23 @@ void HIE_pc_fn_vRenderLODByRadius(void *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_td
     else {
         iIdx = 0;
     }
-    hFrame = ((void **)(_hVS->d_p_stLodDefinitions))[iIdx];
-    if (hFrame != NULL) {
-        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hFrame,
+    hObject = ((void **)(_hVS->d_p_stLodDefinitions))[iIdx];
+    if (hObject != NULL) {
+        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hObject,
                                             _lDrawMask);
     }
 }
 
 /* 0x0042b1d0 */
-void HIE_pc_fn_vRenderLODFrameAtDistance(void *_hVpt, GEO_tdstVisualSet *_hVS, float _xDistance,
+void GLI_lSendVisualSetToViewport(void *_hVpt, GEO_tdstVisualSet *_hVS, float _xDistance,
                                                 long _lDrawMask)
 {
     int    iLastIndex;
     int    iIndex;
     float *pfThreshold;
-    void  *hFrame;
+    void  *hObject;
 
-    FUN_0042a980(0, 0);
+    GLI_xSetRLIForNextObjectToDraw(0, 0);
     iLastIndex = _hVS->xNbLodDefinitions - 1;
     iIndex = 0;
     if (0 < iLastIndex) {
@@ -223,15 +209,15 @@ void HIE_pc_fn_vRenderLODFrameAtDistance(void *_hVpt, GEO_tdstVisualSet *_hVS, f
             iIndex = iIndex + 1;
         } while (iIndex < iLastIndex);
     }
-    hFrame = ((void **)(_hVS->d_p_stLodDefinitions))[iIndex];
-    if (hFrame != NULL) {
-        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hFrame,
+    hObject = ((void **)(_hVS->d_p_stLodDefinitions))[iIndex];
+    if (hObject != NULL) {
+        GLI_xSendObjectToViewportWithLights((struct GLD_tdstViewportAttributes *)_hVpt, hObject,
                                             _lDrawMask);
     }
 }
 
 /* 0x0042b230 */
-void HIE_pc_fn_vRenderLODByCenterDistance(void *_hVpt, GEO_tdstVisualSet *_hVS,
+void GLI_lSendVisualSetToViewport2(void *_hVpt, GEO_tdstVisualSet *_hVS,
                                                  MTH3D_tdstVector *_p_stCenter, long _lDrawMask)
 {
     MTH3D_tdstVector stVector;
@@ -241,15 +227,15 @@ void HIE_pc_fn_vRenderLODByCenterDistance(void *_hVpt, GEO_tdstVisualSet *_hVS,
                             &((GLI_tdstSpecificAttributesFor3D *)
                               ((struct GLD_tdstViewportAttributes_ *)_hVpt)->p_vSpecificToXD)->p_stCam->stMatrix,
                             &stVector);
-    HIE_pc_fn_vRenderLODFrameAtDistance(_hVpt, _hVS,
+    GLI_lSendVisualSetToViewport(_hVpt, _hVS,
         MTH_M_xSqrt(stVector.xX * stVector.xX + stVector.xY * stVector.xY + stVector.xZ * stVector.xZ),
         _lDrawMask);
 }
 
 /* 0x00430E30 */
-unsigned long *HIE_pc_fn_pulSetFrameTableEntry(void *p_stTable, short sIndex, long lCount)
+ISI_tdstColor *ISI_pc_fn_d_stCreateVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD, long lNbVertices)
 {
-    HIE_pc_tdstFrameEntry *pstEntry;
+    ISI_tdstLODRLI *pstEntry;
     short          sCount;
     unsigned long  ulCount;
     unsigned long  ulBytes;
@@ -258,12 +244,12 @@ unsigned long *HIE_pc_fn_pulSetFrameTableEntry(void *p_stTable, short sIndex, lo
     unsigned short *pusWrite;
     long           lDwords;
 
-    pstEntry = ((HIE_pc_tdstFrameTable *)p_stTable)->pEntries + sIndex;
-    sCount = (short)lCount;
-    pstEntry->sSubCount = sCount;
+    pstEntry = hRLI->d_stLODRLI + xLOD;
+    sCount = (short)lNbVertices;
+    pstEntry->xNbVertices = sCount;
     ulCount = (unsigned long)(long)sCount;
     ulBytes = ulCount * 8;
-    pulResult = (unsigned long *)lCount;
+    pulResult = (unsigned long *)lNbVertices;
 
     if (ulBytes != 0)
     {
@@ -298,7 +284,7 @@ check_null:
         }
     }
 
-    pstEntry->pSubArray = pulResult;
+    pstEntry->d_stVertexColor = (ISI_tdstColor *)pulResult;
     if (0 < sCount) {
         pusWrite = (unsigned short *)pulResult;
         do {
@@ -310,11 +296,11 @@ check_null:
             ulCount--;
         } while (ulCount != 0);
     }
-    return pulResult;
+    return (ISI_tdstColor *)pulResult;
 }
 
 /* 0x00430F90 */
-short *HIE_pc_fn_p_stCreateFrameTable(short sCount)
+ACP_tdxHandleToRadiosity ISI_pc_fn_hCreateRLI(ACP_tdxIndex xNbLOD)
 {
     short        *psTable;
     unsigned long ulCount;
@@ -353,14 +339,14 @@ fill_header:
     psTable[1] = 0;
     psTable[2] = 0;
     psTable[3] = 0;
-    ulCount = (unsigned long)(long)sCount;
-    psTable[0] = sCount;
+    ulCount = (unsigned long)(long)xNbLOD;
+    psTable[0] = xNbLOD;
     ulBytes = ulCount * 8;
     if (ulBytes == 0) goto entries_done;
 
     if (GEO_g_bDynamicAllocation != 2) {
         Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, g_ucGEOMMemMallocMode, 0);
-        ((HIE_pc_tdstFrameTable *)psTable)->pEntries = fn_p_vGenAlloc(ulBytes, 0);
+        ((ISI_tdstRLI *)psTable)->d_stLODRLI = fn_p_vGenAlloc(ulBytes, 0);
     }
     if (GEO_g_bDynamicAllocation == 2) {
 fallback_entries:
@@ -371,18 +357,18 @@ fallback_entries:
             GEO_g_bDynamicAllocation = 2;
         }
         Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
-        ((HIE_pc_tdstFrameTable *)psTable)->pEntries = fn_p_vGenAlloc(ulBytes, 0);
+        ((ISI_tdstRLI *)psTable)->d_stLODRLI = fn_p_vGenAlloc(ulBytes, 0);
     } else if (GEO_g_bDynamicAllocation == 1) {
-        if (((HIE_pc_tdstFrameTable *)psTable)->pEntries != NULL) goto zero_entries;
+        if (((ISI_tdstRLI *)psTable)->d_stLODRLI != NULL) goto zero_entries;
         goto fallback_entries;
     }
-    if (((HIE_pc_tdstFrameTable *)psTable)->pEntries == NULL) {
+    if (((ISI_tdstRLI *)psTable)->d_stLODRLI == NULL) {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 1, -1, 0xff, 0xff, NULL);
     }
 
 zero_entries:
-    pulWord = (unsigned long *)((HIE_pc_tdstFrameTable *)psTable)->pEntries;
+    pulWord = (unsigned long *)((ISI_tdstRLI *)psTable)->d_stLODRLI;
     for (i = (long)(ulBytes >> 2); i != 0; i--) {
         *pulWord++ = 0;
     }
@@ -392,8 +378,8 @@ zero_entries:
     }
 
 entries_done:
-    if (0 < sCount) {
-        pcEntry = (char *)((HIE_pc_tdstFrameTable *)psTable)->pEntries;
+    if (0 < xNbLOD) {
+        pcEntry = (char *)((ISI_tdstRLI *)psTable)->d_stLODRLI;
         i = 0;
         do {
             ulCount = ulCount - 1;
@@ -402,21 +388,21 @@ entries_done:
             i = i + 8;
         } while (ulCount != 0);
     }
-    return psTable;
+    return (ACP_tdxHandleToRadiosity)psTable;
 }
 
 /* 0x004311B0 */
-void HIE_pc_fn_vFreeFrameTable(HIE_pc_tdstFrameTable *psTable)
+void ISI_pc_fn_vDeleteRLI(ACP_tdxHandleToRadiosity hRLI)
 {
     short  sIndex;
     long   lOffset;
     void  *pEntry;
 
     sIndex = 0;
-    if (0 < psTable->sCount) {
+    if (0 < hRLI->xNbLOD) {
         do {
             lOffset = (long)sIndex * 8;
-            pEntry = ((HIE_pc_tdstFrameEntry *)((char *)psTable->pEntries + lOffset))->pSubArray;
+            pEntry = ((ISI_tdstLODRLI *)((char *)hRLI->d_stLODRLI + lOffset))->d_stVertexColor;
             if (pEntry != NULL) {
                 Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, g_ucGEOMMemMallocMode, 0);
                 if (GEO_g_bDynamicAllocation != '\0') {
@@ -432,38 +418,38 @@ void HIE_pc_fn_vFreeFrameTable(HIE_pc_tdstFrameTable *psTable)
                     ERM_fn_vClearLastError(0);
                     ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
                 }
-                ((HIE_pc_tdstFrameEntry *)((char *)psTable->pEntries + lOffset))->pSubArray = NULL;
+                ((ISI_tdstLODRLI *)((char *)hRLI->d_stLODRLI + lOffset))->d_stVertexColor = NULL;
             }
             sIndex = (short)(sIndex + 1);
-        } while (sIndex < psTable->sCount);
+        } while (sIndex < hRLI->xNbLOD);
     }
 
     Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, g_ucGEOMMemMallocMode, 0);
     if (GEO_g_bDynamicAllocation != '\0') {
         Mmg_fn_vGiveInformationBlock(g_ucGEOModuleId, g_ucGEOMMemMallocMode,
                                      (void *)MMG_g_p_GmtPalBlockInfo);
-        if ((void *)psTable->pEntries < (void *)HIE_g_p_MmgPoolRangeLo ||
-            (void *)psTable->pEntries > (void *)HIE_g_p_MmgPoolRangeHi) {
+        if ((void *)hRLI->d_stLODRLI < (void *)HIE_g_p_MmgPoolRangeLo ||
+            (void *)hRLI->d_stLODRLI > (void *)HIE_g_p_MmgPoolRangeHi) {
             Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
         }
     }
-    fn_vGenFree(psTable->pEntries, 0);
+    fn_vGenFree(hRLI->d_stLODRLI, 0);
     if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0) != 0) {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
     }
-    psTable->pEntries = NULL;
+    hRLI->d_stLODRLI = NULL;
 
     Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, g_ucGEOMMemMallocMode, 0);
     if (GEO_g_bDynamicAllocation != '\0') {
         Mmg_fn_vGiveInformationBlock(g_ucGEOModuleId, g_ucGEOMMemMallocMode,
                                      (void *)MMG_g_p_GmtPalBlockInfo);
-        if ((void *)psTable < (void *)HIE_g_p_MmgPoolRangeLo ||
-            (void *)psTable > (void *)HIE_g_p_MmgPoolRangeHi) {
+        if ((void *)hRLI < (void *)HIE_g_p_MmgPoolRangeLo ||
+            (void *)hRLI > (void *)HIE_g_p_MmgPoolRangeHi) {
             Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
         }
     }
-    fn_vGenFree(psTable, 0);
+    fn_vGenFree(hRLI, 0);
     if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0) != 0) {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
@@ -471,7 +457,7 @@ void HIE_pc_fn_vFreeFrameTable(HIE_pc_tdstFrameTable *psTable)
 }
 
 /* 0x00431400 */
-void HIE_pc_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc, long lCount)
+void ISI_pc_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc, long lCount)
 {
     float       *pfEnd;
     float       *pf;
@@ -493,7 +479,7 @@ void HIE_pc_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc, long lC
 }
 
 /* 0x00431490 */
-void HIE_pc_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount)
+void ISI_pc_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount)
 {
     long lX;
     long lY;
@@ -506,14 +492,14 @@ void HIE_pc_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long l
     {
         do
         {
-            lX = (long)(pfSrc[0] * 256.0f);
-            lY = (long)(pfSrc[1] * 256.0f);
-            lZ = (long)(pfSrc[2] * 256.0f);
-            lW = (long)(pfSrc[3] * 256.0f);
-            if (lX < -0x8000) lX = -0x8000; else if (lX > 0x7fff) lX = 0x7fff;
-            if (lY < -0x8000) lY = -0x8000; else if (lY > 0x7fff) lY = 0x7fff;
-            if (lZ < -0x8000) lZ = -0x8000; else if (lZ > 0x7fff) lZ = 0x7fff;
-            if (lW < -0x8000) lW = -0x8000; else if (lW > 0x7fff) lW = 0x7fff;
+            lX = (long)(pfSrc[0] * ISI_tdxColorCompFac);
+            lY = (long)(pfSrc[1] * ISI_tdxColorCompFac);
+            lZ = (long)(pfSrc[2] * ISI_tdxColorCompFac);
+            lW = (long)(pfSrc[3] * ISI_tdxColorCompFac);
+            if (lX < ISI_tdxColorCompMin) lX = ISI_tdxColorCompMin; else if (lX > ISI_tdxColorCompMax) lX = ISI_tdxColorCompMax;
+            if (lY < ISI_tdxColorCompMin) lY = ISI_tdxColorCompMin; else if (lY > ISI_tdxColorCompMax) lY = ISI_tdxColorCompMax;
+            if (lZ < ISI_tdxColorCompMin) lZ = ISI_tdxColorCompMin; else if (lZ > ISI_tdxColorCompMax) lZ = ISI_tdxColorCompMax;
+            if (lW < ISI_tdxColorCompMin) lW = ISI_tdxColorCompMin; else if (lW > ISI_tdxColorCompMax) lW = ISI_tdxColorCompMax;
             psDst[0] = (short)lX;
             psDst[1] = (short)lY;
             psDst[2] = (short)lZ;
@@ -526,27 +512,27 @@ void HIE_pc_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long l
 }
 
 /* 0x004315a0 */
-static short HIE_pc_fn_sGetFrameTableCount(short *p_sTable)
+static ACP_tdxIndex ISI_pc_fn_xGetNumberOfLOD(ACP_tdxHandleToRadiosity hRLI)
 {
-    return *p_sTable;
+    return hRLI->xNbLOD;
 }
 
 /* 0x004315B0 */
-short __cdecl HIE_pc_fn_sGetFrameTableEntryCount(void *p_stTable, short sIndex)
+ACP_tdxIndex __cdecl ISI_pc_fn_xGetNumberOfVerticesOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD)
 {
-    return ((HIE_pc_tdstFrameTable *)p_stTable)->pEntries[sIndex].sSubCount;
+    return hRLI->d_stLODRLI[xLOD].xNbVertices;
 }
 
 /* 0x004315d0 */
-unsigned long HIE_pc_fn_ulGetFrameTableEntry(void *p_stTable, short sIndex)
+ISI_tdstColor *ISI_pc_fn_d_stGetVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD)
 {
-    return *(unsigned long *)&((HIE_pc_tdstFrameTable *)p_stTable)->pEntries[sIndex].pSubArray;
+    return hRLI->d_stLODRLI[xLOD].d_stVertexColor;
 }
 
 /* 0x004315F0 */
-short *ISI_hComputeBlendRLI(short *psSrcA, short *psSrcB, void *p_vIndex, float xBlend)
+ACP_tdxHandleToRadiosity ISI_hComputeBlendRLI(ACP_tdxHandleToRadiosity psSrcA, ACP_tdxHandleToRadiosity psSrcB, void *p_vIndex, float xBlend)
 {
-    short         *psDst;
+    ACP_tdxHandleToRadiosity psDst;
     char          *pDstArr;
     char          *pSrcArrA;
     char          *pSrcArrB;
@@ -562,11 +548,11 @@ short *ISI_hComputeBlendRLI(short *psSrcA, short *psSrcB, void *p_vIndex, float 
     unsigned char *pucByte;
     float          xOneMinus;
 
-    psDst = HIE_pc_fn_p_stCreateFrameTable(psSrcA[0]);
+    psDst = ISI_pc_fn_hCreateRLI(psSrcA->xNbLOD);
     lOff = (long)((short)(long)p_vIndex) * 8;
-    pDstArr  = (char *)((HIE_pc_tdstFrameTable *)psDst)->pEntries;
-    pSrcArrA = (char *)((HIE_pc_tdstFrameTable *)psSrcA)->pEntries;
-    pSrcArrB = (char *)((HIE_pc_tdstFrameTable *)psSrcB)->pEntries;
+    pDstArr  = (char *)psDst->d_stLODRLI;
+    pSrcArrA = (char *)psSrcA->d_stLODRLI;
+    pSrcArrB = (char *)psSrcB->d_stLODRLI;
 
     sCount = *(short *)(pSrcArrA + lOff);
     *(short *)(pDstArr + lOff) = sCount;
@@ -640,8 +626,8 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
     float fRadius;
     void *hVS;
     void *hPO;
-    void *hFrame;
-    void *hMirrorFrame;
+    ACP_tdxHandleToRadiosity hRLI;
+    ACP_tdxHandleToRadiosity hBlendRLI;
     int iLODCount;
 
     GLI_vSetLensFlareRef(_hSprObj);
@@ -658,31 +644,31 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
         hVS = PO_fn_hGetVisualSet(_hSprObj->hLinkedObject.p_Void);
         iLODCount = GLI_lGetVisualSetNumbertOfLOD(hVS);
         if (HIE_g_ucRenderMode == 0 && iLODCount == 1) {
-            hFrame = (void *)GLI_hGetRLI(hVS, 0);
-            HIE_pc_fn_vRenderLODFrame(_hVpt, hVS, &stCenter, _lDrawMask, hFrame);
+            hRLI = (ACP_tdxHandleToRadiosity)GLI_hGetRLI(hVS, 0);
+            GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }
         if (HIE_g_ucRenderMode == 1) {
-            hFrame = (void *)GLI_hGetRLI(hVS, (int)HIE_g_ucShadowIdx);
-            HIE_pc_fn_vRenderLODFrame(_hVpt, hVS, &stCenter, _lDrawMask, hFrame);
+            hRLI = (ACP_tdxHandleToRadiosity)GLI_hGetRLI(hVS, (int)HIE_g_ucShadowIdx);
+            GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }
         if (HIE_g_ucRenderMode == 2) {
-            hMirrorFrame = GLI_hComputeBlendRLI(hVS, (int)HIE_g_ucShadowIdx,
+            hBlendRLI = GLI_hComputeBlendRLI(hVS, (int)HIE_g_ucShadowIdx,
                                                                (int)HIE_g_ucMirrorIdx, NULL,
                                                                HIE_g_xMirrorBlend);
-            if (hMirrorFrame != NULL) {
-                HIE_pc_fn_vRenderLODFrame(_hVpt, hVS, &stCenter, _lDrawMask, hMirrorFrame);
-                HIE_pc_fn_vFreeFrameTable((HIE_pc_tdstFrameTable *)hMirrorFrame);
+            if (hBlendRLI != NULL) {
+                GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hBlendRLI);
+                ISI_pc_fn_vDeleteRLI(hBlendRLI);
                 GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
             }
-            if (hBV != NULL) HIE_pc_fn_vRenderLODByRadius(_hVpt, hVS, &stCenter, fRadius, _lDrawMask);
-            else              HIE_pc_fn_vRenderLODByCenterDistance(_hVpt, hVS, &stCenter, _lDrawMask);
+            if (hBV != NULL) GLI_lSendVisualSetToViewportBV2(_hVpt, hVS, &stCenter, fRadius, _lDrawMask);
+            else              GLI_lSendVisualSetToViewport2(_hVpt, hVS, &stCenter, _lDrawMask);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }
 
-        if (hBV != NULL) HIE_pc_fn_vRenderLODByRadius(_hVpt, hVS, &stCenter, fRadius, _lDrawMask);
-        else              HIE_pc_fn_vRenderLODByCenterDistance(_hVpt, hVS, &stCenter, _lDrawMask);
+        if (hBV != NULL) GLI_lSendVisualSetToViewportBV2(_hVpt, hVS, &stCenter, fRadius, _lDrawMask);
+        else              GLI_lSendVisualSetToViewport2(_hVpt, hVS, &stCenter, _lDrawMask);
         GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
     }
 
@@ -690,9 +676,9 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
         hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
         hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
         MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-        hFrame = fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
+        hRLI = fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
         hVS = PO_fn_hGetVisualSet(hPO);
-        HIE_pc_fn_vRenderLODFrame(_hVpt, hVS, &stCenter, _lDrawMask, hFrame);
+        GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
         GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
     }
 
@@ -701,10 +687,10 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
             hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
             hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
             MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-            hFrame = fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
+            hRLI = fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
             FUN_00422000(1);
             hVS = PO_fn_hGetVisualSet(hPO);
-            HIE_pc_fn_vRenderLODFrame(_hVpt, hVS, &stCenter, _lDrawMask, hFrame);
+            GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
             FUN_00422000(0);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }

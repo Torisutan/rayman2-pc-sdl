@@ -582,11 +582,11 @@ extern void __cdecl GLI_vClearListOfLightInViewport(void *p_stVpt);
 extern void __cdecl GLI_vAddLightToViewport(void *p_stVpt, void *p_stLight);
 extern void __cdecl GLI_vResetTableOfActiveLightsForChar(char _cValue);
 extern void __cdecl fn_vGetFieldTypeVector(void);          /* 0x00403290 */
-extern short *__cdecl HIE_pc_fn_p_stCreateFrameTable(short sCount);
-extern unsigned long *__cdecl HIE_pc_fn_pulSetFrameTableEntry(void *p_stTable, short sIndex, long lCount);
-extern unsigned long __cdecl HIE_pc_fn_ulGetFrameTableEntry(void *p_stTable, short sIndex);
-extern short __cdecl HIE_pc_fn_sGetFrameTableEntryCount(void *p_stTable, short sIndex);
-extern void __cdecl HIE_pc_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount);
+extern void *__cdecl ISI_pc_fn_hCreateRLI(short xNbLOD);
+extern void *__cdecl ISI_pc_fn_d_stCreateVertexColorsOfLOD(void *hRLI, short xLOD, long lNbVertices);
+extern void *__cdecl ISI_pc_fn_d_stGetVertexColorsOfLOD(void *hRLI, short xLOD);
+extern short __cdecl ISI_pc_fn_xGetNumberOfVerticesOfLOD(void *hRLI, short xLOD);
+extern void __cdecl ISI_pc_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount);
 
 /* 0x004B9C78 */
 static float AI_pc_xLightSourceRecord[4];
@@ -8304,40 +8304,40 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMorphing(
 /* 0x00497260 */
 void __cdecl AI_pc_fn_vLightWalkNode(unsigned char *p_ucNode)
 {
-    void          *hMaterial;
-    void          *hVisualMat;
-    long           lVisualSet;
+    void          *hIPO;
+    void          *hPO;
+    void          *hVisualSet;
     short          sCount;
     short          sIndex;
     long           lIndex;
-    short         *psTable;
+    void          *hRLI;
     float          xThreshold;
     void          *hObject;
     unsigned char *pucChild;
-    unsigned long  ulEntry;
+    void          *d_stVertexColor;
 
     HIE_fn_vPushMatrix((HIE_tdstSuperObject *)p_ucNode);
     if ((((HIE_tdstSuperObject *)p_ucNode)->ulTypeOfLinkedObject & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror)) != 0)
     {
-        hMaterial = ((HIE_tdstSuperObject *)p_ucNode)->hLinkedObject.p_Void;
-        hVisualMat = GMT_fn_hGetVisualMaterial((GMT_tdxHandleToGameMaterial)hMaterial);
-        lVisualSet = (long)fn_h_SectInfoGetCurrentSector(hVisualMat);
-        sCount = (short)GLI_lGetVisualSetNumbertOfLOD((void *)lVisualSet);
-        psTable = (short *)GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)hMaterial);
-        if (psTable == NULL)
+        hIPO = ((HIE_tdstSuperObject *)p_ucNode)->hLinkedObject.p_Void;
+        hPO = GMT_fn_hGetVisualMaterial((GMT_tdxHandleToGameMaterial)hIPO);
+        hVisualSet = fn_h_SectInfoGetCurrentSector(hPO);
+        sCount = (short)GLI_lGetVisualSetNumbertOfLOD(hVisualSet);
+        hRLI = (void *)GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)hIPO);
+        if (hRLI == NULL)
         {
-            psTable = HIE_pc_fn_p_stCreateFrameTable(sCount);
+            hRLI = ISI_pc_fn_hCreateRLI(sCount);
             if (0 < (int)sCount)
             {
                 sIndex = 0;
                 do
                 {
-                    GLI_vGetVisualSetLOD((void *)lVisualSet, (long)sIndex, &xThreshold, &hObject);
-                    HIE_pc_fn_pulSetFrameTableEntry(psTable, sIndex, (long)((GEO_tdstGeometricObject *)hObject)->xNbPoints);
+                    GLI_vGetVisualSetLOD(hVisualSet, (long)sIndex, &xThreshold, &hObject);
+                    ISI_pc_fn_d_stCreateVertexColorsOfLOD(hRLI, sIndex, (long)((GEO_tdstGeometricObject *)hObject)->xNbPoints);
                     sIndex++;
                 } while ((int)sIndex < (int)sCount);
             }
-            GMT_fn_vSetMechanicsMaterial((GMT_tdxHandleToGameMaterial)hMaterial, (void *)psTable);
+            GMT_fn_vSetMechanicsMaterial((GMT_tdxHandleToGameMaterial)hIPO, (void *)hRLI);
         }
 
         if (0 < (int)sCount)
@@ -8345,11 +8345,11 @@ void __cdecl AI_pc_fn_vLightWalkNode(unsigned char *p_ucNode)
             lIndex = 0;
             do
             {
-                GLI_vGetVisualSetLOD((void *)lVisualSet, lIndex, &xThreshold, &hObject);
+                GLI_vGetVisualSetLOD(hVisualSet, lIndex, &xThreshold, &hObject);
                 fn_vGetFieldTypeVector();
-                sIndex = HIE_pc_fn_sGetFrameTableEntryCount(psTable, (short)lIndex);
-                ulEntry = HIE_pc_fn_ulGetFrameTableEntry(psTable, (short)lIndex);
-                HIE_pc_fn_vStoreScaledShortRecords((short *)ulEntry, AI_pc_xLightSourceRecord, (long)sIndex);
+                sIndex = ISI_pc_fn_xGetNumberOfVerticesOfLOD(hRLI, (short)lIndex);
+                d_stVertexColor = ISI_pc_fn_d_stGetVertexColorsOfLOD(hRLI, (short)lIndex);
+                ISI_pc_fn_vStoreScaledShortRecords((short *)d_stVertexColor, AI_pc_xLightSourceRecord, (long)sIndex);
                 lIndex++;
             } while (lIndex < (long)sCount);
         }

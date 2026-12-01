@@ -10,7 +10,7 @@
 #include "GMT/GmtFunct.h"
 #include "GLI/VisuSet.h"
 #include "PO/POProto.h"
-#include "PO/IPOProto.h"
+#include "IPO/IPOProto.h"
 #include "POS/POS_types.h"
 #include "GLI/GLI_types.h"
 #include "GAM/GAM_globals.h"

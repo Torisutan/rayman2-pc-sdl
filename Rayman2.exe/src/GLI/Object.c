@@ -100,9 +100,9 @@ void __cdecl GLI_xSendObjectToViewport(
 extern unsigned long GLI_g_ul4a72b0;
 
 /* 0x0042a980 */
-void __cdecl FUN_0042a980(unsigned long arg, unsigned long argExtra)
+void __cdecl GLI_xSetRLIForNextObjectToDraw(unsigned long p_ListOfRLI, unsigned long p_stObj)
 {
-    GLI_g_ul4a72b0 = arg;
+    GLI_g_ul4a72b0 = p_ListOfRLI;
 }
 
 void __cdecl GLI_xSendObjectElement(

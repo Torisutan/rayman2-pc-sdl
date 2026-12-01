@@ -7,7 +7,7 @@
 #include "MTH/MTH3D.h"
 #define D_MSMagnet_StructureDefine
 #include "GAM/MSMag.h"
-#include "PO/IPOProto.h"
+#include "IPO/IPOProto.h"
 #include "GLI/Memory.h"
 #include "INT/Inters.h"
 #include "GAM/GAM_types.h"

@@ -5,7 +5,7 @@
 #include "INT/Inters.h"
 #include "INT/IntersGO.h"
 #include "PO/POProto.h"
-#include "PO/IPOProto.h"
+#include "IPO/IPOProto.h"
 #include "PCS/PCSStruc.h"
 #include "GLI/VisuSet.h"
 

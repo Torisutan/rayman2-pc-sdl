@@ -50,7 +50,7 @@ void *PO_fn_hGetCollideSet(void *_hPhysicalObject);
 
 #include "PCS/PCSStruc.h"
 
-#include "PO/IPOProto.h"
+#include "IPO/IPOProto.h"
 
 #include "PO/POStruc.h"
 

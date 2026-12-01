@@ -7617,7 +7617,7 @@
 },
 {
 "addr": "0x0042A980",
-"name": "FUN_0042a980",
+"name": "GLI_xSetRLIForNextObjectToDraw",
 "src": "src/GLI/Object.c",
 "len": 10,
 "verdict": "EXACT"
@@ -7680,28 +7680,28 @@
 },
 {
 "addr": "0x0042AF70",
-"name": "HIE_pc_fn_vRenderLODFrame",
+"name": "GLI_lSendVisualSetToViewportWithRLI2",
 "src": "src/HIE/HieDraw.c",
 "len": 329,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0042B0C0",
-"name": "HIE_pc_fn_vRenderLODByRadius",
+"name": "GLI_lSendVisualSetToViewportBV2",
 "src": "src/HIE/HieDraw.c",
 "len": 282,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0042B1D0",
-"name": "HIE_pc_fn_vRenderLODFrameAtDistance",
+"name": "GLI_lSendVisualSetToViewport",
 "src": "src/HIE/HieDraw.c",
 "len": 103,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0042B230",
-"name": "HIE_pc_fn_vRenderLODByCenterDistance",
+"name": "GLI_lSendVisualSetToViewport2",
 "src": "src/HIE/HieDraw.c",
 "len": 118,
 "verdict": "MISMATCH"
@@ -8681,56 +8681,56 @@
 },
 {
 "addr": "0x00430E30",
-"name": "HIE_pc_fn_pulSetFrameTableEntry",
+"name": "ISI_pc_fn_d_stCreateVertexColorsOfLOD",
 "src": "src/HIE/HieDraw.c",
 "len": 326,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00430F90",
-"name": "HIE_pc_fn_p_stCreateFrameTable",
+"name": "ISI_pc_fn_hCreateRLI",
 "src": "src/HIE/HieDraw.c",
 "len": 564,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x004311B0",
-"name": "HIE_pc_fn_vFreeFrameTable",
+"name": "ISI_pc_fn_vDeleteRLI",
 "src": "src/HIE/HieDraw.c",
 "len": 606,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00431400",
-"name": "HIE_pc_fn_vLoadScaledShortRecords",
+"name": "ISI_pc_fn_vLoadScaledShortRecords",
 "src": "src/HIE/HieDraw.c",
 "len": 135,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x00431490",
-"name": "HIE_pc_fn_vStoreScaledShortRecords",
+"name": "ISI_pc_fn_vStoreScaledShortRecords",
 "src": "src/HIE/HieDraw.c",
 "len": 259,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x004315A0",
-"name": "HIE_pc_fn_sGetFrameTableCount",
+"name": "ISI_pc_fn_xGetNumberOfLOD",
 "src": "src/HIE/HieDraw.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004315B0",
-"name": "HIE_pc_fn_sGetFrameTableEntryCount",
+"name": "ISI_pc_fn_xGetNumberOfVerticesOfLOD",
 "src": "src/HIE/HieDraw.c",
 "len": 17,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004315D0",
-"name": "HIE_pc_fn_ulGetFrameTableEntry",
+"name": "ISI_pc_fn_d_stGetVertexColorsOfLOD",
 "src": "src/HIE/HieDraw.c",
 "len": 17,
 "verdict": "EXACT"

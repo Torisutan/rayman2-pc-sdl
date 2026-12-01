@@ -23,7 +23,7 @@ unsigned long GLI_g_ul4a72b0;   /* 0x004A72B0 */
 
 void          __cdecl GLI_pc_fn_vLoadTexGlobalsTail(void);     /* 0x00423640 */
 void          __cdecl GLI_pc_fn_vLoadTexGlobalsFull(void);     /* 0x004237f0 */
-void          __cdecl HIE_pc_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc,
+void          __cdecl ISI_pc_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc,
                                                         long lCount); /* 0x00431400 */
 void          __cdecl GLI_pc_fn_vResetTextureSlotTables(void); /* 0x0042c6b0 */
 void          __cdecl GLI_FatalExitOrSleep(void);              /* 0x004011c0 */
@@ -371,7 +371,7 @@ void __cdecl GLI_fn_vCloseBigFileTextures(void)
 /* 0x00428da0 */
 void __cdecl FUN_00428da0(int base, short *p, int idx, int arg4)
 {
-    HIE_pc_fn_vLoadScaledShortRecords(
+    ISI_pc_fn_vLoadScaledShortRecords(
         (float *)((char *)0 + idx * 0x10 + 0x14c14 + base), p, arg4);
 }
 
