@@ -2116,6 +2116,29 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   (sound events 7,386, strings 1,869, buttons 680, ...), persos 10,912, sound events in tables
   4,709, designer memories 3,928 (waypoints, graphs), game materials' visual materials 657, 3D
   data's shadow materials 88 (listed now; not changed by this step).
+  **Step 10 done (01.12.2026): the physical objects' shell (`PO/Specif/WidePO.c`).** Chosen
+  (user) over the sound events (12,095) and the persos' other parts (10,912; by a scratch tally:
+  sector info 5,115, sound 2,171, collision set 1,773, dynamics 1,452, way 387, light 12, micro
+  1, cine info 1). Measured first (scratch probe, sweep): every deferred table element target
+  is a physical object (9,934), each with its visual set, collide set and bounding volume set;
+  the super-objects' deferred linked objects are instantiated physical objects (4,825) and
+  sectors (1,413). The original console loader's name: `fn_h_LoadPhysicalObject` (`POLoad.c`),
+  which loads the visual set and the collide set; the PC's physical object
+  (PO_tdstPhysicalObject, 0x0C) holds a bounding sphere besides (no such field on the console),
+  loaded through the family's sphere loader (kind `sphere`). Kind `po`; objects table elements
+  of target type physical object go through the loader. The visual set and the collide set stay
+  deferred (the geometry's loaders). Measured, Arch i686, Menu + 70 levels in one launch: 0
+  differences; physical objects built 41,294, checked 9,934; every bounding volume a sphere;
+  table element targets deferred 9,934 -> 0; 0 unresolved references, 0 pointer reads off a
+  slot, 0 wrong targets. Coverage: level slots reached 386,351 of 1,505,879 (25.7 %; step 9:
+  367,379); fix 11,485 of 29,495 (step 9: 10,589). The option builds with MSVC (Win32, not run).
+  Open: the instantiated physical object has no declared type (the decomp knows only its first
+  field, the physical object: `IPO_fn_hGetPhysicalObject`); its layout is measured and its type
+  declared (decomp order) before its loader. Deferred now (fields the engine has set, sweep):
+  physical objects' visual sets and collide sets 19,868 (two per physical object checked), super-
+  object linked objects 6,238 (instantiated physical objects 4,825, sectors 1,413), node
+  parameters 10,190, persos 10,912, sound events in tables 4,709, designer memories 3,928,
+  visual materials 657, 3D data's shadow materials 88.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
