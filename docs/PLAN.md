@@ -686,13 +686,39 @@ Measured (define on, interleaved, three runs each; ms, ten level loads after the
 No gain on this driver (Intel UHD 620): the upload's cost does not depend on the channel order
 here. Not committed; other drivers unmeasured.
 
+**Step 6: level load, the texture conversion per source byte (`GliGL3vf.dll/src/texture/ogl_tex.c`,
+done 01.12.2026).** Same sweep and machine (slower overall today: HEAD's `Load` about 490 ms per
+level against 295 in step 5, both builds alike), define on, temporary sub-chronos in the driver's
+texture loop; ms per ten level loads: the engine's texel read 600-610, the conversion 593-601,
+`glTexImage2D` 1,250-1,400, the bar refreshes 565-575.
+- Change (under the define): the masks of the five formats are apart, so each byte of the GL
+  texel comes from one source byte alone. Each channel's table now also holds, per source byte,
+  its packed term (`M_Term`) and that term widened into its GL byte; a texel is four lookups
+  ORed. A keyed 16-bit texture still packs the texel (from the tables) and compares it with the
+  key; a texel equal to the key takes the old path (key or near miss). A format whose masks
+  overlap keeps the old loop.
+- Proof: a temporary hash log of every converted level, HEAD against the change, over the
+  ten-level sweep: 19,097 levels (all 16-bit, none keyed), identical. The key path: old and new
+  function in a standalone test, the five formats, unkeyed and six chroma keys, every RGB of
+  2^24 with a varying alpha and every alpha: identical with MSVC /O2 and /Od, clang-cl /O2 and
+  /Od. The modern gate builds use the Direct3D 6 driver (the file is not in them).
+- Measured (interleaved, three runs each; ms, the ten level loads after the boot load):
+
+  | Build | `Load` sum | `DrvTexture` sum | conversion |
+  |---|---|---|---|
+  | HEAD | 5,025, 4,879, 4,866 | 3,251, 3,124, 3,124 | 593, 601, 596 |
+  | change | 4,512, 4,657, 4,476 | 2,789, 2,821, 2,777 | 243, 251, 243 |
+
+  The conversion takes 59 % less, a level load about 35 ms less.
+
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: steps 2-4 above. Left per level: `glTexImage2D` (about 90 ms; BGRA uploads no
-   faster, step 5), the texture conversion (47), the bar
-   refreshes (about 45, at most one per 100 ms), the two presents of the loading image (30,
-   display waits), the sound banks (20-38), the cache fills of the texture files (17).
+2. Level load: steps 2-4 and 6 above. Left per level (step 6's slower runs): `glTexImage2D`
+   (about 130 ms; BGRA uploads no faster, step 5), the engine's texel read (60), the bar
+   refreshes (about 55, at most one per 100 ms), the texture conversion (25), the two presents
+   of the loading image (30, display waits), the sound banks (20-38), the cache fills of the
+   texture files (17).
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
