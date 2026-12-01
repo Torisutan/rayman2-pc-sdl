@@ -120,6 +120,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindVector,            /* MTH3D_tdstVector: an objects table element's custom zoom */
     eWideKindBoundingSphere,    /* GEO_tdstBoundingSphere: a family's or a super-object's bounding volume */
     eWideKindParallelBox,       /* GEO_tdstParallelBox: a super-object's bounding volume */
+    eWideKindMecIdCard,         /* DNM_tdstMecBaseIdCard or DNM_tdstMecCameraIdCard, by its identity */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -154,6 +155,9 @@ extern void *fn_hLoadBoundingVolume(SNA_tdxWideAddress _xSphere);
 /* the engine's family list from its last element (the engine structure's), brothers and
    father set as the engine sets them after its read */
 extern void GAM_fn_vWideLoadFamilyList(SNA_tdxWideAddress _xLastFamily);
+/* MEC/Specif/WideDnm.c (the original's MEC/Specif/DNMLoadI.c): a mechanics identity card,
+   base or camera by its identity; untyped as the fields that hold it */
+extern void *fn_hLoadMecIdCard(SNA_tdxWideAddress _xIdCard);
 /* GAM/Specif/WideTbl.c (the original's GAM/Specif/TBLLoad.c): objects tables */
 extern struct tdstObjectsTablesList_ *fn_h_LoadObjectsTable(SNA_tdxWideAddress _xTable);
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
@@ -232,6 +236,7 @@ extern void GAM_fn_vWideCheckEventInTable(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckVector(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckBoundingSphere(void *_p_vNative, void *_p_vEngine);
 extern void HIE_fn_vWideCheckParallelBox(void *_p_vNative, void *_p_vEngine);
+extern void DNM_fn_vWideCheckMecIdCard(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

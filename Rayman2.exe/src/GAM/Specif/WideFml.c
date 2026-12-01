@@ -36,6 +36,7 @@
 #define C_ulStateTransitionArray        0x08    /* LST2_tdstStaticAnchor (first, last, count) */
 #define C_ulStateProhibitArray          0x14
 #define C_ulStateNextState              0x20
+#define C_ulStateLinkedMechanicsIdCard  0x24
 #define C_ulStateRepeatAnimation        0x28
 #define C_ulStateSpeedAnim              0x29
 #define C_ulStateTransitionStatusFlag   0x2A
@@ -164,7 +165,7 @@ tdxHandleToState fn_h_LoadState(SNA_tdxWideAddress _xState)
     fn_vLoadStateArray(&h_State->hForTransitionArray, _xState + C_ulStateTransitionArray, 1);
     fn_vLoadStateArray(&h_State->hForProhibitArray, _xState + C_ulStateProhibitArray, 0);
     h_State->h_NextState = fn_h_LoadState(SNA_fn_xWideReadPointer(_xState + C_ulStateNextState));
-    /* the linked mechanics card: deferred (the dynamics' loaders) */
+    h_State->h_LinkedMechanicsIdCard = fn_hLoadMecIdCard(SNA_fn_xWideReadPointer(_xState + C_ulStateLinkedMechanicsIdCard));
     h_State->ucRepeatAnimation = SNA_fn_ucWideReadByte(_xState + C_ulStateRepeatAnimation);
     h_State->scSpeedAnim = (signed char)SNA_fn_ucWideReadByte(_xState + C_ulStateSpeedAnim);
     h_State->ucTransitionStatusFlag = SNA_fn_ucWideReadByte(_xState + C_ulStateTransitionStatusFlag);
@@ -306,7 +307,7 @@ void GAM_fn_vWideCheckState(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, hForProhibitArray.hLast, eWideKindProhibit);
     GAM_M_vWideCheckValue(p_stN, p_stE, hForProhibitArray.lCount);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_NextState, eWideKindState);
-    GAM_M_vWideCheckDeferred(p_stE, h_LinkedMechanicsIdCard);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_LinkedMechanicsIdCard, eWideKindMecIdCard);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucRepeatAnimation);
     GAM_M_vWideCheckValue(p_stN, p_stE, scSpeedAnim);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucTransitionStatusFlag);
