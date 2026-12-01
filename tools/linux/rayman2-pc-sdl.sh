@@ -110,4 +110,10 @@ or
     exit 1
 fi
 cd "$GAME"
+# The engine tries the game folder's renderer module before its own (GLI/GLI_linkdrv.c): one left
+# there by a manual install shadows the packaged module.
+STALE=$(find . -maxdepth 2 -ipath './dll/gligl3vf.so' -print -quit 2>/dev/null)
+if [ -n "$STALE" ]; then
+    say "$GAME/${STALE#./} is used instead of the installed renderer module; remove it to use the installed one"
+fi
 exec "$LIBDIR/Rayman2" "$@"
