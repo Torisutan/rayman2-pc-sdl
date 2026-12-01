@@ -201,6 +201,12 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
     long lYAcc, lXAcc, lRowY, lX, lY;
     unsigned char *p;
     unsigned short usR, usG, usB;
+#if defined(RAYMAN2_PERFORMANCE)
+    /* The source column lXAcc / lWDst is the same for every row: it is kept as a quotient and
+       a remainder that follow lXAcc, so a row needs no division per pixel. Same integers, the
+       float operations are unchanged (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance). */
+    long lColQuot, lColRest;
+#endif /* RAYMAN2_PERFORMANCE */
 
     lWSrc--;
     lHSrc--;
@@ -213,8 +219,16 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
         fFracY = fYAcc - (float)lRowY;
         fXAcc = 0.0f;
         lXAcc = 0;
+#if defined(RAYMAN2_PERFORMANCE)
+        lColQuot = 0;
+        lColRest = 0;
+#endif /* RAYMAN2_PERFORMANCE */
         for (lX = lWDst; lX > 0; lX--) {
+#if defined(RAYMAN2_PERFORMANCE)
+            long lColX = lColQuot;
+#else
             long lColX = lXAcc / lWDst;
+#endif /* RAYMAN2_PERFORMANCE */
             fFracX = fXAcc - (float)lColX;
             p = p_ucSrcBuffer + (lColX + (lWSrc + 1) * lRowY) * 3;
 #define PF_LERP(a, b) (((float)(b) - (float)(a)) * fFracX + (float)(a))
@@ -229,6 +243,10 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
                                               | (usB >> 3));
             p_usDstBuffer++;
             lXAcc += lWSrc;
+#if defined(RAYMAN2_PERFORMANCE)
+            for (lColRest += lWSrc; lColRest >= lWDst; lColRest -= lWDst)
+                lColQuot++;
+#endif /* RAYMAN2_PERFORMANCE */
             fXAcc += fXStep;
         }
         lYAcc += lHSrc;
