@@ -643,12 +643,40 @@ and in the loading-screen image load; ten loads, ms per level:
 - Measured (interleaved, two runs each; ms, the ten level loads after the boot load): define off
   5,845, 5,586; on 3,619, 3,515 (step 2: 3,778, 3,880). A level load about 360 ms here.
 
+**Step 4: level load, the texture files' RLE decode (`Rayman2.exe/src/FIL/File.c`, done
+01.12.2026).** Same sweep and machine, define on, temporary sub-chronos in the driver's texture
+loop and in the GF reader; ms per level:
+- The texture load (`DrvTexture`, about 325 in these runs): the engine's texel read 131, of it
+  the `.gf` file load (`FIL_LoadGFLikeImageToRecord`) 124; `glTexImage2D` 92; the conversion 47.
+- The `.gf` load (second run, slower overall: 140 per level): the open 6, the close under 1,
+  the cache fills (`fread`, XOR and checksum) 17, the rest, about 117, the RLE decode itself:
+  every byte of the file (code, value, count) is a call of `FIL_fn_lReadFileInConcatFile`
+  with its seek arithmetic and a one-byte `memcpy`.
+- Change (under the define): the decode takes a byte straight from the stream's cache while the
+  cache holds one, and calls the read otherwise (it refills the cache and answers the end of the
+  file). Same byte, same seeks: the read itself copies `p_ucCache[ulCacheSeek]` and advances the
+  seek whenever the cache is not empty. One macro with a branch per define; without the define
+  it expands to the old call.
+- Proof: a temporary hash log of every decoded file (name, size, bitmap, palette) in a define off
+  and a define on build over the ten-level sweep: 4,116 decodes (792 files, the loading-screen
+  images included), identical. Suite of the modern build against HEAD built the same way
+  (`perf5_modern`, step 3): 5 identical.
+- Measured (interleaved, three runs each; ms, the ten level loads after the boot load):
+
+  | Build | `Load` sum | `DrvTexture` sum |
+  |---|---|---|
+  | define off | 8,968 (outlier: every load slow), 5,478, 5,405 | 6,924, 4,159, 4,094 |
+  | define on | 3,728, 2,932, 3,152 | 2,307, 1,838, 1,941 |
+
+  Against step 3 (on 3,619, 3,515) a level load takes about 300-320 ms instead of 360 here.
+
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: steps 2 and 3 above. Left per level: the bar refreshes (about 45 ms, at most one
-   per 100 ms), the two presents of the loading image (30, display waits), the sound banks
-   (20-38), the engine's texel read and `glTexImage2D` (about 90 each).
+2. Level load: steps 2-4 above. Left per level: `glTexImage2D` (about 90 ms: RGBA uploads; a
+   BGRA upload may be the driver's native path, untested), the texture conversion (47), the bar
+   refreshes (about 45, at most one per 100 ms), the two presents of the loading image (30,
+   display waits), the sound banks (20-38), the cache fills of the texture files (17).
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
