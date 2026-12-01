@@ -126,6 +126,10 @@ typedef enum GAM_tdeWideKind_
     eWideKindMecMatCharacteristics, /* DNM_tdstMecMatCharacteristics: a game material's mechanics material */
     eWideKindAnim,              /* tdstAnim3d: a state's animation (its events checked with it) */
     eWideKindPhysicalObject,    /* PO_tdstPhysicalObject */
+    eWideKindInstanciatedPhysicalObject, /* IPO_tdstInstanciatedPhysicalObject */
+    eWideKindRLI,               /* ISI_tdstRLI: a received light intensity */
+    eWideKindLODRLI,            /* ISI_tdstLODRLI: an RLI's LOD entries, checked by the RLI */
+    eWideKindVertexColor,       /* ISI_tdstColor: a LOD entry's colours, checked by the RLI */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -191,6 +195,12 @@ extern void GAM_fn_vWideAnimCounts(unsigned long *_p_ulEventsWritten, unsigned l
    the collide set deferred) */
 struct PO_tdstPhysicalObject_;
 extern struct PO_tdstPhysicalObject_ *fn_h_LoadPhysicalObject(SNA_tdxWideAddress _xPhysicalObject);
+/* IPO/Specif/WideIPO.c (the original's IPO/Specif/IPOLoad.c): instantiated physical objects and
+   their received light intensities (LOD entries and colours copied) */
+struct IPO_tdstInstanciatedPhysicalObject_;
+struct ISI_tdstRLI_;
+extern struct IPO_tdstInstanciatedPhysicalObject_ *fn_h_LoadInstanciatedPhysicalObject(SNA_tdxWideAddress _xInstanciatedPhysicalObject);
+extern struct ISI_tdstRLI_ *fn_h_LoadRLI(SNA_tdxWideAddress _xRLI);
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
    scripts (behaviours, rules, schedules, node lists, macros), intelligence and reflex */
 struct AI_tdstAIModel_;
@@ -273,6 +283,8 @@ extern void GMT_fn_vWideCheckCollideMaterial(void *_p_vNative, void *_p_vEngine)
 extern void DNM_fn_vWideCheckMecMatCharacteristics(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAnim(void *_p_vNative, void *_p_vEngine);
 extern void PO_fn_vWideCheckPhysicalObject(void *_p_vNative, void *_p_vEngine);
+extern void IPO_fn_vWideCheckInstanciatedPhysicalObject(void *_p_vNative, void *_p_vEngine);
+extern void ISI_fn_vWideCheckRLI(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

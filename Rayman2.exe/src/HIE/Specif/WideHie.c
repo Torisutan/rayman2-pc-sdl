@@ -143,7 +143,9 @@ static void *fn_p_vLoadLinkedObject(unsigned long ulType, SNA_tdxWideAddress xSl
 {
     if (ulType == HIE_C_ulActor)
         return fn_p_stLoadCharacter(SNA_fn_xWideReadPointer(xSlot));
-    /* sectors, (instantiated) physical objects, ...: deferred (later families) */
+    if (ulType == HIE_C_ulIPO || ulType == HIE_C_ulIPO_Mirror)
+        return fn_h_LoadInstanciatedPhysicalObject(SNA_fn_xWideReadPointer(xSlot));
+    /* sectors, ...: deferred (later families) */
     return NULL;
 }
 
@@ -238,6 +240,8 @@ void HIE_fn_vWideCheckSuperObject(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, ulTypeOfLinkedObject);
     if (p_stN->ulTypeOfLinkedObject == HIE_C_ulActor)
         GAM_M_vWideCheckPointer(p_stN, p_stE, hLinkedObject.p_Void, eWideKindCharacter);
+    else if (p_stN->ulTypeOfLinkedObject == HIE_C_ulIPO || p_stN->ulTypeOfLinkedObject == HIE_C_ulIPO_Mirror)
+        GAM_M_vWideCheckPointer(p_stN, p_stE, hLinkedObject.p_Void, eWideKindInstanciatedPhysicalObject);
     else
         GAM_M_vWideCheckDeferred(p_stE, hLinkedObject.p_Void);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stFirstChild, eWideKindSuperObject);
