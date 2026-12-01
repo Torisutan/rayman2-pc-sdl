@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 #include "MTH/MTH_types.h"
+#include "GAM/GAMLst.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,13 +31,6 @@ typedef struct tdstEvent_
     unsigned short uwFrameNumber;
     unsigned short uwChannelNumber;
 } tdstEvent;
-
-typedef struct LST2_tdstStaticAnchor_
-{
-    void *hFirst;
-    void *hLast;
-    long  lCount;
-} LST2_tdstStaticAnchor;
 
 typedef struct tdstAnim3d_
 {
@@ -102,35 +96,46 @@ typedef struct tdstFrame3d_
     unsigned char          ucCacheEntry;
 } tdstFrame3d;
 
-typedef struct tdstState_      *tdxHandleToState;
-typedef struct tdstState_
-{
-    struct tdstState_    *hNextBrotherSLk;        /* the family's state list */
-    struct tdstAnim3d_   *p_stAnim;
-    LST2_tdstStaticAnchor hForTransitionArray;
-    LST2_tdstStaticAnchor hForProhibitArray;
-    struct tdstState_    *h_NextState;            /* 0x00419970 */
-    void                 *h_LinkedMechanicsIdCard; /* 0x00419990 */
-    unsigned char         ucRepeatAnimation;
-    signed char           scSpeedAnim;
-    unsigned char         ucTransitionStatusFlag;
-    unsigned char         ucCustomBits;
-} tdstState;
-
 typedef struct tdstTransition_
 {
-    struct tdstTransition_ *pNextElement;
-    tdxHandleToState        h_TargetState;
-    tdxHandleToState        h_StateToGo;
-    unsigned char           ucLinkingType;
+  LST2_M_StaticElementDeclaration(tdxHandleToTransition)
+  tdxHandleToState h_TargetState;
+  tdxHandleToState h_StateToGo;
+
+  unsigned char ucLinkingType;
+
 } tdstTransition;
-typedef struct tdstTransition_ *tdxHandleToTransition;
 
 typedef struct tdstProhibit_
 {
-    struct tdstProhibit_ *pNextElement;
-    tdxHandleToState      h_ProhibitedState;
+  LST2_M_StaticElementDeclaration(tdxHandleToProhibit)
+  tdxHandleToState h_ProhibitedState;
 } tdstProhibit;
+
+typedef struct tdstState_
+{
+
+	LST2_M_StaticElementDeclaration(tdxHandleToState)
+
+	struct tdstAnim3d_ *p_stAnim;
+
+	LST2_M_StaticAnchorDeclaration(tdxHandleToTransition) hForTransitionArray;
+
+	LST2_M_StaticAnchorDeclaration(tdxHandleToProhibit) hForProhibitArray;
+
+	tdxHandleToState h_NextState;
+
+	void *h_LinkedMechanicsIdCard;
+
+	unsigned char ucRepeatAnimation;
+
+	signed char scSpeedAnim;
+
+	unsigned char ucTransitionStatusFlag;
+
+	unsigned char ucCustomBits;
+
+} tdstState;
 
 void            *__cdecl fn_hGetStateMechanicsIdCard(tdxHandleToState h_State);      /* 0x00419990 */
 unsigned char    __cdecl fn_ucGetStateCustomBits(tdxHandleToState h_State);          /* 0x004199A0 */

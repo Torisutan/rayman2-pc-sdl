@@ -3322,14 +3322,14 @@
 "name": "CAM_fn_vAverageSpeed",
 "src": "src/GAM/Actions/cineinfo.c",
 "len": 301,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00414550",
 "name": "CAM_fn_vAveragePosition",
 "src": "src/GAM/Actions/cineinfo.c",
 "len": 304,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00414680",
@@ -17034,7 +17034,7 @@
 "addr": "0x0046E450",
 "name": "fn_p_stReadAnalogJoystickMario",
 "src": "src/AI/Procedur.c",
-"len": 4877,
+"len": 4881,
 "verdict": "MISMATCH"
 },
 {
@@ -17644,7 +17644,7 @@
 "name": "CAM_fn_vComputeProjection",
 "src": "src/AI/CAM_Tool.c",
 "len": 154,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00473790",

@@ -345,6 +345,7 @@ long __cdecl RetMicroSonoreVZ(long indice)
 }
 
 /* 0x00411770 */
+typedef int MS_Micro_RetMicroSonoreDNX_knob0;
 long __cdecl RetMicroSonoreDNX(long indice)
 {
 	MTH3D_tdstVector stV2,stV1,stV3,stW1,stW2,stW3;

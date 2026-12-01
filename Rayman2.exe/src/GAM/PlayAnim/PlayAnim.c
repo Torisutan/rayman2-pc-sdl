@@ -166,7 +166,7 @@ static __inline void fn_v3dDataSetLastComputeEngineFrame(MS_tdxHandleTo3dData h_
 
 #include "GAM/Family.h"
 #define PLA_M_pFamilyStateFirstOf3dData(_h3d) \
-    (((tdxHandleToFamilyList)((MS_tdxHandleTo3dData)(_h3d))->h_Family)->hForStateArray_first)
+    LST2_M_StaticGetFirstElement(&(((tdxHandleToFamilyList)((MS_tdxHandleTo3dData)(_h3d))->h_Family)->hForStateArray))
 
 void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *_hCharacter);
 
@@ -1448,6 +1448,9 @@ ACP_tdxBool __cdecl PLA_fn_bSetNewStateWithRandom(HIE_tdstSuperObject *p_stSuper
     return (TRUE);
 }
 
+typedef int PlayAnim_PLA_fn_vSetCurrFrame_knob0, PlayAnim_PLA_fn_vSetCurrFrame_knob1,
+	PlayAnim_PLA_fn_vSetCurrFrame_knob2, PlayAnim_PLA_fn_vSetCurrFrame_knob3,
+	PlayAnim_PLA_fn_vSetCurrFrame_knob4;
 void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _wFrame)
 {
     MS_tdxHandleTo3dData  h_Current3dData = M_GetMSHandle(p_stSuperObject, 3dData);

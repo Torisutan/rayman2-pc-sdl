@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include "HIE/HIE_types.h"
 #include "MTH/MTH_types.h"
+#include "GAM/GAMLst.h"
 
 typedef unsigned char ACP_tdxBool;
 
@@ -309,7 +310,7 @@ typedef struct GAM_tdstEngineStructure_
 
     void              *a_hViewportArray;                  /* 0x00500550 */
     void *hCameraList_hFirstElementDyn, *hCameraList_hLastElementDyn; long hCameraList_lNumberOfElementsDyn;
-    void *hFamilyList_hFirstElementDyn, *hFamilyList_hLastElementDyn; long hFamilyList_lNumberOfElementsDyn;
+    LST2_M_DynamicAnchorDeclaration(tdxHandleToFamilyList) hFamilyList;
     void *hAlwaysActiveCharactersList_hFirstElementDyn, *hAlwaysActiveCharactersList_hLastElementDyn; long hAlwaysActiveCharactersList_lNumberOfElementsDyn;
     HIE_tdstSuperObject *g_hMainActor;                    /* 0x00500578 */
     HIE_tdstSuperObject *g_hNextMainActor;                /* 0x0050057c */

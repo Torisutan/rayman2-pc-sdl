@@ -425,11 +425,11 @@ void __cdecl fn_vCorrectAllActivationLists(void *p_stObject)
    {
       long lNumberOfState;
       MS_tdxHandleToCollSet hCollSet;
-      tdstFamilyList *  hFamily;
+      tdstFamily *  hFamily;
 
       hCollSet = ((struct tdstEngineObject_ *)p_stObject)->h_CollSet;
-      hFamily = (tdstFamilyList *)((MS_tdxHandleTo3dData)((struct tdstEngineObject_ *)p_stObject)->h_3dData)->h_Family;
-      lNumberOfState = hFamily->hForStateArray_count;
+      hFamily = (tdstFamily *)((MS_tdxHandleTo3dData)((struct tdstEngineObject_ *)p_stObject)->h_3dData)->h_Family;
+      lNumberOfState = LST2_M_StaticGetNumberOfElements(&hFamily->hForStateArray);
       if( hCollSet->hZddActivationList )
          GAM_fn_vCorrectActivationList(hCollSet->hZddActivationList,lNumberOfState);
       if( hCollSet->hZdeActivationList )

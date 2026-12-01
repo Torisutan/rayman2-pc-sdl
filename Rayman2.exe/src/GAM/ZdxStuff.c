@@ -1148,7 +1148,7 @@ typedef int ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob0,
 #include "GAM/Family.h"
 
 #define ZDX_M_pFamilyStateArrayAnchor(_h3d) \
-    ((void *)&((tdxHandleToFamilyList)((MS_tdxHandleTo3dData)(_h3d))->h_Family)->hForStateArray_first)
+    ((void *)&((tdxHandleToFamilyList)((MS_tdxHandleTo3dData)(_h3d))->h_Family)->hForStateArray)
 
 void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *_hCharacter)
 {

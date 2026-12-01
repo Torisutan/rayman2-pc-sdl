@@ -1010,13 +1010,13 @@ void fn_vInitLevelLoop(void)
         }
 
         {
-            tdstFamilyList *prev = NULL;
-            tdstFamilyList *p_stFamily;
-            for (p_stFamily = GAM_g_stEngineStructure.hFamilyList_hLastElementDyn; p_stFamily != NULL;
-                 p_stFamily = p_stFamily->hPrevBrother)
+            tdstFamily *prev = NULL;
+            tdstFamily *p_stFamily;
+            for (p_stFamily = GAM_g_stEngineStructure.hFamilyList.hLastElementDyn; p_stFamily != NULL;
+                 p_stFamily = p_stFamily->hPrevBrotherDyn)
             {
-                p_stFamily->hNextBrother = prev;
-                p_stFamily->hFather = (tdstFamilyListAnchor *)&GAM_g_stEngineStructure.hFamilyList_hFirstElementDyn;
+                p_stFamily->hNextBrotherDyn = prev;
+                p_stFamily->hFatherDyn = &GAM_g_stEngineStructure.hFamilyList;
                 prev = p_stFamily;
             }
         }

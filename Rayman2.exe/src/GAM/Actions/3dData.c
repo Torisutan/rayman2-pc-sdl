@@ -237,7 +237,7 @@ void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, int eObjectIni
         fn_v3dDataInitValueSAI(p_stObject->h_3dData);
         fn_v3dDataSavedValueSAI(p_stObject->h_3dData);
         C3D_M_h3dData(p_stObject)->hArrayOfChannels = NULL;
-        C3D_M_h3dData(p_stObject)->ulNumberOfChannels = ((tdstFamilyList *)C3D_M_h3dData(p_stObject)->h_Family)->ulNumberOfChannels;
+        C3D_M_h3dData(p_stObject)->ulNumberOfChannels = ((tdstFamily *)C3D_M_h3dData(p_stObject)->h_Family)->ulNumberOfChannels;
 
     case OTI_LoadSavedGame:
     case OTI_PlayerDead:

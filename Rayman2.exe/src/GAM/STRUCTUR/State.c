@@ -44,32 +44,38 @@ unsigned char __cdecl fn_ucGetStateCustomBits(tdxHandleToState h_State)
 tdxHandleToTransition __cdecl fn_hIfExistTransitionalWithTargetState(
     tdxHandleToState h_State, tdxHandleToState h_TargetState)
 {
-    tdxHandleToTransition p_stTransition =
-        (tdxHandleToTransition)h_State->hForTransitionArray.hFirst;
+	int i;
+  struct tdstTransition_ *p_stTransition;
 
-    while (p_stTransition != NULL)
-    {
-        if (fn_hGetTargetStateInTransition(p_stTransition) == h_TargetState)
-            return p_stTransition;
-        p_stTransition = p_stTransition->pNextElement;
-    }
-    return NULL;
+	LST2_M_StaticForEachElementOf(&h_State->hForTransitionArray, p_stTransition, i)
+	{
+		if	(fn_hGetTargetStateInTransition(p_stTransition) == h_TargetState)
+		{
+			return	p_stTransition;
+		}
+	}
+	return NULL;
 }
 
 long __cdecl fn_hIfExistProhibitedState(tdxHandleToState h_State, tdxHandleToState h_TargetState)
 {
-    tdstProhibit *p_stProhibit = (tdstProhibit *)h_State->hForProhibitArray.hFirst;
-    long max = h_State->hForProhibitArray.lCount;
-    long i = 0;
+  struct tdstProhibit_ *p_stProhibit;
+	int i,max;
 
-    while ((p_stProhibit != NULL) && (i < max))
-    {
-        if (p_stProhibit->h_ProhibitedState == h_TargetState)
-            return (1);
-        p_stProhibit = p_stProhibit->pNextElement;
-        ++i;
-    }
-    return (0);
+  p_stProhibit =  (struct tdstProhibit_ *) LST2_M_StaticGetFirstElement(&h_State->hForProhibitArray);
+	max=LST2_M_StaticGetNumberOfElements(&h_State->hForProhibitArray);
+	i=0;
+	while((p_stProhibit != NULL)&&(i<max))
+  {
+		if(p_stProhibit->h_ProhibitedState == h_TargetState)
+		{
+			return(1);
+		}
+    p_stProhibit =  (struct tdstProhibit_ *) LST2_M_StaticGetNextElement(p_stProhibit);
+		++i;
+	}
+
+  return(0);
 }
 
 /* 0x00419970 */

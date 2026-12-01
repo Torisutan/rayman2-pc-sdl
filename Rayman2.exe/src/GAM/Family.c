@@ -2,16 +2,10 @@
 
 tdxHandleToObjectsTablesList __cdecl fn_hGetObjectsTableOfFamilyByIndex(tdxHandleToFamilyList _hFamily, ACP_tdxIndex _xIndex)
 {
-    ACP_tdxIndex xForMacro = 0;
-    tdxHandleToObjectsTablesList hTable;
+	ACP_tdxIndex xForMacro = 0;
+	tdxHandleToObjectsTablesList hTable;
 
-    for (xForMacro = 0,
-         hTable = (tdxHandleToObjectsTablesList)_hFamily->hForObjectsTablesList_first;
-         xForMacro < _xIndex;
-         xForMacro++,
-         hTable = (tdxHandleToObjectsTablesList)hTable->_list_element)
-    {
-    }
+  LST2_M_StaticGetElementNumber(&(_hFamily->hForObjectsTablesList), hTable, _xIndex, xForMacro);
 
-    return hTable;
+	return hTable;
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "MTH/MTH_types.h"
+#include "GAM/GAMLst.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,14 +29,12 @@ typedef struct tdstObjectsTableElement_
 
 typedef struct tdstObjectsTablesList_
 {
-    void                    *_list_element;
+    LST2_M_StaticElementDeclaration(tdxHandleToObjectsTablesList)
     tdstObjectsTableElement *d_stObjectsTable;
     tdstObjectsTableElement *d_stInitObjectsTable;
     unsigned short           wNumberOfElement;
     unsigned short           wZDxUsed;
 } tdstObjectsTablesList;
-
-typedef tdstObjectsTablesList *tdxHandleToObjectsTablesList;
 
 /* 0x00419420 */
 void __cdecl fn_vCopyObjectFromObjectTabletoAnother(tdxHandleToObjectsTablesList _hTargetTable, tdxHandleToObjectsTablesList _hSourceTable, unsigned short _uwTargetObject, unsigned short _uwSourceObject);

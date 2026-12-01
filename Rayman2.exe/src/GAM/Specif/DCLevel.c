@@ -200,19 +200,19 @@ static void fn_vDCFixCharacters(void)
 
 static void fn_vDCLinkLists(void)
 {
-    tdstFamilyList *p_stFamilyNext;
-    tdstFamilyList *p_stFamily;
+    tdxHandleToFamilyList p_stFamilyNext;
+    tdxHandleToFamilyList p_stFamily;
     ALW_tdxHandleToModelList hModelNext;
     ALW_tdxHandleToModelList hModel;
     tdhHandleToObjectTypeElement hTypeNext;
     tdhHandleToObjectTypeElement hType;
 
     p_stFamilyNext = NULL;
-    for (p_stFamily = GAM_g_stEngineStructure.hFamilyList_hLastElementDyn; p_stFamily != NULL;
-         p_stFamily = p_stFamily->hPrevBrother)
+    for (p_stFamily = GAM_g_stEngineStructure.hFamilyList.hLastElementDyn; p_stFamily != NULL;
+         p_stFamily = p_stFamily->hPrevBrotherDyn)
     {
-        p_stFamily->hNextBrother = p_stFamilyNext;
-        p_stFamily->hFather = (tdstFamilyListAnchor *)&GAM_g_stEngineStructure.hFamilyList_hFirstElementDyn;
+        p_stFamily->hNextBrotherDyn = p_stFamilyNext;
+        p_stFamily->hFatherDyn = &GAM_g_stEngineStructure.hFamilyList;
         p_stFamilyNext = p_stFamily;
     }
     hModelNext = NULL;
@@ -549,7 +549,7 @@ void fn_vDCLoadLevel(void)
     }
     memcpy(&g_stObjectTypes, fn_p_vDCHeader(GAM_C_lDCLevel, 20), sizeof(tdstObjectType));
     GAM_g_stEngineStructure.a_hViewportArray = fn_p_vDCHeader(GAM_C_lDCLevel, 26);
-    memcpy(&GAM_g_stEngineStructure.hFamilyList_hFirstElementDyn, fn_p_vDCHeader(GAM_C_lDCLevel, 28), 0xC);
+    memcpy(&GAM_g_stEngineStructure.hFamilyList, fn_p_vDCHeader(GAM_C_lDCLevel, 28), 0xC);
     memcpy(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList_hFirstElementDyn,
            fn_p_vDCHeader(GAM_C_lDCLevel, 29), 0xC);
     GAM_g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 30);
