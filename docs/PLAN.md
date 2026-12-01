@@ -2232,6 +2232,42 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   materials 9,478 (step 11: 657; the geometry's game materials added), sound events in tables
   4,709, designer memories 3,928, super-object linked objects 1,413 (sectors), 3D data's shadow
   materials 88.
+  **Step 13 measured (01.12.2026): the persos' other parts.** Chosen (user) over the node
+  parameters, visual materials and the small families. Measured (scratch probe on the retail
+  images, every part of every perso the loaders reach, allocation headers and slots, three levels
+  deep; Arch i686, Menu + 70 levels in one launch, 0 differences): every part has one size and
+  matches its declared type; no part is shared between persos (the collision sets' lists are).
+  Parts set: sector info 5,115, collision set 1,773, dynamics 1,452, sound 2,171, way 387, light
+  12, micro 1, cine info 1; particle source, animation effect and magnet never set; every set
+  part pointer is a slot.
+  - dynamics `MS_tdstDynam` 0x0C: +00 `DNM_tdstDynamics` (slot) of 0x154 (941, base block),
+    0x1DC (382, advanced) or 0x338 (129, complex), +04 parsing data 0x1C (slot, no slot inside),
+    +08 the used mechanics (no slot). In the dynamics the only slot is the report (+150, 1,249
+    set, 0x16C, no slot inside); the identity card (+04) is null in every image (the engine's
+    init sets it).
+  - collision set `tdstCollSet` 0x68: ZDx lists +00..+0C (0x10: anchor, number of zones;
+    elements 0x08: next, geometric object 0x44), activation lists +10..+1C (0x0C anchor; zone
+    set encapsulations 0x0C: next, zone set list, index), current activations +20..+2C (zone set
+    lists 0x0C; index elements 0x08: next, index); lists shared between persos (ZDx lists 1,891
+    references to 1,359). The ZDx geometric objects are not the physical objects' (no memo
+    entry).
+  - sector info `tdstSectInfo` 0x14: +00 current sector (a super-object, 4,793 set), +04 node in
+    sector (0x10, always set: an element of the sector's character list: character, next,
+    previous, father = the sector object 0x184), +08 previous position.
+  - light `tdstMSLight` 0x40: GLI light +2C (0x100), visual light +30 (0x44), light in sector +34
+    (0x10, an element of the sector's light list); no other slot.
+  - sound `tdstMSSound` 0x08 (roll-off), way `tdstMSWay` 0x0C (the path null in every image),
+    micro 0x08 (+00 a matrix 0x58), cine info 0x180 (+00..+0C four internal structures 0x7C, no
+    slot inside): no other slot.
+  The original's console loaders give the names (`GAM/Specif/LoadLvl.c` `fn_p_stLoadCharacter`):
+  `fn_h_LoadCharacterDyn`, `fn_vLoadCineInfo`, `fn_h_LoadCharacterCollSet` (`fn_h_LoadZdxArray`,
+  `fn_h_LoadArrayOfZoneSet`), `fn_h_LoadCharacterLight`, `fn_h_LoadMicro`,
+  `fn_h_LoadCharacterWay`, `fn_h_LoadSound`; the console allocates the sector info
+  (`fn_vSectInfoAlloc`) instead of loading it. Decided (user): the sector parts (sector info's
+  node, the light's node in sector) wait for the sectors (step 14: the sector object 0x184 and
+  its character, light, graphic, collision, activity and sound lists); the GLI light stays
+  deferred with the lights. The types declared in .c files (sector info, MS light, MS sound, the
+  six ZDx list types) go to their headers first (orchestra M77).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
