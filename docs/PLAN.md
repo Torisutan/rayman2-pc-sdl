@@ -2493,9 +2493,19 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   Morb_00: 138 entries, 3,122 fields, 0 differences; block 6/0 reached 229 of 311 (the 82 left:
   not measured; the key and pad name table `IPT_gd_hKeyAndPadDefine` is a `.gpt` global). The
   option builds with MSVC (Win32, not run); an x86_64 compile of the file stops at the IPT
-  headers' retail layout asserts (`docs/PORTABILITY.md`). Part 2, the button parameters, waits
-  for the node's id union as the original declares it (`tduIdInterpret`, `hInputAction`;
-  orchestra M80): the decomp holds a button in `unsigned long uId`.
+  headers' retail layout asserts (`docs/PORTABILITY.md`).
+  **Step 19 done (01.12.2026): the buttons.** The decomp declares the node's id as the
+  original's union (`tduIdInterpret`, orchestra M80/R57); a button parameter is the entry it
+  names (`uId.hInputAction`, through `IPT_fn_hWideLoadEntryElement`); the other non-pointer
+  parameters are copied into the parameter's dword. The fork's readers of the id (advanced
+  settings page, Dreamcast input map) go through the original's macros. Measured, WSL i686,
+  Menu + 70 levels in one launch, 70 ok: 0 differences; node parameters deferred 0 (step 18:
+  680); entries 138 checked at the fix's load, none built outside the array (9,936 built over
+  the 72 report blocks = 138 each); 0 unresolved references, 0 pointer reads off a slot, 0 wrong
+  targets; sound fields 12,296, 0 differences. Coverage: level slots reached 1,381,360 of
+  1,505,879 (step 18: 1,380,905); fix 21,516 of 29,495 (step 18: 21,062); block 6/0 229 of 311.
+  Deferred now (sweep): aligned boxes 230 (element type 8). The option builds with MSVC (Win32
+  wide, gate and Dreamcast configurations).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
