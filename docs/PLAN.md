@@ -2207,6 +2207,31 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   Next: the loaders (`PO/Specif/WideVS.c`, `WideCS.c`, `GLI/Specif/WideGeo.c` or as the module
   split decides), check field by field and the arrays byte-equal, 0 differences on Menu +
   Morb_00, then the sweep.
+  **Step 12 done (01.12.2026): the geometry's loaders.** Files as the original's module split:
+  `PO/Specif/WideVS.c` (`fn_h_LoadVisualSet`, kind `vs`: thresholds, LOD list, RLI table through
+  `fn_h_LoadRLI`), `PO/Specif/WideCS.c` (`fn_h_LoadCollideSet`, kind `cs`: one geometric object
+  per zone), `GLI/Specif/WideGeo.c` (`fn_h_LoadGeometricObject`, kind `geo`; the elements
+  `fn_h_LoadElementIndexedTriangles` `it`, `fn_h_LoadElementSprites` `sprites` with their indexed
+  sprites, `fn_h_LoadSprite` `sprite`, `fn_h_LoadElementSpheres` `spheres`,
+  `fn_h_LoadElementCones` `cones`), `COL/Specif/WideOct.c` (`COL_fn_p_stWideLoadOctree`, no
+  console name: kinds `octree`, `onode`). `fn_h_LoadPhysicalObject` loads both sets. Arrays
+  without pointers are copied element by element (`GAM/Specif/WideLoad.c`: kinds `reals`,
+  `indices`, `facelist`, face index lists by their decoded length), pointer arrays element by
+  element (kind `pointers`; materials through `fn_h_LoadGameMaterial`); arrays are checked by
+  their owner (pointer through the memo, contents byte-equal, pointer arrays element by
+  element). Element types other than 1, 3, 7, 9, the points' RLIs and the parallel boxes stay
+  NULL (deferred, counted). Measured, Arch i686, Menu + 70 levels in one launch: 0
+  differences; checked: visual sets 10,960, collide sets 13,601, geometric objects 11,897,
+  indexed triangles 21,696, sprite elements and sprites 1,606 each, spheres 12, cones 2,
+  octrees 4,541, nodes 168,069 (face index lists 132,740 built); deferred in the geometry 0 (no
+  other element type, no point RLI, no parallel box); physical objects' sets deferred 28,342 ->
+  0; 0 unresolved references, 0 pointer reads off a slot, 0 wrong targets, every `.gpt` exact.
+  Coverage: level slots reached 1,159,858 of 1,505,879 (77.0 %; step 11: 415,283); fix 17,974 of
+  29,495 (step 11: 11,485). The option builds with MSVC (Win32, not run). Deferred now (fields
+  the engine has set, sweep): persos 10,912, node parameters 10,190, game materials' visual
+  materials 9,478 (step 11: 657; the geometry's game materials added), sound events in tables
+  4,709, designer memories 3,928, super-object linked objects 1,413 (sectors), 3D data's shadow
+  materials 88.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
