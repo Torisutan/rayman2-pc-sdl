@@ -177,6 +177,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindVisualMaterial,    /* GLI_tdstMaterial */
     eWideKindAnimatedTextureNode, /* GLI_tdstAnimatedTextureNode: one element of a visual material's chain */
     eWideKindTexture,           /* GLI_tdstTexture */
+    eWideKindEntryElement,      /* IPT_tdstEntryElement: one element of the input structure's array */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -185,6 +186,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindIndexedSprites,    /* GEO_tdstIndexedSprite: an element's sprites */
     eWideKindIndexedSpheres,    /* GEO_tdstIndexedSphere: an element's spheres */
     eWideKindIndexedCones,      /* GEO_tdstIndexedCone: an element's cones */
+    eWideKindKeyWordElements,   /* IPT_tdstKeyWordElement: an entry element's key words */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -318,6 +320,12 @@ struct WP_tdstWayPoint_;
 struct WP_tdstGraph_;
 extern struct WP_tdstWayPoint_ *fn_h_LoadWaypoint(SNA_tdxWideAddress _xWayPoint);
 extern struct WP_tdstGraph_ *fn_hLoadGraph(SNA_tdxWideAddress _xGraph);
+/* IPT/Specif/WideIpt.c (the original's IPT/Specif/U_IPTScr.c): the fix's input actions, the
+   entry elements of the input structure's array and their key words; an entry the array does
+   not hold built alone */
+struct IPT_tdstEntryElement_;
+extern void IPT_fn_vLoadAllKeyActions(SNA_tdxWideAddress _xEntryElementArray, unsigned long _ulNbEntries);
+extern struct IPT_tdstEntryElement_ *IPT_fn_hWideLoadEntryElement(SNA_tdxWideAddress _xEntry);
 /* COL/Specif/WideOct.c: a geometric object's octree, copied (the console builds it at load,
    COL_fn_bCreateOctree; the PC's image holds it) */
 struct COL_tdstOctree_;
@@ -349,6 +357,8 @@ extern unsigned long AI_fn_ulWideDsgOverflows(void);
    element is allocated still (the engine's pointer is set). */
 extern float *GAM_fn_d_fWideLoadReals(SNA_tdxWideAddress _xArray, unsigned long _ulNbReals);
 extern short *GAM_fn_d_wWideLoadIndices(SNA_tdxWideAddress _xArray, unsigned long _ulNbIndices);
+/* a string copied to its terminator (kind eWideKindString, checked by its contents) */
+extern char *GAM_fn_szWideLoadString(SNA_tdxWideAddress _xString);
 extern unsigned char *GAM_fn_d_ucWideLoadBytes(SNA_tdxWideAddress _xArray, unsigned long _ulNbBytes, unsigned long _ulKind);
 /* An array of pointers (kind eWideKindPointerList): the native array, its elements NULL, when
    it is new (the caller loads them); NULL when it was built before (*_ppp_vOld: that one) or
@@ -474,6 +484,8 @@ extern void GLI_fn_vWideCheckLight(void *_p_vNative, void *_p_vEngine);
 extern void GLI_fn_vWideCheckVisualMaterial(void *_p_vNative, void *_p_vEngine);
 extern void GLI_fn_vWideCheckAnimatedTextureNode(void *_p_vNative, void *_p_vEngine);
 extern void GLI_fn_vWideCheckTexture(void *_p_vNative, void *_p_vEngine);
+extern void IPT_fn_vWideCheckEntryElement(void *_p_vNative, void *_p_vEngine);
+extern void IPT_fn_vWideCheckEntryElement(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);

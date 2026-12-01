@@ -233,6 +233,7 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GLI/Specif/WideLight.c
                          ${R2_DIR}/src/GLI/Specif/WideVmt.c
                          ${R2_DIR}/src/COL/Specif/WideOct.c
+                         ${R2_DIR}/src/IPT/Specif/WideIpt.c
                          ${R2_DIR}/src/IPO/Specif/WideIPO.c
                          ${R2_DIR}/src/AI/Specif/WideRule.c
                          ${R2_DIR}/src/AI/Specif/WideDsg.c

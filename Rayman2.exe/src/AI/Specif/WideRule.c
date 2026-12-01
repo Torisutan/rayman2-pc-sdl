@@ -129,31 +129,6 @@ static unsigned long fn_ulNodeKind(unsigned char ucType)
 /* scripts                                                                                 */
 /*----------------------------------------------------------------------------------------*/
 
-/* a string parameter, copied to its terminator (the original's fn_vReadStringNode:
-   fn_vCreateNodeString) */
-static char *fn_szLoadNodeString(SNA_tdxWideAddress _xString)
-{
-    char *szString;
-    unsigned long ulLength;
-    unsigned long ulChar;
-
-    if (_xString == 0)
-        return NULL;
-    szString = (char *)SNA_fn_p_vWideFind(_xString, eWideKindString);
-    if (szString != NULL)
-        return szString;
-    for (ulLength = 0; SNA_fn_ucWideReadByte(_xString + ulLength) != 0; ulLength++)
-        ;
-    szString = (char *)SNA_fn_p_vWideAlloc(_xString, ulLength + 1);
-    if (szString == NULL)
-        return NULL;
-    SNA_fn_bWideRemember(_xString, eWideKindString, szString);
-    for (ulChar = 0; ulChar < ulLength; ulChar++)
-        szString[ulChar] = (char)SNA_fn_ucWideReadByte(_xString + ulChar);
-    szString[ulLength] = 0;
-    return szString;
-}
-
 
 static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNode)
 {
@@ -221,7 +196,8 @@ static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNod
         p_stNode->uParam.p_stLight = fn_p_stLoadStaticLight(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
         break;
     case eWideKindString:
-        p_stNode->uParam.szString = fn_szLoadNodeString(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
+        /* copied to its terminator (the original's fn_vReadStringNode: fn_vCreateNodeString) */
+        p_stNode->uParam.szString = GAM_fn_szWideLoadString(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
         break;
     case eWideKindWayPoint:
         p_stNode->uParam.m_hWayPoint = fn_h_LoadWaypoint(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));

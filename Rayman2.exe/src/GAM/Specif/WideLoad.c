@@ -65,6 +65,7 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ul3dDataMatrix            0x18
 #define C_ulTextFontField           0x14
 #define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList.hLastElementDyn */
+#define C_ulInputNbEntryElement     0x700   /* IPT_tdstInput: ulNumberOfEntryElement */
 
 /* What the level's .gpt patches into a fix object that has a super-object in the level
    (GAM/Initeng.c): the super-object's matrix in the perso's 3D data, its flags, brothers,
@@ -129,7 +130,8 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     SECT_fn_vWideCheckActivityInteraction, SECT_fn_vWideCheckSoundInteraction, SECT_fn_vWideCheckSoundEvent,
     GLI_fn_vWideCheckLight, WP_fn_vWideCheckWayPoint, WP_fn_vWideCheckGraph, WP_fn_vWideCheckGraphNode,
     WP_fn_vWideCheckListOfArc, WP_fn_vWideCheckArc, AI_fn_vWideCheckString,
-    GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
+    IPT_fn_vWideCheckEntryElement, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -142,10 +144,14 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
-    "vmat", "atexnode", "texture",
+    "vmat", "atexnode", "texture", "entry",
     "reals", "indices",
-    "facelist", "pointers", "isprites", "ispheres", "icones"
+    "facelist", "pointers", "isprites", "ispheres", "icones", "keywords"
 };
+
+/* the kinds the fix's loaders build at its load (the input actions): checked then, before the
+   game changes the engine's (the pad layout, the options), not with the levels */
+#define M_bWideFixLoadKind(_ulKind) ((unsigned char)((_ulKind) == eWideKindEntryElement))
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
 static unsigned char gs_bCheckFix;
@@ -154,6 +160,9 @@ static SNA_tdxWideAddress gs_xCheckAddress;
 static char gs_a_szDifference[C_lMaxDifferences][160];
 static char gs_szPointerDetail[128];     /* the targets of the last pointer compared */
 static long gs_lNbDifferences;
+
+static void fn_vCheck(unsigned char _bFixLoad);
+static void fn_vReportCheck(const char *_szWhat);
 
 static unsigned long gs_ulRefsPushed;     /* references resolved after the level's loaders */
 static unsigned long gs_ulRefsLeft;
@@ -236,7 +245,9 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     unsigned long ulIndex;
     unsigned long ulValue;
     SNA_tdxWideAddress xAnimEvents = 0, xMorphData = 0;
+    SNA_tdxWideAddress xEntryElementArray;
     unsigned char a_ucStacks[C_ulNbStacks * 16];
+    unsigned long a_ulInput[C_ulSizeofInput / 4];
 
     gs_ulNbRoots = 0;
     gs_bNoMemory = 0;
@@ -250,8 +261,8 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     fn_ulLong(eWideRootStaticCollisionGeoObj, 0);
     fn_vBlock(eWideRootFixBlock, 0, C_ulSizeofFixBlock, NULL);
     fn_ulLong(eWideRootKeyAndPadDefine, 0);
-    fn_vBlock(eWideRootInputStructure, 0, C_ulSizeofInput, NULL);
-    fn_ulLong(eWideRootEntryElementArray, 0);
+    fn_vBlock(eWideRootInputStructure, 0, C_ulSizeofInput, a_ulInput);
+    xEntryElementArray = (SNA_tdxWideAddress)fn_ulLong(eWideRootEntryElementArray, 0);
     fn_vBlock(eWideRootFontGeneral, 0, C_ulSizeofFontGeneral, NULL);
     SNA_fn_vWideGptRaw(a_ucStacks, sizeof(a_ucStacks));
     /* the stacks' addresses (in the fix's image), in eStack order */
@@ -267,9 +278,15 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
                                     xMorphData, fn_ulGet32(a_ucStacks + 16 * C_ulStackMorphData + C_ulStackMaxPos)))
         gs_bNoMemory = 1;
     gs_ulNbFixRoots = gs_ulNbRoots;
-    if (!SNA_fn_bWideCloseGpt() || gs_bNoMemory)
+    if (!SNA_fn_bWideCloseGpt() || gs_bNoMemory || !fn_bLoadSoundTable(_szGptFile))
         return 0;
-    return fn_bLoadSoundTable(_szGptFile);
+    /* the fix's input actions (the original loads them with the fix, IPT_fn_vLoadAllKeyActions),
+       checked now: the game changes the engine's before the first level (the pad layout, the
+       options) */
+    IPT_fn_vLoadAllKeyActions(xEntryElementArray, a_ulInput[C_ulInputNbEntryElement / 4]);
+    fn_vCheck(1);
+    fn_vReportCheck("fix load");
+    return 1;
 }
 
 unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
@@ -533,6 +550,29 @@ short *GAM_fn_d_wWideLoadIndices(SNA_tdxWideAddress _xArray, unsigned long _ulNb
     return d_wArray;
 }
 
+char *GAM_fn_szWideLoadString(SNA_tdxWideAddress _xString)
+{
+    char *szString;
+    unsigned long ulLength;
+    unsigned long ulChar;
+
+    if (_xString == 0)
+        return NULL;
+    szString = (char *)SNA_fn_p_vWideFind(_xString, eWideKindString);
+    if (szString != NULL)
+        return szString;
+    for (ulLength = 0; SNA_fn_ucWideReadByte(_xString + ulLength) != 0; ulLength++)
+        ;
+    szString = (char *)SNA_fn_p_vWideAlloc(_xString, ulLength + 1);
+    if (szString == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xString, eWideKindString, szString);
+    for (ulChar = 0; ulChar < ulLength; ulChar++)
+        szString[ulChar] = (char)SNA_fn_ucWideReadByte(_xString + ulChar);
+    szString[ulLength] = 0;
+    return szString;
+}
+
 unsigned char *GAM_fn_d_ucWideLoadBytes(SNA_tdxWideAddress _xArray, unsigned long _ulNbBytes, unsigned long _ulKind)
 {
     unsigned char bNew;
@@ -647,7 +687,9 @@ void GAM_fn_vWideCheckPointers(void **_d_p_vNative, void **_d_p_vEngine, unsigne
                                szElements);
 }
 
-void GAM_fn_vWideCheck(void)
+/* every native object against the engine's: at the fix's load the kinds its loaders build
+   there, at a level the others */
+static void fn_vCheck(unsigned char _bFixLoad)
 {
     unsigned long ulCursor = 0;
     SNA_tdxWideAddress xAddress;
@@ -665,7 +707,8 @@ void GAM_fn_vWideCheck(void)
         if (!GAM_M_bWideRetailLayout() || gs_a_fn_vCheck[ulKind] == NULL)
             continue;
         p_vEngine = SNA_fn_p_vWideEngine(xAddress);
-        if (p_vEngine == NULL || (SNA_fn_bWideIsFix(xAddress) && !gs_bCheckFix))
+        if (p_vEngine == NULL || M_bWideFixLoadKind(ulKind) != _bFixLoad
+            || (SNA_fn_bWideIsFix(xAddress) && !gs_bCheckFix && !_bFixLoad))
         {
             gs_a_stCheck[ulKind].ulSkipped++;
             continue;
@@ -675,6 +718,11 @@ void GAM_fn_vWideCheck(void)
         gs_a_stCheck[ulKind].ulChecked++;
         gs_a_fn_vCheck[ulKind](p_vNative, p_vEngine);
     }
+}
+
+void GAM_fn_vWideCheck(void)
+{
+    fn_vCheck(0);
 }
 
 void GAM_fn_vWideCheckSoundEvents(void)
@@ -729,6 +777,42 @@ unsigned long GAM_fn_ulWideRoots(GAM_tdstWideRoot **_pp_stFirst)
     return gs_ulNbRoots;
 }
 
+static void fn_vWriteKinds(FILE *p_stFile)
+{
+    unsigned long ulKind;
+
+    for (ulKind = 1; ulKind < eWideKindNbKinds; ulKind++)
+        fprintf(p_stFile, "kind %s built %lu checked %lu skipped %lu fields %lu differences %lu deferred %lu\n",
+                gs_a_szKind[ulKind], gs_a_stCheck[ulKind].ulBuilt, gs_a_stCheck[ulKind].ulChecked,
+                gs_a_stCheck[ulKind].ulSkipped, gs_a_stCheck[ulKind].ulFields,
+                gs_a_stCheck[ulKind].ulDifferences, gs_a_stCheck[ulKind].ulDeferred);
+}
+
+static void fn_vWriteDifferences(FILE *p_stFile)
+{
+    long lDifference;
+
+    for (lDifference = 0; lDifference < gs_lNbDifferences; lDifference++)
+        fprintf(p_stFile, "difference %s\n", gs_a_szDifference[lDifference]);
+}
+
+/* the check's counts outside a level's report (the fix's load) */
+static void fn_vReportCheck(const char *_szWhat)
+{
+    const char *szFile = getenv("R2_WIDE_REPORT");
+    FILE *p_stFile;
+
+    if (szFile == NULL || *szFile == 0)
+        return;
+    p_stFile = fopen(szFile, "a");
+    if (p_stFile == NULL)
+        return;
+    fprintf(p_stFile, "%s\n", _szWhat);
+    fn_vWriteKinds(p_stFile);
+    fn_vWriteDifferences(p_stFile);
+    fclose(p_stFile);
+}
+
 void GAM_fn_vWideReport(const char *_szLevel)
 {
     SNA_tdstWideCount a_stCount[16];
@@ -761,19 +845,14 @@ void GAM_fn_vWideReport(const char *_szLevel)
     for (ulRoot = 1; ulRoot < eWideRootNbKinds; ulRoot++)
         fprintf(p_stFile, " %lu", a_ulRoots[ulRoot]);
     fprintf(p_stFile, "\n");
-    for (ulRoot = 1; ulRoot < eWideKindNbKinds; ulRoot++)
-        fprintf(p_stFile, "kind %s built %lu checked %lu skipped %lu fields %lu differences %lu deferred %lu\n",
-                gs_a_szKind[ulRoot], gs_a_stCheck[ulRoot].ulBuilt, gs_a_stCheck[ulRoot].ulChecked,
-                gs_a_stCheck[ulRoot].ulSkipped, gs_a_stCheck[ulRoot].ulFields,
-                gs_a_stCheck[ulRoot].ulDifferences, gs_a_stCheck[ulRoot].ulDeferred);
+    fn_vWriteKinds(p_stFile);
     AI_fn_vWideCounts(&ulSlots, &ulReached);
     fprintf(p_stFile, "refs pushed %lu unresolved %lu; ai node type/slot mismatches %lu, action parameter slots %lu\n",
             gs_ulRefsPushed, gs_ulRefsLeft, ulSlots, ulReached);
     fprintf(p_stFile, "dsgvar layout overflows %lu\n", AI_fn_ulWideDsgOverflows());
     GAM_fn_vWideAnimCounts(&ulSlots, &ulReached);
     fprintf(p_stFile, "anim events written %lu, outside the stacks %lu\n", ulSlots, ulReached);
-    for (lBlock = 0; lBlock < gs_lNbDifferences; lBlock++)
-        fprintf(p_stFile, "difference %s\n", gs_a_szDifference[lBlock]);
+    fn_vWriteDifferences(p_stFile);
     fclose(p_stFile);
 }
 
