@@ -219,6 +219,11 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/WideCine.c
                          ${R2_DIR}/src/GAM/Specif/WideMicr.c
                          ${R2_DIR}/src/GAM/Specif/WideWLst.c
+                         ${R2_DIR}/src/GAM/Specif/WideColl.c
+                         ${R2_DIR}/src/GAM/Specif/WideZdx.c
+                         ${R2_DIR}/src/GAM/Specif/WideAcz.c
+                         ${R2_DIR}/src/GAM/Specif/WideSnd.c
+                         ${R2_DIR}/src/GAM/Specif/WideLgt.c
                          ${R2_DIR}/src/HIE/Specif/WideHie.c
                          ${R2_DIR}/src/PO/Specif/WidePO.c
                          ${R2_DIR}/src/PO/Specif/WideVS.c

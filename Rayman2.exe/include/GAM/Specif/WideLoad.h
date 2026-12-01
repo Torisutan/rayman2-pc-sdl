@@ -148,6 +148,16 @@ typedef enum GAM_tdeWideKind_
     eWideKindInternalCineinfo,  /* tdstInternalStructurCineinfo: one of a cine info's four */
     eWideKindMicro,             /* tdstMicro */
     eWideKindWay,               /* tdstMSWay */
+    eWideKindCollSet,           /* tdstCollSet: a perso's collision set */
+    eWideKindZdxList,           /* tdstZdxList */
+    eWideKindGeoZdxElement,     /* tdstGeometricZdxList: one element of a ZDx list */
+    eWideKindCsaList,           /* tdstCsaList: an activation list */
+    eWideKindZoneSetEncapsulation, /* tdstZoneSetEncapsulation: one element of an activation list */
+    eWideKindZoneSetList,       /* tdstZoneSetList */
+    eWideKindZdxIndexElement,   /* tdstZdxIndexList: one element of a zone set list */
+    eWideKindSound,             /* tdstMSSound */
+    eWideKindMSLight,           /* tdstMSLight */
+    eWideKindSectInfo,          /* tdstSectInfo */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -187,6 +197,23 @@ extern struct tdstDynam_ *fn_h_LoadCharacterDyn(SNA_tdxWideAddress _xDynam);
 extern void fn_vLoadCineInfo(SNA_tdxWideAddress _xCineinfo, struct tdstEngineObject_ *_p_stEngineObject);
 extern struct tdstMicro_ *fn_h_LoadMicro(SNA_tdxWideAddress _xMicro);
 extern struct tdstMSWay_ *fn_h_LoadCharacterWay(SNA_tdxWideAddress _xWay);
+/* GAM/Specif/WideColl.c, WideZdx.c, WideAcz.c, WideSnd.c, WideLgt.c (the original's
+   GAM/Specif/u_LdColl.c, u_ZdxLd.c, u_AczLd.c, u_LdSnd.c, u_LdLgt.c); the sector info in
+   WideLvl.c (no console loader) */
+struct tdstCollSet_;
+struct tdstZdxList_;
+struct tdstCsaList_;
+struct tdstZoneSetList_;
+struct tdstMSSound_;
+struct tdstMSLight_;
+struct tdstSectInfo_;
+extern struct tdstCollSet_ *fn_h_LoadCharacterCollSet(SNA_tdxWideAddress _xCollSet);
+extern struct tdstZdxList_ *fn_h_LoadZdxArray(SNA_tdxWideAddress _xZdxList);
+extern struct tdstCsaList_ *fn_h_LoadArrayOfZoneSet(SNA_tdxWideAddress _xCsaList);
+extern struct tdstZoneSetList_ *fn_p_stLoadActivationZone(SNA_tdxWideAddress _xZoneSetList);
+extern struct tdstMSSound_ *fn_h_LoadSound(SNA_tdxWideAddress _xSound);
+extern struct tdstMSLight_ *fn_h_LoadCharacterLight(SNA_tdxWideAddress _xMSLight);
+extern struct tdstSectInfo_ *GAM_fn_hWideLoadSectInfo(SNA_tdxWideAddress _xSectInfo);
 /* GAM/Specif/WideFml.c (the original's GAM/Specif/LoadFml.c): families, states */
 struct tdstFamilyList_;
 struct tdstState_;
@@ -378,6 +405,16 @@ extern void CAM_fn_vWideCheckCineinfo(void *_p_vNative, void *_p_vEngine);
 extern void CAM_fn_vWideCheckInternalCineinfo(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckMicro(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckWay(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckCollSet(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckZdxList(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckGeoZdxElement(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckCsaList(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckZoneSetEncapsulation(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckZoneSetList(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckZdxIndexElement(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckSound(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckMSLight(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckSectInfo(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

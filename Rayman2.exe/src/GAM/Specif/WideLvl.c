@@ -11,7 +11,11 @@
 
 #include <string.h>
 
+#define D_SectInfo_StructureDefine
+
 #include "GAM/GAM_types.h"
+#include "SCT/Sector.h"
+#include "GAM/Actions/SectInfo.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/Family.h"
 #include "AI/AI_types.h"
@@ -23,8 +27,12 @@
 #define C_ulCharacterDynam              0x08
 #define C_ulCharacterBrain              0x0C
 #define C_ulCharacterCineinfo           0x10
+#define C_ulCharacterCollSet            0x14
 #define C_ulCharacterWay                0x18
+#define C_ulCharacterLight              0x1C
+#define C_ulCharacterSectInfo           0x20
 #define C_ulCharacterMicro              0x24
+#define C_ulCharacterSound              0x2C
 
 /* tdst3dData, retail layout (0x118 bytes) */
 #define C_ul3dDataInitialState          0x00
@@ -79,6 +87,11 @@
 #define C_ul3dDataReserved105           0x105
 #define C_ul3dDataSHWDeformationVector  0x108
 #define C_ul3dDataSHWHeight             0x114
+
+/* tdstSectInfo, retail layout (0x14 bytes) */
+#define C_ulSectInfoCurrentSector       0x00
+#define C_ulSectInfoNodeInSector        0x04
+#define C_ulSectInfoPreviousPosition    0x08
 
 /* AI_tdstBrain, retail layout (0x0C bytes) */
 #define C_ulBrainMind                   0x00
@@ -198,6 +211,26 @@ AI_tdstBrain *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain)
     return h_Brain;
 }
 
+/* the sector info (no console loader: fn_vSectInfoAlloc allocates it); its node in the
+   sector's character list stays deferred with the sectors */
+MS_tdxHandleToSectInfo GAM_fn_hWideLoadSectInfo(SNA_tdxWideAddress _xSectInfo)
+{
+    MS_tdxHandleToSectInfo h_SectInfo;
+
+    if (_xSectInfo == 0)
+        return NULL;
+    h_SectInfo = (MS_tdxHandleToSectInfo)SNA_fn_p_vWideFind(_xSectInfo, eWideKindSectInfo);
+    if (h_SectInfo != NULL)
+        return h_SectInfo;
+    h_SectInfo = (MS_tdxHandleToSectInfo)SNA_fn_p_vWideAlloc(_xSectInfo, sizeof(tdstSectInfo));
+    if (h_SectInfo == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xSectInfo, eWideKindSectInfo, h_SectInfo);
+    h_SectInfo->hCurrentSector = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSectInfo + C_ulSectInfoCurrentSector));
+    fn_vReadVector(&h_SectInfo->stPreviousPosition, _xSectInfo + C_ulSectInfoPreviousPosition);
+    return h_SectInfo;
+}
+
 tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
 {
     tdstEngineObject *p_stEngineObject;
@@ -221,10 +254,14 @@ tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
     p_stEngineObject->h_Brain = GAM_fn_p_stWideLoadBrain(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterBrain));
     p_stEngineObject->h_Dynam = fn_h_LoadCharacterDyn(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterDynam));
     fn_vLoadCineInfo(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterCineinfo), p_stEngineObject);
+    p_stEngineObject->h_CollSet =
+        fn_h_LoadCharacterCollSet(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterCollSet));
+    p_stEngineObject->h_MSLight = fn_h_LoadCharacterLight(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterLight));
+    p_stEngineObject->h_SectInfo = GAM_fn_hWideLoadSectInfo(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterSectInfo));
     p_stEngineObject->h_Micro = fn_h_LoadMicro(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterMicro));
     p_stEngineObject->h_MSWay = fn_h_LoadCharacterWay(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterWay));
-    /* collision set, light, sector info, particle source, sound, animation effect, magnet:
-       deferred (later families) */
+    p_stEngineObject->h_MSSound = fn_h_LoadSound(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterSound));
+    /* particle source, animation effect, magnet: never set in the retail levels (deferred) */
     return p_stEngineObject;
 }
 
@@ -242,15 +279,25 @@ void GAM_fn_vWideCheckCharacter(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_Dynam, eWideKindDynam);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_Brain, eWideKindBrain);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_Cineinfo, eWideKindCineinfo);
-    GAM_M_vWideCheckDeferred(p_stE, h_CollSet);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_CollSet, eWideKindCollSet);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_MSWay, eWideKindWay);
-    GAM_M_vWideCheckDeferred(p_stE, h_MSLight);
-    GAM_M_vWideCheckDeferred(p_stE, h_SectInfo);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_MSLight, eWideKindMSLight);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_SectInfo, eWideKindSectInfo);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_Micro, eWideKindMicro);
     GAM_M_vWideCheckDeferred(p_stE, h_MSPrtSrc);
-    GAM_M_vWideCheckDeferred(p_stE, h_MSSound);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_MSSound, eWideKindSound);
     GAM_M_vWideCheckDeferred(p_stE, h_AnimEffect);
     GAM_M_vWideCheckDeferred(p_stE, h_MSMagnet);
+}
+
+void GAM_fn_vWideCheckSectInfo(void *_p_vNative, void *_p_vEngine)
+{
+    MS_tdxHandleToSectInfo p_stN = (MS_tdxHandleToSectInfo)_p_vNative;
+    MS_tdxHandleToSectInfo p_stE = (MS_tdxHandleToSectInfo)_p_vEngine;
+
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hCurrentSector, eWideKindSuperObject);
+    GAM_M_vWideCheckDeferred(p_stE, hNodeInSector);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stPreviousPosition);
 }
 
 void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine)
