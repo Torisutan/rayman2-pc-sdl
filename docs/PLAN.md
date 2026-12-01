@@ -2139,6 +2139,26 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   object linked objects 6,238 (instantiated physical objects 4,825, sectors 1,413), node
   parameters 10,190, persos 10,912, sound events in tables 4,709, designer memories 3,928,
   visual materials 657, 3D data's shadow materials 88.
+  **Step 11 measured (01.12.2026): the instantiated physical object's layout.** Chosen (user)
+  over the geometry, sectors and sound events. Measured (scratch probe on the retail images,
+  Arch i686, Menu + 70 levels in one launch; every IPO reached through a super-object of type
+  IPO or IPO mirror, 4,825, no mirror among them): the image's allocations carry a header dword
+  before each block (its size in dwords plus one), so the size of a structure is read off the
+  next block's header: 3 before every IPO, 4 or 3 right after it (an inline physical object of
+  0x0C, an inline RLI of 0x08). The IPO is **0x08 bytes**: +00 the physical object, +04 the
+  received light intensity (RLI), both slots, always set; no RLI shared. As the original
+  engine's console format (physical object, received light intensity) and the DC walk. The RLI
+  (0x08): number of LODs (a dword in the image, read as a `short`; 1 for every IPO) and a
+  pointer to the LOD entries (0x08 each: number of vertices, read as a `short`, and a pointer to
+  the colours, `ISI_tdstColor`, 4 `short`s each); 102,517 colours, no slot inside them, every
+  header consistent. The visual set's RLI table holds the same type. The decomp names this type
+  a "frame table" (`HIE/HieDraw.c`) and reaches the IPO through game material and sector info
+  accessors in one AI procedure: the types and the names are ordered from the decomp (orchestra
+  M76) before the loader.
+  Next: on M76's merge, `IPO/Specif/WideIPO.c` (`fn_h_LoadInstanciatedPhysicalObject`, kind
+  `ipo`, and the RLI with its LOD entries and colours copied), super-objects of type IPO and IPO
+  mirror loaded through it, check field by field, 0 differences on Menu + Morb_00, then the
+  sweep.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
