@@ -2063,6 +2063,28 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   super-object linked objects 6,238 (physical objects, sectors), state animations 9,772, node
   parameters 16,584, persos 10,912, brains 5,015, sound events in tables 4,709, designer
   memories 3,928.
+  **Step 8 done (01.12.2026): the game materials (`GMT/Specif/WideGmt.c`).** Chosen over the
+  animations (9,772: the shell is small, but its events live in the engine's animation stacks,
+  read from the `.gpt`, not in an image: a design question of its own). Found first: the brains'
+  5,015 deferred fields were no game materials: `fn_vBrainInit` sets
+  `hLastCollidedGoThroughMaterial` to `GMT_C_ulInvalidHandle` at every map's init, so the brain's
+  loader sets it the same way (checked as a value). The original console loader's names
+  (`GmtLoad.c`, `GmtZnLod.c`, `DNMLoadI.c`): `fn_h_LoadGameMaterial` (GMT_tdstGameMaterial, 0x10),
+  `fn_h_LoadCollideMaterial` (0x04), `fn_h_LoadMecMatCharacteristics` (`MEC/Specif/WideDnm.c`,
+  0x08). The console leaves a part at its created value when the record names none; the PC image
+  holds each part as a pointer (a slot) or that value (the collide material's -1 is not a slot;
+  the loader maps it to `GMT_C_InvalidCollideMaterial`). The visual material stays deferred (the
+  visual materials' loaders, with the textures). Node parameters and designer variables of type
+  game material go through the loader. Measured, Arch i686, Menu + 70 levels in one launch: 0
+  differences; game materials built 4,290, checked 657 (1,971 fields), visual material deferred
+  657; no collide or mechanics material reached yet (the AI's game materials hold none: they come
+  with the geometry); brains deferred 5,015 -> 0; node deferred 16,584 -> 10,190; 0 unresolved
+  references, 0 pointer reads off a slot. Coverage: level slots reached 354,097 of 1,505,879
+  (23.5 %; step 7: 348,029); fix 9,711 of 29,495 (step 7: 9,385). Deferred now: table element
+  targets 9,934 and super-object linked objects 6,238 (physical objects, sectors), state
+  animations 9,772, node parameters 10,190 (sound events 7,386, strings 1,869, buttons 680, ...),
+  persos 10,912, sound events in tables 4,709, designer memories 3,928 (waypoints, graphs), game
+  materials' visual materials 657.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
