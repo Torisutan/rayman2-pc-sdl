@@ -2328,6 +2328,47 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   through it, the sector info's node and the light's node in sector through the character and DNM
   element loaders; GLI lights (static, DNM, the lights' own) deferred with the lights, the sky
   material with the visual materials, the sound events with the sound events.
+  **Step 14 done (01.12.2026): the sectors (`SCT/Specif/WideSct.c`).** Types from the decomp
+  (M78): both interaction elements (activity, sound) in `SCT/Sector.h`; the sector stays declared
+  at 0x88: the exe has no sector allocation and no access past +84, so +85..+183 (zero in every
+  image) are the writing build's bytes (the original engine structure's debug/profiler sector
+  name), not a field: open, not loaded. `fn_h_LoadSector` (kind `sector`) in the original
+  loader's form: the declared fields (the sky visual material deferred with the visual
+  materials) and the eight lists built through the list macros of the target's list system
+  (user, 01.12.2026: lists as the original builds them, per list system): the dynamic lists
+  (characters, DNM lights) created and added first (`LST2_M_DynamicAddTail`, father = the native
+  anchor), before any element loads what it points to; each static list's elements created,
+  added (`LST2_M_StaticAddTail`) and filled in order, or, under `LST2_StaticIsOptimised` (the
+  consoles' list system; no fork target uses it, so that branch is not compiled), one table set
+  as the list's first element with its count. The anchors' last element and the last element's
+  next follow from the macros (the check compares them with the engine's). One kind per element:
+  `charnode`, `slight`, `dnmnode`, `graphicint`, `collint`, `actint`, `soundint`, `soundevt` (no
+  console loader for the elements; the GLI lights and the sound events deferred). Super-objects
+  of type sector load their linked object through it; the sector info's node and the light's
+  node in sector through `SECT_fn_hWideLoadCharacterNode` and `SECT_fn_hWideLoadDNMLightNode`: the
+  sector the element's father names builds it in its list; an element in no list keeps its links
+  as stored. The step-13 lists likewise (separate commit): ZDx lists and zone set lists through
+  the macros, the activation lists by the original's insertion in the order of the state's number
+  (`fn_vInsertZSEInZoneSetList`, a copy in `WideAcz.c`: the PC engine reads the list linked and
+  has none; the optimised branch a table of the family's states), which gives the image's order
+  for every list; `fn_h_LoadCharacterCollSet` and `fn_h_LoadArrayOfZoneSet` take the character as
+  the original's. Families, states, transitions, prohibits and objects tables still link by
+  hand: the decomp declares their anchors outside the list macros (orchestra M79).
+  Measured, Arch i686, Menu + 70 levels in one launch: 0 differences; checked: sectors 1,413
+  (43,803 fields), character nodes 5,115 (every sector info's node, in a list or not), static
+  lights 21,233, DNM light nodes 12, graphic 6,815, collision 2,105, activity 5,502, sound
+  interaction 163, sound events 201; the step-13 lists as before; 0 unresolved references, 0
+  pointer reads off a slot, 0 wrong targets, every `.gpt` exact. Coverage: level slots reached
+  1,297,689 of 1,505,879 (86.2 %; step 13: 1,228,941); fix 19,587 of 29,495 (step 13: 19,604).
+  The anchors' last-element slots are set by the macros, not read (sectors 6,033 lists, step-13
+  lists level 2,980 and fix 27 slots), so the counts no longer include them. The option builds
+  with MSVC (Win32, not run); the sector file compiles clean for x86_64 (gcc, -Wall -Wextra).
+  Deferred now (fields the engine has set, sweep): super-object linked objects 0 (step 13:
+  1,413), sector infos' nodes 0 (5,115), the lights' sector nodes 0 (12); GLI lights 21,256
+  (static lights 21,233, DNM light nodes 11, the lights' own 12), sound events in sectors 201, sky
+  visual materials 50; node parameters 10,190, game materials' visual materials 9,546, sound
+  events in tables 4,709, designer memories 3,928, aligned boxes 230, 3D data's shadow materials
+  88.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
