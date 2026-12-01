@@ -22,6 +22,9 @@
 #define C_ulCharacterStandardGame       0x04
 #define C_ulCharacterDynam              0x08
 #define C_ulCharacterBrain              0x0C
+#define C_ulCharacterCineinfo           0x10
+#define C_ulCharacterWay                0x18
+#define C_ulCharacterMicro              0x24
 
 /* tdst3dData, retail layout (0x118 bytes) */
 #define C_ul3dDataInitialState          0x00
@@ -216,8 +219,12 @@ tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
     p_stEngineObject->h_StandardGame =
         fn_h_LoadStandardGame(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterStandardGame));
     p_stEngineObject->h_Brain = GAM_fn_p_stWideLoadBrain(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterBrain));
-    /* dynam, cine info, collision set, way, light, sector info, micro, particle source, sound,
-       animation effect, magnet: deferred (later families) */
+    p_stEngineObject->h_Dynam = fn_h_LoadCharacterDyn(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterDynam));
+    fn_vLoadCineInfo(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterCineinfo), p_stEngineObject);
+    p_stEngineObject->h_Micro = fn_h_LoadMicro(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterMicro));
+    p_stEngineObject->h_MSWay = fn_h_LoadCharacterWay(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterWay));
+    /* collision set, light, sector info, particle source, sound, animation effect, magnet:
+       deferred (later families) */
     return p_stEngineObject;
 }
 
@@ -232,14 +239,14 @@ void GAM_fn_vWideCheckCharacter(void *_p_vNative, void *_p_vEngine)
 
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_3dData, eWideKind3dData);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_StandardGame, eWideKindStandardGame);
-    GAM_M_vWideCheckDeferred(p_stE, h_Dynam);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_Dynam, eWideKindDynam);
     GAM_M_vWideCheckPointer(p_stN, p_stE, h_Brain, eWideKindBrain);
-    GAM_M_vWideCheckDeferred(p_stE, h_Cineinfo);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_Cineinfo, eWideKindCineinfo);
     GAM_M_vWideCheckDeferred(p_stE, h_CollSet);
-    GAM_M_vWideCheckDeferred(p_stE, h_MSWay);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_MSWay, eWideKindWay);
     GAM_M_vWideCheckDeferred(p_stE, h_MSLight);
     GAM_M_vWideCheckDeferred(p_stE, h_SectInfo);
-    GAM_M_vWideCheckDeferred(p_stE, h_Micro);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, h_Micro, eWideKindMicro);
     GAM_M_vWideCheckDeferred(p_stE, h_MSPrtSrc);
     GAM_M_vWideCheckDeferred(p_stE, h_MSSound);
     GAM_M_vWideCheckDeferred(p_stE, h_AnimEffect);

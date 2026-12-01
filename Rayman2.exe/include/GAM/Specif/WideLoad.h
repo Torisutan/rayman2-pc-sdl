@@ -140,6 +140,14 @@ typedef enum GAM_tdeWideKind_
     eWideKindElementCones,      /* GEO_tdstElementCones */
     eWideKindOctree,            /* COL_tdstOctree: a geometric object's */
     eWideKindOctreeNode,        /* COL_tdstOctreeNode */
+    eWideKindDynam,             /* MS_tdstDynam: a perso's mechanics */
+    eWideKindDynamics,          /* DNM_tdstDynamics, at the size its end flags name */
+    eWideKindReport,            /* DNM_tdstReport: a dynamics' report */
+    eWideKindParsingDatas,      /* DNM_tdstParsingDatas */
+    eWideKindCineinfo,          /* tdstCineinfo */
+    eWideKindInternalCineinfo,  /* tdstInternalStructurCineinfo: one of a cine info's four */
+    eWideKindMicro,             /* tdstMicro */
+    eWideKindWay,               /* tdstMSWay */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -170,6 +178,15 @@ extern struct tdst3dData_ *fn_h_Load3DData(SNA_tdxWideAddress _x3dData);
 extern struct AI_tdstBrain_ *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain);
 /* GAM/Specif/WideStdG.c (the original's GAM/Specif/u_LdStdG.c) */
 extern struct tdstStandardGame_ *fn_h_LoadStandardGame(SNA_tdxWideAddress _xStandardGame);
+/* the perso's parts: GAM/Specif/WideDynm.c, WideCine.c, WideMicr.c, WideWLst.c (the original's
+   GAM/Specif/u_LdDynm.c, u_LdCine.c, u_LdMicr.c, u_LdWLst.c) */
+struct tdstDynam_;
+struct tdstMicro_;
+struct tdstMSWay_;
+extern struct tdstDynam_ *fn_h_LoadCharacterDyn(SNA_tdxWideAddress _xDynam);
+extern void fn_vLoadCineInfo(SNA_tdxWideAddress _xCineinfo, struct tdstEngineObject_ *_p_stEngineObject);
+extern struct tdstMicro_ *fn_h_LoadMicro(SNA_tdxWideAddress _xMicro);
+extern struct tdstMSWay_ *fn_h_LoadCharacterWay(SNA_tdxWideAddress _xWay);
 /* GAM/Specif/WideFml.c (the original's GAM/Specif/LoadFml.c): families, states */
 struct tdstFamilyList_;
 struct tdstState_;
@@ -353,6 +370,14 @@ extern void GEO_fn_vWideCheckElementSpheres(void *_p_vNative, void *_p_vEngine);
 extern void GEO_fn_vWideCheckElementCones(void *_p_vNative, void *_p_vEngine);
 extern void COL_fn_vWideCheckOctree(void *_p_vNative, void *_p_vEngine);
 extern void COL_fn_vWideCheckOctreeNode(void *_p_vNative, void *_p_vEngine);
+extern void DNM_fn_vWideCheckDynam(void *_p_vNative, void *_p_vEngine);
+extern void DNM_fn_vWideCheckDynamics(void *_p_vNative, void *_p_vEngine);
+extern void DNM_fn_vWideCheckReport(void *_p_vNative, void *_p_vEngine);
+extern void DNM_fn_vWideCheckParsingDatas(void *_p_vNative, void *_p_vEngine);
+extern void CAM_fn_vWideCheckCineinfo(void *_p_vNative, void *_p_vEngine);
+extern void CAM_fn_vWideCheckInternalCineinfo(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckMicro(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckWay(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 
