@@ -2085,6 +2085,37 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   animations 9,772, node parameters 10,190 (sound events 7,386, strings 1,869, buttons 680, ...),
   persos 10,912, sound events in tables 4,709, designer memories 3,928 (waypoints, graphs), game
   materials' visual materials 657.
+  **Decided 01.12.2026 (user): animations from the raw stacks, only the events widened.**
+  Measured first (scratch probe, Menu + Morb_00): every state's animation (`tdstAnim3d`, 0x1C)
+  lies in an image; its event and morph data fields are slots whose targets are the engine's
+  stacks at the engine's offsets. The stacks lie in the fix's block 5/1 (the fix's `.gpt` names
+  their addresses); the fix's part of each (events: 333) comes with that image, the level's
+  part (from the reset position) from the level's `.gpt`. Of the 12 stacks only the events
+  (0x0C: a pointer to an objects table's event, then three words) hold a pointer; the others
+  (general, vectors, quaternions, hierarchies, NTTO, only-frames, channels, frames, frames KF,
+  keyframes, morph data) hold indices and serve every target as read.
+  **Step 9 done (01.12.2026): the animations (`GAM/Specif/WideAni.c`).** The original console
+  loader's name: `fn_p_stLoadAnim` (`LoadAni.c`). The state loads its animation; the animation's events go to a native event
+  stack (`tdstEvent`, the engine's maximum, allocated with the fix's roots) at the engine's
+  index: the fix's part read from the fix's image, the level's from the level's `.gpt` (kept by
+  `GAM/Specif/WideLoad.c`); each event's table event through `fn_p_stLoadEventInTable`. The
+  morph data points into the engine's stack at its index. Check (kind `anim`): values, the
+  morph data pointer, the events' index in the native stack against the engine's, and each event
+  (table event through the memo, three words). Measured, Arch i686, Menu + 70 levels in one
+  launch: 0 differences; animations built 27,403, checked 7,173 (105,181 fields, events 10,156);
+  states checked 10,204, deferred 9,772 -> 0; events written 10,156, 0 stack addresses outside
+  the stacks; 0 unresolved references, 0 pointer reads off a slot, 0 wrong targets, every
+  `.gpt` exact. Coverage: level slots reached 367,379 of 1,505,879 (24.4 %; step 8: 354,097);
+  fix 10,589 of 29,495 (step 8: 9,711). The option builds with MSVC (Win32, not run).
+  Open: on a wide-only target nobody fills the 11 raw stacks yet (on x86 the engine's own read,
+  `GAM/Initeng.c`): copy the fix's part from the fix image's block and the level's from the
+  `.gpt` when the wide load becomes the only path; the engine's event stack
+  (`GAM_g_pAnimStack500298`, allocated at 0x0C per event in `GAM/PlayAnim/a3x_mem.c`) is then
+  the native one. Deferred now (fields the engine has set, sweep): table element targets 9,934
+  and super-object linked objects 6,238 (physical objects, sectors), node parameters 10,190
+  (sound events 7,386, strings 1,869, buttons 680, ...), persos 10,912, sound events in tables
+  4,709, designer memories 3,928 (waypoints, graphs), game materials' visual materials 657, 3D
+  data's shadow materials 88 (listed now; not changed by this step).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
