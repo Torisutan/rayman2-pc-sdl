@@ -121,6 +121,7 @@ static unsigned long fn_ulNodeKind(unsigned char ucType)
     case E_ti_String:           return eWideKindString;
     case E_ti_WayPointRef:      return eWideKindWayPoint;
     case E_ti_Graph:            return eWideKindGraph;
+    case E_ti_Button:           return eWideKindEntryElement;
     default:                    return eWideKindNone;
     }
 }
@@ -152,7 +153,7 @@ static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNod
         else if (p_stNode->eType == E_ti_Constant)
             p_stNode->uParam.lValue = SNA_fn_lWideReadLong(xNode + C_ulNodeParam);
         else
-            p_stNode->uId = SNA_fn_ulWideReadDword(xNode + C_ulNodeParam);
+            p_stNode->uParam.ulValue = SNA_fn_ulWideReadDword(xNode + C_ulNodeParam);
         return;
     }
     if (p_stNode->eType == E_ti_SoundEventRef)
@@ -205,8 +206,11 @@ static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNod
     case eWideKindGraph:
         p_stNode->uParam.hGraph = fn_hLoadGraph(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
         break;
+    case eWideKindEntryElement:
+        /* a button: an entry of the fix's input actions (IPT_fn_vLoadAllKeyActions) */
+        p_stNode->uId.hInputAction = IPT_fn_hWideLoadEntryElement(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
+        break;
     default:
-        /* buttons (the fix's input entries): deferred (the input module's loader) */
         break;
     }
 }
