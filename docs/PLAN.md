@@ -1825,11 +1825,46 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   structures to retail offsets, 472 pointer/integer casts besides. A third option exists in the
   headers: the original's own cartridge level format (`include/BLC/`, index-based, packed), so an
   offline converter could target the original's binary loaders.
+  **Decided 01.12.2026 (user): widen at load.** Inventory (01.12.2026, measured):
+  - Relocation tables (`.rtb` = `.sna` blocks, `.rtp` = `.gpt`, `.rts` = `.snd`, `.rtt` = `.ptx`;
+    no `.rtl` read by any level): Fix offline from its table files (parsed to the last byte), the
+    70 levels by a temporary log in `SNA_pc_pReadGptTable` / `SNA_pc_vLoadAndRelocate` over one
+    chained sweep on the Linux i686 build (not committed; the Fix rows of the log equal the
+    offline parse). Fix: 30,100 pointer slots, `.sna` 29,495 in 5 blocks (module/block 4/0 9,687,
+    5/1 10,007, 6/0 311, 13/0 3,207, 14/0 6,283; 7,682,588 bytes), `.gpt` 67, `.snd` 281, `.ptx`
+    257. Each level: 3 blocks (4/1, 5/2, 13/1), 96,804 to 1,977,972 bytes; 939 to 53,279 slots
+    (`.sna` 853 to 52,809, `.gpt` 79 to 864, `.snd` 4 to 418, `.ptx` 3 to 209); 1,532,202 slots
+    over the 70 levels. Targets of the Fix slots: blocks 4/0, 5/1, 6/0, 13/0, 14/0 and 10/0 (the
+    `.gpt`/`.ptx` side).
+  - Types: the tables give where pointers are, not the type around them. The Dreamcast walk
+    (`GAM/Specif/DCWalk.c`) visits 90 structure kinds from the fix and level headers
+    (`GAM_tdeDCVisit`); the PC layouts differ from those by the PLAN's difference table (double
+    lists, script node and behaviour sizes, matrices, ...). The 79 layout asserts cover 9 files.
+    Not measured yet: the number of distinct PC types holding the 1.5 M slots (the first code step
+    measures it: every table slot reached by a typed field).
+  - Options compared: (1) widen at load: a PC-layout walk (from the DC walk) plus per-type moves
+    to the native layout; provable on x86 (the walk reaches exactly the table's slots; the
+    identity conversion leaves every gate hash unchanged); reused by Linux x86_64, macOS and,
+    with field sizes for byte swapping, Wii U. (2) offline converter to the original's
+    cartridge format: needs the same type descriptions plus new binary loaders and a tool the
+    player runs; the gate is weaker (a different load path changes allocation order). (3) low
+    4 GB: does not change the C structs (8-byte pointer fields), not workable alone.
+  - **Form (original engine structure):** the original's non-PC targets load per module from
+    their own format into native objects: `<MOD>/Specif/u_Ld*.c` (`fn_h_LoadStandardGame`: allocate the native object,
+    fill it field by field from the stored structure, load referenced objects through their own
+    loaders). The 64-bit branch follows that: per-module `Specif` loaders that read a structure
+    at its retail offsets from the 32-bit image and build the native one, memoised by source
+    address, beside the PC branch (`SNA_pc_vLoadAndRelocate` unchanged), as the Dreamcast loader
+    (`GAM/Specif/DC*.c`) already does for its images.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
   first Linux build, measured with a Linux toolchain then. The first Linux build is i686 (ILP32,
   decided 27.11.2026), so this stays open until x86_64.
+  **Decided 01.12.2026 (user): widen like pointers.** `long` fields of level structures are read
+  as 4 bytes from the image and stored at native size (sign-extended) by the same loaders; the
+  declarations stay. File headers and float bit tests through `long *` get per-site `LINUX`/`OSX`
+  branches (Windows x64 is LLP64: `long` stays 32-bit there).
 - **Big-endian targets (Wii U):** the data files are little-endian. The choices are byte-swapping
   at load time, which needs type information for every relocated block, or an offline data
   converter. Decide it when Phase 4's portability list exists.
