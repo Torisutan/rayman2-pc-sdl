@@ -49,6 +49,11 @@ static GLuint gs_uiProgram = 0;
 static GLuint gs_uiVertexArray = 0;
 static GLuint gs_uiVertexBuffer = 0;
 static GLuint gs_uiBitmapTexture = 0;
+#if defined(RAYMAN2_PERFORMANCE)
+/* the size of the bitmap the bitmap texture holds (0: none) */
+static long gs_lBitmapWidth = 0;
+static long gs_lBitmapHeight = 0;
+#endif /* RAYMAN2_PERFORMANCE */
 
 /* Uniform locations */
 static GLint gs_iUScreenSize;
@@ -352,6 +357,10 @@ long __cdecl GLI_fn_bInitRenderer(void)
     M_GL(EnableVertexAttribArray)(C_lAttribUV);
 
     M_GL(GenTextures)(1, &gs_uiBitmapTexture);
+#if defined(RAYMAN2_PERFORMANCE)
+    gs_lBitmapWidth = 0;
+    gs_lBitmapHeight = 0;
+#endif /* RAYMAN2_PERFORMANCE */
     M_GL(PixelStorei)(GL_UNPACK_ALIGNMENT, 1);
     M_GL(Disable)(GL_CULL_FACE);
     M_GL(Disable)(GL_DITHER);
@@ -377,6 +386,10 @@ void __cdecl GLI_fn_vCloseRenderer(void)
     gs_uiVertexBuffer = 0;
     gs_uiVertexArray = 0;
     gs_uiBitmapTexture = 0;
+#if defined(RAYMAN2_PERFORMANCE)
+    gs_lBitmapWidth = 0;
+    gs_lBitmapHeight = 0;
+#endif /* RAYMAN2_PERFORMANCE */
     gs_p_stTexture = NULL;
 }
 
@@ -758,35 +771,13 @@ void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulCo
     }
 }
 
-/*
- ----------------------------------------------------------------------------------------
-  Description : a 32-bit bitmap (bytes R, G, B, A) drawn over the rectangle (inclusive
-                corners) of the screen, outside of the device states (the Direct3D 6
-                driver writes such bitmaps into the back buffer directly)
- ----------------------------------------------------------------------------------------
- */
-void __cdecl GLI_fn_vDrawBitmap(const unsigned long *p_ulRGBA, long lWidth, long lHeight,
-                                long lLeft, long lTop, long lRight, long lBottom)
+/* the bound bitmap texture drawn over the rectangle (inclusive corners) of the screen */
+static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
 {
     GLI_tdstTLVertex a_stQuad[6];
     float xL = (float)lLeft - 0.5f, xT = (float)lTop - 0.5f;
     float xR = (float)lRight + 0.5f, xB = (float)lBottom + 0.5f;
     long i;
-
-    if ( gs_uiProgram == 0 )
-    {
-        return;
-    }
-#if defined(RAYMAN2_PERFORMANCE)
-    GLI_fn_vFlushDraws(1);
-#endif /* RAYMAN2_PERFORMANCE */
-    M_GL(BindTexture)(GL_TEXTURE_2D, gs_uiBitmapTexture);
-    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-    M_GL(TexImage2D)(GL_TEXTURE_2D, 0, GL_RGBA8, lWidth, lHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, p_ulRGBA);
 
     memset(a_stQuad, 0, sizeof(a_stQuad));
     for ( i = 0 ; i < 6 ; i++ )
@@ -823,3 +814,65 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned long *p_ulRGBA, long lWidth, long
         gs_p_stTexture->lAddressMode = -1;
     }
 }
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : a 32-bit bitmap (bytes R, G, B, A) drawn over the rectangle (inclusive
+                corners) of the screen, outside of the device states (the Direct3D 6
+                driver writes such bitmaps into the back buffer directly)
+ ----------------------------------------------------------------------------------------
+ */
+void __cdecl GLI_fn_vDrawBitmap(const unsigned long *p_ulRGBA, long lWidth, long lHeight,
+                                long lLeft, long lTop, long lRight, long lBottom)
+{
+    if ( gs_uiProgram == 0 )
+    {
+        return;
+    }
+#if defined(RAYMAN2_PERFORMANCE)
+    GLI_fn_vFlushDraws(1);
+#endif /* RAYMAN2_PERFORMANCE */
+    M_GL(BindTexture)(GL_TEXTURE_2D, gs_uiBitmapTexture);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    M_GL(TexImage2D)(GL_TEXTURE_2D, 0, GL_RGBA8, lWidth, lHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, p_ulRGBA);
+#if defined(RAYMAN2_PERFORMANCE)
+    gs_lBitmapWidth = lWidth;
+    gs_lBitmapHeight = lHeight;
+#endif /* RAYMAN2_PERFORMANCE */
+    fn_vDrawBitmapQuad(lLeft, lTop, lRight, lBottom);
+}
+
+#if defined(RAYMAN2_PERFORMANCE)
+/*
+ ----------------------------------------------------------------------------------------
+  Description : the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with the rows
+                lFirstRow to lFirstRow + lNbRows - 1 replaced (p_ulRows: those rows, as
+                GLI_fn_vDrawBitmap takes them; no row: the same bitmap). Returns 0 and
+                draws nothing when the bitmap texture does not hold a bitmap of that size
+                (none drawn yet, or the renderer was opened again): then the whole bitmap
+                goes through GLI_fn_vDrawBitmap.
+ ----------------------------------------------------------------------------------------
+ */
+long __cdecl GLI_fn_bDrawBitmapRows(const unsigned long *p_ulRows, long lWidth, long lHeight,
+                                    long lFirstRow, long lNbRows,
+                                    long lLeft, long lTop, long lRight, long lBottom)
+{
+    if ( gs_uiProgram == 0 || gs_lBitmapWidth != lWidth || gs_lBitmapHeight != lHeight )
+    {
+        return 0;
+    }
+    GLI_fn_vFlushDraws(1);
+    M_GL(BindTexture)(GL_TEXTURE_2D, gs_uiBitmapTexture);
+    if ( lNbRows > 0 )
+    {
+        M_GL(TexSubImage2D)(GL_TEXTURE_2D, 0, 0, lFirstRow, lWidth, lNbRows, GL_RGBA, GL_UNSIGNED_BYTE,
+                            p_ulRows);
+    }
+    fn_vDrawBitmapQuad(lLeft, lTop, lRight, lBottom);
+    return 1;
+}
+#endif /* RAYMAN2_PERFORMANCE */
