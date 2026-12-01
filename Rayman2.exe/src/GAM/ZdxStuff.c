@@ -339,7 +339,9 @@ typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0,
 	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob6,
 	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob7,
 	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob8,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob9;
+	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob9,
+	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob10,
+	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob11;
 ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _hGeoObj,
                                                         POS_tdstCompletePosition *_hMatrix,
                                                         HIE_tdstSuperObject *_hCharacter,

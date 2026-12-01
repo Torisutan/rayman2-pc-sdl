@@ -10916,7 +10916,7 @@
 "addr": "0x0044AF30",
 "name": "SCT_fn_lSendSectorToViewportStatic",
 "src": "src/SCT/Sectdraw.c",
-"len": 638,
+"len": 640,
 "verdict": "MISMATCH"
 },
 {
@@ -17034,7 +17034,7 @@
 "addr": "0x0046E450",
 "name": "fn_p_stReadAnalogJoystickMario",
 "src": "src/AI/Procedur.c",
-"len": 4875,
+"len": 4877,
 "verdict": "MISMATCH"
 },
 {

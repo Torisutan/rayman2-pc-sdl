@@ -69,6 +69,19 @@ typedef struct SECT_tdstListOfSOSectorsInCollisionInteraction_
 	LST2_M_StaticElementDeclaration(SECT_tdxHandleOfElementLstCollisionInteraction)
 } SECT_tdstListOfSOSectorsInCollisionInteraction;
 
+typedef struct SECT_tdstListOfSOSectorsInActivityInteraction_
+{
+	HIE_tdstSuperObject *hPointerOfSectorSO;
+	LST2_M_StaticElementDeclaration(SECT_tdxHandleOfElementLstActivityInteraction)
+} SECT_tdstListOfSOSectorsInActivityInteraction;
+
+typedef struct SECT_tdstListOfSOSectorsInSoundInteraction_
+{
+	HIE_tdstSuperObject *hPointerOfSectorSO;
+  long lVolume;
+	LST2_M_StaticElementDeclaration(SECT_tdxHandleOfElementLstSoundInteraction)
+} SECT_tdstListOfSOSectorsInSoundInteraction;
+
 typedef struct SECT_tdstSector_
 {
     LST2_M_DynamicAnchorDeclaration(SECT_tdxHandleOfElementLstCharacter)   stListOfCharacters;

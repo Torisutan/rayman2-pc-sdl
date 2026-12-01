@@ -1093,5 +1093,4 @@ void fn_vDisplayFix(void)
 extern void GAM_knob0(void), GAM_knob1(void), GAM_knob2(void), GAM_knob3(void), GAM_knob4(void),
 	GAM_knob5(void);
 
-extern void GameEng_knob0(void), GameEng_knob1(void), GameEng_knob2(void), GameEng_knob3(void),
-	GameEng_knob4(void), GameEng_knob5(void);
+extern void GameEng_knob0(void), GameEng_knob1(void), GameEng_knob2(void), GameEng_knob3(void);

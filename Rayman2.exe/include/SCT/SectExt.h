@@ -3,12 +3,6 @@
 
 #include "SCT/Sector.h"
 
-struct SECT_tdstListOfSOSectorsInActivityInteraction_
-{
-	HIE_tdstSuperObject *hPointerOfSectorSO;
-	LST2_M_StaticElementDeclaration(SECT_tdxHandleOfElementLstActivityInteraction)
-};
-
 #ifndef CODEWARRIOR
 static
 #endif

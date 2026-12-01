@@ -37,13 +37,6 @@ long __cdecl RetObjetSonoreSwitchAnim(long indice, long toto);
 
 #define C_MSMicro_MinVolume   0
 
-typedef struct SECT_tdstListOfSOSectorsInSoundInteraction_
-{
-	HIE_tdstSuperObject *hPointerOfSectorSO;
-  long lVolume;
-	LST2_M_StaticElementDeclaration(SECT_tdxHandleOfElementLstSoundInteraction)
-} SECT_tdstListOfSOSectorsInSoundInteraction;
-
 static __inline int SECT_fn_iGetNumberOfNodesInSoundInteractionList(HIE_tdstSuperObject *hSector)
 {
 	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInSoundInteraction);
