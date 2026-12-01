@@ -570,10 +570,25 @@ recorded before that commit with sound on: recorded again at c7af468 with the cu
   frames of the Intel driver on Windows do not occur here); without vsync p50 0.65, 0.63 /
   0.60, 0.56 ms, p90 0.80, 0.80 / 0.72, 0.72 ms. Suite with the fix: `base_linux` 5/5.
 
-**Next candidates (ranked; none started).** Engine work is 0.35-0.55 ms per frame here, so on this
-machine nothing left is large:
-1. Sound mixer thread (C mixer of the linked drivers, the Linux form): not instrumented; one- and
-   two-core machines. Needs a linked-driver profiler build and `--sound`.
+**Sound mixer thread (measured 01.12.2026, no change needed).** Chrono `SoundMix` around the
+SDL output thread's feed step (`WAVMWBVR.dll/src/sdl_sndwave.c`; voice selection, the C mixer,
+the ADPCM streams decoded through their buffer clients, the write to the SDL stream; profiler
+builds of the linked drivers only). Same machine, `R2_SND_LINKED` profiler builds
+(`build-prof-snd`, `build-prof-snd-off`), `--sound --gl3 --present 1`, two runs each, interleaved:
+
+| Scenario | feeds | sound thread per frame, off | on | longest feed, off | on |
+|---|---|---|---|---|---|
+| Ski_10 (1,619 frames) | 4,998-5,240 | 0.142, 0.073 ms | 0.074, 0.076 ms | 16.8, 0.54 ms | 0.60, 0.56 ms |
+| Morb_00 (1,918) | 5,695-5,843 | 0.074, 0.071 ms | 0.073, 0.072 ms | 3.96, 0.22 ms | 4.07, 0.23 ms |
+
+The mixer takes about 0.07 ms per 16.3 ms frame, under 0.5 % of one core (mean feed 24 us, every
+~5 ms), the same with the define off and on (no sound code under it). The longest feeds (4-17
+ms, one per run in three of eight runs) are single outliers, not a load. On a one-core machine the
+mixer costs less than the engine's own frame work; nothing to optimise here.
+
+**Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
+nothing left is large:
+1. Sound mixer thread: measured above, no change needed.
 2. Level load: `Load` and `DrvTexture` chronos exist, not analysed.
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
