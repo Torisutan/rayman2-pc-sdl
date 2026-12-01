@@ -2453,6 +2453,30 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   in tables 4,709, aligned boxes 230, sound events in sectors 201. On wide targets the texture
   loader's table (the `.ptx` slots, `GLI_gs_aDEFTableOfTextureAlreadyRead`) must name the native
   textures: with the load path, not this step. The option builds with MSVC (Win32, not run).
+  **Step 18 done (01.12.2026): the sound events (`MMG/SNA_wide.c`).** Chosen (user). The engine
+  writes a sound event into its slot from the `.snd` file (`SNA_pc_vReadAndRelocateSnd`): (bank
+  id, slot) pairs, each slot moved by the block of the `.rts` table's next slot, the slot set to
+  `SND_fn_pGetBinEvent(id)`; the `.sna` tables do not name these slots. Wide side: the module
+  that owns the `.snd` load reads the file and its `.rts` table (key kind 2) per file, the fix's
+  and the level's, before the loaders (`SNA_fn_bWideLoadSoundTable`; a pair whose slot differs
+  from the table's is counted bad, the load refused); a sound event field is set from its slot's
+  bank id through the sound module's own call (`SNA_fn_vWideLoadSoundEvent`). Loaded: node
+  parameters of type sound event, events in objects tables of the sound type, the sectors'
+  sound event elements. The engine writes the level's sound events after the level's loaders
+  and check ran, so these fields are checked after its `.snd` load
+  (`GAM_fn_vWideCheckSoundEvents`, one fenced call in `GAM/Initeng.c`; report line `snd`: both
+  tables' slots, reached, bad pairs, fields checked, differences). Measured, WSL i686, Menu + 70
+  levels in one launch, 70 ok: 0 differences; sound fields checked 12,296 (node parameters
+  7,386, tables 4,709, sectors 201: the deferred count before), every one equal to the engine's;
+  `.snd` pairs: fix 281 (all reached), levels 12,025 (reached 12,015), 0 bad pairs, 0 nonzero
+  sound fields without a pair. The 10 unreached are 2 each in Bast_10, Learn_31, Mine_10,
+  Plum_00 and Plum_10: sound event nodes in script trees no loaded object references (probe,
+  Mine_10: the `.sna` slots of the nodes from 0x07907FA0 to 0x07908224 are unreached as well,
+  with reached nodes on both sides); they follow the coverage of the scripts. Coverage: level
+  slots reached 1,380,905 of 1,505,879 (unchanged: the `.snd` slots are not `.sna` slots); fix
+  21,062 of 29,495. Deferred now (sweep): node parameters 680 (buttons), aligned boxes 230. Open:
+  the map music (`.gpt` level root, a bank id the engine converts itself) is a global, not a
+  level structure: with the globals. The option builds with MSVC (Win32, not run).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
