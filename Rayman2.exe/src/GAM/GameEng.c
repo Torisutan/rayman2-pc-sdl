@@ -1,4 +1,5 @@
 #include "GAM/GAM_types.h"
+#include "PRF.h"
 #include "ALW/ALW_globals.h"
 #include "HIE/HIE_types.h"
 #include "POS/POS_types.h"
@@ -168,7 +169,11 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
                 bSkip |= fn_uc3dDataGetFlagEndState(h_Current3dData);
 
                 if (!bSkip)
+                {
+                    PRF_fn_vStartChrono(PRF_C_ulFctAnimPlayer, hCharacter);
                     PLA_fn_bDoAnimPlayerForCharacter(hCharacter, bNoDisplay, (ACP_tdxBool)FALSE);
+                    PRF_fn_vStopChrono(PRF_C_ulFctAnimPlayer, hCharacter);
+                }
             }
             else
             {
@@ -183,9 +188,13 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
 
         fn_vWaterStreakEffect(GAM_g_p_stViewportAttr, hCharacter, GAM_g_ulDisplayMode);
 
+        PRF_fn_vStartChrono(PRF_C_ulFctParticles, hCharacter);
         fn_vMSPrtSrcSourceGenerateParticles(hCharacter);
+        PRF_fn_vStopChrono(PRF_C_ulFctParticles, hCharacter);
 
+        PRF_fn_vStartChrono(PRF_C_ulFctLight, hCharacter);
         fn_vUpdateLight(hCharacter);
+        PRF_fn_vStopChrono(PRF_C_ulFctLight, hCharacter);
 
         if (GAM_g_ucIsEdInGhostMode && CAM_fn_bSuperObjectIsACamera(hCharacter))
         {
@@ -610,8 +619,10 @@ void GAM_fn_vEngine(void)
     int bEnabledWrite;
 #endif /* RAYMAN2_FIX_BUGS || RAYMAN2_HIGH_FRAMERATE */
 
+    PRF_fn_vStartChrono(PRF_C_ulFctSound, PRF_C_pvMisc);
     M_IfCanDoFullStep()
     SND_fn_vSynchroSound();   /* 0x452B70 */
+    PRF_fn_vStopChrono(PRF_C_ulFctSound, PRF_C_pvMisc);
     M_IfCanDoDraw()           /* counts per draw (SCT/Sector.c) */
     FUN_0044c440();
 
@@ -620,6 +631,7 @@ void GAM_fn_vEngine(void)
     {
         HIE_tdstSuperObject *hMainChar;
 
+        PRF_fn_vStartChrono(PRF_C_ulFctLogic, PRF_C_pvMisc);
         HIE_fn_vInvalidateAllGlobalMatrices();
 
         if (GAM_g_hNewMainCharacterSO != NULL)
@@ -640,12 +652,16 @@ void GAM_fn_vEngine(void)
         fn_vTreatDynamicHierarchy(
             gp_stDynamicWorld, hMainChar,
             POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hMainChar)));
+        PRF_fn_vStartChrono(PRF_C_ulFctCamera, PRF_C_pvMisc);
         CAM_fn_vCameraManagement();
+        PRF_fn_vStopChrono(PRF_C_ulFctCamera, PRF_C_pvMisc);
 
         GLI_vRefreshAllCyclingTextures(
             (float)(unsigned long)GAM_g_ulUsefulDeltaTime / (GAM_g_xFrameLength * 1000.0f));
+        PRF_fn_vStopChrono(PRF_C_ulFctLogic, PRF_C_pvMisc);
     }
 
+    PRF_fn_vStartChrono(PRF_C_ulFctFlip, PRF_C_pvMisc);
     M_IfCanDoDraw()
     GAM_pc_M_ulWaitDrawSemaphore(GAM_g_hDrawSemaphore);
 
@@ -655,6 +671,7 @@ void GAM_fn_vEngine(void)
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x2c, -1, 0xff, 0xff, NULL);
     }
+    PRF_fn_vStopChrono(PRF_C_ulFctFlip, PRF_C_pvMisc);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     M_IfCanDoDraw()           /* the display's time, right after the synchro */
     GAM_fn_vSampleFrameTime();
@@ -713,9 +730,11 @@ void GAM_fn_vEngine(void)
 
         fn_vSendBackGroundColor(hCamSector);
 
+        PRF_fn_vStartChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
             &stCameraPos, hDevice3D, hViewport3D, GAM_g_p_stViewportAttr,
             hCamSector, GAM_g_ulDisplayMode);
+        PRF_fn_vStopChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 
         if (GAM_g_ucMirrorDisplayMode)
             GLI_pc_fn_vDisplayMagicMirror((void *)GAM_g_stEngineStructure.stFixViewportAttr);
@@ -789,7 +808,9 @@ __declspec(dllimport) int __stdcall ReleaseSemaphore(void *hSemaphore, long lRel
 void fn_vDisplayAll(void)
 {
 
+    PRF_fn_vStartChrono(PRF_C_ulFctSendToViewport, PRF_C_pvSendToViewPort);
     GLI_xSendListToViewport((unsigned long)GAM_g_p_stViewportAttr);
+    PRF_fn_vStopChrono(PRF_C_ulFctSendToViewport, PRF_C_pvSendToViewPort);
 
     if (GLD_bWriteToViewportFinished(GAM_g_hDevice3D, GAM_g_hViewport3D) == 0)
     {
@@ -797,14 +818,18 @@ void fn_vDisplayAll(void)
         ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x2b, -1, 0xff, 0xff, NULL);
     }
 
+    PRF_fn_vStartChrono(PRF_C_ulFctDisplayFix, PRF_C_pvSendFix);
     fn_vDisplayFix();
+    PRF_fn_vStopChrono(PRF_C_ulFctDisplayFix, PRF_C_pvSendFix);
 
     /* 0x403290 */
     CAM_vDisplayInfo();
 
     GAM_pc_M_bReleaseDrawSemaphore(GAM_g_hDrawSemaphore);
 
+    PRF_fn_vStartChrono(PRF_C_ulFctEndScene, PRF_C_pvMisc);
     GLI_pc_fn_vEndScene(GAM_g_hDevice3D);
+    PRF_fn_vStopChrono(PRF_C_ulFctEndScene, PRF_C_pvMisc);
 }
 
 #include "GLD/GLD_Pub.h"

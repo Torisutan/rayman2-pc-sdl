@@ -6,6 +6,7 @@
 #include "SCT/Sector.h"
 #include "GAM/STRUCTUR/Engmode.h"
 #include "HIE/HieSpObj.h"
+#include "PRF.h"
 
 unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
 
@@ -164,7 +165,9 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 			if ( (lCullingResult != GEO_C_lCullingOut) || HIE_fn_SO_bCheckChildren(_hSprObjSector) )
 			{
 
+				PRF_fn_vStartChrono(PRF_C_ulFctStaticWorld, _hSprObjSector);
 				HIE_fn_vSendStaticWorldToViewport(_p_stVpt, _hSprObjSector, _lDrawMask, lCullingResult);
+				PRF_fn_vStopChrono(PRF_C_ulFctStaticWorld, _hSprObjSector);
 			}
 
 			MTH3D_M_vSubVector(&stDeltaMin, p_stBorderMinPoint, p_stBdvMinPoint);
@@ -269,16 +272,20 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(void *_p_stAbsolutePositionOfCa
 
 		if ( lDrawmaskOfCharacter & GLI_C_lDrawNothing )
 		{
+			PRF_fn_vStartChrono(PRF_C_ulFctCharacters, hCharacterSO);
 			HIE_fn_vSendCharacterToViewport(
 				_p_stVpt,
 				hCharacterSO,
 				lDrawmaskOfCharacter & _lDrawMask,
 				_lCullingResult
 				);
+			PRF_fn_vStopChrono(PRF_C_ulFctCharacters, hCharacterSO);
 
 			if ( ulCustomBits & GAM_C_CustBitActorHasShadow )
 			{
+				PRF_fn_vStartChrono(PRF_C_ulFctShadow, hCharacterSO);
 				SHW_fn_vDrawShadow(_p_stVpt,hCharacterSO,_hSprObjSector,_lDrawMask);
+				PRF_fn_vStopChrono(PRF_C_ulFctShadow, hCharacterSO);
 			}
 		}
 	}

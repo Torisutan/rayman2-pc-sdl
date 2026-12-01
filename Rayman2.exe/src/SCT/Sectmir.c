@@ -57,6 +57,7 @@ extern char  DAT_005115c9;
 #include "GEO/GEO_types.h"
 #include "SCT/Sector.h"
 #include "MTH/MTH3D.h"
+#include "PRF.h"
 
 #define SCT_C_xNbMaxOfMirrorsInVisibleSectors 6
 
@@ -232,5 +233,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
     fZFar = fn_xGetSectorZFar(hSprObjSector);
     GEO_fn_vComputeCameraParametersForCulling(p_stVpt, fZFar);
     SCT_fn_vSendSectorWhereIAmToViewport(p_stAbsolutePositionOfCamera, p_stVpt, hSprObjSector, (long)lDrawMask);
+    PRF_fn_vStartChrono(PRF_C_ulFctAGO, PRF_C_pvMisc);
     AGO_vProcessAllParts(p_stVpt);
+    PRF_fn_vStopChrono(PRF_C_ulFctAGO, PRF_C_pvMisc);
 }

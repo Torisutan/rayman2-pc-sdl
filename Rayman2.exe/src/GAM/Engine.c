@@ -398,6 +398,8 @@ void fn_vChooseTheGoodDesInit(void)
 #include "app/regress.h"
 #endif /* RAYMAN2_HIGH_FRAMERATE && RAYMAN2_REGRESS */
 
+#include "PRF.h"
+
 void fn_vOneTrame(void)
 {
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -439,14 +441,24 @@ void fn_vOneTrame(void)
         REGRESS_fn_vBeforeDraw();
 #endif /* RAYMAN2_REGRESS */
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+    PRF_fn_vStartChrono(PRF_C_ulFctMainLoop, PRF_C_pvMisc);
     p_fn_vEngine();
     if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeStoppingProgram)
+    {
+        PRF_fn_vStopChrono(PRF_C_ulFctMainLoop, PRF_C_pvMisc);
         return;
+    }
+    PRF_fn_vStartChrono(PRF_C_ulFctDisplay, PRF_C_pvRest);
     p_fn_vDisplayAll();
+    PRF_fn_vStopChrono(PRF_C_ulFctDisplay, PRF_C_pvRest);
+    PRF_fn_vStartChrono(PRF_C_ulFctInput, PRF_C_pvMisc);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     if (GAM_g_ucEnginePass & GAM_C_ucEnginePassStep)
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     p_fn_vReadInput();
+    PRF_fn_vStopChrono(PRF_C_ulFctInput, PRF_C_pvMisc);
+    PRF_fn_vStopChrono(PRF_C_ulFctMainLoop, PRF_C_pvMisc);
+    PRF_fn_vComputeAllChrono();
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
 #endif /* RAYMAN2_HIGH_FRAMERATE */

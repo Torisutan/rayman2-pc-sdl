@@ -17,6 +17,7 @@
  ----------------------------------------------------------------------------------------
  */
 #include "GliGL3vf/GliGL3vf.h"
+#include "PRF.h"
 
 #include <SDL3/SDL.h>
 
@@ -113,9 +114,90 @@ void __cdecl GLI_fn_vDestroyGLContext(void)
     }
 }
 
+#if defined(USE_PROFILER)
+/* R2_PRF_FRAMEHASH=FILE: a hash of every frame's picture (back buffer read before the flip), one
+   line per frame, to prove that a change of the draw path leaves the picture as it was */
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef void (GLI_GL_CALL *tdfn_vReadPixels)(GLint x, GLint y, GLsizei w, GLsizei h, GLenum fmt, GLenum type, void *data);
+
+static void fn_vHashFrame(void)
+{
+    static FILE *s_p_stFile = NULL;
+    static long s_bChecked = 0;
+    static unsigned long s_ulFrame = 0;
+    static tdfn_vReadPixels s_p_fn_vReadPixels = NULL;
+    unsigned char *d_ucPixels;
+    unsigned long ulHash = 2166136261u, i, ulSize;
+
+    if ( !s_bChecked )
+    {
+        const char *szFile = SDL_getenv("R2_PRF_FRAMEHASH");
+
+        s_bChecked = 1;
+        if ( szFile != NULL )
+        {
+            s_p_stFile = fopen(szFile, "w");
+            *(SDL_FunctionPointer *)&s_p_fn_vReadPixels = SDL_GL_GetProcAddress("glReadPixels");
+        }
+    }
+    if ( s_p_stFile == NULL || s_p_fn_vReadPixels == NULL || GLI_g_lDrawableWidth <= 0 || GLI_g_lDrawableHeight <= 0 )
+    {
+        return;
+    }
+    ulSize = (unsigned long)(GLI_g_lDrawableWidth * GLI_g_lDrawableHeight * 4);
+    d_ucPixels = (unsigned char *)malloc(ulSize);
+    if ( d_ucPixels == NULL )
+    {
+        return;
+    }
+    s_p_fn_vReadPixels(0, 0, GLI_g_lDrawableWidth, GLI_g_lDrawableHeight, GL_RGBA, GL_UNSIGNED_BYTE, d_ucPixels);
+    for ( i = 0 ; i < ulSize ; i++ )
+    {
+        if ( (i & 3) != 3 )             /* RGB: the alpha of the target is not shown */
+        {
+            ulHash = (ulHash ^ d_ucPixels[i]) * 16777619u;
+        }
+    }
+    free(d_ucPixels);
+    fprintf(s_p_stFile, "%lu %08lx\n", s_ulFrame++, ulHash);
+    fflush(s_p_stFile);
+}
+#endif /* USE_PROFILER */
+
+
 void __cdecl GLI_fn_vSwapBuffers(long bSynchro)
 {
     int iInterval = bSynchro ? 1 : 0;
+
+#if defined(USE_PROFILER)
+    /* R2_PRF_NOVSYNC=1: never wait for the vertical blank, to measure a frame's own time */
+    if ( SDL_getenv("R2_PRF_NOVSYNC") != NULL )
+    {
+        iInterval = 0;
+    }
+    /* R2_PRF_FRAMECOST=MS: that much more work per frame (busy), to see a slower machine */
+    {
+        static long s_lCostMs = -1;
+
+        if ( s_lCostMs < 0 )
+        {
+            const char *szCost = SDL_getenv("R2_PRF_FRAMECOST");
+            s_lCostMs = szCost != NULL ? atol(szCost) : 0;
+        }
+        if ( s_lCostMs > 0 )
+        {
+            Uint64 ulEnd = SDL_GetPerformanceCounter() + SDL_GetPerformanceFrequency() * (Uint64)s_lCostMs / 1000;
+
+            PRF_fn_vStartChrono(PRF_C_ulFctFrameWait, PRF_C_pvMisc);
+            while ( SDL_GetPerformanceCounter() < ulEnd )
+            {
+            }
+            PRF_fn_vStopChrono(PRF_C_ulFctFrameWait, PRF_C_pvMisc);
+        }
+    }
+#endif /* USE_PROFILER */
 
     if ( GLI_g_hGLContext == NULL )
     {
@@ -126,7 +208,18 @@ void __cdecl GLI_fn_vSwapBuffers(long bSynchro)
         SDL_GL_SetSwapInterval(iInterval);
         gs_iSwapInterval = iInterval;
     }
+#if defined(USE_PROFILER)
+    fn_vHashFrame();
+#endif /* USE_PROFILER */
+    PRF_fn_vStartChrono(PRF_C_ulFctFlip, PRF_C_pvGetDevice);
     SDL_GL_SwapWindow((SDL_Window *)GLI_g_p_stSDLWindow);
+    PRF_fn_vStopChrono(PRF_C_ulFctFlip, PRF_C_pvGetDevice);
+#if defined(USE_PROFILER)
+    {
+        extern void GLI_fn_vProfileFrame(void);
+        GLI_fn_vProfileFrame();
+    }
+#endif /* USE_PROFILER */
 }
 
 /* Client and screen rectangles of the window in pixels, and the drawable size */

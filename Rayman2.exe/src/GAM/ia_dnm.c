@@ -16,6 +16,7 @@
 #include "GAM/GAM_globals.h"
 #include "GAM/STRUCTUR/Engmode.h"
 #include "MEC/DNMRepor.h"
+#include "PRF.h"
 
 #define C_WOT_ulMobile 0x00010000
 
@@ -345,7 +346,9 @@ void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj)
               || ((ulCurrentBits & GAM_C_CustBitNoAIWhenTooFar)
                   && fn_bStandardGameIsTooFar(hStdGame))))
         {
+            PRF_fn_vStartChrono(PRF_C_ulFctAI, p_stSuperObj);
             fn_vMakeCharacterThink(p_stSuperObj);
+            PRF_fn_vStopChrono(PRF_C_ulFctAI, p_stSuperObj);
 
             if ((hStdGame = M_GetMSHandle(p_stSuperObj, StandardGame)) != NULL)
                 ulCurrentBits = fn_ulStandardGameGetCustomBits(hStdGame);
@@ -356,7 +359,9 @@ void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj)
                  || ((ulCurrentBits & GAM_C_CustBitNoMecaWhenTooFar)
                      && fn_bStandardGameIsTooFar(hStdGame))))
         {
+            PRF_fn_vStartChrono(PRF_C_ulFctDNM, p_stSuperObj);
             fn_vMakeCharacterMechanicallyReact(p_stSuperObj);
+            PRF_fn_vStopChrono(PRF_C_ulFctDNM, p_stSuperObj);
         }
     }
 }

@@ -204,6 +204,7 @@ long          __cdecl GLD_bGiveSpecificAttributesToViewport(
 extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
 
 #include "GLD/GLD_Pub.h"
+#include "PRF.h"
 #define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 
 #ifndef USE_SDL
@@ -286,7 +287,9 @@ void GAM_pc_fn_vChooseTheGoodInit(void)
 
     GAM_pc_g_ulDebounce30s = timeGetTime();
 
+    PRF_fn_vStartChrono(PRF_C_ulFctLoad, PRF_C_pvMisc);
     GAM_fn_vChooseTheGoodInit();                     /* 0x00404700 */
+    PRF_fn_vStopChrono(PRF_C_ulFctLoad, PRF_C_pvMisc);
 
     GAM_pc_g_ulPendingCompan = 0;
 }
@@ -295,7 +298,9 @@ void GAM_pc_fn_vChooseTheGoodInit(void)
 /* 0x004010F0 */
 void GAM_pc_fn_vChooseTheGoodDesInit(void)
 {
+    PRF_fn_vStartChrono(PRF_C_ulFctLoad, PRF_C_pvRest);
     fn_vChooseTheGoodDesInit();
+    PRF_fn_vStopChrono(PRF_C_ulFctLoad, PRF_C_pvRest);
 }
 
 #ifndef USE_SDL

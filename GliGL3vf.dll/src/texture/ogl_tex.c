@@ -13,6 +13,7 @@
  ----------------------------------------------------------------------------------------
  */
 #include "GliGL3vf/GliGL3vf.h"
+#include "PRF.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -222,6 +223,8 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
     (void)bRestore;
     (void)lTextureMode;     /* where the Direct3D 6 driver puts its surfaces */
 
+    PRF_fn_vStartChrono(PRF_C_ulFctDrvTexture, PRF_C_pvMisc);
+
     for ( lSlot = 0 ; lSlot < C_lNbSlots ; lSlot++ )
     {
         unsigned char *p_ucTexture;
@@ -315,6 +318,7 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
             ulProgressNext += ulProgressStep;
         }
     }
+    PRF_fn_vStopChrono(PRF_C_ulFctDrvTexture, PRF_C_pvMisc);
 }
 
 __declspec(dllexport) void __cdecl GLI_DRV_vUnLoadTextures(void)

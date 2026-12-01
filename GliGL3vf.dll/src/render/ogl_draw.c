@@ -25,6 +25,7 @@
 #include "GliDX6vf/GLI_DX6Constants.h"
 
 #include <SDL3/SDL.h>
+#include "PRF.h"
 #include <string.h>
 
 GLI_tdstGLFunctions GLI_g_stGL;
@@ -66,6 +67,72 @@ static GLint gs_iUFogColor;
    vertices; the drawable may be larger (high-DPI): the viewport scales */
 static float gs_xScreenWidth = 640.0f;
 static float gs_xScreenHeight = 480.0f;
+
+#if defined(USE_PROFILER)
+/* draws and vertices of the frame, plotted at each flip (GLI_fn_vSwapBuffers) */
+static long gs_lNbDraws = 0;
+static long gs_lNbVertices = 0;
+
+/* GPU time of a frame: a time-elapsed query from flip to flip, read back some frames later */
+#define GL_TIME_ELAPSED             0x88BF
+#define GL_QUERY_RESULT             0x8866
+#define GL_QUERY_RESULT_AVAILABLE   0x8867
+#define C_lNbGPUQueries             4
+typedef void (GLI_GL_CALL *tdfn_vGenQueries)(GLsizei n, GLuint *ids);
+typedef void (GLI_GL_CALL *tdfn_vBeginQuery)(GLenum target, GLuint id);
+typedef void (GLI_GL_CALL *tdfn_vEndQuery)(GLenum target);
+typedef void (GLI_GL_CALL *tdfn_vGetQueryObjectuiv)(GLuint id, GLenum name, GLuint *params);
+static tdfn_vGenQueries        gs_p_fn_vGenQueries = NULL;
+static tdfn_vBeginQuery        gs_p_fn_vBeginQuery = NULL;
+static tdfn_vEndQuery          gs_p_fn_vEndQuery = NULL;
+static tdfn_vGetQueryObjectuiv gs_p_fn_vGetQueryObjectuiv = NULL;
+static GLuint gs_a_uiGPUQuery[C_lNbGPUQueries];
+static long   gs_lGPUQueryNext = -1;            /* -1: not started */
+static long   gs_lGPUQueryPending = 0;
+
+void GLI_fn_vProfileFrame(void)
+{
+    PRF_fn_vSetIndependantVariableName(0, "GL draws");
+    PRF_fn_vSetIndependantVariableName(1, "GL vertices");
+    PRF_fn_vSetIndependantVariableName(2, "GPU ms");
+    PRF_fn_vSetIndependantVariable(0, gs_lNbDraws);
+    PRF_fn_vSetIndependantVariable(1, gs_lNbVertices);
+    gs_lNbDraws = 0;
+    gs_lNbVertices = 0;
+
+    if ( gs_lGPUQueryNext < 0 )
+    {
+        *(SDL_FunctionPointer *)&gs_p_fn_vGenQueries = SDL_GL_GetProcAddress("glGenQueries");
+        *(SDL_FunctionPointer *)&gs_p_fn_vBeginQuery = SDL_GL_GetProcAddress("glBeginQuery");
+        *(SDL_FunctionPointer *)&gs_p_fn_vEndQuery = SDL_GL_GetProcAddress("glEndQuery");
+        *(SDL_FunctionPointer *)&gs_p_fn_vGetQueryObjectuiv = SDL_GL_GetProcAddress("glGetQueryObjectuiv");
+        if ( !gs_p_fn_vGenQueries || !gs_p_fn_vBeginQuery || !gs_p_fn_vEndQuery || !gs_p_fn_vGetQueryObjectuiv )
+        {
+            return;
+        }
+        gs_p_fn_vGenQueries(C_lNbGPUQueries, gs_a_uiGPUQuery);
+        gs_lGPUQueryNext = 0;
+    }
+    else
+    {
+        gs_p_fn_vEndQuery(GL_TIME_ELAPSED);
+        gs_lGPUQueryPending++;
+    }
+    /* the oldest query, once the ring is full (its result is then available or nearly) */
+    if ( gs_lGPUQueryPending >= C_lNbGPUQueries - 1 )
+    {
+        GLuint uiNs = 0;
+        long lOldest = (gs_lGPUQueryNext + C_lNbGPUQueries - gs_lGPUQueryPending) % C_lNbGPUQueries;
+
+        gs_p_fn_vGetQueryObjectuiv(gs_a_uiGPUQuery[lOldest], GL_QUERY_RESULT, &uiNs);
+        PRF_fn_vSetIndependantVariable(2, (long)(uiNs / 1000));    /* in microseconds */
+        gs_lGPUQueryPending--;
+    }
+    gs_p_fn_vBeginQuery(GL_TIME_ELAPSED, gs_a_uiGPUQuery[gs_lGPUQueryNext]);
+    gs_lGPUQueryNext = (gs_lGPUQueryNext + 1) % C_lNbGPUQueries;
+}
+#endif /* USE_PROFILER */
+
 
 /* The shaders (GliGL3vf.dll/shaders, shared by the GL drivers): gs_szTLVertexShader,
    gs_szTLFragmentShader, without #version: this driver passes its own first */
@@ -386,6 +453,11 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     {
         return;
     }
+#if defined(USE_PROFILER)
+    gs_lNbDraws++;
+    gs_lNbVertices += (long)ulCount;
+#endif /* USE_PROFILER */
+    PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
     fn_vApplyStates();
     M_GL(BufferData)(GL_ARRAY_BUFFER, (GLsizeiptr)(ulCount * sizeof(GLI_tdstTLVertex)), p_vVertices, GL_STREAM_DRAW);
     if ( ulType == GLI_D3DPT_LINELIST )
@@ -396,6 +468,7 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     {
         M_GL(DrawArrays)(GL_TRIANGLES, 0, (GLsizei)ulCount);
     }
+    PRF_fn_vStopChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
 }
 
 /*

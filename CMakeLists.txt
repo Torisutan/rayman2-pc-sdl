@@ -209,6 +209,28 @@ option(R2_FIX_BUGS "Fix the original engine's crashes and undefined behaviour (R
 if(R2_FIX_BUGS)
   list(APPEND R2_FORK_DEFINES RAYMAN2_FIX_BUGS)
 endif()
+# Profiler chronos (USE_PROFILER: the PRF module, src/PRF/Profile.c; docs/PLAN.md Performance),
+# sent to the Tracy profiler through its client library, built here as TracyClient (shared: the exe
+# and the renderer module send to one client). R2_TRACY_DIR: the Tracy source tree; its version must
+# be the profiler's.
+option(R2_PROFILER "Profiler chronos sent to Tracy (USE_PROFILER; needs R2_TRACY_DIR)" OFF)
+if(R2_PROFILER)
+  set(R2_TRACY_DIR "" CACHE PATH "Tracy source tree (public/TracyClient.cpp)")
+  if(NOT EXISTS "${R2_TRACY_DIR}/public/TracyClient.cpp")
+    message(FATAL_ERROR "R2_PROFILER needs R2_TRACY_DIR, the Tracy source tree of the profiler's version")
+  endif()
+  enable_language(CXX)
+  add_library(TracyClient SHARED ${R2_TRACY_DIR}/public/TracyClient.cpp)
+  set_target_properties(TracyClient PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG> LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
+  target_compile_definitions(TracyClient PUBLIC TRACY_ENABLE PRIVATE TRACY_EXPORTS INTERFACE TRACY_IMPORTS)
+  target_include_directories(TracyClient PUBLIC ${R2_TRACY_DIR}/public)
+  if(WIN32)
+    target_link_libraries(TracyClient PRIVATE ws2_32 dbghelp)
+  endif()
+  list(APPEND R2_SOURCES ${R2_DIR}/src/PRF/Profile.c)
+  list(APPEND R2_FORK_DEFINES USE_PROFILER)
+endif()
 # C runtime branches beside the Win32 ones: level data files (MMG/SNA_file.c), sound files
 # (SND/SND_file.c), ini files
 # (FIL/FIL_ini.c), the temp folder (FIL/FIL_path.c), the save code's copy and current folder
@@ -406,6 +428,9 @@ if(R2_GLI_DX6)
 endif()
 if(R2_SND_LINKED)
   target_link_libraries(Rayman2 PRIVATE WAVMWBVR APMmxBVR)
+endif()
+if(R2_PROFILER)
+  target_link_libraries(Rayman2 PRIVATE TracyClient)
 endif()
 if(R2_USE_SDL)
   target_link_libraries(Rayman2 PRIVATE SDL3::SDL3)

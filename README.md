@@ -115,6 +115,7 @@ CMake options (default in brackets):
 | `R2_SND_LINKED` [off] | sound drivers linked into the exe |
 | `R2_HIGH_FRAMERATE` [off] | game logic at a fixed 60 Hz step (work in progress) |
 | `R2_DREAMCAST_LEVELS` [off] | read the Dreamcast levels (work in progress) |
+| `R2_PROFILER` [off] | profiler zones sent to [Tracy](https://github.com/wolfpld/tracy) (`R2_TRACY_DIR`: its source tree, the profiler's version) |
 
 The original-toolchain build (byte matching) is upstream's: [BUILDING.md](BUILDING.md).
 

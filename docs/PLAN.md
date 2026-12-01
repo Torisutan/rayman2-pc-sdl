@@ -468,6 +468,43 @@ feature, work starts now, one step per session.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
 
+### Performance (`RAYMAN2_PERFORMANCE`, profiler `USE_PROFILER`; started 01.12.2026)
+Goal (user, 01.12.2026): smooth on very low-end machines, behind a define of its own. CMake
+`R2_PERFORMANCE` (on): the same picture and the same game with less work per frame. A change
+that alters a float result or the picture is not an optimisation here; it is a behaviour change.
+
+**Profiler.** The original engine structure's `PRF` module, rehomed in its form
+(`include/PRF.h`, `src/PRF/Profile.c`; `USE_PROFILER`, CMake `R2_PROFILER`, off, off in every
+gate): `PRF_fn_vStartChrono` / `PRF_fn_vStopChrono` per function slot (the original's slot
+numbers, the fork's from 26 on), `PRF_fn_vComputeAllChrono` once per frame, independent variables
+as counters. Without the define every call is an empty macro, as in the original. The backend is
+the Tracy profiler (DEVIATIONS 34): `R2_TRACY_DIR` = the Tracy source tree of the profiler's
+version (0.15.0 here); the client is built as a shared `TracyClient` so the exe and the renderer
+module send to one client. Chronos: main loop, sound synchro, logic (world update), AI, mechanics,
+animation player, particles, lights, camera, flip, input, display (sector send: static world,
+characters, shadows, AGO; list to viewport; fix viewport; end scene), the GL driver's draws. Profiler
+builds only: plots of GL draws, vertices and GPU time per frame (time-elapsed queries), and two
+environment switches of the GL3 driver: `R2_PRF_NOVSYNC=1` (never wait for the vertical blank, to
+time a frame) and `R2_PRF_FRAMEHASH=FILE` (a hash of every presented frame: the proof that a draw
+path change keeps the picture).
+
+**Method.** `regress.py run ... --gl3 --present 1` under the game lock with `tracy-capture`
+beside it, then `tracy-csvexport` (zones, self times, plots). Virtual clock, same input: runs are
+repeatable. Present 0 is not a measure of the GL path (no flip: the driver queues without
+bound). The hidden desktop of the regression run has no full-size drawable: GPU fill is not
+measured there (1920x1080 and 640x480 give the same GPU times); `--window` for that.
+
+**Baseline (01.12.2026, i5-8250U laptop, Intel UHD 620, GL3, 1920x1080 mode, Release, define off).**
+Per frame, CPU time of `fn_vOneTrame`:
+- Engine work (self time of every chrono outside the driver) is 0.35-0.55 ms: logic 0.07, AI 0.03-0.06,
+  mechanics 0.02, static world send 0.15, characters 0.08. The rest is the GL driver.
+- Without vsync: p50 0.76-1.18 ms, p90 1.3-1.9 ms; the driver's draws 0.33-0.43 ms (46-82 GL draws,
+  ~2,200 vertices; one `glBufferData` store and ~15 state calls per list).
+- With vsync (60 Hz): **10-15 % of all frames take two vertical blanks** (Ski_10 144 of 1,558
+  frames over 20 ms, Morb_00 257 of 1,859, Boat01 211, Water_10 241), each one a single list draw
+  that blocks ~16 ms: a store per list stalls the Intel driver against the presented frames.
+- Spikes without the flip (present 0): single list draws up to 131 ms.
+
 ### Phase 4: make the codebase solid
 - Clean warnings at a high level (`/W4`, `-Wall -Wextra`), static analysis, and AddressSanitizer
   runs of the regression sequence.
