@@ -442,5 +442,11 @@ if(R2_USE_SDL)
   target_link_libraries(Rayman2 PRIVATE SDL3::SDL3)
   if(TARGET WAVMWBVR)
     target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
+    if(R2_PROFILER)
+      # the output thread's feed step is a PRF chrono (Rayman2.exe/include/PRF.h); only that file
+      # sees the exe's headers
+      set_source_files_properties(${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/src/sdl_sndwave.c PROPERTIES
+        INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/Rayman2.exe/include COMPILE_DEFINITIONS USE_PROFILER)
+    endif()
   endif()
 endif()

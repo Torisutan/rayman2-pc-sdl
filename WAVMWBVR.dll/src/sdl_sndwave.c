@@ -20,6 +20,10 @@
 
 #include <SDL3/SDL.h>
 
+#if defined(USE_PROFILER)
+#include "PRF.h"	/* the exe's profiler chronos: the feed step is the SoundMix chrono of this thread */
+#endif /* USE_PROFILER */
+
 #define C_ulFeedPeriodMs	5
 #define C_ulErrorOpen		1
 #define C_ulErrorWrite		2
@@ -155,7 +159,13 @@ static int SDLCALL fn_iOutputThread(void *pvParam)
 	(void)pvParam;
 	while (!SDL_GetAtomicInt(&gs_stStopOutput))
 	{
+#if defined(USE_PROFILER)
+		PRF_fn_vStartChrono(PRF_C_ulFctSoundMix,PRF_C_pvMisc);
 		gs_p_fn_vFeed();
+		PRF_fn_vStopChrono(PRF_C_ulFctSoundMix,PRF_C_pvMisc);
+#else
+		gs_p_fn_vFeed();
+#endif /* USE_PROFILER */
 		SDL_Delay(C_ulFeedPeriodMs);
 	}
 	return 0;
