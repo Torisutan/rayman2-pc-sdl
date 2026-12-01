@@ -2477,6 +2477,25 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   21,062 of 29,495. Deferred now (sweep): node parameters 680 (buttons), aligned boxes 230. Open:
   the map music (`.gpt` level root, a bank id the engine converts itself) is a global, not a
   level structure: with the globals. The option builds with MSVC (Win32, not run).
+  **Step 19, part 1 (01.12.2026): the fix's input actions (`IPT/Specif/WideIpt.c`).** Chosen
+  (user): the buttons. A button node parameter points at an entry element of the input
+  structure's array (fix block 6/0, stride 0x18). The original console loader's name:
+  `IPT_fn_vLoadAllKeyActions` (`IPT/Specif/U_IPTScr.c`): the input structure's array allocated,
+  each entry filled with its key word elements (an entry parameter through `fn_pvGetLoaded`, the
+  entries loaded before). The PC's fix image holds the array (number of entries at the input
+  structure's +700, the array from the fix `.gpt`) and the key word arrays: every entry created
+  first, then filled (kind `entry`; key word arrays kind `keywords`, checked by their entry); a
+  key word's union holds an entry where the block's table names a slot, else its value.
+  Loaded and checked at the fix's load, as the original loads them: before the first level the
+  game changes the engine's entries (measured: the pad layout, `IPT_fn_vInitPadMapping`, gives 4
+  entries new key word arrays; the options file rewrites 7 key values), so the levels skip them
+  and the report has a `fix load` block before the first level. Measured, WSL i686, Menu +
+  Morb_00: 138 entries, 3,122 fields, 0 differences; block 6/0 reached 229 of 311 (the 82 left:
+  not measured; the key and pad name table `IPT_gd_hKeyAndPadDefine` is a `.gpt` global). The
+  option builds with MSVC (Win32, not run); an x86_64 compile of the file stops at the IPT
+  headers' retail layout asserts (`docs/PORTABILITY.md`). Part 2, the button parameters, waits
+  for the node's id union as the original declares it (`tduIdInterpret`, `hInputAction`;
+  orchestra M80): the decomp holds a button in `unsigned long uId`.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
