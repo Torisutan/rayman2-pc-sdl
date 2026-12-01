@@ -25,6 +25,9 @@
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCLoad.h"
 #endif
+#if defined(RAYMAN2_WIDE_LEVELS)
+#include "GAM/Specif/WideLoad.h"
+#endif
 #if defined(USE_SDL)
 #include "IPT/Specif/sdl_ipt.h"
 #endif
@@ -282,6 +285,9 @@ void __cdecl GAM_pc_fn_vLoadFixStreams(void)
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_pc_g_ucNextRelocationTableKind = 0;
     SNA_pc_vLoadAndRelocate(szFixSnaPath);
+#ifdef RAYMAN2_WIDE_LEVELS
+    SNA_fn_bWideLoadFile(szFixSnaPath);
+#endif /* RAYMAN2_WIDE_LEVELS */
 #ifndef RAYMAN2_NO_PROTECTION
     if (FUN_00418960() != 0)
         gam_fix_rekey_reloc_table();
@@ -363,6 +369,11 @@ void __cdecl GAM_pc_fn_vLoadFixStreams(void)
     GAM_pc_g_p_ul4b72f0 = (unsigned int *)SNA_pc_ulReadAndRelocateLong(); /* 0x4B72F0 */
 
     SNA_pc_vCloseGptFile();
+#ifdef RAYMAN2_WIDE_LEVELS
+    SNA_g_ucNextRelocationTableToLoad = 0xff;
+    SNA_pc_g_ucNextRelocationTableKind = 1;
+    GAM_fn_bWideLoadFixRoots(szFixGptPath);
+#endif /* RAYMAN2_WIDE_LEVELS */
 #ifndef RAYMAN2_NO_PROTECTION
     if (FUN_00418960() != 0)
         gam_fix_rekey_reloc_table();
@@ -832,6 +843,9 @@ void fn_vInitLevelLoop(void)
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_pc_g_ucNextRelocationTableKind = 0;
         SNA_pc_vLoadAndRelocate(szPath208);
+#ifdef RAYMAN2_WIDE_LEVELS
+        SNA_fn_bWideLoadFile(szPath208);
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 #ifndef RAYMAN2_NO_PROTECTION
         if (FUN_00418960() != 0)
@@ -1062,6 +1076,12 @@ void fn_vInitLevelLoop(void)
         GAM_pc_g_hMapMusicSound = (int)SNA_ulReadAndRelocateLong();
         GAM_pc_g_hMapMusicSound = (int)SND_fn_pGetBinEvent((unsigned long)GAM_pc_g_hMapMusicSound);
         SNA_vCloseGptFile();
+#ifdef RAYMAN2_WIDE_LEVELS
+        SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
+        SNA_pc_g_ucNextRelocationTableKind = 1;
+        GAM_fn_bWideLoadLevelRoots(szPath480);
+        GAM_fn_vWideReport(fn_p_szGetLevelName());
+#endif /* RAYMAN2_WIDE_LEVELS */
         *(unsigned int *)&CAM_g_hCameraListHead = 0;
         GAM_g_stEngineStructure.hCameraList_hLastElementDyn = NULL;
         GAM_g_stEngineStructure.hCameraList_lNumberOfElementsDyn = 0;

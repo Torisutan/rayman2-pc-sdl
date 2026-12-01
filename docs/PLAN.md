@@ -1697,6 +1697,7 @@ its condition.
 | `OPTIMIZED_FOR_MMX_WITH_ASM` | feature | the linked sound drivers' MMX asm objects (`WAVMWBVR.dll/src/mixer/mix*.asm`, `APMmxBVR.dll/src/mmx/mmx*.asm`), set only on request (CMake `R2_SND_MMX_ASM`, 32-bit x86 MSVC / clang-cl, for comparison); by default and on every other target their C branches `src/mixer/sndmix_pc.c`, `src/mmx/sndadpcm_mmx_pc.c` |
 | `FILE_MODE_C_WIN95` | feature | Win32 API for level data files, ini files and MMG memory; set in `SND/snddef.h` unless `GAMECONSOLE`, `USE_SDL` or `RAYMAN2_C_RUNTIME`; C runtime otherwise |
 | `RAYMAN2_C_RUNTIME` | fork | takes the C runtime branches on Windows too, to check them against the regression run (CMake `R2_C_RUNTIME`) |
+| `RAYMAN2_WIDE_LEVELS` | fork | level data read at the retail layout for wide pointers ("64-bit data"): on x86 a check beside the PC's relocated load, on `WIN64` and x86_64 `LINUX` the only load path once the loaders exist (CMake `R2_WIDE_LEVELS`) |
 | `_DLL_COMPILATION_MODE` | feature (original) | sound drivers as DLLs bound by name (`snddll.c`), the retail PC form; set by default. CMake `R2_SND_LINKED` leaves it unset and links `WAVMWBVR` and `APMmxBVR` in (Sound, item 11) |
 | `DISABLE_MPEG`, `DISABLE_MIDI`, `DISABLE_CD`, `DISABLE_RECORD` | feature (original) | sound modules without a driver; set with `R2_SND_LINKED` (retail binds none of them either) |
 
@@ -1856,6 +1857,36 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     at its retail offsets from the 32-bit image and build the native one, memoised by source
     address, beside the PC branch (`SNA_pc_vLoadAndRelocate` unchanged), as the Dreamcast loader
     (`GAM/Specif/DC*.c`) already does for its images.
+  **Step 1 done (01.12.2026): images, slot sets, memo, roots, coverage report.** Option
+  `RAYMAN2_WIDE_LEVELS` (CMake `R2_WIDE_LEVELS`, off). `MMG/SNA_wide.c`: after
+  `SNA_pc_vLoadAndRelocate` (unchanged) the same `.sna` file is read again with the same load key
+  and its table: each block kept as the file holds it (unrelocated) with its slots (sorted, a
+  reached bit each); readers for a dword, a `long` (4 bytes, sign-extended) and a pointer slot (its
+  source address, 0 for a null slot; marks it reached, counts pointer reads off a slot and slots
+  whose value is not in the block the table names); the `.gpt` stream read whole with its table, a
+  dword a pointer when it equals the table's next value (as `SNA_pc_ulReadAndRelocateLong`); a memo
+  (source address + kind -> native object, open addressing; a replaced block's entries dropped).
+  `GAM/Specif/WideLoad.c`: the fix's and the level's `.gpt` read again in `GAM/Initeng.c`'s order
+  with the retail sizes of the blocks the engine reads whole (fix block 0xAC, input 0xB20, font
+  0x14, matrix 0x58, always 0x1C, object types 0x24, engine structure 0xC30, the animation stacks'
+  elements); every pointer is a root (41 kinds, `GAM_tdeWideRoot`). Where the engine's order depends
+  on the data (a fix object has a record when its perso has a super-object) the test is the
+  engine's own on its fix objects: the previous level set that super-object, the fix image does not
+  hold it (reading the image desynchronised the stream on the second level). Hooks: four fenced
+  calls in `GAM/Initeng.c`. Coverage report: one block per level appended to the file named by
+  `R2_WIDE_REPORT` (the level tables come only through the engine, LEVELS0.DAT's container, so the
+  check is the engine's report, not an offline tool). Measured on the Arch box (i686, option on;
+  `R2_WIDE_REPORT=F python3 tools/regress.py sweep EXE OUT --frames 30 --batch 70`: 70 levels in
+  one launch):
+  - every `.gpt` stream (Fix and 70 levels) read to its last byte with every table slot met: 15,617
+    slots (Fix 67, Menu 155, Morb_00 262); 0 streams out of step;
+  - `.sna` table slots: Fix 29,495 in 5 blocks (4/0 9,687, 5/1 10,007, 6/0 311, 13/0 3,207, 14/0
+    6,283), levels 853 (Menu has 8,522) to 52,809, 1,497,357 over the 70; Morb_00 39,150 (4/1
+    5,303, 5/2 29,173, 13/1 4,674); 0 pointer reads off a slot, 0 slots with a target outside the
+    named block;
+  - reached so far (roots only, as expected): Fix 4/0 10, 5/1 6, every other block 0;
+  - block bases: the fix's and a level's do not overlap (Fix 0x00142E78-0x022D3790, every level from
+    0x07900020), so a source address names one byte of the loaded images.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the

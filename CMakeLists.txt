@@ -201,7 +201,18 @@ if(R2_DREAMCAST_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/DCScript.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_DREAMCAST_LEVELS)
 endif()
-option(R2_HIGH_FRAMERATE "Game logic at a fixed 60 Hz step on every display (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display; work in progress)" OFF)
+# Level data for targets with wide pointers (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data"): the
+# 32-bit images of the level blocks and their pointer slots kept beside the PC's relocated copy
+# (MMG/SNA_wide.c), the .gpt streams read again as the roots of the per-module loaders
+# (GAM/Specif/WideLoad.c). Work in progress: on x86 a check beside the PC's load (coverage report
+# to the file named by R2_WIDE_REPORT); the only load path of 64-bit targets once the loaders exist.
+option(R2_WIDE_LEVELS "Level data read at the retail layout for wide pointers (RAYMAN2_WIDE_LEVELS, docs/PLAN.md 64-bit data; work in progress)" OFF)
+if(R2_WIDE_LEVELS)
+  list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/SNA_wide.c
+                         ${R2_DIR}/src/GAM/Specif/WideLoad.c)
+  list(APPEND R2_FORK_DEFINES RAYMAN2_WIDE_LEVELS)
+endif()
+option(R2_HIGH_FRAMERATE"Game logic at a fixed 60 Hz step on every display (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display; work in progress)" OFF)
 if(R2_HIGH_FRAMERATE)
   list(APPEND R2_FORK_DEFINES RAYMAN2_HIGH_FRAMERATE)
 endif()

@@ -1,0 +1,536 @@
+/*
+ =======================================================================================
+  Name        : SNA_wide.c
+  Description : level data for targets with wide pointers: the 32-bit images of the level
+                data blocks and their pointer slots, read at their retail layout
+                (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data")
+
+  The .sna files hold the blocks of the modules' memory as the game was saved, with 32-bit
+  pointers; their relocation tables (SNA_pc_pReadGptTable) name every pointer slot of a block
+  and the block its target lies in. SNA_pc_vLoadAndRelocate copies the blocks into the
+  modules' memory and moves each slot by its target block's delta. Here the blocks stay as the
+  file holds them: a pointer is read as the address it was written for (its source address),
+  and the per-module loaders build their native objects from the source addresses, as the
+  original engine's non-PC targets build theirs from their own data. Each slot read is marked,
+  so the coverage check counts the slots no loader reached yet.
+  The .gpt streams are read the same way: the engine reads them in its own order, a dword at a
+  time, and a dword is a pointer when it equals the next value of the stream's table.
+  Memory: the C runtime's heap, from one load of a block to the next (the fix's for the run).
+ =======================================================================================
+ */
+#ifdef RAYMAN2_WIDE_LEVELS
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "MMG/SNA.h"
+#include "MMG/SNA_pc.h"
+#include "MMG/SNA_reloc.h"
+#include "MMG/SNA_wide.h"
+
+/* the module whose slots relocate to NULL (SNA_reloc.c, SNA_g_ucRelocNull) */
+extern unsigned char g_ucGliModuleId;
+
+#define C_lMaxBlocks        16      /* fix 5, level 3 */
+#define C_ucNoTarget        0xFF    /* a slot the engine leaves as it is (SNA_pc_vLoadAndRelocate) */
+
+/* A slot of a block: its address and its target's block */
+typedef struct tdstSlot_
+{
+    unsigned long ulAddress;
+    unsigned char ucModule;
+    unsigned char ucBlock;
+} tdstSlot;
+
+typedef struct tdstBlock_
+{
+    unsigned char  ucModule;
+    unsigned char  ucBlock;
+    unsigned long  ulBase;
+    unsigned long  ulSize;
+    unsigned char *d_ucData;
+    tdstSlot      *d_stSlot;        /* sorted by address */
+    unsigned long  ulNbSlots;
+    unsigned char *d_ucReached;     /* a bit per slot */
+    unsigned long  ulNotSlot;
+    unsigned long  ulWrongTarget;
+} tdstBlock;
+
+typedef struct tdstMemo_
+{
+    SNA_tdxWideAddress xAddress;
+    unsigned long      ulKind;      /* 0: free */
+    void              *p_vNative;
+} tdstMemo;
+
+static tdstBlock gs_a_stBlock[C_lMaxBlocks];
+static long gs_lNbBlocks;
+
+static tdstMemo *gs_d_stMemo;       /* open addressing */
+static unsigned long gs_ulMemoSize; /* a power of 2 */
+static unsigned long gs_ulMemoCount;
+
+/* the .gpt stream */
+static unsigned char *gs_d_ucGpt;
+static unsigned long gs_ulGptSize;
+static unsigned long gs_ulGptPos;
+static SNA_pc_tdstGptTable *gs_p_stGptTable;
+static SNA_pc_tdstRelocSlot *gs_p_stGptCursor;
+static SNA_pc_tdstRelocSlot *gs_p_stGptEnd;
+static unsigned long gs_ulGptSlots;
+static unsigned long gs_ulGptReached;
+static unsigned long gs_ulGptStreams;
+static unsigned long gs_ulGptBad;
+
+static unsigned long fn_ulGet32(const unsigned char *p_ucData)
+{
+    return (unsigned long)p_ucData[0] | ((unsigned long)p_ucData[1] << 8)
+         | ((unsigned long)p_ucData[2] << 16) | ((unsigned long)p_ucData[3] << 24);
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* blocks                                                                                  */
+/*----------------------------------------------------------------------------------------*/
+
+static int fn_iCompareSlots(const void *p_vA, const void *p_vB)
+{
+    unsigned long ulA = ((const tdstSlot *)p_vA)->ulAddress;
+    unsigned long ulB = ((const tdstSlot *)p_vB)->ulAddress;
+
+    return ulA < ulB ? -1 : ulA > ulB;
+}
+
+static tdstBlock *fn_p_stBlockOf(SNA_tdxWideAddress xAddress)
+{
+    long lBlock;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks; lBlock++)
+    {
+        if (xAddress - gs_a_stBlock[lBlock].ulBase < gs_a_stBlock[lBlock].ulSize)
+            return &gs_a_stBlock[lBlock];
+    }
+    return NULL;
+}
+
+static void fn_vFreeBlock(tdstBlock *p_stBlock)
+{
+    free(p_stBlock->d_ucData);
+    free(p_stBlock->d_stSlot);
+    free(p_stBlock->d_ucReached);
+    memset(p_stBlock, 0, sizeof(tdstBlock));
+}
+
+/* the memo's objects built from a block's range are the block's no more */
+static void fn_vForgetRange(unsigned long ulBase, unsigned long ulSize)
+{
+    unsigned long ulIndex;
+    tdstMemo *d_stOld = gs_d_stMemo;
+    unsigned long ulOldSize = gs_ulMemoSize;
+
+    if (d_stOld == NULL)
+        return;
+    gs_d_stMemo = NULL;
+    gs_ulMemoSize = 0;
+    gs_ulMemoCount = 0;
+    for (ulIndex = 0; ulIndex < ulOldSize; ulIndex++)
+    {
+        if (d_stOld[ulIndex].ulKind != 0 && d_stOld[ulIndex].xAddress - ulBase >= ulSize)
+            SNA_fn_bWideRemember(d_stOld[ulIndex].xAddress, d_stOld[ulIndex].ulKind, d_stOld[ulIndex].p_vNative);
+    }
+    free(d_stOld);
+}
+
+static tdstBlock *fn_p_stNewBlock(unsigned char ucModule, unsigned char ucBlock)
+{
+    long lBlock;
+    tdstBlock *p_stBlock;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks; lBlock++)
+    {
+        p_stBlock = &gs_a_stBlock[lBlock];
+        if (p_stBlock->ucModule == ucModule && p_stBlock->ucBlock == ucBlock)
+        {
+            fn_vForgetRange(p_stBlock->ulBase, p_stBlock->ulSize);
+            fn_vFreeBlock(p_stBlock);
+            p_stBlock->ucModule = ucModule;
+            p_stBlock->ucBlock = ucBlock;
+            return p_stBlock;
+        }
+    }
+    if (gs_lNbBlocks == C_lMaxBlocks)
+        return NULL;
+    p_stBlock = &gs_a_stBlock[gs_lNbBlocks++];
+    p_stBlock->ucModule = ucModule;
+    p_stBlock->ucBlock = ucBlock;
+    return p_stBlock;
+}
+
+/* the block's slots from its table record (none when the table has no record for it) */
+static unsigned char fn_bTakeSlots(tdstBlock *p_stBlock, SNA_pc_tdstGptTable *p_stTable)
+{
+    SNA_pc_tdstGptRecord *p_stRecord = NULL;
+    unsigned long ulSlot;
+    unsigned int uiRecord;
+
+    for (uiRecord = 0; p_stTable != NULL && uiRecord < p_stTable->ucNbRecords; uiRecord++)
+    {
+        if (p_stTable->d_stRecord[uiRecord].ucModule == p_stBlock->ucModule
+            && p_stTable->d_stRecord[uiRecord].ucBlock == p_stBlock->ucBlock)
+        {
+            p_stRecord = &p_stTable->d_stRecord[uiRecord];
+            break;
+        }
+    }
+    if (p_stRecord == NULL || p_stRecord->ulNbSlots == 0)
+        return 1;
+    p_stBlock->ulNbSlots = p_stRecord->ulNbSlots;
+    p_stBlock->d_stSlot = (tdstSlot *)malloc(p_stBlock->ulNbSlots * sizeof(tdstSlot));
+    p_stBlock->d_ucReached = (unsigned char *)calloc(p_stBlock->ulNbSlots / 8 + 1, 1);
+    if (p_stBlock->d_stSlot == NULL || p_stBlock->d_ucReached == NULL)
+        return 0;
+    for (ulSlot = 0; ulSlot < p_stBlock->ulNbSlots; ulSlot++)
+    {
+        p_stBlock->d_stSlot[ulSlot].ulAddress = p_stRecord->d_stSlot[ulSlot].ulValue;
+        p_stBlock->d_stSlot[ulSlot].ucModule = p_stRecord->d_stSlot[ulSlot].ucModule;
+        p_stBlock->d_stSlot[ulSlot].ucBlock = p_stRecord->d_stSlot[ulSlot].ucBlock;
+    }
+    qsort(p_stBlock->d_stSlot, p_stBlock->ulNbSlots, sizeof(tdstSlot), fn_iCompareSlots);
+    return 1;
+}
+
+unsigned char SNA_fn_bWideLoadFile(char *_szFile)
+{
+    SNA_pc_tdstStream stStream;
+    SNA_pc_tdstGptTable *p_stTable;
+    tdstBlock *p_stBlock;
+    unsigned long ulHeader;
+    unsigned long ulRead = 0;
+    unsigned long ulBase, ulFirstFree, ulUnused, ulMaxPos, ulSize;
+    unsigned char ucModule, ucBlock, ucThird;
+    unsigned char bOk = 1;
+
+    SNA_pc_vInitLoadLists();
+    memset(&stStream, 0, sizeof(stStream));
+    if (!SNA_pc_bOpenFile(_szFile, 2, 3, &stStream))
+        return 0;
+    p_stTable = SNA_pc_pReadGptTable();
+    if (p_stTable == NULL)
+        bOk = 0;
+    /* the file's layout, as SNA_pc_vLoadAndRelocate reads it */
+    if (bOk && SNA_pc_M_bReadFile(stStream.hFile, &ulHeader, 4, &ulRead))
+    {
+        while (SNA_fn_ulFRead(&ucModule, 1, 1, &stStream) != 0)
+        {
+            SNA_fn_ulFRead(&ucBlock, 1, 1, &stStream);
+            SNA_fn_ulFRead(&ucThird, 1, 1, &stStream);
+            ulBase = 0;
+            SNA_fn_ulFRead(&ulBase, 4, 1, &stStream);
+            if (ulBase == 0xFFFFFFFFUL)
+                continue;
+            SNA_fn_ulFRead(&ulFirstFree, 4, 1, &stStream);
+            SNA_fn_ulFRead(&ulUnused, 4, 1, &stStream);
+            SNA_fn_ulFRead(&ulMaxPos, 4, 1, &stStream);
+            ulSize = 0;
+            SNA_fn_ulFRead(&ulSize, 4, 1, &stStream);
+            if (ulSize == 0)
+                continue;
+            if (!SNA_pc_bIsBlockInLoadList(ucModule, (char)ucBlock))
+            {
+                SNA_pc_ulSeek(&stStream, (long)ulSize, 1);
+                continue;
+            }
+            p_stBlock = fn_p_stNewBlock(ucModule, ucBlock);
+            if (p_stBlock == NULL)
+            {
+                bOk = 0;
+                break;
+            }
+            p_stBlock->ulBase = ulBase;
+            p_stBlock->ulSize = ulSize;
+            p_stBlock->d_ucData = (unsigned char *)malloc(ulSize + 4);
+            if (p_stBlock->d_ucData == NULL || !fn_bTakeSlots(p_stBlock, p_stTable))
+            {
+                fn_vFreeBlock(p_stBlock);
+                bOk = 0;
+                break;
+            }
+            SNA_fn_ulFRead(p_stBlock->d_ucData, 1, ulSize, &stStream);
+        }
+    }
+    SNA_pc_vFreeGptTable(p_stTable);
+    SNA_pc_bCloseFile(&stStream);
+    return bOk;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* readers                                                                                 */
+/*----------------------------------------------------------------------------------------*/
+
+unsigned long SNA_fn_ulWideReadDword(SNA_tdxWideAddress _xAddress)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xAddress);
+
+    if (p_stBlock == NULL || _xAddress - p_stBlock->ulBase + 4 > p_stBlock->ulSize)
+        return 0;
+    return fn_ulGet32(p_stBlock->d_ucData + (_xAddress - p_stBlock->ulBase));
+}
+
+long SNA_fn_lWideReadLong(SNA_tdxWideAddress _xAddress)
+{
+    unsigned long ulValue = SNA_fn_ulWideReadDword(_xAddress);
+
+    /* 4 bytes, sign-extended where long is wider */
+    return (ulValue & 0x80000000UL) ? -(long)(0xFFFFFFFFUL - ulValue) - 1 : (long)ulValue;
+}
+
+SNA_tdxWideAddress SNA_fn_xWideReadPointer(SNA_tdxWideAddress _xSlot)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xSlot);
+    tdstBlock *p_stTarget;
+    unsigned long ulLow, ulHigh, ulMiddle;
+    unsigned long ulValue;
+    tdstSlot *p_stSlot;
+
+    if (p_stBlock == NULL)
+        return 0;
+    ulValue = SNA_fn_ulWideReadDword(_xSlot);
+    ulLow = 0;
+    ulHigh = p_stBlock->ulNbSlots;
+    while (ulLow < ulHigh)
+    {
+        ulMiddle = (ulLow + ulHigh) / 2;
+        if (p_stBlock->d_stSlot[ulMiddle].ulAddress < _xSlot)
+            ulLow = ulMiddle + 1;
+        else
+            ulHigh = ulMiddle;
+    }
+    if (ulLow == p_stBlock->ulNbSlots || p_stBlock->d_stSlot[ulLow].ulAddress != _xSlot)
+    {
+        if (ulValue != 0)
+            p_stBlock->ulNotSlot++;
+        return 0;
+    }
+    p_stSlot = &p_stBlock->d_stSlot[ulLow];
+    if (!((p_stBlock->d_ucReached[ulLow >> 3] >> (ulLow & 7)) & 1))
+    {
+        p_stBlock->d_ucReached[ulLow >> 3] |= (unsigned char)(1 << (ulLow & 7));
+        p_stTarget = fn_p_stBlockOf(ulValue);
+        if (p_stSlot->ucModule != g_ucGliModuleId && p_stSlot->ucModule != C_ucNoTarget
+            && p_stTarget != NULL
+            && (p_stTarget->ucModule != p_stSlot->ucModule || p_stTarget->ucBlock != p_stSlot->ucBlock))
+            p_stBlock->ulWrongTarget++;
+    }
+    if (p_stSlot->ucModule == g_ucGliModuleId)
+        return 0;
+    return ulValue;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the .gpt stream                                                                         */
+/*----------------------------------------------------------------------------------------*/
+
+unsigned char SNA_fn_bWideOpenGpt(char *_szFile)
+{
+    SNA_pc_tdhFile hFile;
+    unsigned long ulRead = 0;
+
+    SNA_pc_vInitLoadLists();
+    free(gs_d_ucGpt);
+    gs_d_ucGpt = NULL;
+    gs_ulGptSize = gs_ulGptPos = 0;
+    hFile = SNA_pc_M_hOpenFile(_szFile, SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting, SNA_pc_C_ulAttributeNormal);
+    if (hFile == SNA_pc_C_hInvalidFile)
+        return 0;
+    gs_ulGptSize = SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekEnd);
+    SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekBegin);
+    gs_d_ucGpt = (unsigned char *)malloc(gs_ulGptSize + 4);
+    if (gs_d_ucGpt == NULL || !SNA_pc_M_bReadFile(hFile, gs_d_ucGpt, gs_ulGptSize, &ulRead) || ulRead != gs_ulGptSize)
+    {
+        SNA_pc_M_bCloseFile(hFile);
+        free(gs_d_ucGpt);
+        gs_d_ucGpt = NULL;
+        return 0;
+    }
+    SNA_pc_M_bCloseFile(hFile);
+    gs_p_stGptTable = SNA_pc_pReadGptTable();
+    gs_p_stGptCursor = gs_p_stGptEnd = NULL;
+    if (gs_p_stGptTable != NULL && gs_p_stGptTable->ucNbRecords != 0)
+    {
+        gs_p_stGptCursor = gs_p_stGptTable->d_stRecord[0].d_stSlot;
+        gs_p_stGptEnd = gs_p_stGptCursor + gs_p_stGptTable->d_stRecord[0].ulNbSlots;
+        gs_ulGptSlots += gs_p_stGptTable->d_stRecord[0].ulNbSlots;
+    }
+    gs_ulGptStreams++;
+    return 1;
+}
+
+static unsigned long fn_ulGptDword(void)
+{
+    unsigned long ulValue = 0;
+
+    if (gs_ulGptPos + 4 <= gs_ulGptSize)
+        ulValue = fn_ulGet32(gs_d_ucGpt + gs_ulGptPos);
+    gs_ulGptPos += 4;
+    return ulValue;
+}
+
+unsigned long SNA_fn_ulWideGptLong(unsigned char *_p_bPointer)
+{
+    unsigned long ulValue = fn_ulGptDword();
+    unsigned char bPointer = 0;
+
+    /* as SNA_pc_ulReadAndRelocateLong: the next slot of the table, when its value is this one */
+    if (gs_p_stGptCursor < gs_p_stGptEnd && ulValue == gs_p_stGptCursor->ulValue)
+    {
+        bPointer = 1;
+        gs_p_stGptCursor++;
+        gs_ulGptReached++;
+    }
+    if (_p_bPointer != NULL)
+        *_p_bPointer = bPointer;
+    return ulValue;
+}
+
+void SNA_fn_vWideGptRaw(void *_p_vBuffer, unsigned long _ulBytes)
+{
+    unsigned long ulCopy = _ulBytes;
+
+    if (gs_ulGptPos >= gs_ulGptSize)
+        ulCopy = 0;
+    else if (ulCopy > gs_ulGptSize - gs_ulGptPos)
+        ulCopy = gs_ulGptSize - gs_ulGptPos;
+    if (_p_vBuffer != NULL)
+    {
+        memcpy(_p_vBuffer, gs_d_ucGpt + gs_ulGptPos, ulCopy);
+        memset((unsigned char *)_p_vBuffer + ulCopy, 0, _ulBytes - ulCopy);
+    }
+    gs_ulGptPos += (_ulBytes + 3) & ~3UL;
+}
+
+unsigned char SNA_fn_bWideCloseGpt(void)
+{
+    unsigned char bOk = (unsigned char)(gs_ulGptPos == gs_ulGptSize && gs_p_stGptCursor == gs_p_stGptEnd);
+
+    if (!bOk)
+        gs_ulGptBad++;
+    SNA_pc_vFreeGptTable(gs_p_stGptTable);
+    gs_p_stGptTable = NULL;
+    gs_p_stGptCursor = gs_p_stGptEnd = NULL;
+    free(gs_d_ucGpt);
+    gs_d_ucGpt = NULL;
+    gs_ulGptSize = gs_ulGptPos = 0;
+    return bOk;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the memo                                                                                */
+/*----------------------------------------------------------------------------------------*/
+
+static unsigned long fn_ulHash(SNA_tdxWideAddress xAddress, unsigned long ulKind)
+{
+    unsigned long ulHash = ((xAddress ^ (ulKind << 24) ^ (xAddress >> 13)) * 2654435761UL) & 0xFFFFFFFFUL;
+
+    return (ulHash ^ (ulHash >> 16)) & (gs_ulMemoSize - 1);
+}
+
+void *SNA_fn_p_vWideFind(SNA_tdxWideAddress _xAddress, unsigned long _ulKind)
+{
+    unsigned long ulSlot;
+
+    if (gs_ulMemoSize == 0 || _ulKind == 0)
+        return NULL;
+    for (ulSlot = fn_ulHash(_xAddress, _ulKind); gs_d_stMemo[ulSlot].ulKind != 0;
+         ulSlot = (ulSlot + 1) & (gs_ulMemoSize - 1))
+    {
+        if (gs_d_stMemo[ulSlot].xAddress == _xAddress && gs_d_stMemo[ulSlot].ulKind == _ulKind)
+            return gs_d_stMemo[ulSlot].p_vNative;
+    }
+    return NULL;
+}
+
+unsigned char SNA_fn_bWideRemember(SNA_tdxWideAddress _xAddress, unsigned long _ulKind, void *_p_vNative)
+{
+    tdstMemo *d_stOld = gs_d_stMemo;
+    unsigned long ulOldSize = gs_ulMemoSize;
+    unsigned long ulIndex;
+    unsigned long ulSlot;
+
+    if (_ulKind == 0)
+        return 0;
+    if (2 * (gs_ulMemoCount + 1) > gs_ulMemoSize)
+    {
+        gs_ulMemoSize = ulOldSize ? 2 * ulOldSize : 0x1000;
+        gs_d_stMemo = (tdstMemo *)calloc(gs_ulMemoSize, sizeof(tdstMemo));
+        if (gs_d_stMemo == NULL)
+        {
+            gs_d_stMemo = d_stOld;
+            gs_ulMemoSize = ulOldSize;
+            return 0;
+        }
+        for (ulIndex = 0; ulIndex < ulOldSize; ulIndex++)
+        {
+            if (d_stOld[ulIndex].ulKind == 0)
+                continue;
+            ulSlot = fn_ulHash(d_stOld[ulIndex].xAddress, d_stOld[ulIndex].ulKind);
+            while (gs_d_stMemo[ulSlot].ulKind != 0)
+                ulSlot = (ulSlot + 1) & (gs_ulMemoSize - 1);
+            gs_d_stMemo[ulSlot] = d_stOld[ulIndex];
+        }
+        free(d_stOld);
+    }
+    for (ulSlot = fn_ulHash(_xAddress, _ulKind); gs_d_stMemo[ulSlot].ulKind != 0;
+         ulSlot = (ulSlot + 1) & (gs_ulMemoSize - 1))
+    {
+        if (gs_d_stMemo[ulSlot].xAddress == _xAddress && gs_d_stMemo[ulSlot].ulKind == _ulKind)
+        {
+            gs_d_stMemo[ulSlot].p_vNative = _p_vNative;
+            return 1;
+        }
+    }
+    gs_d_stMemo[ulSlot].xAddress = _xAddress;
+    gs_d_stMemo[ulSlot].ulKind = _ulKind;
+    gs_d_stMemo[ulSlot].p_vNative = _p_vNative;
+    gs_ulMemoCount++;
+    return 1;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the coverage check                                                                      */
+/*----------------------------------------------------------------------------------------*/
+
+long SNA_fn_lWideCounts(SNA_tdstWideCount *_d_stCount, long _lMax)
+{
+    long lBlock;
+    unsigned long ulSlot;
+    tdstBlock *p_stBlock;
+    SNA_tdstWideCount *p_stCount;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks && lBlock < _lMax; lBlock++)
+    {
+        p_stBlock = &gs_a_stBlock[lBlock];
+        p_stCount = &_d_stCount[lBlock];
+        p_stCount->ucModule = p_stBlock->ucModule;
+        p_stCount->ucBlock = p_stBlock->ucBlock;
+        p_stCount->ulBase = p_stBlock->ulBase;
+        p_stCount->ulSize = p_stBlock->ulSize;
+        p_stCount->ulSlots = p_stBlock->ulNbSlots;
+        p_stCount->ulReached = 0;
+        for (ulSlot = 0; ulSlot < p_stBlock->ulNbSlots; ulSlot++)
+            p_stCount->ulReached += (p_stBlock->d_ucReached[ulSlot >> 3] >> (ulSlot & 7)) & 1;
+        p_stCount->ulNotSlot = p_stBlock->ulNotSlot;
+        p_stCount->ulWrongTarget = p_stBlock->ulWrongTarget;
+    }
+    return lBlock;
+}
+
+void SNA_fn_vWideGptCounts(unsigned long *_p_ulSlots, unsigned long *_p_ulReached,
+                           unsigned long *_p_ulStreams, unsigned long *_p_ulBad)
+{
+    *_p_ulSlots = gs_ulGptSlots;
+    *_p_ulReached = gs_ulGptReached;
+    *_p_ulStreams = gs_ulGptStreams;
+    *_p_ulBad = gs_ulGptBad;
+    gs_ulGptSlots = gs_ulGptReached = gs_ulGptStreams = gs_ulGptBad = 0;
+}
+
+#endif /* RAYMAN2_WIDE_LEVELS */
