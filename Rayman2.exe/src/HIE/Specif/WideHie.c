@@ -1,0 +1,236 @@
+/*
+ =======================================================================================
+  Name        : WideHie.c
+  Description : level data for targets with wide pointers: the super-objects and their
+                matrices, built from the 32-bit images (RAYMAN2_WIDE_LEVELS, docs/PLAN.md
+                "64-bit data"; the original engine's console loader: SPO/Specif/HieLoad.c)
+
+  A super-object is loaded with its children (the original's fn_h_LoadSuperObject); one
+  reached from elsewhere first (a standard game's, the main character) loads its father, so
+  that the brothers of a child list are all built when their links are set.
+ =======================================================================================
+ */
+#ifdef RAYMAN2_WIDE_LEVELS
+
+#include <string.h>
+
+#include "HIE/HIE_types.h"
+#include "POS/POS_types.h"
+#include "GAM/Specif/WideLoad.h"
+
+/* HIE_tdstSuperObject, retail layout (0x48 bytes) */
+#define C_ulSizeofSuperObject           0x48
+#define C_ulSuperObjectType             0x00
+#define C_ulSuperObjectLinkedObject     0x04
+#define C_ulSuperObjectFirstChild       0x08
+#define C_ulSuperObjectLastChild        0x0C
+#define C_ulSuperObjectNumberOfChildren 0x10
+#define C_ulSuperObjectNextBrother      0x14
+#define C_ulSuperObjectPrevBrother      0x18
+#define C_ulSuperObjectFather           0x1C
+#define C_ulSuperObjectLocalMatrix      0x20
+#define C_ulSuperObjectGlobalMatrix     0x24
+#define C_ulSuperObjectLastComputeFrame 0x28
+#define C_ulSuperObjectDrawModeMask     0x2C
+#define C_ulSuperObjectFlags            0x30
+#define C_ulSuperObjectBoundingVolume   0x34
+#define C_ulSuperObjectTransparence     0x38
+#define C_ulSuperObjectSemiLookAt       0x3C
+
+/* POS_tdstCompletePosition, retail layout (0x58 bytes): type, translation, rotation 3x3,
+   transform 3x3 (columns of three floats) */
+#define C_ulSizeofMatrix                0x58
+#define C_ulMatrixDwords                (C_ulSizeofMatrix / 4)
+
+/* a child list longer than this is not a list (the original's lists hold far fewer) */
+#define C_lMaxChildren                  0x10000
+
+static float fn_fFloatOf(unsigned long ulBits)
+{
+    unsigned int uiBits = (unsigned int)ulBits;
+    float fValue;
+
+    memcpy(&fValue, &uiBits, sizeof(fValue));
+    return fValue;
+}
+
+static void fn_vVectorFromDwords(MTH3D_tdstVector *p_stVector, const unsigned long *a_ulDword)
+{
+    p_stVector->xX = fn_fFloatOf(a_ulDword[0]);
+    p_stVector->xY = fn_fFloatOf(a_ulDword[1]);
+    p_stVector->xZ = fn_fFloatOf(a_ulDword[2]);
+}
+
+void HIE_fn_vWideMatrixFromDwords(POS_tdstCompletePosition *_p_stMatrix, const unsigned long *_a_ulDword)
+{
+    _p_stMatrix->ulType = _a_ulDword[0];
+    fn_vVectorFromDwords(&_p_stMatrix->stTranslationVector, _a_ulDword + 1);
+    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrix.stCol_0, _a_ulDword + 4);
+    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrix.stCol_1, _a_ulDword + 7);
+    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrix.stCol_2, _a_ulDword + 10);
+    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrix.stCol_0, _a_ulDword + 13);
+    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrix.stCol_1, _a_ulDword + 16);
+    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrix.stCol_2, _a_ulDword + 19);
+}
+
+POS_tdstCompletePosition *fn_p_stLoadMatrix(SNA_tdxWideAddress _xMatrix)
+{
+    POS_tdstCompletePosition *p_stMatrix;
+    unsigned long a_ulDword[C_ulMatrixDwords];
+    unsigned long ulDword;
+
+    if (_xMatrix == 0)
+        return NULL;
+    p_stMatrix = (POS_tdstCompletePosition *)SNA_fn_p_vWideFind(_xMatrix, eWideKindMatrix);
+    if (p_stMatrix != NULL)
+        return p_stMatrix;
+    p_stMatrix = (POS_tdstCompletePosition *)SNA_fn_p_vWideAlloc(_xMatrix, sizeof(POS_tdstCompletePosition));
+    if (p_stMatrix == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xMatrix, eWideKindMatrix, p_stMatrix);
+    for (ulDword = 0; ulDword < C_ulMatrixDwords; ulDword++)
+        a_ulDword[ulDword] = SNA_fn_ulWideReadDword(_xMatrix + 4 * ulDword);
+    HIE_fn_vWideMatrixFromDwords(p_stMatrix, a_ulDword);
+    return p_stMatrix;
+}
+
+/* the next element of a child list: a fix object's super-object is linked into the level's
+   lists by the level's .gpt (GAM_fn_bWideFixLinks), the image holds the fix's old links */
+static SNA_tdxWideAddress fn_xNextBrother(SNA_tdxWideAddress xChild)
+{
+    SNA_tdxWideAddress xNext;
+
+    if (GAM_fn_bWideFixLinks(xChild, &xNext))
+        return xNext;
+    return SNA_fn_ulWideReadDword(xChild + C_ulSuperObjectNextBrother);
+}
+
+/* the linked object, by the super-object's type */
+static void *fn_p_vLoadLinkedObject(unsigned long ulType, SNA_tdxWideAddress xSlot)
+{
+    if (ulType == HIE_C_ulActor)
+        return fn_p_stLoadCharacter(SNA_fn_xWideReadPointer(xSlot));
+    /* sectors, (instantiated) physical objects, ...: deferred (later families) */
+    return NULL;
+}
+
+HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject)
+{
+    HIE_tdstSuperObject *hSuperObject;
+    HIE_tdstSuperObject *hChild;
+    SNA_tdxWideAddress xFather;
+    SNA_tdxWideAddress xChild;
+    SNA_tdxWideAddress xNext;
+    long lChild;
+
+    if (_xSuperObject == 0)
+        return NULL;
+    hSuperObject = (HIE_tdstSuperObject *)SNA_fn_p_vWideFind(_xSuperObject, eWideKindSuperObject);
+    if (hSuperObject != NULL)
+        return hSuperObject;
+
+    /* reached from outside the hierarchy: the father loads its children, this one among them */
+    xFather = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectFather);
+    if (xFather != 0 && SNA_fn_p_vWideFind(xFather, eWideKindSuperObject) == NULL)
+    {
+        fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFather));
+        hSuperObject = (HIE_tdstSuperObject *)SNA_fn_p_vWideFind(_xSuperObject, eWideKindSuperObject);
+        if (hSuperObject != NULL)
+            return hSuperObject;
+    }
+
+    hSuperObject = (HIE_tdstSuperObject *)SNA_fn_p_vWideAlloc(_xSuperObject, sizeof(HIE_tdstSuperObject));
+    if (hSuperObject == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xSuperObject, eWideKindSuperObject, hSuperObject);
+
+    hSuperObject->ulTypeOfLinkedObject = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectType);
+    hSuperObject->lNumberOfChildren = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectNumberOfChildren);
+    hSuperObject->lLastComputeFrame = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectLastComputeFrame);
+    hSuperObject->lDrawModeMask = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectDrawModeMask);
+    hSuperObject->ulFlags = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectFlags);
+    hSuperObject->fTransparenceLevel = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectTransparence);
+    hSuperObject->stSemiLookAtVector.x = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt);
+    hSuperObject->stSemiLookAtVector.y = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 4);
+    hSuperObject->stSemiLookAtVector.z = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 8);
+    /* bounding volume (sphere or box by the flags): deferred */
+
+    hSuperObject->p_stFather = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFather));
+    /* the linked object before the matrices: an actor's global matrix lies in its 3D data */
+    hSuperObject->hLinkedObject.p_Void =
+        fn_p_vLoadLinkedObject(hSuperObject->ulTypeOfLinkedObject, _xSuperObject + C_ulSuperObjectLinkedObject);
+    hSuperObject->hLocalMatrix = fn_p_stLoadMatrix(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectLocalMatrix));
+    hSuperObject->hGlobalMatrix = fn_p_stLoadMatrix(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectGlobalMatrix));
+
+    /* the children, then their links (every brother is built by then) */
+    xChild = SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFirstChild);
+    for (lChild = 0; xChild != 0 && lChild < C_lMaxChildren; lChild++)
+    {
+        fn_h_LoadSuperObject(xChild);
+        xChild = fn_xNextBrother(xChild);
+    }
+    xChild = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectFirstChild);
+    for (lChild = 0; xChild != 0 && lChild < C_lMaxChildren; lChild++)
+    {
+        hChild = (HIE_tdstSuperObject *)SNA_fn_p_vWideFind(xChild, eWideKindSuperObject);
+        /* a fix object's links: from the .gpt (GAM_fn_vWideLoadLevel) */
+        if (hChild != NULL && !GAM_fn_bWideFixLinks(xChild, &xNext))
+        {
+            hChild->p_stNextBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xChild + C_ulSuperObjectNextBrother));
+            hChild->p_stPrevBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xChild + C_ulSuperObjectPrevBrother));
+        }
+        xChild = fn_xNextBrother(xChild);
+    }
+    hSuperObject->p_stFirstChild = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFirstChild));
+    hSuperObject->p_stLastChild = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectLastChild));
+    /* a root of the hierarchy has no list; its brother fields as stored */
+    if (xFather == 0)
+    {
+        hSuperObject->p_stNextBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectNextBrother));
+        hSuperObject->p_stPrevBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectPrevBrother));
+    }
+    return hSuperObject;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the x86 check                                                                           */
+/*----------------------------------------------------------------------------------------*/
+
+void HIE_fn_vWideCheckSuperObject(void *_p_vNative, void *_p_vEngine)
+{
+    HIE_tdstSuperObject *p_stN = (HIE_tdstSuperObject *)_p_vNative;
+    HIE_tdstSuperObject *p_stE = (HIE_tdstSuperObject *)_p_vEngine;
+
+    GAM_M_vWideCheckValue(p_stN, p_stE, ulTypeOfLinkedObject);
+    if (p_stN->ulTypeOfLinkedObject == HIE_C_ulActor)
+        GAM_M_vWideCheckPointer(p_stN, p_stE, hLinkedObject.p_Void, eWideKindCharacter);
+    else
+        GAM_M_vWideCheckDeferred(p_stE, hLinkedObject.p_Void);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stFirstChild, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stLastChild, eWideKindSuperObject);
+    GAM_M_vWideCheckValue(p_stN, p_stE, lNumberOfChildren);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stNextBrother, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stPrevBrother, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stFather, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hLocalMatrix, eWideKindMatrix);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hGlobalMatrix, eWideKindMatrix);
+    GAM_M_vWideCheckValue(p_stN, p_stE, lLastComputeFrame);
+    GAM_M_vWideCheckValue(p_stN, p_stE, lDrawModeMask);
+    GAM_M_vWideCheckValue(p_stN, p_stE, ulFlags);
+    GAM_M_vWideCheckDeferred(p_stE, hBoundingVolume);
+    GAM_M_vWideCheckValue(p_stN, p_stE, fTransparenceLevel);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stSemiLookAtVector);
+}
+
+void HIE_fn_vWideCheckMatrix(void *_p_vNative, void *_p_vEngine)
+{
+    POS_tdstCompletePosition *p_stN = (POS_tdstCompletePosition *)_p_vNative;
+    POS_tdstCompletePosition *p_stE = (POS_tdstCompletePosition *)_p_vEngine;
+
+    GAM_M_vWideCheckValue(p_stN, p_stE, ulType);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stTranslationVector);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stRotationMatrix);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stTransformMatrix);
+}
+
+#endif /* RAYMAN2_WIDE_LEVELS */

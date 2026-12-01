@@ -15,6 +15,8 @@
   previous level set (the fix image does not hold it).
   On x86 the engine has read the same streams before (the check compares the two); the
   stream must end where the file ends, with every slot of its table met.
+  The level's objects are then built from the roots by the per-module loaders
+  (GAM_fn_vWideLoadLevel), and on x86 checked against the engine's (GAM_fn_vWideCheck).
  =======================================================================================
  */
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -24,6 +26,8 @@
 #include <string.h>
 
 #include "GAM/GAM_types.h"
+#include "GAM/PlayAnim.h"
+#include "HIE/HIE_types.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* the engine's fix objects: the persos the fix keeps from level to level (GAM/Initeng.c) */
@@ -58,6 +62,60 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ulPerso3dData             0x00
 #define C_ul3dDataMatrix            0x18
 #define C_ulTextFontField           0x14
+
+/* What the level's .gpt patches into a fix object that has a super-object in the level
+   (GAM/Initeng.c): the super-object's matrix in the perso's 3D data, its flags, brothers,
+   father and transparence. */
+typedef struct tdstFixPatch_
+{
+    SNA_tdxWideAddress xCharacter;
+    SNA_tdxWideAddress xEntry;              /* the super-object in the level, 0 for none */
+    unsigned long      a_ulMatrix[C_ulSizeofMatrix / 4];
+    unsigned long      ulFlags;
+    unsigned long      ulTransparence;
+    SNA_tdxWideAddress xNextBrother;
+    SNA_tdxWideAddress xPrevBrother;
+    SNA_tdxWideAddress xFather;
+} tdstFixPatch;
+
+#define C_ulMaxFixObjects           21      /* GAM_pc_g_a_ulFixObject */
+#define C_ulMiscFlagFirstLevel      0xF7    /* the engine clears bit 3 at the first level */
+#define C_lMaxDifferences           32
+
+static tdstFixPatch gs_a_stFixPatch[C_ulMaxFixObjects];
+static unsigned long gs_ulNbFixPatches;
+static unsigned char gs_bFirstLevelDone;
+
+/* the check: per kind */
+typedef struct tdstCheckCount_
+{
+    unsigned long ulBuilt;
+    unsigned long ulChecked;
+    unsigned long ulSkipped;        /* fix objects after the first level (changed by play), or not in an image */
+    unsigned long ulFields;
+    unsigned long ulDifferences;
+    unsigned long ulDeferred;       /* deferred fields the engine has set */
+} tdstCheckCount;
+
+typedef void (*tdfn_vWideCheck)(void *_p_vNative, void *_p_vEngine);
+
+static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
+{
+    NULL, HIE_fn_vWideCheckSuperObject, HIE_fn_vWideCheckMatrix, GAM_fn_vWideCheckCharacter,
+    GAM_fn_vWideCheckStandardGame, GAM_fn_vWideCheck3dData, GAM_fn_vWideCheckBrain, AI_fn_vWideCheckMind
+};
+static const char *gs_a_szKind[eWideKindNbKinds] =
+{
+    "none", "superobject", "matrix", "character", "stdgame", "3ddata", "brain", "mind"
+};
+
+static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
+static unsigned char gs_bCheckFix;
+static unsigned long gs_ulCheckKind;
+static SNA_tdxWideAddress gs_xCheckAddress;
+static char gs_a_szDifference[C_lMaxDifferences][160];
+static char gs_szPointerDetail[128];     /* the targets of the last pointer compared */
+static long gs_lNbDifferences;
 
 static GAM_tdstWideRoot *gs_d_stRoot;
 static unsigned long gs_ulNbRoots;
@@ -157,6 +215,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     unsigned long ulValue;
     SNA_tdxWideAddress xEntry, xLinked;
     tdstEngineObject *p_stFixObject;
+    tdstFixPatch *p_stPatch;
     unsigned char a_ucStacks[C_ulNbStacks * 16];
 
     /* the level's roots follow the fix's */
@@ -167,9 +226,15 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
 
     /* the fix objects, patched with their super-object in this level */
     ulNbFixObjects = SNA_fn_ulWideGptLong(NULL);
+    gs_ulNbFixPatches = 0;
     for (ulObject = 0; ulObject < ulNbFixObjects; ulObject++)
     {
-        fn_ulLong(eWideRootFixObject, ulObject);
+        p_stPatch = ulObject < C_ulMaxFixObjects ? &gs_a_stFixPatch[gs_ulNbFixPatches++] : NULL;
+        if (p_stPatch != NULL)
+            memset(p_stPatch, 0, sizeof(tdstFixPatch));
+        xEntry = (SNA_tdxWideAddress)fn_ulLong(eWideRootFixObject, ulObject);
+        if (p_stPatch != NULL)
+            p_stPatch->xCharacter = xEntry;
         /* The engine tests the perso's super-object before it sets this level's. On x86 the
            engine has read the stream already: it set a super-object only where there was one,
            so the test gives the same answer after. */
@@ -182,12 +247,15 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
             xLinked = SNA_fn_xWideReadPointer(xEntry + C_ulSuperObjectLinked);
         SNA_fn_xWideReadPointer(xLinked + C_ulPerso3dData);
         SNA_fn_xWideReadPointer(xLinked + C_ulPersoStandardGame);
-        fn_vBlock(eWideRootFixObjectMatrix, ulObject * 0x100, C_ulSizeofMatrix, NULL);
-        fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 0xC);
-        fn_vBlock(eWideRootFixObjectLink, ulObject * 0x100 + 0xE, 4, NULL);
-        fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 5);
-        fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 6);
-        fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 7);
+        if (p_stPatch == NULL)
+            p_stPatch = &gs_a_stFixPatch[0];    /* more fix objects than the engine's table: not kept */
+        p_stPatch->xEntry = xEntry;
+        fn_vBlock(eWideRootFixObjectMatrix, ulObject * 0x100, C_ulSizeofMatrix, p_stPatch->a_ulMatrix);
+        p_stPatch->ulFlags = fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 0xC);
+        fn_vBlock(eWideRootFixObjectLink, ulObject * 0x100 + 0xE, 4, &p_stPatch->ulTransparence);
+        p_stPatch->xNextBrother = fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 5);
+        p_stPatch->xPrevBrother = fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 6);
+        p_stPatch->xFather = fn_ulLong(eWideRootFixObjectLink, ulObject * 0x100 + 7);
     }
 
     fn_ulLong(eWideRootActualWorld, 0);
@@ -235,7 +303,189 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     SNA_fn_ulWideReadDword(SNA_fn_xWideReadPointer((SNA_tdxWideAddress)ulValue + C_ulTextFontField));
     fn_ulLong(eWideRootMapMusic, 0);
     fn_ulLong(eWideRootMapMusic, 1);
-    return (unsigned char)(SNA_fn_bWideCloseGpt() && !gs_bNoMemory);
+    if (!SNA_fn_bWideCloseGpt() || gs_bNoMemory)
+        return 0;
+    GAM_fn_vWideLoadLevel();
+    GAM_fn_vWideCheck();
+    return 1;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the level's objects                                                                     */
+/*----------------------------------------------------------------------------------------*/
+
+static float fn_fFloatOf(unsigned long ulBits)
+{
+    unsigned int uiBits = (unsigned int)ulBits;
+    float fValue;
+
+    memcpy(&fValue, &uiBits, sizeof(fValue));
+    return fValue;
+}
+
+unsigned char GAM_fn_bWideFixLinks(SNA_tdxWideAddress _xSuperObject, SNA_tdxWideAddress *_p_xNextBrother)
+{
+    unsigned long ulPatch;
+
+    for (ulPatch = 0; _xSuperObject != 0 && ulPatch < gs_ulNbFixPatches; ulPatch++)
+    {
+        if (gs_a_stFixPatch[ulPatch].xEntry == _xSuperObject)
+        {
+            *_p_xNextBrother = gs_a_stFixPatch[ulPatch].xNextBrother;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void GAM_fn_vWideLoadLevel(void)
+{
+    unsigned long ulRoot;
+    unsigned long ulPatch;
+    tdstFixPatch *p_stPatch;
+    HIE_tdstSuperObject *hEntry;
+    tdstEngineObject *p_stCharacter;
+
+    /* the fix objects, then the hierarchy from the level's roots */
+    for (ulPatch = 0; ulPatch < gs_ulNbFixPatches; ulPatch++)
+        fn_p_stLoadCharacter(gs_a_stFixPatch[ulPatch].xCharacter);
+    for (ulRoot = gs_ulNbFixRoots; ulRoot < gs_ulNbRoots; ulRoot++)
+    {
+        switch (gs_d_stRoot[ulRoot].ulKind)
+        {
+        case eWideRootActualWorld:
+        case eWideRootDynamicWorld:
+        case eWideRootInactiveDynamicWorld:
+        case eWideRootFatherSector:
+        case eWideRootMainCharacter:
+            fn_h_LoadSuperObject(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        default:
+            break;
+        }
+    }
+
+    /* the .gpt's patches, as the engine applies them (GAM/Initeng.c), last: the hierarchy's
+       child lists would set the brothers again */
+    gs_bCheckFix = (unsigned char)!gs_bFirstLevelDone;
+    for (ulPatch = 0; ulPatch < gs_ulNbFixPatches; ulPatch++)
+    {
+        p_stPatch = &gs_a_stFixPatch[ulPatch];
+        if (p_stPatch->xEntry == 0)
+            continue;
+        hEntry = fn_h_LoadSuperObject(p_stPatch->xEntry);
+        if (hEntry == NULL || hEntry->ulTypeOfLinkedObject != HIE_C_ulActor)
+            continue;
+        p_stCharacter = (tdstEngineObject *)hEntry->hLinkedObject.p_Void;
+        if (p_stCharacter == NULL || p_stCharacter->h_StandardGame == NULL || p_stCharacter->h_3dData == NULL)
+            continue;
+        fn_vStandardGameSetSuperObject(p_stCharacter->h_StandardGame, hEntry);
+        HIE_fn_vWideMatrixFromDwords(&((tdst3dData *)p_stCharacter->h_3dData)->stGLIObjectMatrix, p_stPatch->a_ulMatrix);
+        hEntry->ulFlags = p_stPatch->ulFlags;
+        hEntry->p_stNextBrother = fn_h_LoadSuperObject(p_stPatch->xNextBrother);
+        hEntry->p_stPrevBrother = fn_h_LoadSuperObject(p_stPatch->xPrevBrother);
+        hEntry->p_stFather = fn_h_LoadSuperObject(p_stPatch->xFather);
+        hEntry->fTransparenceLevel = fn_fFloatOf(p_stPatch->ulTransparence);
+        if (!gs_bFirstLevelDone)
+            p_stCharacter->h_StandardGame->ucMiscFlags &= C_ulMiscFlagFirstLevel;
+        /* the dynamics' init of the later levels (fn_vDynamInit): with the dynamics' loader */
+    }
+    gs_bFirstLevelDone = 1;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the x86 check                                                                           */
+/*----------------------------------------------------------------------------------------*/
+
+void GAM_fn_vWideCheckField(unsigned char _bSame, const char *_szField)
+{
+    gs_a_stCheck[gs_ulCheckKind].ulFields++;
+    if (_bSame)
+    {
+        gs_szPointerDetail[0] = 0;
+        return;
+    }
+    gs_a_stCheck[gs_ulCheckKind].ulDifferences++;
+    if (gs_lNbDifferences < C_lMaxDifferences)
+    {
+        sprintf(gs_a_szDifference[gs_lNbDifferences], "%s %08lx %s%s%s", gs_a_szKind[gs_ulCheckKind],
+                gs_xCheckAddress, _szField, SNA_fn_bWideIsFix(gs_xCheckAddress) ? " (fix)" : "",
+                gs_szPointerDetail);
+        gs_lNbDifferences++;
+    }
+    gs_szPointerDetail[0] = 0;
+}
+
+unsigned char GAM_fn_bWideSamePointer(void *_p_vNative, void *_p_vEngine, unsigned long _ulKind)
+{
+    SNA_tdxWideAddress xTarget;
+    SNA_tdxWideAddress xNative = 0;
+    SNA_tdxWideAddress xAddress;
+    unsigned long ulCursor = 0;
+    unsigned long ulKind;
+    void *p_vFound;
+
+    xTarget = _p_vEngine == NULL ? 0 : SNA_fn_xWideSource(_p_vEngine);
+    if (_p_vEngine == NULL ? _p_vNative == NULL
+        : xTarget != 0 && _p_vNative != NULL && SNA_fn_p_vWideFind(xTarget, _ulKind) == _p_vNative)
+        return 1;
+    /* a difference: the engine's target (its source address, or the pointer when it is in no
+       image) and the source address of the native target */
+    while (_p_vNative != NULL && SNA_fn_bWideNextMemo(&ulCursor, &xAddress, &ulKind, &p_vFound))
+    {
+        if (p_vFound == _p_vNative)
+        {
+            xNative = xAddress;
+            break;
+        }
+    }
+    sprintf(gs_szPointerDetail, " engine %08lx%s native %08lx", xTarget ? xTarget : (unsigned long)(size_t)_p_vEngine,
+            xTarget || _p_vEngine == NULL ? "" : " (no image)", xNative);
+    /* what the memo knows at the engine's target and 0x18 before it (a 3D data's matrix) */
+    for (ulCursor = 0; xTarget != 0 && SNA_fn_bWideNextMemo(&ulCursor, &xAddress, &ulKind, &p_vFound);)
+    {
+        if ((xAddress == xTarget || xAddress + 0x18 == xTarget) && strlen(gs_szPointerDetail) < sizeof(gs_szPointerDetail) - 24)
+            sprintf(gs_szPointerDetail + strlen(gs_szPointerDetail), " %s%s", xAddress == xTarget ? "" : "-18:",
+                    ulKind < eWideKindNbKinds ? gs_a_szKind[ulKind] : "?");
+    }
+    return 0;
+}
+
+void GAM_fn_vWideCheckDeferred(void *_p_vEngine, const char *_szField)
+{
+    (void)_szField;
+    if (_p_vEngine != NULL)
+        gs_a_stCheck[gs_ulCheckKind].ulDeferred++;
+}
+
+void GAM_fn_vWideCheck(void)
+{
+    unsigned long ulCursor = 0;
+    SNA_tdxWideAddress xAddress;
+    unsigned long ulKind;
+    void *p_vNative;
+    void *p_vEngine;
+
+    memset(gs_a_stCheck, 0, sizeof(gs_a_stCheck));
+    gs_lNbDifferences = 0;
+    while (SNA_fn_bWideNextMemo(&ulCursor, &xAddress, &ulKind, &p_vNative))
+    {
+        if (ulKind >= eWideKindNbKinds)
+            continue;
+        gs_a_stCheck[ulKind].ulBuilt++;
+        if (!GAM_M_bWideRetailLayout())
+            continue;
+        p_vEngine = SNA_fn_p_vWideEngine(xAddress);
+        if (p_vEngine == NULL || (SNA_fn_bWideIsFix(xAddress) && !gs_bCheckFix))
+        {
+            gs_a_stCheck[ulKind].ulSkipped++;
+            continue;
+        }
+        gs_ulCheckKind = ulKind;
+        gs_xCheckAddress = xAddress;
+        gs_a_stCheck[ulKind].ulChecked++;
+        gs_a_fn_vCheck[ulKind](p_vNative, p_vEngine);
+    }
 }
 
 unsigned long GAM_fn_ulWideRoots(GAM_tdstWideRoot **_pp_stFirst)
@@ -276,6 +526,13 @@ void GAM_fn_vWideReport(const char *_szLevel)
     for (ulRoot = 1; ulRoot < eWideRootNbKinds; ulRoot++)
         fprintf(p_stFile, " %lu", a_ulRoots[ulRoot]);
     fprintf(p_stFile, "\n");
+    for (ulRoot = 1; ulRoot < eWideKindNbKinds; ulRoot++)
+        fprintf(p_stFile, "kind %s built %lu checked %lu skipped %lu fields %lu differences %lu deferred %lu\n",
+                gs_a_szKind[ulRoot], gs_a_stCheck[ulRoot].ulBuilt, gs_a_stCheck[ulRoot].ulChecked,
+                gs_a_stCheck[ulRoot].ulSkipped, gs_a_stCheck[ulRoot].ulFields,
+                gs_a_stCheck[ulRoot].ulDifferences, gs_a_stCheck[ulRoot].ulDeferred);
+    for (lBlock = 0; lBlock < gs_lNbDifferences; lBlock++)
+        fprintf(p_stFile, "difference %s\n", gs_a_szDifference[lBlock]);
     fclose(p_stFile);
 }
 

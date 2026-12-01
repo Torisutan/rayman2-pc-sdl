@@ -79,6 +79,86 @@ extern unsigned long GAM_fn_ulWideRoots(GAM_tdstWideRoot **_pp_stFirst);
    R2_WIDE_REPORT (nothing when it is unset) */
 extern void GAM_fn_vWideReport(const char *_szLevel);
 
+/*----------------------------------------------------------------------------------------*/
+/* The per-module loaders (the original engine's console loaders: fn_h_LoadSuperObject,      */
+/* fn_p_stLoadCharacter, ...): each builds the native object from a source address, once     */
+/* (memo by address and kind), fills it field by field and loads what it points to through   */
+/* the loader of that kind. A pointer field whose kind has no loader yet stays NULL           */
+/* ("deferred"; the check counts it, the coverage report shows its slot unreached).          */
+/*----------------------------------------------------------------------------------------*/
+
+/* the memo's kinds */
+typedef enum GAM_tdeWideKind_
+{
+    eWideKindNone = 0,
+    eWideKindSuperObject,       /* HIE_tdstSuperObject */
+    eWideKindMatrix,            /* POS_tdstCompletePosition */
+    eWideKindCharacter,         /* tdstEngineObject (the perso) */
+    eWideKindStandardGame,      /* tdstStandardGame */
+    eWideKind3dData,            /* tdst3dData */
+    eWideKindBrain,             /* AI_tdstBrain */
+    eWideKindMind,              /* AI_tdstMind */
+    eWideKindNbKinds
+} GAM_tdeWideKind;
+
+struct HIE_tdstSuperObject;
+struct POS_tdstCompletePosition_;
+struct tdstEngineObject_;
+struct tdstStandardGame_;
+struct tdst3dData_;
+struct AI_tdstBrain_;
+struct AI_tdstMind_;
+
+/* HIE/Specif/WideHie.c (the original's SPO/Specif/HieLoad.c) */
+extern struct HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject);
+extern struct POS_tdstCompletePosition_ *fn_p_stLoadMatrix(SNA_tdxWideAddress _xMatrix);
+/* a matrix from its 0x58 retail bytes, given as 22 dwords */
+extern void HIE_fn_vWideMatrixFromDwords(struct POS_tdstCompletePosition_ *_p_stMatrix, const unsigned long *_a_ulDword);
+/* GAM/Specif/WideLvl.c (the original's GAM/Specif/LoadLvl.c) */
+extern struct tdstEngineObject_ *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter);
+extern struct tdst3dData_ *fn_h_Load3DData(SNA_tdxWideAddress _x3dData);
+extern struct AI_tdstBrain_ *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain);
+/* GAM/Specif/WideStdG.c (the original's GAM/Specif/u_LdStdG.c) */
+extern struct tdstStandardGame_ *fn_h_LoadStandardGame(SNA_tdxWideAddress _xStandardGame);
+/* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind */
+extern struct AI_tdstMind_ *fn_p_stLoadBrain(SNA_tdxWideAddress _xMind);
+
+/* The level's objects from its roots (GAM/Specif/WideLoad.c, after GAM_fn_bWideLoadLevelRoots):
+   the fix objects patched as the engine's .gpt read patches them, the worlds, the main
+   character. */
+extern void GAM_fn_vWideLoadLevel(void);
+/* 1 for a fix object's super-object whose links this level's .gpt sets (it lies in the fix
+   image, its brothers in the level's lists); *_p_xNextBrother: its next brother */
+extern unsigned char GAM_fn_bWideFixLinks(SNA_tdxWideAddress _xSuperObject, SNA_tdxWideAddress *_p_xNextBrother);
+
+/*----------------------------------------------------------------------------------------*/
+/* The x86 check: every native object against the engine's relocated one, field by field;    */
+/* pointers through the memo (the native target is the object built from the source address  */
+/* of the engine's target). Runs where the native layout is the retail one.                   */
+/*----------------------------------------------------------------------------------------*/
+#define GAM_M_bWideRetailLayout()   (sizeof(void *) == 4 && sizeof(long) == 4)
+
+extern void GAM_fn_vWideCheck(void);
+extern void GAM_fn_vWideCheckField(unsigned char _bSame, const char *_szField);
+extern unsigned char GAM_fn_bWideSamePointer(void *_p_vNative, void *_p_vEngine, unsigned long _ulKind);
+extern void GAM_fn_vWideCheckDeferred(void *_p_vEngine, const char *_szField);
+
+#define GAM_M_vWideCheckValue(_p_N, _p_E, _Field) \
+    GAM_fn_vWideCheckField((unsigned char)(memcmp(&(_p_N)->_Field, &(_p_E)->_Field, sizeof((_p_N)->_Field)) == 0), #_Field)
+#define GAM_M_vWideCheckPointer(_p_N, _p_E, _Field, _eKind) \
+    GAM_fn_vWideCheckField(GAM_fn_bWideSamePointer((void *)(_p_N)->_Field, (void *)(_p_E)->_Field, (unsigned long)(_eKind)), #_Field)
+#define GAM_M_vWideCheckDeferred(_p_E, _Field) \
+    GAM_fn_vWideCheckDeferred((void *)(_p_E)->_Field, #_Field)
+
+/* the check of one kind: native object, engine object */
+extern void HIE_fn_vWideCheckSuperObject(void *_p_vNative, void *_p_vEngine);
+extern void HIE_fn_vWideCheckMatrix(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckCharacter(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckBrain(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckStandardGame(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckMind(void *_p_vNative, void *_p_vEngine);
+
 #endif /* RAYMAN2_WIDE_LEVELS */
 
 #endif /* __WIDELOAD_H__ */

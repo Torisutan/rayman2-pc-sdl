@@ -15,6 +15,10 @@
   so the coverage check counts the slots no loader reached yet.
   The .gpt streams are read the same way: the engine reads them in its own order, a dword at a
   time, and a dword is a pointer when it equals the next value of the stream's table.
+  A file names the base it was written for of every block, its own and the fix's; the engine
+  moves a pointer by the delta of its target block from the last file's header (a level may
+  have been written with the fix's blocks elsewhere). Here such a pointer is moved to the
+  address of the image kept (gs_a_a_lAlias).
   Memory: the C runtime's heap, from one load of a block to the next (the fix's for the run).
  =======================================================================================
  */
@@ -27,12 +31,19 @@
 #include "MMG/SNA_pc.h"
 #include "MMG/SNA_reloc.h"
 #include "MMG/SNA_wide.h"
+#include "MMG/MMG_globals.h"
+
+extern void __cdecl Mmg_fn_vGiveInformationBlock(unsigned char ucModuleId, unsigned char ucBlockId,
+                                                 tdstBlockInfo *p_stMyBlockInfo);
 
 /* the module whose slots relocate to NULL (SNA_reloc.c, SNA_g_ucRelocNull) */
 extern unsigned char g_ucGliModuleId;
 
 #define C_lMaxBlocks        16      /* fix 5, level 3 */
 #define C_ucNoTarget        0xFF    /* a slot the engine leaves as it is (SNA_pc_vLoadAndRelocate) */
+#define C_lNbBlockIds       (0x100 * 10)    /* module * 10 + block, as SNA_C_pRelocDelta */
+#define C_lAliasFix         0
+#define C_lAliasLevel       1
 
 /* A slot of a block: its address and its target's block */
 typedef struct tdstSlot_
@@ -54,6 +65,9 @@ typedef struct tdstBlock_
     unsigned char *d_ucReached;     /* a bit per slot */
     unsigned long  ulNotSlot;
     unsigned long  ulWrongTarget;
+    unsigned char  bFix;            /* loaded with the fix's key */
+    unsigned char *p_ucEngine;      /* where SNA_pc_vLoadAndRelocate put the block */
+    void          *p_vNatives;      /* the native objects built from it: a list of allocations */
 } tdstBlock;
 
 typedef struct tdstMemo_
@@ -65,6 +79,10 @@ typedef struct tdstMemo_
 
 static tdstBlock gs_a_stBlock[C_lMaxBlocks];
 static long gs_lNbBlocks;
+
+/* per file (the fix's, the level's): for a target block, the image's base minus the base the
+   file was written for */
+static long gs_a_a_lAlias[2][C_lNbBlockIds];
 
 static tdstMemo *gs_d_stMemo;       /* open addressing */
 static unsigned long gs_ulMemoSize; /* a power of 2 */
@@ -81,6 +99,7 @@ static unsigned long gs_ulGptSlots;
 static unsigned long gs_ulGptReached;
 static unsigned long gs_ulGptStreams;
 static unsigned long gs_ulGptBad;
+static unsigned char gs_bGptFix;
 
 static unsigned long fn_ulGet32(const unsigned char *p_ucData)
 {
@@ -112,8 +131,38 @@ static tdstBlock *fn_p_stBlockOf(SNA_tdxWideAddress xAddress)
     return NULL;
 }
 
+static tdstBlock *fn_p_stFindBlock(unsigned char ucModule, unsigned char ucBlock)
+{
+    long lBlock;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks; lBlock++)
+    {
+        if (gs_a_stBlock[lBlock].ucModule == ucModule && gs_a_stBlock[lBlock].ucBlock == ucBlock)
+            return &gs_a_stBlock[lBlock];
+    }
+    return NULL;
+}
+
+/* a pointer value as the engine relocates it: moved by its target block's alias */
+static unsigned long fn_ulAliased(unsigned long ulValue, unsigned char ucModule, unsigned char ucBlock,
+                                  unsigned char bFix)
+{
+    if (ulValue == 0 || ucModule == C_ucNoTarget)
+        return ulValue;
+    return (ulValue + (unsigned long)gs_a_a_lAlias[bFix ? C_lAliasFix : C_lAliasLevel][ucModule * 10 + ucBlock])
+           & 0xFFFFFFFFUL;
+}
+
 static void fn_vFreeBlock(tdstBlock *p_stBlock)
 {
+    void *p_vNext;
+
+    while (p_stBlock->p_vNatives != NULL)
+    {
+        p_vNext = *(void **)p_stBlock->p_vNatives;
+        free(p_stBlock->p_vNatives);
+        p_stBlock->p_vNatives = p_vNext;
+    }
     free(p_stBlock->d_ucData);
     free(p_stBlock->d_stSlot);
     free(p_stBlock->d_ucReached);
@@ -208,8 +257,13 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile)
     unsigned long ulBase, ulFirstFree, ulUnused, ulMaxPos, ulSize;
     unsigned char ucModule, ucBlock, ucThird;
     unsigned char bOk = 1;
+    unsigned char bFix = (unsigned char)(SNA_g_ucNextRelocationTableToLoad == 0xFF);
+    tdstBlockInfo stInfo;
+    long *a_lAlias = gs_a_a_lAlias[bFix ? C_lAliasFix : C_lAliasLevel];
+    tdstBlock *p_stKept;
 
     SNA_pc_vInitLoadLists();
+    memset(a_lAlias, 0, sizeof(gs_a_a_lAlias[0]));
     memset(&stStream, 0, sizeof(stStream));
     if (!SNA_pc_bOpenFile(_szFile, 2, 3, &stStream))
         return 0;
@@ -227,6 +281,10 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile)
             SNA_fn_ulFRead(&ulBase, 4, 1, &stStream);
             if (ulBase == 0xFFFFFFFFUL)
                 continue;
+            /* a block of another file kept (the fix's, for a level): its alias */
+            p_stKept = fn_p_stFindBlock(ucModule, ucBlock);
+            if (p_stKept != NULL && p_stKept->bFix != bFix)
+                a_lAlias[ucModule * 10 + ucBlock] = (long)(p_stKept->ulBase - ulBase);
             SNA_fn_ulFRead(&ulFirstFree, 4, 1, &stStream);
             SNA_fn_ulFRead(&ulUnused, 4, 1, &stStream);
             SNA_fn_ulFRead(&ulMaxPos, 4, 1, &stStream);
@@ -247,6 +305,9 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile)
             }
             p_stBlock->ulBase = ulBase;
             p_stBlock->ulSize = ulSize;
+            p_stBlock->bFix = bFix;
+            Mmg_fn_vGiveInformationBlock(ucModule, ucBlock, &stInfo);
+            p_stBlock->p_ucEngine = (unsigned char *)stInfo.p_cBeginBlock;
             p_stBlock->d_ucData = (unsigned char *)malloc(ulSize + 4);
             if (p_stBlock->d_ucData == NULL || !fn_bTakeSlots(p_stBlock, p_stTable))
             {
@@ -283,6 +344,83 @@ long SNA_fn_lWideReadLong(SNA_tdxWideAddress _xAddress)
     return (ulValue & 0x80000000UL) ? -(long)(0xFFFFFFFFUL - ulValue) - 1 : (long)ulValue;
 }
 
+unsigned short SNA_fn_uwWideReadWord(SNA_tdxWideAddress _xAddress)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xAddress);
+    unsigned char *p_ucData;
+
+    if (p_stBlock == NULL || _xAddress - p_stBlock->ulBase + 2 > p_stBlock->ulSize)
+        return 0;
+    p_ucData = p_stBlock->d_ucData + (_xAddress - p_stBlock->ulBase);
+    return (unsigned short)(p_ucData[0] | (p_ucData[1] << 8));
+}
+
+unsigned char SNA_fn_ucWideReadByte(SNA_tdxWideAddress _xAddress)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xAddress);
+
+    if (p_stBlock == NULL)
+        return 0;
+    return p_stBlock->d_ucData[_xAddress - p_stBlock->ulBase];
+}
+
+float SNA_fn_fWideReadFloat(SNA_tdxWideAddress _xAddress)
+{
+    unsigned int uiBits = (unsigned int)SNA_fn_ulWideReadDword(_xAddress);  /* 32 bits on every target */
+    float fValue;
+
+    memcpy(&fValue, &uiBits, sizeof(fValue));
+    return fValue;
+}
+
+unsigned char SNA_fn_bWideIsFix(SNA_tdxWideAddress _xAddress)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xAddress);
+
+    return (unsigned char)(p_stBlock != NULL && p_stBlock->bFix);
+}
+
+void *SNA_fn_p_vWideAlloc(SNA_tdxWideAddress _xSource, unsigned long _ulSize)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xSource);
+    void **p_pvAlloc;
+
+    if (p_stBlock == NULL)
+        return NULL;
+    /* the list link first, the object after it at the C runtime's alignment */
+    p_pvAlloc = (void **)calloc(1, sizeof(double) * 2 + _ulSize);
+    if (p_pvAlloc == NULL)
+        return NULL;
+    *p_pvAlloc = p_stBlock->p_vNatives;
+    p_stBlock->p_vNatives = p_pvAlloc;
+    return (unsigned char *)p_pvAlloc + sizeof(double) * 2;
+}
+
+void *SNA_fn_p_vWideEngine(SNA_tdxWideAddress _xAddress)
+{
+    tdstBlock *p_stBlock = fn_p_stBlockOf(_xAddress);
+
+    if (p_stBlock == NULL || p_stBlock->p_ucEngine == NULL)
+        return NULL;
+    return p_stBlock->p_ucEngine + (_xAddress - p_stBlock->ulBase);
+}
+
+SNA_tdxWideAddress SNA_fn_xWideSource(void *_p_vEngine)
+{
+    long lBlock;
+    tdstBlock *p_stBlock;
+    unsigned char *p_ucEngine = (unsigned char *)_p_vEngine;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks; lBlock++)
+    {
+        p_stBlock = &gs_a_stBlock[lBlock];
+        if (p_stBlock->p_ucEngine != NULL && p_ucEngine >= p_stBlock->p_ucEngine
+            && (unsigned long)(p_ucEngine - p_stBlock->p_ucEngine) < p_stBlock->ulSize)
+            return p_stBlock->ulBase + (unsigned long)(p_ucEngine - p_stBlock->p_ucEngine);
+    }
+    return 0;
+}
+
 SNA_tdxWideAddress SNA_fn_xWideReadPointer(SNA_tdxWideAddress _xSlot)
 {
     tdstBlock *p_stBlock = fn_p_stBlockOf(_xSlot);
@@ -311,6 +449,7 @@ SNA_tdxWideAddress SNA_fn_xWideReadPointer(SNA_tdxWideAddress _xSlot)
         return 0;
     }
     p_stSlot = &p_stBlock->d_stSlot[ulLow];
+    ulValue = fn_ulAliased(ulValue, p_stSlot->ucModule, p_stSlot->ucBlock, p_stBlock->bFix);
     if (!((p_stBlock->d_ucReached[ulLow >> 3] >> (ulLow & 7)) & 1))
     {
         p_stBlock->d_ucReached[ulLow >> 3] |= (unsigned char)(1 << (ulLow & 7));
@@ -335,6 +474,7 @@ unsigned char SNA_fn_bWideOpenGpt(char *_szFile)
     unsigned long ulRead = 0;
 
     SNA_pc_vInitLoadLists();
+    gs_bGptFix = (unsigned char)(SNA_g_ucNextRelocationTableToLoad == 0xFF);
     free(gs_d_ucGpt);
     gs_d_ucGpt = NULL;
     gs_ulGptSize = gs_ulGptPos = 0;
@@ -382,6 +522,7 @@ unsigned long SNA_fn_ulWideGptLong(unsigned char *_p_bPointer)
     /* as SNA_pc_ulReadAndRelocateLong: the next slot of the table, when its value is this one */
     if (gs_p_stGptCursor < gs_p_stGptEnd && ulValue == gs_p_stGptCursor->ulValue)
     {
+        ulValue = fn_ulAliased(ulValue, gs_p_stGptCursor->ucModule, gs_p_stGptCursor->ucBlock, gs_bGptFix);
         bPointer = 1;
         gs_p_stGptCursor++;
         gs_ulGptReached++;
@@ -492,6 +633,25 @@ unsigned char SNA_fn_bWideRemember(SNA_tdxWideAddress _xAddress, unsigned long _
     gs_d_stMemo[ulSlot].p_vNative = _p_vNative;
     gs_ulMemoCount++;
     return 1;
+}
+
+unsigned char SNA_fn_bWideNextMemo(unsigned long *_p_ulCursor, SNA_tdxWideAddress *_p_xAddress,
+                                   unsigned long *_p_ulKind, void **_pp_vNative)
+{
+    unsigned long ulSlot;
+
+    for (ulSlot = *_p_ulCursor; ulSlot < gs_ulMemoSize; ulSlot++)
+    {
+        if (gs_d_stMemo[ulSlot].ulKind == 0)
+            continue;
+        *_p_xAddress = gs_d_stMemo[ulSlot].xAddress;
+        *_p_ulKind = gs_d_stMemo[ulSlot].ulKind;
+        *_pp_vNative = gs_d_stMemo[ulSlot].p_vNative;
+        *_p_ulCursor = ulSlot + 1;
+        return 1;
+    }
+    *_p_ulCursor = ulSlot;
+    return 0;
 }
 
 /*----------------------------------------------------------------------------------------*/

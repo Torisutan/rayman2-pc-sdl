@@ -44,11 +44,24 @@ typedef struct SNA_tdstWideCount_
 extern unsigned char SNA_fn_bWideLoadFile(char *_szFile);
 
 /* The image readers. A dword, a long (4 bytes, sign-extended to the native long), and a
-   pointer slot: its target's source address, 0 for a null slot; the slot is marked reached.
-   Addresses outside every image read 0. */
+   pointer slot: its target's source address (in the image kept: moved as the engine moves it,
+   when the file was written with its target block elsewhere), 0 for a null slot; the slot is
+   marked reached.
+   Addresses outside every image read 0. The images are little-endian; the readers put the
+   bytes together, so they read the same on any target. */
 extern unsigned long      SNA_fn_ulWideReadDword(SNA_tdxWideAddress _xAddress);
 extern long               SNA_fn_lWideReadLong(SNA_tdxWideAddress _xAddress);
 extern SNA_tdxWideAddress SNA_fn_xWideReadPointer(SNA_tdxWideAddress _xSlot);
+extern unsigned short     SNA_fn_uwWideReadWord(SNA_tdxWideAddress _xAddress);
+extern unsigned char      SNA_fn_ucWideReadByte(SNA_tdxWideAddress _xAddress);
+/* a 32-bit float (the dword's bits) */
+extern float              SNA_fn_fWideReadFloat(SNA_tdxWideAddress _xAddress);
+/* 1 for an address in a block of the fix (loaded with the fix's key, 0xFF) */
+extern unsigned char      SNA_fn_bWideIsFix(SNA_tdxWideAddress _xAddress);
+
+/* Memory for the native objects built from a block: zeroed, freed with the block (when the
+   block is loaded again: a level's at the next level). _xSource names the block. */
+extern void              *SNA_fn_p_vWideAlloc(SNA_tdxWideAddress _xSource, unsigned long _ulSize);
 
 /* The .gpt stream (key kind 1): read whole with its slot table, then in the engine's order. */
 extern unsigned char      SNA_fn_bWideOpenGpt(char *_szFile);
@@ -64,6 +77,14 @@ extern unsigned char      SNA_fn_bWideCloseGpt(void);
 extern void              *SNA_fn_p_vWideFind(SNA_tdxWideAddress _xAddress, unsigned long _ulKind);
 extern unsigned char      SNA_fn_bWideRemember(SNA_tdxWideAddress _xAddress, unsigned long _ulKind,
                                                void *_p_vNative);
+/* the memo's entries one by one: *_p_ulCursor 0 first; returns 0 after the last */
+extern unsigned char      SNA_fn_bWideNextMemo(unsigned long *_p_ulCursor, SNA_tdxWideAddress *_p_xAddress,
+                                               unsigned long *_p_ulKind, void **_pp_vNative);
+
+/* The x86 check (native layout = retail layout): where SNA_pc_vLoadAndRelocate put a source
+   address, and the source address of an engine pointer (0 outside the blocks kept). */
+extern void              *SNA_fn_p_vWideEngine(SNA_tdxWideAddress _xAddress);
+extern SNA_tdxWideAddress SNA_fn_xWideSource(void *_p_vEngine);
 
 /* The coverage check: the blocks kept, then the .gpt streams read since the last call. */
 extern long               SNA_fn_lWideCounts(SNA_tdstWideCount *_d_stCount, long _lMax);

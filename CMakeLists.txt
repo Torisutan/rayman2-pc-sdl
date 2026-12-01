@@ -209,7 +209,11 @@ endif()
 option(R2_WIDE_LEVELS "Level data read at the retail layout for wide pointers (RAYMAN2_WIDE_LEVELS, docs/PLAN.md 64-bit data; work in progress)" OFF)
 if(R2_WIDE_LEVELS)
   list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/SNA_wide.c
-                         ${R2_DIR}/src/GAM/Specif/WideLoad.c)
+                         ${R2_DIR}/src/GAM/Specif/WideLoad.c
+                         ${R2_DIR}/src/GAM/Specif/WideLvl.c
+                         ${R2_DIR}/src/GAM/Specif/WideStdG.c
+                         ${R2_DIR}/src/HIE/Specif/WideHie.c
+                         ${R2_DIR}/src/AI/Specif/WideRule.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_WIDE_LEVELS)
 endif()
 option(R2_HIGH_FRAMERATE"Game logic at a fixed 60 Hz step on every display (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display; work in progress)" OFF)
