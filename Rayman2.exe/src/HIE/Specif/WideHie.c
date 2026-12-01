@@ -42,6 +42,10 @@
 #define C_ulSizeofMatrix                0x58
 #define C_ulMatrixDwords                (C_ulSizeofMatrix / 4)
 
+/* GEO_tdstParallelBox, retail layout (0x18 bytes) */
+#define C_ulParallelBoxMinPoint         0x00
+#define C_ulParallelBoxMaxPoint         0x0C
+
 /* a child list longer than this is not a list (the original's lists hold far fewer) */
 #define C_lMaxChildren                  0x10000
 
@@ -92,6 +96,35 @@ POS_tdstCompletePosition *fn_p_stLoadMatrix(SNA_tdxWideAddress _xMatrix)
         a_ulDword[ulDword] = SNA_fn_ulWideReadDword(_xMatrix + 4 * ulDword);
     HIE_fn_vWideMatrixFromDwords(p_stMatrix, a_ulDword);
     return p_stMatrix;
+}
+
+static void fn_vLoadVector(MTH3D_tdstVector *p_stVector, SNA_tdxWideAddress xVector)
+{
+    p_stVector->xX = SNA_fn_fWideReadFloat(xVector);
+    p_stVector->xY = SNA_fn_fWideReadFloat(xVector + 4);
+    p_stVector->xZ = SNA_fn_fWideReadFloat(xVector + 8);
+}
+
+/* the bounding volume: a box when the flags say so (the original's loader builds a box for
+   every super-object), else a sphere */
+static void *fn_hLoadSuperObjectBoundingVolume(unsigned long ulFlags, SNA_tdxWideAddress xVolume)
+{
+    GEO_tdstParallelBox *hBox;
+
+    if (xVolume == 0)
+        return NULL;
+    if (!(ulFlags & HIE_C_Flag_ulTypeOfBoundingVolume))
+        return fn_hLoadBoundingVolume(xVolume);
+    hBox = (GEO_tdstParallelBox *)SNA_fn_p_vWideFind(xVolume, eWideKindParallelBox);
+    if (hBox != NULL)
+        return hBox;
+    hBox = (GEO_tdstParallelBox *)SNA_fn_p_vWideAlloc(xVolume, sizeof(GEO_tdstParallelBox));
+    if (hBox == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(xVolume, eWideKindParallelBox, hBox);
+    fn_vLoadVector(&hBox->stMinPoint, xVolume + C_ulParallelBoxMinPoint);
+    fn_vLoadVector(&hBox->stMaxPoint, xVolume + C_ulParallelBoxMaxPoint);
+    return hBox;
 }
 
 /* the next element of a child list: a fix object's super-object is linked into the level's
@@ -153,7 +186,8 @@ HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject)
     hSuperObject->stSemiLookAtVector.x = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt);
     hSuperObject->stSemiLookAtVector.y = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 4);
     hSuperObject->stSemiLookAtVector.z = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 8);
-    /* bounding volume (sphere or box by the flags): deferred */
+    hSuperObject->hBoundingVolume =
+        fn_hLoadSuperObjectBoundingVolume(hSuperObject->ulFlags, SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectBoundingVolume));
 
     hSuperObject->p_stFather = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFather));
     /* the linked object before the matrices: an actor's global matrix lies in its 3D data */
@@ -217,7 +251,10 @@ void HIE_fn_vWideCheckSuperObject(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, lLastComputeFrame);
     GAM_M_vWideCheckValue(p_stN, p_stE, lDrawModeMask);
     GAM_M_vWideCheckValue(p_stN, p_stE, ulFlags);
-    GAM_M_vWideCheckDeferred(p_stE, hBoundingVolume);
+    if (p_stE->ulFlags & HIE_C_Flag_ulTypeOfBoundingVolume)
+        GAM_M_vWideCheckPointer(p_stN, p_stE, hBoundingVolume, eWideKindParallelBox);
+    else
+        GAM_M_vWideCheckPointer(p_stN, p_stE, hBoundingVolume, eWideKindBoundingSphere);
     GAM_M_vWideCheckValue(p_stN, p_stE, fTransparenceLevel);
     GAM_M_vWideCheckValue(p_stN, p_stE, stSemiLookAtVector);
 }
@@ -231,6 +268,15 @@ void HIE_fn_vWideCheckMatrix(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, stTranslationVector);
     GAM_M_vWideCheckValue(p_stN, p_stE, stRotationMatrix);
     GAM_M_vWideCheckValue(p_stN, p_stE, stTransformMatrix);
+}
+
+void HIE_fn_vWideCheckParallelBox(void *_p_vNative, void *_p_vEngine)
+{
+    GEO_tdstParallelBox *p_stN = (GEO_tdstParallelBox *)_p_vNative;
+    GEO_tdstParallelBox *p_stE = (GEO_tdstParallelBox *)_p_vEngine;
+
+    GAM_M_vWideCheckValue(p_stN, p_stE, stMinPoint);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stMaxPoint);
 }
 
 #endif /* RAYMAN2_WIDE_LEVELS */

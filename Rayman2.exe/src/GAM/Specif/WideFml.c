@@ -5,7 +5,7 @@
                 states, transitions and prohibited states, built from the 32-bit images
                 (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data"; the original engine's
                 console loader: GAM/Specif/LoadFml.c, fn_h_LoadFamily, fn_vLoadStateList,
-                fn_h_LoadState)
+                fn_h_LoadState, fn_hLoadBoundingVolume)
  =======================================================================================
  */
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -15,6 +15,7 @@
 #include "GAM/GAM_types.h"
 #include "GAM/Family.h"
 #include "GAM/STRUCTUR/State.h"
+#include "GEO/GEO_types.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstFamilyList, retail layout (0x38 bytes) */
@@ -25,6 +26,7 @@
 #define C_ulFamilyDefaultObjectsTable   0x1C
 #define C_ulFamilyObjectsTablesFirst    0x20
 #define C_ulFamilyObjectsTablesCount    0x28
+#define C_ulFamilyBoundingSphere        0x2C
 #define C_ulFamilyNumberOfChannels      0x30
 #define C_ulFamilyPriority              0x34
 #define C_ulFamilyOptimized             0x35
@@ -55,6 +57,30 @@
 /* tdstProhibit, retail layout (0x08 bytes) */
 #define C_ulProhibitNextElement         0x00
 #define C_ulProhibitProhibitedState     0x04
+
+/* GEO_tdstBoundingSphere, retail layout (0x10 bytes) */
+#define C_ulBoundingSphereCenter        0x00
+#define C_ulBoundingSphereRadius        0x0C
+
+void *fn_hLoadBoundingVolume(SNA_tdxWideAddress _xSphere)
+{
+    GEO_tdstBoundingSphere *hSphere;
+
+    if (_xSphere == 0)
+        return NULL;
+    hSphere = (GEO_tdstBoundingSphere *)SNA_fn_p_vWideFind(_xSphere, eWideKindBoundingSphere);
+    if (hSphere != NULL)
+        return hSphere;
+    hSphere = (GEO_tdstBoundingSphere *)SNA_fn_p_vWideAlloc(_xSphere, sizeof(GEO_tdstBoundingSphere));
+    if (hSphere == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xSphere, eWideKindBoundingSphere, hSphere);
+    hSphere->stCenterPoint.xX = SNA_fn_fWideReadFloat(_xSphere + C_ulBoundingSphereCenter);
+    hSphere->stCenterPoint.xY = SNA_fn_fWideReadFloat(_xSphere + C_ulBoundingSphereCenter + 4);
+    hSphere->stCenterPoint.xZ = SNA_fn_fWideReadFloat(_xSphere + C_ulBoundingSphereCenter + 8);
+    hSphere->xRadius = SNA_fn_fWideReadFloat(_xSphere + C_ulBoundingSphereRadius);
+    return hSphere;
+}
 
 static tdxHandleToTransition fn_h_LoadTransition(SNA_tdxWideAddress _xTransition)
 {
@@ -203,7 +229,7 @@ tdxHandleToFamilyList fn_h_LoadFamily(SNA_tdxWideAddress _xFamily)
     hFamily->h_DefaultObjectsTable = fn_h_LoadObjectsTable(SNA_fn_xWideReadPointer(_xFamily + C_ulFamilyDefaultObjectsTable));
     fn_vLoadObjectsTablesList(_xFamily, hFamily);
     fn_vLoadStateList(_xFamily, hFamily);
-    /* the bounding sphere: deferred (the bounding volumes' loaders) */
+    hFamily->hBoundingSphere = fn_hLoadBoundingVolume(SNA_fn_xWideReadPointer(_xFamily + C_ulFamilyBoundingSphere));
     hFamily->ulNumberOfChannels = SNA_fn_ulWideReadDword(_xFamily + C_ulFamilyNumberOfChannels);
     hFamily->ucPriority = SNA_fn_ucWideReadByte(_xFamily + C_ulFamilyPriority);
     hFamily->ucOptimized = SNA_fn_ucWideReadByte(_xFamily + C_ulFamilyOptimized);
@@ -251,10 +277,19 @@ void GAM_fn_vWideCheckFamily(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, hForObjectsTablesList_first, eWideKindObjectsTable);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hForObjectsTablesList_last, eWideKindObjectsTable);
     GAM_M_vWideCheckValue(p_stN, p_stE, hForObjectsTablesList_count);
-    GAM_M_vWideCheckDeferred(p_stE, hBoundingSphere);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hBoundingSphere, eWideKindBoundingSphere);
     GAM_M_vWideCheckValue(p_stN, p_stE, ulNumberOfChannels);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucPriority);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucOptimized);
+}
+
+void GAM_fn_vWideCheckBoundingSphere(void *_p_vNative, void *_p_vEngine)
+{
+    GEO_tdstBoundingSphere *p_stN = (GEO_tdstBoundingSphere *)_p_vNative;
+    GEO_tdstBoundingSphere *p_stE = (GEO_tdstBoundingSphere *)_p_vEngine;
+
+    GAM_M_vWideCheckValue(p_stN, p_stE, stCenterPoint);
+    GAM_M_vWideCheckValue(p_stN, p_stE, xRadius);
 }
 
 void GAM_fn_vWideCheckState(void *_p_vNative, void *_p_vEngine)

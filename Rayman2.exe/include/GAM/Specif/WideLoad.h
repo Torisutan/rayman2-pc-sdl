@@ -118,6 +118,8 @@ typedef enum GAM_tdeWideKind_
     eWideKindObjectsTableElement, /* tdstObjectsTableElement: one element of a table's array */
     eWideKindEventInTable,      /* tdstEventInTable: an objects table's event */
     eWideKindVector,            /* MTH3D_tdstVector: an objects table element's custom zoom */
+    eWideKindBoundingSphere,    /* GEO_tdstBoundingSphere: a family's or a super-object's bounding volume */
+    eWideKindParallelBox,       /* GEO_tdstParallelBox: a super-object's bounding volume */
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
@@ -146,6 +148,9 @@ struct tdstState_;
 struct tdstObjectsTablesList_;
 extern struct tdstFamilyList_ *fn_h_LoadFamily(SNA_tdxWideAddress _xFamily);
 extern struct tdstState_ *fn_h_LoadState(SNA_tdxWideAddress _xState);
+/* a bounding sphere, GEO_tdstBoundingSphere (the family's; a super-object's when its flags
+   name a sphere): untyped as the fields that hold it */
+extern void *fn_hLoadBoundingVolume(SNA_tdxWideAddress _xSphere);
 /* the engine's family list from its last element (the engine structure's), brothers and
    father set as the engine sets them after its read */
 extern void GAM_fn_vWideLoadFamilyList(SNA_tdxWideAddress _xLastFamily);
@@ -225,6 +230,8 @@ extern void GAM_fn_vWideCheckObjectsTable(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckObjectsTableElement(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckEventInTable(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckVector(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckBoundingSphere(void *_p_vNative, void *_p_vEngine);
+extern void HIE_fn_vWideCheckParallelBox(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 

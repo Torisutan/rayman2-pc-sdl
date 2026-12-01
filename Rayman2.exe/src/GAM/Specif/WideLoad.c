@@ -109,14 +109,14 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     AI_fn_vWideCheckActionEntry, AI_fn_vWideCheckDsgVar, AI_fn_vWideCheckDsgMem, NULL,
     GAM_fn_vWideCheckFamily, GAM_fn_vWideCheckState, GAM_fn_vWideCheckTransition, GAM_fn_vWideCheckProhibit,
     GAM_fn_vWideCheckObjectsTable, GAM_fn_vWideCheckObjectsTableElement, GAM_fn_vWideCheckEventInTable,
-    GAM_fn_vWideCheckVector
+    GAM_fn_vWideCheckVector, GAM_fn_vWideCheckBoundingSphere, HIE_fn_vWideCheckParallelBox
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
     "none", "superobject", "matrix", "character", "stdgame", "3ddata", "brain", "mind",
     "aimodel", "scriptai", "comport", "tree", "node", "macro", "intelligence", "actiontable",
     "actionentry", "dsgvar", "dsgmem", "dsgbuffer", "family", "state", "transition", "prohibit",
-    "objectstable", "otelement", "eventintable", "vector"
+    "objectstable", "otelement", "eventintable", "vector", "sphere", "box"
 };
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
