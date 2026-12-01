@@ -766,16 +766,49 @@ the conversion 149-173.
   The uploads take 200 ms less and the allocation of the 4,103 textures 190 ms more: no gain
   on this driver (Intel UHD 620). The cost is per texture, not per level. Not committed.
 
+**Step 9: level load, the loading image redrawn by rows (`GliGL3vf.dll/src/driver/ogl_drv.c`,
+`render/ogl_draw.c`, done 01.12.2026).** Measured on the Linux machine (faster: Ryzen 7 5800X,
+Radeon RX 9060 XT, Mesa, GNOME Wayland; profiler builds `build-linux-prof`, 1920x1080 mode), the
+ten-level sweep as in steps 2-8, temporary chronos around the bar refresh
+(`GLI_RefreshUiSurfaceIfVisible`: bitmap and flip) and around the driver's bitmap blit
+(`GLI_DRV_vWrite16bBitmapToBackBuffer`); ms per ten level loads, define on, HEAD:
+- `Load` 1,780-1,820. The bitmap blit 548-574 (45-47 calls: about 15 bar refreshes, the two
+  presents of each loading image, the rest): 12 ms per call, of it the stretch 1, the
+  allocation and widening about 3.5, the full-size `glTexImage2D` and the draw about 7.3. The
+  flip 7 in all (0.1 ms each: the compositor does not block here; on the Intel laptop each flip
+  waits for the display, step 3).
+- Change (under the define): between two refreshes only the bar's rows of the stretched image
+  change (31 of 1,080 rows; none for the second present of an image). The driver keeps the last
+  two stretched 16-bit images, compares the new one with the one before row by row, widens only
+  the rows that differ and sends them with `glTexSubImage2D` into the bitmap texture, which
+  holds the rest already; the first image, a new size or a texture that holds something else
+  (renderer opened again, the 32-bit blit) takes the whole path as before. The renderer records
+  the size the bitmap texture holds (`GLI_fn_bDrawBitmapRows` refuses any other). The two
+  buffers (4 MB each at 1920x1080) stay allocated after the first loading screen.
+- Proof: a temporary read-back of the bitmap texture (`glGetTexImage`) after every row redraw of
+  the sweep, against the whole new image widened: 52 redraws (27 of 31 rows, 14 of none, 11 of
+  634-1,000 rows), all identical. Linux suite (`build-linux`, define on) against `base_linux`:
+  5 identical. The Windows gate builds use the Direct3D 6 driver (the files are not in them);
+  the profiler builds compile on MSVC with the define on and off without a warning.
+- Measured (interleaved, three runs each; ms, the ten level loads after the boot load):
+
+  | Build | `Load` sum | bitmap blit sum | blit p50 |
+  |---|---|---|---|
+  | HEAD | 1,789, 1,818, 1,780 | 559, 574, 548 | 11.9 |
+  | change | 1,451, 1,474, 1,477 | 153, 157, 158 | 1.3 |
+
+  A level load takes 19 % less here (about 33 ms). The flips now wait for the display more
+  often (71-91 ms against 7: the bar refresh is no longer slower than the refresh rate).
+
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: steps 2-4, 6 and 7 above. Left per level (step 8's runs, `Load` about 270 ms):
+2. Level load: steps 2-4, 6, 7 and 9 above. Left per level (step 8's runs, `Load` about 270 ms):
    `glTexImage2D` about 85 (a cost per texture on this driver: BGRA uploads, step 5, and storage
    at once, step 8, no faster), the engine's texel read 31, the bar refreshes 18-21 (about 15
    flips per load, each waiting for the display), the texture conversion 12; from step 3: the
-   two presents of the loading image (30, display waits), the sound banks (20-38). Each
-   refresh also redraws the whole loading image (16-bit stretch, widening, a full-screen
-   `glTexImage2D` in `GLI_DRV_vWrite16bBitmapToBackBuffer`).
+   two presents of the loading image (30, display waits), the sound banks (20-38). The redraw
+   of the whole loading image per refresh: step 9.
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
