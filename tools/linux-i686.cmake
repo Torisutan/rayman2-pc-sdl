@@ -7,6 +7,8 @@ set(CMAKE_SYSTEM_PROCESSOR i686)
 # No contraction either: with a -march that has FMA (distribution CFLAGS, e.g. makepkg's), gcc
 # fuses a*b+c into one rounding.
 set(CMAKE_C_FLAGS_INIT "-m32 -msse2 -mfpmath=sse -ffp-contract=off")
+# C++ only in the profiler's client library (R2_PROFILER, TracyClient): the same target.
+set(CMAKE_CXX_FLAGS_INIT "-m32 -msse2 -mfpmath=sse -ffp-contract=off")
 set(CMAKE_EXE_LINKER_FLAGS_INIT -m32)
 set(CMAKE_SHARED_LINKER_FLAGS_INIT -m32)
 # find_package() looks in the i386 multiarch folders (SDL3's CMake package).
