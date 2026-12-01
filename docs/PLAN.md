@@ -711,14 +711,42 @@ texture loop; ms per ten level loads: the engine's texel read 600-610, the conve
 
   The conversion takes 59 % less, a level load about 35 ms less.
 
+**Step 7: level load, the texture files' RLE decode in locals (`Rayman2.exe/src/FIL/File.c`,
+done 01.12.2026).** Same sweep and machine (faster again today: `Load` about 280 ms per level),
+define on, temporary sub-chronos; ms per ten level loads, two runs:
+- The engine's texel read (`GLI_xLoadTextureInTexelField`, 364-476): the `.gf` load 332-404, of
+  it the RLE decode loop 211-258 (the few cache refills inside it included), the cache fills
+  (`fread`, XOR, checksum) 99-103, the open (a name compare per entry of the concat file) 29-31,
+  the bitmap allocation 5; outside the `.gf` load (pixel copy, bar, mirror and halving) 25-35.
+- Change (under the define): step 4's decode still went through the stream and the GF header
+  for every byte: each byte store into the bitmap (`unsigned char *`, may alias anything) made
+  the compiler reload the stream's cache seek, size and pointer and the header's bytes per
+  pixel, size and RLE code, and the write position was a product per byte. The decode is now
+  `FIL_fn_vDecodeGFPlanes`: those values in locals, the write position a pointer stepping by
+  the bytes per pixel, the stream's seek written back before a refill and at the end. Same
+  bytes in the same order, same reads and seeks; step 4's macro is folded into it, and the
+  branch without the define is the original loop again.
+- Proof: the temporary hash log of every decoded file (step 4) over the ten-level sweep: 4,116
+  decodes identical to step 4's define-off log (the original decode) and its define-on log.
+  Define-off build compiles. Suite of the modern build against `perf6_modern`: 5 identical
+  (new reference `perf7_modern`).
+- Measured (interleaved, three runs each; ms, the ten level loads after the boot load):
+
+  | Build | `Load` sum | texel read | decode loop |
+  |---|---|---|---|
+  | HEAD | 3,131, 2,804, 2,849 | 424, 396, 392 | 235, 228, 221 |
+  | change | 2,728, 2,731, 2,761 | 318, 314, 316 | 145, 142, 144 |
+
+  The decode takes 36 % less, a level load about 8 ms less.
+
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: steps 2-4 and 6 above. Left per level (step 6's slower runs): `glTexImage2D`
-   (about 130 ms; BGRA uploads no faster, step 5), the engine's texel read (60), the bar
-   refreshes (about 55, at most one per 100 ms), the texture conversion (25), the two presents
-   of the loading image (30, display waits), the sound banks (20-38), the cache fills of the
-   texture files (17).
+2. Level load: steps 2-4, 6 and 7 above. Left per level (step 6's slower runs): `glTexImage2D`
+   (about 130 ms; BGRA uploads no faster, step 5), the bar refreshes (about 55, at most one per
+   100 ms), the texture conversion (25), the two presents of the loading image (30, display
+   waits), the sound banks (20-38); in step 7's faster runs the engine's texel read 31: the
+   decode 14, the cache fills 10, the open 3.
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
