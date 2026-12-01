@@ -541,7 +541,9 @@ Per frame, CPU time of `fn_vOneTrame`:
   frame is shown at once instead of a refresh later), interval 1 where the driver refuses it.
   Not measured: the regression run is windowed and composited, where a strict synchro does not
   halve the rate either (`R2_PRF_FRAMECOST=18`: 53.6 fps off and on). Its case is fullscreen on
-  a machine just below the refresh rate.
+  a machine just below the refresh rate. **Correction (e7adc87):** until that commit interval -1
+  was never set (the "none set yet" value was -1 as well), so every step 1 vsync number above ran
+  under the platform's default interval (1 on this Windows driver), not the adaptive one.
 
 **GPU fill (measured 01.12.2026, `--window`, define on, no vsync, Ski_10).** GPU time per frame
 (time-elapsed query, includes waits for the CPU): 1920x1080 p50 2.7 ms, p90 4.8 ms; 640x480 p50
@@ -555,8 +557,18 @@ one field: menu frame 1112, `drv.2d` 48 sprites against 47. Not the define: bise
 (the harness's sound-off, uncapped defaults); HEAD with `--sound --present 1` equals the old
 baseline 5/5, the sprite count following real-time sound as measured there. `base_linux` was
 recorded before that commit with sound on: recorded again at c7af468 with the current defaults
-(the four runs above, identical); the old one stays as `base_linux_presnd`. Frame times on this
-box not measured (no profiler build there).
+(the four runs above, identical); the old one stays as `base_linux_presnd`.
+- Profiler build on Linux (`R2_PROFILER`, Tracy 0.15.0 client source on the box, the
+  distribution's `tracy-capture` / `tracy-csvexport`): needed the C++ target flags in
+  `tools/linux-i686.cmake` (a7aaf35: the client is C++).
+- Found and fixed: the adaptive synchro's interval -1 was never set (e7adc87). On Wayland the
+  define therefore ran without any wait for the display (SDL's default interval there is 0):
+  1,560 frames of Ski_10 in 1.85 s instead of 26 s. After the fix the define waits as without it.
+- Measured after the fix (Ryzen 7 5800X, Radeon RX 9060 XT, Mesa 26.3, GNOME 51 Wayland, SDL 3.4.20;
+  Ski_10, 1,560 frames of `MainLoop`, define off / on interleaved, two runs each): with vsync
+  frames over 20 ms 9, 4 / 2, 3 (p50 16.43 ms in all: the compositor paces, the 10-15 % doubled
+  frames of the Intel driver on Windows do not occur here); without vsync p50 0.65, 0.63 /
+  0.60, 0.56 ms, p90 0.80, 0.80 / 0.72, 0.72 ms. Suite with the fix: `base_linux` 5/5.
 
 **Next candidates (ranked; none started).** Engine work is 0.35-0.55 ms per frame here, so on this
 machine nothing left is large:
