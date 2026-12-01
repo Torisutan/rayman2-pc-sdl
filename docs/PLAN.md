@@ -2434,6 +2434,25 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   materials' visual materials 9,546, sound events in tables 4,709, aligned boxes 230, sound
   events in sectors 201, 3D data's shadow materials 88, sky visual materials 50. The option
   builds with MSVC (Win32, not run).
+  **Step 17 done (01.12.2026): visual materials and textures (`GLI/Specif/WideVmt.c`).** Chosen
+  (user). The original console loader's names: `fn_h_LoadVisualMaterial`, `fn_p_stLoadTexture`
+  (`GLI/Specif/load.c`); the console creates both and sets them from their records, the PC's
+  image holds both (material 0x78, texture 0xC8, animated texture node 0x0C), read field by
+  field. A material's animated textures are a chain of display nodes (the PC's form of the
+  console's texture list; kind `atexnode`), each built once in the chain's order (the current
+  node one of them). A texture's bitmap, colour table and driver parameters are the texture
+  loader's (`GLI_vComputeTextures`, from the textures file; their slots target the GLI module,
+  which the relocation sets to NULL): they stay NULL, 0 non-NULL on the engine side. Loaded from
+  the game materials, the sector's sky, the 3D data's shadow material (a game material, 0xCC)
+  and shadow texture (0xD0), and the level `.gpt`'s text visual material, game materials and
+  texture. Measured, WSL i686, Menu + 70 levels in one launch, 70 ok: 0 differences; checked
+  visual materials 9,548 (171,864 fields), animated texture nodes 3,061, textures 7,885 (149,815
+  fields). 0 pointer reads off a slot, 0 wrong targets. Coverage: level slots reached
+  1,380,905 of 1,505,879 (91.7 %; step 16: 1,341,054); fix 21,062 of 29,495 (step 16: 19,676).
+  Deferred now (sweep): node parameters 8,066 (sound events 7,386, buttons 680), sound events
+  in tables 4,709, aligned boxes 230, sound events in sectors 201. On wide targets the texture
+  loader's table (the `.ptx` slots, `GLI_gs_aDEFTableOfTextureAlreadyRead`) must name the native
+  textures: with the load path, not this step. The option builds with MSVC (Win32, not run).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
