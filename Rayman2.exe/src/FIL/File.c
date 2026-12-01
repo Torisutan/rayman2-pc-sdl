@@ -233,6 +233,20 @@ void __cdecl FIL_fn_vBuildConcatCompleteFileName(char *szCompleteFilename, void 
 
 void * __cdecl FIL_fn_hOpenFileInConcatFile( void *hConcatFile, char *p_szPath, char *p_szFilename);
 
+#if defined(RAYMAN2_PERFORMANCE)
+/* One byte of the stream: straight from its cache while the cache holds one, otherwise through
+   the read, which refills the cache and answers the end of the file. Same byte, same seeks as
+   the read alone; the RLE decode below reads every byte of a texture this way
+   (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance). */
+#define M_FIL_lReadByteInConcatFile(_p_ucByte, _hStream) \
+    ( (_hStream)->ulCacheSeek < (_hStream)->ulCacheSize \
+      ? (*(_p_ucByte) = (_hStream)->p_ucCache[(_hStream)->ulCacheSeek++], 1L) \
+      : FIL_fn_lReadFileInConcatFile((_p_ucByte), 1, 1, (_hStream)) )
+#else
+#define M_FIL_lReadByteInConcatFile(_p_ucByte, _hStream) \
+    FIL_fn_lReadFileInConcatFile((_p_ucByte), 1, 1, (_hStream))
+#endif /* RAYMAN2_PERFORMANCE */
+
 /* 0x00493a40 */
 void __cdecl FIL_LoadGFLikeImageToRecord(void       *hConcatFile,
                                          char       *p_szPath,
@@ -303,10 +317,10 @@ void __cdecl FIL_LoadGFLikeImageToRecord(void       *hConcatFile,
         for (uPlane = 0; uPlane < (unsigned long)pGF->stFileHeader.ucBpp; uPlane++) {
             uPixel = 0;
             while (uPixel < (unsigned long)pGF->stFileHeader.ulImageSize) {
-                FIL_fn_lReadFileInConcatFile(&ucByte, 1, 1, hStream);
+                M_FIL_lReadByteInConcatFile(&ucByte, hStream);
                 if (ucByte == pGF->stFileHeader.ucRLECode) {
-                    FIL_fn_lReadFileInConcatFile(&ucRepeatVal,   1, 1, hStream);
-                    FIL_fn_lReadFileInConcatFile(&ucRepeatCount, 1, 1, hStream);
+                    M_FIL_lReadByteInConcatFile(&ucRepeatVal,   hStream);
+                    M_FIL_lReadByteInConcatFile(&ucRepeatCount, hStream);
                     for (k = 0; k < (unsigned long)ucRepeatCount; k++) {
                         pBitMap[(uPixel + k) *
                                 (unsigned long)pGF->stFileHeader.ucBpp + uPlane] = ucRepeatVal;
