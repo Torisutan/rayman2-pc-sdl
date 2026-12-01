@@ -1963,6 +1963,21 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   default/initial/current buffers; lists and arrays by type). The buffers' offsets are written
   for 4-byte pointers: a 64-bit target needs its own offsets (a layout rule from the variable
   types, provable on x86 when it gives the retail offsets for every model): decide first.
+  **Decided 01.12.2026 (user): designer variable offsets by the measured layout rule.** Measured
+  (scratch probe on the engine's relocated models, Arch i686, Menu + 70 levels in one launch):
+  390 distinct AI models, 4,588 variables (integer 1,030, float 871, perso 726, vector 561,
+  boolean 550, waypoint 345, 0..255 229, graph 75, arrays 90, lists 17, others 94). The retail
+  layout is not the original binarizer's (`fn_vComputeVarOffsets`: 4-, 2-, 1-byte zones, the rest
+  after them; 238 models differ) nor declaration order (220 differ). This rule gives every
+  retail `ulOffsetInDsgMem` and `ulSize` (390 of 390): sizes by `fn_ulSizeOfDsgVar`; zones by
+  alignment, largest first, declaration order inside a zone, the super-object variable last in
+  its zone (one variable in one model shows it); 2-byte variables after them; 1-byte variables
+  from the end of the buffer downward, in declaration order; `ulSize` the sum of the sizes with
+  every array counted as a vector array (three elements per element: 54,306 bytes against
+  34,130 used, kept so one formula serves both widths). On x86 every variable of 4 bytes or more
+  aligns to 4, so the 8- and 4-byte zones are one and the rule is the identity (the x86 check
+  compares the buffers). Native sizes on 64-bit (pointer, array element and list element 8,
+  `long` 8 on LP64): 96,858 bytes over the 390 models, largest 27,720 (LLP64 92,482).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
