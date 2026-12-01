@@ -189,7 +189,8 @@ AI_tdstBrain *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain)
         return NULL;
     SNA_fn_bWideRemember(_xBrain, eWideKindBrain, h_Brain);
     h_Brain->p_stMind = fn_p_stLoadBrain(SNA_fn_xWideReadPointer(_xBrain + C_ulBrainMind));
-    /* last collided go-through material: deferred (game materials) */
+    /* the last collided go-through material: none, as fn_vBrainInit sets it at the map's init */
+    h_Brain->hLastCollidedGoThroughMaterial = GMT_C_ulInvalidHandle;
     h_Brain->bWarnMechanicsFlag = SNA_fn_ucWideReadByte(_xBrain + C_ulBrainWarnMechanicsFlag);
     return h_Brain;
 }
@@ -321,7 +322,7 @@ void GAM_fn_vWideCheckBrain(void *_p_vNative, void *_p_vEngine)
     AI_tdstBrain *p_stE = (AI_tdstBrain *)_p_vEngine;
 
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stMind, eWideKindMind);
-    GAM_M_vWideCheckDeferred(p_stE, hLastCollidedGoThroughMaterial);
+    GAM_M_vWideCheckValue(p_stN, p_stE, hLastCollidedGoThroughMaterial);
     GAM_M_vWideCheckValue(p_stN, p_stE, bWarnMechanicsFlag);
 }
 
