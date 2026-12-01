@@ -1978,6 +1978,26 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   aligns to 4, so the 8- and 4-byte zones are one and the rule is the identity (the x86 check
   compares the buffers). Native sizes on 64-bit (pointer, array element and list element 8,
   `long` 8 on LP64): 96,858 bytes over the 390 models, largest 27,720 (LLP64 92,482).
+  **Step 4 done (01.12.2026): the designer variables (`AI/Specif/WideDsg.c`).** The original
+  console loader's names (`u_RdRule.c`, `u_DsgMem.c`): `fn_pstLoadDsgVar` (the model's
+  declaration: info read from the image, offsets and size by the layout rule, the lists' and
+  arrays' max sizes from the default buffer, then the default buffer) and `fn_p_stLoadDsgMem`
+  (the mind's memory: `p_p_stDsgVar` the model's field, initial and current buffers). Buffers
+  are remembered by address (kind `dsgbuffer`, checked by their owner): each variable read at
+  its retail offset and written at its native one; values by type; perso and super-object
+  through `fn_h_LoadSuperObject`, behaviours as references, list elements (to the max size)
+  and array elements by the array's element type (vectors three elements apart); waypoints,
+  actions, game materials and graphs deferred. Found on the way: a model's scripts reach minds
+  of the same model before the model's field is set, so the memory takes the declaration through
+  its loader (laid out before its default buffer loads anything). New report line
+  `dsgvar layout overflows` (zones meeting the 1-byte variables). Measured, Arch i686, Menu + 70
+  levels in one launch: 0 differences; checked declarations 1,776 (140,658 fields: every
+  offset, type, save and init type, size, and the default buffers' values), memories 4,576
+  (188,968 fields), buffers built 11,512; 0 layout overflows; references pushed 1,130, 0
+  unresolved; 0 pointer reads off a slot (list elements past the count included). Coverage:
+  level slots reached 256,136 of 1,505,879 (17.0 %; step 3: 224,488); fix 2,329 of 29,495.
+  Deferred in the memories: 3,928 pointers of the deferred types. The option builds with MSVC
+  (Win32, not run). Not run yet: a 64-bit build of the layout (no 64-bit target loads levels).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
