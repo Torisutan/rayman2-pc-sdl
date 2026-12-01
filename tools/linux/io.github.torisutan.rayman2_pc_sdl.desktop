@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Rayman 2 (rayman2-pc-sdl)
+Name=Rayman 2: The Great Escape
 GenericName=Platform game
 Comment=Engine for Rayman 2: The Great Escape; plays the data of your own copy of the game
 Exec=rayman2-pc-sdl
