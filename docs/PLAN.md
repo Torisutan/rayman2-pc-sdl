@@ -544,6 +544,12 @@ Per frame, CPU time of `fn_vOneTrame`:
   a machine just below the refresh rate. **Correction (e7adc87):** until that commit interval -1
   was never set (the "none set yet" value was -1 as well), so every step 1 vsync number above ran
   under the platform's default interval (1 on this Windows driver), not the adaptive one.
+  **Re-measured at e7adc87 (01.12.2026):** this machine's Windows GL driver refuses interval -1
+  (a stand-alone SDL3 probe: "Negative swap interval unsupported in this GL"), so the driver
+  falls back to 1 and step 1's numbers are the adaptive path's numbers here. Same matrix, three
+  interleaved runs, frames over 20 ms with vsync, define off / on: Ski_10 163, 134, 124 / 1, 1, 0;
+  Morb_00 267, 271, 234 / 0, 0, 1; Boat01 249, 234, 243 / 1, 1, 1; Water_10 257, 252, 251 /
+  0, 1, 0. Interval -1 itself is measured only on Linux (e7adc87).
 
 **GPU fill (measured 01.12.2026, `--window`, define on, no vsync, Ski_10).** GPU time per frame
 (time-elapsed query, includes waits for the CPU): 1920x1080 p50 2.7 ms, p90 4.8 ms; 640x480 p50
