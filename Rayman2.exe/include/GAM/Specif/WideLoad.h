@@ -110,7 +110,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindDsgVar,            /* AI_tdstDsgVar: a model's designer variables */
     eWideKindDsgMem,            /* AI_tdstDsgMem: a mind's designer variable memory */
     eWideKindDsgBuffer,         /* a designer variable buffer (default, initial, current): checked by its owner */
-    eWideKindFamily,            /* tdstFamilyList */
+    eWideKindFamily,            /* tdstFamily */
     eWideKindState,             /* tdstState */
     eWideKindTransition,        /* tdstTransition */
     eWideKindProhibit,          /* tdstProhibit */

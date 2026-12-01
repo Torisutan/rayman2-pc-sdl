@@ -64,7 +64,7 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ulPerso3dData             0x00
 #define C_ul3dDataMatrix            0x18
 #define C_ulTextFontField           0x14
-#define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList_hLastElementDyn */
+#define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList.hLastElementDyn */
 
 /* What the level's .gpt patches into a fix object that has a super-object in the level
    (GAM/Initeng.c): the super-object's matrix in the perso's 3D data, its flags, brothers,

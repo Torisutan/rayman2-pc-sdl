@@ -186,7 +186,7 @@ ZDX_tdxHandleToCsaList fn_h_LoadArrayOfZoneSet(SNA_tdxWideAddress _xCsaList, tds
 #ifdef LST2_StaticIsOptimised
     /* as many elements as the family has states, each at its state's number */
     hFamily = (tdxHandleToFamilyList)((MS_tdxHandleTo3dData)p_stCharacter->h_3dData)->h_Family;
-    lNumberOfState = hFamily->hForStateArray_count;
+    lNumberOfState = LST2_M_StaticGetNumberOfElements(&hFamily->hForStateArray);
     if (lNumberOfState > 0 && xElement != 0)
     {
         p_stZSE = (tdstZoneSetEncapsulation *)SNA_fn_p_vWideAlloc(xElement, (unsigned long)lNumberOfState * sizeof(tdstZoneSetEncapsulation));

@@ -140,8 +140,8 @@ tdxHandleToObjectsTablesList fn_h_LoadObjectsTable(SNA_tdxWideAddress _xTable)
         return NULL;
     SNA_fn_bWideRemember(_xTable, eWideKindObjectsTable, h_Table);
 
-    /* the family's list: the next table is loaded by the list (the family's loader) */
-    SNA_fn_vWideLoadRef(&h_Table->_list_element, sizeof(void *),
+    /* the family's list as the image holds it (WideFml.c, fn_vLoadObjectsTablesList) */
+    SNA_fn_vWideLoadRef(&h_Table->hNextBrotherSLk, sizeof(void *),
                         SNA_fn_xWideReadPointer(_xTable + C_ulObjectsTableNextBrother), eWideKindObjectsTable);
     h_Table->wNumberOfElement = SNA_fn_uwWideReadWord(_xTable + C_ulObjectsTableNumberOfElement);
     h_Table->wZDxUsed = SNA_fn_uwWideReadWord(_xTable + C_ulObjectsTableZDxUsed);
@@ -161,7 +161,7 @@ void GAM_fn_vWideCheckObjectsTable(void *_p_vNative, void *_p_vEngine)
     tdstObjectsTablesList *p_stN = (tdstObjectsTablesList *)_p_vNative;
     tdstObjectsTablesList *p_stE = (tdstObjectsTablesList *)_p_vEngine;
 
-    GAM_M_vWideCheckPointer(p_stN, p_stE, _list_element, eWideKindObjectsTable);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherSLk, eWideKindObjectsTable);
     GAM_M_vWideCheckPointer(p_stN, p_stE, d_stObjectsTable, eWideKindObjectsTableElement);
     GAM_M_vWideCheckPointer(p_stN, p_stE, d_stInitObjectsTable, eWideKindObjectsTableElement);
     GAM_M_vWideCheckValue(p_stN, p_stE, wNumberOfElement);
