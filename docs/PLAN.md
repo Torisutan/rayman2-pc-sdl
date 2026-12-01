@@ -2043,6 +2043,26 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   now: table element targets 9,934 and super-object linked objects 6,238 (physical objects,
   sectors), state animations 9,772 and mechanics cards 9,368, node parameters 16,584, persos
   10,912, brains 5,015, sound events in tables 4,709, designer memories 3,928.
+  **Step 7 done (01.12.2026): the mechanics identity cards (`MEC/Specif/WideDnm.c`).** Chosen
+  (user) over the game materials (11,409 deferred, the visual material pulling in textures) as the
+  smallest family: plain value structures, the state's last deferred field but its animation.
+  The original console loader's names (`DNMLoadI.c`): `fn_hLoadMecIdCard`, which takes the type
+  from the card's binary record on the console; the PC image holds the card itself, its identity
+  first (`DNM_fn_eIdentityCardGetType`), so the identity names the loader:
+  `fn_hLoadBaseIdentityCard` (`DNM_eBase`, DNM_tdstMecBaseIdCard, 0x3C) or
+  `fn_hLoadCameraIdentityCard` (`DNM_eCamera`, DNM_tdstMecCameraIdCard, 0x10); one kind `idcard`,
+  checked by its identity. Only the state points at cards in the level data (no node or designer
+  variable type does; the dynamics' current card comes with the dynamics). The types moved to the
+  original's headers first (`MEC/mbase.h`, `MEC/MCAMIC.h`; VC5 `.text` identical with the include
+  where the structure stood in `MECTools.c`, not hoisted: hoisted, VC5 orders two loads
+  differently in three functions). Measured, Arch i686, Menu + 70 levels in one launch: 0
+  differences; cards built 1,043, checked 203 (2,630 fields), every identity base or camera;
+  state deferred fields 19,140 -> 9,772 (the animations); 0 unresolved references, 0 pointer
+  reads off a slot. Coverage: level slots reached 348,029 of 1,505,879 (23.1 %; step 6:
+  339,037); fix 9,385 of 29,495 (step 6: 9,009). Deferred now: table element targets 9,934 and
+  super-object linked objects 6,238 (physical objects, sectors), state animations 9,772, node
+  parameters 16,584, persos 10,912, brains 5,015, sound events in tables 4,709, designer
+  memories 3,928.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
