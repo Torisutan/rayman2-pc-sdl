@@ -543,6 +543,20 @@ Per frame, CPU time of `fn_vOneTrame`:
   halve the rate either (`R2_PRF_FRAMECOST=18`: 53.6 fps off and on). Its case is fullscreen on
   a machine just below the refresh rate.
 
+**GPU fill (measured 01.12.2026, `--window`, define on, no vsync, Ski_10).** GPU time per frame
+(time-elapsed query, includes waits for the CPU): 1920x1080 p50 2.7 ms, p90 4.8 ms; 640x480 p50
+1.25 ms, p90 2.0 ms. A GPU three times slower than this one keeps 1080p under the 60 Hz budget at
+p90; slower ones need a smaller display mode (the options already offer them).
+
+**Next candidates (ranked; none started).** Engine work is 0.35-0.55 ms per frame here, so on this
+machine nothing left is large:
+1. Linux: build and suite on the Arch box with the define (not run: box offline 01.12.2026).
+2. Sound mixer thread (C mixer of the linked drivers, the Linux form): not instrumented; one- and
+   two-core machines. Needs a linked-driver profiler build and `--sound`.
+3. Level load: `Load` and `DrvTexture` chronos exist, not analysed.
+4. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
+   changes (gates unchanged).
+
 ### Phase 4: make the codebase solid
 - Clean warnings at a high level (`/W4`, `-Wall -Wextra`), static analysis, and AddressSanitizer
   runs of the regression sequence.
