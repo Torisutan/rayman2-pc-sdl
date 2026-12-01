@@ -11,8 +11,8 @@
   list linked element by element (anchor: first, last, number of elements). An element of the
   character or DNM light list reached from outside (a perso's sector info, a perso's light)
   loads its sector, which builds it in its list; one in no list keeps its links as stored.
-  The GLI lights stay deferred with the lights, the sky material with the visual materials,
-  the sound events with the sound events.
+  The GLI lights through their loader (GLI/Specif/WideLight.c); the sky material stays
+  deferred with the visual materials, the sound events with the sound events.
  =======================================================================================
  */
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -171,9 +171,7 @@ static void *fn_p_vCreateElement(SNA_tdxWideAddress _xElement, unsigned long _ul
    SECT_fn_vSetLevelElementLSTGraphicInt, ...) */
 static void fn_vFillStaticLight(SECT_tdxHandleOfElementLstStaticLights _hElement, SNA_tdxWideAddress _xElement)
 {
-    /* the GLI light: deferred (the lights) */
-    (void)_hElement;
-    (void)_xElement;
+    _hElement->hStaticLights = fn_p_stLoadStaticLight(SNA_fn_xWideReadPointer(_xElement + C_ulStaticLightLight));
 }
 
 static void fn_vFillGraphicInteraction(SECT_tdxHandleOfElementLstGraphicInteraction _hElement,
@@ -267,7 +265,7 @@ SECT_tdxHandleOfElementLstDNMLights SECT_fn_hWideLoadDNMLightNode(SNA_tdxWideAdd
                                                                     sizeof(struct SECT_tdstListOfDNMLights_));
     if (hNode == NULL)
         return NULL;
-    /* the GLI light: deferred (the lights) */
+    hNode->hDNMLights = fn_p_stLoadStaticLight(SNA_fn_xWideReadPointer(_xNode + C_ulDynamicNodeObject));
     hNode->hNextBrotherDyn = SECT_fn_hWideLoadDNMLightNode(SNA_fn_xWideReadPointer(_xNode + C_ulDynamicNodeNext));
     hNode->hPrevBrotherDyn = SECT_fn_hWideLoadDNMLightNode(SNA_fn_xWideReadPointer(_xNode + C_ulDynamicNodePrev));
     hNode->hFatherDyn = fn_p_vLoadFather(xFather, C_ulSectorDNMLights, offsetof(SECT_tdstSector, stListOfDNMLights));
@@ -289,6 +287,7 @@ SECT_tdxHandleOfSectorObject fn_h_LoadSector(SNA_tdxWideAddress _xSector)
 {
     SECT_tdxHandleOfSectorObject hSector;
     SECT_tdxHandleOfElementLstCharacter hCharacterElement;
+    SECT_tdxHandleOfElementLstDNMLights hDNMLightElement;
     SNA_tdxWideAddress xElement;
 
     if (_xSector == 0)
@@ -336,7 +335,7 @@ SECT_tdxHandleOfSectorObject fn_h_LoadSector(SNA_tdxWideAddress _xSector)
                       C_ulSoundEventNext, fn_vFillSoundEvent);
 
     /* the characters (the original's SECT_fn_vSetCharacterPointerInCharacterList), once every
-       list is built; the DNM lights' GLI lights: deferred (the lights) */
+       list is built; then the DNM lights' GLI lights */
     xElement = SNA_fn_xWideReadPointer(_xSector + C_ulSectorCharacters + C_ulAnchorFirst);
     for (hCharacterElement = LST2_M_DynamicGetFirstElement(&hSector->stListOfCharacters);
          hCharacterElement != NULL && xElement != 0;
@@ -344,6 +343,14 @@ SECT_tdxHandleOfSectorObject fn_h_LoadSector(SNA_tdxWideAddress _xSector)
     {
         hCharacterElement->hPointerOfCharacter =
             fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xElement + C_ulDynamicNodeObject));
+        xElement = SNA_fn_xWideReadPointer(xElement + C_ulDynamicNodeNext);
+    }
+    xElement = SNA_fn_xWideReadPointer(_xSector + C_ulSectorDNMLights + C_ulAnchorFirst);
+    for (hDNMLightElement = LST2_M_DynamicGetFirstElement(&hSector->stListOfDNMLights);
+         hDNMLightElement != NULL && xElement != 0;
+         hDNMLightElement = LST2_M_DynamicGetNextElement(hDNMLightElement))
+    {
+        hDNMLightElement->hDNMLights = fn_p_stLoadStaticLight(SNA_fn_xWideReadPointer(xElement + C_ulDynamicNodeObject));
         xElement = SNA_fn_xWideReadPointer(xElement + C_ulDynamicNodeNext);
     }
     return hSector;
@@ -416,7 +423,7 @@ void SECT_fn_vWideCheckDNMLightNode(void *_p_vNative, void *_p_vEngine)
     SECT_tdxHandleOfElementLstDNMLights p_stN = (SECT_tdxHandleOfElementLstDNMLights)_p_vNative;
     SECT_tdxHandleOfElementLstDNMLights p_stE = (SECT_tdxHandleOfElementLstDNMLights)_p_vEngine;
 
-    GAM_M_vWideCheckDeferred(p_stE, hDNMLights);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hDNMLights, eWideKindLight);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherDyn, eWideKindSectDNMLightNode);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hPrevBrotherDyn, eWideKindSectDNMLightNode);
     fn_vCheckFather(p_stN->hFatherDyn, p_stE->hFatherDyn, C_ulSectorDNMLights,
@@ -428,7 +435,7 @@ void SECT_fn_vWideCheckStaticLight(void *_p_vNative, void *_p_vEngine)
     SECT_tdxHandleOfElementLstStaticLights p_stN = (SECT_tdxHandleOfElementLstStaticLights)_p_vNative;
     SECT_tdxHandleOfElementLstStaticLights p_stE = (SECT_tdxHandleOfElementLstStaticLights)_p_vEngine;
 
-    GAM_M_vWideCheckDeferred(p_stE, hStaticLights);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hStaticLights, eWideKindLight);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherSLk, eWideKindSectStaticLight);
 }
 

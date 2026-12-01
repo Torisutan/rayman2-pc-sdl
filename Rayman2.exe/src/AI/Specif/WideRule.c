@@ -117,6 +117,7 @@ static unsigned long fn_ulNodeKind(unsigned char ucType)
     case E_ti_ObjectTableRef:   return eWideKindObjectsTable;
     case E_ti_FamilyRef:        return eWideKindFamily;
     case E_ti_GameMaterialRef:  return eWideKindGameMaterial;
+    case E_ti_Light:            return eWideKindLight;
     default:                    return eWideKindNone;
     }
 }
@@ -180,6 +181,9 @@ static void fn_vLoadNode(AI_tdstNodeInterpret *p_stNode, SNA_tdxWideAddress xNod
         break;
     case eWideKindGameMaterial:
         p_stNode->uParam.hGameMaterial = fn_h_LoadGameMaterial(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
+        break;
+    case eWideKindLight:
+        p_stNode->uParam.p_stLight = fn_p_stLoadStaticLight(SNA_fn_xWideReadPointer(xNode + C_ulNodeParam));
         break;
     default:
         /* waypoints, sound events (with the .rts table), ...: deferred (their loaders) */

@@ -127,7 +127,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     SECT_fn_vWideCheckCharacterNode, SECT_fn_vWideCheckStaticLight, SECT_fn_vWideCheckDNMLightNode,
     SECT_fn_vWideCheckGraphicInteraction, SECT_fn_vWideCheckCollisionInteraction,
     SECT_fn_vWideCheckActivityInteraction, SECT_fn_vWideCheckSoundInteraction, SECT_fn_vWideCheckSoundEvent,
-    NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GLI_fn_vWideCheckLight, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -139,7 +139,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "it", "sprites", "sprite", "spheres", "cones", "octree", "onode", "dynam", "dynamics", "report",
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
-    "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "reals", "indices",
+    "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones"
 };
 

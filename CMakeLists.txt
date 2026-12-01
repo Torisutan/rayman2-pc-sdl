@@ -230,6 +230,7 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/PO/Specif/WideVS.c
                          ${R2_DIR}/src/PO/Specif/WideCS.c
                          ${R2_DIR}/src/GLI/Specif/WideGeo.c
+                         ${R2_DIR}/src/GLI/Specif/WideLight.c
                          ${R2_DIR}/src/COL/Specif/WideOct.c
                          ${R2_DIR}/src/IPO/Specif/WideIPO.c
                          ${R2_DIR}/src/AI/Specif/WideRule.c

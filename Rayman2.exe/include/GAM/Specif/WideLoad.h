@@ -167,6 +167,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindSectActivityInteraction,  /* SECT_tdstListOfSOSectorsInActivityInteraction */
     eWideKindSectSoundInteraction,     /* SECT_tdstListOfSOSectorsInSoundInteraction */
     eWideKindSectSoundEvent,    /* SCT_tdstListOfSoundEvent */
+    eWideKindLight,             /* GLI_tdstLight */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -292,6 +293,10 @@ struct GEO_tdstGeometricObject_;
 struct GEO_tdstSprite_;
 extern struct GEO_tdstGeometricObject_ *fn_h_LoadGeometricObject(SNA_tdxWideAddress _xGeometricObject);
 extern struct GEO_tdstSprite_ *fn_h_LoadSprite(SNA_tdxWideAddress _xSprite);
+/* GLI/Specif/WideLight.c (the original's GLI/Specif/LgtLoad.c): a light (static, dynamic or a
+   perso's) */
+struct GLI_tdstLight_;
+extern struct GLI_tdstLight_ *fn_p_stLoadStaticLight(SNA_tdxWideAddress _xLight);
 /* COL/Specif/WideOct.c: a geometric object's octree, copied (the console builds it at load,
    COL_fn_bCreateOctree; the PC's image holds it) */
 struct COL_tdstOctree_;
@@ -441,6 +446,7 @@ extern void SECT_fn_vWideCheckCollisionInteraction(void *_p_vNative, void *_p_vE
 extern void SECT_fn_vWideCheckActivityInteraction(void *_p_vNative, void *_p_vEngine);
 extern void SECT_fn_vWideCheckSoundInteraction(void *_p_vNative, void *_p_vEngine);
 extern void SECT_fn_vWideCheckSoundEvent(void *_p_vNative, void *_p_vEngine);
+extern void GLI_fn_vWideCheckLight(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgVar(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckDsgMem(void *_p_vNative, void *_p_vEngine);
 
