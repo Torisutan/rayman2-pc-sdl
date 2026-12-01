@@ -739,14 +739,37 @@ define on, temporary sub-chronos; ms per ten level loads, two runs:
 
   The decode takes 36 % less, a level load about 8 ms less.
 
+**Step 8: level load, texture storage allocated at once (tried 01.12.2026, dropped).** Same
+sweep and machine, define on, temporary sub-chronos in the driver's texture loop; ms per ten
+level loads, three runs: `Load` 3,457-3,884, `DrvTexture` 2,094-2,391, `glTexImage2D`
+1,154-1,222 (19,097 calls, p50 47 us, p90 117 us, the longest 14 ms; the 1,000 longest 36 % of
+the sum: a cost per call, not a few stalls), the bar refreshes 287-442 (107 calls, about 15 of
+them refresh and flip, 15-38 ms each, the rest under 0.1 ms), the engine's texel read 393-454,
+the conversion 149-173.
+- Change: where the context has `GL_ARB_texture_storage` and GL's mip chain holds the
+  engine's, `glTexStorage2D` allocated every level of a texture at once and `glTexSubImage2D`
+  filled each level (same texels); otherwise the allocation per level as before. Taken by all
+  4,103 textures of the sweep.
+- Measured (interleaved, three runs each; ms, the ten level loads after the boot load):
+
+  | Build | `Load` sum | `DrvTexture` sum | level uploads | storage |
+  |---|---|---|---|---|
+  | HEAD | 2,707, 2,653, 2,705 | 1,549, 1,545, 1,591 | 854, 849, 861 | - |
+  | change | 2,650, 2,641, 2,717 | 1,539, 1,502, 1,554 | 677, 656, 645 | 184, 201, 193 |
+
+  The uploads take 200 ms less and the allocation of the 4,103 textures 190 ms more: no gain
+  on this driver (Intel UHD 620). The cost is per texture, not per level. Not committed.
+
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: steps 2-4, 6 and 7 above. Left per level (step 6's slower runs): `glTexImage2D`
-   (about 130 ms; BGRA uploads no faster, step 5), the bar refreshes (about 55, at most one per
-   100 ms), the texture conversion (25), the two presents of the loading image (30, display
-   waits), the sound banks (20-38); in step 7's faster runs the engine's texel read 31: the
-   decode 14, the cache fills 10, the open 3.
+2. Level load: steps 2-4, 6 and 7 above. Left per level (step 8's runs, `Load` about 270 ms):
+   `glTexImage2D` about 85 (a cost per texture on this driver: BGRA uploads, step 5, and storage
+   at once, step 8, no faster), the engine's texel read 31, the bar refreshes 18-21 (about 15
+   flips per load, each waiting for the display), the texture conversion 12; from step 3: the
+   two presents of the loading image (30, display waits), the sound banks (20-38). Each
+   refresh also redraws the whole loading image (16-bit stretch, widening, a full-screen
+   `glTexImage2D` in `GLI_DRV_vWrite16bBitmapToBackBuffer`).
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
