@@ -2399,6 +2399,41 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   game materials' visual materials 9,546, sound events in tables 4,709, designer memories 3,928,
   aligned boxes 230, sound events in sectors 201, 3D data's shadow materials 88, sky visual
   materials 50. The option builds with MSVC (Win32, not run).
+  **Step 16 measured (01.12.2026): the scripts' and designer variables' parameters.** Chosen
+  (user): the node parameters. Measured (scratch probe on the retail images, sweep, Menu + 70
+  levels): the 10,180 deferred node parameters are sound events 7,386 (not `.sna` slots: the
+  `.rts` table's, with the sound events), strings 1,869, buttons 680, waypoints 225, graphs 20;
+  the designer memories' 3,928 deferred pointers are waypoints and graphs. Unique objects reached
+  (allocation headers and slots): waypoints 3,251 (`WP_tdstWayPoint` 0x14 as declared; the only
+  slot the super-object +10, 45 set), graph nodes 2,413 (0x1C), arc lists 2,413 (0x0C), arcs
+  2,868 (0x20), every slot on a declared link or pointer; strings 1,673 (82 in the fix), no slot
+  inside; graphs 255 at **0x14 in the image**, while the exe's graph is the node list's anchor
+  (0x0C: `WPG_fn_hCreate` allocates `sizeof(WP_tdstGraph)` and byte-matches); +0C and +10 are
+  slots to the writing build's name and reference section (the original engine structure's
+  `m_szNameOfGraph`, `m_szReferenceSection` under its script option), as the sector's tail in
+  step 14: not loaded, their slots stay unreached (2 per graph). Buttons point into the fix's
+  input entry elements (block 6/0, stride 0x18, unreached so far): the input module's loader,
+  not this step.
+  **Step 16 done (01.12.2026): waypoints, graphs and strings (`AI/Specif/WideWP.c`,
+  `WideGrph.c`).** The original console loaders' names: `fn_h_LoadWaypoint` (`u_LdWP.c`; kind
+  `waypoint`: vertex, radius, super-object), `fn_hLoadGraph` and `fn_h_LoadNode` (`u_LdGrph.c`;
+  kinds `graph`, `gnode`, `arclist`, `arc`): the graph created with an empty node list, its nodes
+  created and added (`LST2_M_DynamicAddTail`) in the image's order before any is filled (an arc
+  finds its target linked), then each node's waypoint, types and arc list (created empty, arcs
+  added in order); a node reached from an arc loads its graph through its father. String
+  parameters copied to their terminator (`fn_vReadStringNode`; kind `string`, checked by
+  contents). Node parameters of type string, waypoint and graph and designer variables of type
+  waypoint and graph (arrays of waypoints included) go through them. Measured, WSL i686, Menu +
+  70 levels in one launch, 70 ok: 0 differences; checked waypoints 3,366, graphs 257, nodes
+  2,442 (17,094 fields), arc lists 2,442, arcs 2,908 (23,264 fields), strings 1,869 (7,609 built:
+  fix strings are checked at the first level only), designer memories 4,576 (202,244 fields, 0
+  deferred; step 4: 3,928 deferred); 0 unresolved references, 0 pointer reads off a slot, 0
+  wrong targets. Coverage: level slots reached 1,341,054 of 1,505,879 (89.1 %; step 15:
+  1,319,734); fix 19,676 of 29,495 (step 15: 19,594; the fix's strings). Deferred now (fields
+  the engine has set, sweep): node parameters 8,066 (sound events 7,386, buttons 680), game
+  materials' visual materials 9,546, sound events in tables 4,709, aligned boxes 230, sound
+  events in sectors 201, 3D data's shadow materials 88, sky visual materials 50. The option
+  builds with MSVC (Win32, not run).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
