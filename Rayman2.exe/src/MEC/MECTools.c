@@ -1075,22 +1075,8 @@ void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic)
     DNM_fn_vDynamicsInitDefault(_p_stDynamic);
 }
 
-typedef struct DNM_stMecBaseIdCard
-{
-    DNM_tdeMechanicsID m_eIdentity;
-    unsigned long  ulFlags;
-    MTH_tdxReal    m_xGravity;
-    MTH_tdxReal    m_xSlide;
-    MTH_tdxReal    m_xRebound;
-    MTH_tdxReal    m_xSlopeLimit;
-    MTH_tdxReal    m_xInertiaX;
-    MTH_tdxReal    m_xInertiaY;
-    MTH_tdxReal    m_xInertiaZ;
-    MTH_tdxReal    m_xTiltIntensity;
-    MTH_tdxReal    m_xTiltInertia;
-    MTH_tdxReal    m_xTiltOrigin;
-    MTH3D_tdstVector m_stMaxSpeed;
-} DNM_tdstMecBaseIdCard;
+/* included here, not with the others: the retail code of the functions below depends on it */
+#include "MEC/mbase.h"
 
 typedef struct DNM_stMecBaseIdCard *DNM_tdxHandleToMecIdentityCard;
 
