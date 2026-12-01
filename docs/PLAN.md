@@ -2178,6 +2178,35 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   physical objects added), persos 10,912, node parameters
   10,190, sound events in tables 4,709, designer memories 3,928, super-object linked objects 1,413
   (sectors), visual materials 657, 3D data's shadow materials 88.
+  **Step 12 measured (01.12.2026): the geometry's layout.** Chosen (user) over the persos, node
+  parameters and the small families. Measured (scratch probe on the retail images from every
+  physical object the loaders reach, allocation headers and slots, Arch i686, Menu + 70 levels in
+  one launch; 0 differences): every type is declared at its retail size, every slot lies on a
+  declared pointer field and every declared pointer that is set is a slot, every array's header
+  equals its count (a few allocations carry 4 bytes slack): visual set `GEO_tdstVisualSet` 0x18
+  (10,960; one LOD each, the word at +6 always 0; RLI table of 0 to 4 `ISI_tdstRLI`, 1,314),
+  collide set `tdstPhysicalCollSet` 0x10 (13,601; ZDR 4,050, ZDD 4, ZDE 2, ZDM none), geometric
+  object `GEO_tdstGeometricObject` 0x44 (visual 10,958, collision 939): points and normals (0x0C
+  each), point materials (5,953 tables, 124,855 game materials), element types and elements, edges
+  (4 bytes) and their materials (9,113 game materials); point RLIs and parallel boxes always null.
+  Elements used: indexed triangles 0x20 (21,696; 14 without faces), sprites 0x0C (1,606; indexed
+  sprite 0x2C, its `GEO_tdstSprite` 0x18 with one sprite each), spheres 0x08 (12; 0x0C each), cones
+  0x08 (2; 0x0C each); none of the other five types. Every material pointer of the family targets
+  a game material (0x10). Octree `COL_tdstOctree` 0x24 (4,541, the collision geometric objects'):
+  root node, `xNbFaces`, element bases (one short per element); nodes `COL_tdstOctreeNode` 0x20
+  (168,069, depth 0 to 3), child list of 8 (0x20), face index list: a short count, then element and
+  face index pairs of one byte (< 0x80) or two (big-endian, top bit set); the decoded length equals
+  the header for all 132,740 lists, every element index in range. The original's console loaders
+  (`VSLoad.c` `fn_h_LoadVisualSet`, `CSLoad.c` `fn_h_LoadCollideSet`, `GLI/Specif/load.c`
+  `fn_h_LoadGeometricObject`, `fn_h_LoadElementIndexedTriangles`, `fn_h_LoadElementSprites`,
+  `fn_h_LoadSprite`, `fn_h_LoadElementSpheres`, `fn_h_LoadElementCones`) give the names; the
+  console builds the ZDR's octree at load (`COL_fn_bCreateOctree`, not in the PC exe), the PC image
+  holds it: the loader copies it (no console name; checked node by node). No decomp order needed
+  (no missing type, no misname). Visual materials (indexed triangles' and sprites' game materials
+  hold them) stay deferred with the textures.
+  Next: the loaders (`PO/Specif/WideVS.c`, `WideCS.c`, `GLI/Specif/WideGeo.c` or as the module
+  split decides), check field by field and the arrays byte-equal, 0 differences on Menu +
+  Morb_00, then the sweep.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
