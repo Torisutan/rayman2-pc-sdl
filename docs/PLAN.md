@@ -616,13 +616,39 @@ Boat01, Water_10, Learn_10, Chase_10, Vulca_10, GLob_10, Seat_10, Whale_00; 60 f
   A level load takes a third less (about 570 to 380 ms here); the texture load 43 % less.
 - Still in a load (define on): `glTexImage2D` and the engine's texel read (about 0.09 s per
   level each, measured before the change), the loading screen refreshes (0.06 s per level), and
-  about 0.13 s per level outside the texture load, not split yet.
+  the part outside the texture load (about 0.13 s per level): step 3.
+
+**Step 3: level load outside the texture load (`Rayman2.exe/src/GLI/cluster3_texture_table.c`,
+done 01.12.2026).** Same sweep and machine, define on, temporary sub-chronos in the level init
+(`fn_vInitLevelLoop`), in the command reader of the level's DSB (`GAM_pc_fn_vProcessExternalCtrlCmds`)
+and in the loading-screen image load; ten loads, ms per level:
+- Level init, about 385: the DSB commands at its start about 105, the level's SNA load 10, the
+  GPT 1, the textures 250 (`DrvTexture`, the bar refreshes inside), sound, objects and cameras
+  under 1, the tail 16 (heaps, inputs, waterplane, AGO). The level end before it
+  (`fn_vChooseTheGoodDesInit`) 2-3.
+- The DSB commands: the loading-screen setup (command 0x46) 70-90, the sound banks (0x5c) 20-38.
+- The loading-screen setup: image load 45-55 (tag 0x48), the image shown twice 30 (0x4b: two
+  presents, each waits for the display), the bar frame 1.3. The image load: the RLE decode of the
+  `.gf` file 7-9 (its byte reads go through the file cache), the scale to the display buffer
+  about 40 (the device reports 16 bits: `GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre`, a
+  bilinear 640x480 to 1920x1080 in float, one integer division per pixel for the source column).
+- Change (under the define): the source column `lXAcc / lWDst` is the same for every row; it is
+  kept as a quotient and a remainder that follow `lXAcc`. Same integers, the float operations
+  unchanged. The scale takes 22 ms instead of 40; what is left is the float filter itself (four
+  samples, three channels per pixel), which must stay as it is.
+- Proof: old and new function on a random 640x480 image, twelve display modes up to 3840x2160
+  and every width 1-4,000 (4,012 sizes): identical output, MSVC /O2 and /Od, clang -O2 and -O0.
+  Suite of the modern build against HEAD built the same way: 5 identical (`base_modern` itself is
+  stale: both differ from it at frame 0 of the menu).
+- Measured (interleaved, two runs each; ms, the ten level loads after the boot load): define off
+  5,845, 5,586; on 3,619, 3,515 (step 2: 3,778, 3,880). A level load about 360 ms here.
 
 **Next candidates (ranked).** Engine work is 0.35-0.55 ms per frame here, so on this machine
 nothing left is large:
 1. Sound mixer thread: measured above, no change needed.
-2. Level load: step 2 above. Left: the part outside the texture load (about 0.13 s per level,
-   no chrono yet), the engine's texel read and the uploads.
+2. Level load: steps 2 and 3 above. Left per level: the bar refreshes (about 45 ms, at most one
+   per 100 ms), the two presents of the loading image (30, display waits), the sound banks
+   (20-38), the engine's texel read and `glTexImage2D` (about 90 each).
 3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
