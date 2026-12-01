@@ -105,7 +105,7 @@ typedef struct tdstFrame3d_
 typedef struct tdstState_      *tdxHandleToState;
 typedef struct tdstState_
 {
-    unsigned char         _list_element[0x04];
+    struct tdstState_    *hNextBrotherSLk;        /* the family's state list */
     struct tdstAnim3d_   *p_stAnim;
     LST2_tdstStaticAnchor hForTransitionArray;
     LST2_tdstStaticAnchor hForProhibitArray;
