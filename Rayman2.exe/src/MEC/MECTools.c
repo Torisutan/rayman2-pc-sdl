@@ -1075,58 +1075,9 @@ void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic)
     DNM_fn_vDynamicsInitDefault(_p_stDynamic);
 }
 
-/* included here, not with the others: the retail code of the functions below depends on it */
 #include "MEC/mbase.h"
 
 typedef struct DNM_stMecBaseIdCard *DNM_tdxHandleToMecIdentityCard;
-
-#define DNM_Card_C_Animation        0x00000001UL
-#define DNM_Card_C_Collide          0x00000002UL
-#define DNM_Card_C_Gravity          0x00000004UL
-#define DNM_Card_C_Tilt             0x00000008UL
-#define DNM_Card_C_Gi               0x00000010UL
-#define DNM_Card_C_OnGround         0x00000020UL
-#define DNM_Card_C_Climb            0x00000040UL
-#define DNM_Card_C_Spider           0x00000080UL
-#define DNM_Card_C_Shoot            0x00000100UL
-#define DNM_Card_C_CollisionControl 0x00000200UL
-#define DNM_Card_C_KeepWallSpeedZ   0x00000400UL
-#define DNM_Card_C_SpeedLimit       0x00000800UL
-#define DNM_Card_C_Inertia          0x00001000UL
-#define DNM_Card_C_Stream           0x00002000UL
-#define DNM_Card_C_StickOnPlatform  0x00004000UL
-#define DNM_Card_C_Scale            0x00008000UL
-#define DNM_Card_C_Swim             0x00020000UL
-
-#define DNM_M_bBaseIdCardIsAnimation(c)          ((c)->ulFlags & DNM_Card_C_Animation ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsCollide(c)            ((c)->ulFlags & DNM_Card_C_Collide ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsGravity(c)            ((c)->ulFlags & DNM_Card_C_Gravity ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsTilt(c)               ((c)->ulFlags & DNM_Card_C_Tilt ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsGi(c)                 ((c)->ulFlags & DNM_Card_C_Gi ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsOnGround(c)           ((c)->ulFlags & DNM_Card_C_OnGround ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsClimb(c)              ((c)->ulFlags & DNM_Card_C_Climb ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsSpider(c)             ((c)->ulFlags & DNM_Card_C_Spider ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsShoot(c)              ((c)->ulFlags & DNM_Card_C_Shoot ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsCollisionControl(c)   ((c)->ulFlags & DNM_Card_C_CollisionControl ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsKeepWallSpeedZ(c)     ((c)->ulFlags & DNM_Card_C_KeepWallSpeedZ ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsSpeedLimit(c)         ((c)->ulFlags & DNM_Card_C_SpeedLimit ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsInertia(c)            ((c)->ulFlags & DNM_Card_C_Inertia ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsStream(c)             ((c)->ulFlags & DNM_Card_C_Stream ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsStickOnPlatform(c)    ((c)->ulFlags & DNM_Card_C_StickOnPlatform ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsScale(c)              ((c)->ulFlags & DNM_Card_C_Scale ? TRUE : FALSE)
-#define DNM_M_bBaseIdCardIsSwim(c)               ((c)->ulFlags & DNM_Card_C_Swim ? TRUE : FALSE)
-
-#define DNM_M_xBaseIdCardGetGravityFactor(c)     ((c)->m_xGravity)
-#define DNM_M_xBaseIdCardGetSlide(c)             ((c)->m_xSlide)
-#define DNM_M_xBaseIdCardGetRebound(c)           ((c)->m_xRebound)
-#define DNM_M_xBaseIdCardGetSlopeLimit(c)        ((c)->m_xSlopeLimit)
-#define DNM_M_xBaseIdCardGetInertiaFactorX(c)    ((c)->m_xInertiaX)
-#define DNM_M_xBaseIdCardGetInertiaFactorY(c)    ((c)->m_xInertiaY)
-#define DNM_M_xBaseIdCardGetInertiaFactorZ(c)    ((c)->m_xInertiaZ)
-#define DNM_M_xBaseIdCardGetTiltIntensity(c)     ((c)->m_xTiltIntensity)
-#define DNM_M_xBaseIdCardGetTiltInertia(c)       ((c)->m_xTiltInertia)
-#define DNM_M_xBaseIdCardGetTiltOrigin(c)        ((c)->m_xTiltOrigin)
-#define DNM_M_pBaseIdCardGetMaxSpeed(c)          (&(c)->m_stMaxSpeed)
 
 /* 0x00435B80 */
 void __cdecl DNM_fn_vInitDynamic(DNM_tdstDynamics *p_stDynamic, DNM_tdxHandleToMecIdentityCard hIdCard)
