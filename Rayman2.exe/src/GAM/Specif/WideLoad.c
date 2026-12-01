@@ -105,13 +105,13 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GAM_fn_vWideCheckStandardGame, GAM_fn_vWideCheck3dData, GAM_fn_vWideCheckBrain, AI_fn_vWideCheckMind,
     AI_fn_vWideCheckAIModel, AI_fn_vWideCheckScriptAI, AI_fn_vWideCheckComport, AI_fn_vWideCheckTree,
     AI_fn_vWideCheckNode, AI_fn_vWideCheckMacro, AI_fn_vWideCheckIntelligence, AI_fn_vWideCheckActionTable,
-    AI_fn_vWideCheckActionEntry
+    AI_fn_vWideCheckActionEntry, AI_fn_vWideCheckDsgVar, AI_fn_vWideCheckDsgMem, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
     "none", "superobject", "matrix", "character", "stdgame", "3ddata", "brain", "mind",
     "aimodel", "scriptai", "comport", "tree", "node", "macro", "intelligence", "actiontable",
-    "actionentry"
+    "actionentry", "dsgvar", "dsgmem", "dsgbuffer"
 };
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
@@ -483,7 +483,7 @@ void GAM_fn_vWideCheck(void)
         if (ulKind >= eWideKindNbKinds)
             continue;
         gs_a_stCheck[ulKind].ulBuilt++;
-        if (!GAM_M_bWideRetailLayout())
+        if (!GAM_M_bWideRetailLayout() || gs_a_fn_vCheck[ulKind] == NULL)
             continue;
         p_vEngine = SNA_fn_p_vWideEngine(xAddress);
         if (p_vEngine == NULL || (SNA_fn_bWideIsFix(xAddress) && !gs_bCheckFix))
@@ -544,6 +544,7 @@ void GAM_fn_vWideReport(const char *_szLevel)
     AI_fn_vWideCounts(&ulSlots, &ulReached);
     fprintf(p_stFile, "refs pushed %lu unresolved %lu; ai node type/slot mismatches %lu, action parameter slots %lu\n",
             gs_ulRefsPushed, gs_ulRefsLeft, ulSlots, ulReached);
+    fprintf(p_stFile, "dsgvar layout overflows %lu\n", AI_fn_ulWideDsgOverflows());
     for (lBlock = 0; lBlock < gs_lNbDifferences; lBlock++)
         fprintf(p_stFile, "difference %s\n", gs_a_szDifference[lBlock]);
     fclose(p_stFile);

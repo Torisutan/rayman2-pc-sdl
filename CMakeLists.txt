@@ -213,7 +213,8 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/WideLvl.c
                          ${R2_DIR}/src/GAM/Specif/WideStdG.c
                          ${R2_DIR}/src/HIE/Specif/WideHie.c
-                         ${R2_DIR}/src/AI/Specif/WideRule.c)
+                         ${R2_DIR}/src/AI/Specif/WideRule.c
+                         ${R2_DIR}/src/AI/Specif/WideDsg.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_WIDE_LEVELS)
 endif()
 option(R2_HIGH_FRAMERATE"Game logic at a fixed 60 Hz step on every display (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display; work in progress)" OFF)

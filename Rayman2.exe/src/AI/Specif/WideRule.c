@@ -309,10 +309,22 @@ AI_tdstAIModel *fn_pstLoadAIModel(SNA_tdxWideAddress _xAIModel)
     if (p_stAIModel == NULL)
         return NULL;
     SNA_fn_bWideRemember(_xAIModel, eWideKindAIModel, p_stAIModel);
-    /* designer variables: deferred (the designer variables' loader) */
     p_stAIModel->p_stScriptAIIntell = fn_pstLoadScriptAI(SNA_fn_xWideReadPointer(_xAIModel + C_ulAIModelScriptAIIntell));
     p_stAIModel->p_stScriptAIReflex = fn_pstLoadScriptAI(SNA_fn_xWideReadPointer(_xAIModel + C_ulAIModelScriptAIReflex));
+    p_stAIModel->p_stDsgVar = fn_pstLoadDsgVar(SNA_fn_xWideReadPointer(_xAIModel + C_ulAIModelDsgVar));
     return p_stAIModel;
+}
+
+/* the model's field a designer variable memory's p_p_stDsgVar points at (fn_p_stAllocDsgMem:
+   the model's p_stDsgVar), from the field's source address */
+AI_tdstDsgVar **AI_fn_p_p_stWideDsgVarField(SNA_tdxWideAddress _xField)
+{
+    AI_tdstAIModel *p_stAIModel;
+
+    if (_xField == 0)
+        return NULL;
+    p_stAIModel = (AI_tdstAIModel *)SNA_fn_p_vWideFind(_xField - C_ulAIModelDsgVar, eWideKindAIModel);
+    return p_stAIModel == NULL ? NULL : &p_stAIModel->p_stDsgVar;
 }
 
 AI_tdstMacro *fn_p_stLoadMacro(SNA_tdxWideAddress _xMacro)
@@ -456,7 +468,7 @@ AI_tdstMind *fn_p_stLoadBrain(SNA_tdxWideAddress _xMind)
     p_stMind->p_stAIModel = fn_pstLoadAIModel(SNA_fn_xWideReadPointer(_xMind + C_ulMindAIModel));
     p_stMind->p_stIntelligence = fn_p_stLoadIntelligence(SNA_fn_xWideReadPointer(_xMind + C_ulMindIntelligence));
     p_stMind->p_stReflex = fn_p_stLoadIntelligence(SNA_fn_xWideReadPointer(_xMind + C_ulMindReflex));
-    /* designer variable memory: deferred (the designer variables' loader) */
+    p_stMind->p_stDsgMem = fn_p_stLoadDsgMem(SNA_fn_xWideReadPointer(_xMind + C_ulMindDsgMem));
     p_stMind->bDoingIntel = SNA_fn_ucWideReadByte(_xMind + C_ulMindDoingIntel);
     return p_stMind;
 }
@@ -486,7 +498,7 @@ void AI_fn_vWideCheckMind(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stAIModel, eWideKindAIModel);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stIntelligence, eWideKindIntelligence);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stReflex, eWideKindIntelligence);
-    GAM_M_vWideCheckDeferred(p_stE, p_stDsgMem);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stDsgMem, eWideKindDsgMem);
     GAM_M_vWideCheckValue(p_stN, p_stE, bDoingIntel);
 }
 
@@ -497,7 +509,7 @@ void AI_fn_vWideCheckAIModel(void *_p_vNative, void *_p_vEngine)
 
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stScriptAIIntell, eWideKindScriptAI);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stScriptAIReflex, eWideKindScriptAI);
-    GAM_M_vWideCheckDeferred(p_stE, p_stDsgVar);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stDsgVar, eWideKindDsgVar);
 }
 
 void AI_fn_vWideCheckScriptAI(void *_p_vNative, void *_p_vEngine)
