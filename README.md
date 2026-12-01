@@ -29,7 +29,8 @@ Download from [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
   2015-2022 x86 redistributable. The OpenGL 3.3 renderer is used while `DLL/GliGL3vf.dll` is
   there; delete it to go back to the install's renderer.
 - **Linux:** the AppImage (any distribution; make it executable) or the `.deb` (Debian 13 /
-  Ubuntu 26.04+, after `dpkg --add-architecture i386`); Arch: `tools/linux/PKGBUILD`. The engine is
+  Ubuntu 26.04+, after `dpkg --add-architecture i386`); Arch: `tools/linux/PKGBUILD` (the release)
+  or `tools/linux/git/PKGBUILD` (the newest commit, `rayman2-pc-sdl-git`). The engine is
   32-bit and needs the system's 32-bit OpenGL, window and audio libraries (Arch `lib32-sdl3`
   `lib32-mesa`, Debian/Ubuntu `libsdl3-0:i386`). First start, once:
 

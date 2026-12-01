@@ -1,0 +1,50 @@
+# AUR package of the engine from the git main branch (32-bit x86, as tools/linux/package.sh): the
+# engine, its renderer module and the launcher; never game data or Ubisoft binaries. The release
+# package is tools/linux/PKGBUILD; this one builds the newest commit.
+#   cd tools/linux/git && makepkg -si
+# Publish: copy this file to the AUR repository rayman2-pc-sdl-git, run
+# makepkg --printsrcinfo > .SRCINFO.
+# Maintainer: Torisutan <Torisutan@users.noreply.github.com>
+pkgname=rayman2-pc-sdl-git
+_pkgname=rayman2-pc-sdl
+pkgver=0.4.0.r38.ga72dfdf
+pkgrel=1
+pkgdesc='Engine for Rayman 2: The Great Escape, from a decompilation of the PC version (no game data; git version)'
+arch=('x86_64')
+url='https://github.com/Torisutan/rayman2-pc-sdl'
+# no license is granted (tools/linux/copyright)
+license=('LicenseRef-none')
+depends=('lib32-glibc' 'lib32-gcc-libs' 'lib32-sdl3' 'hicolor-icon-theme' 'sh')
+makedepends=('git' 'cmake' 'ninja' 'python')
+optdepends=('innoextract: rayman2-pc-sdl --setup with the GOG offline installer'
+            'libnotify: launcher messages when started from the desktop')
+provides=("$_pkgname=${pkgver%%.r*}")
+conflicts=("$_pkgname")
+# package.sh strips the engine and its module. No LTO: some functions and globals are declared
+# with other types in other files, and gcc warns that LTO may misoptimize them.
+options=('!debug' '!lto')
+source=("$_pkgname::git+$url.git#branch=main")
+sha256sums=('SKIP')
+
+# the last release tag, the commits since it and the commit: 0.4.0.r38.ga72dfdf
+pkgver() {
+    cd "$_pkgname"
+    git describe --long --tags --abbrev=7 --match 'v*' | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+# a build folder of an earlier makepkg run (without -C) is never reused
+prepare() {
+    rm -rf build stage
+}
+
+build() {
+    cmake -S "$_pkgname" -B build -G Ninja --toolchain "$srcdir/$_pkgname/tools/linux-i686.cmake" \
+        -DCMAKE_BUILD_TYPE=Release -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+    cmake --build build
+}
+
+package() {
+    sh "$_pkgname/tools/linux/package.sh" "$pkgver" build stage
+    cp -a stage/root/. "$pkgdir/"
+    install -D -m 644 "$_pkgname/tools/linux/copyright" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
