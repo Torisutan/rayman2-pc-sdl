@@ -548,13 +548,22 @@ Per frame, CPU time of `fn_vOneTrame`:
 1.25 ms, p90 2.0 ms. A GPU three times slower than this one keeps 1080p under the 60 Hz budget at
 p90; slower ones need a smaller display mode (the options already offer them).
 
+**Linux (done 01.12.2026, Arch box, gcc 16 `-m32`, GL3 module, c7af468).** Builds with the define
+on and off without a warning in the driver files it touches. Suite: define off and on identical
+in all five scenarios (on run three times, all identical). Against `base_linux` both differed in
+one field: menu frame 1112, `drv.2d` 48 sprites against 47. Not the define: bisected to e2b235d
+(the harness's sound-off, uncapped defaults); HEAD with `--sound --present 1` equals the old
+baseline 5/5, the sprite count following real-time sound as measured there. `base_linux` was
+recorded before that commit with sound on: recorded again at c7af468 with the current defaults
+(the four runs above, identical); the old one stays as `base_linux_presnd`. Frame times on this
+box not measured (no profiler build there).
+
 **Next candidates (ranked; none started).** Engine work is 0.35-0.55 ms per frame here, so on this
 machine nothing left is large:
-1. Linux: build and suite on the Arch box with the define (not run: box offline 01.12.2026).
-2. Sound mixer thread (C mixer of the linked drivers, the Linux form): not instrumented; one- and
+1. Sound mixer thread (C mixer of the linked drivers, the Linux form): not instrumented; one- and
    two-core machines. Needs a linked-driver profiler build and `--sound`.
-3. Level load: `Load` and `DrvTexture` chronos exist, not analysed.
-4. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
+2. Level load: `Load` and `DrvTexture` chronos exist, not analysed.
+3. Engine CPU (static world send 0.15 ms, characters 0.08, AI 0.03-0.06): only float-identical
    changes (gates unchanged).
 
 ### Phase 4: make the codebase solid
