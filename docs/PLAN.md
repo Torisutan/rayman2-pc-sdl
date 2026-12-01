@@ -2297,6 +2297,37 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   node parameters 10,190, game materials' visual materials (with the textures), sound events in
   tables 4,709, designer memories 3,928, super-object linked sectors 1,413, 3D data's shadow
   materials 88.
+  **Step 14 measured (01.12.2026): the sector's layout.** Chosen (user). Measured (scratch probe on the retail
+  images, every sector a super-object of type sector links, allocation headers and slots, slot
+  targets three levels deep; Arch i686, Menu + 70 levels in one launch, 70 ok): 1,413
+  sectors, none in the fix, each allocated **0x184**; the decomp declares `SECT_tdstSector` at
+  0x88 (fields to +84 as declared, +85..+183 zero in every image; the original engine structure
+  ends the PC sector with a 255-byte name in debug and profiler builds, 0x85 + 255 = 0x184:
+  asked from the decomp, M78). Every list's anchor (first, last, number of elements) agrees with
+  the walk; lists are linked element by element, not arrays (elements of one list in separate
+  allocations; 60 character elements and 2 of their super-objects carry 4 bytes of slack).
+  - character list +00 (dynamic, elements 0x10: super-object, next, previous, father): 4,793
+    elements in 907 sectors, father = the anchor (the sector's address);
+  - static lights +0C (single link, 0x08: GLI light 0x100, next): 21,233 in 1,320 sectors;
+  - DNM lights +18 (dynamic, 0x10: GLI light 0x100, next, previous, father = the sector +18):
+    7 in 7 sectors;
+  - graphic interaction +24 (0x0C: level of detail, display mode, sector super-object, next):
+    6,815 in 1,136; collision +30 (0x08: sector super-object, next) 2,105 in 964; activity +3C
+    (0x08) 5,502 in all 1,413; sound interaction +48 (0x0C: sector super-object, volume, next)
+    163 in 102;
+  - sound events +54 (0x0C: sector super-object, sound event, next): 201 in 184; the sound
+    event is not a `.sna` slot (sound event addresses, as the tables' sound events);
+  - sky visual material +80 (0x78, 50 sectors, 7 distinct; its texture inside), fog intensity
+    +84 (nonzero in exactly those 50); z far 0 everywhere; virtual, camera type, counter and
+    priority (0x3E..0x41) bytes at +7C.
+  The original's console loader (`SCT/Specif/Sectload.c`, `fn_h_LoadSector`) gives the name;
+  the list elements have its setters (`SECT_fn_vSetCharacterPointerInCharacterList`, ...) but no
+  loaders of their own. Types: every element type is declared; the sound interaction element in
+  `GAM/Micros.c` (a .c file): into the SCT header first (orchestra M78). Next: `SCT/Specif/WideSct.c`
+  (`fn_h_LoadSector`, kind `sector`, the elements one kind per list), super-objects of type sector
+  through it, the sector info's node and the light's node in sector through the character and DNM
+  element loaders; GLI lights (static, DNM, the lights' own) deferred with the lights, the sky
+  material with the visual materials, the sound events with the sound events.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
