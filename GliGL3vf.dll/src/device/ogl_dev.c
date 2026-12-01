@@ -166,11 +166,23 @@ static void fn_vHashFrame(void)
 }
 #endif /* USE_PROFILER */
 
+#if defined(RAYMAN2_PERFORMANCE)
+static long gs_bNoAdaptiveSync = 0;     /* the GL driver refused a late swap without waiting */
+#endif /* RAYMAN2_PERFORMANCE */
 
 void __cdecl GLI_fn_vSwapBuffers(long bSynchro)
 {
     int iInterval = bSynchro ? 1 : 0;
 
+#if defined(RAYMAN2_PERFORMANCE)
+    /* Adaptive synchro: a frame ready before the vertical blank waits for it, a late one is
+       shown at once (it may tear) instead of a whole refresh later. On a machine just too slow
+       for the refresh rate the rate then drops a little, not to half. */
+    if ( bSynchro && !gs_bNoAdaptiveSync )
+    {
+        iInterval = -1;
+    }
+#endif /* RAYMAN2_PERFORMANCE */
 #if defined(USE_PROFILER)
     /* R2_PRF_NOVSYNC=1: never wait for the vertical blank, to measure a frame's own time */
     if ( SDL_getenv("R2_PRF_NOVSYNC") != NULL )
@@ -205,9 +217,21 @@ void __cdecl GLI_fn_vSwapBuffers(long bSynchro)
     }
     if ( iInterval != gs_iSwapInterval )
     {
+#if defined(RAYMAN2_PERFORMANCE)
+        if ( !SDL_GL_SetSwapInterval(iInterval) && iInterval < 0 )
+        {
+            gs_bNoAdaptiveSync = 1;
+            iInterval = 1;
+            SDL_GL_SetSwapInterval(iInterval);
+        }
+#else
         SDL_GL_SetSwapInterval(iInterval);
+#endif /* RAYMAN2_PERFORMANCE */
         gs_iSwapInterval = iInterval;
     }
+#if defined(RAYMAN2_PERFORMANCE)
+    GLI_fn_vFlushDraws(0);
+#endif /* RAYMAN2_PERFORMANCE */
 #if defined(USE_PROFILER)
     fn_vHashFrame();
 #endif /* USE_PROFILER */

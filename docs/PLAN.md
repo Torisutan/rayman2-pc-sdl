@@ -505,6 +505,44 @@ Per frame, CPU time of `fn_vOneTrame`:
   that blocks ~16 ms: a store per list stalls the Intel driver against the presented frames.
 - Spikes without the flip (present 0): single list draws up to 131 ms.
 
+**Step 1: GL3 driver draw path (`GliGL3vf.dll/src/render/ogl_draw.c`, done 01.12.2026).**
+- Lists are kept back with the device states they are drawn under (a list under unchanged states
+  and primitive extends the draw before it); every call that touches GL outside the lists (clear,
+  bitmap, textures, viewport, flip) and a full array draw them first: one `glBufferData` per
+  flush, then the draws in their order. GL states and uniforms are cached: only changed ones are
+  set.
+- Tried and dropped: a stream buffer filled through unsynchronised `glMapBufferRange` per batch.
+  Smooth with vsync, but without vsync CPU p50 3.4 ms against 1.2 (Ski_10): mapping is slow on this
+  driver. Shader without `discard` (early depth): no difference on this GPU.
+- Measured (01.12.2026, same machine, profiler builds `R2_PERFORMANCE` off / on, interleaved;
+  frames of `fn_vOneTrame` over 20 ms with vsync, CPU p50 / p90 without vsync):
+
+  | Scenario | vsync: frames > 20 ms, off | on | no vsync p50 / p90 ms, off | on |
+  |---|---|---|---|---|
+  | Ski_10 (1,560 frames) | 144, 152 | 1, 3 | 1.18 / 1.92, 0.84 / 1.25 | 0.62 / 0.91, 0.42 / 0.67 |
+  | Morb_00 (1,859) | 257, 235 | 6 | 0.91 / 1.53, 0.93 / 1.60 | 0.79 / 1.23 |
+  | Boat01 (1,560) | 211, 242 | 8 | 0.76 / 1.32, 0.64 / 1.14 | 0.63 / 1.01 |
+  | Water_10 (1,560) | 241, 234 | 10 | 0.97 / 1.66, 0.84 / 2.11 | 0.63 / 1.07 |
+
+  With vsync the dropped frames fall from 10-15 % to under 0.6 %; the frame's own time drops by
+  0-45 % (run-to-run noise of the same build is up to 30 %). The driver's draws: 0.23-0.43 ms
+  per frame off, 0.16-0.29 on. GL draws per frame are about the same (41-80): the device states
+  change between most lists, so lists seldom merge; the gain is one store per flush and the
+  skipped state calls.
+- Picture: `R2_PRF_FRAMEHASH`, `--window --present 1`, Morb_00 (900 frames) and the menu run
+  (1,500), define off twice and on once. After the loading screen every frame's hash is the
+  same in all three runs; the loading frames differ between the two runs of the same build too
+  (their number follows real time: 987-990, 1,584-1,589 presented frames).
+- Logic: suite of the gate config (DX6, SDL off) against HEAD: 5 identical (the exe has no code
+  under the define yet).
+- Slower machine (`R2_PRF_FRAMECOST=15`: 15 ms more work per frame, Ski_10, vsync): define off
+  211 frames over 20 ms, 54.7 fps on average; on 5 frames over 20 ms, 60 fps.
+- Adaptive synchro (same define, `ogl_dev.c`): synchronised flips use swap interval -1 (a late
+  frame is shown at once instead of a refresh later), interval 1 where the driver refuses it.
+  Not measured: the regression run is windowed and composited, where a strict synchro does not
+  halve the rate either (`R2_PRF_FRAMECOST=18`: 53.6 fps off and on). Its case is fullscreen on
+  a machine just below the refresh rate.
+
 ### Phase 4: make the codebase solid
 - Clean warnings at a high level (`/W4`, `-Wall -Wextra`), static analysis, and AddressSanitizer
   runs of the regression sequence.

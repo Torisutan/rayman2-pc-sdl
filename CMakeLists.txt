@@ -209,6 +209,12 @@ option(R2_FIX_BUGS "Fix the original engine's crashes and undefined behaviour (R
 if(R2_FIX_BUGS)
   list(APPEND R2_FORK_DEFINES RAYMAN2_FIX_BUGS)
 endif()
+# Fewer calls per frame on slow machines (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance): the same
+# picture and the same game, with less driver and engine work per frame.
+option(R2_PERFORMANCE "Less work per frame for slow machines, same picture and game (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance)" ON)
+if(R2_PERFORMANCE)
+  list(APPEND R2_FORK_DEFINES RAYMAN2_PERFORMANCE)
+endif()
 # Profiler chronos (USE_PROFILER: the PRF module, src/PRF/Profile.c; docs/PLAN.md Performance),
 # sent to the Tracy profiler through its client library, built here as TracyClient (shared: the exe
 # and the renderer module send to one client). R2_TRACY_DIR: the Tracy source tree; its version must

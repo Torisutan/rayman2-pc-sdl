@@ -195,6 +195,11 @@ void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDr
 void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor);
 void __cdecl GLI_fn_vDrawBitmap(const unsigned long *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom);
+#if defined(RAYMAN2_PERFORMANCE)
+/* the draws kept back for one batch, to GL now; then the GL states are known again only after
+   the next full apply (bInvalidate: something outside the device states changed GL state) */
+void __cdecl GLI_fn_vFlushDraws(long bInvalidate);
+#endif /* RAYMAN2_PERFORMANCE */
 
 /* ---- Textures (ogl_tex.c) ------------------------------------------------------------ */
 void __cdecl GLI_fn_vInitTextureFormats(void);

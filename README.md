@@ -108,6 +108,7 @@ CMake options (default in brackets):
 | `R2_USER_FOLDER` [on] | settings and saves per user (SDL builds) |
 | `R2_LANGUAGE_ONCE` [on] | language screen only until a language was chosen |
 | `R2_ADVANCED_SETTINGS` [on] | "Advanced Settings" page in place of the website entry |
+| `R2_PERFORMANCE` [on] | less work per frame for slow machines (OpenGL renderer: batched draws), same picture |
 | `R2_REGRESS` [on] | regression harness, inactive unless started by `tools/regress.py` |
 | `R2_GLI_DX6` [on] | Direct3D 6 renderer built into the exe |
 | `R2_USE_SDL` [off] | window, input, timers and sound output through SDL3 |

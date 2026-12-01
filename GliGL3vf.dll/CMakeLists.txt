@@ -105,6 +105,11 @@ endif()
 target_compile_options(GliGL3vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS}
   ${R2_TARGET_PREFIX})
 target_link_libraries(GliGL3vf PRIVATE SDL3::SDL3-shared)
+if(R2_PERFORMANCE)
+  # draws kept back per frame, one buffer store per flush, cached GL states (src/render/ogl_draw.c),
+  # adaptive synchro (src/device/ogl_dev.c)
+  target_compile_definitions(GliGL3vf PRIVATE RAYMAN2_PERFORMANCE)
+endif()
 if(R2_PROFILER)
   # the PRF chronos of the device layer (Rayman2.exe/include/PRF.h), to the exe's profiler client
   target_sources(GliGL3vf PRIVATE ${CMAKE_SOURCE_DIR}/Rayman2.exe/src/PRF/Profile.c)

@@ -223,6 +223,9 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
     (void)bRestore;
     (void)lTextureMode;     /* where the Direct3D 6 driver puts its surfaces */
 
+#if defined(RAYMAN2_PERFORMANCE)
+    GLI_fn_vFlushDraws(1);  /* the loads below bind textures */
+#endif /* RAYMAN2_PERFORMANCE */
     PRF_fn_vStartChrono(PRF_C_ulFctDrvTexture, PRF_C_pvMisc);
 
     for ( lSlot = 0 ; lSlot < C_lNbSlots ; lSlot++ )
@@ -325,6 +328,9 @@ __declspec(dllexport) void __cdecl GLI_DRV_vUnLoadTextures(void)
 {
     long lSlot;
 
+#if defined(RAYMAN2_PERFORMANCE)
+    GLI_fn_vFlushDraws(1);
+#endif /* RAYMAN2_PERFORMANCE */
     GLI_fn_vSetTexture(0, NULL);
     if ( GLI_g_TextureMemoryChannels == NULL || GLI_g_TextureAlreadyRead == NULL )
     {
