@@ -103,8 +103,8 @@ HIE_tdstSuperObject *g_hCurrentSuperObjPerso;
 typedef unsigned long tdeOperatorId;
 typedef long tdeFieldId;
 #define M_TypeUnionInterpret(p_Tree)    (&((p_Tree)->uId))
-#define M_eOperatorIdInterpret(p_Tree)  (*M_TypeUnionInterpret(p_Tree))
-#define M_eFieldIdInterpret(p_Tree)     (*M_TypeUnionInterpret(p_Tree))
+#define M_eOperatorIdInterpret(p_Tree)  (M_TypeUnionInterpret(p_Tree)->eOperatorId)
+#define M_eFieldIdInterpret(p_Tree)     (M_TypeUnionInterpret(p_Tree)->eFieldId)
 
 #define eNbField                   0x12
 #define eOperator_PlusAffect       5
