@@ -215,6 +215,7 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/WideTbl.c
                          ${R2_DIR}/src/GAM/Specif/WideAni.c
                          ${R2_DIR}/src/GAM/Specif/WideStdG.c
+                         ${R2_DIR}/src/GAM/Specif/WideOTyp.c
                          ${R2_DIR}/src/GAM/Specif/WideDynm.c
                          ${R2_DIR}/src/GAM/Specif/WideCine.c
                          ${R2_DIR}/src/GAM/Specif/WideMicr.c

@@ -43,7 +43,9 @@ extern unsigned long GAM_pc_g_a_ulFixObject[21];
 #define C_ulFontCommonLanguage      0x10
 #define C_ulSizeofMatrix            0x58    /* POS_tdstCompletePosition */
 #define C_ulSizeofAlways            0x1C    /* g_stAlways */
-#define C_ulSizeofObjectTypes       0x24    /* tdstObjectType */
+#define C_ulSizeofObjectTypes       0x24    /* tdstObjectType: three anchors */
+#define C_ulSizeofObjectTypeAnchor  0x0C
+#define C_ulObjectTypeAnchorLast    0x04
 #define C_ulSizeofEngineStructure   0xC30   /* GAM_tdstEngineStructure */
 #define C_ulNbMatrixStack           50
 #define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... GAM_pc_g_p_ul4b72f0 */
@@ -135,7 +137,8 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GLI_fn_vWideCheckLight, WP_fn_vWideCheckWayPoint, WP_fn_vWideCheckGraph, WP_fn_vWideCheckGraphNode,
     WP_fn_vWideCheckListOfArc, WP_fn_vWideCheckArc, AI_fn_vWideCheckString,
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
-    IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage,
+    GAM_fn_vWideCheckObjectTypeElement, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -148,7 +151,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
-    "vmat", "atexnode", "texture", "entry", "language",
+    "vmat", "atexnode", "texture", "entry", "language", "otype",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };
@@ -472,6 +475,12 @@ void GAM_fn_vWideLoadLevel(void)
             break;
         case eWideRootTextTexture:
             fn_p_stLoadTexture(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootObjectTypes:
+            /* each list from its anchor's last element */
+            if (gs_d_stRoot[ulRoot].ulIndex % (C_ulSizeofObjectTypeAnchor / 4) == C_ulObjectTypeAnchorLast / 4)
+                GAM_fn_vWideLoadObjectTypeList((long)(gs_d_stRoot[ulRoot].ulIndex / (C_ulSizeofObjectTypeAnchor / 4)),
+                                               gs_d_stRoot[ulRoot].xAddress);
             break;
         case eWideRootEngineStructure:
             /* the family list, from its last element (GAM/Initeng.c) */
