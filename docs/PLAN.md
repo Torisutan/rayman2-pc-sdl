@@ -2517,6 +2517,45 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   12,296, 0 differences. Coverage: level slots reached 1,381,820 of 1,505,879 (step 19:
   1,381,360); fix 21,516 of 29,495. Deferred now (sweep): none. The option builds with MSVC
   (Win32 wide).
+  **Steps 21-24 (02.12.2026): coverage by reachability.** M81 merged (camera and always-active
+  anchors in their LST2 declarations; `DCLevel.c` copies the always-active anchor by name).
+  Measured (scratch probe on the retail images, Linux i686 in WSL): every block except the
+  input block 6/0 is a chain of allocations, each headed by its length in dwords (header
+  included), ending 8 bytes before the block's end. From the .gpt roots, following every slot
+  allocation by allocation, each unreached slot is either reachable (the engine can read it) or
+  in an allocation no root reaches (orphan, never read). Orphans (by design): the FON block's
+  freed blocks (2,087 fix slots: a chain from a 4-byte allocation, each block's first dword the
+  next one's header), a 0x9048-byte GEO table in the fix (1,026), the 0xB4-byte GEO objects of
+  the levels (296 in Morb_00), and a 0x30-byte list in the level's GAM block hung off the .gpt
+  dword the engine reads and discards (`eWideRootUnused`, 305 in Morb_00). Loaded:
+  - step 21, the font module (`FON/Specif/WideFon.c`, kind `language`, checked at the fix's
+    load): the language array and common language from the fix's .gpt, the text arrays and
+    texts. 6 languages, 4,207 fields; fix 21,516 -> 25,711.
+  - step 22, the object type lists (`GAM/Specif/WideOTyp.c`, kind `otype`): g_stObjectTypes's
+    three lists from each anchor's last element, built as the family list. 10,512 built;
+    level 1,381,820 -> 1,398,584.
+  - step 23, the always structure (`GAM/Specif/WideAlw.c`): the models' list, the arrays the
+    original's `fn_vFirstInitAlwaysStructure` allocates (engine objects and super-objects in
+    place: the character and super-object loaders split into allocate and fill; the
+    generators), each generated always's mind a buffer as the original's
+    `fn_vInitMindForAlways` makes it (ported with `fn_ulGetSizeOfMindWithoutAIModel`: the PC
+    has neither; kind `alwmind`, 2,696 checked byte for byte and against the image's
+    allocation size). Level 1,398,584 -> 1,431,814.
+  - step 24, the collision module's two geometric objects (fix roots) and the points element
+    (`fn_h_LoadElementPoints`, kind `points`). Fix 25,777 -> 25,803; the fix GEO block has no
+    reachable unreached slot.
+  Sweep after step 24 (Menu + 70, 70 ok): 0 differences, 0 deferred, 0 unresolved, 0 pointer
+  reads off a slot, 0 wrong targets; level slots reached 1,431,814 of 1,505,879, fix 25,803 of
+  29,495. MSVC Win32 wide and gate build. Still reachable and not loaded (Morb_00): the list
+  back-links the loaders rebuild through the macros and never read (next or previous, father
+  and last-element slots of states, arcs, graph nodes, arc lists, character nodes, sectors,
+  families, ZDx / zone set / activation lists, object types, always models, AI models: covered
+  by the check, not counted); the 3D data's +0x78, +0x9C, +0xB8 (the engine clears them: 0
+  deferred); the key and pad name table (block 6/0, 82); the text font and text geometric
+  objects (level roots `eWideRootTextFont`, `eWideRootTextGeoObject`: loaded, the text font's
+  point array differs once in Morb_00, not committed: the engine likely rewrites it when it
+  draws text, unverified); 0x10-byte elements with an exe-side father in the level's GAM block
+  (44), small AI allocations (13/0 ~24, 13/1 ~20), the alphabet root.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
