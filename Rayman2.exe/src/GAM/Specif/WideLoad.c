@@ -68,7 +68,7 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ulSuperObjectTypeActor    2
 #define C_ulPerso3dData             0x00
 #define C_ul3dDataMatrix            0x18
-#define C_ulTextFontField           0x14
+#define C_ulGeoObjectElements       0x14    /* GEO_tdstGeometricObject: d_stListOfElements */
 #define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList.hLastElementDyn */
 #define C_ulInputNbEntryElement     0x700   /* IPT_tdstInput: ulNumberOfEntryElement */
 
@@ -163,6 +163,11 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
 static unsigned char gs_bCheckFix;
+/* the magic mirror's geometric object (fix memory): on x86 the PC's fix and game cameras made
+   at the device's creation lie at its address and in its points, and the engine adjusts them
+   to the viewports (GLI_xAdjustCameraToViewport2 writes their translation) before the first
+   level: changed by the game like the fix data after the first level, so not checked */
+static SNA_tdxWideAddress gs_xMagicMirrorObject;
 static unsigned long gs_ulCheckKind;
 static SNA_tdxWideAddress gs_xCheckAddress;
 static char gs_a_szDifference[C_lMaxDifferences][160];
@@ -406,8 +411,8 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     }
 
     fn_ulLong(eWideRootAlphabet, 0);
-    ulValue = fn_ulLong(eWideRootTextFont, 0);
-    SNA_fn_ulWideReadDword(SNA_fn_xWideReadPointer((SNA_tdxWideAddress)ulValue + C_ulTextFontField));
+    ulValue = fn_ulLong(eWideRootMagicMirrorObject, 0);
+    SNA_fn_ulWideReadDword(SNA_fn_xWideReadPointer((SNA_tdxWideAddress)ulValue + C_ulGeoObjectElements));
     fn_ulLong(eWideRootMapMusic, 0);
     fn_ulLong(eWideRootMapMusic, 1);
     if (!SNA_fn_bWideCloseGpt() || gs_bNoMemory)
@@ -485,6 +490,15 @@ void GAM_fn_vWideLoadLevel(void)
             break;
         case eWideRootTextTexture:
             fn_p_stLoadTexture(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootMagicMirrorObject:
+            gs_xMagicMirrorObject = gs_d_stRoot[ulRoot].xAddress;
+            fn_h_LoadGeometricObject(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootTextGeoObject:
+            /* g_a_hTextGeoObject (odd indices; even: g_a_xTextElement's index) */
+            if (gs_d_stRoot[ulRoot].ulIndex % 2 == 1)
+                fn_h_LoadGeometricObject(gs_d_stRoot[ulRoot].xAddress);
             break;
         case eWideRootObjectTypes:
             /* each list from its anchor's last element */
@@ -735,7 +749,8 @@ static void fn_vCheck(unsigned char _bFixLoad)
             continue;
         p_vEngine = SNA_fn_p_vWideEngine(xAddress);
         if (p_vEngine == NULL || M_bWideFixLoadKind(ulKind) != _bFixLoad
-            || (SNA_fn_bWideIsFix(xAddress) && !gs_bCheckFix && !_bFixLoad))
+            || (SNA_fn_bWideIsFix(xAddress) && !gs_bCheckFix && !_bFixLoad)
+            || (xAddress == gs_xMagicMirrorObject && ulKind == eWideKindGeometricObject))
         {
             gs_a_stCheck[ulKind].ulSkipped++;
             continue;
