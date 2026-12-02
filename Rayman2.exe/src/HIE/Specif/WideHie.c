@@ -151,14 +151,12 @@ static void *fn_p_vLoadLinkedObject(unsigned long ulType, SNA_tdxWideAddress xSl
     return NULL;
 }
 
+static void fn_vFillSuperObject(HIE_tdstSuperObject *hSuperObject, SNA_tdxWideAddress _xSuperObject);
+
 HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject)
 {
     HIE_tdstSuperObject *hSuperObject;
-    HIE_tdstSuperObject *hChild;
     SNA_tdxWideAddress xFather;
-    SNA_tdxWideAddress xChild;
-    SNA_tdxWideAddress xNext;
-    long lChild;
 
     if (_xSuperObject == 0)
         return NULL;
@@ -180,7 +178,42 @@ HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject)
     if (hSuperObject == NULL)
         return NULL;
     SNA_fn_bWideRemember(_xSuperObject, eWideKindSuperObject, hSuperObject);
+    fn_vFillSuperObject(hSuperObject, _xSuperObject);
+    return hSuperObject;
+}
 
+/* The always' super-objects (HIE_fn_p_stCreateSuperObjectTab in the original's
+   fn_vFirstInitAlwaysStructure): the PC's image holds the array; every element is remembered
+   first (the hierarchy may reach one through its links), then filled. */
+HIE_tdstSuperObject *HIE_fn_p_stWideLoadSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb)
+{
+    HIE_tdstSuperObject *d_stSuperObject;
+    unsigned long ulIndex;
+
+    if (_xArray == 0 || _ulNb == 0)
+        return NULL;
+    d_stSuperObject = (HIE_tdstSuperObject *)SNA_fn_p_vWideFind(_xArray, eWideKindSuperObject);
+    if (d_stSuperObject != NULL)
+        return d_stSuperObject;
+    d_stSuperObject = (HIE_tdstSuperObject *)SNA_fn_p_vWideAlloc(_xArray, _ulNb * sizeof(HIE_tdstSuperObject));
+    if (d_stSuperObject == NULL)
+        return NULL;
+    for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
+        SNA_fn_bWideRemember(_xArray + C_ulSizeofSuperObject * ulIndex, eWideKindSuperObject, &d_stSuperObject[ulIndex]);
+    for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
+        fn_vFillSuperObject(&d_stSuperObject[ulIndex], _xArray + C_ulSizeofSuperObject * ulIndex);
+    return d_stSuperObject;
+}
+
+static void fn_vFillSuperObject(HIE_tdstSuperObject *hSuperObject, SNA_tdxWideAddress _xSuperObject)
+{
+    HIE_tdstSuperObject *hChild;
+    SNA_tdxWideAddress xFather;
+    SNA_tdxWideAddress xChild;
+    SNA_tdxWideAddress xNext;
+    long lChild;
+
+    xFather = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectFather);
     hSuperObject->ulTypeOfLinkedObject = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectType);
     hSuperObject->lNumberOfChildren = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectNumberOfChildren);
     hSuperObject->lLastComputeFrame = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectLastComputeFrame);
@@ -227,7 +260,6 @@ HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject)
         hSuperObject->p_stNextBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectNextBrother));
         hSuperObject->p_stPrevBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectPrevBrother));
     }
-    return hSuperObject;
 }
 
 /*----------------------------------------------------------------------------------------*/

@@ -138,7 +138,8 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     WP_fn_vWideCheckListOfArc, WP_fn_vWideCheckArc, AI_fn_vWideCheckString,
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
     IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage,
-    GAM_fn_vWideCheckObjectTypeElement, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GAM_fn_vWideCheckObjectTypeElement, GAM_fn_vWideCheckAlwaysModel,
+    GAM_fn_vWideCheckAlwaysMind, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -151,7 +152,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
-    "vmat", "atexnode", "texture", "entry", "language", "otype",
+    "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };
@@ -175,6 +176,8 @@ static unsigned long gs_ulRefsPushed;     /* references resolved after the level
 static unsigned long gs_ulRefsLeft;
 
 static GAM_tdstWideRoot *gs_d_stRoot;
+static unsigned long gs_a_ulAlways[GAM_C_ulWideAlwaysNbDwords];  /* g_stAlways as the level's .gpt holds it */
+static SNA_tdxWideAddress gs_xAlwaysModelLast;
 static unsigned long gs_ulNbRoots;
 static unsigned long gs_ulNbFixRoots;
 static unsigned long gs_ulMaxRoots;
@@ -361,9 +364,9 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     fn_ulLong(eWideRootInactiveDynamicWorld, 0);
     fn_ulLong(eWideRootFatherSector, 0);
     fn_ulLong(eWideRootMapLinkPosList, 0);
-    fn_vBlock(eWideRootAlways, 0, C_ulSizeofAlways, NULL);
+    fn_vBlock(eWideRootAlways, 0, C_ulSizeofAlways, gs_a_ulAlways);
     fn_ulLong(eWideRootAlwaysModelFirst, 0);
-    fn_ulLong(eWideRootAlwaysModelLast, 0);
+    gs_xAlwaysModelLast = (SNA_tdxWideAddress)fn_ulLong(eWideRootAlwaysModelLast, 0);
     for (ulIndex = 0; ulIndex < 4; ulIndex++)
         fn_ulLong(eWideRootFixLink, ulIndex);
     fn_vBlock(eWideRootObjectTypes, 0, C_ulSizeofObjectTypes, NULL);
@@ -452,7 +455,9 @@ void GAM_fn_vWideLoadLevel(void)
     HIE_tdstSuperObject *hEntry;
     tdstEngineObject *p_stCharacter;
 
-    /* the fix objects, then the hierarchy from the level's roots */
+    /* the always structure first (the hierarchy may hold a generated always), the fix
+       objects, then the hierarchy from the level's roots */
+    GAM_fn_vWideLoadAlways(gs_a_ulAlways, gs_xAlwaysModelLast);
     for (ulPatch = 0; ulPatch < gs_ulNbFixPatches; ulPatch++)
         fn_p_stLoadCharacter(gs_a_stFixPatch[ulPatch].xCharacter);
     for (ulRoot = gs_ulNbFixRoots; ulRoot < gs_ulNbRoots; ulRoot++)

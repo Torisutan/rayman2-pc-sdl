@@ -22,6 +22,7 @@
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstEngineObject, retail layout (0x38 bytes) */
+#define C_ulSizeofCharacter             0x38
 #define C_ulCharacter3dData             0x00
 #define C_ulCharacterStandardGame       0x04
 #define C_ulCharacterDynam              0x08
@@ -235,6 +236,8 @@ MS_tdxHandleToSectInfo GAM_fn_hWideLoadSectInfo(SNA_tdxWideAddress _xSectInfo)
     return h_SectInfo;
 }
 
+static void fn_vFillCharacter(tdstEngineObject *p_stEngineObject, SNA_tdxWideAddress _xCharacter);
+
 tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
 {
     tdstEngineObject *p_stEngineObject;
@@ -248,7 +251,35 @@ tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
     if (p_stEngineObject == NULL)
         return NULL;
     SNA_fn_bWideRemember(_xCharacter, eWideKindCharacter, p_stEngineObject);
+    fn_vFillCharacter(p_stEngineObject, _xCharacter);
+    return p_stEngineObject;
+}
 
+/* The always' engine objects (d_stAlwaysEngineObjectInit, allocated by the original's
+   fn_vFirstInitAlwaysStructure): the PC's image holds the array; every element is remembered
+   first, then filled. */
+tdstEngineObject *GAM_fn_d_stWideLoadCharacterArray(SNA_tdxWideAddress _xArray, unsigned long _ulNb)
+{
+    tdstEngineObject *d_stEngineObject;
+    unsigned long ulIndex;
+
+    if (_xArray == 0 || _ulNb == 0)
+        return NULL;
+    d_stEngineObject = (tdstEngineObject *)SNA_fn_p_vWideFind(_xArray, eWideKindCharacter);
+    if (d_stEngineObject != NULL)
+        return d_stEngineObject;
+    d_stEngineObject = (tdstEngineObject *)SNA_fn_p_vWideAlloc(_xArray, _ulNb * sizeof(tdstEngineObject));
+    if (d_stEngineObject == NULL)
+        return NULL;
+    for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
+        SNA_fn_bWideRemember(_xArray + C_ulSizeofCharacter * ulIndex, eWideKindCharacter, &d_stEngineObject[ulIndex]);
+    for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
+        fn_vFillCharacter(&d_stEngineObject[ulIndex], _xArray + C_ulSizeofCharacter * ulIndex);
+    return d_stEngineObject;
+}
+
+static void fn_vFillCharacter(tdstEngineObject *p_stEngineObject, SNA_tdxWideAddress _xCharacter)
+{
     /* the 3D data first: the standard game loads the perso's super-object, whose matrices
        may lie in the 3D data (the original loads the standard game first; its matrices are
        separate objects) */
@@ -266,7 +297,6 @@ tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
     p_stEngineObject->h_MSWay = fn_h_LoadCharacterWay(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterWay));
     p_stEngineObject->h_MSSound = fn_h_LoadSound(SNA_fn_xWideReadPointer(_xCharacter + C_ulCharacterSound));
     /* particle source, animation effect, magnet: never set in the retail levels (deferred) */
-    return p_stEngineObject;
 }
 
 /*----------------------------------------------------------------------------------------*/
@@ -379,7 +409,11 @@ void GAM_fn_vWideCheckBrain(void *_p_vNative, void *_p_vEngine)
     AI_tdstBrain *p_stN = (AI_tdstBrain *)_p_vNative;
     AI_tdstBrain *p_stE = (AI_tdstBrain *)_p_vEngine;
 
-    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stMind, eWideKindMind);
+    /* a generated always's mind is a buffer (GAM/Specif/WideAlw.c) */
+    if (p_stE->p_stMind != NULL && SNA_fn_p_vWideFind(SNA_fn_xWideSource(p_stE->p_stMind), eWideKindAlwaysMind) != NULL)
+        GAM_M_vWideCheckPointer(p_stN, p_stE, p_stMind, eWideKindAlwaysMind);
+    else
+        GAM_M_vWideCheckPointer(p_stN, p_stE, p_stMind, eWideKindMind);
     GAM_M_vWideCheckValue(p_stN, p_stE, hLastCollidedGoThroughMaterial);
     GAM_M_vWideCheckValue(p_stN, p_stE, bWarnMechanicsFlag);
 }

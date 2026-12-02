@@ -181,6 +181,8 @@ typedef enum GAM_tdeWideKind_
     eWideKindEntryElement,      /* IPT_tdstEntryElement: one element of the input structure's array */
     eWideKindLanguage,          /* FON_tdstLanguage: one element of the language array, or the common language */
     eWideKindObjectTypeElement, /* tdstObjectTypeElement: a family, model or personal type name */
+    eWideKindAlwaysModel,       /* tdstAlwaysModelList: one element of the always models' list */
+    eWideKindAlwaysMind,        /* a generated always's mind: a buffer until a creation fills it */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -331,6 +333,16 @@ struct IPT_tdstEntryElement_;
 extern void IPT_fn_vLoadAllKeyActions(SNA_tdxWideAddress _xEntryElementArray, unsigned long _ulNbEntries);
 extern struct IPT_tdstEntryElement_ *IPT_fn_hWideLoadEntryElement(SNA_tdxWideAddress _xEntry);
 /* the font module's languages and texts, at the fix's load (FON/Specif/WideFon.c) */
+/* g_stAlways, retail layout: the dwords GAM_fn_vWideLoadAlways reads (GAM/Specif/WideAlw.c) */
+#define GAM_C_ulWideAlwaysMaxNumber         0
+#define GAM_C_ulWideAlwaysSuperObject       4
+#define GAM_C_ulWideAlwaysEngineObjectInit  5
+#define GAM_C_ulWideAlwaysGenerator         6
+#define GAM_C_ulWideAlwaysNbDwords          7
+extern void GAM_fn_vWideLoadAlways(const unsigned long *_a_ulAlways, SNA_tdxWideAddress _xLastModel);
+/* arrays of objects the image holds in place: every element remembered, then filled */
+extern struct tdstEngineObject_ *GAM_fn_d_stWideLoadCharacterArray(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
+extern struct HIE_tdstSuperObject *HIE_fn_p_stWideLoadSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
 /* one list of g_stObjectTypes from its last element (GAM/Specif/WideOTyp.c) */
 extern void GAM_fn_vWideLoadObjectTypeList(long _lList, SNA_tdxWideAddress _xLastElement);
 extern void FON_fn_vWideLoadLanguages(SNA_tdxWideAddress _xLanguageArray, unsigned long _ulNbLanguages,
@@ -497,6 +509,8 @@ extern void GLI_fn_vWideCheckTexture(void *_p_vNative, void *_p_vEngine);
 extern void IPT_fn_vWideCheckEntryElement(void *_p_vNative, void *_p_vEngine);
 extern void FON_fn_vWideCheckLanguage(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckObjectTypeElement(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckAlwaysModel(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckAlwaysMind(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);

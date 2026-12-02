@@ -505,6 +505,10 @@ AI_tdstMind *fn_p_stLoadBrain(SNA_tdxWideAddress _xMind)
     p_stMind = (AI_tdstMind *)SNA_fn_p_vWideFind(_xMind, eWideKindMind);
     if (p_stMind != NULL)
         return p_stMind;
+    /* a generated always's: a buffer (GAM/Specif/WideAlw.c) */
+    p_stMind = (AI_tdstMind *)SNA_fn_p_vWideFind(_xMind, eWideKindAlwaysMind);
+    if (p_stMind != NULL)
+        return p_stMind;
     p_stMind = (AI_tdstMind *)SNA_fn_p_vWideAlloc(_xMind, sizeof(AI_tdstMind));
     if (p_stMind == NULL)
         return NULL;
