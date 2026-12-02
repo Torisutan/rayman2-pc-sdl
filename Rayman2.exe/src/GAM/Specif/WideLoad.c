@@ -37,7 +37,10 @@ extern unsigned long GAM_pc_g_a_ulFixObject[21];
 /* retail sizes of what the engine reads from the .gpt streams */
 #define C_ulSizeofFixBlock          0xAC    /* GAM/Initeng.c: aucFixBlock5002C0 */
 #define C_ulSizeofInput             0xB20   /* IPT_tdstInput */
-#define C_ulSizeofFontGeneral       0x14
+#define C_ulSizeofFontGeneral       0x14    /* FON_tdstGeneral */
+#define C_ulFontNumberOfLanguages   0x08
+#define C_ulFontLanguageArray       0x0C
+#define C_ulFontCommonLanguage      0x10
 #define C_ulSizeofMatrix            0x58    /* POS_tdstCompletePosition */
 #define C_ulSizeofAlways            0x1C    /* g_stAlways */
 #define C_ulSizeofObjectTypes       0x24    /* tdstObjectType */
@@ -132,7 +135,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GLI_fn_vWideCheckLight, WP_fn_vWideCheckWayPoint, WP_fn_vWideCheckGraph, WP_fn_vWideCheckGraphNode,
     WP_fn_vWideCheckListOfArc, WP_fn_vWideCheckArc, AI_fn_vWideCheckString,
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
-    IPT_fn_vWideCheckEntryElement, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -145,14 +148,14 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
-    "vmat", "atexnode", "texture", "entry",
+    "vmat", "atexnode", "texture", "entry", "language",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };
 
 /* the kinds the fix's loaders build at its load (the input actions): checked then, before the
    game changes the engine's (the pad layout, the options), not with the levels */
-#define M_bWideFixLoadKind(_ulKind) ((unsigned char)((_ulKind) == eWideKindEntryElement))
+#define M_bWideFixLoadKind(_ulKind) ((unsigned char)((_ulKind) == eWideKindEntryElement || (_ulKind) == eWideKindLanguage))
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
 static unsigned char gs_bCheckFix;
@@ -247,6 +250,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     unsigned long ulValue;
     SNA_tdxWideAddress xAnimEvents = 0, xMorphData = 0;
     SNA_tdxWideAddress xEntryElementArray;
+    unsigned long a_ulFont[C_ulSizeofFontGeneral / 4];
     unsigned char a_ucStacks[C_ulNbStacks * 16];
     unsigned long a_ulInput[C_ulSizeofInput / 4];
 
@@ -264,7 +268,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     fn_ulLong(eWideRootKeyAndPadDefine, 0);
     fn_vBlock(eWideRootInputStructure, 0, C_ulSizeofInput, a_ulInput);
     xEntryElementArray = (SNA_tdxWideAddress)fn_ulLong(eWideRootEntryElementArray, 0);
-    fn_vBlock(eWideRootFontGeneral, 0, C_ulSizeofFontGeneral, NULL);
+    fn_vBlock(eWideRootFontGeneral, 0, C_ulSizeofFontGeneral, a_ulFont);
     SNA_fn_vWideGptRaw(a_ucStacks, sizeof(a_ucStacks));
     /* the stacks' addresses (in the fix's image), in eStack order */
     for (ulIndex = 0; ulIndex < C_ulNbAnimStacks; ulIndex++)
@@ -285,6 +289,9 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
        checked now: the game changes the engine's before the first level (the pad layout, the
        options) */
     IPT_fn_vLoadAllKeyActions(xEntryElementArray, a_ulInput[C_ulInputNbEntryElement / 4]);
+    FON_fn_vWideLoadLanguages((SNA_tdxWideAddress)a_ulFont[C_ulFontLanguageArray / 4],
+                              a_ulFont[C_ulFontNumberOfLanguages / 4] & 0xFFFF,
+                              (SNA_tdxWideAddress)a_ulFont[C_ulFontCommonLanguage / 4]);
     fn_vCheck(1);
     fn_vReportCheck("fix load");
     return 1;

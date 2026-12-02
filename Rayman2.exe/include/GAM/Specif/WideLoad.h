@@ -179,6 +179,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindAnimatedTextureNode, /* GLI_tdstAnimatedTextureNode: one element of a visual material's chain */
     eWideKindTexture,           /* GLI_tdstTexture */
     eWideKindEntryElement,      /* IPT_tdstEntryElement: one element of the input structure's array */
+    eWideKindLanguage,          /* FON_tdstLanguage: one element of the language array, or the common language */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -328,6 +329,9 @@ extern struct WP_tdstGraph_ *fn_hLoadGraph(SNA_tdxWideAddress _xGraph);
 struct IPT_tdstEntryElement_;
 extern void IPT_fn_vLoadAllKeyActions(SNA_tdxWideAddress _xEntryElementArray, unsigned long _ulNbEntries);
 extern struct IPT_tdstEntryElement_ *IPT_fn_hWideLoadEntryElement(SNA_tdxWideAddress _xEntry);
+/* the font module's languages and texts, at the fix's load (FON/Specif/WideFon.c) */
+extern void FON_fn_vWideLoadLanguages(SNA_tdxWideAddress _xLanguageArray, unsigned long _ulNbLanguages,
+                                      SNA_tdxWideAddress _xCommonLanguage);
 /* COL/Specif/WideOct.c: a geometric object's octree, copied (the console builds it at load,
    COL_fn_bCreateOctree; the PC's image holds it) */
 struct COL_tdstOctree_;
@@ -488,7 +492,7 @@ extern void GLI_fn_vWideCheckVisualMaterial(void *_p_vNative, void *_p_vEngine);
 extern void GLI_fn_vWideCheckAnimatedTextureNode(void *_p_vNative, void *_p_vEngine);
 extern void GLI_fn_vWideCheckTexture(void *_p_vNative, void *_p_vEngine);
 extern void IPT_fn_vWideCheckEntryElement(void *_p_vNative, void *_p_vEngine);
-extern void IPT_fn_vWideCheckEntryElement(void *_p_vNative, void *_p_vEngine);
+extern void FON_fn_vWideCheckLanguage(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);
