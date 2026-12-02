@@ -139,6 +139,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindElementSpheres,    /* GEO_tdstElementSpheres */
     eWideKindElementCones,      /* GEO_tdstElementCones */
     eWideKindElementAlignedBoxes, /* GEO_tdstElementAlignedBoxes */
+    eWideKindElementPoints,     /* GEO_tdstElementPoints */
     eWideKindOctree,            /* COL_tdstOctree: a geometric object's */
     eWideKindOctreeNode,        /* COL_tdstOctreeNode */
     eWideKindDynam,             /* MS_tdstDynam: a perso's mechanics */
@@ -473,6 +474,7 @@ extern void GEO_fn_vWideCheckSprite(void *_p_vNative, void *_p_vEngine);
 extern void GEO_fn_vWideCheckElementSpheres(void *_p_vNative, void *_p_vEngine);
 extern void GEO_fn_vWideCheckElementCones(void *_p_vNative, void *_p_vEngine);
 extern void GEO_fn_vWideCheckElementAlignedBoxes(void *_p_vNative, void *_p_vEngine);
+extern void GEO_fn_vWideCheckElementPoints(void *_p_vNative, void *_p_vEngine);
 extern void COL_fn_vWideCheckOctree(void *_p_vNative, void *_p_vEngine);
 extern void COL_fn_vWideCheckOctreeNode(void *_p_vNative, void *_p_vEngine);
 extern void DNM_fn_vWideCheckDynam(void *_p_vNative, void *_p_vEngine);

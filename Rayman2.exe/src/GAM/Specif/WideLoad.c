@@ -124,7 +124,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GEO_fn_vWideCheckVisualSet, PCS_fn_vWideCheckCollideSet, GEO_fn_vWideCheckGeometricObject,
     GEO_fn_vWideCheckElementIndexedTriangles, GEO_fn_vWideCheckElementSprites, GEO_fn_vWideCheckSprite,
     GEO_fn_vWideCheckElementSpheres, GEO_fn_vWideCheckElementCones, GEO_fn_vWideCheckElementAlignedBoxes,
-    COL_fn_vWideCheckOctree,
+    GEO_fn_vWideCheckElementPoints, COL_fn_vWideCheckOctree,
     COL_fn_vWideCheckOctreeNode, DNM_fn_vWideCheckDynam, DNM_fn_vWideCheckDynamics, DNM_fn_vWideCheckReport,
     DNM_fn_vWideCheckParsingDatas, CAM_fn_vWideCheckCineinfo, CAM_fn_vWideCheckInternalCineinfo,
     GAM_fn_vWideCheckMicro, GAM_fn_vWideCheckWay, GAM_fn_vWideCheckCollSet, GAM_fn_vWideCheckZdxList,
@@ -148,7 +148,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "actionentry", "dsgvar", "dsgmem", "dsgbuffer", "family", "state", "transition", "prohibit",
     "objectstable", "otelement", "eventintable", "vector", "sphere", "box", "idcard", "gamemat",
     "collidemat", "mecmat", "anim", "po", "ipo", "rli", "lodrli", "colors", "vs", "cs", "geo",
-    "it", "sprites", "sprite", "spheres", "cones", "aboxes", "octree", "onode", "dynam", "dynamics", "report",
+    "it", "sprites", "sprite", "spheres", "cones", "aboxes", "points", "octree", "onode", "dynam", "dynamics", "report",
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
@@ -458,6 +458,11 @@ void GAM_fn_vWideLoadLevel(void)
     /* the always structure first (the hierarchy may hold a generated always), the fix
        objects, then the hierarchy from the level's roots */
     GAM_fn_vWideLoadAlways(gs_a_ulAlways, gs_xAlwaysModelLast);
+    /* the collision module's two geometric objects (fix roots: g_hCollisionGeoObj,
+       g_hStaticCollisionGeoObj) */
+    for (ulRoot = 0; ulRoot < gs_ulNbFixRoots; ulRoot++)
+        if (gs_d_stRoot[ulRoot].ulKind == eWideRootCollisionGeoObj || gs_d_stRoot[ulRoot].ulKind == eWideRootStaticCollisionGeoObj)
+            fn_h_LoadGeometricObject(gs_d_stRoot[ulRoot].xAddress);
     for (ulPatch = 0; ulPatch < gs_ulNbFixPatches; ulPatch++)
         fn_p_stLoadCharacter(gs_a_stFixPatch[ulPatch].xCharacter);
     for (ulRoot = gs_ulNbFixRoots; ulRoot < gs_ulNbRoots; ulRoot++)

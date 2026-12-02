@@ -6,13 +6,13 @@
                 docs/PLAN.md "64-bit data"; the original engine's console loaders:
                 GLI/Specif/load.c, fn_h_LoadGeometricObject, fn_h_LoadElementIndexedTriangles,
                 fn_h_LoadElementSprites, fn_h_LoadSprite, fn_h_LoadElementSpheres,
-                fn_h_LoadElementCones, fn_h_LoadElementAlignedBoxes)
+                fn_h_LoadElementCones, fn_h_LoadElementAlignedBoxes, fn_h_LoadElementPoints)
 
   The console loaders create each object from its record; the PC's image holds the objects
   themselves. Arrays without pointers (points, normals, faces, UVs, index lists, thresholds,
   sprite arrays) are copied, arrays of pointers loaded element by element (the materials are
   game materials). The elements of the types the images hold are loaded (indexed triangles,
-  sprites, spheres, cones, aligned boxes); the other types do not occur in the retail data and stay NULL
+  sprites, spheres, cones, aligned boxes, points); the other types do not occur in the retail data and stay NULL
   (deferred, counted by the check). The points' received light intensities and the parallel
   boxes are null in every image: deferred likewise. The octree is the collision module's
   (COL/Specif/WideOct.c).
@@ -105,6 +105,13 @@
 #define C_ulIndexedConeBasePoint                0x02
 #define C_ulIndexedConeBaseRadius               0x04
 #define C_ulIndexedConeMaterial                 0x08
+
+/* GEO_tdstElementPoints, retail layout (0x10 bytes) */
+#define C_ulElementPointsFatness                0x00
+#define C_ulElementPointsListOfPointIndex       0x04
+#define C_ulElementPointsMaterial               0x08
+#define C_ulElementPointsNbPoints               0x0C
+#define C_ulElementPointsIndexOfParallelBox     0x0E
 
 /* GEO_tdstIndexedAlignedBox, retail layout (0x08 bytes) */
 #define C_ulSizeofIndexedAlignedBox             0x08
@@ -374,6 +381,26 @@ static GEO_tdstElementAlignedBoxes *fn_h_LoadElementAlignedBoxes(SNA_tdxWideAddr
     return p_stElement;
 }
 
+static GEO_tdstElementPoints *fn_h_LoadElementPoints(SNA_tdxWideAddress _xElement)
+{
+    GEO_tdstElementPoints *p_stElement;
+
+    p_stElement = (GEO_tdstElementPoints *)SNA_fn_p_vWideFind(_xElement, eWideKindElementPoints);
+    if (p_stElement != NULL)
+        return p_stElement;
+    p_stElement = (GEO_tdstElementPoints *)SNA_fn_p_vWideAlloc(_xElement, sizeof(GEO_tdstElementPoints));
+    if (p_stElement == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xElement, eWideKindElementPoints, p_stElement);
+    p_stElement->xFatness = SNA_fn_fWideReadFloat(_xElement + C_ulElementPointsFatness);
+    p_stElement->hMaterial = fn_h_LoadGameMaterial(SNA_fn_xWideReadPointer(_xElement + C_ulElementPointsMaterial));
+    p_stElement->xNbPoints = fn_xReadIndex(_xElement + C_ulElementPointsNbPoints);
+    p_stElement->xIndexOfParallelBox = fn_xReadIndex(_xElement + C_ulElementPointsIndexOfParallelBox);
+    p_stElement->d_xListOfPointIndex = GAM_fn_d_wWideLoadIndices(
+        SNA_fn_xWideReadPointer(_xElement + C_ulElementPointsListOfPointIndex), fn_ulCount(p_stElement->xNbPoints));
+    return p_stElement;
+}
+
 /* an element by its type: the types the images hold; NULL for the others (deferred) */
 static void *fn_p_vLoadElement(ACP_tdxIndex xType, SNA_tdxWideAddress xElement)
 {
@@ -391,6 +418,8 @@ static void *fn_p_vLoadElement(ACP_tdxIndex xType, SNA_tdxWideAddress xElement)
         return fn_h_LoadElementCones(xElement);
     case GEO_C_xElementAlignedBoxes:
         return fn_h_LoadElementAlignedBoxes(xElement);
+    case GEO_C_xElementPoints:
+        return fn_h_LoadElementPoints(xElement);
     default:
         return NULL;
     }
@@ -411,6 +440,8 @@ static unsigned long fn_ulElementKind(ACP_tdxIndex xType)
         return eWideKindElementCones;
     case GEO_C_xElementAlignedBoxes:
         return eWideKindElementAlignedBoxes;
+    case GEO_C_xElementPoints:
+        return eWideKindElementPoints;
     default:
         return eWideKindNone;
     }
@@ -672,6 +703,19 @@ void GEO_fn_vWideCheckElementAlignedBoxes(void *_p_vNative, void *_p_vEngine)
         GAM_M_vWideCheckValue(p_stAlignedBoxN, p_stAlignedBoxE, xMaxPoint);
         GAM_M_vWideCheckPointer(p_stAlignedBoxN, p_stAlignedBoxE, hMaterial, eWideKindGameMaterial);
     }
+}
+
+void GEO_fn_vWideCheckElementPoints(void *_p_vNative, void *_p_vEngine)
+{
+    GEO_tdstElementPoints *p_stN = (GEO_tdstElementPoints *)_p_vNative;
+    GEO_tdstElementPoints *p_stE = (GEO_tdstElementPoints *)_p_vEngine;
+
+    GAM_M_vWideCheckValue(p_stN, p_stE, xFatness);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hMaterial, eWideKindGameMaterial);
+    GAM_M_vWideCheckValue(p_stN, p_stE, xNbPoints);
+    GAM_M_vWideCheckValue(p_stN, p_stE, xIndexOfParallelBox);
+    GAM_fn_vWideCheckArray(p_stN->d_xListOfPointIndex, p_stE->d_xListOfPointIndex,
+                           fn_ulCount(p_stE->xNbPoints) * sizeof(ACP_tdxIndex), eWideKindIndices, "d_xListOfPointIndex");
 }
 
 #endif /* RAYMAN2_WIDE_LEVELS */
