@@ -2556,6 +2556,27 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   point array differs once in Morb_00, not committed: the engine likely rewrites it when it
   draws text, unverified); 0x10-byte elements with an exe-side father in the level's GAM block
   (44), small AI allocations (13/0 ~24, 13/1 ~20), the alphabet root.
+  **Steps 25-26 (02.12.2026).** Upstream f42b901d merged (Fields.c, cineinfo.c in the original's
+  form; FIX #4, #9 re-applied; GAM_types.h CollSet init prototypes take tdeObjectTreeInit, order
+  M82). Step 25: the text geometric objects and the magic mirror's geometric object (the root
+  named "text font" before: GLI_pc_fn_vDisplayMagicMirror's object, +0x14 its elements). On x86
+  the PC's fix and game cameras lie at the mirror object's address and in its points (gdb
+  watchpoint): GLI_xAdjustCameraToViewport2 writes their translation into points 3-4 and 22-23
+  before the first level, so the object is not checked. Step 26: the key and pad name table
+  (`IPT_fn_hWideLoadKeyAndPadDefine`, kind keypad, at the fix's load): 118 records; 82 names are
+  image strings, the others raw addresses in the retail exe's .bss (0x556BF8, 0x5797xx-0x579834)
+  no retail code names, kept as values (open question, order M83). Sweep (Menu + 70, 70 ok):
+  0 differences, 0 deferred; level 1,431,814, fix 25,993 of 29,495; block 6/0 311 of 311.
+  Reachable and not loaded in Morb_00, classified (probe): list back-links (step 4's decision:
+  states +0xC/+0x18, families +0/+0x14, object types +0, ZDx/zone set/activation lists +4,
+  graphs/nodes/arc lists/arcs, sectors' list anchors, character nodes +8, always models +0);
+  3D data +0x78/+0x9C/+0xB8 (cleared); the AI models' p_stListOfMacro (+0xC; missing in the
+  fork's and the decomp's AI_tdstAIModel: order M84) and its macros, trees, nodes (13/0, 13/1);
+  the engine structure's hAlwaysActiveCharactersList (+0x1EC: 0x10-byte elements {super-object,
+  next, prev, father}, father the retail exe address 0x5FFA0C, no slot; the engine reads the
+  list (AlwAct.c) until the level's desinit resets it: to load next); a_hViewportArray (+0x1D0,
+  0x28 bytes): discarded, CAM_fn_vInitCameras replaces it and nothing reads it before (gdb read
+  watchpoints, Menu); one string +0x10 (14/0); the alphabet root.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
