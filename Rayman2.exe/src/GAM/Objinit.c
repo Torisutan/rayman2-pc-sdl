@@ -12,33 +12,20 @@ extern tdstStructureHandleFunction g_a_stStructureHandleFunction[];   /* 0x0049F
 #include "ALW/ALW_globals.h"
 #include "SAI/SAI.h"
 #include <string.h>
+#include "GAM/Macros.h"
+#include "GAM/Actions/StdGame.h"
 
-/* 0x0045B760 */
 extern void __cdecl HIE_fn_vInitMatrixStack(void);
-#define GAM_p_vInitMatrixStack    HIE_fn_vInitMatrixStack
-/* 0x00406620 */
 void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSupObject);
-#define GAM_p_vInitAllObjectTree  ((void (__cdecl *)(int, HIE_tdstSuperObject *))fn_vInitAllObjectTree)
-/* 0x0040BC30 */
 void __cdecl fn_vInitAlwaysModel(int eObjIniType);
-#define GAM_p_vInitAlwaysModel(t) fn_vInitAlwaysModel((t))
-
-#define GAM_C_OTI_MapLoaded       1
 
 /* 0x00403290 */
 void fn_vInitAllObjectsWhenNewGameStart(void)
 {
 }
 
-#define GAM_C_OTI_ReinitTheMap   2
-#define GAM_C_OTI_PlayerDead     4
-
 /* 0x00406470 */
 extern void __cdecl CAM_fn_vReInitCameras(void);
-
-#define GAM_C_OTI_ReinitTheMap   2
-#define GAM_C_OTI_LoadSavedGame  3
-#define GAM_C_OTI_AlwaysCreated  4
 
 #ifndef HIE_C_ulActor
 #define HIE_C_ulActor            2
@@ -46,25 +33,13 @@ extern void __cdecl CAM_fn_vReInitCameras(void);
 #define HIE_C_ulMaskSuperObjOrNoAction  0x101
 
 extern void HIE_fn_vPopMatrix(void);
-#define HIE_p_vPushMatrix(so)                HIE_fn_vPushMatrix((HIE_tdstSuperObject *)(so))
-#define HIE_p_vInvalidateOneGlobalMatrix(so) HIE_fn_vInvalidateOneGlobalMatrix((HIE_tdstSuperObject *)(so))
-#define HIE_p_vPopMatrix()                   HIE_fn_vPopMatrix()
-/* 0x00405E50 */
 void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
-#define GAM_p_vInitOneObject(o, t)    fn_vInitOneObject((struct tdstEngineObject_ *)(o), (t))
-/* 0x00405F00 */
 void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
-#define GAM_p_vDesinitOneObject(o, t)  fn_vDesinitOneObject((struct tdstEngineObject_ *)(o), (t))
-/* 0x00412F20 */
 void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
-#define GAM_p_vDynamInit(o, t)        fn_vDynamInit((struct tdstEngineObject_ *)(o), (t))
-#define GAM_g_p_stCurrentMatrix       ((unsigned long *)GLI_g_p_stCurrentMatrix)
 
 #define GEO_M_vCopyMatrix(a,b)                    {POS_fn_vCopyMatrix((a),(b));}
 #define GAM_M_h3dDataGetFamily(h3d)               ((tdxHandleToFamilyList)(h3d)->h_Family)
 #include "HIE/HieSpObj.h"
-
-#define ALW_g_h_LstAlwaysModel  (*(unsigned int **)&g_stAlways.ALW_h_LstAlwaysModel)
 
 #include "DNM/DNM_types.h"
 
@@ -88,23 +63,19 @@ extern void __cdecl fn_v_DynamicFree(void *param_1);
 
 extern unsigned char __cdecl fn_ucIsAnAlwaysObject(void *p_stEngineObject);
 
-#define GAM_M_GetEngineObject(_hSO) \
-    ((_hSO)->ulTypeOfLinkedObject != 2 ? (struct tdstEngineObject_ *)0 \
-                                       : (struct tdstEngineObject_ *)(_hSO)->hLinkedObject.p_Void)
-
 #include "SCT/SectExt.h"
 
 /* 0x00453080 */
 extern void __cdecl SND_fn_vKillAllObjectTypeSound(long type);
 
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
-long *__cdecl GAM_pc_fn_p_vReleaseTypeTwoBlock(long *plBlock);
+HIE_tdstSuperObject *__cdecl fn_p_stFreeEngineSuperObject(HIE_tdstSuperObject *p_stSuperObject);
 void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
 {
     HIE_tdstSuperObject *p_stChild;
     HIE_tdstSuperObject *p_stNextChild;
 
-    p_stChild     = p_stSuperObject->p_stFirstChild;
+    p_stChild     = HIE_M_hFirstChild(p_stSuperObject);
     p_stNextChild = HIE_fn_hForceGetSuperObjectNextBrother(p_stChild);
     while (p_stChild != NULL)
     {
@@ -115,18 +86,19 @@ void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
 
     HIE_fn_vIsolate(p_stSuperObject);
 
-    switch (p_stSuperObject->ulTypeOfLinkedObject)
-    {
-    case 2:
-        if (!fn_ucIsAnAlwaysObject(GAM_M_GetEngineObject(p_stSuperObject)))
-        {
-            if (fn_bIsInFix(GAM_M_GetEngineObject(p_stSuperObject)) || FUN_0044f4e0() == 1)
-                fn_vDesinitOneObject(GAM_M_GetEngineObject(p_stSuperObject), GAM_C_OTI_MapLoaded);
-            else
-                GAM_pc_fn_p_vReleaseTypeTwoBlock((long *)p_stSuperObject);
-        }
-        break;
-    }
+	switch (HIE_fn_ulGetSuperObjectType(p_stSuperObject))
+	{
+	case HIE_C_ulActor:
+		if (!fn_ucIsAnAlwaysObject(M_GetEngineObject(p_stSuperObject)))
+		{
+
+			if (fn_bIsInFix(M_GetEngineObject(p_stSuperObject)) || FUN_0044f4e0() == 1)
+				fn_vDesinitOneObject(M_GetEngineObject(p_stSuperObject),OTI_MapLoaded);
+			else
+				fn_p_stFreeEngineSuperObject(p_stSuperObject);
+		}
+		break;
+	}
 }
 
 #define M_3dData_SAIFlags ((SAI_tdeFlags)(SAI_eInitWhenPlayerDead | SAI_eInitWhenReinitTheMap | SAI_eInitWhenMapLoaded))
@@ -139,38 +111,30 @@ unsigned short GAM_g_uw5115d0_storage;
 
 struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObject_ *p_stObject);
 
-long *__cdecl GAM_pc_fn_p_vReleaseTypeTwoBlock(long *plBlock)
+HIE_tdstSuperObject *__cdecl fn_p_stFreeEngineSuperObject(HIE_tdstSuperObject *p_stSuperObject)
 {
-    long lTag;
-    long lObject;
+    struct tdstEngineObject_ *p_stObject;
 
-    lTag = plBlock[0];
-    lObject = plBlock[1];
-    if (lTag == 2)
+    p_stObject = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(p_stSuperObject);
+    if (HIE_fn_ulGetSuperObjectType(p_stSuperObject) == HIE_C_ulActor)
     {
-        fn_p_stFreeEngineObject((struct tdstEngineObject_ *)lObject);
-        HIE_fn_vDestroySuperObject((HIE_tdstSuperObject *)plBlock);
-        return plBlock;
+        fn_p_stFreeEngineObject(p_stObject);
+        HIE_fn_vDestroySuperObject(p_stSuperObject);
+        return p_stSuperObject;
     }
-    ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x39, -1, 0xff, 0xff, (char *)0);
-    return plBlock;
+    M_GameWarningError(E_uwGameFreeEngineSuperObjectNoCharacter);
+    return p_stSuperObject;
 }
 
 void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObject_ *p_stObject)
 {
-    unsigned char *p_stHandleFn;
-    long          *p_hMiniStruct;
+    long i;
 
-    p_stHandleFn  = (unsigned char *)&g_a_stStructureHandleFunction[13].p_fn_vFreeFunction;
-    p_hMiniStruct = (long *)&p_stObject->h_MSMagnet;
-    do {
-        if (*p_hMiniStruct != 0)
-            (*(void (__cdecl **)(struct tdstEngineObject_ *))p_stHandleFn)(p_stObject);
-        p_stHandleFn  -= 0x18;
-        p_hMiniStruct -= 1;
-    } while ((long)p_stHandleFn >= (long)&g_a_stStructureHandleFunction[0].p_fn_vFreeFunction);
+    for (i=sizeof(tdstEngineObject)/sizeof(void*)-1;i>=0;i--)
+        if (M_VoidMiniStructurePointer(p_stObject,i)!=NULL)
+            g_a_stStructureHandleFunction[i].p_fn_vFreeFunction(p_stObject);
 
     fn_vGameFreeInHLM(p_stObject);
     return (struct tdstEngineObject_ *)0;
@@ -178,67 +142,37 @@ struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObjec
 
 void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType)
 {
-    unsigned char *p_stHandleFn;
-    long          *p_hMiniStruct;
+	long i;
 
-    if (p_stObject->h_3dData == NULL || p_stObject->h_StandardGame == NULL)
-    {
+	if (p_stObject->h_3dData==NULL||p_stObject->h_StandardGame==NULL)
+		M_GameFatalError(E_uwGameInitDesinitOneObjectNullPointer);
 
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x0C,
-                                C_lErmNoDebugData, 0xFF, 0xFF, (char *)0);
-    }
-    if (*(long *)p_stObject->h_StandardGame == C_InvalidObjectType)
-    {
+	if (M_ObjectGetFamilyType(p_stObject)==C_InvalidObjectType)
+		M_GameInformationError(E_uwGameInitOneObjectInvalidObject);
 
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x47,
-                                C_lErmNoDebugData, 0, 0, (char *)0);
-        ERM_fn_vClearLastError(0);
-    }
+	M_ForAllMiniStructureExceptNULL(p_stObject,i)
+	{
+		g_a_stStructureHandleFunction[i].p_fn_vInitFunction(p_stObject,eObjIniType);
+	}
+	if (eObjIniType==OTI_MapLoaded)
+		fn_vAllSecondPassAreDone(p_stObject->h_StandardGame);
 
-    p_stHandleFn  = (unsigned char *)&g_a_stStructureHandleFunction[0].p_fn_vInitFunction;
-    p_hMiniStruct = (long *)p_stObject;
-    do {
-        if (*p_hMiniStruct != 0)
-            (*(void (__cdecl **)(struct tdstEngineObject_ *, int))p_stHandleFn)
-                (p_stObject, eObjIniType);
-        p_stHandleFn  += 0x18;
-        p_hMiniStruct += 1;
-    } while (p_stHandleFn < (unsigned char *)&g_a_stStructureHandleFunction[14].p_fn_vInitFunction);
-
-    if (eObjIniType == GAM_C_OTI_MapLoaded)
-        p_stObject->h_StandardGame->ucMiscFlags |= GAM_C_AllSecondPassDone;
 }
 
 void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType)
 {
-    unsigned char *p_stHandleFn;
-    long          *p_hMiniStruct;
+	long i;
 
-    if (p_stObject->h_3dData == NULL || p_stObject->h_StandardGame == NULL)
-    {
+	if (p_stObject->h_3dData==NULL||p_stObject->h_StandardGame==NULL)
+		M_GameFatalError(E_uwGameInitDesinitOneObjectNullPointer);
 
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x0C,
-                                C_lErmNoDebugData, 0xFF, 0xFF, (char *)0);
-    }
-    if (*(long *)p_stObject->h_StandardGame == C_InvalidObjectType)
-    {
+	if (M_ObjectGetFamilyType(p_stObject)==C_InvalidObjectType)
+		M_GameInformationError(E_uwGameInitOneObjectInvalidObject);
 
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x47,
-                                C_lErmNoDebugData, 0, 0, (char *)0);
-        ERM_fn_vClearLastError(0);
-    }
-
-    p_stHandleFn  = (unsigned char *)&g_a_stStructureHandleFunction[0].p_fn_vDesinitFunction;
-    p_hMiniStruct = (long *)p_stObject;
-    do {
-        if (*p_hMiniStruct != 0)
-            (*(void (__cdecl **)(struct tdstEngineObject_ *, int))p_stHandleFn)
-                (p_stObject, eObjIniType);
-        p_stHandleFn  += 0x18;
-        p_hMiniStruct += 1;
-    } while (p_stHandleFn < (unsigned char *)&g_a_stStructureHandleFunction[14].p_fn_vDesinitFunction);
+	M_ForAllMiniStructureExceptNULL(p_stObject,i)
+	{
+		g_a_stStructureHandleFunction[i].p_fn_vDesinitFunction(p_stObject,eObjIniType);
+	}
 }
 
 /* 0x00405FA0 */
@@ -319,7 +253,7 @@ void __cdecl fn_vKillEngineObjectNotAlways(struct tdstEngineObject_ *p_stObject)
             fn_vStandardGameSetIsActivable(p_stObject->h_StandardGame, 1);
 
         if (fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_Always)
-            GAM_p_vInitOneObject(p_stObject, GAM_C_OTI_AlwaysCreated);
+            fn_vInitOneObject(p_stObject,OTI_Always);
         else
             M_UnactivateObject(p_stObject);
     }
@@ -347,24 +281,24 @@ void fn_vKillEngineObjectOrAlwaysByPointer(struct tdstEngineObject_ *p_stEngObj)
 /* 0x004062F0 */
 void __cdecl fn_vInitAllObjectsWhenMapJustLoaded(void)
 {
-    GAM_p_vInitMatrixStack();
-    GAM_p_vInitAllObjectTree(GAM_C_OTI_MapLoaded, gp_stDynamicWorld);
-    GAM_p_vInitAlwaysModel(GAM_C_OTI_MapLoaded);
+    HIE_fn_vInitMatrixStack();
+    fn_vInitAllObjectTree(OTI_MapLoaded, gp_stDynamicWorld);
+    fn_vInitAlwaysModel(OTI_MapLoaded);
 }
 
 /* 0x00406310 */
 void fn_vInitAllObjectsWorld(int eObjIniType)
 {
-    GAM_p_vInitAllObjectTree(eObjIniType, gp_stDynamicWorld);
-    GAM_p_vInitAllObjectTree(eObjIniType, gp_stInactiveDynamicWorld);
+    fn_vInitAllObjectTree(eObjIniType, gp_stDynamicWorld);
+    fn_vInitAllObjectTree(eObjIniType, gp_stInactiveDynamicWorld);
 }
 
 /* 0x00406340 */
 void __cdecl fn_vInitAllObjectsWhenSavedGameJustLoaded(void)
 {
-    GAM_p_vInitMatrixStack();
-    fn_vInitAllObjectsWorld(GAM_C_OTI_LoadSavedGame);
-    GAM_p_vInitAlwaysModel(GAM_C_OTI_LoadSavedGame);
+    HIE_fn_vInitMatrixStack();
+    fn_vInitAllObjectsWorld(OTI_LoadSavedGame);
+    fn_vInitAlwaysModel(OTI_LoadSavedGame);
 }
 
 void __cdecl fn_vReInitActorsWhenSectorBecomesActive(HIE_tdstSuperObject *_hSector)
@@ -450,9 +384,9 @@ void __cdecl fn_vInitObjectsWhenPlayerChangeSector(HIE_tdstSuperObject *hCharact
 }
 void __cdecl fn_vForceReinitAllObjects(void)
 {
-    GAM_p_vInitMatrixStack();
-    fn_vInitAllObjectsWorld(GAM_C_OTI_ReinitTheMap);
-    GAM_p_vInitAlwaysModel(GAM_C_OTI_ReinitTheMap);
+    HIE_fn_vInitMatrixStack();
+    fn_vInitAllObjectsWorld(OTI_ReinitTheMap);
+    fn_vInitAlwaysModel(OTI_ReinitTheMap);
     CAM_fn_vReInitCameras();
 }
 
@@ -522,9 +456,9 @@ void __cdecl fn_vSnifThePlayerIsDeadWithResurrectionAt(HIE_tdxHandleToSuperObjec
 /* 0x00406600 */
 void __cdecl fn_vInitAllObjectsWhenPlayerDead(void)
 {
-    GAM_p_vInitMatrixStack();
-    fn_vInitAllObjectsWorld(GAM_C_OTI_PlayerDead);
-    GAM_p_vInitAlwaysModel(GAM_C_OTI_PlayerDead);
+    HIE_fn_vInitMatrixStack();
+    fn_vInitAllObjectsWorld(OTI_PlayerDead);
+    fn_vInitAlwaysModel(OTI_PlayerDead);
 }
 
 void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSupObject)
@@ -537,15 +471,15 @@ void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSup
     tdxHandleToFamilyList hFamily;
     struct tdst3dData_ *h3dData;
 
-    HIE_p_vPushMatrix(p_stSupObject);
+    HIE_fn_vPushMatrix(p_stSupObject);
     GEO_M_vCopyMatrix((POS_tdxHandleToPosition)HIE_fn_hGetSuperObjectGlobalMatrix(p_stSupObject),
                       (POS_tdxHandleToPosition)GLI_g_p_stCurrentMatrix);
-    HIE_p_vInvalidateOneGlobalMatrix(p_stSupObject);
+    HIE_fn_vInvalidateOneGlobalMatrix(p_stSupObject);
 
     HIE_M_ForEachChildOf(p_stSupObject,p_stChild,i)
         fn_vInitAllObjectTree(eObjIniType,p_stChild);
 
-    HIE_p_vPopMatrix();
+    HIE_fn_vPopMatrix();
 
     p_stObject = (tdstEngineObject *)HIE_fn_hGetSuperObjectObject(p_stSupObject);
     ulSuperObjectType = HIE_fn_ulGetSuperObjectType(p_stSupObject);
@@ -618,13 +552,12 @@ void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSup
             }
             break;
         default:
-            ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xb, -1, 0xff, 0xff, NULL);
+            M_GameFatalError(E_uwGameInitAllObjectTreeBadInitType);
             break;
         }
 
-        HIE_p_vPushMatrix(p_stSupObject);
-        HIE_p_vPopMatrix();
+        HIE_fn_vPushMatrix(p_stSupObject);
+        HIE_fn_vPopMatrix();
 
         if (((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_stSupObject)))->h_Dynam!=NULL)
         {
@@ -703,36 +636,14 @@ void __cdecl fn_vLastDesinitFamilyStructure(void)
 
 void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
 {
-    tdstFamily *p_stThisFamily;
-    tdstFamily *p_stNextFamily;
+	struct tdstFamilyList_ *p_stThisFamily,*p_stNextFamily;
+	long i;
 
-    p_stThisFamily = GAM_g_stEngineStructure.hFamilyList.hFirstElementDyn;
-    p_stNextFamily = (p_stThisFamily != NULL) ? p_stThisFamily->hNextBrotherDyn : NULL;
-
-    while (p_stThisFamily != NULL)
-    {
-        if (p_stThisFamily->ucPriority == GAM_g_ucHLMMemoryBlock)
-        {
-            if (p_stThisFamily->hNextBrotherDyn != NULL)
-                p_stThisFamily->hNextBrotherDyn->hPrevBrotherDyn = p_stThisFamily->hPrevBrotherDyn;
-            if (p_stThisFamily->hPrevBrotherDyn != NULL)
-                p_stThisFamily->hPrevBrotherDyn->hNextBrotherDyn = p_stThisFamily->hNextBrotherDyn;
-            if (p_stThisFamily->hFatherDyn != NULL)
-            {
-                p_stThisFamily->hFatherDyn->lNumberOfElementsDyn -= 1;
-                if (p_stThisFamily->hFatherDyn->hFirstElementDyn == p_stThisFamily)
-                    p_stThisFamily->hFatherDyn->hFirstElementDyn = p_stThisFamily->hNextBrotherDyn;
-                if (p_stThisFamily->hFatherDyn->hLastElementDyn == p_stThisFamily)
-                    p_stThisFamily->hFatherDyn->hLastElementDyn = p_stThisFamily->hPrevBrotherDyn;
-            }
-            p_stThisFamily->hNextBrotherDyn = NULL;
-            p_stThisFamily->hPrevBrotherDyn = NULL;
-            p_stThisFamily->hFatherDyn = NULL;
-        }
-
-        p_stThisFamily = p_stNextFamily;
-        p_stNextFamily = (p_stThisFamily != NULL) ? p_stThisFamily->hNextBrotherDyn : NULL;
-    }
+  LST2_M_DynamicForEachMovingElementOf(&GAM_g_stEngineStructure.hFamilyList,p_stThisFamily,p_stNextFamily,i)
+  {
+   if(p_stThisFamily->ucPriority==GAM_g_ucHLMMemoryBlock)
+    LST2_M_DynamicIsolate(p_stThisFamily);
+  }
 }
 
 /* 0x00412410 */

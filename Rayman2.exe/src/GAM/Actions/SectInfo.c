@@ -66,13 +66,10 @@ void HIE_fn_vIsolate(HIE_tdstSuperObject *_hSprObj);
 static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3dData h_3dData)
     { return &(h_3dData->stGLIObjectMatrix); }
 
-#define SIF_M_hSectInfo(p) ((MS_tdxHandleToSectInfo)(p)->h_SectInfo)
-#define SIF_M_h3dData(p)   ((MS_tdxHandleTo3dData)(p)->h_3dData)
-
 void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
 void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void);
-void __cdecl fn_vGameFreeInHLM(void *p_vObject);
+#include "GAM/ZeMem.h"
 extern unsigned long GAM_pc_g_ulNbFixObject;
 extern unsigned long GAM_pc_g_a_ulFixObject[21];
 
@@ -88,19 +85,15 @@ unsigned long __cdecl fn_ulSectInfoSizeOf(void)
     return 0x14;
 }
 
-void __cdecl fn_vSectInfoAlloc(void *p_pOwner)
+void __cdecl fn_vSectInfoAlloc(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_pOwner == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
-    }
-    if (((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo != (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xd, -1, 0xff, 0xff, (char *)0);
-    }
-    ((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo = GAM_pc_fn_p_stAllocLinkedHolder();
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+	if (p_stObject->h_SectInfo!=NULL)
+		M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
+
+	p_stObject->h_SectInfo = GAM_pc_fn_p_stAllocLinkedHolder();
 }
 #include "GAM/GAM_globals.h"
 extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
@@ -110,26 +103,21 @@ void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void)
     unsigned long *pulHolder;
     void *pElement;
 
-    pulHolder = (unsigned long *)fnp_vGameMallocInHLM((unsigned int)fn_ulSectInfoSizeOf());
+    pulHolder = (unsigned long *)M_p_GameMallocInHLM((unsigned int)fn_ulSectInfoSizeOf());
     pElement = SECT_fn_hCreateElementLstDNMLights();
     pulHolder[1] = (unsigned long)pElement;
     return pulHolder;
 }
 
-void __cdecl fn_vSectInfoFree(void *p_pOwner)
+void __cdecl fn_vSectInfoFree(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_pOwner == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
-    }
-    if (((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
-    }
-    fn_vGameFreeInHLM(((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo);
-    ((struct tdstEngineObject_ *)p_pOwner)->h_SectInfo = (void *)0;
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+	if (p_stObject->h_SectInfo==NULL)
+		M_GameFatalError(E_uwGameMiniStructNull);
+
+	M_GameFreeInHLM(p_stObject->h_SectInfo);
 }
 
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
@@ -163,16 +151,16 @@ void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 		switch(eObjectInit)
 		{
 		case OTI_MapLoaded:
-			SIF_M_hSectInfo(p_stObject)->hCurrentSector = NULL;
-			fn_vSectInfoSavedValueSAI(SIF_M_hSectInfo(p_stObject));
+			p_stObject->h_SectInfo->hCurrentSector = NULL;
+			fn_vSectInfoSavedValueSAI(p_stObject->h_SectInfo);
 		case OTI_LoadSavedGame:
 		case OTI_ReinitTheMap:
 		case OTI_PlayerDead:
 			if (M_GetSuperObject(p_stObject)!=NULL)
 			{
-				p_stV = POS_fn_p_stGetTranslationVector(fn_p_st3dDataGetMatrix(SIF_M_h3dData(p_stObject)));
+				p_stV = POS_fn_p_stGetTranslationVector(fn_p_st3dDataGetMatrix(p_stObject->h_3dData));
 				fn_vSectInfoInitForSingleCharacter(M_GetSuperObject(p_stObject),p_stV);
-				MTH3D_M_vCopyVector(&SIF_M_hSectInfo(p_stObject)->stPreviousPosition,p_stV);
+				MTH3D_M_vCopyVector(&p_stObject->h_SectInfo->stPreviousPosition,p_stV);
 			}
 			break;
 
@@ -181,9 +169,9 @@ void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 			{
 				h_SO  = M_GetSuperObject(p_stObject);
 				p_stV = POS_fn_p_stGetTranslationVector (HIE_fn_hGetSuperObjectGlobalMatrix(h_SO));
-				fn_vInsertObjectInSectorList(SIF_M_hSectInfo(p_stObject)->hCurrentSector,h_SO);
-				SECT_fn_vSetCharacterPointerInCharacterList(SIF_M_hSectInfo(p_stObject)->hNodeInSector, h_SO);
-				MTH3D_M_vCopyVector(&SIF_M_hSectInfo(p_stObject)->stPreviousPosition,p_stV);
+				fn_vInsertObjectInSectorList(p_stObject->h_SectInfo->hCurrentSector,h_SO);
+				SECT_fn_vSetCharacterPointerInCharacterList(p_stObject->h_SectInfo->hNodeInSector, h_SO);
+				MTH3D_M_vCopyVector(&p_stObject->h_SectInfo->stPreviousPosition,p_stV);
 				if( (hLight = M_GetMSHandle(h_SO,MSLight)) != 0 )
 				{
 					SECT_fn_vSetHandleOfLightsInDNMLightsList(
@@ -201,18 +189,11 @@ void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 }
 void __cdecl fn_vSectInfoDesinit(struct tdstEngineObject_ *p_stObject, long eObjectInit)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError((unsigned long)p_stObject);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, (unsigned long)p_stObject, 0x0e, -1,
-                                0xff, 0xff, (char *)p_stObject);
-    }
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_SectInfo == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x0f, -1, 0xff, 0xff, (char *)0);
-    }
+	if (p_stObject->h_SectInfo==NULL)
+		M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit)
     {
@@ -221,9 +202,9 @@ void __cdecl fn_vSectInfoDesinit(struct tdstEngineObject_ *p_stObject, long eObj
     case OTI_LoadSavedGame:
     case OTI_AlwaysCreated:
     case OTI_PlayerDead:
-        if (fn_h_StandardGameGetSuperObject(p_stObject->h_StandardGame))
+        if (M_GetSuperObject(p_stObject))
         {
-            fn_vRemoveObjectInSectorList(fn_h_StandardGameGetSuperObject(p_stObject->h_StandardGame));
+            fn_vRemoveObjectInSectorList(M_GetSuperObject(p_stObject));
         }
         break;
     default:

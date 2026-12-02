@@ -9,16 +9,10 @@
 #include "GAM/GAM_globals.h"
 #include "GMT/GMT_types.h"
 
-#include "ERM/CpaError.h"
+#include "GAM/Macros.h"
+#include "GAM/ZeMem.h"
 #include "GAM/InitEnum.h"
 #include "AI/Brain.h"
-
-#define E_uwGameMiniStructObjectNull       ((unsigned short)0xE)
-#define E_uwGameMiniStructAllocAlreadyAlloc ((unsigned short)0xD)
-#define E_uwGameMiniStructNull              ((unsigned short)0xF)
-
-/* 0x004078C0 */
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 extern void __cdecl fn_vReinitAIWithFlags(AI_tdstMind *p_stMind, unsigned long eObjIniType);
 extern void __cdecl AI_fn_vInsertDsgVarInSAI(AI_tdstMind *p_stMind);
@@ -31,24 +25,13 @@ unsigned long __cdecl fn_ulBrainSizeOf(void)
 
 MS_tdxHandleToBrain __cdecl fn_h_BrainRealAlloc(void);
 
-void __cdecl fn_vBrainAlloc(HIE_tdstEngineObject *p_stObject)
+void __cdecl fn_vBrainAlloc(struct tdstEngineObject_ *p_stObject)
 {
-
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_Brain != NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructAllocAlreadyAlloc,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
     p_stObject->h_Brain = fn_h_BrainRealAlloc();
 }
@@ -59,32 +42,21 @@ MS_tdxHandleToBrain __cdecl fn_h_BrainRealAlloc(void)
 {
     MS_tdxHandleToBrain h_Brain;
 
-    h_Brain = (MS_tdxHandleToBrain)fnp_vGameMallocInHLM((unsigned int)fn_ulBrainSizeOf());
+    h_Brain = (MS_tdxHandleToBrain)M_p_GameMallocInHLM(fn_ulBrainSizeOf());
     fn_vFirstInitBrain(h_Brain);
 
     return(h_Brain);
 }
 
-void __cdecl fn_vBrainFree(HIE_tdstEngineObject *p_stObject)
+void __cdecl fn_vBrainFree(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_Brain == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 
-    fn_vGameFreeInHLM((void *)p_stObject->h_Brain);
-    p_stObject->h_Brain = NULL;
+    M_GameFreeInHLM(p_stObject->h_Brain);
 }
 
 void __cdecl fn_vFirstInitBrain(MS_tdxHandleToBrain h_Brain)
@@ -95,23 +67,13 @@ void __cdecl fn_vFirstInitBrain(MS_tdxHandleToBrain h_Brain)
     h_Brain->bWarnMechanicsFlag = 0;
 }
 
-void __cdecl fn_vBrainInit(HIE_tdstEngineObject *p_stObject, unsigned long eObjectInit)
+void __cdecl fn_vBrainInit(struct tdstEngineObject_ *p_stObject, unsigned long eObjectInit)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_Brain == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     M_vSetLastCollidedGoThroughMaterialOfBrain(p_stObject->h_Brain, GMT_C_ulInvalidHandle);
     M_vSetWarnMechanicsFlagOfBrain(p_stObject->h_Brain, 0);
@@ -127,7 +89,7 @@ void __cdecl fn_vBrainInit(HIE_tdstEngineObject *p_stObject, unsigned long eObje
         break;
     case OTI_MapLoaded:
     case OTI_WhenGameStart:
-        if ((((MS_tdxHandleToStandardGame)p_stObject->hStandardGame)->ucMiscFlags & GAM_C_AllSecondPassDone) == 0
+        if ((p_stObject->h_StandardGame->ucMiscFlags & GAM_C_AllSecondPassDone) == 0
             && FUN_0044f4e0() != 1 && FUN_0044f4e0() != 4)
             fn_vSecondPassOfMindLoading(M_pstGetMindOfBrain(p_stObject->h_Brain),
                                         fn_bIsInFix(p_stObject), eObjectInit);
@@ -138,28 +100,18 @@ void __cdecl fn_vBrainInit(HIE_tdstEngineObject *p_stObject, unsigned long eObje
     }
 }
 
-void __cdecl fn_vBrainDesinit(HIE_tdstEngineObject *p_stObject, int eObjectInit)
+void __cdecl fn_vBrainDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_Brain == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 
 }
 
-void __cdecl fn_vBrainCopyClone(HIE_tdstEngineObject *p_stObjectDest,
-                                   HIE_tdstEngineObject *p_stObjectSrc)
+void __cdecl fn_vBrainCopyClone(struct tdstEngineObject_ *p_stObjectDest,
+                                   struct tdstEngineObject_ *p_stObjectSrc)
 {
     AI_tdstMind *hMindSrc, *hMindDest;
     hMindSrc  = AI_M_pstGetMindOfBrain((AI_tdstBrain *)p_stObjectSrc->h_Brain);

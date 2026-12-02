@@ -20,6 +20,7 @@ extern void GLI_xAdjustCameraToViewport(short hDevice, short hViewport, struct G
 #include <string.h>
 #include "GAM/GAM_pc_DrawLock.h"
 #include "AI/CAM_Tool.h"
+#include "GAM/Macros.h"
 
 extern unsigned long __cdecl fn_ulTimerTickPerSecond(short sChannel);
 extern long __cdecl TMR_fn_wInitLibrary(void);
@@ -142,21 +143,18 @@ void FUN_00404ba0(void)
     FUN_0044f4d0(1);
 }
 
-void fn_vChangeEngineMode(GAM_tdeEngineMode ucMode)
+void fn_vChangeEngineMode(GAM_tdeEngineMode eNewMode)
 {
 
-    if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeInvalid)
-    {
-
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x31, -1, 0xff, 0xff, NULL);
-    }
-    if (ucMode == E_EM_ModeInvalid || ucMode >= E_EM_NbTotalEngineMode)
-    {
-
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x13, -1, 0xff, 0xff, NULL);
-    }
-    GAM_g_stEngineStructure.eEngineMode = ucMode;
+	if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeInvalid)
+	{
+		M_GameWarningError(E_uwGameChangeEngineModeOldMode);
+	}
+	if (eNewMode == E_EM_ModeInvalid || eNewMode >= E_EM_NbTotalEngineMode)
+	{
+		M_GameFatalError(E_uwGameChangeEngineModeNewMode);
+	}
+	GAM_g_stEngineStructure.eEngineMode = eNewMode;
 }
 
 GAM_tdeEngineMode GAM_fn_ucGetEngineMode(void)
@@ -165,15 +163,15 @@ GAM_tdeEngineMode GAM_fn_ucGetEngineMode(void)
 }
 
 /* 0x00404C70 */
-long __cdecl fn_lAToI(const char *_szString)
+long __cdecl fn_lAToI(const char *szString)
 {
-    if (!(*_szString >= '0' || *_szString <= '9' ||
-          *_szString == '+' || *_szString == '-'))
+
+    if ((szString[0]<'0'&&szString[0]>'9')&&szString[0]!='+'&&szString[0]!='-')
     {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x18, -1, 0xff, 0xff, NULL);
     }
-    return atoi(_szString);
+    return atoi(szString);
 }
 
 void fn_vSetFirstLevelName(char *_szName)

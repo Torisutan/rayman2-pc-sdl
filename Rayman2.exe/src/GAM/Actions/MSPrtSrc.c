@@ -14,9 +14,7 @@ extern unsigned char __cdecl fn_bIsInFix(void *p_stObject);
 extern void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
 void *__cdecl fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
-#define E_uwGameMiniStructObjectNull        ((unsigned short)0xE)
-#define E_uwGameMiniStructAllocAlreadyAlloc ((unsigned short)0xD)
-#define E_uwGameMiniStructNull              ((unsigned short)0xF)
+#include "GAM/Macros.h"
 
 #define C_PrtSrc_SAIInitFlags (SAI_eInitWhenPlayerDead|SAI_eInitWhenReinitTheMap|SAI_eInitWhenMapLoaded)
 
@@ -75,15 +73,8 @@ void *__cdecl fn_hMSPrtSrcGetWaterStreakGenerator(MS_tdxHandleToMSPrtSrc h_MSPrt
     return h_MSPrtSrc->hWaterStreakGenerator;
 }
 
-extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);
-
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
-
-#define OTI_MapLoaded       1
-#define OTI_ReinitTheMap    2
-#define OTI_LoadSavedGame   3
-#define OTI_PlayerDead      4
-#define OTI_AlwaysCreated   5
+#include "GAM/ZeMem.h"
+#include "GAM/InitEnum.h"
 
 unsigned char __cdecl fn_bIsGeneratorPointInCorrectEnvironment(void *hActiveSector,
                                                                MTH3D_tdstVector *p_stAbsolutePoint,
@@ -115,20 +106,10 @@ void __cdecl fn_vMSPrtSrcInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 void __cdecl fn_vMSPrtSrcAlloc(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_MSPrtSrc != NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructAllocAlreadyAlloc,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
     p_stObject->h_MSPrtSrc = fn_h_MSPrtSrcRealAlloc();
     fn_vMSPrtSrcInitValueSAI(p_stObject->h_MSPrtSrc);
@@ -137,7 +118,9 @@ void __cdecl fn_vMSPrtSrcAlloc(struct tdstEngineObject_ *p_stObject)
 /* 0x00414710 */
 void *__cdecl fn_h_MSPrtSrcRealAlloc(void)
 {
-    return fnp_vGameMallocInHLM((unsigned int)fn_ulMSPrtSrcSizeOf());
+    void *h_MSPrtSrc;
+    h_MSPrtSrc = (void *)M_p_GameMallocInHLM(fn_ulMSPrtSrcSizeOf());
+    return(h_MSPrtSrc);
 }
 
 void __cdecl fn_vMSPrtSrcFreeInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
@@ -145,25 +128,14 @@ void __cdecl fn_vMSPrtSrcFreeInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 /* 0x00414720 */
 void __cdecl fn_vMSPrtSrcFree(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSPrtSrc == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_MSPrtSrc==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     fn_vMSPrtSrcFreeInitValueSAI(p_stObject->h_MSPrtSrc);
-    fn_vGameFreeInHLM(p_stObject->h_MSPrtSrc);
-    p_stObject->h_MSPrtSrc = NULL;
+    M_GameFreeInHLM(p_stObject->h_MSPrtSrc);
 }
 
 void __cdecl fn_vMSPrtSrcInitMinMaxPoints(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
@@ -172,21 +144,11 @@ void __cdecl fn_vMSPrtSrcSavedValueSAI(void *h_MSPrtSrc);
 /* 0x004147B0 */
 void __cdecl fn_vMSPrtSrcInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSPrtSrc == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_MSPrtSrc==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit)
     {
@@ -221,21 +183,11 @@ void __cdecl fn_vMSPrtSrcInit(struct tdstEngineObject_ *p_stObject, int eObjectI
 /* 0x004148A0 */
 void __cdecl fn_vMSPrtSrcDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSPrtSrc == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_MSPrtSrc==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit)
     {
@@ -298,7 +250,7 @@ void __cdecl fn_vMSPrtSrcSourceGenerateParticles( HIE_tdstSuperObject *_hCharact
 		if( hMSPrtSrc->ucCanGenerate )
 		{
 
-			xTime = MTH_M_xMul(MTH_M_xLongToReal(GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), 0.001f);
+			xTime = MTH_M_xMul(MTH_M_xLongToReal(GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), MTH_M_xConstFloatToReal(0.001f));
 
 			PRT_fn_vSourceGenerateParticle
 				(

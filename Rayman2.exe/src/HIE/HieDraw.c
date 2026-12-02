@@ -38,8 +38,6 @@ extern void *GLI_gs_aDEF_p_CurrentListOfLight[g_aActiveLights_DIM];
     (((_lDrawMask & GLI_C_lIsNotVisibleInRealWorld)     &&  (_lDrawMask & GLI_C_lIsNotDrawingInMirror)) || \
      ((_lDrawMask & GLI_C_lIsNotVisibleInSymetricWorld) && !(_lDrawMask & GLI_C_lIsNotDrawingInMirror)))
 
-extern void *__cdecl fn_hGetNextAlwaysActiveCharNode(void *hCharNode);
-
 extern void HIE_fn_vPopMatrix(void);
 extern void HIE_fn_vPopOnCameraMatrixStack(void);
 
@@ -59,13 +57,7 @@ extern struct POS_tdstCompletePosition_ *GLI_g_p_stCurrentMatrix;
 
 #include "GLI/VisuS_st.h"
 
-struct HIE_pc_tdstStdGameView_
-{
-    unsigned char  _pad00[0x24];
-    unsigned long  ulCustomBits;
-    unsigned char  ucPlatFormType;
-    unsigned char  ucMiscFlags;
-};
+#include "GAM/GAM_types.h"
 
 struct tdstFogParams_
 {
@@ -676,7 +668,7 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
         hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
         hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
         MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-        hRLI = fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
+        hRLI = (ACP_tdxHandleToRadiosity)fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
         hVS = PO_fn_hGetVisualSet(hPO);
         GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
         GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
@@ -687,7 +679,7 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
             hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
             hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
             MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-            hRLI = fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
+            hRLI = (ACP_tdxHandleToRadiosity)fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
             FUN_00422000(1);
             hVS = PO_fn_hGetVisualSet(hPO);
             GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
@@ -894,7 +886,7 @@ void HIE_fn_vSendCharacterToViewport
     MTH3D_tdstVector                    *p_stSphereCenter;
     MTH_tdxReal                         xSphereRadius;
     HIE_tdstSuperObject                 *hFather;
-    struct HIE_pc_tdstStdGameView_      *hStdGame;
+    MS_tdxHandleToStandardGame          hStdGame;
 
     int                                 cRLIEnabled;
     MTH3D_tdstVector                    stTransformedCenter;
@@ -902,14 +894,14 @@ void HIE_fn_vSendCharacterToViewport
     int                                 iLight;
     int                                 bInRange;
 
-    if ( HIE_fn_SO_bIsSuperimposed (_hSprObj) || (((struct HIE_pc_tdstStdGameView_ *)((HIE_tdstEngineObject *)_hSprObj->hLinkedObject.p_Void)->hStandardGame)->ucMiscFlags & 4) != 4 )
+    if ( HIE_fn_SO_bIsSuperimposed (_hSprObj) || !M_ObjectIsActive((struct tdstEngineObject_*)HIE_fn_hGetSuperObjectObject(_hSprObj)) )
     {
         return ;
     }
 
     ulCustomBit = fn_ulStandardGameGetCustomBitsSO(_hSprObj);
 
-    hStdGame = (struct HIE_pc_tdstStdGameView_ *)((HIE_tdstEngineObject *)_hSprObj->hLinkedObject.p_Void)->hStandardGame;
+    hStdGame = M_GetMSHandle(_hSprObj,StandardGame);
 
     if( HIE_fn_SO_bIsHidden(_hSprObj) )
     {
@@ -922,7 +914,7 @@ void HIE_fn_vSendCharacterToViewport
     bOnPlatform = FALSE;
 
     hFather = _hSprObj->p_stFather;
-    if( hFather && (hFather->ulTypeOfLinkedObject == HIE_C_ulActor) && (((struct HIE_pc_tdstStdGameView_ *)((HIE_tdstEngineObject *)hFather->hLinkedObject.p_Void)->hStandardGame)->ucPlatFormType != 0) )
+    if( hFather && (hFather->ulTypeOfLinkedObject == HIE_C_ulActor) && (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hFather, StandardGame)) != 0) )
     {
         bOnPlatform = TRUE;
 #if !defined(U64_NO_PUSH_MATRIX)
@@ -975,7 +967,7 @@ void HIE_fn_vSendCharacterToViewport
 
     _DrawMask |= ~HIE_C_InheritableFlags;
     _DrawMask &= HIE_fn_lGetSuperObjectDrawMask(_hSprObj);
-    hStdGame = (struct HIE_pc_tdstStdGameView_ *)((HIE_tdstEngineObject *)_hSprObj->hLinkedObject.p_Void)->hStandardGame;
+    hStdGame = M_GetMSHandle(_hSprObj,StandardGame);
 
     if ( HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden( _hSprObj ) && (_lCullingResult != GEO_C_lCullingOut) )
     {
@@ -1102,7 +1094,7 @@ static void HIE_fn_vSendSPOToFixViewport
         if( _hSprObj->lNumberOfChildren > 0)
         {
 
-            struct HIE_pc_tdstStdGameView_ *hStdGame = (struct HIE_pc_tdstStdGameView_ *)((HIE_tdstEngineObject *)_hSprObj->hLinkedObject.p_Void)->hStandardGame;
+            MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(_hSprObj,StandardGame);
 
             hBoundingSphere = (void *)HIE_fn_hGetSuperObjectBoundingVolume(_hSprObj);
             if ( hBoundingSphere )

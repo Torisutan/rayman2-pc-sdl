@@ -9,7 +9,7 @@
 #include "GLI/light_fog.h"
 #include "DNM/DNM.h"
 #include "SAI/SAI.h"
-#include "ERM/CpaError.h"
+#include "GAM/Macros.h"
 #include "GEO/Element.h"
 #include "GLI/Material.h"
 
@@ -32,8 +32,6 @@ MTH_tdxReal __cdecl fn_xMSLightGetOffsetZ(void *h)
 }
 
 #define C_Light_SAIInitFlags ((SAI_tdeFlags)0x32)
-#define E_uwGameMiniStructObjectNull_L ((unsigned short)0xE)
-#define E_uwGameMiniStructNull_L       ((unsigned short)0xF)
 
 #include "GLI/light_st.h"
 
@@ -83,13 +81,11 @@ void __cdecl fn_vLightAlloc(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_L, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
     }
     if (p_stObject->h_MSLight != NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x0D, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
     }
     p_stObject->h_MSLight = fn_h_LightRealAlloc();
     fn_vLightInitValueSAI(p_stObject->h_MSLight);
@@ -117,13 +113,11 @@ void __cdecl fn_vLightFree(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_L, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
     }
     if (p_stObject->h_MSLight == NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructNull_L, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructNull);
     }
     fn_vLightFreeInitValueSAI(p_stObject->h_MSLight);
     fn_vGameFreeInHLM(p_stObject->h_MSLight);
@@ -142,13 +136,11 @@ void __cdecl fn_vLightInit(struct tdstEngineObject_ *p_stObject, int eObjectInit
 
     if (p_stObject == NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_L, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
     }
     if (p_stObject->h_MSLight == NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructNull_L, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructNull);
     }
 
     switch (eObjectInit)
@@ -231,13 +223,11 @@ void __cdecl fn_vLightDesinit(struct tdstEngineObject_ *p_stObject, int eObjectI
 {
     if (p_stObject == NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_L, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
     }
     if (p_stObject->h_MSLight == NULL)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructNull_L, -1, 0xff, 0xff, NULL);
+        M_GameFatalError(E_uwGameMiniStructNull);
     }
 }
 

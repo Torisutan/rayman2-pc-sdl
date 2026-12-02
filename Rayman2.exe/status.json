@@ -960,7 +960,7 @@
 },
 {
 "addr": "0x00405DC0",
-"name": "GAM_pc_fn_p_vReleaseTypeTwoBlock",
+"name": "fn_p_stFreeEngineSuperObject",
 "src": "src/GAM/Objinit.c",
 "len": 75,
 "verdict": "EXACT"
@@ -1642,7 +1642,7 @@
 "name": "fn_vTreatDynamicHierarchy",
 "src": "src/GAM/GameEng.c",
 "len": 585,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040AA10",
@@ -2048,7 +2048,7 @@
 "name": "fn_bThisTypeFromOneVsThisTypeFromTwo",
 "src": "src/GAM/ZdxStuff.c",
 "len": 549,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040D7A0",
@@ -2062,7 +2062,7 @@
 "name": "fn_bIsCharacterTWODetectedByCharacterOne",
 "src": "src/GAM/ZdxStuff.c",
 "len": 352,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040D940",
@@ -2300,7 +2300,7 @@
 "name": "PLA_fn_vSetCurrFrame",
 "src": "src/GAM/PlayAnim/PlayAnim.c",
 "len": 277,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040FE50",
@@ -2608,7 +2608,7 @@
 "name": "RetMicroSonoreDNZ",
 "src": "src/GAM/Actions/MS_Micro.c",
 "len": 132,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00411920",
@@ -3322,7 +3322,7 @@
 "name": "CAM_fn_vAverageSpeed",
 "src": "src/GAM/Actions/cineinfo.c",
 "len": 301,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00414550",
@@ -5352,7 +5352,7 @@
 "name": "GEO_xComputeSpriteRadius",
 "src": "src/GEO/Culling.c",
 "len": 65,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0041BA30",
@@ -8915,7 +8915,7 @@
 "name": "DNM_p_stObstacleCameraObstacle",
 "src": "src/MEC/DNMCame.c",
 "len": 4054,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00435640",
@@ -9195,7 +9195,7 @@
 "name": "MEC_fn_vDeleteBaseBackFace",
 "src": "src/MEC/MECTools.c",
 "len": 598,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00437780",
@@ -9209,7 +9209,7 @@
 "name": "MEC_fn_vDeleteHangingObstacle",
 "src": "src/MEC/MECTools.c",
 "len": 373,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00437970",
@@ -9566,14 +9566,14 @@
 "name": "MTH_p_stRotationComputeRotationWith2Vectors",
 "src": "src/MEC/DNMCame.c",
 "len": 495,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00440990",
 "name": "MTH_p_stRotationMulVector",
 "src": "src/MEC/DNMCame.c",
 "len": 331,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00440AE0",
@@ -17034,7 +17034,7 @@
 "addr": "0x0046E450",
 "name": "fn_p_stReadAnalogJoystickMario",
 "src": "src/AI/Procedur.c",
-"len": 4881,
+"len": 4877,
 "verdict": "MISMATCH"
 },
 {
@@ -17644,7 +17644,7 @@
 "name": "CAM_fn_vComputeProjection",
 "src": "src/AI/CAM_Tool.c",
 "len": 154,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00473790",
@@ -18491,7 +18491,7 @@
 "name": "fn_p_st_SPO_GetDrawFlag",
 "src": "src/AI/Function.c",
 "len": 106,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0047D710",
@@ -20038,7 +20038,7 @@
 "name": "CAM_fn_vComputeSpeed",
 "src": "src/AI/CAM_Base.c",
 "len": 1580,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00485180",
@@ -20541,7 +20541,7 @@
 "addr": "0x004883B0",
 "name": "MGT_fn_p_stGetInfo",
 "src": "src/AI/MGT_Proc.c",
-"len": 248,
+"len": 196,
 "verdict": "MISMATCH"
 },
 {

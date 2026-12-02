@@ -603,10 +603,10 @@ extern short __cdecl MOR_fn_xMorphing(HIE_tdstSuperObject *, short, short, int, 
 extern short __cdecl MOR_fn_xPrepareMorph(HIE_tdstSuperObject *, short, short, int, int, int, unsigned char, unsigned short); /* 0x4435E0 */
 
 extern unsigned char __cdecl fn_ucCollSetGetColliderPriority(void *hCollSet);
-extern void          __cdecl fn_vCollSetSetColliderPriority(void *hCollSet, unsigned char ucPriority);
-extern void          __cdecl fn_vCollSetSetColliderType(void *hCollSet, unsigned char ucType);
-extern void          __cdecl fn_vCollSetSetColliderReal(void *hCollSet, short wIndex, float xReal);
-extern void          __cdecl fn_vCollSetSetColliderVector(void *hCollSet, short wIndex, MTH3D_tdstVector *p_stVector);
+extern void          __cdecl fn_vCollSetSetColliderPriority(struct tdstCollSet_ *hCollSet, unsigned char ucPriority);
+extern void          __cdecl fn_vCollSetSetColliderType(struct tdstCollSet_ *hCollSet, unsigned char ucType);
+extern void          __cdecl fn_vCollSetSetColliderReal(struct tdstCollSet_ *hCollSet, short wIndex, float xReal);
+extern void          __cdecl fn_vCollSetSetColliderVector(struct tdstCollSet_ *hCollSet, short wIndex, MTH3D_tdstVector *p_stVector);
 
 extern void __cdecl fn_vSuperObjectSetLastCollidedCharacter(HIE_tdstSuperObject *hCharacter, HIE_tdstSuperObject *_h_LastCollidedCharacter);
 #define AI_M_pfn_fn_vSuperObjectSetLastCollidedCharacter fn_vSuperObjectSetLastCollidedCharacter
@@ -663,7 +663,7 @@ extern void __cdecl fn_vCollSetSetCharacterNoCollisionWithMainCharacter(void *h,
 extern void __cdecl fn_vCollSetSetCharacterNoCollisionWithOtherSectors(void *h, ACP_tdxBool b);
 extern void __cdecl fn_vCollSetSetCharacterNoCollisionZdeWithProjectile(void *h, ACP_tdxBool b);
 
-extern void __cdecl fn_vCollSetSetCollComputeFrequency(void *hCollSet, unsigned char ucFrequency);
+extern void __cdecl fn_vCollSetSetCollComputeFrequency(struct tdstCollSet_ *hCollSet, unsigned char ucFrequency);
 /* 0x418850 */
 extern void __cdecl fn_v3dDataSetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFrequency);
 extern void __cdecl fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFrequency);
@@ -1120,27 +1120,27 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscProcedure(HIE_tdstSuperObject *p_SuperO
 }
 
 /* 0x00467C60 */
-AI_tdstNodeInterpret *__cdecl fn_p_stMiscMoreProcedure(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
+AI_tdstNodeInterpret *__cdecl fn_p_stMiscMoreProcedure(HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    unsigned long         procId = (unsigned long)M_eProcedureIdInterpret(p_stTree-1);
-    AI_tdstGetSetParam    stParam1, stParam2;
-    AI_tdstNodeInterpret *p_stNext;
+	AI_tdstGetSetParam stParam1, stParam2;
+	long eProcedureId=M_eProcedureIdInterpret(p_stTree-1);
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam1);
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam2);
+	M_EvalNextTwoParameter();
 
-    if (procId == 0x5c)
-    {
-        AI_M_pfn_fn_vSnifPlayerDeadWithResurrection(
-            stParam1.uParam.p_stEngObjValue
-                ? AI_M_pfn_fn_h_StandardGameGetSuperObject(stParam1.uParam.p_stEngObjValue->h_StandardGame)
-                : NULL,
-            stParam2.uParam.p_stEngObjValue
-                ? AI_M_pfn_fn_h_StandardGameGetSuperObject(stParam2.uParam.p_stEngObjValue->h_StandardGame)
-                : NULL);
-    }
-    return p_stNext;
+	switch(eProcedureId)
+	{
+	case 0x5c:
+		fn_vSnifThePlayerIsDeadWithResurrectionAt(
+			M_GetSetParam_p_stEngineObjValue(&stParam1) ? M_GetSetParam_p_stSupObjValue(&stParam1) : NULL,
+			M_GetSetParam_p_stEngineObjValue(&stParam2) ? M_GetSetParam_p_stSupObjValue(&stParam2) : NULL
+		);
+		return(p_stTree);
+		break;
+
+	default:
+		break;
+	}
+	return(p_stTree);
 }
 
 /* 0x00467CF0 */
@@ -1226,100 +1226,122 @@ AI_tdstNodeInterpret *__cdecl fn_p_stHitPointsProcedure(
 AI_tdstNodeInterpret *__cdecl fn_p_stSetHitPoints(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    unsigned char ucValue = (unsigned char)((stParam.eType == 8) ? (long)stParam.uParam.xValue
-                                                                  : stParam.uParam.lValue);
-    fn_vSetHitPoints(p_stObject, ucValue);
-    return p_stNext;
+	AI_tdstGetSetParam stParam;
+	unsigned char ucValue;
+
+	M_EvalNextParameter(&stParam);
+	ucValue = (unsigned char) M_ReturnParam_lValue(&stParam);
+	fn_vSetHitPoints(p_stObject,ucValue);
+	return p_stTree;
 }
 
 /* 0x00467EE0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stAddHitPoints(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    unsigned char ucValue = (unsigned char)((stParam.eType == 8) ? (long)stParam.uParam.xValue
-                                                                  : stParam.uParam.lValue);
-    fn_vAddHitPoints(p_stObject, ucValue);
-    return p_stNext;
+	AI_tdstGetSetParam stParam;
+	unsigned char ucValue;
+
+	M_EvalNextParameter(&stParam);
+	ucValue = (unsigned char) M_ReturnParam_lValue(&stParam);
+	fn_vAddHitPoints(p_stObject,ucValue);
+
+	return p_stTree;
 }
 
 /* 0x00467F40 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSubHitPoints(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    unsigned char ucValue = (unsigned char)((stParam.eType == 8) ? (long)stParam.uParam.xValue
-                                                                  : stParam.uParam.lValue);
-    (void) fn_ucSubHitPoints(p_stObject, ucValue);
-    return p_stNext;
+	AI_tdstGetSetParam stParam;
+	unsigned char ucValue;
+
+	M_EvalNextParameter(&stParam);
+	ucValue = (unsigned char) M_ReturnParam_lValue(&stParam);
+	(void) fn_ucSubHitPoints(p_stObject,ucValue);
+
+	return p_stTree;
 }
 
 /* 0x00467FA0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stHitPointsMaxProcedure(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
+AI_tdstNodeInterpret *__cdecl fn_p_stHitPointsMaxProcedure(HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    unsigned long         procId   = (unsigned long)M_eProcedureIdInterpret(p_stTree-1);
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    void                 *p_vEngineObject = stParam.uParam.p_stEngObjValue;
+	AI_tdstGetSetParam stParam;
+	long eProcedureId=M_eProcedureIdInterpret(p_stTree-1);
 
-    switch (procId)
-    {
-    case 6:
-        return AI_M_pfn_fn_p_stSetHitPointsMax(p_SuperObjPerso, p_stNext, p_vEngineObject);
-    case 7:
-        AI_M_pfn_fn_vSetHitPointsMaxToInit(p_vEngineObject);
-        return p_stNext;
-    case 8:
-        AI_M_pfn_fn_vSetHitPointsMaxToMax(p_vEngineObject);
-        return p_stNext;
-    case 9:
-        return AI_M_pfn_fn_p_stAddHitPointsMax(p_SuperObjPerso, p_stNext, p_vEngineObject);
-    case 10:
-        return AI_M_pfn_fn_p_stSubHitPointsMax(p_SuperObjPerso, p_stNext, p_vEngineObject);
-    default:
-        return p_stNext;
-    }
+	M_EvalNextParameter(&stParam);
+
+	switch(eProcedureId)
+	{
+	case 6:
+		return(fn_p_stSetHitPointsMax(p_SuperObjPerso, p_stTree, M_GetSetParam_p_stEngineObjValue(&stParam)));
+		break;
+
+	case 7:
+		fn_vSetHitPointsMaxToInitValue(M_GetSetParam_p_stEngineObjValue(&stParam));
+		return p_stTree;
+		break;
+
+	case 8:
+		AI_M_pfn_fn_vSetHitPointsMaxToMax(M_GetSetParam_p_stEngineObjValue(&stParam));
+		return p_stTree;
+		break;
+
+	case 9:
+		return(fn_p_stAddHitPointsMax(p_SuperObjPerso, p_stTree, M_GetSetParam_p_stEngineObjValue(&stParam)));
+		break;
+
+	case 10:
+		return(fn_p_stSubHitPointsMax(p_SuperObjPerso, p_stTree, M_GetSetParam_p_stEngineObjValue(&stParam)));
+		break;
+
+	default:
+		break;
+	}
+	return(p_stTree);
 }
 
 /* 0x00468060 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSetHitPointsMax(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    unsigned char ucValue = (unsigned char)((stParam.eType == 8) ? (long)stParam.uParam.xValue
-                                                                  : stParam.uParam.lValue);
-    fn_vSetHitPointsMax(p_stObject, ucValue);
-    return p_stNext;
+	AI_tdstGetSetParam stParam;
+	unsigned char ucValue;
+
+	M_EvalNextParameter(&stParam);
+	ucValue = (unsigned char) M_ReturnParam_lValue(&stParam);
+	fn_vSetHitPointsMax(p_stObject,ucValue);
+	return p_stTree;
 }
 
 /* 0x004680C0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stAddHitPointsMax(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    unsigned char ucValue = (unsigned char)((stParam.eType == 8) ? (long)stParam.uParam.xValue
-                                                                  : stParam.uParam.lValue);
-    fn_vAddHitPointsMax(p_stObject, ucValue);
-    return p_stNext;
+	AI_tdstGetSetParam stParam;
+	unsigned char ucValue;
+
+	M_EvalNextParameter(&stParam);
+	ucValue = (unsigned char) M_ReturnParam_lValue(&stParam);
+
+	fn_vAddHitPointsMax(p_stObject,ucValue);
+
+	return p_stTree;
 }
 
 /* 0x00468120 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSubHitPointsMax(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    unsigned char ucValue = (unsigned char)((stParam.eType == 8) ? (long)stParam.uParam.xValue
-                                                                  : stParam.uParam.lValue);
-    (void) fn_ucSubHitPointsMax(p_stObject, ucValue);
-    return p_stNext;
+	AI_tdstGetSetParam stParam;
+	unsigned char ucValue;
+
+	M_EvalNextParameter(&stParam);
+	ucValue = (unsigned char) M_ReturnParam_lValue(&stParam);
+
+	(void) fn_ucSubHitPointsMax(p_stObject,ucValue);
+
+	return p_stTree;
 }
 
 /* 0x00468180 */

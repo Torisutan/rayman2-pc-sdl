@@ -35,18 +35,7 @@ extern unsigned char __cdecl SAI_fn_bRemoveValueFromTable(void *_p_vValue, unsig
 
 #define C_Sound_SAIInitFlags ((unsigned short)0x0032)
 
-#define E_uwGameMiniStructObjectNull        ((unsigned short)0xE)
-#define E_uwGameMiniStructAllocAlreadyAlloc ((unsigned short)0xD)
-#define E_uwGameMiniStructNull              ((unsigned short)0xF)
-extern void ERM_fn_vClearLastError(unsigned long ulChannelId);
-extern void ERM_fn_vUpdateLastError(unsigned short uwStartOfWarningsId,
-                                    unsigned char  ucModuleId,
-                                    unsigned long  ulChannelId,
-                                    unsigned short uwErrNum,
-                                    long           lDebugData,
-                                    unsigned char  ucOpenInfoWindow,
-                                    unsigned char  ucStopForDebug,
-                                    char          *szPersonalMsg);
+#include "GAM/Macros.h"
 
 extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
@@ -57,20 +46,10 @@ void __cdecl fn_vMSSoundInitValueSAI(MS_tdxHandleToMSSound h_MSSound);
 void __cdecl fn_vMSSoundAlloc(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_MSSound != NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructAllocAlreadyAlloc,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
     p_stObject->h_MSSound = fn_h_MSSoundRealAlloc();
     fn_vMSSoundInitValueSAI(p_stObject->h_MSSound);
@@ -88,20 +67,10 @@ void __cdecl fn_vMSSoundFreeInitValueSAI(MS_tdxHandleToMSSound h_MSSound);
 void __cdecl fn_vMSSoundFree(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_MSSound == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     fn_vMSSoundFreeInitValueSAI(p_stObject->h_MSSound);
     fn_vGameFreeInHLM(p_stObject->h_MSSound);
@@ -120,20 +89,10 @@ void __cdecl fn_vMSSoundSavedValueSAI(void *h_MSSound);
 void __cdecl fn_vMSSoundInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_MSSound == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit)
     {
@@ -159,20 +118,10 @@ void __cdecl fn_vMSSoundDesinit(struct tdstEngineObject_ *p_stObject, int eObjec
 {
     (void)eObjectInit;
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_MSSound == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 }
 
 /* 0x00415900 */

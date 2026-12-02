@@ -5,6 +5,7 @@
 #include "SAI/SAI.h"
 #include "GAM/ZdxStuff.h"
 #include "GAM/Family.h"
+#include "GAM/InitEnum.h"
 #include "GAM/Actions/3dData.h"
 
 #define M_GAM_CollSetFlag(hCollSet) \
@@ -26,24 +27,15 @@
 
 #define CS_M_SAIInitFlags            0x13u
 
-/* 0x004077e0 */
-typedef void *(__cdecl *tGameMallocInHLM)(unsigned int ulSize);
-#include "GAM/GAM_globals.h"
-#define M_p_GameMallocInHLM fnp_vGameMallocInHLM
+#include "GAM/ZeMem.h"
 
 /* 0x004078C0 */
 extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
-#define M_GameFreeInHLM fn_vGameFreeInHLM
 
-#define GAM_g_ucErmModuleId      g_ucGameModuleId   /* 0x0049F630 */
-#define GAM_C_uwGameWarningsBase 0x30u
-#define E_uwGameMiniStructObjectNull 0x0eu
-#define E_uwGameMiniStructNull       0x0fu
-
-#define M_GAM_EngObjCollSet(p_stObject) (((struct tdstEngineObject_ *)(p_stObject))->h_CollSet)
+#include "GAM/Macros.h"
 
 /* 0x0040CB00 */
-extern void fn_vCorrectActivationList(void *hActivationList, long lNumberOfState);
+extern void fn_vCorrectActivationList(ZDX_tdxHandleToCsaList hActivationList, long lNumberOfState);
 
 /* 0x00417450 */
 int __cdecl fn_ulCollSetSizeOf(void)
@@ -52,32 +44,20 @@ int __cdecl fn_ulCollSetSizeOf(void)
 }
 
 /* 0x00417460 */
-void __cdecl fn_vCollSetAlloc(HIE_tdstEngineObject *engineObject)
+void __cdecl fn_vCollSetAlloc(struct tdstEngineObject_ *p_stObject)
 {
-    struct tdstEngineObject_ *pEngObj = (struct tdstEngineObject_ *)engineObject;
-    void *hCollSet;
 
-    if (engineObject == NULL) {
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-        ERM_fn_vClearLastError((unsigned long)engineObject);
-        ERM_fn_vUpdateLastError(0x30u, g_ucGameModuleId,
-            (unsigned long)engineObject, 0x0eu, -1,
-            0xff, 0xff, (char *)engineObject);
-    }
+    if (p_stObject->h_CollSet!=NULL)
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
-    if (pEngObj->h_CollSet != NULL) {
-
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30u, g_ucGameModuleId,
-            0, 0x0du, -1, 0xff, 0xff, (char *)0);
-    }
-
-    hCollSet = fn_h_CollSetRealAlloc();
-    pEngObj->h_CollSet = hCollSet;
-    fn_vCollSetInitValueSAI(hCollSet);
+    p_stObject->h_CollSet = fn_h_CollSetRealAlloc();
+    fn_vCollSetInitValueSAI(p_stObject->h_CollSet);
 }
 
-void * __cdecl fn_h_CollSetRealAlloc(void)
+MS_tdxHandleToCollSet __cdecl fn_h_CollSetRealAlloc(void)
 {
     tdstCollSet *h_CollSet;
 
@@ -104,115 +84,91 @@ void * __cdecl fn_h_CollSetRealAlloc(void)
     return(h_CollSet);
 }
 
-void __cdecl fn_vCollSetFree(void *p_stObject)
+void __cdecl fn_vCollSetFree(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL) {
+    if (p_stObject == NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-        ERM_fn_vClearLastError((unsigned long)p_stObject);
-        ERM_fn_vUpdateLastError(GAM_C_uwGameWarningsBase, GAM_g_ucErmModuleId,
-            (unsigned long)p_stObject, E_uwGameMiniStructObjectNull, -1,
-            0xff, 0xff, (char *)p_stObject);
-    }
+    if (p_stObject->h_CollSet == NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
-    if (M_GAM_EngObjCollSet(p_stObject) == NULL) {
-
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(GAM_C_uwGameWarningsBase, GAM_g_ucErmModuleId,
-            0, E_uwGameMiniStructNull, -1, 0xff, 0xff, (char *)0);
-    }
-
-    fn_vCollSetFreeInitValueSAI(M_GAM_EngObjCollSet(p_stObject));  /* 0x00417de0 */
-    M_GameFreeInHLM(M_GAM_EngObjCollSet(p_stObject));              /* 0x004078c0 */
-    M_GAM_EngObjCollSet(p_stObject) = NULL;       /* 0x0041759e */
+    fn_vCollSetFreeInitValueSAI(p_stObject->h_CollSet);  /* 0x00417de0 */
+    M_GameFreeInHLM(p_stObject->h_CollSet);              /* 0x004078c0 */
 }
-#define GAM_fn_vCorrectActivationList fn_vCorrectActivationList
 
 /* 0x417db0 */
 void __cdecl fn_vCollSetSavedValueSAI(void *hCollSet)
 {
 }
 
-#define OTI_WhenGameStart  0
-#define OTI_MapLoaded      1
-#define OTI_ReinitTheMap   2
-#define OTI_LoadSavedGame  3
-#define OTI_PlayerDead     4
-#define OTI_AlwaysCreated  5
-
 /* 0x004175B0 */
-void __cdecl fn_vCollSetInit(void *p_stObject, int eObjectInit)
+void __cdecl fn_vCollSetInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (p_stObject == NULL) {
+    if (p_stObject == NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(GAM_C_uwGameWarningsBase, GAM_g_ucErmModuleId,
-            0, E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, (char *)0);
-    }
-
-    if (((struct tdstEngineObject_ *)p_stObject)->h_CollSet == NULL) {
-
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(GAM_C_uwGameWarningsBase, GAM_g_ucErmModuleId,
-            0, E_uwGameMiniStructNull, -1, 0xff, 0xff, (char *)0);
-    }
+    if (p_stObject->h_CollSet == NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit) {
     case OTI_AlwaysCreated:
         break;
     case OTI_MapLoaded:
-        fn_vCollSetSavedValueSAI(((struct tdstEngineObject_ *)p_stObject)->h_CollSet);   /* 0x00403290 */
+        fn_vCollSetSavedValueSAI(p_stObject->h_CollSet);   /* 0x00403290 */
 
     case OTI_LoadSavedGame:
     case OTI_WhenGameStart:
-        fn_vCollSetInitValueSAI(((struct tdstEngineObject_ *)p_stObject)->h_CollSet);
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->stColliderInfo.ucColliderPriority = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZddPriviligedZones = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZdePriviligedZones = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZdmPriviligedZones = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZdrPriviligedZones = 0;
+        fn_vCollSetInitValueSAI(p_stObject->h_CollSet);
+        p_stObject->h_CollSet->stColliderInfo.ucColliderPriority = 0;
+        p_stObject->h_CollSet->ulFBZddPriviligedZones = 0;
+        p_stObject->h_CollSet->ulFBZdePriviligedZones = 0;
+        p_stObject->h_CollSet->ulFBZdmPriviligedZones = 0;
+        p_stObject->h_CollSet->ulFBZdrPriviligedZones = 0;
 
         fn_vCorrectAllActivationLists(p_stObject);
         break;
     case OTI_PlayerDead:
     case OTI_ReinitTheMap:
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->stColliderInfo.ucColliderPriority = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZddPriviligedZones = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZdePriviligedZones = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZdmPriviligedZones = 0;
-        ((MS_tdxHandleToCollSet)((struct tdstEngineObject_ *)p_stObject)->h_CollSet)->ulFBZdrPriviligedZones = 0;
+        p_stObject->h_CollSet->stColliderInfo.ucColliderPriority = 0;
+        p_stObject->h_CollSet->ulFBZddPriviligedZones = 0;
+        p_stObject->h_CollSet->ulFBZdePriviligedZones = 0;
+        p_stObject->h_CollSet->ulFBZdmPriviligedZones = 0;
+        p_stObject->h_CollSet->ulFBZdrPriviligedZones = 0;
         break;
     }
 }
 
 /* 0x004176db */
-void __cdecl fn_vCollSetDesinit(void *p_stObject, int eObjectInit)
+void __cdecl fn_vCollSetDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (p_stObject == NULL) {
+    if (p_stObject == NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-        ERM_fn_vClearLastError((unsigned long)p_stObject);
-        ERM_fn_vUpdateLastError(GAM_C_uwGameWarningsBase, GAM_g_ucErmModuleId,
-            (unsigned long)p_stObject, E_uwGameMiniStructObjectNull, -1,
-            0xff, 0xff, (char *)p_stObject);
+    if (p_stObject->h_CollSet == NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
+
+    switch(eObjectInit)
+    {
+    case OTI_ReinitTheMap:
+        break;
+    case OTI_MapLoaded:
+        break;
+    case OTI_AlwaysCreated:
+    case OTI_PlayerDead:
+        break;
+    default:
+        break;
     }
-
-    if (M_GAM_EngObjCollSet(p_stObject) == NULL) {
-
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(GAM_C_uwGameWarningsBase, GAM_g_ucErmModuleId,
-            0, E_uwGameMiniStructNull, -1, 0xff, 0xff, (char *)0);
-    }
-
-    (void)eObjectInit;
 }
 int __cdecl fn_ulCollSetSizeOf(void);
 
-void __cdecl fn_vCollSetCopyClone(HIE_tdstEngineObject *pDest,
-                                      HIE_tdstEngineObject *pSrc)
+void __cdecl fn_vCollSetCopyClone(struct tdstEngineObject_ * _p_stObjectDest,
+                                      struct tdstEngineObject_ * _p_stObjectSrc)
 {
 
-    memcpy(((struct tdstEngineObject_ *)pDest)->h_CollSet,
-           ((struct tdstEngineObject_ *)pSrc)->h_CollSet,
-           (long)fn_ulCollSetSizeOf() - sizeof(struct stColliderInfo_));
+    memcpy(_p_stObjectDest->h_CollSet,
+           _p_stObjectSrc->h_CollSet,
+           fn_ulCollSetSizeOf() - sizeof(struct stColliderInfo_));
 }
 
 unsigned char __cdecl fn_ucCollSetGetColliderPriority(void *hCollSet)
@@ -244,27 +200,27 @@ float __cdecl fn_xCollSetGetColliderReal(void *hCollSet, short wIndex)
         : 0.0f;
 }
 
-void __cdecl fn_vCollSetSetColliderPriority(void *hCollSet, unsigned char ucPriority)
+void __cdecl fn_vCollSetSetColliderPriority(MS_tdxHandleToCollSet _hCollSet, unsigned char _ucPri)
 {
-    ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.ucColliderPriority = ucPriority;
+    _hCollSet->stColliderInfo.ucColliderPriority = _ucPri;
 }
 
-void __cdecl fn_vCollSetSetColliderType(void *hCollSet, unsigned char ucType)
+void __cdecl fn_vCollSetSetColliderType(MS_tdxHandleToCollSet _hCollSet, unsigned char _ucType)
 {
-    ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.ucColliderType = ucType;
+    _hCollSet->stColliderInfo.ucColliderType = _ucType;
 }
 
-void __cdecl fn_vCollSetSetColliderVector(void *hCollSet, short wIndex,
-                                              MTH3D_tdstVector *p_stVector)
+void __cdecl fn_vCollSetSetColliderVector(MS_tdxHandleToCollSet _hCollSet, short _wIndex,
+                                              MTH3D_tdstVector *_p_stVector)
 {
-    if (wIndex >= 0 && wIndex < C_wCollsetNbCollisionVectors)
-        ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.a_stColliderVectors[wIndex] = *p_stVector;
+    if (_wIndex >= 0 && _wIndex < C_wCollsetNbCollisionVectors)
+        _hCollSet->stColliderInfo.a_stColliderVectors[_wIndex] = *_p_stVector;
 }
 
-void __cdecl fn_vCollSetSetColliderReal(void *hCollSet, short wIndex, float xReal)
+void __cdecl fn_vCollSetSetColliderReal(MS_tdxHandleToCollSet _hCollSet, short _wIndex, MTH_tdxReal _xReal)
 {
-    if (wIndex >= 0 && wIndex < C_wCollsetNbCollisionReals)
-        ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.a_xColliderReals[wIndex] = xReal;
+    if (_wIndex >= 0 && _wIndex < C_wCollsetNbCollisionReals)
+        _hCollSet->stColliderInfo.a_xColliderReals[_wIndex] = _xReal;
 }
 
 /* 0x417870 */
@@ -403,9 +359,9 @@ ACP_tdxBool __cdecl fn_bGetCharacterForceCollisionWhenNotMoving(void *hSuperObje
     return (ACP_tdxBool) (h_CollSet ? h_CollSet -> ucCollisionFlag & C_ucCollSet_FORCE_COLLISION_WHEN_NOT_MOVING : FALSE);
 }
 
-void __cdecl fn_vCollSetSetCollComputeFrequency(void *hCollSet, unsigned char ucFrequency)
+void __cdecl fn_vCollSetSetCollComputeFrequency(MS_tdxHandleToCollSet _hCollSet, unsigned char _ucFrequency)
 {
-    ((MS_tdxHandleToCollSet)hCollSet)->ucCollComputeFrequency = ucFrequency;
+    _hCollSet -> ucCollComputeFrequency = _ucFrequency;
 }
 
 unsigned char __cdecl fn_ucCollSetGetCollComputeFrequency(void *hCollSet)
@@ -419,25 +375,30 @@ unsigned char __cdecl fn_ucCollSetGetCollComputeFrequencySO(void *hSuperObject)
     return (unsigned char)(hCollSet ? fn_ucCollSetGetCollComputeFrequency(hCollSet) : 1);
 }
 
-void __cdecl fn_vCorrectAllActivationLists(void *p_stObject)
+static __inline void *fn_h3dDataGetFamily(MS_tdxHandleTo3dData h_3dData)
 {
-   if( ((struct tdstEngineObject_ *)p_stObject)->h_CollSet )
+    return(h_3dData->h_Family);
+}
+
+void __cdecl fn_vCorrectAllActivationLists(struct tdstEngineObject_ *p_stObject)
+{
+   if( p_stObject->h_CollSet )
    {
       long lNumberOfState;
       MS_tdxHandleToCollSet hCollSet;
       tdstFamily *  hFamily;
 
-      hCollSet = ((struct tdstEngineObject_ *)p_stObject)->h_CollSet;
-      hFamily = (tdstFamily *)((MS_tdxHandleTo3dData)((struct tdstEngineObject_ *)p_stObject)->h_3dData)->h_Family;
+      hCollSet = p_stObject->h_CollSet;
+      hFamily = (tdstFamily *)fn_h3dDataGetFamily(p_stObject->h_3dData);
       lNumberOfState = LST2_M_StaticGetNumberOfElements(&hFamily->hForStateArray);
       if( hCollSet->hZddActivationList )
-         GAM_fn_vCorrectActivationList(hCollSet->hZddActivationList,lNumberOfState);
+         fn_vCorrectActivationList(hCollSet->hZddActivationList,lNumberOfState);
       if( hCollSet->hZdeActivationList )
-         GAM_fn_vCorrectActivationList(hCollSet->hZdeActivationList,lNumberOfState);
+         fn_vCorrectActivationList(hCollSet->hZdeActivationList,lNumberOfState);
       if( hCollSet->hZdmActivationList )
-         GAM_fn_vCorrectActivationList(hCollSet->hZdmActivationList,lNumberOfState);
+         fn_vCorrectActivationList(hCollSet->hZdmActivationList,lNumberOfState);
       if( hCollSet->hZdrActivationList )
-         GAM_fn_vCorrectActivationList(hCollSet->hZdrActivationList,lNumberOfState);
+         fn_vCorrectActivationList(hCollSet->hZdrActivationList,lNumberOfState);
    }
 }
 

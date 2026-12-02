@@ -5,6 +5,11 @@
 #include "ERM/CpaError.h"
 #include "SAI/SAI.h"
 #include "GAM/PlayAnim.h"
+#include "GAM/Macros.h"
+#include "GAM/ZeMem.h"
+#include "GAM/InitEnum.h"
+#include "GAM/Always.h"
+#include "GAM/Actions/StdGame.h"
 #include <string.h>
 
 static __inline void fn_v3dDataSetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData,POS_tdstCompletePosition *_p_stMatrix)
@@ -22,24 +27,9 @@ static __inline void fn_v3dDataSetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData,
 
 #define GAM_C_SavedMiscFlags        (GAM_C_DesactivateAtAll|GAM_C_Activable|GAM_C_Active)
 
-#define E_uwGameMiniStructObjectNull        ((unsigned short)0xE)
-#define E_uwGameMiniStructAllocAlreadyAlloc ((unsigned short)0xD)
-#define E_uwGameMiniStructNull              ((unsigned short)0xF)
-
 void __cdecl fn_vStdGameInitValueSAI(MS_tdxHandleToStandardGame h_StdGame);
 
-/* 0x00413200 */
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
-
-#define OTI_WhenGameStart   0
-#define OTI_MapLoaded       1
-#define OTI_ReinitTheMap    2
-#define OTI_LoadSavedGame   3
-#define OTI_PlayerDead      4
-#define OTI_AlwaysCreated   5
-
-unsigned char __cdecl fn_ucIsAnAlwaysObject(void *p_stEngineObject);     /* 0x0040BC60 */
-unsigned char __cdecl fn_ucIsAnAlwaysModel(void *p_stEngineObject);      /* 0x0040BC80 */
+unsigned char __cdecl fn_ucIsAnAlwaysModel(struct tdstEngineObject_ *p_stEngineObject);      /* 0x0040BC80 */
 ACP_tdxBool   __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject); /* 0x004123D0 */
 void          __cdecl fn_vSectInfoInitForSingleCharacter(
                   struct HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition); /* 0x00412670 */
@@ -55,19 +45,11 @@ MS_tdxHandleToStandardGame __cdecl fn_h_StdGameRealAlloc(void);
 /* 0x00413140 */
 void __cdecl fn_vStdGameAlloc(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_StandardGame != NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructAllocAlreadyAlloc, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_StandardGame!=NULL)
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
     p_stObject->h_StandardGame = fn_h_StdGameRealAlloc();
     fn_vStdGameInitValueSAI(p_stObject->h_StandardGame);
@@ -78,20 +60,15 @@ MS_tdxHandleToStandardGame __cdecl fn_h_StdGameRealAlloc(void)
 {
     MS_tdxHandleToStandardGame h_StdGame;
 
-    h_StdGame = (MS_tdxHandleToStandardGame)fnp_vGameMallocInHLM((unsigned int)fn_ulStdGameSizeOf());
+    h_StdGame = (MS_tdxHandleToStandardGame)M_p_GameMallocInHLM(fn_ulStdGameSizeOf());
     fn_vStandardGameSetCustomBits(h_StdGame,(unsigned long)GAM_C_CustBitUsesTransparencyZone);
-
-    h_StdGame->ucTransparencyZoneMin = C_TRANSPARENCY_ZONE_MIN;
-
-    h_StdGame->ucTransparencyZoneMax = C_TRANSPARENCY_ZONE_MAX;
+    fn_vStandardGameSetTransparencyZoneMin(h_StdGame,C_TRANSPARENCY_ZONE_MIN);
+    fn_vStandardGameSetTransparencyZoneMax(h_StdGame,C_TRANSPARENCY_ZONE_MAX);
     fn_vStandardGameSetIsDesactivateAtAll(h_StdGame,0);
     fn_vStandardGameSetIsActivable(h_StdGame,1);
-
-    h_StdGame->ucHitPoints = 0;
-
-    h_StdGame->ucHitPointsMax = 0;
-
-    h_StdGame->ucTooFarLimit = C_TOOFARLIMIT_INIT;
+    fn_vStandardGameSetHitPoints(h_StdGame,0);
+    fn_vStandardGameSetHitPointsMax(h_StdGame,0);
+    fn_vStandardGameSetTooFarLimit(h_StdGame,C_TOOFARLIMIT_INIT);
     return(h_StdGame);
 }
 
@@ -100,53 +77,34 @@ void __cdecl fn_vStdGamePlayerFreeInitValueSAI(MS_tdxHandleToStandardGame h_StdG
 
 void __cdecl fn_vStdGameFree(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_StandardGame == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_StandardGame==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     SAI_pc_fn_vRemoveBoolIfType5(p_stObject->h_StandardGame);
-    if ((void *)p_stObject == HIE_fn_hGetSuperObjectObject(GAM_pc_g_hMainCharacterSO))
+    if (p_stObject == HIE_fn_hGetSuperObjectObject(GAM_pc_g_hMainCharacterSO))
         fn_vStdGamePlayerFreeInitValueSAI(p_stObject->h_StandardGame);
-    fn_vGameFreeInHLM(p_stObject->h_StandardGame);
-    p_stObject->h_StandardGame = NULL;
+    M_GameFreeInHLM(p_stObject->h_StandardGame);
 }
 
 void __cdecl SAI_pc_fn_vInsertBoolIfType5(MS_tdxHandleToStandardGame h_StdGame);
 void __cdecl fn_vStdGamePlayerSavedValueSAI(MS_tdxHandleToStandardGame h_StdGame);
-static __inline void fn_vStandardGameSetLastTrame(MS_tdxHandleToStandardGame h_StdGame, unsigned long ulLastTrame);
-static __inline unsigned char fn_bIsAllSecondPassDone(MS_tdxHandleToStandardGame h_StdGame);
 static __inline POS_tdstCompletePosition *fn_p_st3dDataGetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData);
 
 /* 0x004132A0 */
-void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     struct MTH3D_tdstVector_ hPosition;
     POS_tdstCompletePosition *hMatrix;
     ACP_tdxBool bIsAnAlways;
 
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_StandardGame == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_StandardGame==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     fn_vStandardGameSetLastTrame(p_stObject->h_StandardGame,0);
 
@@ -163,7 +121,7 @@ void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, int eObjectIn
         {
             fn_vStandardGameSetIsDesactivateAtAll(p_stObject->h_StandardGame, 0);
             fn_vStandardGameSetIsActivable(p_stObject->h_StandardGame, 1);
-            hMatrix = fn_p_st3dDataGetAbsoluteMatrix((MS_tdxHandleTo3dData)p_stObject->h_3dData);
+            hMatrix = fn_p_st3dDataGetAbsoluteMatrix(p_stObject->h_3dData);
             POS_fn_vGetTranslationVector(hMatrix, &hPosition);
             fn_vSectInfoInitForSingleCharacter(M_GetSuperObject(p_stObject), &hPosition);
         }
@@ -172,7 +130,7 @@ void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, int eObjectIn
         if (!fn_ucIsAnAlwaysModel(p_stObject))
         {
             fn_vStandardGameSetIsActivable(p_stObject->h_StandardGame, 1);
-            hMatrix = fn_p_st3dDataGetAbsoluteMatrix((MS_tdxHandleTo3dData)p_stObject->h_3dData);
+            hMatrix = fn_p_st3dDataGetAbsoluteMatrix(p_stObject->h_3dData);
             POS_fn_vGetTranslationVector(hMatrix, &hPosition);
             fn_vSectInfoInitForSingleCharacter(M_GetSuperObject(p_stObject), &hPosition);
         }
@@ -184,7 +142,7 @@ void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, int eObjectIn
         {
             fn_vStandardGameSetIsDesactivateAtAll(p_stObject->h_StandardGame, 0);
             fn_vStandardGameSetIsActivable(p_stObject->h_StandardGame, 1);
-            hMatrix = fn_p_st3dDataGetAbsoluteMatrix((MS_tdxHandleTo3dData)p_stObject->h_3dData);
+            hMatrix = fn_p_st3dDataGetAbsoluteMatrix(p_stObject->h_3dData);
             POS_fn_vGetTranslationVector(hMatrix, &hPosition);
             fn_vSectInfoInitForSingleCharacter(M_GetSuperObject(p_stObject), &hPosition);
         }
@@ -197,7 +155,7 @@ void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, int eObjectIn
                 fn_vStandardGameSetIsActivable(p_stObject->h_StandardGame,
                     (unsigned char)(!fn_bf1StandardGameGetIsDesactivateAtAll(p_stObject->h_StandardGame)));
             }
-            hMatrix = fn_p_st3dDataGetAbsoluteMatrix((MS_tdxHandleTo3dData)p_stObject->h_3dData);
+            hMatrix = fn_p_st3dDataGetAbsoluteMatrix(p_stObject->h_3dData);
             POS_fn_vGetTranslationVector(hMatrix, &hPosition);
             fn_vSectInfoInitForSingleCharacter(M_GetSuperObject(p_stObject), &hPosition);
         }
@@ -240,21 +198,13 @@ void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, int eObjectIn
 }
 
 /* 0x00413520 */
-void __cdecl fn_vStdGameDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vStdGameDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_StandardGame == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_StandardGame==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit)
     {
@@ -381,22 +331,22 @@ char __cdecl fn_bStandardGameIsAPlatform(struct HIE_tdstSuperObject *hSupObj)
 unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMinSO(struct HIE_tdstSuperObject *hSupObj)
 {
     register MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(hSupObj,StandardGame);
-    return (unsigned char)(hStdGame ? hStdGame->ucTransparencyZoneMin : C_TRANSPARENCY_ZONE_MIN);
+    return (unsigned char)(hStdGame ? fn_ucStandardGameGetTransparencyZoneMin(hStdGame) : C_TRANSPARENCY_ZONE_MIN);
 }
 
 /* 0x00413770 */
 unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMaxSO(struct HIE_tdstSuperObject *hSupObj)
 {
     register MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(hSupObj,StandardGame);
-    return (unsigned char)(hStdGame ? hStdGame->ucTransparencyZoneMax : C_TRANSPARENCY_ZONE_MAX);
+    return (unsigned char)(hStdGame ? fn_ucStandardGameGetTransparencyZoneMax(hStdGame) : C_TRANSPARENCY_ZONE_MAX);
 }
 
 /* 0x00413790 */
 unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject *_h_SprObj)
 {
     if (M_GetMSHandle(_h_SprObj, StandardGame))
-        return (1);
-    return (0);
+        return (TRUE);
+    return (FALSE);
 }
 
 /* 0x00419BA0 */
@@ -404,12 +354,6 @@ unsigned int GAM_pc_fn_ulStdGameAlwaysActiveViaTwoHops(struct HIE_tdstSuperObjec
 {
     return (M_GetMSHandle(p_stObjectChain,StandardGame)->ucMiscFlags & GAM_C_AlwaysActive) >> 6;
 }
-
-static __inline void fn_vStandardGameSetLastTrame(MS_tdxHandleToStandardGame h_StdGame, unsigned long ulLastTrame)
-{ h_StdGame->ulLastTrame=ulLastTrame; }
-
-static __inline unsigned char fn_bIsAllSecondPassDone(MS_tdxHandleToStandardGame h_StdGame)
-    { return(unsigned char)(h_StdGame->ucMiscFlags & GAM_C_AllSecondPassDone ? TRUE : FALSE); }
 
 static __inline POS_tdstCompletePosition *fn_p_st3dDataGetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData)
 {

@@ -7,11 +7,12 @@
 #include "MTH/MTH_xNeg.h"
 #include "MTH/MTH3D.h"
 #include "POS/POS_types.h"
-#include "ERM/CpaError.h"
+#include "GAM/Macros.h"
+#include "GAM/ZeMem.h"
 
 extern unsigned char g_ucGameModuleId;
 
-typedef unsigned char (__cdecl *t_fn_ucIsAnAlwaysObject)(HIE_tdstEngineObject *p_stObject);
+typedef unsigned char (__cdecl *t_fn_ucIsAnAlwaysObject)(struct tdstEngineObject_ *p_stObject);
 
 extern void *__cdecl fn_h_DynamRealAlloc(void);  /* 0x00412C70 */
 extern void __cdecl fn_v_DynamicAlloc(void *h_Dynam, eDynamicSize eSize,
@@ -44,7 +45,6 @@ extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);  /* 0x004077E0 *
 #define DNM_M_bDynamicsIsCollisionReport_CPA(p) ((DNM_M_ulEndFlags(p) & DNM_C_CollisionReport) ? 1 : 0)
 
 #define DNM_M_p_stDynamicsGetReportWithoutCheckAccess(p) DNM_M_p_stDynamicsGetReport(p)
-#define M_GameFreeInHLM(p_vPointer) { fn_vGameFreeInHLM((void *)(p_vPointer)); p_vPointer = NULL; }
 
 void __cdecl DNM_fn_vDynamicsCopyClone ( DNM_tdstDynamics *_p_stDst, DNM_tdstDynamics *_p_stSrc );
 
@@ -98,7 +98,6 @@ void __cdecl fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam, void *p_stPar
       DNM_M_ulEndFlags(p) |= (DNM_C_AdvancedSize|DNM_C_BaseSize); }
 #define FN_DYN_SET_COMPLEX_SIZE(p) \
     { DNM_M_ulEndFlags(p) |= (DNM_C_ComplexSize|DNM_C_AdvancedSize|DNM_C_BaseSize); }
-#include "ERM/CpaError.h"
 #include "GAM/GAM_types.h"
 void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 extern void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam);
@@ -106,27 +105,18 @@ void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
 
 /* 0x00412BE0 */
-void __cdecl fn_vDynamAlloc(HIE_tdstEngineObject *p_stObject)
+void __cdecl fn_vDynamAlloc(struct tdstEngineObject_ *p_stObject)
 {
 
-    if (p_stObject == NULL) {
+    if (p_stObject == NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-        ERM_fn_vClearLastError((unsigned long)p_stObject);
-        ERM_fn_vUpdateLastError(0x30u, g_ucGameModuleId,
-            (unsigned long)p_stObject, 0x0eu, -1,
-            0xff, 0xff, (char *)p_stObject);
-    }
+    if (p_stObject->h_Dynam != NULL)
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
-    if (p_stObject->hDynam != NULL) {
+    p_stObject->h_Dynam = fn_h_DynamRealAlloc();
 
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30u, g_ucGameModuleId,
-            0, 0x0du, -1, 0xff, 0xff, (char *)0);
-    }
-
-    p_stObject->hDynam = fn_h_DynamRealAlloc();
-
-    fn_v_DynamicAlloc(p_stObject->hDynam,
+    fn_v_DynamicAlloc(p_stObject->h_Dynam,
                       eDynamicSizeBase,
                       0,
                       DNM_fn_ucIsAnAlwaysObject(p_stObject));
@@ -227,21 +217,16 @@ void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam)
     fn_vDynamSetDynamics( h_Dynam, NULL );
 }
 
-void __cdecl fn_vDynamFree(void *p_pOwner)
+void __cdecl fn_vDynamFree(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_pOwner == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
-    }
-    if (((struct tdstEngineObject_ *)p_pOwner)->h_Dynam == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
-    }
-    fn_v_DynamicFree(((struct tdstEngineObject_ *)p_pOwner)->h_Dynam);
-    fn_vGameFreeInHLM(((struct tdstEngineObject_ *)p_pOwner)->h_Dynam);
-    ((struct tdstEngineObject_ *)p_pOwner)->h_Dynam = (void *)0;
+    if (p_stObject == NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+    if (p_stObject->h_Dynam == NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
+
+    fn_v_DynamicFree(p_stObject->h_Dynam);
+    M_GameFreeInHLM(p_stObject->h_Dynam);
 }
 
 void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType)
@@ -260,15 +245,11 @@ void __cdecl fn_vDynamDesinit(void *p_pOwner, long lMode)
     DNM_tdstDynamics *p_stDynamics;
 
     if (p_pOwner == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
+
     if (((struct tdstEngineObject_ *)p_pOwner)->h_Dynam == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
+
     switch (lMode)
     {
     case 1:
@@ -281,8 +262,8 @@ void __cdecl fn_vDynamDesinit(void *p_pOwner, long lMode)
 }
 
 /* 0x00412FF0 */
-void __cdecl fn_vDynamCopyClone(HIE_tdstEngineObject *_p_stObjectDest,
-                                    HIE_tdstEngineObject *_p_stObjectSrc)
+void __cdecl fn_vDynamCopyClone(struct tdstEngineObject_ *_p_stObjectDest,
+                                    struct tdstEngineObject_ *_p_stObjectSrc)
 {
     MS_tdxHandleToDynam hDest, hSrc;
     DNM_tdstDynamics *p_stSrcDynamic, *p_stDestDynamic;
@@ -290,8 +271,8 @@ void __cdecl fn_vDynamCopyClone(HIE_tdstEngineObject *_p_stObjectDest,
     unsigned char bAlloc = 1;
     unsigned char bAlways;
 
-    hDest = _p_stObjectDest->hDynam;
-    hSrc  = _p_stObjectSrc->hDynam;
+    hDest = _p_stObjectDest->h_Dynam;
+    hSrc  = _p_stObjectSrc->h_Dynam;
     p_stSrcDynamic  = hSrc ->p_stDynamics;
     p_stDestDynamic = hDest->p_stDynamics;
     if (!p_stSrcDynamic) return;
@@ -355,7 +336,7 @@ DNM_tdstDynamics * __cdecl fn_p_stDynamGetDynamicsSO(HIE_tdstSuperObject *hSupOb
     if (h_Object)
     {
 
-        h_Dynam = ((HIE_tdstEngineObject *)h_Object)->hDynam;
+        h_Dynam = ((struct tdstEngineObject_ *)h_Object)->h_Dynam;
         if (h_Dynam)
             p_stDynamics = (DNM_tdstDynamics *)DNM_fn_p_stDynamGetDynamics(h_Dynam);
     }

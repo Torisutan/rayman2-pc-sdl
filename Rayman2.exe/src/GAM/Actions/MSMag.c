@@ -3,12 +3,11 @@
 #include "SAI/SAI.h"
 #include "GAM/GAM_types.h"
 #include "GAM/GAM_globals.h"
-#include "ERM/CpaError.h"
+#include "GAM/Macros.h"
+#include "GAM/ZeMem.h"
 
 #define C_Magnet_SAIInitFlags (SAI_eInitWhenPlayerDead|SAI_eInitWhenReinitTheMap|SAI_eInitWhenMapLoaded)
 
-#define E_uwGameMiniStructObjectNull        ((unsigned short)0xE)
-#define E_uwGameMiniStructNull              ((unsigned short)0xF)
 extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 unsigned long __cdecl fn_ulMSMagnetSizeOf(void)
@@ -17,8 +16,6 @@ unsigned long __cdecl fn_ulMSMagnetSizeOf(void)
 }
 
 void __cdecl fn_vMSMagnetInitValueSAI(MS_tdxHandleToMSMagnet _h_MSMagnet);
-
-#define E_uwGameMiniStructAllocAlreadyAlloc ((unsigned short)0xD)
 
 void __cdecl fn_vMSMagnetSavedValueSAI(void *_h_MSMagnet)
 {
@@ -29,25 +26,16 @@ void __cdecl fn_vMSMagnetSavedValueSAI(void *_h_MSMagnet)
 #define OTI_ReinitTheMap    2
 #define OTI_LoadSavedGame   3
 #define OTI_PlayerDead      4
-#define MAGNETOFF           0
 
 void * __cdecl fn_h_MSMagnetRealAlloc(void);
 
 void __cdecl fn_vMSMagnetAlloc(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSMagnet != NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructAllocAlreadyAlloc, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_MSMagnet!=NULL)
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
     p_stObject->h_MSMagnet = fn_h_MSMagnetRealAlloc();
     ((MS_tdxHandleToMSMagnet)p_stObject->h_MSMagnet)->ulDuration = 0;
@@ -61,48 +49,31 @@ void __cdecl fn_vMSMagnetAlloc(struct tdstEngineObject_ *p_stObject)
 void * __cdecl fn_h_MSMagnetRealAlloc(void)
 {
     void *h_MSMagnet;
-    h_MSMagnet = (void *)fnp_vGameMallocInHLM((unsigned int)fn_ulMSMagnetSizeOf());
+    h_MSMagnet = (void *)M_p_GameMallocInHLM(fn_ulMSMagnetSizeOf());
     return(h_MSMagnet);
 }
 
 void __cdecl fn_vMSMagnetFree(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSMagnet == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_MSMagnet==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     fn_vMSMagnetFreeInitValueSAI(p_stObject->h_MSMagnet);
-    fn_vGameFreeInHLM(p_stObject->h_MSMagnet);
-    p_stObject->h_MSMagnet = NULL;
+    M_GameFreeInHLM(p_stObject->h_MSMagnet);
 }
 
 void __cdecl fn_vMSMagnetSetStatus(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned char xValue);
 
 void __cdecl fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSMagnet == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_MSMagnet==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit)
     {
@@ -127,19 +98,11 @@ void __cdecl fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject, int eObjectI
 
 void __cdecl fn_vMSMagnetDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject==NULL)
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSMagnet == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull, -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_MSMagnet==NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 }
 
 void __cdecl fn_vMSMagnetCopyClone(struct tdstEngineObject_ *_p_stObjectDest, struct tdstEngineObject_ *_p_stObjectSrc)

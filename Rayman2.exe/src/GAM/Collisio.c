@@ -11,7 +11,7 @@
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/CollSet.h"
 
-extern void *__cdecl fn_h_CollSetRealAlloc(void);
+extern struct tdstCollSet_ *__cdecl fn_h_CollSetRealAlloc(void);
 extern void  __cdecl fn_vCollSetInitValueSAI(void *hCollSet);
 
 /* 0x494811 */

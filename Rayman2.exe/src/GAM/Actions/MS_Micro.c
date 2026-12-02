@@ -23,9 +23,7 @@ void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex);
 #define DNM_M_p_stReportGetLastMove(_p) MTH_M_p_stMoveGetLinear(DNM_M_p_stReportGetAbsolutePrevSpeed(_p))
 #endif
 
-struct MS_stMicroLocal { void *hMicroMatrix; };
-#define MS_M_hMicroMatrixOf(_hSuperObj) \
-    (((struct MS_stMicroLocal *)((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hSuperObj))->h_Micro)->hMicroMatrix)
+#include "GAM/MS_Micro.h"
 
 long RetMicroSonoreFILTRE(long indice)
 {
@@ -54,32 +52,17 @@ struct MS_pc_tdstMicroAnchor
 
 void __cdecl SND_fn_vDestroyMicroSound(long lMicro);
 
-void ERM_fn_vClearLastError(unsigned long ulChannelId);
-void ERM_fn_vUpdateLastError(unsigned short uwStartOfWarningsId, unsigned char ucModuleId,
-                             unsigned long ulChannelId, unsigned short uwErrNum,
-                             long lDebugData, unsigned char ucOpenInfoWindow,
-                             unsigned char ucStopForDebug, char *szPersonalMessage);
-
 unsigned char __cdecl fn_bMicroGetActivationFlag(void *h_MS_Micro);
 
 long __cdecl SND_fn_lCreateMicroSound(void);
 
-struct MS_pc_stMicroActive
-{
-    void *hMicroMatrix;
-    unsigned char bIsActive;
-};
-
 #include "GAM/Macros.h"
-
-/* 0x004111A0 */
-typedef struct MS_stMicroLocal *MS_tdxHandleToMicro;
 
 /* 0x00411190 */
 unsigned long __cdecl GAM_pc_fn_ulGetHolderSize8(void);
 #define fn_ulMicroSizeOf GAM_pc_fn_ulGetHolderSize8
 MS_tdxHandleToMicro fn_h_MicroRealAlloc(void);
-void __cdecl fn_vGameFreeInHLM(void *p_vObject);
+#include "GAM/ZeMem.h"
 
 void __cdecl fn_vAddMicro(struct tdstEngineObject_ *hEngObj);
 
@@ -118,7 +101,7 @@ MS_tdxHandleToMicro fn_h_MicroRealAlloc()
 {
    MS_tdxHandleToMicro h_MS_Micro;
 
-   h_MS_Micro = (MS_tdxHandleToMicro)fnp_vGameMallocInHLM(fn_ulMicroSizeOf());
+   h_MS_Micro = (MS_tdxHandleToMicro)M_p_GameMallocInHLM(fn_ulMicroSizeOf());
    h_MS_Micro->hMicroMatrix = GEO_fn_hCreateMatrix();
    return(h_MS_Micro);
 }
@@ -127,32 +110,19 @@ MS_tdxHandleToMicro fn_h_MicroRealAlloc()
 void __cdecl fn_vMicroFree(void *p_pOwner)
 {
     if (p_pOwner == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
     if (((struct tdstEngineObject_ *)p_pOwner)->h_Micro == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
-    }
-    fn_vGameFreeInHLM(((struct tdstEngineObject_ *)p_pOwner)->h_Micro);
-    ((struct tdstEngineObject_ *)p_pOwner)->h_Micro = (void *)0;
+        M_GameFatalError(E_uwGameMiniStructNull);
+    M_GameFreeInHLM(((struct tdstEngineObject_ *)p_pOwner)->h_Micro);
 }
 
 /* 0x00411320 */
 void __cdecl fn_vActivateMicroForObject(struct tdstEngineObject_ *hEngObj, long lActivate)
 {
     if (hEngObj == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30u, g_ucGameModuleId, 0, 0x0eu, -1, 0xff, 0xff, (char *)0);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
     if (hEngObj->h_Micro == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30u, g_ucGameModuleId, 0, 0x0fu, -1, 0xff, 0xff, (char *)0);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
     switch (lActivate)
     {
     case 0:
@@ -171,15 +141,9 @@ void __cdecl fn_vActivateMicroForObject(struct tdstEngineObject_ *hEngObj, long 
 void __cdecl fn_vMicroDesinit(void *p_pOwner)
 {
     if (p_pOwner == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xe, -1, 0xff, 0xff, (char *)0);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
     if (((struct tdstEngineObject_ *)p_pOwner)->h_Micro == (void *)0)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0xf, -1, 0xff, 0xff, (char *)0);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 }
 void __cdecl fn_vMicroCopyClone(void *p_pDst, void *p_pSrc)
 {
@@ -357,7 +321,7 @@ long __cdecl RetMicroSonoreDNX(long indice)
 	p_Object = fn_hReturnHandleMicroFromIndex(indice);
 	hSuperObj = M_GetSuperObject( p_Object );
 	pMatrix1=HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj);
-	pMatrix2=MS_M_hMicroMatrixOf(hSuperObj);
+	pMatrix2=M_GetMSHandle(hSuperObj,Micro)->hMicroMatrix;
 	POS_fn_vGetRotationMatrix(pMatrix1,&stV1,&stV2,&stV3);
 	POS_fn_vGetRotationMatrix(pMatrix2,&stW1,&stW2,&stW3);
 	xN=MTH_M_xAdd(
@@ -378,7 +342,7 @@ long __cdecl RetMicroSonoreDNY(long indice)
 	p_Object = fn_hReturnHandleMicroFromIndex(indice);
 	hSuperObj = M_GetSuperObject( p_Object );
 	pMatrix1=HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj);
-	pMatrix2=MS_M_hMicroMatrixOf(hSuperObj);
+	pMatrix2=M_GetMSHandle(hSuperObj,Micro)->hMicroMatrix;
 	POS_fn_vGetRotationMatrix(pMatrix1,&stV1,&stV2,&stV3);
 	POS_fn_vGetRotationMatrix(pMatrix2,&stW1,&stW2,&stW3);
 	xN=MTH_M_xAdd(
@@ -399,7 +363,7 @@ long __cdecl RetMicroSonoreDNZ(long indice)
 	p_Object = fn_hReturnHandleMicroFromIndex(indice);
 	hSuperObj = M_GetSuperObject( p_Object );
 	pMatrix1=HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj);
-	pMatrix2=MS_M_hMicroMatrixOf(hSuperObj);
+	pMatrix2=M_GetMSHandle(hSuperObj,Micro)->hMicroMatrix;
 	POS_fn_vGetRotationMatrix(pMatrix1,&stV1,&stV2,&stV3);
 	POS_fn_vGetRotationMatrix(pMatrix2,&stW1,&stW2,&stW3);
 	xN=MTH_M_xAdd(
@@ -420,7 +384,7 @@ long __cdecl RetMicroSonoreDTX(long indice)
 	p_Object = fn_hReturnHandleMicroFromIndex(indice);
 	hSuperObj = M_GetSuperObject( p_Object );
 	pMatrix1=HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj);
-	pMatrix2=MS_M_hMicroMatrixOf(hSuperObj);
+	pMatrix2=M_GetMSHandle(hSuperObj,Micro)->hMicroMatrix;
 	POS_fn_vGetRotationMatrix(pMatrix1,&stV1,&stV2,&stV3);
 	POS_fn_vGetRotationMatrix(pMatrix2,&stW1,&stW2,&stW3);
 	xN=MTH_M_xAdd(
@@ -441,7 +405,7 @@ long __cdecl RetMicroSonoreDTY(long indice)
 	p_Object = fn_hReturnHandleMicroFromIndex(indice);
 	hSuperObj = M_GetSuperObject( p_Object );
 	pMatrix1=HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj);
-	pMatrix2=MS_M_hMicroMatrixOf(hSuperObj);
+	pMatrix2=M_GetMSHandle(hSuperObj,Micro)->hMicroMatrix;
 	POS_fn_vGetRotationMatrix(pMatrix1,&stV1,&stV2,&stV3);
 	POS_fn_vGetRotationMatrix(pMatrix2,&stW1,&stW2,&stW3);
 	xN=MTH_M_xAdd(
@@ -462,7 +426,7 @@ long __cdecl RetMicroSonoreDTZ(long indice)
 	p_Object = fn_hReturnHandleMicroFromIndex(indice);
 	hSuperObj = M_GetSuperObject( p_Object );
 	pMatrix1=HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj);
-	pMatrix2=MS_M_hMicroMatrixOf(hSuperObj);
+	pMatrix2=M_GetMSHandle(hSuperObj,Micro)->hMicroMatrix;
 	POS_fn_vGetRotationMatrix(pMatrix1,&stV1,&stV2,&stV3);
 	POS_fn_vGetRotationMatrix(pMatrix2,&stW1,&stW2,&stW3);
 	xN=MTH_M_xAdd(
@@ -477,7 +441,7 @@ void __cdecl fn_vAddMicro(struct tdstEngineObject_ *hEngObj)
 {
     MS_pc_tdstMicroElem *hMicro;
 
-    hMicro = (MS_pc_tdstMicroElem *)fnp_vGameMallocInHLM(sizeof(MS_pc_tdstMicroElem));
+    hMicro = (MS_pc_tdstMicroElem *)M_p_GameMallocInHLM(sizeof(MS_pc_tdstMicroElem));
 
     hMicro->hNext = NULL;
     hMicro->hPrev = NULL;
@@ -524,7 +488,7 @@ void __cdecl fn_vAddMicro(struct tdstEngineObject_ *hEngObj)
     GAM_g_stIndexMicrosList_lCount = GAM_g_stIndexMicrosList_lCount + 1;
     GAM_g_stIndexMicrosList_hLast = hMicro;
 
-    ((struct MS_pc_stMicroActive *)((struct tdstEngineObject_ *)hEngObj)->h_Micro)->bIsActive = 1;
+    hEngObj->h_Micro->bIsActive = 1;
 }
 
 /* 0x00411B80 */

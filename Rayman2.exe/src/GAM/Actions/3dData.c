@@ -12,9 +12,8 @@
 #include "TMP/TmpMem.h"
 #include "GAM/InitEnum.h"
 
-#define E_uwGameMiniStructObjectNull ((unsigned short)0xE)
-#define E_uwGameMiniStructNull       ((unsigned short)0xF)
-#define E_uwGameMiniStructAllocAlreadyAlloc ((unsigned short)0xD)
+#include "GAM/Macros.h"
+#include "GAM/ZeMem.h"
 
 #define M_3dData_SAIFlags ((SAI_tdeFlags)(SAI_eInitWhenPlayerDead | SAI_eInitWhenReinitTheMap | SAI_eInitWhenMapLoaded))
 
@@ -38,9 +37,6 @@ static __inline void fn_v3dDataSetShadowScaleX(MS_tdxHandleTo3dData _h3dData, MT
     { _h3dData->xShadowScaleX = _xScaleX; }
 static __inline void fn_v3dDataSetShadowScaleY(MS_tdxHandleTo3dData _h3dData, MTH_tdxReal _xScaleY)
     { _h3dData->xShadowScaleY = _xScaleY; }
-
-/* 0x004078C0 */
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 static __inline unsigned short fn_w3dDataGetSizeOfArrayOfElts3d(MS_tdxHandleTo3dData h_3dData)
 {
@@ -69,21 +65,13 @@ void __cdecl fn_v3dDataInitValueSAI(MS_tdxHandleTo3dData h_3dData);
 void __cdecl fn_v3dDataAlloc(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_3dData != NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructAllocAlreadyAlloc, -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
     p_stObject->h_3dData = fn_h_3dDataRealAlloc();
-    fn_v3dDataInitValueSAI((MS_tdxHandleTo3dData)p_stObject->h_3dData);
+    fn_v3dDataInitValueSAI(p_stObject->h_3dData);
 }
 
 void __cdecl fn_v3dDataSetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFrequency);
@@ -95,7 +83,7 @@ MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void)
 {
     MS_tdxHandleTo3dData h_3dData;
 
-    h_3dData = (MS_tdxHandleTo3dData)fnp_vGameMallocInHLM((unsigned int)fn_ul3dDataSizeOf());
+    h_3dData = (MS_tdxHandleTo3dData)M_p_GameMallocInHLM(fn_ul3dDataSizeOf());
     POS_fn_vSetIdentityMatrix(fn_p_st3dDataGetMatrix(h_3dData));
 
     fn_v3dDataSetFlagEndState(h_3dData, 0);
@@ -131,9 +119,9 @@ MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void)
     h_3dData->p_stShadowMaterial = NULL;
     h_3dData->p_stShadowTexture = NULL;
     h_3dData->xShadowQuality = 2;
-    *(unsigned long *)&h_3dData->stSHWDeformationVector.xX = 0;
-    *(unsigned long *)&h_3dData->stSHWDeformationVector.xY = 0;
-    *(unsigned long *)&h_3dData->stSHWDeformationVector.xZ = 0;
+    h_3dData->stSHWDeformationVector.xX = 0;
+    h_3dData->stSHWDeformationVector.xY = 0;
+    h_3dData->stSHWDeformationVector.xZ = 0;
     *(unsigned long *)&h_3dData->xSHWHeight = 0x3E4CCCCDUL;
 
     fn_v3dDataSetBrainComputationFrequency(h_3dData, 1);
@@ -152,31 +140,20 @@ MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void)
 void __cdecl fn_v3dDataFreeInitValueSAI(MS_tdxHandleTo3dData h_3dData);
 
 /* 0x004182A0 */
-void __cdecl fn_v3dDataFree(HIE_tdstEngineObject *p_stObject)
+void __cdecl fn_v3dDataFree(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h3dData == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_3dData == NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
-    fn_v3dDataFreeInitValueSAI((MS_tdxHandleTo3dData)p_stObject->h3dData);
+    fn_v3dDataFreeInitValueSAI(p_stObject->h_3dData);
 
-    PLA_fn_vDesInitAllChildOfCharacter(NULL, (struct tdstEngineObject_ *)p_stObject);
-    fn_vFreeMorphList((void *)&(((MS_tdxHandleTo3dData)p_stObject->h3dData)->hMorphChannelList));
+    PLA_fn_vDesInitAllChildOfCharacter(NULL, p_stObject);
+    fn_vFreeMorphList((void *)&(p_stObject->h_3dData->hMorphChannelList));
 
-    fn_vGameFreeInHLM(p_stObject->h3dData);
-    p_stObject->h3dData = NULL;
+    M_GameFreeInHLM(p_stObject->h_3dData);
 }
 
 void __cdecl GAM_pc_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList);
@@ -187,18 +164,10 @@ void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, int eObjectIni
     tdxHandleToObjectsTablesList hOTLE;
 
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull, -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
     if (p_stObject->h_3dData == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull, -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     if ((eObjectInit == OTI_LoadSavedGame) || (eObjectInit == OTI_Always))
     {
@@ -292,31 +261,23 @@ void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, int eObjectIni
 }
 
 /* 0x00418600 */
-void __cdecl fn_v3dDataDesinit(HIE_tdstEngineObject *p_stObject, int eObjectInit)
+void __cdecl fn_v3dDataDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
     if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructObjectNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+        M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h3dData == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0,
-                                E_uwGameMiniStructNull,
-                                -1, 0xff, 0xff, NULL);
-    }
+    if (p_stObject->h_3dData == NULL)
+        M_GameFatalError(E_uwGameMiniStructNull);
 
     switch (eObjectInit)
     {
-    case 1:
-        PLA_fn_vDesInitAllChildOfCharacter(
-            fn_h_StandardGameGetSuperObject((MS_tdxHandleToStandardGame)p_stObject->hStandardGame),
-            (struct tdstEngineObject_ *)p_stObject);
-        fn_vFreeMorphList((void *)&(((MS_tdxHandleTo3dData)p_stObject->h3dData)->hMorphChannelList));
+    case OTI_ReinitTheMap:
+        break;
+    case OTI_MapLoaded:
+        PLA_fn_vDesInitAllChildOfCharacter(M_GetSuperObject(p_stObject), p_stObject);
+        fn_vFreeMorphList((void *)&(p_stObject->h_3dData->hMorphChannelList));
+        break;
+    case OTI_PlayerDead:
         break;
     default:
         break;

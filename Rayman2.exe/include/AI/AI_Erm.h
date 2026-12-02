@@ -3,4 +3,6 @@
 
 #define E_uwAIFatalNotValidProcedure ((unsigned short)0x28)
 
+#define E_uwAIFatalInvalidAccessToField ((unsigned short)0x22)
+
 #endif

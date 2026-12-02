@@ -371,7 +371,7 @@ void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,
                                                     void *hObject)
 {
     HIE_tdstSuperObject  *p_stSO;
-    HIE_tdstEngineObject *p_stEngObj;
+    struct tdstEngineObject_ *p_stEngObj;
     unsigned long  ulCustomBits;
     unsigned long  ulExtraBits;
     unsigned long  ulMask;
@@ -385,8 +385,8 @@ void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,
     bRestoreAlpha = 0;
     xSavedAlpha   = 0.0f;
 
-    p_stEngObj  = (HIE_tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
-    g_hTextGameMaterial = (GMT_tdxHandleToGameMaterial)((MS_tdxHandleTo3dData)p_stEngObj->h3dData)->p_stShadowMaterial;
+    p_stEngObj  = (struct tdstEngineObject_ *)p_stSO->hLinkedObject.p_Void;
+    g_hTextGameMaterial = (GMT_tdxHandleToGameMaterial)((MS_tdxHandleTo3dData)p_stEngObj->h_3dData)->p_stShadowMaterial;
 
     GEO_vSetGameMaterialOfIndexedTriangles(hObject,
                                            g_a_xTextElement[(short)GAM_g_uw5115d0_storage],

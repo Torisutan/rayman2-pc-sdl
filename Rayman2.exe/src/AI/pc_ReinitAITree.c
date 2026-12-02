@@ -17,7 +17,7 @@ void __cdecl AI_pc_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO)
 {
     if (p_stSO->ulTypeOfLinkedObject == 2)
     {
-        HIE_tdstEngineObject *p_stEngineObject = (HIE_tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
+        struct tdstEngineObject_ *p_stEngineObject = (struct tdstEngineObject_ *)p_stSO->hLinkedObject.p_Void;
 
         if (p_stEngineObject->h_Brain != NULL)
         {

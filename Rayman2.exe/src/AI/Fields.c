@@ -41,23 +41,23 @@ extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadRotationAngle(void *, AI_tds
 extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadSector(void *, AI_tdstGetSetParam *);          /* 0x0048D270 */
 extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadSector(void *, AI_tdstGetSetParam *);          /* 0x0048D290 */
 
-unsigned char __cdecl fn_ucGetFieldPosition(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(void *p_stContext, AI_tdstGetSetParam *p_stValue);
+unsigned char __cdecl fn_ucGetFieldPosition(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
 #ifdef RAYMAN2_FIX_BUGS
 /* FIX(BUGS.md#4) */
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisZ(void *p_stContext, AI_tdstGetSetParam *p_stValue);
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisZ(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
 #endif /* RAYMAN2_FIX_BUGS */
 unsigned char __cdecl fn_ucSetFieldDefaultFunction(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucSetFieldShadowScaleX(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucSetFieldShadowScaleY(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucGetFieldSpeed(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucGetFieldNormSpeed(void *p_stContext, AI_tdstGetSetParam *p_stValue);
+unsigned char __cdecl fn_ucSetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
+unsigned char __cdecl fn_ucSetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
+unsigned char __cdecl fn_ucGetFieldSpeed(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
+unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
 unsigned char __cdecl fn_ucGetFieldOrientation(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
 unsigned char __cdecl fn_ucGetFieldPrevComportIntell(void *p_stContext, AI_tdstGetSetParam *p_stValue);
 unsigned char __cdecl fn_ucGetFieldPrevComportReflex(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucGetFieldShadowScaleX(void *p_stContext, AI_tdstGetSetParam *p_stValue);
-unsigned char __cdecl fn_ucGetFieldShadowScaleY(void *p_stContext, AI_tdstGetSetParam *p_stValue);
+unsigned char __cdecl fn_ucGetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
+unsigned char __cdecl fn_ucGetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
 
 /* 0x004A6598 */
 tdstFieldTableEntryA a_stFieldTableA[18] =
@@ -127,35 +127,33 @@ tdp_fn_vFieldPostProc __cdecl fn_p_fn_vSetFieldPostProcFunctionPtr(unsigned long
 
 /* 0x00487C70 */
 unsigned char __cdecl fn_ucSetFieldValue(unsigned long ulFieldId, void *p_stContext,
-                                         AI_tdstGetSetParam *p_stValue)
+                                         AI_tdstGetSetParam *p_stGetSetParam)
 {
-    unsigned long         ulTypeIndex   = fn_eGetFieldTypeIndex(ulFieldId);
-    tdp_fn_ucGetSetField  p_fn_writer   = fn_p_fn_ucGetFieldSetFunctionPtr(ulFieldId);
-    tdp_fn_vFieldPostProc p_fn_postproc = fn_p_fn_vSetFieldPostProcFunctionPtr(ulTypeIndex);
+    unsigned long         eFieldType                 = fn_eGetFieldTypeIndex(ulFieldId);
+    tdp_fn_ucGetSetField  p_fn_cSetFieldFunction     = fn_p_fn_ucGetFieldSetFunctionPtr(ulFieldId);
+    tdp_fn_vFieldPostProc p_fn_vSetFieldTypeFunction = fn_p_fn_vSetFieldPostProcFunctionPtr(eFieldType);
 
-    p_fn_postproc(p_stValue);
-    return p_fn_writer(p_stContext, p_stValue);
+    p_fn_vSetFieldTypeFunction(p_stGetSetParam);
+
+    return(p_fn_cSetFieldFunction(p_stContext,p_stGetSetParam));
 }
 
 /* 0x00487CB0 */
-void __cdecl fn_vGetFieldTypeFloat(AI_tdstGetSetParam *p_stValue)
+void __cdecl fn_vGetFieldTypeFloat(AI_tdstGetSetParam *p_stGetSetParam)
 {
-    if (p_stValue->eType != 8)
-    {
-        long lValue = p_stValue->uParam.lValue;
-        p_stValue->eType = 8;
-        p_stValue->uParam.xValue = (float)lValue;
-    }
+  if (!M_IsFloatType(p_stGetSetParam))
+  {
+	M_Full_GetSetParam_Float(p_stGetSetParam,MTH_M_xLongToReal(M_GetSetParam_lValue(p_stGetSetParam)));
+  }
 }
 
 /* 0x00487CD0 */
-void __cdecl fn_vGetFieldTypeInteger(AI_tdstGetSetParam *p_stValue)
+void __cdecl fn_vGetFieldTypeInteger(AI_tdstGetSetParam *p_stGetSetParam)
 {
-    if (p_stValue->eType == 8)
-    {
-        p_stValue->uParam.lValue = (long)p_stValue->uParam.xValue;
-        p_stValue->eType = 6;
-    }
+  if (M_IsFloatType(p_stGetSetParam))
+  {
+	M_Full_GetSetParam_Integer(p_stGetSetParam,MTH_M_xRealToLong(M_GetSetParam_xValue(p_stGetSetParam)));
+  }
 }
 
 tdp_fn_ucGetSetField __cdecl fn_p_fn_ucGetFieldGetFunctionPtr(unsigned long ulFieldId);
@@ -163,19 +161,23 @@ tdp_fn_vFieldPostProc __cdecl fn_p_fn_vGetFieldPostProcFunctionPtr(unsigned long
 
 /* 0x00487CF0 */
 unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,
-                                         AI_tdstGetSetParam *p_stValue)
+                                         AI_tdstGetSetParam *p_stGetSetParam)
 {
-    unsigned long         ulTypeIndex  = fn_eGetFieldTypeIndex(ulFieldId);
-    tdp_fn_ucGetSetField  p_fn_reader  = fn_p_fn_ucGetFieldGetFunctionPtr(ulFieldId);
-    tdp_fn_vFieldPostProc p_fn_postproc = fn_p_fn_vGetFieldPostProcFunctionPtr(ulTypeIndex);
-    unsigned char         ucRet;
+    unsigned long         eFieldType                 = fn_eGetFieldTypeIndex(ulFieldId);
+    tdp_fn_ucGetSetField  p_fn_cGetFieldFunction     = fn_p_fn_ucGetFieldGetFunctionPtr(ulFieldId);
+    tdp_fn_vFieldPostProc p_fn_vGetFieldTypeFunction = fn_p_fn_vGetFieldPostProcFunctionPtr(eFieldType);
+    char                  ret                        = C_INVALID_SET;
 
-    memset(&p_stValue->uParam, 0, sizeof(p_stValue->uParam));
-    p_stValue->eType = 0;
-    ucRet = p_fn_reader(p_stContext, p_stValue);
-    if (ucRet == 1)
-        p_fn_postproc(p_stValue);
-    return ucRet;
+    M_GetSetParam_Clear(p_stGetSetParam);
+
+    ret = p_fn_cGetFieldFunction(p_stContext,p_stGetSetParam);
+
+    if (ret == C_VALID_GET)
+    {
+
+        p_fn_vGetFieldTypeFunction(p_stGetSetParam);
+    }
+    return(ret);
 }
 
 /* 0x00488FA0 */
@@ -210,78 +212,86 @@ tdp_fn_ucGetSetField __cdecl fn_p_fn_ucGetFieldSetFunctionPtr(unsigned long ulFi
 
 /* 0x0048CE20 */
 unsigned char __cdecl fn_ucGetFieldPrevComportIntell(void *p_stContext,
-                                                     AI_tdstGetSetParam *p_stValue)
+                                                     AI_tdstGetSetParam *p_stGetSetParam)
 {
-    AI_tdstMind         *p_stMind  = AI_M_pstGetMindOfBrain(M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, Brain));
-    AI_tdstIntelligence *p_stIntel = AI_M_p_stGetIntelligence(p_stMind);
-    p_stValue->uParam.lValue = (long)AI_M_GetPrevComport(p_stIntel);
-    p_stValue->eType = 0x22;
-    return 1;
+    AI_tdstComport *p_stComport;
+
+    p_stComport = AI_M_GetPrevComport(AI_M_p_stGetIntelligence(AI_M_pstGetMindOfBrain(M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, Brain))));
+    M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
+    return(C_VALID_GET);
 }
 
 /* 0x0048CE50 */
 unsigned char __cdecl fn_ucGetFieldPrevComportReflex(void *p_stContext,
-                                                     AI_tdstGetSetParam *p_stValue)
+                                                     AI_tdstGetSetParam *p_stGetSetParam)
 {
-    AI_tdstMind         *p_stMind   = AI_M_pstGetMindOfBrain(M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, Brain));
-    AI_tdstIntelligence *p_stReflex = AI_M_p_stGetReflex(p_stMind);
-    p_stValue->uParam.lValue = (long)AI_M_GetPrevComport(p_stReflex);
-    p_stValue->eType = 0x22;
-    return 1;
+    AI_tdstComport *p_stComport;
+
+    p_stComport = AI_M_GetPrevComport(AI_M_p_stGetReflex(AI_M_pstGetMindOfBrain(M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, Brain))));
+    M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
+    return(C_VALID_GET);
 }
 
 /* 0x0048CE80 */
-unsigned char __cdecl fn_ucGetFieldShadowScaleX(void *p_stContext,
-                                                AI_tdstGetSetParam *p_stValue)
+static __inline MTH_tdxReal fn_x3dDataGetShadowScaleXFromSO(HIE_tdstSuperObject *_hSO)
 {
-    tdst3dData *p_st3dData = M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, 3dData);
-    float xVal = p_st3dData->xShadowScaleX;
-    p_stValue->uParam.xValue = xVal;
-    p_stValue->eType = 8;
-    return 1;
+	return M_GetMSHandle(_hSO,3dData)->xShadowScaleX;
+}
+
+static __inline void fn_v3dDataSetShadowScaleXInSO(HIE_tdstSuperObject *_hSO, MTH_tdxReal _xScaleX)
+{
+	M_GetMSHandle(_hSO,3dData)->xShadowScaleX=_xScaleX;
+}
+
+static __inline MTH_tdxReal fn_x3dDataGetShadowScaleYFromSO(HIE_tdstSuperObject *_hSO)
+{
+	return M_GetMSHandle(_hSO,3dData)->xShadowScaleY;
+}
+
+static __inline void fn_v3dDataSetShadowScaleYInSO(HIE_tdstSuperObject *_hSO, MTH_tdxReal _xScaleY)
+{
+	M_GetMSHandle(_hSO,3dData)->xShadowScaleY=_xScaleY;
+}
+
+/* 0x0048CE80 */
+unsigned char fn_ucGetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam)
+{
+	M_Full_GetSetParam_Float(p_stGetSetParam, fn_x3dDataGetShadowScaleXFromSO(hSuperObjPerso));
+
+    return(C_VALID_GET);
 }
 
 /* 0x0048CEA0 */
-unsigned char __cdecl fn_ucSetFieldShadowScaleX(void *p_stContext,
-                                                AI_tdstGetSetParam *p_stValue)
+unsigned char fn_ucSetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam)
 {
-    float xVal = p_stValue->uParam.xValue;
-    tdst3dData *p_st3dData = M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, 3dData);
-    p_st3dData->xShadowScaleX = xVal;
-    return 1;
+	fn_v3dDataSetShadowScaleXInSO(hSuperObjPerso, M_GetSetParam_xValue(p_stGetSetParam));
+
+    return(C_VALID_SET);
 }
 
 /* 0x0048CEC0 */
-unsigned char __cdecl fn_ucGetFieldShadowScaleY(void *p_stContext,
-                                                AI_tdstGetSetParam *p_stValue)
+unsigned char fn_ucGetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam)
 {
-    tdst3dData *p_st3dData = M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, 3dData);
-    float xVal = p_st3dData->xShadowScaleY;
-    p_stValue->uParam.xValue = xVal;
-    p_stValue->eType = 8;
-    return 1;
+	M_Full_GetSetParam_Float(p_stGetSetParam, fn_x3dDataGetShadowScaleYFromSO(hSuperObjPerso));
+
+    return(C_VALID_GET);
 }
 
 /* 0x0048CEE0 */
-unsigned char __cdecl fn_ucSetFieldShadowScaleY(void *p_stContext,
-                                                AI_tdstGetSetParam *p_stValue)
+unsigned char fn_ucSetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam)
 {
-    float xVal = p_stValue->uParam.xValue;
-    tdst3dData *p_st3dData = M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, 3dData);
-    p_st3dData->xShadowScaleY = xVal;
-    return 1;
+	fn_v3dDataSetShadowScaleYInSO(hSuperObjPerso, M_GetSetParam_xValue(p_stGetSetParam));
+
+    return(C_VALID_SET);
 }
 
 /* 0x0048CF00 */
-unsigned char __cdecl fn_ucGetFieldPosition(void *p_stContext,
-                                            AI_tdstGetSetParam *p_stValue)
+unsigned char __cdecl fn_ucGetFieldPosition(HIE_tdstSuperObject *hSuperObjPerso,
+                                            AI_tdstGetSetParam *p_stGetSetParam)
 {
 
-    *(long *)&p_stValue->uParam.a_xVectorValue[0] = *(long *)&HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)p_stContext)->stTranslationVector.xX;
-    *(long *)&p_stValue->uParam.a_xVectorValue[1] = *(long *)&HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)p_stContext)->stTranslationVector.xY;
-    *(long *)&p_stValue->uParam.a_xVectorValue[2] = *(long *)&HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)p_stContext)->stTranslationVector.xZ;
-    p_stValue->eType = 0x15;
-    return 1;
+	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,POS_fn_vGetTranslationVectorReadOnly(hSuperObjPerso->hGlobalMatrix));
+	return(C_VALID_GET);
 }
 unsigned char __cdecl fn_ucGetFieldOrientation(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam)
 {
@@ -301,106 +311,97 @@ unsigned char __cdecl fn_ucGetFieldOrientation(HIE_tdstSuperObject *hSuperObjPer
 }
 
 /* 0x0048D000 */
-unsigned char __cdecl fn_ucGetFieldSpeed(void *p_stContext,
-                                         AI_tdstGetSetParam *p_stValue)
+unsigned char __cdecl fn_ucGetFieldSpeed(HIE_tdstSuperObject *hSuperObjPerso,
+                                         AI_tdstGetSetParam *p_stGetSetParam)
 {
-    MS_tdxHandleToDynam p_hDynam = M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, Dynam);
+	MS_tdxHandleToDynam h_Dynam;
 
-    p_stValue->eType = 0x15;
-    if (p_hDynam != NULL)
-    {
-        DNM_tdstDynamics *p_stDynam = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics((MS_tdxHandleToDynam)p_hDynam);   /* 0x419B90 */
-        if (p_stDynam != NULL)
-        {
+	MTH3D_tdstVector *p_stDest = &(M_GetSetParam_stVertexValue(p_stGetSetParam));
+	h_Dynam = M_GetMSHandle(hSuperObjPerso,Dynam);
 
-            MTH3D_tdstVector *p_stDest = (MTH3D_tdstVector *)p_stValue;
-
-            *p_stDest = *DNM_M_pDynamicsGetPreviousSpeed(p_stDynam);
-            return 1;
-        }
-    }
-    *(long *)&p_stValue->uParam.a_xVectorValue[0] = 0;
-    *(long *)&p_stValue->uParam.a_xVectorValue[1] = 0;
-    *(long *)&p_stValue->uParam.a_xVectorValue[2] = 0;
-    return 1;
+	M_GetSetParam_Type(p_stGetSetParam) = E_vt_Vector;
+	if ( h_Dynam )
+	{
+		DNM_tdstDynamics *p_stDynamic;
+		p_stDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+		if ( p_stDynamic )
+		{
+			*p_stDest = *DNM_M_pDynamicsGetPreviousSpeed (p_stDynamic);
+			return(C_VALID_GET);
+		}
+	}
+	MTH3D_M_vNullVector(p_stDest);
+	return(C_VALID_GET);
 }
 
 /* 0x0048D060 */
-unsigned char __cdecl fn_ucGetFieldNormSpeed(void *p_stContext,
-                                             AI_tdstGetSetParam *p_stValue)
+unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdstSuperObject *hSuperObjPerso,
+                                             AI_tdstGetSetParam *p_stGetSetParam)
 {
-    MS_tdxHandleToDynam p_hDynam = M_GetMSHandle((HIE_tdstSuperObject *)p_stContext, Dynam);
+	MS_tdxHandleToDynam h_Dynam;
 
-    p_stValue->eType = 8;
-    if (p_hDynam != NULL)
-    {
-        DNM_tdstDynamics *p_stDynam = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics((MS_tdxHandleToDynam)p_hDynam);   /* 0x419B90 */
-        if (p_stDynam != NULL)
-        {
-            MTH3D_tdstVector *p_speed = DNM_M_pDynamicsGetPreviousSpeed(p_stDynam);
-            float x = MTH3D_M_xGetXofVector(p_speed), y = MTH3D_M_xGetYofVector(p_speed), z = MTH3D_M_xGetZofVector(p_speed);
-            p_stValue->uParam.xValue = MTH_M_xSqrt(x * x + y * y + z * z);
-            return 1;
-        }
-    }
-    p_stValue->uParam.xValue = 0.0f;
-    return 1;
+	h_Dynam = M_GetMSHandle(hSuperObjPerso,Dynam);
+
+	M_GetSetParam_Type(p_stGetSetParam) = E_vt_Float;
+
+	if (h_Dynam!=NULL)
+	{
+		DNM_tdstDynamics* pstDynamic;
+		pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+		if ( pstDynamic )
+		{
+			MTH3D_tdstVector *p_stCurrSpeed = DNM_M_pDynamicsGetPreviousSpeed (pstDynamic);
+			M_GetSetParam_xValue(p_stGetSetParam) = MTH3D_M_xNormVector(p_stCurrSpeed);
+			return(C_VALID_GET);
+		}
+	}
+
+	M_GetSetParam_xValue(p_stGetSetParam) = MTH_C_ZERO;
+	return(C_VALID_GET);
 }
 
 /* 0x0048D0D0 */
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(void *p_stContext,
-                                                 AI_tdstGetSetParam *p_stValue)
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(HIE_tdstSuperObject *hSuperObjPerso,
+                                                 AI_tdstGetSetParam *p_stGetSetParam)
 {
-    POS_tdstCompletePosition *p_stMatrix =
-        HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)p_stContext);
+	POS_tdstCompletePosition *p_stAbsolutePosition = NULL;
 #ifdef RAYMAN2_FIX_BUGS
-    /* FIX(BUGS.md#4) */
-    /* the axes were fetched through NULL (crash); AbsoluteAxisY/Z shared this getter */
-    MTH3D_tdstVector stI, stJ, stK;
-
-    POS_fn_vGetRotationMatrix(p_stMatrix, &stI, &stJ, &stK);
-    p_stValue->uParam.a_xVectorValue[0] = stI.xX;
-    p_stValue->uParam.a_xVectorValue[1] = stI.xY;
-    p_stValue->uParam.a_xVectorValue[2] = stI.xZ;
+	/* FIX(BUGS.md#4) */
+	/* the axes were fetched through NULL (crash); AbsoluteAxisY/Z shared this getter */
+	MTH3D_tdstVector stI, stJ, stK;
+	MTH3D_tdstVector *p_stI = &stI,*p_stJ = &stJ,*p_stK = &stK;
 #else
-    MTH3D_tdstVector *p_stNull = (MTH3D_tdstVector *)0;
-
-    POS_fn_vGetRotationMatrix(p_stMatrix, p_stNull, p_stNull, p_stNull);
-    *(long *)&p_stValue->uParam.a_xVectorValue[0] = *(long *)&p_stNull->xX;
-    *(long *)&p_stValue->uParam.a_xVectorValue[1] = *(long *)&p_stNull->xY;
-    *(long *)&p_stValue->uParam.a_xVectorValue[2] = *(long *)&p_stNull->xZ;
+	MTH3D_tdstVector *p_stI = NULL,*p_stJ = NULL,*p_stK = NULL;
 #endif /* RAYMAN2_FIX_BUGS */
-    p_stValue->eType = 0x15;
-    return 1;
+
+	p_stAbsolutePosition  =  HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObjPerso);
+	POS_fn_vGetRotationMatrix(p_stAbsolutePosition ,p_stI,p_stJ,p_stK);
+	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,p_stI);
+
+    return(C_VALID_GET);
 }
 #ifdef RAYMAN2_FIX_BUGS
 /* FIX(BUGS.md#4) */
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(void *p_stContext,
-                                                 AI_tdstGetSetParam *p_stValue)
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(HIE_tdstSuperObject *hSuperObjPerso,
+                                                 AI_tdstGetSetParam *p_stGetSetParam)
 {
-    MTH3D_tdstVector stI, stJ, stK;
+	MTH3D_tdstVector stI, stJ, stK;
 
-    POS_fn_vGetRotationMatrix(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)p_stContext),
-                              &stI, &stJ, &stK);
-    p_stValue->uParam.a_xVectorValue[0] = stJ.xX;
-    p_stValue->uParam.a_xVectorValue[1] = stJ.xY;
-    p_stValue->uParam.a_xVectorValue[2] = stJ.xZ;
-    p_stValue->eType = 0x15;
-    return 1;
+	POS_fn_vGetRotationMatrix(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObjPerso),&stI,&stJ,&stK);
+	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,&stJ);
+
+    return(C_VALID_GET);
 }
 
 /* FIX(BUGS.md#4) */
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisZ(void *p_stContext,
-                                                 AI_tdstGetSetParam *p_stValue)
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisZ(HIE_tdstSuperObject *hSuperObjPerso,
+                                                 AI_tdstGetSetParam *p_stGetSetParam)
 {
-    MTH3D_tdstVector stI, stJ, stK;
+	MTH3D_tdstVector stI, stJ, stK;
 
-    POS_fn_vGetRotationMatrix(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)p_stContext),
-                              &stI, &stJ, &stK);
-    p_stValue->uParam.a_xVectorValue[0] = stK.xX;
-    p_stValue->uParam.a_xVectorValue[1] = stK.xY;
-    p_stValue->uParam.a_xVectorValue[2] = stK.xZ;
-    p_stValue->eType = 0x15;
-    return 1;
+	POS_fn_vGetRotationMatrix(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObjPerso),&stI,&stJ,&stK);
+	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,&stK);
+
+    return(C_VALID_GET);
 }
 #endif /* RAYMAN2_FIX_BUGS */

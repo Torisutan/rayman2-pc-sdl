@@ -21,101 +21,85 @@ long WPG_fn_lChangeLinkWeight (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWay
 long WPG_fn_lChangeLinkCapabilities (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWayPoint,
                                      WP_tdhWayPoint hDstWayPoint, unsigned long ulCapability, long lValue);
 
-#define E_uwGameMiniStructObjectNull_W      ((unsigned short)0xE)
-#define E_uwGameMiniStructAllocAlreadyAlloc_W ((unsigned short)0xD)
-#define E_uwGameMiniStructNull_W            ((unsigned short)0xF)
+#include "GAM/Macros.h"
 
-extern void *__cdecl fn_h_MSWayRealAlloc(void);            /* 0x00416E60 */
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
+#include "GAM/ZeMem.h"
+
+extern MS_tdxHandleToMSWay fn_h_MSWayRealAlloc(void);       /* 0x00416E60 */
 extern unsigned long __cdecl fn_ulMSWaySizeOf(void);        /* 0x00412BD0 */
 
 /* 0x00416DF0 */
-void __cdecl fn_vMSWayAlloc(struct tdstEngineObject_ *p_stObject)
+void fn_vMSWayAlloc(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_W, -1, 0xff, 0xff, NULL);
-    }
-    if (p_stObject->h_MSWay != NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructAllocAlreadyAlloc_W, -1, 0xff, 0xff, NULL);
-    }
-    p_stObject->h_MSWay = fn_h_MSWayRealAlloc();
+  if (p_stObject==NULL)
+    M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+  if (MSWAY_M_hGetMSWayFromEngineObject(p_stObject)!=MSWAY_M_hInvalidMsWayHandle)
+    M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
+
+  MSWAY_M_hGetMSWayFromEngineObject(p_stObject) = fn_h_MSWayRealAlloc();
 }
 
 void MSWay_fn_vInitPath (MS_tdxHandleToMSWay hWay);
 
 /* 0x00416E60 */
-void *__cdecl fn_h_MSWayRealAlloc(void)
+MS_tdxHandleToMSWay fn_h_MSWayRealAlloc()
 {
-    void *h_MSWay;
+  MS_tdxHandleToMSWay h_MSWay;
 
-    h_MSWay = fnp_vGameMallocInHLM((unsigned int)fn_ulMSWaySizeOf());
-    MSWay_fn_vInitPath(h_MSWay);
-    return h_MSWay;
+  h_MSWay = (MS_tdxHandleToMSWay)M_p_GameMallocInHLM(fn_ulMSWaySizeOf());
+  MSWay_fn_vInitPath (h_MSWay);
+  return(h_MSWay);
 }
 
 void MSWay_fn_vDesinitPath(MS_tdxHandleToMSWay hWay);
 
 /* 0x00416E80 */
-void __cdecl fn_vMSWayFree(struct tdstEngineObject_ *p_stObject)
+void fn_vMSWayFree(struct tdstEngineObject_ *p_stObject)
 {
-    void *hMSWay;
+  MS_tdxHandleToMSWay hMSWay;
 
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_W, -1, 0xff, 0xff, NULL);
-    }
-    hMSWay = p_stObject->h_MSWay;
-    if (hMSWay == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructNull_W, -1, 0xff, 0xff, NULL);
-    }
-    MSWay_fn_vDesinitPath(hMSWay);
-    fn_vGameFreeInHLM(p_stObject->h_MSWay);
-    p_stObject->h_MSWay = NULL;
+  if (p_stObject==NULL)
+    M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+  hMSWay = MSWAY_M_hGetMSWayFromEngineObject(p_stObject);
+  if (hMSWay==MSWAY_M_hInvalidMsWayHandle)
+    M_GameFatalError(E_uwGameMiniStructNull);
+
+  MSWay_fn_vDesinitPath(hMSWay);
+
+  M_GameFreeInHLM(p_stObject->h_MSWay);
 }
 
 /* 0x00416F10 */
-void __cdecl fn_vMSWayInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void fn_vMSWayInit(struct tdstEngineObject_ *p_stObject,int eObjectInit)
 {
-    void *hMSWay;
+  MS_tdxHandleToMSWay hMSWay;
 
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_W, -1, 0xff, 0xff, NULL);
-    }
-    hMSWay = p_stObject->h_MSWay;
-    if (hMSWay == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructNull_W, -1, 0xff, 0xff, NULL);
-    }
-    MSWay_fn_vInitPath(hMSWay);
+  if (p_stObject==NULL)
+    M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+  hMSWay = MSWAY_M_hGetMSWayFromEngineObject(p_stObject);
+  if (hMSWay==MSWAY_M_hInvalidMsWayHandle)
+    M_GameFatalError(E_uwGameMiniStructNull);
+
+  MSWay_fn_vInitPath (hMSWay);
+
 }
 
 /* 0x00416F80 */
-void __cdecl fn_vMSWayDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void fn_vMSWayDesinit(struct tdstEngineObject_ *p_stObject,int eObjectInit)
 {
-    void *hMSWay;
+  MS_tdxHandleToMSWay hMSWay;
 
-    if (p_stObject == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructObjectNull_W, -1, 0xff, 0xff, NULL);
-    }
-    hMSWay = p_stObject->h_MSWay;
-    if (hMSWay == NULL)
-    {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, E_uwGameMiniStructNull_W, -1, 0xff, 0xff, NULL);
-    }
-    MSWay_fn_vDesinitPath(hMSWay);
+  if (p_stObject==NULL)
+    M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+  hMSWay = MSWAY_M_hGetMSWayFromEngineObject(p_stObject);
+  if (hMSWay==MSWAY_M_hInvalidMsWayHandle)
+    M_GameFatalError(E_uwGameMiniStructNull);
+
+  MSWay_fn_vDesinitPath(hMSWay);
 }
 
 /* 0x00416FF0 */

@@ -294,6 +294,7 @@ extern HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumbe
 extern void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
 
 #include "SCT/Sector.h"
+#include "GAM/GAM_types.h"
 
 #pragma optimize("y", off)
 ACP_tdxBool HIE_pc_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosition *p_stMatA,
@@ -305,7 +306,7 @@ ACP_tdxBool HIE_pc_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosi
     HIE_tdstSuperObject *hSector;
     HIE_tdstSuperObject *hHitSO;
     SECT_tdxHandleOfElementLstGraphicInteraction p_stNode;
-    HIE_tdstEngineObject *hEngine;
+    struct tdstEngineObject_ *hEngine;
     SECT_tdstSector *hSectStruct;
 
     hCamera = CAM_fn_hGetActiveCamera(1);
@@ -316,8 +317,8 @@ ACP_tdxBool HIE_pc_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosi
     stAB.xY = stT2.xY - stT1.xY;
     stAB.xZ = stT2.xZ - stT1.xZ;
 
-    hEngine = (HIE_tdstEngineObject *)hCamera->hLinkedObject.p_Void;
-    hSector = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(hEngine->hSectInfo);
+    hEngine = (struct tdstEngineObject_ *)hCamera->hLinkedObject.p_Void;
+    hSector = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(hEngine->h_SectInfo);
 
     if (HIE_bIntersectSegmentWithFirstSuperObject(&stT1, &stAB, hSector,
                                                   &stHit, &stNormal, &hHitSO))

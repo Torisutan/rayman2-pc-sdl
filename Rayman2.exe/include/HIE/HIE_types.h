@@ -47,26 +47,6 @@ struct HIE_tdstSuperObject
     HIE_tdstVector stSemiLookAtVector;
 };
 
-typedef struct HIE_tdstEngineObject_ HIE_tdstEngineObject;
-struct HIE_tdstEngineObject_
-{
-    void *h3dData;
-    void *hStandardGame;
-    void *hDynam;
-    void *h_Brain;
-
-    void *hCineInfo;
-    void *hCollSet;
-    void *hMSWay;
-    void *hMSLight;
-    void *hSectInfo;
-    void *hMicro;
-    void *hMSPrtSrc;
-    void *hMSSound;
-    void *hAnimEffect;
-    void *hMSMagnet;
-};
-
 /* 0x00514ea0 */
 extern long HIE_gs_lCurrentFrame;
 

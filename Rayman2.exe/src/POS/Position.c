@@ -483,15 +483,7 @@ void POS_fn_vGetRotationMatrix(POS_tdstCompletePosition *_hMatrix,
                                MTH3D_tdstVector *_p_stK)
 {
     /* 0x00445F20 */
-    _p_stI->xX = _hMatrix->stRotationMatrix.stCol_0.xX;
-    _p_stI->xY = _hMatrix->stRotationMatrix.stCol_0.xY;
-    _p_stI->xZ = _hMatrix->stRotationMatrix.stCol_0.xZ;
-    _p_stJ->xX = _hMatrix->stRotationMatrix.stCol_1.xX;
-    _p_stJ->xY = _hMatrix->stRotationMatrix.stCol_1.xY;
-    _p_stJ->xZ = _hMatrix->stRotationMatrix.stCol_1.xZ;
-    _p_stK->xX = _hMatrix->stRotationMatrix.stCol_2.xX;
-    _p_stK->xY = _hMatrix->stRotationMatrix.stCol_2.xY;
-    _p_stK->xZ = _hMatrix->stRotationMatrix.stCol_2.xZ;
+    MTH3D_M_vGetVectorsInMatrix( _p_stI, _p_stJ, _p_stK, &_hMatrix->stRotationMatrix );
 }
 
 void POS_fn_vGetRotationVector(POS_tdstCompletePosition *_hMatrix,
@@ -589,24 +581,8 @@ void POS_fn_vGetScaleMatrix(POS_tdstCompletePosition *_hMatrix,
 
 void POS_fn_vSetZoomMatrix(POS_tdstCompletePosition *_hMatrix, MTH_tdxReal _xZoom)
 {
-    MTH_tdxReal xA = _hMatrix->stRotationMatrix.stCol_0.xX * _xZoom;
-    MTH_tdxReal xB = _hMatrix->stRotationMatrix.stCol_0.xY * _xZoom;
-    MTH_tdxReal xC = _hMatrix->stRotationMatrix.stCol_0.xZ * _xZoom;
-    MTH_tdxReal xD = _hMatrix->stRotationMatrix.stCol_1.xX * _xZoom;
-    MTH_tdxReal xE = _hMatrix->stRotationMatrix.stCol_1.xY * _xZoom;
-    MTH_tdxReal xF = _hMatrix->stRotationMatrix.stCol_1.xZ * _xZoom;
-    MTH_tdxReal xG = _hMatrix->stRotationMatrix.stCol_2.xX * _xZoom;
-    MTH_tdxReal xH = _hMatrix->stRotationMatrix.stCol_2.xY * _xZoom;
-    MTH_tdxReal xI = _hMatrix->stRotationMatrix.stCol_2.xZ * _xZoom;
-    _hMatrix->stTransformMatrix.stCol_0.xX = xA;
-    _hMatrix->stTransformMatrix.stCol_0.xY = xB;
-    _hMatrix->stTransformMatrix.stCol_0.xZ = xC;
-    _hMatrix->stTransformMatrix.stCol_1.xX = xD;
-    _hMatrix->stTransformMatrix.stCol_1.xY = xE;
-    _hMatrix->stTransformMatrix.stCol_1.xZ = xF;
-    _hMatrix->stTransformMatrix.stCol_2.xX = xG;
-    _hMatrix->stTransformMatrix.stCol_2.xY = xH;
-    _hMatrix->stTransformMatrix.stCol_2.xZ = xI;
+
+    MTH3D_M_vMulScalarMatrix(&_hMatrix->stTransformMatrix, _xZoom, &_hMatrix->stRotationMatrix);
     _hMatrix->ulType = POS_C_ulCompleteMatrixFlag;
 }
 
@@ -633,24 +609,14 @@ void POS_fn_vSetTransformMatrix(POS_tdstCompletePosition *_hMatrix,
                                 MTH3D_tdstVector *_p_stK)
 {
 
-    _hMatrix->stTransformMatrix.stCol_0.xX = _p_stI->xX;
-    _hMatrix->stTransformMatrix.stCol_0.xY = _p_stI->xY;
-    _hMatrix->stTransformMatrix.stCol_0.xZ = _p_stI->xZ;
-    _hMatrix->stTransformMatrix.stCol_1.xX = _p_stJ->xX;
-    _hMatrix->stTransformMatrix.stCol_1.xY = _p_stJ->xY;
-    _hMatrix->stTransformMatrix.stCol_1.xZ = _p_stJ->xZ;
-    _hMatrix->stTransformMatrix.stCol_2.xX = _p_stK->xX;
-    _hMatrix->stTransformMatrix.stCol_2.xY = _p_stK->xY;
-    _hMatrix->stTransformMatrix.stCol_2.xZ = _p_stK->xZ;
+    MTH3D_M_vSetVectorsInMatrix(&_hMatrix->stTransformMatrix, _p_stI, _p_stJ, _p_stK);
     _hMatrix->ulType = POS_C_ulCompleteMatrixFlag;
 }
 
 void POS_fn_vSetTranslationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stTrs)
 {
 
-    _hMatrix->stTranslationVector.xX = _p_stTrs->xX;
-    _hMatrix->stTranslationVector.xY = _p_stTrs->xY;
-    _hMatrix->stTranslationVector.xZ = _p_stTrs->xZ;
+    MTH3D_M_vCopyVector( &_hMatrix->stTranslationVector, _p_stTrs );
     if (_hMatrix->ulType == POS_C_ulIdentityMatrixFlag)
         _hMatrix->ulType = POS_C_ulTranslationMatrixFlag;
 }
@@ -658,9 +624,7 @@ void POS_fn_vSetTranslationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdst
 void POS_fn_vGetTranslationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stTrs)
 {
 
-    _p_stTrs->xX = _hMatrix->stTranslationVector.xX;
-    _p_stTrs->xY = _hMatrix->stTranslationVector.xY;
-    _p_stTrs->xZ = _hMatrix->stTranslationVector.xZ;
+    MTH3D_M_vCopyVector( _p_stTrs, &_hMatrix->stTranslationVector );
 }
 
 MTH_tdxReal POS_fn_xGetMaxScale(POS_tdstCompletePosition *_hMatrix)

@@ -107,6 +107,8 @@ typedef struct AI_tdstGetSetParam_
     enum tdeVariableType_ eType;
 } AI_tdstGetSetParam;
 
+#define M_tduGetSetParam_Clear(n)              memset((void*)(n),0,sizeof(*(n)));
+
 #define M_tduGetSetParam_szString(n)			     ((n)->szString)
 #define M_tduGetSetParam_xValue(n)				     ((n)->xValue)
 #define M_tduGetSetParam_lValue(n)				     ((n)->lValue)
@@ -159,6 +161,8 @@ typedef struct AI_tdstGetSetParam_
 #define M_GetSetParam_Param(n)    (&((n)->uParam))
 
 #define M_GetSetParam_Type(n)     ((n)->eType)
+
+#define M_GetSetParam_Clear(n)    M_tduGetSetParam_Clear(M_GetSetParam_Param(n));M_GetSetParam_Type(n)=E_vt_None;
 
 #define M_GetSetParam_szString(n)           M_tduGetSetParam_szString(M_GetSetParam_Param(n))
 #define M_GetSetParam_xValue(n)             M_tduGetSetParam_xValue(M_GetSetParam_Param(n))

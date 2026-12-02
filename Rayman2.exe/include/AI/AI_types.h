@@ -436,7 +436,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEngineGotoKeyWord(
 
 /* 0x00481DA0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stVectorDotOperator(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x00481A60 */
 AI_tdstNodeInterpret *__cdecl fn_p_stVectorOperator(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
@@ -448,13 +448,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDotOperator(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
 /* 0x004825E0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stUltraOperator(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
+    HIE_tdstSuperObject *hCurrentSuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x00482620 */
 AI_tdstNodeInterpret *__cdecl fn_p_stModelCastOperator(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x00481C50 */
 AI_tdstNodeInterpret *__cdecl fn_p_stArrayOperator(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
+    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x00481DF0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stAffectOperator(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
@@ -1368,10 +1368,11 @@ ACP_tdxBool __cdecl fn_bDoReflexPerso(HIE_tdstSuperObject *p_SuperObjPerso);
 ACP_tdxBool __cdecl fn_bDoIntelligencePerso(HIE_tdstSuperObject *p_SuperObjPerso);
 
 /* 0x00417E80 */
-void __cdecl fn_vBrainAlloc(HIE_tdstEngineObject *p_stObject);
+struct tdstEngineObject_;
+void __cdecl fn_vBrainAlloc(struct tdstEngineObject_ *p_stObject);
 void __cdecl fn_vBrainCopyClone(
-    HIE_tdstEngineObject *p_stObjectDest,
-    HIE_tdstEngineObject *p_stObjectSrc);
+    struct tdstEngineObject_ *p_stObjectDest,
+    struct tdstEngineObject_ *p_stObjectSrc);
 
 extern HIE_tdstSuperObject *SECT_hFatherSector;
 

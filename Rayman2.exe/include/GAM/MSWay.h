@@ -12,6 +12,11 @@ typedef struct tdstMSWay_
 } tdstMSWay;
 #endif
 
+#define MSWAY_M_hInvalidMsWayHandle ((MS_tdxHandleToMSWay)NULL)
+
+#define MSWAY_M_hGetMSWayFromEngineObject(_EngineObject)\
+ ((_EngineObject)->h_MSWay)
+
 long __cdecl MSWay_fn_lGetNumberWayPointInPath(MS_tdxHandleToMSWay hWay);            /* 0x004170B0 */
 long __cdecl MSWay_fn_lGetCurrentIndexInPath(MS_tdxHandleToMSWay hWay);             /* 0x004170D0 */
 long __cdecl MSWay_fn_lGetLastIndexInPath(MS_tdxHandleToMSWay hWay);               /* 0x004170F0 */

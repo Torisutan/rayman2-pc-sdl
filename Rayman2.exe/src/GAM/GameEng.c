@@ -119,9 +119,6 @@ extern void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, H
 /* 0x004128D0 */
 void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharacter);
 
-#define GAM_p_h3dData(h)    ((MS_tdxHandleTo3dData)(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(h))->h_3dData))
-#define GAM_h_SectInfo(h)   (((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(h))->h_SectInfo)
-
 #include "DNM/DNM_types.h"
 #include "GAM/cineinfo.h"
 
@@ -138,14 +135,14 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
 
     if ((hCharacter != GAM_g_hMainCharacterSO) || !GAM_g_ucIsEdInGhostMode)
     {
-        MS_tdxHandleTo3dData h_Current3dData = GAM_p_h3dData(hCharacter);
+        MS_tdxHandleTo3dData h_Current3dData = M_GetMSHandle(hCharacter, 3dData);
 
         if (h_Current3dData)
         {
             ACP_tdxBool    bSkip, bNoDisplay;
             unsigned long  ulCurrentBits;
-            void          *p_stCurrentState;
-            void          *p_stCurrentAnim;
+            struct tdstState_  *p_stCurrentState;
+            struct tdstAnim3d_ *p_stCurrentAnim;
 
             ulCurrentBits    = fn_ulStandardGameGetCustomBits(M_GetMSHandle(hCharacter, StandardGame));
             p_stCurrentState = fn_h3dDataGetCurrentState(h_Current3dData);
@@ -199,10 +196,10 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
         if (GAM_g_ucIsEdInGhostMode && CAM_fn_bSuperObjectIsACamera(hCharacter))
         {
             fn_vSectInfoSetCurrentSector(
-                GAM_h_SectInfo(hCharacter),
-                fn_h_SectInfoGetCurrentSector(GAM_h_SectInfo(GAM_g_hMainCharacterSO)));
+                ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo,
+                fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(GAM_g_hMainCharacterSO))->h_SectInfo));
             fn_vInsertObjectInSectorList(
-                fn_h_SectInfoGetCurrentSector(GAM_h_SectInfo(hCharacter)), hCharacter);
+                fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter))->h_SectInfo), hCharacter);
         }
         else
         {
@@ -550,7 +547,7 @@ extern void __cdecl FUN_0044c440(void);
 
 /* 0x0040AD00 */
 extern unsigned short __cdecl FUN_00401340(int);
-void __cdecl fn_vSendBackGroundColor(void *hSprObjSector)
+void __cdecl fn_vSendBackGroundColor(HIE_tdstSuperObject *hSprObjSector)
 {
     int          *p_stElement;
     float a_xColor[4];
@@ -726,7 +723,7 @@ void GAM_fn_vEngine(void)
 
         hCamera    = CAM_fn_hGetActiveCamera(1);
         POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hCamera), &stCameraPos);
-        hCamSector = fn_h_SectInfoGetCurrentSector(GAM_h_SectInfo(hCamera));
+        hCamSector = fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCamera))->h_SectInfo);
 
         fn_vSendBackGroundColor(hCamSector);
 

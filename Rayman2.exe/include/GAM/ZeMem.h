@@ -1,0 +1,21 @@
+#ifndef RAYMAN2_GAM_ZEMEM_H
+#define RAYMAN2_GAM_ZEMEM_H
+
+#include "GAM/GAM_globals.h"
+
+void __cdecl fn_vGameFreeInHLM(void *p_vPointer);
+
+#define GAM_C_ActionMalloc  0
+#define GAM_C_ActionRealloc 1
+#define GAM_C_ActionFree    2
+
+#define M_p_GameMallocInHLM(ulSize) \
+ fnp_vGameMallocInHLM(ulSize)
+
+#define M_GameFreeInHLM(p_vPointer) \
+{ \
+ fn_vGameFreeInHLM((void*)p_vPointer); \
+ p_vPointer = NULL; \
+}
+
+#endif
