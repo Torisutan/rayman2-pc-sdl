@@ -139,7 +139,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
     IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage,
     GAM_fn_vWideCheckObjectTypeElement, GAM_fn_vWideCheckAlwaysModel,
-    GAM_fn_vWideCheckAlwaysMind, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GAM_fn_vWideCheckAlwaysMind, IPT_fn_vWideCheckKeyAndPadDefine, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -152,14 +152,15 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
-    "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind",
+    "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind", "keypad",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };
 
 /* the kinds the fix's loaders build at its load (the input actions): checked then, before the
    game changes the engine's (the pad layout, the options), not with the levels */
-#define M_bWideFixLoadKind(_ulKind) ((unsigned char)((_ulKind) == eWideKindEntryElement || (_ulKind) == eWideKindLanguage))
+#define M_bWideFixLoadKind(_ulKind) ((unsigned char)((_ulKind) == eWideKindEntryElement || (_ulKind) == eWideKindLanguage \
+                                                     || (_ulKind) == eWideKindKeyAndPadDefine))
 
 static tdstCheckCount gs_a_stCheck[eWideKindNbKinds];
 static unsigned char gs_bCheckFix;
@@ -261,6 +262,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     unsigned long ulValue;
     SNA_tdxWideAddress xAnimEvents = 0, xMorphData = 0;
     SNA_tdxWideAddress xEntryElementArray;
+    SNA_tdxWideAddress xKeyAndPadDefine;
     unsigned long a_ulFont[C_ulSizeofFontGeneral / 4];
     unsigned char a_ucStacks[C_ulNbStacks * 16];
     unsigned long a_ulInput[C_ulSizeofInput / 4];
@@ -276,7 +278,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     fn_ulLong(eWideRootCollisionGeoObj, 0);
     fn_ulLong(eWideRootStaticCollisionGeoObj, 0);
     fn_vBlock(eWideRootFixBlock, 0, C_ulSizeofFixBlock, NULL);
-    fn_ulLong(eWideRootKeyAndPadDefine, 0);
+    xKeyAndPadDefine = (SNA_tdxWideAddress)fn_ulLong(eWideRootKeyAndPadDefine, 0);
     fn_vBlock(eWideRootInputStructure, 0, C_ulSizeofInput, a_ulInput);
     xEntryElementArray = (SNA_tdxWideAddress)fn_ulLong(eWideRootEntryElementArray, 0);
     fn_vBlock(eWideRootFontGeneral, 0, C_ulSizeofFontGeneral, a_ulFont);
@@ -300,6 +302,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
        checked now: the game changes the engine's before the first level (the pad layout, the
        options) */
     IPT_fn_vLoadAllKeyActions(xEntryElementArray, a_ulInput[C_ulInputNbEntryElement / 4]);
+    IPT_fn_hWideLoadKeyAndPadDefine(xKeyAndPadDefine);
     FON_fn_vWideLoadLanguages((SNA_tdxWideAddress)a_ulFont[C_ulFontLanguageArray / 4],
                               a_ulFont[C_ulFontNumberOfLanguages / 4] & 0xFFFF,
                               (SNA_tdxWideAddress)a_ulFont[C_ulFontCommonLanguage / 4]);

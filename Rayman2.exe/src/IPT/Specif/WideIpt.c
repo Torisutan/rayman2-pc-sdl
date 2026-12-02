@@ -12,6 +12,11 @@
   key word arrays themselves: every element is created first (a key word element may name any
   entry), then filled field by field. A key word element's union holds an entry (a pointer
   slot) or a value; the block's table names which.
+  The key and pad name table (IPT_gd_hKeyAndPadDefine, a fix .gpt root; no console loader: the
+  consoles leave it out) is copied record by record up to its 0xFFFF key, the end record kept.
+  A name is a string where the block's table names a slot; the other names are addresses in the
+  retail exe's .bss that no retail code names (docs/PLAN.md, open question): kept as the value,
+  as the engine keeps them.
  =======================================================================================
  */
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -37,6 +42,13 @@
 #define C_ulKeyWordMinCounter           0x05
 #define C_ulKeyWordMaxCounter           0x06
 #define C_ulSizeofKeyWord               0x08
+
+/* IPT_tdstKeyAndPadDefine, retail layout (0x0C bytes) */
+#define C_ulKeyAndPadBasedKey           0x00
+#define C_ulKeyAndPadFrenchKey          0x04
+#define C_ulKeyAndPadAmericanKey        0x08
+#define C_ulSizeofKeyAndPad             0x0C
+#define C_uwKeyAndPadEnd                0xFFFF
 
 static void fn_vFillEntryElement(IPT_tdstEntryElement *_hEntryElement, SNA_tdxWideAddress _xEntry);
 
@@ -120,6 +132,45 @@ void IPT_fn_vLoadAllKeyActions(SNA_tdxWideAddress _xEntryElementArray, unsigned 
         fn_vFillEntryElement(&d_stEntryElement[ulEntry], _xEntryElementArray + C_ulSizeofEntry * ulEntry);
 }
 
+/* a key name: the string where the field is a slot, else the value */
+static char *fn_szLoadKeyName(SNA_tdxWideAddress _xField)
+{
+    if (SNA_fn_bWideIsSlot(_xField))
+        return GAM_fn_szWideLoadString(SNA_fn_xWideReadPointer(_xField));
+    return (char *)(size_t)SNA_fn_ulWideReadDword(_xField);
+}
+
+/* the key and pad name table, its end record (key 0xFFFF) included */
+IPT_tdstKeyAndPadDefine *IPT_fn_hWideLoadKeyAndPadDefine(SNA_tdxWideAddress _xTable)
+{
+    IPT_tdstKeyAndPadDefine *d_stDefine;
+    SNA_tdxWideAddress xDefine;
+    unsigned long ulNbDefines;
+    unsigned long ulDefine;
+
+    if (_xTable == 0)
+        return NULL;
+    d_stDefine = (IPT_tdstKeyAndPadDefine *)SNA_fn_p_vWideFind(_xTable, eWideKindKeyAndPadDefine);
+    if (d_stDefine != NULL)
+        return d_stDefine;
+    for (ulNbDefines = 1;
+         SNA_fn_uwWideReadWord(_xTable + C_ulSizeofKeyAndPad * (ulNbDefines - 1) + C_ulKeyAndPadBasedKey) != C_uwKeyAndPadEnd;
+         ulNbDefines++)
+        ;
+    d_stDefine = (IPT_tdstKeyAndPadDefine *)SNA_fn_p_vWideAlloc(_xTable, ulNbDefines * sizeof(IPT_tdstKeyAndPadDefine));
+    if (d_stDefine == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xTable, eWideKindKeyAndPadDefine, d_stDefine);
+    for (ulDefine = 0; ulDefine < ulNbDefines; ulDefine++)
+    {
+        xDefine = _xTable + C_ulSizeofKeyAndPad * ulDefine;
+        d_stDefine[ulDefine].uwBasedKey = SNA_fn_uwWideReadWord(xDefine + C_ulKeyAndPadBasedKey);
+        d_stDefine[ulDefine].p_szFrenchKey = fn_szLoadKeyName(xDefine + C_ulKeyAndPadFrenchKey);
+        d_stDefine[ulDefine].p_szAmericanKey = fn_szLoadKeyName(xDefine + C_ulKeyAndPadAmericanKey);
+    }
+    return d_stDefine;
+}
+
 /*----------------------------------------------------------------------------------------*/
 /* the x86 check                                                                           */
 /*----------------------------------------------------------------------------------------*/
@@ -153,6 +204,28 @@ void IPT_fn_vWideCheckEntryElement(void *_p_vNative, void *_p_vEngine)
         GAM_M_vWideCheckValue(p_stKeyN, p_stKeyE, ucResult);
         GAM_M_vWideCheckValue(p_stKeyN, p_stKeyE, ucMinCounterInput);
         GAM_M_vWideCheckValue(p_stKeyN, p_stKeyE, ucMaxCounterInput);
+    }
+}
+
+/* the table record by record, up to the engine's end record */
+void IPT_fn_vWideCheckKeyAndPadDefine(void *_p_vNative, void *_p_vEngine)
+{
+    IPT_tdstKeyAndPadDefine *p_stN = (IPT_tdstKeyAndPadDefine *)_p_vNative;
+    IPT_tdstKeyAndPadDefine *p_stE = (IPT_tdstKeyAndPadDefine *)_p_vEngine;
+
+    for (;; p_stN++, p_stE++)
+    {
+        GAM_M_vWideCheckValue(p_stN, p_stE, uwBasedKey);
+        if (SNA_fn_bWideIsSlot(SNA_fn_xWideSource(&p_stE->p_szFrenchKey)))
+            GAM_M_vWideCheckPointer(p_stN, p_stE, p_szFrenchKey, eWideKindString);
+        else
+            GAM_M_vWideCheckValue(p_stN, p_stE, p_szFrenchKey);
+        if (SNA_fn_bWideIsSlot(SNA_fn_xWideSource(&p_stE->p_szAmericanKey)))
+            GAM_M_vWideCheckPointer(p_stN, p_stE, p_szAmericanKey, eWideKindString);
+        else
+            GAM_M_vWideCheckValue(p_stN, p_stE, p_szAmericanKey);
+        if (p_stN->uwBasedKey != p_stE->uwBasedKey || p_stE->uwBasedKey == C_uwKeyAndPadEnd)
+            return;
     }
 }
 

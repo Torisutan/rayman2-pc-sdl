@@ -184,6 +184,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindObjectTypeElement, /* tdstObjectTypeElement: a family, model or personal type name */
     eWideKindAlwaysModel,       /* tdstAlwaysModelList: one element of the always models' list */
     eWideKindAlwaysMind,        /* a generated always's mind: a buffer until a creation fills it */
+    eWideKindKeyAndPadDefine,   /* IPT_tdstKeyAndPadDefine: the key and pad name table, to its end record */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -329,10 +330,12 @@ extern struct WP_tdstWayPoint_ *fn_h_LoadWaypoint(SNA_tdxWideAddress _xWayPoint)
 extern struct WP_tdstGraph_ *fn_hLoadGraph(SNA_tdxWideAddress _xGraph);
 /* IPT/Specif/WideIpt.c (the original's IPT/Specif/U_IPTScr.c): the fix's input actions, the
    entry elements of the input structure's array and their key words; an entry the array does
-   not hold built alone */
+   not hold built alone; the key and pad name table */
 struct IPT_tdstEntryElement_;
+struct IPT_tdstKeyAndPadDefine_;
 extern void IPT_fn_vLoadAllKeyActions(SNA_tdxWideAddress _xEntryElementArray, unsigned long _ulNbEntries);
 extern struct IPT_tdstEntryElement_ *IPT_fn_hWideLoadEntryElement(SNA_tdxWideAddress _xEntry);
+extern struct IPT_tdstKeyAndPadDefine_ *IPT_fn_hWideLoadKeyAndPadDefine(SNA_tdxWideAddress _xTable);
 /* the font module's languages and texts, at the fix's load (FON/Specif/WideFon.c) */
 /* g_stAlways, retail layout: the dwords GAM_fn_vWideLoadAlways reads (GAM/Specif/WideAlw.c) */
 #define GAM_C_ulWideAlwaysMaxNumber         0
@@ -513,6 +516,7 @@ extern void FON_fn_vWideCheckLanguage(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckObjectTypeElement(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAlwaysModel(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAlwaysMind(void *_p_vNative, void *_p_vEngine);
+extern void IPT_fn_vWideCheckKeyAndPadDefine(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);
