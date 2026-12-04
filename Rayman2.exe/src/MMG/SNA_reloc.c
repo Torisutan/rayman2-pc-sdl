@@ -1145,7 +1145,7 @@ L_epi:
     return ucOk;
 }
 #else
-unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(void *_p_stFile)
+unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile)
 {
     SNA_PC_tdhFile hFile;
     DWORD          ulOffset;   /* the declaration's type (SNA_PC_fn_hOpenFileAtSinusOffset) */
@@ -1163,9 +1163,9 @@ unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(void *_p_stFile)
     SNA_PC_g_a_ucLoadKey[3] = (unsigned char)~SNA_PC_g_a_ucLoadKey[2];
     ulX   = *(unsigned long *)SNA_PC_g_a_ucLoadKey ^ 0x75bd924u;
     ulPos = ulX * 0x41a7u - 0x7fffffffu * (ulX / 0x1f31du);
-    ((SNA_PC_tdstStream *)_p_stFile)->uKey.ulState = ulPos;
-    ((SNA_PC_tdstStream *)_p_stFile)->hFile = hFile;
-    ((SNA_PC_tdstStream *)_p_stFile)->ulValid = 1;
+    _p_stFile->uKey.ulState = ulPos;
+    _p_stFile->hFile = hFile;
+    _p_stFile->ulValid = 1;
     SNA_fn_ulFRead(&ulWord, 4, 1, _p_stFile);   /* table state word: only the protection actors read it */
     return 1;
 }
