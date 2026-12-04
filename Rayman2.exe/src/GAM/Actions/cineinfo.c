@@ -5,6 +5,7 @@
 #include "MTH/MTH_flt.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/Macros.h"
+#include "GAM/InitEnum.h"
 #include "GAM/ZeMem.h"
 
 CAM_tdstCameraConstants CAM_g_stCameraConstants;       /* 0x004FF660 */
@@ -470,33 +471,45 @@ void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject *_hSupObjectCamera)
 void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, int _eObjectInit)
 {
 	MS_tdxHandleToCineinfo	hCineinfo;
+	struct HIE_tdstSuperObject *hTarget;
 	struct HIE_tdstSuperObject *hSupObjectCamera;
 
 	if (_p_stObject == NULL)
 		M_GameFatalError(E_uwGameMiniStructObjectNull);
 
 	hCineinfo = _p_stObject->h_Cineinfo;
+
 	if (_p_stObject->h_Cineinfo == NULL)
 		M_GameFatalError(E_uwGameMiniStructNull);
 
-	switch (_eObjectInit)
+	switch(_eObjectInit)
 	{
-	case 0:
-		break;
-	case 1:
-		hSupObjectCamera = M_GetSuperObject(_p_stObject);
-		if (hSupObjectCamera==NULL)
-			M_GameFatalError(E_uwGameCineInfoSuperObjectNull);
-		CAM_fn_vSetCameraInList(hSupObjectCamera);
+		case OTI_AlwaysCreated:
+		case OTI_PlayerDead:
+		case OTI_ReinitTheMap:
 
-	case 2:
-	case 3:
-	case 4:
-	case 5:
-		hCineinfo->hInit->hSuperObjectTargeted = GAM_pc_g_hMainCharacterSO;
-		CAM_fn_vInitCompleteCineinfo(hCineinfo);
-		break;
-	default:
-		break;
+		case OTI_LoadSavedGame:
+
+			/* 0x00500578 */
+			hTarget = GAM_pc_g_hMainCharacterSO;
+			hCineinfo->hInit->hSuperObjectTargeted = hTarget;
+			CAM_fn_vInitCompleteCineinfo(hCineinfo);
+			break;
+
+		case OTI_WhenGameStart:
+			break;
+
+		case OTI_MapLoaded:
+
+		    hSupObjectCamera = M_GetSuperObject(_p_stObject);
+		 	if (hSupObjectCamera==NULL)
+			   M_GameFatalError(E_uwGameCineInfoSuperObjectNull);
+
+	 		CAM_fn_vSetCameraInList(hSupObjectCamera);
+
+			hTarget = GAM_pc_g_hMainCharacterSO;
+			hCineinfo->hInit->hSuperObjectTargeted = hTarget;
+			CAM_fn_vInitCompleteCineinfo(hCineinfo);
+			break;
 	}
 }

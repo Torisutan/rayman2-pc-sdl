@@ -23,8 +23,6 @@
 #define AI_AIR_xReadReal(p)  ((p)->eType == 8 ? (p)->uParam.xValue : (float)(p)->uParam.lValue)
 
 #define AI_M_pfn_fn_ucGetFunctionUltraOperator2 fn_ucGetFunctionUltraOperator
-
-#define AI_M_pfn_fn_h_SectInfoGetCurrentSector  ((void *(__cdecl *)(void *))&fn_h_SectInfoGetCurrentSector)
 /* 0x00478380 */
 HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
     HIE_tdstSuperObject *_hMe,
@@ -129,7 +127,6 @@ extern void __cdecl WP_fnv_WayPoint_ComputeLocation(WP_tdhWayPoint _hWayPoint, M
     HIE_bDetectIntersectSegmentWithSuperObject((MTH3D_tdstVector *)(a), (MTH3D_tdstVector *)(b), (HIE_tdstSuperObject *)(c))
 
 #include "GAM/Actions/SectInfo.h"
-extern void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
 
 extern void *__cdecl WPG_fn_hGetArcList(int *hSrcNode);
 #define AI_M_pfn_WPG_fn_hGetArcList(n)  WPG_fn_hGetArcList((int *)(n))
@@ -1114,8 +1111,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
     case 0x6e:
         {
 
-            hCurrentSectorPerso = AI_M_pfn_fn_h_SectInfoGetCurrentSector(
-                ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_SectInfo);
+            hCurrentSectorPerso = fn_h_SectInfoGetCurrentSector(M_GetMSHandle(hNewSuperObjPerso,SectInfo));
 
             if (eFuncId == 0x6c)
             {
@@ -2276,7 +2272,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNearestActorInCurrentSector(
     ulCustomBitValue = (stParam.eType == 8) ? (unsigned long)(long)stParam.uParam.xValue
                                             : (unsigned long)stParam.uParam.lValue;
 
-    hSector  = AI_M_pfn_fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_SectInfo);
+    hSector  = fn_h_SectInfoGetCurrentSector(M_GetMSHandle(hNewSuperObjPerso,SectInfo));
     hCloserSO = (int *)fn_hGetNearestActorInSectorWithAnyCustombit(hNewSuperObjPerso, hSector, ulCustomBitValue);
 
     hVal = hCloserSO;

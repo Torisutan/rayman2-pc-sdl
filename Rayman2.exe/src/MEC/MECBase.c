@@ -65,7 +65,6 @@ MTH_tdxReal MEC_g_xClimbSpeedLimit = 0.7f;
 
 typedef ACP_tdxBool       (__cdecl *t_fn_bGetCharForceCollNotMoving)(HIE_tdstSuperObject *);
 typedef unsigned char     (__cdecl *t_fn_ucCollSetGetFreq)(HIE_tdstSuperObject *);
-typedef ACP_tdxBool       (__cdecl *t_fn_bStandardGameIsAPlatform)(HIE_tdstSuperObject *);
 typedef unsigned long     (__cdecl *t_fn_ulStandardGameGetCustomBits)(HIE_tdstSuperObject *);
 
 /* 0x417A80 */
@@ -76,10 +75,8 @@ extern unsigned char __cdecl fn_ucCollSetGetCollComputeFrequencySO(void *hSuperO
 #define fn_RT_ucCollSetGetCollComputeFrequencySO \
     ((t_fn_ucCollSetGetFreq)&fn_ucCollSetGetCollComputeFrequencySO)
 
-extern char __cdecl fn_bStandardGameIsAPlatform(void *hSupObj);
+extern ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(HIE_tdstSuperObject *hSupObj);
 extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
-#define fn_RT_bStandardGameIsAPlatform \
-    ((t_fn_bStandardGameIsAPlatform)fn_bStandardGameIsAPlatform)
 #define fn_RT_ulStandardGameGetCustomBitsSO \
     ((t_fn_ulStandardGameGetCustomBits)fn_ulStandardGameGetCustomBitsSO)
 
@@ -506,7 +503,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
             HIE_fn_vComputeNewRelativeMatrix(hSupObj);
         }
 
-        if (fn_RT_bStandardGameIsAPlatform(hSupObj))
+        if (fn_bStandardGameIsAPlatform(hSupObj))
         {
             if (!MEC_RT_fn_bIsEqualMatrix(hPreviousMatrix, hCurrentMatrix))
             {
@@ -754,7 +751,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
         DNM_M_vDynamicsSetActorMove(p_stDynamic, 1  );
     }
 
-    if (fn_RT_bStandardGameIsAPlatform(hSupObj))
+    if (fn_bStandardGameIsAPlatform(hSupObj))
     {
         if (!MEC_RT_fn_bIsEqualMatrix(hPreviousMatrix, hCurrentMatrix))
         {

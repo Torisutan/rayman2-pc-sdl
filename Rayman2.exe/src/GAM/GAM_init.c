@@ -184,7 +184,7 @@ void FUN_0045dbb0(void);
 void FUN_004928d0(void);
 void FUN_0044d410(void);
 unsigned char __cdecl FUN_0044f4f0(void);
-void __cdecl FUN_0044f4d0(unsigned char ucValue);
+void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);
 void FUN_00405810(void);
 void FUN_00492860(void);
 void FUN_0044f870(unsigned long ulArg);

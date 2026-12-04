@@ -190,6 +190,16 @@ void __cdecl SECT_fn_vGetCenterOfBorder(void *_hSector, MTH3D_tdstVector *_p_stC
     MTH3D_M_vDivScalarVector(_p_stCenter, _p_stCenter, MTH_C_2);
 }
 
+SECT_tdxHandleOfElementLstCharacter __cdecl SECT_fn_hCreateElementLstCharacter(void)
+{
+  SECT_tdxHandleOfElementLstCharacter hCharacterElement;
+
+  GEO_M_CPAMalloc( hCharacterElement, SECT_tdxHandleOfElementLstCharacter, sizeof(struct SECT_tdstListOfSOCharacters_), E_uwGEONotEnoughtMemory);
+
+  LST2_M_DynamicInitElement(hCharacterElement);
+  return hCharacterElement;
+}
+
 /* 0x0044BCC0 */
 SECT_tdxHandleOfElementLstDNMLights __cdecl SECT_fn_hCreateElementLstDNMLights(void)
 {

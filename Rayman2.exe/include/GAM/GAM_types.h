@@ -85,7 +85,7 @@ struct tdstEngineObject_
     MS_tdxHandleToStandardGame   h_StandardGame;
 
     struct tdstDynam_           *h_Dynam;
-    void                        *h_Brain;
+    struct tdstBrain_           *h_Brain;
     struct tdstCineinfo_        *h_Cineinfo;
     struct tdstCollSet_         *h_CollSet;
     struct tdstMSWay_           *h_MSWay;
@@ -485,7 +485,7 @@ void                GAM_fn_vActualizeAllGameViewportSize(void);
 void                fn_vValidateAllOption(void);
 
 /* 0x0044f4e0 */
-unsigned char       FUN_0044f4e0(void);
+unsigned char       SNA_PC_fn_ucGetLoadType(void);
 void                GAM_pc_fn_vRewindEngineClock(void);
 void                FUN_00403690(void);
 void                fn_v_InitInterpol(void);  /* 0x00406820 */
@@ -599,4 +599,4 @@ void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_Super
 /* 0x00412810 */
 void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
 /* 0x00419B90 */
-void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
+struct HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);

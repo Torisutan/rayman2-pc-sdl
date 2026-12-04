@@ -32,10 +32,8 @@ void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter,
 
 typedef int CAM_tdxCtxKnob0, CAM_tdxCtxKnob1, CAM_tdxCtxKnob2;
 
-void __cdecl fn_vSectInfoSetCurrentSector(void *h_SectInfo, void *hCurrentSector);
-void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
+#include "GAM/Actions/SectInfo.h"
 
-typedef void *MS_tdxHandleToSectInfo;
 #define M_GetCineinfo(_p_stSuperObject_, _Name_)\
 (\
 	(MS_tdxHandleToInternalCineinfo)\

@@ -75,7 +75,7 @@ extern char __cdecl FUN_00418960(void);
 extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 extern void __cdecl FUN_00421820(void);
-extern void __cdecl FUN_0044f4d0(unsigned char);
+extern void __cdecl SNA_PC_fn_vSetLoadType(unsigned char);
 extern unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
 extern void __cdecl fn_vInitAllObjectsWhenSavedGameJustLoaded(void);
 extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsigned long _ulIndex);

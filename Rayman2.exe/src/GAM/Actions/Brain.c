@@ -20,7 +20,7 @@ extern unsigned char __cdecl fn_bIsInFix(void *p_stObject);
 
 unsigned long __cdecl fn_ulBrainSizeOf(void)
 {
-    return sizeof(AI_tdstBrain);
+    return(sizeof(struct tdstBrain_));
 }
 
 MS_tdxHandleToBrain __cdecl fn_h_BrainRealAlloc(void);
@@ -90,7 +90,7 @@ void __cdecl fn_vBrainInit(struct tdstEngineObject_ *p_stObject, unsigned long e
     case OTI_MapLoaded:
     case OTI_WhenGameStart:
         if ((p_stObject->h_StandardGame->ucMiscFlags & GAM_C_AllSecondPassDone) == 0
-            && FUN_0044f4e0() != 1 && FUN_0044f4e0() != 4)
+            && SNA_PC_fn_ucGetLoadType() != 1 && SNA_PC_fn_ucGetLoadType() != 4)
             fn_vSecondPassOfMindLoading(M_pstGetMindOfBrain(p_stObject->h_Brain),
                                         fn_bIsInFix(p_stObject), eObjectInit);
         else
@@ -114,7 +114,7 @@ void __cdecl fn_vBrainCopyClone(struct tdstEngineObject_ *p_stObjectDest,
                                    struct tdstEngineObject_ *p_stObjectSrc)
 {
     AI_tdstMind *hMindSrc, *hMindDest;
-    hMindSrc  = AI_M_pstGetMindOfBrain((AI_tdstBrain *)p_stObjectSrc->h_Brain);
-    hMindDest = AI_M_pstGetMindOfBrain((AI_tdstBrain *)p_stObjectDest->h_Brain);
+    hMindSrc  = M_pstGetMindOfBrain(p_stObjectSrc->h_Brain);
+    hMindDest = M_pstGetMindOfBrain(p_stObjectDest->h_Brain);
     fn_vSimulateMindAllocationFromAnotherMind(hMindSrc, hMindDest);
 }

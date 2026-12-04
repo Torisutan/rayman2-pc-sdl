@@ -19,7 +19,7 @@ extern DNM_tdstDynamics *__cdecl fn_p_stDynamGetDynamicsSO (HIE_tdstSuperObject 
 #endif
 
 /* 0x00413730 */
-extern char __cdecl fn_bStandardGameIsAPlatform (void *hSupObj);
+extern ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform (HIE_tdstSuperObject *hSupObj);
 
 #define HIE_M_vIsolate(_hSprObj)  HIE_fn_vSuperObjectIsolate(_hSprObj)
 

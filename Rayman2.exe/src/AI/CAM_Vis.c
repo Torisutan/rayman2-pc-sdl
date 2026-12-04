@@ -101,10 +101,8 @@ for														\
 	MTH3D_M_vSet##Type##ofVector(&Vector, MTH_M_xDiv(MTH_M_xLongToReal(_iTemp_), MTH_M_xLongToReal(1000)));\
 }
 
-typedef void *MS_tdxHandleToSectInfo;
+#include "GAM/Actions/SectInfo.h"
 typedef void *MS_tdxHandleToCollSet;
-
-extern void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
 
 char CAM_fn_cIsSectorInCollisionList(HIE_tdxHandleToSuperObject _hFirstSector, HIE_tdxHandleToSuperObject _hTestSector);
 char CAM_fn_cSendSegmentInDynamicWorld(MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stDest, HIE_tdxHandleToSuperObject _hSector, HIE_tdxHandleToSuperObject _hCamera);

@@ -246,6 +246,7 @@ void __cdecl IPT_pc_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstanc
 #define GAM_pc_a_hINODevice   (IPT_g_hInputStructure.a_hINODevice)
 #define GAM_pc_C_lNbINODevice IPT_E_NumberOfDeviceEvent
 extern void  __cdecl INO_pc_fn_vShutdown(void);
+extern short __cdecl INO_pc_wCheckInitReturnZero(void *_pvIgnored);
 
 void __cdecl GAM_pc_fn_vShutdownInputDevices(void)
 {

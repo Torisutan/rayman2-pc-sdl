@@ -13,7 +13,7 @@
 
 extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
 
-extern unsigned char __cdecl FUN_0044f4e0(void);
+extern unsigned char __cdecl SNA_PC_fn_ucGetLoadType(void);
 
 /* 0x00449A50 */
 void __cdecl RND_fn_vFirstInitRandom(void)
@@ -42,7 +42,7 @@ void __cdecl RND_fn_vComputeRandomTable(void)
 {
     unsigned long i;
 
-    if (FUN_0044f4e0() == 2)
+    if (SNA_PC_fn_ucGetLoadType() == 2)
         srand(0xDEADBEEFu);
     else
 #ifdef RAYMAN2_REGRESS

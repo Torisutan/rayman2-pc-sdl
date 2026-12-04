@@ -21,7 +21,7 @@ void __cdecl AI_pc_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO)
 
         if (p_stEngineObject->h_Brain != NULL)
         {
-            fn_vReinitAIWithFlags(AI_M_pstGetMindOfBrain((AI_tdstBrain *)p_stEngineObject->h_Brain), 0);
+            fn_vReinitAIWithFlags(AI_M_pstGetMindOfBrain(p_stEngineObject->h_Brain), 0);
             return;
         }
     }

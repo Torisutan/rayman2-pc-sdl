@@ -1,4 +1,5 @@
 #include "MTH/MTH_flt.h"
+#include "GAM/PlayAnim/Interpol/a3x_glob.h"
 
 typedef float SEB_xReal;
 typedef SEB_xReal tdxMatrix33[3][3];
@@ -228,58 +229,53 @@ void fn_v_InterpolVect(float *p_fDst, const float *p_fA, const float *p_fB, floa
     p_fDst[2] = (p_fB[2] - p_fA[2]) * fT + p_fA[2];
 }
 
-void fn_v_InterpolQuatWithOmega(float *_a4_xQuatD, float *_a4_xQuatS1, const unsigned long *_a4_xQuatS2, float _xT, int _swOmega)
-{
-    short  swCosOmega;
-    short  swOmega;
-    short  swTbyOmega;
-    short  sSinDiff;
-    short  sSinTby;
-    float  xCoef1;
-    double xCoef2;
-    double xSinOmega;
-    float  xCos;
-    float  xSin;
+void	fn_v_InterpolQuatWithOmega(	float *_a4_xQuatD,
+									float *_a4_xQuatS1,
+									const unsigned long *_a4_xQuatS2,
+									float _xT,
+									register signed short _swOmega )
+{	float	xSinOmega;
+	float	xCoef1;
+	float	xCoef2;
+	short	swCosOmega, swTbyOmega;
 
-    fn_v_CopyQuat((unsigned long *)GAM_pc_a4_xQuatTmp, _a4_xQuatS2);
+	fn_v_CopyQuat( (unsigned long *) GAM_pc_a4_xQuatTmp, _a4_xQuatS2 );
 
-    swOmega    = (short)_swOmega;
-    swCosOmega = GAM_pc_a_wSinTable[(unsigned long)(_swOmega + 0x800) & 0x1fffUL];
+	swCosOmega = GAM_pc_a_wSinTable[ (_swOmega + lNbSinDiv4) & lMaskNbSin ];
 
-    if (swCosOmega < 0) {
-        GAM_pc_a4_xQuatTmp[0] = -GAM_pc_a4_xQuatTmp[0];
-        GAM_pc_a4_xQuatTmp[1] = -GAM_pc_a4_xQuatTmp[1];
-        GAM_pc_a4_xQuatTmp[2] = -GAM_pc_a4_xQuatTmp[2];
-        GAM_pc_a4_xQuatTmp[3] = -GAM_pc_a4_xQuatTmp[3];
-        swCosOmega = -swCosOmega;
-        swOmega    = (short)(0x1000 - swOmega);
-    }
+	if	( swCosOmega < 0 )
+	{	swCosOmega = -swCosOmega;
+		_swOmega = (lNbSinDiv2 - _swOmega);
+		GAM_pc_a4_xQuatTmp[0] = -GAM_pc_a4_xQuatTmp[0];
+		GAM_pc_a4_xQuatTmp[1] = -GAM_pc_a4_xQuatTmp[1];
+		GAM_pc_a4_xQuatTmp[2] = -GAM_pc_a4_xQuatTmp[2];
+		GAM_pc_a4_xQuatTmp[3] = -GAM_pc_a4_xQuatTmp[3];
+	}
 
-    if (-0x7ffe < swCosOmega) {
-        if (GAM_pc_a_wSinTable[swOmega & 0x1fff] == 0) {
-            xCoef1 = (float)(1.0f - _xT);
-            xCoef2 = _xT;
-        }
-        else {
-            xSinOmega = 1.0f / GAM_pc_a_wSinTable[swOmega & 0x1fff];
-            swTbyOmega = (short)(long)((double)swOmega * (double)_xT);
-            sSinDiff = GAM_pc_a_wSinTable[((int)swOmega - (int)swTbyOmega) & 0x1fff];
-            sSinTby  = GAM_pc_a_wSinTable[(int)swTbyOmega & 0x1fff];
-            xCoef1 = (float)((double)sSinDiff * xSinOmega);
-            xCoef2 = xSinOmega * (double)sSinTby;
-        }
-        _a4_xQuatD[0] = (float)(xCoef1 * _a4_xQuatS1[0] + (double)GAM_pc_a4_xQuatTmp[0] * xCoef2);
-        _a4_xQuatD[1] = (float)(_a4_xQuatS1[1] * xCoef1 + (double)GAM_pc_a4_xQuatTmp[1] * xCoef2);
-        _a4_xQuatD[2] = (float)(_a4_xQuatS1[2] * xCoef1 + (double)GAM_pc_a4_xQuatTmp[2] * xCoef2);
-        _a4_xQuatD[3] = (float)(_a4_xQuatS1[3] * xCoef1 + (double)GAM_pc_a4_xQuatTmp[3] * xCoef2);
-        return;
-    }
-
-    swTbyOmega = (short)(long)(_xT * 2048.0f);
-    xCos = (float)GAM_pc_a_wSinTable[(0x800 - swTbyOmega) & 0x1fff];
-    xSin = (float)GAM_pc_a_wSinTable[swTbyOmega & 0x1fff];
-    _a4_xQuatD[0] = xCos * _a4_xQuatS1[0] - GAM_pc_a4_xQuatTmp[1] * xSin;
-    _a4_xQuatD[1] = _a4_xQuatS1[1] * xCos + GAM_pc_a4_xQuatTmp[0] * xSin;
-    _a4_xQuatD[2] = _a4_xQuatS1[2] * xCos - GAM_pc_a4_xQuatTmp[3] * xSin;
-    _a4_xQuatD[3] = GAM_pc_a4_xQuatTmp[2];
+	if	( -0x7ffe < swCosOmega )
+	{	swCosOmega = GAM_pc_a_wSinTable[ _swOmega ];
+		if	( swCosOmega != 0 )
+		{	xSinOmega = xOne / swCosOmega;
+			swTbyOmega = (signed short) (_xT * _swOmega);
+			xCoef1 = GAM_pc_a_wSinTable[ _swOmega - swTbyOmega ] * xSinOmega;
+			xCoef2 = GAM_pc_a_wSinTable[ swTbyOmega ] * xSinOmega;
+		}
+		else
+		{	xCoef1 = xOne - _xT;
+			xCoef2 = _xT;
+		}
+		_a4_xQuatD[eQX] = xCoef1 * _a4_xQuatS1[eQX] + xCoef2 * GAM_pc_a4_xQuatTmp[eQX];
+		_a4_xQuatD[eQY] = xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * GAM_pc_a4_xQuatTmp[eQY];
+		_a4_xQuatD[eQZ] = xCoef1 * _a4_xQuatS1[eQZ] + xCoef2 * GAM_pc_a4_xQuatTmp[eQZ];
+		_a4_xQuatD[eQW] = xCoef1 * _a4_xQuatS1[eQW] + xCoef2 * GAM_pc_a4_xQuatTmp[eQW];
+	}
+	else
+	{	swTbyOmega = (signed short) (_xT * lNbSinDiv4);
+		xCoef1 = GAM_pc_a_wSinTable[ (lNbSinDiv4 - swTbyOmega) & lMaskNbSin ];
+		xCoef2 = GAM_pc_a_wSinTable[ swTbyOmega & lMaskNbSin ];
+		_a4_xQuatD[eQX] = xCoef1 * _a4_xQuatS1[eQX] - xCoef2 * GAM_pc_a4_xQuatTmp[eQY];
+		_a4_xQuatD[eQY] = xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * GAM_pc_a4_xQuatTmp[eQX];
+		_a4_xQuatD[eQZ] = xCoef1 * _a4_xQuatS1[eQZ] - xCoef2 * GAM_pc_a4_xQuatTmp[eQW];
+		_a4_xQuatD[eQW] = GAM_pc_a4_xQuatTmp[eQZ];
+	}
 }

@@ -152,7 +152,7 @@ extern void __cdecl SND_fn_vDesInitSound(void);
 extern void __cdecl fn_vLastDesinitFamilyStructure(void);
 extern void FON_fn_vDesInitFonts(void);
 
-unsigned char FUN_0044f4e0(void);
+unsigned char SNA_PC_fn_ucGetLoadType(void);
 void GAM_pc_fn_vDeleteEngineFixViewport(void);
 void __cdecl GAM_pc_fn_vShutdownInputDevices(void);
 void FUN_00403060(void)
@@ -163,16 +163,16 @@ void FUN_00403060(void)
     fn_bSaveCurrentGameOptions();
     GAM_pc_fn_vDeleteEngineFixViewport();
     GLI_vCloseGli();
-    if (FUN_0044f4e0() == 1)
+    if (SNA_PC_fn_ucGetLoadType() == 1)
         GAM_pc_fn_vShutdownInputDevices();
     else
         GAM_pc_fn_vShutdownInputDevices();
-    if (FUN_0044f4e0() == 2)
+    if (SNA_PC_fn_ucGetLoadType() == 2)
         FUN_00405810();
     GAM_pc_fn_vCloseCdFallbackFile();
     SND_fn_vDesInitSound();
     SND_PrintUsedStaticMemory();
-    if (FUN_0044f4e0() != 1)
+    if (SNA_PC_fn_ucGetLoadType() != 1)
         fn_vLastDesinitFamilyStructure();
     SND_PrintUsedStaticMemory();
     FON_fn_vDesInitFonts();
@@ -256,7 +256,7 @@ unsigned char GAM_fn_bIsDesInitMode(void)
     if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeStoppingProgram ||
         GAM_g_stEngineStructure.eEngineMode == E_EM_ModeChangeLevel ||
         GAM_g_stEngineStructure.eEngineMode == E_EM_ModePlayerDead ||
-        FUN_0044f4e0() == 2)
+        SNA_PC_fn_ucGetLoadType() == 2)
         ucReturn = 1;
 
     return ucReturn;
@@ -316,7 +316,7 @@ void GAM_fn_vChooseTheGoodInit(void)
         fn_vChangeEngineMode(E_EM_ModePlaying);
         fn_vValidateAllOption();
         fn_vFreeNextLevelName();
-        if (FUN_0044f4e0() == 2)
+        if (SNA_PC_fn_ucGetLoadType() == 2)
             fn_vChangeEngineMode(E_EM_ModeStoppingProgram);
         fn_vStartEngineClock();
         return;

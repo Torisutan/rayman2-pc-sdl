@@ -191,7 +191,7 @@ void FUN_00403690(void);
 void FUN_004928d0(void);
 void FUN_0044d410(void);
 unsigned char __cdecl FUN_0044f4f0(void);
-void __cdecl FUN_0044f4d0(unsigned char ucValue);
+void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);
 void FUN_00405810(void);
 void FUN_00492860(void);
 void FUN_0044f870(unsigned long ulArg);
@@ -211,15 +211,15 @@ void __cdecl FUN_00414e70(float xRate);
 void __cdecl GAM_pc_fn_vSetParticuleRate(float xRate);
 
 /* 0x0044f4d0 */
-void __cdecl FUN_0044f4d0(unsigned char ucValue)
+void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue)
 {
-    GAM_pc_g_ucGameEndCondition = ucValue;
+    SNA_PC_g_ucMemorySnapshot = ucValue;
 }
 
-/* 0x5116f0 */
-unsigned char FUN_0044f4e0(void)
+/* 0x005116ec */
+unsigned char SNA_PC_fn_ucGetLoadType(void)
 {
-    return GAM_pc_g_ucGameEndCondition;
+    return SNA_PC_g_ucMemorySnapshot;
 }
 
 /* 0x0044f4f0 */

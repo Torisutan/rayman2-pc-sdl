@@ -32,7 +32,7 @@ extern int __cdecl SECT_fn_bIsInBorderBox(MTH3D_tdstVector *_p_stPosition, void 
 extern HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector, MTH3D_tdstVector *p_stAbsolutePosition);
 #define ALW_M_pfn_SECT_fn_hResearchInWhatSectorIAm SECT_fn_hResearchInWhatSectorIAm
 /* 0x0042DB20 */
-extern void __cdecl fn_vSectInfoSetCurrentSector(void *h_SectInfo, void *hCurrentSector);
+extern void __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject *hCurrentSector);
 /* 0x00407AA0 */
 extern void *__cdecl fn_p_stMSLightGetLight(void *h_MSLight);
 #define ALW_M_pfn_fn_vGetBoundingVolumeOfFamily fn_p_stMSLightGetLight
@@ -62,11 +62,13 @@ extern void __cdecl fn_v_DynamicFree(void *param_1);   /* 0x412df0 */
 
 #include "GAM/GAM_types.h"
 #include "HIE/HieSpObj.h"
+#include "SPO/HieExt.h"
+#include "GAM/MSMag.h"
 
 typedef void *MS_tdxHandleToSectInfo;
 
-extern void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);              /* 0x419b90 */
-extern void  __cdecl fn_vSectInfoSetCurrentSector(void *h_SectInfo, void *hSec);   /* 0x42db20 */
+extern struct HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);              /* 0x419b90 */
+extern void  __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject *hSec);   /* 0x42db20 */
 extern void  __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector,
                                                   HIE_tdstSuperObject *hCharacter);/* 0x412740 */
 
@@ -289,68 +291,63 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
 
 void __cdecl fn_vKillAlwaysByPersonalType(tdObjectType otPersonalType)
 {
-    HIE_tdstSuperObject        *h_SuperObject;
-    HIE_tdstSuperObject        *h_Child, *h_NextChild;
-    struct tdstEngineObject_   *p_stEngineObject;
-    unsigned long               ulRank;
-    unsigned long               i;
 
-    ulRank        = otPersonalType - C_AlwaysObjectType;
-    h_SuperObject = HIE_fn_hGetElementFromSuperObjectTab(g_stAlways.d_stAlwaysSuperObject, ulRank);
+    HIE_tdstSuperObject         *h_SuperObject;
+    HIE_tdstSuperObject         *h_Child,*h_NextChild;
+    tdstEngineObject            *p_stEngineObject;
+    unsigned long                ulRank;
+    unsigned long                i;
+
+    ulRank = otPersonalType - C_AlwaysObjectType;
+    h_SuperObject = HIE_fn_hGetElementFromSuperObjectTab(g_stAlways.d_stAlwaysSuperObject,ulRank);
 
     TFMT_ucClearNumberOfCurrentTextAffiche(h_SuperObject);
 
-    SND_fn_vKillObjectSound2((long)h_SuperObject, GAM_g_lSoundObjectTypeAnim);
+    SND_fn_vKillObjectSound2((long)h_SuperObject,GAM_g_lSoundObjectTypeAnim);
 
-    p_stEngineObject = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(h_SuperObject);
-
-    if (p_stEngineObject->h_MSMagnet)
+    if( M_GetMSHandle( h_SuperObject, MSMagnet) )
         MGT_fn_vDeleteObjectFromMagnetList(h_SuperObject);
+
+    p_stEngineObject = (tdstEngineObject *)HIE_fn_hGetSuperObjectObject(h_SuperObject);
 
     if (p_stEngineObject->h_StandardGame->otObjectModelType == C_InvalidObjectType) {
         ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x48, -1, 0, 0, NULL);
         ERM_fn_vClearLastError(0);
     }
 
-    g_stAlways.d_hAlwaysGenerator[ulRank] = NULL;
+    g_stAlways.d_hAlwaysGenerator[ ulRank ] = NULL;
 
     fn_vRemoveObjectInSectorList(h_SuperObject);
 
-    p_stEngineObject->h_StandardGame->otObjectFamilyType   = C_InvalidObjectType;
-    p_stEngineObject->h_StandardGame->otObjectModelType    = C_InvalidObjectType;
-    p_stEngineObject->h_StandardGame->otObjectPersonalType = C_AlwaysObjectType;
+    p_stEngineObject->h_StandardGame->otObjectFamilyType = C_InvalidObjectType;
 
-    PLA_fn_vDesInitAllChildOfCharacter(
-        h_SuperObject,
-        (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(h_SuperObject));
-    fn_vFreeMorphList(
-        (CHN_tdxHandleToMorphList *)&(((MS_tdxHandleTo3dData)p_stEngineObject->h_3dData)->hMorphChannelList));
+    p_stEngineObject->h_StandardGame->otObjectModelType = C_InvalidObjectType;
+    M_ObjectSetPersonalType(p_stEngineObject,C_AlwaysObjectType);
 
-    {
-        void *h_Dynam = p_stEngineObject->h_Dynam;
-        if (h_Dynam != NULL)
-            fn_v_DynamicFree(h_Dynam);
-    }
+    PLA_fn_vDesInitAllChildOfCharacter(h_SuperObject,(struct tdstEngineObject_*)HIE_fn_hGetSuperObjectObject(h_SuperObject));
+    fn_vFreeMorphList((CHN_tdxHandleToMorphList *)&(p_stEngineObject->h_3dData->hMorphChannelList));
+
+    if( p_stEngineObject->h_Dynam )
+        fn_v_DynamicFree( p_stEngineObject->h_Dynam );
 
     HIE_fn_vPseudoIsolate(h_SuperObject);
 
-    if (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(h_SuperObject, StandardGame))) {
-        h_Child     = h_SuperObject->p_stFirstChild;
-        h_NextChild = HIE_fn_hForceGetSuperObjectNextBrother(h_Child);
-        for (; h_Child != NULL;
-               h_Child = h_NextChild,
-               h_NextChild = HIE_fn_hForceGetSuperObjectNextBrother(h_NextChild)) {
-            if (h_Child->ulTypeOfLinkedObject == HIE_C_ulActor)
+    if (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(h_SuperObject,StandardGame)))
+    {
+        HIE_M_ForEachMovingChildOf(h_SuperObject,h_Child,h_NextChild,i)
+        {
+
+            if (HIE_fn_ulGetSuperObjectType(h_Child)==HIE_C_ulActor)
                 fn_vReputCharacterSuperObjectAtTheWorld(h_Child);
         }
     }
 
-    if (h_SuperObject->ulFlags & HIE_C_Flag_Superimposed)
+    if (HIE_fn_SO_bIsSuperimposed (h_SuperObject))
     {
-        HIE_fn_SO_vClearSuperimposedFlag(h_SuperObject);
+        HIE_fn_SO_vClearSuperimposedFlag (h_SuperObject);
     }
 
-    memset(p_stEngineObject, 0, sizeof(struct tdstEngineObject_));
+    memset(p_stEngineObject,0,sizeof(struct tdstEngineObject_));
 }
 
 #define GAM_M_pc_hMainCharacterSO   GAM_pc_g_hMainCharacterSO

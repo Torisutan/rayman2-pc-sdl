@@ -3,7 +3,7 @@
 #include "GAM/GAM_globals.h"
 #include "GAM/GAM_pc_session.h"
 
-unsigned char GAM_pc_g_ucGameEndCondition;    /* 0x005116EC */
+unsigned char SNA_PC_g_ucMemorySnapshot;    /* 0x005116EC */
 
 /* 0x0049f080 */
 HANDLE g_hWnd_storage = (HANDLE)-1;

@@ -198,7 +198,7 @@ extern void __cdecl SND_fn_vDesInitSound(void);
 extern void __cdecl fn_vLastDesinitFamilyStructure(void);
 extern void FON_fn_vDesInitFonts(void);
 
-unsigned char FUN_0044f4e0(void);
+unsigned char SNA_PC_fn_ucGetLoadType(void);
 void GAM_pc_fn_vDeleteEngineFixViewport(void);
 void __cdecl GAM_pc_fn_vShutdownInputDevices(void);
 
@@ -593,7 +593,7 @@ void fn_vFirstInitEngine(void)
     if (FUN_0044f4f0() == 1)
         GAM_pc_fn_vProcessExternalCtrlCmds(1);
     fn_v_InitInterpol();   /* 0x00406820 */
-    if (FUN_0044f4e0() != 1)
+    if (SNA_PC_fn_ucGetLoadType() != 1)
         FUN_004668e0(0);
     SND_fn_vSetSoftDirectory(FIL_pc_fn_szGetSoundDir());
     GAM_pc_fn_vGetAppContext(aAppContext);
@@ -641,7 +641,7 @@ extern void __cdecl fn_vFirstInitAIMemory(void);     /* 0x00466770 */
 extern void __cdecl fn_vFirstInitGameMemory(void);   /* 0x004077A0 */
 void FUN_0044d410(void);
 void FUN_0044f870(unsigned long ulArg);
-void __cdecl FUN_0044f4d0(unsigned char ucValue);
+void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);
 
 void FUN_00403690(void)
 {
@@ -680,7 +680,7 @@ void FUN_00403690(void)
     }
     else
     {
-        FUN_0044f4d0(0);
+        SNA_PC_fn_vSetLoadType(0);
     }
 
     FUN_00405810();
@@ -734,7 +734,7 @@ extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 #include "GAM/pc_text_render.h"
 extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 #include "GLI/Texture.h"
-extern void __cdecl FUN_0044f4d0(unsigned char);
+extern void __cdecl SNA_PC_fn_vSetLoadType(unsigned char);
 void __cdecl GAM_pc_fn_vReseedLoadTables(void);
 #ifdef RAYMAN2_NO_PROTECTION
 void __cdecl GAM_fn_vPassProtectionCodeChecks(void);
@@ -806,7 +806,7 @@ void fn_vInitLevelLoop(void)
         sprintf(szPath208, GAM_LL_szSnaPathFmt, pb, p2, p1);
     }
 
-    if (FUN_0044f4e0() == 1)
+    if (SNA_PC_fn_ucGetLoadType() == 1)
     {
         unsigned int  uReadCount;
         unsigned int  uIdx;
@@ -1107,7 +1107,7 @@ void fn_vInitLevelLoop(void)
         fn_vDCLoadLevel();
 #endif
 
-        FUN_0044f4d0(4);
+        SNA_PC_fn_vSetLoadType(4);
 #ifndef RAYMAN2_NO_PROTECTION
         GAM_pc_fn_vReseedLoadTables();
 #else
@@ -1135,7 +1135,7 @@ void fn_vInitLevelLoop(void)
             if (cSave410 != 0 || cSave450 != 0)
                 fn_vInitAllObjectsWhenSavedGameJustLoaded();
         }
-        FUN_0044f4d0(1);
+        SNA_PC_fn_vSetLoadType(1);
     }
 
     if ((GAM_g_stEngineStructure.eEngineMode == 5 || GAM_g_stEngineStructure.eEngineMode == 3) &&
@@ -1238,7 +1238,7 @@ void __cdecl GAM_pc_fn_vProtectFlaggedObjects(int _bSkipTamper)
         hStdGame = p_stObj->h_StandardGame;
         if (hStdGame != NULL && (hStdGame->ulCustomBits & GAM_C_CustBitProtection) != 0)
         {
-            hBrain = (MS_tdxHandleToBrain)p_stObj->h_Brain;
+            hBrain = p_stObj->h_Brain;
             if (hBrain != NULL)
             {
                 p_stMind = hBrain->p_stMind;
@@ -1259,7 +1259,7 @@ void __cdecl GAM_pc_fn_vProtectFlaggedObjects(int _bSkipTamper)
         hStdGame = p_stObj->h_StandardGame;
         if (hStdGame != NULL && (hStdGame->ulCustomBits & GAM_C_CustBitProtection) != 0)
         {
-            hBrain = (MS_tdxHandleToBrain)p_stObj->h_Brain;
+            hBrain = p_stObj->h_Brain;
             if (hBrain != NULL)
             {
                 p_stMind = hBrain->p_stMind;

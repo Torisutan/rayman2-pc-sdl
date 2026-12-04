@@ -92,7 +92,7 @@ void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
 		if (!fn_ucIsAnAlwaysObject(M_GetEngineObject(p_stSuperObject)))
 		{
 
-			if (fn_bIsInFix(M_GetEngineObject(p_stSuperObject)) || FUN_0044f4e0() == 1)
+			if (fn_bIsInFix(M_GetEngineObject(p_stSuperObject)) || SNA_PC_fn_ucGetLoadType() == 1)
 				fn_vDesinitOneObject(M_GetEngineObject(p_stSuperObject),OTI_MapLoaded);
 			else
 				fn_p_stFreeEngineSuperObject(p_stSuperObject);
@@ -583,7 +583,7 @@ extern void __cdecl GAM_fn_vSetGameMemoryInFix(void);
 void __cdecl GAM_pc_fn_vFreeLevelMemoryUseFix(void)
 {
     GLI_pc_fn_vUnloadTexturesOfKey(2);
-    if (FUN_0044f4e0() == 0)
+    if (SNA_PC_fn_ucGetLoadType() == 0)
     {
         Mmg_fn_vFreeBlock(1, g_ucGameModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGameModuleId]);
         Mmg_fn_vDeleteBlock(1, g_ucGameModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGameModuleId]);
@@ -592,7 +592,7 @@ void __cdecl GAM_pc_fn_vFreeLevelMemoryUseFix(void)
         fn_vDeleteAILevelMemory();
         SAI_fn_vDeleteLevelMemory();
     }
-    else if (FUN_0044f4e0() == 1)
+    else if (SNA_PC_fn_ucGetLoadType() == 1)
     {
         SAI_fn_vFreeLevelMemory();
     }
@@ -654,7 +654,7 @@ unsigned long __cdecl GAM_pc_fn_ulGetHolderSize8(void)
 
 unsigned long __cdecl fn_ulSectInfoSizeOf(void);
 
-void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void);
+void *__cdecl fn_h_SectInfoRealAlloc(void);
 #define GAM_g_uw5115d0  GAM_g_uw5115d0_storage
 
 /* 0x0044C440 */

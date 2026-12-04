@@ -434,6 +434,7 @@ unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent *_p_stEvent)
 }
 #include "GLI/GLD.h"
 #include "FIL/File.h"
+extern void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName, int iPixelData, int iWidth, int iHeight, unsigned char ucBytesPerPixel, unsigned long ulPixelStride);
 #include "GLD/GLD_Pub.h"
 #define IPT_pc_ulEngineViewportWidth \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)

@@ -11,7 +11,6 @@
 #include "GAM/Actions/SectInfo.h"
 
 extern unsigned char __cdecl fn_bIsInFix(void *p_stObject);
-extern void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
 void *__cdecl fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
 #include "GAM/Macros.h"

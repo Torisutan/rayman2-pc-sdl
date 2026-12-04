@@ -291,7 +291,7 @@ ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(
 #pragma optimize("", on)
 
 extern HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
-extern void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
+extern struct HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);
 
 #include "SCT/Sector.h"
 #include "GAM/GAM_types.h"

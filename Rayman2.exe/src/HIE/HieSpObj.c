@@ -37,6 +37,15 @@ unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject *_h_S
 #include "GEO/GeoMem.h"
 #include <stdlib.h>
 #include <string.h>
+#include "LST/LstDef2.h"
+#include "SPO/HieDef.h"
+
+#define hFirstElementDyn     p_stFirstChild
+#define hLastElementDyn      p_stLastChild
+#define lNumberOfElementsDyn lNumberOfChildren
+#define hNextBrotherDyn      p_stNextBrother
+#define hPrevBrotherDyn      p_stPrevBrother
+#define hFatherDyn           p_stFather
 
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
@@ -49,15 +58,12 @@ void HIE_fn_vSetSuperObjectObjectAndType(HIE_tdstSuperObject *_hSprObj,
                                          void *_hObj,
                                          unsigned long _ulType)
 {
-    unsigned long ulType = 1;
 
-    if (_hObj != NULL)
-    {
-        ulType = _ulType;
-    }
+    if (_hObj == NULL)
+        _ulType = HIE_C_ulSuperObject;
 
-    _hSprObj->ulTypeOfLinkedObject = ulType;
-    _hSprObj->hLinkedObject.p_Void = _hObj;
+    HIE_M_vSetSuperObjectMember(_hSprObj, ulTypeOfLinkedObject, _ulType);
+    HIE_M_vSetSuperObjectMember(_hSprObj, hLinkedObject.p_Void, _hObj);
 }
 
 void SPO_ReinitSuperimposedArray(void)
@@ -182,71 +188,19 @@ void HIE_fn_vSetSuperObjectExcluLight(HIE_tdstSuperObject *_hSprObj,
 void HIE_fn_vIsolate(HIE_tdstSuperObject *_hSprObj)
 {
 
-    if (_hSprObj->p_stNextBrother != NULL)
-    {
-        _hSprObj->p_stNextBrother->p_stPrevBrother = _hSprObj->p_stPrevBrother;
-    }
-
-    if (_hSprObj->p_stPrevBrother != NULL)
-    {
-        _hSprObj->p_stPrevBrother->p_stNextBrother = _hSprObj->p_stNextBrother;
-    }
-
-    if (_hSprObj->p_stFather != NULL)
-    {
-        _hSprObj->p_stFather->lNumberOfChildren--;
-
-        if (_hSprObj->p_stFather->p_stFirstChild == _hSprObj)
-        {
-            _hSprObj->p_stFather->p_stFirstChild = _hSprObj->p_stNextBrother;
-        }
-
-        if (_hSprObj->p_stFather->p_stLastChild == _hSprObj)
-        {
-            _hSprObj->p_stFather->p_stLastChild = _hSprObj->p_stPrevBrother;
-        }
-    }
-
-    _hSprObj->p_stNextBrother = NULL;
-    _hSprObj->p_stPrevBrother = NULL;
-    _hSprObj->p_stFather = NULL;
+    HIE_M_vIsolate(_hSprObj);
 }
 
 void HIE_fn_vPseudoIsolate(HIE_tdstSuperObject *_hSprObj)
 {
-    HIE_tdstSuperObject *p_stNextBrother;
 
-    /* 0x0045bc00 */
-    p_stNextBrother = _hSprObj->p_stNextBrother;
+    HIE_tdstSuperObject *hNext;
 
-    if (p_stNextBrother != NULL)
-    {
-        p_stNextBrother->p_stPrevBrother = _hSprObj->p_stPrevBrother;
-    }
+    hNext = LST2_M_DynamicGetNextElement(_hSprObj);
 
-    if (_hSprObj->p_stPrevBrother != NULL)
-    {
-        _hSprObj->p_stPrevBrother->p_stNextBrother = _hSprObj->p_stNextBrother;
-    }
+    HIE_M_vIsolate(_hSprObj);
 
-    if (_hSprObj->p_stFather != NULL)
-    {
-        _hSprObj->p_stFather->lNumberOfChildren--;
-
-        if (_hSprObj->p_stFather->p_stFirstChild == _hSprObj)
-        {
-            _hSprObj->p_stFather->p_stFirstChild = _hSprObj->p_stNextBrother;
-        }
-
-        if (_hSprObj->p_stFather->p_stLastChild == _hSprObj)
-        {
-            _hSprObj->p_stFather->p_stLastChild = _hSprObj->p_stPrevBrother;
-        }
-    }
-
-    _hSprObj->p_stPrevBrother = NULL;
-    _hSprObj->p_stFather = NULL;
-    _hSprObj->p_stNextBrother = p_stNextBrother;
+    LST2_M_DynamicSetNextElement(_hSprObj, hNext);
 }
 
 static __inline ACP_tdxBool HIE_fn_bIsGlobalMatrixValid(HIE_tdstSuperObject *_hSprObj)
@@ -350,9 +304,7 @@ HIE_tdstSuperObject *HIE_fn_hGetChildNumber(HIE_tdstSuperObject *_hParent, long 
     HIE_tdstSuperObject *hChild;
     ACP_tdxIndex i;
 
-    for (i = 0, hChild = _hParent->p_stFirstChild; i < _lNumber; i++, hChild = hChild->p_stNextBrother)
-    {
-    }
+    LST2_M_DynamicGetElementNumber(_hParent, hChild, _lNumber, i);
     return hChild;
 }
 
@@ -442,75 +394,19 @@ void HIE_fn_vComputeNewRelativeScaleMatrix(HIE_tdstSuperObject *_hSprObj)
 
 void HIE_fn_vChangeFather(HIE_tdstSuperObject *_hSprObj,
                           HIE_tdstSuperObject *_hNewFather,
-                          unsigned char _bFirstChild)
+                          unsigned char _bAtHead)
 {
-    HIE_tdstSuperObject *p_stFather;
 
-    if (_hSprObj->p_stNextBrother != NULL)
-        _hSprObj->p_stNextBrother->p_stPrevBrother = _hSprObj->p_stPrevBrother;
-    if (_hSprObj->p_stPrevBrother != NULL)
-        _hSprObj->p_stPrevBrother->p_stNextBrother = _hSprObj->p_stNextBrother;
-
-    p_stFather = _hSprObj->p_stFather;
-    if (p_stFather != NULL)
+    HIE_M_vIsolate(_hSprObj);
+    if (_bAtHead)
     {
-        p_stFather->lNumberOfChildren--;
-        if (_hSprObj->p_stFather->p_stFirstChild == _hSprObj)
-            _hSprObj->p_stFather->p_stFirstChild = _hSprObj->p_stNextBrother;
-        if (_hSprObj->p_stFather->p_stLastChild == _hSprObj)
-            _hSprObj->p_stFather->p_stLastChild = _hSprObj->p_stPrevBrother;
+        HIE_M_vAddHead(_hNewFather, _hSprObj);
     }
-
-    _hSprObj->p_stNextBrother = NULL;
-    _hSprObj->p_stPrevBrother = NULL;
-    _hSprObj->p_stFather      = NULL;
-
-    if (_bFirstChild != 0)
+    else
     {
-        HIE_tdstSuperObject *p_stOldFirst;
-
-        _hSprObj->p_stNextBrother = NULL;
-        _hSprObj->p_stFather      = NULL;
-        _hSprObj->p_stPrevBrother = NULL;
-        p_stOldFirst = _hNewFather->p_stFirstChild;
-        _hSprObj->p_stFather      = _hNewFather;
-        _hSprObj->p_stNextBrother = p_stOldFirst;
-
-        if (_hNewFather->p_stLastChild == NULL)
-        {
-            _hNewFather->p_stLastChild  = _hSprObj;
-            _hNewFather->p_stFirstChild = _hSprObj;
-            _hNewFather->lNumberOfChildren++;
-            HIE_fn_vComputeNewRelativeScaleMatrix(_hSprObj);
-            return;
-        }
-
-        _hNewFather->p_stFirstChild->p_stPrevBrother = _hSprObj;
-        _hNewFather->p_stFirstChild = _hSprObj;
-        _hNewFather->lNumberOfChildren++;
-        HIE_fn_vComputeNewRelativeScaleMatrix(_hSprObj);
-        return;
+        HIE_M_vAddTail(_hNewFather, _hSprObj);
     }
-
-    {
-        HIE_tdstSuperObject *p_stOldLast;
-
-        _hSprObj->p_stPrevBrother = NULL;
-        _hSprObj->p_stFather      = NULL;
-        _hSprObj->p_stNextBrother = NULL;
-        p_stOldLast = _hNewFather->p_stLastChild;
-        _hSprObj->p_stFather      = _hNewFather;
-        _hSprObj->p_stPrevBrother = p_stOldLast;
-
-        if (_hNewFather->p_stFirstChild == NULL)
-            _hNewFather->p_stFirstChild = _hSprObj;
-        else
-            _hNewFather->p_stLastChild->p_stNextBrother = _hSprObj;
-
-        _hNewFather->p_stLastChild = _hSprObj;
-        _hNewFather->lNumberOfChildren++;
-        HIE_fn_vComputeNewRelativeScaleMatrix(_hSprObj);
-    }
+    HIE_fn_vComputeNewRelativeScaleMatrix(_hSprObj);
 }
 
 void HIE_fn_vRefreshHierarchy(HIE_tdstSuperObject *_hSprObj)

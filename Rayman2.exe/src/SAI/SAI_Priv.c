@@ -33,6 +33,7 @@
 
 #include "SAI/SAI.h"
 #include "ERM/CpaError.h"
+#include "SAI/ErmSai.h"
 #include "MMG/MMG_alloc.h"
 #include "MMG/MMG_pubaccess.h"
 #include "MMG/MMG_module.h"
@@ -76,9 +77,7 @@ SAI_tdxHandleToListEntry __cdecl SAI_fn_hCreateAListEntry(void)
 
     if (hListEntry == NULL)
     {
-
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(8, g_ucSAIModuleId, 0, 4, -1, 0xff, 0xff, (char *)0);
+        M_SAIFatalError(E_uwSAI_CreateAListEntry);
     }
 
     memset(hListEntry, 0, sizeof(SAI_tdstListEntry));
@@ -143,9 +142,7 @@ SAI_tdeFlags __cdecl SAI_fn_eVerifyFlags(SAI_tdeFlags eFlags)
     if ((eFlags & SAI_ePlayerSaveTableValue && eFlags & SAI_ePlayerSaveCurrentValue)
      || (eFlags & SAI_eLevelSaveTableValue  && eFlags & SAI_eLevelSaveCurrentValue))
     {
-
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(8, g_ucSAIModuleId, 0, 5, -1, 0xff, 0xff, (char *)0);
+        M_SAIFatalError(E_uwSAI_SaveTableAndCurrentValue);
     }
 
     if (eFlags & SAI_ePlayerSaveTableValue || eFlags & SAI_ePlayerSaveCurrentValue)
@@ -158,8 +155,7 @@ SAI_tdeFlags __cdecl SAI_fn_eVerifyFlags(SAI_tdeFlags eFlags)
     {
         if (eFlags & (SAI_eInitWhenMapLoaded | SAI_eInitWhenReinitTheMap | SAI_eInitWhenPlayerDead))
         {
-
-            ERM_fn_vUpdateLastError(8, g_ucSAIModuleId, 0, 9, -1, 0xff, 0xff, (char *)0);
+            M_SAIWarningError(E_uwSAI_SaveCurrentAndInitOther);
         }
     }
 
@@ -319,9 +315,7 @@ unsigned char __cdecl SAI_fn_bInsertAnElementInList(
             M_SAIAlloc(hListEntry->uData.stArrayData.p_ucPointer,unsigned char*,ulSizeOfData);
             if (hListEntry->uData.stArrayData.p_ucPointer == NULL)
             {
-
-                ERM_fn_vClearLastError(0);
-                ERM_fn_vUpdateLastError(8, g_ucSAIModuleId, 0, 4, -1, 0xff, 0xff, (char *)0);
+                M_SAIFatalError(E_uwSAI_CreateAListEntry);
             }
             hListEntry->uData.stArrayData.ulArraySize = ulSizeOfData;
         }
@@ -329,9 +323,7 @@ unsigned char __cdecl SAI_fn_bInsertAnElementInList(
             memcpy(hListEntry->uData.stArrayData.p_ucPointer, (char *)p_stData, ulSizeOfData);
         else
         {
-
-            ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(8, g_ucSAIModuleId, 0, 6, -1, 0xff, 0xff, (char *)0);
+            M_SAIFatalError(E_uwSAI_ArrayCantChangeSize);
         }
         break;
      case SAI_eType1:

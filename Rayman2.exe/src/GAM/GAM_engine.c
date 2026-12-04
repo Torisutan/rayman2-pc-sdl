@@ -146,7 +146,7 @@ extern void __cdecl SND_fn_vDesInitSound(void);
 extern void __cdecl fn_vLastDesinitFamilyStructure(void);
 extern void FON_fn_vDesInitFonts(void);
 
-unsigned char FUN_0044f4e0(void);
+unsigned char SNA_PC_fn_ucGetLoadType(void);
 void GAM_pc_fn_vDeleteEngineFixViewport(void);
 void __cdecl GAM_pc_fn_vShutdownInputDevices(void);
 

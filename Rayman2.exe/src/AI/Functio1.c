@@ -2498,13 +2498,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_GetBooleanInArray(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetButtonName(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext;
+    AI_tdstGetSetParam stParam;
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    M_EvalNextParameter(&stParam);
     M_Full_GetSetParam_String(p_stValue,
-                                 AI_M_pfn_pc_szResolveButtonName(stParam.uParam.lValue));
-    return p_stNext;
+                                 AI_M_pfn_pc_szResolveButtonName(M_GetSetParam_lValue(&stParam)));
+    return(p_stTree);
 }
 
 /* 0x0047AAB0 */
@@ -2549,13 +2548,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetLanguageText(
 AI_tdstNodeInterpret *__cdecl fn_p_stTextToInt(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    AI_tdstNodeInterpret *p_stNext;
-    AI_tdstGetSetParam    stParam;
+    AI_tdstGetSetParam stParam;
+    char *pszString;
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    p_stValue->uParam.lValue = atoi(fn_szGetStringFromTextOrStringParam(&stParam));
-    p_stValue->eType         = 6;
-    return p_stNext;
+    M_EvalNextParameter(&stParam);
+    pszString = (char *)fn_szGetStringFromTextOrStringParam(&stParam);
+
+    M_Full_GetSetParam_Integer(p_stValue, atoi(pszString));
+
+    return(p_stTree);
 }
 
 /* 0x0047ABA0 */
@@ -2640,10 +2641,15 @@ AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stIsResolutionAvailable(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetNameResolution(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    AI_M_pfn_pc_GLI_vGetResolutionName(p_stValue->uParam.lValue, AI_pc_szResolutionNameBuf);
+    long lValue;
+
+    M_EvalNextParameter(p_stValue);
+    lValue = M_GetSetParam_lValue(p_stValue);
+
+    AI_M_pfn_pc_GLI_vGetResolutionName(lValue, AI_pc_szResolutionNameBuf);
     M_Full_GetSetParam_String(p_stValue, AI_pc_szResolutionNameBuf);
-    return p_stNext;
+
+    return(p_stTree);
 }
 
 /* 0x0047AD10 */
@@ -2660,10 +2666,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetBrightness(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetNbSlotsAvailable(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    p_stValue->uParam.lValue = AI_M_pfn_fn_lGetNbAvailableSlots();
-    p_stValue->eType = 6;
-    return p_stNext;
+    long lValue;
+
+    M_EvalNextParameter(p_stValue);
+    lValue = M_GetSetParam_lValue(p_stValue);
+
+    M_Full_GetSetParam_Integer(p_stValue, (long)fn_lGetNbAvailableSlots());
+
+    return(p_stTree);
 }
 
 /* 0x0047AD60 */

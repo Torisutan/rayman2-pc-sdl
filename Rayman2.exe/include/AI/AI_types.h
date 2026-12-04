@@ -1330,7 +1330,7 @@ unsigned char __cdecl fn_ucChangeComportIntell(
     AI_tdstIntelligence *p_stIntelligence,
     AI_tdstComport      *p_stComport);
 
-typedef struct AI_tdstBrain_
+typedef struct tdstBrain_
 {
     AI_tdstMind *p_stMind;
     void        *hLastCollidedGoThroughMaterial;

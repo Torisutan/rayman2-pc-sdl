@@ -14,4 +14,6 @@ typedef struct tdstSectInfo_
 
 typedef struct tdstSectInfo_ * MS_tdxHandleToSectInfo;
 
+void __cdecl fn_vSectInfoSetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo,HIE_tdstSuperObject *hCurrentSector);
+
 #endif

@@ -322,7 +322,7 @@ void __cdecl fn_vStandardGameSetCustomBitsSO(struct HIE_tdstSuperObject *hSupObj
 }
 
 /* 0x00413730 */
-char __cdecl fn_bStandardGameIsAPlatform(struct HIE_tdstSuperObject *hSupObj)
+ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(struct HIE_tdstSuperObject *hSupObj)
 {
     return (ACP_tdxBool) (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hSupObj,StandardGame))==C_ucPlatFormType_StandardPlatForm);
 }

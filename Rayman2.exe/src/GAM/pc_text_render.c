@@ -32,7 +32,7 @@ void __cdecl FUN_0044c310(short param_1)
     ACP_tdxHandleOfElement *p_xElem;
     int iCount;
 
-    if (FUN_0044f4e0() != 1)
+    if (SNA_PC_fn_ucGetLoadType() != 1)
     {
         GLI_xCreateMaterial(&g_hTextVisualMaterial);
         a4_xColor[0] = 0.0f;
@@ -48,7 +48,7 @@ void __cdecl FUN_0044c310(short param_1)
 
     GLD_bGetDeviceAttributes((unsigned long)param_1, g_p_stTextDeviceInfo);
 
-    if (FUN_0044f4e0() != 1)
+    if (SNA_PC_fn_ucGetLoadType() != 1)
     {
         GLI_xSetMaterialTexture(g_hTextVisualMaterial, g_hTextTexture);
         g_hTextGameMaterial = GMT_fn_hCreateGameMaterial();

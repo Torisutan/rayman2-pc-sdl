@@ -197,7 +197,7 @@ L_pc_body2:
             p_stObj = (struct tdstEngineObject_ *)p_stNode->hLinkedObject.p_Void;
             hStdGame = p_stObj->h_StandardGame;
             if (hStdGame != 0 && (hStdGame->ulCustomBits & GAM_C_CustBitNoAI) == 0) {
-                hBrain = (MS_tdxHandleToBrain)p_stObj->h_Brain;
+                hBrain = p_stObj->h_Brain;
                 if (hBrain != 0) {
                     p_stMind = hBrain->p_stMind;
                     if (p_stMind != 0) {

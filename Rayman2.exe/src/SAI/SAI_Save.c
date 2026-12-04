@@ -13,11 +13,7 @@ static unsigned char SAI_g_ucBitstreamCount;
 
 extern char *__cdecl FUN_004928c0(void);
 
-#define SAI_M_FatalInvalidSaveMode() \
-    { \
-        ERM_fn_vClearLastError(0); \
-        ERM_fn_vUpdateLastError(8, g_ucSAIModuleId, 0, 7, -1, 0xff, 0xff, (char *)0); \
-    }
+#include "SAI/ErmSai.h"
 
 unsigned char __cdecl SAI_fn_ucSaveAllGameTableValues( SAI_tdstInternalStructure *p_stInternalStructure, char *_p_cFileName, SAI_tdeFlags _eFlags);
 
@@ -74,7 +70,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
         else if( (hListEntry->eFlags & SAI_ePlayerSaveCurrentValue) || (hListEntry->eFlags & SAI_eLevelSaveCurrentValue) )
             fwrite(hListEntry->p_vDataPointer, 1, 1, p_File);
         else
-            SAI_M_FatalInvalidSaveMode();
+            M_SAIFatalError(E_uwSAI_InvalidSaveMode);
         break;
      case SAI_eType16:
         if( (hListEntry->eFlags & SAI_ePlayerSaveTableValue) || (hListEntry->eFlags & SAI_eLevelSaveTableValue) )
@@ -82,7 +78,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
         else if( (hListEntry->eFlags & SAI_ePlayerSaveCurrentValue) || (hListEntry->eFlags & SAI_eLevelSaveCurrentValue) )
             fwrite(hListEntry->p_vDataPointer, 1, 2, p_File);
         else
-            SAI_M_FatalInvalidSaveMode();
+            M_SAIFatalError(E_uwSAI_InvalidSaveMode);
         break;
      case SAI_eType32:
         if( (hListEntry->eFlags & SAI_ePlayerSaveTableValue) || (hListEntry->eFlags & SAI_eLevelSaveTableValue) )
@@ -90,7 +86,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
         else if( (hListEntry->eFlags & SAI_ePlayerSaveCurrentValue) || (hListEntry->eFlags & SAI_eLevelSaveCurrentValue) )
             fwrite(hListEntry->p_vDataPointer, 1, 4, p_File);
         else
-            SAI_M_FatalInvalidSaveMode();
+            M_SAIFatalError(E_uwSAI_InvalidSaveMode);
         break;
      case SAI_eType64:
         if( (hListEntry->eFlags & SAI_ePlayerSaveTableValue) || (hListEntry->eFlags & SAI_eLevelSaveTableValue) )
@@ -98,7 +94,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
         else if( (hListEntry->eFlags & SAI_ePlayerSaveCurrentValue) || (hListEntry->eFlags & SAI_eLevelSaveCurrentValue) )
             fwrite(hListEntry->p_vDataPointer, 1, 8, p_File);
         else
-            SAI_M_FatalInvalidSaveMode();
+            M_SAIFatalError(E_uwSAI_InvalidSaveMode);
         break;
      case SAI_eTypeXX:
         if( (hListEntry->eFlags & SAI_ePlayerSaveTableValue) || (hListEntry->eFlags & SAI_eLevelSaveTableValue) )
@@ -106,7 +102,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
         else if( (hListEntry->eFlags & SAI_ePlayerSaveCurrentValue) || (hListEntry->eFlags & SAI_eLevelSaveCurrentValue) )
             fwrite(hListEntry->p_vDataPointer, hListEntry->uData.stArrayData.ulArraySize, 1, p_File);
         else
-            SAI_M_FatalInvalidSaveMode();
+            M_SAIFatalError(E_uwSAI_InvalidSaveMode);
         break;
      case SAI_eTypePointer:
         if( (hListEntry->eFlags & SAI_ePlayerSaveTableValue) || (hListEntry->eFlags & SAI_eLevelSaveTableValue) )
@@ -131,7 +127,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
             fwrite(&ulValue,  1, 4, p_File);
         }
         else
-            SAI_M_FatalInvalidSaveMode();
+            M_SAIFatalError(E_uwSAI_InvalidSaveMode);
         break;
      case SAI_eType1:
         if( (hListEntry->eFlags & SAI_ePlayerSaveTableValue) || (hListEntry->eFlags & SAI_eLevelSaveTableValue) )
@@ -141,7 +137,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
             fn_vWriteBit(*(unsigned char *)hListEntry->p_vDataPointer,
                          hListEntry->uData.stBooleanData.ucBitPosition, p_File);
         else
-            SAI_M_FatalInvalidSaveMode();
+            M_SAIFatalError(E_uwSAI_InvalidSaveMode);
         break;
      default:
         bReturn = SAI_FALSE;

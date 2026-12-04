@@ -30,10 +30,9 @@ typedef struct Mmg_tdstBlockHeaderWithoutFree {
 #define C_uaCleanKey                        0xAAAAAAAA
 #define C_SizeOfOverflowCheckKey            4
 
+#include "MMG/ErrMmg.h"
 #define Mmg_g_ucModuleId                    MMG_g_ucErmChannelId
-#define E_uwMmgStartOfWarning               0x1d
-#define E_uwMmgPbAlignmentBlock             2
-#define E_uwMmgPbAllocateBlock              0x1f
+#define g_ucMmgModuleId                     Mmg_g_ucModuleId
 
 #define Mmg_M_BigBoundSize(ulSize, ucAlignment) \
     if ((ulSize) & (unsigned long)((ucAlignment) - 1)) { \
@@ -184,15 +183,13 @@ void __cdecl Mmg_fn_vInitSpecificBlock(
     if (p_cBegin != (char *)ulI)
     {
 
-        ERM_fn_vUpdateLastError(E_uwMmgStartOfWarning, Mmg_g_ucModuleId, 0,
-                                E_uwMmgPbAlignmentBlock, -1, 0xff, 0xff, (char *)0);
+        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbAlignmentBlock, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
 
     if (p_cBegin == NULL)
     {
 
-        ERM_fn_vUpdateLastError(E_uwMmgStartOfWarning, Mmg_g_ucModuleId, 0,
-                                E_uwMmgPbAllocateBlock, -1, 0xff, 0xff, (char *)0);
+        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbAllocateBlock, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
     else
     {
@@ -343,11 +340,11 @@ void *__cdecl fn_p_vDynAlloc(uint32_t ulSize, unsigned char ucChannel)
     }
 
     if (pAlloc != pAligned) {
-        ERM_fn_vUpdateLastError(0x1d, MMG_g_ucErrorContext, 0, 3, -1, 0xff, 0xff, 0);
+        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbDynAllacationAlignment, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
 
     if (pAlloc == NULL) {
-        ERM_fn_vUpdateLastError(0x1d, MMG_g_ucErrorContext, 0, 0x20, -1, 0xff, 0xff, 0);
+        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbDynAllacateMemory, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
         Mmg_MLeaveCriticalSection();
         return NULL;
     }
@@ -506,7 +503,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
                 }
                 else{
 
-                        ERM_fn_vUpdateLastError(0x1d, MMG_g_ucErmChannelId, 0, 0x23, -1, 0xff, 0xff, (char *)0);
+                        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbBLockFull, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
                         Mmg_MLeaveCriticalSection();
                         return (NULL);
                 }
@@ -522,7 +519,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
                 ulI = p_stMyBlockInfo->p_cEndBlock-p_stMyBlockInfo->p_cMaxMem;
                 if (ulSize > ulI) {
 
-                        ERM_fn_vUpdateLastError(0x1d, MMG_g_ucErmChannelId, 0, 0x23, -1, 0xff, 0xff, (char *)0);
+                        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbBLockFull, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
                         Mmg_MLeaveCriticalSection();
                         return (NULL);
                 }
@@ -531,7 +528,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
                         (ulI >= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)) &&
                         (!Mmg_fn_b_cIsItEqualToOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1)) ) {
 
-                        ERM_fn_vUpdateLastError(0x1d, MMG_g_ucErmChannelId, 0, 0x1b, -1, 0xff, 0xff, (char *)0);
+                        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbOverFlowBeforeOnTheRemainTag, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
                 }
 
                 if (p_stInfoHeaderBolck->ucMode & C_FillTheBlockWithCleanKeyFlag){
@@ -550,7 +547,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
                         if (ulI != ulSize) {
 
-                                ERM_fn_vUpdateLastError(0x1d, MMG_g_ucErmChannelId, 0, 0x1a, -1, 0xff, 0xff, (char *)0);
+                                Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbAlignmentAllocationRequested, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
                         }
                 }
 
@@ -577,7 +574,7 @@ void __cdecl fn_vStaFree (void *p_vMemBlock, uint32_t ulChannel){
 
         if (p_stMyBlockInfo->p_cFirstFree == C_FirstFreeValueForBlockWithoutFree){
 
-                ERM_fn_vUpdateLastError(0x1d, MMG_g_ucErmChannelId, 0, 0x1c, -1, 0xff, 0xff, (char *)0);
+                Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
         }
 
         Mmg_MEnterCriticalSection();
@@ -640,7 +637,7 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
 
         /* 0x442B84 */
         if (p_stMyBlockInfo->p_cFirstFree == C_FirstFreeValueForBlockWithoutFree){
-            ERM_fn_vUpdateLastError(0x1d, Mmg_g_ucModuleId, 0, 0x1c, -1, 0xff, 0xff, (char *)0);
+            Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
         }
 
         Mmg_MEnterCriticalSection();

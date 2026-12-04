@@ -66,7 +66,7 @@ extern void __cdecl fn_vSetHitPointsMaxToInitValue(void *p_stObject);
 extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
 extern void __cdecl ANI_fn_vFreeze(HIE_tdstSuperObject *hSuperObjPerso);
 extern void __cdecl ANI_fn_vUnFreeze(HIE_tdstSuperObject *hSuperObjPerso);
-extern char __cdecl fn_bStandardGameIsAPlatform(void *hSupObj);
+extern ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(HIE_tdstSuperObject *hSupObj);
 extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSetHitPoints( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject);
@@ -499,11 +499,7 @@ extern void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter
 /* 0x00412740 */
 extern void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 #define AI_M_pfn_fn_vInsertObjectInSectorList  fn_vInsertObjectInSectorList
-/* 0x0042DB20 */
-extern void __cdecl fn_vSectInfoSetCurrentSector(void *h_SectInfo, void *hCurrentSector);
-#define AI_M_pfn_fn_vSectInfoSetCurrentSector  ((void (__cdecl *)(void *, void *))&fn_vSectInfoSetCurrentSector)
 
-#define AI_M_pfn_fn_h_SectInfoGetCurrentSector ((void *(__cdecl *)(void *))&fn_h_SectInfoGetCurrentSector)
 #define AI_M_pfn_GLI_vGet3DVertexFromScreenPos GLI_vGet3DVertexFromScreenPos
 
 #define AI_M_pfn_HIE_SO_SwitchSuperImposedTab  ((void (__cdecl *)(long))HIE_fn_SO_SwitchSuperImposedTab)
@@ -635,8 +631,6 @@ extern float MEC_g_xWalkCoeff;   /* 0x004B72C8 */
 #define AI_M_pfn_MEC_vForcePlatformLink MEC_fn_vForcePlatformLink
 
 AI_tdstNodeInterpret *__cdecl fn_p_PlatformLink( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
-
-#define AI_M_pfn_fn_bStandardGameIsAPlatform ((char (__cdecl *)(void *))fn_bStandardGameIsAPlatform)
 
 extern float MEC_g_xClimbSpeedLimit;   /* 0x004A10D4 */
 #define AI_MEC_xClimbSpeedLimit  MEC_g_xClimbSpeedLimit
@@ -1799,13 +1793,19 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameProcedure(
         AI_M_pfn_fn_vSetProcedureActionReturn(3);
         break;
     case 0x64:
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        {
+            long lSrcSlotId, lDstSlotId;
+            M_EvalNextParameter(&stParam);
+            lDstSlotId = M_GetSetParam_lValue(&stParam);
+
+            M_EvalNextParameter(&stParam);
+            lSrcSlotId = M_GetSetParam_lValue(&stParam);
+        }
         break;
     default:
         break;
     }
-    return p_stTree;
+    return(p_stTree);
 }
 
 /* 0x00468B10 */
@@ -2213,19 +2213,20 @@ AI_tdstNodeInterpret *__cdecl fn_p_stChangeComportIntelligenceProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
     AI_tdstGetSetParam    stParam;
-    void                 *p_stAimed, *p_stComport;
+    HIE_tdstSuperObject  *p_stAimedObject;
     AI_tdstMind          *p_stMind;
     char                  bTest;
-    AI_tdstNodeInterpret *p_stNext;
 
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    p_stAimed = AI_M_pfn_fn_h_StandardGameGetSuperObject(stParam.uParam.p_stEngObjValue->h_StandardGame);
-    p_stMind  = AI_M_p_stMindRaw(p_stAimed);
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    p_stComport = stParam.uParam.p_stEngObjValue;
-    bTest = (char)((p_stAimed != (void *)p_SuperObjPerso) || (p_stMind->bDoingIntel == 0));
-    AI_v_InternalChangeComportProcedure(AI_M_p_stGetIntelligence(p_stMind), p_stComport, bTest);
-    return p_stNext;
+    M_EvalNextParameter(&stParam);
+    p_stAimedObject = M_GetSetParam_p_stSupObjValue(&stParam);
+    p_stMind = AI_M_p_stMindRaw(p_stAimedObject);
+
+    M_EvalNextParameter(&stParam);
+
+    bTest = (char)((p_stAimedObject != p_SuperObjPerso) || !AI_M_bGetDoingIntel(p_stMind));
+    AI_v_InternalChangeComportProcedure(AI_M_p_stGetIntelligence(p_stMind), M_GetSetParam_pComport(&stParam), bTest);
+
+    return(p_stTree);
 }
 
 /* 0x00469600 */
@@ -2249,19 +2250,20 @@ AI_tdstNodeInterpret *__cdecl fn_p_stChangeComportReflexProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
     AI_tdstGetSetParam    stParam;
-    void                 *p_stAimed, *p_stComport;
+    HIE_tdstSuperObject  *p_stAimedObject;
     AI_tdstMind          *p_stMind;
     char                  bTest;
-    AI_tdstNodeInterpret *p_stNext;
 
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    p_stAimed = AI_M_pfn_fn_h_StandardGameGetSuperObject(stParam.uParam.p_stEngObjValue->h_StandardGame);
-    p_stMind  = AI_M_p_stMindRaw(p_stAimed);
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    p_stComport = stParam.uParam.p_stEngObjValue;
-    bTest = (char)((p_stAimed != (void *)p_SuperObjPerso) || (p_stMind->bDoingIntel != 0));
-    AI_v_InternalChangeComportProcedure(AI_M_p_stGetReflex(p_stMind), p_stComport, bTest);
-    return p_stNext;
+    M_EvalNextParameter(&stParam);
+    p_stAimedObject = M_GetSetParam_p_stSupObjValue(&stParam);
+    p_stMind = AI_M_p_stMindRaw(p_stAimedObject);
+
+    M_EvalNextParameter(&stParam);
+
+    bTest = (char)((p_stAimedObject != p_SuperObjPerso) || AI_M_bGetDoingIntel(p_stMind));
+    AI_v_InternalChangeComportProcedure(AI_M_p_stGetReflex(p_stMind), M_GetSetParam_pComport(&stParam), bTest);
+
+    return(p_stTree);
 }
 
 /* 0x004696C0 */
@@ -5812,16 +5814,26 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSelectDriver(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
     AI_tdstGetSetParam stParam;
+    long               lDriver;
 
-    return fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    M_EvalNextParameter(&stParam);
+    lDriver = M_GetSetParam_lValue(&stParam);
+
+    return(p_stTree);
 }
+/* 0x0046FE00 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSelectResolution(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    GLI_fn_lRequestNewDisplayMode(stParam.uParam.lValue);
-    return p_stNext;
+    AI_tdstGetSetParam stParam;
+    long               lResolution;
+
+    M_EvalNextParameter(&stParam);
+    lResolution = M_GetSetParam_lValue(&stParam);
+
+    GLI_fn_lRequestNewDisplayMode(lResolution);
+
+    return(p_stTree);
 }
 
 /* 0x0046FE40 */
@@ -5870,9 +5882,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSetaturationAndBackgroundDistance(
     if (hMSSound != NULL)
     {
         AI_tdstGetSetParam stParam;
-        p_stNext = fn_p_stEvalTree(p_SuperObjEval, p_stNext, &stParam);
+
+        M_EvalOneParameter(p_SuperObjEval, p_stNext, p_stNext, &stParam);
         AI_M_pfn_MSSoundSetSaturationDistance(hMSSound, M_GetSetParam_lValue(&stParam) << 16);
-        p_stNext = fn_p_stEvalTree(p_SuperObjEval, p_stNext, &stParam);
+        M_EvalOneParameter(p_SuperObjEval, p_stNext, p_stNext, &stParam);
         AI_M_pfn_MSSoundSetBackGroundDistance(hMSSound, M_GetSetParam_lValue(&stParam) << 16);
     }
     return p_stNext;
@@ -6090,25 +6103,27 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4RestoreNomDuSlot(
 {
     long                  procId = M_eProcedureIdInterpret(p_stTree-1);
     AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext;
+    long                  lSlotId;
     char                 *pHead;
     char                 *pSrc;
     char                 *pDst;
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    M_EvalNextParameter(&stParam);
+    lSlotId = M_GetSetParam_lValue(&stParam);
 
     if (procId == 0x1b0)
     {
-        if (stParam.uParam.lValue == 0)
+        if (lSlotId == 0)
         {
             GAM_pc_fn_lEnsureDefaultSaveSlot();
         }
+
         pHead = *(char **)&GAM_gs_pSaveSlotHead;
         pSrc = pHead + 0x13;
         pDst = pHead + 8;
         strcpy(pDst, pSrc);
     }
-    return p_stNext;
+    return(p_stTree);
 }
 
 /* 0x004704C0 */
@@ -6154,17 +6169,18 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4FormateTexte(
 {
     unsigned long         procId = (unsigned long)M_eProcedureIdInterpret(p_stTree-1);
     AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext;
     char                 *pszStringFormat;
     char                 *pszStringSource;
     char                 *pszStringDestination;
 
-    p_stNext             = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    pszStringFormat      = fn_szGetStringFromTextOrStringParam(&stParam);
-    p_stNext             = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    pszStringSource      = fn_szGetStringFromTextOrStringParam(&stParam);
-    p_stNext             = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    pszStringDestination = fn_szGetStringFromTextOrStringParam(&stParam);
+    M_EvalNextParameter(&stParam);
+    pszStringFormat = (char *)fn_szGetStringFromTextOrStringParam(&stParam);
+
+    M_EvalNextParameter(&stParam);
+    pszStringSource = (char *)fn_szGetStringFromTextOrStringParam(&stParam);
+
+    M_EvalNextParameter(&stParam);
+    pszStringDestination = (char *)fn_szGetStringFromTextOrStringParam(&stParam);
 
     if (procId == 0x1ae)
     {
@@ -6173,7 +6189,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4FormateTexte(
         strcat(szTmpString, pszStringSource);
         strcpy(pszStringDestination, szTmpString);
     }
-    return p_stNext;
+    return(p_stTree);
 }
 
 /* 0x00470660 */
@@ -6495,12 +6511,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCapabilityProcedure(
 AI_tdstNodeInterpret *__cdecl fn_p_stReinitGraphProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
+    WP_tdHandleOfGraph    hGraph;
     AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext;
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    AI_M_pfn_WPG_fn_vReinitGraph((void *)stParam.uParam.lValue);
-    return p_stNext;
+    M_EvalNextParameter(&stParam);
+    hGraph = M_GetSetParam_GraphValue(&stParam);
+
+    WPG_fn_vReinitGraph(hGraph);
+    return(p_stTree);
 }
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSetScrollSpeed(
@@ -6646,11 +6664,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSPOSuperimpoed(
 	case 0x19b:
 		AI_M_pfn_HIE_SO_vClearSuperimposedFlag(hNewSuperObjPerso);
 
-		AI_M_pfn_fn_vSectInfoSetCurrentSector(
+		fn_vSectInfoSetCurrentSector(
 			M_GetMSHandle(hNewSuperObjPerso,SectInfo),
-			AI_M_pfn_fn_h_SectInfoGetCurrentSector(M_GetMSHandle(AI_SPO_g_p_stMainActor,SectInfo))
+			fn_h_SectInfoGetCurrentSector(M_GetMSHandle(AI_SPO_g_p_stMainActor,SectInfo))
 		);
-		AI_M_pfn_fn_vInsertObjectInSectorList(AI_M_pfn_fn_h_SectInfoGetCurrentSector(M_GetMSHandle(hNewSuperObjPerso,SectInfo)),hNewSuperObjPerso);
+		AI_M_pfn_fn_vInsertObjectInSectorList(fn_h_SectInfoGetCurrentSector(M_GetMSHandle(hNewSuperObjPerso,SectInfo)),hNewSuperObjPerso);
 		return p_stTree;
 		break;
 
@@ -6955,21 +6973,25 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFixePositionFade(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
     AI_tdstGetSetParam        stParam;
-    AI_tdstNodeInterpret     *p_stNext;
     HIE_tdstSuperObject      *hSpo;
     POS_tdstCompletePosition *p_stLocal;
     MTH3D_tdstVector          stVertex;
     long                      lX, lY, lZ;
     float                     fScale;
 
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    hSpo      = (HIE_tdstSuperObject *)stParam.uParam.p_stEngObjValue;
+    M_EvalNextParameter(&stParam);
+    hSpo      = (HIE_tdstSuperObject *)M_GetSetParam_p_stEngineObjValue(&stParam);
     AI_M_pfn_HIE_SO_vSetSuperimposedFlag(hSpo);
     AI_M_pfn_fn_vRemoveObjectInSectorList(hSpo);
     p_stLocal = (POS_tdstCompletePosition *)hSpo->hLocalMatrix;
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam); lX = stParam.uParam.lValue;
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam); lY = stParam.uParam.lValue;
-    p_stNext  = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam); lZ = stParam.uParam.lValue;
+
+    M_EvalNextParameter(&stParam);
+    lX = M_GetSetParam_lValue(&stParam);
+    M_EvalNextParameter(&stParam);
+    lY = M_GetSetParam_lValue(&stParam);
+    M_EvalNextParameter(&stParam);
+    lZ = M_GetSetParam_lValue(&stParam);
+
     AI_M_pfn_GLI_vGet3DVertexFromScreenPos(AI_SPO_pFixViewportAttr, &stVertex,
         (float)lX * AI_SPO_x0_01, (float)lY * AI_SPO_x0_01, (float)lZ * AI_SPO_x0_001);
     POS_fn_vSetTranslationVector(p_stLocal, &stVertex);
@@ -6977,7 +6999,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFixePositionFade(
     fScale = (float)AI_SPO_dwScreenWidth * AI_SPO_x0_001565;
     p_stLocal->stTransformMatrix.stCol_0.xX = fScale;
     p_stLocal->stTransformMatrix.stCol_2.xZ = fScale;
-    return p_stNext;
+    return(p_stTree);
 }
 
 int fni_CompareIntegerLess(const void *_pv_Elem1, const void *_pv_Elem2)
@@ -7355,11 +7377,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stBaseFrequenceForMenu(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
     AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext;
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    AI_M_pfn_GLI_vSetSinEffetBase(stParam.uParam.xValue);
-    return p_stNext;
+    M_EvalNextParameter(&stParam);
+    AI_M_pfn_GLI_vSetSinEffetBase(M_GetSetParam_xValue(&stParam));
+    return(p_stTree);
 }
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSaveSinusEffectContext(
@@ -8043,37 +8064,35 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSkipLoop(AI_tdstNodeInterpret *p_stTreeInit
 AI_tdstNodeInterpret *__cdecl fn_p_stLoopKeyWord(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    AI_tdstNodeInterpret *p_stTreeInit = (AI_tdstNodeInterpret *)((char *)p_stTree - 8);
+    AI_tdstNodeInterpret *p_stTreeInit = p_stTree - 1;
     AI_tdstGetSetParam    stValue;
-    AI_tdstNodeInterpret *p_stNext;
-    long                  lNum;
-    long                  lValue;
 
     AI_g_a_p_stLoopInit[AI_g_iNumLoop] = p_stTreeInit;
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue);
-    lNum = AI_g_iNumLoop;
-    AI_g_a_lLoopCpt[AI_g_iNumLoop] = stValue.uParam.lValue;
-    lValue = stValue.uParam.lValue;
-    if (lValue == 0)
+
+    M_EvalNextParameter(&stValue);
+    AI_g_a_lLoopCpt[AI_g_iNumLoop] = M_GetSetParam_lValue(&stValue);
+    if (AI_g_a_lLoopCpt[AI_g_iNumLoop] == 0)
         return fn_p_stSkipLoop(p_stTreeInit);
-    AI_g_a_p_stLoopTree[lNum] = p_stNext;
-    AI_g_iNumLoop = lNum + 1;
-    return p_stNext;
+
+    AI_g_a_p_stLoopTree[AI_g_iNumLoop] = p_stTree;
+    AI_g_iNumLoop++;
+    return p_stTree;
 }
 
 /* 0x00472F00 */
 AI_tdstNodeInterpret *__cdecl fn_p_stEndLoopKeyWord(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    long lNum = AI_g_iNumLoop;
     (void)p_SuperObjPerso;
 
-    if (lNum != 0)
-    {
-        if (--AI_g_a_lLoopCpt[lNum - 1] > 0)
-            return AI_g_a_p_stLoopTree[lNum - 1];
-        AI_g_iNumLoop = lNum - 1;
-    }
+    if (AI_g_iNumLoop == 0)
+        return p_stTree;
+
+    AI_g_a_lLoopCpt[AI_g_iNumLoop - 1]--;
+    if (AI_g_a_lLoopCpt[AI_g_iNumLoop - 1] > 0)
+        return AI_g_a_p_stLoopTree[AI_g_iNumLoop - 1];
+
+    AI_g_iNumLoop--;
     return p_stTree;
 }
 
@@ -8106,7 +8125,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAGOProcedure(
 {
     unsigned long         procId = (unsigned long)M_eProcedureIdInterpret(p_stTree-1);
     AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = p_stTree;
     unsigned long         ulEffectType;
     MTH3D_tdstVector      stVec1, stVec2;
     void                 *hVisualMaterial;
@@ -8115,25 +8133,24 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAGOProcedure(
     if (procId != 0x1f7)
         return p_stTree;
 
-    p_stNext     = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    ulEffectType = stParam.uParam.ulValue;
+    M_EvalNextParameter(&stParam);
+    ulEffectType = M_GetSetParam_ulValue(&stParam);
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    stVec1   = *(MTH3D_tdstVector *)stParam.uParam.a_xVectorValue;
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    stVec2   = *(MTH3D_tdstVector *)stParam.uParam.a_xVectorValue;
+    M_EvalNextParameter(&stParam);
+    stVec1 = M_GetSetParam_stVertexValue(&stParam);
+    M_EvalNextParameter(&stParam);
+    stVec2 = M_GetSetParam_stVertexValue(&stParam);
 
-    p_stNext        = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    /* 0x472FA0 */
+    M_EvalNextParameter(&stParam);
     hVisualMaterial = NULL;
-    if (stParam.uParam.p_stEngObjValue != NULL)
-        hVisualMaterial = (void *)AI_M_pfn_fn_p_stDynamGetDynamics(stParam.uParam.p_stEngObjValue);
+    if (M_GetSetParam_p_stEngineObjValue(&stParam) != NULL)
+        hVisualMaterial = (void *)AI_M_pfn_fn_p_stDynamGetDynamics(M_GetSetParam_p_stEngineObjValue(&stParam));
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-    xValue   = M_ReturnParam_xValue(&stParam);
+    M_EvalNextParameter(&stParam);
+    xValue = M_ReturnParam_xValue(&stParam);
 
     AI_M_pfn_AGO_vAddParticle(ulEffectType, &stVec1, &stVec2, hVisualMaterial, xValue);
-    return p_stNext;
+    return(p_stTree);
 }
 
 /* 0x004730A0 */
@@ -8325,7 +8342,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMorphing(
     return p_stNode;
 }
 
-/* 0x00497260 */
+#include "IPO/IPOHandl.h"
+#include "IPO/IPOProto.h"
+#include "PO/POProto.h"
 void __cdecl AI_pc_fn_vLightWalkNode(unsigned char *p_ucNode)
 {
     void          *hIPO;
@@ -8344,8 +8363,8 @@ void __cdecl AI_pc_fn_vLightWalkNode(unsigned char *p_ucNode)
     if ((((HIE_tdstSuperObject *)p_ucNode)->ulTypeOfLinkedObject & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror)) != 0)
     {
         hIPO = ((HIE_tdstSuperObject *)p_ucNode)->hLinkedObject.p_Void;
-        hPO = GMT_fn_hGetVisualMaterial((GMT_tdxHandleToGameMaterial)hIPO);
-        hVisualSet = fn_h_SectInfoGetCurrentSector(hPO);
+        hPO = IPO_fn_hGetPhysicalObject((IPO_tdxHandleToInstanciatedPhysicalObject)hIPO);
+        hVisualSet = PO_fn_hGetVisualSet(hPO);
         sCount = (short)GLI_lGetVisualSetNumbertOfLOD(hVisualSet);
         hRLI = (void *)GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)hIPO);
         if (hRLI == NULL)

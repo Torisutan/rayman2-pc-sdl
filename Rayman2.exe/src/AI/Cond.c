@@ -1784,7 +1784,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsOfFamilyOrModel(
     case eCond_IsOfModel:
     {
         MS_tdxHandleToBrain h_Brain;
-        h_Brain = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_Brain;
+        h_Brain = M_GetMSHandle(hNewSuperObjPerso,Brain);
         *p_lValue = (long)((h_Brain != (MS_tdxHandleToBrain)0) && ((long)fn_p_stBrainGetMind(h_Brain)->p_stAIModel == lRef));
         return p_stTree;
     }

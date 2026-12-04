@@ -5,4 +5,10 @@
 
 #define E_uwAIFatalInvalidAccessToField ((unsigned short)0x22)
 
+#define E_uwAIFatalNotAFatalError ((unsigned short)0x01)
+
+#define E_uwAIStartOfWarning ((unsigned short)0x42)
+
+#define E_uwAIWarningEngineGoto ((unsigned short)0x4d)
+
 #endif

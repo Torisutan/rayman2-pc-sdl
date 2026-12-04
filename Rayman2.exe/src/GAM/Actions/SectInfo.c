@@ -23,7 +23,7 @@ HIE_tdstSuperObject *SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *_hFat
 HIE_tdstSuperObject *HIE_fn_hGetChildNumber(HIE_tdstSuperObject *_hParent, long _lNumber);
 void *fn_p_stMSLightGetLight(void *h_MSLight);
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
-unsigned char FUN_0044f4e0(void);                                                  /* 0x5116EC */
+unsigned char SNA_PC_fn_ucGetLoadType(void);                                                  /* 0x5116EC */
 
 void __cdecl SECT_fn_vSetCharacterPointerInCharacterList(void *_hCharacterElement, void *_hCharacter)
 {
@@ -68,7 +68,7 @@ static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3
 
 void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
-void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void);
+MS_tdxHandleToSectInfo __cdecl fn_h_SectInfoRealAlloc(void);
 #include "GAM/ZeMem.h"
 extern unsigned long GAM_pc_g_ulNbFixObject;
 extern unsigned long GAM_pc_g_a_ulFixObject[21];
@@ -78,11 +78,9 @@ void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
 void __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);
 void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 
-void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo);
-
 unsigned long __cdecl fn_ulSectInfoSizeOf(void)
 {
-    return 0x14;
+	return(sizeof(struct tdstSectInfo_));
 }
 
 void __cdecl fn_vSectInfoAlloc(struct tdstEngineObject_ *p_stObject)
@@ -93,20 +91,19 @@ void __cdecl fn_vSectInfoAlloc(struct tdstEngineObject_ *p_stObject)
 	if (p_stObject->h_SectInfo!=NULL)
 		M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
-	p_stObject->h_SectInfo = GAM_pc_fn_p_stAllocLinkedHolder();
+	p_stObject->h_SectInfo = fn_h_SectInfoRealAlloc();
 }
 #include "GAM/GAM_globals.h"
-extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
+extern SECT_tdxHandleOfElementLstCharacter __cdecl SECT_fn_hCreateElementLstCharacter(void);
 
-void *__cdecl GAM_pc_fn_p_stAllocLinkedHolder(void)
+/* 0x00412330 */
+MS_tdxHandleToSectInfo __cdecl fn_h_SectInfoRealAlloc(void)
 {
-    unsigned long *pulHolder;
-    void *pElement;
+	MS_tdxHandleToSectInfo h_SectInfo;
 
-    pulHolder = (unsigned long *)M_p_GameMallocInHLM((unsigned int)fn_ulSectInfoSizeOf());
-    pElement = SECT_fn_hCreateElementLstDNMLights();
-    pulHolder[1] = (unsigned long)pElement;
-    return pulHolder;
+	h_SectInfo = (MS_tdxHandleToSectInfo)M_p_GameMallocInHLM(fn_ulSectInfoSizeOf());
+	h_SectInfo->hNodeInSector = SECT_fn_hCreateElementLstCharacter();
+	return(h_SectInfo);
 }
 
 void __cdecl fn_vSectInfoFree(struct tdstEngineObject_ *p_stObject)
@@ -143,9 +140,9 @@ void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 		M_GameFatalError(E_uwGameMiniStructNull);
 
 	/* 0x00412473 */
-	if ((fn_bIsInFix(p_stObject) == 0 && FUN_0044f4e0() == 2) ||
-	    (fn_bIsInFix(p_stObject) != 0 && FUN_0044f4e0() == 4) ||
-	    (FUN_0044f4e0() == 1 || FUN_0044f4e0() == 0))
+	if ((fn_bIsInFix(p_stObject) == 0 && SNA_PC_fn_ucGetLoadType() == 2) ||
+	    (fn_bIsInFix(p_stObject) != 0 && SNA_PC_fn_ucGetLoadType() == 4) ||
+	    (SNA_PC_fn_ucGetLoadType() == 1 || SNA_PC_fn_ucGetLoadType() == 0))
 	{
 
 		switch(eObjectInit)
@@ -220,10 +217,10 @@ void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter,
 
     /* 0x00412670 */
     if ((fn_bIsInFix((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter)) != 0
-            || FUN_0044f4e0() != 2)
+            || SNA_PC_fn_ucGetLoadType() != 2)
         && (fn_bIsInFix((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter)) == 0
-            || FUN_0044f4e0() != 4)
-        && (FUN_0044f4e0() != 1 && FUN_0044f4e0() != 0))
+            || SNA_PC_fn_ucGetLoadType() != 4)
+        && (SNA_PC_fn_ucGetLoadType() != 1 && SNA_PC_fn_ucGetLoadType() != 0))
         return;
 
     hSectInfo = M_GetMSHandle(hCharacter,SectInfo);
@@ -398,12 +395,12 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 }
 
 /* 0x00419B90 */
-void *__cdecl fn_h_SectInfoGetCurrentSector(void *h_SectInfo)
+HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo)
 {
-    return *(void **)h_SectInfo;
+	return(h_SectInfo->hCurrentSector);
 }
 
-void __cdecl fn_vSectInfoSetCurrentSector(void *h_SectInfo, void *hCurrentSector)
+void __cdecl fn_vSectInfoSetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo,HIE_tdstSuperObject *hCurrentSector)
 {
-    *(void **)h_SectInfo = hCurrentSector;
+	h_SectInfo->hCurrentSector = hCurrentSector;
 }

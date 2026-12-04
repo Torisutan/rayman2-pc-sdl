@@ -8,4 +8,6 @@ typedef struct AI_tdstAIModel_
     AI_tdstDsgVar   *p_stDsgVar;
 } AI_tdstAIModel;
 
+#define AI_M_bGetDoingIntel(p_stMind)                   ((p_stMind)->bDoingIntel)
+
 #endif

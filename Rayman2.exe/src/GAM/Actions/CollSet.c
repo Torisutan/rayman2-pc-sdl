@@ -38,9 +38,9 @@ extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 extern void fn_vCorrectActivationList(ZDX_tdxHandleToCsaList hActivationList, long lNumberOfState);
 
 /* 0x00417450 */
-int __cdecl fn_ulCollSetSizeOf(void)
+unsigned long __cdecl fn_ulCollSetSizeOf(void)
 {
-    return 0x68;
+ return(sizeof(struct tdstCollSet_));
 }
 
 /* 0x00417460 */
@@ -160,7 +160,7 @@ void __cdecl fn_vCollSetDesinit(struct tdstEngineObject_ *p_stObject, enum tdeOb
         break;
     }
 }
-int __cdecl fn_ulCollSetSizeOf(void);
+unsigned long __cdecl fn_ulCollSetSizeOf(void);
 
 void __cdecl fn_vCollSetCopyClone(struct tdstEngineObject_ * _p_stObjectDest,
                                       struct tdstEngineObject_ * _p_stObjectSrc)

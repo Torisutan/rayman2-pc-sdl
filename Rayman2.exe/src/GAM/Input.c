@@ -14,13 +14,11 @@ void __cdecl fnInvertPad(void)
 
 void __cdecl fnRandomPad(void)
 {
-    int    iRand2;
-    double xFactor;
+    double Test;
 
-    iRand2  = rand() << 1;
-    xFactor = (double)iRand2 * (double)AI_pc_C_xPadScale;
-    AI_PAD_lCurXValue = (long)((double)AI_PAD_lCurXValue * xFactor);
-    AI_PAD_lCurYValue = (long)((double)AI_PAD_lCurYValue * xFactor);
+    Test = (double)(rand() << 1) * (double)AI_pc_C_xPadScale;
+    AI_PAD_lCurXValue *= Test;
+    AI_PAD_lCurYValue *= Test;
 }
 #include "IPT/IPT.h"
 #include "GAM/GAM_types.h"

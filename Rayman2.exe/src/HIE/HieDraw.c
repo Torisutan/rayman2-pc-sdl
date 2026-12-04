@@ -15,6 +15,7 @@
 #include "MMG/MMG_alloc.h"
 #include "MMG/MMG_pubaccess.h"
 #include "ERM/CpaError.h"
+#include "GEO/ErrGEO.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
 #include "GLI/GLI_BigGlobals.h"
@@ -251,18 +252,18 @@ ISI_tdstColor *ISI_pc_fn_d_stCreateVertexColorsOfLOD(ACP_tdxHandleToRadiosity hR
         }
         if (GEO_g_bDynamicAllocation == 2) {
 dynamic_alloc:
-            ERM_fn_vClearLastError(0);
+            Erm_M_ClearLastError(C_ucErmDefaultChannel);
             if (GEO_g_bDynamicAllocation == 1) {
-                ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 8, -1, 0xff, 0xff, NULL);
-                ERM_fn_vClearLastError(0);
+                Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEODebugDynamicAllocation, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+                Erm_M_ClearLastError(C_ucErmDefaultChannel);
                 GEO_g_bDynamicAllocation = 2;
             }
             Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
             pulResult = (unsigned long *)fn_p_vGenAlloc(ulBytes, 0);
 check_null:
             if (pulResult == NULL) {
-                ERM_fn_vClearLastError(0);
-                ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 1, -1, 0xff, 0xff, NULL);
+                Erm_M_ClearLastError(C_ucErmDefaultChannel);
+                Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEONotEnoughtMemory, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
             }
         } else {
             if (GEO_g_bDynamicAllocation != 1) goto check_null;
@@ -309,10 +310,10 @@ ACP_tdxHandleToRadiosity ISI_pc_fn_hCreateRLI(ACP_tdxIndex xNbLOD)
     }
     if (GEO_g_bDynamicAllocation == 2) {
 fallback_header:
-        ERM_fn_vClearLastError(0);
+        Erm_M_ClearLastError(C_ucErmDefaultChannel);
         if (GEO_g_bDynamicAllocation == 1) {
-            ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 8, -1, 0xff, 0xff, NULL);
-            ERM_fn_vClearLastError(0);
+            Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEODebugDynamicAllocation, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+            Erm_M_ClearLastError(C_ucErmDefaultChannel);
             GEO_g_bDynamicAllocation = 2;
         }
         Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
@@ -322,8 +323,8 @@ fallback_header:
         goto fallback_header;
     }
     if (psTable == NULL) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 1, -1, 0xff, 0xff, NULL);
+        Erm_M_ClearLastError(C_ucErmDefaultChannel);
+        Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEONotEnoughtMemory, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
 
 fill_header:
@@ -342,10 +343,10 @@ fill_header:
     }
     if (GEO_g_bDynamicAllocation == 2) {
 fallback_entries:
-        ERM_fn_vClearLastError(0);
+        Erm_M_ClearLastError(C_ucErmDefaultChannel);
         if (GEO_g_bDynamicAllocation == 1) {
-            ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 8, -1, 0xff, 0xff, NULL);
-            ERM_fn_vClearLastError(0);
+            Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEODebugDynamicAllocation, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+            Erm_M_ClearLastError(C_ucErmDefaultChannel);
             GEO_g_bDynamicAllocation = 2;
         }
         Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
@@ -355,8 +356,8 @@ fallback_entries:
         goto fallback_entries;
     }
     if (((ISI_tdstRLI *)psTable)->d_stLODRLI == NULL) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 1, -1, 0xff, 0xff, NULL);
+        Erm_M_ClearLastError(C_ucErmDefaultChannel);
+        Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEONotEnoughtMemory, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
 
 zero_entries:
@@ -407,8 +408,8 @@ void ISI_pc_fn_vDeleteRLI(ACP_tdxHandleToRadiosity hRLI)
                 }
                 fn_vGenFree(pEntry, 0);
                 if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0) != 0) {
-                    ERM_fn_vClearLastError(0);
-                    ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
+                    Erm_M_ClearLastError(C_ucErmDefaultChannel);
+                    Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEOCanNotFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
                 }
                 ((ISI_tdstLODRLI *)((char *)hRLI->d_stLODRLI + lOffset))->d_stVertexColor = NULL;
             }
@@ -427,8 +428,8 @@ void ISI_pc_fn_vDeleteRLI(ACP_tdxHandleToRadiosity hRLI)
     }
     fn_vGenFree(hRLI->d_stLODRLI, 0);
     if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0) != 0) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
+        Erm_M_ClearLastError(C_ucErmDefaultChannel);
+        Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEOCanNotFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
     hRLI->d_stLODRLI = NULL;
 
@@ -443,8 +444,8 @@ void ISI_pc_fn_vDeleteRLI(ACP_tdxHandleToRadiosity hRLI)
     }
     fn_vGenFree(hRLI, 0);
     if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0) != 0) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
+        Erm_M_ClearLastError(C_ucErmDefaultChannel);
+        Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEOCanNotFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
 }
 
@@ -558,10 +559,10 @@ ACP_tdxHandleToRadiosity ISI_hComputeBlendRLI(ACP_tdxHandleToRadiosity psSrcA, A
         }
         if (GEO_g_bDynamicAllocation == 2) {
 fallback_blend:
-            ERM_fn_vClearLastError(0);
+            Erm_M_ClearLastError(C_ucErmDefaultChannel);
             if (GEO_g_bDynamicAllocation == 1) {
-                ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 8, -1, 0xff, 0xff, NULL);
-                ERM_fn_vClearLastError(0);
+                Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEODebugDynamicAllocation, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+                Erm_M_ClearLastError(C_ucErmDefaultChannel);
                 GEO_g_bDynamicAllocation = 2;
             }
             Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
@@ -571,8 +572,8 @@ fallback_blend:
             goto fallback_blend;
         }
         if (pBlock == NULL) {
-            ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 1, -1, 0xff, 0xff, NULL);
+            Erm_M_ClearLastError(C_ucErmDefaultChannel);
+            Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEONotEnoughtMemory, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
         }
 
 zero_blend:

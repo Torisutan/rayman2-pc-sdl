@@ -1246,6 +1246,8 @@ AI_tdstNodeInterpret * __cdecl fn_p_stIsAValidSlotName(HIE_tdstSuperObject *p_Su
     return(p_stTree);
 }
 
+#include "SAI/SAI_types.h"
+
 /* 0x0047D830 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
@@ -1289,7 +1291,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
                     bReturn = AI_M_pfn_sav_ucLoadSlot(lSlotId);
                     g_stGameOptions.ulCurrentSlot = lSlotId;
                     if (AI_M_pfn_sav_cPostLoadTest() && bReturn)
-                        AI_M_pfn_sav_vAfterLoad(4);
+                        SAI_fn_bInitAllWhen(SAI_eInitWhenPlayerGameSavedLoaded);
                 }
                 break;
 
@@ -1297,7 +1299,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
                 if (lSlotId == 0) { AI_M_pfn_sav_vEnsureDefaultSlot(); lSlotId = 1; }
                 AI_M_pfn_sav_vErasePrep(lSlotId);
                 bReturn = (unsigned char)AI_M_pfn_sav_ucEraseSlot(lSlotId);
-                if (lSlotId == g_stGameOptions.ulCurrentSlot)
+                if (lSlotId == (long) g_stGameOptions.ulCurrentSlot)
                     g_stGameOptions.ulCurrentSlot = 0;
                 break;
 

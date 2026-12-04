@@ -487,7 +487,7 @@ void SND_CALL SND_fn_vDesInitBankSnd(void)
     }
 }
 
-SND_tdstBlockEvent *SND_CALL SND_fn_pGetBinEvent(unsigned long ulBinId)
+SND_tdstBlockEvent *SND_CALL SND_fn_pGetBinEvent(unsigned long _ulBinId)
 {
     unsigned long ulEventPos;
     tdstSndBankHead *pBank;
@@ -495,12 +495,12 @@ SND_tdstBlockEvent *SND_CALL SND_fn_pGetBinEvent(unsigned long ulBinId)
     SND_pc_tdstBankDescElt *pBankdesc;
     int i;
 
-    if (ulBinId == SND_INVALID_BINID)
+    if (_ulBinId == SND_INVALID_BINID)
         return NULL;
 
-    ulEventPos = ulBinId & 0xFFFF;
+    ulEventPos = _ulBinId & 0xFFFF;
 
-    pBankdesc = SND_fn_pStGetBankDescriptor(ulBinId >> 16);
+    pBankdesc = SND_fn_pStGetBankDescriptor(_ulBinId >> 16);
     if (pBankdesc != NULL)
     {
         pBank = pBankdesc->p_stData;

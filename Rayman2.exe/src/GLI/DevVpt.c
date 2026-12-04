@@ -6,6 +6,7 @@
 #include "MMG/MMG_pubaccess.h"
 #include "MMG/MMG_alloc.h"
 #include "ERM/CpaError.h"
+#include "GLD/ErrGLD.h"
 #include "TMR/TMR.h"
 #include "GLI/cpu_timer.h"
 
@@ -122,8 +123,7 @@ long __cdecl GLD_pc_bFirstTimeInit(void)
     }
 
     if ((short)TMR_fn_wInitLibrary() == 0x7FFF) {
-        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x36, -1, 0xFF, 0xFF,
-                                (char *)GLD_g_szDriverVersion);
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CD_InitTimerLibFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);
         return 0;
     }
 
@@ -426,8 +426,7 @@ long __cdecl GLD_bCreateViewport(GLD_tdhDevice  hDev,
     if (!fn_bGetVPHandle((short)hDev, &hOldVP)) {
         *p_hVP = -1;
         memset(p_ulViewAttribs, 0xCC, 0x70);
-        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x20, -1, 0xFF, 0xFF,
-                                (char *)GLD_g_szDriverVersion);   /* 0x49FC54 */
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CRV_MaxNumberReached, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);   /* 0x49FC54 */
         return 0;
     }
 
@@ -902,8 +901,7 @@ long __cdecl GLD_pc_bRecreateDevice(short hDev, unsigned long *p_ulDevice)
 
     if (GLD_bDeleteDevice(hDev) == 0) {
         *(volatile unsigned long *)GLD_ADDR_720C = 0;
-        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x19, -1, 0xFF, 0xFF,
-                                (char *)GLD_g_szDriverVersion);
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);
         GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
                                "GLD_bDeleteDevice failed");
         return 0;
@@ -1029,8 +1027,7 @@ long __cdecl GLD_fn_bChangeDeviceDisplayMode(GLD_tdhDevice hDev)
 
     if (GLD_bDeleteDevice(hDev) == 0) {
         *(volatile unsigned long *)GLD_ADDR_720C = 0;
-        ERM_fn_vUpdateLastError(0x34, g_ucGLDModuleId, 0, 0x19, -1, 0xFF, 0xFF,
-                                (char *)GLD_g_szDriverVersion);
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);
         GLD_pc_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
                                "GLD_bDeleteDevice failed");
         return 0;
