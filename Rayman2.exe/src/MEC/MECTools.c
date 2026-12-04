@@ -407,8 +407,14 @@ MTH_tdxReal __cdecl MEC_fn_vRoundReal (MTH_tdxReal xReal, MTH_tdxReal xEpsilon)
 	long lValue;
 	MTH_tdxReal xValue;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler truncates the quotient from the x87 stack (53 bits), unrounded
+	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 38) */
+	lValue = (long)( (double)xReal / xEpsilon );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	xValue = MTH_M_xDiv (xReal, xEpsilon);
 	lValue = MTH_M_xRealToLong (xValue);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	xReal = MTH_M_xLongToReal (lValue);
 	return MTH_M_xMul (xReal, xEpsilon);
 }
