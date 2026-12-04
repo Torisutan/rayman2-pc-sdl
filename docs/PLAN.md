@@ -154,8 +154,14 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   0x027F) and clang-cl change nothing against their base; gcc `-ffloat-store` equals SSE; gcc
   `-mpc64` equals plain gcc x87. (3) No flag makes normalise or quaternion-to-matrix exact (best
   20.5% / 26.8%): flags alone cannot reproduce MSVC 5.0's choice of which intermediates stay on
-  the x87 stack, as measured at the game level before. Next per the task: game-level frames of
-  the flag candidates, then per-form precision in a new MTH branch.
+  the x87 stack, as measured at the game level before.
+  **Game level, flag candidate `/arch:IA32` (measured 04.12.2026, dropped):** build-cmake options
+  plus `/arch:IA32`, suite against `base_vc5` (`--report actor.matrix --report world.matrix
+  --report drv.2d`; `drv.2d` because the current options count other 2D calls than the VC5
+  baseline). First `actor.matrix` difference unchanged in every scenario (boat01 68, Morb_00 64,
+  Ski_10 60, Water_10 60, same as SSE2), and Morb_00 gains a `world.nb` difference at frame 1222
+  that the SSE2 build does not have; runs twice identically. Not better: no flag change. Next:
+  per-form precision in a new MTH branch.
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
