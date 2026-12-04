@@ -10,6 +10,20 @@
 #define C_xTwoEpsilon         (MTH_M_xConstFloatToReal (0.002f))
 #define C_xOneMinusTwoEpsilon (MTH_M_xConstFloatToReal (0.998f))
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail code's precision: the expressions stay on the x87 stack (53 bits) and round at
+ * their store (MTH/MTH_def.h; docs/DEVIATIONS.md 40) */
+#define COL_M_xEdgeRatioLikeX87(p_stA, p_stEdge)                                            \
+    ( (MTH_tdxReal)( ( (double)(p_stA)->xX * (p_stEdge)->xX + (double)(p_stA)->xY * (p_stEdge)->xY \
+                     + (double)(p_stA)->xZ * (p_stEdge)->xZ )                                \
+                   / ( (double)(p_stEdge)->xX * (p_stEdge)->xX + (double)(p_stEdge)->xY * (p_stEdge)->xY \
+                     + (double)(p_stEdge)->xZ * (p_stEdge)->xZ ) ) )
+#define COL_M_vEdgeHitLikeX87(p_stDest, xK, p_stEdge, p_stStart)                            \
+    {   (p_stDest)->xX = (MTH_tdxReal)( (double)(xK) * (p_stEdge)->xX + (p_stStart)->xX );    \
+        (p_stDest)->xY = (MTH_tdxReal)( (double)(xK) * (p_stEdge)->xY + (p_stStart)->xY );    \
+        (p_stDest)->xZ = (MTH_tdxReal)( (double)(xK) * (p_stEdge)->xZ + (p_stStart)->xZ ); }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
 #define COL_CT_ASSERT(tag, cond) typedef char tag[(cond) ? 1 : -1]
 COL_CT_ASSERT(ee_off_vertex1, offsetof(COL_tdstGVForCollision, p_stVertex1)  == 0x298);
 COL_CT_ASSERT(ee_off_vertex2, offsetof(COL_tdstGVForCollision, p_stVertex2)  == 0x29C);
@@ -45,24 +59,48 @@ COL_fn_vCollideStaticSphereWithStaticEdge(COL_tdstGVForCollision *p_stGV,
             ACP_tdxIndex     xEdgeEntity;
 
             MTH3D_M_vSubVector(&stVertex1ToCenter, &p_stGV->stDinST0Point, p_stGV->p_stVertex1);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            /* the retail compiler divides the dot product by the square length on the x87 stack
+             * (53 bits) and rounds once (MTH/MTH_def.h; docs/DEVIATIONS.md 40) */
+            xDotProduct = COL_M_xEdgeRatioLikeX87(&stVertex1ToCenter, &p_stGV->stEdgeVector);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             xDotProduct = MTH3D_M_xDotProductVector(&stVertex1ToCenter, &p_stGV->stEdgeVector);
             xDotProduct = MTH_M_xDiv(xDotProduct, MTH3D_M_xSqrVector(&p_stGV->stEdgeVector));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             if (MTH_M_bLess(xDotProduct, C_xTwoEpsilon))
                 xDotProduct = C_xTwoEpsilon;
             else if (MTH_M_bGreater(xDotProduct, C_xOneMinusTwoEpsilon))
                 xDotProduct = C_xOneMinusTwoEpsilon;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            COL_M_vEdgeHitLikeX87(&stTempHit, xDotProduct, &p_stGV->stEdgeVector, p_stGV->p_stVertex1);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             MTH3D_M_vMulAddVector(&stTempHit, xDotProduct, &p_stGV->stEdgeVector, p_stGV->p_stVertex1);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             MTH3D_M_vSubVector(&stTempDistance, &p_stGV->stDinST0Point, &stTempHit);
             POS_fn_vMulMatrixVector(&stTempDistance, p_stGV->p_stStaticGeomObjMatrix, &stTempDistance);
 
             MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrix, p_stNormal);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            /* the retail compiler keeps the penetration depth on the x87 stack (53 bits) and
+             * rounds each component of the push once (MTH/MTH_def.h; docs/DEVIATIONS.md 40) */
+            {
+                double dDepth = (double)p_stGV->xDynamicRadius * p_stGV->xStaticScale
+                              - ( (double)stTempDistance.xX * stTempNormal.xX
+                                + (double)stTempDistance.xY * stTempNormal.xY
+                                + (double)stTempDistance.xZ * stTempNormal.xZ );
+                stTempDistance.xX = (MTH_tdxReal)( dDepth * stTempNormal.xX );
+                stTempDistance.xY = (MTH_tdxReal)( dDepth * stTempNormal.xY );
+                stTempDistance.xZ = (MTH_tdxReal)( dDepth * stTempNormal.xZ );
+            }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             xDotProduct = MTH_M_xSub(MTH_M_xMul(p_stGV->xDynamicRadius, p_stGV->xStaticScale),
                                      MTH3D_M_xDotProductVector(&stTempDistance, &stTempNormal));
             MTH3D_M_vMulScalarVector(&stTempDistance, xDotProduct, &stTempNormal);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             if (MTH_M_bGreaterEqual(MTH3D_M_xGetZofVector(p_stGV->p_stVertex2),
                                     MTH3D_M_xGetZofVector(&stTempHit)))
@@ -132,9 +170,14 @@ COL_fn_vCollideStaticSphereWithStaticEdge(COL_tdstGVForCollision *p_stGV,
                     MTH_tdxReal      xDotProduct;
 
                     MTH3D_M_vSubVector(&stVertex1ToCenter, &p_stGV->stDinST0Point, p_stGV->p_stVertex1);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                    xDotProduct = COL_M_xEdgeRatioLikeX87(&stVertex1ToCenter, &p_stGV->stEdgeVector);
+                    COL_M_vEdgeHitLikeX87(&stTempHit, xDotProduct, &p_stGV->stEdgeVector, p_stGV->p_stVertex1);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     xDotProduct = MTH3D_M_xDotProductVector(&stVertex1ToCenter, &p_stGV->stEdgeVector);
                     xDotProduct = MTH_M_xDiv(xDotProduct, MTH3D_M_xSqrVector(&p_stGV->stEdgeVector));
                     MTH3D_M_vMulAddVector(&stTempHit, xDotProduct, &p_stGV->stEdgeVector, p_stGV->p_stVertex1);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
                     MTH3D_M_vSubVector(&stTempDistance, &p_stGV->stDinST0Point, &stTempHit);
                     POS_fn_vMulMatrixVector(&stTempDistance, p_stGV->p_stStaticGeomObjMatrix, &stTempDistance);

@@ -199,6 +199,15 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   248): AI arithmetic is the next site. Runs twice identically. The gate `base_modern` is
   recorded again as a full run (suite equal to the two check runs; 15 of 75 levels and
   scenarios unchanged, 60 move as intended).
+  **Per-form precision, random and collision (done 05.12.2026):** the first designer-variable
+  difference (Ski_10, Water_10 at the level's first frame) was the random real of an AI function
+  (DEVIATIONS 39); the next one in Ski_10 led through an actor's fall translation to the
+  sphere-edge collision push (DEVIATIONS 40). Against `vc5_same`, first `actor.matrix`
+  difference: boat01 84, Morb_00 305, Ski_10 281 -> 290, Water_10 250, menu none; first
+  difference of any field: boat01 69, menu 232, Morb_00 248 (`world.dsg`), Ski_10 261
+  (`world.dsg`, transient), Water_10 250 (`actor.matrix`). Next site in Ski_10: a time of contact
+  of a moving-sphere collision test (trame 192). The gate suite changes only in Ski_10 and
+  Water_10 (designer variables from the level's first frame); runs twice identically.
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
