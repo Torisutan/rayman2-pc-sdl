@@ -130,6 +130,32 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   difference, reported, not gating. The `double` branch was dropped (it bought 146 frames, not
   equality). Target selection belongs in one MTH target block (Phase 5): x64 and other targets take
   `OPTIMIZED_FOR_PC_FLOATS` without `_WITH_ASM` (the original C branch), as U64 did.
+  **Amended (user, 04.12.2026): closeness to retail, measured.** The gates stay per target; the
+  new goal is to bring the modern arithmetic as close to the retail values as measurement allows.
+  Tool: `tools/mth_retail_check.py` (real `Position.c` per compiler/flags, against the MSVC 5.0
+  build; the one MISMATCH function covered, `POS_fn_vInvertMatrix`, differs from retail only in
+  integer registers of a pointer copy, every x87 instruction equal, so the MSVC 5.0 build is the
+  retail arithmetic for all of them). First result, 20000 seeded records per function, exact
+  records:
+
+  | function | msvc SSE2 (gate) | msvc /arch:IA32 | msvc C branch | msvc C branch x87 | gcc i686 SSE | gcc x87 (`-mpc64` same) |
+  |---|---|---|---|---|---|---|
+  | `POS_fn_vNormalizeMatrix` | 16.5% | 20.5% | 2.2% | 20.5% | 2.2% | 14.8% |
+  | `POS_fn_vQuatToMat` | 5.7% | 26.8% | 5.7% | 26.8% | 5.7% | 6.2% |
+  | `POS_fn_vRotatePositionAroundAxisNoTranslation` | 60.6% | 71.1% | 2.7% | 71.1% | 2.7% | 58.9% |
+  | `POS_fn_vInvertMatrix` | 100% | 100% | 56.6% | 75.8% | 56.6% | 77.7% |
+  | `POS_fn_vMulMatrixMatrix` | 100% | 100% | 65.8% | 79.6% | 65.8% | 100% |
+  | `POS_fn_vMulMatrixVertex` | 100% | 100% | 67.4% | 100% | 67.4% | 72.1% |
+  | `POS_fn_xGetMaxScale` | 84.3% | 87.7% | 84.3% | 87.7% | 84.3% | 90.4% |
+
+  Read: (1) where MTH has an asm form (matrix products, inverse) the modern 32-bit builds that
+  keep the asm branch are already exact; the C branch is not, and on x87 only partly. (2)
+  `/fp:strict`, a 53-bit control word under `/arch:IA32` (the C runtime's default already is
+  0x027F) and clang-cl change nothing against their base; gcc `-ffloat-store` equals SSE; gcc
+  `-mpc64` equals plain gcc x87. (3) No flag makes normalise or quaternion-to-matrix exact (best
+  20.5% / 26.8%): flags alone cannot reproduce MSVC 5.0's choice of which intermediates stay on
+  the x87 stack, as measured at the game level before. Next per the task: game-level frames of
+  the flag candidates, then per-form precision in a new MTH branch.
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
