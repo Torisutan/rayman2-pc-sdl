@@ -186,7 +186,8 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   Water_10 205 -> 249; first difference of any field: boat01 465 -> 830, the others unchanged
   (Morb_00 1206, Ski_10 501, Water_10 1096, menu 66). Runs twice identically. `world.matrix`
   still differs at frame 0: two menu actors differ already at load, not followed yet. New
-  baseline `build/regress/base_modern` (previous kept as `base_modern_x87a`). Next in Morb_00:
+  baseline `build/regress/base_modern`, suite and all 70 levels (70 ok; previous kept as
+  `base_modern_x87a`). Next in Morb_00:
   the main actor's previous speed (frame 246, 2 ulp) and a designer variable (frame 247).
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
