@@ -995,20 +995,22 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
         }
 }
 
-void *__cdecl fn_p_vGenAlloc(uint32_t ulSize, uint32_t ulHeapId)
-{
-    if (Mmg_M_ucIsStaticMode((unsigned char)ulHeapId))
-        return fn_p_vStaAlloc(ulSize, ulHeapId);
-    else
-        return fn_p_vDynAlloc(ulSize, (unsigned char)ulHeapId);
+void * fn_p_vGenAlloc (unsigned long ulSize, unsigned char ucChannel){
+        if (Mmg_M_ucIsStaticMode(ucChannel))
+				{
+						return (fn_p_vStaAlloc (ulSize, ucChannel));
+				}
+        else
+				{
+						return (fn_p_vDynAlloc (ulSize, ucChannel));
+				}
 }
 
-void __cdecl fn_vGenFree(void *pUser, uint32_t ulHeapId)
-{
-    if (Mmg_M_ucIsStaticMode((unsigned char)ulHeapId))
-        fn_vStaFree(pUser, ulHeapId);
-    else
-        fn_vDynFree(pUser, (unsigned char)ulHeapId);
+void fn_vGenFree (void *p_vMemBlock, unsigned char ucChannel){
+        if (Mmg_M_ucIsStaticMode(ucChannel))
+                fn_vStaFree (p_vMemBlock, ucChannel);
+        else
+                fn_vDynFree (p_vMemBlock, ucChannel);
 }
 
 /* 0x004431a0 */

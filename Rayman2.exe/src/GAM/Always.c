@@ -37,7 +37,7 @@ extern void __cdecl fn_vAllocArrayOfElts3d(void *h_3dData, unsigned short _wNumb
 #include "GAM/ChanList.h"
 #include "ERM/CpaError.h"
 #include "GAM/GAM_globals.h"
-extern void __cdecl fn_v_DynamicFree(void *param_1);   /* 0x412df0 */
+#include "DNM/DNM_types.h"
 
 #include "GAM/GAM_types.h"
 #include "GAM/Actions/StdGame.h"

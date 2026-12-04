@@ -2,6 +2,7 @@
 #include "GLI/Vpt3D.h"
 #include "GLI/Object.h"
 #include "GLI/GLI_globals.h"
+#include "GLI/watrplan.h"
 #include "GLI/Material.h"
 #include "GLI/mater_st.h"
 #include "GLI/Proj.h"
@@ -254,9 +255,9 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
             *g_p_stCurrentInCamCoordsMatrix;
     }
 
-    if ((GLI_PC_g_cSinusEffectState == 1 && (lMask & 0x80000000) == 0)
-        || (GLI_PC_g_cSinusEffectState == 2 && (lMask & 0x80000000) != 0)
-        || GLI_PC_g_cSinusEffectState == 3)
+    if ((g_cSinusEffectState == 1 && (lMask & 0x80000000) == 0)
+        || (g_cSinusEffectState == 2 && (lMask & 0x80000000) != 0)
+        || g_cSinusEffectState == 3)
     {
         ulSavedRadius = *(unsigned long *)&p_stGeo->xBoudingSphereRadius;
         p_stGeo->xBoudingSphereRadius = p_stGeo->xBoudingSphereRadius
@@ -291,7 +292,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
     {
         lCount = (short)p_stGeo->xNbPoints;
         FUN_00428da0((int)GLI_BIG_GLOBALS, (short *)ulTexOverride, 0, lCount);
-        if ((lMask & 0x20000000) == 0 || GLI_PC_g_cSinusEffectState == 3)
+        if ((lMask & 0x20000000) == 0 || g_cSinusEffectState == 3)
         {
             GLI_PC_fn_vSetSinusEffectVertexColors(GLI_BIG_GLOBALS, 0, lCount);
         }
@@ -797,7 +798,7 @@ unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(struct GEO_tdstGeometric
     GLI_PC_vTransformPointsByObject(4, afPtCam, afPtXf, aulMat);
 
     fZMin = p_stCam->xFar;
-    ucSinus = GLI_PC_g_cSinusEffectState;
+    ucSinus = g_cSinusEffectState;
     pfVar8 = afPtXf + 2;
     lSelIdx = 0;
     iVar9 = 4;
@@ -806,7 +807,7 @@ unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(struct GEO_tdstGeometric
              ((ucSinus == 2) && ((ulFlags & 0x80000000UL) != 0))) ||
             (ucSinus == 3)) {
             GLI_PC_fn_vOffsetPointBySinusEffect(pfVar8 - 2);
-            ucSinus = GLI_PC_g_cSinusEffectState;
+            ucSinus = g_cSinusEffectState;
         }
         if (*pfVar8 <= fZMin) {
             fZMin = *pfVar8;

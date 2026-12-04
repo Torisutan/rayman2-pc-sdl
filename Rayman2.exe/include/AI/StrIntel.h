@@ -47,6 +47,12 @@
 #define M_p_stGraphInterpret(p_Tree)			(M_GetSetParam_GraphValue(p_Tree))
 #define M_p_stMacroInterpret(p_Tree)			(M_GetSetParam_p_stMacroValue(p_Tree))
 
+typedef struct AI_tdstListOfMacro_
+{
+	struct AI_tdstMacro_  *p_stMacro;
+	unsigned char      ucNbMacro;
+} AI_tdstListOfMacro;
+
 /* 0x00481060 */
 void __cdecl fn_vReinitComport(AI_tdstIntelligence *p_stIntelligence);
 

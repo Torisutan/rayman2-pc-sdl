@@ -15,7 +15,7 @@ typedef enum tdeWhatever##_                      \
 #else
 
 #define M_BeginDeclareEnumerate(tdeWhatever)     \
-enum                                             \
+enum tdeWhatever##_                              \
 {
 
 #define M_EndDeclareEnumerate(tdeWhatever, type) \

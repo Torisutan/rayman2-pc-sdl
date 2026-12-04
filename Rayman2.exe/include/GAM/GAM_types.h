@@ -247,8 +247,7 @@ unsigned char       fn_bIsNextLevelNameValid(void);
 unsigned char       fn_bIsEngineInPause(void);
 long                fn_lGetSubMapNumber(void);
 unsigned long       fn_ulDetermineUsefulDT(void);
-void                fn_vFirstInitEngineClock(void);   /* 0x00409c50 */
-void                fn_vActualizeEngineClock(void);
+#include "GAM/Clock.h"
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* Fixed logic step (docs/PLAN.md "Display: frame rate decoupled from game logic"): fn_vOneTrame
    runs the steps the real time asks for (GAM_fn_ulComputeStepsToDo), then one draw. A pass of
@@ -260,9 +259,6 @@ unsigned long       GAM_fn_ulComputeStepsToDo(void);
 void                GAM_fn_vSampleFrameTime(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 void                fn_vInitEngineWhenInitApplication(void);
-void                fn_vStopEngineClock(void);
-void                fn_vSaveEngineClock(void);
-void                fn_vLoadEngineClock(void);
 void                fn_vSetEngineInPaused(void);
 void                fn_vResetEngineFromPaused(void);
 
@@ -313,8 +309,6 @@ unsigned char       fn_ucCollSetGetCollComputeFrequency(void *hCollSet);
 void                fn_vCollSetSetCollComputeFrequency(struct tdstCollSet_ *hCollSet, unsigned char ucFrequency);
 unsigned char       fn_ucCollSetGetCollComputeFrequencySO(void *hSuperObject);
 ACP_tdxBool         fn_bGetCharacterForceCollisionWhenNotMoving(void *hSuperObject);
-unsigned char       CS_fn_ucGetCharacterPriority(void *hCollSet);
-void                CS_fn_vSetCharacterPriority(void *hCollSet, unsigned char ucPriority);
 float               fn_xCollSetGetColliderReal(void *hCollSet, short wIndex);
 void                fn_vCollSetSetColliderReal(struct tdstCollSet_ *hCollSet, short wIndex, float xReal);
 void               *CS_fn_hGetZdxList(unsigned char ucZoneType, void *hSuperObject);
@@ -346,9 +340,9 @@ void                fn_vCollSetInitValueSAI(void *hCollSet);
 void                fn_vCollSetFreeInitValueSAI(void *hCollSet);
 struct tdstCollSet_ *fn_h_CollSetRealAlloc(void);
 void                fn_vCollSetFree(struct tdstEngineObject_ *p_stObject);
-void                fn_vCollSetDesinit(struct tdstEngineObject_ *p_stObject, tdeObjectTreeInit eObjectInit);
+void                fn_vCollSetDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
 void                fn_vCorrectAllActivationLists(struct tdstEngineObject_ *p_stObject);
-void                fn_vCollSetInit(struct tdstEngineObject_ *p_stObject, tdeObjectTreeInit eObjectInit);
+void                fn_vCollSetInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
 
 unsigned long       GAM_PC_fn_ulGetQuitFlag(void);
 

@@ -6,6 +6,7 @@ int  __cdecl GLI_PC_fn_lSumSizeOfLoadedTextures(void);
 void __cdecl GLI_PC_fn_vResetAllTexturesToFullSize(void);
 
 /* 0x0042b6f0 */
+struct GLD_stPixelFormat;
 void *__cdecl GLD_fn_p_stGetDefinedPixelFormat(unsigned long ulIndex);
 long  __cdecl GLD_fn_lAddDefinedPixelFormat(struct GLD_stPixelFormat *p_stFormat);
 

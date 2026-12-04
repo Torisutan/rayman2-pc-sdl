@@ -25,31 +25,11 @@ typedef struct DNM_stParsingDatas
     MTH3D_tdstVector stVector;
 } DNM_tdstParsingDatas;
 
-typedef enum eDynamicSize_
-{
-    eDynamicSizeBase = 0,
-    eDynamicSizeAdvanced = 1,
-    eDynamicSizeComplex = 2
-} eDynamicSize;
-
-typedef unsigned long DNM_tdeMechanicsID;
-
-#ifndef DNM_eBase
-#define DNM_eMIC_Error  ((DNM_tdeMechanicsID)-1)
-#define DNM_eCamera     ((DNM_tdeMechanicsID)0)
-#define DNM_eBase       ((DNM_tdeMechanicsID)1)
-#endif
+#include "MEC/dnmmecid.h"
 /* 0x419b90 */
 extern DNM_tdeMechanicsID __cdecl DNM_fn_eIdentityCardGetType(void *);
 
-typedef struct tdstDynam_
-{
-    DNM_tdstDynamics     *p_stDynamics;
-    DNM_tdstParsingDatas *p_stParsingDatas;
-    DNM_tdeMechanicsID    eUsedMechanics;
-} MS_tdstDynam;
-
-typedef MS_tdstDynam *MS_tdxHandleToDynam;
+#include "GAM/Actions/Dynam.h"
 
 #include "MEC/dnmdynam.h"
 

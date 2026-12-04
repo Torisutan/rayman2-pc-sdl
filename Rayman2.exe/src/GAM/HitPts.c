@@ -2,75 +2,61 @@
 #include "GAM/GAM_types.h"
 #include "GAM/Actions/StdGame.h"
 
-#define HP_M_pStdGame(o)   (((struct tdstEngineObject_ *)(o))->h_StandardGame)
-#define HP_M_ucHitPoints(o)     (HP_M_pStdGame(o)->ucHitPoints)
-
-/* 0x004949A0 */
-unsigned char __cdecl fn_ucGetHitPoints(void *p_stObject)
+unsigned char fn_ucGetHitPoints(struct tdstEngineObject_ *_p_stObject)   /* 0x004949A0 */
 {
-    return HP_M_ucHitPoints(p_stObject);
-}
-#define HP_M_ucHitPointsMax(o)  (HP_M_pStdGame(o)->ucHitPointsMax)
-#define HP_M_ucHitPointsMaxMax(o)(HP_M_pStdGame(o)->ucHitPointsMaxMax)
-#define HP_M_ucSaveHitPoints(o) (HP_M_pStdGame(o)->ucSaveHitPoints)
-
-/* 0x004949B0 */
-void __cdecl fn_vSetHitPointsInit(void *p_stObject, unsigned char ucValue)
-{
-    HP_M_ucSaveHitPoints(p_stObject) = ucValue;
+ return(fn_ucStandardGameGetHitPoints(_p_stObject->h_StandardGame));
 }
 
-/* 0x004949C0 */
-void __cdecl fn_vSetHitPoints(void *p_stObject, unsigned char ucValue)
+void fn_vSetHitPointsInit(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)   /* 0x004949B0 */
 {
-    HP_M_ucHitPoints(p_stObject) = ucValue;
+	fn_vStandardGameSetHitPointsInit ( _p_stObject -> h_StandardGame , _ucValue ) ;
 }
 
-/* 0x004949D0 */
-void __cdecl fn_vSetHitPointsToMaxValue(struct tdstEngineObject_ *_p_stObject)
+void fn_vSetHitPoints(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)   /* 0x004949C0 */
+{
+ fn_vStandardGameSetHitPoints(_p_stObject->h_StandardGame,_ucValue);
+}
+
+void fn_vSetHitPointsToMaxValue(struct tdstEngineObject_ *_p_stObject)   /* 0x004949D0 */
 {
  fn_vStandardGameSetHitPoints(_p_stObject->h_StandardGame,fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame));
 }
 
-/* 0x004949E0 */
-void __cdecl fn_vAddHitPoints(void *p_stObject, unsigned char ucValue)
+void fn_vAddHitPoints(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)   /* 0x004949E0 */
 {
-    if (HP_M_ucHitPoints(p_stObject) + ucValue <= HP_M_ucHitPointsMax(p_stObject))
-        HP_M_ucHitPoints(p_stObject) = (unsigned char)(HP_M_ucHitPoints(p_stObject) + ucValue);
-    else
-        HP_M_ucHitPoints(p_stObject) = HP_M_ucHitPointsMax(p_stObject);
+ if (fn_ucStandardGameGetHitPoints(_p_stObject->h_StandardGame)+_ucValue<=fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame))
+  fn_vStandardGameSetHitPoints(_p_stObject->h_StandardGame,(unsigned char)(fn_ucStandardGameGetHitPoints(_p_stObject->h_StandardGame)+_ucValue));
+ else
+  fn_vStandardGameSetHitPoints(_p_stObject->h_StandardGame,fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame));
 }
 
-/* 0x00494A30 */
-unsigned char __cdecl fn_ucSubHitPoints(void *p_stObject, unsigned char ucValue)
+unsigned char fn_ucSubHitPoints(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)   /* 0x00494A30 */
 {
-    if ((long)HP_M_ucHitPoints(p_stObject) - (long)ucValue > 0)
-        HP_M_ucHitPoints(p_stObject) = (unsigned char)(HP_M_ucHitPoints(p_stObject) - ucValue);
-    else
-        HP_M_ucHitPoints(p_stObject) = 0;
-    return HP_M_ucHitPoints(p_stObject);
+	if ((long)fn_ucStandardGameGetHitPoints(_p_stObject->h_StandardGame)-(long)_ucValue>0)
+		fn_vStandardGameSetHitPoints(_p_stObject->h_StandardGame,(unsigned char)(fn_ucStandardGameGetHitPoints(_p_stObject->h_StandardGame)-_ucValue));
+	else
+	{
+		fn_vStandardGameSetHitPoints(_p_stObject->h_StandardGame,0);
+	}
+	return(fn_ucStandardGameGetHitPoints(_p_stObject->h_StandardGame));
 }
 
-/* 0x00494A80 */
-unsigned char __cdecl fn_ucGetHitPointsMax(void *p_stObject)
+unsigned char fn_ucGetHitPointsMax(struct tdstEngineObject_ *_p_stObject)   /* 0x00494A80 */
 {
-    return HP_M_ucHitPointsMax(p_stObject);
+ return(fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame));
 }
 
-/* 0x00494A90 */
-void __cdecl fn_vSetHitPointsMax(void *p_stObject, unsigned char ucValue)
+void fn_vSetHitPointsMax(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)   /* 0x00494A90 */
 {
-    HP_M_ucHitPointsMax(p_stObject) = ucValue;
+ fn_vStandardGameSetHitPointsMax(_p_stObject->h_StandardGame,_ucValue);
 }
 
-/* 0x00494AA0 */
-void __cdecl fn_vSetHitPointsMaxToMaxValue(struct tdstEngineObject_ *_p_stObject)
+void fn_vSetHitPointsMaxToMaxValue(struct tdstEngineObject_ *_p_stObject)   /* 0x00494AA0 */
 {
  fn_vStandardGameSetHitPointsMax(_p_stObject->h_StandardGame,fn_ucStandardGameGetHitPointsMaxMax(_p_stObject->h_StandardGame));
 }
 
-/* 0x00494AB0 */
-void __cdecl fn_vAddHitPointsMax(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)
+void fn_vAddHitPointsMax(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)   /* 0x00494AB0 */
 {
  if (fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame)+_ucValue<=fn_ucStandardGameGetHitPointsMaxMax(_p_stObject->h_StandardGame))
   fn_vStandardGameSetHitPointsMax(_p_stObject->h_StandardGame,(unsigned char)(fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame)+_ucValue));
@@ -78,13 +64,14 @@ void __cdecl fn_vAddHitPointsMax(struct tdstEngineObject_ *_p_stObject,unsigned 
   fn_vStandardGameSetHitPointsMax(_p_stObject->h_StandardGame,fn_ucStandardGameGetHitPointsMaxMax(_p_stObject->h_StandardGame));
 }
 
-/* 0x00494B00 */
-unsigned char __cdecl fn_ucSubHitPointsMax(void *p_stObject, unsigned char ucValue)
+unsigned char fn_ucSubHitPointsMax(struct tdstEngineObject_ *_p_stObject,unsigned char _ucValue)   /* 0x00494B00 */
 {
-    if ((long)HP_M_ucHitPointsMax(p_stObject) - (long)ucValue > 0)
-        HP_M_ucHitPointsMax(p_stObject) = (unsigned char)(HP_M_ucHitPointsMax(p_stObject) - ucValue);
-    else
-        HP_M_ucHitPointsMax(p_stObject) = 0;
-    fn_vAddHitPoints(p_stObject, 0);
-    return HP_M_ucHitPointsMax(p_stObject);
+ if ((long)fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame)-(long)_ucValue>0)
+  fn_vStandardGameSetHitPointsMax(_p_stObject->h_StandardGame,(unsigned char)(fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame)-_ucValue));
+ else
+ {
+  fn_vStandardGameSetHitPointsMax(_p_stObject->h_StandardGame,0);
+ }
+ fn_vAddHitPoints(_p_stObject,0);
+ return(fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame));
 }

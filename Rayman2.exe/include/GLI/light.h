@@ -38,6 +38,7 @@ extern ACP_tdxBool	GLI_g_bSaveFog;   /* 0x00503D68 */
 
 extern tdstFogParams	GLI_g_stSaveFog;   /* 0x00503D80 */
 
+struct GLI_tdstLight_;
 void			GLI_xSetLightState ( struct GLI_tdstLight_ *p_stLight , long b_lOnOff ) ;		/* 0x00426F40 */
 void			GLI_xGetLightState ( struct GLI_tdstLight_ *p_stLight , long *pb_lOnOff ) ;	/* 0x00426F50 */
 

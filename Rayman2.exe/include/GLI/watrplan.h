@@ -1,0 +1,38 @@
+#ifndef MATERPLANEH
+#define MATERPLANEH
+
+#include "MTH/MTH_types.h"
+
+#define GLI_C_l2DPlaneIsEnable 1
+#define GLI_C_lWaterPlaneHorizonIsNotInScreen 2
+#define GLI_C_lWaterPlaneDoItForAll 4
+#define GLI_C_lWaterPlaneCameraIsInWater 8
+#define GLI_C_lWaterPlaneNoRefraction 16
+#define GLI_C_lWaterPlaneNoSinusMoves 32
+#define GLI_C_lWaterPlaneNoFog 64
+
+/* 0x00423AB0 */
+extern void GLI_vInitWaterplaneModule();
+
+#define C_SinusEffect_cAffectSecondViewPort	1
+#define C_SinusEffect_cUseZFactor			2
+
+extern char g_cSinusEffectState;   /* 0x0050409C */
+extern char g_cSinusEffectFlag;    /* 0x00504088 */
+extern char GLI_fn_SinusEffect_cIsSecondViewportAffected( void );                        /* 0x00423C40 */
+extern void GLI_fn_SinusEffect_vSetFlag( char _cFlag );                                  /* 0x00423C20 */
+extern char GLI_fn_SinusEffect_vGetFlag( void );                                         /* 0x00423C30 */
+extern void GLI_fn_SinusEffect_vSetState( char _cState );                                /* 0x00423C00 */
+extern char GLI_fn_SinusEffect_vGetState( void );                                        /* 0x00423C10 */
+extern void GLI_fn_SinusEffect_vSetFreq( long _lXFreq, long _lYFreq, long _lZFreq );     /* 0x00423C50 */
+extern void GLI_fn_SinusEffect_vSetAmplitude( MTH3D_tdstVector *_p_stAmpVector );        /* 0x00423C70 */
+
+extern void GLI_vSetSinusEffectOnRLIAmp ( MTH_tdxReal xRed, MTH_tdxReal xGreen, MTH_tdxReal xBlue ) ;   /* 0x00423E60 */
+extern void GLI_vSetSinusEffectOnRLIBase ( MTH_tdxReal xRed, MTH_tdxReal xGreen, MTH_tdxReal xBlue ) ;  /* 0x00423E80 */
+extern void GLI_vSetSinEffetBase (MTH_tdxReal xBase) ;                                                   /* 0x00423EA0 */
+extern void GLI_vSaveSinusContext ( void ) ;                                                             /* 0x00423EB0 */
+extern void GLI_vRestoreSinusContext ( void ) ;                                                          /* 0x00423F60 */
+
+void GLI_vUpdateEffectData( unsigned long _ulDeltaT );   /* 0x00423C90 */
+
+#endif

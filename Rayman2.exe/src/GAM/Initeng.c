@@ -38,7 +38,7 @@
 #include "GAM/PlayAnim.h"
 #include "SAI/SAI.h"
 #include "GLI/Init_Gli.h"
-#include "GLI/RasterDefaults.h"
+#include "GLI/watrplan.h"
 #include "GLI/light.h"
 #include "GLI/Camera.h"
 #include "FON/FON_globals.h"

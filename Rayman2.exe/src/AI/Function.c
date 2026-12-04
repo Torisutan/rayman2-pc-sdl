@@ -36,9 +36,6 @@ float __cdecl fn_xComputeBestEcartDirectionAngle(float xAngleFollowed, float xAn
 extern float __cdecl fn_xExtendedDistanceBetweenPerso(void *, void *, unsigned char);
 extern float __cdecl fn_xDistanceBetweenPersoAndWP(void *, void *);
 
-/* 0x004838F0 */
-extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
-
 #define _WP_D_WAYPOINT_FRIEND_
 #include "AI/WPWayPt.h"
 
@@ -182,7 +179,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
 #define AI_FUNC_ulUsefulDeltaTimeMs   GAM_g_ulUsefulDeltaTime  /* 0x500434 */
 #define AI_FUNC_xFrameLength          GAM_g_xFrameLength  /* 0x50043C */
 
-#define AI_M_pfn_fn_h_StandardGameGetSuperObject  fn_h_StandardGameGetSuperObject
 #define AI_FUNC_ulInfinitPlus   (0x7F7FFFF8u)
 
 static unsigned long AI_fn_ulQuickSqrtBits(float xSq)

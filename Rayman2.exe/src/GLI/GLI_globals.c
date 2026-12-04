@@ -1,4 +1,5 @@
 #include "GLI/GLI_globals.h"
+#include "GLI/watrplan.h"
 #include "GLI/ErrGLI.h"
 
 unsigned char g_ucGliModuleId = 0xFF;
@@ -139,7 +140,7 @@ unsigned char *GLI_PC_g_p_ucLoadingScreenBitmap;
 void          *GLI_PC_g_hCdFallbackFile;
 
 /* 0x0050409C */
-unsigned char GLI_PC_g_cSinusEffectState;
+char g_cSinusEffectState;
 
 void (*GLI_DRV_g_vDoOpaqueTextureSelection)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 void (*GLI_DRV_g_vSetZClip)(MTH_tdxReal, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);

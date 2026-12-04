@@ -89,9 +89,6 @@ void __cdecl MEC_fn_vDeleteOnGroundBackFace (long lObstacle, DNM_tdstMecObstacle
 void __cdecl MEC_fn_vDeleteWallEdge (long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic); /* 0x004362E0 */
 ACP_tdxBool __cdecl MEC_fn_bDetectStep (DNM_tdstDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstMecObstacle *p_stGroundObstacle, MTH3D_tdstVector *p_stMoveDirection); /* 0x00436820 */
 
-struct DNM_stMecBaseIdCard;
-void __cdecl DNM_fn_vChangeIdCard (DNM_tdstDynamics *p_stDynamics, struct DNM_stMecBaseIdCard *hNewIdCard); /* 0x00435DF0 */
-
 DNM_tdstMecObstacle * __cdecl MEC_fn_pSelectGround (DNM_tdstDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle, MTH3D_tdstVector *p_stMove, ACP_tdxBool *bFirstGround); /* 0x00436610 */
 ACP_tdxBool __cdecl MEC_fn_bIsEqualRotationMatrix (POS_tdxHandleToPosition hMatrix1, POS_tdxHandleToPosition hMatrix2); /* 0x00436BD0 */
 

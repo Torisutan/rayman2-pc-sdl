@@ -22,7 +22,7 @@ void GLI_xAdjustCameraToViewport ( short hDevice,
                               short hViewport,
                               struct GLI_tdstCamera_ *p_stCam ) ;
 
-void          __cdecl fn_vInitFrameLenght(void);
+#include "GAM/Clock.h"
 
 char *        __cdecl GLI_PC_fn_szStristr(char *szHaystack, char *szNeedle);
 

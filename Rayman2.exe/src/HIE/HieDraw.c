@@ -5,6 +5,7 @@
 #include "GEO/GEO_types.h"
 #include "GLI/light.h"
 #include "GLI/misc_trivial.h"
+#include "GLI/watrplan.h"
 #include "GLI/Object.h"
 #include "HIE/HIE_globals.h"
 #include "PO/POProto.h"

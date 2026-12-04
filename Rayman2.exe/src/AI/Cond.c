@@ -304,8 +304,6 @@ ACP_tdxBool __cdecl fn_bTestTypeOfGameMaterial(GMT_tdxHandleToGameMaterial hGame
 #define eCond_CollidePersoZDDWithAnyPerso   0x0d
 #define eCond_CollideModuleZDDWithAnyPerso  0x0e
 
-#define AI_M_pfn_fn_h_StandardGameGetSuperObject fn_h_StandardGameGetSuperObject
-
 #define AI_M_GetSetParam_p_stSupObjValue(p_stParam) M_GetSetParam_p_stSupObjValue(p_stParam)
 
 /* 0x0040D7A0 */
@@ -313,10 +311,8 @@ ACP_tdxBool __cdecl fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
     HIE_tdstSuperObject *, unsigned char, unsigned char, HIE_tdstSuperObject *);
 ACP_tdxBool __cdecl fn_bIsCharacterTWODetectedByCharacterOne(
     HIE_tdstSuperObject *, HIE_tdstSuperObject *);
-unsigned char __cdecl fn_ucAtLeastOnePersoInZdd(void *, unsigned char, ACP_tdxIndex);
 #define AI_M_pfn_fn_bIsCharacterTWODetectedByThisZddOfCharacterOne fn_bIsCharacterTWODetectedByThisZddOfCharacterOne
 #define AI_M_pfn_fn_bIsCharacterTWODetectedByCharacterOne fn_bIsCharacterTWODetectedByCharacterOne
-#define AI_M_pfn_fn_ucAtLeastOnePersoInZdd fn_ucAtLeastOnePersoInZdd
 
 /* 0x00489D60 */
 AI_tdstNodeInterpret *__cdecl fn_p_stZDDCondition(
@@ -395,16 +391,12 @@ ACP_tdxBool __cdecl fn_bThisZdeFromOneVsThisZdeFromTwo(
 /* 0x0040D350 */
 extern unsigned char __cdecl fn_bThisZdeFromOneVsAllZdeFromTwo();
 extern unsigned char __cdecl fn_bThisTypeFromOneVsThisTypeFromTwo();
-extern unsigned char __cdecl fn_ucAtLeastOnePersoInZde();
 #define AI_M_pfn_fn_bThisZdeFromOneVsAllZdeFromTwo \
     ((unsigned char (__cdecl *)(HIE_tdstSuperObject *, unsigned char, unsigned char, \
                                 HIE_tdstSuperObject *, AI_GMT_tdxMask))fn_bThisZdeFromOneVsAllZdeFromTwo)
 #define AI_M_pfn_fn_bThisTypeFromOneVsThisTypeFromTwo \
     ((unsigned char (__cdecl *)(HIE_tdstSuperObject *, AI_GMT_tdxMask, \
                                 HIE_tdstSuperObject *, AI_GMT_tdxMask))fn_bThisTypeFromOneVsThisTypeFromTwo)
-#define AI_M_pfn_fn_ucAtLeastOnePersoInZde \
-    ((unsigned char (__cdecl *)(HIE_tdstSuperObject *, unsigned char, unsigned char, \
-                                AI_GMT_tdxMask))fn_ucAtLeastOnePersoInZde)
 
 #define AI_M_GetSetParam_xMaskValue(p) ((AI_GMT_tdxMask)(p)->uParam.ulValue)
 
@@ -577,7 +569,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stZDECondition(
             xMask           = AI_M_GetSetParam_xMaskValue(&stParam);
 
             if (hCharacter1)
-                *p_lValue = (long)(AI_M_pfn_fn_ucAtLeastOnePersoInZde(
+                *p_lValue = (long)(fn_ucAtLeastOnePersoInZde(
                                        hCharacter1, ucModuleOrCharacter, ucChannelNumber, xMask));
             else
                 *p_lValue = (long)FALSE;
@@ -1106,9 +1098,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_st_pc_ReportSurfaceMaterialCondition(
     }
 }
 
-/* 0x00419B90 */
-extern void *__cdecl fn_p_stDynamGetDynamics(void *h_Dynam);
-#define AI_M_pfn_fn_p_stDynamGetDynamics  fn_p_stDynamGetDynamics
+#include "DNM/DNM_types.h"
 
 #define eCond_HierIsSonOfActor  0x68
 
@@ -1182,7 +1172,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMechanicOption(
     h_Dynam = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_Dynam;
     if (h_Dynam == (void *)0) { *p_lValue = (long)FALSE; return p_stTree; }
 
-    pstDynamic = (DNM_tdstDynamics *)AI_M_pfn_fn_p_stDynamGetDynamics(h_Dynam);
+    pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
 
     switch (eCondId)
     {
@@ -1313,7 +1303,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stHierarchySon(
     h_Dynam = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_Dynam;
     if (h_Dynam != (void *)0)
     {
-        pstDynamic = (DNM_tdstDynamics *)AI_M_pfn_fn_p_stDynamGetDynamics(h_Dynam);
+        pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
         if (DNM_M_bDynamicsIsComplexSize(pstDynamic))
         {
             if (DNM_M_hDynamicsGetPlatformSO(pstDynamic) == hFather)
@@ -1764,10 +1754,6 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsOfFamilyOrModel(
     return p_stTree;
 }
 
-/* 0x0042E1C0 */
-extern unsigned char __cdecl IPT_fn_bAJoypadConnected(void);
-#define AI_M_pfn_IPT_AJoypadIsConnected     IPT_fn_bAJoypadConnected
-
 extern int __cdecl SND_fn_bGetStereoSound(void);
 #define AI_M_pfn_SND_IsInStereoMode         SND_fn_bGetStereoSound
 extern int __cdecl SND_fn_bIsMusicPlayingSound(void);
@@ -1778,7 +1764,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsJoypadConnected(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     (void)p_SuperObjPerso;
-    *p_lValue = (long)(AI_M_pfn_IPT_AJoypadIsConnected() & 0xff);
+    *p_lValue = (long)(IPT_fn_bAJoypadConnected() & 0xff);
     return p_stTree;
 }
 

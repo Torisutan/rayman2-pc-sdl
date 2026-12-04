@@ -17,7 +17,7 @@
 #include "MMG/SNA_reloc.h"
 #include "GLI/Camera.h"
 #include "GLI/Texture.h"
-#include "GLI/RasterDefaults.h"
+#include "GLI/watrplan.h"
 #include "GLI/ui_reset_redraw.h"
 #include "GLI/GLI_globals.h"
 #include "GLI/light.h"
@@ -35,7 +35,6 @@ extern void __cdecl MMG_PC_fn_vRunTamperCodeBlock(AI_tdstMind *volatile p_stMind
 /* 0x00412020 */
 extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 extern void __cdecl DNM_p_stDynamicsCameraMechanics(void);
-extern void __cdecl MEC_p_stDynamicsBaseMechanics(void);
 
 /* 0x004B7300 */
 extern unsigned long GAM_PC_g_ulNbFixObject;
@@ -69,7 +68,7 @@ extern char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);
 extern void __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);
 extern void __cdecl FUN_0044d420(void);
 extern char __cdecl FUN_00418960(void);
-extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
+#include "DNM/DNM_types.h"
 extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 extern void __cdecl FUN_00421820(void);
 extern void __cdecl SNA_PC_fn_vSetLoadType(unsigned char);
@@ -77,7 +76,6 @@ extern unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
 extern void __cdecl fn_vInitAllObjectsWhenSavedGameJustLoaded(void);
 extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsigned long _ulIndex);
 extern void __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);
-extern void __cdecl IPT_fn_vActivateAllEntryElements(void);
 extern void __cdecl AGO_vInit(void);
 extern void __cdecl GLI_PC_fn_vReadIniString(const char *, const char *, unsigned long, char *);
 extern void __cdecl GLD_PC_fn_vRestartFrameTimer(void);

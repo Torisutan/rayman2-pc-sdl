@@ -753,11 +753,11 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
         char *ptr = (char *)(p_stMindDst + 1);
 
 
-        p_stLoadedAIModel = (AI_tdstAIModel *)p_stMindSrc->p_stAIModel;
-        p_stLoadedMind->p_stAIModel = (struct AI_tdstAIModel_ *)p_stLoadedAIModel;
+        p_stLoadedAIModel = AI_M_p_stGetAIModel(p_stMindSrc);
+        AI_M_SetAIModel(p_stLoadedMind, p_stLoadedAIModel);
 
 
-        p_p_stScriptAI = &p_stLoadedAIModel->p_stScriptAIIntell;
+        p_p_stScriptAI = &AI_M_p_stGetIntelligenceScriptAIModel(p_stLoadedAIModel);
         if (*p_p_stScriptAI != NULL)
         {
             p_stLoadedMind->p_stIntelligence = (struct AI_tdstIntelligence_ *)
@@ -783,7 +783,7 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
         }
 
 
-        p_p_stScriptAI = &p_stLoadedAIModel->p_stScriptAIReflex;
+        p_p_stScriptAI = &AI_M_p_stGetReflexScriptAIModel(p_stLoadedAIModel);
         if (*p_p_stScriptAI != NULL)
         {
             p_stLoadedMind->p_stReflex = (struct AI_tdstIntelligence_ *)

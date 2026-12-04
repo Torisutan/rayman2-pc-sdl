@@ -50,7 +50,7 @@ extern void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *value);
 extern void __cdecl FUN_00424fe0(unsigned int arg);
 
 extern void __cdecl GEO_xInitGEOError(void);         /* 0x0041BBE0 */
-extern void __cdecl IPT_fn_vFirstInitInput(void);    /* 0x0042DE50 */
+#include "IPT/IPT_Main.h"
 extern void __cdecl RND_fn_vFirstInitRandom(void);   /* 0x00449A50 */
 extern void __cdecl fn_vFirstInitGameMemory(void);   /* 0x004077A0 */
 extern void __cdecl fn_vFirstInitAIMemory(void);     /* 0x00466770 */
@@ -78,7 +78,6 @@ void __cdecl fn_vInitAILevelMemory(unsigned long ulSize);
 void __cdecl AI_fn_vAIUseLevelMemory(void);
 void __cdecl GLI_PC_fn_vInitGliBlock0(uint32_t ulSize);
 void __cdecl GLI_PC_fn_vInitGliBlock1(uint32_t ulSize);
-void __cdecl IPT_fn_vInitMemory(unsigned long _ulMemSize);
 void __cdecl SAI_fn_vInitFixMemory(unsigned long _ulMemSize);
 void __cdecl SAI_fn_vInitLevelMemory(unsigned long _ulMemSize);
 void __cdecl SAI_fn_vSAIUseLevelMemory(void);

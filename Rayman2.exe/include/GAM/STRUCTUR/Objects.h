@@ -49,6 +49,7 @@ typedef unsigned long (tdfn_ulSizeofHandleFunction)();
 
 typedef void (tdfn_vAllocHandleFunction)(struct tdstEngineObject_ *p_stObject);
 
+enum tdeObjectTreeInit_;
 typedef void (tdfn_vInitHandleFunction)(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
 
 unsigned long fn_ulEmptySizeOf();

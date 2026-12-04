@@ -1,7 +1,9 @@
 #ifndef RAYMAN2_SCT_SECTEXT_H
 #define RAYMAN2_SCT_SECTEXT_H
 
+#ifdef WIN32
 #include <windows.h>
+#endif
 #include "cpa_expt.h"
 #include "SCT/Sector.h"
 

@@ -24,7 +24,7 @@
 #include "GAM/PlayAnim.h"
 #include "SAI/SAI.h"
 #include "GLI/Init_Gli.h"
-#include "GLI/RasterDefaults.h"
+#include "GLI/watrplan.h"
 #include "GLI/light.h"
 #include "GLI/Camera.h"
 #include "FON/FON_globals.h"
@@ -40,7 +40,7 @@ extern void __cdecl fn_vKillAllAlwaysModel(void);
 #include "SND/sndfile.h"
 extern void __cdecl MOR_PC_fn_vCleanAllMorphTasks(void); /* 0x00443EF0 */
 extern void __cdecl SND_PrintUsedStaticMemory(void);   /* 0x00403290 */
-extern void __cdecl fn_vReinitEngineClock(void);
+#include "GAM/Clock.h"
 extern void __cdecl fn_vInitAllObjectsWhenNewGameStart(void);
 extern void __cdecl fn_vTestUnusedComport(void);
 
@@ -94,7 +94,6 @@ extern char *__cdecl FIL_PC_fn_szGetDataDir(void);
 extern char *__cdecl FIL_PC_fn_szGetSoundDir(void);
 extern void __cdecl MTH_fn_vInit(void);
 extern void __cdecl GLI_xInitGli(void);
-extern void __cdecl fn_vInitFrameLenght(void);
 extern void __cdecl GAM_fn_vCreateGameDeviceAndViewPorts(void);
 extern void __cdecl GLI_PC_fn_vSetOverlayDevice(unsigned short, unsigned short, void *);
 extern void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);
@@ -116,9 +115,8 @@ extern void __cdecl FUN_0044d420(void);
 #define GAM_g_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
 
 /* 0x40b950 */
-extern void __cdecl fn_vStartEngineClock(void);
 extern void __cdecl fn_vInitAllObjectsWhenPlayerDead(void);
-extern void __cdecl IPT_fn_vActivateAllEntryElements(void);
+#include "IPT/IPT_Main.h"
 extern void *__cdecl GAM_p_stGetBlockEventSlotMemory(unsigned long);
 extern long __cdecl SND_fn_lSendRequestSound(long, long, void *, long, void *);
 

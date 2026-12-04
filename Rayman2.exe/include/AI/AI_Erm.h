@@ -3,6 +3,9 @@
 
 #define E_uwAIFatalFailedAllocationMem ((unsigned short)0x0C)
 
+#define E_uwAIFatalPersoListFull ((unsigned short)0x0E)
+#define E_uwAIFatalPbDeleteInPersoList ((unsigned short)0x10)
+
 #define E_uwAIFatalNotValidProcedure ((unsigned short)0x28)
 
 #define E_uwAIFatalInvalidAccessToField ((unsigned short)0x22)

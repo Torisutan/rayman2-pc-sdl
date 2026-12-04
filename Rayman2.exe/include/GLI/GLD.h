@@ -38,12 +38,12 @@ long __cdecl GLD_bDeleteViewport(short hDev_unused, short hVpPacked);
 
 long __cdecl GLD_bDeleteDevice(short hDev);
 
+struct GLD_tdstViewportAttributes_;
 long __cdecl GLD_bCreateViewport(GLD_tdhDevice  hDev,
                                   struct GLD_tdstViewportAttributes_ *pstViewAttrib,
                                   GLD_tdhViewport *p_hVP);
 
 /* 0x00420a80 */
-struct GLD_tdstViewportAttributes_;
 long __cdecl GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, struct GLD_tdstViewportAttributes_ *pstViewAttrib);
 
 struct GLD_tdstDeviceAttributes_;

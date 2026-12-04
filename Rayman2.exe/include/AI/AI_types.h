@@ -1479,8 +1479,6 @@ long __cdecl SND_fn_lSendRequestSound(long indice, long type, void *evt, long pr
 
 unsigned char __cdecl fn_ucSetDsgVar(unsigned char ucId, unsigned char ucIndex,
                                      AI_tdstMind *p_stMind, AI_tdstGetSetParam *p_stGetSetParam);
-struct IPT_tdstEntryElement_;
-char *__cdecl IPT_fn_szGetEntryActionName(struct IPT_tdstEntryElement_ *_hEntryElement);
 
 unsigned char __cdecl IPT_fn_bIsValidated(struct IPT_tdstEntryElement_ *_hEntryElement);
 float __cdecl IPT_fn_lGetAnalogicValue(struct IPT_tdstEntryElement_ *_hEntryElement);

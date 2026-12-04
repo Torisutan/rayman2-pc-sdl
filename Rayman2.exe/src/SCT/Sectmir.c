@@ -23,11 +23,7 @@ extern void  __cdecl FUN_004239c0(void);
 extern void  __cdecl FUN_004239d0(void);
 extern void  __cdecl FUN_004239e0(void);
 extern long  __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
-extern void  __cdecl GLI_xGetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, POS_tdstCompletePosition *p_stMatrix);
-extern void  __cdecl GLI_xSetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, POS_tdstCompletePosition *p_stMatrix);
-extern void  __cdecl GLI_xSetViewportCamera(short hDevice, short hViewport, long lCam);
-struct GLI_tdstCamera_;
-extern void  __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, struct GLI_tdstCamera_ **p_stCam);
+#include "GLI/Camera.h"
 extern void  __cdecl GLI_xAdjustCameraToViewport2(void *p_stDev, void *p_stVpt, void *p_stCam);
 extern unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(void *p_stObj, POS_tdstCompletePosition *p_stMatA,
                                                                POS_tdstCompletePosition *p_stMatB, void *p_stCam,

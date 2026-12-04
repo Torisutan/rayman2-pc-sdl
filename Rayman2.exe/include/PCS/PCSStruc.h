@@ -9,6 +9,4 @@ typedef struct tdstPhysicalCollSet_
     void *hZdr;
 } tdstPhysicalCollSet;
 
-void *PCS_fn_hGetZdrGeoObjOfPhysicalCollSet(struct tdstPhysicalCollSet_ *_hPhyCollSet);
-
 #endif

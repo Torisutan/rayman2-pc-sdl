@@ -19,9 +19,6 @@ void          __cdecl FUN_00423990(unsigned long arg1_unused,
 void          __cdecl FUN_004239c0(void);                      /* 0x00504080 */
 void          __cdecl FUN_004239d0(void);                      /* 0x00504080 */
 void          __cdecl FUN_004239e0(void);                      /* 0x00504080 */
-void          __cdecl GLI_fn_SinusEffect_vSetState(unsigned char v);      /* 0x0050409c */
-unsigned char __cdecl GLI_fn_SinusEffect_vGetState(void);                  /* 0x0050409c */
-char          __cdecl GLI_fn_SinusEffect_cIsSecondViewportAffected(void);  /* 0x00504088 */
 
 void          __cdecl GLI_fnv_SetDllName(const char *name); /* 0x00504564 */
 void          __cdecl GLI_xClearViewingList(void);                     /* 0x00504848 */

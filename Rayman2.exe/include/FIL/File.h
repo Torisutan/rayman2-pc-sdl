@@ -84,6 +84,7 @@ void *__cdecl FIL_fn_hCreateConcatFileHandle(unsigned long ulNumberOfPath,
                                              unsigned long ulNumberOfFiles);
 
 /* 0x00492df0 */
+struct FIL_tdstConcatFile_;
 void __cdecl fn_vDestroyConcatFileHandle(struct FIL_tdstConcatFile_ *hConcatFile);
 
 /* 0x00492fc0 */

@@ -2,6 +2,7 @@
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/3dData.h"
 #include "GAM/STRUCTUR/State.h"
+#include "GAM/PlayAnim/Anim.h"
 
 /* 0x0040FD30 */
 void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _wFrame);

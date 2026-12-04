@@ -123,6 +123,10 @@ void fn_vStandardGameSetLastTrame(MS_tdxHandleToStandardGame h_StdGame,unsigned 
 { h_StdGame->ulLastTrame=ulLastTrame; }
 
 INLINE
+unsigned char fn_ucStandardGameGetHitPoints(MS_tdxHandleToStandardGame h_StdGame)
+    { return(h_StdGame->ucHitPoints); }
+
+INLINE
 void fn_vStandardGameSetHitPoints(MS_tdxHandleToStandardGame h_StdGame,unsigned char ucHitPoints)
     { h_StdGame->ucHitPoints=ucHitPoints; }
 
@@ -131,12 +135,20 @@ unsigned char fn_ucStandardGameGetHitPointsMax(MS_tdxHandleToStandardGame h_StdG
     { return(h_StdGame->ucHitPointsMax); }
 
 INLINE
+void fn_vStandardGameSetHitPointsInit(MS_tdxHandleToStandardGame h_StdGame,unsigned char ucHitPointsInit)
+    { h_StdGame -> ucSaveHitPoints = ucHitPointsInit ; }
+
+INLINE
 void fn_vStandardGameSetHitPointsMax(MS_tdxHandleToStandardGame h_StdGame,unsigned char ucHitPoints)
     { h_StdGame->ucHitPointsMax=ucHitPoints; }
 
 INLINE
 unsigned char fn_ucStandardGameGetHitPointsMaxMax(MS_tdxHandleToStandardGame h_StdGame)
     { return(h_StdGame->ucHitPointsMaxMax); }
+
+INLINE
+void fn_vStandardGameSetHitPointsMaxMax(MS_tdxHandleToStandardGame h_StdGame,unsigned char ucHitPoints)
+    { h_StdGame->ucHitPointsMaxMax=ucHitPoints; }
 
 INLINE
 unsigned char fn_bf1StandardGameGetIsDesactivateAtAll(MS_tdxHandleToStandardGame h_StdGame)

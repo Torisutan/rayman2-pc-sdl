@@ -33,7 +33,7 @@ extern void __cdecl CAM_fn_vReInitCameras(void);
 extern void HIE_fn_vPopMatrix(void);
 void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
-void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
+#include "DNM/DNM_types.h"
 
 #include "SPO/HieMtStk.h"
 #define GAM_M_h3dDataGetFamily(h3d)               ((tdxHandleToFamilyList)(h3d)->h_Family)
@@ -52,8 +52,6 @@ unsigned long GAM_PC_g_ulNbFixObject;        /* 0x004B7300 */
 unsigned long GAM_PC_g_a_ulFixObject[21];    /* 0x004B7304 */
 
 extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
-
-extern void __cdecl fn_v_DynamicFree(void *param_1);
 
 #include "SCT/Sector.h"
 

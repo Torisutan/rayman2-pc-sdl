@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include "IPT/IPT_globals.h"
 #include "IPT/IPT_Def.h"
+#include "IPT/IPT_Main.h"
 
 extern const float IPT_g_xDefaultAnalogicValue;
 
@@ -37,26 +38,13 @@ unsigned char __cdecl IPT_fn_bIsJustInvalidated(IPT_tdstEntryElement *_hEntryEle
 unsigned char __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement);
 #endif
 
-/* 0x0042E110 */
-char *__cdecl IPT_fn_szGetEntryActionName(IPT_tdstEntryElement *_hEntryElement);
-
 /* 0x0042E5A0 */
 char *__cdecl IPT_fn_p_szGetNameOfKeyName(unsigned short uwKeyCode, unsigned char ucFrenchOrAmerican);
 
 /* 0x0042E540 */
 char *__cdecl FUN_0042E540(struct IPT_tdstEntryElement_ *hEntry);
 
-void          __cdecl IPT_fn_vActivateEntryElement(IPT_tdstEntryElement *_hEntryElement);    /* 0x0042E180 */
-void          __cdecl IPT_fn_vDesactivateEntryElement(IPT_tdstEntryElement *_hEntryElement); /* 0x0042E1A0 */
-unsigned char __cdecl IPT_fn_bModifyIPTAction(IPT_tdstEntryElement *_hElementToChange,
-                                              IPT_tdstEntryElement *_hReplacingElement);     /* 0x0042E2D0 */
-
 float __cdecl IPT_fn_lGetAnalogicValue(IPT_tdstEntryElement *_hEntryElement);
-
-void __cdecl IPT_fn_vResetInputEntry(void);
-unsigned char __cdecl IPT_fn_bAJoypadConnected(void);   /* 0x0042E1C0 */
-unsigned char __cdecl IPT_fn_bAKeyJustPressed(void);    /* 0x0042E600 */
-unsigned char __cdecl IPT_fn_bAButtonPadJustPressed(void); /* 0x0042E690 */
 
 void __cdecl IPT_fn_vReadInput(void);
 unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryElement);

@@ -1,4 +1,5 @@
 #include "SCT/Sector.h"
+#include "GLI/watrplan.h"
 #include "POS/POS_types.h"
 #include "MTH/MTH3D.h"
 #include "GAM/GAM_types.h"
@@ -12,7 +13,6 @@
 extern unsigned short GAM_g_uw5115d0_storage;
 extern void          *g_a_hTextGeoObject[10];
 extern unsigned long  AI_g_ulSpoMask;
-extern unsigned char  GLI_PC_g_cSinusEffectState;
 extern void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt, void *p_stSuperObject,
                                                            long lUnused, unsigned long ulDrawModeMask,
                                                            void *hObject);
@@ -604,11 +604,11 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
             xDepthX = stBoxMin.xX * xSizeB2;
             xDepthY = stBoxMin.xY * xSizeB2;
 
-            if (((((GLI_PC_g_cSinusEffectState == 1)
+            if (((((g_cSinusEffectState == 1)
                    && (hHitSO->lDrawModeMask & 0x80000000UL) == 0)
-                  || (GLI_PC_g_cSinusEffectState == 2
+                  || (g_cSinusEffectState == 2
                       && (hHitSO->lDrawModeMask & 0x80000000UL) != 0))
-                 || GLI_PC_g_cSinusEffectState == 3)
+                 || g_cSinusEffectState == 3)
                 && (stHit.xZ = stHit.xZ + SCT_PC_g_xMirrorHeightOffset,
                     stOrigin.xZ - stHit.xZ < 0.3))
             {

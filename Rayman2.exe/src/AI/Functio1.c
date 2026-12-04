@@ -14,6 +14,7 @@
 #include "HIE/HIE_types.h"
 #include "HIE/HieSpObj.h"
 #include "AI/AI_types.h"
+#include "IPT/IPT_Main.h"
 #include "SCT/SectExt.h"
 #include "IPT/IPT_Hdl.h"
 #include "AI/EnumType.h"
@@ -222,8 +223,7 @@ long __cdecl fn_xMSSoundGetBackGroundDistance(void *h_MSSound);
 #pragma optimize("y", off)
 #pragma optimize("", on)
 
-/* 0x00419B90 */
-extern void *__cdecl fn_p_stDynamGetDynamics(void *h_Dynam);
+#include "DNM/DNM_types.h"
 /* 0x00479220 */
 extern unsigned short __cdecl fn_xMaskOfObstacle(void *_p_stObstacle);
 #define AI_M_pfn_fn_xMaskOfObstacle_fn1       fn_xMaskOfObstacle

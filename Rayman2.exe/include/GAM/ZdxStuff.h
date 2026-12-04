@@ -2,6 +2,7 @@
 #define GAM_ZDXSTUFF_MIRROR_H
 
 #include "LST/LstDef2.h"
+#include "GMT/GMT_types.h"
 
 typedef struct tdstCsaList_ *                ZDX_tdxHandleToCsaList;
 typedef struct tdstZdxList_ *                ZDX_tdxHandleToZdxList;
@@ -64,6 +65,16 @@ typedef struct tdstZoneSetEncapsulation_
 #define C_ucTypeZdr                          (unsigned char)3
 
 unsigned short fn_uwGetIndexFromZdxIndexList(struct tdstZdxIndexList_ * p_stZdxIndexList);
+
+struct HIE_tdstSuperObject_;
+void fn_vGetAllCharactersInContactWithThisZde(struct HIE_tdstSuperObject_ * _hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,struct HIE_tdstSuperObject_ * * _hSuperObjTable,unsigned short * _p_wNumber,GMT_tdxMask _wMaterialMask);
+
+void fn_vThisTypeVsThisType(
+            struct HIE_tdstSuperObject_ * _hCharacter,
+            GMT_tdxMask _wCharacterMask,
+            GMT_tdxMask _wOthersMask,
+            struct HIE_tdstSuperObject_ * * _p_hObjectTable,
+            unsigned short * _p_uwNumber);
 
 #define ZDX_M_ForEachZdxIndexListOfTypeInZoneSet(_ZoneType,_hZoneSet,_hZdxIndexList,_i) \
 	LST2_M_StaticForEachElementOf(&_hZoneSet->hZdxIndexList, _hZdxIndexList, _i)

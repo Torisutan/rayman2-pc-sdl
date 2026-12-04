@@ -6,7 +6,7 @@
 #include "INT/IntersGO.h"
 #include "PO/POProto.h"
 #include "IPO/IPOProto.h"
-#include "PCS/PCSStruc.h"
+#include "PCS/PCS_Prt.h"
 #include "GLI/VisuSet.h"
 
 /* 0x4B9A94 */
@@ -38,9 +38,6 @@ static __inline void HiePick_vCopyTranslationVector(MTH3D_tdstVector *_p_stTrs, 
     HiePick_vCopyTranslationVector((_p_stTrs), POS_fn_vGetTranslationVectorReadOnly(_hMatrix))
 
 #include "GAM/Actions/StdGame.h"
-
-/* 0x0042de30 */
-extern void *__cdecl PO_fn_hGetCollideSet(void *_hPhysicalObject);
 
 extern void HIE_fn_vPopMatrix(void);
 

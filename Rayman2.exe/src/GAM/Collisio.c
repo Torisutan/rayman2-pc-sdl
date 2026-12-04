@@ -48,6 +48,7 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
 #include "PO/POProto.h"
 
 #include "PCS/PCSStruc.h"
+#include "PCS/PCS_Prt.h"
 
 #include "IPO/IPOProto.h"
 

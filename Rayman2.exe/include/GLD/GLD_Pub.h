@@ -1,6 +1,8 @@
 #pragma once
 
+#ifdef WIN32
 #include <windows.h>
+#endif
 #include "MTH/MTH_types.h"
 
 typedef MTH_tdxReal GLD_tdxValue;

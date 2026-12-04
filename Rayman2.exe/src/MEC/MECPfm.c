@@ -8,9 +8,6 @@
 #include "MEC/MEC.h"
 #include "MEC/MECPfm.h"
 
-/* 0x00413110 */
-extern DNM_tdstDynamics *__cdecl fn_p_stDynamGetDynamicsSO (HIE_tdstSuperObject *hSupObj);
-
 #include "MEC/DNMSurSt.h"
 
 #ifndef HIE_fn_bIsSuperObjectValid

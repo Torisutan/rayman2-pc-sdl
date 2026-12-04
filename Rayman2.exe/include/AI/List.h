@@ -1,6 +1,14 @@
 #ifndef RAYMAN2_AI_LIST_H
 #define RAYMAN2_AI_LIST_H
 
+#include "acp_base.h"
+#include "GMT/GMT_types.h"
+
+struct HIE_tdstSuperObject_;
+struct AI_tdstAIModel_;
+struct tdstFamilyList_;
+struct AI_tdstNodeInterpret_;
+
 #define C_ucSizeOfMinimalList 2
 #define C_ucSizeOfMaximalList 30
 #define C_ucEndOfList 255
@@ -23,6 +31,22 @@
 	(p_List)->ucMaxSize = ucNbEltMax;\
 }
 
+#define M_Init3List(p_List) (p_List)->ucNbElt = 3;
+
+#define M_InitScanList(p_List, p_p_Perso) p_p_Perso=p_List->d_TabElt
+#define M_EndingCondScanList(p_List, p_p_Perso) (p_p_Perso < (p_List->d_TabElt + p_List->ucNbElt))
+#define M_GoNextScanList(p_List, p_p_Perso) p_p_Perso++
+
+typedef enum tdePosInList_{
+	E_pil_First,
+	E_pil_Last,
+	E_pil_StartedPos,
+	E_pil_StartedPos3,
+	E_pil_StartedPosMAx = (255+2 -E_pil_StartedPos)
+}tdePosInList;
+
+typedef char Bool;
+
 typedef struct tdstList1_ {
 	unsigned char ucNbElt;
 	unsigned char ucMaxSize;
@@ -35,26 +59,29 @@ typedef struct tdstList_ {
 	struct HIE_tdstSuperObject_ *d_TabElt[C_ucSizeOfMaximalList];
 } tdstList;
 
-void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);   /* 0x004838F0 */
+void fn_vPutInList (tdstList *p_List, struct HIE_tdstSuperObject_ *p_Perso);                                  /* 0x00483120 */
+void fn_vInsertPersoAtPositionInList (tdstList *p_List, struct HIE_tdstSuperObject_ *p_Perso, unsigned char ucPosition); /* 0x00483150 */
+Bool fn_bFindPersoInList(tdstList *p_List, struct HIE_tdstSuperObject_ *p_Perso);                              /* 0x004831D0 */
+Bool fn_bFindModelInList(tdstList *p_List, struct AI_tdstAIModel_ *_p_stModel);                                /* 0x00483210 */
+Bool fn_bFindFamilyInList(tdstList *p_List, struct tdstFamilyList_ *hFamily);                                  /* 0x00483260 */
+Bool fn_bFindPersoAndDeleteInList (tdstList *p_List, struct HIE_tdstSuperObject_ *p_Perso);                    /* 0x004832B0 */
+struct HIE_tdstSuperObject_ *fn_p_stGetPersoInList(tdstList *p_List, unsigned char ucPosition);                /* 0x004838F0 */
+void fn_vDeletePersoAtPositionInList (tdstList *p_List, unsigned char ucPosition);                             /* 0x00483340 */
+void fn_vSortListByFamily(tdstList *p_List, struct tdstFamilyList_ *hFamily);                                  /* 0x004833D0 */
+void fn_vSortListByModel(tdstList *p_List, struct AI_tdstAIModel_ *_p_stModel);                                /* 0x00483460 */
+void fn_vUnionList (tdstList *p_ListA, tdstList *p_ListB, tdstList *p_ListC);                                  /* 0x00483510 */
+void fn_vInterList (tdstList *p_ListA, tdstList *p_ListB, tdstList *p_ListC);                                  /* 0x004835D0 */
+void fn_vDiffList (tdstList *p_ListA, tdstList *p_ListB, tdstList *p_ListC);                                   /* 0x00483640 */
+void fn_vAddList (tdstList *p_ListA, tdstList *p_ListB);                                                       /* 0x004836C0 */
 
-/* 0x004831D0 */
-unsigned char __cdecl fn_bFindPersoInList(void *p_List, void *p_Perso);
+void fn_vAffectZddInList(tdstList *, struct HIE_tdstSuperObject_ *, unsigned char, ACP_tdxIndex);                 /* 0x00483740 */
+void fn_vAffectZdeInList(tdstList *, struct HIE_tdstSuperObject_ *, unsigned char, ACP_tdxIndex, GMT_tdxMask uwMask); /* 0x004837A0 */
+void fn_vAffectTypeZdeWithTypeZdeInList(tdstList *, struct HIE_tdstSuperObject_ *, GMT_tdxMask xPersoMask, GMT_tdxMask xOthersMask); /* 0x00483810 */
 
-/* 0x00483210 */
-unsigned char __cdecl fn_bFindModelInList(void *p_List, void *_p_stModel);
+unsigned char fn_ucAtLeastOnePersoInZdd(struct HIE_tdstSuperObject_ *p_stPerso, unsigned char ucModulOrCharact, ACP_tdxIndex xZoneId); /* 0x00483870 */
+unsigned char fn_ucAtLeastOnePersoInZde(struct HIE_tdstSuperObject_ *p_stPerso, unsigned char ucModulOrCharact, ACP_tdxIndex xZoneId, GMT_tdxMask xMask); /* 0x004838B0 */
 
-/* 0x00483260 */
-unsigned char __cdecl fn_bFindFamilyInList(void *p_List, void *hFamily);
-
-void __cdecl fn_vPutInList(void *p_List, void *p_Perso);                       /* 0x00483120 */
-void __cdecl fn_vInsertPersoAtPositionInList(void *p_List, void *p_Perso, unsigned char ucPosition); /* 0x00483150 */
-void __cdecl fn_vDeletePersoAtPositionInList(void *p_List, unsigned char ucPosition);  /* 0x00483340 */
-char __cdecl fn_bFindPersoAndDeleteInList(void *p_List, void *p_Perso);        /* 0x004832B0 */
-void __cdecl fn_vUnionList(void *p_ListA, void *p_ListB, void *p_ListC);       /* 0x00483510 */
-void __cdecl fn_vInterList(void *p_ListA, void *p_ListB, void *p_ListC);       /* 0x004835D0 */
-void __cdecl fn_vDiffList(void *p_ListA, void *p_ListB, void *p_ListC);        /* 0x00483640 */
-void __cdecl fn_vAddList(void *p_ListA, void *p_ListB);                        /* 0x004836C0 */
-void __cdecl fn_vSortListByFamily(void *p_List, void *hFamily);                /* 0x004833D0 */
-void __cdecl fn_vSortListByModel(void *p_stList, void *_p_stModel);            /* 0x00483460 */
+struct AI_tdstNodeInterpret_ * fn_p_stListSelect(tdstList * p_List, char b_cInverse, struct AI_tdstNodeInterpret_ *p_stTree );   /* 0x00483930 */
+struct AI_tdstNodeInterpret_ * fn_p_stListSort (tdstList * p_List, unsigned char ucWantedNbElt, char b_cIncrease, struct AI_tdstNodeInterpret_ *p_stTree ); /* 0x004839D0 */
 
 #endif

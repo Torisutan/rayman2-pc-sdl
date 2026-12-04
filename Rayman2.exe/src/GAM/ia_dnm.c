@@ -32,12 +32,6 @@ typedef void (*tdpfnDynamicFunction)(DNM_tdstDynamics *_p_stDynamics, HIE_tdstSu
                                      void *_p_stParsingDatas, void *_h_MecIdCard, MTH_tdxReal _xDT);
 #define g_a_pfnDynamicFunction ((tdpfnDynamicFunction *)GAM_g_a_pfnDynamicFunction)
 
-/* 0x0042DE30 */
-extern void *__cdecl fn_p_stDynamGetParsingDatas(void *h_Dynam);
-extern void __cdecl fn_vDynamSetUsedMechanics(void *h_Dynam, long eUsedMechanics);
-struct DNM_stMecBaseIdCard;
-void __cdecl DNM_fn_vChangeIdCard(DNM_tdstDynamics *p_stDynamics, struct DNM_stMecBaseIdCard *hNewIdCard);
-
 #include "GLI/Material.h"
 extern ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject(MTH3D_tdstVector *p_stVertexA,
                                                                      MTH3D_tdstVector *p_stVertexB,

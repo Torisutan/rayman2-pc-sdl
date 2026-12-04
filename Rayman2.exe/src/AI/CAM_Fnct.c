@@ -33,9 +33,7 @@ extern HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumbe
 /* 0x0044C2D0 */
 extern char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector);
 #define AI_CAM_M_pfn_cGetSectorCameraType    fn_cGetSectorCameraType
-/* 0x0042DE30 */
-extern void *__cdecl fn_p_stDynamGetParsingDatas(void *h_Dynam);
-#define AI_CAM_M_pfn_p_stDynamGetParsingDatas fn_p_stDynamGetParsingDatas
+#include "DNM/DNM_types.h"
 #define AI_CAM_C_e_MainViewport  1
 
 #define AI_CAM_M_pfn_vSetCineinfoWorkFromCurrent CAM_fn_vSetCineinfoWorkFromCurrent

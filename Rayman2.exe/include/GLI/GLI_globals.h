@@ -167,9 +167,6 @@ extern char GLI_PC_g_aszDllFileName[0x104];
 #define GLI_PC_g_szDllCode           (GLI_PC_g_aszDllCode)
 #define GLI_PC_g_szDllFileName       (GLI_PC_g_aszDllFileName)
 
-/* 0x00504088 */
-extern char g_cSinusEffectFlag;
-
 extern char GLI_PC_g_aszEnumModesDriver[0x20];
 extern char GLI_PC_g_aszEnumModesDevice[0x20];
 #define GLI_PC_g_szEnumModesDriver (GLI_PC_g_aszEnumModesDriver)
@@ -260,9 +257,7 @@ extern void          *GLI_PC_g_hCdFallbackFile;            /* 0x004B9ABC */
 #define GLI_AA_hOverlaySemaphore  OFFSET GLI_PC_g_hOverlaySemaphore
 #define GLI_AA_ProgressUiObject   OFFSET GLI_PC_g_stProgressUi
 
-/* 0x0050409C */
-extern unsigned char GLI_PC_g_cSinusEffectState;
-#define GLI_AA_cSinusEffectState  OFFSET GLI_PC_g_cSinusEffectState
+#define GLI_AA_cSinusEffectState  OFFSET g_cSinusEffectState
 
 extern void (*GLI_DRV_g_vDoOpaqueTextureSelection)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT); /* 0x00504528 */
 extern void (*GLI_DRV_g_vSetZClip)(MTH_tdxReal xZClip, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT); /* 0x0050482C */

@@ -16,8 +16,6 @@ MTH_tdxReal CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal _xAngle);                
 MTH_tdxReal CAM_fn_xComputeHorizontalAngle(MTH3D_tdstVector *_p_stOrgVector, MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stAxisZ); /* 0x00433390 */
 MTH_tdxReal CAM_fn_xComputeVerticalAngle(MTH3D_tdstVector *_p_stOrgVector, MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stAxisZ);   /* 0x004335C0 */
 DNM_tdstReport *fn_pstGetDNMReport(HIE_tdstSuperObject *_p_SuperObjPerso);
-void *fn_p_stDynamGetParsingDatas(void *_h_Dynam);
-void *fn_p_stDynamGetDynamics(void *_h_Dynam);
 void CAM_fn_vComputeCameraSystemAxis(DNM_tdstDynamics *_p_stDynamics, HIE_tdstSuperObject *_h_SupObj,
 	MTH3D_tdstVector *_p_stNewPosition, MTH3D_tdstVector *_p_stNewTarget,
 	MTH3D_tdstVector *_p_stAxisX, MTH3D_tdstVector *_p_stAxisY, MTH3D_tdstVector *_p_stAxisZ);

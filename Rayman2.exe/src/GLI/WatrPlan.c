@@ -1,4 +1,4 @@
-#include "GLI/RasterDefaults.h"
+#include "GLI/watrplan.h"
 #include "GLI/GLI_globals.h"
 
 #include <math.h>
@@ -69,20 +69,20 @@ void __cdecl GLI_vInitWaterplaneModule(void)
     GLI_M_a3_lSinEffectBase[1] = 0;    /* 0x5042F4 */
     GLI_M_a3_lSinEffectBase[2] = 0;    /* 0x5042F8 */
     GLI_RD_g_l401c = 0x41200000;
-    GLI_PC_g_cSinusEffectState = 0;
+    g_cSinusEffectState = 0;
     g_cSinusEffectFlag = 0;   /* 0x00504088 */
 }
 
 /* 0x00423c00 */
-void __cdecl GLI_fn_SinusEffect_vSetState(unsigned char v)
+void GLI_fn_SinusEffect_vSetState( char _cState )
 {
-    GLI_PC_g_cSinusEffectState = v;
+    g_cSinusEffectState = _cState;
 }
 
 /* 0x00423c10 */
-unsigned char __cdecl GLI_fn_SinusEffect_vGetState(void)
+char GLI_fn_SinusEffect_vGetState( void )
 {
-    return GLI_PC_g_cSinusEffectState;
+    return g_cSinusEffectState;
 }
 
 /* 0x00423C20 */
@@ -100,7 +100,7 @@ char __cdecl GLI_fn_SinusEffect_vGetFlag(void)
 /* 0x00423c40 */
 char __cdecl GLI_fn_SinusEffect_cIsSecondViewportAffected(void)
 {
-    return (char)(g_cSinusEffectFlag & 0x01);
+    return (char)(g_cSinusEffectFlag & C_SinusEffect_cAffectSecondViewPort);
 }
 
 /* 0x00423C50 */
@@ -172,7 +172,7 @@ void __cdecl GLI_vSaveSinusContext(void)
     stSinEffectAmpSaved = GLI_M_stSinEffectAmp;
     stSinEffectVectorSaved = stSinEffectVector;
     xSinusEffectDepthStartSaved = xSinusEffectDepthStart;
-    g_cSinusEffectStateSaved = (char)GLI_PC_g_cSinusEffectState;
+    g_cSinusEffectStateSaved = g_cSinusEffectState;
     g_cSinusEffectFlagSaved = g_cSinusEffectFlag;
 }
 
@@ -188,6 +188,6 @@ void __cdecl GLI_vRestoreSinusContext(void)
     GLI_M_stSinEffectAmp = stSinEffectAmpSaved;
     stSinEffectVector = stSinEffectVectorSaved;
     xSinusEffectDepthStart = xSinusEffectDepthStartSaved;
-    GLI_PC_g_cSinusEffectState = (unsigned char)g_cSinusEffectStateSaved;
+    g_cSinusEffectState = g_cSinusEffectStateSaved;
     g_cSinusEffectFlag = g_cSinusEffectFlagSaved;
 }

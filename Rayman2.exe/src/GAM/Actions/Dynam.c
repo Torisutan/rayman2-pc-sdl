@@ -17,11 +17,6 @@ extern unsigned char g_ucGameModuleId;
 
 typedef unsigned char (__cdecl *t_fn_ucIsAnAlwaysObject)(struct tdstEngineObject_ *p_stObject);
 
-MS_tdxHandleToDynam __cdecl fn_h_DynamRealAlloc(void);  /* 0x00412C70 */
-extern void __cdecl fn_v_DynamicAlloc(MS_tdxHandleToDynam h_Dynam, eDynamicSize eSize,
-                                      ACP_tdxBool bCollision, ACP_tdxBool bAlways);  /* 0x00412CA0 */
-/* 0x00412DF0 */
-void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam);
 #define DNM_fn_v_DynamicFree         fn_v_DynamicFree
 extern unsigned char __cdecl fn_ucIsAnAlwaysObject(void *p_stObject);
 #define DNM_fn_ucIsAnAlwaysObject    ((t_fn_ucIsAnAlwaysObject)fn_ucIsAnAlwaysObject)
@@ -33,7 +28,7 @@ extern unsigned char __cdecl fn_ucIsAnAlwaysObject(void *p_stObject);
 
 #define DNM_fn_p_stDynamGetDynamics    fn_p_stDynamGetDynamics
 
-extern void __cdecl fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam, void *p_stDynam);  /* 0x0042DB20 */
+/* 0x00412DF0 */
 extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 #include "DNM/DNM_types.h"
@@ -51,29 +46,28 @@ unsigned long __cdecl fn_ulDynamSizeOf(void)
 }
 
 /* 0x00419B90 */
-void *__cdecl fn_p_stDynamGetDynamics(MS_tdxHandleToDynam h_Dynam)
+struct DNM_tdstDynamics_ *fn_p_stDynamGetDynamics(MS_tdxHandleToDynam h_Dynam)
 {
-    return(h_Dynam->p_stDynamics);
+	return(h_Dynam->p_stDynamics);
 }
 
-void __cdecl fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam, void *p_stDynam)
+void fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam,struct DNM_tdstDynamics_ *p_stDynam)
 {
-    h_Dynam->p_stDynamics = (DNM_tdstDynamics *)p_stDynam;
+	h_Dynam->p_stDynamics = p_stDynam;
 }
 
-void *__cdecl fn_p_stDynamGetParsingDatas(MS_tdxHandleToDynam h_Dynam)
+struct DNM_stParsingDatas *fn_p_stDynamGetParsingDatas(MS_tdxHandleToDynam h_Dynam)
 {
-    return(h_Dynam->p_stParsingDatas);
+	return(h_Dynam->p_stParsingDatas);
 }
 
-void __cdecl fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam, void *p_stParsingDatas)
+void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,struct DNM_stParsingDatas *p_stParsingDatas)
 {
-    h_Dynam->p_stParsingDatas = (DNM_tdstParsingDatas *)p_stParsingDatas;
+	h_Dynam->p_stParsingDatas = p_stParsingDatas;
 }
 
 #include "GAM/GAM_types.h"
 void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
-extern void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam);
 void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
 
@@ -199,7 +193,7 @@ void __cdecl fn_vDynamFree(struct tdstEngineObject_ *p_stObject)
     M_GameFreeInHLM(p_stObject->h_Dynam);
 }
 
-void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType)
+void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, tdeObjectTreeInit eObjIniType)
 {
 
     if (eObjIniType >= 0 && eObjIniType <= 4)
@@ -209,7 +203,7 @@ void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType
     }
 }
 
-void __cdecl fn_vDynamDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vDynamDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject==NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);

@@ -4,6 +4,7 @@
 
 #include "AI/CAM_Base.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/CollSet.h"
 #include "GAM/Actions/StdGame.h"
 #include "HIE/HIE_types.h"
 #include "MTH/MTH3D.h"

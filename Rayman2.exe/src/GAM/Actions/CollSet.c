@@ -278,14 +278,14 @@ void * __cdecl CS_fn_hGetActivationListInCollSet(unsigned char ucZoneType, void 
    }
 }
 
-unsigned char __cdecl CS_fn_ucGetCharacterPriority(void *hCollSet)
+unsigned char CS_fn_ucGetCharacterPriority(MS_tdxHandleToCollSet _hCollSet)
 {
-    return ((MS_tdxHandleToCollSet)hCollSet)->ucCharacterPriority;
+   return( _hCollSet->ucCharacterPriority );
 }
 
-void __cdecl CS_fn_vSetCharacterPriority(void *hCollSet, unsigned char ucPriority)
+void CS_fn_vSetCharacterPriority(MS_tdxHandleToCollSet hCollSet,unsigned char _ucPriority)
 {
-    ((MS_tdxHandleToCollSet)hCollSet)->ucCharacterPriority = ucPriority;
+   hCollSet->ucCharacterPriority = _ucPriority;
 }
 
 ACP_tdxBool __cdecl fn_bCollSetGetCharacterNoCollisionWithMap(void *hCollSet)

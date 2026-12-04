@@ -18,6 +18,7 @@
 ACP_tdxHandleOfObject g_hCollisionGeoObj;        /* 0x0050036c */
 ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;  /* 0x00501404 */
 
+#include "GAM/PhysiCol.h"
 #define D_ZdxStuff_StructureDefine
 #include "GAM/ZdxStuff.h"
 
@@ -28,12 +29,11 @@ extern ACP_tdxIndex GEO_xGetGeometricObjectNumberOfElementsMax(ACP_tdxHandleOfOb
 extern ACP_tdxIndex GEO_lGetAlignedBoxNbBoxes(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement);
 extern ACP_tdxIndex GEO_lGetConeNbCones(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement);
 
-/* 0x0042DE30 */
-extern void *PO_fn_hGetCollideSet(void *_hPhysicalObject);
+#include "PO/POProto.h"
+#include "PCS/PCS_Prt.h"
+/* 0x00444790 */
 extern ACP_tdxHandleOfObject PCS_fn_hGetGeoObjOfPhysicalCollSet(unsigned char ucZoneType,
                                                                 void *_hPhyCollSet);
-
-extern void *PCS_fn_hGetZddGeoObjOfPhysicalCollSet(void *_hPhyCollSet);
 
 /* 0x0040DBD0 */
 typedef int ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob0,
@@ -48,8 +48,6 @@ extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);  /* 0x004077E0 *
 ZDX_tdxHandleToZoneSetEncapsulation fn_p_stCreateZoneSetEncapsulation(void);
 
 /* 0x0040CFA0 */
-extern void *PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(void *_hPhyCollSet);
-
 typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0;
 
 void fn_vGetAllObjectsInModuleZdd( HIE_tdstSuperObject *hSuperObj, unsigned char _ucChannelNumber, HIE_tdstSuperObject * * p_hSuperObjTable, long _lNumberMaxOfObjects, long * _p_lCurrentNumberOfObjects);
