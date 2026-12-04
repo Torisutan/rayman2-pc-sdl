@@ -180,7 +180,19 @@ extern MTH_tdxReal MTH3D_M_xNormVector(MTH3D_tdstVector *VectA);
         }
 #endif
 
-#if defined(NITRO)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* The retail code's order and precision: sum of squares, square root and inverse norm at 53 bits,
+ * each component rounded to float at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 35) */
+#define MTH3D_M_vNormalizeVector(VectDest, VectA)                                  \
+         {																		   \
+			register double inv_norm= 1.0 / sqrt( (double)(VectA)->xX * (VectA)->xX \
+			                                    + (double)(VectA)->xY * (VectA)->xY \
+			                                    + (double)(VectA)->xZ * (VectA)->xZ ); \
+			(VectDest)->xX = (MTH_tdxReal)( (VectA)->xX * inv_norm );              \
+			(VectDest)->xY = (MTH_tdxReal)( (VectA)->xY * inv_norm );              \
+			(VectDest)->xZ = (MTH_tdxReal)( (VectA)->xZ * inv_norm );              \
+         }
+#elif defined(NITRO)
 extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVector *VectA);
 #elif !defined(U64)
 #define MTH3D_M_vNormalizeVector(VectDest, VectA)                                  \

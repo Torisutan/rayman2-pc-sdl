@@ -149,6 +149,17 @@
 #define NO_ASSEMBLY_IN_SND
 #endif /* MTH_C_DEV */
 
+/* =========== x87 precision on the other compilers =============== */
+/* The retail compilers (MSVC 5.0 and 6.0) keep float intermediates on the x87 stack at 53 bits
+ * and round only at stores; the others round every intermediate to float (SSE, or /fp:precise
+ * on x87). With OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 the shared forms whose retail code keeps
+ * every intermediate on the stack compute them in double (docs/PLAN.md, platform macros) */
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+#if defined(MTH_PC_DEV) || defined(MTH_C_DEV)
+#define OPTIMIZED_FOR_PC_FLOATS_LIKE_X87
+#endif /* MTH_PC_DEV || MTH_C_DEV */
+#endif /* !_MSC_VER || _MSC_VER > 1200 */
+
 #ifdef MTH_PC_FINAL
 #define MTH_RealIsFloat
 #endif

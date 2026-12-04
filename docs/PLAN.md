@@ -162,6 +162,21 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   Ski_10 60, Water_10 60, same as SSE2), and Morb_00 gains a `world.nb` difference at frame 1222
   that the SSE2 build does not have; runs twice identically. Not better: no flag change. Next:
   per-form precision in a new MTH branch.
+  **Per-form precision, normalise (done 04.12.2026):** `OPTIMIZED_FOR_PC_FLOATS_LIKE_X87`
+  (`MTH/MTH_def.h`, every compiler but MSVC 5.0/6.0; Platform macros table) gives
+  `MTH3D_M_vNormalizeVector` a `double` form in the retail order (MSVC 5.0 keeps sum of squares,
+  `fsqrt`, `1/x` and each product on the stack, no spill; one rounding per stored component).
+  The retail compilers never see it (bytes unchanged). Unit level: normalise and the
+  correct-matrix pair 100% exact in every build with the asm branch (MSVC SSE2, clang-cl, x87) and
+  in the MSVC C branch on x87; the C branch on SSE stays at 12.8% (its cross product rounds each
+  product: the C forms of the asm functions need their own `double` forms, next step). Game level,
+  first `actor.matrix` difference against `base_vc5`: boat01 68 -> 69, Morb_00 64 -> 210, Ski_10
+  60 -> 107, Water_10 60 -> 205 (menu has none; its `rnd.index` difference at frame 66 is the
+  same in every modern build); the drift then reaches `world.nb`/`rnd.index` later (Morb_00 1204,
+  boat01 465, Water_10 1096, Ski_10 501 as before). Runs twice identically. New baseline for the
+  MSVC configuration: `build/regress/base_modern` (the old one kept as `base_modern_prex87`); the
+  clang, noasm and Linux gates take the same branch and record theirs at their next run. The next
+  site in Morb_00 is `POS_fn_vQuatToMat` (frame 210, as measured before).
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
@@ -1725,6 +1740,7 @@ its condition.
 | `OPTIMIZED_FOR_PC_FLOATS_WITH_ASM` | feature | MTH asm branch: 32-bit x86 MSVC / clang-cl only, not with `WIN64` |
 | `OPTIMIZED_FOR_PC_FLOATS` | feature | MTH C branch: every other target (Phase 2) |
 | `MTH_C_DEV` | MTH target | set in `MTH/MTH_def.h` beside the original's `MTH_PC_DEV`/`MTH_U64_DEV`/`MTH_NITRO_DEV` when `WIN64`, `LINUX`, `OSX`, `PSP` or `WIIU` is defined: `OPTIMIZED_FOR_PC_FLOATS` without `..._WITH_ASM` (Phase 4 "MTH target selection") |
+| `OPTIMIZED_FOR_PC_FLOATS_LIKE_X87` | MTH precision | set in `MTH/MTH_def.h` for `MTH_PC_DEV` and `MTH_C_DEV` on every compiler but the retail ones (`_MSC_VER` above 1200 or not MSVC): shared forms whose retail code keeps every intermediate on the x87 stack compute them in `double` (Phase 2 "modern build regression reference", amendment) |
 | `NO_ASSEMBLY_IN_AI`, `NO_ASSEMBLY_IN_SNA`, `NO_ASSEMBLY_IN_SND` | feature | set by `MTH_C_DEV` in `MTH/MTH_def.h` beside the original's `NO_ASSEMBLY_IN_GLI` (which its non-PC targets set and `GLI` tests): the module's C form instead of its x86 inline assembly (`AI/FuncRay2.c` CPU counter, `MMG/SNA.c` debugger stop, `SND/pc_cputest.c` CPU probe; `GLI/timer_sub2.c` defines the counter AI's C form reads under `NO_ASSEMBLY_IN_AI`); the PC asm stays the `#else` |
 | `OPTIMIZED_FOR_MMX_WITH_ASM` | feature | the linked sound drivers' MMX asm objects (`WAVMWBVR.dll/src/mixer/mix*.asm`, `APMmxBVR.dll/src/mmx/mmx*.asm`), set only on request (CMake `R2_SND_MMX_ASM`, 32-bit x86 MSVC / clang-cl, for comparison); by default and on every other target their C branches `src/mixer/sndmix_pc.c`, `src/mmx/sndadpcm_mmx_pc.c` |
 | `FILE_MODE_C_WIN95` | feature | Win32 API for level data files, ini files and MMG memory; set in `SND/snddef.h` unless `GAMECONSOLE`, `USE_SDL` or `RAYMAN2_C_RUNTIME`; C runtime otherwise |
