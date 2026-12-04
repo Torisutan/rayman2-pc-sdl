@@ -44,7 +44,7 @@ ACP_tdxIndex __cdecl MOR_fn_xPrepareMorph(HIE_tdstSuperObject *_hActorSuperObjec
                                           ACP_tdxIndex _xEndIndexInObjectTable,
                                           int _iNbMillisecond, int _iStart, int _iEnd,
                                           unsigned char _ucMorphType,
-                                          unsigned short _xChannelIndex)
+                                          ACP_tdxIndex _xChannelIndex)
 {
     MS_tdxHandleTo3dData    h_3dData    = M_GetMSHandle(_hActorSuperObject, 3dData);
     void                   *hMorphList  = fn_h3dDataGetMorphList(h_3dData);
@@ -178,10 +178,10 @@ ACP_tdxIndex __cdecl MOR_fn_xStopMorph(HIE_tdstSuperObject *_hActorSuperObject,
 }
 
 ACP_tdxIndex __cdecl MOR_fn_xMorphing(HIE_tdstSuperObject *_hActorSuperObject,
-                                      short _xStartIndexInObjectTable,
-                                      short _xEndIndexInObjectTable,
+                                      ACP_tdxIndex _xStartIndexInObjectTable,
+                                      ACP_tdxIndex _xEndIndexInObjectTable,
                                       int _iRatio,
-                                      unsigned short _xChannelIndex)
+                                      ACP_tdxIndex _xChannelIndex)
 {
     MS_tdxHandleTo3dData   h_3dData   = M_GetMSHandle(_hActorSuperObject, 3dData);
     tdstObjectsTablesList *h_ObjTbl   = fn_h3dDataGetCurrentObjectsTable(h_3dData);
@@ -494,7 +494,7 @@ void *__cdecl MOR_fn_hGetMorphedObject(short _xIndex)
     return MorphList[_xIndex].p_stMorphPO;
 }
 
-void __cdecl MOR_fn_vDoMorph(short _xIndex)
+void __cdecl MOR_fn_vDoMorph(ACP_tdxIndex _xIndex)
 {
     MOR_fn_vMorphTo(&MorphList[_xIndex]);
 }

@@ -379,12 +379,9 @@ void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj);
 void __cdecl fn_vCalculeLumiereEffet(HIE_tdstSuperObject *p_stSuperObj);
 void HIE_fn_vPopMatrix(void);
 
-/* 0x00409910 */
-extern void __cdecl TFMT_vChangeLetter(void *hSuperObjPerso, unsigned char ucPosLetter, unsigned char ucLetter);
+#include "GAM/TextFrmt.h"
 
-extern short __cdecl MOR_fn_xStopMorph(HIE_tdstSuperObject *, unsigned short);             /* 0x443890 */
-extern short __cdecl MOR_fn_xMorphing(HIE_tdstSuperObject *, short, short, int, unsigned short); /* 0x443990 */
-extern short __cdecl MOR_fn_xPrepareMorph(HIE_tdstSuperObject *, short, short, int, int, int, unsigned char, unsigned short); /* 0x4435E0 */
+#include "MOR/MOR.h"
 
 #define AI_M_pfn_fn_pstGetDNMReport fn_pstGetDNMReport
 
@@ -439,8 +436,6 @@ extern void __cdecl SND_pc_fn_vSetSoundFixedGlobal(double dValue);
 extern long __cdecl GLI_fn_lRequestNewDisplayMode(long);
 
 extern void __cdecl GLI_fn_vSetBrightness(long lValue);
-
-extern void __cdecl TFMT_vSetDefaultValuesCharacter(float xCharWidth, float xLineHeight, float xCharZoom);
 
 char AI_PAD_cAnalogMinX_storage = -50;  /* 0x4A40A4 */
 char AI_PAD_cAnalogMaxX_storage =  50;  /* 0x4A40A8 */
@@ -1377,7 +1372,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stBuildObjectTableFromTableAndStringProcedure
     {
         float         xScreenWidth;
         long          lStart, lEnd;
-        unsigned char stStatus[0x30];
+        tdstTfmtStatus stStatus;
 
         pszChar = fn_szGetStringFromTextOrStringParam(&stParam);
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
@@ -1390,7 +1385,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stBuildObjectTableFromTableAndStringProcedure
         if (lStart < 0)
             lStart = 0;
 
-        TFMT_wPositionModulesAccordingToText(stStatus, p_SuperObjPerso, pszChar,
+        TFMT_wPositionModulesAccordingToText(&stStatus, p_SuperObjPerso, pszChar,
                                              lStart, lEnd, xScreenWidth, NULL, -1);
     }
         return p_stTree;

@@ -41,23 +41,7 @@ char                 AI_PC_szSlotNameBuf[8];          /* 0x004E93F0 */
 /* 0x004B9A94 */
 unsigned long        AI_g_ulSpoMask;
 
-typedef struct AI_tdstTfmtLineResults_ {
-    short             wStartChar;
-    short             wEndChar;
-    MTH3D_tdstVector  stLineOrigin;
-} AI_tdstTfmtLineResults;
-
-typedef struct AI_tdstTfmtStatus_ {
-    MTH_tdxReal xScreenWidth;
-    MTH_tdxReal xBaseCharX, xBaseCharZ;
-    MTH_tdxReal xBaseToAddX;
-    MTH_tdxReal xRandomPosRadius;
-    MTH_tdxReal xCharWidth, xLineHeight, xCharZoom;
-    MTH_tdxReal xCurCharZoom;
-    MTH_tdxReal xCurCharWidth;
-    long        hSourceObjectTable;     /* 0x408A00 */
-    char        cJustificationMode;
-} AI_tdstTfmtStatus;
+#include "GAM/TextFrmt.h"
 
 extern ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(          /* 0x0045D740 */
     MTH3D_tdstVector *, MTH3D_tdstVector *, HIE_tdstSuperObject *,
@@ -1320,8 +1304,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
     case AI_eFunc_GetFormattedTextInfo:
         {
             unsigned char ucArrayStartCharId, ucArrayEndCharId, ucArrayPosVectorId, ucMaxNbLines, ucCurrentLine;
-            AI_tdstTfmtStatus stStatus;
-            AI_tdstTfmtLineResults *d_stLineResults;
+            tdstTfmtStatus stStatus;
+            tdstTfmtLineResults *d_stLineResults;
             MTH_tdxReal xScreenWidth;
             char *pszString;
 
@@ -1338,9 +1322,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             M_EvalNextParameter(p_stValue);
             ucMaxNbLines = M_ReturnParam_lValue(p_stValue);
 
-            d_stLineResults = (AI_tdstTfmtLineResults *) _alloca(sizeof(AI_tdstTfmtLineResults) * ucMaxNbLines);
+            d_stLineResults = (tdstTfmtLineResults *) _alloca(sizeof(tdstTfmtLineResults) * ucMaxNbLines);
 
-            ucMaxNbLines = ucCurrentLine = AI_RT_TFMT_wPositionModulesAccordingToText(&stStatus, p_SuperObjPerso, pszString, 0, -1, xScreenWidth, d_stLineResults, ucMaxNbLines);
+            ucMaxNbLines = ucCurrentLine = TFMT_wPositionModulesAccordingToText(&stStatus, p_SuperObjPerso, pszString, 0, -1, xScreenWidth, d_stLineResults, ucMaxNbLines);
 
             while ( ucCurrentLine -- )
             {

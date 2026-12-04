@@ -2,6 +2,7 @@
 
 #include "ACP/ACP_types.h"
 #include "GAM/PlayAnim.h"
+#include "SPO/HieHand.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,23 +35,26 @@ typedef struct MOR_tdstMorphStruct_
     void                *p_stMorphPO;
 } MOR_tdstMorphStruct;
 
+/* 0x004435E0 */
+ACP_tdxIndex MOR_fn_xPrepareMorph (HIE_tdxHandleToSuperObject _hActorSuperObject ,
+                                   ACP_tdxIndex _xStartIndexInObjectTable , ACP_tdxIndex _xEndIndexInObjectTable   ,
+								   int _iNbMillisecond , int _iStart , int _iEnd ,
+                                   unsigned char _ucMorphType , ACP_tdxIndex _xChannelIndex);
+
 /* 0x00443890 */
-ACP_tdxIndex __cdecl MOR_fn_xStopMorph(HIE_tdstSuperObject *_hActorSuperObject,
-                                       unsigned short _xChannelIndex);
+ACP_tdxIndex MOR_fn_xStopMorph    (HIE_tdxHandleToSuperObject _hActorSuperObject , unsigned short _xChannelNumber);
+
+ACP_tdxIndex MOR_fn_xMorphing (HIE_tdxHandleToSuperObject _hActorSuperObject ,
+                               ACP_tdxIndex _xStartIndexInObjectTable , ACP_tdxIndex _xEndIndexInObjectTable   ,
+							   int _iRatio , ACP_tdxIndex _xChannelIndex);
 
 /* 0x00443F30 */
-ACP_tdxBool __cdecl MOR_fn_bIsChannelMorphed(HIE_tdstSuperObject *_hActorSuperObject,
-                                             unsigned short _xChannelIndex);
+void MOR_fn_vRemoveAllMorphedObjects (void);
 
-/* 0x00443990 */
-ACP_tdxIndex __cdecl MOR_fn_xMorphing(HIE_tdstSuperObject *_hActorSuperObject,
-                                      short _xStartIndexInObjectTable,
-                                      short _xEndIndexInObjectTable,
-                                      int _iRatio,
-                                      unsigned short _xChannelIndex);
+ACP_tdxBool MOR_fn_bIsChannelMorphed (HIE_tdxHandleToSuperObject _hActorSuperObject , unsigned short _xChannelIndex);
 
 /* 0x004440B0 */
-void __cdecl MOR_fn_vDoMorph(short _xIndex);
+void MOR_fn_vDoMorph(ACP_tdxIndex _xIndex);
 
 /* 0x00444090 */
 void *__cdecl MOR_fn_hGetMorphedObject(short _xIndex);

@@ -1449,15 +1449,6 @@ char *__cdecl GAM_PC_fn_p_szGetSaveSlotNameScore(long lSlotId);
 char *__cdecl GAM_PC_fn_szFormatSaveSlotDate(long lSlotId);
 int   __cdecl GAM_PC_fn_lEnsureDefaultSaveSlot(void);
 
-typedef unsigned short (__cdecl *AI_tdp_TFMT_wPositionModules)(
-    void *p_stStatus, HIE_tdstSuperObject *p_stPerso, char *pszString,
-    long lStart, long lEnd, MTH_tdxReal xScreenWidth,
-    void *d_stLineResults, short wNbLines);                            /* 0x00408A00 */
-short __cdecl TFMT_wPositionModulesAccordingToText(
-    void *p_stStatus, HIE_tdstSuperObject *p_stPerso, char *pszString,
-    long lStart, long lEnd, MTH_tdxReal xScreenWidth,
-    void *d_stLineResults, short wNbLines);
-
 void __cdecl fn_vMSLightSetOnOff(void *h_MSLight, unsigned char bOnOff);
 void __cdecl fn_vMSLightSetTypeOfLight(void *h_MSLight, long lTypeOfLight);
 void __cdecl fn_vMSLightSetColorRGBA(void *h_MSLight, float xR, float xG, float xB, float xA);
@@ -1479,8 +1470,6 @@ float __cdecl IPT_fn_lGetAnalogicValue(struct IPT_tdstEntryElement_ *_hEntryElem
 #define AI_RT_pc_szGetSlotString       GAM_PC_fn_p_szGetSaveSlotNameScore
 #define AI_RT_pc_szFormatSlotDate      GAM_PC_fn_szFormatSaveSlotDate
 #define AI_RT_pc_vEnsureDefaultSlot    GAM_PC_fn_lEnsureDefaultSaveSlot
-#define AI_RT_TFMT_wPositionModulesAccordingToText \
-    ((AI_tdp_TFMT_wPositionModules)TFMT_wPositionModulesAccordingToText)
 #define AI_RT_fn_ucSetDsgVar           fn_ucSetDsgVar
 #define AI_RT_IPT_fn_szGetEntryActionName(h) \
     IPT_fn_szGetEntryActionName((struct IPT_tdstEntryElement_ *)(h))

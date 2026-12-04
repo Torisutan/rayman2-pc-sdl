@@ -190,9 +190,7 @@ extern char		TEXT_gc_ViewportFixed;
 #define AI_TA_xInv1000 (0.001f)         /* 0x49ccac */
 #define AI_TA_xHalf    (0.5f)           /* 0x49cc9c */
 
-void __cdecl TFMT_vUpdateSpacingTable(char *szText);
-void __cdecl TFMT_vUpdateScaleTable(char *szText);
-unsigned char __cdecl TFMT_ucNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_SuperObjPersoTreated);
+#include "GAM/TextFrmt.h"
 #include "DNM/DNM_types.h"
 #define AI_M_pfn_TFMT_vUpdateSpacingTable         TFMT_vUpdateSpacingTable
 #define AI_M_pfn_TFMT_vUpdateScaleTable            TFMT_vUpdateScaleTable
@@ -201,16 +199,8 @@ unsigned char __cdecl TFMT_ucNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_S
 #define AI_M_pfn_TFMT_ucNumberOfCurrentTextAffiche TFMT_ucNumberOfCurrentTextAffiche
 #include "GAM/Always.h"
 #include "GAM/Macros.h"
-/* 0x00409A50 */
-extern unsigned char __cdecl TFMT_ucSetNumber4CurrentTextAffiche(void);
 #define AI_M_pfn_TFMT_ucSetNumber4CurrentTextAffiche TFMT_ucSetNumber4CurrentTextAffiche
-/* 0x00409720 */
-unsigned long TFMT_wPositionModulesAccordingToText2(void *p_stStatus, void *hSuperObjPerso, char *pszText,
-                                                    long lStart, long lEnd, unsigned char *bFirstTimeZ,
-                                                    short *pwCurrentChar, unsigned long *ulDelay);
 #define AI_M_pfn_TFMT_wPositionModulesAccordingToText2 TFMT_wPositionModulesAccordingToText2
-/* 0x00408F20 */
-extern void __cdecl TEXT_vComputeLengthOgString(char *p_szString, void *p_stStatus);
 #define AI_M_pfn_TEXT_vComputeLengthOgString       TEXT_vComputeLengthOgString
 #include "MEC/MecBase.h"
 #define AI_M_pfn_PLA_fn_vRefreshGlobalMatrixUnderCharacter PLA_fn_vRefreshGlobalMatrixUnderCharacter
@@ -219,13 +209,6 @@ extern void __cdecl TEXT_vComputeLengthOgString(char *p_szString, void *p_stStat
 #define AI_M_pfn_HIE_fn_SO_vClearSuperimposedFlag  HIE_fn_SO_vClearSuperimposedFlag
 #define AI_M_pfn_HIE_fn_vComputeNewRelativeMatrix  HIE_fn_vComputeNewRelativeMatrix
 #define AI_M_pfn_GLI_vGet3DVertexFromScreenPos     GLI_vGet3DVertexFromScreenPos
-
-typedef struct AI_TA_tdstStatus_ {
-    float xScreenWidth;
-    char  pad[0x2c - 4];
-    char  cJustificationMode;
-    char  pad2[3];
-} AI_TA_tdstStatus;
 
 /* 0x00475680 */
 AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
@@ -237,7 +220,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
     HIE_tdstSuperObject  *p_SuperObjPersoGenerated = NULL, *p_SuperObjPersoTreated = NULL;
     void                 *h_Dynam = NULL;
     POS_tdstCompletePosition *hPersoGlobalMatrix = NULL;
-    AI_TA_tdstStatus      stStatus;
+    tdstTfmtStatus        stStatus;
     MTH3D_tdstVector      stVertex, stTextPosition;
     MTH_tdxReal           xPosX = MTH_C_ZERO, xPosY = MTH_C_ZERO, xPosZ = MTH_C_ZERO;
     long                  lPosX, lPosY, lPosZ;

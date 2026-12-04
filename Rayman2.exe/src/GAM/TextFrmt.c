@@ -223,7 +223,7 @@ void __cdecl TFMT_vSetDefaultValuesCharacter(
 }
 
 /* 0x004085E0 */
-void __cdecl TFMT_vInitFormatterStatus(TFMT_tdstStatus *_p_stStatus,
+void __cdecl TFMT_vInitFormatterStatus(tdstTfmtStatus *_p_stStatus,
                                        HIE_tdstSuperObject *_hSuperObjPerso,
                                        MTH_tdxReal _xScreenWidth)
 {
@@ -246,7 +246,7 @@ void __cdecl TFMT_vInitFormatterStatus(TFMT_tdstStatus *_p_stStatus,
 
 /* 0x00408660 */
 static __inline MTH_tdxReal GetLetterSpacing(unsigned char ucChar);
-char *__cdecl TFMT_pszReadNextChar(TFMT_tdstStatus *_p_stStatus,
+char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
                                           HIE_tdstSuperObject *_hSuperObjPerso,
                                           char *_pszCurrentChar,
                                           unsigned char *_p_ucReturnedChar,
@@ -374,11 +374,11 @@ char *__cdecl TFMT_pszReadNextChar(TFMT_tdstStatus *_p_stStatus,
 }
 
 /* 0x00408960 */
-unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(TFMT_tdstStatus *_p_stStatus,
+unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(tdstTfmtStatus *_p_stStatus,
                                                    HIE_tdstSuperObject *_hSuperObjPerso,
                                                    char *_pszText, float *_p_xActualWidth)
 {
-    TFMT_tdstStatus stTfmtStatusSave = *_p_stStatus;
+    tdstTfmtStatus stTfmtStatusSave = *_p_stStatus;
     unsigned char ucCurrentChar;
     short wCharIndex = 0;
     char bLineBreak;
@@ -413,9 +413,9 @@ unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(TFMT_tdstStatus *_p_stStatu
 
 /* 0x00408A00 */
 short __cdecl TFMT_wPositionModulesAccordingToText(
-    TFMT_tdstStatus *_p_stStatus, HIE_tdstSuperObject *_hSuperObjPerso,
+    tdstTfmtStatus *_p_stStatus, HIE_tdstSuperObject *_hSuperObjPerso,
     char *_pszText, long _lStart, long _lEnd, MTH_tdxReal _xScreenWidth,
-    TFMT_tdstLineResults *_d_stLineResults, short _wNbLines)
+    tdstTfmtLineResults *_d_stLineResults, short _wNbLines)
 {
     MTH_tdxReal xJustificationShift;
     short wNbCharsInCurrentLine, wCurrentChar = 0, wCurrentLine = 0;
@@ -513,9 +513,9 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
         if ( _d_stLineResults && (_wNbLines >= 0) )
         {
             _d_stLineResults[wCurrentLine].wEndChar = (short) (_pszText - pszInitText);
-            _d_stLineResults[wCurrentLine].a_xLineOrigin[0] = xJustificationShift;
-            _d_stLineResults[wCurrentLine].a_xLineOrigin[1] = MTH_C_ZERO;
-            _d_stLineResults[wCurrentLine].a_xLineOrigin[2] = (_p_stStatus->xBaseCharZ)  ;
+            _d_stLineResults[wCurrentLine].stLineOrigin.xX = xJustificationShift;
+            _d_stLineResults[wCurrentLine].stLineOrigin.xY = MTH_C_ZERO;
+            _d_stLineResults[wCurrentLine].stLineOrigin.xZ =(_p_stStatus->xBaseCharZ)  ;
         }
 
         if ( _pszText < pszEndText )
@@ -551,7 +551,7 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
 }
 
 /* 0x00408DD0 */
-long TFMT_lProcessFormater(TFMT_tdstStatus *p_stStatus, char *szString,
+long TFMT_lProcessFormater(tdstTfmtStatus *p_stStatus, char *szString,
                                   ACP_tdxBool *p_bLineBreak, ACP_tdxBool *p_bStartLine)
 {
     long i = 1;
@@ -609,7 +609,7 @@ static __inline MTH_tdxReal GetLetterSpacing(unsigned char ucChar)
 }
 
 /* 0x00408F20 */
-void __cdecl TEXT_vComputeLengthOgString(char *p_szString, TFMT_tdstStatus *p_stStatus)
+void __cdecl TEXT_vComputeLengthOgString(char *p_szString, tdstTfmtStatus *p_stStatus)
 {
     register long lNbChar = 0;
     MTH_tdxReal xZoom, xMaxScreenWidth = MTH_C_ZERO;
@@ -667,7 +667,7 @@ typedef int TextFrmt_TFMT_pszReadNextChar2_knob0, TextFrmt_TFMT_pszReadNextChar2
 	TextFrmt_TFMT_pszReadNextChar2_knob10;
 
 char *TFMT_pszReadNextChar2(
-                             TFMT_tdstStatus            *_p_stStatus,
+                             tdstTfmtStatus            *_p_stStatus,
                              HIE_tdstSuperObject        *_hSuperObjPerso,
                              char                       *_pszCurrentChar,
                              unsigned char              *_p_ucReturnedChar,
@@ -970,7 +970,7 @@ void __cdecl GAM_PC_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChannel
 
 /* 0x00409720 */
 unsigned long TFMT_wPositionModulesAccordingToText2(
-                                                     TFMT_tdstStatus            *_p_stStatus,
+                                                     tdstTfmtStatus            *_p_stStatus,
                                                      HIE_tdstSuperObject        *_hSuperObjPerso,
                                                      char                       *_pszText,
                                                      long                       _lStart,

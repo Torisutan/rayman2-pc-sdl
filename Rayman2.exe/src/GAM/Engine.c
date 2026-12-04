@@ -61,8 +61,6 @@ extern void __cdecl SND_fn_vSetVolumeLineSound(void *pLine, long lNewVolume);
 /* 0x004099d0 */
 extern void __cdecl GAM_fn_vSetEngineInLevelMode(void);
 
-extern void __cdecl TFMT_vInitTextAfficheStructure(void);
-
 void         GAM_PC_fn_vCheckMemoryCanary(void);
 void __cdecl FUN_004668e0(int iIgnored);
 void         fn_vFirstInitObjectTypeStructure(void);
