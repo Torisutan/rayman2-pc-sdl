@@ -647,6 +647,41 @@ MTH_tdxReal POS_fn_xGetMaxScale(POS_tdstCompletePosition *_hMatrix)
 
 void POS_fn_vQuatToMat(MTH3D_tdstMatrix *_p_stMatrix,
                        MTH_tdxReal _xX, MTH_tdxReal _xY, MTH_tdxReal _xZ, MTH_tdxReal _xW)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* The retail code's precision (MTH/MTH_def.h; docs/DEVIATIONS.md 36): the retail compiler keeps
+ * xWx, and xXy, xXz, xYz for one element each, on the x87 stack at 53 bits and stores the other
+ * products to float locals; sums and differences at 53 bits, rounded at each element's store. */
+{
+	MTH_tdxReal xXs,xYs,xZs,xWy,xWz,xXx,xYy,xZz;
+	double dWx,dXy,dXz,dYz;
+
+	xXs = MTH_M_xAdd(_xX,_xX);
+	xYs = MTH_M_xAdd(_xY,_xY);
+	xZs = MTH_M_xAdd(_xZ,_xZ);
+
+	dWx = (double)_xW * xXs;
+	xWy = MTH_M_xMul(_xW,xYs);
+	xWz = MTH_M_xMul(_xW,xZs);
+	xXx = MTH_M_xMul(_xX,xXs);
+	dXy = (double)_xX * xYs;
+	dXz = (double)_xX * xZs;
+	xYy = MTH_M_xMul(_xY,xYs);
+	dYz = (double)_xY * xZs;
+	xZz = MTH_M_xMul(_xZ,xZs);
+
+	(_p_stMatrix->stCol_0).xX = (MTH_tdxReal)( 1.0 - ( (double)xZz + xYy ) );
+	(_p_stMatrix->stCol_1).xX = (MTH_tdxReal)( dXy + xWz );
+	(_p_stMatrix->stCol_2).xX = (MTH_tdxReal)( dXz - xWy );
+
+	(_p_stMatrix->stCol_0).xY = (MTH_tdxReal)( (double)(MTH_tdxReal)dXy - xWz );
+	(_p_stMatrix->stCol_1).xY = (MTH_tdxReal)( 1.0 - ( (double)xZz + xXx ) );
+	(_p_stMatrix->stCol_2).xY = (MTH_tdxReal)( dYz + dWx );
+
+	(_p_stMatrix->stCol_0).xZ = (MTH_tdxReal)( (double)(MTH_tdxReal)dXz + xWy );
+	(_p_stMatrix->stCol_1).xZ = (MTH_tdxReal)( (double)(MTH_tdxReal)dYz - dWx );
+	(_p_stMatrix->stCol_2).xZ = (MTH_tdxReal)( 1.0 - ( (double)xYy + xXx ) );
+}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 {
 
 	MTH_tdxReal xXs,xYs,xZs,xWx,xWy,xWz,xXx,xXy,xXz,xYy,xYz,xZz;
@@ -677,3 +712,4 @@ void POS_fn_vQuatToMat(MTH3D_tdstMatrix *_p_stMatrix,
 	(_p_stMatrix->stCol_1).xZ =MTH_M_xSub(xYz,xWx);
 	(_p_stMatrix->stCol_2).xZ =MTH_M_xSub(MTH_C_ONE,MTH_M_xAdd(xXx,xYy));
 }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */

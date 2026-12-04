@@ -159,12 +159,20 @@ INLINE void MTH3D_M_vMulScalarVectorASM(MTH3D_tdstVector *VectDest,MTH_tdxReal a
 #define MTH3D_M_vDivScalarVectorASM		MTH3D_M_vDivScalarVectorC
 #endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail compiler keeps the inverse on the x87 stack (53 bits): kept in double here
+ * (MTH/MTH_def.h; docs/DEVIATIONS.md 36) */
+#define MTH3D_M_vDivScalarVectorC( VectDest, VectA, a)                          \
+        {  register double xTempMTH3D_M_vDivScalarVectorC = 1.0 / (double)(a);			\
+		   (VectDest)->xX = (MTH_tdxReal)( (VectA)->xX * xTempMTH3D_M_vDivScalarVectorC );	\
+		   (VectDest)->xY = (MTH_tdxReal)( (VectA)->xY * xTempMTH3D_M_vDivScalarVectorC );	\
+		   (VectDest)->xZ = (MTH_tdxReal)( (VectA)->xZ * xTempMTH3D_M_vDivScalarVectorC ); }
+#elif defined(OPTIMIZED_FOR_PC_FLOATS)
 
 #define MTH3D_M_vDivScalarVectorC( VectDest, VectA, a)                          \
         {  register MTH_tdxReal xTempMTH3D_M_vDivScalarVectorC=MTH_M_xDiv(MTH_C_ONE, (a));				\
 		   MTH3D_M_vMulScalarVector( VectDest ,xTempMTH3D_M_vDivScalarVectorC, VectA);	}
-#endif
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #define MTH3D_M_vDivScalarVectorORG( VectDest, VectA, a)                        \
         {       (VectDest)->xX = MTH_M_xDiv((VectA)->xX, (a));                  \

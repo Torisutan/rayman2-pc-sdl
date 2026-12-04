@@ -93,7 +93,12 @@
 	#define MTH3D_M_vDivScalarVector( VectDest, VectA, a)			MTH3D_M_vDivScalarVectorORG(VectDest, VectA, a)
 #endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code's precision: products and sums at 53 bits, one rounding (MTH/MTH_def.h) */
+	#define MTH3D_M_xDotProductVector( VectA, VectB)                                 \
+		( (MTH_tdxReal)( (double)(VectA)->xX * (VectB)->xX + (double)(VectA)->xY * (VectB)->xY \
+		               + (double)(VectA)->xZ * (VectB)->xZ ) )
+#elif defined(OPTIMIZED_FOR_PC_FLOATS)
 	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 
 		#define MTH3D_M_xDotProductVector( VectA, VectB)         MTH3D_M_xDotProductVectorC( VectA, VectB)
