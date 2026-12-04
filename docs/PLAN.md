@@ -177,6 +177,17 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   MSVC configuration: `build/regress/base_modern` (the old one kept as `base_modern_prex87`); the
   clang, noasm and Linux gates take the same branch and record theirs at their next run. The next
   site in Morb_00 is `POS_fn_vQuatToMat` (frame 210, as measured before).
+  **Per-form precision, next sites (done 04.12.2026):** found by probing the first differing
+  value per frame back to its site (local probes, not committed): `POS_fn_vQuatToMat`, the dot
+  product, the divide by a scalar (the camera's averaged target, 1 ulp from the level's second
+  frame) and the joystick reader's blends and turn angle get the retail precision (DEVIATIONS 36,
+  37). Unit level 100% for quaternion to matrix in every build. Game level, first `actor.matrix`
+  difference against `base_vc5`: boat01 69 -> 83, Morb_00 210 -> 246, Ski_10 107 -> 245,
+  Water_10 205 -> 249; first difference of any field: boat01 465 -> 830, the others unchanged
+  (Morb_00 1206, Ski_10 501, Water_10 1096, menu 66). Runs twice identically. `world.matrix`
+  still differs at frame 0: two menu actors differ already at load, not followed yet. New
+  baseline `build/regress/base_modern` (previous kept as `base_modern_x87a`). Next in Morb_00:
+  the main actor's previous speed (frame 246, 2 ulp) and a designer variable (frame 247).
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
