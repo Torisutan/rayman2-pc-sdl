@@ -102,7 +102,7 @@ typedef void      (__stdcall *t_SND_RollOffFn)(RollOffParam *);
 
 void __stdcall SND_fn_vKillMicro(long indice);
 
-void __stdcall SND_fn_vLaunchSupervisater(void *pInitStruct);
+#include "SND/snddbg.h"
 
 void __stdcall SND_fn_vKillSupervisater(void);
 
@@ -112,7 +112,7 @@ void __stdcall SND_fn_vSetSupervisaterActive(void);
 /* 0x004584F0 */
 typedef void (__stdcall *t_SND_fn_vFreeSndEx)(unsigned char, void *);
 #define SND_RT_fn_vFreeSndEx SND_fn_vFreeSndEx
-#define E_ucSndBlockMain      ((unsigned char)0)
+#include "SND/sndmem.h"
 
 /* 0x00457E60 */
 long SND_fn_lPlaySnd(tduRefRes res,struct SoundParam_* par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback,SndBool* valid);
@@ -174,11 +174,7 @@ static tdstAllRetMicroSound g_st_pfnRetMicroSound;   /* 0x004B74B8 */
 static long HandleCallback=1;   /* 0x004A24D8 */
 
 static SndBool g_bDopplerActive=TRUE;   /* 0x004A24DC */
-
-#ifndef snd_assert
-#define snd_assert(expr) ((void)0)
-#endif
-
+/* 0x459C90 */
 typedef struct ASSOCIATION_DESCRIPTION_ *pASSOCIATION_DESCRIPTION;
 
 SNDLST2_M_DynamicUseListOf(pASSOCIATION_DESCRIPTION);
@@ -287,17 +283,8 @@ typedef void (__stdcall *t_SND_fn_vSetVolumeLine)(void *pLine, long lNewVolume);
 /* 0x00455C90 */
 typedef void (__stdcall *t_SND_fn_vAddVolumeLine)(void *pLine);
 
-/* 0x004977A0 */
-void *SND_CALL SND_fn_pvReAllocSndEx(unsigned char id_block, void *pvPtr,
-                                      unsigned int ulNbBytes);
-
 /* 0x004534A0 */
 void __cdecl SND_pc_fn_vCopyTypeSubTableDefault(long lTypeId);
-
-#define SND_M_UpdateLastError(ulChannelId, uwErrNum, lDebugData, ucOpenInfoWindow, ucStopForDebug, message) \
-    SND_fn_vUpdateLastError(ulChannelId, uwErrNum, lDebugData, ucOpenInfoWindow, ucStopForDebug, message)
-#define SND_M_ClearLastError(ulChannelId) Erm_M_ClearLastError(ulChannelId)
-#define SND_M_CheckError(ulChannelId)     Erm_fn_uwCheckError(g_ucSndModuleId, ulChannelId)
 
 static LISTE_MICRO micros_sound;   /* 0x004B7490 *//* 0x004A24B8 */
 
@@ -311,22 +298,15 @@ void SND_CALL SND_fn_vInitMallocSnd(void);
 
 void SND_CALL SND_fn_vDesInitMallocSnd(void);
 
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes);
-
 void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
 
-/* 0x0045AB20 */
-SndBool __cdecl SND_fn_bLoadResBinarySeq(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
-
-/* 0x00459800 */
-SndBool __cdecl SND_fn_bLoadResBinaryTheme(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
+#include "SND/sndseq.h"
+#include "SND/sndswtch.h"
+#include "SND/sndrndom.h"
+#include "SND/sndtheme.h"
 
 /* 0x00457BA0 */
-SndBool __cdecl SND_fn_bLoadResBinarySwitch(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 SndBool __cdecl SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
-
-/* 0x0045A440 */
-SndBool __cdecl SND_fn_bLoadResBinaryRandom(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 
 /* 0x00457A10 */
 SndBool __cdecl SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk* disk,tdstBlockResourceMem* mem,char *pDataBloc);
@@ -336,11 +316,6 @@ void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist);
 void __cdecl SND_fn_vDestroyMicroSnd(long sndId);
 
 static long fn_rRetMicroSoundSndReal1Default(long indice);
-
-/* 0x0045ABD0 */
-int SND_fn_iInitSeq(void);
-
-void SND_fn_vInitTheme(void);
 
 /* 0x00457DE0 */
 typedef struct SND_pc_tdstSndErrorOccurElement
@@ -362,8 +337,6 @@ void init_object_type(void);
 void init_association(void);
 
 /* 0x0045AB10 */
-void SND_fn_vDesInitSeq(void);
-
 void SND_pc_fn_vFreeObjectTypeTable(void);
 
 void SND_pc_fn_vFreeVolumeLines(void);
@@ -403,17 +376,10 @@ void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message,
 extern unsigned char g_ucErmModuleId;
 #define SND_pc_ucErmUnregisteredId g_ucErmModuleId
 
-void SND_CALL SND_fn_vInitErrorSnd(void *pInitStruct)
+void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct)
 {
 
-    typedef struct _SND_tdstInitStruct
-    {
-        SND_pc_tdhInstance hProcessInstance;
-        SND_pc_tdhWindow hMainWindow;
-        SND_pc_tdhLock hMutexDX;
-    } SND_tdstInitStruct;
-
-    SND_pc_hMainWindow = ((SND_tdstInitStruct *)pInitStruct)->hMainWindow;
+    SND_pc_hMainWindow = pInitStruct->hMainWindow;
 
     if (g_ucSndModuleId == C_ucModuleNotInitialized)
     {
@@ -675,7 +641,7 @@ void __cdecl check_micro_fct(void)
 #define g_pfn_SND_SetDopplerFactorSxd  g_pfn_SND_SetDopplerFactorSxd_s
 #endif
 
-#define SND_C_NO_DOPPLER (M_IntToRealSnd(0))
+#include "SND/sound3D.h"
 
 #define SND_RT_fn_vSetDopplerFactorSnd SND_fn_vSetDopplerFactorSnd
 
@@ -684,9 +650,6 @@ void __cdecl check_micro_fct(void)
 
 void __stdcall SND_fn_vKillEventToObject(long indice, void *asso);
 #endif
-
-#define SND_C_EVT_CALLBACK_FAILED -1
-#define SND_C_EVT_FAILED -2
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddHistoric   (g_pfn_SND_AddHistoric)
@@ -726,7 +689,6 @@ void __cdecl erase_association(pASSOCIATION_DESCRIPTION asso)
 #define SND_RT_fn_rGetRandomSnd SND_fn_rGetRandomSnd
 
 #define SND_C_NO_DETUNING  0
-#define C_SNDREAL_1    0x10000
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddEventToObject  (g_pfn_SND_AddEventToObject)
@@ -1278,7 +1240,7 @@ void init_association(void)
         SNDLST2_M_DynamicInitAnchor(&association.pList);
 }
 
-int SND_fn_iInitSound(void *pInitStruct)
+int SND_fn_iInitSound(SND_tdstInitStruct *pInitStruct)
 {
     int iRet;
 
@@ -1706,8 +1668,6 @@ void __cdecl SND_pc_fn_vCopyTypeSubTableDefault(long lTypeId)
            &SND_pc_g_stRetObjectSoundKeyDefault, sizeof(SND_pc_tdstAllRetObjectSoundKey));
 }
 
-#define SND_C_RES_FANTOME_PTR ((void *)0)
-
 long __cdecl SND_fn_lAddObjectTypeSound2(void *ptrfct, void *lLine)
 {
         long id_type;
@@ -1900,11 +1860,6 @@ void __cdecl SND_fn_vChangeVolumeSound(long indice, long type, long lNewVolume)
     SND_fn_vSynchroSound();
     SND_RT_fn_vQuitCriticalSectionThreadSnd();
 }
-
-#define SND_M_fn_p_vGenAlloc(ulSize, ucChannel) \
-    (((void *(__cdecl *)(unsigned long, unsigned char))fn_p_vGenAlloc)((ulSize), (ucChannel)))
-#define SND_M_fn_vGenFree(p_vBlock, ucChannel) \
-    (((void (__cdecl *)(void *, unsigned char))fn_vGenFree)((p_vBlock), (ucChannel)))
 
 #if defined(_DLL_COMPILATION_MODE)
 typedef long (__stdcall *t_SND_PlayDriverFn)(long, void *, long, void *, long);

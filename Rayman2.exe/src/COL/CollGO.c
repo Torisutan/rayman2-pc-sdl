@@ -164,7 +164,7 @@ void __cdecl COL_fn_vComputeCollisionStaticGeomObjWithStaticGeomObj(COL_tdstGVFo
                     p_stGV->p_stDynamicElementSpheres =
                         (GEO_tdstElementSpheres *)(p_stGV->p_stDynamicGeomObj->d_stListOfElements[p_stGV->xDynamicElementIndex]);
 
-                    if (((GEO_tdstElementSpheres *)p_stGV->p_stDynamicElementSpheres)->xNbSpheres)
+                    if (p_stGV->p_stDynamicElementSpheres->xNbSpheres)
                         COL_fn_vCollideStaticElementSpheresWithStaticElements(p_stGV);
                 }
                 break;

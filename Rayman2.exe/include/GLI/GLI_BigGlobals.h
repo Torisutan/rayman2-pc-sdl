@@ -34,7 +34,7 @@ GLI_tdst2DUVValues;
 
 struct GLD_tdstViewportAttributes_;
 struct GEO_tdstGeometricObject_;
-struct GLI_tdstTexture;
+struct GLI_tdstTexture_;
 struct GLI_tdstMaterial_;
 struct GLI_tdstCamera_;
 struct tdstFogParams_;
@@ -74,7 +74,7 @@ typedef struct GLI_tdstInternalGlobalValuesFor3dEngine_
     float fXMaxClipping;
     float fYMinClipping;
     float fYMaxClipping;
-    struct GLI_tdstTexture *p_stCurrentTexture;
+    struct GLI_tdstTexture_ *p_stCurrentTexture;
     struct GLI_tdstMaterial_ *hCurrentMaterial;
 
     struct GLI_tdstCamera_ *p_stCurrentCamera;

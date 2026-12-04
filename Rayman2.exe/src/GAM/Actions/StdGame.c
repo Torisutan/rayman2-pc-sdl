@@ -5,6 +5,8 @@
 #include "ERM/CpaError.h"
 #include "SAI/SAI.h"
 #include "GAM/PlayAnim.h"
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
 #include "GAM/InitEnum.h"
@@ -21,18 +23,12 @@ static __inline void fn_v3dDataSetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData,
 #define C_TRANSPARENCY_ZONE_MAX     80
 #define C_TOOFARLIMIT_INIT          70
 
-#define GAM_C_CustBitUsesTransparencyZone 0x00200000UL
-
-#define GAM_C_CustBitRayman         0x80000000UL
-
-#define GAM_C_SavedMiscFlags        (GAM_C_DesactivateAtAll|GAM_C_Activable|GAM_C_Active)
-
 void __cdecl fn_vStdGameInitValueSAI(MS_tdxHandleToStandardGame h_StdGame);
 
 unsigned char __cdecl fn_ucIsAnAlwaysModel(struct tdstEngineObject_ *p_stEngineObject);      /* 0x0040BC80 */
 ACP_tdxBool   __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject); /* 0x004123D0 */
 void          __cdecl fn_vSectInfoInitForSingleCharacter(
-                  struct HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition); /* 0x00412670 */
+                  struct HIE_tdstSuperObject_ *hCharacter, MTH3D_tdstVector *hPosition); /* 0x00412670 */
 
 /* 0x00413130 */
 unsigned long __cdecl fn_ulStdGameSizeOf(void)
@@ -84,7 +80,7 @@ void __cdecl fn_vStdGameFree(struct tdstEngineObject_ *p_stObject)
         M_GameFatalError(E_uwGameMiniStructNull);
 
     SAI_pc_fn_vRemoveBoolIfType5(p_stObject->h_StandardGame);
-    if (p_stObject == HIE_fn_hGetSuperObjectObject(GAM_pc_g_hMainCharacterSO))
+    if (p_stObject == HIE_fn_hGetSuperObjectObject(GAM_PC_g_hMainCharacterSO))
         fn_vStdGamePlayerFreeInitValueSAI(p_stObject->h_StandardGame);
     M_GameFreeInHLM(p_stObject->h_StandardGame);
 }
@@ -288,7 +284,7 @@ void __cdecl fn_vStdGameCopyClone(struct tdstEngineObject_ *_p_stObjectDest,
 }
 
 /* 0x004136D0 */
-struct HIE_tdstSuperObject *__cdecl fn_h_StandardGameGetSuperObject(
+struct HIE_tdstSuperObject_ *__cdecl fn_h_StandardGameGetSuperObject(
     MS_tdxHandleToStandardGame h_StdGame)
 {
     return h_StdGame ? h_StdGame->h_SuperObject : NULL;
@@ -297,7 +293,7 @@ struct HIE_tdstSuperObject *__cdecl fn_h_StandardGameGetSuperObject(
 /* 0x004136E0 */
 void __cdecl fn_vStandardGameSetSuperObject(
     MS_tdxHandleToStandardGame h_StdGame,
-    struct HIE_tdstSuperObject *h_SuperObject)
+    struct HIE_tdstSuperObject_ *h_SuperObject)
 {
     h_StdGame->h_SuperObject=h_SuperObject;
 
@@ -310,39 +306,39 @@ void __cdecl fn_vStandardGameSetSuperObject(
 }
 
 /* 0x00413700 */
-unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(struct HIE_tdstSuperObject *hSupObj)
+unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(struct HIE_tdstSuperObject_ *hSupObj)
 {
     return fn_ulStandardGameGetCustomBits(M_GetMSHandle(hSupObj,StandardGame));
 }
 
 /* 0x00413710 */
-void __cdecl fn_vStandardGameSetCustomBitsSO(struct HIE_tdstSuperObject *hSupObj, unsigned long ulCustomBits)
+void __cdecl fn_vStandardGameSetCustomBitsSO(struct HIE_tdstSuperObject_ *hSupObj, unsigned long ulCustomBits)
 {
     fn_vStandardGameSetCustomBits(M_GetMSHandle(hSupObj,StandardGame),ulCustomBits);
 }
 
 /* 0x00413730 */
-ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(struct HIE_tdstSuperObject *hSupObj)
+ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(struct HIE_tdstSuperObject_ *hSupObj)
 {
     return (ACP_tdxBool) (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hSupObj,StandardGame))==C_ucPlatFormType_StandardPlatForm);
 }
 
 /* 0x00413750 */
-unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMinSO(struct HIE_tdstSuperObject *hSupObj)
+unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMinSO(struct HIE_tdstSuperObject_ *hSupObj)
 {
     register MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(hSupObj,StandardGame);
     return (unsigned char)(hStdGame ? fn_ucStandardGameGetTransparencyZoneMin(hStdGame) : C_TRANSPARENCY_ZONE_MIN);
 }
 
 /* 0x00413770 */
-unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMaxSO(struct HIE_tdstSuperObject *hSupObj)
+unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMaxSO(struct HIE_tdstSuperObject_ *hSupObj)
 {
     register MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(hSupObj,StandardGame);
     return (unsigned char)(hStdGame ? fn_ucStandardGameGetTransparencyZoneMax(hStdGame) : C_TRANSPARENCY_ZONE_MAX);
 }
 
 /* 0x00413790 */
-unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject *_h_SprObj)
+unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject_ *_h_SprObj)
 {
     if (M_GetMSHandle(_h_SprObj, StandardGame))
         return (TRUE);
@@ -350,7 +346,7 @@ unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject *_h_S
 }
 
 /* 0x00419BA0 */
-unsigned int GAM_pc_fn_ulStdGameAlwaysActiveViaTwoHops(struct HIE_tdstSuperObject *p_stObjectChain)
+unsigned int GAM_PC_fn_ulStdGameAlwaysActiveViaTwoHops(struct HIE_tdstSuperObject_ *p_stObjectChain)
 {
     return (M_GetMSHandle(p_stObjectChain,StandardGame)->ucMiscFlags & GAM_C_AlwaysActive) >> 6;
 }

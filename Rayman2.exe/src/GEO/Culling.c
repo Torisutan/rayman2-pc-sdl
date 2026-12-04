@@ -10,6 +10,7 @@
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
 #include "POS/PosProto.h"
+#include "HDL/HDL.h"
 
 static float GEO_g_xZFar_storage;                       /* 0x4a7204 */
 static float GEO_g_xZFarTransparencyZone_storage   = 10.0f; /* 0x49fc04 */
@@ -70,7 +71,7 @@ extern POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void);
 void POS_fn_vGetRotationMatrixCol2(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stCol2);
 
 /* 0x0041B4F0 */
-void __cdecl GEO_pc_fn_vExtendBoxWithPointsAndSprites(int *p_iObj, unsigned int *p_uMatrix,
+void __cdecl GEO_PC_fn_vExtendBoxWithPointsAndSprites(GEO_tdstGeometricObject *p_stObj, POS_tdstCompletePosition *p_stMatrix,
                                                      float *p_xMax, float *p_xMin)
 {
     float  *pfPoint;
@@ -88,10 +89,10 @@ void __cdecl GEO_pc_fn_vExtendBoxWithPointsAndSprites(int *p_iObj, unsigned int 
     int     iOffset;
     int     iSprite;
 
-    pfPoint = (float *)((GEO_tdstGeometricObject *)p_iObj)->d_stListOfPoints;
+    pfPoint = (float *)p_stObj->d_stListOfPoints;
     iPoint = 0;
-    if (0 < (short)((GEO_tdstGeometricObject *)p_iObj)->xNbPoints) {
-        pfM = (float *)&((POS_tdstCompletePosition *)p_uMatrix)->stTransformMatrix;
+    if (0 < (short)p_stObj->xNbPoints) {
+        pfM = (float *)&p_stMatrix->stTransformMatrix;
         do {
             MTH3D_M_vMulMatrixVector(&stPt, (MTH3D_tdstMatrix *)pfM, (MTH3D_tdstVector *)pfPoint);
             if (stPt.xX < p_xMin[0]) {
@@ -114,24 +115,24 @@ void __cdecl GEO_pc_fn_vExtendBoxWithPointsAndSprites(int *p_iObj, unsigned int 
             }
             iPoint = iPoint + 1;
             pfPoint = pfPoint + 3;
-        } while (iPoint < (short)((GEO_tdstGeometricObject *)p_iObj)->xNbPoints);
+        } while (iPoint < (short)p_stObj->xNbPoints);
     }
 
     iElem = 0;
-    if (0 < ((GEO_tdstGeometricObject *)p_iObj)->xNbElements) {
+    if (0 < p_stObj->xNbElements) {
         do {
-            if (((GEO_tdstGeometricObject *)p_iObj)->d_xListOfElementsTypes[iElem] == GEO_C_xElementSprites) {
-                piSpriteSet = (GEO_tdstElementSprite *)((GEO_tdstGeometricObject *)p_iObj)->d_stListOfElements[iElem];
+            if (p_stObj->d_xListOfElementsTypes[iElem] == GEO_C_xElementSprites) {
+                piSpriteSet = (GEO_tdstElementSprite *)p_stObj->d_stListOfElements[iElem];
                 iSprite = 0;
                 if (0 < piSpriteSet->xNbSprites) {
-                    pfM = (float *)&((POS_tdstCompletePosition *)p_uMatrix)->stTransformMatrix;
+                    pfM = (float *)&p_stMatrix->stTransformMatrix;
                     iOffset = 0;
                     do {
                         pfSpriteSize = &((GEO_tdstIndexedSprite *)((char *)piSpriteSet->d_stListOfSprites + iOffset))->hSprite->d_xSizeOfSprite->xX;
                         fX = pfSpriteSize[0];
                         fY = pfSpriteSize[1];
-                        fScale = POS_fn_xGetMaxScale((POS_tdstCompletePosition *)p_uMatrix);
-                        pfSpritePt = (float *)(((GEO_tdstGeometricObject *)p_iObj)->d_stListOfPoints +
+                        fScale = POS_fn_xGetMaxScale(p_stMatrix);
+                        pfSpritePt = (float *)(p_stObj->d_stListOfPoints +
                                                ((GEO_tdstIndexedSprite *)((char *)piSpriteSet->d_stListOfSprites + iOffset))->xCenterPoint);
                         fRadius = MTH_M_xSqrt(fY * fY + fX * fX) * 0.5f * fScale;
                         {
@@ -181,7 +182,7 @@ void __cdecl GEO_pc_fn_vExtendBoxWithPointsAndSprites(int *p_iObj, unsigned int 
                 }
             }
             iElem = iElem + 1;
-        } while (iElem < ((GEO_tdstGeometricObject *)p_iObj)->xNbElements);
+        } while (iElem < p_stObj->xNbElements);
     }
 }
 
@@ -303,12 +304,13 @@ void GEO_vTurnLookAt(
     void                     *hVpt,
     POS_tdstCompletePosition *p_stCurrentMatrix)
 {
+    struct GLD_tdstViewportAttributes_ *p_stVptAttrib = hVpt;
     POS_tdstCompletePosition stCamInv;
     MTH3D_tdstVector stDir, stUp, stRight, stNewDir;
     float fScale;
 
     POS_fn_vInvertIsoMatrix(&stCamInv,
-        &((GLI_tdstSpecificAttributesFor3D *)((struct GLD_tdstViewportAttributes_ *)hVpt)->p_vSpecificToXD)->p_stCam->stMatrix);
+        &((GLI_tdstSpecificAttributesFor3D *) p_stVptAttrib->p_vSpecificToXD)->p_stCam->stMatrix);
 
     MTH3D_M_vSubVector(&stDir, &stCamInv.stTranslationVector, &p_stCurrentMatrix->stTranslationVector);
 
@@ -371,7 +373,7 @@ MTH_tdxReal GEO_xGetZFarTransparencyLevel(void)
 
 long GEO_lMainCullingSphere
 (
-	struct GLD_tdstViewportAttributes_	*p_stVpt ,
+	GLD_tdstViewportAttributes	*p_stVpt ,
 	MTH3D_tdstVector			*p_stShereCenter ,
 	MTH_tdxReal					xRadius,
 	POS_tdstCompletePosition	*p_stMatrix,
@@ -382,7 +384,7 @@ long GEO_lMainCullingSphere
 
   GLI_tdstSpecificAttributesFor3D	*p_stSpecifAttrib3D;
 	MTH3D_tdstVector				stCenter;
-	GLI_tdstCamera					*hCamera;
+	GLI_tdxHandleToCamera			hCamera;
 #ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#2) */
 	/* only set below when the near result is not known yet, read by the far test either way;
@@ -510,11 +512,12 @@ long GEO_lMainCullingSphere
 
 void GEO_fn_vComputeCameraParametersForCulling(void *p_stVpt, MTH_tdxReal _xZFar)
 {
+    struct GLD_tdstViewportAttributes_ *p_stVptAttrib = p_stVpt;
     POS_tdstCompletePosition stMatrixInverse;
-    GLI_tdstCamera          *hCamera;
+    GLI_tdxHandleToCamera   hCamera;
     MTH3D_tdstMatrix        *p_stMatrix;
 
-    hCamera = ((GLI_tdstSpecificAttributesFor3D *)((struct GLD_tdstViewportAttributes_ *)p_stVpt)->p_vSpecificToXD)->p_stCam;
+    hCamera = ((GLI_tdstSpecificAttributesFor3D *) p_stVptAttrib->p_vSpecificToXD)->p_stCam;
 
     POS_fn_vInvertIsoMatrix(&stMatrixInverse, &hCamera->stMatrix);
     p_stMatrix = &stMatrixInverse.stTransformMatrix;
@@ -542,10 +545,11 @@ long GEO_lCullingSphere(
     POS_tdstCompletePosition *p_stMatrix,
     long                     _lCullingresult)
 {
+    struct GLD_tdstViewportAttributes_ *p_stVptAttrib = p_stVpt;
     POS_tdstCompletePosition stCombined;
     POS_fn_vMulMatrixMatrix(
         &stCombined,
-        &((GLI_tdstSpecificAttributesFor3D *)((struct GLD_tdstViewportAttributes_ *)p_stVpt)->p_vSpecificToXD)->p_stCam->stMatrix,
+        &((GLI_tdstSpecificAttributesFor3D *) p_stVptAttrib->p_vSpecificToXD)->p_stCam->stMatrix,
         p_stMatrix);
     return GEO_lMainCullingSphere(
         p_stVpt, p_stSphereCenter, xRadius,
@@ -573,10 +577,11 @@ long GEO_lCullingBox(
 
 	MTH3D_tdstVector				stMinWithCamera, stMaxWithCamera;
 	MTH_tdxReal						xCompute, xValue0, xValue1, xValue2, xValue3, xValue4, xValue5;
-	GLI_tdstCamera					*hCamera;
+	struct GLD_tdstViewportAttributes_	*p_stVptAttrib = p_stVpt;
+	GLI_tdxHandleToCamera			hCamera;
 	ACP_tdxBool						bComputed = FALSE;
 
-	hCamera = ((GLI_tdstSpecificAttributesFor3D *) ((struct GLD_tdstViewportAttributes_ *)p_stVpt)->p_vSpecificToXD)->p_stCam;
+	hCamera = ((GLI_tdstSpecificAttributesFor3D *) p_stVptAttrib->p_vSpecificToXD)->p_stCam;
 
 	MTH3D_M_vSubVector( &stMinWithCamera, p_stMin, &gs_stCameraPosInGlobal );
 	MTH3D_M_vSubVector( &stMaxWithCamera, p_stMax, &gs_stCameraPosInGlobal );

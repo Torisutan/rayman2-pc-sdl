@@ -8,12 +8,12 @@
 /* 0x004A06C0 */
 static const char GLI_CD_szInsertMsg[] = "Please insert the CD";
 
-extern int  __cdecl Erm_fn_iMessageBox(const char *, const char *, int);
-extern void __cdecl GLI_FatalExitOrSleep(void);
+#include "ERM/CpaError.h"
+#include "GLI/Init_Gli.h"
 
-void __cdecl GLI_pc_fn_vEmptyTextureCache(void)
+void __cdecl GLI_PC_fn_vEmptyTextureCache(void)
 {
-    GLI_pc_fn_vResetTextureSlotTables();
+    GLI_PC_fn_vResetTextureSlotTables();
     GLI_gs_lNumberOfTextureToCreate = 0;
 }
 void __cdecl GLI_fn_vOpenBigFileTextures(char *p_szArchivePath)
@@ -30,12 +30,12 @@ void __cdecl GLI_fn_vOpenBigFileTextures(char *p_szArchivePath)
 
         GLI_g_hConcatTexturesFile = FIL_fn_vOpenConcatFile(p_szArchivePath);
         while (GLI_g_hConcatTexturesFile == NULL) {
-            int iResult = ((int (__cdecl *)(const char *, const char *, int))&Erm_fn_iMessageBox)(
-                GLI_CD_szInsertMsg,
-                GLI_CD_szInsertMsg,
+            int iResult = Erm_fn_iMessageBox(
+                (char *)GLI_CD_szInsertMsg,
+                (char *)GLI_CD_szInsertMsg,
                 0x40035);
             if (iResult == 2) {
-                ((void (__cdecl *)(void))&GLI_FatalExitOrSleep)();
+                GLI_FatalExitOrSleep();
             }
             GLI_g_hConcatTexturesFile = FIL_fn_vOpenConcatFile(p_szArchivePath);
         }
@@ -45,7 +45,7 @@ void __cdecl GLI_fn_vOpenBigFileTextures(char *p_szArchivePath)
 }
 
 /* 0x0042c670 */
-void __cdecl GLI_pc_fn_vReleaseTextureSlotsOfKey(unsigned long ulKey)
+void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned long ulKey)
 {
     int i;
 
@@ -57,7 +57,7 @@ void __cdecl GLI_pc_fn_vReleaseTextureSlotsOfKey(unsigned long ulKey)
     }
 }
 
-void __cdecl GLI_pc_fn_vResetTextureSlotTables(void)
+void __cdecl GLI_PC_fn_vResetTextureSlotTables(void)
 {
     int i;
 

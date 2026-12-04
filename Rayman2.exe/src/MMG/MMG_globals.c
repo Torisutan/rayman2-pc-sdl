@@ -15,6 +15,6 @@ tdstGeneralChannelInfo *const g_p_stMmgGeneralChannelInfo = &g_stMmgGeneralChann
 tdstBlockInfo MMG_g_stGmtPalBlockInfo;
 
 /* 0x004A11C4 */
-unsigned char MMG_g_ucErmChannelId = 0xFF;
+unsigned char g_ucMmgModuleId = 0xFF;
 
 unsigned int *g_ulMMGTable_storage = 0;

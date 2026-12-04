@@ -3,6 +3,8 @@
 #include "SAI/SAI.h"
 #include "GAM/GAM_types.h"
 #include "GAM/GAM_globals.h"
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
 

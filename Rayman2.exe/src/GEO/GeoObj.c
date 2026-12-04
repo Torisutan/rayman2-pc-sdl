@@ -10,62 +10,7 @@
 
 #include "GEO/Fmd.h"
 
-#undef MTH2D_M_vDivScalarVector
-#define MTH2D_M_vDivScalarVector( VectDest, VectA, a)                   \
-        {       (VectDest)->xX = MTH_M_xDiv((VectA)->xX, (a));          \
-                (VectDest)->xY = MTH_M_xDiv((VectA)->xY, (a)); }
-#undef MTH2D_M_vDivScalarMatrix
-#define MTH2D_M_vDivScalarMatrix(MatDest, MatA, a)                              \
-                {       MTH2D_M_vDivScalarVector( &((MatDest)->stCol_0),        \
-                                        &((MatA)->stCol_0), (a));               \
-                        MTH2D_M_vDivScalarVector( &((MatDest)->stCol_1),        \
-                                                  &((MatA)->stCol_1), (a)); }
-#undef MTH2D_M_xDetMatrix
-#define MTH2D_M_xDetMatrix(MatA)                                        \
-                MTH_M_xSub(                                             \
-                MTH_M_xMul( (MatA)->stCol_0.xX, (MatA)->stCol_1.xY ),   \
-                MTH_M_xMul( (MatA)->stCol_0.xY, (MatA)->stCol_1.xX ))
-#undef MTH2D_M_vInverMatrix
-#define MTH2D_M_vInverMatrix(MatDest, MatA)                                             \
-        {                                                                               \
-            MTH2D_tdstMatrix MatTmp;                                                    \
-            MTH_tdxReal det;                                                            \
-            MatTmp.stCol_0.xX = (MatA)->stCol_1.xY;                                     \
-            MatTmp.stCol_0.xY = MTH_M_xNeg( (MatA)->stCol_0.xY );                       \
-            MatTmp.stCol_1.xX = MTH_M_xNeg( (MatA)->stCol_1.xX );                       \
-            MatTmp.stCol_1.xY = (MatA)->stCol_0.xX;                                     \
-            det=MTH2D_M_xDetMatrix( MatA );                                             \
-            MTH2D_M_vDivScalarMatrix(MatDest, &(MatTmp), det );                         \
-            }
-#undef MTH2D_M_vSetVectorElements
-#define MTH2D_M_vSetVectorElements( VectDest, Vx, Vy)                   \
-        {               (VectDest)->xX = (Vx);                          \
-                        (VectDest)->xY = (Vy); }
-#undef MTH2D_M_xGetXofVector
-#define MTH2D_M_xGetXofVector( VectA )                                                  \
-                        (VectA)->xX
-#undef MTH2D_M_xGetYofVector
-#define MTH2D_M_xGetYofVector( VectA )                                                  \
-                        (VectA)->xY
-#undef MTH2D_M_vSetVectorsInMatrix
-#define MTH2D_M_vSetVectorsInMatrix( MatDest, VectA, VectB)             \
-        {    (MatDest)->stCol_0.xX=(VectA)->xX;                         \
-             (MatDest)->stCol_0.xY=(VectA)->xY;                         \
-             (MatDest)->stCol_1.xX=(VectB)->xX;                         \
-             (MatDest)->stCol_1.xY=(VectB)->xY; }
-#undef MTH2D_M_vMulMatrixVectorWithoutBuffer
-#define MTH2D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)           \
-        {     (VectDest)->xX = MTH_M_xAdd(                                      \
-                                MTH_M_xMul( (MatA)->stCol_0.xX, (VectA)->xX),   \
-                        MTH_M_xMul( (MatA)->stCol_1.xX, (VectA)->xY));          \
-             (VectDest)->xY = MTH_M_xAdd(                                       \
-                                MTH_M_xMul( (MatA)->stCol_0.xY, (VectA)->xX),   \
-                        MTH_M_xMul( (MatA)->stCol_1.xY, (VectA)->xY)); }
-
-/* 0x0041D5E0 */
-extern void __cdecl GLI_xGetMaterialTextureScrollingCoef(ACP_tdxHandleOfMaterial hMaterial, long lNumberOfTexture,
-                                                         long *p_bSwitch, MTH_tdxReal *p_fUSpeed,
-                                                         MTH_tdxReal *p_fVSpeed);
+#include "GLI/Material.h"
 
 void GEO_xComputeNormalWeightedBySurf(
     MTH3D_tdstVector *p_stPResult,
@@ -130,24 +75,22 @@ void GEO_xComputeObjectNormals(GEO_tdstGeometricObject *p_stObj)
 
             GEO_tdstElementFaceMapDescriptors *p_stEl =
                 (GEO_tdstElementFaceMapDescriptors *)p_stObj->d_stListOfElements[xIndex];
-            for (xTriangleIndex = 0; xTriangleIndex < p_stEl->xNbFaces; xTriangleIndex++) {
-                ACP_tdxIndex i0 = p_stEl->d_stListOfFacesQuadrupled[xTriangleIndex].stFaceTripled.a3_xIndex[0];
-                ACP_tdxIndex i1 = p_stEl->d_stListOfFacesQuadrupled[xTriangleIndex].stFaceTripled.a3_xIndex[1];
-                ACP_tdxIndex i2 = p_stEl->d_stListOfFacesQuadrupled[xTriangleIndex].stFaceTripled.a3_xIndex[2];
-
+            GEO_tdstFaceMapTriangle *p_stFMStart = p_stEl->d_stListOfFacesQuadrupled;
+            GEO_tdstFaceMapTriangle *p_stFMLast  = p_stFMStart + p_stEl->xNbFaces;
+            for (xTriangleIndex = 0; p_stFMStart < p_stFMLast; p_stFMStart++, xTriangleIndex++) {
                 GEO_xComputeNormalWeightedBySurf(&stNormalResult,
-                    p_stObj->d_stListOfPoints + i0,
-                    p_stObj->d_stListOfPoints + i1,
-                    p_stObj->d_stListOfPoints + i2);
+                    p_stObj->d_stListOfPoints + p_stFMStart->stFaceTripled.a3_xIndex[0],
+                    p_stObj->d_stListOfPoints + p_stFMStart->stFaceTripled.a3_xIndex[1],
+                    p_stObj->d_stListOfPoints + p_stFMStart->stFaceTripled.a3_xIndex[2]);
                 p_stEl->d_stListOfFacesNormals[xTriangleIndex] = stNormalResult;
 
                 if (!MTH3D_M_bIsNullVector(&stNormalResult)) {
-                    MTH3D_M_vAddVector(p_stObj->d_stListOfPointsNormals + i0,
-                        p_stObj->d_stListOfPointsNormals + i0, &stNormalResult);
-                    MTH3D_M_vAddVector(p_stObj->d_stListOfPointsNormals + i1,
-                        p_stObj->d_stListOfPointsNormals + i1, &stNormalResult);
-                    MTH3D_M_vAddVector(p_stObj->d_stListOfPointsNormals + i2,
-                        p_stObj->d_stListOfPointsNormals + i2, &stNormalResult);
+                    MTH3D_M_vAddVector(p_stObj->d_stListOfPointsNormals + p_stFMStart->stFaceTripled.a3_xIndex[0],
+                        p_stObj->d_stListOfPointsNormals + p_stFMStart->stFaceTripled.a3_xIndex[0], &stNormalResult);
+                    MTH3D_M_vAddVector(p_stObj->d_stListOfPointsNormals + p_stFMStart->stFaceTripled.a3_xIndex[1],
+                        p_stObj->d_stListOfPointsNormals + p_stFMStart->stFaceTripled.a3_xIndex[1], &stNormalResult);
+                    MTH3D_M_vAddVector(p_stObj->d_stListOfPointsNormals + p_stFMStart->stFaceTripled.a3_xIndex[2],
+                        p_stObj->d_stListOfPointsNormals + p_stFMStart->stFaceTripled.a3_xIndex[2], &stNormalResult);
                     MTH3D_M_vNormalizeVector(&p_stEl->d_stListOfFacesNormals[xTriangleIndex],
                         &p_stEl->d_stListOfFacesNormals[xTriangleIndex]);
                 }

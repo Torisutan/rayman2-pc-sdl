@@ -48,10 +48,6 @@ typedef struct AI_tdstMind_
 } AI_tdstMind;
 typedef AI_tdstMind             *AI_tdxHandleToMind;
 
-#define AI_M_SetDoingIntel(p_stMind, DoingIntel)  ((p_stMind)->bDoingIntel = (DoingIntel))
-#define AI_M_p_stGetIntelligence(p_stMind)        ((p_stMind)->p_stIntelligence)
-#define AI_M_p_stGetReflex(p_stMind)              ((p_stMind)->p_stReflex)
-
 struct AI_tdstDsgVar_;
 typedef struct AI_tdstDsgVar_    AI_tdstDsgVar;
 
@@ -672,10 +668,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetVideoOptions(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetBrightness(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x0047AC70 */
-AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stSaveVideoMode(
+AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stSaveVideoMode(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x0047AC90 */
-AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stIsResolutionAvailable(
+AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stIsResolutionAvailable(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x00479680 */
 AI_tdstNodeInterpret *__cdecl fn_p_stGetLastCollisionActor(
@@ -746,7 +742,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeProtectKey(
 AI_tdstNodeInterpret *__cdecl fn_p_stComputeXor(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x0047B340 */
-AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stComputeNotU(
+AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stComputeNotU(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 /* 0x0047CE80 */
 AI_tdstNodeInterpret *__cdecl fn_p_stGameMaterialFunction(
@@ -1387,7 +1383,6 @@ extern HIE_tdstSuperObject   *AI_g_hSuperObjectHit;
 extern unsigned long AI_g_ulMode;
 
 #define AI_C_HIE_C_ulActor          ((unsigned long)2)
-#define AI_C_GAM_C_CustBitRayHit    ((unsigned long)0x10)
 #define AI_C_SECT_ModeLookOnly      ((char)0x02)
 
 /* 0x00474780 */
@@ -1453,15 +1448,14 @@ void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *s
 
 #define M_eProcedureIdInterpret(p_Tree)         ((p_Tree)->uId.eProcedureId)
 
-#define AI_M_p_stGetAIModel(p_stMind)           ((p_stMind)->p_stAIModel)
 #define M_pstGetMindOfBrain(h_Brain)            fn_p_stBrainGetMind(h_Brain)
 
 #define AI_M_uVarIdInterpret(p_Tree)      ((p_Tree)->uParam.lValue)
 
-long  __cdecl GAM_pc_fn_lGetSaveSlotId(long lSlotId);
-char *__cdecl GAM_pc_fn_p_szGetSaveSlotNameScore(long lSlotId);
-char *__cdecl GAM_pc_fn_szFormatSaveSlotDate(long lSlotId);
-int   __cdecl GAM_pc_fn_lEnsureDefaultSaveSlot(void);
+long  __cdecl GAM_PC_fn_lGetSaveSlotId(long lSlotId);
+char *__cdecl GAM_PC_fn_p_szGetSaveSlotNameScore(long lSlotId);
+char *__cdecl GAM_PC_fn_szFormatSaveSlotDate(long lSlotId);
+int   __cdecl GAM_PC_fn_lEnsureDefaultSaveSlot(void);
 
 typedef unsigned short (__cdecl *AI_tdp_TFMT_wPositionModules)(
     void *p_stStatus, HIE_tdstSuperObject *p_stPerso, char *pszString,
@@ -1491,10 +1485,10 @@ char *__cdecl IPT_fn_szGetEntryActionName(struct IPT_tdstEntryElement_ *_hEntryE
 unsigned char __cdecl IPT_fn_bIsValidated(struct IPT_tdstEntryElement_ *_hEntryElement);
 float __cdecl IPT_fn_lGetAnalogicValue(struct IPT_tdstEntryElement_ *_hEntryElement);
 
-#define AI_RT_pc_lGetSlotId            GAM_pc_fn_lGetSaveSlotId
-#define AI_RT_pc_szGetSlotString       GAM_pc_fn_p_szGetSaveSlotNameScore
-#define AI_RT_pc_szFormatSlotDate      GAM_pc_fn_szFormatSaveSlotDate
-#define AI_RT_pc_vEnsureDefaultSlot    GAM_pc_fn_lEnsureDefaultSaveSlot
+#define AI_RT_pc_lGetSlotId            GAM_PC_fn_lGetSaveSlotId
+#define AI_RT_pc_szGetSlotString       GAM_PC_fn_p_szGetSaveSlotNameScore
+#define AI_RT_pc_szFormatSlotDate      GAM_PC_fn_szFormatSaveSlotDate
+#define AI_RT_pc_vEnsureDefaultSlot    GAM_PC_fn_lEnsureDefaultSaveSlot
 #define AI_RT_TFMT_wPositionModulesAccordingToText \
     ((AI_tdp_TFMT_wPositionModules)TFMT_wPositionModulesAccordingToText)
 #define AI_RT_fn_ucSetDsgVar           fn_ucSetDsgVar
@@ -1505,9 +1499,9 @@ float __cdecl IPT_fn_lGetAnalogicValue(struct IPT_tdstEntryElement_ *_hEntryElem
 #define AI_RT_IPT_fn_lGetAnalogicValue(h) \
     IPT_fn_lGetAnalogicValue((struct IPT_tdstEntryElement_ *)(h))
 
-extern char AI_pc_szSlotScoreBuf[16];
-extern char AI_pc_szSlotDateBuf[16];
-extern char AI_pc_szSlotNameBuf[8];
+extern char AI_PC_szSlotScoreBuf[16];
+extern char AI_PC_szSlotDateBuf[16];
+extern char AI_PC_szSlotNameBuf[8];
 
 AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
     HIE_tdstSuperObject *p_SuperObjPerso,

@@ -14,7 +14,7 @@ typedef struct tdstFootPath_
     ACP_tdxIndex      a8_xNextFaces[8];
     MTH3D_tdstVector  a2_stOffset[2];
     float             a2_xScale[2];
-    void             *a8_hGeomObj[8];
+    ACP_tdxHandleOfObject a8_hGeomObj[8];
     void             *hFootPrintMaterial;
     unsigned long     xConsiderMaterial;
 } tdstFootPath;

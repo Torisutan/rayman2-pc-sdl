@@ -1,56 +1,35 @@
 #include "GAM/Always.h"
 #include "ALW/ALW_globals.h"
 
-#define M_ObjectGetPersonalType(p_stObject) ((p_stObject)->h_StandardGame->otObjectPersonalType)
+#include "GAM/Macros.h"
 
 #include "ALW/ALW.h"
 #include "GAM/InitEnum.h"
 #include "MMG/MMG_globals.h"
 #include "GAM/PlayAnim.h"
-#include "GAM/GAM_pc_session.h"
+#include "GAM/GAM_PC_session.h"
 #include "GLI/GLI_types.h"
 #include "ERM/CpaError.h"
 #include <stddef.h>
 
-#define HIE_M_hNextChild(_hBrother)  ((_hBrother)->p_stNextBrother)
+#include "SPO/HieDef.h"
 
-#define ALW_M_h3dDataGetFamily(h3d)  (((MS_tdxHandleTo3dData)(h3d))->h_Family)
-
-#define ALW_ulCurrentTimerCount GAM_g_ulAccumulatedTime  /* 0x5003EC */
+#include "GAM/Actions/3dData.h"
 
 #include "AI/AI_types.h"
 
-extern tdstStructureHandleFunction g_a_stStructureHandleFunction[];   /* 0x0049F4C8 */
-
 /* 0x00412850 */
 extern HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter);
-#define ALW_M_pfn_GAM_fn_hGetCurrentSector GAM_fn_hGetCurrentSector
-/* 0x0044BDC0 */
-extern int __cdecl SECT_fn_bIsInBorderBox(MTH3D_tdstVector *_p_stPosition, void *_hSector);
-#define ALW_M_pfn_SECT_fn_bIsInBorderBox SECT_fn_bIsInBorderBox
+
 /* 0x0044BE50 */
 extern HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector, MTH3D_tdstVector *p_stAbsolutePosition);
-#define ALW_M_pfn_SECT_fn_hResearchInWhatSectorIAm SECT_fn_hResearchInWhatSectorIAm
 /* 0x0042DB20 */
-extern void __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject *hCurrentSector);
-/* 0x00407AA0 */
-extern void *__cdecl fn_p_stMSLightGetLight(void *h_MSLight);
-#define ALW_M_pfn_fn_vGetBoundingVolumeOfFamily fn_p_stMSLightGetLight
+extern void __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject_ *hCurrentSector);
+#include "GAM/Family.h"
 /* 0x0042DE30 */
 extern tdstAnim3d *__cdecl fn_p_stGetAnimInState(void *hState);
 /* 0x00418A20 */
 extern void __cdecl fn_vAllocArrayOfElts3d(void *h_3dData, unsigned short _wNumberOfElts3d);
-
-#ifndef RAYMAN2_NO_PROTECTION   /* LCG of the relocation-table copy selector */
-static unsigned int alw_lcg_step(unsigned int seed)
-{
-    unsigned int s    = seed ^ 0x75bd924u;
-    unsigned int next = s * 0x41a7u + (unsigned int)((int)s / 0x1f31d * -0x7fffffff);
-    if ((int)next < 0)
-        next += 0x7fffffffu;
-    return next;
-}
-#endif /* RAYMAN2_NO_PROTECTION */
 
 #include "SND/SND.h"
 #include "MGT/MGT.h"
@@ -61,14 +40,16 @@ static unsigned int alw_lcg_step(unsigned int seed)
 extern void __cdecl fn_v_DynamicFree(void *param_1);   /* 0x412df0 */
 
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "HIE/HieSpObj.h"
 #include "SPO/HieExt.h"
 #include "GAM/MSMag.h"
 
-typedef void *MS_tdxHandleToSectInfo;
+#include "GAM/Actions/SectInfo.h"
+#include "SCT/SectExt.h"
 
-extern struct HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);              /* 0x419b90 */
-extern void  __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject *hSec);   /* 0x42db20 */
+extern struct HIE_tdstSuperObject_ *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);              /* 0x419b90 */
+extern void  __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject_ *hSec);   /* 0x42db20 */
 extern void  __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector,
                                                   HIE_tdstSuperObject *hCharacter);/* 0x412740 */
 
@@ -217,10 +198,10 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
             HIE_fn_vValidateGlobalMatrix(h_stSuperObject);
 
             p_stTempVector = POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(h_stSuperObject));
-            h_SOSector = ALW_M_pfn_GAM_fn_hGetCurrentSector(_hGenerator);
-            if ( !ALW_M_pfn_SECT_fn_bIsInBorderBox(p_stTempVector, HIE_fn_hGetSuperObjectObject(h_SOSector)) )
+            h_SOSector = GAM_fn_hGetCurrentSector(_hGenerator);
+            if ( !SECT_fn_bIsInBorderBox(p_stTempVector, HIE_fn_hGetSuperObjectObject(h_SOSector)) )
             {
-                h_SOSector = ALW_M_pfn_SECT_fn_hResearchInWhatSectorIAm(SECT_hFatherSector, p_stTempVector);
+                h_SOSector = SECT_fn_hResearchInWhatSectorIAm(SECT_hFatherSector, p_stTempVector);
             }
             if ( !h_SOSector )
             {
@@ -247,12 +228,12 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
             fn_vStandardGameSetIsActivable(p_stEngineObject->h_StandardGame, 1);
 
             h_stSuperObject->hBoundingVolume =
-                ALW_M_pfn_fn_vGetBoundingVolumeOfFamily(ALW_M_h3dDataGetFamily(p_stEngineObject->h_3dData));
+                fn_vGetBoundingVolumeOfFamily(fn_h3dDataGetFamily(p_stEngineObject->h_3dData));
 
             M_ActivateObject(p_stEngineObject);
             {
-                fn_v3dDataSetStartTime(p_stEngineObject->h_3dData, ALW_ulCurrentTimerCount);
-                fn_v3dDataSetTimePreviousFrame(p_stEngineObject->h_3dData, ALW_ulCurrentTimerCount);
+                fn_v3dDataSetStartTime(p_stEngineObject->h_3dData, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+                fn_v3dDataSetTimePreviousFrame(p_stEngineObject->h_3dData, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
             }
 
             if (fn_p_st3dDataGetCurrentFrame(p_stEngineObject->h_3dData)->p_stArrayOfElts3d == NULL)
@@ -275,9 +256,16 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
             }
 
 #ifndef RAYMAN2_NO_PROTECTION   /* steps the random relocation-table copy selector */
-            MMG_g_ulLCGState = alw_lcg_step(MMG_g_ulLCGState);
-            GAM_pc_g_ucAlwaysSpawnCounter =
-                (unsigned char)(GAM_pc_g_ucAlwaysSpawnCounter + (int)(MMG_g_ulLCGState) % 5 + 1);
+            {
+
+                unsigned int s    = MMG_g_ulLCGState ^ 0x75bd924u;
+                unsigned int next = s * 0x41a7u + (unsigned int)((int)s / 0x1f31d * -0x7fffffff);
+                MMG_g_ulLCGState = next;
+                if ((int)MMG_g_ulLCGState < 0)
+                    MMG_g_ulLCGState += 0x7fffffffu;
+                next = MMG_g_ulLCGState;
+                GAM_PC_g_ucAlwaysSpawnCounter = (unsigned char)(GAM_PC_g_ucAlwaysSpawnCounter + ((int)next % 5 + 1));
+            }
 #endif /* RAYMAN2_NO_PROTECTION */
 
             return h_stSuperObject;
@@ -350,7 +338,7 @@ void __cdecl fn_vKillAlwaysByPersonalType(tdObjectType otPersonalType)
     memset(p_stEngineObject,0,sizeof(struct tdstEngineObject_));
 }
 
-#define GAM_M_pc_hMainCharacterSO   GAM_pc_g_hMainCharacterSO
+#define GAM_M_pc_hMainCharacterSO   GAM_PC_g_hMainCharacterSO
 
 void fn_vKillAllAlways(void)
 {
@@ -435,7 +423,7 @@ void fn_vKillAllAlwaysInNonActiveSectors(void)
             fn_vKillEngineObjectOrAlwaysByPointer(p_stAlwaysEngObj);
         }
         if (*p_hGenerator == NULL)
-            hAlwaysSuperObject->p_stNextBrother = NULL;
+            hAlwaysSuperObject->hNextBrotherDyn = NULL;
     }
 }
 

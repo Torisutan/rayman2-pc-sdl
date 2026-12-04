@@ -5,6 +5,7 @@
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
 #include "GAM/GAM_types.h"
+
 #include "MEC/MECTools.h"
 #include "MEC/MECOpt.h"
 
@@ -37,10 +38,10 @@ MTH_tdxReal s_xConvertScaleFrameComp(MTH_tdxReal xValue, ACP_tdxBool _bFrameComp
 	if (!_bFrameComp)
 		return xResult;
 
-	if (MTH_M_xAbs(MTH_M_xSub(g_xCachedFrameLength, MEC_C_xFrameNominal)) <= MEC_C_xFrameEpsilon)
+	if (MTH_M_xAbs(MTH_M_xSub(GAM_g_xFrameLength, MEC_C_xFrameNominal)) <= MEC_C_xFrameEpsilon)
 		return xResult;
 
-	return pow((double)xResult, (double)g_xCachedFrameLength * MEC_C_dDecayExp);
+	return pow((double)xResult, (double)GAM_g_xFrameLength * MEC_C_dDecayExp);
 }
 
 /* 0x0043DDA0 */

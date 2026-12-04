@@ -4,7 +4,7 @@
   Description : Ini files in C-ANSI file mode (FILE_MODE_C_WIN95 not set)
 
   GetPrivateProfileStringA and WritePrivateProfileStringA on the C runtime, behind
-  FIL_pc_M_ulGetProfileString and FIL_pc_M_bWriteProfileString (FIL/FIL_pc.h). The file is
+  FIL_PC_M_ulGetProfileString and FIL_PC_M_bWriteProfileString (FIL/FIL_pc.h). The file is
   read whole for every call, as the engine reads a few keys at start and writes one now
   and then. Lines are "[section]" or "key=value";
   names compare without case, blanks around names and values do not count, and a value

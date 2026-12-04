@@ -1,4 +1,5 @@
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "GEO/GeoObj.h"
 #include "GEO/Element.h"
 #include "LST/LstDef2.h"
@@ -21,8 +22,6 @@ ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;  /* 0x00501404 */
 #include "GAM/ZdxStuff.h"
 
 void *fn_p_stGetCurrentZoneSetOfType2(unsigned char ucZoneType, void *hSuperObj);
-
-unsigned short fn_uwGetIndexFromZdxIndexList(void *p_stZdxIndexList);
 
 extern ACP_tdxIndex GEO_xGetElementType(ACP_tdxHandleOfObject hObject, ACP_tdxIndex xElement);
 extern ACP_tdxIndex GEO_xGetGeometricObjectNumberOfElementsMax(ACP_tdxHandleOfObject hObject);
@@ -124,7 +123,7 @@ ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter,
     return NULL;
 }
 
-#define C_wMaskForZoom ((unsigned short)0x8000)
+#include "GAM/ChanList.h"
 
 #define ZDX_M_hGetSuperObjectInChannel(hList, uwChannel)                                  \
     ((hList) ? ((CHN_tdxHandleToChannelArray)(hList))[(unsigned int)(uwChannel)].hSupObject \
@@ -292,23 +291,25 @@ void fn_vCorrectActivationList(tdstCsaList *_p_stCsaList, long _lNumberOfState)
 }
 
 /* 0x0040CC60 */
-unsigned short fn_uwGetIndexFromZdxIndexList(void *p_stZdxIndexList)
+unsigned short fn_uwGetIndexFromZdxIndexList(tdstZdxIndexList * p_stZdxIndexList)
 {
-    return( ((tdstZdxIndexList *)p_stZdxIndexList)->uwZdxIndex );
+   return( p_stZdxIndexList->uwZdxIndex );
 }
 
 /* 0x0040CC70 */
-ACP_tdxHandleOfObject fn_hGetGeometricZdxOfTypeAtIndex(unsigned char ucZoneType,
-                                                       unsigned short uwIndex,
-                                                       void *hSuperObj)
+ACP_tdxHandleOfObject fn_hGetGeometricZdxOfTypeAtIndex(
+                  unsigned char ucZoneType,
+                  unsigned short uwIndex,
+                  void *hSuperObj)
 {
-    void **p_stElement = *(void ***)CS_fn_hGetZdxList(ucZoneType, hSuperObj);
-    unsigned short uwI;
+   tdstGeometricZdxList * p_stGeoZdxList;
+   tdstZdxList * p_stZdxList;
+   unsigned short uwI;
 
-    for (uwI = 0; uwI < uwIndex; uwI++)
-        p_stElement = (void **)*p_stElement;
+   p_stZdxList=(tdstZdxList *)CS_fn_hGetZdxList(ucZoneType,hSuperObj);
 
-    return (ACP_tdxHandleOfObject)p_stElement[1];
+   LST2_M_StaticGetElementNumber(&p_stZdxList->hGeoZdxList,p_stGeoZdxList,uwIndex,uwI);
+   return(p_stGeoZdxList->hGeoObj);
 }
 /* 0x004194C0 */
 extern ACP_tdxBool __cdecl fn_bObjectTableHasZde(tdxHandleToObjectsTablesList _hObjectTableList);
@@ -350,8 +351,8 @@ ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _h
     unsigned char ePrivilege;
     unsigned short uwCurrentIndexInActivation;
     ACP_tdxIndex xI;
-    void *p_stZdxIndex;
-    void *p_stZoneSet;
+    tdstZdxIndexList *p_stZdxIndex;
+    tdstZoneSetList *p_stZoneSet;
     ACP_tdxHandleOfObject hStaticGeoObj;
     void *hPhysical;
     void *hPhyCollSet;
@@ -379,8 +380,7 @@ ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _h
 
         if (p_stZoneSet)
         {
-            for (xI = 0, p_stZdxIndex = *(void **)p_stZoneSet; p_stZdxIndex;
-                 xI++, p_stZdxIndex = *(void **)p_stZdxIndex)
+            ZDX_M_ForEachZdxIndexListOfTypeInZoneSet(C_ucTypeZde,p_stZoneSet,p_stZdxIndex,xI)
             {
                 hStaticGeoObj = fn_hGetGeometricZdxOfTypeAtIndex(C_ucTypeZde, fn_uwGetIndexFromZdxIndexList(p_stZdxIndex), _hCharacter);
                 if (hStaticGeoObj && ((_wMaterialMask == 0) || fn_hIsTypeExistsInGeoObj(hStaticGeoObj, _wMaterialMask)))
@@ -400,7 +400,7 @@ ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _h
     }
     else
     {
-        p_stZdxIndex = (p_stZoneSet ? *(void **)p_stZoneSet : NULL);
+        p_stZdxIndex = (p_stZoneSet ? LST2_M_StaticGetFirstElement( &p_stZoneSet->hZdxIndexList ) : LST2_C_StaticInvalid);
         uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
         while (xI < fn_lGetZdxListNumberOfElements(C_ucTypeZde, _hCharacter))
         {
@@ -427,7 +427,7 @@ ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _h
             xI++;
             if ((p_stZdxIndex != NULL) && (uwCurrentIndexInActivation < xI))
             {
-                p_stZdxIndex = *(void **)p_stZdxIndex;
+                p_stZdxIndex = LST2_M_StaticGetNextElement( p_stZdxIndex );
                 uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
             }
         }
@@ -640,8 +640,8 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
             GMT_tdxMask _wMaterialMaskOfTWO)
 {
     ACP_tdxIndex xI;
-    void *p_stZdxIndex;
-    void *p_stZoneSet;
+    tdstZdxIndexList *p_stZdxIndex;
+    tdstZoneSetList *p_stZoneSet;
     ACP_tdxHandleOfObject hGeoObj1;
     void *hPhysical;
     void *hPhyCollSet;
@@ -665,8 +665,7 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
     {
         if (p_stZoneSet)
         {
-            for (xI = 0, p_stZdxIndex = *(void **)p_stZoneSet; p_stZdxIndex;
-                 xI++, p_stZdxIndex = *(void **)p_stZdxIndex)
+            ZDX_M_ForEachZdxIndexListOfTypeInZoneSet(C_ucTypeZde,p_stZoneSet,p_stZdxIndex,xI)
             {
                 hGeoObj1 = fn_hGetGeometricZdxOfTypeAtIndex(C_ucTypeZde, fn_uwGetIndexFromZdxIndexList(p_stZdxIndex), _hCharacterONE);
                 if (hGeoObj1 && fn_hIsTypeExistsInGeoObj(hGeoObj1, _wMaterialMaskOfONE))
@@ -679,7 +678,7 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
     }
     else
     {
-        p_stZdxIndex = (p_stZoneSet ? *(void **)p_stZoneSet : NULL);
+        p_stZdxIndex = (p_stZoneSet ? LST2_M_StaticGetFirstElement( &p_stZoneSet->hZdxIndexList ) : LST2_C_StaticInvalid);
         uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
         while (xI < fn_lGetZdxListNumberOfElements(C_ucTypeZde, _hCharacterONE))
         {
@@ -698,7 +697,7 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
             xI++;
             if ((p_stZdxIndex != NULL) && (uwCurrentIndexInActivation < xI))
             {
-                p_stZdxIndex = *(void **)p_stZdxIndex;
+                p_stZdxIndex = LST2_M_StaticGetNextElement( p_stZdxIndex );
                 uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
             }
         }
@@ -771,8 +770,8 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
             HIE_tdstSuperObject *_hCharacterTWO)
 {
 	ACP_tdxIndex xI;
-	void *p_stZdxIndex;
-	void *p_stZoneSet;
+	tdstZdxIndexList *p_stZdxIndex;
+	tdstZoneSetList *p_stZoneSet;
 	ACP_tdxHandleOfObject hGeoObj1;
 	void *hPhysical;
 	void *hPhyCollSet;
@@ -791,7 +790,7 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
 	lType						= 0;
 	xI							= 0;
 	p_stZoneSet					= fn_p_stGetCurrentZoneSetOfType2(C_ucTypeZdd,_hCharacterONE);
-	p_stZdxIndex				= (p_stZoneSet ? *(void **)p_stZoneSet : NULL);
+	p_stZdxIndex				= (p_stZoneSet ? LST2_M_StaticGetFirstElement( &p_stZoneSet->hZdxIndexList ) : LST2_C_StaticInvalid);
 	uwCurrentIndexInActivation	= (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
 	while( xI < fn_lGetZdxListNumberOfElements(C_ucTypeZdd,_hCharacterONE) )
 	{
@@ -810,7 +809,7 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
 		xI++;
 		if( (p_stZdxIndex != NULL) && (uwCurrentIndexInActivation < xI) )
 		{
-			p_stZdxIndex = *(void **)p_stZdxIndex;
+			p_stZdxIndex = LST2_M_StaticGetNextElement( p_stZdxIndex );
 			uwCurrentIndexInActivation	= (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
 		}
 	}
@@ -990,8 +989,8 @@ ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType,
     ACP_tdxHandleOfObject a10_hTable[10];
     ACP_tdxHandleOfObject hGeoObj;
     short                 xI;
-    void                 *p_stZdxIndex;
-    void                 *p_stZoneSet;
+    tdstZdxIndexList     *p_stZdxIndex;
+    tdstZoneSetList      *p_stZoneSet;
     unsigned char         ePrivilege;
     unsigned short        uwCurrentIndexInActivation;
 
@@ -1004,8 +1003,8 @@ ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType,
 
         if (p_stZoneSet)
         {
-            for (p_stZdxIndex = *(void **)p_stZoneSet; p_stZdxIndex != NULL;
-                 p_stZdxIndex = *(void **)p_stZdxIndex)
+            for (p_stZdxIndex = LST2_M_StaticGetFirstElement( &p_stZoneSet->hZdxIndexList ); p_stZdxIndex != NULL;
+                 p_stZdxIndex = LST2_M_StaticGetNextElement( p_stZdxIndex ))
             {
                 hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex(
                     _ucZoneType, fn_uwGetIndexFromZdxIndexList(p_stZdxIndex), _hCharacter);
@@ -1017,7 +1016,7 @@ ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType,
     else
     {
         xI           = 0;
-        p_stZdxIndex = p_stZoneSet ? *(void **)p_stZoneSet : NULL;
+        p_stZdxIndex = p_stZoneSet ? LST2_M_StaticGetFirstElement( &p_stZoneSet->hZdxIndexList ) : LST2_C_StaticInvalid;
         uwCurrentIndexInActivation =
             (unsigned short)((p_stZdxIndex == NULL) ? -1
                                                     : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
@@ -1036,7 +1035,7 @@ ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType,
             xI++;
             if ((p_stZdxIndex != NULL) && (uwCurrentIndexInActivation < xI))
             {
-                p_stZdxIndex = *(void **)p_stZdxIndex;
+                p_stZdxIndex = LST2_M_StaticGetNextElement( p_stZdxIndex );
                 uwCurrentIndexInActivation =
                     (unsigned short)((p_stZdxIndex == NULL) ? -1
                                                             : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
@@ -1118,7 +1117,6 @@ long fn_lGetZdxListNumberOfElements(unsigned char ucZoneType, void *hSuperObj)
 
 typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0;
 
-#define GAM_C_CustBitProjectile 0x00000008
 #pragma warning (disable : 4706)
 #pragma warning (default : 4706)
 

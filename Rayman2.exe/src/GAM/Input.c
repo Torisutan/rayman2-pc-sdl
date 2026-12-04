@@ -3,8 +3,8 @@
 
 #include <stdlib.h>
 
-static const unsigned long AI_pc_C_xPadScaleBits = 0x38000100u;   /* 0x0049C32C */
-#define AI_pc_C_xPadScale (*(const volatile float *)&AI_pc_C_xPadScaleBits)
+static const unsigned long AI_PC_C_xPadScaleBits = 0x38000100u;   /* 0x0049C32C */
+#define AI_PC_C_xPadScale (*(const volatile float *)&AI_PC_C_xPadScaleBits)
 
 void __cdecl fnInvertPad(void)
 {
@@ -16,13 +16,13 @@ void __cdecl fnRandomPad(void)
 {
     double Test;
 
-    Test = (double)(rand() << 1) * (double)AI_pc_C_xPadScale;
+    Test = (double)(rand() << 1) * (double)AI_PC_C_xPadScale;
     AI_PAD_lCurXValue *= Test;
     AI_PAD_lCurYValue *= Test;
 }
 #include "IPT/IPT.h"
 #include "GAM/GAM_types.h"
-void __cdecl GAM_pc_fn_vTakeSnapShot(void);
+void __cdecl GAM_PC_fn_vTakeSnapShot(void);
 
 /* 0x00413860 */
 void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
@@ -33,7 +33,7 @@ void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
     if (bSnapShot)
     {
         fn_vSaveEngineClock();
-        GAM_pc_fn_vTakeSnapShot();
+        GAM_PC_fn_vTakeSnapShot();
         fn_vLoadEngineClock();
     }
 }
@@ -59,7 +59,7 @@ void __cdecl fn_vEngineReadInput(void)
 }
 
 /* 0x0049F9F0 */
-void (__cdecl *AI_pc_g_a2_pfnPadCheat[2])(void) =
+void (__cdecl *AI_PC_g_a2_pfnPadCheat[2])(void) =
 {
     fnInvertPad,
     fnRandomPad

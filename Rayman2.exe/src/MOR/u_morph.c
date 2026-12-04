@@ -1,4 +1,5 @@
 #include <string.h>
+#include <stdlib.h>
 #include "MOR/MOR.h"
 #include "HIE/HIE_types.h"
 #include "GEO/GEO_types.h"
@@ -21,7 +22,7 @@ extern int __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p);
 /* 0x0042ae70 */
 struct GEO_tdstVisualSet_ *GLI_p_stCreateTMPVisualSet(long lNbLOD);
 
-static __inline void MOR_pc_vSetSuperObjectObjectAndType(HIE_tdstSuperObject *_hSprObj, void *_hObj, unsigned long _ulType)
+static __inline void MOR_PC_vSetSuperObjectObjectAndType(HIE_tdstSuperObject *_hSprObj, void *_hObj, unsigned long _ulType)
 {
     unsigned long ulType;
 
@@ -32,9 +33,7 @@ static __inline void MOR_pc_vSetSuperObjectObjectAndType(HIE_tdstSuperObject *_h
 
 #include "GAM/PlayAnim.h"
 
-typedef struct { GEO_tdstElementCones stCones; long lPcTail; } MOR_pc_tdstElementCones12;
-
-#define MOR_M_PO_VISUALSET(p) (((PO_tdstPhysicalObject *)(p))->_hVisualSet)
+typedef struct { GEO_tdstElementCones stCones; long lPcTail; } MOR_PC_tdstElementCones12;
 
 /* 0x0042af20 */
 extern GEO_tdstGeometricObject *GLI_hGetVisualSetGeometricForADistance(GEO_tdstVisualSet *p_stVSE, MTH_tdxReal xThreshold);
@@ -358,14 +357,11 @@ void __cdecl GEO_fn_vMorphAddInMainLoop(void)
         case 1:
             if (mp->iCurrent > mp->iEnd)
             {
-                MS_tdxHandleTo3dData   h_3dData   = M_GetMSHandle(mp->hActorSuperObject, 3dData);
-                tdstObjectsTablesList *h_ObjTbl   = fn_h3dDataGetCurrentObjectsTable(h_3dData);
-                void                  *pEndTarget = h_ObjTbl->d_stObjectsTable[mp->xEndIndexInObjectTable].h_Target;
-                void                  *hMorphList = fn_h3dDataGetMorphList(h_3dData);
 
-                MOR_fn_bRemoveMorphedObjectFromHierarchy(mp->hActorSuperObject, mp->p_stMorphPO, pEndTarget);
+                MOR_fn_bRemoveMorphedObjectFromHierarchy(mp->hActorSuperObject, mp->p_stMorphPO,
+                    fn_h3dDataGetCurrentObjectsTable(M_GetMSHandle(mp->hActorSuperObject, 3dData))->d_stObjectsTable[mp->xEndIndexInObjectTable].h_Target);
                 MOR_fn_vDeletePhysicalObject(mp->p_stMorphPO);
-                fn_vRemoveChannelFromMorphList(hMorphList, mp->xChannelIndex);
+                fn_vRemoveChannelFromMorphList(fn_h3dDataGetMorphList(M_GetMSHandle(mp->hActorSuperObject, 3dData)), mp->xChannelIndex);
                 MOR_fn_vCleanMorphTask(mp);
                 if (i == MaxMorphTask)
                     MaxMorphTask--;
@@ -392,8 +388,7 @@ void __cdecl GEO_fn_vMorphAddInMainLoop(void)
                     mp->iCurrent = mp->iEnd - (mp->iCurrent - mp->iEnd);
                 else
                     mp->iCurrent = mp->iEnd;
-                if (mp->iStep >= 0)
-                    mp->iStep = -mp->iStep;
+                mp->iStep = -abs(mp->iStep);
             }
             else if (mp->iCurrent < mp->iStart)
             {
@@ -401,8 +396,7 @@ void __cdecl GEO_fn_vMorphAddInMainLoop(void)
                     mp->iCurrent = mp->iStart + (mp->iStart - mp->iCurrent);
                 else
                     mp->iCurrent = mp->iStart;
-                if (mp->iStep < 0)
-                    mp->iStep = -mp->iStep;
+                mp->iStep = abs(mp->iStep);
             }
             MOR_fn_vMorphTo(mp);
             break;
@@ -413,7 +407,7 @@ void __cdecl GEO_fn_vMorphAddInMainLoop(void)
     }
 }
 
-void __cdecl MOR_pc_fn_vCleanAllMorphTasks(void)
+void __cdecl MOR_PC_fn_vCleanAllMorphTasks(void)
 {
     short i;
 
@@ -459,9 +453,9 @@ void __cdecl MOR_fn_vRemoveAllMorphedObjects(void)
                                                      mp->p_stMorphPO,
                                                      mp->hOriginalPhysicalObject);
 
-            if (((struct tdstEngineObject_ *)mp->hActorSuperObject->hLinkedObject.p_Void)->h_StandardGame) {
+            if (mp->hActorSuperObject->hLinkedObject.p_stCharacter->h_StandardGame) {
                 fn_vRemoveChannelFromMorphList(
-                    ((MS_tdxHandleTo3dData)((struct tdstEngineObject_ *)mp->hActorSuperObject->hLinkedObject.p_Void)->h_3dData)->hMorphChannelList,
+                    ((MS_tdxHandleTo3dData)mp->hActorSuperObject->hLinkedObject.p_stCharacter->h_3dData)->hMorphChannelList,
                     (unsigned short)mp->xChannelIndex);
             }
             MOR_fn_vDeletePhysicalObject(mp->p_stMorphPO);
@@ -479,13 +473,13 @@ unsigned char __cdecl MOR_fn_bRemoveMorphedObjectFromHierarchy(
 
     if (HIE_fn_hGetSuperObjectObject(hSuperObject) == p_stPhysicalObjectToRemove)
     {
-        MOR_pc_vSetSuperObjectObjectAndType(hSuperObject, p_stPhysicalObjectToPut, HIE_C_ulPO);
+        MOR_PC_vSetSuperObjectObjectAndType(hSuperObject, p_stPhysicalObjectToPut, HIE_C_ulPO);
         return TRUE;
     }
 
-    for (hChildSuperObject = hSuperObject->p_stFirstChild;
+    for (hChildSuperObject = hSuperObject->hFirstElementDyn;
          hChildSuperObject != NULL;
-         hChildSuperObject = hChildSuperObject->p_stNextBrother)
+         hChildSuperObject = hChildSuperObject->hNextBrotherDyn)
     {
         if (MOR_fn_bRemoveMorphedObjectFromHierarchy(hChildSuperObject,
                 p_stPhysicalObjectToRemove, p_stPhysicalObjectToPut))
@@ -527,7 +521,7 @@ void *__cdecl MOR_fn_xCopyGeometricObjectForMorph(GEO_tdstGeometricObject *_pGeo
            (size_t)xNbElements * sizeof(ACP_tdxIndex));
 
 #define MOR_M_CopyElement(_type) \
-        pNew->d_stListOfElements[i] = GLI_pc_fn_p_vAlloc(sizeof(_type)); \
+        pNew->d_stListOfElements[i] = GLI_PC_fn_p_vAlloc(sizeof(_type)); \
         if (pNew->d_stListOfElements[i] == NULL) \
             return NULL; \
         pNew->d_xListOfElementsTypes[i] = _pGeometricObjectToCopy->d_xListOfElementsTypes[i]; \
@@ -555,7 +549,7 @@ void *__cdecl MOR_fn_xCopyGeometricObjectForMorph(GEO_tdstGeometricObject *_pGeo
             break;
         case GEO_C_xElementCones:
 
-            MOR_M_CopyElement(MOR_pc_tdstElementCones12);
+            MOR_M_CopyElement(MOR_PC_tdstElementCones12);
             break;
         case GEO_C_xElementTMeshes:
             MOR_M_CopyElement(GEO_tdstElementTMeshes);
@@ -594,15 +588,15 @@ void __cdecl MOR_fn_vDeleteGeometricObject(void *_ppGeometricObject)
     TMP_fn_vFree(ppGeo);
 }
 
-void __cdecl MOR_fn_vDeletePhysicalObject(void *_pPhysicalObject)
+void __cdecl MOR_fn_vDeletePhysicalObject(struct PO_tdstPhysicalObject_ *_pPhysicalObject)
 {
     short i;
 
-    for (i = 0; i < MOR_M_PO_VISUALSET(_pPhysicalObject)->xNbLodDefinitions; i++)
-        MOR_fn_vDeleteGeometricObject(&MOR_M_PO_VISUALSET(_pPhysicalObject)->d_p_stLodDefinitions[i]);
+    for (i = 0; i < _pPhysicalObject->_hVisualSet->xNbLodDefinitions; i++)
+        MOR_fn_vDeleteGeometricObject(&_pPhysicalObject->_hVisualSet->d_p_stLodDefinitions[i]);
 
-    TMP_fn_vFree(&MOR_M_PO_VISUALSET(_pPhysicalObject)->d_xThresholdsTable);
-    TMP_fn_vFree(&MOR_M_PO_VISUALSET(_pPhysicalObject)->d_p_stLodDefinitions);
-    TMP_fn_vFree(&((PO_tdstPhysicalObject *)_pPhysicalObject)->_hVisualSet);
+    TMP_fn_vFree(&_pPhysicalObject->_hVisualSet->d_xThresholdsTable);
+    TMP_fn_vFree(&_pPhysicalObject->_hVisualSet->d_p_stLodDefinitions);
+    TMP_fn_vFree(&_pPhysicalObject->_hVisualSet);
     TMP_fn_vFree(&_pPhysicalObject);
 }

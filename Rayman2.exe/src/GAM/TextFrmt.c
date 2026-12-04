@@ -16,7 +16,7 @@
 
 HIE_tdstSuperObject *TFMT_gp_SuperObjPersoGenerated_storage[TFMT_C_MAX_TEXTAFFICHE];
 unsigned long        TFMT_g_bFreeTextAfficheBlocs_storage[TFMT_C_MAX_TEXTAFFICHE];
-unsigned char        TFMT_g_stInfoTextAffiche_storage[TFMT_C_MAX_TEXTAFFICHE * TFMT_C_sizeofInfoTextAffiche];
+tdstInfoTextAffiche  TFMT_g_stInfoTextAffiche_storage[TFMT_C_MAX_TEXTAFFICHE];
 #define TFMT_gp_SuperObjPersoGenerated  (TFMT_gp_SuperObjPersoGenerated_storage)
 #define TFMT_g_bFreeTextAfficheBlocs    (TFMT_g_bFreeTextAfficheBlocs_storage)
 #define TFMT_g_stInfoTextAffiche        (TFMT_g_stInfoTextAffiche_storage)
@@ -45,8 +45,7 @@ float TFMT_a_xLetterWidth_storage[256];
 #define TFMT_RT_lReserveRandomHandle    RND_fn_hReserveANewHandleIndex
 /* 0x00449BE0 */
 extern void RDN_fn_vSetRandomSeed(unsigned long _lIndexNumber, long _lNewSeed);
-/* 0x00419460 */
-extern unsigned short __cdecl fn_uwGetObjectTableNumberOfelements(tdxHandleToObjectsTablesList _hTargetTable);
+
 #define TFMT_RT_uwGetObjTableCount(h) ((short)fn_uwGetObjectTableNumberOfelements((void *)(h)))
 
 #define TFMT_RT_vCopyObjectBetweenTables(hTgt, hSrc, uwTgt, uwSrc) \
@@ -71,10 +70,7 @@ static __inline unsigned char fn_ucToTableElement ( int _n )
 	return ( unsigned char ) _n ;
 }
 
-static __inline tdxHandleToFamilyList fn_h3dDataGetFamily(MS_tdxHandleTo3dData h_3dData)
-{
-	return(h_3dData->h_Family);
-}
+#include "GAM/Actions/3dData.h"
 
 static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
 {
@@ -153,10 +149,8 @@ void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_Super
         {
             TFMT_g_bFreeTextAfficheBlocs[i] = 1  ;
             TFMT_gp_SuperObjPersoGenerated[i] = NULL;
-            memset(TFMT_g_stInfoTextAffiche + i * TFMT_C_sizeofInfoTextAffiche, 0x00,
-                   TFMT_C_sizeofInfoTextAffiche);
-            *(unsigned long *)(TFMT_g_stInfoTextAffiche + i * TFMT_C_sizeofInfoTextAffiche) =
-                1  ;
+            memset( &TFMT_g_stInfoTextAffiche[i], 0x00, sizeof(tdstInfoTextAffiche) );
+            TFMT_g_stInfoTextAffiche[i].bFirstInit = 1  ;
             break;
         }
     }
@@ -671,6 +665,7 @@ typedef int TextFrmt_TFMT_pszReadNextChar2_knob0, TextFrmt_TFMT_pszReadNextChar2
 	TextFrmt_TFMT_pszReadNextChar2_knob6, TextFrmt_TFMT_pszReadNextChar2_knob7,
 	TextFrmt_TFMT_pszReadNextChar2_knob8, TextFrmt_TFMT_pszReadNextChar2_knob9,
 	TextFrmt_TFMT_pszReadNextChar2_knob10;
+
 char *TFMT_pszReadNextChar2(
                              TFMT_tdstStatus            *_p_stStatus,
                              HIE_tdstSuperObject        *_hSuperObjPerso,
@@ -872,7 +867,7 @@ char *TFMT_pszReadNextChar2(
 }
 
 /* 0x004094C0 */
-void __cdecl TFMT_pc_vInitChannelArray(MS_tdxHandleTo3dData h_Current3dData, unsigned short uwNbChannels)
+void __cdecl GAM_PC_vInitChannelArray(MS_tdxHandleTo3dData h_Current3dData, unsigned short uwNbChannels)
 {
     /* 0x004094D5 */
     CHN_tdxHandleToChannelArray hChannelArray;
@@ -884,7 +879,7 @@ void __cdecl TFMT_pc_vInitChannelArray(MS_tdxHandleTo3dData h_Current3dData, uns
 }
 
 /* 0x00409500 */
-void __cdecl TFMT_pc_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChannelIndex,
+void __cdecl GAM_PC_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChannelIndex,
                                              short wSourceObject, MTH_tdxReal xBaseCharX,
                                              MTH_tdxReal xBaseCharZ, MTH_tdxReal xCurCharWidth,
                                              MTH_tdxReal xRandomPosRadius, MTH_tdxReal xCurCharZoom)
@@ -906,30 +901,30 @@ void __cdecl TFMT_pc_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChanne
 
     p_stSO_Child = PLA_fn_hFindNextFreeSupObj();
 
-    if (p_stSO_Child->p_stNextBrother != NULL)
-        p_stSO_Child->p_stNextBrother->p_stPrevBrother = p_stSO_Child->p_stPrevBrother;
-    if (p_stSO_Child->p_stPrevBrother != NULL)
-        p_stSO_Child->p_stPrevBrother->p_stNextBrother = p_stSO_Child->p_stNextBrother;
-    if (p_stSO_Child->p_stFather != NULL)
+    if (p_stSO_Child->hNextBrotherDyn != NULL)
+        p_stSO_Child->hNextBrotherDyn->hPrevBrotherDyn = p_stSO_Child->hPrevBrotherDyn;
+    if (p_stSO_Child->hPrevBrotherDyn != NULL)
+        p_stSO_Child->hPrevBrotherDyn->hNextBrotherDyn = p_stSO_Child->hNextBrotherDyn;
+    if (p_stSO_Child->hFatherDyn != NULL)
     {
-        p_stSO_Child->p_stFather->lNumberOfChildren--;
-        if (p_stSO_Child->p_stFather->p_stFirstChild == p_stSO_Child)
-            p_stSO_Child->p_stFather->p_stFirstChild = p_stSO_Child->p_stNextBrother;
-        if (p_stSO_Child->p_stFather->p_stLastChild == p_stSO_Child)
-            p_stSO_Child->p_stFather->p_stLastChild = p_stSO_Child->p_stPrevBrother;
+        p_stSO_Child->hFatherDyn->lNumberOfElementsDyn--;
+        if (p_stSO_Child->hFatherDyn->hFirstElementDyn == p_stSO_Child)
+            p_stSO_Child->hFatherDyn->hFirstElementDyn = p_stSO_Child->hNextBrotherDyn;
+        if (p_stSO_Child->hFatherDyn->hLastElementDyn == p_stSO_Child)
+            p_stSO_Child->hFatherDyn->hLastElementDyn = p_stSO_Child->hPrevBrotherDyn;
     }
-    p_stSO_Child->p_stNextBrother = NULL;
-    p_stSO_Child->p_stPrevBrother = NULL;
-    p_stSO_Child->p_stFather      = NULL;
-    p_stSO_Child->p_stNextBrother = NULL;
-    p_stSO_Child->p_stPrevBrother = p_stSO->p_stLastChild;
-    p_stSO_Child->p_stFather      = p_stSO;
-    if (p_stSO->p_stFirstChild == NULL)
-        p_stSO->p_stFirstChild = p_stSO_Child;
+    p_stSO_Child->hNextBrotherDyn = NULL;
+    p_stSO_Child->hPrevBrotherDyn = NULL;
+    p_stSO_Child->hFatherDyn      = NULL;
+    p_stSO_Child->hNextBrotherDyn = NULL;
+    p_stSO_Child->hPrevBrotherDyn = p_stSO->hLastElementDyn;
+    p_stSO_Child->hFatherDyn      = p_stSO;
+    if (p_stSO->hFirstElementDyn == NULL)
+        p_stSO->hFirstElementDyn = p_stSO_Child;
     else
-        p_stSO->p_stLastChild->p_stNextBrother = p_stSO_Child;
-    p_stSO->p_stLastChild = p_stSO_Child;
-    p_stSO->lNumberOfChildren++;
+        p_stSO->hLastElementDyn->hNextBrotherDyn = p_stSO_Child;
+    p_stSO->hLastElementDyn = p_stSO_Child;
+    p_stSO->lNumberOfElementsDyn++;
 
     p_stChannel = &hChannelArray[wChannelIndex];
     p_stChannel->bControlledChannel = TRUE;
@@ -1055,11 +1050,11 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
 
                 if (*bFirstTimeZ == TRUE)
                 {
-                    TFMT_pc_vInitChannelArray(h_Current3dData, uwLenOfString);
+                    GAM_PC_vInitChannelArray(h_Current3dData, uwLenOfString);
                     *bFirstTimeZ = FALSE;
                 }
 
-                TFMT_pc_vAddChannelChild(_hSuperObjPerso, wCurrentChar4Channels, wSourceObject,
+                GAM_PC_vAddChannelChild(_hSuperObjPerso, wCurrentChar4Channels, wSourceObject,
                                          _p_stStatus->xBaseCharX, _p_stStatus->xBaseCharZ,
                                          _p_stStatus->xCurCharWidth, _p_stStatus->xRandomPosRadius,
                                          _p_stStatus->xCurCharZoom);
@@ -1077,12 +1072,12 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
 void __cdecl TFMT_vInitTextAfficheStructure(void)
 {
     register int iCpt = 0;
-    register int iSizeOfStructure = TFMT_C_sizeofInfoTextAffiche;
+    register int iSizeOfStructure = sizeof(tdstInfoTextAffiche);
 
     for (; iCpt < TFMT_C_MAX_TEXTAFFICHE; iCpt++)
     {
-        memset(TFMT_g_stInfoTextAffiche + iCpt * TFMT_C_sizeofInfoTextAffiche, 0x00, iSizeOfStructure);
-        *(unsigned long *)(TFMT_g_stInfoTextAffiche + iCpt * TFMT_C_sizeofInfoTextAffiche) = 1;
+        memset( &TFMT_g_stInfoTextAffiche[iCpt], 0x00, iSizeOfStructure );
+        TFMT_g_stInfoTextAffiche[iCpt].bFirstInit = 1;
         TFMT_g_bFreeTextAfficheBlocs[iCpt] = 1;
         TFMT_gp_SuperObjPersoGenerated[iCpt] = NULL;
     }

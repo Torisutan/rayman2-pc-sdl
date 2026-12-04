@@ -1,0 +1,8 @@
+#ifndef GAM_PLAYANIM_PLAYANIM_MIRROR_H
+#define GAM_PLAYANIM_PLAYANIM_MIRROR_H
+
+#define PLA_C_wRandomFrame	 -32768
+
+#define __PLA_NB_MAX_SUPOBJ__		512L
+
+#endif

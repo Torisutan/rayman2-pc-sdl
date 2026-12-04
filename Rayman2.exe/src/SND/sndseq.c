@@ -1,7 +1,7 @@
 #include <string.h>
 #include "SND/sndres.h"
 
-#define E_ucSndBlockMain	((unsigned char)0)
+#include "SND/sndmem.h"
 
 #include "SND/sndparam_pc.h"
 
@@ -31,12 +31,7 @@ struct _tdstActiveSequence {
 static tdstActiveSequence stActiveSequence[NB_MAX_SEQUENCE];   /* 0x004B9620 */
 #include "SND/snderr.h"
 
-void *SND_CALL SND_fn_pvReAllocSndEx(unsigned char id_block, void *pvPtr, unsigned int ulNbBytes);
-
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes);
-
-void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum, char *message);
-void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message, int flags);
+#include "SND/sndmem.h"
 
 struct SoundParam_;
 long SND_fn_lPlaySnd(tduRefRes res, struct SoundParam_ *par, long prio, SND_td_pfn_vSoundCallback fn_callback, long par_callback, SndBool *valid);

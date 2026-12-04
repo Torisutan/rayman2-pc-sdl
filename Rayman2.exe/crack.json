@@ -37,61 +37,61 @@
  "call_nop": {
   "0x004022D0": [
    4201296,
-   "run 0x402532: the crack NOPs WndProc's WM_USER (0x400) dispatch `call GAM_pc_fn_vDispatchWmUser` (the pause / fullscreen re-entry path, which renders from the window thread)."
+   "run 0x402532: the crack NOPs WndProc's WM_USER (0x400) dispatch `call GAM_PC_fn_vDispatchWmUser` (the pause / fullscreen re-entry path, which renders from the window thread)."
   ]
  },
  "transplant": {
   "0x00405930": [
    4217261,
-   "run 0x40593D in GLI_pc_fn_vReadIniString: the crack replaces `push 0x104; push eax; call [GetWindowsDirectoryA]` by `mov word [eax], '.'` + NOPs, so the GLI ini reads use .\\Ubi.ini instead of <windir>\\Ubi.ini."
+   "run 0x40593D in GLI_PC_fn_vReadIniString: the crack replaces `push 0x104; push eax; call [GetWindowsDirectoryA]` by `mov word [eax], '.'` + NOPs, so the GLI ini reads use .\\Ubi.ini instead of <windir>\\Ubi.ini."
   ],
   "0x004059B0": [
    4217380,
-   "run 0x4059BD in GLI_pc_fn_vWriteIniString: same replacement as 0x40593D, so the GLI ini writes go to .\\Ubi.ini instead of <windir>\\Ubi.ini."
+   "run 0x4059BD in GLI_PC_fn_vWriteIniString: same replacement as 0x40593D, so the GLI ini writes go to .\\Ubi.ini instead of <windir>\\Ubi.ini."
   ],
   "0x0044DE60": [
    4515663,
-   "runs 0x44DEB0..0x44E5EC: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls (CreateFileA / ReadFile / FlushInstructionCache / GetCurrentProcess / CloseHandle), and builds the path as \"%s\\%s\" (base dir, LEVELS0.DAT) without the CD drive letter."
+   "runs 0x44DEB0..0x44E5EC: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls (CreateFileA / ReadFile / FlushInstructionCache / GetCurrentProcess / CloseHandle), and builds the path as \"%s\\%s\" (base dir, LEVELS0.DAT) without the CD drive letter."
   ],
   "0x0044E750": [
    4515692,
-   "run in SNA_pc_fn_bReadFile: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls (ReadFile)."
+   "run in SNA_PC_fn_bReadFile: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls (ReadFile)."
   ],
   "0x0044E8A0": [
    4516668,
-   "run in SNA_pc_bOpenEmbeddedSna: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "run in SNA_PC_bOpenEmbeddedSna: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x0044EB40": [
    4518401,
-   "runs in SNA_pc_fn_hOpenFileAtSinusOffset: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "runs in SNA_PC_fn_hOpenFileAtSinusOffset: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x00450A00": [
    4524662,
-   "runs in SNA_pc_vInitStream: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "runs in SNA_PC_vInitStream: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x00450A80": [
    4525107,
-   "run in SNA_pc_bOpenFile: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "run in SNA_PC_bOpenFile: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x00450C40": [
    4525447,
-   "run in SNA_pc_bCloseFile: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "run in SNA_PC_bCloseFile: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x00450EE0": [
    4526218,
-   "run in SNA_pc_ulSeek: the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "run in SNA_PC_ulSeek: the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x00451110": [
    4526784,
-   "SNA_pc_bRawReadDecodeStubbed: the crack rewrites the whole body (run of 432 bytes from the entry): the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "SNA_PC_bRawReadDecodeStubbed: the crack rewrites the whole body (run of 432 bytes from the entry): the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x00451300": [
    4527168,
-   "SNA_pc_bRawReadPlainStubbed: the crack rewrites the whole body (run of 320 bytes from the entry): the crack replaces the LCG-pool trampoline calls (through MMG_pc_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
+   "SNA_PC_bRawReadPlainStubbed: the crack rewrites the whole body (run of 320 bytes from the entry): the crack replaces the LCG-pool trampoline calls (through MMG_PC_g_a_stImport, which stays empty once the resolvers are `ret`) by direct import calls."
   ],
   "0x00467130": [
    4616710,
-   "run 0x46713B in MMG_pc_fn_vFillTamperApiTable: the crack replaces the decoded private-import APIs by its fake CD file system (CRACK_BLOCKS 0x448E6C) and SetErrorMode by the real IAT slot."
+   "run 0x46713B in MMG_PC_fn_vFillTamperApiTable: the crack replaces the decoded private-import APIs by its fake CD file system (CRACK_BLOCKS 0x448E6C) and SetErrorMode by the real IAT slot."
   ],
   "0x00470000": [
    4653571,
@@ -103,7 +103,7 @@
   ],
   "0x0047B340": [
    4699249,
-   "run 0x47B388 in AI_pc_fn_p_stComputeNotU: the crack jumps over the GetModuleHandle stub and its LCG scrub (LCG progression as GOG; the stub would call the never-resolved private import)."
+   "run 0x47B388 in AI_PC_fn_p_stComputeNotU: the crack jumps over the GetModuleHandle stub and its LCG scrub (LCG progression as GOG; the stub would call the never-resolved private import)."
   ]
  },
  "crack_blocks": {
@@ -146,24 +146,24 @@
    "allmul"
   ],
   "0x0049C8F0": [
-   "$T24409"
+   "$T24299"
   ],
   "0x0049F3EC": [
-   "GAM_pc_c_szGliLoadErrTitle"
+   "GAM_PC_c_szGliLoadErrTitle"
   ],
   "0x0049F40C": [
    "??_C"
   ],
   "0x004A06C0": [
-   "GAM_pc_szPleaseInsertCD",
+   "GAM_PC_szPleaseInsertCD",
    "GLI_CD_szInsertMsg",
    "SNA_C_szInsertCd_storage"
   ],
   "0x004A13D0": [
-   "MMG_pc_g_a_stImport"
+   "MMG_PC_g_a_stImport"
   ],
   "0x004A2090": [
-   "SNA_pc_a_pszLevelFile"
+   "SNA_PC_a_pszLevelFile"
   ],
   "0x004A6AD8": [
    "g_cCDROM"
@@ -173,56 +173,56 @@
    "p_ulLCG"
   ],
   "0x00510C04": [
-   "SNA_pc_g_pOpenEmbeddedFrame2"
+   "SNA_PC_g_pOpenEmbeddedFrame2"
   ],
   "0x00510C2C": [
-   "SNA_pc_g_pCdCheckErrorFrame2"
+   "SNA_PC_g_pCdCheckErrorFrame2"
   ],
   "0x00510C30": [
-   "SNA_pc_g_pOpenFileErrorFrame2"
+   "SNA_PC_g_pOpenFileErrorFrame2"
   ],
   "0x00510DC4": [
-   "SNA_pc_g_pOpenEmbeddedFrame1"
+   "SNA_PC_g_pOpenEmbeddedFrame1"
   ],
   "0x00510DEC": [
-   "SNA_pc_g_pCdCheckErrorFrame1"
+   "SNA_PC_g_pCdCheckErrorFrame1"
   ],
   "0x00510DF0": [
-   "SNA_pc_g_pOpenFileErrorFrame1"
+   "SNA_PC_g_pOpenFileErrorFrame1"
   ],
   "0x00510EA0": [
-   "MMG_pc_g_uLcgPool"
+   "MMG_PC_g_uLcgPool"
   ],
   "0x005113EC": [
    "SNA_g_lProtectionGate"
   ],
   "0x005116F0": [
-   "SNA_pc_g_a_ucLoadKey"
+   "SNA_PC_g_a_ucLoadKey"
   ],
   "0x00511700": [
-   "SNA_pc_g_a_ulTableState"
+   "SNA_PC_g_a_ulTableState"
   ],
   "0x00511750": [
-   "SNA_pc_g_ulSelectorModulus"
+   "SNA_PC_g_ulSelectorModulus"
   ],
   "0x00511754": [
-   "SNA_pc_g_lOffsetBase"
+   "SNA_PC_g_lOffsetBase"
   ],
   "0x00511760": [
-   "SNA_pc_g_a_ulTableKey"
+   "SNA_PC_g_a_ulTableKey"
   ],
   "0x005117B0": [
-   "SNA_pc_g_ulUnitNumerator",
+   "SNA_PC_g_ulUnitNumerator",
    "i64Ival"
   ],
   "0x005117B4": [
-   "SNA_pc_g_ulCountModulus"
+   "SNA_PC_g_ulCountModulus"
   ],
   "0x005117BC": [
-   "SNA_pc_g_ulOffsetMul"
+   "SNA_PC_g_ulOffsetMul"
   ],
   "0x005117C0": [
-   "SNA_pc_g_ulUnitDenominator"
+   "SNA_PC_g_ulUnitDenominator"
   ],
   "0x005117C4": [
    "SNA_g_ulTableIndex"

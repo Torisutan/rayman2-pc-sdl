@@ -1,11 +1,8 @@
 #ifndef RAYMAN2_SPO_HIEEXT_H
 #define RAYMAN2_SPO_HIEEXT_H
 
-#ifndef HIE_C_InvalidSuperObject
-#define HIE_C_InvalidSuperObject LST2_C_DynamicInvalid
-#endif
+#include "HIE/HieSpObj.h"
 
-#define HIE_fn_hGetSuperObjectFirstChild(_hSprObj) ((_hSprObj)->p_stFirstChild)
 #define HIE_fn_bIsSuperObjectValid(hSuperObject) ((hSuperObject)!=HIE_C_InvalidSuperObject)
 
 #define HIE_M_ForEachMovingChildOf(_hSprObj,_hChild,_hNextChild,_i) \

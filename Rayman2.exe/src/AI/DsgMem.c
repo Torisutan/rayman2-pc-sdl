@@ -1,6 +1,7 @@
 #include <string.h>
 #pragma intrinsic(memcpy)
 #include "AI/AI_types.h"
+#include "AI/AI_Struc.h"
 #include "AI/DsgVarTable.h"
 #include "GMT/GMT_types.h"
 #include "GAM/GAM_types.h"

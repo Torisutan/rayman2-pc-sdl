@@ -45,8 +45,7 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
 #define COL_PC_C_wStaticObject         0
 #define COL_PC_C_wMobileObject         1
 
-/* 0x0042DE30 */
-void *PO_fn_hGetCollideSet(void *_hPhysicalObject);
+#include "PO/POProto.h"
 
 #include "PCS/PCSStruc.h"
 
@@ -54,84 +53,26 @@ void *PO_fn_hGetCollideSet(void *_hPhysicalObject);
 
 #include "PO/POStruc.h"
 
-static __inline ACP_tdxBool HIE_fn_SO_bHasABoxBoundingVolume( struct HIE_tdstSuperObject *_hSO )
+static __inline ACP_tdxBool HIE_fn_SO_bHasABoxBoundingVolume( struct HIE_tdstSuperObject_ *_hSO )
 {
     return (ACP_tdxBool)(_hSO->ulFlags & HIE_C_Flag_ulTypeOfBoundingVolume);
 }
 
-static __inline ACP_tdxBool HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tdstSuperObject *_hSO )
+static __inline ACP_tdxBool HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tdstSuperObject_ *_hSO )
 {
     return (ACP_tdxBool) (_hSO->ulFlags & HIE_C_Flag_ulNoTransformationMatrix);
 }
 
-typedef struct COL_tdstSectorCharElement_ COL_tdstSectorCharElement;
-struct COL_tdstSectorCharElement_
-{
-    HIE_tdstSuperObject       *hPointerOfCharacter;
-    COL_tdstSectorCharElement *hNextBrotherDyn;
-};
+#include "SCT/SectExt.h"
 
-typedef struct COL_tdstSectorCollisionNode_ COL_tdstSectorCollisionNode;
-struct COL_tdstSectorCollisionNode_
-{
-    HIE_tdstSuperObject         *hPointerOfSectorSO;
-    COL_tdstSectorCollisionNode *hNextBrotherSLk;
-};
+#include "GAM/ZdxStuff.h"
 
-typedef struct COL_tdstSectorCollisionPart_
-{
-    COL_tdstSectorCharElement   *hFirstCharDyn;
-    void                        *hLastCharDyn;
-    long                         lNumberOfCharDyn;
-    unsigned char                aucAnchorsBetween[0x30 - 0x0C];
-    COL_tdstSectorCollisionNode *hFirstElementSLk;
-    void                        *hLastElementSLk;
-    long                         lNumberOfElementsSLk;
-} COL_tdstSectorCollisionPart;
-
-#define SECT_fn_hGetFirstCharListInSector(_hSector) \
-    (((COL_tdstSectorCollisionPart *)HIE_fn_hGetSuperObjectObject(_hSector))->hFirstCharDyn)
-#define SECT_fn_hGetNextCharListInSector(_hCharList) \
-    ((_hCharList)->hNextBrotherDyn)
-#define SECT_M_ForEachCharListInSector(_hSector,_hCharList,_i) \
-for                                                        \
-(                                                          \
-    _i=0,(_hCharList)=SECT_fn_hGetFirstCharListInSector(_hSector);      \
-    _hCharList;                                            \
-    _i++,_hCharList=SECT_fn_hGetNextCharListInSector(_hCharList)        \
-)
-#define SECT_GetCharacterInList(_hCharacterList) \
-    ((_hCharacterList)->hPointerOfCharacter)
-#define SECT_fn_iGetNumberOfNodesInCollisionList(_hSector) \
-    (((COL_tdstSectorCollisionPart *)HIE_fn_hGetSuperObjectObject(_hSector))->lNumberOfElementsSLk)
-#define SECT_fn_hGetFirstCollisionNodeInCollisionList(_hSector) \
-    (((COL_tdstSectorCollisionPart *)HIE_fn_hGetSuperObjectObject(_hSector))->hFirstElementSLk)
-#define SECT_fn_hGetNextCollisionNodeInCollisionList(_hCollNode) \
-    ((_hCollNode)->hNextBrotherSLk)
-#define SECT_GetSectorInCollisionList(_hCollisionList) \
-    ((_hCollisionList)->hPointerOfSectorSO)
-#define SECT_M_ForEachCollisionNodeInCollisionInteractionList(_hSector,_hCollList,_i) \
-for                                                        \
-(                                                          \
-    _i=SECT_fn_iGetNumberOfNodesInCollisionList(_hSector), \
-    (_hCollList)=SECT_fn_hGetFirstCollisionNodeInCollisionList(_hSector);  \
-    _i>0;                                                  \
-    _i--,(_hCollList)=SECT_fn_hGetNextCollisionNodeInCollisionList(_hCollList)  \
-)
-extern char __cdecl SECT_fn_bIsThisSectorVirtual(void *_hSprObjSector);
-
-#define C_ucTypeZdd  0u
-#define C_ucTypeZdm  1u
-#define C_ucTypeZde  2u
-#define C_ucTypeZdr  3u
-
-extern unsigned long  __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);  /* 0x413700 */
 extern unsigned char  __cdecl fn_ucIsAnAlwaysObject(void *p_stEngineObject);     /* 0x40BC60 */
 
 /* 0x0042DE30 */
-void *PO_fn_hGetCollideSet(void *_hPhysicalObject)
+void *PO_fn_hGetCollideSet(struct PO_tdstPhysicalObject_ *_hPhysicalObject)
 {
-    return ((PO_tdstPhysicalObject *)_hPhysicalObject)->_hCollideSet;
+    return(_hPhysicalObject->_hCollideSet);
 }
 
 ACP_tdxHandleOfObject PCS_fn_hGetGeoObjOfPhysicalCollSet(unsigned char ucZoneType,
@@ -215,7 +156,7 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
     }
 
     /* 0x00500578 */
-    hMainChar = GAM_pc_g_hMainCharacterSO;
+    hMainChar = GAM_PC_g_hMainCharacterSO;
 
     if ( hDynamicCollSet )
     {
@@ -342,8 +283,8 @@ void __cdecl COL_fn_vNewStaticCollisionForCharacter(HIE_tdstSuperObject *_hChara
                                                    POS_tdstCompletePosition *_p_stEndMatrix)
 {
     MS_tdxHandleToCollSet hCollSet;
-    COL_tdstSectorCharElement *hCharacterList;
-    COL_tdstSectorCollisionNode *hCollisionList;
+    SECT_tdxHandleOfElementLstCharacter hCharacterList;
+    SECT_tdxHandleOfElementLstCollisionInteraction hCollisionList;
     ACP_tdxHandleOfObject hDynamicZDM;
     HIE_tdstSuperObject *hStaticCharacter;
     GEO_tdxHandleToParallelBox hParallelBoxStatic = NULL;

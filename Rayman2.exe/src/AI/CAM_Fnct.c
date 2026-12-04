@@ -12,12 +12,13 @@
 #include "GAM/Actions/SectInfo.h"
 #include "AI/StrIntel.h"
 #include "HIE/HieSpObj.h"
+#include "MEC/ParsData.h"
 
 struct tdstCineinfo_;
 
 extern void __cdecl CAM_fn_vSetCineinfoWorkFromCurrent(struct tdstCineinfo_ *hCineinfo);
 
-#define AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator ((unsigned char (__cdecl *)(unsigned long))&fn_ucGetFunctionUltraOperator)
+#define AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator fn_ucGetFunctionUltraOperator
 /* 0x00480FB0 */
 extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError_fn1(uwError) \
@@ -28,19 +29,19 @@ extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, 
 
 /* 0x0040B830 */
 extern HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
-#define AI_CAM_M_pfn_hGetActiveCamera        ((void *(__cdecl *)(long))&CAM_fn_hGetActiveCamera)
+#define AI_CAM_M_pfn_hGetActiveCamera        CAM_fn_hGetActiveCamera
 /* 0x0044C2D0 */
 extern char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector);
-#define AI_CAM_M_pfn_cGetSectorCameraType    ((char  (__cdecl *)(void *))&fn_cGetSectorCameraType)
+#define AI_CAM_M_pfn_cGetSectorCameraType    fn_cGetSectorCameraType
 /* 0x0042DE30 */
 extern void *__cdecl fn_p_stDynamGetParsingDatas(void *h_Dynam);
 #define AI_CAM_M_pfn_p_stDynamGetParsingDatas fn_p_stDynamGetParsingDatas
 #define AI_CAM_C_e_MainViewport  1
 
-#define AI_CAM_M_pfn_vSetCineinfoWorkFromCurrent ((void (__cdecl *)(void *))CAM_fn_vSetCineinfoWorkFromCurrent)
+#define AI_CAM_M_pfn_vSetCineinfoWorkFromCurrent CAM_fn_vSetCineinfoWorkFromCurrent
 /* 0x00474270 */
 extern void __cdecl CAM_fn_vInitCameraStructure(void *_hSuperObjPerso, void *_p_stStruct);
-#define AI_CAM_M_pfn_vInitCameraStructure        ((void (__cdecl *)(void *, void *))CAM_fn_vInitCameraStructure)
+#define AI_CAM_M_pfn_vInitCameraStructure        CAM_fn_vInitCameraStructure
 /* 0x00483F90 */
 struct CAM_tdstUpdateCamera_;
 void CAM_fn_vComputeReferencePoint(struct CAM_tdstUpdateCamera_ *_p_stStruct);
@@ -52,10 +53,10 @@ void CAM_fn_vComputeRealWantedPos(struct CAM_tdstUpdateCamera_ *_p_stStruct);
 #define AI_CAM_M_pfn_vBestPosUpdate1(p_stStruct) \
     CAM_fn_vComputeRealWantedPos((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
 void CAM_fn_vComputeMovePosWithDynTheta(struct CAM_tdstUpdateCamera_ *_p_stStruct);  /* 0x00484B00 */
-#define AI_CAM_M_pfn_vBestPosUpdate2             ((void (__cdecl *)(void *))CAM_fn_vComputeMovePosWithDynTheta)
+#define AI_CAM_M_pfn_vBestPosUpdate2             CAM_fn_vComputeMovePosWithDynTheta
 void CAM_fn_vForceFailureVisibility(struct CAM_tdstUpdateCamera_ *_p_stStruct);
 
-#define AI_CAM_M_pfn_vBestPosUpdate3             ((void (__cdecl *)(void *))CAM_fn_vForceFailureVisibility)
+#define AI_CAM_M_pfn_vBestPosUpdate3             CAM_fn_vForceFailureVisibility
 
 #define AI_CAM_UC_hCineinfo        0x08
 #define AI_CAM_UC_hCineinfoWork    0x0c
@@ -71,7 +72,7 @@ void CAM_fn_vForceFailureVisibility(struct CAM_tdstUpdateCamera_ *_p_stStruct);
 #define AI_CAM_C_IAFlags_NoDynamicTarget         0x0001
 #define AI_CAM_C_IAFlags_TargetIsAlreadyComputed 0x1000
 
-#define AI_CAM_c_CanTestStatic            (*(char *)AI_CAM_gp_cCanTestStatic)
+#define cCanTestStatic                    AI_CAM_gs_cCanTestStatic
 
 extern char cRefAxisIsAlreadyComputed;   /* 0x004E92FD */
 
@@ -528,34 +529,27 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
 #define AI_CAM_c_RefAxisIsAlreadyComputed cRefAxisIsAlreadyComputed
 #define AI_CAM_c_NoDynChangeTheta         cNoDynChangeTheta
 
-#define DNM_M_p_stCPDGetTarget(_p_stParsingDatas)           (&(_p_stParsingDatas)->stVector)
-
 /* 0x00488DC0 */
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeCurrentTarget(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
-    HIE_tdstSuperObject *hCamera;
-    MS_tdxHandleToDynam  h_Dynam;
-    DNM_tdstParsingDatas *p_stParsingDatas;
+    HIE_tdstSuperObject    *hCamera;
+    MS_tdxHandleToCineinfo  hCineInfo;
+    MS_tdxHandleToDynam     h_Dynam;
+    DNM_tdstParsingDatas   *p_stParsingDatas;
+    unsigned long           eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(
-        AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
+    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
 
-    h_Dynam = M_GetMSHandle(hCamera, Dynam);
-    if (h_Dynam != NULL)
-    {
-        p_stParsingDatas = AI_CAM_M_pfn_p_stDynamGetParsingDatas(h_Dynam);
-        if (p_stParsingDatas != NULL)
-        {
-            MTH3D_tdstVector *p_stTarget = DNM_M_p_stCPDGetTarget(p_stParsingDatas);
-            p_stValue->uParam.a_xVectorValue[0] = p_stTarget->xX;
-            p_stValue->uParam.a_xVectorValue[1] = p_stTarget->xY;
-            p_stValue->uParam.a_xVectorValue[2] = p_stTarget->xZ;
-            p_stValue->eType = 0x15;
-        }
-    }
-    return p_stTree;
+    hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
+    if ((h_Dynam = M_GetMSHandle(hCamera, Dynam)) == NULL)
+        return (p_stTree);
+    if ((p_stParsingDatas = fn_p_stDynamGetParsingDatas(h_Dynam)) == NULL)
+        return (p_stTree);
+
+    M_Full_GetSetParam_p_stVertex(p_stValue, DNM_M_p_stCPDGetTarget(p_stParsingDatas));
+
+    return (p_stTree);
 }
 
 /* 0x00488E20 */
@@ -585,7 +579,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetBestPos(
 
     cRefAxisIsAlreadyComputed = stStruct.hCineinfoWork->uwIAFlags & C_IAFlags_RefAxisIsAlreadyComputed ? 1 : 0;
     cNoDynChangeTheta = stStruct.hCineinfoWork->uwIAFlags & C_IAFlags_NoDynChangeTheta ? 1 : 0;
-    AI_CAM_c_CanTestStatic = 1;
+    cCanTestStatic = 1;
 
     CAM_fn_vComputeReferencePoint(&stStruct);
     CAM_fn_vComputeTarget(&stStruct);

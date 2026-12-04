@@ -9,7 +9,7 @@
 #include "GAM/GAM_pc.h"
 #include "TMP/TmpMem.h"
 
-#include "GLI/GlobalAlpha.h"
+#include "GLI/Object.h"
 #include "GLI/Proj.h"
 #include "GLI/Texture.h"
 #include "GLI/cluster3_texture_table.h"
@@ -41,12 +41,12 @@ typedef long (__cdecl *pfn_SetCommonData_t)(char const *, void *);
 
 pfn_SetCommonData_t GLI_g_pfn_SetCommonData;
 
-struct GLI_pc_tdstTexelPackSrc;
+struct GLI_PC_tdstTexelPackSrc;
 void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pusBufferDst, long lPitch, long lWSrc, long lHSrc, unsigned short *pusBufferSrc);
-void __cdecl GLI_pc_fn_vPackColourKeyTexels(struct GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut);
-void __cdecl GLI_pc_fn_vCompressTex565(struct GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut);
-void __cdecl GLI_pc_fn_vCompressTex4444(struct GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut);
-void __cdecl GLI_pc_fn_vCompressTex1555(struct GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut);
+void __cdecl GLI_PC_fn_vPackColourKeyTexels(struct GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut);
+void __cdecl GLI_PC_fn_vCompressTex565(struct GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut);
+void __cdecl GLI_PC_fn_vCompressTex4444(struct GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut);
+void __cdecl GLI_PC_fn_vCompressTex1555(struct GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut);
 
 typedef long (__cdecl *pfn_GetDllInfo_t)(char const *, void *);
 typedef long (__cdecl *pfn_SetCommonFct_t)(char const *, void *);
@@ -54,7 +54,7 @@ typedef long (__cdecl *pfn_SetCommonFct_t)(char const *, void *);
 long g_lGliInit = 0;
 
 extern void __cdecl SND_fn_vReleaseDriverSound(void);
-extern void __cdecl GAM_pc_fn_vPostWindowCmd(unsigned short);   /* 0x00401650 */
+extern void __cdecl GAM_PC_fn_vPostWindowCmd(unsigned short);   /* 0x00401650 */
 
 #if defined(WIN32)
 extern void (__cdecl *_imp__exit)(int iStatus);
@@ -72,10 +72,10 @@ static long GLI_g_bFirstInitPending_storage = 1;   /* 0x0049FD0C */
 
 #include "GLI/GLI_BigGlobals.h"
 
-#define GLI_pc_M_ulPackTexel(x) \
+#define GLI_PC_M_ulPackTexel(x) \
     ((((x) & 0xfc00ul) + ((x) & 0xf8ul) * 0x2000ul) * 0x800ul + (((x) >> 3) & 0x1f0000ul))
 
-typedef struct GLI_pc_tdstTexelPackSrc {
+typedef struct GLI_PC_tdstTexelPackSrc {
     unsigned char    aucPad0[8];
     unsigned long   *pulTexelPairs;
     unsigned char    aucPad1[0x14 - 0x0C];
@@ -85,7 +85,7 @@ typedef struct GLI_pc_tdstTexelPackSrc {
     unsigned short   usSizeB;
     unsigned char    aucPad2[0x2C - 0x1C];
     unsigned long    ulKeyColour;
-} GLI_pc_tdstTexelPackSrc;
+} GLI_PC_tdstTexelPackSrc;
 
 #include "GLI/Brightness.h"
 
@@ -95,7 +95,7 @@ static const unsigned long GLI_K_xOneOver100_bits = 0x3C23D70Au;
 #define GLI_K_xOneOver100  (*(const float *)&GLI_K_xOneOver100_bits)
 #define GLI_K_x100         (100.0f)
 
-void * __cdecl GLI_pc_fn_p_vTmpMallocSlot(uint32_t ulSize);
+void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
 
 void __cdecl GLI_FatalExitOrSleep(void)
 {
@@ -104,12 +104,12 @@ void __cdecl GLI_FatalExitOrSleep(void)
     /* no engine thread (GAM/sdl_main.c runs the engine in the main thread, as the consoles do):
        only the exit path below */
 #else
-    if (*(long *)GAM_pc_g_hEngineThread_ADDR != -1) {
+    if (GAM_PC_g_hEngineThread != INVALID_HANDLE_VALUE) {
         if (GLI_xIsGliInit() != 0) {
             GLI_vCloseGli();
         }
         SND_fn_vReleaseDriverSound();
-        GAM_pc_fn_vPostWindowCmd(1);             /* 0x00401650 */
+        GAM_PC_fn_vPostWindowCmd(1);             /* 0x00401650 */
         SetEvent(*g_hEngineEventIsDead);
         Sleep(0xFFFFFFFFu);
         return;
@@ -126,7 +126,7 @@ void __cdecl GLI_xInitGli(void)
     if (GLI_g_bFirstInitPending != 0) {
         GLI_g_bFirstInitPending = 0;
 
-        GLI_BIG_GLOBALS = (struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)GLI_pc_fn_p_vAlloc(0x2d40c);   /* 0x0045dc60 */
+        GLI_BIG_GLOBALS = (struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)GLI_PC_fn_p_vAlloc(0x2d40c);   /* 0x0045dc60 */
 
         GLI_BIG_GLOBALS->GLD_RenderingCounter   = -1;
         GLI_BIG_GLOBALS->p_stActiveFog          = 0;
@@ -139,8 +139,8 @@ void __cdecl GLI_xInitGli(void)
 
         GLI_g_pfn_SetCommonData("GliBigGlobals", GLI_BIG_GLOBALS);
 
-        GLI_xCreateMaterial((void **)GLI_pc_p_hDefaultMaterial);
-        GLI_pc_fn_vEmptyTextureCache();
+        GLI_xCreateMaterial( &gs_hDefaultMaterial );
+        GLI_PC_fn_vEmptyTextureCache();
         SND_PrintUsedStaticMemory();
         GLI_vInitWaterplaneModule();
         SND_PrintUsedStaticMemory();
@@ -150,42 +150,42 @@ void __cdecl GLI_xInitGli(void)
     }
 
     GLI_BIG_GLOBALS->p_TheZListe = 0;
-    GLI_pc_g_stGliCaps.xRefreshRate = 0.0f;
+    GLI_PC_g_stGliCaps.xRefreshRate = 0.0f;
 
     GLI_g_pfn_xInitDriver((HWND)GAM_fn_hGetWindowHandle(), GLI_fn_lIsFullScreenMode(),
-                          GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight(), FUN_00422090());
+                          GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight(), GLI_PC_fn_ulDisplayModeBpp());
 
-    if ((GLI_pc_g_stGliCaps.xRefreshRate < GLI_K_xRefreshRateMin) ||
-        !(GLI_pc_g_stGliCaps.xRefreshRate < GLI_K_xRefreshRateMax)) {
+    if ((GLI_PC_g_stGliCaps.xRefreshRate < GLI_K_xRefreshRateMin) ||
+        !(GLI_PC_g_stGliCaps.xRefreshRate < GLI_K_xRefreshRateMax)) {
         long lCapsFlags;
-        lCapsFlags = GLI_pc_g_stGliCaps.ulDriverCaps;
-        lCapsFlags |= GLI_pc_C_ulDrvCapsRefreshRateDefaulted;
-        GLI_pc_g_stGliCaps.xRefreshRate = 60.0f;
-        GLI_pc_g_stGliCaps.ulDriverCaps = (tdeDriverCaps)lCapsFlags;
+        lCapsFlags = GLI_PC_g_stGliCaps.ulDriverCaps;
+        lCapsFlags |= GLI_PC_C_ulDrvCapsRefreshRateDefaulted;
+        GLI_PC_g_stGliCaps.xRefreshRate = 60.0f;
+        GLI_PC_g_stGliCaps.ulDriverCaps = (tdeDriverCaps)lCapsFlags;
     }
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     /* The game logic steps at a fixed 60 Hz whatever the display (the console branches of
      * fn_vInitFrameLenght in the original engine structure fix the frame length too, there as the
      * float 1/60). Every reader of the rate takes the 60 Hz display's value: the tick budget below
-     * and the frame length made from it (FUN_00409c80, bit for bit the retail game's on a 60 Hz
+     * and the frame length made from it (fn_vInitFrameLenght, bit for bit the retail game's on a 60 Hz
      * display), the flip pacing (DevVpt.c) and the cycling textures (Material.c, in frames). The
      * logic steps by the engine timer, not by the flip (fn_vOneTrame, GAM_fn_ulComputeStepsToDo),
      * so the flip keeps waiting for the display's own vertical blank and the game draws at the
      * display's rate. A rate out of range stays marked defaulted, as above: those frames are
-     * timed in software at 60 Hz (GLD_pc_vSimulateFlipSynchroWithoutVSync). */
-    if (GLI_pc_g_stGliCaps.xRefreshRate != GLI_K_xFixedRefreshRate) {
-        GLI_pc_g_stGliCaps.xRefreshRate = GLI_K_xFixedRefreshRate;
+     * timed in software at 60 Hz (GLD_PC_vSimulateFlipSynchroWithoutVSync). */
+    if (GLI_PC_g_stGliCaps.xRefreshRate != GLI_K_xFixedRefreshRate) {
+        GLI_PC_g_stGliCaps.xRefreshRate = GLI_K_xFixedRefreshRate;
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
     {
         __int64 i64Ticks = (__int64)(unsigned __int64)fn_ulTimerTickPerSecond(1);
-        double  dBudget  = (double)i64Ticks / (double)GLI_pc_g_stGliCaps.xRefreshRate;
-        GLI_pc_g_lTickBudget = (long)dBudget;   /* 0x004a7218 */
+        double  dBudget  = (double)i64Ticks / (double)GLI_PC_g_stGliCaps.xRefreshRate;
+        GLI_PC_g_lTickBudget = (long)dBudget;   /* 0x004a7218 */
     }
 
-    FUN_00409c80();
+    fn_vInitFrameLenght();
 
     g_lGliInit = 1;
 }
@@ -193,7 +193,7 @@ void __cdecl GLI_xInitGli(void)
 void __cdecl GLI_vCloseGli(void)
 {
     g_lGliInit = 0;
-    ((void (__cdecl *)(void))GLI_DRV_g_vCloseDriver)();
+    (*GLI_DRV_vCloseDriver)();
 }
 
 long __cdecl GLI_xIsGliInit(void)
@@ -206,23 +206,23 @@ long __cdecl GLI_fnl_InitDll(void)
     pfn_GetDllInfo_t  pfn_GetDllInfo;
     pfn_SetCommonFct_t pfn_SetCommonFct;
 
-    GLI_g_hDll = GLI_pc_M_hLoadDriver((LPCSTR)GLI_pc_g_szDllFileName);
+    GLI_g_hDll = GLI_PC_M_hLoadDriver((LPCSTR)GLI_PC_g_szDllFileName);
     if (GLI_g_hDll == NULL)
         return 0;
 
-    pfn_GetDllInfo = (pfn_GetDllInfo_t)GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lGetDllInfo");
+    pfn_GetDllInfo = (pfn_GetDllInfo_t)GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lGetDllInfo");
     if (pfn_GetDllInfo == NULL)
         return 0;
 
-    pfn_GetDllInfo("Name",        (void *)GLI_pc_g_szDllInfoScratch);
-    if (strcmp((char *)GLI_pc_g_szDllInfoScratch, (char *)GLI_pc_g_szConfiguredDllName) != 0)
+    pfn_GetDllInfo("Name",        (void *)GLI_PC_g_szDllInfoScratch);
+    if (strcmp((char *)GLI_PC_g_szDllInfoScratch, (char *)GLI_PC_g_szConfiguredDllName) != 0)
         return 0;
 
-    pfn_GetDllInfo("Description", (void *)GLI_pc_g_szDllInfoScratch);
-    pfn_GetDllInfo("Version",     (void *)GLI_pc_g_szDllVersion);
-    pfn_GetDllInfo("Code",        (void *)GLI_pc_g_szDllCode);
+    pfn_GetDllInfo("Description", (void *)GLI_PC_g_szDllInfoScratch);
+    pfn_GetDllInfo("Version",     (void *)GLI_PC_g_szDllVersion);
+    pfn_GetDllInfo("Code",        (void *)GLI_PC_g_szDllCode);
 
-    GLI_g_pfn_SetCommonData = (pfn_SetCommonData_t)GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lSetCommonData");
+    GLI_g_pfn_SetCommonData = (pfn_SetCommonData_t)GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lSetCommonData");
 
     /* 0x005036ac */
     GLI_g_pfn_SetCommonData("GliBigGlobals",           (void *)GLI_BIG_GLOBALS);
@@ -234,101 +234,108 @@ long __cdecl GLI_fnl_InitDll(void)
     GLI_g_pfn_SetCommonData("ConvertBufferMipMapping", GLI_gs_p_ConvertBufferMipMapping);
     /* 0x004a7208 */
     {
-        extern unsigned long GLD_g_ulRenderCounter7208_storage;
-        GLI_g_pfn_SetCommonData("RenderingCounterPointer", (void *)&GLD_g_ulRenderCounter7208_storage);
+        extern unsigned long GLD_PC_g_lRenderingCounter;
+        GLI_g_pfn_SetCommonData("RenderingCounterPointer", (void *)&GLD_PC_g_lRenderingCounter);
     }
 
     GLI_g_pfn_SetCommonData("DrawSem",                 (void *)fn_hGetDrawSemaphore());
 
-    GLI_g_pfn_SetCommonData("GliCaps",                 (void *)&GLI_pc_g_stGliCaps);
+    GLI_g_pfn_SetCommonData("GliCaps",                 (void *)&GLI_PC_g_stGliCaps);
     /* 0x00501644 */
     GLI_g_pfn_SetCommonData("NumberOfTextureToCreate", (void *)&GLI_gs_lNumberOfTextureToCreate);
 
-    pfn_SetCommonFct = (pfn_SetCommonFct_t)GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lSetCommonFct");
+    pfn_SetCommonFct = (pfn_SetCommonFct_t)GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lSetCommonFct");
 
 #  define GLI_CB(reimpl, rawaddr)  ((void *)&(reimpl))
 
     pfn_SetCommonFct("SetGlobalAlpha",                   GLI_CB(GLI_vSetGlobalAlpha, 0x0042a300));
     pfn_SetCommonFct("SerialProjection",                 GLI_CB(GLI_xSerialProjection, 0x0042c8a0));
     pfn_SetCommonFct("IsGliInit",                        GLI_CB(GLI_xIsGliInit, 0x00421810));
-    pfn_SetCommonFct("TmpMalloc",                        GLI_CB(GLI_pc_fn_p_vTmpMallocSlot, 0x00422050)); /* 0x422050 */
-    pfn_SetCommonFct("TmpFree",                          GLI_CB(GLI_pc_v_vTmpFree, 0x00419650));
+    pfn_SetCommonFct("TmpMalloc",                        GLI_CB(GLI_PC_fn_p_vTmpMallocSlot, 0x00422050)); /* 0x422050 */
+    pfn_SetCommonFct("TmpFree",                          GLI_CB(GLI_PC_v_vTmpFree, 0x00419650));
     pfn_SetCommonFct("ErmPrintMessage",                  GLI_CB(Erm_fn_v_PrintErrMsg, 0x00403290));
-    pfn_SetCommonFct("ComputeTextureSize",               GLI_CB(FUN_0042c6e0, 0x0042c6e0));
-    pfn_SetCommonFct("CompressTex565",                   (void *)&GLI_pc_fn_vCompressTex565);
-    pfn_SetCommonFct("CompressTex4444",                  (void *)&GLI_pc_fn_vCompressTex4444);
-    pfn_SetCommonFct("CompressTex1555",                  (void *)&GLI_pc_fn_vCompressTex1555);
+    pfn_SetCommonFct("ComputeTextureSize",               GLI_CB(GLI_PC_fn_lSumSizeOfLoadedTextures, 0x0042c6e0));
+    pfn_SetCommonFct("CompressTex565",                   (void *)&GLI_PC_fn_vCompressTex565);
+    pfn_SetCommonFct("CompressTex4444",                  (void *)&GLI_PC_fn_vCompressTex4444);
+    pfn_SetCommonFct("CompressTex1555",                  (void *)&GLI_PC_fn_vCompressTex1555);
     pfn_SetCommonFct("DivideBitmapSurfaceBy2",           GLI_CB(GLI_DivideBitmapSurfaceBy2, 0x00425c90));
     pfn_SetCommonFct("DivideBitmapSurfaceBy2NonZero",    GLI_CB(GLI_DivideBitmapSurfaceBy2NonZero, 0x00425cd0));
     pfn_SetCommonFct("DivideBitmapSurfaceBy2Palette",    GLI_CB(GLI_DivideBitmapSurfaceBy2Palette, 0x00425d10));
-    pfn_SetCommonFct("VerifyTextureIsReallyAlpha",       GLI_CB(GLI_pc_ulVerifyTextureIsReallyAlpha, 0x0042c250));
+    pfn_SetCommonFct("VerifyTextureIsReallyAlpha",       GLI_CB(GLI_PC_ulVerifyTextureIsReallyAlpha, 0x0042c250));
     pfn_SetCommonFct("LoadTextureInTexelField",          GLI_CB(GLI_xLoadTextureInTexelField, 0x00426550));
     pfn_SetCommonFct("ReloadTextures",                   GLI_CB(GLI_vReloadTextures, 0x00426a40)); /* 0x426a00 */
-    pfn_SetCommonFct("AddDisplayMode",                   GLI_CB(GLI_pc_fn_vAddDisplayMode, 0x004220a0));
+    pfn_SetCommonFct("AddDisplayMode",                   GLI_CB(GLI_PC_fn_vAddDisplayMode, 0x004220a0));
     pfn_SetCommonFct("BlitStretched16b",                 (void *)&GLD_fn_vBlitStretched16b);
     pfn_SetCommonFct("GetDefinedPixelFormat",            GLI_CB(GLD_fn_p_stGetDefinedPixelFormat, 0x0042b6f0));
     pfn_SetCommonFct("AddDefinedPixelFormat",            GLI_CB(GLD_fn_lAddDefinedPixelFormat, 0x0042b710));
-    pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", GLI_CB(GLD_pc_lComputeWaitFrameForSmoothSynchro, 0x00420e10));
-    pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  GLI_CB(GLD_pc_vSimulateFlipSynchroWithoutVSync, 0x00420ec0));
-    pfn_SetCommonFct("ReadIniString",                    GLI_CB(GLI_pc_fn_vReadIniString, 0x00405930));
-    pfn_SetCommonFct("WriteIniString",                   GLI_CB(GLI_pc_fn_vWriteIniString, 0x004059b0));
+    pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", GLI_CB(GLD_PC_lComputeWaitFrameForSmoothSynchro, 0x00420e10));
+    pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  GLI_CB(GLD_PC_vSimulateFlipSynchroWithoutVSync, 0x00420ec0));
+    pfn_SetCommonFct("ReadIniString",                    GLI_CB(GLI_PC_fn_vReadIniString, 0x00405930));
+    pfn_SetCommonFct("WriteIniString",                   GLI_CB(GLI_PC_fn_vWriteIniString, 0x004059b0));
     pfn_SetCommonFct("TimerGetCounter",                  GLI_CB(fn_vTimerGetCounter, 0x0045e930));
     pfn_SetCommonFct("TimerTickPerSecond",               GLI_CB(fn_ulTimerTickPerSecond, 0x0045e8a0));
     pfn_SetCommonFct("AddToProgressBar",                 GLI_CB(GLI_AddToProgressBar, 0x0045f7e0));
 
 #undef GLI_CB
 
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vDoOpaqueTextureSelection_PTR = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vDoOpaqueTextureSelection");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vWrite16bBitmapToBackBuffer = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vWrite16bBitmapToBackBuffer");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vAddBlackPolygon = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vAddBlackPolygon");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vNoBlackPolygon = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vNoBlackPolygon");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vComputeFogEffect_PTR = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vComputeFogEffect");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_bBeginScene = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bBeginScene");
-    *GLI_DRV_bEndScene_              = (int  (*)(void))                                            GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bEndScene");
+    *GLI_DRV_vDoOpaqueTextureSelection_PTR = (void (*)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
+                                             GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vDoOpaqueTextureSelection");
+    *GLI_DRV_vWrite16bBitmapToBackBuffer = (void (*)(void *, long, long, long, long, long, long))
+                                           GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vWrite16bBitmapToBackBuffer");
+    *GLI_DRV_vAddBlackPolygon        = (void (*)(long, long, long, long)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vAddBlackPolygon");
+    *GLI_DRV_vNoBlackPolygon         = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vNoBlackPolygon");
+    *GLI_DRV_vComputeFogEffect_PTR   = (void (*)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
+                                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vComputeFogEffect");
+    *GLI_DRV_bBeginScene             = (int  (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bBeginScene");
+    *GLI_DRV_bEndScene_              = (int  (*)(void))                                            GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bEndScene");
     *GLI_DRV_vSendSpriteToClip_      = (void (*)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
-                                       GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSpriteToClip");
+                                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSpriteToClip");
     *GLI_DRV_vSendSpriteToClipWithUV_= (void (*)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal *, MTH_tdxReal, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
-                                       GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSpriteToClipWithUV");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vSendSpriteToClipWithColors_ = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSpriteToClipWithColors");
+                                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSpriteToClipWithUV");
+    *GLI_DRV_vSendSpriteToClipWithColors_ = (void (*)(struct GLI_tdstAligned2DVector_ *, unsigned long *, MTH_tdxReal, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
+                                            GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSpriteToClipWithColors");
     *GLI_DRV_vSendSingleLineToClip_  = (void (*)(struct GLD_tdstViewportAttributes *, struct GLI_tdstAligned3DVector_ *, struct GLI_tdstAligned2DVector_ *, struct GLI_tdstAligned3DVector_ *, struct GLI_tdstAligned2DVector_ *, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *, long, struct GEO_tdstColor *))
-                                       GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSingleLineToClip");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vDownLoadTextures = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vDownLoadTextures");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vUnLoadTextures = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vUnLoadTextures");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_lGetSizeOfTexture = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lGetSizeOfTexture");
-    *GLI_DRV_vFlipDevice             = (void (*)(void)) GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vFlipDevice");
-    *GLI_DRV_vFlipDeviceWithSyncro_  = (void (*)(void)) GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vFlipDeviceWithSyncro");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vClearDevice = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vClearDevice");
-    *(GLI_tdpfnDriverProc *)&GLI_g_pfn_xInitDriver = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xInitDriver");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vCloseDriver = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vCloseDriver");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vClearZBufferRegion = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vClearZBufferRegion");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_fnl_EnumModes = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_fnl_EnumModes");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_hChangeMode = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_hChangeMode");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_bLockDevice = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bLockDevice");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_bUnlockDevice = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bUnlockDevice");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_bPrepareForGliWindowed = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bPrepareForGliWindowed");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vPrepareForGliFullScreen = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vPrepareForGliFullScreen");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vActivateGli = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vActivateGli");
-    *GLI_DRV_vReadaptDisplay_        = (void (*)(void)) GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vReadaptDisplay");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_bWindowedModeIsOptimized = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bWindowedModeIsOptimized");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vOptimizedWindowedMode = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vOptimizedWindowedMode");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vNonOptimizedWindowedMode = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vNonOptimizedWindowedMode");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_xClearViewingList = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xClearViewingList");
-    *GLI_DRV_xSendListToViewport_    = (void (*)(struct GLD_tdstViewportAttributes *)) GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xSendListToViewport");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vSetZClip_PTR = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSetZClip");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_vSetClipWindow_PTR = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSetClipWindow");
-    *(GLI_tdpfnDriverProc *)GLI_DRV_xSendElementTIToClip_TRIANGLES = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xSendElementTIToClip_TRIANGLES");
+                                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSendSingleLineToClip");
+    *GLI_DRV_vDownLoadTextures       = (void (*)(long, long, int)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vDownLoadTextures");
+    *GLI_DRV_vUnLoadTextures         = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vUnLoadTextures");
+    *GLI_DRV_lGetSizeOfTexture       = (long (*)(struct GLI_tdstTexture_ *)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lGetSizeOfTexture");
+    *GLI_DRV_vFlipDevice             = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vFlipDevice");
+    *GLI_DRV_vFlipDeviceWithSyncro_  = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vFlipDeviceWithSyncro");
+    *GLI_DRV_vClearDevice            = (void (*)(int, int, unsigned long)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vClearDevice");
+    GLI_g_pfn_xInitDriver            = (pfn_GLI_DRV_xInitDriver_t) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xInitDriver");
+    *GLI_DRV_vCloseDriver            = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vCloseDriver");
+    *GLI_DRV_vClearZBufferRegion     = (void (*)(long, long, long, long)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vClearZBufferRegion");
+    *GLI_DRV_fnl_EnumModes           = (long (*)(char *, char *)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_fnl_EnumModes");
+    *GLI_DRV_hChangeMode             = (long (*)(int, long, long, long)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_hChangeMode");
+    *GLI_DRV_bLockDevice             = (int  (*)(void **, long *)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bLockDevice");
+    *GLI_DRV_bUnlockDevice           = (int  (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bUnlockDevice");
+    *GLI_DRV_bPrepareForGliWindowed  = (int  (*)(void *)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bPrepareForGliWindowed");
+    *GLI_DRV_vPrepareForGliFullScreen = (void (*)(void *)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vPrepareForGliFullScreen");
+    *GLI_DRV_vActivateGli            = (void (*)(void *, int)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vActivateGli");
+    *GLI_DRV_vReadaptDisplay_        = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vReadaptDisplay");
+    *GLI_DRV_bWindowedModeIsOptimized = (int  (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_bWindowedModeIsOptimized");
+    *GLI_DRV_vOptimizedWindowedMode  = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vOptimizedWindowedMode");
+    *GLI_DRV_vNonOptimizedWindowedMode = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vNonOptimizedWindowedMode");
+    *GLI_DRV_xClearViewingList       = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xClearViewingList");
+    *GLI_DRV_xSendListToViewport_    = (void (*)(struct GLD_tdstViewportAttributes *)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xSendListToViewport");
+    *GLI_DRV_vSetZClip_PTR           = (void (*)(MTH_tdxReal, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
+                                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSetZClip");
+    *GLI_DRV_vSetClipWindow_PTR      = (void (*)(MTH_tdxReal, MTH_tdxReal, MTH_tdxReal, MTH_tdxReal, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
+                                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vSetClipWindow");
+    *GLI_DRV_xSendElementTIToClip_TRIANGLES = (void (*)(void *, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
+                                              GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xSendElementTIToClip_TRIANGLES");
 
     *GLI_DRV_vSendSingleTrianglesToClip_ = (void (*)(struct GLI_tdstAligned2DVector_ *, struct GLI_tdst2DUVValues_ *, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
-                                           GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xSendSingleTriangleToClip_TRIANGLES");
+                                           GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xSendSingleTriangleToClip_TRIANGLES");
 
-    *(GLI_tdpfnDriverProc *)GLI_DRV_lRequest = GLI_pc_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lRequest");
+    *GLI_DRV_lRequest                = (void *)GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lRequest");
 
     return 1;
 }
 
-void * __cdecl GLI_pc_fn_p_vTmpMallocSlot(uint32_t ulSize)
+void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize)
 {
-    return GLI_pc_fn_p_vAlloc(ulSize);
+    return GLI_PC_fn_p_vAlloc(ulSize);
 }
 
 void __cdecl GLI_fn_vSetBrightness(long lValue)
@@ -425,7 +432,7 @@ void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pu
 #endif /* RAYMAN2_FIX_BUGS */
 }
 
-void __cdecl GLI_pc_fn_vCompressTex565(GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut)
+void __cdecl GLI_PC_fn_vCompressTex565(GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut)
 {
     unsigned long  ulFirst;
     unsigned long  ulSecond;
@@ -434,12 +441,12 @@ void __cdecl GLI_pc_fn_vCompressTex565(GLI_pc_tdstTexelPackSrc *p_st, unsigned l
     unsigned long *pulPair;
 
     if ((p_st->ucFlags & 0x2) != 0) {
-        GLI_pc_fn_vPackColourKeyTexels(p_st, pulOut);
+        GLI_PC_fn_vPackColourKeyTexels(p_st, pulOut);
         return;
     }
     if (p_st->usSizeB == 1 && p_st->sSizeA == 1) {
         ulFirst = p_st->pulTexelPairs[0];
-        *pulOut = GLI_pc_M_ulPackTexel(ulFirst) >> 16;
+        *pulOut = GLI_PC_M_ulPackTexel(ulFirst) >> 16;
         return;
     }
 
@@ -450,14 +457,14 @@ void __cdecl GLI_pc_fn_vCompressTex565(GLI_pc_tdstTexelPackSrc *p_st, unsigned l
             pulPair = p_st->pulTexelPairs + ulIdx * 2;
             ulFirst = pulPair[0];
             ulSecond = pulPair[1];
-            *pulOut = GLI_pc_M_ulPackTexel(ulSecond) + (GLI_pc_M_ulPackTexel(ulFirst) >> 16);
+            *pulOut = GLI_PC_M_ulPackTexel(ulSecond) + (GLI_PC_M_ulPackTexel(ulFirst) >> 16);
             pulOut++;
             ulIdx++;
         } while (ulIdx < ulCount);
     }
 }
 
-void __cdecl GLI_pc_fn_vPackColourKeyTexels(GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut)
+void __cdecl GLI_PC_fn_vPackColourKeyTexels(GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut)
 {
     unsigned long  ulKey;
     unsigned long  ulKeyPacked;
@@ -471,12 +478,12 @@ void __cdecl GLI_pc_fn_vPackColourKeyTexels(GLI_pc_tdstTexelPackSrc *p_st, unsig
 
     if (p_st->usSizeB == 1 && p_st->sSizeA == 1) {
         ulFirst = p_st->pulTexelPairs[0];
-        *pulOut = GLI_pc_M_ulPackTexel(ulFirst) >> 16;
+        *pulOut = GLI_PC_M_ulPackTexel(ulFirst) >> 16;
         return;
     }
 
     ulKey       = p_st->ulKeyColour;
-    ulKeyPacked = GLI_pc_M_ulPackTexel(ulKey);
+    ulKeyPacked = GLI_PC_M_ulPackTexel(ulKey);
     ulCount     = (unsigned long)(((long)((unsigned long)p_st->usSizeB * (unsigned long)p_st->sSizeA)) >> 1);
     ulIdx       = 0;
 
@@ -484,12 +491,12 @@ void __cdecl GLI_pc_fn_vPackColourKeyTexels(GLI_pc_tdstTexelPackSrc *p_st, unsig
         do {
             pulPair = p_st->pulTexelPairs + ulIdx * 2;
             ulFirst = pulPair[0];
-            ulPackFirst = GLI_pc_M_ulPackTexel(ulFirst);
+            ulPackFirst = GLI_PC_M_ulPackTexel(ulFirst);
             if (ulPackFirst == ulKeyPacked && ulFirst != ulKey) {
                 ulPackFirst ^= 0x200000ul;
             }
             ulSecond = pulPair[1];
-            ulPackSecond = GLI_pc_M_ulPackTexel(ulSecond);
+            ulPackSecond = GLI_PC_M_ulPackTexel(ulSecond);
             if (ulPackSecond == ulKeyPacked && ulSecond != ulKey) {
                 ulPackSecond ^= 0x200000ul;
             }
@@ -499,10 +506,10 @@ void __cdecl GLI_pc_fn_vPackColourKeyTexels(GLI_pc_tdstTexelPackSrc *p_st, unsig
     }
 }
 
-#define GLI_pc_M_ulPack4444Texel(x) \
+#define GLI_PC_M_ulPack4444Texel(x) \
     ((((x) & 0xf000ul) + ((x) & 0xf0ul) * 0x1000ul) * 0x100ul + ((x) & 0xf0000000ul) + (((x) >> 4) & 0xf0000ul))
 
-void __cdecl GLI_pc_fn_vCompressTex4444(GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut)
+void __cdecl GLI_PC_fn_vCompressTex4444(GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut)
 {
     unsigned long  ulFirst;
     unsigned long  ulSecond;
@@ -515,17 +522,17 @@ void __cdecl GLI_pc_fn_vCompressTex4444(GLI_pc_tdstTexelPackSrc *p_st, unsigned 
             pulPair = p_st->pulTexelPairs + ulIdx * 2;
             ulFirst = pulPair[0];
             ulSecond = pulPair[1];
-            *pulOut = GLI_pc_M_ulPack4444Texel(ulSecond) + (GLI_pc_M_ulPack4444Texel(ulFirst) >> 16);
+            *pulOut = GLI_PC_M_ulPack4444Texel(ulSecond) + (GLI_PC_M_ulPack4444Texel(ulFirst) >> 16);
             pulOut++;
             ulIdx++;
         } while (ulIdx < (unsigned long)(((long)((unsigned long)(unsigned short)p_st->sSizeA * (unsigned long)p_st->usSizeB)) >> 1));
     }
 }
 
-#define GLI_pc_M_ulPack1555Texel(x) \
+#define GLI_PC_M_ulPack1555Texel(x) \
     ((((x) & 0xf800ul) + ((x) & 0xf8ul) * 0x2000ul) * 0x400ul + ((x) & 0x80000000ul) + (((x) >> 3) & 0x1f0000ul))
 
-void __cdecl GLI_pc_fn_vCompressTex1555(GLI_pc_tdstTexelPackSrc *p_st, unsigned long *pulOut)
+void __cdecl GLI_PC_fn_vCompressTex1555(GLI_PC_tdstTexelPackSrc *p_st, unsigned long *pulOut)
 {
     unsigned long  ulFirst;
     unsigned long  ulSecond;
@@ -535,7 +542,7 @@ void __cdecl GLI_pc_fn_vCompressTex1555(GLI_pc_tdstTexelPackSrc *p_st, unsigned 
 
     if (p_st->usSizeB == 1 && p_st->sSizeA == 1) {
         ulFirst = p_st->pulTexelPairs[0];
-        *pulOut = GLI_pc_M_ulPack1555Texel(ulFirst) >> 16;
+        *pulOut = GLI_PC_M_ulPack1555Texel(ulFirst) >> 16;
         return;
     }
 
@@ -546,7 +553,7 @@ void __cdecl GLI_pc_fn_vCompressTex1555(GLI_pc_tdstTexelPackSrc *p_st, unsigned 
             pulPair = p_st->pulTexelPairs + ulIdx * 2;
             ulFirst = pulPair[0];
             ulSecond = pulPair[1];
-            *pulOut = GLI_pc_M_ulPack1555Texel(ulSecond) + (GLI_pc_M_ulPack1555Texel(ulFirst) >> 16);
+            *pulOut = GLI_PC_M_ulPack1555Texel(ulSecond) + (GLI_PC_M_ulPack1555Texel(ulFirst) >> 16);
             pulOut++;
             ulIdx++;
         } while (ulIdx < ulCount);

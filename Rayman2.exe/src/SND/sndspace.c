@@ -1,9 +1,6 @@
 #include "SND/SND.h"
 #include "SND/sndreal.h"
-
-#ifndef snd_assert
-#define snd_assert(expr) ((void)0)
-#endif
+#include "SND/snderr.h"
 
 #define CELERITE_SON 300
 

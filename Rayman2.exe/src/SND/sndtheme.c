@@ -3,8 +3,6 @@
 #include "SND/sndres.h"
 #include "SND/sndparam_pc.h"
 
-#define SNDLST2_M_StaticGetPrevElement(_hElement)	((_hElement)-1)
-
 typedef struct active_theme_ active_theme;
 struct active_theme_{
 	SndBool		bActive;
@@ -39,10 +37,8 @@ struct active_theme_{
 
 static SndBool		g_bWorkingTheme=FALSE;
 
-#define E_ucSndBlockMain ((unsigned char)0)
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes);
-void *SND_CALL SND_fn_pvReAllocSndEx(unsigned char id_block, void *pvPtr, unsigned int ulNbBytes);
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
+#include "SND/sndmem.h"
+#include "SND/sndmem.h"
 
 static active_theme	g_stTheme;
 
@@ -571,7 +567,7 @@ void SND_CALL SND_fn_vResumeTheme(long canal)
         SND_fn_vResumeTransitionSnd(pTheme->lVoice);
 }
 
-#define SND_C_POS_UNKNOWN -1
+#include "SND/sound3D.h"
 
 /* 0x00459C80 */
 SndReal SND_CALL SND_fn_rGetPosTheme(long voie)

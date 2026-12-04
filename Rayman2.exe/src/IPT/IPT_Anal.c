@@ -6,16 +6,14 @@
 IPT_tdstEntryElement   *IPT_g_hEngineMonitoredEntry;  /* 0x005002C0 */
 IPT_tdstEntryElement   *IPT_g_h_ActualEntryInput;     /* 0x00509E34 */
 IPT_tdstKeyWordElement *IPT_g_hNextParameter;         /* 0x00509E38 */
-int                     IPT_pc_g_bMouseEnabled;       /* 0x004B9C68 */
-
-unsigned char g_ucIPTModuleId = 0xFF;
+int                     IPT_PC_g_bMouseEnabled;       /* 0x004B9C68 */
 
 /* 0x00495080 */
 extern short __cdecl INO_fn_wReadAllDevices(unsigned short uwType, short wMode);
 
 #include "INO/INO.h"
 
-#define IPT_pc_wPollDevice(hDevice) INO_M_wReadDevice((INO_tdstDevice *)(hDevice))
+#define IPT_PC_wPollDevice(hDevice) INO_M_wReadDevice((INO_tdstDevice *)(hDevice))
 
 /* 0x00402810 */
 extern void __cdecl ERM_fn_vUpdateLastError(unsigned short uwStartOfWarningsId,
@@ -38,10 +36,10 @@ extern void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName, int iPixelData, in
 #include "GLD/GLD_Pub.h"
 
 long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement);
-void __cdecl GAM_pc_fn_vTakeSnapShot(void);
-#define IPT_pc_ulEngineViewportHeight \
+void __cdecl GAM_PC_fn_vTakeSnapShot(void);
+#define IPT_PC_ulEngineViewportHeight \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwHeight)
-#define IPT_pc_ulEngineViewportWidth \
+#define IPT_PC_ulEngineViewportWidth \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)
 
 #include "GAM/STRUCTUR/Engmode.h"
@@ -67,14 +65,14 @@ void __cdecl IPT_fn_vReadInput(void)
 
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_KeyboardDeviceEvent] == IPT_C_ActivateDevice)
     {
-        if (IPT_pc_wPollDevice(IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent]) != 0)
+        if (IPT_PC_wPollDevice(IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent]) != 0)
             ucAnyDeviceHasInput = IPT_C_TRUE;
     }
 
-    if (IPT_pc_g_bMouseEnabled != 0 &&
+    if (IPT_PC_g_bMouseEnabled != 0 &&
         IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_MouseDeviceEvent] == IPT_C_ActivateMouseDevice)
     {
-        if (IPT_pc_wPollDevice(IPT_g_hInputStructure.a_hINODevice[IPT_E_MouseDeviceEvent]) != 0)
+        if (IPT_PC_wPollDevice(IPT_g_hInputStructure.a_hINODevice[IPT_E_MouseDeviceEvent]) != 0)
             ucAnyDeviceHasInput = IPT_C_TRUE;
     }
 
@@ -166,13 +164,13 @@ unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryEl
     return ucIsValid;
 }
 
-unsigned char __cdecl IPT_fn_bIsKeyWordValid(void *hKeyWordElement)
+unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *hKeyWordElement)
 {
 
     unsigned char ucReturn = IPT_C_FALSE;
     IPT_tdfn_bIsKeyWordValid *p_fn_bFunction;
 
-    if ((p_fn_bFunction = IPT_p_fn_bIsKeyWordValid[(*(short *)hKeyWordElement) & 0x00ff]) != NULL)
+    if ((p_fn_bFunction = IPT_p_fn_bIsKeyWordValid[(hKeyWordElement->u_ElementUnion.swKeyWord)&0x00ff]) != NULL)
         ucReturn = p_fn_bFunction(hKeyWordElement);
     else
     {

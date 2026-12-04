@@ -6,7 +6,7 @@
 #include "INO/Joystick.h"
 
 /* 0x00430DE0 */
-static short IPT_pc_fn_wConvertKey(short swKey)
+static short IPT_PC_fn_wConvertKey(short swKey)
 {
     short  sCurKey;
     struct IPT_tdstConvertValue_ *hPair;
@@ -31,13 +31,13 @@ static short IPT_pc_fn_wConvertKey(short swKey)
     return sKey;
 }
 
-#define IPT_pc_pfnJoyReadDirs(pDev, n) \
-    INO_pc_uwGetHistoricRecordSecondWord((INO_tdstDevice *)(pDev), (short)(n))
+#define IPT_PC_pfnJoyReadDirs(pDev, n) \
+    INO_PC_uwGetHistoricRecordSecondWord((INO_tdstDevice *)(pDev), (short)(n))
 
-#define IPT_pc_pfnJoyReadButtons(pDev, n) \
-    INO_pc_ulGetHistoricRecordFirstDword((INO_tdstDevice *)(pDev), (short)(n))
+#define IPT_PC_pfnJoyReadButtons(pDev, n) \
+    INO_PC_ulGetHistoricRecordFirstDword((INO_tdstDevice *)(pDev), (short)(n))
 
-static unsigned char IPT_pc_ucSatInc(unsigned char ucValue)
+static unsigned char IPT_PC_ucSatInc(unsigned char ucValue)
 {
     unsigned int u = (unsigned int)ucValue + 1;
     return (u > 0xFF) ? (unsigned char)0xFF : (unsigned char)u;
@@ -70,7 +70,7 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
                 stElement.ucCounter     = 0;
 
                 stElement.swDeviceValue = (IPT_g_hInputStructure.ucKeyboardType == 1)
-                                          ? swKey : IPT_pc_fn_wConvertKey(swKey);
+                                          ? swKey : IPT_PC_fn_wConvertKey(swKey);
                 IPT_g_hInputStructure.p_ucKeyboardCounter[swKey] = 0;
             }
 
@@ -81,7 +81,7 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
                 IPT_g_hInputStructure.p_ucKeyboardCounter[swKey] = 0;
 
         }
-        IPT_g_hInputStructure.p_ucKeyboardCounter[swKey] = IPT_pc_ucSatInc(IPT_g_hInputStructure.p_ucKeyboardCounter[swKey]);
+        IPT_g_hInputStructure.p_ucKeyboardCounter[swKey] = IPT_PC_ucSatInc(IPT_g_hInputStructure.p_ucKeyboardCounter[swKey]);
 
         hKeyList++;
         swKey = hKeyList->swKeyValue;
@@ -99,10 +99,10 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
                 IPT_g_hInputStructure.p_ucValideAndActiveDevice[iType] == IPT_C_ActivatePadDevice)
             {
                 INO_tdstDevice      *hDev     = *ppDev;
-                INO_pc_tdstJoyState *pState   = (INO_pc_tdstJoyState *)hDev->p_stState;
+                INO_PC_tdstJoyState *pState   = (INO_PC_tdstJoyState *)hDev->p_stState;
                 unsigned short       uwStored = pState->uwDirection;
-                unsigned short       uwPress  = (unsigned short)(IPT_pc_pfnJoyReadDirs(hDev, 1) & (unsigned short)~uwStored);
-                unsigned short       uwRel    = (unsigned short)(~(unsigned short)IPT_pc_pfnJoyReadDirs(hDev, 1) & uwStored);
+                unsigned short       uwPress  = (unsigned short)(IPT_PC_pfnJoyReadDirs(hDev, 1) & (unsigned short)~uwStored);
+                unsigned short       uwRel    = (unsigned short)(~(unsigned short)IPT_PC_pfnJoyReadDirs(hDev, 1) & uwStored);
                 int                  iBit;
 
                 static const unsigned short auwDirBit[4] = { C_ulJoyUp, C_ulJoyDown, C_ulJoyLeft, C_ulJoyRight };
@@ -121,7 +121,7 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
                     else if (uwPress & auwDirBit[iBit])
                         IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][iBit] = 0;
                     IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][iBit] =
-                        IPT_pc_ucSatInc(IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][iBit]);
+                        IPT_PC_ucSatInc(IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][iBit]);
                 }
 
                 if (!ucFound)
@@ -133,7 +133,7 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
                     {
                         unsigned long ulFlag = IPT_g_ulPadAndJoyButtonFlag[j - IPT_E_PadFirstButton];
                         if ((ulFlag & ulButtons) == ulFlag &&
-                            (IPT_pc_pfnJoyReadButtons(hDev, 1) & ulFlag) != ulFlag)
+                            (IPT_PC_pfnJoyReadButtons(hDev, 1) & ulFlag) != ulFlag)
                         {
                             ucFound = IPT_C_TRUE;
                             stElement.bf2State      = IPT_E_InProgress;
@@ -143,10 +143,10 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
                             IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][IPT_g_hScriptPadValue[j].swKeyValue] = 0;
                         }
                         else if ((ulFlag & ulButtons) != ulFlag &&
-                                 (IPT_pc_pfnJoyReadButtons(hDev, 1) & ulFlag) == ulFlag)
+                                 (IPT_PC_pfnJoyReadButtons(hDev, 1) & ulFlag) == ulFlag)
                             IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][IPT_g_hScriptPadValue[j].swKeyValue] = 0;
                         IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][IPT_g_hScriptPadValue[j].swKeyValue] =
-                            IPT_pc_ucSatInc(IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][IPT_g_hScriptPadValue[j].swKeyValue]);
+                            IPT_PC_ucSatInc(IPT_g_hInputStructure.p_ucPadAndJoyCounter[iType - IPT_E_Pad00DeviceEvent][IPT_g_hScriptPadValue[j].swKeyValue]);
                     }
                 }
             }
@@ -178,7 +178,7 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
         else if (ucType >= IPT_E_Pad00DeviceEvent && ucType <= IPT_E_Pad15DeviceEvent &&
                  pEl->bf2State == IPT_E_InProgress)
         {
-            INO_pc_tdstJoyState *pDevSt = (INO_pc_tdstJoyState *)IPT_g_hInputStructure.a_hINODevice[ucType]->p_stState;
+            INO_PC_tdstJoyState *pDevSt = (INO_PC_tdstJoyState *)IPT_g_hInputStructure.a_hINODevice[ucType]->p_stState;
             short                swAct  = pEl->swDeviceValue;
             if      (swAct == IPT_E_PadUp    && (pDevSt->uwDirection & C_ulJoyUp))    bActive = 1;
             else if (swAct == IPT_E_PadDown  && (pDevSt->uwDirection & C_ulJoyDown))  bActive = 1;
@@ -192,7 +192,7 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
         }
 
         if (bActive)
-            pEl->ucCounter = IPT_pc_ucSatInc(pEl->ucCounter);
+            pEl->ucCounter = IPT_PC_ucSatInc(pEl->ucCounter);
         else if (pEl->bf2State == IPT_E_InProgress)
             pEl->bf2State = IPT_E_Stopping;
         else if (pEl->bf2State == IPT_E_Stopping)

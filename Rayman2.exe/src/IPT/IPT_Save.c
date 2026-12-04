@@ -11,7 +11,7 @@ extern unsigned int (__cdecl *_imp__fread)(void *pBuffer, unsigned int uSize, un
 #endif
 
 /* 0x0042E0C0 */
-IPT_tdstEntryElement *__cdecl IPT_pc_fn_p_stFindEntryByName(char *szName)
+IPT_tdstEntryElement *__cdecl IPT_PC_fn_p_stFindEntryByName(char *szName)
 {
     IPT_tdstEntryElement *hFound;
     unsigned long         ulI;
@@ -51,14 +51,14 @@ unsigned char __cdecl IPT_fn_bSaveOptionsInFile(FILE *p_stFile)
             fwrite(&ucLength, 1, 1, p_stFile);
             fwrite(hEntryElement->p_szEntryName, 1, ucLength, p_stFile);
             hKeyWord = hEntryElement->d_stKeyWordElementArray;
-            if (hKeyWord[0].u_ElementUnion.swValue == IPT_C_swKeyWordKeyPressed)
+            if (hKeyWord[0].u_ElementUnion.swKeyWord == IPT_C_swKeyWordKeyPressed)
             {
-                fwrite(&hKeyWord[1].u_ElementUnion.swValue, 2, 1, p_stFile);
+                fwrite(&hKeyWord[1].u_ElementUnion.swKey, 2, 1, p_stFile);
             }
-            else if (hKeyWord[0].u_ElementUnion.swValue == IPT_C_swKeyWordPadKey)
+            else if (hKeyWord[0].u_ElementUnion.swKeyWord == IPT_C_swKeyWordPadKey)
             {
-                fwrite(&hKeyWord[1].u_ElementUnion.swValue, 2, 1, p_stFile);
-                fwrite(&hKeyWord[2].u_ElementUnion.swValue, 2, 1, p_stFile);
+                fwrite(&hKeyWord[1].u_ElementUnion.swPadNumber, 2, 1, p_stFile);
+                fwrite(&hKeyWord[2].u_ElementUnion.swKey, 2, 1, p_stFile);
             }
         }
     }
@@ -91,24 +91,24 @@ unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile)
         if (pfnFread(szName, 1, ucLength, p_stFile) != ucLength)
             break;
         szName[ucLength] = '\0';
-        hEntryElement = IPT_pc_fn_p_stFindEntryByName(szName);
+        hEntryElement = IPT_PC_fn_p_stFindEntryByName(szName);
         if (hEntryElement == NULL || hEntryElement->d_stKeyWordElementArray == NULL)
             break;
-        if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swValue
+        if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swKeyWord
             == IPT_C_swKeyWordKeyPressed)
         {
             if (pfnFread(&swValue1, 2, 1, p_stFile) != 1
                 || (unsigned short)swValue1 >= sizeof(IPT_g_hInputStructure.p_ucKeyboardCounter))
                 break;
-            hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swValue = swValue1;
+            hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swKey = swValue1;
         }
-        else if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swValue
+        else if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swKeyWord
                  == IPT_C_swKeyWordPadKey)
         {
             if (pfnFread(&swValue1, 2, 1, p_stFile) != 1 || pfnFread(&swValue2, 2, 1, p_stFile) != 1)
                 break;
-            hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swValue = swValue1;
-            hEntryElement->d_stKeyWordElementArray[2].u_ElementUnion.swValue = swValue2;
+            hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swPadNumber = swValue1;
+            hEntryElement->d_stKeyWordElementArray[2].u_ElementUnion.swPadAction = swValue2;
         }
         if (pfnFread(&ucLength, 1, 1, p_stFile) != 1)
             break;
@@ -118,19 +118,19 @@ unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile)
     while (ucLength != 0xff)
     {
         pfnFread(szName, 1, ucLength, p_stFile);
-        hEntryElement = IPT_pc_fn_p_stFindEntryByName(szName);
-        if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swValue
+        hEntryElement = IPT_PC_fn_p_stFindEntryByName(szName);
+        if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swKeyWord
             == IPT_C_swKeyWordKeyPressed)
         {
-            pfnFread(&hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swValue,
+            pfnFread(&hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swKey,
                      2, 1, p_stFile);
         }
-        else if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swValue
+        else if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swKeyWord
                  == IPT_C_swKeyWordPadKey)
         {
-            pfnFread(&hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swValue,
+            pfnFread(&hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swPadNumber,
                      2, 1, p_stFile);
-            pfnFread(&hEntryElement->d_stKeyWordElementArray[2].u_ElementUnion.swValue,
+            pfnFread(&hEntryElement->d_stKeyWordElementArray[2].u_ElementUnion.swKey,
                      2, 1, p_stFile);
         }
         pfnFread(&ucLength, 1, 1, p_stFile);

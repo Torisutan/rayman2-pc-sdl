@@ -1,5 +1,6 @@
 #include "GAM/GAM_types.h"
 #include "HIE/HIE_types.h"
+#include "HIE/HieSpObj.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/GAM_pc.h"
 #if defined(RAYMAN2_USER_FOLDER)
@@ -13,13 +14,12 @@
 struct GLI_tdstCamera_;
 extern void GLI_xAdjustCameraToViewport(short hDevice, short hViewport, struct GLI_tdstCamera_ *p_stCam);
 
-#define BAS_M_GLI_xGetViewportCamera(hDev, hVpt, pp_stCam) \
-    (((void (__cdecl *)(short, short, void **))GLI_xGetViewportCamera)((hDev), (hVpt), (pp_stCam)))
-
 #include <stdlib.h>
 #include <string.h>
-#include "GAM/GAM_pc_DrawLock.h"
+#include "GAM/GAM_PC_DrawLock.h"
 #include "AI/CAM_Tool.h"
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
 extern unsigned long __cdecl fn_ulTimerTickPerSecond(short sChannel);
@@ -30,23 +30,16 @@ void fn_vReinitEngineClock(void)
 }
 
 /* 0x0049F9EC */
-void (*GAM_pc_g_pfn_ActualizeClockHook)(void) = GAM_pc_fn_vRewindEngineClock;
+void (*GAM_PC_g_pfn_ActualizeClockHook)(void) = GAM_PC_fn_vRewindEngineClock;
 
 extern short __stdcall TMR_fn_wStopTimer(short wTimerHandle);
-
-typedef struct GAM_tdstBasicSaveSlot_
-{
-    long                             lSlotId;
-    struct GAM_tdstBasicSaveSlot_   *pNext;
-    char                             szNameScore[0x18];
-} GAM_tdstBasicSaveSlot;
 
 #include "GAM/PlayAnim.h"
 
 extern unsigned long AI_SAV_g_ulFlag4b9c10;
-extern void __cdecl AI_pc_fn_vReinitAIInDynamicWorlds(void);
-extern unsigned int __cdecl GAM_pc_fn_ulFindMapLinkPos(unsigned int ulSubMap, unsigned int ulEntry);
-extern unsigned char GAM_pc_g_ucMode6SaveFlag_storage;
+extern void __cdecl AI_PC_fn_vReinitAIInDynamicWorlds(void);
+extern unsigned int __cdecl GAM_PC_fn_ulFindMapLinkPos(unsigned int ulSubMap, unsigned int ulEntry);
+extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;
 extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 #define GAM_M_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
 extern void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
@@ -58,7 +51,7 @@ extern void __cdecl CAM_fn_vForceCameraTgt(HIE_tdstSuperObject *hCamera, void *p
 
 extern void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *p_vValue, unsigned short eFlags);
 extern void __cdecl fn_vInitObjectsWhenPlayerChangeSector(long lUnused, void *p_pFirst, void *p_pSecond);
-extern void __cdecl GAM_pc_fn_vStopMatchingSounds(long lKey, void *p_pObject);
+extern void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject);
 #include "FIL/File.h"
 
 /* 0x45fe70 */
@@ -80,7 +73,7 @@ void GAM_fn_vCreateListOfLevel(void)
     int  *pNext;
     char *szName;
 
-    sprintf(szPath, GAM_INIT_szGlobFmt, FUN_00492770());
+    sprintf(szPath, GAM_INIT_szGlobFmt, FIL_PC_fn_szGetDirectoryOfLevels());
     pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
     GAM_g_stEngineStructure.hLevelNameList = pList;
 
@@ -92,7 +85,7 @@ void GAM_fn_vCreateListOfLevel(void)
         {
             szName = (char *)pCur[3];
             sprintf(szPath, GAM_INIT_szPathFmt,
-                    FUN_00492770(), szName, szName, (char *)GAM_INIT_szDscExt);
+                    FIL_PC_fn_szGetDirectoryOfLevels(), szName, szName, (char *)GAM_INIT_szDscExt);
             if (FIL_fn_bIsFileExist(szPath) == 0)
                 FIL_fn_vDestroyOnElementInFileNameList(
                     (struct FIL_tdstFileNameListElement_ *)pCur);
@@ -104,7 +97,7 @@ void GAM_fn_vCreateListOfLevel(void)
     {
 
         sprintf(szPath, GAM_INIT_szGlobFmtDrive,
-                g_cCDROM, FUN_00492770());
+                g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels());
         pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
         GAM_g_stEngineStructure.hLevelNameList = pList;
         pCur  = (int *)pList[0];
@@ -113,7 +106,7 @@ void GAM_fn_vCreateListOfLevel(void)
         {
             szName = (char *)pCur[3];
             sprintf(szPath, GAM_INIT_szPathFmtDrive,
-                    g_cCDROM, FUN_00492770(), szName, szName,
+                    g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(), szName, szName,
                     (char *)GAM_INIT_szDscExt);
             if (FIL_fn_bIsFileExist(szPath) == 0)
                 FIL_fn_vDestroyOnElementInFileNameList(
@@ -138,7 +131,7 @@ void FUN_00404ba0(void)
     szData[3] = 'a';
     szData[4] = '\0';
     szData[2] = 't';
-    FIL_pc_fn_vSetDataDir(szData);
+    FIL_PC_fn_vSetDataDir(szData);
     FUN_0044f500(1);
     SNA_PC_fn_vSetLoadType(1);
 }
@@ -251,11 +244,11 @@ unsigned char fn_bIsNextLevelNameValid(void)
 unsigned char GAM_fn_bIsSlotValid(short _wSlotdId)
 {
     unsigned char          ucReturn = TRUE;
-    GAM_tdstBasicSaveSlot *p_stSlot;
+    GAM_tdstSaveSlot *p_stSlot;
     long                   lSlotId = _wSlotdId;
     long                   lIdx;
 
-    p_stSlot = (GAM_tdstBasicSaveSlot *)GAM_gs_pSaveSlotHead;
+    p_stSlot = GAM_gs_pSaveSlotHead;
     if (fn_lGetNbAvailableSlots() < lSlotId)
         return FALSE;
 
@@ -294,7 +287,7 @@ void __cdecl fn_vChangeViewPortPercent(
     GLD_tdstViewportAttributes  stViewAttrib;
     struct GLI_tdstCamera_      *p_stCam;
 
-    GAM_pc_M_ulWaitDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
+    GAM_PC_M_ulWaitDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
 
   {
 
@@ -343,7 +336,7 @@ void __cdecl fn_vChangeViewPortPercent(
     }
     }
 
-    GAM_pc_M_bReleaseDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
+    GAM_PC_M_bReleaseDrawSemaphore(GAM_g_stEngineStructure.hDrawSem);
 }
 
 /* 0x00405010 */
@@ -352,13 +345,13 @@ void fn_vChangeViewportRatio(unsigned long ulMode, MTH_tdxReal xRatio)
     struct GLI_tdstCamera_ *p_stCam;
 
     /* 0x5004CC */
-    GAM_pc_M_ulWaitDrawSemaphore((HANDLE)GAM_g_stEngineStructure.hDrawSem);
+    GAM_PC_M_ulWaitDrawSemaphore((HANDLE)GAM_g_stEngineStructure.hDrawSem);
 
     /* 0x00405010 */
     if (ulMode == 1)
     {
-        BAS_M_GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice,
-                                     GAM_g_stEngineStructure.hGLDViewport, (void **)&p_stCam);
+        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice,
+                               GAM_g_stEngineStructure.hGLDViewport, &p_stCam);
         if (p_stCam != NULL)
         {
             GLI_xSetCameraRatio(p_stCam, xRatio);
@@ -367,8 +360,8 @@ void fn_vChangeViewportRatio(unsigned long ulMode, MTH_tdxReal xRatio)
     }
     else
     {
-        BAS_M_GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice,
-                                     GAM_g_stEngineStructure.hGLDFixViewport, (void **)&p_stCam);
+        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice,
+                               GAM_g_stEngineStructure.hGLDFixViewport, &p_stCam);
         if (p_stCam != NULL)
         {
             GLI_xSetCameraRatio(p_stCam, xRatio);
@@ -376,7 +369,7 @@ void fn_vChangeViewportRatio(unsigned long ulMode, MTH_tdxReal xRatio)
         }
     }
 
-    GAM_pc_M_bReleaseDrawSemaphore((HANDLE)GAM_g_stEngineStructure.hDrawSem);
+    GAM_PC_M_bReleaseDrawSemaphore((HANDLE)GAM_g_stEngineStructure.hDrawSem);
 }
 void __cdecl fn_vCreateFixViewPort(short _hDevice);
 void fn_vCreateGameViewPortCamera(void);
@@ -385,13 +378,11 @@ void GAM_fn_vActualizeAllGameViewportSize(void)
 
     struct GLI_tdstCamera_ *p_stCam;
 
-    ((void (__cdecl *)(short, short, void **))GLI_xGetViewportCamera)(
-        GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, (void **)&p_stCam);
+    GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &p_stCam);
     if (p_stCam)
         GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_stCam);
 
-    ((void (__cdecl *)(short, short, void **))GLI_xGetViewportCamera)(
-        GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, (void **)&p_stCam);
+    GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, &p_stCam);
     if (p_stCam)
         GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDFixViewport, p_stCam);
 }
@@ -405,13 +396,13 @@ void __cdecl GAM_fn_vCreateGameDeviceAndViewPorts(void)
 void fn_vDestroyFixViewPort(short _hDevice);
 
 /* 0x00405170 */
-void GAM_pc_fn_vDeleteEngineFixViewport(void)
+void GAM_PC_fn_vDeleteEngineFixViewport(void)
 {
     fn_vDestroyFixViewPort((short)GAM_g_stEngineStructure.hGLDDevice);
 }
 #define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 long          __cdecl GLD_bCreateViewport(short          hDev,
-                                          unsigned long *p_ulViewAttribs,
+                                          struct GLD_tdstViewportAttributes_ *pstViewAttrib,
                                           short         *p_hVP);
 long          __cdecl GLD_bGiveSpecificAttributesToViewport(
                                           short          hDev_unused,
@@ -434,7 +425,7 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 	GAM_M_stFixViewportAttr.iOffsetPosX = 0;
 	GAM_M_stFixViewportAttr.iOffsetPosY = 0;
 
-	if (!GLD_bCreateViewport(_hDevice,(unsigned long *)&GAM_M_stFixViewportAttr,&GAM_g_stEngineStructure.hGLDFixViewport)) {
+	if (!GLD_bCreateViewport(_hDevice,&GAM_M_stFixViewportAttr,&GAM_g_stEngineStructure.hGLDFixViewport)) {
 		ERM_fn_vClearLastError(0);
 		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
 	}
@@ -470,7 +461,7 @@ void __cdecl fn_vCreateFixCamera(void)
     GLI_xCreateCamera((GLI_tdstCamera **)&GAM_g_stEngineStructure.p_stFixCamera, 0x67);
     GLI_xSetCameraAspectAndRatio(GAM_g_stEngineStructure.p_stFixCamera, 1.5f, 0.75f);
     GLI_xSetCameraNearFar(GAM_g_stEngineStructure.p_stFixCamera, 0.1f, 1000.0f);
-    GLI_xGetCameraMatrix(GAM_g_stEngineStructure.p_stFixCamera, (long *)&stCamMatrix);
+    GLI_xGetCameraMatrix(GAM_g_stEngineStructure.p_stFixCamera, &stCamMatrix);
 
     MTH3D_M_vSetVectorElements(&stTrans, 0.0f, 0.0f, 5.0f);
     POS_fn_vSetTranslationVector(&stCamMatrix, &stTrans);
@@ -488,7 +479,7 @@ void __cdecl fn_vCreateFixCamera(void)
 
     POS_fn_vMulMatrixMatrix(&stCamMatrix, &stRotMatrix, &stCamMatrix);
     POS_fn_vNormalizeMatrix(&stCamMatrix);
-    GLI_xSetCameraMatrix(GAM_g_stEngineStructure.p_stFixCamera, (long *)&stCamMatrix);
+    GLI_xSetCameraMatrix(GAM_g_stEngineStructure.p_stFixCamera, &stCamMatrix);
 }
 
 void fn_vReputGameViewportCamera(void)
@@ -512,20 +503,20 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
     char *p_szSepEntry;
     unsigned int ulSubMap;
     unsigned int ulEntry;
-    void *p_pvFound;
+    POS_tdstCompletePosition *p_pvFound;
     HIE_tdstSuperObject *p_stSO;
     struct tdstEngineObject_ *p_stEngine;
     HIE_tdstSuperObject *p_stCamera;
     struct tdstEngineObject_ *p_stCameraEngine;
     HIE_tdstSuperObject *p_stWorld;
-    void *h_OldSector;
-    void *h_NewSector;
-    void *p_pvNew;
+    HIE_tdstSuperObject *h_OldSector;
+    HIE_tdstSuperObject *h_NewSector;
+    POS_tdstCompletePosition *p_pvNew;
     float aVector[6];
 
     if (AI_SAV_g_ulFlag4b9c10 != 0)
     {
-        AI_pc_fn_vReinitAIInDynamicWorlds();
+        AI_PC_fn_vReinitAIInDynamicWorlds();
         AI_SAV_g_ulFlag4b9c10 = 0;
     }
 
@@ -534,14 +525,14 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
     if (p_szSep == NULL)
     {
 
-        GAM_pc_g_ucMode6SaveFlag_storage = _bAskForAutosave;
+        GAM_PC_g_ucMode6SaveFlag_storage = _bAskForAutosave;
         goto LAB_SetNextLevel;
     }
 
     *p_szSep++ = '\0';
     if (_stricmp(szLevelPart, fn_p_szGetLevelName()) != 0)
     {
-        GAM_pc_g_ucMode6SaveFlag_storage = _bAskForAutosave;
+        GAM_PC_g_ucMode6SaveFlag_storage = _bAskForAutosave;
         goto LAB_SetNextLevel;
     }
     {
@@ -554,16 +545,16 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                 ulEntry = 0;
                 if (p_szSepEntry != NULL)
                     ulEntry = (unsigned int)fn_lAToI(p_szSepEntry + 1);
-                p_pvFound = (void *)GAM_pc_fn_ulFindMapLinkPos(ulSubMap, ulEntry);
+                p_pvFound = (POS_tdstCompletePosition *)GAM_PC_fn_ulFindMapLinkPos(ulSubMap, ulEntry);
                 if (p_pvFound != NULL)
                 {
-                    p_stSO = GAM_pc_g_hMainCharacterSO;
+                    p_stSO = GAM_PC_g_hMainCharacterSO;
                     p_stEngine = (struct tdstEngineObject_ *)p_stSO->hLinkedObject.p_Void;
-                    h_OldSector = *(void **)p_stEngine->h_SectInfo;
-                    *(POS_tdstCompletePosition *)p_stSO->hGlobalMatrix = *(POS_tdstCompletePosition *)p_pvFound;
+                    h_OldSector = *(HIE_tdstSuperObject **)p_stEngine->h_SectInfo;
+                    *HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO) = *p_pvFound;
 
                     p_stWorld = gp_stDynamicWorld;
-                    if (p_stSO->p_stFather != p_stWorld)
+                    if (p_stSO->hFatherDyn != p_stWorld)
                     {
 
                         if (p_stEngine->h_StandardGame->ucPlatFormType == 0)
@@ -572,8 +563,8 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                             HIE_fn_vSuperObjectAddHead(p_stWorld, p_stSO);
                     }
 
-                    p_pvNew = SAI_fn_p_vGetTableValuePointerOf((void *)&((MS_tdxHandleTo3dData)p_stEngine->h_3dData)->stGLIObjectMatrix, 0x32);
-                    *(POS_tdstCompletePosition *)p_pvNew = *(POS_tdstCompletePosition *)p_stSO->hGlobalMatrix;
+                    p_pvNew = (POS_tdstCompletePosition *)SAI_fn_p_vGetTableValuePointerOf((void *)&((MS_tdxHandleTo3dData)p_stEngine->h_3dData)->stGLIObjectMatrix, 0x32);
+                    *p_pvNew = *HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO);
 
                     fn_vInitOneObject(p_stEngine, 3);
                     HIE_fn_vComputeNewRelativeMatrix(p_stSO);
@@ -587,20 +578,20 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                     aVector[0] = 0.0f;
                     aVector[1] = 2.0f;
                     aVector[2] = 2.0f;
-                    POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector, (POS_tdstCompletePosition *)p_stSO->hGlobalMatrix, (MTH3D_tdstVector *)aVector);
+                    POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector, HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO), (MTH3D_tdstVector *)aVector);
                     CAM_fn_vForceCameraPos(p_stCamera, aVector);
                     aVector[3] = 0.0f;
                     aVector[4] = 0.0f;
                     aVector[5] = 1.0f;
-                    CAM_fn_vForceCameraTgt(p_stCamera, (void *)&((POS_tdstCompletePosition *)p_stSO->hGlobalMatrix)->stTranslationVector, &aVector[3]);
+                    CAM_fn_vForceCameraTgt(p_stCamera, (void *)&HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO)->stTranslationVector, &aVector[3]);
                     CAM_fn_vForceBestPosition(p_stCamera);
 
-                    h_NewSector = *(void **)p_stEngine->h_SectInfo;
+                    h_NewSector = *(HIE_tdstSuperObject **)p_stEngine->h_SectInfo;
                     if (h_NewSector != h_OldSector)
                     {
                         fn_vInitObjectsWhenPlayerChangeSector((long)p_stSO, h_NewSector, h_OldSector);
                         if (p_stSO == g_hCharacterLauchingSoundEvents)
-                            GAM_pc_fn_vStopMatchingSounds((long)h_OldSector, h_NewSector);
+                            GAM_PC_fn_vStopMatchingSounds((long)h_OldSector, h_NewSector);
                     }
                     fn_vSetLevelName(szNewLevelName);
                 }
@@ -619,7 +610,7 @@ void __cdecl AI_fn_vAIUseFixMemory(void);
 extern void __cdecl SAI_fn_vSAIUseFixMemory(void);   /* 0x00449fe0 */
 
 /* 0x00405810 */
-void FUN_00405810(void)
+void GAM_fn_vSetEngineInFixMode(void)
 {
     GEO_xSelectMemoryChannel(1);
     GAM_fn_vSetGameMemoryInFix();
@@ -644,7 +635,7 @@ void __cdecl GAM_fn_vSetEngineInLevelMode(void)
 #include "MMG/MMG_globals.h"
 #  define GLILOAD_ERR_MSG    "Graphics Dll not found, run install"  /* 0x0049f3c8 */
 #  define GLILOAD_ERR_TITLE  "Setup problem"                        /* 0x0049f3ec */
-#define GAM_pc_M_vNop8 \
+#define GAM_PC_M_vNop8 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
 void FUN_00404ba0(void);
@@ -652,30 +643,30 @@ extern void __cdecl GLI_FatalExitOrSleep(void);
 extern long __cdecl GLI_fnl_InitDll(void);
 void __cdecl FUN_0044f500(unsigned char ucValue);
 #ifndef RAYMAN2_NO_PROTECTION   /* protection gate of FUN_00405850 */
-extern void *GAM_pc_g_pvGliLoadExit;
-extern void *GAM_pc_g_pvGliLoadResume;
+extern void *GAM_PC_g_pvGliLoadExit;
+extern void *GAM_PC_g_pvGliLoadResume;
 #endif /* RAYMAN2_NO_PROTECTION */
 
-static const char GAM_pc_c_szGliLoadErrMsg[]   = GLILOAD_ERR_MSG;     /* 0x0049F3C8 */
+static const char GAM_PC_c_szGliLoadErrMsg[]   = GLILOAD_ERR_MSG;     /* 0x0049F3C8 */
 
-static const char GAM_pc_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F3EC */
+static const char GAM_PC_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F3EC */
 
 #ifdef RAYMAN2_NO_PROTECTION
 /* Only the protection gate needs the naked body below (label addresses, room for a decrypted
    body); without it the function is plain C. */
-void __cdecl GAM_pc_fn_vLoadGliDll(void)
+void __cdecl GAM_PC_fn_vLoadGliDll(void)
 {
     g_cIsLevelOk = 0;
     FUN_0044f500(0);
     if ( !GLI_fnl_InitDll() )
     {
-        Erm_fn_iMessageBox((char *)GAM_pc_c_szGliLoadErrMsg, (char *)GAM_pc_c_szGliLoadErrTitle, 0x40010);
+        Erm_fn_iMessageBox((char *)GAM_PC_c_szGliLoadErrMsg, (char *)GAM_PC_c_szGliLoadErrTitle, 0x40010);
         GLI_FatalExitOrSleep();
     }
     FUN_00404ba0();
 }
 #else
-__declspec(naked) void __cdecl GAM_pc_fn_vLoadGliDll(void)
+__declspec(naked) void __cdecl GAM_PC_fn_vLoadGliDll(void)
 {
     __asm {
         push    ebp
@@ -685,8 +676,8 @@ __declspec(naked) void __cdecl GAM_pc_fn_vLoadGliDll(void)
         mov     eax, dword ptr [SNA_g_lProtectionGate]
         test    eax, eax
         je      L_gate
-        mov     dword ptr [GAM_pc_g_pvGliLoadResume], offset L_body
-        mov     dword ptr [GAM_pc_g_pvGliLoadExit], offset L_epi
+        mov     dword ptr [GAM_PC_g_pvGliLoadResume], offset L_body
+        mov     dword ptr [GAM_PC_g_pvGliLoadExit], offset L_epi
         mov     esp, ebp
         pop     ebp
         ret
@@ -696,9 +687,9 @@ L_gate:
         mov     byte ptr [g_cIsLevelOk], 0
 #ifndef RAYMAN2_NO_PROTECTION   /* room for a decrypted body */
 L_body:
-        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
-        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
-        GAM_pc_M_vNop8 GAM_pc_M_vNop8 GAM_pc_M_vNop8
+        GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8
+        GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8
+        GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8
         __asm _emit 0x90 __asm _emit 0x90
 L_epi:
 #endif /* RAYMAN2_NO_PROTECTION */
@@ -709,8 +700,8 @@ L_epi:
         test    eax, eax
         jne     L_ok
         push    0x40010
-        push    offset GAM_pc_c_szGliLoadErrTitle
-        push    offset GAM_pc_c_szGliLoadErrMsg
+        push    offset GAM_PC_c_szGliLoadErrTitle
+        push    offset GAM_PC_c_szGliLoadErrMsg
         call    Erm_fn_iMessageBox
         add     esp, 0xC
         call    GLI_FatalExitOrSleep
@@ -726,7 +717,7 @@ L_ok:
 #include "FIL/FIL_pc.h"
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
 
-void __cdecl GLI_pc_fn_vReadIniString(const char *szSection, const char *szKey,
+void __cdecl GLI_PC_fn_vReadIniString(const char *szSection, const char *szKey,
                                       unsigned long ulSize, char *szReturnBuf)
 {
     char acPath[260];
@@ -738,10 +729,10 @@ void __cdecl GLI_pc_fn_vReadIniString(const char *szSection, const char *szKey,
     strcpy(acPath, ".");
 #endif
     strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_pc_M_ulGetProfileString(szSection, szKey, szReturnBuf, szReturnBuf, ulSize, acPath);
+    FIL_PC_M_ulGetProfileString(szSection, szKey, szReturnBuf, szReturnBuf, ulSize, acPath);
 }
 
-void __cdecl GLI_pc_fn_vWriteIniString(const char *szSection, const char *szKey,
+void __cdecl GLI_PC_fn_vWriteIniString(const char *szSection, const char *szKey,
                                        const char *szValue)
 {
     char acPath[260];
@@ -753,7 +744,7 @@ void __cdecl GLI_pc_fn_vWriteIniString(const char *szSection, const char *szKey,
     strcpy(acPath, ".");
 #endif
     strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_pc_M_bWriteProfileString(szSection, szKey, szValue, acPath);
+    FIL_PC_M_bWriteProfileString(szSection, szKey, szValue, acPath);
 }
 #include "FIL/FIL_pc.h"
 #  define UBIINI_FILE        "\\Ubi.ini"        /* 0x0049f40c */
@@ -780,10 +771,10 @@ extern void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName);
 extern void __cdecl GLI_fnv_SetDriverName(const char *name);
 extern void __cdecl GLI_fnv_SetDeviceName(const char *name);
 extern void __cdecl GLI_fnv_SetModeByString(char *value);
-extern void __cdecl GLI_pc_fn_vParseTexturesMemIni(char *value);
+extern void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *value);
 void __cdecl FUN_00414e70(float xRate);
-extern long GAM_pc_g_lSoundOnHD;
-extern long GAM_pc_g_lComplete;
+extern long GAM_PC_g_lSoundOnHD;
+extern long GAM_PC_g_lComplete;
 
 /* 0x00405a30 */
 void FUN_00405a30(void)
@@ -804,20 +795,20 @@ void FUN_00405a30(void)
     strcat(szIniPath, UBIINI_FILE);                              /* 0x0049f40c */
 
     /* 0x4a6abc */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
     GLI_fnv_SetDllFileName(szValue);   /* 0x00421e60 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, 0xff, szIniPath);
     GLI_fnv_SetDllName(szValue);   /* 0x00421e80 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, 0xff, szIniPath);
     GLI_fnv_SetDriverName(szValue);     /* 0x00421eb0 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
     GLI_fnv_SetDeviceName(szValue);     /* 0x00421ee0 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
     GLI_fnv_SetModeByString(szValue);           /* 0x00421f10 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, 0xff, szIniPath);
-    GLI_pc_fn_vParseTexturesMemIni(szValue);    /* 0x00424ef0 */
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, 0xff, szIniPath);
+    GLI_PC_fn_vParseTexturesMemIni(szValue);    /* 0x00424ef0 */
 
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, 0x104, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, 0x104, szIniPath);
     if (_stricmp(szValue, UBIINI_V_NULL) == 0)                   /* 0x0049f450 */
         FUN_00414e70(0.0f);                  /* 0x00414e70 */
     bHasRate = 0;
@@ -837,10 +828,10 @@ void FUN_00405a30(void)
         FUN_00414e70(xRate);                 /* 0x00414e70 */
 
     /* 0x0049f430 */
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, 0x104, szIniPath);
-    sscanf(szValue, "%d", (int *)&GAM_pc_g_lSoundOnHD);
-    FIL_pc_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, 0x104, szIniPath);
-    sscanf(szValue, "%d", (int *)&GAM_pc_g_lComplete);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, 0x104, szIniPath);
+    sscanf(szValue, "%d", (int *)&GAM_PC_g_lSoundOnHD);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, 0x104, szIniPath);
+    sscanf(szValue, "%d", (int *)&GAM_PC_g_lComplete);
 }
 
 void fn_vSetEngineInPaused(void)
@@ -876,9 +867,9 @@ void fn_vFirstInitEngineClock(void)
 #include "GLI/GLI_globals.h"
 
 /* 0x00409c80 */
-void __cdecl FUN_00409c80(void)
+void __cdecl fn_vInitFrameLenght(void)
 {
-    long lTicks = GLI_pc_g_lTickBudget;   /* 0x004a7218 */
+    long lTicks = GLI_PC_g_lTickBudget;   /* 0x004a7218 */
     __int64 i64Ticks;
     __int64 i64Tps;
     volatile float fTicksAsFloat;
@@ -961,9 +952,9 @@ void fn_vActualizeEngineClock(void)
 
     GAM_g_stEngineStructure.stEngineTimer.ulTrameNumber++;
 
-    if (GAM_pc_g_ulActualizeClockHookGate != 0)
+    if (GAM_PC_g_ulActualizeClockHookGate != 0)
     {
-        (*GAM_pc_g_pfn_ActualizeClockHook)();
+        (*GAM_PC_g_pfn_ActualizeClockHook)();
     }
 
     TMR_fn_wReadTimer(GAM_g_sTimerHandle, &stCurrentTimerCount);
@@ -985,7 +976,7 @@ void fn_vActualizeEngineClock(void)
     if ((GAM_g_ulCurrentTimerCountLow == gs_ulStepTimerCountLow)
         && (GAM_g_ulCurrentTimerCountHigh == gs_ulStepTimerCountHigh))
     {
-        GAM_g_ulDeltaTimerCount = (unsigned long)GLI_pc_g_lTickBudget / GAM_g_ulTimerScale;
+        GAM_g_ulDeltaTimerCount = (unsigned long)GLI_PC_g_lTickBudget / GAM_g_ulTimerScale;
     }
     gs_ulStepTimerCountLow  = stCurrentTimerCount.m_ulLowPart;
     gs_ulStepTimerCountHigh = stCurrentTimerCount.m_ulHighPart;
@@ -1048,7 +1039,7 @@ void GAM_fn_vSampleFrameTime(void)
  */
 unsigned long GAM_fn_ulComputeStepsToDo(void)
 {
-    __int64        llBudget = (__int64)GLI_pc_g_lTickBudget;
+    __int64        llBudget = (__int64)GLI_PC_g_lTickBudget;
     __int64        llDelta;
     unsigned long  ulSteps;
 #ifdef RAYMAN2_REGRESS
@@ -1132,7 +1123,7 @@ void fn_vLoadEngineClock(void)
     TMR_fn_wStartTimer(GAM_g_sTimerHandle);
 }
 
-void GAM_pc_fn_vRewindEngineClock(void)
+void GAM_PC_fn_vRewindEngineClock(void)
 {
     unsigned long ulDelta;
     stTimerCount  stNow;

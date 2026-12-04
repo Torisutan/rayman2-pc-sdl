@@ -108,7 +108,7 @@ static const GLI_tdstLinkedDriver *gs_p_stLinkedDriver = NULL;
 #endif /* USE_GLI_DX6 */
 
 #ifdef LINUX
-/* The driver module's file name on this target: GLI_pc_g_szDllFileName's size, the suffix */
+/* The driver module's file name on this target: GLI_PC_g_szDllFileName's size, the suffix */
 #define GLI_C_lMaxModuleName    260
 #define GLI_C_szModuleSuffix    ".so"
 #endif /* LINUX */

@@ -11,14 +11,14 @@ typedef struct bit_file {
 } BIT_FILE;
 
 /* 0x004A6784 */
-extern unsigned char DAT_004a6784;
+extern unsigned char SAI_PC_g_ucCodecModuleId;
 
 /* 0x0048D2A0 */
-void FUN_0048d2a0(void);
+void SAI_PC_fn_vInitCodecErrMsg(void);
 
 /* 0x0048D2C0 */
-void FUN_0048d2c0(char *src, char *dst, char mode);
-unsigned char FUN_0048d370(char *src, char *dst, char mode);
+void SAI_PC_fn_vEncodeFile(char *src, char *dst, char mode);
+unsigned char SAI_PC_fn_bDecodeFile(char *src, char *dst, char mode);
 
 #define INDEX_BIT_COUNT      12
 #define LENGTH_BIT_COUNT     4
@@ -40,26 +40,26 @@ typedef struct SAI_tdstLZSSNode {
 extern unsigned char window[WINDOW_SIZE];          /* 0x004E9740 */
 extern SAI_tdstLZSSNode tree[WINDOW_SIZE + 1];     /* 0x004EA740 */
 
-extern unsigned char DAT_004a6798;
-extern char DAT_004b9c38;
-extern int  DAT_004b9c3c;
-extern int  DAT_004b9c40;
-extern char DAT_004f6760[256][8];
+extern unsigned char SAI_PC_g_ucScrambleKey;               /* 0x004A6798 */
+extern char SAI_PC_g_cEndOfStream;                         /* 0x004B9C38 */
+extern int  SAI_PC_g_lNbScrambledBytes;                    /* 0x004B9C3C */
+extern int  SAI_PC_g_lDataLength;                          /* 0x004B9C40 */
+extern char SAI_PC_g_a256_a8_cBlockDictionary[256][8];     /* 0x004F6760 */
 
-extern signed char DAT_004f6f68;
-unsigned char FUN_0048d420(unsigned char v);       /* 0x0048D420 */
-unsigned char FUN_0048d450(FILE *f);               /* 0x0048D450 */
-void FUN_0048d470(unsigned char b, FILE *f);       /* 0x0048D470 */
-unsigned long FUN_0048d4b0(FILE *f);               /* 0x0048D4B0 */
-void FUN_0048d4d0(unsigned long v, FILE *f);       /* 0x0048D4D0 */
-int  FUN_0048d500(FILE *f);                        /* 0x0048D500 */
-int  FUN_0048d530(int v, FILE *f);                 /* 0x0048D530 */
-int  FUN_0048d5a0(FILE *f);                        /* 0x0048D5A0 */
-int  FUN_0048d610(int c, FILE *f);                 /* 0x0048D610 */
-void FUN_0048d660(void);                           /* 0x0048D660 */
-extern char DAT_004f6f60[8];                       /* 0x004F6F60 */
-void FUN_0048d6b0(FILE *in, FILE *out);            /* 0x0048D6B0 */
-void FUN_0048d890(FILE *in, FILE *out);            /* 0x0048D890 */
+extern signed char SAI_PC_g_cChecksum;                     /* 0x004F6F68 */
+unsigned char SAI_PC_fn_ucReverseBits(unsigned char v);          /* 0x0048D420 */
+unsigned char SAI_PC_fn_ucReadScrambledByte(FILE *f);            /* 0x0048D450 */
+void SAI_PC_fn_vWriteScrambledByteAtStart(unsigned char b, FILE *f); /* 0x0048D470 */
+unsigned long SAI_PC_fn_ulReadScrambledLong(FILE *f);            /* 0x0048D4B0 */
+void SAI_PC_fn_vWriteScrambledLong(unsigned long v, FILE *f);    /* 0x0048D4D0 */
+int  SAI_PC_fn_lCountedGetc(FILE *f);                            /* 0x0048D500 */
+int  SAI_PC_fn_lScrambledPutc(int v, FILE *f);                   /* 0x0048D530 */
+int  SAI_PC_fn_lScrambledGetc(FILE *f);                          /* 0x0048D5A0 */
+int  SAI_PC_fn_lCountedPutc(int c, FILE *f);                     /* 0x0048D610 */
+void SAI_PC_fn_vResetBlockDictionary(void);                      /* 0x0048D660 */
+extern char SAI_PC_g_a8_cCurrentBlock[8];                        /* 0x004F6F60 */
+void SAI_PC_fn_vEncodeBlockDictionary(FILE *in, FILE *out);      /* 0x0048D6B0 */
+void SAI_PC_fn_vDecodeBlockDictionary(FILE *in, FILE *out);      /* 0x0048D890 */
 
 void InitTree(int r);                              /* 0x0048DE80 */
 void ContractNode(int old_node, int new_node);     /* 0x0048DEB0 */

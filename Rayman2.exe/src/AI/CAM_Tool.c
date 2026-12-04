@@ -28,41 +28,11 @@ void fn_vGetPersoSightAxisSystem(MS_tdxHandleToCineinfo _hCineinfo, MTH3D_tdstVe
 
 void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
 
-#define DNM_M_p_stCPDGetTarget(_p_stParsingDatas)			(&(_p_stParsingDatas)->stVector)
+#include "MEC/ParsData.h"
 
 typedef int CAM_tdxCtxKnob0, CAM_tdxCtxKnob1, CAM_tdxCtxKnob2;
 
 #include "GAM/Actions/SectInfo.h"
-
-#define M_GetCineinfo(_p_stSuperObject_, _Name_)\
-(\
-	(MS_tdxHandleToInternalCineinfo)\
-		(\
-			(\
-				M_GetMSHandle(_p_stSuperObject_,Cineinfo)\
-			)\
-			->h##_Name_\
-		)\
-)
-
-#define CAM_C_xAverageForComputeLinearSpeed	(CAM_g_stCameraConstants.xAverageForComputeLinearSpeed)
-#define CAM_C_xMinLinearSpeedTgtPerso		(CAM_g_stCameraConstants.xMinLinearSpeedTgtPerso)
-#define CAM_C_xCutAngleFactorPos			(CAM_g_stCameraConstants.xCutAngleFactorPos)
-#define CAM_C_xCutAngleFactorTgt			(CAM_g_stCameraConstants.xCutAngleFactorTgt)
-#define CAM_C_xMinAngularSpeedTgtPerso		(CAM_g_stCameraConstants.xMinAngularSpeedTgtPerso)
-
-#ifndef C_IAFlags_NoDynChangeTheta
-#define C_IAFlags_NoDynChangeTheta				0x0020
-#endif
-#ifndef C_IAFlags_PositionIsAlreadyComputed
-#define C_IAFlags_PositionIsAlreadyComputed		0x2000
-#endif
-#ifndef C_IAFlags_RefAxisIsAlreadyComputed
-#define C_IAFlags_RefAxisIsAlreadyComputed		0x4000
-#endif
-#ifndef C_VolIAFlags_InitJustCopiedInCurrent
-#define C_VolIAFlags_InitJustCopiedInCurrent	0x02
-#endif
 
 #include "MEC/macdpid.h"
 
@@ -71,15 +41,10 @@ typedef int CAM_tdxCtxKnob0, CAM_tdxCtxKnob1, CAM_tdxCtxKnob2;
 /* 0x00414420 */
 void CAM_fn_vAverageSpeed(MS_tdxHandleToCineinfo _hCineinfo, MTH_tdxReal xTimeWindow, MTH3D_tdstVector *p_result);
 
-#ifndef C_WOT_ulGround
-#define C_WOT_ulGround			0x00000001
-#endif
+#include "MEC/DNMSurSt.h"
 
 #include "GAM/PlayAnim.h"
-
-#ifndef C_IAFlags_RefAxisIsAlreadyComputed
-#define C_IAFlags_RefAxisIsAlreadyComputed      0x4000
-#endif
+#include "GAM/cineinfo.h"
 
 extern char cRefAxisIsAlreadyComputed;
 extern char cNoDynChangeTheta;
@@ -801,7 +766,7 @@ void CAM_fn_vForceBestPosition(HIE_tdstSuperObject *_hCamera)
 
     cRefAxisIsAlreadyComputed = stStruct.hCineinfoWork->uwIAFlags & C_IAFlags_RefAxisIsAlreadyComputed ? 1 : 0;
     cNoDynChangeTheta = stStruct.hCineinfoWork->uwIAFlags & C_IAFlags_NoDynChangeTheta ? 1 : 0;
-    (*(char *)AI_CAM_gp_cCanTestStatic) = 1;
+    AI_CAM_gs_cCanTestStatic = 1;
 
     CAM_fn_vComputeReferencePoint(&stStruct);
     CAM_fn_vComputeTarget(&stStruct);

@@ -20,6 +20,23 @@
 #define FILE_MODE_C_WIN95
 #endif
 
+typedef struct _SND_tdstInitStruct
+{
+#if defined(LINUX)
+        /* no Win32 instance or mutex on LINUX (module types of the USE_SDL branch below) */
+        void *hProcessInstance;
+        HWND hMainWindow;
+        void *hMutexDX;
+#elif !defined(GAMECONSOLE) && !defined(GENERIC)
+        HINSTANCE hProcessInstance;
+        HWND hMainWindow;
+        HANDLE hMutexDX;
+#else
+        int bidon;
+#endif
+
+} SND_tdstInitStruct;
+
 #if defined(LINUX)
 #define SND_CALL
 #elif !defined(GAMECONSOLE) || defined(WIN95) || defined(WIN32)

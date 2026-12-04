@@ -56,8 +56,6 @@ void __cdecl fn_vGetCenterOfBoundingVolume(HIE_tdstSuperObject *hPerso, MTH3D_td
     }
 }
 
-void WP_fnv_WayPoint_ComputeLocation( WP_tdhWayPoint _hWayPoint, MTH3D_tdstVector*_p_stVertex);
-
 /* 0x00482AD0 */
 MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperObjPerso, void *hWP)
 {

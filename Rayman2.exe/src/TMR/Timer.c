@@ -13,14 +13,16 @@ typedef void  (__cdecl *tFUN_0045E930)(short wType, void *out);
 #include "TMR/TMR_globals.h"
 #include "TMR/errTmr.h"
 
-void __cdecl fn_vAddTimerValues(unsigned int *p_uDst, unsigned int *p_uSrc)
+void __cdecl fn_vAddTimerValues(stTimerCount* stOp1, stTimerCount* stOp2)
 {
-    unsigned int uNewLo = p_uDst[0] + p_uSrc[0];
-    if (uNewLo < p_uDst[0]) {
-        p_uDst[1] += 1;
-    }
-    p_uDst[0] = uNewLo;
-    p_uDst[1] += p_uSrc[1];
+    unsigned long ulTmpValue;
+
+    ulTmpValue = stOp1->m_ulLowPart + stOp2->m_ulLowPart;
+    if ( ulTmpValue < stOp1->m_ulLowPart )
+        stOp1->m_ulHighPart++;
+    stOp1->m_ulLowPart = ulTmpValue;
+
+    stOp1->m_ulHighPart += stOp2->m_ulHighPart;
 }
 
 void __cdecl fn_vSubTimerValues(unsigned int *p_uDst, unsigned int *p_uSrc)
@@ -269,7 +271,7 @@ short __stdcall TMR_fn_wReadTimer( short wTimerHandle, stTimerCount *p_stTimerCo
 
     stValue.m_ulLowPart = a_stTimerTab[wTimerHandle].m_stTimerCount_TotalValue.m_ulLowPart;
     stValue.m_ulHighPart = a_stTimerTab[wTimerHandle].m_stTimerCount_TotalValue.m_ulHighPart;
-    fn_vAddTimerValues((unsigned int *)p_stTimerCount,(unsigned int *)&stValue);
+    fn_vAddTimerValues(p_stTimerCount,&stValue);
 
     return (0);
 }

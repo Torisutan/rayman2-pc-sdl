@@ -52,9 +52,6 @@ WP_tdHandleOfListOfArc __cdecl WPARCLST_fn_hInit(void)
 }
 
 
-#define AI_C_ActionFree 2
-
-
 
 
 

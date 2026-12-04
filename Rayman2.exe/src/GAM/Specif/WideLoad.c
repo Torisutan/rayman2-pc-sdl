@@ -31,8 +31,8 @@
 #include "GAM/Specif/WideLoad.h"
 
 /* the engine's fix objects: the persos the fix keeps from level to level (GAM/Initeng.c) */
-extern unsigned long GAM_pc_g_ulNbFixObject;
-extern unsigned long GAM_pc_g_a_ulFixObject[21];
+extern unsigned long GAM_PC_g_ulNbFixObject;
+extern unsigned long GAM_PC_g_a_ulFixObject[21];
 
 /* retail sizes of what the engine reads from the .gpt streams */
 #define C_ulSizeofFixBlock          0xAC    /* GAM/Initeng.c: aucFixBlock5002C0 */
@@ -48,7 +48,7 @@ extern unsigned long GAM_pc_g_a_ulFixObject[21];
 #define C_ulObjectTypeAnchorLast    0x04
 #define C_ulSizeofEngineStructure   0xC30   /* GAM_tdstEngineStructure */
 #define C_ulNbMatrixStack           50
-#define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... GAM_pc_g_p_ul4b72f0 */
+#define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... GAM_PC_g_p_ul4b72f0 */
 #define C_ulNbTextGeoObjects        10
 /* tdstStackInfos (ulPosAlloc, ulStackPos, ulMaxPos, ulResetPos), eStackNbMax of them */
 #define C_ulNbStacks                12
@@ -87,7 +87,7 @@ typedef struct tdstFixPatch_
     SNA_tdxWideAddress xFather;
 } tdstFixPatch;
 
-#define C_ulMaxFixObjects           21      /* GAM_pc_g_a_ulFixObject */
+#define C_ulMaxFixObjects           21      /* GAM_PC_g_a_ulFixObject */
 #define C_ulMiscFlagFirstLevel      0xF7    /* the engine clears bit 3 at the first level */
 #define C_lMaxDifferences           32
 
@@ -210,7 +210,7 @@ static void fn_vRoot(GAM_tdeWideRoot eKind, unsigned long ulIndex, SNA_tdxWideAd
     gs_ulNbRoots++;
 }
 
-/* SNA_pc_ulReadAndRelocateLong: a root when the stream's table names it a pointer */
+/* SNA_PC_ulReadAndRelocateLong: a root when the stream's table names it a pointer */
 static unsigned long fn_ulLong(GAM_tdeWideRoot eKind, unsigned long ulIndex)
 {
     unsigned char bPointer;
@@ -221,7 +221,7 @@ static unsigned long fn_ulLong(GAM_tdeWideRoot eKind, unsigned long ulIndex)
     return ulValue;
 }
 
-/* SNA_pc_vReadAndRelocateBlock: each dword a long; the bytes kept in a buffer when wanted */
+/* SNA_PC_vReadAndRelocateBlock: each dword a long; the bytes kept in a buffer when wanted */
 static void fn_vBlock(GAM_tdeWideRoot eKind, unsigned long ulIndexBase, unsigned long ulBytes,
                       unsigned long *d_ulKeep)
 {
@@ -347,7 +347,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
         /* The engine tests the perso's super-object before it sets this level's. On x86 the
            engine has read the stream already: it set a super-object only where there was one,
            so the test gives the same answer after. */
-        p_stFixObject = ulObject < GAM_pc_g_ulNbFixObject ? (tdstEngineObject *)GAM_pc_g_a_ulFixObject[ulObject] : NULL;
+        p_stFixObject = ulObject < GAM_PC_g_ulNbFixObject ? (tdstEngineObject *)GAM_PC_g_a_ulFixObject[ulObject] : NULL;
         if (p_stFixObject == NULL || fn_h_StandardGameGetSuperObject(p_stFixObject->h_StandardGame) == NULL)
             continue;
         xEntry = (SNA_tdxWideAddress)fn_ulLong(eWideRootFixObjectSuperObject, ulObject);

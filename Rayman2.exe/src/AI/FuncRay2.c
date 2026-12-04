@@ -40,37 +40,24 @@ extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, 
 #define AI_M_pfn_M_AIFatalError_fr2(uwError) \
     fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
 
-#define AI_M_pfn_MSWay_lGetNumberWP    ((long (__cdecl *)(void *))MSWay_fn_lGetNumberWayPointInPath)
-#define AI_M_pfn_MSWay_lGetCurrentIdx  ((long (__cdecl *)(void *))MSWay_fn_lGetCurrentIndexInPath)
-
-#define AI_M_pfn_MSWay_hGetWP          ((void *(__cdecl *)(void *, long))&MSWay_fn_hGetWayPointOfPath)
+#define AI_M_pfn_MSWay_lGetNumberWP    MSWay_fn_lGetNumberWayPointInPath
+#define AI_M_pfn_MSWay_lGetCurrentIdx  MSWay_fn_lGetCurrentIndexInPath
 extern float __cdecl WP_fnx_WayPoint_GetRadius(void *_hWayPoint);
 /* 0x00487830 */
 extern void __cdecl WP_fnv_WayPoint_GetVertex(void *_hWayPoint, void *_pstVector);
-#define AI_M_pfn_WP_vGetVertex_rail    ((void (__cdecl *)(void *, float *))&WP_fnv_WayPoint_GetVertex)
+#define AI_M_pfn_WP_vGetVertex_rail    WP_fnv_WayPoint_GetVertex
 
-#define AI_M_pfn_fn_ulGetCapabilities ((unsigned long (__cdecl *)(void *))fn_ulGetCapabilities)
+#define AI_M_pfn_fn_ulGetCapabilities fn_ulGetCapabilities
 
-static __inline unsigned long HIE_fn_ulGetSuperObjectType(struct HIE_tdstSuperObject *_hSprObj);
+static __inline unsigned long HIE_fn_ulGetSuperObjectType(struct HIE_tdstSuperObject_ *_hSprObj);
 
 #define AI_M_pfn_PLA_fn_uwGetNbFrameInCurrAnim PLA_fn_uwGetNbFrameInCurrAnim
 
 #define AI_FR2_xNormOne     (1.0f)
 #define AI_FR2_xNormEpsilon (1.0e-9f)
 
-/* 0x0047F800 */
-extern long __cdecl WPG_fn_lGetLinkCapabilities(int *hGraph, int hSrcWayPoint, int hDstWayPoint, int *p_ulCapability);
-#define AI_M_pfn_WPG_fn_lGetLinkCapabilities \
-    ((long (__cdecl *)(void *, unsigned long, unsigned long, unsigned long *))&WPG_fn_lGetLinkCapabilities)
-/* 0x0047F7A0 */
-extern long __cdecl WPG_fn_lChangeLinkCapabilities(int *hGraph, int hSrcWayPoint, int hDstWayPoint, unsigned int ulCaps, int lValue);
-extern long __cdecl WPG_fn_lGetLinkWeight(int *hGraph, int hSrcWayPoint, int hDstWayPoint, int *p_lWeight);
-extern long __cdecl WPG_fn_lChangeLinkWeight(int *hGraph, int hSrcWayPoint, int hDstWayPoint, int lWeight);
-#define AI_M_pfn_WPG_fn_lChangeLinkCapabilities WPG_fn_lChangeLinkCapabilities
-#define AI_M_pfn_WPG_fn_lGetLinkWeight          WPG_fn_lGetLinkWeight
-#define AI_M_pfn_WPG_fn_lChangeLinkWeight       WPG_fn_lChangeLinkWeight
-
 #include "AI/GSParam.h"
+#include "AI/StrIntel.h"
 
 struct WP_tdstGraph_;
 struct WP_tdstWayPoint_;
@@ -98,30 +85,28 @@ long WPG_fn_lNumberOfWaypointOfGraph (WP_tdHandleOfGraph hGraph) {
 	return (LST2_M_DynamicGetNumberOfElements(&hGraph->m_hListOfNode)) ;
 }
 
-#define AI_M_pfn_MSWay_lGetCurrentIndexInPath  ((long (__cdecl *)(void *))MSWay_fn_lGetCurrentIndexInPath)
-#define AI_M_pfn_MSWay_lSetCurrentIndexInPath  ((long (__cdecl *)(void *, long))MSWay_fn_lSetCurrentIndexInPath)
-#define AI_M_pfn_MSWay_lGetFirstIndexInPath    ((long (__cdecl *)(void *))MSWay_fn_lGetFirstIndexInPath)
-#define AI_M_pfn_MSWay_lGetLastIndexInPath     ((long (__cdecl *)(void *))MSWay_fn_lGetLastIndexInPath)
-#define AI_M_pfn_MSWay_lIncrementCurrentIndexInPath ((long (__cdecl *)(void *, long))MSWay_fn_lIncrementCurrentIndexInPath)
+#define AI_M_pfn_MSWay_lGetCurrentIndexInPath  MSWay_fn_lGetCurrentIndexInPath
+#define AI_M_pfn_MSWay_lSetCurrentIndexInPath  MSWay_fn_lSetCurrentIndexInPath
+#define AI_M_pfn_MSWay_lGetFirstIndexInPath    MSWay_fn_lGetFirstIndexInPath
+#define AI_M_pfn_MSWay_lGetLastIndexInPath     MSWay_fn_lGetLastIndexInPath
+#define AI_M_pfn_MSWay_lIncrementCurrentIndexInPath MSWay_fn_lIncrementCurrentIndexInPath
 
-#define AI_M_pfn_MSWay_hGetWayPointOfPath      ((unsigned long (__cdecl *)(void *, long))&MSWay_fn_hGetWayPointOfPath)
+#define AI_M_pfn_MSWay_hGetWayPointOfPath      MSWay_fn_hGetWayPointOfPath
 
-#define AI_M_pfn_MSWay_ulGetCapsForNextWayPointOfPath ((unsigned long (__cdecl *)(void *, long))&MSWay_fn_ulGetCapsForNextWayPointOfPath)
+#define AI_M_pfn_MSWay_ulGetCapsForNextWayPointOfPath MSWay_fn_ulGetCapsForNextWayPointOfPath
 
-#define AI_M_pfn_MSWay_lChangeCapsForNextWayPointOfPath ((long (__cdecl *)(void *, long, unsigned long, long))&MSWay_fn_lChangeCapsForNextWayPointOfPath)
+#define AI_M_pfn_MSWay_lChangeCapsForNextWayPointOfPath MSWay_fn_lChangeCapsForNextWayPointOfPath
 
-#define AI_M_pfn_MSWay_lGetWeightForNextWayPointOfPath ((long (__cdecl *)(void *, long))&MSWay_fn_lGetWeightForNextWayPointOfPath)
+#define AI_M_pfn_MSWay_lGetWeightForNextWayPointOfPath MSWay_fn_lGetWeightForNextWayPointOfPath
 
-#define AI_M_pfn_MSWay_lChangeWeightForNextWayPointOfPath ((long (__cdecl *)(void *, long, long))&MSWay_fn_lChangeWeightForNextWayPointOfPath)
+#define AI_M_pfn_MSWay_lChangeWeightForNextWayPointOfPath MSWay_fn_lChangeWeightForNextWayPointOfPath
 
-#define AI_M_pfn_MSWay_lLookForWPInMSWay       ((long (__cdecl *)(void *, unsigned long))&MSWay_fn_lLookForWPInMSWay)
+#define AI_M_pfn_MSWay_lLookForWPInMSWay       MSWay_fn_lLookForWPInMSWay
 
 /* 0x00480050 */
 WP_tdhWayPoint __cdecl WPG_fn_hGetWaypointOfGraph(WP_tdHandleOfGraph hGraph, int iIndex, long *_plTypeOfWP);
 /* 0x00487860 */
 extern void __cdecl WP_fnv_WayPoint_ComputeLocation(WP_tdhWayPoint _hWayPoint, MTH3D_tdstVector *_p_stVertex);
-#define AI_M_pfn_WP_fnv_WayPoint_ComputeLocation \
-    ((void (__cdecl *)(void *, float *))WP_fnv_WayPoint_ComputeLocation)
 
 #define AI_M_pfn_HIE_bDetectIntersectSegmentWithSuperObject(a, b, c) \
     HIE_bDetectIntersectSegmentWithSuperObject((MTH3D_tdstVector *)(a), (MTH3D_tdstVector *)(b), (HIE_tdstSuperObject *)(c))
@@ -145,27 +130,24 @@ extern void __cdecl GEO_vGetMinMaxPointOfIndexedAlignedBox(ACP_tdxHandleOfObject
                                                            ACP_tdxIndex *p_xMinPoint,
                                                            ACP_tdxIndex *p_xMaxPoint);
 
-#define C_ucTypeZdd (unsigned char)0
-#define C_ucTypeZdm (unsigned char)1
-#define C_ucTypeZde (unsigned char)2
-#define C_ucTypeZdr (unsigned char)3
+#include "GAM/ZdxStuff.h"
 
 #include "HIE/HieSpObj.h"
 
 #include "POS/PosProto.h"
+#include "PO/POProto.h"
 
-extern void *PO_fn_hGetCollideSet(void *_hPhysicalObject);
-extern void *PCS_fn_hGetZddGeoObjOfPhysicalCollSet(void *_hPhyCollSet);
-extern void *PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(void *_hPhyCollSet);
-extern void *PCS_fn_hGetZdrGeoObjOfPhysicalCollSet(void *_hPhyCollSet);
+extern void *PCS_fn_hGetZddGeoObjOfPhysicalCollSet(struct tdstPhysicalCollSet_ *_hPhyCollSet);
+extern void *PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(struct tdstPhysicalCollSet_ *_hPhyCollSet);
+extern void *PCS_fn_hGetZdrGeoObjOfPhysicalCollSet(struct tdstPhysicalCollSet_ *_hPhyCollSet);
 extern GMT_tdxHandleToGameMaterial fn_hIsTypeExistsInGeoObj(ACP_tdxHandleOfObject _hGeoObj, GMT_tdxMask _wMaterialMask);
 extern ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter, unsigned char _ucZoneType, unsigned char _ucZoneNumber);
 
-extern void *PCS_fn_hGetZdmGeoObjOfPhysicalCollSet(void *_hPhyCollSet);
+extern void *PCS_fn_hGetZdmGeoObjOfPhysicalCollSet(struct tdstPhysicalCollSet_ *_hPhyCollSet);
 
 #define AI_M_pfn_GAM_hGetSuperObjectFromStdGame_fr2 fn_h_StandardGameGetSuperObject
 
-#define AI_M_pfn_POS_vMulMatrixVertex   ((void (__cdecl *)(float *, void *, float *))POS_fn_vMulMatrixVertex)
+#define AI_M_pfn_POS_vMulMatrixVertex   POS_fn_vMulMatrixVertex
 
 #define AI_FR2_xDegToRad     (0.017453292f)   /* 0x49cccc */
 #define AI_FR2_xHalf         (0.5f)           /* 0x49cc9c */
@@ -183,35 +165,6 @@ extern void *PCS_fn_hGetZdmGeoObjOfPhysicalCollSet(void *_hPhyCollSet);
     float _cz = (a)[0] * (b)[1] - (a)[1] * (b)[0];   \
     (r)[0] = _cx; (r)[1] = _cy; (r)[2] = _cz;        \
 } while (0)
-
-#define SECT_M_ForEachGraphicNodeInGraphicInteractionList(_hSector,_hGraList,_i) \
-for \
-( \
-	_i=SECT_fn_iGetNumberOfNodesInGraphicInteractionList(_hSector), \
-	(_hGraList)=SECT_fn_hGetFirstGraphicNodeInGraphicList(_hSector); \
-	_i>0;  \
-	_i--,(_hGraList)=SECT_fn_hGetNextGraphicNodeInGraphicList(_hGraList) \
-)
-
-static __inline int SECT_fn_iGetNumberOfNodesInGraphicInteractionList(HIE_tdstSuperObject *hSector)
-{
-	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInGraphicInteraction);
-}
-
-static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetFirstGraphicNodeInGraphicList(HIE_tdstSuperObject *_hSector)
-{
-  return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInGraphicInteraction));
-}
-
-static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetNextGraphicNodeInGraphicList(SECT_tdxHandleOfElementLstGraphicInteraction _GraphicNode)
-{
-  return(LST2_M_StaticGetNextElement( _GraphicNode));
-}
-
-static __inline HIE_tdstSuperObject *SECT_GetSectorInGraphicList(SECT_tdxHandleOfElementLstGraphicInteraction hGraphicList)
-{
-  return(hGraphicList->hPointerOfSectorSO);
-}
 
 extern unsigned char TFMT_g_stInfoTextAffiche_storage[];   /* 0x004FFDC0 */
 
@@ -259,13 +212,9 @@ extern void *__cdecl fn_p_stDynamGetDynamics(void *h_Dynam);
 /* 0x0040bc80 */
 extern unsigned char __cdecl fn_ucIsAnAlwaysModel(void *p_stEngineObject);
 #define AI_M_pfn_fn_ucIsAnAlwaysModel              fn_ucIsAnAlwaysModel
-
-#define M_ObjectGetPersonalType(p_stObject) ((p_stObject)->h_StandardGame->otObjectPersonalType)
-
-#define M_ObjectGetModelType(p_stObject) ((p_stObject)->h_StandardGame->otObjectModelType)
+#include "GAM/Macros.h"
 /* 0x40bcc0 */
 extern void *__cdecl fn_p_stAllocateAlways(int otObjectModelType, void *p_stFather, void *_hGenerator, unsigned short uwAction, void *p_stMatrix);
-#define AI_M_pfn_fn_p_stAllocateAlways             ((void *(__cdecl *)(int, void *, void *, int, void *))&fn_p_stAllocateAlways)
 /* 0x00409A50 */
 extern unsigned char __cdecl TFMT_ucSetNumber4CurrentTextAffiche(void);
 #define AI_M_pfn_TFMT_ucSetNumber4CurrentTextAffiche TFMT_ucSetNumber4CurrentTextAffiche
@@ -276,10 +225,10 @@ unsigned long TFMT_wPositionModulesAccordingToText2(void *p_stStatus, void *hSup
 #define AI_M_pfn_TFMT_wPositionModulesAccordingToText2 TFMT_wPositionModulesAccordingToText2
 /* 0x00408F20 */
 extern void __cdecl TEXT_vComputeLengthOgString(char *p_szString, void *p_stStatus);
-#define AI_M_pfn_TEXT_vComputeLengthOgString       ((void (__cdecl *)(char *, void *))TEXT_vComputeLengthOgString)
+#define AI_M_pfn_TEXT_vComputeLengthOgString       TEXT_vComputeLengthOgString
 /* 0x432da0 */
 extern void __cdecl MEC_vInitTranslation(void *p_stDynamic, void *hSupObj, void *p_stVector);
-#define AI_M_pfn_MEC_vInitTranslation              ((void (__cdecl *)(void *, void *, float *))&MEC_vInitTranslation)
+#define AI_M_pfn_MEC_vInitTranslation              MEC_vInitTranslation
 #define AI_M_pfn_PLA_fn_vRefreshGlobalMatrixUnderCharacter PLA_fn_vRefreshGlobalMatrixUnderCharacter
 
 #define AI_M_pfn_HIE_fn_SO_vSetSuperimposedFlag    HIE_fn_SO_vSetSuperimposedFlag
@@ -447,7 +396,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                 POS_fn_vSetIdentityMatrix(&stMatrix);
                 POS_fn_vSetTranslationVector(&stMatrix, &stVertex);
 
-                p_SuperObjPersoGenerated = (HIE_tdstSuperObject *)AI_M_pfn_fn_p_stAllocateAlways(otObjectModelType, gp_stDynamicWorld, p_SuperObjPerso, 0, &stMatrix);
+                p_SuperObjPersoGenerated = (HIE_tdstSuperObject *)fn_p_stAllocateAlways(otObjectModelType, gp_stDynamicWorld, p_SuperObjPerso, 0, &stMatrix);
 
                 if ( p_SuperObjPersoGenerated != NULL )
                 {
@@ -612,7 +561,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
 AI_tdstNodeInterpret *__cdecl fn_p_stCode4PointsDair(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long        eFuncId = M_eFuncIdInterpret(p_stTree-1);
     float                xValue = MTH_C_ZERO;
     float                xNumberOfAirPoints;
     float                xSign = MTH_C_ONE;
@@ -681,7 +630,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4PointsDair(
 AI_tdstNodeInterpret *__cdecl fn_p_stCode4PointsDeMagie(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long        eFuncId = M_eFuncIdInterpret(p_stTree-1);
     long                 lValue = 0;
     long                 lNumberOfMagicPoints;
     AI_tdstGetSetParam   stParam;
@@ -1065,7 +1014,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
     MTH3D_tdstVector     *p_stTmpVector1, *p_stTmpVector2;
     unsigned long         xMask = 0;
     float                 xCosXoY = 0.8944f, xSinYoZ = 0.4473f;
-    unsigned long         eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    unsigned long         eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     int                   i;
     HIE_tdstSuperObject  *hNewSuperObjPerso;
 
@@ -1190,19 +1139,19 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
 AI_tdstNodeInterpret *__cdecl fn_p_stGraphFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long                  eFuncId = *(long *)((char *)p_stTree - 8);
-    void                 *hGraph;
-    unsigned long         hWayPoint1, hWayPoint2;
+    long                  eFuncId = M_eFuncIdInterpret(p_stTree-1);
+    WP_tdHandleOfGraph    hGraph;
     long                  lValue;
     long                  lWeight;
     unsigned long         ulNewCaps;
+    WP_tdhWayPoint        hWayPoint1, hWayPoint2;
 
     p_stTree   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    hGraph     = p_stValue->uParam.p_stEngObjValue;
+    hGraph     = M_GetSetParam_GraphValue(p_stValue);
     p_stTree   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    hWayPoint1 = p_stValue->uParam.ulValue;
+    hWayPoint1 = M_GetSetParam_WayPointValue(p_stValue);
     p_stTree   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    hWayPoint2 = p_stValue->uParam.ulValue;
+    hWayPoint2 = M_GetSetParam_WayPointValue(p_stValue);
 
     if (hGraph == NULL)
     {
@@ -1220,7 +1169,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGraphFunction(
     switch (eFuncId)
     {
     case 0x8C:
-        if (AI_M_pfn_WPG_fn_lGetLinkCapabilities(hGraph, hWayPoint1, hWayPoint2, &ulNewCaps) == -1)
+        if (WPG_fn_lGetLinkCapabilities(hGraph, hWayPoint1, hWayPoint2, &ulNewCaps) == -1)
         {
             M_Full_GetSetParam_Caps(p_stValue, (unsigned long)0);
         }
@@ -1232,15 +1181,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGraphFunction(
 
     case 0x8D:
         p_stTree  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        ulNewCaps = p_stValue->uParam.ulValue;
+        ulNewCaps = M_GetSetParam_CapsValue(p_stValue);
         p_stTree  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        lValue    = p_stValue->uParam.lValue;
-        lValue    = AI_M_pfn_WPG_fn_lChangeLinkCapabilities(hGraph, hWayPoint1, hWayPoint2, ulNewCaps, lValue);
+        lValue    = M_GetSetParam_lValue(p_stValue);
+        lValue    = WPG_fn_lChangeLinkCapabilities(hGraph, hWayPoint1, hWayPoint2, ulNewCaps, lValue);
         M_Full_GetSetParam_Integer(p_stValue, lValue);
         return(p_stTree);
 
     case 0x8E:
-        if (AI_M_pfn_WPG_fn_lGetLinkWeight(hGraph, hWayPoint1, hWayPoint2, &lWeight) == -1)
+        if (WPG_fn_lGetLinkWeight(hGraph, hWayPoint1, hWayPoint2, &lWeight) == -1)
         {
             M_Full_GetSetParam_Integer(p_stValue, -1);
         }
@@ -1252,8 +1201,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGraphFunction(
 
     case 0x8F:
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        lWeight  = p_stValue->uParam.lValue;
-        lValue   = AI_M_pfn_WPG_fn_lChangeLinkWeight(hGraph, hWayPoint1, hWayPoint2, lWeight);
+        lWeight  = M_GetSetParam_lValue(p_stValue);
+        lValue   = WPG_fn_lChangeLinkWeight(hGraph, hWayPoint1, hWayPoint2, lWeight);
         M_Full_GetSetParam_Integer(p_stValue, lValue);
         return(p_stTree);
 
@@ -1282,7 +1231,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGraphToWayFunction(
     HIE_tdstSuperObject      *hNewSuperObjPerso;
     int                       i;
 
-    eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     fn_vGetUltraOperatorPerso(
         AI_M_pfn_fn_ucGetFunctionUltraOperator2(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
     h_MSWay = M_GetMSHandle(hNewSuperObjPerso, MSWay);
@@ -1397,7 +1346,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGraphToWayFunction(
 AI_tdstNodeInterpret *__cdecl fn_p_stWayFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long                  eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    long                  eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     HIE_tdstSuperObject  *hNewSuperObjPerso;
     void                 *h_MSWay;
     long                  lValue, lIndex, lWeight;
@@ -1471,7 +1420,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stWayFunction(
 
     case 0x84:
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        p_stValue->uParam.ulValue = AI_M_pfn_MSWay_hGetWayPointOfPath(h_MSWay, p_stValue->uParam.lValue);
+        p_stValue->uParam.ulValue = (unsigned long)AI_M_pfn_MSWay_hGetWayPointOfPath(h_MSWay, p_stValue->uParam.lValue);
         p_stValue->eType          = 0x0a;
         return p_stTree;
 
@@ -1513,14 +1462,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stWayFunction(
 
     case 0x89:
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        lValue   = AI_M_pfn_MSWay_lLookForWPInMSWay(h_MSWay, p_stValue->uParam.ulValue);
+        lValue   = AI_M_pfn_MSWay_lLookForWPInMSWay(h_MSWay, (void *)p_stValue->uParam.ulValue);
         p_stValue->uParam.lValue = lValue;
         p_stValue->eType         = 6;
         return p_stTree;
 
     case 0x8A:
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        lIndex   = AI_M_pfn_MSWay_lLookForWPInMSWay(h_MSWay, p_stValue->uParam.ulValue);
+        lIndex   = AI_M_pfn_MSWay_lLookForWPInMSWay(h_MSWay, (void *)p_stValue->uParam.ulValue);
         if (lIndex != -1)
             lValue = AI_M_pfn_MSWay_lSetCurrentIndexInPath(h_MSWay, lIndex);
         else
@@ -1540,7 +1489,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stWayFunction(
 /* 0x00477630 */
 AI_tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-	long                       eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+	long                       eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	long                       lValue, lIndex, lNbWPInGraph, lTypeOfWPToTest = 0, lTypeOfWP;
 	WP_tdHandleOfGraph         hGraph;
 	WP_tdhWayPoint		         hBestWP = (WP_tdhWayPoint)NULL;
@@ -1739,7 +1688,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdstSuperObject *p_Supe
 AI_tdstNodeInterpret *__cdecl fn_p_stTravelOnAGraph(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long                       eFuncId = *(long *)((char *)p_stTree - 8);
+    long                       eFuncId = M_eFuncIdInterpret(p_stTree-1);
     long                       lIndex, lTypeOfWP;
     unsigned long              ulCapaToTest;
     WP_tdHandleOfGraph         hGraph;
@@ -1914,7 +1863,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscFuncOnTypeOfWP(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetSituationOnRail(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long         eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long         eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hNewPerso;
     AI_tdstGetSetParam   stParam;
     float                xDist;
@@ -1990,7 +1939,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetSituationOnRail(
 AI_tdstNodeInterpret *__cdecl fn_p_stPersoCapabilityFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    unsigned long        eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     HIE_tdstSuperObject *hNewSuperObjPerso;
     void                *hEngineObj;
 
@@ -2007,19 +1956,30 @@ AI_tdstNodeInterpret *__cdecl fn_p_stPersoCapabilityFunction(
 AI_tdstNodeInterpret *__cdecl fn_p_stCapabilityFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    AI_tdstNodeInterpret *p_stNext     = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    unsigned char         ucBitNumber  = p_stValue->uParam.ucValue;
+    unsigned char ucBitNumber;
+    unsigned long ubf32Capabilities;
 
-    p_stValue->uParam.lValue = (long)(1 << ucBitNumber);
-    p_stValue->eType         = 0x2b;
-    return p_stNext;
+    ubf32Capabilities = 0;
+
+    M_EvalNextParameter( p_stValue );
+    ucBitNumber = (unsigned char) M_GetSetParam_lValue(p_stValue);
+    if (ucBitNumber >= 32)
+    {
+        ubf32Capabilities = 0;
+    }
+
+    ubf32Capabilities = 1<<ucBitNumber;
+
+    M_Full_GetSetParam_Caps(p_stValue, ubf32Capabilities);
+
+    return(p_stTree);
 }
 
 /* 0x00477F10 */
 AI_tdstNodeInterpret *__cdecl fn_p_stGetScrollSpeed(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long               eFuncId = *(long *)((char *)p_stTree - 8);
+    long               eFuncId = M_eFuncIdInterpret(p_stTree-1);
     AI_tdstGetSetParam stParam;
 
     if (eFuncId == 0x93)
@@ -2044,7 +2004,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetScrollSpeed(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetNbFrame(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long        eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
@@ -2063,7 +2023,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNbFrame(
 /* 0x00478000 */
 AI_tdstNodeInterpret *__cdecl fn_p_stVectorOperations(HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-	long eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+	long eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	MTH3D_tdstVector *p_stV = &M_GetSetParam_stVertexValue(p_stValue);
 
 	M_EvalNextParameter(p_stValue);
@@ -2110,7 +2070,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorOperations(HIE_tdstSuperObject *p_Sup
 AI_tdstNodeInterpret *__cdecl fn_p_stGetSPOCoordinates(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long                  eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    long                  eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     AI_tdstGetSetParam    stParam;
     HIE_tdstSuperObject  *hSpo;
 
@@ -2139,25 +2099,24 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetSPOCoordinates(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetNbActivePerso(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    long eFuncId = M_eFuncIdInterpret(p_stTree - 1);
 
     if (eFuncId == 0x6f)
     {
-        p_stValue->uParam.lValue = GAM_fn_lGetNbPersoActive();
-        p_stValue->eType         = 6;
-        return p_stTree;
+        M_Full_GetSetParam_Integer(p_stValue, GAM_fn_lGetNbPersoActive());
+        return (p_stTree);
     }
-    AI_M_pfn_M_AIFatalError_fr2(0x27);
-    return p_stTree;
+    M_AIFatalError(E_uwAIFatalNotValidFunction);
+    return(p_stTree);
 }
 
 /* 0x00478260 */
 AI_tdstNodeInterpret *__cdecl fn_p_stTractionFactorFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    unsigned long        eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     HIE_tdstSuperObject *hNewSuperObjPerso;
-    void                *hEngineObj;
+    struct tdstEngineObject_ *hEngineObj;
     unsigned char        ucTractionFactor = 0;
 
     fn_vGetUltraOperatorPerso(
@@ -2168,7 +2127,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stTractionFactorFunction(
     if (eFuncId == 0x99)
 
         ucTractionFactor =
-            ((struct tdstStandardGame_ *)((struct tdstEngineObject_ *)hEngineObj)->h_StandardGame)->ucTractionFactor;
+            hEngineObj->h_StandardGame->ucTractionFactor;
 
     p_stValue->uParam.ucValue = ucTractionFactor;
     p_stValue->eType          = 3;
@@ -2179,15 +2138,16 @@ AI_tdstNodeInterpret *__cdecl fn_p_stTractionFactorFunction(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetZDxCenter(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long                  eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    long                  eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     AI_tdstNodeInterpret *p_stNode;
-    void                 *hCharacter, *engineObj;
+    void                 *hCharacter;
+    struct tdstEngineObject_ *engineObj;
     GMT_tdxMask           xMask;
     unsigned char         ucZoneType;
 
     p_stNode   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
     engineObj  = p_stValue->uParam.p_stEngObjValue;
-    hCharacter = AI_M_pfn_GAM_hGetSuperObjectFromStdGame_fr2(((struct tdstEngineObject_ *)engineObj)->h_StandardGame);
+    hCharacter = AI_M_pfn_GAM_hGetSuperObjectFromStdGame_fr2(engineObj->h_StandardGame);
 
     p_stNode = fn_p_stEvalTree(p_SuperObjPerso, p_stNode, p_stValue);
     xMask    = (unsigned short)p_stValue->uParam.ulValue;
@@ -2256,34 +2216,30 @@ HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetNearestActorInCurrentSector(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long         eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    long                  eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     HIE_tdstSuperObject  *hNewSuperObjPerso;
     AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext;
     unsigned long         ulCustomBitValue;
-    void                 *hSector;
-    int                  *hCloserSO;
-    int                  *hVal;
+    HIE_tdstSuperObject  *hCurrentSectorPerso;
+    HIE_tdstSuperObject  *hCloserSO = NULL;
 
     fn_vGetUltraOperatorPerso(
         AI_M_pfn_fn_ucGetFunctionUltraOperator2(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    ulCustomBitValue = (stParam.eType == 8) ? (unsigned long)(long)stParam.uParam.xValue
-                                            : (unsigned long)stParam.uParam.lValue;
+    M_EvalNextParameter( &stParam );
 
-    hSector  = fn_h_SectInfoGetCurrentSector(M_GetMSHandle(hNewSuperObjPerso,SectInfo));
-    hCloserSO = (int *)fn_hGetNearestActorInSectorWithAnyCustombit(hNewSuperObjPerso, hSector, ulCustomBitValue);
+    ulCustomBitValue = M_ReturnParam_lValue(&stParam);
 
-    hVal = hCloserSO;
-    if (hVal != (int *)0)
-    {
-        if (*hVal != 2) hVal = (int *)0;
-        else hVal = (int *)hVal[1];
-    }
-    p_stValue->uParam.lValue = (long)hVal;
-    p_stValue->eType = 0x0b;
-    return p_stNext;
+    hCurrentSectorPerso = fn_h_SectInfoGetCurrentSector( M_GetMSHandle( hNewSuperObjPerso, SectInfo ) );
+
+    hCloserSO = fn_hGetNearestActorInSectorWithAnyCustombit(
+                hNewSuperObjPerso,
+                hCurrentSectorPerso,
+                ulCustomBitValue
+                );
+
+    M_Full_GetSetParam_Perso(p_stValue, hCloserSO);
+    return(p_stTree);
 }
 
 /* 0x004784F0 */

@@ -10,7 +10,7 @@
 #define GEO_C_CanUseDynamic    1
 #define GEO_C_UseDynamic       2
 
-#define E_ucDynamic 0xff
+#include "MMG/CpaMmg.h"
 
 #define E_uwGEONotEnoughtMemory      1
 #define E_uwGEODebugDynamicAllocation 8

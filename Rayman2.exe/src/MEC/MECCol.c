@@ -11,22 +11,7 @@
 #include "MEC/MECTools.h"
 #include "MEC/MECCol.h"
 
-#ifndef MTH_M_xConstFloatToReal
-#define MTH_M_xConstFloatToReal(_x)  ((MTH_tdxReal)(_x))
-#endif
-
-#ifndef C_xDNM_HANG_TYPE_GAME_MATERIAL
-#define C_xDNM_HANG_TYPE_GAME_MATERIAL   (1 << 2)
-#endif
-#ifndef C_xDNM_HAND_TYPE_GAME_MATERIAL
-#define C_xDNM_HAND_TYPE_GAME_MATERIAL   (1 << 3)
-#endif
-#ifndef C_xDNM_GI_TYPE_GAME_MATERIAL
-#define C_xDNM_GI_TYPE_GAME_MATERIAL     (1 << 5)
-#endif
-#ifndef C_xDNM_CLIMB_TYPE_GAME_MATERIAL
-#define C_xDNM_CLIMB_TYPE_GAME_MATERIAL  (1 << 6)
-#endif
+#include "MEC/MECDef.h"
 
 MTH_tdxReal g_xZWater = MTH_C_ZERO;
 
@@ -35,23 +20,9 @@ extern long __cdecl COL_lHaveITakeSThgIntoTheMug (DNM_tdstMecObstacle *_a_stResu
                                                   POS_tdstCompletePosition *_p_stStartPosition,
                                                   POS_tdstCompletePosition *_p_stEndPosition);
 
-static __inline ACP_tdxBool fn_bBrainGetWarnMechanicsFlag(MS_tdxHandleToBrain h_Brain)
-{
-	return h_Brain->bWarnMechanicsFlag;
-}
+#include "GAM/Actions/Brain.h"
 
-#define fn_bBrainWaterCollideSO(hSupObj)	fn_bBrainGetWarnMechanicsFlag(M_GetMSHandle(hSupObj,Brain));
-
-#define C_WOT_ulGround        0x00000001UL
-#define C_WOT_ulWall          0x00000004UL
-#define C_WOT_ulCeiling       0x00000010UL
-#define C_WOT_ulWater         0x00000040UL
-#define C_WOT_ulForceMobile   0x00000080UL
-#define C_WOT_ulMobile        0x00010000UL
-
-#ifndef MTH_C_2
-#define MTH_C_2  ((MTH_tdxReal)2.0)
-#endif
+#include "MEC/DNMSurSt.h"
 
 #pragma optimize("y", off)
 ACP_tdxBool __cdecl MEC_fn_bCollision ( long* p_lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *p_stSupObj, POS_tdstCompletePosition *p_stStartPosition, POS_tdstCompletePosition *p_stEndPosition, ACP_tdxBool bBackFace )
@@ -421,8 +392,8 @@ void __cdecl MEC_fn_vReportCollision (DNM_tdstDynamics *p_stDynamic, HIE_tdstSup
 	if (bCeil)
 		DNM_M_ulReportAddSurfaceState (&g_stReport,C_WOT_ulCeiling);
 }
-#include "DNM/DNMRepor.h"
-#include "DNM/DNMObsta.h"
+#include "MEC/DNMRepor.h"
+#include "MEC/DNMObsta.h"
 
 void __cdecl MEC_fn_vFillCollisionReport (DNM_tdstDynamics *p_stDynamic)
 {
@@ -561,10 +532,6 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 
 	return (ACP_tdxBool)(!bConflict);
 }
-
-#ifndef C_xDNM_EDGE_GROUND_LIMIT
-#define C_xDNM_EDGE_GROUND_LIMIT  (MTH_M_xConstFloatToReal(0.9848f))
-#endif
 
 typedef int MEC_tdxCtxKnob0, MEC_tdxCtxKnob1, MEC_tdxCtxKnob2, MEC_tdxCtxKnob3;
 

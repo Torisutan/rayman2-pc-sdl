@@ -9,6 +9,8 @@
 #include "MTH/MTH3D.h"
 #include "GMT/GMT_types.h"
 #include "HIE/HIE_types.h"
+#include "MEC/MECDef.h"
+#include "COL/CollGOCo.h"
 
 void __cdecl MEC_fn_vComputeSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT);                  /* 0x00436A30 */
 
@@ -28,10 +30,8 @@ void        __cdecl MEC_fn_vRoundVector (MTH3D_tdstVector *p_stVector, MTH_tdxRe
 
 static __inline ACP_tdxBool MEC_fn_bTypeOfGameMaterial(GMT_tdxHandleToGameMaterial hGameMat, GMT_tdxMask xTestMask)
 {
-    GMT_tdxHandleToCollideMaterial hCollMat;
-    hCollMat = hGameMat->hCollideMaterial;
-    return (ACP_tdxBool)( (hCollMat != GMT_C_InvalidCollideMaterial)
-                          && ((hCollMat->xIdentifier & xTestMask) == xTestMask) );
+    register GMT_tdxHandleToCollideMaterial hCollMat;
+    return (ACP_tdxBool)( ((hCollMat=hGameMat->hCollideMaterial)!=(GMT_tdxHandleToCollideMaterial)GMT_C_InvalidCollideMaterial) && (hCollMat->xIdentifier&xTestMask)==xTestMask );
 }
 
 static __inline ACP_tdxBool MEC_fn_bIsNullVector (MTH3D_tdstVector *p_stVector)
@@ -45,10 +45,6 @@ static __inline ACP_tdxBool MEC_fn_bIsNullVector (MTH3D_tdstVector *p_stVector)
 void __cdecl MEC_fn_vTranslateMatrixOff (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stMatrixTranslation); /* 0x00437A40 */
 void __cdecl MEC_fn_vAdjustSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT);                   /* 0x00436EE0 */
 
-#define C_xDNM_WATER_TYPE_GAME_MATERIAL         (1 << 14)
-#define C_xDNM_NO_COLLISION_TYPE_GAME_MATERIAL  (1 << 15)
-#define C_xDNM_COLLISION_REPORT_MASK            8072
-
 static __inline ACP_tdxBool MEC_fn_bTestMaskGameMaterial(GMT_tdxHandleToGameMaterial hGameMat, GMT_tdxMask xTestMask)
 {
     GMT_tdxHandleToCollideMaterial hCollMat;
@@ -61,10 +57,6 @@ static __inline ACP_tdxBool MEC_fn_bIsWater (DNM_tdstMecObstacle *o)
            MEC_fn_bTypeOfGameMaterial((GMT_tdxHandleToGameMaterial)DNM_M_hObstacleGetCollidedMaterial(o), C_xDNM_WATER_TYPE_GAME_MATERIAL)
         && MEC_fn_bTypeOfGameMaterial((GMT_tdxHandleToGameMaterial)DNM_M_hObstacleGetMyMaterial(o),       C_xDNM_WATER_TYPE_GAME_MATERIAL));
 }
-
-#define COL_C_xHighEdgeEntity   7
-#define COL_C_xLowEdgeEntity    8
-#define COL_C_xNoEntity         99
 
 /* 0x435EA0 */
 static __inline MTH_tdxReal MEC_fn_xGroundLimit (DNM_tdstDynamics *p_stDynamic)
@@ -87,8 +79,6 @@ static __inline ACP_tdxBool MEC_fn_bIsBaseMechanic (DNM_tdstDynamics *p_stDynami
 ACP_tdxBool __cdecl MEC_fn_bWallNormal (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stNormal);   /* 0x00435EA0 */
 ACP_tdxBool __cdecl MEC_fn_bGroundNormal (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stNormal); /* 0x00435EF0 */
 ACP_tdxBool __cdecl MEC_fn_bCeilObstacle (DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stObstacle); /* 0x00435F10 */
-ACP_tdxBool __cdecl DNM_fn_bIsMatCharacteristicsValid (DNM_tdxHandleToMecMatCharacteristics _hMatCharacteristics); /* 0x00435E90 */
-DNM_tdstMecMatCharacteristics * __cdecl DNM_fn_p_stMecMatCharacteristicsGiveBackSemantic (DNM_tdxHandleToMecMatCharacteristics _hMatCharacteristics); /* 0x00497150 */
 void __cdecl MEC_fn_vDeleteNoCollidedGroundFace (long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic); /* 0x00437780 */
 void __cdecl MEC_fn_vComputeCollisionTranslation (long lObstacle, DNM_tdstMecObstacle *p_stObstacle, MTH3D_tdstVector *p_stMove); /* 0x004361B0 */
 void __cdecl MEC_fn_vDeleteHangingObstacle (long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic); /* 0x004377F0 */

@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 #define C_ucUnknownChannel  ((unsigned char)0xFF)
+#define C_wMaskForZoom			((unsigned short)0x8000)
 
 typedef struct tdstAChannel_
 {

@@ -1,9 +1,7 @@
 #include "AI/ActParam.h"
 #include "GAM/GAM_types.h"
 #include "AI/Brain.h"
-
-#define M_GetIntellOrReflex(p_stMind) \
-    ((p_stMind)->bDoingIntel ? (p_stMind)->p_stIntelligence : (p_stMind)->p_stReflex)
+#include "AI/AI_Struc.h"
 
 #define M_ActionParamN(p_stInt, ucN) \
     (((AI_tduGetSetParam *)AI_M_ActionTableParam((p_stInt), \
@@ -36,7 +34,7 @@ long __cdecl fn_lGetActionParamlValue(unsigned char ucN,
     AI_tdstIntelligence *p_stIntellOrReflex =
         M_GetIntellOrReflex(AI_M_stGetMindOfSuperObj(p_SuperObjPerso));
 
-    return M_ActionParamN(p_stIntellOrReflex, ucN).lValue;
+    return M_tduGetSetParam_lValue(&M_ActionParamN(p_stIntellOrReflex, ucN));
 }
 
 /* 0x00487EA0 */
@@ -46,7 +44,7 @@ void __cdecl fn_vSetActionParamlValue(unsigned char ucN,
     AI_tdstIntelligence *p_stIntellOrReflex =
         M_GetIntellOrReflex(AI_M_stGetMindOfSuperObj(p_SuperObjPerso));
 
-    M_ActionParamN(p_stIntellOrReflex, ucN).lValue = lValue;
+    M_tduGetSetParam_lValue(&M_ActionParamN(p_stIntellOrReflex, ucN)) = lValue;
 }
 
 /* 0x00487EF0 */
@@ -57,9 +55,7 @@ void __cdecl fn_vSetActionParamp_stVertex(unsigned char ucN,
     AI_tdstIntelligence *p_stIntellOrReflex =
         M_GetIntellOrReflex(AI_M_stGetMindOfSuperObj(p_SuperObjPerso));
 
-    ((MTH3D_tdstVector *)&M_ActionParamN(p_stIntellOrReflex, ucN))->xX = p_stVertex->xX;
-    ((MTH3D_tdstVector *)&M_ActionParamN(p_stIntellOrReflex, ucN))->xY = p_stVertex->xY;
-    ((MTH3D_tdstVector *)&M_ActionParamN(p_stIntellOrReflex, ucN))->xZ = p_stVertex->xZ;
+    MTH3D_M_vCopyVector(&M_tduGetSetParam_stVertexValue(&M_ActionParamN(p_stIntellOrReflex, ucN)), p_stVertex);
 }
 
 /* 0x00487F80 */

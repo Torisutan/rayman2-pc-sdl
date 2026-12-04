@@ -25,14 +25,14 @@ EXTERN int g_bTMRInited;
 
 #define TimerLibOk (*(short *)&g_bTMRInited)
 
-EXTERN unsigned short TMR_pc_g_bCpuFeaturesInited;
-EXTERN unsigned long  TMR_pc_g_ulTimerPeriod;
-EXTERN unsigned short TMR_pc_g_bTimerPeriodSet;
+EXTERN unsigned short TMR_PC_g_bCpuFeaturesInited;
+EXTERN unsigned long  TMR_PC_g_ulTimerPeriod;
+EXTERN unsigned short TMR_PC_g_bTimerPeriodSet;
 
 /* 0x004A3FE4 */
 extern unsigned char g_ucTmrModuleId;
-#define TMR_pc_g_aucExternalSvcId g_ucTmrModuleId
-#define TMR_pc_g_ucExternalSvcId  g_ucTmrModuleId
+#define TMR_PC_g_aucExternalSvcId g_ucTmrModuleId
+#define TMR_PC_g_ucExternalSvcId  g_ucTmrModuleId
 
-EXTERN unsigned char TMR_pc_g_aucCpuVendor[16];
-EXTERN unsigned long TMR_pc_g_ulCpuSignature;
+EXTERN unsigned char TMR_PC_g_aucCpuVendor[16];
+EXTERN unsigned long TMR_PC_g_ulCpuSignature;

@@ -22,6 +22,8 @@ void __cdecl GAM_fn_vSetGameMemoryInLevel(void)
 {
     GAM_g_ucHLMMemoryBlock = 1;
 }
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
 /* 0x004077E0 */

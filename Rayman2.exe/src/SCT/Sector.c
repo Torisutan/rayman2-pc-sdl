@@ -2,23 +2,20 @@
 #include "POS/POS_types.h"
 #include "MTH/MTH3D.h"
 #include "GAM/GAM_types.h"
+#include "HIE/HieSpObj.h"
 #include "GEO/GeoMem.h"
 
-#define C_SectorMinPriority 0
+#include "GLI/GLI_Defn.h"
 
-#define GLI_C_lHasNoMirror							0x10000000
-
-#define SCT_pc_FLT_AT(p, off)  (*(float *)((unsigned char *)(p) + (off)))
-#define SCT_pc_ABS_F(x)        MTH_M_xAbs(x)
+#define SCT_PC_ABS_F(x)        MTH_M_xAbs(x)
 
 extern unsigned short GAM_g_uw5115d0_storage;
 extern void          *g_a_hTextGeoObject[10];
 extern unsigned long  AI_g_ulSpoMask;
-extern unsigned char  GLI_pc_g_cSinusEffectState;
+extern unsigned char  GLI_PC_g_cSinusEffectState;
 extern void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt, void *p_stSuperObject,
                                                            long lUnused, unsigned long ulDrawModeMask,
                                                            void *hObject);
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
 extern float __cdecl GEO_xGetZFarTransparencyLevel(void);
 extern void __cdecl GEO_vSetPointOfObject(void *hObject, MTH3D_tdstVector *p_stPoint,
                                           short xIndexOfPoint);
@@ -39,10 +36,10 @@ extern unsigned char __cdecl INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVec
 #include "SCT/SectExt.h"
 
 /* 0x005040D4 */
-float SCT_pc_g_xMirrorHeightOffset;
+float SCT_PC_g_xMirrorHeightOffset;
 
 /* 0x0044B410 */
-void __cdecl SCT_pc_fn_vComputeMirrorMatrix(POS_tdstCompletePosition *_p_stSourceMatrix,
+void __cdecl SCT_PC_fn_vComputeMirrorMatrix(POS_tdstCompletePosition *_p_stSourceMatrix,
                                             POS_tdstCompletePosition *_p_stMirrorMatrix,
                                             MTH3D_tdstVector         *_p_stReflectedPoint,
                                             MTH3D_tdstVector         *_p_stPlaneNormal,
@@ -96,7 +93,7 @@ void __cdecl SCT_pc_fn_vComputeMirrorMatrix(POS_tdstCompletePosition *_p_stSourc
     POS_fn_vSetIdentityMatrix(_p_stMirrorMatrix);
     POS_fn_vInvertMatrix(_p_stMirrorMatrix, &stInvSource);
 }
-void __cdecl SCT_pc_fn_vCollectMirrorsOfSectors(void *_hVpt, HIE_tdstSuperObject *_hSprObjSector,
+void __cdecl SCT_PC_fn_vCollectMirrorsOfSectors(void *_hVpt, HIE_tdstSuperObject *_hSprObjSector,
                                                 HIE_tdstSuperObject **_p_hHandleOfMirror,
                                                 void **_p_hHandleOfGeometricMirror,
                                                 HIE_tdstSuperObject **_p_hSectorList,
@@ -171,22 +168,24 @@ void __cdecl SCT_pc_fn_vCollectMirrorsOfSectors(void *_hVpt, HIE_tdstSuperObject
 }
 
 /* 0x0044BC10 */
-void __cdecl SECT_fn_vGetMinPointInBorder(void *_hSector, MTH3D_tdstVector *_p_stMinPoint)
+void SECT_fn_vGetMinPointInBorder (SECT_tdxHandleOfSectorObject  _hSector,
+								   MTH3D_tdstVector				*_p_stMinPoint)
 {
-    MTH3D_M_vCopyVector(_p_stMinPoint, &((SECT_tdxHandleOfSectorObject)_hSector)->stMinMaxPoints[0]);
+    MTH3D_M_vCopyVector(_p_stMinPoint, &_hSector->stMinMaxPoints[0]);
 }
 
 /* 0x0044BC30 */
-void __cdecl SECT_fn_vGetMaxPointInBorder(void *_hSector, MTH3D_tdstVector *_p_stMaxPoint)
+void SECT_fn_vGetMaxPointInBorder (SECT_tdxHandleOfSectorObject	 _hSector,
+								   MTH3D_tdstVector				*_p_stMaxPoint)
 {
-    MTH3D_M_vCopyVector(_p_stMaxPoint, &((SECT_tdxHandleOfSectorObject)_hSector)->stMinMaxPoints[1]);
+    MTH3D_M_vCopyVector(_p_stMaxPoint, &_hSector->stMinMaxPoints[1]);
 }
 
 /* 0x0044BC50 */
-void __cdecl SECT_fn_vGetCenterOfBorder(void *_hSector, MTH3D_tdstVector *_p_stCenter)
+void SECT_fn_vGetCenterOfBorder (SECT_tdxHandleOfSectorObject _hSector,
+								 MTH3D_tdstVector			 *_p_stCenter)
 {
-    MTH3D_M_vAddVector(_p_stCenter, &((SECT_tdxHandleOfSectorObject)_hSector)->stMinMaxPoints[0],
-                                    &((SECT_tdxHandleOfSectorObject)_hSector)->stMinMaxPoints[1]);
+    MTH3D_M_vAddVector(_p_stCenter, &_hSector->stMinMaxPoints[0], &_hSector->stMinMaxPoints[1]);
     MTH3D_M_vDivScalarVector(_p_stCenter, _p_stCenter, MTH_C_2);
 }
 
@@ -213,7 +212,7 @@ SECT_tdxHandleOfElementLstDNMLights __cdecl SECT_fn_hCreateElementLstDNMLights(v
 }
 
 /* 0x0044BDC0 */
-int __cdecl SECT_fn_bIsInBorderBox(MTH3D_tdstVector *_p_stPosition, void *_hSector)
+BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSectorObject _hSector)
 {
     MTH3D_tdstVector stMin, stMax;
 
@@ -409,15 +408,15 @@ float __cdecl fn_xGetSectorZFar(void *_hSprObjSector)
 }
 
 /* 0x0044C2F0 */
-void *__cdecl SECT_fn_p_stGetMinPointInBorder(void *_hSector)
+MTH3D_tdstVector *SECT_fn_p_stGetMinPointInBorder(SECT_tdxHandleOfSectorObject _hSector)
 {
-    return &((SECT_tdxHandleOfSectorObject)_hSector)->stMinMaxPoints[0];
+    return &_hSector->stMinMaxPoints[0];
 }
 
 /* 0x0044C300 */
-void *__cdecl SECT_fn_p_stGetMaxPointInBorder(void *_hSector)
+MTH3D_tdstVector *SECT_fn_p_stGetMaxPointInBorder(SECT_tdxHandleOfSectorObject _hSector)
 {
-    return &((SECT_tdxHandleOfSectorObject)_hSector)->stMinMaxPoints[1];
+    return &_hSector->stMinMaxPoints[1];
 }
 
 /* 0x0044C540 */
@@ -441,17 +440,13 @@ MTH_tdxReal SHW_fn_vComputeZofShadowPoint (MTH3D_tdstVector	*_p_stPickedPoint,
 void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
                                                 void *p_stSectorSuperObject, unsigned long ulDrawMask)
 {
-    unsigned char      *p_ucSO;
-    unsigned char      *p_ucSectorSO;
-    unsigned char      *p_ucSectorObj;
-    unsigned char      *p_ucElem;
-    unsigned char      *p_ucFather;
-    unsigned char      *p_ucCand;
-    unsigned char      *p_ucEngine;
-    unsigned char      *p_ucObj;
-    unsigned char      *p_ucPair;
-    unsigned char      *p_ucLink;
-    void               *hHitSO;
+    HIE_tdstSuperObject *p_ucSO;
+    HIE_tdstSuperObject *p_ucSectorSO;
+    ACP_tdxHandleOfObject p_ucElem;
+    HIE_tdstSuperObject *p_ucFather;
+    HIE_tdstSuperObject *p_ucCand;
+    struct tdstEngineObject_ *p_ucEngine;
+    HIE_tdstSuperObject *hHitSO;
     POS_tdstCompletePosition *p_stMatrix;
     unsigned long       ulCustomBits;
     float               xSizeA;
@@ -482,46 +477,44 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
     MTH3D_tdstVector    stVertex;
     MTH3D_tdstVector    stDouble;
 
-    p_ucSO       = (unsigned char *)p_stSuperObject;
-    p_ucSectorSO = (unsigned char *)p_stSectorSuperObject;
+    p_ucSO       = p_stSuperObject;
+    p_ucSectorSO = p_stSectorSuperObject;
 
-    if (M_GetMSHandle((HIE_tdstSuperObject *)p_ucSO, 3dData)->p_stShadowMaterial != 0
-        && ((((HIE_tdstSuperObject *)p_ucSO)->ulFlags) & 0x20UL) == 0
-        && ((((struct tdstEngineObject_ *)((HIE_tdstSuperObject *)p_ucSO)->hLinkedObject.p_Void)->h_StandardGame)->ucMiscFlags & 4) != 0
+    if (M_GetMSHandle(p_ucSO, 3dData)->p_stShadowMaterial != 0
+        && (p_ucSO->ulFlags & 0x20UL) == 0
+        && (M_GetMSHandle(p_ucSO, StandardGame)->ucMiscFlags & 4) != 0
         && ((((ulCustomBits = fn_ulStandardGameGetCustomBitsSO(p_stSuperObject)) & 0x200000UL) == 0)
             || GEO_xGetZFarTransparencyLevel() != 0.0f)
-        && M_GetMSHandle((HIE_tdstSuperObject *)p_ucSO, 3dData)->xShadowQuality != 0
+        && M_GetMSHandle(p_ucSO, 3dData)->xShadowQuality != 0
         && (short)GAM_g_uw5115d0_storage < 10)
     {
-        p_ucEngine   = (unsigned char *)((HIE_tdstSuperObject *)p_ucSO)->hLinkedObject.p_Void;
-        p_stMatrix   = (POS_tdstCompletePosition *)((HIE_tdstSuperObject *)p_ucSO)->hGlobalMatrix;
+        p_ucEngine   = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(p_ucSO);
+        p_stMatrix   = HIE_fn_hGetSuperObjectGlobalMatrix(p_ucSO);
         bHit         = 0;
         hHitSO       = 0;
         POS_fn_vGetTranslationVector(p_stMatrix, &stOrigin);
-        p_ucElem = (unsigned char *)g_a_hTextGeoObject[(short)GAM_g_uw5115d0_storage];
+        p_ucElem = g_a_hTextGeoObject[(short)GAM_g_uw5115d0_storage];
 
         AI_g_ulSpoMask = 0;
         stOrigin.xZ = stOrigin.xZ + 1.8f;
-        p_ucFather = (unsigned char *)((HIE_tdstSuperObject *)p_ucSO)->p_stFather;
-        xSizeA = SCT_pc_ABS_F(((MS_tdxHandleTo3dData)((struct tdstEngineObject_ *)p_ucEngine)->h_3dData)->xShadowScaleX);
-        xSizeB = SCT_pc_ABS_F(((MS_tdxHandleTo3dData)((struct tdstEngineObject_ *)p_ucEngine)->h_3dData)->xShadowScaleY);
+        p_ucFather = p_ucSO->hFatherDyn;
+        xSizeA = SCT_PC_ABS_F(((MS_tdxHandleTo3dData)p_ucEngine->h_3dData)->xShadowScaleX);
+        xSizeB = SCT_PC_ABS_F(((MS_tdxHandleTo3dData)p_ucEngine->h_3dData)->xShadowScaleY);
         stEnd.xX = 0.0f;
         stEnd.xY = 0.0f;
         stEnd.xZ = -14.5f;
 
-        p_ucSectorObj = (unsigned char *)((HIE_tdstSuperObject *)p_ucSectorSO)->hLinkedObject.p_Void;
+        if ((p_ucFather->ulTypeOfLinkedObject & HIE_C_ulActor) == 0) {
 
-        if ((((HIE_tdstSuperObject *)p_ucFather)->ulTypeOfLinkedObject & HIE_C_ulActor) == 0) {
-
-            SECT_M_ForEachCharListInSector((HIE_tdstSuperObject *)p_ucSectorSO, hCharacterList, i)
+            SECT_M_ForEachCharListInSector(p_ucSectorSO, hCharacterList, i)
             {
-                p_ucCand = (unsigned char *)SECT_GetCharacterInList(hCharacterList);
+                p_ucCand = SECT_GetCharacterInList(hCharacterList);
                 if (p_ucCand != p_ucSO
                     && (fn_ulStandardGameGetCustomBitsSO(p_ucCand) & 0x200UL) != 0
-                    && fn_bf1StandardGameGetIsActive(M_GetMSHandle((HIE_tdstSuperObject *)p_ucCand, StandardGame))
+                    && fn_bf1StandardGameGetIsActive(M_GetMSHandle(p_ucCand, StandardGame))
                     && HIE_bIntersectSegmentWithFirstSuperObject(&stOrigin, &stEnd,
-                           (HIE_tdstSuperObject *)p_ucCand, &stHit, &stNormal,
-                           (HIE_tdstSuperObject **)&hHitSO) != 0)
+                           p_ucCand, &stHit, &stNormal,
+                           &hHitSO) != 0)
                 {
                     bHit = bHit || (stNormal.xZ > 0.5f);
                 }
@@ -529,14 +522,14 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
 
             AI_g_ulSpoMask = HIE_C_Flag_ulNoShadowOnMe;
             if (HIE_bIntersectSegmentWithFirstSuperObject(&stOrigin, &stEnd,
-                    (HIE_tdstSuperObject *)p_ucSectorSO, &stHit, &stNormal,
-                    (HIE_tdstSuperObject **)&hHitSO) != 0)
+                    p_ucSectorSO, &stHit, &stNormal,
+                    &hHitSO) != 0)
             {
                 bHit = bHit || (stNormal.xZ > 0.5f);
             }
             AI_g_ulSpoMask = 0;
 
-            SECT_M_ForEachActivityNodeInActivityInteractionList((HIE_tdstSuperObject *)p_ucSectorSO, hInteractionElement, i)
+            SECT_M_ForEachActivityNodeInActivityInteractionList(p_ucSectorSO, hInteractionElement, i)
             {
                 HIE_tdstSuperObject         *hSector;
                 SECT_tdxHandleOfSectorObject hSectorObject;
@@ -550,12 +543,12 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
                 {
                     SECT_M_ForEachCharListInSector(hSector, hCharacterList, j)
                     {
-                        p_ucCand = (unsigned char *)SECT_GetCharacterInList(hCharacterList);
+                        p_ucCand = SECT_GetCharacterInList(hCharacterList);
                         if ((fn_ulStandardGameGetCustomBitsSO(p_ucCand) & 0x200UL) != 0
-                            && fn_bf1StandardGameGetIsActive(M_GetMSHandle((HIE_tdstSuperObject *)p_ucCand, StandardGame))
+                            && fn_bf1StandardGameGetIsActive(M_GetMSHandle(p_ucCand, StandardGame))
                             && HIE_bIntersectSegmentWithFirstSuperObject(&stOrigin, &stEnd,
-                                   (HIE_tdstSuperObject *)p_ucCand, &stHit, &stNormal,
-                                   (HIE_tdstSuperObject **)&hHitSO) != 0)
+                                   p_ucCand, &stHit, &stNormal,
+                                   &hHitSO) != 0)
                         {
                             bHit = bHit || (stNormal.xZ > 0.5f);
                         }
@@ -564,11 +557,11 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
             }
 
             AI_g_ulSpoMask = HIE_C_Flag_ulNoShadowOnMe;
-            SECT_M_ForEachCollisionNodeInCollisionInteractionList((HIE_tdstSuperObject *)p_ucSectorSO, hCollisionElement, i)
+            SECT_M_ForEachCollisionNodeInCollisionInteractionList(p_ucSectorSO, hCollisionElement, i)
             {
                 if (HIE_bIntersectSegmentWithFirstSuperObject(&stOrigin, &stEnd,
                         SECT_GetSectorInCollisionList(hCollisionElement), &stHit, &stNormal,
-                        (HIE_tdstSuperObject **)&hHitSO) != 0)
+                        &hHitSO) != 0)
                 {
                     bHit = bHit || (stNormal.xZ > 0.5f);
                 }
@@ -577,10 +570,10 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
         else {
 
             if ((fn_ulStandardGameGetCustomBitsSO(p_ucFather) & 0x200UL) != 0
-                && ((((struct tdstEngineObject_ *)((HIE_tdstSuperObject *)p_ucFather)->hLinkedObject.p_Void)->h_StandardGame)->ucMiscFlags & 4) != 0
+                && (M_GetMSHandle(p_ucFather, StandardGame)->ucMiscFlags & 4) != 0
                 && HIE_bIntersectSegmentWithFirstSuperObject(&stOrigin, &stEnd,
-                       (HIE_tdstSuperObject *)p_ucFather, &stHit, &stNormal,
-                       (HIE_tdstSuperObject **)&hHitSO) != 0)
+                       p_ucFather, &stHit, &stNormal,
+                       &hHitSO) != 0)
             {
                 if (stNormal.xZ <= 0.5f) {
                     bHit = 0;
@@ -594,7 +587,7 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
         if (bHit && 0.5f < stNormal.xZ) {
             xInvZ = 1.0f / stNormal.xZ;
             POS_fn_vGetRotationMatrix(p_stMatrix, &stBoxMin, &stVertex, &stVertex);
-            if (SCT_pc_ABS_F(stBoxMin.xX) < 0.1f && SCT_pc_ABS_F(stBoxMin.xY) < 0.1f) {
+            if (SCT_PC_ABS_F(stBoxMin.xX) < 0.1f && SCT_PC_ABS_F(stBoxMin.xY) < 0.1f) {
                 stBoxMin.xX = 0.70710677f;
                 stBoxMin.xY = 0.70710677f;
             }
@@ -611,12 +604,12 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
             xDepthX = stBoxMin.xX * xSizeB2;
             xDepthY = stBoxMin.xY * xSizeB2;
 
-            if (((((GLI_pc_g_cSinusEffectState == 1)
-                   && (((HIE_tdstSuperObject *)hHitSO)->lDrawModeMask & 0x80000000UL) == 0)
-                  || (GLI_pc_g_cSinusEffectState == 2
-                      && (((HIE_tdstSuperObject *)hHitSO)->lDrawModeMask & 0x80000000UL) != 0))
-                 || GLI_pc_g_cSinusEffectState == 3)
-                && (stHit.xZ = stHit.xZ + SCT_pc_g_xMirrorHeightOffset,
+            if (((((GLI_PC_g_cSinusEffectState == 1)
+                   && (hHitSO->lDrawModeMask & 0x80000000UL) == 0)
+                  || (GLI_PC_g_cSinusEffectState == 2
+                      && (hHitSO->lDrawModeMask & 0x80000000UL) != 0))
+                 || GLI_PC_g_cSinusEffectState == 3)
+                && (stHit.xZ = stHit.xZ + SCT_PC_g_xMirrorHeightOffset,
                     stOrigin.xZ - stHit.xZ < 0.3))
             {
                 stHit.xZ = stOrigin.xZ - 0.3f;
@@ -666,8 +659,8 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
             GEO_vSetFaceOfIndexedTriangles(p_ucElem, 0, 1, 1, 3, 2);
             GEO_vSetIndexedUVOfFaceOfIndexedTriangles(p_ucElem, 0, 1, 1, 3, 2);
 
-            ((GEO_tdstGeometricObject *)p_ucElem)->xNbPoints = 4;
-            ((GEO_tdstElementIndexedTriangles *)((GEO_tdstGeometricObject *)p_ucElem)->d_stListOfElements[0])->xNbFaces = 2;
+            p_ucElem->xNbPoints = 4;
+            ((GEO_tdstElementIndexedTriangles *)p_ucElem->d_stListOfElements[0])->xNbFaces = 2;
             SHW_fn_vSentToViewPort(p_stVpt, p_stSuperObject,
                                                    (long)p_stSectorSuperObject, ulDrawMask,
                                                    p_ucElem);

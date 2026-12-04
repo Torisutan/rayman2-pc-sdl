@@ -1,0 +1,9 @@
+#ifndef __MICROS_H__
+#define __MICROS_H__
+
+#define GAM_C_NBLOCKEVENTSLOTNUMBER		10
+
+#define C_SOUNDOBJECT_MUSIC 1
+#define C_SOUNDOBJECT_SECTOR 2
+
+#endif

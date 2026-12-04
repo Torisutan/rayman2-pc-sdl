@@ -34,8 +34,8 @@ State: 26.11.2026, `main` at ff1a53e, upstream 27c4e53. Rerun the measurement af
 
 The level files are memory images (architecture.md section 4 "Relocation"): `.sna` blocks are
 copied into MMG blocks as they are, and the relocation tables name the 4-byte slots that hold
-pointers, to which the block's shift is added (`MMG/SNA_reloc.c` `SNA_pc_vLoadAndRelocate`).
-`.gpt` is read dword by dword into engine globals (`SNA_pc_ulReadAndRelocateLong`, 20 calls: 19 in
+pointers, to which the block's shift is added (`MMG/SNA_reloc.c` `SNA_PC_vLoadAndRelocate`).
+`.gpt` is read dword by dword into engine globals (`SNA_PC_ulReadAndRelocateLong`, 20 calls: 19 in
 `GAM/GAM_engine.c`, 1 in `GAM/GAM_levelload.c`).
 
 So every structure that lives in a level block must have exactly the 32-bit MSVC layout: 4-byte
@@ -66,7 +66,7 @@ not occur on x86, plus **12 narrowings** of `size_t`/`intptr_t` results to 32 bi
   `uParam.lValue`: `AI/Procedure.c`, `AI/AICond.c`), error reports (`ERM_fn_vUpdateLastError`
   takes an `unsigned long` object), the MMG allocator's block chain (`unitAlloc` =
   `unsigned long`, `MMG/CpaMmg.h`: `MMG/MMG_alloc.c`, `MMG/MMG_pool_alloc.c`), the window and
-  instance handed out by `GAM_pc_fn_vGetAppContext` (`GAM/pc_winmain.c:106-107`). On a 64-bit
+  instance handed out by `GAM_PC_fn_vGetAppContext` (`GAM/pc_winmain.c:106-107`). On a 64-bit
   target these need a pointer-sized integer type in the module header, one branch per target, as
   the original engine declares its base types per platform. Fork change, after the decomp's types
   are settled.

@@ -10,7 +10,7 @@
 #include "GLI/Camera.h"
 #include "GLI/Init_Gli_helpers.h"
 #include "GAM/GAM_globals.h"
-#include "GAM/GAM_pc_DrawLock.h"
+#include "GAM/GAM_PC_DrawLock.h"
 
 #include "GAM/ToolCam.h"
 
@@ -21,7 +21,7 @@
 void CAM_fn_vLoadCameraConstants(void);
 #define CAM_p_vLoadCameraConstants   CAM_fn_vLoadCameraConstants
 
-#define GLI_p_xSetCameraMatrix(c, m)    GLI_xSetCameraMatrix((c), (long *)(m))
+#define GLI_p_xSetCameraMatrix(c, m)    GLI_xSetCameraMatrix((c), (m))
 #define GLI_p_xGetCameraAspectAndRatio  GLI_xGetCameraAspectAndRatio
 #define GLI_p_xSetViewportCamera(d, v, c)  GLI_xSetViewportCamera((unsigned long)(d), (unsigned short)(v), (long)(c))
 
@@ -155,7 +155,7 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
     POS_fn_vSetRotationMatrix( &stMatrix, &I, &K, &J );
     POS_fn_vInvertIsoMatrix( &stMatrix, &stMatrix );
 
-    GAM_pc_M_ulWaitDrawSemaphore(CAM_g_hDrawSemaphore);
+    GAM_PC_M_ulWaitDrawSemaphore(CAM_g_hDrawSemaphore);
 
     p_Camera = hViewport->p_stCamera;
     GLI_p_xSetCameraMatrix( p_Camera, &stMatrix );
@@ -174,13 +174,13 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
     else
         GLI_p_xSetViewportCamera(CAM_g_uwDeviceWord, CAM_g_uwDisplayState, p_Camera);
 
-    GAM_pc_M_bReleaseDrawSemaphore(CAM_g_hDrawSemaphore);
+    GAM_PC_M_bReleaseDrawSemaphore(CAM_g_hDrawSemaphore);
 }
 
 void __cdecl CAM_fn_vCameraManagement(void)
 {
     tdstNodeCamera                 *p_stNodeCamera;
-    struct HIE_tdstSuperObject     *hCamera;
+    struct HIE_tdstSuperObject_     *hCamera;
     MS_tdxHandleToCineinfo          hCineinfo;
     MS_tdxHandleToInternalCineinfo  hIntCineinfo;
     tdxHandleToViewportManagement   hViewport;

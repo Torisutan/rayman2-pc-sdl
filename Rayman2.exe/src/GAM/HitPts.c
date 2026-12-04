@@ -27,9 +27,9 @@ void __cdecl fn_vSetHitPoints(void *p_stObject, unsigned char ucValue)
 }
 
 /* 0x004949D0 */
-void __cdecl fn_vSetHitPointsToMaxValue(void *p_stObject)
+void __cdecl fn_vSetHitPointsToMaxValue(struct tdstEngineObject_ *_p_stObject)
 {
-    HP_M_ucHitPoints(p_stObject) = HP_M_ucHitPointsMax(p_stObject);
+ fn_vStandardGameSetHitPoints(_p_stObject->h_StandardGame,fn_ucStandardGameGetHitPointsMax(_p_stObject->h_StandardGame));
 }
 
 /* 0x004949E0 */
@@ -64,9 +64,9 @@ void __cdecl fn_vSetHitPointsMax(void *p_stObject, unsigned char ucValue)
 }
 
 /* 0x00494AA0 */
-void __cdecl fn_vSetHitPointsMaxToMaxValue(void *p_stObject)
+void __cdecl fn_vSetHitPointsMaxToMaxValue(struct tdstEngineObject_ *_p_stObject)
 {
-    HP_M_ucHitPointsMax(p_stObject) = HP_M_ucHitPointsMaxMax(p_stObject);
+ fn_vStandardGameSetHitPointsMax(_p_stObject->h_StandardGame,fn_ucStandardGameGetHitPointsMaxMax(_p_stObject->h_StandardGame));
 }
 
 /* 0x00494AB0 */

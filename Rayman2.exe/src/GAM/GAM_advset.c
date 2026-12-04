@@ -125,7 +125,7 @@ static void fn_vReadDreamcastLevels(void)
     char szValue[8];
 
     szValue[0] = '\0';
-    GLI_pc_fn_vReadIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
     gs_bDreamcastLevels = (ACP_tdxBool)(strcmp(szValue, "1") == 0);
 }
 
@@ -147,7 +147,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         if (fn_bDreamcastDataPresent())
         {
             gs_bDreamcastLevels = (ACP_tdxBool)!gs_bDreamcastLevels;
-            GLI_pc_fn_vWriteIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, gs_bDreamcastLevels ? "1" : "0");
+            GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, gs_bDreamcastLevels ? "1" : "0");
         }
         return p_stNext;
     }
@@ -472,7 +472,7 @@ static AI_tdstScriptAI *fn_p_stFindMenuModel(HIE_tdstSuperObject *p_stSO)
             }
         }
     }
-    for (p_stChild = p_stSO->p_stFirstChild; p_stChild != NULL; p_stChild = p_stChild->p_stNextBrother)
+    for (p_stChild = p_stSO->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
     {
         if ((p_stFound = fn_p_stFindMenuModel(p_stChild)) != NULL)
             return p_stFound;

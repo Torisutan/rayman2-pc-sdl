@@ -7,11 +7,12 @@
 #include "ERM/CpaError.h"
 #include "MMG/MMG_alloc.h"
 #include "ALW/ALW.h"
-extern tdstStructureHandleFunction g_a_stStructureHandleFunction[];   /* 0x0049F4C8 */
 #include "GLI/GLI_globals.h"
 #include "ALW/ALW_globals.h"
 #include "SAI/SAI.h"
 #include <string.h>
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/Actions/StdGame.h"
 
@@ -27,9 +28,6 @@ void fn_vInitAllObjectsWhenNewGameStart(void)
 /* 0x00406470 */
 extern void __cdecl CAM_fn_vReInitCameras(void);
 
-#ifndef HIE_C_ulActor
-#define HIE_C_ulActor            2
-#endif
 #define HIE_C_ulMaskSuperObjOrNoAction  0x101
 
 extern void HIE_fn_vPopMatrix(void);
@@ -37,7 +35,7 @@ void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIni
 void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 
-#define GEO_M_vCopyMatrix(a,b)                    {POS_fn_vCopyMatrix((a),(b));}
+#include "SPO/HieMtStk.h"
 #define GAM_M_h3dDataGetFamily(h3d)               ((tdxHandleToFamilyList)(h3d)->h_Family)
 #include "HIE/HieSpObj.h"
 
@@ -50,8 +48,8 @@ extern void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCha
 /* 0x00418A20 */
 extern void __cdecl fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData, unsigned short _wNumberOfElts3d);
 
-unsigned long GAM_pc_g_ulNbFixObject;        /* 0x004B7300 */
-unsigned long GAM_pc_g_a_ulFixObject[21];    /* 0x004B7304 */
+unsigned long GAM_PC_g_ulNbFixObject;        /* 0x004B7300 */
+unsigned long GAM_PC_g_a_ulFixObject[21];    /* 0x004B7304 */
 
 extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
 
@@ -101,7 +99,7 @@ void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
 	}
 }
 
-#define M_3dData_SAIFlags ((SAI_tdeFlags)(SAI_eInitWhenPlayerDead | SAI_eInitWhenReinitTheMap | SAI_eInitWhenMapLoaded))
+#include "GAM/Actions/3dData.h"
 
 #define GAM_M_p_st3dDataGetMatrixInit(h_3dData) \
     ((POS_tdstCompletePosition *)SAI_fn_p_vGetTableValuePointerOf((void *)&(h_3dData)->stGLIObjectMatrix, M_3dData_SAIFlags))
@@ -403,7 +401,7 @@ void __cdecl fn_vSnifThePlayerIsDead(void)
 
 void __cdecl fn_vSnifThePlayerIsDeadWithResurrectionAt(HIE_tdxHandleToSuperObject _hCharacterPositionOne, HIE_tdxHandleToSuperObject _hCharacterPositionTwo)
 {
-    HIE_tdxHandleToSuperObject hMaincharacter = GAM_pc_g_hMainCharacterSO;
+    HIE_tdxHandleToSuperObject hMaincharacter = GAM_PC_g_hMainCharacterSO;
 
     GAM_g_stEngineStructure.bResurection = FALSE;
 
@@ -566,7 +564,7 @@ void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSup
     }
 }
 
-extern void __cdecl GLI_pc_fn_vUnloadTexturesOfKey(unsigned long ulKey);
+extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned long ulKey);
 extern void __cdecl Mmg_fn_vFreeBlock(unsigned char ucBlockId, unsigned char ucModuleId, void *p_stMyBlocksInfo);
 #include "MMG/MMG_globals.h"
 extern void __cdecl Mmg_fn_vDeleteBlock(unsigned char ucBlockId, unsigned char ucModuleId, void *p_stMyBlocksInfo);
@@ -580,9 +578,9 @@ extern void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
 extern void __cdecl AI_fn_vAIUseFixMemory(void);   /* 0x00466840 */
 extern void __cdecl GAM_fn_vSetGameMemoryInFix(void);
 
-void __cdecl GAM_pc_fn_vFreeLevelMemoryUseFix(void)
+void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void)
 {
-    GLI_pc_fn_vUnloadTexturesOfKey(2);
+    GLI_PC_fn_vUnloadTexturesOfKey(2);
     if (SNA_PC_fn_ucGetLoadType() == 0)
     {
         Mmg_fn_vFreeBlock(1, g_ucGameModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGameModuleId]);
@@ -647,7 +645,7 @@ void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
 }
 
 /* 0x00412410 */
-unsigned long __cdecl GAM_pc_fn_ulGetHolderSize8(void)
+unsigned long __cdecl GAM_PC_fn_ulGetHolderSize8(void)
 {
     return 8;
 }

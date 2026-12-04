@@ -142,19 +142,19 @@ static unsigned char fn_bEntryMatches(IPT_tdstEntryElement *hEntry, short swMatc
     }
     for ( ulI = 0; ulI < hEntry->ulNumberOfKeyWordElement; ulI += 1 + lNbOperand )
     {
-        swKeyWord = d_stKeyWord[ulI].u_ElementUnion.swValue;
+        swKeyWord = d_stKeyWord[ulI].u_ElementUnion.swKeyWord;
         lNbOperand = fn_lNbOperand(swKeyWord);
         if ( lNbOperand < 0 || ulI + lNbOperand >= hEntry->ulNumberOfKeyWordElement )
         {
             return 0;
         }
         if ( swMatch != C_swMatchAxisZ && swKeyWord == C_swKeyWordKeyPressed
-             && d_stKeyWord[ulI + 1].u_ElementUnion.swValue == swMatch )
+             && d_stKeyWord[ulI + 1].u_ElementUnion.swKey == swMatch )
         {
             bFound = 1;
         }
         if ( swMatch == C_swMatchAxisZ && swKeyWord == C_swKeyWordJoystickAxeValue
-             && d_stKeyWord[ulI + 2].u_ElementUnion.swValue == IPT_E_JoyZValue )
+             && d_stKeyWord[ulI + 2].u_ElementUnion.swJoyAction == IPT_E_JoyZValue )
         {
             bFound = 1;
         }
@@ -172,13 +172,13 @@ static void fn_vReplacePadAction(IPT_tdstEntryElement *hEntry, short swOld, shor
     IPT_tdstKeyWordElement *d_stKeyWord = hEntry->d_stKeyWordElementArray;
     unsigned long           ulI;
 
-    for ( ulI = 0; ulI < hEntry->ulNumberOfKeyWordElement; ulI += 1 + fn_lNbOperand(d_stKeyWord[ulI].u_ElementUnion.swValue) )
+    for ( ulI = 0; ulI < hEntry->ulNumberOfKeyWordElement; ulI += 1 + fn_lNbOperand(d_stKeyWord[ulI].u_ElementUnion.swKeyWord) )
     {
-        if ( d_stKeyWord[ulI].u_ElementUnion.swValue == C_swKeyWordJoystickOrPadPressed
-             && d_stKeyWord[ulI + 1].u_ElementUnion.swValue == C_swPadNumber
-             && d_stKeyWord[ulI + 2].u_ElementUnion.swValue == swOld )
+        if ( d_stKeyWord[ulI].u_ElementUnion.swKeyWord == C_swKeyWordJoystickOrPadPressed
+             && d_stKeyWord[ulI + 1].u_ElementUnion.swPadNumber == C_swPadNumber
+             && d_stKeyWord[ulI + 2].u_ElementUnion.swPadAction == swOld )
         {
-            d_stKeyWord[ulI + 2].u_ElementUnion.swValue = swNew;
+            d_stKeyWord[ulI + 2].u_ElementUnion.swPadAction = swNew;
         }
     }
 }
@@ -203,7 +203,7 @@ static void fn_vAppendOperand(IPT_tdstEntryElement *hEntry, IPT_tdstKeyWordEleme
     gs_lPoolUsed += 1 + (long)ulNb + lNbAdd;
 
     memset(&d_stNew[0], 0, sizeof(IPT_tdstKeyWordElement));
-    d_stNew[0].u_ElementUnion.swValue = C_swKeyWordOr;
+    d_stNew[0].u_ElementUnion.swKeyWord = C_swKeyWordOr;
     for ( ulI = 0; ulI < ulNb; ulI++ )
     {
         d_stNew[1 + ulI] = hEntry->d_stKeyWordElementArray[ulI];
@@ -226,7 +226,8 @@ static IPT_tdstKeyWordElement fn_stElement(short swValue)
     IPT_tdstKeyWordElement stElement = gs_stPadTemplate;
 
     stElement.u_ElementUnion.hEntryElement = NULL;
-    stElement.u_ElementUnion.swValue = swValue;
+    /* keyword or operand: the short members of the union share one place */
+    stElement.u_ElementUnion.swKeyWord = swValue;
     return stElement;
 }
 
@@ -255,10 +256,10 @@ static void fn_vFindPadTemplate(void)
         }
         for ( ulI = 0; ulI + 2 < hEntry->ulNumberOfKeyWordElement; ulI++ )
         {
-            if ( d_stKeyWord[ulI].u_ElementUnion.swValue == C_swKeyWordJoystickOrPadPressed
-                 && d_stKeyWord[ulI + 1].u_ElementUnion.swValue == C_swPadNumber
-                 && d_stKeyWord[ulI + 2].u_ElementUnion.swValue >= IPT_E_PadFirstButton
-                 && d_stKeyWord[ulI + 2].u_ElementUnion.swValue <= IPT_E_PadLastButton )
+            if ( d_stKeyWord[ulI].u_ElementUnion.swKeyWord == C_swKeyWordJoystickOrPadPressed
+                 && d_stKeyWord[ulI + 1].u_ElementUnion.swPadNumber == C_swPadNumber
+                 && d_stKeyWord[ulI + 2].u_ElementUnion.swPadAction >= IPT_E_PadFirstButton
+                 && d_stKeyWord[ulI + 2].u_ElementUnion.swPadAction <= IPT_E_PadLastButton )
             {
                 gs_stPadTemplate = d_stKeyWord[ulI + 2];
                 gs_stPadTemplate.ucResult = 0;

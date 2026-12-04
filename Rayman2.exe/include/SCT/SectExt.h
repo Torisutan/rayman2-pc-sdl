@@ -1,6 +1,8 @@
 #ifndef RAYMAN2_SCT_SECTEXT_H
 #define RAYMAN2_SCT_SECTEXT_H
 
+#include <windows.h>
+#include "cpa_expt.h"
 #include "SCT/Sector.h"
 
 #ifndef CODEWARRIOR
@@ -14,6 +16,30 @@ static
 #endif
 __inline HIE_tdstSuperObject *SECT_GetSectorInActivityList(SECT_tdxHandleOfElementLstActivityInteraction hActivityList)
     { return(hActivityList->hPointerOfSectorSO); }
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline HIE_tdstSuperObject *SECT_GetSectorInGraphicList(SECT_tdxHandleOfElementLstGraphicInteraction hGraphicList)
+    { return(hGraphicList->hPointerOfSectorSO); }
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline char SCT_fn_wGetModeInGraphicList(SECT_tdxHandleOfElementLstGraphicInteraction hGraphicList)
+    { return(hGraphicList->cDisplayMode); }
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline HIE_tdstSuperObject *SECT_GetSectorInSoundList(SECT_tdxHandleOfElementLstSoundInteraction hSoundList)
+    { return(hSoundList->hPointerOfSectorSO); }
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline long SCT_fn_lGetVolumeInSoundList(SECT_tdxHandleOfElementLstSoundInteraction hSoundList)
+    { return(hSoundList->lVolume); }
 
 #ifndef CODEWARRIOR
 static
@@ -45,12 +71,70 @@ static
 __inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetNextActivityNodeInActivityList(SECT_tdxHandleOfElementLstActivityInteraction _hActNode)
     { return(LST2_M_StaticGetNextElement( _hActNode)); }
 
+extern CPA_EXPORT BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSectorObject _hSector);
+
+extern CPA_EXPORT void SECT_fn_vGetMinPointInBorder (SECT_tdxHandleOfSectorObject _hSector,
+													 MTH3D_tdstVector			 *_p_stMinPoint);
+
+extern CPA_EXPORT void SECT_fn_vGetMaxPointInBorder (SECT_tdxHandleOfSectorObject _hSector,
+													 MTH3D_tdstVector			 *_p_stMaxPoint);
+
+MTH3D_tdstVector *SECT_fn_p_stGetMinPointInBorder(SECT_tdxHandleOfSectorObject _hSector);
+MTH3D_tdstVector *SECT_fn_p_stGetMaxPointInBorder(SECT_tdxHandleOfSectorObject _hSector);
+
+extern CPA_EXPORT void SECT_fn_vGetCenterOfBorder (SECT_tdxHandleOfSectorObject _hSector,
+												   MTH3D_tdstVector			   *_p_stCenter);
+
+static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetFirstGraphicNodeInGraphicList(HIE_tdstSuperObject *_hSector)
+{
+  return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInGraphicInteraction));
+}
+
+static __inline SECT_tdxHandleOfElementLstSoundInteraction SECT_fn_hGetFirstSoundNodeInSoundList(HIE_tdstSuperObject *_hSector)
+{
+  return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInSoundInteraction));
+}
+
+static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetNextGraphicNodeInGraphicList(SECT_tdxHandleOfElementLstGraphicInteraction _GraphicNode)
+{
+  return(LST2_M_StaticGetNextElement( _GraphicNode));
+}
+
+static __inline SECT_tdxHandleOfElementLstSoundInteraction SECT_fn_hGetNextSoundNodeInSoundList(SECT_tdxHandleOfElementLstSoundInteraction _hSoundNode)
+{
+  return(LST2_M_StaticGetNextElement( _hSoundNode));
+}
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline int SECT_fn_iGetNumberOfNodesInCollisionList(HIE_tdxHandleToSuperObject hSector)
+{
+	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInCollisionInteraction);
+}
+
 #ifndef CODEWARRIOR
 static
 #endif
 __inline int SECT_fn_iGetNumberOfNodesInActivityInteractionList(HIE_tdstSuperObject *hSector)
 {
 	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInActivityInteraction);
+}
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline int SECT_fn_iGetNumberOfNodesInGraphicInteractionList(HIE_tdstSuperObject *hSector)
+{
+	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInGraphicInteraction);
+}
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline int SECT_fn_iGetNumberOfNodesInSoundInteractionList(HIE_tdstSuperObject *hSector)
+{
+	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInSoundInteraction);
 }
 
 #define SECT_M_ForEachCharListInSector(_hSector,_hCharList,_i) \
@@ -61,6 +145,15 @@ for														\
 	_i++,_hCharList=SECT_fn_hGetNextCharListInSector(_hCharList)			\
 )
 
+#define SECT_M_ForEachCollisionNodeInCollisionInteractionList(_hSector,_hCollList,_i) \
+for														\
+(														\
+	_i=SECT_fn_iGetNumberOfNodesInCollisionList(_hSector), \
+	(_hCollList)=SECT_fn_hGetFirstCollisionNodeInCollisionList(_hSector);		\
+	_i>0; 									\
+	_i--,(_hCollList)=SECT_fn_hGetNextCollisionNodeInCollisionList(_hCollList)			\
+)
+
 #define SECT_M_ForEachActivityNodeInActivityInteractionList(_hSector,_hActList,_i) \
 for														\
 (														\
@@ -68,6 +161,24 @@ for														\
 	(_hActList)=SECT_fn_hGetFirstActivityNodeInActivityList(_hSector);		\
 	_i>0; 									\
 	_i--,(_hActList)=SECT_fn_hGetNextActivityNodeInActivityList(_hActList)			\
+)
+
+#define SECT_M_ForEachGraphicNodeInGraphicInteractionList(_hSector,_hGraList,_i) \
+for														\
+(														\
+	_i=SECT_fn_iGetNumberOfNodesInGraphicInteractionList(_hSector), \
+	(_hGraList)=SECT_fn_hGetFirstGraphicNodeInGraphicList(_hSector);		\
+	_i>0; 									\
+	_i--,(_hGraList)=SECT_fn_hGetNextGraphicNodeInGraphicList(_hGraList)			\
+)
+
+#define SECT_M_ForEachSoundNodeInSoundInteractionList(_hSector,_hSoundList,_i) \
+for														\
+(														\
+	_i=SECT_fn_iGetNumberOfNodesInSoundInteractionList(_hSector), \
+	(_hSoundList)=SECT_fn_hGetFirstSoundNodeInSoundList(_hSector);		\
+	_i>0; 									\
+	_i--,(_hSoundList)=SECT_fn_hGetNextSoundNodeInSoundList(_hSoundList)			\
 )
 
 #endif

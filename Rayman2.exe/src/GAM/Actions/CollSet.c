@@ -32,6 +32,8 @@
 /* 0x004078C0 */
 extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
 /* 0x0040CB00 */
@@ -373,11 +375,6 @@ unsigned char __cdecl fn_ucCollSetGetCollComputeFrequencySO(void *hSuperObject)
 {
     void *hCollSet = hSuperObject ? M_GAM_SOGetCollSet(hSuperObject) : NULL;
     return (unsigned char)(hCollSet ? fn_ucCollSetGetCollComputeFrequency(hCollSet) : 1);
-}
-
-static __inline void *fn_h3dDataGetFamily(MS_tdxHandleTo3dData h_3dData)
-{
-    return(h_3dData->h_Family);
 }
 
 void __cdecl fn_vCorrectAllActivationLists(struct tdstEngineObject_ *p_stObject)

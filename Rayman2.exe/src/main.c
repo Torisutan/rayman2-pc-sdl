@@ -6,7 +6,7 @@
 #include <string.h>
 #endif
 
-extern int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
+extern int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
                              HINSTANCE hPrevInstance,
                              char     *p_szCmdLine,
                              int       iShowCmd);
@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
             strcat(szCmdLine, " ");
         strcat(szCmdLine, argv[i]);
     }
-    return GAM_pc_fn_WinMain(NULL, NULL, szCmdLine, 1);
+    return GAM_PC_fn_WinMain(NULL, NULL, szCmdLine, 1);
 }
 #else
 int WINAPI WinMain(HINSTANCE hInstance,
@@ -35,6 +35,6 @@ int WINAPI WinMain(HINSTANCE hInstance,
                    LPSTR     lpCmdLine,
                    int       nShowCmd)
 {
-    return GAM_pc_fn_WinMain(hInstance, hPrevInstance, lpCmdLine, nShowCmd);
+    return GAM_PC_fn_WinMain(hInstance, hPrevInstance, lpCmdLine, nShowCmd);
 }
 #endif

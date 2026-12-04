@@ -11,7 +11,7 @@
 static unsigned char SAI_g_ucBitstreamByte;
 static unsigned char SAI_g_ucBitstreamCount;
 
-extern char *__cdecl FUN_004928c0(void);
+extern char *__cdecl FIL_PC_fn_szGetTempPath(void);
 
 #include "SAI/ErmSai.h"
 
@@ -32,26 +32,28 @@ unsigned char __cdecl SAI_fn_ucSaveAllGameTableValues(
     FILE                    *p_File;
     char                     szTmpPath[260];
 
-    sprintf(szTmpPath, "%s/TT.tmp", FUN_004928c0());
-    FIL_pc_M_bDeleteFile(szTmpPath);
+    sprintf(szTmpPath, "%s/TT.tmp", FIL_PC_fn_szGetTempPath());
+    FIL_PC_M_bDeleteFile(szTmpPath);
     FIL_fn_bValidatePath(".", _p_cFileName);
 
     p_File = fopen(szTmpPath, "wb");
     if (p_File != NULL)
     {
         fn_vResetBitstream();
-        for (; hListEntry != NULL; hListEntry = hListEntry->p_stNextEntry)
+
+        while(hListEntry)
         {
-            if ((hListEntry->eFlags & _eFlags) != 0)
+            if( hListEntry->eFlags & _eFlags )
                 fn_ucSaveGameTableValue(hListEntry, p_File);
+            hListEntry=hListEntry->p_stNextEntry;
         }
         fn_vFlushBitstream(p_File);
         fclose(p_File);
-        FUN_0048d2c0(szTmpPath, _p_cFileName, 2);
+        SAI_PC_fn_vEncodeFile(szTmpPath, _p_cFileName, 2);
     }
     else
         bReturn = SAI_FALSE;
-    FIL_pc_M_bDeleteFile(szTmpPath);
+    FIL_PC_M_bDeleteFile(szTmpPath);
     return bReturn;
 }
 
@@ -154,7 +156,7 @@ unsigned char __cdecl fn_ucLoadGameTableValue(SAI_tdxHandleToListEntry hListEntr
     unsigned char bReturn = SAI_TRUE;
 
     if (!feof(p_File))
-    switch (hListEntry->eFlags & SAI_C_TypesFlags)
+    switch( hListEntry->eFlags & SAI_C_TypesFlags )
     {
      case SAI_eType8:
         fread(&hListEntry->uData.ucCharData, 1, 1, p_File);
@@ -197,22 +199,24 @@ unsigned char __cdecl SAI_fn_ucLoadAllGameTableValues(
     FILE                    *p_File;
     char                     szTmpPath[260];
 
-    sprintf(szTmpPath, "%s/TT.tmp", FUN_004928c0());
-    FIL_pc_M_bDeleteFile(szTmpPath);
+    sprintf(szTmpPath, "%s/TT.tmp", FIL_PC_fn_szGetTempPath());
+    FIL_PC_M_bDeleteFile(szTmpPath);
 
-    if (FUN_0048d370(_p_cFileName, szTmpPath, 2) &&
+    if (SAI_PC_fn_bDecodeFile(_p_cFileName, szTmpPath, 2) &&
         (p_File = fopen(szTmpPath, "rb")) != NULL)
     {
         fn_vResetBitstream();
-        for (; hListEntry != NULL; hListEntry = hListEntry->p_stNextEntry)
+
+        while(hListEntry)
         {
-            if ((hListEntry->eFlags & _eFlags) != 0)
+            if( hListEntry->eFlags & _eFlags )
                 fn_ucLoadGameTableValue(hListEntry, p_File);
+            hListEntry=hListEntry->p_stNextEntry;
         }
         fclose(p_File);
         bReturn = SAI_TRUE;
     }
-    FIL_pc_M_bDeleteFile(szTmpPath);
+    FIL_PC_M_bDeleteFile(szTmpPath);
     return bReturn;
 }
 

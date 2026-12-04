@@ -10,51 +10,48 @@ unsigned char __cdecl fn_bMicroGetActivationFlag(void *h_MS_Micro)
 }
 
 /* 0x00501540 */
-static char GLI_pc_gs_aszTexturePath[0x104];
+static char GLI_PC_gs_aszTexturePath[0x104];
 
 char *__cdecl GLI_fn_szGetPathOfTexture(void)
 {
-    return GLI_pc_gs_aszTexturePath;
+    return GLI_PC_gs_aszTexturePath;
 }
 
 /* 0x0042d1c0 */
-int __cdecl GLI_pc_fn_lHalveTextureWidth(void *hTexture)
+int __cdecl GLI_PC_fn_lHalveTextureWidth(struct GLI_tdstTexture_ *hTexture)
 {
-    typedef int (__cdecl *pfn_GetSize)(void *);
     int lSizeBefore;
 
     /* 0x00504824 */
-    lSizeBefore = (*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(hTexture);
-    ((GLI_tdstTexture *)hTexture)->uwWidth >>= 1;
-    return lSizeBefore - (*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(hTexture);
+    lSizeBefore = (*GLI_DRV_lGetSizeOfTexture)(hTexture);
+    hTexture->uwWidth >>= 1;
+    return lSizeBefore - (*GLI_DRV_lGetSizeOfTexture)(hTexture);
 }
 
 /* 0x0042d1f0 */
-int __cdecl GLI_pc_fn_lHalveTextureHeight(void *hTexture)
+int __cdecl GLI_PC_fn_lHalveTextureHeight(struct GLI_tdstTexture_ *hTexture)
 {
-    typedef int (__cdecl *pfn_GetSize)(void *);
     int lSizeBefore;
 
     /* 0x00504824 */
-    lSizeBefore = (*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(hTexture);
-    ((GLI_tdstTexture *)hTexture)->uwHeight >>= 1;
-    return lSizeBefore - (*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(hTexture);
+    lSizeBefore = (*GLI_DRV_lGetSizeOfTexture)(hTexture);
+    hTexture->uwHeight >>= 1;
+    return lSizeBefore - (*GLI_DRV_lGetSizeOfTexture)(hTexture);
 }
 
 /* 0x0042d220 */
-int __cdecl GLI_pc_fn_lHalveTextureMipBoth(void *hTexture)
+int __cdecl GLI_PC_fn_lHalveTextureMipBoth(struct GLI_tdstTexture_ *hTexture)
 {
-    typedef int (__cdecl *pfn_GetSize)(void *);
     int lSizeBefore;
 
-    if (((GLI_tdstTexture *)hTexture)->uwHeight > 4 &&
-        ((GLI_tdstTexture *)hTexture)->uwWidth > 4)
+    if (hTexture->uwHeight > 4 &&
+        hTexture->uwWidth > 4)
     {
-        lSizeBefore = (*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(hTexture);
-        ((GLI_tdstTexture *)hTexture)->uwHeight >>= 1;
-        ((GLI_tdstTexture *)hTexture)->uwWidth >>= 1;
-        ((GLI_tdstTexture *)hTexture)->ulCompressionCounter += 1;
-        return lSizeBefore - (*(pfn_GetSize *)GLI_DRV_lGetSizeOfTexture)(hTexture);
+        lSizeBefore = (*GLI_DRV_lGetSizeOfTexture)(hTexture);
+        hTexture->uwHeight >>= 1;
+        hTexture->uwWidth >>= 1;
+        hTexture->ulCompressionCounter += 1;
+        return lSizeBefore - (*GLI_DRV_lGetSizeOfTexture)(hTexture);
     }
     return 0;
 }

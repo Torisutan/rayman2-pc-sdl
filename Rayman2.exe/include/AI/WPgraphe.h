@@ -32,4 +32,21 @@ long __cdecl WPG_fn_lAddArcToWayPoint(WP_tdHandleOfGraph hGraph, WP_tdhWayPoint 
                                       WP_tdhWayPoint hDstWayPoint, long lWeight,
                                       unsigned long ulCapability);            /* 0x0047F730 */
 
+long WPG_fn_lChangeLinkCapabilities (WP_tdHandleOfGraph hGraph,
+                                     WP_tdhWayPoint hSrcWayPoint,
+                                     WP_tdhWayPoint hDstWayPoint,
+                                     unsigned long ulCapability, long lValue ) ;   /* 0x0047F7A0 */
+long WPG_fn_lGetLinkCapabilities (WP_tdHandleOfGraph hGraph,
+                                  WP_tdhWayPoint hSrcWayPoint,
+                                  WP_tdhWayPoint hDstWayPoint,
+                                  unsigned long* p_ulCapability ) ;                /* 0x0047F800 */
+long WPG_fn_lChangeLinkWeight (WP_tdHandleOfGraph hGraph,
+                               WP_tdhWayPoint hSrcWayPoint,
+                               WP_tdhWayPoint hDstWayPoint,
+                               long lWeight) ;                                     /* 0x0047F860 */
+long WPG_fn_lGetLinkWeight (WP_tdHandleOfGraph hGraph,
+                            WP_tdhWayPoint hSrcWayPoint,
+                            WP_tdhWayPoint hDstWayPoint,
+                            long *p_lWeight ) ;                                    /* 0x0047F8C0 */
+
 #endif

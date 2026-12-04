@@ -1,5 +1,10 @@
 #pragma once
 
+#include <windows.h>
+#include "MTH/MTH_types.h"
+
+typedef MTH_tdxReal GLD_tdxValue;
+
 typedef struct GLD_tdstViewportAttributes_
 {
     unsigned long dwInitialHeight;
@@ -32,3 +37,31 @@ typedef struct GLD_tdstViewportAttributes_
     short         hDevice;
     short         hViewport;
 } GLD_tdstViewportAttributes, *GLD_tdpstViewportAttributes;
+
+typedef struct GLD_tdstDeviceAttributes_
+{
+    DWORD           dwHeight;
+    DWORD           dwWidth;
+
+    GLD_tdxValue    xInvPixelDimensionX ;
+    GLD_tdxValue    xInvPixelDimensionY ;
+
+    char            *p_cVirtualScreen;
+    LONG            lPitch;
+    short           *p_sZBuffer;
+
+    DWORD           dwFullScreenModeX;
+    DWORD           dwFullScreenModeY;
+    DWORD           dwFullScreenModeBpp;
+
+    HWND            hFullScreenModeWnd;
+    HWND            hNormalModeWnd;
+
+    BOOL            bFullScreen;
+    unsigned int    uiTypeDriver;
+#if defined(WIN32)
+    POINT           pClientOnPrimary;
+    RECT            rtClientRect;
+    RECT            rtWindowRect;
+#endif
+} GLD_tdstDeviceAttributes, *GLD_tdpstDeviceAttributes;

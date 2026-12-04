@@ -102,17 +102,17 @@ extern void *GAM_g_pAnimStack500288;
 extern void *GAM_g_pAnimStack500298;
 
 /* 0x004A6B38 */
-struct HIE_tdstSuperObject;
+struct HIE_tdstSuperObject_;
 struct tdstFrame3d_;
 struct tdstAnim3d_;
 
 /* 0x0041A400 */
-void __cdecl fn_vUpdateFrame(struct HIE_tdstSuperObject *_p_stSuperObject, struct tdstFrame3d_ *_p_stFrame,
+void __cdecl fn_vUpdateFrame(struct HIE_tdstSuperObject_ *_p_stSuperObject, struct tdstFrame3d_ *_p_stFrame,
                              struct tdstAnim3d_ *_p_stAnim3d, unsigned short _uwFrame);
 
 struct tdstAChannel_;
 /* 0x0041A610 */
-void __cdecl fn_vUpdateFrameMatrix(struct HIE_tdstSuperObject *_p_stSuperObject, struct tdstFrame3d_ *_p_stFrame,
+void __cdecl fn_vUpdateFrameMatrix(struct HIE_tdstSuperObject_ *_p_stSuperObject, struct tdstFrame3d_ *_p_stFrame,
                                    struct tdstAnim3d_ *_p_stAnim3d, unsigned short _uwFrame,
                                    unsigned char ucForceUpdate, struct tdstAChannel_ *d_stChannelArray);
 

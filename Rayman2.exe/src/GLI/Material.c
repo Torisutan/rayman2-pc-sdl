@@ -1,6 +1,8 @@
 #include "GLI/Material.h"
 #include "GLI/GLI_types.h"
 #include "GLI/mater_st.h"
+#include "GLI/GLI_Defn.h"
+#include "GLI/Texture.h"
 #include "MTH/MTH_flt.h"
 #include "MMG/MMG_alloc.h"
 #include "GEO/GEO_globals.h"
@@ -20,7 +22,7 @@ static unsigned long GLI_M_gs_lActualRefreshNumber_storage;  /* 0x4a726c */
 /* 0x443360 */
 typedef void (__cdecl *pfn_FinalizeMaterial_t)(int);
 
-#define GLI_fn_vFinalizeMaterial(h)    GLI_vUnLockAnimatedTexture((void *)(h))
+#define GLI_fn_vFinalizeMaterial(h)    GLI_vUnLockAnimatedTexture(h)
 
 /* 0x00426F50 */
 void __cdecl GLI_xSetLightState(void *p_stLight, long b_lOnOff);
@@ -29,14 +31,14 @@ void __cdecl GLI_xGetLightState(void *p_stLight, long *pb_lOnOff);
 /* 0x00503D5C */
 static float gs_fCoefOfMultiplicationForScolledTextures;
 
-void __cdecl GLI_xSetMaterialType(void *hMaterial, unsigned long xMType)
+void __cdecl GLI_xSetMaterialType( ACP_tdxHandleOfMaterial hMaterial, unsigned long xMType )
 {
-    *(unsigned long *)hMaterial = xMType;
+    hMaterial->ulMaterialType = xMType;
 }
 
-void __cdecl GLI_xGetMaterialType(void *hMaterial, unsigned long *xMType)
+void __cdecl GLI_xGetMaterialType( ACP_tdxHandleOfMaterial hMaterial, unsigned long *xMType )
 {
-    *xMType = *(unsigned long *)hMaterial;
+    *xMType = hMaterial->ulMaterialType;
 }
 #define GLI_M_gs_fCoefMulScrolledTex (gs_fCoefOfMultiplicationForScolledTextures)
 
@@ -63,13 +65,12 @@ float         GLI_M_g_xBaseTimeForAnim_storage; /* 0x503d60 */
 
 extern tdstEngineObject *g_AlphabetCharacterPointer;
 
-void __cdecl GLI_xCreateMaterial(void **p_hMaterial)
+void __cdecl GLI_xCreateMaterial( ACP_tdxHandleOfMaterial *hMaterial )
 {
-    struct GLI_tdstMaterial_ *p_stMat;
 
     if (GLI_g_ucMaterialAllocState != 2) {
         Mmg_fn_v_SetModeAlloc(GLI_g_ucMemoryModule, GLI_g_ucMemoryMode, 0);
-        *p_hMaterial = fn_p_vGenAlloc(0x78, 0);
+        *hMaterial = fn_p_vGenAlloc(0x78, 0);
     }
     if (GLI_g_ucMaterialAllocState == 2) {
 
@@ -81,267 +82,217 @@ fallback_path:
             GLI_g_ucMaterialAllocState = 2;
         }
         Mmg_fn_v_SetModeAlloc(GLI_g_ucMemoryModule, 0xff, 0);
-        *p_hMaterial = fn_p_vGenAlloc(0x78, 0);
+        *hMaterial = fn_p_vGenAlloc(0x78, 0);
     } else if (GLI_g_ucMaterialAllocState == 1) {
-        if (*p_hMaterial != NULL) goto fill_block;
+        if (*hMaterial != NULL) goto fill_block;
         goto fallback_path;
     }
-    if (*p_hMaterial == NULL) {
+    if (*hMaterial == NULL) {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(4, GLI_g_ucMemoryModule, 0, 1, -1, 0xff, 0xff, NULL);
     }
 
 fill_block:
 
-    memset(*p_hMaterial, 0, 0x78);
+    memset(*hMaterial, 0, 0x78);
 
-    p_stMat = (struct GLI_tdstMaterial_ *)*p_hMaterial;
+    (*hMaterial)->stAmbient.xR = MTH_C_ZERO;
+    (*hMaterial)->stAmbient.xG = MTH_M_xConstFloatToReal(0.1f);
+    (*hMaterial)->stAmbient.xB = MTH_M_xConstFloatToReal(0.1f);
 
-    p_stMat->ulMaterialType = 0xFFFFFFFF;
+    (*hMaterial)->stDiffuse.xR = MTH_M_xConstFloatToReal(0.8f);
+    (*hMaterial)->stDiffuse.xG = MTH_M_xConstFloatToReal(0.8f);
+    (*hMaterial)->stDiffuse.xB = MTH_M_xConstFloatToReal(0.8f);
 
-    p_stMat->stAmbient.xR = MTH_C_ZERO;
-    p_stMat->stAmbient.xG = MTH_M_xConstFloatToReal(0.1f);
-    p_stMat->stAmbient.xB = MTH_M_xConstFloatToReal(0.1f);
+    (*hMaterial)->stColor.xR = MTH_C_ONE;
+    (*hMaterial)->stColor.xG = MTH_C_ZERO;
+    (*hMaterial)->stColor.xB = MTH_C_ONE;
 
-    p_stMat->stDiffuse.xR = MTH_M_xConstFloatToReal(0.8f);
-    p_stMat->stDiffuse.xG = MTH_M_xConstFloatToReal(0.8f);
-    p_stMat->stDiffuse.xB = MTH_M_xConstFloatToReal(0.8f);
+    (*hMaterial)->p_stTexture = NULL;
+    (*hMaterial)->ulMaterialType = 0xFFFFFFFF;
+    (*hMaterial)->lIncrementIsEnable = 0;
 
-    p_stMat->stColor.xR = MTH_C_ONE;
-    p_stMat->stColor.xG = MTH_C_ZERO;
-    p_stMat->stColor.xB = MTH_C_ONE;
+    (*hMaterial)->p_stFistAnimatedTExtureNode = NULL;
+    (*hMaterial)->p_stActualAnimatedTExtureNode = NULL;
+    (*hMaterial)->lNumberOfDisplayNode = 0;
+    *(unsigned long *)&(*hMaterial)->xActualDisplayTimeSinceStartOfLastTexture = GLI_g_ulDefaultHandle70;
+    (*hMaterial)->dwActualRefreshNumber = GLI_g_ulDefaultHandle60;
 
-    p_stMat->lIncrementIsEnable = 0;
-    p_stMat->p_stTexture = NULL;
-
-    p_stMat->p_stFistAnimatedTExtureNode = NULL;
-    p_stMat->p_stActualAnimatedTExtureNode = NULL;
-    p_stMat->lNumberOfDisplayNode = 0;
-    *(unsigned long *)&p_stMat->xActualDisplayTimeSinceStartOfLastTexture = GLI_g_ulDefaultHandle70;
-    p_stMat->dwActualRefreshNumber = GLI_g_ulDefaultHandle60;
-
-    GLI_fn_vFinalizeMaterial((int)p_stMat);
+    GLI_fn_vFinalizeMaterial(*hMaterial);
 }
 
 /* 0x00424770 */
-void __cdecl GLI_xDuplicateMaterial(void **p_hDest, void *hSource)
+void __cdecl GLI_xDuplicateMaterial( ACP_tdxHandleOfMaterial *p_hDest, ACP_tdxHandleOfMaterial hSource )
 {
-    typedef struct { unsigned long ul[0x1e]; } GLI_tdst30Dword;
-    unsigned long  aColor[4];
-    long           lSpecExp;
-    void          *pTexture;
-    long           lType;
+    GEO_tdstColor            stColor;
+    long                     lSpecularExponent;
+    struct GLI_tdstTexture_ *p_stTexture;
+    unsigned long            xMType;
 
     GLI_xCreateMaterial(p_hDest);
 
-    *(GLI_tdst30Dword *)*p_hDest = *(GLI_tdst30Dword *)hSource;
+    **p_hDest = *hSource;
 
-    GLI_xGetMaterialAmbientCoef(hSource, aColor);   GLI_xSetMaterialAmbientCoef(*p_hDest, aColor);
-    GLI_xGetMaterialDiffuseCoef(hSource, aColor);   GLI_xSetMaterialDiffuseCoef(*p_hDest, aColor);
-    GLI_xGetMaterialColor(hSource, aColor);         GLI_xSetMaterialColor(*p_hDest, aColor);
-    GLI_xGetMaterialTexture(hSource, &pTexture);    GLI_xSetMaterialTexture(*p_hDest, pTexture);
-    GLI_xGetLightState(hSource, &lType);   /* 0x426f50 */
-    GLI_xSetLightState(*p_hDest, lType);
-    GLI_xGetMaterialSpecularCoef(hSource, &lSpecExp, aColor);
-    GLI_xSetMaterialSpecularCoef(*p_hDest, lSpecExp, aColor);
+    GLI_xGetMaterialAmbientCoef(hSource, &stColor);       GLI_xSetMaterialAmbientCoef(*p_hDest, &stColor);
+    GLI_xGetMaterialDiffuseCoef(hSource, &stColor);       GLI_xSetMaterialDiffuseCoef(*p_hDest, &stColor);
+    GLI_xGetMaterialColor(hSource, &stColor);             GLI_xSetMaterialColor(*p_hDest, &stColor);
+    GLI_xGetMaterialTexture(hSource, &p_stTexture);       GLI_xSetMaterialTexture(*p_hDest, p_stTexture);
+    GLI_xGetMaterialType(hSource, &xMType);   /* 0x426F50 */
+    GLI_xSetMaterialType(*p_hDest, xMType);   /* 0x426F40 */
+    GLI_xGetMaterialSpecularCoef(hSource, &lSpecularExponent, &stColor);
+    GLI_xSetMaterialSpecularCoef(*p_hDest, lSpecularExponent, &stColor);
 }
 
 /* 0x00424860 */
-void __cdecl GLI_xSetMaterialAmbientCoef(void *hMaterial, void *p_stColor)
+void __cdecl GLI_xSetMaterialAmbientCoef( ACP_tdxHandleOfMaterial hMaterial, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    hMat->stAmbient = *(GEO_tdstColor *)p_stColor;
+	hMaterial->stAmbient = *p_stColor;
 }
 
 /* 0x00424890 */
-void __cdecl GLI_xGetMaterialAmbientCoef(void *hMaterial, void *p_stColor)
+void __cdecl GLI_xGetMaterialAmbientCoef( ACP_tdxHandleOfMaterial hMaterial, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    *(GEO_tdstColor *)p_stColor = hMat->stAmbient;
+	*p_stColor = hMaterial->stAmbient;
 }
 
 /* 0x004248c0 */
-void __cdecl GLI_xSetMaterialColor(void *hMaterial, void *p_stColor)
+void __cdecl GLI_xSetMaterialColor( ACP_tdxHandleOfMaterial hMaterial, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    hMat->stColor = *(GEO_tdstColor *)p_stColor;
+	hMaterial->stColor = *p_stColor;
 }
 
 /* 0x004248f0 */
-void __cdecl GLI_xGetMaterialColor(void *hMaterial, void *p_stColor)
+void __cdecl GLI_xGetMaterialColor( ACP_tdxHandleOfMaterial hMaterial, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    *(GEO_tdstColor *)p_stColor = hMat->stColor;
+	*p_stColor = hMaterial->stColor;
 }
 
 /* 0x00424920 */
-void __cdecl GLI_xSetMaterialDiffuseCoef(void *hMaterial, void *p_stColor)
+void __cdecl GLI_xSetMaterialDiffuseCoef( ACP_tdxHandleOfMaterial hMaterial, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    hMat->stDiffuse = *(GEO_tdstColor *)p_stColor;
+	hMaterial->stDiffuse = *p_stColor;
 }
 
 /* 0x00424950 */
-void __cdecl GLI_xGetMaterialDiffuseCoef(void *hMaterial, void *p_stColor)
+void __cdecl GLI_xGetMaterialDiffuseCoef( ACP_tdxHandleOfMaterial hMaterial, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    *(GEO_tdstColor *)p_stColor = hMat->stDiffuse;
+	*p_stColor = hMaterial->stDiffuse;
 }
 
 /* 0x00424980 */
-void __cdecl GLI_xSetMaterialSpecularCoef(void *hMaterial, long lExp, void *p_stColor)
+void __cdecl GLI_xSetMaterialSpecularCoef( ACP_tdxHandleOfMaterial hMaterial, long lSpecularExponent, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    hMat->stSpecular = *(GEO_tdstColor *)p_stColor;
-    hMat->lSpecularExponent = lExp;
+	hMaterial->stSpecular = *p_stColor;
+	hMaterial->lSpecularExponent = lSpecularExponent;
 }
 
 /* 0x004249b0 */
-void __cdecl GLI_xGetMaterialSpecularCoef(void *hMaterial, long *p_lExp, void *p_stColor)
+void __cdecl GLI_xGetMaterialSpecularCoef( ACP_tdxHandleOfMaterial hMaterial, long *p_lSpecularExponent, struct GEO_tdstColor_ *p_stColor )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    *(GEO_tdstColor *)p_stColor = hMat->stSpecular;
-    *p_lExp = hMat->lSpecularExponent;
+	*p_stColor = hMaterial->stSpecular;
+	*p_lSpecularExponent = hMaterial->lSpecularExponent;
 }
 
 /* 0x004249e0 */
-void __cdecl GLI_vSetMaterialAsChromed(void *hMaterial, long bChromed)
+void __cdecl GLI_vSetMaterialAsChromed ( ACP_tdxHandleOfMaterial hMaterial , long bChromed )
 {
     if (bChromed != 0) {
-        *(unsigned long *)hMaterial &= (GLI_C_lAllIsEnable - GLI_C_lIsNotChromed);
+        hMaterial->ulMaterialType &= (GLI_C_lAllIsEnable - GLI_C_lIsNotChromed);
     } else {
-        *(unsigned long *)hMaterial |= GLI_C_lIsNotChromed;
+        hMaterial->ulMaterialType |= GLI_C_lIsNotChromed;
     }
 }
 
-void __cdecl GLI_xSetMaterialTexture(void *hMaterial, void *p_stTexture)
+void __cdecl GLI_xSetMaterialTexture( ACP_tdxHandleOfMaterial hMaterial, struct GLI_tdstTexture_ *p_stTexture )
 {
-    struct GLI_tdstMaterial_ *p_stMat = (struct GLI_tdstMaterial_ *)hMaterial;
-    GLI_tdstTexture *p_stTex = (GLI_tdstTexture *)p_stTexture;
+    hMaterial->p_stTexture = p_stTexture;
+    if (p_stTexture != NULL) {
 
-    p_stMat->p_stTexture = p_stTex;
-    if (p_stTex != NULL) {
-
-        if (*(unsigned char *)&p_stTex->ulTextureCaps & 0x08)
-            p_stMat->ulMaterialType &= 0xfffffbffUL;
-        if (*(unsigned char *)&p_stTex->ulTextureCaps & 0x40) {
-            p_stMat->ulMaterialType &= 0xf7ffffffUL;
+        if (*(unsigned char *)&p_stTexture->ulTextureCaps & GLI_C_lAlphaTexture)
+            hMaterial->ulMaterialType &= ~GLI_C_lIsTestingBackface;
+        if (*(unsigned char *)&p_stTexture->ulTextureCaps & GLI_C_lNoZBufferWriteTexture) {
+            hMaterial->ulMaterialType &= ~GLI_C_lIsWriteZBuffer;
             return;
         }
     }
-    p_stMat->ulMaterialType |= 0x08000000UL;
+    hMaterial->ulMaterialType |= GLI_C_lIsWriteZBuffer;
 }
 
 /* 0x00424a40 */
-void __cdecl GLI_xGetMaterialTexture(void *hMaterial, void **p_hTexture)
+void __cdecl GLI_xGetMaterialTexture( ACP_tdxHandleOfMaterial hMaterial, struct GLI_tdstTexture_ **p_stTexture )
 {
 
-    *p_hTexture = ((ACP_tdxHandleOfMaterial)hMaterial)->p_stTexture;
+    *p_stTexture = hMaterial->p_stTexture;
 }
 
-void __cdecl GLI_xSetMaterialTextureScrollingCoef(void *hMaterial, long lNumberOfTexture,
-                                                  long bSwitch, MTH_tdxReal fUSpeed,
-                                                  MTH_tdxReal fVSpeed)
+void __cdecl GLI_xSetMaterialTextureScrollingCoef( ACP_tdxHandleOfMaterial hMaterial , long lNumberOfTexture , long bSwitch , MTH_tdxReal fUSpeed , MTH_tdxReal fVSpeed )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    hMat->fAddU = hMat->fConstantAddU = fUSpeed ;
-    hMat->fAddV = hMat->fConstantAddV = fVSpeed ;
-    hMat->lIncrementIsEnable = bSwitch ;
+    hMaterial->fAddU = hMaterial->fConstantAddU = fUSpeed ;
+    hMaterial->fAddV = hMaterial->fConstantAddV = fVSpeed ;
+    hMaterial->lIncrementIsEnable = bSwitch ;
 
     if ((MTH_M_bEqual(fUSpeed, MTH_C_ZERO)) && (MTH_M_bEqual(fVSpeed, MTH_C_ZERO)))
-        hMat->lIncrementIsEnable = 0;
+        hMaterial->lIncrementIsEnable = 0;
 }
 
-void __cdecl GLI_xSetMaterialTextureDecalage(void *hMaterial, long lNumberOfTexture,
-                                             long bSwitch, MTH_tdxReal fUSpeed,
-                                             MTH_tdxReal fVSpeed)
+void __cdecl GLI_xSetMaterialTextureDecalage( ACP_tdxHandleOfMaterial hMaterial , long lNumberOfTexture , long bSwitch , MTH_tdxReal fUSpeed , MTH_tdxReal fVSpeed )
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    hMat->fAddU = fUSpeed ;
-    hMat->fAddV = fVSpeed ;
-    hMat->lIncrementIsEnable = bSwitch ;
-    if ((MTH_M_bEqual(hMat->fAddU, MTH_C_ZERO)) && (MTH_M_bEqual(hMat->fAddV, MTH_C_ZERO)))
-        hMat->lIncrementIsEnable = 0;
+    hMaterial->fAddU = fUSpeed ;
+    hMaterial->fAddV = fVSpeed ;
+    hMaterial->lIncrementIsEnable = bSwitch ;
+    if ((MTH_M_bEqual(hMaterial->fAddU, MTH_C_ZERO)) && (MTH_M_bEqual(hMaterial->fAddV, MTH_C_ZERO)))
+        hMaterial->lIncrementIsEnable = 0;
 }
 
-void __cdecl GLI_xGetMaterialTextureScrollingCoef(void *hMaterial, long lNumberOfTexture,
-                                                  long *p_bSwitch, MTH_tdxReal *p_fUSpeed,
-                                                  MTH_tdxReal *p_fVSpeed)
+void __cdecl GLI_xGetMaterialTextureScrollingCoef( ACP_tdxHandleOfMaterial hMaterial , long lNumberOfTexture , long *p_bSwitch , MTH_tdxReal *p_fUSpeed , MTH_tdxReal *p_fVSpeed )
 {
-    *p_fUSpeed = ((ACP_tdxHandleOfMaterial)hMaterial)->fConstantAddU ;
-    *p_fVSpeed = ((ACP_tdxHandleOfMaterial)hMaterial)->fConstantAddV ;
-    *p_bSwitch = ((ACP_tdxHandleOfMaterial)hMaterial)->lIncrementIsEnable;
+    *p_fUSpeed = hMaterial->fConstantAddU ;
+    *p_fVSpeed = hMaterial->fConstantAddV ;
+    *p_bSwitch = hMaterial->lIncrementIsEnable;
 }
 
 /* 0x00424B10 */
-void __cdecl GLI_xSetMaterialTextureScrollingOnOff(void *hMaterial, long bSwitch)
+void __cdecl GLI_xSetMaterialTextureScrollingOnOff( ACP_tdxHandleOfMaterial hMaterial,long bSwitch)
 {
-    ACP_tdxHandleOfMaterial hMat;
-
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
     if (bSwitch
-        && MTH_M_bEqual(hMat->fConstantAddU, MTH_C_ZERO)
-        && MTH_M_bEqual(hMat->fConstantAddV, MTH_C_ZERO))
+        && MTH_M_bEqual(hMaterial->fConstantAddU, MTH_C_ZERO)
+        && MTH_M_bEqual(hMaterial->fConstantAddV, MTH_C_ZERO))
         return;
-    hMat->lIncrementIsEnable = bSwitch;
+    hMaterial->lIncrementIsEnable = bSwitch;
 }
 
 /* 0x00424b40 */
-long __cdecl GLI_lGetMaterialNumberOfAnimatedTexture(void *hMaterial)
+long __cdecl GLI_lGetMaterialNumberOfAnimatedTexture( ACP_tdxHandleOfMaterial hMaterial )
 {
-    return ((ACP_tdxHandleOfMaterial)hMaterial)->lNumberOfDisplayNode;
+    return hMaterial->lNumberOfDisplayNode;
 }
 
 /* 0x00424b50 */
-long __cdecl GLI_lGetCurrentAnimatedTextureNumber(void *hMaterial)
+long __cdecl GLI_lGetCurrentAnimatedTextureNumber( ACP_tdxHandleOfMaterial hMaterial )
 {
     GLI_tdstAnimatedTextureNode *p_Node;
     long lNumber = 1;
-    ACP_tdxHandleOfMaterial hMat;
 
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    p_Node = hMat->p_stFistAnimatedTExtureNode;
-    while (p_Node != hMat->p_stActualAnimatedTExtureNode)
+    p_Node = hMaterial->p_stFistAnimatedTExtureNode;
+    while (p_Node != hMaterial->p_stActualAnimatedTExtureNode)
     {
         lNumber ++;
         p_Node = p_Node->p_stNextDisplayNode ;
     }
-    if (p_Node == hMat->p_stActualAnimatedTExtureNode)
+    if (p_Node == hMaterial->p_stActualAnimatedTExtureNode)
         return lNumber;
     else
         return 0;
 }
 
 /* 0x00424b80 */
-void __cdecl GLI_vSetCurrentAnimatedTextureNumber(void *hMaterial, long lTextureNumber)
+void __cdecl GLI_vSetCurrentAnimatedTextureNumber( ACP_tdxHandleOfMaterial hMaterial, long lTextureNumber )
 {
     long  lNumber;
     GLI_tdstAnimatedTextureNode *p_Node;
     GLI_tdstAnimatedTextureNode *p_stFirst;
-    ACP_tdxHandleOfMaterial hMat;
 
-    hMat = (ACP_tdxHandleOfMaterial)hMaterial;
-    p_stFirst = hMat->p_stFistAnimatedTExtureNode;
+    p_stFirst = hMaterial->p_stFistAnimatedTExtureNode;
     p_Node = p_stFirst;
     lNumber = 1;
 
@@ -352,21 +303,19 @@ void __cdecl GLI_vSetCurrentAnimatedTextureNumber(void *hMaterial, long lTexture
     }
     if (p_Node == NULL)
         p_Node = p_stFirst;
-    hMat->p_stActualAnimatedTExtureNode = p_Node;
+    hMaterial->p_stActualAnimatedTExtureNode = p_Node;
 }
 
-void __cdecl GLI_vUnLockAnimatedTexture(void *hMaterial);
-
-void __cdecl GLI_vRefreshAllCyclingTextures(float fCoef)
+void __cdecl GLI_vRefreshAllCyclingTextures(MTH_tdxReal fCoef)
 {
     GLI_M_gs_fCoefMulScrolledTex  = fCoef;
     GLI_M_gs_fCoefMulAnimatedTex  = GLI_M_gs_fCoefMulAnimatedTex + fCoef;
     GLI_M_gs_lActualRefreshNumber = GLI_M_gs_lActualRefreshNumber + 1;
 }
-void __cdecl GLI_pc_vRefreshOneCyclingTexture(void *hMaterial)
+void __cdecl GLI_PC_vRefreshOneCyclingTexture( ACP_tdxHandleOfMaterial hMaterial )
 {
-    struct GLI_tdstMaterial_ *p_stMat = (struct GLI_tdstMaterial_ *)hMaterial;
-    struct GLI_tdstTexture   *p_stTexture;
+    struct GLI_tdstMaterial_ *p_stMat = hMaterial;
+    struct GLI_tdstTexture_  *p_stTexture;
     GLI_tdstAnimatedTextureNode *p_stNode;
     unsigned long ulSavedMaterialType;
 
@@ -414,9 +363,9 @@ void __cdecl GLI_pc_vRefreshOneCyclingTexture(void *hMaterial)
         p_stNode = p_stMat->p_stFistAnimatedTExtureNode;
         p_stMat->p_stActualAnimatedTExtureNode = p_stNode;
         while (GLI_M_gs_fCoefMulAnimatedTex - GLI_M_g_xBaseTimeForAnim
-               > p_stNode->xDisplayTime * GLI_pc_g_stGliCaps.xRefreshRate) {
+               > p_stNode->xDisplayTime * GLI_PC_g_stGliCaps.xRefreshRate) {
             GLI_M_g_xBaseTimeForAnim =
-                p_stNode->xDisplayTime * GLI_pc_g_stGliCaps.xRefreshRate + GLI_M_g_xBaseTimeForAnim;
+                p_stNode->xDisplayTime * GLI_PC_g_stGliCaps.xRefreshRate + GLI_M_g_xBaseTimeForAnim;
             p_stNode = p_stNode->p_stNextDisplayNode;
             if (p_stNode == 0) {
                 if (GLI_M_g_bOneShotAnim != 0)
@@ -433,9 +382,9 @@ void __cdecl GLI_pc_vRefreshOneCyclingTexture(void *hMaterial)
         if ((unsigned long)(*(unsigned long *)&p_stNode->xDisplayTime - 1) >= 0x7fffffff)
             goto swap_texture;
         while (GLI_M_gs_fCoefMulAnimatedTex - p_stMat->xActualDisplayTimeSinceStartOfLastTexture
-               > p_stNode->xDisplayTime * GLI_pc_g_stGliCaps.xRefreshRate) {
+               > p_stNode->xDisplayTime * GLI_PC_g_stGliCaps.xRefreshRate) {
             p_stMat->xActualDisplayTimeSinceStartOfLastTexture =
-                p_stNode->xDisplayTime * GLI_pc_g_stGliCaps.xRefreshRate +p_stMat->xActualDisplayTimeSinceStartOfLastTexture;
+                p_stNode->xDisplayTime * GLI_PC_g_stGliCaps.xRefreshRate +p_stMat->xActualDisplayTimeSinceStartOfLastTexture;
             p_stNode = p_stNode->p_stNextDisplayNode;
             if (p_stNode == 0)
                 p_stNode = p_stMat->p_stFistAnimatedTExtureNode;
@@ -480,7 +429,7 @@ void *__cdecl GLI_pGetVisualMaterialForLetter(int c)
             Po = (PO_tdstPhysicalObject *)(d_stObjectsTable->d_stObjectsTable[c].h_Target);
             if (Po)
             {
-                pObj = ((GEO_tdstVisualSet *)Po->_hVisualSet)->d_p_stLodDefinitions[0];
+                pObj = Po->_hVisualSet->d_p_stLodDefinitions[0];
                 if (pObj && pObj->xNbElements == 1
                     && pObj->d_xListOfElementsTypes[0] == GEO_C_xElementIndexedTriangles)
                     return ((GEO_tdstElementIndexedTriangles *)pObj->d_stListOfElements[0])->hMaterial->hVisualMaterial;

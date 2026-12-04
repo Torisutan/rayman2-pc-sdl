@@ -3,10 +3,10 @@
 #include "GAM/GAM_types.h"
 
 #define AI_M_pfn_fn_ucGetFunctionUltraOperator  fn_ucGetFunctionUltraOperator
-#define AI_M_pfn_fn_xMSMagnetGetStrength   ((float (__cdecl *)(const void *))fn_xMSMagnetGetStrength)
-#define AI_M_pfn_fn_xMSMagnetGetFar        ((float (__cdecl *)(const void *))fn_xMSMagnetGetFar)
-#define AI_M_pfn_fn_xMSMagnetGetNear       ((float (__cdecl *)(const void *))fn_xMSMagnetGetNear)
-#define AI_M_pfn_fn_ulMSMagnetGetDuration  ((unsigned long (__cdecl *)(const void *))fn_ulMSMagnetGetDuration)
+#define AI_M_pfn_fn_xMSMagnetGetStrength   fn_xMSMagnetGetStrength
+#define AI_M_pfn_fn_xMSMagnetGetFar        fn_xMSMagnetGetFar
+#define AI_M_pfn_fn_xMSMagnetGetNear       fn_xMSMagnetGetNear
+#define AI_M_pfn_fn_ulMSMagnetGetDuration  fn_ulMSMagnetGetDuration
 
 extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError(uwError) \
@@ -100,7 +100,7 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
 {
     unsigned long         eFuncId = *(unsigned long *)((char *)p_stTree - 8);
     HIE_tdstSuperObject  *hNewSuperObjPerso;
-    const void           *hMagnet;
+    MS_tdxHandleToMSMagnet hMagnet;
     AI_tdstGetSetParam    stValue;
     AI_tdstNodeInterpret *p_stNext;
 
@@ -108,7 +108,7 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
         AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     hMagnet = M_GetMSHandle(hNewSuperObjPerso,MSMagnet);
-    if (hMagnet == (const void *)0)
+    if (hMagnet == NULL)
         return p_stTree;
 
     p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue);

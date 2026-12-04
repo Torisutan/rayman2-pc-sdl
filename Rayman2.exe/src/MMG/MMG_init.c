@@ -15,25 +15,25 @@
 #ifndef RAYMAN2_NO_PROTECTION   /* private import resolver, code pool, kernel32 search, process enumeration */
 #define g_ulLCGState   MMG_g_ulLCGState
 
-MMG_pc_tduLcgPool MMG_pc_g_uLcgPool;   /* 0x00510EA0 */
+MMG_PC_tduLcgPool MMG_PC_g_uLcgPool;   /* 0x00510EA0 */
 
 #define g_ucMMGChannelMax  SNA_g_lProtectionGate
 
 /* 0x00510BC0 */
-char MMG_pc_g_a_cModuleName[0x30];
+char MMG_PC_g_a_cModuleName[0x30];
 
-void *MMG_pc_g_pvFindIatResume;          /* 0x00510DF4 */
-void *MMG_pc_g_pvFindIatExit;            /* 0x00510C34 */
-void *MMG_pc_g_pvFindExportResume;       /* 0x00510DF8 */
-void *MMG_pc_g_pvFindExportExit;         /* 0x00510C38 */
-void *MMG_pc_g_pvLoadModuleResume;       /* 0x00510DFC */
-void *MMG_pc_g_pvLoadModuleExit;         /* 0x00510C3C */
-void *MMG_pc_g_pvResolveImportResume;    /* 0x00510E00 */
-void *MMG_pc_g_pvResolveImportExit;      /* 0x00510C40 */
-void *MMG_pc_g_pvIsKernel32Resume;       /* 0x00510E04 */
-void *MMG_pc_g_pvIsKernel32Exit;         /* 0x00510C44 */
+void *MMG_PC_g_pvFindIatResume;          /* 0x00510DF4 */
+void *MMG_PC_g_pvFindIatExit;            /* 0x00510C34 */
+void *MMG_PC_g_pvFindExportResume;       /* 0x00510DF8 */
+void *MMG_PC_g_pvFindExportExit;         /* 0x00510C38 */
+void *MMG_PC_g_pvLoadModuleResume;       /* 0x00510DFC */
+void *MMG_PC_g_pvLoadModuleExit;         /* 0x00510C3C */
+void *MMG_PC_g_pvResolveImportResume;    /* 0x00510E00 */
+void *MMG_PC_g_pvResolveImportExit;      /* 0x00510C40 */
+void *MMG_PC_g_pvIsKernel32Resume;       /* 0x00510E04 */
+void *MMG_PC_g_pvIsKernel32Exit;         /* 0x00510C44 */
 
-static __inline long MMG_pc_fn_lCompareImportName(const unsigned char *p_ucName, unsigned char ucLen,
+static __inline long MMG_PC_fn_lCompareImportName(const unsigned char *p_ucName, unsigned char ucLen,
                                                   const unsigned char *p_ucEnc, unsigned long ulKey)
 {
     unsigned char *p_ucKey;
@@ -59,8 +59,8 @@ static __inline long MMG_pc_fn_lCompareImportName(const unsigned char *p_ucName,
     return lDiff;
 }
 
-static __inline unsigned long *MMG_pc_fn_p_ulFindIatSlot(unsigned long hModule,
-                                                        MMG_pc_tdstImport *p_stImport)
+static __inline unsigned long *MMG_PC_fn_p_ulFindIatSlot(unsigned long hModule,
+                                                        MMG_PC_tdstImport *p_stImport)
 {
     unsigned long ulRva;
     IMAGE_IMPORT_DESCRIPTOR *p_stDesc;
@@ -80,7 +80,7 @@ static __inline unsigned long *MMG_pc_fn_p_ulFindIatSlot(unsigned long hModule,
         p_ulIat = (unsigned long *)(hModule + (unsigned long)p_stDesc->FirstThunk);
         for (; *p_ulThunk != 0; p_ulThunk++, p_ulIat++) {
             if ((*p_ulThunk & IMAGE_ORDINAL_FLAG) == 0
-                && MMG_pc_fn_lCompareImportName((unsigned char *)(hModule + *p_ulThunk + 2),
+                && MMG_PC_fn_lCompareImportName((unsigned char *)(hModule + *p_ulThunk + 2),
                                                 p_stImport->ucNameLen,
                                                 (unsigned char *)p_stImport->a_cName, p_stImport->ulKey) == 0)
                 return p_ulIat;
@@ -89,13 +89,13 @@ static __inline unsigned long *MMG_pc_fn_p_ulFindIatSlot(unsigned long hModule,
     return NULL;
 }
 
-#define MMG_pc_M_ulExportRva(hModule)                                                      \
+#define MMG_PC_M_ulExportRva(hModule)                                                      \
     (((IMAGE_NT_HEADERS *)((hModule) + ((IMAGE_DOS_HEADER *)(hModule))->e_lfanew))         \
          ->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress)
 
-static __inline unsigned long MMG_pc_fn_ulFindExportRva(unsigned long hModule,
+static __inline unsigned long MMG_PC_fn_ulFindExportRva(unsigned long hModule,
                                                        IMAGE_EXPORT_DIRECTORY *p_stExport,
-                                                       MMG_pc_tdstImport *p_stImport)
+                                                       MMG_PC_tdstImport *p_stImport)
 {
     unsigned long *p_ulNames;
     unsigned long *p_ulFunctions;
@@ -113,7 +113,7 @@ static __inline unsigned long MMG_pc_fn_ulFindExportRva(unsigned long hModule,
     lNbNames = p_stExport->NumberOfNames;
     for (lI = 0; lI < lNbNames; lI++, p_ulNames++, p_uwOrdinals++) {
         ulFunction = p_ulFunctions[*p_uwOrdinals];
-        if (MMG_pc_fn_lCompareImportName((unsigned char *)(hModule + *p_ulNames), p_stImport->ucNameLen,
+        if (MMG_PC_fn_lCompareImportName((unsigned char *)(hModule + *p_ulNames), p_stImport->ucNameLen,
                                          (unsigned char *)p_stImport->a_cName, p_stImport->ulKey) == 0)
             return ulFunction;
     }
@@ -123,22 +123,22 @@ static __inline unsigned long MMG_pc_fn_ulFindExportRva(unsigned long hModule,
 #pragma optimize("y", off)
 
 /* 0x004B72E0 */
-void *MMG_pc_g_pvKernel32Base;
+void *MMG_PC_g_pvKernel32Base;
 
-void *MMG_pc_g_pvFindKernel32Resume;     /* 0x00510DDC */
-void *MMG_pc_g_pvFindKernel32Exit;       /* 0x00510C1C */
+void *MMG_PC_g_pvFindKernel32Resume;     /* 0x00510DDC */
+void *MMG_PC_g_pvFindKernel32Exit;       /* 0x00510C1C */
 
 #pragma optimize("", on)
 
 #pragma optimize("y", off)
 
-void *MMG_pc_g_pvResolveModuleApiResume;    /* 0x00510DE0 */
-void *MMG_pc_g_pvResolveModuleApiExit;      /* 0x00510C20 */
+void *MMG_PC_g_pvResolveModuleApiResume;    /* 0x00510DE0 */
+void *MMG_PC_g_pvResolveModuleApiExit;      /* 0x00510C20 */
 
 #pragma optimize("", on)
 
-void *MMG_pc_g_pvCheckToolhelpResume;    /* 0x00510DD8 */
-void *MMG_pc_g_pvCheckToolhelpExit;      /* 0x00510C18 */
+void *MMG_PC_g_pvCheckToolhelpResume;    /* 0x00510DD8 */
+void *MMG_PC_g_pvCheckToolhelpExit;      /* 0x00510C18 */
 
 #endif /* RAYMAN2_NO_PROTECTION */
 
@@ -160,21 +160,21 @@ static __inline unsigned int lcg_next(unsigned int seed)
     return next;
 }
 
-void *MMG_pc_g_pvCountToolhelpResume;    /* 0x00510DD4 */
-void *MMG_pc_g_pvCountToolhelpExit;      /* 0x00510C14 */
+void *MMG_PC_g_pvCountToolhelpResume;    /* 0x00510DD4 */
+void *MMG_PC_g_pvCountToolhelpExit;      /* 0x00510C14 */
 
 #pragma optimize("y", off)
 
-void *MMG_pc_g_pvCountPsapiResume;       /* 0x00510DD0 */
-void *MMG_pc_g_pvCountPsapiExit;         /* 0x00510C10 */
+void *MMG_PC_g_pvCountPsapiResume;       /* 0x00510DD0 */
+void *MMG_PC_g_pvCountPsapiExit;         /* 0x00510C10 */
 
-void *MMG_pc_g_pvIatDeltaResume;         /* 0x00510DE4 */
-void *MMG_pc_g_pvIatDeltaExit;           /* 0x00510C24 */
+void *MMG_PC_g_pvIatDeltaResume;         /* 0x00510DE4 */
+void *MMG_PC_g_pvIatDeltaExit;           /* 0x00510C24 */
 
 #pragma optimize("", on)
 
-void *MMG_pc_g_pvCountExportersResume;   /* 0x00510DCC */
-void *MMG_pc_g_pvCountExportersExit;     /* 0x00510C0C */
+void *MMG_PC_g_pvCountExportersResume;   /* 0x00510DCC */
+void *MMG_PC_g_pvCountExportersExit;     /* 0x00510C0C */
 
 #pragma optimize("y", off)
 
@@ -184,16 +184,16 @@ void *MMG_pc_g_pvCountExportersExit;     /* 0x00510C0C */
 #pragma optimize("", on)
 
 /* 0x00511404 */
-void *MMG_pc_g_pvNopGateResume;
+void *MMG_PC_g_pvNopGateResume;
 
 /* 0x004474B0 */
-MMG_pc_tdstImport *__cdecl MMG_pc_fn_p_stGetImport(unsigned long ulIndex)
+MMG_PC_tdstImport *__cdecl MMG_PC_fn_p_stGetImport(unsigned long ulIndex)
 {
-    return &MMG_pc_g_a_stImport[ulIndex];
+    return &MMG_PC_g_a_stImport[ulIndex];
 }
 
 /* 0x004474D0 */
-char *__cdecl MMG_pc_fn_szDecryptModuleName(unsigned long ulIndex)
+char *__cdecl MMG_PC_fn_szDecryptModuleName(unsigned long ulIndex)
 {
     unsigned long ulKey;
     unsigned char ucLen;
@@ -204,10 +204,10 @@ char *__cdecl MMG_pc_fn_szDecryptModuleName(unsigned long ulIndex)
     char *p_cDst;
     unsigned char ucI;
 
-    ulKey = MMG_pc_M_p_stModule(ulIndex)->ulKey;
-    p_cSrc = MMG_pc_M_p_stModule(ulIndex)->a_cName;
-    ucLen = MMG_pc_M_p_stModule(ulIndex)->ucNameLen;
-    p_cDst = MMG_pc_g_a_cModuleName;
+    ulKey = MMG_PC_M_p_stModule(ulIndex)->ulKey;
+    p_cSrc = MMG_PC_M_p_stModule(ulIndex)->a_cName;
+    ucLen = MMG_PC_M_p_stModule(ulIndex)->ucNameLen;
+    p_cDst = MMG_PC_g_a_cModuleName;
     ucSub = ((unsigned char *)&ulKey)[0];
     ucXor = ((unsigned char *)&ulKey)[1];
     for (ucI = 0; ucI < ucLen; ucI++) {
@@ -216,11 +216,11 @@ char *__cdecl MMG_pc_fn_szDecryptModuleName(unsigned long ulIndex)
         ucXor += ((unsigned char *)&ulKey)[3];
     }
     *p_cDst = '\0';
-    return MMG_pc_g_a_cModuleName;
+    return MMG_PC_g_a_cModuleName;
 }
 
 /* 0x00447540 */
-unsigned long __cdecl MMG_pc_fn_ulFindImportInIat(unsigned long ulIndex)
+unsigned long __cdecl MMG_PC_fn_ulFindImportInIat(unsigned long ulIndex)
 {
     long lLast;
     long lRand;
@@ -229,25 +229,25 @@ unsigned long __cdecl MMG_pc_fn_ulFindImportInIat(unsigned long ulIndex)
     unsigned long ulResult;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvFindIatResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvFindIatExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvFindIatResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvFindIatExit], offset L_epi }
         return 0;
     }
 L_body:
-    for (lLast = 4; MMG_pc_g_a_stImport[ulIndex].a_ulImporter[lLast] == MMG_pc_g_a_stImport[ulIndex].ulModule;
+    for (lLast = 4; MMG_PC_g_a_stImport[ulIndex].a_ulImporter[lLast] == MMG_PC_g_a_stImport[ulIndex].ulModule;
          lLast--)
         ;
     if (lLast + 1 != 0) {
-        MMG_pc_M_vStepLcg();
+        MMG_PC_M_vStepLcg();
         lRand = (int)MMG_g_ulLCGState % (lLast + 1);
     } else {
         lRand = 0;
     }
-    hModule = g_p_ulMMGTable[MMG_pc_g_a_stImport[ulIndex].a_ulImporter[lRand]];
+    hModule = g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].a_ulImporter[lRand]];
     if (hModule == 0)
         p_ulSlot = NULL;
     else
-        p_ulSlot = MMG_pc_fn_p_ulFindIatSlot(hModule, MMG_pc_fn_p_stGetImport(ulIndex));
+        p_ulSlot = MMG_PC_fn_p_ulFindIatSlot(hModule, MMG_PC_fn_p_stGetImport(ulIndex));
     ulResult = 0;
     if (p_ulSlot != NULL)
         ulResult = *p_ulSlot;
@@ -256,88 +256,88 @@ L_epi:
 }
 
 /* 0x00447730 */
-unsigned long __cdecl MMG_pc_fn_ulFindImportInExports(unsigned long ulIndex)
+unsigned long __cdecl MMG_PC_fn_ulFindImportInExports(unsigned long ulIndex)
 {
     unsigned long hModule;
     unsigned long ulResult;
     unsigned long ulRva;
-    MMG_pc_tdstImport *p_stImport;
+    MMG_PC_tdstImport *p_stImport;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvFindExportResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvFindExportExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvFindExportResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvFindExportExit], offset L_epi }
         return 0;
     }
 L_body:
     ulResult = 0;
-    hModule = g_p_ulMMGTable[MMG_pc_g_a_stImport[ulIndex].ulModule];
+    hModule = g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].ulModule];
     if (hModule != 0) {
-        p_stImport = MMG_pc_fn_p_stGetImport(ulIndex);
-        ulRva = MMG_pc_M_ulExportRva(hModule);
+        p_stImport = MMG_PC_fn_p_stGetImport(ulIndex);
+        ulRva = MMG_PC_M_ulExportRva(hModule);
         if (ulRva != 0)
-            ulResult = MMG_pc_fn_ulFindExportRva(hModule, (IMAGE_EXPORT_DIRECTORY *)(hModule + ulRva),
+            ulResult = MMG_PC_fn_ulFindExportRva(hModule, (IMAGE_EXPORT_DIRECTORY *)(hModule + ulRva),
                                                  p_stImport);
     }
 L_epi:
     return ulResult;
 }
-void *MMG_pc_g_pvNopGateExit;
+void *MMG_PC_g_pvNopGateExit;
 
-void *__cdecl MMG_pc_fn_pFindKernel32(void);
+void *__cdecl MMG_PC_fn_pFindKernel32(void);
 
 /* 0x004478A0 */
-void __cdecl MMG_pc_fn_vResolveModuleApi(long bInit)
+void __cdecl MMG_PC_fn_vResolveModuleApi(long bInit)
 {
     unsigned long ulKey;
     unsigned long ulAddress;
     unsigned long hModule;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvResolveModuleApiResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvResolveModuleApiExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvResolveModuleApiResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvResolveModuleApiExit], offset L_epi }
         return;
     }
 L_body:
     if (bInit) {
-        g_p_ulMMGTable[0] = (unsigned int)MMG_pc_fn_pFindKernel32();
-        MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulPtrXorKey =
-            (MMG_pc_fn_ulFindImportInExports(MMG_pc_C_ImpGetModuleHandleA) + g_p_ulMMGTable[0])
-            ^ MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulKey;
+        g_p_ulMMGTable[0] = (unsigned int)MMG_PC_fn_pFindKernel32();
+        MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulPtrXorKey =
+            (MMG_PC_fn_ulFindImportInExports(MMG_PC_C_ImpGetModuleHandleA) + g_p_ulMMGTable[0])
+            ^ MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulKey;
         return;
     }
-    ulKey = MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulKey;
-    if (MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulModule
-            != MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].a_ulImporter[0]
-        && g_p_ulMMGTable[MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].a_ulImporter[0]] != 0)
-        ulAddress = MMG_pc_fn_ulFindImportInIat(MMG_pc_C_ImpGetModuleHandleA);
+    ulKey = MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulKey;
+    if (MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulModule
+            != MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].a_ulImporter[0]
+        && g_p_ulMMGTable[MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].a_ulImporter[0]] != 0)
+        ulAddress = MMG_PC_fn_ulFindImportInIat(MMG_PC_C_ImpGetModuleHandleA);
     else {
-        hModule = (unsigned long)GetModuleHandleA(MMG_pc_fn_szDecryptModuleName(1));
-        ulAddress = *MMG_pc_fn_p_ulFindIatSlot(hModule, MMG_pc_fn_p_stGetImport(MMG_pc_C_ImpGetModuleHandleA));
+        hModule = (unsigned long)GetModuleHandleA(MMG_PC_fn_szDecryptModuleName(1));
+        ulAddress = *MMG_PC_fn_p_ulFindIatSlot(hModule, MMG_PC_fn_p_stGetImport(MMG_PC_C_ImpGetModuleHandleA));
     }
     ulAddress ^= ulKey;
-    if (ulAddress != MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulPtrXorKey)
+    if (ulAddress != MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulPtrXorKey)
         ulAddress = 0;
-    MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulPtrXorKey = ulAddress;
+    MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulPtrXorKey = ulAddress;
 L_epi:;
 }
 
 /* 0x00447A90 */
-void __cdecl MMG_pc_fn_vLoadModuleHandle(unsigned long ulModule, long bInit)
+void __cdecl MMG_PC_fn_vLoadModuleHandle(unsigned long ulModule, long bInit)
 {
     unsigned long hModule;
     char *p_szName;
     unsigned long (__stdcall *pfn_hGetModuleHandle)(const char *);
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvLoadModuleResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvLoadModuleExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvLoadModuleResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvLoadModuleExit], offset L_epi }
         return;
     }
 L_body:
-    p_szName = MMG_pc_fn_szDecryptModuleName(ulModule);
+    p_szName = MMG_PC_fn_szDecryptModuleName(ulModule);
     pfn_hGetModuleHandle = (unsigned long (__stdcall *)(const char *))(
-        MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulKey
-        ^ MMG_pc_g_a_stImport[MMG_pc_C_ImpGetModuleHandleA].ulPtrXorKey);
+        MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulKey
+        ^ MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulPtrXorKey);
     hModule = pfn_hGetModuleHandle(p_szName);
     if (!bInit && hModule != g_p_ulMMGTable[ulModule])
         hModule = 0;
@@ -346,50 +346,50 @@ L_epi:;
 }
 
 /* 0x00447AF0 */
-void __cdecl MMG_pc_fn_vResolveImport(unsigned long ulIndex, long bInit)
+void __cdecl MMG_PC_fn_vResolveImport(unsigned long ulIndex, long bInit)
 {
     unsigned long ulKey;
     unsigned long hModule;
     unsigned long ulAddress;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvResolveImportResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvResolveImportExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvResolveImportResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvResolveImportExit], offset L_epi }
         return;
     }
 L_body:
-    hModule = g_p_ulMMGTable[MMG_pc_g_a_stImport[ulIndex].ulModule];
-    ulKey = MMG_pc_g_a_stImport[ulIndex].ulKey;
+    hModule = g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].ulModule];
+    ulKey = MMG_PC_g_a_stImport[ulIndex].ulKey;
     if (hModule == 0) {
-        MMG_pc_g_a_stImport[ulIndex].ulPtrXorKey = hModule;
+        MMG_PC_g_a_stImport[ulIndex].ulPtrXorKey = hModule;
         return;
     }
     if (bInit) {
-        ulAddress = MMG_pc_fn_ulFindImportInExports(ulIndex);
+        ulAddress = MMG_PC_fn_ulFindImportInExports(ulIndex);
         ulAddress += ulAddress ? hModule : 0;
     } else {
-        if (MMG_pc_g_a_stImport[ulIndex].ulModule != MMG_pc_g_a_stImport[ulIndex].a_ulImporter[0]
-            && g_p_ulMMGTable[MMG_pc_g_a_stImport[ulIndex].a_ulImporter[0]] != 0) {
-            ulAddress = MMG_pc_fn_ulFindImportInIat(ulIndex);
+        if (MMG_PC_g_a_stImport[ulIndex].ulModule != MMG_PC_g_a_stImport[ulIndex].a_ulImporter[0]
+            && g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].a_ulImporter[0]] != 0) {
+            ulAddress = MMG_PC_fn_ulFindImportInIat(ulIndex);
         } else {
-            ulAddress = MMG_pc_fn_ulFindImportInExports(ulIndex);
+            ulAddress = MMG_PC_fn_ulFindImportInExports(ulIndex);
             ulAddress += ulAddress ? hModule : 0;
         }
-        if (MMG_pc_g_ulPsapiLoaded && ulAddress == 0)
-            ulAddress = MMG_pc_g_a_stImport[ulIndex].ulPtrXorKey ^ ulKey;
-        if (ulAddress != (MMG_pc_g_a_stImport[ulIndex].ulPtrXorKey ^ ulKey))
+        if (MMG_PC_g_ulPsapiLoaded && ulAddress == 0)
+            ulAddress = MMG_PC_g_a_stImport[ulIndex].ulPtrXorKey ^ ulKey;
+        if (ulAddress != (MMG_PC_g_a_stImport[ulIndex].ulPtrXorKey ^ ulKey))
             ulAddress = 0;
     }
     if (ulAddress != 0)
         ulKey ^= ulAddress;
     else
         ulKey = 0;
-    MMG_pc_g_a_stImport[ulIndex].ulPtrXorKey = ulKey;
+    MMG_PC_g_a_stImport[ulIndex].ulPtrXorKey = ulKey;
 L_epi:;
 }
 
 /* 0x00447BE0 */
-long __cdecl MMG_pc_fn_bIsKernel32Image(unsigned char *p_ucImage)
+long __cdecl MMG_PC_fn_bIsKernel32Image(unsigned char *p_ucImage)
 {
     IMAGE_NT_HEADERS *p_stNt;
     IMAGE_OPTIONAL_HEADER *p_stOptional;
@@ -398,8 +398,8 @@ long __cdecl MMG_pc_fn_bIsKernel32Image(unsigned char *p_ucImage)
     long bResult;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm mov dword ptr [MMG_pc_g_pvIsKernel32Resume], offset L_body
-        __asm mov dword ptr [MMG_pc_g_pvIsKernel32Exit], offset L_epi
+        __asm mov dword ptr [MMG_PC_g_pvIsKernel32Resume], offset L_body
+        __asm mov dword ptr [MMG_PC_g_pvIsKernel32Exit], offset L_epi
         return 1;
     }
 L_body:
@@ -427,7 +427,7 @@ L_epi:
 }
 
 /* 0x00447C80 */
-void *__cdecl MMG_pc_fn_pScanForKernel32(unsigned char *p_ucStart, long lCount, long lStep)
+void *__cdecl MMG_PC_fn_pScanForKernel32(unsigned char *p_ucStart, long lCount, long lStep)
 {
     void *pResult;
 
@@ -460,7 +460,7 @@ L_probe:
         push    edx
         push    ecx
         push    eax
-        call    MMG_pc_fn_bIsKernel32Image
+        call    MMG_PC_fn_bIsKernel32Image
         or      eax, eax
         pop     eax
         pop     ecx
@@ -483,17 +483,17 @@ L_unlink:
 }
 
 /* 0x00447D10 */
-void *__cdecl MMG_pc_fn_pFindKernel32(void)
+void *__cdecl MMG_PC_fn_pFindKernel32(void)
 {
     unsigned long ulStart;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvFindKernel32Resume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvFindKernel32Exit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvFindKernel32Resume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvFindKernel32Exit], offset L_epi }
         return NULL;
     }
 L_body:
-    if (MMG_pc_g_pvKernel32Base == NULL) {
+    if (MMG_PC_g_pvKernel32Base == NULL) {
         ulStart = 0;
         __asm {
             mov     eax, fs:[0x30]
@@ -502,22 +502,22 @@ L_body:
             add     eax, 0x80000000
             mov     ulStart, eax
         }
-        MMG_pc_g_pvKernel32Base = MMG_pc_fn_pScanForKernel32((unsigned char *)ulStart, 0x1000, 0x10000);
-        if (MMG_pc_g_pvKernel32Base == NULL) {
-            MMG_pc_g_pvKernel32Base = MMG_pc_fn_pScanForKernel32((unsigned char *)0xc0000000, 0x1000, 0x10000);
-            if (MMG_pc_g_pvKernel32Base == NULL) {
-                MMG_pc_g_pvKernel32Base = MMG_pc_fn_pScanForKernel32((unsigned char *)0x80000000, 0x1000, 0x10000);
-                if (MMG_pc_g_pvKernel32Base == NULL)
-                    MMG_pc_g_pvKernel32Base = MMG_pc_fn_pScanForKernel32(NULL, 0xf000, 0xffff0000);
+        MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)ulStart, 0x1000, 0x10000);
+        if (MMG_PC_g_pvKernel32Base == NULL) {
+            MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0xc0000000, 0x1000, 0x10000);
+            if (MMG_PC_g_pvKernel32Base == NULL) {
+                MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0x80000000, 0x1000, 0x10000);
+                if (MMG_PC_g_pvKernel32Base == NULL)
+                    MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32(NULL, 0xf000, 0xffff0000);
             }
         }
     }
 L_epi:
-    return MMG_pc_g_pvKernel32Base;
+    return MMG_PC_g_pvKernel32Base;
 }
 
 /* 0x00447DE0 */
-void __cdecl MMG_pc_fn_vInitProcessEnumeration(void)
+void __cdecl MMG_PC_fn_vInitProcessEnumeration(void)
 {
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
@@ -526,60 +526,60 @@ void __cdecl MMG_pc_fn_vInitProcessEnumeration(void)
     char *p_szName;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvCheckToolhelpResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvCheckToolhelpExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvCheckToolhelpResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvCheckToolhelpExit], offset L_epi }
         return;
     }
 L_body:
-    if (MMG_pc_g_a_stImport[19].ulPtrXorKey != 0 && MMG_pc_g_a_stImport[20].ulPtrXorKey != 0
-        && MMG_pc_g_a_stImport[21].ulPtrXorKey != 0 && MMG_pc_g_a_stImport[22].ulPtrXorKey != 0
-        && MMG_pc_g_a_stImport[23].ulPtrXorKey != 0) {
-        MMG_pc_M_vStepLcg();
-        p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-        MMG_pc_M_vWriteStub(p_ucStub, 19, 0xFF, 0xE0);
-        MMG_pc_M_vFlushPool(hProcess);
+    if (MMG_PC_g_a_stImport[19].ulPtrXorKey != 0 && MMG_PC_g_a_stImport[20].ulPtrXorKey != 0
+        && MMG_PC_g_a_stImport[21].ulPtrXorKey != 0 && MMG_PC_g_a_stImport[22].ulPtrXorKey != 0
+        && MMG_PC_g_a_stImport[23].ulPtrXorKey != 0) {
+        MMG_PC_M_vStepLcg();
+        p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+        MMG_PC_M_vWriteStub(p_ucStub, 19, 0xFF, 0xE0);
+        MMG_PC_M_vFlushPool(hProcess);
         hSnapshot = ((void *(__stdcall *)(unsigned long, unsigned long))p_ucStub)(2, 0);
-        for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-            MMG_pc_M_vStepLcg();
+        for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+            MMG_PC_M_vStepLcg();
             *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
         }
         if (hSnapshot == NULL) {
-            MMG_pc_g_ulPsapiLoaded = 1;
-            p_szName = MMG_pc_fn_szDecryptModuleName(2);
-            MMG_pc_M_vStepLcg();
-            p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-            MMG_pc_M_vWriteStub(p_ucStub, 26, 0xFF, 0xE0);
-            MMG_pc_M_vFlushPool(hProcess);
+            MMG_PC_g_ulPsapiLoaded = 1;
+            p_szName = MMG_PC_fn_szDecryptModuleName(2);
+            MMG_PC_M_vStepLcg();
+            p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+            MMG_PC_M_vWriteStub(p_ucStub, 26, 0xFF, 0xE0);
+            MMG_PC_M_vFlushPool(hProcess);
             ((void *(__stdcall *)(const char *))p_ucStub)(p_szName);
-            for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-                MMG_pc_M_vStepLcg();
+            for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+                MMG_PC_M_vStepLcg();
                 *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
             }
         } else {
-            MMG_pc_g_ulPsapiLoaded = 0;
+            MMG_PC_g_ulPsapiLoaded = 0;
             return;
         }
     } else {
-        MMG_pc_g_ulPsapiLoaded = 1;
-        p_szName = MMG_pc_fn_szDecryptModuleName(2);
-        MMG_pc_M_vStepLcg();
-        p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-        MMG_pc_M_vWriteStub(p_ucStub, 26, 0xFF, 0xE0);
-        MMG_pc_M_vFlushPool(hProcess);
+        MMG_PC_g_ulPsapiLoaded = 1;
+        p_szName = MMG_PC_fn_szDecryptModuleName(2);
+        MMG_PC_M_vStepLcg();
+        p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+        MMG_PC_M_vWriteStub(p_ucStub, 26, 0xFF, 0xE0);
+        MMG_PC_M_vFlushPool(hProcess);
         ((void *(__stdcall *)(const char *))p_ucStub)(p_szName);
-        for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-            MMG_pc_M_vStepLcg();
+        for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+            MMG_PC_M_vStepLcg();
             *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
         }
     }
-    MMG_pc_fn_vLoadModuleHandle(2, 1);
-    MMG_pc_fn_vResolveImport(24, 1);
-    MMG_pc_fn_vResolveImport(25, 1);
+    MMG_PC_fn_vLoadModuleHandle(2, 1);
+    MMG_PC_fn_vResolveImport(24, 1);
+    MMG_PC_fn_vResolveImport(25, 1);
 L_epi:;
 }
 
 /* 0x004481B0 */
-unsigned long __cdecl MMG_pc_fn_ulCountExportersPsapi(MMG_pc_tdstImport *p_stImport)
+unsigned long __cdecl MMG_PC_fn_ulCountExportersPsapi(MMG_PC_tdstImport *p_stImport)
 {
     unsigned long a_hModule[0x400];
     unsigned long ulCount;
@@ -596,20 +596,20 @@ unsigned long __cdecl MMG_pc_fn_ulCountExportersPsapi(MMG_pc_tdstImport *p_stImp
 
     ulCount = 0;
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvCountPsapiResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvCountPsapiExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvCountPsapiResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvCountPsapiExit], offset L_epi }
         return 0;
     }
 L_body:
-    hProcess = ((void *(__stdcall *)(void))MMG_pc_M_ulImportAddress(MMG_pc_C_ImpGetCurrentProcess))();
-    MMG_pc_M_vStepLcg();
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-    MMG_pc_M_vWriteStub(p_ucStub, 25, 0x50, 0xC3);
-    MMG_pc_M_vFlushPool(hFlushProcess);
+    hProcess = ((void *(__stdcall *)(void))MMG_PC_M_ulImportAddress(MMG_PC_C_ImpGetCurrentProcess))();
+    MMG_PC_M_vStepLcg();
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+    MMG_PC_M_vWriteStub(p_ucStub, 25, 0x50, 0xC3);
+    MMG_PC_M_vFlushPool(hFlushProcess);
     bOk = ((long (__stdcall *)(void *, unsigned long *, unsigned long, unsigned long *))p_ucStub)(
         hProcess, a_hModule, sizeof(a_hModule), &ulNeeded);
-    for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-        MMG_pc_M_vStepLcg();
+    for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+        MMG_PC_M_vStepLcg();
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
     if (!bOk)
@@ -619,8 +619,8 @@ L_body:
         return 0;
     for (ulI = 0; ulI < ulNbModule; ulI++) {
         hModule = a_hModule[ulI];
-        ulRva = MMG_pc_M_ulExportRva(hModule);
-        if ((ulRva != 0 ? MMG_pc_fn_ulFindExportRva(hModule, (IMAGE_EXPORT_DIRECTORY *)(hModule + ulRva),
+        ulRva = MMG_PC_M_ulExportRva(hModule);
+        if ((ulRva != 0 ? MMG_PC_fn_ulFindExportRva(hModule, (IMAGE_EXPORT_DIRECTORY *)(hModule + ulRva),
                                                     p_stImport)
                         : 0)
             != 0)
@@ -631,48 +631,48 @@ L_epi:
 }
 
 /* 0x00448480 */
-unsigned int __cdecl MMG_pc_fn_ulStepLcgState(void)
+unsigned int __cdecl MMG_PC_fn_ulStepLcgState(void)
 {
-    MMG_pc_M_vStepLcg();
+    MMG_PC_M_vStepLcg();
     return MMG_g_ulLCGState;
 }
 
 /* 0x004484D0 */
-long __stdcall MMG_pc_fn_bFlushInstructionCache(void *hProcess, const void *p_vBase, unsigned long ulSize)
+long __stdcall MMG_PC_fn_bFlushInstructionCache(void *hProcess, const void *p_vBase, unsigned long ulSize)
 {
     long (__stdcall *pfn_bFlush)(void *, const void *, unsigned long);
 
     pfn_bFlush = (long (__stdcall *)(void *, const void *, unsigned long))
-        MMG_pc_M_ulImportAddress(MMG_pc_C_ImpFlushInstructionCache);
+        MMG_PC_M_ulImportAddress(MMG_PC_C_ImpFlushInstructionCache);
     return pfn_bFlush(hProcess, p_vBase, ulSize);
 }
 
 /* 0x00448500 */
-long __stdcall MMG_pc_fn_bCloseHandle(void *hObject)
+long __stdcall MMG_PC_fn_bCloseHandle(void *hObject)
 {
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
     void *hProcess;
     long bResult;
 
-    MMG_pc_M_vStepLcg();
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
+    MMG_PC_M_vStepLcg();
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
     p_ucStub[0] = 0x68;
-    *(unsigned long *)(p_ucStub + 1) = MMG_pc_g_a_stImport[11].ulPtrXorKey ^ MMG_pc_g_a_stImport[11].ulKey;
+    *(unsigned long *)(p_ucStub + 1) = MMG_PC_g_a_stImport[11].ulPtrXorKey ^ MMG_PC_g_a_stImport[11].ulKey;
     p_ucStub[5] = 0xC3;
-    MMG_pc_M_vFlushPool(hProcess);
+    MMG_PC_M_vFlushPool(hProcess);
     bResult = ((long (__stdcall *)(void *))p_ucStub)(hObject);
-    for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-        MMG_pc_M_vStepLcg();
+    for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+        MMG_PC_M_vStepLcg();
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
     return bResult;
 }
 
-unsigned long __cdecl MMG_pc_fn_ulFindExportRvaInDirectory(unsigned long hModule, IMAGE_EXPORT_DIRECTORY *p_stExport, MMG_pc_tdstImport *p_stImport);
+unsigned long __cdecl MMG_PC_fn_ulFindExportRvaInDirectory(unsigned long hModule, IMAGE_EXPORT_DIRECTORY *p_stExport, MMG_PC_tdstImport *p_stImport);
 
 /* 0x00448610 */
-unsigned long __cdecl MMG_pc_fn_ulCountExportersToolhelp(MMG_pc_tdstImport *p_stImport)
+unsigned long __cdecl MMG_PC_fn_ulCountExportersToolhelp(MMG_PC_tdstImport *p_stImport)
 {
     MODULEENTRY32 stEntry;
     unsigned long ulCount;
@@ -687,74 +687,74 @@ unsigned long __cdecl MMG_pc_fn_ulCountExportersToolhelp(MMG_pc_tdstImport *p_st
 
     ulCount = 0;
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvCountToolhelpResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvCountToolhelpExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvCountToolhelpResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvCountToolhelpExit], offset L_epi }
         return 0;
     }
 L_body:
-    lOffset = (int)MMG_pc_fn_ulStepLcgState() % MMG_pc_C_PoolSlots;
-    MMG_pc_M_vWriteStub(&MMG_pc_g_uLcgPool.a_ucCode[lOffset], 19, 0xFF, 0xE0);
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[lOffset];
-    MMG_pc_M_vFlushPool(hProcess);
+    lOffset = (int)MMG_PC_fn_ulStepLcgState() % MMG_PC_C_PoolSlots;
+    MMG_PC_M_vWriteStub(&MMG_PC_g_uLcgPool.a_ucCode[lOffset], 19, 0xFF, 0xE0);
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[lOffset];
+    MMG_PC_M_vFlushPool(hProcess);
     hSnapshot = ((void *(__stdcall *)(unsigned long, unsigned long))p_ucStub)(TH32CS_SNAPMODULE, 0);
-    for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-        MMG_pc_M_vStepLcg();
+    for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+        MMG_PC_M_vStepLcg();
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
     stEntry.dwSize = sizeof(MODULEENTRY32);
 
-    lOffset = (int)MMG_pc_fn_ulStepLcgState() % MMG_pc_C_PoolSlots;
-    MMG_pc_g_uLcgPool.a_ucCode[lOffset] = 0xE9;
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[lOffset];
-    *(unsigned long *)(p_ucStub + 1) = (MMG_pc_g_a_stImport[22].ulPtrXorKey ^ MMG_pc_g_a_stImport[22].ulKey)
+    lOffset = (int)MMG_PC_fn_ulStepLcgState() % MMG_PC_C_PoolSlots;
+    MMG_PC_g_uLcgPool.a_ucCode[lOffset] = 0xE9;
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[lOffset];
+    *(unsigned long *)(p_ucStub + 1) = (MMG_PC_g_a_stImport[22].ulPtrXorKey ^ MMG_PC_g_a_stImport[22].ulKey)
                                        - (unsigned long)p_ucStub - 5;
-    MMG_pc_M_vFlushPool(hProcess);
+    MMG_PC_M_vFlushPool(hProcess);
     bMore = ((long (__stdcall *)(void *, MODULEENTRY32 *))p_ucStub)(hSnapshot, &stEntry);
-    for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-        MMG_pc_M_vStepLcg();
+    for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+        MMG_PC_M_vStepLcg();
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
     if (bMore) {
         do {
             hModule = (unsigned long)stEntry.hModule;
-            ulRva = MMG_pc_M_ulExportRva(hModule);
-            if ((ulRva != 0 ? MMG_pc_fn_ulFindExportRvaInDirectory(
+            ulRva = MMG_PC_M_ulExportRva(hModule);
+            if ((ulRva != 0 ? MMG_PC_fn_ulFindExportRvaInDirectory(
                                   hModule, (IMAGE_EXPORT_DIRECTORY *)(hModule + ulRva), p_stImport)
                             : 0)
                 != 0)
                 ulCount++;
 
-            lOffset = (int)MMG_pc_fn_ulStepLcgState() % MMG_pc_C_PoolSlots;
-            MMG_pc_g_uLcgPool.a_ucCode[lOffset] = 0xE9;
-            p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[lOffset];
+            lOffset = (int)MMG_PC_fn_ulStepLcgState() % MMG_PC_C_PoolSlots;
+            MMG_PC_g_uLcgPool.a_ucCode[lOffset] = 0xE9;
+            p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[lOffset];
             *(unsigned long *)(p_ucStub + 1) =
-                (MMG_pc_g_a_stImport[23].ulPtrXorKey ^ MMG_pc_g_a_stImport[23].ulKey) - (unsigned long)p_ucStub - 5;
-            MMG_pc_M_vFlushPool(hProcess);
+                (MMG_PC_g_a_stImport[23].ulPtrXorKey ^ MMG_PC_g_a_stImport[23].ulKey) - (unsigned long)p_ucStub - 5;
+            MMG_PC_M_vFlushPool(hProcess);
             bMore = ((long (__stdcall *)(void *, MODULEENTRY32 *))p_ucStub)(hSnapshot, &stEntry);
-            for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-                MMG_pc_M_vStepLcg();
+            for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+                MMG_PC_M_vStepLcg();
                 *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
             }
         } while (bMore);
     }
 
-    lOffset = (int)MMG_pc_fn_ulStepLcgState() % MMG_pc_C_PoolSlots;
-    MMG_pc_g_uLcgPool.a_ucCode[lOffset] = 0x68;
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[lOffset];
-    *(unsigned long *)(p_ucStub + 1) = MMG_pc_g_a_stImport[11].ulPtrXorKey ^ MMG_pc_g_a_stImport[11].ulKey;
+    lOffset = (int)MMG_PC_fn_ulStepLcgState() % MMG_PC_C_PoolSlots;
+    MMG_PC_g_uLcgPool.a_ucCode[lOffset] = 0x68;
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[lOffset];
+    *(unsigned long *)(p_ucStub + 1) = MMG_PC_g_a_stImport[11].ulPtrXorKey ^ MMG_PC_g_a_stImport[11].ulKey;
     p_ucStub[5] = 0xC3;
-    MMG_pc_M_vFlushPool(hProcess);
+    MMG_PC_M_vFlushPool(hProcess);
     ((long (__stdcall *)(void *))p_ucStub)(hSnapshot);
-    for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++)
-        *p_ucStub = (unsigned char)((int)MMG_pc_fn_ulStepLcgState() % 0xff);
+    for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++)
+        *p_ucStub = (unsigned char)((int)MMG_PC_fn_ulStepLcgState() % 0xff);
 L_epi:
     return ulCount;
 }
 
 /* 0x00448970 */
-unsigned long __cdecl MMG_pc_fn_ulFindExportRvaInDirectory(unsigned long hModule,
+unsigned long __cdecl MMG_PC_fn_ulFindExportRvaInDirectory(unsigned long hModule,
                                                           IMAGE_EXPORT_DIRECTORY *p_stExport,
-                                                          MMG_pc_tdstImport *p_stImport)
+                                                          MMG_PC_tdstImport *p_stImport)
 {
     unsigned long *p_ulNames;
     unsigned long *p_ulFunctions;
@@ -772,7 +772,7 @@ unsigned long __cdecl MMG_pc_fn_ulFindExportRvaInDirectory(unsigned long hModule
     lNbNames = p_stExport->NumberOfNames;
     for (lI = 0; lI < lNbNames; lI++, p_ulNames++, p_uwOrdinals++) {
         ulFunction = p_ulFunctions[*p_uwOrdinals];
-        if (MMG_pc_fn_lCompareImportName((unsigned char *)(hModule + *p_ulNames), p_stImport->ucNameLen,
+        if (MMG_PC_fn_lCompareImportName((unsigned char *)(hModule + *p_ulNames), p_stImport->ucNameLen,
                                          (unsigned char *)p_stImport->a_cName, p_stImport->ulKey) == 0)
             return ulFunction;
     }
@@ -780,9 +780,9 @@ unsigned long __cdecl MMG_pc_fn_ulFindExportRvaInDirectory(unsigned long hModule
 }
 
 /* 0x00448AB0 */
-unsigned long __cdecl MMG_pc_fn_ulGetExeIatDelta(MMG_pc_tdstImport *p_stImport)
+unsigned long __cdecl MMG_PC_fn_ulGetExeIatDelta(MMG_PC_tdstImport *p_stImport)
 {
-    MMG_pc_tdstImport *p_stRecord;
+    MMG_PC_tdstImport *p_stRecord;
     unsigned long ulKey;
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
@@ -791,24 +791,24 @@ unsigned long __cdecl MMG_pc_fn_ulGetExeIatDelta(MMG_pc_tdstImport *p_stImport)
     unsigned long *p_ulSlot;
     unsigned long ulAddress;
 
-    p_stRecord = MMG_pc_g_a_stImport;
+    p_stRecord = MMG_PC_g_a_stImport;
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvIatDeltaResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvIatDeltaExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvIatDeltaResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvIatDeltaExit], offset L_epi }
         return 0;
     }
 L_body:
     ulKey = p_stImport->ulKey;
-    MMG_pc_M_vStepLcg();
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-    MMG_pc_M_vWriteStub(p_ucStub, MMG_pc_C_ImpGetModuleHandleA, 0xFF, 0xE0);
-    MMG_pc_M_vFlushPool(hProcess);
+    MMG_PC_M_vStepLcg();
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+    MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpGetModuleHandleA, 0xFF, 0xE0);
+    MMG_PC_M_vFlushPool(hProcess);
     hModule = ((unsigned long (__stdcall *)(const char *))p_ucStub)(NULL);
-    for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-        MMG_pc_M_vStepLcg();
+    for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+        MMG_PC_M_vStepLcg();
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
-    p_ulSlot = MMG_pc_fn_p_ulFindIatSlot(hModule, p_stImport);
+    p_ulSlot = MMG_PC_fn_p_ulFindIatSlot(hModule, p_stImport);
     ulAddress = p_ulSlot != NULL ? *p_ulSlot : 0;
     if (ulAddress != 0) {
         while (*(char *)p_stRecord != '\0' && strcmp((char *)p_stRecord, (char *)p_stImport) != 0)
@@ -821,35 +821,35 @@ L_epi:;
 }
 
 /* 0x00448D80 */
-void __cdecl MMG_pc_fn_vResolveAllImports(long bInit)
+void __cdecl MMG_PC_fn_vResolveAllImports(long bInit)
 {
     unsigned long ulIndex;
 
     for (ulIndex = 1; ulIndex < g_ul113f0; ulIndex++)
-        MMG_pc_fn_vResolveImport(ulIndex, bInit);
+        MMG_PC_fn_vResolveImport(ulIndex, bInit);
 }
 
 /* 0x00448DB0 */
-void __cdecl MMG_pc_fn_vLoadAllModuleHandles(long bInit)
+void __cdecl MMG_PC_fn_vLoadAllModuleHandles(long bInit)
 {
     unsigned long ulModule;
 
     for (ulModule = 0; ulModule < g_ucMMGTableSize; ulModule++)
-        MMG_pc_fn_vLoadModuleHandle(ulModule, bInit);
+        MMG_PC_fn_vLoadModuleHandle(ulModule, bInit);
 }
 
 /* 0x00448DE0 */
-unsigned long __cdecl MMG_pc_fn_ulCountExporters(MMG_pc_tdstImport *p_stImport)
+unsigned long __cdecl MMG_PC_fn_ulCountExporters(MMG_PC_tdstImport *p_stImport)
 {
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvCountExportersResume], offset L_body }
-        __asm { mov dword ptr [MMG_pc_g_pvCountExportersExit], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvCountExportersResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvCountExportersExit], offset L_epi }
         return 0;
     }
 L_body:
-    if (MMG_pc_g_ulPsapiLoaded)
-        return MMG_pc_fn_ulCountExportersPsapi(p_stImport);
-    return MMG_pc_fn_ulCountExportersToolhelp(p_stImport);
+    if (MMG_PC_g_ulPsapiLoaded)
+        return MMG_PC_fn_ulCountExportersPsapi(p_stImport);
+    return MMG_PC_fn_ulCountExportersToolhelp(p_stImport);
 L_epi:;
 }
 void FUN_00448e30(void)
@@ -874,13 +874,13 @@ void FUN_00448e30(void)
 L_cd_body:
     szRoot[3] = '\0';
 
-    MMG_pc_M_vStepLcg();
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-    MMG_pc_M_vWriteStub(p_ucStub, MMG_pc_C_ImpGetLogicalDrives, 0xFF, 0xE0);
-    MMG_pc_M_vFlushPool(hProcess);
+    MMG_PC_M_vStepLcg();
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+    MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpGetLogicalDrives, 0xFF, 0xE0);
+    MMG_PC_M_vFlushPool(hProcess);
     ulDrives = ((unsigned long (__stdcall *)(void))p_ucStub)();
-    for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-        MMG_pc_M_vStepLcg();
+    for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+        MMG_PC_M_vStepLcg();
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
 
@@ -893,27 +893,27 @@ L_cd_body:
                 continue;
             szRoot[0] = (char)lDrive + 'A';
 
-            MMG_pc_M_vStepLcg();
-            p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-            MMG_pc_M_vWriteStub(p_ucStub, MMG_pc_C_ImpGetDriveTypeA, 0xFF, 0xE0);
-            MMG_pc_M_vFlushPool(hProcess);
+            MMG_PC_M_vStepLcg();
+            p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+            MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpGetDriveTypeA, 0xFF, 0xE0);
+            MMG_PC_M_vFlushPool(hProcess);
             ulDriveType = ((unsigned long (__stdcall *)(const char *))p_ucStub)(szRoot);
-            for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-                MMG_pc_M_vStepLcg();
+            for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+                MMG_PC_M_vStepLcg();
                 *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
             }
             if (ulDriveType != 5)
                 continue;
 
-            MMG_pc_M_vStepLcg();
-            p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-            MMG_pc_M_vWriteStub(p_ucStub, MMG_pc_C_ImpGetVolumeInformationA, 0x50, 0xC3);
-            MMG_pc_M_vFlushPool(hProcess);
+            MMG_PC_M_vStepLcg();
+            p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+            MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpGetVolumeInformationA, 0x50, 0xC3);
+            MMG_PC_M_vFlushPool(hProcess);
             ((int (__stdcall *)(const char *, char *, unsigned long, unsigned long *, unsigned long *,
                                 unsigned long *, char *, unsigned long))p_ucStub)(
                 szRoot, a_cVolumeName, 0x80, 0, 0, 0, 0, 0);
-            for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
-                MMG_pc_M_vStepLcg();
+            for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
+                MMG_PC_M_vStepLcg();
                 *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
             }
             if (a_cVolumeName[1] == 'A' && a_cVolumeName[2] == 'Y' && a_cVolumeName[5] == 'N'
@@ -978,7 +978,7 @@ L_body:
     if (REGRESS_fn_bActive())
         uSeed = REGRESS_C_ulLcgSeed;
 #endif /* RAYMAN2_REGRESS */
-    pTable = MMG_pc_g_uLcgPool.a_ulWord;
+    pTable = MMG_PC_g_uLcgPool.a_ulWord;
 
     for (i = 0x119; i != 0; i--) {
         uSeed = lcg_next(uSeed);
@@ -999,12 +999,12 @@ L_body:
         }
     }
 
-    MMG_pc_fn_vResolveModuleApi(bInitMMG);
-    MMG_pc_fn_vLoadAllModuleHandles(bInitMMG);
-    MMG_pc_fn_vResolveAllImports(bInitMMG);
+    MMG_PC_fn_vResolveModuleApi(bInitMMG);
+    MMG_PC_fn_vLoadAllModuleHandles(bInitMMG);
+    MMG_PC_fn_vResolveAllImports(bInitMMG);
 
     if (bInitMMG) {
-        MMG_pc_fn_vInitProcessEnumeration();
+        MMG_PC_fn_vInitProcessEnumeration();
         FUN_00448e30();
     }
 #else
@@ -1020,7 +1020,7 @@ L_epi:;
 }
 
 /* 0x510BF0 */
-void GAM_pc_fn_vFreeMmgTableAndHelperDll(void)
+void GAM_PC_fn_vFreeMmgTableAndHelperDll(void)
 {
 #ifndef RAYMAN2_NO_PROTECTION   /* table and PSAPI handle of the protection's private imports */
     /* 0x0049C080 */
@@ -1032,7 +1032,7 @@ void GAM_pc_fn_vFreeMmgTableAndHelperDll(void)
     /* the PSAPI handle was read from the table after it was freed (or through NULL) */
     if (p_ulMMGTable != NULL)
     {
-        if (MMG_pc_g_ulPsapiLoaded != 0)
+        if (MMG_PC_g_ulPsapiLoaded != 0)
             FreeLibrary((HMODULE)(void *)(unsigned int)p_ulMMGTable[2]);
         free(p_ulMMGTable);
     }
@@ -1041,7 +1041,7 @@ void GAM_pc_fn_vFreeMmgTableAndHelperDll(void)
     {
         free(p_ulMMGTable);
     }
-    if (MMG_pc_g_ulPsapiLoaded != 0)
+    if (MMG_PC_g_ulPsapiLoaded != 0)
     {
 
         FreeLibrary((HMODULE)(void *)(unsigned int)g_p_ulMMGTable[2]);
@@ -1051,15 +1051,15 @@ void GAM_pc_fn_vFreeMmgTableAndHelperDll(void)
 }
 
 #ifndef RAYMAN2_NO_PROTECTION   /* protection gate with room for a decrypted body */
-#define MMG_pc_M_vNop16 \
+#define MMG_PC_M_vNop16 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
-#define MMG_pc_M_vNop64 \
-    MMG_pc_M_vNop16 MMG_pc_M_vNop16 MMG_pc_M_vNop16 MMG_pc_M_vNop16
+#define MMG_PC_M_vNop64 \
+    MMG_PC_M_vNop16 MMG_PC_M_vNop16 MMG_PC_M_vNop16 MMG_PC_M_vNop16
 
-__declspec(naked) void __cdecl MMG_pc_fn_vNopGate(void)
+__declspec(naked) void __cdecl MMG_PC_fn_vNopGate(void)
 {
     __asm {
         push    ebp
@@ -1071,8 +1071,8 @@ __declspec(naked) void __cdecl MMG_pc_fn_vNopGate(void)
         push    edi
         test    eax, eax
         je      L_body
-        mov     dword ptr [MMG_pc_g_pvNopGateResume], offset L_body
-        mov     dword ptr [MMG_pc_g_pvNopGateExit], offset L_epi
+        mov     dword ptr [MMG_PC_g_pvNopGateResume], offset L_body
+        mov     dword ptr [MMG_PC_g_pvNopGateExit], offset L_epi
         pop     edi
         pop     esi
         pop     ebx
@@ -1080,10 +1080,10 @@ __declspec(naked) void __cdecl MMG_pc_fn_vNopGate(void)
         pop     ebp
         ret
 L_body:
-        MMG_pc_M_vNop64 MMG_pc_M_vNop64 MMG_pc_M_vNop64 MMG_pc_M_vNop64
-        MMG_pc_M_vNop64 MMG_pc_M_vNop64 MMG_pc_M_vNop64 MMG_pc_M_vNop64
-        MMG_pc_M_vNop64 MMG_pc_M_vNop64 MMG_pc_M_vNop64 MMG_pc_M_vNop64
-        MMG_pc_M_vNop64 MMG_pc_M_vNop16
+        MMG_PC_M_vNop64 MMG_PC_M_vNop64 MMG_PC_M_vNop64 MMG_PC_M_vNop64
+        MMG_PC_M_vNop64 MMG_PC_M_vNop64 MMG_PC_M_vNop64 MMG_PC_M_vNop64
+        MMG_PC_M_vNop64 MMG_PC_M_vNop64 MMG_PC_M_vNop64 MMG_PC_M_vNop64
+        MMG_PC_M_vNop64 MMG_PC_M_vNop16
         __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
         __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
 L_epi:

@@ -6,6 +6,8 @@
 #define C_ucMallocHeaderSize (1)
 #define C_ucMallocFooterSize (0)
 
+#define C_uaCleanKey (0XAAAAAAAA)
+
 #define C_uaCleanKeyForBlockWithoutFree (0XAA)
 
 #define C_FirstFreeValueForBlockWithoutFree ((char *)0XFFFFFFFF)

@@ -32,13 +32,13 @@ homebrew targets such as PSP and Wii U. You need your own copy of the game data.
    `LDR/Specif/u_types.h` declares `BYTE` .. `DWORD`, `HANDLE`, `RECT`, ... for those targets, as
    the original's console `u_types.h` does, and `LDR/Specif/u_script.h` the CRT names such as
    `_strupr`). Those headers are the only place for such names; code of a non-Win32 branch uses
-   the module's own types where it has them (`SNA_pc_tdhFile`).
+   the module's own types where it has them (`SNA_PC_tdhFile`).
 
 ## Phases
 
 ### Phase 1: modern toolchain, no behaviour change
 - A CMake build with current MSVC (and clang-cl), **32-bit x86**. The level files store 32-bit
-  pointers that the loader rebases (`SNA_pc_vLoadAndRelocate`), and every intended target (PSP,
+  pointers that the loader rebases (`SNA_PC_vLoadAndRelocate`), and every intended target (PSP,
   Wii U) is 32-bit too, so 32-bit stays the model throughout. (2026-11-24: 64-bit targets are in
   scope as well, `WIN64` and later `OSX`; Phase 5, platform macros.)
 - First build the sources as they are. Current 32-bit MSVC still accepts inline asm, naked
@@ -56,7 +56,7 @@ homebrew targets such as PSP and Wii U. You need your own copy of the game data.
   level, cleaned in Phase 4). Without the crack it behaves like the VC5 build: alive, no window.
   clang-cl is selectable (see the head of `CMakeLists.txt`); all 225 TUs compile
   (2026-11-23, clang 23.1; 198 before the decompilation fixes, the last one the `INO/INO.h`
-  include order in `GAM/GAM_init.c`). `GAM_pc_fn_vLoadGliDll` is C
+  include order in `GAM/GAM_init.c`). `GAM_PC_fn_vLoadGliDll` is C
   under `RAYMAN2_NO_PROTECTION` (its asm only served the protection gate; the naked version
   crashes clang). clang-cl links (`/SAFESEH:NO`, the VC6
   `DINPUT.LIB` has no SEH tables) and runs the regression: 1860 frames, every field identical to
@@ -133,10 +133,10 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
-  process enumeration in `MMG/MMG_init.c` (all but `MMG_fn_vInit`), `MMG_pc_fn_vNopGate`, the
+  process enumeration in `MMG/MMG_init.c` (all but `MMG_fn_vInit`), `MMG_PC_fn_vNopGate`, the
   import tables in `MMG/pc_protect.c`, and the `SNA_g_lProtectionGate` gates of live functions
-  (`MMG_fn_vInit`, `FUN_00405850`, `SNA_fn_ulFRead`, `SNA_pc_bOpenSnaFamilyFile`,
-  `SNA_pc_pReadGptTable`). The gate variable is never written, so every gate was dead. Link
+  (`MMG_fn_vInit`, `FUN_00405850`, `SNA_fn_ulFRead`, `SNA_PC_bOpenSnaFamilyFile`,
+  `SNA_PC_pReadGptTable`). The gate variable is never written, so every gate was dead. Link
   maps (modern, VC5 with the define) contain none of these symbols; regressions identical. 
 - **Decided (user, 26.11.2026): the excluded code stays, excluded.** Closing this phase meant deleting
   it: 2,106 lines in 12 files behind 61 fences, every fence a fork edit inside an upstream file.
@@ -177,7 +177,7 @@ CMake option `R2_WIDESCREEN` (on); VC5 reference: `tools/build_ref.py --define R
   | Element | Path |
   |---|---|
   | 3D view (game, cinematics) | `GLI_xAdjustCameraToViewport2`, perspective camera |
-  | Loading vignette and progress bar | 16-bit bitmap to the back buffer (`GLI_pc_fn_vWrite16bBitmapToBackBuffer`), rect = overlay viewport clip |
+  | Loading vignette and progress bar | 16-bit bitmap to the back buffer (`GLI_PC_fn_vWrite16bBitmapToBackBuffer`), rect = overlay viewport clip |
   | Text (menus, pause, dialogues), health bar, 2D icons | `GLI_vDraw2DSpriteWithPercent` (JFFTXT, gauges, `AGO_vDisplayIcones`) |
   | Logos | `GLI_vDraw2DSpritePixels` |
   | Murfy cursor, HUD head/lum/cage icons, pause masks | superimposed objects, AI procedures 409/410: `GLI_vGet3DVertexFromScreenPos` + scale fix viewport width / 640 |
@@ -244,8 +244,8 @@ directories, the game folder's files are copied once, Windows moves too (29.11.2
   save code orders slots by `General.sav`'s time, a slot without one by its folder's). On Linux an
   `ubi.ini` naming another renderer than the GL3 module gets the module's keys (`GAM/sdl_main.c`).
 - **What moves, from the code:** the ini path (`FUN_00405a30`, `GLI_pc_fn_vRead/WriteIniString`,
-  and the creation in `GAM_pc_fn_WinMain`); Game.dsb's save folder (tag `0x2e`, `FUN_004926d0`) and
-  options folder (tag `0x31`, `FUN_00492820`), built from the user folder instead of the data folder.
+  and the creation in `GAM_PC_fn_WinMain`); Game.dsb's save folder (tag `0x2e`, `FIL_PC_fn_vSetDirectoryOfSaveGame`) and
+  options folder (tag `0x31`, `FIL_PC_fn_vSetDirectoryOfOptions`), built from the user folder instead of the data folder.
   The other directories of that table stay in the game folder; `DLL/Snd_Cpa.ini` too.
 - **Absolute save folder:** the save code creates folders with `FIL_fn_bValidatePath(".", file)`,
   which takes names relative to the game folder (an absolute one got `.\` in front, and the walk
@@ -253,7 +253,7 @@ directories, the game folder's files are copied once, Windows moves too (29.11.2
   it takes absolute names.
 - **Switch:** `RAYMAN2_USER_FOLDER`, CMake `R2_USER_FOLDER`, SDL builds only (`GAM/GAM_userdir.c`,
   `SDL_GetUserFolder`, `SDL_CreateDirectory`, `SDL_EnumerateDirectory`; files through the save
-  code's `FIL_pc_M_bCopyFile`). The engine's sites are byte-neutral fenced branches in upstream files
+  code's `FIL_PC_M_bCopyFile`). The engine's sites are byte-neutral fenced branches in upstream files
   (decomp order, merged 29.11.2026). **On by default** since 29.11.2026 (DEVIATIONS 21, CHANGELOG).
 - **Tests stay out of the user's folders:** `tools/run.py` (and `tools/regress.py`) put
   `portable.txt` in their sandbox.
@@ -284,7 +284,7 @@ CMake option `R2_FAST_LOADING` (on); VC5 reference: `tools/build_ref.py --define
   waits for a synchronised flip (`GLD_bFlipDeviceWithSynchro`), up to ~50 times per load.
 - **Change.** The bar is still drawn into its buffer at every step; the refresh runs at most once
   per 100 ms (`GLI_C_ulProgressRefreshPeriod`, `GLI/GLI_fastload.c`). The end of the load
-  shows the full image again (`FUN_0045edf0`), so the screen always ends on the full bar.
+  shows the full image again (`GLI_PC_fn_vShowProgressUiIfOverlay`), so the screen always ends on the full bar.
   DEVIATIONS 10.
 - **Measured (2026-11-23, `tools/run.py --level`, mode-6 request to level playing, 3 runs, 0.1 s
   resolution):**
@@ -304,15 +304,15 @@ ROADMAP v0.6. Decided (user, 29.11.2026): logic at a fixed 60 Hz step, one defin
 feature, work starts now, one step per session.
 
 **Measured in the code (29.11.2026).**
-- **The step follows the display.** `GLI_xInitGli` sets `GLI_pc_g_lTickBudget` = timer ticks per
-  second / `xRefreshRate` (accepted 40-210 Hz, else 60); `FUN_00409c80` derives
+- **The step follows the display.** `GLI_xInitGli` sets `GLI_PC_g_lTickBudget` = timer ticks per
+  second / `xRefreshRate` (accepted 40-210 Hz, else 60); `fn_vInitFrameLenght` derives
   `GAM_g_xFrameLength` = 1 / refresh from it. DX6 measures the refresh, GL3 takes SDL's display
   mode (`ogl_drv.c`). On a 144 Hz display the logic step is 1/144 s. The original engine structure
   fixes it on the consoles (`fn_vInitFrameLenght`: 1/60, PAL 1/50); PC is the only target where it
   varies.
 - **One frame = one step + one draw** (`GAM_fn_vEngine`): world update, flip with synchro
-  (`GLD_bFlipDeviceWithSynchro`, extra waits `GLD_pc_lComputeWaitFrameForSmoothSynchro` /
-  `GLD_pc_vSimulateFlipSynchroWithoutVSync`), `fn_vActualizeEngineClock`, render.
+  (`GLD_bFlipDeviceWithSynchro`, extra waits `GLD_PC_lComputeWaitFrameForSmoothSynchro` /
+  `GLD_PC_vSimulateFlipSynchroWithoutVSync`), `fn_vActualizeEngineClock`, render.
 - **Clock.** `ulDeltaTimerCount` = measured ms, summed into `ulCurrentTimerCount`;
   `ulUsefulDeltaTime` = `fn_ulDetermineUsefulDT`: the delta rounded to 1-8 frame lengths, never
   below one.
@@ -366,12 +366,12 @@ feature, work starts now, one step per session.
    **Result (30.11.2026).** Form chosen: the PC one with the refresh pinned, not the console
    form's float 1/60 (that would be 0x3C888889 and change every gate hash). `GLI_xInitGli`
    (`RAYMAN2_HIGH_FRAMERATE`, CMake `R2_HIGH_FRAMERATE`, off): a reported rate other than 60 Hz
-   becomes 60 Hz and is marked defaulted (`GLI_pc_C_ulDrvCapsRefreshRateDefaulted`), as the
+   becomes 60 Hz and is marked defaulted (`GLI_PC_C_ulDrvCapsRefreshRateDefaulted`), as the
    original does for a rate out of range (DEVIATIONS row 28). All four readers then see 60: tick
-   budget, frame length (`FUN_00409c80`), flip pacing (`DevVpt.c`), cycling textures (`Material.c`,
+   budget, frame length (`fn_vInitFrameLenght`), flip pacing (`DevVpt.c`), cycling textures (`Material.c`,
    which counts in frames: `xDisplayTime * xRefreshRate` against the useful DT in frame lengths).
    The defaulted mark is needed, not only the number: with it both drivers (DX6, GL3) flip without
-   waiting for the vertical blank and the engine times the frame (`GLD_pc_vSimulateFlipSynchroWithoutVSync`);
+   waiting for the vertical blank and the engine times the frame (`GLD_PC_vSimulateFlipSynchroWithoutVSync`);
    a vsynced flip on a 144 Hz display would return 144 times a second and, with the useful DT
    rounded up to one frame length, run the game ~2.4x fast. On a 60 Hz display nothing changes
    (vsync kept).
@@ -626,7 +626,7 @@ Boat01, Water_10, Learn_10, Chase_10, Vulca_10, GLob_10, Seat_10, Whale_00; 60 f
 
 **Step 3: level load outside the texture load (`Rayman2.exe/src/GLI/cluster3_texture_table.c`,
 done 01.12.2026).** Same sweep and machine, define on, temporary sub-chronos in the level init
-(`fn_vInitLevelLoop`), in the command reader of the level's DSB (`GAM_pc_fn_vProcessExternalCtrlCmds`)
+(`fn_vInitLevelLoop`), in the command reader of the level's DSB (`GAM_PC_fn_vProcessExternalCtrlCmds`)
 and in the loading-screen image load; ten loads, ms per level:
 - Level init, about 385: the DSB commands at its start about 105, the level's SNA load 10, the
   GPT 1, the textures 250 (`DrvTexture`, the bar refreshes inside), sound, objects and cameras
@@ -985,7 +985,7 @@ nothing left is large:
   `GLI/Texture.c` `gli_ftol_truncate` (asked of the decomp: use the MTH forms);
   `AI/FuncRay2.c` `fn_p_stGetCPUCounter` (`rdtsc`, a debug AI function: needs a timer branch),
   `SND/SND.c` `SND_pc_fn_vProbeCpu` (CPUID/MMX, chooses the sound driver: sound task),
-  `MMG/SNA.c` `SNA_pc_bOpenFile` `__asm int 3` (bad open mode: needs a branch per target).
+  `MMG/SNA.c` `SNA_PC_bOpenFile` `__asm int 3` (bad open mode: needs a branch per target).
   **Done (26.11.2026):** the decomp added `MTH_def.h` in the original's form (upstream b102d4d,
   with the `CAM_Tool.c` copy removed and the MTH copies in `Function.c`, `pc_light_pipeline.c`,
   `effect.c` replaced by the MTH forms). The fork adds `MTH_C_DEV` beside `MTH_PC_DEV` (targets
@@ -1022,10 +1022,10 @@ nothing left is large:
   empty `SlotN` leaves an empty `HiddenSlot`. The menu lists the slots sorted by the date of
   their `General.sav` (folder date when there is none) and maps the menu position to a slot
   number through that list. An empty slot folder (log 2: `Slot2`) is a slot never saved into.
-  Not matching retail yet (decomp status): `GAM_pc_fn_ucSortSaveSlotsByDate`,
-  `fn_bSaveGameInSlot`, `GAM_pc_fn_bCopyDirectoryTree`, `GAM_pc_fn_bDeleteDirectoryTree`,
-  `GAM_pc_fn_ucGrowSaveSlotList`, `GAM_pc_fn_lEnsureDefaultSaveSlot`,
-  `GAM_pc_fn_ulEraseSaveSlotDir`; the sort, for one, copies the score text of only one of the two
+  Not matching retail yet (decomp status): `GAM_PC_fn_ucSortSaveSlotsByDate`,
+  `fn_bSaveGameInSlot`, `GAM_PC_fn_bCopyDirectoryTree`, `GAM_PC_fn_bDeleteDirectoryTree`,
+  `GAM_PC_fn_ucGrowSaveSlotList`, `GAM_PC_fn_lEnsureDefaultSaveSlot`,
+  `GAM_PC_fn_ulEraseSaveSlotDir`; the sort, for one, copies the score text of only one of the two
   slots it swaps. Whether retail does the same is unchecked, so log 2 may be original
   behaviour or a decomp difference. Next: compare these seven with retail (`tools/byte_match.py
   NAME --asm`; fixes belong to the decomp, so they arrive through upstream), then play one fixed
@@ -1075,7 +1075,7 @@ nothing left is large:
   |---|---|---|
   | Names | 3 | 96 file-static functions and globals with the module prefix instead of `fn_*` / `gs_*` / `C_*` (mostly the sound C branches and `app/regress.c`); 13 fork names with a platform or mode word (`SND_fn_*Ansi`, `AI_pc_fn_vSetProtectionActor`, `GLI_pc_C_lMaxDisplayModes`, ...); 1 file macro without module prefix (GL3 driver) |
   | Fencing | 2 | the "no x86 inline assembly" target list repeated at 4 sites and the "no ShellExecute" list at 4 (one in a fork file where `WIN32` belongs); 6 `#endif` without their condition |
-  | Platform glue | 3 | `INO/sdl_ino.h` reaches the SDL backend by `#define` of 8 decomp names (the rename pattern); Win32 types in the C form of the no-protection level-file reads where `SNA_pc_tdhFile` exists; the rule's exception list (`HWND`, `GetTickCount`) is narrower than `LDR/Specif/u_types.h`, which follows the original's console types header |
+  | Platform glue | 3 | `INO/sdl_ino.h` reaches the SDL backend by `#define` of 8 decomp names (the rename pattern); Win32 types in the C form of the no-protection level-file reads where `SNA_PC_tdhFile` exists; the rule's exception list (`HWND`, `GetTickCount`) is narrower than `LDR/Specif/u_types.h`, which follows the original's console types header |
   | Comments, form | 2 | 5 platform `#else` without `/* original Win32 */`; `E_ucDynamic` without comment (also in `GEO/GeoMem.h`) |
   | Mergeability | 1 | `GAM/GameEng.c` moves the `ReleaseSemaphore` declaration |
   | Deviations | 3 | no row for the C branches of targets without x86 asm outside MTH (`FuncRay2.c`, `SNA.c`, `pc_cputest.c`), for the `RAYMAN2_REGRESS` hooks, for the Dreamcast loading hooks (`Texture.c`, `Initeng.c`) |
@@ -1106,10 +1106,10 @@ MTH, ...) make no Win32 calls. The platform code sits in seven places:
 
 | Area | Where | Win32 use |
 |---|---|---|
-| Window, message loop, threads | `GAM/pc_winmain.c`, its API in `GAM/GAM_pc.h` | window and message loop; the engine runs in a thread of its own (`GAM_pc_fn_vCreateEngineThread`), driven by five named events; a draw semaphore |
+| Window, message loop, threads | `GAM/pc_winmain.c`, its API in `GAM/GAM_pc.h` | window and message loop; the engine runs in a thread of its own (`GAM_PC_fn_vCreateEngineThread`), driven by five named events; a draw semaphore |
 | Draw lock | `GLD.c`, `Texture.c`, `ui_state.c`, `GAM_GameEng.c`, `Basic.c`, `ToolCam.c` | `WaitForSingleObject`/`ReleaseSemaphore` on the draw semaphore, which the renderer driver also gets (`"DrawSem"`) |
 | Renderer binding | `GLI/Init_Gli.c` (`GLI_fnl_InitDll`) | `LoadLibraryA` + 43 `GetProcAddress`; about 25 callbacks and 8 data blocks the other way (`SetCommonFct`/`SetCommonData`) |
-| Input | `INO/INO.c` | DirectInput, already split per device type (`INO_pc_ReadKeyboard`, `_ReadMouse`, `_ReadJoystick*`) |
+| Input | `INO/INO.c` | DirectInput, already split per device type (`INO_PC_ReadKeyboard`, `_ReadMouse`, `_ReadJoystick*`) |
 | Sound | `SND/SND.c`, `SndThrd.c`, `sndseq.c`, `sndfile.c` | driver DLLs, threads, mutexes (see Sound) |
 | Files | `MMG/SNA*.c`, `SND/sndfile.c` | `CreateFileA`/`ReadFile` directly; `FIL` already uses the C runtime |
 | Small helpers | `TMR`, `GLI/cpu_timer.c`, `GLI/timer_sub2.c`, `RND`, `MMG` allocators, ini reads | performance counter, `timeGetTime`/`GetTickCount`, `GlobalAlloc`, critical sections, 26 `GetPrivateProfileStringA` calls |
@@ -1159,7 +1159,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
   `GAM/sdl_main.c` puts SDL's window in it there (on Windows the window's real `HWND`). GLD's window
   is `HWND` end to end since the decomp's e4d0867 (merge 2a88a7f: `GLD_tdstDeviceAttributes` as
   the original's, `HWND` in `GLD_bSetFullScreenModeForDevice` and the driver calls;
-  `sdl_main.c`'s copies follow). Left for 64-bit: `GAM_pc_fn_vGetAppContext` (`pc_winmain.c`)
+  `sdl_main.c`'s copies follow). Left for 64-bit: `GAM_PC_fn_vGetAppContext` (`pc_winmain.c`)
   hands instance and window out as `unsigned long`;
 - DirectDraw-shaped parts carry over: `bLockDevice` is bound but never called by the exe; display
   mode enumeration, windowed-mode variants and texture pixel-format negotiation (565/4444/1555
@@ -1202,7 +1202,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
 4. A second platform file beside `pc_winmain.c`, same `GAM_pc.h` API: window and events, engine
    loop on the main thread; timers, tick counts and locks through the same backend.
 
-   **Inventory (2026-11-24).** Two threads on PC. The *window thread* (`GAM_pc_fn_WinMain`):
+   **Inventory (2026-11-24).** Two threads on PC. The *window thread* (`GAM_PC_fn_WinMain`):
    ubi.ini bootstrap, single-instance mutex `RAYMAN2EXE`, desktop depth probe (GDI), the draw
    semaphore and five named events, `MMG_fn_vInit`, `fn_vInitEngineWhenInitApplication`, window
    class `Rayman2` + window (320x200 client, caption, resizable frame), `Erm_fn_vSetWndHdl4Request`,
@@ -1210,33 +1210,33 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    thread started; it spins until the engine thread has opened the events (`GAM_g_ulQuitFlag`),
    hides the cursor and runs the message loop until `WM_QUIT`, then waits for `ISDEADEVT`,
    terminates the thread and releases device, viewport and the MMG table. The *engine thread*
-   runs `fn_uiEngineMainLoop`, which ends in `GAM_pc_fn_vEngineThreadExit` (posts `WM_QUIT`, sets
+   runs `fn_uiEngineMainLoop`, which ends in `GAM_PC_fn_vEngineThreadExit` (posts `WM_QUIT`, sets
    `ISDEADEVT`, sleeps forever).
 
-   The per-frame wait point is `FUN_00401160`, before every `fn_vOneTrame` (and the regression
+   The per-frame wait point is `GAM_PC_fn_vOneTrameWithPauseHandshake`, before every `fn_vOneTrame` (and the regression
    hook): when neither `EXEFRAMEEVT` nor `EXITEVT` is set, it sets `ISPAUSEDEVT`, puts the engine in
-   pause and blocks in `GAM_pc_fn_vWaitForEitherEngineEvent`. `FUN_00401100`/`FUN_00401130` (end of
+   pause and blocks in `GAM_PC_fn_vWaitForEitherEngineEvent`. `GAM_PC_fn_bExitEventOrEndOfGame`/`GAM_PC_fn_bExitEventOrEndOfOneStep` (end of
    game / end of step) poll `EXITEVT`. `MSGBOX` is created and never used; `RAYMAN2EXE` is never
    released.
 
    | Window-thread work | Trigger | SDL main-thread loop |
    |---|---|---|
-   | Focus loss: `GAM_pc_fn_vEnterPauseOnDeactivate` (debounce 2 s / 30 s at level init, engine paused at its next frame, title "pause", sound driver released; from fullscreen `GAM_pc_fn_vDispatchWmActivate` swaps the device mode and minimizes) | `WM_ACTIVATEAPP` off, `WM_CANCELMODE`, `SC_MINIMIZE`, caption clicks while windowed | needed: window focus-lost event, SDL title / minimize / restore |
-   | Focus return: `GAM_pc_fn_vRestoreEngineOnActivate` (fullscreen back, title, sound restored, engine resumed) | `WM_ACTIVATEAPP` on | needed: focus-gained event |
-   | Display mode change from the options menu: `GLI_fn_lRequestNewDisplayMode` posts `WM_USER 0x25`, `GAM_pc_fn_vResumeAfterFocusReturn` pauses the engine, applies the mode under the draw lock, resumes | engine thread request | needed: a request flag served at the wait point, between frames (nothing to pause) |
+   | Focus loss: `GAM_PC_fn_vEnterPauseOnDeactivate` (debounce 2 s / 30 s at level init, engine paused at its next frame, title "pause", sound driver released; from fullscreen `GAM_PC_fn_vDispatchWmActivate` swaps the device mode and minimizes) | `WM_ACTIVATEAPP` off, `WM_CANCELMODE`, `SC_MINIMIZE`, caption clicks while windowed | needed: window focus-lost event, SDL title / minimize / restore |
+   | Focus return: `GAM_PC_fn_vRestoreEngineOnActivate` (fullscreen back, title, sound restored, engine resumed) | `WM_ACTIVATEAPP` on | needed: focus-gained event |
+   | Display mode change from the options menu: `GLI_fn_lRequestNewDisplayMode` posts `WM_USER 0x25`, `GAM_PC_fn_vResumeAfterFocusReturn` pauses the engine, applies the mode under the draw lock, resumes | engine thread request | needed: a request flag served at the wait point, between frames (nothing to pause) |
    | Error message box: `Erm_fn_iMessageBox` sends `WM_USER 0x24` (cursor shown, pause, `MessageBoxA`) | engine thread request | ERM's own no-window path (`MessageBox(NULL, ...)`) on the main thread |
    | `WM_USER 0x21` (title text) and `0x22` (activate) | nobody posts them | not needed |
-   | Close: `WM_CLOSE`/`SC_CLOSE` -> `WM_DESTROY` -> `GAM_pc_fn_vSignalEngineAndPostQuit` (sound released, `EXITEVT`) | user | needed: quit / close-requested event |
+   | Close: `WM_CLOSE`/`SC_CLOSE` -> `WM_DESTROY` -> `GAM_PC_fn_vSignalEngineAndPostQuit` (sound released, `EXITEVT`) | user | needed: quit / close-requested event |
    | Alt+Enter (`WM_SYSKEYDOWN` `VK_RETURN`): input entries reset, so the key does not reach the game | user | needed: key event with Alt |
    | Alt, `SC_KEYMENU`, screensaver / monitor power swallowed; screensaver off for the run | user, system | SDL does it (keeps `SC_KEYMENU` from the menu loop, screensaver off while video is up) |
    | Power suspend / resume: engine thread suspended under the draw lock, sound paused | `WM_POWERBROADCAST` | not needed: one thread, the system suspends the process |
    | Minimum track size (`WM_GETMINMAXINFO`), `WM_MOVE`/`WM_SIZE` swallowed during play | system | not carried over (window chrome only) |
-   | Draw semaphore around viewport/camera changes and flips (`GLD.c`, `Basic.c`, `GAM_GameEng.c`, `ToolCam.c`, the progress screen in `Texture.c`/`ui_state.c`); `"DrawSem"` given to the driver | both threads | nothing to guard: no draw lock (`GAM/GAM_pc_DrawLock.h` empty under `USE_SDL`), `fn_hGetDrawSemaphore` gives NULL as on the original's consoles. Neither the Direct3D 6 driver nor GOG's `GliOGLvf.dll` waits on, releases or closes `"DrawSem"` (no wait or semaphore function in either binary; both start with it NULL), so they get NULL |
+   | Draw semaphore around viewport/camera changes and flips (`GLD.c`, `Basic.c`, `GAM_GameEng.c`, `ToolCam.c`, the progress screen in `Texture.c`/`ui_state.c`); `"DrawSem"` given to the driver | both threads | nothing to guard: no draw lock (`GAM/GAM_PC_DrawLock.h` empty under `USE_SDL`), `fn_hGetDrawSemaphore` gives NULL as on the original's consoles. Neither the Direct3D 6 driver nor GOG's `GliOGLvf.dll` waits on, releases or closes `"DrawSem"` (no wait or semaphore function in either binary; both start with it NULL), so they get NULL |
 
    Outside `pc_winmain.c` the API is used by: `GAM_engine.c` (`fn_hGetDrawSemaphore`,
-   `GAM_pc_fn_vGetAppContext` for the sound init), `GAM_init.c` (`GAM_pc_fn_hGetAppInstance` for
+   `GAM_PC_fn_vGetAppContext` for the sound init), `GAM_init.c` (`GAM_PC_fn_hGetAppInstance` for
    input), `Init_Gli.c` (`"DrawSem"`; `GLI_FatalExitOrSleep` sets `ISDEADEVT` and sleeps when an
-   engine thread exists, else exits), `Init_Gli_helpers.c` (`GAM_pc_fn_vPostResumeAfterFocus`),
+   engine thread exists, else exits), `Init_Gli_helpers.c` (`GAM_PC_fn_vPostResumeAfterFocus`),
    `INO.c` (`g_hInstance`), `ERM` (`WM_USER` message box), `main.c` (`WinMain`).
 
    **File split.** The decompiled `pc_winmain.c` also holds engine code that the original keeps
@@ -1265,8 +1265,8 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    - **Window hidden until the device exists** (e1fac45, user decision): no 320x200 window while
      the driver starts.
    - **Focus return to fullscreen** (3ed919f). The decompiled names on the activation path are
-     inverted: on loss `GAM_pc_fn_vHandleActivateEnterFullScreen` -> `GLD_bSwapDeviceMode` ->
-     `vActivateGli(hWnd, 0)`; on return `GAM_pc_fn_vHandleActivateExitToWindowed` ->
+     inverted: on loss `GAM_PC_fn_vHandleActivateEnterFullScreen` -> `GLD_bSwapDeviceMode` ->
+     `vActivateGli(hWnd, 0)`; on return `GAM_PC_fn_vHandleActivateExitToWindowed` ->
      `GLD_bSwapToWindowedMode` -> `vActivateGli(hWnd, 1)`. GOG's OpenGL driver makes the window a
      popup itself (`SetWindowLongA`); SDL 3.4 puts its own style back whenever the window leaves
      the minimized state, so on focus loss SDL is told whether the driver left the window without
@@ -1449,7 +1449,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
      non-static inline function); a call not inlined would not link. Needs the target's `INLINE`
      form (or `-fgnu89-inline`), decided with the CMake branch.
    **Unfenced asm and `ui64`, 28.11.2026.** `AI/FuncRay2.c` `fn_p_stGetCPUCounter` (`rdtsc`) and
-   `MMG/SNA.c` `SNA_pc_bOpenFile`'s `__asm int 3` take a branch beside the asm on the targets
+   `MMG/SNA.c` `SNA_PC_bOpenFile`'s `__asm int 3` take a branch beside the asm on the targets
    without x86 inline assembly (fence `WIN64 || LINUX || OSX || PSP || WIIU`, as
    `SND_pc_fn_vProbeCpu`): the counter in the original's form, `TMR_fn_ulFastGetInternalCounter`
    (new `TMR/Specif/counter.h`; defined in `TMR/sdl_timer.c`, and in `GLI/timer_sub2.c` for a
@@ -1565,7 +1565,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `_filelength`/`_close` declared and implemented for `LINUX` in `LDR/Specif/u_script.h` /
    `U_script.c` (7fb2030), the original's console way for runtime names the
    target lacks; the Win32 save calls (`Find*FileA`, `CopyFileA`, `DeleteFileA`, `RemoveDirectoryA`,
-   `Get/SetCurrentDirectoryA`) through `FIL_pc_M_*` / `FIL_pc_tdstFindData` / `FIL_pc_tdhFind`
+   `Get/SetCurrentDirectoryA`) through `FIL_pc_M_*` / `FIL_PC_tdstFindData` / `FIL_PC_tdhFind`
    (M55/R40: Win32 branch and call sites in `GAM/GamOpt.c`, `SAI/SAI_Save.c`; the names sit in
    `FIL/File.h`, including `FIL_pc.h` in those TUs changed VC5 objects); fork C runtime branch beside
    it (`!FILE_MODE_C_WIN95`, 66cf4a9) with `FIL/FIL_file.c` (copy keeping times and read-only state,
@@ -1623,7 +1623,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    swaps the engine's `.dll` for `.so`, the module builds without the `lib` prefix, and its
    `DllMain` work (`GLI_vInitDllInfo`) runs from a load-time constructor (without it the name check
    fails: "Graphics Dll not found"). First boot (WSLg, retail data in an ext4 sandbox) gets past
-   `GAM_pc_fn_vLoadGliDll` and stops at `GAM_pc_fn_vOpenDsbFile` ("Please insert the CD":
+   `GAM_PC_fn_vLoadGliDll` and stops at `GAM_PC_fn_vOpenDsbFile` ("Please insert the CD":
    `Data\Game.dsb`).
    **Windows paths on Linux, 29.11.2026** (user: path seam before the user folder). The original's
    console targets supply the shared code's C runtime file calls themselves (`LDR/Specif/u_files.h`
@@ -1653,7 +1653,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    - Microsoft C runtime behaviours the shared code relies on, given by the target's C runtime layer
      (`LDR/Specif/u_script.h`, 53d092d): `rand` with 15-bit results (glibc: 31; AGO scales by
      1/32767, the loading-screen pick and RND's table use it) and `sprintf` with the buffer as an
-     argument (`GLI_pc_fn_vLoadProgressUiImage`: glibc lost the prefix, the vignette was not found,
+     argument (`GLI_PC_fn_vLoadProgressUiImage`: glibc lost the prefix, the vignette was not found,
      the first level load faulted).
    - The harness's virtual clock used the system's counter rate (Windows 10 MHz, Linux 1 GHz), so
      the frame length rounded differently: fixed rates while a run is active (a5bb0e9; Windows
@@ -1712,7 +1712,7 @@ its condition.
 - Fences classified (25.11.2026). In upstream files every `USE_SDL` fence is a backend choice
   with its counterpart in an SDL file: `pc_winmain.c` (window, message loop, engine thread ->
   `GAM/sdl_main.c`), `INO.c` (DirectInput -> `INO/sdl_ino.c`), `cpu_timer.c`, `timer_sub2.c`
-  (-> `TMR/sdl_timer.c`), the draw lock (`GAM_pc_DrawLock.h`, `GAM_GameEng.c`, its
+  (-> `TMR/sdl_timer.c`), the draw lock (`GAM_PC_DrawLock.h`, `GAM_GameEng.c`, its
   `ReleaseSemaphore` declaration fenced where upstream has it), the MMG lock (`CpaMmg.h`,
   `MMG_alloc.h`), `Erm_fn_iMessageBox` (`ERM/CpaError.c` -> `ERM/sdl_erm.c`). Fork files: the Win32 calls of `sdl_main.c` fenced `WIN32` (single-instance
   mutex, `SetErrorMode`, the Windows-folder `ubi.ini`; other targets take the game folder until
@@ -1761,16 +1761,16 @@ the game's binaries; sound left to Sound, below):
 | MMG lock | **done** (f628850): `USE_SDL` branch in `MMG/CpaMmg.h` -> `MMG/sdl_mmg.c` (`MMG_fn_*`), Win32 `#else` | MMG allocators | `Mmg_MCreateCriticalSection()`, `Mmg_MEnterCriticalSection()`, `Mmg_MLeaveCriticalSection()`, `Mmg_MDeleteCriticalSection()` on `g_csMmg` | original engine (empty on the consoles) |
 | MMG memory | **done** (f628850): C runtime branch in `MMG/PrivMmg.h` without `FILE_MODE_C_WIN95` | MMG allocators | `CPA_MALLOC`, `CPA_FREE` | original engine |
 | ERM | **done** (729219e): `Erm_fn_iMessageBox` per platform, as the original (whole function per platform; its consoles print and return 0): Win32 the `#else` of a `USE_SDL` fence in `ERM/CpaError.c`, SDL in `ERM/sdl_erm.c` (`SDL_ShowMessageBox`, parent the focused window; stderr and 0 if SDL cannot show it). Style and result keep the Win32 encoding on every target: the callers pass numbers (`0x40035`, `0x40010`) and test numbers (2 = cancel); `sdl_erm.c` spells them `ERM_C_*`, no `MB_*`/`ID*` outside Win32 (the original's consoles declared `MB_*` in their types header with values of their own and ignored them) | `GAM_init.c`, `GLI/Cache.c` (CD and driver messages) | `Erm_fn_iMessageBox` | original engine |
-| SNA level files | **done** (5e07224, e027e35): C runtime branch in `MMG/SNA_pc.h` without `FILE_MODE_C_WIN95` -> `MMG/SNA_file.c` (`SNA_fn_*`, handle `void *`); Win32 values through `SNA_pc_C_*` | `SNA.c`, `SNA_reloc.c` (also the fork's no-protection branches), `GAM_init.c` | `SNA_pc_M_hOpenFile`, `_bReadFile`, `_ulSeekFile`, `_bCloseFile`, `_ulGetFileAttributes`, `_bSetFileAttributes`; type `SNA_tdhFile` | fork, shaped as SND's `tdhSndFile` / `SND_fn_hOpenFileReadSnd` (SNA's own source is not at hand) |
-| FIL ini | **done** (cf740d7, 6d31e2b): C runtime branch in `FIL/FIL_pc.h` without `FILE_MODE_C_WIN95` -> `FIL/FIL_ini.c` (`FIL_fn_*`) | `GAM_init.c`, `GLI/Init_Gli_helpers.c`, `SND/SND.c` | `FIL_pc_M_ulGetProfileString`, `FIL_pc_M_bWriteProfileString` | fork |
-| GAM draw lock | **done** (f12d3b2): empty `USE_SDL` branch in `GAM/GAM_pc_DrawLock.h` and in `GAM_GameEng.c`'s copy (an include there changes a function's bytes); the driver gets NULL | `GLD.c`, `Basic.c`, `GAM_GameEng.c`, `ToolCam.c`, `Texture.c`, `ui_state.c` | `GAM_pc_M_ulWaitDrawSemaphore`, `GAM_pc_M_bReleaseDrawSemaphore`; **empty** with one engine thread: the original's console build has no draw lock (`fn_hGetDrawSemaphore` returns 0) | fork |
+| SNA level files | **done** (5e07224, e027e35): C runtime branch in `MMG/SNA_pc.h` without `FILE_MODE_C_WIN95` -> `MMG/SNA_file.c` (`SNA_fn_*`, handle `void *`); Win32 values through `SNA_pc_C_*` | `SNA.c`, `SNA_reloc.c` (also the fork's no-protection branches), `GAM_init.c` | `SNA_PC_M_hOpenFile`, `_bReadFile`, `_ulSeekFile`, `_bCloseFile`, `_ulGetFileAttributes`, `_bSetFileAttributes`; type `SNA_tdhFile` | fork, shaped as SND's `tdhSndFile` / `SND_fn_hOpenFileReadSnd` (SNA's own source is not at hand) |
+| FIL ini | **done** (cf740d7, 6d31e2b): C runtime branch in `FIL/FIL_pc.h` without `FILE_MODE_C_WIN95` -> `FIL/FIL_ini.c` (`FIL_fn_*`) | `GAM_init.c`, `GLI/Init_Gli_helpers.c`, `SND/SND.c` | `FIL_PC_M_ulGetProfileString`, `FIL_PC_M_bWriteProfileString` | fork |
+| GAM draw lock | **done** (f12d3b2): empty `USE_SDL` branch in `GAM/GAM_PC_DrawLock.h` and in `GAM_GameEng.c`'s copy (an include there changes a function's bytes); the driver gets NULL | `GLD.c`, `Basic.c`, `GAM_GameEng.c`, `ToolCam.c`, `Texture.c`, `ui_state.c` | `GAM_PC_M_ulWaitDrawSemaphore`, `GAM_PC_M_bReleaseDrawSemaphore`; **empty** with one engine thread: the original's console build has no draw lock (`fn_hGetDrawSemaphore` returns 0) | fork |
 | TMR tick count | **done** (edf95ba): `GetTickCount` declared and defined in `TMR/sdl_timer.[ch]` only `#ifndef WIN32` | `RND.c`, `GLI_fastload.c` | **none**: the original's console timer code declares its own `GetTickCount(void)`; on Windows the system's serves | original engine |
-| GLI driver binding | **done** (109cdcf; `LINUX` 28.11.2026): `USE_GLI_DX6 \|\| LINUX` branch in `GLI/GLI_pc.h` -> `GLI/GLI_linkdrv.c` (`GLI_fn_*`; linked-in drivers, module fallback `LoadLibraryA` / `SDL_LoadObject`; types `GLI_tdhDriver`, `GLI_tdpfnDriverProc`), Win32 `#else` | `GLI_fnl_InitDll` | `GLI_pc_M_hLoadDriver`, `GLI_pc_M_pfnGetDriverProc` | fork |
+| GLI driver binding | **done** (109cdcf; `LINUX` 28.11.2026): `USE_GLI_DX6 \|\| LINUX` branch in `GLI/GLI_pc.h` -> `GLI/GLI_linkdrv.c` (`GLI_fn_*`; linked-in drivers, module fallback `LoadLibraryA` / `SDL_LoadObject`; types `GLI_tdhDriver`, `GLI_tdpfnDriverProc`), Win32 `#else` | `GLI_fnl_InitDll` | `GLI_PC_M_hLoadDriver`, `GLI_PC_M_pfnGetDriverProc` | fork |
 | GLI window handle | **done** (7cc0a2a, e4d0867): `HWND` on every target, GLD's window fields `HWND` | `GLD.c`, `Init_Gli.c`, `pc_winmain.c`, `sdl_main.c` | `HWND`, declared by a non-Windows target's types header | original engine (console types headers) |
 | GLI fatal exit | **done** (8225e50): the engine-thread path is the `#else` of a `USE_SDL` fence (no engine thread there), only `GLI_RT_exit(-2)` left | `GLI_FatalExitOrSleep`, path taken only with an engine thread | none | original engine (consoles: no engine thread) |
-| GLD thread id | **done** (5f1b3da): `MMG_pc_M_ulGetCurrentThreadId()` at the 8 `GLD.c` sites (from the decomp); `USE_SDL` branch in `MMG/MMG_pubaccess.h` -> `MMG_fn_ulGetCurrentThreadId` (`MMG/sdl_mmg.c`, `SDL_GetCurrentThreadID`), Win32 `#else`. The real id, not channel 0 as on the original's consoles: the sound code still asks with `GetCurrentThreadId` and must get the same channel | MMG channel of the calling thread (`Mmg_fn_ucGiveChannelId`) | `MMG_pc_M_ulGetCurrentThreadId` | decomp, original engine style |
+| GLD thread id | **done** (5f1b3da): `MMG_PC_M_ulGetCurrentThreadId()` at the 8 `GLD.c` sites (from the decomp); `USE_SDL` branch in `MMG/MMG_pubaccess.h` -> `MMG_fn_ulGetCurrentThreadId` (`MMG/sdl_mmg.c`, `SDL_GetCurrentThreadID`), Win32 `#else`. The real id, not channel 0 as on the original's consoles: the sound code still asks with `GetCurrentThreadId` and must get the same channel | MMG channel of the calling thread (`Mmg_fn_ucGiveChannelId`) | `MMG_PC_M_ulGetCurrentThreadId` | decomp, original engine style |
 | Saves | `CopyFileA`, `DeleteFileA`, `Find*FileA`, `RemoveDirectoryA`, `Get/SetCurrentDirectoryA` direct (`GAM_save_slot.obj`); `DeleteFileA` (`SAI_Save.obj`) | save slots, SAI | open, with the per-user folder (PLAN "User folder") | |
-| FIL temp path | **done** (5452b54): `FIL_pc_M_ulGetTempPath` in `GAM_init.c` (from the decomp); C runtime branch in `FIL/FIL_pc.h` without `FILE_MODE_C_WIN95` -> `FIL/FIL_path.c` (`TMP`, `TEMP`, `TMPDIR`, else `/tmp`) | fills `FIL_PATH_BUFFER(10)`, read only by the saves (`TT.tmp`); `FUN_00492860`/`FUN_004928c0` not yet named | `FIL_pc_M_ulGetTempPath` | fork, as the ini calls |
+| FIL temp path | **done** (5452b54): `FIL_PC_M_ulGetTempPath` in `GAM_init.c` (from the decomp); C runtime branch in `FIL/FIL_pc.h` without `FILE_MODE_C_WIN95` -> `FIL/FIL_path.c` (`TMP`, `TEMP`, `TMPDIR`, else `/tmp`) | fills `FIL_PATH_BUFFER(10)`, read only by the saves (`TT.tmp`); `FIL_PC_fn_vInitTempPath`/`FIL_PC_fn_szGetTempPath` not yet named | `FIL_PC_M_ulGetTempPath` | fork, as the ini calls |
 | Misc direct | **done**: `ShellExecuteA` (f7831e7) only on Windows, SDL backend included: `LINUX`/`OSX`/`PSP`/`WIIU` take `fn_p_stNoneProcedure` in the procedure table; `FreeLibrary` (91073b9) excluded with the protection (PSAPI handle and MMG table exist only with it); `GetClientRect` (7d780ea, result never read) `#ifndef USE_SDL` | `AI/ConvProc.c`, `AI/Procedure.c`, `pc_winmain.c` | none | original engine (`ShellExecute` mapped to its dummy except on `WIN32`) |
 | Fork-only | `sdl_main.obj` (`CreateMutexA`, `GetLastError`, `GetWindowLongA`, `SetErrorMode`, `GetWindowsDirectoryA`, `CreateDirectoryA`, under `WIN32`), `regress.obj` (C runtime branch beside it since bb2f980: `getenv`, `exit`) | | stays, fenced `WIN32` | |
 
@@ -1812,7 +1812,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   globals `gs_*`, shared globals `g_*`; file constants `C_*`, header constants `<MOD>_C_*`;
   header macros `<MOD>_M_*`, file-local macros `M_*` or `<MOD>_M_*`; types `<MOD>_tdst*`. A platform word appears only inside a name whose value
   is the platform's own (the original's `g_uNextNitroCache`, `Nitro_Init3D`; here
-  `gs_p_stSDLWindow`, `INO_fn_wReadMouseSDL` beside the decomp's `INO_pc_wReadMouseDI`).
+  `gs_p_stSDLWindow`, `INO_fn_wReadMouseSDL` beside the decomp's `INO_PC_wReadMouseDI`).
   Hungarian type prefixes, `/* */` comments, file headers and description blocks as in the
   fork's other files; the whole file fenced `#ifdef USE_SDL ... #endif /* USE_SDL */`, its PC
   counterpart `#ifndef USE_SDL` with the original code untouched. The decomp's own names
@@ -1829,7 +1829,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   **Decided 01.12.2026 (user): widen at load.** Inventory (01.12.2026, measured):
   - Relocation tables (`.rtb` = `.sna` blocks, `.rtp` = `.gpt`, `.rts` = `.snd`, `.rtt` = `.ptx`;
     no `.rtl` read by any level): Fix offline from its table files (parsed to the last byte), the
-    70 levels by a temporary log in `SNA_pc_pReadGptTable` / `SNA_pc_vLoadAndRelocate` over one
+    70 levels by a temporary log in `SNA_PC_pReadGptTable` / `SNA_PC_vLoadAndRelocate` over one
     chained sweep on the Linux i686 build (not committed; the Fix rows of the log equal the
     offline parse). Fix: 30,100 pointer slots, `.sna` 29,495 in 5 blocks (module/block 4/0 9,687,
     5/1 10,007, 6/0 311, 13/0 3,207, 14/0 6,283; 7,682,588 bytes), `.gpt` 67, `.snd` 281, `.ptx`
@@ -1855,16 +1855,16 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     fill it field by field from the stored structure, load referenced objects through their own
     loaders). The 64-bit branch follows that: per-module `Specif` loaders that read a structure
     at its retail offsets from the 32-bit image and build the native one, memoised by source
-    address, beside the PC branch (`SNA_pc_vLoadAndRelocate` unchanged), as the Dreamcast loader
+    address, beside the PC branch (`SNA_PC_vLoadAndRelocate` unchanged), as the Dreamcast loader
     (`GAM/Specif/DC*.c`) already does for its images.
   **Step 1 done (01.12.2026): images, slot sets, memo, roots, coverage report.** Option
   `RAYMAN2_WIDE_LEVELS` (CMake `R2_WIDE_LEVELS`, off). `MMG/SNA_wide.c`: after
-  `SNA_pc_vLoadAndRelocate` (unchanged) the same `.sna` file is read again with the same load key
+  `SNA_PC_vLoadAndRelocate` (unchanged) the same `.sna` file is read again with the same load key
   and its table: each block kept as the file holds it (unrelocated) with its slots (sorted, a
   reached bit each); readers for a dword, a `long` (4 bytes, sign-extended) and a pointer slot (its
   source address, 0 for a null slot; marks it reached, counts pointer reads off a slot and slots
   whose value is not in the block the table names); the `.gpt` stream read whole with its table, a
-  dword a pointer when it equals the table's next value (as `SNA_pc_ulReadAndRelocateLong`); a memo
+  dword a pointer when it equals the table's next value (as `SNA_PC_ulReadAndRelocateLong`); a memo
   (source address + kind -> native object, open addressing; a replaced block's entries dropped).
   `GAM/Specif/WideLoad.c`: the fix's and the level's `.gpt` read again in `GAM/Initeng.c`'s order
   with the retail sizes of the blocks the engine reads whole (fix block 0xAC, input 0xB20, font
@@ -2454,7 +2454,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   loader's table (the `.ptx` slots, `GLI_gs_aDEFTableOfTextureAlreadyRead`) must name the native
   textures: with the load path, not this step. The option builds with MSVC (Win32, not run).
   **Step 18 done (01.12.2026): the sound events (`MMG/SNA_wide.c`).** Chosen (user). The engine
-  writes a sound event into its slot from the `.snd` file (`SNA_pc_vReadAndRelocateSnd`): (bank
+  writes a sound event into its slot from the `.snd` file (`SNA_PC_vReadAndRelocateSnd`): (bank
   id, slot) pairs, each slot moved by the block of the `.rts` table's next slot, the slot set to
   `SND_fn_pGetBinEvent(id)`; the `.sna` tables do not name these slots. Wide side: the module
   that owns the `.snd` load reads the file and its `.rts` table (key kind 2) per file, the fix's
@@ -2559,7 +2559,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   **Steps 25-26 (02.12.2026).** Upstream f42b901d merged (Fields.c, cineinfo.c in the original's
   form; FIX #4, #9 re-applied; GAM_types.h CollSet init prototypes take tdeObjectTreeInit, order
   M82). Step 25: the text geometric objects and the magic mirror's geometric object (the root
-  named "text font" before: GLI_pc_fn_vDisplayMagicMirror's object, +0x14 its elements). On x86
+  named "text font" before: GLI_PC_fn_vDisplayMagicMirror's object, +0x14 its elements). On x86
   the PC's fix and game cameras lie at the mirror object's address and in its points (gdb
   watchpoint): GLI_xAdjustCameraToViewport2 writes their translation into points 3-4 and 22-23
   before the first level, so the object is not checked. Step 26: the key and pad name table
@@ -2780,7 +2780,7 @@ way. Linked-in GL (`USE_GLI_GL`) only where a target has no driver modules.
 **Open questions.**
 - Texture memory: GL3 reports a fixed 1 GB (`C_ulTextureMemory`); DX6 reports what DirectDraw
   measures. Whether the engine lowers texture quality on DX6 here: compare with DX6's
-  `GLI_pc_g_stGliCaps`.
+  `GLI_PC_g_stGliCaps`.
 - Refresh rate: GL3 takes SDL's display mode, DX6 measures 70 vertical blanks; the extra wait
   frames of a synchronised flip are timed by the engine (`SimulateFlipSynchroWithoutVSync`) since a
   GL swap cannot wait for a blank without presenting.
@@ -3226,7 +3226,7 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | animation event | 6 bytes instead of 12: number in the table, frame, channel; no table pointer. **From the console executable:** an animation's events are its own array (`d_stAnimEvent`, no bank); the level's events (level header dwords 10, 11: array, count) are appended by the level loader after the fix's (fix header 35, 36), where the level's animations name them (that part of the fix image is the 0xCD fill); the table entry is resolved at each play: the actor's current object table's element of that number (non-0, in range), else the family's default table's | new arrays (**done, 4.3b**): the loader appends the level's events (`DCLoad.c`), the entry is resolved through the family (unique over its tables for 33647 of 33969 events, 74 levels). **Open (4.3c):** 322 events (9 levels) name different targets in different tables of the family; they stay 0, and need the console's play-time resolution in Dreamcast mode (the PC's `fn_p_GetEventsAddress` is folded onto a field read) |
   | input structure, entry actions, keywords | Dreamcast pad: other layout (0x278 bytes before the entry actions), a second name pointer per entry action, the Dreamcast key codes and keyword function table | **keep the PC's input**: map the scripts' button nodes from the Dreamcast entry actions to the PC's **by name** (measured: the Dreamcast fix has 156 entry actions of 0x1C bytes, each named, e.g. `Action_Pad_AxeX`, `CheatMurfy`, `SoftReset`; the counts differ). **Corrected (30.11.2026):** the PC's entry actions have no names at run time (`ipt_dump.py`, Morb_00: 138 entries, every `p_szEntryName` NULL), and their order does not follow the Dreamcast's (156 named; aligning by keyword count matches only the first few). The map has to come from the scripts: the same behaviours exist on both, so a Dreamcast button node and the PC's node at the same place in the same tree name corresponding entry actions (a PC script dump against the Dreamcast nodes, 4.3c) |
   | localisation | no `field4`; the texts in `TEXTS/<LANGUAGE>.LNG` | read the LNG files |
-  | fix and level headers | other order than the PC's SNA/GPT streams; the level patches the fix characters it uses (perso, super-object, matrix 0x68, flags, brothers/father), as the PC's GPT does (`GAM_pc_g_a_ulFixObject`) | own header readers |
+  | fix and level headers | other order than the PC's SNA/GPT streams; the level patches the fix characters it uses (perso, super-object, matrix 0x68, flags, brothers/father), as the PC's GPT does (`GAM_PC_g_a_ulFixObject`) | own header readers |
 
   Structures with the same layout (super-object, perso, brain/mind/model, families, states,
   animation channels and frames, geometry, sectors, collision sets per the viewer) are relocated
@@ -3488,7 +3488,7 @@ language screen sets the language), `DreamcastLevels=0|1`.
     into the engine structure at +0x2CE, with the bytes of dwords 32 and 33 beside; dword 35
     the fix's animation events (36 their count), 41 as found before (below the fix image).
     Which PC global each console global is: still to identify (the PC's fix GPT order is
-    `GAM_pc_fn_vLoadFixStreams`: identity matrix, 50 matrix stack entries, matrix count, two
+    `GAM_PC_fn_vLoadFixStreams`: identity matrix, 50 matrix stack entries, matrix count, two
     collision objects, the 0xAC block, key and pad define, input structure, entry elements,
     font block, stacks, 13 animation bank pointers).
   - Level header reader (`FUN_8c03b6e0`): dwords 0-9 into ten consecutive globals, the one
@@ -3521,14 +3521,14 @@ language screen sets the language), `DreamcastLevels=0|1`.
   computed at load** (user decision): in Dreamcast mode the PC level scripts are read too and
   the button nodes matched by tree position, so the PC data stays needed beside `DCDATA`.
   **Hooks (order M72 to the decomp, 30.11.2026):** `fn_vDCLoadFix` as the last statement of
-  `GAM_pc_fn_vLoadFixStreams`, `fn_vDCLoadLevel` in `fn_vInitLevelLoop` after the level's
+  `GAM_PC_fn_vLoadFixStreams`, `fn_vDCLoadLevel` in `fn_vInitLevelLoop` after the level's
   `.snd` read (before the map-loaded inits). Both run after the PC's own reader, which keeps
   the PC's input (it lives in the PC fix) and the PC level's scripts for the input map; in
   Dreamcast mode they replace the globals the PC reader filled, else they return. Cost: the PC
   data loads too.
 - **4.3c1, the header map (30.11.2026):** every dword the console's fix loader
   (`FUN_8c03af20`) and level loader (`FUN_8c03b6e0`) reads, with the PC global the PC's
-  `GAM_pc_fn_vLoadFixStreams` / level GPT reader (`fn_vInitLevelLoop`) fills. How each row is
+  `GAM_PC_fn_vLoadFixStreams` / level GPT reader (`fn_vInitLevelLoop`) fills. How each row is
   known: **code** (the console's loader or the code using the global), **data** (values on
   Menu and Morb_00), **order** (only the PC's order; to confirm in c2). The console's loader
   copies blocks by pointer (`memcpy(global, header[n], size)`); the PC reads them inline.
@@ -3541,8 +3541,8 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | 6 | 0x288 bytes: the Dreamcast input structure | `IPT_g_hInputStructure` (kept, c5) | code |
   | 7 | 0xA8 bytes: 42 entry-action pointers | the 0xAC block (`IPT_g_hEngineMonitoredEntry` first; 43 on the PC, which one more open) | code, data |
   | 8 | the identity matrix (the console fills it, as the PC) | `POS_g_p_stIdentityMatrix` | code |
-  | 9-28, 42 | the fix's objects, used in place (20 slots, count 10) | `GAM_pc_g_a_ulFixObject`, `GAM_pc_g_ulNbFixObject` (the PC reads them from the level GPT) | code, data |
-  | 29 | a list head the level links into (level dword 19) | `GAM_pc_g_p_ul4b72f0` (fix GPT's last pointer) | code |
+  | 9-28, 42 | the fix's objects, used in place (20 slots, count 10) | `GAM_PC_g_a_ulFixObject`, `GAM_PC_g_ulNbFixObject` (the PC reads them from the level GPT) | code, data |
+  | 29 | a list head the level links into (level dword 19) | `GAM_PC_g_p_ul4b72f0` (fix GPT's last pointer) | code |
   | 30, 32 | 0x960 bytes, the level names; their count (78, byte) | `a_szLevelName`, `ucNumberOfLevels` | code, data |
   | 31 | the language table | `p_stLanguageTable` | code |
   | 33 | 5 (byte) | `ucNbLanguages` | code, data |
@@ -3561,12 +3561,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | 10, 11 | the level's events, count (appended after the fix's) | `GAM_g_pAnimStack500298` | code |
   | 12 | 8-byte array indexed by `A3dGENERAL` +0x34 | `GAM_g_pAnimStack500288` (morph data) | code |
   | 13-16 | actual, dynamic, inactive dynamic world, father sector | `GAM_g_ul5013c8`, `gp_stDynamicWorld`, `gp_stInactiveDynamicWorld`, `SECT_hFatherSector` | order, walk |
-  | 17 | a list keyed by two 16-bit values (0 on both) | `GAM_pc_g_ulMapLinkPosListHead` | order |
+  | 17 | a list keyed by two 16-bit values (0 on both) | `GAM_PC_g_ulMapLinkPosListHead` | order |
   | 18 | 0x1C bytes (the model list anchor at +4, links filled at load) | `g_stAlways` (the PC reads the anchor separately) | code |
-  | 19 | linked into fix dword 29 | the `GAM_pc_g_p_ul4b72f0` link | code |
+  | 19 | linked into fix dword 29 | the `GAM_PC_g_p_ul4b72f0` link | code |
   | 20 | 0x24 bytes, three lists filled at load | `g_stObjectTypes` | code |
   | 21 | a pointer to a global (no other user found) | candidate `gp_stLight` | open |
-  | 22 | the main character's super-object (= dword 30) | `GAM_pc_g_hMainCharacterSO` | code, data |
+  | 22 | the main character's super-object (= dword 30) | `GAM_PC_g_hMainCharacterSO` | code, data |
   | 23, 25 | per fix object: super-object, 0x68 matrix, 5 dwords | the PC's fix-object records (0x58 matrix) | code |
   | 26 | engine +0x1C0 (the camera list after it zeroed) | `a_hViewportArray` | code |
   | 28, 29 | 0xC each into engine +0x1D0, +0x1DC | family list, always-active list | code, walk |
@@ -3580,7 +3580,7 @@ language screen sets the language), `DreamcastLevels=0|1`.
   earlier** to the language table, no `hLevelNameList`, 0x68-byte positions (so the level
   names 0xC later than the PC's): every loaded field's offset agrees with that (code, data).
   Not in either header: the PC's matrix stack (50) and its count, the key and pad define, the
-  stacks (the console's arrays are complete per level), `GAM_pc_g_l4b72f4`..`fc`, the text
+  stacks (the console's arrays are complete per level), `GAM_PC_g_l4b72f4`..`fc`, the text
   materials, texture, geometric objects, tagged faces, alphabet and `GAM_ADDR_4a724c`: c2
   takes the PC's values where the engine needs them, or opens a question.
 - **4.3c2, first part (30.11.2026): the hooks fill the engine; the Menu level loads and its
@@ -3691,7 +3691,7 @@ language screen sets the language), `DreamcastLevels=0|1`.
   memory-card conditions 129-132, all true (open rows, c2b). **Corrected in 4.3c4:** it was the
   main page with the PC's texts at the Dreamcast's text handles.
 - **4.3c2e (30.11.2026): the images on the engine's file and memory modules.** The `.DAT`,
-  `.LNG` and `.TMP` files are read with the level data files' calls (`SNA_pc_M_hOpenFile`,
+  `.LNG` and `.TMP` files are read with the level data files' calls (`SNA_PC_M_hOpenFile`,
   `_ulSeekFile`, `_bReadFile`, `_bCloseFile`: Win32, or `MMG/SNA_file.c` on the C runtime), as is
   the `DCDATA/FIX.DAT` test at start; the images, their slot bitmaps, the conversion image and the
   animation bank's buffers are the game module's dynamic memory (`fn_p_vDCAlloc`/`fn_vDCFree` in

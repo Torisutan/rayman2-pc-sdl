@@ -6,12 +6,14 @@
 #include "AI/AI_types.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/GamOpt.h"
-#include "GAM/GAM_pc_session.h"
+#include "GAM/GAM_PC_session.h"
 #include "MGT/MGT_globals.h"
 #include "GAM/GAM_types.h"
 
 #include "GAM/TextFrmt.h"
 #include "GMT/GMT_types.h"
+#include "GAM/ErrGame.h"
+#include "GAM/Macros.h"
 #include "ERM/CpaError.h"
 
 #include "GAM/GAM_pc.h"
@@ -23,7 +25,7 @@
 #include "SAI/SAI.h"
 #include "GLI/Init_Gli.h"
 #include "GLI/RasterDefaults.h"
-#include "GLI/light_fog.h"
+#include "GLI/light.h"
 #include "GLI/Camera.h"
 #include "FON/FON_globals.h"
 #include "GAM/A3d.h"
@@ -31,20 +33,20 @@
 extern void __cdecl fn_vDestructAllFatherSonLinks(void);  /* 0x0040b0e0 */
 extern void __cdecl fn_vKillAllAlways(void);              /* 0x0040c200 */
 extern void __cdecl AGO_vInit(void);                     /* 0x0045ffa0 */
-extern char *__cdecl FUN_00492700(void);                 /* 0x00492700 */
+extern char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);                 /* 0x00492700 */
 extern void __cdecl fn_vKillAllAlwaysModel(void);
 #include "GAM/Always.h"
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"
-extern void __cdecl MOR_pc_fn_vCleanAllMorphTasks(void); /* 0x00443EF0 */
+extern void __cdecl MOR_PC_fn_vCleanAllMorphTasks(void); /* 0x00443EF0 */
 extern void __cdecl SND_PrintUsedStaticMemory(void);   /* 0x00403290 */
 extern void __cdecl fn_vReinitEngineClock(void);
 extern void __cdecl fn_vInitAllObjectsWhenNewGameStart(void);
 extern void __cdecl fn_vTestUnusedComport(void);
 
 /* 0x0049F8D4 */
-unsigned char GAM_pc_g_ucMode6SaveFlag_storage = 1;
-#define GAM_pc_g_ucMode6SaveFlag  GAM_pc_g_ucMode6SaveFlag_storage
+unsigned char GAM_PC_g_ucMode6SaveFlag_storage = 1;
+#define GAM_PC_g_ucMode6SaveFlag  GAM_PC_g_ucMode6SaveFlag_storage
 
 static unsigned int gam_lcg_step(unsigned int seed)
 {
@@ -66,21 +68,21 @@ extern void __cdecl GAM_fn_vSetEngineInLevelMode(void);
 
 extern void __cdecl TFMT_vInitTextAfficheStructure(void);
 
-void         GAM_pc_fn_vCheckMemoryCanary(void);
+void         GAM_PC_fn_vCheckMemoryCanary(void);
 void __cdecl FUN_004668e0(int iIgnored);
 void         fn_vFirstInitObjectTypeStructure(void);
 void         GAM_fn_vCreateListOfLevel(void);
 void         fn_v_UnclearPreviousLoadedAnims(void);
-unsigned char __cdecl GAM_pc_fn_bDeleteSaveSlot(unsigned int uSlot);
+unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uSlot);
 
 #include "GAM/a3x_mem.h"
 #include "IPT/IPT_Str.h"
 
-extern void __cdecl SNA_pc_vVerifyCdLevelsFile(void);   /* 0x44DE60 */
+extern void __cdecl SNA_PC_vVerifyCdLevelsFile(void);   /* 0x44DE60 */
 extern char __cdecl FUN_00418960(void);
-extern char *__cdecl FUN_00492770(void);
+extern char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);
 extern void __cdecl FUN_00421820(void);
-extern void __cdecl FUN_00423610(const char *name);
+extern void __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);
 
 #define GAM_g_stMainCharacterPosition (GAM_g_stEngineStructure.stMainCharacterPosition)
 #define GAM_g_stMainCameraPosition    (GAM_g_stEngineStructure.stMainCameraPosition)
@@ -88,26 +90,26 @@ extern void __cdecl FUN_00423610(const char *name);
 /* 0x4543c0 */
 extern unsigned char fn_bLoadCurrentGameOptions(void);
 
-extern char *__cdecl FIL_pc_fn_szGetDataDir(void);
-extern char *__cdecl FIL_pc_fn_szGetSoundDir(void);
+extern char *__cdecl FIL_PC_fn_szGetDataDir(void);
+extern char *__cdecl FIL_PC_fn_szGetSoundDir(void);
 extern void __cdecl MTH_fn_vInit(void);
 extern void __cdecl GLI_xInitGli(void);
-extern void __cdecl FUN_00409c80(void);
+extern void __cdecl fn_vInitFrameLenght(void);
 extern void __cdecl GAM_fn_vCreateGameDeviceAndViewPorts(void);
-extern void __cdecl FUN_0045edc0(unsigned short, unsigned short, void *);
-extern void __cdecl FUN_0045ec40(void);
+extern void __cdecl GLI_PC_fn_vSetOverlayDevice(unsigned short, unsigned short, void *);
+extern void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);
 extern void __cdecl FUN_00407760(void);
 extern unsigned char __cdecl FUN_0044f4f0(void);
 
-extern void __cdecl GAM_pc_fn_vProcessExternalCtrlCmds();
-extern int __cdecl SND_fn_iInitSound(void *pInitStruct);
+extern void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds();
+#include "SND/sound3D.h"
 extern void __cdecl SND_fn_vSetDopplerFactorSound(long factor);
 
 extern int __cdecl SND_fn_bInitDataLoadSnd(const char *_szFileTitle);
-extern void __cdecl GAM_pc_fn_vCloseExternalCtrlFile(void);
+extern void __cdecl GAM_PC_fn_vCloseExternalCtrlFile(void);
 extern void __cdecl FUN_0044d420(void);
 
-#define GLI_C_lHasNoMirror 0x10000000
+#include "GLI/GLI_Defn.h"
 
 #include "GAM/STRUCTUR/Engmode.h"
 
@@ -139,37 +141,36 @@ extern void __cdecl AI_fn_vAIUseLevelMemory(void);
 
 /* 0x00509E74 */
 extern struct IPT_tdstInput_ IPT_g_hInputStructure;
-#define GAM_pc_a_hINODevice   (IPT_g_hInputStructure.a_hINODevice)
-#define GAM_pc_C_lNbINODevice IPT_E_NumberOfDeviceEvent
+#define GAM_PC_a_hINODevice   (IPT_g_hInputStructure.a_hINODevice)
+#define GAM_PC_C_lNbINODevice IPT_E_NumberOfDeviceEvent
 
-extern short __cdecl INO_pc_wCheckInitReturnZero(void *_pvIgnored);
-extern void  __cdecl INO_pc_fn_vShutdown(void);
+extern short __cdecl INO_PC_wCheckInitReturnZero(void *_pvIgnored);
+extern void  __cdecl INO_PC_fn_vShutdown(void);
 
 /* 0x403290 */
-extern void FUN_00405810(void);
-extern void __cdecl GAM_pc_fn_vCloseCdFallbackFile(void);
-extern void __cdecl SND_fn_vDesInitSound(void);
+extern void GAM_fn_vSetEngineInFixMode(void);
+extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
 extern void __cdecl fn_vLastDesinitFamilyStructure(void);
 extern void FON_fn_vDesInitFonts(void);
 
 unsigned char SNA_PC_fn_ucGetLoadType(void);
-void GAM_pc_fn_vDeleteEngineFixViewport(void);
-void __cdecl GAM_pc_fn_vShutdownInputDevices(void);
+void GAM_PC_fn_vDeleteEngineFixViewport(void);
+void __cdecl GAM_PC_fn_vShutdownInputDevices(void);
 void FUN_00403060(void)
 {
 
     /* 0x00421800 */
-    FUN_00405810();
+    GAM_fn_vSetEngineInFixMode();
     fn_bSaveCurrentGameOptions();
-    GAM_pc_fn_vDeleteEngineFixViewport();
+    GAM_PC_fn_vDeleteEngineFixViewport();
     GLI_vCloseGli();
     if (SNA_PC_fn_ucGetLoadType() == 1)
-        GAM_pc_fn_vShutdownInputDevices();
+        GAM_PC_fn_vShutdownInputDevices();
     else
-        GAM_pc_fn_vShutdownInputDevices();
+        GAM_PC_fn_vShutdownInputDevices();
     if (SNA_PC_fn_ucGetLoadType() == 2)
-        FUN_00405810();
-    GAM_pc_fn_vCloseCdFallbackFile();
+        GAM_fn_vSetEngineInFixMode();
+    GAM_PC_fn_vCloseCdFallbackFile();
     SND_fn_vDesInitSound();
     SND_PrintUsedStaticMemory();
     if (SNA_PC_fn_ucGetLoadType() != 1)
@@ -179,7 +180,7 @@ void FUN_00403060(void)
 }
 
 /* 0x00492700 */
-extern char *__cdecl FUN_00492700(void);
+extern char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);
 unsigned char __cdecl fn_bPlayerSaveGameGeneral(char *szPath);   /* 0x004103f0 */
 unsigned char __cdecl fn_bLevelSaveGameItSelf(char *szPath);     /* 0x00410400 */
 
@@ -199,9 +200,9 @@ extern void __cdecl SND_fn_vKillAllObjectSound(void);
 extern void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority);
 extern void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject);
 extern void __cdecl fn_vRemoveAllMicros(void);
-extern void __cdecl GAM_pc_fn_vFreeLevelMemoryUseFix(void);
+extern void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void);
 
-extern void __cdecl GLI_pc_fn_vUnloadTexturesOfKey(unsigned long ulKey);
+extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned long ulKey);
 extern void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel);
 extern void __cdecl Mmg_fn_vFreeBlock(unsigned char ucBlockId, unsigned char ucModuleId, void *p_stMyBlocksInfo);
 extern void __cdecl Mmg_fn_vDeleteBlock(unsigned char ucBlockId, unsigned char ucModuleId, void *p_stMyBlocksInfo);
@@ -213,9 +214,9 @@ extern void __cdecl GAM_fn_vSetGameMemoryInFix(void);
 extern void __cdecl AI_fn_vAIUseFixMemory(void);   /* 0x00466840 */
 
 /* 0x00440AE0 */
-extern void __cdecl MGT_pc_fn_vDestroyModifiedObject(short sModuleIdx);
-extern void __cdecl MGT_pc_fn_vDestroyMagnetModification(MGT_tdstMagnetModification *p_stMod);
-extern void __cdecl MGT_pc_fn_vReleaseActiveMagnetsClearMods(void);
+extern void __cdecl MGT_PC_fn_vDestroyModifiedObject(short sModuleIdx);
+extern void __cdecl MGT_PC_fn_vDestroyMagnetModification(MGT_tdstMagnetModification *p_stMod);
+extern void __cdecl MGT_PC_fn_vReleaseActiveMagnetsClearMods(void);
 
 /* 0x0045EDA0 */
 extern void __cdecl FIL_fn_vCloseConcatFile(void **hConcatFile);
@@ -229,7 +230,7 @@ void fn_vInitDeadLoop(void);
 
 void fn_vDesInitDeadLoop(void);
 
-void __cdecl GAM_pc_fn_vCreateEngineGameMaterial(void);
+void __cdecl GAM_PC_fn_vCreateEngineGameMaterial(void);
 
 void fn_vFirstInitEngine(void);
 
@@ -270,8 +271,8 @@ void GAM_fn_vChooseTheGoodInit(void)
 
     /* 0x402710 */
     unsigned char *p_byte0   = &SNA_g_ucNextRelocationTableToLoad;
-    unsigned char *p_byte1   = &SNA_pc_g_ucNextRelocationTableKind;
-    unsigned char *p_byte2   = &GAM_pc_g_ucAlwaysSpawnCounter;
+    unsigned char *p_byte1   = &SNA_PC_g_ucNextRelocationTableKind;
+    unsigned char *p_byte2   = &GAM_PC_g_ucAlwaysSpawnCounter;
     unsigned int  *p_ulLCG   = &MMG_g_ulLCGState;  /* 0x00510bf0 */
     unsigned char  ucRNGCount = GAM_g_stEngineStructure.ucNumberOfLevels;
     unsigned int   uVar;
@@ -351,7 +352,7 @@ unsigned char fn_bLevelSaveGameAll(void);
 void fn_vChooseTheGoodDesInit(void)
 {
     /* 0x402710 */
-    unsigned char *p_bSaveFlag = &GAM_pc_g_ucMode6SaveFlag;
+    unsigned char *p_bSaveFlag = &GAM_PC_g_ucMode6SaveFlag;
 
     switch (GAM_g_stEngineStructure.eEngineMode)
     {
@@ -382,9 +383,7 @@ void fn_vChooseTheGoodDesInit(void)
         return;
 
     default:
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x12,
-                                -1, 0xff, 0xff, (char *)0);
+        M_GameFatalError(E_uwGameChooseTheGoodDesinitInvalidMode);
         return;
     }
 }
@@ -401,8 +400,8 @@ void fn_vOneTrame(void)
     unsigned long ulSteps;
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
-    GAM_g_stEngineStructure.hGLDDevice   = (short)FUN_00401340(0);
-    GAM_g_stEngineStructure.hGLDViewport = (short)FUN_00401350(0);
+    GAM_g_stEngineStructure.hGLDDevice   = (short)fn_hGetGLDDevice(0);
+    GAM_g_stEngineStructure.hGLDViewport = (short)fn_hGetGLDViewport(0);
     GAM_g_stEngineStructure.hDrawSem     = fn_hGetDrawSemaphore();
 
     p_fn_vNetEngine();

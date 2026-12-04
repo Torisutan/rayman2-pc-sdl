@@ -28,8 +28,8 @@ void  __cdecl fn_vDynFree(void *pUser, unsigned char);
 
 void *__cdecl fn_p_vStaAlloc(unsigned long ulSize, unsigned char ulHeapId);
 void  __cdecl fn_vStaFree(void *pUser, uint32_t ulHeapId);
-void *__cdecl fn_p_vGenAlloc(uint32_t ulSize, uint32_t ulHeapId);
-void  __cdecl fn_vGenFree(void *pUser, uint32_t ulHeapId);
+void *__cdecl fn_p_vGenAlloc(unsigned long ulSize, unsigned char ucChannel);
+void  __cdecl fn_vGenFree(void *p_vMmgBlock, unsigned char ucChannel);
 void  __cdecl Mmg_fn_v_SetModeAlloc(uint8_t ucModuleId, uint8_t ucNewMode, unsigned char ucChannel);
 
 void  __cdecl Mmg_fn_vWriteOverflowCheckKey(void *pDst);

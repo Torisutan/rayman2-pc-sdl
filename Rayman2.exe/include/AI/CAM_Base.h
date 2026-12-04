@@ -51,17 +51,17 @@ typedef struct CAM_tdstUpdateCamera_
     CAM_tdstComputedPosition         stCptPos;
 } CAM_tdstUpdateCamera;
 
+#define CONSTANT_CUT_COL		(CAM_g_stCameraConstants.wFlags & 0x0001)
+#define CONSTANT_RESETTEMP		(CAM_g_stCameraConstants.wFlags & 0x0002)
+#define CONSTANT_FORCEBESTPOS	(CAM_g_stCameraConstants.wFlags & 0x0004)
+#define CONSTANT_NOVISPROJ		(CAM_g_stCameraConstants.wFlags & 0x0008)
+#define CONSTANT_NORMALIFJOIN	(CAM_g_stCameraConstants.wFlags & 0x0010)
+#define CONSTANT_NOBETTERPOS	(CAM_g_stCameraConstants.wFlags & 0x0020)
+#define CONSTANT_NODISTVIS		(CAM_g_stCameraConstants.wFlags & 0x0040)
+
 void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct);   /* 0x004840A0 */
 void CAM_fn_vComputeReferencePoint(CAM_tdstUpdateCamera *_p_stStruct);   /* 0x00483F90 */
 
-#define	DNM_CAM_C_NoLinearParsing				0x0001
-#define DNM_CAM_C_NoLinearInertia				0x0002
-#define DNM_CAM_C_NoAngularParsing				0x0004
-#define DNM_CAM_C_NoAngularInertia				0x0008
-#define DNM_CAM_C_NoTargetParsing				0x0010
-#define DNM_CAM_C_NoTargetInertia				0x0020
-#define	DNM_CAM_C_NoObstacle					0x0040
-#define DNM_CAM_C_FixedOrientation				0x0080
-#define DNM_CAM_C_NoCollisionWhenNotMoving		0x0100
+#include "MEC/dnmcame.h"
 
 #endif

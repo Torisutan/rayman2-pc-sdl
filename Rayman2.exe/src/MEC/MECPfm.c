@@ -3,6 +3,7 @@
 #include "POS/POS_types.h"
 #include "MTH/MTH3D.h"
 #include "HIE/HIE_types.h"
+#include "HIE/HieSpObj.h"
 #include "MEC/MECTools.h"
 #include "MEC/MEC.h"
 #include "MEC/MECPfm.h"
@@ -10,25 +11,20 @@
 /* 0x00413110 */
 extern DNM_tdstDynamics *__cdecl fn_p_stDynamGetDynamicsSO (HIE_tdstSuperObject *hSupObj);
 
-#ifndef C_WOT_ulMobile
-#define C_WOT_ulMobile    0x00010000UL
-#endif
+#include "MEC/DNMSurSt.h"
 
 #ifndef HIE_fn_bIsSuperObjectValid
 #define HIE_fn_bIsSuperObjectValid(_hSO)  ((_hSO) != (HIE_tdstSuperObject *)0)
 #endif
 
-/* 0x00413730 */
-extern ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform (HIE_tdstSuperObject *hSupObj);
-
-#define HIE_M_vIsolate(_hSprObj)  HIE_fn_vSuperObjectIsolate(_hSprObj)
+#include "GAM/Actions/StdGame.h"
 
 #ifndef HIE_fn_vInvalidateSuperObject
-#define HIE_fn_vInvalidateSuperObject(_pp)  (*(_pp) = (struct HIE_tdstSuperObject *)0)
+#define HIE_fn_vInvalidateSuperObject(_pp)  (*(_pp) = (struct HIE_tdstSuperObject_ *)0)
 #endif
 
 /* 0x0040B040 */
-extern void __cdecl fn_vReputCharacterSuperObjectAtTheWorld (struct HIE_tdstSuperObject *h_SupObject);
+extern void __cdecl fn_vReputCharacterSuperObjectAtTheWorld (struct HIE_tdstSuperObject_ *h_SupObject);
 
 void __cdecl MEC_fn_vUpdatePlatform (DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *hSupObj, POS_tdxHandleToPosition hPreviousReferenceMatrix, POS_tdxHandleToPosition hInvPreviousReferenceMatrix )
 {
@@ -37,7 +33,7 @@ void __cdecl MEC_fn_vUpdatePlatform (DNM_tdstDynamics *p_stDynamic, HIE_tdstSupe
 
 	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
 
-	for (hChild = hSupObj->p_stFirstChild; hChild != (HIE_tdstSuperObject *)0; hChild = hChild->p_stNextBrother)
+	for (hChild = hSupObj->hFirstElementDyn; hChild != (HIE_tdstSuperObject *)0; hChild = hChild->hNextBrotherDyn)
 	{
 		DNM_tdstDynamics* p_stChildDynamic;
 

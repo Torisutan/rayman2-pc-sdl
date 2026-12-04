@@ -63,4 +63,9 @@ typedef struct tdstZoneSetEncapsulation_
 #define C_ucTypeZde                          (unsigned char)2
 #define C_ucTypeZdr                          (unsigned char)3
 
+unsigned short fn_uwGetIndexFromZdxIndexList(struct tdstZdxIndexList_ * p_stZdxIndexList);
+
+#define ZDX_M_ForEachZdxIndexListOfTypeInZoneSet(_ZoneType,_hZoneSet,_hZdxIndexList,_i) \
+	LST2_M_StaticForEachElementOf(&_hZoneSet->hZdxIndexList, _hZdxIndexList, _i)
+
 #endif

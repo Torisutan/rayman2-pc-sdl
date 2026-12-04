@@ -1,21 +1,23 @@
 #include "PCS/PCSStruc.h"
+#include "PCS/PCS_Hdl.h"
+#include "PCS/PCS_Mcr.h"
 
-void *PCS_fn_hGetZdrGeoObjOfPhysicalCollSet(void *_hPhyCollSet)
+void *PCS_fn_hGetZdrGeoObjOfPhysicalCollSet(PCS_tdxHandleToPhysicalCollSet _hPhyCollSet)
 {
-    return ((tdstPhysicalCollSet *)_hPhyCollSet)->hZdr;
+  return( PCS_M_hGetZdrGeoObjOfPhysicalCollSet(_hPhyCollSet) );
 }
 
-void *PCS_fn_hGetZddGeoObjOfPhysicalCollSet(void *_hPhyCollSet)
+void *PCS_fn_hGetZddGeoObjOfPhysicalCollSet(PCS_tdxHandleToPhysicalCollSet _hPhyCollSet)
 {
-    return ((tdstPhysicalCollSet *)_hPhyCollSet)->hZdd;
+  return( PCS_M_hGetZddGeoObjOfPhysicalCollSet(_hPhyCollSet) );
 }
 
-void *PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(void *_hPhyCollSet)
+void *PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(PCS_tdxHandleToPhysicalCollSet _hPhyCollSet)
 {
-    return ((tdstPhysicalCollSet *)_hPhyCollSet)->hZde;
+  return( PCS_M_hGetZdeGeoObjOfPhysicalCollSet(_hPhyCollSet) );
 }
 
-void *PCS_fn_hGetZdmGeoObjOfPhysicalCollSet(void *_hPhyCollSet)
+void *PCS_fn_hGetZdmGeoObjOfPhysicalCollSet(PCS_tdxHandleToPhysicalCollSet _hPhyCollSet)
 {
-    return ((tdstPhysicalCollSet *)_hPhyCollSet)->hZdm;
+  return( PCS_M_hGetZdmGeoObjOfPhysicalCollSet(_hPhyCollSet) );
 }

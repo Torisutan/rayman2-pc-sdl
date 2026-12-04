@@ -136,6 +136,8 @@ extern HWND g_hWndHdl4Request_storage;   /* 0x004a6ac0 */
         g_uc##ModuleAbreviation##ModuleId = Erm_fn_ucInitErrMsg(); \
 }
 
+#define Erm_M_uwCheckError(ModuleName, ulChannelId) Erm_fn_uwCheckError(g_uc## ModuleName ##ModuleId, ulChannelId)
+
 unsigned char Erm_fn_ucInitErrMsg(void);
 
 unsigned short Erm_fn_uwCheckError(unsigned char ucModuleId,

@@ -12,7 +12,7 @@ void __cdecl GLI_vCloseGli(void);
 /* 0x004011c0 */
 void __cdecl GLI_FatalExitOrSleep(void);
 
-int __cdecl GAM_pc_fn_bAreBothEventsIdle(void);
+int __cdecl GAM_PC_fn_bAreBothEventsIdle(void);
 
 /* 0x00421670 */
 void __cdecl GLI_xInitGli(void);

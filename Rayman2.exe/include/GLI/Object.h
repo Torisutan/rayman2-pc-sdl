@@ -3,6 +3,11 @@
 #include "GLI/GLI_globals.h"
 #include "MTH/MTH3D.h"
 #include "GLD/GLD_Pub.h"
+#include "ACP/ACP_types.h"
+
+/* 0x0042A300 */
+void GLI_vSetGlobalAlpha(MTH_tdxReal Alpha);
+MTH_tdxReal GLI_vGetGlobalAlpha(void);
 
 /* 0x0042A990 */
 void __cdecl GLI_xSendObjectElement(
@@ -19,7 +24,7 @@ unsigned char __cdecl GLI_vDrawWorldSprite(
 
 /* 0x0042AAE0 */
 void __cdecl GLI_xSendObjectToViewportWithLights(
-    struct GLD_tdstViewportAttributes *p_stVpt,
+    GLD_tdstViewportAttributes        *p_stVpt,
     void                              *p_stObj,
     long                               lDrawModeMask);
 
@@ -34,4 +39,4 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
     MTH_tdxReal                        YMin,
     MTH_tdxReal                        XMax,
     MTH_tdxReal                        YMax,
-    void                              *hMaterial);
+    ACP_tdxHandleOfMaterial            hMaterial);

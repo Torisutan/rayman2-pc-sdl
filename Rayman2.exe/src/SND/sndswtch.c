@@ -84,7 +84,7 @@ tduRefRes SND_fn_tdGetEffectiveResourceSwitch(tduRefRes res_switch,struct SoundP
 	}
 }
 
-#define E_ucSndBlockMain		((unsigned char)0)
+#include "SND/sndmem.h"
 
 typedef struct switch_voice_ switch_voice;
 struct switch_voice_{
@@ -98,8 +98,7 @@ struct switch_voice_{
 	unsigned char	ucCachedScale;
 };
 
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes);
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
+#include "SND/sndmem.h"
 
 long SND_fn_lPlaySnd(tduRefRes res, struct SoundParam_ *par, long prio, SND_td_pfn_vSoundCallback fn_callback, long par_callback, SndBool *valid);
 
@@ -245,7 +244,7 @@ void SND_CALL SND_fn_vResumeSwitch(long voice)
 		SND_fn_vResumeSnd(pstSwitchVoice->lLowVoice);
 }
 
-#define SND_C_POS_UNKNOWN -1
+#include "SND/sound3D.h"
 SndReal SND_CALL SND_fn_rGetPosSwitch(long voice)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;

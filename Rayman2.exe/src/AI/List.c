@@ -1,6 +1,7 @@
 #include <string.h>
 #include "AI/List.h"
 #include "AI/AI_types.h"
+#include "AI/AI_Struc.h"
 #include "ERM/CpaError.h"
 #include "ACP/ACP_types.h"
 #include "MTH/MTH_flt.h"
@@ -13,6 +14,7 @@
 
 #include "GAM/GAM_types.h"
 #include "GAM/PlayAnim.h"
+#include "GAM/Actions/3dData.h"
 #include "AI/Brain.h"
 
 #define LIST_M_ucMaxSize(p)  (((tdstList *)(p))->ucMaxSize)
@@ -114,7 +116,7 @@ unsigned char __cdecl fn_bFindFamilyInList(void *p_List, void *hFamily)
     for (ucPosition = 0;
          (ucPosition < LIST_M_ucNbElt(p_List)) &&
 
-             (M_GetMSHandle((HIE_tdstSuperObject *)LIST_M_d_TabElt(p_List)[ucPosition],3dData)->h_Family != hFamily);
+             (fn_h3dDataGetFamily(M_GetMSHandle((HIE_tdstSuperObject *)LIST_M_d_TabElt(p_List)[ucPosition],3dData)) != hFamily);
          ucPosition++)
     {
     }
@@ -175,7 +177,7 @@ void __cdecl fn_vSortListByFamily(void *p_List, void *hFamily)
     {
         hSupObjElt = LIST_M_d_TabElt(p_List)[ucI];
 
-        hFamilyElt = M_GetMSHandle((HIE_tdstSuperObject *)hSupObjElt,3dData)->h_Family;
+        hFamilyElt = fn_h3dDataGetFamily(M_GetMSHandle((HIE_tdstSuperObject *)hSupObjElt,3dData));
         if (hFamilyElt == hFamily)
             a_hSupObjElt[ucJ++] = hSupObjElt;
     }

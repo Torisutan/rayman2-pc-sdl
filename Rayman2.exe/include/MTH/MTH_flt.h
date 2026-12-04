@@ -24,6 +24,8 @@
 #define MTH_C_2Pi               (float)  6.283185307179586
 #define MTH_C_PiBy2             (float)  1.570796326794896
 #define MTH_C_PiBy4             (float)  7.853981633974482E-1
+
+#define MTH_C_PiBy6             (float)  5.235987755982989E-1
 #define MTH_C_PiBy8             (float)  3.926990816987241E-1
 #define MTH_C_PiBy180           (float)  1.745329251994329E-2
 #define MTH_C_180ByPi           (float)  5.729577951308233E1
@@ -455,12 +457,6 @@ long MTH_M_bDifferentZeroOpt( MTH_tdxReal xA )
 #define MTH_M_xRadToDeg( X )            \
                 (float) ( ( X ) *( MTH_C_180ByPi ) )
 
-#define MTH_M_xLongToFloat( X )             (float) (X)
-#define MTH_M_xLongToReal               MTH_M_xLongToFloat
-
-#define MTH_M_xFloatToLong MTH_M_xRealToLongOpt
-#define MTH_M_xRealToLong               MTH_M_xFloatToLong
-
-#define MTH_M_xConstFloatToReal(_x) ((MTH_tdxReal)(_x))
+#include "MTH/MTH_Real.h"
 
 #endif

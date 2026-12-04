@@ -3,14 +3,6 @@
 #include "ACP/ACP_types.h"
 #include "MTH/MTH_types.h"
 
-#define COL_C_ulNullMask    0x00u
-#define COL_C_ulXMinMask    0x01u
-#define COL_C_ulXMaxMask    0x02u
-#define COL_C_ulYMinMask    0x04u
-#define COL_C_ulYMaxMask    0x08u
-#define COL_C_ulZMinMask    0x10u
-#define COL_C_ulZMaxMask    0x20u
-
 #define INT_C_xNoSolution   0
 #define INT_C_xOneSolution  1
 #define INT_C_xTwoSolutions 2

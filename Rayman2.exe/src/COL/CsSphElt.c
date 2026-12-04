@@ -128,8 +128,6 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
     GEO_tdstElementIndexedTriangles *p_stTri = p_stGV->p_stStaticElementIndexedTriangles;
     GEO_tdstTripledIndex            *p_stFace =
         p_stTri->d_stListOfFacesTripled + p_stGV->xStaticIndexedTriangleIndex;
-    GEO_tdstIndexedSphere           *p_stDynamicSphere =
-        (GEO_tdstIndexedSphere *)p_stGV->p_stDynamicIndexedSphere;
 
     MTH3D_tdstVector *p_stVertex1;
     MTH3D_tdstVector *p_stVertex2;
@@ -196,7 +194,7 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
                 return FALSE;
 
             POS_fn_vMulMatrixVertex(&stTempHit, p_stGV->p_stStaticGeomObjMatrix, &stTempHit);
-            POS_fn_vRotateVector(&stTempNormalOut, p_stGV->p_stStaticGeomObjMatrix, p_stNormal);
+            MTH3D_M_vMulMatrixVector(&stTempNormalOut, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrix, p_stNormal);
             POS_fn_vMulMatrixVector(&stMovementVector, p_stGV->p_stStaticGeomObjMatrix, &stMovementVector);
             POS_fn_vMulMatrixVertex(&stEndPosition, p_stGV->p_stStaticGeomObjMatrix, &p_stGV->stDinST0Point);
 
@@ -204,7 +202,7 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
                                               p_stGV->hDynamicMaterial, p_stGV->hStaticMaterial,
                                               COL_C_xSphereEntity, COL_C_xTriangleEntity,
                                               p_stGV->p_vParameter1, p_stGV->sParameter2,
-                                              &stMovementVector, p_stDynamicSphere->xRadius, &stEndPosition);
+                                              &stMovementVector, p_stGV->p_stDynamicIndexedSphere->xRadius, &stEndPosition);
         }
         else
         {
@@ -227,7 +225,7 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
                 MTH3D_tdstVector stEndPosition;
 
                 POS_fn_vMulMatrixVertex(&stTempHit, p_stGV->p_stStaticGeomObjMatrix, &stHit);
-                POS_fn_vRotateVector(&stTempNormalOut, p_stGV->p_stStaticGeomObjMatrix, p_stNormal);
+                MTH3D_M_vMulMatrixVector(&stTempNormalOut, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrix, p_stNormal);
                 MTH3D_M_vNullVector(&stTempDistance);
                 POS_fn_vMulMatrixVector(&stMovementVector, p_stGV->p_stStaticGeomObjMatrix, &stMovementVector);
                 POS_fn_vMulMatrixVertex(&stEndPosition, p_stGV->p_stStaticGeomObjMatrix, &p_stGV->stDinST0Point);
@@ -236,7 +234,7 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
                                                   p_stGV->hDynamicMaterial, p_stGV->hStaticMaterial,
                                                   COL_C_xSphereEntity, COL_C_xTriangleEntity,
                                                   p_stGV->p_vParameter1, p_stGV->sParameter2,
-                                                  &stMovementVector, p_stDynamicSphere->xRadius, &stEndPosition);
+                                                  &stMovementVector, p_stGV->p_stDynamicIndexedSphere->xRadius, &stEndPosition);
             }
             return FALSE;
         }

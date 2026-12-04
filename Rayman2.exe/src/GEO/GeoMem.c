@@ -8,7 +8,7 @@
 #define E_uwGEOUnAvailableChannel   2
 
 /* 0x00421870 */
-extern void __cdecl GLI_pc_fn_vUnloadTexturesOfKeyWrapper(unsigned long ulKey);
+extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned long ulKey);
 
 extern void __cdecl FUN_00424fe0(unsigned int arg);
 
@@ -55,6 +55,6 @@ void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel)
                                 0xFF, "Malloc allocation");
     }
 
-    GLI_pc_fn_vUnloadTexturesOfKeyWrapper(ulChannel);
+    GLI_PC_fn_vUnloadTexturesOfKeyWrapper(ulChannel);
     Mmg_fn_vDeleteBlock(ucChannel, g_ucGEOModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGEOModuleId]);
 }

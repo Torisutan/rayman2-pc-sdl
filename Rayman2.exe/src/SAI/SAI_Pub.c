@@ -53,17 +53,29 @@ void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *_p_vValue, SAI_tdeFlags _eF
     {
         switch (hListEntry->eFlags & SAI_C_TypesFlags)
         {
+         case SAI_eType1:
+            p_vReturn = (void *)&hListEntry->uData.ucCharData;
+            break;
+         case SAI_eType8:
+            p_vReturn = (void *)&hListEntry->uData.ucCharData;
+            break;
+         case SAI_eType16:
+            p_vReturn = (void *)&hListEntry->uData.uwShortData;
+            break;
+         case SAI_eType32:
+            p_vReturn = (void *)&hListEntry->uData.ulLongData;
+            break;
+         case SAI_eType64:
+            p_vReturn = (void *)&hListEntry->uData.i64Long64Data;
+            break;
+         case SAI_eTypePointer:
+            p_vReturn = (void *)&hListEntry->uData.stPointerData.p_vPointer;
+            break;
          case SAI_eTypeXX:
             p_vReturn = (void *)hListEntry->uData.stArrayData.p_ucPointer;
             break;
-         case SAI_eType1:
-         case SAI_eType8:
-         case SAI_eType16:
-         case SAI_eType32:
-         case SAI_eType64:
-         case SAI_eTypePointer:
-
-            p_vReturn = (void *)&hListEntry->uData.ucCharData;
+         default:
+            p_vReturn = (void *)NULL;
             break;
         }
     }

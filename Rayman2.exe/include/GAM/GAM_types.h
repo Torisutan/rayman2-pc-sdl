@@ -6,105 +6,13 @@
 #include "GAM/GAMLst.h"
 #include "GAM/InitEnum.h"
 
-typedef unsigned char ACP_tdxBool;
+#include "acp_base.h"
+#include "GAM/Macros.h"
+#include "GAM/STRUCTUR/StdObjSt.h"
 
-typedef long tdObjectType;
-#define C_InvalidObjectType (-1)
-#define C_AlwaysObjectType  0x00010000
+#include "GAM/Actions/StdGame.h"
 
-enum tdeObjectinitInit_
-{
-    OI_WhenPlayerGoOutOfActionZone = 0,
-    OI_Always,
-    OI_WhenPlayerIsDead,
-    OI_WhenMapJustLoaded,
-    OI_WhenSavedGameJustLoaded,
-    OI_NeverBackWhenTaken,
-    OI_NumberOfObjectInit,
-    OI_WhenGeneratorIsDesactivated   /* 0x40c2f0 */
-};
-
-#define GAM_C_DesactivateAtAll      0x01
-#define GAM_C_Activable             0x02
-#define GAM_C_Active                0x04
-#define GAM_C_AllSecondPassDone     0x08
-#define GAM_C_Always                0x10
-#define GAM_C_UselessCulling        0x20
-#define GAM_C_AlwaysActive          0x40
-#define GAM_C_TooFar                0x80
-
-#define GAM_C_CustBitUnseenFrozenAnimPlayer 0x00000001UL
-#define GAM_C_CustBitNeedModuleMatrices    0x00000002UL
-#define GAM_C_CustBitOutOfVisibility       0x00000800UL
-#define GAM_C_CustBitUnseenFrozen          0x00001000UL
-#define GAM_C_CustBitNoAnimPlayer          0x00002000UL
-#define GAM_C_CustBitNoAnimPlayerWhenTooFar 0x00040000UL
-#define GAM_C_CustBitSoundWhenInvisible    0x00800000UL
-#define GAM_C_CustBitProtection            0x01000000UL
-#define GAM_C_CustBitNoAIWhenTooFar         0x00080000UL
-#define GAM_C_CustBitUnfreezable            0x00100000UL
-#define GAM_C_CustBitDestroyWhenAnimEnded   0x00020000UL
-#define GAM_C_CustBitNoMecaWhenTooFar       0x00400000UL
-#define GAM_C_CustBitNoMechanic             0x00008000UL
-#define GAM_C_CustBitNoAI                   0x00010000UL
-#define GAM_C_CustBitActorHasShadow         0x00000100UL
-
-#define C_ucPlatFormType_None              0
-#define C_ucPlatFormType_StandardPlatForm  1
-
-struct tdstStandardGame_
-{
-      tdObjectType                  otObjectFamilyType;
-      tdObjectType                  otObjectModelType;
-      tdObjectType                  otObjectPersonalType;
-      struct HIE_tdstSuperObject   *h_SuperObject;
-      enum tdeObjectinitInit_       eInitFlagWhenOutOfZone;
-      enum tdeObjectinitInit_       eInitFlagWhenDeadOrTaken;
-      unsigned long                 ulLastTrame;
-      unsigned long                 ubf32Capabilities;
-      unsigned char                 ucTractionFactor;
-      unsigned char                 ucHitPoints;
-      unsigned char                 ucHitPointsMax;
-      unsigned char                 ucHitPointsMaxMax;
-      unsigned long                 ulCustomBits;
-      unsigned char                 ucPlatFormType;
-      unsigned char                 ucMiscFlags;
-      unsigned char                 ucTransparencyZoneMin;
-      unsigned char                 ucTransparencyZoneMax;
-      unsigned long                 ulSaveCustomBits;
-      unsigned char                 ucSaveHitPoints;
-      unsigned char                 ucSaveHitPointsMax;
-      unsigned char                 ucSaveMiscFlags;
-      unsigned char                 ucTooFarLimit;
-};
-typedef struct tdstStandardGame_ * MS_tdxHandleToStandardGame;
-
-struct tdstEngineObject_
-{
-    struct tdst3dData_          *h_3dData;
-    MS_tdxHandleToStandardGame   h_StandardGame;
-
-    struct tdstDynam_           *h_Dynam;
-    struct tdstBrain_           *h_Brain;
-    struct tdstCineinfo_        *h_Cineinfo;
-    struct tdstCollSet_         *h_CollSet;
-    struct tdstMSWay_           *h_MSWay;
-    struct tdstMSLight_         *h_MSLight;
-    struct tdstSectInfo_        *h_SectInfo;
-    struct tdstMicro_           *h_Micro;
-    struct tdstMSPrtSrc_        *h_MSPrtSrc;
-    struct tdstMSSound_         *h_MSSound;
-    struct tdstAnimEffect_      *h_AnimEffect;
-    struct tdstMSMagnet_        *h_MSMagnet;
-};
-
-typedef struct tdstEngineObject_ tdstEngineObject;
-
-struct HIE_tdstSuperObject *__cdecl fn_h_StandardGameGetSuperObject(
-    MS_tdxHandleToStandardGame h_StdGame);
-void __cdecl fn_vStandardGameSetSuperObject(
-    MS_tdxHandleToStandardGame h_StdGame,
-    struct HIE_tdstSuperObject *h_SuperObject);
+#include "GAM/STRUCTUR/Objects.h"
 
 /* 0x4062F0 */
 void __cdecl fn_vInitAllObjectsWhenMapJustLoaded(void);
@@ -126,121 +34,21 @@ HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
 void __cdecl CAM_fn_vActualizeAViewport(long _lViewport);
 
 /* 0x40AB90 */
-void __cdecl fn_vTreatCameraHierarchy(struct HIE_tdstSuperObject *hSuperObj,
+void __cdecl fn_vTreatCameraHierarchy(struct HIE_tdstSuperObject_ *hSuperObj,
                                       ACP_tdxBool bForcedActivity);
 
-void __cdecl fn_vUpdateLight(struct HIE_tdstSuperObject *hSupObject);
+void __cdecl fn_vUpdateLight(struct HIE_tdstSuperObject_ *hSupObject);
 
-void __cdecl fn_vTreatCharactersInSector(struct HIE_tdstSuperObject *hCharacter);
+void __cdecl fn_vTreatCharactersInSector(struct HIE_tdstSuperObject_ *hCharacter);
 
-void __cdecl fn_vInitAllObjectTree(int eObjIniType, struct HIE_tdstSuperObject *p_stSupObject);
+void __cdecl fn_vInitAllObjectTree(int eObjIniType, struct HIE_tdstSuperObject_ *p_stSupObject);
 void __cdecl fn_vInitAlwaysModel(int eObjIniType);
-
-static __inline unsigned char fn_bf1StandardGameGetIsDesactivateAtAll(MS_tdxHandleToStandardGame h_StdGame)
-    { return (unsigned char)(h_StdGame->ucMiscFlags & GAM_C_DesactivateAtAll ? 1 : 0); }
-
-static __inline unsigned char fn_bf1StandardGameGetIsActivable(MS_tdxHandleToStandardGame h_StdGame)
-    { return (unsigned char)(h_StdGame->ucMiscFlags & GAM_C_Activable ? 1 : 0); }
-
-static __inline unsigned char fn_bStandardGameIsAlwaysActive(MS_tdxHandleToStandardGame h_StdGame)
-    { return (unsigned char)(h_StdGame->ucMiscFlags & GAM_C_AlwaysActive ? 1 : 0); }
-
-static __inline void fn_vStandardGameSetIsActive(MS_tdxHandleToStandardGame h_StdGame, unsigned char bf1IsActive)
-{
-    if (bf1IsActive)
-        h_StdGame->ucMiscFlags |= GAM_C_Active;
-    else
-        h_StdGame->ucMiscFlags &= ~GAM_C_Active;
-}
-
-static __inline void fn_vStandardGameSetIsDesactivateAtAll(MS_tdxHandleToStandardGame h_StdGame, unsigned char bf1IsDesactivateAtAll)
-{
-    if (bf1IsDesactivateAtAll)
-        h_StdGame->ucMiscFlags |= GAM_C_DesactivateAtAll;
-    else
-        h_StdGame->ucMiscFlags &= ~GAM_C_DesactivateAtAll;
-}
-
-static __inline void fn_vStandardGameSetIsActivable(MS_tdxHandleToStandardGame h_StdGame, unsigned char bf1IsActivable)
-{
-    if (bf1IsActivable)
-        h_StdGame->ucMiscFlags |= GAM_C_Activable;
-    else
-        h_StdGame->ucMiscFlags &= ~GAM_C_Activable;
-}
-
-static __inline enum tdeObjectinitInit_ fn_eStandardGameGetInitFlagWhenDeadOrTaken(MS_tdxHandleToStandardGame h_StdGame)
-    { return h_StdGame->eInitFlagWhenDeadOrTaken; }
-
-static __inline unsigned char fn_ucStandardGameGetPlatFormType(MS_tdxHandleToStandardGame h_StdGame)
-    { return h_StdGame->ucPlatFormType; }
-
-static __inline unsigned char fn_bf1StandardGameGetIsActive(MS_tdxHandleToStandardGame h_StdGame)
-    { return (unsigned char)(h_StdGame->ucMiscFlags & GAM_C_Active ? 1 : 0); }
-
-static __inline enum tdeObjectinitInit_ fn_eStandardGameGetInitFlagWhenOutOfZone(MS_tdxHandleToStandardGame h_StdGame)
-    { return h_StdGame->eInitFlagWhenOutOfZone; }
-
-static __inline unsigned long fn_ulStandardGameGetCustomBits(MS_tdxHandleToStandardGame h_StdGame)
-    { return h_StdGame->ulCustomBits; }
-
-static __inline void fn_vStandardGameSetCustomBits(MS_tdxHandleToStandardGame h_StdGame, unsigned long ulCustomBits)
-    { h_StdGame->ulCustomBits = ulCustomBits; }
-
-static __inline unsigned long fn_ulStandardGameGetLastTrame(MS_tdxHandleToStandardGame h_StdGame)
-    { return h_StdGame->ulLastTrame; }
-
-static __inline unsigned char fn_ucStandardGameGetTooFarLimit(MS_tdxHandleToStandardGame h_StdGame)
-    { return h_StdGame->ucTooFarLimit; }
-
-static __inline void fn_vStandardGameSetTooFar(MS_tdxHandleToStandardGame h_StdGame, ACP_tdxBool _bTooFar)
-    { if (_bTooFar) h_StdGame->ucMiscFlags |= GAM_C_TooFar; else h_StdGame->ucMiscFlags &= (unsigned char)~GAM_C_TooFar; }
-
-static __inline ACP_tdxBool fn_bStandardGameIsTooFar(MS_tdxHandleToStandardGame h_StdGame)
-    { return (ACP_tdxBool)(h_StdGame->ucMiscFlags & GAM_C_TooFar ? 1 : 0); }
-
-#define M_ObjectIsActivable(p_stObject) \
-    (fn_bf1StandardGameGetIsActivable((p_stObject)->h_StandardGame)==1)
-
-#define M_ObjectIsAlreadyTreated(p_stObject) \
-    (fn_ulStandardGameGetLastTrame((p_stObject)->h_StandardGame) == GAM_g_ulEngineTrameNumber)
-
-#define M_ObjectIsActive(p_stObject) \
-    (fn_bf1StandardGameGetIsActive((p_stObject)->h_StandardGame)==1)
-#define M_ActivateObject(p_stObject) \
-    (fn_vStandardGameSetIsActive((p_stObject)->h_StandardGame,1))
-
-#define M_UnactivateObject(p_stObject) \
-    (fn_vStandardGameSetIsActive((p_stObject)->h_StandardGame,0))
-#define M_GetSuperObject(p_stObject) \
-    (fn_h_StandardGameGetSuperObject((p_stObject)->h_StandardGame))
-#define M_GetMSHandle(p_stSuperObject,Name) \
-    ((MS_tdxHandleTo##Name) ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_stSuperObject)))->h_##Name)
-
-#define M_GetEngineObject(p_stSuperObject) \
-    ((HIE_fn_ulGetSuperObjectType(p_stSuperObject) != HIE_C_ulActor)?NULL:((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_stSuperObject))))
-
-#define M_VoidMiniStructurePointer(p_stObject,i) (*(((void **)(p_stObject))+i))
-#define M_ForAllMiniStructure(i) for (i=0;i<sizeof(tdstEngineObject)/sizeof(void*);i++)
-#define M_ForAllMiniStructureExceptNULL(p_stObject,i) \
-  M_ForAllMiniStructure(i) \
-   if (M_VoidMiniStructurePointer(p_stObject,i)!=NULL)
-#define M_CopyMSPointer(p_stDest,p_stSrc,ucRank) \
-  { M_VoidMiniStructurePointer((p_stDest),(ucRank)) = M_VoidMiniStructurePointer((p_stSrc),(ucRank)); }
-
-static __inline void fn_vStandardGameSetPersonalType(MS_tdxHandleToStandardGame h_StdGame, tdObjectType otPersonalType)
-{ h_StdGame->otObjectPersonalType = otPersonalType; }
-#define M_ObjectSetPersonalType(p_stObject,Type) \
-    fn_vStandardGameSetPersonalType((p_stObject)->h_StandardGame,(Type))
-#define M_SetSuperObject(p_stObject,p_stSuperObjectIn) \
-    fn_vStandardGameSetSuperObject((p_stObject)->h_StandardGame,(p_stSuperObjectIn))
 
 extern HIE_tdstSuperObject *gp_stDynamicWorld;
 extern HIE_tdstSuperObject *gp_stInactiveDynamicWorld;
 
 /* 0x0049F084 */
-extern void *GAM_pc_g_hEngineThread_storage;
-#define GAM_pc_g_hEngineThread_ADDR  ((void *)&GAM_pc_g_hEngineThread_storage)
+extern void *GAM_PC_g_hEngineThread;
 
 typedef unsigned char GAM_tdeEngineMode;
 enum GAM_tdeEngineMode_
@@ -365,15 +173,12 @@ extern GAM_tdstEngineStructure GAM_g_stEngineStructure_storage;
 #define GAM_g_stEngineStructure (GAM_g_stEngineStructure_storage)
 #define GAM_ENGINE_BASE         ((char *)&GAM_g_stEngineStructure_storage)
 
-#define GAM_pc_g_hMainCharacterSO (GAM_g_stEngineStructure.g_hMainActor)
+#define GAM_PC_g_hMainCharacterSO (GAM_g_stEngineStructure.g_hMainActor)
 
 #define GAM_AA_engine_D4   OFFSET GAM_g_stEngineStructure_storage + 0xD4
 #define GAM_AA_engine_D6   OFFSET GAM_g_stEngineStructure_storage + 0xD6
 #define GAM_AA_engine_14C  OFFSET GAM_g_stEngineStructure_storage + 0x14C
 #define GAM_AA_engine_150  OFFSET GAM_g_stEngineStructure_storage + 0x150
-
-#define GAM_M_MakeSubMapNumber(_lSubMap, _lEntry) \
-    ((((_lSubMap) & 0x0000FFFF) << 16) + ((_lEntry) & 0x0000FFFF))
 
 extern unsigned long GAM_g_ulQuitFlag;
 
@@ -400,7 +205,7 @@ extern unsigned long GAM_g_ulQuitFlag;
 
 extern long GAM_g_lCurrentFrameSave;
 
-extern unsigned long GAM_pc_g_ulActualizeClockHookGate;
+extern unsigned long GAM_PC_g_ulActualizeClockHookGate;
 
 extern unsigned char g_ucGameModuleId;
 
@@ -441,8 +246,6 @@ void                fn_vFreeNextLevelName(void);
 unsigned char       fn_bIsNextLevelNameValid(void);
 unsigned char       fn_bIsEngineInPause(void);
 long                fn_lGetSubMapNumber(void);
-
-#define GAM_M_GetSubMap(_lAbsolute)                 ( ( (_lAbsolute) & 0xFFFF0000 ) >> 16 )
 unsigned long       fn_ulDetermineUsefulDT(void);
 void                fn_vFirstInitEngineClock(void);   /* 0x00409c50 */
 void                fn_vActualizeEngineClock(void);
@@ -486,10 +289,10 @@ void                fn_vValidateAllOption(void);
 
 /* 0x0044f4e0 */
 unsigned char       SNA_PC_fn_ucGetLoadType(void);
-void                GAM_pc_fn_vRewindEngineClock(void);
+void                GAM_PC_fn_vRewindEngineClock(void);
 void                FUN_00403690(void);
 void                fn_v_InitInterpol(void);  /* 0x00406820 */
-void                FUN_0044c310(short param_1);
+void                GAM_PC_fn_vCreateTextRenderResources(short param_1);
 
 ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithMap(void *hCollSet);
 ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithProjectile(void *hCollSet);
@@ -526,8 +329,6 @@ void                CS_fn_vSetPrivilegedActivationZoneInCollSet(unsigned char uc
 void                CS_fn_vSetPrivilegedActivationZone(unsigned char ucZoneType, void *hCollSet, short wIndex, unsigned char ePrivilege);
 unsigned char       CS_fn_eGetPrivilegedActivationZone(unsigned char ucZoneType, void *hCollSet, short wIndex);
 
-unsigned short      fn_uwGetIndexFromZdxIndexList(void *p_stZdxIndexList);
-
 long                fn_lGetZdxListNumberOfElements(unsigned char ucZoneType, void *hSuperObj);
 
 unsigned char       fn_eGetPrivilegedActivationZoneOfCharacter(unsigned char ucZoneType, void *hCharacter, short xIndex);
@@ -549,7 +350,7 @@ void                fn_vCollSetDesinit(struct tdstEngineObject_ *p_stObject, tde
 void                fn_vCorrectAllActivationLists(struct tdstEngineObject_ *p_stObject);
 void                fn_vCollSetInit(struct tdstEngineObject_ *p_stObject, tdeObjectTreeInit eObjectInit);
 
-unsigned long       GAM_pc_fn_ulGetQuitFlag(void);
+unsigned long       GAM_PC_fn_ulGetQuitFlag(void);
 
 void *GAM_fn_hGetWindowHandle(void);
 
@@ -592,11 +393,11 @@ void __cdecl fn_vKillEngineObjectNotAlways(struct tdstEngineObject_ *p_stObject)
 void __cdecl fn_vKillAlwaysByPersonalType(tdObjectType otPersonalType);
 
 /* 0x0040B040 */
-void __cdecl fn_vReputCharacterSuperObjectAtTheWorld(struct HIE_tdstSuperObject *h_SupObject);
+void __cdecl fn_vReputCharacterSuperObjectAtTheWorld(struct HIE_tdstSuperObject_ *h_SupObject);
 
 /* 0x00409A90 */
 void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_SuperObjPersoTreated);
 /* 0x00412810 */
 void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
 /* 0x00419B90 */
-struct HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);
+struct HIE_tdstSuperObject_ *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);

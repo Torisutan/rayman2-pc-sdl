@@ -5,17 +5,17 @@
 #include "SAI/SAI_Codec.h"
 
 /* 0x004A6784 */
-unsigned char DAT_004a6784 = 0xFF;
+unsigned char SAI_PC_g_ucCodecModuleId = 0xFF;
 
 /* 0x0048D2A0 */
-void FUN_0048d2a0(void)
+void SAI_PC_fn_vInitCodecErrMsg(void)
 {
-    if (DAT_004a6784 == 0xff)
-        DAT_004a6784 = Erm_fn_ucInitErrMsg();
+    if (SAI_PC_g_ucCodecModuleId == 0xff)
+        SAI_PC_g_ucCodecModuleId = Erm_fn_ucInitErrMsg();
 }
 
 /* 0x0048D2C0 */
-void FUN_0048d2c0(char *src, char *dst, char mode)
+void SAI_PC_fn_vEncodeFile(char *src, char *dst, char mode)
 {
     FILE *in;
     FILE *out;
@@ -37,7 +37,7 @@ void FUN_0048d2c0(char *src, char *dst, char mode)
         if (in != NULL) {
             out = fopen(dst, "wb");
             if (out != NULL) {
-                FUN_0048d6b0(in, out);
+                SAI_PC_fn_vEncodeBlockDictionary(in, out);
                 fclose(out);
             }
             fclose(in);
@@ -46,7 +46,7 @@ void FUN_0048d2c0(char *src, char *dst, char mode)
 }
 
 /* 0x0048D370 */
-unsigned char FUN_0048d370(char *src, char *dst, char mode)
+unsigned char SAI_PC_fn_bDecodeFile(char *src, char *dst, char mode)
 {
     BIT_FILE *bit_in;
     FILE *in;
@@ -71,7 +71,7 @@ unsigned char FUN_0048d370(char *src, char *dst, char mode)
         if (in != NULL) {
             out = fopen(dst, "wb");
             if (out != NULL) {
-                FUN_0048d890(in, out);
+                SAI_PC_fn_vDecodeBlockDictionary(in, out);
                 ok = 1;
                 fclose(out);
             }
@@ -81,18 +81,18 @@ unsigned char FUN_0048d370(char *src, char *dst, char mode)
     return ok;
 }
 
-unsigned char DAT_004a6798 = 0x53;          /* 0x004A6798 */
-char DAT_004b9c38;                          /* 0x004B9C38 */
-int  DAT_004b9c3c;                          /* 0x004B9C3C */
-int  DAT_004b9c40;                          /* 0x004B9C40 */
+unsigned char SAI_PC_g_ucScrambleKey = 0x53;          /* 0x004A6798 */
+char SAI_PC_g_cEndOfStream;                          /* 0x004B9C38 */
+int  SAI_PC_g_lNbScrambledBytes;                          /* 0x004B9C3C */
+int  SAI_PC_g_lDataLength;                          /* 0x004B9C40 */
 unsigned char window[WINDOW_SIZE];          /* 0x004E9740 */
 SAI_tdstLZSSNode tree[WINDOW_SIZE + 1];     /* 0x004EA740 */
-char DAT_004f6760[256][8];                  /* 0x004F6760 */
+char SAI_PC_g_a256_a8_cBlockDictionary[256][8];                  /* 0x004F6760 */
 
-signed char DAT_004f6f68;                   /* 0x004F6F68 */
+signed char SAI_PC_g_cChecksum;                   /* 0x004F6F68 */
 
 /* 0x0048D420 */
-unsigned char FUN_0048d420(unsigned char v)
+unsigned char SAI_PC_fn_ucReverseBits(unsigned char v)
 {
     unsigned char r;
     unsigned char i;
@@ -110,7 +110,7 @@ unsigned char FUN_0048d420(unsigned char v)
 }
 
 /* 0x0048D450 */
-unsigned char FUN_0048d450(FILE *f)
+unsigned char SAI_PC_fn_ucReadScrambledByte(FILE *f)
 {
     unsigned char b;
 
@@ -121,7 +121,7 @@ unsigned char FUN_0048d450(FILE *f)
 }
 
 /* 0x0048D470 */
-void FUN_0048d470(unsigned char b, FILE *f)
+void SAI_PC_fn_vWriteScrambledByteAtStart(unsigned char b, FILE *f)
 {
     fseek(f, 0, 0);
     b ^= 0x53;
@@ -129,44 +129,44 @@ void FUN_0048d470(unsigned char b, FILE *f)
 }
 
 /* 0x0048D4B0 */
-unsigned long FUN_0048d4b0(FILE *f)
+unsigned long SAI_PC_fn_ulReadScrambledLong(FILE *f)
 {
     fread(&f, 4, 1, f);
     return (unsigned long)f ^ 0x54555657UL;
 }
 
 /* 0x0048D4D0 */
-void FUN_0048d4d0(unsigned long v, FILE *f)
+void SAI_PC_fn_vWriteScrambledLong(unsigned long v, FILE *f)
 {
     v ^= 0x54555657UL;
     fwrite(&v, 4, 1, f);
 }
 
 /* 0x0048D500 */
-int FUN_0048d500(FILE *f)
+int SAI_PC_fn_lCountedGetc(FILE *f)
 {
     int c;
 
     c = getc(f);
     if (c != EOF)
-        DAT_004b9c40++;
+        SAI_PC_g_lDataLength++;
     return c;
 }
 
 /* 0x0048D530 */
-int FUN_0048d530(int v, FILE *f)
+int SAI_PC_fn_lScrambledPutc(int v, FILE *f)
 {
     int r;
 
-    r = (unsigned char)FUN_0048d420(DAT_004a6798++) ^ 0xb9;
-    DAT_004f6f68 += (char)v;
+    r = (unsigned char)SAI_PC_fn_ucReverseBits(SAI_PC_g_ucScrambleKey++) ^ 0xb9;
+    SAI_PC_g_cChecksum += (char)v;
     r ^= v;
-    DAT_004b9c3c++;
+    SAI_PC_g_lNbScrambledBytes++;
     return putc(r, f);
 }
 
 /* 0x0048D5A0 */
-int FUN_0048d5a0(FILE *f)
+int SAI_PC_fn_lScrambledGetc(FILE *f)
 {
     int v;
     int r;
@@ -174,42 +174,42 @@ int FUN_0048d5a0(FILE *f)
     v = getc(f);
     r = v;
     if (v != EOF) {
-        r = (unsigned char)FUN_0048d420(DAT_004a6798++) ^ 0xb9;
+        r = (unsigned char)SAI_PC_fn_ucReverseBits(SAI_PC_g_ucScrambleKey++) ^ 0xb9;
         r ^= v;
-        DAT_004f6f68 -= (char)r;
-        DAT_004b9c3c++;
+        SAI_PC_g_cChecksum -= (char)r;
+        SAI_PC_g_lNbScrambledBytes++;
     }
     return r;
 }
 
 /* 0x0048D610 */
-int FUN_0048d610(int c, FILE *f)
+int SAI_PC_fn_lCountedPutc(int c, FILE *f)
 {
-    DAT_004b9c40--;
-    if (DAT_004b9c40 < 0)
-        DAT_004b9c38 = 1;
+    SAI_PC_g_lDataLength--;
+    if (SAI_PC_g_lDataLength < 0)
+        SAI_PC_g_cEndOfStream = 1;
     return putc(c, f);
 }
 
 /* 0x0048D660 */
-void FUN_0048d660(void)
+void SAI_PC_fn_vResetBlockDictionary(void)
 {
     int i;
     int j;
 
     for (i = 0; i < 256; i++)
         for (j = 0; j < 8; j++)
-            DAT_004f6760[i][j] = (char)i;
-    DAT_004b9c40 = 0;
-    DAT_004b9c3c = 0;
-    DAT_004b9c38 = 0;
-    DAT_004a6798 = 0x57;
+            SAI_PC_g_a256_a8_cBlockDictionary[i][j] = (char)i;
+    SAI_PC_g_lDataLength = 0;
+    SAI_PC_g_lNbScrambledBytes = 0;
+    SAI_PC_g_cEndOfStream = 0;
+    SAI_PC_g_ucScrambleKey = 0x57;
 }
 
-char DAT_004f6f60[8];                       /* 0x004F6F60 */
+char SAI_PC_g_a8_cCurrentBlock[8];                       /* 0x004F6F60 */
 
 /* 0x0048D6B0 */
-void FUN_0048d6b0(FILE *in, FILE *out)
+void SAI_PC_fn_vEncodeBlockDictionary(FILE *in, FILE *out)
 {
     int best_idx;
     int n;
@@ -228,37 +228,37 @@ void FUN_0048d6b0(FILE *in, FILE *out)
     int mask;
 
     best_idx = 0;
-    FUN_0048d660();
-    DAT_004f6f68 = 0;
-    FUN_0048d470(0, out);
-    DAT_004b9c40 = 0;
-    FUN_0048d4d0(0, out);
-    while (!DAT_004b9c38) {
+    SAI_PC_fn_vResetBlockDictionary();
+    SAI_PC_g_cChecksum = 0;
+    SAI_PC_fn_vWriteScrambledByteAtStart(0, out);
+    SAI_PC_g_lDataLength = 0;
+    SAI_PC_fn_vWriteScrambledLong(0, out);
+    while (!SAI_PC_g_cEndOfStream) {
         cnt = 0;
         n = 8;
         while (cnt < 8) {
-            c = FUN_0048d500(in);
+            c = SAI_PC_fn_lCountedGetc(in);
             if (c == EOF) {
                 n = cnt;
                 break;
             }
-            DAT_004f6f60[cnt] = (char)c;
+            SAI_PC_g_a8_cCurrentBlock[cnt] = (char)c;
             cnt++;
         }
         if (n == 0) {
-            DAT_004b9c38 = 1;
+            SAI_PC_g_cEndOfStream = 1;
             continue;
         }
         best_score = -1;
         idx = 0;
-        p = &DAT_004f6760[0][0];
+        p = &SAI_PC_g_a256_a8_cBlockDictionary[0][0];
         do {
             score = 0;
             k = 0;
             q = p;
             if (0 < n) {
                 do {
-                    if (*q == DAT_004f6f60[k])
+                    if (*q == SAI_PC_g_a8_cCurrentBlock[k])
                         score++;
                     k++;
                     q++;
@@ -268,39 +268,39 @@ void FUN_0048d6b0(FILE *in, FILE *out)
                 break;
             p += 8;
             idx++;
-        } while ((int)p < (int)&DAT_004f6760[256][0]);
-        FUN_0048d530(best_idx, out);
+        } while ((int)p < (int)&SAI_PC_g_a256_a8_cBlockDictionary[256][0]);
+        SAI_PC_fn_lScrambledPutc(best_idx, out);
         for (blk = 0; blk < 1; blk++) {
             lo = blk * 8;
             hi = lo + 8;
             mask = 0;
             bit = 1;
             for (k = lo; k < hi && k < n; k++) {
-                if (DAT_004f6760[best_idx][k] != DAT_004f6f60[k])
+                if (SAI_PC_g_a256_a8_cBlockDictionary[best_idx][k] != SAI_PC_g_a8_cCurrentBlock[k])
                     mask += bit;
                 bit *= 2;
             }
-            FUN_0048d530(mask, out);
+            SAI_PC_fn_lScrambledPutc(mask, out);
             for (k = lo; k < hi; k++) {
                 if (mask % 2 == 1)
-                    FUN_0048d530((int)DAT_004f6f60[k], out);
+                    SAI_PC_fn_lScrambledPutc((int)SAI_PC_g_a8_cCurrentBlock[k], out);
                 mask /= 2;
             }
             if (n < 8) {
-                FUN_0048d530(n, out);
-                DAT_004b9c38 = 1;
+                SAI_PC_fn_lScrambledPutc(n, out);
+                SAI_PC_g_cEndOfStream = 1;
             } else {
                 for (k = 0; k < 8; k++)
-                    DAT_004f6760[best_idx][k] = DAT_004f6f60[k];
+                    SAI_PC_g_a256_a8_cBlockDictionary[best_idx][k] = SAI_PC_g_a8_cCurrentBlock[k];
             }
         }
     }
-    FUN_0048d470(DAT_004f6f68, out);
-    FUN_0048d4d0(DAT_004b9c40, out);
+    SAI_PC_fn_vWriteScrambledByteAtStart(SAI_PC_g_cChecksum, out);
+    SAI_PC_fn_vWriteScrambledLong(SAI_PC_g_lDataLength, out);
 }
 
 /* 0x0048D890 */
-void FUN_0048d890(FILE *in, FILE *out)
+void SAI_PC_fn_vDecodeBlockDictionary(FILE *in, FILE *out)
 {
     int idx;
     int i;
@@ -309,57 +309,57 @@ void FUN_0048d890(FILE *in, FILE *out)
 
     idx = -1;
     mask = 0;
-    FUN_0048d660();
-    DAT_004f6f68 = (signed char)FUN_0048d450(in);
-    DAT_004b9c40 = (int)FUN_0048d4b0(in);
-    while (!DAT_004b9c38) {
+    SAI_PC_fn_vResetBlockDictionary();
+    SAI_PC_g_cChecksum = (signed char)SAI_PC_fn_ucReadScrambledByte(in);
+    SAI_PC_g_lDataLength = (int)SAI_PC_fn_ulReadScrambledLong(in);
+    while (!SAI_PC_g_cEndOfStream) {
         if (idx == -1) {
-            idx = FUN_0048d5a0(in);
+            idx = SAI_PC_fn_lScrambledGetc(in);
             if (idx == -1)
-                DAT_004b9c38 = 1;
+                SAI_PC_g_cEndOfStream = 1;
             else
-                mask = FUN_0048d5a0(in);
+                mask = SAI_PC_fn_lScrambledGetc(in);
         } else {
-            idx = FUN_0048d5a0(in);
+            idx = SAI_PC_fn_lScrambledGetc(in);
             if (idx == -1) {
                 for (i = 0; i < 8; i++)
-                    FUN_0048d610(DAT_004f6f60[i], out);
-                DAT_004b9c38 = 1;
+                    SAI_PC_fn_lCountedPutc(SAI_PC_g_a8_cCurrentBlock[i], out);
+                SAI_PC_g_cEndOfStream = 1;
             } else {
-                mask = FUN_0048d5a0(in);
+                mask = SAI_PC_fn_lScrambledGetc(in);
                 if (mask == -1) {
                     for (i = 0; i < idx; i++)
-                        FUN_0048d610(DAT_004f6f60[i], out);
-                    DAT_004b9c38 = 1;
+                        SAI_PC_fn_lCountedPutc(SAI_PC_g_a8_cCurrentBlock[i], out);
+                    SAI_PC_g_cEndOfStream = 1;
                 } else {
                     for (i = 0; i < 8; i++)
-                        FUN_0048d610(DAT_004f6f60[i], out);
+                        SAI_PC_fn_lCountedPutc(SAI_PC_g_a8_cCurrentBlock[i], out);
                 }
             }
         }
-        if (DAT_004b9c38)
+        if (SAI_PC_g_cEndOfStream)
             break;
         i = 0;
         do {
             if (0 < i)
-                mask = FUN_0048d5a0(in);
+                mask = SAI_PC_fn_lScrambledGetc(in);
             hi = i + 8;
             for (; i < hi; i++) {
                 if (mask % 2 == 1)
-                    DAT_004f6760[idx][i] = (char)FUN_0048d5a0(in);
-                DAT_004f6f60[i] = DAT_004f6760[idx][i];
+                    SAI_PC_g_a256_a8_cBlockDictionary[idx][i] = (char)SAI_PC_fn_lScrambledGetc(in);
+                SAI_PC_g_a8_cCurrentBlock[i] = SAI_PC_g_a256_a8_cBlockDictionary[idx][i];
                 mask /= 2;
             }
         } while (i < 8);
     }
-    if (DAT_004b9c40 == 0) {
-        if (DAT_004f6f68 != 0) {
+    if (SAI_PC_g_lDataLength == 0) {
+        if (SAI_PC_g_cChecksum != 0) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, DAT_004a6784, 0, 9, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 9, -1, 0xff, 0xff, 0);
         }
     } else {
         ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0xb, DAT_004a6784, 0, 10, -1, 0xff, 0xff, 0);
+        ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 10, -1, 0xff, 0xff, 0);
     }
 }
 
@@ -409,7 +409,7 @@ void CloseOutputBitFile(BIT_FILE *bit_file)
     if (bit_file->mask != 0x80)
         if (putc(bit_file->rack, bit_file->file) != bit_file->rack) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, DAT_004a6784, 0, 4, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 4, -1, 0xff, 0xff, 0);
         }
     fclose(bit_file->file);
     free((char *)bit_file);
@@ -431,7 +431,7 @@ void OutputBit(BIT_FILE *bit_file, int bit)
     if (bit_file->mask == 0) {
         if (putc(bit_file->rack, bit_file->file) != bit_file->rack) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, DAT_004a6784, 0, 5, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 5, -1, 0xff, 0xff, 0);
         }
         bit_file->rack = 0;
         bit_file->mask = 0x80;
@@ -451,7 +451,7 @@ void OutputBits(BIT_FILE *bit_file, unsigned long code, int count)
         if (bit_file->mask == 0) {
             if (putc(bit_file->rack, bit_file->file) != bit_file->rack) {
                 ERM_fn_vClearLastError(0);
-                ERM_fn_vUpdateLastError(0xb, DAT_004a6784, 0, 6, -1, 0xff, 0xff, 0);
+                ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 6, -1, 0xff, 0xff, 0);
             }
             bit_file->rack = 0;
             bit_file->mask = 0x80;
@@ -469,7 +469,7 @@ int InputBit(BIT_FILE *bit_file)
         bit_file->rack = getc(bit_file->file);
         if (bit_file->rack == EOF) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, DAT_004a6784, 0, 7, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 7, -1, 0xff, 0xff, 0);
         }
     }
     value = bit_file->rack & bit_file->mask;
@@ -492,7 +492,7 @@ unsigned long InputBits(BIT_FILE *bit_file, int bit_count)
             bit_file->rack = getc(bit_file->file);
             if (bit_file->rack == EOF) {
                 ERM_fn_vClearLastError(0);
-                ERM_fn_vUpdateLastError(0xb, DAT_004a6784, 0, 8, -1, 0xff, 0xff, 0);
+                ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 8, -1, 0xff, 0xff, 0);
             }
         }
         if (bit_file->rack & bit_file->mask)

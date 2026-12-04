@@ -8,7 +8,7 @@
 
 typedef struct GLI_tdstAnimatedTextureNode
 {
-    struct GLI_tdstTexture *p_stTexture;
+    struct GLI_tdstTexture_ *p_stTexture;
     MTH_tdxReal xDisplayTime;
     struct GLI_tdstAnimatedTextureNode *p_stNextDisplayNode;
 } GLI_tdstAnimatedTextureNode;
@@ -21,7 +21,7 @@ struct GLI_tdstMaterial_
     GEO_tdstColor stSpecular;
     GEO_tdstColor stColor;
     long lSpecularExponent;
-    struct GLI_tdstTexture *p_stTexture;
+    struct GLI_tdstTexture_ *p_stTexture;
     MTH_tdxReal fAddU;
     MTH_tdxReal fAddV;
     MTH_tdxReal fConstantAddU;

@@ -24,6 +24,15 @@ typedef struct TFMT_tdstLineResults_ {
     float a_xLineOrigin[3];
 } TFMT_tdstLineResults;
 
+typedef struct stInfoTextAffiche_
+{
+    long            bFirstInit;
+    unsigned long   ulCurrentDelay;
+    unsigned long   ulTimer;
+    unsigned long   ulEvent;
+    short           wCurrentLetterInString;
+}  tdstInfoTextAffiche;
+
 void  __cdecl TFMT_vInitFormatterStatus(TFMT_tdstStatus *_p_stStatus,
                                         HIE_tdstSuperObject *_hSuperObjPerso,
                                         MTH_tdxReal _xScreenWidth);

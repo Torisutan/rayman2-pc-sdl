@@ -39,9 +39,9 @@ typedef struct tdstGliCaps
 }
 tdstGliCaps;
 
-#define GLI_pc_C_ulDrvCapsRefreshRateDefaulted  0x40
-#define GLI_pc_C_ulDrvCapsReserveTextureMemory  0x80
+#define GLI_PC_C_ulDrvCapsRefreshRateDefaulted  0x40
+#define GLI_PC_C_ulDrvCapsReserveTextureMemory  0x80
 
-extern tdstGliCaps GLI_pc_g_stGliCaps;   /* 0x00503680 */
+extern tdstGliCaps GLI_PC_g_stGliCaps;   /* 0x00503680 */
 
 #endif

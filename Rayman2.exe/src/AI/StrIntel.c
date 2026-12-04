@@ -5,6 +5,8 @@
 #include "AI/StrIntel.h"
 #include "ERM/CpaError.h"
 #include "MMG/MMG_globals.h"
+#include "AI/AI_Erm.h"
+#include "AI/AIMacros.h"
 
 /* 0x00480FB0 */
 void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg)
@@ -16,16 +18,12 @@ void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *s
 
 void __cdecl fn_vErrorOnAIAlloc(void)
 {
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0))
-    {
-        ERM_fn_vClearLastError(0);
-        fn_vOnAIErm_M_UpdateLastError((unsigned short)0xC, (char *)0);
-    }
+	M_AIIfErrorUpdateFatalError(Mmg, E_uwAIFatalFailedAllocationMem);
 }
 
 void __cdecl fn_vErrorOnAIFree(void)
 {
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0))
+    if (Erm_fn_uwCheckError(g_ucMmgModuleId, 0))
     {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(0x42, g_ucAIModuleId, 0, 0x43, -1, 0xff, 0xff, (char *)0);

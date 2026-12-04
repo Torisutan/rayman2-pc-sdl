@@ -2,6 +2,7 @@
 
 #include "ACP/ACP_types.h"
 #include "GAM/GAM_types.h"
+#include "GAM/STRUCTUR/Engmode.h"
 #include "MEC/MEC.h"
 #include "MEC/MECTools.h"
 #include "MEC/MECOpt.h"
@@ -14,43 +15,9 @@
 #include "MTH/MTH3D.h"
 #include "POS/POS_types.h"
 
-#ifndef MTH_M_xDoubleToReal
-#define MTH_M_xDoubleToReal(_x)     ((MTH_tdxReal)(_x))
-#endif
-#ifndef MTH_M_xLongToReal
-#define MTH_M_xLongToReal(_l)       ((MTH_tdxReal)(_l))
-#endif
-
-#define MTH_M_MoveSetNull(_pMove)                              \
-    do {                                                       \
-        MTH3D_M_vNullVector(&(_pMove)->m_stLinear);            \
-        (_pMove)->m_stAngular.m_xAngle = MTH_C_ZERO;           \
-        MTH3D_M_vNullVector(&(_pMove)->m_stAngular.m_stAxis);  \
-    } while (0)
-#define MTH_M_MoveSetLinear(_pMove, _pVec) \
-    MTH3D_M_vCopyVector(&(_pMove)->m_stLinear, _pVec)
-#define MTH_M_MoveSetAngularToNull(_pMove)                     \
-    do {                                                       \
-        (_pMove)->m_stAngular.m_xAngle = MTH_C_ZERO;           \
-        MTH3D_M_vNullVector(&(_pMove)->m_stAngular.m_stAxis);  \
-    } while (0)
-#define MTH_M_MoveSetAngularPosition(_pMove, _xAngle, _pAxisPtr) \
-    do {                                                          \
-        (_pMove)->m_stAngular.m_xAngle = (_xAngle);               \
-        MTH3D_M_vCopyVector(&(_pMove)->m_stAngular.m_stAxis,      \
-                            (_pAxisPtr));                         \
-    } while (0)
-
-#define C_ulDNM_RAYMAN_CUSTOM_BIT    (0x80000000UL)
-#define C_ulDNM_RAYMAN_ZDM_RADIUS    MTH_M_xDoubleToReal(0.9)
-#define C_ulDNM_COMPUTE_CHANNEL      (0x2UL)
-#define C_xDNM_BASE_COEF             MTH_C_ZERO
-#define C_xDNM_WALK_COEF             MTH_C_ZERO
-
-#define C_WOT_ulNoObstacle           0x00000000UL
-#define C_WOT_ulGround               0x00000001UL
-#define C_WOT_ulMobile               0x00010000UL
-#define C_WOT_ulForceMobile          0x00000080UL
+#include "MEC/MECDef.h"
+#include "MEC/DNMSurSt.h"
+#include "MEC/DNMMth.h"
 
 /* 0x0050A9A0 */
 DNM_tdstMecReport g_stReport;
@@ -75,8 +42,6 @@ extern unsigned char __cdecl fn_ucCollSetGetCollComputeFrequencySO(void *hSuperO
 #define fn_RT_ucCollSetGetCollComputeFrequencySO \
     ((t_fn_ucCollSetGetFreq)&fn_ucCollSetGetCollComputeFrequencySO)
 
-extern ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(HIE_tdstSuperObject *hSupObj);
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
 #define fn_RT_ulStandardGameGetCustomBitsSO \
     ((t_fn_ulStandardGameGetCustomBits)fn_ulStandardGameGetCustomBitsSO)
 
@@ -242,7 +207,7 @@ long MEC_fn_lComputeCall(DNM_tdstDynamics *p_stDynamic,
     {
 
         lNbFrame = MTH_M_xRealToLong(MTH_M_xAdd(
-                    MTH_M_xDiv(xDT, g_xCachedFrameLength),
+                    MTH_M_xDiv(xDT, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer)),
                     MTH_C_Inv2));
         lCall = 1;
         if (lNbFrame > 4 && MTH_M_bGreater(MTH3D_M_xNormVector(&stVector), MTH_C_Inv2))
@@ -314,8 +279,8 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     POS_tdxHandleToPosition hGlobalMatrix;
     POS_tdxHandleToPosition hCurrentMatrix;
     POS_tdxHandleToPosition hPreviousMatrix;
-    POS_tdxHandleToPosition hPrevPreviousMatrix       = NULL;
-    POS_tdxHandleToPosition hAbsolutePreviousMatrix   = NULL;
+    POS_tdxHandleToPosition hPrevPreviousMatrix;
+    POS_tdxHandleToPosition hAbsolutePreviousMatrix;
     POS_tdxHandleToPosition hPreviousReferenceMatrix;
     POS_tdxHandleToPosition hInvPreviousReferenceMatrix;
     POS_tdxHandleToPosition hPrevPreviousReferenceMatrix;
@@ -339,7 +304,6 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     ACP_tdxBool              bImposeRotation;
     MTH3D_tdstVector         stI, stJ, stK;
     long                     lNbFrame, lFrame;
-    MTH_tdxReal              fFrameLength;
     MTH_tdstMove             stMove;
     MTH3D_tdstVector         stVector;
     MTH3D_tdstVector         stMatrixTranslation;
@@ -396,9 +360,8 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     hInvRefMatrix = &stInvMatrix;
     DNM_M_vDynamicsSetComputeInvertMatrix(p_stDynamic, 1  );
 
-    fFrameLength = g_xCachedFrameLength;
-    lNbFrame = MTH_M_xRealToLong(MTH_M_xAdd(MTH_M_xDiv(xDT, fFrameLength), MTH_C_Inv2));
-    xDT      = MTH_M_xMul(fFrameLength, MTH_M_xLongToReal(lNbFrame));
+    lNbFrame = MTH_M_xRealToLong(MTH_M_xAdd(MTH_M_xDiv(xDT, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer)), MTH_C_Inv2));
+    xDT      = MTH_M_xMul(M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), MTH_M_xLongToReal(lNbFrame));
 
     DNM_M_ulReportSetSurfaceState(&g_stReport, 0);
     g_lCallCounter = 0;
@@ -551,7 +514,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
         MEC_RT_fn_vAdjustScaleData(p_stDynamic, hRefMatrix, hInvRefMatrix);
 
     MTH3D_M_vMulScalarVector(DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic),
-                             fFrameLength,
+                             M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer),
                              DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic));
     POS_fn_vRotateVector(DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic),
                          hCurrentMatrix,
@@ -570,24 +533,24 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
                 DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic));
 
         if (DNM_M_bDynamicsIsProposeSpeed(p_stDynamic))
-            MEC_RT_fn_vProposeSpeed(p_stDynamic, fFrameLength, hRefMatrix, hInvRefMatrix);
+            MEC_RT_fn_vProposeSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsStream(p_stDynamic))
         {
             if (DNM_M_xDynamicsGetStreamPriority(p_stDynamic) == MTH_C_ZERO)
-                MEC_RT_fn_vAddStream(p_stDynamic, fFrameLength, 1  );
+                MEC_RT_fn_vAddStream(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), 1  );
         }
 
-        MEC_RT_fn_vInertia(p_stDynamic, fFrameLength, hRefMatrix, hInvRefMatrix);
+        MEC_RT_fn_vInertia(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsGravity(p_stDynamic))
-            MEC_RT_fn_vGravitySpeed(p_stDynamic, fFrameLength);
+            MEC_RT_fn_vGravitySpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer));
 
         if (DNM_M_bDynamicsIsImposeSpeed(p_stDynamic))
-            MEC_fn_vImposeSpeed(p_stDynamic, fFrameLength, hRefMatrix, hInvRefMatrix);
+            MEC_fn_vImposeSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsAddSpeed(p_stDynamic))
-            MEC_RT_fn_vAddSpeed(p_stDynamic, fFrameLength, hRefMatrix, hInvRefMatrix);
+            MEC_RT_fn_vAddSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsImposeRotation(p_stDynamic))
         {
@@ -600,16 +563,16 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
         if (DNM_M_bDynamicsIsStream(p_stDynamic))
         {
             if (DNM_M_xDynamicsGetStreamPriority(p_stDynamic) == MTH_C_ONE)
-                MEC_RT_fn_vAddStream(p_stDynamic, fFrameLength, 0  );
+                MEC_RT_fn_vAddStream(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), 0  );
         }
 
         if (DNM_M_bDynamicsIsSpeedLimit(p_stDynamic))
-            MEC_RT_fn_vSpeedLimit(p_stDynamic, fFrameLength, hRefMatrix, hInvRefMatrix);
+            MEC_RT_fn_vSpeedLimit(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
-        MEC_RT_fn_vComputeSpeed(p_stDynamic, fFrameLength);
+        MEC_RT_fn_vComputeSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer));
 
         if (DNM_M_bDynamicsIsAdvancedSize(p_stDynamic))
-            MEC_RT_fn_vComputeInertiaTranslation(p_stDynamic, fFrameLength);
+            MEC_RT_fn_vComputeInertiaTranslation(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer));
 
         if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
             POS_fn_vCopyMatrix(hPrevPreviousMatrix, hPreviousMatrix);
@@ -765,7 +728,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
             }
             else
             {
-                POS_fn_vInvertMatrix(hInvRefMatrix, hRefMatrix);
+                MEC_fn_vInvertMatrix(p_stDynamic, hInvRefMatrix, hRefMatrix);
                 hInvPreviousReferenceMatrix = hInvRefMatrix;
             }
 
@@ -838,7 +801,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     p_stObstacle = DNM_M_p_stReportGetGround(&g_stReport);
     if (p_stObstacle &&
         ((DNM_M_ulReportGetSurfaceState(&g_stReport) & C_WOT_ulGround) == C_WOT_ulGround) &&
-        (MEC_RT_fn_xGetSlide(p_stDynamic, p_stObstacle) != MTH_C_ZERO))
+        MTH_M_bDifferent(MEC_RT_fn_xGetSlide(p_stDynamic, p_stObstacle), MTH_C_ZERO))
         DNM_M_vDynamicsSetSlidingGround(p_stDynamic, 1  );
     else
         DNM_M_vDynamicsSetSlidingGround(p_stDynamic, 0  );

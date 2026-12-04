@@ -12,10 +12,11 @@
 #include "TMP/TmpMem.h"
 #include "GAM/InitEnum.h"
 
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
-
-#define M_3dData_SAIFlags ((SAI_tdeFlags)(SAI_eInitWhenPlayerDead | SAI_eInitWhenReinitTheMap | SAI_eInitWhenMapLoaded))
+#include "HIE/HieSpObj.h"
 
 #define C3D_M_h3dData(p) ((MS_tdxHandleTo3dData)(p)->h_3dData)
 
@@ -44,7 +45,7 @@ static __inline unsigned short fn_w3dDataGetSizeOfArrayOfElts3d(MS_tdxHandleTo3d
 }
 
 /* 0x004194B0 */
-void *__cdecl GAM_pc_fn_pvGetInitObjectsTable(tdstObjectsTablesList *p_stList)
+void *__cdecl GAM_PC_fn_pvGetInitObjectsTable(tdstObjectsTablesList *p_stList)
 {
     return p_stList->d_stInitObjectsTable;
 }
@@ -156,7 +157,7 @@ void __cdecl fn_v3dDataFree(struct tdstEngineObject_ *p_stObject)
     M_GameFreeInHLM(p_stObject->h_3dData);
 }
 
-void __cdecl GAM_pc_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList);
+void __cdecl GAM_PC_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList);
 
 /* 0x00418340 */
 void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
@@ -244,8 +245,8 @@ void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, int eObjectIni
         fn_vInitMorphList((CHN_tdxHandleToMorphList *)&C3D_M_h3dData(p_stObject)->hMorphChannelList);
 
         hOTLE = fn_h3dDataGetInitialObjectsTable(C3D_M_h3dData(p_stObject));
-        if (hOTLE != NULL && GAM_pc_fn_pvGetInitObjectsTable(hOTLE) != NULL)
-            GAM_pc_fn_vCopyArrayOfElts20(hOTLE);
+        if (hOTLE != NULL && GAM_PC_fn_pvGetInitObjectsTable(hOTLE) != NULL)
+            GAM_PC_fn_vCopyArrayOfElts20(hOTLE);
 
         C3D_M_h3dData(p_stObject)->uwBrainMainCounter = (unsigned short)RND_fn_lGetLongRandomValue(0, 1, 0x11);
 
@@ -390,18 +391,15 @@ void __cdecl fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dDat
 }
 
 /* 0x00418920 */
-void HIE_pc_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj)
+void HIE_PC_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj)
 {
-    signed char *pcObj;
-    char         cVar2;
+    MS_tdxHandleTo3dData h_3dData;
 
     if (hSprObj != NULL) {
-        pcObj = (signed char *)*(void **)hSprObj->hLinkedObject.p_Void;
-        if (pcObj != NULL) {
-            cVar2 = (char)(pcObj[0x104] + 1);
-            pcObj[0x104] = cVar2;
-            if ((int)cVar2 == (unsigned int)(unsigned char)pcObj[0x103]) {
-                pcObj[0x104] = 0;
+        h_3dData = M_GetMSHandle(hSprObj, 3dData);
+        if (h_3dData != NULL) {
+            if (++h_3dData->cLightCounter == h_3dData->ucLightComputationFrequency) {
+                h_3dData->cLightCounter = 0;
             }
         }
     }
@@ -464,7 +462,7 @@ void __cdecl fn_vFreeArrayOfElts3d(MS_tdxHandleTo3dData h_3dData)
 }
 
 /* 0x00419480 */
-void __cdecl GAM_pc_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList)
+void __cdecl GAM_PC_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList)
 {
     memcpy(p_stList->d_stObjectsTable, p_stList->d_stInitObjectsTable,
            (unsigned int)p_stList->wNumberOfElement * 20);

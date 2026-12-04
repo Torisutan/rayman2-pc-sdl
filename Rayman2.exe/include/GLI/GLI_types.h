@@ -34,7 +34,7 @@ typedef struct GLI_tdstPickedObject_ {
     GLI_tdstDataOfElement   aDEF_stDataOfElement[PIC_C_DepthPickingElements];
 } GLI_tdstPickedObject;
 
-typedef struct GLI_tdstTexture
+typedef struct GLI_tdstTexture_
 {
     int            bIsAvailable;
     long           lTextureQuality;
@@ -62,7 +62,7 @@ typedef struct GLI_tdstTexture
     unsigned long  ulCompressionCounter;
     unsigned long  ulTypeOfCompression;
     unsigned long  ulTypeOfMipMapping;
-    struct GLI_tdstTexture *p_TextureOfSubstitution;
+    struct GLI_tdstTexture_ *p_TextureOfSubstitution;
 
     unsigned char  ucBilinearMode;
     unsigned char  ucCyclingMode;

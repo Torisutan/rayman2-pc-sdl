@@ -10,12 +10,8 @@
 #define MEC_M_hGetMechanicsMaterial(_hGameMat) \
     GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)(_hGameMat))
 
-#ifndef MTH_M_xDoubleToReal
-#define MTH_M_xDoubleToReal(_x)     ((MTH_tdxReal)(_x))
-#endif
-#ifndef MTH_M_xConstFloatToReal
-#define MTH_M_xConstFloatToReal(_x) ((MTH_tdxReal)(_x))
-#endif
+#include "MEC/MECDef.h"
+#include "HIE/HieSpObj.h"
 
 ACP_tdxBool __cdecl MEC_fn_bIsEqualTransformMatrix (POS_tdxHandleToPosition hMatrix1, POS_tdxHandleToPosition hMatrix2);
 
@@ -118,9 +114,9 @@ void __cdecl DNM_fn_vInvalidateMatCharacteristics (DNM_tdxHandleToMecMatCharacte
 	*_p_hMatCharacteristics = NULL;
 }
 
-ACP_tdxBool __cdecl DNM_fn_bIsMatCharacteristicsValid (DNM_tdxHandleToMecMatCharacteristics _hMatCharacteristics)
+ACP_tdxBool DNM_fn_bIsMatCharacteristicsValid(DNM_tdxHandleToMecMatCharacteristics _hMatCharacteristics)
 {
-	return (ACP_tdxBool)(_hMatCharacteristics != NULL);
+    return _hMatCharacteristics != NULL;
 }
 
 ACP_tdxBool __cdecl MEC_fn_bWallNormal (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stNormal)
@@ -187,8 +183,6 @@ ACP_tdxBool __cdecl MEC_fn_bDynamicsNeedCollide (DNM_tdstDynamics *p_stDynamic)
 	||	!MTH3D_M_bEqualVector (p_stCurrentK,p_stPreviousK);
 }
 
-#define C_xDNM_SLIDE_TYPE_GAME_MATERIAL   (1 << 0)
-
 MTH_tdxReal __cdecl MEC_fn_xGetSlide (DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stObstacle)
 {
 	MTH_tdxReal xSlide;
@@ -218,8 +212,6 @@ MTH_tdxReal __cdecl MEC_fn_xGetSlide (DNM_tdstDynamics *p_stDynamic, DNM_tdstMec
 
 	return xSlide;
 }
-
-#define C_xDNM_REBOUND_TYPE_GAME_MATERIAL  (1 << 1)
 
 MTH_tdxReal __cdecl MEC_fn_xGetRebound (DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stObstacle)
 {
@@ -469,10 +461,6 @@ void __cdecl MEC_fn_vDeleteBaseBackFace ( long lObstacle, DNM_tdstMecObstacle *p
 	}
 }
 
-#ifndef C_xDNM_NO_COLLISION_WITH_GROUND
-#define C_xDNM_NO_COLLISION_WITH_GROUND  (1 << 4)
-#endif
-
 void __cdecl MEC_fn_vDeleteNoCollidedGroundFace ( long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic )
 {
 	long lCounter;
@@ -547,9 +535,9 @@ void __cdecl MEC_fn_vRepeatMove (DNM_tdstDynamics *p_stDynamic)
 	MTH3D_M_vAddVector ( p_stCurrentPosition, p_stCurrentPosition, &stVector );
 }
 
-DNM_tdstMecMatCharacteristics * __cdecl DNM_fn_p_stMecMatCharacteristicsGiveBackSemantic (DNM_tdxHandleToMecMatCharacteristics _hMatCharacteristics)
+DNM_tdstMecMatCharacteristics *DNM_fn_p_stMecMatCharacteristicsGiveBackSemantic(DNM_tdxHandleToMecMatCharacteristics _hMatCharacteristics)
 {
-	return (DNM_tdstMecMatCharacteristics *)_hMatCharacteristics;
+    return (DNM_tdstMecMatCharacteristics *)_hMatCharacteristics;
 }
 
 #pragma optimize("y", off)
@@ -606,10 +594,6 @@ void __cdecl MEC_fn_vDeleteHangingObstacle ( long lObstacle, DNM_tdstMecObstacle
 }
 #pragma optimize("", on)
 
-#ifndef C_xDNM_GI_TYPE_GAME_MATERIAL
-#define C_xDNM_GI_TYPE_GAME_MATERIAL  (1 << 5)
-#endif
-
 void __cdecl MEC_fn_vDeleteGiBackFace ( long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stVector )
 {
 	long lCounter;
@@ -644,13 +628,6 @@ void __cdecl MEC_fn_vDeleteGiBackFace ( long lObstacle, DNM_tdstMecObstacle *p_s
 		}
 	}
 }
-
-#ifndef C_xDNM_CLIMB_TYPE_GAME_MATERIAL
-#define C_xDNM_CLIMB_TYPE_GAME_MATERIAL  (1 << 6)
-#endif
-#ifndef C_xDNM_MTH_EPSILON
-#define C_xDNM_MTH_EPSILON               MTH_M_xConstFloatToReal(1.0e-3f)
-#endif
 
 void __cdecl MEC_fn_vDeleteClimbBackFace ( long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stVector )
 {
@@ -758,16 +735,8 @@ void __cdecl MEC_fn_vDeleteUnderGroundWall ( long lObstacle, DNM_tdstMecObstacle
 }
 #pragma optimize("", on)
 
-/* 0x00413700 */
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO (void *hSupObj);
+#include "GAM/Actions/StdGame.h"
 
-#ifndef C_ulDNM_RAYMAN_CUSTOM_BIT
-#define C_ulDNM_RAYMAN_CUSTOM_BIT  0x80000000UL
-#endif
-
-#ifndef C_ulDNM_NO_CRASH_CUSTOM_BIT
-#define C_ulDNM_NO_CRASH_CUSTOM_BIT  0x40UL
-#endif
 #ifndef HIE_fn_bIsSuperObjectValid
 #define HIE_fn_bIsSuperObjectValid(_hSO)  ((_hSO) != (HIE_tdstSuperObject *)0)
 #endif
@@ -828,10 +797,6 @@ void __cdecl MEC_fn_vDeleteWallEdge ( long lObstacle, DNM_tdstMecObstacle *p_stO
 	}
 }
 
-#ifndef C_ulDNM_RAYMAN_ZDM_RADIUS
-#define C_ulDNM_RAYMAN_ZDM_RADIUS  MTH_M_xConstFloatToReal(0.9f)   /* 0x0049C75C */
-#endif
-
 void __cdecl MEC_fn_vDeleteOnGroundBackFace ( long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stVector, DNM_tdstMecObstacle *p_stGroundObstacle )
 {
 	MTH3D_tdstVector stVector, stAdjustVector;
@@ -874,10 +839,6 @@ void __cdecl MEC_fn_vDeleteOnGroundBackFace ( long lObstacle, DNM_tdstMecObstacl
 		}
 	}
 }
-
-#ifndef C_xDNM_ON_GROUND_STEP
-#define C_xDNM_ON_GROUND_STEP  MTH_M_xConstFloatToReal(0.45f)   /* 0x0049C748 */
-#endif
 
 DNM_tdstMecObstacle * __cdecl MEC_fn_pSelectGround (
 	DNM_tdstDynamics    *p_stDynamic,
@@ -998,10 +959,7 @@ ACP_tdxBool __cdecl MEC_fn_bIsEqualRotationMatrix (POS_tdxHandleToPosition hMatr
 	POS_fn_vGetRotationVector ( hMatrix1, &p_stI1, &p_stJ1, &p_stK1 );
 	POS_fn_vGetRotationVector ( hMatrix2, &p_stI2, &p_stJ2, &p_stK2 );
 
-	return (ACP_tdxBool)(
-		(MTH_M_bEqual((p_stI1)->xX, (p_stI2)->xX)) && (MTH_M_bEqual((p_stI1)->xY, (p_stI2)->xY)) && (MTH_M_bEqual((p_stI1)->xZ, (p_stI2)->xZ)) &&
-		(MTH_M_bEqual((p_stJ1)->xX, (p_stJ2)->xX)) && (MTH_M_bEqual((p_stJ1)->xY, (p_stJ2)->xY)) && (MTH_M_bEqual((p_stJ1)->xZ, (p_stJ2)->xZ)) &&
-		(MTH_M_bEqual((p_stK1)->xX, (p_stK2)->xX)) && (MTH_M_bEqual((p_stK1)->xY, (p_stK2)->xY)) && (MTH_M_bEqual((p_stK1)->xZ, (p_stK2)->xZ)));
+	return MTH3D_M_bEqualVector (p_stI1,p_stI2) && MTH3D_M_bEqualVector (p_stJ1,p_stJ2) && MTH3D_M_bEqualVector (p_stK1,p_stK2);
 }
 
 ACP_tdxBool __cdecl MEC_fn_bMainActor (HIE_tdstSuperObject *hSupObj)
@@ -1010,22 +968,15 @@ ACP_tdxBool __cdecl MEC_fn_bMainActor (HIE_tdstSuperObject *hSupObj)
 	return (ACP_tdxBool)((fn_ulStandardGameGetCustomBitsSO(hSupObj) & C_ulDNM_RAYMAN_CUSTOM_BIT) == C_ulDNM_RAYMAN_CUSTOM_BIT);
 }
 
-/* 0x00440690 */
-void *__cdecl DNM_p_stReportDefaultInit(void *_p_stReport)
+#include <string.h>
+DNM_tdstReport *__cdecl DNM_p_stReportDefaultInit(DNM_tdstReport *_p_stReport)
 {
-    unsigned long *p_ul = (unsigned long *)_p_stReport;
-    int            i;
+    memset ( _p_stReport, 0, sizeof(DNM_tdstReport) );
 
-    for (i = 0x5b; i != 0; i = i - 1)
-    {
-        *p_ul = 0;
-        p_ul = p_ul + 1;
-    }
     return _p_stReport;
 }
 
 #include "MEC/dnmdynam.h"
-#include <string.h>
 void __cdecl DNM_fn_vDynamicsInitDefault(DNM_tdstDynamics *_p_stDynamic)
 {
     DNM_tdstReport *p_stReport = NULL;
@@ -1076,8 +1027,9 @@ void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic)
 }
 
 #include "MEC/mbase.h"
+#include "MEC/dnmdynam.h"
 
-typedef struct DNM_stMecBaseIdCard *DNM_tdxHandleToMecIdentityCard;
+#include "HDL/HDL.h"
 
 /* 0x00435B80 */
 void __cdecl DNM_fn_vInitDynamic(DNM_tdstDynamics *p_stDynamic, DNM_tdxHandleToMecIdentityCard hIdCard)
@@ -1132,9 +1084,7 @@ void __cdecl DNM_fn_vInitDynamic(DNM_tdstDynamics *p_stDynamic, DNM_tdxHandleToM
     }
 }
 
-#define DNM_M_eBaseIdCardGetIdentity(c)          ((c)->m_eIdentity)
-#define DNM_M_vDynamicsSetCurrentIdCard(p, h)    (DNM_M_pDynamicsGetCurrentIdCard(p) = (h))
-
+/* 0x00435DF0 */
 void DNM_fn_vChangeIdCard (DNM_tdstDynamics *_p_stDynamics,DNM_tdxHandleToMecIdentityCard _hNewIdCard)
 {
     if (DNM_M_eBaseIdCardGetIdentity((DNM_tdstMecBaseIdCard*)(_hNewIdCard)) == DNM_eBase)

@@ -22,7 +22,7 @@ void *HIE_g_a_hMatrixStack_backing[1 + HIE_C_lMaxMatrixInStack];
 #define HIE_g_a_hMatrixStack        (HIE_g_a_hMatrixStack_backing + 1)
 
 /* 0x00413790 */
-unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject *_h_SprObj);
+unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject_ *_h_SprObj);
 
 #include "SPO/SPO_types.h"
 #include "HIE/HIE_types.h"
@@ -39,13 +39,6 @@ unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject *_h_S
 #include <string.h>
 #include "LST/LstDef2.h"
 #include "SPO/HieDef.h"
-
-#define hFirstElementDyn     p_stFirstChild
-#define hLastElementDyn      p_stLastChild
-#define lNumberOfElementsDyn lNumberOfChildren
-#define hNextBrotherDyn      p_stNextBrother
-#define hPrevBrotherDyn      p_stPrevBrother
-#define hFatherDyn           p_stFather
 
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
@@ -164,7 +157,7 @@ void HIE_fn_SO_SwitchSuperImposedTab(long lParam)
                (HIE_gd_ucContextOfSPOSave[HIE_g_xFixIndexSave - 1] == HIE_g_ucContext);
              HIE_g_xFixIndexSave--)
         {
-            if (fn_ucStdGameCheckValidity((struct HIE_tdstSuperObject *)HIE_gd_hFixSPOSave[HIE_g_xFixIndexSave - 1]) != 0)
+            if (fn_ucStdGameCheckValidity((struct HIE_tdstSuperObject_ *)HIE_gd_hFixSPOSave[HIE_g_xFixIndexSave - 1]) != 0)
             {
                 HIE_gd_hFixSPO[HIE_g_xFixIndex++] = HIE_gd_hFixSPOSave[HIE_g_xFixIndexSave - 1];
             }
@@ -242,7 +235,7 @@ void HIE_fn_vDestroySuperObject(HIE_tdstSuperObject *hOldSuperObject)
     fn_vGenFree(hOldSuperObject, 0);
 
     /* 0x45bce3 */
-    if (Erm_fn_uwCheckError(MMG_g_ucErmChannelId, 0)) {
+    if (Erm_fn_uwCheckError(g_ucMmgModuleId, 0)) {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
     }
@@ -263,12 +256,12 @@ HIE_tdstSuperObject *HIE_fn_p_stCreateSuperObjectTab(long _lSize)
          p_stNewSuperObject++, lIndex++)
     {
 
-        p_stNewSuperObject->p_stFirstChild = NULL;
-        p_stNewSuperObject->p_stLastChild = NULL;
-        p_stNewSuperObject->lNumberOfChildren = 0;
-        p_stNewSuperObject->p_stNextBrother = NULL;
-        p_stNewSuperObject->p_stPrevBrother = NULL;
-        p_stNewSuperObject->p_stFather = NULL;
+        p_stNewSuperObject->hFirstElementDyn = NULL;
+        p_stNewSuperObject->hLastElementDyn = NULL;
+        p_stNewSuperObject->lNumberOfElementsDyn = 0;
+        p_stNewSuperObject->hNextBrotherDyn = NULL;
+        p_stNewSuperObject->hPrevBrotherDyn = NULL;
+        p_stNewSuperObject->hFatherDyn = NULL;
         HIE_fn_vSetSuperObjectObjectAndType(p_stNewSuperObject, NULL, 0);
         p_stNewSuperObject->hBoundingVolume = NULL;
         p_stNewSuperObject->lDrawModeMask = GLI_C_lAllIsEnable;
@@ -285,7 +278,7 @@ HIE_tdstSuperObject *HIE_fn_p_stCreateSuperObjectTab(long _lSize)
 HIE_tdstSuperObject * HIE_fn_hForceGetSuperObjectNextBrother(HIE_tdstSuperObject *_hSprObj)
 {
     if (HIE_fn_bIsSuperObjectValid(_hSprObj))
-        return _hSprObj->p_stNextBrother;
+        return _hSprObj->hNextBrotherDyn;
     else
         return _hSprObj;
 }
@@ -293,7 +286,7 @@ HIE_tdstSuperObject * HIE_fn_hForceGetSuperObjectNextBrother(HIE_tdstSuperObject
 HIE_tdstSuperObject * HIE_fn_hForceGetSuperObjectPrevBrother(HIE_tdstSuperObject *_hSprObj)
 {
     if (HIE_fn_bIsSuperObjectValid(_hSprObj))
-        return _hSprObj->p_stPrevBrother;
+        return _hSprObj->hPrevBrotherDyn;
     else
         return _hSprObj;
 }
@@ -381,7 +374,7 @@ void HIE_fn_vComputeNewRelativeMatrix(HIE_tdstSuperObject *_hSprObj)
 {
     POS_tdstCompletePosition stTemp;
 
-    POS_fn_vInvertMatrix(&stTemp, (POS_tdstCompletePosition *)_hSprObj->p_stFather->hGlobalMatrix);
+    POS_fn_vInvertMatrix(&stTemp, (POS_tdstCompletePosition *)_hSprObj->hFatherDyn->hGlobalMatrix);
     POS_fn_vMulMatrixMatrix((POS_tdstCompletePosition *)_hSprObj->hLocalMatrix,
                             &stTemp,
                             (POS_tdstCompletePosition *)_hSprObj->hGlobalMatrix);
@@ -414,7 +407,7 @@ void HIE_fn_vRefreshHierarchy(HIE_tdstSuperObject *_hSprObj)
     HIE_tdstSuperObject *hChild;
 
     HIE_fn_vPushMatrix(_hSprObj);
-    for (hChild = _hSprObj->p_stFirstChild; hChild != NULL; hChild = hChild->p_stNextBrother)
+    for (hChild = _hSprObj->hFirstElementDyn; hChild != NULL; hChild = hChild->hNextBrotherDyn)
         HIE_fn_vRefreshHierarchy(hChild);
     HIE_fn_vPopMatrix();
 }
@@ -425,9 +418,9 @@ void HIE_fn_vInvalidateHierarchy(HIE_tdstSuperObject *_hSprObj)
 
     HIE_fn_vInvalidateOneGlobalMatrix(_hSprObj);
 
-    for (hChild = _hSprObj->p_stFirstChild;
+    for (hChild = _hSprObj->hFirstElementDyn;
          hChild != NULL;
-         hChild = hChild->p_stNextBrother)
+         hChild = hChild->hNextBrotherDyn)
     {
         HIE_fn_vInvalidateHierarchy(hChild);
     }

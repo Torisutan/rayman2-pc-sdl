@@ -17,6 +17,6 @@ EXTERN short g_lNbPendingMagnets;
 EXTERN MGT_tdstModifiedObject *g_aModifiedObjects[20];
 
 /* 0x0050ACA0 */
-EXTERN int *g_aActiveMagnets[8];
+EXTERN struct HIE_tdstSuperObject_ *g_aActiveMagnets[8];
 
 #endif

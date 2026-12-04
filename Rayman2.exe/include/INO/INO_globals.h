@@ -8,12 +8,12 @@
 #define EXTERN
 #endif
 
-EXTERN short INO_pc_g_bInited;
-EXTERN int INO_pc_g_bInputProduced;
-EXTERN short INO_pc_g_wDeviceCount;
-EXTERN int INO_pc_g_lEnumDeviceCount;
-EXTERN int INO_pc_g_lDInputVersion;
-EXTERN unsigned short INO_pc_g_uwActiveKeyCount;
+EXTERN short INO_PC_g_bInited;
+EXTERN int INO_PC_g_bInputProduced;
+EXTERN short INO_PC_g_wDeviceCount;
+EXTERN int INO_PC_g_lEnumDeviceCount;
+EXTERN int INO_PC_g_lDInputVersion;
+EXTERN unsigned short INO_PC_g_uwActiveKeyCount;
 
 #endif
 
@@ -24,4 +24,4 @@ EXTERN unsigned short INO_pc_g_uwActiveKeyCount;
 #define EXTERN
 #endif
 
-EXTERN void * INO_pc_g_pDirectInput;
+EXTERN struct IDirectInputA * INO_PC_g_pDirectInput;

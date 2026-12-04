@@ -2,6 +2,8 @@
 #include "MTH/MTH_types.h"
 #include "MTH/MTH_flt.h"
 #include "GAM/InitEnum.h"
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
 #include "GAM/AnimFx.h"

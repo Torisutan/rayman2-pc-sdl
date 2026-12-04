@@ -12,7 +12,7 @@ unsigned char __cdecl fn_ucSubHitPointsMax(void *p_stObject, unsigned char ucVal
 void          __cdecl fn_vSetHitPointsInit(void *p_stObject, unsigned char ucValue);  /* 0x004949B0 */
 void          __cdecl fn_vSetHitPoints(void *p_stObject, unsigned char ucValue);      /* 0x004949C0 */
 void          __cdecl fn_vSetHitPointsMax(void *p_stObject, unsigned char ucValue);   /* 0x00494A90 */
-void          __cdecl fn_vSetHitPointsToMaxValue(void *p_stObject);              /* 0x004949D0 */
-void          __cdecl fn_vSetHitPointsMaxToMaxValue(void *p_stObject);           /* 0x00494AA0 */
+void          __cdecl fn_vSetHitPointsToMaxValue(struct tdstEngineObject_ *p_stObject);    /* 0x004949D0 */
+void          __cdecl fn_vSetHitPointsMaxToMaxValue(struct tdstEngineObject_ *p_stObject); /* 0x00494AA0 */
 
 #endif

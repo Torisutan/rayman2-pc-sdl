@@ -3,7 +3,7 @@
 
 void SND_fn_vSetDopplerFactorSnd(SndReal factor);
 
-int SND_fn_iInitSnd(void *pInitStruct);
+int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct);
 
 void SND_fn_vDesInitSnd(void);
 
@@ -13,6 +13,10 @@ SndBool SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk *disk,tdstBlockResourceMe
 
 void SND_fn_vUnLoadResSnd(tdstBlockResourceMem* mem);
 void SND_fn_vStopBeforeUnLoadResSnd(tdstBlockResourceMem* mem);
+
+void SND_fn_vStopTransitionSnd(long voice);
+void SND_fn_vPauseTransitionSnd(long voice);
+void SND_fn_vResumeTransitionSnd(long voice);
 
 void SND_fn_vSynchroSnd();
 

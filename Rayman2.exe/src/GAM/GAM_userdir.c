@@ -77,7 +77,7 @@ static const char *fn_szSystemPath(const char *szPath, char *szSystem)
  */
 static const char *fn_szGameFolder(long lKind)
 {
-    return (lKind == GAM_C_lUserIni) ? "." : FIL_pc_fn_szGetDataDir();
+    return (lKind == GAM_C_lUserIni) ? "." : FIL_PC_fn_szGetDataDir();
 }
 
 #if defined(LINUX)
@@ -162,7 +162,7 @@ static void fn_vInitFolders(void)
  ----------------------------------------------------------------------------------------
   Description   : The folder szTo takes the write time of the folder szFrom (system
                   paths). The save code dates a slot without General.sav by its folder
-                  (GAM_pc_fn_lCompareSaveSlotDates).
+                  (GAM_PC_fn_lCompareSaveSlotDates).
  ----------------------------------------------------------------------------------------
  */
 #if defined(WIN32)
@@ -246,8 +246,8 @@ static void fn_vCopyTree(const char *szFrom, const char *szTo)
     else if ( stInfo.type == SDL_PATHTYPE_FILE )
     {
         /* the save code's copy (CopyFileA): it keeps the write time, by which the save
-           slots are sorted (GAM_pc_fn_lCompareSaveSlotDates) */
-        FIL_pc_M_bCopyFile(szFrom, szTo, 1);
+           slots are sorted (GAM_PC_fn_lCompareSaveSlotDates) */
+        FIL_PC_M_bCopyFile(szFrom, szTo, 1);
     }
 }
 

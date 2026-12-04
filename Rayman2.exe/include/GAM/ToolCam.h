@@ -5,8 +5,8 @@
 
 typedef struct tdstViewportManagement_
 {
-	struct HIE_tdstSuperObject	*hCamera;
-	struct HIE_tdstSuperObject	*hTempCamera;
+	struct HIE_tdstSuperObject_	*hCamera;
+	struct HIE_tdstSuperObject_	*hTempCamera;
 	struct GLI_tdstCamera_		*p_stCamera;
 	ACP_tdxBool					bValid;
 }tdstViewportManagement;

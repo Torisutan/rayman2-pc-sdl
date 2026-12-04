@@ -7,11 +7,11 @@
   #ifndef USE_SDL there), with the same GAM_pc.h functions. The engine loop runs on the
   main thread, as on the original console targets: no engine thread, the five engine
   events are flags, and the window events are pumped where the engine thread waited for
-  them, before every frame (FUN_00401160). Requests the engine posted to the window
+  them, before every frame (GAM_PC_fn_vOneTrameWithPauseHandshake). Requests the engine posted to the window
   thread (display mode change, activation) become SDL user events, served there too.
 
   On Windows the window's HWND goes to the renderer driver, DirectInput and the sound
-  driver as before. With one thread there is no draw lock (GAM/GAM_pc_DrawLock.h): the
+  driver as before. With one thread there is no draw lock (GAM/GAM_PC_DrawLock.h): the
   draw semaphore is 0, as in the original engine's console build.
  =======================================================================================
  */
@@ -55,16 +55,16 @@ extern long          __cdecl GLD_bSetFullScreenModeForDevice(short hDev,
                                                              HWND  hWnd);
 extern long          __cdecl GLD_bSwapDeviceMode(short hDev, int bRebuildMode);
 extern long          __cdecl GLD_bSwapToWindowedMode(short hDev, int bRebuildMode);
-extern void          __cdecl FUN_0045edf0(void);
+extern void          __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeWidth(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeHeight(void);
-extern long          __cdecl GLI_pc_fn_bApplyDeferredMode(void);
+extern long          __cdecl GLI_PC_fn_bApplyDeferredMode(void);
 extern void          __cdecl IPT_fn_vResetInputEntry(void);      /* 0x0042E090 */
-extern void          __cdecl FUN_0042e150(void);                 /* 0x0042E150 */
+extern void          __cdecl IPT_PC_fn_vDesactivateAllEntryElements(void);                 /* 0x0042E150 */
 extern void          __cdecl fn_vOneTrame(void);                 /* 0x004049E0 */
-void FUN_00401050(void);
-unsigned long FUN_00401b20(void);
-void GAM_pc_fn_vChooseTheGoodDesInit(void);
+void GAM_PC_fn_vClearAndFlipDevice(void);
+unsigned long GAM_PC_fn_ulStopEngineAndReleaseDisplay(void);
+void GAM_PC_fn_vChooseTheGoodDesInit(void);
 
 #define C_szWndClass       "Rayman2"
 #define C_szWndTitle       "Rayman II"
@@ -74,7 +74,7 @@ void GAM_pc_fn_vChooseTheGoodDesInit(void);
 /* The window (*g_hWnd is its HWND on Windows, the SDL window itself elsewhere) */
 static SDL_Window *gs_p_stSDLWindow = NULL;
 
-/* SDL event type of the requests GAM_pc_fn_vPostWindowCmd posts (user.code = the command) */
+/* SDL event type of the requests GAM_PC_fn_vPostWindowCmd posts (user.code = the command) */
 static Uint32 gs_ulSDLWindowCmdEvent = 0;
 
 /* The engine events, as flags: EXEFRAMEEVT starts set, the others clear */
@@ -122,18 +122,18 @@ static void fn_vSetTitle(const char *szTitle)
   Description   : Fullscreen again on activation: the device back to its display mode
  ----------------------------------------------------------------------------------------
  */
-unsigned long __cdecl GAM_pc_fn_vHandleActivateEnterFullScreen(int iFlag)
+unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int iFlag)
 {
-    short hDevice = (short)FUN_00401340(0);
+    short hDevice = (short)fn_hGetGLDDevice(0);
 
     if ( (char)GLI_fn_cWindowedModeIsOptimized() )
     {
-        GAM_pc_fn_vSetDisplaySize(0x140, 200);
+        GAM_PC_fn_vSetDisplaySize(0x140, 200);
     }
 
     if ( GLD_bSetFullScreenModeForDevice(hDevice,
-                                         GAM_pc_fn_ulGetDisplayWidth(),
-                                         GAM_pc_fn_ulGetDisplayHeight(),
+                                         GAM_PC_fn_ulGetDisplayWidth(),
+                                         GAM_PC_fn_ulGetDisplayHeight(),
                                          0x10,
                                          (HWND)(*g_hWnd)) != 0 )
     {
@@ -148,14 +148,14 @@ unsigned long __cdecl GAM_pc_fn_vHandleActivateEnterFullScreen(int iFlag)
             switch ( (unsigned char)GAM_fn_ucGetEngineMode() )
             {
                 case 1: case 3: case 5:
-                    FUN_0045edf0();
+                    GLI_PC_fn_vShowProgressUiIfOverlay();
                     break;
             }
             return 1;
         }
     }
 
-    GAM_pc_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
+    GAM_PC_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
     return 0;
 }
 
@@ -164,15 +164,15 @@ unsigned long __cdecl GAM_pc_fn_vHandleActivateEnterFullScreen(int iFlag)
   Description   : Windowed on deactivation: the device to the windowed mode
  ----------------------------------------------------------------------------------------
  */
-unsigned long __cdecl GAM_pc_fn_vHandleActivateExitToWindowed(int iFlag)
+unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int iFlag)
 {
-    short hDevice = (short)FUN_00401340(0);
+    short hDevice = (short)fn_hGetGLDDevice(0);
 
-    GAM_pc_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
+    GAM_PC_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
 
     if ( GLD_bSetFullScreenModeForDevice(hDevice,
-                                         GAM_pc_fn_ulGetDisplayWidth(),
-                                         GAM_pc_fn_ulGetDisplayHeight(),
+                                         GAM_PC_fn_ulGetDisplayWidth(),
+                                         GAM_PC_fn_ulGetDisplayHeight(),
                                          0x10,
                                          (HWND)(*g_hWnd)) != 0 )
     {
@@ -184,7 +184,7 @@ unsigned long __cdecl GAM_pc_fn_vHandleActivateExitToWindowed(int iFlag)
             }
             if ( (unsigned char)GAM_fn_ucGetEngineMode() != E_EM_ModePlaying )
             {
-                FUN_0045edf0();
+                GLI_PC_fn_vShowProgressUiIfOverlay();
             }
             gs_ulPauseFlag = 1;
             return 1;
@@ -200,7 +200,7 @@ unsigned long __cdecl GAM_pc_fn_vHandleActivateExitToWindowed(int iFlag)
                   out
  ----------------------------------------------------------------------------------------
  */
-unsigned long GAM_pc_fn_vDispatchWmActivate(void)
+unsigned long GAM_PC_fn_vDispatchWmActivate(void)
 {
     if ( GLI_xIsGliInit() == 0 )
     {
@@ -209,7 +209,7 @@ unsigned long GAM_pc_fn_vDispatchWmActivate(void)
 
     if ( gs_ulPauseFlag != 0 )
     {
-        GAM_pc_fn_vHandleActivateEnterFullScreen(0);
+        GAM_PC_fn_vHandleActivateEnterFullScreen(0);
         GAM_g_stEngineStructure.eInputMode = 1;
         if ( gs_p_stSDLWindow != NULL )
         {
@@ -231,7 +231,7 @@ unsigned long GAM_pc_fn_vDispatchWmActivate(void)
         {
             SDL_RestoreWindow(gs_p_stSDLWindow);
         }
-        GAM_pc_fn_vHandleActivateExitToWindowed(0);
+        GAM_PC_fn_vHandleActivateExitToWindowed(0);
     }
     return 0;
 }
@@ -243,7 +243,7 @@ unsigned long GAM_pc_fn_vDispatchWmActivate(void)
                   init still running.
  ----------------------------------------------------------------------------------------
  */
-unsigned long __cdecl GAM_pc_fn_vEnterPauseOnDeactivate(int iReDispatch)
+unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int iReDispatch)
 {
     unsigned long ulNow;
     unsigned long ulPauseFlag;
@@ -263,14 +263,14 @@ unsigned long __cdecl GAM_pc_fn_vEnterPauseOnDeactivate(int iReDispatch)
         return 1;
     }
 
-    GAM_pc_fn_vResumeEngineThread();
+    GAM_PC_fn_vResumeEngineThread();
     ulPauseFlag = gs_ulPauseFlag;
     gs_ulPausePending    = 0;
     gs_ulPauseFlagMirror = ulPauseFlag;
 
     if ( iReDispatch != 0 && ulPauseFlag != 0 )
     {
-        GAM_pc_fn_vDispatchWmActivate();
+        GAM_PC_fn_vDispatchWmActivate();
     }
 
     GAM_g_stEngineStructure.eInputMode = 1;
@@ -284,7 +284,7 @@ unsigned long __cdecl GAM_pc_fn_vEnterPauseOnDeactivate(int iReDispatch)
   Description   : Focus back: device mode, title and sound restored, engine resumed
  ----------------------------------------------------------------------------------------
  */
-int GAM_pc_fn_vRestoreEngineOnActivate(void)
+int GAM_PC_fn_vRestoreEngineOnActivate(void)
 {
     if ( gs_ulPausePending == 0 && gs_p_stSDLWindow != NULL )
     {
@@ -292,12 +292,12 @@ int GAM_pc_fn_vRestoreEngineOnActivate(void)
         gs_ulPausePending = 1;
         if ( gs_ulPauseFlagMirror != 0 && gs_ulPauseFlag == 0 )
         {
-            GAM_pc_fn_vDispatchWmActivate();
+            GAM_PC_fn_vDispatchWmActivate();
         }
         GAM_g_stEngineStructure.eInputMode = 0;
         fn_vSetTitle(C_szWndClass);
         SND_fn_vRestoreDriverSound();
-        GAM_pc_fn_vEngineEventControl(3);
+        GAM_PC_fn_vEngineEventControl(3);
         gs_ulDebounce2s = fn_ulGetTime();
     }
     return 0;
@@ -309,7 +309,7 @@ int GAM_pc_fn_vRestoreEngineOnActivate(void)
                   Served between two frames, so the engine needs no pause around it.
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vResumeAfterFocusReturn(void)
+void GAM_PC_fn_vResumeAfterFocusReturn(void)
 {
     if ( GLI_xIsGliInit() == 0 || gs_ulPauseFlag == 0
          || gs_ulPausePending == 0 )
@@ -317,8 +317,8 @@ void GAM_pc_fn_vResumeAfterFocusReturn(void)
         return;
     }
 
-    GLI_pc_fn_bApplyDeferredMode();
-    GAM_pc_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
+    GLI_PC_fn_bApplyDeferredMode();
+    GAM_PC_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
 }
 
 /*
@@ -326,7 +326,7 @@ void GAM_pc_fn_vResumeAfterFocusReturn(void)
   Description   : Desktop depth (read by nothing, kept as on PC)
  ----------------------------------------------------------------------------------------
  */
-unsigned long GAM_pc_fn_vProbeDisplayBpp(void)
+unsigned long GAM_PC_fn_vProbeDisplayBpp(void)
 {
     const SDL_DisplayMode *p_stMode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
 
@@ -339,7 +339,7 @@ unsigned long GAM_pc_fn_vProbeDisplayBpp(void)
   Description   : The engine events: 1 exit, 2 pause at the next frame, 3 run, 4 one frame
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vEngineEventControl(unsigned short uwCmd)
+void GAM_PC_fn_vEngineEventControl(unsigned short uwCmd)
 {
     switch ( uwCmd )
     {
@@ -364,9 +364,9 @@ void GAM_pc_fn_vEngineEventControl(unsigned short uwCmd)
   Description   : Engine to pause at its next frame (no thread to resume)
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vResumeEngineThread(void)
+void GAM_PC_fn_vResumeEngineThread(void)
 {
-    GAM_pc_fn_vEngineEventControl(2);
+    GAM_PC_fn_vEngineEventControl(2);
 }
 
 /*
@@ -375,7 +375,7 @@ void GAM_pc_fn_vResumeEngineThread(void)
                   served before the next frame. 0x20 (quit) needs nothing: the loop ends.
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vPostWindowCmd(unsigned short uwCmd)
+void GAM_PC_fn_vPostWindowCmd(unsigned short uwCmd)
 {
     SDL_Event stEvent;
 
@@ -407,19 +407,19 @@ HANDLE fn_hGetDrawSemaphore(void)
   Description   : Desktop depth (no draw semaphore with one thread)
  ----------------------------------------------------------------------------------------
  */
-int GAM_pc_fn_bInitDisplayAndSync(void)
+int GAM_PC_fn_bInitDisplayAndSync(void)
 {
-    if ( GAM_pc_fn_vProbeDisplayBpp() == 0 )
+    if ( GAM_PC_fn_vProbeDisplayBpp() == 0 )
     {
         return 0;
     }
-    GAM_pc_fn_vCreateSyncObjects();
+    GAM_PC_fn_vCreateSyncObjects();
     return 1;
 }
 
-void GAM_pc_fn_vPostResumeAfterFocus(void)
+void GAM_PC_fn_vPostResumeAfterFocus(void)
 {
-    GAM_pc_fn_vPostWindowCmd(0x25);
+    GAM_PC_fn_vPostWindowCmd(0x25);
 }
 
 /*
@@ -428,7 +428,7 @@ void GAM_pc_fn_vPostResumeAfterFocus(void)
                   events are the flags above
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vCreateSyncObjects(void)
+void GAM_PC_fn_vCreateSyncObjects(void)
 {
 }
 
@@ -437,14 +437,14 @@ void GAM_pc_fn_vCreateSyncObjects(void)
   Description   : Engine side of the events: nothing to open; the loop has started
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vOpenEngineEvents(void)
+void GAM_PC_fn_vOpenEngineEvents(void)
 {
     GAM_g_ulQuitFlag = 1;
 }
 
 void FUN_00401080(void)
 {
-    GAM_pc_fn_vOpenEngineEvents();
+    GAM_PC_fn_vOpenEngineEvents();
 }
 
 /*
@@ -452,7 +452,7 @@ void FUN_00401080(void)
   Description   : Neither run nor exit asked: the engine has to pause
  ----------------------------------------------------------------------------------------
  */
-int __cdecl GAM_pc_fn_bAreBothEventsIdle(void)
+int __cdecl GAM_PC_fn_bAreBothEventsIdle(void)
 {
     return gs_bEventExeFrame == 0 && gs_bEventExit == 0
            && gs_bEventPulse == 0;
@@ -460,10 +460,10 @@ int __cdecl GAM_pc_fn_bAreBothEventsIdle(void)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : End of the engine loop: back to GAM_pc_fn_WinMain
+  Description   : End of the engine loop: back to GAM_PC_fn_WinMain
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vEngineThreadExit(void)
+void GAM_PC_fn_vEngineThreadExit(void)
 {
     gs_bEventIsDead = 1;
 }
@@ -473,7 +473,7 @@ void GAM_pc_fn_vEngineThreadExit(void)
   Description   : End of the game: exit asked, or the engine stops
  ----------------------------------------------------------------------------------------
  */
-int FUN_00401100(void)
+int GAM_PC_fn_bExitEventOrEndOfGame(void)
 {
     if ( gs_bEventExit )
     {
@@ -487,7 +487,7 @@ int FUN_00401100(void)
   Description   : End of the level loop: exit asked (the engine stops), or deinit
  ----------------------------------------------------------------------------------------
  */
-int FUN_00401130(void)
+int GAM_PC_fn_bExitEventOrEndOfOneStep(void)
 {
     if ( gs_bEventExit )
     {
@@ -502,11 +502,11 @@ int FUN_00401130(void)
   Description   : Quit: sound released, the engine leaves its loops
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vSignalEngineAndPostQuit(void)
+void GAM_PC_fn_vSignalEngineAndPostQuit(void)
 {
     gs_ulPausePending = 0;
     SND_fn_vReleaseDriverSound();
-    GAM_pc_fn_vEngineEventControl(1);
+    GAM_PC_fn_vEngineEventControl(1);
 }
 
 /*
@@ -523,11 +523,11 @@ static void fn_vDispatchEvent(const SDL_Event *p_stEvent)
             case 0x22:
                 if ( gs_ulPauseFlag == 0 && gs_ulPausePending != 0 )
                 {
-                    GAM_pc_fn_vDispatchWmActivate();
+                    GAM_PC_fn_vDispatchWmActivate();
                 }
                 break;
             case 0x25:
-                GAM_pc_fn_vResumeAfterFocusReturn();
+                GAM_PC_fn_vResumeAfterFocusReturn();
                 break;
         }
         return;
@@ -538,17 +538,17 @@ static void fn_vDispatchEvent(const SDL_Event *p_stEvent)
         /* WM_CLOSE, SC_CLOSE -> WM_DESTROY */
         case SDL_EVENT_QUIT:
             SDL_ShowCursor();
-            GAM_pc_fn_vSignalEngineAndPostQuit();
+            GAM_PC_fn_vSignalEngineAndPostQuit();
             break;
 
         /* WM_ACTIVATEAPP */
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
-            GAM_pc_fn_vRestoreEngineOnActivate();
+            GAM_PC_fn_vRestoreEngineOnActivate();
             break;
         case SDL_EVENT_WINDOW_FOCUS_LOST:
         /* SC_MINIMIZE */
         case SDL_EVENT_WINDOW_MINIMIZED:
-            GAM_pc_fn_vEnterPauseOnDeactivate(1);
+            GAM_PC_fn_vEnterPauseOnDeactivate(1);
             break;
 
         /* WM_SYSKEYDOWN VK_RETURN: Alt+Enter does not reach the game */
@@ -557,7 +557,7 @@ static void fn_vDispatchEvent(const SDL_Event *p_stEvent)
                  && (p_stEvent->key.mod & SDL_KMOD_ALT) )
             {
                 IPT_fn_vResetInputEntry();
-                FUN_0042e150();
+                IPT_PC_fn_vDesactivateAllEntryElements();
             }
             break;
     }
@@ -583,11 +583,11 @@ static void fn_vPumpEvents(void)
   Description   : Paused: window events only, until the engine may run or has to exit
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GAM_pc_fn_vWaitForEitherEngineEvent(void)
+void __cdecl GAM_PC_fn_vWaitForEitherEngineEvent(void)
 {
     SDL_Event stEvent;
 
-    while ( GAM_pc_fn_bAreBothEventsIdle() )
+    while ( GAM_PC_fn_bAreBothEventsIdle() )
     {
         if ( SDL_WaitEvent(&stEvent) )
         {
@@ -602,19 +602,19 @@ void __cdecl GAM_pc_fn_vWaitForEitherEngineEvent(void)
   Description   : One frame: window events, the pause when asked, then fn_vOneTrame
  ----------------------------------------------------------------------------------------
  */
-void FUN_00401160(void)
+void GAM_PC_fn_vOneTrameWithPauseHandshake(void)
 {
-    GAM_g_stEngineStructure.hGLDDevice   = FUN_00401340(0);
-    GAM_g_stEngineStructure.hGLDViewport = FUN_00401350(0);
+    GAM_g_stEngineStructure.hGLDDevice   = fn_hGetGLDDevice(0);
+    GAM_g_stEngineStructure.hGLDViewport = fn_hGetGLDViewport(0);
     GAM_g_stEngineStructure.hDrawSem     = fn_hGetDrawSemaphore();
 
     fn_vPumpEvents();
 
-    if ( GAM_pc_fn_bAreBothEventsIdle() != 0 )
+    if ( GAM_PC_fn_bAreBothEventsIdle() != 0 )
     {
         gs_bEventIsPaused = 1;
         fn_vSetEngineInPaused();
-        GAM_pc_fn_vWaitForEitherEngineEvent();
+        GAM_PC_fn_vWaitForEitherEngineEvent();
         fn_vResetEngineFromPaused();
         gs_bEventIsPaused = 0;
     }
@@ -633,7 +633,7 @@ void FUN_00401160(void)
   Description   : Level init, with the 30 s focus debounce while it runs
  ----------------------------------------------------------------------------------------
  */
-void GAM_pc_fn_vChooseTheGoodInit(void)
+void GAM_PC_fn_vChooseTheGoodInit(void)
 {
     gs_ulPendingCompan = 1;
 
@@ -672,7 +672,7 @@ static SDL_WindowFlags fn_ulDriverWindowFlags(void)
         return 0;
     }
     p_fn_lGetDllInfo = (long (__cdecl *)(char const *, void *))
-                       GLI_pc_M_pfnGetDriverProc(GLI_g_hDll, "GLI_DRV_lGetDllInfo");
+                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll, "GLI_DRV_lGetDllInfo");
     szWindow[0] = 0;
     if ( p_fn_lGetDllInfo != NULL && p_fn_lGetDllInfo("Window", szWindow) && strcmp(szWindow, "OpenGL") == 0 )
     {
@@ -738,13 +738,13 @@ static void fn_vSetDefaultRenderer(const char *szIniPath)
     if ( GAM_M_iAccess("DLL\\GliGL3vf.dll", 0) != 0 )
         return;
 #endif /* WIN32 */
-    FIL_pc_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szValue, sizeof(szValue), szIniPath);
+    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szValue, sizeof(szValue), szIniPath);
     if ( _stricmp(szValue, "GliGL3") == 0 )
         return;
-    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_DllFile", "GliGL3", szIniPath);
-    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Dll", "OpenGL3", szIniPath);
-    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Driver", "display", szIniPath);
-    FIL_pc_M_bWriteProfileString("Rayman2", "GLI_Device", "OpenGL 3.3", szIniPath);
+    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_DllFile", "GliGL3", szIniPath);
+    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Dll", "OpenGL3", szIniPath);
+    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Driver", "display", szIniPath);
+    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Device", "OpenGL 3.3", szIniPath);
 }
 
 /*
@@ -753,7 +753,7 @@ static void fn_vSetDefaultRenderer(const char *szIniPath)
                   then the engine loop on this thread
  ----------------------------------------------------------------------------------------
  */
-int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
+int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
                                 HINSTANCE hPrevInstance,
                                 char     *p_szCmdLine,
                                 int       iShowCmd)
@@ -811,7 +811,7 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
     }
     gs_ulSDLWindowCmdEvent = SDL_RegisterEvents(1);
 
-    if ( GAM_pc_fn_bInitDisplayAndSync() == 0 )
+    if ( GAM_PC_fn_bInitDisplayAndSync() == 0 )
     {
         SDL_Quit();
         return -1;
@@ -830,15 +830,15 @@ int __stdcall GAM_pc_fn_WinMain(HINSTANCE hInstance,
 
     if ( GAM_fn_bCreateMainWindow(hInstance, iShowCmd) != 0 )
     {
-        FUN_00401050();
+        GAM_PC_fn_vClearAndFlipDevice();
 
         /* the screensaver stays off while SDL video is up */
         SDL_HideCursor();
         fn_uiEngineMainLoop();
         SDL_ShowCursor();
 
-        FUN_00401b20();
-        GAM_pc_fn_vFreeMmgTableAndHelperDll();
+        GAM_PC_fn_ulStopEngineAndReleaseDisplay();
+        GAM_PC_fn_vFreeMmgTableAndHelperDll();
         iResult = 0;
     }
 

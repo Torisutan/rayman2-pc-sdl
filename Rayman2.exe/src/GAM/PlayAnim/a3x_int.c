@@ -1,38 +1,26 @@
 #include "MTH/MTH_flt.h"
 #include "GAM/PlayAnim/Interpol/a3x_glob.h"
-
-typedef float SEB_xReal;
-typedef SEB_xReal tdxMatrix33[3][3];
-typedef SEB_xReal tdxQuater4[4];
-typedef signed short tdxSShortQuater4[4];
-
-enum { eQX, eQY, eQZ, eQW };
-
-#define xExpandValue ((SEB_xReal) 3.0518509475997192e-05)
+#define	A3X_INT_C
+#include "GAM/PlayAnim/Interpol/a3x_int.h"
 
 #include <math.h>
 
-short GAM_pc_a_wSinTable[8192];   /* 0x004FB660 */
+short GAM_PC_a_wSinTable[8192];   /* 0x004FB660 */
 
 /* 0x0049C3B8 */
-static const unsigned long GAM_pc_C_xTwoPiBits  = 0x40C90FDBu;
-static const unsigned long GAM_pc_C_xInvStepBits = 0x39000000u;
-#define GAM_pc_C_xTwoPi    (*(const float *)&GAM_pc_C_xTwoPiBits)
-#define GAM_pc_C_xInvStep  (*(const float *)&GAM_pc_C_xInvStepBits)
+static const unsigned long GAM_PC_C_xTwoPiBits  = 0x40C90FDBu;
+static const unsigned long GAM_PC_C_xInvStepBits = 0x39000000u;
+#define GAM_PC_C_xTwoPi    (*(const float *)&GAM_PC_C_xTwoPiBits)
+#define GAM_PC_C_xInvStep  (*(const float *)&GAM_PC_C_xInvStepBits)
 
-static const volatile double GAM_pc_C_xNegHalf = -0.5;
+static const volatile double GAM_PC_C_xNegHalf = -0.5;
 
 #include "MTH/MTH3D.h"
 
-static float MTH_pc_afMatrixTmp[9];   /* 0x004A70B0 */
-
-/* 0x00418D20 */
-typedef float tdxMatrix33[3][3];
+static float MTH_PC_afMatrixTmp[9];   /* 0x004A70B0 */
 
 /* 0x004190E0 */
 extern void fn_v_CopyQuat(unsigned long *p_ulDst, const unsigned long *p_ulSrc);
-
-static float GAM_pc_a4_xQuatTmp[4];   /* 0x004A70E0 */
 
 /* 0x00418AB0 */
 void __cdecl fn_v_InitSinTab(void)
@@ -41,19 +29,19 @@ void __cdecl fn_v_InitSinTab(void)
     short *pwCur;
 
     lIndex = 0;
-    pwCur  = GAM_pc_a_wSinTable;
+    pwCur  = GAM_PC_a_wSinTable;
     do {
-        *pwCur = (short)(long)(sin((double)((float)lIndex * GAM_pc_C_xTwoPi) * GAM_pc_C_xInvStep) * 32767.0 - GAM_pc_C_xNegHalf);
+        *pwCur = (short)(long)(sin((double)((float)lIndex * GAM_PC_C_xTwoPi) * GAM_PC_C_xInvStep) * 32767.0 - GAM_PC_C_xNegHalf);
         pwCur++;
         lIndex++;
-    } while ((long)pwCur < (long)&GAM_pc_a_wSinTable[4096]);
+    } while ((long)pwCur < (long)&GAM_PC_a_wSinTable[4096]);
     lIndex = 4096;
-    pwCur  = &GAM_pc_a_wSinTable[4096];
+    pwCur  = &GAM_PC_a_wSinTable[4096];
     do {
-        *pwCur = (short)(long)(sin((double)((float)lIndex * GAM_pc_C_xTwoPi) * GAM_pc_C_xInvStep) * 32767.0 - 0.5);
+        *pwCur = (short)(long)(sin((double)((float)lIndex * GAM_PC_C_xTwoPi) * GAM_PC_C_xInvStep) * 32767.0 - 0.5);
         pwCur++;
         lIndex++;
-    } while ((long)pwCur < (long)&GAM_pc_a_wSinTable[8192]);
+    } while ((long)pwCur < (long)&GAM_PC_a_wSinTable[8192]);
 }
 
 void __cdecl fn_v_ExpandQuat(tdxQuater4 _a4_xQuatD, tdxSShortQuater4 _a4_xQuatS)
@@ -89,41 +77,45 @@ void fn_v_MatrixByVector(float *p_fDst, const float *p_fMat, const float *p_fVec
 }
 
 /* 0x00418C40 */
-void fn_v_DiaByMatrix(float *p_fDst, const float *p_fVect, const float *p_fMat)
+void fn_v_DiaByMatrix(tdxMatrix33 _a3a3_xMtxD, tdxVector3 _a3_xVecS, tdxMatrix33 _a3a3_xMtxS)
 {
-    float fVar1;
+    register SEB_xReal r_xTmp;
 
-    fVar1 = p_fVect[0];
-    p_fDst[0] = fVar1 * p_fMat[0];
-    p_fDst[3] = p_fMat[3] * fVar1;
-    p_fDst[6] = p_fMat[6] * fVar1;
-    fVar1 = p_fVect[1];
-    p_fDst[1] = p_fMat[1] * fVar1;
-    p_fDst[4] = p_fMat[4] * fVar1;
-    p_fDst[7] = p_fMat[7] * fVar1;
-    fVar1 = p_fVect[2];
-    p_fDst[2] = p_fMat[2] * fVar1;
-    p_fDst[5] = p_fMat[5] * fVar1;
-    p_fDst[8] = p_fMat[8] * fVar1;
+    r_xTmp = _a3_xVecS[0];
+    _a3a3_xMtxD[0][0] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[0][0]);
+    _a3a3_xMtxD[1][0] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[1][0]);
+    _a3a3_xMtxD[2][0] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[2][0]);
+
+    r_xTmp = _a3_xVecS[1];
+    _a3a3_xMtxD[0][1] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[0][1]);
+    _a3a3_xMtxD[1][1] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[1][1]);
+    _a3a3_xMtxD[2][1] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[2][1]);
+
+    r_xTmp = _a3_xVecS[2];
+    _a3a3_xMtxD[0][2] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[0][2]);
+    _a3a3_xMtxD[1][2] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[1][2]);
+    _a3a3_xMtxD[2][2] = MTH_M_xMul(r_xTmp, _a3a3_xMtxS[2][2]);
 }
 
 /* 0x00418CB0 */
-void fn_v_MatrixByDia(float *p_fDst, const float *p_fMat, const float *p_fVect)
+void fn_v_MatrixByDia(tdxMatrix33 _a3a3_xMtxD, tdxMatrix33 _a3a3_xMtxS, tdxVector3 _a3_xVecS)
 {
-    float fVar1;
+    register SEB_xReal r_xTmp;
 
-    fVar1 = p_fVect[0];
-    p_fDst[0] = fVar1 * p_fMat[0];
-    p_fDst[1] = p_fMat[1] * fVar1;
-    p_fDst[2] = p_fMat[2] * fVar1;
-    fVar1 = p_fVect[1];
-    p_fDst[3] = p_fMat[3] * fVar1;
-    p_fDst[4] = p_fMat[4] * fVar1;
-    p_fDst[5] = p_fMat[5] * fVar1;
-    fVar1 = p_fVect[2];
-    p_fDst[6] = p_fMat[6] * fVar1;
-    p_fDst[7] = p_fMat[7] * fVar1;
-    p_fDst[8] = p_fMat[8] * fVar1;
+    r_xTmp = _a3_xVecS[0];
+    _a3a3_xMtxD[0][0] = MTH_M_xMul(_a3a3_xMtxS[0][0], r_xTmp);
+    _a3a3_xMtxD[0][1] = MTH_M_xMul(_a3a3_xMtxS[0][1], r_xTmp);
+    _a3a3_xMtxD[0][2] = MTH_M_xMul(_a3a3_xMtxS[0][2], r_xTmp);
+
+    r_xTmp = _a3_xVecS[1];
+    _a3a3_xMtxD[1][0] = MTH_M_xMul(_a3a3_xMtxS[1][0], r_xTmp);
+    _a3a3_xMtxD[1][1] = MTH_M_xMul(_a3a3_xMtxS[1][1], r_xTmp);
+    _a3a3_xMtxD[1][2] = MTH_M_xMul(_a3a3_xMtxS[1][2], r_xTmp);
+
+    r_xTmp = _a3_xVecS[2];
+    _a3a3_xMtxD[2][0] = MTH_M_xMul(_a3a3_xMtxS[2][0], r_xTmp);
+    _a3a3_xMtxD[2][1] = MTH_M_xMul(_a3a3_xMtxS[2][1], r_xTmp);
+    _a3a3_xMtxD[2][2] = MTH_M_xMul(_a3a3_xMtxS[2][2], r_xTmp);
 }
 void	fn_v_MultMatrix(	tdxMatrix33	_a3a3_xMtxR,
 							tdxMatrix33	_a3a3_xMtx1,
@@ -166,18 +158,18 @@ void fn_v_RotDiaInvRot(float *p_fDst, const float *p_fMat, const float *p_fVect)
     float fVar2;
     float fVar3;
 
-    fn_v_DiaByMatrix(MTH_pc_afMatrixTmp, p_fVect, p_fMat);
-    p_fDst[0] = p_fMat[2] * MTH_pc_afMatrixTmp[2] + (MTH_pc_afMatrixTmp[0] * p_fMat[0] + p_fMat[1] * MTH_pc_afMatrixTmp[1]);
-    p_fDst[1] = MTH_pc_afMatrixTmp[2] * p_fMat[5] + (MTH_pc_afMatrixTmp[1] * p_fMat[4] + MTH_pc_afMatrixTmp[0] * p_fMat[3]);
-    fVar3 = MTH_pc_afMatrixTmp[1] * p_fMat[7];
-    fVar1 = MTH_pc_afMatrixTmp[0] * p_fMat[6];
-    fVar2 = MTH_pc_afMatrixTmp[2] * p_fMat[8];
+    fn_v_DiaByMatrix(MTH_PC_afMatrixTmp, p_fVect, p_fMat);
+    p_fDst[0] = p_fMat[2] * MTH_PC_afMatrixTmp[2] + (MTH_PC_afMatrixTmp[0] * p_fMat[0] + p_fMat[1] * MTH_PC_afMatrixTmp[1]);
+    p_fDst[1] = MTH_PC_afMatrixTmp[2] * p_fMat[5] + (MTH_PC_afMatrixTmp[1] * p_fMat[4] + MTH_PC_afMatrixTmp[0] * p_fMat[3]);
+    fVar3 = MTH_PC_afMatrixTmp[1] * p_fMat[7];
+    fVar1 = MTH_PC_afMatrixTmp[0] * p_fMat[6];
+    fVar2 = MTH_PC_afMatrixTmp[2] * p_fMat[8];
     p_fDst[3] = p_fDst[1];
     p_fDst[2] = fVar2 + fVar1 + fVar3;
-    p_fDst[4] = MTH_pc_afMatrixTmp[5] * p_fMat[5] + (MTH_pc_afMatrixTmp[3] * p_fMat[3] + MTH_pc_afMatrixTmp[4] * p_fMat[4]);
-    fVar3 = MTH_pc_afMatrixTmp[4] * p_fMat[7];
-    fVar1 = MTH_pc_afMatrixTmp[3] * p_fMat[6];
-    fVar2 = MTH_pc_afMatrixTmp[5] * p_fMat[8];
+    p_fDst[4] = MTH_PC_afMatrixTmp[5] * p_fMat[5] + (MTH_PC_afMatrixTmp[3] * p_fMat[3] + MTH_PC_afMatrixTmp[4] * p_fMat[4]);
+    fVar3 = MTH_PC_afMatrixTmp[4] * p_fMat[7];
+    fVar1 = MTH_PC_afMatrixTmp[3] * p_fMat[6];
+    fVar2 = MTH_PC_afMatrixTmp[5] * p_fMat[8];
     p_fDst[6] = p_fDst[2];
     p_fDst[5] = fVar2 + fVar1 + fVar3;
     p_fDst[7] = p_fDst[5];
@@ -232,50 +224,50 @@ void fn_v_InterpolVect(float *p_fDst, const float *p_fA, const float *p_fB, floa
 void	fn_v_InterpolQuatWithOmega(	float *_a4_xQuatD,
 									float *_a4_xQuatS1,
 									const unsigned long *_a4_xQuatS2,
-									float _xT,
+									register SEB_xReal _xT,
 									register signed short _swOmega )
-{	float	xSinOmega;
-	float	xCoef1;
-	float	xCoef2;
-	short	swCosOmega, swTbyOmega;
+{	register SEB_xReal		xSinOmega;
+	register SEB_xReal		xCoef1, xCoef2;
+	register signed short	swCosOmega, swTbyOmega;
+	static tdxQuater4		a4_xQuatTmp;
 
-	fn_v_CopyQuat( (unsigned long *) GAM_pc_a4_xQuatTmp, _a4_xQuatS2 );
+	fn_v_CopyQuat( (unsigned long *) a4_xQuatTmp, _a4_xQuatS2 );
 
-	swCosOmega = GAM_pc_a_wSinTable[ (_swOmega + lNbSinDiv4) & lMaskNbSin ];
+	swCosOmega=	GAM_PC_a_wSinTable[ (_swOmega + lNbSinDiv4) & lMaskNbSin ];
 
 	if	( swCosOmega < 0 )
-	{	swCosOmega = -swCosOmega;
-		_swOmega = (lNbSinDiv2 - _swOmega);
-		GAM_pc_a4_xQuatTmp[0] = -GAM_pc_a4_xQuatTmp[0];
-		GAM_pc_a4_xQuatTmp[1] = -GAM_pc_a4_xQuatTmp[1];
-		GAM_pc_a4_xQuatTmp[2] = -GAM_pc_a4_xQuatTmp[2];
-		GAM_pc_a4_xQuatTmp[3] = -GAM_pc_a4_xQuatTmp[3];
+	{	swCosOmega=	-swCosOmega;
+		_swOmega=	(lNbSinDiv2 - _swOmega);
+		a4_xQuatTmp[0]=	-a4_xQuatTmp[0];
+		a4_xQuatTmp[1]=	-a4_xQuatTmp[1];
+		a4_xQuatTmp[2]=	-a4_xQuatTmp[2];
+		a4_xQuatTmp[3]=	-a4_xQuatTmp[3];
 	}
 
-	if	( -0x7ffe < swCosOmega )
-	{	swCosOmega = GAM_pc_a_wSinTable[ _swOmega ];
+	if	( swCosOmega > -lOneSubEps )
+	{	swCosOmega=	GAM_PC_a_wSinTable[ _swOmega & lMaskNbSin ];
 		if	( swCosOmega != 0 )
-		{	xSinOmega = xOne / swCosOmega;
-			swTbyOmega = (signed short) (_xT * _swOmega);
-			xCoef1 = GAM_pc_a_wSinTable[ _swOmega - swTbyOmega ] * xSinOmega;
-			xCoef2 = GAM_pc_a_wSinTable[ swTbyOmega ] * xSinOmega;
+		{	xSinOmega=	xOne / swCosOmega;
+			swTbyOmega=	(signed short) (_xT * _swOmega);
+			xCoef1=		GAM_PC_a_wSinTable[ (_swOmega - swTbyOmega) & lMaskNbSin ] * xSinOmega;
+			xCoef2=		GAM_PC_a_wSinTable[ swTbyOmega & lMaskNbSin ] * xSinOmega;
 		}
 		else
-		{	xCoef1 = xOne - _xT;
-			xCoef2 = _xT;
+		{	xCoef1=		xOne - _xT;
+			xCoef2=		_xT;
 		}
-		_a4_xQuatD[eQX] = xCoef1 * _a4_xQuatS1[eQX] + xCoef2 * GAM_pc_a4_xQuatTmp[eQX];
-		_a4_xQuatD[eQY] = xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * GAM_pc_a4_xQuatTmp[eQY];
-		_a4_xQuatD[eQZ] = xCoef1 * _a4_xQuatS1[eQZ] + xCoef2 * GAM_pc_a4_xQuatTmp[eQZ];
-		_a4_xQuatD[eQW] = xCoef1 * _a4_xQuatS1[eQW] + xCoef2 * GAM_pc_a4_xQuatTmp[eQW];
+		_a4_xQuatD[eQX]= xCoef1 * _a4_xQuatS1[eQX] + xCoef2 * a4_xQuatTmp[eQX];
+		_a4_xQuatD[eQY]= xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * a4_xQuatTmp[eQY];
+		_a4_xQuatD[eQZ]= xCoef1 * _a4_xQuatS1[eQZ] + xCoef2 * a4_xQuatTmp[eQZ];
+		_a4_xQuatD[eQW]= xCoef1 * _a4_xQuatS1[eQW] + xCoef2 * a4_xQuatTmp[eQW];
 	}
 	else
-	{	swTbyOmega = (signed short) (_xT * lNbSinDiv4);
-		xCoef1 = GAM_pc_a_wSinTable[ (lNbSinDiv4 - swTbyOmega) & lMaskNbSin ];
-		xCoef2 = GAM_pc_a_wSinTable[ swTbyOmega & lMaskNbSin ];
-		_a4_xQuatD[eQX] = xCoef1 * _a4_xQuatS1[eQX] - xCoef2 * GAM_pc_a4_xQuatTmp[eQY];
-		_a4_xQuatD[eQY] = xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * GAM_pc_a4_xQuatTmp[eQX];
-		_a4_xQuatD[eQZ] = xCoef1 * _a4_xQuatS1[eQZ] - xCoef2 * GAM_pc_a4_xQuatTmp[eQW];
-		_a4_xQuatD[eQW] = GAM_pc_a4_xQuatTmp[eQZ];
+	{	swTbyOmega=	(signed short) (_xT * lNbSinDiv4);
+		xCoef1=		GAM_PC_a_wSinTable[ (lNbSinDiv4 - swTbyOmega) & lMaskNbSin ];
+		xCoef2=		GAM_PC_a_wSinTable[ swTbyOmega & lMaskNbSin ];
+		_a4_xQuatD[eQX]= xCoef1 * _a4_xQuatS1[eQX] - xCoef2 * a4_xQuatTmp[eQY];
+		_a4_xQuatD[eQY]= xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * a4_xQuatTmp[eQX];
+		_a4_xQuatD[eQZ]= xCoef1 * _a4_xQuatS1[eQZ] - xCoef2 * a4_xQuatTmp[eQW];
+		_a4_xQuatD[eQW]= a4_xQuatTmp[eQZ];
 	}
 }

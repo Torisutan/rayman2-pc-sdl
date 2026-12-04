@@ -5,7 +5,7 @@
 #define C_ucSizeOfMaximalList 30
 #define C_ucEndOfList 255
 
-#define C_TypeOfPersoInList		struct HIE_tdstSuperObject *
+#define C_TypeOfPersoInList		struct HIE_tdstSuperObject_ *
 #define C_SizeOfPersoInList		(sizeof (C_TypeOfPersoInList))
 
 #define C_TypeOfList1			struct tdstList1_
@@ -26,13 +26,13 @@
 typedef struct tdstList1_ {
 	unsigned char ucNbElt;
 	unsigned char ucMaxSize;
-	struct HIE_tdstSuperObject *d_TabElt[1];
+	struct HIE_tdstSuperObject_ *d_TabElt[1];
 } tdstList1;
 
 typedef struct tdstList_ {
 	unsigned char ucNbElt;
 	unsigned char ucMaxSize;
-	struct HIE_tdstSuperObject *d_TabElt[C_ucSizeOfMaximalList];
+	struct HIE_tdstSuperObject_ *d_TabElt[C_ucSizeOfMaximalList];
 } tdstList;
 
 void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);   /* 0x004838F0 */

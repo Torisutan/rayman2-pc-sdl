@@ -3,17 +3,17 @@
 
 #include <math.h>
 
-static float               GLI_pc_xCosPhaseCoef;
-static const unsigned long GLI_pc_ulCosPhaseTimeScaleBits = 0x3C51B717u;
-#define GLI_M_xCosPhaseCoef       GLI_pc_xCosPhaseCoef
-#define GLI_M_xCosPhaseTimeScale  (*(const float *)&GLI_pc_ulCosPhaseTimeScaleBits)
+static float               GLI_PC_xCosPhaseCoef;
+static const unsigned long GLI_PC_ulCosPhaseTimeScaleBits = 0x3C51B717u;
+#define GLI_M_xCosPhaseCoef       GLI_PC_xCosPhaseCoef
+#define GLI_M_xCosPhaseTimeScale  (*(const float *)&GLI_PC_ulCosPhaseTimeScaleBits)
 
 float               GLI_RD_g_xMagic7244_storage;   /* 0x004A7244 */
 static unsigned char GLI_RD_g_bCosTableInit_storage = 1;   /* 0x004A06FC */
 static long          GLI_RD_g_l06ec_storage;              /* 0x004A06EC */
 static long          GLI_RD_g_l06f0_storage;              /* 0x004A06F0 */
 static long          GLI_RD_g_l06f4_storage;              /* 0x004A06F4 */
-long                GLI_RD_g_l06f8_storage;        /* 0x004A06F8 */
+MTH_tdxReal         GLI_RD_g_l06f8_storage;        /* 0x004A06F8 */
 #define GLI_RD_g_xMagic7244     GLI_RD_g_xMagic7244_storage
 #define GLI_RD_g_bCosTableInit  GLI_RD_g_bCosTableInit_storage
 #define GLI_RD_g_l06ec          GLI_RD_g_l06ec_storage
@@ -26,8 +26,8 @@ extern long xSinusEffectDepthStart;     /* 0x0050401C */
 static long GLI_RD_g_l405c;   /* 0x0050405C */
 static long GLI_RD_g_l4084;   /* 0x00504084 */
 
-extern unsigned long GLI_pc_g_a3_xMirrorPlaneNormal[3];
-extern unsigned long GLI_pc_g_xMirrorPlaneDistance;
+extern unsigned long GLI_PC_g_a3_xMirrorPlaneNormal[3];
+extern unsigned long GLI_PC_g_xMirrorPlaneDistance;
 
 void __cdecl GLI_vInitWaterplaneModule(void)
 {
@@ -48,17 +48,17 @@ void __cdecl GLI_vInitWaterplaneModule(void)
     GLI_M_WaterDepthColorFlags = 0;     /* 0x504080 */
     GLI_RD_g_l405c = 0;
     GLI_RD_g_l4084 = 0x20;
-    GLI_M_pWaterDepthColorCoef[0] = 0xbf19999a;   /* 0x504070 */
-    GLI_M_pWaterDepthColorCoef[1] = 0xbe99999a;   /* 0x504074 */
-    GLI_M_pWaterDepthColorCoef[2] = 0xbecccccd;   /* 0x504078 */
+    GLI_M_pWaterDepthColorCoef[0] = -0.6f;   /* 0x504070 */
+    GLI_M_pWaterDepthColorCoef[1] = -0.3f;   /* 0x504074 */
+    GLI_M_pWaterDepthColorCoef[2] = -0.4f;   /* 0x504078 */
     GLI_RD_g_l06ec = 0x3f333333;
     GLI_RD_g_l06f0 = 0x3fb33333;
     GLI_RD_g_l06f4 = 0xc0a00000;
-    GLI_RD_g_l06f8 = 0x40e00000;
-    GLI_pc_g_a3_xMirrorPlaneNormal[0] = 0;
-    GLI_pc_g_a3_xMirrorPlaneNormal[2] = 0;
-    GLI_pc_g_a3_xMirrorPlaneNormal[1] = 0x3f800000;
-    GLI_pc_g_xMirrorPlaneDistance     = 0;
+    GLI_RD_g_l06f8 = 7.0f;
+    GLI_PC_g_a3_xMirrorPlaneNormal[0] = 0;
+    GLI_PC_g_a3_xMirrorPlaneNormal[2] = 0;
+    GLI_PC_g_a3_xMirrorPlaneNormal[1] = 0x3f800000;
+    GLI_PC_g_xMirrorPlaneDistance     = 0;
     GLI_M_stSinEffectAmp.xX = 1.0f;                   /* 0x5040D0 */
     *(long *)&GLI_M_stSinEffectAmp.xY = 0;            /* 0x5040D4 */
     *(long *)&GLI_M_stSinEffectAmp.xZ = 0;            /* 0x5040D8 */
@@ -69,20 +69,20 @@ void __cdecl GLI_vInitWaterplaneModule(void)
     GLI_M_a3_lSinEffectBase[1] = 0;    /* 0x5042F4 */
     GLI_M_a3_lSinEffectBase[2] = 0;    /* 0x5042F8 */
     GLI_RD_g_l401c = 0x41200000;
-    GLI_pc_g_cSinusEffectState = 0;
+    GLI_PC_g_cSinusEffectState = 0;
     g_cSinusEffectFlag = 0;   /* 0x00504088 */
 }
 
 /* 0x00423c00 */
 void __cdecl GLI_fn_SinusEffect_vSetState(unsigned char v)
 {
-    GLI_pc_g_cSinusEffectState = v;
+    GLI_PC_g_cSinusEffectState = v;
 }
 
 /* 0x00423c10 */
 unsigned char __cdecl GLI_fn_SinusEffect_vGetState(void)
 {
-    return GLI_pc_g_cSinusEffectState;
+    return GLI_PC_g_cSinusEffectState;
 }
 
 /* 0x00423C20 */
@@ -131,25 +131,25 @@ void __cdecl GLI_vUpdateEffectData(unsigned long ulDeltaTime)
 }
 
 /* 0x00423E60 */
-void __cdecl GLI_vSetSinusEffectOnRLIAmp(long xRed, long xGreen, long xBlue)
+void __cdecl GLI_vSetSinusEffectOnRLIAmp(MTH_tdxReal xRed, MTH_tdxReal xGreen, MTH_tdxReal xBlue)
 {
-    GLI_M_a3_lSinRLIAmp[0] = xRed;
-    GLI_M_a3_lSinRLIAmp[1] = xGreen;
-    GLI_M_a3_lSinRLIAmp[2] = xBlue;
+    a3_lSinRLIAmp[0] = xRed;
+    a3_lSinRLIAmp[1] = xGreen;
+    a3_lSinRLIAmp[2] = xBlue;
 }
 
 /* 0x00423E80 */
-void __cdecl GLI_vSetSinusEffectOnRLIBase(long xRed, long xGreen, long xBlue)
+void __cdecl GLI_vSetSinusEffectOnRLIBase(MTH_tdxReal xRed, MTH_tdxReal xGreen, MTH_tdxReal xBlue)
 {
-    GLI_M_a3_lSinRLIBase[0] = xRed;
-    GLI_M_a3_lSinRLIBase[1] = xGreen;
-    GLI_M_a3_lSinRLIBase[2] = xBlue;
+    a3_lSinRLIBase[0] = xRed;
+    a3_lSinRLIBase[1] = xGreen;
+    a3_lSinRLIBase[2] = xBlue;
 }
 
 /* 0x00423EA0 */
-void __cdecl GLI_vSetSinEffetBase(long xBase)
+void __cdecl GLI_vSetSinEffetBase(MTH_tdxReal xBase)
 {
-    GLI_M_lSinEffectBase = xBase;
+    GLI_fSinEffectBase = xBase;
 }
 extern long                a3_lSinEffectFreqSaved[3];
 extern long                a3_xSinEffectBaseSaved[3];
@@ -172,7 +172,7 @@ void __cdecl GLI_vSaveSinusContext(void)
     stSinEffectAmpSaved = GLI_M_stSinEffectAmp;
     stSinEffectVectorSaved = stSinEffectVector;
     xSinusEffectDepthStartSaved = xSinusEffectDepthStart;
-    g_cSinusEffectStateSaved = (char)GLI_pc_g_cSinusEffectState;
+    g_cSinusEffectStateSaved = (char)GLI_PC_g_cSinusEffectState;
     g_cSinusEffectFlagSaved = g_cSinusEffectFlag;
 }
 
@@ -188,6 +188,6 @@ void __cdecl GLI_vRestoreSinusContext(void)
     GLI_M_stSinEffectAmp = stSinEffectAmpSaved;
     stSinEffectVector = stSinEffectVectorSaved;
     xSinusEffectDepthStart = xSinusEffectDepthStartSaved;
-    GLI_pc_g_cSinusEffectState = (unsigned char)g_cSinusEffectStateSaved;
+    GLI_PC_g_cSinusEffectState = (unsigned char)g_cSinusEffectStateSaved;
     g_cSinusEffectFlag = g_cSinusEffectFlagSaved;
 }

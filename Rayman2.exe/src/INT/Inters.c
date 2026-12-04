@@ -5,6 +5,7 @@
 #include "MTH/MTH3D.h"
 #include "COL/Inters.h"
 #include "COL/Futil.h"
+#include "COL/Box.h"
 
 /* 0x00490160 */
 ACP_tdxBool
@@ -231,7 +232,6 @@ INT_fn_bIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
 
     return FALSE;
 }
-extern MTH3D_tdstVector COL_g_a6_stBoxSidesNormal[6];
 
 static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stMinPoint, MTH3D_tdstVector *p_stMaxPoint, MTH_tdxReal xT, char cFace);
 
@@ -329,13 +329,6 @@ typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0,
 
 #define M_GetCoord(p_stVect,Num) \
 	*( ((MTH_tdxReal*)p_stVect) + Num)
-
-#define COL_C_xXMin 0
-#define COL_C_xXMax 1
-#define COL_C_xYMin 2
-#define COL_C_xYMax 3
-#define COL_C_xZMin 4
-#define COL_C_xZMax 5
 
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
@@ -656,11 +649,6 @@ static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector	*p_stVertex1,
 	return 2;
 }
 
-#define FUT_M_xMaxValue3(A, B, C) \
-    ((((A) > (B)) && ((A) > (C))) ? (A) : (((B) > (C)) ? (B) : (C)))
-#define FUT_M_xMinValue3(A, B, C) \
-    ((((A) < (B)) && ((A) < (C))) ? (A) : (((B) < (C)) ? (B) : (C)))
-
 /* 0x00490CD0 */
 ACP_tdxBool
 INT_fn_bGetPointInTriangle(MTH3D_tdstVector *p_stPoint,
@@ -674,36 +662,72 @@ INT_fn_bGetPointInTriangle(MTH3D_tdstVector *p_stPoint,
     MTH3D_tdstVector stVectP2;
     MTH_tdxReal      xDet;
 
-    MTH3D_M_vSubVector(&stVectP0, p_stVertex0, p_stPoint);
-    MTH3D_M_vSubVector(&stVectP1, p_stVertex1, p_stPoint);
-    MTH3D_M_vSubVector(&stVectP2, p_stVertex2, p_stPoint);
+    MTH3D_M_vSubVector ( &stVectP0, p_stVertex0, p_stPoint );
+    MTH3D_M_vSubVector ( &stVectP1, p_stVertex1, p_stPoint );
+    MTH3D_M_vSubVector ( &stVectP2, p_stVertex2, p_stPoint );
 
-    if (MTH_M_xAbs(p_stNormal->xZ) >= MTH_C_InvSqrt3)
+    if ( MTH_M_xAbs ( p_stNormal->xZ ) >= MTH_C_InvSqrt3 )
     {
-        xDet = MTH3D_M_xDetXYVector(&stVectP0, &stVectP1);
-        if (!FUT_M_bSameSign(xDet, p_stNormal->xZ)) return FALSE;
-        xDet = MTH3D_M_xDetXYVector(&stVectP1, &stVectP2);
-        if (!FUT_M_bSameSign(xDet, p_stNormal->xZ)) return FALSE;
-        xDet = MTH3D_M_xDetXYVector(&stVectP2, &stVectP0);
-        return FUT_M_bSameSign(xDet, p_stNormal->xZ);
+        xDet = MTH3D_M_xDetXYVector ( &stVectP0, &stVectP1 );
+        if ( FUT_M_bSameSign ( xDet, p_stNormal->xZ ) )
+        {
+            xDet = MTH3D_M_xDetXYVector ( &stVectP1, &stVectP2 );
+            if ( FUT_M_bSameSign ( xDet, p_stNormal->xZ ) )
+            {
+                xDet = MTH3D_M_xDetXYVector ( &stVectP2, &stVectP0 );
+                return FUT_M_bSameSign ( xDet, p_stNormal->xZ );
+            }
+            else
+            {
+                return FALSE;
+            }
+        }
+        else
+        {
+            return FALSE;
+        }
     }
-    else if (MTH_M_xAbs(p_stNormal->xX) >= MTH_C_InvSqrt3)
+    else if ( MTH_M_xAbs ( p_stNormal->xX ) >= MTH_C_InvSqrt3 )
     {
-        xDet = MTH3D_M_xDetYZVector(&stVectP0, &stVectP1);
-        if (!FUT_M_bSameSign(xDet, p_stNormal->xX)) return FALSE;
-        xDet = MTH3D_M_xDetYZVector(&stVectP1, &stVectP2);
-        if (!FUT_M_bSameSign(xDet, p_stNormal->xX)) return FALSE;
-        xDet = MTH3D_M_xDetYZVector(&stVectP2, &stVectP0);
-        return FUT_M_bSameSign(xDet, p_stNormal->xX);
+        xDet = MTH3D_M_xDetYZVector ( &stVectP0, &stVectP1 );
+        if ( FUT_M_bSameSign ( xDet, p_stNormal->xX ) )
+        {
+            xDet = MTH3D_M_xDetYZVector ( &stVectP1, &stVectP2 );
+            if ( FUT_M_bSameSign ( xDet, p_stNormal->xX ) )
+            {
+                xDet = MTH3D_M_xDetYZVector ( &stVectP2, &stVectP0 );
+                return FUT_M_bSameSign ( xDet, p_stNormal->xX );
+            }
+            else
+            {
+                return FALSE;
+            }
+        }
+        else
+        {
+            return FALSE;
+        }
     }
     else
     {
-        xDet = MTH3D_M_xDetZXVector(&stVectP0, &stVectP1);
-        if (!FUT_M_bSameSign(xDet, p_stNormal->xY)) return FALSE;
-        xDet = MTH3D_M_xDetZXVector(&stVectP1, &stVectP2);
-        if (!FUT_M_bSameSign(xDet, p_stNormal->xY)) return FALSE;
-        xDet = MTH3D_M_xDetZXVector(&stVectP2, &stVectP0);
-        return FUT_M_bSameSign(xDet, p_stNormal->xY);
+        xDet = MTH3D_M_xDetZXVector ( &stVectP0, &stVectP1 );
+        if ( FUT_M_bSameSign ( xDet, p_stNormal->xY ) )
+        {
+            xDet = MTH3D_M_xDetZXVector ( &stVectP1, &stVectP2 );
+            if ( FUT_M_bSameSign ( xDet, p_stNormal->xY ) )
+            {
+                xDet = MTH3D_M_xDetZXVector ( &stVectP2, &stVectP0 );
+                return FUT_M_bSameSign ( xDet, p_stNormal->xY );
+            }
+            else
+            {
+                return FALSE;
+            }
+        }
+        else
+        {
+            return FALSE;
+        }
     }
 }
 
@@ -875,9 +899,22 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     MTH3D_tdstVector stVectA1;
     MTH3D_tdstVector stVectP;
     MTH3D_tdstVector stVectQ;
-    MTH_tdxReal      xTLine, xK, xL, xM, xTmp;
-    MTH_tdxReal      xA, xB, xC, xT1, xT2;
-    MTH_tdxReal      xMin, xMax;
+
+    MTH_tdxReal      xTLine;
+    MTH_tdxReal      xK;
+    MTH_tdxReal      xL;
+    MTH_tdxReal      xM;
+
+    MTH_tdxReal      xA;
+    MTH_tdxReal      xB;
+    MTH_tdxReal      xC;
+    MTH_tdxReal      xT1;
+    MTH_tdxReal      xT2;
+
+    MTH_tdxReal      xTmp;
+
+    MTH_tdxReal      xMin;
+    MTH_tdxReal      xMax;
     ACP_tdxBool      bGreaterZero1, bGreaterZero2;
 
     MTH3D_M_vAddVector(&stVectP,  p_stVertex1, p_stVect12);
@@ -910,63 +947,75 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     xMin = bGreaterZero2 ? p_stVertexA->xZ : stVectA1.xZ;
     if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
 
-    MTH3D_M_vSubVector(&stVectA1, p_stVertex1, p_stVertexA);
+    MTH3D_M_vSubVector ( &stVectA1, p_stVertex1, p_stVertexA );
 
-    xM = MTH3D_M_xSqrVector(p_stVectAB);
-    if (MTH_M_bEqualZero(xM))
+    xM = MTH3D_M_xSqrVector ( p_stVectAB );
+    if ( MTH_M_bEqualZero ( xM ) )
         return FALSE;
-    xM = MTH_M_xInv(xM);
+    xM = MTH_M_xInv ( xM );
 
-    xK = MTH3D_M_xDotProductVector(p_stVectAB, p_stVect12);
-    xL = MTH3D_M_xDotProductVector(p_stVectAB, &stVectA1);
+    xK = MTH3D_M_xDotProductVector ( p_stVectAB, p_stVect12 );
+    xL = MTH3D_M_xDotProductVector ( p_stVectAB, &stVectA1 );
 
-    xTmp = MTH_M_xMul(xK, xM);
-    MTH3D_M_vMulScalarVector(&stVectP, xTmp, p_stVectAB);
+    xTmp = MTH_M_xMul ( xK, xM );
+    MTH3D_M_vMulScalarVector ( &stVectP, xTmp, p_stVectAB );
 
-    if (MTH3D_M_bEqualVector(&stVectP, p_stVect12))
-        return FALSE;
-
-    MTH3D_M_vSubVector(&stVectP, &stVectP, p_stVect12);
-
-    xTmp = MTH_M_xMul(xL, xM);
-    MTH3D_M_vMulScalarVector(&stVectQ, xTmp, p_stVectAB);
-    MTH3D_M_vSubVector(&stVectQ, &stVectQ, &stVectA1);
-
-    xA = MTH3D_M_xSqrVector(&stVectP);
-    xB = MTH3D_M_xDotProductVector(&stVectP, &stVectQ);
-    xB = MTH_M_xAdd(xB, xB);
-    xC = MTH_M_xSub(MTH3D_M_xSqrVector(&stVectQ), MTH_M_xSqr(xCylinderRadius));
-
-    switch (INT_fn_xTrinomeResolution(xA, xB, xC, &xT1, &xT2))
+    if ( !(MTH3D_M_bEqualVector ( &stVectP, p_stVect12 )) )
     {
-    case INT_C_xTwoSolutions:
-        *p_xTSegment = MTH_M_xMin(xT1, xT2);
-        if (!(MTH_M_bGreaterEqual(*p_xTSegment, MTH_C_ZERO) && MTH_M_bLessEqual(*p_xTSegment, MTH_C_ONE)))
+        MTH3D_M_vSubVector ( &stVectP, &stVectP, p_stVect12 );
+
+        xTmp = MTH_M_xMul ( xL, xM );
+        MTH3D_M_vMulScalarVector ( &stVectQ, xTmp, p_stVectAB );
+        MTH3D_M_vSubVector ( &stVectQ, &stVectQ, &stVectA1 );
+
+        xA = MTH3D_M_xSqrVector ( &stVectP );
+        xB = MTH3D_M_xDotProductVector ( &stVectP, &stVectQ );
+        xB = MTH_M_xAdd ( xB, xB );
+        xC = MTH_M_xSub ( MTH3D_M_xSqrVector ( &stVectQ ), MTH_M_xSqr ( xCylinderRadius ) );
+
+        switch ( INT_fn_xTrinomeResolution ( xA, xB, xC, &xT1, &xT2 ) )
+        {
+        case INT_C_xTwoSolutions :
+            *p_xTSegment = MTH_M_xMin ( xT1, xT2 );
+            if ( !(MTH_M_bInUnitEqual ( *p_xTSegment )) )
+            {
+                return FALSE;
+            }
+            break;
+        case INT_C_xNoSolution :
             return FALSE;
-        break;
-    case INT_C_xNoSolution:
-        return FALSE;
-    case INT_C_xOneSolution:
-        if (MTH_M_bGreaterEqual(xT1, MTH_C_ZERO) && MTH_M_bLessEqual(xT1, MTH_C_ONE))
-            *p_xTSegment = xT1;
+        case INT_C_xOneSolution :
+            if ( MTH_M_bInUnitEqual ( xT1 ) )
+            {
+                *p_xTSegment = xT1;
+            }
+            else
+                return FALSE;
+            break;
+        default :
+            break;
+        }
+
+        MTH3D_M_vMulAddVector ( p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1 );
+
+        xTLine = MTH_M_xAdd ( MTH_M_xMul ( xK, *p_xTSegment ), xL );
+        xTLine = MTH_M_xMul ( xTLine, xM );
+
+        if ( MTH_M_bInUnitEqual ( xTLine ) )
+        {
+            MTH3D_M_vMulAddVector ( p_stHitLine, xTLine, p_stVectAB, p_stVertexA );
+
+            return TRUE;
+        }
         else
+        {
             return FALSE;
-        break;
-    default:
-        break;
+        }
     }
-
-    MTH3D_M_vMulAddVector(p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1);
-
-    xTLine = MTH_M_xAdd(MTH_M_xMul(xK, *p_xTSegment), xL);
-    xTLine = MTH_M_xMul(xTLine, xM);
-
-    if (MTH_M_bGreaterEqual(xTLine, MTH_C_ZERO) && MTH_M_bLessEqual(xTLine, MTH_C_ONE))
+    else
     {
-        MTH3D_M_vMulAddVector(p_stHitLine, xTLine, p_stVectAB, p_stVertexA);
-        return TRUE;
+        return FALSE;
     }
-    return FALSE;
 }
 
 #pragma optimize("y", off)

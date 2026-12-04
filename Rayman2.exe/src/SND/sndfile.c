@@ -2,18 +2,13 @@
 #include <string.h>
 
 #include "SND/SND.h"
+#include "SND/snderr.h"
 #include "SND/sndfile.h"
 
 static char SND_pc_szSoftDirectory[0x100] = ".";   /* 0x004A2538 */
 
 static char SND_pc_szDataDirectory[0x10][0x100];   /* 0x004B7500 */
 static int  SND_pc_iDataDirectoryCount;            /* 0x004B8500 */
-
-typedef struct SND_pc_tdstDataDirSlot_
-{
-    char _szPath[0x100];
-}
-SND_pc_tdstDataDirSlot;
 
 extern char g_cCDROM;
 
@@ -60,8 +55,8 @@ void SND_CALL SND_fn_vRemoveDataDirectory(const char *cdDir)
     if ((iIndex != SND_pc_iDataDirectoryCount) && (SND_pc_iDataDirectoryCount != 0))
     {
         SND_pc_iDataDirectoryCount = SND_pc_iDataDirectoryCount - 1;
-        *(SND_pc_tdstDataDirSlot *)SND_pc_szDataDirectory[iIndex] =
-            *(SND_pc_tdstDataDirSlot *)SND_pc_szDataDirectory[SND_pc_iDataDirectoryCount];
+        memcpy(SND_pc_szDataDirectory[iIndex], SND_pc_szDataDirectory[SND_pc_iDataDirectoryCount],
+               sizeof(SND_pc_szDataDirectory[0]));
     }
     return;
 }

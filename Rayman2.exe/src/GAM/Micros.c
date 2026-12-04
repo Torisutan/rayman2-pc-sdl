@@ -16,7 +16,7 @@
 void *__cdecl fn_p_stGetFirstEngineObjectInMicroList(void);
 void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex);
 
-#define GAM_C_NBLOCKEVENTSLOTNUMBER    10
+#include "GAM/Micros.h"
 
 void *GAM_ga_pstBlockEventSlotMemory[GAM_C_NBLOCKEVENTSLOTNUMBER];
 #define GAM_pfn_RetObjetSonoreXAnim         ((void *)&RetObjetSonoreXAnim)
@@ -33,39 +33,12 @@ extern unsigned char __cdecl fn_ucSetFieldDefaultFunction();
 long __cdecl RetObjetSonoreSwitchAnim(long indice, long toto);
 #define GAM_pfn_RetObjetSonoreSwitchAnim    ((void *)&RetObjetSonoreSwitchAnim)
 
-#define GAM_g_hMainCharacterSO_ML   GAM_pc_g_hMainCharacterSO
+#define GAM_g_hMainCharacterSO_ML   GAM_PC_g_hMainCharacterSO
 
-#define C_MSMicro_MinVolume   0
-
-static __inline int SECT_fn_iGetNumberOfNodesInSoundInteractionList(HIE_tdstSuperObject *hSector)
-{
-	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInSoundInteraction);
-}
-
-static __inline SECT_tdxHandleOfElementLstSoundInteraction SECT_fn_hGetFirstSoundNodeInSoundList(HIE_tdstSuperObject *_hSector)
-{
-  return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInSoundInteraction));
-}
-
-static __inline SECT_tdxHandleOfElementLstSoundInteraction SECT_fn_hGetNextSoundNodeInSoundList(SECT_tdxHandleOfElementLstSoundInteraction _hSoundNode)
-{
-  return(LST2_M_StaticGetNextElement( _hSoundNode));
-}
-
-#define SECT_M_ForEachSoundNodeInSoundInteractionList(_hSector,_hSoundList,_i) \
-for \
-( \
-	_i=SECT_fn_iGetNumberOfNodesInSoundInteractionList(_hSector), \
-	(_hSoundList)=SECT_fn_hGetFirstSoundNodeInSoundList(_hSector); \
-	_i>0;  \
-	_i--,(_hSoundList)=SECT_fn_hGetNextSoundNodeInSoundList(_hSoundList) \
-)
-
-static __inline HIE_tdstSuperObject *SECT_GetSectorInSoundList(SECT_tdxHandleOfElementLstSoundInteraction hSoundList)
-    { return(hSoundList->hPointerOfSectorSO); }
-
-static __inline long SCT_fn_lGetVolumeInSoundList(SECT_tdxHandleOfElementLstSoundInteraction hSoundList)
-    { return(hSoundList->lVolume); }
+#include "SCT/SectExt.h"
+#include "GAM/MS_Micro.h"
+#include "MTH/MTH_Real.h"
+#include "SND/sndreal.h"
 #define GAM_pfn_RetObjetSonoreMicroLinkAnim ((void *)&RetObjetSonoreLinkAnim)
 
 extern long __stdcall SND_pc_fn_bNop0(void);   /* 0x00454F30 */
@@ -73,9 +46,9 @@ extern long __stdcall SND_pc_fn_bNop0(void);   /* 0x00454F30 */
 #define GAM_pfn_RetObjetSonoreExtraCoefMusic ((void *)&RetObjetSonoreExtraCoefMusic)
 extern int __stdcall SND_fn_bCanSetOptions(void);
 #define GAM_pfn_SND_bCanSetOptions          ((void *)SND_fn_bCanSetOptions)
-#define GAM_pfn_RetObjetInfoAnim            ((void *)&GAM_pc_RetObjetInfoAnim)
-#define GAM_pfn_RetObjetInfoMusic           ((void *)&GAM_pc_RetObjetInfoMusic)
-#define GAM_pfn_RetObjetInfoMenu            ((void *)&GAM_pc_RetObjetInfoMenu)
+#define GAM_pfn_RetObjetInfoAnim            ((void *)&GAM_PC_RetObjetInfoAnim)
+#define GAM_pfn_RetObjetInfoMusic           ((void *)&GAM_PC_RetObjetInfoMusic)
+#define GAM_pfn_RetObjetInfoMenu            ((void *)&GAM_PC_RetObjetInfoMenu)
 
 #define GAM_pfn_RetRollOffFactor            ((void *)&fn_bRetRollOffFactor)
 
@@ -131,62 +104,65 @@ long __cdecl RetObjetSonoreXAnim(void *hObj)
 {
     MTH3D_tdstVector stPos;
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)hObj), &stPos);
-    return (long)(stPos.xX * 65536.0f);
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xX));
 }
 long __cdecl RetObjetSonoreYAnim(void *hObj)
 {
     MTH3D_tdstVector stPos;
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)hObj), &stPos);
-    return (long)(stPos.xY * 65536.0f);
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xY));
 }
 long __cdecl RetObjetSonoreZAnim(void *hObj)
 {
     MTH3D_tdstVector stPos;
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)hObj), &stPos);
-    return (long)(stPos.xZ * 65536.0f);
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xZ));
 }
 /* 0x00409FE0 */
 long __cdecl RetObjetSonoreVXAnim(void *indice)
 {
-    MTH3D_tdstVector stVertex;
     DNM_tdstDynamics *p_stDynamics;
-    void *h_Dynam = M_GetMSHandle((HIE_tdstSuperObject *)indice, Dynam);
 
-    if (h_Dynam == NULL)
-        return 0;
-    p_stDynamics = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics((MS_tdxHandleToDynam)h_Dynam);
-    if (p_stDynamics == NULL)
-        return 0;
-    *(unsigned long *)&stVertex.xX = *(unsigned long *)&DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics)->xX;
-    return (long)(stVertex.xX * 65536.0f);
+    MTH3D_tdstVector stVertex;
+
+    if( !M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam) )
+       return 0;
+    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam))) == NULL)
+		return 0;
+
+	MTH3D_M_vCopyVector(&stVertex, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));
+
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xX));
 }
 long __cdecl RetObjetSonoreVYAnim(void *indice)
 {
-    MTH3D_tdstVector stVertex;
     DNM_tdstDynamics *p_stDynamics;
-    void *h_Dynam = M_GetMSHandle((HIE_tdstSuperObject *)indice, Dynam);
 
-    if (h_Dynam == NULL)
-        return 0;
-    p_stDynamics = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics((MS_tdxHandleToDynam)h_Dynam);
-    if (p_stDynamics == NULL)
-        return 0;
-    *(unsigned long *)&stVertex.xY = *(unsigned long *)&DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics)->xY;
-    return (long)(stVertex.xY * 65536.0f);
+    MTH3D_tdstVector stVertex;
+
+    if( !M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam) )
+       return 0;
+    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam))) == NULL)
+		return 0;
+
+	MTH3D_M_vCopyVector(&stVertex, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));
+
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xY));
 }
 long __cdecl RetObjetSonoreVZAnim(void *indice)
 {
-    MTH3D_tdstVector stVertex;
     DNM_tdstDynamics *p_stDynamics;
-    void *h_Dynam = M_GetMSHandle((HIE_tdstSuperObject *)indice, Dynam);
 
-    if (h_Dynam == NULL)
-        return 0;
-    p_stDynamics = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics((MS_tdxHandleToDynam)h_Dynam);
-    if (p_stDynamics == NULL)
-        return 0;
-    *(unsigned long *)&stVertex.xZ = *(unsigned long *)&DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics)->xZ;
-    return (long)(stVertex.xZ * 65536.0f);
+    MTH3D_tdstVector stVertex;
+
+    if( !M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam) )
+       return 0;
+    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam))) == NULL)
+		return 0;
+
+	MTH3D_M_vCopyVector(&stVertex, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));
+
+	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xZ));
 }
 /* 0x0040A0A0 */
 void __cdecl RetObjetSonoreExtraCoefAnim(long indice, SND_tduRefEvt evt, long *pitch, long *pan, long *vol)
@@ -352,7 +328,7 @@ long __cdecl RetObjetSonoreLinkAnim(long objet, long micro)
     return 1;
 }
 /* 0x0040A280 */
-void __cdecl GAM_pc_RetObjetInfoAnim(void *hObj, char *pszBuffer, int iSize)
+void __cdecl GAM_PC_RetObjetInfoAnim(HIE_tdstSuperObject *hObj, char *pszBuffer, int iSize)
 {
     struct tdstEngineObject_ *p_stEngine;
 
@@ -361,9 +337,9 @@ void __cdecl GAM_pc_RetObjetInfoAnim(void *hObj, char *pszBuffer, int iSize)
         strncpy(pszBuffer, "Ghost Object", iSize);
         return;
     }
-    p_stEngine = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject((HIE_tdstSuperObject *)hObj);
+    p_stEngine = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hObj);
     strncpy(pszBuffer, "Perso:", iSize);
-    if (((HIE_tdstSuperObject *)hObj)->ulTypeOfLinkedObject == HIE_C_ulActor)
+    if (hObj->ulTypeOfLinkedObject == HIE_C_ulActor)
     {
         if (!fn_ucIsAnAlwaysObject(p_stEngine))
         {
@@ -391,17 +367,17 @@ void __cdecl RetObjetSonoreExtraCoefMusic(long indice, SND_tduRefEvt evt,
     p_stEngineMicro = (struct tdstEngineObject_ *)fn_p_stGetFirstEngineObjectInMicroList();
     if (p_stEngineMicro != NULL && p_stEngineMicro->h_3dData != NULL)
     {
-        struct HIE_tdstSuperObject *hSO = M_GetSuperObject(p_stEngineMicro);
+        struct HIE_tdstSuperObject_ *hSO = M_GetSuperObject(p_stEngineMicro);
         POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSO), &stMicroPosition);
     }
     *vol = 0x10000;
 }
 
-void __cdecl GAM_pc_RetObjetInfoMusic(void *hObj, char *pszBuffer, int iSize)
+void __cdecl GAM_PC_RetObjetInfoMusic(void *hObj, char *pszBuffer, int iSize)
 {
     strncpy(pszBuffer, "music ???", iSize);
 }
-void __cdecl GAM_pc_RetObjetInfoMenu(void *hObj, char *pszBuffer, int iSize)
+void __cdecl GAM_PC_RetObjetInfoMenu(void *hObj, char *pszBuffer, int iSize)
 {
     strncpy(pszBuffer, "menu ???", iSize);
 }

@@ -38,8 +38,8 @@ char *__cdecl FON_fn_szGetTextPointerForHandle(FON_tdxHandleOfText hString)
 
     if (hString < FON_C_HandleOffsetForCommonLanguage)
     {
-        /* 0x00500FA8 */
-        return FON_g_stGeneral->d_sLanguageArray[*(volatile unsigned long *)&GAM_g_ucCurrentLanguage & 0xFF].d_pTextsArray[hString];
+
+        return FON_g_stGeneral->d_sLanguageArray[GAM_g_ucCurrentLanguage].d_pTextsArray[hString];
     }
 
     return FON_g_stGeneral->p_stCommonLanguage->

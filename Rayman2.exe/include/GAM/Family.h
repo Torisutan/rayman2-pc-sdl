@@ -3,6 +3,7 @@
 #include "ACP/ACP_types.h"
 #include "GAM/GAMLst.h"
 #include "GAM/ObjsTbls.h"
+#include "GEO/GEO_types.h"
 
 typedef struct tdstFamilyList_
 {
@@ -16,7 +17,7 @@ typedef struct tdstFamilyList_
 
  LST2_M_StaticAnchorDeclaration(tdxHandleToObjectsTablesList) hForObjectsTablesList;
 
- void *hBoundingSphere;
+ GEO_tdxHandleToBoundingSphere hBoundingSphere;
 
  unsigned long ulNumberOfChannels;
 
@@ -25,6 +26,9 @@ typedef struct tdstFamilyList_
  unsigned char ucOptimized;
 
 } tdstFamily;
+
+/* 0x00407AA0 */
+GEO_tdxHandleToBoundingSphere __cdecl fn_vGetBoundingVolumeOfFamily(tdxHandleToFamilyList h_Family);
 
 /* 0x00407AB0 */
 tdxHandleToObjectsTablesList __cdecl fn_hGetObjectsTableOfFamilyByIndex(tdxHandleToFamilyList _hFamily, ACP_tdxIndex _xIndex);

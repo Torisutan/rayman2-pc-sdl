@@ -92,7 +92,7 @@ void PRT_fn_vSourceGeneratePointParticle ( PRT_tdstParticlesSystem *_p_stParticl
   if ( PRT_fn_bComputeParticlesGeneration ( _p_stParticlesSource ) )
   {
 
-	xNbParticlesToInject = (ACP_tdxIndex) MTH_M_xRealToLong ( MTH_M_xMul ( MTH_M_xLongToReal ( PRT_fn_xComputeNbParticlesToInject ( _p_stParticlesSource ) ), GAM_pc_g_xParticuleRate ) );
+	xNbParticlesToInject = (ACP_tdxIndex) MTH_M_xRealToLong ( MTH_M_xMul ( MTH_M_xLongToReal ( PRT_fn_xComputeNbParticlesToInject ( _p_stParticlesSource ) ), GAM_PC_g_xParticuleRate ) );
 
     if ( xNbParticlesToInject > 0 )
     {

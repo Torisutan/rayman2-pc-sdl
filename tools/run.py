@@ -340,7 +340,7 @@ class LevelPoke:
 
     def __init__(self, hproc, map_path, level, preferred_base=0x400000, settle=2.0):
         syms = map_symbols(map_path)
-        eng, save = syms.get("GAM_g_stEngineStructure_storage"), syms.get("GAM_pc_g_ucMode6SaveFlag_storage")
+        eng, save = syms.get("GAM_g_stEngineStructure_storage"), syms.get("GAM_PC_g_ucMode6SaveFlag_storage")
         if eng is None or save is None:
             sys.exit("--level: engine structure / save flag not in %s" % map_path)
         self.h, self.level, self.settle = hproc, level_code(level), settle

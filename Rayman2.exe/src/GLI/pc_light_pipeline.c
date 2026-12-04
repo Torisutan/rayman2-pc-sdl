@@ -6,9 +6,9 @@
 extern unsigned long MTH_g_a1024_fInverse[1024];
 #define GLI_g_aFastInverseZLUT_storage  MTH_g_a1024_fInverse
 
-#define GLI_pc_xFastRecip(xValue) MTH_fn_fInverseOpt(xValue)
+#define GLI_PC_xFastRecip(xValue) MTH_fn_fInverseOpt(xValue)
 
-unsigned long __fastcall GLI_pc_fn_ulClassifyLightVsSphere(struct GLI_tdstLight_ *p_stLight,
+unsigned long __fastcall GLI_PC_fn_ulClassifyLightVsSphere(struct GLI_tdstLight_ *p_stLight,
                                                           GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {
     unsigned long ulResult = 0xFUL;
@@ -32,7 +32,7 @@ unsigned long __fastcall GLI_pc_fn_ulClassifyLightVsSphere(struct GLI_tdstLight_
     return ulResult;
 }
 
-void __cdecl GLI_pc_fn_vOffsetVerticesByLightProjection(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlock,
+void __cdecl GLI_PC_fn_vOffsetVerticesByLightProjection(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlock,
                                                         float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {
     float axProj[2500];
@@ -99,7 +99,7 @@ void __cdecl GLI_pc_fn_vOffsetVerticesByLightProjection(struct GLI_tdstLight_ *p
     }
 }
 
-float __cdecl GLI_pc_fn_xLightRampFactor(float xValue, float xOuterLo, float xInnerLo,
+float __cdecl GLI_PC_fn_xLightRampFactor(float xValue, float xOuterLo, float xInnerLo,
                                          float xInnerHi, float xOuterHi)
 {
     float xDenom;
@@ -111,18 +111,18 @@ float __cdecl GLI_pc_fn_xLightRampFactor(float xValue, float xOuterLo, float xIn
     if (xValue < xInnerLo) {
         xDenom = xInnerLo - xOuterLo;
         if (MTH_M_bDifferentZero(xDenom)) {
-            xRes = (xValue - xOuterLo) * GLI_pc_xFastRecip(xDenom);
+            xRes = (xValue - xOuterLo) * GLI_PC_xFastRecip(xDenom);
         }
     } else if (xValue > xInnerHi) {
         xDenom = xInnerHi - xOuterHi;
         if (MTH_M_bDifferentZero(xDenom)) {
-            xRes = (xValue - xOuterHi) * GLI_pc_xFastRecip(xDenom);
+            xRes = (xValue - xOuterHi) * GLI_PC_xFastRecip(xDenom);
         }
     }
     return xRes;
 }
 
-float __cdecl GLI_pc_fn_xLightBoxAttenuation(struct GLI_tdstLight_ *p_stLight, MTH3D_tdstVector *p_stPos,
+float __cdecl GLI_PC_fn_xLightBoxAttenuation(struct GLI_tdstLight_ *p_stLight, MTH3D_tdstVector *p_stPos,
                                              MTH3D_tdstVector *p_stRef)
 {
     float xSgnA;
@@ -141,17 +141,17 @@ float __cdecl GLI_pc_fn_xLightBoxAttenuation(struct GLI_tdstLight_ *p_stLight, M
         }
     }
 
-    xF1 = GLI_pc_fn_xLightRampFactor(p_stPos->xX, p_stLight->xExter_Min_Pos.xX, p_stLight->xInter_Min_Pos.xX,
+    xF1 = GLI_PC_fn_xLightRampFactor(p_stPos->xX, p_stLight->xExter_Min_Pos.xX, p_stLight->xInter_Min_Pos.xX,
                                   p_stLight->xInter_Max_Pos.xX, p_stLight->xExter_Max_Pos.xX);
     if (xF1 == 0.0f) {
         return 0.0f;
     }
-    xF2 = GLI_pc_fn_xLightRampFactor(p_stPos->xY, p_stLight->xExter_Min_Pos.xY, p_stLight->xInter_Min_Pos.xY,
+    xF2 = GLI_PC_fn_xLightRampFactor(p_stPos->xY, p_stLight->xExter_Min_Pos.xY, p_stLight->xInter_Min_Pos.xY,
                                   p_stLight->xInter_Max_Pos.xY, p_stLight->xExter_Max_Pos.xY);
     if (xF2 == 0.0f) {
         return 0.0f;
     }
-    xF3 = GLI_pc_fn_xLightRampFactor(p_stPos->xZ, p_stLight->xExter_Min_Pos.xZ, p_stLight->xInter_Min_Pos.xZ,
+    xF3 = GLI_PC_fn_xLightRampFactor(p_stPos->xZ, p_stLight->xExter_Min_Pos.xZ, p_stLight->xInter_Min_Pos.xZ,
                                   p_stLight->xInter_Max_Pos.xZ, p_stLight->xExter_Max_Pos.xZ);
     if (xF3 == 0.0f) {
         return 0.0f;
@@ -165,7 +165,7 @@ float __cdecl GLI_pc_fn_xLightBoxAttenuation(struct GLI_tdstLight_ *p_stLight, M
     return xRes;
 }
 
-void __cdecl GLI_pc_fn_vAccumulateLightAttenuatedColor(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stObj,
+void __cdecl GLI_PC_fn_vAccumulateLightAttenuatedColor(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stObj,
                                                        float *p_xAccum, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     POS_tdstCompletePosition stCombined;
@@ -232,16 +232,16 @@ void __cdecl GLI_pc_fn_vAccumulateLightAttenuatedColor(struct GLI_tdstLight_ *p_
     }
 }
 
-float        *GLI_pc_g_pxLightColour;                 /* 0x004A729C */
-float        *GLI_pc_g_pxAccumCursor;                 /* 0x004A72A0 */
-float         GLI_pc_g_xLightFactor;                  /* 0x004A72A4 */
-void        (*GLI_pc_g_pfnBlendLightColour)(void);    /* 0x004A7288 */
-MTH3D_tdstVector GLI_pc_g_stLocalOrigin;              /* 0x004A7290 */
+float        *GLI_PC_g_pxLightColour;                 /* 0x004A729C */
+float        *GLI_PC_g_pxAccumCursor;                 /* 0x004A72A0 */
+float         GLI_PC_g_xLightFactor;                  /* 0x004A72A4 */
+void        (*GLI_PC_g_pfnBlendLightColour)(void);    /* 0x004A7288 */
+MTH3D_tdstVector GLI_PC_g_stLocalOrigin;              /* 0x004A7290 */
 
 #include "MTH/MTH_fopt.h"
-#define GLI_pc_xFastInvSqrt  MTH_fn_fInvSquareRootOpt
+#define GLI_PC_xFastInvSqrt  MTH_fn_fInvSquareRootOpt
 
-void __cdecl GLI_pc_fn_vAccumulateLightNormalGated(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
+void __cdecl GLI_PC_fn_vAccumulateLightNormalGated(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                    unsigned long ulUnused, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
 
@@ -268,41 +268,41 @@ void __cdecl GLI_pc_fn_vAccumulateLightNormalGated(struct GLI_tdstLight_ *p_stLi
     p_xNrm    = p_stVtxBlk->d_stListOfPointsNormals;
 
     while (p_xVtx < p_xVtxEnd) {
-        MTH3D_M_vSubVector(&stDiff, p_xVtx, &GLI_pc_g_stLocalOrigin);
+        MTH3D_M_vSubVector(&stDiff, p_xVtx, &GLI_PC_g_stLocalOrigin);
         if (((xSum = stDiff.xX * stDiff.xX) < xFar2)
             && ((xSum = stDiff.xY * stDiff.xY + xSum) < xFar2)) {
             xRsq = stDiff.xZ * stDiff.xZ + xSum;
             if (xRsq < xNear2) {
-                GLI_pc_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
-                if (GLI_pc_g_xLightFactor < 0.0) {
-                    xInv = GLI_pc_xFastInvSqrt(xRsq);
-                    GLI_pc_g_xLightFactor = -(xInv * GLI_pc_g_xLightFactor);
-                    (*GLI_pc_g_pfnBlendLightColour)();
+                GLI_PC_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
+                if (GLI_PC_g_xLightFactor < 0.0) {
+                    xInv = GLI_PC_xFastInvSqrt(xRsq);
+                    GLI_PC_g_xLightFactor = -(xInv * GLI_PC_g_xLightFactor);
+                    (*GLI_PC_g_pfnBlendLightColour)();
                 }
             } else if (xRsq < xFar2) {
-                GLI_pc_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
-                if (GLI_pc_g_xLightFactor < 0.0) {
-                    xInv = GLI_pc_xFastInvSqrt(xRsq);
-                    GLI_pc_g_xLightFactor = (xRsq - xFar2) * xInv * xInvSpan * GLI_pc_g_xLightFactor;
-                    (*GLI_pc_g_pfnBlendLightColour)();
+                GLI_PC_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
+                if (GLI_PC_g_xLightFactor < 0.0) {
+                    xInv = GLI_PC_xFastInvSqrt(xRsq);
+                    GLI_PC_g_xLightFactor = (xRsq - xFar2) * xInv * xInvSpan * GLI_PC_g_xLightFactor;
+                    (*GLI_PC_g_pfnBlendLightColour)();
                 }
             }
         }
         p_xVtx++;
-        GLI_pc_g_pxAccumCursor += 4;
+        GLI_PC_g_pxAccumCursor += 4;
         p_xNrm++;
     }
 }
 
-typedef int pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob0,
-	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob1,
-	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob2,
-	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob3,
-	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob4,
-	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob5,
-	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob6,
-	pc_light_pipeline_GLI_pc_fn_vAccumulateLightScaledNormalGated_knob7;
-void __cdecl GLI_pc_fn_vAccumulateLightScaledNormalGated(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
+typedef int pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob0,
+	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob1,
+	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob2,
+	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob3,
+	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob4,
+	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob5,
+	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob6,
+	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob7;
+void __cdecl GLI_PC_fn_vAccumulateLightScaledNormalGated(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                          unsigned long ulUnused, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     POS_tdstCompletePosition stCombined;
@@ -324,7 +324,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightScaledNormalGated(struct GLI_tdstLight_ *
     xMaxScale = POS_fn_xGetMaxScale(p_stEngine->gs_st_CurrentMatrix);
     xScaleDev = MTH_M_xAbs(xMaxScale - 1.0f);
     if (xScaleDev < 0.05) {   /* 0x49C5F8 */
-        GLI_pc_fn_vAccumulateLightNormalGated(p_stLight, p_stVtxBlk, ulUnused, p_stEngine);
+        GLI_PC_fn_vAccumulateLightNormalGated(p_stLight, p_stVtxBlk, ulUnused, p_stEngine);
         return;
     }
     {
@@ -351,102 +351,102 @@ void __cdecl GLI_pc_fn_vAccumulateLightScaledNormalGated(struct GLI_tdstLight_ *
                 xRsq = stDiff.xZ * stDiff.xZ + xRsq;
                 if (xNear2 <= xRsq) {
                     if (xRsq < xFar2) {
-                        MTH3D_M_vSubVector(&stDiff, p_xVtx, &GLI_pc_g_stLocalOrigin);
-                        GLI_pc_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
-                        if (GLI_pc_g_xLightFactor < 0.0) {
-                            xInv = GLI_pc_xFastInvSqrt(xRsq);
-                            GLI_pc_g_xLightFactor = (xRsq - xFar2) * xInv * xScale * GLI_pc_g_xLightFactor;
-                            (*GLI_pc_g_pfnBlendLightColour)();
+                        MTH3D_M_vSubVector(&stDiff, p_xVtx, &GLI_PC_g_stLocalOrigin);
+                        GLI_PC_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
+                        if (GLI_PC_g_xLightFactor < 0.0) {
+                            xInv = GLI_PC_xFastInvSqrt(xRsq);
+                            GLI_PC_g_xLightFactor = (xRsq - xFar2) * xInv * xScale * GLI_PC_g_xLightFactor;
+                            (*GLI_PC_g_pfnBlendLightColour)();
                         }
                     }
                 } else if (xRsq == 0.0f) {
-                    GLI_pc_g_xLightFactor = 1.0f;
-                    (*GLI_pc_g_pfnBlendLightColour)();
+                    GLI_PC_g_xLightFactor = 1.0f;
+                    (*GLI_PC_g_pfnBlendLightColour)();
                 } else {
-                    MTH3D_M_vSubVector(&stDiff, p_xVtx, &GLI_pc_g_stLocalOrigin);
-                    GLI_pc_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
-                    if (GLI_pc_g_xLightFactor < 0.0) {
-                        xInv = GLI_pc_xFastInvSqrt(xRsq);
-                        GLI_pc_g_xLightFactor = -(xInv * xMaxScale * GLI_pc_g_xLightFactor);
-                        (*GLI_pc_g_pfnBlendLightColour)();
+                    MTH3D_M_vSubVector(&stDiff, p_xVtx, &GLI_PC_g_stLocalOrigin);
+                    GLI_PC_g_xLightFactor = MTH3D_M_xDotProductVector(p_xNrm, &stDiff);
+                    if (GLI_PC_g_xLightFactor < 0.0) {
+                        xInv = GLI_PC_xFastInvSqrt(xRsq);
+                        GLI_PC_g_xLightFactor = -(xInv * xMaxScale * GLI_PC_g_xLightFactor);
+                        (*GLI_PC_g_pfnBlendLightColour)();
                     }
                 }
             }
             p_xEng++;
-            GLI_pc_g_pxAccumCursor += 4;
+            GLI_PC_g_pxAccumCursor += 4;
             p_xVtx++;
             p_xNrm++;
         }
     }
 }
 
-void __cdecl GLI_pc_fn_vBlendLightColorRGBA(void);
+void __cdecl GLI_PC_fn_vBlendLightColorRGBA(void);
 
-void __cdecl GLI_pc_fn_vBlendLightColorRGB(void);
+void __cdecl GLI_PC_fn_vBlendLightColorRGB(void);
 
-void __cdecl GLI_pc_fn_vBlendLightAlpha(void);
+void __cdecl GLI_PC_fn_vBlendLightAlpha(void);
 
-void __cdecl GLI_pc_fn_vDispatchLightAccumulation(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
+void __cdecl GLI_PC_fn_vDispatchLightAccumulation(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                   float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     unsigned char ucColourMode;
 
-    if (GLI_pc_fn_ulClassifyLightVsSphere(p_stLight, p_stEngine) != 0) {
+    if (GLI_PC_fn_ulClassifyLightVsSphere(p_stLight, p_stEngine) != 0) {
         if (p_stLight->bIsPainting != 0) {
-            GLI_pc_fn_vAccumulateLightAttenuatedColor(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
+            GLI_PC_fn_vAccumulateLightAttenuatedColor(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
             return;
         }
         ucColourMode = p_stLight->ucIsAlpha;
         if (ucColourMode == 1) {
-            GLI_pc_g_pfnBlendLightColour = GLI_pc_fn_vBlendLightAlpha;
+            GLI_PC_g_pfnBlendLightColour = GLI_PC_fn_vBlendLightAlpha;
         } else {
-            GLI_pc_g_pfnBlendLightColour = GLI_pc_fn_vBlendLightColorRGB;
+            GLI_PC_g_pfnBlendLightColour = GLI_PC_fn_vBlendLightColorRGB;
             if (ucColourMode != 2) {
-                GLI_pc_g_pfnBlendLightColour = GLI_pc_fn_vBlendLightColorRGBA;
+                GLI_PC_g_pfnBlendLightColour = GLI_PC_fn_vBlendLightColorRGBA;
             }
         }
-        GLI_pc_g_pxAccumCursor = p_xOut;
-        GLI_pc_g_pxLightColour = &p_stLight->stColor.xR;
+        GLI_PC_g_pxAccumCursor = p_xOut;
+        GLI_PC_g_pxLightColour = &p_stLight->stColor.xR;
 
         if ((p_stEngine->lClippingModeMask & 0x800L) == 0) {
             POS_fn_vInvertMatrix(&p_stEngine->gs_st_CurrentMatrixInverted, p_stEngine->gs_st_CurrentMatrix);
             p_stEngine->lClippingModeMask = p_stEngine->lClippingModeMask | 0x800L;
         }
 
-        MTH3D_M_vMulMatrixVector(&GLI_pc_g_stLocalOrigin,
+        MTH3D_M_vMulMatrixVector(&GLI_PC_g_stLocalOrigin,
                                  &p_stEngine->gs_st_CurrentMatrixInverted.stTransformMatrix,
                                  &p_stLight->stMatrix.stTranslationVector);
-        MTH3D_M_vAddVector(&GLI_pc_g_stLocalOrigin,
+        MTH3D_M_vAddVector(&GLI_PC_g_stLocalOrigin,
                            &p_stEngine->gs_st_CurrentMatrixInverted.stTranslationVector,
-                           &GLI_pc_g_stLocalOrigin);
-        GLI_pc_fn_vAccumulateLightScaledNormalGated(p_stLight, p_stVtxBlk, (unsigned long)p_xOut, p_stEngine);
+                           &GLI_PC_g_stLocalOrigin);
+        GLI_PC_fn_vAccumulateLightScaledNormalGated(p_stLight, p_stVtxBlk, (unsigned long)p_xOut, p_stEngine);
     }
 }
 
 /* 0x004A729C */
-void __cdecl GLI_pc_fn_vBlendLightColorRGBA(void)
+void __cdecl GLI_PC_fn_vBlendLightColorRGBA(void)
 {
-    GLI_pc_g_pxAccumCursor[0] = GLI_pc_g_pxLightColour[0] * GLI_pc_g_xLightFactor + GLI_pc_g_pxAccumCursor[0];
-    GLI_pc_g_pxAccumCursor[1] = GLI_pc_g_pxLightColour[1] * GLI_pc_g_xLightFactor + GLI_pc_g_pxAccumCursor[1];
-    GLI_pc_g_pxAccumCursor[2] = GLI_pc_g_pxLightColour[2] * GLI_pc_g_xLightFactor + GLI_pc_g_pxAccumCursor[2];
-    GLI_pc_g_pxAccumCursor[3] = GLI_pc_g_pxLightColour[3] * GLI_pc_g_xLightFactor + GLI_pc_g_pxAccumCursor[3];
+    GLI_PC_g_pxAccumCursor[0] = GLI_PC_g_pxLightColour[0] * GLI_PC_g_xLightFactor + GLI_PC_g_pxAccumCursor[0];
+    GLI_PC_g_pxAccumCursor[1] = GLI_PC_g_pxLightColour[1] * GLI_PC_g_xLightFactor + GLI_PC_g_pxAccumCursor[1];
+    GLI_PC_g_pxAccumCursor[2] = GLI_PC_g_pxLightColour[2] * GLI_PC_g_xLightFactor + GLI_PC_g_pxAccumCursor[2];
+    GLI_PC_g_pxAccumCursor[3] = GLI_PC_g_pxLightColour[3] * GLI_PC_g_xLightFactor + GLI_PC_g_pxAccumCursor[3];
 }
 
-void __cdecl GLI_pc_fn_vBlendLightColorRGB(void)
+void __cdecl GLI_PC_fn_vBlendLightColorRGB(void)
 {
-    GLI_pc_g_pxAccumCursor[0] = GLI_pc_g_pxLightColour[0] * GLI_pc_g_xLightFactor + GLI_pc_g_pxAccumCursor[0];
-    GLI_pc_g_pxAccumCursor[1] = GLI_pc_g_pxLightColour[1] * GLI_pc_g_xLightFactor + GLI_pc_g_pxAccumCursor[1];
-    GLI_pc_g_pxAccumCursor[2] = GLI_pc_g_pxLightColour[2] * GLI_pc_g_xLightFactor + GLI_pc_g_pxAccumCursor[2];
+    GLI_PC_g_pxAccumCursor[0] = GLI_PC_g_pxLightColour[0] * GLI_PC_g_xLightFactor + GLI_PC_g_pxAccumCursor[0];
+    GLI_PC_g_pxAccumCursor[1] = GLI_PC_g_pxLightColour[1] * GLI_PC_g_xLightFactor + GLI_PC_g_pxAccumCursor[1];
+    GLI_PC_g_pxAccumCursor[2] = GLI_PC_g_pxLightColour[2] * GLI_PC_g_xLightFactor + GLI_PC_g_pxAccumCursor[2];
 }
 
-void __cdecl GLI_pc_fn_vBlendLightAlpha(void)
+void __cdecl GLI_PC_fn_vBlendLightAlpha(void)
 {
-    float *p_xColour = GLI_pc_g_pxLightColour;
-    float *p_xAccum  = GLI_pc_g_pxAccumCursor;
-    p_xAccum[3] = p_xColour[3] * GLI_pc_g_xLightFactor + p_xAccum[3];
+    float *p_xColour = GLI_PC_g_pxLightColour;
+    float *p_xAccum  = GLI_PC_g_pxAccumCursor;
+    p_xAccum[3] = p_xColour[3] * GLI_PC_g_xLightFactor + p_xAccum[3];
 }
 
-unsigned long __fastcall GLI_pc_fn_ulTestLightRangeVsSphere(struct GLI_tdstLight_ *p_stLight,
+unsigned long __fastcall GLI_PC_fn_ulTestLightRangeVsSphere(struct GLI_tdstLight_ *p_stLight,
                                                            GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {
     MTH3D_tdstVector stTrs;
@@ -466,9 +466,9 @@ unsigned long __fastcall GLI_pc_fn_ulTestLightRangeVsSphere(struct GLI_tdstLight
     return 0UL;
 }
 
-void __cdecl GLI_pc_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc, float *p_xDst, float *p_xVec);
+void __cdecl GLI_PC_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc, float *p_xDst, float *p_xVec);
 
-void __cdecl GLI_pc_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
+void __cdecl GLI_PC_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                      float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     float axDepth[2500];
@@ -514,7 +514,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_st
     xVS = axS[0] * axT[0] + axS[1] * axT[1] + axS[2] * axT[2];
 
     wCount = p_stVtxBlk->xNbPoints;
-    GLI_pc_fn_vDotVertexArrayWithVector((long)wCount, p_stEngine->GLI_TurnedScaledDisplecedPoint,
+    GLI_PC_fn_vDotVertexArrayWithVector((long)wCount, p_stEngine->GLI_TurnedScaledDisplecedPoint,
                                         axDepth, axR);
 
     xFar = p_stLight->xFar;
@@ -583,7 +583,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_st
             continue;
         }
         xSum = xDz * xDz + xDy * xDy;
-        xRatio = GLI_pc_xFastRecip(xSq) * xSum;
+        xRatio = GLI_PC_xFastRecip(xSq) * xSum;
         if (!(xRatio < xOuter)) {
             continue;
         }
@@ -617,7 +617,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_st
         }
 
         if (bGrid) {
-            xInv = GLI_pc_xFastRecip(xDx);
+            xInv = GLI_PC_xFastRecip(xDx);
             lCellX = (long)(p_stLight->stZBuffer.xCoefX * xDy * xInv);
             lCellY = (long)(p_stLight->stZBuffer.xCoefY * xDz * xInv);
             lHalf = lW >> 1;
@@ -649,7 +649,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_st
     }
 }
 
-void __cdecl GLI_pc_fn_vAccumulateLightColor(struct GLI_tdstLight_ *p_stLight, void *p_vUnused, float *p_xAccum)
+void __cdecl GLI_PC_fn_vAccumulateLightColor(struct GLI_tdstLight_ *p_stLight, void *p_vUnused, float *p_xAccum)
 {
     unsigned char ucMode = p_stLight->ucIsAlpha;
 
@@ -665,7 +665,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightColor(struct GLI_tdstLight_ *p_stLight, v
     }
 }
 
-void __cdecl GLI_pc_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
+void __cdecl GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                              float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     POS_tdstCompletePosition stLightEng;
@@ -733,7 +733,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLigh
                 stVtxEng.xZ = p_xEng->xZ;
                 POS_fn_vMulMatrixVertex(&stVtxLocal, &stLightEngInv, &stVtxEng);
                 POS_fn_vMulMatrixVector(&stNrmLocal, &stEngLightInv, p_xNrm);
-                xAtt = GLI_pc_fn_xLightBoxAttenuation(p_stLight, (MTH3D_tdstVector *)&stVtxLocal,
+                xAtt = GLI_PC_fn_xLightBoxAttenuation(p_stLight, (MTH3D_tdstVector *)&stVtxLocal,
                                                       (MTH3D_tdstVector *)&stNrmLocal);
                 if (p_stLight->bIsPainting == 0) {
                     ulAbsBits = *(unsigned long *)&stNrmLocal.xZ & 0x7FFFFFFFUL;
@@ -760,7 +760,7 @@ void __cdecl GLI_pc_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLigh
 /* 0x00503C20 */
 extern unsigned char GLI_s_aucActiveLightForChar_00503C20[300];
 /* 0x004239F0 */
-extern void __cdecl GLI_pc_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
+extern void __cdecl GLI_PC_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
                                                             long lFirstVertex,
                                                             long lNbVertices);
 
@@ -790,26 +790,26 @@ void __cdecl GLI_vSendObjectToLights(struct GLI_tdstLight_ **p_pstLights, GEO_td
         }
         lType = p_stLight->lTypeOfLight;
         if (lType == 4) {
-            GLI_pc_fn_vAccumulateLightColor(p_stLight, p_stVtxBlk, &p_stColorRLIA->xR);
+            GLI_PC_fn_vAccumulateLightColor(p_stLight, p_stVtxBlk, &p_stColorRLIA->xR);
         } else if (lType == 2) {
-            GLI_pc_fn_vDispatchLightAccumulation(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
+            GLI_PC_fn_vDispatchLightAccumulation(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
         } else if (lType == 1) {
-            GLI_pc_fn_vOffsetVerticesByLightProjection(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
+            GLI_PC_fn_vOffsetVerticesByLightProjection(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
         } else if (lType == 5) {
-            GLI_pc_fn_vAccumulateLightBoxAttenuatedVertices(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
+            GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
         } else if (lType == 3) {
-            if (GLI_pc_fn_ulTestLightRangeVsSphere(p_stLight, p_stEngine) != 0) {
-                GLI_pc_fn_vAccumulateLightPointVertices(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
+            if (GLI_PC_fn_ulTestLightRangeVsSphere(p_stLight, p_stEngine) != 0) {
+                GLI_PC_fn_vAccumulateLightPointVertices(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
             }
         }
     }
-    GLI_pc_fn_vAddWaterDepthColorToVertices(p_stEngine, 0L, (long)p_stVtxBlk->xNbPoints);
+    GLI_PC_fn_vAddWaterDepthColorToVertices(p_stEngine, 0L, (long)p_stVtxBlk->xNbPoints);
 }
 
-typedef int pc_light_pipeline_GLI_pc_fn_vDotVertexArrayWithVector_knob0,
-	pc_light_pipeline_GLI_pc_fn_vDotVertexArrayWithVector_knob1,
-	pc_light_pipeline_GLI_pc_fn_vDotVertexArrayWithVector_knob2;
-void __cdecl GLI_pc_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc,
+typedef int pc_light_pipeline_GLI_PC_fn_vDotVertexArrayWithVector_knob0,
+	pc_light_pipeline_GLI_PC_fn_vDotVertexArrayWithVector_knob1,
+	pc_light_pipeline_GLI_PC_fn_vDotVertexArrayWithVector_knob2;
+void __cdecl GLI_PC_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc,
                                                  float *p_xDst, float *p_xVec)
 {
     float *p_xEnd = p_xDst + lNbOfValues;
@@ -821,15 +821,15 @@ void __cdecl GLI_pc_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAlign
     }
 }
 
-#define GLI_pc_M_ulBits(f)        (*(unsigned long *)&(f))
-#define GLI_pc_M_ulChan(f) \
-    ((GLI_pc_M_ulBits(f) & 0x400000ul) == 0ul ? 0ul : \
-     (((GLI_pc_M_ulBits(f) >> 8) & 0xfful) == 0ul ? (GLI_pc_M_ulBits(f) & 0xfful) : 0xfful))
-#define GLI_pc_M_ulAlphaRaw(f) \
-    ((GLI_pc_M_ulBits(f) & 0x400000ul) == 0ul ? 0ul : \
-     (((GLI_pc_M_ulBits(f) >> 8) & 0xfful) == 0ul ? (GLI_pc_M_ulBits(f) << 24) : 0xff000000ul))
+#define GLI_PC_M_ulBits(f)        (*(unsigned long *)&(f))
+#define GLI_PC_M_ulChan(f) \
+    ((GLI_PC_M_ulBits(f) & 0x400000ul) == 0ul ? 0ul : \
+     (((GLI_PC_M_ulBits(f) >> 8) & 0xfful) == 0ul ? (GLI_PC_M_ulBits(f) & 0xfful) : 0xfful))
+#define GLI_PC_M_ulAlphaRaw(f) \
+    ((GLI_PC_M_ulBits(f) & 0x400000ul) == 0ul ? 0ul : \
+     (((GLI_PC_M_ulBits(f) >> 8) & 0xfful) == 0ul ? (GLI_PC_M_ulBits(f) << 24) : 0xff000000ul))
 
-void __cdecl GLI_pc_fn_vPackVertexColoursIdx(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount, short *psIdx)
+void __cdecl GLI_PC_fn_vPackVertexColoursIdx(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount, short *psIdx)
 {
     short        *psEnd;
     float         fBaseR;
@@ -847,7 +847,7 @@ void __cdecl GLI_pc_fn_vPackVertexColoursIdx(GLI_tdstInternalGlobalValuesFor3dEn
     fBaseG = p_stThis->GLI_stColorsAdd.xG - -24576.0f;
     fBaseB = p_stThis->GLI_stColorsAdd.xB - -24576.0f;
     fBaseA = p_stThis->GLI_stColorsAdd.xA - -24576.0f;
-    ulAlpha = GLI_pc_M_ulChan(fBaseA);
+    ulAlpha = GLI_PC_M_ulChan(fBaseA);
 
     for (; psIdx < psEnd; psIdx++) {
         iOff = (int)*psIdx;
@@ -855,11 +855,11 @@ void __cdecl GLI_pc_fn_vPackVertexColoursIdx(GLI_tdstInternalGlobalValuesFor3dEn
         fG = p_stThis->GLI_aDEF_stColorsRLID[iOff].xG * p_stThis->GLI_stColorsMul.xG + fBaseG;
         fB = p_stThis->GLI_aDEF_stColorsRLID[iOff].xB * p_stThis->GLI_stColorsMul.xB + fBaseB;
         p_stThis->GLI_ScreenPoint[iOff].ulPackedColor =
-            (ulAlpha << 0x18) | GLI_pc_M_ulChan(fB) | (GLI_pc_M_ulChan(fG) << 0x8) | (GLI_pc_M_ulChan(fR) << 0x10);
+            (ulAlpha << 0x18) | GLI_PC_M_ulChan(fB) | (GLI_PC_M_ulChan(fG) << 0x8) | (GLI_PC_M_ulChan(fR) << 0x10);
     }
 }
 
-void __cdecl GLI_pc_fn_vPackVertexColoursAll(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount)
+void __cdecl GLI_PC_fn_vPackVertexColoursAll(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount)
 {
     float         fBaseR;
     float         fBaseG;
@@ -877,7 +877,7 @@ void __cdecl GLI_pc_fn_vPackVertexColoursAll(GLI_tdstInternalGlobalValuesFor3dEn
     fBaseG = p_stThis->GLI_stColorsAdd.xG - -24576.0f;
     fBaseB = p_stThis->GLI_stColorsAdd.xB - -24576.0f;
     fBaseA = p_stThis->GLI_stColorsAdd.xA - -24576.0f;
-    ulAlpha = GLI_pc_M_ulChan(fBaseA);
+    ulAlpha = GLI_PC_M_ulChan(fBaseA);
 
     if (sCount != 0) {
         p_stCol = p_stThis->GLI_aDEF_stColorsRLID;
@@ -887,7 +887,7 @@ void __cdecl GLI_pc_fn_vPackVertexColoursAll(GLI_tdstInternalGlobalValuesFor3dEn
             fR = p_stCol->xR * p_stThis->GLI_stColorsMul.xR + fBaseR;
             fG = p_stCol->xG * p_stThis->GLI_stColorsMul.xG + fBaseG;
             fB = p_stCol->xB * p_stThis->GLI_stColorsMul.xB + fBaseB;
-            p_stOut->ulPackedColor = (ulAlpha << 0x18) | GLI_pc_M_ulChan(fB) | (GLI_pc_M_ulChan(fG) << 0x8) | (GLI_pc_M_ulChan(fR) << 0x10);
+            p_stOut->ulPackedColor = (ulAlpha << 0x18) | GLI_PC_M_ulChan(fB) | (GLI_PC_M_ulChan(fG) << 0x8) | (GLI_PC_M_ulChan(fR) << 0x10);
             p_stCol++;
             p_stOut++;
             sLeft--;
@@ -895,7 +895,7 @@ void __cdecl GLI_pc_fn_vPackVertexColoursAll(GLI_tdstInternalGlobalValuesFor3dEn
     }
 }
 
-void __cdecl GLI_pc_fn_vPackVertexColoursIdxRaw(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount, short *psIdx)
+void __cdecl GLI_PC_fn_vPackVertexColoursIdxRaw(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount, short *psIdx)
 {
     float         fBaseR;
     float         fBaseG;
@@ -922,10 +922,10 @@ void __cdecl GLI_pc_fn_vPackVertexColoursIdxRaw(GLI_tdstInternalGlobalValuesFor3
             fG = p_stThis->GLI_aDEF_stColorsRLID[iOff].xG * p_stThis->GLI_stColorsMul.xG + fBaseG;
             fB = p_stThis->GLI_aDEF_stColorsRLID[iOff].xB * p_stThis->GLI_stColorsMul.xB + fBaseB;
             fA = p_stThis->GLI_aDEF_stColorsRLID[iOff].xA * p_stThis->GLI_stColorsMul.xA + fBaseA;
-            ulOut = GLI_pc_M_ulChan(fR) << 0x10;
-            ulOut = ulOut | (GLI_pc_M_ulChan(fG) << 0x8);
-            ulOut = ulOut | GLI_pc_M_ulChan(fB);
-            ulOut = ulOut | GLI_pc_M_ulAlphaRaw(fA);
+            ulOut = GLI_PC_M_ulChan(fR) << 0x10;
+            ulOut = ulOut | (GLI_PC_M_ulChan(fG) << 0x8);
+            ulOut = ulOut | GLI_PC_M_ulChan(fB);
+            ulOut = ulOut | GLI_PC_M_ulAlphaRaw(fA);
             p_stThis->GLI_ScreenPoint[iOff].ulPackedColor = ulOut;
             psIdx++;
             sLeft--;
@@ -933,7 +933,7 @@ void __cdecl GLI_pc_fn_vPackVertexColoursIdxRaw(GLI_tdstInternalGlobalValuesFor3
     }
 }
 
-void __cdecl GLI_pc_fn_vPackVertexColoursAllRaw(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount)
+void __cdecl GLI_PC_fn_vPackVertexColoursAllRaw(GLI_tdstInternalGlobalValuesFor3dEngine *p_stThis, short sCount)
 {
     float         fBaseR;
     float         fBaseG;
@@ -962,10 +962,10 @@ void __cdecl GLI_pc_fn_vPackVertexColoursAllRaw(GLI_tdstInternalGlobalValuesFor3
             fG = p_stCol->xG * p_stThis->GLI_stColorsMul.xG + fBaseG;
             fB = p_stCol->xB * p_stThis->GLI_stColorsMul.xB + fBaseB;
             fA = p_stCol->xA * p_stThis->GLI_stColorsMul.xA + fBaseA;
-            p_stOut->ulPackedColor = GLI_pc_M_ulChan(fR) << 0x10;
-            p_stOut->ulPackedColor = p_stOut->ulPackedColor | (GLI_pc_M_ulChan(fG) << 0x8);
-            p_stOut->ulPackedColor = p_stOut->ulPackedColor | GLI_pc_M_ulChan(fB);
-            p_stOut->ulPackedColor = p_stOut->ulPackedColor | GLI_pc_M_ulAlphaRaw(fA);
+            p_stOut->ulPackedColor = GLI_PC_M_ulChan(fR) << 0x10;
+            p_stOut->ulPackedColor = p_stOut->ulPackedColor | (GLI_PC_M_ulChan(fG) << 0x8);
+            p_stOut->ulPackedColor = p_stOut->ulPackedColor | GLI_PC_M_ulChan(fB);
+            p_stOut->ulPackedColor = p_stOut->ulPackedColor | GLI_PC_M_ulAlphaRaw(fA);
             p_stCol++;
             p_stOut++;
             sLeft--;

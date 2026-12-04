@@ -123,7 +123,7 @@
 "name": "GLI_DRV_vSendSpriteToClipWithUV",
 "src": "clip/GLI_DRV_vSendSpriteToClipWithUV.c",
 "len": 768,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x10001EE0",
@@ -165,21 +165,21 @@
 "name": "GLI_PL_BackfaceCullA",
 "src": "clip/clip_pipeline_labels.c",
 "len": 75,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x100027D0",
 "name": "GLI_PL_BackfaceCullB",
 "src": "clip/clip_pipeline_labels.c",
 "len": 75,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x10002820",
 "name": "GLI_PL_CopyUVOffset",
 "src": "clip/clip_pipeline_labels.c",
 "len": 152,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x100028C0",
@@ -221,7 +221,7 @@
 "name": "GLI_PL_BackfaceCull",
 "src": "clip/clip_pipeline_labels.c",
 "len": 42,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x10002AC0",
@@ -249,7 +249,7 @@
 "name": "GLI_PL_XSignCheck",
 "src": "clip/clip_pipeline_labels.c",
 "len": 41,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x10002BB0",

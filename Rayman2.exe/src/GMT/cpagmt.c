@@ -34,7 +34,7 @@ extern void __cdecl GLI_xDuplicateMaterial(void **p_hDest, void *hSource);
 
 #define gmt_pal_bounds_lo (MMG_g_p_GmtPalBlockInfo->p_cBeginBlock)
 #define gmt_pal_bounds_hi (MMG_g_p_GmtPalBlockInfo->p_cEndBlock)
-#define gmt_erm_diag_flag MMG_g_ucErmChannelId   /* 0x004A11C4 */
+#define gmt_erm_diag_flag g_ucMmgModuleId   /* 0x004A11C4 */
 
 /* 0x004A0CBC */
 unsigned char g_ucGmtModuleId = 0xFF;

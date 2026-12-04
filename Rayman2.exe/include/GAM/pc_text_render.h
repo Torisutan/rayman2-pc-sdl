@@ -3,7 +3,7 @@
 #include "GMT/GMT_types.h"
 #include "ACP/ACP_types.h"
 
-extern void *g_hTextVisualMaterial;
+extern ACP_tdxHandleOfMaterial g_hTextVisualMaterial;
 extern GMT_tdxHandleToGameMaterial g_hTextGameMaterial;
 extern void *g_hTextTexture;
 

@@ -34,8 +34,8 @@
 #define C_ucLanguageChosenDsgVar    42
 #define C_ulLanguageChosenBit       1006
 
-extern unsigned long GAM_pc_g_ulNbFixObject;
-extern unsigned long GAM_pc_g_a_ulFixObject[21];
+extern unsigned long GAM_PC_g_ulNbFixObject;
+extern unsigned long GAM_PC_g_a_ulFixObject[21];
 extern char *__cdecl fn_szFindPersonalTypeNameOfPersonalType(long otType);
 extern unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex,
                                             AI_tdstMind *p_stMind, AI_tdstGetSetParam *p_stGetSetParam);
@@ -43,7 +43,7 @@ extern unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char uc
 /*----------------------------------------------------------------------------------------*/
 void GAM_fn_vLanguageChosen(void)
 {
-    GLI_pc_fn_vWriteIniString(C_szIniSection, GAM_C_szIniLanguageChosen, "1");
+    GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniLanguageChosen, "1");
 }
 
 /*----------------------------------------------------------------------------------------*/
@@ -52,9 +52,9 @@ static AI_tdstMind *fn_p_stFindFixCharacterMind(const char *szName)
 {
     unsigned long i;
 
-    for (i = 0; i < GAM_pc_g_ulNbFixObject; i++)
+    for (i = 0; i < GAM_PC_g_ulNbFixObject; i++)
     {
-        tdstEngineObject *p_stObject = (tdstEngineObject *)GAM_pc_g_a_ulFixObject[i];
+        tdstEngineObject *p_stObject = (tdstEngineObject *)GAM_PC_g_a_ulFixObject[i];
         char *szPersonal;
 
         if (p_stObject == NULL || p_stObject->h_StandardGame == NULL || p_stObject->h_Brain == NULL)
@@ -77,7 +77,7 @@ void GAM_fn_vLanguageOnceAfterLoad(void)
     AI_tdstGetSetParam stParam;
 
     szValue[0] = '\0';
-    GLI_pc_fn_vReadIniString(C_szIniSection, GAM_C_szIniLanguageChosen, sizeof(szValue), szValue);
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniLanguageChosen, sizeof(szValue), szValue);
     if (strcmp(szValue, "1") != 0)
         return;
 

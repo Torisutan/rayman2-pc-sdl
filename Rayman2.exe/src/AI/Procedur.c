@@ -13,6 +13,7 @@
 #include "AI/AI_globals.h"
 #include "AI/GSParam.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/cineinfo.h"
 #include "GAM/ToolCam.h"
@@ -24,10 +25,12 @@
 #include "GAM/MSPrtSrc.h"
 #include "GAM/effect.h"
 #include "GAM/MSSound.h"
+#include "SND/sndtype.h"
+#include "SND/sndreal.h"
 #include "GAM/HitPts.h"
 #include "GAM/Caps.h"
 #include "GLI/Proj.h"
-#include "GLI/light_fog.h"
+#include "GLI/light.h"
 #include "GLI/GLI_globals.h"
 #include "GAM/GAM_globals.h"
 #include "MEC/MECPfm.h"
@@ -36,6 +39,7 @@
 #include "AI/CAM_Tool.h"
 #include "GEO/GeoObj.h"
 #include "MEC/MEC.h"
+#include "MEC/DNMSurSt.h"
 #include "MEC/MECTools.h"
 #include "GMT/GmtFunct.h"
 #include "SCT/Sector.h"
@@ -61,12 +65,8 @@ extern void          __cdecl IPT_fn_vDesactivateEntryElement(void *hEntryElement
 extern unsigned char __cdecl IPT_fn_bModifyIPTAction(void *hElementToChange, void *hReplacingElement);
 extern void __cdecl fn_vSetProcedureActionReturn(unsigned char ucActionReturn);
 extern void *__cdecl fn_hGetStateMechanicsIdCard(tdxHandleToState h_State);
-extern void __cdecl fn_vSetHitPointsToInitValue(void *p_stObject);
-extern void __cdecl fn_vSetHitPointsMaxToInitValue(void *p_stObject);
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
 extern void __cdecl ANI_fn_vFreeze(HIE_tdstSuperObject *hSuperObjPerso);
 extern void __cdecl ANI_fn_vUnFreeze(HIE_tdstSuperObject *hSuperObjPerso);
-extern ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(HIE_tdstSuperObject *hSupObj);
 extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSetHitPoints( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject);
@@ -78,9 +78,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAddHitPoints( HIE_tdstSuperObject *p_SuperO
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSubHitPoints( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject);
 #define AI_M_pfn_fn_p_stSubHitPoints           fn_p_stSubHitPoints
-#define AI_M_pfn_fn_vSetHitPointsInit          ((void (__cdecl *)(void *, unsigned char))fn_vSetHitPointsInit)
-#define AI_M_pfn_fn_vSetHitPointsToInitValue   ((void (__cdecl *)(void *))fn_vSetHitPointsToInitValue)
-#define AI_M_pfn_fn_vSetHitPointsToMaxValue    ((void (__cdecl *)(void *))fn_vSetHitPointsToMaxValue)
+#define AI_M_pfn_fn_vSetHitPointsInit          fn_vSetHitPointsInit
+#define AI_M_pfn_fn_vSetHitPointsToInitValue   fn_vSetHitPointsToInitValue
+#define AI_M_pfn_fn_vSetHitPointsToMaxValue    fn_vSetHitPointsToMaxValue
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSetHitPointsMax( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject);
 
@@ -91,10 +91,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAddHitPointsMax( HIE_tdstSuperObject *p_Sup
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSubHitPointsMax( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, void *p_stObject);
 #define AI_M_pfn_fn_p_stSubHitPointsMax        fn_p_stSubHitPointsMax
-#define AI_M_pfn_fn_vSetHitPointsMaxToInit     ((void (__cdecl *)(void *))fn_vSetHitPointsMaxToInitValue)
-#define AI_M_pfn_fn_vSetHitPointsMaxToMax      ((void (__cdecl *)(void *))fn_vSetHitPointsMaxToMaxValue)
+#define AI_M_pfn_fn_vSetHitPointsMaxToInit     fn_vSetHitPointsMaxToInitValue
+#define AI_M_pfn_fn_vSetHitPointsMaxToMax      fn_vSetHitPointsMaxToMaxValue
 
-#define AI_M_pfn_fn_h_StandardGameGetSuperObject  ((HIE_tdstSuperObject *(__cdecl *)(void *))&fn_h_StandardGameGetSuperObject)
+#define AI_M_pfn_fn_h_StandardGameGetSuperObject  fn_h_StandardGameGetSuperObject
 
 /* 0x00470210 */
 extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
@@ -113,23 +113,23 @@ extern void __cdecl fn_vAffectZddInList(void *p_List, void *p_stPerso, unsigned 
 /* 0x004837A0 */
 extern void __cdecl fn_vAffectZdeInList();
 extern void __cdecl fn_vAffectTypeZdeWithTypeZdeInList();
-#define AI_M_pfn_fn_vAffectZdeInList                 ((void (__cdecl *)(void *, HIE_tdstSuperObject *, int, long, unsigned short))fn_vAffectZdeInList)
-#define AI_M_pfn_fn_vAffectTypeZdeWithTypeZdeInList  ((void (__cdecl *)(void *, HIE_tdstSuperObject *, unsigned short, unsigned short))fn_vAffectTypeZdeWithTypeZdeInList)
+#define AI_M_pfn_fn_vAffectZdeInList                 fn_vAffectZdeInList
+#define AI_M_pfn_fn_vAffectTypeZdeWithTypeZdeInList  fn_vAffectTypeZdeWithTypeZdeInList
 /* 0x0042DE20 */
 extern void __cdecl GMT_fn_vResetEntireMask(unsigned short *_p_xMask);
-#define AI_M_pfn_GMT_fn_vResetEntireMask             ((void (__cdecl *)(unsigned short *))&GMT_fn_vResetEntireMask)
+#define AI_M_pfn_GMT_fn_vResetEntireMask             GMT_fn_vResetEntireMask
 
 /* 0x00483120 */
 extern void __cdecl fn_vPutInList(void *p_List, void *p_Perso);
-#define AI_M_pfn_fn_vPutInList                   ((void (__cdecl *)(void *, void *))&fn_vPutInList)
+#define AI_M_pfn_fn_vPutInList                   fn_vPutInList
 /* 0x483150 */
 extern void __cdecl fn_vInsertPersoAtPositionInList(void *p_List, void *p_Perso, unsigned char ucPosition);
 extern char __cdecl fn_bFindPersoAndDeleteInList(void *p_List, void *p_Perso);
-#define AI_M_pfn_fn_vInsertPersoAtPositionInList ((void (__cdecl *)(void *, void *, long))&fn_vInsertPersoAtPositionInList)
+#define AI_M_pfn_fn_vInsertPersoAtPositionInList fn_vInsertPersoAtPositionInList
 
 extern void __cdecl fn_vDeletePersoAtPositionInList(void *p_List, unsigned char ucPosition);
 #define AI_M_pfn_fn_vDeletePersoAtPositionInList fn_vDeletePersoAtPositionInList
-#define AI_M_pfn_fn_bFindPersoAndDeleteInList    ((int (__cdecl *)(void *, void *))&fn_bFindPersoAndDeleteInList)
+#define AI_M_pfn_fn_bFindPersoAndDeleteInList    fn_bFindPersoAndDeleteInList
 
 extern AI_tdstNodeInterpret *__cdecl fn_p_stListSelect(void *p_List, char b_cInverse, AI_tdstNodeInterpret *p_stTree);
 #define AI_M_pfn_fn_p_stListSelect               fn_p_stListSelect
@@ -138,52 +138,31 @@ extern AI_tdstNodeInterpret *__cdecl fn_p_stListSort(void *p_List, unsigned char
 #define AI_M_pfn_fn_p_stListSort                 fn_p_stListSort
 /* 0x4833D0 */
 extern void __cdecl fn_vSortListByFamily(void *p_List, void *hFamily);
-#define AI_M_pfn_fn_vSortListByFamily            ((void (__cdecl *)(void *, void *))&fn_vSortListByFamily)
+#define AI_M_pfn_fn_vSortListByFamily            fn_vSortListByFamily
 /* 0x483460 */
 extern void __cdecl fn_vSortListByModel(void *p_stList, void *_p_stModel);
-#define AI_M_pfn_fn_vSortListByModel             ((void (__cdecl *)(void *, void *))&fn_vSortListByModel)
-#define AI_M_pfn_fn_p_stGetPersoInList2          ((HIE_tdstSuperObject *(__cdecl *)(void *, unsigned char))fn_p_stGetPersoInList)
+#define AI_M_pfn_fn_vSortListByModel             fn_vSortListByModel
+#define AI_M_pfn_fn_p_stGetPersoInList2          fn_p_stGetPersoInList
 
 #include "AI/AI_Struc.h"
 #include "AI/List.h"
 #include "HIE/HieSpObj.h"
-
-static __inline struct HIE_tdstSuperObject *HIE_fn_hGetSuperObjectNextBrother(struct HIE_tdstSuperObject *_hSprObj)
-{
-    return HIE_M_hNextChild(_hSprObj);
-}
-
-static __inline struct HIE_tdstSuperObject *HIE_fn_hGetSuperObjectFirstChild(struct HIE_tdstSuperObject *_hSprObj)
-{
-    return HIE_M_hFirstChild(_hSprObj);
-}
-
-#define HIE_C_InvalidSuperObject ((HIE_tdstSuperObject *)0)
+#include "SPO/HieDef.h"
 #define HIE_fn_bIsSuperObjectValid(hSuperObject) ((hSuperObject)!=HIE_C_InvalidSuperObject)
-
-static __inline void *fn_h3dDataGetFamily(MS_tdxHandleTo3dData h_3dData)
-{
-    return(h_3dData->h_Family);
-}
+#include "GAM/Actions/3dData.h"
 
 /* 0x483510 */
 extern void __cdecl fn_vUnionList(void *p_ListA, void *p_ListB, void *p_ListC);
 extern void __cdecl fn_vInterList(void *p_ListA, void *p_ListB, void *p_ListC);
 extern void __cdecl fn_vDiffList(void *p_ListA, void *p_ListB, void *p_ListC);
 extern void __cdecl fn_vAddList(void *p_ListA, void *p_ListB);
-#define AI_M_pfn_fn_vUnionList ((void (__cdecl *)(void *, void *, void *))&fn_vUnionList)
-#define AI_M_pfn_fn_vInterList ((void (__cdecl *)(void *, void *, void *))&fn_vInterList)
-#define AI_M_pfn_fn_vDiffList  ((void (__cdecl *)(void *, void *, void *))&fn_vDiffList)
-#define AI_M_pfn_fn_vAddList   ((void (__cdecl *)(void *, void *))&fn_vAddList)
+#define AI_M_pfn_fn_vUnionList fn_vUnionList
+#define AI_M_pfn_fn_vInterList fn_vInterList
+#define AI_M_pfn_fn_vDiffList  fn_vDiffList
+#define AI_M_pfn_fn_vAddList   fn_vAddList
 
 #include "AI/AITools.h"
 #include "PRT/PRT_types.h"
-
-#define AI_GLI_cGlobalForceFogIsOn  (*(char  *)GLI_g_cGlobalFogIsOn_ADDR)
-
-float AI_GLI_a_xFogColor[4];   /* 0x00504000 */
-
-float AI_GLI_a_xSavedFogColor[4];   /* 0x00503D94 */
 
 long  AI_TEXT_gai_IntParameters[10];   /* 0x004E9620 */
 float AI_TEXT_gax_RealParameters[10];  /* 0x004E9500 */
@@ -201,12 +180,12 @@ extern AI_tdstProcedureEntry a_stProcedureTable[];   /* 0x004A43E0 */
 
 /* 0x00440B50 */
 extern void __cdecl MGT_fn_vAddObjectToMagnetList(HIE_tdstSuperObject *p_stObject);
-#define AI_M_pfn_MSMagnetGetStatus         ((unsigned char (__cdecl *)(void *))fn_lMSMagnetGetStatus)
-#define AI_M_pfn_MSMagnetSetStatus         ((void (__cdecl *)(void *, unsigned char))fn_vMSMagnetSetStatus)
-#define AI_M_pfn_MSMagnetSetStrength       ((void (__cdecl *)(void *, float))fn_vMSMagnetSetStrength)
-#define AI_M_pfn_MSMagnetSetFar            ((void (__cdecl *)(void *, float))fn_vMSMagnetSetFar)
-#define AI_M_pfn_MSMagnetSetNear           ((void (__cdecl *)(void *, float))fn_vMSMagnetSetNear)
-#define AI_M_pfn_MSMagnetSetDuration       ((void (__cdecl *)(void *, unsigned long))fn_vMSMagnetSetDuration)
+#define AI_M_pfn_MSMagnetGetStatus         fn_lMSMagnetGetStatus
+#define AI_M_pfn_MSMagnetSetStatus         fn_vMSMagnetSetStatus
+#define AI_M_pfn_MSMagnetSetStrength       fn_vMSMagnetSetStrength
+#define AI_M_pfn_MSMagnetSetFar            fn_vMSMagnetSetFar
+#define AI_M_pfn_MSMagnetSetNear           fn_vMSMagnetSetNear
+#define AI_M_pfn_MSMagnetSetDuration       fn_vMSMagnetSetDuration
 
 extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError(uwError) \
@@ -228,39 +207,35 @@ static HIE_tdstSuperObject *AI_p_stResolveUltraPerso(
 #define AI_PRT_hMSPrtSrc(perso)  M_GetMSHandle((perso), MSPrtSrc)
 /* 0x0042DB30 */
 extern void *__cdecl fn_hMSPrtSrcGetFootPath(void *h_MSPrtSrc);
-#define AI_M_pfn_MSPrtSrcGetFootPath   ((void *(__cdecl *)(void *))&fn_hMSPrtSrcGetFootPath)
-
-static const unsigned long AI_GLI_x0_1_bits = 0x3DCCCCCDu;
-#define AI_GLI_x0_1  (*(const float *)&AI_GLI_x0_1_bits)
+#define AI_M_pfn_MSPrtSrcGetFootPath   fn_hMSPrtSrcGetFootPath
 
 extern void __cdecl GLI_fn_SinusEffect_vSetState(unsigned char v);   /* 0x00423C00 */
 /* 0x00423C50 */
 extern void __cdecl GLI_fn_SinusEffect_vSetFreq(long _lXFreq, long _lYFreq, long _lZFreq);
-extern void __cdecl GLI_fn_SinusEffect_vSetAmplitude(void *_p_stAmpVector);
-#define AI_M_pfn_SinusEffect_SetFreq      ((void (__cdecl *)(long, long, long))&GLI_fn_SinusEffect_vSetFreq)
-#define AI_M_pfn_SinusEffect_SetAmplitude ((void (__cdecl *)(float *))&GLI_fn_SinusEffect_vSetAmplitude)
+extern void __cdecl GLI_fn_SinusEffect_vSetAmplitude(MTH3D_tdstVector *_p_stAmpVector);
 /* 0x00423C30 */
 extern char __cdecl GLI_fn_SinusEffect_vGetFlag(void);
 extern void __cdecl GLI_fn_SinusEffect_vSetFlag(char _cFlag);
-#define AI_M_pfn_SinusEffect_GetFlag      ((unsigned char (__cdecl *)(void))&GLI_fn_SinusEffect_vGetFlag)
-#define AI_M_pfn_SinusEffect_SetFlag      ((void (__cdecl *)(unsigned char))&GLI_fn_SinusEffect_vSetFlag)
+#define AI_M_pfn_SinusEffect_GetFlag      GLI_fn_SinusEffect_vGetFlag
+#define AI_M_pfn_SinusEffect_SetFlag      GLI_fn_SinusEffect_vSetFlag
 #define AI_M_pfn_SinusEffect_SetState(v)  GLI_fn_SinusEffect_vSetState((unsigned char)(v))
 /* 0x00423E80 */
-extern void __cdecl GLI_vSetSinusEffectOnRLIBase(long xRed, long xGreen, long xBlue);
-extern void __cdecl GLI_vSetSinusEffectOnRLIAmp(long xRed, long xGreen, long xBlue);
-#define AI_M_pfn_SinusEffect_SetRLIBase   ((void (__cdecl *)(float, float, float))&GLI_vSetSinusEffectOnRLIBase)
-#define AI_M_pfn_SinusEffect_SetRLIAmp    ((void (__cdecl *)(float, float, float))&GLI_vSetSinusEffectOnRLIAmp)
+extern void __cdecl GLI_vSetSinusEffectOnRLIBase(MTH_tdxReal xRed, MTH_tdxReal xGreen, MTH_tdxReal xBlue);
+extern void __cdecl GLI_vSetSinusEffectOnRLIAmp(MTH_tdxReal xRed, MTH_tdxReal xGreen, MTH_tdxReal xBlue);
+#define AI_M_pfn_SinusEffect_SetRLIBase   GLI_vSetSinusEffectOnRLIBase
+#define AI_M_pfn_SinusEffect_SetRLIAmp    GLI_vSetSinusEffectOnRLIAmp
 #define AI_C_SinusEffect_cAffectSecondViewPort  1
 #define AI_C_SinusEffect_cUseZFactor            2
 
 #define AI_g_ulEngineDisplayMode  (*(unsigned long *)(GAM_ENGINE_BASE + 0x60))
 
-#define AI_M_pfn_IPT_DesactivateEntryElement ((void (__cdecl *)(long))IPT_fn_vDesactivateEntryElement)
-#define AI_M_pfn_IPT_ActivateEntryElement    ((void (__cdecl *)(long))IPT_fn_vActivateEntryElement)
+#include "IPT/IPT_Hdl.h"
+#define AI_M_pfn_IPT_DesactivateEntryElement IPT_fn_vDesactivateEntryElement
+#define AI_M_pfn_IPT_ActivateEntryElement    IPT_fn_vActivateEntryElement
 
 #define AI_M_p_stMindRaw(obj)  AI_M_stGetMindOfSuperObj(obj)
 
-#define AI_M_pfn_fn_vSetProcedureActionReturn ((void  (__cdecl *)(long))fn_vSetProcedureActionReturn)
+#define AI_M_pfn_fn_vSetProcedureActionReturn fn_vSetProcedureActionReturn
 
 #define AI_C_ACTION_CHANGE_COMPORT            8
 
@@ -272,8 +247,8 @@ extern ACP_tdxBool __cdecl PLA_fn_bSetNewStateWithRandom(HIE_tdstSuperObject *p_
 #define AI_M_pfn_PLA_bSetNewStateWithRandom PLA_fn_bSetNewStateWithRandom
 /* 0x00419B90 */
 extern void *__cdecl fn_p_stDynamGetDynamics(void *h_Dynam);
-#define AI_M_pfn_fn_p_stDynamGetDynamics    ((void *(__cdecl *)(void *))&fn_p_stDynamGetDynamics)
-#define AI_M_pfn_fn_hGetStateMechanicsIdCard ((void *(__cdecl *)(void *))fn_hGetStateMechanicsIdCard)
+#define AI_M_pfn_fn_p_stDynamGetDynamics    fn_p_stDynamGetDynamics
+#define AI_M_pfn_fn_hGetStateMechanicsIdCard fn_hGetStateMechanicsIdCard
 #define AI_C_ACTION_ENGINE_STOP_RULE        2
 
 AI_tdstNodeInterpret *AI_g_a_p_stLoopInit[50];
@@ -295,11 +270,11 @@ extern void __cdecl fn_vDesactiveAnObject(struct tdstEngineObject_ *p_stObject);
 #define AI_M_pfn_fn_szGetStringFromParam   fn_szGetStringFromTextOrStringParam
 
 extern void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskForAutosave);
-#define AI_M_pfn_GAM_vAskToChangeLevel     ((void  (__cdecl *)(char *, char))&GAM_fn_vAskToChangeLevel)
+#define AI_M_pfn_GAM_vAskToChangeLevel     GAM_fn_vAskToChangeLevel
 #define AI_M_pfn_HIE_vInvalidateHierarchy  HIE_fn_vInvalidateHierarchy
 #define AI_M_pfn_MEC_vFreePlatformLink     MEC_fn_vFreePlatformLink
 
-#define AI_M_pfn_fn_vReputCharacterSOAtWorld ((void (__cdecl *)(void *))&fn_vReputCharacterSuperObjectAtTheWorld)
+#define AI_M_pfn_fn_vReputCharacterSOAtWorld fn_vReputCharacterSuperObjectAtTheWorld
 #define AI_M_pfn_HIE_vChangeFather         HIE_fn_vChangeFather
 #define AI_M_pfn_fn_vSaveEngineClock       fn_vSaveEngineClock
 #define AI_M_pfn_fn_vLoadEngineClock       fn_vLoadEngineClock
@@ -317,7 +292,7 @@ extern void __cdecl fn_vSnifThePlayerIsDeadWithResurrectionAt(HIE_tdstSuperObjec
 extern void __cdecl fn_vExchangeTwoObjectsInCurrentObjectsTable(HIE_tdstSuperObject *p_stSuperObject, unsigned short w_ObjectA, unsigned short w_ObjectB);
 
 extern unsigned short __cdecl fn_uwGetObjectTableNumberOfelements(tdxHandleToObjectsTablesList _hTargetTable);
-#define AI_M_pfn_fn_uwGetObjectTableNb ((short (__cdecl *)(void *))fn_uwGetObjectTableNumberOfelements)
+#define AI_M_pfn_fn_uwGetObjectTableNb fn_uwGetObjectTableNumberOfelements
 extern void __cdecl fn_vCopyObjectFromObjectTabletoAnother(tdxHandleToObjectsTablesList _hTargetTable, tdxHandleToObjectsTablesList _hSourceTable,unsigned short _uwTargetObject, unsigned short _uwSourceObject);
 #define AI_M_pfn_fn_vCopyObjectInTable fn_vCopyObjectFromObjectTabletoAnother
 
@@ -363,19 +338,8 @@ static const unsigned long AI_x0_001_bits    = 0x3A83126Fu;
 unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex, void *p_stMind, void *p_stGetSetParam);
 
 #define AI_M_pfn_GMT_fn_hGetVisualMaterial  GMT_fn_hGetVisualMaterial
-/* 0x004249E0 */
-extern void __cdecl GLI_xSetMaterialTextureScrollingCoef(void *hMaterial, long lNumberOfTexture, long bSwitch, float fUSpeed, float fVSpeed);
+#include "GLI/Material.h"
 #define AI_M_pfn_GLI_xSetMaterialTextureScrollingCoef GLI_xSetMaterialTextureScrollingCoef
-
-extern void __cdecl GLI_xSetMaterialColor(void *hMaterial, void *p_stColor);
-extern void __cdecl GLI_xSetMaterialDiffuseCoef(void *hMaterial, void *p_stColor);
-extern void __cdecl GLI_xSetMaterialAmbientCoef(void *hMaterial, void *p_stColor);
-extern void __cdecl GLI_xSetMaterialSpecularCoef(void *hMaterial, long lExp, void *p_stColor);
-extern void __cdecl GLI_xGetMaterialSpecularCoef(void *hMaterial, long *p_lExp, void *p_stColor);
-extern void __cdecl GLI_vSetCurrentAnimatedTextureNumber(void *hMaterial, long lTextureNumber);
-extern void __cdecl GLI_vLockAnimatedTexture(void *hMaterial);
-extern void __cdecl GLI_vUnLockAnimatedTexture(void *hMaterial);
-extern void __cdecl GLI_vSetMaterialAsChromed(void *hMaterial, long bChromed);  /* 0x4249e0 */
 
 /* 0x00472FA0 */
 extern void AGO_vAddParticle(unsigned long PartType, MTH3D_tdstVector *pPos,
@@ -389,20 +353,19 @@ extern void __cdecl fn_vChangeFxVolumeValue(unsigned long ulValue);
 #define AI_M_pfn_fn_vChangeMusicVolumeValue fn_vChangeMusicVolumeValue
 #define AI_M_pfn_fn_vChangeFxVolumeValue    fn_vChangeFxVolumeValue
 extern unsigned char __cdecl IPT_fn_bChangeIPTValue(struct IPT_tdstEntryElement_ *_hElement, unsigned char ucWhichTest);
-#define AI_M_pfn_IPT_fn_bChangeIPTValue     ((char (__cdecl *)(void *, long))IPT_fn_bChangeIPTValue)
-#define AI_M_pfn_IPT_fn_bModifyIPTAction    ((char (__cdecl *)(void *, void *))IPT_fn_bModifyIPTAction)
+#define AI_M_pfn_IPT_fn_bChangeIPTValue     IPT_fn_bChangeIPTValue
+#define AI_M_pfn_IPT_fn_bModifyIPTAction    IPT_fn_bModifyIPTAction
 #define AI_IPT_C_Exchange                   1L
 
 #define AI_M_g_h_StdCamCaracter    (GAM_g_stEngineStructure.h_StdCamCaracter)
-#define AI_C_ucNbOfCheckedSpeeds   8
 
 /* 0x432D30 */
 extern void __cdecl MEC_vImposeTranslation(DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stVector);
 extern void __cdecl MEC_vImposeRotationMatrix(DNM_tdstDynamics *p_stDynamic, POS_tdxHandleToPosition hRotationMatrix);
-#define AI_M_pfn_MEC_vImposeRotationMatrix   ((void (__cdecl *)(void *, POS_tdstCompletePosition *))&MEC_vImposeRotationMatrix)
+#define AI_M_pfn_MEC_vImposeRotationMatrix   MEC_vImposeRotationMatrix
 #define AI_M_pfn_HIE_vComputeNewRelativeMatrix HIE_fn_vComputeNewRelativeMatrix
 #define AI_M_pfn_HIE_vRefreshHierarchy       HIE_fn_vRefreshHierarchy
-#define AI_M_3D_pfn_DynamGetDynamics         ((void *(__cdecl *)(void *))&fn_p_stDynamGetDynamics)
+#define AI_M_3D_pfn_DynamGetDynamics         fn_p_stDynamGetDynamics
 
 #define AI_3D_xDegToRad  AI_xDegToRad   /* 0x0049CBF0 */
 #define AI_3D_xEpsilon   AI_x0_001      /* 0x0049CBF4 */
@@ -413,7 +376,7 @@ static const unsigned long AI_3D_xOne_bits       = 0x3F800000u;
 #define AI_3D_M_pEngineObj(so)     HIE_fn_hGetSuperObjectObject((so))
 #define AI_3D_M_hDynam(so)         (((struct tdstEngineObject_ *)AI_3D_M_pEngineObj(so))->h_Dynam)
 
-static __inline ACP_tdxBool HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tdstSuperObject *_hSO )
+static __inline ACP_tdxBool HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tdstSuperObject_ *_hSO )
 {
     return (ACP_tdxBool) (_hSO->ulFlags & HIE_C_Flag_ulNoTransformationMatrix);
 }
@@ -429,8 +392,7 @@ static __inline void fn_v3dDataSetAnimMatrixHasChanged(MS_tdxHandleTo3dData h_3d
 
 /* 0x432da0 */
 extern void __cdecl MEC_vInitTranslation(DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *hSupObj, MTH3D_tdstVector *p_stVector);
-#define AI_M_pfn_MEC_vInitTranslation \
-    ((void (__cdecl *)(void *, void *, float *))&MEC_vInitTranslation)
+#define AI_M_pfn_MEC_vInitTranslation MEC_vInitTranslation
 
 extern void *__cdecl fn_hMSLightGetLightNodeInSector(void *_hMSLight);   /* 0x00415FE0 */
 extern void  __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);         /* 0x0044C070 */
@@ -454,14 +416,14 @@ extern void __cdecl JFFTXT_vModifyCaracter(int StringNumber, int Position, unsig
 static long AI_PAD_lCheat1Enable_storage;   /* 0x4A708C */
 static long AI_PAD_lCheat2Enable_storage;   /* 0x4A7088 */
 
-#define AI_M_pfn_fn_vSetCapabilities    ((void (__cdecl *)(void *, unsigned long))fn_vSetCapabilities)
-#define AI_M_pfn_fn_vAddCapabilities    ((void (__cdecl *)(void *, unsigned long))fn_vAddCapabilities)
-#define AI_M_pfn_fn_vSubCapabilities    ((void (__cdecl *)(void *, unsigned long))fn_vSubCapabilities)
-#define AI_M_pfn_fn_vChangeCapabilities ((void (__cdecl *)(void *, unsigned long, long))fn_vChangeCapabilities)
+#define AI_M_pfn_fn_vSetCapabilities    fn_vSetCapabilities
+#define AI_M_pfn_fn_vAddCapabilities    fn_vAddCapabilities
+#define AI_M_pfn_fn_vSubCapabilities    fn_vSubCapabilities
+#define AI_M_pfn_fn_vChangeCapabilities fn_vChangeCapabilities
 
 /* 0x004720A0 */
-extern void __cdecl GLI_vSetSinEffetBase(long xBase);
-#define AI_M_pfn_GLI_vSetSinEffetBase  ((void (__cdecl *)(float))&GLI_vSetSinEffetBase)
+extern void __cdecl GLI_vSetSinEffetBase(MTH_tdxReal xBase);
+#define AI_M_pfn_GLI_vSetSinEffetBase  GLI_vSetSinEffetBase
 
 /* 0x004720E0 */
 extern void __cdecl GLI_vSaveSinusContext(void);
@@ -491,20 +453,20 @@ extern void __cdecl IPT_fn_vDesactiveJoystickAndPadControl(void);
 extern void __cdecl IPT_fn_vActiveJoystickControl(void);
 #define AI_M_pfn_IPT_fn_vActiveJoystickControl   IPT_fn_vActiveJoystickControl
 
-#define AI_M_pfn_HIE_SO_vSetSuperimposedFlag   ((void (__cdecl *)(void *))HIE_fn_SO_vSetSuperimposedFlag)
-#define AI_M_pfn_HIE_SO_vClearSuperimposedFlag ((void (__cdecl *)(void *))HIE_fn_SO_vClearSuperimposedFlag)
+#define AI_M_pfn_HIE_SO_vSetSuperimposedFlag   HIE_fn_SO_vSetSuperimposedFlag
+#define AI_M_pfn_HIE_SO_vClearSuperimposedFlag HIE_fn_SO_vClearSuperimposedFlag
 /* 0x412810 */
 extern void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
-#define AI_M_pfn_fn_vRemoveObjectInSectorList  ((void (__cdecl *)(void *))&fn_vRemoveObjectInSectorList)
+#define AI_M_pfn_fn_vRemoveObjectInSectorList  fn_vRemoveObjectInSectorList
 /* 0x00412740 */
 extern void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 #define AI_M_pfn_fn_vInsertObjectInSectorList  fn_vInsertObjectInSectorList
 
 #define AI_M_pfn_GLI_vGet3DVertexFromScreenPos GLI_vGet3DVertexFromScreenPos
 
-#define AI_M_pfn_HIE_SO_SwitchSuperImposedTab  ((void (__cdecl *)(long))HIE_fn_SO_SwitchSuperImposedTab)
+#define AI_M_pfn_HIE_SO_SwitchSuperImposedTab  HIE_fn_SO_SwitchSuperImposedTab
 
-#define AI_SPO_g_p_stMainActor                 GAM_pc_g_hMainCharacterSO
+#define AI_SPO_g_p_stMainActor                 GAM_PC_g_hMainCharacterSO
 #define AI_SPO_pFixViewportAttr                AI_TA_p_stFixViewportAttr  /* 0x5004D4 */
 static const unsigned long AI_SPO_x0_001_bits = 0x3A83126Fu;
 static const unsigned long AI_SPO_x0_01_bits  = 0x3C23D70Au;
@@ -518,22 +480,14 @@ static const unsigned long AI_SPO_x0_001565_bits = 0x3ACCCCCDu;
 
 #define AI_SPO_dwScreenWidth                   AI_TA_dwScreenWidth
 
-/* 0x40CC70 */
-extern void __cdecl GEO_vSetRadiusOfIndexedSphere(void *, short, short, float);
-extern void __cdecl GEO_vSetRadiusOfIndexedCone(void *, short, short, float);
-#define AI_M_pfn_fn_hGetGeometricZdxOfTypeAtIndex \
-    ((void *(__cdecl *)(unsigned char, unsigned short, void *))&fn_hGetGeometricZdxOfTypeAtIndex)
-#define AI_M_pfn_GEO_vSetRadiusOfIndexedSphere \
-    ((void (__cdecl *)(void *, short, short, float))&GEO_vSetRadiusOfIndexedSphere)
-/* 0x0041ED20 */
-extern void GEO_vGetPointsOfIndexedCone(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement,
-    ACP_tdxIndex xNumberOfCone, ACP_tdxIndex *p_xTopPoint, ACP_tdxIndex *p_xBasePoint);
+#include "GEO/Element.h"
+#define AI_M_pfn_fn_hGetGeometricZdxOfTypeAtIndex fn_hGetGeometricZdxOfTypeAtIndex
+#define AI_M_pfn_GEO_vSetRadiusOfIndexedSphere GEO_vSetRadiusOfIndexedSphere
 #define AI_M_pfn_GEO_vGetPointsOfIndexedCone GEO_vGetPointsOfIndexedCone
 
 #define AI_M_pfn_GEO_vGetPointOfObject  GEO_vGetPointOfObject
 #define AI_M_pfn_GEO_vSetPointOfObject  GEO_vSetPointOfObject
-#define AI_M_pfn_GEO_vSetRadiusOfIndexedCone \
-    ((void (__cdecl *)(void *, short, short, float))&GEO_vSetRadiusOfIndexedCone)
+#define AI_M_pfn_GEO_vSetRadiusOfIndexedCone GEO_vSetRadiusOfIndexedCone
 #define AI_ZDX_xDegToRad   AI_xDegToRad   /* 0x0049CBF0 */
 
 AI_tdstNodeInterpret *__cdecl fn_p_stCustomBitsProc( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
@@ -545,7 +499,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCustomBitsProc( HIE_tdstSuperObject *p_Supe
 #include "AI/CAM_Base.h"
 #include "HIE/HieSpObj.h"
 
-#define PLA_C_wRandomFrame  ((short)-32768)
 /* 0x0040fd30 */
 void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _wFrame);
 /* 0x0040fd30 */
@@ -554,11 +507,8 @@ void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _w
 
 AI_tdstNodeInterpret *__cdecl fn_p_stVisualGameMaterialProcedure( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
 
-/* 0x00470DA0 */
-extern void __cdecl GLI_xSetMaterialTextureDecalage(void *hMaterial, long lNumberOfTexture, long bSwitch, float fUSpeed, float fVSpeed);
 #define AI_M_pfn_GLI_xSetMaterialTextureDecalage GLI_xSetMaterialTextureDecalage
-/* 0x00424B10 */
-extern void __cdecl GLI_xSetMaterialTextureScrollingOnOff(void *hMaterial, long bSwitch);
+
 #define AI_M_pfn_GLI_xSetMaterialTextureScrollingOnOff GLI_xSetMaterialTextureScrollingOnOff
 
 #define AI_M_pfn_WPG_fn_vReinitGraph WPG_fn_vReinitGraph
@@ -573,21 +523,21 @@ extern void __cdecl GLI_xSetMaterialTextureScrollingOnOff(void *hMaterial, long 
 /* 0x00497260 */
 extern int  __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p);
 extern void __cdecl GLI_vGetVisualSetLOD(void *hVisualSet, long lNumberOfLodToGet,
-                                         float *p_xThreshold, void **h_stObject);
+                                         float *p_xThreshold, GEO_tdstGeometricObject **h_stObject);
 extern void __cdecl GLI_vClearListOfLightInViewport(void *p_stVpt);
 extern void __cdecl GLI_vAddLightToViewport(void *p_stVpt, void *p_stLight);
 extern void __cdecl GLI_vResetTableOfActiveLightsForChar(char _cValue);
 extern void __cdecl fn_vGetFieldTypeVector(void);          /* 0x00403290 */
-extern void *__cdecl ISI_pc_fn_hCreateRLI(short xNbLOD);
-extern void *__cdecl ISI_pc_fn_d_stCreateVertexColorsOfLOD(void *hRLI, short xLOD, long lNbVertices);
-extern void *__cdecl ISI_pc_fn_d_stGetVertexColorsOfLOD(void *hRLI, short xLOD);
-extern short __cdecl ISI_pc_fn_xGetNumberOfVerticesOfLOD(void *hRLI, short xLOD);
-extern void __cdecl ISI_pc_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount);
+extern void *__cdecl ISI_PC_fn_hCreateRLI(short xNbLOD);
+extern void *__cdecl ISI_PC_fn_d_stCreateVertexColorsOfLOD(void *hRLI, short xLOD, long lNbVertices);
+extern void *__cdecl ISI_PC_fn_d_stGetVertexColorsOfLOD(void *hRLI, short xLOD);
+extern short __cdecl ISI_PC_fn_xGetNumberOfVerticesOfLOD(void *hRLI, short xLOD);
+extern void __cdecl ISI_PC_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount);
 
 /* 0x004B9C78 */
-static float AI_pc_xLightSourceRecord[4];
+static float AI_PC_xLightSourceRecord[4];
 
-void __cdecl AI_pc_fn_vLightWalkSector(int *param_1);
+void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj);
 void __cdecl fn_vCalculeLumiereEffet(HIE_tdstSuperObject *p_stSuperObj);
 void HIE_fn_vPopMatrix(void);
 
@@ -610,7 +560,7 @@ extern void __cdecl fn_vSuperObjectSetLastCollidedCharacter(HIE_tdstSuperObject 
 #define AI_M_pfn_fn_pstGetDNMReport fn_pstGetDNMReport
 
 #include "GLI/Init_Gli_helpers.h"
-#define AI_M_pfn_fn_vWriteProfileString GLI_pc_fn_vWriteIniString
+#define AI_M_pfn_fn_vWriteProfileString GLI_PC_fn_vWriteIniString
 
 #include "GAM/STRUCTUR/Engmode.h"
 
@@ -621,9 +571,7 @@ extern float MEC_g_xWalkCoeff;   /* 0x004B72C8 */
 #define AI_DAT_xGlobalMecReal0  MEC_g_xBaseCoeff
 #define AI_DAT_xGlobalMecReal1  MEC_g_xWalkCoeff
 
-#ifndef DNM_M_vDynamicsSetStreamPriority
-#define DNM_M_vDynamicsSetStreamPriority(_p_stDynamics,xStreamPriority) (DNM_M_xDynamicsGetStreamPriority(_p_stDynamics)=xStreamPriority)
-#endif
+#include "MEC/dnmdynam.h"
 
 #pragma optimize("y", off)
 #pragma optimize("", on)
@@ -635,11 +583,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_PlatformLink( HIE_tdstSuperObject *p_SuperObj
 extern float MEC_g_xClimbSpeedLimit;   /* 0x004A10D4 */
 #define AI_MEC_xClimbSpeedLimit  MEC_g_xClimbSpeedLimit
 
-extern void __cdecl GEO_vEndModifyObject2(ACP_tdxHandleOfObject hObject);
-extern void __cdecl GEO_vGetMinMaxPointOfIndexedAlignedBox(void *hObject, short hElement,
-                                                           short xBoxIdx, short *p_xMin, short *p_xMax);
-#define AI_M_pfn_fn_hGetGeometricZdxOfTypeAtIndex \
-    ((void *(__cdecl *)(unsigned char, unsigned short, void *))&fn_hGetGeometricZdxOfTypeAtIndex)
+#define AI_M_pfn_fn_hGetGeometricZdxOfTypeAtIndex fn_hGetGeometricZdxOfTypeAtIndex
 
 extern void __cdecl fn_vChangeViewPortPercent(
     unsigned long m, unsigned long w, unsigned long ww, unsigned long h,
@@ -661,22 +605,22 @@ extern void __cdecl fn_vCollSetSetCollComputeFrequency(struct tdstCollSet_ *hCol
 /* 0x418850 */
 extern void __cdecl fn_v3dDataSetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFrequency);
 extern void __cdecl fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFrequency);
-#define AI_M_pfn_fn_v3dDataSetBrainComputationFrequency ((void (__cdecl *)(void *, unsigned char))&fn_v3dDataSetBrainComputationFrequency)
-#define AI_M_pfn_fn_v3dDataSetLightComputationFrequency ((void (__cdecl *)(void *, unsigned char))&fn_v3dDataSetLightComputationFrequency)
+#define AI_M_pfn_fn_v3dDataSetBrainComputationFrequency fn_v3dDataSetBrainComputationFrequency
+#define AI_M_pfn_fn_v3dDataSetLightComputationFrequency fn_v3dDataSetLightComputationFrequency
 
 #define AI_M_pfn_SND_fn_vSetStereoSound  SND_fn_vSetStereoSound
 
 /* 0x0046FE80 */
 extern void __cdecl SND_fn_vSetStereoSound(int active);
 
-#define AI_M_pfn_MSSoundSetSaturationDistance  ((void  (__cdecl *)(void *, long))fn_vMSSoundSetSaturationDistance)
-#define AI_M_pfn_MSSoundSetBackGroundDistance  ((void  (__cdecl *)(void *, long))fn_vMSSoundSetBackGroundDistance)
+#define AI_M_pfn_MSSoundSetSaturationDistance  fn_vMSSoundSetSaturationDistance
+#define AI_M_pfn_MSSoundSetBackGroundDistance  fn_vMSSoundSetBackGroundDistance
 /* 0x451790 */
 extern void *__cdecl SND_fn_pstGetLastEventForObjectTypeSound(long type);
 #define AI_M_pfn_SND_pstGetLastEventForType    SND_fn_pstGetLastEventForObjectTypeSound
 /* 0x40A5A0 */
 extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsigned long _ulIndex);
-#define AI_M_pfn_GAM_lSaveBlockEventSlotMemory ((long  (__cdecl *)(void *, long))&GAM_fn_lSaveBlockEventSlotMemory)
+#define AI_M_pfn_GAM_lSaveBlockEventSlotMemory GAM_fn_lSaveBlockEventSlotMemory
 
 extern void __cdecl SND_pc_fn_vSetSoundFixedGlobal(double dValue);
 #define AI_M_pfn_PcSetSoundGlobal453850        SND_pc_fn_vSetSoundFixedGlobal
@@ -715,58 +659,11 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stSetPcEngineFlags( HIE_tdstSuperObject *p
 
 #define AI_PAD_lCheat1Enable     (AI_PAD_lCheat1Enable_storage)
 #define AI_PAD_lCheat2Enable     (AI_PAD_lCheat2Enable_storage)
-extern void (__cdecl *AI_pc_g_a2_pfnPadCheat[2])(void);
-#define AI_PAD_pfnCheat          (AI_pc_g_a2_pfnPadCheat[1])
-
-#define AI_PAD_ulUsefulDeltaTime GAM_g_ulUsefulDeltaTime  /* 0x500434 */
-#define AI_PAD_xFrameLength      GAM_g_xFrameLength  /* 0x50043C */
-
-static const unsigned long AI_PAD_x1000_bits      = 0x447A0000u;
-static const unsigned long AI_PAD_xInv2Neg_bits   = 0xBF000000u;
-static const unsigned long AI_PAD_xKeyStepDown_bits = 0xC2C80000u;
-static const unsigned long AI_PAD_xKeyStepLeft_bits = 0x42C80000u;
-static const unsigned long AI_PAD_xSlowInertia_bits = 0x3F733333u;
-static const unsigned long AI_PAD_xSlowMul_bits     = 0x3F000000u;
-static const unsigned long AI_PAD_xKbdInertia_bits  = 0x3F19999Au;
-static const unsigned long AI_PAD_xDiagScale_bits   = 0x3F3504F3u;
-static const unsigned long AI_PAD_xCircleMax_bits   = 0x45FD2000u;
-static const unsigned __int64 AI_PAD_dPowExp_bits = ((unsigned __int64)0x3FD33333UL << 32) | 0x33333333UL;
-static const unsigned long AI_PAD_xPowWeight_bits   = 0x3FC00000u;
-static const unsigned long AI_PAD_xVertThresh_bits  = 0x3F4CCCCDu;
-static const unsigned long AI_PAD_xMinusOne_bits    = 0xBF800000u;
-static const unsigned long AI_PAD_xRotSpeedK_bits   = 0x38D1B717u;
-static const unsigned long AI_PAD_xRadToDeg_bits    = 0x42652EE1u;
-static const unsigned long AI_PAD_xSector45_bits    = 0x42340000u;
-static const unsigned long AI_PAD_xSector135_bits   = 0x43070000u;
-#define AI_PAD_x1000      (*(const float *)&AI_PAD_x1000_bits)
-#define AI_PAD_xInv2Neg   (*(const float *)&AI_PAD_xInv2Neg_bits)
-#define AI_PAD_xKeyStepDown (*(const float *)&AI_PAD_xKeyStepDown_bits)
-#define AI_PAD_xKeyStepLeft (*(const float *)&AI_PAD_xKeyStepLeft_bits)
-#define AI_PAD_xSlowInertia (*(const float *)&AI_PAD_xSlowInertia_bits)
-#define AI_PAD_xSlowMul     (*(const float *)&AI_PAD_xSlowMul_bits)
-#define AI_PAD_xKbdInertia  (*(const float *)&AI_PAD_xKbdInertia_bits)
-#define AI_PAD_xDiagScale   (*(const float *)&AI_PAD_xDiagScale_bits)
-#define AI_PAD_xCircleMax   (*(const float *)&AI_PAD_xCircleMax_bits)
-#define AI_PAD_dPowExp      (*(const double *)&AI_PAD_dPowExp_bits)
-#define AI_PAD_xPowWeight   (*(const float *)&AI_PAD_xPowWeight_bits)
-#define AI_PAD_xVertThresh  (*(const float *)&AI_PAD_xVertThresh_bits)
-#define AI_PAD_xMinusOne    (*(const float *)&AI_PAD_xMinusOne_bits)
-#define AI_PAD_xRotSpeedK   (*(const float *)&AI_PAD_xRotSpeedK_bits)
-#define AI_PAD_xRadToDeg    (*(const float *)&AI_PAD_xRadToDeg_bits)
-#define AI_PAD_xSector45    (*(const float *)&AI_PAD_xSector45_bits)
-#define AI_PAD_xSector135   (*(const float *)&AI_PAD_xSector135_bits)
+extern void (__cdecl *AI_PC_g_a2_pfnPadCheat[2])(void);
+#define AI_PAD_pfnCheat          (AI_PC_g_a2_pfnPadCheat[1])
 
 #define AI_PAD_pfn_bReadButton AI_RT_IPT_fn_bIsValidated
 #define AI_PAD_pfn_xReadAxis   AI_RT_IPT_fn_lGetAnalogicValue
-
-static int AI_PAD_bPositiveNonZero(float x) { return (unsigned long)(*(long *)&x - 1L) < 0x7FFFFFFFUL; }
-static int AI_PAD_bNegativeNonZero(float x) { return *(unsigned long *)&x > 0x80000000UL; }
-
-static float AI_PAD_xSignToUnit(float x)
-{
-    unsigned long u = (*(unsigned long *)&x & 0xBF800000UL) | 0x3F800000UL;
-    return *(float *)&u;
-}
 
 extern MTH3D_tdstVector IPT_g_FieldPadGlobalVector;     /* 0x004B9B68 */
 extern short IPT_g_FieldPadHorizontalAxis;              /* 0x004B9B74 */
@@ -776,24 +673,7 @@ extern float IPT_g_FieldPadTrueAnalogForce;             /* 0x004B9B7C */
 extern float IPT_g_FieldPadRotationAngle;               /* 0x004B9B80 */
 extern int   IPT_g_FieldPadSector;                      /* 0x004B9B84 */
 
-#ifndef MTH_M_xFloatToFloat
-#define MTH_M_xFloatToFloat( X )            (X)
-#endif
-#ifndef MTH_M_xFloatToDouble
-#define MTH_M_xFloatToDouble( X )           (double) (X)
-#endif
-#ifndef MTH_M_xDoubleToFloat
-#define MTH_M_xDoubleToFloat( X )           (float) (X)
-#endif
-#ifndef MTH_M_xRealToDouble
-#define MTH_M_xRealToDouble             MTH_M_xFloatToDouble
-#endif
-#ifndef MTH_M_xFloatToReal
-#define MTH_M_xFloatToReal              MTH_M_xFloatToFloat
-#endif
-#ifndef MTH_M_xDoubleToReal
-#define MTH_M_xDoubleToReal             MTH_M_xDoubleToFloat
-#endif
+#include "MTH/MTH_Real.h"
 
 #define AI_PAD_hAnalogAxisX  (AI_PAD_hAnalogAxisX_storage)
 #define AI_PAD_hAnalogAxisY  (AI_PAD_hAnalogAxisY_storage)
@@ -804,27 +684,23 @@ extern int   IPT_g_FieldPadSector;                      /* 0x004B9B84 */
 #define AI_PAD_cAnalogMaxX   (AI_PAD_cAnalogMaxX_storage)
 #define AI_PAD_cAnalogMinY   (AI_PAD_cAnalogMinY_storage)
 #define AI_PAD_cAnalogMaxY   (AI_PAD_cAnalogMaxY_storage)
-#define AI_M_pfn_IPT_fn_xGetAnalogAxisValue ((float (__cdecl *)(void *))IPT_fn_lGetAnalogicValue)
+#define AI_M_pfn_IPT_fn_xGetAnalogAxisValue IPT_fn_lGetAnalogicValue
 
 /* 0x004A40B4 */
 char	TEXT_gc_ViewportFixed = 1;
 
-/* 0x004702A0 */
-extern void *GAM_gs_pSaveSlotHead;
-extern long GAM_gs_lNbSaveSlots;     /* 0x4A7064 */
+#include "GAM/GAM_pc.h"
+extern long GAM_gs_lNbSaveSlots;    /* 0x4A7064 */
 extern unsigned long GAM_gs_ulSaveSlotCount2;   /* 0x4A7068 */
 extern char GAM_g_szSlotNameWork_storage[4];    /* 0x49F8D0 */
-extern void *__cdecl GLI_pc_fn_p_vAlloc(unsigned long ulSize);   /* 0x45DC60 */
+extern void *__cdecl GLI_PC_fn_p_vAlloc(unsigned long ulSize);   /* 0x45DC60 */
 
-/* 0x00470450 */
-extern void *GAM_gs_pSaveSlotHead;
-
-#define AI_M_pfn_POS_fn_vInvertMatrix          ((void (__cdecl *)(void *, void *))POS_fn_vInvertMatrix)
-#define AI_M_pfn_POS_fn_vMulMatrixVertex       ((void (__cdecl *)(float *, void *, float *))POS_fn_vMulMatrixVertex)
+#define AI_M_pfn_POS_fn_vInvertMatrix          POS_fn_vInvertMatrix
+#define AI_M_pfn_POS_fn_vMulMatrixVertex       POS_fn_vMulMatrixVertex
 /* 0x00482F50 */
 extern unsigned char __cdecl fn_ucInternalTurn(HIE_tdstSuperObject *p_SuperObjPerso, MTH_tdxReal xAngle);
 #define AI_M_pfn_fn_ucInternalTurn             fn_ucInternalTurn
-#define AI_M_pfn_fn_vSetProcedureActionReturn  ((void (__cdecl *)(long))fn_vSetProcedureActionReturn)
+#define AI_M_pfn_fn_vSetProcedureActionReturn  fn_vSetProcedureActionReturn
 
 #define AI_C_xDegToRad   AI_xDegToRad   /* 0x0049CBF0 */
 #define AI_C_xMilli      AI_x0_001      /* 0x0049CBF4 */
@@ -1152,10 +1028,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDynamProcedure(
         {
             if (AI_M_g_h_StdCamCaracter != NULL)
             {
+                MS_tdxHandleToCineinfo hCineinfo = M_GetMSHandle(AI_M_g_h_StdCamCaracter, Cineinfo);
 
-                char *p_stCineinfo = *(char **)((char *)HIE_fn_hGetSuperObjectObject((HIE_tdstSuperObject *)AI_M_g_h_StdCamCaracter) + 0x10);
-
-                if (CAM_fn_hCineInfoGetSuperObjectTargeted(*(void **)(p_stCineinfo + 4)) == (void *)hNewSuperObjPerso)
+                if (CAM_fn_hCineInfoGetSuperObjectTargeted(hCineinfo->hCurrent) == hNewSuperObjPerso)
                 {
                     unsigned long     ulIndex;
                     float             xBaseTime;
@@ -1164,11 +1039,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDynamProcedure(
                     p_stVectorPos = POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso));
 
                     xBaseTime = 0.03f;
-                    for (ulIndex = 0; ulIndex < AI_C_ucNbOfCheckedSpeeds; ulIndex++)
+                    for (ulIndex = 0; ulIndex < C_ucNbOfCheckedSpeeds; ulIndex++)
                     {
-                        *(float *)(p_stCineinfo + 0x138 + ulIndex * 4) = xBaseTime;
-                        MTH3D_M_vNullVector((MTH3D_tdstVector *)(p_stCineinfo + 0x78 + ulIndex * 0xc));
-                        MTH3D_M_vCopyVector((MTH3D_tdstVector *)(p_stCineinfo + 0xd8 + ulIndex * 0xc), p_stVectorPos);
+                        hCineinfo->AveragePosition.a_CheckedTime[ulIndex] = xBaseTime;
+
+                        MTH3D_M_vNullVector(&(hCineinfo ->AveragePosition.a_CheckedSpeed[ulIndex]));
+                        MTH3D_M_vCopyVector(&(hCineinfo ->AveragePosition.a_CheckedPos[ulIndex]),p_stVectorPos);
                     }
                 }
             }
@@ -1351,7 +1227,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stListZDDZDEProcedure(
 
     if (eProcedureId==0x18)
     {
-        unsigned short xPersoMask,xOthersMask;
+        GMT_tdxMask xPersoMask,xOthersMask;
 
         M_EvalNextParameter(&stValue);
         xPersoMask=M_GetSetParam_xMaskValue(&stValue);
@@ -1370,17 +1246,17 @@ AI_tdstNodeInterpret *__cdecl fn_p_stListZDDZDEProcedure(
 
         if (eProcedureId==0x12)
         {
-            fn_vAffectZddInList(p_stList,p_SuperObjPerso, 0  ,xIndex);
+            fn_vAffectZddInList(p_stList,p_SuperObjPerso, AI_ZDX_CHARACTER,xIndex);
         }
         else
         if (eProcedureId==0x13)
         {
-            fn_vAffectZddInList(p_stList,p_SuperObjPerso, 1  , xIndex);
+            fn_vAffectZddInList(p_stList,p_SuperObjPerso, AI_ZDX_MODULE, xIndex);
         }
         else
         {
-            unsigned short xMask;
-            int            iZdx;
+            GMT_tdxMask xMask;
+            int         iZdx;
 
             if ( (eProcedureId==0x14)
                  ||
@@ -1401,11 +1277,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stListZDDZDEProcedure(
                  (eProcedureId==0x16)
                )
             {
-                iZdx = 0;
+                iZdx = AI_ZDX_CHARACTER;
             }
             else
             {
-                iZdx = 1;
+                iZdx = AI_ZDX_MODULE;
             }
             fn_vAffectZdeInList(p_stList, p_SuperObjPerso, iZdx, xIndex, xMask);
         }
@@ -1846,11 +1722,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFogProcedure(
     AI_tdstGetSetParam    stParam;
     AI_tdstNodeInterpret *p_stNext;
 
+    static char				cGlobalFogIsOn;   /* 0x004B9B50 */
+
     switch (eProcedureId)
     {
     case 0x2a:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        AI_GLI_cGlobalForceFogIsOn = (char)((stParam.eType == 8
+        GLI_cGlobalFogIsOn = (char)((stParam.eType == 8
             ? (long)stParam.uParam.xValue : (long)stParam.uParam.cValue) != 0);
         return p_stNext;
     case 0x2b:
@@ -1858,54 +1736,54 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFogProcedure(
         GEO_tdstColor stColor;
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         fn_vConvertParamToColor(&stParam,&stColor);
-        AI_GLI_a_xFogColor[0] = stColor.xR; AI_GLI_a_xFogColor[1] = stColor.xG;
-        AI_GLI_a_xFogColor[2] = stColor.xB; AI_GLI_a_xFogColor[3] = stColor.xA;
+        GLI_stFogColor.xR = stColor.xR; GLI_stFogColor.xG = stColor.xG;
+        GLI_stFogColor.xB = stColor.xB; GLI_stFogColor.xA = stColor.xA;
         return p_stNext;
     }
     case 0x2c:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        AI_GLI_xFogNear = AI_PROC_xReadReal(&stParam);
+        GLI_xFogNear = AI_PROC_xReadReal(&stParam);
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-        AI_GLI_xFogFar  = AI_PROC_xReadReal(&stParam);
+        GLI_xFogFar  = AI_PROC_xReadReal(&stParam);
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-        AI_GLI_xFogInf  = AI_PROC_xReadReal(&stParam);
+        GLI_xFogInfinite = AI_PROC_xReadReal(&stParam);
         return p_stNext;
     case 0x2d:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        AI_GLI_xFogBlendNear = AI_PROC_xReadReal(&stParam);
+        GLI_xFogBlendNear = AI_PROC_xReadReal(&stParam);
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
-        AI_GLI_xFogBlendFar  = AI_PROC_xReadReal(&stParam);
+        GLI_xFogBlendFar  = AI_PROC_xReadReal(&stParam);
         return p_stNext;
     case 0x2e:
-        if (AI_GLI_cFogIsSaved != 0)
+        if (GLI_g_bSaveFog)
         {
-            AI_GLI_a_xFogColor[0] = AI_GLI_a_xSavedFogColor[0];
-            AI_GLI_a_xFogColor[1] = AI_GLI_a_xSavedFogColor[1];
-            AI_GLI_a_xFogColor[2] = AI_GLI_a_xSavedFogColor[2];
-            AI_GLI_a_xFogColor[3] = AI_GLI_a_xSavedFogColor[3];
-            AI_GLI_xFogNear      = AI_GLI_xSavedFogNear;
-            AI_GLI_xFogFar       = AI_GLI_xSavedFogFar;
-            AI_GLI_xFogInf       = AI_GLI_xSavedFogInf;
-            AI_GLI_xFogBlendNear = AI_GLI_xSavedFogBlendNear;
-            AI_GLI_xFogBlendFar  = AI_GLI_xSavedFogBlendFar;
-            AI_GLI_cFogIsSaved   = 0;
-            AI_GLI_cGlobalForceFogIsOn = AI_GLI_cSavedForceFogIsOn;
+            GLI_stFogColor.xR = GLI_g_stSaveFog.stColor.xR;
+            GLI_stFogColor.xG = GLI_g_stSaveFog.stColor.xG;
+            GLI_stFogColor.xB = GLI_g_stSaveFog.stColor.xB;
+            GLI_stFogColor.xA = GLI_g_stSaveFog.stColor.xA;
+            GLI_xFogNear      = GLI_g_stSaveFog.xDepthStart;
+            GLI_xFogFar       = GLI_g_stSaveFog.xDepthEnd;
+            GLI_xFogInfinite  = GLI_g_stSaveFog.xInfinite;
+            GLI_xFogBlendNear = GLI_g_stSaveFog.xBlendStart;
+            GLI_xFogBlendFar  = GLI_g_stSaveFog.xBlendEnd;
+            GLI_g_bSaveFog = FALSE;
+            GLI_cGlobalFogIsOn = cGlobalFogIsOn;
         }
         return p_stTree;
     case 0x2f:
-        if (AI_GLI_cFogIsSaved == 0)
+        if (!GLI_g_bSaveFog)
         {
-            AI_GLI_a_xSavedFogColor[0] = AI_GLI_a_xFogColor[0];
-            AI_GLI_a_xSavedFogColor[1] = AI_GLI_a_xFogColor[1];
-            AI_GLI_a_xSavedFogColor[2] = AI_GLI_a_xFogColor[2];
-            AI_GLI_a_xSavedFogColor[3] = AI_GLI_a_xFogColor[3];
-            AI_GLI_xSavedFogNear      = AI_GLI_xFogNear;
-            AI_GLI_xSavedFogFar       = AI_GLI_xFogFar;
-            AI_GLI_xSavedFogInf       = AI_GLI_xFogInf;
-            AI_GLI_xSavedFogBlendNear = AI_GLI_xFogBlendNear;
-            AI_GLI_xSavedFogBlendFar  = AI_GLI_xFogBlendFar;
-            AI_GLI_cFogIsSaved        = 1;
-            AI_GLI_cSavedForceFogIsOn = AI_GLI_cGlobalForceFogIsOn;
+            GLI_g_stSaveFog.stColor.xR  = GLI_stFogColor.xR;
+            GLI_g_stSaveFog.stColor.xG  = GLI_stFogColor.xG;
+            GLI_g_stSaveFog.stColor.xB  = GLI_stFogColor.xB;
+            GLI_g_stSaveFog.stColor.xA  = GLI_stFogColor.xA;
+            GLI_g_stSaveFog.xDepthStart = GLI_xFogNear;
+            GLI_g_stSaveFog.xDepthEnd   = GLI_xFogFar;
+            GLI_g_stSaveFog.xInfinite   = GLI_xFogInfinite;
+            GLI_g_stSaveFog.xBlendStart = GLI_xFogBlendNear;
+            GLI_g_stSaveFog.xBlendEnd   = GLI_xFogBlendFar;
+            GLI_g_bSaveFog = TRUE;
+            cGlobalFogIsOn = GLI_cGlobalFogIsOn;
         }
         return p_stTree;
     default:
@@ -2190,15 +2068,16 @@ AI_tdstNodeInterpret *__cdecl fn_p_stKeyboardProcedure(
     unsigned long         procId = (unsigned long)M_eProcedureIdInterpret(p_stTree-1);
     AI_tdstGetSetParam    stValue;
     AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue);
-    long                  lHandle  = stValue.uParam.lValue;
+    IPT_tdxHandleToEntryElement IPT_xHandle;
 
+    IPT_xHandle=(IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(&stValue);
     switch (procId)
     {
     case 0x40:
-        AI_M_pfn_IPT_DesactivateEntryElement(lHandle);
+        AI_M_pfn_IPT_DesactivateEntryElement(IPT_xHandle);
         break;
     case 0x41:
-        AI_M_pfn_IPT_ActivateEntryElement(lHandle);
+        AI_M_pfn_IPT_ActivateEntryElement(IPT_xHandle);
         break;
     default:
         break;
@@ -3693,7 +3572,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFixePositionZDx(
     MTH3D_tdstVector     *p_stVector;
     MTH3D_tdstVector      stVectorMin, stVectorMax, stTmpVector;
     short                 xMaxPoint, xMinPoint;
-    void                 *hGeoObj;
+    ACP_tdxHandleOfObject hGeoObj;
     long                  lZoneNumber;
     long                  eProcedureId = M_eProcedureIdInterpret(p_stTree-1);
 
@@ -3729,7 +3608,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFixePositionZDx(
 
     if (hGeoObj)
     {
-        switch (*((GEO_tdstGeometricObject *)hGeoObj)->d_xListOfElementsTypes)
+        switch (*hGeoObj->d_xListOfElementsTypes)
         {
         case 5:
         case 7:
@@ -3986,7 +3865,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_SetMechanicRealParameter(
         break;
 
     case 0x129 :
-        DNM_M_vDynamicsSetBitInEndFlags_(pstDynamic, DNM_C_Hanging, TRUE);
+        DNM_M_vDynamicsSetHanging(pstDynamic, TRUE);
         DNM_M_vDynamicsSetCollide (pstDynamic,TRUE);
         DNM_M_vDynamicsSetKeepWallSpeedZ (pstDynamic,TRUE);
         DNM_M_vDynamicsSetCollisionControl (pstDynamic,TRUE);
@@ -4190,9 +4069,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_SetMechanicSpeedVector(
 
     case 0x118 :
 
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitX, TRUE);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitY, TRUE);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitZ, TRUE);
+        DNM_M_vDynamicsSetLimitX(pstDynamic, TRUE);
+        DNM_M_vDynamicsSetLimitY(pstDynamic, TRUE);
+        DNM_M_vDynamicsSetLimitZ(pstDynamic, TRUE);
         MTH3D_M_vCopyVector(DNM_M_pDynamicsGetLimit(pstDynamic), p_stVector);
         break;
 
@@ -4543,14 +4422,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_SetMechanicSpeedReal(
     case 0x119 :
         M_EvalNextParameter(&stValue);
         xValueX = M_GetSetParam_xValue (&stValue);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitX, TRUE);
+        DNM_M_vDynamicsSetLimitX(pstDynamic, TRUE);
         MTH3D_M_vSetXofVector (DNM_M_pDynamicsGetLimit (pstDynamic),xValueX);
         break;
 
     case 0x11a :
         M_EvalNextParameter(&stValue);
         xValueY = M_GetSetParam_xValue (&stValue);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitY, TRUE);
+        DNM_M_vDynamicsSetLimitY(pstDynamic, TRUE);
         MTH3D_M_vSetYofVector (DNM_M_pDynamicsGetLimit (pstDynamic),xValueY);
         break;
 
@@ -4561,9 +4440,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_SetMechanicSpeedReal(
         xValueY = M_GetSetParam_xValue (&stValue);
         M_EvalNextParameter(&stValue);
         xValueZ = M_GetSetParam_xValue (&stValue);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitX, TRUE);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitY, TRUE);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitZ, TRUE);
+        DNM_M_vDynamicsSetLimitX(pstDynamic, TRUE);
+        DNM_M_vDynamicsSetLimitY(pstDynamic, TRUE);
+        DNM_M_vDynamicsSetLimitZ(pstDynamic, TRUE);
         MTH3D_M_vSetXofVector (DNM_M_pDynamicsGetLimit (pstDynamic),xValueX);
         MTH3D_M_vSetYofVector (DNM_M_pDynamicsGetLimit (pstDynamic),xValueY);
         MTH3D_M_vSetZofVector (DNM_M_pDynamicsGetLimit (pstDynamic),xValueZ);
@@ -4572,30 +4451,30 @@ AI_tdstNodeInterpret *__cdecl fn_p_SetMechanicSpeedReal(
     case 0x11b :
         M_EvalNextParameter(&stValue);
         xValueZ = M_GetSetParam_xValue (&stValue);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitZ, TRUE);
+        DNM_M_vDynamicsSetLimitZ(pstDynamic, TRUE);
         MTH3D_M_vSetZofVector (DNM_M_pDynamicsGetLimit (pstDynamic),xValueZ);
         break;
 
     case 0x11d :
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitX, FALSE);
+        DNM_M_vDynamicsSetLimitX(pstDynamic, FALSE);
         break;
 
     case 0x11e :
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitY, FALSE);
+        DNM_M_vDynamicsSetLimitY(pstDynamic, FALSE);
         break;
 
     case 0x11f :
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitZ, FALSE);
+        DNM_M_vDynamicsSetLimitZ(pstDynamic, FALSE);
         break;
 
     case 0x120 :
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitX, FALSE);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitY, FALSE);
-        DNM_M_vDynamicsSetBitInFlags_(pstDynamic, DNM_C_LimitZ, FALSE);
+        DNM_M_vDynamicsSetLimitX(pstDynamic, FALSE);
+        DNM_M_vDynamicsSetLimitY(pstDynamic, FALSE);
+        DNM_M_vDynamicsSetLimitZ(pstDynamic, FALSE);
         break;
 
     case 0x12a :
-        DNM_M_vDynamicsSetBitInEndFlags_(pstDynamic, DNM_C_Hanging, FALSE);
+        DNM_M_vDynamicsSetHanging(pstDynamic, FALSE);
         break;
 
     default:
@@ -4828,7 +4707,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stResetLastCollisionActor(
 {
     unsigned long         procId = (unsigned long)M_eProcedureIdInterpret(p_stTree-1);
     HIE_tdstSuperObject  *hNewSuperObjPerso;
-    char                 *p_stReport;
+    DNM_tdstReport       *p_stReport;
 
     fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(procId), p_SuperObjPerso, &hNewSuperObjPerso);
 
@@ -4841,7 +4720,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stResetLastCollisionActor(
     case 0xec:
         p_stReport = AI_M_pfn_fn_pstGetDNMReport(hNewSuperObjPerso);
         if (p_stReport != NULL)
-            ((DNM_tdstReport *)p_stReport)->m_ulCurrSurfaceState = 0;
+            DNM_M_ulReportSetSurfaceState(p_stReport, C_WOT_ulNoObstacle);
         break;
     default:
         break;
@@ -5142,7 +5021,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_LinkControl(
     if (!pstDynamic)
         return p_stTree;
 
-    DNM_M_ulFlags(pstDynamic) = ((bValue) ? (DNM_M_ulFlags(pstDynamic) |= DNM_C_LockPlatform) : (DNM_M_ulFlags(pstDynamic) &= ~DNM_C_LockPlatform));
+    DNM_M_bDynamicsSetLockPlatform(pstDynamic, bValue);
     return p_stTree;
 }
 
@@ -5168,6 +5047,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
     float xKbdX = 0.0f, xKbdY = 0.0f;
     float xAnalogForce = 0.0f, xTrueAnalogForce = 0.0f;
     float xAngleRotation = 0.0f;
+    MTH_tdxReal xOldAnalogForce;
+    MTH_tdxReal xSquare;
+    MTH_tdxReal xDt;
     float xPow, xCoeff;
 
     MTH3D_tdstVector stJoyVector = {0.0f, 0.0f, 0.0f};
@@ -5203,52 +5085,71 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
         goto fin;
     }
 
-    iDt = (long)AI_PAD_ulUsefulDeltaTime;
-    iDeltaFrame = (int)((float)iDt / (AI_PAD_xFrameLength * AI_PAD_x1000) - AI_PAD_xInv2Neg);
+    iDt = GAM_g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime;
+    iDeltaFrame = MTH_M_xRealToLong(
+        MTH_M_xAdd(
+            MTH_M_xDiv(
+                MTH_M_xLongToReal(iDt),
+                MTH_M_xMul(M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), MTH_M_xLongToReal(1000))
+            ),
+            MTH_C_Inv2
+        )
+    );
 
     if (AI_PAD_hKeyUp    && AI_PAD_pfn_bReadButton(AI_PAD_hKeyUp))    { xKbdY = -100.0f;              bKeyboardUsed = 1; }
-    if (AI_PAD_hKeyDown  && AI_PAD_pfn_bReadButton(AI_PAD_hKeyDown))  { xKbdY -= AI_PAD_xKeyStepDown; bKeyboardUsed = 1; }
+    if (AI_PAD_hKeyDown  && AI_PAD_pfn_bReadButton(AI_PAD_hKeyDown))  { xKbdY += 100.0f;              bKeyboardUsed = 1; }
     if (AI_PAD_hKeyRight && AI_PAD_pfn_bReadButton(AI_PAD_hKeyRight)) { xKbdX = 100.0f;               bKeyboardUsed = 1; }
-    if (AI_PAD_hKeyLeft  && AI_PAD_pfn_bReadButton(AI_PAD_hKeyLeft))  { xKbdX -= AI_PAD_xKeyStepLeft; bKeyboardUsed = 1; }
+    if (AI_PAD_hKeyLeft  && AI_PAD_pfn_bReadButton(AI_PAD_hKeyLeft))  { xKbdX -= 100.0f;              bKeyboardUsed = 1; }
 
-    if (!bKeyboardUsed)
+    if (bKeyboardUsed)
+    {
+        if (AI_PAD_hKeySlow && AI_PAD_pfn_bReadButton(AI_PAD_hKeySlow))
+        {
+            xKbdY *= 0.5f;
+            xKbdX *= 0.5f;
+            xCoeff = 0.95f;
+        }
+        else
+            xCoeff = 0.6f;
+        if (xKbdY != 0.0f && xKbdX != 0.0f)
+        {
+            xKbdY *= 0.70710677f;
+            xKbdX *= 0.70710677f;
+        }
+        if (AI_PAD_bResetInertia)
+        {
+            AI_PAD_bResetInertia = 0;
+        }
+        else
+        {
+
+            switch (iDeltaFrame)
+            {
+            case 1:
+                xPow = xCoeff;
+                break;
+            case 2:
+                xPow = MTH_M_xMul(xCoeff, xCoeff);
+                break;
+            case 3:
+                xPow = MTH_M_xMul(MTH_M_xMul(xCoeff, xCoeff), xCoeff);
+                break;
+            default:
+                xPow = MTH_M_xMul(xCoeff, xCoeff);
+                xPow = MTH_M_xMul(xPow, xPow);
+                break;
+            }
+            xKbdY = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(AI_PAD_xPrevY, xKbdY), xPow), xKbdY);
+            xKbdX = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(AI_PAD_xPrevX, xKbdX), xPow), xKbdX);
+        }
+        iXValue = (int)xKbdX;
+        iYValue = (int)xKbdY;
+    }
+    else
     {
 
         iXValue = AI_PAD_xJoystickAxeX ? (int)AI_PAD_pfn_xReadAxis(AI_PAD_xJoystickAxeX) : 0;
         iYValue = AI_PAD_xJoystickAxeY ? (int)AI_PAD_pfn_xReadAxis(AI_PAD_xJoystickAxeY) : 0;
-    }
-    else
-    {
-        xCoeff = AI_PAD_xKbdInertia;
-        if (AI_PAD_hKeySlow && AI_PAD_pfn_bReadButton(AI_PAD_hKeySlow))
-        {
-            xKbdY *= AI_PAD_xSlowMul;
-            xKbdX *= AI_PAD_xSlowMul;
-            xCoeff = AI_PAD_xSlowInertia;
-        }
-        if (xKbdY != 0.0f && xKbdX != 0.0f)
-        {
-            xKbdY *= AI_PAD_xDiagScale;
-            xKbdX *= AI_PAD_xDiagScale;
-        }
-        if (AI_PAD_bResetInertia == 0)
-        {
-            xPow = xCoeff;
-            if (iDeltaFrame != 1)
-            {
-                if (iDeltaFrame == 2)      xPow = xCoeff * xCoeff;
-                else if (iDeltaFrame == 3) xPow = xCoeff * xCoeff * xCoeff;
-                else { float t = xCoeff * xCoeff; xPow = t * t; }
-            }
-            xKbdY = (AI_PAD_xPrevY - xKbdY) * xPow + xKbdY;
-            xKbdX = (AI_PAD_xPrevX - xKbdX) * xPow + xKbdX;
-        }
-        else
-        {
-            AI_PAD_bResetInertia = 0;
-        }
-        iXValue = (int)xKbdX;
-        iYValue = (int)xKbdY;
     }
     AI_PAD_xPrevX = xKbdX;
     AI_PAD_xPrevY = xKbdY;
@@ -5288,11 +5189,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
         if (AI_PAD_lCurXValue != iXValue) iXValue = AI_PAD_lCurXValue;
         if (AI_PAD_lCurYValue != iYValue) iYValue = AI_PAD_lCurYValue;
 
-        if (AI_PAD_xCircleMax < (float)(iXValue * iXValue + iYValue * iYValue))
+        xSquare = MTH_M_xLongToReal(iXValue * iXValue + iYValue * iYValue);
+        if (MTH_M_bGreater(xSquare, MTH_M_xLongToReal(8100)))
         {
-            float xLen = MTH_M_xSqrt((float)(iXValue * iXValue + iYValue * iYValue));
-            iXValue = (int)((float)(iXValue * 100) / xLen);
-            iYValue = (int)((float)(iYValue * 100) / xLen);
+
+            xSquare = MTH_M_xSqrt(xSquare);
+            iXValue = MTH_M_xRealToLong(MTH_M_xDiv(MTH_M_xLongToReal(iXValue * 100), xSquare));
+            iYValue = MTH_M_xRealToLong(MTH_M_xDiv(MTH_M_xLongToReal(iYValue * 100), xSquare));
         }
     }
 
@@ -5308,31 +5211,39 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
         stJoyVector.xZ = 0.0f;
     }
 
-    xTrueAnalogForce = MTH_M_xSqrt(stJoyVector.xX * stJoyVector.xX +
-                             stJoyVector.xY * stJoyVector.xY +
-                             stJoyVector.xZ * stJoyVector.xZ);
-    if (xTrueAnalogForce <= xCenterValue)
+    xTrueAnalogForce = MTH3D_M_xNormVector(&stJoyVector);
+
+    xOldAnalogForce = IPT_g_FieldPadAnalogForce;
+
+    if ( MTH_M_bLessEqual(xTrueAnalogForce, xCenterValue) )
     {
-        xTrueAnalogForce = 0.0f;
+        xTrueAnalogForce = MTH_C_ZERO;
         iRotationAsked = 0;
-        stJoyVector.xX = stJoyVector.xY = stJoyVector.xZ = 0.0f;
+        stJoyVector.xX = stJoyVector.xY = stJoyVector.xZ = MTH_C_ZERO;
     }
 
-    if (AI_PAD_bPositiveNonZero(xJoystickInertia))
+    if ( MTH_M_bGreaterZero(xJoystickInertia) )
     {
-        xPow = xJoystickInertia;
-        if (iDeltaFrame != 1)
-        {
-            if (iDeltaFrame == 2) xPow = xJoystickInertia * xJoystickInertia;
-            else
-            {
-                float t = xJoystickInertia * xJoystickInertia;
-                xPow = (iDeltaFrame == 3) ? t * xJoystickInertia : t * t;
-            }
-        }
-        xAnalogForce = (IPT_g_FieldPadAnalogForce - xTrueAnalogForce) * xPow + xTrueAnalogForce;
 
-        if (xCenterValue < xAnalogForce - xTrueAnalogForce)
+        switch (iDeltaFrame)
+        {
+        case 1:
+            xPow = xJoystickInertia;
+            break;
+        case 2:
+            xPow = MTH_M_xMul(xJoystickInertia, xJoystickInertia);
+            break;
+        case 3:
+            xPow = MTH_M_xMul(MTH_M_xMul(xJoystickInertia, xJoystickInertia), xJoystickInertia);
+            break;
+        default:
+            xPow = MTH_M_xMul(xJoystickInertia, xJoystickInertia);
+            xPow = MTH_M_xMul(xPow, xPow);
+            break;
+        }
+        xAnalogForce = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(xOldAnalogForce, xTrueAnalogForce), xPow), xTrueAnalogForce);
+
+        if ( MTH_M_bGreater(MTH_M_xSub(xAnalogForce, xTrueAnalogForce), xCenterValue) )
         {
             iRotationAsked = 0;
             stJoyVector.xX = stJoyVector.xY = stJoyVector.xZ = 0.0f;
@@ -5357,22 +5268,18 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
     if (iMovementPlane == 2)
     {
 
-        float xDotX, xDotZ, xJX, xJZ, xTermX, xTermZ;
+        MTH3D_tdstVector stV1, stV2;
+        MTH_tdxReal xDotX, xDotZ;
 
-        if (MTH_M_xAbs(stJoyVector.xX) != 0.0f || MTH_M_xAbs(stJoyVector.xY) != 0.0f || MTH_M_xAbs(stJoyVector.xZ) != 0.0f)
+        if ( ! MTH3D_M_bIsNullVector(&stJoyVector) )
         {
-            float xInv = 1.0f / MTH_M_xSqrt(stJoyVector.xX * stJoyVector.xX +
-                                      stJoyVector.xY * stJoyVector.xY +
-                                      stJoyVector.xZ * stJoyVector.xZ);
-            stJoyVector.xX = xInv * stJoyVector.xX * xAnalogForce;
-            stJoyVector.xY = xInv * stJoyVector.xY * xAnalogForce;
-            stJoyVector.xZ = xInv * stJoyVector.xZ * xAnalogForce;
+            MTH3D_M_vNormalizeVector(&stJoyVector, &stJoyVector);
+            MTH3D_M_vMulScalarVector(&stJoyVector, xAnalogForce, &stJoyVector);
         }
 
-        POS_fn_vGetRotationVector(pPersoGlobal,                         &pPersoV0, &pPersoV1, &pPersoV2);
-        POS_fn_vGetRotationVector(AI_3D_M_pGlobalMatrix(hCamera),       &pCamV0,   &pCamV1,   &pCamV2);
-
-        xDotX = pCamV0->xZ * pPersoV0->xZ + pCamV0->xX * pPersoV0->xX + pCamV0->xY * pPersoV0->xY;
+        POS_fn_vGetRotationVector(pPersoGlobal, &pPersoV0, &pPersoV1, &pPersoV2);
+        POS_fn_vGetRotationVector(AI_3D_M_pGlobalMatrix(hCamera), &pCamV0, &pCamV1, &pCamV2);
+        xDotX = MTH3D_M_xDotProductVector(pPersoV0, pCamV0);
         xDotX = MTH_M_xMul(
             MTH_M_xSign(xDotX),
             MTH_M_xMin(
@@ -5381,12 +5288,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
                     MTH_M_xFloatToReal(1.5f),
                     MTH_M_xDoubleToReal(pow(
                         MTH_M_xRealToDouble(MTH_M_xAbs(xDotX)),
-                        AI_PAD_dPowExp
+                        0.3
                     )
                 )
             )
         ));
-        xDotZ = pCamV2->xZ * pPersoV2->xZ + pCamV2->xX * pPersoV2->xX + pCamV2->xY * pPersoV2->xY;
+        xDotZ = MTH3D_M_xDotProductVector(pPersoV2, pCamV2);
         xDotZ = MTH_M_xMul(
             MTH_M_xSign(xDotZ),
             MTH_M_xMin(
@@ -5395,140 +5302,138 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
                     MTH_M_xFloatToReal(1.5f),
                     MTH_M_xDoubleToReal(pow(
                         MTH_M_xRealToDouble(MTH_M_xAbs(xDotZ)),
-                        AI_PAD_dPowExp
+                        0.3
                     )
                 )
             )
         ));
 
-        xJX = stJoyVector.xX;
-        xJZ = stJoyVector.xZ;
-        xTermX = xDotX * xJX;
-        xTermZ = xDotZ * xJZ;
-        stJoyVector.xX = pPersoV0->xX * xTermX + pPersoV2->xX * xTermZ;
-        stJoyVector.xY = pPersoV0->xY * xTermX + pPersoV2->xY * xTermZ;
-        stJoyVector.xZ = pPersoV0->xZ * xTermX + pPersoV2->xZ * xTermZ;
+        MTH3D_M_vMulScalarVector(&stV1, MTH_M_xMul(xDotX, stJoyVector.xX), pPersoV0);
+        MTH3D_M_vMulScalarVector(&stV2, MTH_M_xMul(xDotZ, stJoyVector.xZ), pPersoV2);
+        MTH3D_M_vAddVector(&stJoyVector, &stV1, &stV2);
+
         xAngleRotation = 0.0f;
     }
     else
     {
 
-        int   bVectorToTargetIsNull;
-        float xInv, xDotProd, xDet, xDynamicRotation;
+        ACP_tdxBool bVectorToTargetIsNull;
+        MTH_tdxReal xDotProd, xDynamicRotation;
+        MTH3D_tdstMatrix stSystem;
 
-        stK.xX = 0.0f; stK.xY = 0.0f; stK.xZ = 1.0f;
+        stK.xX = MTH_C_ZERO; stK.xY = MTH_C_ZERO; stK.xZ = MTH_C_ONE;
 
-        POS_fn_vGetTranslationVector(AI_3D_M_pGlobalMatrix(hCamera),  &stI);
-        POS_fn_vGetTranslationVector(pPersoGlobal,                   &stJ);
-        stJ.xX = stI.xX - stJ.xX;
-        stJ.xY = stI.xY - stJ.xY;
-        stJ.xZ = stI.xZ - stJ.xZ;
-        if (MTH_M_xAbs(stJ.xX) == 0.0f && MTH_M_xAbs(stJ.xY) == 0.0f && MTH_M_xAbs(stJ.xZ) == 0.0f)
+        POS_fn_vGetTranslationVector(AI_3D_M_pGlobalMatrix(hCamera), &stI);
+        POS_fn_vGetTranslationVector(pPersoGlobal, &stJ);
+
+        MTH3D_M_vSubVector(&stJ, &stI, &stJ);
+        if (MTH3D_M_bIsNullVector(&stJ))
         {
-            bVectorToTargetIsNull = 1;
+            bVectorToTargetIsNull = TRUE;
         }
         else
         {
-            bVectorToTargetIsNull = 0;
-            xInv = 1.0f / MTH_M_xSqrt(stJ.xZ * stJ.xZ + stJ.xY * stJ.xY + stJ.xX * stJ.xX);
-            stJ.xX *= xInv; stJ.xY *= xInv; stJ.xZ *= xInv;
+            bVectorToTargetIsNull = FALSE;
+            MTH3D_M_vNormalizeVector(&stJ, &stJ);
         }
 
-        if (bVectorToTargetIsNull || iYValue < 0 || AI_PAD_xVertThresh < MTH_M_xAbs(stJ.xZ))
+        if (bVectorToTargetIsNull || (iYValue < 0) || MTH_M_bGreater(MTH_M_xAbs(stJ.xZ), MTH_M_xFloatToReal(0.8f)))
         {
 
-            float xZc;
             POS_fn_vGetRotationVector(AI_3D_M_pGlobalMatrix(hCamera), &pCamV0, &pCamV1, &pCamV2);
-            stJ.xX = pCamV1->xX;
-            stJ.xY = pCamV1->xY;
-            if (MTH_M_xAbs(stJ.xX) == 0.0f && MTH_M_xAbs(stJ.xY) == 0.0f)
+            stJ = *pCamV1;
+            stJ.xZ = MTH_C_ZERO;
+            if (MTH3D_M_bIsNullVector(&stJ))
             {
-                stJ.xX = pCamV2->xX;
-                stJ.xY = pCamV2->xY;
+                stJ = *pCamV2;
+                stJ.xZ = MTH_C_ZERO;
             }
-            xZc = 0.0f;
-            xInv = 1.0f / MTH_M_xSqrt(xZc * xZc + stJ.xY * stJ.xY + stJ.xX * stJ.xX);
-            stJ.xX *= xInv; stJ.xY *= xInv; stJ.xZ = xInv * xZc;
+            MTH3D_M_vNormalizeVector(&stJ, &stJ);
+
+            MTH3D_M_vCrossProductVector(&stI, &stJ, &stK);
+            MTH3D_M_vSetVectorsInMatrix(&stSystem, &stI, &stJ, &stK);
+            MTH3D_M_vMulMatrixVector(&stJoyVector, &stSystem, &stJoyVector);
         }
         else
         {
-            stJ.xZ = 0.0f;
-            if (MTH_M_xAbs(stJ.xX) == 0.0f && MTH_M_xAbs(stJ.xY) == 0.0f)
+            stJ.xZ = MTH_C_ZERO;
+
+            if (MTH3D_M_bIsNullVector(&stJ))
             {
                 POS_fn_vGetRotationVector(AI_3D_M_pGlobalMatrix(hCamera), &pCamV0, &pCamV1, &pCamV2);
-                stJ.xX = pCamV2->xX;
-                stJ.xY = pCamV2->xY;
-                if (MTH_M_xAbs(stJ.xX) == 0.0f && MTH_M_xAbs(stJ.xY) == 0.0f) goto fin;
+                stJ = *pCamV2;
+                stJ.xZ = MTH_C_ZERO;
+                if (MTH3D_M_bIsNullVector(&stJ))
+                {
+                    goto fin;
+                }
             }
-            xInv = 1.0f / MTH_M_xSqrt(stJ.xY * stJ.xY + stJ.xX * stJ.xX + 0.0f);
-            stJ.xX *= xInv; stJ.xY *= xInv; stJ.xZ = xInv * 0.0f;
+            MTH3D_M_vNormalizeVector(&stJ, &stJ);
+            MTH3D_M_vCrossProductVector(&stI, &stJ, &stK);
+            MTH3D_M_vSetVectorsInMatrix(&stSystem, &stI, &stJ, &stK);
+            MTH3D_M_vMulMatrixVector(&stJoyVector, &stSystem, &stJoyVector);
         }
 
-        stI.xX = stJ.xY * stK.xZ - stJ.xZ * stK.xY;
-        stI.xY = stJ.xZ * stK.xX - stJ.xX * stK.xZ;
-        stI.xZ = stJ.xX * stK.xY - stJ.xY * stK.xX;
+        if (MTH3D_M_bIsNullVector(&stJoyVector))
         {
-            float xJoyX = stJoyVector.xX, xJoyY = stJoyVector.xY, xJoyZ = stJoyVector.xZ;
-            stJoyVector.xX = xJoyZ * stK.xX + xJoyY * stJ.xX + xJoyX * stI.xX;
-            stJoyVector.xY = xJoyZ * stK.xY + xJoyY * stJ.xY + xJoyX * stI.xY;
-            stJoyVector.xZ = xJoyZ * stK.xZ + xJoyY * stJ.xZ + xJoyX * stI.xZ;
-        }
-
-        if (MTH_M_xAbs(stJoyVector.xX) == 0.0f && MTH_M_xAbs(stJoyVector.xY) == 0.0f && MTH_M_xAbs(stJoyVector.xZ) == 0.0f)
             goto fin;
-        xInv = 1.0f / MTH_M_xSqrt(stJoyVector.xZ * stJoyVector.xZ +
-                            stJoyVector.xY * stJoyVector.xY +
-                            stJoyVector.xX * stJoyVector.xX);
-        stJoyVector.xX *= xInv; stJoyVector.xY *= xInv; stJoyVector.xZ *= xInv;
+        }
+        MTH3D_M_vNormalizeVector(&stJoyVector, &stJoyVector);
 
         POS_fn_vGetRotationVector(pPersoGlobal, &pPersoV0, &pPersoV1, &pPersoV2);
-        stSightVector.xX = -pPersoV1->xX;
-        stSightVector.xY = -pPersoV1->xY;
-        stSightVector.xZ = 0.0f;
-        if (MTH_M_xAbs(stSightVector.xX) == 0.0f && MTH_M_xAbs(stSightVector.xY) == 0.0f) goto fin;
-        xInv = 1.0f / MTH_M_xSqrt(stSightVector.xY * stSightVector.xY + stSightVector.xX * stSightVector.xX);
-        stSightVector.xX *= xInv; stSightVector.xY *= xInv;
-
-        xDotProd = stSightVector.xX * stJoyVector.xX + stSightVector.xY * stJoyVector.xY;
-        if (xDotProd > AI_3D_xOne)         xDotProd = AI_3D_xOne;
-        else if (xDotProd < AI_PAD_xMinusOne) xDotProd = AI_PAD_xMinusOne;
-        xAngleRotation = (float)acos((double)xDotProd);
-        xDet = stSightVector.xX * stJoyVector.xY - stSightVector.xY * stJoyVector.xX;
-        if (AI_PAD_bNegativeNonZero(xDet)) xAngleRotation = -xAngleRotation;
-
-        stJoyVector.xX *= xAnalogForce;
-        stJoyVector.xY *= xAnalogForce;
-        stJoyVector.xZ *= xAnalogForce;
-
-        if (iRotationAsked != 0 && AI_PAD_bPositiveNonZero(xRotationSpeed) != 0)
+        MTH3D_M_vNegVector(&stSightVector, pPersoV1);
+        stSightVector.xZ = MTH_C_ZERO;
+        if (MTH3D_M_bIsNullVector(&stSightVector))
         {
-            xDynamicRotation = (float)iDt * AI_PAD_xRotSpeedK * xRotationSpeed * xAngleRotation * xAnalogForce;
+            goto fin;
+        }
+        MTH3D_M_vNormalizeVector(&stSightVector, &stSightVector);
+
+        xDotProd = MTH3D_M_xDotProductVector(&stSightVector, &stJoyVector);
+        if (MTH_M_bGreater(xDotProd, MTH_C_ONE))
+            xDotProd = MTH_C_ONE;
+        else if (MTH_M_bLess(xDotProd, MTH_C_MinusONE))
+            xDotProd = MTH_C_MinusONE;
+        xAngleRotation = MTH_M_xACos(xDotProd);
+
+        xDotProd = MTH_M_xSub(MTH_M_xMul(stSightVector.xX, stJoyVector.xY), MTH_M_xMul(stSightVector.xY, stJoyVector.xX));
+        if (MTH_M_bLessZero(xDotProd))
+            xAngleRotation = MTH_M_xNeg(xAngleRotation);
+
+        MTH3D_M_vMulScalarVector(&stJoyVector, xAnalogForce, &stJoyVector);
+
+        if ( iRotationAsked && MTH_M_bDifferentZero(xRotationSpeed) )
+        {
+
+            xDt = MTH_M_xMul(MTH_M_xLongToReal(iDt), MTH_M_xConstFloatToReal(0.0001f));
+            xDynamicRotation = MTH_M_xMul4(xDt, xRotationSpeed, xAngleRotation, xAnalogForce);
             if (MTH_M_xAbs(xDynamicRotation) > MTH_M_xAbs(xAngleRotation))
                 xDynamicRotation = xAngleRotation;
-            if (MTH_M_xAbs(xDynamicRotation) > xMinimumAngle)
+            if ( MTH_M_bLessEqual(MTH_M_xAbs(xDynamicRotation), xMinimumAngle) )
             {
-                if (AI_PAD_bPositiveNonZero(xTrueAnalogForce) && iRotationAsked == 1)
+                xDynamicRotation = MTH_C_ZERO;
+            }
+            else
+            {
+                if MTH_M_bDifferentZero(xTrueAnalogForce)
+                if ( iRotationAsked == 1 )
                 {
                     pPersoGlobal = AI_3D_M_pGlobalMatrix(p_SuperObjPerso);
                     hDynam = AI_3D_M_hDynam(p_SuperObjPerso);
                     if (pPersoGlobal != NULL)
                     {
-                        float xCos = (float)cos((double)xDynamicRotation);
-                        float xSin = (float)sin((double)xDynamicRotation);
-                        MTH3D_tdstMatrix  stRot;
-                        MTH3D_tdstMatrix *pM = POS_fn_vGetRotationMatrixReadOnly(pPersoGlobal);
 
-                        stRot.stCol_0.xX = pM->stCol_0.xZ * 0.0f + pM->stCol_0.xY * (-xSin) + pM->stCol_0.xX * xCos;
-                        stRot.stCol_0.xY = pM->stCol_0.xZ * 0.0f + pM->stCol_0.xY * xCos    + pM->stCol_0.xX * xSin;
-                        stRot.stCol_0.xZ = pM->stCol_0.xZ * 1.0f + pM->stCol_0.xY * 0.0f    + pM->stCol_0.xX * 0.0f;
-                        stRot.stCol_1.xX = pM->stCol_1.xZ * 0.0f + pM->stCol_1.xY * (-xSin) + pM->stCol_1.xX * xCos;
-                        stRot.stCol_1.xY = pM->stCol_1.xZ * 0.0f + pM->stCol_1.xY * xCos    + pM->stCol_1.xX * xSin;
-                        stRot.stCol_1.xZ = pM->stCol_1.xZ * 1.0f + pM->stCol_1.xY * 0.0f    + pM->stCol_1.xX * 0.0f;
-                        stRot.stCol_2.xX = pM->stCol_2.xZ * 0.0f + pM->stCol_2.xY * (-xSin) + pM->stCol_2.xX * xCos;
-                        stRot.stCol_2.xY = pM->stCol_2.xZ * 0.0f + pM->stCol_2.xY * xCos    + pM->stCol_2.xX * xSin;
-                        stRot.stCol_2.xZ = pM->stCol_2.xZ * 1.0f + pM->stCol_2.xY * 0.0f    + pM->stCol_2.xX * 0.0f;
+                        MTH3D_tdstMatrix stRotMatrix;
+                        MTH_tdxReal xCos = MTH_M_xCos(xDynamicRotation);
+                        MTH_tdxReal xSin = MTH_M_xSin(xDynamicRotation);
 
-                        POS_fn_vSetRotationMatrix(pPersoGlobal, &stRot.stCol_0, &stRot.stCol_1, &stRot.stCol_2);
+                        MTH3D_M_vSetVectorElements(&stRotMatrix.stCol_0, xCos, xSin, MTH_C_ZERO);
+                        MTH3D_M_vSetVectorElements(&stRotMatrix.stCol_1, MTH_M_xNeg(xSin), xCos, MTH_C_ZERO);
+                        MTH3D_M_vSetBaseKVector(&stRotMatrix.stCol_2);
+
+                        MTH3D_M_vMulMatrixMatrix(&stRotMatrix, &stRotMatrix, POS_fn_vGetRotationMatrixReadOnly(pPersoGlobal));
+
+                        POS_fn_vSetRotationMatrix(pPersoGlobal, &stRotMatrix.stCol_0, &stRotMatrix.stCol_1, &stRotMatrix.stCol_2);
                         AI_M_pfn_HIE_vComputeNewRelativeMatrix(p_SuperObjPerso);
                         if (hDynam != NULL)
                             AI_M_pfn_MEC_vImposeRotationMatrix(AI_M_3D_pfn_DynamGetDynamics(hDynam), pPersoGlobal);
@@ -5536,7 +5441,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
                 }
             }
         }
-        xAngleRotation = xAngleRotation * AI_PAD_xRadToDeg;
+        xAngleRotation = MTH_M_xRadToDeg(xAngleRotation);
     }
 
     if (iComputeStrafeSector != 0)
@@ -5550,17 +5455,22 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
         }
         else
         {
-            float xAbsAngle = MTH_M_xAbs(xAngleRotation);
-            if (AI_PAD_xSector45 < xAbsAngle)
+            MTH_tdxReal xAbsAngle = MTH_M_xAbs(xAngleRotation);
+            if ( MTH_M_bLessEqual(xAbsAngle, MTH_M_xConstFloatToReal(45.0f)) )
             {
-                if (xAbsAngle < AI_PAD_xSector135)
-                    iComputeStrafeSector = AI_PAD_bPositiveNonZero(xAngleRotation) ? 4 : 2;
-                else
-                    iComputeStrafeSector = 3;
+                iComputeStrafeSector = 1;
+            }
+            else if ( MTH_M_bGreaterEqual(xAbsAngle, MTH_M_xConstFloatToReal(135.0f)) )
+            {
+                iComputeStrafeSector = 3;
+            }
+            else if ( MTH_M_bGreaterZero(xAngleRotation) )
+            {
+                iComputeStrafeSector = 4;
             }
             else
             {
-                iComputeStrafeSector = 1;
+                iComputeStrafeSector = 2;
             }
         }
     }
@@ -5870,25 +5780,33 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet( HIE_tdstSuperObject *p_Su
 AI_tdstNodeInterpret *__cdecl fn_p_stSetaturationAndBackgroundDistance(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    unsigned long         procId  = (unsigned long)M_eProcedureIdInterpret(p_stTree-1);
+    AI_tdstGetSetParam    stParam;
+    unsigned long         eProcedureId = M_eProcedureIdInterpret(p_stTree - 1);
     AI_tdstNodeInterpret *p_stNext = p_stTree;
     HIE_tdstSuperObject  *p_SuperObjEval = p_SuperObjPerso;
-    void                 *hMSSound;
+    MS_tdxHandleToMSSound hMSSound;
 
-    fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(procId), p_SuperObjPerso,
+    fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcedureId), p_SuperObjPerso,
                               &p_SuperObjPerso);
-    hMSSound = ((struct tdstEngineObject_ *)AI_3D_M_pEngineObj(p_SuperObjPerso))->h_MSSound;
 
-    if (hMSSound != NULL)
+    hMSSound = M_GetMSHandle(p_SuperObjPerso, MSSound);
+
+    if (hMSSound)
     {
-        AI_tdstGetSetParam stParam;
+        unsigned long ulValue;
+        SndReal       xSndValue;
 
         M_EvalOneParameter(p_SuperObjEval, p_stNext, p_stNext, &stParam);
-        AI_M_pfn_MSSoundSetSaturationDistance(hMSSound, M_GetSetParam_lValue(&stParam) << 16);
+        ulValue = M_GetSetParam_lValue(&stParam);
+        xSndValue = M_IntToRealSnd(ulValue);
+        fn_vMSSoundSetSaturationDistance(hMSSound, xSndValue);
+
         M_EvalOneParameter(p_SuperObjEval, p_stNext, p_stNext, &stParam);
-        AI_M_pfn_MSSoundSetBackGroundDistance(hMSSound, M_GetSetParam_lValue(&stParam) << 16);
+        ulValue = M_GetSetParam_lValue(&stParam);
+        xSndValue = M_IntToRealSnd(ulValue);
+        fn_vMSSoundSetBackGroundDistance(hMSSound, xSndValue);
     }
-    return p_stNext;
+    return(p_stNext);
 }
 
 /* 0x0046FF90 */
@@ -5938,15 +5856,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
     AI_tdstGetSetParam    stParam;
 
 #ifndef RAYMAN2_NO_PROTECTION
-    MMG_pc_M_vStepLcg();
-    p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];
-    MMG_pc_M_vWriteStub(p_ucStub, MMG_pc_C_ImpGetModuleHandleA, 0xFF, 0xE0);
-    MMG_pc_M_vFlushPool(hProcess);
+    MMG_PC_M_vStepLcg();
+    p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];
+    MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpGetModuleHandleA, 0xFF, 0xE0);
+    MMG_PC_M_vFlushPool(hProcess);
     ulModule = (unsigned long)((void *(__stdcall *)(unsigned long))(void *)p_ucStub)(0);
 
-    for (p_ucScrub = p_ucStub; p_ucScrub < p_ucStub + MMG_pc_C_StubSize; p_ucScrub++)
+    for (p_ucScrub = p_ucStub; p_ucScrub < p_ucStub + MMG_PC_C_StubSize; p_ucScrub++)
     {
-        MMG_pc_M_vStepLcg();
+        MMG_PC_M_vStepLcg();
         *p_ucScrub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
 #else
@@ -6022,8 +5940,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
     long                  lScore;
     long                  lWalk;
     char                 *pName;
-    char                 *pNode;
-    char                 *pOldHead;
+    GAM_tdstSaveSlot     *pNode;
+    GAM_tdstSaveSlot     *pOldHead;
 
     p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
     lSlot = stParam.uParam.lValue;
@@ -6053,7 +5971,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
 
     if (lSlot == 0)
     {
-        GAM_pc_fn_lEnsureDefaultSaveSlot();
+        GAM_PC_fn_lEnsureDefaultSaveSlot();
         return p_stNext;
     }
 
@@ -6068,15 +5986,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
     }
     pName[3] = '\0';
 
-    pNode = (char *)GAM_gs_pSaveSlotHead;
+    pNode = GAM_gs_pSaveSlotHead;
     if (GAM_gs_lNbSaveSlots < lSlot)
     {
-        pOldHead = (char *)GAM_gs_pSaveSlotHead;
-        pNode = (char *)GLI_pc_fn_p_vAlloc(0x20);
+        pOldHead = GAM_gs_pSaveSlotHead;
+        pNode = (GAM_tdstSaveSlot *)GLI_PC_fn_p_vAlloc(sizeof(GAM_tdstSaveSlot));
         GAM_gs_pSaveSlotHead = pNode;
-        *(void **)(pNode + 4) = pOldHead;
+        pNode->pNext = pOldHead;
         GAM_gs_lNbSaveSlots = GAM_gs_lNbSaveSlots + 1;
-        *(long *)pNode = GAM_gs_lNbSaveSlots;
+        pNode->lSlotId = GAM_gs_lNbSaveSlots;
         GAM_gs_ulSaveSlotCount2 = 0;
     }
     else
@@ -6086,15 +6004,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
         {
             lWalk = lSlot - 1;
             do {
-                pNode = *(char **)(pNode + 4);
+                pNode = pNode->pNext;
                 lWalk--;
             } while (lWalk != 0);
         }
     }
 
-    strcpy(pNode + 0x13, pNode + 8);
+    strcpy(pNode->szScoreTail, pNode->szNameScore);
 
-    sprintf(pNode + 8, (lScore < 100) ? "%3s 0%2.1f" : "%3s %2.1f", GAM_g_szSlotNameWork_storage, (double)((float)lScore * 0.1f));
+    sprintf(pNode->szNameScore,(lScore < 100) ? "%3s 0%2.1f" : "%3s %2.1f", GAM_g_szSlotNameWork_storage, (double)((float)lScore * 0.1f));
 
     return p_stNext;
 }
@@ -6104,7 +6022,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4RestoreNomDuSlot(
     long                  procId = M_eProcedureIdInterpret(p_stTree-1);
     AI_tdstGetSetParam    stParam;
     long                  lSlotId;
-    char                 *pHead;
+    GAM_tdstSaveSlot     *pHead;
     char                 *pSrc;
     char                 *pDst;
 
@@ -6115,12 +6033,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4RestoreNomDuSlot(
     {
         if (lSlotId == 0)
         {
-            GAM_pc_fn_lEnsureDefaultSaveSlot();
+            GAM_PC_fn_lEnsureDefaultSaveSlot();
         }
 
-        pHead = *(char **)&GAM_gs_pSaveSlotHead;
-        pSrc = pHead + 0x13;
-        pDst = pHead + 8;
+        pHead = GAM_gs_pSaveSlotHead;
+        pSrc = pHead->szScoreTail;
+        pDst = pHead->szNameScore;
         strcpy(pDst, pSrc);
     }
     return(p_stTree);
@@ -6619,6 +6537,8 @@ break;
 	return p_stTree;
 }
 
+#include "GAM/PlayAnim/PlayAnim.h"
+
 AI_tdstNodeInterpret *__cdecl fn_p_stManageFrame(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
@@ -6706,7 +6626,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSPOSuperimpoed(
 			if ( h_Dynam )
 			{
 				DNM_tdstDynamics *p_stDynamics = AI_M_3D_pfn_DynamGetDynamics(h_Dynam);
-				AI_M_pfn_MEC_vInitTranslation( p_stDynamics, hNewSuperObjPerso, (float *)&stVertex ) ;
+				AI_M_pfn_MEC_vInitTranslation( p_stDynamics, hNewSuperObjPerso, &stVertex ) ;
 			}
 			AI_M_pfn_HIE_vComputeNewRelativeMatrix(hNewSuperObjPerso);
 		}
@@ -6736,7 +6656,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSPOSuperimpoed(
 			if ( h_Dynam )
 			{
 				DNM_tdstDynamics *p_stDynamics = AI_M_3D_pfn_DynamGetDynamics(h_Dynam);
-				AI_M_pfn_MEC_vInitTranslation( p_stDynamics, hNewSuperObjPerso, (float *)&stVertex ) ;
+				AI_M_pfn_MEC_vInitTranslation( p_stDynamics, hNewSuperObjPerso, &stVertex ) ;
 			}
 			AI_M_pfn_HIE_vComputeNewRelativeMatrix(hNewSuperObjPerso);
 		}
@@ -6906,7 +6826,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stTurnToPosition(
     fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    stPosition = *(MTH3D_tdstVector *)stParam.uParam.a_xVectorValue;
+    stPosition = M_GetSetParam_stVectorValue(&stParam);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
     xMaxAngle = M_ReturnParam_xValue(&stParam);
@@ -7844,7 +7764,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_SinusEffect_SetFreq(
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
         lZ = (long)stParam.uParam.wValue;
     }
-    AI_M_pfn_SinusEffect_SetFreq(lX, lY, lZ);
+    GLI_fn_SinusEffect_vSetFreq(lX, lY, lZ);
     return p_stNext;
 }
 
@@ -7856,11 +7776,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_SinusEffect_SetAmplitude(
     MTH3D_tdstVector      stAmp;
     AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
 
-    stAmp = *(MTH3D_tdstVector *)stParam.uParam.a_xVectorValue;
-    stAmp.xX = MTH_M_xMul(stAmp.xX, AI_GLI_x0_1);
-    stAmp.xY = MTH_M_xMul(stAmp.xY, AI_GLI_x0_1);
-    stAmp.xZ = MTH_M_xMul(stAmp.xZ, AI_GLI_x0_1);
-    AI_M_pfn_SinusEffect_SetAmplitude((float *)&stAmp);
+    stAmp = M_GetSetParam_stVectorValue(&stParam);
+    stAmp.xX = MTH_M_xMul(stAmp.xX, MTH_M_xConstFloatToReal(0.1f));
+    stAmp.xY = MTH_M_xMul(stAmp.xY, MTH_M_xConstFloatToReal(0.1f));
+    stAmp.xZ = MTH_M_xMul(stAmp.xZ, MTH_M_xConstFloatToReal(0.1f));
+    GLI_fn_SinusEffect_vSetAmplitude(&stAmp);
     return p_stNext;
 }
 
@@ -8177,7 +8097,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stSetPcEngineFlags(
     {
     case 0x1fe:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        GAM_pc_g_ulActualizeClockHookGate = (unsigned long)(stParam.uParam.lValue != 0);
+        GAM_PC_g_ulActualizeClockHookGate = (unsigned long)(stParam.uParam.lValue != 0);
         return p_stNext;
     case 0x1ff:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
@@ -8189,7 +8109,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stSetPcEngineFlags(
         return p_stNext;
     case 0x201:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        GLI_pc_g_ucRandomPickEnabled = stParam.uParam.ucValue;   /* 0x005166c0 */
+        GLI_PC_g_ucRandomPickEnabled = stParam.uParam.ucValue;   /* 0x005166c0 */
         return p_stNext;
     default:
         break;
@@ -8345,7 +8265,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMorphing(
 #include "IPO/IPOHandl.h"
 #include "IPO/IPOProto.h"
 #include "PO/POProto.h"
-void __cdecl AI_pc_fn_vLightWalkNode(unsigned char *p_ucNode)
+void __cdecl AI_PC_fn_vLightWalkNode(HIE_tdstSuperObject *p_stNode)
 {
     void          *hIPO;
     void          *hPO;
@@ -8355,28 +8275,28 @@ void __cdecl AI_pc_fn_vLightWalkNode(unsigned char *p_ucNode)
     long           lIndex;
     void          *hRLI;
     float          xThreshold;
-    void          *hObject;
-    unsigned char *pucChild;
+    GEO_tdstGeometricObject *hObject;
+    HIE_tdstSuperObject *p_stChild;
     void          *d_stVertexColor;
 
-    HIE_fn_vPushMatrix((HIE_tdstSuperObject *)p_ucNode);
-    if ((((HIE_tdstSuperObject *)p_ucNode)->ulTypeOfLinkedObject & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror)) != 0)
+    HIE_fn_vPushMatrix(p_stNode);
+    if ((p_stNode->ulTypeOfLinkedObject & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror)) != 0)
     {
-        hIPO = ((HIE_tdstSuperObject *)p_ucNode)->hLinkedObject.p_Void;
+        hIPO = p_stNode->hLinkedObject.p_Void;
         hPO = IPO_fn_hGetPhysicalObject((IPO_tdxHandleToInstanciatedPhysicalObject)hIPO);
         hVisualSet = PO_fn_hGetVisualSet(hPO);
         sCount = (short)GLI_lGetVisualSetNumbertOfLOD(hVisualSet);
         hRLI = (void *)GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)hIPO);
         if (hRLI == NULL)
         {
-            hRLI = ISI_pc_fn_hCreateRLI(sCount);
+            hRLI = ISI_PC_fn_hCreateRLI(sCount);
             if (0 < (int)sCount)
             {
                 sIndex = 0;
                 do
                 {
                     GLI_vGetVisualSetLOD(hVisualSet, (long)sIndex, &xThreshold, &hObject);
-                    ISI_pc_fn_d_stCreateVertexColorsOfLOD(hRLI, sIndex, (long)((GEO_tdstGeometricObject *)hObject)->xNbPoints);
+                    ISI_PC_fn_d_stCreateVertexColorsOfLOD(hRLI, sIndex, (long)hObject->xNbPoints);
                     sIndex++;
                 } while ((int)sIndex < (int)sCount);
             }
@@ -8390,37 +8310,36 @@ void __cdecl AI_pc_fn_vLightWalkNode(unsigned char *p_ucNode)
             {
                 GLI_vGetVisualSetLOD(hVisualSet, lIndex, &xThreshold, &hObject);
                 fn_vGetFieldTypeVector();
-                sIndex = ISI_pc_fn_xGetNumberOfVerticesOfLOD(hRLI, (short)lIndex);
-                d_stVertexColor = ISI_pc_fn_d_stGetVertexColorsOfLOD(hRLI, (short)lIndex);
-                ISI_pc_fn_vStoreScaledShortRecords((short *)d_stVertexColor, AI_pc_xLightSourceRecord, (long)sIndex);
+                sIndex = ISI_PC_fn_xGetNumberOfVerticesOfLOD(hRLI, (short)lIndex);
+                d_stVertexColor = ISI_PC_fn_d_stGetVertexColorsOfLOD(hRLI, (short)lIndex);
+                ISI_PC_fn_vStoreScaledShortRecords((short *)d_stVertexColor, AI_PC_xLightSourceRecord, (long)sIndex);
                 lIndex++;
             } while (lIndex < (long)sCount);
         }
     }
-    for (pucChild = (unsigned char *)((HIE_tdstSuperObject *)p_ucNode)->p_stFirstChild; pucChild != NULL;
-         pucChild = (unsigned char *)((HIE_tdstSuperObject *)pucChild)->p_stNextBrother)
+    for (p_stChild = p_stNode->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
     {
-        AI_pc_fn_vLightWalkNode(pucChild);
+        AI_PC_fn_vLightWalkNode(p_stChild);
     }
     HIE_fn_vPopMatrix();
 }
 
 /* 0x004973A0 */
-void __cdecl AI_pc_fn_vLightWalkSector(int *param_1)
+void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj)
 {
     int           *piVar6;
-    unsigned char *pucChild;
+    HIE_tdstSuperObject *p_stChild;
     short          sCount;
     int            iVar1;
     int            iVar4;
     unsigned char  ucLighted;
 
-    HIE_fn_vPushMatrix((HIE_tdstSuperObject *)param_1);
-    if (((HIE_tdstSuperObject *)param_1)->ulTypeOfLinkedObject == HIE_C_ulSector)
+    HIE_fn_vPushMatrix(p_stSuperObj);
+    if (p_stSuperObj->ulTypeOfLinkedObject == HIE_C_ulSector)
     {
         GLI_vClearListOfLightInViewport((void *)0);
-        iVar4 = LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)((HIE_tdstSuperObject *)param_1)->hLinkedObject.p_Void)->stListOfStaticLights);
-        piVar6 = (int *)LST2_M_StaticGetFirstElement(&((SECT_tdxHandleOfSectorObject)((HIE_tdstSuperObject *)param_1)->hLinkedObject.p_Void)->stListOfStaticLights);
+        iVar4 = LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)p_stSuperObj->hLinkedObject.p_Void)->stListOfStaticLights);
+        piVar6 = (int *)LST2_M_StaticGetFirstElement(&((SECT_tdxHandleOfSectorObject)p_stSuperObj->hLinkedObject.p_Void)->stListOfStaticLights);
         sCount = (short)iVar4;
         if (0 < (short)iVar4)
         {
@@ -8437,24 +8356,23 @@ void __cdecl AI_pc_fn_vLightWalkSector(int *param_1)
                 iVar4--;
             } while (iVar4 != 0);
         }
-        pucChild = (unsigned char *)((HIE_tdstSuperObject *)param_1)->p_stFirstChild;
-        if (pucChild != NULL)
+        p_stChild = p_stSuperObj->hFirstElementDyn;
+        if (p_stChild != NULL)
         {
             do
             {
-                AI_pc_fn_vLightWalkNode(pucChild);
-                pucChild = (unsigned char *)((HIE_tdstSuperObject *)pucChild)->p_stNextBrother;
-            } while (pucChild != NULL);
+                AI_PC_fn_vLightWalkNode(p_stChild);
+                p_stChild = p_stChild->hNextBrotherDyn;
+            } while (p_stChild != NULL);
             HIE_fn_vPopMatrix();
             return;
         }
     }
     else
     {
-        for (iVar4 = (int)((HIE_tdstSuperObject *)param_1)->p_stFirstChild; iVar4 != 0;
-             iVar4 = (int)((HIE_tdstSuperObject *)iVar4)->p_stNextBrother)
+        for (p_stChild = p_stSuperObj->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
         {
-            fn_vCalculeLumiereEffet((HIE_tdstSuperObject *)iVar4);
+            fn_vCalculeLumiereEffet(p_stChild);
         }
     }
     HIE_fn_vPopMatrix();
@@ -8466,6 +8384,6 @@ void __cdecl fn_vCalculeLumiereEffet(HIE_tdstSuperObject *p_stSuperObj)
     HIE_fn_bLoadIdentity();
     HIE_fn_vInvalidateAllGlobalMatrices();
     GLI_vResetTableOfActiveLightsForChar(1);
-    AI_pc_fn_vLightWalkSector((int *)p_stSuperObj);
+    AI_PC_fn_vLightWalkSector(p_stSuperObj);
     HIE_fn_vPopMatrix();
 }

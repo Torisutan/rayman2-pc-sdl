@@ -100,7 +100,7 @@ extern AI_tdstFunctionEntry  a_stFunctionTable[];    /* 0x004A5460 */
 extern AI_tdstProcedureEntry a_stProcedureTable[];   /* 0x004A43E0 */
 extern AI_tdstTypeTable      a_stTypeTable[];        /* 0x004A4180 */
 
-#define M_TestActionReturn(ActionReturn, Flag)  (((ActionReturn) & (Flag)) == (Flag))
+#include "AI/Action.h"
 
 void __cdecl fn_vSetProcedureActionReturn(unsigned char ucActionReturn);
 #define AI_pfn_fn_vSetProcedureActionReturn  fn_vSetProcedureActionReturn

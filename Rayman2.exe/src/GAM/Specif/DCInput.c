@@ -35,9 +35,9 @@
 #include "GAM/Specif/DCConv.h"
 #include "GAM/Specif/DCInput.h"
 
-extern unsigned long GAM_pc_g_ulNbFixObject;
+extern unsigned long GAM_PC_g_ulNbFixObject;
 extern IPT_tdstInput IPT_g_hInputStructure;
-extern unsigned long GAM_pc_g_a_ulFixObject[21];
+extern unsigned long GAM_PC_g_a_ulFixObject[21];
 
 #define C_lDCMaxModels      512
 #define C_lDCMaxPairs       1024
@@ -155,8 +155,8 @@ static void fn_vDCNoteModels(tdstDCModel *a_stModel, long *p_lNbModels)
     *p_lNbModels = 0;
     fn_vDCNoteHierarchy(gp_stDynamicWorld, a_stModel, p_lNbModels, 0);
     fn_vDCNoteHierarchy(gp_stInactiveDynamicWorld, a_stModel, p_lNbModels, 0);
-    for (ulFix = 0; ulFix < GAM_pc_g_ulNbFixObject && ulFix < 21; ulFix++)
-        fn_vDCNoteCharacter((struct tdstEngineObject_ *)(size_t)GAM_pc_g_a_ulFixObject[ulFix], a_stModel, p_lNbModels);
+    for (ulFix = 0; ulFix < GAM_PC_g_ulNbFixObject && ulFix < 21; ulFix++)
+        fn_vDCNoteCharacter((struct tdstEngineObject_ *)(size_t)GAM_PC_g_a_ulFixObject[ulFix], a_stModel, p_lNbModels);
 }
 
 void fn_vDCInputNotePCModels(void)

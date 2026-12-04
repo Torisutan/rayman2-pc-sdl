@@ -1,73 +1,37 @@
 #include <stddef.h>
 #include <string.h>
 #include "SND/sndres.h"
+#include "SND/snddef.h"
+#include "SND/sndxd.h"
+#include "SND/sndmidi.h"
 #include "SND/sndparam_pc.h"
 
 #include "SND/snderr.h"
-#define SND_M_DisplayError(err_num,message) SND_fn_vDisplayError(err_num,"")
 
 #include "SND/sndplay_pc.h"
+#include "SND/sndreal.h"
+#include "SND/sndmem.h"
+#include "SND/sndspace.h"
+#include "SND/sndplay.h"
 
-struct SoundParam_;
-void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum, char *message);
 void *SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
+struct SoundParam_;
 long __cdecl pre_associe_snd(void);
 long __cdecl associe_snd(long id_asso, long voice_sxd, tdstBlockResourceMem *res, long prio, int *valid, long transition);
 void SND_CALL SND_fn_vReleaseDriverCD(void);
-void SND_CALL SND_fn_vReleaseDriverMidi(void);
-void SND_CALL SND_fn_vReleaseDriverSxd(void);
 void SND_CALL SND_fn_vRestoreDriverCD(void);
-void SND_CALL SND_fn_vRestoreDriverMidi(void);
-void SND_CALL SND_fn_vRestoreDriverSxd(void);
-void SND_CALL SND_fn_vStopTransitionSxd(long voice);
-void SND_CALL SND_fn_vStopTransitionMidi(long voice);
-void SND_CALL SND_fn_vPauseTransitionSxd(long voice);
-void SND_CALL SND_fn_vResumeTransitionSxd(long voice);
-void SND_CALL SND_fn_vPauseTransitionMidi(long voice);
-void SND_CALL SND_fn_vResumeTransitionMidi(long voice);
-SndReal SND_CALL SND_fn_rMulRealRealSnd(SndReal r1,SndReal r2);
-SndReal SND_CALL SND_fn_rDivRealRealSnd(SndReal r1,SndReal r2);
-void SND_CALL SND_fn_vGetDefaultRollOff(RollOffParam *rolloff);
-void SND_CALL SND_fn_vSetDopplerFactor(SndReal factor);
-void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message, int flags);
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes);
-SndBool SND_CALL SND_fn_bGetStereoSxd(void);
-void SND_CALL SND_fn_vSetStereoSxd(SndBool active);
-void SND_CALL SND_fn_vSetEffectSxd(long num);
-void SND_CALL SND_fn_vSetMicroParamSxd(long sndId, MicroParam *par);
-long SND_CALL SND_fn_lCreateMicroSxd(MicroParam *par);
-int SND_CALL SND_fn_iInitSxd(void *pInitStruct);
-int SND_CALL SND_fn_iInitMidi(void *pInitStruct);
 int __stdcall SND_fn_iInitCD(void *pInitStruct);
 int __stdcall SND_fn_iInitRecord(void *pInitStruct);
-int SND_fn_iInitSeq(void);
-void SND_fn_vInitTheme(void);
-void SND_CALL SND_fn_vDesInitSxd(void);
-void SND_CALL SND_fn_vDesInitMidi(void);
+#include "SND/sndseq.h"
+#include "SND/sndswtch.h"
+#include "SND/sndrndom.h"
+#include "SND/sndtheme.h"
 void __stdcall SND_fn_vDesInitCD(void);
 void __stdcall SND_fn_vDesInitRecord(void);
-void SND_fn_vDesInitSeq(void);
-void __cdecl SND_fn_vDesInitTheme(void);
-void SND_CALL SND_fn_vSetDefaultRollOffSxd(RollOffParam *rolloff);
-void SND_CALL SND_fn_vSetDopplerFactorSxd(long factor);
-void SND_CALL SND_fn_vSynchroSxd(void);
-void SND_CALL SND_fn_vSynchroMidi(void);
 void __stdcall SND_fn_vSynchroCD(void);
-void SND_CALL SND_fn_vUnLoadResSxd(tdstBlockResourceMem *mem);
-void SND_CALL SND_fn_vUnLoadResMidi(tdstBlockResourceMem *mem);
-void __cdecl SND_fn_vUnLoadResTheme(tdstBlockResourceMem *mem);
-SndBool SND_CALL SND_fn_bLoadResBinarySxd(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
-SndBool SND_CALL SND_fn_bLoadResBinaryMidi(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
 SndBool __stdcall SND_fn_bLoadResBinaryCd(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
-SndBool __cdecl SND_fn_bLoadResBinarySeq(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
-SndBool __cdecl SND_fn_bLoadResBinarySwitch(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 SndBool __cdecl SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
-SndBool __cdecl SND_fn_bLoadResBinaryRandom(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
-SndBool __cdecl SND_fn_bLoadResBinaryTheme(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 SndBool __cdecl SND_pc_fn_bLoadResRatioStride36(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
-SndBool SND_CALL SND_fn_bSetParamTransitionSxd(long voice, struct SoundParam_ *par);
-SndBool SND_CALL SND_fn_bSetParamTransitionMidi(long voice, struct SoundParam_ *par);
 SndBool __stdcall SND_fn_bSetResourceStaticVolumeSxd(long a, long b);
 SndBool __stdcall SND_fn_bSetResourceStaticVolumeMidi(long a, long b);
 SndBool __stdcall SND_fn_bSetResourceStaticVolumeCD(long a, long b);
@@ -76,21 +40,6 @@ int __cdecl SND_pc_fn_iSetSequenceNodeByte(tdstBlockResourceMem *pRes, unsigned 
 int __cdecl SND_pc_fn_iSetSplitNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume);
 int __cdecl SND_pc_fn_iSetSwitchNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume);
 int __cdecl SND_pc_fn_iSetThemeNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume);
-void __cdecl SND_fn_vStopTransitionSnd(long voice);
-void __cdecl SND_fn_vPauseTransitionSnd(long voice);
-void __cdecl SND_fn_vResumeTransitionSnd(long voice);
-void SND_CALL SND_fn_vPauseSxd(long voice_sxd);
-void SND_CALL SND_fn_vResumeSxd(long voice_sxd);
-int  SND_CALL SND_fn_bSetParamSxd (long voice_sxd, struct SoundParam_ *par);
-void SND_CALL SND_fn_vStopSxd(long voice_sxd);
-long SND_CALL SND_fn_rGetPosSxd   (long voice_sxd);
-int  SND_CALL SND_fn_bTestIsPlayingSxd(long voice_sxd);
-void SND_CALL SND_fn_vPauseMidi(long voice_sxd);
-void SND_CALL SND_fn_vResumeMidi(long voice_sxd);
-int  SND_CALL SND_fn_bSetParamMidi(long voice_sxd, struct SoundParam_ *par);
-void SND_CALL SND_fn_vStopMidi(long voice_sxd);
-long SND_CALL SND_fn_rGetPosMidi  (long voice_sxd);
-int  SND_CALL SND_fn_bTestIsPlayingMidi(long voice_sxd);
 void __stdcall SND_fn_vPauseCD(long voice_sxd);
 void __stdcall SND_fn_vResumeCD(long voice_sxd);
 int  __stdcall SND_fn_bSetParamCD  (long voice_sxd, struct SoundParam_ *par);
@@ -189,8 +138,6 @@ static int g_lCurrentGlobalPauseInstance = 1;   /* 0x004A3CC8 */
 static SndBool g_iInitSxd;
 static SndBool g_iInitMidi;
 static SndBool g_iInitCD;
-
-#define E_ucSndBlockMain      ((unsigned char)0)
 
 #define SND_RT_fn_vDisplayError(uwErr, szMsg) \
     SND_fn_vDisplayError((uwErr), (char *)(szMsg))
@@ -698,7 +645,7 @@ void pre_initSnd(void)
     }
 }
 
-int SND_fn_iInitSnd(void *pInitStruct)
+int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct)
 {
     RollOffParam rolloff;
 

@@ -74,7 +74,7 @@ void *__cdecl MOR_fn_xCopyGeometricObjectForMorph(struct GEO_tdstGeometricObject
 /* 0x004444a0 */
 void __cdecl MOR_fn_vDeleteGeometricObject(void *_ppGeometricObject);
 /* 0x00444570 */
-void __cdecl MOR_fn_vDeletePhysicalObject(void *_pPhysicalObject);
+void __cdecl MOR_fn_vDeletePhysicalObject(struct PO_tdstPhysicalObject_ *_pPhysicalObject);
 
 #ifdef __cplusplus
 }

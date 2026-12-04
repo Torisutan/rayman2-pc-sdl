@@ -14,7 +14,6 @@ EXTERN char gcGlobAleat;   /* 0x004A7070 */
 
 /* 0x004A544C */
 EXTERN char AI_CAM_gs_cCanTestStatic;
-#define AI_CAM_gp_cCanTestStatic (&AI_CAM_gs_cCanTestStatic)
 
 /* 0x0049CCE4 */
 extern const float AI_K_xRadToDeg;
@@ -32,18 +31,6 @@ EXTERN unsigned long AI_SAV_g_ulFlag4b9c10;   /* 0x004B9C10 */
 EXTERN unsigned char bSomethingDone;
 EXTERN unsigned char ucIsInSchedule;
 EXTERN unsigned char g_ucIsInMacro;
-
-EXTERN float AI_GLI_xFogNear;   /* 0x00503D74 */
-EXTERN float AI_GLI_xFogFar;   /* 0x00503D70 */
-EXTERN float AI_GLI_xFogInf;   /* 0x00503DA4 */
-EXTERN float AI_GLI_xFogBlendNear;   /* 0x00503D6C */
-EXTERN float AI_GLI_xFogBlendFar;   /* 0x00503D64 */
-EXTERN float AI_GLI_xSavedFogNear;   /* 0x00503D80 */
-EXTERN float AI_GLI_xSavedFogFar;   /* 0x00503D84 */
-EXTERN float AI_GLI_xSavedFogInf;   /* 0x00503D88 */
-EXTERN float AI_GLI_xSavedFogBlendNear;   /* 0x00503D8C */
-EXTERN float AI_GLI_xSavedFogBlendFar;   /* 0x00503D90 */
-EXTERN char AI_GLI_cSavedForceFogIsOn;   /* 0x004B9B50 */
 
 EXTERN unsigned char AI_PAD_bResetInertia;   /* 0x004B9B9C */
 extern float AI_PAD_xPadVectorX;
@@ -85,15 +72,6 @@ EXTERN unsigned char AI_g_ucDynamicAlloc;
 #endif
 
 EXTERN long AI_g_iNumLoop;
-
-#undef EXTERN
-#if !defined(D_AI_VariableDefine)
-#define EXTERN extern
-#else
-#define EXTERN
-#endif
-
-EXTERN char AI_GLI_cFogIsSaved;   /* 0x00503D68 */
 
 #define AI_g_p_stMainActor             (GAM_g_stEngineStructure.g_hNextMainActor)
 

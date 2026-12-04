@@ -6,9 +6,12 @@
 #include "AI/AI_Proto.h"
 #include "GAM/Actions/Brain.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "GAM/GAM_globals.h"
 #include "GMT/GMT_types.h"
 
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
 #include "GAM/InitEnum.h"

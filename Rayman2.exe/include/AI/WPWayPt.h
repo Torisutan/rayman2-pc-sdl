@@ -9,7 +9,7 @@ typedef struct WP_tdstWayPoint_
 {
 	MTH3D_tdstVector		m_stVertex;
 	MTH_tdxReal				m_xRadius;
-	struct HIE_tdstSuperObject *m_hSuperObject;
+	struct HIE_tdstSuperObject_ *m_hSuperObject;
 }WP_tdstWayPoint;
 #endif
 
@@ -65,5 +65,7 @@ typedef struct WP_tdstWayPoint_
 void WP_fnv_WayPoint_GetVertex(WP_tdhWayPoint,MTH3D_tdstVector*);
 
 MTH_tdxReal WP_fnx_WayPoint_GetRadius(WP_tdhWayPoint);
+
+void WP_fnv_WayPoint_ComputeLocation(WP_tdhWayPoint,MTH3D_tdstVector*);
 
 #endif

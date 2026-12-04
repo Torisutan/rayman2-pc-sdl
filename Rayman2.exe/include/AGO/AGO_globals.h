@@ -20,26 +20,17 @@ EXTERN int AGO_g_LastFrozen;   /* 0x004B9B14 */
 EXTERN char AGO_g_bUsingMapMondeAGOs;
 EXTERN char AGO_g_bForceWhiteFog;   /* 0x004B9AF4 */
 EXTERN int AGO_g_OddFrame;   /* 0x004B9AD4 */
-EXTERN int AGO_g_PloufMaterial;
+EXTERN void *AGO_g_PloufMaterial;   /* 0x004B9AD8 */
 
-EXTERN MTH3D_tdstVector AGO_g_ExtraParameterVec1;   /* 0x004E0F00 */
-EXTERN MTH3D_tdstVector AGO_g_ExtraParameterVec2;   /* 0x004E0EF0 */
-#define AGO_bb_PosX (AGO_g_ExtraParameterVec1.xX)
-#define AGO_bb_PosY (AGO_g_ExtraParameterVec1.xY)
-#define AGO_bb_PosZ (AGO_g_ExtraParameterVec1.xZ)
-#define AGO_bb_DirX (AGO_g_ExtraParameterVec2.xX)
-#define AGO_bb_DirY (AGO_g_ExtraParameterVec2.xY)
-#define AGO_bb_DirZ (AGO_g_ExtraParameterVec2.xZ)
-#define AGO_gExtraParameter1 ((const float *)&AGO_g_ExtraParameterVec1)
-#define AGO_gExtraParameter2 ((const float *)&AGO_g_ExtraParameterVec2)
-/* 0x4E57E8 */
-EXTERN float AGO_g_ExtraFloatParameter;
-#define AGO_bb_Param AGO_g_ExtraFloatParameter
+EXTERN MTH3D_tdstVector AGO_gExtraParameter1;   /* 0x004E0F00 */
+EXTERN MTH3D_tdstVector AGO_gExtraParameter2;   /* 0x004E0EF0 */
+
+EXTERN float AGO_gExtraFloatParameter;   /* 0x004E57E8 */
 
 /* 0x4E1068 */
 EXTERN float AGO_g_CurrentAnimTime;
 #define AGO_g_AGO_AnimTimeScale AGO_g_CurrentAnimTime
-EXTERN unsigned long AGO_bb_Mat;   /* 0x004B9ADC */
+EXTERN void *AGO_gExtraMaterial;   /* 0x004B9ADC */
 EXTERN char AGO_g_SplashFlag;
 EXTERN float AGO_g_Timer7;
 EXTERN float AGO_g_Timer10;

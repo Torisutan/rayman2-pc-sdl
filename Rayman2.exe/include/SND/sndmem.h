@@ -1,8 +1,26 @@
 #ifndef SND_SNDMEM_H
 #define SND_SNDMEM_H
 
+#include "SND/snddef.h"
+
+typedef enum e_ucSndStaticBlocks_{
+	E_ucSndBlockMain,
+	E_ucSndBlockMap,
+#if defined(U64) || defined(NITRO)
+	E_ucSnd64BlockMain,
+	E_ucTmpSnd64BlockMain,
+#endif
+	E_ucSndMaxBlocksNb
+} e_ucSndStaticBlocks;
+
 void* SND_CALL SND_fn_pvMallocSnd(unsigned long nb_octets);
 
 void  SND_CALL SND_fn_vFreeSnd(void* ptr);
+
+void* SND_CALL SND_fn_pvMallocSndEx(unsigned char id,unsigned long nb_octets);
+
+void* SND_CALL SND_fn_pvReAllocSndEx(unsigned char id,void* ptr,unsigned long nb_octets);
+
+void  SND_CALL SND_fn_vFreeSndEx(unsigned char id,void* ptr);
 
 #endif

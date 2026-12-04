@@ -22,22 +22,11 @@ typedef struct Mmg_tdstBlockHeaderWithoutFree {
     unsigned char ucMode;
 } Mmg_tdstBlockHeaderWithoutFree;
 
-#define C_uwAllocSize                       4
-#define C_uwShiftAllocSize                  2
-#define C_BlockWithoutFreeFlag              1
-#define C_FillTheBlockWithCleanKeyFlag      2
-#define C_Check_OverflowFlag                8
-#define C_uaCleanKey                        0xAAAAAAAA
 #define C_SizeOfOverflowCheckKey            4
 
 #include "MMG/ErrMmg.h"
-#define Mmg_g_ucModuleId                    MMG_g_ucErmChannelId
+#define Mmg_g_ucModuleId                    g_ucMmgModuleId
 #define g_ucMmgModuleId                     Mmg_g_ucModuleId
-
-#define Mmg_M_BigBoundSize(ulSize, ucAlignment) \
-    if ((ulSize) & (unsigned long)((ucAlignment) - 1)) { \
-        (ulSize) = ((ulSize) & (~((unsigned long)((ucAlignment) - 1)))) + (ucAlignment); \
-    }
 
 typedef unsigned long Mmg_unitAlloc;
 
@@ -57,7 +46,7 @@ TypeCriticalSection g_csMmg;   /* 0x50B0C0 */
 
 #define MMG_POOL_GUARD_DWORD 0xe123456eu
 
-#define MMG_g_ucErrorContext  MMG_g_ucErmChannelId   /* 0x004A11C4 */
+#define MMG_g_ucErrorContext  g_ucMmgModuleId   /* 0x004A11C4 */
 
 #define MMG_g_pHeapRouteTable (g_p_d_stCurrentModeInfo)
 
@@ -78,9 +67,9 @@ typedef struct MMG_tdstPoolMeta {
 #include "MMG/CpaMmg.h"
 #include "MMG/PrivMmg.h"
 
-#define Mmg_g_ucModuleId MMG_g_ucErmChannelId
+#define Mmg_g_ucModuleId g_ucMmgModuleId
 
-#define g_d_stCurrentModeInfo (g_p_d_stCurrentModeInfo)  /* 0x50b1e8 */
+#define g_d_stCurrentModeInfo ((tdstCurrentModeInfo *)g_p_d_stCurrentModeInfo)  /* 0x50b1e8 */
 
 void *fn_p_vDynAlloc(uint32_t ulSize, unsigned char ucChannel);
 void  fn_vDynFree(void *pUser, unsigned char ucChannel);
@@ -624,7 +613,7 @@ void __cdecl fn_vStaFree (void *p_vMemBlock, uint32_t ulChannel){
 
 /* 0x00442b60 */
 void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char ucChannel){
-        tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) ((tdstCurrentModeInfo *) g_d_stCurrentModeInfo)[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
+        tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
         unitAlloc * p_uaTmp;
         unitAlloc * p_uaSizeMalloc;
         unitAlloc *p_uaBeforeBeforeFreeSpace;
@@ -637,7 +626,7 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
 
         /* 0x442B84 */
         if (p_stMyBlockInfo->p_cFirstFree == C_FirstFreeValueForBlockWithoutFree){
-            Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+            Mmg_M_UpdateLastError(E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, NULL)
         }
 
         Mmg_MEnterCriticalSection();
@@ -886,7 +875,7 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
                                     ulSize += (*p_uaBeforeFreeSpace);
                                     lDiffSize = lDiffSize + (long)(*p_uaBeforeFreeSpace);
 
-                                    if (p_uaBeforeFreeSpace == p_uaBeforeBeforeFreeSpace){
+                                    if (p_uaBeforeBeforeFreeSpace == p_uaBeforeFreeSpace){
                                             p_stMyBlockInfo->p_cFirstFree = (char *) *(p_uaAfterFreeSpace+1);
                                     }
                                     else {
@@ -1008,34 +997,27 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
 
 void *__cdecl fn_p_vGenAlloc(uint32_t ulSize, uint32_t ulHeapId)
 {
-    uint32_t ulSlot = (ulHeapId & 0xffu) * 8u;
-
-    if (*(int8_t *)(g_p_d_stCurrentModeInfo + ulSlot + 1u) != -1) {
+    if (Mmg_M_ucIsStaticMode((unsigned char)ulHeapId))
         return fn_p_vStaAlloc(ulSize, ulHeapId);
-    }
-    return fn_p_vDynAlloc(ulSize, (unsigned char)ulHeapId);
+    else
+        return fn_p_vDynAlloc(ulSize, (unsigned char)ulHeapId);
 }
 
 void __cdecl fn_vGenFree(void *pUser, uint32_t ulHeapId)
 {
-    uint32_t ulSlot = (ulHeapId & 0xffu) * 8u;
-
-    if (*(int8_t *)(g_p_d_stCurrentModeInfo + ulSlot + 1u) != -1) {
+    if (Mmg_M_ucIsStaticMode((unsigned char)ulHeapId))
         fn_vStaFree(pUser, ulHeapId);
-        return;
-    }
-    fn_vDynFree(pUser, (unsigned char)ulHeapId);
+    else
+        fn_vDynFree(pUser, (unsigned char)ulHeapId);
 }
 
 /* 0x004431a0 */
 void *__cdecl fn_p_vGenRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned char ucChannel)
 {
-    unsigned char ucDispatch = g_d_stCurrentModeInfo[1 + ucChannel * 8u];
-
-    if ((char)ucDispatch != -1) {
-        return fn_p_vStaRealloc(p_vMemBlock, ulSize, ucChannel);
-    }
-    return fn_p_vDynRealloc(p_vMemBlock, ulSize, ucChannel);
+        if (Mmg_M_ucIsStaticMode(ucChannel))
+                return (fn_p_vStaRealloc (p_vMemBlock, ulSize, ucChannel));
+        else
+                return (fn_p_vDynRealloc (p_vMemBlock, ulSize, ucChannel));
 }
 
 /* 0x004431E0 */

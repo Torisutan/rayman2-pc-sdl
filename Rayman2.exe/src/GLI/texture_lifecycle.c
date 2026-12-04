@@ -2,54 +2,53 @@
 #include "GLI/cluster3_texture_table.h"
 #include "GLI/GLI_types.h"
 
-void __cdecl GLI_pc_fn_vUnLoadTexturesViaSlot(void);   /* 0x004269a0 */
-void __cdecl GLI_pc_fn_vSetLodOfAllTextures(void);     /* 0x00426940 */
-void __cdecl GLI_pc_fn_vDownLoadAllTextures(int bReload); /* 0x00426a00 */
-long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void); /* 0x0042d270 */
+void __cdecl GLI_PC_fn_vUnLoadTexturesViaSlot(void);   /* 0x004269a0 */
+void __cdecl GLI_PC_fn_vSetLodOfAllTextures(void);     /* 0x00426940 */
+void __cdecl GLI_PC_fn_vDownLoadAllTextures(int bReload); /* 0x00426a00 */
+long __cdecl GLI_PC_fn_lReduceTexturesToVramBudget(void); /* 0x0042d270 */
 
-extern long GLI_pc_g_lTexturesMemMode;
+extern long GLI_PC_g_lTexturesMemMode;
 
 /* 0x00426940 */
 extern unsigned long GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
-extern struct GLI_tdstTexture *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
+extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
 
 unsigned long GLI_g_ul503d58;
 
-void __cdecl GLI_pc_fn_vFree(void **ppUser);
+void __cdecl GLI_PC_fn_vFree(void **ppUser);
 void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void);
 extern void *GLI_gs_p_ConvertBufferMipMapping;   /* 0x00503d50 */
 
-extern void *GLI_DRV_g_vUnLoadTextures;
+#include "GLI/GLI_globals.h"
 
-unsigned long __cdecl GLI_pc_fn_vTrackMaxTextureBytes(void);
-void *__cdecl GLI_pc_fn_p_vAlloc(unsigned long ulSize);
+unsigned long __cdecl GLI_PC_fn_vTrackMaxTextureBytes(void);
+void *__cdecl GLI_PC_fn_p_vAlloc(unsigned long ulSize);
 extern long (__cdecl *GLI_g_pfn_SetCommonData)(char const *, void *);
 
 /* 0x00426A00 */
-extern void *GLI_DRV_g_vDownLoadTextures;
 extern unsigned long GLI_g_ulNumberOfLoadedTexture;
 void __cdecl FIL_fn_vInitGlobalHandleToFileInConcatFile(void);
-long __cdecl FUN_00424fd0(void);
+long __cdecl GLI_PC_fn_lGetTexturesMemMode(void);
 
-void __cdecl GLI_pc_fn_vReleaseTextureSlotsOfKey(unsigned long ulKey);
+void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned long ulKey);
 
 #include "GLI/devinfo.h"
 unsigned char __cdecl fn_bMicroGetActivationFlag(void *hTexture);
-int __cdecl GLI_pc_fn_lHalveTextureWidth(void *hTexture);
-int __cdecl GLI_pc_fn_lHalveTextureHeight(void *hTexture);
-int __cdecl GLI_pc_fn_lHalveTextureMipBoth(void *hTexture);
+int __cdecl GLI_PC_fn_lHalveTextureWidth(struct GLI_tdstTexture_ *hTexture);
+int __cdecl GLI_PC_fn_lHalveTextureHeight(struct GLI_tdstTexture_ *hTexture);
+int __cdecl GLI_PC_fn_lHalveTextureMipBoth(struct GLI_tdstTexture_ *hTexture);
 
-void __cdecl GLI_pc_fn_vUnloadTexturesOfKey(unsigned long ulKey);
+void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned long ulKey);
 
-void __cdecl GLI_pc_fn_vUnloadTexturesOfKeyWrapper(unsigned long ulKey)
+void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned long ulKey)
 {
-    GLI_pc_fn_vUnloadTexturesOfKey(ulKey);
+    GLI_PC_fn_vUnloadTexturesOfKey(ulKey);
 }
 
-void __cdecl GLI_pc_fn_vUnloadTexturesOfKey(unsigned long ulKey)
+void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned long ulKey)
 {
-    GLI_pc_fn_vUnLoadTexturesViaSlot();
-    GLI_pc_fn_vReleaseTextureSlotsOfKey(ulKey);
+    GLI_PC_fn_vUnLoadTexturesViaSlot();
+    GLI_PC_fn_vReleaseTextureSlotsOfKey(ulKey);
 }
 
 long __cdecl FUN_00425010(long lSize)
@@ -81,7 +80,7 @@ long __cdecl FUN_00425010(long lSize)
     return (lSize > 2);
 }
 
-void __cdecl GLI_pc_fn_vSetTextureLodFromMinSide(GLI_tdstTexture *p_stTexture)
+void __cdecl GLI_PC_fn_vSetTextureLodFromMinSide(GLI_tdstTexture *p_stTexture)
 {
 
     if (p_stTexture->uwHeight > 1 && p_stTexture->uwWidth > 1) {
@@ -92,7 +91,7 @@ void __cdecl GLI_pc_fn_vSetTextureLodFromMinSide(GLI_tdstTexture *p_stTexture)
     }
 }
 
-void __cdecl GLI_pc_fn_vSetLodOfAllTextures(void)
+void __cdecl GLI_PC_fn_vSetLodOfAllTextures(void)
 {
     long lIdx;
 
@@ -100,7 +99,7 @@ void __cdecl GLI_pc_fn_vSetLodOfAllTextures(void)
     do {
         if (GLI_gs_aDEFTableOfTextureMemoryChannels[lIdx] != 0xc0de0005 &&
             GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]->lNumberOfLod != 0) {
-            GLI_pc_fn_vSetTextureLodFromMinSide(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
+            GLI_PC_fn_vSetTextureLodFromMinSide(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
         }
         lIdx++;
     } while (lIdx < 1024);
@@ -108,50 +107,50 @@ void __cdecl GLI_pc_fn_vSetLodOfAllTextures(void)
 
 void __cdecl GLI_vComputeTextures(void)
 {
-    GLI_pc_fn_vUnLoadTexturesViaSlot();       /* 0x004269a0 */
-    FUN_0042c780();
-    GLI_pc_fn_lReduceTexturesToVramBudget(); /* 0x0042d270 */
-    GLI_pc_fn_vSetLodOfAllTextures();        /* 0x00426940 */
-    GLI_pc_fn_vDownLoadAllTextures(0);       /* 0x00426a00 */
+    GLI_PC_fn_vUnLoadTexturesViaSlot();       /* 0x004269a0 */
+    GLI_PC_fn_vResetAllTexturesToFullSize();
+    GLI_PC_fn_lReduceTexturesToVramBudget(); /* 0x0042d270 */
+    GLI_PC_fn_vSetLodOfAllTextures();        /* 0x00426940 */
+    GLI_PC_fn_vDownLoadAllTextures(0);       /* 0x00426a00 */
 }
 
-void __cdecl GLI_pc_fn_vUnLoadTexturesViaSlot(void)
+void __cdecl GLI_PC_fn_vUnLoadTexturesViaSlot(void)
 {
-    ((void (__cdecl *)(void))GLI_DRV_g_vUnLoadTextures)();
+    (*GLI_DRV_vUnLoadTextures)();
 }
 
-void __cdecl GLI_pc_fn_vAllocConvertBufferMipMapping(void)
+void __cdecl GLI_PC_fn_vAllocConvertBufferMipMapping(void)
 {
-    GLI_g_ul503d58 = GLI_pc_fn_vTrackMaxTextureBytes();
+    GLI_g_ul503d58 = GLI_PC_fn_vTrackMaxTextureBytes();
     if (GLI_g_ul503d58 != 0) {
-        GLI_gs_p_ConvertBufferMipMapping = GLI_pc_fn_p_vAlloc(GLI_g_ul503d58);
+        GLI_gs_p_ConvertBufferMipMapping = GLI_PC_fn_p_vAlloc(GLI_g_ul503d58);
         (*GLI_g_pfn_SetCommonData)("ConvertBufferMipMapping", GLI_gs_p_ConvertBufferMipMapping);
     }
 }
 
-void __cdecl FUN_004269e0(void)
+void __cdecl GLI_PC_fn_vFreeConvertBufferAndConcatFile(void)
 {
     if (GLI_g_ul503d58 != 0)
-        GLI_pc_fn_vFree(&GLI_gs_p_ConvertBufferMipMapping);
+        GLI_PC_fn_vFree(&GLI_gs_p_ConvertBufferMipMapping);
     FIL_fn_vFreeGlobalHandleToFileInConcatFile();
 }
 
-void __cdecl GLI_pc_fn_vDownLoadAllTextures(int bReload)
+void __cdecl GLI_PC_fn_vDownLoadAllTextures(int bReload)
 {
-    GLI_pc_fn_vAllocConvertBufferMipMapping();
+    GLI_PC_fn_vAllocConvertBufferMipMapping();
     FIL_fn_vInitGlobalHandleToFileInConcatFile();
     GLI_g_ulNumberOfLoadedTexture = 0;
-    ((void (__cdecl *)(int, long, int))GLI_DRV_g_vDownLoadTextures)(0, FUN_00424fd0(), bReload);
-    FUN_004269e0();
+    (*GLI_DRV_vDownLoadTextures)(0, GLI_PC_fn_lGetTexturesMemMode(), bReload);
+    GLI_PC_fn_vFreeConvertBufferAndConcatFile();
     FIL_fn_vFreeGlobalHandleToFileInConcatFile();
 }
 
 void __cdecl GLI_vReloadTextures(void)
 {
-    GLI_pc_fn_vDownLoadAllTextures(1);        /* 0x00426a00 */
+    GLI_PC_fn_vDownLoadAllTextures(1);        /* 0x00426a00 */
 }
 
-long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
+long __cdecl GLI_PC_fn_lReduceTexturesToVramBudget(void)
 {
     GLI_tdstTexture *p_stTex;
     long lBudget;
@@ -164,20 +163,20 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
     unsigned long ulThreshold;
     unsigned short usDim;
 
-    lBudget = FUN_0042c6e0();
-    ulThreshold = GLI_pc_g_stGliCaps.ulTextureMaxSize;
-    lLimit = (long)GLI_pc_g_stGliCaps.ulTotalTextureMemory;
-    if ((GLI_pc_g_stGliCaps.ulDriverCaps & GLI_pc_C_ulDrvCapsReserveTextureMemory) != 0)
+    lBudget = GLI_PC_fn_lSumSizeOfLoadedTextures();
+    ulThreshold = GLI_PC_g_stGliCaps.ulTextureMaxSize;
+    lLimit = (long)GLI_PC_g_stGliCaps.ulTotalTextureMemory;
+    if ((GLI_PC_g_stGliCaps.ulDriverCaps & GLI_PC_C_ulDrvCapsReserveTextureMemory) != 0)
         lLimit -= 0x8000;
 
-    if ((GLI_pc_g_stGliCaps.ulTextureCaps & E_TEX_SupportNonSquare) == 0) {
+    if ((GLI_PC_g_stGliCaps.ulTextureCaps & E_TEX_SupportNonSquare) == 0) {
         lIdx = 0;
         do {
             if (GLI_gs_aDEFTableOfTextureMemoryChannels[lIdx] != 0xc0de0005) {
                 p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                 if (p_stTex->uwHeight < p_stTex->uwWidth) {
                     do {
-                        lDelta = GLI_pc_fn_lHalveTextureWidth(p_stTex);
+                        lDelta = GLI_PC_fn_lHalveTextureWidth(p_stTex);
                         lBudget -= lDelta;
                         p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                     } while (p_stTex->uwHeight < p_stTex->uwWidth);
@@ -185,7 +184,7 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
                 p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                 if (p_stTex->uwWidth < p_stTex->uwHeight) {
                     do {
-                        lDelta = GLI_pc_fn_lHalveTextureHeight(p_stTex);
+                        lDelta = GLI_PC_fn_lHalveTextureHeight(p_stTex);
                         lBudget -= lDelta;
                         p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                     } while (p_stTex->uwWidth < p_stTex->uwHeight);
@@ -193,8 +192,8 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
                 p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                 usDim = p_stTex->uwWidth;
                 while (ulThreshold < usDim) {
-                    lDelta = GLI_pc_fn_lHalveTextureWidth(p_stTex);
-                    lDelta2 = GLI_pc_fn_lHalveTextureHeight(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
+                    lDelta = GLI_PC_fn_lHalveTextureWidth(p_stTex);
+                    lDelta2 = GLI_PC_fn_lHalveTextureHeight(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
                     lBudget = (lBudget - lDelta) - lDelta2;
                     p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                     usDim = p_stTex->uwWidth;
@@ -209,7 +208,7 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
                 p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                 usDim = p_stTex->uwWidth;
                 while (ulThreshold < usDim) {
-                    lDelta = GLI_pc_fn_lHalveTextureWidth(p_stTex);
+                    lDelta = GLI_PC_fn_lHalveTextureWidth(p_stTex);
                     lBudget -= lDelta;
                     p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                     usDim = p_stTex->uwWidth;
@@ -223,7 +222,7 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
                 p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                 usDim = p_stTex->uwHeight;
                 while (ulThreshold < usDim) {
-                    lDelta = GLI_pc_fn_lHalveTextureHeight(p_stTex);
+                    lDelta = GLI_PC_fn_lHalveTextureHeight(p_stTex);
                     lBudget -= lDelta;
                     p_stTex = GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx];
                     usDim = p_stTex->uwHeight;
@@ -247,10 +246,10 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
                         if (GLI_gs_aDEFTableOfTextureMemoryChannels[lIdx] != 0xc0de0005 &&
                             fn_bMicroGetActivationFlag(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]) == '\n') {
                             lCredit = lCredit + 1;
-                            lDelta = GLI_pc_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
+                            lDelta = GLI_PC_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
                             lBudget -= lDelta;
                             if (lLimit <= lBudget) {
-                                lDelta = GLI_pc_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
+                                lDelta = GLI_PC_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
                                 lBudget -= lDelta;
                             }
                         }
@@ -264,7 +263,7 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
                     if (GLI_gs_aDEFTableOfTextureMemoryChannels[lIdx] != 0xc0de0005 &&
                         fn_bMicroGetActivationFlag(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]) != '\n' &&
                         fn_bMicroGetActivationFlag(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]) != '\x1e') {
-                        lDelta = GLI_pc_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
+                        lDelta = GLI_PC_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
                         lBudget -= lDelta;
                     }
                     lIdx++;
@@ -275,7 +274,7 @@ long __cdecl GLI_pc_fn_lReduceTexturesToVramBudget(void)
                         return 0;
                     if (GLI_gs_aDEFTableOfTextureMemoryChannels[lIdx] != 0xc0de0005 &&
                         fn_bMicroGetActivationFlag(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]) == '\x1e') {
-                        lDelta = GLI_pc_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
+                        lDelta = GLI_PC_fn_lHalveTextureMipBoth(GLI_gs_aDEFTableOfTextureAlreadyRead[lIdx]);
                         lBudget -= lDelta;
                     }
                     lIdx++;

@@ -8,6 +8,8 @@
 #define SNDLST2_M_StaticSetFirstElement(hAnchor, value)     SNDLST2_M_StaticSetMember((hAnchor), hFirstElement, (value))
 #define SNDLST2_M_StaticSetNumberOfElements(hAnchor, value) SNDLST2_M_StaticSetMember((hAnchor), lNumberOfElements, (value))
 #define SNDLST2_M_StaticGetNextElement(_hElement)           ((_hElement)+1)
+
+#define SNDLST2_M_StaticGetPrevElement(_hElement)           ((_hElement)-1)
 #define SNDLST2_M_StaticGetElementNumber(_hAnchor, _hElement, _k, _i) \
 {(_hElement)=SNDLST2_M_StaticGetFirstElement(_hAnchor)+(_k);(_i)=0;}
 #define SNDLST2_M_StaticForEachElementOf(_hAnchor, _hElement, _i) \

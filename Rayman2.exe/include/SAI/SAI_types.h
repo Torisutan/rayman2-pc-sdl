@@ -33,7 +33,7 @@ typedef unsigned short SAI_tdeFlags;
 #define SAI_TRUE   1
 #define SAI_FALSE  0
 
-typedef __int64 SAI_tdLong64;
+typedef __int64 tdLong64;
 
 #pragma pack(push, 4)
 
@@ -60,7 +60,7 @@ union SAI_tduData_
     unsigned char            ucCharData;
     unsigned short           uwShortData;
     unsigned long            ulLongData;
-    SAI_tdLong64             i64Long64Data;
+    tdLong64                 i64Long64Data;
     struct SAI_tdstPointerData_ stPointerData;
     struct SAI_tdstArrayData_   stArrayData;
     struct SAI_tdstBooleanData_ stBooleanData;

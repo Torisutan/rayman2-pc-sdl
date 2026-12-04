@@ -51,7 +51,7 @@ typedef union AI_tduGetSetParam_
   char           *szString;
   struct tdstEngineObject_    *p_stEngObjValue;
   struct tdstState_           *tdxstHandleToState;
-  struct HIE_tdstSuperObject  *hSuperObject;
+  struct HIE_tdstSuperObject_  *hSuperObject;
   struct WP_tdstWayPoint_     *m_hWayPoint;
   unsigned short               xMask;
   struct tdstLipsSynchroTable_ *hLipsSynchro;
@@ -83,7 +83,7 @@ typedef union AI_tduGetSetParamForNode_
   char           *szString;
   struct tdstEngineObject_    *p_stEngObjValue;
   struct tdstState_           *tdxstHandleToState;
-  struct HIE_tdstSuperObject  *hSuperObject;
+  struct HIE_tdstSuperObject_  *hSuperObject;
   struct WP_tdstWayPoint_     *m_hWayPoint;
   unsigned short               xMask;
   struct tdstLipsSynchroTable_ *hLipsSynchro;
@@ -364,5 +364,8 @@ typedef struct AI_tdstGetSetParam_
 
 #define M_IsFloatType(p_stParam)                   (M_GetSetParam_Type((p_stParam))==E_vt_Float)
 #define M_IsVectorType(p_stParam)                   (M_GetSetParam_Type((p_stParam))==E_vt_Vector)
+
+#define AI_ZDX_CHARACTER  0
+#define AI_ZDX_MODULE     1
 
 #endif

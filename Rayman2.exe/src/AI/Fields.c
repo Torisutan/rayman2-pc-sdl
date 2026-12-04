@@ -1,6 +1,7 @@
 #include <string.h>
 #include "MTH/MTH_flt.h"
 #include "AI/AI_types.h"
+#include "AI/AI_Struc.h"
 #include "GAM/PlayAnim.h"
 #include "AI/FieldTable.h"
 #include "POS/POS_types.h"
@@ -26,20 +27,20 @@ void __cdecl fn_vSetFieldTypeComport(AI_tdstGetSetParam *p_stValue)
 
 #include "MTH/MTH3D.h"
 
-extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadGlobalVector(void *, AI_tdstGetSetParam *);    /* 0x0048D110 */
-extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadGlobalVector(void *, AI_tdstGetSetParam *);    /* 0x0048D140 */
-extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadHorizontalAxis(void *, AI_tdstGetSetParam *);  /* 0x0048D160 */
-extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadHorizontalAxis(void *, AI_tdstGetSetParam *);  /* 0x0048D180 */
-extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadVerticalAxis(void *, AI_tdstGetSetParam *);    /* 0x0048D1A0 */
-extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadVerticalAxis(void *, AI_tdstGetSetParam *);    /* 0x0048D1C0 */
-extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadAnalogForce(void *, AI_tdstGetSetParam *);     /* 0x0048D1E0 */
-extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadAnalogForce(void *, AI_tdstGetSetParam *);     /* 0x0048D200 */
-extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadTrueAnalogForce(void *, AI_tdstGetSetParam *); /* 0x0048D210 */
-extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadTrueAnalogForce(void *, AI_tdstGetSetParam *); /* 0x0048D230 */
-extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadRotationAngle(void *, AI_tdstGetSetParam *);   /* 0x0048D240 */
-extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadRotationAngle(void *, AI_tdstGetSetParam *);   /* 0x0048D260 */
-extern unsigned char __cdecl IPT_pc_fn_ucGetFieldPadSector(void *, AI_tdstGetSetParam *);          /* 0x0048D270 */
-extern unsigned char __cdecl IPT_pc_fn_ucSetFieldPadSector(void *, AI_tdstGetSetParam *);          /* 0x0048D290 */
+extern unsigned char __cdecl IPT_PC_fn_ucGetFieldPadGlobalVector(void *, AI_tdstGetSetParam *);    /* 0x0048D110 */
+extern unsigned char __cdecl IPT_PC_fn_ucSetFieldPadGlobalVector(void *, AI_tdstGetSetParam *);    /* 0x0048D140 */
+extern unsigned char __cdecl IPT_PC_fn_ucGetFieldPadHorizontalAxis(void *, AI_tdstGetSetParam *);  /* 0x0048D160 */
+extern unsigned char __cdecl IPT_PC_fn_ucSetFieldPadHorizontalAxis(void *, AI_tdstGetSetParam *);  /* 0x0048D180 */
+extern unsigned char __cdecl IPT_PC_fn_ucGetFieldPadVerticalAxis(void *, AI_tdstGetSetParam *);    /* 0x0048D1A0 */
+extern unsigned char __cdecl IPT_PC_fn_ucSetFieldPadVerticalAxis(void *, AI_tdstGetSetParam *);    /* 0x0048D1C0 */
+extern unsigned char __cdecl IPT_PC_fn_ucGetFieldPadAnalogForce(void *, AI_tdstGetSetParam *);     /* 0x0048D1E0 */
+extern unsigned char __cdecl IPT_PC_fn_ucSetFieldPadAnalogForce(void *, AI_tdstGetSetParam *);     /* 0x0048D200 */
+extern unsigned char __cdecl IPT_PC_fn_ucGetFieldPadTrueAnalogForce(void *, AI_tdstGetSetParam *); /* 0x0048D210 */
+extern unsigned char __cdecl IPT_PC_fn_ucSetFieldPadTrueAnalogForce(void *, AI_tdstGetSetParam *); /* 0x0048D230 */
+extern unsigned char __cdecl IPT_PC_fn_ucGetFieldPadRotationAngle(void *, AI_tdstGetSetParam *);   /* 0x0048D240 */
+extern unsigned char __cdecl IPT_PC_fn_ucSetFieldPadRotationAngle(void *, AI_tdstGetSetParam *);   /* 0x0048D260 */
+extern unsigned char __cdecl IPT_PC_fn_ucGetFieldPadSector(void *, AI_tdstGetSetParam *);          /* 0x0048D270 */
+extern unsigned char __cdecl IPT_PC_fn_ucSetFieldPadSector(void *, AI_tdstGetSetParam *);          /* 0x0048D290 */
 
 unsigned char __cdecl fn_ucGetFieldPosition(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
 unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stGetSetParam);
@@ -79,13 +80,13 @@ tdstFieldTableEntryA a_stFieldTableA[18] =
     { 3, fn_ucGetFieldPrevComportReflex, fn_ucSetFieldDefaultFunction },
     { 1, fn_ucGetFieldShadowScaleX,      fn_ucSetFieldShadowScaleX },
     { 1, fn_ucGetFieldShadowScaleY,      fn_ucSetFieldShadowScaleY },
-    { 2, IPT_pc_fn_ucGetFieldPadGlobalVector,    IPT_pc_fn_ucSetFieldPadGlobalVector },
-    { 0, IPT_pc_fn_ucGetFieldPadHorizontalAxis,  IPT_pc_fn_ucSetFieldPadHorizontalAxis },
-    { 0, IPT_pc_fn_ucGetFieldPadVerticalAxis,    IPT_pc_fn_ucSetFieldPadVerticalAxis },
-    { 1, IPT_pc_fn_ucGetFieldPadAnalogForce,     IPT_pc_fn_ucSetFieldPadAnalogForce },
-    { 1, IPT_pc_fn_ucGetFieldPadTrueAnalogForce, IPT_pc_fn_ucSetFieldPadTrueAnalogForce },
-    { 1, IPT_pc_fn_ucGetFieldPadRotationAngle,   IPT_pc_fn_ucSetFieldPadRotationAngle },
-    { 0, IPT_pc_fn_ucGetFieldPadSector,          IPT_pc_fn_ucSetFieldPadSector },
+    { 2, IPT_PC_fn_ucGetFieldPadGlobalVector,    IPT_PC_fn_ucSetFieldPadGlobalVector },
+    { 0, IPT_PC_fn_ucGetFieldPadHorizontalAxis,  IPT_PC_fn_ucSetFieldPadHorizontalAxis },
+    { 0, IPT_PC_fn_ucGetFieldPadVerticalAxis,    IPT_PC_fn_ucSetFieldPadVerticalAxis },
+    { 1, IPT_PC_fn_ucGetFieldPadAnalogForce,     IPT_PC_fn_ucSetFieldPadAnalogForce },
+    { 1, IPT_PC_fn_ucGetFieldPadTrueAnalogForce, IPT_PC_fn_ucSetFieldPadTrueAnalogForce },
+    { 1, IPT_PC_fn_ucGetFieldPadRotationAngle,   IPT_PC_fn_ucSetFieldPadRotationAngle },
+    { 0, IPT_PC_fn_ucGetFieldPadSector,          IPT_PC_fn_ucSetFieldPadSector },
 };
 
 void __cdecl fn_vGetFieldTypeFloat(AI_tdstGetSetParam *p_stValue);

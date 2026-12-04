@@ -3,6 +3,8 @@
 
 #define C_ucMmgDefaultChannel (0)
 
+#define C_ulDefaultMaxNbStaticMalloc (100000)
+
 #define C_ucTrue (0xFF)
 #define C_ucFalse (0)
 
@@ -26,6 +28,14 @@
                 (ulSize) = ((ulSize) & (~((unsigned long)(ucAlignment-1)))) + ucAlignment;\
                 }
 
+#define ModifMmgV5_1_0
+
+#define C_ulDefaultMaxNbDynamicMalloc (100000)
+
+#define E_ucDynamic (0xFF)
+
+#define C_BlockWithFreeFlag 0
+#define C_BlockWithoutFreeFlag 1
 #define C_FillTheBlockWithCleanKeyFlag 2
 #define C_Check_AlignementFlag 4
 #define C_Check_OverflowFlag 8
@@ -33,6 +43,10 @@
 #define Mmg_M_SetModeAlloc4Ch(ModuleAbreviation, ucNewMode, C_ucMmgDefaultChannel) Mmg_fn_v_SetModeAlloc(g_uc##ModuleAbreviation##ModuleId, ucNewMode, C_ucMmgDefaultChannel)
 
 #define Mmg_fn_p_vAlloc4Ch(ulSize, ucChannel) fn_p_vGenAlloc((ulSize), (ucChannel))
+
+#define Mmg_fn_vFree4Ch(p_vMmgBlock, ucChannel) fn_vGenFree (p_vMmgBlock, ucChannel)
+
+#define Mmg_M_UpdateLastError(uwMyErr, szPersonalTxt) Erm_M_UpdateLastError (Mmg, C_ucErmDefaultChannel, uwMyErr, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, szPersonalTxt);
 
 #if defined(USE_SDL)
 /* The MMG lock with USE_SDL: an SDL mutex in g_csMmg (MMG/sdl_mmg.c) */
@@ -50,5 +64,16 @@ void __cdecl MMG_fn_vDeleteCriticalSection(void);
 #define Mmg_MLeaveCriticalSection() LeaveCriticalSection (&g_csMmg)
 #define Mmg_MDeleteCriticalSection() DeleteCriticalSection (&g_csMmg)
 #endif /* USE_SDL */
+
+#ifdef ModifMmgV5_1_0
+#define Mmg_M_InitMmg(ModuleName) Mmg_M_InitMmgV5_1_0(ModuleName, C_ulDefaultMaxNbDynamicMalloc)
+#endif
+#define Mmg_M_InitMmgV5_1_0(ModuleName, ulMaxNbDynamicMalloc) Mmg_fn_v_InitMmg(g_uc##ModuleName##ModuleId, E_uc##ModuleName##MaxBlocksNb, ulMaxNbDynamicMalloc)
+
+#define Mmg_M_InitSpecificBlock(ModuleAbreviation, ucBlockId, ulSize, ulMaxNbStaticMalloc, ucAlignment, ucMode) Mmg_fn_vInitSpecificBlock (ucBlockId, g_uc##ModuleAbreviation##ModuleId, g_a_p_stMmgModuleBlocksInfo[g_uc##ModuleAbreviation##ModuleId], ulSize, ulMaxNbStaticMalloc, ucAlignment, ucMode)
+
+#define Mmg_M_DeleteBlock(ModuleAbreviation, ucBlockId) Mmg_fn_vDeleteBlock (ucBlockId, g_uc##ModuleAbreviation##ModuleId, g_a_p_stMmgModuleBlocksInfo[g_uc##ModuleAbreviation##ModuleId])
+
+#define Mmg_M_ucIsStaticMode(ucChannel) ((g_d_stCurrentModeInfo[ucChannel]).ucMode!= E_ucDynamic)
 
 #endif

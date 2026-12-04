@@ -7,11 +7,11 @@
 
 typedef struct tdstAlwaysActiveCharacter_
 {
- struct HIE_tdstSuperObject *hAlwActSuperObject;
+ struct HIE_tdstSuperObject_ *hAlwActSuperObject;
  LST2_M_DynamicElementDeclaration(tdxHandleToAlwaysActiveCharacterNode)
 } tdstAlwaysActiveCharacter;
 
-static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode,struct HIE_tdstSuperObject *hCharacter)
+static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode,struct HIE_tdstSuperObject_ *hCharacter)
 {
 	tdstAlwaysActiveCharacter *p_stCharNode;
 

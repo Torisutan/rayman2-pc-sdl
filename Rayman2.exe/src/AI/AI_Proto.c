@@ -23,6 +23,8 @@
 #include "AI/AI_types.h"
 #include "AI/Brain.h"
 #include "AI/AI_Struc.h"
+#include "AI/AI_Mmg.h"
+#include "AI/AIMacros.h"
 #include "AI/DsgMem.h"
 #include "AI/AI_Proto.h"
 #include "AI/StrIntel.h"
@@ -32,6 +34,7 @@
 #include "GAM/GAM_types.h"
 #include "ERM/CpaError.h"
 #include "MMG/MMG_module.h"
+#include "MMG/CpaMmg.h"
 
 /* 0x004E9728 */
 
@@ -48,8 +51,6 @@ unsigned char AI_g_ucMemoryBlockUsed;
 
 
 
-
-#define AI_M_p_stGetDsgVar(p_stMind) (((AI_tdstAIModel *)(p_stMind)->p_stAIModel)->p_stDsgVar)
 
 
 
@@ -98,7 +99,6 @@ void __cdecl fn_vSecondPassOfMindLoading(AI_tdstMind *p_stMind, unsigned char _b
 
 
 
-#define AI_C_ActionMalloc 0
 
 
 
@@ -127,16 +127,18 @@ AI_tdstMind *__cdecl fn_pstAllocMind(void)
 {
     AI_tdstMind *p_stMind = NULL;
 
-    p_stMind = (AI_tdstMind *)AI_fn_p_vTrueAlloc(sizeof(AI_tdstMind));
 #line 198 ".\\AIBase\\AI_Proto.c"
-    AI_fn_vMemoryLogFile(p_stMind, AI_C_ActionMalloc, __FILE__, __LINE__);
-    fn_vErrorOnAIAlloc();
+    M_AIAlloc(p_stMind, AI_tdstMind *, sizeof(AI_tdstMind));
 
-    p_stMind->p_stAIModel = NULL;
-    p_stMind->p_stIntelligence = NULL;
-    p_stMind->p_stReflex = NULL;
-    p_stMind->p_stDsgMem = NULL;
+
+    AI_M_SetAIModel(p_stMind, NULL);
+    AI_M_SetIntelligence(p_stMind, NULL);
+    AI_M_SetReflex(p_stMind, NULL);
+    AI_M_SetDsgMem(p_stMind, NULL);
+
     AI_M_SetDoingIntel(p_stMind, 0);
+
+
 
     return p_stMind;
 }
@@ -145,17 +147,14 @@ AI_tdstMind *__cdecl fn_pstAllocMind(void)
 
 void __cdecl fn_vFirstInitAIMemory(void)
 {
-    if (g_ucAIModuleId == 0xff)
-        g_ucAIModuleId = Erm_fn_ucInitErrMsg();
-    Mmg_fn_v_InitMmg(g_ucAIModuleId, 2, 0x186a0);
+    Erm_M_InitErrMsg(AI);
+    Mmg_M_InitMmg(AI);
+
+
 }
 
 
-#define E_ucAIBlockFix              0
-#define E_ucAIBlockLevel            1
-#define C_ulDefaultMaxNbStaticMalloc 0x186a0
 
-#define AI_C_BlockModeFixOrLevel    0x0c
 
 
 
@@ -163,9 +162,7 @@ void __cdecl fn_vFirstInitAIMemory(void)
 
 void __cdecl fn_vInitAIFixMemory(unsigned long ulSize)
 {
-    Mmg_fn_vInitSpecificBlock(E_ucAIBlockFix, g_ucAIModuleId,
-                              g_a_p_stMmgModuleBlocksInfo[g_ucAIModuleId],
-                              ulSize, C_ulDefaultMaxNbStaticMalloc, 4, AI_C_BlockModeFixOrLevel);
+    Mmg_M_InitSpecificBlock(AI, E_ucAIBlockFix, ulSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 }
 
 
@@ -173,9 +170,8 @@ void __cdecl fn_vInitAIFixMemory(unsigned long ulSize)
 
 void __cdecl fn_vInitAILevelMemory(unsigned long ulSize)
 {
-    Mmg_fn_vInitSpecificBlock(E_ucAIBlockLevel, g_ucAIModuleId,
-                              g_a_p_stMmgModuleBlocksInfo[g_ucAIModuleId],
-                              ulSize, C_ulDefaultMaxNbStaticMalloc, 4, AI_C_BlockModeFixOrLevel);
+
+    Mmg_M_InitSpecificBlock(AI, E_ucAIBlockLevel, ulSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 }
 
 /* 0x00466800 */
@@ -770,7 +766,7 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
             p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stMindSrc->p_stIntelligence;
             if (p_stIntelligenceOrReflex != NULL)
             {
-                ((AI_tdstIntelligence *)p_stLoadedMind->p_stIntelligence)->ulNoComportInit =
+                p_stLoadedMind->p_stIntelligence->ulNoComportInit =
                     p_stIntelligenceOrReflex->ulNoComportInit;
             }
         }
@@ -782,7 +778,7 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
         p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stMindSrc->p_stIntelligence;
         if (p_stIntelligenceOrReflex != NULL)
         {
-            ((AI_tdstIntelligence *)p_stLoadedMind->p_stIntelligence)->ulNoComportInit =
+            p_stLoadedMind->p_stIntelligence->ulNoComportInit =
                 p_stIntelligenceOrReflex->ulNoComportInit;
         }
 
@@ -797,7 +793,7 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
             p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stMindSrc->p_stReflex;
             if (p_stIntelligenceOrReflex != NULL)
             {
-                ((AI_tdstIntelligence *)p_stLoadedMind->p_stReflex)->ulNoComportInit =
+                p_stLoadedMind->p_stReflex->ulNoComportInit =
                     p_stIntelligenceOrReflex->ulNoComportInit;
             }
         }

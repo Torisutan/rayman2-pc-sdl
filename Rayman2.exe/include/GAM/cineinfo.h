@@ -5,7 +5,7 @@
 #include "ACP/ACP_types.h"
 #include "GAM/GAMLst.h"
 
-struct HIE_tdstSuperObject;
+struct HIE_tdstSuperObject_;
 
 typedef struct CAM_tdstCameraConstants_ {
     float xRayCameraSphereToGo1, xRayCameraSphereToGo2, xRayCameraSphereToSee1, xRayCameraSphereToSee2;
@@ -26,7 +26,56 @@ typedef char CAM_ct_assert_constants_size[(sizeof(CAM_tdstCameraConstants) == 0x
 
 extern CAM_tdstCameraConstants CAM_g_stCameraConstants;       /* 0x004FF660 */
 extern CAM_tdstCameraConstants CAM_g_stCopyCameraConstants;   /* 0x004FF6E0 */
-#define CAM_C_xAverageForComputePos (CAM_g_stCameraConstants.xAverageForComputePos)
+
+#define		CAM_C_xRayCameraSphereToGo1							(CAM_g_stCameraConstants.xRayCameraSphereToGo1)
+#define		CAM_C_xRayCameraSphereToGo2							(CAM_g_stCameraConstants.xRayCameraSphereToGo2)
+#define		CAM_C_xRayCameraSphereToSee1						(CAM_g_stCameraConstants.xRayCameraSphereToSee1)
+#define		CAM_C_xRayCameraSphereToSee2						(CAM_g_stCameraConstants.xRayCameraSphereToSee2)
+
+#define		CAM_C_xBaseAngleComputePosNormal					(CAM_g_stCameraConstants.xBaseAngleComputePosNormal)
+#define		CAM_C_xBaseAngleComputePosFailure					(CAM_g_stCameraConstants.xBaseAngleComputePosFailure)
+#define		CAM_C_xBaseCutAngle									(CAM_g_stCameraConstants.xBaseCutAngle)
+
+#define		CAM_C_xAverageForComputePos							(CAM_g_stCameraConstants.xAverageForComputePos)
+#define		CAM_C_xAverageForComputeLinearSpeed					(CAM_g_stCameraConstants.xAverageForComputeLinearSpeed)
+
+#define		CAM_C_xMinLinearSpeedCamera							(CAM_g_stCameraConstants.xMinLinearSpeedCamera)
+#define		CAM_C_xMinLinearSpeedTgtPerso 						(CAM_g_stCameraConstants.xMinLinearSpeedTgtPerso)
+#define		CAM_C_xMinAngularSpeedTgtPerso 						(CAM_g_stCameraConstants.xMinAngularSpeedTgtPerso)
+
+#define		CAM_C_xEpsilonDynTgtAngle							(CAM_g_stCameraConstants.xEpsilonDynTgtAngle)
+#define		CAM_C_xEpsilonDynTgtFocalAngle						(CAM_g_stCameraConstants.xEpsilonDynTgtFocalAngle)
+#define		CAM_C_xEpsilonForEqualVectors						(CAM_g_stCameraConstants.xEpsilonForEqualVectors)
+
+#define		CAM_C_xMinDistPerso									(_p_stStruct->hCineinfoWork->xBoundDistMin)
+#define		CAM_C_xMinDistPersoToComputePos						(MTH_M_xAdd(CAM_C_xMinDistPerso, CAM_g_stCameraConstants.xOffsetMinDistPerso))
+#define		CAM_C_xDistanceForNoCut								(CAM_g_stCameraConstants.xDistanceForNoCut)
+
+#define		CAM_C_xDynSpeed_LinearFactNorm						(CAM_g_stCameraConstants.xDynSpeed_LinearFactNorm)
+#define		CAM_C_xDynSpeed_LinearMax							(CAM_g_stCameraConstants.xDynSpeed_LinearMax)
+#define		CAM_C_xDynSpeed_LinearMulPerso						(CAM_g_stCameraConstants.xDynSpeed_LinearMulPerso)
+#define		CAM_C_xDynSpeed_AngularFactNorm						(CAM_g_stCameraConstants.xDynSpeed_AngularFactNorm)
+#define		CAM_C_xDynSpeed_AngularMax							(CAM_g_stCameraConstants.xDynSpeed_AngularMax)
+#define		CAM_C_xDynSpeed_AngularMulPerso						(CAM_g_stCameraConstants.xDynSpeed_AngularMulPerso)
+#define		CAM_C_xDynSpeed_TargetFactNorm						(CAM_g_stCameraConstants.xDynSpeed_TargetFactNorm)
+#define		CAM_C_xDynSpeed_TargetMax							(CAM_g_stCameraConstants.xDynSpeed_TargetMax)
+#define		CAM_C_xDynSpeed_TargetMulPerso						(CAM_g_stCameraConstants.xDynSpeed_TargetMulPerso)
+
+#define		CAM_C_xNumRayCameraCanGo							(CAM_g_stCameraConstants.xNumRayCameraCanGo)
+#define		CAM_C_xNumRayCameraCanSee							(CAM_g_stCameraConstants.xNumRayCameraCanSee)
+
+#define		CAM_C_xTickTestVisibility							(CAM_g_stCameraConstants.xTickTestVisibility)
+#define		CAM_C_xTickFindBetterPos							(CAM_g_stCameraConstants.xTickFindBetterPos)
+#define		CAM_C_xTickFindBetterPosIfNoMove					(CAM_g_stCameraConstants.xTickFindBetterPosIfNoMove)
+#define		CAM_C_xTickFailureCantSee    						(CAM_g_stCameraConstants.xTickFailureCantSee)
+
+#define		CAM_C_xCutAngleFactorPos							(CAM_g_stCameraConstants.xCutAngleFactorPos)
+#define		CAM_C_xCutAngleFactorTgt							(CAM_g_stCameraConstants.xCutAngleFactorTgt)
+
+#define		CAM_C_xTickTimeTestVisibility						(MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickTestVisibility),MTH_M_xConstFloatToReal(1000)),GAM_g_stEngineStructure.stEngineTimer.xFrameLength))
+#define		CAM_C_xTickTimeFindBetterPos						(MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickFindBetterPos),MTH_M_xConstFloatToReal(1000)),GAM_g_stEngineStructure.stEngineTimer.xFrameLength))
+#define		CAM_C_xTickTimeFindBetterPosIfNoMove				(MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickFindBetterPosIfNoMove),MTH_M_xConstFloatToReal(1000)),GAM_g_stEngineStructure.stEngineTimer.xFrameLength))
+#define		CAM_C_xTickTimeFailureCantSee    					(MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickFailureCantSee),MTH_M_xConstFloatToReal(1000)),GAM_g_stEngineStructure.stEngineTimer.xFrameLength))
 
 #include "GAM/TYPECAM.H"
 
@@ -46,9 +95,12 @@ extern CAM_tdstCameraConstants CAM_g_stCopyCameraConstants;   /* 0x004FF6E0 */
 #define C_VolIAFlags_CurrentAlreadyCopiedInWork  0x01
 #define C_VolIAFlags_InitJustCopiedInCurrent     0x02
 #define C_VolIAFlags_CameraNotMove               0x04
-#define C_PerIAFlags_VisibilityCopied            0x02
+
 #define C_PerIAFlags_ShowInfo                    0x01
+#define C_PerIAFlags_VisibilityCopied            0x02
+#define C_PerIAFlags_NoShift                     0x04
 #define C_PerIAFlags_ConstraintMoveVisFailure    0x08
+#define C_PerIAFlags_PosIsForced                 0x10
 
 struct tdstInternalStructurCineinfo_
 {
@@ -74,8 +126,8 @@ struct tdstInternalStructurCineinfo_
     MTH_tdxReal                 xFocal;
     MTH_tdxReal                 xZMin;
     MTH_tdxReal                 xZMax;
-    struct HIE_tdstSuperObject *hSuperObjectTargeted;
-    struct HIE_tdstSuperObject *hSecondSuperObjectTargeted;
+    struct HIE_tdstSuperObject_ *hSuperObjectTargeted;
+    struct HIE_tdstSuperObject_ *hSecondSuperObjectTargeted;
     unsigned short              uwDNMFlags;
     unsigned short              uwIAFlags;
     enum e_ucListViewport_      eTypeOfViewport;
@@ -130,9 +182,20 @@ struct tdstCineinfo_
 
 typedef struct tdstCineinfo_ *MS_tdxHandleToCineinfo;
 
+#define M_GetCineinfo(_p_stSuperObject_, _Name_)\
+(\
+	(MS_tdxHandleToInternalCineinfo)\
+		(\
+			(\
+				M_GetMSHandle(_p_stSuperObject_,Cineinfo)\
+			)\
+			->h##_Name_\
+		)\
+)
+
 typedef struct tdstNodeCamera_
 {
-	struct HIE_tdstSuperObject *p_stSuperObjectCamera;
+	struct HIE_tdstSuperObject_ *p_stSuperObjectCamera;
 	LST2_M_DynamicElementDeclaration(tdxHandleToNodeCamera)
 } tdstNodeCamera;
 
@@ -154,7 +217,7 @@ void __cdecl fn_vCineinfoSetSightAxis(struct tdstCineinfo_ *hCineinfo, MTH3D_tds
 void __cdecl fn_vCineinfoSetFirstComplementaryAxis(struct tdstCineinfo_ *hCineinfo, MTH3D_tdstVector *p_stVector); /* 0x004141F0 */
 void __cdecl fn_vCineinfoSetSecondComplementaryAxis(struct tdstCineinfo_ *hCineinfo, MTH3D_tdstVector *p_stVector);/* 0x00414230 */
 
-struct HIE_tdstSuperObject *__cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
+struct HIE_tdstSuperObject_ *__cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
     struct tdstInternalStructurCineinfo_ *_hIntCineinfo);                                         /* 0x00414060 */
 
 #endif

@@ -4,6 +4,7 @@
 
 #include "AI/CAM_Base.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "HIE/HIE_types.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
@@ -13,86 +14,11 @@ extern MTH3D_tdstVector *MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotati
                                                    MTH3D_tdstVector *_p_stSource,
                                                    MTH3D_tdstVector *_p_stResult);
 
-#define AI_CAM_c_CanTestStatic            (*(char *)AI_CAM_gp_cCanTestStatic)
-#define cCanTestStatic                    AI_CAM_c_CanTestStatic
+#define cCanTestStatic                    AI_CAM_gs_cCanTestStatic
 
-typedef HIE_tdstSuperObject *HIE_tdxHandleToSuperObject;
+#include "MEC/DNMMth.h"
 
-#define MTH_M_RotationSetAxis(_p_stRotation,_p_stVector) MTH3D_M_vCopyVector(&(_p_stRotation)->m_stAxis,_p_stVector)
-
-#define C_IAFlags_NoVisibilityWithDynHie    0x0010
-#define GAM_C_CustBitCameraHit              0x02000000
-#define HIE_M_lGetNumberOfChildren(_hSprObj)    ((_hSprObj)->lNumberOfChildren)
-
-#define CAM_C_xRayCameraSphereToGo1         (CAM_g_stCameraConstants.xRayCameraSphereToGo1)
-#define CAM_C_xRayCameraSphereToGo2         (CAM_g_stCameraConstants.xRayCameraSphereToGo2)
-#define CAM_C_xRayCameraSphereToSee1        (CAM_g_stCameraConstants.xRayCameraSphereToSee1)
-#define CAM_C_xRayCameraSphereToSee2        (CAM_g_stCameraConstants.xRayCameraSphereToSee2)
-#define CAM_C_xNumRayCameraCanGo            (CAM_g_stCameraConstants.xNumRayCameraCanGo)
-#define CAM_C_xNumRayCameraCanSee           (CAM_g_stCameraConstants.xNumRayCameraCanSee)
-
-typedef struct CAM_tdstSOSectorsInCollisionInteraction_
-{
-    HIE_tdstSuperObject *hPointerOfSectorSO;
-    struct CAM_tdstSOSectorsInCollisionInteraction_ *hNextBrotherSLk;
-} CAM_tdstSOSectorsInCollisionInteraction;
-
-typedef CAM_tdstSOSectorsInCollisionInteraction *CAM_tdxHandleOfElementLstCollisionInteraction;
-
-typedef struct CAM_tdstSOCharacters_ *CAM_tdxHandleOfElementLstCharacter;
-struct CAM_tdstSOCharacters_
-{
-    HIE_tdxHandleToSuperObject  hPointerOfCharacter;
-    CAM_tdxHandleOfElementLstCharacter hNextBrotherDyn;
-    CAM_tdxHandleOfElementLstCharacter hPrevBrotherDyn;
-    CAM_tdxHandleOfElementLstCharacter hFatherDyn;
-};
-
-typedef struct CAM_tdstSectorCollisionPart_
-{
-    CAM_tdxHandleOfElementLstCharacter              hFirstCharDyn;
-    CAM_tdxHandleOfElementLstCharacter              hLastCharDyn;
-    long                                            lNumberOfCharDyn;
-    unsigned char                                   aucAnchorsBetween[0x30 - 0x0C];
-    CAM_tdxHandleOfElementLstCollisionInteraction   hFirstElementSLk;
-    CAM_tdxHandleOfElementLstCollisionInteraction   hLastElementSLk;
-    long                                            lNumberOfElementsSLk;
-} CAM_tdstSectorCollisionPart;
-
-#define SECT_fn_hGetFirstCharListInSector(_hSector) \
-    (((CAM_tdstSectorCollisionPart *)HIE_fn_hGetSuperObjectObject(_hSector))->hFirstCharDyn)
-#define SECT_fn_hGetNextCharListInSector(_hCharList) \
-    ((_hCharList)->hNextBrotherDyn)
-#define SECT_M_ForEachCharListInSector(_hSector,_hCharList,_i) \
-for														\
-(														\
-	_i=0,(_hCharList)=SECT_fn_hGetFirstCharListInSector(_hSector);		\
-	_hCharList;									\
-	_i++,_hCharList=SECT_fn_hGetNextCharListInSector(_hCharList)			\
-)
-#define SECT_GetCharacterInList(_hCharacterList) \
-    ((_hCharacterList)->hPointerOfCharacter)
-
-#define SECT_fn_iGetNumberOfNodesInCollisionList(_hSector) \
-    (((CAM_tdstSectorCollisionPart *)HIE_fn_hGetSuperObjectObject(_hSector))->lNumberOfElementsSLk)
-
-#define SECT_fn_hGetFirstCollisionNodeInCollisionList(_hSector) \
-    (((CAM_tdstSectorCollisionPart *)HIE_fn_hGetSuperObjectObject(_hSector))->hFirstElementSLk)
-
-#define SECT_fn_hGetNextCollisionNodeInCollisionList(_hCollNode) \
-    ((_hCollNode)->hNextBrotherSLk)
-
-#define SECT_GetSectorInCollisionList(_hCollisionList) \
-    ((_hCollisionList)->hPointerOfSectorSO)
-
-#define SECT_M_ForEachCollisionNodeInCollisionInteractionList(_hSector,_hCollList,_i) \
-for														\
-(														\
-	_i=SECT_fn_iGetNumberOfNodesInCollisionList(_hSector), \
-	(_hCollList)=SECT_fn_hGetFirstCollisionNodeInCollisionList(_hSector);		\
-	_i>0; 									\
-	_i--,(_hCollList)=SECT_fn_hGetNextCollisionNodeInCollisionList(_hCollList)			\
-)
+#include "SCT/SectExt.h"
 
 #define M_Trunc(Vector, Type)\
 {\
@@ -102,7 +28,7 @@ for														\
 }
 
 #include "GAM/Actions/SectInfo.h"
-typedef void *MS_tdxHandleToCollSet;
+#include "GAM/Actions/CollSet.h"
 
 char CAM_fn_cIsSectorInCollisionList(HIE_tdxHandleToSuperObject _hFirstSector, HIE_tdxHandleToSuperObject _hTestSector);
 char CAM_fn_cSendSegmentInDynamicWorld(MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stDest, HIE_tdxHandleToSuperObject _hSector, HIE_tdxHandleToSuperObject _hCamera);
@@ -111,29 +37,14 @@ char CAM_fn_cSendMultiSegment(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVecto
 char CAM_fn_cCameraCantGo(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stSourcePos, MTH3D_tdstVector *_p_stTargetPos);
 char CAM_fn_cCameraCantSee(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stSourcePos, MTH3D_tdstVector *_p_stTargetPos);
 
-#define C_mode_MUSTSEE					1
-#define C_mode_MUSTGO					2
-#define C_mode_FAILURE					4
-#define C_mode_MORE_CORRECT				8
-
-#define CAM_C_xMinDistPerso							(_p_stStruct->hCineinfoWork->xBoundDistMin)
-#define CAM_C_xMinDistPersoToComputePos				(MTH_M_xAdd(CAM_C_xMinDistPerso, CAM_g_stCameraConstants.xOffsetMinDistPerso))
-
-#define C_PerIAFlags_ConstraintMoveVisFailure   0x08
-
-#define CAM_C_xTickTimeFindBetterPosIfNoMove \
-    (MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickFindBetterPosIfNoMove),MTH_M_xConstFloatToReal(1000)),GAM_g_xFrameLength))
+#include "AI/CAM_Vis.h"
 
 #pragma optimize("y", off)
 #pragma optimize("", on)
 
-#define C_PerIAFlags_NoShift                    0x04
-
 void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct);
 
 #define CAM_C_xEpsilonLastMove  ((MTH_tdxReal)1.0e-4f)
-
-#define CAM_C_xEpsilonForEqualVectors       (CAM_g_stCameraConstants.xEpsilonForEqualVectors)
 
 ACP_tdxBool CAM_fn_bEqualVectorWithEpsilon(MTH3D_tdstVector *_p_stVector1, MTH3D_tdstVector *_p_stVector2, MTH_tdxReal _xEpsilon);
 
@@ -158,28 +69,6 @@ typedef struct
 } tdst_PosPound;
 tdst_PosPound gast_VectorArrayCpt[256];
 
-#define C_IAFlags_NoVisibility                  0x0008
-#define C_IAFlags_TargetIsAlreadyComputed       0x1000
-#define C_IAFlags_NoShiftUntilPosReached        0x0040
-#ifndef C_IAFlags_PositionIsAlreadyComputed
-#define C_IAFlags_PositionIsAlreadyComputed     0x2000
-#endif
-
-#define CONSTANT_FORCEBESTPOS                   (CAM_g_stCameraConstants.wFlags & 0x0004)
-#define CONSTANT_NOBETTERPOS                    (CAM_g_stCameraConstants.wFlags & 0x0020)
-#define CONSTANT_NODISTVIS                      (CAM_g_stCameraConstants.wFlags & 0x0040)
-
-#define CAM_C_xBaseAngleComputePosNormal        (CAM_g_stCameraConstants.xBaseAngleComputePosNormal)
-#define CAM_C_xBaseAngleComputePosFailure       (CAM_g_stCameraConstants.xBaseAngleComputePosFailure)
-
-#define CAM_C_xTickTimeTestVisibility \
-    (MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickTestVisibility),MTH_C_1000F),GAM_g_xFrameLength))
-#define CAM_C_xTickTimeFindBetterPos \
-    (MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickFindBetterPos),MTH_C_1000F),GAM_g_xFrameLength))
-#define CAM_C_xTickTimeFailureCantSee \
-    (MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickFailureCantSee),MTH_C_1000F),GAM_g_xFrameLength))
-#define MTH_C_1000F                             (MTH_M_xConstFloatToReal(1000))
-
 #include "MEC/DNMRepor.h"
 
 extern char cJustBetterPos;
@@ -194,7 +83,7 @@ char CAM_fn_cIsSectorInCollisionList(HIE_tdxHandleToSuperObject	_hFirstSector, H
 {
 
 	int												i;
-	CAM_tdxHandleOfElementLstCollisionInteraction	hList;
+	SECT_tdxHandleOfElementLstCollisionInteraction	hList;
 
 	SECT_M_ForEachCollisionNodeInCollisionInteractionList(_hFirstSector, hList, i)
 	{
@@ -215,7 +104,7 @@ char CAM_fn_cSendSegmentInDynamicWorld
 {
 
 	long								j;
-	CAM_tdxHandleOfElementLstCharacter	hCharacterList;
+	SECT_tdxHandleOfElementLstCharacter hCharacterList;
 	HIE_tdxHandleToSuperObject			hTreatCharacter;
 	unsigned char						ucCameraPriority;
 	MTH3D_tdstVector					stTempVector;
@@ -269,7 +158,7 @@ char CAM_fn_cSendSegment
 	int												i;
 	MS_tdxHandleToSectInfo							hPersoCineinfo;
 	MS_tdxHandleToSectInfo							hCamCineinfo;
-	CAM_tdxHandleOfElementLstCollisionInteraction	hList;
+	SECT_tdxHandleOfElementLstCollisionInteraction	hList;
 	MTH3D_tdstVector								stSource, stDest;
 	HIE_tdxHandleToSuperObject						hPersoTargeted;
 	HIE_tdxHandleToSuperObject						hCamera;

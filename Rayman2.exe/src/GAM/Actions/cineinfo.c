@@ -4,6 +4,8 @@
 #include "POS/POS_types.h"
 #include "MTH/MTH_flt.h"
 #include "GAM/GAM_globals.h"
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/InitEnum.h"
 #include "GAM/ZeMem.h"
@@ -125,40 +127,58 @@ void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *hCineinfo);
 /* 0x00413DB0 */
 void __cdecl CAM_fn_vInitCompleteCineinfo(struct tdstCineinfo_ *hCineinfo)
 {
-    unsigned long *pulZero = (unsigned long *)&hCineinfo->stLastFailedOrigin;
 
-    pulZero[0]=0;  pulZero[1]=0;  pulZero[2]=0;  pulZero[3]=0;  pulZero[4]=0;
-    pulZero[5]=0;  pulZero[6]=0;  pulZero[7]=0;  pulZero[8]=0;  pulZero[9]=0;
-    pulZero[10]=0; pulZero[11]=0; pulZero[12]=0; pulZero[13]=0; pulZero[14]=0;
-    pulZero[15]=0; pulZero[16]=0; pulZero[17]=0; pulZero[18]=0; pulZero[19]=0;
-    pulZero[20]=0; pulZero[21]=0; pulZero[22]=0; pulZero[23]=0; pulZero[24]=0;
+    MTH3D_M_vNullVector(&hCineinfo->stLastFailedOrigin);
+    MTH3D_M_vNullVector(&hCineinfo->stLastFailedWanted);
 
-    hCineinfo->ucVolIAFlags     = 0;
-    hCineinfo->ucPerIAFlags     = 0;
+    MTH3D_M_vNullVector(&hCineinfo->stForceTarget);
+    MTH3D_M_vNullVector(&hCineinfo->stForcePosition);
+    MTH3D_M_vNullVector(&hCineinfo->stForceRefAxisY);
+    MTH3D_M_vNullVector(&hCineinfo->stForceRefAxisZ);
+
+    hCineinfo->xApexRatio = MTH_C_ZERO;
+    hCineinfo->xLastDeltaCut = MTH_C_ZERO;
+
+    hCineinfo->eState = CAM_e_State_GoToOptimal;
+
+    hCineinfo->xCounter1 = MTH_C_ZERO;
+    hCineinfo->xCounter2 = MTH_C_ZERO;
+    hCineinfo->xCounter3 = MTH_C_ZERO;
+    hCineinfo->xCounter4 = MTH_C_ZERO;
+
+    hCineinfo->ucVolIAFlags = 0;
+    hCineinfo->ucPerIAFlags = 0;
+
     hCineinfo->cLastCutAngleSens = 0;
-    hCineinfo->bCanDoBestPos    = 1;
+
+    hCineinfo->bCanDoBestPos = TRUE;
 
     CAM_fn_vUpdateTargetPosition(hCineinfo);
     CAM_g_hOldTargetedPerso = NULL;
+
     CAM_fn_vSetCineinfoCurrentFromInit(hCineinfo);
 }
 
 /* 0x00413E30 */
 void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *hCineinfo)
 {
-    if (hCineinfo->hWork->hSuperObjectTargeted != NULL) {
-        MTH3D_tdstVector stAxis;
+    struct HIE_tdstSuperObject_ *hSuperObj;
+    MTH3D_tdstVector Axis;
 
-        memset(hCineinfo->AveragePosition.a_CheckedSpeed, 0, 24 * 4);
-        memset(hCineinfo->AveragePosition.a_CheckedPos, 0, 24 * 4);
-        memset(hCineinfo->AveragePosition.a_CheckedTime, 0, 8 * 4);
+    hSuperObj = hCineinfo->hWork->hSuperObjectTargeted;
+    if (hSuperObj != NULL)
+    {
 
-        stAxis.xX = 0.0f;  stAxis.xY = -1.0f; stAxis.xZ = 0.0f;
-        fn_vCineinfoSetSightAxis(hCineinfo, &stAxis);
-        stAxis.xX = -1.0f; stAxis.xY = 0.0f;  stAxis.xZ = 0.0f;
-        fn_vCineinfoSetFirstComplementaryAxis(hCineinfo, &stAxis);
-        stAxis.xX = 0.0f;  stAxis.xY = 0.0f;  stAxis.xZ = -1.0f;
-        fn_vCineinfoSetSecondComplementaryAxis(hCineinfo, &stAxis);
+        memset( hCineinfo->AveragePosition.a_CheckedSpeed , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH3D_tdstVector) );
+        memset( hCineinfo->AveragePosition.a_CheckedPos   , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH3D_tdstVector) );
+        memset( hCineinfo->AveragePosition.a_CheckedTime  , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH_tdxReal) );
+
+        MTH3D_M_vSetVectorElements( &Axis, MTH_C_ZERO, MTH_C_MinusONE, MTH_C_ZERO);
+        fn_vCineinfoSetSightAxis(hCineinfo,&Axis);
+        MTH3D_M_vSetVectorElements( &Axis, MTH_C_MinusONE, MTH_C_ZERO, MTH_C_ZERO);
+        fn_vCineinfoSetFirstComplementaryAxis(hCineinfo,&Axis);
+        MTH3D_M_vSetVectorElements( &Axis, MTH_C_ZERO,MTH_C_ZERO,MTH_C_MinusONE);
+        fn_vCineinfoSetSecondComplementaryAxis(hCineinfo,&Axis);
     }
 }
 
@@ -179,7 +199,7 @@ void __cdecl CAM_fn_vCineinfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest
 }
 
 /* 0x00414060 */
-struct HIE_tdstSuperObject *__cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
+struct HIE_tdstSuperObject_ *__cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
     struct tdstInternalStructurCineinfo_ *_hIntCineinfo)
 {
     return _hIntCineinfo->hSuperObjectTargeted;
@@ -458,7 +478,7 @@ void CAM_fn_vSetCineinfoWorkFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 	*_hCineinfo->hWork = *_hCineinfo->hVisibility;
 }
 
-void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject *_hSupObjectCamera)
+void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject_ *_hSupObjectCamera)
 {
 	tdstNodeCamera	*p_stTempNodeCamera;
 
@@ -471,8 +491,8 @@ void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject *_hSupObjectCamera)
 void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, int _eObjectInit)
 {
 	MS_tdxHandleToCineinfo	hCineinfo;
-	struct HIE_tdstSuperObject *hTarget;
-	struct HIE_tdstSuperObject *hSupObjectCamera;
+	struct HIE_tdstSuperObject_ *hTarget;
+	struct HIE_tdstSuperObject_ *hSupObjectCamera;
 
 	if (_p_stObject == NULL)
 		M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -491,7 +511,7 @@ void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, int _eObjectIni
 		case OTI_LoadSavedGame:
 
 			/* 0x00500578 */
-			hTarget = GAM_pc_g_hMainCharacterSO;
+			hTarget = GAM_PC_g_hMainCharacterSO;
 			hCineinfo->hInit->hSuperObjectTargeted = hTarget;
 			CAM_fn_vInitCompleteCineinfo(hCineinfo);
 			break;
@@ -507,7 +527,7 @@ void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, int _eObjectIni
 
 	 		CAM_fn_vSetCameraInList(hSupObjectCamera);
 
-			hTarget = GAM_pc_g_hMainCharacterSO;
+			hTarget = GAM_PC_g_hMainCharacterSO;
 			hCineinfo->hInit->hSuperObjectTargeted = hTarget;
 			CAM_fn_vInitCompleteCineinfo(hCineinfo);
 			break;

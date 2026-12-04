@@ -21,6 +21,8 @@ long WPG_fn_lChangeLinkWeight (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWay
 long WPG_fn_lChangeLinkCapabilities (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWayPoint,
                                      WP_tdhWayPoint hDstWayPoint, unsigned long ulCapability, long lValue);
 
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
 #include "GAM/ZeMem.h"

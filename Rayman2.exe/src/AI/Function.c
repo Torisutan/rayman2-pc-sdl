@@ -6,10 +6,11 @@
 #include "AI/AI_globals.h"
 #include "MMG/MMG_globals.h"
 #include "GAM/GAM_globals.h"
+#include "AI/StrIntel.h"
 
 /* 0x00449C10 */
 extern long __cdecl RND_fn_lGetLongRandomValue(long _lIndexNumber, long _lMin, long _lMax);
-#define AI_M_pfn_fn_lGetLongRandomValue  ((long (__cdecl *)(long, long, long))&RND_fn_lGetLongRandomValue)
+#define AI_M_pfn_fn_lGetLongRandomValue  RND_fn_lGetLongRandomValue
 
 #define AI_M_pfn_fn_ucGetFunctionUltraOperator  fn_ucGetFunctionUltraOperator
 
@@ -38,8 +39,8 @@ extern float __cdecl fn_xDistanceBetweenPersoAndWP(void *, void *);
 /* 0x004838F0 */
 extern void *__cdecl fn_p_stGetPersoInList(void *p_List, unsigned char ucPosition);
 
-/* 0x00487860 */
-extern void __cdecl WP_fnv_WayPoint_ComputeLocation(void *_hWayPoint, float *_p_stVertex);
+#define _WP_D_WAYPOINT_FRIEND_
+#include "AI/WPWayPt.h"
 
 /* 0x0047B480 */
 AI_tdstNodeInterpret *__cdecl fn_p_stDistanceToPersoCenter(
@@ -140,47 +141,41 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetMyAbsolutePosition(
     M_Full_GetSetParam_p_stVertex(p_stValue, POS_fn_vGetTranslationVectorReadOnly(p_SuperObjPerso->hGlobalMatrix));
     return(p_stTree);
 }
-#define AI_M_pfn_WP_fnv_WayPoint_ComputeLocation \
-    ((void (__cdecl *)(const void *, float *))WP_fnv_WayPoint_ComputeLocation)
 
 /* 0x0047B860 */
 AI_tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    const float *p_hWP;
+	WP_tdhWayPoint		hWP;
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    p_hWP    = (const float *)p_stValue->uParam.p_stEngObjValue;
+	p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+	hWP = M_GetSetParam_WayPointValue(p_stValue);
 
-    if (p_hWP != (const float *)0)
-    {
-        if (*(const void *const *)(p_hWP + 4) != (const void *)0)
-        {
-            AI_M_pfn_WP_fnv_WayPoint_ComputeLocation(p_hWP, p_stValue->uParam.a_xVectorValue);
-            p_stValue->eType = 0x15;
-        }
-        else
-        {
-            p_stValue->uParam.a_xVectorValue[0] = p_hWP[0];
-            p_stValue->uParam.a_xVectorValue[1] = p_hWP[1];
-            p_stValue->uParam.a_xVectorValue[2] = p_hWP[2];
-            p_stValue->eType = 0x15;
-        }
-    }
-    else
-    {
-        p_stValue->uParam.a_xVectorValue[0] = 0.0f;
-        p_stValue->uParam.a_xVectorValue[1] = 0.0f;
-        p_stValue->uParam.a_xVectorValue[2] = 0.0f;
-        p_stValue->eType = 0x15;
-    }
-    return p_stTree;
+	if ( hWP != WP_C_hWayPointInvalid )
+	{
+		if (hWP->m_hSuperObject)
+		{
+
+			WP_fnv_WayPoint_ComputeLocation(hWP, &M_GetSetParam_stVertexValue(p_stValue));
+
+			M_GetSetParam_Type(p_stValue) = E_vt_Vector;
+		}
+		else
+
+		{
+			M_Full_GetSetParam_p_stVertex(p_stValue,&(hWP->m_stVertex));
+		}
+	}
+	else
+	{
+		MTH3D_M_vNullVector(&M_GetSetParam_stVertexValue(p_stValue))
+		M_GetSetParam_Type(p_stValue) = E_vt_Vector;
+	}
+	return p_stTree;
 }
 #define AI_FUNC_xDegToRad   (*(const float *)&AI_FUNC_xDegToRad_bits)
 #define AI_FUNC_xRadToDeg   AI_K_xRadToDeg   /* 0x0049CCE4 */
-#define AI_M_pfn_fn_xGetRealRandomValue  ((float (__cdecl *)(long, float, float))&RND_fn_xGetRealRandomValue)
-
-#define AI_M_pfn_fn_p_stSkipArgFunc      ((AI_tdstNodeInterpret *(__cdecl *)(AI_tdstNodeInterpret *))&fn_p_stSkipThisArgument)
+#define AI_M_pfn_fn_xGetRealRandomValue  RND_fn_xGetRealRandomValue
 
 #define AI_FUNC_xReadReal(v)  ((v)->eType == 8 ? (v)->uParam.xValue : (float)(v)->uParam.lValue)
 
@@ -195,7 +190,7 @@ static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
     unsigned long ulBits = *(unsigned long *)&xSq;
     return (unsigned long)
         ((int)((((ulBits & 0x7f800000) + 0x3f800000) >> 1) & 0x7f800000)
-       + *(const int *)((const char *)MTH_g_a2048_fSquareRootTable + ((ulBits & 0xffe000) >> 0xb)));
+       + (int)MTH_g_a2048_fSquareRootTable[(ulBits & 0xffe000) >> 0xd]);
 }
 
 #define AI_M_pfn_POS_fn_vMulMatrixVector(d, m, s) \
@@ -205,8 +200,8 @@ static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
 #define AI_M_pfn_fn_xComputeDirectionAngle(v)         fn_xComputeDirectionAngle((MTH3D_tdstVector *)(v))
 #define AI_M_pfn_fn_xRealModuloAround                 fn_xRealModuloAround
 #define AI_M_pfn_fn_xComputeBestEcartDirectionAngle   fn_xComputeBestEcartDirectionAngle
-#define AI_M_pfn_fn_xExtendedDistanceBetweenPerso     ((float (__cdecl *)(void *, void *, unsigned char))fn_xExtendedDistanceBetweenPerso)
-#define AI_M_pfn_fn_xDistanceBetweenPersoAndWP        ((float (__cdecl *)(void *, void *))fn_xDistanceBetweenPersoAndWP)
+#define AI_M_pfn_fn_xExtendedDistanceBetweenPerso     fn_xExtendedDistanceBetweenPerso
+#define AI_M_pfn_fn_xDistanceBetweenPersoAndWP        fn_xDistanceBetweenPersoAndWP
 
 /* 0x0047B8D0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
@@ -303,7 +298,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
 AI_tdstNodeInterpret *__cdecl fn_p_stMathTernarReal(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long         eFuncId  = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long         eFuncId  = M_eFuncIdInterpret(p_stTree-1);
     AI_tdstNodeInterpret *p_stNode = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
     AI_tdstNodeInterpret *p_stRet;
     char                  bTestResult;
@@ -334,11 +329,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMathTernarReal(
     {
         AI_tdstNodeInterpret *p_stAfterTrue = fn_p_stEvalTree(p_SuperObjPerso, p_stNode, p_stValue);
         xRet    = AI_FUNC_xReadReal(p_stValue);
-        p_stRet = AI_M_pfn_fn_p_stSkipArgFunc(p_stAfterTrue);
+        p_stRet = fn_p_stSkipThisArgument(p_stAfterTrue);
     }
     else
     {
-        AI_tdstNodeInterpret *p_stAfterTrue = AI_M_pfn_fn_p_stSkipArgFunc(p_stNode);
+        AI_tdstNodeInterpret *p_stAfterTrue = fn_p_stSkipThisArgument(p_stNode);
         p_stRet = fn_p_stEvalTree(p_SuperObjPerso, p_stAfterTrue, p_stValue);
         xRet    = AI_FUNC_xReadReal(p_stValue);
     }
@@ -352,7 +347,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMathTernarReal(
 AI_tdstNodeInterpret *__cdecl fn_p_stMathFunctionInt(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long eFuncId = M_eFuncIdInterpret(p_stTree-1);
     long          lFirstValue = 0;
 
     p_stTree    = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
@@ -399,7 +394,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMathAbsoluteValue(
 AI_tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long        eFuncId = *(long *)((char *)p_stTree - 8);
+    long        eFuncId = M_eFuncIdInterpret(p_stTree-1);
     MTH_tdxReal xFirstReal;
 
     p_stTree   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
@@ -592,7 +587,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGlobalToLocal(
 }
 
 #define AI_FUNC_ucReadBit(v)  ((unsigned char)((v)->eType == 8 ? (long)(v)->uParam.xValue : (v)->uParam.lValue))
-#define AI_M_pfn_fn_p_stGetPersoInList  ((HIE_tdstSuperObject *(__cdecl *)(void *, unsigned char))fn_p_stGetPersoInList)
 
 #include "GAM/HitPts.h"
 
@@ -653,7 +647,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stHitPointsAndHitPointsMaxFunction(
 AI_tdstNodeInterpret *__cdecl fn_p_stTimeFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long eFuncId = M_eFuncIdInterpret(p_stTree-1);
     unsigned long ulCurrentTime = AI_FUNC_ulCurrentTimerCount;
 
     switch (eFuncId)
@@ -685,54 +679,48 @@ AI_tdstNodeInterpret *__cdecl fn_p_stTimeFunction(
     return p_stTree;
 }
 
+#include "HIE/HieSpObj.h"
+#include "AI/List.h"
+
 /* 0x0047CB40 */
 AI_tdstNodeInterpret *__cdecl fn_p_stListFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long eFuncId = *(unsigned long *)((char *)p_stTree - 8);
-    void         *p_stList;
+    tdstList *p_stList;
+    long      eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    p_stList = p_stValue->uParam.p_stEngObjValue;
+    M_EvalNextParameter(p_stValue);
+    p_stList = (tdstList *) M_GetSetParam_Dsg_List(p_stValue);
 
     switch (eFuncId)
     {
     case 0x32:
-
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-#define M_GetEngineObject_L(p_stSO) ((*(long *)(p_stSO) != 2  ) ? NULL : HIE_fn_hGetSuperObjectObject(p_stSO))
-        p_stValue->uParam.lValue = (long)((AI_M_pfn_fn_p_stGetPersoInList(p_stList, (unsigned char)p_stValue->uParam.lValue) == NULL)
-            ? NULL
-            : M_GetEngineObject_L(AI_M_pfn_fn_p_stGetPersoInList(p_stList, (unsigned char)p_stValue->uParam.lValue)));
-#undef M_GetEngineObject_L
-        p_stValue->eType = 0x0b;
-        return p_stTree;
+        M_EvalNextParameter(p_stValue);
+        M_Full_GetSetParam_Perso(p_stValue, fn_p_stGetPersoInList(p_stList, (unsigned char) M_GetSetParam_lValue(p_stValue)));
+        return(p_stTree);
 
     case 0x31:
-        p_stValue->uParam.lValue = *(unsigned char *)p_stList;
-        p_stValue->eType         = 6;
-        return p_stTree;
+        M_Full_GetSetParam_Integer(p_stValue, (long)M_ucNbEltInList(p_stList));
+        return(p_stTree);
 
     default:
         break;
     }
-    return p_stTree;
+    return(p_stTree);
 }
 
 /* 0x0047CBF0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stInputFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-
-    p_stValue->uParam.lValue = (long)AI_RT_IPT_fn_lGetAnalogicValue(p_stValue->uParam.lValue);
-    p_stValue->eType         = 6;
-    return p_stNext;
+    M_EvalNextParameter(p_stValue);
+    M_Full_GetSetParam_Integer(p_stValue,(IPT_fn_lGetAnalogicValue((struct IPT_tdstEntryElement_ *) M_GetSetParam_lValue(p_stValue))));
+    return(p_stTree);
 }
 
 long __cdecl fn_lAddColor(long color1, long color2);
 
-#define AI_M_pfn_fn_lAddColor    ((unsigned long (__cdecl *)(unsigned long, unsigned long))&fn_lAddColor)
+#define AI_M_pfn_fn_lAddColor    fn_lAddColor
 
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalRedOrGreenOrBlueOrAlpha( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *lValue);
 
@@ -839,8 +827,6 @@ long __cdecl fn_lAddColor(long color1, long color2)
 
 #include "GMT/GmtFunct.h"
 #include "GLI/Material.h"
-void __cdecl GLI_xGetMaterialTextureScrollingCoef(void *hMaterial, long lNumberOfTexture,
-                                                  long *p_bSwitch, float *p_fUSpeed, float *p_fVSpeed);   /* 0x00424AF0 */
 #include "AI/AITools.h"
 #include "PRT/PRT_types.h"
 
@@ -1061,15 +1047,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_SPO_GetDrawFlag(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetFrameLength(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    p_stValue->uParam.xValue = AI_FUNC_xFrameLength;
-    p_stValue->eType         = 8;
-    return p_stTree;
+    M_Full_GetSetParam_Float(p_stValue, GAM_g_stEngineStructure.stEngineTimer.xFrameLength);
+    return (p_stTree);
 }
 
 /* 0x0040c2a0 */
 extern unsigned long __cdecl fn_ulGetNumberOfAlwaysBelongingToMe(void *_hGenerator);
 #define AI_M_pfn_fn_ulGetNumberOfAlwaysBelongingToMe fn_ulGetNumberOfAlwaysBelongingToMe
-#define AI_M_pfn_fn_lGetSubMapNumber                 ((unsigned long (__cdecl *)(void))fn_lGetSubMapNumber)
+#define AI_M_pfn_fn_lGetSubMapNumber                 fn_lGetSubMapNumber
 /* 0x0040bc80 */
 extern unsigned char __cdecl fn_ucIsAnAlwaysModel(void *p_stEngineObject);
 
@@ -1078,8 +1063,7 @@ extern void *__cdecl fn_p_stAllocateAlways(long otObjectModelType,
     void *p_stMatrix);
 
 #include "HIE/HieSpObj.h"
-
-#define M_ObjectGetModelType(p_stObject) ((p_stObject)->h_StandardGame->otObjectModelType)
+#include "GAM/Macros.h"
 AI_tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
@@ -1153,7 +1137,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
 	}
 }
 
-#define AI_M_pfn_sav_vEnsureDefaultSlot   GAM_pc_fn_lEnsureDefaultSaveSlot
+#define AI_M_pfn_sav_vEnsureDefaultSlot   GAM_PC_fn_lEnsureDefaultSaveSlot
 
 #define AI_M_pfn_sav_bLevelSaveAll        fn_bLevelSaveGameAll
 #define AI_M_pfn_sav_bPlayerSaveAll       fn_bPlayerSaveGameAll
@@ -1169,14 +1153,14 @@ extern unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId);
 extern unsigned char __cdecl SAI_fn_bInitAllWhen(unsigned short eUserFlags);
 #define AI_M_pfn_sav_vAfterLoad           SAI_fn_bInitAllWhen
 /* 0x00410ff0 */
-extern unsigned char __cdecl GAM_pc_fn_ucErasePrepSaveSlot(unsigned long ulSlotId);
-#define AI_M_pfn_sav_vErasePrep           GAM_pc_fn_ucErasePrepSaveSlot
+extern unsigned char __cdecl GAM_PC_fn_ucErasePrepSaveSlot(unsigned long ulSlotId);
+#define AI_M_pfn_sav_vErasePrep           GAM_PC_fn_ucErasePrepSaveSlot
 /* 0x004083D0 */
-extern unsigned long __cdecl GAM_pc_fn_ulRemoveSaveSlotNode(long lSlotIndex);
-#define AI_M_pfn_sav_ucEraseSlot          GAM_pc_fn_ulRemoveSaveSlotNode
+extern unsigned long __cdecl GAM_PC_fn_ulRemoveSaveSlotNode(long lSlotIndex);
+#define AI_M_pfn_sav_ucEraseSlot          GAM_PC_fn_ulRemoveSaveSlotNode
 /* 0x004110E0 */
-extern unsigned long __cdecl GAM_pc_fn_ulEraseSaveSlotDir(long lSlotIndex);
-#define AI_M_pfn_sav_ucOp5d               GAM_pc_fn_ulEraseSaveSlotDir
+extern unsigned long __cdecl GAM_PC_fn_ulEraseSaveSlotDir(long lSlotIndex);
+#define AI_M_pfn_sav_ucOp5d               GAM_PC_fn_ulEraseSaveSlotDir
 /* 0x00407B80 */
 extern unsigned char __cdecl fn_bSaveCurrentGameOptions(void);
 #define AI_M_pfn_sav_vOp5d2               fn_bSaveCurrentGameOptions
@@ -1188,9 +1172,8 @@ extern unsigned long GAM_gs_ulSaveSlotCount2;   /* 0x4A7068 */
 
 /* 0x4A7064 */
 extern long  GAM_gs_lNbSaveSlots;
-extern void *GAM_gs_pSaveSlotHead;
+#include "GAM/GAM_pc.h"
 #define AI_VSN_ulSlotCount   (*(unsigned long *)&GAM_gs_lNbSaveSlots)
-#define AI_VSN_p_SlotHead    (*(char **)&GAM_gs_pSaveSlotHead)
 
 extern char GAM_g_szSlotNameWork_storage[4];   /* 0x0049F8D0 */
 #define AI_VSN_szNameScratch (GAM_g_szSlotNameWork_storage)
@@ -1206,7 +1189,7 @@ AI_tdstNodeInterpret * __cdecl fn_p_stIsAValidSlotName(HIE_tdstSuperObject *p_Su
     long               lIndex, lNumberOfSlots;
     long               i;
     long               lResult = 0;
-    char              *p_stSlot;                 /* 0x4a706c */
+    GAM_tdstSaveSlot  *p_stSlot;
 
     M_EvalNextParameter(&stParam);
     pszString = (char *)fn_szGetStringFromTextOrStringParam(&stParam);
@@ -1230,15 +1213,15 @@ AI_tdstNodeInterpret * __cdecl fn_p_stIsAValidSlotName(HIE_tdstSuperObject *p_Su
     lNumberOfSlots = (long)AI_VSN_ulSlotCount;
     strncpy(AI_VSN_szNameScratch, a3_cName, 3);
 
-    p_stSlot = AI_VSN_p_SlotHead;
+    p_stSlot = GAM_gs_pSaveSlotHead;
     for (i=0; i < lNumberOfSlots; i++)
     {
         if ((i != lIndex) &&
-            (strncmp(p_stSlot + 8, pszString, 3) == 0))
+            (strncmp(p_stSlot->szNameScore, pszString, 3) == 0))
         {
             lResult = i+1;
         }
-        p_stSlot = *(char **)(p_stSlot + 4);
+        p_stSlot = p_stSlot->pNext;
     }
 
     M_Full_GetSetParam_Integer( p_stValue, lResult );
@@ -1277,9 +1260,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
             {
             case 0x5a:
                 if (lSlotId == 0) { AI_M_pfn_sav_vEnsureDefaultSlot(); lSlotId = 1; }
-                if ((bReturn = AI_M_pfn_sav_bLevelSaveAll()) == 0)
+                if ((bReturn = AI_M_pfn_sav_bLevelSaveAll()) == FALSE)
                     break;
-                if ((bReturn = AI_M_pfn_sav_bPlayerSaveAll()) == 0)
+                if ((bReturn = AI_M_pfn_sav_bPlayerSaveAll()) == FALSE)
                     break;
                 bReturn = AI_M_pfn_sav_ucSaveInSlot(lSlotId);
                 g_stGameOptions.ulCurrentSlot = 1;
@@ -1659,20 +1642,21 @@ AI_tdstNodeInterpret *__cdecl fn_p_stRealFunction(
     return p_stNext;
 }
 
+#include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 #include "AI/Brain.h"
 #include "AI/EnumType.h"
 
 #define AI_PRO_M_vCallModuleStub(ulModule)                                                     \
     {                                                                                          \
-        MMG_pc_M_vStepLcg();                                                                   \
-        p_ucStub = &MMG_pc_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_pc_C_PoolSlots];   \
-        MMG_pc_M_vWriteStub(p_ucStub, MMG_pc_C_ImpGetModuleHandleA, 0xFF, 0xE0);              \
-        MMG_pc_M_vFlushPool(hProcess);                                                         \
-        (ulModule) = (unsigned long)((void *(__stdcall *)(const char *))(void *)p_ucStub)(NULL); \
-        for (p_ucEnd = p_ucStub + MMG_pc_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++)          \
+        MMG_PC_M_vStepLcg();                                                                   \
+        p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];   \
+        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpGetModuleHandleA, 0xFF, 0xE0);              \
+        MMG_PC_M_vFlushPool(hProcess);                                                         \
+        (ulModule) = (unsigned long)((void *(__stdcall *)(const char *))(void *)p_ucStub)(NULL);     \
+        for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++)          \
         {                                                                                      \
-            MMG_pc_M_vStepLcg();                                                               \
+            MMG_PC_M_vStepLcg();                                                               \
             *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);                         \
         }                                                                                      \
     }
@@ -1698,10 +1682,10 @@ void __cdecl AI_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso)
 /* 0x0047AEB0 */
 typedef unsigned long (__cdecl *AI_tdpfnPcExecVar)(unsigned char *p_ucData, unsigned long *p_ulTable);
 
-unsigned long AI_pc_g_pvExecVarResume;   /* 0x00510E18 */
-unsigned long AI_pc_g_pvExecVarExit;     /* 0x00510C58 */
+unsigned long AI_PC_g_pvExecVarResume;   /* 0x00510E18 */
+unsigned long AI_PC_g_pvExecVarExit;     /* 0x00510C58 */
 
-void __cdecl MMG_pc_fn_vFillTamperApiTable(unsigned long *_p_ulTable);
+void __cdecl MMG_PC_fn_vFillTamperApiTable(unsigned long *_p_ulTable);
 
 #pragma optimize("", off)
 
@@ -1720,8 +1704,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_ExecuteVariable(
 
     if (SNA_g_lProtectionGate != 0)
     {
-        __asm { mov dword ptr [AI_pc_g_pvExecVarResume], offset L_body }
-        __asm { mov dword ptr [AI_pc_g_pvExecVarExit], offset L_epi }
+        __asm { mov dword ptr [AI_PC_g_pvExecVarResume], offset L_body }
+        __asm { mov dword ptr [AI_PC_g_pvExecVarExit], offset L_epi }
         return (AI_tdstNodeInterpret *)0;
     }
 L_body:
@@ -1734,7 +1718,7 @@ L_body:
         {
             M_vEvalNextVarId(v1, v7);
             v8 = (unsigned char *)((tdstArray *)M_GetDsgVarAddr(v1, v7))->d_ArrayElement;
-            MMG_pc_fn_vFillTamperApiTable(v5);
+            MMG_PC_fn_vFillTamperApiTable(v5);
             M_EvalNextParameter(p_stValue);
             if (M_ReturnParam_lValue(p_stValue) != 0)
             {
@@ -1854,7 +1838,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeXor(
 }
 
 /* 0x0047B340 */
-AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stComputeNotU(
+AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stComputeNotU(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     unsigned long         ulModule;

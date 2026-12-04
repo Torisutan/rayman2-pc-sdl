@@ -6,15 +6,11 @@
 #include "GAM/ChanList.h"
 #include "MTH/MTH_xNeg.h"
 
-#define C_IAFlags_TargetIsAlreadyComputed  0x1000
-
 /* 0x00414070 */
 unsigned char __cdecl CAM_fn_cCineInfoGetChannel(void *_hCineInfoWork);
 
 /* 0x004736B0 */
 HIE_tdstSuperObject *CAM_fn_hGetFather(HIE_tdstSuperObject *_h_SuperObjPerso);
-
-#define C_IAFlags_NoAverageMoveTgtPerso  0x0002
 
 #define CAM_C_xEpsilonRefAxis  ((MTH_tdxReal)1.0e-4f)
 
@@ -199,7 +195,6 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 	}
 }
 
-#define C_IAFlags_NoShiftUntilPosReached  0x0040
 extern struct tdstInternalStructurCineinfo_ gst_Ideal;
 void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct);
 
@@ -209,32 +204,13 @@ ACP_tdxBool CAM_fn_bPersoOnFace(HIE_tdstSuperObject *_h_SuperObjPerso, MTH3D_tds
 void CAM_fn_vComputeProjection(MTH3D_tdstVector *_p_sDestVector, MTH3D_tdstVector *_p_sSrcVector, MTH3D_tdstVector *_p_sNormVector);
 MTH_tdxReal CAM_fn_xComputeRotation(MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stSrcVector, MTH3D_tdstVector *_p_stAxisVector);
 
-#define CAM_C_xDynSpeed_LinearFactNorm		(CAM_g_stCameraConstants.xDynSpeed_LinearFactNorm)
-#define CAM_C_xDynSpeed_LinearMax			(CAM_g_stCameraConstants.xDynSpeed_LinearMax)
-#define CAM_C_xDynSpeed_LinearMulPerso		(CAM_g_stCameraConstants.xDynSpeed_LinearMulPerso)
-#define CAM_C_xDynSpeed_AngularFactNorm		(CAM_g_stCameraConstants.xDynSpeed_AngularFactNorm)
-#define CAM_C_xDynSpeed_AngularMax			(CAM_g_stCameraConstants.xDynSpeed_AngularMax)
-#define CAM_C_xDynSpeed_AngularMulPerso		(CAM_g_stCameraConstants.xDynSpeed_AngularMulPerso)
-#define CAM_C_xDynSpeed_TargetFactNorm		(CAM_g_stCameraConstants.xDynSpeed_TargetFactNorm)
-#define CAM_C_xDynSpeed_TargetMax			(CAM_g_stCameraConstants.xDynSpeed_TargetMax)
-#define CAM_C_xDynSpeed_TargetMulPerso		(CAM_g_stCameraConstants.xDynSpeed_TargetMulPerso)
-#define C_IAFlags_NoDynSpeed				0x0080
-#define C_IAFlags_PositionIsAlreadyComputed	0x2000
-#define DNM_CAM_C_NoLinearParsing			0x0001
-#define DNM_CAM_C_NoAngularParsing			0x0004
-#define DNM_CAM_C_NoTargetParsing			0x0010
 #include "MEC/DNMRepor.h"
-#define DNM_M_p_stCPDGetTarget(_p_stParsingDatas)			(&(_p_stParsingDatas)->stVector)
+#include "MEC/ParsData.h"
 
 extern void *__cdecl fn_p_stDynamGetParsingDatas(void *h_Dynam);
 ACP_tdxBool CAM_fn_bPersoIsTurning(HIE_tdstSuperObject *_h_SuperObjPerso, MTH_tdxReal *_p_xAngularSpeed);
 ACP_tdxBool CAM_fn_bPersoIsMoving(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stMove);
 MTH3D_tdstVector * __cdecl MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotation, MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stResult);
-
-#define C_IAFlags_NoShiftUntilPosReached  0x0040
-#define C_PerIAFlags_NoShift              0x04
-
-#define CAM_C_xBaseCutAngle               (CAM_g_stCameraConstants.xBaseCutAngle)
 
 /* 0x00473B10 */
 MTH_tdxReal CAM_fn_xSetAngleInIntervalPiPi(MTH_tdxReal _xAngle);
@@ -668,7 +644,6 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 	}
 }
 
-#define CONSTANT_NOVISPROJ		(CAM_g_stCameraConstants.wFlags & 0x0008)
 void CAM_fn_vComputeCineinfoCurrentForAPosition(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stPosition);
 
 void CAM_fn_vConstraintMoveAfterVisFailure(CAM_tdstUpdateCamera *_p_stStruct)
@@ -707,9 +682,7 @@ void CAM_fn_vConstraintMoveAfterVisFailure(CAM_tdstUpdateCamera *_p_stStruct)
 
 char cJustBetterPos = 0;
 
-#define C_IAFlags_NoVisibility                  0x0008
-#define C_mode_MUSTSEE                          1
-#define C_mode_MUSTGO                           2
+#include "AI/CAM_Vis.h"
 char CAM_fn_cIsWantedPosIncorrect(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWantedPos, char _cMode);
 void CAM_fn_vInitCameraStructure(HIE_tdstSuperObject *_hSuperObjPerso, CAM_tdstUpdateCamera *_p_stStruct);
 
@@ -767,8 +740,6 @@ MTH_tdxReal CAM_fn_xOppositeAngle(CAM_tdstUpdateCamera *_p_stStruct)
 	xNewAngle = CAM_fn_xSetAngleInInterval02Pi(xNewAngle);
 	return xNewAngle;
 }
-
-#define CONSTANT_CUT_COL		(CAM_g_stCameraConstants.wFlags & 0x0001)
 
 void CAM_fn_vConstraintMoveCutAngles(CAM_tdstUpdateCamera *_p_stStruct)
 {
@@ -834,15 +805,11 @@ void CAM_fn_vConstraintMoveCutAngles(CAM_tdstUpdateCamera *_p_stStruct)
 	_p_stStruct->hCineinfo->cLastCutAngleSens = -2;
 }
 
-#define C_IAFlags_NoParseCutAngle			0x0004
-
 char CAM_fn_cCanResetConstraintMoveVisFailure(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWanted);
 
 void CAM_fn_vConstraintNoMove(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWanted)
 {
 }
-
-#define C_PerIAFlags_ConstraintMoveVisFailure	0x08
 
 void CAM_fn_vConstraintMove(CAM_tdstUpdateCamera *_p_stStruct)
 {
@@ -886,14 +853,6 @@ void CAM_fn_vTakeCareOfFather(CAM_tdstUpdateCamera *_p_stStruct)
 	hFather = CAM_fn_hGetFather(_p_stStruct->hCineinfoWork->hSuperObjectTargeted);
 }
 
-#define CONSTANT_NORMALIFJOIN                   (CAM_g_stCameraConstants.wFlags & 0x0010)
-#define CAM_C_xMinLinearSpeedCamera             (CAM_g_stCameraConstants.xMinLinearSpeedCamera)
-#define CAM_C_xEpsilonForEqualVectors           (CAM_g_stCameraConstants.xEpsilonForEqualVectors)
-#define CAM_C_xTickTimeFindBetterPosIfNoMove \
-	(MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(CAM_g_stCameraConstants.xTickFindBetterPosIfNoMove),MTH_M_xConstFloatToReal(1000)),GAM_g_xFrameLength))
-#define DNM_CAM_C_NoObstacle                    0x0040
-#define C_IAFlags_NoDynChangeTheta              0x0020
-#define C_IAFlags_RefAxisIsAlreadyComputed      0x4000
 extern char AI_CAM_gs_cCanTestStatic;
 #define cCanTestStatic                          AI_CAM_gs_cCanTestStatic
 extern unsigned char GAM_g_ucIsEdInGhostMode;

@@ -1,43 +1,35 @@
-#include "GLI/light_fog.h"
-
-extern float AI_GLI_xFogNear;
-extern float AI_GLI_xFogFar;
-extern float AI_GLI_xFogInf;
-extern float AI_GLI_xFogBlendNear;
-extern float AI_GLI_xFogBlendFar;
-extern float AI_GLI_a_xFogColor[4];
+#include "GLI/light.h"
 
 extern void  __cdecl GEO_vGetPointOfObject(void *hObject, MTH3D_tdstVector *p_stPoint, short xIndexOfPoint);
 extern void  __cdecl GEO_fn_vComputeCameraParametersForCulling(void *p_stVpt, float xZFar);
 extern float __cdecl fn_xGetSectorZFar(void *_hSprObjSector);
-extern void  __cdecl SCT_pc_fn_vCollectMirrorsOfSectors(void *_hVpt, void *_hSprObjSector,
+extern void  __cdecl SCT_PC_fn_vCollectMirrorsOfSectors(void *_hVpt, void *_hSprObjSector,
                                                         void *_p_hMirrorSO, void *_p_hGeomMirror,
                                                         void *_p_hSectorList, short *_p_shNb);
-extern void  __cdecl SCT_pc_fn_vComputeMirrorMatrix(struct POS_tdstCompletePosition_ *_p_stSourceMatrix, struct POS_tdstCompletePosition_ *_p_stMirrorMatrix,
+extern void  __cdecl SCT_PC_fn_vComputeMirrorMatrix(struct POS_tdstCompletePosition_ *_p_stSourceMatrix, struct POS_tdstCompletePosition_ *_p_stMirrorMatrix,
                                                     struct MTH3D_tdstVector_ *_p_stReflectedPoint, struct MTH3D_tdstVector_ *_p_stPlaneNormal,
                                                     struct MTH3D_tdstVector_ *_p_stPlanePoint);
 extern void  __cdecl SCT_fn_vSendSectorWhereIAmToViewport(void *p_stCamPos, void *p_stVpt,
                                                           void *hSprObjSector, long lDrawMask);
 extern void  __cdecl SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(void *p_stVpt, char *p_stSprObj);
 extern void  __cdecl SECT_fn_vSendFogToViewport(unsigned long ulVptUnused, char *p_stSprObj);
-extern void  __cdecl GLI_vSetFog2(float xBlendStart, float xDepthStart, float xBlendEnd,
-                                  float xDepthEnd, float xInfinite, unsigned long *p_ulColor);
 extern void  __cdecl GLI_vSetTextureDontAcceptFog(void);
 extern void  __cdecl GLI_xClearViewingList(void);
 extern void  __cdecl GLI_xSendListToViewport(unsigned long arg);
 extern void  __cdecl GLI_vClearListOfLightInViewport(void *p_stVpt);
-extern void  __cdecl FUN_004225d0(unsigned long *p_dst, unsigned long *p_src);
+extern void  __cdecl GLI_vCopyCamera(unsigned long *p_dst, unsigned long *p_src);
 extern void  __cdecl FUN_00423990(unsigned long arg1_unused, void *p_vec3, float xScalar);
 extern void  __cdecl FUN_004239c0(void);
 extern void  __cdecl FUN_004239d0(void);
 extern void  __cdecl FUN_004239e0(void);
 extern long  __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
-extern void  __cdecl GLI_xGetCameraMatrix(void *p_stCam, POS_tdstCompletePosition *p_stMatrix);
-extern void  __cdecl GLI_xSetCameraMatrix(void *p_stCam, POS_tdstCompletePosition *p_stMatrix);
+extern void  __cdecl GLI_xGetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, POS_tdstCompletePosition *p_stMatrix);
+extern void  __cdecl GLI_xSetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, POS_tdstCompletePosition *p_stMatrix);
 extern void  __cdecl GLI_xSetViewportCamera(short hDevice, short hViewport, long lCam);
-extern void  __cdecl GLI_xGetViewportCamera(unsigned long hDevice, unsigned short hViewport, void **p_stCam);
+struct GLI_tdstCamera_;
+extern void  __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, struct GLI_tdstCamera_ **p_stCam);
 extern void  __cdecl GLI_xAdjustCameraToViewport2(void *p_stDev, void *p_stVpt, void *p_stCam);
-extern unsigned short __cdecl GLI_pc_fn_usClipQuadToScreenRect(void *p_stObj, POS_tdstCompletePosition *p_stMatA,
+extern unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(void *p_stObj, POS_tdstCompletePosition *p_stMatA,
                                                                POS_tdstCompletePosition *p_stMatB, void *p_stCam,
                                                                void *p_stRect, unsigned long ulFlags);
 extern void  __cdecl POS_fn_vSetIdentityMatrix(POS_tdstCompletePosition *p_stPos);
@@ -76,7 +68,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
     POS_tdstCompletePosition stMatrix;
     POS_tdstCompletePosition *a_hMirrorMatrix[SCT_C_xNbMaxOfMirrorsInVisibleSectors];
     void          *apvSectorElem[SCT_C_xNbMaxOfMirrorsInVisibleSectors];
-    void          *apvMirrorSO[SCT_C_xNbMaxOfMirrorsInVisibleSectors];
+    HIE_tdstSuperObject *apvMirrorSO[SCT_C_xNbMaxOfMirrorsInVisibleSectors];
     void          *apvGeomMirror[SCT_C_xNbMaxOfMirrorsInVisibleSectors];
     MTH3D_tdstVector stI;
     MTH3D_tdstVector stJ;
@@ -111,12 +103,12 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
 
     fZFar = fn_xGetSectorZFar(hSprObjSector);
     GEO_fn_vComputeCameraParametersForCulling(p_stVpt, fZFar);
-    SCT_pc_fn_vCollectMirrorsOfSectors(p_stVpt, hSprObjSector, (void *)apvMirrorSO,
+    SCT_PC_fn_vCollectMirrorsOfSectors(p_stVpt, hSprObjSector, (void *)apvMirrorSO,
                                        (void *)apvGeomMirror, (void *)apvSectorElem, &shCount);
 
-    if (GLI_g_cGlobalFogIsOn != 0) {
-        GLI_vSetFog2(AI_GLI_xFogBlendNear, AI_GLI_xFogNear, AI_GLI_xFogBlendFar,
-                     AI_GLI_xFogFar, AI_GLI_xFogInf, (unsigned long *)AI_GLI_a_xFogColor);
+    if (GLI_cGlobalFogIsOn != 0) {
+        GLI_vSetFog2(GLI_xFogBlendNear, GLI_xFogNear, GLI_xFogBlendFar,
+                     GLI_xFogFar, GLI_xFogInfinite, &GLI_stFogColor);
         GLI_vFogOn();
     }
 
@@ -140,7 +132,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
             ppvGeom = &apvGeomMirror[iIdx];
             ppvSectorElem = &apvSectorElem[iIdx];
 
-            a_hMirrorMatrix[iIdx] = ((HIE_tdstSuperObject *)apvMirrorSO[iIdx])->hGlobalMatrix;
+            a_hMirrorMatrix[iIdx] = apvMirrorSO[iIdx]->hGlobalMatrix;
             GEO_vGetPointOfObject(apvGeomMirror[iIdx], &stLocalPoint, 0);
             POS_fn_vMulMatrixVertex(&stWorldPoint, a_hMirrorMatrix[iIdx], &stLocalPoint);
             GEO_vGetNormalOfGeometricObjectElement(apvGeomMirror[iIdx], 0, 0, &stLocalPoint);
@@ -156,15 +148,15 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
             }
 
             if (*pucVisible != 0) {
-                GLI_xGetViewportCamera((unsigned long)hDevice, hViewport, &pvCam);
-                FUN_004225d0(aulCamCopy, (unsigned long *)pvCam);
+                GLI_xGetViewportCamera(hDevice, hViewport, (struct GLI_tdstCamera_ **)&pvCam);
+                GLI_vCopyCamera(aulCamCopy, (unsigned long *)pvCam);
                 GLI_xGetCameraMatrix((void *)aulCamCopy, &stMatrix);
-                SCT_pc_fn_vComputeMirrorMatrix(&stMatrix, &stMatrix, &stReflected,
+                SCT_PC_fn_vComputeMirrorMatrix(&stMatrix, &stMatrix, &stReflected,
                                                &stNormal, &stWorldPoint);
                 GLI_xSetCameraMatrix((void *)aulCamCopy, &stMatrix);
                 GLI_xSetViewportCamera((unsigned long)hDevice, hViewport, (long)aulCamCopy);
 
-                usClip = GLI_pc_fn_usClipQuadToScreenRect(apvGeomMirror[iIdx], a_hMirrorMatrix[iIdx],
+                usClip = GLI_PC_fn_usClipQuadToScreenRect(apvGeomMirror[iIdx], a_hMirrorMatrix[iIdx],
                                                           &stMatrix, (void *)aulCamCopy, p_stVpt, lDrawMask);
                 if ((char)usClip == 0) {
                     *pucVisible = 0;

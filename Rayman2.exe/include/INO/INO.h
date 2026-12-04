@@ -83,38 +83,38 @@ typedef struct INO_tdstKeyboardRecord_ {
     unsigned int   ulDate;
 } INO_tdstKeyboardRecord;
 
-typedef struct INO_pc_tdstAxisDeviceCaps_ {
+typedef struct INO_PC_tdstAxisDeviceCaps_ {
     INO_tdstDevCaps  stDev;
     unsigned char    ucNbAxes;
     unsigned char    ucNbPOVs;
     unsigned char    aucPadA[2];
     INO_tdstAxisCaps a_stAxis[INO_C_wNbMaxAxis];
-} INO_pc_tdstAxisDeviceCaps;
+} INO_PC_tdstAxisDeviceCaps;
 
-typedef struct INO_pc_tdstJoyState_ {
+typedef struct INO_PC_tdstJoyState_ {
     unsigned char   ucStatus;
     unsigned char   aucPad1[3];
     unsigned long   ulButtons;
     unsigned short  uwDirection;
     unsigned char   aucPadA[2];
     long            a_lAxis[INO_C_wNbMaxAxis];
-} INO_pc_tdstJoyState;
+} INO_PC_tdstJoyState;
 
-typedef struct INO_pc_tdstJoyRecord_ {
+typedef struct INO_PC_tdstJoyRecord_ {
     unsigned long   ulButtons;
     unsigned short  uwDirection;
     unsigned char   aucPad6[2];
     unsigned long   ulTimeCount;
-} INO_pc_tdstJoyRecord;
+} INO_PC_tdstJoyRecord;
 
-typedef struct INO_pc_tdstMouseRecord_ {
+typedef struct INO_PC_tdstMouseRecord_ {
     unsigned long   ulButtons;
     unsigned long   ulTimeCount;
-} INO_pc_tdstMouseRecord;
+} INO_PC_tdstMouseRecord;
 
 /* 0x495890 */
 struct INO_tdstDevice_;
-typedef struct INO_pc_tdstMouseState_
+typedef struct INO_PC_tdstMouseState_
 {
     unsigned char   ucStatus;
     unsigned char   aucPad1[3];
@@ -130,7 +130,7 @@ typedef struct INO_pc_tdstMouseState_
     float           fPosY;
     short (__cdecl *p_fnInitMouseState)(struct INO_tdstDevice_ *pDevice, short hDev);
     float           fAxis;
-} INO_pc_tdstMouseState;
+} INO_PC_tdstMouseState;
 
 #define INO_M_uwType(hDev)       ((hDev)->uwType & 0xFF)
 #define INO_M_uwSubType(hDev)    ((hDev)->uwType)
@@ -153,19 +153,19 @@ short __cdecl INO_fn_wActivateDevice(INO_tdhDevice hDev);               /* 0x004
 short __cdecl INO_fn_wGetNbDevices(unsigned short uwType);              /* 0x004955B0 */
 short __cdecl INO_fn_wReadKeyboard(INO_tdstDevice *hDevice);            /* 0x00496590 */
 
-short __cdecl INO_pc_bInitDirectInput(HINSTANCE hInstance, HWND hWindow);
+short __cdecl INO_PC_bInitDirectInput(HINSTANCE hInstance, HWND hWindow);
 
 /* 0x004953A0 */
-short __cdecl INO_pc_wAssignDeviceSlot(INO_tdstDevice *pDevice);
+short __cdecl INO_PC_wAssignDeviceSlot(INO_tdstDevice *pDevice);
 
 /* 0x00496270 */
 short __cdecl INO_fn_wAddActiveKey(short wKey);
 
 /* 0x00495C60 */
-short __cdecl INO_pc_wReadMouseDI(INO_tdstDevice *hDevice);
+short __cdecl INO_PC_wReadMouseDI(INO_tdstDevice *hDevice);
 
 /* 0x004960E0 */
-unsigned long __cdecl INO_pc_ulGetHistoricRecordFirstDword(INO_tdstDevice *pDevice, short wHistoryNum);
+unsigned long __cdecl INO_PC_ulGetHistoricRecordFirstDword(INO_tdstDevice *pDevice, short wHistoryNum);
 
 /* 0x004960B0 */
-unsigned short __cdecl INO_pc_uwGetHistoricRecordSecondWord(INO_tdstDevice *pDevice, short wHistoryNum);
+unsigned short __cdecl INO_PC_uwGetHistoricRecordSecondWord(INO_tdstDevice *pDevice, short wHistoryNum);

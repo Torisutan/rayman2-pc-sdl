@@ -42,14 +42,7 @@ typedef struct PRT_tdstPointCommonData_
 }
   PRT_tdstPointCommonData;
 
-typedef MTH_tdxReal GEO_tdxColorValue;
-struct GEO_tdstColor_
-{
-  GEO_tdxColorValue xR;
-  GEO_tdxColorValue xG;
-  GEO_tdxColorValue xB;
-  GEO_tdxColorValue xA;
-};
+#include "GEO/color.h"
 
 typedef struct PRT_tdstSegmentParticle_
 {

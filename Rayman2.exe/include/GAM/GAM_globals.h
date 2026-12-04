@@ -107,7 +107,7 @@ EXTERN char g_cCDROM;
 #else
 #define EXTERN
 #endif
-EXTERN float GAM_pc_g_xParticuleRate;
+EXTERN float GAM_PC_g_xParticuleRate;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -164,7 +164,7 @@ EXTERN unsigned char GAM_g_aucObjectTypes[0x24];
 #else
 #define EXTERN
 #endif
-EXTERN unsigned int GAM_pc_g_ulMapLinkPosListHead;
+EXTERN unsigned int GAM_PC_g_ulMapLinkPosListHead;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -183,7 +183,7 @@ void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);
 #else
 #define EXTERN
 #endif
-EXTERN int GAM_pc_g_hMapMusicSound;
+EXTERN int GAM_PC_g_hMapMusicSound;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -191,6 +191,6 @@ EXTERN int GAM_pc_g_hMapMusicSound;
 #else
 #define EXTERN
 #endif
-EXTERN unsigned char GAM_pc_g_ucMapMusicIsOn;
+EXTERN unsigned char GAM_PC_g_ucMapMusicIsOn;
 
-EXTERN struct SNA_pc_tdstStream_ GAM_pc_g_stExternalCtrlFile;   /* 0x005116C0 */
+EXTERN struct SNA_PC_tdstStream_ GAM_PC_g_stExternalCtrlFile;   /* 0x005116C0 */

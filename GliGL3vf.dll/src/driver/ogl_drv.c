@@ -85,7 +85,7 @@ __declspec(dllexport) long __cdecl GLI_DRV_lGetDllInfo(char const *szName, void 
 
 /*
  ----------------------------------------------------------------------------------------
-  Description : the capabilities the engine reads (GLI_pc_g_stGliCaps), as the Direct3D 6
+  Description : the capabilities the engine reads (GLI_PC_g_stGliCaps), as the Direct3D 6
                 driver reports them for a hardware device that renders windowed
  ----------------------------------------------------------------------------------------
  */

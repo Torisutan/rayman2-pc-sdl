@@ -13,7 +13,7 @@ struct stLensFlareTab_ {
   long lNumberOfLensFlare ;
 } ;
 
-extern tdstLensFlareTab GLI_pc_g_stLensFlareTab;   /* 0x005036C0 */
+extern tdstLensFlareTab GLI_PC_g_stLensFlareTab;   /* 0x005036C0 */
 
 void __cdecl GLI_vSetLensFlareRef ( void *p_vRef ) ;      /* 0x00428DD0 */
 char __cdecl GLI_cRegisterLensFlare (void *p_vRef) ;      /* 0x00428DE0 */

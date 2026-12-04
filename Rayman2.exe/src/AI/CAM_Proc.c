@@ -1583,9 +1583,9 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stForceMovingOnRail(HIE_tdstSuperObject *
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stCameraMode(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    AI_tdstGetSetParam stValue;
 
-    GAM_g_stEngineStructure.cCameraMode = stParam.uParam.cValue;
-    return p_stNext;
+    M_EvalNextParameter(&stValue);
+    GAM_g_stEngineStructure.cCameraMode = (char)M_GetSetParam_lValue(&stValue);
+    return (p_stTree);
 }

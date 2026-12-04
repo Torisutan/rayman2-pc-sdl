@@ -1,6 +1,7 @@
 #include "GAM/PlayAnim.h"
 #include "GAM/STRUCTUR/State.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/ObjsTbls.h"
 #include "TMP/TmpMem.h"
@@ -25,10 +26,7 @@ static __inline void fn_v3dDataSetNextEvent(MS_tdxHandleTo3dData h_3dData, unsig
     h_3dData->ucNextEvent = ucNextEvent;
 }
 
-#define C_ucNormal  0
-#define C_ucReverse 1
-#define C_ucStopEvent 2
-#define C_ucNeverPlay     		255
+#include "GAM/PlayAnim/PlayEvts.h"
 
 #include "GAM/STRUCTUR/Anim_s.h"
 
@@ -60,8 +58,6 @@ void __cdecl fn_vPlayEvent(tdstEvent *p_stEvent, unsigned char ucMode, HIE_tdstS
 
 #include "SND/SND.h"
 
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
-extern void __cdecl fn_vStandardGameSetCustomBitsSO(void *hSupObj, unsigned long ulCustomBits);
 extern void __cdecl fn_v3dDataSetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned char ucFlagIndex, int bSet, MTH3D_tdstVector *p_stPosition);
 
 void fn_vInitAllEvents(HIE_tdstSuperObject *p_stSuperObject, unsigned short uwFirstFrame)
@@ -436,24 +432,24 @@ unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent *_p_stEvent)
 #include "FIL/File.h"
 extern void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName, int iPixelData, int iWidth, int iHeight, unsigned char ucBytesPerPixel, unsigned long ulPixelStride);
 #include "GLD/GLD_Pub.h"
-#define IPT_pc_ulEngineViewportWidth \
+#define IPT_PC_ulEngineViewportWidth \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)
-#define IPT_pc_ulEngineViewportHeight \
+#define IPT_PC_ulEngineViewportHeight \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwHeight)
 
 /* 0x004A71A0 */
-static long GAM_pc_g_lSnapShotCounter;
+static long GAM_PC_g_lSnapShotCounter;
 
 /* 0x0041B110 */
-void __cdecl GAM_pc_fn_vTakeSnapShot(void)
+void __cdecl GAM_PC_fn_vTakeSnapShot(void)
 {
     unsigned long  ulWidth;
     unsigned long  ulHeight;
     unsigned char *p_ucBuffer;
     char           szFileName[260];
 
-    ulWidth    = IPT_pc_ulEngineViewportWidth;
-    ulHeight   = IPT_pc_ulEngineViewportHeight;
+    ulWidth    = IPT_PC_ulEngineViewportWidth;
+    ulHeight   = IPT_PC_ulEngineViewportHeight;
     p_ucBuffer = (unsigned char *)malloc(ulHeight * ulWidth * 3);
     if (p_ucBuffer != NULL)
     {
@@ -462,7 +458,7 @@ void __cdecl GAM_pc_fn_vTakeSnapShot(void)
                                       ulWidth, ulHeight, p_ucBuffer);
         do
         {
-            sprintf(szFileName, "SnapShot\\Snap%04d.bmp", (int)GAM_pc_g_lSnapShotCounter++);
+            sprintf(szFileName, "SnapShot\\Snap%04d.bmp", (int)GAM_PC_g_lSnapShotCounter++);
         } while (FIL_fn_bIsFileExist(szFileName));
         FIL_fn_vSaveBMPInFile(szFileName, (int)p_ucBuffer, ulWidth, ulHeight, 3, 3);
         free(p_ucBuffer);

@@ -1,23 +1,19 @@
 #include <malloc.h>
-#include "GLI/light_fog.h"
+#include "GLI/light.h"
 #include "MTH/MTH3D.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "GMT/GMT_types.h"
 #include "SCT/Sector.h"
+#include "SCT/SectExt.h"
 #include "GAM/STRUCTUR/Engmode.h"
 #include "HIE/HieSpObj.h"
 #include "PRF.h"
-
-unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
+#include "GLI/Object.h"
 
 #define GEO_C_lCullingOut_PC 0x00
 
 extern void __cdecl GLI_vAddLightToViewport(void *p_stVpt, void *p_stLight);     /* 0x00426B80 */
-extern unsigned char __cdecl GLI_ucGetObjectLighted(void *p_stLight);            /* 0x004270C0 */
-extern void __cdecl GLI_vSetFog2(float xBlendStart, float xDepthStart, float xBlendEnd,
-                                 float xDepthEnd, float xInfinite, unsigned long *p_ulColor);   /* 0x00424010 */
-extern void *__cdecl SECT_fn_p_stGetMinPointInBorder(void *_hSector);            /* 0x0044C2F0 */
-extern void *__cdecl SECT_fn_p_stGetMaxPointInBorder(void *_hSector);            /* 0x0044C300 */
 
 /* 0x0044ADC0 */
 void SECT_fn_vSendDynamicLightsOfASector(
@@ -62,8 +58,6 @@ void __cdecl SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
 	}
 }
 
-#define GLI_C_LightPerso	0x02
-
 /* 0x0044AE30 */
 short __cdecl SECT_fn_xSendStaticLightsToViewportForChar(
 	void	*_p_stVpt, HIE_tdstSuperObject *_hSprObjSector,
@@ -94,7 +88,7 @@ void __cdecl SECT_fn_vSendFogToViewport(
 		void *_p_stVpt,
 		HIE_tdstSuperObject *_hSprObjSector)
 {
-	if (GLI_g_cGlobalFogIsOn)
+	if (GLI_cGlobalFogIsOn)
 	{
         GLI_vFogOn();
         return;
@@ -104,7 +98,7 @@ void __cdecl SECT_fn_vSendFogToViewport(
 		ACP_tdxIndex							xI;
 		SECT_tdxHandleOfSectorObject			hSectorObject = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector);
 		SECT_tdxHandleOfElementLstStaticLights	hStaticLightsElement;
-		unsigned long stColor[4];
+		GEO_tdstColor stColor;
 		void *hStaticLight;
 
 		LST2_M_StaticForEachElementOf(&hSectorObject->stListOfStaticLights, hStaticLightsElement, xI)
@@ -112,7 +106,7 @@ void __cdecl SECT_fn_vSendFogToViewport(
 			hStaticLight = hStaticLightsElement->hStaticLights;
 			if ( GLI_lGetLightType(hStaticLight) == GLI_C_lFogLight )
 			{
-				GLI_vFogGetColor(hStaticLight, stColor);
+				GLI_vFogGetColor(hStaticLight, &stColor);
 
 				GLI_vSetFog2(
 					GLI_fn_xFogGetBlendNear(hStaticLight),
@@ -120,7 +114,7 @@ void __cdecl SECT_fn_vSendFogToViewport(
 					GLI_fn_xFogGetBlendFar(hStaticLight),
 					GLI_fn_xFogGetFar(hStaticLight),
 					GLI_fn_xFogGetInfinite(hStaticLight),
-					stColor);
+					&stColor);
 
 		        GLI_vFogOn();
 		        return;
@@ -130,7 +124,7 @@ void __cdecl SECT_fn_vSendFogToViewport(
 	GLI_vFogOff();
 }
 
-#define SCT_pc_C_xBorderEpsilon 0.01f
+#define SCT_PC_C_xBorderEpsilon 0.01f
 
 /* 0x0044AF30 */
 long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, void *_p_stVpt,
@@ -173,8 +167,8 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 			MTH3D_M_vSubVector(&stDeltaMin, p_stBorderMinPoint, p_stBdvMinPoint);
 			MTH3D_M_vSubVector(&stDeltaMax, p_stBorderMaxPoint, p_stBdvMaxPoint);
 
-			if (!(MTH_M_bIsNullWithEpsilon((xNorm1 = (MTH_M_xAbs(stDeltaMin.xX) + MTH_M_xAbs(stDeltaMin.xY)) + MTH_M_xAbs(stDeltaMin.xZ)), SCT_pc_C_xBorderEpsilon) &&
-				  MTH_M_bIsNullWithEpsilon(MTH3D_M_xNorm1Vector(&stDeltaMax), SCT_pc_C_xBorderEpsilon)))
+			if (!(MTH_M_bIsNullWithEpsilon((xNorm1 = (MTH_M_xAbs(stDeltaMin.xX) + MTH_M_xAbs(stDeltaMin.xY)) + MTH_M_xAbs(stDeltaMin.xZ)), SCT_PC_C_xBorderEpsilon) &&
+				  MTH_M_bIsNullWithEpsilon(MTH3D_M_xNorm1Vector(&stDeltaMax), SCT_PC_C_xBorderEpsilon)))
 			{
 				long lMinInOut, lMaxInOut;
 
@@ -230,8 +224,7 @@ extern void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
                                                        void *p_stSectorSuperObject,
                                                        unsigned long ulDrawMask);
 
-#define GLI_C_lIsUseStaticLights					32768
-#define GLI_C_lDrawNothing							0x200000
+#include "GLI/GLI_Defn.h"
 
 void __cdecl SCT_fn_vSendSectorToViewportDynamic(void *_p_stAbsolutePositionOfCamera, void *_p_stVpt,
                                                  HIE_tdstSuperObject *_hSprObjSector, long _lDrawMask,
@@ -358,9 +351,6 @@ extern GMT_tdxHandleToGameMaterial g_hTextGameMaterial; /* 0x005115D4 */
 
 void __cdecl GEO_vSetGameMaterialOfIndexedTriangles(void *hObject, short hElement, void *hMaterial);
 float __cdecl GEO_xGetZFarTransparencyLevel(void);
-unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
-float __cdecl GLI_fn_xGetGlobalAlpha(void);
-void  __cdecl GLI_vSetGlobalAlpha(float xAlpha);
 void  __cdecl GLI_xSendObjectToViewportWithLights(void *p_stVpt, void *p_stObj, long lDrawModeMask);
 void  HIE_fn_vPopMatrix(void);                    /* 0x0045BFF0 */
 
@@ -397,7 +387,7 @@ void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,
     if ((ulCustomBits & 0x200000UL) == 0) {
         if ((p_stSO->lDrawModeMask & 8) == 0) {
             ulMask &= 0xFFFBFFF7UL;
-            xSavedAlpha = GLI_fn_xGetGlobalAlpha();
+            xSavedAlpha = GLI_vGetGlobalAlpha();
             xObjAlpha   = p_stSO->fTransparenceLevel;
             GLI_vSetGlobalAlpha(xObjAlpha);
             bRestoreAlpha = 1;
@@ -405,7 +395,7 @@ void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,
             ulExtraBits = 0xF7FC0000UL;
         }
     } else {
-        xSavedAlpha = GLI_fn_xGetGlobalAlpha();
+        xSavedAlpha = GLI_vGetGlobalAlpha();
         xObjAlpha   = p_stSO->fTransparenceLevel;
         GLI_vSetGlobalAlpha(GEO_xGetZFarTransparencyLevel() * xObjAlpha);
         ulMask &= 0xFFFBFFF7UL;

@@ -139,10 +139,7 @@ void __cdecl get_RollOff(long indice, long type,
                          struct SoundParam_ *pstSoundParam);
 void __cdecl GetMicroParam(long id,MicroParam *par);
 
-SndReal SND_CALL SND_fn_rMulRealRealSnd(SndReal r1,SndReal r2);
-SndReal SND_CALL SND_fn_rMulRealRealQuickSnd(SndReal r1,SndReal r2);
-SndReal SND_CALL SND_fn_rDivRealRealSnd(SndReal r1,SndReal r2);
-void SND_CALL SND_fn_vSndRealTwinToSndReal(SndRealTwin,SndReal*,SndReal*);
+#include "SND/sndreal.h"
 unsigned char SND_CALL SND_fn_ucDistanceToVolume(SndReal dist);
 SndReal SND_CALL SND_fn_rDopplerPitch(SndVector *src_pos,SndVector *src_vit,SndVector *mic_pos,SndVector *mic_vit);
 SndReal SND_CALL SND_fn_rPseudoNormeVectorSnd(SndVector *v);
@@ -254,12 +251,6 @@ void __cdecl   SND_pc_fn_vDesInitErrorDisplayCs(void);             /* 0x00454CA0
 void __stdcall SND_fn_vEnterCriticalSectionForErrorDisplay(void);  /* 0x00454CE0 */
 void __stdcall SND_fn_vQuitCriticalSectionForErrorDisplay(void);   /* 0x00454D10 */
 
-void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum, char *message);   /* 0x00451450 */
-void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message,
-                                      int flags);                              /* 0x004514B0 */
-
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);   /* 0x004978F0 */
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes); /* 0x00497660 */
 void __cdecl   SND_fn_vCheckMemory(void);   /* 0x403290 */
 
 void SND_fn_vUpdateLastError(unsigned long ulChannelId, unsigned short uwErrNum,

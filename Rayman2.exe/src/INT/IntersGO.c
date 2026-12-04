@@ -400,7 +400,7 @@ ACP_tdxBool INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject
     GMT_tdxHandleToCollideMaterial        hCollidedCollideMaterial;
     ACP_tdxIndex                          xNbElements;
 
-    if ( p_stGeomObj->p_stOctree == (COL_tdpstOctree)0 )
+    if ( p_stGeomObj->p_stOctree == NULL )
     {
 
         for ( xElementIndex = 0 ; xElementIndex < p_stGeomObj->xNbElements ; xElementIndex++ )
@@ -499,7 +499,7 @@ ACP_tdxBool INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject
                     if
                     (
                         INT_fn_bDetectIntersectSegmentWithBox ( p_stVertexA, p_stVectAB,
-                        p_stMinPoint, p_stMaxPoint, (MTH_tdxReal *)0 )
+                        p_stMinPoint, p_stMaxPoint, NULL )
                     )
                     {
                         return TRUE;
@@ -521,10 +521,10 @@ ACP_tdxBool INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject
 
         for ( xNodeIndex = 0 ; xNodeIndex < xNumberOfSelectedNodes ; xNodeIndex++ )
         {
-            xNbElements  = (ACP_tdxIndex)*((COL_tdxFaceIndexDouble *)aDEF_pstSelectedNode[xNodeIndex]->d_xFaceIndexList);
-            p_xListIndex = (COL_tdxFaceIndex *)(((COL_tdxFaceIndexDouble *)aDEF_pstSelectedNode[xNodeIndex]->d_xFaceIndexList) + 1);
+            xNbElements  = *((COL_tdxFaceIndexDouble*)aDEF_pstSelectedNode[xNodeIndex]->d_xFaceIndexList);
+            p_xListIndex = (COL_tdxFaceIndex*)(((COL_tdxFaceIndexDouble*)aDEF_pstSelectedNode[xNodeIndex]->d_xFaceIndexList) + 1);
 
-            for ( xIndex = 0 ; xIndex < (COL_tdxFaceIndex)xNbElements ; xIndex++ )
+            for ( xIndex = 0 ; xIndex < xNbElements ; xIndex++ )
             {
                 if ((*p_xListIndex) < COL_C_MaxIndex)
                     xElementIndex = (ACP_tdxIndex)(*(p_xListIndex++));
@@ -535,7 +535,7 @@ ACP_tdxBool INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject
                     xData = (ACP_tdxIndex)(*(p_xListIndex++));
                     xData <<= 8;
                     xData += (ACP_tdxIndex)(*(p_xListIndex++));
-                    xData &= (ACP_tdxIndex)(~COL_C_OverflowIndex);
+                    xData &= ~COL_C_OverflowIndex;
                     xElementIndex = xData;
                 }
 
@@ -548,13 +548,13 @@ ACP_tdxBool INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject
                     xData = (ACP_tdxIndex)(*(p_xListIndex++));
                     xData <<= 8;
                     xData += (ACP_tdxIndex)(*(p_xListIndex++));
-                    xData &= (ACP_tdxIndex)(~COL_C_OverflowIndex);
+                    xData &= ~COL_C_OverflowIndex;
                     xDataElementIndex = xData;
                 }
 
                 if
                 (
-                    COL_g_d_lTaggedFacesTable[p_stGeomObj->p_stOctree->d_xElementBasesTable[xElementIndex] + xDataElementIndex]
+                    COL_g_d_lTaggedFacesTable[(p_stGeomObj->p_stOctree)->d_xElementBasesTable[xElementIndex] + xDataElementIndex]
                     != COL_g_lFacesTagCounter
                 )
                 {
@@ -635,7 +635,7 @@ ACP_tdxBool INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject
                         if
                         (
                             INT_fn_bDetectIntersectSegmentWithBox ( p_stVertexA, p_stVectAB,
-                            p_stMinPoint, p_stMaxPoint, (MTH_tdxReal *)0 )
+                            p_stMinPoint, p_stMaxPoint, NULL )
                         )
                         {
                             return TRUE;
@@ -646,7 +646,7 @@ ACP_tdxBool INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject
                         break;
                     }
 
-                    COL_g_d_lTaggedFacesTable[p_stGeomObj->p_stOctree->d_xElementBasesTable[xElementIndex] + xDataElementIndex]
+                    COL_g_d_lTaggedFacesTable[(p_stGeomObj->p_stOctree)->d_xElementBasesTable[xElementIndex] + xDataElementIndex]
                         = COL_g_lFacesTagCounter;
                 }
             }

@@ -5,6 +5,7 @@
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "GAM/GAM_globals.h"
 
 unsigned char __cdecl fn_ucGetDsgVarInteger(long *p_lMemory, unsigned long ulIndex,
@@ -16,7 +17,7 @@ unsigned char __cdecl fn_ucSetDsgVarArray(long *pMyVarAddr, unsigned long ulInde
 
 #ifndef RAYMAN2_NO_PROTECTION   /* private import table */
 /* 0x004A13D0 */
-MMG_pc_tdstImport MMG_pc_g_a_stImport[MMG_pc_C_NbImport + 1] = {
+MMG_PC_tdstImport MMG_PC_g_a_stImport[MMG_PC_C_NbImport + 1] = {
 
     { 0x522249B7UL, 16, "\xc5\xd7\x94\x8f\x3d\xe8\xc3\x90\x83\x4c\x27\xce\x94\x90\x33\x0b", 0, 0, { 0 } },
 
@@ -94,22 +95,22 @@ MMG_pc_tdstImport MMG_pc_g_a_stImport[MMG_pc_C_NbImport + 1] = {
 };
 
 /* 0x004A1268 */
-char MMG_pc_g_a_szModule[MMG_pc_C_NbModule + 1][sizeof(MMG_pc_tdstModule)] = {
+char MMG_PC_g_a_szModule[MMG_PC_C_NbModule + 1][sizeof(MMG_PC_tdstModule)] = {
     "KERNEL32.DLL", "USER32.DLL", "PSAPI.DLL", "ADVAPI32.DLL", "GDI32.DLL", "VERSION.DLL", "WINMM.DLL", ""
 };
 #endif /* RAYMAN2_NO_PROTECTION */
 
 #ifndef RAYMAN2_NO_PROTECTION   /* level-load tamper block: DsgVar table install, code block execution */
-void *MMG_pc_g_pvTamperResumeA;   /* 0x00510E14 */
-void *MMG_pc_g_pvTamperExitA;     /* 0x00510C54 */
-void *MMG_pc_g_pvTamperResumeB;   /* 0x00510E10 */
-void *MMG_pc_g_pvTamperExitB;     /* 0x00510C50 */
-void *MMG_pc_g_pvTamperResumeC;   /* 0x00510E0C */
-void *MMG_pc_g_pvTamperExitC;     /* 0x00510C4C */
+void *MMG_PC_g_pvTamperResumeA;   /* 0x00510E14 */
+void *MMG_PC_g_pvTamperExitA;     /* 0x00510C54 */
+void *MMG_PC_g_pvTamperResumeB;   /* 0x00510E10 */
+void *MMG_PC_g_pvTamperExitB;     /* 0x00510C50 */
+void *MMG_PC_g_pvTamperResumeC;   /* 0x00510E0C */
+void *MMG_PC_g_pvTamperExitC;     /* 0x00510C4C */
 
 #pragma optimize("y", off)
 
-void __cdecl MMG_pc_fn_vInstallTableDsgVars(AI_tdstMind *p_stMind)
+void __cdecl MMG_PC_fn_vInstallTableDsgVars(AI_tdstMind *p_stMind)
 {
     AI_tdstGetSetParam stVal;
     unsigned long ulSlot;
@@ -118,8 +119,8 @@ void __cdecl MMG_pc_fn_vInstallTableDsgVars(AI_tdstMind *p_stMind)
     long *p_lDst2;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvTamperResumeA], offset L_pc_body }
-        __asm { mov dword ptr [MMG_pc_g_pvTamperExitA], offset L_pc_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvTamperResumeA], offset L_pc_body }
+        __asm { mov dword ptr [MMG_PC_g_pvTamperExitA], offset L_pc_epi }
         return;
     }
 L_pc_body:
@@ -132,10 +133,10 @@ L_pc_body:
             if (SNA_g_ulTableIndex > 0) {
                 ulIdx = 0;
                 do {
-                    stVal.uParam.lValue = (long)SNA_pc_g_a_ulTableKey[ulIdx];
+                    stVal.uParam.lValue = (long)SNA_PC_g_a_ulTableKey[ulIdx];
                     stVal.eType = 6;
                     fn_ucSetDsgVarArray(p_lDst1, ulSlot, &stVal);
-                    stVal.uParam.lValue = (long)SNA_pc_g_a_ulTableState[ulIdx];
+                    stVal.uParam.lValue = (long)SNA_PC_g_a_ulTableState[ulIdx];
                     stVal.eType = 6;
                     fn_ucSetDsgVarArray(p_lDst2, ulSlot, &stVal);
                     *(unsigned char *)&ulSlot += 1;
@@ -152,10 +153,10 @@ L_pc_epi:;
 
 #pragma optimize("", on)
 
-#define MMG_pc_C_lTamperIntelligenceShift  0x60
-#define MMG_pc_C_lTamperDsgMemShift        0x78
+#define MMG_PC_C_lTamperIntelligenceShift  0x60
+#define MMG_PC_C_lTamperDsgMemShift        0x78
 
-void __cdecl MMG_pc_fn_vTamperRandomEntry(void)
+void __cdecl MMG_PC_fn_vTamperRandomEntry(void)
 {
     HIE_tdstSuperObject *p_stRoot;
     HIE_tdstSuperObject *p_stHead;
@@ -171,13 +172,13 @@ void __cdecl MMG_pc_fn_vTamperRandomEntry(void)
     unsigned int ulNext;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvTamperResumeB], offset L_pc_body2 }
-        __asm { mov dword ptr [MMG_pc_g_pvTamperExitB], offset L_pc_ret2 }
+        __asm { mov dword ptr [MMG_PC_g_pvTamperResumeB], offset L_pc_body2 }
+        __asm { mov dword ptr [MMG_PC_g_pvTamperExitB], offset L_pc_ret2 }
         return;
     }
 L_pc_body2:
     p_stRoot = gp_stDynamicWorld;
-    iCount = p_stRoot->lNumberOfChildren;
+    iCount = p_stRoot->lNumberOfElementsDyn;
     if (iCount != 0) {
         ulS = MMG_g_ulLCGState ^ 0x75bd924u;
         ulNext = ulS * 0x41a7u + (unsigned int)(((int)ulS / 0x1f31d) * -0x7fffffff);
@@ -189,7 +190,7 @@ L_pc_body2:
     } else {
         iRand = 0;
     }
-    p_stHead = p_stRoot->p_stFirstChild;
+    p_stHead = p_stRoot->hFirstElementDyn;
     iLeft = iRand;
     for (;;) {
         p_stNode = p_stHead;
@@ -203,9 +204,9 @@ L_pc_body2:
                     if (p_stMind != 0) {
                         if (iLeft == 0) {
                             p_stMind->p_stIntelligence = (struct AI_tdstIntelligence_ *)
-                                ((char *)p_stMind->p_stIntelligence + MMG_pc_C_lTamperIntelligenceShift);
+                                ((char *)p_stMind->p_stIntelligence + MMG_PC_C_lTamperIntelligenceShift);
                             p_stMind->p_stDsgMem = (struct AI_tdstDsgMem_ *)
-                                ((char *)p_stMind->p_stDsgMem + MMG_pc_C_lTamperDsgMemShift);
+                                ((char *)p_stMind->p_stDsgMem + MMG_PC_C_lTamperDsgMemShift);
 L_pc_ret2:
                             return;
                         }
@@ -213,17 +214,17 @@ L_pc_ret2:
                     }
                 }
             }
-            p_stNode = p_stNode->p_stNextBrother;
+            p_stNode = p_stNode->hNextBrotherDyn;
         }
     }
 }
 
-unsigned long __cdecl MMG_pc_fn_ulCountExporters(MMG_pc_tdstImport *p_stImport);
-unsigned long __cdecl MMG_pc_fn_ulGetExeIatDelta(MMG_pc_tdstImport *p_stImport);
+unsigned long __cdecl MMG_PC_fn_ulCountExporters(MMG_PC_tdstImport *p_stImport);
+unsigned long __cdecl MMG_PC_fn_ulGetExeIatDelta(MMG_PC_tdstImport *p_stImport);
 
-#define M_ulApi(i)  (MMG_pc_g_a_stImport[i].ulPtrXorKey ^ MMG_pc_g_a_stImport[i].ulKey)
+#define M_ulApi(i)  (MMG_PC_g_a_stImport[i].ulPtrXorKey ^ MMG_PC_g_a_stImport[i].ulKey)
 
-void __cdecl MMG_pc_fn_vFillTamperApiTable(unsigned long *_p_ulTable)
+void __cdecl MMG_PC_fn_vFillTamperApiTable(unsigned long *_p_ulTable)
 {
     _p_ulTable[6]  = (unsigned long)strchr;
     _p_ulTable[13] = M_ulApi(32);
@@ -238,20 +239,20 @@ void __cdecl MMG_pc_fn_vFillTamperApiTable(unsigned long *_p_ulTable)
     _p_ulTable[15] = M_ulApi(33);
     _p_ulTable[9]  = M_ulApi(34);
     _p_ulTable[8]  = M_ulApi(18);
-    _p_ulTable[11] = (unsigned long)MMG_pc_fn_ulCountExporters;
-    _p_ulTable[12] = (unsigned long)MMG_pc_fn_ulGetExeIatDelta;
-    _p_ulTable[1]  = (unsigned long)MMG_pc_fn_vTamperRandomEntry;
+    _p_ulTable[11] = (unsigned long)MMG_PC_fn_ulCountExporters;
+    _p_ulTable[12] = (unsigned long)MMG_PC_fn_ulGetExeIatDelta;
+    _p_ulTable[1]  = (unsigned long)MMG_PC_fn_vTamperRandomEntry;
 }
 
 #undef M_ulApi
 
-typedef unsigned long (__cdecl *MMG_pc_tdpfnTamperBlock)(unsigned char *p_ucDst, unsigned long *p_ulTable);
+typedef unsigned long (__cdecl *MMG_PC_tdpfnTamperBlock)(unsigned char *p_ucDst, unsigned long *p_ulTable);
 
-unsigned int __cdecl MMG_pc_fn_ulStepLcgState(void);
+unsigned int __cdecl MMG_PC_fn_ulStepLcgState(void);
 
 #pragma optimize("", off)
 
-void __cdecl MMG_pc_fn_vRunTamperCodeBlock(AI_tdstMind *volatile p_stMind)
+void __cdecl MMG_PC_fn_vRunTamperCodeBlock(AI_tdstMind *volatile p_stMind)
 {
 
     AI_tdstGetSetParam a;
@@ -271,8 +272,8 @@ void __cdecl MMG_pc_fn_vRunTamperCodeBlock(AI_tdstMind *volatile p_stMind)
     volatile unsigned long o;
 
     if (SNA_g_lProtectionGate != 0) {
-        __asm { mov dword ptr [MMG_pc_g_pvTamperResumeC], offset L_pc_body3 }
-        __asm { mov dword ptr [MMG_pc_g_pvTamperExitC], offset L_pc_epi3 }
+        __asm { mov dword ptr [MMG_PC_g_pvTamperResumeC], offset L_pc_body3 }
+        __asm { mov dword ptr [MMG_PC_g_pvTamperExitC], offset L_pc_epi3 }
         goto L_pc_epi3;
     }
 L_pc_body3:
@@ -300,7 +301,7 @@ L_pc_body3:
                 e += 4;
             }
 
-            MMG_pc_fn_vFillTamperApiTable(h);
+            MMG_PC_fn_vFillTamperApiTable(h);
 
             e = l;
             while (e < f) {
@@ -315,10 +316,10 @@ L_pc_body3:
                 *(unsigned char *)l = (unsigned char)g_cCDROM;
             }
 
-            k = (long)((MMG_pc_tdpfnTamperBlock)m)((unsigned char *)l, h);
+            k = (long)((MMG_PC_tdpfnTamperBlock)m)((unsigned char *)l, h);
 
             while (m < g) {
-                *(unsigned char *)m = (unsigned char)MMG_pc_fn_ulStepLcgState();
+                *(unsigned char *)m = (unsigned char)MMG_PC_fn_ulStepLcgState();
                 m += 1;
             }
 
@@ -326,7 +327,7 @@ L_pc_body3:
             a.eType = 6;
 
             while (l < f) {
-                *(unsigned char *)l = (unsigned char)MMG_pc_fn_ulStepLcgState();
+                *(unsigned char *)l = (unsigned char)MMG_PC_fn_ulStepLcgState();
                 l += 1;
             }
 

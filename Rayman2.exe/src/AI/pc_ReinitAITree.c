@@ -5,15 +5,15 @@
 
 extern void __cdecl fn_vReinitAIWithFlags(AI_tdstMind *p_stMind, unsigned long eObjIniType);
 
-void __cdecl AI_pc_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO);
+void __cdecl AI_PC_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO);
 
-void __cdecl AI_pc_fn_vReinitAIInDynamicWorlds(void)
+void __cdecl AI_PC_fn_vReinitAIInDynamicWorlds(void)
 {
-    AI_pc_fn_vReinitAIInTree(gp_stDynamicWorld);
-    AI_pc_fn_vReinitAIInTree(gp_stInactiveDynamicWorld);
+    AI_PC_fn_vReinitAIInTree(gp_stDynamicWorld);
+    AI_PC_fn_vReinitAIInTree(gp_stInactiveDynamicWorld);
 }
 
-void __cdecl AI_pc_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO)
+void __cdecl AI_PC_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO)
 {
     if (p_stSO->ulTypeOfLinkedObject == 2)
     {
@@ -31,13 +31,13 @@ void __cdecl AI_pc_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO)
         HIE_tdstSuperObject *p_stNextChild;
 
         /* 0x0047DA07 */
-        for (p_stChild = p_stSO->p_stFirstChild,
+        for (p_stChild = p_stSO->hFirstElementDyn,
              p_stNextChild = HIE_fn_hForceGetSuperObjectNextBrother(p_stChild);
              p_stChild != NULL;
              p_stChild = p_stNextChild,
              p_stNextChild = HIE_fn_hForceGetSuperObjectNextBrother(p_stNextChild))
         {
-            AI_pc_fn_vReinitAIInTree(p_stChild);
+            AI_PC_fn_vReinitAIInTree(p_stChild);
         }
     }
 }

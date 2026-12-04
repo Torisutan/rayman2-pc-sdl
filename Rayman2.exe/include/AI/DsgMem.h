@@ -39,15 +39,15 @@
 #define C_TypeOfWayPoint		struct WP_tdstWayPoint_ *
 #define C_SizeOfWayPoint		(sizeof (C_TypeOfWayPoint))
 
-#define C_TypeOfPerso			struct HIE_tdstSuperObject *
+#define C_TypeOfPerso			struct HIE_tdstSuperObject_ *
 #define C_SizeOfPerso			(sizeof (C_TypeOfPerso))
 
 #if !defined(U64) && !defined(NITRO)
-#define C_TypeOfSuperObject		struct HIE_tdstSuperObject *
+#define C_TypeOfSuperObject		struct HIE_tdstSuperObject_ *
 #define C_SizeOfSuperObject		(sizeof (C_TypeOfPerso))
 #endif
 
-#define C_TypeOfPersoInList		struct HIE_tdstSuperObject *
+#define C_TypeOfPersoInList		struct HIE_tdstSuperObject_ *
 #define C_SizeOfPersoInList		(sizeof (C_TypeOfPersoInList))
 
 #define C_TypeOfList1			struct tdstList1_
@@ -84,8 +84,6 @@ struct AI_tdstDsgVar_
 };
 
 #define AI_M_GetDsgVarModel(p_stMind)           ((p_stMind)->p_stAIModel->p_stDsgVar)
-
-#define AI_M_p_stGetDsgMem(p_stMind)            ((p_stMind)->p_stDsgMem)
 
 #define M_GetDsgMem(p_stMind)              (AI_M_p_stGetDsgMem(p_stMind))
 #define M_GetDsgMemBuffer(p_stMind)        (AI_M_p_stGetDsgMem(p_stMind)->p_cDsgMemBuffer)

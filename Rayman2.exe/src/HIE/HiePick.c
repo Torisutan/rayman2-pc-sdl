@@ -14,23 +14,21 @@ MTH_tdxReal HiePick_VoidReal;
 
 #include "HIE/HieSpObj.h"
 
-static __inline ACP_tdxBool	HIE_fn_SO_bHasABoxBoundingVolume( struct HIE_tdstSuperObject *_hSO )
+static __inline ACP_tdxBool	HIE_fn_SO_bHasABoxBoundingVolume( struct HIE_tdstSuperObject_ *_hSO )
 {
 	return (ACP_tdxBool)(_hSO->ulFlags & HIE_C_Flag_ulTypeOfBoundingVolume);
 }
 
-static __inline ACP_tdxBool	HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tdstSuperObject *_hSO )
+static __inline ACP_tdxBool	HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tdstSuperObject_ *_hSO )
 {
 	return (ACP_tdxBool) (_hSO->ulFlags & HIE_C_Flag_ulNoTransformationMatrix);
 }
 
-#define C_ucTypeZdr 3
+#include "GAM/ZdxStuff.h"
 
 #define M_hGetRepositionZoneFromPo(Po) \
     (GLI_vGetVisualSetLOD(PO_fn_hGetVisualSet(Po), 0, &HiePick_VoidReal, &HiePick_GeoHandle), HiePick_GeoHandle)
 
-/* 0x00413700 */
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
 /* 0x0045D390 */
 static __inline void HiePick_vCopyTranslationVector(MTH3D_tdstVector *_p_stTrs, MTH3D_tdstVector *_p_stMatrixTrs)
 {
@@ -39,7 +37,7 @@ static __inline void HiePick_vCopyTranslationVector(MTH3D_tdstVector *_p_stTrs, 
 #define HiePick_vGetTranslationVector(_hMatrix, _p_stTrs) \
     HiePick_vCopyTranslationVector((_p_stTrs), POS_fn_vGetTranslationVectorReadOnly(_hMatrix))
 
-#define GAM_C_CustBitShadowOnMe					0x00000200
+#include "GAM/Actions/StdGame.h"
 
 /* 0x0042de30 */
 extern void *__cdecl PO_fn_hGetCollideSet(void *_hPhysicalObject);
@@ -291,13 +289,13 @@ ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(
 #pragma optimize("", on)
 
 extern HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
-extern struct HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);
+extern struct HIE_tdstSuperObject_ *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);
 
 #include "SCT/Sector.h"
 #include "GAM/GAM_types.h"
 
 #pragma optimize("y", off)
-ACP_tdxBool HIE_pc_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosition *p_stMatA,
+ACP_tdxBool HIE_PC_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosition *p_stMatA,
                                                              POS_tdstCompletePosition *p_stMatB)
 {
     POS_tdstCompletePosition stInv;
@@ -419,7 +417,7 @@ ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
     }
 
     if (bIntersect || HIE_fn_SO_bCheckChildren(_hSprObj)) {
-        for (hChild = _hSprObj->p_stFirstChild; hChild; hChild = hChild->p_stNextBrother) {
+        for (hChild = _hSprObj->hFirstElementDyn; hChild; hChild = hChild->hNextBrotherDyn) {
             if (HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor &&
                 HIE_bDetectIntersectSegmentWithSuperObject(p_stVertexA, p_stVectAB, hChild))
                 return 1;

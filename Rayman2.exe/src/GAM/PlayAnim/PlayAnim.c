@@ -8,6 +8,7 @@
 #include "GEO/GeoMem.h"
 #include "GEO/GEO_types.h"
 #include "HIE/HIE_types.h"
+#include "HIE/HieSpObj.h"
 #include "GAM/GAM_globals.h"
 #include "MOR/MOR.h"
 
@@ -40,9 +41,6 @@ void __cdecl fn_vUpdateFrame(HIE_tdstSuperObject *, tdstFrame3d *, tdstAnim3d *,
 /* 0x004192E0 */
 tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber);
 unsigned char __cdecl GAM_fn_ucGetFirstCallOfEvent(tdstEvent *_p_stEvent);
-/* 0x00418B50 */
-void __cdecl fn_v_ExpandQuat(float *_a4_xQuatD, short *_a4_xQuatS);
-void __cdecl fn_v_QuatToMatrix(float (*_a3a3_xMtx)[3], float *_a4_xQuat);
 /* 0x004194D0 */
 void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *, unsigned long);
 
@@ -71,7 +69,8 @@ static int g_bAnimConstantSpeed_storage;
 
 #define g_ulCurrentTimerCount GAM_g_ulAccumulatedTime
 
-#define __PLA_NB_MAX_SUPOBJ__              512L
+#include "GAM/PlayAnim/PlayAnim.h"
+#include "GAM/Actions/StdGame.h"
 
 static HIE_tdstSuperObject *PLA_g_d_stSupObjHeap_storage;
 static unsigned long PLA_g_ulNbAllocInSupObjHeap_storage;
@@ -100,40 +99,40 @@ extern long __cdecl RND_fn_lGetLongRandomValue(long _lIndexNumber, long _lMin, l
 
 #define PLA_M_SuperObjectIsolate(hSO)                                               \
     do {                                                                            \
-        if ((hSO)->p_stNextBrother != NULL)                                         \
-            (hSO)->p_stNextBrother->p_stPrevBrother = (hSO)->p_stPrevBrother;       \
-        if ((hSO)->p_stPrevBrother != NULL)                                         \
-            (hSO)->p_stPrevBrother->p_stNextBrother = (hSO)->p_stNextBrother;       \
-        if ((hSO)->p_stFather != NULL)                                              \
+        if ((hSO)->hNextBrotherDyn != NULL)                                         \
+            (hSO)->hNextBrotherDyn->hPrevBrotherDyn = (hSO)->hPrevBrotherDyn;       \
+        if ((hSO)->hPrevBrotherDyn != NULL)                                         \
+            (hSO)->hPrevBrotherDyn->hNextBrotherDyn = (hSO)->hNextBrotherDyn;       \
+        if ((hSO)->hFatherDyn != NULL)                                              \
         {                                                                           \
-            (hSO)->p_stFather->lNumberOfChildren--;                                 \
-            if ((hSO)->p_stFather->p_stFirstChild == (hSO))                         \
-                (hSO)->p_stFather->p_stFirstChild = (hSO)->p_stNextBrother;         \
-            if ((hSO)->p_stFather->p_stLastChild == (hSO))                          \
-                (hSO)->p_stFather->p_stLastChild = (hSO)->p_stPrevBrother;          \
+            (hSO)->hFatherDyn->lNumberOfElementsDyn--;                                 \
+            if ((hSO)->hFatherDyn->hFirstElementDyn == (hSO))                         \
+                (hSO)->hFatherDyn->hFirstElementDyn = (hSO)->hNextBrotherDyn;         \
+            if ((hSO)->hFatherDyn->hLastElementDyn == (hSO))                          \
+                (hSO)->hFatherDyn->hLastElementDyn = (hSO)->hPrevBrotherDyn;          \
         }                                                                           \
-        (hSO)->p_stNextBrother = NULL;                                              \
-        (hSO)->p_stPrevBrother = NULL;                                              \
-        (hSO)->p_stFather      = NULL;                                              \
+        (hSO)->hNextBrotherDyn = NULL;                                              \
+        (hSO)->hPrevBrotherDyn = NULL;                                              \
+        (hSO)->hFatherDyn      = NULL;                                              \
     } while (0)
 
 #define PLA_M_vDynamicIsolateSO(hElement)                                                       \
 {                                                                                               \
-    if ((hElement)->p_stNextBrother != NULL)                                                    \
-        (hElement)->p_stNextBrother->p_stPrevBrother = (hElement)->p_stPrevBrother;             \
-    if ((hElement)->p_stPrevBrother != NULL)                                                    \
-        (hElement)->p_stPrevBrother->p_stNextBrother = (hElement)->p_stNextBrother;             \
-    if ((hElement)->p_stFather != NULL)                                                         \
+    if ((hElement)->hNextBrotherDyn != NULL)                                                    \
+        (hElement)->hNextBrotherDyn->hPrevBrotherDyn = (hElement)->hPrevBrotherDyn;             \
+    if ((hElement)->hPrevBrotherDyn != NULL)                                                    \
+        (hElement)->hPrevBrotherDyn->hNextBrotherDyn = (hElement)->hNextBrotherDyn;             \
+    if ((hElement)->hFatherDyn != NULL)                                                         \
     {                                                                                           \
-        (hElement)->p_stFather->lNumberOfChildren--;                                            \
-        if ((hElement)->p_stFather->p_stFirstChild == (hElement))                               \
-            (hElement)->p_stFather->p_stFirstChild = (hElement)->p_stNextBrother;               \
-        if ((hElement)->p_stFather->p_stLastChild == (hElement))                                \
-            (hElement)->p_stFather->p_stLastChild = (hElement)->p_stPrevBrother;                \
+        (hElement)->hFatherDyn->lNumberOfElementsDyn--;                                            \
+        if ((hElement)->hFatherDyn->hFirstElementDyn == (hElement))                               \
+            (hElement)->hFatherDyn->hFirstElementDyn = (hElement)->hNextBrotherDyn;               \
+        if ((hElement)->hFatherDyn->hLastElementDyn == (hElement))                                \
+            (hElement)->hFatherDyn->hLastElementDyn = (hElement)->hPrevBrotherDyn;                \
     }                                                                                           \
-    (hElement)->p_stNextBrother = NULL;                                                         \
-    (hElement)->p_stPrevBrother = NULL;                                                         \
-    (hElement)->p_stFather = NULL;                                                              \
+    (hElement)->hNextBrotherDyn = NULL;                                                         \
+    (hElement)->hPrevBrotherDyn = NULL;                                                         \
+    (hElement)->hFatherDyn = NULL;                                                              \
 }
 
 #include "SPO/HieDef.h"
@@ -143,26 +142,15 @@ extern long __cdecl RND_fn_lGetLongRandomValue(long _lIndexNumber, long _lMin, l
   HIE_M_vSetSuperObjectMember(_hSprObj, ulTypeOfLinkedObject, _hObj ? _lType : HIE_C_ulSuperObject);\
 	HIE_M_vSetSuperObjectMember(_hSprObj, hLinkedObject.p_Void, _hObj);\
 }
-#undef HIE_fn_vSetSuperObjectObjectAndType
 
-/* 0x00413700 */
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
-
-void __cdecl fn_v_QuatToMatrix(float (*)[3], float *);
-
-#define LME_INVALID 65535
 static __inline int fn_b3dDataGetSkipCurrentFrame(MS_tdxHandleTo3dData h_3dData)
     { return h_3dData->bSkipCurrentFrame; }
 static __inline void fn_v3dDataSetUserEventFlags(MS_tdxHandleTo3dData h_3dData, unsigned char ucValue)
     { h_3dData->ucUserEventFlags = ucValue; }
-
-typedef struct { unsigned char _pad_ec[0xec]; long lLastComputeFrame; } tdstLastCompute3dView;
 static __inline long fn_l3dDataGetLastComputeEngineFrame(MS_tdxHandleTo3dData h_3dData)
-    { return ((tdstLastCompute3dView *)h_3dData)->lLastComputeFrame; }
+    { return h_3dData->lLastComputeFrame; }
 static __inline void fn_v3dDataSetLastComputeEngineFrame(MS_tdxHandleTo3dData h_3dData, long lValue)
-    { ((tdstLastCompute3dView *)h_3dData)->lLastComputeFrame = lValue; }
-
-#define PLA_C_wRandomFrame  (-32768)
+    { h_3dData->lLastComputeFrame = lValue; }
 
 #include "GAM/Family.h"
 #define PLA_M_pFamilyStateFirstOf3dData(_h3d) \
@@ -233,7 +221,7 @@ void __cdecl PLA_fn_vDoFrame(tdstAnim3d *p_stCurrentAnim, unsigned short uwCurre
                              HIE_tdstSuperObject *p_stSuperObject)
 {
     tdstFrame3d                  *p_stCurrentFrame3d;
-    tdstElement3d                *p_stElt3d;
+    register tdstElement3d       *p_stElt3d;
     tdstElement3d                *p_stElt3dStop;
     MS_tdxHandleTo3dData          h_Current3dData;
     HIE_tdstSuperObject          *p_stTargetSO;
@@ -402,11 +390,11 @@ void __cdecl PLA_fn_vDoFrame(tdstAnim3d *p_stCurrentAnim, unsigned short uwCurre
                             hPhysicalObject = fn_hGetMorphedObjectInChannel(fn_h3dDataGetMorphList(h_Current3dData), p_stElt3d->ucChannelNumber);
                             if (!hPhysicalObject)
                                 hPhysicalObject = p_stCurrentObjectsTableElement->h_Target;
-                            HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO, hPhysicalObject, HIE_C_ulPO);
+                            HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO,hPhysicalObject, HIE_C_ulPO);
                         }
                         else if (p_stCurrentObjectsTableElement->wTypeOfTarget == C_wTdO_Mirror)
                         {
-                            HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO, p_stCurrentObjectsTableElement->h_Target, HIE_C_ulPO_Mirror);
+                            HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO,p_stCurrentObjectsTableElement->h_Target, HIE_C_ulPO_Mirror);
                         }
                     }
 
@@ -422,7 +410,7 @@ void __cdecl PLA_fn_vDoFrame(tdstAnim3d *p_stCurrentAnim, unsigned short uwCurre
                             if (p_stMorphData == NULL)
                             {
                                 MOR_fn_xStopMorph(p_stSuperObject, p_stElt3d->ucChannelNumber);
-                                HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO, p_stCurrentObjectsTableElement->h_Target, HIE_C_ulPO);
+                                HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO,p_stCurrentObjectsTableElement->h_Target, HIE_C_ulPO);
                             }
                             else
                             {
@@ -434,18 +422,18 @@ void __cdecl PLA_fn_vDoFrame(tdstAnim3d *p_stCurrentAnim, unsigned short uwCurre
                                     {
                                         MOR_fn_vDoMorph(xMorphTaskIndex);
                                         hPhysicalObject = MOR_fn_hGetMorphedObject(xMorphTaskIndex);
-                                        HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO, hPhysicalObject, HIE_C_ulPO);
+                                        HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO,hPhysicalObject, HIE_C_ulPO);
                                     }
                                     else
                                     {
-                                        HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO, d_stCurrentObjectsTable[wElement].h_Target, HIE_C_ulPO);
+                                        HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO,d_stCurrentObjectsTable[wElement].h_Target, HIE_C_ulPO);
                                     }
                                 }
                                 else
                                 {
                                     MOR_fn_xStopMorph(p_stSuperObject, p_stElt3d->ucChannelNumber);
                                     hPhysicalObject = d_stCurrentObjectsTable[p_stMorphData->ucTarget].h_Target;
-                                    HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO, hPhysicalObject, HIE_C_ulPO);
+                                    HIE_fn_vSetSuperObjectObjectAndType(p_stTargetSO,hPhysicalObject, HIE_C_ulPO);
                                 }
                             }
                         }
@@ -956,10 +944,8 @@ HIE_tdstSuperObject *__cdecl PLA_fn_hFindNextFreeSupObj(void)
     if (PLA_g_ulMaxOccupationOfSupObjHeap < PLA_g_ulNbAllocInSupObjHeap)
         PLA_g_ulMaxOccupationOfSupObjHeap++;
 
-    HIE_fn_vSuperObjectIsolate(p_stSO_Child);
-
-    p_stSO_Child->ulTypeOfLinkedObject = HIE_C_ulSuperObject;
-    p_stSO_Child->hLinkedObject.p_Void = NULL;
+    HIE_M_vIsolate(p_stSO_Child);
+    HIE_fn_vSetSuperObjectObjectAndType(p_stSO_Child,NULL,HIE_C_ulSuperObject);
 
     return p_stSO_Child;
 }
@@ -1298,7 +1284,7 @@ void __cdecl PLA_fn_vRefreshGlobalMatrixUnderCharacter(HIE_tdstSuperObject *_hSp
 
     if (fn_ulStandardGameGetCustomBitsSO(_hSprObj) & GAM_C_CustBitNeedModuleMatrices)
     {
-        for (hChild = _hSprObj->p_stFirstChild; hChild != NULL; hChild = hChild->p_stNextBrother)
+        for (hChild = _hSprObj->hFirstElementDyn; hChild != NULL; hChild = hChild->hNextBrotherDyn)
             PLA_fn_vRefreshGlobalMatrixOfAnimsHierarchy(hChild);
     }
 }
@@ -1317,7 +1303,7 @@ void __cdecl PLA_fn_vRefreshGlobalMatrixOfAnimsHierarchy(HIE_tdstSuperObject *_h
     }
     else return;
 
-    for (hChild = _hSprObj->p_stFirstChild; hChild != NULL; hChild = hChild->p_stNextBrother)
+    for (hChild = _hSprObj->hFirstElementDyn; hChild != NULL; hChild = hChild->hNextBrotherDyn)
         PLA_fn_vRefreshGlobalMatrixOfAnimsHierarchy(hChild);
 }
 

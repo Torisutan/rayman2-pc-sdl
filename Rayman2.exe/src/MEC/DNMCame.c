@@ -27,9 +27,7 @@ static MTH_tdxReal MEC_fn_xNegOpt(MTH_tdxReal xA)
 typedef struct DNM_stDynamics_ DNM_tdstDynamics_local0, DNM_tdstDynamics_local1;
 
 #include "MEC/DNMMth.h"
-
-#define MEC_M_GetMSHandleDynam(hSupObj) \
-    (*(MS_tdxHandleToDynam *)((char *)HIE_fn_hGetSuperObjectObject(hSupObj) + 0x08))
+#include "GAM/GAM_types.h"
 
 void __cdecl MEC_fn_vUpdateSpeed(HIE_tdstSuperObject *hSupObj)
 {
@@ -44,7 +42,7 @@ void __cdecl MEC_fn_vUpdateSpeed(HIE_tdstSuperObject *hSupObj)
 	MTH_tdstMove* p_stMove;
 	MTH_tdxReal xDotProd, xAngle;
 
-	h_Dynam = MEC_M_GetMSHandleDynam(hSupObj);
+	h_Dynam = M_GetMSHandle(hSupObj,Dynam);
 	if (!h_Dynam) return;
 	p_stDynamic = fn_p_stDynamGetDynamics(h_Dynam);
 	if ( !DNM_M_bDynamicsIsComplexSize(p_stDynamic) || !DNM_M_bDynamicsIsCollisionReport(p_stDynamic) ) return;
@@ -76,31 +74,16 @@ void __cdecl MEC_fn_vUpdateSpeed(HIE_tdstSuperObject *hSupObj)
 	MTH_M_MoveSetAngularPosition ( p_stMove, xAngle, &stAxis );
 }
 
-#ifndef DNM_CAM_C_FixedOrientation
-#define DNM_CAM_C_FixedOrientation      0x0080
-#endif
+#include "MEC/dnmcame.h"
+
+#include "MEC/DNMSurSt.h"
 
 #include "MEC/macdpid.h"
 #include "MEC/ParsData.h"
 #include "MEC/DNMRepor.h"
 #include "MEC/dnmdynam.h"
 
-#define DNM_CAM_C_NoLinearParsing   0x0001
-#define DNM_CAM_C_NoLinearInertia   0x0002
-#define DNM_CAM_C_NoAngularParsing  0x0004
-#define DNM_CAM_C_NoAngularInertia  0x0008
-#define DNM_CAM_C_NoTargetParsing   0x0010
-#define DNM_CAM_C_NoTargetInertia   0x0020
-#ifndef C_WOT_ulWall
-#define C_WOT_ulWall  0x00000004UL
-#endif
-#define DNM_CAM_C_NoObstacle                0x0040
-#define DNM_CAM_C_NoCollisionWhenNotMoving  0x0100
-
-#ifndef MTH_C_PiBy6
-#define MTH_C_PiBy6          ((MTH_tdxReal)(3.141592653589793f / 6.0f))
-#endif
-#define MYH_C_PiMinusPiBy6   ((MTH_tdxReal)(3.141592653589793f - 3.141592653589793f / 6.0f))
+#define	MYH_C_PiMinusPiBy6		   MTH_M_xSub(MTH_C_Pi, MTH_C_PiBy6)
 
 void __cdecl DNM_fn_vDynamicsCameraPositionParsing (
 	MTH_tdxReal _xSpeed, MTH_tdxReal _xIncSpeed, MTH_tdxReal _xDecSpeed, MTH_tdxReal _xLastNorm,
@@ -177,13 +160,6 @@ void __cdecl DNM_fn_vDynamicsCameraPositionParsing (
 	MTH3D_M_vAddVector(_p_stDestPos, _p_stActualPos, _p_stShiftingResult);
 }
 
-#ifndef MTH_M_RotationSetNull
-#define MTH_M_RotationSetNull(_p_stRotation) do {\
-	(_p_stRotation)->m_xAngle = MTH_C_ZERO;\
-	MTH3D_M_vNullVector(&(_p_stRotation)->m_stAxis);\
-} while (0)
-#endif
-
 typedef int DNMCame_MTH_p_stRotationComputeRotationWith2Vectors_knob0, DNMCame_MTH_p_stRotationComputeRotationWith2Vectors_knob1, DNMCame_MTH_p_stRotationComputeRotationWith2Vectors_knob2, DNMCame_MTH_p_stRotationComputeRotationWith2Vectors_knob3, DNMCame_MTH_p_stRotationComputeRotationWith2Vectors_knob4;
 MTH_tdstRotation * __cdecl MTH_p_stRotationComputeRotationWith2Vectors (MTH_tdstRotation *_p_stResult, MTH3D_tdstVector *_p_stSrcUnitVector, MTH3D_tdstVector *_p_stImaUnitVector)
 {
@@ -201,7 +177,7 @@ MTH_tdstRotation * __cdecl MTH_p_stRotationComputeRotationWith2Vectors (MTH_tdst
 		if (MTH_M_bEqualWithEpsilon(MTH3D_M_xGetXofVector(_p_stSrcUnitVector), MTH3D_M_xGetXofVector(_p_stImaUnitVector), xEpsilon) &&
 		    MTH_M_bEqualWithEpsilon(MTH3D_M_xGetYofVector(_p_stSrcUnitVector), MTH3D_M_xGetYofVector(_p_stImaUnitVector), xEpsilon) &&
 		    MTH_M_bEqualWithEpsilon(MTH3D_M_xGetZofVector(_p_stSrcUnitVector), MTH3D_M_xGetZofVector(_p_stImaUnitVector), xEpsilon))
-			MTH_M_RotationSetNull(_p_stResult);
+			{ MTH_M_RotationSetNull(_p_stResult); }
 		else
 			MTH_M_xRotationSetAngle(_p_stResult, MTH_C_Pi);
 	}
@@ -213,7 +189,7 @@ MTH_tdstRotation * __cdecl MTH_p_stRotationComputeRotationWith2Vectors (MTH_tdst
 		if (MTH_M_bLessEqual(xCos, MTH_C_MinusONE))
 			MTH_M_xRotationSetAngle(_p_stResult, MTH_C_Pi);
 		else if (MTH_M_bGreaterEqual(xCos, MTH_C_ONE))
-			MTH_M_RotationSetNull(_p_stResult);
+			{ MTH_M_RotationSetNull(_p_stResult); }
 		else
 			MTH_M_xRotationSetAngle(_p_stResult, MTH_M_xACos(xCos));
 	}
@@ -1105,7 +1081,9 @@ void __cdecl MEC_fn_vUpdateMatrix(DNM_tdstDynamics *p_stDynamic,
 
 void __cdecl MTH_fn_vVectorPlaneProjection (MTH3D_tdstVector *_p_stResult, MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stPlaneNorm, MTH3D_tdstVector *_p_stProjDirection)
 {
-	MTH3D_tdstVector stTmp;
+	MTH3D_tdstVector a_stVector[1];
+	MTH3D_tdstVector *p_stTmp = a_stVector;
+
 	MTH_tdxReal xAlpha;
 	MTH_tdxReal xDotProduct;
 
@@ -1117,10 +1095,14 @@ void __cdecl MTH_fn_vVectorPlaneProjection (MTH3D_tdstVector *_p_stResult, MTH3D
 	if (MTH_M_bDifferentZero(xDotProduct))
 	{
 		xAlpha = MTH_M_xNeg(MTH3D_M_xDotProductVector(_p_stSource, _p_stPlaneNorm));
+
 		xAlpha = MTH_M_xDiv(xAlpha, xDotProduct);
-		MTH3D_M_vMulScalarVector(&stTmp, xAlpha, _p_stProjDirection);
+
+		MTH3D_M_vMulScalarVector(p_stTmp, xAlpha, _p_stProjDirection);
+
 		if (_p_stResult != _p_stSource)
 			MTH3D_M_vCopyVector(_p_stResult, _p_stSource);
-		MTH3D_M_vAddVector(_p_stResult, _p_stResult, &stTmp);
+
+		MTH3D_M_vAddVector(_p_stResult, _p_stResult, p_stTmp);
 	}
 }

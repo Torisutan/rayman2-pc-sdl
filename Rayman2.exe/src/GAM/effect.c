@@ -4,8 +4,8 @@
 #include "MTH/MTH3D.h"
 #include "GAM/effect.h"
 
-typedef void *MS_tdxHandleToMSPrtSrc;
-typedef void *MS_tdxHandleToSectInfo;
+#include "GAM/MSPrtSrc.h"
+#include "GAM/Actions/SectInfo.h"
 
 /* 0x0042DB30 */
 extern void *__cdecl fn_hMSPrtSrcGetFootPath(void *h_MSPrtSrc);
@@ -107,7 +107,7 @@ void __cdecl fn_v_FootPath_ReInit(tdstFootPath *_hFootPath)
                 xLevel = xLevel + 1;
                 _hFootPath->a8_xNextFaces[xI] = 0;
                 _hFootPath->a8_xNumberOfFaces[xI] = 0;
-                ((GEO_tdstElementIndexedTriangles *)(((struct GEO_tdstGeometricObject_ *)_hFootPath->a8_hGeomObj[xI])->d_stListOfElements[0]))->xNbFaces = 0;
+                ((GEO_tdstElementIndexedTriangles *)(_hFootPath->a8_hGeomObj[xI]->d_stListOfElements[0]))->xNbFaces = 0;
             } while (xLevel < _hFootPath->xNumberOfAlphaLevels);
         }
     }

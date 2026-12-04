@@ -3,16 +3,11 @@
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
 
-void fn_v_MatrixByVector(float *p_fDst, const float *p_fMat, const float *p_fVect);
-void fn_v_MatrixByDia(float *p_fDst, const float *p_fMat, const float *p_fVect);
-void fn_v_RotDiaInvRot(float *p_fDst, const float *p_fMat, const float *p_fVect);
-void fn_v_InterpolVect(float *p_fDst, const float *p_fA, const float *p_fB, float fT);
-void fn_v_MultMatrix(float _a3a3_xMtxR[3][3], float _a3a3_xMtx1[3][3], float _a3a3_xMtx2[3][3]);
-void fn_v_InterpolQuatWithOmega(float *_a4_xQuatD, float *_a4_xQuatS1, const unsigned long *_a4_xQuatS2, float _xT, int _swOmega);
-void __cdecl fn_v_ExpandQuat(float *_a4_xQuatD, short *_a4_xQuatS);
-void __cdecl fn_v_QuatToMatrix(float (*_a3a3_xMtx)[3], float *_a4_xQuat);
+#include "GAM/PlayAnim/Interpol/a3x_int.h"
 
-extern short GAM_pc_a_wSinTable[8192];
+void fn_v_RotDiaInvRot(tdxMatrix33 p_fDst, tdxMatrix33 p_fMat, tdxVector3 p_fVect);
+
+extern short GAM_PC_a_wSinTable[8192];
 
 static const unsigned long A3X_xInterpParamScale_bits = 0x39000000u;
 #define A3X_xInterpParamScale (*(const float *)&A3X_xInterpParamScale_bits)
@@ -21,23 +16,23 @@ static const unsigned long xEps_bits = 0x33D6BF95u;   /* 0x0049FAC8 */
 #define A3X_xEps                (*(const float *)&xEps_bits)
 
 #define A3X_xScaleEqualEps      0.01
-#define A3X_FX_SinIdx(x)        (GAM_pc_a_wSinTable[(unsigned long)(x) & 0x1fffUL])
+#define A3X_FX_SinIdx(x)        (GAM_PC_a_wSinTable[(unsigned long)(x) & 0x1fffUL])
 #define A3X_P_VECT(idx)         ((float *)&p_stSpeedVectors[(idx)])
 #define A3X_P_QUAT(idx)         (&p_stAngularSpeedQuats[(idx) * 4])
 
 /* 0x00419BD0 */
 void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_stKey2,
                                       tdstA3dChannel *_p_stChannel, void *_p_stCompletePosition,
-                                      unsigned short _uwInterpolated, float _xT)
+                                      register unsigned short _uwInterpolated, register SEB_xReal _xT)
 {
-    float               a3a3_xMtxOri[3][3], a3a3_xMtxTra[3][3];
-    float               a3_xPosition[3];
+    tdxMatrix33         a3a3_xMtxOri, a3a3_xMtxTra;
+    tdxVector3          a3_xPosition;
 
-    static float        a4_xQuatI[4], a4_xQuatS1[4], a4_xQuatS2[4];
-    static float        a3a3_xMtxOriSca[3][3], a3a3_xMtxSca[3][3];
-    static float        a3_xVecSca[3];
-    float               xSinOmega;
-    float               xCoef1, xCoef2;
+    static tdxQuater4   a4_xQuatI, a4_xQuatS1, a4_xQuatS2;
+    static tdxMatrix33  a3a3_xMtxOriSca, a3a3_xMtxSca;
+    static tdxVector3   a3_xVecSca;
+    SEB_xReal           xSinOmega;
+    SEB_xReal           xCoef1, xCoef2;
     float              *p_Vect1, *p_Vect2;
     short               swOmega, swCosOmega, swTbyOmega;
 
@@ -52,7 +47,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
         if ((_p_stKey1->uwMask & SEB_xMaskIdQuatOri) == 0x0000)
         {
             fn_v_ExpandQuat(a4_xQuatI, A3X_P_QUAT(_p_stKey1->uwNumOfQuatOri));
-            fn_v_QuatToMatrix((float (*)[3])a3a3_xMtxOri, a4_xQuatI);
+            fn_v_QuatToMatrix(a3a3_xMtxOri, a4_xQuatI);
             POS_fn_vSetRotationMatrix(_p_stCompletePosition, (MTH3D_tdstVector *)a3a3_xMtxOri[0],
                                       (MTH3D_tdstVector *)a3a3_xMtxOri[1], (MTH3D_tdstVector *)a3a3_xMtxOri[2]);
         }
@@ -61,8 +56,8 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
     {
         fn_v_ExpandQuat(a4_xQuatS1, A3X_P_QUAT(_p_stKey1->uwNumOfQuatOri));
         fn_v_ExpandQuat(a4_xQuatS2, A3X_P_QUAT(_p_stKey2->uwNumOfQuatOri));
-        fn_v_InterpolQuatWithOmega(a4_xQuatI, a4_xQuatS1, (const unsigned long *)a4_xQuatS2, _xT, _p_stKey1->uwAngQuatOri);
-        fn_v_QuatToMatrix((float (*)[3])a3a3_xMtxOri, a4_xQuatI);
+        fn_v_InterpolQuatWithOmega(a4_xQuatI, a4_xQuatS1, a4_xQuatS2, _xT, _p_stKey1->uwAngQuatOri);
+        fn_v_QuatToMatrix(a3a3_xMtxOri, a4_xQuatI);
         POS_fn_vSetRotationMatrix(_p_stCompletePosition, (MTH3D_tdstVector *)a3a3_xMtxOri[0],
                                   (MTH3D_tdstVector *)a3a3_xMtxOri[1], (MTH3D_tdstVector *)a3a3_xMtxOri[2]);
     }
@@ -92,7 +87,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                 }
                 else
                 {
-                    fn_v_MatrixByDia((float *)a3a3_xMtxTra, (float *)a3a3_xMtxOri, a3_xVecSca);
+                    fn_v_MatrixByDia(a3a3_xMtxTra, a3a3_xMtxOri, a3_xVecSca);
                     POS_fn_vSetTransformMatrix(_p_stCompletePosition, (MTH3D_tdstVector *)a3a3_xMtxTra[0],
                                                (MTH3D_tdstVector *)a3a3_xMtxTra[1], (MTH3D_tdstVector *)a3a3_xMtxTra[2]);
                 }
@@ -100,7 +95,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
             else
             {
                 fn_v_ExpandQuat(a4_xQuatI, A3X_P_QUAT(_p_stKey1->uwNumOfQuatSca));
-                fn_v_QuatToMatrix((float (*)[3])a3a3_xMtxOriSca, a4_xQuatI);
+                fn_v_QuatToMatrix(a3a3_xMtxOriSca, a4_xQuatI);
 
                 if (MTH_M_bEqualWithEpsilon(a3_xVecSca[0], a3_xVecSca[1], A3X_xScaleEqualEps) &&
                     MTH_M_bEqualWithEpsilon(a3_xVecSca[0], a3_xVecSca[2], A3X_xScaleEqualEps))
@@ -111,7 +106,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                 }
                 else
                 {
-                    fn_v_RotDiaInvRot((float *)a3a3_xMtxSca, (float *)a3a3_xMtxOriSca, a3_xVecSca);
+                    fn_v_RotDiaInvRot(a3a3_xMtxSca, a3a3_xMtxOriSca, a3_xVecSca);
 
                     fn_v_MultMatrix( a3a3_xMtxTra, a3a3_xMtxOri, a3a3_xMtxSca );
                     POS_fn_vSetTransformMatrix(_p_stCompletePosition, (MTH3D_tdstVector *)a3a3_xMtxTra[0],
@@ -123,8 +118,8 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
         {
             fn_v_ExpandQuat(a4_xQuatS1, A3X_P_QUAT(_p_stKey1->uwNumOfQuatSca));
             fn_v_ExpandQuat(a4_xQuatS2, A3X_P_QUAT(_p_stKey2->uwNumOfQuatSca));
-            fn_v_InterpolQuatWithOmega(a4_xQuatI, a4_xQuatS1, (const unsigned long *)a4_xQuatS2, _xT, _p_stKey1->uwAngQuatSca);
-            fn_v_QuatToMatrix((float (*)[3])a3a3_xMtxOriSca, a4_xQuatI);
+            fn_v_InterpolQuatWithOmega(a4_xQuatI, a4_xQuatS1, a4_xQuatS2, _xT, _p_stKey1->uwAngQuatSca);
+            fn_v_QuatToMatrix(a3a3_xMtxOriSca, a4_xQuatI);
 
             if (MTH_M_bEqualWithEpsilon(a3_xVecSca[0], a3_xVecSca[1], A3X_xScaleEqualEps) &&
                 MTH_M_bEqualWithEpsilon(a3_xVecSca[0], a3_xVecSca[2], A3X_xScaleEqualEps))
@@ -135,7 +130,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
             }
             else
             {
-                fn_v_RotDiaInvRot((float *)a3a3_xMtxSca, (float *)a3a3_xMtxOriSca, a3_xVecSca);
+                fn_v_RotDiaInvRot(a3a3_xMtxSca, a3a3_xMtxOriSca, a3_xVecSca);
 
                 fn_v_MultMatrix( a3a3_xMtxTra, a3a3_xMtxOri, a3a3_xMtxSca );
                 POS_fn_vSetTransformMatrix(_p_stCompletePosition, (MTH3D_tdstVector *)a3a3_xMtxTra[0],
@@ -160,7 +155,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
         if (_uwInterpolated == 0x0000)
         {
 
-            fn_v_MatrixByVector(a3_xVecSca, (float *)a3a3_xMtxTra,
+            fn_v_MatrixByVector(a3_xVecSca, a3a3_xMtxTra,
                                                  A3X_P_VECT(_p_stChannel->uwNumOfLocalPivotPos));
 
             fn_v_InterpolVect(a3_xPosition, _p_stKey1->a3_xWorldPivotPosition,

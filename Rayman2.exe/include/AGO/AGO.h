@@ -85,7 +85,7 @@ AGO_Part   *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPositi
                             void *pVisualMaterial);
 void        AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection,
                             MTH3D_tdstVector *p_stV1, MTH3D_tdstVector *p_stV2);
-void        AGO_pc_vRemoveMustDieParts(void);
+void        AGO_PC_vRemoveMustDieParts(void);
 void        AGO_vProcessAllParts(GLD_tdstViewportAttributes *p_stVpt);
 void        AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul);
 void        AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt);
@@ -108,7 +108,7 @@ void        CreateType21AGO(MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir, void
 void        CreateType65AGO(MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
 void        CreateType28AGO(MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
 void        CreateType67AGO(MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
-void        AGO_vTransformHandVector(MTH3D_tdstVector *Position, MTH3D_tdstVector *Direction);
+void        AGO_vTransformHandVector(MTH_tdxReal *Position, MTH_tdxReal *Direction);
 void        AGO_vTrianglesInit(void);
 void        AGO_vCreateTriangle(float c1[3], float c2[3], float c3[3], void *VisualMat,
                             float U1, float V1, float U2, float V2, float U3, float V3,

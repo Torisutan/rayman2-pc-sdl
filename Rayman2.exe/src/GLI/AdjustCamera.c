@@ -8,14 +8,6 @@
 #include "GLI/GLI_ratio.h"
 #endif /* RAYMAN2_WIDESCREEN */
 
-struct GLD_tdstDeviceAttributes_
-{
-    unsigned long dwHeight;
-    unsigned long dwWidth;
-    MTH_tdxReal   xInvPixelDimensionX;
-    MTH_tdxReal   xInvPixelDimensionY;
-};
-
 void __cdecl GLI_xAdjustCameraToViewport2(void *_p_stDev, void *_p_stVpt, struct GLI_tdstCamera_ *p_stCam)
 {
     struct GLD_tdstDeviceAttributes_   *p_stDev;

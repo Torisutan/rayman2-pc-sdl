@@ -18,32 +18,10 @@ DNM_tdstMecObstacle *g_a_stObstacle = COL_g_stCollisionCase_storage;
 
 extern MTH_tdxReal g_xZWater;
 
-#ifndef MTH_M_xDoubleToReal
-#define MTH_M_xDoubleToReal(_x)     ((MTH_tdxReal)(_x))
-#endif
-#ifndef C_xDNM_MTH_EPSILON
-#define C_xDNM_MTH_EPSILON MTH_M_xDoubleToReal(1e-3)
-#endif
-#ifndef C_xDNM_VERTICAL_FALL_LIMIT
-#define C_xDNM_VERTICAL_FALL_LIMIT MTH_M_xDoubleToReal(0.07)
-#endif
+#include "MEC/MECDef.h"
+#include "MEC/DNMSurSt.h"
 
-#ifndef MTH_M_xConstFloatToReal
-#define MTH_M_xConstFloatToReal(_x)   ((MTH_tdxReal)(_x))
-#endif
-#ifndef C_xDNM_CLIMB_COS_ANGLE_LIMIT
-#define C_xDNM_CLIMB_COS_ANGLE_LIMIT  (MTH_M_xConstFloatToReal(0.92718f))
-#endif
-
-#define C_WOT_ulGround    0x00000001UL
-#define C_WOT_ulWall      0x00000004UL
-#define C_WOT_ulCeiling   0x00000010UL
-#define C_WOT_ulWater     0x00000040UL
-#define C_WOT_ulMobile    0x00010000UL
-
-#define C_ulDNM_CAN_PUSH_RAYMAN_CUSTOM_BIT   0x04000000UL
-/* 0x00413700 */
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO (void *hSupObj);
+#include "GAM/Actions/StdGame.h"
 
 void __cdecl MEC_fn_vCollideBaseMechanic ( DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *hSupObj, long lObstacle, DNM_tdstMecObstacle *a_stObstacle, MTH_tdxReal xDT )
 {
@@ -451,33 +429,11 @@ void __cdecl MEC_fn_vBaseObstacleManagement ( DNM_tdstDynamics *p_stDynamic, HIE
 		DNM_M_vDynamicsSetStop (p_stDynamic,FALSE);
 }
 
-#ifndef C_xDNM_GI_TYPE_GAME_MATERIAL
-#define C_xDNM_GI_TYPE_GAME_MATERIAL     (1 << 5)
-#endif
-#ifndef C_xDNM_CLIMB_TYPE_GAME_MATERIAL
-#define C_xDNM_CLIMB_TYPE_GAME_MATERIAL  (1 << 6)
-#endif
-#define C_xDNM_CLIMB_DEFAULT_NORMAL_MOVE MTH_M_xConstFloatToReal(0.45f)
-#define C_xDNM_GI_DEFAULT_NORMAL_MOVE    MTH_M_xConstFloatToReal(0.45f)
-
-#define C_xDNM_SPIDER_SLOPE_LIMIT        MTH_M_xTan(1.0471975511965974)
-#define C_xDNM_SPIDER_DEFAULT_NORMAL_MOVE MTH_M_xConstFloatToReal(0.5f)
-#ifndef C_ulDNM_RAYMAN_ZDM_RADIUS
-#define C_ulDNM_RAYMAN_ZDM_RADIUS        MTH_M_xConstFloatToReal(0.9f)   /* 0x0049C79C */
-#endif
-#define C_xDNM_CLIMB_SLOPE_LIMIT         MTH_M_xTan(1.0471975511965974)
-#define C_xDNM_CLIMB_FIRST_NORMAL_MOVE   MTH_M_xConstFloatToReal(0.75f)  /* 0x0049C7B8 */
-
-#define C_xDNM_NUL_MOVE                  MTH_M_xConstFloatToReal(1.0e-10f) /* 0x0049C7C4 */
-#define C_xDNM_ON_GROUND_DEFAULT_NORMAL_MOVE MTH_M_xConstFloatToReal(0.45f) /* 0x0049C7A0 */
-
 #ifndef HIE_fn_bIsSuperObjectValid
 #define HIE_fn_bIsSuperObjectValid(_hSO)  ((_hSO) != (HIE_tdstSuperObject *)0)
 #endif
 
-#ifndef COL_C_xMaxNumberOfCollisions
-#define COL_C_xMaxNumberOfCollisions 75
-#endif
+#include "COL/CollGOCo.h"
 extern long COL_g_lMaxNumberOfCollisions_storage;
 #define COL_g_lMaxNumberOfCollisions (COL_g_lMaxNumberOfCollisions_storage)
 
@@ -1849,5 +1805,5 @@ void __cdecl MEC_fn_vGroundGuess (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT
 	MEC_fn_vComputeSpeed (p_stDynamic,xDT);
 }
 
-#include "DNM/DNMObsta.h"
-#include "DNM/DNMRepor.h"
+#include "MEC/DNMObsta.h"
+#include "MEC/DNMRepor.h"

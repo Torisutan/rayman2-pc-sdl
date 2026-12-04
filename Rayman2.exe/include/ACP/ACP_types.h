@@ -1,10 +1,6 @@
 #pragma once
 
-typedef unsigned char ACP_tdxBool;
-typedef signed short  ACP_tdxIndex;
-
-#define TRUE  1
-#define FALSE 0
+#include "acp_base.h"
 
 typedef ACP_tdxIndex ACP_tdxHandleOfElement;
 

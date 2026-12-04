@@ -9,4 +9,7 @@ struct tdstMicro_
 
 typedef struct tdstMicro_ * MS_tdxHandleToMicro;
 
+#define C_MSMicro_MinVolume   0
+#define C_MSMicro_MaxVolume   127
+
 #endif

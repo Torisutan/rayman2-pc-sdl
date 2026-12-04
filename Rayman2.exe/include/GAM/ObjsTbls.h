@@ -15,6 +15,9 @@ extern "C" {
 #define C_wTdO_Mirror           4
 #define C_wTdO_Event            5
 
+#define  C_wObjectTableHasZdd   0x0001
+#define  C_wObjectTableHasZde   0x0002
+
 typedef struct tdstObjectsTableElement_
 {
     MTH3D_tdstVector *p_stCustomZoom;

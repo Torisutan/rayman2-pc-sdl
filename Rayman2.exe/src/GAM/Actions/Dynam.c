@@ -7,15 +7,18 @@
 #include "MTH/MTH_xNeg.h"
 #include "MTH/MTH3D.h"
 #include "POS/POS_types.h"
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
+#include "GAM/InitEnum.h"
 
 extern unsigned char g_ucGameModuleId;
 
 typedef unsigned char (__cdecl *t_fn_ucIsAnAlwaysObject)(struct tdstEngineObject_ *p_stObject);
 
-extern void *__cdecl fn_h_DynamRealAlloc(void);  /* 0x00412C70 */
-extern void __cdecl fn_v_DynamicAlloc(void *h_Dynam, eDynamicSize eSize,
+MS_tdxHandleToDynam __cdecl fn_h_DynamRealAlloc(void);  /* 0x00412C70 */
+extern void __cdecl fn_v_DynamicAlloc(MS_tdxHandleToDynam h_Dynam, eDynamicSize eSize,
                                       ACP_tdxBool bCollision, ACP_tdxBool bAlways);  /* 0x00412CA0 */
 /* 0x00412DF0 */
 void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam);
@@ -30,8 +33,6 @@ extern unsigned char __cdecl fn_ucIsAnAlwaysObject(void *p_stObject);
 
 #define DNM_fn_p_stDynamGetDynamics    fn_p_stDynamGetDynamics
 
-/* 0x00412DF0 */
-extern void __cdecl GLI_pc_fn_vFree(void **ppUser);
 extern void __cdecl fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam, void *p_stDynam);  /* 0x0042DB20 */
 extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
@@ -40,11 +41,6 @@ extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 #include "TMP/TmpMem.h"
 
 extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);  /* 0x004077E0 */
-
-#define DNM_M_bDynamicsIsAlways_CPA(p)          ((DNM_M_ulEndFlags(p) & DNM_C_Always) ? 1 : 0)
-#define DNM_M_bDynamicsIsCollisionReport_CPA(p) ((DNM_M_ulEndFlags(p) & DNM_C_CollisionReport) ? 1 : 0)
-
-#define DNM_M_p_stDynamicsGetReportWithoutCheckAccess(p) DNM_M_p_stDynamicsGetReport(p)
 
 void __cdecl DNM_fn_vDynamicsCopyClone ( DNM_tdstDynamics *_p_stDst, DNM_tdstDynamics *_p_stSrc );
 
@@ -75,29 +71,6 @@ void __cdecl fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam, void *p_stPar
     h_Dynam->p_stParsingDatas = (DNM_tdstParsingDatas *)p_stParsingDatas;
 }
 
-#define FN_DYN_SIZE_BASE       0x154
-#define FN_DYN_SIZE_ADVANCED   0x1DC
-#define FN_DYN_SIZE_COMPLEX    0x338
-#define FN_DYN_SIZE_REPORT     0x16C
-
-#define FN_DYN_SET_REPORT(p, r) (DNM_M_p_stDynamicsGetReport(p) = (r))
-
-#define FN_DYN_SET_COLLISION_REPORT(p, b) \
-    (DNM_M_ulEndFlags(p) = ((b) ? (DNM_M_ulEndFlags(p) |= DNM_C_CollisionReport) \
-                                : (DNM_M_ulEndFlags(p) &= ~DNM_C_CollisionReport)))
-
-#define FN_DYN_SET_ALWAYS(p, b) \
-    (DNM_M_ulEndFlags(p) = ((b) ? (DNM_M_ulEndFlags(p) |= DNM_C_Always) \
-                                : (DNM_M_ulEndFlags(p) &= ~DNM_C_Always)))
-
-#define FN_DYN_SET_BASE_SIZE(p) \
-    { DNM_M_ulEndFlags(p) &= ~(DNM_C_BaseSize|DNM_C_AdvancedSize|DNM_C_ComplexSize); \
-      DNM_M_ulEndFlags(p) |= DNM_C_BaseSize; }
-#define FN_DYN_SET_ADVANCED_SIZE(p) \
-    { DNM_M_ulEndFlags(p) &= ~(DNM_C_BaseSize|DNM_C_AdvancedSize|DNM_C_ComplexSize); \
-      DNM_M_ulEndFlags(p) |= (DNM_C_AdvancedSize|DNM_C_BaseSize); }
-#define FN_DYN_SET_COMPLEX_SIZE(p) \
-    { DNM_M_ulEndFlags(p) |= (DNM_C_ComplexSize|DNM_C_AdvancedSize|DNM_C_BaseSize); }
 #include "GAM/GAM_types.h"
 void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 extern void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam);
@@ -123,18 +96,17 @@ void __cdecl fn_vDynamAlloc(struct tdstEngineObject_ *p_stObject)
 }
 
 /* 0x00412C70 */
-void *__cdecl fn_h_DynamRealAlloc(void)
+MS_tdxHandleToDynam __cdecl fn_h_DynamRealAlloc(void)
 {
-    void *h_Dynam;
+	MS_tdxHandleToDynam h_Dynam;
 
-    h_Dynam = fnp_vGameMallocInHLM((unsigned int)fn_ulDynamSizeOf());
-    fn_vDynamSetParsingDatas((MS_tdxHandleToDynam)h_Dynam,
-                             fnp_vGameMallocInHLM((unsigned int)sizeof(DNM_tdstParsingDatas)));
-    return h_Dynam;
+	h_Dynam = (MS_tdxHandleToDynam)M_p_GameMallocInHLM(fn_ulDynamSizeOf());
+	fn_vDynamSetParsingDatas(h_Dynam,(struct DNM_stParsingDatas *)M_p_GameMallocInHLM(sizeof(DNM_tdstParsingDatas)));
+	return(h_Dynam);
 }
 
 /* 0x00412CA0 */
-void __cdecl fn_v_DynamicAlloc(void *h_Dynam, eDynamicSize eSize,
+void __cdecl fn_v_DynamicAlloc(MS_tdxHandleToDynam h_Dynam, eDynamicSize eSize,
                                ACP_tdxBool bCollision, ACP_tdxBool bAlways)
 {
     DNM_tdstDynamics *p_stDynamic = NULL;
@@ -144,16 +116,16 @@ void __cdecl fn_v_DynamicAlloc(void *h_Dynam, eDynamicSize eSize,
         switch (eSize)
         {
         case eDynamicSizeBase :
-            p_stDynamic = (DNM_tdstDynamics *)TMP_M_p_Malloc(FN_DYN_SIZE_BASE);
-            FN_DYN_SET_BASE_SIZE(p_stDynamic);
+            p_stDynamic = (DNM_tdstDynamics *)TMP_M_p_Malloc(sizeof(DNM_tdstBaseDynamics));
+            DNM_M_vDynamicsSetBaseSize (p_stDynamic);
             break;
         case eDynamicSizeAdvanced :
-            p_stDynamic = (DNM_tdstDynamics *)TMP_M_p_Malloc(FN_DYN_SIZE_ADVANCED);
-            FN_DYN_SET_ADVANCED_SIZE(p_stDynamic);
+            p_stDynamic = (DNM_tdstDynamics *)TMP_M_p_Malloc(sizeof(DNM_tdstAdvancedDynamics));
+            DNM_M_vDynamicsSetAdvancedSize (p_stDynamic);
             break;
         case eDynamicSizeComplex :
-            p_stDynamic = (DNM_tdstDynamics *)TMP_M_p_Malloc(FN_DYN_SIZE_COMPLEX);
-            FN_DYN_SET_COMPLEX_SIZE(p_stDynamic);
+            p_stDynamic = (DNM_tdstDynamics *)TMP_M_p_Malloc(sizeof(DNM_tdstComplexDynamics));
+            DNM_M_vDynamicsSetComplexSize (p_stDynamic);
             break;
         }
     }
@@ -162,36 +134,34 @@ void __cdecl fn_v_DynamicAlloc(void *h_Dynam, eDynamicSize eSize,
         switch (eSize)
         {
         case eDynamicSizeBase :
-            p_stDynamic = (DNM_tdstDynamics *)fnp_vGameMallocInHLM(FN_DYN_SIZE_BASE);
-            FN_DYN_SET_BASE_SIZE(p_stDynamic);
+            p_stDynamic = (DNM_tdstDynamics *)M_p_GameMallocInHLM(sizeof(DNM_tdstBaseDynamics));
+            DNM_M_vDynamicsSetBaseSize (p_stDynamic);
             break;
         case eDynamicSizeAdvanced :
-            p_stDynamic = (DNM_tdstDynamics *)fnp_vGameMallocInHLM(FN_DYN_SIZE_ADVANCED);
-            FN_DYN_SET_ADVANCED_SIZE(p_stDynamic);
+            p_stDynamic = (DNM_tdstDynamics *)M_p_GameMallocInHLM(sizeof(DNM_tdstAdvancedDynamics));
+            DNM_M_vDynamicsSetAdvancedSize (p_stDynamic);
             break;
         case eDynamicSizeComplex :
-            p_stDynamic = (DNM_tdstDynamics *)fnp_vGameMallocInHLM(FN_DYN_SIZE_COMPLEX);
-            FN_DYN_SET_COMPLEX_SIZE(p_stDynamic);
+            p_stDynamic = (DNM_tdstDynamics *)M_p_GameMallocInHLM(sizeof(DNM_tdstComplexDynamics));
+            DNM_M_vDynamicsSetComplexSize (p_stDynamic);
             break;
         }
     }
 
-    fn_vDynamSetDynamics((MS_tdxHandleToDynam)h_Dynam, p_stDynamic);
-    FN_DYN_SET_ALWAYS(p_stDynamic, bAlways);
+    fn_vDynamSetDynamics ( h_Dynam, p_stDynamic );
+    DNM_M_vDynamicsSetAlways ( p_stDynamic, bAlways );
 
     if (bCollision)
     {
         if (bAlways)
-            FN_DYN_SET_REPORT(p_stDynamic,
-                              (DNM_tdstReport *)TMP_M_p_Malloc(FN_DYN_SIZE_REPORT));
+            DNM_M_DynamicsSetReport ( p_stDynamic, (DNM_tdstReport*)TMP_M_p_Malloc(sizeof(DNM_tdstReport)) );
         else
-            FN_DYN_SET_REPORT(p_stDynamic,
-                              (DNM_tdstReport *)fnp_vGameMallocInHLM(FN_DYN_SIZE_REPORT));
+            DNM_M_DynamicsSetReport ( p_stDynamic, (DNM_tdstReport*)M_p_GameMallocInHLM(sizeof(DNM_tdstReport)) );
     }
     else
-        FN_DYN_SET_REPORT(p_stDynamic, NULL);
+        DNM_M_DynamicsSetReport ( p_stDynamic, NULL );
 
-    FN_DYN_SET_COLLISION_REPORT(p_stDynamic, bCollision);
+    DNM_M_vDynamicsSetCollisionReport ( p_stDynamic, bCollision );
 }
 
 void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam)
@@ -201,15 +171,15 @@ void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam)
     if( (p_stDynamic = fn_p_stDynamGetDynamics(h_Dynam)) == NULL )
         return;
 
-    if (DNM_M_bDynamicsIsAlways_CPA(p_stDynamic))
+    if (DNM_M_bDynamicsIsAlways(p_stDynamic))
     {
-        if (DNM_M_bDynamicsIsCollisionReport_CPA(p_stDynamic))
-            GLI_pc_fn_vFree(&DNM_M_p_stDynamicsGetReportWithoutCheckAccess(p_stDynamic));
-        GLI_pc_fn_vFree(&p_stDynamic);
+        if (DNM_M_bDynamicsIsCollisionReport(p_stDynamic))
+            TMP_M_Free (DNM_M_p_stDynamicsGetReportWithoutCheckAccess(p_stDynamic));
+        TMP_M_Free (p_stDynamic);
     }
     else
     {
-        if (DNM_M_bDynamicsIsCollisionReport_CPA(p_stDynamic))
+        if (DNM_M_bDynamicsIsCollisionReport(p_stDynamic))
             M_GameFreeInHLM (DNM_M_p_stDynamicsGetReportWithoutCheckAccess(p_stDynamic));
         M_GameFreeInHLM (p_stDynamic);
     }
@@ -239,24 +209,27 @@ void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType
     }
 }
 
-void __cdecl fn_vDynamDesinit(void *p_pOwner, long lMode)
+void __cdecl fn_vDynamDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
-    void *pHolder;
-    DNM_tdstDynamics *p_stDynamics;
-
-    if (p_pOwner == (void *)0)
+    if (p_stObject==NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (((struct tdstEngineObject_ *)p_pOwner)->h_Dynam == (void *)0)
+    if (p_stObject->h_Dynam==NULL)
         M_GameFatalError(E_uwGameMiniStructNull);
 
-    switch (lMode)
+    switch(eObjectInit)
     {
-    case 1:
-        pHolder = ((struct tdstEngineObject_ *)p_pOwner)->h_Dynam;
-        p_stDynamics = ((MS_tdxHandleToDynam)pHolder)->p_stDynamics;
-        if ((DNM_M_ulEndFlags(p_stDynamics) & DNM_C_Always) != 0)
-            fn_v_DynamicFree(pHolder);
+    case OTI_ReinitTheMap:
+        break;
+    case OTI_MapLoaded:
+
+        if (DNM_M_bDynamicsIsAlways(p_stObject->h_Dynam->p_stDynamics))
+            fn_v_DynamicFree( p_stObject->h_Dynam );
+        break;
+    case OTI_AlwaysCreated:
+    case OTI_PlayerDead:
+        break;
+    default:
         break;
     }
 }
@@ -328,7 +301,7 @@ void __cdecl fn_vDynamSetUsedMechanics(MS_tdxHandleToDynam h_Dynam, DNM_tdeMecha
 
 DNM_tdstDynamics * __cdecl fn_p_stDynamGetDynamicsSO(HIE_tdstSuperObject *hSupObj)
 {
-    void *h_Object;
+    struct tdstEngineObject_ *h_Object;
     MS_tdxHandleToDynam h_Dynam;
     DNM_tdstDynamics *p_stDynamics = NULL;
 
@@ -336,7 +309,7 @@ DNM_tdstDynamics * __cdecl fn_p_stDynamGetDynamicsSO(HIE_tdstSuperObject *hSupOb
     if (h_Object)
     {
 
-        h_Dynam = ((struct tdstEngineObject_ *)h_Object)->h_Dynam;
+        h_Dynam = h_Object->h_Dynam;
         if (h_Dynam)
             p_stDynamics = (DNM_tdstDynamics *)DNM_fn_p_stDynamGetDynamics(h_Dynam);
     }

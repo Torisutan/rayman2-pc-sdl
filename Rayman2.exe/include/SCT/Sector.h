@@ -20,13 +20,13 @@ struct SECT_tdstListOfSOCharacters_
 
 struct SECT_tdstListOfStaticLights_
 {
-    void *hStaticLights;
+    struct GLI_tdstLight_ *hStaticLights;
     LST2_M_StaticElementDeclaration(SECT_tdxHandleOfElementLstStaticLights)
 };
 
 struct SECT_tdstListOfDNMLights_
 {
-    void *hDNMLights;
+    struct GLI_tdstLight_ *hDNMLights;
     LST2_M_DynamicElementDeclaration(SECT_tdxHandleOfElementLstDNMLights)
 };
 
@@ -106,23 +106,25 @@ typedef struct SECT_tdstSector_
 	unsigned char FogIntensity;
 } SECT_tdstSector;
 
-#define SECT_GetSectorInCollisionList(hCollisionList) ((hCollisionList)->hPointerOfSectorSO)
+#define C_SectorMinPriority 0
 
-#define SECT_fn_hGetFirstCollisionNodeInCollisionList(_hSector) \
-    (LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInCollisionInteraction))
-#define SECT_fn_hGetNextCollisionNodeInCollisionList(_hCollNode) (LST2_M_StaticGetNextElement( _hCollNode))
+#ifndef CODEWARRIOR
+static
+#endif
+__inline HIE_tdxHandleToSuperObject SECT_GetSectorInCollisionList(SECT_tdxHandleOfElementLstCollisionInteraction hCollisionList)
+    { return(hCollisionList->hPointerOfSectorSO); }
 
-#define SECT_fn_iGetNumberOfNodesInCollisionList(hSector) \
-    (LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInCollisionInteraction))
+#ifndef CODEWARRIOR
+static
+#endif
+__inline SECT_tdxHandleOfElementLstCollisionInteraction SECT_fn_hGetFirstCollisionNodeInCollisionList(HIE_tdxHandleToSuperObject _hSector)
+    { return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInCollisionInteraction)); }
 
-#define SECT_M_ForEachCollisionNodeInCollisionInteractionList(_hSector,_hCollList,_i) \
-for														\
-(														\
-	_i=SECT_fn_iGetNumberOfNodesInCollisionList(_hSector), \
-	(_hCollList)=SECT_fn_hGetFirstCollisionNodeInCollisionList(_hSector);		\
-	_i>0; 									\
-	_i--,(_hCollList)=SECT_fn_hGetNextCollisionNodeInCollisionList(_hCollList)			\
-)
+#ifndef CODEWARRIOR
+static
+#endif
+__inline SECT_tdxHandleOfElementLstCollisionInteraction SECT_fn_hGetNextCollisionNodeInCollisionList(SECT_tdxHandleOfElementLstCollisionInteraction _hCollNode)
+    { return(LST2_M_StaticGetNextElement( _hCollNode)); }
 
 void __cdecl SECT_fn_vAddHeadCharListNode(HIE_tdstSuperObject *, SECT_tdxHandleOfElementLstCharacter);        /* 0x44c170 */
 void __cdecl SECT_fn_vAddTailCharListNode(HIE_tdstSuperObject *, SECT_tdxHandleOfElementLstCharacter);        /* 0x44c0d0 */
@@ -136,7 +138,7 @@ float __cdecl fn_xGetSectorZFar(void *_hSprObjSector);             /* 0x0044C2E0
 /* 0x0044B410 */
 struct POS_tdstCompletePosition_;
 struct MTH3D_tdstVector_;
-void __cdecl SCT_pc_fn_vComputeMirrorMatrix(struct POS_tdstCompletePosition_ *_p_stSourceMatrix,
+void __cdecl SCT_PC_fn_vComputeMirrorMatrix(struct POS_tdstCompletePosition_ *_p_stSourceMatrix,
                                             struct POS_tdstCompletePosition_ *_p_stMirrorMatrix,
                                             struct MTH3D_tdstVector_         *_p_stReflectedPoint,
                                             struct MTH3D_tdstVector_         *_p_stPlaneNormal,

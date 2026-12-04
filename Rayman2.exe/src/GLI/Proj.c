@@ -83,7 +83,7 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 		stTemp.xZ = MTH_C_ZERO;
 	}
 
-	GLI_xGetCameraMatrix ( p_stCam , (long *)&stMatrix );
+	GLI_xGetCameraMatrix ( p_stCam , &stMatrix );
 	POS_fn_vInvertMatrix ( &stInvMatrix , &stMatrix );
 	POS_fn_vMulMatrixVertex ( p_stPos3D , &stInvMatrix , &stTemp );
 }

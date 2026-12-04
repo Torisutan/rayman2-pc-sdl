@@ -6,303 +6,397 @@
 #include "MTH/MTH_types.h"
 #include "MTH/MTH_flt.h"
 
-typedef struct MTH2D_tdstVector_ {
+typedef struct MTH2D_tdstVector_
+{
     MTH_tdxReal xX;
     MTH_tdxReal xY;
 } MTH2D_tdstVector;
 
-typedef struct MTH2D_tdstMatrix_ {
+typedef struct MTH2D_tdstMatrix_
+{
     MTH2D_tdstVector stCol_0;
     MTH2D_tdstVector stCol_1;
 } MTH2D_tdstMatrix;
 
-static inline MTH_tdxReal MTH2D_M_xGetXofVector(const MTH2D_tdstVector *VectA) { return VectA->xX; }
-static inline MTH_tdxReal MTH2D_M_xGetYofVector(const MTH2D_tdstVector *VectA) { return VectA->xY; }
-static inline void MTH2D_M_vSetXofVector(MTH2D_tdstVector *VectDest, MTH_tdxReal Vx) { VectDest->xX = Vx; }
-static inline void MTH2D_M_vSetYofVector(MTH2D_tdstVector *VectDest, MTH_tdxReal Vy) { VectDest->xY = Vy; }
+#define MTH2D_M_vAddVector( VectDest, VectA, VectB)                             \
+       {        (VectDest)->xX = MTH_M_xAdd((VectA)->xX, (VectB)->xX);          \
+                (VectDest)->xY = MTH_M_xAdd((VectA)->xY, (VectB)->xY); }
 
-static inline void MTH2D_M_vNullVector(MTH2D_tdstVector *VectDest) { VectDest->xX = 0.0f; VectDest->xY = 0.0f; }
-static inline void MTH2D_M_vFillVector(MTH2D_tdstVector *VectDest, MTH_tdxReal a) { VectDest->xX = a; VectDest->xY = a; }
-static inline void MTH2D_M_vCopyVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA) { *VectDest = *VectA; }
+#define MTH2D_M_vSubVector( VectDest, VectA, VectB)                             \
+        {       (VectDest)->xX = MTH_M_xSub((VectA)->xX, (VectB)->xX);          \
+                (VectDest)->xY = MTH_M_xSub((VectA)->xY, (VectB)->xY); }
 
-static inline void MTH2D_M_vAddVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ VectDest->xX=VectA->xX+VectB->xX; VectDest->xY=VectA->xY+VectB->xY; }
+#define MTH2D_M_vNegVector( VectDest, VectA)                                    \
+        {       (VectDest)->xX = MTH_M_xNeg( (VectA)->xX );                     \
+                (VectDest)->xY = MTH_M_xNeg( (VectA)->xY ); }
 
-static inline void MTH2D_M_vSubVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ VectDest->xX=VectA->xX-VectB->xX; VectDest->xY=VectA->xY-VectB->xY; }
+#define MTH2D_M_bEqualVector( VectA, VectB)                                             \
+                (                                                                       \
+                     (MTH_M_bEqual((VectA)->xX, (VectB)->xX)) &&                        \
+                     (MTH_M_bEqual((VectA)->xY, (VectB)->xY))                           \
+                )
 
-static inline void MTH2D_M_vNegVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA)
-{ VectDest->xX=-(VectA->xX); VectDest->xY=-(VectA->xY); }
+#define MTH2D_M_vAddScalarVector( VectDest, a, VectA)   \
+  {                                                     \
+    (VectDest)->xX = MTH_M_xAdd((VectA)->xX, (a));      \
+    (VectDest)->xY = MTH_M_xAdd((VectA)->xY, (a));      \
+  }
 
-static inline void MTH2D_M_vMulScalarVector(MTH2D_tdstVector *VectDest, MTH_tdxReal a, const MTH2D_tdstVector *VectA)
-{ VectDest->xX=a*VectA->xX; VectDest->xY=a*VectA->xY; }
+#define MTH2D_M_vSubScalarVector( VectDest, a, VectA)   \
+  {                                                     \
+    (VectDest)->xX = MTH_M_xSub((VectA)->xX, (a));      \
+    (VectDest)->xY = MTH_M_xSub((VectA)->xY, (a));      \
+  }
 
-static inline void MTH2D_M_vDivScalarVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, MTH_tdxReal a)
-{ VectDest->xX=VectA->xX/a; VectDest->xY=VectA->xY/a; }
+#define MTH2D_M_vMulScalarVector( VectDest, a, VectA)                   \
+        {       (VectDest)->xX = MTH_M_xMul((a), (VectA)->xX);          \
+                (VectDest)->xY = MTH_M_xMul((a), (VectA)->xY); }
 
-static inline void MTH2D_M_vAddScalarVector(MTH2D_tdstVector *VectDest, MTH_tdxReal a, const MTH2D_tdstVector *VectA)
-{ VectDest->xX=VectA->xX+a; VectDest->xY=VectA->xY+a; }
+#define MTH2D_M_vDivScalarVector( VectDest, VectA, a)                   \
+        {       (VectDest)->xX = MTH_M_xDiv((VectA)->xX, (a));          \
+                (VectDest)->xY = MTH_M_xDiv((VectA)->xY, (a)); }
 
-static inline void MTH2D_M_vSubScalarVector(MTH2D_tdstVector *VectDest, MTH_tdxReal a, const MTH2D_tdstVector *VectA)
-{ VectDest->xX=VectA->xX-a; VectDest->xY=VectA->xY-a; }
+#define MTH2D_M_xDotProductVector( VectA, VectB)                                \
+                MTH_M_xAdd(                                                     \
+                MTH_M_xMul((VectA)->xX, (VectB)->xX),                           \
+            MTH_M_xMul((VectA)->xY, (VectB)->xY)                                \
+                        )
 
-static inline void MTH2D_M_vScaleVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ VectDest->xX=VectA->xX*VectB->xX; VectDest->xY=VectA->xY*VectB->xY; }
+#define MTH2D_M_xSqrVector( VectA)                                                              \
+                MTH_M_xAdd(                                                                     \
+                MTH_M_xSqr((VectA)->xX),                                                        \
+            MTH_M_xSqr((VectA)->xY)                                                             \
+                        )
 
-static inline void MTH2D_M_vMulAddVector(MTH2D_tdstVector *VectDest, MTH_tdxReal x, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ VectDest->xX=x*VectA->xX+VectB->xX; VectDest->xY=x*VectA->xY+VectB->xY; }
+#define MTH2D_M_xNormVector( VectA )                                                    \
+                        MTH_M_xSqrt( MTH2D_M_xSqrVector( VectA ) )
 
-static inline MTH_tdxReal MTH2D_M_xDotProductVector(const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ return VectA->xX*VectB->xX + VectA->xY*VectB->xY; }
+#define MTH2D_M_xInvNormVector( VectA )                                                 \
+                        MTH_M_xInvSqrt( MTH2D_M_xSqrVector( VectA ) )
 
-static inline MTH_tdxReal MTH2D_M_xSqrVector(const MTH2D_tdstVector *VectA)
-{ return VectA->xX*VectA->xX + VectA->xY*VectA->xY; }
+#define MTH2D_M_xVectorGapSqr(VectA, VectB)                                     \
+                        (MTH_M_xSqrAddSqr(                                      \
+             MTH_M_xSub( (VectA)->xX, (VectB)->xX),                             \
+             MTH_M_xSub( (VectA)->xY, (VectB)->xY) ) )
 
-static inline MTH_tdxReal MTH2D_M_xNormVector(const MTH2D_tdstVector *VectA)
-{ return MTH_M_xSqrt(MTH2D_M_xSqrVector(VectA)); }
+#define MTH2D_M_xVectorGap(VectA, VectB)                                                \
+                        (MTH_M_xSqrt( MTH2D_M_xVectorGapSqr(VectA, VectB) ))
 
-static inline MTH_tdxReal MTH2D_M_xInvNormVector(const MTH2D_tdstVector *VectA)
-{ return MTH_M_xInvSqrt(MTH2D_M_xSqrVector(VectA)); }
+#define MTH2D_M_vFillVector( VectDest, a)                                               \
+        {               (VectDest)->xX = (a);                                           \
+                        (VectDest)->xY = (a); }
 
-static inline MTH_tdxReal MTH2D_M_xVectorGapSqr(const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ MTH_tdxReal dx=VectA->xX-VectB->xX, dy=VectA->xY-VectB->xY; return dx*dx+dy*dy; }
+#define MTH2D_M_vNormalizeVector(VectDest, VectA)                               \
+                {                                                               \
+         MTH_tdxReal inv_norm;                                                  \
+         inv_norm= MTH2D_M_xInvNormVector( VectA);                              \
+         MTH2D_M_vMulScalarVector(VectDest, inv_norm, VectA );                  \
+         }
 
-static inline MTH_tdxReal MTH2D_M_xVectorGap(const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ return MTH_M_xSqrt(MTH2D_M_xVectorGapSqr(VectA, VectB)); }
+#define MTH2D_M_vGetVectorElements( Vx, Vy, VectA)                              \
+        {       *Vx = (VectA)->xX;                                              \
+                *Vy = (VectA)->xY; }
 
-static inline void MTH2D_M_vNormalizeVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA)
-{
-    MTH_tdxReal inv_norm = MTH_M_xInvSqrt(MTH2D_M_xSqrVector(VectA));
-    VectDest->xX = inv_norm * VectA->xX;
-    VectDest->xY = inv_norm * VectA->xY;
-}
+#define MTH2D_M_vSetVectorElements( VectDest, Vx, Vy)                   \
+        {               (VectDest)->xX = (Vx);                          \
+                        (VectDest)->xY = (Vy); }
 
-static inline void MTH2D_M_vMiddleVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ VectDest->xX=(VectA->xX+VectB->xX)*0.5f; VectDest->xY=(VectA->xY+VectB->xY)*0.5f; }
+#define MTH2D_M_xGetXofVector( VectA )                                                  \
+                        (VectA)->xX
 
-static inline void MTH2D_M_vLinearInterpolVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB, MTH_tdxReal t)
-{ VectDest->xX=VectA->xX+t*(VectB->xX-VectA->xX); VectDest->xY=VectA->xY+t*(VectB->xY-VectA->xY); }
+#define MTH2D_M_vSetXofVector( VectDest, Vx)                                    \
+                {       (VectDest)->xX = (Vx); }
 
-static inline void MTH2D_M_vMaxVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ VectDest->xX=VectA->xX>VectB->xX?VectA->xX:VectB->xX; VectDest->xY=VectA->xY>VectB->xY?VectA->xY:VectB->xY; }
+#define MTH2D_M_xGetYofVector( VectA )                                                  \
+                        (VectA)->xY
 
-static inline void MTH2D_M_vMinVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ VectDest->xX=VectA->xX<VectB->xX?VectA->xX:VectB->xX; VectDest->xY=VectA->xY<VectB->xY?VectA->xY:VectB->xY; }
+#define MTH2D_M_vSetYofVector( VectDest, Vy)                                    \
+                {       (VectDest)->xY = (Vy); }
 
-static inline int MTH2D_M_bEqualVector(const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{ return VectA->xX==VectB->xX && VectA->xY==VectB->xY; }
+#define MTH2D_M_vCopyVector( VectDest, VectA)                                   \
+                { memcpy(VectDest, VectA, sizeof(MTH2D_tdstVector)); }
 
-static inline int MTH2D_M_bIsNullVector(const MTH2D_tdstVector *VectA)
-{ return VectA->xX==0.0f && VectA->xY==0.0f; }
+#define MTH2D_M_vNullVector( VectDest)                                                  \
+                {       (VectDest)->xX = MTH_C_ZERO;                                    \
+                        (VectDest)->xY = MTH_C_ZERO; }
 
-static inline void MTH2D_M_vSetBaseIVector(MTH2D_tdstVector *VectDest) { VectDest->xX=1.0f; VectDest->xY=0.0f; }
-static inline void MTH2D_M_vSetBaseJVector(MTH2D_tdstVector *VectDest) { VectDest->xX=0.0f; VectDest->xY=1.0f; }
+#define MTH2D_M_vScaleVector( VectDest, VectA, VectB )                          \
+                {       (VectDest)->xX = MTH_M_xMul( (VectA)->xX, (VectB)->xX); \
+                        (VectDest)->xY = MTH_M_xMul( (VectA)->xY, (VectB)->xY); }
 
-static inline void MTH2D_M_vGetVectorElements(MTH_tdxReal *Vx, MTH_tdxReal *Vy, const MTH2D_tdstVector *VectA)
-{ *Vx=VectA->xX; *Vy=VectA->xY; }
+#define MTH2D_M_vMiddleVector( VectDest, VectA, VectB )                         \
+                {       MTH2D_M_vAddVector( VectDest, VectA, VectB );           \
+                        MTH2D_M_vMulScalarVector( VectDest, MTH_C_Inv2 , VectDest); }
 
-static inline void MTH2D_M_vSetVectorElements(MTH2D_tdstVector *VectDest, MTH_tdxReal Vx, MTH_tdxReal Vy)
-{ VectDest->xX=Vx; VectDest->xY=Vy; }
+#define MTH2D_M_vLinearInterpolVector( VectDest, VectA, VectB, t)       \
+                {       (VectDest)->xX= MTH_M_xLinearInterpol( (VectA)->xX, (VectB)->xX, (t) ); \
+                        (VectDest)->xY= MTH_M_xLinearInterpol( (VectA)->xY, (VectB)->xY, (t) ); }
 
-static inline void MTH2D_M_vPrintfVector(const char *Name, const MTH2D_tdstVector *VectA)
-{ printf("%s = \n |%e", Name, VectA->xX); printf("\n |%e\n", VectA->xY); }
+#define MTH2D_M_vMaxVector( VectDest, VectA, VectB)     \
+                {       (VectDest)->xX= MTH_M_xMax( (VectA)->xX, (VectB)->xX ); \
+                        (VectDest)->xY= MTH_M_xMax( (VectA)->xY, (VectB)->xY ); }
 
-static inline void MTH2D_M_vCopyMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA) { *MatDest = *MatA; }
+#define MTH2D_M_vMinVector( VectDest, VectA, VectB)     \
+                {       (VectDest)->xX= MTH_M_xMin( (VectA)->xX, (VectB)->xX ); \
+                        (VectDest)->xY= MTH_M_xMin( (VectA)->xY, (VectB)->xY ); }
 
-static inline void MTH2D_M_vFillMatrix(MTH2D_tdstMatrix *MatDest, MTH_tdxReal a)
-{ MatDest->stCol_0.xX=a; MatDest->stCol_0.xY=a; MatDest->stCol_1.xX=a; MatDest->stCol_1.xY=a; }
+#define MTH2D_M_bIsNullVector( VectA )  \
+                ( MTH_M_bEqualZero((VectA)->xX) && MTH_M_bEqualZero((VectA)->xY) )
 
-static inline void MTH2D_M_vAddMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA, const MTH2D_tdstMatrix *MatB)
-{
-    MTH2D_M_vAddVector(&MatDest->stCol_0, &MatA->stCol_0, &MatB->stCol_0);
-    MTH2D_M_vAddVector(&MatDest->stCol_1, &MatA->stCol_1, &MatB->stCol_1);
-}
+#define MTH2D_M_vMulAddVector( VectDest, x,  VectA, VectB)                                      \
+        {       (VectDest)->xX = MTH_M_xAdd(MTH_M_xMul((x),(VectA)->xX) , (VectB)->xX);         \
+                (VectDest)->xY = MTH_M_xAdd(MTH_M_xMul((x),(VectA)->xY), (VectB)->xY); }
 
-static inline void MTH2D_M_vSubMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA, const MTH2D_tdstMatrix *MatB)
-{
-    MTH2D_M_vSubVector(&MatDest->stCol_0, &MatA->stCol_0, &MatB->stCol_0);
-    MTH2D_M_vSubVector(&MatDest->stCol_1, &MatA->stCol_1, &MatB->stCol_1);
-}
+#define MTH2D_M_vMullAddVector  MTH2D_M_vMulAddVector
 
-static inline void MTH2D_M_vNegMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA)
-{
-    MTH2D_M_vNegVector(&MatDest->stCol_0, &MatA->stCol_0);
-    MTH2D_M_vNegVector(&MatDest->stCol_1, &MatA->stCol_1);
-}
+#define MTH2D_M_vSetBaseIVector( VectDest )     \
+ {      (VectDest)->xX = MTH_C_ONE;             \
+        (VectDest)->xY = MTH_C_ZERO;            \
+ }
 
-static inline void MTH2D_M_vMulScalarMatrix(MTH2D_tdstMatrix *MatDest, MTH_tdxReal a, const MTH2D_tdstMatrix *MatA)
-{
-    MTH2D_M_vMulScalarVector(&MatDest->stCol_0, a, &MatA->stCol_0);
-    MTH2D_M_vMulScalarVector(&MatDest->stCol_1, a, &MatA->stCol_1);
-}
+#define MTH2D_M_vSetBaseJVector( VectDest )     \
+ {      (VectDest)->xX = MTH_C_ZERO;            \
+        (VectDest)->xY = MTH_C_ONE;             \
+ }
 
-static inline void MTH2D_M_vDivScalarMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA, MTH_tdxReal a)
-{
-    MTH2D_M_vDivScalarVector(&MatDest->stCol_0, &MatA->stCol_0, a);
-    MTH2D_M_vDivScalarVector(&MatDest->stCol_1, &MatA->stCol_1, a);
-}
+#define MTH2D_M_vCopyMatrix( MatDest, MatA)                                                     \
+                 {      memcpy(MatDest, MatA, sizeof(MTH2D_tdstMatrix)); }
 
-static inline void MTH2D_M_vMulMatrixMatrixWithoutBuffer(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA, const MTH2D_tdstMatrix *MatB)
-{
-    MatDest->stCol_0.xX = MatA->stCol_0.xX*MatB->stCol_0.xX + MatA->stCol_1.xX*MatB->stCol_0.xY;
-    MatDest->stCol_0.xY = MatA->stCol_0.xY*MatB->stCol_0.xX + MatA->stCol_1.xY*MatB->stCol_0.xY;
-    MatDest->stCol_1.xX = MatA->stCol_0.xX*MatB->stCol_1.xX + MatA->stCol_1.xX*MatB->stCol_1.xY;
-    MatDest->stCol_1.xY = MatA->stCol_0.xY*MatB->stCol_1.xX + MatA->stCol_1.xY*MatB->stCol_1.xY;
-}
+#define MTH2D_M_vAddMatrix( MatDest, MatA, MatB)                                \
+        {          MTH2D_M_vAddVector( &((MatDest)->stCol_0),                   \
+                                &((MatA)->stCol_0), &((MatB)->stCol_0));        \
+                   MTH2D_M_vAddVector( &((MatDest)->stCol_1),                   \
+                               &((MatA)->stCol_1), &((MatB)->stCol_1)); }
 
-static inline void MTH2D_M_vMulMatrixMatrix(MTH2D_tdstMatrix *Mat_Dest, const MTH2D_tdstMatrix *Mat_A, const MTH2D_tdstMatrix *Mat_B)
-{
-    if (Mat_Dest == Mat_A || Mat_Dest == Mat_B) {
-        MTH2D_tdstMatrix Mtemp;
-        MTH2D_M_vMulMatrixMatrixWithoutBuffer(&Mtemp, Mat_A, Mat_B);
-        MTH2D_M_vCopyMatrix(Mat_Dest, &Mtemp);
-    } else {
-        MTH2D_M_vMulMatrixMatrixWithoutBuffer(Mat_Dest, Mat_A, Mat_B);
-    }
-}
+#define MTH2D_M_vSubMatrix( MatDest, MatA, MatB)                                \
+        {          MTH2D_M_vSubVector( &((MatDest)->stCol_0),                   \
+                                &((MatA)->stCol_0), &((MatB)->stCol_0));        \
+                   MTH2D_M_vSubVector( &((MatDest)->stCol_1),                   \
+                               &((MatA)->stCol_1), &((MatB)->stCol_1)); }
 
-static inline void MTH2D_M_vSqrMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA)
-{ MTH2D_M_vMulMatrixMatrix(MatDest, MatA, MatA); }
+#define MTH2D_M_vNegMatrix( MatDest, MatA)                                      \
+        {          MTH2D_M_vNegVector( &((MatDest)->stCol_0),                   \
+                                &((MatA)->stCol_0));                            \
+                   MTH2D_M_vNegVector( &((MatDest)->stCol_1),                   \
+                               &((MatA)->stCol_1)); }
 
-static inline void MTH2D_M_vTranspMatrixWithoutBuffer(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA)
-{
-    MatDest->stCol_0.xX = MatA->stCol_0.xX;
-    MatDest->stCol_0.xY = MatA->stCol_1.xX;
-    MatDest->stCol_1.xX = MatA->stCol_0.xY;
-    MatDest->stCol_1.xY = MatA->stCol_1.xY;
-}
+#define MTH2D_M_vMulMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)      \
+        {               (MatDest)->stCol_0.xX =  MTH_M_xMulAddMul(              \
+                (MatA)->stCol_0.xX, (MatB)->stCol_0.xX,                         \
+                (MatA)->stCol_1.xX, (MatB)->stCol_0.xY );                       \
+            (MatDest)->stCol_0.xY =  MTH_M_xMulAddMul(                          \
+                (MatA)->stCol_0.xY, (MatB)->stCol_0.xX,                         \
+                (MatA)->stCol_1.xY, (MatB)->stCol_0.xY );                       \
+                    (MatDest)->stCol_1.xX =  MTH_M_xMulAddMul(                  \
+                (MatA)->stCol_0.xX, (MatB)->stCol_1.xX,                         \
+                (MatA)->stCol_1.xX, (MatB)->stCol_1.xY );                       \
+                    (MatDest)->stCol_1.xY =  MTH_M_xMulAddMul(                  \
+                (MatA)->stCol_0.xY, (MatB)->stCol_1.xX,                         \
+                (MatA)->stCol_1.xY, (MatB)->stCol_1.xY ); }
 
-static inline void MTH2D_M_vTranspMatrix(MTH2D_tdstMatrix *Mat_Dest, const MTH2D_tdstMatrix *Mat_A)
-{
-    if (Mat_Dest == Mat_A) {
-        MTH2D_tdstMatrix Mtemp;
-        MTH2D_M_vTranspMatrixWithoutBuffer(&Mtemp, Mat_A);
-        MTH2D_M_vCopyMatrix(Mat_Dest, &Mtemp);
-    } else {
-        MTH2D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A);
-    }
-}
+#define MTH2D_M_vMulMatrixMatrix(Mat_Dest, Mat_A, Mat_B)                \
+                        if( (Mat_Dest==Mat_A) || (Mat_Dest==Mat_B) )    \
+            {                                                           \
+              MTH2D_tdstMatrix Mtemp;                                   \
+                                                                        \
+              MTH2D_M_vMulMatrixMatrixWithoutBuffer(                    \
+                                        &Mtemp, Mat_A, Mat_B);          \
+              MTH2D_M_vCopyMatrix( Mat_Dest, &Mtemp);                   \
+            }                                                           \
+            else                                                        \
+            {                                                           \
+             MTH2D_M_vMulMatrixMatrixWithoutBuffer(Mat_Dest,            \
+                                        Mat_A,  Mat_B);                 \
+             }
 
-static inline MTH_tdxReal MTH2D_M_xTraceMatrix(const MTH2D_tdstMatrix *MatA)
-{ return MatA->stCol_0.xX + MatA->stCol_1.xY; }
+#define MTH2D_M_vMulScalarMatrix(MatDest, a, MatA)                              \
+                {       MTH2D_M_vMulScalarVector( &((MatDest)->stCol_0),        \
+                                        (a), &((MatA)->stCol_0));               \
+                        MTH2D_M_vMulScalarVector( &((MatDest)->stCol_1),        \
+                                                  (a), &((MatA)->stCol_1)); }
 
-static inline void MTH2D_M_vSetIdentityMatrix(MTH2D_tdstMatrix *MatDest)
-{ MatDest->stCol_0.xX=1.0f; MatDest->stCol_0.xY=0.0f; MatDest->stCol_1.xX=0.0f; MatDest->stCol_1.xY=1.0f; }
+#define MTH2D_M_vDivScalarMatrix(MatDest, MatA, a)                              \
+                {       MTH2D_M_vDivScalarVector( &((MatDest)->stCol_0),        \
+                                        &((MatA)->stCol_0), (a));               \
+                        MTH2D_M_vDivScalarVector( &((MatDest)->stCol_1),        \
+                                                  &((MatA)->stCol_1), (a)); }
 
-static inline int MTH2D_M_bEqualMatrix(const MTH2D_tdstMatrix *MatA, const MTH2D_tdstMatrix *MatB)
-{
-    return MatA->stCol_0.xX==MatB->stCol_0.xX && MatA->stCol_0.xY==MatB->stCol_0.xY &&
-           MatA->stCol_1.xX==MatB->stCol_1.xX && MatA->stCol_1.xY==MatB->stCol_1.xY;
-}
+#define MTH2D_M_vSqrMatrix(MatDest, MatA)                                               \
+                { MTH2D_M_vMulMatrixMatrix( MatDest, MatA, MatA); }
 
-static inline int MTH2D_M_bMatchMatrix(const MTH2D_tdstMatrix *MatA, const MTH2D_tdstMatrix *MatB, MTH_tdxReal eps)
-{
-    return MTH_M_xAbs(MatA->stCol_0.xX-MatB->stCol_0.xX)<eps && MTH_M_xAbs(MatA->stCol_0.xY-MatB->stCol_0.xY)<eps &&
-           MTH_M_xAbs(MatA->stCol_1.xX-MatB->stCol_1.xX)<eps && MTH_M_xAbs(MatA->stCol_1.xY-MatB->stCol_1.xY)<eps;
-}
+#define MTH2D_M_vTranspMatrixWithoutBuffer(MatDest, MatA)               \
+        {   (MatDest)->stCol_0.xX = (MatA)->stCol_0.xX;                 \
+            (MatDest)->stCol_0.xY = (MatA)->stCol_1.xX;                 \
+            (MatDest)->stCol_1.xX = (MatA)->stCol_0.xY;                 \
+            (MatDest)->stCol_1.xY = (MatA)->stCol_1.xY; }
 
-static inline MTH_tdxReal MTH2D_M_xDetMatrix(const MTH2D_tdstMatrix *MatA)
-{ return MatA->stCol_0.xX*MatA->stCol_1.xY - MatA->stCol_0.xY*MatA->stCol_1.xX; }
+#define MTH2D_M_vTranpMatrixWithoutBuffer MTH2D_M_vTranspMatrixWithoutBuffer
 
-static inline void MTH2D_M_vInverMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstMatrix *MatA)
-{
-    MTH2D_tdstMatrix MatTmp;
-    MTH_tdxReal det;
-    MatTmp.stCol_0.xX =  MatA->stCol_1.xY;
-    MatTmp.stCol_0.xY = -(MatA->stCol_0.xY);
-    MatTmp.stCol_1.xX = -(MatA->stCol_1.xX);
-    MatTmp.stCol_1.xY =  MatA->stCol_0.xX;
-    det = MTH2D_M_xDetMatrix(MatA);
-    MTH2D_M_vDivScalarMatrix(MatDest, &MatTmp, det);
-}
+#define MTH2D_M_vTranspMatrix(Mat_Dest, Mat_A)                          \
+                        if( Mat_Dest==Mat_A )                           \
+            {                                                           \
+              MTH2D_tdstMatrix Mtemp;                                   \
+                                                                        \
+              MTH2D_M_vTranspMatrixWithoutBuffer(&Mtemp, Mat_A);                \
+              MTH2D_M_vCopyMatrix( Mat_Dest, &Mtemp);                   \
+            }                                                           \
+            else                                                        \
+            {                                                           \
+             MTH2D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A);       \
+            }
 
-static inline void MTH2D_M_vGetMatrixColumnElements(MTH_tdxReal *Vx, MTH_tdxReal *Vy, int col, const MTH2D_tdstMatrix *MatA)
-{
-    if (col == 0) { *Vx=MatA->stCol_0.xX; *Vy=MatA->stCol_0.xY; }
-    else          { *Vx=MatA->stCol_1.xX; *Vy=MatA->stCol_1.xY; }
-}
+#define MTH2D_M_vTranpMatrix  MTH2D_M_vTranspMatrix
 
-static inline void MTH2D_M_vSetMatrixColumnElements(MTH2D_tdstMatrix *MatDest, MTH_tdxReal Vx, MTH_tdxReal Vy, int col)
-{
-    if (col == 0) { MatDest->stCol_0.xX=Vx; MatDest->stCol_0.xY=Vy; }
-    else          { MatDest->stCol_1.xX=Vx; MatDest->stCol_1.xY=Vy; }
-}
+#define MTH2D_M_xTraceMatrix(MatA)                                      \
+          MTH_M_xAdd((MatA)->stCol_0.xX, (MatA)->stCol_1.xY)
 
-static inline MTH_tdxReal MTH2D_M_xGetMatrixElement(int lin, int col, const MTH2D_tdstMatrix *MatA)
-{
-    if (col == 0) return lin == 0 ? MatA->stCol_0.xX : MatA->stCol_0.xY;
-    else          return lin == 0 ? MatA->stCol_1.xX : MatA->stCol_1.xY;
-}
+#define MTH2D_M_vSetIdentityMatrix(MatDest)                             \
+        {               (MatDest)->stCol_0.xX = MTH_C_ONE;              \
+            (MatDest)->stCol_0.xY = MTH_C_ZERO;                         \
+            (MatDest)->stCol_1.xX = MTH_C_ZERO;                         \
+            (MatDest)->stCol_1.xY = MTH_C_ONE; }
 
-static inline void MTH2D_M_vSetMatrixElement(MTH2D_tdstMatrix *MatDest, MTH_tdxReal a, int lin, int col)
-{
-    if (col == 0) { if (lin == 0) MatDest->stCol_0.xX=a; else MatDest->stCol_0.xY=a; }
-    else          { if (lin == 0) MatDest->stCol_1.xX=a; else MatDest->stCol_1.xY=a; }
-}
+#define MTH2D_M_bEqualMatrix(MatA, MatB)                                \
+                        (                                               \
+            MTH_M_bEqual( (MatA)->stCol_0.xX, (MatB)->stCol_0.xX) &&    \
+            MTH_M_bEqual( (MatA)->stCol_0.xY, (MatB)->stCol_0.xY) &&    \
+            MTH_M_bEqual( (MatA)->stCol_1.xX, (MatB)->stCol_1.xX) &&    \
+            MTH_M_bEqual( (MatA)->stCol_1.xY, (MatB)->stCol_1.xY)       \
+            )
 
-static inline void MTH2D_M_vGetColumnInMatrix(MTH2D_tdstVector *VectDest, const MTH2D_tdstMatrix *MatA, int col)
-{
-    if (col == 0) { VectDest->xX=MatA->stCol_0.xX; VectDest->xY=MatA->stCol_0.xY; }
-    else          { VectDest->xX=MatA->stCol_1.xX; VectDest->xY=MatA->stCol_1.xY; }
-}
+#define MTH2D_M_bMatchMatrix(MatA, MatB, eps)                                           \
+                        (                                                               \
+            MTH_M_bEqualWithEpsilon( (MatA)->stCol_0.xX, (MatB)->stCol_0.xX, eps) &&    \
+            MTH_M_bEqualWithEpsilon( (MatA)->stCol_0.xY, (MatB)->stCol_0.xY, eps) &&    \
+            MTH_M_bEqualWithEpsilon( (MatA)->stCol_1.xX, (MatB)->stCol_1.xX, eps) &&    \
+            MTH_M_bEqualWithEpsilon( (MatA)->stCol_1.xY, (MatB)->stCol_1.xY, eps) &&    \
+            )
 
-static inline void MTH2D_M_vSetColumnInMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstVector *VectA, int col)
-{
-    if (col == 0) { MatDest->stCol_0.xX=VectA->xX; MatDest->stCol_0.xY=VectA->xY; }
-    else          { MatDest->stCol_1.xX=VectA->xX; MatDest->stCol_1.xY=VectA->xY; }
-}
+#define MTH2D_M_vFillMatrix(MatDest, a)               \
+           {    (MatDest)->stCol_0.xX = (a);          \
+            (MatDest)->stCol_0.xY = (a);              \
+            (MatDest)->stCol_1.xX = (a);              \
+            (MatDest)->stCol_1.xY = (a); }
 
-static inline void MTH2D_M_vGetLineInMatrix(MTH2D_tdstVector *VectDest, const MTH2D_tdstMatrix *MatA, int lin)
-{
-    if (lin == 0) { VectDest->xX=MatA->stCol_0.xX; VectDest->xY=MatA->stCol_1.xX; }
-    else          { VectDest->xX=MatA->stCol_0.xY; VectDest->xY=MatA->stCol_1.xY; }
-}
+#define MTH2D_M_xDetMatrix(MatA)                                        \
+                MTH_M_xSub(                                             \
+                MTH_M_xMul( (MatA)->stCol_0.xX, (MatA)->stCol_1.xY ),   \
+                MTH_M_xMul( (MatA)->stCol_0.xY, (MatA)->stCol_1.xX ))
 
-static inline void MTH2D_M_vSetLineInMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstVector *VectA, int lin)
-{
-    if (lin == 0) { MatDest->stCol_0.xX=VectA->xX; MatDest->stCol_1.xX=VectA->xY; }
-    else          { MatDest->stCol_0.xY=VectA->xX; MatDest->stCol_1.xY=VectA->xY; }
-}
+#define MTH2D_M_vInverMatrix(MatDest, MatA)                                             \
+        {                                                                               \
+            MTH2D_tdstMatrix MatTmp;                                                    \
+            MTH_tdxReal det;                                                            \
+            MatTmp.stCol_0.xX = (MatA)->stCol_1.xY;                                     \
+            MatTmp.stCol_0.xY = MTH_M_xNeg( (MatA)->stCol_0.xY );                       \
+            MatTmp.stCol_1.xX = MTH_M_xNeg( (MatA)->stCol_1.xX );                       \
+            MatTmp.stCol_1.xY = (MatA)->stCol_0.xX;                                     \
+            det=MTH2D_M_xDetMatrix( MatA );                                             \
+            MTH2D_M_vDivScalarMatrix(MatDest, &(MatTmp), det );                         \
+            }
 
-static inline void MTH2D_M_vGetDiagInMatrix(MTH2D_tdstVector *VectDest, const MTH2D_tdstMatrix *MatA)
-{ VectDest->xX=MatA->stCol_0.xX; VectDest->xY=MatA->stCol_1.xY; }
+#define MTH2D_M_vGetMatrixColumnElements( Vx, Vy, col, MatA)  \
+     if( col==0 )                                             \
+       { *Vx= (MatA)->stCol_0.xX; *Vy= (MatA)->stCol_0.xY; }  \
+     else                                                     \
+       { *Vx= (MatA)->stCol_1.xX; *Vy= (MatA)->stCol_1.xY; }
 
-static inline void MTH2D_M_vSetDiagInMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstVector *VectA)
-{ MatDest->stCol_0.xX=VectA->xX; MatDest->stCol_1.xY=VectA->xY; }
+#define MTH2D_M_vSetMatrixColumnElements( MatDest, Vx, Vy, col)      \
+     if( col==0 )                                                    \
+       {(MatDest)->stCol_0.xX= (Vx); (MatDest)->stCol_0.xY= (Vy); }  \
+      else                                                           \
+       {(MatDest)->stCol_1.xX= (Vx); (MatDest)->stCol_1.xY= (Vy); }
 
-static inline void MTH2D_M_vGetVectorsInMatrix(MTH2D_tdstVector *VaDest, MTH2D_tdstVector *VbDest, const MTH2D_tdstMatrix *MatA)
-{
-    VaDest->xX=MatA->stCol_0.xX; VaDest->xY=MatA->stCol_0.xY;
-    VbDest->xX=MatA->stCol_1.xX; VbDest->xY=MatA->stCol_1.xY;
-}
+#define MTH2D_M_xGetMatrixElement( lin, col, MatA)                      \
+        ( col==0 ) ?                                                    \
+             ( lin==0 ? (MatA)->stCol_0.xX : (MatA)->stCol_0.xY) :      \
+             ( lin==0 ? (MatA)->stCol_1.xX : (MatA)->stCol_1.xY)
 
-static inline void MTH2D_M_vSetVectorsInMatrix(MTH2D_tdstMatrix *MatDest, const MTH2D_tdstVector *VectA, const MTH2D_tdstVector *VectB)
-{
-    MatDest->stCol_0.xX=VectA->xX; MatDest->stCol_0.xY=VectA->xY;
-    MatDest->stCol_1.xX=VectB->xX; MatDest->stCol_1.xY=VectB->xY;
-}
+#define MTH2D_M_vSetMatrixElement( MatDest, a, lin, col)                                \
+            if( col==0 )                                                                \
+            { if(lin==0){(MatDest)->stCol_0.xX=(a);}else{(MatDest)->stCol_0.xY=(a);}}   \
+            else                                                                        \
+            { if(lin==0){(MatDest)->stCol_1.xX=(a);}else{(MatDest)->stCol_1.xY=(a);}}
 
-static inline void MTH2D_M_vMulMatrixVectorWithoutBuffer(MTH2D_tdstVector *VectDest, const MTH2D_tdstMatrix *MatA, const MTH2D_tdstVector *VectA)
-{
-    VectDest->xX = MatA->stCol_0.xX*VectA->xX + MatA->stCol_1.xX*VectA->xY;
-    VectDest->xY = MatA->stCol_0.xY*VectA->xX + MatA->stCol_1.xY*VectA->xY;
-}
+#define MTH2D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)           \
+        {     (VectDest)->xX = MTH_M_xAdd(                                      \
+                                MTH_M_xMul( (MatA)->stCol_0.xX, (VectA)->xX),   \
+                        MTH_M_xMul( (MatA)->stCol_1.xX, (VectA)->xY));          \
+             (VectDest)->xY = MTH_M_xAdd(                                       \
+                                MTH_M_xMul( (MatA)->stCol_0.xY, (VectA)->xX),   \
+                        MTH_M_xMul( (MatA)->stCol_1.xY, (VectA)->xY)); }
 
-static inline void MTH2D_M_vMulMatrixVector(MTH2D_tdstVector *VectDest, const MTH2D_tdstMatrix *MatA, const MTH2D_tdstVector *VectA)
-{
-    if (VectA == VectDest) {
-        MTH2D_tdstVector Vtmp;
-        MTH2D_M_vCopyVector(&Vtmp, VectA);
-        MTH2D_M_vMulMatrixVectorWithoutBuffer(VectDest, MatA, &Vtmp);
-    } else {
-        MTH2D_M_vMulMatrixVectorWithoutBuffer(VectDest, MatA, VectA);
-    }
-}
+#define MTH2D_M_vMulMatrixVector( VectDest, MatA, VectA)                        \
+        if( VectA==VectDest )                                                   \
+        {                                                                       \
+          MTH2D_tdstVector Vtmp;                                                \
+                                                                                \
+          MTH2D_M_vCopyVector( &Vtmp, VectA);                                   \
+          MTH2D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, &Vtmp);        \
+        }                                                                       \
+        else                                                                    \
+        {                                                                       \
+          MTH2D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA);        \
+        }
 
-static inline void MTH2D_M_vPrintfMatrix(const char *Name, const MTH2D_tdstMatrix *MatA)
-{
-    printf("%s = \n |%e %e|", Name, MatA->stCol_0.xX, MatA->stCol_1.xX);
-    printf("\n |%e %e|\n", MatA->stCol_0.xY, MatA->stCol_1.xY);
-}
+#define MTH2D_M_vGetColumnInMatrix( VectDest, MatA, col )       \
+                        if( col==0 )                            \
+            { (VectDest)->xX=(MatA)->stCol_0.xX;                \
+              (VectDest)->xY=(MatA)->stCol_0.xY; }              \
+            else                                                \
+            { (VectDest)->xX=(MatA)->stCol_1.xX;                \
+              (VectDest)->xY=(MatA)->stCol_1.xY; }
+
+#define MTH2D_M_vSetColumnInMatrix( MatDest, VectA, col)        \
+                        if( col==0 )                            \
+            { (MatDest)->stCol_0.xX=(VectA)->xX;                \
+              (MatDest)->stCol_0.xY=(VectA)->xY; }              \
+            else                                                \
+            { (MatDest)->stCol_1.xX=(VectA)->xX;                \
+              (MatDest)->stCol_1.xY=(VectA)->xY; }
+
+#define MTH2D_M_vGetLineInMatrix( VectDest, MatA, lin )         \
+                        if( lin==0 )                            \
+            { (VectDest)->xX=(MatA)->stCol_0.xX;                \
+              (VectDest)->xY=(MatA)->stCol_1.xX; }              \
+            else                                                \
+            { (VectDest)->xX=(MatA)->stCol_0.xY;                \
+              (VectDest)->xY=(MatA)->stCol_1.xY; }
+
+#define MTH2D_M_vSetLineInMatrix( MatDest, VectA, lin)          \
+                        if( lin==0 )                            \
+            { (MatDest)->stCol_0.xX=(VectA)->xX;                \
+              (MatDest)->stCol_1.xX=(VectA)->xY; }              \
+            else                                                \
+            { (MatDest)->stCol_0.xY=(VectDest)->xX;             \
+              (MatDest)->stCol_1.xY=(VectDest)->xY; }
+
+#define MTH2D_M_vGetDiagInMatrix( VectDest, MatA)               \
+        {               (VectDest)->xX= (MatA)->stCol_0.xX;     \
+                        (VectDest)->xY= (MatA)->stCol_1.xY; }
+
+#define MTH2D_M_vSetDiagInMatrix( MatDest, VectA)               \
+        {               (MatDest)->stCol_0.xX= (VectA)->xX;     \
+                        (MatDest)->stCol_1.xY= (VectA)->xY; }
+
+#define MTH2D_M_vGetVectorsInMatrix( VaDest, VbDest, MatA)              \
+        {     (VaDest)->xX=(MatA)->stCol_0.xX;                          \
+              (VaDest)->xY=(MatA)->stCol_0.xY;                          \
+              (VbDest)->xX=(MatA)->stCol_1.xX;                          \
+              (VbDest)->xY=(MatA)->stCol_1.xY; }
+
+#define MTH2D_M_vSetVectorsInMatrix( MatDest, VectA, VectB)             \
+        {    (MatDest)->stCol_0.xX=(VectA)->xX;                         \
+             (MatDest)->stCol_0.xY=(VectA)->xY;                         \
+             (MatDest)->stCol_1.xX=(VectB)->xX;                         \
+             (MatDest)->stCol_1.xY=(VectB)->xY; }
+
+#define MTH2D_M_vPrintfVector( Name, VectA)                             \
+        {       printf("%s = \n |%e", (Name), (VectA)->xX);             \
+                printf("\n |%e\n", (VectA)->xY); }
+
+#define MTH2D_M_vPrintfMatrix( Name, MatA)                                                              \
+        {       printf("%s = \n |%e %e|", (Name), (MatA)->stCol_0.xX, (MatA)->stCol_1.xX );             \
+                printf("\n |%e %e|\n", (MatA)->stCol_0.xY, (MatA)->stCol_1.xY ); }
 
 #endif

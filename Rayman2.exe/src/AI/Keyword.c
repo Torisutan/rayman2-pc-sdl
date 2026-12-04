@@ -227,9 +227,8 @@ ComIf:
 
 /* 0x00407B00 */
 char *__cdecl fn_szFindPersonalTypeNameOfPersonalType(long otType);
-
-#define M_ObjectGetPersonalType(p_stObject) ((p_stObject)->h_StandardGame->otObjectPersonalType)
-#define AI_M_szGetSuperObjectName(p_stSupObj) (fn_szFindPersonalTypeNameOfPersonalType(M_ObjectGetPersonalType(AI_M_pc_GetEngineObject(p_stSupObj))))
+#include "GAM/Macros.h"
+#include "AI/AI_Struc.h"
 
 AI_tdstNodeInterpret *__cdecl fn_p_stEngineGotoKeyWord(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)

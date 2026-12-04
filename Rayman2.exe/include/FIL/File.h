@@ -12,35 +12,35 @@
 #include <io.h>
 #include <direct.h>
 #endif /* WIN32 */
-#define FIL_pc_tdhFind                              intptr_t
-#define FIL_pc_tdstFindData                         struct _finddata_t
-#define FIL_pc_C_hInvalidFind                       ((intptr_t)-1)
-#define FIL_pc_M_hFindFirstFile(szPattern, p_stData) _findfirst((szPattern), (p_stData))
-#define FIL_pc_M_bFindNextFile(hFind, p_stData)     (_findnext((hFind), (p_stData)) == 0)
-#define FIL_pc_M_bFindClose(hFind)                  (_findclose(hFind) == 0)
-#define FIL_pc_M_bFindIsDirectory(p_stData)         (((p_stData)->attrib & _A_SUBDIR) != 0)
-#define FIL_pc_M_szFindName(p_stData)               ((p_stData)->name)
-#define FIL_pc_M_bCopyFile(szSrc, szDst, bFailIfExists) FIL_fn_bCopyFile((szSrc), (szDst), (bFailIfExists))
-#define FIL_pc_M_bDeleteFile(szPath)                (remove(szPath) == 0)
-#define FIL_pc_M_bRemoveDirectory(szPath)           (_rmdir(szPath) == 0)
-#define FIL_pc_M_ulGetCurrentDirectory(ulSize, szOut) FIL_fn_ulGetCurrentDirectory((ulSize), (szOut))
-#define FIL_pc_M_bSetCurrentDirectory(szPath)       (_chdir(szPath) == 0)
+#define FIL_PC_tdhFind                              intptr_t
+#define FIL_PC_tdstFindData                         struct _finddata_t
+#define FIL_PC_C_hInvalidFind                       ((intptr_t)-1)
+#define FIL_PC_M_hFindFirstFile(szPattern, p_stData) _findfirst((szPattern), (p_stData))
+#define FIL_PC_M_bFindNextFile(hFind, p_stData)     (_findnext((hFind), (p_stData)) == 0)
+#define FIL_PC_M_bFindClose(hFind)                  (_findclose(hFind) == 0)
+#define FIL_PC_M_bFindIsDirectory(p_stData)         (((p_stData)->attrib & _A_SUBDIR) != 0)
+#define FIL_PC_M_szFindName(p_stData)               ((p_stData)->name)
+#define FIL_PC_M_bCopyFile(szSrc, szDst, bFailIfExists) FIL_fn_bCopyFile((szSrc), (szDst), (bFailIfExists))
+#define FIL_PC_M_bDeleteFile(szPath)                (remove(szPath) == 0)
+#define FIL_PC_M_bRemoveDirectory(szPath)           (_rmdir(szPath) == 0)
+#define FIL_PC_M_ulGetCurrentDirectory(ulSize, szOut) FIL_fn_ulGetCurrentDirectory((ulSize), (szOut))
+#define FIL_PC_M_bSetCurrentDirectory(szPath)       (_chdir(szPath) == 0)
 int __cdecl FIL_fn_bCopyFile(const char *szSrc, const char *szDst, int bFailIfExists);
 unsigned long __cdecl FIL_fn_ulGetCurrentDirectory(unsigned long ulSize, char *szOut);
 #else /* original Win32 */
-#define FIL_pc_tdhFind                              HANDLE
-#define FIL_pc_tdstFindData                         WIN32_FIND_DATAA
-#define FIL_pc_C_hInvalidFind                       INVALID_HANDLE_VALUE
-#define FIL_pc_M_hFindFirstFile(szPattern, p_stData) FindFirstFileA((szPattern), (p_stData))
-#define FIL_pc_M_bFindNextFile(hFind, p_stData)     FindNextFileA((hFind), (p_stData))
-#define FIL_pc_M_bFindClose(hFind)                  FindClose(hFind)
-#define FIL_pc_M_bFindIsDirectory(p_stData)         (((p_stData)->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
-#define FIL_pc_M_szFindName(p_stData)               ((p_stData)->cFileName)
-#define FIL_pc_M_bCopyFile(szSrc, szDst, bFailIfExists) CopyFileA((szSrc), (szDst), (bFailIfExists))
-#define FIL_pc_M_bDeleteFile(szPath)                DeleteFileA(szPath)
-#define FIL_pc_M_bRemoveDirectory(szPath)           RemoveDirectoryA(szPath)
-#define FIL_pc_M_ulGetCurrentDirectory(ulSize, szOut) GetCurrentDirectoryA((ulSize), (szOut))
-#define FIL_pc_M_bSetCurrentDirectory(szPath)       SetCurrentDirectoryA(szPath)
+#define FIL_PC_tdhFind                              HANDLE
+#define FIL_PC_tdstFindData                         WIN32_FIND_DATAA
+#define FIL_PC_C_hInvalidFind                       INVALID_HANDLE_VALUE
+#define FIL_PC_M_hFindFirstFile(szPattern, p_stData) FindFirstFileA((szPattern), (p_stData))
+#define FIL_PC_M_bFindNextFile(hFind, p_stData)     FindNextFileA((hFind), (p_stData))
+#define FIL_PC_M_bFindClose(hFind)                  FindClose(hFind)
+#define FIL_PC_M_bFindIsDirectory(p_stData)         (((p_stData)->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+#define FIL_PC_M_szFindName(p_stData)               ((p_stData)->cFileName)
+#define FIL_PC_M_bCopyFile(szSrc, szDst, bFailIfExists) CopyFileA((szSrc), (szDst), (bFailIfExists))
+#define FIL_PC_M_bDeleteFile(szPath)                DeleteFileA(szPath)
+#define FIL_PC_M_bRemoveDirectory(szPath)           RemoveDirectoryA(szPath)
+#define FIL_PC_M_ulGetCurrentDirectory(ulSize, szOut) GetCurrentDirectoryA((ulSize), (szOut))
+#define FIL_PC_M_bSetCurrentDirectory(szPath)       SetCurrentDirectoryA(szPath)
 #endif /* FILE_MODE_C_WIN95 */
 
 typedef struct FIL_tdstFileHeader_ {
@@ -84,7 +84,7 @@ void *__cdecl FIL_fn_hCreateConcatFileHandle(unsigned long ulNumberOfPath,
                                              unsigned long ulNumberOfFiles);
 
 /* 0x00492df0 */
-void __cdecl fn_vDestroyConcatFileHandle(void *hConcatFile);
+void __cdecl fn_vDestroyConcatFileHandle(struct FIL_tdstConcatFile_ *hConcatFile);
 
 /* 0x00492fc0 */
 long __cdecl FIL_FUN_00492fc0(FILE *pFile,
@@ -160,16 +160,16 @@ extern char FIL_g_aaszPathRegistry[FIL_PATH_BUFFER_COUNT][FIL_PATH_BUFFER_SIZE];
 /* 0x004A68EC */
 extern unsigned char FIL_g_ucFILModuleId;
 
-void  __cdecl FIL_pc_fn_vSetSoundDir(char *param_1);   /* 0x00492650 */
-char *__cdecl FIL_pc_fn_szGetSoundDir(void);           /* 0x00492680 */
-void  __cdecl FIL_pc_fn_vSetDataDir(char *param_1);    /* 0x00492690 */
-char *__cdecl FIL_pc_fn_szGetDataDir(void);            /* 0x004926c0 */
+void  __cdecl FIL_PC_fn_vSetSoundDir(char *param_1);   /* 0x00492650 */
+char *__cdecl FIL_PC_fn_szGetSoundDir(void);           /* 0x00492680 */
+void  __cdecl FIL_PC_fn_vSetDataDir(char *param_1);    /* 0x00492690 */
+char *__cdecl FIL_PC_fn_szGetDataDir(void);            /* 0x004926c0 */
 
-void  __cdecl FUN_004926d0(char *param_1);  char *__cdecl FUN_00492700(void);  /* 0x4face8 */
-void  __cdecl FUN_00492710(char *param_1);                                     /* 0x4fadec */
-void  __cdecl FUN_00492740(char *param_1);  char *__cdecl FUN_00492770(void);  /* 0x4faef0 */
-void  __cdecl FUN_00492780(char *param_1);                                     /* 0x4faff4 */
-void  __cdecl FUN_004927b0(char *param_1);                                     /* 0x4fb0f8 */
-void  __cdecl FUN_004927e0(char *param_1);  char *__cdecl FUN_00492810(void);  /* 0x4fb300 */
-void  __cdecl FUN_00492820(char *param_1);  char *__cdecl FUN_00492850(void);  /* 0x4fb404 */
-char *__cdecl FUN_004928c0(void);                                              /* 0x4fb508 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfSaveGame(char *param_1);  char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);  /* 0x4face8 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfWorld(char *param_1);                                                            /* 0x4fadec */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfLevels(char *param_1);    char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);    /* 0x4faef0 */
+void  __cdecl FUN_00492780(char *param_1);                                                                              /* 0x4faff4 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfSound(char *param_1);                                                            /* 0x4fb0f8 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfVignettes(char *param_1); char *__cdecl FIL_PC_fn_szGetDirectoryOfVignettes(void); /* 0x4fb300 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfOptions(char *param_1);   char *__cdecl FIL_PC_fn_szGetDirectoryOfOptions(void);   /* 0x4fb404 */
+char *__cdecl FIL_PC_fn_szGetTempPath(void);                                                                            /* 0x4fb508 */

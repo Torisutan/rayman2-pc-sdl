@@ -1,10 +1,9 @@
 #include <stdlib.h>
 #include "SND/snddef.h"
 
-typedef long SndReal;
+#include "SND/sndtype.h"
 
-extern SndReal SND_CALL SND_fn_rDivRealRealSnd(SndReal r1, SndReal r2);
-extern SndReal SND_CALL SND_fn_rMulRealRealQuickSnd(SndReal r1, SndReal r2);
+#include "SND/sndreal.h"
 
 #undef RAND_MAX
 #define RAND_MAX 32767

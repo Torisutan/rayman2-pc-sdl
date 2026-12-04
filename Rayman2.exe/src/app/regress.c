@@ -57,14 +57,15 @@
 #include "INO/INO.h"
 #include "GLI/GLI_globals.h"
 #include "AI/AI_types.h"
+#include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 
-extern INO_tdhDevice INO_pc_a_hDevices_storage[INO_C_wNbMaxDevice];   /* INO/INO.c */
-extern unsigned char GAM_pc_g_ucMode6SaveFlag_storage;                /* GAM/GAM_engine.c */
+extern INO_tdhDevice INO_PC_a_hDevices_storage[INO_C_wNbMaxDevice];   /* INO/INO.c */
+extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;                /* GAM/GAM_engine.c */
 extern unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId); /* GAM/GamSave.c */
 extern unsigned char __cdecl SAI_fn_bInitAllWhen(unsigned short eUserFlags); /* SAI/SAI_Pub.c */
-extern unsigned char __cdecl GAM_pc_fn_ucIsSaveSlotPathValid(unsigned long ulSlotId); /* GAM/GamSave.c */
-extern long __cdecl GAM_pc_fn_lGetSaveSlotId(long lSlotId);           /* GAM/GamSave.c */
+extern unsigned char __cdecl GAM_PC_fn_ucIsSaveSlotPathValid(unsigned long ulSlotId); /* GAM/GamSave.c */
+extern long __cdecl GAM_PC_fn_lGetSaveSlotId(long lSlotId);           /* GAM/GamSave.c */
 
 #define REGRESS_C_ulFps            60
 #define REGRESS_C_lSettleFrames    60
@@ -276,7 +277,7 @@ static int fn_iDeviceIndex(INO_tdstDevice *hDevice)
 {
     int i;
     for (i = 0; i < INO_C_wNbMaxDevice; i++) {
-        if (INO_pc_a_hDevices_storage[i] == hDevice) {
+        if (INO_PC_a_hDevices_storage[i] == hDevice) {
             return i;
         }
     }
@@ -349,7 +350,7 @@ static void fn_vHookDevices(void)
 {
     int i;
     for (i = 0; i < INO_C_wNbMaxDevice; i++) {
-        INO_tdstDevice *hDevice = INO_pc_a_hDevices_storage[i];
+        INO_tdstDevice *hDevice = INO_PC_a_hDevices_storage[i];
         INO_tdfn_wMethod pfnOurs;
         if (hDevice == NULL) {
             continue;
@@ -446,7 +447,7 @@ static void __cdecl fn_vSendElement(void *p_vElement, void *p_vGlobals)
 }
 
 /* The present: the driver's flip waits for the display's refresh, the only real-time wait left in
- * a run (GLD_pc_vSimulateFlipSynchroWithoutVSync returns at once). R2_REGRESS_PRESENT=N presents
+ * a run (GLD_PC_vSimulateFlipSynchroWithoutVSync returns at once). R2_REGRESS_PRESENT=N presents
  * every Nth frame, 0 never (default 1: every frame). The state the harness hashes is the engine's,
  * up to the driver calls: presenting less changes no field. */
 static void (*gs_pfnRealFlip)(void);
@@ -623,7 +624,7 @@ static void fn_vAddWorld(void)
         fn_vAddText("world.hp", "-");
         return;
     }
-    for (p_stChild = gp_stDynamicWorld->p_stFirstChild; p_stChild != NULL; p_stChild = p_stChild->p_stNextBrother) {
+    for (p_stChild = gp_stDynamicWorld->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn) {
         if (p_stChild->hGlobalMatrix != NULL) {
             fn_vDigest(&ulMatrix, p_stChild->hGlobalMatrix, sizeof(POS_tdstCompletePosition));
         }
@@ -631,7 +632,7 @@ static void fn_vAddWorld(void)
     }
     REGRESS_M_Field("world.nb", lNbActors);
     fn_vAddDigest("world.matrix", ulMatrix);
-    for (p_stChild = gp_stDynamicWorld->p_stFirstChild; p_stChild != NULL; p_stChild = p_stChild->p_stNextBrother) {
+    for (p_stChild = gp_stDynamicWorld->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn) {
         fn_vAddActorGame(p_stChild, &ulGame, &ulDsg, &lHitPoints);
     }
     fn_vAddDigest("world.game", ulGame);
@@ -742,7 +743,7 @@ static void fn_vRequestLevel(void)
     fprintf(gs_p_stOut, "# level %s\n", gs_szLevel);
     fflush(gs_p_stOut);   /* a run that crashes keeps every level up to the crash */
     strcpy(p_stEng->szNextLevelName, gs_szLevel);
-    GAM_pc_g_ucMode6SaveFlag_storage = 0;
+    GAM_PC_g_ucMode6SaveFlag_storage = 0;
     p_stEng->eEngineMode = E_EM_ModeChangeLevel;
     gs_bRequested = 1;
     gs_ulRequestFrame = gs_ulFrame;
@@ -778,8 +779,8 @@ static void fn_vScenario(void)
                    R2_REGRESS_SLOT names the folder (SlotN); the menu lists the folders by date */
                 unsigned long ulEntry = 1;
                 unsigned char bLoaded;
-                while (GAM_pc_fn_ucIsSaveSlotPathValid(ulEntry)
-                       && GAM_pc_fn_lGetSaveSlotId((long)ulEntry) != (long)gs_ulSlot) {
+                while (GAM_PC_fn_ucIsSaveSlotPathValid(ulEntry)
+                       && GAM_PC_fn_lGetSaveSlotId((long)ulEntry) != (long)gs_ulSlot) {
                     ulEntry++;
                 }
                 bLoaded = fn_bLoadGameFromSlot(ulEntry);

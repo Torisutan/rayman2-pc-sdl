@@ -129,9 +129,9 @@ tdstMorphChannelList *fn_p_stCreateMorphListElement(void)
 }
 
 /* 0x00419650 */
-void __cdecl GLI_pc_v_vTmpFree(void *pUser)
+void __cdecl GLI_PC_v_vTmpFree(void *pUser)
 {
-    GLI_pc_fn_vFree(&pUser);
+    GLI_PC_fn_vFree(&pUser);
 }
 
 void __cdecl fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList)

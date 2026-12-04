@@ -7,5 +7,3 @@ SAI_tdstInternalStructure SAI_g_stInternalStructure;
 
 /* 0x005115c8 */
 unsigned char SAI_g_ucMemoryBlockUsed;
-
-unsigned char g_ucSAIModuleId = 0xFF;

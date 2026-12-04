@@ -8,7 +8,7 @@
   (MMG/CpaMmg.h): an SDL mutex in g_csMmg (TypeCriticalSection, MMG/MMG_alloc.h). Like the
   critical section, it may be taken again by the thread that holds it.
 
-  MMG_pc_M_ulGetCurrentThreadId (MMG/MMG_pubaccess.h), GetCurrentThreadId on PC: SDL's id of
+  MMG_PC_M_ulGetCurrentThreadId (MMG/MMG_pubaccess.h), GetCurrentThreadId on PC: SDL's id of
   the calling thread, the system's thread id on Windows (the sound code still asks for its
   channel with GetCurrentThreadId; both give the same id, so the same channel).
  =======================================================================================

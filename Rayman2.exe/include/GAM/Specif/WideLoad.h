@@ -56,7 +56,7 @@ typedef enum GAM_tdeWideRoot_
     eWideRootUnused,
     eWideRootAnimEvent,             /* the level's animation events; index: dword */
     eWideRootAlphabet,
-    eWideRootMagicMirrorObject,     /* the geometric object GLI_pc_fn_vDisplayMagicMirror draws */
+    eWideRootMagicMirrorObject,     /* the geometric object GLI_PC_fn_vDisplayMagicMirror draws */
     eWideRootMapMusic,
     eWideRootNbKinds
 } GAM_tdeWideRoot;

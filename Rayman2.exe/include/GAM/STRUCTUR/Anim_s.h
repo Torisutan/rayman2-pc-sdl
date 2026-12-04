@@ -6,6 +6,8 @@
 #define C_ucGENERATE_EVENT		2
 #define C_ucGENERIC_EVENT		3
 
+#define C_ucNeverPlay     		255
+
 #define C_ucEvent_User0		6
 #define C_ucEvent_User1		7
 #define C_ucEvent_User2		8

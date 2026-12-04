@@ -2,13 +2,6 @@
 #include "SND/sndparam_pc.h"
 #include <string.h>
 
-#ifndef TRUE
-#define TRUE 1
-#endif
-#ifndef FALSE
-#define FALSE 0
-#endif
-
 #define C_NEVER_CHOOSEN -2
 #define C_NOTHING_CHOOSEN -1
 
@@ -113,7 +106,7 @@ tduRefRes SND_fn_tdGetResourceChoosenRandom(tduRefRes res_random)
 /* 0x0045A4A0 */
 tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval);
 
-#define E_ucSndBlockMain		((unsigned char)0)
+#include "SND/sndmem.h"
 
 typedef struct random_voice_ random_voice;
 struct random_voice_{
@@ -122,8 +115,7 @@ struct random_voice_{
 	tduRefRes	res;
 };
 
-void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned int ulNbBytes);
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
+#include "SND/sndmem.h"
 
 long SND_fn_lPlaySnd(tduRefRes res, struct SoundParam_ *par, long prio, void *fn_callback, long par_callback, SndBool *valid);
 
@@ -185,7 +177,7 @@ void SND_CALL SND_fn_vResumeSnd(long voie);
 SndReal SND_CALL SND_fn_rGetPosSnd(long voie);
 void *SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
 
-#define SND_C_POS_UNKNOWN -1
+#include "SND/sound3D.h"
 
 /* 0x0045A330 */
 SndBool SND_CALL SND_fn_bTestIsPlayingRandom(long voice)

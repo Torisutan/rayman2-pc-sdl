@@ -55,9 +55,6 @@ WP_tdHandleOfGraph WPG_fn_hCreate (char* _szName, char* _szReference)
 }
 
 
-#define AI_C_ActionFree 2
-
-
 
 
 

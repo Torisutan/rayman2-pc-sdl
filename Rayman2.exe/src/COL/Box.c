@@ -6,8 +6,6 @@
 #include "MTH/MTH3D.h"
 #include "COL/Box.h"
 
-#define COL_C_xNbSidesPerBox 6
-
 MTH3D_tdstVector COL_g_a6_stBoxSidesNormal[COL_C_xNbSidesPerBox] =
 {
   { MTH_C_MinusONE,     MTH_C_ZERO,     MTH_C_ZERO },

@@ -30,11 +30,11 @@ short __cdecl TMR_fn_wInitLibrary(void)
     a3_ulEventFrequency[1] = fn_ulTimerEventTickPerSecond(1);
     a3_ulEventFrequency[2] = fn_ulTimerEventTickPerSecond(2);
 
-    if (TMR_pc_g_bCpuFeaturesInited == 0) {
-        if (TMR_pc_g_ucExternalSvcId == 0xff) {
-            TMR_pc_g_ucExternalSvcId = (unsigned char)Erm_fn_ucInitErrMsg();   /* 0x004025D0 */
+    if (TMR_PC_g_bCpuFeaturesInited == 0) {
+        if (TMR_PC_g_ucExternalSvcId == 0xff) {
+            TMR_PC_g_ucExternalSvcId = (unsigned char)Erm_fn_ucInitErrMsg();   /* 0x004025D0 */
         }
-        TMR_pc_g_bCpuFeaturesInited = 1;
+        TMR_PC_g_bCpuFeaturesInited = 1;
     }
 
     ++*(unsigned short *)&g_bTMRInited;
@@ -50,15 +50,15 @@ unsigned long __cdecl fn_ulTimerTickPerSecond(short sChannel)
 
     switch (iCh) {
     case 2:
-        if (TMR_pc_fn_bIsTscUsableForVendor() != 0) {
-            return TMR_pc_fn_ulCalibrateTscFreq();
+        if (TMR_PC_fn_bIsTscUsableForVendor() != 0) {
+            return TMR_PC_fn_ulCalibrateTscFreq();
         }
         return 0ul;
     case 1:
         bOk = QueryPerformanceFrequency(&liFreq);
         return (bOk == 1) ? (unsigned long)liFreq.LowPart : 0ul;
     case 0:
-        TMR_pc_fn_vSetupTimerPeriod();
+        TMR_PC_fn_vSetupTimerPeriod();
         return 1000ul;
     default:
         return 0ul;
@@ -70,7 +70,7 @@ unsigned long __cdecl fn_ulTimerEventTickPerSecond(short channel)
     unsigned long ulFreq;
     switch (channel) {
     case 0:
-        TMR_pc_fn_vSetupTimerPeriod();
+        TMR_PC_fn_vSetupTimerPeriod();
         return 1000ul;
     case 1:
         ulFreq = 0;
@@ -94,20 +94,23 @@ void __cdecl fn_vTimerGetCounter(short channel, void *p_vTarget)
 
     switch (channel) {
     case 0:
-        ((LARGE_INTEGER *)p_vTarget)->u.LowPart  = (DWORD)timeGetTime();
-        ((LARGE_INTEGER *)p_vTarget)->u.HighPart = 0;
+        {
+            stTimerCount *pCount = (stTimerCount *)p_vTarget;
+            pCount->m_ulLowPart  = timeGetTime();
+            pCount->m_ulHighPart = 0;
+        }
         break;
     case 1:
         QueryPerformanceCounter((LARGE_INTEGER *)p_vTarget);
         break;
     case 2:
-        TMR_pc_fn_vReadTSC((unsigned __int64 *)p_vTarget);
+        TMR_PC_fn_vReadTSC((unsigned __int64 *)p_vTarget);
         break;
     }
 
 }
 
-unsigned long __cdecl TMR_pc_fn_bHasCPUID(void)
+unsigned long __cdecl TMR_PC_fn_bHasCPUID(void)
 {
     unsigned long ulResult;
 
@@ -146,7 +149,7 @@ unsigned long __cdecl TMR_pc_fn_bHasCPUID(void)
     return ulResult;
 }
 
-unsigned long __cdecl TMR_pc_fn_ulGetCPUSignature(void)
+unsigned long __cdecl TMR_PC_fn_ulGetCPUSignature(void)
 {
     unsigned long ulSig;
 
@@ -159,37 +162,37 @@ unsigned long __cdecl TMR_pc_fn_ulGetCPUSignature(void)
     return ulSig;
 }
 
-unsigned long __cdecl TMR_pc_fn_ulReadCpuVendorString(void)
+unsigned long __cdecl TMR_PC_fn_ulReadCpuVendorString(void)
 {
 
     __asm {
         mov   eax, 0
         _emit 0x0f
         _emit 0xa2
-        mov   word ptr [TMR_pc_g_aucCpuVendor + 0], bx
+        mov   word ptr [TMR_PC_g_aucCpuVendor + 0], bx
         shr   ebx, 16
-        mov   word ptr [TMR_pc_g_aucCpuVendor + 2], bx
-        mov   word ptr [TMR_pc_g_aucCpuVendor + 4], dx
+        mov   word ptr [TMR_PC_g_aucCpuVendor + 2], bx
+        mov   word ptr [TMR_PC_g_aucCpuVendor + 4], dx
         shr   edx, 16
-        mov   word ptr [TMR_pc_g_aucCpuVendor + 6], dx
-        mov   word ptr [TMR_pc_g_aucCpuVendor + 8], cx
+        mov   word ptr [TMR_PC_g_aucCpuVendor + 6], dx
+        mov   word ptr [TMR_PC_g_aucCpuVendor + 8], cx
         shr   ecx, 16
-        mov   word ptr [TMR_pc_g_aucCpuVendor + 10], cx
+        mov   word ptr [TMR_PC_g_aucCpuVendor + 10], cx
     }
 }
 
-int __cdecl TMR_pc_fn_bIsTscUsableForVendor(void)
+int __cdecl TMR_PC_fn_bIsTscUsableForVendor(void)
 {
     unsigned long ulFamily;
 
-    if (TMR_pc_fn_bHasCPUID() == 0) {
+    if (TMR_PC_fn_bHasCPUID() == 0) {
         return 0;
     }
-    TMR_pc_g_ulCpuSignature = TMR_pc_fn_ulGetCPUSignature();
-    TMR_pc_fn_ulReadCpuVendorString();
+    TMR_PC_g_ulCpuSignature = TMR_PC_fn_ulGetCPUSignature();
+    TMR_PC_fn_ulReadCpuVendorString();
 
-    if (strcmp((const char *)TMR_pc_g_aucCpuVendor, "GenuineIntel") == 0) {
-        ulFamily = (TMR_pc_g_ulCpuSignature >> 8) & 0xf;
+    if (strcmp((const char *)TMR_PC_g_aucCpuVendor, "GenuineIntel") == 0) {
+        ulFamily = (TMR_PC_g_ulCpuSignature >> 8) & 0xf;
         switch (ulFamily) {
         case 4:
             return 0;
@@ -201,8 +204,8 @@ int __cdecl TMR_pc_fn_bIsTscUsableForVendor(void)
         }
     }
 
-    if (strcmp((const char *)TMR_pc_g_aucCpuVendor, "AuthenticAMD") == 0) {
-        switch (TMR_pc_g_ulCpuSignature & 0xff0) {
+    if (strcmp((const char *)TMR_PC_g_aucCpuVendor, "AuthenticAMD") == 0) {
+        switch (TMR_PC_g_ulCpuSignature & 0xff0) {
         case 0x500: case 0x510:
             return 0;
         case 0x520: case 0x530: case 0x560:
@@ -213,10 +216,10 @@ int __cdecl TMR_pc_fn_bIsTscUsableForVendor(void)
         }
     }
 
-    if (strcmp((const char *)TMR_pc_g_aucCpuVendor, "CyrixInstead") != 0) {
+    if (strcmp((const char *)TMR_PC_g_aucCpuVendor, "CyrixInstead") != 0) {
         return 0;
     }
-    ulFamily = (TMR_pc_g_ulCpuSignature >> 8) & 0xf;
+    ulFamily = (TMR_PC_g_ulCpuSignature >> 8) & 0xf;
     switch (ulFamily) {
     case 4:
     case 5:

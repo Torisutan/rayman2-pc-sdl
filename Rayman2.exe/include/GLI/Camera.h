@@ -35,12 +35,12 @@ GLI_tdstCamera;
 #define GLI_C_lPersCamWithDistorsion    102
 #define GLI_C_lPersCamWithoutDistorsion 103
 
-void __cdecl GLI_xGetCameraMatrix(void *p_stCam, long *p_stMatrix);
-void __cdecl GLI_xSetCameraMatrix(void *p_stCam, long *p_stMatrix);
-void __cdecl GLI_xSetCameraAspectAndRatio(void *p_stCam, float xAlphaX, float xRatio);
-void __cdecl GLI_xGetCameraAspectAndRatio(void *p_stCam, float *p_xAlphaX, float *p_xRatio);
-void __cdecl GLI_xSetCameraRatio(void *p_stCam, float xRatio);
-void __cdecl GLI_xSetCameraNearFar(void *p_stCam, float xNear_unused, float xFar);
+void __cdecl GLI_xGetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_tdstCompletePosition_ *p_stMatrix);
+void __cdecl GLI_xSetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_tdstCompletePosition_ *p_stMatrix);
+void __cdecl GLI_xSetCameraAspectAndRatio(struct GLI_tdstCamera_ *p_stCam, float xAlphaX, float xRatio);
+void __cdecl GLI_xGetCameraAspectAndRatio(struct GLI_tdstCamera_ *p_stCam, float *p_xAlphaX, float *p_xRatio);
+void __cdecl GLI_xSetCameraRatio(struct GLI_tdstCamera_ *p_stCam, float xRatio);
+void __cdecl GLI_xSetCameraNearFar(struct GLI_tdstCamera_ *p_stCam, float xNear_unused, float xFar);
 
 /* 0x00422750 */
 void __cdecl GLI_xCreateCamera(GLI_tdstCamera **h_stCam, long lCameraMode);
@@ -49,4 +49,4 @@ void __cdecl GLI_xCreateCamera(GLI_tdstCamera **h_stCam, long lCameraMode);
 void __cdecl GLI_xSetViewportCamera(short hDevice, short hViewport, long lCam);
 
 /* 0x00422720 */
-void __cdecl GLI_xGetViewportCamera(unsigned long hDevice, unsigned short hViewport, void **p_stCam);
+void __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, struct GLI_tdstCamera_ **p_stCam);

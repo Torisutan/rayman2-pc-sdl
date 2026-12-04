@@ -14,6 +14,8 @@
 #include "HIE/HIE_types.h"
 #include "HIE/HieSpObj.h"
 #include "AI/AI_types.h"
+#include "SCT/SectExt.h"
+#include "IPT/IPT_Hdl.h"
 #include "AI/EnumType.h"
 #include "AI/Brain.h"
 #include "FON/fontext.h"
@@ -21,6 +23,7 @@
 #include "AI/AI_globals.h"
 #include "MTH/MTH_xNeg.h"
 #include "MEC/DNMSurSt.h"
+#include "GAM/Actions/StdGame.h"
 
 extern unsigned long g_xMask;   /* 0x004B9C44 */
 #define AI_g_xMask  g_xMask
@@ -31,9 +34,9 @@ MTH3D_tdstVector     AI_g_stCollideResultPoint;      /* 0x004E9400 */
 MTH3D_tdstVector     AI_g_stCollideResultVector;     /* 0x004E93A0 */
 HIE_tdstSuperObject *AI_g_hSuperObjectHit;           /* 0x004E93F8 */
 
-char                 AI_pc_szSlotScoreBuf[16];        /* 0x004E93C0 */
-char                 AI_pc_szSlotDateBuf[16];         /* 0x004E93E0 */
-char                 AI_pc_szSlotNameBuf[8];          /* 0x004E93F0 */
+char                 AI_PC_szSlotScoreBuf[16];        /* 0x004E93C0 */
+char                 AI_PC_szSlotDateBuf[16];         /* 0x004E93E0 */
+char                 AI_PC_szSlotNameBuf[8];          /* 0x004E93F0 */
 /* 0x004B9A94 */
 unsigned long        AI_g_ulSpoMask;
 
@@ -58,7 +61,6 @@ typedef struct AI_tdstTfmtStatus_ {
 extern ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(          /* 0x0045D740 */
     MTH3D_tdstVector *, MTH3D_tdstVector *, HIE_tdstSuperObject *,
     MTH3D_tdstVector *, MTH3D_tdstVector *, HIE_tdstSuperObject **);
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj); /* 0x00413700 */
 
 static void
 AI_fn_v_RayTestPersoAndStoreActorHit(HIE_tdstSuperObject *hCurrentPerso)
@@ -77,7 +79,7 @@ AI_fn_v_RayTestPersoAndStoreActorHit(HIE_tdstSuperObject *hCurrentPerso)
         while (hSuperObjectHit != NULL
                && hSuperObjectHit->ulTypeOfLinkedObject != AI_C_HIE_C_ulActor)
         {
-            hSuperObjectHit = hSuperObjectHit->p_stFather;
+            hSuperObjectHit = hSuperObjectHit->hFatherDyn;
         }
         if (hSuperObjectHit != NULL)
             AI_g_hSuperObjectHit = hSuperObjectHit;
@@ -92,7 +94,7 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
         return 0;
 
     if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso)
-         & AI_C_GAM_C_CustBitRayHit) == 0)
+         & GAM_C_CustBitRayHit) == 0)
         return 0;
 
     if (!fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso, StandardGame)))
@@ -101,41 +103,9 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
     return 1;
 }
 
-typedef struct AI_tdstCharListNode_ {
-    HIE_tdstSuperObject              *hPointerOfCharacter;
-    struct AI_tdstCharListNode_      *pNext;
-} AI_tdstCharListNode;
-
-typedef struct AI_tdstActivityNode_ {
-    HIE_tdstSuperObject              *hPointerOfSectorSO;
-    struct AI_tdstActivityNode_      *pNext;
-} AI_tdstActivityNode;
-
-typedef struct AI_tdstGraphicNode_ {
-    unsigned char                     _pad_0[2];
-    char                              cDisplayMode;
-    unsigned char                     _pad_1;
-    HIE_tdstSuperObject              *hPointerOfSectorSO;
-    struct AI_tdstGraphicNode_       *pNext;
-} AI_tdstGraphicNode;
-
-typedef struct AI_tdstSectorObject_ {
-    AI_tdstCharListNode              *a_pCharListHead;
-    unsigned char                     _pad_04[0x24 - 0x04];
-    AI_tdstGraphicNode               *a_pGraphicHead;
-    unsigned char                     _pad_28[0x2C - 0x28];
-    long                              lNbGraphicNodes;
-    unsigned char                     _pad_30[0x3C - 0x30];
-    AI_tdstActivityNode              *a_pActivityHead;
-    unsigned char                     _pad_40[0x44 - 0x40];
-    long                              lNbActivityNodes;
-} AI_tdstSectorObject;
-
 extern HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector, MTH3D_tdstVector *p_stAbsolutePosition);
 extern char __cdecl SECT_fn_bIsThisSectorVirtual(void *_hSprObjSector);
-extern void __cdecl SECT_fn_vGetMinPointInBorder(void *_hSector, MTH3D_tdstVector *_p_stMinPoint);
-extern void __cdecl SECT_fn_vGetMaxPointInBorder(void *_hSector, MTH3D_tdstVector *_p_stMaxPoint);
-extern unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(void *hSupObj);
+
 extern ACP_tdxBool INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stMinPoint, MTH3D_tdstVector *p_stMaxPoint, MTH_tdxReal *_p_xT);
 
 #define AI_DT_ulUsefulDeltaTime   GAM_g_ulUsefulDeltaTime  /* 0x500434 */
@@ -145,7 +115,6 @@ extern ACP_tdxBool INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stV
 #define AI_GCM_ulCurrentTimerCount GAM_g_ulAccumulatedTime  /* 0x5003EC */
 #define AI_C_HIE_Flag_ulNotHitByRayTrace  ((unsigned long)0x40)
 
-#define AI_M_pfn_GAM_hGetSuperObjectFromStdGame           ((void *(__cdecl *)(void *))&fn_h_StandardGameGetSuperObject)
 /* 0x00411FC0 */
 extern void *__cdecl fn_hSuperObjectGetLastCollidedCharacter(void *hCharacter);
 #define AI_M_pfn_fn_hSuperObjectGetLastCollidedCharacter  fn_hSuperObjectGetLastCollidedCharacter
@@ -161,8 +130,6 @@ static const unsigned long AI_VAA_xEpsilon_bits = 0x3727C5ACu;
 #define AI_VAA_xRadToDeg             AI_K_xRadToDeg   /* 0x0049CCE4 */
 
 extern unsigned long MTH_g_a2048_fInvSquareRootTable[2048];   /* 0x0050BB60 */
-#define AI_VAA_a_lQuickInvNormTable_storage  MTH_g_a2048_fInvSquareRootTable
-#define AI_VAA_p_lQuickInvNormTable  ((const int *)AI_VAA_a_lQuickInvNormTable_storage)
 
 #define AI_M_pfn_fn_p_stSkipThisArgument  fn_p_stSkipThisArgument
 
@@ -171,8 +138,7 @@ extern unsigned long MTH_g_a2048_fInvSquareRootTable[2048];   /* 0x0050BB60 */
         float         xSq_    = *(pz) * *(pz) + *(py) * *(py) + *(px) * *(px); \
         unsigned long ulBits_ = *(unsigned long *)&xSq_; \
         int           lInv_   = (int)(((0xBD800000u - (ulBits_ & 0x7F800000u)) >> 1) & 0x7F800000u) \
-                              + *(const int *)((const char *)AI_VAA_p_lQuickInvNormTable \
-                                               + ((ulBits_ & 0xFFE000) >> 0xB)); \
+                              + (int)MTH_g_a2048_fInvSquareRootTable[(ulBits_ & 0xFFE000) >> 0xD]; \
         float         xInv_   = *(float *)&lInv_; \
         *(px) *= xInv_; *(py) *= xInv_; *(pz) *= xInv_; \
     } while (0)
@@ -182,8 +148,7 @@ extern unsigned long MTH_g_a2048_fInvSquareRootTable[2048];   /* 0x0050BB60 */
         float         xSq_    = (z) * (z) + (y) * (y) + (x) * (x); \
         unsigned long ulBits_ = *(unsigned long *)&xSq_; \
         int           lRes_   = (int)((((ulBits_ & 0x7F800000u) + 0x3F800000u) >> 1) & 0x7F800000u) \
-                              + *(const int *)((const char *)MTH_g_a2048_fSquareRootTable \
-                                               + ((ulBits_ & 0xFFE000) >> 0xB)); \
+                              + (int)MTH_g_a2048_fSquareRootTable[(ulBits_ & 0xFFE000) >> 0xD]; \
         (xRes) = *(float *)&lRes_; \
     } while (0)
 
@@ -191,15 +156,10 @@ extern void __cdecl GEO_vGetPointOfObject(void *hObject, MTH3D_tdstVector *p_stP
 extern void __cdecl GEO_vGetMinMaxPointOfIndexedAlignedBox(void *hObject, short hElement,
                                                            short xBoxIdx, short *p_xMin, short *p_xMax);
 
-#define AI_M_pfn_fn_hGetGeometricZdxOfTypeAtIndex \
-    ((void *(__cdecl *)(unsigned char, unsigned short, void *))&fn_hGetGeometricZdxOfTypeAtIndex)
-
+/* 0x0040CC70 */
 extern float __cdecl GEO_xGetRadiusOfIndexedSphere(void *hObject, short hElement, short xSphereIdx);
 
-#define C_ucTypeZdd (unsigned char)0
-#define C_ucTypeZdm (unsigned char)1
-#define C_ucTypeZde (unsigned char)2
-#define C_ucTypeZdr (unsigned char)3
+#include "GAM/ZdxStuff.h"
 
 #define AI_VPAX_xEpsilon  (1.0e-4f)
 
@@ -208,6 +168,7 @@ extern unsigned char __cdecl fn_ucCollSetGetColliderType(void *hCollSet);
 extern float            __cdecl fn_xCollSetGetColliderReal(void *hCollSet, short wIndex);
 extern MTH3D_tdstVector __cdecl fn_stCollSetGetColliderVector(void *hCollSet, short wIndex);
 #include "AI/GSParam.h"
+#include "AI/StrIntel.h"
 
 extern unsigned char __cdecl CS_fn_eGetPrivilegedActivationZone(unsigned char ucZoneType, void *hCollSet, short wIndex);
 
@@ -241,8 +202,6 @@ extern unsigned char __cdecl GAM_fn_bIsSlotValid(short _wSlotdId);
 long __cdecl fn_xMSSoundGetSaturationDistance(void *h_MSSound);
 long __cdecl fn_xMSSoundGetBackGroundDistance(void *h_MSSound);
 
-#include "GAM/Actions/StdGame.h"
-
 #define AI_M_pfn_fn_pstGetDNMReport_fn1   fn_pstGetDNMReport
 
 #define AI_C_WOT_ulNoObstacle  0x00000000UL
@@ -265,13 +224,12 @@ long __cdecl fn_xMSSoundGetBackGroundDistance(void *h_MSSound);
 
 /* 0x00419B90 */
 extern void *__cdecl fn_p_stDynamGetDynamics(void *h_Dynam);
-#define AI_M_pfn_fn_p_stDynamGetDynamics_fn1  ((char *(__cdecl *)(void *))&fn_p_stDynamGetDynamics)
 /* 0x00479220 */
 extern unsigned short __cdecl fn_xMaskOfObstacle(void *_p_stObstacle);
 #define AI_M_pfn_fn_xMaskOfObstacle_fn1       fn_xMaskOfObstacle
 /* 0x0042DB40 */
 extern unsigned char __cdecl GMT_fn_xTestCollideIdentifierTypeOfGameMaterial(GMT_tdxHandleToGameMaterial _hGameMat, unsigned short _uwType);
-#define AI_M_pfn_GMT_xTestCollideIdType_fn1   ((unsigned char (__cdecl *)(void *, long))&GMT_fn_xTestCollideIdentifierTypeOfGameMaterial)
+#define AI_M_pfn_GMT_xTestCollideIdType_fn1   GMT_fn_xTestCollideIdentifierTypeOfGameMaterial
 
 #define AI_C_xDegToRad_f1   0.017453292f
 
@@ -288,7 +246,7 @@ extern unsigned char __cdecl GMT_fn_xTestCollideIdentifierTypeOfGameMaterial(GMT
         (_v)->eType = E_vt_Vector;                                    \
     } while (0)
 
-#define HIE_C_InvalidSuperObject ((HIE_tdstSuperObject *)0)
+#include "SPO/HieDef.h"
 #define HIE_fn_bIsSuperObjectValid(hSuperObject) ((hSuperObject)!=HIE_C_InvalidSuperObject)
 
 #define AI_CJI_M_Full_GetSetParam_p_stVertex(p_stValue, p_stVect)                        \
@@ -304,7 +262,7 @@ static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleTo
 	return (hChannelArray) ? hChannelArray[uwChannelNumber].hSupObject : NULL;
 }
 
-extern char *__cdecl FUN_0042E540(long lHandle);
+extern char *__cdecl FUN_0042E540(struct IPT_tdstEntryElement_ *hEntry);
 #define AI_M_pfn_pc_szResolveButtonName  FUN_0042E540
 
 /* 0x004221F0 */
@@ -317,7 +275,7 @@ extern long __cdecl pc_GLI_bGetResolutionName(long lMode, char *szName);
 extern long __cdecl fn_lGetNbAvailableSlots(void);
 #define AI_M_pfn_fn_lGetNbAvailableSlots     fn_lGetNbAvailableSlots
 
-char AI_pc_szResolutionNameBuf[60];
+char AI_PC_szResolutionNameBuf[60];
 
 /* 0x0047AC70 */
 extern long __cdecl pc_GLI_lSaveVideoModeToConfig(void);
@@ -331,12 +289,11 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
     HIE_tdstSuperObject *hSuperObjectHit;
     HIE_tdstSuperObject *hSaveSO;
     HIE_tdstSuperObject *hCurrentPerso;
-    AI_tdstCharListNode *hCharacterList;
+    SECT_tdxHandleOfElementLstCharacter            hCharacterList;
     HIE_tdstSuperObject *hSector1;
     HIE_tdstSuperObject *hSector;
-    AI_tdstGraphicNode  *hList;
-    AI_tdstActivityNode *hInterList;
-    AI_tdstSectorObject *p_stSectorObject;
+    SECT_tdxHandleOfElementLstGraphicInteraction   hList;
+    SECT_tdxHandleOfElementLstActivityInteraction  hInterList;
     long                 i, j;
     ACP_tdxBool          bDynamCollide = 0;
 
@@ -366,13 +323,12 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
 
             HIE_bIntersectSegmentWithFirstSuperObject(&AI_g_stCollideParameterPoint, &AI_g_stCollideParameterVector, hSector1, &AI_g_stCollideResultPoint, &AI_g_stCollideResultVector, &AI_g_hSuperObjectHit);
 
-            p_stSectorObject = (AI_tdstSectorObject *)hSector1->hLinkedObject.p_Void;
-            for (i = p_stSectorObject->lNbGraphicNodes, hList = p_stSectorObject->a_pGraphicHead; i > 0; i--, hList = hList->pNext)
+            SECT_M_ForEachGraphicNodeInGraphicInteractionList(hSector1, hList, i)
             {
 
-                if (hList->cDisplayMode == AI_C_SECT_ModeLookOnly)
+                if (SCT_fn_wGetModeInGraphicList(hList) == C_SECT_ModeLookOnly)
                     break;
-                hSector = hList->hPointerOfSectorSO;
+                hSector = SECT_GetSectorInGraphicList(hList);
 
                 if (!SECT_fn_bIsThisSectorVirtual(hSector))
                 {
@@ -389,14 +345,13 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
 
     AI_g_ulSpoMask = 0;
 
-    p_stSectorObject = (AI_tdstSectorObject *)hSector1->hLinkedObject.p_Void;
-    for (i = 0, hCharacterList = p_stSectorObject->a_pCharListHead; hCharacterList != NULL; i++, hCharacterList = hCharacterList->pNext)
+    SECT_M_ForEachCharListInSector(hSector1,hCharacterList,i)
     {
-        hCurrentPerso = hCharacterList->hPointerOfCharacter;
+        hCurrentPerso = SECT_GetCharacterInList(hCharacterList);
 
         if (hCurrentPerso != hSender)
         {
-            if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & AI_C_GAM_C_CustBitRayHit) != 0 &&
+            if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & GAM_C_CustBitRayHit) != 0 &&
                 (fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso,StandardGame))))
             {
                 if (HIE_bIntersectSegmentWithFirstSuperObject(&AI_g_stCollideParameterPoint, &AI_g_stCollideParameterVector, hCurrentPerso, &AI_g_stCollideResultPoint, &AI_g_stCollideResultVector, &hSuperObjectHit))
@@ -406,7 +361,7 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
                     while (hSuperObjectHit != NULL && hSuperObjectHit->ulTypeOfLinkedObject != AI_C_HIE_C_ulActor)
                     {
 
-                        hSuperObjectHit = hSuperObjectHit->p_stFather;
+                        hSuperObjectHit = hSuperObjectHit->hFatherDyn;
                     }
 
                     if (hSuperObjectHit != NULL)
@@ -416,26 +371,25 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
         }
     }
 
-    p_stSectorObject = (AI_tdstSectorObject *)hSector1->hLinkedObject.p_Void;
-    for (i = p_stSectorObject->lNbActivityNodes, hInterList = p_stSectorObject->a_pActivityHead; i > 0; i--, hInterList = hInterList->pNext)
+    SECT_M_ForEachActivityNodeInActivityInteractionList(hSector1,hInterList,i)
     {
         MTH3D_tdstVector     stMin, stMax;
-        AI_tdstSectorObject *p_stNbrSector;
+        SECT_tdxHandleOfSectorObject hSectorObject;
 
-        hSector = hInterList->hPointerOfSectorSO;
-        p_stNbrSector = (AI_tdstSectorObject *)hSector->hLinkedObject.p_Void;
+        hSector = SECT_GetSectorInActivityList(hInterList);
+        hSectorObject = (SECT_tdxHandleOfSectorObject) HIE_fn_hGetSuperObjectObject(hSector);
 
-        SECT_fn_vGetMinPointInBorder(p_stNbrSector, &stMin);
-        SECT_fn_vGetMaxPointInBorder(p_stNbrSector, &stMax);
+        SECT_fn_vGetMinPointInBorder(hSectorObject, &stMin);
+        SECT_fn_vGetMaxPointInBorder(hSectorObject, &stMax);
         if (INT_fn_bDetectIntersectSegmentWithBox(&AI_g_stCollideParameterPoint, &AI_g_stCollideParameterVector, &stMin, &stMax, NULL))
         {
 
-            for (j = 0, hCharacterList = ((AI_tdstSectorObject *)hSector->hLinkedObject.p_Void)->a_pCharListHead; hCharacterList != NULL; j++, hCharacterList = hCharacterList->pNext)
+            SECT_M_ForEachCharListInSector(hSector,hCharacterList,j)
             {
-                hCurrentPerso = hCharacterList->hPointerOfCharacter;
+                hCurrentPerso = SECT_GetCharacterInList(hCharacterList);
                 if (hCurrentPerso != hSender)
                 {
-                    if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & AI_C_GAM_C_CustBitRayHit) != 0 &&
+                    if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & GAM_C_CustBitRayHit) != 0 &&
                         (fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso,StandardGame))))
                     {
                         if (HIE_bIntersectSegmentWithFirstSuperObject(&AI_g_stCollideParameterPoint, &AI_g_stCollideParameterVector, hCurrentPerso, &AI_g_stCollideResultPoint, &AI_g_stCollideResultVector, &hSuperObjectHit))
@@ -444,7 +398,7 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
                             while (hSuperObjectHit != NULL && hSuperObjectHit->ulTypeOfLinkedObject != AI_C_HIE_C_ulActor)
                             {
 
-                                hSuperObjectHit = hSuperObjectHit->p_stFather;
+                                hSuperObjectHit = hSuperObjectHit->hFatherDyn;
                             }
 
                             if (hSuperObjectHit != NULL)
@@ -1356,16 +1310,16 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
     AI_tdstNodeInterpret *p_stTree,
     AI_tdstGetSetParam *p_stValue)
 {
-    long eFuncId = AI_M_eFuncIdInterpret(p_stTree - 1);
+    long eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
     switch ( eFuncId )
     {
     case AI_eFunc_GetInputEntryName:
         {
-            struct IPT_tdstEntryElement_ *IPT_xHandle;
+            IPT_tdxHandleToEntryElement IPT_xHandle;
 
             M_EvalNextParameter(p_stValue);
-            IPT_xHandle = (struct IPT_tdstEntryElement_ *) M_GetSetParam_lValue(p_stValue);
+            IPT_xHandle = (IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(p_stValue);
             M_Full_GetSetParam_String(p_stValue, AI_RT_IPT_fn_szGetEntryActionName(IPT_xHandle));
         }
         return p_stTree;
@@ -1425,9 +1379,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             if (lSlotId == 0) { AI_RT_pc_vEnsureDefaultSlot(); lSlotId = 1; }
 
             pszSlot = AI_RT_pc_szGetSlotString(lSlotId);
-            strncpy(AI_pc_szSlotNameBuf, pszSlot, 3);
-            AI_pc_szSlotNameBuf[3] = '\0';
-            M_Full_GetSetParam_String(p_stValue, AI_pc_szSlotNameBuf);
+            strncpy(AI_PC_szSlotNameBuf, pszSlot, 3);
+            AI_PC_szSlotNameBuf[3] = '\0';
+            M_Full_GetSetParam_String(p_stValue, AI_PC_szSlotNameBuf);
         }
         return p_stTree;
         break;
@@ -1443,9 +1397,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             if (lSlotId == 0) { AI_RT_pc_vEnsureDefaultSlot(); lSlotId = 1; }
 
             pszSlot = AI_RT_pc_szGetSlotString(lSlotId);
-            strcpy(AI_pc_szSlotScoreBuf, pszSlot + 3);
-            AI_pc_szSlotScoreBuf[5] = '\0';
-            M_Full_GetSetParam_String(p_stValue, AI_pc_szSlotScoreBuf);
+            strcpy(AI_PC_szSlotScoreBuf, pszSlot + 3);
+            AI_PC_szSlotScoreBuf[5] = '\0';
+            M_Full_GetSetParam_String(p_stValue, AI_PC_szSlotScoreBuf);
         }
         return p_stTree;
         break;
@@ -1461,9 +1415,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             if (lSlotId == 0) { AI_RT_pc_vEnsureDefaultSlot(); lSlotId = 1; }
 
             pszDate = AI_RT_pc_szFormatSlotDate(AI_RT_pc_lGetSlotId(lSlotId));
-            strncpy(AI_pc_szSlotDateBuf, pszDate, 0x0B);
-            AI_pc_szSlotDateBuf[0x0B] = '\0';
-            M_Full_GetSetParam_String(p_stValue, AI_pc_szSlotDateBuf);
+            strncpy(AI_PC_szSlotDateBuf, pszDate, 0x0B);
+            AI_PC_szSlotDateBuf[0x0B] = '\0';
+            M_Full_GetSetParam_String(p_stValue, AI_PC_szSlotDateBuf);
         }
         return p_stTree;
         break;
@@ -1888,10 +1842,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
     MTH3D_tdstVector stReactionVector;
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    stInitVector = *(MTH3D_tdstVector *)p_stValue->uParam.a_xVectorValue;
+    stInitVector = M_GetSetParam_stVectorValue(p_stValue);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    stNormalVector = *(MTH3D_tdstVector *)p_stValue->uParam.a_xVectorValue;
+    stNormalVector = M_GetSetParam_stVectorValue(p_stValue);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
     xCoefAbsorption = M_ReturnParam_xValue(p_stValue);
@@ -1905,7 +1859,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
     MTH3D_M_vMulScalarVector(&stReactionVector, xCoefAbsorption, &stReactionVector);
 
     p_stValue->eType = 0x15;
-    *(MTH3D_tdstVector *)p_stValue->uParam.a_xVectorValue = stReactionVector;
+    M_GetSetParam_stVectorValue(p_stValue) = stReactionVector;
     return p_stTree;
 }
 
@@ -1985,8 +1939,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorAndAngle(
     case 0xBC:
         if (bASourceVectorIsNull)
         {
-            p_stTree = (AI_tdstNodeInterpret *)AI_M_pfn_fn_p_stSkipThisArgument(p_stTree);
             xResult  = 0.0f;
+            p_stTree = (AI_tdstNodeInterpret *)AI_M_pfn_fn_p_stSkipThisArgument(p_stTree);
         }
         else
         {
@@ -2327,7 +2281,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_GetComputationFrequency(
 AI_tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    long                  eFuncId = *(long *)((char *)p_stTree - 8);
+    long                  eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject  *hPerso;
     AI_tdstGetSetParam    stParam;
     MTH3D_tdstVector      stStartPosition;
@@ -2349,10 +2303,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
     MTH3D_M_vNullVector(&stNullVector);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    stStartPosition = *(MTH3D_tdstVector *)stParam.uParam.a_xVectorValue;
+    stStartPosition = M_GetSetParam_stVectorValue(&stParam);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-    stEndPosition = *(MTH3D_tdstVector *)stParam.uParam.a_xVectorValue;
+    stEndPosition = M_GetSetParam_stVectorValue(&stParam);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
     xDeltaZ = M_ReturnParam_xValue(&stParam);
@@ -2377,7 +2331,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
         AI_CJI_M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
         return (p_stTree);
     }
-    p_stDynamic = (DNM_tdstDynamics *)AI_M_pfn_fn_p_stDynamGetDynamics_fn1(h_Dynam);
+    p_stDynamic = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics(h_Dynam);
     if (!p_stDynamic)
     {
         AI_CJI_M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
@@ -2502,7 +2456,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetButtonName(
 
     M_EvalNextParameter(&stParam);
     M_Full_GetSetParam_String(p_stValue,
-                                 AI_M_pfn_pc_szResolveButtonName(M_GetSetParam_lValue(&stParam)));
+                                 AI_M_pfn_pc_szResolveButtonName((struct IPT_tdstEntryElement_ *)M_GetSetParam_lValue(&stParam)));
     return(p_stTree);
 }
 
@@ -2563,7 +2517,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stTextToInt(
 AI_tdstNodeInterpret *__cdecl fn_p_stOptionRecupererFunc(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long eFuncId = *(unsigned long *)((char *)p_stTree - 8);
+    unsigned long eFuncId = M_eFuncIdInterpret(p_stTree-1);
     long          lValue;
     (void)p_SuperObjPerso;
 
@@ -2619,7 +2573,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetCurrentResolution(
     p_stValue->eType = 6;
     return p_stTree;
 }
-AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stSaveVideoMode(
+AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stSaveVideoMode(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     (void)p_SuperObjPerso;
@@ -2628,7 +2582,7 @@ AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stSaveVideoMode(
     return p_stTree;
 }
 #define AI_M_pfn_pc_GLI_lIsResolutionAvailable  pc_GLI_lIsResolutionAvailable
-AI_tdstNodeInterpret *__cdecl AI_pc_fn_p_stIsResolutionAvailable(
+AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stIsResolutionAvailable(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
@@ -2646,8 +2600,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNameResolution(
     M_EvalNextParameter(p_stValue);
     lValue = M_GetSetParam_lValue(p_stValue);
 
-    AI_M_pfn_pc_GLI_vGetResolutionName(lValue, AI_pc_szResolutionNameBuf);
-    M_Full_GetSetParam_String(p_stValue, AI_pc_szResolutionNameBuf);
+    AI_M_pfn_pc_GLI_vGetResolutionName(lValue, AI_PC_szResolutionNameBuf);
+    M_Full_GetSetParam_String(p_stValue, AI_PC_szResolutionNameBuf);
 
     return(p_stTree);
 }

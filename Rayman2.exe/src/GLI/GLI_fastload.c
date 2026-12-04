@@ -8,7 +8,7 @@
   take most of a level load. The bar is still drawn into its buffer at every step
   (GLI_FillProgressBarSpan); only the copy to the screen and the flip are skipped while
   the last one is more recent than GLI_C_ulProgressRefreshPeriod. The end of the load
-  shows the full image again (FUN_0045edf0), so the last steps are never lost.
+  shows the full image again (GLI_PC_fn_vShowProgressUiIfOverlay), so the last steps are never lost.
  =======================================================================================
  */
 #ifdef RAYMAN2_FAST_LOADING

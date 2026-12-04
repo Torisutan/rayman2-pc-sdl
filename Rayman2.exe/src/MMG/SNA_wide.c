@@ -6,8 +6,8 @@
                 (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data")
 
   The .sna files hold the blocks of the modules' memory as the game was saved, with 32-bit
-  pointers; their relocation tables (SNA_pc_pReadGptTable) name every pointer slot of a block
-  and the block its target lies in. SNA_pc_vLoadAndRelocate copies the blocks into the
+  pointers; their relocation tables (SNA_PC_pReadGptTable) name every pointer slot of a block
+  and the block its target lies in. SNA_PC_vLoadAndRelocate copies the blocks into the
   modules' memory and moves each slot by its target block's delta. Here the blocks stay as the
   file holds them: a pointer is read as the address it was written for (its source address),
   and the per-module loaders build their native objects from the source addresses, as the
@@ -45,7 +45,7 @@ extern void __cdecl Mmg_fn_vGiveInformationBlock(unsigned char ucModuleId, unsig
 extern unsigned char g_ucGliModuleId;
 
 #define C_lMaxBlocks        16      /* fix 5, level 3 */
-#define C_ucNoTarget        0xFF    /* a slot the engine leaves as it is (SNA_pc_vLoadAndRelocate) */
+#define C_ucNoTarget        0xFF    /* a slot the engine leaves as it is (SNA_PC_vLoadAndRelocate) */
 #define C_lNbBlockIds       (0x100 * 10)    /* module * 10 + block, as SNA_C_pRelocDelta */
 #define C_lAliasFix         0
 #define C_lAliasLevel       1
@@ -71,7 +71,7 @@ typedef struct tdstBlock_
     unsigned long  ulNotSlot;
     unsigned long  ulWrongTarget;
     unsigned char  bFix;            /* loaded with the fix's key */
-    unsigned char *p_ucEngine;      /* where SNA_pc_vLoadAndRelocate put the block */
+    unsigned char *p_ucEngine;      /* where SNA_PC_vLoadAndRelocate put the block */
     void          *p_vNatives;      /* the native objects built from it: a list of allocations */
 } tdstBlock;
 
@@ -97,9 +97,9 @@ static unsigned long gs_ulMemoCount;
 static unsigned char *gs_d_ucGpt;
 static unsigned long gs_ulGptSize;
 static unsigned long gs_ulGptPos;
-static SNA_pc_tdstGptTable *gs_p_stGptTable;
-static SNA_pc_tdstRelocSlot *gs_p_stGptCursor;
-static SNA_pc_tdstRelocSlot *gs_p_stGptEnd;
+static SNA_PC_tdstGptTable *gs_p_stGptTable;
+static SNA_PC_tdstRelocSlot *gs_p_stGptCursor;
+static SNA_PC_tdstRelocSlot *gs_p_stGptEnd;
 static unsigned long gs_ulGptSlots;
 static unsigned long gs_ulGptReached;
 static unsigned long gs_ulGptStreams;
@@ -249,9 +249,9 @@ static tdstBlock *fn_p_stNewBlock(unsigned char ucModule, unsigned char ucBlock)
 }
 
 /* the block's slots from its table record (none when the table has no record for it) */
-static unsigned char fn_bTakeSlots(tdstBlock *p_stBlock, SNA_pc_tdstGptTable *p_stTable)
+static unsigned char fn_bTakeSlots(tdstBlock *p_stBlock, SNA_PC_tdstGptTable *p_stTable)
 {
-    SNA_pc_tdstGptRecord *p_stRecord = NULL;
+    SNA_PC_tdstGptRecord *p_stRecord = NULL;
     unsigned long ulSlot;
     unsigned int uiRecord;
 
@@ -283,8 +283,8 @@ static unsigned char fn_bTakeSlots(tdstBlock *p_stBlock, SNA_pc_tdstGptTable *p_
 
 unsigned char SNA_fn_bWideLoadFile(char *_szFile)
 {
-    SNA_pc_tdstStream stStream;
-    SNA_pc_tdstGptTable *p_stTable;
+    SNA_PC_tdstStream stStream;
+    SNA_PC_tdstGptTable *p_stTable;
     tdstBlock *p_stBlock;
     unsigned long ulHeader;
     unsigned long ulRead = 0;
@@ -296,16 +296,16 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile)
     long *a_lAlias = gs_a_a_lAlias[bFix ? C_lAliasFix : C_lAliasLevel];
     tdstBlock *p_stKept;
 
-    SNA_pc_vInitLoadLists();
+    SNA_PC_vInitLoadLists();
     memset(a_lAlias, 0, sizeof(gs_a_a_lAlias[0]));
     memset(&stStream, 0, sizeof(stStream));
-    if (!SNA_pc_bOpenFile(_szFile, 2, 3, &stStream))
+    if (!SNA_PC_bOpenFile(_szFile, 2, 3, &stStream))
         return 0;
-    p_stTable = SNA_pc_pReadGptTable();
+    p_stTable = SNA_PC_pReadGptTable();
     if (p_stTable == NULL)
         bOk = 0;
-    /* the file's layout, as SNA_pc_vLoadAndRelocate reads it */
-    if (bOk && SNA_pc_M_bReadFile(stStream.hFile, &ulHeader, 4, &ulRead))
+    /* the file's layout, as SNA_PC_vLoadAndRelocate reads it */
+    if (bOk && SNA_PC_M_bReadFile(stStream.hFile, &ulHeader, 4, &ulRead))
     {
         while (SNA_fn_ulFRead(&ucModule, 1, 1, &stStream) != 0)
         {
@@ -326,9 +326,9 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile)
             SNA_fn_ulFRead(&ulSize, 4, 1, &stStream);
             if (ulSize == 0)
                 continue;
-            if (!SNA_pc_bIsBlockInLoadList(ucModule, (char)ucBlock))
+            if (!SNA_PC_bIsBlockInLoadList(ucModule, (char)ucBlock))
             {
-                SNA_pc_ulSeek(&stStream, (long)ulSize, 1);
+                SNA_PC_ulSeek(&stStream, (long)ulSize, 1);
                 continue;
             }
             p_stBlock = fn_p_stNewBlock(ucModule, ucBlock);
@@ -352,8 +352,8 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile)
             SNA_fn_ulFRead(p_stBlock->d_ucData, 1, ulSize, &stStream);
         }
     }
-    SNA_pc_vFreeGptTable(p_stTable);
-    SNA_pc_bCloseFile(&stStream);
+    SNA_PC_vFreeGptTable(p_stTable);
+    SNA_PC_bCloseFile(&stStream);
     return bOk;
 }
 
@@ -522,29 +522,29 @@ SNA_tdxWideAddress SNA_fn_xWideReadPointer(SNA_tdxWideAddress _xSlot)
 
 unsigned char SNA_fn_bWideOpenGpt(char *_szFile)
 {
-    SNA_pc_tdhFile hFile;
+    SNA_PC_tdhFile hFile;
     unsigned long ulRead = 0;
 
-    SNA_pc_vInitLoadLists();
+    SNA_PC_vInitLoadLists();
     gs_bGptFix = (unsigned char)(SNA_g_ucNextRelocationTableToLoad == 0xFF);
     free(gs_d_ucGpt);
     gs_d_ucGpt = NULL;
     gs_ulGptSize = gs_ulGptPos = 0;
-    hFile = SNA_pc_M_hOpenFile(_szFile, SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting, SNA_pc_C_ulAttributeNormal);
-    if (hFile == SNA_pc_C_hInvalidFile)
+    hFile = SNA_PC_M_hOpenFile(_szFile, SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal);
+    if (hFile == SNA_PC_C_hInvalidFile)
         return 0;
-    gs_ulGptSize = SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekEnd);
-    SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekBegin);
+    gs_ulGptSize = SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
+    SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin);
     gs_d_ucGpt = (unsigned char *)malloc(gs_ulGptSize + 4);
-    if (gs_d_ucGpt == NULL || !SNA_pc_M_bReadFile(hFile, gs_d_ucGpt, gs_ulGptSize, &ulRead) || ulRead != gs_ulGptSize)
+    if (gs_d_ucGpt == NULL || !SNA_PC_M_bReadFile(hFile, gs_d_ucGpt, gs_ulGptSize, &ulRead) || ulRead != gs_ulGptSize)
     {
-        SNA_pc_M_bCloseFile(hFile);
+        SNA_PC_M_bCloseFile(hFile);
         free(gs_d_ucGpt);
         gs_d_ucGpt = NULL;
         return 0;
     }
-    SNA_pc_M_bCloseFile(hFile);
-    gs_p_stGptTable = SNA_pc_pReadGptTable();
+    SNA_PC_M_bCloseFile(hFile);
+    gs_p_stGptTable = SNA_PC_pReadGptTable();
     gs_p_stGptCursor = gs_p_stGptEnd = NULL;
     if (gs_p_stGptTable != NULL && gs_p_stGptTable->ucNbRecords != 0)
     {
@@ -571,7 +571,7 @@ unsigned long SNA_fn_ulWideGptLong(unsigned char *_p_bPointer)
     unsigned long ulValue = fn_ulGptDword();
     unsigned char bPointer = 0;
 
-    /* as SNA_pc_ulReadAndRelocateLong: the next slot of the table, when its value is this one */
+    /* as SNA_PC_ulReadAndRelocateLong: the next slot of the table, when its value is this one */
     if (gs_p_stGptCursor < gs_p_stGptEnd && ulValue == gs_p_stGptCursor->ulValue)
     {
         ulValue = fn_ulAliased(ulValue, gs_p_stGptCursor->ucModule, gs_p_stGptCursor->ucBlock, gs_bGptFix);
@@ -606,7 +606,7 @@ unsigned char SNA_fn_bWideCloseGpt(void)
 
     if (!bOk)
         gs_ulGptBad++;
-    SNA_pc_vFreeGptTable(gs_p_stGptTable);
+    SNA_PC_vFreeGptTable(gs_p_stGptTable);
     gs_p_stGptTable = NULL;
     gs_p_stGptCursor = gs_p_stGptEnd = NULL;
     free(gs_d_ucGpt);
@@ -629,9 +629,9 @@ static int fn_iCompareSoundSlots(const void *p_vA, const void *p_vB)
 
 unsigned char SNA_fn_bWideLoadSoundTable(char *_szFile)
 {
-    SNA_pc_tdhFile hFile;
-    SNA_pc_tdstGptTable *p_stTable;
-    SNA_pc_tdstRelocSlot *p_stSlot;
+    SNA_PC_tdhFile hFile;
+    SNA_PC_tdstGptTable *p_stTable;
+    SNA_PC_tdstRelocSlot *p_stSlot;
     tdstSoundTable *p_stSound;
     unsigned char *d_ucFile;
     unsigned long ulSize;
@@ -646,26 +646,26 @@ unsigned char SNA_fn_bWideLoadSoundTable(char *_szFile)
     free(p_stSound->d_stSlot);
     free(p_stSound->d_ucReached);
     memset(p_stSound, 0, sizeof(tdstSoundTable));
-    hFile = SNA_pc_M_hOpenFile(_szFile, SNA_pc_C_ulAccessRead, SNA_pc_C_ulOpenExisting, SNA_pc_C_ulAttributeNormal);
-    if (hFile == SNA_pc_C_hInvalidFile)
+    hFile = SNA_PC_M_hOpenFile(_szFile, SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal);
+    if (hFile == SNA_PC_C_hInvalidFile)
         return 0;
-    ulSize = SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekEnd);
-    SNA_pc_M_ulSeekFile(hFile, 0, SNA_pc_C_ulSeekBegin);
+    ulSize = SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
+    SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin);
     d_ucFile = (unsigned char *)malloc(ulSize + 8);
-    if (d_ucFile == NULL || !SNA_pc_M_bReadFile(hFile, d_ucFile, ulSize, &ulRead) || ulRead != ulSize)
+    if (d_ucFile == NULL || !SNA_PC_M_bReadFile(hFile, d_ucFile, ulSize, &ulRead) || ulRead != ulSize)
     {
-        SNA_pc_M_bCloseFile(hFile);
+        SNA_PC_M_bCloseFile(hFile);
         free(d_ucFile);
         return 0;
     }
-    SNA_pc_M_bCloseFile(hFile);
-    /* the table as SNA_pc_vOpenSndFile reads it: the engine's key with the sound table's kind
+    SNA_PC_M_bCloseFile(hFile);
+    /* the table as SNA_PC_vOpenSndFile reads it: the engine's key with the sound table's kind
        (read before the engine's, as the loaders need it; the read changes no load state
        without the protection) */
-    ucKind = SNA_pc_g_ucNextRelocationTableKind;
-    SNA_pc_g_ucNextRelocationTableKind = 2;
-    p_stTable = SNA_pc_pReadGptTable();
-    SNA_pc_g_ucNextRelocationTableKind = ucKind;
+    ucKind = SNA_PC_g_ucNextRelocationTableKind;
+    SNA_PC_g_ucNextRelocationTableKind = 2;
+    p_stTable = SNA_PC_pReadGptTable();
+    SNA_PC_g_ucNextRelocationTableKind = ucKind;
     p_stSlot = NULL;
     if (p_stTable != NULL && p_stTable->ucNbRecords != 0)
     {
@@ -673,13 +673,13 @@ unsigned char SNA_fn_bWideLoadSoundTable(char *_szFile)
         ulNbTableSlots = p_stTable->d_stRecord[0].ulNbSlots;
     }
     /* the file: (bank id, slot) pairs; each slot moved by the delta of the block the table's
-       next slot names (SNA_pc_vReadAndRelocateSnd) */
+       next slot names (SNA_PC_vReadAndRelocateSnd) */
     p_stSound->ulNbSlots = ulSize / 8;
     p_stSound->d_stSlot = (tdstSoundSlot *)malloc(p_stSound->ulNbSlots * sizeof(tdstSoundSlot) + 1);
     p_stSound->d_ucReached = (unsigned char *)calloc(p_stSound->ulNbSlots / 8 + 1, 1);
     if (p_stSound->d_stSlot == NULL || p_stSound->d_ucReached == NULL)
     {
-        SNA_pc_vFreeGptTable(p_stTable);
+        SNA_PC_vFreeGptTable(p_stTable);
         free(d_ucFile);
         p_stSound->ulNbSlots = 0;
         return 0;
@@ -697,7 +697,7 @@ unsigned char SNA_fn_bWideLoadSoundTable(char *_szFile)
     if (ulNbTableSlots != p_stSound->ulNbSlots)
         p_stSound->ulBad++;
     qsort(p_stSound->d_stSlot, p_stSound->ulNbSlots, sizeof(tdstSoundSlot), fn_iCompareSoundSlots);
-    SNA_pc_vFreeGptTable(p_stTable);
+    SNA_PC_vFreeGptTable(p_stTable);
     free(d_ucFile);
     return (unsigned char)(p_stSound->ulBad == 0);
 }

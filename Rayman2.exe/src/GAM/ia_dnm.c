@@ -1,4 +1,5 @@
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/StdGame.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/STRUCTUR/State.h"
 #include "AI/AI_types.h"
@@ -18,10 +19,10 @@
 #include "MEC/DNMRepor.h"
 #include "PRF.h"
 
-#define C_WOT_ulMobile 0x00010000
+#include "MEC/DNMSurSt.h"
 
-#define DNM_M_vDynamicsSetSpeedAnim(_p_stDynamics,pstSpeedAnim) \
-    MTH3D_M_vCopyVector(DNM_M_p_stDynamicsGetSpeedAnim(_p_stDynamics), pstSpeedAnim)
+#include "MEC/dnmdynam.h"
+#include "HIE/HieSpObj.h"
 
 /* 0x0040FF90 */
 MTH3D_tdstVector *__cdecl PLA_fn_stGetLinearSpeedVector(HIE_tdstSuperObject *p_stSuperObject, short sLastFrame);
@@ -37,9 +38,7 @@ extern void __cdecl fn_vDynamSetUsedMechanics(void *h_Dynam, long eUsedMechanics
 struct DNM_stMecBaseIdCard;
 void __cdecl DNM_fn_vChangeIdCard(DNM_tdstDynamics *p_stDynamics, struct DNM_stMecBaseIdCard *hNewIdCard);
 
-extern void __cdecl GLI_xGetMaterialTextureScrollingCoef(ACP_tdxHandleOfMaterial hMaterial, long lNumberOfTexture,
-                                                         long *p_bSwitch, MTH_tdxReal *p_fUSpeed,
-                                                         MTH_tdxReal *p_fVSpeed);
+#include "GLI/Material.h"
 extern ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject(MTH3D_tdstVector *p_stVertexA,
                                                                      MTH3D_tdstVector *p_stVertexB,
                                                                      MTH3D_tdstVector *p_stVectAB,

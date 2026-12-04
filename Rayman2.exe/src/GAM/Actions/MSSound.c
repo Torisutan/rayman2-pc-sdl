@@ -27,15 +27,17 @@ long __cdecl fn_xMSSoundGetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound)
 }
 
 /* 0x00411190 */
-extern unsigned long __cdecl GAM_pc_fn_ulGetHolderSize8(void);
-extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);
+extern unsigned long __cdecl GAM_PC_fn_ulGetHolderSize8(void);
 
 extern unsigned char __cdecl SAI_fn_bInsertLongInTable(void *_p_vValue, unsigned short _eFlags);
 extern unsigned char __cdecl SAI_fn_bRemoveValueFromTable(void *_p_vValue, unsigned short _eFlags);
 
 #define C_Sound_SAIInitFlags ((unsigned short)0x0032)
 
+#include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
+#include "GAM/ZeMem.h"
 
 extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
@@ -58,7 +60,11 @@ void __cdecl fn_vMSSoundAlloc(struct tdstEngineObject_ *p_stObject)
 /* 0x00415760 */
 void *__cdecl fn_h_MSSoundRealAlloc(void)
 {
-    return fnp_vGameMallocInHLM((unsigned int)GAM_pc_fn_ulGetHolderSize8());
+    void *h_MSSound;
+
+    h_MSSound = M_p_GameMallocInHLM((unsigned int)GAM_PC_fn_ulGetHolderSize8());
+
+    return(h_MSSound);
 }
 
 void __cdecl fn_vMSSoundFreeInitValueSAI(MS_tdxHandleToMSSound h_MSSound);
@@ -129,7 +135,7 @@ void __cdecl fn_vMSSoundCopyClone(struct tdstEngineObject_ *p_stObjectDest, stru
 {
     memcpy(p_stObjectDest->h_MSSound,
            p_stObjectSrc->h_MSSound,
-           GAM_pc_fn_ulGetHolderSize8());
+           GAM_PC_fn_ulGetHolderSize8());
 }
 
 /* 0x00415930 */

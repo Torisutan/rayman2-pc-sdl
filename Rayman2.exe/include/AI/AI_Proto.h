@@ -18,4 +18,8 @@ void __cdecl AI_fn_vMemoryLogFile(void *, unsigned char, char *, unsigned long);
 void __cdecl fn_vSecondPassOfMindLoading(AI_tdstMind *p_stMind, unsigned char _bPersoInFix,
                                          unsigned long _eObjectInit);
 
+#define AI_C_ActionMalloc  0
+#define AI_C_ActionRealloc 1
+#define AI_C_ActionFree    2
+
 #endif

@@ -6,36 +6,26 @@
 #include "SPO/SPO_types.h"
 #include "POS/POS_types.h"
 #include "HIE/HIE_globals.h"
+#include "LST/LstDef2.h"
 
-typedef struct HIE_tdstSuperObject HIE_tdstSuperObject;
+typedef struct HIE_tdstSuperObject_ HIE_tdstSuperObject;
+#include "SPO/HieHand.h"
 typedef union HIE_tduLinkedObject HIE_tduLinkedObject;
-typedef struct HIE_tdstVector HIE_tdstVector;
 
 union HIE_tduLinkedObject
 {
     HIE_tdstSuperObject *p_stSuperObject;
+	struct tdstEngineObject_					* p_stCharacter;
     void *p_Void;
 };
 
-struct HIE_tdstVector
-{
-    float x;
-    float y;
-    float z;
-};
-
-struct HIE_tdstSuperObject
+struct HIE_tdstSuperObject_
 {
     unsigned long ulTypeOfLinkedObject;
     HIE_tduLinkedObject hLinkedObject;
 
-    HIE_tdstSuperObject *p_stFirstChild;
-    HIE_tdstSuperObject *p_stLastChild;
-    long lNumberOfChildren;
-
-    HIE_tdstSuperObject *p_stNextBrother;
-    HIE_tdstSuperObject *p_stPrevBrother;
-    HIE_tdstSuperObject *p_stFather;
+    LST2_M_DynamicParentDeclaration(struct HIE_tdstSuperObject_*)
+    LST2_M_DynamicChildDeclaration(struct HIE_tdstSuperObject_*, struct HIE_tdstSuperObject_*)
 
     void *hLocalMatrix;
     void *hGlobalMatrix;
@@ -44,15 +34,16 @@ struct HIE_tdstSuperObject
     unsigned long ulFlags;
     void *hBoundingVolume;
     float fTransparenceLevel;
-    HIE_tdstVector stSemiLookAtVector;
+    MTH3D_tdstVector stSemiLookAtVector;
 };
+
+#include "SPO/HieDef.h"
 
 /* 0x00514ea0 */
 extern long HIE_gs_lCurrentFrame;
 
 #define HIE_g_p_stCurrentInCamCoordsMatrix g_p_stCurrentInCamCoordsMatrix
 
-#define HIE_C_lCounterNotValid (-1)
 #define HIE_C_lMaxMatrixInStack 0x32
 
 extern POS_tdstCompletePosition HIE_g_a_stCameraMatrixStack[HIE_C_lMaxMatrixInStack + 1];
@@ -96,15 +87,6 @@ static __inline void *HIE_fn_hGetSuperObjectObject(HIE_tdstSuperObject *_hSprObj
     return _hSprObj->hLinkedObject.p_Void;
 }
 
-#define HIE_M_xGetSuperObjectMember(_hSprObj,_member) ((_hSprObj)->_member)
-
-#define HIE_M_ForEachChildOf(_hSprObj,_hChild,_i) \
-    for ((_i)=0,(_hChild)=(_hSprObj)->p_stFirstChild; (_hChild)!=NULL; (_i)++,(_hChild)=(_hChild)->p_stNextBrother)
-#define HIE_M_hGetSuperObjectFather(_hSprObj) ((_hSprObj)->p_stFather)
-static __inline HIE_tdstSuperObject *HIE_fn_hGetSuperObjectFather(HIE_tdstSuperObject *_hSprObj)
-{
-    return _hSprObj->p_stFather;
-}
 static __inline POS_tdstCompletePosition *HIE_fn_hGetSuperObjectMatrix(HIE_tdstSuperObject *_hSprObj)
 {
     return (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix;
@@ -112,53 +94,6 @@ static __inline POS_tdstCompletePosition *HIE_fn_hGetSuperObjectMatrix(HIE_tdstS
 static __inline POS_tdstCompletePosition *HIE_fn_hGetSuperObjectGlobalMatrix(HIE_tdstSuperObject *_hSprObj)
 {
     return (POS_tdstCompletePosition *)_hSprObj->hGlobalMatrix;
-}
-
-static __inline void HIE_fn_vSuperObjectIsolate(HIE_tdstSuperObject *_hSprObj)
-{
-    if (_hSprObj->p_stNextBrother != NULL)
-        _hSprObj->p_stNextBrother->p_stPrevBrother = _hSprObj->p_stPrevBrother;
-    if (_hSprObj->p_stPrevBrother != NULL)
-        _hSprObj->p_stPrevBrother->p_stNextBrother = _hSprObj->p_stNextBrother;
-    if (_hSprObj->p_stFather != NULL)
-    {
-        _hSprObj->p_stFather->lNumberOfChildren--;
-        if (_hSprObj->p_stFather->p_stFirstChild == _hSprObj)
-            _hSprObj->p_stFather->p_stFirstChild = _hSprObj->p_stNextBrother;
-        if (_hSprObj->p_stFather->p_stLastChild == _hSprObj)
-            _hSprObj->p_stFather->p_stLastChild = _hSprObj->p_stPrevBrother;
-    }
-    _hSprObj->p_stNextBrother = NULL;
-    _hSprObj->p_stPrevBrother = NULL;
-    _hSprObj->p_stFather      = NULL;
-}
-
-static __inline void HIE_fn_vSuperObjectAddTail(HIE_tdstSuperObject *_hParent, HIE_tdstSuperObject *_hSprObj)
-{
-    HIE_fn_vSuperObjectIsolate(_hSprObj);
-    _hSprObj->p_stNextBrother = NULL;
-    _hSprObj->p_stPrevBrother = _hParent->p_stLastChild;
-    _hSprObj->p_stFather      = _hParent;
-    if (_hParent->p_stFirstChild == NULL)
-        _hParent->p_stFirstChild = _hSprObj;
-    else
-        _hParent->p_stLastChild->p_stNextBrother = _hSprObj;
-    _hParent->p_stLastChild = _hSprObj;
-    _hParent->lNumberOfChildren++;
-}
-
-static __inline void HIE_fn_vSuperObjectAddHead(HIE_tdstSuperObject *_hParent, HIE_tdstSuperObject *_hSprObj)
-{
-    HIE_fn_vSuperObjectIsolate(_hSprObj);
-    _hSprObj->p_stPrevBrother = NULL;
-    _hSprObj->p_stNextBrother = _hParent->p_stFirstChild;
-    _hSprObj->p_stFather      = _hParent;
-    if (_hParent->p_stLastChild == NULL)
-        _hParent->p_stLastChild = _hSprObj;
-    else
-        _hParent->p_stFirstChild->p_stPrevBrother = _hSprObj;
-    _hParent->p_stFirstChild = _hSprObj;
-    _hParent->lNumberOfChildren++;
 }
 
 static __inline void HIE_fn_vValidateGlobalMatrix(HIE_tdstSuperObject *_hSprObj)

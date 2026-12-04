@@ -10,11 +10,6 @@
 extern "C" {
 #endif
 
-#ifndef HIE_tdxHandleToSuperObject_DEFINED
-#define HIE_tdxHandleToSuperObject_DEFINED
-typedef HIE_tdstSuperObject *HIE_tdxHandleToSuperObject;
-#endif
-
 typedef struct tdstAlwaysModelList_ *ALW_tdxHandleToModelList;
 
 LST2_M_DynamicUseListOf(ALW_tdxHandleToModelList);
@@ -36,16 +31,6 @@ typedef struct tdstAlways_
 } tdstAlways;
 
 typedef tdstAlways ALW_tdstAlways;
-
-typedef struct tdstStructureHandleFunction_
-{
-    void          (__cdecl *p_fn_vCopyCloneMSFunction)(struct tdstEngineObject_ *, struct tdstEngineObject_ *);
-    unsigned long (__cdecl *p_fn_ulSizeOfFunction)(void);
-    void          (__cdecl *p_fn_vAllocFunction)(struct tdstEngineObject_ *);
-    void          (__cdecl *p_fn_vFreeFunction)(struct tdstEngineObject_ *);
-    void          (__cdecl *p_fn_vInitFunction)(struct tdstEngineObject_ *, int);
-    void          (__cdecl *p_fn_vDesinitFunction)(struct tdstEngineObject_ *, int);
-} tdstStructureHandleFunction;
 
 /* 0x0040BCC0 */
 HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(

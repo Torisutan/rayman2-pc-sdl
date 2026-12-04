@@ -42,7 +42,7 @@ ACP_tdxIndex PRT_fn_xComputeNbParticlesToInject ( PRT_tdstParticlesSource *_p_st
 #include "GAM/GAM_globals.h"
 
 /* 0x004468d0 */
-void __cdecl GAM_pc_fn_vSetParticuleRate(float xRate)
+void __cdecl GAM_PC_fn_vSetParticuleRate(float xRate)
 {
-    GAM_pc_g_xParticuleRate = xRate;
+    GAM_PC_g_xParticuleRate = xRate;
 }

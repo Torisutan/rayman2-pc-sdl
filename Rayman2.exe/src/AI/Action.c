@@ -5,11 +5,7 @@
 #include "AI/ActParam.h"
 #include "GAM/GAM_types.h"
 
-#define STRING1_TO_CHAR(str1) ((char) (*((char *)str1)))
-#define C_ACTION_PARAM        "A"
-#define C_VECTOR_PARAM        "V"
-#define C_REAL_PARAM          "X"
-#define C_LONG_PARAM          "L"
+#include "AI/ConvCst.h"
 
 /* 0x00481120 */
 AI_tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdstSuperObject *p_SuperObjPerso,

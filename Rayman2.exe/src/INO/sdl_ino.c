@@ -37,12 +37,12 @@
 #include "INO/Joystick.h"
 #include "INO/sdl_ino.h"
 
-short __cdecl INO_pc_ReadMouse(INO_tdstDevice *pDevice);
-short __cdecl INO_pc_ReadKeyboard(INO_tdstDevice *pDevice);
-short __cdecl INO_pc_ReadJoystick(INO_tdstDevice *pDevice);
-float __cdecl INO_pc_xGetMouseAxis(INO_tdstDevice *pDevice);
+short __cdecl INO_PC_ReadMouse(INO_tdstDevice *pDevice);
+short __cdecl INO_PC_ReadKeyboard(INO_tdstDevice *pDevice);
+short __cdecl INO_PC_ReadJoystick(INO_tdstDevice *pDevice);
+float __cdecl INO_PC_xGetMouseAxis(INO_tdstDevice *pDevice);
 
-extern unsigned short INO_pc_g_a_wActiveKey_storage[];    /* INO/INO.c */
+extern unsigned short INO_PC_g_a_wActiveKey_storage[];    /* INO/INO.c */
 
 #define C_wMaxActiveKey   0x80
 #define C_lWheelDelta     120
@@ -243,7 +243,7 @@ void __cdecl INO_fn_vReleaseSDLInput(void)
     {
         if ( gs_a_stSlot[wSlot].p_stDevice != NULL )
         {
-            INO_pc_wReleaseDeviceSlot(gs_a_stSlot[wSlot].p_stDevice);
+            INO_PC_wReleaseDeviceSlot(gs_a_stSlot[wSlot].p_stDevice);
         }
     }
     SDL_RemoveEventWatch(fn_bWatchEvent, NULL);
@@ -282,7 +282,7 @@ short __cdecl INO_fn_wGetNbDevices(unsigned short uwType)
 /*
  ----------------------------------------------------------------------------------------
   Description   : Keyboard: active key list and layout as in the PC setup
-                  (INO_pc_wSetupKeyboardDI)
+                  (INO_PC_wSetupKeyboardDI)
  ----------------------------------------------------------------------------------------
  */
 static short fn_wSetupKeyboard(INO_tdstDevice *pDevice)
@@ -295,9 +295,9 @@ static short fn_wSetupKeyboard(INO_tdstDevice *pDevice)
 
     for ( uiIndex = 0; uiIndex < C_wMaxActiveKey; uiIndex++ )
     {
-        INO_pc_g_a_wActiveKey_storage[uiIndex] = 0;
+        INO_PC_g_a_wActiveKey_storage[uiIndex] = 0;
     }
-    INO_pc_g_uwActiveKeyCount = 0;
+    INO_PC_g_uwActiveKeyCount = 0;
 
     for ( wKey = 1; wKey < 0x58; wKey++ )
     {
@@ -325,7 +325,7 @@ static short fn_wSetupKeyboard(INO_tdstDevice *pDevice)
     INO_fn_wAddActiveKey(0xDD);
 
     /* AZERTY when the key at Q's place gives an 'a' */
-    ucProbe = (unsigned char)INO_pc_ulTranslateScanCodeToAscii(0x10, pDevice);
+    ucProbe = (unsigned char)INO_PC_ulTranslateScanCodeToAscii(0x10, pDevice);
     ((INO_tdstKeyboardCaps *)pDevice->p_stCaps)->wIsAzerty =
         (unsigned short)(ucProbe == 0x61 || ucProbe == 0x41);
     return 1;
@@ -352,7 +352,7 @@ static short fn_wSetupMouse(INO_tdstDevice *pDevice)
  */
 static short fn_wSetupJoystick(INO_tdstDevice *pDevice, short wSlot)
 {
-    INO_pc_tdstAxisDeviceCaps *pCaps;
+    INO_PC_tdstAxisDeviceCaps *pCaps;
     short                      wUsed;
     short                      wAxis;
     short                      wPad;
@@ -389,12 +389,12 @@ static short fn_wSetupJoystick(INO_tdstDevice *pDevice, short wSlot)
         pDevice->p_stState->ucStatus |= INO_C_ucConnected;
     }
 
-    pCaps = (INO_pc_tdstAxisDeviceCaps *)pDevice->p_stCaps;
+    pCaps = (INO_PC_tdstAxisDeviceCaps *)pDevice->p_stCaps;
     pCaps->stDev.ucNbButtons = C_ucNbPadButton + C_ucNbPadTrigger;
     pCaps->ucNbAxes = 5;
     pCaps->ucNbPOVs = 1;
     /* X, Y, Z, Rx, Ry; Rz absent. Range 0..65535: centre, half range, quarter range
-       as INO_pc_wSetupJoystickDI derives them */
+       as INO_PC_wSetupJoystickDI derives them */
     for ( wAxis = 0; wAxis < 5; wAxis++ )
     {
         pCaps->a_stAxis[wAxis].m_lCenter    = C_lAxisMax >> 1;
@@ -410,7 +410,7 @@ static short fn_wSetupJoystick(INO_tdstDevice *pDevice, short wSlot)
   Description   : A device to a free slot: read function, caps, status
  ----------------------------------------------------------------------------------------
  */
-short __cdecl INO_pc_wAssignDeviceSlot(INO_tdstDevice *pDevice)
+short __cdecl INO_PC_wAssignDeviceSlot(INO_tdstDevice *pDevice)
 {
     short wSlot;
     short wSetup;
@@ -425,15 +425,15 @@ short __cdecl INO_pc_wAssignDeviceSlot(INO_tdstDevice *pDevice)
     switch ( pDevice->uwType & 0xFF )
     {
         case INO_C_uwMouse:
-            pDevice->pfnRead = INO_pc_ReadMouse;
+            pDevice->pfnRead = INO_PC_ReadMouse;
             wSetup = fn_wSetupMouse(pDevice);
             break;
         case INO_C_uwKeyboard:
-            pDevice->pfnRead = INO_pc_ReadKeyboard;
+            pDevice->pfnRead = INO_PC_ReadKeyboard;
             wSetup = fn_wSetupKeyboard(pDevice);
             break;
         case INO_C_uwJoystick:
-            pDevice->pfnRead = INO_pc_ReadJoystick;
+            pDevice->pfnRead = INO_PC_ReadJoystick;
             wSetup = fn_wSetupJoystick(pDevice, wSlot);
             break;
         default:
@@ -463,7 +463,7 @@ short __cdecl INO_pc_wAssignDeviceSlot(INO_tdstDevice *pDevice)
   Description   : The slot of a device freed
  ----------------------------------------------------------------------------------------
  */
-short __cdecl INO_pc_wReleaseDeviceSlot(INO_tdstDevice *pDevice)
+short __cdecl INO_PC_wReleaseDeviceSlot(INO_tdstDevice *pDevice)
 {
     short wSlot = fn_wFindSlot(pDevice);
 
@@ -485,7 +485,7 @@ short __cdecl INO_pc_wReleaseDeviceSlot(INO_tdstDevice *pDevice)
   Description   : Connected status: keyboard and mouse always, a gamepad while SDL has it
  ----------------------------------------------------------------------------------------
  */
-short __cdecl INO_pc_wRefreshDeviceCaps(INO_tdstDevice *pDevice)
+short __cdecl INO_PC_wRefreshDeviceCaps(INO_tdstDevice *pDevice)
 {
     short             wSlot = fn_wFindSlot(pDevice);
     INO_tdstDevState *pState = pDevice->p_stState;
@@ -511,7 +511,7 @@ short __cdecl INO_pc_wRefreshDeviceCaps(INO_tdstDevice *pDevice)
                   on, keypad operators always; other keys from SDL's keymap.
  ----------------------------------------------------------------------------------------
  */
-unsigned int __cdecl INO_pc_ulTranslateScanCodeToAscii(unsigned int uiKey, INO_tdstDevice *pDevice)
+unsigned int __cdecl INO_PC_ulTranslateScanCodeToAscii(unsigned int uiKey, INO_tdstDevice *pDevice)
 {
     SDL_Scancode eScancode;
     SDL_Keycode  xKey;
@@ -599,7 +599,7 @@ short __cdecl INO_fn_wReadKeyboard(INO_tdstDevice *hDevice)
  */
 static long fn_lClampMouseAxis(INO_tdstDevice *pDevice, long lAxis)
 {
-    long lValue = (long)(INO_pc_xGetMouseAxis(pDevice) * lAxis);
+    long lValue = (long)(INO_PC_xGetMouseAxis(pDevice) * lAxis);
 
     if ( lValue > 0xFF )
     {
@@ -619,7 +619,7 @@ static long fn_lClampMouseAxis(INO_tdstDevice *pDevice, long lAxis)
  */
 short __cdecl INO_fn_wReadMouseSDL(INO_tdstDevice *pDevice)
 {
-    INO_pc_tdstMouseState *pstMouse = (INO_pc_tdstMouseState *)pDevice->p_stState;
+    INO_PC_tdstMouseState *pstMouse = (INO_PC_tdstMouseState *)pDevice->p_stState;
     SDL_MouseButtonFlags   ulSdlButtons;
     float                  xDx;
     float                  xDy;
@@ -671,8 +671,8 @@ static long fn_lPadAxis(SDL_Gamepad *p_stGamepad, SDL_GamepadAxis eAxis)
  */
 short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice)
 {
-    INO_pc_tdstJoyState       *pstJoy = (INO_pc_tdstJoyState *)pDevice->p_stState;
-    INO_pc_tdstAxisDeviceCaps *pstCaps = (INO_pc_tdstAxisDeviceCaps *)pDevice->p_stCaps;
+    INO_PC_tdstJoyState       *pstJoy = (INO_PC_tdstJoyState *)pDevice->p_stState;
+    INO_PC_tdstAxisDeviceCaps *pstCaps = (INO_PC_tdstAxisDeviceCaps *)pDevice->p_stCaps;
     SDL_Gamepad               *p_stGamepad;
     short                      wSlot;
     int                        i;

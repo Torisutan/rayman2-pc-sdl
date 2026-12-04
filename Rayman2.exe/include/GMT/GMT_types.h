@@ -6,7 +6,7 @@ typedef struct GMT_tdstGameMaterial_    *GMT_tdxHandleToGameMaterial;
 typedef struct GMT_tdstCollideMaterial_ *GMT_tdxHandleToCollideMaterial;
 typedef unsigned short                   GMT_tdxMask;
 
-typedef void *DNM_tdxHandleToMecMatCharacteristics;
+#include "MEC/hMecMatC.h"
 
 typedef long  SND_tdxHandleToSoundMaterial;
 

@@ -26,7 +26,7 @@
 
 /* A handle that is no open file (NULL, failed open): the Win32 calls fail on it and do
    nothing, while the C runtime would stop the process */
-#define SNA_M_bIsNoFile(hFile)  ((hFile) == NULL || (hFile) == SNA_pc_C_hInvalidFile)
+#define SNA_M_bIsNoFile(hFile)  ((hFile) == NULL || (hFile) == SNA_PC_C_hInvalidFile)
 
 /*
  ----------------------------------------------------------------------------------------
@@ -36,11 +36,11 @@
                   change what is read.
  ----------------------------------------------------------------------------------------
  */
-SNA_pc_tdhFile __cdecl SNA_fn_hOpenFile(const char *szPath, unsigned long ulAccess)
+SNA_PC_tdhFile __cdecl SNA_fn_hOpenFile(const char *szPath, unsigned long ulAccess)
 {
-    FILE *p_stFile = fopen(szPath, (ulAccess & SNA_pc_C_ulAccessWrite) ? "wb" : "rb");
+    FILE *p_stFile = fopen(szPath, (ulAccess & SNA_PC_C_ulAccessWrite) ? "wb" : "rb");
 
-    return p_stFile != NULL ? (SNA_pc_tdhFile)p_stFile : SNA_pc_C_hInvalidFile;
+    return p_stFile != NULL ? (SNA_PC_tdhFile)p_stFile : SNA_PC_C_hInvalidFile;
 }
 
 /*
@@ -49,7 +49,7 @@ SNA_pc_tdhFile __cdecl SNA_fn_hOpenFile(const char *szPath, unsigned long ulAcce
                   error
  ----------------------------------------------------------------------------------------
  */
-int __cdecl SNA_fn_bReadFile(SNA_pc_tdhFile hFile, void *p_vBuffer, unsigned long ulBytes,
+int __cdecl SNA_fn_bReadFile(SNA_PC_tdhFile hFile, void *p_vBuffer, unsigned long ulBytes,
                                  unsigned long *p_ulRead)
 {
     FILE  *p_stFile = (FILE *)hFile;
@@ -73,7 +73,7 @@ int __cdecl SNA_fn_bReadFile(SNA_pc_tdhFile hFile, void *p_vBuffer, unsigned lon
                   end; the new position, or C_ulSeekFailed
  ----------------------------------------------------------------------------------------
  */
-unsigned long __cdecl SNA_fn_ulSeekFile(SNA_pc_tdhFile hFile, long lDistance,
+unsigned long __cdecl SNA_fn_ulSeekFile(SNA_PC_tdhFile hFile, long lDistance,
                                             unsigned long ulOrigin)
 {
     FILE *p_stFile = (FILE *)hFile;
@@ -85,9 +85,9 @@ unsigned long __cdecl SNA_fn_ulSeekFile(SNA_pc_tdhFile hFile, long lDistance,
 
     switch ( ulOrigin )
     {
-    case SNA_pc_C_ulSeekBegin:   iOrigin = SEEK_SET; break;
-    case SNA_pc_C_ulSeekCurrent: iOrigin = SEEK_CUR; break;
-    case SNA_pc_C_ulSeekEnd:     iOrigin = SEEK_END; break;
+    case SNA_PC_C_ulSeekBegin:   iOrigin = SEEK_SET; break;
+    case SNA_PC_C_ulSeekCurrent: iOrigin = SEEK_CUR; break;
+    case SNA_PC_C_ulSeekEnd:     iOrigin = SEEK_END; break;
     default:                     return C_ulSeekFailed;
     }
     if ( fseek(p_stFile, lDistance, iOrigin) != 0 )
@@ -102,7 +102,7 @@ unsigned long __cdecl SNA_fn_ulSeekFile(SNA_pc_tdhFile hFile, long lDistance,
                   NULL: closing a stream that never opened is a no-op)
  ----------------------------------------------------------------------------------------
  */
-int __cdecl SNA_fn_bCloseFile(SNA_pc_tdhFile hFile)
+int __cdecl SNA_fn_bCloseFile(SNA_PC_tdhFile hFile)
 {
     if ( SNA_M_bIsNoFile(hFile) )
         return 0;
@@ -112,7 +112,7 @@ int __cdecl SNA_fn_bCloseFile(SNA_pc_tdhFile hFile)
 /*
  ----------------------------------------------------------------------------------------
   Description   : File attributes: none in the C runtime. Every file reads as normal, so
-                  SNA_pc_bOpenFile has no read-only bit to clear.
+                  SNA_PC_bOpenFile has no read-only bit to clear.
  ----------------------------------------------------------------------------------------
  */
 unsigned long __cdecl SNA_fn_ulGetFileAttributes(const char *szPath)

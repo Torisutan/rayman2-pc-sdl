@@ -57,7 +57,7 @@ extern "C" {
 #define PRF_C_ulFctSendSector       27  /* sector draw (SCT) */
 #define PRF_C_ulFctSendToViewport   28  /* GLI_xSendListToViewport */
 #define PRF_C_ulFctDisplayFix       29  /* fn_vDisplayFix */
-#define PRF_C_ulFctEndScene         30  /* GLI_pc_fn_vEndScene */
+#define PRF_C_ulFctEndScene         30  /* GLI_PC_fn_vEndScene */
 #define PRF_C_ulFctCamera           31  /* CAM_fn_vCameraManagement */
 #define PRF_C_ulFctParticles        32  /* particles, AGO */
 #define PRF_C_ulFctGeoDraw          33  /* GEO object draw (GLI_xDraw3DObject...) */
