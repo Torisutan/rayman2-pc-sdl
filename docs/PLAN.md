@@ -196,7 +196,9 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   another define set and other timing), first `actor.matrix` difference: boat01 84, Morb_00 305,
   Ski_10 259 -> 281, Water_10 250, menu none. Every scenario's first difference of any field is
   now a designer variable (`world.dsg`: boat01 69, Ski_10 and Water_10 62, menu 232, Morb_00
-  248): AI arithmetic is the next site. Runs twice identically.
+  248): AI arithmetic is the next site. Runs twice identically. The gate `base_modern` is
+  recorded again as a full run (suite equal to the two check runs; 15 of 75 levels and
+  scenarios unchanged, 60 move as intended).
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
