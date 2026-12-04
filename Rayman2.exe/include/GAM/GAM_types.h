@@ -14,8 +14,7 @@
 
 #include "GAM/STRUCTUR/Objects.h"
 
-/* 0x4062F0 */
-void __cdecl fn_vInitAllObjectsWhenMapJustLoaded(void);
+#include "GAM/Objinit.h"
 
 /* 0x40B8D0 */
 void __cdecl CAM_fn_vInitCameras(void);
@@ -33,16 +32,13 @@ HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
 /* 0x40B950 */
 void __cdecl CAM_fn_vActualizeAViewport(long _lViewport);
 
-/* 0x40AB90 */
-void __cdecl fn_vTreatCameraHierarchy(struct HIE_tdstSuperObject_ *hSuperObj,
-                                      ACP_tdxBool bForcedActivity);
+#include "GAM/GameEng.h"
 
 void __cdecl fn_vUpdateLight(struct HIE_tdstSuperObject_ *hSupObject);
 
 void __cdecl fn_vTreatCharactersInSector(struct HIE_tdstSuperObject_ *hCharacter);
 
-void __cdecl fn_vInitAllObjectTree(int eObjIniType, struct HIE_tdstSuperObject_ *p_stSupObject);
-void __cdecl fn_vInitAlwaysModel(int eObjIniType);
+#include "GAM/Always.h"
 
 extern HIE_tdstSuperObject *gp_stDynamicWorld;
 extern HIE_tdstSuperObject *gp_stInactiveDynamicWorld;
@@ -290,32 +286,9 @@ void                FUN_00403690(void);
 void                fn_v_InitInterpol(void);  /* 0x00406820 */
 void                GAM_PC_fn_vCreateTextRenderResources(short param_1);
 
-ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithMap(void *hCollSet);
-ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithProjectile(void *hCollSet);
-ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithSecondaryCharacter(void *hCollSet);
-ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithMainCharacter(void *hCollSet);
-ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionWithOtherSectors(void *hCollSet);
-ACP_tdxBool         fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(void *hCollSet);
-void                fn_vCollSetSetCharacterNoCollisionWithMap(void *hCollSet, ACP_tdxBool bValue);
-void                fn_vCollSetSetCharacterNoCollisionWithProjectile(void *hCollSet, ACP_tdxBool bValue);
-void                fn_vCollSetSetCharacterNoCollisionWithSecondaryCharacter(void *hCollSet, ACP_tdxBool bValue);
-void                fn_vCollSetSetCharacterNoCollisionWithMainCharacter(void *hCollSet, ACP_tdxBool bValue);
-void                fn_vCollSetSetCharacterNoCollisionWithOtherSectors(void *hCollSet, ACP_tdxBool bValue);
-void                fn_vCollSetSetCharacterNoCollisionZdeWithProjectile(void *hCollSet, ACP_tdxBool bValue);
-unsigned char       fn_ucCollSetGetColliderPriority(void *hCollSet);
-void                fn_vCollSetSetColliderPriority(struct tdstCollSet_ *hCollSet, unsigned char ucPriority);
-void                fn_vCollSetSetColliderType(struct tdstCollSet_ *hCollSet, unsigned char ucType);
-unsigned char       fn_ucCollSetGetCollComputeFrequency(void *hCollSet);
-void                fn_vCollSetSetCollComputeFrequency(struct tdstCollSet_ *hCollSet, unsigned char ucFrequency);
-unsigned char       fn_ucCollSetGetCollComputeFrequencySO(void *hSuperObject);
-ACP_tdxBool         fn_bGetCharacterForceCollisionWhenNotMoving(void *hSuperObject);
-float               fn_xCollSetGetColliderReal(void *hCollSet, short wIndex);
-void                fn_vCollSetSetColliderReal(struct tdstCollSet_ *hCollSet, short wIndex, float xReal);
 void               *CS_fn_hGetZdxList(unsigned char ucZoneType, void *hSuperObject);
 void               *CS_fn_hGetActivationList(unsigned char ucZoneType, void *hSuperObject);
 void               *CS_fn_hGetActivationListInCollSet(unsigned char ucZoneType, void *hCollSet);
-MTH3D_tdstVector    fn_stCollSetGetColliderVector(void *hCollSet, short wIndex);
-void                fn_vCollSetSetColliderVector(struct tdstCollSet_ *hCollSet, short wIndex, MTH3D_tdstVector *p_stVector);
 void               *fn_hGetCurrentZoneSetOfType(unsigned char ucZoneType, void *hCollSet);
 void                fn_vSetCurrentZoneSetOfType(unsigned char ucZoneType, void *hCollSet, void *hCurrentZoneSet);
 unsigned long       CS_fn_ulGetPrivilegedActivationZoneInCollSet(unsigned char ucZoneType, void *hCollSet);
@@ -361,33 +334,15 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
                                    HIE_tdstSuperObject *hMainChar,
                                    MTH3D_tdstVector *p_stMainCharTranslation);
 void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj);
-void fn_vKillAllAlwaysInNonActiveSectors(void);
 
 void GAM_fn_vEngine(void);
-
-/* 0x0040B150 */
-void fn_vDisplayAll(void);
 
 /* 0x00419A30 */
 void fn_vDisplayFix(void);
 
-/* 0x00412230 */
-void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj);
-
-/* 0x00412150 */
-void __cdecl fn_vMakeCharacterMechanicallyReact(HIE_tdstSuperObject *p_stSuperObj);
+#include "GAM/ia_dnm.h"
 
 long PLA_fn_bTestIfEndOfAction(HIE_tdstSuperObject *hSuperObj);
-void fn_vKillEngineObjectOrAlwaysByPointer(struct tdstEngineObject_ *p_stEngObj);
-
-/* 0x00406220 */
-void __cdecl fn_vKillEngineObjectNotAlways(struct tdstEngineObject_ *p_stObject);
-
-/* 0x0040C0C0 */
-void __cdecl fn_vKillAlwaysByPersonalType(tdObjectType otPersonalType);
-
-/* 0x0040B040 */
-void __cdecl fn_vReputCharacterSuperObjectAtTheWorld(struct HIE_tdstSuperObject_ *h_SupObject);
 
 /* 0x00409A90 */
 void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_SuperObjPersoTreated);

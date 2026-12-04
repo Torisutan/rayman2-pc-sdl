@@ -50,7 +50,6 @@ extern void __cdecl CAM_fn_vForceCameraPos(HIE_tdstSuperObject *hCamera, void *p
 extern void __cdecl CAM_fn_vForceCameraTgt(HIE_tdstSuperObject *hCamera, void *p_stPosition, void *p_stRefAxisZ);
 
 extern void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *p_vValue, unsigned short eFlags);
-extern void __cdecl fn_vInitObjectsWhenPlayerChangeSector(long lUnused, void *p_pFirst, void *p_pSecond);
 extern void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject);
 #include "FIL/File.h"
 
@@ -589,7 +588,7 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                     h_NewSector = *(HIE_tdstSuperObject **)p_stEngine->h_SectInfo;
                     if (h_NewSector != h_OldSector)
                     {
-                        fn_vInitObjectsWhenPlayerChangeSector((long)p_stSO, h_NewSector, h_OldSector);
+                        fn_vInitObjectsWhenPlayerChangeSector(p_stSO, h_NewSector, h_OldSector);
                         if (p_stSO == g_hCharacterLauchingSoundEvents)
                             GAM_PC_fn_vStopMatchingSounds((long)h_OldSector, h_NewSector);
                     }

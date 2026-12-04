@@ -23,12 +23,6 @@ typedef char          (__cdecl *tIsSectorVirtual)(void *hSector);
 /* 0x0040DB90 */
 extern void *__cdecl fn_hMakeOneObjectFromManyZdx(unsigned char ucZoneType, void *hCharacter);
 
-#define fn_bCollSetGetCharNoCollWithProjectile(h)         fn_bCollSetGetCharacterNoCollisionWithProjectile((void *)(h))
-#define fn_bCollSetGetCharNoCollWithSecondaryCharacter(h) fn_bCollSetGetCharacterNoCollisionWithSecondaryCharacter((void *)(h))
-#define fn_bCollSetGetCharNoCollWithMainCharacter(h)      fn_bCollSetGetCharacterNoCollisionWithMainCharacter((void *)(h))
-#define fn_bCollSetGetCharNoCollWithOtherSectors(h)       fn_bCollSetGetCharacterNoCollisionWithOtherSectors((void *)(h))
-#define fn_bCollSetGetCharNoCollWithMap(h)                fn_bCollSetGetCharacterNoCollisionWithMap((void *)(h))
-
 /* 0x00494420 */
 void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
                                                    ACP_tdxHandleOfObject _hDynamicZdm,
@@ -68,7 +62,7 @@ static __inline ACP_tdxBool HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tds
 
 #include "GAM/ZdxStuff.h"
 
-extern unsigned char  __cdecl fn_ucIsAnAlwaysObject(void *p_stEngineObject);     /* 0x40BC60 */
+#include "GAM/Always.h"
 
 /* 0x0042DE30 */
 void *PO_fn_hGetCollideSet(struct PO_tdstPhysicalObject_ *_hPhysicalObject)

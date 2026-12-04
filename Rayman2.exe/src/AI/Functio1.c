@@ -116,9 +116,7 @@ extern ACP_tdxBool INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stV
 #define AI_GCM_ulCurrentTimerCount GAM_g_ulAccumulatedTime  /* 0x5003EC */
 #define AI_C_HIE_Flag_ulNotHitByRayTrace  ((unsigned long)0x40)
 
-/* 0x00411FC0 */
-extern void *__cdecl fn_hSuperObjectGetLastCollidedCharacter(void *hCharacter);
-#define AI_M_pfn_fn_hSuperObjectGetLastCollidedCharacter  fn_hSuperObjectGetLastCollidedCharacter
+#include "GAM/ia_dnm.h"
 
 extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError_fn1(uwError) \
@@ -164,16 +162,10 @@ extern float __cdecl GEO_xGetRadiusOfIndexedSphere(void *hObject, short hElement
 
 #define AI_VPAX_xEpsilon  (1.0e-4f)
 
-extern unsigned char __cdecl fn_ucCollSetGetColliderType(void *hCollSet);
-
-extern float            __cdecl fn_xCollSetGetColliderReal(void *hCollSet, short wIndex);
-extern MTH3D_tdstVector __cdecl fn_stCollSetGetColliderVector(void *hCollSet, short wIndex);
 #include "AI/GSParam.h"
 #include "AI/StrIntel.h"
 
 extern unsigned char __cdecl CS_fn_eGetPrivilegedActivationZone(unsigned char ucZoneType, void *hCollSet, short wIndex);
-
-extern unsigned char __cdecl fn_ucCollSetGetCollComputeFrequency(void *hCollSet);
 
 /* 0x0047A590 */
 static __inline unsigned char AI_F1_uc3dDataGetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData)

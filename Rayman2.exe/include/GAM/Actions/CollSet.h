@@ -1,6 +1,10 @@
 #ifndef GAM_ACTIONS_COLLSET_H
 #define GAM_ACTIONS_COLLSET_H
 
+#include "acp_base.h"
+#include "MTH/MTH_types.h"
+#include "SPO/HieHand.h"
+
 #define C_wCollsetNbCollisionVectors 2
 #define C_wCollsetNbCollisionReals	2
 
@@ -52,7 +56,46 @@ typedef struct tdstCollSet_ * MS_tdxHandleToCollSet;
 #define CS_M_GetPrivilegedZone(ZoneType,p_stCollSet)						((p_stCollSet)->ulFB##ZoneType##PriviligedZones)
 #define CS_M_SetPrivilegedZone(ZoneType,p_stCollSet,ulValue)				((p_stCollSet)->ulFB##ZoneType##PriviligedZones=ulValue)
 
+#if !defined(CPA_EXPORT)
+#define CPA_EXPORT
+#endif
+
+extern CPA_EXPORT unsigned char fn_ucCollSetGetColliderPriority(MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT unsigned char fn_ucCollSetGetColliderPrioritySO (HIE_tdxHandleToSuperObject _hSuperObject);
+extern CPA_EXPORT unsigned char fn_ucCollSetGetColliderType(MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT MTH3D_tdstVector fn_stCollSetGetColliderVector(MS_tdxHandleToCollSet _hCollSet, short _wIndex);
+extern CPA_EXPORT MTH_tdxReal fn_xCollSetGetColliderReal(MS_tdxHandleToCollSet _hCollSet, short _wIndex);
+extern CPA_EXPORT void fn_vCollSetSetColliderPriority(MS_tdxHandleToCollSet _hCollSet, unsigned char _ucPri);
+extern CPA_EXPORT void fn_vCollSetSetColliderType(MS_tdxHandleToCollSet _hCollSet, unsigned char _ucType);
+extern CPA_EXPORT void fn_vCollSetSetColliderVector(MS_tdxHandleToCollSet _hCollSet, short _wIndex, MTH3D_tdstVector *_p_stVector);
+extern CPA_EXPORT void fn_vCollSetSetColliderReal(MS_tdxHandleToCollSet _hCollSet, short _wIndex, MTH_tdxReal _xReal);
+
 extern unsigned char CS_fn_ucGetCharacterPriority(MS_tdxHandleToCollSet _hCollSet);
 extern void CS_fn_vSetCharacterPriority(MS_tdxHandleToCollSet hCollSet,unsigned char _ucPriority);
+
+extern CPA_EXPORT unsigned char fn_ucCollSetGetCharacterCollisionFlag(MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT void fn_vCollSetSetCharacterCollisionFlag(MS_tdxHandleToCollSet _hCollSet,unsigned char _ucCollisionFlag);
+extern CPA_EXPORT ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithMap                (MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithProjectile         (MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithSecondaryCharacter (MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithMainCharacter      (MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT ACP_tdxBool fn_bCollSetGetCharacterForceCollisionWhenNotMoving       (MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithOtherSectors       (MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT ACP_tdxBool fn_bCollSetGetCharacterNoCollisionZdeWithProjectile      (MS_tdxHandleToCollSet _hCollset);
+extern CPA_EXPORT void        fn_vCollSetSetCharacterNoCollisionWithMap                (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue);
+extern CPA_EXPORT void        fn_vCollSetSetCharacterNoCollisionWithProjectile         (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue);
+extern CPA_EXPORT void        fn_vCollSetSetCharacterNoCollisionWithSecondaryCharacter (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue);
+extern CPA_EXPORT void        fn_vCollSetSetCharacterNoCollisionWithMainCharacter      (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue);
+extern CPA_EXPORT void        fn_vCollSetSetCharacterForceCollisionWhenNotMoving       (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue);
+extern CPA_EXPORT void        fn_vCollSetSetCharacterNoCollisionWithOtherSectors       (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue);
+extern CPA_EXPORT void        fn_vCollSetSetCharacterNoCollisionZdeWithProjectile      (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue);
+
+extern CPA_EXPORT ACP_tdxBool fn_bGetCharacterNoCollisionWithMap                       (HIE_tdxHandleToSuperObject _hSuperObject);
+extern CPA_EXPORT ACP_tdxBool fn_bGetCharacterForceCollisionWhenNotMoving              (HIE_tdxHandleToSuperObject _hSuperObject);
+extern CPA_EXPORT void        fn_vSetCharacterNoCollisionWithMap                       (HIE_tdxHandleToSuperObject _hSuperObject, ACP_tdxBool _bValue);
+
+extern CPA_EXPORT void fn_vCollSetSetCollComputeFrequency(MS_tdxHandleToCollSet _hCollSet,unsigned char _ucFrequency);
+extern CPA_EXPORT unsigned char fn_ucCollSetGetCollComputeFrequency(MS_tdxHandleToCollSet _hCollSet);
+extern CPA_EXPORT unsigned char fn_ucCollSetGetCollComputeFrequencySO(HIE_tdxHandleToSuperObject hSuperObj);
 
 #endif

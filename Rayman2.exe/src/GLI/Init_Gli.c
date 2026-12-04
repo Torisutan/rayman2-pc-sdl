@@ -53,7 +53,7 @@ typedef long (__cdecl *pfn_SetCommonFct_t)(char const *, void *);
 
 long g_lGliInit = 0;
 
-extern void __cdecl SND_fn_vReleaseDriverSound(void);
+#include "SND/sound3D.h"
 extern void __cdecl GAM_PC_fn_vPostWindowCmd(unsigned short);   /* 0x00401650 */
 
 #if defined(WIN32)

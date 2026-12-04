@@ -17,8 +17,6 @@
 #include "GAM/InitEnum.h"
 #include "AI/Brain.h"
 
-extern void __cdecl fn_vReinitAIWithFlags(AI_tdstMind *p_stMind, unsigned long eObjIniType);
-extern void __cdecl AI_fn_vInsertDsgVarInSAI(AI_tdstMind *p_stMind);
 extern unsigned char __cdecl fn_bIsInFix(void *p_stObject);
 
 unsigned long __cdecl fn_ulBrainSizeOf(void)

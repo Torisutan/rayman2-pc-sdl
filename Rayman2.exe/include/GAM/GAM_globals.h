@@ -64,7 +64,7 @@ EXTERN void *gp_stLight;
 #define EXTERN
 #endif
 
-EXTERN void *GAM_g_a_pfnDynamicFunction[2];
+#include "GAM/ia_dnm.h"
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)

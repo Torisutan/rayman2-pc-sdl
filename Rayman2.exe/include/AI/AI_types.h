@@ -76,7 +76,6 @@ typedef struct AI_tdstIntelligence_
     unsigned long     ulNoComportInit;
 } AI_tdstIntelligence;
 
-extern unsigned char AI_g_ucMemoryBlockUsed;
 /* 0x004A417C */
 extern unsigned char g_ucAIModuleId;
 
@@ -88,9 +87,6 @@ extern unsigned char g_ucAIModuleId;
 #define AI_M_ChooseMemoryBlock() \
     AI_M_pfn_Mmg_fn_v_SetModeAlloc(g_ucAIModuleId, AI_g_ucMemoryBlockUsed, C_ucMmgDefaultChannel)
 
-void  *__cdecl AI_fn_p_vTrueAlloc(unsigned long ulSize);
-void   __cdecl AI_fn_vTrueFree(void *p_vPointer);
-void   __cdecl fn_vReinitAI(AI_tdstMind *p_stMind);
 char  *__cdecl fn_p_cSimulateAllocDsgMemBuffer(char **p_ptr,
                                                   unsigned long ulSize);
 AI_tdstDsgMem *__cdecl fn_p_stSimulateAllocDsgMem(
@@ -1360,10 +1356,6 @@ void *__cdecl fn_pstGetDNMReport(HIE_tdstSuperObject *p_SuperObjPerso);
 #define AI_M_pfn_fn_ucIntelligenceScheduleEngine  fn_ucIntelligenceScheduleEngine  /* 0x00480ED0 */
 #define AI_M_pfn_fn_vComputeScheduleInterrupt     fn_vComputeScheduleInterrupt     /* 0x00480F70 */
 
-ACP_tdxBool __cdecl fn_bDoReflexPerso(HIE_tdstSuperObject *p_SuperObjPerso);
-ACP_tdxBool __cdecl fn_bDoIntelligencePerso(HIE_tdstSuperObject *p_SuperObjPerso);
-
-/* 0x00417E80 */
 struct tdstEngineObject_;
 void __cdecl fn_vBrainAlloc(struct tdstEngineObject_ *p_stObject);
 void __cdecl fn_vBrainCopyClone(
@@ -1505,3 +1497,5 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
     HIE_tdstSuperObject *p_SuperObjPerso,
     AI_tdstNodeInterpret *p_stTree,
     AI_tdstGetSetParam *p_stValue);
+
+#include "AI/AI_Proto.h"

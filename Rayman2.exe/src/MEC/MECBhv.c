@@ -11,7 +11,7 @@
 #include "MEC/MECBhv.h"
 #include "DNM/DNM.h"
 
-extern unsigned char __cdecl fn_ucCollSetGetCollComputeFrequencySO (void *hSuperObject);
+#include "GAM/Actions/CollSet.h"
 
 extern DNM_tdstMecObstacle COL_g_stCollisionCase_storage[];
 DNM_tdstMecObstacle *g_a_stObstacle = COL_g_stCollisionCase_storage;

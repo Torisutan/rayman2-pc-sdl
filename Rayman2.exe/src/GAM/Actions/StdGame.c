@@ -25,7 +25,6 @@ static __inline void fn_v3dDataSetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData,
 
 void __cdecl fn_vStdGameInitValueSAI(MS_tdxHandleToStandardGame h_StdGame);
 
-unsigned char __cdecl fn_ucIsAnAlwaysModel(struct tdstEngineObject_ *p_stEngineObject);      /* 0x0040BC80 */
 ACP_tdxBool   __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject); /* 0x004123D0 */
 void          __cdecl fn_vSectInfoInitForSingleCharacter(
                   struct HIE_tdstSuperObject_ *hCharacter, MTH3D_tdstVector *hPosition); /* 0x00412670 */

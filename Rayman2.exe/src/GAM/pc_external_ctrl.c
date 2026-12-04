@@ -62,7 +62,6 @@ extern void __cdecl GEO_xInitGEOError(void);         /* 0x0041BBE0 */
 #include "IPT/IPT_Main.h"
 extern void __cdecl RND_fn_vFirstInitRandom(void);   /* 0x00449A50 */
 extern void __cdecl fn_vFirstInitGameMemory(void);   /* 0x004077A0 */
-extern void __cdecl fn_vFirstInitAIMemory(void);     /* 0x00466770 */
 
 /* 0x00449f00 */
 extern void __cdecl SAI_fn_vFirstInit(void);
@@ -88,9 +87,6 @@ unsigned char GAM_PC_g_ucLevelMemInitPasses = 2;
 
 void __cdecl GAM_fn_vSetGameMemoryInLevel(void);
 void __cdecl GEO_xCreateMemoryChannel(unsigned char ucChannel, unsigned long ulSize);
-void __cdecl fn_vInitAIFixMemory(unsigned long ulSize);
-void __cdecl fn_vInitAILevelMemory(unsigned long ulSize);
-void __cdecl AI_fn_vAIUseLevelMemory(void);
 void __cdecl GLI_PC_fn_vInitGliBlock0(uint32_t ulSize);
 void __cdecl GLI_PC_fn_vInitGliBlock1(uint32_t ulSize);
 void __cdecl SAI_fn_vInitFixMemory(unsigned long _ulMemSize);
@@ -199,7 +195,6 @@ void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount);
 
 void __cdecl FUN_0044f500(unsigned char ucValue);
 
-void __cdecl AI_fn_vAIUseFixMemory(void);
 void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
 void __cdecl GAM_fn_vSetGameMemoryInFix(void);
 

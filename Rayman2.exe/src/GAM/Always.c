@@ -53,10 +53,8 @@ extern void  __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectIn
 extern void  __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector,
                                                   HIE_tdstSuperObject *hCharacter);/* 0x412740 */
 
-void fn_vKillAllAlways(void);
-void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
+#include "GAM/Always.h"
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
-void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 
 /* 0x0040BB50 */
 void fn_vLastDesinitAlwaysStructure(void)
@@ -70,7 +68,6 @@ void fn_vLastDesinitAlwaysStructure(void)
         g_stAlways.d_hAlwaysGenerator         = NULL;
     }
 }
-struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObject_ *p_stObject);
 
 void __cdecl fn_vKillAllAlwaysModel(void)
 {

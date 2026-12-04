@@ -15,12 +15,6 @@
 
 extern unsigned char g_ucGameModuleId;
 
-typedef unsigned char (__cdecl *t_fn_ucIsAnAlwaysObject)(struct tdstEngineObject_ *p_stObject);
-
-#define DNM_fn_v_DynamicFree         fn_v_DynamicFree
-extern unsigned char __cdecl fn_ucIsAnAlwaysObject(void *p_stObject);
-#define DNM_fn_ucIsAnAlwaysObject    ((t_fn_ucIsAnAlwaysObject)fn_ucIsAnAlwaysObject)
-
 #define DNM_C_xCloneComplexBytes   0x338
 #define DNM_C_xCloneAdvancedBytes  0x1DC
 #define DNM_C_xCloneBaseBytes      0x154
@@ -67,7 +61,6 @@ void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,struct DNM_stParsingDa
 }
 
 #include "GAM/GAM_types.h"
-void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
 
@@ -83,10 +76,7 @@ void __cdecl fn_vDynamAlloc(struct tdstEngineObject_ *p_stObject)
 
     p_stObject->h_Dynam = fn_h_DynamRealAlloc();
 
-    fn_v_DynamicAlloc(p_stObject->h_Dynam,
-                      eDynamicSizeBase,
-                      0,
-                      DNM_fn_ucIsAnAlwaysObject(p_stObject));
+	fn_v_DynamicAlloc ( p_stObject->h_Dynam, eDynamicSizeBase, FALSE, (ACP_tdxBool)fn_ucIsAnAlwaysObject(p_stObject)  );
 }
 
 /* 0x00412C70 */
@@ -244,7 +234,7 @@ void __cdecl fn_vDynamCopyClone(struct tdstEngineObject_ *_p_stObjectDest,
     p_stDestDynamic = hDest->p_stDynamics;
     if (!p_stSrcDynamic) return;
 
-    bAlways = DNM_fn_ucIsAnAlwaysObject(_p_stObjectDest);
+	bAlways = (ACP_tdxBool) fn_ucIsAnAlwaysObject (_p_stObjectDest);
 
     if (DNM_M_bDynamicsIsComplexSize(p_stSrcDynamic))
         eSize = eDynamicSizeComplex;
@@ -271,7 +261,7 @@ void __cdecl fn_vDynamCopyClone(struct tdstEngineObject_ *_p_stObjectDest,
             DNM_M_bDynamicsIsCollisionReport(p_stDestDynamic))
             bAlloc = 1;
 
-        if (bAlloc) DNM_fn_v_DynamicFree(hDest);
+		if (bAlloc) fn_v_DynamicFree (hDest);
     }
 
     if (bAlloc)

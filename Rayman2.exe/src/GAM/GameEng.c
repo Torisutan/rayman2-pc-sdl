@@ -503,8 +503,6 @@ void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
     HIE_fn_bPopMatrix();
 }
 
-void fn_vKillAllAlwaysInNonActiveSectors(void);
-
 #define GAM_g_hNewMainCharacterSO   (*(HIE_tdstSuperObject **)(GAM_ENGINE_BASE + 0x1FC)) /* 0x50057C */
 
 #define GAM_g_hDevice3D             (GAM_g_stEngineStructure.hGLDDevice)             /* 0x500454 */
@@ -812,8 +810,6 @@ void fn_vDisplayAll(void)
 #define GAM_g_r_stFixViewportAttr   (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 
 extern void __cdecl GEO_fn_vComputeCameraParametersForCulling(void *, float);
-
-void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj);
 
 #define GAM_M_GetEngineObjectOfActor(p_stSuperObject) \
     ((((p_stSuperObject)->ulTypeOfLinkedObject) != HIE_C_ulActor) ? NULL : \

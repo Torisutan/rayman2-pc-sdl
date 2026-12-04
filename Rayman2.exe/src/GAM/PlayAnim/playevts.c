@@ -58,7 +58,7 @@ void __cdecl fn_vPlayEvent(tdstEvent *p_stEvent, unsigned char ucMode, HIE_tdstS
 
 #include "SND/SND.h"
 
-extern void __cdecl fn_v3dDataSetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned char ucFlagIndex, int bSet, MTH3D_tdstVector *p_stPosition);
+#include "GAM/Actions/3dData.h"
 
 void fn_vInitAllEvents(HIE_tdstSuperObject *p_stSuperObject, unsigned short uwFirstFrame)
 {

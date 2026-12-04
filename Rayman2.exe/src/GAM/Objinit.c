@@ -17,8 +17,7 @@
 #include "GAM/Actions/StdGame.h"
 
 extern void __cdecl HIE_fn_vInitMatrixStack(void);
-void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSupObject);
-void __cdecl fn_vInitAlwaysModel(int eObjIniType);
+#include "GAM/Always.h"
 
 /* 0x00403290 */
 void fn_vInitAllObjectsWhenNewGameStart(void)
@@ -31,8 +30,6 @@ extern void __cdecl CAM_fn_vReInitCameras(void);
 #define HIE_C_ulMaskSuperObjOrNoAction  0x101
 
 extern void HIE_fn_vPopMatrix(void);
-void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
-void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 #include "DNM/DNM_types.h"
 
 #include "SPO/HieMtStk.h"
@@ -57,15 +54,10 @@ extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
 
 #pragma intrinsic(memcpy)
 
-extern unsigned char __cdecl fn_ucIsAnAlwaysObject(void *p_stEngineObject);
-
 #include "SCT/SectExt.h"
 
 /* 0x00453080 */
-extern void __cdecl SND_fn_vKillAllObjectTypeSound(long type);
-
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
-HIE_tdstSuperObject *__cdecl fn_p_stFreeEngineSuperObject(HIE_tdstSuperObject *p_stSuperObject);
 void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
 {
     HIE_tdstSuperObject *p_stChild;
@@ -104,8 +96,6 @@ void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
 
 /* 0x005115D0 */
 unsigned short GAM_g_uw5115d0_storage;
-
-struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObject_ *p_stObject);
 
 HIE_tdstSuperObject *__cdecl fn_p_stFreeEngineSuperObject(HIE_tdstSuperObject *p_stSuperObject)
 {
@@ -567,13 +557,12 @@ extern void __cdecl Mmg_fn_vFreeBlock(unsigned char ucBlockId, unsigned char ucM
 #include "MMG/MMG_globals.h"
 extern void __cdecl Mmg_fn_vDeleteBlock(unsigned char ucBlockId, unsigned char ucModuleId, void *p_stMyBlocksInfo);
 extern void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel);
-extern void __cdecl fn_vFreeAILevelMemory(void);
-extern void __cdecl fn_vDeleteAILevelMemory(void);
+#include "AI/AI_Proto.h"
 
 /* 0x4077D0 */
 extern void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
 
-extern void __cdecl AI_fn_vAIUseFixMemory(void);   /* 0x00466840 */
+/* 0x00407920 */
 extern void __cdecl GAM_fn_vSetGameMemoryInFix(void);
 
 void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void)

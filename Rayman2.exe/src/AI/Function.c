@@ -1047,16 +1047,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetFrameLength(
     return (p_stTree);
 }
 
-/* 0x0040c2a0 */
-extern unsigned long __cdecl fn_ulGetNumberOfAlwaysBelongingToMe(void *_hGenerator);
-#define AI_M_pfn_fn_ulGetNumberOfAlwaysBelongingToMe fn_ulGetNumberOfAlwaysBelongingToMe
 #define AI_M_pfn_fn_lGetSubMapNumber                 fn_lGetSubMapNumber
-/* 0x0040bc80 */
-extern unsigned char __cdecl fn_ucIsAnAlwaysModel(void *p_stEngineObject);
-
-extern void *__cdecl fn_p_stAllocateAlways(long otObjectModelType,
-    void *p_stFatherSuperObject, void *_hGenerator, unsigned short uwAction,
-    void *p_stMatrix);
+#include "GAM/Always.h"
 
 #include "HIE/HieSpObj.h"
 #include "GAM/Macros.h"
@@ -1082,7 +1074,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
 
 			M_EvalNextParameter(p_stValue);
 
-      lNbAlways = AI_M_pfn_fn_ulGetNumberOfAlwaysBelongingToMe(M_GetSetParam_p_stSupObjValue(p_stValue));
+      lNbAlways = fn_ulGetNumberOfAlwaysBelongingToMe(M_GetSetParam_p_stSupObjValue(p_stValue));
 
 			M_Full_GetSetParam_Integer(p_stValue, lNbAlways);
     }
@@ -1119,7 +1111,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
 					POS_fn_vSetIdentityMatrix(&stMatrix);
 					POS_fn_vSetTranslationVector(&stMatrix,p_stVertex);
 
-					p_SuperObjPersoGenerated = (HIE_tdstSuperObject *)fn_p_stAllocateAlways(otObjectModelType, gp_stDynamicWorld, p_SuperObjPerso, 0, &stMatrix);
+					p_SuperObjPersoGenerated = fn_p_stAllocateAlways(otObjectModelType, gp_stDynamicWorld, p_SuperObjPerso, 0, &stMatrix);
 				}
 			}
       M_Full_GetSetParam_Perso(p_stValue, p_SuperObjPersoGenerated);

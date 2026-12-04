@@ -30,8 +30,7 @@ unsigned char __cdecl GAM_fn_ucGetTypeOfEvent(tdstEvent *);
 void __cdecl PLA_fn_vInitAllChildInHeapNewAnim(HIE_tdstSuperObject *, tdstAnim3d *, unsigned short);
 void __cdecl PLA_fn_vDoFrame(tdstAnim3d *, unsigned short, HIE_tdstSuperObject *);
 void __cdecl fn_vPlayEventsSinceLastOneNoLoop(HIE_tdstSuperObject *);
-/* 0x00412060 */
-void __cdecl fn_vTransferSpeedInformationPLA_DNM(HIE_tdstSuperObject *, short);
+#include "GAM/ia_dnm.h"
 /* 0x0040EDF0 */
 void __cdecl PLA_fn_vComputeNextFrame(HIE_tdstSuperObject *);
 

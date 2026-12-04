@@ -1649,7 +1649,7 @@
 "name": "fn_vTreatDynamicHierarchy",
 "src": "src/GAM/GameEng.c",
 "len": 585,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040AA10",
@@ -2020,7 +2020,7 @@
 "name": "fn_bIsThisZdeInClashWithCharacterZdeOfTypes",
 "src": "src/GAM/ZdxStuff.c",
 "len": 743,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040D290",
@@ -2069,7 +2069,7 @@
 "name": "fn_bIsCharacterTWODetectedByCharacterOne",
 "src": "src/GAM/ZdxStuff.c",
 "len": 352,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040D940",
@@ -2307,7 +2307,7 @@
 "name": "PLA_fn_vSetCurrFrame",
 "src": "src/GAM/PlayAnim/PlayAnim.c",
 "len": 277,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040FE50",
@@ -2608,7 +2608,7 @@
 "name": "RetMicroSonoreDNY",
 "src": "src/GAM/Actions/MS_Micro.c",
 "len": 132,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00411890",
@@ -3329,14 +3329,14 @@
 "name": "CAM_fn_vAverageSpeed",
 "src": "src/GAM/Actions/cineinfo.c",
 "len": 301,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00414550",
 "name": "CAM_fn_vAveragePosition",
 "src": "src/GAM/Actions/cineinfo.c",
 "len": 304,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00414680",
@@ -5211,7 +5211,7 @@
 "addr": "0x0041A610",
 "name": "fn_vUpdateFrameMatrix",
 "src": "src/GAM/PlayAnim/a3x_intn.c",
-"len": 503,
+"len": 485,
 "verdict": "MISMATCH"
 },
 {
@@ -5989,7 +5989,7 @@
 "name": "fn_vUpdateViewportSizesInPixels",
 "src": "src/GLI/DevVpt.c",
 "len": 547,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00420890",
@@ -7745,7 +7745,7 @@
 "addr": "0x0042B480",
 "name": "GLI_PC_fn_vBlendScanlineRGB",
 "src": "src/GLI/DevVpt.c",
-"len": 546,
+"len": 548,
 "verdict": "MISMATCH"
 },
 {
@@ -8831,7 +8831,7 @@
 "name": "MEC_vTurnAbsolute",
 "src": "src/MEC/MECBase.c",
 "len": 432,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x004331D0",
@@ -8865,7 +8865,7 @@
 "addr": "0x00433930",
 "name": "DNM_fn_vDynamicsTakeCareOfLastMove",
 "src": "src/MEC/DNMCame.c",
-"len": 553,
+"len": 547,
 "verdict": "MISMATCH"
 },
 {
@@ -8894,7 +8894,7 @@
 "name": "CAM_lHaveITakeSThgIntoTheMug",
 "src": "src/MEC/DNMCame.c",
 "len": 397,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00434520",
@@ -9299,7 +9299,7 @@
 "addr": "0x00437E60",
 "name": "MEC_fn_vCollideBaseMechanic",
 "src": "src/MEC/MECBhv.c",
-"len": 4629,
+"len": 4630,
 "verdict": "MISMATCH"
 },
 {
@@ -9307,7 +9307,7 @@
 "name": "MEC_fn_vWallObstacleManagement",
 "src": "src/MEC/MECBhv.c",
 "len": 974,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x004394A0",
@@ -9328,7 +9328,7 @@
 "name": "MEC_fn_vGiObstacleManagement",
 "src": "src/MEC/MECBhv.c",
 "len": 2857,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0043A260",
@@ -9341,7 +9341,7 @@
 "addr": "0x0043B360",
 "name": "MEC_fn_vGroundObstacleManagement",
 "src": "src/MEC/MECBhv.c",
-"len": 8102,
+"len": 8100,
 "verdict": "MISMATCH"
 },
 {
@@ -9405,7 +9405,7 @@
 "name": "MEC_fn_vDynamicComputeAbsoluteMatrix",
 "src": "src/MEC/MECPfm.c",
 "len": 786,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0043DDA0",
@@ -9510,7 +9510,7 @@
 "name": "MEC_fn_bCollision",
 "src": "src/MEC/MECCol.c",
 "len": 1451,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0043F470",
@@ -9580,7 +9580,7 @@
 "name": "MTH_p_stRotationMulVector",
 "src": "src/MEC/DNMCame.c",
 "len": 331,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00440AE0",
@@ -10364,7 +10364,7 @@
 "name": "PRT_fn_vGeneratePointParticle",
 "src": "src/PRT/PointPrt.c",
 "len": 670,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00446B80",
@@ -10377,7 +10377,7 @@
 "addr": "0x00446C40",
 "name": "PRT_fn_vGenerateSegmentParticle",
 "src": "src/PRT/SegmtPrt.c",
-"len": 816,
+"len": 803,
 "verdict": "MISMATCH"
 },
 {
@@ -10391,8 +10391,8 @@
 "addr": "0x00447040",
 "name": "PRT_fn_vGenerateSpriteParticle",
 "src": "src/PRT/SprtPrt.c",
-"len": 758,
-"verdict": "MISMATCH"
+"len": 771,
+"verdict": "EXACT"
 },
 {
 "addr": "0x00447350",
@@ -12170,7 +12170,7 @@
 "name": "SND_fn_pGetBinEvent",
 "src": "src/SND/sndldbin.c",
 "len": 60,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00453F90",
@@ -15677,7 +15677,7 @@
 "name": "HIE_bIntersectSegmentWithFirstSuperObject",
 "src": "src/HIE/HiePick.c",
 "len": 428,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0045D8F0",
@@ -16110,7 +16110,7 @@
 "addr": "0x00461F40",
 "name": "CreateType16AGO",
 "src": "src/AGO/AGO.c",
-"len": 712,
+"len": 714,
 "verdict": "MISMATCH"
 },
 {
@@ -16811,7 +16811,7 @@
 "name": "fn_p_stCustomBitsProc",
 "src": "src/AI/Procedur.c",
 "len": 192,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00469960",
@@ -17146,7 +17146,7 @@
 "addr": "0x00470000",
 "name": "fn_p_stMiscProtectProcedure",
 "src": "src/AI/Procedur.c",
-"len": 565,
+"len": 563,
 "verdict": "MISMATCH"
 },
 {
@@ -18280,14 +18280,14 @@
 "addr": "0x0047B170",
 "name": "fn_p_stComputeXor",
 "src": "src/AI/Function.c",
-"len": 516,
+"len": 520,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0047B340",
 "name": "AI_PC_fn_p_stComputeNotU",
 "src": "src/AI/Function.c",
-"len": 347,
+"len": 349,
 "verdict": "MISMATCH"
 },
 {
@@ -18505,7 +18505,7 @@
 "name": "fn_p_st_SPO_GetDrawFlag",
 "src": "src/AI/Function.c",
 "len": 106,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0047D710",
@@ -19506,7 +19506,7 @@
 "name": "fn_p_stScalarOperator",
 "src": "src/AI/Operator.c",
 "len": 472,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00481A60",
@@ -19716,7 +19716,7 @@
 "name": "fn_p_stGetTableAction",
 "src": "src/AI/ActTable.c",
 "len": 62,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x004829D0",

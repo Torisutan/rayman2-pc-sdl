@@ -8,18 +8,12 @@
 #include "GAM/InitEnum.h"
 #include "GAM/Actions/3dData.h"
 
-#define M_GAM_CollSetFlag(hCollSet) \
-    (((MS_tdxHandleToCollSet)(hCollSet))->ucCollisionFlag)
-
 #define C_ucCollSet_NO_COLLISION_WITH_MAP                  0x01
 #define C_ucCollSet_NO_COLLISION_WITH_PROJECTILE           0x02
 #define C_ucCollSet_NO_COLLISION_WITH_SECONDARY_CHARACTER  0x04
 #define C_ucCollSet_NO_COLLISION_WITH_MAIN_CHARACTER       0x08
 #define C_ucCollSet_NO_COLLISION_WITH_OTHER_SECTORS        0x20
 #define C_ucCollSet_NO_COLLISION_ZDE_WITH_PROJECTILE       0x40
-
-#define M_GAM_CollSetFlagW(hCollSet) \
-    (((MS_tdxHandleToCollSet)(hCollSet))->ucCollisionFlag)
 
 #define C_ucCollSet_FORCE_COLLISION_WHEN_NOT_MOVING 0x10
 
@@ -173,33 +167,32 @@ void __cdecl fn_vCollSetCopyClone(struct tdstEngineObject_ * _p_stObjectDest,
            fn_ulCollSetSizeOf() - sizeof(struct stColliderInfo_));
 }
 
-unsigned char __cdecl fn_ucCollSetGetColliderPriority(void *hCollSet)
+unsigned char fn_ucCollSetGetColliderPriority(MS_tdxHandleToCollSet _hCollSet)
 {
-    return ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.ucColliderPriority;
+	return _hCollSet->stColliderInfo.ucColliderPriority;
 }
 
 /* 0x00417750 */
-unsigned char __cdecl fn_ucCollSetGetColliderType(void *hCollSet)
+unsigned char fn_ucCollSetGetColliderType(MS_tdxHandleToCollSet _hCollSet)
 {
-    return ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.ucColliderType;
+	return _hCollSet->stColliderInfo.ucColliderType;
 }
 
 /* 0x00417760 */
-MTH3D_tdstVector __cdecl fn_stCollSetGetColliderVector(void *hCollSet, short wIndex)
+MTH3D_tdstVector fn_stCollSetGetColliderVector(MS_tdxHandleToCollSet _hCollSet, short _wIndex)
 {
+	MTH3D_tdstVector stNullVect = { MTH_C_ZERO, MTH_C_ZERO, MTH_C_ZERO };
 
-    MTH3D_tdstVector stNullVect = { 0.0f, 0.0f, 0.0f };
-
-    return ( wIndex >= 0 && wIndex < C_wCollsetNbCollisionVectors )
-    ? ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.a_stColliderVectors[wIndex]
-    : stNullVect;
+	return ( _wIndex >= 0 && _wIndex < C_wCollsetNbCollisionVectors )
+	? _hCollSet->stColliderInfo.a_stColliderVectors[_wIndex]
+	: stNullVect;
 }
 
-float __cdecl fn_xCollSetGetColliderReal(void *hCollSet, short wIndex)
+MTH_tdxReal fn_xCollSetGetColliderReal(MS_tdxHandleToCollSet _hCollSet, short _wIndex)
 {
-    return (wIndex >= 0 && wIndex < C_wCollsetNbCollisionReals)
-        ? ((MS_tdxHandleToCollSet)hCollSet)->stColliderInfo.a_xColliderReals[wIndex]
-        : 0.0f;
+	return ( _wIndex >= 0 && _wIndex < C_wCollsetNbCollisionReals )
+	? _hCollSet->stColliderInfo.a_xColliderReals[_wIndex]
+	: MTH_C_ZERO;
 }
 
 void __cdecl fn_vCollSetSetColliderPriority(MS_tdxHandleToCollSet _hCollSet, unsigned char _ucPri)
@@ -288,93 +281,96 @@ void CS_fn_vSetCharacterPriority(MS_tdxHandleToCollSet hCollSet,unsigned char _u
    hCollSet->ucCharacterPriority = _ucPriority;
 }
 
-ACP_tdxBool __cdecl fn_bCollSetGetCharacterNoCollisionWithMap(void *hCollSet)
+ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithMap (MS_tdxHandleToCollSet _hCollSet)
 {
-    return (ACP_tdxBool)(M_GAM_CollSetFlag(hCollSet) & C_ucCollSet_NO_COLLISION_WITH_MAP);
+    return (ACP_tdxBool) (_hCollSet->ucCollisionFlag & C_ucCollSet_NO_COLLISION_WITH_MAP);
 }
 
-ACP_tdxBool __cdecl fn_bCollSetGetCharacterNoCollisionWithProjectile(void *hCollSet)
+ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithProjectile (MS_tdxHandleToCollSet _hCollSet)
 {
-    return (ACP_tdxBool)(M_GAM_CollSetFlag(hCollSet) & C_ucCollSet_NO_COLLISION_WITH_PROJECTILE);
+    return (ACP_tdxBool) (_hCollSet->ucCollisionFlag & C_ucCollSet_NO_COLLISION_WITH_PROJECTILE);
 }
 
-ACP_tdxBool __cdecl fn_bCollSetGetCharacterNoCollisionWithSecondaryCharacter(void *hCollSet)
+ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithSecondaryCharacter (MS_tdxHandleToCollSet _hCollSet)
 {
-    return (ACP_tdxBool)(M_GAM_CollSetFlag(hCollSet) & C_ucCollSet_NO_COLLISION_WITH_SECONDARY_CHARACTER);
+    return (ACP_tdxBool) (_hCollSet->ucCollisionFlag & C_ucCollSet_NO_COLLISION_WITH_SECONDARY_CHARACTER);
 }
 
-ACP_tdxBool __cdecl fn_bCollSetGetCharacterNoCollisionWithMainCharacter(void *hCollSet)
+ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithMainCharacter (MS_tdxHandleToCollSet _hCollSet)
 {
-    return (ACP_tdxBool)(M_GAM_CollSetFlag(hCollSet) & C_ucCollSet_NO_COLLISION_WITH_MAIN_CHARACTER);
+    return (ACP_tdxBool) (_hCollSet->ucCollisionFlag & C_ucCollSet_NO_COLLISION_WITH_MAIN_CHARACTER);
 }
 
-ACP_tdxBool __cdecl fn_bCollSetGetCharacterNoCollisionWithOtherSectors(void *hCollSet)
+ACP_tdxBool fn_bCollSetGetCharacterNoCollisionWithOtherSectors (MS_tdxHandleToCollSet _hCollSet)
 {
-    return (ACP_tdxBool)(M_GAM_CollSetFlag(hCollSet) & C_ucCollSet_NO_COLLISION_WITH_OTHER_SECTORS);
+    return (ACP_tdxBool) (_hCollSet->ucCollisionFlag & C_ucCollSet_NO_COLLISION_WITH_OTHER_SECTORS);
 }
 
-ACP_tdxBool __cdecl fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(void *hCollSet)
+ACP_tdxBool fn_bCollSetGetCharacterNoCollisionZdeWithProjectile (MS_tdxHandleToCollSet _hCollSet)
 {
-    return (ACP_tdxBool)(M_GAM_CollSetFlag(hCollSet) & C_ucCollSet_NO_COLLISION_ZDE_WITH_PROJECTILE);
+    return (ACP_tdxBool) (_hCollSet->ucCollisionFlag & C_ucCollSet_NO_COLLISION_ZDE_WITH_PROJECTILE);
 }
 
-void __cdecl fn_vCollSetSetCharacterNoCollisionWithMap(void *hCollSet, ACP_tdxBool bValue)
+void fn_vCollSetSetCharacterNoCollisionWithMap (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue)
 {
-    if (bValue) M_GAM_CollSetFlagW(hCollSet) |=  C_ucCollSet_NO_COLLISION_WITH_MAP;
-    else        M_GAM_CollSetFlagW(hCollSet) &= (unsigned char)~C_ucCollSet_NO_COLLISION_WITH_MAP;
+    if (_bValue)  _hCollSet->ucCollisionFlag |=   C_ucCollSet_NO_COLLISION_WITH_MAP;
+            else  _hCollSet->ucCollisionFlag &= ~ C_ucCollSet_NO_COLLISION_WITH_MAP;
 }
 
-void __cdecl fn_vCollSetSetCharacterNoCollisionWithProjectile(void *hCollSet, ACP_tdxBool bValue)
+#if !defined(_AI_EXCLUDE_NEVER_USED_) && !defined(_FIRE_DEADCODE_U64_)
+void fn_vCollSetSetCharacterNoCollisionWithProjectile (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue)
 {
-    if (bValue) M_GAM_CollSetFlagW(hCollSet) |=  C_ucCollSet_NO_COLLISION_WITH_PROJECTILE;
-    else        M_GAM_CollSetFlagW(hCollSet) &= (unsigned char)~C_ucCollSet_NO_COLLISION_WITH_PROJECTILE;
+    if (_bValue)  _hCollSet->ucCollisionFlag |=   C_ucCollSet_NO_COLLISION_WITH_PROJECTILE;
+            else  _hCollSet->ucCollisionFlag &= ~ C_ucCollSet_NO_COLLISION_WITH_PROJECTILE;
+}
+#endif
+
+void fn_vCollSetSetCharacterNoCollisionWithSecondaryCharacter (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue)
+{
+    if (_bValue)  _hCollSet->ucCollisionFlag |=   C_ucCollSet_NO_COLLISION_WITH_SECONDARY_CHARACTER;
+            else  _hCollSet->ucCollisionFlag &= ~ C_ucCollSet_NO_COLLISION_WITH_SECONDARY_CHARACTER;
 }
 
-void __cdecl fn_vCollSetSetCharacterNoCollisionWithSecondaryCharacter(void *hCollSet, ACP_tdxBool bValue)
+void fn_vCollSetSetCharacterNoCollisionWithMainCharacter (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue)
 {
-    if (bValue) M_GAM_CollSetFlagW(hCollSet) |=  C_ucCollSet_NO_COLLISION_WITH_SECONDARY_CHARACTER;
-    else        M_GAM_CollSetFlagW(hCollSet) &= (unsigned char)~C_ucCollSet_NO_COLLISION_WITH_SECONDARY_CHARACTER;
+    if (_bValue)  _hCollSet->ucCollisionFlag |=   C_ucCollSet_NO_COLLISION_WITH_MAIN_CHARACTER;
+            else  _hCollSet->ucCollisionFlag &= ~ C_ucCollSet_NO_COLLISION_WITH_MAIN_CHARACTER;
 }
 
-void __cdecl fn_vCollSetSetCharacterNoCollisionWithMainCharacter(void *hCollSet, ACP_tdxBool bValue)
+void fn_vCollSetSetCharacterNoCollisionWithOtherSectors (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue)
 {
-    if (bValue) M_GAM_CollSetFlagW(hCollSet) |=  C_ucCollSet_NO_COLLISION_WITH_MAIN_CHARACTER;
-    else        M_GAM_CollSetFlagW(hCollSet) &= (unsigned char)~C_ucCollSet_NO_COLLISION_WITH_MAIN_CHARACTER;
+    if (_bValue)  _hCollSet->ucCollisionFlag |=   C_ucCollSet_NO_COLLISION_WITH_OTHER_SECTORS;
+            else  _hCollSet->ucCollisionFlag &= ~ C_ucCollSet_NO_COLLISION_WITH_OTHER_SECTORS;
 }
 
-void __cdecl fn_vCollSetSetCharacterNoCollisionWithOtherSectors(void *hCollSet, ACP_tdxBool bValue)
+void fn_vCollSetSetCharacterNoCollisionZdeWithProjectile (MS_tdxHandleToCollSet _hCollSet, ACP_tdxBool _bValue)
 {
-    if (bValue) M_GAM_CollSetFlagW(hCollSet) |=  C_ucCollSet_NO_COLLISION_WITH_OTHER_SECTORS;
-    else        M_GAM_CollSetFlagW(hCollSet) &= (unsigned char)~C_ucCollSet_NO_COLLISION_WITH_OTHER_SECTORS;
+    if (_bValue)  _hCollSet->ucCollisionFlag |=   C_ucCollSet_NO_COLLISION_ZDE_WITH_PROJECTILE;
+            else  _hCollSet->ucCollisionFlag &= ~ C_ucCollSet_NO_COLLISION_ZDE_WITH_PROJECTILE;
 }
 
-void __cdecl fn_vCollSetSetCharacterNoCollisionZdeWithProjectile(void *hCollSet, ACP_tdxBool bValue)
+ACP_tdxBool fn_bGetCharacterForceCollisionWhenNotMoving (HIE_tdxHandleToSuperObject _hSuperObject)
 {
-    if (bValue) M_GAM_CollSetFlagW(hCollSet) |=  C_ucCollSet_NO_COLLISION_ZDE_WITH_PROJECTILE;
-    else        M_GAM_CollSetFlagW(hCollSet) &= (unsigned char)~C_ucCollSet_NO_COLLISION_ZDE_WITH_PROJECTILE;
-}
-
-ACP_tdxBool __cdecl fn_bGetCharacterForceCollisionWhenNotMoving(void *hSuperObject)
-{
-    MS_tdxHandleToCollSet h_CollSet = hSuperObject ? M_GAM_SOGetCollSet(hSuperObject) : NULL;
+    MS_tdxHandleToCollSet h_CollSet = _hSuperObject ? M_GetMSHandle(_hSuperObject,CollSet) : NULL;
 
     return (ACP_tdxBool) (h_CollSet ? h_CollSet -> ucCollisionFlag & C_ucCollSet_FORCE_COLLISION_WHEN_NOT_MOVING : FALSE);
 }
 
-void __cdecl fn_vCollSetSetCollComputeFrequency(MS_tdxHandleToCollSet _hCollSet, unsigned char _ucFrequency)
+void fn_vCollSetSetCollComputeFrequency(MS_tdxHandleToCollSet _hCollSet,unsigned char _ucFrequency)
 {
     _hCollSet -> ucCollComputeFrequency = _ucFrequency;
 }
 
-unsigned char __cdecl fn_ucCollSetGetCollComputeFrequency(void *hCollSet)
+unsigned char fn_ucCollSetGetCollComputeFrequency(MS_tdxHandleToCollSet _hCollSet)
 {
-    return (unsigned char)(hCollSet ? ((MS_tdxHandleToCollSet)hCollSet)->ucCollComputeFrequency : 1);
+    return (unsigned char)(_hCollSet ? _hCollSet -> ucCollComputeFrequency : 1);
 }
 
-unsigned char __cdecl fn_ucCollSetGetCollComputeFrequencySO(void *hSuperObject)
+unsigned char fn_ucCollSetGetCollComputeFrequencySO(HIE_tdxHandleToSuperObject hSuperObj)
 {
-    void *hCollSet = hSuperObject ? M_GAM_SOGetCollSet(hSuperObject) : NULL;
-    return (unsigned char)(hCollSet ? fn_ucCollSetGetCollComputeFrequency(hCollSet) : 1);
+    MS_tdxHandleToCollSet h_CollSet = hSuperObj ? M_GetMSHandle(hSuperObj,CollSet) : NULL;
+
+    return (unsigned char)( h_CollSet ? fn_ucCollSetGetCollComputeFrequency( h_CollSet ) : 1 );
 }
 
 void __cdecl fn_vCorrectAllActivationLists(struct tdstEngineObject_ *p_stObject)

@@ -3,6 +3,7 @@
 #include "AI/EnumType.h"
 #include "AI/AI_globals.h"
 #include "GAM/GAM_types.h"
+#include "GAM/Actions/CollSet.h"
 #include "GAM/cineinfo.h"
 #include "GAM/Caps.h"
 #include "GMT/GMT_types.h"
@@ -1615,9 +1616,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReportOnZDMSurfaceCondition(
 #define eCond_UserEvent_IsSet   0x2a
 #define eCond_UserEvent_IsSet2  0x2b
 
-/* 0x00418970 */
-extern long __cdecl fn_b3dDataGetUserEventFlag(char *h_3dData, unsigned char ucFlagIndex,
-                                               MTH3D_tdstVector *p_stPosition);
+#include "GAM/Actions/3dData.h"
 
 /* 0x0048AEA0 */
 AI_tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
@@ -1649,9 +1648,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
     if (ucEventIndex <= 7)
     {
         MTH3D_tdstVector stPosition;
-        char            *h_3dData = (char *)((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_SuperObjPerso)))->h_3dData;
-
-        *p_lValue = fn_b3dDataGetUserEventFlag(h_3dData, ucEventIndex, &stPosition);
+        *p_lValue = fn_b3dDataGetUserEventFlag( M_GetMSHandle( p_SuperObjPerso, 3dData), ucEventIndex, &stPosition );
 
         if (*p_lValue != 0 && eCondId == eCond_UserEvent_IsSet2)
         {
@@ -1754,9 +1751,8 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsOfFamilyOrModel(
     return p_stTree;
 }
 
-extern int __cdecl SND_fn_bGetStereoSound(void);
+#include "SND/sound3D.h"
 #define AI_M_pfn_SND_IsInStereoMode         SND_fn_bGetStereoSound
-extern int __cdecl SND_fn_bIsMusicPlayingSound(void);
 #define AI_M_pfn_SND_IsMusicPlaying         SND_fn_bIsMusicPlayingSound
 
 /* 0x0048BB10 */

@@ -28,10 +28,7 @@ typedef union _SND_tduRefEvt {
 #define abss(a) abs(a)
 #endif
 
-void __cdecl SND_fn_vPauseSound(void);
-void __cdecl SND_fn_vResumeSound(void);
-SndBool __cdecl SND_fn_bReleaseDriverSound(void);
-SndBool __cdecl SND_fn_bRestoreDriverSound(void);
+#include "SND/sound3D.h"
 
 void __cdecl SND_fn_vPauseAllSnd(void);
 void __cdecl SND_fn_vResumeAllSnd(void);
@@ -118,9 +115,6 @@ void __cdecl set_SwitchParam(long indice, long type,
 /* 0x00451FB0 */
 long __cdecl SND_pc_fn_lCallTypeSubTableSlot6(long objectid, long lTypeSwitch, long objecttype);
 
-/* 0x00452B70 */
-void __cdecl SND_fn_vSynchroSound(void);
-
 /* 0x00458210 */
 void __cdecl SND_fn_vSetMicroParamSnd(long sndId, MicroParam *par);
 
@@ -164,12 +158,6 @@ long __cdecl SND_fn_lSendRequestSound(long indice, long type, void *evt,
 /* 0x00451E20 */
 void __cdecl stop_un_son_objet(long indice,long type,SND_tduRefEvt evt);
 void __cdecl stop_all_son_objet(long indice, long type);
-
-/* 0x00453040 */
-void __cdecl SND_fn_vKillObjectSound2(long indice, long type);
-
-/* 0x00453810 */
-void __cdecl SND_fn_vChangeVolumeSound(long indice, long type, long lNewVolume);
 
 /* 0x004527D0 */
 SndReal __cdecl fn_rGetDeTune(SND_tduRefEvt evt);
@@ -230,11 +218,6 @@ void __cdecl SND_PrintUsedStaticMemory(void);
 void __cdecl SND_fn_vSetRetMicroSound(tdstAllRetMicroSound *ptrfct);
 void __cdecl fn_vUpdateTypeObjectSoundInfos(tdstAllRetObjectSound *ptrfct,
                                             tdstAllRetObjectSound *new_ptrfct);
-
-/* 0x452A90 */
-void __cdecl SND_fn_vSetDopplerFactorSound(long factor);
-
-int __cdecl SND_fn_bIsMusicPlayingSound(void);
 
 void __stdcall SND_fn_vInitThreadSnd(void);                        /* 0x00454A00 */
 void __stdcall SND_fn_vDesInitThreadSnd(void);                     /* 0x00454A40 */

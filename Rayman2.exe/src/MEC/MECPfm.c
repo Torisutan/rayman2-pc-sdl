@@ -20,8 +20,7 @@
 #define HIE_fn_vInvalidateSuperObject(_pp)  (*(_pp) = (struct HIE_tdstSuperObject_ *)0)
 #endif
 
-/* 0x0040B040 */
-extern void __cdecl fn_vReputCharacterSuperObjectAtTheWorld (struct HIE_tdstSuperObject_ *h_SupObject);
+#include "GAM/GameEng.h"
 
 void __cdecl MEC_fn_vUpdatePlatform (DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *hSupObj, POS_tdxHandleToPosition hPreviousReferenceMatrix, POS_tdxHandleToPosition hInvPreviousReferenceMatrix )
 {

@@ -55,7 +55,6 @@ void __cdecl fn_vSectInfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest, st
 #define C_xCorrectionVector MTH_C_Inv5
 
 void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject);
-void __cdecl fn_vInitObjectsWhenPlayerChangeSector(long lUnused, void *p_pFirst, void *p_pSecond);
 /* 0x419BA0 */
 unsigned int GAM_PC_fn_ulStdGameAlwaysActiveViaTwoHops(void *p_stObjectChain);
 void __cdecl SCT_fn_vTestChangeSectorWithHistory(void *_p_stBeforeAbsolutePosition,
@@ -396,7 +395,7 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 		fn_vInsertObjectInSectorList(
 			p_stSectInfo->hCurrentSector,_hCharacter);
 		if( _hCharacter==GAM_PC_g_hMainCharacterSO )
-			fn_vInitObjectsWhenPlayerChangeSector((long)_hCharacter,p_stSectInfo->hCurrentSector,hPreviousSector);
+			fn_vInitObjectsWhenPlayerChangeSector(_hCharacter,p_stSectInfo->hCurrentSector,hPreviousSector);
 	}
 	MTH3D_M_vCopyVector(&p_stSectInfo->stPreviousPosition,&stCurrentPosition);
 }

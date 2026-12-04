@@ -2,6 +2,7 @@
 
 #include "MTH/MTH_types.h"
 #include "GAM/GAMLst.h"
+#include "SPO/HieHand.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,6 +39,10 @@ typedef struct tdstObjectsTablesList_
     unsigned short           wNumberOfElement;
     unsigned short           wZDxUsed;
 } tdstObjectsTablesList;
+
+/* 0x004193A0 */
+void fn_vExchangeTwoObjectsInCurrentObjectsTable(HIE_tdxHandleToSuperObject p_stSuperObject
+																								 ,unsigned short w_ObjectA ,unsigned short w_ObjectB);
 
 /* 0x00419420 */
 void __cdecl fn_vCopyObjectFromObjectTabletoAnother(tdxHandleToObjectsTablesList _hTargetTable, tdxHandleToObjectsTablesList _hSourceTable, unsigned short _uwTargetObject, unsigned short _uwSourceObject);

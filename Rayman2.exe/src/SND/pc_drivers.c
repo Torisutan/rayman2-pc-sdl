@@ -548,8 +548,6 @@ void SND_pc_fn_vFreeVolumeLines(void);
 
 void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo);
 
-void __cdecl SND_fn_vDestroyAllMicroSound(void);
-
 #if defined(_DLL_COMPILATION_MODE)
 
 void __stdcall SND_fn_vKillVolumeLine(long indice);

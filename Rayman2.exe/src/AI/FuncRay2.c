@@ -33,9 +33,7 @@ HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetNearestActorInCurrentSector(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 
-/* 0x0040b200 */
-extern long __cdecl GAM_fn_lGetNbPersoActive(void);
-
+/* 0x00480fb0 */
 extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError_fr2(uwError) \
     fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
@@ -116,8 +114,7 @@ extern void __cdecl WP_fnv_WayPoint_ComputeLocation(WP_tdhWayPoint _hWayPoint, M
 extern void *__cdecl WPG_fn_hGetArcList(int *hSrcNode);
 #define AI_M_pfn_WPG_fn_hGetArcList(n)  WPG_fn_hGetArcList((int *)(n))
 
-extern void __cdecl fn_vGetScrollSpeedMatCollided(HIE_tdstSuperObject *p_stSuperObj, MTH3D_tdstVector *p_stVector,
-                                                  unsigned long ulObstacleType);
+#include "GAM/ia_dnm.h"
 
 extern ACP_tdxIndex __cdecl GEO_xGetCenterPointOfIndexedSphere(ACP_tdxHandleOfObject hObject,
                                                                ACP_tdxHandleOfElement hElement,
@@ -202,12 +199,8 @@ unsigned char __cdecl TFMT_ucNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_S
 
 #define AI_M_pfn_fn_p_stSkipThisArgument           fn_p_stSkipThisArgument
 #define AI_M_pfn_TFMT_ucNumberOfCurrentTextAffiche TFMT_ucNumberOfCurrentTextAffiche
-/* 0x0040bc80 */
-extern unsigned char __cdecl fn_ucIsAnAlwaysModel(void *p_stEngineObject);
-#define AI_M_pfn_fn_ucIsAnAlwaysModel              fn_ucIsAnAlwaysModel
+#include "GAM/Always.h"
 #include "GAM/Macros.h"
-/* 0x40bcc0 */
-extern void *__cdecl fn_p_stAllocateAlways(int otObjectModelType, void *p_stFather, void *_hGenerator, unsigned short uwAction, void *p_stMatrix);
 /* 0x00409A50 */
 extern unsigned char __cdecl TFMT_ucSetNumber4CurrentTextAffiche(void);
 #define AI_M_pfn_TFMT_ucSetNumber4CurrentTextAffiche TFMT_ucSetNumber4CurrentTextAffiche
@@ -387,7 +380,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                 POS_fn_vSetIdentityMatrix(&stMatrix);
                 POS_fn_vSetTranslationVector(&stMatrix, &stVertex);
 
-                p_SuperObjPersoGenerated = (HIE_tdstSuperObject *)fn_p_stAllocateAlways(otObjectModelType, gp_stDynamicWorld, p_SuperObjPerso, 0, &stMatrix);
+                p_SuperObjPersoGenerated = fn_p_stAllocateAlways(otObjectModelType, gp_stDynamicWorld, p_SuperObjPerso, 0, &stMatrix);
 
                 if ( p_SuperObjPersoGenerated != NULL )
                 {

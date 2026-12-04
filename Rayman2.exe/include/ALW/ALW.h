@@ -32,14 +32,6 @@ typedef struct tdstAlways_
 
 typedef tdstAlways ALW_tdstAlways;
 
-/* 0x0040BCC0 */
-HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
-    tdObjectType                otObjectModelType,
-    HIE_tdxHandleToSuperObject  p_stFatherSuperObject,
-    HIE_tdxHandleToSuperObject  _hGenerator,
-    unsigned short              uwAction,
-    POS_tdstCompletePosition   *p_stMatrix);
-
 #ifdef __cplusplus
 }
 #endif

@@ -50,8 +50,6 @@ void *__cdecl GAM_PC_fn_pvGetInitObjectsTable(tdstObjectsTablesList *p_stList)
     return p_stList->d_stInitObjectsTable;
 }
 
-MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void);
-
 /* 0x00403290 */
 void __cdecl fn_v3dDataSavedValueSAI(MS_tdxHandleTo3dData h_3dData)
 {
@@ -59,8 +57,6 @@ void __cdecl fn_v3dDataSavedValueSAI(MS_tdxHandleTo3dData h_3dData)
 
 extern void __cdecl fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList);
 extern long __cdecl PLA_fn_vInitNewState(HIE_tdstSuperObject *p_stSuperObject, tdxHandleToState h_State);
-
-void __cdecl fn_v3dDataInitValueSAI(MS_tdxHandleTo3dData h_3dData);
 
 /* 0x004180F0 */
 void __cdecl fn_v3dDataAlloc(struct tdstEngineObject_ *p_stObject)
@@ -74,10 +70,6 @@ void __cdecl fn_v3dDataAlloc(struct tdstEngineObject_ *p_stObject)
     p_stObject->h_3dData = fn_h_3dDataRealAlloc();
     fn_v3dDataInitValueSAI(p_stObject->h_3dData);
 }
-
-void __cdecl fn_v3dDataSetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFrequency);
-void __cdecl fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFrequency);
-unsigned long __cdecl fn_ul3dDataSizeOf(void);
 
 /* 0x00418170 */
 MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void)
@@ -138,8 +130,6 @@ MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void)
     return(h_3dData);
 }
 
-void __cdecl fn_v3dDataFreeInitValueSAI(MS_tdxHandleTo3dData h_3dData);
-
 /* 0x004182A0 */
 void __cdecl fn_v3dDataFree(struct tdstEngineObject_ *p_stObject)
 {
@@ -160,7 +150,7 @@ void __cdecl fn_v3dDataFree(struct tdstEngineObject_ *p_stObject)
 void __cdecl GAM_PC_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList);
 
 /* 0x00418340 */
-void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     tdxHandleToObjectsTablesList hOTLE;
 
@@ -262,7 +252,7 @@ void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, int eObjectIni
 }
 
 /* 0x00418600 */
-void __cdecl fn_v3dDataDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_v3dDataDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject == NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -412,8 +402,7 @@ char __cdecl FUN_00418960(void)
 }
 
 /* 0x00418970 */
-long __cdecl fn_b3dDataGetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFlagIndex,
-                                        MTH3D_tdstVector *_p_stPosition)
+BOOL fn_b3dDataGetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFlagIndex, MTH3D_tdstVector *_p_stPosition  )
 {
     unsigned char ucMask = (unsigned char) (1 << _ucFlagIndex);
     if ( _p_stPosition )
@@ -421,7 +410,7 @@ long __cdecl fn_b3dDataGetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned 
     return (h_3dData->ucUserEventFlags & ucMask);
 }
 
-void __cdecl fn_v3dDataSetUserEventFlag(MS_tdxHandleTo3dData h_3dData, unsigned char _ucFlagIndex, int _bSet, MTH3D_tdstVector *_p_stPosition)
+void fn_v3dDataSetUserEventFlag( MS_tdxHandleTo3dData h_3dData,unsigned char _ucFlagIndex, BOOL _bSet, MTH3D_tdstVector *_p_stPosition )
 {
     unsigned char ucMask = (unsigned char) (1 << _ucFlagIndex);
     if (_bSet)

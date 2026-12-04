@@ -74,8 +74,7 @@ void __cdecl AI_fn_vMemoryLogFile(void *p_vPointer, unsigned char ucAction, char
 
 
 
-void __cdecl fn_vSecondPassOfMindLoading(AI_tdstMind *p_stMind, unsigned char _bPersoInFix,
-                                         unsigned long _eObjectInit)
+void fn_vSecondPassOfMindLoading(AI_tdxHandleToMind p_stMind,ACP_tdxBool _bPersoInFix,enum tdeObjectTreeInit_ _eObjectInit)
 {
     (void)p_stMind;
     (void)_bPersoInFix;

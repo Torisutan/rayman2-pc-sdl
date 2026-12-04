@@ -2,12 +2,38 @@
 #define SND_SOUND3D_H
 
 #include "cpa_expt.h"
+#include "SND/sndtype.h"
 #include "SND/snddef.h"
 #include "SND/sndreal.h"
 
-extern CPA_EXPORT int SND_fn_iInitSound(SND_tdstInitStruct *pInitStruct);
+extern CPA_EXPORT void SND_fn_vKillObjectSound(long indice);
+extern CPA_EXPORT void SND_fn_vKillObjectSound2(long indice,long type);
+extern CPA_EXPORT void SND_fn_vKillAllObjectTypeSound(long type);
+extern CPA_EXPORT void SND_fn_vKillAllObjectSound(void);
+extern CPA_EXPORT void SND_fn_vKillAllObjectButTypeSound(long indice);
 
+extern CPA_EXPORT void SND_fn_vChangeVolumeSound(long indice,long type,long lNewVolume);
+
+extern CPA_EXPORT void SND_fn_vSynchroSound(void);
+extern CPA_EXPORT int SND_fn_iInitSound(SND_tdstInitStruct *pInitStruct);
+extern CPA_EXPORT int SND_fn_iTestInitSound(void);
 extern CPA_EXPORT void SND_fn_vDesInitSound(void);
+extern CPA_EXPORT void SND_fn_vSetDopplerFactorSound(SndReal factor);
+extern CPA_EXPORT void SND_fn_vPauseSound(void);
+extern CPA_EXPORT void SND_fn_vResumeSound(void);
+
+extern CPA_EXPORT long SND_fn_lCreateMicroSound(void);
+extern CPA_EXPORT void SND_fn_vDestroyMicroSound(long indice);
+extern CPA_EXPORT void SND_fn_vDestroyAllMicroSound(void);
+
+extern CPA_EXPORT SndBool SND_fn_bReleaseDriverSound(void);
+extern CPA_EXPORT SndBool SND_fn_bRestoreDriverSound(void);
+extern CPA_EXPORT void SND_fn_vReleaseDriverSound(void);
+extern CPA_EXPORT void SND_fn_vRestoreDriverSound(void);
+
+extern CPA_EXPORT void SND_fn_vSetStereoSound(SndBool active);
+extern CPA_EXPORT SndBool SND_fn_bGetStereoSound(void);
+extern CPA_EXPORT SndBool SND_fn_bIsMusicPlayingSound(void);
 
 #define SND_C_POS_UNKNOWN -1
 

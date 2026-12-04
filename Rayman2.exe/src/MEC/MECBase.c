@@ -30,17 +30,9 @@ POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;   /* 0x00510BA0 */
 /* 0x004A10D4 */
 MTH_tdxReal MEC_g_xClimbSpeedLimit = 0.7f;
 
-typedef ACP_tdxBool       (__cdecl *t_fn_bGetCharForceCollNotMoving)(HIE_tdstSuperObject *);
-typedef unsigned char     (__cdecl *t_fn_ucCollSetGetFreq)(HIE_tdstSuperObject *);
 typedef unsigned long     (__cdecl *t_fn_ulStandardGameGetCustomBits)(HIE_tdstSuperObject *);
 
-/* 0x417A80 */
-extern ACP_tdxBool   __cdecl fn_bGetCharacterForceCollisionWhenNotMoving(void *hSuperObject);
-extern unsigned char __cdecl fn_ucCollSetGetCollComputeFrequencySO(void *hSuperObject);
-#define fn_RT_bGetCharacterForceCollisionWhenNotMoving \
-    ((t_fn_bGetCharForceCollNotMoving)&fn_bGetCharacterForceCollisionWhenNotMoving)
-#define fn_RT_ucCollSetGetCollComputeFrequencySO \
-    ((t_fn_ucCollSetGetFreq)&fn_ucCollSetGetCollComputeFrequencySO)
+#include "GAM/Actions/CollSet.h"
 
 #define fn_RT_ulStandardGameGetCustomBitsSO \
     ((t_fn_ulStandardGameGetCustomBits)fn_ulStandardGameGetCustomBitsSO)
@@ -328,7 +320,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     DNM_M_vDynamicsSetExec(p_stDynamic, 1  );
     DNM_M_vDynamicsSetActorMove(p_stDynamic, 0  );
 
-    if (!fn_RT_bGetCharacterForceCollisionWhenNotMoving(hSupObj) &&
+    if (!fn_bGetCharacterForceCollisionWhenNotMoving(hSupObj) &&
         MEC_RT_fn_bNoMove(p_stDynamic) &&
         !DNM_M_bDynamicsIsInit(p_stDynamic) &&
         !DNM_M_bDynamicsIsChangeScale(p_stDynamic))
@@ -407,7 +399,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     {
         if (DNM_M_cDynamicsGetCollideCounter(p_stDynamic) <= 0)
             DNM_M_vDynamicsSetCollideCounter(p_stDynamic,
-                fn_RT_ucCollSetGetCollComputeFrequencySO(hSupObj));
+                fn_ucCollSetGetCollComputeFrequencySO(hSupObj));
     }
 
     if (DNM_M_bDynamicsIsShoot(p_stDynamic))
@@ -445,7 +437,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
                 {
 
                     MEC_fn_vBaseManager(p_stDynamic, hSupObj, xDT);
-                    if (fn_RT_ucCollSetGetCollComputeFrequencySO(hSupObj) > 1)
+                    if (fn_ucCollSetGetCollComputeFrequencySO(hSupObj) > 1)
                         MEC_fn_vRegisterCollisionTranslation(p_stDynamic, hCurrentMatrix);
                 }
             }
@@ -609,7 +601,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
         if (DNM_M_cDynamicsGetCollideCounter(p_stDynamic) == 0)
         {
             if (bNeedToCollide || bPlatform ||
-                fn_RT_bGetCharacterForceCollisionWhenNotMoving(hSupObj))
+                fn_bGetCharacterForceCollisionWhenNotMoving(hSupObj))
             {
                 if (DNM_M_bDynamicsIsGi(p_stDynamic))
                     MEC_RT_fn_vGiObstacleManagement(p_stDynamic, hSupObj, xDT);
@@ -635,7 +627,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
                     MEC_fn_vBaseManager(p_stDynamic, hSupObj, xDT);
             }
 
-            if (fn_RT_ucCollSetGetCollComputeFrequencySO(hSupObj) > 1)
+            if (fn_ucCollSetGetCollComputeFrequencySO(hSupObj) > 1)
                 MEC_fn_vRegisterCollisionTranslation(p_stDynamic, hCurrentMatrix);
         }
         else
@@ -652,7 +644,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     else
     {
         if (bNeedToCollide ||
-            fn_RT_bGetCharacterForceCollisionWhenNotMoving(hSupObj))
+            fn_bGetCharacterForceCollisionWhenNotMoving(hSupObj))
         {
             if (DNM_M_bDynamicsIsGi(p_stDynamic))
                 MEC_RT_fn_vGiObstacleManagement(p_stDynamic, hSupObj, xDT);

@@ -1,6 +1,7 @@
 #include "GAM/GAM_types.h"
 #include "GAM/Actions/StdGame.h"
 #include "GAM/PlayAnim.h"
+#include "GAM/Actions/3dData.h"
 #include "GAM/STRUCTUR/State.h"
 #include "AI/AI_types.h"
 #include "AI/AI_globals.h"
@@ -28,9 +29,8 @@
 MTH3D_tdstVector *__cdecl PLA_fn_stGetLinearSpeedVector(HIE_tdstSuperObject *p_stSuperObject, short sLastFrame);
 MTH3D_tdstMatrix *__cdecl PLA_fn_stGetAngularSpeedMatrix(HIE_tdstSuperObject *p_stSuperObject, short sLastFrame);
 
-typedef void (*tdpfnDynamicFunction)(DNM_tdstDynamics *_p_stDynamics, HIE_tdstSuperObject *_hSupObj,
-                                     void *_p_stParsingDatas, void *_h_MecIdCard, MTH_tdxReal _xDT);
-#define g_a_pfnDynamicFunction ((tdpfnDynamicFunction *)GAM_g_a_pfnDynamicFunction)
+#include "GAM/ia_dnm.h"
+#include "MEC/MecBase.h"
 
 #include "GLI/Material.h"
 extern ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject(MTH3D_tdstVector *p_stVertexA,
@@ -217,10 +217,11 @@ HIE_tdstSuperObject *fn_hSuperObjectGetLastCollidedCharacter(HIE_tdstSuperObject
 	return p_stObjectCollided;
 }
 
-void __cdecl InitArrayOfDynamicFunction(void **p_pfnRecord)
+/* 0x00412020 */
+void InitArrayOfDynamicFunction(struct DNM_tdstDynamics_* (**p_fnDynamicFunction)(struct DNM_tdstDynamics_*,HIE_tdxHandleToSuperObject,struct DNM_stParsingDatas *,DNM_tdxHandleToMecIdentityCard,MTH_tdxReal) )
 {
-    p_pfnRecord[0] = (void *)DNM_p_stDynamicsCameraMechanics;
-    p_pfnRecord[1] = (void *)MEC_p_stDynamicsBaseMechanics;
+	p_fnDynamicFunction[DNM_eCamera] = DNM_p_stDynamicsCameraMechanics;
+	p_fnDynamicFunction[DNM_eBase] = MEC_p_stDynamicsBaseMechanics;
 }
 
 /* 0x00412040 */

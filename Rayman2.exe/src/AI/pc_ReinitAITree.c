@@ -3,8 +3,6 @@
 #include "GAM/GAM_types.h"
 #include "AI/AI_globals.h"
 
-extern void __cdecl fn_vReinitAIWithFlags(AI_tdstMind *p_stMind, unsigned long eObjIniType);
-
 void __cdecl AI_PC_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO);
 
 void __cdecl AI_PC_fn_vReinitAIInDynamicWorlds(void)

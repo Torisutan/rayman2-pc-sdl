@@ -119,8 +119,7 @@ extern unsigned long __cdecl GLI_fn_lDisplayModeWidth(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeHeight(void);
 extern long          __cdecl GLI_PC_fn_bApplyDeferredMode(void);   /* 0x00422300 */
 
-extern void __cdecl SND_fn_vReleaseDriverSound(void);   /* 0x00453790 */
-extern void __cdecl SND_fn_vRestoreDriverSound(void);   /* 0x004537A0 */
+#include "SND/sound3D.h"
 
 /* 0x004A6A98 */
 static int GAM_PC_g_bDesktopNot16Bpp;
@@ -129,7 +128,7 @@ static int GAM_PC_g_bDesktopNot16Bpp;
 /* 0x401340 */
 static void fn_vEmptyFunction(void) { }
 void __cdecl GAM_fn_vEngine(void);
-void __cdecl fn_vDisplayAll(void);
+#include "GAM/GameEng.h"
 void __cdecl fn_vEngineReadInput(void);
 
 /* 0x0049F374 */

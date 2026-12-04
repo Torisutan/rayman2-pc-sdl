@@ -67,10 +67,6 @@ typedef SndReal (__stdcall *t_SND_PerTypeRealFn)(long);
 #include "MMG/MMG_globals.h"
 #include <stdio.h>
 
-SndBool __cdecl SND_fn_bReleaseDriverSound(void);
-
-SndBool __cdecl SND_fn_bRestoreDriverSound(void);
-
 void SND_CALL SND_fn_vSetStereoSxd(SndBool active);
 void __cdecl SND_fn_vSetStereoSnd(SndBool active);
 
@@ -342,8 +338,6 @@ void SND_pc_fn_vFreeObjectTypeTable(void);
 void SND_pc_fn_vFreeVolumeLines(void);
 
 void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo);
-
-void __cdecl SND_fn_vDestroyAllMicroSound(void);
 
 static long SND_pc_g_lUnnamedA207C = 3;   /* 0x004A207C */
 
