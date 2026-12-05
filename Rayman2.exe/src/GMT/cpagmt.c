@@ -13,8 +13,6 @@ GMT_tdfn_hVirtualCreate GMT_p_fn_hVirtualCreate; /* 0x004B72B8 */
 GMT_tdfn_vVirtualDestroy GMT_p_fn_vVirtualDestroy; /* 0x004B72BC */
 GMT_tdfn_vVirtualCopy GMT_p_fn_vVirtualCopy; /* 0x004B72C0 */
 
-GMT_tdxMask __cdecl GMT_fn_hGetCollideMaterialIdentifier(GMT_tdxHandleToCollideMaterial _hCollideMat);
-
 /* 0x00424770 */
 extern void __cdecl GLI_xDuplicateMaterial(void **p_hDest, void *hSource);
 
@@ -41,8 +39,6 @@ unsigned char g_ucGmtModuleId = 0xFF;
 
 /* 0x0042DBB0 */
 extern void __cdecl DNM_fn_vInvalidateMatCharacteristics(DNM_tdxHandleToMecMatCharacteristics *_p_hMatCharacteristics);
-
-GMT_tdxHandleToGameMaterial __cdecl GMT_fn_hCreateFor3DOS(void);
 
 /* 0x0042DAA0 */
 void __cdecl GMT_fn_vInitFor3DOS(void)
@@ -134,8 +130,6 @@ GMT_tdxHandleToGameMaterial __cdecl GMT_fn_hCreateFor3DOS(void)
     }
     return NULL;
 }
-
-ACP_tdxHandleOfMaterial __cdecl GMT_fn_hGetVisualMaterial(GMT_tdxHandleToGameMaterial _hGameMat);
 
 /* 0x0042DCD0 */
 void __cdecl GMT_fn_vCopyFor3DOS(GMT_tdxHandleToGameMaterial _hDst,

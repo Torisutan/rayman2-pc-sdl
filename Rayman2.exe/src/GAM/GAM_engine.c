@@ -36,7 +36,6 @@
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"
 extern void __cdecl MOR_PC_fn_vCleanAllMorphTasks(void); /* 0x00443EF0 */
-extern void __cdecl SND_PrintUsedStaticMemory(void);   /* 0x00403290 */
 #include "GAM/Clock.h"
 
 /* 0x0049F8C0 */
@@ -110,7 +109,6 @@ extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
 #include "GAM/Family.h"
 #include "FON/FonPub.h"
 
-unsigned char SNA_PC_fn_ucGetLoadType(void);
 void GAM_PC_fn_vDeleteEngineFixViewport(void);
 void __cdecl GAM_PC_fn_vShutdownInputDevices(void);
 
@@ -119,7 +117,6 @@ unsigned char __cdecl fn_bLevelSaveGameItSelf(char *szPath);     /* 0x00410400 *
 
 extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
 extern void (__cdecl *p_fn_vDisplayAll)(void);   /* 0x0049F380 */
-void __cdecl GAM_fn_vEngine(void);
 
 /* 0x500554 */
 extern void __cdecl fn_vRemoveAllMicros(void);

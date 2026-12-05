@@ -12,15 +12,6 @@ unsigned long __cdecl fn_ulMSWaySizeOf(void)
     return 0x0cu;
 }
 
-long WPG_fn_lGetLinkCapabilities (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWayPoint,
-                                  WP_tdhWayPoint hDstWayPoint, unsigned long* p_ulCapability);
-long WPG_fn_lGetLinkWeight (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWayPoint,
-                            WP_tdhWayPoint hDstWayPoint, long *p_lWeight);
-long WPG_fn_lChangeLinkWeight (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWayPoint,
-                               WP_tdhWayPoint hDstWayPoint, long lWeight);
-long WPG_fn_lChangeLinkCapabilities (WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hSrcWayPoint,
-                                     WP_tdhWayPoint hDstWayPoint, unsigned long ulCapability, long lValue);
-
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"

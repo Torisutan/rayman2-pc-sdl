@@ -228,9 +228,6 @@ void __cdecl MGT_PC_fn_vReleaseActiveMagnetsClearMods(void)
     }
 }
 
-void __cdecl MGT_fn_vClearTargetModificationsInfluencedBits(int p_target, ACP_tdxBool bFlag);
-void __cdecl MGT_fn_vSetTargetModificationsUsed(int p_target, ACP_tdxBool bUsed);
-
 /* 0x00440D80 */
 void __cdecl MGT_fn_vTreatMagnets(void)
 {

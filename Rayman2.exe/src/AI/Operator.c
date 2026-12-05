@@ -9,7 +9,6 @@
 /* 0x00481D70 */
 extern unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,
                                                 AI_tdstGetSetParam *p_stValue);
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 
 /* 0x004824F0 */
 extern unsigned char __cdecl fn_ucSetFieldValue(unsigned long ulFieldId, void *p_stContext,
@@ -150,11 +149,6 @@ unsigned char fn_ucGetTreeNbParam(AI_tdstNodeInterpret *p_stTree);
 unsigned char fn_ucAreThereFloatIfYesConvertThem(AI_tdstGetSetParam *p_stParam1,AI_tdstGetSetParam *p_stParam2);
 
 unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex, AI_tdstMind *p_stMind, AI_tdstGetSetParam *p_stGetSetParam);
-
-tdp_fn_ucSetDsgVarFunctionPtr fn_p_fn_pGetDsgVarSetFunctionPtr(enum tdeDsgVarTypeId_ eDsgVarTypeId);
-
-unsigned char __cdecl fn_ucSetDsgVar(unsigned char ucId, unsigned char ucIndex, AI_tdstMind *p_stPerso, AI_tdstGetSetParam *p_stGetSetParam);
-
 void __cdecl fn_vOperatorSetField(unsigned long ulFieldId, void *p_stContext, void *p_stGetSetParam);
 
 AI_tdstNodeInterpret *__cdecl fn_p_stScalarOperator(

@@ -10182,7 +10182,7 @@
 "name": "POS_fn_vInvertMatrix",
 "src": "src/POS/Position.c",
 "len": 552,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00444F90",
@@ -15928,7 +15928,7 @@
 "addr": "0x0045F030",
 "name": "GLI_BlendPixelIntoUiSurface",
 "src": "src/GLI/Texture.c",
-"len": 867,
+"len": 871,
 "verdict": "MISMATCH"
 },
 {

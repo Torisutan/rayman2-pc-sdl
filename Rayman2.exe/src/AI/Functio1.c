@@ -43,10 +43,6 @@ unsigned long        AI_g_ulSpoMask;
 
 #include "GAM/TextFrmt.h"
 
-extern ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(          /* 0x0045D740 */
-    MTH3D_tdstVector *, MTH3D_tdstVector *, HIE_tdstSuperObject *,
-    MTH3D_tdstVector *, MTH3D_tdstVector *, HIE_tdstSuperObject **);
-
 static void
 AI_fn_v_RayTestPersoAndStoreActorHit(HIE_tdstSuperObject *hCurrentPerso)
 {
@@ -102,7 +98,6 @@ extern ACP_tdxBool INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stV
 
 #include "GAM/ia_dnm.h"
 
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError_fn1(uwError) \
     fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
 
@@ -148,8 +143,6 @@ extern float __cdecl GEO_xGetRadiusOfIndexedSphere(void *hObject, short hElement
 
 #include "AI/GSParam.h"
 #include "AI/StrIntel.h"
-
-extern unsigned char __cdecl CS_fn_eGetPrivilegedActivationZone(unsigned char ucZoneType, void *hCollSet, short wIndex);
 
 /* 0x0047A590 */
 static __inline unsigned char AI_F1_uc3dDataGetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dData)

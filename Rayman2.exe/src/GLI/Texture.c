@@ -591,8 +591,6 @@ void __cdecl GLI_PC_fn_vAverageDwordPairsOfRows(unsigned long *p_ulSrc, long *p_
     }
 }
 
-void __cdecl FIL_LoadGFLikeImageToRecord(void *hConcatFile, char *p_szPath, char *p_szFilename, FIL_tdstGF *pGF);
-
 void __cdecl GLI_PC_fn_vLoadTextureSourceA(void *p_stTexture, char *p_szFileName, uint32_t *pBuffer)
 {
     GLI_tdstTexture *pTex = (GLI_tdstTexture *)p_stTexture;
@@ -803,10 +801,6 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceB(void *p_stTexture, char *p_szFileName
 
     GLI_PC_fn_vFreeIfNotNull((void **)&p_vTakeOwnership);
 }
-
-void __cdecl GLI_PC_fn_vReplaceLowAlphaPixels(uint32_t *pPixels, int lHeight, int lWidth, uint32_t ulReplacement);
-
-void __cdecl GLI_PC_fn_vApplyColorKeyAlpha(uint32_t *pPixels, int lHeight, int lWidth, uint32_t ulKey);
 
 /* 0x00426550 */
 void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
@@ -1068,8 +1062,6 @@ void __cdecl GLI_BlendPixelIntoUiSurface(int p_stUiObject,
         return;
     }
 }
-
-void __cdecl GLI_FillProgressBarSpan(int ui_object, unsigned int old_progress, unsigned int new_progress);
 
 /* 0x0045f420 */
 void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object)

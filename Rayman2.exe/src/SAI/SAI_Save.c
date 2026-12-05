@@ -11,13 +11,7 @@
 static unsigned char SAI_g_ucBitstreamByte;
 static unsigned char SAI_g_ucBitstreamCount;
 
-extern char *__cdecl FIL_PC_fn_szGetTempPath(void);
-
 #include "SAI/ErmSai.h"
-
-unsigned char __cdecl SAI_fn_ucSaveAllGameTableValues( SAI_tdstInternalStructure *p_stInternalStructure, char *_p_cFileName, SAI_tdeFlags _eFlags);
-
-unsigned char __cdecl SAI_fn_ucLoadAllGameTableValues( SAI_tdstInternalStructure *p_stInternalStructure, char *_p_cFileName, SAI_tdeFlags _eFlags);
 
 static void fn_vResetBitstream(void);
 static void __cdecl fn_vFlushBitstream(FILE *p_File);

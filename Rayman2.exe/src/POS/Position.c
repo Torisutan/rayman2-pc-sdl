@@ -47,10 +47,6 @@ static void POS_vBuildScaleMatrix(MTH3D_tdstMatrix *p_stDest,
     p_stDest->stCol_2.xZ = POS_xDotProduct(&p_stRotation->stCol_2, &p_stTransform->stCol_2);
 }
 
-void POS_fn_vSetRotationMatrix(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stI, MTH3D_tdstVector *_p_stJ, MTH3D_tdstVector *_p_stK);
-
-void POS_fn_vSetIdentityMatrix(POS_tdstCompletePosition *p_stPos);
-
 void fn_vTurnMatrixX(POS_tdstCompletePosition *_p_stMatrix, MTH_tdxReal _xAngle)
 {
     POS_tdstCompletePosition TmpMatrix;
@@ -280,8 +276,6 @@ void POS_fn_vInvertMatrix(POS_tdstCompletePosition *_hDest, POS_tdstCompletePosi
 		_hDest->ulType = POS_C_ulCompleteMatrixFlag;
 	}
 }
-
-void POS_fn_vGetRotationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector **_p_p_stI, MTH3D_tdstVector **_p_p_stJ, MTH3D_tdstVector **_p_p_stK);
 
 void POS_fn_vNormalizeMatrix(POS_tdstCompletePosition *_hMatrix)
 {

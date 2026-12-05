@@ -1,14 +1,9 @@
 #include "GLI/light.h"
 
 extern void  __cdecl GEO_vGetPointOfObject(void *hObject, MTH3D_tdstVector *p_stPoint, short xIndexOfPoint);
-extern void  __cdecl GEO_fn_vComputeCameraParametersForCulling(void *p_stVpt, float xZFar);
-extern float __cdecl fn_xGetSectorZFar(void *_hSprObjSector);
 extern void  __cdecl SCT_PC_fn_vCollectMirrorsOfSectors(void *_hVpt, void *_hSprObjSector,
                                                         void *_p_hMirrorSO, void *_p_hGeomMirror,
                                                         void *_p_hSectorList, short *_p_shNb);
-extern void  __cdecl SCT_PC_fn_vComputeMirrorMatrix(struct POS_tdstCompletePosition_ *_p_stSourceMatrix, struct POS_tdstCompletePosition_ *_p_stMirrorMatrix,
-                                                    struct MTH3D_tdstVector_ *_p_stReflectedPoint, struct MTH3D_tdstVector_ *_p_stPlaneNormal,
-                                                    struct MTH3D_tdstVector_ *_p_stPlanePoint);
 extern void  __cdecl SCT_fn_vSendSectorWhereIAmToViewport(void *p_stCamPos, void *p_stVpt,
                                                           void *hSprObjSector, long lDrawMask);
 extern void  __cdecl SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(void *p_stVpt, char *p_stSprObj);

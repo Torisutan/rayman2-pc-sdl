@@ -46,8 +46,7 @@ extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
 #include "GMT/GMT_types.h"
 /* 0x0042DEC0 */
 void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam);
-/* 0x00403290 */
-extern void __cdecl SND_PrintUsedStaticMemory(void);
+
 /* 0x00403290 */
 extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
 
@@ -133,7 +132,6 @@ void __cdecl IPT_PC_fn_vCreateMouseDevice(long _lParam);               /* 0x0042
 
 extern void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);                                          /* 0x0045ec40 */
 extern void __cdecl GLI_PC_fn_vShowProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject);        /* 0x0045ee10 */
-extern void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object);            /* 0x0045f420 */
 extern void __cdecl GLI_PC_fn_vDisableProgressUiAndClearName(struct GLI_PC_stProgressUi *p_stUiObject);                          /* 0x0045fc70 */
 extern void __cdecl GLI_PC_fn_vResetAndLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject, char *p_szName, int iFmt); /* 0x0045fbf0 */
 extern long __cdecl SND_pc_fn_lGetTwicePlus25(void);                           /* 0x00451440 */
@@ -157,7 +155,6 @@ extern void __cdecl FUN_0045ec20(void);
 
 extern unsigned char __cdecl GAM_PC_fn_bBuildSaveSlotPath(char *p_szOut, long lSlot);
 
-void FUN_00403690(void);
 void FUN_0044d410(void);
 unsigned char __cdecl FUN_0044f4f0(void);
 void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);

@@ -10,8 +10,6 @@
 
 #define C_Magnet_SAIInitFlags (SAI_eInitWhenPlayerDead|SAI_eInitWhenReinitTheMap|SAI_eInitWhenMapLoaded)
 
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
-
 unsigned long __cdecl fn_ulMSMagnetSizeOf(void)
 {
     return (unsigned long)0x78;
@@ -67,8 +65,6 @@ void __cdecl fn_vMSMagnetFree(struct tdstEngineObject_ *p_stObject)
     M_GameFreeInHLM(p_stObject->h_MSMagnet);
 }
 
-void __cdecl fn_vMSMagnetSetStatus(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned char xValue);
-
 void __cdecl fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
 {
     if (p_stObject==NULL)
@@ -118,8 +114,6 @@ float __cdecl fn_xMSMagnetGetFar(MS_tdxHandleToMSMagnet h_MSMagnet)
     return((h_MSMagnet->xFar > h_MSMagnet->xNear)?h_MSMagnet->xFar:h_MSMagnet->xNear);
 }
 
-void __cdecl fn_vMSMagnetSetNearFarModification(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned char _bModified);
-
 /* 0x00415180 */
 void __cdecl fn_vMSMagnetSetFar(MS_tdxHandleToMSMagnet h_MSMagnet, float xValue)
 {
@@ -145,8 +139,6 @@ float __cdecl fn_xMSMagnetGetStrength(MS_tdxHandleToMSMagnet h_MSMagnet)
 {
     return(h_MSMagnet->xStrength);
 }
-
-void __cdecl fn_vMSMagnetSetStrengthModification(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned char _bModified);
 
 /* 0x004151F0 */
 void __cdecl fn_vMSMagnetSetStrength(MS_tdxHandleToMSMagnet h_MSMagnet, float xValue)

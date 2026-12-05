@@ -12,8 +12,6 @@
     ((unsigned int)(((unsigned short)(xNbPoints) & 7) != 0) + \
      (unsigned int)((int)(xNbPoints) >> 3))
 
-void __cdecl MGT_PC_fn_vLinkMagnetModification(MGT_tdstMagnetModification *p_stMod);
-
 /* 0x00441FC0 */
 void __cdecl MGT_PC_fn_vUnlinkMagnetModification(MGT_tdstMagnetModification *p_stMod)
 {
@@ -46,8 +44,6 @@ void __cdecl MGT_PC_fn_vDestroyModifiedObject(short sModuleIdx)
 }
 
 #include "GAM/GAM_types.h"
-
-void __cdecl MGT_PC_fn_vDestroyMagnetModification(MGT_tdstMagnetModification *p_stMod);
 
 /* 0x00442090 */
 void __cdecl MGT_fn_vDestroySubByTag(short sModuleIdx, short sSubTag)
@@ -82,8 +78,6 @@ void __cdecl MGT_fn_vReleasePendingIfEmpty(short sModuleIdx)
     if (sIdx == MGT_MAX_NUMBEROF_MAGNETS)
         MGT_PC_fn_vDestroyModifiedObject(sModuleIdx);
 }
-
-MGT_tdstMagnetModification *__cdecl MGT_PC_fn_p_stAllocMagnetModification(short sActivatedMagnet, short sModuleIdx);
 
 /* 0x00442110 */
 MGT_tdstMagnetModification *__cdecl MGT_PC_fn_p_stFindOrAllocMagnetModification(short sSubTag, short sModuleIdx, void *p_stGeo)
