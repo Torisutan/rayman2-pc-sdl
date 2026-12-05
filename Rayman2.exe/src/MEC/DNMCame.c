@@ -126,6 +126,33 @@ void __cdecl DNM_fn_vDynamicsCameraPositionParsing (
 	{
 
 		xNorm = xNormSrc;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* the retail compiler compares the unrounded product and quotient and the unrounded sum of
+		 * the last norm and the acceleration step, and rounds them only when it stores the wanted
+		 * norm (MTH/MTH_def.h; docs/DEVIATIONS.md 46) */
+		if (!MTH_M_bIsNull(_xDecSpeed))
+		{
+			if ( (double)_xSpeed * _xDecSpeed > xNorm )
+			{
+				double dNorm = (double)xNorm / _xDecSpeed;
+				if ( (dNorm > MTH_M_xConstFloatToReal(0.001f)) && (dNorm < xNormWanted) )
+				{
+					bNormWantedIsModified = TRUE;
+					xNormWanted = (MTH_tdxReal)dNorm;
+				}
+			}
+		}
+
+		if (!MTH_M_bIsNull(_xIncSpeed))
+		{
+			double dTmpNorm = (double)_xSpeed / _xIncSpeed + _xLastNorm;
+			if ( xNormWanted > dTmpNorm )
+			{
+				bNormWantedIsModified = TRUE;
+				xNormWanted = (MTH_tdxReal)dTmpNorm;
+			}
+		}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		if (!MTH_M_bIsNull(_xDecSpeed))
 		{
 			xInt = MTH_M_xMul(_xSpeed, _xDecSpeed);
@@ -149,12 +176,22 @@ void __cdecl DNM_fn_vDynamicsCameraPositionParsing (
 				xNormWanted = xTmpNorm;
 			}
 		}
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 
 	if (bNormWantedIsModified)
 	{
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* the retail compiler keeps the scale on the x87 stack (53 bits) through the three products
+		 * (MTH/MTH_def.h; docs/DEVIATIONS.md 46) */
+		double dScale = (double)xNormWanted / xNormSrc;
+		_p_stShiftingResult->xX = (MTH_tdxReal)( _p_stShiftingResult->xX * dScale );
+		_p_stShiftingResult->xY = (MTH_tdxReal)( _p_stShiftingResult->xY * dScale );
+		_p_stShiftingResult->xZ = (MTH_tdxReal)( _p_stShiftingResult->xZ * dScale );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		xScale = MTH_M_xDiv(xNormWanted, xNormSrc);
 		MTH3D_M_vMulScalarVector(_p_stShiftingResult, xScale, _p_stShiftingResult);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 
 	MTH3D_M_vAddVector(_p_stDestPos, _p_stActualPos, _p_stShiftingResult);
@@ -414,6 +451,20 @@ MTH_tdxReal __cdecl DNM_fn_xDynamicsCameraAngleParsing (
 	if (!_cIgnoreInertia)
 	{
 		xAngle = _xRequestAngle;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* the retail compiler compares the angle with the unrounded product, and rounds the sum of
+		 * the last angle and the acceleration step once (MTH/MTH_def.h; docs/DEVIATIONS.md 46) */
+		if ( (double)xAngle < (double)_xSpeed * _xDecSpeed )
+		{
+			xAngle = MTH_M_xDiv(xAngle, _xDecSpeed);
+			if (MTH_M_bGreater(xRetAngle, xAngle))
+				xRetAngle = xAngle;
+		}
+
+		xAngle = (MTH_tdxReal)( (double)_xSpeed / _xIncSpeed + _xLastAngle );
+		if (MTH_M_bGreater(xRetAngle, xAngle))
+			xRetAngle = xAngle;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		xInt = MTH_M_xMul(_xSpeed, _xDecSpeed);
 		if (MTH_M_bLess(xAngle, xInt))
 		{
@@ -425,6 +476,7 @@ MTH_tdxReal __cdecl DNM_fn_xDynamicsCameraAngleParsing (
 		xFactAccel = MTH_M_xDiv(_xSpeed, _xIncSpeed);
 		if (MTH_M_bGreater(xRetAngle, MTH_M_xAdd(_xLastAngle, xFactAccel)))
 			xRetAngle = MTH_M_xAdd(_xLastAngle, xFactAccel);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 
 	return xRetAngle;

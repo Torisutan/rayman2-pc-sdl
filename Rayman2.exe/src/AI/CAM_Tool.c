@@ -312,9 +312,21 @@ MTH_tdxReal CAM_fn_xComputeRotation(
 	if( MTH3D_M_bIsNullVector(_p_stSrcVector) || MTH3D_M_bIsNullVector(_p_stDestVector) )
 		return MTH_C_ZERO;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps the dot product (y term first), both square lengths, their
+	 * product and its square root on the x87 stack (53 bits) and rounds only the cosine
+	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 46) */
+	xCos = (MTH_tdxReal)( ( (double)_p_stSrcVector->xY * _p_stDestVector->xY + (double)_p_stSrcVector->xX * _p_stDestVector->xX
+	                      + (double)_p_stSrcVector->xZ * _p_stDestVector->xZ )
+	                    / sqrt( ( (double)_p_stSrcVector->xX * _p_stSrcVector->xX + (double)_p_stSrcVector->xY * _p_stSrcVector->xY
+	                            + (double)_p_stSrcVector->xZ * _p_stSrcVector->xZ )
+	                          * ( (double)_p_stDestVector->xX * _p_stDestVector->xX + (double)_p_stDestVector->xY * _p_stDestVector->xY
+	                            + (double)_p_stDestVector->xZ * _p_stDestVector->xZ ) ) );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	xDenom = MTH_M_xMul( MTH3D_M_xSqrVector( _p_stSrcVector ), MTH3D_M_xSqrVector( _p_stDestVector ) );
 	xNumer = MTH3D_M_xDotProductVector( _p_stSrcVector, _p_stDestVector );
 	xCos   = MTH_M_xDiv( xNumer, MTH_M_xSqrt( xDenom ) );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	if(_p_stAxisVector)
 	{
