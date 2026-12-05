@@ -12,6 +12,7 @@
 #include "GAM/InitEnum.h"
 #include "GAM/Always.h"
 #include "GAM/Actions/StdGame.h"
+#include "GAM/Actions/SectInfo.h"
 #include <string.h>
 
 static __inline void fn_v3dDataSetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData,POS_tdstCompletePosition *_p_stMatrix)
@@ -23,19 +24,13 @@ static __inline void fn_v3dDataSetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData,
 #define C_TRANSPARENCY_ZONE_MAX     80
 #define C_TOOFARLIMIT_INIT          70
 
-void __cdecl fn_vStdGameInitValueSAI(MS_tdxHandleToStandardGame h_StdGame);
-
 ACP_tdxBool   __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject); /* 0x004123D0 */
-void          __cdecl fn_vSectInfoInitForSingleCharacter(
-                  struct HIE_tdstSuperObject_ *hCharacter, MTH3D_tdstVector *hPosition); /* 0x00412670 */
 
 /* 0x00413130 */
 unsigned long __cdecl fn_ulStdGameSizeOf(void)
 {
     return(sizeof(struct tdstStandardGame_));
 }
-
-MS_tdxHandleToStandardGame __cdecl fn_h_StdGameRealAlloc(void);
 
 /* 0x00413140 */
 void __cdecl fn_vStdGameAlloc(struct tdstEngineObject_ *p_stObject)

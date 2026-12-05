@@ -24,8 +24,6 @@ unsigned long __cdecl fn_ulBrainSizeOf(void)
     return(sizeof(struct tdstBrain_));
 }
 
-MS_tdxHandleToBrain __cdecl fn_h_BrainRealAlloc(void);
-
 void __cdecl fn_vBrainAlloc(struct tdstEngineObject_ *p_stObject)
 {
     if (p_stObject == NULL)

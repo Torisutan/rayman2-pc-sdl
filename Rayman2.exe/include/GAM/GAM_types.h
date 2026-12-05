@@ -323,5 +323,3 @@ long PLA_fn_bTestIfEndOfAction(HIE_tdstSuperObject *hSuperObj);
 
 /* 0x00409A90 */
 void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_SuperObjPersoTreated);
-/* 0x00412810 */
-void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);

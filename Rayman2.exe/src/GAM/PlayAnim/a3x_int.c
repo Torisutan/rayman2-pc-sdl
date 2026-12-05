@@ -19,9 +19,6 @@ static const volatile double GAM_PC_C_xNegHalf = -0.5;
 
 static float MTH_PC_afMatrixTmp[9];   /* 0x004A70B0 */
 
-/* 0x004190E0 */
-extern void fn_v_CopyQuat(unsigned long *p_ulDst, const unsigned long *p_ulSrc);
-
 /* 0x00418AB0 */
 void __cdecl fn_v_InitSinTab(void)
 {

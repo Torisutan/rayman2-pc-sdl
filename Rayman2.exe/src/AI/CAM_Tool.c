@@ -24,8 +24,6 @@ void fn_vGetPersoSightAxisSystem(MS_tdxHandleToCineinfo _hCineinfo, MTH3D_tdstVe
 
 #include "MEC/DNMRepor.h"
 
-void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
-
 #include "MEC/ParsData.h"
 
 typedef int CAM_tdxCtxKnob0, CAM_tdxCtxKnob1, CAM_tdxCtxKnob2;

@@ -58,9 +58,6 @@ typedef struct MMG_tdstPoolMeta {
 
 #define g_d_stCurrentModeInfo ((tdstCurrentModeInfo *)g_p_d_stCurrentModeInfo)  /* 0x50b1e8 */
 
-void *fn_p_vDynAlloc(uint32_t ulSize, unsigned char ucChannel);
-void  fn_vDynFree(void *pUser, unsigned char ucChannel);
-
 #include <string.h>
 
 #include "MMG/MMG_globals.h"
@@ -1115,8 +1112,6 @@ void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel)
 
     Mmg_MCreateCriticalSection();
 }
-
-void __cdecl Mmg_fn_v_StopMmg(unsigned char ucModuleId);
 
 /* 0x00443420 */
 void __cdecl Mmg_fn_vStopMmgModule(void)

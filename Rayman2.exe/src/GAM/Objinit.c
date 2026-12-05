@@ -19,6 +19,7 @@
 extern void __cdecl HIE_fn_vInitMatrixStack(void);
 #include "GAM/Always.h"
 #include "GAM/ZeMem.h"
+#include "GAM/Actions/SectInfo.h"
 
 /* 0x00403290 */
 void fn_vInitAllObjectsWhenNewGameStart(void)
@@ -41,8 +42,6 @@ extern void __cdecl CAM_fn_vReInitCameras(void);
 
 extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
 
-/* 0x00412670 */
-extern void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
 /* 0x00418A20 */
 extern void __cdecl fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData, unsigned short _wNumberOfElts3d);
 
@@ -629,10 +628,6 @@ unsigned long __cdecl GAM_PC_fn_ulGetHolderSize8(void)
 {
     return 8;
 }
-
-unsigned long __cdecl fn_ulSectInfoSizeOf(void);
-
-void *__cdecl fn_h_SectInfoRealAlloc(void);
 #define GAM_g_uw5115d0  GAM_g_uw5115d0_storage
 
 /* 0x0044C440 */

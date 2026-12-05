@@ -11,9 +11,6 @@
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/CollSet.h"
 
-extern struct tdstCollSet_ *__cdecl fn_h_CollSetRealAlloc(void);
-extern void  __cdecl fn_vCollSetInitValueSAI(void *hCollSet);
-
 /* 0x494811 */
 typedef int           (__cdecl *tMakeOneObjFromManyZdx)(unsigned int ucType, void *hChar);
 typedef void          (__cdecl *tStaticCollTree)(void *hChar, void *hSector, int hZdm,

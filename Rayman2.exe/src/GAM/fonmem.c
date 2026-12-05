@@ -6,8 +6,6 @@
 #include "FON/fonmem.h"
 #include "FON/FonPub.h"
 
-extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
-
 /* 0x0049F6AC */
 extern unsigned char g_ucFONModuleId;
 static unsigned long gs_ulFontTextMemorySize;  /* 0x004A7108 */

@@ -51,8 +51,6 @@ extern float gs_fCoefOfMultiplicationForAnimatedTexture;
 int AGO_g_MustReinitStaticVars = 1;   /* 0x004A4074 */
 
 /* 0x00461120 */
-void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul);
-
 void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *EmptyMat, void *FullMat);
 void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat);
 void CreateType72AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirection,
@@ -66,12 +64,8 @@ void CreateType158AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDire
 void AGO_vAddLogoPart(MTH_tdxReal parameter, void *hVisualMaterial);
 void AGO_vActivateLogoDisplay(MTH3D_tdstVector *pPosition, MTH3D_tdstVector *pDirection, MTH_tdxReal parameter);
 
-void AGO_vAddParticleContd(unsigned long PartType, MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
-
 #include "GLD/GLD_Pub.h"
 void *AGO_g_LogoMaterials[6 * 3];   /* 0x004E1020 */
-
-void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt);
 
 extern unsigned char g_GLI_ForcedAAAColor[3];
 extern unsigned char g_GLI_bForceAAAColor;
@@ -82,7 +76,6 @@ void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, AGO_JFFTXT 
 
 void __cdecl InitGauges(void);
 void __cdecl InitIcones(void);
-void AGO_vTrianglesInit(void);
 
 void __cdecl AGO_vInit(void)
 {
@@ -153,7 +146,6 @@ long AGO_ulGetElderOne(void)
     return ulOldestIndex;
 }
 
-void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVector *p_stV1, MTH3D_tdstVector *p_stV2);
 AGO_Part *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPosition,
                           MTH3D_tdstVector *pDirection, MTH_tdxReal TimeLimit,
                           MTH_tdxReal fScaleX, MTH_tdxReal fScaleY,

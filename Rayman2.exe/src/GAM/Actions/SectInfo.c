@@ -21,7 +21,6 @@ HIE_tdstSuperObject *SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *_hFat
 HIE_tdstSuperObject *HIE_fn_hGetChildNumber(HIE_tdstSuperObject *_hParent, long _lNumber);
 void *fn_p_stMSLightGetLight(void *h_MSLight);
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
-unsigned char SNA_PC_fn_ucGetLoadType(void);                                                  /* 0x5116EC */
 
 void __cdecl SECT_fn_vSetCharacterPointerInCharacterList(
                                                  SECT_tdxHandleOfElementLstCharacter hCharacterElement,
@@ -68,16 +67,10 @@ void HIE_fn_vIsolate(HIE_tdstSuperObject *_hSprObj);
 
 static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3dData h_3dData)
     { return &(h_3dData->stGLIObjectMatrix); }
-
-void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
-MS_tdxHandleToSectInfo __cdecl fn_h_SectInfoRealAlloc(void);
 #include "GAM/ZeMem.h"
 extern unsigned long GAM_PC_g_ulNbFixObject;
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
 
-void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
-
-void __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);
 void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 
 unsigned long __cdecl fn_ulSectInfoSizeOf(void)

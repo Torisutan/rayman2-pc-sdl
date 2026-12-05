@@ -64,8 +64,6 @@ static MTH3D_tdstVector gs_stCameraPosInGlobal;
 #define s_xConst0    (0.0f)
 #define s_xConst1    (1.0f)
 
-extern POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void);
-
 #include "GEO/GeoSprit.h"
 
 void POS_fn_vGetRotationMatrixCol2(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stCol2);
@@ -292,8 +290,6 @@ void GEO_xComputeObjectSphereBox(
         }
     }
 }
-
-void GEO_vCreateObjectListOfParallelBox( ACP_tdxHandleOfObject hObject, ACP_tdxIndex xNumberOfParallelBoxes);
 
 ACP_tdxBool GEO_bIsLookAt(GEO_tdstGeometricObject *p_stObj)
 {
