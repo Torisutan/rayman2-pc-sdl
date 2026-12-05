@@ -1409,6 +1409,61 @@ void __cdecl MEC_fn_vWallObstacleManagement
 	}
 
 	MTH3D_M_vNormalizeVector (&stDirection,&stDirection);
+
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps the dot product, the factor and the last component of the result
+	 * on the x87 stack (53 bits): the factor is never rounded, the norm of the result squares the
+	 * unrounded z; in the angle limit the normalized move keeps its components unrounded, x
+	 * scaled by the unrounded inverse norm, y and z by the stored one (MTH/MTH_def.h;
+	 * docs/DEVIATIONS.md 43) */
+	{
+		double dDotProd1, dFactor, dResultZ, dAdjust;
+
+		dDotProd1 = (double)stDirection.xX * pstMove->xX + (double)stDirection.xY * pstMove->xY
+		          + (double)stDirection.xZ * pstMove->xZ;
+
+		if (bAngleLimit && (g_lCallCounter==1))
+		{
+			double dVectorX, dVectorY, dVectorZ;
+
+			if (!MEC_fn_bIsNullVector(pstMove))
+			{
+				double dInvNorm = 1.0 / sqrt( (double)pstMove->xX * pstMove->xX + (double)pstMove->xY * pstMove->xY
+				                            + (double)pstMove->xZ * pstMove->xZ );
+				MTH_tdxReal xInvNorm = (MTH_tdxReal)dInvNorm;
+
+				dVectorX = pstMove->xX * dInvNorm;
+				dVectorY = (double)pstMove->xY * xInvNorm;
+				dVectorZ = (double)pstMove->xZ * xInvNorm;
+			}
+			else
+				dVectorX = dVectorY = dVectorZ = 0.0;
+
+			xDotProd2 = MTH_M_xNeg( (MTH_tdxReal)( dVectorX * pstWallNormal->xX + dVectorY * pstWallNormal->xY
+			                                     + dVectorZ * pstWallNormal->xZ ) );
+			xDotProd1 = (MTH_tdxReal)dDotProd1;
+
+			dFactor = sqrt( (double)pstMove->xX * pstMove->xX + (double)pstMove->xY * pstMove->xY
+			              + (double)pstMove->xZ * pstMove->xZ ) * MTH_M_xSign(xDotProd1);
+			if (MTH_M_bGreater(xDotProd2,C_xDNM_CLIMB_COS_ANGLE_LIMIT))
+				dFactor = dFactor * ( (MTH_C_ONE - (double)xDotProd2) * MTH_M_xConstFloatToReal(13.7324905f) );
+		}
+		else
+			dFactor = dDotProd1;
+
+		pstResultMove->xX = (MTH_tdxReal)( dFactor * stDirection.xX );
+		pstResultMove->xY = (MTH_tdxReal)( dFactor * stDirection.xY );
+		dResultZ = dFactor * stDirection.xZ;
+		pstResultMove->xZ = (MTH_tdxReal)dResultZ;
+
+		dAdjust = sqrt( (double)pstResultMove->xX * pstResultMove->xX + (double)pstResultMove->xY * pstResultMove->xY
+		              + dResultZ * dResultZ ) * MTH_M_xConstFloatToReal(0.01f);
+		stWallNormalAdjust.xX = (MTH_tdxReal)( dAdjust * pstWallNormal->xX );
+		stWallNormalAdjust.xY = (MTH_tdxReal)( dAdjust * pstWallNormal->xY );
+		stWallNormalAdjust.xZ = (MTH_tdxReal)( dAdjust * pstWallNormal->xZ );
+		(void)stVector; (void)xFactor;
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	xDotProd1 = MTH3D_M_xDotProductVector (&stDirection, pstMove);
 
 	if (bAngleLimit && (g_lCallCounter==1))
@@ -1431,6 +1486,7 @@ void __cdecl MEC_fn_vWallObstacleManagement
 	MTH3D_M_vMulScalarVector ( pstResultMove, xFactor, &stDirection);
 
 	MTH3D_M_vMulScalarVector ( &stWallNormalAdjust, MTH_M_xMul(MTH3D_M_xNormVector(pstResultMove),MTH_M_xConstFloatToReal(0.01f)), pstWallNormal );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	MTH3D_M_vAddVector ( pstResultMove, pstResultMove, &stWallNormalAdjust );
 
 	MTH3D_M_vAddVector ( p_stCurrentTranslation, p_stCurrentTranslation, pstResultMove);
