@@ -130,6 +130,14 @@ extern unsigned long MTH_g_a2048_fInvSquareRootTable[2048];   /* 0x0050BB60 */
         (xRes) = *(float *)&lRes_; \
     } while (0)
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail compiler keeps the products and their sum on the x87 stack (53 bits) and rounds the
+ * dot product once at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 48) */
+#define AI_VAA_xDotProduct(x1, y1, z1, x2, y2, z2)     ((float)((double)(x1) * (x2) + (double)(y1) * (y2) + (double)(z1) * (z2)))
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+#define AI_VAA_xDotProduct(x1, y1, z1, x2, y2, z2)     ((x1) * (x2) + (y1) * (y2) + (z1) * (z2))
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
 extern void __cdecl GEO_vGetPointOfObject(void *hObject, MTH3D_tdstVector *p_stPoint, short xIndex);
 extern void __cdecl GEO_vGetMinMaxPointOfIndexedAlignedBox(void *hObject, short hElement,
                                                            short xBoxIdx, short *p_xMin, short *p_xMax);
@@ -1878,7 +1886,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorAndAngle(
             p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
             ucPlan   = p_stValue->uParam.ucValue;
 
-            xCos = Ux * Vx + Uy * Vy + Uz * Vz;
+            xCos = AI_VAA_xDotProduct(Ux, Uy, Uz, Vx, Vy, Vz);
             if (xCos > 1.0f)       xCos = 1.0f;
             else if (xCos < -1.0f) xCos = -1.0f;
             xAngle = (float)acos((double)xCos);
@@ -1898,7 +1906,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorAndAngle(
         }
         else
         {
-            xCos = Ux * Vx + Uy * Vy + Uz * Vz;
+            xCos = AI_VAA_xDotProduct(Ux, Uy, Uz, Vx, Vy, Vz);
             if (xCos > 1.0f)       xCos = 1.0f;
             else if (xCos < -1.0f) xCos = -1.0f;
             xResult = xCos;

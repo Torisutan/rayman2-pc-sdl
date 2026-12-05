@@ -1503,11 +1503,29 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdstSuperObject *p_Super
 
             if ( !MTH3D_M_bIsNullVector(p_stVector) )
             {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                /* the retail compiler keeps the inverse norm, z of the normalized vector and the
+                 * dot product (y term first) on the x87 stack (53 bits); x and y of the normalized
+                 * vector are stored, each component of the result is rounded at its store
+                 * (MTH/MTH_def.h; docs/DEVIATIONS.md 48) */
+                double dInvNorm = 1.0 / sqrt( (double)p_stVector->xX * p_stVector->xX + (double)p_stVector->xY * p_stVector->xY
+                                            + (double)p_stVector->xZ * p_stVector->xZ );
+                MTH_tdxReal xNormX = (MTH_tdxReal)( p_stVector->xX * dInvNorm );
+                MTH_tdxReal xNormY = (MTH_tdxReal)( p_stVector->xY * dInvNorm );
+                double dNormZ = p_stVector->xZ * dInvNorm;
+                double dDot = (double)stProjectedVector.xY * xNormY + (double)stProjectedVector.xX * xNormX
+                            + stProjectedVector.xZ * dNormZ;
+
+                p_stVector->xX = (MTH_tdxReal)( dDot * xNormX );
+                p_stVector->xY = (MTH_tdxReal)( dDot * xNormY );
+                p_stVector->xZ = (MTH_tdxReal)( dDot * dNormZ );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                 MTH3D_M_vNormalizeVector(p_stVector, p_stVector);
 
                 xScalar = MTH3D_M_xDotProductVector(p_stVector, &stProjectedVector);
 
                 MTH3D_M_vMulScalarVector(p_stVector, xScalar, p_stVector);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             }
             else
@@ -1607,6 +1625,26 @@ AI_tdstNodeInterpret *__cdecl fn_p_stRealFunction(
     iNbFrames = (long)((float)AI_FUNC_ulUsefulDeltaTimeMs
                        / (AI_FUNC_xFrameLength * 1000.0f) + 0.5f);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the power of the coefficient, the difference and the product on
+     * the x87 stack (53 bits) and rounds the result once at its store (MTH/MTH_def.h;
+     * docs/DEVIATIONS.md 48) */
+    {
+        double dPow, dTmp;
+
+        switch (iNbFrames)
+        {
+        case 1:  dPow = xCoeff;                                    break;
+        case 2:  dPow = (double)xCoeff * xCoeff;                   break;
+        case 3:  dPow = (double)xCoeff * xCoeff * xCoeff;          break;
+        case 4:  dTmp = (double)xCoeff * xCoeff; dPow = dTmp * dTmp;          break;
+        case 5:  dTmp = (double)xCoeff * xCoeff; dPow = dTmp * dTmp * xCoeff; break;
+        default: dTmp = (double)xCoeff * xCoeff * xCoeff; dPow = dTmp * dTmp; break;
+        }
+
+        xResult = (float)( ((double)xValue1 - xValue2) * dPow + xValue2 );
+    }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     switch (iNbFrames)
     {
     case 1:  xResult = xCoeff;                          break;
@@ -1618,6 +1656,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stRealFunction(
     }
 
     xResult = (xValue1 - xValue2) * xResult + xValue2;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     p_stValue->uParam.xValue = xResult;
     p_stValue->eType         = 8;
