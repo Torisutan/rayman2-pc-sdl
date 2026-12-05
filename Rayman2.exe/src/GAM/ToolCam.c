@@ -33,8 +33,6 @@ void CAM_fn_vLoadCameraConstants(void);
 
 #define CAM_g_hDrawSemaphore     (GAM_g_stEngineStructure.hDrawSem)   /* 0x5004CC */
 
-void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *hCineinfo);
-
 void *__cdecl CAM_fn_p_stGetViewPortManagement(long _lViewportNumber)
 {
 	if

@@ -46,9 +46,7 @@ void CAM_fn_vAverageSpeed(MS_tdxHandleToCineinfo _hCineinfo, MTH_tdxReal xTimeWi
 
 extern char cRefAxisIsAlreadyComputed;
 extern char cNoDynChangeTheta;
-void CAM_fn_vComputeRealWantedPos(CAM_tdstUpdateCamera *_p_stStruct);
-void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct);
-void CAM_fn_vForceFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct);
+void CAM_fn_vComputeRealWantedPos(CAM_tdstUpdateCamera *_p_stStruct);        void CAM_fn_vForceFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct);
 void CAM_fn_vComputeFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct);
 
 void CAM_memcpy(void *dest, void *src, long size)

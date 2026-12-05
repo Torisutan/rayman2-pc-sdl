@@ -73,7 +73,6 @@ tdstDsgVarTypeTableEntry a_stDsgVarTypeTable[eNbDsgVarType]=
 	#undef M_DEFINE_DSGVAR_TYPE
 };
 
-tdp_fn_ucGetDsgVarFunctionPtr fn_p_fn_pGetDsgVarGetFunctionPtr(enum tdeDsgVarTypeId_ eDsgVarTypeId);
 unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,tdeDsgVarTypeId eDsgVarTypeId,AI_tdstGetSetParam *p_stGetSetParam);
 
 /* 0x00481260 */

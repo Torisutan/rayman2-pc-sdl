@@ -18,6 +18,7 @@
 
 extern void __cdecl HIE_fn_vInitMatrixStack(void);
 #include "GAM/Always.h"
+#include "GAM/ZeMem.h"
 
 /* 0x00403290 */
 void fn_vInitAllObjectsWhenNewGameStart(void)
@@ -111,8 +112,6 @@ HIE_tdstSuperObject *__cdecl fn_p_stFreeEngineSuperObject(HIE_tdstSuperObject *p
     M_GameWarningError(E_uwGameFreeEngineSuperObjectNoCharacter);
     return p_stSuperObject;
 }
-
-void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 
 struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObject_ *p_stObject)
 {
@@ -558,8 +557,7 @@ extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
 #include "GEO/GeoMem.h"
 #include "AI/AI_Proto.h"
 
-#include "GAM/ZeMem.h"
-
+/* 0x00407920 */
 void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void)
 {
     GLI_PC_fn_vUnloadTexturesOfKey(2);

@@ -43,8 +43,6 @@ char CAM_fn_cCameraCantSee(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *
 #pragma optimize("y", off)
 #pragma optimize("", on)
 
-void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct);
-
 #define CAM_C_xEpsilonLastMove  ((MTH_tdxReal)1.0e-4f)
 
 ACP_tdxBool CAM_fn_bEqualVectorWithEpsilon(MTH3D_tdstVector *_p_stVector1, MTH3D_tdstVector *_p_stVector2, MTH_tdxReal _xEpsilon);

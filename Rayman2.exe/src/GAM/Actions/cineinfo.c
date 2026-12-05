@@ -122,8 +122,6 @@ void CAM_fn_vCineinfoFree(struct tdstEngineObject_ *_p_stObject)
 	M_GameFreeInHLM(_p_stObject->h_Cineinfo);
 }
 
-void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *hCineinfo);
-
 /* 0x00413DB0 */
 void __cdecl CAM_fn_vInitCompleteCineinfo(struct tdstCineinfo_ *hCineinfo)
 {

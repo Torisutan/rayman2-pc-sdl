@@ -39,8 +39,6 @@ extern unsigned char __cdecl SAI_fn_bRemoveValueFromTable(void *_p_vValue, unsig
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
 
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
-
 void *__cdecl fn_h_MSSoundRealAlloc(void);
 void __cdecl fn_vMSSoundInitValueSAI(MS_tdxHandleToMSSound h_MSSound);
 

@@ -22,9 +22,6 @@ extern unsigned char g_ucGameModuleId;
 
 #define DNM_fn_p_stDynamGetDynamics    fn_p_stDynamGetDynamics
 
-/* 0x00412DF0 */
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
-
 #include "DNM/DNM_types.h"
 #include "GMT/GMT_types.h"
 #include "TMP/TmpMem.h"
@@ -61,7 +58,6 @@ void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,struct DNM_stParsingDa
 }
 
 #include "GAM/GAM_types.h"
-void __cdecl fn_vGameFreeInHLM(void *p_vObject);
 extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
 
 /* 0x00412BE0 */

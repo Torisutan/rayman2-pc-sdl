@@ -23,9 +23,6 @@
 
 #include "GAM/ZeMem.h"
 
-/* 0x004078C0 */
-extern void __cdecl fn_vGameFreeInHLM(void *p_vObject);
-
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
