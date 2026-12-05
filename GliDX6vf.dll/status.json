@@ -851,7 +851,7 @@
 "name": "GLI_DRV_vClearDevice",
 "src": "device/GLI_DRV_vClearDevice.c",
 "len": 86,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x1000AC60",

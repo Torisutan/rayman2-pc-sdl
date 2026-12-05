@@ -177,7 +177,6 @@ void __cdecl IPT_fn_vInitMemory(unsigned long _ulMemSize)
     Mmg_M_InitSpecificBlock(IPT,E_ucIPTMemoryBlock,_ulMemSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithoutFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 }
 extern void *__cdecl GLI_PC_fn_p_vAlloc(unsigned long ulSize);                         /* 0x0045DC60 */
-void __cdecl IPT_PC_fn_vCreateMouseDevice(long _lParam);               /* 0x0042E040 */
 
 /* 0x0042DEC0 */
 void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam)
@@ -244,8 +243,6 @@ void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstanc
 }
 #define GAM_PC_a_hINODevice   (IPT_g_hInputStructure.a_hINODevice)
 #define GAM_PC_C_lNbINODevice IPT_E_NumberOfDeviceEvent
-extern void  __cdecl INO_PC_fn_vShutdown(void);
-extern short __cdecl INO_PC_wCheckInitReturnZero(void *_pvIgnored);
 
 void __cdecl GAM_PC_fn_vShutdownInputDevices(void)
 {
@@ -258,8 +255,6 @@ void __cdecl GAM_PC_fn_vShutdownInputDevices(void)
     } while ((long)ppDevice < (long)&GAM_PC_a_hINODevice[GAM_PC_C_lNbINODevice]);
     INO_PC_fn_vShutdown();
 }
-extern INO_tdhDevice __cdecl INO_PC_hCreateMouseDevice(unsigned short uwHistoricSize);
-extern short __cdecl INO_PC_wInitMouseState(INO_tdstDevice *pDevice, short hDev);
 
 /* 0x0042E040 */
 void __cdecl IPT_PC_fn_vCreateMouseDevice(long _lParam)

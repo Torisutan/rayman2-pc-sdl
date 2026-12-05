@@ -215,10 +215,8 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
         }
     }
 }
-tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber);
-tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber);
 #include "GAM/PlayAnim.h"
-tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber);
+#include "GAM/PlayAnim/Interpol/a3x_cach.h"
 #include "TMP/TmpMem.h"
 
 /* 0x0041A400 */

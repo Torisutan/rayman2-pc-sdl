@@ -69,6 +69,9 @@ extern CPA_EXPORT void fn_vSetEngineInPaused(void);
 extern CPA_EXPORT void fn_vResetEngineFromPaused(void);
 extern CPA_EXPORT unsigned char fn_bIsEngineInPause(void);
 
+/* 0x00405170 */
+void GAM_PC_fn_vDeleteEngineFixViewport(void);
+
 #if defined(__cplusplus)
 }
 #endif

@@ -12,4 +12,7 @@ unsigned char GAM_fn_ucGetTypeOfEvent(tdstEvent* _p_stEvent);
 /* 0x0041B0F0 */
 unsigned char GAM_fn_ucGetFirstCallOfEvent(tdstEvent* _p_stEvent);
 
+/* 0x0041B110 */
+void __cdecl GAM_PC_fn_vTakeSnapShot(void);
+
 #endif

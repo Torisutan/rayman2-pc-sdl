@@ -213,7 +213,7 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 
 /* 0x0044B1B0 */
 extern unsigned char GAM_g_bInGameMenu;
-extern void __cdecl GLI_vPopLightsInViewport(void *p_stVpt, long lNbLights);
+#include "GLI/light.h"
 extern void __cdecl GEO_vSetZFar(float xZ);
 extern void __cdecl GEO_vSetZFarTransparencyZone(float xZ);                        extern void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
                                                        void *p_stSectorSuperObject,

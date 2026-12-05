@@ -41,16 +41,11 @@ static __inline void HiePick_vCopyTranslationVector(MTH3D_tdstVector *_p_stTrs, 
 
 #include "SPO/HieExt.h"
 
-/* 0x0040db90 */
-extern void *__cdecl fn_hMakeOneObjectFromManyZdx(unsigned char ucZoneType, void *hCharacter);
-
 /* 0x00497160 */
 int PIC_bIntersectSegmentWithGeometricObject(MTH3D_tdstVector *p_stCameraPos, MTH3D_tdstVector *p_stVertex12,
                                              GEO_tdstGeometricObject *p_stObject, GLI_tdstPickedObject *p_stPickedObject);
 
-/* 0x0041D240 */
-void GEO_vGetNormalOfGeometricObjectElement(GEO_tdstGeometricObject *hObject, ACP_tdxIndex xElementIndex,
-                                            ACP_tdxIndex xDataElementIndex, MTH3D_tdstVector *p_stNormal);
+#include "GEO/GeoObj.h"
 
 ACP_tdxBool fn_bDetectIntersectSegmentWithBoundingSphere(
     POS_tdstCompletePosition    *_p_stCurrentMatrix,

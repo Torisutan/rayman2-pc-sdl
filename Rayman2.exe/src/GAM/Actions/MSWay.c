@@ -45,8 +45,6 @@ MS_tdxHandleToMSWay fn_h_MSWayRealAlloc()
   return(h_MSWay);
 }
 
-void MSWay_fn_vDesinitPath(MS_tdxHandleToMSWay hWay);
-
 /* 0x00416E80 */
 void fn_vMSWayFree(struct tdstEngineObject_ *p_stObject)
 {

@@ -15,4 +15,9 @@ void __cdecl fn_vMSPrtSrcSetParticlesInfiniteLifeTime(MS_tdxHandleToMSPrtSrc h_M
 void __cdecl fn_vMSPrtSrcSetParticlesConstantLifeTime(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, float xLifeTime);       /* 0x00414E20 */
 void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, float xMin, float xMax); /* 0x00414E40 */
 
+#include "cpa_expt.h"
+#include "GAM/GAMHandl.h"
+/* 0x0042DB30 */
+extern CPA_EXPORT GAM_tdxHandleToFootPathEffect fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
+
 #endif

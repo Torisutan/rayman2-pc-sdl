@@ -22,7 +22,7 @@ void __cdecl fnRandomPad(void)
 }
 #include "IPT/IPT.h"
 #include "GAM/GAM_types.h"
-void __cdecl GAM_PC_fn_vTakeSnapShot(void);
+#include "GAM/PlayAnim/PlayEvts.h"
 
 /* 0x00413860 */
 void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)

@@ -35,7 +35,6 @@
 #include "GAM/Always.h"
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"
-extern void __cdecl MOR_PC_fn_vCleanAllMorphTasks(void); /* 0x00443EF0 */
 #include "GAM/Clock.h"
 
 /* 0x0049F8C0 */
@@ -46,7 +45,6 @@ char *GAM_gs_pszHiddenSlot = (char *)GAM_ENG_szHiddenSlot;  /* 0x0049F8C0 */
 #include "SND/SND.h"
 
 /* 0x004099d0 */
-void         GAM_PC_fn_vCheckMemoryCanary(void);
 void __cdecl FUN_004668e0(int iIgnored);
 unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uSlot);
 
@@ -64,9 +62,6 @@ extern void __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);
 #define GAM_g_stMainCharacterPosition (GAM_g_stEngineStructure.stMainCharacterPosition)
 #define GAM_g_stMainCameraPosition    (GAM_g_stEngineStructure.stMainCameraPosition)
 
-/* 0x4543c0 */
-extern unsigned char fn_bLoadCurrentGameOptions(void);
-
 #include "MTH/MTH_fopt.h"
 extern void __cdecl GLI_PC_fn_vSetOverlayDevice(unsigned short, unsigned short, void *);
 extern void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);
@@ -78,7 +73,6 @@ extern void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds();
 
 extern int __cdecl SND_fn_bInitDataLoadSnd(const char *_szFileTitle);
 extern void __cdecl GAM_PC_fn_vCloseExternalCtrlFile(void);
-extern void __cdecl FUN_0044d420(void);
 
 #include "GLI/GLI_Defn.h"
 
@@ -99,16 +93,12 @@ extern struct IPT_tdstInput_ IPT_g_hInputStructure;
 #define GAM_PC_a_hINODevice   (IPT_g_hInputStructure.a_hINODevice)
 #define GAM_PC_C_lNbINODevice IPT_E_NumberOfDeviceEvent
 
-extern short __cdecl INO_PC_wCheckInitReturnZero(void *_pvIgnored);
-extern void  __cdecl INO_PC_fn_vShutdown(void);
+#include "INO/INO.h"
 
 /* 0x403290 */
 extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
 #include "GAM/Family.h"
 #include "FON/FonPub.h"
-
-void GAM_PC_fn_vDeleteEngineFixViewport(void);
-void __cdecl GAM_PC_fn_vShutdownInputDevices(void);
 
 #include "GAM/GamSave.h"
 
@@ -116,16 +106,8 @@ extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
 extern void (__cdecl *p_fn_vDisplayAll)(void);   /* 0x0049F380 */
 
 /* 0x500554 */
-extern void __cdecl fn_vRemoveAllMicros(void);
-extern void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void);
-
 extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
 #include "MMG/CpaMmg.h"
-
-/* 0x00440AE0 */
-extern void __cdecl MGT_PC_fn_vDestroyModifiedObject(short sModuleIdx);
-extern void __cdecl MGT_PC_fn_vDestroyMagnetModification(MGT_tdstMagnetModification *p_stMod);
-extern void __cdecl MGT_PC_fn_vReleaseActiveMagnetsClearMods(void);
 
 /* 0x0045EDA0 */
 void __cdecl GAM_PC_fn_vCreateEngineGameMaterial(void);

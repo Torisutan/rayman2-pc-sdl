@@ -9,9 +9,7 @@
 #include "HIE/HIE_types.h"
 #include "MTH/MTH3D.h"
 
-extern MTH3D_tdstVector *MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotation,
-                                                   MTH3D_tdstVector *_p_stSource,
-                                                   MTH3D_tdstVector *_p_stResult);
+#include "MEC/DNMMth.h"
 
 void fnv_MoveAToB
 (

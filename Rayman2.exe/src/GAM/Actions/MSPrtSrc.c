@@ -11,7 +11,6 @@
 #include "GAM/Actions/SectInfo.h"
 
 extern ACP_tdxBool  fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
-void *__cdecl fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
@@ -26,7 +25,7 @@ void __cdecl fn_p_stMSPrtSrcSetGenerator(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, void
 }
 
 /* 0x0042DB30 */
-void *__cdecl fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
+GAM_tdxHandleToFootPathEffect fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
 {
     return h_MSPrtSrc->hFootPath;
 }
@@ -503,7 +502,7 @@ void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc 
             xMax
         );
 }
-void __cdecl GAM_PC_fn_vSetParticuleRate(float xRate);
+#include "PRT/PrtSrc.h"
 
 /* 0x00414e70 */
 void __cdecl FUN_00414e70(float xRate)

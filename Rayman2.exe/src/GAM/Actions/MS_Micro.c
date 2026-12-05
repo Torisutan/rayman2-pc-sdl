@@ -500,7 +500,7 @@ void __cdecl fn_vAddMicro(struct tdstEngineObject_ *hEngObj)
 }
 
 /* 0x00411B80 */
-void __cdecl fn_vRemoveAllMicros(void)
+void fn_vRemoveAllMicros()
 {
     MS_PC_tdstMicroElem *hMicro;
     MS_PC_tdstMicroElem *hNext;

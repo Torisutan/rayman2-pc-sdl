@@ -969,9 +969,9 @@ void fn_vGetAllObjectsInZdd(HIE_tdstSuperObject *_hSuperObj,
 }
 
 /* 0x0040DB90 */
-ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyZdx(unsigned char ucZoneType, void *hCharacter)
+ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyZdx(unsigned char _ucZoneType,HIE_tdxHandleToSuperObject _hCharacter)
 {
-    return fn_hMakeOneObjectFromManyOthers(ucZoneType, hCharacter, g_hCollisionGeoObj);
+    return fn_hMakeOneObjectFromManyOthers(_ucZoneType, _hCharacter, g_hCollisionGeoObj);
 }
 
 /* 0x0040DBB0 */

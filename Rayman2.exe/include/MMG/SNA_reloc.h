@@ -69,6 +69,9 @@ void          __cdecl SNA_PC_vCloseGptFile(void);                      /* 0x0044
 void          __cdecl SNA_PC_vOpenSndFile(char *_szPath);              /* 0x0044D1E0 */
 void          __cdecl SNA_PC_vReadAndRelocateSnd(char *_szPath);      /* 0x0044D2F0 */
 
+void          FUN_0044d410(void);                                       /* 0x0044D410 */
+void          __cdecl FUN_0044d420(void);                               /* 0x0044D420 */
+
 #ifdef __cplusplus
 }
 #endif

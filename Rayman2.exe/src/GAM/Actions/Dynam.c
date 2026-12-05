@@ -58,7 +58,7 @@ void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,struct DNM_stParsingDa
 }
 
 #include "GAM/GAM_types.h"
-extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
+#include "MEC/dnmdynam.h"
 
 /* 0x00412BE0 */
 void __cdecl fn_vDynamAlloc(struct tdstEngineObject_ *p_stObject)

@@ -186,8 +186,7 @@ void __cdecl GLI_vAddLightToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt
     gs_CurrentNumberOfLightInViewport = lNb + 1;
 }
 
-void __cdecl GLI_vPopLightsInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt,
-                                      unsigned long lNbLightsToPop)
+void GLI_vPopLightsInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , unsigned long lNbLightsToPop)
 {
     gs_CurrentNumberOfLightInViewport -= lNbLightsToPop;
     if (gs_CurrentNumberOfLightInViewport < 0)

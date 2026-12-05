@@ -7,8 +7,6 @@
 #include "GAM/MSPrtSrc.h"
 #include "GAM/Actions/SectInfo.h"
 
-/* 0x0042DB30 */
-extern void *__cdecl fn_hMSPrtSrcGetFootPath(void *h_MSPrtSrc);
 /* 0x0042DE30 */
 extern void *__cdecl fn_hMSPrtSrcGetWaterStreakGenerator(void *h_MSPrtSrc);
 

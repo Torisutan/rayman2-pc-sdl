@@ -42,6 +42,9 @@ extern tdstGameOptions g_stGameOptions;
 extern CPA_EXPORT void fn_vSetDefaultGameOptionsFileName(char *_szFileName);
 extern CPA_EXPORT void fn_vSetCurrentGameOptionsFileName(char *_szFileName);
 
+/* 0x00407DD0 */
+extern CPA_EXPORT unsigned char fn_bLoadCurrentGameOptions(void);
+
 extern CPA_EXPORT void fn_vValidateAllOption(void);
 extern CPA_EXPORT void fn_vChangeDetailsValue(unsigned long _ulValue);
 extern CPA_EXPORT void fn_vChangeMusicVolumeValue(unsigned long _ulValue);

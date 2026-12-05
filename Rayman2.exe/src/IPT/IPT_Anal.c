@@ -23,7 +23,6 @@ extern void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName, int iPixelData, in
 #include "GLD/GLD_Pub.h"
 
 long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement);
-void __cdecl GAM_PC_fn_vTakeSnapShot(void);
 #define IPT_PC_ulEngineViewportHeight \
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwHeight)
 #define IPT_PC_ulEngineViewportWidth \

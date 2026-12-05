@@ -80,9 +80,6 @@ const unsigned long IPT_KW_aulCorrectionTable[46] = {
 enum { IPT_C_lAxisCapsRangeOffset = (int)&((INO_PC_tdstAxisDeviceCaps *)0)->a_stAxis
                                   + (int)&((INO_tdstAxisCaps *)0)->m_lRange };
 
-extern INO_tdhDevice __cdecl INO_PC_hCreateMouseDevice(unsigned short uwHistoricSize);
-extern short __cdecl INO_PC_wInitMouseState(INO_tdstDevice *pDevice, short hDev);
-
 /* 0x0042EAF0 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_And(IPT_tdstKeyWordElement *_hKeyWordElement)
 {

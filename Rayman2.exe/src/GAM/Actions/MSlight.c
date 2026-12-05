@@ -49,7 +49,7 @@ unsigned long __cdecl fn_ulLightSizeOf(void);
 
 extern void __cdecl GLI_xCreateLight(struct GLI_tdstLight_ **p_hLight, long lTypeOfLight);   /* 0x426C00 */
 
-extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);   /* 0x44BCC0 */
+#include "SCT/SectExt.h"
 
 extern void __cdecl GLI_vCopyLight(void *p_stLightDst, void *p_stLightSrc);   /* 0x426D80 */
 

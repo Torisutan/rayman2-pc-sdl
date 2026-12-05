@@ -200,7 +200,7 @@ SECT_tdxHandleOfElementLstCharacter __cdecl SECT_fn_hCreateElementLstCharacter(v
 }
 
 /* 0x0044BCC0 */
-SECT_tdxHandleOfElementLstDNMLights __cdecl SECT_fn_hCreateElementLstDNMLights(void)
+SECT_tdxHandleOfElementLstDNMLights SECT_fn_hCreateElementLstDNMLights(void)
 {
     SECT_tdxHandleOfElementLstDNMLights hDNMLightsElement;
 

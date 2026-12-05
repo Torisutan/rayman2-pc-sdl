@@ -40,12 +40,8 @@ extern void __cdecl CAM_fn_vReInitCameras(void);
 
 #include "DNM/DNM_types.h"
 
-extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
-
 unsigned long GAM_PC_g_ulNbFixObject;        /* 0x004B7300 */
 unsigned long GAM_PC_g_a_ulFixObject[21];    /* 0x004B7304 */
-
-extern void *__cdecl SECT_fn_hCreateElementLstDNMLights(void);
 
 #include "SCT/Sector.h"
 

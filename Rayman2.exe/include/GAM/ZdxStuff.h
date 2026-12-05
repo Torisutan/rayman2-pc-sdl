@@ -76,6 +76,11 @@ void fn_vThisTypeVsThisType(
             struct HIE_tdstSuperObject_ * * _p_hObjectTable,
             unsigned short * _p_uwNumber);
 
+/* 0x0040DB90 */
+ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyZdx(
+            unsigned char _ucZoneType,
+            struct HIE_tdstSuperObject_ * _hCharacter);
+
 #define ZDX_M_ForEachZdxIndexListOfTypeInZoneSet(_ZoneType,_hZoneSet,_hZdxIndexList,_i) \
 	LST2_M_StaticForEachElementOf(&_hZoneSet->hZdxIndexList, _hZdxIndexList, _i)
 

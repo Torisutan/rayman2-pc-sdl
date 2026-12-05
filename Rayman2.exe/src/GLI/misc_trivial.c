@@ -100,18 +100,18 @@ void __cdecl GLI_fnv_SetDllName(const char *name)
 }
 
 /* 0x00421eb0 */
-void __cdecl GLI_fnv_SetDriverName(const char *name)
+void GLI_fnv_SetDriverName(char *name)
 {
     strcpy((char *)GLI_PC_g_szEnumModesDriver, name);
 }
 
 /* 0x00421ee0 */
-void __cdecl GLI_fnv_SetDeviceName(const char *name)
+void GLI_fnv_SetDeviceName(char *name)
 {
     strcpy((char *)GLI_PC_g_szEnumModesDevice, name);
 }
 
-void __cdecl GLI_fnv_SetModeByString(char *param_1)
+void GLI_fnv_SetModeByString(char *param_1)
 {
     char *p;
 

@@ -27,8 +27,7 @@ void __cdecl fn_vInitAllEvents(HIE_tdstSuperObject *, unsigned short);
 void __cdecl fn_vPlayEventsSinceLastOneNoLoop(HIE_tdstSuperObject *);
 #include "GAM/ia_dnm.h"
 
-/* 0x004192E0 */
-tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber);
+#include "GAM/PlayAnim/Interpol/a3x_cach.h"
 /* 0x004194D0 */
 void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *, unsigned long);
 

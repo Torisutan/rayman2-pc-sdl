@@ -1062,9 +1062,9 @@ void __cdecl DNM_fn_vDynamicsInitDefault(DNM_tdstDynamics *_p_stDynamic)
 }
 
 /* 0x00435B70 */
-void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic)
+void DNM_fn_vInitBaseMechanic (DNM_tdstDynamics *p_stDynamic)
 {
-    DNM_fn_vDynamicsInitDefault(_p_stDynamic);
+	DNM_fn_vDynamicsInitDefault (p_stDynamic);
 }
 
 #include "MEC/mbase.h"

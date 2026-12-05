@@ -118,4 +118,7 @@ extern ACP_tdxBool PRT_fn_bComputeParticlesGeneration ( PRT_tdstParticlesSource 
 
 extern ACP_tdxIndex PRT_fn_xComputeNbParticlesToInject ( PRT_tdstParticlesSource *_p_stParticlesSource );
 
+/* 0x004468D0 */
+void __cdecl GAM_PC_fn_vSetParticuleRate(float xRate);
+
 #endif

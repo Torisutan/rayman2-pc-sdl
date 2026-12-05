@@ -29,7 +29,6 @@ typedef void          (__cdecl *tVoidIntFloatPtr)(int, float *);
 typedef char          (__cdecl *tCharShortPtr)(short *);
 typedef MGT_tdstMagnetModification * (__cdecl *tGetModByIdx)(int, short);
 
-void __cdecl MGT_PC_fn_vReleaseActiveMagnetsClearMods(void);                 /* 0x00440D20 */
 void __cdecl MGT_PC_fn_vResetPendingBitmapsAndUsed(void);                    /* 0x00441010 */
 void __cdecl MGT_PC_fn_vDestroyUnusedPendingModifs(void);                    /* 0x00441060 */
 void __cdecl MGT_PC_fn_vUpdateMagnetModifiedChildren(void);                  /* 0x00441420 */

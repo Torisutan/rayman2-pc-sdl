@@ -34,6 +34,9 @@ void fn_vVerifySomeProgramVariables(void);
 
 unsigned char GetCurrentLanguage();
 
+/* 0x004033C0 */
+void GAM_PC_fn_vCheckMemoryCanary(void);
+
 #if defined(__cplusplus)
 }
 #endif

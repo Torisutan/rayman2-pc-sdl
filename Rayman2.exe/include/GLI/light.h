@@ -77,6 +77,8 @@ void GLI_vFogOff();		/* 0x00424190 */
 struct GLD_tdstViewportAttributes_;
 extern CPA_EXPORT void GLI_vResetTableOfActiveLightsForChar(char _cValue);
 extern CPA_EXPORT void GLI_vAddLightToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , struct GLI_tdstLight_ *p_stLight );
+/* 0x00426BA0 */
+extern CPA_EXPORT void GLI_vPopLightsInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , unsigned long lNbLightsToPop);
 extern CPA_EXPORT void GLI_vClearListOfLightInViewport (struct GLD_tdstViewportAttributes_ *p_stVpt);
 
 #endif

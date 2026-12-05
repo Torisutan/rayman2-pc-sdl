@@ -57,7 +57,6 @@ extern struct WP_tdstGraph_ *__cdecl WPG_fn_lShortestPath(struct WP_tdstGraph_ *
                                                           struct WP_tdstWayPoint_ *, unsigned long);
 extern struct WP_tdstGraph_ *__cdecl WPG_fn_lBuildOrderedPath(struct WP_tdstGraph_ *, struct WP_tdstWayPoint_ *);
 extern void __cdecl MSWay_fn_vSetPath(void *, struct WP_tdstGraph_ *, char);
-extern void __cdecl MSWay_fn_vDesinitPath(void *);
 #define AI_M_pfn_WPG_fn_lShortestPath(h, a, b, c) \
     WPG_fn_lShortestPath((struct WP_tdstGraph_ *)(h), (struct WP_tdstWayPoint_ *)(a), \
                          (struct WP_tdstWayPoint_ *)(b), (unsigned long)(c))

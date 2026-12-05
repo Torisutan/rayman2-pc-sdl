@@ -35,4 +35,12 @@
     MTH_M_RotationSetNull(&(_p_stMove)->m_stAngular);\
 }
 
+/* 0x00440990 */
+MTH3D_tdstVector *MTH_p_stRotationMulVector
+(
+	MTH_tdstRotation	*_p_stRotation,
+    MTH3D_tdstVector	*_p_stSource,
+    MTH3D_tdstVector	*_p_stResult
+);
+
 #endif

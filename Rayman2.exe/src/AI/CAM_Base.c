@@ -203,7 +203,7 @@ extern struct tdstInternalStructurCineinfo_ gst_Ideal;
 #include "MEC/ParsData.h"
 
 #include "DNM/DNM_types.h"
-MTH3D_tdstVector * __cdecl MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotation, MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stResult);
+#include "MEC/DNMMth.h"
 
 void CAM_fn_vBoundAngleWithTolerance
 (

@@ -130,8 +130,7 @@ static HIE_tdstSuperObject *AI_p_stResolveUltraPerso(
 }
 
 #define AI_PRT_hMSPrtSrc(perso)  M_GetMSHandle((perso), MSPrtSrc)
-/* 0x0042DB30 */
-extern void *__cdecl fn_hMSPrtSrcGetFootPath(void *h_MSPrtSrc);
+
 #define AI_M_pfn_MSPrtSrcGetFootPath   fn_hMSPrtSrcGetFootPath
 
 #include "GLI/watrplan.h"

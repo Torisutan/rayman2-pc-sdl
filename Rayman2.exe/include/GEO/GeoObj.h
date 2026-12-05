@@ -49,6 +49,16 @@ ACP_tdxHandleOfObject GEO_fn_hTransformTableOfObjectInOneObjectForGAM(
 void GEO_vCreateObjectListOfPointsMaterial(ACP_tdxHandleOfObject hObject);   /* 0x41ce30 */
 void GEO_vComputeObjectListOfPointsMaterial(ACP_tdxHandleOfObject hObject);  /* 0x41cf60 */
 
+#include "cpa_expt.h"
+extern CPA_EXPORT void
+GEO_vGetNormalOfGeometricObjectElement
+(
+        ACP_tdxHandleOfObject hObject,
+        ACP_tdxIndex xElementIndex,
+        ACP_tdxIndex xDataElementIndex,
+        MTH3D_tdstVector *p_stNormal
+);
+
 void GEO_xComputeNormalWeightedBySurf(
     MTH3D_tdstVector *p_stPResult,
     MTH3D_tdstVector *p_stPA,

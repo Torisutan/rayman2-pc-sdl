@@ -688,8 +688,7 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
 /* 0x00416DB0 */
 extern void *__cdecl HIE_fn_hGetSuperObjectLight(HIE_tdstSuperObject *_hSprObj);
 extern void __cdecl GLI_xSetViewportLightsOnOff(unsigned char bOnOff);
-extern void __cdecl GLI_vPopLightsInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt,
-                                             unsigned long lNbLightsToPop);
+#include "GLI/light.h"
 
 #pragma optimize("y", off)
 void HIE_fn_vSendStaticWorldToViewport(void *_hVpt,

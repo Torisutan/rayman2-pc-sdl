@@ -20,6 +20,10 @@ void          __cdecl FUN_004239d0(void);                      /* 0x00504080 */
 void          __cdecl FUN_004239e0(void);                      /* 0x00504080 */
 
 void          __cdecl GLI_fnv_SetDllName(const char *name); /* 0x00504564 */
+
+void GLI_fnv_SetDriverName( char *);     /* 0x00421EB0 */
+void GLI_fnv_SetDeviceName( char *);     /* 0x00421EE0 */
+void GLI_fnv_SetModeByString( char *);   /* 0x00421F10 */
 void          __cdecl GLI_xClearViewingList(void);                     /* 0x00504848 */
 void          __cdecl GLI_xSendListToViewport(unsigned long arg);      /* 0x00504870 */
 void          __cdecl GLI_ClearZBufferRegion(long lXStart,long lXEnd,long lYStart,long lYEnd); /* 0x0050485c */

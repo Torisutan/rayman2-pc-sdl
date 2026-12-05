@@ -1,6 +1,5 @@
 #include "GLI/light.h"
 
-extern void  __cdecl GEO_vGetPointOfObject(void *hObject, MTH3D_tdstVector *p_stPoint, short xIndexOfPoint);
 extern void  __cdecl SCT_PC_fn_vCollectMirrorsOfSectors(void *_hVpt, void *_hSprObjSector,
                                                         void *_p_hMirrorSO, void *_p_hGeomMirror,
                                                         void *_p_hSectorList, short *_p_shNb);
@@ -42,8 +41,7 @@ extern char  DAT_005115c9;
 
 #define SCT_C_xNbMaxOfMirrorsInVisibleSectors 6
 
-void GEO_vGetNormalOfGeometricObjectElement(void *p_stGeomObj, short xElements,
-                                            short xIndexOfFace, MTH3D_tdstVector *p_stNormal);
+#include "GEO/GeoObj.h"
 
 void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolutePositionOfCamera,
                                                     unsigned short hDevice,

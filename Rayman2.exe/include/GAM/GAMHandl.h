@@ -11,3 +11,5 @@ typedef struct tdstObjectsTablesList_  * tdxHandleToObjectsTablesList;
 
 typedef struct tdstNodeCamera_ *             tdxHandleToNodeCamera;
 typedef struct tdstAlwaysActiveCharacter_    *tdxHandleToAlwaysActiveCharacterNode;
+
+typedef struct tdstFootPath_ *GAM_tdxHandleToFootPathEffect;

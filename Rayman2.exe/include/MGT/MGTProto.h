@@ -11,4 +11,7 @@ extern CPA_EXPORT void MGT_fn_vLastDesInitMagnet			( void );
 
 extern CPA_EXPORT void MGT_fn_vTreatMagnets                 ( void );
 
+/* 0x00440D20 */
+void __cdecl MGT_PC_fn_vReleaseActiveMagnetsClearMods(void);
+
 #endif

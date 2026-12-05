@@ -11,10 +11,6 @@
 #include "MTH/MTH_flt.h"
 #include "AI/AI_globals.h"
 
-extern MTH3D_tdstVector *MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotation,
-                                                   MTH3D_tdstVector *_p_stSource,
-                                                   MTH3D_tdstVector *_p_stResult);
-
 #define cCanTestStatic                    AI_CAM_gs_cCanTestStatic
 
 #include "MEC/DNMMth.h"

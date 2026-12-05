@@ -765,9 +765,10 @@ void __cdecl GLI_PC_fn_vWriteIniString(const char *szSection, const char *szKey,
 #  define UBIINI_K_COMPLETE  "Complete"         /* 0x0049f420 */
 #  define UBIINI_D_ONE       "1"                /* 0x0049f42c */
 extern void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName);
-extern void __cdecl GLI_fnv_SetDriverName(const char *name);
-extern void __cdecl GLI_fnv_SetDeviceName(const char *name);
-extern void __cdecl GLI_fnv_SetModeByString(char *value);
+
+extern void GLI_fnv_SetDriverName( char *);
+extern void GLI_fnv_SetDeviceName( char *);
+extern void GLI_fnv_SetModeByString( char *);
 extern void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *value);
 void __cdecl FUN_00414e70(float xRate);
 extern long GAM_PC_g_lSoundOnHD;

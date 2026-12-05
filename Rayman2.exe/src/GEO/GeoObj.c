@@ -464,7 +464,7 @@ void GEO_vEndModifyObject2(ACP_tdxHandleOfObject hObject)
 void
 GEO_vGetNormalOfGeometricObjectElement
 (
-        GEO_tdstGeometricObject *hObject,
+        ACP_tdxHandleOfObject hObject,
         ACP_tdxIndex xElementIndex,
         ACP_tdxIndex xDataElementIndex,
         MTH3D_tdstVector *p_stNormal

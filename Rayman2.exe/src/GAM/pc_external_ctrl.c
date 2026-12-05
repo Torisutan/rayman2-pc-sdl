@@ -50,11 +50,8 @@ void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstanc
 /* 0x00403290 */
 extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
 
-extern void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName);
-extern void __cdecl GLI_fnv_SetDllName(const char *name);
-extern void __cdecl GLI_fnv_SetDriverName(const char *name);
-extern void __cdecl GLI_fnv_SetDeviceName(const char *name);
-extern void __cdecl GLI_fnv_SetModeByString(char *value);
+#include "GLI/Init_Gli_helpers.h"
+#include "GLI/misc_trivial.h"
 extern void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *value);
 extern void __cdecl FUN_00424fe0(unsigned char ucChannel);
 
@@ -124,7 +121,6 @@ void __cdecl GAM_PC_fn_vLoadExternalCtrlSoundBanks(void);
 #include "GLD/GLD_Pu1.h"
 void __cdecl GLI_PC_fn_vOpenFileWithCdFallback(char *path);            /* 0x0045ECC0 */
 #include "GLI/Texture.h"
-void __cdecl IPT_PC_fn_vCreateMouseDevice(long _lParam);               /* 0x0042E040 */
 
 #include "INO/INO.h"
 
@@ -155,7 +151,6 @@ extern void __cdecl FUN_0045ec20(void);
 
 extern unsigned char __cdecl GAM_PC_fn_bBuildSaveSlotPath(char *p_szOut, long lSlot);
 
-void FUN_0044d410(void);
 unsigned char __cdecl FUN_0044f4f0(void);
 void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);
 void GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
@@ -167,8 +162,6 @@ void __cdecl FUN_0044f500(unsigned char ucValue);
 void __cdecl FUN_00414e70(float xRate);
 
 #include "GAM/a3x_mem.h"
-
-void __cdecl GAM_PC_fn_vSetParticuleRate(float xRate);
 
 /* 0x0044f4d0 */
 void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue)

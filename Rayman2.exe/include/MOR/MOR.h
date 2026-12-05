@@ -81,6 +81,9 @@ void __cdecl MOR_fn_vDeleteGeometricObject(void *_ppGeometricObject);
 struct PO_tdstPhysicalObject_;
 void __cdecl MOR_fn_vDeletePhysicalObject(struct PO_tdstPhysicalObject_ *_pPhysicalObject);
 
+/* 0x00443EF0 */
+void __cdecl MOR_PC_fn_vCleanAllMorphTasks(void);
+
 #ifdef __cplusplus
 }
 #endif
