@@ -7,6 +7,20 @@
 #include "COL/Futil.h"
 #include "COL/Box.h"
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+#include <math.h>
+/* the retail code's precision: the expressions stay on the x87 stack (53 bits) and round at
+ * their store (MTH/MTH_def.h; docs/DEVIATIONS.md 41) */
+#define INT_M_vMulScalarVectorLikeX87(p_stDest, dScalar, p_stA)                              \
+    {   (p_stDest)->xX = (MTH_tdxReal)( (dScalar) * (p_stA)->xX );                           \
+        (p_stDest)->xY = (MTH_tdxReal)( (dScalar) * (p_stA)->xY );                           \
+        (p_stDest)->xZ = (MTH_tdxReal)( (dScalar) * (p_stA)->xZ ); }
+#define INT_M_vMulAddVectorLikeX87(p_stDest, xK, p_stA, p_stB)                               \
+    {   (p_stDest)->xX = (MTH_tdxReal)( (double)(xK) * (p_stA)->xX + (p_stB)->xX );          \
+        (p_stDest)->xY = (MTH_tdxReal)( (double)(xK) * (p_stA)->xY + (p_stB)->xY );          \
+        (p_stDest)->xZ = (MTH_tdxReal)( (double)(xK) * (p_stA)->xZ + (p_stB)->xZ ); }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
 /* 0x00490160 */
 ACP_tdxBool
 INT_fn_bIntersectBoxWithBox(MTH3D_tdstVector *p_stMinPoint1,
@@ -801,7 +815,15 @@ INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
                                                         p_stVertex1, p_stVertex2, p_stVertex3))
         return FALSE;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler adds the plane distance to the dot product on the x87 stack and
+     * rounds once (docs/DEVIATIONS.md 41) */
+    xDivid = (MTH_tdxReal)( (double)p_stNormal->xX * p_stVertexA->xX
+                          + (double)p_stNormal->xY * p_stVertexA->xY
+                          + (double)p_stNormal->xZ * p_stVertexA->xZ + xDPlan );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     xDivid = MTH_M_xAdd(MTH3D_M_xDotProductVector(p_stNormal, p_stVertexA), xDPlan);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     /* 0x0049CE28 */
     if (MTH_M_bIsNullWithEpsilon(xDivid, (MTH_tdxReal)0.001f) &&
@@ -815,7 +837,11 @@ INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
     if (MTH_M_bGreaterEqualZero(xDivid) && MTH_M_bLess(xDivid, MTH_M_xNeg(xDotProduct)))
     {
         xT = MTH_M_xNeg(MTH_M_xDiv(xDivid, xDotProduct));
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        INT_M_vMulAddVectorLikeX87(p_stHit, xT, p_stVectAB, p_stVertexA);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         MTH3D_M_vMulAddVector(p_stHit, xT, p_stVectAB, p_stVertexA);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         if (INT_fn_bGetPointInTriangle(p_stHit, p_stVertex1, p_stVertex2, p_stVertex3, p_stNormal))
         {
             *p_xT = xT;
@@ -949,7 +975,12 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
 
     MTH3D_M_vSubVector ( &stVectA1, p_stVertex1, p_stVertexA );
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the square length as the dot product: one rounding (docs/DEVIATIONS.md 41) */
+    xM = MTH3D_M_xDotProductVector ( p_stVectAB, p_stVectAB );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     xM = MTH3D_M_xSqrVector ( p_stVectAB );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     if ( MTH_M_bEqualZero ( xM ) )
         return FALSE;
     xM = MTH_M_xInv ( xM );
@@ -957,21 +988,40 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     xK = MTH3D_M_xDotProductVector ( p_stVectAB, p_stVect12 );
     xL = MTH3D_M_xDotProductVector ( p_stVectAB, &stVectA1 );
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the scale factor on the x87 stack (docs/DEVIATIONS.md 41) */
+    INT_M_vMulScalarVectorLikeX87 ( &stVectP, (double)xK * xM, p_stVectAB );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     xTmp = MTH_M_xMul ( xK, xM );
     MTH3D_M_vMulScalarVector ( &stVectP, xTmp, p_stVectAB );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     if ( !(MTH3D_M_bEqualVector ( &stVectP, p_stVect12 )) )
     {
         MTH3D_M_vSubVector ( &stVectP, &stVectP, p_stVect12 );
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        INT_M_vMulScalarVectorLikeX87 ( &stVectQ, (double)xL * xM, p_stVectAB );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         xTmp = MTH_M_xMul ( xL, xM );
         MTH3D_M_vMulScalarVector ( &stVectQ, xTmp, p_stVectAB );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         MTH3D_M_vSubVector ( &stVectQ, &stVectQ, &stVectA1 );
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the coefficients round once, at their push as arguments (docs/DEVIATIONS.md 41) */
+        xA = MTH3D_M_xDotProductVector ( &stVectP, &stVectP );
+        xB = MTH3D_M_xDotProductVector ( &stVectP, &stVectQ );
+        xB = MTH_M_xAdd ( xB, xB );
+        xC = (MTH_tdxReal)( (double)stVectQ.xX * stVectQ.xX + (double)stVectQ.xY * stVectQ.xY
+                          + (double)stVectQ.xZ * stVectQ.xZ
+                          - (double)xCylinderRadius * xCylinderRadius );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         xA = MTH3D_M_xSqrVector ( &stVectP );
         xB = MTH3D_M_xDotProductVector ( &stVectP, &stVectQ );
         xB = MTH_M_xAdd ( xB, xB );
         xC = MTH_M_xSub ( MTH3D_M_xSqrVector ( &stVectQ ), MTH_M_xSqr ( xCylinderRadius ) );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
         switch ( INT_fn_xTrinomeResolution ( xA, xB, xC, &xT1, &xT2 ) )
         {
@@ -996,14 +1046,25 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
             break;
         }
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the hit points and the line parameter round once each (docs/DEVIATIONS.md 41) */
+        INT_M_vMulAddVectorLikeX87 ( p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1 );
+
+        xTLine = (MTH_tdxReal)( ( (double)xK * *p_xTSegment + xL ) * xM );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         MTH3D_M_vMulAddVector ( p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1 );
 
         xTLine = MTH_M_xAdd ( MTH_M_xMul ( xK, *p_xTSegment ), xL );
         xTLine = MTH_M_xMul ( xTLine, xM );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
         if ( MTH_M_bInUnitEqual ( xTLine ) )
         {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            INT_M_vMulAddVectorLikeX87 ( p_stHitLine, xTLine, p_stVectAB, p_stVertexA );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             MTH3D_M_vMulAddVector ( p_stHitLine, xTLine, p_stVectAB, p_stVertexA );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             return TRUE;
         }
@@ -1178,15 +1239,28 @@ INT_fn_xTrinomeResolution(MTH_tdxReal xA, MTH_tdxReal xB, MTH_tdxReal xC,
 
     if (MTH_M_bDifferentZero(xA))
     {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail code rounds the discriminant at its store; the root and the inverse
+         * stay on the x87 stack up to the solutions (docs/DEVIATIONS.md 41) */
+        xDelta = (MTH_tdxReal)( (double)xB * xB - (double)xC * xA * 4.0 );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         xDelta = MTH_M_xSub(MTH_M_xMul(xB, xB),
                             MTH_M_xMul(MTH_M_xMul(xC, xA), MTH_C_4));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         if (MTH_M_bGreaterZero(xDelta))
         {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            double dDeltaSqrt = sqrt((double)xDelta);
+            double dDiv       = 1.0 / ((double)xA + xA);
+            *p_xT1 = (MTH_tdxReal)( (dDeltaSqrt - xB) * dDiv );
+            *p_xT2 = (MTH_tdxReal)( (-(double)xB - dDeltaSqrt) * dDiv );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             xDeltaSqrt = MTH_M_xSqrt(xDelta);
             xB         = MTH_M_xNeg(xB);
             xDiv       = MTH_M_xDiv(MTH_C_ONE, MTH_M_xAdd(xA, xA));
             *p_xT1 = MTH_M_xMul(MTH_M_xAdd(xDeltaSqrt, xB), xDiv);
             *p_xT2 = MTH_M_xMul(MTH_M_xSub(xB, xDeltaSqrt), xDiv);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             return INT_C_xTwoSolutions;
         }
         else if (MTH_M_bLessZero(xDelta))
