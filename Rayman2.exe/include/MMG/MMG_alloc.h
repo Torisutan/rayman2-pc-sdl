@@ -42,14 +42,6 @@ void  __cdecl Mmg_fn_v_InitMmg(unsigned char ucModuleId,
                                unsigned char ucMaxBlocksNb,
                                unsigned long ulMaxNbDynamicMalloc);
 
-void  __cdecl Mmg_fn_vInitSpecificBlock(unsigned char  ucBlockId,
-                                        unsigned char  ucModuleId,
-                                        void          *p_stMyBlocksInfo,
-                                        unsigned long  ulSize,
-                                        unsigned long  ulMaxNbStaticMalloc,
-                                        unsigned char  ucAlignment,
-                                        unsigned char  ucMode);
-
 void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned char);
 void *__cdecl fn_p_vStaRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned char ucChannel);
 void *__cdecl fn_p_vGenRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned char ucChannel);

@@ -33,8 +33,7 @@ static tdstActiveSequence stActiveSequence[NB_MAX_SEQUENCE];   /* 0x004B9620 */
 
 #include "SND/sndmem.h"
 
-struct SoundParam_;
-long SND_fn_lPlaySnd(tduRefRes res, struct SoundParam_ *par, long prio, SND_td_pfn_vSoundCallback fn_callback, long par_callback, SndBool *valid);
+#include "SND/sndplay.h"
 
 long get_SoundParam_member_size(SoundParam *par)
 {
@@ -192,8 +191,6 @@ static unsigned long __stdcall SND_pc_fn_ulSeqCallbackThread(SND_pc_tdstSeqCallb
     return 0;
 }
 
-int  SND_CALL SND_fn_bSetParamSnd(long voie, struct SoundParam_ *par);
-int  __cdecl   SND_fn_bTestIsPlayingSnd(long voie);
 void SND_CALL SND_fn_vNextElement(long voice);
 
 void test_next_element(long voice,SoundParam* par,SndBool bSetParam)
@@ -395,8 +392,6 @@ void SND_CALL SND_fn_vNextElement(long voice)
         stActiveSequence[voice].bManagingSequence=FALSE;
 }
 
-void SND_CALL SND_fn_vStopSnd(long voie);
-
 /* 0x0045B0B0 */
 void SND_CALL SND_fn_vStopSeq(long voice)
 {
@@ -431,9 +426,6 @@ void SND_CALL SND_fn_vStopSeq(long voice)
                 stActiveSequence[voice].lCurrentTrackVoice = C_PLAY_FAILED;
         }
 }
-
-void SND_CALL SND_fn_vPauseSnd(long voie);
-void SND_CALL SND_fn_vResumeSnd(long voie);
 
 /* 0x0045B180 */
 void SND_CALL SND_fn_vPauseSeq(long voice)

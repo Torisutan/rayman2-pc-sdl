@@ -16,7 +16,6 @@ extern void  __cdecl SECT_fn_vSendFogToViewport(unsigned long ulVptUnused, char 
 extern void  __cdecl GLI_vSetTextureDontAcceptFog(void);
 extern void  __cdecl GLI_xClearViewingList(void);
 extern void  __cdecl GLI_xSendListToViewport(unsigned long arg);
-extern void  __cdecl GLI_vClearListOfLightInViewport(void *p_stVpt);
 extern void  __cdecl GLI_vCopyCamera(unsigned long *p_dst, unsigned long *p_src);
 extern void  __cdecl FUN_00423990(unsigned long arg1_unused, void *p_vec3, float xScalar);
 extern void  __cdecl FUN_004239c0(void);
@@ -35,9 +34,8 @@ extern void  __cdecl POS_fn_vGetRotationMatrix(POS_tdstCompletePosition *_hMatri
 extern void  __cdecl POS_fn_vSetRotationMatrix(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stI, MTH3D_tdstVector *_p_stJ, MTH3D_tdstVector *_p_stK);
 extern void  __cdecl AGO_vProcessAllParts(void *p_stVpt);
 extern void  __cdecl HIE_fn_vSendSuperObjectToViewport(void *_hVpt, void *_hSprObj, long _lDrawMask);
-extern int   __cdecl HIE_fn_bInitCameraMatrixStack(void *_hVpt);
-extern void  __cdecl HIE_fn_vPopMatrix(void);
-extern void  __cdecl HIE_fn_vPopOnCameraMatrixStack(void);
+#include "SPO/HieMtStk.h"
+#include "SPO/HieExt.h"
 extern char  DAT_005115c9;
 
 #include "GLD/GLD_Pub.h"

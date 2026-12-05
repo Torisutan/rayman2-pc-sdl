@@ -42,24 +42,14 @@ static SndBool		g_bWorkingTheme=FALSE;
 
 static active_theme	g_stTheme;
 
-tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval);
-long SND_fn_lPlayTransitionSnd(tduRefRes FirstRes, tduRefRes NextRes, SND_td_pfn_vSoundCallback transition_callback, long param_callback, struct SoundParam_ *par);
-SndBool SND_fn_bSetNextTransitionSnd(long voice, tduRefRes new_res);
-SndBool SND_fn_bDoTransitionWithFadeSnd(long voice, tduRefRes new_res);
-SndBool SND_fn_bDoTransitionWithFadeSnd2(long voice, tduRefRes new_res, SndReal rDuration);
+#include "SND/sndplay.h"
 void raj_soundparam_theme(active_theme* theme, struct SoundParam_* par);
 extern long SND_pc_g_lSoundFixedValue;		/* 0x004B74A4 */
 extern unsigned long SND_pc_g_ul4A2438;		/* 0x004A2438 */
 
 void *SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
 
-SndBool SND_fn_bSetParamTransitionSnd(long voice, struct SoundParam_ *par);	/* 0x004582C0 */
-
-void __cdecl SND_fn_vStopTransitionSnd(long voice);	/* 0x00458410 */
 extern tduRefRes SND_RES_FANTOME;
-
-void __cdecl SND_fn_vPauseTransitionSnd(long voice);	/* 0x004584A0 */
-void __cdecl SND_fn_vResumeTransitionSnd(long voice);	/* 0x00458470 */
 
 /* 0x00459460 */
 SndBool	raj_next_part(active_theme *theme)

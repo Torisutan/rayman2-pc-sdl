@@ -55,8 +55,6 @@ static const char GAM_AS_szStackSizeErr[] =
 /* 0x00418AB0 */
 extern void __cdecl fn_v_InitSinTab(void);
 
-extern void __cdecl GEO_xSelectMemoryChannel(unsigned char);
-
 void fn_v_UnclearPreviousLoadedAnims( void )
 {
     unsigned short uwNumStack;

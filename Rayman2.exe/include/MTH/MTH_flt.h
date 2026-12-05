@@ -27,6 +27,8 @@
 
 #define MTH_C_PiBy6             (float)  5.235987755982989E-1
 #define MTH_C_PiBy8             (float)  3.926990816987241E-1
+
+#define MTH_C_PiBy16            (float)  1.9634954084936207E-1
 #define MTH_C_PiBy180           (float)  1.745329251994329E-2
 #define MTH_C_180ByPi           (float)  5.729577951308233E1
 #define MTH_C_e                 (float)  2.718281828459045

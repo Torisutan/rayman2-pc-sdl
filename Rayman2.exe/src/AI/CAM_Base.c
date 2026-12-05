@@ -196,7 +196,6 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 }
 
 extern struct tdstInternalStructurCineinfo_ gst_Ideal;
-void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct);
 
 /* 0x00473660 */
 ACP_tdxBool CAM_fn_bPersoOnFace(HIE_tdstSuperObject *_h_SuperObjPerso, MTH3D_tdstVector *_p_stNormal);

@@ -62,7 +62,7 @@ extern void __cdecl GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
 
 extern void   __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short);
 extern void __cdecl GAM_PC_fn_vCloseExternalCtrlFile(void);
-extern char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);
+#include "FIL/File.h"
 extern void __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);
 extern void __cdecl FUN_0044d420(void);
 extern char __cdecl FUN_00418960(void);
@@ -73,7 +73,7 @@ extern void __cdecl SNA_PC_fn_vSetLoadType(unsigned char);
 extern unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
 extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsigned long _ulIndex);
 extern void __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);
-extern void __cdecl AGO_vInit(void);
+#include "AGO/AGO_pub.h"
 extern void __cdecl GLI_PC_fn_vReadIniString(const char *, const char *, unsigned long, char *);
 extern void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
 

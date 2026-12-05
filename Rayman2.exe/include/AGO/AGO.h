@@ -2,8 +2,7 @@
 #define AGO_H
 
 #include "MTH/MTH3D.h"
-
-typedef struct GLD_tdstViewportAttributes_ GLD_tdstViewportAttributes;
+#include "AGO/AGO_pub.h"
 
 /* 0x004E0F20 */
 typedef struct AGO_Gauge_
@@ -76,9 +75,7 @@ typedef struct AGO_Triangles_
 #define AGO_MUSTDIE              0x01000000
 #define AGO_RAYMAN_PLOUF         0x10003300
 
-void        AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt);
 void        AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt);
-MTH_tdxReal AGO_fGetTimeInSeconds(void);
 AGO_Part   *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPosition,
                             MTH3D_tdstVector *pDirection, MTH_tdxReal TimeLimit,
                             MTH_tdxReal fScaleX, MTH_tdxReal fScaleY,
@@ -90,8 +87,6 @@ void        AGO_vProcessAllParts(GLD_tdstViewportAttributes *p_stVpt);
 void        AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul);
 void        AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt);
 void        AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt);
-void        AGO_vAddParticle(unsigned long PartType, MTH3D_tdstVector *pPos,
-                            MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
 void        AGO_vAddParticleContd(unsigned long PartType, MTH3D_tdstVector *pPos,
                             MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
 void        CreateType5AGO(MTH3D_tdstVector *pPos, MTH3D_tdstVector *pDir,

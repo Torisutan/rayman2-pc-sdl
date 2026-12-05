@@ -5,4 +5,15 @@
 
 #define __PLA_NB_MAX_SUPOBJ__		512L
 
+#include "cpa_expt.h"
+#include "acp_base.h"
+#include "SPO/HieHand.h"
+#include "GAM/GAMHandl.h"
+
+extern CPA_EXPORT ACP_tdxBool PLA_fn_bSetNewStateWithRandom(HIE_tdxHandleToSuperObject p_stSuperObject,tdxHandleToState  h_WantedState);
+
+extern CPA_EXPORT void PLA_fn_vSetCurrFrame(HIE_tdxHandleToSuperObject p_stSuperObject,short _wFrame);
+
+extern CPA_EXPORT void PLA_fn_vUpdateTransparencyForModules(HIE_tdxHandleToSuperObject p_stSuperObject) ;
+
 #endif

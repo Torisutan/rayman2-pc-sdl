@@ -232,8 +232,6 @@ void __cdecl fn_vLightDesinit(struct tdstEngineObject_ *p_stObject, int eObjectI
 }
 
 void __cdecl fn_vMSLightSetLight(void *h_MSLight, void *p_stLight);
-void *__cdecl fn_hMSLightGetLightNodeInSector(void *_hMSLight);
-void __cdecl fn_vMSLightSetLightNodeInSector(void *h, void *hLightNode);
 
 /* 0x00415F50 */
 void __cdecl fn_vLightCopyClone(struct tdstEngineObject_ *_p_stObjectDest, struct tdstEngineObject_ *_p_stObjectSrc)
@@ -252,14 +250,14 @@ void __cdecl fn_vLightCopyClone(struct tdstEngineObject_ *_p_stObjectDest, struc
     fn_vMSLightSetLightNodeInSector(_p_stObjectDest->h_MSLight, hLightInSector);
 }
 /* 0x00415FE0 */
-void *__cdecl fn_hMSLightGetLightNodeInSector(void *_hMSLight)
+SECT_tdxHandleOfElementLstDNMLights fn_hMSLightGetLightNodeInSector(MS_tdxHandleToMSLight _hMSLight)
 {
-    return M_MSL(_hMSLight)->hLightInSector;
+   return _hMSLight->hLightInSector;
 }
 /* 0x00415FF0 */
-void __cdecl fn_vMSLightSetLightNodeInSector(void *h, void *hLightNode)
+void fn_vMSLightSetLightNodeInSector(MS_tdxHandleToMSLight _hMSLight,SECT_tdxHandleOfElementLstDNMLights _hLightNode)
 {
-    M_MSL(h)->hLightInSector = hLightNode;
+   _hMSLight->hLightInSector = _hLightNode;
 }
 void __cdecl fn_vMSLightSetTypeOfLight(void *h, long lTypeOfLight)     { GLI_vSetLightType(fn_p_stMSLightGetLight(h), lTypeOfLight); }  /* 0x00416000 */
 unsigned char __cdecl fn_ucMSLightGetOnOff(void *h)                                                                                /* 0x00416020 */
@@ -324,10 +322,14 @@ void __cdecl fn_vMSLightSetLight(void *h_MSLight, void *p_stLight)
 }
 
 /* 0x00416210 */
-void __cdecl fn_vMSLightSetLocalLight(void *h, unsigned char bLocalLight)              { M_MSL(h)->bLocalLight = bLocalLight; }
+void fn_vMSLightSetLocalLight(MS_tdxHandleToMSLight h_MSLight,unsigned char bLocalLight) {
+ h_MSLight->bLocalLight=bLocalLight;
+}
 unsigned char __cdecl fn_bMSLightGetLocalLight(void *h)                { return M_MSL(h)->bLocalLight; }      /* 0x00416220 */
 /* 0x00416230 */
-void          __cdecl fn_vMSLightSetOnlyLocalLight(void *h, unsigned char bOnlyLocalLight) { M_MSL(h)->bOnlyLocalLight = bOnlyLocalLight; }
+void fn_vMSLightSetOnlyLocalLight(MS_tdxHandleToMSLight h_MSLight,unsigned char bOnlyLocalLight) {
+ h_MSLight->bOnlyLocalLight=bOnlyLocalLight;
+}
 unsigned char __cdecl fn_bMSLightGetOnlyLocalLight(void *h)            { return M_MSL(h)->bOnlyLocalLight; }   /* 0x00416240 */
 void __cdecl fn_vMSLightSetGiroPhare(void *h, unsigned char bOnOff, MTH_tdxReal xStep) /* 0x00416250 */
 {

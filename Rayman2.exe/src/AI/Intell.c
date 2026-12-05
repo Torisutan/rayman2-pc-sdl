@@ -111,7 +111,6 @@ unsigned char __cdecl fn_ucGetProcedureActionReturn(void);
 /* 0x00487CF0 */
 extern unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,
                                                 AI_tdstGetSetParam *p_stValue);
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 
 /* 0x004815F0 */
 extern unsigned char __cdecl fn_ucGetDsgVar(unsigned char, unsigned char, void *, void *);
@@ -125,8 +124,6 @@ unsigned char __cdecl fn_ucFindPlaceInActionTable(AI_tdstIntelligence *p_stIntel
 
 /* 0x00480980 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter2(AI_tdstNodeInterpret *p_stTree);
-
-AI_tdstNodeInterpret *__cdecl fn_p_stIntelligenceEvalTreeEngine( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 
 /* 0x00480220 */
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalMacro(
@@ -423,19 +420,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalEndOfTree(
 
 #define AI_M_TY(f)  { (AI_tdp_fn_p_stEvalTypePtr)(f) }
 
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalFunction( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalOperator( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalProcedure( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalBeginMacro( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalComportRef( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalTextRef( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalGameMaterialRef( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalParticleGenerator( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalLight( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalCaps( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalGraph( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalNULL( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-AI_tdstNodeInterpret *__cdecl fn_p_stEvalMetaAction( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 AI_tdstTypeTable a_stTypeTable[41] =
 {
       AI_M_TY(fn_p_stEvalKeyWord), AI_M_TY(fn_p_stEvalCondition), AI_M_TY(fn_p_stEvalOperator), AI_M_TY(fn_p_stEvalFunction),

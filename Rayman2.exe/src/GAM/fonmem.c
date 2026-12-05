@@ -4,6 +4,7 @@
 #include "MMG/MMG_globals.h"
 #include "MMG/CpaMmg.h"
 #include "FON/fonmem.h"
+#include "FON/FonPub.h"
 
 extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
 

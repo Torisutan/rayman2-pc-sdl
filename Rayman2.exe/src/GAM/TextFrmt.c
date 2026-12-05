@@ -11,40 +11,30 @@
 #include "SPO/HieDef.h"
 #include "MTH/MTH_xNeg.h"
 
-#define TFMT_C_MAX_TEXTAFFICHE          30
-#define TFMT_C_sizeofInfoTextAffiche    0x14
+HIE_tdxHandleToSuperObject   gp_SuperObjPersoGenerated[MAX_TEXTAFFICHE];
+BOOL g_bFreeTextAfficheBlocs[MAX_TEXTAFFICHE];
+tdstInfoTextAffiche g_stInfoTextAffiche[MAX_TEXTAFFICHE];
 
-HIE_tdstSuperObject *TFMT_gp_SuperObjPersoGenerated_storage[TFMT_C_MAX_TEXTAFFICHE];
-unsigned long        TFMT_g_bFreeTextAfficheBlocs_storage[TFMT_C_MAX_TEXTAFFICHE];
-tdstInfoTextAffiche  TFMT_g_stInfoTextAffiche_storage[TFMT_C_MAX_TEXTAFFICHE];
-#define TFMT_gp_SuperObjPersoGenerated  (TFMT_gp_SuperObjPersoGenerated_storage)
-#define TFMT_g_bFreeTextAfficheBlocs    (TFMT_g_bFreeTextAfficheBlocs_storage)
-#define TFMT_g_stInfoTextAffiche        (TFMT_g_stInfoTextAffiche_storage)
+static RND_tdxHandleToRandomIndex gs_hRandomHandleForTFMT = (RND_tdxHandleToRandomIndex) -1;
 
-static unsigned long TFMT_gs_hRandomHandleForTFMT_storage = 0xFFFFFFFFu;
-static long  TFMT_g_lOffsetObjectTable_storage = 0;
-static float TFMT_g_xDefaultCharWidth_storage  = 0.0f;
-static float TFMT_g_xDefaultLineHeight_storage = 2.0f;
-static float TFMT_g_xDefaultCharZoom_storage   = 0.0f;
+int OffsetObjectTable = 0;
+
+typedef struct tdstDefaultValuesForCharacter_
+{
+  MTH_tdxReal m_xCharWidth;
+  MTH_tdxReal m_xLineHeight;
+  MTH_tdxReal m_xCharZoom;
+}tdstDefaultValuesForCharacter;
+tdstDefaultValuesForCharacter g_stDefaultValuesForCharacter =  {MTH_C_ZERO, MTH_C_2, MTH_C_ZERO};
 static const unsigned long TFMT_C_xMmToUnit_bits = 0x3A83126Fu;
 static const unsigned long TFMT_C_xEpsilon_bits  = 0x38D1B717u;
-#define TFMT_gs_hRandomHandleForTFMT  (TFMT_gs_hRandomHandleForTFMT_storage)
-#define TFMT_g_lOffsetObjectTable     (TFMT_g_lOffsetObjectTable_storage)
-#define TFMT_g_xDefaultCharWidth      (TFMT_g_xDefaultCharWidth_storage)
-#define TFMT_g_xDefaultLineHeight     (TFMT_g_xDefaultLineHeight_storage)
-#define TFMT_g_xDefaultCharZoom       (TFMT_g_xDefaultCharZoom_storage)
 #define TFMT_C_xMmToUnit              (*(const float *)&TFMT_C_xMmToUnit_bits)
 #define TFMT_C_xZero                  (0.0f)
 #define TFMT_C_xOne                   (1.0f)
 #define TFMT_C_xHalf                  (0.5f)
 #define TFMT_C_xEpsilon               (*(const float *)&TFMT_C_xEpsilon_bits)
-
-float TFMT_a_xLetterWidth_storage[256];
-#define TFMT_a_xLetterWidth           (TFMT_a_xLetterWidth_storage)
-
-#define TFMT_RT_lReserveRandomHandle    RND_fn_hReserveANewHandleIndex
-/* 0x00449BE0 */
-extern void RDN_fn_vSetRandomSeed(unsigned long _lIndexNumber, long _lNewSeed);
+/* 0x004FF940 */
+MTH_tdxReal TFMT_ga_fLetterSpacing[TFMT_MAX_WIDTHTABLEELMENT] ;
 
 #define TFMT_RT_uwGetObjTableCount(h) ((short)fn_uwGetObjectTableNumberOfelements((void *)(h)))
 
@@ -105,7 +95,7 @@ void TFMT_vChangeLetter
 	else
 	{
 		unsigned char ucTemp = fn_ucToTableElement ( ucLetter ) ;
-		wSourceObject = (short) ( ucTemp + TFMT_g_lOffsetObjectTable ) ;
+		wSourceObject = (short) ( ucTemp + OffsetObjectTable ) ;
 	}
 
 	if ( ( wSourceObject < 0 ) || ( wSourceObject >= wNbObjectsInSourceTable ) )
@@ -126,11 +116,11 @@ void TFMT_vChangeLetter
 unsigned char __cdecl TFMT_ucSetNumber4CurrentTextAffiche(void)
 {
     register unsigned char i;
-    for (i = 0; i < TFMT_C_MAX_TEXTAFFICHE; i++)
+    for (i = 0; i < MAX_TEXTAFFICHE; i++)
     {
-        if (TFMT_g_bFreeTextAfficheBlocs[i])
+        if (g_bFreeTextAfficheBlocs[i])
         {
-            TFMT_g_bFreeTextAfficheBlocs[i] = FALSE;
+            g_bFreeTextAfficheBlocs[i] = FALSE;
             return i;
         }
     }
@@ -143,31 +133,29 @@ void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_Super
 {
     unsigned char i;
 
-    for (i = 0; i < TFMT_C_MAX_TEXTAFFICHE; i++)
+    for (i = 0; i < MAX_TEXTAFFICHE; i++)
     {
-        if (p_SuperObjPersoTreated == TFMT_gp_SuperObjPersoGenerated[i])
+        if (p_SuperObjPersoTreated == gp_SuperObjPersoGenerated[i])
         {
-            TFMT_g_bFreeTextAfficheBlocs[i] = 1  ;
-            TFMT_gp_SuperObjPersoGenerated[i] = NULL;
-            memset( &TFMT_g_stInfoTextAffiche[i], 0x00, sizeof(tdstInfoTextAffiche) );
-            TFMT_g_stInfoTextAffiche[i].bFirstInit = 1  ;
+            g_bFreeTextAfficheBlocs[i] = 1  ;
+            gp_SuperObjPersoGenerated[i] = NULL;
+            memset( &g_stInfoTextAffiche[i], 0x00, sizeof(tdstInfoTextAffiche) );
+            g_stInfoTextAffiche[i].bFirstInit = 1  ;
             break;
         }
     }
 }
-
-#define TFMT_C_MAX_WIDTHTABLEELEMENT  256
 
 /* 0x00409B00 */
 void __cdecl TFMT_vInitScapingTable(MTH_tdxReal _xValue)
 {
     long i;
 
-    for (i = 0; i < TFMT_C_MAX_WIDTHTABLEELEMENT; i++)
-        TFMT_a_xLetterWidth[i] = _xValue;
+    for (i = 0; i < TFMT_MAX_WIDTHTABLEELMENT; i++)
+        TFMT_ga_fLetterSpacing[i] = _xValue;
 }
 
-MTH_tdxReal TFMT_ga_fLetterScale[TFMT_C_MAX_WIDTHTABLEELEMENT] ;
+MTH_tdxReal TFMT_ga_fLetterScale[TFMT_MAX_WIDTHTABLEELMENT] ;
 
 /* 0x00409B20 */
 void TFMT_vUpdateSpacingTable ( char *szText ) {
@@ -175,14 +163,14 @@ void TFMT_vUpdateSpacingTable ( char *szText ) {
   int i ;
 
   szCur = strtok (szText, ":") ;
-  TFMT_a_xLetterWidth[0] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
+  TFMT_ga_fLetterSpacing[0] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
 
   i=1 ;
-  while ( szCur != NULL && i<TFMT_C_MAX_WIDTHTABLEELEMENT ) {
+  while ( szCur != NULL && i<TFMT_MAX_WIDTHTABLEELMENT ) {
     szCur = strtok (NULL, ":") ;
     if ( szCur != NULL ) {
 
-      TFMT_a_xLetterWidth[i] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
+      TFMT_ga_fLetterSpacing[i] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
       i++;
 
       *(szCur-1) = ':' ;
@@ -199,7 +187,7 @@ void TFMT_vUpdateScaleTable ( char *szText ) {
   szCur = strtok (szText, ":") ;
   TFMT_ga_fLetterScale[0] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
   i=1 ;
-  while ( szCur != NULL && i<TFMT_C_MAX_WIDTHTABLEELEMENT ) {
+  while ( szCur != NULL && i<TFMT_MAX_WIDTHTABLEELMENT ) {
     szCur = strtok (NULL, ":") ;
     if ( szCur != NULL ) {
       TFMT_ga_fLetterScale[i] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
@@ -214,11 +202,16 @@ void TFMT_vUpdateScaleTable ( char *szText ) {
 void __cdecl TFMT_vSetDefaultValuesCharacter(
     MTH_tdxReal _xCharWidth, MTH_tdxReal _xLineHeight, MTH_tdxReal _xCharZoom)
 {
-    TFMT_g_xDefaultCharWidth = TFMT_C_xZero;
-    if (_xLineHeight >= TFMT_C_xZero)
-        TFMT_g_xDefaultLineHeight = _xLineHeight;
-    if (_xCharZoom >= TFMT_C_xZero)
-        TFMT_g_xDefaultCharZoom = _xCharZoom;
+	g_stDefaultValuesForCharacter.m_xCharWidth  = MTH_C_ZERO ;
+	if ( MTH_M_bGreaterEqual(_xLineHeight, MTH_C_ZERO) )
+	{
+		g_stDefaultValuesForCharacter.m_xLineHeight = _xLineHeight;
+
+	}
+	if ( MTH_M_bGreaterEqual(_xCharZoom, MTH_C_ZERO) )
+	{
+		g_stDefaultValuesForCharacter.m_xCharZoom   = _xCharZoom;
+	}
     TFMT_vInitScapingTable(_xCharWidth);
 }
 
@@ -227,16 +220,17 @@ void __cdecl TFMT_vInitFormatterStatus(tdstTfmtStatus *_p_stStatus,
                                        HIE_tdstSuperObject *_hSuperObjPerso,
                                        MTH_tdxReal _xScreenWidth)
 {
-    TFMT_g_lOffsetObjectTable = 0;
-    if (TFMT_gs_hRandomHandleForTFMT == 0xFFFFFFFF)
-        TFMT_gs_hRandomHandleForTFMT = (unsigned long)TFMT_RT_lReserveRandomHandle();
+    OffsetObjectTable = 0;
+
+	if ( gs_hRandomHandleForTFMT == -1 )
+		gs_hRandomHandleForTFMT = RND_fn_hReserveANewHandleIndex();
 
     _p_stStatus->xScreenWidth = _xScreenWidth;
     _p_stStatus->xBaseCharX = _p_stStatus->xBaseCharZ = TFMT_C_xZero;
     _p_stStatus->xBaseToAddX = TFMT_C_xZero;
-    _p_stStatus->xCharWidth = TFMT_g_xDefaultCharWidth;
-    _p_stStatus->xLineHeight = TFMT_g_xDefaultLineHeight;
-    _p_stStatus->xCharZoom = TFMT_g_xDefaultCharZoom;
+	_p_stStatus->xCharWidth = g_stDefaultValuesForCharacter.m_xCharWidth;
+	_p_stStatus->xLineHeight = g_stDefaultValuesForCharacter.m_xLineHeight;
+	_p_stStatus->xCharZoom = g_stDefaultValuesForCharacter.m_xCharZoom;
     _p_stStatus->xCurCharZoom = TFMT_C_xZero;
     _p_stStatus->cJustificationMode = 'l';
     _p_stStatus->hSourceObjectTable = fn_hGetObjectsTableOfFamilyByIndex(
@@ -298,7 +292,7 @@ char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
             case 'o':
             case 'O':
                 _pszCurrentChar ++;
-                TFMT_g_lOffsetObjectTable = atoi(_pszCurrentChar);
+                OffsetObjectTable = atoi(_pszCurrentChar);
                 break;
 
             case 'J':
@@ -312,7 +306,7 @@ char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
                     long lValue = atoi(++ _pszCurrentChar);
                     _p_stStatus->xRandomPosRadius = MTH_M_xDiv(MTH_M_xLongToReal(lValue), MTH_M_xLongToReal(1000));
                     /* 0x00449BE0 */
-                    RDN_fn_vSetRandomSeed(TFMT_gs_hRandomHandleForTFMT, (long)lValue);
+                    RDN_fn_vSetRandomSeed(gs_hRandomHandleForTFMT, (long)lValue);
                 }
                 break;
 
@@ -467,7 +461,7 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
                 else
                 {
                     unsigned char ucTemp = fn_ucToTableElement ( ucChar ) ;
-                    wSourceObject = (short) ( ucTemp + TFMT_g_lOffsetObjectTable ) ;
+                    wSourceObject = (short) ( ucTemp + OffsetObjectTable ) ;
                 }
 
                 wNbObjectsInSourceTable = TFMT_RT_uwGetObjTableCount(_p_stStatus->hSourceObjectTable);
@@ -491,9 +485,9 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
 
                         MTH3D_M_vSetVectorElements(
                             &stV1,
-                            MTH_M_xAdd(xJustificationShift, MTH_M_xAdd(_p_stStatus->xBaseCharX, RND_fn_xGetRealRandomValue(TFMT_gs_hRandomHandleForTFMT, MTH_M_xNeg(_p_stStatus->xRandomPosRadius), _p_stStatus->xRandomPosRadius))),
+                            MTH_M_xAdd(xJustificationShift, MTH_M_xAdd(_p_stStatus->xBaseCharX, RND_fn_xGetRealRandomValue(gs_hRandomHandleForTFMT, MTH_M_xNeg(_p_stStatus->xRandomPosRadius), _p_stStatus->xRandomPosRadius))),
                             MTH_C_ZERO,
-                            MTH_M_xAdd(_p_stStatus->xBaseCharZ, RND_fn_xGetRealRandomValue(TFMT_gs_hRandomHandleForTFMT, MTH_M_xNeg(_p_stStatus->xRandomPosRadius), _p_stStatus->xRandomPosRadius))
+                            MTH_M_xAdd(_p_stStatus->xBaseCharZ, RND_fn_xGetRealRandomValue(gs_hRandomHandleForTFMT, MTH_M_xNeg(_p_stStatus->xRandomPosRadius), _p_stStatus->xRandomPosRadius))
                         );
                         POS_fn_vSetTranslationVector(hChannelLocalMatrix, &stV1);
 
@@ -591,7 +585,7 @@ long TFMT_lProcessFormater(tdstTfmtStatus *p_stStatus, char *szString,
 
     case 'o':
     case 'O':
-        TFMT_g_lOffsetObjectTable = atoi(szString);
+        OffsetObjectTable = atoi(szString);
         break;
     }
     while (*szString != ':')
@@ -605,7 +599,7 @@ long TFMT_lProcessFormater(tdstTfmtStatus *p_stStatus, char *szString,
 static __inline MTH_tdxReal GetLetterSpacing(unsigned char ucChar)
 {
 
-    return TFMT_a_xLetterWidth[ucChar];
+    return TFMT_ga_fLetterSpacing[ucChar];
 }
 
 /* 0x00408F20 */
@@ -946,9 +940,9 @@ void __cdecl GAM_PC_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChannel
         hChannelLocalMatrix = HIE_fn_hGetSuperObjectMatrix(p_stSO_Child);
 
         xHalfCharWidth = xCurCharWidth * 0.5f;
-        axVec1[0] = (xHalfCharWidth + RND_fn_xGetRealRandomValue(TFMT_gs_hRandomHandleForTFMT, MTH_M_xNeg(xRandomPosRadius), xRandomPosRadius)) + xBaseCharX;
+        axVec1[0] = (xHalfCharWidth + RND_fn_xGetRealRandomValue(gs_hRandomHandleForTFMT, MTH_M_xNeg(xRandomPosRadius), xRandomPosRadius)) + xBaseCharX;
         axVec1[1] = MTH_C_ZERO;
-        axVec1[2] = RND_fn_xGetRealRandomValue(TFMT_gs_hRandomHandleForTFMT, MTH_M_xNeg(xRandomPosRadius), xRandomPosRadius) + xBaseCharZ;
+        axVec1[2] = RND_fn_xGetRealRandomValue(gs_hRandomHandleForTFMT, MTH_M_xNeg(xRandomPosRadius), xRandomPosRadius) + xBaseCharZ;
         POS_fn_vSetTranslationVector(hChannelLocalMatrix, (MTH3D_tdstVector *)axVec1);
 
         if (MTH_M_xAbs(xCurCharZoom - MTH_C_ONE) > 0.0001f)
@@ -1037,7 +1031,7 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
             else
             {
                 unsigned char ucTemp = fn_ucToTableElement(ucChar);
-                wSourceObject = (short)(ucTemp + TFMT_g_lOffsetObjectTable);
+                wSourceObject = (short)(ucTemp + OffsetObjectTable);
             }
 
             if (wSourceObject < 0 || wSourceObject >= wNbObjectsInSourceTable)
@@ -1074,12 +1068,12 @@ void __cdecl TFMT_vInitTextAfficheStructure(void)
     register int iCpt = 0;
     register int iSizeOfStructure = sizeof(tdstInfoTextAffiche);
 
-    for (; iCpt < TFMT_C_MAX_TEXTAFFICHE; iCpt++)
+    for (; iCpt < MAX_TEXTAFFICHE; iCpt++)
     {
-        memset( &TFMT_g_stInfoTextAffiche[iCpt], 0x00, iSizeOfStructure );
-        TFMT_g_stInfoTextAffiche[iCpt].bFirstInit = 1;
-        TFMT_g_bFreeTextAfficheBlocs[iCpt] = 1;
-        TFMT_gp_SuperObjPersoGenerated[iCpt] = NULL;
+        memset( &g_stInfoTextAffiche[iCpt], 0x00, iSizeOfStructure );
+        g_stInfoTextAffiche[iCpt].bFirstInit = 1;
+        g_bFreeTextAfficheBlocs[iCpt] = 1;
+        gp_SuperObjPersoGenerated[iCpt] = NULL;
     }
 }
 
@@ -1087,9 +1081,9 @@ void __cdecl TFMT_vInitTextAfficheStructure(void)
 unsigned char TFMT_ucNumberOfCurrentTextAffiche( HIE_tdstSuperObject *p_SuperObjPersoTreated )
 {
     register unsigned char i;
-    for (i = 0; i < TFMT_C_MAX_TEXTAFFICHE; i++)
+    for (i = 0; i < MAX_TEXTAFFICHE; i++)
     {
-        if (p_SuperObjPersoTreated == TFMT_gp_SuperObjPersoGenerated[i])
+        if (p_SuperObjPersoTreated == gp_SuperObjPersoGenerated[i])
         {
             return i;
         }

@@ -13,9 +13,6 @@
 EXTERN float AGO_g_xLogoTransparency;
 EXTERN unsigned long AGO_g_ulNumberOfAgos;
 EXTERN unsigned long AGO_g_NumberOfZeldaAgos;
-EXTERN float AGO_g_ffFrameTime;   /* 0x004B9AFC */
-EXTERN float AGO_g_ffLastFrameTime;
-EXTERN float AGO_g_fTimeDifference;   /* 0x004B9B04 */
 EXTERN int AGO_g_LastFrozen;   /* 0x004B9B14 */
 EXTERN char AGO_g_bUsingMapMondeAGOs;
 EXTERN char AGO_g_bForceWhiteFog;   /* 0x004B9AF4 */
@@ -27,9 +24,6 @@ EXTERN MTH3D_tdstVector AGO_gExtraParameter2;   /* 0x004E0EF0 */
 
 EXTERN float AGO_gExtraFloatParameter;   /* 0x004E57E8 */
 
-/* 0x4E1068 */
-EXTERN float AGO_g_CurrentAnimTime;
-#define AGO_g_AGO_AnimTimeScale AGO_g_CurrentAnimTime
 EXTERN void *AGO_gExtraMaterial;   /* 0x004B9ADC */
 EXTERN char AGO_g_SplashFlag;
 EXTERN float AGO_g_Timer7;

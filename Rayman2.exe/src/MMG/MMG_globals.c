@@ -2,7 +2,7 @@
 #include "MMG/MMG_globals.h"
 
 /* 0x0050acc0 */
-struct tdstBlockInfoPriv *g_a_p_stMmgModuleBlocksInfo[255];
+struct tdstBlockInfoPriv_ *g_a_p_stMmgModuleBlocksInfo[255];
 
 /* 0x0050b0e0 */
 unsigned char g_a_ucBlocksNbInModule[255];

@@ -26,26 +26,14 @@ void __cdecl fn_vInitAllEvents(HIE_tdstSuperObject *, unsigned short);
 unsigned char __cdecl GAM_fn_ucGetTypeOfEvent(tdstEvent *);
 #define PLA_pfn_vUpdateActivationRaw fn_vUpdateCurrentActivationForCharacter
 #define PLA_pfn_vInitAllEventsRaw    fn_vInitAllEvents
-
-void __cdecl PLA_fn_vInitAllChildInHeapNewAnim(HIE_tdstSuperObject *, tdstAnim3d *, unsigned short);
-void __cdecl PLA_fn_vDoFrame(tdstAnim3d *, unsigned short, HIE_tdstSuperObject *);
 void __cdecl fn_vPlayEventsSinceLastOneNoLoop(HIE_tdstSuperObject *);
 #include "GAM/ia_dnm.h"
-/* 0x0040EDF0 */
-void __cdecl PLA_fn_vComputeNextFrame(HIE_tdstSuperObject *);
-
-/* 0x0041A400 */
-void __cdecl fn_vUpdateFrame(HIE_tdstSuperObject *, tdstFrame3d *, tdstAnim3d *, unsigned short);
 
 /* 0x004192E0 */
 tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber);
 unsigned char __cdecl GAM_fn_ucGetFirstCallOfEvent(tdstEvent *_p_stEvent);
 /* 0x004194D0 */
 void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *, unsigned long);
-
-/* 0x0040F140 */
-HIE_tdstSuperObject *__cdecl PLA_fn_hFindNextFreeSupObj(void);
-void __cdecl PLA_fn_vReleaseSuperObjectInHeap(HIE_tdstSuperObject *);
 
 /* 0x0040DFB0 */
 tdstMorphData *__cdecl GAM_fn_p_stGetMorphData(tdstAnim3d *_p_stAnim, unsigned long _ulChannelNumber, unsigned short _uwFrameNumber);
@@ -54,8 +42,6 @@ void *__cdecl fn_hGetMorphedObjectInChannel(void *, unsigned short);
 
 /* 0x00419580 */
 void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *, ACP_tdxBool);
-void __cdecl fn_vUpdateFrameMatrix(HIE_tdstSuperObject *, tdstFrame3d *, tdstAnim3d *, unsigned short,
-                                   unsigned char, CHN_tdxHandleToChannelArray);
 /* 0x00419BD0 */
 void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *, tdstKeyFrame *, tdstA3dChannel *, void *, unsigned short, float);
 
@@ -90,8 +76,7 @@ unsigned short *p_uwLastA3dGENERAL;
 /* 0x0040DF10 */
 extern unsigned long GAM_g_ulSkipStackAlloc;
 
-/* 0x00449C10 */
-extern long __cdecl RND_fn_lGetLongRandomValue(long _lIndexNumber, long _lMin, long _lMax);
+#include "RND/RND_Main.h"
 
 #pragma optimize("y", off)
 #pragma optimize("", on)
@@ -1200,7 +1185,6 @@ void __cdecl PLA_fn_vInitAllChildInHeapNewAnim(HIE_tdstSuperObject *p_stSuperObj
 }
 
 void __cdecl fn_vFreeCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray);
-void __cdecl fn_vFreeArrayOfElts3d(MS_tdxHandleTo3dData h_3dData);
 
 /* 0x0040F840 */
 void __cdecl PLA_fn_vDesInitAllChildOfCharacter(HIE_tdstSuperObject *p_stSuperObject,
@@ -1273,8 +1257,6 @@ void __cdecl PLA_fn_vDesInitAllChildOfCharacter(HIE_tdstSuperObject *p_stSuperOb
     fn_v3dDataSetFlagModifState(h_Current3dData, TRUE);
     fn_v3dDataSetSkipCurrentFrame(h_Current3dData, FALSE);
 }
-
-void __cdecl PLA_fn_vRefreshGlobalMatrixOfAnimsHierarchy(HIE_tdstSuperObject *_hSprObj);
 
 /* 0x0040FA30 */
 void __cdecl PLA_fn_vRefreshGlobalMatrixUnderCharacter(HIE_tdstSuperObject *_hSprObj)
@@ -1684,5 +1666,3 @@ tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, uns
 
 /* 0x0041A610 */
 typedef int PlayAnim_fn_vUpdateFrameMatrix_knob0, PlayAnim_fn_vUpdateFrameMatrix_knob1, PlayAnim_fn_vUpdateFrameMatrix_knob2, PlayAnim_fn_vUpdateFrameMatrix_knob3;
-
-void __cdecl fn_vUpdateFrameMatrix(HIE_tdstSuperObject *_p_stSuperObject, tdstFrame3d *_p_stFrame, tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame, unsigned char ucForceUpdate, tdstAChannel *d_stChannelArray);

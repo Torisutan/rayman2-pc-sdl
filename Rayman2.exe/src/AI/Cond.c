@@ -16,12 +16,6 @@
 #include "GAM/MSMag.h"
 #include "MEC/MECTools.h"
 
-struct IPT_tdstEntryElement_;
-unsigned char __cdecl IPT_fn_bIsValidated(struct IPT_tdstEntryElement_ *_hEntryElement);
-unsigned char __cdecl IPT_fn_bIsJustValidated(struct IPT_tdstEntryElement_ *_hEntryElement);
-unsigned char __cdecl IPT_fn_bIsInvalidated(struct IPT_tdstEntryElement_ *_hEntryElement);
-unsigned char __cdecl IPT_fn_bIsJustInvalidated(struct IPT_tdstEntryElement_ *_hEntryElement);
-
 #define eCond_Et              0
 #define eCond_Ou              1
 #define eCond_Not             2
@@ -42,9 +36,6 @@ unsigned char __cdecl IPT_fn_bIsJustInvalidated(struct IPT_tdstEntryElement_ *_h
 #define eCond_IsValidGMT       0x33
 #define eCond_IsValidAction    0x34
 #define eCond_IsValidText      0x35
-
-/* 0x00480950 */
-extern AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter(AI_tdstNodeInterpret *p_stTree);
 
 /* 0x00489830 */
 AI_tdstNodeInterpret *__cdecl fn_p_stComparisonCondition(
@@ -651,7 +642,6 @@ extern long __cdecl PLA_fn_bTestCurrentAction(HIE_tdstSuperObject *p_stSuperObje
 #define AI_M_pfn_PLA_fn_bTestIfEndOfAnim    PLA_fn_bTestIfEndOfAnim
 #define AI_M_pfn_PLA_fn_bTestCurrentAction  PLA_fn_bTestCurrentAction
 
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError(uwError) \
     fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
 #define AI_E_uwAIFatalNotValidCondition  0x2b
@@ -909,7 +899,7 @@ extern unsigned char __cdecl fn_bMSLightGetGiroPhare(void *h_MSLight);
 /* 0x00482A00 */
 void __cdecl fn_vGetCenterOfBoundingVolume(HIE_tdstSuperObject *hPerso, MTH3D_tdstVector *p_stVertex);
 
-extern HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter);
+#include "GAM/Actions/SectInfo.h"
 
 #include "SCT/SectExt.h"
 

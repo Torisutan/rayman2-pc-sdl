@@ -4,11 +4,10 @@
 void          __cdecl FUN_00421820(void);
 void          __cdecl GLI_PC_fn_vBeginScene(unsigned short hDevice); /* 0x420b00 */
 void          __cdecl GLI_PC_fn_vEndScene(unsigned short hDevice);   /* 0x420b10 */
-void          __cdecl FUN_00421860(unsigned int arg);
+void          __cdecl FUN_00421860(unsigned char ucChannel);
 int           __cdecl GLI_fn_cWindowedModeIsOptimized(void);   /* 0x422020 */
 void          __cdecl GLI_fn_vOptimizedWindowedMode(void);     /* 0x422030 */
 void          __cdecl GLI_fn_vNonOptimizedWindowedMode(void);  /* 0x422040 */
-void          __cdecl GLI_fn_vCloseBigFileTextures(void);
 void          __cdecl FUN_00428da0(int base, short *p, int idx, int arg4);
 void          __cdecl GLI_vSetLensFlareRef(void *p_vRef);      /* 0x00428DD0 */
 
@@ -38,7 +37,5 @@ struct GLD_tdstViewportAttributes_;
 struct GLI_tdstLight_;
 extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[C_lMaxLightInViewport];
 #define gs_CurrentNumberOfLightInViewport g_lActiveLightCount
-void __cdecl GLI_vAddLightToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt,
-                                     struct GLI_tdstLight_ *p_stLight);  /* 0x00426B80 */
-void __cdecl GLI_vResetTableOfActiveLightsForChar(char _cValue);          /* 0x00426A50 */
+
 void __cdecl GLI_vSetLightActivityForChar(int iNum, unsigned char ucState); /* 0x00426A70 */

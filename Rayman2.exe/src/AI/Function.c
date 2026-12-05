@@ -8,9 +8,7 @@
 #include "GAM/GAM_globals.h"
 #include "AI/StrIntel.h"
 
-/* 0x00449C10 */
-extern long __cdecl RND_fn_lGetLongRandomValue(long _lIndexNumber, long _lMin, long _lMax);
-#define AI_M_pfn_fn_lGetLongRandomValue  RND_fn_lGetLongRandomValue
+#include "RND/RND_Main.h"
 
 #define AI_M_pfn_fn_ucGetFunctionUltraOperator  fn_ucGetFunctionUltraOperator
 
@@ -25,8 +23,6 @@ static void AI_fn_vStorePersoPosition(HIE_tdstSuperObject *p_SuperObj, AI_tdstGe
 
 static const unsigned long AI_FUNC_xDegToRad_bits = 0x3C8EFA35u;
 
-/* 0x00449C70 */
-extern float __cdecl RND_fn_xGetRealRandomValue(long _lIndexNumber, float _xMin, float _xMax);
 /* 0x00482D20 */
 extern MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector);
 /* 0x00482E50 */
@@ -171,8 +167,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
 	return p_stTree;
 }
 #define AI_FUNC_xDegToRad   (*(const float *)&AI_FUNC_xDegToRad_bits)
-#define AI_FUNC_xRadToDeg   AI_K_xRadToDeg   /* 0x0049CCE4 */
-#define AI_M_pfn_fn_xGetRealRandomValue  RND_fn_xGetRealRandomValue
+#define AI_FUNC_xRadToDeg   AI_K_xRadToDeg   /* 0x0049CCE4 *//* 0x004809B0 */
 
 #define AI_FUNC_xReadReal(v)  ((v)->eType == 8 ? (v)->uParam.xValue : (float)(v)->uParam.lValue)
 
@@ -361,7 +356,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMathFunctionInt(
             p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
             lMax = (p_stValue->eType == 8) ? (long)p_stValue->uParam.xValue : p_stValue->uParam.lValue;
 
-            lFirstValue = AI_M_pfn_fn_lGetLongRandomValue(0, lFirstValue, lMax);
+            lFirstValue = RND_fn_lGetLongRandomValue(0, lFirstValue, lMax);
         }
         break;
     default:
@@ -424,7 +419,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
             p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
             xMax = M_ReturnParam_xValue(p_stValue);
 
-            xFirstReal = AI_M_pfn_fn_xGetRealRandomValue(0, xFirstReal, xMax);
+            xFirstReal = RND_fn_xGetRealRandomValue(0, xFirstReal, xMax);
         }
         break;
 

@@ -29,8 +29,6 @@ extern char              GAM_g_szSlotNameWork_storage[4];
 #define GAM_g_szDefaultSlotName  (GAM_g_szDefaultSlotName_storage)
 #define GAM_g_szSlotNameWork     (GAM_g_szSlotNameWork_storage)
 
-extern char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);
-
 extern unsigned char __cdecl GAM_PC_fn_ucSortSaveSlotsByDate(void);   /* 0x410A80 */
 
 #define GAM_RT_pvAllocZeroed(n) GLI_PC_fn_p_vAlloc(n)
@@ -49,10 +47,7 @@ extern char  AI_PAD_cAnalogMinY_storage;      /* 0x4A40AC */
 extern char  AI_PAD_cAnalogMaxY_storage;      /* 0x4A40B0 */
 extern char  AI_PAD_cAnalogValueX_storage;    /* 0x4B9B5C */
 extern char  AI_PAD_cAnalogValueY_storage;    /* 0x4B9B60 */
-extern char *__cdecl FIL_PC_fn_szGetDirectoryOfOptions(void);
-extern char *__cdecl FIL_PC_fn_szGetTempPath(void);
 
-extern void fn_vValidateAllOption(void);
 extern unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile);
 extern void *_alloca(unsigned int);                        /* 0x0045FE80 */
 
@@ -67,13 +62,6 @@ unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uSlot);
 
 unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName);
 
-unsigned char __cdecl GAM_PC_fn_bBuildSaveSlotPath(char *pszOut, long lSlotId);
-long __cdecl fn_lGetNbAvailableSlots(void);
-
-int __cdecl GAM_PC_fn_bDeleteDirectoryTree(char *pszDir);
-void __cdecl fn_vChangeDetailsValue(unsigned long ulValue);
-void __cdecl fn_vChangeMusicVolumeValue(unsigned long ulValue);
-void __cdecl fn_vChangeFxVolumeValue(unsigned long ulValue);
 extern void __cdecl SND_fn_vSetVolumeLineSound(void *pLine, long lNewVolume);
 
 static const char GAM_ENG_szGeneralSaveFmt[] = "%s\\%s\\General.sav";

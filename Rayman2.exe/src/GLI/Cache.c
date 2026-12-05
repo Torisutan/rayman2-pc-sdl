@@ -1,4 +1,5 @@
 #include "GLI/Cache.h"
+#include "GLI/Texture.h"
 #include "GLI/GLI_globals.h"
 #include "FIL/File.h"
 #include "GAM/GAM_globals.h"
@@ -45,12 +46,12 @@ void __cdecl GLI_fn_vOpenBigFileTextures(char *p_szArchivePath)
 }
 
 /* 0x0042c670 */
-void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned long ulKey)
+void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned char ucChannel)
 {
     int i;
 
     for (i = 0; i < 0x400; i++) {
-        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] == (ulKey & 0xffu)) {
+        if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] == ucChannel) {
             GLI_gs_aDEFTableOfTextureMemoryChannels[i] = 0xc0de0005;
             ((unsigned long *)GLI_gs_aDEFTableOfTextureAlreadyRead)[i] = 0;
         }

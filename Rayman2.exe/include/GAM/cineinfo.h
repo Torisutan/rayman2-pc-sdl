@@ -204,6 +204,11 @@ void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *hCineinfo);     
 void __cdecl CAM_fn_vSetCineinfoWorkFromCurrent(struct tdstCineinfo_ *hCineinfo); /* 0x004140A0 */
 void __cdecl CAM_fn_vSetCineinfoCurrentFromVisibility(struct tdstCineinfo_ *hCineinfo); /* 0x00414100 */
 void __cdecl CAM_fn_vSetCineinfoWorkFromVisibility(struct tdstCineinfo_ *hCineinfo);    /* 0x00414120 */
+
+#if !defined(CPA_EXPORT)
+#define CPA_EXPORT
+#endif
+extern CPA_EXPORT void							CAM_fn_vSetCineinfoVisibilityFromCurrent(MS_tdxHandleToCineinfo _hCineinfo);
 void __cdecl CAM_fn_vRemindSpeed(struct tdstCineinfo_ *hCineinfo, MTH_tdstMove *p_Speed); /* 0x00414370 */
 void __cdecl CAM_fn_vRemindPos  (struct tdstCineinfo_ *hCineinfo, MTH_tdstMove *p_Pos);   /* 0x004143B0 */
 void __cdecl CAM_fn_vRemindTime (struct tdstCineinfo_ *hCineinfo, MTH_tdxReal _dt);       /* 0x004143F0 */

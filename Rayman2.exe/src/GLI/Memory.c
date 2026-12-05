@@ -1,6 +1,7 @@
 #include "GLI/Memory.h"
 #include "MMG/MMG_alloc.h"
 #include "MMG/MMG_globals.h"
+#include "MMG/CpaMmg.h"
 
 #include <string.h>
 

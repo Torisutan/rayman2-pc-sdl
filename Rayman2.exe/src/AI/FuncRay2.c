@@ -157,28 +157,6 @@ extern ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharact
     (r)[0] = _cx; (r)[1] = _cy; (r)[2] = _cz;        \
 } while (0)
 
-extern unsigned char TFMT_g_stInfoTextAffiche_storage[];   /* 0x004FFDC0 */
-
-typedef struct AI_TA_tdstInfoTextAffiche_
-{
-    long            bFirstInit;
-    unsigned long   ulCurrentDelay;
-    unsigned long   ulTimer;
-    long            lEvent;
-    short           wCurrentLetterInString;
-    short           wPad;
-} AI_TA_tdstInfoTextAffiche;
-#define AI_TA_BASE (TFMT_g_stInfoTextAffiche_storage)
-#define AI_TA_g_stInfoTextAffiche ((AI_TA_tdstInfoTextAffiche *)AI_TA_BASE)
-#define AI_TA_ucFirstInit(n)    (AI_TA_g_stInfoTextAffiche[n].bFirstInit)
-#define AI_TA_ulCurrentDelay(n) (AI_TA_g_stInfoTextAffiche[n].ulCurrentDelay)
-#define AI_TA_ulTimer(n)        (AI_TA_g_stInfoTextAffiche[n].ulTimer)
-#define AI_TA_lEvent(n)         (AI_TA_g_stInfoTextAffiche[n].lEvent)
-#define AI_TA_wPosInString(n)   (AI_TA_g_stInfoTextAffiche[n].wCurrentLetterInString)
-
-extern HIE_tdstSuperObject *TFMT_gp_SuperObjPersoGenerated_storage[];   /* 0x004FF8C0 */
-#define AI_TA_hGenerated(n)     (TFMT_gp_SuperObjPersoGenerated_storage[(n)])
-
 #define AI_TA_ulCurrentTimerCount GAM_g_ulAccumulatedTime  /* 0x5003EC */
 
 extern char		TEXT_gc_ViewportFixed;
@@ -335,10 +313,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
 
         ucNumberOfCurrentTextAffiche = AI_M_pfn_TFMT_ucNumberOfCurrentTextAffiche( p_SuperObjPersoTreated );
 
-        wPositionInString = AI_TA_wPosInString(ucNumberOfCurrentTextAffiche);
+        wPositionInString = g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].wCurrentLetterInString;
 
-        bFirstTime = AI_TA_ucFirstInit(ucNumberOfCurrentTextAffiche);
-        lEvent = AI_TA_lEvent(ucNumberOfCurrentTextAffiche);
+        bFirstTime = g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].bFirstInit;
+        lEvent = g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulEvent;
 
         if ( wPositionInString >= (short)strlen(p_szString) )
         {
@@ -374,11 +352,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                     ucNumberOfCurrentTextAffiche = AI_M_pfn_TFMT_ucSetNumber4CurrentTextAffiche();
 
                     ulTimer = AI_TA_ulCurrentTimerCount;
-                    AI_TA_ulTimer(ucNumberOfCurrentTextAffiche) = ulTimer;
+                    g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulTimer = ulTimer;
 
-                    AI_TA_ulCurrentDelay(ucNumberOfCurrentTextAffiche) = ulDelay;
+                    g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay = ulDelay;
 
-                    AI_TA_hGenerated(ucNumberOfCurrentTextAffiche) = p_SuperObjPersoGenerated;
+                    gp_SuperObjPersoGenerated[ucNumberOfCurrentTextAffiche] = p_SuperObjPersoGenerated;
 
                     M_Full_GetSetParam_Perso(&stParam, p_SuperObjPersoGenerated);
                     ucPersoId = fn_ucSetDsgVar(ucPersoId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam);
@@ -399,7 +377,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                         if((int) ulDelay < 0)
                             ulDelay = (unsigned long)(-((int)ulDelay));
                         else
-                            AI_TA_ulCurrentDelay(ucNumberOfCurrentTextAffiche) = ulDelay;
+                            g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay = ulDelay;
                     }
 
                     AI_M_pfn_TEXT_vComputeLengthOgString(p_szString, &stStatus);
@@ -459,15 +437,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
     else
     {
 
-        ulTimer      = AI_TA_ulTimer(ucNumberOfCurrentTextAffiche);
+        ulTimer      = g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulTimer;
         ulDeltaTimer = AI_TA_ulCurrentTimerCount-ulTimer;
 
         p_SuperObjPersoGenerated = p_SuperObjPersoTreated;
-        bFirstTime               = AI_TA_ucFirstInit(ucNumberOfCurrentTextAffiche);
+        bFirstTime               = g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].bFirstInit;
 
         if ( ulDeltaTimer>=ulDelay)
         {
-            unsigned long ulTmpDelay = AI_TA_ulCurrentDelay(ucNumberOfCurrentTextAffiche);
+            unsigned long ulTmpDelay = g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay;
             ulDelay = ulTmpDelay;
 
             if (!ulDelay)
@@ -481,22 +459,22 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
             {
                 lEvent = AI_M_pfn_TFMT_wPositionModulesAccordingToText2(&stStatus, p_SuperObjPersoGenerated, p_szString, lStart, lEnd, &bFirstTime, &wPositionInString, &ulDelay);
             }
-            AI_TA_ulTimer(ucNumberOfCurrentTextAffiche) = AI_TA_ulCurrentTimerCount;
+            g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulTimer = AI_TA_ulCurrentTimerCount;
 
             if( ulDelay != ulTmpDelay )
             {
                 if((int) ulDelay < 0)
                     ulDelay = (unsigned long)(-((int)ulDelay));
                 else
-                    AI_TA_ulCurrentDelay(ucNumberOfCurrentTextAffiche) = ulDelay;
+                    g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay = ulDelay;
             }
-            AI_TA_ulTimer(ucNumberOfCurrentTextAffiche) = AI_TA_ulCurrentTimerCount;
+            g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulTimer = AI_TA_ulCurrentTimerCount;
         }
         else
         {
             if (lEvent)
             {
-                register unsigned long  ulTmpDelay = AI_TA_ulCurrentDelay(ucNumberOfCurrentTextAffiche);
+                register unsigned long  ulTmpDelay = g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay;
                 unsigned long  ulCptDelay = ulTmpDelay;
 
                 lEvent = AI_M_pfn_TFMT_wPositionModulesAccordingToText2(&stStatus, p_SuperObjPersoGenerated, p_szString, lStart, lEnd, &bFirstTime, &wPositionInString, &ulCptDelay);
@@ -505,7 +483,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                     if((int) ulCptDelay < 0)
                         ulCptDelay = (unsigned long)(-((int)ulCptDelay));
                     else
-                        AI_TA_ulCurrentDelay(ucNumberOfCurrentTextAffiche) = ulCptDelay;
+                        g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay = ulCptDelay;
                     ulDelay = ulCptDelay;
                 }
             }
@@ -513,9 +491,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
 
     }
 
-    AI_TA_ucFirstInit(ucNumberOfCurrentTextAffiche)   = bFirstTime;
-    AI_TA_lEvent(ucNumberOfCurrentTextAffiche)        = lEvent;
-    AI_TA_wPosInString(ucNumberOfCurrentTextAffiche)  = wPositionInString;
+    g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].bFirstInit             = bFirstTime;
+    g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulEvent                = lEvent;
+    g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].wCurrentLetterInString = wPositionInString;
 
     M_Full_GetSetParam_Integer( &stParam, ulDelay );
     ucDelayId = fn_ucSetDsgVar(ucDelayId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam);

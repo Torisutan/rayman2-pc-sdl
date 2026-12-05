@@ -30,7 +30,7 @@ extern unsigned long GLI_g_ulNumberOfLoadedTexture;
 void __cdecl FIL_fn_vInitGlobalHandleToFileInConcatFile(void);
 long __cdecl GLI_PC_fn_lGetTexturesMemMode(void);
 
-void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned long ulKey);
+void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned char ucChannel);
 
 #include "GLI/devinfo.h"
 unsigned char __cdecl fn_bMicroGetActivationFlag(void *hTexture);
@@ -38,17 +38,17 @@ int __cdecl GLI_PC_fn_lHalveTextureWidth(struct GLI_tdstTexture_ *hTexture);
 int __cdecl GLI_PC_fn_lHalveTextureHeight(struct GLI_tdstTexture_ *hTexture);
 int __cdecl GLI_PC_fn_lHalveTextureMipBoth(struct GLI_tdstTexture_ *hTexture);
 
-void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned long ulKey);
+void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
 
-void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned long ulKey)
+void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned char ucChannel)
 {
-    GLI_PC_fn_vUnloadTexturesOfKey(ulKey);
+    GLI_PC_fn_vUnloadTexturesOfKey(ucChannel);
 }
 
-void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned long ulKey)
+void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel)
 {
     GLI_PC_fn_vUnLoadTexturesViaSlot();
-    GLI_PC_fn_vReleaseTextureSlotsOfKey(ulKey);
+    GLI_PC_fn_vReleaseTextureSlotsOfKey(ucChannel);
 }
 
 long __cdecl FUN_00425010(long lSize)

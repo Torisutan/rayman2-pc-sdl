@@ -273,8 +273,6 @@ void CAM_fn_vAveragePosition(MS_tdxHandleToCineinfo _hCineinfo,MTH_tdxReal xTime
         MTH3D_M_vDivScalarVector( p_result, p_result, xCurrentTime);
 }
 
-#define MTH_C_PiBy16 ((float) 1.9634954084936207E-1)
-
 void CAM_fn_vLoadCameraConstants(void)
 {
 	CAM_g_stCameraConstants.xRayCameraSphereToGo1 = MTH_M_xConstFloatToReal(0.35f);

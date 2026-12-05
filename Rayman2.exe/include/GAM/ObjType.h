@@ -22,6 +22,8 @@ typedef struct tdstObjectType_
  LST2_M_DynamicAnchorDeclaration(tdhHandleToObjectTypeElement) hPersonalType;
 } tdstObjectType;
 
+void fn_vFirstInitObjectTypeStructure();
+
 #define g_stObjectTypes (*(tdstObjectType *)GAM_g_aucObjectTypes)
 
 #endif

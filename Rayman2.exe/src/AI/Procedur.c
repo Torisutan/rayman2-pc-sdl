@@ -74,7 +74,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAddHitPointsMax( HIE_tdstSuperObject *p_Sup
 AI_tdstNodeInterpret *__cdecl fn_p_stSubHitPointsMax( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, struct tdstEngineObject_ *p_stObject);
 
 /* 0x00470210 */
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #if defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
 /* ShellExecute: Windows only (the procedure table takes fn_p_stNoneProcedure, AI/ConvProc.c) */
 #else
@@ -83,8 +82,6 @@ __declspec(dllimport) void *__stdcall ShellExecuteA(void *hWnd, const char *lpOp
                                                     const char *lpParameters, const char *lpDirectory, int nShowCmd);
 #endif /* LINUX || OSX || PSP || WIIU */
 
-/* 0x0042DE20 */
-extern void __cdecl GMT_fn_vResetEntireMask(unsigned short *_p_xMask);
 #define AI_M_pfn_GMT_fn_vResetEntireMask             GMT_fn_vResetEntireMask
 
 #include "AI/AI_Struc.h"
@@ -111,8 +108,7 @@ extern AI_tdstProcedureEntry a_stProcedureTable[];   /* 0x004A43E0 */
 #define AI_MAGNET_GROWING      2
 #define AI_MAGNET_RECOVERING   3
 
-/* 0x00440B50 */
-extern void __cdecl MGT_fn_vAddObjectToMagnetList(HIE_tdstSuperObject *p_stObject);
+#include "MGT/MGTProto.h"
 #define AI_M_pfn_MSMagnetGetStatus         fn_lMSMagnetGetStatus
 #define AI_M_pfn_MSMagnetSetStatus         fn_vMSMagnetSetStatus
 #define AI_M_pfn_MSMagnetSetStrength       fn_vMSMagnetSetStrength
@@ -120,7 +116,6 @@ extern void __cdecl MGT_fn_vAddObjectToMagnetList(HIE_tdstSuperObject *p_stObjec
 #define AI_M_pfn_MSMagnetSetNear           fn_vMSMagnetSetNear
 #define AI_M_pfn_MSMagnetSetDuration       fn_vMSMagnetSetDuration
 
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError(uwError) \
     fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
 
@@ -150,12 +145,7 @@ extern void *__cdecl fn_hMSPrtSrcGetFootPath(void *h_MSPrtSrc);
 
 #define AI_C_ACTION_CHANGE_COMPORT            8
 
-extern ACP_tdxBool __cdecl PLA_fn_bSetNewState(HIE_tdstSuperObject *p_stSuperObject,
-                                               tdxHandleToState h_WantedState, ACP_tdxBool _bForce,
-                                               ACP_tdxBool _bHandleSkippedEventsIfRelevant,
-                                               ACP_tdxBool _bPcSkipTransition);  /* 0x0040FAA0 */
-extern ACP_tdxBool __cdecl PLA_fn_bSetNewStateWithRandom(HIE_tdstSuperObject *p_stSuperObject, void *h_WantedState);
-#define AI_M_pfn_PLA_bSetNewStateWithRandom PLA_fn_bSetNewStateWithRandom
+#include "GAM/PlayAnim/PlayAnim.h"
 #include "DNM/DNM_types.h"
 #define AI_C_ACTION_ENGINE_STOP_RULE        2
 
@@ -167,20 +157,13 @@ AI_tdstNodeInterpret *AI_g_a_p_stLoopTree[50];
 
 #include "GAM/ia_dnm.h"
 
-/* 0x500FAA */
-extern void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskForAutosave);
 #define AI_M_pfn_GAM_vAskToChangeLevel     GAM_fn_vAskToChangeLevel
 
 #include "GAM/ObjsTbls.h"
 
-extern void __cdecl fn_vTakeControlOfChannel(struct tdstEngineObject_ *_hActor, unsigned short _uwChannel, ACP_tdxBool _bControlled);
-#define AI_M_pfn_fn_vTakeControlOfChannel fn_vTakeControlOfChannel
+#include "GAM/ChanList.h"
 
-extern void __cdecl fn_vChangeEngineMode(unsigned char ucMode);
 #define AI_C_EM_ModeStoppingProgram  2
-
-extern void __cdecl fn_vActivateChannel(HIE_tdstSuperObject *_hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate);
-#define AI_M_pfn_fn_vActivateChannel fn_vActivateChannel
 
 #define AI_g_lSoundObjectTypeMenu   GAM_g_lSoundObjectTypeMenu
 #define AI_SND_C_OBJET_FANTOME      (-1)
@@ -195,8 +178,6 @@ static __inline void fn_v3dDataSetDrawMask(MS_tdxHandleTo3dData _h3dData,long _l
 {
 	_h3dData->lDrawMask = _lDrawMask;
 }
-/* 0x0040F260 */
-extern void __cdecl PLA_fn_vUpdateTransparencyForModules(HIE_tdstSuperObject *p_stSuperObject);
 
 extern void fn_vAskToDisplayVignette(char *szName);
 
@@ -218,17 +199,9 @@ unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex, 
 #include "GLI/Material.h"
 #define AI_M_pfn_GLI_xSetMaterialTextureScrollingCoef GLI_xSetMaterialTextureScrollingCoef
 
-/* 0x00472FA0 */
-extern void AGO_vAddParticle(unsigned long PartType, MTH3D_tdstVector *pPos,
-                             MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);
-#define AI_M_pfn_AGO_vAddParticle AGO_vAddParticle
+#include "AGO/AGO_pub.h"
 
-extern void __cdecl fn_vChangeDetailsValue(unsigned long ulValue);
-extern void __cdecl fn_vChangeMusicVolumeValue(unsigned long ulValue);
-extern void __cdecl fn_vChangeFxVolumeValue(unsigned long ulValue);
-#define AI_M_pfn_fn_vChangeDetailsValue     fn_vChangeDetailsValue
-#define AI_M_pfn_fn_vChangeMusicVolumeValue fn_vChangeMusicVolumeValue
-#define AI_M_pfn_fn_vChangeFxVolumeValue    fn_vChangeFxVolumeValue
+#include "GAM/GamOpt.h"
 
 #define AI_M_g_h_StdCamCaracter    (GAM_g_stEngineStructure.h_StdCamCaracter)
 
@@ -256,25 +229,6 @@ static __inline void fn_v3dDataSetAnimMatrixHasChanged(MS_tdxHandleTo3dData h_3d
 
 #include "AI/GSParam.h"
 
-extern void *__cdecl fn_hMSLightGetLightNodeInSector(void *_hMSLight);   /* 0x00415FE0 */
-extern void  __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);         /* 0x0044C070 */
-extern HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter);
-#define AI_M_pfn_GAM_fn_hGetCurrentSector GAM_fn_hGetCurrentSector
-
-#define AI_M_pfn_SECT_fn_vAddTailDNMLightsListNode SECT_fn_vAddTailDNMLightsListNode
-
-#define AI_M_pfn_fn_vMSLightSetLocalLight fn_vMSLightSetLocalLight
-extern void __cdecl fn_vMSLightSetOnlyLocalLight(void *h, unsigned char bOnlyLocalLight);
-#define AI_M_pfn_fn_vMSLightSetOnlyLocalLight fn_vMSLightSetOnlyLocalLight
-
-/* 0x004731B0 */
-extern void __cdecl JFFTXT_vAddText(int StringNumber, MTH3D_tdstVector *p_stPosition, unsigned char *pszString, MTH_tdxReal xParameter);
-#define AI_M_pfn_JFFTXT_vAddText(n, p, s, x) JFFTXT_vAddText((int)(n), (MTH3D_tdstVector *)(p), (unsigned char *)(s), (MTH_tdxReal)(x))
-extern void __cdecl JFFTXT_vExtendText(int StringNumber, int ID, MTH_tdxReal xParameter);
-#define AI_M_pfn_JFFTXT_vExtendText(n, id, x) JFFTXT_vExtendText((int)(n), (int)(id), (MTH_tdxReal)(x))
-extern void __cdecl JFFTXT_vModifyCaracter(int StringNumber, int Position, unsigned char newcar);
-#define AI_M_pfn_JFFTXT_vModifyCaracter JFFTXT_vModifyCaracter
-
 static long AI_PAD_lCheat1Enable_storage;   /* 0x4A708C */
 static long AI_PAD_lCheat2Enable_storage;   /* 0x4A7088 */
 
@@ -289,17 +243,10 @@ static long AI_PAD_lCheat2Enable_storage;   /* 0x4A7088 */
 
 #define AI_M_pfn_SND_fn_vKillAllObjectTypeSound SND_fn_vKillAllObjectTypeSound
 
-extern long  fn_lGetSubMapNumber(void);    /* 0x00404DB0 */
-extern char *fn_p_szGetLevelName(void);    /* 0x00404DA0 */
+#include "GAM/Basic.h"
 
 #define AI_M_pfn_HIE_SO_vSetSuperimposedFlag   HIE_fn_SO_vSetSuperimposedFlag
 #define AI_M_pfn_HIE_SO_vClearSuperimposedFlag HIE_fn_SO_vClearSuperimposedFlag
-/* 0x412810 */
-extern void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter);
-#define AI_M_pfn_fn_vRemoveObjectInSectorList  fn_vRemoveObjectInSectorList
-/* 0x00412740 */
-extern void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
-#define AI_M_pfn_fn_vInsertObjectInSectorList  fn_vInsertObjectInSectorList
 
 #define AI_M_pfn_GLI_vGet3DVertexFromScreenPos GLI_vGet3DVertexFromScreenPos
 #define AI_M_pfn_HIE_SO_SwitchSuperImposedTab  HIE_fn_SO_SwitchSuperImposedTab
@@ -328,22 +275,12 @@ static const unsigned long AI_SPO_x0_001565_bits = 0x3ACCCCCDu;
 #define AI_M_pfn_GEO_vSetRadiusOfIndexedCone GEO_vSetRadiusOfIndexedCone
 #define AI_ZDX_xDegToRad   AI_xDegToRad   /* 0x0049CBF0 */
 
-AI_tdstNodeInterpret *__cdecl fn_p_stCustomBitsProc( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
-
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 #include "AI/List.h"
 #include "GAM/PlayAnim.h"
 #include "AI/CAM_Base.h"
 #include "HIE/HieSpObj.h"
-
-/* 0x0040fd30 */
-void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _wFrame);
-/* 0x0040fd30 */
-void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _wFrame);
-#define AI_M_pfn_PLA_fn_vSetCurrFrame PLA_fn_vSetCurrFrame
-
-AI_tdstNodeInterpret *__cdecl fn_p_stVisualGameMaterialProcedure( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
 
 #define AI_M_pfn_GLI_xSetMaterialTextureDecalage GLI_xSetMaterialTextureDecalage
 
@@ -362,9 +299,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVisualGameMaterialProcedure( HIE_tdstSuperO
 extern int  __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p);
 extern void __cdecl GLI_vGetVisualSetLOD(void *hVisualSet, long lNumberOfLodToGet,
                                          float *p_xThreshold, GEO_tdstGeometricObject **h_stObject);
-extern void __cdecl GLI_vClearListOfLightInViewport(void *p_stVpt);
-extern void __cdecl GLI_vAddLightToViewport(void *p_stVpt, void *p_stLight);
-extern void __cdecl GLI_vResetTableOfActiveLightsForChar(char _cValue);
 extern void __cdecl fn_vGetFieldTypeVector(void);          /* 0x00403290 */
 extern void *__cdecl ISI_PC_fn_hCreateRLI(short xNbLOD);
 extern void *__cdecl ISI_PC_fn_d_stCreateVertexColorsOfLOD(void *hRLI, short xLOD, long lNbVertices);
@@ -377,7 +311,7 @@ static float AI_PC_xLightSourceRecord[4];
 
 void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj);
 void __cdecl fn_vCalculeLumiereEffet(HIE_tdstSuperObject *p_stSuperObj);
-void HIE_fn_vPopMatrix(void);
+#include "SPO/HieExt.h"
 
 #include "GAM/TextFrmt.h"
 
@@ -402,18 +336,7 @@ extern float MEC_g_xWalkCoeff;   /* 0x004B72C8 */
 
 #define AI_M_pfn_MEC_vForcePlatformLink MEC_fn_vForcePlatformLink
 
-AI_tdstNodeInterpret *__cdecl fn_p_PlatformLink( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
-
 #define AI_M_pfn_fn_hGetGeometricZdxOfTypeAtIndex fn_hGetGeometricZdxOfTypeAtIndex
-
-extern void __cdecl fn_vChangeViewPortPercent(
-    unsigned long m, unsigned long w, unsigned long ww, unsigned long h,
-    unsigned long ct, unsigned long cl, unsigned long cb, unsigned long cr, int x, int y);
-extern void fn_vChangeViewportRatio(unsigned long ulMode, MTH_tdxReal xRatio);
-#define AI_M_pfn_fn_vChangeViewportRatio  fn_vChangeViewportRatio
-
-extern void __cdecl CS_fn_vSetPrivilegedActivationZone(
-    unsigned char ucZoneType, void *hCollSet, short wIndex, unsigned char ePrivilege);
 
 #define AI_M_pfn_fn_v3dDataSetBrainComputationFrequency fn_v3dDataSetBrainComputationFrequency
 #define AI_M_pfn_fn_v3dDataSetLightComputationFrequency fn_v3dDataSetLightComputationFrequency
@@ -432,10 +355,7 @@ extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsi
 extern void __cdecl SND_pc_fn_vSetSoundFixedGlobal(double dValue);
 #define AI_M_pfn_PcSetSoundGlobal453850        SND_pc_fn_vSetSoundFixedGlobal
 
-/* 0x0046FE00 */
-extern long __cdecl GLI_fn_lRequestNewDisplayMode(long);
-
-extern void __cdecl GLI_fn_vSetBrightness(long lValue);
+#include "GLI/Brightness.h"
 
 char AI_PAD_cAnalogMinX_storage = -50;  /* 0x4A40A4 */
 char AI_PAD_cAnalogMaxX_storage =  50;  /* 0x4A40A8 */
@@ -459,8 +379,6 @@ char  AI_PAD_cAnalogValueY_storage;         /* 0x4B9B60 */
 #define C_Pad_DefaultXMaxCalibration  50
 #define C_Pad_DefaultYMinCalibration  (-50)
 #define C_Pad_DefaultYMaxCalibration  50
-
-AI_tdstNodeInterpret *__cdecl AI_fn_p_stSetPcEngineFlags( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
 
 #define AI_PAD_lCheat1Enable     (AI_PAD_lCheat1Enable_storage)
 #define AI_PAD_lCheat2Enable     (AI_PAD_lCheat2Enable_storage)
@@ -3256,15 +3174,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stOptionChangerProc(
         break;
 
     case 0x97:
-        AI_M_pfn_fn_vChangeDetailsValue(M_GetSetParam_lValue(&stParam));
+        fn_vChangeDetailsValue(M_GetSetParam_lValue(&stParam));
         break;
 
     case 0x98:
-        AI_M_pfn_fn_vChangeMusicVolumeValue(M_GetSetParam_lValue(&stParam));
+        fn_vChangeMusicVolumeValue(M_GetSetParam_lValue(&stParam));
         break;
 
     case 0x99:
-        AI_M_pfn_fn_vChangeFxVolumeValue(M_GetSetParam_lValue(&stParam));
+        fn_vChangeFxVolumeValue(M_GetSetParam_lValue(&stParam));
         break;
 
     case 0x9a:
@@ -3329,7 +3247,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stChangeScreen(
 
 	case 0x13d:
 		M_EvalNextParameter(&stParam);
-		AI_M_pfn_fn_vChangeViewportRatio(ulMode, M_ReturnParam_xValue(&stParam));
+		fn_vChangeViewportRatio(ulMode,M_ReturnParam_xValue(&stParam));
 		break;
 
 	default:
@@ -5652,8 +5570,6 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stPcSetSoundGlobal(
     return p_stNext;
 }
 
-AI_tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
-
 /* 0x0046FF00 */
 AI_tdstNodeInterpret *__cdecl fn_p_stSetaturationAndBackgroundDistance(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
@@ -5718,7 +5634,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveCurrentSoundRequest(
 #ifdef RAYMAN2_NO_PROTECTION
 void __cdecl AI_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso);   /* Function.c */
 #endif /* RAYMAN2_NO_PROTECTION */
-#include "GAM/GamOpt.h"
 
 /* 0x00470000 */
 AI_tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
@@ -6433,12 +6348,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stManageFrame(
     case 0x195:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         wFrame   = stParam.uParam.wValue;
-        AI_M_pfn_PLA_fn_vSetCurrFrame(
+        PLA_fn_vSetCurrFrame(
             hNewSuperObjPerso, (short)((wFrame == PLA_C_wRandomFrame) ? -1 : wFrame));
         return p_stNext;
 
     case 0x196:
-        AI_M_pfn_PLA_fn_vSetCurrFrame(hNewSuperObjPerso, PLA_C_wRandomFrame);
+        PLA_fn_vSetCurrFrame(hNewSuperObjPerso, PLA_C_wRandomFrame);
         return p_stTree;
 
     default:
@@ -6466,7 +6381,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSPOSuperimpoed(
 			M_GetMSHandle(hNewSuperObjPerso,SectInfo),
 			fn_h_SectInfoGetCurrentSector(M_GetMSHandle(AI_SPO_g_p_stMainActor,SectInfo))
 		);
-		AI_M_pfn_fn_vInsertObjectInSectorList(fn_h_SectInfoGetCurrentSector(M_GetMSHandle(hNewSuperObjPerso,SectInfo)),hNewSuperObjPerso);
+		fn_vInsertObjectInSectorList(fn_h_SectInfoGetCurrentSector(M_GetMSHandle(hNewSuperObjPerso,SectInfo)),hNewSuperObjPerso);
 		return p_stTree;
 		break;
 
@@ -6479,7 +6394,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSPOSuperimpoed(
 			MS_tdxHandleToDynam h_Dynam = M_GetMSHandle(hNewSuperObjPerso,Dynam);
 			AI_M_pfn_HIE_SO_vSetSuperimposedFlag(hNewSuperObjPerso);
 
-			AI_M_pfn_fn_vRemoveObjectInSectorList(hNewSuperObjPerso);
+			fn_vRemoveObjectInSectorList(hNewSuperObjPerso);
 
 			hPersoGlobalMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso);
 
@@ -6518,7 +6433,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSPOSuperimpoed(
 			MS_tdxHandleToDynam h_Dynam = M_GetMSHandle(hNewSuperObjPerso,Dynam);
 			AI_M_pfn_HIE_SO_vSetSuperimposedFlag(hNewSuperObjPerso);
 
-			AI_M_pfn_fn_vRemoveObjectInSectorList(hNewSuperObjPerso);
+			fn_vRemoveObjectInSectorList(hNewSuperObjPerso);
 
 			hPersoGlobalMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso);
 
@@ -6780,7 +6695,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFixePositionFade(
     M_EvalNextParameter(&stParam);
     hSpo      = (HIE_tdstSuperObject *)M_GetSetParam_p_stEngineObjValue(&stParam);
     AI_M_pfn_HIE_SO_vSetSuperimposedFlag(hSpo);
-    AI_M_pfn_fn_vRemoveObjectInSectorList(hSpo);
+    fn_vRemoveObjectInSectorList(hSpo);
     p_stLocal = (POS_tdstCompletePosition *)hSpo->hLocalMatrix;
 
     M_EvalNextParameter(&stParam);
@@ -7314,7 +7229,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stChangeActionRandomProcedure(
     AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
 
     h_WantedState = stParam.uParam.p_stEngObjValue;
-    if (AI_M_pfn_PLA_bSetNewStateWithRandom(p_SuperObjPerso, h_WantedState))
+    if (PLA_fn_bSetNewStateWithRandom(p_SuperObjPerso, h_WantedState))
     {
         h_Dynam = M_GetMSHandle(p_SuperObjPerso,Dynam);
         if (h_Dynam != NULL)
@@ -7950,7 +7865,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAGOProcedure(
     M_EvalNextParameter(&stParam);
     xValue = M_ReturnParam_xValue(&stParam);
 
-    AI_M_pfn_AGO_vAddParticle(ulEffectType, &stVec1, &stVec2, hVisualMaterial, xValue);
+    AGO_vAddParticle(ulEffectType, &stVec1, &stVec2, hVisualMaterial, xValue);
     return(p_stTree);
 }
 
@@ -8024,7 +7939,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stJFFTXTProcedure(
         pszString = fn_szGetStringFromTextOrStringParam(&stParam);
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
         xParameter = M_ReturnParam_xValue(&stParam);
-        AI_M_pfn_JFFTXT_vAddText(ulStringNumber, &stPosition, (unsigned char *)pszString, xParameter);
+        JFFTXT_vAddText(ulStringNumber, &stPosition, (unsigned char *)pszString, xParameter);
         return p_stNext;
     }
     case 0x1fa:
@@ -8037,7 +7952,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stJFFTXTProcedure(
         ulID = stParam.uParam.ulValue;
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
         xParameter = M_ReturnParam_xValue(&stParam);
-        AI_M_pfn_JFFTXT_vExtendText(ulStringNumber, ulID, xParameter);
+        JFFTXT_vExtendText(ulStringNumber, ulID, xParameter);
         return p_stNext;
     }
     case 0x1fb:
@@ -8050,7 +7965,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stJFFTXTProcedure(
         lPosition = stParam.uParam.lValue;
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stNext, &stParam);
         lNewCar = stParam.uParam.lValue;
-        AI_M_pfn_JFFTXT_vModifyCaracter(ulStringNumber, lPosition, lNewCar);
+        JFFTXT_vModifyCaracter(ulStringNumber, lPosition, lNewCar);
         return p_stNext;
     }
     default:

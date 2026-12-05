@@ -46,6 +46,11 @@ typedef struct stInfoTextAffiche_
 #define TFMT_MAX_SCALEDPATTERN 50
 #define TFMT_MAX_WIDTHTABLEELMENT 256
 
+extern unsigned char g_ucTextAfficheId;
+extern HIE_tdxHandleToSuperObject   gp_SuperObjPersoGenerated[MAX_TEXTAFFICHE];
+extern tdstInfoTextAffiche g_stInfoTextAffiche[MAX_TEXTAFFICHE];
+extern BOOL g_bFreeTextAfficheBlocs[MAX_TEXTAFFICHE];
+
 short TFMT_wPositionModulesAccordingToText(tdstTfmtStatus *_p_stStatus, HIE_tdxHandleToSuperObject _hSuperObjPerso, char *_pszText, long _lStart, long _lEnd, MTH_tdxReal _xScreenWidth, tdstTfmtLineResults *_d_stLineResults, short _wNbLines);
 unsigned long TFMT_wPositionModulesAccordingToText2(tdstTfmtStatus *_p_stStatus, HIE_tdxHandleToSuperObject _hSuperObjPerso, char *_pszText, long _lStart, long _lEnd, ACP_tdxBool *bFirstTime, short *pwCurrentChar, unsigned long *ulDelay);
 

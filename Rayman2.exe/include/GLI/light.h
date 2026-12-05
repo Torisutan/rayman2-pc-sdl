@@ -73,4 +73,10 @@ void GLI_vSetFog2(MTH_tdxReal xBlendStart, MTH_tdxReal xDepthStart, MTH_tdxReal 
 void GLI_vFogOn();		/* 0x00424180 */
 void GLI_vFogOff();		/* 0x00424190 */
 
+#include "cpa_expt.h"
+struct GLD_tdstViewportAttributes_;
+extern CPA_EXPORT void GLI_vResetTableOfActiveLightsForChar(char _cValue);
+extern CPA_EXPORT void GLI_vAddLightToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , struct GLI_tdstLight_ *p_stLight );
+extern CPA_EXPORT void GLI_vClearListOfLightInViewport (struct GLD_tdstViewportAttributes_ *p_stVpt);
+
 #endif

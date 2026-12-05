@@ -60,6 +60,9 @@ typedef struct CAM_tdstUpdateCamera_
 #define CONSTANT_NODISTVIS		(CAM_g_stCameraConstants.wFlags & 0x0040)
 
 void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct);   /* 0x004840A0 */
+
+extern void			CAM_fn_vComputeMovePos(CAM_tdstUpdateCamera *);
+extern void			CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *);
 void CAM_fn_vComputeReferencePoint(CAM_tdstUpdateCamera *_p_stStruct);   /* 0x00483F90 */
 
 #include "MEC/dnmcame.h"

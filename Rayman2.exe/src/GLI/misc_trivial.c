@@ -1,4 +1,5 @@
 #include "GLI/misc_trivial.h"
+#include "GLI/Texture.h"
 #include "GLI/GLI_globals.h"
 #include "FIL/File.h"
 #include <stdio.h>
@@ -86,12 +87,12 @@ void __cdecl FUN_00421820(void)
     SNA_g_pGptContext = NULL;
 }
 
-void __cdecl FUN_00424fe0(unsigned int arg);
+void __cdecl FUN_00424fe0(unsigned char ucChannel);
 
 /* 0x00421860 */
-void __cdecl FUN_00421860(unsigned int arg)
+void __cdecl FUN_00421860(unsigned char ucChannel)
 {
-    FUN_00424fe0(arg);
+    FUN_00424fe0(ucChannel);
 }
 
 /* 0x00421e80 */
@@ -355,9 +356,9 @@ long __cdecl GLI_PC_fn_lGetTexturesMemMode(void)
 }
 
 /* 0x00424fe0 */
-void __cdecl FUN_00424fe0(unsigned int arg)
+void __cdecl FUN_00424fe0(unsigned char ucChannel)
 {
-    GLI_g_ul503d54 = arg & 0xff;
+    GLI_g_ul503d54 = ucChannel;
 }
 
 /* 0x004251b0 */

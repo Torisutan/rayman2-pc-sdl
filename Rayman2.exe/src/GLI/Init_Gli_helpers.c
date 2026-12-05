@@ -5,6 +5,7 @@
 #include "GLI/cpu_timer.h"
 #include "GLI/GLD.h"
 #include "GLD/GLD_Pub.h"
+#include "GLI/Camera.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -71,7 +72,6 @@ extern void __cdecl GLI_vCloseGli(void);
 extern void __cdecl GLI_xInitGli(void);
 extern void __cdecl GLI_vComputeTextures(void);
 extern long __cdecl GLD_fn_bChangeDeviceDisplayMode(short hDev);
-extern void __cdecl GAM_fn_vActualizeAllGameViewportSize(void);
 
 /* 0x00420890 */
 long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);

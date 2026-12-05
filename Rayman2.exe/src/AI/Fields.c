@@ -122,10 +122,6 @@ void __cdecl fn_vSetFieldTypeInteger(AI_tdstGetSetParam *p_stValue)
     (void)fn_ucIsThereFloatIfYesConvertItToInteger(p_stValue);
 }
 
-unsigned long __cdecl fn_eGetFieldTypeIndex(unsigned long ulFieldId);
-tdp_fn_ucGetSetField __cdecl fn_p_fn_ucGetFieldSetFunctionPtr(unsigned long ulFieldId);
-tdp_fn_vFieldPostProc __cdecl fn_p_fn_vSetFieldPostProcFunctionPtr(unsigned long ulTypeIndex);
-
 /* 0x00487C70 */
 unsigned char __cdecl fn_ucSetFieldValue(unsigned long ulFieldId, void *p_stContext,
                                          AI_tdstGetSetParam *p_stGetSetParam)
@@ -156,9 +152,6 @@ void __cdecl fn_vGetFieldTypeInteger(AI_tdstGetSetParam *p_stGetSetParam)
 	M_Full_GetSetParam_Integer(p_stGetSetParam,MTH_M_xRealToLong(M_GetSetParam_xValue(p_stGetSetParam)));
   }
 }
-
-tdp_fn_ucGetSetField __cdecl fn_p_fn_ucGetFieldGetFunctionPtr(unsigned long ulFieldId);
-tdp_fn_vFieldPostProc __cdecl fn_p_fn_vGetFieldPostProcFunctionPtr(unsigned long ulTypeIndex);
 
 /* 0x00487CF0 */
 unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,

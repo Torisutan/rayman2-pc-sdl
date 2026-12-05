@@ -2,12 +2,7 @@
 
 #include "ACP/ACP_types.h"
 
-struct HIE_tdstSuperObject_;
-
-void __cdecl MGT_fn_vTreatMagnets(void);
-
-/* 0x00440C00 */
-void __cdecl MGT_fn_vDeleteObjectFromMagnetList(struct HIE_tdstSuperObject_ *p_stObject);
+#include "MGT/MGTProto.h"
 
 void __cdecl MGT_fn_vReleaseAllEmptyModifiedObjects(void);
 void __cdecl MGT_fn_vClearTargetModificationsInfluencedBits(int p_target, ACP_tdxBool);

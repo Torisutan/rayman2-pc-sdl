@@ -2,6 +2,7 @@
 #define __GamOpt_h__
 
 #include <stdlib.h>
+#include "cpa_expt.h"
 
 #if defined(__cplusplus)
 extern "C"
@@ -37,6 +38,14 @@ char szCurrentFileName[CPA_MAX_PATH];
 } tdstGameOptions;
 
 extern tdstGameOptions g_stGameOptions;
+
+extern CPA_EXPORT void fn_vSetDefaultGameOptionsFileName(char *_szFileName);
+extern CPA_EXPORT void fn_vSetCurrentGameOptionsFileName(char *_szFileName);
+
+extern CPA_EXPORT void fn_vValidateAllOption(void);
+extern CPA_EXPORT void fn_vChangeDetailsValue(unsigned long _ulValue);
+extern CPA_EXPORT void fn_vChangeMusicVolumeValue(unsigned long _ulValue);
+extern CPA_EXPORT void fn_vChangeFxVolumeValue(unsigned long _ulValue);
 
 #if defined(__cplusplus)
 }

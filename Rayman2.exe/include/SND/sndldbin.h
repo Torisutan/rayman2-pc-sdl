@@ -1,6 +1,10 @@
 #ifndef SND_SNDLDBIN_H_
 #define SND_SNDLDBIN_H_
 
+SndBool SND_CALL SND_fn_bStartLoadBanks(void);
+SndBool SND_CALL SND_fn_bInitBank(int _iBankNum);
+SndBool SND_CALL SND_fn_bEndLoadBanks(void);
+
 SndBool SND_CALL SND_fn_bStartLoadBanks2(int level);
 SndBool SND_CALL SND_fn_bInitBank2(int _iBankNum,int level);
 SND_tdstBlockEvent* SND_CALL SND_fn_pGetBinEvent(unsigned long _ulBinId);

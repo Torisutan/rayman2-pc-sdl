@@ -8,22 +8,9 @@ IPT_tdstEntryElement   *IPT_g_h_ActualEntryInput;     /* 0x00509E34 */
 IPT_tdstKeyWordElement *IPT_g_hNextParameter;         /* 0x00509E38 */
 int                     IPT_PC_g_bMouseEnabled;       /* 0x004B9C68 */
 
-/* 0x00495080 */
-extern short __cdecl INO_fn_wReadAllDevices(unsigned short uwType, short wMode);
-
 #include "INO/INO.h"
 
 #define IPT_PC_wPollDevice(hDevice) INO_M_wReadDevice((INO_tdstDevice *)(hDevice))
-
-/* 0x00402810 */
-extern void __cdecl ERM_fn_vUpdateLastError(unsigned short uwStartOfWarningsId,
-                                            unsigned char  ucModuleId,
-                                            unsigned long  ulChannelId,
-                                            unsigned short uwErrNum,
-                                            long           lDebugData,
-                                            unsigned char  ucOpenInfoWindow,
-                                            unsigned char  ucStopForDebug,
-                                            char          *szPersonalMsg);
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,8 +30,6 @@ void __cdecl GAM_PC_fn_vTakeSnapShot(void);
     (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)
 
 #include "GAM/STRUCTUR/Engmode.h"
-
-void __cdecl IPT_fn_vReadInput(void);
 
 long __cdecl IPT_fn_bIsValidated(IPT_tdstEntryElement *_hEntryElement);
 long __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement);

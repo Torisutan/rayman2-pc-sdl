@@ -8,6 +8,7 @@
 #include "HIE/HIE_globals.h"
 #include "GLI/GLI_globals.h"
 #include "GLD/GLD_Pub.h"
+#include "SPO/HieMtStk.h"
 #include "GLI/Vpt3D.h"
 
 #define HIE_g_a_hMatrixStack (HIE_g_a_hMatrixStack_backing + 1)
@@ -80,16 +81,16 @@ extern POS_tdstCompletePosition  *g_p_stCurrentInCamCoordsMatrix;   /* 0x00514D6
 	g_p_stCurrentInCamCoordsMatrix = &HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack-1];	\
 }
 
-int HIE_fn_bInitCameraMatrixStack(void *_hVpt)
+ACP_tdxBool HIE_fn_bInitCameraMatrixStack(GLD_tdxHandleToViewportAttributes _hVpt)
 {
 	HIE_g_lNbMatrixInCameraStack=0;
-	memcpy(&HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack] , &((( GLI_tdstSpecificAttributesFor3D *)((struct GLD_tdstViewportAttributes_ *)_hVpt)->p_vSpecificToXD)->p_stCam)->stMatrix, sizeof(POS_tdstCompletePosition));
+	POS_fn_vCopyMatrix(&HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack] , &((( GLI_tdstSpecificAttributesFor3D *)_hVpt->p_vSpecificToXD)->p_stCam)->stMatrix);
 	HIE_g_lNbMatrixInCameraStack++;
 	HIE_M_vUpdateCameraMatrixStack();
-	return 1;
+	return OK;
 }
 
-ACP_tdxBool HIE_fn_bPushOnCameraMatrixStack( void *_hMatrix )
+ACP_tdxBool HIE_fn_bPushOnCameraMatrixStack( GEO_tdxHandleToMatrix _hMatrix )
 {
 	if( !HIE_g_lNbMatrixInCameraStack || HIE_g_lNbMatrixInCameraStack == HIE_C_lMaxMatrixInStack )
 		return 0;

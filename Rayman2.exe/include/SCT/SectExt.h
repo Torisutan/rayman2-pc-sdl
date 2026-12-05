@@ -75,6 +75,8 @@ __inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetNextActivityN
 
 extern CPA_EXPORT BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSectorObject _hSector);
 
+extern CPA_EXPORT SECT_tdxHandleOfElementLstCharacter SECT_fn_hCreateElementLstCharacter(void);
+
 extern CPA_EXPORT void SECT_fn_vGetMinPointInBorder (SECT_tdxHandleOfSectorObject _hSector,
 													 MTH3D_tdstVector			 *_p_stMinPoint);
 

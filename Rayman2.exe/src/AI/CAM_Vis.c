@@ -59,9 +59,6 @@ struct tdstInternalStructurCineinfo_		gst_Ideal;
 #define MTH_M_xRealToLongRound(A)               \
  (long) ( (long)(A*2.0F)-(long)(A) )
 
-void CAM_fn_vSetCineinfoVisibilityFromCurrent(MS_tdxHandleToCineinfo _hCineinfo);
-void CAM_fn_vComputeMovePos(CAM_tdstUpdateCamera *_p_stStruct);
-
 unsigned short		guw_NbVectorArrayCpt = 0;
 typedef struct
 {

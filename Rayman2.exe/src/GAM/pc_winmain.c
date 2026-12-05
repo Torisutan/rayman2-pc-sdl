@@ -127,7 +127,6 @@ static int GAM_PC_g_bDesktopNot16Bpp;
 
 /* 0x401340 */
 static void fn_vEmptyFunction(void) { }
-void __cdecl GAM_fn_vEngine(void);
 #include "GAM/GameEng.h"
 void __cdecl fn_vEngineReadInput(void);
 
@@ -144,8 +143,6 @@ void (__cdecl *p_fn_vDisplayAll)(void)         = fn_vEmptyFunction;
 /* 0x004E0ED8 */
 static void *GAM_PC_g_a4_pfnEngineCallback[4];
 #endif /* USE_SDL */
-
-unsigned int fn_uiEngineMainLoop(void);
 
 #ifndef USE_SDL
 /* 0x00401540 */
@@ -184,9 +181,6 @@ long          __cdecl GLI_fn_lChooseDisplayMode(void);
 unsigned long __cdecl GLI_fn_lIsFullScreenMode(void);
 unsigned long __cdecl GLI_fn_lDisplayModeWidth(void);
 unsigned long __cdecl GLI_fn_lDisplayModeHeight(void);
-struct GLI_tdstCamera_;
-void          GLI_xAdjustCameraToViewport(short hDevice,
-                                   short hViewport, struct GLI_tdstCamera_ *p_stCam);
 #include "GLD/Specif/DevVpt.h"
 long          __cdecl GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib,
                                         short *p_hDev);
@@ -197,9 +191,6 @@ long          __cdecl GLD_bGiveSpecificAttributesToViewport(
                                           short          hDev_unused,
                                           short          hVpPacked,
                                           void          *p_vAttribs);
-
-/* 0x00420a80 */
-extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
 
 #include "GLD/GLD_Pub.h"
 #include "PRF.h"
@@ -221,7 +212,7 @@ unsigned long GAM_PC_g_ulMainThreadId;   /* 0x004A6A94 */
 #endif /* USE_SDL */
 #define GAM_PC_g_ucErmChannelIdA g_ucErmModuleId
 #define GAM_PC_g_ucErmChannelIdB GAM_PC_gs_ucErmChannelIdB
-extern void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel);
+#include "MMG/CpaMmg.h"
 extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
 /* 0x0049F01C */
 static unsigned char GAM_PC_gs_ucErmChannelIdB = 0xFF;
@@ -252,8 +243,6 @@ void GAM_PC_fn_vClearAndFlipDevice(void)
     GLD_bFlipDeviceWithSynchro(*p_hDevice, 0xFF);
 }
 
-void GAM_PC_fn_vOpenEngineEvents(void);
-
 #ifndef USE_SDL
 /* 0x00401080 */
 void FUN_00401080(void)
@@ -261,8 +250,6 @@ void FUN_00401080(void)
     GAM_PC_fn_vOpenEngineEvents();
 }
 #endif /* USE_SDL */
-
-void GAM_PC_fn_vPostWindowCmd(unsigned short uwCmd);
 
 #ifndef USE_SDL
 /* 0x00401090 */
@@ -330,7 +317,6 @@ void FUN_00401080(void);
 void GAM_PC_fn_vOneTrameWithPauseHandshake(void);
 #endif /* USE_SDL */
 
-HANDLE fn_hGetDrawSemaphore(void);
 void fn_vOneTrame(void);
 
 #ifndef USE_SDL
@@ -548,8 +534,6 @@ void GAM_PC_fn_vCreateEngineThread(void)
 }
 #endif /* USE_SDL */
 
-void GAM_PC_fn_vEngineEventControl(unsigned short uwCmd);
-
 #ifndef USE_SDL
 /* 0x00401550 */
 void GAM_PC_fn_vSignalEngineAndPostQuit(void)
@@ -627,7 +611,6 @@ void GAM_PC_fn_vPostWindowCmd(unsigned short uwCmd)
 }
 #endif /* USE_SDL */
 
-unsigned long GAM_PC_fn_vDispatchWmActivate(void);
 #ifndef USE_SDL
 unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int param_1)
 {
@@ -972,12 +955,6 @@ int GAM_PC_fn_vHandleWmPowerBroadcast(WPARAM wParam, LPARAM lParam,
 #endif /* USE_SDL */
 
 #ifndef USE_SDL
-int GAM_PC_fn_lDispatchAppMessage(MSG *p_msg);
-#endif
-void GAM_PC_fn_vFreeMmgTableAndHelperDll(void);
-int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd);
-
-#ifndef USE_SDL
 int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
                       HINSTANCE hPrevInstance,
                       char     *p_szCmdLine,
@@ -1147,11 +1124,6 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     return -1;
 }
 #endif /* USE_SDL */
-
-#ifndef USE_SDL
-LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-#endif
-int __cdecl fn_bCreateMainDisplayScreen(void);
 
 #ifndef USE_SDL
 /* 0x00402150 */
@@ -1480,8 +1452,3 @@ int GAM_PC_fn_lDispatchAppMessage(MSG *p_msg)
     return iRet;
 }
 #endif /* USE_SDL */
-
-void __cdecl fn_vCreateFixViewPort(short _hDevice);
-void fn_vCreateGameViewPortCamera(void);
-
-void __cdecl fn_vCreateFixCamera(void);

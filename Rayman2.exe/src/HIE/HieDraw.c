@@ -35,8 +35,7 @@ extern MTH_tdxReal HiePick_VoidReal;
 extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[g_aActiveLights_DIM];
 #define g_aActiveLights     ((int *)GLI_gs_aDEF_p_CurrentListOfLight)
 
-extern void HIE_fn_vPopMatrix(void);
-extern void HIE_fn_vPopOnCameraMatrixStack(void);
+#include "SPO/HieExt.h"
 
 #define HIE_g_p_MmgPoolRangeLo (MMG_g_p_GmtPalBlockInfo->p_cBeginBlock)
 #define HIE_g_p_MmgPoolRangeHi (MMG_g_p_GmtPalBlockInfo->p_cEndBlock)
@@ -55,6 +54,7 @@ extern struct POS_tdstCompletePosition_ *GLI_g_p_stCurrentMatrix;
 #include "GLI/VisuS_st.h"
 
 #include "GAM/GAM_types.h"
+#include "SPO/HieMtStk.h"
 
 static ACP_tdxIndex ISI_PC_fn_xGetNumberOfLOD(ACP_tdxHandleToRadiosity hRLI);
 ISI_tdstColor *ISI_PC_fn_d_stGetVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);

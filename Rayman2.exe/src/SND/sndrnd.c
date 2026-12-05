@@ -4,6 +4,7 @@
 #include "SND/sndtype.h"
 
 #include "SND/sndreal.h"
+#include "SND/sndrnd.h"
 
 #undef RAND_MAX
 #define RAND_MAX 32767

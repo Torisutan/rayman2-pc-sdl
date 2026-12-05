@@ -24,8 +24,7 @@ extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[300];
 /* 0x0041DAC0 */
 ACP_tdxBool GEO_bIsLookAt(struct GEO_tdstGeometricObject_ *p_stObj);
 
-void __cdecl GLI_vClearListOfLightInViewport(void *p_stVpt);
-void __cdecl GLI_vAddLightToViewport(void *p_stVpt, void *p_stLight);
+#include "GLI/light.h"
 void __cdecl GEO_vGetMaterialOfIndexedTriangles(void *hObject, short hElement, void **p_hMaterial);
 void __cdecl GLI_vDrawIndexedSprite(void *p_stVpt, unsigned long ulArg2, GEO_tdstIndexedSprite *p_lSprite,
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals);

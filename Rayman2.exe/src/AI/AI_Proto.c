@@ -116,12 +116,6 @@ void fn_vSecondPassOfMindLoading(AI_tdxHandleToMind p_stMind,ACP_tdxBool _bPerso
 #define eDsgVarType_TextArray       0x17
 
 
-extern struct tdstBlockInfoPriv *g_a_p_stMmgModuleBlocksInfo[255];
-
-
-
-extern struct tdstBlockInfoPriv *g_a_p_stMmgModuleBlocksInfo[255];
-
 AI_tdstMind *__cdecl fn_pstAllocMind(void)
 {
     AI_tdstMind *p_stMind = NULL;

@@ -42,6 +42,7 @@ unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject_ *_h_
 
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
+#include "SPO/HieMtStk.h"
 
 unsigned char __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdstSuperObject *_hSprObj);
 

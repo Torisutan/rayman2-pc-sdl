@@ -16,19 +16,14 @@
 
 struct tdstCineinfo_;
 
-extern void __cdecl CAM_fn_vSetCineinfoWorkFromCurrent(struct tdstCineinfo_ *hCineinfo);
-
 #define AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator fn_ucGetFunctionUltraOperator
-/* 0x00480FB0 */
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
+
 #define AI_M_pfn_M_AIFatalError_fn1(uwError) \
     fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
 
 #define AI_CAM_C_VolIAFlags_CurrentAlreadyCopiedInWork  0x01
 #define AI_CAM_C_PerIAFlags_VisibilityCopied            0x02
 
-/* 0x0040B830 */
-extern HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
 #define AI_CAM_M_pfn_hGetActiveCamera        CAM_fn_hGetActiveCamera
 /* 0x0044C2D0 */
 extern char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector);
@@ -40,17 +35,13 @@ extern char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector);
 /* 0x00474270 */
 extern void __cdecl CAM_fn_vInitCameraStructure(void *_hSuperObjPerso, void *_p_stStruct);
 #define AI_CAM_M_pfn_vInitCameraStructure        CAM_fn_vInitCameraStructure
-/* 0x00483F90 */
-struct CAM_tdstUpdateCamera_;
-void CAM_fn_vComputeReferencePoint(struct CAM_tdstUpdateCamera_ *_p_stStruct);
-void CAM_fn_vComputeTarget(struct CAM_tdstUpdateCamera_ *_p_stStruct);
+
 #define AI_CAM_M_pfn_vComputeReferencePoint(p_stStruct) CAM_fn_vComputeReferencePoint((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
 #define AI_CAM_M_pfn_vComputeTarget(p_stStruct) CAM_fn_vComputeTarget((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
 /* 0x00484540 */
 void CAM_fn_vComputeRealWantedPos(struct CAM_tdstUpdateCamera_ *_p_stStruct);
 #define AI_CAM_M_pfn_vBestPosUpdate1(p_stStruct) \
     CAM_fn_vComputeRealWantedPos((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
-void CAM_fn_vComputeMovePosWithDynTheta(struct CAM_tdstUpdateCamera_ *_p_stStruct);  /* 0x00484B00 */
 #define AI_CAM_M_pfn_vBestPosUpdate2             CAM_fn_vComputeMovePosWithDynTheta
 void CAM_fn_vForceFailureVisibility(struct CAM_tdstUpdateCamera_ *_p_stStruct);
 

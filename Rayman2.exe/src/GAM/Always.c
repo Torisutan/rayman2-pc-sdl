@@ -18,13 +18,8 @@
 
 #include "AI/AI_types.h"
 
-/* 0x00412850 */
-extern HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter);
-
 /* 0x0044BE50 */
 extern HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector, MTH3D_tdstVector *p_stAbsolutePosition);
-/* 0x0042DB20 */
-extern void __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject_ *hCurrentSector);
 #include "GAM/Family.h"
 /* 0x0042DE30 */
 extern tdstAnim3d *__cdecl fn_p_stGetAnimInState(void *hState);
@@ -47,11 +42,6 @@ extern void __cdecl fn_vAllocArrayOfElts3d(void *h_3dData, unsigned short _wNumb
 
 #include "GAM/Actions/SectInfo.h"
 #include "SCT/SectExt.h"
-
-extern struct HIE_tdstSuperObject_ *__cdecl fn_h_SectInfoGetCurrentSector(struct tdstSectInfo_ *h_SectInfo);              /* 0x419b90 */
-extern void  __cdecl fn_vSectInfoSetCurrentSector(struct tdstSectInfo_ *h_SectInfo, struct HIE_tdstSuperObject_ *hSec);   /* 0x42db20 */
-extern void  __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector,
-                                                  HIE_tdstSuperObject *hCharacter);/* 0x412740 */
 
 #include "GAM/Always.h"
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);

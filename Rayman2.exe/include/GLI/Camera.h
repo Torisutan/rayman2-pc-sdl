@@ -50,3 +50,8 @@ void __cdecl GLI_xSetViewportCamera(short hDevice, short hViewport, long lCam);
 
 /* 0x00422720 */
 void __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, struct GLI_tdstCamera_ **p_stCam);
+
+/* 0x004228d0 */
+void GLI_xAdjustCameraToViewport ( short hDevice,
+                              short hViewport,
+                              struct GLI_tdstCamera_ *p_stCam ) ;

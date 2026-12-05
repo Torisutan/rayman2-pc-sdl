@@ -23,13 +23,7 @@ unsigned char __cdecl SAI_fn_bFreeAnElementFromList(
 void __cdecl SAI_fn_vIsolateAllListEntryByMemoryLevel(
     SAI_tdstInternalStructure *p_stInternalStructure, unsigned char ucMemoryLevel);
 
-void __cdecl SAI_fn_vFirstInit(void);
-void __cdecl SAI_fn_vInitFixMemory(unsigned long _ulMemSize);
-void __cdecl SAI_fn_vInitLevelMemory(unsigned long _ulMemSize);
-void __cdecl SAI_fn_vDeleteLevelMemory(void);
-void __cdecl SAI_fn_vFreeLevelMemory(void);
-void __cdecl SAI_fn_vSAIUseFixMemory(void);
-void __cdecl SAI_fn_vSAIUseLevelMemory(void);
+#include "SAI/Sai_main.h"
 
 #include <stdio.h>
 unsigned char __cdecl SAI_fn_ucSaveAllGameTableValues(

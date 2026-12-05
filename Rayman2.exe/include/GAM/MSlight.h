@@ -29,6 +29,14 @@ struct tdstMSLight_
 typedef struct tdstMSLight_ * MS_tdxHandleToMSLight;
 
 void __cdecl fn_vMSLightSetRLIParameter(void *hMSLight, long lNbRLI, long lIndex1, long lIndex2, long lPercent);   /* 0x00416D70 */
-void __cdecl fn_vMSLightSetLocalLight(void *h, unsigned char bLocalLight);   /* 0x00416210 */
+
+#include "cpa_expt.h"
+#include "SCT/Sector.h"
+/* 0x00415FE0 */
+extern CPA_EXPORT SECT_tdxHandleOfElementLstDNMLights fn_hMSLightGetLightNodeInSector(MS_tdxHandleToMSLight _hMSLight);
+extern CPA_EXPORT void fn_vMSLightSetLightNodeInSector(MS_tdxHandleToMSLight _hMSLight,SECT_tdxHandleOfElementLstDNMLights _hLightNode);
+/* 0x00416210 */
+extern CPA_EXPORT void fn_vMSLightSetLocalLight(MS_tdxHandleToMSLight h_MSLight,unsigned char ucLocalLight);
+extern CPA_EXPORT void fn_vMSLightSetOnlyLocalLight(MS_tdxHandleToMSLight h_MSLight,unsigned char ucOnlyLocalLight);
 
 #endif

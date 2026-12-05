@@ -99,8 +99,7 @@ struct switch_voice_{
 };
 
 #include "SND/sndmem.h"
-
-long SND_fn_lPlaySnd(tduRefRes res, struct SoundParam_ *par, long prio, SND_td_pfn_vSoundCallback fn_callback, long par_callback, SndBool *valid);
+#include "SND/sndplay.h"
 
 long SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
 {
@@ -138,13 +137,6 @@ long SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_v
 
 	return C_PLAY_FAILED;
 }
-
-SndBool SND_CALL SND_fn_bSetParamSnd(long voie, struct SoundParam_ *par);
-SndBool __cdecl SND_fn_bTestIsPlayingSnd(long voie);
-void SND_CALL SND_fn_vStopSnd(long voie);
-void SND_CALL SND_fn_vPauseSnd(long voie);
-void SND_CALL SND_fn_vResumeSnd(long voie);
-SndReal SND_CALL SND_fn_rGetPosSnd(long voie);
 
 /* 0x0045A6F0 */
 typedef int sndswtch_SND_fn_bSetParamSwitch_knob0;
@@ -313,8 +305,6 @@ SndBool SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlock
 }
 
 /* 0x0045AA00 */
-tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval);
-
 tduRefRes SND_fn_tduGetLowestResourceSwitch(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval)
 {
 	return SND_fn_tduGetLowestResourceSnd(SND_fn_tdGetEffectiveResourceSwitch(uHighRes,par,(unsigned char *)&eval),par,eval);

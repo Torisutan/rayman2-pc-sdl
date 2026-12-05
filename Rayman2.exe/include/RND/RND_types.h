@@ -1,10 +1,9 @@
 #pragma once
 
 #include "MTH/MTH_types.h"
+#include "RND/RND_Main.h"
 
 #define RND_C_MaxIndex 50
-
-typedef unsigned long RND_tdxHandleToRandomIndex;
 
 typedef struct RND_tdstRandom_ {
     unsigned long              ulSizeOfTable;

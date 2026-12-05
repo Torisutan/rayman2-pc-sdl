@@ -18,8 +18,7 @@ void __cdecl FUN_00407760(void)
     FON_g_stGeneral->hRandomHandle       = RND_fn_hReserveANewHandleIndex();
 }
 
-/* 0x00419360 */
-extern void FON_fn_vDesinitFONMemory(void);
+#include "FON/FonPub.h"
 void FON_fn_vDesInitFonts(void)
 {
     FON_fn_vDesinitFONMemory();

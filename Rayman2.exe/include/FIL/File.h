@@ -161,6 +161,12 @@ extern char FIL_g_aaszPathRegistry[FIL_PATH_BUFFER_COUNT][FIL_PATH_BUFFER_SIZE];
 /* 0x004A68EC */
 extern unsigned char FIL_g_ucFILModuleId;
 
+/* 0x004928d0 */
+void FIL_fn_vFirstInit(void);
+
+/* 0x00492860 */
+void FIL_PC_fn_vInitTempPath(void);
+
 void  __cdecl FIL_PC_fn_vSetSoundDir(char *param_1);   /* 0x00492650 */
 char *__cdecl FIL_PC_fn_szGetSoundDir(void);           /* 0x00492680 */
 void  __cdecl FIL_PC_fn_vSetDataDir(char *param_1);    /* 0x00492690 */

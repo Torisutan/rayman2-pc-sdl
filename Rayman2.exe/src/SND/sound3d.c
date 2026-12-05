@@ -67,14 +67,7 @@ typedef SndReal (__stdcall *t_SND_PerTypeRealFn)(long);
 #include "MMG/MMG_globals.h"
 #include <stdio.h>
 
-void SND_CALL SND_fn_vSetStereoSxd(SndBool active);
-void __cdecl SND_fn_vSetStereoSnd(SndBool active);
-
-/* 0x004537C0 */
-SndBool SND_CALL SND_fn_bGetStereoSxd(void);
-SndBool __cdecl SND_fn_bGetStereoSnd(void);
-
-SndBool __cdecl SND_fn_bIsMusicPlayingSnd(void);
+#include "SND/sndxd.h"
 
 #if defined(_DLL_COMPILATION_MODE)
 
@@ -109,9 +102,6 @@ void __stdcall SND_fn_vSetSupervisaterActive(void);
 typedef void (__stdcall *t_SND_fn_vFreeSndEx)(unsigned char, void *);
 #define SND_RT_fn_vFreeSndEx SND_fn_vFreeSndEx
 #include "SND/sndmem.h"
-
-/* 0x00457E60 */
-long SND_fn_lPlaySnd(tduRefRes res,struct SoundParam_* par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback,SndBool* valid);
 
 /* 0x004B749C */
 typedef SndReal (*td_pc_pfn_rRetSoundCoordKey)(long key,long obj);
@@ -230,16 +220,13 @@ typedef void (__cdecl *t_SND_fn_get_param_objet)(
     long lPcExtra, long indice, long type, void *evt,
     void *pstSoundParam, long rDeTune);
 
-/* 0x00458530 */
-tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval);
 /* 0x00455C20 */
 typedef void (__stdcall *t_SND_fn_vAddHistoric)(
     SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
 
 void __cdecl stop_un_son_objet(long indice,long type,SND_tduRefEvt evt);
 
-/* 0x00458830 */
-long __cdecl SND_fn_rGetRandomSnd(long max);
+#include "SND/sndrnd.h"
 
 /* 0x00455B10 */
 typedef void (__stdcall *t_SND_fn_vAddEventToObject)(long, long, void *, SND_tduRefEvt);
@@ -290,12 +277,6 @@ SndBool __stdcall SND_pc_fn_bNop0(void);
 
 SndBool __stdcall SND_fn_bTestSnd_Win32(void);
 
-void SND_CALL SND_fn_vInitMallocSnd(void);
-
-void SND_CALL SND_fn_vDesInitMallocSnd(void);
-
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
-
 #include "SND/sndseq.h"
 #include "SND/sndswtch.h"
 #include "SND/sndrndom.h"
@@ -305,11 +286,7 @@ void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
 SndBool __cdecl SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 
 /* 0x00457A10 */
-SndBool __cdecl SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk* disk,tdstBlockResourceMem* mem,char *pDataBloc);
-
 void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist);
-
-void __cdecl SND_fn_vDestroyMicroSnd(long sndId);
 
 static long fn_rRetMicroSoundSndReal1Default(long indice);
 

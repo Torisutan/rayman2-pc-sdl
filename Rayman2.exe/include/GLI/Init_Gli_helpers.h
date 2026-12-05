@@ -16,12 +16,6 @@ void __cdecl GLI_PC_fn_vReadIniString(const char *szSection, const char *szKey,
 void __cdecl GLI_PC_fn_vWriteIniString(const char *szSection, const char *szKey,
                                        const char *szValue);
 
-/* 0x004228d0 */
-struct GLI_tdstCamera_;
-void GLI_xAdjustCameraToViewport ( short hDevice,
-                              short hViewport,
-                              struct GLI_tdstCamera_ *p_stCam ) ;
-
 #include "GAM/Clock.h"
 
 char *        __cdecl GLI_PC_fn_szStristr(char *szHaystack, char *szNeedle);

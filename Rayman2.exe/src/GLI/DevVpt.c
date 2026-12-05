@@ -66,10 +66,6 @@ extern void __cdecl SND_PrintUsedStaticMemory(void);
 
 long __cdecl fn_bGetVPHandle(GLD_tdhDevice hDev, GLD_tdhViewport *phVP);
 
-void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
-
-long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev);
-
 /* 0x0042B480 */
 void __cdecl GLI_PC_fn_vBlendScanlineRGB(float *p_xTable, float *p_xOut,
                                          unsigned long ulCountA, unsigned long ulCountB, float xWeight);
@@ -79,14 +75,9 @@ unsigned char GLD_PC_g_a_ucFloatRgbScanline[0x8000];   /* 0x004AF2B8 */
 static const float GLI_PC_g_xBlendOne;                  /* 0x0049C674 */
 extern long __cdecl _ftol(void);
 
-extern void GLI_xAdjustCameraToViewport(short hDevice, short hViewport, struct GLI_tdstCamera_ *p_stCam);
-
 long __cdecl _ftol(void);
 
 long __cdecl GLD_bSetViewportPosition(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD_tdpstViewportAttributes pstViewAttrib);
-long __cdecl GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD_tdpstViewportAttributes pstViewAttrib);
-
-long __cdecl GLD_bReleaseViewportAndDevice(short hDev, short hVP);
 
 void __cdecl GLD_PC_fn_vExitCallback(void)
 {
@@ -140,8 +131,6 @@ GLD_tdstDevice * __cdecl GLD_PC_pGetDevice(GLD_tdhDevice hDev)
 {
     return g_pstGLDDevices[hDev];
 }
-
-long __cdecl GLD_bClearDeviceWithChoice(short hDev_unused, short choice);
 
 long __cdecl GLD_bClearDevice(short hDev)
 {
@@ -595,22 +584,23 @@ long __cdecl GLD_bWriteToViewportFinished2D(GLD_tdhDevice hNotUsed,
     return TRUE;
 }
 
-void __cdecl GLD_vSetFrameSynchro(const char *szKey, const char *szValue, const char *szPercent)
+#include "GLD/GLD_Pu1.h"
+void GLD_vSetFrameSynchro(char * szOnOff,char * szNbTrame,char * szPctLowLimit)
 {
     int iValue;
 
-    if (_stricmp(szKey, "OFF") == 0) {
-        GLD_PC_g_ucOptionIndex = 0xFF;
+    if (_stricmp(szOnOff, "OFF") == 0) {
+        GLD_PC_g_ucOptionIndex = C_NoSynchro;
     }
     else {
-        if (_stricmp(szKey, "ON") == 0) {
-            iValue = atoi(szValue);
-            if (iValue >= 0 && iValue <= 7) {
+        if (_stricmp(szOnOff, "ON") == 0) {
+            iValue = atoi(szNbTrame);
+            if (iValue >= C_AutoSynchro && iValue <= C_MaxFrameSynchro) {
                 GLD_PC_g_ucOptionIndex = (unsigned char)iValue;
             }
         }
     }
-    iValue = atoi(szPercent);
+    iValue = atoi(szPctLowLimit);
     if (iValue >= 0 && iValue <= 0x64) {
         GLD_PC_g_ucOptionPercent = (unsigned char)iValue;
     }
@@ -806,8 +796,6 @@ long __cdecl GLD_bDeleteDevice(short hDev)
     g_pstGLDDevices[hDev] = NULL;
     return 1;
 }
-
-long __cdecl GLD_bSwapDeviceMode(short hDev, int bRebuildMode);
 
 long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, GLD_tdpstDevice p_stDev)
 {

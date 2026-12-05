@@ -13,8 +13,6 @@
 /* 0x004FF764 */
 HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 
-extern void *__cdecl fn_hMSLightGetLightNodeInSector(void *_hMSLight);
-
 extern unsigned char __cdecl fn_bMSLightGetLocalLight(void *h_MSLight);       /* 0x416220 */
 extern unsigned char __cdecl fn_bMSLightGetOnlyLocalLight(void *h_MSLight);   /* 0x416240 */
 
@@ -71,7 +69,6 @@ void HIE_fn_vIsolate(HIE_tdstSuperObject *_hSprObj);
 static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3dData h_3dData)
     { return &(h_3dData->stGLIObjectMatrix); }
 
-void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition);
 MS_tdxHandleToSectInfo __cdecl fn_h_SectInfoRealAlloc(void);
 #include "GAM/ZeMem.h"
@@ -99,7 +96,6 @@ void __cdecl fn_vSectInfoAlloc(struct tdstEngineObject_ *p_stObject)
 	p_stObject->h_SectInfo = fn_h_SectInfoRealAlloc();
 }
 #include "GAM/GAM_globals.h"
-extern SECT_tdxHandleOfElementLstCharacter __cdecl SECT_fn_hCreateElementLstCharacter(void);
 
 /* 0x00412330 */
 MS_tdxHandleToSectInfo __cdecl fn_h_SectInfoRealAlloc(void)
@@ -280,8 +276,7 @@ void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstS
         return;
     }
     SECT_fn_vIsolateCharListNode(fn_hMSLightGetLightNodeInSector(hMSLight));
-    SECT_fn_vAddTailDNMLightsListNode(hSector,
-        (SECT_tdxHandleOfElementLstDNMLights)fn_hMSLightGetLightNodeInSector(hMSLight));
+    SECT_fn_vAddTailDNMLightsListNode(hSector, fn_hMSLightGetLightNodeInSector(hMSLight));
 }
 
 void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter)
@@ -312,7 +307,7 @@ void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject)
     SCT_tdxHandleOfLstSoundEvent plNode;
     unsigned long ulCount;
 
-    pStruct = (SECT_tdxHandleOfSectorObject)((HIE_tdstSuperObject *)p_pObject)->hLinkedObject.p_Void;
+    pStruct = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject((HIE_tdstSuperObject *)p_pObject);
     ulCount = LST2_M_StaticGetNumberOfElements(&pStruct->stListOfSoundEvent);
     plNode = LST2_M_StaticGetFirstElement(&pStruct->stListOfSoundEvent);
     for (; ulCount > 0; ulCount--)

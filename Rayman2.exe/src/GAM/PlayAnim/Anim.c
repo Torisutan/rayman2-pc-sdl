@@ -4,8 +4,7 @@
 #include "GAM/STRUCTUR/State.h"
 #include "GAM/PlayAnim/Anim.h"
 
-/* 0x0040FD30 */
-void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _wFrame);
+#include "GAM/PlayAnim/PlayAnim.h"
 
 void __cdecl ANI_fn_vFreeze(HIE_tdxHandleToSuperObject hSuperObjPerso)
 {

@@ -1,16 +1,16 @@
 #include "GEO/GeoMem.h"
 #include "ERM/CpaError.h"
-#include "MMG/MMG_module.h"
 #include "MMG/MMG_globals.h"
 #include "MMG/MMG_alloc.h"
+#include "MMG/CpaMmg.h"
 
 #define E_ucGEOMaxBlocksNb          5
 #define E_uwGEOUnAvailableChannel   2
 
 /* 0x00421870 */
-extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned long ulKey);
+extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned char ucChannel);
 
-extern void __cdecl FUN_00424fe0(unsigned int arg);
+extern void __cdecl FUN_00424fe0(unsigned char ucChannel);
 
 unsigned char g_ucGEOModuleId = 0xFF;
 
@@ -30,23 +30,24 @@ void __cdecl GEO_xCreateMemoryChannel(unsigned char ucChannel, unsigned long ulS
     Mmg_fn_vInitSpecificBlock(ucChannel, g_ucGEOModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGEOModuleId],
                               ulSize, 300000, 1, 0);
 }
-extern void __cdecl FUN_00421860(unsigned int arg);
+extern void __cdecl FUN_00421860(unsigned char ucChannel);
 
-void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode)
+void GEO_xSelectMemoryChannel(unsigned char ucChannel)
 {
-    if (5 < (unsigned char)uiMode && (unsigned char)uiMode != 0xff) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 2, -1, 0xff, 0xff, "Malloc allocation");
+    if ((E_ucGEOMaxBlocksNb < ucChannel) && (ucChannel != E_ucDynamic))
+    {
+        ERM_fn_vClearLastError(C_ucErmDefaultChannel);
+        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, C_ucErmDefaultChannel,
+                                E_uwGEOUnAvailableChannel, -1, C_ucErmOpenInfoWindow,
+                                0xFF, "Malloc allocation");
     }
-    g_ucGEOMMemMallocMode = (unsigned char)uiMode;
-    FUN_00421860(uiMode);
+    g_ucGEOMMemMallocMode = ucChannel;
+    FUN_00421860(ucChannel);
 }
 
 /* 0x0041BCB0 */
-void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel)
+void GEO_xDeleteMemoryChannel(unsigned char ucChannel)
 {
-    unsigned char ucChannel = (unsigned char)ulChannel;
-
     if ((E_ucGEOMaxBlocksNb < ucChannel) && (ucChannel != E_ucDynamic))
     {
         ERM_fn_vClearLastError(C_ucErmDefaultChannel);
@@ -55,6 +56,6 @@ void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel)
                                 0xFF, "Malloc allocation");
     }
 
-    GLI_PC_fn_vUnloadTexturesOfKeyWrapper(ulChannel);
+    GLI_PC_fn_vUnloadTexturesOfKeyWrapper(ucChannel);
     Mmg_fn_vDeleteBlock(ucChannel, g_ucGEOModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGEOModuleId]);
 }

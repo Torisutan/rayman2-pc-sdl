@@ -5,7 +5,7 @@
 #define C_NEVER_CHOOSEN -2
 #define C_NOTHING_CHOOSEN -1
 
-long __cdecl SND_fn_rGetRandomSnd(long max);
+#include "SND/sndrnd.h"
 #define SND_RT_fn_rGetRandomSnd SND_fn_rGetRandomSnd
 
 tduRefRes SND_fn_tdGetEffectiveResourceRandom(tduRefRes res_random)
@@ -103,9 +103,6 @@ tduRefRes SND_fn_tdGetResourceChoosenRandom(tduRefRes res_random)
 	}
 }
 
-/* 0x0045A4A0 */
-tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval);
-
 #include "SND/sndmem.h"
 
 typedef struct random_voice_ random_voice;
@@ -116,8 +113,7 @@ struct random_voice_{
 };
 
 #include "SND/sndmem.h"
-
-long SND_fn_lPlaySnd(tduRefRes res, struct SoundParam_ *par, long prio, void *fn_callback, long par_callback, SndBool *valid);
+#include "SND/sndplay.h"
 
 long SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long prio,void *fn_callback,long par_callback)
 {
@@ -149,8 +145,6 @@ long SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long prio,void
 	return C_PLAY_FAILED;
 }
 
-SndBool SND_CALL SND_fn_bSetParamSnd(long voie, struct SoundParam_ *par);
-
 SndBool SND_CALL SND_fn_bSetParamRandom(long voice,struct SoundParam_ *par)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
@@ -170,11 +164,6 @@ SndBool SND_CALL SND_fn_bSetParamRandom(long voice,struct SoundParam_ *par)
 	}
 }
 
-SndBool __cdecl SND_fn_bTestIsPlayingSnd(long voie);
-void SND_CALL SND_fn_vStopSnd(long voie);
-void SND_CALL SND_fn_vPauseSnd(long voie);
-void SND_CALL SND_fn_vResumeSnd(long voie);
-SndReal SND_CALL SND_fn_rGetPosSnd(long voie);
 void *SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
 
 #include "SND/sound3D.h"
