@@ -149,6 +149,13 @@ extern MTH_tdxReal MTH3D_M_xSqrVector(MTH3D_tdstVector *pVect);
 
 #if defined(NITRO)
 extern MTH_tdxReal MTH3D_M_xNormVector(MTH3D_tdstVector *VectA);
+#elif defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code's precision: the sum of squares and its square root stay on the x87 stack
+	 * (53 bits) and are rounded at the store, or used unrounded by the enclosing expression
+	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 45) */
+#define MTH3D_M_xNormVector( VectA )                                            \
+		sqrt( (double)(VectA)->xX * (VectA)->xX + (double)(VectA)->xY * (VectA)->xY  \
+		    + (double)(VectA)->xZ * (VectA)->xZ )
 #else
 #define MTH3D_M_xNormVector( VectA )                                            \
                         MTH_M_xSqrt( MTH3D_M_xSqrVector( VectA ) )
