@@ -1103,7 +1103,15 @@ ACP_tdxBool INT_fn_bIntersectSegmentWithTriangle ( MTH3D_tdstVector *p_stVertexA
 	if ( MTH_M_bLessZero ( xDotProdPara ) )
 	{
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* the retail code keeps the dot product on the x87 stack and rounds the plane distance
+		 * once at its store; the hit point stays on the stack up to its store
+		 * (docs/DEVIATIONS.md 49) */
+		xDivid = (MTH_tdxReal)( (double)p_stVertexA->xY * p_stNormal->xY + (double)p_stNormal->xX * p_stVertexA->xX
+		                      + (double)p_stVertexA->xZ * p_stNormal->xZ + xDPlan );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		xDivid = MTH_M_xAdd ( MTH3D_M_xDotProductVector ( p_stNormal, p_stVertexA ), xDPlan );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 		/* 0x00491250 */
 		if ( ( MTH_M_bGreaterZero ( xDivid ) ) && ( MTH_M_bLess ( xDivid, MTH_M_xNeg ( xDotProdPara ) ) ) )
@@ -1111,7 +1119,11 @@ ACP_tdxBool INT_fn_bIntersectSegmentWithTriangle ( MTH3D_tdstVector *p_stVertexA
 
 			xT = MTH_M_xNeg ( MTH_M_xDiv ( xDivid, xDotProdPara ) );
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+			INT_M_vMulAddVectorLikeX87 ( p_stHit, xT, p_stVectAB, p_stVertexA );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 			MTH3D_M_vMulAddVector ( p_stHit, xT, p_stVectAB, p_stVertexA );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 			if ( INT_fn_bGetPointInTriangle ( p_stHit, p_stVertex1, p_stVertex2, p_stVertex3, p_stNormal ) )
 			{
