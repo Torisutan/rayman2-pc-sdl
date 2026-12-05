@@ -716,6 +716,22 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( DNM_tdstDynamics *p_stDynamic, H
 					{
 						MTH3D_M_vSubVector ( &stVector, DNM_M_p_stObstacleGetContact(p_stTmpObstacle), p_stPreviousTranslation );
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+						/* the retail compiler compares the square distance on the x87 stack (53 bits)
+						 * with the stored (rounded) nearest one and rounds it only at the store: of two walls
+						 * at the same contact the later one can win (MTH/MTH_def.h; docs/DEVIATIONS.md 42) */
+						{
+							double dWallDistance = (double)MTH3D_M_xGetXofVector(&stVector) * MTH3D_M_xGetXofVector(&stVector)
+							                     + (double)MTH3D_M_xGetYofVector(&stVector) * MTH3D_M_xGetYofVector(&stVector);
+
+							if (dWallDistance < xWallDistance)
+							{
+								p_stWallObstacle = p_stTmpObstacle;
+								lObstacleCounter = lCounter;
+								xWallDistance = (MTH_tdxReal)dWallDistance;
+							}
+						}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 						xTmpReal = MTH_M_xAdd ( MTH_M_xSqr(MTH3D_M_xGetXofVector(&stVector)),MTH_M_xSqr(MTH3D_M_xGetYofVector(&stVector)) );
 
 						if (MTH_M_bLess(xTmpReal,xWallDistance))
@@ -724,6 +740,7 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( DNM_tdstDynamics *p_stDynamic, H
 							lObstacleCounter = lCounter;
 							xWallDistance = xTmpReal;
 						}
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 					}
 					else
 					{
