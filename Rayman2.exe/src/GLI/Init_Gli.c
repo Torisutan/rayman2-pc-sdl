@@ -54,7 +54,6 @@ typedef long (__cdecl *pfn_SetCommonFct_t)(char const *, void *);
 long g_lGliInit = 0;
 
 #include "SND/sound3D.h"
-extern void __cdecl GAM_PC_fn_vPostWindowCmd(unsigned short);   /* 0x00401650 */
 
 #if defined(WIN32)
 extern void (__cdecl *_imp__exit)(int iStatus);

@@ -87,11 +87,9 @@ extern void __cdecl FUN_0044d420(void);
 #define GAM_g_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
 
 #include "IPT/IPT_Main.h"
-extern void *__cdecl GAM_p_stGetBlockEventSlotMemory(unsigned long);
+#include "GAM/Micros.h"
 
-#include "GLI/GLD.h"
-extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *, unsigned long);
-#include "MOR/MOR.h"
+#include "GLI/GLD.h"    #include "MOR/MOR.h"
 #include "MGT/MGTProto.h"
 
 #include "GEO/GeoMem.h"
@@ -112,8 +110,7 @@ extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
 void GAM_PC_fn_vDeleteEngineFixViewport(void);
 void __cdecl GAM_PC_fn_vShutdownInputDevices(void);
 
-unsigned char __cdecl fn_bPlayerSaveGameGeneral(char *szPath);   /* 0x004103f0 */
-unsigned char __cdecl fn_bLevelSaveGameItSelf(char *szPath);     /* 0x00410400 */
+#include "GAM/GamSave.h"
 
 extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
 extern void (__cdecl *p_fn_vDisplayAll)(void);   /* 0x0049F380 */

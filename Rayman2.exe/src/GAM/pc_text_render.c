@@ -22,8 +22,7 @@ ACP_tdxHandleOfElement g_a_xTextElement[10];
 #define GAM_C_lTextObjectNbPoints 100
 #define GAM_C_lTextElementNbFaces 0x30
 
-/* 0x00420890 */
-long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
+#include "GLI/GLD.h"
 
 void __cdecl GAM_PC_fn_vCreateTextRenderResources(short param_1)
 {

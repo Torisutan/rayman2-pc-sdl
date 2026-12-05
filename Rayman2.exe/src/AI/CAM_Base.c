@@ -197,26 +197,13 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 
 extern struct tdstInternalStructurCineinfo_ gst_Ideal;
 
-/* 0x00473660 */
-ACP_tdxBool CAM_fn_bPersoOnFace(HIE_tdstSuperObject *_h_SuperObjPerso, MTH3D_tdstVector *_p_stNormal);
-/* 0x004736F0 */
-void CAM_fn_vComputeProjection(MTH3D_tdstVector *_p_sDestVector, MTH3D_tdstVector *_p_sSrcVector, MTH3D_tdstVector *_p_sNormVector);
-MTH_tdxReal CAM_fn_xComputeRotation(MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stSrcVector, MTH3D_tdstVector *_p_stAxisVector);
+#include "AI/CAM_Tool.h"
 
 #include "MEC/DNMRepor.h"
 #include "MEC/ParsData.h"
 
 #include "DNM/DNM_types.h"
-ACP_tdxBool CAM_fn_bPersoIsTurning(HIE_tdstSuperObject *_h_SuperObjPerso, MTH_tdxReal *_p_xAngularSpeed);
-ACP_tdxBool CAM_fn_bPersoIsMoving(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stMove);
 MTH3D_tdstVector * __cdecl MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotation, MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stResult);
-
-/* 0x00473B10 */
-MTH_tdxReal CAM_fn_xSetAngleInIntervalPiPi(MTH_tdxReal _xAngle);
-MTH_tdxReal CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal _xAngle);
-void CAM_fn_vComputeAnglesBetweenTwoVectors(MS_tdxHandleToInternalCineinfo _hIntCineInfo,
-	MTH3D_tdstVector *_p_stSourceVector, MTH3D_tdstVector *_p_stTargetVector,
-	MTH_tdxReal *_p_xHorizontalAngle, MTH_tdxReal *_p_xVerticalAngle, MTH3D_tdstVector *_p_stRefAxisZ);
 
 void CAM_fn_vBoundAngleWithTolerance
 (
@@ -804,8 +791,6 @@ void CAM_fn_vConstraintMoveCutAngles(CAM_tdstUpdateCamera *_p_stStruct)
 	_p_stStruct->hCineinfo->cLastCutAngleSens = -2;
 }
 
-char CAM_fn_cCanResetConstraintMoveVisFailure(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWanted);
-
 void CAM_fn_vConstraintNoMove(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWanted)
 {
 }
@@ -855,10 +840,6 @@ void CAM_fn_vTakeCareOfFather(CAM_tdstUpdateCamera *_p_stStruct)
 extern char AI_CAM_gs_cCanTestStatic;
 #define cCanTestStatic                          AI_CAM_gs_cCanTestStatic
 extern unsigned char GAM_g_ucIsEdInGhostMode;
-void CAM_fn_vTestBadDistance(CAM_tdstUpdateCamera *_p_stStruct);
-void CAM_fn_vTestBadVisibility(CAM_tdstUpdateCamera *_p_stStruct);
-void CAM_fn_vTestOppositeCollision(CAM_tdstUpdateCamera *_p_stStruct);
-void CAM_fn_vComputeFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct);
 void CAM_fn_vCheckForABetterPos(CAM_tdstUpdateCamera *_p_stStruct);
 
 void CAM_fn_vUpdateGeneralCamera(CAM_tdstUpdateCamera *_p_stStruct)

@@ -3,9 +3,7 @@
 #include "GAM/GAM_types.h"
 #include "GAM/PlayAnim.h"
 
-extern long __cdecl PLA_fn_bTestCurrentAction(HIE_tdstSuperObject *p_stSuperObject,
-                                              struct tdstState_ *h_FirstStateOfAction);
-extern long __cdecl PLA_fn_bTestIfEndOfAnim(HIE_tdstSuperObject *p_stSuperObject);
+#include "GAM/PlayAnim/PlayAnim.h"
 
 /* 0x0048CCC0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stExecuteActionInit(HIE_tdstSuperObject *p_SuperObjPerso,

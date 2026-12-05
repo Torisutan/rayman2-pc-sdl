@@ -76,9 +76,8 @@ float __cdecl INO_PC_xGetMouseAxis(INO_tdstDevice *pDevice);
 #define INO_PC_pfn_GetMouseAxis   INO_PC_xGetMouseAxis
 #define INO_PC_MOUSE_STATE_BYTES  0x38
 
-/* 0x00420400 */
-BOOL __cdecl GLD_bIsDeviceHandleValid(short hDev);
-long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
+#include "GLI/GLD.h"
+#include "GLD/GLD_Pub.h"
 
 /* 0x00494F90 */
 short __cdecl INO_PC_wReleaseDeviceSlot(INO_tdstDevice *pDevice);
@@ -686,11 +685,11 @@ INO_tdhDevice __cdecl INO_PC_hCreateMouseDevice(unsigned short uwHistoricSize)
 short __cdecl INO_PC_wInitMouseState(INO_tdstDevice *pDevice, short hDev)
 {
     INO_PC_tdstMouseState *pstMouse;
-    long           lDevAttrib[0x18];
+    GLD_tdstDeviceAttributes stDevAttrib;
 
     pstMouse = (INO_PC_tdstMouseState *)pDevice->p_stState;
     if (GLD_bIsDeviceHandleValid(hDev) != 0) {
-        if (GLD_bGetDeviceAttributes(hDev, lDevAttrib) != 0) {
+        if (GLD_bGetDeviceAttributes(hDev, &stDevAttrib) != 0) {
             pDevice->p_stState->ucStatus |= INO_C_ucGLDLink;
             pstMouse->fPosX = 0.5f;
             pstMouse->fPosY = 0.5f;
@@ -959,14 +958,14 @@ short __cdecl INO_PC_wReadMouseDI(INO_tdstDevice *hDevice)
 void __cdecl INO_PC_fn_vAccumulateMouseAxes(INO_tdstDevice *pDevice)
 {
     INO_PC_tdstMouseState *pstMouse;
-    long           lDevAttrib[0x18];
+    GLD_tdstDeviceAttributes stDevAttrib;
     float          fValue;
 
     pstMouse = (INO_PC_tdstMouseState *)pDevice->p_stState;
     if ((pstMouse->ucStatus & INO_C_ucGLDLink) != 0) {
-        if (GLD_bGetDeviceAttributes(pstMouse->hGLDDevice, lDevAttrib) != 0) {
+        if (GLD_bGetDeviceAttributes(pstMouse->hGLDDevice, &stDevAttrib) != 0) {
             fValue = ((float)pstMouse->lRawX * pstMouse->fScale)
-                     / (float)(unsigned long)(lDevAttrib[1] - 1) + pstMouse->fPosX;
+                     / (float)(stDevAttrib.dwWidth - 1) + pstMouse->fPosX;
             pstMouse->fPosX = fValue;
             if (fValue < 0.0f) {
                 pstMouse->fPosX = 0.0f;
@@ -975,7 +974,7 @@ void __cdecl INO_PC_fn_vAccumulateMouseAxes(INO_tdstDevice *pDevice)
                 pstMouse->fPosX = 1.0f;
             }
             fValue = ((float)pstMouse->lRawY * pstMouse->fScale)
-                     / (float)(unsigned long)(lDevAttrib[0] - 1) + pstMouse->fPosY;
+                     / (float)(stDevAttrib.dwHeight - 1) + pstMouse->fPosY;
             pstMouse->fPosY = fValue;
             if (fValue < 0.0f) {
                 pstMouse->fPosY = 0.0f;

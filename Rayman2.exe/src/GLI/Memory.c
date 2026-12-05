@@ -8,8 +8,6 @@
 #include "ERM/CpaError.h"
 
 #include "GLI/ErrGLI.h"
-
-void __cdecl GLI_PC_fn_vFree(void **ppUser);
 extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
 
 /* 0x0045dbb0 */

@@ -1271,9 +1271,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stReset(
 
     return p_stTree;
 }
-void CAM_fn_vComputeRealWantedPos(void *_p_stStruct);
-extern void __cdecl CAM_fn_vForceFailureVisibility(struct CAM_tdstUpdateCamera_ *_p_stStruct);
-extern void __cdecl CAM_fn_vComputeFailureVisibility(struct CAM_tdstUpdateCamera_ *_p_stStruct);
+#include "AI/CAM_Vis.h"
 
 /* 0x0047EDD0 */
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stForceBestPos(

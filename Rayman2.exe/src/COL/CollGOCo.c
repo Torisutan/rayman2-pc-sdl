@@ -14,8 +14,6 @@
 #define COL_M_hGetMechanicsMaterial(_hGameMat) \
     GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)(_hGameMat))
 
-extern ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdstSuperObject *_h_SprObj);
-
 extern void __cdecl COL_fn_vNewStaticCollisionForCharacter(void *_hCharacter, void *_hSector,
                                                            POS_tdstCompletePosition *_p_stStartMatrix,
                                                            POS_tdstCompletePosition *_p_stEndMatrix);

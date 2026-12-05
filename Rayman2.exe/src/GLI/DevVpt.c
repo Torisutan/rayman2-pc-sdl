@@ -367,7 +367,7 @@ void fn_vUpdateViewportSizesInPixels( GLD_tdstDevice *p_stDev, GLD_tdstViewport 
     }
 }
 
-long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib)
+long __cdecl GLD_bGetDeviceAttributes(GLD_tdhDevice hDev, GLD_tdpstDeviceAttributes pstDevAttrib)
 {
     GLD_tdpstDevice p_stDev;
 

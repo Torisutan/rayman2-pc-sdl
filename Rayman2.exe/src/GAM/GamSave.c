@@ -65,7 +65,7 @@ unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName);
 extern void __cdecl SND_fn_vSetVolumeLineSound(void *pLine, long lNewVolume);
 
 static const char GAM_ENG_szGeneralSaveFmt[] = "%s\\%s\\General.sav";
-unsigned char __cdecl fn_bPlayerSaveGameGeneral(char *szPath);   /* 0x004103f0 */
+#include "GAM/GamSave.h"
 
 unsigned char fn_bPlayerSaveGameAll(void)
 {
@@ -78,8 +78,6 @@ unsigned char fn_bPlayerSaveGameAll(void)
 
 static const char GAM_ENG_szSlotSaveFmt[]    = "%s\\%s\\%s_%d.sav";
 #include "GAM/GAM_types.h"
-
-unsigned char __cdecl fn_bLevelSaveGameItSelf(char *szPath);     /* 0x00410400 */
 
 unsigned char fn_bLevelSaveGameAll(void)
 {

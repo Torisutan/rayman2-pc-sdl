@@ -13,8 +13,6 @@
 #include "MEC/MECDef.h"
 #include "HIE/HieSpObj.h"
 
-ACP_tdxBool __cdecl MEC_fn_bIsEqualTransformMatrix (POS_tdxHandleToPosition hMatrix1, POS_tdxHandleToPosition hMatrix2);
-
 void __cdecl MEC_fn_vSetInitialFrameTranslation ( DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stVector)
 {
 	POS_tdxHandleToPosition hCurrentMatrix;

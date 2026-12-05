@@ -7,11 +7,32 @@
 struct tdstCineinfo_;
 struct CAM_tdstUpdateCamera_;
 struct HIE_tdstSuperObject_;
+struct tdstInternalStructurCineinfo_;
 
 void CAM_memcpy(void *dest, void *src, long size);   /* 0x00473360 */
 void CAM_fn_vSetResetInternalFlag(struct tdstCineinfo_ *_hCineInfo, unsigned short *_p_uwCurrentValue, unsigned short *_p_uwVisibilityValue, unsigned short *_p_uwWorkValue, long _lTypeOfChange, long _lChangingMode, unsigned short _uwFlag); /* 0x004733A0 */
+/* 0x00473420 */
+extern void			CAM_fn_vForceCameraPos(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *);
+/* 0x00473480 */
+extern void			CAM_fn_vForceCameraTgt(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *, MTH3D_tdstVector *);
+/* 0x00473570 */
+extern ACP_tdxBool					CAM_fn_bPersoIsMoving(struct CAM_tdstUpdateCamera_ *, MTH3D_tdstVector *);
+/* 0x00473600 */
+extern ACP_tdxBool					CAM_fn_bPersoIsTurning(struct HIE_tdstSuperObject_ *, MTH_tdxReal *);
+/* 0x00473660 */
+extern ACP_tdxBool					CAM_fn_bPersoOnFace(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *);
+/* 0x004736F0 */
+extern void			CAM_fn_vComputeProjection(MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *);
+/* 0x00473790 */
+extern MTH_tdxReal	CAM_fn_xComputeRotation(MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *);
 /* 0x004739D0 */
 extern ACP_tdxBool	CAM_fn_bEqualVectorWithEpsilon(MTH3D_tdstVector	*, MTH3D_tdstVector *, MTH_tdxReal);
+/* 0x00473AC0 */
+extern void			CAM_fn_vComputeAnglesBetweenTwoVectors(struct tdstInternalStructurCineinfo_ *, MTH3D_tdstVector *, MTH3D_tdstVector *, MTH_tdxReal *, MTH_tdxReal *, MTH3D_tdstVector *);
+/* 0x00473B10 */
+extern MTH_tdxReal	CAM_fn_xSetAngleInIntervalPiPi(MTH_tdxReal);
+/* 0x00473B70 */
+extern MTH_tdxReal	CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal);
 /* 0x00474270 */
 extern void			CAM_fn_vInitCameraStructure(struct HIE_tdstSuperObject_ *, struct CAM_tdstUpdateCamera_ *);
 /* 0x00473E20 */

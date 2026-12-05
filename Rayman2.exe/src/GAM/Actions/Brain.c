@@ -17,7 +17,7 @@
 #include "GAM/InitEnum.h"
 #include "AI/Brain.h"
 
-extern unsigned char __cdecl fn_bIsInFix(void *p_stObject);
+extern ACP_tdxBool  fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 
 unsigned long __cdecl fn_ulBrainSizeOf(void)
 {

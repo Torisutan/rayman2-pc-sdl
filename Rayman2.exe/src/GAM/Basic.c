@@ -46,8 +46,6 @@ extern void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int 
 extern void __cdecl MEC_fn_vImposeActorMatrix(HIE_tdstSuperObject *hSupObj);
 extern void __cdecl CAM_fn_vUpdateTargetPosition(void *hCineinfo);
 extern void __cdecl fn_vInitAveragePositionDatasIfNecessary(void *hCineinfo);
-extern void __cdecl CAM_fn_vForceCameraPos(HIE_tdstSuperObject *hCamera, void *p_stPosition);
-extern void __cdecl CAM_fn_vForceCameraTgt(HIE_tdstSuperObject *hCamera, void *p_stPosition, void *p_stRefAxisZ);
 
 extern void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *p_vValue, unsigned short eFlags);
 extern void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject);
@@ -578,11 +576,11 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                     aVector[1] = 2.0f;
                     aVector[2] = 2.0f;
                     POS_fn_vMulMatrixVertex((MTH3D_tdstVector *)aVector, HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO), (MTH3D_tdstVector *)aVector);
-                    CAM_fn_vForceCameraPos(p_stCamera, aVector);
+                    CAM_fn_vForceCameraPos(p_stCamera, (MTH3D_tdstVector *)aVector);
                     aVector[3] = 0.0f;
                     aVector[4] = 0.0f;
                     aVector[5] = 1.0f;
-                    CAM_fn_vForceCameraTgt(p_stCamera, (void *)&HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO)->stTranslationVector, &aVector[3]);
+                    CAM_fn_vForceCameraTgt(p_stCamera, &HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO)->stTranslationVector, (MTH3D_tdstVector *)&aVector[3]);
                     CAM_fn_vForceBestPosition(p_stCamera);
 
                     h_NewSector = *(HIE_tdstSuperObject **)p_stEngine->h_SectInfo;

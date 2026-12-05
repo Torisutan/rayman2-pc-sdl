@@ -73,8 +73,6 @@ tdstDsgVarTypeTableEntry a_stDsgVarTypeTable[eNbDsgVarType]=
 	#undef M_DEFINE_DSGVAR_TYPE
 };
 
-unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,tdeDsgVarTypeId eDsgVarTypeId,AI_tdstGetSetParam *p_stGetSetParam);
-
 /* 0x00481260 */
 unsigned long fn_ulSizeOfDsgVar(tdeDsgVarTypeId eDsgVarTypeId, unsigned char ucNbElt)
 {

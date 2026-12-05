@@ -64,8 +64,6 @@ long GLI_PC_g_lTexturesMemMode = 6;   /* 0x004a077c */
 extern ACP_tdxBool HIE_PC_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosition *p_stMatA,
                                                                    POS_tdstCompletePosition *p_stMatB);
 
-extern void __cdecl GLI_vDoMaterialSelection(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals);
-
 /* 0x00408580 */
 unsigned long __cdecl GAM_PC_fn_ulGetEngineTrameNumber(void)
 {

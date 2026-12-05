@@ -9,13 +9,6 @@
 #include "HIE/HIE_types.h"
 #include "MTH/MTH3D.h"
 
-extern void CAM_fn_vComputeProjection(MTH3D_tdstVector *_p_sDestVector, MTH3D_tdstVector *_p_sSrcVector,
-                                      MTH3D_tdstVector *_p_sNormVector);
-extern MTH_tdxReal CAM_fn_xComputeRotation(MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stSrcVector,
-                                           MTH3D_tdstVector *_p_stAxisVector);
-extern void CAM_fn_vForceCameraPos(HIE_tdstSuperObject *_hSuperObjCamera, MTH3D_tdstVector *_p_stPosition);
-extern void CAM_fn_vForceCameraTgt(HIE_tdstSuperObject *_hSuperObjCamera, MTH3D_tdstVector *_p_stPosition,
-                                   MTH3D_tdstVector *_p_stRefAxisZ);
 extern MTH3D_tdstVector *MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotation,
                                                    MTH3D_tdstVector *_p_stSource,
                                                    MTH3D_tdstVector *_p_stResult);

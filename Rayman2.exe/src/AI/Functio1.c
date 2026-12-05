@@ -222,7 +222,7 @@ extern unsigned char __cdecl GMT_fn_xTestCollideIdentifierTypeOfGameMaterial(GMT
     do { MTH3D_M_vCopyVector((MTH3D_tdstVector *)(p_stValue)->uParam.a_xVectorValue, (p_stVect)); \
          (p_stValue)->eType = E_vt_Vector; } while (0)
 
-unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex, void *p_stMind, void *p_stGetSetParam);
+#include "AI/DsgMem.h"
 #define AI_GBA_C_VALID_GET  1
 
 /* 0x00480950 */

@@ -10,7 +10,7 @@
 #include "GAM/Actions/MSPrtSrc.h"
 #include "GAM/Actions/SectInfo.h"
 
-extern unsigned char __cdecl fn_bIsInFix(void *p_stObject);
+extern ACP_tdxBool  fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 void *__cdecl fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
 #include "ERM/CpaError.h"

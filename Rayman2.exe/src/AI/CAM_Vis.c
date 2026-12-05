@@ -45,9 +45,8 @@ char CAM_fn_cCameraCantSee(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *
 
 #define CAM_C_xEpsilonLastMove  ((MTH_tdxReal)1.0e-4f)
 
-ACP_tdxBool CAM_fn_bEqualVectorWithEpsilon(MTH3D_tdstVector *_p_stVector1, MTH3D_tdstVector *_p_stVector2, MTH_tdxReal _xEpsilon);
+#include "AI/CAM_Tool.h"
 
-void CAM_fn_vComputeAnglesBetweenTwoVectors(MS_tdxHandleToInternalCineinfo _hIntCineInfo, MTH3D_tdstVector *_p_stSourceVector, MTH3D_tdstVector *_p_stTargetVector, MTH_tdxReal *_p_xHorizontalAngle, MTH_tdxReal *_p_xVerticalAngle, MTH3D_tdstVector *_p_stRefAxisZ);
 void CAM_fn_vComputeRefAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stRefAxis);
 
 /* 0x004E9280 */
@@ -68,12 +67,7 @@ tdst_PosPound gast_VectorArrayCpt[256];
 #include "MEC/DNMRepor.h"
 
 extern char cJustBetterPos;
-void CAM_fn_vInitCameraStructure(HIE_tdstSuperObject *_hSuperObjPerso, CAM_tdstUpdateCamera *_p_stStruct);
-ACP_tdxBool CAM_fn_bPersoOnFace(HIE_tdstSuperObject *_h_SuperObjPerso, MTH3D_tdstVector *_p_stNormal);
-MTH_tdxReal CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal _xAngle);
 char CAM_fn_cFindNewGoodIdealPos(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stComputeVector, char _cMode);
-
-void CAM_fn_vForceCameraPos(HIE_tdstSuperObject *_hSuperObjCamera, MTH3D_tdstVector *_p_stPosition);
 
 char CAM_fn_cIsSectorInCollisionList(HIE_tdxHandleToSuperObject	_hFirstSector, HIE_tdxHandleToSuperObject _hTestSector)
 {
@@ -88,7 +82,6 @@ char CAM_fn_cIsSectorInCollisionList(HIE_tdxHandleToSuperObject	_hFirstSector, H
 	}
 	return 0;
 }
-void CAM_fn_vForceCameraTgt(HIE_tdstSuperObject *_hSuperObjCamera, MTH3D_tdstVector *_p_stPosition, MTH3D_tdstVector *_p_stRefAxisZ);
 
 char CAM_fn_cSendSegmentInDynamicWorld
 (
@@ -582,8 +575,6 @@ MTH_tdxReal	CAM_fnx_ComputePosPound(CAM_tdstUpdateCamera *_pst_Struct, MTH3D_tds
 
 	return x_Pound;
 }
-
-char CAM_fn_cCanResetConstraintMoveVisFailure(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWanted);
 
 char CAM_fnc_IsDirectionCorrect
 (

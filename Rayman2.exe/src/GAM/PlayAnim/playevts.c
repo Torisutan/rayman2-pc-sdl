@@ -9,9 +9,6 @@
 /* 0x0042DE30 */
 extern tdstAnim3d *__cdecl fn_p_stGetAnimInState(void *hState);
 
-/* 0x0041B0F0 */
-unsigned char __cdecl GAM_fn_ucGetFirstCallOfEvent(tdstEvent *_p_stEvent);
-
 #define fn_p_GetEventsAddress(p_stAnim, ulFrame, hTable) \
     ((tdstEvent *(__cdecl *)(tdstAnim3d *, unsigned long, tdxHandleToObjectsTablesList)) \
         fn_hGetNextAlwaysActiveCharNode)((p_stAnim), (ulFrame), (hTable))
@@ -342,7 +339,6 @@ void fn_vPlayLastEventsBeforeRestart( HIE_tdstSuperObject *p_stSuperObject )
 	}
 }
 
-unsigned char GAM_fn_ucGetTypeOfEvent(tdstEvent *_p_stEvent);
 static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber);
 
 void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tdstSuperObject *p_stSuperObject)
@@ -418,7 +414,7 @@ void *GAM_fn_p_xGetEventOfEvent(tdstEvent *_p_stEvent)
 }
 
 /* 0x0041B0F0 */
-unsigned char __cdecl GAM_fn_ucGetFirstCallOfEvent(tdstEvent *_p_stEvent)
+unsigned char GAM_fn_ucGetFirstCallOfEvent(tdstEvent* _p_stEvent)
 {
     return _p_stEvent->p_stfEventInTBL->ucFirstCall;
 }

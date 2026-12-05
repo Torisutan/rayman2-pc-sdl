@@ -94,11 +94,9 @@ extern void __cdecl FUN_0044d420(void);
 #define GAM_g_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
 
 #include "IPT/IPT_Main.h"
-extern void *__cdecl GAM_p_stGetBlockEventSlotMemory(unsigned long);
+#include "GAM/Micros.h"
 
-#include "GLI/GLD.h"
-extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *, unsigned long);
-#include "MOR/MOR.h"
+#include "GLI/GLD.h"    #include "MOR/MOR.h"
 #include "MGT/MGTProto.h"
 
 #include "GEO/GeoMem.h"
@@ -141,8 +139,7 @@ void FUN_00403060(void)
     FON_fn_vDesInitFonts();
 }
 
-unsigned char __cdecl fn_bPlayerSaveGameGeneral(char *szPath);   /* 0x004103f0 */
-unsigned char __cdecl fn_bLevelSaveGameItSelf(char *szPath);     /* 0x00410400 */
+#include "GAM/GamSave.h"
 
 extern void (__cdecl *p_fn_vReadInput)(void);    /* 0x0049F374 */
 extern void (__cdecl *p_fn_vNetEngine)(void);    /* 0x0049F378 */

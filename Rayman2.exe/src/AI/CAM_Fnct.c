@@ -38,12 +38,11 @@ extern void __cdecl CAM_fn_vInitCameraStructure(void *_hSuperObjPerso, void *_p_
 
 #define AI_CAM_M_pfn_vComputeReferencePoint(p_stStruct) CAM_fn_vComputeReferencePoint((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
 #define AI_CAM_M_pfn_vComputeTarget(p_stStruct) CAM_fn_vComputeTarget((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
-/* 0x00484540 */
-void CAM_fn_vComputeRealWantedPos(struct CAM_tdstUpdateCamera_ *_p_stStruct);
+
 #define AI_CAM_M_pfn_vBestPosUpdate1(p_stStruct) \
     CAM_fn_vComputeRealWantedPos((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
 #define AI_CAM_M_pfn_vBestPosUpdate2             CAM_fn_vComputeMovePosWithDynTheta
-void CAM_fn_vForceFailureVisibility(struct CAM_tdstUpdateCamera_ *_p_stStruct);
+#include "AI/CAM_Vis.h"
 
 #define AI_CAM_M_pfn_vBestPosUpdate3             CAM_fn_vForceFailureVisibility
 

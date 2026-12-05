@@ -140,4 +140,12 @@ typedef struct tdstArray_
   C_TypeOfArrayElement d_ArrayElement[C_ucSizeOfMaximalArray];
 } tdstArray;
 
+struct AI_tdstMind_;
+struct AI_tdstGetSetParam_;
+
+/* 0x00481630 */
+unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,enum tdeDsgVarTypeId_ eDsgVarTypeId,struct AI_tdstGetSetParam_ *p_stGetSetParam);
+/* 0x004815F0 */
+unsigned char fn_ucGetDsgVar(unsigned char ucId,unsigned char ucIndex,struct AI_tdstMind_ *p_stPerso,struct AI_tdstGetSetParam_ *p_stGetSetParam);
+
 #endif

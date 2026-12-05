@@ -16,7 +16,7 @@ extern void  __cdecl FUN_00423990(unsigned long arg1_unused, void *p_vec3, float
 extern void  __cdecl FUN_004239c0(void);
 extern void  __cdecl FUN_004239d0(void);
 extern void  __cdecl FUN_004239e0(void);
-extern long  __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
+#include "GLI/GLD.h"
 #include "GLI/Camera.h"
 extern void  __cdecl GLI_xAdjustCameraToViewport2(void *p_stDev, void *p_stVpt, void *p_stCam);
 extern unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(void *p_stObj, POS_tdstCompletePosition *p_stMatA,

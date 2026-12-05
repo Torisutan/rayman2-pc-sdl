@@ -112,8 +112,7 @@ unsigned char __cdecl fn_ucGetProcedureActionReturn(void);
 extern unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,
                                                 AI_tdstGetSetParam *p_stValue);
 
-/* 0x004815F0 */
-extern unsigned char __cdecl fn_ucGetDsgVar(unsigned char, unsigned char, void *, void *);
+#include "AI/DsgMem.h"
 
 AI_tdstNodeInterpret *g_p_stTreeMacro;
 

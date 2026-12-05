@@ -635,10 +635,7 @@ extern unsigned short __cdecl fn_uwGetNbEngineFrameSinceLastMechEvent(HIE_tdstSu
 
 #define eCond_IsPersoActive  0x4c
 
-/* 0x410310 */
-extern long __cdecl PLA_fn_bTestIfEndOfAnim(HIE_tdstSuperObject *p_stSuperObject);
-extern long __cdecl PLA_fn_bTestCurrentAction(HIE_tdstSuperObject *p_stSuperObject,
-                                              void *h_FirstStateOfAction);
+#include "GAM/PlayAnim/PlayAnim.h"
 #define AI_M_pfn_PLA_fn_bTestIfEndOfAnim    PLA_fn_bTestIfEndOfAnim
 #define AI_M_pfn_PLA_fn_bTestCurrentAction  PLA_fn_bTestCurrentAction
 
@@ -1981,6 +1978,5 @@ ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_td
 
 /* 0x0048BBC0 */
 extern long __cdecl fn_lGetActionParamlValue(unsigned char ucN, HIE_tdstSuperObject *p_SuperObjPerso);
-extern void CAM_fn_vComputeProjection(MTH3D_tdstVector *_p_stDest, MTH3D_tdstVector *_p_stSrc, MTH3D_tdstVector *_p_stAxis);
-extern MTH_tdxReal CAM_fn_xComputeRotation(MTH3D_tdstVector *_p_stDest, MTH3D_tdstVector *_p_stSrc, MTH3D_tdstVector *_p_stAxis);
+#include "AI/CAM_Tool.h"
 extern MTH3D_tdstVector *MTH_p_stRotationMulVector(MTH_tdstRotation *_p_stRotation, MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stResult);

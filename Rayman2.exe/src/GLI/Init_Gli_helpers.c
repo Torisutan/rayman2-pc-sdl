@@ -73,17 +73,11 @@ extern void __cdecl GLI_xInitGli(void);
 extern void __cdecl GLI_vComputeTextures(void);
 extern long __cdecl GLD_fn_bChangeDeviceDisplayMode(short hDev);
 
-/* 0x00420890 */
-long __cdecl GLD_bGetDeviceAttributes(short hDev, void *pstDevAttrib);
-/* 0x00420a80 */
-long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
 /* 0x00422ab0 */
 struct GLI_tdstCamera_;
 void __cdecl GLI_xAdjustCameraToViewport2(void *p_stDev, void *p_stVpt, struct GLI_tdstCamera_ *p_stCam);
 
 static struct GLI_tdstCamera_ *p_stCamAntiBug;   /* 0x004A723C */
-
-void __cdecl GLI_PC_fn_vWriteIniString(const char *szSection, const char *szKey, const char *szValue);
 
 void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName)
 {

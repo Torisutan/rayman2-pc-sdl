@@ -215,9 +215,7 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 extern unsigned char GAM_g_bInGameMenu;
 extern void __cdecl GLI_vPopLightsInViewport(void *p_stVpt, long lNbLights);
 extern void __cdecl GEO_vSetZFar(float xZ);
-extern void __cdecl GEO_vSetZFarTransparencyZone(float xZ);
-extern float __cdecl fn_xGetSectorZFar(void *_hSprObjSector);
-extern void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
+extern void __cdecl GEO_vSetZFarTransparencyZone(float xZ);                        extern void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
                                                        void *p_stSectorSuperObject,
                                                        unsigned long ulDrawMask);
 
@@ -348,7 +346,6 @@ extern GMT_tdxHandleToGameMaterial g_hTextGameMaterial; /* 0x005115D4 */
 
 void __cdecl GEO_vSetGameMaterialOfIndexedTriangles(void *hObject, short hElement, void *hMaterial);
 float __cdecl GEO_xGetZFarTransparencyLevel(void);
-void  __cdecl GLI_xSendObjectToViewportWithLights(void *p_stVpt, void *p_stObj, long lDrawModeMask);
 #include "SPO/HieExt.h"
 
 void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,

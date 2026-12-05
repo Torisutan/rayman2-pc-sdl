@@ -188,8 +188,6 @@ INT_fn_bGetInclusionPointInBox(MTH3D_tdstVector *p_stPoint,
     return TRUE;
 }
 
-ACP_tdxBool INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stSphereCenter, MTH_tdxReal xSphereRadius);
-
 /* 0x00491810 */
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,

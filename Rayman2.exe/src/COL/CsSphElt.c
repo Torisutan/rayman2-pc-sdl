@@ -243,8 +243,6 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
     return FALSE;
 }
 
-void __cdecl COL_fn_vCollideStaticSphereWithStaticSphere(COL_tdstGVForCollision *p_stGV);
-
 /* 0x00499A80 */
 void COL_fn_vCollideStaticElementSpheresWithStaticElementIndexedTriangles ( COL_tdstGVForCollision *p_stGV )
 {

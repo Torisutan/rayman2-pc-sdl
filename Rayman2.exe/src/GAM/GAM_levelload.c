@@ -71,7 +71,7 @@ extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 extern void __cdecl FUN_00421820(void);
 extern void __cdecl SNA_PC_fn_vSetLoadType(unsigned char);
 extern unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
-extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsigned long _ulIndex);
+#include "GAM/Micros.h"
 extern void __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);
 #include "AGO/AGO_pub.h"
 extern void __cdecl GLI_PC_fn_vReadIniString(const char *, const char *, unsigned long, char *);

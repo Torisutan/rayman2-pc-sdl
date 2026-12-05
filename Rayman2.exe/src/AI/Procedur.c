@@ -193,7 +193,7 @@ static const unsigned long AI_x0_001_bits    = 0x3A83126Fu;
 #define AI_M_pfn_fn_p_stEvalNextVarIdPerso(a, b, c) \
     fn_p_stOperatorGetPerso((a), (b), (HIE_tdstSuperObject **)(c))
 #define AI_C_VALID_GET  1
-unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex, void *p_stMind, void *p_stGetSetParam);
+#include "AI/DsgMem.h"
 
 #define AI_M_pfn_GMT_fn_hGetVisualMaterial  GMT_fn_hGetVisualMaterial
 #include "GLI/Material.h"
@@ -276,7 +276,6 @@ static const unsigned long AI_SPO_x0_001565_bits = 0x3ACCCCCDu;
 #define AI_ZDX_xDegToRad   AI_xDegToRad   /* 0x0049CBF0 */
 
 #include "AI/AI_Struc.h"
-#include "AI/DsgMem.h"
 #include "AI/List.h"
 #include "GAM/PlayAnim.h"
 #include "AI/CAM_Base.h"
@@ -348,8 +347,7 @@ extern float MEC_g_xWalkCoeff;   /* 0x004B72C8 */
 /* 0x451790 */
 extern void *__cdecl SND_fn_pstGetLastEventForObjectTypeSound(long type);
 #define AI_M_pfn_SND_pstGetLastEventForType    SND_fn_pstGetLastEventForObjectTypeSound
-/* 0x40A5A0 */
-extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsigned long _ulIndex);
+#include "GAM/Micros.h"
 #define AI_M_pfn_GAM_lSaveBlockEventSlotMemory GAM_fn_lSaveBlockEventSlotMemory
 
 extern void __cdecl SND_pc_fn_vSetSoundFixedGlobal(double dValue);

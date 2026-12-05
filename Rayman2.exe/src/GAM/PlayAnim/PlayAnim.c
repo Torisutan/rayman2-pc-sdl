@@ -23,7 +23,7 @@ void __cdecl fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData, unsigned short);
 
 void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *);
 void __cdecl fn_vInitAllEvents(HIE_tdstSuperObject *, unsigned short);
-unsigned char __cdecl GAM_fn_ucGetTypeOfEvent(tdstEvent *);
+#include "GAM/PlayAnim/PlayEvts.h"
 #define PLA_pfn_vUpdateActivationRaw fn_vUpdateCurrentActivationForCharacter
 #define PLA_pfn_vInitAllEventsRaw    fn_vInitAllEvents
 void __cdecl fn_vPlayEventsSinceLastOneNoLoop(HIE_tdstSuperObject *);
@@ -31,7 +31,6 @@ void __cdecl fn_vPlayEventsSinceLastOneNoLoop(HIE_tdstSuperObject *);
 
 /* 0x004192E0 */
 tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber);
-unsigned char __cdecl GAM_fn_ucGetFirstCallOfEvent(tdstEvent *_p_stEvent);
 /* 0x004194D0 */
 void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *, unsigned long);
 
@@ -1540,8 +1539,7 @@ long __cdecl PLA_fn_bTestNewState(HIE_tdstSuperObject *p_stSuperObject,
 }
 
 /* 0x0040FF70 */
-long __cdecl PLA_fn_bTestCurrentAction(HIE_tdstSuperObject *p_stSuperObject,
-                                       tdxHandleToState h_FirstStateOfAction)
+BOOL PLA_fn_bTestCurrentAction(HIE_tdxHandleToSuperObject p_stSuperObject,tdxHandleToState  h_FirstStateOfAction)
 {
     MS_tdxHandleTo3dData h_Current3dData = M_GetMSHandle(p_stSuperObject, 3dData);
 
@@ -1647,7 +1645,7 @@ long PLA_fn_bTestIfEndOfAction(HIE_tdstSuperObject *hSuperObj)
 }
 
 /* 0x00410340 */
-long __cdecl PLA_fn_bTestIfEndOfAnim(HIE_tdstSuperObject *p_stSuperObject)
+BOOL PLA_fn_bTestIfEndOfAnim(HIE_tdxHandleToSuperObject p_stSuperObject)
 {
     MS_tdxHandleTo3dData h_3dData = M_GetMSHandle(p_stSuperObject, 3dData);
 

@@ -442,13 +442,13 @@ void __cdecl fn_lInitSoundForAnim(void)
 }
 
 /* 0x0040A5A0 */
-void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *_p_stBlockEvent, unsigned long _ulIndex)
+void GAM_fn_lSaveBlockEventSlotMemory(struct _SND_tdstBlockEvent *_p_stBlockEvent,unsigned long _ulIndex)
 {
     GAM_ga_pstBlockEventSlotMemory[_ulIndex] = _p_stBlockEvent;
 }
 
 /* 0x0040A5B0 */
-void *__cdecl GAM_p_stGetBlockEventSlotMemory(unsigned long _ulIndex)
+struct _SND_tdstBlockEvent *GAM_p_stGetBlockEventSlotMemory(unsigned long _ulIndex)
 {
     return GAM_ga_pstBlockEventSlotMemory[_ulIndex];
 }

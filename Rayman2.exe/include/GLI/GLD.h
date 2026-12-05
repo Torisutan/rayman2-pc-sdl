@@ -49,6 +49,11 @@ long __cdecl GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport 
 struct GLD_tdstDeviceAttributes_;
 long __cdecl GLD_bCreateDevice(struct GLD_tdstDeviceAttributes_ *pstDevAttrib, short *p_hDev);
 
+/* 0x00420400 */
+int __cdecl GLD_bIsDeviceHandleValid(GLD_tdhDevice hDev);
+/* 0x00420890 */
+long __cdecl GLD_bGetDeviceAttributes(GLD_tdhDevice hDev, struct GLD_tdstDeviceAttributes_ *pstDevAttrib);
+
 /* 0x00420630 */
 long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev);
 

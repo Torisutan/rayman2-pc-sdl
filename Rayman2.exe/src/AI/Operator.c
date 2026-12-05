@@ -14,8 +14,6 @@ extern unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p
 extern unsigned char __cdecl fn_ucSetFieldValue(unsigned long ulFieldId, void *p_stContext,
                                                 AI_tdstGetSetParam *p_stValue);
 
-unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,tdeDsgVarTypeId eDsgVarTypeId,AI_tdstGetSetParam *p_stGetSetParam);
-
 #include <math.h>
 #include "AI/AI_types.h"
 
@@ -146,10 +144,7 @@ void fn_vSetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,t
 void fn_vSetVectorComponentForAffectOperator(unsigned char ucXYZflag,MTH3D_tdstVector *p_stVector,MTH_tdxReal xReal);
 void fn_vBuildVectorForAffectOperator(unsigned char ucXYZflag,AI_tdstGetSetParam *p_stParam,MTH_tdxReal xReal);
 unsigned char fn_ucGetTreeNbParam(AI_tdstNodeInterpret *p_stTree);
-unsigned char fn_ucAreThereFloatIfYesConvertThem(AI_tdstGetSetParam *p_stParam1,AI_tdstGetSetParam *p_stParam2);
-
-unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex, AI_tdstMind *p_stMind, AI_tdstGetSetParam *p_stGetSetParam);
-void __cdecl fn_vOperatorSetField(unsigned long ulFieldId, void *p_stContext, void *p_stGetSetParam);
+unsigned char fn_ucAreThereFloatIfYesConvertThem(AI_tdstGetSetParam *p_stParam1,AI_tdstGetSetParam *p_stParam2);void __cdecl fn_vOperatorSetField(unsigned long ulFieldId, void *p_stContext, void *p_stGetSetParam);
 
 AI_tdstNodeInterpret *__cdecl fn_p_stScalarOperator(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)

@@ -11,8 +11,6 @@
 #include "AI/CAM_Base.h"
 #include <string.h>
 #include "AI/AI_globals.h"
-
-MTH_tdxReal CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal _xAngle);                /* 0x00473B70 */
 MTH_tdxReal CAM_fn_xComputeHorizontalAngle(MTH3D_tdstVector *_p_stOrgVector, MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stAxisZ); /* 0x00433390 */
 MTH_tdxReal CAM_fn_xComputeVerticalAngle(MTH3D_tdstVector *_p_stOrgVector, MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stAxisZ);   /* 0x004335C0 */
 DNM_tdstReport *fn_pstGetDNMReport(HIE_tdstSuperObject *_p_SuperObjPerso);
@@ -44,8 +42,7 @@ void CAM_fn_vAverageSpeed(MS_tdxHandleToCineinfo _hCineinfo, MTH_tdxReal xTimeWi
 
 extern char cRefAxisIsAlreadyComputed;
 extern char cNoDynChangeTheta;
-void CAM_fn_vComputeRealWantedPos(CAM_tdstUpdateCamera *_p_stStruct);        void CAM_fn_vForceFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct);
-void CAM_fn_vComputeFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct);
+#include "AI/CAM_Vis.h"
 
 void CAM_memcpy(void *dest, void *src, long size)
 {

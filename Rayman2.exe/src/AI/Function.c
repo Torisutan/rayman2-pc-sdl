@@ -1144,8 +1144,8 @@ extern unsigned long __cdecl GAM_PC_fn_ulRemoveSaveSlotNode(long lSlotIndex);
 /* 0x004110E0 */
 extern unsigned long __cdecl GAM_PC_fn_ulEraseSaveSlotDir(long lSlotIndex);
 #define AI_M_pfn_sav_ucOp5d               GAM_PC_fn_ulEraseSaveSlotDir
-/* 0x00407B80 */
-extern unsigned char __cdecl fn_bSaveCurrentGameOptions(void);
+
+#include "GAM/GAM_pc.h"
 #define AI_M_pfn_sav_vOp5d2               fn_bSaveCurrentGameOptions
 
 #include "GAM/GamOpt.h"
@@ -1155,7 +1155,6 @@ extern unsigned long GAM_gs_ulSaveSlotCount2;   /* 0x4A7068 */
 
 /* 0x4A7064 */
 extern long  GAM_gs_lNbSaveSlots;
-#include "GAM/GAM_pc.h"
 #define AI_VSN_ulSlotCount   (*(unsigned long *)&GAM_gs_lNbSaveSlots)
 
 extern char GAM_g_szSlotNameWork_storage[4];   /* 0x0049F8D0 */

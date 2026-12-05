@@ -124,8 +124,6 @@ char * __cdecl GLI_PC_fn_szStristr(char *szHaystack, char *szNeedle)
     return (*p_szNeedle == '\0') ? p_szMatch : NULL;
 }
 
-void __cdecl GLI_PC_fn_vDisableProgressUiAndClearName(struct GLI_PC_stProgressUi *p_stUiObject);
-
 void __cdecl GLI_PC_fn_vResetAndLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject, char *p_szName, int iFmt)
 {
     GLI_PC_fn_vDisableProgressUiAndClearName(p_stUiObject);
