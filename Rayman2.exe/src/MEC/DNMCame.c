@@ -927,12 +927,34 @@ DNM_tdstMecObstacle * __cdecl DNM_p_stObstacleCameraObstacle (
 					MTH3D_M_vSubVector(p_stTempVector, p_stImpactVector, p_stComputedCurrentPosition);
 					if(!MEC_fn_bIsNullVector(p_stTempVector))
 					{
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+						/* the retail compiler subtracts the margin from the unrounded norm and keeps the
+						 * scale on the x87 stack (53 bits) through the three products
+						 * (MTH/MTH_def.h; docs/DEVIATIONS.md 50) */
+						{
+							double dNorm = MTH3D_M_xNormVector(p_stTempVector);
+							double dScale;
+
+							xNormTempVector = (MTH_tdxReal)dNorm;
+							xNorm = (MTH_tdxReal)(dNorm - (MTH_tdxReal)0.02f);
+							if (MTH_M_bLessZero(xNorm))
+							{	MTH3D_M_vNullVector(p_stTempVector);	}
+							else
+							{
+								dScale = (double)xNorm / xNormTempVector;
+								p_stTempVector->xX = (MTH_tdxReal)( p_stTempVector->xX * dScale );
+								p_stTempVector->xY = (MTH_tdxReal)( p_stTempVector->xY * dScale );
+								p_stTempVector->xZ = (MTH_tdxReal)( p_stTempVector->xZ * dScale );
+							}
+						}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 						xNormTempVector = MTH3D_M_xNormVector(p_stTempVector);
 						xNorm = MTH_M_xSub(xNormTempVector, (MTH_tdxReal)0.02f);
 						if (MTH_M_bLessZero(xNorm))
 						{	MTH3D_M_vNullVector(p_stTempVector);	}
 						else
 							MTH3D_M_vMulScalarVector(p_stTempVector, MTH_M_xDiv(xNorm, xNormTempVector), p_stTempVector);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 						MTH3D_M_vCopyVector(p_stLastComputedCurrentPosition, p_stComputedCurrentPosition);
 						MTH3D_M_vAddVector(p_stComputedCurrentPosition, p_stComputedCurrentPosition, p_stTempVector);
 					}
