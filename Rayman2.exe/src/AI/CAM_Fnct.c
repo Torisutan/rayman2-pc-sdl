@@ -32,9 +32,7 @@ extern char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector);
 #define AI_CAM_C_e_MainViewport  1
 
 #define AI_CAM_M_pfn_vSetCineinfoWorkFromCurrent CAM_fn_vSetCineinfoWorkFromCurrent
-/* 0x00474270 */
-extern void __cdecl CAM_fn_vInitCameraStructure(void *_hSuperObjPerso, void *_p_stStruct);
-#define AI_CAM_M_pfn_vInitCameraStructure        CAM_fn_vInitCameraStructure
+#include "AI/CAM_Tool.h"
 
 #define AI_CAM_M_pfn_vComputeReferencePoint(p_stStruct) CAM_fn_vComputeReferencePoint((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
 #define AI_CAM_M_pfn_vComputeTarget(p_stStruct) CAM_fn_vComputeTarget((struct CAM_tdstUpdateCamera_ *)(p_stStruct))

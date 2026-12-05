@@ -11,7 +11,7 @@
 #include "app/regress.h"
 #include "TMR/sdl_timer.h"   /* USE_SDL: GetTickCount from the SDL timer */
 
-extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
+#include "MMG/CpaMmg.h"
 
 extern unsigned char __cdecl SNA_PC_fn_ucGetLoadType(void);
 

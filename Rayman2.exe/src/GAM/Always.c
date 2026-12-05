@@ -18,8 +18,6 @@
 
 #include "AI/AI_types.h"
 
-/* 0x0044BE50 */
-extern HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector, MTH3D_tdstVector *p_stAbsolutePosition);
 #include "GAM/Family.h"
 
 #include "SND/SND.h"

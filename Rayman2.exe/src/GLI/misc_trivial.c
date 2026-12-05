@@ -8,6 +8,7 @@
 #include "HIE/HIE_globals.h"
 #include "MMG/SNA_reloc.h"
 #include "GLI/texture_lifecycle.h"
+#include "GLI/Init_Gli.h"
 #include "MTH/MTH3D.h"
 #include "GAM/GAM_types.h"
 #include "GAM/GAM_globals.h"
@@ -27,7 +28,6 @@ void          __cdecl GLI_PC_fn_vLoadTexGlobalsFull(void);     /* 0x004237f0 */
 void          __cdecl ISI_PC_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc,
                                                         long lCount); /* 0x00431400 */
 void          __cdecl GLI_PC_fn_vResetTextureSlotTables(void); /* 0x0042c6b0 */
-void          __cdecl GLI_FatalExitOrSleep(void);              /* 0x004011c0 */
 int           __cdecl Erm_fn_iMessageBox(const char *_szText, const char *_szTitle, unsigned int _uiStyle); /* 0x004028f0 */
 void          __cdecl SNA_PC_vReloadGptTable(void);            /* 0x0044cf10 */
 void          __cdecl SNA_PC_vReleaseGptTable(void);           /* 0x0044cf60 */
@@ -84,8 +84,6 @@ void __cdecl FUN_00421820(void)
     }
     SNA_g_pGptContext = NULL;
 }
-
-void __cdecl FUN_00424fe0(unsigned char ucChannel);
 
 /* 0x00421860 */
 void __cdecl FUN_00421860(unsigned char ucChannel)

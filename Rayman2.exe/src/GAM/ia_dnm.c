@@ -33,13 +33,7 @@ MTH3D_tdstMatrix *__cdecl PLA_fn_stGetAngularSpeedMatrix(HIE_tdstSuperObject *p_
 #include "MEC/MecBase.h"
 
 #include "GLI/Material.h"
-extern ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject(MTH3D_tdstVector *p_stVertexA,
-                                                                     MTH3D_tdstVector *p_stVertexB,
-                                                                     MTH3D_tdstVector *p_stVectAB,
-                                                                     ACP_tdxHandleOfObject p_stGeomObj,
-                                                                     ACP_tdxIndex xNbMaxElements,
-                                                                     ACP_tdxIndex *p_xNbElements,
-                                                                     struct GLI_tdstDataOfElement_ *d_stDataOfElement);
+#include "INT/IntersGO.h"
 extern void GEO_vGetFaceSurfaceSpeed(ACP_tdxHandleOfObject hObject, ACP_tdxIndex xElement,
                                      ACP_tdxIndex xFace, MTH3D_tdstVector *p_vSpeed);
 

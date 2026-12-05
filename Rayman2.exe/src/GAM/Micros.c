@@ -41,7 +41,6 @@ long __cdecl RetObjetSonoreSwitchAnim(long indice, long toto);
 #include "SND/sndreal.h"
 #define GAM_pfn_RetObjetSonoreMicroLinkAnim ((void *)&RetObjetSonoreLinkAnim)
 
-extern long __stdcall SND_pc_fn_bNop0(void);   /* 0x00454F30 */
 #define GAM_pfn_RetObjetSonoreDefault       ((void *)&SND_pc_fn_bNop0)
 #define GAM_pfn_RetObjetSonoreExtraCoefMusic ((void *)&RetObjetSonoreExtraCoefMusic)
 extern int __stdcall SND_fn_bCanSetOptions(void);

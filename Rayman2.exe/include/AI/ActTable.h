@@ -12,4 +12,7 @@ EXTERN_AI_DLL CPA_EXPORT void fn_vInitActionTable(struct AI_tdstIntelligence_ *p
 
 #undef EXTERN_AI_DLL
 
+/* 0x004668E0 */
+void __cdecl FUN_004668e0(int iIgnored);
+
 #endif

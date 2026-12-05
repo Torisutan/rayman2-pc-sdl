@@ -1260,7 +1260,7 @@ unsigned int __cdecl GLI_AddToProgressBar(int lIncrement)
     return ulNewPos;
 }
 
-void __cdecl GLI_PC_fn_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch, long lHeight, long lArg4, long lArg5, long lArg6, long lArg7);
+#include "GLI/misc_trivial.h"
 #include "GLI/mater_st.h"
 
 /* 0x00424bb0 */

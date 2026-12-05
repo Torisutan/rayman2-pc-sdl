@@ -43,3 +43,11 @@ extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[C_lMaxLightInView
 #define gs_CurrentNumberOfLightInViewport g_lActiveLightCount
 
 void __cdecl GLI_vSetLightActivityForChar(int iNum, unsigned char ucState); /* 0x00426A70 */
+
+/* 0x00421FD0 */
+void __cdecl GLI_PC_fn_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch, long lHeight,
+                                                   long lArg4, long lArg5, long lArg6, long lArg7);
+/* 0x00424EF0 */
+void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *szValue);
+/* 0x00424FE0 */
+void __cdecl FUN_00424fe0(unsigned char ucChannel);

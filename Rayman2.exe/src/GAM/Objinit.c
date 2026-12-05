@@ -543,7 +543,7 @@ void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSup
     }
 }
 
-extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
+#include "GLI/texture_lifecycle.h"
 #include "MMG/CpaMmg.h"
 #include "MMG/MMG_globals.h"
 #include "GEO/GeoMem.h"

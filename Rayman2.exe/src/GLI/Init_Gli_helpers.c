@@ -68,8 +68,7 @@ static const char GLI_HELP_szErrBodyCould_storage[] =
 
 extern int __cdecl Erm_fn_iMessageBox(const char *, const char *, int);
 
-extern void __cdecl GLI_vCloseGli(void);
-extern void __cdecl GLI_xInitGli(void);
+#include "GLI/Init_Gli.h"
 extern void __cdecl GLI_vComputeTextures(void);
 extern long __cdecl GLD_fn_bChangeDeviceDisplayMode(short hDev);
 

@@ -58,4 +58,7 @@ tdxHandleToFamilyList fn_h3dDataGetFamily(MS_tdxHandleTo3dData h_3dData)
 	return(h_3dData->h_Family);
 }
 
+/* 0x00418960 */
+char __cdecl FUN_00418960(void);
+
 #endif

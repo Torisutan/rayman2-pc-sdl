@@ -142,7 +142,7 @@ void *MMG_PC_g_pvCheckToolhelpExit;      /* 0x00510C18 */
 
 #endif /* RAYMAN2_NO_PROTECTION */
 
-void __cdecl GLI_FatalExitOrSleep(void);   /* 0x004011C0 */
+#include "GLI/Init_Gli.h"
 
 #ifndef RAYMAN2_NO_PROTECTION   /* LCG, code pool, process enumeration, CD check */
 #pragma optimize("y", off)

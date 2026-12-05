@@ -15,10 +15,7 @@
 
 MTH_tdxReal g_xZWater = MTH_C_ZERO;
 
-extern long __cdecl COL_lHaveITakeSThgIntoTheMug (DNM_tdstMecObstacle *_a_stResultObstacle,
-                                                  HIE_tdstSuperObject *_p_stSupObj,
-                                                  POS_tdstCompletePosition *_p_stStartPosition,
-                                                  POS_tdstCompletePosition *_p_stEndPosition);
+#include "GAM/Collisio.h"
 
 #include "GAM/Actions/Brain.h"
 

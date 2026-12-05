@@ -30,7 +30,6 @@ void __stdcall SND_fn_vDesInitCD(void);
 void __stdcall SND_fn_vDesInitRecord(void);
 void __stdcall SND_fn_vSynchroCD(void);
 SndBool __stdcall SND_fn_bLoadResBinaryCd(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
-SndBool __cdecl SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 SndBool __cdecl SND_pc_fn_bLoadResRatioStride36(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 SndBool __stdcall SND_fn_bSetResourceStaticVolumeSxd(long a, long b);
 SndBool __stdcall SND_fn_bSetResourceStaticVolumeMidi(long a, long b);

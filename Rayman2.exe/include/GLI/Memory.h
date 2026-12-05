@@ -15,3 +15,7 @@ void __cdecl GLI_PC_fn_vFreeIfNotNull(void **ppUser);
 
 /* 0x00419650 */
 void __cdecl GLI_PC_v_vTmpFree(void *pUser);
+
+/* 0x0045DBE0 */
+void __cdecl GLI_PC_fn_vInitGliBlock0(uint32_t ulSize);
+void __cdecl GLI_PC_fn_vInitGliBlock1(uint32_t ulSize);

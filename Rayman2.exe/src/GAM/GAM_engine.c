@@ -44,29 +44,19 @@ char *GAM_gs_pszHiddenSlot = (char *)GAM_ENG_szHiddenSlot;  /* 0x0049F8C0 */
 
 #include "SND/SND.h"
 
-/* 0x004099d0 */
-void __cdecl FUN_004668e0(int iIgnored);
-unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uSlot);
-
 /* 0x004A71A4 */
 GMT_tdxHandleToGameMaterial GAM_PC_g_hEngineGameMaterial;
 
 #include "GAM/a3x_mem.h"
 #include "IPT/IPT_Str.h"
 
-extern void __cdecl SNA_PC_vVerifyCdLevelsFile(void);   /* 0x44DE60 */
-extern char __cdecl FUN_00418960(void);
-extern void __cdecl FUN_00421820(void);
-extern void __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);
+#include "GLI/misc_trivial.h"
 
 #define GAM_g_stMainCharacterPosition (GAM_g_stEngineStructure.stMainCharacterPosition)
 #define GAM_g_stMainCameraPosition    (GAM_g_stEngineStructure.stMainCameraPosition)
 
 #include "MTH/MTH_fopt.h"
-extern void __cdecl GLI_PC_fn_vSetOverlayDevice(unsigned short, unsigned short, void *);
-extern void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);
-extern void __cdecl FUN_00407760(void);
-extern unsigned char __cdecl FUN_0044f4f0(void);
+#include "GLI/ui_state.h"
 
 extern void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds();
 #include "SND/sound3D.h"
@@ -95,8 +85,7 @@ extern struct IPT_tdstInput_ IPT_g_hInputStructure;
 
 #include "INO/INO.h"
 
-/* 0x403290 */
-extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
+#include "GLI/CdFileLoader.h"
 #include "GAM/Family.h"
 #include "FON/FonPub.h"
 
@@ -105,8 +94,6 @@ extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
 extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
 extern void (__cdecl *p_fn_vDisplayAll)(void);   /* 0x0049F380 */
 
-/* 0x500554 */
-extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
 #include "MMG/CpaMmg.h"
 
 /* 0x0045EDA0 */

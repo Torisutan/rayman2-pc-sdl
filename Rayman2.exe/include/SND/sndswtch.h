@@ -12,6 +12,8 @@ void SND_CALL SND_fn_vPauseSwitch(long voice);
 void SND_CALL SND_fn_vResumeSwitch(long voice);
 
 SndBool SND_fn_bLoadResBinarySwitch(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
+/* 0x0045A9A0 */
+SndBool SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
 
 SndReal SND_CALL SND_fn_rGetPosSwitch(long voice);
 

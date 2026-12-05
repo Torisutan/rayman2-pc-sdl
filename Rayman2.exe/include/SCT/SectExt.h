@@ -7,6 +7,10 @@
 #include "cpa_expt.h"
 #include "SCT/Sector.h"
 
+/* 0x0044BE50 */
+extern CPA_EXPORT HIE_tdstSuperObject *SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *_SECT_hFatherSector,
+																   MTH3D_tdstVector *_p_stAbsolutePosition);
+
 #ifndef CODEWARRIOR
 static
 #endif

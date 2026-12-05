@@ -9,16 +9,12 @@ extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *
 #include <string.h>
 #include "GLI/ui_reset_redraw.h"
 extern long __cdecl GLD_bFlipDeviceWithSynchro(short hDev_unused, int eSynchro_unused); /* 0x00420f50 */
-extern void __cdecl GLI_PC_fn_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch, long lHeight,
-                                                          long lArg4, long lArg5, long lArg6,
-                                                          long lArg7); /* 0x00421fd0 */
+#include "GLI/misc_trivial.h"
 
 #define GLI_PC_g_lOverlayBufferSize  (GLI_PC_g_stProgressUi.lBufferSize)
 #define GLI_PC_g_p_vOverlayBuffer    (GLI_PC_g_stProgressUi.p_vBuffer)
 #define GLI_PC_g_lOverlayBufferDimC  (GLI_PC_g_stProgressUi.lBufferDimC)
 #define GLI_PC_g_lOverlayBufferDim8  (GLI_PC_g_stProgressUi.lBufferDim8)
-
-void __cdecl GLI_PC_fn_vShowProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject);
 
 #ifdef RAYMAN2_FIX_BUGS
 #include <stdlib.h>
@@ -79,11 +75,13 @@ void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void)
 }
 #include "GAM/GAM_globals.h"
 #define GLI_PC_p_hCdFallbackFile (&GLI_PC_g_hCdFallbackFile)
-extern void __cdecl GLI_FatalExitOrSleep(void);
+#include "GLI/Init_Gli.h"
 
 static const char GLI_CD_szInsertMsg[] = "Please insert the CD";
 
 static const char GLI_CD_szPathFmt[]   = "%c\\\\%s";
+
+#include "GLI/CdFileLoader.h"
 
 void __cdecl GLI_PC_fn_vOpenFileWithCdFallback(char *path)
 {

@@ -34,10 +34,6 @@ HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
 
 #define AI_M_pfn_MSWay_lGetNumberWP    MSWay_fn_lGetNumberWayPointInPath
 #define AI_M_pfn_MSWay_lGetCurrentIdx  MSWay_fn_lGetCurrentIndexInPath
-extern float __cdecl WP_fnx_WayPoint_GetRadius(void *_hWayPoint);
-/* 0x00487830 */
-extern void __cdecl WP_fnv_WayPoint_GetVertex(void *_hWayPoint, void *_pstVector);
-#define AI_M_pfn_WP_vGetVertex_rail    WP_fnv_WayPoint_GetVertex
 
 #define AI_M_pfn_fn_ulGetCapabilities fn_ulGetCapabilities
 
@@ -96,8 +92,8 @@ long WPG_fn_lNumberOfWaypointOfGraph (WP_tdHandleOfGraph hGraph) {
 
 /* 0x00480050 */
 WP_tdhWayPoint __cdecl WPG_fn_hGetWaypointOfGraph(WP_tdHandleOfGraph hGraph, int iIndex, long *_plTypeOfWP);
-/* 0x00487860 */
-extern void __cdecl WP_fnv_WayPoint_ComputeLocation(WP_tdhWayPoint _hWayPoint, MTH3D_tdstVector *_p_stVertex);
+
+#include "AI/WPWayPt.h"
 
 #define AI_M_pfn_HIE_bDetectIntersectSegmentWithSuperObject(a, b, c) \
     HIE_bDetectIntersectSegmentWithSuperObject((MTH3D_tdstVector *)(a), (MTH3D_tdstVector *)(b), (HIE_tdstSuperObject *)(c))

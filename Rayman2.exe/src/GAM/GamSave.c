@@ -57,9 +57,6 @@ unsigned char __cdecl fn_bLoadDefaultGameOptions(void);
 extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;
 #define GAM_PC_g_ucMode6SaveFlag  GAM_PC_g_ucMode6SaveFlag_storage
 
-/* 0x004104A0 */
-unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uSlot);
-
 unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName);
 
 extern void __cdecl SND_fn_vSetVolumeLineSound(void *pLine, long lNewVolume);

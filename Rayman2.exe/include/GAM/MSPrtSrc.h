@@ -20,4 +20,7 @@ void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc 
 /* 0x0042DB30 */
 extern CPA_EXPORT GAM_tdxHandleToFootPathEffect fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
+/* 0x00414E70 */
+void __cdecl FUN_00414e70(float xRate);
+
 #endif

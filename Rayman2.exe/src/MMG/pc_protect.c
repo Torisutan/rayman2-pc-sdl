@@ -248,8 +248,6 @@ void __cdecl MMG_PC_fn_vFillTamperApiTable(unsigned long *_p_ulTable)
 
 typedef unsigned long (__cdecl *MMG_PC_tdpfnTamperBlock)(unsigned char *p_ucDst, unsigned long *p_ulTable);
 
-unsigned int __cdecl MMG_PC_fn_ulStepLcgState(void);
-
 #pragma optimize("", off)
 
 void __cdecl MMG_PC_fn_vRunTamperCodeBlock(AI_tdstMind *volatile p_stMind)

@@ -6,8 +6,6 @@
 #include "MMG/MMG_globals.h"
 #include "MMG/CpaMmg.h"
 #include "IPT/MemIPT.h"
-
-extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
 extern short __cdecl INO_fn_wDeactivateDevice(INO_tdhDevice hDev);
 
 unsigned char g_ucIPTModuleId = 0xFF; /* 0x004A0CFC */

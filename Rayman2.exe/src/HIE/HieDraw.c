@@ -768,7 +768,7 @@ extern unsigned char fn_ucGetNumberOfRLIFromCharacter(HIE_tdstSuperObject *hSprO
 
 void HIE_PC_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj);
 
-char __cdecl FUN_00418960(void);
+#include "GAM/Actions/3dData.h"
 
 POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void)
 {

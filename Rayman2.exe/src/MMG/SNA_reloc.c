@@ -19,7 +19,7 @@ extern unsigned int __cdecl GLI_AddToProgressBar(int lIncrement);
 extern void         __cdecl GLI_PC_fn_vFree(void **ppUser);   /* 0x45DCE0 */
 
 extern int          __cdecl Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle);  /* 0x004028F0 */
-extern void         __cdecl GLI_FatalExitOrSleep(void);                                                 /* 0x004011C0 */
+#include "GLI/Init_Gli.h"
 
 extern unsigned char g_ucGameModuleId;   /* 0x0049F630 */
 extern unsigned char g_ucGEOModuleId;    /* 0x0049FBBC */
@@ -75,8 +75,8 @@ static const char SNA_C_szExtRtl_storage[]   = ".rtl";
 #define SNA_C_szExtRtl          (SNA_C_szExtRtl_storage)
 
 #define SNA_p_pcGetBaseDir      FIL_PC_fn_szGetDirectoryOfLevels
-/* 0x00418960 */
-extern char __cdecl FUN_00418960(void);
+
+#include "GAM/Actions/3dData.h"
 #define SNA_p_bEmbeddedGate     FUN_00418960
 unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile);   /* 0x0044E8A0 */
 #define SNA_p_iAskInsertCd(t, c, s) Erm_fn_iMessageBox((char *)(t), (char *)(c), (unsigned int)(s))
@@ -775,7 +775,6 @@ void __cdecl SNA_PC_vFreeGptTable(SNA_PC_tdstGptTable *_p_stGpt)
     }
 }
 
-extern unsigned int __cdecl MMG_PC_fn_ulStepLcgState(void);
 extern long __stdcall MMG_PC_fn_bFlushInstructionCache(void *hProcess, const void *p_vBase, unsigned long ulSize);
 extern long __stdcall MMG_PC_fn_bCloseHandle(void *hObject);
 

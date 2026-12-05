@@ -17,7 +17,6 @@ extern unsigned char __cdecl fn_bMSLightGetLocalLight(void *h_MSLight);       /*
 extern unsigned char __cdecl fn_bMSLightGetOnlyLocalLight(void *h_MSLight);   /* 0x416240 */
 
 extern HIE_tdstSuperObject *SECT_hFatherSector;
-HIE_tdstSuperObject *SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *_hFather, MTH3D_tdstVector *_p_stAbsolutePosition);
 HIE_tdstSuperObject *HIE_fn_hGetChildNumber(HIE_tdstSuperObject *_hParent, long _lNumber);
 void *fn_p_stMSLightGetLight(void *h_MSLight);
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);

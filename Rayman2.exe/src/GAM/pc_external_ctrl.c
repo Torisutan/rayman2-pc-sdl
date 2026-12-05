@@ -47,13 +47,8 @@ extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
 /* 0x0042DEC0 */
 void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam);
 
-/* 0x00403290 */
-extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
-
 #include "GLI/Init_Gli_helpers.h"
 #include "GLI/misc_trivial.h"
-extern void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *value);
-extern void __cdecl FUN_00424fe0(unsigned char ucChannel);
 
 #include "GEO/GeoMem.h"
 #include "IPT/IPT_Main.h"
@@ -64,9 +59,6 @@ extern void __cdecl FUN_00424fe0(unsigned char ucChannel);
 /* 0x004928d0 */
 extern unsigned char FIL_PC_g_ucInitMarker;
 
-/* 0x0041bc60 */
-extern void __cdecl FUN_00421860(unsigned char ucChannel);
-
 /* 0x00501420 */
 static char GAM_PC_szDirTail[16];
 #include "SND/sndtype.h"
@@ -75,20 +67,16 @@ static char GAM_PC_szDirTail[16];
 /* 0x004A22A4 */
 unsigned char GAM_PC_g_ucLevelMemInitPasses = 2;
 
-void __cdecl GLI_PC_fn_vInitGliBlock0(uint32_t ulSize);
-void __cdecl GLI_PC_fn_vInitGliBlock1(uint32_t ulSize);
+#include "GLI/Memory.h"
 #include "FON/FonPub.h"
 
 /* 0x0044f530 */
 static const char GAM_PC_szPleaseInsertCD[] = "Please insert the CD";
 
-extern void __cdecl GLI_FatalExitOrSleep(void);
-
-extern long __cdecl GLI_fnl_InitDll(void);
+#include "GLI/Init_Gli.h"
 
 #  define GLILOAD_ERR_MSG    "Graphics Dll not found, run install"  /* 0x0049f3c8 */
 #  define GLILOAD_ERR_TITLE  "Setup problem"                        /* 0x0049f3ec */
-extern void __cdecl GLI_FatalExitOrSleep(void);   /* 0x004011C0 */
 
 #define GAM_PC_M_vNop8 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
@@ -119,47 +107,28 @@ void __cdecl GAM_PC_fn_vLoadExternalCtrlSoundBanks(void);
 
 #include "GAM/GamOpt.h"
 #include "GLD/GLD_Pu1.h"
-void __cdecl GLI_PC_fn_vOpenFileWithCdFallback(char *path);            /* 0x0045ECC0 */
+#include "GLI/CdFileLoader.h"
 #include "GLI/Texture.h"
 
 #include "INO/INO.h"
 
 #include "GLI/GLI_globals.h"
 
-extern void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);                                          /* 0x0045ec40 */
-extern void __cdecl GLI_PC_fn_vShowProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject);        /* 0x0045ee10 */
-extern void __cdecl GLI_PC_fn_vDisableProgressUiAndClearName(struct GLI_PC_stProgressUi *p_stUiObject);                          /* 0x0045fc70 */
-extern void __cdecl GLI_PC_fn_vResetAndLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject, char *p_szName, int iFmt); /* 0x0045fbf0 */
+#include "GLI/ui_state.h"
+#include "GLI/ui_reset_redraw.h"
 extern long __cdecl SND_pc_fn_lGetTwicePlus25(void);                           /* 0x00451440 */
-
-/* 0x00450480 */
-extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
 
 #include "SND/SND.h"
 #include "SND/sndres.h"
 #include "SND/sndevent.h"
 #include "SND/sndldbin.h"
 
-extern void *__cdecl GLI_PC_fn_p_vAlloc(unsigned long ulSize);                         /* 0x0045DC60 */
-
-/* 0x004508a0 */
-extern void *__cdecl GAM_PC_fn_hGetAppInstance(void);
-
-extern void __cdecl FUN_0045ec20(void);
+#include "GAM/GAM_pc.h"
 
 #include "GAM/ObjType.h"
 
-extern unsigned char __cdecl GAM_PC_fn_bBuildSaveSlotPath(char *p_szOut, long lSlot);
-
-unsigned char __cdecl FUN_0044f4f0(void);
-void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);
 void GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
-void __cdecl GAM_PC_fn_vLoadGliDll(void);
 void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount);
-
-void __cdecl FUN_0044f500(unsigned char ucValue);
-
-void __cdecl FUN_00414e70(float xRate);
 
 #include "GAM/a3x_mem.h"
 
@@ -786,7 +755,7 @@ void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount)
 
             /* 0x450913 */
             IPT_PC_fn_vInitInputDevices((short)GAM_PC_fn_ulReadExternalCtrlDword(),
-                                        (HINSTANCE)GAM_PC_fn_hGetAppInstance(),
+                                        GAM_PC_fn_hGetAppInstance(),
                                         (HWND)GAM_fn_hGetWindowHandle(), 0);
             break;
         }

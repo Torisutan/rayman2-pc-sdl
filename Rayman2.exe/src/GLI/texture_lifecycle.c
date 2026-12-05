@@ -15,30 +15,23 @@ extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
 
 unsigned long GLI_g_ul503d58;
 
-void __cdecl GLI_PC_fn_vFree(void **ppUser);
-void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void);
+#include "GLI/Memory.h"
+#include "FIL/File.h"
 extern void *GLI_gs_p_ConvertBufferMipMapping;   /* 0x00503d50 */
 
 #include "GLI/GLI_globals.h"
 
 unsigned long __cdecl GLI_PC_fn_vTrackMaxTextureBytes(void);
-void *__cdecl GLI_PC_fn_p_vAlloc(unsigned long ulSize);
 extern long (__cdecl *GLI_g_pfn_SetCommonData)(char const *, void *);
 
 /* 0x00426A00 */
 extern unsigned long GLI_g_ulNumberOfLoadedTexture;
-void __cdecl FIL_fn_vInitGlobalHandleToFileInConcatFile(void);
 long __cdecl GLI_PC_fn_lGetTexturesMemMode(void);
 
 void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned char ucChannel);
 
 #include "GLI/devinfo.h"
-unsigned char __cdecl fn_bMicroGetActivationFlag(void *hTexture);
-int __cdecl GLI_PC_fn_lHalveTextureWidth(struct GLI_tdstTexture_ *hTexture);
-int __cdecl GLI_PC_fn_lHalveTextureHeight(struct GLI_tdstTexture_ *hTexture);
-int __cdecl GLI_PC_fn_lHalveTextureMipBoth(struct GLI_tdstTexture_ *hTexture);
-
-void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
+#include "GLI/texture_mipmap.h"
 
 void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned char ucChannel)
 {

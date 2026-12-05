@@ -17,16 +17,12 @@ extern void  __cdecl FUN_004239d0(void);
 extern void  __cdecl FUN_004239e0(void);
 #include "GLI/GLD.h"
 #include "GLI/Camera.h"
-extern void  __cdecl GLI_xAdjustCameraToViewport2(void *p_stDev, void *p_stVpt, void *p_stCam);
+#include "GLI/AdjustCamera.h"
 extern unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(void *p_stObj, POS_tdstCompletePosition *p_stMatA,
                                                                POS_tdstCompletePosition *p_stMatB, void *p_stCam,
                                                                void *p_stRect, unsigned long ulFlags);
-extern void  __cdecl POS_fn_vSetIdentityMatrix(POS_tdstCompletePosition *p_stPos);
-extern void  __cdecl POS_fn_vMulMatrixVertex(MTH3D_tdstVector *_p_stDest, POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stSource);
-extern void  __cdecl POS_fn_vMulMatrixVector(MTH3D_tdstVector *_p_stDest, POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stSource);
-extern void  __cdecl POS_fn_vGetRotationMatrix(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stI, MTH3D_tdstVector *_p_stJ, MTH3D_tdstVector *_p_stK);
-extern void  __cdecl POS_fn_vSetRotationMatrix(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stI, MTH3D_tdstVector *_p_stJ, MTH3D_tdstVector *_p_stK);
-extern void  __cdecl AGO_vProcessAllParts(void *p_stVpt);
+#include "POS/POS_types.h"
+#include "AGO/AGO.h"
 extern void  __cdecl HIE_fn_vSendSuperObjectToViewport(void *_hVpt, void *_hSprObj, long _lDrawMask);
 #include "SPO/HieMtStk.h"
 #include "SPO/HieExt.h"

@@ -71,6 +71,8 @@ extern CPA_EXPORT unsigned char fn_bIsEngineInPause(void);
 
 /* 0x00405170 */
 void GAM_PC_fn_vDeleteEngineFixViewport(void);
+/* 0x00405850 */
+void __cdecl GAM_PC_fn_vLoadGliDll(void);
 
 #if defined(__cplusplus)
 }

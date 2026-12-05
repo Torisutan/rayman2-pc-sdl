@@ -5,14 +5,7 @@
 #include "GLI/GLI_types.h"
 #include "GLI/GLI_globals.h"
 
-/* 0x0048E820 */
-ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject(MTH3D_tdstVector *p_stVertexA,
-                                                              MTH3D_tdstVector *p_stVertexB,
-                                                              MTH3D_tdstVector *p_stVectAB,
-                                                              GEO_tdstGeometricObject *p_stGeomObj,
-                                                              ACP_tdxIndex xNbMaxElements,
-                                                              ACP_tdxIndex *p_xNbElements,
-                                                              GLI_tdstDataOfElement *d_stDataOfElement);
+#include "INT/IntersGO.h"
 
 typedef int BOOL;
 

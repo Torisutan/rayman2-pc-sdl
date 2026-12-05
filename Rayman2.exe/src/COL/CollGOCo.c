@@ -154,6 +154,7 @@ COL_fn_vAddInStaticCollisionTable(MTH_tdxReal       _xT,
 
 #include "GAM/Actions/CollSet.h"
 #include "GAM/Actions/SectInfo.h"
+#include "GAM/Collisio.h"
 long __cdecl COL_lHaveITakeSThgIntoTheMug(DNM_tdstMecObstacle *_a_stResultObstacle,
                                           HIE_tdstSuperObject *_p_stSupObj,
                                           POS_tdstCompletePosition *_p_stStartPosition,

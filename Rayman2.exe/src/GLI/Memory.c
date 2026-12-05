@@ -8,7 +8,6 @@
 #include "ERM/CpaError.h"
 
 #include "GLI/ErrGLI.h"
-extern void __cdecl Mmg_fn_cCheckAlignmentValidity(void);
 
 /* 0x0045dbb0 */
 void GLI_PC_fn_vFirstInitErrAndMemory(void)

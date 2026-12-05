@@ -84,8 +84,7 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
     return 1;
 }
 
-extern HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector, MTH3D_tdstVector *p_stAbsolutePosition);
-extern char __cdecl SECT_fn_bIsThisSectorVirtual(void *_hSprObjSector);
+#include "SCT/Sector.h"
 
 extern ACP_tdxBool INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stMinPoint, MTH3D_tdstVector *p_stMaxPoint, MTH_tdxReal *_p_xT);
 
@@ -166,7 +165,7 @@ static __inline unsigned char AI_F1_uc3dDataGetLightComputationFrequency(MS_tdxH
 
 #include "GAM/STRUCTUR/Engmode.h"
 
-extern long __cdecl SND_fn_lGetVolumeLineSound(void *pLine);
+#include "SND/SND.h"
 /* 0x4FF7CC */
 extern void *GAM_g_lSoundVolumeLineMusic;
 extern void *GAM_g_lSoundVolumeLineSound;
@@ -204,8 +203,8 @@ long __cdecl fn_xMSSoundGetBackGroundDistance(void *h_MSSound);
 /* 0x00479220 */
 extern unsigned short __cdecl fn_xMaskOfObstacle(void *_p_stObstacle);
 #define AI_M_pfn_fn_xMaskOfObstacle_fn1       fn_xMaskOfObstacle
-/* 0x0042DB40 */
-extern unsigned char __cdecl GMT_fn_xTestCollideIdentifierTypeOfGameMaterial(GMT_tdxHandleToGameMaterial _hGameMat, unsigned short _uwType);
+
+#include "GMT/GMT_types.h"
 #define AI_M_pfn_GMT_xTestCollideIdType_fn1   GMT_fn_xTestCollideIdentifierTypeOfGameMaterial
 
 #define AI_C_xDegToRad_f1   0.017453292f
@@ -239,7 +238,7 @@ static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleTo
 	return (hChannelArray) ? hChannelArray[uwChannelNumber].hSupObject : NULL;
 }
 
-extern char *__cdecl FUN_0042E540(struct IPT_tdstEntryElement_ *hEntry);
+#include "IPT/IPT.h"
 #define AI_M_pfn_pc_szResolveButtonName  FUN_0042E540
 
 /* 0x004221F0 */
@@ -249,7 +248,7 @@ extern long __cdecl pc_GLI_lGetCurrentResolution(void);
 extern long __cdecl pc_GLI_bGetResolutionName(long lMode, char *szName);
 #define AI_M_pfn_pc_GLI_lGetCurrentResolution pc_GLI_lGetCurrentResolution
 #define AI_M_pfn_pc_GLI_vGetResolutionName   pc_GLI_bGetResolutionName
-extern long __cdecl fn_lGetNbAvailableSlots(void);
+#include "GAM/GAM_pc.h"
 #define AI_M_pfn_fn_lGetNbAvailableSlots     fn_lGetNbAvailableSlots
 
 char AI_PC_szResolutionNameBuf[60];

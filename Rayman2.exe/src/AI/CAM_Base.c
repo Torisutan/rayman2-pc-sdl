@@ -5,6 +5,7 @@
 #include "GAM/GAM_types.h"
 #include "GAM/ChanList.h"
 #include "MTH/MTH_xNeg.h"
+#include "AI/CAM_Tool.h"
 
 /* 0x00414070 */
 unsigned char __cdecl CAM_fn_cCineInfoGetChannel(void *_hCineInfoWork);
@@ -19,8 +20,6 @@ char cRefAxisIsAlreadyComputed;
 
 /* 0x4E92FC */
 char cNoDynChangeTheta;
-
-ACP_tdxBool CAM_fn_bEqualVectorWithEpsilon(MTH3D_tdstVector *_p_stVector1, MTH3D_tdstVector *_p_stVector2, MTH_tdxReal _xEpsilon);
 
 /* 0x00473BB0 */
 void CAM_fn_vGetPersoSightAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stAxis, MTH3D_tdstVector *_p_stAxisZ);
@@ -196,8 +195,6 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 }
 
 extern struct tdstInternalStructurCineinfo_ gst_Ideal;
-
-#include "AI/CAM_Tool.h"
 
 #include "MEC/DNMRepor.h"
 #include "MEC/ParsData.h"
@@ -670,7 +667,6 @@ char cJustBetterPos = 0;
 
 #include "AI/CAM_Vis.h"
 char CAM_fn_cIsWantedPosIncorrect(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWantedPos, char _cMode);
-void CAM_fn_vInitCameraStructure(HIE_tdstSuperObject *_hSuperObjPerso, CAM_tdstUpdateCamera *_p_stStruct);
 
 char CAM_fn_cConstraintMoveCutTestAngle(CAM_tdstUpdateCamera *_p_stStruct, MTH_tdxReal _xAngle)
 {

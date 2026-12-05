@@ -11,8 +11,7 @@
 #include "GMT/GMT_types.h"
 
 extern DNM_tdstMecObstacle *g_a_stObstacle;
-/* 0x00494290 */
-extern long __cdecl COL_lHaveITakeSThgIntoTheMug (DNM_tdstMecObstacle *_a_stResultObstacle, HIE_tdstSuperObject *_p_stSupObj, POS_tdstCompletePosition *_p_stStartPosition, POS_tdstCompletePosition *_p_stEndPosition);
+#include "GAM/Collisio.h"
 
 static MTH_tdxReal MEC_fn_xNegOpt(MTH_tdxReal xA)
 {

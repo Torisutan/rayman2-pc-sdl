@@ -211,8 +211,6 @@ void __cdecl stop_son_all(void);
 
 void __cdecl stop_son_type_all(long type);
 
-void __cdecl stop_all_son_objet(long indice, long type);
-
 static int g_iNbActiveMicros;   /* 0x004B74A8 */
 
 /* 0x00452780 */
@@ -223,8 +221,6 @@ typedef void (__cdecl *t_SND_fn_get_param_objet)(
 /* 0x00455C20 */
 typedef void (__stdcall *t_SND_fn_vAddHistoric)(
     SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
-
-void __cdecl stop_un_son_objet(long indice,long type,SND_tduRefEvt evt);
 
 #include "SND/sndrnd.h"
 
@@ -258,22 +254,15 @@ typedef struct LISTE_MICRO_{
         SNDLST2_M_DynamicAnchorDeclaration(pMICRO_DESCRIPTION) pList;
 }LISTE_MICRO;
 
-long __cdecl SND_fn_lSendRequestSoundIndexed( long lPcExtra, long indice, long type, SND_tduRefEvt evt, long prio, void *proc);
-
 /* 0x00455CB0 */
 typedef void (__stdcall *t_SND_fn_vSetVolumeLine)(void *pLine, long lNewVolume);
 
 /* 0x00455C90 */
 typedef void (__stdcall *t_SND_fn_vAddVolumeLine)(void *pLine);
 
-/* 0x004534A0 */
-void __cdecl SND_pc_fn_vCopyTypeSubTableDefault(long lTypeId);
-
 static LISTE_MICRO micros_sound;   /* 0x004B7490 *//* 0x004A24B8 */
 
 static SND_pc_tdstAllRetObjectSoundKey SND_pc_g_stRetObjectSoundKeyDefault;
-
-SndBool __stdcall SND_pc_fn_bNop0(void);
 
 SndBool __stdcall SND_fn_bTestSnd_Win32(void);
 
@@ -286,8 +275,6 @@ SndBool __stdcall SND_fn_bTestSnd_Win32(void);
 SndBool __cdecl SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 
 /* 0x00457A10 */
-void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist);
-
 static long fn_rRetMicroSoundSndReal1Default(long indice);
 
 /* 0x00457DE0 */
@@ -308,13 +295,6 @@ void init_micro_fct(void);
 void init_object_type(void);
 
 void init_association(void);
-
-/* 0x0045AB10 */
-void SND_pc_fn_vFreeObjectTypeTable(void);
-
-void SND_pc_fn_vFreeVolumeLines(void);
-
-void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo);
 
 static long SND_pc_g_lUnnamedA207C = 3;   /* 0x004A207C */
 
@@ -1856,11 +1836,6 @@ typedef void *(__stdcall *t_SND_PtrVoidFn)(void);
     }                                                                              \
     else (slot) = (type)(fallback)
 
-void __cdecl SND_pc_fn_vLoadCanFreeDataMPEG(HMODULE hModule);
-
-void __cdecl SND_pc_fn_vLoadDbgProcs(HMODULE hModule);
-
-void __cdecl SND_pc_fn_vLoadCanFreeDataADPCM(HMODULE hModule);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
@@ -1885,11 +1860,6 @@ typedef long (__stdcall *t_SND_Play7Fn)(long, long, long, long, long, long, long
 typedef long (__stdcall *t_SND_Play4Fn)(long, long, long, long);
 typedef void *(__stdcall *t_SND_PtrPerTypeFn)(long);
 
-void __cdecl SND_pc_fn_vLoadSxdProcs(HMODULE hModule);
-
-void __cdecl SND_pc_fn_vLoadRecordProcs(HMODULE hModule);
-
-void __cdecl SND_pc_fn_vLoadMidiCdProcs(HMODULE hModule);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
