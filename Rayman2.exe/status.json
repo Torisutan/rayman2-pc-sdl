@@ -2069,7 +2069,7 @@
 "name": "fn_bIsCharacterTWODetectedByCharacterOne",
 "src": "src/GAM/ZdxStuff.c",
 "len": 352,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040D940",
@@ -5197,7 +5197,7 @@
 "addr": "0x00419BD0",
 "name": "fn_v_InterpolBetweenKeys",
 "src": "src/GAM/PlayAnim/a3x_intn.c",
-"len": 2068,
+"len": 2064,
 "verdict": "MISMATCH"
 },
 {
@@ -5211,7 +5211,7 @@
 "addr": "0x0041A610",
 "name": "fn_vUpdateFrameMatrix",
 "src": "src/GAM/PlayAnim/a3x_intn.c",
-"len": 503,
+"len": 485,
 "verdict": "MISMATCH"
 },
 {
@@ -10006,7 +10006,7 @@
 "addr": "0x004435E0",
 "name": "MOR_fn_xPrepareMorph",
 "src": "src/MOR/u_morph.c",
-"len": 645,
+"len": 637,
 "verdict": "MISMATCH"
 },
 {
@@ -10923,7 +10923,7 @@
 "addr": "0x0044AF30",
 "name": "SCT_fn_lSendSectorToViewportStatic",
 "src": "src/SCT/Sectdraw.c",
-"len": 638,
+"len": 640,
 "verdict": "MISMATCH"
 },
 {
@@ -20052,7 +20052,7 @@
 "name": "CAM_fn_vComputeSpeed",
 "src": "src/AI/CAM_Base.c",
 "len": 1580,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00485180",

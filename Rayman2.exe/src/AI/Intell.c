@@ -102,7 +102,7 @@ extern AI_tdstTypeTable      a_stTypeTable[];        /* 0x004A4180 */
 
 #include "AI/Action.h"
 
-void __cdecl fn_vSetProcedureActionReturn(unsigned char ucActionReturn);
+#include "AI/Intell.h"
 #define AI_pfn_fn_vSetProcedureActionReturn  fn_vSetProcedureActionReturn
 
 unsigned char __cdecl fn_ucGetProcedureActionReturn(void);
@@ -120,9 +120,6 @@ unsigned char __cdecl fn_ucIsRuleAndNodeInActionTable(AI_tdstIntelligence *p_stI
                                                       unsigned char ucNumRule,
                                                       AI_tdstNodeInterpret *p_stTree);
 unsigned char __cdecl fn_ucFindPlaceInActionTable(AI_tdstIntelligence *p_stIntelligence);
-
-/* 0x00480980 */
-AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter2(AI_tdstNodeInterpret *p_stTree);
 
 /* 0x00480220 */
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalMacro(
@@ -576,7 +573,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalOperator(
 }
 
 /* 0x004808E0 */
-void __cdecl fn_vSetProcedureActionReturn(unsigned char ucActionReturn)
+void fn_vSetProcedureActionReturn(tducActionReturn ucActionReturn)
 {
     AI_g_ucProcedureActionReturn = ucActionReturn;
 }
@@ -618,7 +615,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter(AI_tdstNodeInterpret *p_s
 }
 
 /* 0x00480980 */
-AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter2(AI_tdstNodeInterpret *p_stTree)
+AI_tdstNodeInterpret *fn_p_stSwapNextParameter2(AI_tdstNodeInterpret *p_stTree)
 {
     unsigned char ucDepth = M_DepthInterpret(p_stTree - 1);
 

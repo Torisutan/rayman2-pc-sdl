@@ -21,10 +21,6 @@
 /* 0x0044BE50 */
 extern HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector, MTH3D_tdstVector *p_stAbsolutePosition);
 #include "GAM/Family.h"
-/* 0x0042DE30 */
-extern tdstAnim3d *__cdecl fn_p_stGetAnimInState(void *hState);
-/* 0x00418A20 */
-extern void __cdecl fn_vAllocArrayOfElts3d(void *h_3dData, unsigned short _wNumberOfElts3d);
 
 #include "SND/SND.h"
 #include "MGT/MGT.h"

@@ -42,9 +42,6 @@ extern void __cdecl CAM_fn_vReInitCameras(void);
 
 extern void __cdecl DNM_fn_vInitBaseMechanic(void *_p_stDynamic);
 
-/* 0x00418A20 */
-extern void __cdecl fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData, unsigned short _wNumberOfElts3d);
-
 unsigned long GAM_PC_g_ulNbFixObject;        /* 0x004B7300 */
 unsigned long GAM_PC_g_a_ulFixObject[21];    /* 0x004B7304 */
 

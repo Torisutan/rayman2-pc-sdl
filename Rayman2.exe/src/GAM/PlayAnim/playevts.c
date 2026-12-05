@@ -6,9 +6,6 @@
 #include "GAM/ObjsTbls.h"
 #include "TMP/TmpMem.h"
 
-/* 0x0042DE30 */
-extern tdstAnim3d *__cdecl fn_p_stGetAnimInState(void *hState);
-
 #define fn_p_GetEventsAddress(p_stAnim, ulFrame, hTable) \
     ((tdstEvent *(__cdecl *)(tdstAnim3d *, unsigned long, tdxHandleToObjectsTablesList)) \
         fn_hGetNextAlwaysActiveCharNode)((p_stAnim), (ulFrame), (hTable))

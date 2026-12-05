@@ -18,8 +18,6 @@
 
 void __cdecl fn_vPlayLastEventsBeforeRestart(HIE_tdstSuperObject *);
 void __cdecl fn_vDesInitAllEvents(HIE_tdstSuperObject *, tdxHandleToState, int);
-/* 0x00418A20 */
-void __cdecl fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData, unsigned short);
 
 void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *);
 void __cdecl fn_vInitAllEvents(HIE_tdstSuperObject *, unsigned short);

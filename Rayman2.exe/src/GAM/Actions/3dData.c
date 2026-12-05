@@ -422,7 +422,7 @@ void fn_v3dDataSetUserEventFlag( MS_tdxHandleTo3dData h_3dData,unsigned char _uc
 }
 
 /* 0x00418A20 */
-void __cdecl fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData, unsigned short _wNumberOfElts3d)
+void fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData, unsigned short _wNumberOfElts3d)
 {
     unsigned short wCurrentSize = h_3dData->wSizeOfArrayOfElts3d;
 

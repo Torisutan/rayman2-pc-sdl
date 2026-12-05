@@ -48,12 +48,10 @@
 #include "GAM/GAM_langonce.h"
 #endif
 
-extern void __cdecl fn_vInitActionTable(AI_tdstIntelligence *p_stIntelligence);
+#include "AI/ActTable.h"
+#include "AI/Intell.h"
 
 #include "MEC/MecBase.h"
-
-/* 0x00480980 */
-extern AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter2(AI_tdstNodeInterpret *p_stTree);
 
 #include "GAM/Clock.h"
 
@@ -62,7 +60,6 @@ extern AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter2(AI_tdstNodeInterp
 #include "IPT/IPT_Main.h"
 
 #include "IPT/IPT_Def.h"
-extern void __cdecl fn_vSetProcedureActionReturn(unsigned char ucActionReturn);
 #include "GAM/STRUCTUR/State.h"
 #include "GAM/PlayAnim/Anim.h"
 

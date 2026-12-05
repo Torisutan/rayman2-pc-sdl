@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "AI/AI_types.h"
+#include "AI/ActTable.h"
 
 unsigned char g_ucUseDefaultActionReturn;
 unsigned char g_ucNewActionReturn;
@@ -165,7 +166,7 @@ void __cdecl fn_vUnuseAllRulesFromSchedule(AI_tdstIntelligence *p_stIntelligence
 }
 
 /* 0x00482940 */
-void __cdecl fn_vInitActionTable(AI_tdstIntelligence *p_stIntelligence)
+void fn_vInitActionTable(AI_tdstIntelligence *p_stIntelligence)
 {
     unsigned char ucNEntry;
     unsigned char ucNbEntries;

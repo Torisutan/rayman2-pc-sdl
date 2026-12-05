@@ -79,7 +79,7 @@ long __cdecl fn_hIfExistProhibitedState(tdxHandleToState h_State, tdxHandleToSta
 }
 
 /* 0x00419970 */
-struct tdstAnim3d_ * __cdecl fn_p_stGetAnimInState(tdxHandleToState h_State)
+struct tdstAnim3d_* fn_p_stGetAnimInState(tdxHandleToState h_State)
 {
     return (h_State->p_stAnim);
 }

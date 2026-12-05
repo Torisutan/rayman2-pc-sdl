@@ -38,7 +38,7 @@ void __cdecl fn_vReinitComport(AI_tdstIntelligence *p_stIntelligence)
     AI_M_GetPrevComport(p_stIntelligence) = AI_M_GetCurrentComport(p_stIntelligence);
 }
 
-void __cdecl fn_vInitActionTable(AI_tdstIntelligence *p_stIntelligence);
+#include "AI/ActTable.h"
 
 unsigned char __cdecl fn_ucChangeComportIntell(
     AI_tdstIntelligence *p_stIntelligence,

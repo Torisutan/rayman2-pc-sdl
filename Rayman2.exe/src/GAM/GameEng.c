@@ -24,8 +24,6 @@
 #include "SCT/SectExt.h"
 #include "GAM/AlwAct.h"
 #include "DNM/DNM_types.h"
-/* 0x0042DE30 */
-extern void *__cdecl fn_p_stGetAnimInState(void *hState);
 /* 0x00403290 */
 extern void __cdecl CAM_vDisplayInfo(void);
 

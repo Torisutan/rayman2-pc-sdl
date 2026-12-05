@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include "MTH/MTH_types.h"
 #include "GAM/GAMLst.h"
+#include "cpa_expt.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -148,6 +149,8 @@ tdxHandleToTransition __cdecl fn_hIfExistTransitionalWithTargetState(
     tdxHandleToState h_State, tdxHandleToState h_TargetState);                       /* 0x004199B0 */
 long             __cdecl fn_hIfExistProhibitedState(
     tdxHandleToState h_State, tdxHandleToState h_TargetState);                       /* 0x004199F0 */
+/* 0x0042DE30 */
+extern CPA_EXPORT struct tdstAnim3d_* fn_p_stGetAnimInState(tdxHandleToState h_State);
 
 #ifdef __cplusplus
 }
