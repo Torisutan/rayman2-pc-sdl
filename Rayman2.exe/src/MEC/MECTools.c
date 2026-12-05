@@ -389,6 +389,42 @@ void __cdecl MEC_fn_vAdjustSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT
 
 	MTH3D_M_vSubVector ( &stTranslation, p_stCurrentPosition, p_stPreviousPosition);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps x of the normalized move (scaled by the unrounded inverse norm)
+	 * and the factor (dot product, y term first, times xDT) on the x87 stack (53 bits); y and z
+	 * are scaled by the stored inverse norm and stored, and scaled again by the stored factor
+	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 47) */
+	{
+		double dX, dFactor;
+		MTH_tdxReal xFactor;
+
+		if (!MEC_fn_bIsNullVector(&stTranslation))
+		{
+			double dInvNorm = 1.0 / sqrt( (double)stTranslation.xX * stTranslation.xX + (double)stTranslation.xY * stTranslation.xY
+			                            + (double)stTranslation.xZ * stTranslation.xZ );
+			MTH_tdxReal xInvNorm = (MTH_tdxReal)dInvNorm;
+
+			dX = stTranslation.xX * dInvNorm;
+			stTranslation.xY = MTH_M_xMul(stTranslation.xY, xInvNorm);
+			stTranslation.xZ = MTH_M_xMul(stTranslation.xZ, xInvNorm);
+		}
+		else
+		{
+			dX = 0.0;
+			stTranslation.xY = MTH_C_ZERO;
+			stTranslation.xZ = MTH_C_ZERO;
+		}
+
+		dFactor = ( (double)DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic)->xY * stTranslation.xY
+		          + DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic)->xX * dX
+		          + (double)DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic)->xZ * stTranslation.xZ ) * xDT;
+		xFactor = (MTH_tdxReal)dFactor;
+
+		stTranslation.xX = (MTH_tdxReal)( dFactor * dX );
+		stTranslation.xY = MTH_M_xMul(xFactor, stTranslation.xY);
+		stTranslation.xZ = MTH_M_xMul(xFactor, stTranslation.xZ);
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	if (!MEC_fn_bIsNullVector(&stTranslation))
 	{	MTH3D_M_vNormalizeVector (&stTranslation, &stTranslation);	}
 	else
@@ -396,6 +432,7 @@ void __cdecl MEC_fn_vAdjustSpeed (DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT
 
 	xDotProd = MTH3D_M_xDotProductVector (&stTranslation, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic));
 	MTH3D_M_vMulScalarVector (&stTranslation, MTH_M_xMul(xDotProd, xDT), &stTranslation);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	MTH3D_M_vAddVector (p_stCurrentPosition, p_stPreviousPosition, &stTranslation);
 }
