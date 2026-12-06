@@ -106,7 +106,14 @@ void __cdecl GLI_xAdjustCameraToViewport2(void *_p_stDev, void *_p_stVpt, struct
         p_stCam->stScale.xX = (xWidth / MTH_M_xLongToReal(p_stVpt->dwWidth))
                             * MTH_M_xNeg(MTH_C_ONE / p_stDev->xInvPixelDimensionX);
         xTanY = MTH_M_xTan(p_stCam->xAlphaY * 0.5f);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail compiler stores the tangent, then keeps the chain on the x87 stack (53 bits):
+         * the scale is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 62) */
+        p_stCam->stScale.xY = MTH_M_xNeg((MTH_tdxReal)( (double)xHeight
+                                         / ( ( (double)p_stCam->xScreen + p_stCam->xScreen ) * xTanY ) ));
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         p_stCam->stScale.xY = MTH_M_xNeg(xHeight / ((p_stCam->xScreen + p_stCam->xScreen) * xTanY));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
         ulHalf = p_stVpt->dwWidth >> 1;
         xI = MTH_M_xLongToReal((long)(p_stVpt->dwClipRightInPix - p_stVpt->iOffsetPosX - ulHalf));

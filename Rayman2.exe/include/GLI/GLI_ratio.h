@@ -64,6 +64,10 @@ MTH_tdxReal GLI_fn_xComputeSafeAreaRatio(MTH_tdxReal xWidth, MTH_tdxReal xHeight
 /*       distance (scaled like the band) to the anchored screen edge */
 /**********************************************************************************************/
 MTH_tdxReal GLI_fn_xToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the same, unrounded (53 bits), for a caller that keeps it on the x87 stack */
+double GLI_fn_dToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 /**********************************************************************************************/
 /* Name: GLI_fn_p_vSqueezeBitmapToSafeArea */

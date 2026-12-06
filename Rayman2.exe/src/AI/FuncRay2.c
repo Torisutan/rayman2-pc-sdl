@@ -373,8 +373,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                         float xScaleH = (float)AI_TA_dwScreenHeight * AI_TA_xInv480;
 
                         AI_M_pfn_HIE_fn_SO_vSetSuperimposedFlag(p_SuperObjPersoGenerated);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                        /* the retail compiler divides by the constant as a product by its
+                         * inverse, the float 0.001 (MTH/MTH_def.h; docs/DEVIATIONS.md 63) */
+                        xPosY = MTH_M_xMul( MTH_M_xLongToReal(lPosY), AI_TA_xInv1000 ) ;
+                        xPosZ = MTH_M_xMul( MTH_M_xLongToReal(lPosZ), AI_TA_xInv1000 );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                         xPosY = MTH_M_xDiv( lPosY, MTH_M_xConstFloatToReal(1000.0f)) ;
                         xPosZ = MTH_M_xDiv( lPosZ, MTH_M_xConstFloatToReal(1000.0f) );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                         if ( stStatus.cJustificationMode == 'c' )
                         {
                             xPosX = MTH_M_xDiv( MTH_M_xConstFloatToReal(500.0f), MTH_M_xConstFloatToReal(1000.0f) );
@@ -384,7 +391,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                         }
                         else
                         {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                            xPosX = MTH_M_xMul( MTH_M_xLongToReal(lPosX), AI_TA_xInv1000 ) ;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                             xPosX = MTH_M_xDiv( lPosX, MTH_M_xConstFloatToReal(1000.0f) ) ;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                             AI_M_pfn_GLI_vGet3DVertexFromScreenPos( AI_TA_p_stFixViewportAttr, &stVertex, xPosX, xPosY, xPosZ);
                         }
 

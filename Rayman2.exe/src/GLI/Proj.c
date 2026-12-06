@@ -39,13 +39,27 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 	MTH_tdxReal							xScreen;
 	MTH3D_tdstVector					stTemp ;
 	POS_tdstCompletePosition			stMatrix, stInvMatrix ;
+#if defined(RAYMAN2_WIDESCREEN) && defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	double								dRatioX;
+#endif /* RAYMAN2_WIDESCREEN && OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #ifdef RAYMAN2_WIDESCREEN
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* screen positions of superimposed objects are in the 4:3 band; the MSVC 5.0 build keeps the
+	 * mapped ratio on the x87 stack (53 bits) for the product (docs/DEVIATIONS.md 60) */
+	dRatioX = xRatioX;
+	if ( GLI_g_xSafeAreaRatio < MTH_C_ONE )
+		dRatioX = GLI_fn_dToSafeArea(xRatioX, MTH_C_ONE);
+	stPos2D.xX = (MTH_tdxReal)( MTH_M_xLongToReal(p_stVpt->dwWidth) * dRatioX );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	/* screen positions of superimposed objects are in the 4:3 band */
 	if ( GLI_g_xSafeAreaRatio < MTH_C_ONE )
 		xRatioX = GLI_fn_xToSafeArea(xRatioX, MTH_C_ONE);
-#endif /* RAYMAN2_WIDESCREEN */
 	stPos2D.xX = MTH_M_xMul(MTH_M_xLongToReal(p_stVpt->dwWidth), xRatioX);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+#else /* RAYMAN2_WIDESCREEN */
+	stPos2D.xX = MTH_M_xMul(MTH_M_xLongToReal(p_stVpt->dwWidth), xRatioX);
+#endif /* RAYMAN2_WIDESCREEN */
 	stPos2D.xY = MTH_M_xMul(MTH_M_xLongToReal(p_stVpt->dwHeight), xRatioY);
 
 	p_stSpecAttrib3D = (GLI_tdstSpecificAttributesFor3D *)p_stVpt->p_vSpecificToXD;
@@ -70,6 +84,22 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 	stTrans.xX = p_stCam->stTrans.xX;
 	stTrans.xY = p_stCam->stTrans.xY;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps each chain on the x87 stack (53 bits): every component is
+	 * rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 61) */
+	if ( xSize != 0.0 )
+	{
+		stTemp.xX = (MTH_tdxReal)( ( (double)stPos2D.xX - stTrans.xX ) / p_stCam->stScale.xX / xSize );
+		stTemp.xY = (MTH_tdxReal)( ( (double)stPos2D.xY - stTrans.xY ) / p_stCam->stScale.xY / xSize );
+		stTemp.xZ = (MTH_tdxReal)( ( (double)xSize + 1.0 ) / xSize * xScreen );
+	}
+	else
+	{
+		stTemp.xX = (MTH_tdxReal)( ( (double)stPos2D.xX - stTrans.xX ) / p_stCam->stScale.xX );
+		stTemp.xY = (MTH_tdxReal)( ( (double)stPos2D.xY - stTrans.xY ) / p_stCam->stScale.xY );
+		stTemp.xZ = MTH_C_ZERO;
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	if ( xSize != 0.0 )
 	{
 		stTemp.xX = MTH_M_xDiv(MTH_M_xDiv(MTH_M_xSub(stPos2D.xX, stTrans.xX), p_stCam->stScale.xX), xSize);
@@ -82,6 +112,7 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 		stTemp.xY = MTH_M_xDiv(MTH_M_xSub(stPos2D.xY, stTrans.xY), p_stCam->stScale.xY);
 		stTemp.xZ = MTH_C_ZERO;
 	}
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	GLI_xGetCameraMatrix ( p_stCam , &stMatrix );
 	POS_fn_vInvertMatrix ( &stInvMatrix , &stMatrix );

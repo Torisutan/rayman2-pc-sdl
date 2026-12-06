@@ -45,7 +45,28 @@ MTH_tdxReal GLI_fn_xComputeSafeAreaRatio(MTH_tdxReal xWidth, MTH_tdxReal xHeight
                   (scaled like the band) instead
  ----------------------------------------------------------------------------------------
  */
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the MSVC 5.0 build keeps each expression on the x87 stack (53 bits) and returns it unrounded:
+ * the caller rounds it once, at its store or in its own expression (MTH/MTH_def.h;
+ * docs/DEVIATIONS.md 60) */
+double GLI_fn_dToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull)
+{
+    switch ( GLI_g_eSafeAreaAnchor )
+    {
+    case GLI_C_eSafeAreaLeft:
+        return (double)xX * GLI_g_xSafeAreaRatio;
+    case GLI_C_eSafeAreaRight:
+        return (double)xFull - ( (double)xFull - xX ) * GLI_g_xSafeAreaRatio;
+    default:
+        return (double)xX * GLI_g_xSafeAreaRatio + ( 1.0 - GLI_g_xSafeAreaRatio ) * xFull * MTH_C_Inv2;
+    }
+}
+
 MTH_tdxReal GLI_fn_xToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull)
+{
+    return (MTH_tdxReal)GLI_fn_dToSafeArea( xX, xFull );
+}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 {
     switch ( GLI_g_eSafeAreaAnchor )
     {
@@ -58,6 +79,7 @@ MTH_tdxReal GLI_fn_xToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull)
                            MTH_M_xMul( MTH_M_xMul( xFull, MTH_M_xSub( MTH_C_ONE, GLI_g_xSafeAreaRatio ) ), MTH_C_Inv2 ) );
     }
 }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 /*
  ----------------------------------------------------------------------------------------
