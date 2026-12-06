@@ -2484,7 +2484,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stChangePersoHorizSighting(
     }
 
     {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail compiler keeps the sum of squares on the x87 stack (53 bits) and rounds it
+         * once, at the float argument of the table function (MTH/MTH_def.h; docs/DEVIATIONS.md 54) */
+        MTH3D_M_vMulScalarVector(&stSightVector, MTH_fn_fInvSquareRootOpt((MTH_tdxReal)( (double)stSightVector.xX * stSightVector.xX
+            + (double)stSightVector.xY * stSightVector.xY + (double)stSightVector.xZ * stSightVector.xZ )), &stSightVector);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         MTH3D_M_vMulScalarVector(&stSightVector, MTH_fn_fInvSquareRootOpt(MTH3D_M_xSqrVector(&stSightVector)), &stSightVector);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     }
 
     stXvect.xZ = 0.0f;
