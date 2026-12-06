@@ -2701,6 +2701,21 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   - (d) LP64 `long` (x86_64 `LINUX` only; `WIN64` is LLP64): decided 01.12.2026, the loaders
     store native `long`; the file headers and float bit tests get per-site `LINUX` branches.
     `WIN64` first if LP64 blocks Linux for long.
+  - (b) in detail (06.12.2026). The engine fills its globals from the `.gpt` in two forms:
+    pointer reads (`SNA_PC_ulReadAndRelocateLong`, e.g. the worlds, the main character, the
+    alphabet) and whole blocks read raw then relocated (the engine structure, g_stAlways, the
+    object type anchors, the input structure, the fix block, the font general block, the
+    animation stacks). `GAM_fn_bWideLoadFixRoots`/`LevelRoots` already read the same stream in
+    the same order into the root table (`GAM_tdeWideRoot`, kind + index + address). The switch
+    is a fill of every such global from the roots: a pointer root gets the native object the
+    memo holds for its address (by the root's kind), a block root is written field by field
+    (named fields, retail offsets as constants in the loader files, pointers through the memo).
+    Proof on i686 first: a test switch that, after the x86 check, points every engine global at
+    the native objects (the relocated ones stay allocated, unused) must give regression states
+    equal to the relocated load's. On the 64-bit targets the same fill runs without the
+    relocated load (SNA only keeps the images for the loaders).
+  - Local helper while order M91 is open: `build-linux-x64` cannot compile in the tree; a
+    local copy with the asserts neutralised links (06.12.2026).
   - (e) Done when both 64-bit builds boot and the sweep (Menu + 70) runs without a crash, and
     the regression states (`regress.py` suite reports) equal the 32-bit build's.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
