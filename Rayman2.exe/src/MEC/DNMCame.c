@@ -253,12 +253,34 @@ MTH3D_tdstVector * __cdecl MTH_p_stRotationMulVector (MTH_tdstRotation *_p_stRot
 	xSin = MTH_M_xSin(xAngle);
 	p_stAxis = MTH_M_p_stRotationGetAxis(_p_stRotation);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps the sine, and the dot product times (1 - cos), on the x87 stack
+	 * (53 bits): each component of the two terms is rounded once, at its store (MTH/MTH_def.h;
+	 * docs/DEVIATIONS.md 58) */
+	{
+		double dSin = sin((double)xAngle);
+		double dValue = ((double)MTH3D_M_xGetXofVector(p_stAxis) * MTH3D_M_xGetXofVector(_p_stSource)
+		               + (double)MTH3D_M_xGetYofVector(p_stAxis) * MTH3D_M_xGetYofVector(_p_stSource)
+		               + (double)MTH3D_M_xGetZofVector(p_stAxis) * MTH3D_M_xGetZofVector(_p_stSource))
+		              * (1.0 - (double)xCos);
+
+		MTH3D_M_vCrossProductVector(&stTmp0, p_stAxis, _p_stSource);
+		MTH3D_M_vSetXofVector(&stTmp0, (MTH_tdxReal)(dSin * MTH3D_M_xGetXofVector(&stTmp0)));
+		MTH3D_M_vSetYofVector(&stTmp0, (MTH_tdxReal)(dSin * MTH3D_M_xGetYofVector(&stTmp0)));
+		MTH3D_M_vSetZofVector(&stTmp0, (MTH_tdxReal)(dSin * MTH3D_M_xGetZofVector(&stTmp0)));
+
+		MTH3D_M_vSetXofVector(&stTmp1, (MTH_tdxReal)(dValue * MTH3D_M_xGetXofVector(p_stAxis)));
+		MTH3D_M_vSetYofVector(&stTmp1, (MTH_tdxReal)(dValue * MTH3D_M_xGetYofVector(p_stAxis)));
+		MTH3D_M_vSetZofVector(&stTmp1, (MTH_tdxReal)(dValue * MTH3D_M_xGetZofVector(p_stAxis)));
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	MTH3D_M_vCrossProductVector(&stTmp0, p_stAxis, _p_stSource);
 	MTH3D_M_vMulScalarVector(&stTmp0, xSin, &stTmp0);
 
 	xValue = MTH_M_xMul(MTH3D_M_xDotProductVector(p_stAxis, _p_stSource), MTH_M_xSub(MTH_C_ONE, xCos));
 	MTH3D_M_vCopyVector(&stTmp1, p_stAxis);
 	MTH3D_M_vMulScalarVector(&stTmp1, xValue, &stTmp1);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	if(_p_stSource != _p_stResult)
 		MTH3D_M_vCopyVector(_p_stResult, _p_stSource);
