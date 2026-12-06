@@ -2664,6 +2664,12 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   engine's father is the retail exe's 0x5FFA0C, no slot). Sweep (Menu + 70, 70 ok): 685 nodes,
   2,055 fields, 0 differences, 0 deferred; level 1,433,113 of 1,505,879 (was 1,431,814), fix
   25,993 of 29,495.
+  **Step 28 (06.12.2026): the AI models' lists of macros** (orchestra M84/R60). Measured: an AI
+  model's allocation in the images is 0x14 bytes (the PC has no CFast block; order M90), the
+  list of macros 8, its array 8 per macro. `fn_p_stLoadListOfMacro` (kind `macrolist`) loads the
+  list before the model's scripts (their nodes name the macros), every macro of the array
+  remembered first; the model's ucSecondPassDone with it. Sweep (Menu + 70, 70 ok): 0
+  differences, 0 deferred; level 1,434,302 of 1,505,879, fix 26,017 of 29,495.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
