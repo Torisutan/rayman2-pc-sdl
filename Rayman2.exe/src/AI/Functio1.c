@@ -1793,9 +1793,24 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
     xCoefAbsorption = M_ReturnParam_xValue(p_stValue);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the dot product and the reaction norm on the x87 stack (53 bits):
+     * each component of the reaction vector is rounded once, at its store (MTH/MTH_def.h;
+     * docs/DEVIATIONS.md 57) */
+    {
+        double dReactionNorm = -2.0 * ((double)MTH3D_M_xGetXofVector(&stInitVector) * MTH3D_M_xGetXofVector(&stNormalVector)
+                                     + (double)MTH3D_M_xGetYofVector(&stInitVector) * MTH3D_M_xGetYofVector(&stNormalVector)
+                                     + (double)MTH3D_M_xGetZofVector(&stInitVector) * MTH3D_M_xGetZofVector(&stNormalVector));
+
+        MTH3D_M_vSetXofVector(&stReactionVector, (MTH_tdxReal)(dReactionNorm * MTH3D_M_xGetXofVector(&stNormalVector)));
+        MTH3D_M_vSetYofVector(&stReactionVector, (MTH_tdxReal)(dReactionNorm * MTH3D_M_xGetYofVector(&stNormalVector)));
+        MTH3D_M_vSetZofVector(&stReactionVector, (MTH_tdxReal)(dReactionNorm * MTH3D_M_xGetZofVector(&stNormalVector)));
+    }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     xReactionNorm = MTH_M_xMul(-2.0f, MTH3D_M_xDotProductVector(&stInitVector, &stNormalVector));
 
     MTH3D_M_vMulScalarVector(&stReactionVector, xReactionNorm, &stNormalVector);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     MTH3D_M_vAddVector(&stReactionVector, &stReactionVector, &stInitVector);
 
