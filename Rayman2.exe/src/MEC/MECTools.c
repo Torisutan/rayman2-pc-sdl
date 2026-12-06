@@ -265,9 +265,19 @@ void __cdecl MEC_fn_vComputeCollisionTranslation ( long lObstacle, DNM_tdstMecOb
 			else if (MTH_M_bGreaterEqual(xRate, MTH_C_ZERO))
 
 				{
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+					/* the retail compiler keeps one minus the rate on the x87 stack (53 bits): each component
+					 * is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 66) */
+					double dFactor = (double)MTH_C_ONE - DNM_M_xObstacleGetRate(p_stTmpObstacle);
+
+					DNM_M_xObstacleGetTranslation (p_stTmpObstacle)->xX = (MTH_tdxReal)(p_stMove->xX * dFactor);
+					DNM_M_xObstacleGetTranslation (p_stTmpObstacle)->xY = (MTH_tdxReal)(p_stMove->xY * dFactor);
+					DNM_M_xObstacleGetTranslation (p_stTmpObstacle)->xZ = (MTH_tdxReal)(p_stMove->xZ * dFactor);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 					DNM_M_xObstacleGetTranslation (p_stTmpObstacle)->xX = MTH_M_xMul(p_stMove->xX, MTH_M_xSub(MTH_C_ONE,DNM_M_xObstacleGetRate(p_stTmpObstacle)));
 					DNM_M_xObstacleGetTranslation (p_stTmpObstacle)->xY = MTH_M_xMul(p_stMove->xY, MTH_M_xSub(MTH_C_ONE,DNM_M_xObstacleGetRate(p_stTmpObstacle)));
 					DNM_M_xObstacleGetTranslation (p_stTmpObstacle)->xZ = MTH_M_xMul(p_stMove->xZ, MTH_M_xSub(MTH_C_ONE,DNM_M_xObstacleGetRate(p_stTmpObstacle)));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 				}
 		}
 	}

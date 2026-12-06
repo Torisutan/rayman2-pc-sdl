@@ -556,8 +556,21 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( DNM_tdstDynamics *p_stDynamic, H
 			p_stNormal = &stVertical;
 	}
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps the dot product on the x87 stack (53 bits): only its products
+	 * by the normal are rounded, at their store (MTH/MTH_def.h; docs/DEVIATIONS.md 66) */
+	{
+		double dDotProduct = (double)stMove.xX * p_stNormal->xX + (double)stMove.xY * p_stNormal->xY
+		                   + (double)stMove.xZ * p_stNormal->xZ;
+
+		stNormalMove.xX = (MTH_tdxReal)(dDotProduct * p_stNormal->xX);
+		stNormalMove.xY = (MTH_tdxReal)(dDotProduct * p_stNormal->xY);
+		stNormalMove.xZ = (MTH_tdxReal)(dDotProduct * p_stNormal->xZ);
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	xDotProduct = MTH3D_M_xDotProductVector (&stMove,p_stNormal);
 	MTH3D_M_vMulScalarVector (&stNormalMove,xDotProduct,p_stNormal);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	MTH3D_M_vSubVector (&stTangentMove,&stMove,&stNormalMove);
 
 	xNormTangentMove = MTH3D_M_xNormVector(&stTangentMove);
@@ -576,8 +589,20 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( DNM_tdstDynamics *p_stDynamic, H
 	if (DNM_M_bDynamicsIsComplexSize(p_stDynamic) && MEC_fn_bIsPlatform(p_stDynamic))
 	{
 		MTH3D_M_vSubVector (&stAbsoluteTangentMove,p_stCurrentTranslation,POS_fn_p_stGetTranslationVector(DNM_M_p_stDynamicsGetAbsolutePreviousMatrix(p_stDynamic)));
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* x87 stack, as above (docs/DEVIATIONS.md 66) */
+		{
+			double dDotProduct = (double)stAbsoluteTangentMove.xX * p_stNormal->xX + (double)stAbsoluteTangentMove.xY * p_stNormal->xY
+			                   + (double)stAbsoluteTangentMove.xZ * p_stNormal->xZ;
+
+			stVector.xX = (MTH_tdxReal)(dDotProduct * p_stNormal->xX);
+			stVector.xY = (MTH_tdxReal)(dDotProduct * p_stNormal->xY);
+			stVector.xZ = (MTH_tdxReal)(dDotProduct * p_stNormal->xZ);
+		}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		xDotProduct = MTH3D_M_xDotProductVector (&stAbsoluteTangentMove,p_stNormal);
 		MTH3D_M_vMulScalarVector (&stVector,xDotProduct,p_stNormal);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		MTH3D_M_vSubVector (&stAbsoluteTangentMove,&stAbsoluteTangentMove,&stVector);
 	}
 	else
