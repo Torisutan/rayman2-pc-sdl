@@ -10958,7 +10958,7 @@
 "addr": "0x0044B740",
 "name": "SCT_fn_vSendSectorWhereIAmToViewportWithMirror",
 "src": "src/SCT/Sectmir.c",
-"len": 1218,
+"len": 1200,
 "verdict": "MISMATCH"
 },
 {
