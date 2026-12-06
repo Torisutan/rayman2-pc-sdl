@@ -228,6 +228,8 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/WideSnd.c
                          ${R2_DIR}/src/GAM/Specif/WideLgt.c
 ${R2_DIR}/src/GAM/Specif/WideSwap.c
+${R2_DIR}/src/GAM/Specif/WideEng.c
+${R2_DIR}/src/GLI/Specif/WideCam.c
                          ${R2_DIR}/src/SCT/Specif/WideSct.c
                          ${R2_DIR}/src/HIE/Specif/WideHie.c
                          ${R2_DIR}/src/PO/Specif/WidePO.c

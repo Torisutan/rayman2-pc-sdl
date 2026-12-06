@@ -71,6 +71,12 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ulGeoObjectElements       0x14    /* GEO_tdstGeometricObject: d_stListOfElements */
 #define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList.hLastElementDyn */
 #define C_ulEngineAlwaysActiveFirst 0x1EC   /* GAM_tdstEngineStructure: hAlwaysActiveCharactersList.hFirstElementDyn */
+#define C_ulEngineGameViewportCamera 0x148  /* GAM_tdstEngineStructure: p_stGameViewportCamera */
+#define C_ulEngineFixAttributesCamera 0x1C4 /* GAM_tdstEngineStructure: stFixAttributes3D's p_stCam */
+#define C_ulEngineFixCamera         0x1CC   /* GAM_tdstEngineStructure: p_stFixCamera */
+#define C_ulEngineViewportArray     0x1D0   /* GAM_tdstEngineStructure: a_hViewportArray */
+#define C_ulEngineLanguageTable     0x204   /* GAM_tdstEngineStructure: p_stLanguageTable */
+#define C_ulEngineNbLanguages       0xC29   /* GAM_tdstEngineStructure: ucNbLanguages */
 #define C_ulInputNbEntryElement     0x700   /* IPT_tdstInput: ulNumberOfEntryElement */
 
 /* What the level's .gpt patches into a fix object that has a super-object in the level
@@ -140,7 +146,8 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
     IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage,
     GAM_fn_vWideCheckObjectTypeElement, GAM_fn_vWideCheckAlwaysModel,
-    GAM_fn_vWideCheckAlwaysMind, IPT_fn_vWideCheckKeyAndPadDefine, GAM_fn_vWideCheckAlwaysActiveCharacter, AI_fn_vWideCheckListOfMacro, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GAM_fn_vWideCheckAlwaysMind, IPT_fn_vWideCheckKeyAndPadDefine, GAM_fn_vWideCheckAlwaysActiveCharacter, AI_fn_vWideCheckListOfMacro,
+    GLI_fn_vWideCheckCamera, GAM_fn_vWideCheckViewportArray, GAM_fn_vWideCheckLanguageTable, COL_fn_vWideCheckTaggedFaces, GAM_fn_vWideCheckMapLinkPos, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -154,6 +161,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
     "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind", "keypad", "alwact", "macrolist",
+    "camera", "viewports", "langtable", "tagged", "maplink",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };
@@ -184,6 +192,8 @@ static unsigned long gs_ulRefsLeft;
 
 static GAM_tdstWideRoot *gs_d_stRoot;
 static unsigned long gs_a_ulAlways[GAM_C_ulWideAlwaysNbDwords];  /* g_stAlways as the level's .gpt holds it */
+static unsigned long gs_a_ulEngineStructure[C_ulSizeofEngineStructure / 4]; /* the engine structure, likewise */
+static SNA_tdxWideAddress gs_xTaggedFacesTable;                 /* COL_g_d_lTaggedFacesTable's root */
 static SNA_tdxWideAddress gs_xAlwaysModelLast;
 static unsigned long gs_ulNbRoots;
 static unsigned long gs_ulNbFixRoots;
@@ -379,7 +389,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     for (ulIndex = 0; ulIndex < 4; ulIndex++)
         fn_ulLong(eWideRootFixLink, ulIndex);
     fn_vBlock(eWideRootObjectTypes, 0, C_ulSizeofObjectTypes, NULL);
-    fn_vBlock(eWideRootEngineStructure, 0, C_ulSizeofEngineStructure, NULL);
+    fn_vBlock(eWideRootEngineStructure, 0, C_ulSizeofEngineStructure, gs_a_ulEngineStructure);
     fn_ulLong(eWideRootLight, 0);
     fn_ulLong(eWideRootMainCharacter, 0);
     fn_ulLong(eWideRootCharacterLaunchingSoundEvents, 0);
@@ -522,6 +532,27 @@ void GAM_fn_vWideLoadLevel(void)
             /* the always-active characters, from the first element (GAM/AlwAct.c) */
             else if (gs_d_stRoot[ulRoot].ulIndex == C_ulEngineAlwaysActiveFirst / 4)
                 GAM_fn_vWideLoadAlwaysActiveCharacters(gs_d_stRoot[ulRoot].xAddress);
+            /* the cameras, the viewport array, the language table */
+            else if (gs_d_stRoot[ulRoot].ulIndex == C_ulEngineGameViewportCamera / 4
+                     || gs_d_stRoot[ulRoot].ulIndex == C_ulEngineFixAttributesCamera / 4
+                     || gs_d_stRoot[ulRoot].ulIndex == C_ulEngineFixCamera / 4)
+                GLI_fn_p_stWideLoadCamera(gs_d_stRoot[ulRoot].xAddress);
+            else if (gs_d_stRoot[ulRoot].ulIndex == C_ulEngineViewportArray / 4)
+                GAM_fn_d_stWideLoadViewportArray(gs_d_stRoot[ulRoot].xAddress);
+            else if (gs_d_stRoot[ulRoot].ulIndex == C_ulEngineLanguageTable / 4)
+                GAM_fn_d_stWideLoadLanguageTable(gs_d_stRoot[ulRoot].xAddress,
+                    (gs_a_ulEngineStructure[C_ulEngineNbLanguages / 4] >> (8 * (C_ulEngineNbLanguages % 4))) & 0xFF);
+            break;
+        case eWideRootMapLinkPosList:
+            GAM_fn_p_stWideLoadMapLinkPosList(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootLight:
+            /* gp_stLight: the light the zone and magnetic displays send with their objects */
+            fn_p_stLoadStaticLight(gs_d_stRoot[ulRoot].xAddress);
+            break;
+        case eWideRootTaggedFacesTable:
+            /* after the hierarchy: its size is the octrees' */
+            gs_xTaggedFacesTable = gs_d_stRoot[ulRoot].xAddress;
             break;
         default:
             break;
@@ -556,6 +587,9 @@ void GAM_fn_vWideLoadLevel(void)
     gs_bFirstLevelDone = 1;
     /* the references to objects built after the field that names them (behaviours) */
     gs_ulRefsLeft = SNA_fn_ulWideResolveRefs(&gs_ulRefsPushed);
+    /* the tagged faces table, sized by every octree loaded */
+    COL_fn_d_lWideLoadTaggedFacesTable(gs_xTaggedFacesTable);
+    gs_xTaggedFacesTable = 0;
 }
 
 /*----------------------------------------------------------------------------------------*/

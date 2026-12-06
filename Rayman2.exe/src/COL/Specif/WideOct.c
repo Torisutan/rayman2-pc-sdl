@@ -152,4 +152,56 @@ void COL_fn_vWideCheckOctreeNode(void *_p_vNative, void *_p_vEngine)
                            eWideKindFaceIndexList, "d_xFaceIndexList");
 }
 
+
+/*----------------------------------------------------------------------------------------*/
+/* the tagged faces table (the original's COL/OctreeGO.c: COL_fn_vOctreeGlobalsCompute)      */
+/*----------------------------------------------------------------------------------------*/
+
+/* COL_g_lMaxNumberOfTaggedFaces: the most faces of one octree, over the octrees loaded (the
+   fix's and the level's) */
+static long gs_lMaxNumberOfTaggedFaces;
+
+static long fn_lMaxNumberOfTaggedFaces(void)
+{
+    unsigned long ulCursor = 0;
+    SNA_tdxWideAddress xAddress;
+    unsigned long ulKind;
+    void *p_vNative;
+    long lMax = 0;
+
+    while (SNA_fn_bWideNextMemo(&ulCursor, &xAddress, &ulKind, &p_vNative))
+        if (ulKind == eWideKindOctree && ((struct COL_tdstOctree_ *)p_vNative)->xNbFaces > lMax)
+            lMax = ((struct COL_tdstOctree_ *)p_vNative)->xNbFaces;
+    return lMax;
+}
+
+/* the PC's image holds the table (one tag per face, the engine's): copied */
+long *COL_fn_d_lWideLoadTaggedFacesTable(SNA_tdxWideAddress _xTable)
+{
+    long *d_lTable;
+    long lFace;
+
+    if (_xTable == 0)
+        return NULL;
+    d_lTable = (long *)SNA_fn_p_vWideFind(_xTable, eWideKindTaggedFaces);
+    if (d_lTable != NULL)
+        return d_lTable;
+    gs_lMaxNumberOfTaggedFaces = fn_lMaxNumberOfTaggedFaces();
+    if (gs_lMaxNumberOfTaggedFaces == 0)
+        return NULL;
+    d_lTable = (long *)SNA_fn_p_vWideAlloc(_xTable, gs_lMaxNumberOfTaggedFaces * sizeof(long));
+    if (d_lTable == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xTable, eWideKindTaggedFaces, d_lTable);
+    for (lFace = 0; lFace < gs_lMaxNumberOfTaggedFaces; lFace++)
+        d_lTable[lFace] = SNA_fn_lWideReadLong(_xTable + 4 * lFace);
+    return d_lTable;
+}
+
+void COL_fn_vWideCheckTaggedFaces(void *_p_vNative, void *_p_vEngine)
+{
+    GAM_fn_vWideCheckField((unsigned char)(memcmp(_p_vNative, _p_vEngine, gs_lMaxNumberOfTaggedFaces * sizeof(long)) == 0),
+                           "COL_g_d_lTaggedFacesTable");
+}
+
 #endif /* RAYMAN2_WIDE_LEVELS */

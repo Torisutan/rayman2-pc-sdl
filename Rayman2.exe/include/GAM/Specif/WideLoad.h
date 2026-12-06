@@ -187,6 +187,11 @@ typedef enum GAM_tdeWideKind_
     eWideKindKeyAndPadDefine,   /* IPT_tdstKeyAndPadDefine: the key and pad name table, to its end record */
     eWideKindAlwaysActiveCharacter, /* tdstAlwaysActiveCharacter: one element of the engine structure's always-active list */
     eWideKindListOfMacro,       /* AI_tdstListOfMacro: an AI model's macros (the macros an array of eWideKindMacro) */
+    eWideKindCamera,            /* GLI_tdstCamera: the engine structure's and the viewport array's */
+    eWideKindViewportArray,     /* tdstViewportManagement: the engine structure's array (CAM_Nb_Viewport) */
+    eWideKindLanguageTable,     /* tdstLanguageStructure: the engine structure's table (copied) */
+    eWideKindTaggedFaces,       /* COL_g_d_lTaggedFacesTable (copied) */
+    eWideKindMapLinkPos,        /* GAM_tdstWideMapLinkPos: one node of the PC's map link positions */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -352,6 +357,20 @@ extern void GAM_fn_vWideLoadAlwaysActiveCharacters(SNA_tdxWideAddress _xFirstNod
 extern struct tdstEngineObject_ *GAM_fn_d_stWideReserveCharacterArray(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
 extern void GAM_fn_vWideFillCharacterArray(struct tdstEngineObject_ *_d_stEngineObject, SNA_tdxWideAddress _xArray,
                                            unsigned long _ulNb);
+/* GLI/Specif/WideCam.c, GAM/Specif/WideEng.c, COL/Specif/WideOct.c: the engine structure's
+   cameras, viewport array and language table, the tagged faces table */
+extern struct GLI_tdstCamera_ *GLI_fn_p_stWideLoadCamera(SNA_tdxWideAddress _xCamera);
+extern struct tdstViewportManagement_ *GAM_fn_d_stWideLoadViewportArray(SNA_tdxWideAddress _xArray);
+extern struct tdstLanguageStructure_ *GAM_fn_d_stWideLoadLanguageTable(SNA_tdxWideAddress _xTable, unsigned long _ulNbLanguages);
+extern long *COL_fn_d_lWideLoadTaggedFacesTable(SNA_tdxWideAddress _xTable);
+/* a node of the PC's map link positions (GAM/GAM_levelload.c reads its three dwords) */
+typedef struct GAM_tdstWideMapLinkPos_
+{
+    unsigned long                    ulKey;          /* entry + (sub-map << 16) */
+    struct POS_tdstCompletePosition_ *p_stPosition;
+    struct GAM_tdstWideMapLinkPos_   *p_stNext;
+} GAM_tdstWideMapLinkPos;
+extern GAM_tdstWideMapLinkPos *GAM_fn_p_stWideLoadMapLinkPosList(SNA_tdxWideAddress _xHead);
 extern struct HIE_tdstSuperObject_ *HIE_fn_p_stWideReserveSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
 extern void HIE_fn_vWideFillSuperObjectTab(struct HIE_tdstSuperObject_ *_d_stSuperObject, SNA_tdxWideAddress _xArray,
                                            unsigned long _ulNb);
@@ -530,6 +549,11 @@ extern void GAM_fn_vWideCheckAlwaysMind(void *_p_vNative, void *_p_vEngine);
 extern void IPT_fn_vWideCheckKeyAndPadDefine(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAlwaysActiveCharacter(void *_p_vNative, void *_p_vEngine);
 extern void AI_fn_vWideCheckListOfMacro(void *_p_vNative, void *_p_vEngine);
+extern void GLI_fn_vWideCheckCamera(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckViewportArray(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckLanguageTable(void *_p_vNative, void *_p_vEngine);
+extern void COL_fn_vWideCheckTaggedFaces(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckMapLinkPos(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);
