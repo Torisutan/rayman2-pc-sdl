@@ -2327,6 +2327,32 @@ AI_tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
         return (p_stTree);
     }
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the product under the root, the discriminant, the time and the two
+     * differences on the x87 stack (53 bits): z, x and y are rounded once at their store
+     * (MTH/MTH_def.h; docs/DEVIATIONS.md 51) */
+    {
+        double dDelta, dTime;
+
+        MTH3D_M_vSetZofVector(&stImpulsion, (MTH_tdxReal)sqrt(((double)xZmax - MTH3D_M_xGetZofVector(&stStartPosition)) * 2.0 * xG));
+
+        xa = MTH_M_xMul(xG, MTH_C_MinusInv2);
+        xb = MTH3D_M_xGetZofVector(&stImpulsion);
+        dDelta = (double)xb * xb
+               - ((double)MTH3D_M_xGetZofVector(&stStartPosition) - MTH3D_M_xGetZofVector(&stEndPosition)) * xa * 4.0;
+        if (dDelta < 0.0)
+        {
+            AI_CJI_M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
+            return (p_stTree);
+        }
+
+        dTime = ((double)MTH_M_xNeg(xb) - sqrt(dDelta)) / ((double)xa + xa);
+
+        MTH3D_M_vSetXofVector(&stImpulsion, (MTH_tdxReal)(((double)MTH3D_M_xGetXofVector(&stEndPosition) - MTH3D_M_xGetXofVector(&stStartPosition)) / dTime));
+
+        MTH3D_M_vSetYofVector(&stImpulsion, (MTH_tdxReal)(((double)MTH3D_M_xGetYofVector(&stEndPosition) - MTH3D_M_xGetYofVector(&stStartPosition)) / dTime));
+    }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     MTH3D_M_vSetZofVector(&stImpulsion, MTH_M_xSqrt(MTH_M_xMul(MTH_M_xMul(MTH_M_xSub(xZmax, MTH3D_M_xGetZofVector(&stStartPosition)), MTH_C_2), xG)));
 
     xa = MTH_M_xMul(xG, MTH_C_MinusInv2);
@@ -2344,6 +2370,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
     MTH3D_M_vSetXofVector(&stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetXofVector(&stEndPosition), MTH3D_M_xGetXofVector(&stStartPosition)), xt));
 
     MTH3D_M_vSetYofVector(&stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetYofVector(&stEndPosition), MTH3D_M_xGetYofVector(&stStartPosition)), xt));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     AI_CJI_M_Full_GetSetParam_p_stVertex(p_stValue, &stImpulsion);
     return (p_stTree);
