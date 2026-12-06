@@ -1,3 +1,6 @@
+#define D_Micro_StructureDefine
+#define D_Micro_VariableDefine
+
 #include <string.h>
 #include "GAM/GAM_types.h"
 #include "SND/SND.h"
@@ -20,25 +23,6 @@ long RetMicroSonoreFILTRE(long indice)
    (void)indice;
    return 0;
 }
-
-typedef struct MS_PC_tdstMicroElem MS_PC_tdstMicroElem;
-typedef struct MS_PC_tdstMicroAnchor MS_PC_tdstMicroAnchor;
-struct MS_PC_tdstMicroElem
-{
-    MS_PC_tdstMicroElem *hNext;
-    MS_PC_tdstMicroElem *hPrev;
-    void *hAnchor;
-    long lIndex;
-    void *hMicroObj;
-};
-struct MS_PC_tdstMicroAnchor
-{
-    MS_PC_tdstMicroElem *hFirst;
-    MS_PC_tdstMicroElem *hLast;
-    long lCount;
-};
-
-#define MS_PC_M_pAnchorOf(_p) ((MS_PC_tdstMicroAnchor *)((_p)->hAnchor))
 
 void __cdecl SND_fn_vDestroyMicroSound(long lMicro);
 
@@ -164,15 +148,15 @@ void fn_vMicroCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEn
 /* 0x00411450 */
 void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex)
 {
-    MS_PC_tdstMicroElem *hMicro = (MS_PC_tdstMicroElem *)GAM_g_stIndexMicrosList_hFirst;
+   MIC_tdxHandleToMicro hMicro;
+   int i;
 
-    while (hMicro != NULL)
-    {
-        if (hMicro->lIndex == lIndex)
-            return hMicro->hMicroObj;
-        hMicro = hMicro->hNext;
-    }
-    return NULL;
+   LST2_M_DynamicForEachElementOf(&(g_stIndexMicrosList.hMicrosList),hMicro,i)
+   {
+      if( ((tdstIndexMicros*)hMicro)->lIndex == lIndex )
+         return( ((tdstIndexMicros*)hMicro)->hMicroObj );
+   }
+   return NULL;
 }
 
 /* 0x00411470 */
@@ -317,7 +301,6 @@ long __cdecl RetMicroSonoreVZ(long indice)
 }
 
 /* 0x00411770 */
-typedef int MS_Micro_RetMicroSonoreDNX_knob0;
 long __cdecl RetMicroSonoreDNX(long indice)
 {
 	MTH3D_tdstVector stV2,stV1,stV3,stW1,stW2,stW3;
@@ -447,101 +430,29 @@ long __cdecl RetMicroSonoreDTZ(long indice)
 /* 0x00411AD0 */
 void __cdecl fn_vAddMicro(struct tdstEngineObject_ *hEngObj)
 {
-    MS_PC_tdstMicroElem *hMicro;
+   MIC_tdxHandleToMicro hMicro;
 
-    hMicro = (MS_PC_tdstMicroElem *)M_p_GameMallocInHLM(sizeof(MS_PC_tdstMicroElem));
-
-    hMicro->hNext = NULL;
-    hMicro->hPrev = NULL;
-    hMicro->hAnchor = NULL;
-
-    hMicro->lIndex = SND_fn_lCreateMicroSound();
-    hMicro->hMicroObj = hEngObj;
-
-    if (hMicro->hNext != NULL)
-    {
-        hMicro->hNext->hPrev = hMicro->hPrev;
-    }
-    if (hMicro->hPrev != NULL)
-    {
-        hMicro->hPrev->hNext = hMicro->hNext;
-    }
-    if (hMicro->hAnchor != NULL)
-    {
-        MS_PC_M_pAnchorOf(hMicro)->lCount--;
-        if (MS_PC_M_pAnchorOf(hMicro)->hFirst == hMicro)
-        {
-            MS_PC_M_pAnchorOf(hMicro)->hFirst = hMicro->hNext;
-        }
-        if (MS_PC_M_pAnchorOf(hMicro)->hLast == hMicro)
-        {
-            MS_PC_M_pAnchorOf(hMicro)->hLast = hMicro->hPrev;
-        }
-    }
-    hMicro->hNext = NULL;
-    hMicro->hPrev = NULL;
-    hMicro->hAnchor = NULL;
-
-    hMicro->hNext = NULL;
-    hMicro->hPrev = GAM_g_stIndexMicrosList_hLast;
-    hMicro->hAnchor = (void *)&GAM_g_stIndexMicrosList_hFirst;
-    if (GAM_g_stIndexMicrosList_hFirst == NULL)
-    {
-        GAM_g_stIndexMicrosList_hFirst = hMicro;
-    }
-    else
-    {
-        ((MS_PC_tdstMicroElem *)GAM_g_stIndexMicrosList_hLast)->hNext = hMicro;
-    }
-    GAM_g_stIndexMicrosList_lCount = GAM_g_stIndexMicrosList_lCount + 1;
-    GAM_g_stIndexMicrosList_hLast = hMicro;
-
-    hEngObj->h_Micro->bIsActive = 1;
+   hMicro = (MIC_tdxHandleToMicro)M_p_GameMallocInHLM(sizeof(tdstIndexMicros));
+   LST2_M_DynamicInitElement(hMicro);
+   ((tdstIndexMicros *)hMicro)->lIndex = SND_fn_lCreateMicroSound();
+   ((tdstIndexMicros *)hMicro)->hMicroObj = hEngObj;
+   LST2_M_DynamicAddTail(&g_stIndexMicrosList.hMicrosList,hMicro);
+   hEngObj->h_Micro->bIsActive = TRUE;
 }
 
 /* 0x00411B80 */
 void fn_vRemoveAllMicros()
 {
-    MS_PC_tdstMicroElem *hMicro;
-    MS_PC_tdstMicroElem *hNext;
+   MIC_tdxHandleToMicro hMicro,hNextElement;
+   long lI;
 
-    hMicro = (MS_PC_tdstMicroElem *)GAM_g_stIndexMicrosList_hFirst;
-    hNext = (hMicro != NULL) ? hMicro->hNext : NULL;
-    while (hMicro != NULL)
-    {
-        SND_fn_vDestroyMicroSound(hMicro->lIndex);
+   LST2_M_DynamicForEachMovingElementOf( &g_stIndexMicrosList.hMicrosList,hMicro,hNextElement,lI )
+   {
+      SND_fn_vDestroyMicroSound( hMicro->lIndex );
+      LST2_M_DynamicIsolate( hMicro );
 
-        if (hMicro->hNext != NULL)
-        {
-            hMicro->hNext->hPrev = hMicro->hPrev;
-        }
-        if (hMicro->hPrev != NULL)
-        {
-            hMicro->hPrev->hNext = hMicro->hNext;
-        }
-        if (hMicro->hAnchor != NULL)
-        {
-            MS_PC_M_pAnchorOf(hMicro)->lCount--;
-            if (MS_PC_M_pAnchorOf(hMicro)->hFirst == hMicro)
-            {
-                MS_PC_M_pAnchorOf(hMicro)->hFirst = hMicro->hNext;
-            }
-            if (MS_PC_M_pAnchorOf(hMicro)->hLast == hMicro)
-            {
-                MS_PC_M_pAnchorOf(hMicro)->hLast = hMicro->hPrev;
-            }
-        }
-        hMicro->hNext = NULL;
-        hMicro->hPrev = NULL;
-        hMicro->hAnchor = NULL;
-
-        hMicro = hNext;
-        hNext = (hNext != NULL) ? hNext->hNext : NULL;
-    }
-
-    GAM_g_stIndexMicrosList_hFirst = NULL;
-    GAM_g_stIndexMicrosList_hLast  = NULL;
-    GAM_g_stIndexMicrosList_lCount = 0;
+   }
+   LST2_M_DynamicInitAnchor( &g_stIndexMicrosList.hMicrosList );
 }
 
 /* 0x00411c20 */
@@ -565,24 +476,23 @@ void __cdecl fn_vInitMicrosFunction(void)
    st_pfnRetMicroSound.Filtre=RetMicroSonoreFILTRE;
 
    SND_fn_vSetRetMicroSound(&st_pfnRetMicroSound);
-
-    GAM_g_stIndexMicrosList_hFirst = 0;
-    GAM_g_stIndexMicrosList_hLast  = 0;
-    GAM_g_stIndexMicrosList_lCount = 0;
+   LST2_M_DynamicInitAnchor(&g_stIndexMicrosList.hMicrosList);
 }
 
 /* 0x00411CC0 */
 void *__cdecl fn_p_stGetFirstEngineObjectInMicroList(void)
 {
-    MS_PC_tdstMicroElem *hMicro = (MS_PC_tdstMicroElem *)GAM_g_stIndexMicrosList_hFirst;
+   MIC_tdxHandleToMicro hMicroElement;
 
-    if (hMicro != NULL)
-        return hMicro->hMicroObj;
-    return NULL;
+   hMicroElement = LST2_M_DynamicGetFirstElement(&g_stIndexMicrosList.hMicrosList);
+   if( hMicroElement )
+      return( hMicroElement->hMicroObj );
+   else
+      return NULL;
 }
 
 /* 0x00411CD0 */
 void GAM_fn_vChangeCharacterForMicro(struct HIE_tdstSuperObject_ *_hCharacter)
 {
-   ((MS_PC_tdstMicroElem *)GAM_g_stIndexMicrosList_hFirst)->hMicroObj = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter);
+   LST2_M_DynamicGetFirstElement(&g_stIndexMicrosList.hMicrosList)->hMicroObj = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter);
 }

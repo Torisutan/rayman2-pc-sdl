@@ -16,7 +16,6 @@ extern HANDLE g_hWnd_storage;
 #define EXTERN
 #endif
 
-EXTERN long GAM_g_stIndexMicrosList_lCount;
 EXTERN unsigned char GAM_g_ucRefreshUi;
 
 typedef long GAM_globals_h_knob0;
@@ -33,8 +32,6 @@ EXTERN float TFMT_g_xFallbackScale;
 #define EXTERN
 #endif
 
-EXTERN void * GAM_g_stIndexMicrosList_hFirst;
-EXTERN void * GAM_g_stIndexMicrosList_hLast;
 EXTERN void * GAM_g_lSoundVolumeLineSound;
 EXTERN void * GAM_g_lSoundVolumeLineMusic;
 EXTERN void * CAM_g_hOldTargetedPerso;

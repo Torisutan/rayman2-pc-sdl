@@ -7,10 +7,44 @@ struct tdstMicro_
    ACP_tdxBool bIsActive;
 };
 
+#include "LST/LstDef2.h"
+
+#undef EXTERN
+#undef extern
+#if !defined(D_Micro_VariableDefine)
+#define EXTERN extern
+#else
+#define EXTERN
+#endif
+
+typedef struct tdstIndexMicros_ * MIC_tdxHandleToMicro;
+
+#if defined(D_Micro_StructureDefine)
+
+/* 0x411AD0 */
+LST2_M_DynamicUseListOf(MIC_tdxHandleToMicro);
+
+typedef struct tdstIndexMicrosList_
+{
+ LST2_M_DynamicAnchorDeclaration(MIC_tdxHandleToMicro) hMicrosList;
+} tdstIndexMicrosList;
+
+typedef struct tdstIndexMicros_
+{
+ LST2_M_DynamicElementDeclaration(MIC_tdxHandleToMicro)
+ long lIndex;
+ struct tdstEngineObject_ * hMicroObj;
+} tdstIndexMicros;
+
+#endif
+
 typedef struct tdstMicro_ * MS_tdxHandleToMicro;
 
 #define C_MSMicro_MinVolume   0
 #define C_MSMicro_MaxVolume   127
+
+/* 0x004FF770 */
+EXTERN struct tdstIndexMicrosList_ g_stIndexMicrosList;
 
 #include "cpa_expt.h"
 /* 0x00411B80 */
