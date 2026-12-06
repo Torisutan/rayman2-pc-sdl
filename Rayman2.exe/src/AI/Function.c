@@ -1391,9 +1391,24 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdstSuperObject *p_Super
 
                 M_EvalNextParameter(p_stValue);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                /* the retail compiler keeps the angle in radians and its sine on the x87 stack
+                 * (53 bits); each component of the scaled axis and the cosine are rounded at
+                 * their store (MTH/MTH_def.h; docs/DEVIATIONS.md 53) */
+                {
+                    double dAngle = (double)xAngle * MTH_C_PiBy180 * MTH_M_xNeg(MTH_C_Inv2);
+                    double dSin = sin(dAngle);
+
+                    p_stVector->xX = (MTH_tdxReal)( p_stVector->xX * dSin );
+                    p_stVector->xY = (MTH_tdxReal)( p_stVector->xY * dSin );
+                    p_stVector->xZ = (MTH_tdxReal)( p_stVector->xZ * dSin );
+                    POS_fn_vQuatToMat(&stMatrix,p_stVector->xX,p_stVector->xY,p_stVector->xZ,(MTH_tdxReal)cos(dAngle));
+                }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                 xAngle = MTH_M_xMul(MTH_M_xDegToRad(xAngle),MTH_M_xNeg(MTH_C_Inv2));
                 MTH3D_M_vMulScalarVector(p_stVector,MTH_M_xSin(xAngle),p_stVector);
                 POS_fn_vQuatToMat(&stMatrix,p_stVector->xX,p_stVector->xY,p_stVector->xZ,MTH_M_xCos(xAngle));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
                 MTH3D_M_vMulMatrixVector(p_stVector, &stMatrix, &stRotated);
             }
