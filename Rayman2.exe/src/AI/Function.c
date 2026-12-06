@@ -396,6 +396,17 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
     case eFunc_Real:
         break;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the angle in radians on the x87 stack (53 bits) for fsin and
+     * fcos: the result is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 59) */
+    case eFunc_Sinus:
+        xFirstReal = (MTH_tdxReal)sin((double)xFirstReal * MTH_C_PiBy180);
+        break;
+
+    case eFunc_Cosinus:
+        xFirstReal = (MTH_tdxReal)cos((double)xFirstReal * MTH_C_PiBy180);
+        break;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     case eFunc_Sinus:
         xFirstReal = MTH_M_xSin(MTH_M_xDegToRad(xFirstReal));
         break;
@@ -403,6 +414,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
     case eFunc_Cosinus:
         xFirstReal = MTH_M_xCos(MTH_M_xDegToRad(xFirstReal));
         break;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     case eFunc_Square:
         xFirstReal = MTH_M_xSqr(xFirstReal);
