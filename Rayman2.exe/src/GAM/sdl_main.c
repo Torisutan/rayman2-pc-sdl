@@ -28,6 +28,7 @@
 #include "GLI/GLI_pc.h"
 #include "ERM/CpaError.h"
 #include "SND/SND.h"
+#include "GLD/GLD_Pub.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,11 +49,6 @@ long __cdecl GLI_xIsGliInit(void);
 
 extern void          __cdecl SND_fn_vReleaseDriverSound(void);   /* 0x00453790 */
 extern void          __cdecl SND_fn_vRestoreDriverSound(void);   /* 0x004537A0 */
-extern long          __cdecl GLD_bSetFullScreenModeForDevice(short hDev,
-                                                             DWORD ulWidth,
-                                                             DWORD ulHeight,
-                                                             DWORD ulBpp,
-                                                             HWND  hWnd);
 extern long          __cdecl GLD_bSwapDeviceMode(short hDev, int bRebuildMode);
 extern long          __cdecl GLD_bSwapToWindowedMode(short hDev, int bRebuildMode);
 extern void          __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);

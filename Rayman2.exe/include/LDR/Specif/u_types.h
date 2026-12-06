@@ -44,6 +44,9 @@ typedef void *          HANDLE;
 typedef void *          HWND;
 typedef void *          HINSTANCE;
 
+/* the invalid handle, as on Windows ((HANDLE)(LONG_PTR)-1; long is pointer-sized here) */
+#define INVALID_HANDLE_VALUE ((HANDLE)(long)-1)
+
 typedef struct tagRECT
 {
     LONG left;
