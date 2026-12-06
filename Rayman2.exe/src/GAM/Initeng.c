@@ -284,6 +284,19 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
         gam_fix_rekey_reloc_table();
 #endif /* RAYMAN2_NO_PROTECTION */
 
+#ifdef RAYMAN2_WIDE_LEVELS
+    /* R2_WIDE_NATIVE=3: the fix's globals from the native objects, without the relocated read */
+    if (GAM_fn_ucWideNativeMode() == 3)
+    {
+        sprintf(szFixGptPath, "%s\\Fix.gpt", FIL_PC_fn_szGetDirectoryOfLevels());
+        SNA_g_ucNextRelocationTableToLoad = 0xff;
+        SNA_PC_g_ucNextRelocationTableKind = 1;
+        GAM_fn_bWideLoadFixRoots(szFixGptPath);
+        GAM_fn_vWideFillFix();
+    }
+    else
+    {
+#endif /* RAYMAN2_WIDE_LEVELS */
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 1;
     sprintf(szFixGptPath, "%s\\Fix.gpt", FIL_PC_fn_szGetDirectoryOfLevels());
@@ -364,6 +377,7 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 1;
     GAM_fn_bWideLoadFixRoots(szFixGptPath);
+    }
 #endif /* RAYMAN2_WIDE_LEVELS */
 #ifndef RAYMAN2_NO_PROTECTION
     if (FUN_00418960() != 0)

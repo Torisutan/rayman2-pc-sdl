@@ -199,6 +199,13 @@ static unsigned long gs_ulNbRoots;
 static unsigned long gs_ulNbFixRoots;
 static unsigned long gs_ulMaxRoots;
 static unsigned char gs_bNoMemory;
+/* every long of the .gpt streams, pointer or not (kind, index, value): the fill of the engine's
+   globals without its reads (WideSwap.c) */
+static GAM_tdstWideRoot *gs_d_stValue;
+static unsigned long gs_ulNbValues;
+static unsigned long gs_ulNbFixValues;
+static unsigned long gs_ulMaxValues;
+static unsigned char gs_a_ucFixStacks[C_ulNbStacks * 16];       /* the fix's tdstStacks, raw */
 
 static void fn_vRoot(GAM_tdeWideRoot eKind, unsigned long ulIndex, SNA_tdxWideAddress xAddress)
 {
@@ -221,6 +228,29 @@ static void fn_vRoot(GAM_tdeWideRoot eKind, unsigned long ulIndex, SNA_tdxWideAd
     gs_ulNbRoots++;
 }
 
+static void fn_vValue(GAM_tdeWideRoot eKind, unsigned long ulIndex, unsigned long ulValue)
+{
+    GAM_tdstWideRoot *d_stNew;
+    unsigned long ulMax;
+
+    if (gs_ulNbValues == gs_ulMaxValues)
+    {
+        ulMax = gs_ulMaxValues != 0 ? 2 * gs_ulMaxValues : 1024;
+        d_stNew = (GAM_tdstWideRoot *)realloc(gs_d_stValue, ulMax * sizeof(GAM_tdstWideRoot));
+        if (d_stNew == NULL)
+        {
+            gs_bNoMemory = 1;
+            return;
+        }
+        gs_d_stValue = d_stNew;
+        gs_ulMaxValues = ulMax;
+    }
+    gs_d_stValue[gs_ulNbValues].ulKind = (unsigned long)eKind;
+    gs_d_stValue[gs_ulNbValues].ulIndex = ulIndex;
+    gs_d_stValue[gs_ulNbValues].xAddress = (SNA_tdxWideAddress)ulValue;
+    gs_ulNbValues++;
+}
+
 /* SNA_PC_ulReadAndRelocateLong: a root when the stream's table names it a pointer */
 static unsigned long fn_ulLong(GAM_tdeWideRoot eKind, unsigned long ulIndex)
 {
@@ -229,6 +259,7 @@ static unsigned long fn_ulLong(GAM_tdeWideRoot eKind, unsigned long ulIndex)
 
     if (bPointer && ulValue != 0)
         fn_vRoot(eKind, ulIndex, (SNA_tdxWideAddress)ulValue);
+    fn_vValue(eKind, ulIndex, ulValue);
     return ulValue;
 }
 
@@ -279,6 +310,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     unsigned long a_ulInput[C_ulSizeofInput / 4];
 
     gs_ulNbRoots = 0;
+    gs_ulNbValues = 0;
     gs_bNoMemory = 0;
     if (!SNA_fn_bWideOpenGpt(_szGptFile))
         return 0;
@@ -294,6 +326,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     xEntryElementArray = (SNA_tdxWideAddress)fn_ulLong(eWideRootEntryElementArray, 0);
     fn_vBlock(eWideRootFontGeneral, 0, C_ulSizeofFontGeneral, a_ulFont);
     SNA_fn_vWideGptRaw(a_ucStacks, sizeof(a_ucStacks));
+    memcpy(gs_a_ucFixStacks, a_ucStacks, sizeof(gs_a_ucFixStacks));
     /* the stacks' addresses (in the fix's image), in eStack order */
     for (ulIndex = 0; ulIndex < C_ulNbAnimStacks; ulIndex++)
     {
@@ -307,6 +340,7 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
                                     xMorphData, fn_ulGet32(a_ucStacks + 16 * C_ulStackMorphData + C_ulStackMaxPos)))
         gs_bNoMemory = 1;
     gs_ulNbFixRoots = gs_ulNbRoots;
+    gs_ulNbFixValues = gs_ulNbValues;
     if (!SNA_fn_bWideCloseGpt() || gs_bNoMemory || !fn_bLoadSoundTable(_szGptFile))
         return 0;
     /* the fix's input actions (the original loads them with the fix, IPT_fn_vLoadAllKeyActions),
@@ -317,6 +351,20 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     FON_fn_vWideLoadLanguages((SNA_tdxWideAddress)a_ulFont[C_ulFontLanguageArray / 4],
                               a_ulFont[C_ulFontNumberOfLanguages / 4] & 0xFFFF,
                               (SNA_tdxWideAddress)a_ulFont[C_ulFontCommonLanguage / 4]);
+    /* the fix's matrices and the collision module's geometric objects (also loaded with the
+       level: the memo gives the same) */
+    for (ulIndex = 0; ulIndex < gs_ulNbFixRoots; ulIndex++)
+        switch (gs_d_stRoot[ulIndex].ulKind)
+        {
+        case eWideRootIdentityMatrix:
+        case eWideRootMatrixStack:
+            fn_p_stLoadMatrix(gs_d_stRoot[ulIndex].xAddress);
+            break;
+        case eWideRootCollisionGeoObj:
+        case eWideRootStaticCollisionGeoObj:
+            fn_h_LoadGeometricObject(gs_d_stRoot[ulIndex].xAddress);
+            break;
+        }
     fn_vCheck(1);
     fn_vReportCheck("fix load");
     return 1;
@@ -340,6 +388,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
 
     /* the level's roots follow the fix's */
     gs_ulNbRoots = gs_ulNbFixRoots;
+    gs_ulNbValues = gs_ulNbFixValues;
     gs_bNoMemory = 0;
     if (!SNA_fn_bWideOpenGpt(_szGptFile))
         return 0;
@@ -863,6 +912,24 @@ unsigned long GAM_fn_ulWideRoots(GAM_tdstWideRoot **_pp_stFirst)
 {
     *_pp_stFirst = gs_d_stRoot;
     return gs_ulNbRoots;
+}
+
+unsigned char GAM_fn_bWideValue(GAM_tdeWideRoot _eKind, unsigned long _ulIndex, unsigned long *_p_ulValue)
+{
+    unsigned long ulValue;
+
+    for (ulValue = 0; ulValue < gs_ulNbValues; ulValue++)
+        if (gs_d_stValue[ulValue].ulKind == (unsigned long)_eKind && gs_d_stValue[ulValue].ulIndex == _ulIndex)
+        {
+            *_p_ulValue = (unsigned long)gs_d_stValue[ulValue].xAddress;
+            return 1;
+        }
+    return 0;
+}
+
+const unsigned char *GAM_fn_p_ucWideFixStacks(void)
+{
+    return gs_a_ucFixStacks;
 }
 
 static void fn_vWriteKinds(FILE *p_stFile)

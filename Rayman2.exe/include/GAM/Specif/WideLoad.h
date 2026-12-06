@@ -75,6 +75,10 @@ extern unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile);
 extern unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile);
 /* the roots of the fix and of the current level; valid until the next level's */
 extern unsigned long GAM_fn_ulWideRoots(GAM_tdstWideRoot **_pp_stFirst);
+/* the long a .gpt stream held at a root kind and index, pointer or not (0: not read) */
+extern unsigned char GAM_fn_bWideValue(GAM_tdeWideRoot _eKind, unsigned long _ulIndex, unsigned long *_p_ulValue);
+/* the fix's animation stack infos (tdstStacks), as its .gpt holds them */
+extern const unsigned char *GAM_fn_p_ucWideFixStacks(void);
 /* the coverage check: one line per block and the .gpt counts, appended to the file named by
    R2_WIDE_REPORT (nothing when it is unset) */
 extern void GAM_fn_vWideReport(const char *_szLevel);
@@ -441,6 +445,8 @@ extern void GAM_fn_vWideCheckDeferred(void *_p_vEngine, const char *_szField);
 extern void GAM_fn_vWideCheckSoundEvents(void);
 /* the x86 test of the native objects (R2_WIDE_NATIVE=1): the engine's globals the fix's and the
    level's .gpt filled take the native objects (GAM/Specif/WideSwap.c) */
+extern unsigned char GAM_fn_ucWideNativeMode(void);
+extern void GAM_fn_vWideFillFix(void);
 extern void GAM_fn_vWideSwapLevel(const char *_szLevel);
 
 #define GAM_M_vWideCheckValue(_p_N, _p_E, _Field) \

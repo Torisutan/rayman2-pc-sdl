@@ -33,6 +33,8 @@
 #include "IPT/IPT_globals.h"
 #include "COL/COL_globals.h"
 #include "GEO/GEO_types.h"
+#include "GAM/A3d.h"
+#include "GAM/a3x_mem.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* the engine's globals the .gpt fills (GAM/Initeng.c) */
@@ -57,6 +59,8 @@ extern struct GEO_tdstGeometricObject_ *GLI_PC_g_p_stMenuBackgroundGeometricObje
 extern void *GLI_PC_g_hMenuBackgroundObject;
 /* the PC's texture table (the texture archive file, GLI/misc_trivial.c) */
 extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[];
+extern long HIE_g_lNbMatrixInStack;
+extern unsigned int *GAM_PC_g_p_ul4b72f0;
 
 #define C_lNbMatrixStack                50
 #define C_lNbFixObjects                 21
@@ -64,6 +68,7 @@ extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[];
 #define C_lNbTextureSlots               1024
 
 static unsigned char gs_bTestRead;
+static unsigned char gs_ucMode;
 static unsigned char gs_bTest;
 static unsigned char gs_bPoison;
 static unsigned long gs_ulPoisoned;
@@ -74,18 +79,26 @@ static unsigned long gs_ulMismatch;
 static char gs_szUnresolved[512];
 static char gs_szMismatch[1024];
 
-/* the x86 test: R2_WIDE_NATIVE=1 */
-static unsigned char fn_bTest(void)
+/* the x86 test: R2_WIDE_NATIVE=1 (swap), 2 (swap + poison), 3 (the fix's globals filled in
+   place of the engine's read of the fix's .gpt, then as 2) */
+unsigned char GAM_fn_ucWideNativeMode(void)
 {
     const char *szValue;
 
     if (!gs_bTestRead)
     {
         szValue = getenv("R2_WIDE_NATIVE");
-        gs_bTest = (unsigned char)(szValue != NULL && (szValue[0] == '1' || szValue[0] == '2'));
-        gs_bPoison = (unsigned char)(szValue != NULL && szValue[0] == '2');
+        gs_ucMode = (unsigned char)(szValue != NULL && szValue[0] >= '1' && szValue[0] <= '3' ? szValue[0] - '0' : 0);
+        gs_bTest = (unsigned char)(gs_ucMode != 0);
+        gs_bPoison = (unsigned char)(gs_ucMode >= 2);
         gs_bTestRead = 1;
     }
+    return gs_ucMode;
+}
+
+static unsigned char fn_bTest(void)
+{
+    GAM_fn_ucWideNativeMode();
     return gs_bTest;
 }
 
@@ -248,6 +261,95 @@ static const tdstOverride gs_a_stInputOverride[] =
 };
 
 #define M_ulNbOverrides(_a_stOverride) (sizeof(_a_stOverride) / sizeof((_a_stOverride)[0]))
+
+/* the native object of a root (NULL: the .gpt held none there) */
+static void *fn_p_vRootNative(GAM_tdeWideRoot _eKind, unsigned long _ulIndex)
+{
+    SNA_tdxWideAddress xRoot = fn_xRoot(_eKind, _ulIndex);
+
+    return xRoot != 0 ? fn_p_vNative(xRoot) : NULL;
+}
+
+/* the long a root kind and index held (0 when not read) */
+static unsigned long fn_ulValue(GAM_tdeWideRoot _eKind, unsigned long _ulIndex)
+{
+    unsigned long ulValue;
+
+    return GAM_fn_bWideValue(_eKind, _ulIndex, &ulValue) ? ulValue : 0;
+}
+
+/* a block at the retail layout from the .gpt: a pointer dword takes its native, any other its
+   value */
+static void fn_vFillBlockValues(void *_p_vBlock, unsigned long _ulBytes, GAM_tdeWideRoot _eKind)
+{
+    unsigned long ulDword;
+    SNA_tdxWideAddress xRoot;
+
+    for (ulDword = 0; ulDword < _ulBytes / 4; ulDword++)
+    {
+        xRoot = fn_xRoot(_eKind, ulDword);
+        if (xRoot != 0)
+            ((void **)_p_vBlock)[ulDword] = fn_p_vNative(xRoot);
+        else
+            ((unsigned long *)_p_vBlock)[ulDword] = fn_ulValue(_eKind, ulDword);
+    }
+}
+
+/* the fix's animation stacks, in the order of the reads: the engine's image on x86 */
+static void **const gs_a_p_vAnimStack[] =
+{
+    (void **)&p_stA3dGeneral, (void **)&p_stSpeedVectors, (void **)&p_stAngularSpeedQuats, (void **)&p_stHierarchies,
+    (void **)&p_stNTTO, (void **)&p_stOnlyFrames, (void **)&p_stChannels, (void **)&p_stFrames, (void **)&p_stFramesKF,
+    (void **)&p_stKeyFrames, (void **)&GAM_g_pAnimStack500298, (void **)&GAM_g_pAnimStack500288,
+    (void **)&GAM_PC_g_p_ul4b72f0,
+};
+
+/* R2_WIDE_NATIVE=3, in place of the engine's read of the fix's .gpt (GAM/Initeng.c), after the
+   fix's roots: the fix's globals from the roots, the natives and the values, with the engine's
+   own changes (the identity template, the input structure's runtime fields kept). */
+void GAM_fn_vWideFillFix(void)
+{
+    unsigned long ulSavedEventHistoric;
+    unsigned long a_ulSavedDevice[sizeof(IPT_g_hInputStructure.a_hINODevice) / sizeof(IPT_g_hInputStructure.a_hINODevice[0])];
+    unsigned char a_ucSavedDeviceFlag[sizeof(IPT_g_hInputStructure.p_ucValideAndActiveDevice)];
+    unsigned char ucSavedOnePad;
+    unsigned char ucSavedKeyboardType;
+    long lIndex;
+
+    POS_g_p_stIdentityMatrix = (POS_tdstCompletePosition *)fn_p_vRootNative(eWideRootIdentityMatrix, 0);
+    if (POS_g_p_stIdentityMatrix != NULL)
+    {
+        POS_g_p_stIdentityMatrix->ulType = 1;
+        MTH3D_M_vNullVector(&POS_g_p_stIdentityMatrix->stTranslationVector);
+        MTH3D_M_vSetIdentityMatrix(&POS_g_p_stIdentityMatrix->stRotationMatrix);
+        MTH3D_M_vSetIdentityMatrix(&POS_g_p_stIdentityMatrix->stTransformMatrix);
+    }
+    for (lIndex = 1; lIndex <= C_lNbMatrixStack; lIndex++)
+        HIE_g_a_hMatrixStack_backing[lIndex] = fn_p_vRootNative(eWideRootMatrixStack, (unsigned long)lIndex);
+    HIE_g_lNbMatrixInStack = (long)fn_ulValue(eWideRootMatrixCount, 0);
+    g_hCollisionGeoObj = (unsigned long)fn_p_vRootNative(eWideRootCollisionGeoObj, 0);
+    g_hStaticCollisionGeoObj = (unsigned long)fn_p_vRootNative(eWideRootStaticCollisionGeoObj, 0);
+    IPT_g_hEngineMonitoredEntry = (IPT_tdstEntryElement *)fn_p_vRootNative(eWideRootFixBlock, 0);
+
+    ulSavedEventHistoric = (unsigned long)IPT_g_hInputStructure.hEventHistoric;
+    ucSavedKeyboardType = IPT_g_hInputStructure.ucKeyboardType;
+    ucSavedOnePad = IPT_g_hInputStructure.ucOnePadActivate;
+    memcpy(a_ucSavedDeviceFlag, IPT_g_hInputStructure.p_ucValideAndActiveDevice, sizeof(a_ucSavedDeviceFlag));
+    memcpy(a_ulSavedDevice, IPT_g_hInputStructure.a_hINODevice, sizeof(a_ulSavedDevice));
+    IPT_gd_hKeyAndPadDefine = (struct IPT_tdstKeyAndPadDefine_ *)fn_p_vRootNative(eWideRootKeyAndPadDefine, 0);
+    fn_vFillBlockValues(&IPT_g_hInputStructure, sizeof(IPT_g_hInputStructure), eWideRootInputStructure);
+    IPT_g_hInputStructure.d_stEntryElementArray = (struct IPT_tdstEntryElement_ *)fn_p_vRootNative(eWideRootEntryElementArray, 0);
+    IPT_g_hInputStructure.hEventHistoric = (struct IPT_tdstHistoricElement_ *)ulSavedEventHistoric;
+    memcpy(IPT_g_hInputStructure.a_hINODevice, a_ulSavedDevice, sizeof(a_ulSavedDevice));
+    memcpy(IPT_g_hInputStructure.p_ucValideAndActiveDevice, a_ucSavedDeviceFlag, sizeof(a_ucSavedDeviceFlag));
+    IPT_g_hInputStructure.ucOnePadActivate = ucSavedOnePad;
+    IPT_g_hInputStructure.ucKeyboardType = ucSavedKeyboardType;
+    fn_vFillBlockValues(FON_g_stGeneral, sizeof(*FON_g_stGeneral), eWideRootFontGeneral);
+
+    memcpy(tdstStacks, GAM_fn_p_ucWideFixStacks(), eStackNbMax * sizeof(tdstStackInfos));
+    for (lIndex = 0; lIndex < (long)(sizeof(gs_a_p_vAnimStack) / sizeof(gs_a_p_vAnimStack[0])); lIndex++)
+        *gs_a_p_vAnimStack[lIndex] = SNA_fn_p_vWideEngine((SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, (unsigned long)lIndex));
+}
 
 /* After the level's load and its check (GAM/Initeng.c): the fix's and the level's globals. */
 void GAM_fn_vWideSwapLevel(const char *_szLevel)
