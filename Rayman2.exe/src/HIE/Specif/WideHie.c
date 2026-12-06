@@ -183,26 +183,31 @@ HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject)
 }
 
 /* The always' super-objects (HIE_fn_p_stCreateSuperObjectTab in the original's
-   fn_vFirstInitAlwaysStructure): the PC's image holds the array; every element is remembered
-   first (the hierarchy may reach one through its links), then filled. */
-HIE_tdstSuperObject *HIE_fn_p_stWideLoadSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb)
+   fn_vFirstInitAlwaysStructure): the PC's image holds the array, which the engine walks as
+   one (GAM/GameEng.c). Every element is remembered before anything may reach one through its
+   links (the always models' characters), then filled: NULL when the array is already built
+   (nothing to fill). */
+HIE_tdstSuperObject *HIE_fn_p_stWideReserveSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb)
 {
     HIE_tdstSuperObject *d_stSuperObject;
     unsigned long ulIndex;
 
-    if (_xArray == 0 || _ulNb == 0)
+    if (_xArray == 0 || _ulNb == 0 || SNA_fn_p_vWideFind(_xArray, eWideKindSuperObject) != NULL)
         return NULL;
-    d_stSuperObject = (HIE_tdstSuperObject *)SNA_fn_p_vWideFind(_xArray, eWideKindSuperObject);
-    if (d_stSuperObject != NULL)
-        return d_stSuperObject;
     d_stSuperObject = (HIE_tdstSuperObject *)SNA_fn_p_vWideAlloc(_xArray, _ulNb * sizeof(HIE_tdstSuperObject));
     if (d_stSuperObject == NULL)
         return NULL;
     for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
         SNA_fn_bWideRemember(_xArray + C_ulSizeofSuperObject * ulIndex, eWideKindSuperObject, &d_stSuperObject[ulIndex]);
-    for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
-        fn_vFillSuperObject(&d_stSuperObject[ulIndex], _xArray + C_ulSizeofSuperObject * ulIndex);
     return d_stSuperObject;
+}
+
+void HIE_fn_vWideFillSuperObjectTab(HIE_tdstSuperObject *_d_stSuperObject, SNA_tdxWideAddress _xArray, unsigned long _ulNb)
+{
+    unsigned long ulIndex;
+
+    for (ulIndex = 0; _d_stSuperObject != NULL && ulIndex < _ulNb; ulIndex++)
+        fn_vFillSuperObject(&_d_stSuperObject[ulIndex], _xArray + C_ulSizeofSuperObject * ulIndex);
 }
 
 static void fn_vFillSuperObject(HIE_tdstSuperObject *hSuperObject, SNA_tdxWideAddress _xSuperObject)

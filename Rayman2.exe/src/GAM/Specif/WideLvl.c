@@ -250,26 +250,30 @@ tdstEngineObject *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter)
 }
 
 /* The always' engine objects (d_stAlwaysEngineObjectInit, allocated by the original's
-   fn_vFirstInitAlwaysStructure): the PC's image holds the array; every element is remembered
-   first, then filled. */
-tdstEngineObject *GAM_fn_d_stWideLoadCharacterArray(SNA_tdxWideAddress _xArray, unsigned long _ulNb)
+   fn_vFirstInitAlwaysStructure): the PC's image holds the array, which the engine indexes as
+   one. Every element is remembered before anything may reach one (the always models'
+   characters), then filled: NULL when the array is already built (nothing to fill). */
+tdstEngineObject *GAM_fn_d_stWideReserveCharacterArray(SNA_tdxWideAddress _xArray, unsigned long _ulNb)
 {
     tdstEngineObject *d_stEngineObject;
     unsigned long ulIndex;
 
-    if (_xArray == 0 || _ulNb == 0)
+    if (_xArray == 0 || _ulNb == 0 || SNA_fn_p_vWideFind(_xArray, eWideKindCharacter) != NULL)
         return NULL;
-    d_stEngineObject = (tdstEngineObject *)SNA_fn_p_vWideFind(_xArray, eWideKindCharacter);
-    if (d_stEngineObject != NULL)
-        return d_stEngineObject;
     d_stEngineObject = (tdstEngineObject *)SNA_fn_p_vWideAlloc(_xArray, _ulNb * sizeof(tdstEngineObject));
     if (d_stEngineObject == NULL)
         return NULL;
     for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
         SNA_fn_bWideRemember(_xArray + C_ulSizeofCharacter * ulIndex, eWideKindCharacter, &d_stEngineObject[ulIndex]);
-    for (ulIndex = 0; ulIndex < _ulNb; ulIndex++)
-        fn_vFillCharacter(&d_stEngineObject[ulIndex], _xArray + C_ulSizeofCharacter * ulIndex);
     return d_stEngineObject;
+}
+
+void GAM_fn_vWideFillCharacterArray(tdstEngineObject *_d_stEngineObject, SNA_tdxWideAddress _xArray, unsigned long _ulNb)
+{
+    unsigned long ulIndex;
+
+    for (ulIndex = 0; _d_stEngineObject != NULL && ulIndex < _ulNb; ulIndex++)
+        fn_vFillCharacter(&_d_stEngineObject[ulIndex], _xArray + C_ulSizeofCharacter * ulIndex);
 }
 
 static void fn_vFillCharacter(tdstEngineObject *p_stEngineObject, SNA_tdxWideAddress _xCharacter)

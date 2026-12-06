@@ -188,15 +188,22 @@ static void fn_vLoadAlwaysModelList(SNA_tdxWideAddress _xLastModel)
 void GAM_fn_vWideLoadAlways(const unsigned long *_a_ulAlways, SNA_tdxWideAddress _xLastModel)
 {
     unsigned long ulMax = _a_ulAlways[GAM_C_ulWideAlwaysMaxNumber];
+    SNA_tdxWideAddress xEngineObjects = (SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysEngineObjectInit];
+    SNA_tdxWideAddress xSuperObjects = (SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysSuperObject];
+    struct tdstEngineObject_ *d_stEngineObject;
+    HIE_tdstSuperObject *d_stSuperObject;
     HIE_tdxHandleToSuperObject *d_hGenerator;
     void **d_p_vOld;
     SNA_tdxWideAddress xGenerators;
     unsigned long ulIndex;
 
+    /* the two arrays the engine walks as one, before the models may reach an element */
+    d_stEngineObject = GAM_fn_d_stWideReserveCharacterArray(xEngineObjects, ulMax);
+    d_stSuperObject = HIE_fn_p_stWideReserveSuperObjectTab(xSuperObjects, ulMax);
     fn_vLoadAlwaysModelList(_xLastModel);
-    fn_vWideInitMindForAlways((SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysEngineObjectInit], ulMax);
-    GAM_fn_d_stWideLoadCharacterArray((SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysEngineObjectInit], ulMax);
-    HIE_fn_p_stWideLoadSuperObjectTab((SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysSuperObject], ulMax);
+    fn_vWideInitMindForAlways(xEngineObjects, ulMax);
+    GAM_fn_vWideFillCharacterArray(d_stEngineObject, xEngineObjects, ulMax);
+    HIE_fn_vWideFillSuperObjectTab(d_stSuperObject, xSuperObjects, ulMax);
     xGenerators = (SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysGenerator];
     d_hGenerator = (HIE_tdxHandleToSuperObject *)GAM_fn_d_p_vWideNewPointers(xGenerators, ulMax, &d_p_vOld);
     for (ulIndex = 0; d_hGenerator != NULL && ulIndex < ulMax; ulIndex++)
