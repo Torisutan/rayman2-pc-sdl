@@ -275,7 +275,21 @@ void CAM_fn_vComputeProjection(
 	}
 }
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail compiler returns the arc cosine unrounded on the x87 stack (53 bits): the caller
+ * rounds it once, at its store or in its own expression (MTH/MTH_def.h; docs/DEVIATIONS.md 68) */
 MTH_tdxReal CAM_fn_xComputeRotation(
+	MTH3D_tdstVector	*_p_stDestVector,
+	MTH3D_tdstVector	*_p_stSrcVector,
+	MTH3D_tdstVector	*_p_stAxisVector)
+{
+	return (MTH_tdxReal)CAM_fn_dComputeRotation(_p_stDestVector, _p_stSrcVector, _p_stAxisVector);
+}
+
+double CAM_fn_dComputeRotation(
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+MTH_tdxReal CAM_fn_xComputeRotation(
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	MTH3D_tdstVector	*_p_stDestVector,
 	MTH3D_tdstVector	*_p_stSrcVector,
 	MTH3D_tdstVector	*_p_stAxisVector)
@@ -339,7 +353,11 @@ MTH_tdxReal CAM_fn_xComputeRotation(
     else if (MTH_M_bGreater(xCos,MTH_C_ONE))
         xCos =MTH_C_ONE;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	return acos((double)xCos);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	return (MTH_M_xACos(xCos));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 #endif
 }
 
