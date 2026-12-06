@@ -277,8 +277,16 @@ MTH_tdxReal MTH_M_xNegAbs( MTH_tdxReal x)
 #define MTH_M_xMulSubMul(a, b, c, d)    \
         ((a)*(b) - (c)*(d))
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code's precision: the three products and their sum stay on the x87 stack
+	 * (53 bits) and are rounded at the store, or used unrounded by the enclosing expression
+	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 56) */
+#define MTH_M_xMulAddMulAddMul(a, b, c, d, e, f)        \
+                ((double)(a)*(b) + (double)(c)*(d) + (double)(e)*(f))
+#else
 #define MTH_M_xMulAddMulAddMul(a, b, c, d, e, f)        \
                 ((a)*(b) + (c)*(d) + (e)*(f))
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #define MTH_M_xSqrAddSqrAddSqr(a, b, c)                         \
                 (MTH_M_xSqr(a) + MTH_M_xSqr(b) + MTH_M_xSqr(c))
