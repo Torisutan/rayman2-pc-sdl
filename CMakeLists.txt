@@ -35,8 +35,9 @@ if(WIN32)
   enable_language(RC)
 endif()
 
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
-  message(FATAL_ERROR "Rayman2 builds as 32-bit x86 only: configure with -A Win32 (Linux: --toolchain tools/linux-i686.cmake)")
+# 64-bit targets need the level data built at native size (R2_WIDE_LEVELS, docs/PLAN.md "64-bit data")
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT R2_WIDE_LEVELS)
+  message(FATAL_ERROR "Rayman2 builds as 32-bit x86 only, or 64-bit with -DR2_WIDE_LEVELS=ON: configure with -A Win32 (Linux: --toolchain tools/linux-i686.cmake)")
 endif()
 # Compiler forms used below: MSVC's optimisation flags or gcc/clang's; the warning policy of the
 # compilers that make these C89-era forms errors (clang, clang-cl, gcc 14 and later).
