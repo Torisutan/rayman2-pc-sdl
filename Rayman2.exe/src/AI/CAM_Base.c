@@ -542,6 +542,19 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 		if(!(_p_stStruct->hCineinfoWork->uwDNMFlags & DNM_CAM_C_NoLinearParsing))
 		{
 			MTH3D_M_vSubVector(&stTempVector, &_p_stStruct->stWantedCameraPos, &_p_stStruct->stCurrentCameraPos);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+			/* the retail compiler keeps each norm on the x87 stack (53 bits) through its product
+			 * with the factor and rounds the product once, at its store (MTH/MTH_def.h;
+			 * docs/DEVIATIONS.md 55); xNorm2 holds the product, as the retail stack slot does */
+			xNorm = (MTH_tdxReal)MTH_M_xMul(MTH3D_M_xNormVector(&stTempVector), CAM_C_xDynSpeed_LinearFactNorm);
+			if(MTH_M_bGreater(xNorm, CAM_C_xDynSpeed_LinearMax))
+				xNorm = CAM_C_xDynSpeed_LinearMax;
+
+			CAM_fn_bPersoIsMoving(_p_stStruct, &stTempVector);
+			xNorm2 = (MTH_tdxReal)MTH_M_xMul(MTH3D_M_xNormVector(&stTempVector), CAM_C_xDynSpeed_LinearMulPerso);
+			if(MTH_M_bLess(xNorm, xNorm2))
+				xNorm = xNorm2;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 			xNorm = MTH3D_M_xNormVector(&stTempVector);
 
 			xNorm = MTH_M_xMul(xNorm, CAM_C_xDynSpeed_LinearFactNorm);
@@ -552,6 +565,7 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 			xNorm2 = MTH3D_M_xNormVector(&stTempVector);
 			if(MTH_M_bLess(xNorm, MTH_M_xMul(xNorm2, CAM_C_xDynSpeed_LinearMulPerso)))
 				xNorm = MTH_M_xMul(xNorm2, CAM_C_xDynSpeed_LinearMulPerso);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		}
 		_p_stStruct->stCptPos.xLinearSpeed = xNorm;
 
