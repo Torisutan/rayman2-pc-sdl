@@ -1,7 +1,9 @@
 #ifndef __TEXTFRMT_H__
 #define __TEXTFRMT_H__
 
+#ifdef WIN32
 #include <windows.h>
+#endif
 #include "acp_base.h"
 #include "MTH/MTH_types.h"
 #include "SPO/HieHand.h"

@@ -223,8 +223,6 @@ extern void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void);
 
 extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
 extern void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel);
-extern void __cdecl Mmg_fn_vFreeBlock(unsigned char ucBlockId, unsigned char ucModuleId, void *p_stMyBlocksInfo);
-extern void __cdecl Mmg_fn_vDeleteBlock(unsigned char ucBlockId, unsigned char ucModuleId, void *p_stMyBlocksInfo);
 extern void __cdecl fn_vFreeAILevelMemory(void);
 extern void __cdecl fn_vDeleteAILevelMemory(void);
 extern void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);

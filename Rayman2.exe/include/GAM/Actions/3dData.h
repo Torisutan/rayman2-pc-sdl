@@ -1,7 +1,9 @@
 #ifndef GAM_ACTIONS_3DDATA_H
 #define GAM_ACTIONS_3DDATA_H
 
+#ifdef WIN32
 #include <windows.h>
+#endif
 
 struct tdstEngineObject_;
 

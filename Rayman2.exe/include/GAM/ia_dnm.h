@@ -9,6 +9,8 @@
 #include "HDL/HDL.h"
 #include "MTH/MTH_types.h"
 
+struct DNM_stParsingDatas;
+
 #if !defined(CPA_EXPORT)
 #define CPA_EXPORT
 #endif

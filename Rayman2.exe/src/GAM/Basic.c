@@ -42,7 +42,7 @@ extern unsigned int __cdecl GAM_PC_fn_ulFindMapLinkPos(unsigned int ulSubMap, un
 extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;
 extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 #define GAM_M_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
-extern void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType);
+#include "GAM/Objinit.h"
 extern void __cdecl MEC_fn_vImposeActorMatrix(HIE_tdstSuperObject *hSupObj);
 extern void __cdecl CAM_fn_vUpdateTargetPosition(void *hCineinfo);
 extern void __cdecl fn_vInitAveragePositionDatasIfNecessary(void *hCineinfo);
@@ -405,7 +405,6 @@ long          __cdecl GLD_bGiveSpecificAttributesToViewport(
                                           short          hDev_unused,
                                           short          hVpPacked,
                                           void          *p_vAttribs);
-extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
 void __cdecl fn_vCreateFixCamera(void);
 #include "GLD/GLD_Pub.h"
 #include "GLI/misc_trivial.h"
@@ -563,7 +562,7 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                     p_pvNew = (POS_tdstCompletePosition *)SAI_fn_p_vGetTableValuePointerOf((void *)&((MS_tdxHandleTo3dData)p_stEngine->h_3dData)->stGLIObjectMatrix, 0x32);
                     *p_pvNew = *HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO);
 
-                    fn_vInitOneObject(p_stEngine, 3);
+                    fn_vInitOneObject(p_stEngine, OTI_LoadSavedGame);
                     HIE_fn_vComputeNewRelativeMatrix(p_stSO);
                     MEC_fn_vImposeActorMatrix(p_stSO);
 

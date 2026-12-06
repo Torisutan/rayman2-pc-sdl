@@ -75,7 +75,7 @@ void __cdecl fn_vKillAllAlwaysModel(void)
 }
 
 /* 0x0040BC30 */
-void __cdecl fn_vInitAlwaysModel(int eObjIniType)
+void __cdecl fn_vInitAlwaysModel(enum tdeObjectTreeInit_ eObjIniType)
 {
     unsigned long i;
     ALW_tdxHandleToModelList h_AlwaysModelChild;

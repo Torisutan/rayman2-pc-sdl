@@ -117,7 +117,7 @@ struct tdstEngineObject_ *__cdecl fn_p_stFreeEngineObject(struct tdstEngineObjec
     return (struct tdstEngineObject_ *)0;
 }
 
-void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType)
+void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjIniType)
 {
 	long i;
 
@@ -136,7 +136,7 @@ void __cdecl fn_vInitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIni
 
 }
 
-void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, int eObjIniType)
+void __cdecl fn_vDesinitOneObject(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjIniType)
 {
 	long i;
 
@@ -438,7 +438,7 @@ void __cdecl fn_vInitAllObjectsWhenPlayerDead(void)
     fn_vInitAlwaysModel(OTI_PlayerDead);
 }
 
-void __cdecl fn_vInitAllObjectTree(int eObjIniType, HIE_tdstSuperObject *p_stSupObject)
+void __cdecl fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType, HIE_tdstSuperObject *p_stSupObject)
 {
     HIE_tdstSuperObject *p_stChild;
     long i;

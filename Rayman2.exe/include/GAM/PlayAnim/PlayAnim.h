@@ -9,7 +9,9 @@
 #include "acp_base.h"
 #include "SPO/HieHand.h"
 #include "GAM/GAMHandl.h"
+#ifdef WIN32
 #include <windows.h>
+#endif
 
 extern CPA_EXPORT ACP_tdxBool PLA_fn_bSetNewStateWithRandom(HIE_tdxHandleToSuperObject p_stSuperObject,tdxHandleToState  h_WantedState);
 
