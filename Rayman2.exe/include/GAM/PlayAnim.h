@@ -11,68 +11,7 @@
 extern "C" {
 #endif
 
-#define LME_INVALID           65535
-
-typedef struct tdst3dData_
-{
-    tdxHandleToState h_InitialState;
-    tdxHandleToState h_CurrentState;
-    tdxHandleToState h_FirstStateOfAction;
-    tdxHandleToObjectsTablesList h_InitialObjectsTable;
-    tdxHandleToObjectsTablesList h_CurrentObjectsTable;
-    void            *h_Family;
-    POS_tdstCompletePosition stGLIObjectMatrix;
-    POS_tdstCompletePosition *p_stGLIObjectAbsoluteMatrix;
-    unsigned short   uwCurrentFrame;
-    unsigned char    ucRepeatAnimation;
-    unsigned char    ucNextEvent;
-    unsigned char   *d_ucEventActivation;
-    tdstCouple      *p_stCurrentHieCouples;
-    unsigned short   wCurrentHieNbCouples;
-    unsigned short   wSizeOfArrayOfElts3d;
-    tdxHandleToState h_StateInLastFrame;
-    tdxHandleToState h_WantedState;
-    unsigned short   uwForcedFrame;
-    unsigned char    ucFlagEndState;
-    unsigned char    ucFlagEndOfAnim;
-    CHN_tdxHandleToChannelArray hArrayOfChannels;
-    unsigned long               ulNumberOfChannels;
-    CHN_tdxHandleToChannel      hFirstActiveChannel;
-    tdstFrame3d      stFrame3d;
-    void            *hMorphChannelList;
-    unsigned long    ulStartTime;
-    unsigned long    ulTimeDelay;
-    unsigned long    ulTimePreviousFrame;
-    short            sLastFrame;
-    unsigned char    bStateJustModified;
-    unsigned char    bSkipCurrentFrame;
-    void            *p_stShadowMaterial;
-    void            *p_stShadowTexture;
-    MTH_tdxReal      xShadowScaleX;
-    MTH_tdxReal      xShadowScaleY;
-    short            xShadowQuality;
-    unsigned short   uwNbEngineFrameSinceLastMechEvent;
-    unsigned char    ucFrameRate;
-    unsigned char    ucFlagModifState;
-    unsigned char    _reserved_e2[2];
-    long             lDrawMaskInit;
-    long             lDrawMask;
-    long             lLastComputeFrame;
-    MTH3D_tdstVector stLastEventGlobalPosition;
-    unsigned char    ucAnimMatrixHasChanged;
-    unsigned char    ucUserEventFlags;
-    unsigned char    ucBrainComputationFrequency;/* 0x00418880 */
-    char             cBrainCounter;             /* 0x004188C0 */
-    unsigned short   uwBrainMainCounter;        /* 0x004120D0 */
-    unsigned char    ucTransparency;
-    unsigned char    ucLightComputationFrequency;/* 0x004188F0 */
-    char             cLightCounter;             /* 0x004188F0 */
-    unsigned char    _reserved_105[0x108 - 0x105];
-    MTH3D_tdstVector stSHWDeformationVector;
-    MTH_tdxReal      xSHWHeight;
-} tdst3dData;
-
-typedef struct tdst3dData_ *MS_tdxHandleTo3dData;
+#include "GAM/Actions/3dData.h"
 
 static __inline tdxHandleToState fn_h3dDataGetCurrentState(MS_tdxHandleTo3dData h_3dData)
     { return h_3dData->h_CurrentState; }
@@ -175,9 +114,9 @@ static __inline tdxHandleToObjectsTablesList fn_h3dDataGetCurrentObjectsTable(MS
 static __inline void *fn_h3dDataGetMorphList(MS_tdxHandleTo3dData h_3dData)
     { return h_3dData->hMorphChannelList; }
 static __inline unsigned char fn_b3dDataHasAnimMatrixChanged(MS_tdxHandleTo3dData h_3dData)
-    { return h_3dData->ucAnimMatrixHasChanged; }
+    { return h_3dData->bAnimMatrixChanged; }
 static __inline void fn_v3dDataResetAnimMatrixHasChanged(MS_tdxHandleTo3dData h_3dData)
-    { h_3dData->ucAnimMatrixHasChanged = 0; }
+    { h_3dData->bAnimMatrixChanged = 0; }
 
 static __inline void fn_v3dDataUpdateMainBrainCounter(MS_tdxHandleTo3dData h_3dData)
     { if (h_3dData) h_3dData->uwBrainMainCounter++; }

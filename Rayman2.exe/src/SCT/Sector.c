@@ -26,11 +26,7 @@ extern void __cdecl GEO_vSetFaceOfIndexedTriangles(void *hObject, short hElement
 extern void __cdecl GEO_vSetIndexedUVOfFaceOfIndexedTriangles(void *hObject, short hElement,
                                                               short xFace, short xUV1, short xUV2,
                                                               short xUV3);
-extern unsigned char __cdecl INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
-                                                         MTH3D_tdstVector *p_stVect12,
-                                                         MTH3D_tdstVector *p_stMinPoint,
-                                                         MTH3D_tdstVector *p_stMaxPoint,
-                                                         void *p_xNull);
+#include "INT/Inters.h"
 
 #include "GAM/PlayAnim.h"
 #include "SCT/SectExt.h"
@@ -390,21 +386,21 @@ void __cdecl SECT_fn_vAddTailDNMLightsListNode(HIE_tdstSuperObject *hSector,
 }
 
 /* 0x0044C2C0 */
-char __cdecl SECT_fn_bIsThisSectorVirtual(void *_hSprObjSector)
+ACP_tdxBool SECT_fn_bIsThisSectorVirtual(HIE_tdstSuperObject *_hSprObjSector)
 {
-    return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject((HIE_tdstSuperObject *)_hSprObjSector))->xVirtual;
+    return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector))->xVirtual;
 }
 
 /* 0x0044C2D0 */
-char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector)
+char fn_cGetSectorCameraType(HIE_tdstSuperObject *_hSector)
 {
-    return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject((HIE_tdstSuperObject *)_hSprObjSector))->cCameraType;
+    return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->cCameraType;
 }
 
 /* 0x0044C2E0 */
-float __cdecl fn_xGetSectorZFar(void *_hSprObjSector)
+MTH_tdxReal fn_xGetSectorZFar(HIE_tdstSuperObject *_hSprObjSector)
 {
-    return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject((HIE_tdstSuperObject *)_hSprObjSector))->xZFar;
+    return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector))->xZFar;
 }
 
 /* 0x0044C2F0 */

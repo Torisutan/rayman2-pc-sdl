@@ -4,6 +4,7 @@
 #include "AI/AI_Struc.h"
 #include "GAM/PlayAnim.h"
 #include "AI/FieldTable.h"
+#include "AI/Getset.h"
 #include "POS/POS_types.h"
 
 #include "AI/AITools.h"
@@ -123,16 +124,15 @@ void __cdecl fn_vSetFieldTypeInteger(AI_tdstGetSetParam *p_stValue)
 }
 
 /* 0x00487C70 */
-unsigned char __cdecl fn_ucSetFieldValue(unsigned long ulFieldId, void *p_stContext,
-                                         AI_tdstGetSetParam *p_stGetSetParam)
+unsigned char fn_ucSetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdstSuperObject *hSuperObjPerso, struct AI_tdstGetSetParam_ *p_stGetSetParam)
 {
-    unsigned long         eFieldType                 = fn_eGetFieldTypeIndex(ulFieldId);
-    tdp_fn_ucGetSetField  p_fn_cSetFieldFunction     = fn_p_fn_ucGetFieldSetFunctionPtr(ulFieldId);
+    unsigned long         eFieldType                 = fn_eGetFieldTypeIndex(eFieldId);
+    tdp_fn_ucGetSetField  p_fn_cSetFieldFunction     = fn_p_fn_ucGetFieldSetFunctionPtr(eFieldId);
     tdp_fn_vFieldPostProc p_fn_vSetFieldTypeFunction = fn_p_fn_vSetFieldPostProcFunctionPtr(eFieldType);
 
     p_fn_vSetFieldTypeFunction(p_stGetSetParam);
 
-    return(p_fn_cSetFieldFunction(p_stContext,p_stGetSetParam));
+    return(p_fn_cSetFieldFunction(hSuperObjPerso,p_stGetSetParam));
 }
 
 /* 0x00487CB0 */
@@ -154,17 +154,16 @@ void __cdecl fn_vGetFieldTypeInteger(AI_tdstGetSetParam *p_stGetSetParam)
 }
 
 /* 0x00487CF0 */
-unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,
-                                         AI_tdstGetSetParam *p_stGetSetParam)
+unsigned char fn_ucGetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdstSuperObject *hSuperObjPerso, struct AI_tdstGetSetParam_ *p_stGetSetParam)
 {
-    unsigned long         eFieldType                 = fn_eGetFieldTypeIndex(ulFieldId);
-    tdp_fn_ucGetSetField  p_fn_cGetFieldFunction     = fn_p_fn_ucGetFieldGetFunctionPtr(ulFieldId);
+    unsigned long         eFieldType                 = fn_eGetFieldTypeIndex(eFieldId);
+    tdp_fn_ucGetSetField  p_fn_cGetFieldFunction     = fn_p_fn_ucGetFieldGetFunctionPtr(eFieldId);
     tdp_fn_vFieldPostProc p_fn_vGetFieldTypeFunction = fn_p_fn_vGetFieldPostProcFunctionPtr(eFieldType);
     char                  ret                        = C_INVALID_SET;
 
     M_GetSetParam_Clear(p_stGetSetParam);
 
-    ret = p_fn_cGetFieldFunction(p_stContext,p_stGetSetParam);
+    ret = p_fn_cGetFieldFunction(hSuperObjPerso,p_stGetSetParam);
 
     if (ret == C_VALID_GET)
     {

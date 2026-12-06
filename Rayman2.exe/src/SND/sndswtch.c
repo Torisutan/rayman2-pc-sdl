@@ -247,7 +247,7 @@ SndReal SND_CALL SND_fn_rGetPosSwitch(long voice)
 		return SND_C_POS_UNKNOWN;
 }
 
-void *SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
+#include "SND/sndldbin.h"
 
 /* 0x0045A900 */
 void __cdecl SND_fn_vConvertResDiskToMemSwitch(tdstBlockResourceDisk* disk,tdstBlockResourceMem* mem,void* ptrBegin)

@@ -3,6 +3,10 @@
 
 struct AI_tdstGetSetParam_;
 struct GEO_tdstColor_;
+struct DNM_stReport;
+struct HIE_tdstSuperObject_;
+
+struct DNM_stReport *fn_pstGetDNMReport(struct HIE_tdstSuperObject_ *p_SuperObjPerso);
 
 unsigned char fn_ucIsThereFloatIfYesConvertItToInteger(struct AI_tdstGetSetParam_ *p_stParam);
 

@@ -1,7 +1,6 @@
 #pragma once
 
-typedef short   GLD_tdhDevice;
-typedef short   GLD_tdhViewport;
+#include "GLD/GLD_Pub.h"
 
 struct GLD_stDevice;
 struct GLD_stViewport;

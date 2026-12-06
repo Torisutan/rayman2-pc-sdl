@@ -105,12 +105,6 @@ static unsigned long p_ulSpecificAttribs_storage;   /* 0x004E0EB0 */
 #define              p_ulSpecificAttribs (&p_ulSpecificAttribs_storage)
 
 #ifndef USE_SDL
-/* 0x00401820 */
-extern long          __cdecl GLD_bSetFullScreenModeForDevice(short hDev,
-                                                         DWORD ulWidth,
-                                                         DWORD ulHeight,
-                                                         DWORD ulBpp,
-                                                         HWND  hWnd);
 #include "GLI/ui_state.h"
 
 #include "SND/sound3D.h"

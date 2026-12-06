@@ -79,6 +79,9 @@ __inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetNextActivityN
 
 extern CPA_EXPORT BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSectorObject _hSector);
 
+/* 0x0044C2C0 */
+extern CPA_EXPORT ACP_tdxBool SECT_fn_bIsThisSectorVirtual (HIE_tdstSuperObject *_hSprObjSector);
+
 extern CPA_EXPORT SECT_tdxHandleOfElementLstCharacter SECT_fn_hCreateElementLstCharacter(void);
 
 /* 0x0044BCC0 */
@@ -95,6 +98,12 @@ MTH3D_tdstVector *SECT_fn_p_stGetMaxPointInBorder(SECT_tdxHandleOfSectorObject _
 
 extern CPA_EXPORT void SECT_fn_vGetCenterOfBorder (SECT_tdxHandleOfSectorObject _hSector,
 												   MTH3D_tdstVector			   *_p_stCenter);
+
+/* 0x0044C2D0 */
+extern CPA_EXPORT char fn_cGetSectorCameraType(HIE_tdstSuperObject *_hSector);
+
+/* 0x0044C2E0 */
+extern CPA_EXPORT MTH_tdxReal fn_xGetSectorZFar(HIE_tdstSuperObject *_hSprObjSector);
 
 static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetFirstGraphicNodeInGraphicList(HIE_tdstSuperObject *_hSector)
 {

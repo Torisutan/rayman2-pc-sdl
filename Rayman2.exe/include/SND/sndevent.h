@@ -1,9 +1,8 @@
 #ifndef SND_SNDEVENT_H
 #define SND_SNDEVENT_H
 
+#include "SND/sndtype.h"
 #ifndef SND_SNDRES_H
-
-typedef unsigned long tdxId;
 
 typedef union _tduRefRes tduRefRes;
 union _tduRefRes {
@@ -87,7 +86,6 @@ typedef union {
 		tdstEvtchangeVolume stChangeVolume;
 } tduEvtParams;
 
-typedef struct _SND_tdstBlockEvent SND_tdstBlockEvent;
 struct _SND_tdstBlockEvent {
 	tdxId			Id;
 	tdeTypeEvent	eType;

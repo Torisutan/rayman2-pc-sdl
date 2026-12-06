@@ -131,10 +131,6 @@ void __cdecl SECT_fn_vAddTailCharListNode(HIE_tdstSuperObject *, SECT_tdxHandleO
 void __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);                                                     /* 0x44c070 */
 void __cdecl SECT_fn_vAddTailDNMLightsListNode(HIE_tdstSuperObject *, SECT_tdxHandleOfElementLstDNMLights);   /* 0x44c210 */
 
-char __cdecl SECT_fn_bIsThisSectorVirtual(void *_hSprObjSector);   /* 0x0044C2C0 */
-char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector);        /* 0x0044C2D0 */
-float __cdecl fn_xGetSectorZFar(void *_hSprObjSector);             /* 0x0044C2E0 */
-
 /* 0x0044B410 */
 struct POS_tdstCompletePosition_;
 struct MTH3D_tdstVector_;

@@ -1,0 +1,9 @@
+NU_M_DEFINE_METAACTION(eMetaAction_CamCineMoveAToBTgtC,   "CAM_CineMoveAToBTgtC",		"CAM_CineMoveAToBTgtC",      "Action_CAM_CineMoveAToBTgtC",		fn_p_stCamCineInit,	fn_ucCamCineMoveAToBTgtC,		USE_3_VECTORS_PARAM USE_3_CONSTANTS_PARAM)
+NU_M_DEFINE_METAACTION(eMetaAction_CamCineMoveAToBTgtAC,	"CAM_CineMoveAToBTgtAC",	"CAM_CineMoveAToBTgtAC",     "Action_CAM_CineMoveAToBTgtAC",		fn_p_stCamCineInit,	fn_ucCamCineMoveAToBTgtAC,		USE_3_VECTORS_PARAM USE_3_CONSTANTS_PARAM)
+NU_M_DEFINE_METAACTION(eMetaAction_CamCinePosATgtB,		    "CAM_CinePosATgtB",			"CAM_CinePosATgtB",          "Action_CAM_CinePosATgtB",			fn_p_stCamCineInit,	fn_ucCamCinePosATgtB,			USE_2_VECTORS_PARAM USE_2_CONSTANTS_PARAM)
+NU_M_DEFINE_METAACTION(eMetaAction_CamCinePosAMoveTgtBToC,	"CAM_CinePosAMoveTgtBToC",	"CAM_CinePosAMoveTgtBToC",   "Action_CAM_CinePosAMoveTgtBToC",	fn_p_stCamCineInit,	fn_ucCamCinePosAMoveTgtBToC,	USE_3_VECTORS_PARAM USE_3_CONSTANTS_PARAM)
+
+NU_M_DEFINE_METAACTION(eMetaAction_CamCinePosATgtBTurnPosH,	"CAM_CinePosATgtBTurnPosH",	"CAM_CinePosATgtBTurnPosH",  "Action_CAM_CinePosATgtBTurnPosH",	fn_p_stCamCineInit,	fn_ucCamCinePosATgtBTurnPosH,	USE_2_VECTORS_PARAM USE_REAL_PARAM USE_3_CONSTANTS_PARAM)
+NU_M_DEFINE_METAACTION(eMetaAction_CamCinePosATgtBTurnTgtH,	"CAM_CinePosATgtBTurnTgtH",	"CAM_CinePosATgtBTurnTgtH",  "Action_CAM_CinePosATgtBTurnTgtH",	fn_p_stCamCineInit,	fn_ucCamCinePosATgtBTurnTgtH,	USE_2_VECTORS_PARAM USE_REAL_PARAM USE_3_CONSTANTS_PARAM)
+NU_M_DEFINE_METAACTION(eMetaAction_CamCinePosATgtBTurnPosV,	"CAM_CinePosATgtBTurnPosV",	"CAM_CinePosATgtBTurnPosV",  "Action_CAM_CinePosATgtBTurnPosV",	fn_p_stCamCineInit,	fn_ucCamCinePosATgtBTurnPosV,	USE_2_VECTORS_PARAM USE_REAL_PARAM USE_3_CONSTANTS_PARAM)
+NU_M_DEFINE_METAACTION(eMetaAction_CamCinePosATgtBTurnTgtV,	"CAM_CinePosATgtBTurnTgtV",	"CAM_CinePosATgtBTurnTgtV",  "Action_CAM_CinePosATgtBTurnTgtV",	fn_p_stCamCineInit,	fn_ucCamCinePosATgtBTurnTgtV,	USE_2_VECTORS_PARAM USE_REAL_PARAM USE_3_CONSTANTS_PARAM)

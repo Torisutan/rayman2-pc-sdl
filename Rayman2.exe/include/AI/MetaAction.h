@@ -2,23 +2,6 @@
 
 #include "AI/AI_types.h"
 
-enum tdeMetaActionId_
-{
-    eMetaAction_FrozenWait,
-    eMetaAction_ExecuteAction,
-    eMetaAction_WaitEndOfAction,
-    eMetaAction_WaitEndOfAnim,
-    eMetaAction_CamCineMoveAToBTgtC,
-    eMetaAction_CamCineMoveAToBTgtAC,
-    eMetaAction_CamCinePosATgtB,
-    eMetaAction_CamCinePosAMoveTgtBToC,
-    eMetaAction_CamCinePosATgtBTurnPosH,
-    eMetaAction_CamCinePosATgtBTurnTgtH,
-    eMetaAction_CamCinePosATgtBTurnPosV,
-    eMetaAction_CamCinePosATgtBTurnTgtV,
-    eNbMetaAction
-};
-
 #include "AI/ActConst.h"
 
 typedef AI_tdstNodeInterpret *(__cdecl *tdp_fn_p_stMetaActionInitFunctionPtr)(HIE_tdstSuperObject *, AI_tdstNodeInterpret *);

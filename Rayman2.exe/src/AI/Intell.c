@@ -44,7 +44,7 @@ static AI_tdp_fn_p_stOperatorFunctionPtr a_pfnOperatorTable[28] =
     AI_M_OP(fn_p_stAffectOperator)
 };
 
-/* 0x004A5EE0 */
+#include "AI/EnumCond.h"
 typedef struct AI_tdstConditionEntry_
 {
     AI_tdp_fn_p_stConditionFunctionPtr p_fn_pCondition;
@@ -52,9 +52,9 @@ typedef struct AI_tdstConditionEntry_
 } AI_tdstConditionEntry;
 #define AI_M_CD(f, u)  { (AI_tdp_fn_p_stConditionFunctionPtr)(f), (u) }
 #if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
-static AI_tdstConditionEntry a_stConditionTable[149 + 1] =
+static AI_tdstConditionEntry a_stConditionTable[eNbCond + 1] =
 #else
-static AI_tdstConditionEntry a_stConditionTable[149] =
+static AI_tdstConditionEntry a_stConditionTable[eNbCond] =
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 {
       AI_M_CD(fn_p_stBooleanCondition, 0), AI_M_CD(fn_p_stBooleanCondition, 0), AI_M_CD(fn_p_stBooleanCondition, 0), AI_M_CD(fn_p_stBooleanCondition, 0),
@@ -96,6 +96,7 @@ static AI_tdstConditionEntry a_stConditionTable[149] =
     , AI_M_CD(fn_p_stDummyCondition, 0)
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
+typedef char AI_PC_ac_CheckNbCond[(eNbCond == 149) ? 1 : -1];
 extern AI_tdstFunctionEntry  a_stFunctionTable[];    /* 0x004A5460 */
 extern AI_tdstProcedureEntry a_stProcedureTable[];   /* 0x004A43E0 */
 extern AI_tdstTypeTable      a_stTypeTable[];        /* 0x004A4180 */
@@ -108,9 +109,7 @@ extern AI_tdstTypeTable      a_stTypeTable[];        /* 0x004A4180 */
 unsigned char __cdecl fn_ucGetProcedureActionReturn(void);
 #define AI_pfn_fn_ucGetProcedureActionReturn fn_ucGetProcedureActionReturn
 
-/* 0x00487CF0 */
-extern unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,
-                                                AI_tdstGetSetParam *p_stValue);
+#include "AI/Getset.h"
 
 #include "AI/DsgMem.h"
 
@@ -214,7 +213,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalField(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
 
-    if (fn_ucGetFieldValue(AI_M_eFieldIdInterpret(p_stTree), p_SuperObjPerso, p_stValue)
+    if (fn_ucGetFieldValue(M_eFieldIdInterpret(p_stTree), p_SuperObjPerso, p_stValue)
         == AI_C_INVALID_GET)
     {
         fn_vOnAIErm_M_UpdateLastError(AI_E_uwAIFatalNotValidField, (char *)0);
@@ -521,7 +520,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalKeyWord(
     AI_tdstGetSetParam   *p_stValue)
 {
 
-    unsigned long eKeyWordId = M_eKeyWordIdInterpret(p_stTree++);
+    enum tdeKeyWordId_ eKeyWordId = M_eKeyWordIdInterpret(p_stTree++);
     AI_tdp_fn_p_stKeyWordFunctionPtr p_fn_p_stKeyWordFunctionPtr =
         AI_M_pfn_fn_p_fn_pGetKeyWordFunctionPtr(eKeyWordId);
 
@@ -534,7 +533,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalCondition(
     AI_tdstGetSetParam   *p_stValue)
 {
   long lValue=(long) FALSE;
-  unsigned long eCondId=M_eCondIdInterpret(p_stTree++);
+  enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree++);
    AI_tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunctionPtr=AI_M_pfn_fn_p_fn_pGetConditionFunctionPtr(eCondId);
 
   p_stTree = p_fn_p_stConditionFunctionPtr(p_SuperObjPerso,p_stTree,&lValue);
@@ -551,7 +550,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalFunction(
     AI_tdstGetSetParam   *p_stValue)
 {
 
-    unsigned long eFuncId = AI_M_eFuncIdInterpret(p_stTree++);
+    tdeFuncId eFuncId = M_eFuncIdInterpret(p_stTree++);
     AI_tdp_fn_p_stFunctionFunctionPtr p_fn_p_stFunctionFunctionPtr =
         AI_M_pfn_fn_p_fn_pGetFunctionFunctionPtr(eFuncId);
 
@@ -565,7 +564,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalOperator(
     AI_tdstGetSetParam   *p_stValue)
 {
 
-    unsigned long eOperatorId = AI_M_eOperatorIdInterpret(p_stTree++);
+    tdeOperatorId eOperatorId = M_eOperatorIdInterpret(p_stTree++);
     AI_tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunctionPtr =
         AI_M_pfn_fn_p_fn_pGetOperatorFunctionPtr(eOperatorId);
 
@@ -588,7 +587,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalProcedure(
     AI_tdstNodeInterpret *p_stTree,
     AI_tdstGetSetParam   *p_stValue)
 {
-    unsigned long eProcedureId = AI_M_eProcedureIdInterpret(p_stTree);
+    tdeProcedureId eProcedureId = M_eProcedureIdInterpret(p_stTree);
     AI_tdp_fn_p_stProcedureFunctionPtr p_fn_p_stProcedureFunctionPtr;
 
     p_fn_p_stProcedureFunctionPtr = AI_M_pfn_fn_p_fn_pGetProcedureFunctionPtr(eProcedureId);
@@ -928,11 +927,11 @@ AI_tdp_fn_p_stKeyWordFunctionPtr __cdecl fn_p_fn_pGetKeyWordFunctionPtr(unsigned
     return a_pfnKeyWordTable[eKeyWordId];
 }
 /* 0x00487D60 */
-unsigned char __cdecl fn_ucGetConditionUltraOperator(unsigned long eCondId)
+unsigned char __cdecl fn_ucGetConditionUltraOperator(enum tdeCondId_ eCondId)
 {
     return a_stConditionTable[eCondId].ucUltraOperator;
 }
-AI_tdp_fn_p_stConditionFunctionPtr __cdecl fn_p_fn_pGetConditionFunctionPtr(unsigned long eCondId)
+AI_tdp_fn_p_stConditionFunctionPtr __cdecl fn_p_fn_pGetConditionFunctionPtr(enum tdeCondId_ eCondId)
 {
     return a_stConditionTable[eCondId].p_fn_pCondition;
 }

@@ -79,7 +79,7 @@ typedef struct AI_tdstIntelligence_
 /* 0x004A417C */
 extern unsigned char g_ucAIModuleId;
 
-#define C_ucMmgDefaultChannel ((unsigned char)0)
+#include "MMG/CpaMmg.h"
 
 #define AI_M_pfn_Mmg_fn_v_SetModeAlloc  Mmg_fn_v_SetModeAlloc   /* 0x00443360 */
 #define AI_M_pfn_Mmg_fn_p_vAlloc4Ch     fn_p_vGenAlloc          /* 0x00443120 */
@@ -97,16 +97,24 @@ AI_tdstIntelligence *__cdecl fn_p_stSimulateAllocIntelligence(
 
 #include "AI/GSParam.h"
 
+#include "AI/EnumAct.h"
+#include "AI/EnumCond.h"
+#include "AI/EnumKey.h"
+#include "AI/EnumFunc.h"
+#include "AI/EnumOper.h"
+#include "AI/EnumProc.h"
+#include "AI/EnumFild.h"
+
 struct IPT_tdstEntryElement_;
 typedef union tduIdInterpret_
 {
-    long                          eCondId;
-    long                          eKeyWordId;
-    long                          eOperatorId;
-    long                          eFuncId;
-    long                          eProcedureId;
-    long                          eFieldId;
-    long                          eMetaActionId;
+    enum tdeCondId_               eCondId;
+    enum tdeKeyWordId_            eKeyWordId;
+    enum tdeOperatorId_           eOperatorId;
+    enum tdeFuncId_               eFuncId;
+    enum tdeProcedureId_          eProcedureId;
+    enum tdeFieldId_              eFieldId;
+    enum tdeMetaActionId_         eMetaActionId;
     struct IPT_tdstEntryElement_ *hInputAction;
 } tduIdInterpret;
 
@@ -129,8 +137,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSkipThisArgument(AI_tdstNodeInterpret *p_st
 /* 0x004829D0 */
 char *__cdecl fn_szGetStringFromTextOrStringParam(AI_tdstGetSetParam *p_stValue);
 
-#define AI_M_eKeyWordIdInterpret(p_Tree)   ((p_Tree)->uId.eKeyWordId)
-#define AI_M_eCondIdInterpret(p_Tree)      ((p_Tree)->uId.eCondId)
 #define AI_M_GetTypeInterpret(p_Tree)      ((p_Tree)->eType)
 
 typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stEvalTypePtr)(
@@ -149,8 +155,10 @@ typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stConditionFunctionPtr)(
     HIE_tdstSuperObject *, AI_tdstNodeInterpret *, long *);
 
 AI_tdp_fn_p_stKeyWordFunctionPtr   __cdecl fn_p_fn_pGetKeyWordFunctionPtr(unsigned long eKeyWordId);
-AI_tdp_fn_p_stConditionFunctionPtr __cdecl fn_p_fn_pGetConditionFunctionPtr(unsigned long eCondId);
-#define AI_M_pfn_fn_p_fn_pGetKeyWordFunctionPtr    fn_p_fn_pGetKeyWordFunctionPtr
+
+unsigned char __cdecl fn_ucGetConditionUltraOperator(enum tdeCondId_ eCondId);
+AI_tdp_fn_p_stConditionFunctionPtr __cdecl fn_p_fn_pGetConditionFunctionPtr(enum tdeCondId_ eCondId);
+#define AI_M_pfn_fn_p_fn_pGetKeyWordFunctionPtr   fn_p_fn_pGetKeyWordFunctionPtr
 #define AI_M_pfn_fn_p_fn_pGetConditionFunctionPtr  fn_p_fn_pGetConditionFunctionPtr
 
 typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stFunctionFunctionPtr)(
@@ -158,15 +166,11 @@ typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stFunctionFunctionPtr)(
 typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stOperatorFunctionPtr)(
     HIE_tdstSuperObject *, AI_tdstNodeInterpret *, AI_tdstGetSetParam *);
 
-AI_tdp_fn_p_stFunctionFunctionPtr  __cdecl fn_p_fn_pGetFunctionFunctionPtr(unsigned long eFuncId);
+AI_tdp_fn_p_stFunctionFunctionPtr  __cdecl fn_p_fn_pGetFunctionFunctionPtr(enum tdeFuncId_ eFuncId);
 AI_tdp_fn_p_stOperatorFunctionPtr  __cdecl fn_p_fn_pGetOperatorFunctionPtr(unsigned long eOperatorId);
 #define AI_M_pfn_fn_p_fn_pGetFunctionFunctionPtr   fn_p_fn_pGetFunctionFunctionPtr
 #define AI_M_pfn_fn_p_fn_pGetOperatorFunctionPtr   fn_p_fn_pGetOperatorFunctionPtr
 #define AI_M_pfn_fn_p_fn_pGetProcedureFunctionPtr  fn_p_fn_pGetProcedureFunctionPtr
-
-#define AI_M_eFuncIdInterpret(p_Tree)       ((p_Tree)->uId.eFuncId)
-#define AI_M_eOperatorIdInterpret(p_Tree)   ((p_Tree)->uId.eOperatorId)
-#define AI_M_eProcedureIdInterpret(p_Tree)  ((p_Tree)->uId.eProcedureId)
 
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalKeyWord(
     HIE_tdstSuperObject *p_SuperObjPerso,
@@ -259,7 +263,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalMask(
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalConstantVector(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 
-#define AI_M_eFieldIdInterpret(p_Tree)  ((p_Tree)->uId.eFieldId)
 #define AI_C_INVALID_GET                ((unsigned char)0)
 #define AI_E_uwAIFatalNotValidField     ((unsigned short)10)
 
@@ -1291,7 +1294,7 @@ unsigned char __cdecl fn_ucIsThereAnotherCommand(AI_tdstNodeInterpret *p_stTree,
 typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stProcedureFunctionPtr)(
     HIE_tdstSuperObject *, AI_tdstNodeInterpret *);
 
-AI_tdp_fn_p_stProcedureFunctionPtr __cdecl fn_p_fn_pGetProcedureFunctionPtr(unsigned long eProcId);
+AI_tdp_fn_p_stProcedureFunctionPtr __cdecl fn_p_fn_pGetProcedureFunctionPtr(enum tdeProcedureId_ eProcedureId);
 
 typedef struct AI_tdstProcedureEntry_
 {
@@ -1316,7 +1319,7 @@ void __cdecl fn_vGetUltraOperatorPerso(
     HIE_tdstSuperObject *hCurrentSuperObjPerso,
     HIE_tdstSuperObject **hNewSuperObjPerso);
 
-unsigned char __cdecl fn_ucGetProcedureUltraOperator(unsigned long eProcId);
+unsigned char __cdecl fn_ucGetProcedureUltraOperator(enum tdeProcedureId_ eProcId);
 
 unsigned char __cdecl fn_ucChangeComportIntell(
     AI_tdstIntelligence *p_stIntelligence,
@@ -1340,7 +1343,7 @@ ACP_tdxBool __cdecl fn_bIntelligenceEngine(HIE_tdstSuperObject *p_SuperObjPerso,
                                            AI_tdstIntelligence *p_stIntelligence);
 
 /* 0x00487810 */
-unsigned char __cdecl fn_ucGetFunctionUltraOperator(unsigned long eFuncId);
+unsigned char __cdecl fn_ucGetFunctionUltraOperator(enum tdeFuncId_ eFuncId);
 
 /* 0x481C10 */
 struct AI_tdstNodeInterpret_ *__cdecl fn_p_stOperatorGetPerso(
@@ -1348,9 +1351,6 @@ struct AI_tdstNodeInterpret_ *__cdecl fn_p_stOperatorGetPerso(
     HIE_tdstSuperObject **hSuperObjPersoFound);
 void __cdecl fn_vSetUltraOperatorPerso(HIE_tdstSuperObject *hCurrentSuperObjPerso,
                                        HIE_tdstSuperObject *hNewCurrentSuperObjPerso);
-
-/* 0x00482E20 */
-void *__cdecl fn_pstGetDNMReport(HIE_tdstSuperObject *p_SuperObjPerso);
 
 #define AI_M_pfn_fn_ucIntelligenceRulesEngine     fn_ucIntelligenceRulesEngine     /* 0x00480E00 */
 #define AI_M_pfn_fn_ucIntelligenceScheduleEngine  fn_ucIntelligenceScheduleEngine  /* 0x00480ED0 */
@@ -1437,8 +1437,6 @@ void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *s
   ucResultVarId = M_ucVarIdInterpret(p_stTree); \
   p_stTree ++; \
 }
-
-#define M_eProcedureIdInterpret(p_Tree)         ((p_Tree)->uId.eProcedureId)
 
 #define M_pstGetMindOfBrain(h_Brain)            fn_p_stBrainGetMind(h_Brain)
 

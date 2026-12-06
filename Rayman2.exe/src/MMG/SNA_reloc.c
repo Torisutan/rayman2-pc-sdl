@@ -48,8 +48,7 @@ static SNA_tdstLoadListEntry SNA_gs_aLoadList[10] = {
 
 #define SNA_g_ucErrorMode       SNA_g_lProtectionGate
 
-/* 0x0045DC60 */
-extern void *__cdecl GLI_PC_fn_p_vAlloc(uint32_t ulSize);
+#include "GLI/Memory.h"
 #define SNA_p_pAlloc              GLI_PC_fn_p_vAlloc
 
 #include "GAM/GAM_globals.h"

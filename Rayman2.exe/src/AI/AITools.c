@@ -188,7 +188,7 @@ MTH_tdxReal __cdecl fn_xComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowe
 }
 
 /* 0x00482E20 */
-void *__cdecl fn_pstGetDNMReport(HIE_tdstSuperObject *p_SuperObjPerso)
+DNM_tdstReport *fn_pstGetDNMReport(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToDynam h_Dynam;
     DNM_tdstDynamics   *p_stDynamics;

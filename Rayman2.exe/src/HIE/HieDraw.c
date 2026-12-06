@@ -42,8 +42,6 @@ extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[g_aActiveLights_D
 
 #include "ISI/ISI_Ext.h"
 
-ACP_tdxHandleToRadiosity ISI_PC_fn_hCreateRLI(ACP_tdxIndex xNbLOD);
-
 /* 0x0042B2D0 */
 ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI(struct GEO_tdstVisualSet_ *hVS, long lShadowIdx, long lMirrorIdx,
                                            void *p_vIndex, float xBlend);
@@ -57,7 +55,6 @@ extern struct POS_tdstCompletePosition_ *GLI_g_p_stCurrentMatrix;
 #include "SPO/HieMtStk.h"
 
 static ACP_tdxIndex ISI_PC_fn_xGetNumberOfLOD(ACP_tdxHandleToRadiosity hRLI);
-ISI_tdstColor *ISI_PC_fn_d_stGetVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
 
 /* 0x0042af70 */
 void GLI_lSendVisualSetToViewportWithRLI2(struct GLD_tdstViewportAttributes_ *_hVpt, GEO_tdstVisualSet *_hVS, MTH3D_tdstVector *_p_stCenter,

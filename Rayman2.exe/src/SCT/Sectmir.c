@@ -8,13 +8,7 @@ extern void  __cdecl SCT_fn_vSendSectorWhereIAmToViewport(void *p_stCamPos, void
 extern void  __cdecl SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(void *p_stVpt, char *p_stSprObj);
 extern void  __cdecl SECT_fn_vSendFogToViewport(unsigned long ulVptUnused, char *p_stSprObj);
 extern void  __cdecl GLI_vSetTextureDontAcceptFog(void);
-extern void  __cdecl GLI_xClearViewingList(void);
-extern void  __cdecl GLI_xSendListToViewport(unsigned long arg);
-extern void  __cdecl GLI_vCopyCamera(unsigned long *p_dst, unsigned long *p_src);
-extern void  __cdecl FUN_00423990(unsigned long arg1_unused, void *p_vec3, float xScalar);
-extern void  __cdecl FUN_004239c0(void);
-extern void  __cdecl FUN_004239d0(void);
-extern void  __cdecl FUN_004239e0(void);
+#include "GLI/misc_trivial.h"
 #include "GLI/GLD.h"
 #include "GLI/Camera.h"
 #include "GLI/AdjustCamera.h"

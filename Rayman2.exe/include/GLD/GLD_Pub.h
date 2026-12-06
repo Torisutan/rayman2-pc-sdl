@@ -5,6 +5,8 @@
 #endif
 #include "MTH/MTH_types.h"
 
+typedef short   GLD_tdhDevice;
+typedef short   GLD_tdhViewport;
 typedef MTH_tdxReal GLD_tdxValue;
 
 typedef struct GLD_tdstViewportAttributes_
@@ -67,3 +69,6 @@ typedef struct GLD_tdstDeviceAttributes_
     RECT            rtWindowRect;
 #endif
 } GLD_tdstDeviceAttributes, *GLD_tdpstDeviceAttributes;
+
+/* 0x004204E0 */
+extern BOOL GLD_bSetFullScreenModeForDevice( GLD_tdhDevice, DWORD, DWORD, DWORD, HWND );

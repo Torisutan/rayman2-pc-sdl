@@ -14,7 +14,7 @@
 #include "SND/sndspace.h"
 #include "SND/sndplay.h"
 
-void *SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
+#include "SND/sndldbin.h"
 struct SoundParam_;
 long __cdecl pre_associe_snd(void);
 long __cdecl associe_snd(long id_asso, long voice_sxd, tdstBlockResourceMem *res, long prio, int *valid, long transition);

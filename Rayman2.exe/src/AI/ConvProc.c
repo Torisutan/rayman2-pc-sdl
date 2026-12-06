@@ -1,4 +1,5 @@
 #include "AI/AI_types.h"
+#include "AI/EnumProc.h"
 
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stShowInfo();
 AI_tdstNodeInterpret *__cdecl fn_p_stCode4RestoreNomDuSlot();
@@ -18,9 +19,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure();
 #define AI_M_PR(f, u)  { (AI_tdp_fn_p_stProcedureFunctionPtr)(f), (u) }
 
 #if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
-AI_tdstProcedureEntry a_stProcedureTable[514 + 1] =
+AI_tdstProcedureEntry a_stProcedureTable[eNbProcedure + 1] =
 #else
-AI_tdstProcedureEntry a_stProcedureTable[514] =   /* 0x004A43E0 */
+AI_tdstProcedureEntry a_stProcedureTable[eNbProcedure] =   /* 0x004A43E0 */
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 {
       AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0), AI_M_PR(fn_p_stHitPointsProcedure, 0),
@@ -210,12 +211,13 @@ AI_tdstProcedureEntry a_stProcedureTable[514] =   /* 0x004A43E0 */
     , AI_M_PR(fn_p_stDummy, 0)
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
+typedef char AI_PC_ac_CheckNbProcedure[(eNbProcedure == 514) ? 1 : -1];
 
-unsigned char __cdecl fn_ucGetProcedureUltraOperator(unsigned long eProcId)
+unsigned char __cdecl fn_ucGetProcedureUltraOperator(enum tdeProcedureId_ eProcId)
 {
     return (a_stProcedureTable[eProcId].bUltraProcedureFlag);
 }
-AI_tdp_fn_p_stProcedureFunctionPtr __cdecl fn_p_fn_pGetProcedureFunctionPtr(unsigned long eProcId)
+AI_tdp_fn_p_stProcedureFunctionPtr __cdecl fn_p_fn_pGetProcedureFunctionPtr(enum tdeProcedureId_ eProcedureId)
 {
-    return a_stProcedureTable[eProcId].p_fn_p_stProcedureFunction;
+    return a_stProcedureTable[eProcedureId].p_fn_p_stProcedureFunction;
 }

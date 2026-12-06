@@ -174,9 +174,9 @@ tdstMorphData *__cdecl GAM_fn_p_stGetMorphData(tdstAnim3d *_p_stAnim, unsigned l
 
     _p_stAnim->d_stMorphDataArray = &((tdstMorphData *)GAM_g_pAnimStack500288)[p_stCurrentA3dGENERAL->uwNumOfFirstMorphData];
     for (i = 0; i < p_stCurrentA3dGENERAL->uwNumberOfMorphData; ++i)
-        if ((((tdstMorphData *)_p_stAnim->d_stMorphDataArray)[i].uwChannelNumber == _ulChannelNumber)
-            && (((tdstMorphData *)_p_stAnim->d_stMorphDataArray)[i].uwFrameNumber == _uwFrameNumber))
-            return &(((tdstMorphData *)_p_stAnim->d_stMorphDataArray)[i]);
+        if ((_p_stAnim->d_stMorphDataArray[i].uwChannelNumber == _ulChannelNumber)
+            && (_p_stAnim->d_stMorphDataArray[i].uwFrameNumber == _uwFrameNumber))
+            return &(_p_stAnim->d_stMorphDataArray[i]);
     return NULL;
 }
 

@@ -15,6 +15,7 @@
 #define M_eFieldIdInterpret(p_Tree)				(M_TypeUnionInterpret(p_Tree)->eFieldId)
 #define M_eMetaActionIdInterpret(p_Tree)		(M_TypeUnionInterpret(p_Tree)->eMetaActionId)
 #define M_hInputHandleIdInterpret(p_Tree)		(M_TypeUnionInterpret(p_Tree)->hInputAction)
+#define M_eProcedureIdInterpret(p_Tree)			(M_TypeUnionInterpret(p_Tree)->eProcedureId)
 #define M_szStringInterpret(p_Tree)				(M_GetSetParam_szString(p_Tree))
 #define M_lValueInterpret(p_Tree)				(M_GetSetParam_lValue(p_Tree))
 #define M_xValueInterpret(p_Tree)				(M_GetSetParam_xValue(p_Tree))

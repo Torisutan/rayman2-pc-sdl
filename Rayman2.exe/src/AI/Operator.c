@@ -6,13 +6,7 @@
 #include "AI/DsgMem.h"
 #include "AI/DsgVarTable.h"
 
-/* 0x00481D70 */
-extern unsigned char __cdecl fn_ucGetFieldValue(unsigned long ulFieldId, void *p_stContext,
-                                                AI_tdstGetSetParam *p_stValue);
-
-/* 0x004824F0 */
-extern unsigned char __cdecl fn_ucSetFieldValue(unsigned long ulFieldId, void *p_stContext,
-                                                AI_tdstGetSetParam *p_stValue);
+#include "AI/Getset.h"
 
 #include <math.h>
 #include "AI/AI_types.h"
@@ -34,8 +28,9 @@ unsigned char __cdecl fn_ucAreThereFloatIfYesConvertThem(AI_tdstGetSetParam *p_s
 extern void __cdecl fn_vOperatorGetDsgVar(unsigned char ucVarId, unsigned char ucIndex,
                                           HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue);
 #define AI_M_pfn_fn_vOperatorGetDsgVar  fn_vOperatorGetDsgVar
+#include "AI/EnumFild.h"
 /* 0x00481D70 */
-extern void __cdecl fn_vOperatorGetField(long eFieldId, HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue);
+extern void __cdecl fn_vOperatorGetField(tdeFieldId eFieldId, HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue);
 #define AI_M_pfn_fn_vOperatorGetField   fn_vOperatorGetField
 
 #define AI_M_pfn_fn_vSetUltraOperatorPerso   fn_vSetUltraOperatorPerso
@@ -45,12 +40,12 @@ extern unsigned char __cdecl fn_ucGetTreeNbParam(AI_tdstNodeInterpret *p_stTree)
 #define AI_M_pfn_fn_ucGetTreeNbParam   fn_ucGetTreeNbParam
 /* 0x00482450 */
 extern void __cdecl fn_vGetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,
-        tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, long eFieldId  ,
+        tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, tdeFieldId eFieldId,
         AI_tdstGetSetParam *p_stValue);
-#define AI_M_pfn_fn_vGetFieldOrDsgVarForAffectOperator           fn_vGetFieldOrDsgVarForAffectOperator
+#define AI_M_pfn_fn_vGetFieldOrDsgVarForAffectOperator          fn_vGetFieldOrDsgVarForAffectOperator
 /* 0x004824A0 */
 extern void __cdecl fn_vSetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,
-        tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, long eFieldId  ,
+        tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, tdeFieldId eFieldId,
         AI_tdstGetSetParam *p_stValue);
 #define AI_M_pfn_fn_vSetFieldOrDsgVarForAffectOperator          fn_vSetFieldOrDsgVarForAffectOperator
 /* 0x00482420 */
@@ -100,10 +95,7 @@ HIE_tdstSuperObject *g_hCurrentSuperObjPerso;
 
 #include "AI/EnumOper.h"
 
-typedef long tdeFieldId;
 #include "AI/StrIntel.h"
-
-#define eNbField                   0x12
 
 #include "AI/ActConst.h"
 #include "AI/AI_Erm.h"
@@ -340,7 +332,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDotOperator(
     }
     else if (eTypeInterpret == 0x09)
     {
-        long eFieldId = p_stTree->uParam.lValue;
+        tdeFieldId eFieldId = M_eFieldIdInterpret(p_stTree);
         p_stTree++;
         fn_vOperatorGetField(eFieldId, hSuperObjPerso, (AI_tdstGetSetParam *)p_lValue);
     }
@@ -352,7 +344,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDotOperator(
 }
 
 /* 0x00481D70 */
-void __cdecl fn_vOperatorGetField(long eFieldId, HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue)
+void __cdecl fn_vOperatorGetField(tdeFieldId eFieldId, HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue)
 {
    if (fn_ucGetFieldValue(eFieldId, hSuperObjPerso, p_stValue) == C_INVALID_GET)
    {

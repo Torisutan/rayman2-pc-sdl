@@ -16,11 +16,6 @@
 
 #include "SND/sndtype.h"
 
-typedef union _SND_tduRefEvt {
-    struct _SND_tdstBlockEvent *pstPtr;
-    long  lIndex;
-} SND_tduRefEvt;
-
 #define SND_C_OBJET_FANTOME (-1)
 
 #ifndef abss

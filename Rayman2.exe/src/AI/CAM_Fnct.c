@@ -25,8 +25,8 @@ struct tdstCineinfo_;
 #define AI_CAM_C_PerIAFlags_VisibilityCopied            0x02
 
 #define AI_CAM_M_pfn_hGetActiveCamera        CAM_fn_hGetActiveCamera
-/* 0x0044C2D0 */
-extern char __cdecl fn_cGetSectorCameraType(void *_hSprObjSector);
+
+#include "SCT/SectExt.h"
 #define AI_CAM_M_pfn_cGetSectorCameraType    fn_cGetSectorCameraType
 #include "DNM/DNM_types.h"
 #define AI_CAM_C_e_MainViewport  1
@@ -142,7 +142,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
     MTH3D_tdstVector           *p_stCurrentValue = NULL;
     MTH3D_tdstVector           *p_stWorkValue = NULL;
     MTH3D_tdstVector           *p_stVisValue = NULL;
-    long                        eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_             eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
     fn_vGetUltraOperatorPerso(AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hCamera);
 
@@ -153,13 +153,13 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
 
     switch(eFuncId)
     {
-        case 0x11c:
+        case eFct_Cam_GetShiftTarget:
             p_stInitialValue = &(hCineInfo->hInit->stShiftTarget);
             p_stCurrentValue = &(hCineInfo->hCurrent->stShiftTarget);
             p_stWorkValue = &(hCineInfo->hWork->stShiftTarget);
             p_stVisValue = &(hCineInfo->hVisibility->stShiftTarget);
             break;
-        case 0x11d:
+        case eFct_Cam_GetShiftPos:
             p_stInitialValue = &(hCineInfo->hInit->stShiftPos);
             p_stCurrentValue = &(hCineInfo->hCurrent->stShiftPos);
             p_stWorkValue = &(hCineInfo->hWork->stShiftPos);
@@ -190,7 +190,6 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId;
     HIE_tdstSuperObject *hCamera;
     MS_tdxHandleToCineinfo hCineInfo;
     AI_tdstNodeInterpret *p_stNext;
@@ -199,8 +198,8 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
     MTH_tdxReal         *p_xCurrentValue = NULL;
     MTH_tdxReal         *p_xWorkValue = NULL;
     MTH_tdxReal         *p_xVisValue = NULL;
+    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
     fn_vGetUltraOperatorPerso(
         AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
 
@@ -211,121 +210,121 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
 
     switch (eFuncId)
     {
-    case 0x11e:
+    case eFct_Cam_GetDistMin:
         p_xInitialValue = &(hCineInfo->hInit->xDistMin);
         p_xCurrentValue = &(hCineInfo->hCurrent->xDistMin);
         p_xWorkValue = &(hCineInfo->hWork->xDistMin);
         p_xVisValue = &(hCineInfo->hVisibility->xDistMin);
         break;
-    case 0x11f:
+    case eFct_Cam_GetDistMax:
         p_xInitialValue = &(hCineInfo->hInit->xDistMax);
         p_xCurrentValue = &(hCineInfo->hCurrent->xDistMax);
         p_xWorkValue = &(hCineInfo->hWork->xDistMax);
         p_xVisValue = &(hCineInfo->hVisibility->xDistMax);
         break;
-    case 0x120:
+    case eFct_Cam_GetBoundDistMin:
         p_xInitialValue = &(hCineInfo->hInit->xBoundDistMin);
         p_xCurrentValue = &(hCineInfo->hCurrent->xBoundDistMin);
         p_xWorkValue = &(hCineInfo->hWork->xBoundDistMin);
         p_xVisValue = &(hCineInfo->hVisibility->xBoundDistMin);
         break;
-    case 0x121:
+    case eFct_Cam_GetBoundDistMax:
         p_xInitialValue = &(hCineInfo->hInit->xBoundDistMax);
         p_xCurrentValue = &(hCineInfo->hCurrent->xBoundDistMax);
         p_xWorkValue = &(hCineInfo->hWork->xBoundDistMax);
         p_xVisValue = &(hCineInfo->hVisibility->xBoundDistMax);
         break;
-    case 0x122:
+    case eFct_Cam_GetAngleAlpha:
         p_xInitialValue = &(hCineInfo->hInit->xAngleAlpha);
         p_xCurrentValue = &(hCineInfo->hCurrent->xAngleAlpha);
         p_xWorkValue = &(hCineInfo->hWork->xAngleAlpha);
         p_xVisValue = &(hCineInfo->hVisibility->xAngleAlpha);
         break;
-    case 0x123:
+    case eFct_Cam_GetAngleShiftAlpha:
         p_xInitialValue = &(hCineInfo->hInit->xAngleShiftAlpha);
         p_xCurrentValue = &(hCineInfo->hCurrent->xAngleShiftAlpha);
         p_xWorkValue = &(hCineInfo->hWork->xAngleShiftAlpha);
         p_xVisValue = &(hCineInfo->hVisibility->xAngleShiftAlpha);
         break;
-    case 0x124:
+    case eFct_Cam_GetAngleTheta:
         p_xInitialValue = &(hCineInfo->hInit->xAngleTheta);
         p_xCurrentValue = &(hCineInfo->hCurrent->xAngleTheta);
         p_xWorkValue = &(hCineInfo->hWork->xAngleTheta);
         p_xVisValue = &(hCineInfo->hVisibility->xAngleTheta);
         break;
-    case 0x125:
+    case eFct_Cam_GetAngleShiftTheta:
         p_xInitialValue = &(hCineInfo->hInit->xAngleShiftTheta);
         p_xCurrentValue = &(hCineInfo->hCurrent->xAngleShiftTheta);
         p_xWorkValue = &(hCineInfo->hWork->xAngleShiftTheta);
         p_xVisValue = &(hCineInfo->hVisibility->xAngleShiftTheta);
         break;
-    case 0x126:
+    case eFct_Cam_GetLinearSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xLinearSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xLinearSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xLinearSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xLinearSpeed);
         break;
-    case 0x127:
+    case eFct_Cam_GetLinearIncreaseSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xLinearIncreaseSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xLinearIncreaseSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xLinearIncreaseSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xLinearIncreaseSpeed);
         break;
-    case 0x128:
+    case eFct_Cam_GetLinearDecreaseSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xLinearDecreaseSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xLinearDecreaseSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xLinearDecreaseSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xLinearDecreaseSpeed);
         break;
-    case 0x129:
+    case eFct_Cam_GetAngularSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xAngularSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xAngularSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xAngularSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xAngularSpeed);
         break;
-    case 0x12a:
+    case eFct_Cam_GetAngularIncreaseSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xAngularIncreaseSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xAngularIncreaseSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xAngularIncreaseSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xAngularIncreaseSpeed);
         break;
-    case 0x12b:
+    case eFct_Cam_GetAngularDecreaseSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xAngularDecreaseSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xAngularDecreaseSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xAngularDecreaseSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xAngularDecreaseSpeed);
         break;
-    case 0x12c:
+    case eFct_Cam_GetTargetSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xTargetSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xTargetSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xTargetSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xTargetSpeed);
         break;
-    case 0x12d:
+    case eFct_Cam_GetTargetIncreaseSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xTargetIncreaseSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xTargetIncreaseSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xTargetIncreaseSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xTargetIncreaseSpeed);
         break;
-    case 0x12e:
+    case eFct_Cam_GetTargetDecreaseSpeed:
         p_xInitialValue = &(hCineInfo->hInit->xTargetDecreaseSpeed);
         p_xCurrentValue = &(hCineInfo->hCurrent->xTargetDecreaseSpeed);
         p_xWorkValue = &(hCineInfo->hWork->xTargetDecreaseSpeed);
         p_xVisValue = &(hCineInfo->hVisibility->xTargetDecreaseSpeed);
         break;
-    case 0x12f:
+    case eFct_Cam_GetFocal:
         p_xInitialValue = &(hCineInfo->hInit->xFocal);
         p_xCurrentValue = &(hCineInfo->hCurrent->xFocal);
         p_xWorkValue = &(hCineInfo->hWork->xFocal);
         p_xVisValue = &(hCineInfo->hVisibility->xFocal);
         break;
-    case 0x130:
+    case eFct_Cam_GetZMin:
         p_xInitialValue = &(hCineInfo->hInit->xZMin);
         p_xCurrentValue = &(hCineInfo->hCurrent->xZMin);
         p_xWorkValue = &(hCineInfo->hWork->xZMin);
         p_xVisValue = &(hCineInfo->hVisibility->xZMin);
         break;
-    case 0x131:
+    case eFct_Cam_GetZMax:
         p_xInitialValue = &(hCineInfo->hInit->xZMax);
         p_xCurrentValue = &(hCineInfo->hCurrent->xZMax);
         p_xWorkValue = &(hCineInfo->hWork->xZMax);
@@ -345,7 +344,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetTargetedSuperObject(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hCamera;
     MS_tdxHandleToCineinfo hCineInfo;
     HIE_tdstSuperObject *hSuperObjectTargeted;
@@ -389,7 +388,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetTargetedSuperObject(
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetTypeOfViewport(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hCamera;
     MS_tdxHandleToCineinfo hCineInfo;
     AI_tdstNodeInterpret *p_stNext;
@@ -431,7 +430,7 @@ extern char cNoDynChangeTheta;           /* 0x004E92FC */
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hCamera;
     MS_tdxHandleToSectInfo hCamCineinfo;
     HIE_tdstSuperObject *hCurrentSectorCamera;
@@ -443,7 +442,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
     hCamCineinfo = M_GetMSHandle(hCamera, SectInfo);
     hCurrentSectorCamera = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(hCamCineinfo);
 
-    lType = (long)fn_cGetSectorCameraType((void *)hCurrentSectorCamera);
+    lType = (long)fn_cGetSectorCameraType(hCurrentSectorCamera);
     p_stValue->uParam.lValue = lType;
     p_stValue->eType = 6;
     return p_stTree;
@@ -453,18 +452,18 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
     p_SuperObjPerso =p_SuperObjPerso;
     switch(eFuncId)
     {
 
-        case 0x134 :
+        case eFct_Cam_GetCameraOfViewport :
             M_EvalNextParameter(p_stValue);
             M_Full_GetSetParam_Perso(p_stValue, CAM_fn_hGetActiveCamera(M_GetSetParam_lValue(p_stValue)));
             return(p_stTree);
 
-        case 0x135 :
+        case eFct_Cam_GetMainCamera :
             M_Full_GetSetParam_Perso(p_stValue, CAM_fn_hGetActiveCamera(CAM_e_MainViewport));
             return(p_stTree);
 
@@ -479,7 +478,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
 AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    unsigned long        eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hCamera;
     MS_tdxHandleToCineinfo hCineInfo;
     CAM_tdstUpdateCamera stStruct;
@@ -523,7 +522,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeCurrentTarget(
     MS_tdxHandleToCineinfo  hCineInfo;
     MS_tdxHandleToDynam     h_Dynam;
     DNM_tdstParsingDatas   *p_stParsingDatas;
-    unsigned long           eFuncId = M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_         eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
     fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
 
@@ -544,7 +543,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetBestPos(
 {
     HIE_tdstSuperObject    *hCamera;
     struct tdstCineinfo_   *hCineinfo;
-    long                    eFuncId = AI_M_eFuncIdInterpret(p_stTree-1);
+    enum tdeFuncId_         eFuncId = M_eFuncIdInterpret(p_stTree-1);
     MTH3D_tdstVector        stVec;
     CAM_tdstUpdateCamera    stStruct;
 

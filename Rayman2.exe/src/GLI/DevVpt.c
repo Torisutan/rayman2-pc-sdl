@@ -167,7 +167,7 @@ long __cdecl GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
     return 1;
 }
 
-long __cdecl GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
+BOOL GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
                                           DWORD ulWidth,
                                           DWORD ulHeight,
                                           DWORD ulBpp,

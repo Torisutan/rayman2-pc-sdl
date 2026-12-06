@@ -1,4 +1,5 @@
 #include "AI/AI_types.h"
+#include "AI/EnumFunc.h"
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCScript.h"
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
@@ -8,9 +9,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_ExecuteVariable();
 #define AI_M_FN(f, u)  { (AI_tdp_fn_p_stFunctionFunctionPtr)(f), (u) }
 
 #if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
-AI_tdstFunctionEntry a_stFunctionTable[314 + 1] =
+AI_tdstFunctionEntry a_stFunctionTable[eNbFunc + 1] =
 #else
-AI_tdstFunctionEntry a_stFunctionTable[314] =   /* 0x004A5460 */
+AI_tdstFunctionEntry a_stFunctionTable[eNbFunc] =   /* 0x004A5460 */
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 {
       AI_M_FN(fn_p_stGetPersoAbsolutePosition, 1), AI_M_FN(fn_p_stGetMyAbsolutePosition, 0), AI_M_FN(fn_p_stDistanceFunction, 1),
@@ -122,13 +123,14 @@ AI_tdstFunctionEntry a_stFunctionTable[314] =   /* 0x004A5460 */
     , AI_M_FN(fn_p_stDummyFunction, 0)
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 };
+typedef char AI_PC_ac_CheckNbFunc[(eNbFunc == 314) ? 1 : -1];
 
 /* 0x00487810 */
-unsigned char __cdecl fn_ucGetFunctionUltraOperator(unsigned long eFuncId)
+unsigned char __cdecl fn_ucGetFunctionUltraOperator(enum tdeFuncId_ eFuncId)
 {
     return a_stFunctionTable[eFuncId].bUltraFunctionFlag;
 }
-AI_tdp_fn_p_stFunctionFunctionPtr __cdecl fn_p_fn_pGetFunctionFunctionPtr(unsigned long eFuncId)
+AI_tdp_fn_p_stFunctionFunctionPtr __cdecl fn_p_fn_pGetFunctionFunctionPtr(enum tdeFuncId_ eFuncId)
 {
     return a_stFunctionTable[eFuncId].p_fn_p_stFunctionFunction;
 }

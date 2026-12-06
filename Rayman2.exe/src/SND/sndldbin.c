@@ -402,9 +402,9 @@ int __cdecl SND_pc_fn_bLinkBinRefField(SND_tdstBlockEvent *pEvent2)
             }
             break;
         case EVT_SON_STOP:
-            if (pEvent2->uParams.stStop.uEvt.lIndex != (long)SND_INVALID_BINID)
+            if (pEvent2->uParams.stStop.uEvt.Id != SND_INVALID_BINID)
             {
-                pEvent2->uParams.stStop.uEvt.pstPtr = SND_fn_pGetBinEvent(pEvent2->uParams.stStop.uEvt.lIndex);
+                pEvent2->uParams.stStop.uEvt.pstPtr = SND_fn_pGetBinEvent(pEvent2->uParams.stStop.uEvt.Id);
                 return 1;
             }
             break;
@@ -414,13 +414,13 @@ int __cdecl SND_pc_fn_bLinkBinRefField(SND_tdstBlockEvent *pEvent2)
             return 1;
         case EVT_SON_STOP_N_GO:
         case EVT_SON_STOP_N_GO_CROSSFADE:
-            if (pEvent2->uParams.stStopNGo.uEvtStop.lIndex != (long)SND_INVALID_BINID)
-                pEvent2->uParams.stStopNGo.uEvtStop.pstPtr = SND_fn_pGetBinEvent(pEvent2->uParams.stStopNGo.uEvtStop.lIndex);
+            if (pEvent2->uParams.stStopNGo.uEvtStop.Id != SND_INVALID_BINID)
+                pEvent2->uParams.stStopNGo.uEvtStop.pstPtr = SND_fn_pGetBinEvent(pEvent2->uParams.stStopNGo.uEvtStop.Id);
             else
                 pEvent2->uParams.stStopNGo.uEvtStop.pstPtr = NULL;
-            if (pEvent2->uParams.stStopNGo.uEvtGo.lIndex != (long)SND_INVALID_BINID)
+            if (pEvent2->uParams.stStopNGo.uEvtGo.Id != SND_INVALID_BINID)
             {
-                pEvent2->uParams.stStopNGo.uEvtGo.pstPtr = SND_fn_pGetBinEvent(pEvent2->uParams.stStopNGo.uEvtGo.lIndex);
+                pEvent2->uParams.stStopNGo.uEvtGo.pstPtr = SND_fn_pGetBinEvent(pEvent2->uParams.stStopNGo.uEvtGo.Id);
                 return 1;
             }
             pEvent2->uParams.stStopNGo.uEvtGo.pstPtr = NULL;

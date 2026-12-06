@@ -25,8 +25,7 @@ unsigned long GLI_PC_g_ulListOfRLI;   /* 0x004A72B0 */
 
 void          __cdecl GLI_PC_fn_vLoadTexGlobalsTail(void);     /* 0x00423640 */
 void          __cdecl GLI_PC_fn_vLoadTexGlobalsFull(void);     /* 0x004237f0 */
-void          __cdecl ISI_PC_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc,
-                                                        long lCount); /* 0x00431400 */
+#include "ISI/ISI_Ext.h"
 void          __cdecl GLI_PC_fn_vResetTextureSlotTables(void); /* 0x0042c6b0 */
 int           __cdecl Erm_fn_iMessageBox(const char *_szText, const char *_szTitle, unsigned int _uiStyle); /* 0x004028f0 */
 void          __cdecl SNA_PC_vReloadGptTable(void);            /* 0x0044cf10 */
@@ -36,8 +35,8 @@ void          __cdecl SNA_PC_vRelocateGptSlot(unsigned long *_p_ulSlot); /* 0x00
 static const char GLI_CD_szInsertMsg[] = "Please insert the CD";
 
 /* 0x005040B0 */
-unsigned long GLI_PC_g_a3_xMirrorPlaneNormal[3];
-unsigned long GLI_PC_g_xMirrorPlaneDistance;
+MTH_tdxReal GLI_PC_g_a3_xMirrorPlaneNormal[3];
+MTH_tdxReal GLI_PC_g_xMirrorPlaneDistance;
 
 long                a3_lSinEffectFreqSaved[3];      /* 0x00504090 */
 MTH3D_tdstVector    stSinEffectAmpSaved;            /* 0x00504030 */
@@ -299,13 +298,13 @@ void __cdecl GLI_PC_fn_vLoadTexGlobalsFull(void)
 }
 
 /* 0x00423990 */
-void __cdecl FUN_00423990(unsigned long arg1_unused, unsigned long *p_vec3, unsigned long scalar)
+void __cdecl FUN_00423990(unsigned long arg1_unused, MTH3D_tdstVector *p_stNormal, MTH_tdxReal xDistance)
 {
     (void)arg1_unused;
-    GLI_PC_g_a3_xMirrorPlaneNormal[0] = p_vec3[0];
-    GLI_PC_g_a3_xMirrorPlaneNormal[1] = p_vec3[1];
-    GLI_PC_g_a3_xMirrorPlaneNormal[2] = p_vec3[2];
-    GLI_PC_g_xMirrorPlaneDistance     = scalar;
+    GLI_PC_g_a3_xMirrorPlaneNormal[0] = p_stNormal->xX;
+    GLI_PC_g_a3_xMirrorPlaneNormal[1] = p_stNormal->xY;
+    GLI_PC_g_a3_xMirrorPlaneNormal[2] = p_stNormal->xZ;
+    GLI_PC_g_xMirrorPlaneDistance     = xDistance;
 }
 
 /* 0x004239c0 */

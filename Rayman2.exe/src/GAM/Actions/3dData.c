@@ -8,6 +8,10 @@
 #include "ERM/CpaError.h"
 #include "GAM/GAM_globals.h"
 #include "RND/RND.h"
+
+typedef char GAM_PC_ct_3dData_lDrawMask[(offsetof(tdst3dData, lDrawMask) == 0xE8) ? 1 : -1];
+typedef char GAM_PC_ct_3dData_xSHWHeight[(offsetof(tdst3dData, xSHWHeight) == 0x114) ? 1 : -1];
+typedef char GAM_PC_ct_3dData_sizeof[(sizeof(tdst3dData) == 0x118) ? 1 : -1];
 #include <string.h>
 #include "TMP/TmpMem.h"
 #include "GAM/InitEnum.h"
@@ -202,7 +206,7 @@ void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, enum tdeObject
     case OTI_LoadSavedGame:
     case OTI_PlayerDead:
     case OTI_ReinitTheMap:
-        C3D_M_h3dData(p_stObject)->ucAnimMatrixHasChanged = TRUE;
+        C3D_M_h3dData(p_stObject)->bAnimMatrixChanged = TRUE;
         fn_vTakeControlOfChannel(p_stObject, (unsigned short)-1, FALSE);
         fn_v3dDataSetStartTime(C3D_M_h3dData(p_stObject), 0);
         fn_v3dDataSetTimeDelay(C3D_M_h3dData(p_stObject), 0);

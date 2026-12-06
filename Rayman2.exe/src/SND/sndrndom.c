@@ -164,7 +164,7 @@ SndBool SND_CALL SND_fn_bSetParamRandom(long voice,struct SoundParam_ *par)
 	}
 }
 
-void *SND_CALL SND_fn_pGetBinRes(unsigned long _ulBinId);
+#include "SND/sndldbin.h"
 
 #include "SND/sound3D.h"
 

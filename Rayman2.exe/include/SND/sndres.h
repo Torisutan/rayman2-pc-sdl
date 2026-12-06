@@ -12,8 +12,6 @@
 
 #include "SND/sndlst2.h"
 
-typedef unsigned long tdxId;
-
 #define SND_C_RES_FANTOME_PTR ((void *)0)
 
 typedef enum _tdeTypeResource {

@@ -165,10 +165,10 @@ extern MTH_tdxReal MTH3D_M_xNormVector(MTH3D_tdstVector *VectA);
                         MTH_M_xInvSqrt( MTH3D_M_xSqrVector( VectA ) )
 
 #define MTH3D_M_xQuickNormVector( VectA )                                            \
-						MTH3D_M_xNormVector(VectA)
+                        MTH_M_xSqrtLow( MTH3D_M_xSqrVector( VectA ) )
 
 #define MTH3D_M_xQuickInvNormVector( VectA )                                         \
-		MTH3D_M_xInvNormVector(VectA)
+                        MTH_M_xInvSqrtLow( MTH3D_M_xSqrVector( VectA ) )
 
 #define MTH3D_M_xVectorGapSqr(VectA, VectB)                                     \
                         (MTH_M_xSqrAddSqrAddSqr(                                \

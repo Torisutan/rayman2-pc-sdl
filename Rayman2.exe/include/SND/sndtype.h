@@ -3,6 +3,16 @@
 
 typedef int SndBool;
 
+typedef unsigned long tdxId;
+
+typedef struct _SND_tdstBlockEvent SND_tdstBlockEvent;
+typedef union _SND_tduRefEvt SND_tduRefEvt;
+
+union _SND_tduRefEvt{
+	tdxId				Id;
+	SND_tdstBlockEvent	*pstPtr;
+} ;
+
 typedef long SndReal;
 #define C_SNDREAL_1 0x10000
 #define C_SNDREAL_0 0x00000

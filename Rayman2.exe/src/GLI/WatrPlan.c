@@ -25,9 +25,7 @@ extern long xSinusEffectDepthStart;     /* 0x0050401C */
 #define GLI_RD_g_l401c xSinusEffectDepthStart
 static long GLI_RD_g_l405c;   /* 0x0050405C */
 static long GLI_RD_g_l4084;   /* 0x00504084 */
-
-extern unsigned long GLI_PC_g_a3_xMirrorPlaneNormal[3];
-extern unsigned long GLI_PC_g_xMirrorPlaneDistance;
+#include "GLI/misc_trivial.h"
 
 void __cdecl GLI_vInitWaterplaneModule(void)
 {
@@ -57,7 +55,7 @@ void __cdecl GLI_vInitWaterplaneModule(void)
     GLI_RD_g_l06f8 = 7.0f;
     GLI_PC_g_a3_xMirrorPlaneNormal[0] = 0;
     GLI_PC_g_a3_xMirrorPlaneNormal[2] = 0;
-    GLI_PC_g_a3_xMirrorPlaneNormal[1] = 0x3f800000;
+    GLI_PC_g_a3_xMirrorPlaneNormal[1] = 1.0f;
     GLI_PC_g_xMirrorPlaneDistance     = 0;
     GLI_M_stSinEffectAmp.xX = 1.0f;                   /* 0x5040D0 */
     *(long *)&GLI_M_stSinEffectAmp.xY = 0;            /* 0x5040D4 */

@@ -174,7 +174,7 @@ void __cdecl IPT_fn_vInitMemory(unsigned long _ulMemSize)
     IPT_PC_ulMemSizeStash = _ulMemSize;
     Mmg_M_InitSpecificBlock(IPT,E_ucIPTMemoryBlock,_ulMemSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithoutFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 }
-extern void *__cdecl GLI_PC_fn_p_vAlloc(unsigned long ulSize);                         /* 0x0045DC60 */
+#include "GLI/Memory.h"
 
 /* 0x0042DEC0 */
 void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam)

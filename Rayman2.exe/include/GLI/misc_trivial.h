@@ -1,5 +1,7 @@
 #pragma once
 
+#include "MTH/MTH_types.h"
+
 /* 0x00421800 */
 void          __cdecl FUN_00421820(void);
 void          __cdecl GLI_PC_fn_vBeginScene(unsigned short hDevice); /* 0x420b00 */
@@ -13,8 +15,11 @@ void          __cdecl GLI_vSetLensFlareRef(void *p_vRef);      /* 0x00428DD0 */
 
 void          __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);          /* 0x004a05c0 */
 void          __cdecl FUN_00423990(unsigned long arg1_unused,
-                                        unsigned long *p_vec3,
-                                        unsigned long scalar);
+                                        MTH3D_tdstVector *p_stNormal,
+                                        MTH_tdxReal xDistance);
+/* 0x005040B0 */
+extern MTH_tdxReal GLI_PC_g_a3_xMirrorPlaneNormal[3];
+extern MTH_tdxReal GLI_PC_g_xMirrorPlaneDistance;
 void          __cdecl FUN_004239c0(void);                      /* 0x00504080 */
 void          __cdecl FUN_004239d0(void);                      /* 0x00504080 */
 void          __cdecl FUN_004239e0(void);                      /* 0x00504080 */

@@ -4,11 +4,10 @@
 #include "TMP/TmpMem.h"
 #include "ERM/CpaError.h"
 #include "FIL/File.h"
-/* 0x00420a80 */
-extern long __cdecl GLD_bGetViewportAttributes(short hNotUsed, short hVP, void *pstViewAttrib);
+#include "GLD/GLD_Pub.h"
+#include "GLI/GLD.h"
 #include <string.h>
 #include "GLI/ui_reset_redraw.h"
-extern long __cdecl GLD_bFlipDeviceWithSynchro(short hDev_unused, int eSynchro_unused); /* 0x00420f50 */
 #include "GLI/misc_trivial.h"
 
 #define GLI_PC_g_lOverlayBufferSize  (GLI_PC_g_stProgressUi.lBufferSize)
@@ -34,7 +33,7 @@ void __cdecl FUN_0045ec20(void)
 void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void)
 {
 
-    unsigned long a_ulRect[28];
+    GLD_tdstViewportAttributes stViewAttrib;
     unsigned long ulSize;
 
     GAM_PC_M_ulWaitDrawSemaphore((HANDLE)GLI_PC_g_hOverlaySemaphore);
@@ -43,9 +42,9 @@ void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void)
 
     GLD_bGetViewportAttributes(GLI_PC_g_uwOverlayDevice,
                                GLI_PC_g_uwOverlayViewport,
-                               a_ulRect);
+                               &stViewAttrib);
 
-    ulSize = a_ulRect[3] * a_ulRect[2] * 2;
+    ulSize = stViewAttrib.dwWidth * stViewAttrib.dwHeight * 2;
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#11) */
     /* The GLI memory block cannot hold the buffer above about 2 M pixels: take it from the C
@@ -60,16 +59,16 @@ void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void)
     if (GLI_PC_g_p_vOverlayBuffer == NULL) {
         /* No buffer: a 0 x 0 overlay instead of retail's write through NULL. */
         ulSize = 0;
-        a_ulRect[2] = 0;
-        a_ulRect[3] = 0;
+        stViewAttrib.dwHeight = 0;
+        stViewAttrib.dwWidth = 0;
     }
     GLI_PC_g_lOverlayBufferSize = (long)ulSize;
 #else
     GLI_PC_g_lOverlayBufferSize = (long)ulSize;
     GLI_PC_g_p_vOverlayBuffer   = TMP_fnp_vMalloc(ulSize);
 #endif /* RAYMAN2_FIX_BUGS */
-    GLI_PC_g_lOverlayBufferDimC = (long)a_ulRect[3];
-    GLI_PC_g_lOverlayBufferDim8 = (long)a_ulRect[2];
+    GLI_PC_g_lOverlayBufferDimC = (long)stViewAttrib.dwWidth;
+    GLI_PC_g_lOverlayBufferDim8 = (long)stViewAttrib.dwHeight;
 
     GAM_PC_M_bReleaseDrawSemaphore((HANDLE)GLI_PC_g_hOverlaySemaphore);
 }
@@ -148,18 +147,18 @@ void __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void)
 /* 0x0045ee10 */
 void __cdecl GLI_PC_fn_vShowProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject)
 {
-    unsigned long a_ulAttrib[28];
+    GLD_tdstViewportAttributes stViewAttrib;
 
     if (_stricmp(p_stUiObject->szName, GLI_PC_g_stProgressUi.szName) != 0) {
         GLI_PC_fn_vResetAndLoadProgressUiImage(p_stUiObject, p_stUiObject->szName, p_stUiObject->lFormatKind);
     }
     GAM_PC_M_ulWaitDrawSemaphore((HANDLE)GLI_PC_g_hOverlaySemaphore);
-    GLD_bGetViewportAttributes(GLI_PC_g_uwOverlayDevice, GLI_PC_g_uwOverlayViewport, a_ulAttrib);
+    GLD_bGetViewportAttributes(GLI_PC_g_uwOverlayDevice, GLI_PC_g_uwOverlayViewport, &stViewAttrib);
     GLI_PC_fn_vWrite16bBitmapToBackBuffer(p_stUiObject->p_vBuffer,
                                           p_stUiObject->lBufferDimC,
                                           p_stUiObject->lBufferDim8,
-                                          a_ulAttrib[10], a_ulAttrib[8],
-                                          a_ulAttrib[11], a_ulAttrib[9]);
+                                          stViewAttrib.dwLeftInPixForClip, stViewAttrib.dwTopInPixForClip,
+                                          stViewAttrib.dwRightInPixForClip, stViewAttrib.dwBottomInPixForClip);
     GLD_bFlipDeviceWithSynchro(GLI_PC_g_uwOverlayDevice, 0xff);
     GAM_PC_M_bReleaseDrawSemaphore((HANDLE)GLI_PC_g_hOverlaySemaphore);
 }
