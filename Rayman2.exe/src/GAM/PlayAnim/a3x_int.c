@@ -197,17 +197,32 @@ void __cdecl fn_v_QuatToMatrix(tdxMatrix33 _a3a3_xMtx, tdxQuater4 _a4_xQuat)
     xYY= _a4_xQuat[eQY] * xYS;  xYZ= _a4_xQuat[eQY] * xZS;  xZZ= _a4_xQuat[eQZ] * xZS;
 
     r_xOne= MTH_C_ONE;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the sums of the diagonal on the x87 stack (53 bits): each
+     * element is rounded once, at its store; the first one takes ZZ before its store rounds it
+     * (MTH/MTH_def.h; docs/DEVIATIONS.md 64) */
+    _a3a3_xMtx[0][0]=   (SEB_xReal)((double)r_xOne - ((double)_a4_xQuat[eQZ] * (double)xZS + (double)xYY));
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     _a3a3_xMtx[0][0]=   r_xOne - (xYY + xZZ);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     _a3a3_xMtx[1][0]=   xXY  + xWZ;
     _a3a3_xMtx[2][0]=   xXZ  - xWY;
 
     _a3a3_xMtx[0][1]=   xXY  - xWZ;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    _a3a3_xMtx[1][1]=   (SEB_xReal)((double)r_xOne - ((double)xZZ + (double)xXX));
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     _a3a3_xMtx[1][1]=   r_xOne - (xXX + xZZ);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     _a3a3_xMtx[2][1]=   xYZ  + xWX;
 
     _a3a3_xMtx[0][2]=   xXZ  + xWY;
     _a3a3_xMtx[1][2]=   xYZ  - xWX;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    _a3a3_xMtx[2][2]=   (SEB_xReal)((double)r_xOne - ((double)xYY + (double)xXX));
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     _a3a3_xMtx[2][2]=   r_xOne - (xXX + xYY);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x004190A0 */
