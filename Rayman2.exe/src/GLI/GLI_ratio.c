@@ -67,6 +67,7 @@ MTH_tdxReal GLI_fn_xToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull)
     return (MTH_tdxReal)GLI_fn_dToSafeArea( xX, xFull );
 }
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+MTH_tdxReal GLI_fn_xToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull)
 {
     switch ( GLI_g_eSafeAreaAnchor )
     {
