@@ -198,12 +198,12 @@ typedef enum GAM_tdeWideKind_
     eWideKindNbKinds
 } GAM_tdeWideKind;
 
-struct HIE_tdstSuperObject;
+struct HIE_tdstSuperObject_;
 struct POS_tdstCompletePosition_;
 struct tdstEngineObject_;
 struct tdstStandardGame_;
 struct tdst3dData_;
-struct AI_tdstBrain_;
+struct tdstBrain_;
 struct AI_tdstMind_;
 
 /* HIE/Specif/WideHie.c (the original's SPO/Specif/HieLoad.c) */
@@ -319,7 +319,7 @@ extern struct GLI_tdstLight_ *fn_p_stLoadStaticLight(SNA_tdxWideAddress _xLight)
 /* GLI/Specif/WideVmt.c (the original's GLI/Specif/load.c): visual materials (their animated
    texture nodes) and textures (the bitmaps the texture loader's) */
 struct GLI_tdstMaterial_;
-struct GLI_tdstTexture;
+struct GLI_tdstTexture_;
 extern struct GLI_tdstMaterial_ *fn_h_LoadVisualMaterial(SNA_tdxWideAddress _xVisualMaterial);
 extern struct GLI_tdstTexture_ *fn_p_stLoadTexture(SNA_tdxWideAddress _xTexture);
 /* AI/Specif/WideWP.c, WideGrph.c (the original's AI/AIBase/Specif/u_LdWP.c, u_LdGrph.c): the

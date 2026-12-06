@@ -192,7 +192,7 @@ static void fn_vLoadDsgVarValue(char *p_cValue, SNA_tdxWideAddress xValue, tdeDs
         break;
     case eDsgVarType_Perso:
     case eDsgVarType_SuperObject:
-        *(struct HIE_tdstSuperObject **)p_cValue = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xValue));
+        *(struct HIE_tdstSuperObject_ **)p_cValue = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xValue));
         break;
     case eDsgVarType_Comport:
         /* a behaviour of a script AI that may be loaded later */
