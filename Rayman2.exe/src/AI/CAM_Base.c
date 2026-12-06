@@ -365,7 +365,11 @@ char CAM_fn_cDynChangeTheta(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector 
 	MTH3D_tdstVector		stMove, stRef, stSightAxis;
 	MTH3D_tdstVector		stNormal;
 	MTH_tdxReal				xAngle, xThetaAngle;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	double					dAngle;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	MTH_tdxReal				xCos;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	if(!CAM_fn_bPersoOnFace(_p_stStruct->hCineinfoWork->hSuperObjectTargeted, &stNormal))
 		return 0;
@@ -376,6 +380,37 @@ char CAM_fn_cDynChangeTheta(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector 
 
 	MTH3D_M_vSetVectorElements(&stRef, MTH_C_ZERO, MTH_C_ZERO, MTH_C_ONE);
 	xAngle = CAM_fn_xComputeRotation(&stRef, &stMove, NULL);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps the angle minus pi/2, the cosine, their product and the
+	 * difference with theta on the x87 stack (53 bits): the new theta is rounded once, at its
+	 * store, and the comparison of the magnitudes uses the product rounded to float
+	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 69) */
+	MTH3D_M_vSubVector(&stRef, &_p_stStruct->stTargetedPersoPos, _p_stTestedPos);
+	MTH3D_M_vNormalizeVector(&stRef, &stRef);
+	dAngle = ( (double)stRef.xX * stMove.xX + (double)stRef.xY * stMove.xY + (double)stRef.xZ * stMove.xZ )
+	       * ( (double)xAngle - MTH_C_PiBy2 );
+
+	if(_p_stStruct->hCineinfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
+		xThetaAngle = _p_stStruct->hCineinfoVisibility->xAngleTheta;
+	else
+		xThetaAngle = _p_stStruct->hCineinfoWork->xAngleTheta;
+
+	if(xThetaAngle * dAngle < 0.0)
+	{
+		/* the angle as it is */
+	}
+	else if (MTH_M_bLessEqual(MTH_M_xAbs(xThetaAngle), MTH_M_xAbs((MTH_tdxReal)dAngle)))
+	{
+		dAngle = dAngle - xThetaAngle;
+	}
+	else
+	{
+		return 0;
+	}
+
+	_p_stStruct->hCineinfoWork->xAngleTheta = (MTH_tdxReal)( xThetaAngle + dAngle );
+	return 1;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	xAngle = MTH_M_xSub(xAngle, MTH_C_PiBy2);
 
 	MTH3D_M_vSubVector(&stRef, &_p_stStruct->stTargetedPersoPos, _p_stTestedPos);
@@ -405,6 +440,7 @@ char CAM_fn_cDynChangeTheta(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector 
 
 	_p_stStruct->hCineinfoWork->xAngleTheta = MTH_M_xAdd(xThetaAngle, xAngle);
 	return 1;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 void CAM_fn_vTakeCareOfCameraAltitude(MS_tdxHandleToCineinfo _hCineinfo, MTH3D_tdstVector *_p_stNewCameraPosition)
