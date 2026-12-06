@@ -26,6 +26,7 @@ extern char  DAT_005115c9;
 #include "HIE/HIE_types.h"
 #include "GEO/GEO_types.h"
 #include "SCT/Sector.h"
+#include "SCT/SectExt.h"
 #include "MTH/MTH3D.h"
 #include "PRF.h"
 
