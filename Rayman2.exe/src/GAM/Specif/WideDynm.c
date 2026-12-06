@@ -337,7 +337,7 @@ MS_tdxHandleToDynam fn_h_LoadCharacterDyn(SNA_tdxWideAddress _xDynam)
     h_Dynam = (MS_tdxHandleToDynam)SNA_fn_p_vWideFind(_xDynam, eWideKindDynam);
     if (h_Dynam != NULL)
         return h_Dynam;
-    h_Dynam = (MS_tdxHandleToDynam)SNA_fn_p_vWideAlloc(_xDynam, sizeof(MS_tdstDynam));
+    h_Dynam = (MS_tdxHandleToDynam)SNA_fn_p_vWideAlloc(_xDynam, sizeof(struct tdstDynam_));
     if (h_Dynam == NULL)
         return NULL;
     SNA_fn_bWideRemember(_xDynam, eWideKindDynam, h_Dynam);
@@ -353,8 +353,8 @@ MS_tdxHandleToDynam fn_h_LoadCharacterDyn(SNA_tdxWideAddress _xDynam)
 
 void DNM_fn_vWideCheckDynam(void *_p_vNative, void *_p_vEngine)
 {
-    MS_tdstDynam *p_stN = (MS_tdstDynam *)_p_vNative;
-    MS_tdstDynam *p_stE = (MS_tdstDynam *)_p_vEngine;
+    struct tdstDynam_ *p_stN = (struct tdstDynam_ *)_p_vNative;
+    struct tdstDynam_ *p_stE = (struct tdstDynam_ *)_p_vEngine;
 
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stDynamics, eWideKindDynamics);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stParsingDatas, eWideKindParsingDatas);

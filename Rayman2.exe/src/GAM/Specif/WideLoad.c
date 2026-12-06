@@ -536,9 +536,9 @@ void GAM_fn_vWideLoadLevel(void)
         fn_vStandardGameSetSuperObject(p_stCharacter->h_StandardGame, hEntry);
         HIE_fn_vWideMatrixFromDwords(&((tdst3dData *)p_stCharacter->h_3dData)->stGLIObjectMatrix, p_stPatch->a_ulMatrix);
         hEntry->ulFlags = p_stPatch->ulFlags;
-        hEntry->p_stNextBrother = fn_h_LoadSuperObject(p_stPatch->xNextBrother);
-        hEntry->p_stPrevBrother = fn_h_LoadSuperObject(p_stPatch->xPrevBrother);
-        hEntry->p_stFather = fn_h_LoadSuperObject(p_stPatch->xFather);
+        hEntry->hNextBrotherDyn = fn_h_LoadSuperObject(p_stPatch->xNextBrother);
+        hEntry->hPrevBrotherDyn = fn_h_LoadSuperObject(p_stPatch->xPrevBrother);
+        hEntry->hFatherDyn = fn_h_LoadSuperObject(p_stPatch->xFather);
         hEntry->fTransparenceLevel = fn_fFloatOf(p_stPatch->ulTransparence);
         if (!gs_bFirstLevelDone)
             p_stCharacter->h_StandardGame->ucMiscFlags &= C_ulMiscFlagFirstLevel;

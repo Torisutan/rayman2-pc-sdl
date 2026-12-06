@@ -207,14 +207,14 @@ struct AI_tdstBrain_;
 struct AI_tdstMind_;
 
 /* HIE/Specif/WideHie.c (the original's SPO/Specif/HieLoad.c) */
-extern struct HIE_tdstSuperObject *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject);
+extern struct HIE_tdstSuperObject_ *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject);
 extern struct POS_tdstCompletePosition_ *fn_p_stLoadMatrix(SNA_tdxWideAddress _xMatrix);
 /* a matrix from its 0x58 retail bytes, given as 22 dwords */
 extern void HIE_fn_vWideMatrixFromDwords(struct POS_tdstCompletePosition_ *_p_stMatrix, const unsigned long *_a_ulDword);
 /* GAM/Specif/WideLvl.c (the original's GAM/Specif/LoadLvl.c) */
 extern struct tdstEngineObject_ *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter);
 extern struct tdst3dData_ *fn_h_Load3DData(SNA_tdxWideAddress _x3dData);
-extern struct AI_tdstBrain_ *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain);
+extern struct tdstBrain_ *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain);
 /* GAM/Specif/WideStdG.c (the original's GAM/Specif/u_LdStdG.c) */
 extern struct tdstStandardGame_ *fn_h_LoadStandardGame(SNA_tdxWideAddress _xStandardGame);
 /* the perso's parts: GAM/Specif/WideDynm.c, WideCine.c, WideMicr.c, WideWLst.c (the original's
@@ -321,7 +321,7 @@ extern struct GLI_tdstLight_ *fn_p_stLoadStaticLight(SNA_tdxWideAddress _xLight)
 struct GLI_tdstMaterial_;
 struct GLI_tdstTexture;
 extern struct GLI_tdstMaterial_ *fn_h_LoadVisualMaterial(SNA_tdxWideAddress _xVisualMaterial);
-extern struct GLI_tdstTexture *fn_p_stLoadTexture(SNA_tdxWideAddress _xTexture);
+extern struct GLI_tdstTexture_ *fn_p_stLoadTexture(SNA_tdxWideAddress _xTexture);
 /* AI/Specif/WideWP.c, WideGrph.c (the original's AI/AIBase/Specif/u_LdWP.c, u_LdGrph.c): the
    waypoints and the waypoint graphs (nodes, arc lists, arcs) */
 struct WP_tdstWayPoint_;
@@ -346,7 +346,7 @@ extern struct IPT_tdstKeyAndPadDefine_ *IPT_fn_hWideLoadKeyAndPadDefine(SNA_tdxW
 extern void GAM_fn_vWideLoadAlways(const unsigned long *_a_ulAlways, SNA_tdxWideAddress _xLastModel);
 /* arrays of objects the image holds in place: every element remembered, then filled */
 extern struct tdstEngineObject_ *GAM_fn_d_stWideLoadCharacterArray(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
-extern struct HIE_tdstSuperObject *HIE_fn_p_stWideLoadSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
+extern struct HIE_tdstSuperObject_ *HIE_fn_p_stWideLoadSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
 /* one list of g_stObjectTypes from its last element (GAM/Specif/WideOTyp.c) */
 extern void GAM_fn_vWideLoadObjectTypeList(long _lList, SNA_tdxWideAddress _xLastElement);
 extern void FON_fn_vWideLoadLanguages(SNA_tdxWideAddress _xLanguageArray, unsigned long _ulNbLanguages,

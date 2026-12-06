@@ -215,18 +215,18 @@ static void fn_vFillSuperObject(HIE_tdstSuperObject *hSuperObject, SNA_tdxWideAd
 
     xFather = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectFather);
     hSuperObject->ulTypeOfLinkedObject = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectType);
-    hSuperObject->lNumberOfChildren = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectNumberOfChildren);
+    hSuperObject->lNumberOfElementsDyn = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectNumberOfChildren);
     hSuperObject->lLastComputeFrame = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectLastComputeFrame);
     hSuperObject->lDrawModeMask = SNA_fn_lWideReadLong(_xSuperObject + C_ulSuperObjectDrawModeMask);
     hSuperObject->ulFlags = SNA_fn_ulWideReadDword(_xSuperObject + C_ulSuperObjectFlags);
     hSuperObject->fTransparenceLevel = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectTransparence);
-    hSuperObject->stSemiLookAtVector.x = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt);
-    hSuperObject->stSemiLookAtVector.y = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 4);
-    hSuperObject->stSemiLookAtVector.z = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 8);
+    hSuperObject->stSemiLookAtVector.xX = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt);
+    hSuperObject->stSemiLookAtVector.xY = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 4);
+    hSuperObject->stSemiLookAtVector.xZ = SNA_fn_fWideReadFloat(_xSuperObject + C_ulSuperObjectSemiLookAt + 8);
     hSuperObject->hBoundingVolume =
         fn_hLoadSuperObjectBoundingVolume(hSuperObject->ulFlags, SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectBoundingVolume));
 
-    hSuperObject->p_stFather = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFather));
+    hSuperObject->hFatherDyn = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFather));
     /* the linked object before the matrices: an actor's global matrix lies in its 3D data */
     hSuperObject->hLinkedObject.p_Void =
         fn_p_vLoadLinkedObject(hSuperObject->ulTypeOfLinkedObject, _xSuperObject + C_ulSuperObjectLinkedObject);
@@ -247,18 +247,18 @@ static void fn_vFillSuperObject(HIE_tdstSuperObject *hSuperObject, SNA_tdxWideAd
         /* a fix object's links: from the .gpt (GAM_fn_vWideLoadLevel) */
         if (hChild != NULL && !GAM_fn_bWideFixLinks(xChild, &xNext))
         {
-            hChild->p_stNextBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xChild + C_ulSuperObjectNextBrother));
-            hChild->p_stPrevBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xChild + C_ulSuperObjectPrevBrother));
+            hChild->hNextBrotherDyn = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xChild + C_ulSuperObjectNextBrother));
+            hChild->hPrevBrotherDyn = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xChild + C_ulSuperObjectPrevBrother));
         }
         xChild = fn_xNextBrother(xChild);
     }
-    hSuperObject->p_stFirstChild = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFirstChild));
-    hSuperObject->p_stLastChild = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectLastChild));
+    hSuperObject->hFirstElementDyn = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectFirstChild));
+    hSuperObject->hLastElementDyn = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectLastChild));
     /* a root of the hierarchy has no list; its brother fields as stored */
     if (xFather == 0)
     {
-        hSuperObject->p_stNextBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectNextBrother));
-        hSuperObject->p_stPrevBrother = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectPrevBrother));
+        hSuperObject->hNextBrotherDyn = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectNextBrother));
+        hSuperObject->hPrevBrotherDyn = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xSuperObject + C_ulSuperObjectPrevBrother));
     }
 }
 
@@ -280,12 +280,12 @@ void HIE_fn_vWideCheckSuperObject(void *_p_vNative, void *_p_vEngine)
         GAM_M_vWideCheckPointer(p_stN, p_stE, hLinkedObject.p_Void, eWideKindSector);
     else
         GAM_M_vWideCheckDeferred(p_stE, hLinkedObject.p_Void);
-    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stFirstChild, eWideKindSuperObject);
-    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stLastChild, eWideKindSuperObject);
-    GAM_M_vWideCheckValue(p_stN, p_stE, lNumberOfChildren);
-    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stNextBrother, eWideKindSuperObject);
-    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stPrevBrother, eWideKindSuperObject);
-    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stFather, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hFirstElementDyn, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hLastElementDyn, eWideKindSuperObject);
+    GAM_M_vWideCheckValue(p_stN, p_stE, lNumberOfElementsDyn);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherDyn, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hPrevBrotherDyn, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hFatherDyn, eWideKindSuperObject);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hLocalMatrix, eWideKindMatrix);
     GAM_M_vWideCheckPointer(p_stN, p_stE, hGlobalMatrix, eWideKindMatrix);
     GAM_M_vWideCheckValue(p_stN, p_stE, lLastComputeFrame);

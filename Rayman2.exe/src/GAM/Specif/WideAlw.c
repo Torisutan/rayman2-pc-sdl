@@ -14,7 +14,7 @@
   matrix lies in its engine object's 3D data). The models' list is built as the family list
   is (GAM/Specif/WideFml.c): from the last element back through the previous elements, the
   father the engine's anchor; it is built before the arrays, as the original's
-  fn_vInitMindForAlways sizes each generated always's mind from the models' minds: a buffer
+  fn_vWideInitMindForAlways sizes each generated always's mind from the models' minds: a buffer
   the engine fills at a creation (fn_vSimulateMindAllocationFromAnotherMind), filled with its
   index + 1 until then. The PC engine has neither function (the image holds the buffers): both
   are the original's, the size counted in the native structures.
@@ -49,8 +49,8 @@ static LST2_M_DynamicAnchorDeclaration(ALW_tdxHandleToModelList) gs_stModelList;
 
 static unsigned long gs_ulAlwaysMindSize;     /* this level's size of a generated always's mind */
 
-/* the original's (AI/AIBase/AI_Proto.c) */
-static unsigned long fn_ulGetSizeOfMindWithoutAIModel(AI_tdxHandleToMind p_stMind)
+/* the original's (AI/AIBase/AI_Proto.c); AI/AI_Proto.h declares it, the PC defines none */
+unsigned long fn_ulGetSizeOfMindWithoutAIModel(AI_tdxHandleToMind p_stMind)
 {
     unsigned long ulSize = 0;
     AI_tdstIntelligence *p_stIntelligenceOrReflex;
@@ -88,7 +88,7 @@ static unsigned long fn_ulGetSizeOfMindWithoutAIModel(AI_tdxHandleToMind p_stMin
 
 /* the original's (GAM/Always.c), on the image's engine objects: each generated always's mind a
    buffer of the models' largest mind, filled with its index + 1 */
-static void fn_vInitMindForAlways(SNA_tdxWideAddress _xEngineObjects, unsigned long _ulMax)
+static void fn_vWideInitMindForAlways(SNA_tdxWideAddress _xEngineObjects, unsigned long _ulMax)
 {
     ALW_tdxHandleToModelList hModel;
     AI_tdstMind *hMind;
@@ -187,7 +187,7 @@ void GAM_fn_vWideLoadAlways(const unsigned long *_a_ulAlways, SNA_tdxWideAddress
     unsigned long ulIndex;
 
     fn_vLoadAlwaysModelList(_xLastModel);
-    fn_vInitMindForAlways((SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysEngineObjectInit], ulMax);
+    fn_vWideInitMindForAlways((SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysEngineObjectInit], ulMax);
     GAM_fn_d_stWideLoadCharacterArray((SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysEngineObjectInit], ulMax);
     HIE_fn_p_stWideLoadSuperObjectTab((SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysSuperObject], ulMax);
     xGenerators = (SNA_tdxWideAddress)_a_ulAlways[GAM_C_ulWideAlwaysGenerator];

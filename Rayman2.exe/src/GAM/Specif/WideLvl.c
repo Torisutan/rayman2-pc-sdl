@@ -74,7 +74,6 @@
 #define C_ul3dDataNbEngineFrameSinceLastMechEvent 0xDE
 #define C_ul3dDataFrameRate             0xE0
 #define C_ul3dDataFlagModifState        0xE1
-#define C_ul3dDataReservedE2            0xE2
 #define C_ul3dDataDrawMaskInit          0xE4
 #define C_ul3dDataDrawMask              0xE8
 #define C_ul3dDataLastComputeFrame      0xEC
@@ -87,7 +86,6 @@
 #define C_ul3dDataTransparency          0x102
 #define C_ul3dDataLightComputationFrequency 0x103
 #define C_ul3dDataLightCounter          0x104
-#define C_ul3dDataReserved105           0x105
 #define C_ul3dDataSHWDeformationVector  0x108
 #define C_ul3dDataSHWHeight             0x114
 
@@ -174,13 +172,11 @@ tdst3dData *fn_h_Load3DData(SNA_tdxWideAddress _x3dData)
         SNA_fn_uwWideReadWord(_x3dData + C_ul3dDataNbEngineFrameSinceLastMechEvent);
     h_3dData->ucFrameRate = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataFrameRate);
     h_3dData->ucFlagModifState = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataFlagModifState);
-    h_3dData->_reserved_e2[0] = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataReservedE2);
-    h_3dData->_reserved_e2[1] = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataReservedE2 + 1);
     h_3dData->lDrawMaskInit = SNA_fn_lWideReadLong(_x3dData + C_ul3dDataDrawMaskInit);
     h_3dData->lDrawMask = SNA_fn_lWideReadLong(_x3dData + C_ul3dDataDrawMask);
     h_3dData->lLastComputeFrame = SNA_fn_lWideReadLong(_x3dData + C_ul3dDataLastComputeFrame);
     fn_vReadVector(&h_3dData->stLastEventGlobalPosition, _x3dData + C_ul3dDataLastEventGlobalPosition);
-    h_3dData->ucAnimMatrixHasChanged = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataAnimMatrixHasChanged);
+    h_3dData->bAnimMatrixChanged = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataAnimMatrixHasChanged);
     h_3dData->ucUserEventFlags = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataUserEventFlags);
     h_3dData->ucBrainComputationFrequency = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataBrainComputationFrequency);
     h_3dData->cBrainCounter = (char)SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataBrainCounter);
@@ -188,8 +184,6 @@ tdst3dData *fn_h_Load3DData(SNA_tdxWideAddress _x3dData)
     h_3dData->ucTransparency = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataTransparency);
     h_3dData->ucLightComputationFrequency = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataLightComputationFrequency);
     h_3dData->cLightCounter = (char)SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataLightCounter);
-    for (ulDword = 0; ulDword < sizeof(h_3dData->_reserved_105); ulDword++)
-        h_3dData->_reserved_105[ulDword] = SNA_fn_ucWideReadByte(_x3dData + C_ul3dDataReserved105 + ulDword);
     fn_vReadVector(&h_3dData->stSHWDeformationVector, _x3dData + C_ul3dDataSHWDeformationVector);
     h_3dData->xSHWHeight = SNA_fn_fWideReadFloat(_x3dData + C_ul3dDataSHWHeight);
     return h_3dData;
@@ -386,12 +380,11 @@ void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, uwNbEngineFrameSinceLastMechEvent);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucFrameRate);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucFlagModifState);
-    GAM_M_vWideCheckValue(p_stN, p_stE, _reserved_e2);
     GAM_M_vWideCheckValue(p_stN, p_stE, lDrawMaskInit);
     GAM_M_vWideCheckValue(p_stN, p_stE, lDrawMask);
     GAM_M_vWideCheckValue(p_stN, p_stE, lLastComputeFrame);
     GAM_M_vWideCheckValue(p_stN, p_stE, stLastEventGlobalPosition);
-    GAM_M_vWideCheckValue(p_stN, p_stE, ucAnimMatrixHasChanged);
+    GAM_M_vWideCheckValue(p_stN, p_stE, bAnimMatrixChanged);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucUserEventFlags);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucBrainComputationFrequency);
     GAM_M_vWideCheckValue(p_stN, p_stE, cBrainCounter);
@@ -399,7 +392,6 @@ void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, ucTransparency);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucLightComputationFrequency);
     GAM_M_vWideCheckValue(p_stN, p_stE, cLightCounter);
-    GAM_M_vWideCheckValue(p_stN, p_stE, _reserved_105);
     GAM_M_vWideCheckValue(p_stN, p_stE, stSHWDeformationVector);
     GAM_M_vWideCheckValue(p_stN, p_stE, xSHWHeight);
 }
