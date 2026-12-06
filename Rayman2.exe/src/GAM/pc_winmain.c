@@ -1125,9 +1125,9 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
         return 0;
     }
 
-    iCxFixedFrame = GetSystemMetrics(0x20  );
-    iCyFixedFrame = GetSystemMetrics(0x21  );
-    iCyCaption    = GetSystemMetrics(4     );
+    iCxFixedFrame = GetSystemMetrics(SM_CXFRAME);
+    iCyFixedFrame = GetSystemMetrics(SM_CYFRAME);
+    iCyCaption    = GetSystemMetrics(SM_CYCAPTION);
 
     hWnd = CreateWindowExA(
         0,
