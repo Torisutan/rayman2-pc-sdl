@@ -2670,6 +2670,16 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   list before the model's scripts (their nodes name the macros), every macro of the array
   remembered first; the model's ucSecondPassDone with it. Sweep (Menu + 70, 70 ok): 0
   differences, 0 deferred; level 1,434,302 of 1,505,879, fix 26,017 of 29,495.
+  **Step 29 (06.12.2026): the alphabet root; coverage closed.** `g_AlphabetCharacterPointer`
+  (level root `eWideRootAlphabet`) is loaded as a character: no coverage change (the
+  character is reached through the hierarchy already), needed for the switch. The 14/0
+  slot at +0x10 of a 0x14-byte allocation is a text buffer ("/E109:/E104:" and padding) whose
+  tail the image's relocation table lists; the engine reads it as characters: not loaded.
+  **Decision (step 4): back-links are not counted.** The loaders rebuild the next / previous /
+  father / last-element slots through the LST2 macros and the check compares them, so the
+  native objects are complete; the coverage line stays a count of slots read, and the
+  reachable slots left are the classified ones above (back-links, the cleared 3D data fields,
+  the discarded viewport array, the text buffer). Loading is done; next is the switch.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
