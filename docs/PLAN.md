@@ -2714,6 +2714,37 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     the native objects (the relocated ones stay allocated, unused) must give regression states
     equal to the relocated load's. On the 64-bit targets the same fill runs without the
     relocated load (SNA only keeps the images for the loaders).
+  - (b) inventory (06.12.2026, GAM/Initeng.c): what the switch fills, by root kind. P = a
+    pointer global (native object by kind), B = a block written by fields, V = a value, R = raw
+    data without pointers (the loaders' copy serves).
+    Fix `.gpt`: P `POS_g_p_stIdentityMatrix` (IdentityMatrix; the engine rewrites its 22
+    dwords); P x50 `HIE_g_a_hMatrixStack_backing[1..50]` (MatrixStack); V
+    `HIE_g_lNbMatrixInStack` (MatrixCount); P `g_hCollisionGeoObj`, `g_hStaticCollisionGeoObj`;
+    B the 0xAC fix block (FixBlock; its first dword is `IPT_g_hEngineMonitoredEntry`); P
+    `IPT_gd_hKeyAndPadDefine` (KeyAndPadDefine); B `IPT_g_hInputStructure` (InputStructure; the
+    engine keeps its event history, devices, keyboard type and one-pad flag) and P its
+    `d_stEntryElementArray` (EntryElementArray); B `FON_g_stGeneral` 0x14 (FontGeneral); R the
+    stack table; P x13 the animation stacks (AnimStack: R stacks the engine reads raw; the event
+    stack `GAM_g_pAnimStack500298` is native, WideAni.c) and `GAM_PC_g_p_ul4b72f0`.
+    Level `.gpt`: P the fix object table `GAM_PC_g_a_ulFixObject[]` with each super-object's
+    patch (FixObject, FixObjectSuperObject, FixObjectMatrix, FixObjectLink: already applied to
+    the natives by `GAM_fn_vWideLoadLevel`); P `GAM_g_ul5013c8` (ActualWorld),
+    `gp_stDynamicWorld`, `gp_stInactiveDynamicWorld`, `SECT_hFatherSector` and
+    `GAM_g_ul4a6ac8` (FatherSector), V/P `GAM_PC_g_ulMapLinkPosListHead` (MapLinkPosList); B
+    `g_stAlways` 0x1C (Always) and its model list anchor (AlwaysModelFirst/Last; the list is
+    native); P x4 the fix links (FixLink: written into the fix objects at +4); B
+    `g_stObjectTypes` (ObjectTypes; lists native); B `GAM_g_stEngineStructure` 0xC30
+    (EngineStructure; the engine keeps its mode, level name list, previous level, exit id, draw
+    semaphore and the fix viewport's near; family and always-active lists native); P
+    `gp_stLight`, `GAM_PC_g_hMainCharacterSO`, `g_hCharacterLauchingSoundEvents`,
+    `g_hTextVisualMaterial`, `g_hTextGameMaterialPub`, `g_hTextGameMaterial`, `g_hTextTexture`,
+    `COL_g_d_lTaggedFacesTable`; P/V `g_a_hTextGeoObject[]`/`g_a_xTextElement[]` (TextGeoObject);
+    R the stacks' level parts, native events (AnimEvent); P `g_AlphabetCharacterPointer`
+    (Alphabet), `GLI_PC_g_p_stMenuBackgroundGeometricObject` (MagicMirrorObject, and its first
+    element); V map music (MapMusic, then the sound table's event). Then the `.snd`: sound
+    events native (SNA_fn_vWideLoadSoundEvent).
+    On i686 a block's layout is the retail one: each slot of the block's dwords is replaced by
+    the native object; on the 64-bit targets the blocks need their fields by name.
   - Local helper while order M91 is open: `build-linux-x64` cannot compile in the tree; a
     local copy with the asserts neutralised links (06.12.2026).
   - (e) Done when both 64-bit builds boot and the sweep (Menu + 70) runs without a crash, and
