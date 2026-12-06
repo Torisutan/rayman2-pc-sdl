@@ -1093,6 +1093,7 @@ void fn_vInitLevelLoop(void)
         SNA_vReadAndRelocateSnd(szPath480);
 #ifdef RAYMAN2_WIDE_LEVELS
         GAM_fn_vWideCheckSoundEvents();
+        GAM_fn_vWideSwapLevel(fn_p_szGetLevelName());
 #endif /* RAYMAN2_WIDE_LEVELS */
 
 #ifndef RAYMAN2_NO_PROTECTION

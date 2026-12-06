@@ -420,6 +420,9 @@ extern void GAM_fn_vWideCheckDeferred(void *_p_vEngine, const char *_szField);
 /* the sound event fields (SNA_fn_vWideLoadSoundEvent) against the engine's, after its .snd
    load (GAM/Initeng.c); appends the sound tables' counts to the report */
 extern void GAM_fn_vWideCheckSoundEvents(void);
+/* the x86 test of the native objects (R2_WIDE_NATIVE=1): the engine's globals the fix's and the
+   level's .gpt filled take the native objects (GAM/Specif/WideSwap.c) */
+extern void GAM_fn_vWideSwapLevel(const char *_szLevel);
 
 #define GAM_M_vWideCheckValue(_p_N, _p_E, _Field) \
     GAM_fn_vWideCheckField((unsigned char)(memcmp(&(_p_N)->_Field, &(_p_E)->_Field, sizeof((_p_N)->_Field)) == 0), #_Field)
