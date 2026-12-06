@@ -2372,6 +2372,34 @@ void AGO_vAddParticleContd(unsigned long PartType,
                 {
                     fNorm1 = MTH_C_ZERO;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                    /* the retail code rounds the first product at its store (the next random
+                     * number is a call) and keeps the second product and the sum on the x87
+                     * stack (53 bits) until the component's store; the norm of the rounded
+                     * components stays unrounded, the inverse norm times the parameter is
+                     * rounded, each new component is rounded once, at its store
+                     * (MTH/MTH_def.h; docs/DEVIATIONS.md 71) */
+                    {
+                        MTH_tdxReal xTerm;
+                        double dNorm;
+
+                        xTerm = (MTH_tdxReal)( V1.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
+                        V3.xX = (MTH_tdxReal)( V2.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
+                        xTerm = (MTH_tdxReal)( V1.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
+                        V3.xY = (MTH_tdxReal)( V2.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
+                        xTerm = (MTH_tdxReal)( V1.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
+                        V3.xZ = (MTH_tdxReal)( V2.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
+                        dNorm = (double)V3.xX * V3.xX + (double)V3.xY * V3.xY + (double)V3.xZ * V3.xZ;
+
+                        if (dNorm != 0.0)
+                        {
+                            fNorm1 = (MTH_tdxReal)( 1.0 / sqrt(dNorm) * parameter );
+                            V3.xX = (MTH_tdxReal)( (double)V3.xX * fNorm1 + V4.xX );
+                            V3.xY = (MTH_tdxReal)( (double)V3.xY * fNorm1 + V4.xY );
+                            V3.xZ = (MTH_tdxReal)( (double)V3.xZ * fNorm1 + V4.xZ );
+                        }
+                    }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     V3.xX = MTH_M_xMul(V1.xX, FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8))) + MTH_M_xMul(V2.xX, FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)));
                     V3.xY = MTH_M_xMul(V1.xY, FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8))) + MTH_M_xMul(V2.xY, FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)));
                     V3.xZ = MTH_M_xMul(V1.xZ, FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8))) + MTH_M_xMul(V2.xZ, FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)));
@@ -2382,6 +2410,7 @@ void AGO_vAddParticleContd(unsigned long PartType,
                         fNorm1 = MTH_M_xMul(MTH_M_xInvSqrt(fNorm1), parameter);
                         MTH3D_M_vMulAddVector(&V3, fNorm1, &V3, &V4);
                     }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
                     scale = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(0.05f), MTH_M_xConstFloatToReal(0.3f));
                     AGO_vCreatePart( AGO_GOTO  ,  &V3,  &Pos,  MTH_C_2, scale, scale, hVisualMaterial );
