@@ -1283,13 +1283,13 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
         }
         else if (uMsg == 0x24)
         {
-            int iScreenWidth = GetSystemMetrics(SM_CXFULLSCREEN);
+            int iCySize = GetSystemMetrics(SM_CYSIZE);
             MINMAXINFO *p_stMinMax = (MINMAXINFO *)lParam;
             if (p_stMinMax->ptMinTrackSize.x < 0x32)
             {
                 p_stMinMax->ptMinTrackSize.x = 0x32;
             }
-            p_stMinMax->ptMinTrackSize.y = iScreenWidth + 0x32;
+            p_stMinMax->ptMinTrackSize.y = iCySize + 0x32;
             lResult = 0;
             iHandled = 0;
         }
