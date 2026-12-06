@@ -2680,6 +2680,29 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   native objects are complete; the coverage line stays a count of slots read, and the
   reachable slots left are the classified ones above (back-links, the cleared 3D data fields,
   the discarded viewport array, the text buffer). Loading is done; next is the switch.
+  **Step 30 (planned 06.12.2026): the switch to 64-bit.** Order of work, each measured:
+  - (a) Configurations: CMake accepts a 64-bit compiler when `R2_WIDE_LEVELS` is on;
+    `build-linux-x64` (WSL, gcc x86_64, the gate options of `build-linux-wide` without `-m32`)
+    and `build-win64` (MSVC `-A x64`, vcpkg x64 SDL3). Measured 06.12.2026 on x86_64 Linux:
+    everything compiles except the retail layout asserts (2,089 errors in 10 files: GAM_types.h,
+    IPT_Str.h, DNMObsta.h, MGTStruc.h, DNMRepor.h, CsSphElt.c, CollGO.c, CsEltEdg.c, 3dData.c,
+    Timer.c). They are decomp files: order M91 (the asserts under a condition that holds on the
+    32-bit targets only, in the original engine's fencing).
+  - (b) The switch proper: on `WIN64` and x86_64 `LINUX` the wide loaders are the only load
+    path. SNA reads each block's image into a buffer the loaders read (no relocation into the
+    engine's blocks); the engine's `.gpt` reads (`SNA_PC_ulReadAndRelocateLong` and the root
+    reads of `GAM_fn_vWideLoadLevel`) return the native object the memo holds for the address;
+    the fix and level roots go into the engine's globals; the x86 check is off (nothing to
+    compare against). Fork files only (`MMG/SNA_wide.c`, `GAM/Specif/Wide*.c`), one branch per
+    target beside the PC's in the upstream call sites.
+  - (c) Pointer-sized integers at run time (`docs/PORTABILITY.md` section 2: 171 + 301 casts):
+    fixed as the boot and the sweep reach them; decomp placeholders by order, the original
+    engine's interfaces with a pointer-sized type per target in the module header.
+  - (d) LP64 `long` (x86_64 `LINUX` only; `WIN64` is LLP64): decided 01.12.2026, the loaders
+    store native `long`; the file headers and float bit tests get per-site `LINUX` branches.
+    `WIN64` first if LP64 blocks Linux for long.
+  - (e) Done when both 64-bit builds boot and the sweep (Menu + 70) runs without a crash, and
+    the regression states (`regress.py` suite reports) equal the 32-bit build's.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
