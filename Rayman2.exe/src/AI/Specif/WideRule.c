@@ -17,6 +17,7 @@
 #include "AI/AI_types.h"
 #include "AI/AI_Struc.h"
 #include "AI/EnumType.h"
+#include "AI/StrIntel.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* AI_tdstMind, retail layout (0x14 bytes) */
@@ -26,10 +27,17 @@
 #define C_ulMindDsgMem                  0x0C
 #define C_ulMindDoingIntel              0x10
 
-/* AI_tdstAIModel, retail layout (fields the engine reads) */
+/* AI_tdstAIModel, retail layout (0x14 bytes: measured, the images' model allocations; the PC
+   has no CFast block) */
 #define C_ulAIModelScriptAIIntell       0x00
 #define C_ulAIModelScriptAIReflex       0x04
 #define C_ulAIModelDsgVar               0x08
+#define C_ulAIModelListOfMacro          0x0C
+#define C_ulAIModelSecondPassDone       0x10
+
+/* AI_tdstListOfMacro, retail layout (0x08 bytes) */
+#define C_ulListOfMacroMacro            0x00
+#define C_ulListOfMacroNbMacro          0x04
 
 /* AI_tdstScriptAI, retail layout (0x10 bytes) */
 #define C_ulScriptAIComport             0x00
@@ -58,6 +66,7 @@
 /* AI_tdstMacro, retail layout (0x08 bytes) */
 #define C_ulMacroInitTree               0x00
 #define C_ulMacroCurrentTree            0x04
+#define C_ulSizeofMacro                 0x08
 
 /* AI_tdstIntelligence, retail layout (0x18 bytes) */
 #define C_ulIntelligenceScriptAI        0x00    /* the model's field that holds the script AI */
@@ -340,6 +349,51 @@ static AI_tdstScriptAI *fn_pstLoadScriptAI(SNA_tdxWideAddress _xScriptAI)
     return p_stScriptAI;
 }
 
+/* an AI model's macros (the original's console loader fills the model's list of macros): the
+   list, then its array, every macro remembered first (a macro's trees may name another) */
+static AI_tdstListOfMacro *fn_p_stLoadListOfMacro(SNA_tdxWideAddress _xListOfMacro)
+{
+    AI_tdstListOfMacro *p_stListOfMacro;
+    AI_tdstMacro *d_stMacro;
+    SNA_tdxWideAddress xMacro;
+    SNA_tdxWideAddress xArray;
+    unsigned long ulMacro;
+
+    if (_xListOfMacro == 0)
+        return NULL;
+    p_stListOfMacro = (AI_tdstListOfMacro *)SNA_fn_p_vWideFind(_xListOfMacro, eWideKindListOfMacro);
+    if (p_stListOfMacro != NULL)
+        return p_stListOfMacro;
+    p_stListOfMacro = (AI_tdstListOfMacro *)SNA_fn_p_vWideAlloc(_xListOfMacro, sizeof(AI_tdstListOfMacro));
+    if (p_stListOfMacro == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xListOfMacro, eWideKindListOfMacro, p_stListOfMacro);
+    p_stListOfMacro->ucNbMacro = SNA_fn_ucWideReadByte(_xListOfMacro + C_ulListOfMacroNbMacro);
+    xArray = SNA_fn_xWideReadPointer(_xListOfMacro + C_ulListOfMacroMacro);
+    if (xArray == 0 || p_stListOfMacro->ucNbMacro == 0)
+    {
+        p_stListOfMacro->p_stMacro = fn_p_stLoadMacro(xArray);
+        return p_stListOfMacro;
+    }
+    d_stMacro = (AI_tdstMacro *)SNA_fn_p_vWideFind(xArray, eWideKindMacro);
+    if (d_stMacro == NULL)
+    {
+        d_stMacro = (AI_tdstMacro *)SNA_fn_p_vWideAlloc(xArray, p_stListOfMacro->ucNbMacro * sizeof(AI_tdstMacro));
+        if (d_stMacro == NULL)
+            return p_stListOfMacro;
+        for (ulMacro = 0; ulMacro < p_stListOfMacro->ucNbMacro; ulMacro++)
+            SNA_fn_bWideRemember(xArray + C_ulSizeofMacro * ulMacro, eWideKindMacro, &d_stMacro[ulMacro]);
+        for (ulMacro = 0; ulMacro < p_stListOfMacro->ucNbMacro; ulMacro++)
+        {
+            xMacro = xArray + C_ulSizeofMacro * ulMacro;
+            d_stMacro[ulMacro].p_stInitTree = fn_pstLoadRule(SNA_fn_xWideReadPointer(xMacro + C_ulMacroInitTree));
+            d_stMacro[ulMacro].p_stCurrentTree = fn_pstLoadRule(SNA_fn_xWideReadPointer(xMacro + C_ulMacroCurrentTree));
+        }
+    }
+    p_stListOfMacro->p_stMacro = d_stMacro;
+    return p_stListOfMacro;
+}
+
 AI_tdstAIModel *fn_pstLoadAIModel(SNA_tdxWideAddress _xAIModel)
 {
     AI_tdstAIModel *p_stAIModel;
@@ -353,6 +407,10 @@ AI_tdstAIModel *fn_pstLoadAIModel(SNA_tdxWideAddress _xAIModel)
     if (p_stAIModel == NULL)
         return NULL;
     SNA_fn_bWideRemember(_xAIModel, eWideKindAIModel, p_stAIModel);
+    /* the macros first: the scripts' nodes name them */
+    AI_M_SetListOfMacroAIModel(p_stAIModel,
+        fn_p_stLoadListOfMacro(SNA_fn_xWideReadPointer(_xAIModel + C_ulAIModelListOfMacro)));
+    p_stAIModel->ucSecondPassDone = SNA_fn_ucWideReadByte(_xAIModel + C_ulAIModelSecondPassDone);
     p_stAIModel->p_stScriptAIIntell = fn_pstLoadScriptAI(SNA_fn_xWideReadPointer(_xAIModel + C_ulAIModelScriptAIIntell));
     p_stAIModel->p_stScriptAIReflex = fn_pstLoadScriptAI(SNA_fn_xWideReadPointer(_xAIModel + C_ulAIModelScriptAIReflex));
     p_stAIModel->p_stDsgVar = fn_pstLoadDsgVar(SNA_fn_xWideReadPointer(_xAIModel + C_ulAIModelDsgVar));
@@ -558,6 +616,17 @@ void AI_fn_vWideCheckAIModel(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stScriptAIIntell, eWideKindScriptAI);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stScriptAIReflex, eWideKindScriptAI);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stDsgVar, eWideKindDsgVar);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stListOfMacro, eWideKindListOfMacro);
+    GAM_M_vWideCheckValue(p_stN, p_stE, ucSecondPassDone);
+}
+
+void AI_fn_vWideCheckListOfMacro(void *_p_vNative, void *_p_vEngine)
+{
+    AI_tdstListOfMacro *p_stN = (AI_tdstListOfMacro *)_p_vNative;
+    AI_tdstListOfMacro *p_stE = (AI_tdstListOfMacro *)_p_vEngine;
+
+    GAM_M_vWideCheckPointer(p_stN, p_stE, p_stMacro, eWideKindMacro);
+    GAM_M_vWideCheckValue(p_stN, p_stE, ucNbMacro);
 }
 
 void AI_fn_vWideCheckScriptAI(void *_p_vNative, void *_p_vEngine)

@@ -140,7 +140,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
     IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage,
     GAM_fn_vWideCheckObjectTypeElement, GAM_fn_vWideCheckAlwaysModel,
-    GAM_fn_vWideCheckAlwaysMind, IPT_fn_vWideCheckKeyAndPadDefine, GAM_fn_vWideCheckAlwaysActiveCharacter, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GAM_fn_vWideCheckAlwaysMind, IPT_fn_vWideCheckKeyAndPadDefine, GAM_fn_vWideCheckAlwaysActiveCharacter, AI_fn_vWideCheckListOfMacro, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -153,7 +153,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
-    "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind", "keypad", "alwact",
+    "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind", "keypad", "alwact", "macrolist",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };

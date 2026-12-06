@@ -186,6 +186,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindAlwaysMind,        /* a generated always's mind: a buffer until a creation fills it */
     eWideKindKeyAndPadDefine,   /* IPT_tdstKeyAndPadDefine: the key and pad name table, to its end record */
     eWideKindAlwaysActiveCharacter, /* tdstAlwaysActiveCharacter: one element of the engine structure's always-active list */
+    eWideKindListOfMacro,       /* AI_tdstListOfMacro: an AI model's macros (the macros an array of eWideKindMacro) */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -521,6 +522,7 @@ extern void GAM_fn_vWideCheckAlwaysModel(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAlwaysMind(void *_p_vNative, void *_p_vEngine);
 extern void IPT_fn_vWideCheckKeyAndPadDefine(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAlwaysActiveCharacter(void *_p_vNative, void *_p_vEngine);
+extern void AI_fn_vWideCheckListOfMacro(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);
