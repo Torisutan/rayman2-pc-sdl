@@ -794,7 +794,11 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
 
 #ifdef WIN32
     CreateMutexA(NULL, TRUE, "RAYMAN2EXE");
-    if ( GetLastError() == ERROR_ALREADY_EXISTS )
+    if ( GetLastError() == ERROR_ALREADY_EXISTS
+#if defined(RAYMAN2_REGRESS)
+        && !REGRESS_fn_bActive()   /* regression runs start one instance per sandbox (docs/DEVIATIONS.md 70) */
+#endif /* RAYMAN2_REGRESS */
+       )
     {
         return -1;
     }

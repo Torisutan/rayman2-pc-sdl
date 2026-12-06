@@ -8,6 +8,10 @@ and hashed.
   python tools/regress.py all EXE OUTDIR [--base BASEDIR] [--frames 900] [--levels A,B,...]
       everything, unattended: the suite into OUTDIR, the level sweep into OUTDIR/levels, then (with
       --base) the diff of OUTDIR against BASEDIR. Exit code 0 = all ran (and all identical).
+      --jobs N (suite, sweep, all): N game instances at once, each in a sandbox of its own
+      (build/run_par/OUTDIR_K, tools/run.py R2_RUN_BOX) on a hidden desktop of its own; a sweep batch
+      stays one launch, so the results are those of the serial run. Measured on a 4-core laptop: the
+      GL3 driver 162 s -> 110 s with 2 (3 gains nothing more); the DX6 driver gains nothing.
   python tools/regress.py run EXE OUT [--level Morb_00] [--frames 1800] [--input SCRIPT]
                                       [--record SCRIPT] [--slot N] [--timeout 300] [--dx6 | --gl3]
       run EXE in the sandbox (tools/run.py) and write the per-frame hash file OUT
@@ -48,6 +52,7 @@ Exit code 0 = run complete / files identical.
 import argparse
 import ctypes
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -74,7 +79,7 @@ def rc_text(rc):
 
 def launch(a, out, env_add, timeout):
     """EXE in a fresh sandbox with the harness variables env_add; the exit code, None on timeout."""
-    if run.WINDOWS:
+    if run.WINDOWS and not os.environ.get("R2_RUN_BOX"):    # a worker leaves its siblings running
         subprocess.run(["taskkill", "/F", "/IM", "Rayman2.exe"], capture_output=True)
         time.sleep(0.5)
     exe = run.build_sandbox(os.path.abspath(a.exe))
@@ -153,11 +158,12 @@ def launch_on_desktop(exe, cwd, env, timeout):
     k32.CloseHandle.argtypes = [w.HANDLE]
     GENERIC_ALL, CREATE_UNICODE_ENVIRONMENT, WAIT_TIMEOUT = 0x10000000, 0x00000400, 0x102
 
-    desk = u32.CreateDesktopW(HIDDEN_DESKTOP, None, None, 0, GENERIC_ALL, None)
+    name = HIDDEN_DESKTOP + (os.path.basename(os.environ["R2_RUN_BOX"]) if os.environ.get("R2_RUN_BOX") else "")
+    desk = u32.CreateDesktopW(name, None, None, 0, GENERIC_ALL, None)
     if not desk:
         raise OSError("CreateDesktop failed: %d" % ctypes.get_last_error())
     block = ctypes.create_unicode_buffer("".join("%s=%s\0" % kv for kv in env.items()) + "\0")
-    si = STARTUPINFO(cb=ctypes.sizeof(STARTUPINFO), lpDesktop=HIDDEN_DESKTOP)
+    si = STARTUPINFO(cb=ctypes.sizeof(STARTUPINFO), lpDesktop=name)    # a worker's desktop of its own
     pi = PROCESS_INFORMATION()
     cmd = ctypes.create_unicode_buffer('"%s"' % exe)
     try:
@@ -211,6 +217,8 @@ def read_suite(path):
 
 def do_suite(a):
     os.makedirs(a.outdir, exist_ok=True)
+    if a.jobs > 1:
+        return run_tasks(a, suite_tasks(a))
     rc = 0
     for name, level, frames, script in read_suite(a.suite):
         if a.only and name not in a.only:
@@ -245,6 +253,10 @@ def split_sweep(raw):
 
 
 def do_sweep(a):
+    if a.jobs > 1:
+        tasks, merge = sweep_tasks(a)
+        rc = run_tasks(a, tasks)
+        return rc | merge()
     levels = a.levels.split(",") if a.levels else install_levels()
     folder = os.path.join(os.path.abspath(a.outdir), LEVELS)
     os.makedirs(folder, exist_ok=True)
@@ -296,12 +308,102 @@ def do_sweep(a):
 
 def do_all(a):
     os.makedirs(a.outdir, exist_ok=True)
-    rc = do_suite(a)
-    rc |= do_sweep(a)
+    if a.jobs > 1:
+        tasks, merge = sweep_tasks(a)
+        rc = run_tasks(a, tasks + suite_tasks(a))      # the long sweep batches first
+        rc |= merge()
+    else:
+        rc = do_suite(a)
+        rc |= do_sweep(a)
     if a.base:
         print("diff %s %s:" % (a.base, a.outdir))
         rc |= do_diff(argparse.Namespace(a=a.base, b=a.outdir, report=a.report, quiet=True))
     print("all: %s" % ("OK" if rc == 0 else "FAILED (see above)"))
+    return rc
+
+
+# ---- parallel runs (--jobs N) ----------------------------------------------------------------
+# Each task is this script run as a child (suite --only NAME, or sweep of one batch of levels) in a
+# sandbox of its own (tools/run.py R2_RUN_BOX), N at a time. A batch keeps its levels chained in one
+# launch, as the serial sweep chains them, so the results are the same; only a crash or hang resumes
+# inside its own batch instead of shifting the following batches.
+
+def launch_argv(a):
+    out = ["--timeout", str(a.timeout), "--present", str(a.present)]
+    if a.mode:
+        out += ["--mode", a.mode]
+    out += ["--" + f for f in ("dx6", "gl3", "window", "sound") if getattr(a, f)]
+    return out
+
+
+def suite_tasks(a):
+    return [("suite " + name, ["suite", a.exe, a.outdir, "--suite", a.suite, "--only", name] + launch_argv(a))
+            for name, _, _, _ in read_suite(a.suite) if not a.only or name in a.only]
+
+
+def sweep_tasks(a):
+    """([(label, argv)], merge): one task per batch into OUTDIR/levels/_jobK; merge() moves the level
+    files into OUTDIR/levels, writes status.txt as the serial sweep does and returns its exit code."""
+    levels = a.levels.split(",") if a.levels else install_levels()
+    folder = os.path.join(os.path.abspath(a.outdir), LEVELS)
+    os.makedirs(folder, exist_ok=True)
+    parts = [levels[i:i + a.batch] for i in range(0, len(levels), a.batch)]
+    tmp = [os.path.join(folder, "_job%d" % k) for k in range(len(parts))]
+    tasks = [("sweep %s..%s" % (part[0], part[-1]),
+              ["sweep", a.exe, tmp[k], "--levels", ",".join(part), "--batch", str(a.batch), "--frames", str(a.frames),
+               "--input", os.path.abspath(a.input), "--level-timeout", str(a.level_timeout)] + launch_argv(a))
+             for k, part in enumerate(parts)]
+    t0 = time.time()
+
+    def merge():
+        status = {}
+        for t in tmp:
+            sub = os.path.join(t, LEVELS)
+            if os.path.exists(os.path.join(sub, STATUS)):
+                for line in open(os.path.join(sub, STATUS)).read().splitlines():
+                    lv, st = line.split(" ", 1)
+                    status[lv] = st
+            for name in os.listdir(sub) if os.path.isdir(sub) else []:
+                if name.endswith(".txt") and name != STATUS:
+                    os.replace(os.path.join(sub, name), os.path.join(folder, name))
+            shutil.rmtree(t, ignore_errors=True)
+        with open(os.path.join(folder, STATUS), "w", newline="") as f:
+            for level in levels:
+                f.write("%s %s\n" % (level, status.get(level, "not run")))
+        bad = [lv for lv in levels if not status.get(lv, "").startswith("ok")]
+        print("sweep: %d levels in %.0fs, %d ok%s" % (len(levels), time.time() - t0, len(levels) - len(bad),
+                                                     (", not ok: " + " ".join(bad)) if bad else ""))
+        return 1 if any(not status.get(lv, "").startswith(("ok", "skipped")) for lv in levels) else 0
+    return tasks, merge
+
+
+def run_tasks(a, tasks):
+    """Run the tasks a.jobs at a time, each child's output printed whole when it ends; 0 = all exit 0."""
+    boxes = [os.path.join(run.ROOT, "build", "run_par", "%s_%d" % (os.path.basename(os.path.abspath(a.outdir)), k))
+             for k in range(a.jobs)]
+    os.makedirs(os.path.dirname(boxes[0]), exist_ok=True)
+    free, running, rc = list(boxes), [], 0
+    todo = list(tasks)
+    while todo or running:
+        while todo and free:
+            label, argv = todo.pop(0)
+            box = free.pop(0)
+            log = open(box + ".log", "w+")
+            p = subprocess.Popen([sys.executable, os.path.abspath(__file__)] + argv, stdout=log,
+                                 stderr=subprocess.STDOUT, env=dict(os.environ, R2_RUN_BOX=box))
+            running.append((label, p, box, log, time.time()))
+        time.sleep(0.5)
+        for item in [r for r in running if r[1].poll() is not None]:
+            label, p, box, log, t0 = item
+            running.remove(item)
+            log.seek(0)
+            print("[%s: %.0fs, exit %d]" % (label, time.time() - t0, p.returncode))
+            sys.stdout.write(log.read())
+            sys.stdout.flush()
+            log.close()
+            os.remove(box + ".log")
+            rc |= 1 if p.returncode else 0
+            free.append(box)
     return rc
 
 
@@ -417,6 +519,8 @@ def main():
         p.add_argument("--window", action="store_true", help="run on the user's desktop (runs are headless by default)")
         p.add_argument("--sound", action="store_true",
                        help="keep sound on (off by default: it plays in real time, see sound_off)")
+        p.add_argument("--jobs", type=int, default=1, metavar="N",
+                       help="suite/sweep/all: N game instances at once, each in a sandbox of its own (default 1)")
         p.add_argument("--present", type=int, default=0, metavar="N",
                        help="present every Nth frame (default 0: never; the flip waits for the display's refresh, "
                             "so 1 holds the run to ~60 fps). The hashes do not depend on it")

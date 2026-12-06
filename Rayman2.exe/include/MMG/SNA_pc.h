@@ -51,8 +51,16 @@ typedef HANDLE SNA_PC_tdhFile;
 #define SNA_PC_C_ulSeekCurrent          FILE_CURRENT
 #define SNA_PC_C_ulSeekEnd              FILE_END
 
+#if defined(RAYMAN2_REGRESS)
+/* parallel regression runs (one instance per sandbox) read the same data files: reads are shared
+   while the harness runs (docs/DEVIATIONS.md 70) */
+int __cdecl REGRESS_fn_bActive(void);
+#define SNA_PC_M_hOpenFile(szPath, ulAccess, ulCreation, ulFlags) \
+    CreateFileA((szPath), (ulAccess), REGRESS_fn_bActive() ? FILE_SHARE_READ : 0, NULL, (ulCreation), (ulFlags), NULL)
+#else /* RAYMAN2_REGRESS */
 #define SNA_PC_M_hOpenFile(szPath, ulAccess, ulCreation, ulFlags) \
     CreateFileA((szPath), (ulAccess), 0, NULL, (ulCreation), (ulFlags), NULL)
+#endif /* RAYMAN2_REGRESS */
 #define SNA_PC_M_bReadFile(hFile, p_vBuffer, ulBytes, p_ulRead) \
     ReadFile((hFile), (p_vBuffer), (ulBytes), (p_ulRead), NULL)
 #define SNA_PC_M_ulSeekFile(hFile, lDistance, ulOrigin) \

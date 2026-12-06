@@ -43,6 +43,8 @@ if WINDOWS:
 else:
     BOX = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
                        "rayman2-pc-sdl", "run")
+if os.environ.get("R2_RUN_BOX"):        # a parallel regression worker's own sandbox (regress.py --jobs)
+    BOX = os.environ["R2_RUN_BOX"]
 DATA_RW = ("Options", "SaveGame")       # what the game writes: fresh copies per run
 
 if WINDOWS:
@@ -141,7 +143,10 @@ def build_dll_folder(exe, game):
         is_link = True
     else:
         is_link = False
-    if is_link != (not os.path.isdir(own)) and os.path.lexists(box):
+    # a parallel worker's sandbox keeps its folder: a sibling may hold the same DLL files (hardlinks)
+    # loaded, and the folder only ever differs from the junction by regress.py's sound setting
+    keep = bool(os.environ.get("R2_RUN_BOX")) and not is_link and not os.path.isdir(own)
+    if is_link != (not os.path.isdir(own)) and os.path.lexists(box) and not keep:
         if is_link:
             if os.path.islink(box):
                 os.remove(box)                  # Linux symlink: unlinked, as rmdir refuses it
