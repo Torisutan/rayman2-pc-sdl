@@ -53,13 +53,18 @@ extern ACP_tdxHandleOfObject g_a_hTextGeoObject[];
 extern void *g_AlphabetCharacterPointer;
 extern struct GEO_tdstGeometricObject_ *GLI_PC_g_p_stMenuBackgroundGeometricObject;
 extern void *GLI_PC_g_hMenuBackgroundObject;
+/* the PC's texture table (the texture archive file, GLI/misc_trivial.c) */
+extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[];
 
 #define C_lNbMatrixStack                50
 #define C_lNbFixObjects                 21
 #define C_lNbTextGeoObjects             10
+#define C_lNbTextureSlots               1024
 
 static unsigned char gs_bTestRead;
 static unsigned char gs_bTest;
+static unsigned char gs_bPoison;
+static unsigned long gs_ulPoisoned;
 static unsigned long gs_ulSwapped;
 static unsigned long gs_ulUnresolved;
 static unsigned long gs_ulAmbiguous;
@@ -73,7 +78,8 @@ static unsigned char fn_bTest(void)
     if (!gs_bTestRead)
     {
         szValue = getenv("R2_WIDE_NATIVE");
-        gs_bTest = (unsigned char)(szValue != NULL && szValue[0] == '1');
+        gs_bTest = (unsigned char)(szValue != NULL && (szValue[0] == '1' || szValue[0] == '2'));
+        gs_bPoison = (unsigned char)(szValue != NULL && szValue[0] == '2');
         gs_bTestRead = 1;
     }
     return gs_bTest;
@@ -185,14 +191,21 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
         fn_vSwap((void **)&g_a_hTextGeoObject[lIndex]);
     fn_vSwap((void **)&g_AlphabetCharacterPointer);
     fn_vSwap((void **)&GLI_PC_g_p_stMenuBackgroundGeometricObject);
+    for (lIndex = 0; lIndex < C_lNbTextureSlots; lIndex++)
+        fn_vSwap((void **)&GLI_gs_aDEFTableOfTextureAlreadyRead[lIndex]);
     if (GLI_PC_g_p_stMenuBackgroundGeometricObject != NULL)
         GLI_PC_g_hMenuBackgroundObject = GLI_PC_g_p_stMenuBackgroundGeometricObject->d_stListOfElements[0];
+
+    /* R2_WIDE_NATIVE=2: the level's relocated objects the natives replace overwritten, so that
+       a use left of one crashes or changes the regression states (not the fix's: the engine's
+       load of the next level reads the fix objects) */
+    gs_ulPoisoned = gs_bPoison ? SNA_fn_ulWidePoison(0xCC, 0) : 0;
 
     szReport = getenv("R2_WIDE_REPORT");
     if (szReport != NULL && (p_stFile = fopen(szReport, "a")) != NULL)
     {
-        fprintf(p_stFile, "swap %s swapped %lu unresolved %lu ambiguous %lu%s\n", _szLevel != NULL ? _szLevel : "?",
-                gs_ulSwapped, gs_ulUnresolved, gs_ulAmbiguous, gs_szUnresolved);
+        fprintf(p_stFile, "swap %s swapped %lu unresolved %lu ambiguous %lu poisoned %lu%s\n", _szLevel != NULL ? _szLevel : "?",
+                gs_ulSwapped, gs_ulUnresolved, gs_ulAmbiguous, gs_ulPoisoned, gs_szUnresolved);
         fclose(p_stFile);
     }
 }

@@ -421,13 +421,45 @@ void *SNA_fn_p_vWideAlloc(SNA_tdxWideAddress _xSource, unsigned long _ulSize)
 
     if (p_stBlock == NULL)
         return NULL;
-    /* the list link first, the object after it at the C runtime's alignment */
+    /* the list link, the source and the size first, the object after them at the C runtime's
+       alignment */
     p_pvAlloc = (void **)calloc(1, sizeof(double) * 2 + _ulSize);
     if (p_pvAlloc == NULL)
         return NULL;
     *p_pvAlloc = p_stBlock->p_vNatives;
+    ((unsigned long *)(p_pvAlloc + 1))[0] = _xSource;
+    ((unsigned long *)(p_pvAlloc + 1))[1] = _ulSize;
     p_stBlock->p_vNatives = p_pvAlloc;
     return (unsigned char *)p_pvAlloc + sizeof(double) * 2;
+}
+
+unsigned long SNA_fn_ulWidePoison(unsigned char _ucPattern, unsigned char _bFix)
+{
+    long lBlock;
+    tdstBlock *p_stBlock;
+    void **p_pvAlloc;
+    unsigned long ulSource;
+    unsigned long ulSize;
+    unsigned long ulBytes = 0;
+
+    for (lBlock = 0; lBlock < gs_lNbBlocks; lBlock++)
+    {
+        p_stBlock = &gs_a_stBlock[lBlock];
+        if (p_stBlock->p_ucEngine == NULL || (unsigned char)(p_stBlock->bFix != 0) != _bFix)
+            continue;
+        for (p_pvAlloc = (void **)p_stBlock->p_vNatives; p_pvAlloc != NULL; p_pvAlloc = (void **)*p_pvAlloc)
+        {
+            ulSource = ((unsigned long *)(p_pvAlloc + 1))[0];
+            ulSize = ((unsigned long *)(p_pvAlloc + 1))[1];
+            if (ulSource < p_stBlock->ulBase || ulSource - p_stBlock->ulBase >= p_stBlock->ulSize)
+                continue;
+            if (ulSize > p_stBlock->ulSize - (ulSource - p_stBlock->ulBase))
+                ulSize = p_stBlock->ulSize - (ulSource - p_stBlock->ulBase);
+            memset(p_stBlock->p_ucEngine + (ulSource - p_stBlock->ulBase), _ucPattern, ulSize);
+            ulBytes += ulSize;
+        }
+    }
+    return ulBytes;
 }
 
 void *SNA_fn_p_vWideEngine(SNA_tdxWideAddress _xAddress)

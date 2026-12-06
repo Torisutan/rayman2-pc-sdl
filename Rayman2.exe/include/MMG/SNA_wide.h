@@ -114,6 +114,10 @@ extern unsigned char      SNA_fn_bWideIsSlot(SNA_tdxWideAddress _xAddress);
    address, and the source address of an engine pointer (0 outside the blocks kept). */
 extern void              *SNA_fn_p_vWideEngine(SNA_tdxWideAddress _xAddress);
 extern SNA_tdxWideAddress SNA_fn_xWideSource(void *_p_vEngine);
+/* The x86 test of the native objects: the engine's copy of every source a native was built
+   from, in the fix's blocks or in the level's, overwritten with a pattern (each allocation's
+   size); returns the bytes written. */
+extern unsigned long      SNA_fn_ulWidePoison(unsigned char _ucPattern, unsigned char _bFix);
 
 /* The coverage check: the blocks kept, then the .gpt streams read since the last call. */
 extern long               SNA_fn_lWideCounts(SNA_tdstWideCount *_d_stCount, long _lMax);
