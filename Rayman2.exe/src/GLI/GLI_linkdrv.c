@@ -19,6 +19,9 @@
 
 #include "GLI/GLI_linkdrv.h"
 #include <string.h>
+#if defined(LINUX)
+#include <SDL3/SDL_filesystem.h> /* SDL_GetBasePath */
+#endif /* LINUX */
 
 #ifdef USE_GLI_DX6
 
