@@ -485,6 +485,11 @@ void GAM_fn_vWideLoadLevel(void)
         case eWideRootMainCharacter:
             fn_h_LoadSuperObject(gs_d_stRoot[ulRoot].xAddress);
             break;
+        case eWideRootAlphabet:
+            /* g_AlphabetCharacterPointer: the character whose objects table holds the letters
+               (GLI/Material.c) */
+            fn_p_stLoadCharacter(gs_d_stRoot[ulRoot].xAddress);
+            break;
         case eWideRootTextVisualMaterial:
             fn_h_LoadVisualMaterial(gs_d_stRoot[ulRoot].xAddress);
             break;
