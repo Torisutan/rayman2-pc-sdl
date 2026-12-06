@@ -68,9 +68,17 @@ void fn_v_CopyQuat(unsigned long *p_ulDst, const unsigned long *p_ulSrc)
 void fn_v_MatrixByVector(float *p_fDst, const float *p_fMat, const float *p_fVect)
 {
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the products and the sums on the x87 stack (53 bits): each
+     * component is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 65) */
+    p_fDst[0] = (float)((double)p_fVect[0] * p_fMat[0] + ((double)p_fMat[3] * p_fVect[1] + (double)p_fMat[6] * p_fVect[2]));
+    p_fDst[1] = (float)((double)p_fVect[0] * p_fMat[1] + ((double)p_fMat[4] * p_fVect[1] + (double)p_fMat[7] * p_fVect[2]));
+    p_fDst[2] = (float)((double)p_fMat[2] * p_fVect[0] + ((double)p_fMat[5] * p_fVect[1] + (double)p_fMat[8] * p_fVect[2]));
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     p_fDst[0] = p_fVect[0] * p_fMat[0] + (p_fMat[3] * p_fVect[1] + p_fMat[6] * p_fVect[2]);
     p_fDst[1] = p_fVect[0] * p_fMat[1] + (p_fMat[4] * p_fVect[1] + p_fMat[7] * p_fVect[2]);
     p_fDst[2] = p_fMat[2] * p_fVect[0] + (p_fMat[5] * p_fVect[1] + p_fMat[8] * p_fVect[2]);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x00418C40 */
@@ -228,9 +236,16 @@ void __cdecl fn_v_QuatToMatrix(tdxMatrix33 _a3a3_xMtx, tdxQuater4 _a4_xQuat)
 /* 0x004190A0 */
 void fn_v_InterpolVect(float *p_fDst, const float *p_fA, const float *p_fB, float fT)
 {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* x87 stack: one rounding per component, at its store (docs/DEVIATIONS.md 65) */
+    p_fDst[0] = (float)(((double)p_fB[0] - p_fA[0]) * fT + p_fA[0]);
+    p_fDst[1] = (float)(((double)p_fB[1] - p_fA[1]) * fT + p_fA[1]);
+    p_fDst[2] = (float)(((double)p_fB[2] - p_fA[2]) * fT + p_fA[2]);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     p_fDst[0] = (p_fB[0] - p_fA[0]) * fT + p_fA[0];
     p_fDst[1] = (p_fB[1] - p_fA[1]) * fT + p_fA[1];
     p_fDst[2] = (p_fB[2] - p_fA[2]) * fT + p_fA[2];
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 void	fn_v_InterpolQuatWithOmega(	float *_a4_xQuatD,
