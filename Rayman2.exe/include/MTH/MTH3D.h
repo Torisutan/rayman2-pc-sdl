@@ -164,11 +164,24 @@ extern MTH_tdxReal MTH3D_M_xNormVector(MTH3D_tdstVector *VectA);
 #define MTH3D_M_xInvNormVector( VectA )                                         \
                         MTH_M_xInvSqrt( MTH3D_M_xSqrVector( VectA ) )
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code's precision: the sum of squares stays on the x87 stack (53 bits) and is
+	 * rounded once, at the float argument of the table function (MTH/MTH_def.h;
+	 * docs/DEVIATIONS.md 52) */
+#define MTH3D_M_xQuickNormVector( VectA )                                            \
+		MTH_M_xSqrtLow( (MTH_tdxReal)( (double)(VectA)->xX * (VectA)->xX         \
+		              + (double)(VectA)->xY * (VectA)->xY + (double)(VectA)->xZ * (VectA)->xZ ) )
+
+#define MTH3D_M_xQuickInvNormVector( VectA )                                         \
+		MTH_M_xInvSqrtLow( (MTH_tdxReal)( (double)(VectA)->xX * (VectA)->xX      \
+		                 + (double)(VectA)->xY * (VectA)->xY + (double)(VectA)->xZ * (VectA)->xZ ) )
+#else
 #define MTH3D_M_xQuickNormVector( VectA )                                            \
                         MTH_M_xSqrtLow( MTH3D_M_xSqrVector( VectA ) )
 
 #define MTH3D_M_xQuickInvNormVector( VectA )                                         \
                         MTH_M_xInvSqrtLow( MTH3D_M_xSqrVector( VectA ) )
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #define MTH3D_M_xVectorGapSqr(VectA, VectB)                                     \
                         (MTH_M_xSqrAddSqrAddSqr(                                \
