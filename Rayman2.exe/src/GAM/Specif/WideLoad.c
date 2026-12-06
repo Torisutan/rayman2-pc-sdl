@@ -70,6 +70,7 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ul3dDataMatrix            0x18
 #define C_ulGeoObjectElements       0x14    /* GEO_tdstGeometricObject: d_stListOfElements */
 #define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList.hLastElementDyn */
+#define C_ulEngineAlwaysActiveFirst 0x1EC   /* GAM_tdstEngineStructure: hAlwaysActiveCharactersList.hFirstElementDyn */
 #define C_ulInputNbEntryElement     0x700   /* IPT_tdstInput: ulNumberOfEntryElement */
 
 /* What the level's .gpt patches into a fix object that has a super-object in the level
@@ -139,7 +140,7 @@ static const tdfn_vWideCheck gs_a_fn_vCheck[eWideKindNbKinds] =
     GLI_fn_vWideCheckVisualMaterial, GLI_fn_vWideCheckAnimatedTextureNode, GLI_fn_vWideCheckTexture,
     IPT_fn_vWideCheckEntryElement, FON_fn_vWideCheckLanguage,
     GAM_fn_vWideCheckObjectTypeElement, GAM_fn_vWideCheckAlwaysModel,
-    GAM_fn_vWideCheckAlwaysMind, IPT_fn_vWideCheckKeyAndPadDefine, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    GAM_fn_vWideCheckAlwaysMind, IPT_fn_vWideCheckKeyAndPadDefine, GAM_fn_vWideCheckAlwaysActiveCharacter, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 static const char *gs_a_szKind[eWideKindNbKinds] =
 {
@@ -152,7 +153,7 @@ static const char *gs_a_szKind[eWideKindNbKinds] =
     "parsing", "cineinfo", "icineinfo", "micro", "way", "collset", "zdxlist", "geozdx", "csalist",
     "zse", "zonesetlist", "zdxindex", "sound", "mslight", "sectinfo", "sector", "charnode", "slight",
     "dnmnode", "graphicint", "collint", "actint", "soundint", "soundevt", "light", "waypoint", "graph", "gnode", "arclist", "arc", "string",
-    "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind", "keypad",
+    "vmat", "atexnode", "texture", "entry", "language", "otype", "alwmodel", "alwmind", "keypad", "alwact",
     "reals", "indices",
     "facelist", "pointers", "isprites", "ispheres", "icones", "iaboxes", "keywords"
 };
@@ -513,6 +514,9 @@ void GAM_fn_vWideLoadLevel(void)
             /* the family list, from its last element (GAM/Initeng.c) */
             if (gs_d_stRoot[ulRoot].ulIndex == C_ulEngineFamilyListLast / 4)
                 GAM_fn_vWideLoadFamilyList(gs_d_stRoot[ulRoot].xAddress);
+            /* the always-active characters, from the first element (GAM/AlwAct.c) */
+            else if (gs_d_stRoot[ulRoot].ulIndex == C_ulEngineAlwaysActiveFirst / 4)
+                GAM_fn_vWideLoadAlwaysActiveCharacters(gs_d_stRoot[ulRoot].xAddress);
             break;
         default:
             break;

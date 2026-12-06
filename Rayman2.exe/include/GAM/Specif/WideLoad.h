@@ -185,6 +185,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindAlwaysModel,       /* tdstAlwaysModelList: one element of the always models' list */
     eWideKindAlwaysMind,        /* a generated always's mind: a buffer until a creation fills it */
     eWideKindKeyAndPadDefine,   /* IPT_tdstKeyAndPadDefine: the key and pad name table, to its end record */
+    eWideKindAlwaysActiveCharacter, /* tdstAlwaysActiveCharacter: one element of the engine structure's always-active list */
     /* arrays, checked by their owner */
     eWideKindReals,             /* MTH_tdxReal: thresholds, points, normals, UVs, sizes (copied) */
     eWideKindIndices,           /* ACP_tdxIndex: element types, faces, edges, index lists, draw modes, element bases (copied) */
@@ -344,6 +345,8 @@ extern struct IPT_tdstKeyAndPadDefine_ *IPT_fn_hWideLoadKeyAndPadDefine(SNA_tdxW
 #define GAM_C_ulWideAlwaysGenerator         6
 #define GAM_C_ulWideAlwaysNbDwords          7
 extern void GAM_fn_vWideLoadAlways(const unsigned long *_a_ulAlways, SNA_tdxWideAddress _xLastModel);
+/* the engine structure's always-active characters, from the first element (GAM/Specif/WideAlw.c) */
+extern void GAM_fn_vWideLoadAlwaysActiveCharacters(SNA_tdxWideAddress _xFirstNode);
 /* arrays of objects the image holds in place: every element remembered, then filled */
 extern struct tdstEngineObject_ *GAM_fn_d_stWideLoadCharacterArray(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
 extern struct HIE_tdstSuperObject_ *HIE_fn_p_stWideLoadSuperObjectTab(SNA_tdxWideAddress _xArray, unsigned long _ulNb);
@@ -517,6 +520,7 @@ extern void GAM_fn_vWideCheckObjectTypeElement(void *_p_vNative, void *_p_vEngin
 extern void GAM_fn_vWideCheckAlwaysModel(void *_p_vNative, void *_p_vEngine);
 extern void GAM_fn_vWideCheckAlwaysMind(void *_p_vNative, void *_p_vEngine);
 extern void IPT_fn_vWideCheckKeyAndPadDefine(void *_p_vNative, void *_p_vEngine);
+extern void GAM_fn_vWideCheckAlwaysActiveCharacter(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckWayPoint(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraph(void *_p_vNative, void *_p_vEngine);
 extern void WP_fn_vWideCheckGraphNode(void *_p_vNative, void *_p_vEngine);

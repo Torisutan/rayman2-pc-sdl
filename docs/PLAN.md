@@ -2656,6 +2656,14 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   list (AlwAct.c) until the level's desinit resets it: to load next); a_hViewportArray (+0x1D0,
   0x28 bytes): discarded, CAM_fn_vInitCameras replaces it and nothing reads it before (gdb read
   watchpoints, Menu); one string +0x10 (14/0); the alphabet root.
+  **Step 27 (06.12.2026): the always-active characters.** The wide loaders followed upstream's
+  names first (super-object links as the LST2 Dyn fields, 3D data padding implicit, struct tags).
+  The engine structure's hAlwaysActiveCharactersList (+0x1EC first) is loaded from its first
+  element through the next ones (`GAM_fn_vWideLoadAlwaysActiveCharacters`, kind `alwact`), each
+  node's father the engine's anchor; the check compares super-object, next and previous (the
+  engine's father is the retail exe's 0x5FFA0C, no slot). Sweep (Menu + 70, 70 ok): 685 nodes,
+  2,055 fields, 0 differences, 0 deferred; level 1,433,113 of 1,505,879 (was 1,431,814), fix
+  25,993 of 29,495.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the

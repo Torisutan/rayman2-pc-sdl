@@ -30,6 +30,8 @@
 #include "AI/AI_types.h"
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
+#define D_AlwAct_StructureDefine
+#include "GAM/AlwAct.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstAlwaysModelList, retail layout (0x14 bytes) */
@@ -38,6 +40,11 @@
 #define C_ulAlwaysModelAlwaysObject     0x10
 
 #define C_lMaxAlwaysModels              0x10000
+
+/* tdstAlwaysActiveCharacter, retail layout (0x10 bytes) */
+#define C_ulAlwaysActiveSuperObject     0x00
+#define C_ulAlwaysActiveNextBrother     0x04
+#define C_lMaxAlwaysActive              0x10000
 
 /* tdstEngineObject and AI_tdstBrain, retail layout: the generated always's mind */
 #define C_ulSizeofCharacter             0x38
@@ -196,6 +203,50 @@ void GAM_fn_vWideLoadAlways(const unsigned long *_a_ulAlways, SNA_tdxWideAddress
         d_hGenerator[ulIndex] = fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(xGenerators + 4 * ulIndex));
 }
 
+static tdxHandleToAlwaysActiveCharacterNode fn_h_LoadAlwaysActiveCharacterNode(SNA_tdxWideAddress _xNode)
+{
+    tdstAlwaysActiveCharacter *p_stNode;
+
+    p_stNode = (tdstAlwaysActiveCharacter *)SNA_fn_p_vWideFind(_xNode, eWideKindAlwaysActiveCharacter);
+    if (p_stNode != NULL)
+        return p_stNode;
+    p_stNode = (tdstAlwaysActiveCharacter *)SNA_fn_p_vWideAlloc(_xNode, sizeof(tdstAlwaysActiveCharacter));
+    if (p_stNode == NULL)
+        return NULL;
+    SNA_fn_bWideRemember(_xNode, eWideKindAlwaysActiveCharacter, p_stNode);
+    /* next, previous and father: set by the list */
+    fn_vSetCharacterInAlwaysActiveCharacterNode(p_stNode,
+        fn_h_LoadSuperObject(SNA_fn_xWideReadPointer(_xNode + C_ulAlwaysActiveSuperObject)));
+    return p_stNode;
+}
+
+/* The engine structure's always-active characters (GAM/AlwAct.c reads the list until the
+   level's desinit resets it): from its first element through the next ones, added in their
+   order. Built in a list of its own: on x86 the engine's anchor is the engine's read; each
+   node's father is the engine's anchor (the image's is the retail exe's address, no slot). */
+void GAM_fn_vWideLoadAlwaysActiveCharacters(SNA_tdxWideAddress _xFirstNode)
+{
+    LST2_M_DynamicAnchorDeclaration(tdxHandleToAlwaysActiveCharacterNode) stList;
+    tdxHandleToAlwaysActiveCharacterNode hNode;
+    SNA_tdxWideAddress xNode;
+    long lNbNodes;
+
+    memset(&stList, 0, sizeof(stList));
+    xNode = _xFirstNode;
+    for (lNbNodes = 0; xNode != 0 && lNbNodes < C_lMaxAlwaysActive; lNbNodes++)
+    {
+        hNode = fn_h_LoadAlwaysActiveCharacterNode(xNode);
+        if (hNode != NULL)
+        {
+            LST2_M_DynamicInitElement(hNode);
+            LST2_M_DynamicAddTail(&stList, hNode);
+        }
+        xNode = SNA_fn_xWideReadPointer(xNode + C_ulAlwaysActiveNextBrother);
+    }
+    for (hNode = LST2_M_DynamicGetFirstElement(&stList); hNode != NULL; hNode = LST2_M_DynamicGetNextElement(hNode))
+        hNode->hFatherDyn = &GAM_g_stEngineStructure.hAlwaysActiveCharactersList;
+}
+
 /*----------------------------------------------------------------------------------------*/
 /* the x86 check                                                                           */
 /*----------------------------------------------------------------------------------------*/
@@ -221,6 +272,17 @@ void GAM_fn_vWideCheckAlwaysMind(void *_p_vNative, void *_p_vEngine)
     GAM_fn_vWideCheckField((unsigned char)(ulAllocated >= gs_ulAlwaysMindSize && ulAllocated < gs_ulAlwaysMindSize + 4),
                            "size");
     GAM_fn_vWideCheckField((unsigned char)(memcmp(_p_vNative, _p_vEngine, gs_ulAlwaysMindSize) == 0), "buffer");
+}
+
+/* the father is not compared: the engine's is the retail exe's address (no slot) */
+void GAM_fn_vWideCheckAlwaysActiveCharacter(void *_p_vNative, void *_p_vEngine)
+{
+    tdstAlwaysActiveCharacter *p_stN = (tdstAlwaysActiveCharacter *)_p_vNative;
+    tdstAlwaysActiveCharacter *p_stE = (tdstAlwaysActiveCharacter *)_p_vEngine;
+
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hAlwActSuperObject, eWideKindSuperObject);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hNextBrotherDyn, eWideKindAlwaysActiveCharacter);
+    GAM_M_vWideCheckPointer(p_stN, p_stE, hPrevBrotherDyn, eWideKindAlwaysActiveCharacter);
 }
 
 #endif /* RAYMAN2_WIDE_LEVELS */
