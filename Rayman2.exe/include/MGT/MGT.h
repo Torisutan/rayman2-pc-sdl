@@ -5,5 +5,6 @@
 #include "MGT/MGTProto.h"
 
 void __cdecl MGT_fn_vReleaseAllEmptyModifiedObjects(void);
-void __cdecl MGT_fn_vClearTargetModificationsInfluencedBits(int p_target, ACP_tdxBool);
-void __cdecl MGT_fn_vSetTargetModificationsUsed(int p_target, ACP_tdxBool bUsed);
+struct tdstMSMagnet_;
+void __cdecl MGT_fn_vClearTargetModificationsInfluencedBits(struct tdstMSMagnet_ *p_target, ACP_tdxBool);
+void __cdecl MGT_fn_vSetTargetModificationsUsed(struct tdstMSMagnet_ *p_target, ACP_tdxBool bUsed);

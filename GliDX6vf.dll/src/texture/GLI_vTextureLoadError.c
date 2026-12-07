@@ -2,8 +2,7 @@
 
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
-
-#define GLI_TEXTURE_ERROR_NAME_OFFSET 0x46
+#include "GLI/GLI_types.h"
 
 #if defined(WIN32)
 typedef ULONG (STDMETHODCALLTYPE *GLI_RawReleaseFunction)(void *self);
@@ -15,7 +14,7 @@ void __cdecl GLI_vTextureLoadError(void *textureRecord, unsigned int hr, char co
     char message[128];
 
     sprintf(message, "texture.c :%s : %X -> ", errorString, hr);
-    GLI_g_ErmPrintMessage(message, (unsigned char *)textureRecord + GLI_TEXTURE_ERROR_NAME_OFFSET);
+    GLI_g_ErmPrintMessage(message, ((GLI_tdstTexture *)textureRecord)->szFileName);
 
 #if defined(WIN32)
     if (GLI_g_pTexTempTexture != NULL) {

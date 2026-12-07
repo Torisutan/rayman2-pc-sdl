@@ -538,7 +538,7 @@ void fn_vDCLoadLevel(void)
     gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 15);
     SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 16);
     GAM_g_ul4a6ac8 = (unsigned long)(size_t)SECT_hFatherSector;
-    GAM_PC_g_ulMapLinkPosListHead = (unsigned int)fn_ulDCHeaderValue(GAM_C_lDCLevel, 17);
+    GAM_PC_g_p_stMapLinkPosList = (GAM_PC_tdstMapLinkPos *)(size_t)fn_ulDCHeaderValue(GAM_C_lDCLevel, 17);
     memcpy(&g_stAlways, fn_p_vDCHeader(GAM_C_lDCLevel, 18), 0x1C);
     GAM_PC_g_p_ul4b72f0 = (unsigned int *)fn_p_vDCHeader(GAM_C_lDCFix, 29);
     if (GAM_PC_g_p_ul4b72f0 != NULL)

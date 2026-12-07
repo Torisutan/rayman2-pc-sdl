@@ -21,7 +21,7 @@
     ERM_fn_vUpdateLastError((uwStart), (ucModule), (ulChannel), (uwErr), -1, 0xff, 0xff, NULL)
 
 #define GEO_M_CPAMalloc(Var, cast, ulSize, error) \
-    do { \
+    { \
         if ((ulSize) != 0) { \
             if (GEO_g_bDynamicAllocation != GEO_C_UseDynamic) { \
                 Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, GEO_g_ucMmgMode, 0); \
@@ -44,7 +44,7 @@
             } \
             memset((void *)(Var), 0, (ulSize)); \
         } \
-    } while (0)
+    }
 
 #include "cpa_expt.h"
 

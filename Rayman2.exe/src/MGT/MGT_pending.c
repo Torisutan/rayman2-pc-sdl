@@ -108,17 +108,17 @@ MGT_tdstMagnetModification *__cdecl MGT_PC_fn_p_stFindOrAllocMagnetModification(
 MGT_tdstMagnetModification *__cdecl MGT_PC_fn_p_stAllocMagnetModification(short sActivatedMagnet, short sModuleIdx)
 {
     MGT_tdstModifiedObject *p_stObj = g_aModifiedObjects[sModuleIdx];
-    int                     iMagnet = (int)M_GetMSHandle(g_aActiveMagnets[sActivatedMagnet], MSMagnet);
+    MS_tdxHandleToMSMagnet  hMagnet = M_GetMSHandle(g_aActiveMagnets[sActivatedMagnet], MSMagnet);
     MGT_tdstMagnetModification *p_stMod;
     uint32_t               *p_ulDur;
 
-    p_stMod = (MGT_tdstMagnetModification *)GLI_PC_fn_p_vAlloc(0x18);
+    p_stMod = (MGT_tdstMagnetModification *)GLI_PC_fn_p_vAlloc(sizeof(MGT_tdstMagnetModification));
     p_stMod->xIndexOfActivatedMagnet = sActivatedMagnet;
     p_stMod->xIndexOfModifiedObject  = sModuleIdx;
     p_stMod->h_SuperObject = 0;
     p_stMod->xNbPoints = p_stObj->p_stMorphedObject->xNbPoints;
     MGT_PC_fn_vLinkMagnetModification(p_stMod);
-    fn_vMSMagnetAddMagnetModification((void *)iMagnet, p_stMod);
+    fn_vMSMagnetAddMagnetModification(hMagnet, p_stMod);
     p_stMod->d_cFieldBitsInfluencedPoints =
         (char *)GLI_PC_fn_p_vAlloc(MGT_M_uiBitmapByteCount(p_stMod->xNbPoints));
     MGT_fn_vClearSubBitmapB(p_stMod);
@@ -159,9 +159,9 @@ void __cdecl MGT_PC_fn_vDestroyMagnetModification(MGT_tdstMagnetModification *p_
         MGT_PC_fn_vUnlinkMagnetModification(p_stMod);
     if (p_stMod->xIndexOfActivatedMagnet != -1 &&
         g_aActiveMagnets[p_stMod->xIndexOfActivatedMagnet] != 0) {
-        int iMagnet = (int)M_GetMSHandle(g_aActiveMagnets[p_stMod->xIndexOfActivatedMagnet], MSMagnet);
-        if (iMagnet != 0)
-            fn_vMSMagnetDeleteMagnetModification((void *)iMagnet, p_stMod);
+        MS_tdxHandleToMSMagnet hMagnet = M_GetMSHandle(g_aActiveMagnets[p_stMod->xIndexOfActivatedMagnet], MSMagnet);
+        if (hMagnet != NULL)
+            fn_vMSMagnetDeleteMagnetModification(hMagnet, p_stMod);
     }
     GLI_PC_fn_vFree((void **)&p_stMod);
 }

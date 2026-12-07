@@ -15,21 +15,9 @@
 #include "GAM/ToolCam.h"
 
 #define CAM_p_pGameMallocInHLM(sz)   fnp_vGameMallocInHLM((unsigned int)(sz))
-#define GLI_p_xCreateCamera(h, t)    GLI_xCreateCamera((h), (long)(t))
-#define GLI_p_xSetCameraAspectAndRatio GLI_xSetCameraAspectAndRatio
 
 void CAM_fn_vLoadCameraConstants(void);
 #define CAM_p_vLoadCameraConstants   CAM_fn_vLoadCameraConstants
-
-#define GLI_p_xSetCameraMatrix(c, m)    GLI_xSetCameraMatrix((c), (m))
-#define GLI_p_xGetCameraAspectAndRatio  GLI_xGetCameraAspectAndRatio
-#define GLI_p_xSetViewportCamera(d, v, c)  GLI_xSetViewportCamera((unsigned long)(d), (unsigned short)(v), (long)(c))
-
-#define GLI_p_xAdjustCameraToViewport(d, v, c) \
-    GLI_xAdjustCameraToViewport((unsigned long)(d), (unsigned short)(v), (struct GLI_tdstCamera_ *)(c))
-
-#define CAM_g_uwDeviceWord    (GAM_g_stEngineStructure.hGLDDevice)    /* 0x500454 */
-#define CAM_g_uwDisplayState  (GAM_g_stEngineStructure.hGLDViewport)  /* 0x500456 */
 
 #define CAM_g_hDrawSemaphore     (GAM_g_stEngineStructure.hDrawSem)   /* 0x5004CC */
 
@@ -113,8 +101,8 @@ void __cdecl CAM_fn_vInitCameras(void)
 	for (i = 1; i <= CAM_Nb_Viewport; i++)
 	{
 		hViewport = CAM_fn_p_stGetViewPortManagement(i);
-		GLI_p_xCreateCamera(&hViewport->p_stCamera,GLI_C_lPersCamWithoutDistorsion);
-		GLI_p_xSetCameraAspectAndRatio(hViewport->p_stCamera, MTH_M_xConstFloatToReal(1.5f), MTH_M_xConstFloatToReal(0.75f));
+		GLI_xCreateCamera(&hViewport->p_stCamera,GLI_C_lPersCamWithoutDistorsion);
+		GLI_xSetCameraAspectAndRatio(hViewport->p_stCamera, MTH_M_xConstFloatToReal(1.5f), MTH_M_xConstFloatToReal(0.75f));
 	}
 
     CAM_p_vLoadCameraConstants();
@@ -156,8 +144,8 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
     GAM_PC_M_ulWaitDrawSemaphore(CAM_g_hDrawSemaphore);
 
     p_Camera = hViewport->p_stCamera;
-    GLI_p_xSetCameraMatrix( p_Camera, &stMatrix );
-    GLI_p_xGetCameraAspectAndRatio( p_Camera, &xAngle, &xRatio );
+    GLI_xSetCameraMatrix(p_Camera, &stMatrix);
+    GLI_xGetCameraAspectAndRatio(p_Camera, &xAngle, &xRatio);
     xFocal = M_GetMSHandle(hCamera, Cineinfo)->hWork->xFocal;
 
     if (MTH_M_bIsNull(xFocal))
@@ -165,12 +153,12 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
 
     if (!MTH_M_bEqual(xFocal, xAngle))
     {
-        GLI_p_xSetCameraAspectAndRatio( p_Camera, xFocal, xRatio );
-        GLI_p_xSetViewportCamera(CAM_g_uwDeviceWord, CAM_g_uwDisplayState, p_Camera);
-        GLI_p_xAdjustCameraToViewport(CAM_g_uwDeviceWord, CAM_g_uwDisplayState, p_Camera);
+		GLI_xSetCameraAspectAndRatio(p_Camera, xFocal, xRatio);
+		GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_Camera);
+		GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_Camera);
     }
     else
-        GLI_p_xSetViewportCamera(CAM_g_uwDeviceWord, CAM_g_uwDisplayState, p_Camera);
+		GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_Camera);
 
     GAM_PC_M_bReleaseDrawSemaphore(CAM_g_hDrawSemaphore);
 }

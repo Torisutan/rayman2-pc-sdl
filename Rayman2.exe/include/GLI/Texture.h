@@ -99,27 +99,28 @@ void __cdecl FIL_LoadGFLikeImageToRecord(void     *hConcatFile,
                                          FIL_tdstGF *pGF);
 
 /* 0x0045f030 */
-void __cdecl GLI_BlendPixelIntoUiSurface(int p_stUiObject,
+struct GLI_PC_stProgressUi;
+void __cdecl GLI_BlendPixelIntoUiSurface(struct GLI_PC_stProgressUi *p_stUi,
                                          int x,
                                          int y,
                                          float *p_xBlendDesc);
 
 /* 0x0045f530 */
-void __cdecl GLI_FillProgressBarSpan(int ui_object,
+void __cdecl GLI_FillProgressBarSpan(struct GLI_PC_stProgressUi *p_stUi,
                                      unsigned int old_progress,
                                      unsigned int new_progress);
 
 /* 0x0045f420 */
-void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object);
+void __cdecl GLI_DrawProgressBarFrameAndFill(struct GLI_PC_stProgressUi *p_stUi);
 
 /* 0x0045f7e0 */
 unsigned int __cdecl GLI_AddToProgressBar(int lIncrement);
 
 /* 0x0045eed0 */
-void __cdecl GLI_RefreshUiSurfaceIfVisible(char *ui_object);
+void __cdecl GLI_RefreshUiSurfaceIfVisible(struct GLI_PC_stProgressUi *p_stUi);
 
 /* 0x0045efb0 */
-void __cdecl GLI_RefreshUiSurfaceUnsynchronized(char *ui_object);
+void __cdecl GLI_RefreshUiSurfaceUnsynchronized(struct GLI_PC_stProgressUi *p_stUi);
 
 /* 0x00426550 */
 void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,

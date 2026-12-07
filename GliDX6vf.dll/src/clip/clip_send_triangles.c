@@ -2,13 +2,15 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
 #include "GliDX6vf/GLI_DiagLog.h"
+#include "GEO/GEO_types.h"
+#include "GLI/GLI_types.h"
 
 __declspec(dllexport) void __cdecl
 GLI_DRV_xSendElementTIToClip_TRIANGLES(void *element, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
 {
     GLI_tdstInternalGlobalValuesFor3dEngine *ctx;
     unsigned int ctx18;
-    unsigned char *tex;
+    GLI_tdstTexture *tex;
     DWORD bitmask;
 
     GLI_M_DiagCountSend();
@@ -187,11 +189,11 @@ GLI_DRV_xSendElementTIToClip_TRIANGLES(void *element, GLI_tdstInternalGlobalValu
         }
     }
 
-    tex = (unsigned char *)p_stGlobaleMT->p_stCurrentTexture;
+    tex = p_stGlobaleMT->p_stCurrentTexture;
     if (tex != NULL) {
-        if (*(int *)(tex + 0x28) != 0) {
-            GLI_g_UVScrollU = *(float *)(tex + 0x20);
-            GLI_g_UVScrollV = *(float *)((unsigned char *)p_stGlobaleMT->p_stCurrentTexture + 0x24);
+        if (tex->lIncrementIsEnable != 0) {
+            GLI_g_UVScrollU = tex->xAddU;
+            GLI_g_UVScrollV = p_stGlobaleMT->p_stCurrentTexture->xAddV;
             if (GLI_g_UVScrollU == 0.0f && GLI_g_UVScrollV == 0.0f) {
                 GLI_g_PipelineLabels[GLI_g_PipelineCount++] = GLI_PL_CopyUV;
                 bitmask |= 0x2000000u;
@@ -207,12 +209,12 @@ GLI_DRV_xSendElementTIToClip_TRIANGLES(void *element, GLI_tdstInternalGlobalValu
             GLI_g_PipelineBitmask = bitmask;
         }
 
-        tex = (unsigned char *)p_stGlobaleMT->p_stCurrentTexture;
-        if (*(unsigned char *)(tex + 0x45) & 4u) {
+        tex = p_stGlobaleMT->p_stCurrentTexture;
+        if (tex->ucCyclingMode & 4u) {
             GLI_g_PipelineLabels[GLI_g_PipelineCount++] = GLI_PL_ScaleU;
         }
-        tex = (unsigned char *)p_stGlobaleMT->p_stCurrentTexture;
-        if (*(unsigned char *)(tex + 0x45) & 8u) {
+        tex = p_stGlobaleMT->p_stCurrentTexture;
+        if (tex->ucCyclingMode & 8u) {
             GLI_g_PipelineLabels[GLI_g_PipelineCount++] = GLI_PL_ScaleV;
         }
     }
@@ -221,11 +223,11 @@ GLI_DRV_xSendElementTIToClip_TRIANGLES(void *element, GLI_tdstInternalGlobalValu
     GLI_g_PipelineLabels[GLI_g_PipelineCount++] = GLI_PipelineTerminal;
     GLI_ResetStagingCursor();
 
-    GLI_g_pIndexArray    = *(short **)((unsigned char *)element + 8);
-    GLI_g_pAltIndexArray = *(short **)((unsigned char *)element + 0x0c);
+    GLI_g_pIndexArray    = (short *)((GEO_tdstElementIndexedTriangles *)element)->d_stListOfFacesTripled;
+    GLI_g_pAltIndexArray = (short *)((GEO_tdstElementIndexedTriangles *)element)->d_stListOfFacesTripledIndexUV;
 
     {
-        short tri_count = *(short *)((unsigned char *)element + 4);
+        short tri_count = ((GEO_tdstElementIndexedTriangles *)element)->xNbFaces;
         if (tri_count != 0) {
             int n = (int)tri_count;
             do {

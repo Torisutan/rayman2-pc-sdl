@@ -7,7 +7,7 @@ struct GLI_tdstInternalGlobalValuesFor3dEngine_;
 struct GLI_tdstAligned2DVector_;
 struct GLI_tdstAligned3DVector_;
 struct GLI_tdst2DUVValues_;
-struct GLD_tdstViewportAttributes;
+struct GLD_tdstViewportAttributes_;
 struct GEO_tdstColor;
 struct POS_tdstCompletePosition_;
 
@@ -75,7 +75,7 @@ extern void (*GLI_DRV_g_vSendSingleTrianglesToClip)(
 
 /* 0x00504834 */
 extern void (*GLI_DRV_g_vSendSingleLineToClip)(
-    struct GLD_tdstViewportAttributes *p_stVpt,
+    struct GLD_tdstViewportAttributes_ *p_stVpt,
     struct GLI_tdstAligned3DVector_    *p_stVertex1,
     struct GLI_tdstAligned2DVector_    *p_st2DVertex1,
     struct GLI_tdstAligned3DVector_    *p_stVertex2,
@@ -91,7 +91,7 @@ extern int (*GLI_DRV_g_bEndScene)(void);
 
 /* 0x00504870 */
 extern void (*GLI_DRV_g_xSendListToViewport)(
-    struct GLD_tdstViewportAttributes *p_stVpt);
+    struct GLD_tdstViewportAttributes_ *p_stVpt);
 #define GLI_DRV_xSendListToViewport_ (&GLI_DRV_g_xSendListToViewport)
 
 /* 0x00504878 */
@@ -255,7 +255,6 @@ extern void          *GLI_PC_g_hCdFallbackFile;            /* 0x004B9ABC */
 #define GLI_AA_uwOverlayWidth     OFFSET GLI_PC_g_uwOverlayDevice
 #define GLI_AA_uwOverlayHeight    OFFSET GLI_PC_g_uwOverlayViewport
 #define GLI_AA_hOverlaySemaphore  OFFSET GLI_PC_g_hOverlaySemaphore
-#define GLI_AA_ProgressUiObject   OFFSET GLI_PC_g_stProgressUi
 
 #define GLI_AA_cSinusEffectState  OFFSET g_cSinusEffectState
 

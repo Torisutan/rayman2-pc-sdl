@@ -136,8 +136,6 @@ static HIE_tdstSuperObject *AI_p_stResolveUltraPerso(
 
 #include "GLI/watrplan.h"
 
-#define AI_g_ulEngineDisplayMode  (*(unsigned long *)(GAM_ENGINE_BASE + 0x60))
-
 #define AI_M_p_stMindRaw(obj)  AI_M_stGetMindOfSuperObj(obj)
 
 #define AI_C_ACTION_CHANGE_COMPORT            8
@@ -162,9 +160,6 @@ AI_tdstNodeInterpret *AI_g_a_p_stLoopTree[50];
 
 #define AI_C_EM_ModeStoppingProgram  2
 
-#define AI_g_lSoundObjectTypeMenu   GAM_g_lSoundObjectTypeMenu
-#define AI_SND_C_OBJET_FANTOME      (-1)
-
 /* 0x00472450 */
 static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
 {
@@ -182,8 +177,6 @@ static const unsigned long AI_xDegToRad_bits = 0x3C8EFA35u;
 static const unsigned long AI_x0_001_bits    = 0x3A83126Fu;
 #define AI_xDegToRad            (*(const float *)&AI_xDegToRad_bits)
 #define AI_x0_001               (*(const float *)&AI_x0_001_bits)
-
-#define AI_g_ulUsefulDeltaTime  (*(unsigned long *)(GAM_ENGINE_BASE + 0xB4))
 
 #define AI_M_pfn_fn_vKillEngineObject(o)  fn_vKillEngineObjectOrAlwaysByPointer((struct tdstEngineObject_ *)(o))
 
@@ -236,10 +229,6 @@ static long AI_PAD_lCheat2Enable_storage;   /* 0x4A7088 */
 
 #include "SND/sound3D.h"
 
-#define AI_M_pfn_SND_fn_vChangeVolumeSound SND_fn_vChangeVolumeSound
-
-#define AI_M_pfn_SND_fn_vKillAllObjectTypeSound SND_fn_vKillAllObjectTypeSound
-
 #include "GAM/Basic.h"
 
 #define AI_M_pfn_HIE_SO_vSetSuperimposedFlag   HIE_fn_SO_vSetSuperimposedFlag
@@ -249,7 +238,6 @@ static long AI_PAD_lCheat2Enable_storage;   /* 0x4A7088 */
 #define AI_M_pfn_HIE_SO_SwitchSuperImposedTab  HIE_fn_SO_SwitchSuperImposedTab
 
 #define AI_SPO_g_p_stMainActor                 GAM_PC_g_hMainCharacterSO
-#define AI_SPO_pFixViewportAttr                AI_TA_p_stFixViewportAttr  /* 0x5004D4 */
 static const unsigned long AI_SPO_x0_001_bits = 0x3A83126Fu;
 static const unsigned long AI_SPO_x0_01_bits  = 0x3C23D70Au;
 #define AI_SPO_x0_001  (*(const float *)&AI_SPO_x0_001_bits)
@@ -259,8 +247,6 @@ static const unsigned long AI_SPO_x0_001565_bits = 0x3ACCCCCDu;
 #define AI_SPO_x0_001565                       (*(const float *)&AI_SPO_x0_001565_bits)
 #include "GAM/Actions/SectInfo.h"
 #include "GLD/GLD_Pub.h"
-
-#define AI_SPO_dwScreenWidth                   AI_TA_dwScreenWidth
 
 #include "GEO/Element.h"
 #define AI_M_pfn_fn_hGetGeometricZdxOfTypeAtIndex fn_hGetGeometricZdxOfTypeAtIndex
@@ -332,8 +318,6 @@ extern float MEC_g_xWalkCoeff;   /* 0x004B72C8 */
 
 #define AI_M_pfn_fn_v3dDataSetBrainComputationFrequency fn_v3dDataSetBrainComputationFrequency
 #define AI_M_pfn_fn_v3dDataSetLightComputationFrequency fn_v3dDataSetLightComputationFrequency
-
-#define AI_M_pfn_SND_fn_vSetStereoSound  SND_fn_vSetStereoSound
 
 #define AI_M_pfn_MSSoundSetSaturationDistance  fn_vMSSoundSetSaturationDistance
 #define AI_M_pfn_MSSoundSetBackGroundDistance  fn_vMSSoundSetBackGroundDistance
@@ -417,8 +401,6 @@ extern unsigned char __cdecl fn_ucInternalTurn(HIE_tdstSuperObject *p_SuperObjPe
 
 #define AI_C_xDegToRad   AI_xDegToRad   /* 0x0049CBF0 */
 #define AI_C_xMilli      AI_x0_001      /* 0x0049CBF4 */
-
-#define AI_g_ulUsefulDeltaTime  (*(unsigned long *)(GAM_ENGINE_BASE + 0xB4))
 
 /* 0x004675A0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stMiscUltraProcedure(
@@ -1666,23 +1648,25 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSoundProcedure(
     HIE_tdstSuperObject  *hNewSuperObjPerso;
     AI_tdstGetSetParam    stParam;
     AI_tdstNodeInterpret *p_stNext;
+    SND_tduRefEvt         uRefEvt;
 
     fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcedureId), p_SuperObjPerso, &hNewSuperObjPerso);
     p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    uRefEvt.pstPtr = M_GetSetParam_SoundEvent(&stParam);
 
     switch (eProcedureId)
     {
     case eProc_SendSoundRequest:
-        SND_fn_lSendRequestSound((long)(void *)hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, stParam.uParam.p_stEngObjValue, 0, NULL);
+        SND_fn_lSendRequestSound((long) hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, uRefEvt, 0, NULL);
         break;
     case eProc_SendMusicRequest:
-        SND_fn_lSendRequestSound(AI_SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, stParam.uParam.p_stEngObjValue, 0, NULL);
+        SND_fn_lSendRequestSound((long) SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, uRefEvt, 0, NULL);
         break;
     case eProc_SendAmbianceRequest:
-        SND_fn_lSendRequestSound(AI_SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeAnim, stParam.uParam.p_stEngObjValue, 0, NULL);
+        SND_fn_lSendRequestSound((long) SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeAnim, uRefEvt, 0, NULL);
         break;
     case eProc_SendMenuSndRequest:
-        SND_fn_lSendRequestSound(AI_SND_C_OBJET_FANTOME, AI_g_lSoundObjectTypeMenu, stParam.uParam.p_stEngObjValue, 0, NULL);
+        SND_fn_lSendRequestSound((long) SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMenu, uRefEvt, 0, NULL);
         break;
     }
     return p_stNext;
@@ -3098,25 +3082,25 @@ AI_tdstNodeInterpret *__cdecl fn_p_stWorldMapProc(
         ucVarId  = (unsigned char)M_ucVarIdInterpret(p_stTree);
         p_stTree ++;
 
-        if (AI_GES_xDemoMode != 0)
+        if (GAM_g_stEngineStructure.xDemoMode != 0)
         {
-            AI_GES_ucPreviousLevel = 0;
-            M_Full_GetSetParam_Integer(&stParam, AI_GES_ucPreviousLevel);
+            GAM_g_stEngineStructure.ucPreviousLevel = 0;
+            M_Full_GetSetParam_Integer(&stParam, GAM_g_stEngineStructure.ucPreviousLevel);
         }
         else
-            M_Full_GetSetParam_Integer(&stParam, AI_GES_ucPreviousLevel);
+            M_Full_GetSetParam_Integer(&stParam, GAM_g_stEngineStructure.ucPreviousLevel);
 
         ucVarId = fn_ucSetDsgVar(ucVarId, 0, AI_M_p_stMindRaw(p_SuperObjPerso), &stParam);
 
         ucVarId  = (unsigned char)M_ucVarIdInterpret(p_stTree);
         p_stTree ++;
-        if (AI_GES_xDemoMode != 0)
+        if (GAM_g_stEngineStructure.xDemoMode != 0)
         {
-            AI_GES_ucExitIdToQuitPrevLevel = 0;
-            M_Full_GetSetParam_Integer(&stParam, AI_GES_ucExitIdToQuitPrevLevel);
+            GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel = 0;
+            M_Full_GetSetParam_Integer(&stParam, GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel);
         }
         else
-            M_Full_GetSetParam_Integer(&stParam, AI_GES_ucExitIdToQuitPrevLevel);
+            M_Full_GetSetParam_Integer(&stParam, GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel);
 
         ucVarId = fn_ucSetDsgVar(ucVarId, 0, AI_M_p_stMindRaw(p_SuperObjPerso), &stParam);
         break;
@@ -3124,12 +3108,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stWorldMapProc(
 
     case eProc_SetUsedExitIdentifier:
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        if (AI_GES_xDemoMode == 0)
-            AI_GES_ucPreviousLevel = stParam.uParam.ucValue;
+        if (GAM_g_stEngineStructure.xDemoMode == 0)
+            GAM_g_stEngineStructure.ucPreviousLevel = stParam.uParam.ucValue;
 
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        if (AI_GES_xDemoMode == 0)
-            AI_GES_ucExitIdToQuitPrevLevel = stParam.uParam.ucValue;
+        if (GAM_g_stEngineStructure.xDemoMode == 0)
+            GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel = stParam.uParam.ucValue;
         break;
 
     default:
@@ -6396,12 +6380,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSPOSuperimpoed(
 			xY = MTH_M_xMul( MTH_M_xLongToReal(lY), AI_SPO_x0_001 ) ;
 			xZ = MTH_M_xMul( MTH_M_xLongToReal(lZ), AI_SPO_x0_001 ) ;
 
-			AI_M_pfn_GLI_vGet3DVertexFromScreenPos(AI_SPO_pFixViewportAttr, &stVertex, xX, xY, xZ);
+			AI_M_pfn_GLI_vGet3DVertexFromScreenPos(&GAM_g_stEngineStructure.stFixViewportAttr, &stVertex, xX, xY, xZ);
 			POS_fn_vSetTranslationVector(hPersoGlobalMatrix,&stVertex);
 
 			hPersoGlobalMatrix->ulType = 4;
 			hPersoGlobalMatrix->stTransformMatrix.stCol_2.xZ = hPersoGlobalMatrix->stTransformMatrix.stCol_0.xX =
-				MTH_M_xMul(MTH_M_xLongToReal(AI_SPO_dwScreenWidth), AI_SPO_x0_001565);
+				MTH_M_xMul(MTH_M_xLongToReal(AI_TA_dwScreenWidth), AI_SPO_x0_001565);
 
 			if ( h_Dynam )
 			{
@@ -6626,7 +6610,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stTurnToPosition(
     xAngle = MTH_M_xACos(xAngle);
 
     if (eProcId == eProc_TurnToPositionSpeed)
-        xMaxAngle = MTH_M_xMul(xMaxAngle, MTH_M_xMul(MTH_M_xLongToReal(AI_g_ulUsefulDeltaTime), AI_C_xMilli));
+        xMaxAngle = MTH_M_xMul(xMaxAngle, MTH_M_xMul(MTH_M_xLongToReal(GAM_g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime), AI_C_xMilli));
 
     xAngle = MTH_M_xMin(xAngle, xMaxAngle);
 
@@ -6690,11 +6674,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFixePositionFade(
     M_EvalNextParameter(&stParam);
     lZ = M_GetSetParam_lValue(&stParam);
 
-    AI_M_pfn_GLI_vGet3DVertexFromScreenPos(AI_SPO_pFixViewportAttr, &stVertex,
+    AI_M_pfn_GLI_vGet3DVertexFromScreenPos(&GAM_g_stEngineStructure.stFixViewportAttr, &stVertex,
         (float)lX * AI_SPO_x0_01, (float)lY * AI_SPO_x0_01, (float)lZ * AI_SPO_x0_001);
     POS_fn_vSetTranslationVector(p_stLocal, &stVertex);
     p_stLocal->ulType = 4;
-    fScale = (float)AI_SPO_dwScreenWidth * AI_SPO_x0_001565;
+    fScale = (float)AI_TA_dwScreenWidth * AI_SPO_x0_001565;
     p_stLocal->stTransformMatrix.stCol_0.xX = fScale;
     p_stLocal->stTransformMatrix.stCol_2.xZ = fScale;
     return(p_stTree);
@@ -6922,18 +6906,18 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSetSoundVolume(
         fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcId), p_SuperObjPerso, &hNewSuperObjPerso);
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         lVolume  = stParam.uParam.lValue;
-        AI_M_pfn_SND_fn_vChangeVolumeSound((long)hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, lVolume);
+        SND_fn_vChangeVolumeSound((long)hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, lVolume);
         return p_stNext;
     }
     case eProc_SetSoundVolumeMusic:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         lVolume  = stParam.uParam.lValue;
-        AI_M_pfn_SND_fn_vChangeVolumeSound(AI_SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, lVolume);
+        SND_fn_vChangeVolumeSound(SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, lVolume);
         return p_stNext;
     case eProc_SetSoundVolumeAmbiance:
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         lVolume  = stParam.uParam.lValue;
-        AI_M_pfn_SND_fn_vChangeVolumeSound(AI_SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeAnim, lVolume);
+        SND_fn_vChangeVolumeSound(SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeAnim, lVolume);
         return p_stNext;
     default:
         break;
@@ -6968,7 +6952,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stPauseSound(
         SND_fn_vResumeSound();
         break;
     case eProc_StopMenuSound:
-        AI_M_pfn_SND_fn_vKillAllObjectTypeSound(AI_g_lSoundObjectTypeMenu);
+        SND_fn_vKillAllObjectTypeSound(GAM_g_lSoundObjectTypeMenu);
         break;
     default:
         break;
@@ -7667,14 +7651,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_SPO_SetEngineDisplayModeFlag(
     {
         unsigned long ulMask = 1UL << lBit;
         if (lType == 2)
-            lType = ((ulMask & AI_g_ulEngineDisplayMode) == 0);
+            lType = ((ulMask & GAM_g_stEngineStructure.ulDisplayMode) == 0);
         switch (lType)
         {
         case 0:
-            AI_g_ulEngineDisplayMode &= ~ulMask;
+            GAM_g_stEngineStructure.ulDisplayMode &= ~ulMask;
             break;
         case 1:
-            AI_g_ulEngineDisplayMode |= ulMask;
+            GAM_g_stEngineStructure.ulDisplayMode |= ulMask;
             break;
         default:
             break;
@@ -8106,34 +8090,32 @@ void __cdecl AI_PC_fn_vLightWalkNode(HIE_tdstSuperObject *p_stNode)
 /* 0x004973A0 */
 void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj)
 {
-    int           *piVar6;
+    SECT_tdxHandleOfElementLstStaticLights hStaticLightsElement;
+    struct GLI_tdstLight_                 *hLight;
     HIE_tdstSuperObject *p_stChild;
-    short          sCount;
-    int            iVar1;
-    int            iVar4;
-    unsigned char  ucLighted;
+    ACP_tdxIndex   xNbLights;
+    long           lCount;
 
     HIE_fn_vPushMatrix(p_stSuperObj);
     if (p_stSuperObj->ulTypeOfLinkedObject == HIE_C_ulSector)
     {
-        GLI_vClearListOfLightInViewport((void *)0);
-        iVar4 = LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)p_stSuperObj->hLinkedObject.p_Void)->stListOfStaticLights);
-        piVar6 = (int *)LST2_M_StaticGetFirstElement(&((SECT_tdxHandleOfSectorObject)p_stSuperObj->hLinkedObject.p_Void)->stListOfStaticLights);
-        sCount = (short)iVar4;
-        if (0 < (short)iVar4)
+        GLI_vClearListOfLightInViewport(NULL);
+        lCount = LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(p_stSuperObj))->stListOfStaticLights);
+        hStaticLightsElement = LST2_M_StaticGetFirstElement(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(p_stSuperObj))->stListOfStaticLights);
+        xNbLights = (ACP_tdxIndex)lCount;
+        if (0 < (ACP_tdxIndex)lCount)
         {
-            iVar4 = (int)sCount;
+            lCount = xNbLights;
             do
             {
-                iVar1 = (int)((SECT_tdxHandleOfElementLstStaticLights)piVar6)->hStaticLights;
-                ucLighted = GLI_ucGetObjectLighted((void *)iVar1);
-                if ((ucLighted & 1) != 0)
+                hLight = hStaticLightsElement->hStaticLights;
+                if ((GLI_ucGetObjectLighted(hLight) & 1) != 0)
                 {
-                    GLI_vAddLightToViewport((void *)0, (void *)iVar1);
+                    GLI_vAddLightToViewport(NULL, hLight);
                 }
-                piVar6 = (int *)LST2_M_StaticGetNextElement((SECT_tdxHandleOfElementLstStaticLights)piVar6);
-                iVar4--;
-            } while (iVar4 != 0);
+                hStaticLightsElement = LST2_M_StaticGetNextElement(hStaticLightsElement);
+                lCount--;
+            } while (lCount != 0);
         }
         p_stChild = p_stSuperObj->hFirstElementDyn;
         if (p_stChild != NULL)

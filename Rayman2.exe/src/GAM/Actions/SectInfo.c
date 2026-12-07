@@ -290,6 +290,7 @@ HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCha
     return fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter))->h_SectInfo);
 }
 #include "SND/SND.h"
+#include "SND/sound3D.h"
 #include "GAM/GAM_globals.h"
 #include "HIE/HieSpObj.h"
 
@@ -305,7 +306,7 @@ void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject)
     for (; ulCount > 0; ulCount--)
     {
         if ((long)plNode->hPointerOfSectorSO == lKey || plNode->hPointerOfSectorSO == NULL)
-            SND_fn_lSendRequestSound(-1, GAM_g_lSoundObjectTypeMusic, plNode->uSoundEvent, 0, (void *)0);
+            SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, plNode->uSoundEvent, 0, NULL);
         plNode = LST2_M_StaticGetNextElement(plNode);
     }
 }

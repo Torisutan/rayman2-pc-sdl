@@ -4,6 +4,14 @@
 #include "MTH/MTH3D.h"
 #include "GLD/GLD_Pub.h"
 #include "ACP/ACP_types.h"
+#include "GLI/GLI_Defn.h"
+#include "GEO/GEO_types.h"
+
+/* 0x0042A980 */
+void
+    GLI_xSetRLIForNextObjectToDraw ( ISI_tdstColor *p_ListOfRLI,GEO_tdstGeometricObject *p_stObj);
+/* 0x004A72B0 */
+extern ISI_tdstColor *GLI_PC_g_p_stListOfRLI;
 
 /* 0x0042A300 */
 void GLI_vSetGlobalAlpha(MTH_tdxReal Alpha);

@@ -49,7 +49,6 @@ extern char  AI_PAD_cAnalogValueX_storage;    /* 0x4B9B5C */
 extern char  AI_PAD_cAnalogValueY_storage;    /* 0x4B9B60 */
 
 extern unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile);
-extern void *_alloca(unsigned int);                        /* 0x0045FE80 */
 
 unsigned char __cdecl fn_bLoadDefaultGameOptions(void);
 
@@ -280,7 +279,7 @@ unsigned char __cdecl GAM_PC_fn_ucUpdateSaveSlotList(void *unused, unsigned long
         p_stOldHead = GAM_g_p_stSaveSlotHead;
         if (p_stOldHead != NULL)
         {
-            GAM_g_p_stSaveSlotHead          = (GAM_tdstSaveSlot *)GLI_PC_fn_p_vAlloc(0x20);
+            GAM_g_p_stSaveSlotHead          = (GAM_tdstSaveSlot *)GLI_PC_fn_p_vAlloc(sizeof(GAM_tdstSaveSlot));
             GAM_g_p_stSaveSlotHead->pNext   = p_stOldHead;
             GAM_g_lNbSaveSlots              = GAM_g_lNbSaveSlots + 1;
             GAM_g_p_stSaveSlotHead->lSlotId = GAM_g_lNbSaveSlots;

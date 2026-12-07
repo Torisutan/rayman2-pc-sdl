@@ -2,6 +2,7 @@
 
 #include "POS/POS_types.h"
 #include "GLI/vertex.h"
+#include "GLD/GLD_Pub.h"
 
 typedef struct GLI_tdstCamera_
 {
@@ -46,10 +47,16 @@ void __cdecl GLI_xSetCameraNearFar(struct GLI_tdstCamera_ *p_stCam, float xNear_
 void __cdecl GLI_xCreateCamera(GLI_tdstCamera **h_stCam, long lCameraMode);
 
 /* 0x004226d0 */
-void __cdecl GLI_xSetViewportCamera(short hDevice, short hViewport, long lCam);
+void __cdecl GLI_xSetViewportCamera ( GLD_tdhDevice, GLD_tdhViewport,
+                         struct GLI_tdstCamera_ * ) ;
+
+/* 0x004225d0 */
+void __cdecl GLI_vCopyCamera ( struct GLI_tdstCamera_ *p_stCamDest ,struct GLI_tdstCamera_ *p_stCamSource );
 
 /* 0x00422720 */
-void __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, struct GLI_tdstCamera_ **p_stCam);
+void __cdecl GLI_xGetViewportCamera ( GLD_tdhDevice hDevice,
+                         GLD_tdhViewport hViewport,
+                         struct GLI_tdstCamera_ **p_stCam );
 
 /* 0x004228d0 */
 void GLI_xAdjustCameraToViewport ( short hDevice,

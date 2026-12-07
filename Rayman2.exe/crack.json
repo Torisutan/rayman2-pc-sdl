@@ -146,7 +146,7 @@
    "allmul"
   ],
   "0x0049C8F0": [
-   "$T24775"
+   "$T24866"
   ],
   "0x0049F3EC": [
    "GAM_PC_c_szGliLoadErrTitle"
@@ -197,7 +197,7 @@
    "SNA_g_lProtectionGate"
   ],
   "0x005116F0": [
-   "SNA_PC_g_a_ucLoadKey"
+   "SNA_PC_g_uLoadKey"
   ],
   "0x00511700": [
    "SNA_PC_g_a_ulTableState"

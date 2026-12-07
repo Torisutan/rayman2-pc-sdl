@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include "FIL/FIL_Pub.h"
 
 #include "SND/snddef.h"
 #ifndef FILE_MODE_C_WIN95
@@ -124,8 +125,7 @@ unsigned char __cdecl FIL_fn_bIsValidPath(char *_szFileName);
 void __cdecl FIL_vFillCacheFromFile(struct FIL_tdstFileInConcatFile_ *hHandleToFile);
 
 /* 0x00492930 */
-struct FIL_tdstFileNameListElement_;
-void __cdecl FIL_fn_vDestroyOnElementInFileNameList(struct FIL_tdstFileNameListElement_ *hFileNameListElement);
+void __cdecl FIL_fn_vDestroyOnElementInFileNameList(FIL_tdxHandleToFileNameListElement hFileNameListElement);
 
 /* 0x00493960 */
 long __cdecl FIL_fn_lReadFileInConcatFile(void *p_vBuffer, long lSize, long lNumber,
@@ -135,7 +135,7 @@ long __cdecl FIL_fn_lReadFileInConcatFile(void *p_vBuffer, long lSize, long lNum
 unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFileName);
 
 /* 0x00492e80 */
-unsigned char __cdecl FIL_fn_bSetConcatPathElement(void *hConcatFile,
+unsigned char __cdecl FIL_fn_bSetConcatPathElement(FIL_tdxHandleToConcatFile hConcatFile,
                                                     unsigned long ulPathNumber,
                                                     char *p_szPathName);
 
@@ -158,7 +158,7 @@ void *__cdecl FIL_fn_vOpenConcatFile(char *p_szFilename);
 unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory(char *_szFileName);
 
 /* 0x00492900 */
-void *__cdecl FIL_fn_hSearchFile(char *_szFileName, unsigned long ulAttrib);
+FIL_tdxHandleToFileNameList __cdecl FIL_fn_hSearchFile(char *_szFileName, unsigned long ulAttrib);
 
 #define FIL_PATH_BUFFER_SIZE  0x104
 #define FIL_PATH_BUFFER_COUNT 11

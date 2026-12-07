@@ -6,6 +6,7 @@
 #include "MTH/MTH3D.h"
 #include "GLI/geometric_helpers.h"
 
+#ifdef ACP_PC_RETAIL_LAYOUT
 #define COL_CT_ASSERT(tag, cond) typedef char tag[(cond) ? 1 : -1]
 COL_CT_ASSERT(gv_off_noTM,    offsetof(COL_tdstGVForCollision, bStaticGeomObjHasNoTransformationMatrix) == 0x000);
 COL_CT_ASSERT(gv_off_dynObj,  offsetof(COL_tdstGVForCollision, p_stDynamicGeomObj)        == 0x004);
@@ -27,6 +28,7 @@ COL_CT_ASSERT(gv_off_nbpts,   offsetof(COL_tdstGVForCollision, xNbStaticPoints) 
 COL_CT_ASSERT(gv_off_nbedg,   offsetof(COL_tdstGVForCollision, xNbStaticEdges)            == 0xD1C);
 COL_CT_ASSERT(gv_off_dyneltidx, offsetof(COL_tdstGVForCollision, xDynamicElementIndex)    == 0x1E8);
 COL_CT_ASSERT(gv_off_dyneltsph, offsetof(COL_tdstGVForCollision, p_stDynamicElementSpheres) == 0x20C);
+#endif
 
 static COL_tdstGVForCollision COL_gs_stGVForCol;   /* 0x004F6F80 */
 

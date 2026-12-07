@@ -1,6 +1,8 @@
 #ifndef AI_STRUC_H
 #define AI_STRUC_H
 
+#include "AI/Specif/AIOption.h"
+
 typedef struct AI_tdstAIModel_
 {
     struct AI_tdstScriptAI_    *p_stScriptAIIntell;

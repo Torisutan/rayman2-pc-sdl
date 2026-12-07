@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "SND/SND.h"
+#include "SND/sound3D.h"
 #include "SND/sndres.h"
 #include "SND/sndparam_pc.h"
 #include "ERM/CpaError.h"
@@ -246,9 +247,9 @@ long __stdcall dbgSND_fn_rGetDopplerFactor(void)
 }
 
 /* 0x00454EF0 */
-void __stdcall dbgSND_fn_vSendRequestSound(void *pEvt)
+void __stdcall dbgSND_fn_vSendRequestSound(SND_tduRefEvt evt)
 {
-    SND_fn_lSendRequestSound(-1, 0, pEvt, 0, NULL);
+    SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, 0, evt, 0, NULL);
 }
 
 void __stdcall SND_fn_vInitThreadSnd(void)

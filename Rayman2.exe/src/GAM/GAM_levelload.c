@@ -53,8 +53,6 @@ static long GAM_PC_g_lLevelLoadFlag = 1;
 #include "GAM/Family.h"
 #include "GAM/ObjType.h"
 #include "GAM/STRUCTUR/Engmode.h"
-#define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
-#define GAM_M_stFixAttributes3D (*(GLI_tdstSpecificAttributesFor3D *)GAM_g_stEngineStructure.stFixAttributes3D)
 
 extern long __cdecl GLD_bSetBackgroundColorForDevice(short, unsigned long);
 extern void __cdecl GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
@@ -80,20 +78,18 @@ void __cdecl GAM_PC_fn_vSetLevelLoadFlag(void);
 void __cdecl GAM_PC_fn_vProtectFlaggedObjects(int _bSkipTamper);
 
 /* 0x00412BA0 */
-unsigned int __cdecl GAM_PC_fn_ulFindMapLinkPos(unsigned int ulSubMap, unsigned int ulEntry)
+POS_tdstCompletePosition *__cdecl GAM_PC_fn_p_stFindMapLinkPos(long lSubMap, long lEntry)
 {
-    unsigned int ulKey;
-    unsigned int *pulNode;
+    long lSubMapNumber;
+    GAM_PC_tdstMapLinkPos *p_stLink;
 
-    ulKey = (ulEntry & 0x0000FFFF) + (ulSubMap << 16);
-    pulNode = (unsigned int *)GAM_PC_g_ulMapLinkPosListHead;
-    while (pulNode != 0)
+    lSubMapNumber = GAM_M_MakeSubMapNumber(lSubMap, lEntry);
+    for (p_stLink = GAM_PC_g_p_stMapLinkPosList; p_stLink != NULL; p_stLink = p_stLink->p_stNext)
     {
-        if (pulNode[0] == ulKey)
-            return pulNode[1];
-        pulNode = (unsigned int *)pulNode[2];
+        if (p_stLink->lSubMapNumber == lSubMapNumber)
+            return p_stLink->p_stPosition;
     }
-    return 0;
+    return NULL;
 }
 
 /* 0x0044ADB0 */

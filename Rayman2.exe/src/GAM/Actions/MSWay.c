@@ -9,7 +9,7 @@
 /* 0x00412BD0 */
 unsigned long __cdecl fn_ulMSWaySizeOf(void)
 {
-    return 0x0cu;
+  return(sizeof(struct tdstMSWay_));
 }
 
 #include "ERM/CpaError.h"

@@ -13,6 +13,7 @@
 
 #define COL_M_vSetBitOfLong(lValue, lBitNumber) ((lValue) |= (1 << (lBitNumber)))
 
+#ifdef ACP_PC_RETAIL_LAYOUT
 #define COL_CT_ASSERT(tag, cond) typedef char tag[(cond) ? 1 : -1]
 COL_CT_ASSERT(cs_off_dinst0,  offsetof(COL_tdstGVForCollision, stDinST0Point)        == 0x240);
 COL_CT_ASSERT(cs_off_dinst1,  offsetof(COL_tdstGVForCollision, stDinST1Point)        == 0x24C);
@@ -44,6 +45,7 @@ COL_CT_ASSERT(cs_off_nbselnodes, offsetof(COL_tdstGVForCollision, xNumberOfSelec
 COL_CT_ASSERT(cs_off_selnodes, offsetof(COL_tdstGVForCollision, aDEF_pstSelectedNode) == 0x610);
 COL_CT_ASSERT(cs_off_stateltidx, offsetof(COL_tdstGVForCollision, xStaticElementIndex) == 0x1EA);
 COL_CT_ASSERT(cs_off_cases, offsetof(COL_tdstGVForCollision, ulSelectedCollisionCases) == 0x018);
+#endif
 
 #define COL_C_lUsesAllElements 0xFFFFFFFF
 #define COL_M_bIsSetBitOfLong(lValue, lBitNumber) ((lValue) & (1 << (lBitNumber)))

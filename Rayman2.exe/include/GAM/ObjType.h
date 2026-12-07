@@ -2,7 +2,6 @@
 #define RAYMAN2_GAM_OBJTYPE_H
 
 #include "LST/LstDef2.h"
-#include "GAM/GAM_globals.h"
 
 typedef struct tdstObjectTypeElement_ *tdhHandleToObjectTypeElement;
 
@@ -24,6 +23,13 @@ typedef struct tdstObjectType_
 
 void fn_vFirstInitObjectTypeStructure();
 
-#define g_stObjectTypes (*(tdstObjectType *)GAM_g_aucObjectTypes)
+#undef EXTERN
+#if !defined(D_GAM_VariableDefine)
+#define EXTERN extern
+#else
+#define EXTERN
+#endif
+
+EXTERN tdstObjectType g_stObjectTypes; /* 0x005013E0 */
 
 #endif

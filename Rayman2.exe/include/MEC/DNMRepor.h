@@ -27,7 +27,9 @@
 
 	char m_cBitField;
   } DNM_tdstReport;
+#ifdef ACP_PC_RETAIL_LAYOUT
 typedef char DNM_ct_assert_report_size[(sizeof(DNM_tdstReport) == 0x16C) ? 1 : -1];
+#endif
 
   typedef struct DNM_stMecReport
   {

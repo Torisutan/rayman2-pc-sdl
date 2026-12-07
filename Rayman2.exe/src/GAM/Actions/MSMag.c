@@ -12,7 +12,7 @@
 
 unsigned long __cdecl fn_ulMSMagnetSizeOf(void)
 {
-    return (unsigned long)0x78;
+	return(sizeof(struct tdstMSMagnet_));
 }
 
 void __cdecl fn_vMSMagnetInitValueSAI(MS_tdxHandleToMSMagnet _h_MSMagnet);

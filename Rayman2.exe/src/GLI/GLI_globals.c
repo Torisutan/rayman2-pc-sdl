@@ -50,7 +50,7 @@ void (*GLI_DRV_g_vSendSingleTrianglesToClip)(            /* 0x00504828 */
         struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 
 void (*GLI_DRV_g_vSendSingleLineToClip)(                 /* 0x00504834 */
-        struct GLD_tdstViewportAttributes *,
+        struct GLD_tdstViewportAttributes_ *,
         struct GLI_tdstAligned3DVector_    *,
         struct GLI_tdstAligned2DVector_    *,
         struct GLI_tdstAligned3DVector_    *,
@@ -62,7 +62,7 @@ void (*GLI_DRV_g_vSendSingleLineToClip)(                 /* 0x00504834 */
 int (*GLI_DRV_g_bEndScene)(void);                        /* 0x00504844 */
 
 void (*GLI_DRV_g_xSendListToViewport)(                   /* 0x00504870 */
-        struct GLD_tdstViewportAttributes *);
+        struct GLD_tdstViewportAttributes_ *);
 
 void (*GLI_DRV_g_vReadaptDisplay)(void);                 /* 0x00504878 */
 

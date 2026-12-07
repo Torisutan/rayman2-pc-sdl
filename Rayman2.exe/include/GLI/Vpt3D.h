@@ -7,5 +7,5 @@
 typedef struct GLI_tdstSpecificAttributesFor3D_
 {
 	GLI_tdstCamera *p_stCam;
-	MTH_tdxReal xNear, xFar;
+	MTH_tdxReal xNear;
 } GLI_tdstSpecificAttributesFor3D, *GLI_pstSpecificAttributesFor3D;

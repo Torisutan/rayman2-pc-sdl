@@ -128,8 +128,6 @@ static __inline unsigned char AI_F1_uc3dDataGetLightComputationFrequency(MS_tdxH
     return (unsigned char)(h_3dData ? h_3dData->ucLightComputationFrequency : 1);
 }
 
-#define AI_OPT_ucNbLanguages       (*(unsigned char *)(GAM_ENGINE_BASE + 0xC29))
-
 #include "GAM/STRUCTUR/Engmode.h"
 
 #include "SND/SND.h"

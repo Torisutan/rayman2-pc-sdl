@@ -31,10 +31,6 @@ extern void __cdecl CAM_vDisplayInfo(void);
 
 void fn_vRecurseDestructChildLink(HIE_tdstSuperObject *_hSuperObjRoot);
 
-/* 0x005010E8 */
-char GAM_PC_gs_aszUiSurfaceName[0x2E0];
-#define GAM_PC_g_szUiSurfaceName (GAM_PC_gs_aszUiSurfaceName)
-
 void fn_vInsertActorInDynamicHierarchy(HIE_tdstSuperObject *_hCharacter, ACP_tdxBool _bNewInsert)
 {
     struct tdstEngineObject_ *p_stObject;
@@ -87,7 +83,6 @@ void fn_vDesinitInactivePerso();
 #define GAM_g_cCameraMode        (GAM_g_stEngineStructure.cCameraMode)             /* 0x500FAC */
 #include "GAM/STRUCTUR/Engmode.h"
 #define GAM_g_ulDisplayMode      (GAM_g_stEngineStructure.ulDisplayMode)           /* 0x5003E0 */
-#define GAM_g_p_stViewportAttr   ((void *)GAM_g_stEngineStructure.stViewportAttr)
 
 #include "MEC/dnmcame.h"
 
@@ -167,7 +162,7 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
                 return;
         }
 
-        fn_vWaterStreakEffect(GAM_g_p_stViewportAttr, hCharacter, GAM_g_ulDisplayMode);
+        fn_vWaterStreakEffect(&GAM_g_stEngineStructure.stViewportAttr, hCharacter, GAM_g_ulDisplayMode);
 
         PRF_fn_vStartChrono(PRF_C_ulFctParticles, hCharacter);
         fn_vMSPrtSrcSourceGenerateParticles(hCharacter);
@@ -488,8 +483,6 @@ void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
     HIE_fn_bPopMatrix();
 }
 
-#define GAM_g_hNewMainCharacterSO   (*(HIE_tdstSuperObject **)(GAM_ENGINE_BASE + 0x1FC)) /* 0x50057C */
-
 #define GAM_g_hDevice3D             (GAM_g_stEngineStructure.hGLDDevice)             /* 0x500454 */
 #define GAM_g_hViewport3D           (GAM_g_stEngineStructure.hGLDViewport)           /* 0x500456 */
 #define GAM_g_hGLDFixViewport       (GAM_g_stEngineStructure.hGLDFixViewport)        /* 0x5004D0 */
@@ -517,27 +510,32 @@ extern void __cdecl FUN_0044c440(void);
 extern unsigned short __cdecl fn_hGetGLDDevice(int);
 void __cdecl fn_vSendBackGroundColor(HIE_tdstSuperObject *hSprObjSector)
 {
-    int          *p_stElement;
-    float a_xColor[4];
-    SECT_tdxHandleOfSectorObject hSectorObject;
+	ACP_tdxIndex							xI;
+	SECT_tdxHandleOfSectorObject			hSectorObject;
+	SECT_tdxHandleOfElementLstStaticLights	hStaticLightsElement;
 
-    hSectorObject = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSprObjSector);
-    for (p_stElement = (int *)LST2_M_StaticGetFirstElement(&hSectorObject->stListOfStaticLights);
-         p_stElement != NULL;
-         p_stElement = (int *)p_stElement[1])
-    {
-        if (GLI_lGetLightType((void *)*p_stElement) == GLI_C_lFogLight)
-        {
+	hSectorObject=(SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSprObjSector);
 
-            unsigned long ulR, ulG, ulB;
-            GLI_xGetLightBackgroundColor((void *)*p_stElement, (GEO_tdstColor *)a_xColor);
-            ulR = (unsigned char)(long)MTH_M_xMul(a_xColor[0], MTH_M_xLongToReal(255));
-            ulG = (unsigned char)(long)MTH_M_xMul(a_xColor[1], MTH_M_xLongToReal(255));
-            ulB = (unsigned char)(long)MTH_M_xMul(a_xColor[2], MTH_M_xLongToReal(255));
-            GLD_bSetBackgroundColorForDevice(fn_hGetGLDDevice(0), ulR | (ulG << 8) | (ulB << 16));
-            break;
-        }
-    }
+	LST2_M_StaticForEachElementOf
+		(
+		&(hSectorObject->stListOfStaticLights),
+		hStaticLightsElement,
+		xI
+		)
+	{
+		if (GLI_lGetLightType(hStaticLightsElement->hStaticLights) == GLI_C_lFogLight)
+		{
+			struct GEO_tdstColor_	stColor;
+			GLI_xGetLightBackgroundColor(hStaticLightsElement->hStaticLights, &stColor);
+			GLD_bSetBackgroundColorForDevice(
+				fn_hGetGLDDevice(0),
+				RGB(
+				(char)(MTH_M_xRealToLong(MTH_M_xMul(stColor.xR, MTH_M_xLongToReal(255)))),
+				(char)(MTH_M_xRealToLong(MTH_M_xMul(stColor.xG, MTH_M_xLongToReal(255)))),
+				(char)(MTH_M_xRealToLong(MTH_M_xMul(stColor.xB, MTH_M_xLongToReal(255))))));
+			break;
+		}
+	}
 }
 
 /* 0x00429F70 */
@@ -595,10 +593,10 @@ void GAM_fn_vEngine(void)
         PRF_fn_vStartChrono(PRF_C_ulFctLogic, PRF_C_pvMisc);
         HIE_fn_vInvalidateAllGlobalMatrices();
 
-        if (GAM_g_hNewMainCharacterSO != NULL)
+        if (GAM_g_stEngineStructure.g_hNextMainActor != NULL)
         {
-            GAM_g_hMainCharacterSO    = GAM_g_hNewMainCharacterSO;
-            GAM_g_hNewMainCharacterSO = NULL;
+            GAM_g_hMainCharacterSO    = GAM_g_stEngineStructure.g_hNextMainActor;
+            GAM_g_stEngineStructure.g_hNextMainActor = NULL;
         }
 
         fn_vUpdateDynamicHierarchy();
@@ -665,7 +663,7 @@ void GAM_fn_vEngine(void)
 
     M_IfCanDoDraw()
     if (GLD_bRequestWriteToViewport(GAM_g_hDevice3D, GAM_g_hViewport3D,
-                                    GAM_g_p_stViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
+                                    &GAM_g_stEngineStructure.stViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
     {
         M_GameFatalError(E_uwGameCantWriteToViewPort);
     }
@@ -689,14 +687,14 @@ void GAM_fn_vEngine(void)
 
         PRF_fn_vStartChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
-            &stCameraPos, GAM_g_hDevice3D, GAM_g_hViewport3D, GAM_g_p_stViewportAttr,
+            &stCameraPos, GAM_g_hDevice3D, GAM_g_hViewport3D, &GAM_g_stEngineStructure.stViewportAttr,
             hCamSector, GAM_g_ulDisplayMode);
         PRF_fn_vStopChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 
         if (GAM_g_ucMirrorDisplayMode)
-            GLI_PC_fn_vDisplayMagicMirror((void *)GAM_g_stEngineStructure.stFixViewportAttr);
+            GLI_PC_fn_vDisplayMagicMirror(&GAM_g_stEngineStructure.stFixViewportAttr);
         else
-            GLI_PC_fn_bSubmitAngleQuad(hCamSector, hCamera, GAM_g_p_stViewportAttr);
+            GLI_PC_fn_bSubmitAngleQuad(hCamSector, hCamera, &GAM_g_stEngineStructure.stViewportAttr);
     }
 }
 
@@ -766,7 +764,7 @@ void fn_vDisplayAll(void)
 {
 
     PRF_fn_vStartChrono(PRF_C_ulFctSendToViewport, PRF_C_pvSendToViewPort);
-    GLI_xSendListToViewport((unsigned long)GAM_g_p_stViewportAttr);
+    GLI_xSendListToViewport(&GAM_g_stEngineStructure.stViewportAttr);
     PRF_fn_vStopChrono(PRF_C_ulFctSendToViewport, PRF_C_pvSendToViewPort);
 
     if (GLD_bWriteToViewportFinished(GAM_g_hDevice3D, GAM_g_hViewport3D) == 0)
@@ -787,10 +785,6 @@ void fn_vDisplayAll(void)
     GLI_PC_fn_vEndScene(GAM_g_hDevice3D);
     PRF_fn_vStopChrono(PRF_C_ulFctEndScene, PRF_C_pvMisc);
 }
-
-#include "GLD/GLD_Pub.h"
-#define GAM_g_p_stFixViewportAttr   ((void *)GAM_g_stEngineStructure.stFixViewportAttr)
-#define GAM_g_r_stFixViewportAttr   (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 
 extern void __cdecl GEO_fn_vComputeCameraParametersForCulling(void *, float);
 
@@ -1014,24 +1008,24 @@ void fn_vDisplayFix(void)
     int bEnabledWrite;
 
     if (GAM_g_ucRefreshUi)
-        GLI_RefreshUiSurfaceUnsynchronized(GAM_PC_g_szUiSurfaceName);
+        GLI_RefreshUiSurfaceUnsynchronized(&GAM_PC_g_stUiSurface);
 
-    GLI_ClearZBufferRegion(GAM_g_r_stFixViewportAttr.dwLeftInPixForClip, GAM_g_r_stFixViewportAttr.dwRightInPixForClip,
-                           GAM_g_r_stFixViewportAttr.dwTopInPixForClip, GAM_g_r_stFixViewportAttr.dwBottomInPixForClip);
+    GLI_ClearZBufferRegion(GAM_g_stEngineStructure.stFixViewportAttr.dwLeftInPixForClip, GAM_g_stEngineStructure.stFixViewportAttr.dwRightInPixForClip,
+                           GAM_g_stEngineStructure.stFixViewportAttr.dwTopInPixForClip, GAM_g_stEngineStructure.stFixViewportAttr.dwBottomInPixForClip);
 
     GLI_xClearViewingList();
 
     if (GLD_bRequestWriteToViewport(GAM_g_hDevice3D, GAM_g_hGLDFixViewport,
-                                    GAM_g_p_stFixViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
+                                    &GAM_g_stEngineStructure.stFixViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
     {
         M_GameFatalError(E_uwGameCantWriteToViewPort);
     }
 
-    GEO_fn_vComputeCameraParametersForCulling(GAM_g_p_stFixViewportAttr, 0.0f);
+    GEO_fn_vComputeCameraParametersForCulling(&GAM_g_stEngineStructure.stFixViewportAttr, 0.0f);
 
-    HIE_fn_bSendSPOToFixViewport(GAM_g_p_stFixViewportAttr, GAM_g_ulDisplayMode);
-    AGO_vDisplayGAUGES(GAM_g_p_stFixViewportAttr);
-    GLI_xSendListToViewport((unsigned long)GAM_g_p_stFixViewportAttr);
+    HIE_fn_bSendSPOToFixViewport(&GAM_g_stEngineStructure.stFixViewportAttr, GAM_g_ulDisplayMode);
+    AGO_vDisplayGAUGES(&GAM_g_stEngineStructure.stFixViewportAttr);
+    GLI_xSendListToViewport(&GAM_g_stEngineStructure.stFixViewportAttr);
 
     if (GLD_bWriteToViewportFinished(GAM_g_hDevice3D, GAM_g_hGLDFixViewport) == 0)
     {

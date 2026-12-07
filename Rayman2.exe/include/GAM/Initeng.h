@@ -6,11 +6,17 @@
 #endif
 
 #include "SPO/HieHand.h"
+#include "acp_base.h"
+#include "SND/sndtype.h"
 
 #if defined(__cplusplus)
 extern "C"
 {
 #endif
+
+extern SND_tduRefEvt g_stBeginMapSoundEvent;
+
+extern ACP_tdxBool g_bBeginMapSoundEventFlag;
 
 void fn_vInitEngineWhenInitApplication(void);
 void fn_vDesinitEngineWhenLeaveApplication(void);

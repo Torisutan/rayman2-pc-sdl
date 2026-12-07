@@ -3,30 +3,13 @@
 #include "GliDX6vf/clip_staging.h"
 #include "GliDX6vf/GLI_DiagLog.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
-
-#define ZLIST_BUCKET_ARRAY_OFFSET   8
-#define ZLIST_SELECTOR_STRIDE       0x4000
-
-#define ZNODE_PAYLOAD    0
-#define ZNODE_TEXTURE    1
-#define ZNODE_NEXT       2
-#define ZNODE_DRAWMASK   3
-#define ZNODE_FOG        4
-#define ZNODE_MATERIAL   5
+#include "GLI/GLI_types.h"
 
 #define ZNODE_DRAWMASK_DIRECT_BIT   0x2u
 
 #define GLI_VIEWINGLIST_ALPHA_RESET 0x43000000
 
 #define CTX_DRAW_MASK_ZTEST_BIT     0x40000000u
-
-#define GLI_TEX_AVAILABLE_OFFSET      0x00
-#define GLI_TEX_SPECPARAM_OFFSET      0x10
-#define GLI_TEX_CAPS_OFFSET           0x14
-#define GLI_TEX_CYCLING_MODE_OFFSET   0x45
-
-#define GLI_C_Tex_lNZTexture              0x00000002u
-#define GLI_C_Tex_lAddTransparencyTexture 0x00000020u
 
 static void GLI_ApplyViewingListInitialRenderState(void);
 static void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3dEngine *ctx);
@@ -45,7 +28,7 @@ static void GLI_ApplyViewingListInitialRenderState(void)
 #define GLI_CTXP ctx
 
 #define M_Big GLI_g_GliBigGlobals
-#define M_Texture ((unsigned char *)GLI_CTXP->p_stCurrentTexture)
+#define M_Texture (GLI_CTXP->p_stCurrentTexture)
 
 static void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3dEngine *ctx)
 {
@@ -73,8 +56,8 @@ static void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3
         }
     }
 
-    if (M_Texture != NULL && *(int *)(M_Texture + GLI_TEX_AVAILABLE_OFFSET) != 0) {
-        if (M_Texture[GLI_TEX_CAPS_OFFSET] & GLI_C_Tex_lAddTransparencyTexture) {
+    if (M_Texture != NULL && M_Texture->bIsAvailable != 0) {
+        if (M_Texture->ulTextureCaps & GLI_C_Tex_lAddTransparencyTexture) {
 
             if (GLI_g_TextureStageColorOp != 1) {
                 GLI_DRV_M_SetRenderState(GLI_D3DRS_DESTBLEND, GLI_D3DBLEND_ONE);
@@ -102,13 +85,13 @@ static void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3
             }
         }
 
-        if (M_Texture[GLI_TEX_CAPS_OFFSET] & GLI_C_Tex_lNZTexture) {
+        if (M_Texture->ulTextureCaps & GLI_C_Tex_lNZTexture) {
             GLI_DRV_M_SetRenderState(GLI_D3DRS_COLORKEYENABLE, 1);
         } else {
             GLI_DRV_M_SetRenderState(GLI_D3DRS_COLORKEYENABLE, 0);
         }
 
-        ucCyclingMode = (unsigned char)(M_Texture[GLI_TEX_CYCLING_MODE_OFFSET] & 3);
+        ucCyclingMode = (unsigned char)(M_Texture->ucCyclingMode & 3);
         if (ucCyclingMode != GLI_g_TextureAddressMode) {
             GLI_g_TextureAddressMode = ucCyclingMode;
             switch (ucCyclingMode) {
@@ -131,7 +114,7 @@ static void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3
             }
         }
 
-        GLI_DRV_M_SetTexture(0, *(void **)(M_Texture + GLI_TEX_SPECPARAM_OFFSET));
+        GLI_DRV_M_SetTexture(0, M_Texture->p_stSpecParam);
     } else {
 
         if (GLI_g_TextureStageColorOp == 1) {
@@ -150,8 +133,7 @@ static void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3
 
 __declspec(dllexport) void __cdecl GLI_DRV_xSendListToViewport(void *pVpt)
 {
-    int            selectorByteOffset;
-    unsigned int   bucketBaseOffset;
+    long           lSelector;
 #ifdef GLI_DX6_FIXES
 
     unsigned long  drainedNodes = 0;
@@ -171,46 +153,43 @@ __declspec(dllexport) void __cdecl GLI_DRV_xSendListToViewport(void *pVpt)
     GLI_ResetStagingCursor();
     GLI_ApplyViewingListInitialRenderState();
 
-    selectorByteOffset = 0;
-    bucketBaseOffset   = 0;
-    do {
-        unsigned char *zlist     = (unsigned char *)GLI_CTXP->p_TheZListe;
-        int            minBucket = *(int *)(zlist + selectorByteOffset);
-        int            maxBucket = *(int *)(zlist + selectorByteOffset + 4);
+    for (lSelector = 0; lSelector < GLI_C_lZListeNbSelectors; lSelector++) {
+        GLI_tdstZListe *zlist = (GLI_tdstZListe *)GLI_CTXP->p_TheZListe;
 
-        if (maxBucket >= minBucket) {
-            unsigned int **bucketArray =
-                (unsigned int **)(zlist + ZLIST_BUCKET_ARRAY_OFFSET + bucketBaseOffset);
-            unsigned int **pBucket;
+        if (zlist->a_lMaxBucket[lSelector] >= zlist->a_lMinBucket[lSelector]) {
+            GLI_tdstZListeNode **bucketArray = zlist->a_a_pBucket[lSelector];
+            long minBucket = zlist->a_lMinBucket[lSelector];
+            long maxBucket = zlist->a_lMaxBucket[lSelector];
+            GLI_tdstZListeNode **pBucket;
 
             for (pBucket = bucketArray + minBucket; pBucket <= bucketArray + maxBucket; pBucket++) {
-                unsigned int *node;
+                GLI_tdstZListeNode *node;
 
-                for (node = *pBucket; node != NULL; node = (unsigned int *)node[ZNODE_NEXT]) {
+                for (node = *pBucket; node != NULL; node = node->p_stNext) {
 #ifdef GLI_DX6_FIXES
                     ++drainedNodes;
 
                     if (GLI_g_ActivateGliFlag && GLI_DiagVerbose()) {
                         GLI_DiagLog("drain n=%lu node=%p next=%p pay=%p tex=%p dm=0x%x",
-                                    drainedNodes, (void *)node, (void *)node[ZNODE_NEXT],
-                                    (void *)node[ZNODE_PAYLOAD], (void *)node[ZNODE_TEXTURE],
-                                    node[ZNODE_DRAWMASK]);
+                                    drainedNodes, (void *)node, (void *)node->p_stNext,
+                                    (void *)node->p_ucData, (void *)node->p_stTexture,
+                                    node->ulDrawMask);
                     }
 #endif
 
-                    if ((unsigned int)GLI_CTXP->p_stCurrentTexture  != node[ZNODE_TEXTURE]  ||
-                        (unsigned int)GLI_CTXP->lCurrentDrawMask    != node[ZNODE_DRAWMASK] ||
-                        (unsigned int)GLI_CTXP->p_stLastComputedFog != node[ZNODE_FOG]) {
+                    if (GLI_CTXP->p_stCurrentTexture  != node->p_stTexture  ||
+                        (unsigned int)GLI_CTXP->lCurrentDrawMask != node->ulDrawMask ||
+                        GLI_CTXP->p_stLastComputedFog != node->p_stFog) {
 
                         GLI_FlushStagedPrimitives();
 
-                        GLI_CTXP->lCurrentDrawMask   = (long)node[ZNODE_DRAWMASK];
-                        GLI_CTXP->p_stCurrentTexture = (struct GLI_tdstTexture *)node[ZNODE_TEXTURE];
-                        GLI_CTXP->hCurrentMaterial   = (struct GLI_tdstMaterial_ *)node[ZNODE_MATERIAL];
+                        GLI_CTXP->lCurrentDrawMask   = (long)node->ulDrawMask;
+                        GLI_CTXP->p_stCurrentTexture = node->p_stTexture;
+                        GLI_CTXP->hCurrentMaterial   = node->hMaterial;
 
-                        if (node[ZNODE_FOG] != 0) {
+                        if (node->p_stFog != NULL) {
                             GLI_CTXP->xFogIsOn      = 1;
-                            GLI_CTXP->p_stActiveFog = (struct tdstFogParams_ *)node[ZNODE_FOG];
+                            GLI_CTXP->p_stActiveFog = node->p_stFog;
                         } else {
                             GLI_CTXP->p_stLastComputedFog = NULL;
                             GLI_CTXP->p_stActiveFog       = NULL;
@@ -221,10 +200,10 @@ __declspec(dllexport) void __cdecl GLI_DRV_xSendListToViewport(void *pVpt)
                         GLI_ApplyViewingListNodeRenderState(GLI_CTXP);
                     }
 
-                    if (node[ZNODE_DRAWMASK] & ZNODE_DRAWMASK_DIRECT_BIT) {
-                        GLI_CopyStagedBlock60((const void *)node[ZNODE_PAYLOAD]);
+                    if (node->ulDrawMask & ZNODE_DRAWMASK_DIRECT_BIT) {
+                        GLI_CopyStagedBlock60(node->p_ucData);
                     } else {
-                        GLI_CopyStagedBlockC0((const void *)node[ZNODE_PAYLOAD]);
+                        GLI_CopyStagedBlockC0(node->p_ucData);
                     }
                 }
 
@@ -232,9 +211,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_xSendListToViewport(void *pVpt)
             }
         }
 
-        bucketBaseOffset   += ZLIST_SELECTOR_STRIDE;
-        selectorByteOffset += 4;
-    } while (bucketBaseOffset < ZLIST_SELECTOR_STRIDE);
+    }
 
 #ifdef GLI_DX6_FIXES
     GLI_DiagLog("xSendListToViewport drained nodes=%lu -> final flush", drainedNodes);

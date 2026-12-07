@@ -64,8 +64,6 @@ extern void __cdecl fn_vTestUnusedComport(void);
 #include "GAM/Family.h"
 #include "GAM/ObjType.h"
 #include "GAM/STRUCTUR/Engmode.h"
-#define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
-#define GAM_M_stFixAttributes3D (*(GLI_tdstSpecificAttributesFor3D *)GAM_g_stEngineStructure.stFixAttributes3D)
 #include "COL/COL_types.h"
 extern struct GEO_tdstGeometricObject_ *GLI_PC_g_p_stMenuBackgroundGeometricObject;   /* 0x004A724C */
 extern void                            *GLI_PC_g_hMenuBackgroundObject;               /* 0x004A7250 */
@@ -162,14 +160,11 @@ extern void __cdecl FUN_0044d420(void);
 extern void __cdecl fn_vStartEngineClock(void);
 extern void __cdecl fn_vInitAllObjectsWhenPlayerDead(void);
 extern void __cdecl IPT_fn_vActivateAllEntryElements(void);
-extern void *__cdecl GAM_p_stGetBlockEventSlotMemory(unsigned long);
-extern long __cdecl SND_fn_lSendRequestSound(long, long, void *, long, void *);
+#include "GAM/Micros.h"
 
 /* 0x40b950 */
 extern long __cdecl GLD_bSetBackgroundColorForDevice(short, unsigned long);
-extern void __cdecl SND_fn_vKillAllObjectTypeSound(long);
 extern void __cdecl fn_vForceReinitAllObjects(void);
-extern void __cdecl GAM_fn_lSaveBlockEventSlotMemory(void *, unsigned long);
 extern void __cdecl MOR_fn_vRemoveAllMorphedObjects(void);
 extern void __cdecl MGT_fn_vLastDesInitMagnet(void);
 extern long __cdecl GLD_bClearViewportWithChoice(short, short, short);
@@ -209,9 +204,6 @@ extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
 extern void (__cdecl *p_fn_vDisplayAll)(void);   /* 0x0049F380 */
 void __cdecl GAM_fn_vEngine(void);
 void __cdecl fn_vDisplayAll(void);
-
-/* 0x004044A0 */
-extern void __cdecl GLI_xSetViewportCamera(short hDevice, short hViewport, long lCam);
 
 /* 0x500554 */
 extern void __cdecl SND_fn_vKillAllObjectSound(void);
@@ -253,7 +245,7 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
 
     char szFixSnaPath[0x218];
     char szFixGptPath[0x114];
-    void *hSavedLevelNameList;               /* 0x500588 */
+    FIL_tdxHandleToFileNameList hSavedLevelNameList;
     unsigned long ulSavedEventHistoric;      /* 0x50A578 */
     unsigned long aulSavedTableA[19];        /* 0x509E74 */
     unsigned char aucSavedFlagsB[19];        /* 0x509E61 */
@@ -465,8 +457,9 @@ void fn_vInitDeadLoop(void)
 
     /* 0x00423ab0 */
     void *pvDst;
+    SND_tduRefEvt uSoundEvent;
 
-    AI_g_ulTrameNumber = 0;
+    GAM_g_stEngineStructure.stEngineTimer.ulTrameNumber = 0;
     GAM_g_bEngineFrozen = 0;
     GAM_g_stEngineStructure.cCameraMode = C_CamModeNormal;
     fn_vStartEngineClock();
@@ -510,10 +503,10 @@ void fn_vInitDeadLoop(void)
     /* 0x40b040 */
     fn_vReputCharacterSuperObjectAtTheWorld(GAM_PC_g_hMainCharacterSO);
 
-    if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeDeadLoop && GAM_PC_g_ucMapMusicIsOn != 0)
+    if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeDeadLoop && g_bBeginMapSoundEventFlag)
     {
-        int iEvt = (int)GAM_p_stGetBlockEventSlotMemory(0);
-        SND_fn_lSendRequestSound(-1, GAM_g_lSoundObjectTypeMusic, (void *)iEvt, 0, (void *)0);
+        uSoundEvent.pstPtr = GAM_p_stGetBlockEventSlotMemory(0);
+        SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, uSoundEvent, 0, NULL);
     }
 }
 
@@ -539,14 +532,14 @@ void fn_vReinitTheMap(void)
     fn_vReinitTheStaticHierarchie((HIE_tdstSuperObject *)SECT_hFatherSector);
     CAM_fn_vActualizeAViewport(1);
     GLI_vInitWaterplaneModule();
-    if (GAM_PC_g_ucMapMusicIsOn != 0)
-        GAM_fn_lSaveBlockEventSlotMemory((void *)GAM_PC_g_hMapMusicSound, 0);
+    if (g_bBeginMapSoundEventFlag)
+        GAM_fn_lSaveBlockEventSlotMemory(g_stBeginMapSoundEvent.pstPtr, 0);
     MOR_fn_vRemoveAllMorphedObjects();
     MGT_fn_vLastDesInitMagnet();
     GLI_cGlobalFogIsOn = 0;
     SPO_ReinitSuperimposedArray();
-    *(int *)&g_hSOCurrentMainSector = 0;
-    *(int *)&AI_g_iNumLoop = 0;
+    g_hSOCurrentMainSector = NULL;
+    AI_g_iNumLoop = 0;
     IPT_fn_vActivateAllEntryElements();
     TFMT_vInitTextAfficheStructure();
     AGO_vInit();   /* 0x0045ffa0 */
@@ -605,8 +598,8 @@ void fn_vFirstInitEngine(void)
     GAM_PC_g_hMainCharacterSO = 0;
     AI_g_p_stMainActor = NULL;
 	LST2_M_DynamicInitAnchor(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList);
-    AI_GES_ucPreviousLevel = 0;
-    AI_GES_ucExitIdToQuitPrevLevel = 0;
+    GAM_g_stEngineStructure.ucPreviousLevel = 0;
+    GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel = 0;
     GAM_g_ucLevelGlobalCounter = 0;
     MTH_fn_vInit();
     GAM_g_ucIsEdInGhostMode = 0;
@@ -791,10 +784,10 @@ void fn_vInitLevelLoop(void)
     char  szPath208[260];
     char  szSaveFirstName[260];
     char  szSaveNextName[260];
-    unsigned char abSaveTimer[0x70];  /* 0x5003e4 */
+    unsigned char abSaveTimer[sizeof(GAM_tdstEngineTimerStructure)];  /* 0x5003e4 */
     int   iSaveBlock488;
-    int   iSave4cc;
-    int   iAttrib;
+    void *pvSaveDrawSem;
+    GLI_tdstCamera *p_stCam;
     char  cTableId;
 
     GAM_PC_fn_vSetLevelLoadFlag();
@@ -843,17 +836,16 @@ void fn_vInitLevelLoop(void)
         cTableId = (char)GAM_PC_fn_ucFindLevelNameIndex(fn_p_szGetLevelName());
 
         /* 0x500456 */
-        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, (GLI_tdstCamera **)&iAttrib);
-        if (iAttrib == 0)
+        GLI_xGetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, &p_stCam);
+        if (p_stCam == NULL)
         {
-            GLI_xCreateCamera((GLI_tdstCamera **)&iAttrib, 0x67);   /* 0x422750 */
-            GLI_xSetCameraAspectAndRatio((void *)iAttrib, 1.5f, 0.75f);
-            GLI_xSetViewportCamera((unsigned long)GAM_g_stEngineStructure.hGLDDevice,
-                                   (unsigned short)GAM_g_stEngineStructure.hGLDViewport, iAttrib);   /* 0x4226d0 */
+            GLI_xCreateCamera(&p_stCam, GLI_C_lPersCamWithoutDistorsion);
+            GLI_xSetCameraAspectAndRatio(p_stCam, 1.5f, 0.75f);
+            GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_stCam);
         }
 
         FUN_0044d420();
-        *(unsigned int *)&SNA_g_ulTableIndex = 0;
+        SNA_g_ulTableIndex = 0;
 
 #ifndef RAYMAN2_NO_PROTECTION
         if (FUN_00418960() != 0)
@@ -932,17 +924,17 @@ void fn_vInitLevelLoop(void)
         GAM_PC_g_ucFirstLevelLoadDone = 1;
 
         GAM_g_ul5013c8 = SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&gp_stDynamicWorld = SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&gp_stInactiveDynamicWorld = SNA_ulReadAndRelocateLong();
+        gp_stDynamicWorld = (HIE_tdstSuperObject *)SNA_ulReadAndRelocateLong();
+        gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)SNA_ulReadAndRelocateLong();
         {
-            unsigned int v = SNA_ulReadAndRelocateLong();
+            unsigned long v = SNA_ulReadAndRelocateLong();
             GAM_g_ul4a6ac8 = v;
-            *(unsigned int *)&SECT_hFatherSector = v;
+            SECT_hFatherSector = (HIE_tdstSuperObject *)v;
         }
-        GAM_PC_g_ulMapLinkPosListHead = SNA_ulReadAndRelocateLong();
+        GAM_PC_g_p_stMapLinkPosList = (GAM_PC_tdstMapLinkPos *)SNA_ulReadAndRelocateLong();
         SNA_PC_vReadAndRelocateBlock((void *)&g_stAlways, 0x1c);   /* 0x004a6b18 */
-        *(unsigned int *)&g_stAlways.ALW_h_LstAlwaysModel = SNA_ulReadAndRelocateLong();  /* 0x004a6b1c */
-        *(unsigned int *)&g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = SNA_ulReadAndRelocateLong();  /* 0x004a6b20 */
+        g_stAlways.ALW_h_LstAlwaysModel.hFirstElementDyn = (ALW_tdxHandleToModelList)SNA_ulReadAndRelocateLong();  /* 0x004a6b1c */
+        g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = (ALW_tdxHandleToModelList)SNA_ulReadAndRelocateLong();   /* 0x004a6b20 */
 
         {
             unsigned int v = SNA_ulReadAndRelocateLong();
@@ -1018,29 +1010,29 @@ void fn_vInitLevelLoop(void)
 
         {
             unsigned char ucSaveMode = GAM_g_stEngineStructure.eEngineMode;
-            unsigned int  uSave588   = (unsigned int)GAM_g_stEngineStructure.hLevelNameList;
+            FIL_tdxHandleToFileNameList hSaveLevelNameList = GAM_g_stEngineStructure.hLevelNameList;
             unsigned char ucSaveFa4  = GAM_g_stEngineStructure.ucPreviousLevel;
             unsigned char ucSaveFa5  = GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel;
 
             strcpy(szSaveFirstName, GAM_g_stEngineStructure.szFirstLevelName);
             strcpy(szSaveNextName,  GAM_g_stEngineStructure.szNextLevelName);
 
-            iSaveBlock488 = *(int *)&((GLI_tdstSpecificAttributesFor3D *)GAM_M_stFixViewportAttr.p_vSpecificToXD)->xNear;
-            memcpy(abSaveTimer, &GAM_g_stEngineStructure.stEngineTimer, 0x70);
-            iSave4cc = (int)GAM_g_stEngineStructure.hDrawSem;
+            iSaveBlock488 = *(int *)&((GLI_tdstSpecificAttributesFor3D *)GAM_g_stEngineStructure.stFixViewportAttr.p_vSpecificToXD)->xNear;
+            memcpy(abSaveTimer, &GAM_g_stEngineStructure.stEngineTimer, sizeof(GAM_g_stEngineStructure.stEngineTimer));
+            pvSaveDrawSem = GAM_g_stEngineStructure.hDrawSem;
 
             SNA_PC_vReadAndRelocateBlock((void *)&GAM_g_stEngineStructure, sizeof(GAM_g_stEngineStructure));
 
-            GAM_M_stFixAttributes3D.p_stCam = GAM_g_stEngineStructure.p_stFixCamera;
-            *(int *)&GAM_M_stFixAttributes3D.xNear = iSaveBlock488;
-            GAM_M_stFixViewportAttr.p_vSpecificToXD = &GAM_M_stFixAttributes3D;
+            GAM_g_stEngineStructure.stFixAttributes3D.p_stCam = GAM_g_stEngineStructure.p_stFixCamera;
+            *(int *)&GAM_g_stEngineStructure.stFixAttributes3D.xNear = iSaveBlock488;
+            GAM_g_stEngineStructure.stFixViewportAttr.p_vSpecificToXD = &GAM_g_stEngineStructure.stFixAttributes3D;
             strcpy(GAM_g_stEngineStructure.szFirstLevelName, szSaveFirstName);
             strcpy(GAM_g_stEngineStructure.szNextLevelName, szSaveNextName);
-            AI_GES_ucPreviousLevel = ucSaveFa4;
-            AI_GES_ucExitIdToQuitPrevLevel = ucSaveFa5;
-            GAM_g_stEngineStructure.hDrawSem = (void *)iSave4cc;
-            memcpy(&GAM_g_stEngineStructure.stEngineTimer, abSaveTimer, 0x70);
-            GAM_g_stEngineStructure.hLevelNameList = (void *)uSave588;
+            GAM_g_stEngineStructure.ucPreviousLevel = ucSaveFa4;
+            GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel = ucSaveFa5;
+            GAM_g_stEngineStructure.hDrawSem = pvSaveDrawSem;
+            memcpy(&GAM_g_stEngineStructure.stEngineTimer, abSaveTimer, sizeof(GAM_g_stEngineStructure.stEngineTimer));
+            GAM_g_stEngineStructure.hLevelNameList = hSaveLevelNameList;
             GAM_g_stEngineStructure.eEngineMode = ucSaveMode;
         }
 
@@ -1056,15 +1048,15 @@ void fn_vInitLevelLoop(void)
             }
         }
 
-        *(unsigned int *)&gp_stLight = SNA_ulReadAndRelocateLong();
+        gp_stLight = (void *)SNA_ulReadAndRelocateLong();
         GAM_PC_g_hMainCharacterSO = (struct HIE_tdstSuperObject_ *)SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&AI_g_p_stMainActor = 0;
-        *(unsigned int *)&g_hCharacterLauchingSoundEvents = SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&g_hTextVisualMaterial = SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&g_hTextGameMaterialPub = SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&g_hTextGameMaterial = SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&g_hTextTexture = SNA_ulReadAndRelocateLong();
-        *(unsigned int *)&COL_g_d_lTaggedFacesTable = SNA_ulReadAndRelocateLong();
+        AI_g_p_stMainActor = NULL;
+        g_hCharacterLauchingSoundEvents = (HIE_tdstSuperObject *)SNA_ulReadAndRelocateLong();
+        g_hTextVisualMaterial = (ACP_tdxHandleOfMaterial)SNA_ulReadAndRelocateLong();
+        g_hTextGameMaterialPub = (GMT_tdxHandleToGameMaterial)SNA_ulReadAndRelocateLong();
+        g_hTextGameMaterial = (GMT_tdxHandleToGameMaterial)SNA_ulReadAndRelocateLong();
+        g_hTextTexture = (void *)SNA_ulReadAndRelocateLong();
+        COL_g_d_lTaggedFacesTable = (long *)SNA_ulReadAndRelocateLong();
         {
             unsigned int   *p_ulDst = (unsigned int *)g_a_hTextGeoObject;
             unsigned short *p_uwDst = (unsigned short *)g_a_xTextElement;
@@ -1107,9 +1099,9 @@ void fn_vInitLevelLoop(void)
         g_AlphabetCharacterPointer = (void *)SNA_ulReadAndRelocateLong();
         GLI_PC_g_p_stMenuBackgroundGeometricObject = (struct GEO_tdstGeometricObject_ *)SNA_ulReadAndRelocateLong();
         GLI_PC_g_hMenuBackgroundObject = GLI_PC_g_p_stMenuBackgroundGeometricObject->d_stListOfElements[0];
-        GAM_PC_g_ucMapMusicIsOn = (unsigned char)SNA_ulReadAndRelocateLong();
-        GAM_PC_g_hMapMusicSound = (int)SNA_ulReadAndRelocateLong();
-        GAM_PC_g_hMapMusicSound = (int)SND_fn_pGetBinEvent((unsigned long)GAM_PC_g_hMapMusicSound);
+        g_bBeginMapSoundEventFlag = (ACP_tdxBool)SNA_ulReadAndRelocateLong();
+        g_stBeginMapSoundEvent.Id = (tdxId)SNA_ulReadAndRelocateLong();
+        g_stBeginMapSoundEvent.pstPtr = (SND_tdstBlockEvent *)SND_fn_pGetBinEvent(g_stBeginMapSoundEvent.Id);
         SNA_vCloseGptFile();
 #ifdef RAYMAN2_WIDE_LEVELS
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
@@ -1180,7 +1172,7 @@ void fn_vInitLevelLoop(void)
 
 #ifndef RAYMAN2_NO_PROTECTION
         MMG_g_ulLCGState = gam_lcg_step(MMG_g_ulLCGState);
-        *(unsigned int *)&SNA_g_ulTableIndex = MMG_g_ulLCGState;
+        SNA_g_ulTableIndex = MMG_g_ulLCGState;
 #endif /* RAYMAN2_NO_PROTECTION */
         fn_vInitDeadLoop();                       /* 0x403150 */
 
@@ -1199,11 +1191,13 @@ void fn_vInitLevelLoop(void)
         SNA_PC_fn_vSetLoadType(1);
     }
 
-    if ((GAM_g_stEngineStructure.eEngineMode == 5 || GAM_g_stEngineStructure.eEngineMode == 3) &&
-        GAM_PC_g_ucMapMusicIsOn != 0)
+    if (GAM_g_stEngineStructure.eEngineMode == E_EM_ModeEnterLevel || GAM_g_stEngineStructure.eEngineMode == E_EM_ModeEnterGame)
     {
-        GAM_fn_lSaveBlockEventSlotMemory((void *)GAM_PC_g_hMapMusicSound, 0);
-        SND_fn_lSendRequestSound(-1, GAM_g_lSoundObjectTypeMusic, (void *)GAM_PC_g_hMapMusicSound, 0, (void *)0);
+        if (g_bBeginMapSoundEventFlag)
+        {
+            GAM_fn_lSaveBlockEventSlotMemory(g_stBeginMapSoundEvent.pstPtr, 0);
+            SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, g_stBeginMapSoundEvent, 0, NULL);
+        }
     }
 
     InitArrayOfDynamicFunction(g_a_pfnDynamicFunction);
@@ -1218,8 +1212,8 @@ void fn_vInitLevelLoop(void)
     IPT_fn_vActivateAllEntryElements();
     IPT_fn_vReadInput();
     IPT_fn_vReadInput();
-    *(unsigned int *)&g_hSOCurrentMainSector = 0;
-    *(unsigned int *)&g_hSOPreviousMainSector = 0;
+    g_hSOCurrentMainSector = NULL;
+    g_hSOPreviousMainSector = NULL;
     AGO_vInit();
 #ifdef RAYMAN2_LANGUAGE_ONCE
     GAM_fn_vLanguageOnceAfterLoad();
@@ -1268,8 +1262,8 @@ void fn_vDesInitLevelLoop(void)
     fn_vRemoveAllMicros();
     GAM_PC_fn_vFreeLevelMemoryUseFix();
 	LST2_M_DynamicInitAnchor(&GAM_g_stEngineStructure.hCameraList);
-    GAM_PC_g_hMainCharacterSO = 0;
-    *(unsigned int *)&AI_g_p_stMainActor = 0;
+    GAM_PC_g_hMainCharacterSO = NULL;
+    AI_g_p_stMainActor = NULL;
 	LST2_M_DynamicInitAnchor(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList);
     fn_vReputGameViewportCamera();
 }

@@ -29,7 +29,7 @@ static long          gs_bProgressRefreshed = 0;
                   GLI_C_ulProgressRefreshPeriod ago
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vRefreshProgressUiIfDue(char *p_stUiObject)
+void __cdecl GLI_fn_vRefreshProgressUiIfDue(struct GLI_PC_stProgressUi *p_stUiObject)
 {
     unsigned long ulNow = GetTickCount();
 

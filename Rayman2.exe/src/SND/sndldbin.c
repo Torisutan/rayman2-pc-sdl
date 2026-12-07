@@ -116,8 +116,8 @@ SND_pc_tdstBankDescElt *SND_pc_fn_pstCreateBankDescriptor(int lBankId, int lLeve
 {
     SND_pc_tdstBankDescElt *pElt;
 
-    pElt = (SND_pc_tdstBankDescElt *)SND_fn_pvMallocSnd(0x48);
-    memset(pElt, 0, 0x48);
+    pElt = (SND_pc_tdstBankDescElt *)SND_fn_pvMallocSnd(sizeof(SND_pc_tdstBankDescElt));
+    memset(pElt, 0, sizeof(SND_pc_tdstBankDescElt));
     pElt->pPrev = NULL;
     pElt->pvAnchor = NULL;
     pElt->pNext = NULL;

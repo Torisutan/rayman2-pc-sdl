@@ -3,8 +3,8 @@
 
 /* 0x005116EC */
 extern unsigned char SNA_PC_g_ucMemorySnapshot;
-/* 0x005116F2 */
-extern unsigned char SNA_PC_g_a_ucLoadKey[4];
-#define GAM_PC_g_ucAlwaysSpawnCounter (SNA_PC_g_a_ucLoadKey[2])
+
+#include "MMG/SNA_reloc.h"
+#define GAM_PC_g_ucAlwaysSpawnCounter (SNA_PC_g_uLoadKey.a_ucByte[2])
 
 #endif

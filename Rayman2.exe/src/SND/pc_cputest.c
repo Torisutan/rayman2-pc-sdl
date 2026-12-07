@@ -445,36 +445,22 @@ SndBool __stdcall SND_fn_bTestSnd_WinMM(SND_pc_tdstWaveFormat *p_stFormat)
 SndBool __stdcall SND_fn_bTestSnd_Win32(void)
 {
     SND_pc_tdstOsVersion stVersion;
-    unsigned long *pulCur;
-    int iCount;
 
-    pulCur = (unsigned long *)&stVersion;
-    for (iCount = 0x25; iCount != 0; iCount = iCount - 1)
-    {
-        *pulCur = 0;
-        pulCur = pulCur + 1;
-    }
-    stVersion.dwOSVersionInfoSize = 0x94;
+    memset(&stVersion, 0, sizeof(stVersion));
+    stVersion.dwOSVersionInfoSize = sizeof(stVersion);
     SND_pc_M_bGetOsVersion(&stVersion);
-    return stVersion.dwPlatformId != 0;
+    return stVersion.dwPlatformId != VER_PLATFORM_WIN32s;
 }
 
 /* 0x0045B600 */
 SndBool __stdcall SND_fn_bTestSnd_WinNT(void)
 {
     SND_pc_tdstOsVersion stVersion;
-    unsigned long *pulCur;
-    int iCount;
 
-    pulCur = (unsigned long *)&stVersion;
-    for (iCount = 0x25; iCount != 0; iCount = iCount - 1)
-    {
-        *pulCur = 0;
-        pulCur = pulCur + 1;
-    }
-    stVersion.dwOSVersionInfoSize = 0x94;
+    memset(&stVersion, 0, sizeof(stVersion));
+    stVersion.dwOSVersionInfoSize = sizeof(stVersion);
     SND_pc_M_bGetOsVersion(&stVersion);
-    return stVersion.dwPlatformId == 2;
+    return stVersion.dwPlatformId == VER_PLATFORM_WIN32_NT;
 }
 
 #if defined(_DLL_COMPILATION_MODE)

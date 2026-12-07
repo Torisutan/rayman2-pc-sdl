@@ -2,17 +2,14 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/clip_staging.h"
 #include "GliDX6vf/GLI_DiagLog.h"
-
-#define TEX_XADDU_OFFSET            0x20
-#define TEX_XADDV_OFFSET            0x24
-#define TEX_INCREMENT_IS_ENABLE     0x28
+#include "GLI/GLI_types.h"
 
 __declspec(dllexport) void __cdecl
 GLI_DRV_vSendSpriteToClipWithUV(float *param_1, float *param_2,
                                   float param_3, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {
     unsigned int uVar4;
-    int tex;
+    GLI_tdstTexture *tex;
     float u_off, v_off;
 
     GLI_M_DiagCountSend();
@@ -66,15 +63,15 @@ GLI_DRV_vSendSpriteToClipWithUV(float *param_1, float *param_2,
     *(unsigned int *)(GLI_g_pStagingCursor + 0x54) = uVar4;
     *(unsigned int *)(GLI_g_pStagingCursor + 0x74) = uVar4;
 
-    tex = (int)p_stGlobals->p_stCurrentTexture;
+    tex = p_stGlobals->p_stCurrentTexture;
 
 #ifdef GLI_DX6_FIXES
-    if (tex != 0 && *(int *)((unsigned char *)tex + TEX_INCREMENT_IS_ENABLE) != 0) {
+    if (tex != NULL && tex->lIncrementIsEnable != 0) {
 #else
-    if (*(int *)((unsigned char *)tex + TEX_INCREMENT_IS_ENABLE) != 0) {
+    if (tex->lIncrementIsEnable != 0) {
 #endif
-        u_off = *(float *)((unsigned char *)tex + TEX_XADDU_OFFSET);
-        v_off = *(float *)((unsigned char *)tex + TEX_XADDV_OFFSET);
+        u_off = tex->xAddU;
+        v_off = tex->xAddV;
         *(float *)(GLI_g_pStagingCursor + 0x58) = param_2[4] + u_off;
         *(float *)(GLI_g_pStagingCursor + 0x5c) = param_2[5] + v_off;
         *(float *)(GLI_g_pStagingCursor + 0x78) = param_2[6] + u_off;

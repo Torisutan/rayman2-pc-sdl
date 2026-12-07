@@ -1467,8 +1467,6 @@ void __cdecl fn_vMSLightSetBigAlpha(void *h_MSLight, float xAlpha);
 void __cdecl fn_vMSLightSetGiroPhare(void *h_MSLight, unsigned char bOnOff, float xStep);
 void __cdecl fn_vMSLightSetPulse(void *h_MSLight, unsigned char bOnOff, float xStep, float xMaxRange);
 
-long __cdecl SND_fn_lSendRequestSound(long indice, long type, void *evt, long prio, void *proc);
-
 unsigned char __cdecl fn_ucSetDsgVar(unsigned char ucId, unsigned char ucIndex,
                                      AI_tdstMind *p_stMind, AI_tdstGetSetParam *p_stGetSetParam);
 

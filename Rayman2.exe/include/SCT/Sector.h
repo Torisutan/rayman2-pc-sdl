@@ -3,6 +3,7 @@
 
 #include "LST/LstDef2.h"
 #include "HIE/HIE_types.h"
+#include "SND/sndtype.h"
 
 typedef struct SECT_tdstListOfSOCharacters_ *SECT_tdxHandleOfElementLstCharacter;
 LST2_M_DynamicUseListOf(SECT_tdxHandleOfElementLstCharacter);
@@ -46,7 +47,7 @@ LST2_M_StaticUseListOf(SCT_tdxHandleOfLstSoundEvent);
 struct SCT_tdstListOfSoundEvent_
 {
     HIE_tdstSuperObject *hPointerOfSectorSO;
-    void *uSoundEvent;
+    SND_tduRefEvt uSoundEvent;
     LST2_M_StaticElementDeclaration(SCT_tdxHandleOfLstSoundEvent)
 };
 

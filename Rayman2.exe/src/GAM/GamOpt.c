@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <malloc.h>
 #ifdef WIN32
 #include <io.h>
 #include <direct.h>
@@ -58,7 +59,6 @@ static char GAM_SS_szOptionsVersion[] = "V1";
 
 extern void fn_vValidateAllOption(void);
 extern unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile);
-extern void *_alloca(unsigned int);                        /* 0x0045FE80 */
 
 unsigned char __cdecl fn_bLoadDefaultGameOptions(void);
 

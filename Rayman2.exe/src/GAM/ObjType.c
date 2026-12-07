@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "GAM/ObjType.h"
 
 /* 0x00403604 */

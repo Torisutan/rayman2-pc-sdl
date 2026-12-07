@@ -15,8 +15,6 @@
 #define Mmg_g_ucModuleId                    g_ucMmgModuleId
 #define g_ucMmgModuleId                     Mmg_g_ucModuleId
 
-typedef unsigned long Mmg_unitAlloc;
-
 #include <string.h>
 #include <stdint.h>
 
@@ -68,13 +66,6 @@ typedef struct MMG_tdstPoolMeta {
 #include "MMG/CpaMmg.h"
 #include "MMG/PrivMmg.h"
 
-typedef struct tdstBlockInfoPriv_PC {
-    void *p_cBeginBlock;
-    void *p_cEndBlock;
-    void *p_cFirstFree;
-    void *p_cMaxMem;
-} tdstBlockInfoPriv_PC;
-
 void __cdecl Mmg_fn_vTestMallocIntegrityAt(void *p_vMemBlock)
 {
     (void)p_vMemBlock;
@@ -123,7 +114,7 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
     struct tdstBlockInfoPriv_ *p_stMyBlockInfo = _p_stMyBlocksInfo+_ucBlockId;
     char          *p_cBegin;
     unitAlloc      ulI; /* an address: the allocation unit's size (pointer-sized on the 64-bit targets) */
-    Mmg_unitAlloc *p_uaPtr;
+    unitAlloc     *p_uaPtr;
     unsigned char  ucAlignment;
 
     (void)_ucModuleId; (void)_ulMaxNbStaticMalloc;
@@ -167,13 +158,13 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
             p_stMyBlockInfo->p_cFirstFree = p_cBegin;
             p_stMyBlockInfo->p_cMaxMem    = p_cBegin;
 
-            p_uaPtr      = (Mmg_unitAlloc *)p_cBegin;
-            *p_uaPtr     = (Mmg_unitAlloc)(_ulSize >> C_uwShiftAllocSize);
-            *(p_uaPtr+1) = (Mmg_unitAlloc)0;
+            p_uaPtr      = (unitAlloc *)p_cBegin;
+            *p_uaPtr     = (unitAlloc)(_ulSize >> C_uwShiftAllocSize);
+            *(p_uaPtr+1) = (unitAlloc)0;
 
             if (_ucMode & C_FillTheBlockWithCleanKeyFlag)
             {
-                for (p_uaPtr = ((Mmg_unitAlloc *)p_cBegin) + C_ucFreeHeaderSize,
+                for (p_uaPtr = ((unitAlloc *)p_cBegin) + C_ucFreeHeaderSize,
                          _ulSize -= (unsigned long)(ucAlignment << 1);
                      _ulSize > 0;
                      _ulSize -= ucAlignment, p_uaPtr++)
@@ -217,50 +208,41 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 }
 
 /* 0x004425d0 */
-typedef int CpaMmg_Mmg_fn_vFreeBlock_knob0, CpaMmg_Mmg_fn_vFreeBlock_knob1;
+void Mmg_fn_vFreeBlock (unsigned char ucBlockId, unsigned char ucModuleId, struct tdstBlockInfoPriv_ *p_stMyBlocksInfo){
+        char * p_cBegin;
+        unitAlloc * p_uaPtr;
+		struct tdstBlockInfoPriv_ *p_stMyBlockInfo = p_stMyBlocksInfo+ucBlockId;
 
-typedef int CpaMmg_Mmg_fn_vFreeBlock_knob0, CpaMmg_Mmg_fn_vFreeBlock_knob1,
-	CpaMmg_Mmg_fn_vFreeBlock_knob2, CpaMmg_Mmg_fn_vFreeBlock_knob3;
-void Mmg_fn_vFreeBlock (unsigned char ucBlockId, unsigned char ucModuleId, struct tdstBlockInfoPriv_ *p_stMyBlocksInfo)
-{
-    struct tdstBlockInfoPriv_ *p_stMyBlockInfo = p_stMyBlocksInfo+ucBlockId;
-    char          *p_cBegin = p_stMyBlockInfo->p_cBeginBlock;
-    unsigned long *p_uaPtr;
+        p_cBegin = p_stMyBlockInfo->p_cBeginBlock;
 
-    (void)ucModuleId;
+		if (p_stMyBlockInfo->p_cFirstFree != C_FirstFreeValueForBlockWithoutFree){
 
-    if (p_stMyBlockInfo->p_cFirstFree != C_FirstFreeValueForBlockWithoutFree)
-    {
+			p_uaPtr = (unitAlloc *) p_cBegin ;
+			*p_uaPtr = (unitAlloc) (((unitAlloc)(p_stMyBlockInfo->p_cEndBlock - p_cBegin + 1))>> C_uwShiftAllocSize );
+			p_uaPtr ++;
+			*p_uaPtr = (unitAlloc) 0;
 
-        p_uaPtr  = (unsigned long *)p_cBegin;
-        *p_uaPtr = ((unsigned long)(p_stMyBlockInfo->p_cEndBlock - p_cBegin + 1)) >> C_uwShiftAllocSize;
-        p_uaPtr++;
-        *p_uaPtr = 0;
-        p_stMyBlockInfo->p_cFirstFree = p_cBegin;
-        p_stMyBlockInfo->p_cMaxMem    = p_cBegin - 1;
-    }
-    else
-    {
+			p_stMyBlockInfo->p_cFirstFree = p_cBegin;
+			p_stMyBlockInfo->p_cMaxMem = p_cBegin-1;
+		}
+		else
+		{
+			tdstInformationHeaderOfBolckWithoutFree *p_stInfoBlockHeader;
 
-        tdstInformationHeaderOfBolckWithoutFree *p_stInfoBlockHeader =
-            (tdstInformationHeaderOfBolckWithoutFree *)p_cBegin;
+			p_stInfoBlockHeader = (tdstInformationHeaderOfBolckWithoutFree*) p_cBegin;
+			p_stMyBlockInfo->p_cMaxMem = p_cBegin + p_stInfoBlockHeader->ucBoundededHeaderSize-1;
 
-        p_stMyBlockInfo->p_cMaxMem =
-            p_cBegin + p_stInfoBlockHeader->ucBoundededHeaderSize - 1;
+			if (p_stInfoBlockHeader->ucMode & C_FillTheBlockWithCleanKeyFlag){
+				for (p_cBegin = p_stMyBlockInfo->p_cMaxMem+1; p_cBegin <= p_stMyBlockInfo->p_cEndBlock; p_cBegin++){
+						*p_cBegin = (char) C_uaCleanKeyForBlockWithoutFree;
+				}
+			}
 
-        if (p_stInfoBlockHeader->ucMode & C_FillTheBlockWithCleanKeyFlag)
-        {
-            for (p_cBegin = p_stMyBlockInfo->p_cMaxMem + 1;
-                 p_cBegin <= p_stMyBlockInfo->p_cEndBlock; p_cBegin++)
-                *p_cBegin = (char)C_uaCleanKeyForBlockWithoutFree;
-        }
-
-        if ((p_stInfoBlockHeader->ucMode & C_Check_OverflowFlag) &&
-            (unsigned long)(p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem) >= C_SizeOfOverflowCheckKey)
-        {
-            Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem + 1);
-        }
-    }
+			if ((p_stInfoBlockHeader->ucMode & C_Check_OverflowFlag) &&
+				(p_stMyBlockInfo->p_cEndBlock - p_stMyBlockInfo->p_cMaxMem)>= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)){
+				Mmg_fn_vWriteOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1);
+			}
+		}
 }
 
 /* 0x00442650 */
@@ -322,8 +304,8 @@ void __cdecl fn_vDynFree(void *pUser, unsigned char ucChannel)
 /* 0x00442770 */
 void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned char ucChannel)
 {
-    unsigned long *p_uaTmp;
-    unsigned long *p_uaSizeMalloc;
+    unitAlloc *p_uaTmp;
+    unitAlloc *p_uaSizeMalloc;
     long           lDiffSize;
 
     Mmg_MEnterCriticalSection();
@@ -341,7 +323,7 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
     ulSize >>= C_uwShiftAllocSize;
     ulSize += (C_ucMallocHeaderSize + C_ucMallocFooterSize);
 
-    p_uaSizeMalloc = ((unsigned long *)p_vMemBlock) - C_ucMallocHeaderSize;
+    p_uaSizeMalloc = ((unitAlloc *)p_vMemBlock) - C_ucMallocHeaderSize;
     lDiffSize = (long)(*p_uaSizeMalloc - ulSize);
 
     if (lDiffSize == 0) {
@@ -354,7 +336,7 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
         ulSize -= (C_ucMallocHeaderSize + C_ucMallocFooterSize);
         ulSize <<= C_uwShiftAllocSize;
 
-        p_uaTmp = (unsigned long *)fn_p_vDynAlloc((ulSize - (C_ucMallocHeaderSize + C_ucMallocFooterSize)) << C_uwShiftAllocSize, ucChannel);
+        p_uaTmp = (unitAlloc *)fn_p_vDynAlloc((ulSize - (C_ucMallocHeaderSize + C_ucMallocFooterSize)) << C_uwShiftAllocSize, ucChannel);
 
         memcpy((void *)p_uaTmp, p_vMemBlock, ((unsigned long)((*p_uaSizeMalloc - (unsigned long)lDiffSize - C_ucMallocFooterSize - C_ucMallocHeaderSize))) << C_uwShiftAllocSize);
 
@@ -367,7 +349,7 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
 
         lDiffSize = -lDiffSize;
 
-        p_uaTmp = (unsigned long *)fn_p_vDynAlloc((ulSize - (C_ucMallocHeaderSize + C_ucMallocFooterSize)) << C_uwShiftAllocSize, ucChannel);
+        p_uaTmp = (unitAlloc *)fn_p_vDynAlloc((ulSize - (C_ucMallocHeaderSize + C_ucMallocFooterSize)) << C_uwShiftAllocSize, ucChannel);
 
         memcpy((void *)p_uaTmp, p_vMemBlock, (*p_uaSizeMalloc - C_ucMallocFooterSize - C_ucMallocHeaderSize) << C_uwShiftAllocSize);
 
@@ -999,40 +981,24 @@ void *__cdecl fn_p_vGenRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
 }
 
 /* 0x004431E0 */
-void __cdecl Mmg_fn_vWhereIs(void           *p_vPtr,
-                             unsigned short *p_uwModuleBlockId,
-                             void          **pp_vBeginAdr)
-{
-    unsigned char ucModuleId;
-    unsigned char ucBlockId;
-    *p_uwModuleBlockId = 0xFFFF;
+void Mmg_fn_vWhereIs (void * p_vPtr, unsigned short *p_uwModuleBlockId, void ** pp_vBeginAdr){
+	unsigned char ucModuleId, ucBlockId;
+    tdstBlockInfoPriv *a_stMyBlockInfo;
 
-    for (ucModuleId = 0;
-         ucModuleId < g_ucErmNbOfModule && *p_uwModuleBlockId == 0xFFFF;
-         ucModuleId++)
-    {
-        tdstBlockInfoPriv_PC *a_stMyBlockInfo =
-            (tdstBlockInfoPriv_PC *)g_a_p_stMmgModuleBlocksInfo[ucModuleId];
-
-        if (a_stMyBlockInfo != NULL) {
-            for (ucBlockId = 0;
-                 ucBlockId < g_a_ucBlocksNbInModule[ucModuleId] &&
-                 *p_uwModuleBlockId == 0xFFFF;
-                 ucBlockId++, a_stMyBlockInfo++)
-            {
-                if (a_stMyBlockInfo != NULL &&
-                    a_stMyBlockInfo->p_cBeginBlock != C_p_cBlockNotValidKey) {
-                    if (p_vPtr >= a_stMyBlockInfo->p_cBeginBlock &&
-                        p_vPtr <= a_stMyBlockInfo->p_cEndBlock) {
-                        *p_uwModuleBlockId =
-                            (unsigned short)(((unsigned int)ucModuleId << 8) |
-                                             (unsigned int)ucBlockId);
-                        *pp_vBeginAdr = a_stMyBlockInfo->p_cBeginBlock;
-                    }
-                }
-            }
-        }
-    }
+	*p_uwModuleBlockId = 0xFFFF;
+	for (ucModuleId=0; (ucModuleId<g_ucErmNbOfModule) && (*p_uwModuleBlockId == 0xFFFF); ucModuleId++){
+        a_stMyBlockInfo = g_a_p_stMmgModuleBlocksInfo[ucModuleId];
+		if (a_stMyBlockInfo != NULL){
+			for (ucBlockId=0; (ucBlockId<g_a_ucBlocksNbInModule[ucModuleId]) && (*p_uwModuleBlockId == 0xFFFF); ucBlockId++, a_stMyBlockInfo++){
+				if ( (a_stMyBlockInfo != NULL) && (a_stMyBlockInfo->p_cBeginBlock != C_p_cBlockNotValidKey)){
+					if ((p_vPtr >= (void *)a_stMyBlockInfo->p_cBeginBlock) && (p_vPtr <= (void *)a_stMyBlockInfo->p_cEndBlock)){
+						*p_uwModuleBlockId = (unsigned short)((ucModuleId<<8) | ucBlockId);
+						*pp_vBeginAdr = (void *)a_stMyBlockInfo->p_cBeginBlock;
+					}
+				}
+			}
+		}
+	}
 }
 
 /* 0x00443280 */
@@ -1139,27 +1105,20 @@ void __cdecl Mmg_fn_vStopMmgModule(void)
 }
 
 /* 0x00443490 */
-void __cdecl Mmg_fn_v_InitMmg(unsigned char ucModuleId,
-                              unsigned char ucMaxBlocksNb,
-                              unsigned long ulMaxNbDynamicMalloc)
+void Mmg_fn_v_InitMmg(unsigned char ucModuleId, unsigned char ucMaxBlocksNb, unsigned long ulMaxNbDynamicMalloc)
+
 {
-    unsigned char  ucI;
-    unsigned long *pulFill;
+	unsigned char ucI;
+	tdstBlockInfoPriv *p_stMyBlockInfo;
 
-    (void)ulMaxNbDynamicMalloc;
+		if (ucMaxBlocksNb > 0){
+			g_a_p_stMmgModuleBlocksInfo[ucModuleId] = (tdstBlockInfoPriv *) CPA_MALLOC (sizeof (tdstBlockInfoPriv) * ucMaxBlocksNb);
 
-    if (ucMaxBlocksNb > 0) {
-        pulFill = (unsigned long *)CPA_MALLOC((unsigned long)ucMaxBlocksNb << 4);
-        g_a_p_stMmgModuleBlocksInfo[ucModuleId] =
-            (struct tdstBlockInfoPriv_ *)pulFill;
-
-        for (ucI = 0; ucI < ucMaxBlocksNb; ucI++) {
-            *pulFill = 0xffffffffu;
-            pulFill += 4;
-        }
-
-        g_a_ucBlocksNbInModule[ucModuleId] = ucMaxBlocksNb;
-    }
+			for (ucI=0, p_stMyBlockInfo = g_a_p_stMmgModuleBlocksInfo[ucModuleId];ucI<ucMaxBlocksNb; ucI++, p_stMyBlockInfo++){
+				p_stMyBlockInfo->p_cBeginBlock = C_p_cBlockNotValidKey;
+			}
+			g_a_ucBlocksNbInModule[ucModuleId] = ucMaxBlocksNb;
+		}
 }
 
 void __cdecl Mmg_fn_v_StopMmg(unsigned char ucModuleId)
@@ -1181,31 +1140,23 @@ void __cdecl Mmg_fn_v_StopMmg(unsigned char ucModuleId)
 }
 
 /* 0x00443560 */
-void __cdecl Mmg_fn_vGiveInformationBlock(unsigned char  ucModuleId,
-                                          unsigned char  ucBlockId,
-                                          tdstBlockInfo *p_stMyBlockInfo)
-{
-    tdstBlockInfoPriv_PC *p_stPriv =
-        (tdstBlockInfoPriv_PC *)g_a_p_stMmgModuleBlocksInfo[ucModuleId]
-        + ucBlockId;
+void Mmg_fn_vGiveInformationBlock(unsigned char ucModuleId, unsigned char ucBlockId, struct tdstBlockInfo_ *p_stMyBlockInfoForOutside){
+	struct tdstBlockInfoPriv_ * p_stMyStBlockInfo;
 
-    p_stMyBlockInfo->p_cBeginBlock = p_stPriv->p_cBeginBlock;
-    p_stMyBlockInfo->p_cEndBlock   = p_stPriv->p_cEndBlock;
-    p_stMyBlockInfo->p_cFirstFree  = p_stPriv->p_cFirstFree;
-    p_stMyBlockInfo->p_cMaxMem     = p_stPriv->p_cMaxMem;
+	p_stMyStBlockInfo = g_a_p_stMmgModuleBlocksInfo[ucModuleId]+ucBlockId;
+	p_stMyBlockInfoForOutside->p_cBeginBlock = p_stMyStBlockInfo->p_cBeginBlock;
+	p_stMyBlockInfoForOutside->p_cEndBlock = p_stMyStBlockInfo->p_cEndBlock;
+	p_stMyBlockInfoForOutside->p_cFirstFree = p_stMyStBlockInfo->p_cFirstFree;
+	p_stMyBlockInfoForOutside->p_cMaxMem = p_stMyStBlockInfo->p_cMaxMem;
 }
 
 /* 0x004435A0 */
-void __cdecl Mmg_fn_vSaveInformationBlock(unsigned char  ucModuleId,
-                                          unsigned char  ucBlockId,
-                                          tdstBlockInfo *p_stMyBlockInfo)
-{
-    tdstBlockInfoPriv_PC *p_stPriv =
-        (tdstBlockInfoPriv_PC *)g_a_p_stMmgModuleBlocksInfo[ucModuleId]
-        + ucBlockId;
+void Mmg_fn_vSaveInformationBlock(unsigned char ucModuleId, unsigned char ucBlockId, struct tdstBlockInfo_ *p_stMyBlockInfoFromOutside){
+	struct tdstBlockInfoPriv_ * p_stMyStBlockInfo;
 
-    p_stPriv->p_cBeginBlock = p_stMyBlockInfo->p_cBeginBlock;
-    p_stPriv->p_cEndBlock   = p_stMyBlockInfo->p_cEndBlock;
-    p_stPriv->p_cFirstFree  = p_stMyBlockInfo->p_cFirstFree;
-    p_stPriv->p_cMaxMem     = p_stMyBlockInfo->p_cMaxMem;
+	p_stMyStBlockInfo = g_a_p_stMmgModuleBlocksInfo[ucModuleId]+ucBlockId;
+	p_stMyStBlockInfo->p_cBeginBlock = p_stMyBlockInfoFromOutside->p_cBeginBlock ;
+	p_stMyStBlockInfo->p_cEndBlock = p_stMyBlockInfoFromOutside->p_cEndBlock;
+	p_stMyStBlockInfo->p_cFirstFree = p_stMyBlockInfoFromOutside->p_cFirstFree;
+	p_stMyStBlockInfo->p_cMaxMem = p_stMyBlockInfoFromOutside->p_cMaxMem;
 }

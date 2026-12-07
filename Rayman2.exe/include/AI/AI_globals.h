@@ -75,11 +75,6 @@ EXTERN long AI_g_iNumLoop;
 
 #define AI_g_p_stMainActor             (GAM_g_stEngineStructure.g_hNextMainActor)
 
-#define AI_g_ulTrameNumber             (*(unsigned long *)(GAM_ENGINE_BASE + 0x64))
-#define AI_GES_ucPreviousLevel         (*(unsigned char *)(GAM_ENGINE_BASE + 0xC24))
-#define AI_GES_ucExitIdToQuitPrevLevel (*(unsigned char *)(GAM_ENGINE_BASE + 0xC25))
-#define AI_GES_xDemoMode               (*(unsigned char *)(GAM_ENGINE_BASE + 0xC27))
-
 #undef EXTERN
 #if !defined(D_AI_VariableDefine)
 #define EXTERN extern
@@ -102,19 +97,14 @@ EXTERN unsigned char g_ucNRule;
 extern long  AI_TEXT_gai_IntParameters[10];
 extern float AI_TEXT_gax_RealParameters[10];
 
-#define AI_TA_p_stFixViewportAttr ((void *)(GAM_ENGINE_BASE + 0x154))
-
 #ifdef RAYMAN2_WIDESCREEN
 /* width of the 4:3 band: superimposed objects are scaled to it (width / 640) */
 #include "GLI/GLI_ratio.h"
 #define AI_TA_dwScreenWidth \
     ((unsigned long)MTH_M_xRealToLong(MTH_M_xMul(GLI_g_xSafeAreaRatio, MTH_M_xLongToReal( \
-        ((struct GLD_tdstViewportAttributes_ *)AI_TA_p_stFixViewportAttr)->dwWidth))))
+        GAM_g_stEngineStructure.stFixViewportAttr.dwWidth))))
 #else
-#define AI_TA_dwScreenWidth \
-    (((struct GLD_tdstViewportAttributes_ *)AI_TA_p_stFixViewportAttr)->dwWidth)
+#define AI_TA_dwScreenWidth (GAM_g_stEngineStructure.stFixViewportAttr.dwWidth)
 #endif /* RAYMAN2_WIDESCREEN */
-#define AI_TA_dwScreenHeight \
-    (((struct GLD_tdstViewportAttributes_ *)AI_TA_p_stFixViewportAttr)->dwHeight)
 
 #define AI_OPT_p_stLanguageTable  ((char *)GAM_g_stEngineStructure.p_stLanguageTable)

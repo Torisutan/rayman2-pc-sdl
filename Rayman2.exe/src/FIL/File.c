@@ -74,26 +74,10 @@ static const char FIL_g_szModeRb_storage[] = "rb";
 
 FIL_tdstFileInConcatFile *FIL_g_hGlobalFileInConcatFile;   /* 0x004b9c48 */
 
-typedef struct FIL_tdstFileNameListElement_ FIL_tdstFileNameListElement;
-typedef struct FIL_tdstFileNameListAnchor_s  FIL_tdstFileNameListAnchor;
-
-struct FIL_tdstFileNameListElement_ {
-    FIL_tdstFileNameListElement *p_stNext;
-    FIL_tdstFileNameListElement *p_stPrev;
-    FIL_tdstFileNameListAnchor  *p_stAnchor;
-    char *szFileName;
-};
-
-struct FIL_tdstFileNameListAnchor_s {
-    FIL_tdstFileNameListElement *p_stHead;
-    FIL_tdstFileNameListElement *p_stTail;
-    int iCount;
-};
-
 /* 0x004a68ec */
 unsigned char FIL_g_ucFILModuleId = 0xFF;
 
-static void __cdecl FIL_vSearchOneDirectory(FIL_tdstFileNameListAnchor *p_stAnchor, char *szPattern, unsigned long ulAttrib);
+static void __cdecl FIL_vSearchOneDirectory(FIL_tdxHandleToFileNameList hFileNameList, char *szPattern, unsigned long ulAttrib);
 
 void __cdecl FIL_vFillCacheFromFile(FIL_tdstFileInConcatFile *hHandleToFile);
 
@@ -103,7 +87,7 @@ long __cdecl FIL_fn_lReadFileInConcatFile(void *p_vBuffer, long lSize, long lNum
 
 #define FIL_g_szSearchPathPrefix ("")
 
-void __cdecl FIL_vAddMatchToFileNameList(FIL_tdstFileNameListAnchor *p_stAnchor, char *szBase, FIL_tdstFindData32 *p_stFindData, unsigned long ulAttribMask);
+void __cdecl FIL_vAddMatchToFileNameList(FIL_tdxHandleToFileNameList hFileNameList, char *szBase, FIL_tdstFindData32 *p_stFindData, unsigned long ulAttribMask);
 
 #pragma pack(push, 1)
 typedef struct
@@ -186,8 +170,6 @@ FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
     }
     return pFile;
 }
-
-unsigned char __cdecl FIL_fn_bSetConcatPathElement(void *hConcatFile, unsigned long ulPathNumber, char *p_szPathName);
 
 unsigned char __cdecl FIL_fn_bSetConcatFileElement(void *hConcatFile, unsigned long ulFileNumber, char *p_szFileName);
 
@@ -356,12 +338,12 @@ void __cdecl FIL_LoadGFLikeImageToRecord(void       *hConcatFile,
 }
 
 /* 0x00494040 */
-void __cdecl FIL_vAddMatchToFileNameList(FIL_tdstFileNameListAnchor *p_stAnchor,
+void __cdecl FIL_vAddMatchToFileNameList(FIL_tdxHandleToFileNameList hFileNameList,
                                                 char *szBase,
                                                 FIL_tdstFindData32 *p_stFindData,
                                                 unsigned long ulAttribMask)
 {
-    FIL_tdstFileNameListElement *p_stElem;
+    FIL_tdxHandleToFileNameListElement p_stElem;
 
     if ((p_stFindData->attrib & ulAttribMask) == 0)
         return;
@@ -370,7 +352,7 @@ void __cdecl FIL_vAddMatchToFileNameList(FIL_tdstFileNameListAnchor *p_stAnchor,
         strcmp(p_stFindData->name, "..") == 0)
         return;
 
-    p_stElem = (FIL_tdstFileNameListElement *)GLI_PC_fn_p_vAlloc(sizeof(FIL_tdstFileNameListElement));
+    p_stElem = (FIL_tdxHandleToFileNameListElement)GLI_PC_fn_p_vAlloc(sizeof(struct FIL_tdstFileNameListElement_));
 
     if (*szBase == '\0') {
         p_stElem->szFileName =
@@ -383,15 +365,7 @@ void __cdecl FIL_vAddMatchToFileNameList(FIL_tdstFileNameListAnchor *p_stAnchor,
         sprintf(p_stElem->szFileName, "%s\\%s", szBase, p_stFindData->name);
     }
 
-    p_stElem->p_stAnchor = p_stAnchor;
-    p_stElem->p_stPrev   = p_stAnchor->p_stTail;
-    if (p_stAnchor->p_stHead == NULL) {
-        p_stAnchor->p_stHead = p_stElem;
-    } else {
-        p_stAnchor->p_stTail->p_stNext = p_stElem;
-    }
-    p_stAnchor->p_stTail = p_stElem;
-    p_stAnchor->iCount++;
+    LST2_M_DynamicAddTail(&hFileNameList->hFileNameListAnchor, p_stElem);
 }
 
 char FIL_g_aaszPathRegistry[FIL_PATH_BUFFER_COUNT][FIL_PATH_BUFFER_SIZE];
@@ -484,43 +458,21 @@ unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory(char *_szFileName)
 }
 
 /* 0x00492900 */
-void *__cdecl FIL_fn_hSearchFile(char *_szFileName, unsigned long ulAttrib)
+FIL_tdxHandleToFileNameList __cdecl FIL_fn_hSearchFile(char *_szFileName, unsigned long ulAttrib)
 {
-    FIL_tdstFileNameListAnchor *p_stAnchor;
+    FIL_tdxHandleToFileNameList hFileNameList;
 
-    p_stAnchor = (FIL_tdstFileNameListAnchor *)GLI_PC_fn_p_vAlloc(0xc);
-    p_stAnchor->p_stHead = NULL;
-    p_stAnchor->p_stTail = NULL;
-    p_stAnchor->iCount   = 0;
+    hFileNameList = (FIL_tdxHandleToFileNameList)GLI_PC_fn_p_vAlloc(sizeof(struct FIL_tdstFileNameList_));
+    LST2_M_DynamicInitAnchor(&hFileNameList->hFileNameListAnchor);
 
-    FIL_vSearchOneDirectory(p_stAnchor, _szFileName, ulAttrib);
-    return p_stAnchor;
+    FIL_vSearchOneDirectory(hFileNameList, _szFileName, ulAttrib);
+    return hFileNameList;
 }
 
 /* 0x00492930 */
-void __cdecl FIL_fn_vDestroyOnElementInFileNameList(FIL_tdstFileNameListElement *hFileNameListElement)
+void __cdecl FIL_fn_vDestroyOnElementInFileNameList(FIL_tdxHandleToFileNameListElement hFileNameListElement)
 {
-
-    if (hFileNameListElement->p_stNext != NULL) {
-        hFileNameListElement->p_stNext->p_stPrev = hFileNameListElement->p_stPrev;
-    }
-    if (hFileNameListElement->p_stPrev != NULL) {
-        hFileNameListElement->p_stPrev->p_stNext = hFileNameListElement->p_stNext;
-    }
-
-    if (hFileNameListElement->p_stAnchor != NULL) {
-        hFileNameListElement->p_stAnchor->iCount--;
-        if (hFileNameListElement->p_stAnchor->p_stHead == hFileNameListElement) {
-            hFileNameListElement->p_stAnchor->p_stHead = hFileNameListElement->p_stNext;
-        }
-        if (hFileNameListElement->p_stAnchor->p_stTail == hFileNameListElement) {
-            hFileNameListElement->p_stAnchor->p_stTail = hFileNameListElement->p_stPrev;
-        }
-    }
-
-    hFileNameListElement->p_stNext   = NULL;
-    hFileNameListElement->p_stPrev   = NULL;
-    hFileNameListElement->p_stAnchor = NULL;
+    LST2_M_DynamicIsolate(hFileNameListElement);
 
     GLI_PC_fn_vFree((void **)&hFileNameListElement->szFileName);
     GLI_PC_fn_vFree((void **)&hFileNameListElement);
@@ -654,23 +606,17 @@ unsigned long __cdecl FIL_fn_ulGetFileSize(char *szFileName)
     return (unsigned long)lLength;
 }
 
-void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName,
-                                     int iPixelData,
-                                     int iWidth,
-                                     int iHeight,
-                                     unsigned char ucBytesPerPixel,
-                                     unsigned long ulPixelStride)
+void FIL_fn_vSaveBMPInFile(char *p_szFileName,unsigned char *p_ucSource,unsigned long ulWidth,unsigned long ulHeight,unsigned char ucNumberOfBytesInFile,unsigned char ucNumberOfBytesInSource)
 {
     FILE                    *pFile;
-    int                      iRowOffset;
-    int                      iPixelOffset;
-    int                      iCount;
+    unsigned long            ulRowOffset;
+    unsigned long            ulPixelOffset;
+    unsigned long            ulCount;
     unsigned long            ulImageSize;
     FIL_tdstPcBmpFileHeader  stFileHeader;
     FIL_tdstPcBmpInfoHeader  stInfoHeader;
 
-    ulImageSize = (unsigned long)iHeight * (unsigned long)iWidth
-                * (unsigned long)ucBytesPerPixel;
+    ulImageSize = ulHeight * ulWidth * ucNumberOfBytesInFile;
 
     stFileHeader.usType     = 0x4d42;
     stFileHeader.ulSize     = ulImageSize + 0x36;
@@ -678,10 +624,10 @@ void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName,
     stFileHeader.ulOffBits  = 0x36;
 
     stInfoHeader.ulSize          = 0x28;
-    stInfoHeader.lWidth          = iWidth;
-    stInfoHeader.lHeight         = iHeight;
+    stInfoHeader.lWidth          = ulWidth;
+    stInfoHeader.lHeight         = ulHeight;
     stInfoHeader.usPlanes        = 1;
-    stInfoHeader.usBitCount      = (unsigned short)(ucBytesPerPixel << 3);
+    stInfoHeader.usBitCount      = (unsigned short)(ucNumberOfBytesInFile << 3);
     stInfoHeader.ulCompression   = 0;
     stInfoHeader.ulSizeImage     = ulImageSize;
     stInfoHeader.ulXPelsPerMeter = 0;
@@ -695,22 +641,21 @@ void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName,
     if (pFile != NULL) {
         fwrite(&stFileHeader, 0xe, 1, pFile);
         fwrite(&stInfoHeader, 0x28, 1, pFile);
-        if (iHeight >= 1) {
-            iRowOffset = (iHeight - 1) * iWidth;
+        if (ulHeight != 0) {
+            ulRowOffset = (ulHeight - 1) * ulWidth;
             do {
-                if (iWidth > 0) {
-                    iPixelOffset = iRowOffset * (int)(ulPixelStride & 0xff);
-                    iCount = iWidth;
+                if (ulWidth != 0) {
+                    ulPixelOffset = ulRowOffset * ucNumberOfBytesInSource;
+                    ulCount = ulWidth;
                     do {
-                        fwrite((void *)(iPixelData + iPixelOffset), 1,
-                               (unsigned int)ucBytesPerPixel, pFile);
-                        iPixelOffset += (int)(ulPixelStride & 0xff);
-                        iCount--;
-                    } while (iCount != 0);
+                        fwrite(p_ucSource + ulPixelOffset, 1, ucNumberOfBytesInFile, pFile);
+                        ulPixelOffset += ucNumberOfBytesInSource;
+                        ulCount--;
+                    } while (ulCount != 0);
                 }
-                iRowOffset -= iWidth;
-                iHeight--;
-            } while (iHeight != 0);
+                ulRowOffset -= ulWidth;
+                ulHeight--;
+            } while (ulHeight != 0);
         }
         fclose(pFile);
     }
@@ -729,13 +674,13 @@ void *__cdecl FIL_fn_hCreateConcatFileHandle(unsigned long ulNumberOfPath,
 {
     FIL_tdstConcatFile *hConcatFile;
 
-    hConcatFile = (FIL_tdstConcatFile *)GLI_PC_fn_p_vAlloc(0x18);
+    hConcatFile = (FIL_tdstConcatFile *)GLI_PC_fn_p_vAlloc(sizeof(FIL_tdstConcatFile));
     hConcatFile->ulNumberOfPath = ulNumberOfPath;
     hConcatFile->ulNumberOfFile = ulNumberOfFiles;
 
     if (ulNumberOfPath != 0) {
         hConcatFile->d_szPathList =
-            (char **)GLI_PC_fn_p_vAlloc(ulNumberOfPath * 4u);
+            (char **)GLI_PC_fn_p_vAlloc(ulNumberOfPath * sizeof(char *));
     } else {
         hConcatFile->d_szPathList = NULL;
     }
@@ -769,22 +714,16 @@ void __cdecl fn_vDestroyConcatFileHandle(struct FIL_tdstConcatFile_ *hConcatFile
 }
 
 /* 0x00492e80 */
-unsigned char __cdecl FIL_fn_bSetConcatPathElement(void *hConcatFile,
+unsigned char __cdecl FIL_fn_bSetConcatPathElement(FIL_tdxHandleToConcatFile hConcatFile,
                                                     unsigned long ulPathNumber,
                                                     char *p_szPathName)
 {
-    FIL_tdstConcatFile *pConcat;
-    unsigned long ulOffset;
-    char *pDst;
     unsigned char bResult;
 
-    pConcat = (FIL_tdstConcatFile *)hConcatFile;
     bResult = 0;
-    if (ulPathNumber < pConcat->ulNumberOfPath) {
-        ulOffset = ulPathNumber * sizeof(char *);
-        pDst = (char *)GLI_PC_fn_p_vAlloc(strlen(p_szPathName) + 1);
-        *(char **)((char *)pConcat->d_szPathList + ulOffset) = pDst;
-        strcpy(*(char **)((char *)pConcat->d_szPathList + ulOffset), p_szPathName);
+    if (ulPathNumber < hConcatFile->ulNumberOfPath) {
+        hConcatFile->d_szPathList[ulPathNumber] = (char *)GLI_PC_fn_p_vAlloc(strlen(p_szPathName) + 1);
+        strcpy(hConcatFile->d_szPathList[ulPathNumber], p_szPathName);
         bResult = 1;
     }
     return bResult;
@@ -1040,7 +979,7 @@ void * __cdecl FIL_fn_hOpenFileInConcatFile(
                 iCmp = _stricmp(p_szFilename, local_104);
                 if (iCmp == 0) {
                     bFound  = 1;
-                    pHandle = (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(0x28);
+                    pHandle = (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(sizeof(FIL_tdstFileInConcatFile));
                     pHandle->bUseConcatFile   = 1;
                     pHandle->p_stFile         = pConcat->p_stFile;
                     pHandle->ulFileActualSeek = (unsigned long)pElem->lOffset;
@@ -1076,7 +1015,7 @@ void * __cdecl FIL_fn_hOpenFileInConcatFile(
         uLen  = FIL_fn_ulGetFileSize(local_104);
         pFile = s_fopen(local_104, "rb");
         if (pFile != NULL) {
-            pHandle = (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(0x28);
+            pHandle = (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(sizeof(FIL_tdstFileInConcatFile));
             pHandle->bUseConcatFile   = 0;
             pHandle->p_stFile         = pFile;
             pHandle->ulFileActualSeek = 0;
@@ -1237,7 +1176,7 @@ void __cdecl FIL_fn_vInitGlobalHandleToFileInConcatFile(void)
 {
     if (FIL_g_hGlobalFileInConcatFile == NULL) {
         FIL_g_hGlobalFileInConcatFile =
-            (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(0x28);
+            (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(sizeof(FIL_tdstFileInConcatFile));
         FIL_g_hGlobalFileInConcatFile->bUseConcatFile = 1;
         FIL_g_hGlobalFileInConcatFile->ulCacheCheckSum = 0;
         FIL_g_hGlobalFileInConcatFile->p_ucCache =
@@ -1266,7 +1205,7 @@ void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void)
 /* 0x00493cc0 */
 static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *param_1)
 {
-    long              _FindHandle;
+    intptr_t          _FindHandle;
     int               iVar4;
     FIL_tdstFindData32 finddata;
     char             *pcStar;
@@ -1344,19 +1283,19 @@ static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *param_1)
 }
 
 /* 0x004941d0 */
-static void __cdecl FIL_vSearchOneDirectory(FIL_tdstFileNameListAnchor *p_stAnchor,
+static void __cdecl FIL_vSearchOneDirectory(FIL_tdxHandleToFileNameList hFileNameList,
                                             char *szPattern,
                                             unsigned long ulAttrib)
 {
-    long               _FindHandle;
+    intptr_t           _FindHandle;
     FIL_tdstFindData32 finddata;
 
     _FindHandle = s_findfirst(szPattern, &finddata);
     if (_FindHandle != -1) {
-        FIL_vAddMatchToFileNameList(p_stAnchor, FIL_g_szSearchPathPrefix,
+        FIL_vAddMatchToFileNameList(hFileNameList, FIL_g_szSearchPathPrefix,
                                     &finddata, ulAttrib);
         while (s_findnext(_FindHandle, &finddata) != -1) {
-            FIL_vAddMatchToFileNameList(p_stAnchor, FIL_g_szSearchPathPrefix,
+            FIL_vAddMatchToFileNameList(hFileNameList, FIL_g_szSearchPathPrefix,
                                         &finddata, ulAttrib);
         }
         s_findclose(_FindHandle);

@@ -2,6 +2,26 @@
 #define RAYMAN2_FIL_FIL_PUB_H
 
 #include <stdio.h>
+#include "LST/LstDef2.h"
+
+typedef struct FIL_tdstFileNameListElement_ *FIL_tdxHandleToFileNameListElement;
+typedef struct FIL_tdstFileNameList_ *FIL_tdxHandleToFileNameList;
+typedef struct FIL_tdstConcatFileElement_ *FIL_tdxHandleToConcatFileElement;
+typedef struct FIL_tdstConcatFile_ *FIL_tdxHandleToConcatFile;
+typedef struct FIL_tdstFileInConcatFile_ *FIL_tdxHandleToFileInConcatFile;
+
+LST2_M_DynamicUseListOf(FIL_tdxHandleToFileNameListElement);
+
+typedef struct FIL_tdstFileNameListElement_
+{
+ LST2_M_DynamicElementDeclaration(FIL_tdxHandleToFileNameListElement)
+ char *szFileName;
+} FIL_tdstFileNameListElement_;
+
+typedef struct FIL_tdstFileNameList_
+{
+ LST2_M_DynamicAnchorDeclaration(FIL_tdxHandleToFileNameListElement) hFileNameListAnchor;
+} FIL_tdstFileNameList;
 
 typedef struct FIL_tdstConcatFileElement_
 {
@@ -44,5 +64,8 @@ typedef struct FIL_tdstFileInConcatFile_
     unsigned long ulCacheCheckSum;
     unsigned char *p_ucCache;
 } FIL_tdstFileInConcatFile;
+
+/* 0x00492C30 */
+void FIL_fn_vSaveBMPInFile(char *p_szFileName,unsigned char *p_ucSource,unsigned long ulWidth,unsigned long ulHeight,unsigned char ucNumberOfBytesInFile,unsigned char ucNumberOfBytesInSource);
 
 #endif

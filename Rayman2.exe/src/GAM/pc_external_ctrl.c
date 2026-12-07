@@ -306,9 +306,9 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlRandomTable(void)
     RND_g_stRandomStructure.ulSizeOfTable = ulSize;
     Mmg_fn_vInitSpecificBlock(0, (unsigned char)ulSize,
                               g_a_p_stMmgModuleBlocksInfo[g_ucRNDModuleId],
-                              ulSize * 4 + 4, 100000, 1, 0);
+                              ulSize * sizeof(unsigned long) + 4, 100000, 1, 0);
     Mmg_fn_v_SetModeAlloc(g_ucRNDModuleId, 0, 0);
-    RND_g_stRandomStructure.p_ulTable = (unsigned long *)fn_p_vGenAlloc(RND_g_stRandomStructure.ulSizeOfTable * 4, 0);
+    RND_g_stRandomStructure.p_ulTable = (unsigned long *)fn_p_vGenAlloc(RND_g_stRandomStructure.ulSizeOfTable * sizeof(unsigned long), 0);
 
     GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);
     while (ulTag != 0xffff)
@@ -320,7 +320,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlRandomTable(void)
         }
         else if (ulTag == 0x22)
         {
-            GAM_PC_fn_vReadExternalCtrlBytes(RND_g_stRandomStructure.p_ulTable, RND_g_stRandomStructure.ulSizeOfTable * 4);
+            GAM_PC_fn_vReadExternalCtrlBytes(RND_g_stRandomStructure.p_ulTable, RND_g_stRandomStructure.ulSizeOfTable * sizeof(unsigned long));
             RND_fn_vRemapRandomTable();
         }
         GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);
@@ -548,7 +548,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlProgressUi(void)
                 (long)(GAM_PC_fn_ulReadExternalCtrlDword() * (unsigned long)GLI_PC_g_stProgressUi.lBufferDim8 / 0x1e0);
             break;
         case 0x50:
-            GLI_DrawProgressBarFrameAndFill((int)&GLI_PC_g_stProgressUi);
+            GLI_DrawProgressBarFrameAndFill(&GLI_PC_g_stProgressUi);
             GLI_PC_g_bProgressBarEnabled = 1;
             break;
         case 0x51:

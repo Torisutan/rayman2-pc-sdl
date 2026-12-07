@@ -556,9 +556,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReportOnSurfaceCondition(
     return p_stTree;
 }
 
-#define AI_g_eEngineMode      (*(unsigned char *)(GAM_ENGINE_BASE + 0x0))
-#define AI_EM_ModePlaying     9
-
+/* 0x00500380 */
 ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_tdxMask xTestMask);
 #define AI_M_pfn_fn_bIsTypeOfGMT fn_bIsTypeOfGMT
 
@@ -709,7 +707,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscCondition(
     {
     case eCond_EngineReinitRequested:
 
-        *p_lValue = (long)(AI_g_eEngineMode != AI_EM_ModePlaying);
+        *p_lValue = (long) ( GAM_g_stEngineStructure . eEngineMode != E_EM_ModePlaying ) ;
         return p_stTree;
 
     case eCond_CmtIdentifierContainsMask:
@@ -1638,7 +1636,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsInDemoMode(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     (void)p_SuperObjPerso;
-    *p_lValue = (long)AI_GES_xDemoMode;
+    *p_lValue = GAM_g_stEngineStructure.xDemoMode;
     return p_stTree;
 }
 

@@ -1,7 +1,6 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
-
-#define GLI_GEOOBJ_NB_POINTS_OFFSET 0x2c
+#include "GEO/GEO_types.h"
 
 /* 0x10008c50 */
 __declspec(dllexport) void __cdecl GLI_DRV_vComputeFogEffect(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
@@ -20,7 +19,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vComputeFogEffect(GLI_tdstInternalGlo
     }
 
     vertex = p_stGlobaleMT->GLI_TurnedScaledDisplecedPoint;
-    end = vertex + *(short *)((unsigned char *)p_stGlobaleMT->p_stObj + GLI_GEOOBJ_NB_POINTS_OFFSET);
+    end = vertex + ((GEO_tdstGeometricObject *)p_stGlobaleMT->p_stObj)->xNbPoints;
     output = (DWORD *)p_stGlobaleMT->GLI_aDEF_stColorsRLIS;
     for (; vertex < end; vertex++, output++) {
         if (vertex->xZ >= GLI_g_FogEnd)

@@ -34,6 +34,7 @@ typedef void (__stdcall *t_SND_fn_vDisplayError)(unsigned short, const char *);
 
 #include "SND/sndevent.h"
 #include "SND/sndhard.h"
+#include "SND/sound3D.h"
 
 #include "SND/sndparam_pc.h"
 #include "SND/sndreal.h"
@@ -1334,11 +1335,9 @@ void __cdecl SND_fn_vSynchroSound(void)
 }
 
 /* 0x00452D20 */
-long __cdecl SND_fn_lSendRequestSound(long indice, long type, void *evt,
-                                      long prio, void *proc)
+long SND_fn_lSendRequestSound(long indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc)
 {
-
-    return SND_fn_lSendRequestSoundIndexed(-1, indice, type, *(SND_tduRefEvt *)&evt, prio, proc);
+    return SND_fn_lSendRequestSoundIndexed(-1, indice, type, evt, prio, proc);
 }
 
 /* 0x00452D50 */

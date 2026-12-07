@@ -17,6 +17,8 @@ extern HANDLE g_hWnd_storage;
 #endif
 
 EXTERN unsigned char GAM_g_ucRefreshUi;
+/* 0x005010E8 */
+extern struct GLI_PC_stProgressUi GAM_PC_g_stUiSurface;
 
 typedef long GAM_globals_h_knob0;
 EXTERN long GAM_g_lSoundObjectTypeMenu;
@@ -145,8 +147,6 @@ EXTERN unsigned long GAM_g_ul4a6ac8;
 #else
 #define EXTERN
 #endif
-EXTERN unsigned char GAM_g_aucObjectTypes[0x24];
-#define GAM_g_stObjectTypes ((char *)GAM_g_aucObjectTypes)
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -154,14 +154,15 @@ EXTERN unsigned char GAM_g_aucObjectTypes[0x24];
 #else
 #define EXTERN
 #endif
-
-#undef EXTERN
-#if !defined(D_GAM_VariableDefine)
-#define EXTERN extern
-#else
-#define EXTERN
-#endif
-EXTERN unsigned int GAM_PC_g_ulMapLinkPosListHead;
+typedef struct GAM_PC_tdstMapLinkPos_
+{
+    long                                 lSubMapNumber;
+    struct POS_tdstCompletePosition_    *p_stPosition;
+    struct GAM_PC_tdstMapLinkPos_       *p_stNext;
+} GAM_PC_tdstMapLinkPos;
+EXTERN GAM_PC_tdstMapLinkPos *GAM_PC_g_p_stMapLinkPosList;
+/* 0x00412BA0 */
+struct POS_tdstCompletePosition_ *__cdecl GAM_PC_fn_p_stFindMapLinkPos(long lSubMap, long lEntry);
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -173,21 +174,5 @@ EXTERN unsigned char GAM_g_ucHLMMemoryBlock;
 
 /* 0x004077E0 */
 void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);
-
-#undef EXTERN
-#if !defined(D_GAM_VariableDefine)
-#define EXTERN extern
-#else
-#define EXTERN
-#endif
-EXTERN int GAM_PC_g_hMapMusicSound;
-
-#undef EXTERN
-#if !defined(D_GAM_VariableDefine)
-#define EXTERN extern
-#else
-#define EXTERN
-#endif
-EXTERN unsigned char GAM_PC_g_ucMapMusicIsOn;
 
 EXTERN struct SNA_PC_tdstStream_ GAM_PC_g_stExternalCtrlFile;   /* 0x005116C0 */

@@ -1,10 +1,7 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
-
-#define GLI_TEXTURE_D3D_HANDLE_OFFSET 0x10
-#define GLI_TEXTURE_FLAGS_OFFSET 0x14
-#define GLI_TEXTURE_ADDRESS_OFFSET 0x45
+#include "GLI/GLI_types.h"
 
 static __inline void GLI_SetAlphaTestMode(unsigned char mode)
 {
@@ -33,7 +30,7 @@ static __inline void GLI_SetModulatedAlphaState(void)
 }
 
 #define M_Big GLI_g_GliBigGlobals
-#define M_Texture ((unsigned char *)elem->p_stCurrentTexture)
+#define M_Texture (elem->p_stCurrentTexture)
 
 __declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
 {
@@ -42,7 +39,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInt
     unsigned char ucAddressMode;
 
     elem = p_stGlobaleMT;
-    if (M_Texture != NULL && *(int *)M_Texture != 0) {
+    if (M_Texture != NULL && M_Texture->bIsAvailable != 0) {
         hasTexture = 1;
     } else {
         hasTexture = 0;
@@ -53,10 +50,11 @@ __declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInt
     if (M_Big->lAMirrorIsDetected != 0) {
         M_Big->lAMirrorIsDetected = 3;
     }
-    if ((M_Big->lAMirrorIsDetected == 0 && hasTexture && (M_Texture[GLI_TEXTURE_FLAGS_OFFSET] & 0x38)) ||
+    if ((M_Big->lAMirrorIsDetected == 0 && hasTexture &&
+         (M_Texture->ulTextureCaps & (GLI_C_Tex_lAlphaTexture | GLI_C_Tex_lNZFilteredTexture | GLI_C_Tex_lAddTransparencyTexture))) ||
         (!(elem->lCurrentDrawMask & 8) && elem->xGlobalAlpha < 0.98f)) {
         elem->lClippingModeMask |= 0x8000;
-        if (hasTexture && !(M_Texture[GLI_TEXTURE_FLAGS_OFFSET] & 8)) {
+        if (hasTexture && !(M_Texture->ulTextureCaps & GLI_C_Tex_lAlphaTexture)) {
             elem->xTextureDontAcceptFog = 1;
         }
         return;
@@ -93,7 +91,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInt
     }
 
     if (hasTexture) {
-        if (*(DWORD *)(M_Texture + GLI_TEXTURE_FLAGS_OFFSET) & 0x100) {
+        if (M_Texture->ulTextureCaps & GLI_C_Tex_lAlphaTest) {
             GLI_SetAlphaTestMode(5);
         } else if (M_Big->lAMirrorIsDetected & 2) {
             GLI_SetModulatedAlphaState();
@@ -101,13 +99,13 @@ __declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInt
             GLI_SetAlphaTestMode(4);
         }
 
-        if (M_Texture[GLI_TEXTURE_FLAGS_OFFSET] & 2) {
+        if (M_Texture->ulTextureCaps & GLI_C_Tex_lNZTexture) {
             GLI_DRV_M_SetRenderState(GLI_D3DRS_COLORKEYENABLE, 1);
         } else {
             GLI_DRV_M_SetRenderState(GLI_D3DRS_COLORKEYENABLE, 0);
         }
 
-        ucAddressMode = (unsigned char)(M_Texture[GLI_TEXTURE_ADDRESS_OFFSET] & 3);
+        ucAddressMode = (unsigned char)(M_Texture->ucCyclingMode & 3);
         if (ucAddressMode != GLI_g_TextureAddressMode) {
             GLI_g_TextureAddressMode = ucAddressMode;
             switch (ucAddressMode) {
@@ -130,8 +128,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInt
             }
         }
 
-        GLI_DRV_M_SetTexture(0,
-                                                   *(void **)(M_Texture + GLI_TEXTURE_D3D_HANDLE_OFFSET));
+        GLI_DRV_M_SetTexture(0, M_Texture->p_stSpecParam);
     } else {
         GLI_SetAlphaTestMode(4);
         GLI_DRV_M_SetTexture(0, NULL);

@@ -951,12 +951,11 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
 
 /* 0x0045f030 */
 typedef int Texture_GLI_BlendPixelIntoUiSurface_knob0;
-void __cdecl GLI_BlendPixelIntoUiSurface(int p_stUiObject,
+void __cdecl GLI_BlendPixelIntoUiSurface(GLI_PC_tdstProgressUi *p_stUi,
                                          int x,
                                          int y,
                                          float *p_xBlendDesc)
 {
-    GLI_PC_tdstProgressUi *p_stUi;
     GLD_tdstPixelFormat   *p_stPf;
     unsigned char         *pucBuf;
     unsigned char         *pucPix;
@@ -985,7 +984,6 @@ void __cdecl GLI_BlendPixelIntoUiSurface(int p_stUiObject,
     double                 dTerm1;
     double                 dTerm2;
 
-    p_stUi = (GLI_PC_tdstProgressUi *)p_stUiObject;
     if (x < 0 || x >= p_stUi->lBufferDimC || y < 0 || y >= p_stUi->lBufferDim8) {
         return;
     }
@@ -1064,9 +1062,8 @@ void __cdecl GLI_BlendPixelIntoUiSurface(int p_stUiObject,
 }
 
 /* 0x0045f420 */
-void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object)
+void __cdecl GLI_DrawProgressBarFrameAndFill(GLI_PC_tdstProgressUi *p_stUi)
 {
-    GLI_PC_tdstProgressUi *p_stUi;
     float *p_xBlend;
     unsigned long ulX;
     unsigned long ulY;
@@ -1078,7 +1075,6 @@ void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object)
     if (GLI_PC_g_lProgressBarDivisor == 0) {
         GLI_PC_g_lProgressBarDivisor = 100;
     }
-    p_stUi = (GLI_PC_tdstProgressUi *)ui_object;
     ulY = (unsigned long)p_stUi->lBarYStart;
     ulYEnd = (unsigned long)p_stUi->lBarYEnd;
     if (ulY <= ulYEnd) {
@@ -1088,7 +1084,7 @@ void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object)
             if (ulX <= ulXEnd) {
                 p_xBlend = p_stUi->a_xBackgroundBlend;
                 do {
-                    GLI_BlendPixelIntoUiSurface(ui_object, (int)ulX, (int)ulY, p_xBlend);
+                    GLI_BlendPixelIntoUiSurface(p_stUi, (int)ulX, (int)ulY, p_xBlend);
                     ulXEnd = (unsigned long)p_stUi->lBarXEnd;
                     ulX++;
                 } while (ulX <= ulXEnd);
@@ -1103,9 +1099,9 @@ void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object)
         p_xBlend = p_stUi->a_xBorderBlend;
         do {
             lYTop = p_stUi->lBarYStart;
-            GLI_BlendPixelIntoUiSurface(ui_object, (int)ulX, lYTop, p_xBlend);
+            GLI_BlendPixelIntoUiSurface(p_stUi, (int)ulX, lYTop, p_xBlend);
             lYBottom = p_stUi->lBarYEnd;
-            GLI_BlendPixelIntoUiSurface(ui_object, (int)ulX, lYBottom, p_xBlend);
+            GLI_BlendPixelIntoUiSurface(p_stUi, (int)ulX, lYBottom, p_xBlend);
             ulXEnd = (unsigned long)p_stUi->lBarXEnd - 1;
             ulX++;
         } while (ulX <= ulXEnd);
@@ -1116,22 +1112,21 @@ void __cdecl GLI_DrawProgressBarFrameAndFill(int ui_object)
         p_xBlend = p_stUi->a_xBorderBlend;
         do {
             lYTop = p_stUi->lBarXStart;
-            GLI_BlendPixelIntoUiSurface(ui_object, lYTop, (int)ulY, p_xBlend);
+            GLI_BlendPixelIntoUiSurface(p_stUi, lYTop, (int)ulY, p_xBlend);
             lYBottom = p_stUi->lBarXEnd;
-            GLI_BlendPixelIntoUiSurface(ui_object, lYBottom, (int)ulY, p_xBlend);
+            GLI_BlendPixelIntoUiSurface(p_stUi, lYBottom, (int)ulY, p_xBlend);
             ulYEnd = (unsigned long)p_stUi->lBarYEnd;
             ulY++;
         } while (ulY <= ulYEnd);
     }
-    GLI_FillProgressBarSpan((int)&GLI_PC_g_stProgressUi, 0, GLI_PC_g_lProgressBarCurPos);
+    GLI_FillProgressBarSpan(&GLI_PC_g_stProgressUi, 0, GLI_PC_g_lProgressBarCurPos);
 }
 
 /* 0x0045f530 */
-void __cdecl GLI_FillProgressBarSpan(int ui_object,
+void __cdecl GLI_FillProgressBarSpan(GLI_PC_tdstProgressUi *p_stUi,
                                      unsigned int old_progress,
                                      unsigned int new_progress)
 {
-    GLI_PC_tdstProgressUi *p_stUi;
     float (*pxCorner)[4];
     float a_xDesc[4];
     float xDiv;
@@ -1162,7 +1157,6 @@ void __cdecl GLI_FillProgressBarSpan(int ui_object,
     if (old_progress >= new_progress) {
         return;
     }
-    p_stUi = (GLI_PC_tdstProgressUi *)ui_object;
     pxCorner = p_stUi->a_xCornerBlend;
     lXStart = p_stUi->lBarXStart;
     lXEnd = p_stUi->lBarXEnd;
@@ -1212,7 +1206,7 @@ void __cdecl GLI_FillProgressBarSpan(int ui_object,
                                        + ((double)xW2Qf * pxCorner[2][3]) / dDiv);
 
                 if ((unsigned long)lX <= (unsigned long)(lXEnd - 2)) {
-                    GLI_BlendPixelIntoUiSurface(ui_object, (int)lX, (int)lY, a_xDesc);
+                    GLI_BlendPixelIntoUiSurface(p_stUi, (int)lX, (int)lY, a_xDesc);
                 }
                 lXStart = p_stUi->lBarXStart;
                 lX++;
@@ -1248,11 +1242,11 @@ unsigned int __cdecl GLI_AddToProgressBar(int lIncrement)
         GLI_PC_g_lProgressBarAccum = ulAccum;
         GLI_PC_g_lProgressBarCurPos = ulNewPos;
         if (ulNewPos > ulLastPos && ulNewPos - ulLastPos > (ulSpan / 10) / 5) {
-            GLI_FillProgressBarSpan((int)&GLI_PC_g_stProgressUi, ulLastPos, ulNewPos);
+            GLI_FillProgressBarSpan(&GLI_PC_g_stProgressUi, ulLastPos, ulNewPos);
 #ifdef RAYMAN2_FAST_LOADING
-            GLI_fn_vRefreshProgressUiIfDue((char *)&GLI_PC_g_stProgressUi); /* bounded rate, the bar is in the buffer */
+            GLI_fn_vRefreshProgressUiIfDue(&GLI_PC_g_stProgressUi); /* bounded rate, the bar is in the buffer */
 #else
-            GLI_RefreshUiSurfaceIfVisible((char *)&GLI_PC_g_stProgressUi);
+            GLI_RefreshUiSurfaceIfVisible(&GLI_PC_g_stProgressUi);
 #endif /* RAYMAN2_FAST_LOADING */
             GLI_PC_g_lProgressBarLastPos = GLI_PC_g_lProgressBarCurPos;
         }
@@ -1310,17 +1304,15 @@ void __cdecl GLI_PC_fn_vApplyColorKeyAlpha(uint32_t *pPixels,
 
 #include "GAM/GAM_PC_DrawLock.h"
 #include "GLD/GLD_Pub.h"
-void __cdecl GLI_RefreshUiSurfaceIfVisible(char *ui_object)
+void __cdecl GLI_RefreshUiSurfaceIfVisible(GLI_PC_tdstProgressUi *p_stUi)
 {
     GLD_tdstViewportAttributes stViewAttr;
-    GLI_PC_tdstProgressUi *p_stUi;
     unsigned long ulCurPos;
     unsigned long ulLastPos;
     void *hSemaphore;
 
-    p_stUi = (GLI_PC_tdstProgressUi *)ui_object;
-    if (_stricmp(ui_object, (char *)&GLI_PC_g_stProgressUi) != 0) {
-        GLI_PC_fn_vResetAndLoadProgressUiImage(p_stUi, ui_object, p_stUi->lFormatKind);
+    if (_stricmp(p_stUi->szName, GLI_PC_g_stProgressUi.szName) != 0) {
+        GLI_PC_fn_vResetAndLoadProgressUiImage(p_stUi, p_stUi->szName, p_stUi->lFormatKind);
     }
     if (p_stUi->ucProgressBarEnabled == 0) {
         return;
@@ -1342,14 +1334,12 @@ void __cdecl GLI_RefreshUiSurfaceIfVisible(char *ui_object)
 }
 
 /* 0x0045efb0 */
-void __cdecl GLI_RefreshUiSurfaceUnsynchronized(char *ui_object)
+void __cdecl GLI_RefreshUiSurfaceUnsynchronized(GLI_PC_tdstProgressUi *p_stUi)
 {
     GLD_tdstViewportAttributes stViewAttr;
-    GLI_PC_tdstProgressUi *p_stUi;
 
-    p_stUi = (GLI_PC_tdstProgressUi *)ui_object;
-    if (_stricmp(ui_object, (char *)&GLI_PC_g_stProgressUi) != 0) {
-        GLI_PC_fn_vResetAndLoadProgressUiImage(p_stUi, ui_object, p_stUi->lFormatKind);
+    if (_stricmp(p_stUi->szName, GLI_PC_g_stProgressUi.szName) != 0) {
+        GLI_PC_fn_vResetAndLoadProgressUiImage(p_stUi, p_stUi->szName, p_stUi->lFormatKind);
     }
     GLD_bGetViewportAttributes(GLI_PC_g_uwOverlayDevice, GLI_PC_g_uwOverlayViewport, &stViewAttr);
     GLI_PC_fn_vWrite16bBitmapToBackBuffer(p_stUi->p_vBuffer, p_stUi->lBufferDimC, p_stUi->lBufferDim8,

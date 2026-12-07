@@ -75,8 +75,10 @@ static __inline short fn_s3dDataGetLastFrame(MS_tdxHandleTo3dData h_3dData)
 static __inline tdstFrame3d *fn_p_st3dDataGetCurrentFrame(MS_tdxHandleTo3dData h_3dData)
     { return &h_3dData->stFrame3d; }
 
-static __inline void fn_v3dDataSetMatrix(MS_tdxHandleTo3dData h_3dData, POS_tdstCompletePosition *p_stMatrix)
-    { *(POS_tdstCompletePosition *)((char *)h_3dData + 0x18) = *p_stMatrix; }
+static __inline void fn_v3dDataSetMatrix(MS_tdxHandleTo3dData h_3dData, POS_tdxHandleToPosition _hMatrix)
+{
+	POS_fn_vCopyMatrix(&(h_3dData->stGLIObjectMatrix), _hMatrix);
+}
 static __inline void fn_v3dDataSetEventActivationByIndex(MS_tdxHandleTo3dData h_3dData, unsigned long ulIndex, unsigned char ucValue)
     { h_3dData->d_ucEventActivation[ulIndex] = ucValue; }
 static __inline void fn_v3dDataSetFlagEndState(MS_tdxHandleTo3dData h_3dData, unsigned char ucFlagEndState)

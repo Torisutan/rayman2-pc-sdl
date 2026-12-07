@@ -109,7 +109,7 @@ typedef struct {
 
 typedef struct GEO_tdstColor_ GEO_tdstColor;
 
-typedef struct {
+typedef struct GEO_tdstIndexedSprite_ {
     ACP_tdxHandleOfSprite   hSprite;
     MTH2D_tdstVector        stSize;
     MTH3D_tdstVector        stAxe;

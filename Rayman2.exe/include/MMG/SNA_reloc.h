@@ -6,9 +6,14 @@ extern "C" {
 
 extern unsigned char  SNA_g_ucLoadListMode;
 /* 0x005116F0 */
-extern unsigned char  SNA_PC_g_a_ucLoadKey[4];
-#define SNA_g_ucNextRelocationTableToLoad   (SNA_PC_g_a_ucLoadKey[0])
-#define SNA_PC_g_ucNextRelocationTableKind  (SNA_PC_g_a_ucLoadKey[1])
+typedef union SNA_PC_tduLoadKey_
+{
+    unsigned char a_ucByte[4];
+    unsigned long ulKey;
+} SNA_PC_tduLoadKey;
+extern SNA_PC_tduLoadKey SNA_PC_g_uLoadKey;
+#define SNA_g_ucNextRelocationTableToLoad   (SNA_PC_g_uLoadKey.a_ucByte[0])
+#define SNA_PC_g_ucNextRelocationTableKind  (SNA_PC_g_uLoadKey.a_ucByte[1])
 /* 0x0044DC40 */
 typedef struct SNA_PC_tdstRelocSlot_
 {

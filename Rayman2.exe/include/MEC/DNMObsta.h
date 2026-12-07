@@ -43,8 +43,10 @@ typedef struct DNM_stMecObstacle
   DNM_tdstMecMatCharacteristics m_stProperties;
   DNM_tdstMecMatCharacteristics m_stMyProperties;
 } DNM_tdstMecObstacle;
+#ifdef ACP_PC_RETAIL_LAYOUT
 typedef char DNM_ct_assert_Obstacle[(sizeof(DNM_tdstObstacle) == 0x28) ? 1 : -1];
 typedef char DNM_ct_assert_MecObstacle[(sizeof(DNM_tdstMecObstacle) == 0x68) ? 1 : -1];
+#endif
 
 #define DNM_M_eObstacleGetType(_p_stObstacle) ((_p_stObstacle)->m_eType)
 #define DNM_M_xObstacleGetRate(_p_stObstacle) ((_p_stObstacle)->m_xRate)

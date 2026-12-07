@@ -4,14 +4,7 @@
 #include "GLI/GLI_Defn.h"
 #include "GLI/Texture.h"
 #include "MTH/MTH_flt.h"
-#include "MMG/MMG_alloc.h"
-#include "GEO/GEO_globals.h"
-#include "ERM/CpaError.h"
-
-#define GLI_g_ucMaterialAllocState  GEO_g_bDynamicAllocation
-
-#define GLI_g_ucMemoryModule        g_ucGEOModuleId        /* 0x0049fbbc */
-#define GLI_g_ucMemoryMode          g_ucGEOMMemMallocMode  /* 0x0049fbc0 */
+#include "GEO/GeoMem.h"
 
 float gs_fCoefOfMultiplicationForAnimatedTexture;
 #define GLI_g_ulDefaultHandle70     (*(unsigned long *)&gs_fCoefOfMultiplicationForAnimatedTexture)
@@ -68,33 +61,7 @@ extern tdstEngineObject *g_AlphabetCharacterPointer;
 void __cdecl GLI_xCreateMaterial( ACP_tdxHandleOfMaterial *hMaterial )
 {
 
-    if (GLI_g_ucMaterialAllocState != 2) {
-        Mmg_fn_v_SetModeAlloc(GLI_g_ucMemoryModule, GLI_g_ucMemoryMode, 0);
-        *hMaterial = fn_p_vGenAlloc(0x78, 0);
-    }
-    if (GLI_g_ucMaterialAllocState == 2) {
-
-fallback_path:
-        ERM_fn_vClearLastError(0);
-        if (GLI_g_ucMaterialAllocState == 1) {
-            ERM_fn_vUpdateLastError(4, GLI_g_ucMemoryModule, 0, 8, -1, 0xff, 0xff, NULL);
-            ERM_fn_vClearLastError(0);
-            GLI_g_ucMaterialAllocState = 2;
-        }
-        Mmg_fn_v_SetModeAlloc(GLI_g_ucMemoryModule, 0xff, 0);
-        *hMaterial = fn_p_vGenAlloc(0x78, 0);
-    } else if (GLI_g_ucMaterialAllocState == 1) {
-        if (*hMaterial != NULL) goto fill_block;
-        goto fallback_path;
-    }
-    if (*hMaterial == NULL) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, GLI_g_ucMemoryModule, 0, 1, -1, 0xff, 0xff, NULL);
-    }
-
-fill_block:
-
-    memset(*hMaterial, 0, 0x78);
+	GEO_M_CPAMalloc( *hMaterial, struct GLI_tdstMaterial_ *, sizeof(struct GLI_tdstMaterial_), E_uwGEONotEnoughtMemory );
 
     (*hMaterial)->stAmbient.xR = MTH_C_ZERO;
     (*hMaterial)->stAmbient.xG = MTH_M_xConstFloatToReal(0.1f);

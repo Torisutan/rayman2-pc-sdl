@@ -17,7 +17,7 @@ extern "C" {
 
 int __cdecl GLI_InitDirectDraw(void);
 __declspec(dllexport) long __cdecl GLI_DRV_lGetDllInfo(char const *name, void *data);
-__declspec(dllexport) long __cdecl GLI_DRV_lGetSizeOfTexture(void *texture);
+__declspec(dllexport) long __cdecl GLI_DRV_lGetSizeOfTexture(struct GLI_tdstTexture_ *p_stTexture);
 __declspec(dllexport) long __cdecl GLI_DRV_lSetCommonFct(char const *name, int (__cdecl *callback)());
 __declspec(dllexport) long __cdecl GLI_DRV_lSetCommonData(char const *name, void *data);
 __declspec(dllexport) long __cdecl GLI_DRV_fnl_EnumModes(char *driverName, char *deviceName);

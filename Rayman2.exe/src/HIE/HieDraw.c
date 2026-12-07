@@ -69,7 +69,7 @@ void GLI_lSendVisualSetToViewportWithRLI2(struct GLD_tdstViewportAttributes_ *_h
     GLI_tdstCamera *pCamera;
     void *hObject;
 
-    GLI_xSetRLIForNextObjectToDraw(0, 0);
+    GLI_xSetRLIForNextObjectToDraw(NULL, NULL);
     if (_hVS->xNbLodDefinitions != 1 ||
         (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
          GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
@@ -106,7 +106,7 @@ void GLI_lSendVisualSetToViewportWithRLI2(struct GLD_tdstViewportAttributes_ *_h
     if (hISI != NULL) {
         sCount = ISI_PC_fn_xGetNumberOfLOD(hISI);
         if (sIndex <= sCount) {
-            GLI_xSetRLIForNextObjectToDraw((unsigned long)ISI_PC_fn_d_stGetVertexColorsOfLOD(hISI, sIndex), 0);
+            GLI_xSetRLIForNextObjectToDraw(ISI_PC_fn_d_stGetVertexColorsOfLOD(hISI, sIndex), NULL);
         }
     }
     hObject = ((void **)(_hVS->d_p_stLodDefinitions))[sIndex];
@@ -127,7 +127,7 @@ void GLI_lSendVisualSetToViewportBV2(struct GLD_tdstViewportAttributes_ *_hVpt, 
     GLI_tdstCamera *pCamera;
     void *hObject;
 
-    GLI_xSetRLIForNextObjectToDraw(0, 0);
+    GLI_xSetRLIForNextObjectToDraw(NULL, NULL);
     if (_hVS->xNbLodDefinitions != 1 ||
         (GLI_BIG_GLOBALS->xFogIsOn != 0 &&
          GLI_BIG_GLOBALS->p_stActiveFog->xInfinite < 50000.0f))
@@ -175,7 +175,7 @@ void GLI_lSendVisualSetToViewport(struct GLD_tdstViewportAttributes_ *_hVpt, GEO
     float *pfThreshold;
     void  *hObject;
 
-    GLI_xSetRLIForNextObjectToDraw(0, 0);
+    GLI_xSetRLIForNextObjectToDraw(NULL, NULL);
     iLastIndex = _hVS->xNbLodDefinitions - 1;
     iIndex = 0;
     if (0 < iLastIndex) {
@@ -656,7 +656,7 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
         hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
         hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
         MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-        hRLI = (ACP_tdxHandleToRadiosity)fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
+        hRLI = IPO_PC_fn_hGetReceivedLightIntensity(_hSprObj->hLinkedObject.p_Void);
         hVS = PO_fn_hGetVisualSet(IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void));
         GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
         GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
@@ -667,7 +667,7 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
             hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
             hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
             MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-            hRLI = (ACP_tdxHandleToRadiosity)fn_hGetNextAlwaysActiveCharNode(_hSprObj->hLinkedObject.p_Void);
+            hRLI = IPO_PC_fn_hGetReceivedLightIntensity(_hSprObj->hLinkedObject.p_Void);
             FUN_00422000(1);
             hVS = PO_fn_hGetVisualSet(IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void));
             GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);

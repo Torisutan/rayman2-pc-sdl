@@ -1,6 +1,7 @@
 #pragma once
 
 #include "MTH/MTH_types.h"
+struct GLD_tdstViewportAttributes_;
 
 /* 0x00421800 */
 void          __cdecl FUN_00421820(void);
@@ -10,7 +11,8 @@ void          __cdecl FUN_00421860(unsigned char ucChannel);
 int           __cdecl GLI_fn_cWindowedModeIsOptimized(void);   /* 0x422020 */
 void          __cdecl GLI_fn_vOptimizedWindowedMode(void);     /* 0x422030 */
 void          __cdecl GLI_fn_vNonOptimizedWindowedMode(void);  /* 0x422040 */
-void          __cdecl FUN_00428da0(int base, short *p, int idx, int arg4);
+void          __cdecl GLI_PC_fn_vLoadColorsRLID(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals,
+                                                struct ISI_tdstColor_ *d_stColor, long lIndex, long lCount); /* 0x00428DA0 */
 void          __cdecl GLI_vSetLensFlareRef(void *p_vRef);      /* 0x00428DD0 */
 
 void          __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);          /* 0x004a05c0 */
@@ -30,14 +32,12 @@ void GLI_fnv_SetDriverName( char *);     /* 0x00421EB0 */
 void GLI_fnv_SetDeviceName( char *);     /* 0x00421EE0 */
 void GLI_fnv_SetModeByString( char *);   /* 0x00421F10 */
 void          __cdecl GLI_xClearViewingList(void);                     /* 0x00504848 */
-void          __cdecl GLI_xSendListToViewport(unsigned long arg);      /* 0x00504870 */
+void          __cdecl GLI_xSendListToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt); /* 0x00504870 */
 void          __cdecl GLI_ClearZBufferRegion(long lXStart,long lXEnd,long lYStart,long lYEnd); /* 0x0050485c */
 void          __cdecl FUN_00422000(int arg);
-void          __cdecl GLI_vCopyCamera(unsigned long *p_dst, unsigned long *p_src);
 char          __cdecl GLI_cRegisterLensFlare(void *p_vRef);    /* 0x00428DE0 */
 void          __cdecl GLI_vUnregisterLensFlare(void *p_vRef);  /* 0x00428E60 */
 
-void          __cdecl GLI_xSetRLIForNextObjectToDraw(unsigned long p_ListOfRLI, unsigned long); /* 0x0042A980 */
 int           __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p);   /* 0x0042AF60 */
 unsigned long __cdecl GLI_hGetRLI(void *p, unsigned int idx);   /* 0x0042B2B0 */
 

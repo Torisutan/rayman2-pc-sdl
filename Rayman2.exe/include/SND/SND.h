@@ -16,8 +16,6 @@
 
 #include "SND/sndtype.h"
 
-#define SND_C_OBJET_FANTOME (-1)
-
 #ifndef abss
 #include <stdlib.h>
 #define abss(a) abs(a)
@@ -145,10 +143,6 @@ unsigned char SND_CALL SND_fn_ucPositionToDolby(SndVector *src, SndVector *mic,
 
 /* 0x00452D50 */
 long __cdecl SND_fn_lSendRequestSoundIndexed(long lPcExtra,long indice,long type,SND_tduRefEvt evt,long prio,void *proc);
-
-/* 0x00452D20 */
-long __cdecl SND_fn_lSendRequestSound(long indice, long type, void *evt,
-                                      long prio, void *proc);
 
 /* 0x00451E20 */
 void __cdecl stop_un_son_objet(long indice,long type,SND_tduRefEvt evt);

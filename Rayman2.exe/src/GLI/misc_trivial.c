@@ -1,4 +1,5 @@
 #include "GLI/misc_trivial.h"
+#include "GLI/Camera.h"
 #include "GLI/Texture.h"
 #include "GLI/GLI_globals.h"
 #include "FIL/File.h"
@@ -21,7 +22,7 @@
 #endif /* RAYMAN2_WIDESCREEN */
 
 static void *GLI_PC_g_p_vLensFlareRef;   /* 0x004A72A8 */
-unsigned long GLI_PC_g_ulListOfRLI;   /* 0x004A72B0 */
+ISI_tdstColor *GLI_PC_g_p_stListOfRLI;   /* 0x004A72B0 */
 
 void          __cdecl GLI_PC_fn_vLoadTexGlobalsTail(void);     /* 0x00423640 */
 void          __cdecl GLI_PC_fn_vLoadTexGlobalsFull(void);     /* 0x004237f0 */
@@ -136,9 +137,9 @@ void __cdecl GLI_xClearViewingList(void)
 }
 
 /* 0x00421fa0 */
-void __cdecl GLI_xSendListToViewport(unsigned long arg)
+void __cdecl GLI_xSendListToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt)
 {
-    (*(void (__cdecl **)(unsigned long))GLI_DRV_xSendListToViewport_)(arg);
+    (*GLI_DRV_xSendListToViewport_)(p_stVpt);
 }
 
 /* 0x00421fb0 */
@@ -185,9 +186,9 @@ void __cdecl GLI_fn_vNonOptimizedWindowedMode(void)
 }
 
 /* 0x004225d0 */
-void __cdecl GLI_vCopyCamera(unsigned long *p_dst, unsigned long *p_src)
+void __cdecl GLI_vCopyCamera ( struct GLI_tdstCamera_ *p_stCamDest ,struct GLI_tdstCamera_ *p_stCamSource )
 {
-    memcpy(p_dst, p_src, 0x37 * 4);
+    memcpy(p_stCamDest, p_stCamSource, sizeof(struct GLI_tdstCamera_));
 }
 
 /* 0x00423610 */
@@ -363,10 +364,11 @@ void __cdecl GLI_fn_vCloseBigFileTextures(void)
 }
 
 /* 0x00428da0 */
-void __cdecl FUN_00428da0(int base, short *p, int idx, int arg4)
+void __cdecl GLI_PC_fn_vLoadColorsRLID(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
+                                       ISI_tdstColor *d_stColor, long lIndex, long lCount)
 {
-    ISI_PC_fn_vLoadScaledShortRecords(
-        (float *)((char *)0 + idx * 0x10 + 0x14c14 + base), p, arg4);
+    ISI_PC_fn_vLoadScaledShortRecords((float *)&p_stGlobals->GLI_aDEF_stColorsRLID[lIndex],
+                                      (short *)d_stColor, lCount);
 }
 
 /* 0x00428dd0 */
@@ -443,8 +445,8 @@ void __cdecl GLI_vInitLensFlare (void)
 #include "GMT/GmtFunct.h"
 
 /* 0x00428F10 */
-void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(unsigned long ulArg1,
-                                             unsigned long ulArg2,
+void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(struct GLD_tdstViewportAttributes_ *p_stVpt,
+                                             struct GEO_tdstGeometricObject_ *p_stObj,
                                              GEO_tdstIndexedSprite *p_lSprite,
                                              struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
@@ -473,8 +475,8 @@ void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(unsigned long ulArg1,
     unsigned long  ulFlagsG;
     int            bSkipStore;
 
-    (void)ulArg1;
-    (void)ulArg2;
+    (void)p_stVpt;
+    (void)p_stObj;
 
     lKey =GLI_lLensFlareExist(GLI_PC_g_p_vLensFlareRef);
     cIdx = (signed char)lKey;
@@ -578,10 +580,10 @@ void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(unsigned long ulArg1,
 #include "GLD/GLD_Pub.h"
 
 #include "GLI/Vpt3D.h"
-void __cdecl GLI_vDrawIndexedSprite(void *p_stVpt,
-                                        unsigned long ulArg2,
-                                        GEO_tdstIndexedSprite *p_lSprite,
-                                        struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
+void GLI_vDrawIndexedSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
+                            struct GEO_tdstGeometricObject_ *p_stObj,
+                            struct GEO_tdstIndexedSprite_ *p_lSprite,
+                            struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
     struct GLD_tdstViewportAttributes_ *p_stVptAttrib = p_stVpt;
     ACP_tdxHandleOfSprite pObj;
@@ -619,7 +621,7 @@ void __cdecl GLI_vDrawIndexedSprite(void *p_stVpt,
         xV90 = -pVec[1];
 
         if ((*pObj->d_xSpriteDrawMode &GEO_C_lSpriteDrawModeLensFlare) != 0) {
-            GLI_PC_fn_vDrawSpriteFlashQuad((unsigned long)p_stVpt, ulArg2, p_lSprite, p_stGlobals);
+            GLI_PC_fn_vDrawSpriteFlashQuad(p_stVpt, p_stObj, p_lSprite, p_stGlobals);
             return;
         }
 

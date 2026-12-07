@@ -37,6 +37,7 @@ typedef struct MGT_tdstModifiedObject_
 typedef MGT_tdstModifiedObject *MGT_tdxHandleToModifiedObject;
 
 #include <stddef.h>
+#ifdef ACP_PC_RETAIL_LAYOUT
 typedef char MGT__assert_mod_size[(sizeof(MGT_tdstMagnetModification) == 0x18) ? 1 : -1];
 typedef char MGT__assert_mod_hsuper[(offsetof(MGT_tdstMagnetModification, h_SuperObject) == 0x04) ? 1 : -1];
 typedef char MGT__assert_mod_bitB[(offsetof(MGT_tdstMagnetModification, d_cFieldBitsInfluencedPoints) == 0x0C) ? 1 : -1];
@@ -45,3 +46,4 @@ typedef char MGT__assert_mod_used[(offsetof(MGT_tdstMagnetModification, bUsed) =
 typedef char MGT__assert_obj_size[(sizeof(MGT_tdstModifiedObject) == 0x28) ? 1 : -1];
 typedef char MGT__assert_obj_magnets[(offsetof(MGT_tdstModifiedObject, aDEF_hMagnet) == 0x04) ? 1 : -1];
 typedef char MGT__assert_obj_hsuper[(offsetof(MGT_tdstModifiedObject, h_SuperObject) == 0x24) ? 1 : -1];
+#endif

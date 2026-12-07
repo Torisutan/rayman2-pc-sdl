@@ -324,14 +324,9 @@ void __cdecl MOR_fn_vMorphTo(MOR_tdstMorphStruct *mp)
 
 void __cdecl MOR_fn_vCleanMorphTask(MOR_tdstMorphStruct *mp)
 {
-    int   i;
-    int  *p;
-
     if (mp->bInUse != FALSE)
     {
-        p = (int *)mp;
-        for (i = 0xc; i != 0; i--)
-            *p++ = 0;
+        memset(mp, 0, sizeof(MOR_tdstMorphStruct));
         mp->bInUse = FALSE;
     }
 }

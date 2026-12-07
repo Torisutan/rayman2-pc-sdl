@@ -18,15 +18,14 @@
 #include "GLI/GLI_ratio.h"
 #endif /* RAYMAN2_WIDESCREEN */
 
-void __cdecl FUN_00428da0(int base, short *p, int idx, int arg4);
+#include "GLI/misc_trivial.h"
 extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[300];
 /* 0x0041DAC0 */
 ACP_tdxBool GEO_bIsLookAt(struct GEO_tdstGeometricObject_ *p_stObj);
 
 #include "GLI/light.h"
 void __cdecl GEO_vGetMaterialOfIndexedTriangles(void *hObject, short hElement, void **p_hMaterial);
-void __cdecl GLI_vDrawIndexedSprite(void *p_stVpt, unsigned long ulArg2, GEO_tdstIndexedSprite *p_lSprite,
-    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals);
+#include "GLI/sprite.h"
 void __cdecl GLI_PC_fn_vPackVertexColoursIdx(unsigned char *p_ucThis, short sCount, short *psIdx);
 void __cdecl GLI_PC_fn_vPackVertexColoursAll(unsigned char *p_ucThis, short sCount);
 void __cdecl GLI_PC_fn_vPackVertexColoursIdxRaw(unsigned char *p_ucThis, short sCount, short *psIdx);
@@ -62,12 +61,11 @@ void __cdecl GLI_xSendObjectToViewport(
     GLI_vSetGlobalAlpha(xSavedAlpha);
     GLI_vClearListOfLightInViewport(p_stVpt);
 }
-extern unsigned long GLI_PC_g_ulListOfRLI;   /* 0x004A72B0 */
 
 /* 0x0042a980 */
-void __cdecl GLI_xSetRLIForNextObjectToDraw(unsigned long p_ListOfRLI, unsigned long p_stObj)
+void GLI_xSetRLIForNextObjectToDraw ( ISI_tdstColor *p_ListOfRLI,GEO_tdstGeometricObject *p_stObj)
 {
-    GLI_PC_g_ulListOfRLI = p_ListOfRLI;
+    GLI_PC_g_p_stListOfRLI = p_ListOfRLI;
 }
 
 void __cdecl GLI_xSendObjectElement(
@@ -113,7 +111,7 @@ void __cdecl GLI_PC_fn_vDrawSpriteQuadsOfElement(
         ulOffset = 0;
         do {
             GLI_vDrawIndexedSprite(p_stGlobals->p_stVpt,
-                                      (unsigned long)p_stGlobals->p_stObj,
+                                      p_stGlobals->p_stObj,
                                       (GEO_tdstIndexedSprite *)((char *)p_stElem->d_stListOfSprites + ulOffset),
                                       p_stGlobals);
             iEntry++;
@@ -211,7 +209,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
     struct GLI_tdstCamera_          *p_stCam;
     POS_tdstCompletePosition         stSavedMatrix;
     unsigned long                    ulSavedRadius;
-    unsigned long                    ulTexOverride;
+    ISI_tdstColor                   *p_stListOfRLI;
     long                             lMask;
     long                             lCount;
     long                             i;
@@ -285,16 +283,16 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
         }
     }
 
-    ulTexOverride = GLI_PC_g_ulListOfRLI;
-    if (ulTexOverride != 0 && (lMask & 0x1000) != 0)
+    p_stListOfRLI = GLI_PC_g_p_stListOfRLI;
+    if (p_stListOfRLI != NULL && (lMask & 0x1000) != 0)
     {
         lCount = (short)p_stGeo->xNbPoints;
-        FUN_00428da0((int)GLI_BIG_GLOBALS, (short *)ulTexOverride, 0, lCount);
+        GLI_PC_fn_vLoadColorsRLID(GLI_BIG_GLOBALS, p_stListOfRLI, 0, lCount);
         if ((lMask & 0x20000000) == 0 || g_cSinusEffectState == 3)
         {
             GLI_PC_fn_vSetSinusEffectVertexColors(GLI_BIG_GLOBALS, 0, lCount);
         }
-        GLI_PC_g_ulListOfRLI = 0;
+        GLI_PC_g_p_stListOfRLI = NULL;
     }
     else
     {

@@ -16,17 +16,8 @@ int                     IPT_PC_g_bMouseEnabled;       /* 0x004B9C68 */
 #include <stdlib.h>
 #include "GLI/GLD.h"
 #include "FIL/File.h"
-extern void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName, int iPixelData, int iWidth, int iHeight,
-                                            unsigned char ucBytesPerPixel,
-                                            unsigned long ulPixelStride); /* 0x00492C30 */
-
-#include "GLD/GLD_Pub.h"
 
 long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement);
-#define IPT_PC_ulEngineViewportHeight \
-    (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwHeight)
-#define IPT_PC_ulEngineViewportWidth \
-    (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)
 
 #include "GAM/STRUCTUR/Engmode.h"
 

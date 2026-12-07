@@ -6,6 +6,7 @@
 #include "SND/snddef.h"
 #include "SND/sndreal.h"
 
+extern CPA_EXPORT long SND_fn_lSendRequestSound(long indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc);
 extern CPA_EXPORT void SND_fn_vKillObjectSound(long indice);
 extern CPA_EXPORT void SND_fn_vKillObjectSound2(long indice,long type);
 extern CPA_EXPORT void SND_fn_vKillAllObjectTypeSound(long type);
@@ -38,6 +39,8 @@ extern CPA_EXPORT void SND_fn_vRestoreDriverSound(void);
 extern CPA_EXPORT void SND_fn_vSetStereoSound(SndBool active);
 extern CPA_EXPORT SndBool SND_fn_bGetStereoSound(void);
 extern CPA_EXPORT SndBool SND_fn_bIsMusicPlayingSound(void);
+
+#define SND_C_OBJET_FANTOME -1
 
 #define SND_C_POS_UNKNOWN -1
 

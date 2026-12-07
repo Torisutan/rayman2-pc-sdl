@@ -4,15 +4,8 @@
 #include "GliDX6vf/GLI_DX6Constants.h"
 #include <string.h>
 
-#define GLI_LIST_NODE_CURSOR_OFFSET    0x4008
-#define GLI_LIST_ALLOC_CURSOR_OFFSET   0x10010
-#define GLI_LIST_ALLOC_BOUND_OFFSET    0x10014
-
 #define GLI_BUCKET_KEY_SUBTRACT        0x2c8
 #define GLI_BUCKET_KEY_MASK            0x0fff
-#define GLI_BUCKET_SELECTOR_STRIDE     0x1000
-#define GLI_BUCKET_ARRAY_BASE_OFFSET   8
-#define GLI_LIST_NODE_SIZE             0x18
 
 #define GLI_LIST_SPRITE_BOUND_ADDEND   0x2ff80  /* 0x10001340 */
 #define GLI_LIST_TRIANGLE_BOUND_ADDEND 0x2ffa0  /* 0x100014f0 */
@@ -29,40 +22,33 @@ void __cdecl GLI_PipelineTerminal(void);  /* 0x10006290 */
 static void __cdecl GLI_PipelineAdvanceCursor60(void);
 static void __cdecl GLI_PipelineListAppend(void);
 
-#define GLI_LIST_BLOCK_BASE()  ((unsigned char *)GLI_g_GliBigGlobals->p_TheZListe)
-#define GLI_LIST_SELECTOR()    ((int)GLI_g_GliBigGlobals->ulCurrentZTable)
-#define GLI_LIST_NODE_PTR()    (*(unsigned char **)(GLI_LIST_BLOCK_BASE() + GLI_LIST_NODE_CURSOR_OFFSET))
-#define GLI_BUCKET_SLOT_PTR(b) (GLI_LIST_BLOCK_BASE() + GLI_BUCKET_ARRAY_BASE_OFFSET + \
-                                (GLI_LIST_SELECTOR() * GLI_BUCKET_SELECTOR_STRIDE + (int)(b)) * 4)
+#define M_ZList ((GLI_tdstZListe *)GLI_g_GliBigGlobals->p_TheZListe)
+#define M_ZSel  (GLI_g_GliBigGlobals->ulCurrentZTable)
 
 static void __cdecl GLI_InsertListNode(unsigned int param_1)
 {
-    unsigned int bucket;
-    unsigned int *p_min, *p_max;
+    long bucket;
 
     bucket = ((param_1 >> 16) - GLI_BUCKET_KEY_SUBTRACT) & GLI_BUCKET_KEY_MASK;
     bucket &= 0xffff;
 
-    p_min = (unsigned int *)(GLI_LIST_BLOCK_BASE() + GLI_LIST_SELECTOR() * 4);
-    if ((int)*p_min > (int)bucket) {
-        *p_min = bucket;
+    if (M_ZList->a_lMinBucket[M_ZSel] > bucket) {
+        M_ZList->a_lMinBucket[M_ZSel] = bucket;
+    }
+    if (M_ZList->a_lMaxBucket[M_ZSel] < bucket) {
+        M_ZList->a_lMaxBucket[M_ZSel] = bucket;
     }
 
-    p_max = (unsigned int *)(GLI_LIST_BLOCK_BASE() + 4 + GLI_LIST_SELECTOR() * 4);
-    if ((int)*p_max < (int)bucket) {
-        *p_max = bucket;
-    }
+    M_ZList->p_stNodeCursor->p_ucData    = M_ZList->p_ucAllocCursor;
+    M_ZList->p_stNodeCursor->p_stTexture = GLI_g_GliBigGlobals->p_stCurrentTexture;
+    M_ZList->p_stNodeCursor->hMaterial   = GLI_g_GliBigGlobals->hCurrentMaterial;
+    M_ZList->p_stNodeCursor->ulDrawMask  = GLI_g_GliBigGlobals->lCurrentDrawMask & GLI_CTX_FLAGS1_NODE_FLAGS_MASK;
+    M_ZList->p_stNodeCursor->p_stFog     = GLI_g_GliBigGlobals->p_stActiveFog;
 
-    *(unsigned int *)(GLI_LIST_NODE_PTR() + 0x00) = *(unsigned int *)(GLI_LIST_BLOCK_BASE() + GLI_LIST_ALLOC_CURSOR_OFFSET);
-    *(unsigned int *)(GLI_LIST_NODE_PTR() + 0x04) = (unsigned int)GLI_g_GliBigGlobals->p_stCurrentTexture;
-    *(unsigned int *)(GLI_LIST_NODE_PTR() + 0x14) = (unsigned int)GLI_g_GliBigGlobals->hCurrentMaterial;
-    *(unsigned int *)(GLI_LIST_NODE_PTR() + 0x0c) = (unsigned int)GLI_g_GliBigGlobals->lCurrentDrawMask & GLI_CTX_FLAGS1_NODE_FLAGS_MASK;
-    *(unsigned int *)(GLI_LIST_NODE_PTR() + 0x10) = (unsigned int)GLI_g_GliBigGlobals->p_stActiveFog;
+    M_ZList->p_stNodeCursor->p_stNext = M_ZList->a_a_pBucket[M_ZSel][bucket];
+    M_ZList->a_a_pBucket[M_ZSel][bucket] = M_ZList->p_stNodeCursor;
 
-    *(unsigned int *)(GLI_LIST_NODE_PTR() + 0x08) = *(unsigned int *)GLI_BUCKET_SLOT_PTR(bucket);
-    *(unsigned int *)GLI_BUCKET_SLOT_PTR(bucket) = (unsigned int)GLI_LIST_NODE_PTR();
-
-    *(int *)(GLI_LIST_BLOCK_BASE() + GLI_LIST_NODE_CURSOR_OFFSET) += GLI_LIST_NODE_SIZE;
+    M_ZList->p_stNodeCursor++;
 }
 
 /* 0x10002750 */
@@ -81,7 +67,7 @@ static void __cdecl GLI_PipelineAdvanceCursor60(void)
 static void __cdecl GLI_PipelineListAppend(void)
 {
     GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
-    unsigned char *list_block = (unsigned char *)ctx->p_TheZListe;
+    GLI_tdstZListe *list_block = (GLI_tdstZListe *)ctx->p_TheZListe;
     unsigned char *alloc_cur, *alloc_bnd, *limit;
     unsigned int   v0, v1, v2, key;
     unsigned char *stage;
@@ -94,9 +80,9 @@ static void __cdecl GLI_PipelineListAppend(void)
     }
 #endif
 
-    alloc_bnd  = *(unsigned char **)(list_block + GLI_LIST_ALLOC_BOUND_OFFSET);
+    alloc_bnd  = list_block->p_ucAllocBase;
     limit      = alloc_bnd + GLI_LIST_TRIANGLE_BOUND_ADDEND;
-    alloc_cur  = *(unsigned char **)(list_block + GLI_LIST_ALLOC_CURSOR_OFFSET);
+    alloc_cur  = list_block->p_ucAllocCursor;
 
     if (alloc_cur > limit) {
         return;
@@ -114,7 +100,7 @@ static void __cdecl GLI_PipelineListAppend(void)
 
     GLI_InsertListNode(key);
 
-    *(int *)((unsigned char *)GLI_g_GliBigGlobals->p_TheZListe + GLI_LIST_ALLOC_CURSOR_OFFSET) += 0x60;
+    M_ZList->p_ucAllocCursor += 0x60;
 }
 
 /* 0x100012f0 */
@@ -179,7 +165,7 @@ void __cdecl GLI_FinalizeSpriteStaging(void)
 
 #ifdef GLI_DX6_FIXES
 
-            if (GLI_LIST_BLOCK_BASE() == NULL) {
+            if (M_ZList == NULL) {
                 memcpy(GLI_g_pStagingCursor + 0x80, GLI_g_pStagingCursor + 0x40, 0x20);
                 memcpy(GLI_g_pStagingCursor + 0xa0, GLI_g_pStagingCursor, 0x20);
                 GLI_g_pStagingCursor += 0xc0;
@@ -187,15 +173,15 @@ void __cdecl GLI_FinalizeSpriteStaging(void)
             }
 #endif
 
-            alloc_bnd   = *(unsigned char **)(GLI_LIST_BLOCK_BASE() + GLI_LIST_ALLOC_BOUND_OFFSET);
-            alloc_cur   = *(unsigned char **)(GLI_LIST_BLOCK_BASE() + GLI_LIST_ALLOC_CURSOR_OFFSET);
+            alloc_bnd   = M_ZList->p_ucAllocBase;
+            alloc_cur   = M_ZList->p_ucAllocCursor;
 
             if (alloc_cur <= alloc_bnd + GLI_LIST_SPRITE_BOUND_ADDEND) {
                 memcpy(alloc_cur, GLI_g_pStagingCursor, 0x80);
 
                 GLI_InsertListNode(*(unsigned int *)(GLI_g_pStagingCursor + 0x0c));
 
-                *(int *)(GLI_LIST_BLOCK_BASE() + GLI_LIST_ALLOC_CURSOR_OFFSET) += 0x80;
+                M_ZList->p_ucAllocCursor += 0x80;
             }
         }
     } else {

@@ -74,8 +74,8 @@ extern int GAM_PC_g_l4b72fc;
 extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 
 /* the fix viewport's 3D attributes in the engine structure (as GAM/Initeng.c) */
-#define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
-#define GAM_M_stFixAttributes3D (*(GLI_tdstSpecificAttributesFor3D *)GAM_g_stEngineStructure.stFixAttributes3D)
+#define GAM_M_stFixViewportAttr (GAM_g_stEngineStructure.stFixViewportAttr)
+#define GAM_M_stFixAttributes3D (GAM_g_stEngineStructure.stFixAttributes3D)
 
 #define C_lNbMatrixStack                50
 #define C_lNbFixObjects                 21
@@ -335,7 +335,7 @@ typedef struct tdstMember_
     M_stMember(_Type, _Position.stTranslationVector, (_uwRetail) + 0x04, C_ucMemberBytes, 0x0C), \
     M_stMember(_Type, _Position.stRotationMatrix, (_uwRetail) + 0x10, C_ucMemberBytes, 0x24), \
     M_stMember(_Type, _Position.stTransformMatrix, (_uwRetail) + 0x34, C_ucMemberBytes, 0x24)
-/* a GLD_tdstViewportAttributes the engine structure keeps as bytes (order M93), field by field */
+/* a GLD_tdstViewportAttributes of the engine structure, field by field */
 #define M_stViewportField(_Type, _Attr, _Field, _uwRetail, _ucKind, _uwCount) \
     { (_uwRetail), (unsigned short)(offsetof(_Type, _Attr) + offsetof(GLD_tdstViewportAttributes, _Field)), \
       (_uwCount), (_ucKind) }
@@ -418,7 +418,6 @@ static const tdstMember gs_a_stEngineMember[] =
     M_stMember(GAM_tdstEngineStructure, p_stGameViewportCamera, 0x148, C_ucMemberPointer, 1),
     M_stMember(GAM_tdstEngineStructure, hDrawSem, 0x14C, C_ucMemberPointer, 1),
     M_stMember(GAM_tdstEngineStructure, hGLDFixViewport, 0x150, C_ucMemberBytes, 2),
-    M_stMember(GAM_tdstEngineStructure, a_ucReserved_152, 0x152, C_ucMemberBytes, 2),
     M_stViewportAttr(GAM_tdstEngineStructure, stFixViewportAttr, 0x154),
     M_stMember(GAM_tdstEngineStructure, stFixAttributes3D, 0x1C4, C_ucMemberBytes, 8),
     M_stMember(GAM_tdstEngineStructure, p_stFixCamera, 0x1CC, C_ucMemberPointer, 1),
@@ -680,7 +679,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootInactiveDynamicWorld, 0);
     SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootFatherSector, 0);
     GAM_g_ul4a6ac8 = (unsigned long)SECT_hFatherSector;
-    GAM_PC_g_ulMapLinkPosListHead = (unsigned int)(unsigned long)fn_p_vRootObject(eWideRootMapLinkPosList, 0);
+    GAM_PC_g_p_stMapLinkPosList = (GAM_PC_tdstMapLinkPos *)fn_p_vRootObject(eWideRootMapLinkPosList, 0);
 
     /* the always structure, its model list, the four fix links, the models' links */
     fn_vFillMembers(&g_stAlways, eWideRootAlways, gs_a_stAlwaysMember, M_ulNbMembers(gs_a_stAlwaysMember));
@@ -790,8 +789,9 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     g_AlphabetCharacterPointer = fn_p_vRootObject(eWideRootAlphabet, 0);
     GLI_PC_g_p_stMenuBackgroundGeometricObject = (struct GEO_tdstGeometricObject_ *)fn_p_vRootObject(eWideRootMagicMirrorObject, 0);
     GLI_PC_g_hMenuBackgroundObject = GLI_PC_g_p_stMenuBackgroundGeometricObject->d_stListOfElements[0];
-    GAM_PC_g_ucMapMusicIsOn = (unsigned char)fn_ulValue(eWideRootMapMusic, 0);
-    GAM_PC_g_hMapMusicSound = (int)(unsigned long)SND_fn_pGetBinEvent(fn_ulValue(eWideRootMapMusic, 1));
+    g_bBeginMapSoundEventFlag = (ACP_tdxBool)fn_ulValue(eWideRootMapMusic, 0);
+    g_stBeginMapSoundEvent.Id = (tdxId)fn_ulValue(eWideRootMapMusic, 1);
+    g_stBeginMapSoundEvent.pstPtr = (SND_tdstBlockEvent *)SND_fn_pGetBinEvent(g_stBeginMapSoundEvent.Id);
 }
 
 /* After the level's load and its check (GAM/Initeng.c): the fix's and the level's globals. */
@@ -827,7 +827,7 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
     fn_vFill(&gp_stInactiveDynamicWorld, eWideRootInactiveDynamicWorld, 0);
     fn_vFill(&SECT_hFatherSector, eWideRootFatherSector, 0);
     fn_vFill(&GAM_g_ul4a6ac8, eWideRootFatherSector, 0);
-    fn_vFill(&GAM_PC_g_ulMapLinkPosListHead, eWideRootMapLinkPosList, 0);
+    fn_vFill(&GAM_PC_g_p_stMapLinkPosList, eWideRootMapLinkPosList, 0);
     fn_vFillBlock(&g_stAlways, sizeof(g_stAlways), eWideRootAlways,
                   gs_a_stAlwaysOverride, M_ulNbOverrides(gs_a_stAlwaysOverride));
     fn_vFillBlock(&g_stObjectTypes, sizeof(g_stObjectTypes), eWideRootObjectTypes, NULL, 0);

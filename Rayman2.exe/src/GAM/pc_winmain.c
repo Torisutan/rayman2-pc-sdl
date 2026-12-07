@@ -163,7 +163,6 @@ extern void __cdecl IPT_PC_fn_vDesactivateAllEntryElements(void);
 
 #include "GLD/GLD_Pub.h"
 #include "PRF.h"
-#define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 
 #ifndef USE_SDL
 /* the x86 import slots of the C runtime (none on Windows x64) */

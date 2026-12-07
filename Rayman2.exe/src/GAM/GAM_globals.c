@@ -1,6 +1,7 @@
 #define D_GAM_VariableDefine
 #include "MMG/SNA.h"
 #include "GAM/GAM_globals.h"
+#include "GAM/ObjType.h"
 #include "GAM/GAM_PC_session.h"
 
 unsigned char SNA_PC_g_ucMemorySnapshot;    /* 0x005116EC */
@@ -28,6 +29,9 @@ HIE_tdstSuperObject *g_hSOPreviousMainSector;   /* 0x500FC8 */
 HIE_tdstSuperObject *gp_stInactiveDynamicWorld; /* 0x500FC4 */
 HIE_tdstSuperObject *gp_stDynamicWorld;         /* 0x500FD0 */
 HIE_tdstSuperObject *SECT_hFatherSector;        /* 0x500FC0 */
+
+SND_tduRefEvt g_stBeginMapSoundEvent;           /* 0x005013CC */
+ACP_tdxBool g_bBeginMapSoundEventFlag = FALSE;  /* 0x004A6ACC */
 
 #include "ALW/ALW.h"
 void fn_v3dDataCopyClone(); void fn_ul3dDataSizeOf(); void fn_v3dDataAlloc(); void fn_v3dDataFree(); void fn_v3dDataInit(); void fn_v3dDataDesinit();

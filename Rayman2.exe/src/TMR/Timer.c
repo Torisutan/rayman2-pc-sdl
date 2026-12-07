@@ -3,8 +3,11 @@
 #include "TMR/TMR.h"
 #include "ERM/CpaError.h"
 #include "GLI/int64_arithmetic.h"
+#include "acp_base.h"
 
+#ifdef ACP_PC_RETAIL_LAYOUT
 typedef int _tmr_size_check[(sizeof(TMR_tdstTimer) == 0x24) ? 1 : -1];
+#endif
 
 typedef void  (__cdecl *tFUN_0045E930)(short wType, void *out);
 

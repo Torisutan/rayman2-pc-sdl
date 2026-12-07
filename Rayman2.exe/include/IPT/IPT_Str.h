@@ -2,6 +2,7 @@
 #define __IPT_Str_H__
 
 #include <stddef.h>
+#include "acp_base.h"
 #include "IPT/IPT_Hdl.h"
 #include "IPT/IPT_KDef.h"
 #include "LST/LstDef2.h"
@@ -84,6 +85,7 @@ typedef struct IPT_tdstKeyAndPadDefine_
  char *p_szAmericanKey;
 } IPT_tdstKeyAndPadDefine;
 
+#ifdef ACP_PC_RETAIL_LAYOUT
 typedef char IPT_ct_assert_HistoricElement_size[(sizeof(IPT_tdstHistoricElement) == 6) ? 1 : -1];
 typedef char IPT_ct_assert_KeyWordElement_size[(sizeof(IPT_tdstKeyWordElement) == 8) ? 1 : -1];
 typedef char IPT_ct_assert_EntryElement_size[(sizeof(IPT_tdstEntryElement) == 0x18) ? 1 : -1];
@@ -92,5 +94,6 @@ typedef char IPT_ct_assert_xAnalog_off[(offsetof(IPT_tdstEntryElement, xAnalogic
 typedef char IPT_ct_assert_Input_KeyboardType[(offsetof(IPT_tdstInput, ucKeyboardType) == 0x6DE) ? 1 : -1];
 typedef char IPT_ct_assert_Input_EventHistoric[(offsetof(IPT_tdstInput, hEventHistoric) == 0x718) ? 1 : -1];
 typedef char IPT_ct_assert_Input_size[(sizeof(IPT_tdstInput) == 0xB20) ? 1 : -1];
+#endif
 
 #endif

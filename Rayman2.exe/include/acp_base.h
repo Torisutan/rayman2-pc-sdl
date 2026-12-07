@@ -11,4 +11,8 @@ typedef unsigned char ACP_tdxBool;
 
 #define ACP_tdxAddress unsigned long
 
+#if !defined(WIN64) && !defined(_WIN64) && !defined(__x86_64__)
+#define ACP_PC_RETAIL_LAYOUT
+#endif
+
 #endif

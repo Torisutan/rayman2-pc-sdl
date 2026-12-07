@@ -9,9 +9,11 @@
 #include "GAM/GAM_globals.h"
 #include "RND/RND.h"
 
+#ifdef ACP_PC_RETAIL_LAYOUT
 typedef char GAM_PC_ct_3dData_lDrawMask[(offsetof(tdst3dData, lDrawMask) == 0xE8) ? 1 : -1];
 typedef char GAM_PC_ct_3dData_xSHWHeight[(offsetof(tdst3dData, xSHWHeight) == 0x114) ? 1 : -1];
 typedef char GAM_PC_ct_3dData_sizeof[(sizeof(tdst3dData) == 0x118) ? 1 : -1];
+#endif
 #include <string.h>
 #include "TMP/TmpMem.h"
 #include "GAM/InitEnum.h"
@@ -281,7 +283,7 @@ void __cdecl fn_v3dDataDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObj
 
 unsigned long __cdecl fn_ul3dDataSizeOf(void)
 {
-    return (unsigned long)0x118;
+	return(sizeof(struct tdst3dData_));
 }
 
 /* 0x004186B0 */

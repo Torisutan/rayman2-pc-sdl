@@ -51,6 +51,7 @@ unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent *_p_stEvent);
 void __cdecl fn_vPlayEvent(tdstEvent *p_stEvent, unsigned char ucMode, HIE_tdstSuperObject *p_stSuperObject);
 
 #include "SND/SND.h"
+#include "SND/sound3D.h"
 
 #include "GAM/Actions/3dData.h"
 
@@ -346,7 +347,7 @@ void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tds
 	{
 	case C_ucSOUND_EVENT :
 		SoundEvt.pstPtr=GAM_fn_p_xGetEventOfEvent(p_stEvent);
-		SND_fn_lSendRequestSound((long)p_stSuperObject,GAM_g_lSoundObjectTypeAnim,SoundEvt.pstPtr,0,NULL);
+		SND_fn_lSendRequestSound((long)p_stSuperObject,GAM_g_lSoundObjectTypeAnim,SoundEvt,0,NULL);
 		break;
 
 	case C_ucGENERATE_EVENT :
@@ -423,12 +424,7 @@ unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent *_p_stEvent)
 }
 #include "GLI/GLD.h"
 #include "FIL/File.h"
-extern void __cdecl FIL_fn_vSaveBMPInFile(char *p_szFileName, int iPixelData, int iWidth, int iHeight, unsigned char ucBytesPerPixel, unsigned long ulPixelStride);
-#include "GLD/GLD_Pub.h"
-#define IPT_PC_ulEngineViewportWidth \
-    (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwWidth)
-#define IPT_PC_ulEngineViewportHeight \
-    (((struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stViewportAttr)->dwHeight)
+#include "FIL/FIL_Pub.h"
 
 /* 0x004A71A0 */
 static long GAM_PC_g_lSnapShotCounter;
@@ -441,8 +437,8 @@ void __cdecl GAM_PC_fn_vTakeSnapShot(void)
     unsigned char *p_ucBuffer;
     char           szFileName[260];
 
-    ulWidth    = IPT_PC_ulEngineViewportWidth;
-    ulHeight   = IPT_PC_ulEngineViewportHeight;
+    ulWidth    = GAM_g_stEngineStructure.stViewportAttr.dwWidth;
+    ulHeight   = GAM_g_stEngineStructure.stViewportAttr.dwHeight;
     p_ucBuffer = (unsigned char *)malloc(ulHeight * ulWidth * 3);
     if (p_ucBuffer != NULL)
     {
@@ -453,7 +449,7 @@ void __cdecl GAM_PC_fn_vTakeSnapShot(void)
         {
             sprintf(szFileName, "SnapShot\\Snap%04d.bmp", (int)GAM_PC_g_lSnapShotCounter++);
         } while (FIL_fn_bIsFileExist(szFileName));
-        FIL_fn_vSaveBMPInFile(szFileName, (int)p_ucBuffer, ulWidth, ulHeight, 3, 3);
+        FIL_fn_vSaveBMPInFile(szFileName, p_ucBuffer, ulWidth, ulHeight, 3, 3);
         free(p_ucBuffer);
     }
 }

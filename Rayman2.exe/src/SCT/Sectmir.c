@@ -41,7 +41,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
                                                     void *hSprObjSector,
                                                     unsigned long lDrawMask)
 {
-    unsigned long  aulCamCopy[55];
+    GLI_tdstCamera stCamCopy;
     unsigned long  aulDevAttr[24];
     POS_tdstCompletePosition stMatrix;
     POS_tdstCompletePosition *a_hMirrorMatrix[SCT_C_xNbMaxOfMirrorsInVisibleSectors];
@@ -56,7 +56,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
     MTH3D_tdstVector stNormal;
     MTH3D_tdstVector stReflected;
     unsigned char  acVisible[8];
-    void          *pvCam;
+    GLI_tdstCamera *p_stCam;
     void         **ppvGeom;
     void         **ppvSectorElem;
     void         **ppvMirrorSO;
@@ -126,21 +126,21 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
             }
 
             if (*pucVisible != 0) {
-                GLI_xGetViewportCamera(hDevice, hViewport, (struct GLI_tdstCamera_ **)&pvCam);
-                GLI_vCopyCamera(aulCamCopy, (unsigned long *)pvCam);
-                GLI_xGetCameraMatrix((void *)aulCamCopy, &stMatrix);
+                GLI_xGetViewportCamera(hDevice, hViewport, &p_stCam);
+                GLI_vCopyCamera(&stCamCopy, p_stCam);
+                GLI_xGetCameraMatrix(&stCamCopy, &stMatrix);
                 SCT_PC_fn_vComputeMirrorMatrix(&stMatrix, &stMatrix, &stReflected,
                                                &stNormal, &stWorldPoint);
-                GLI_xSetCameraMatrix((void *)aulCamCopy, &stMatrix);
-                GLI_xSetViewportCamera((unsigned long)hDevice, hViewport, (long)aulCamCopy);
+                GLI_xSetCameraMatrix(&stCamCopy, &stMatrix);
+                GLI_xSetViewportCamera(hDevice, hViewport, &stCamCopy);
 
                 usClip = GLI_PC_fn_usClipQuadToScreenRect(apvGeomMirror[iIdx], a_hMirrorMatrix[iIdx],
-                                                          &stMatrix, (void *)aulCamCopy, p_stVpt, lDrawMask);
+                                                          &stMatrix, &stCamCopy, p_stVpt, lDrawMask);
                 if ((char)usClip == 0) {
                     *pucVisible = 0;
                 }
 
-                GLI_xAdjustCameraToViewport2((void *)aulDevAttr, p_stVpt, (void *)aulCamCopy);
+                GLI_xAdjustCameraToViewport2((void *)aulDevAttr, p_stVpt, &stCamCopy);
                 fZFar = fn_xGetSectorZFar(hSprObjSector);
                 GEO_fn_vComputeCameraParametersForCulling(p_stVpt, fZFar);
 
@@ -179,9 +179,9 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
                     if (((GEO_tdstGeometricObject *)*ppvGeom)->xNbElements != 1) {
                         FUN_004239c0();
                     }
-                    GLI_xSendListToViewport((unsigned long)p_stVpt);
+                    GLI_xSendListToViewport(pstVptAttr);
                     GLI_xClearViewingList();
-                    GLI_xSetViewportCamera((unsigned long)hDevice, hViewport, (long)pvCam);
+                    GLI_xSetViewportCamera(hDevice, hViewport, p_stCam);
 
                     DAT_005115c9 = 1;
                     FUN_004239e0();

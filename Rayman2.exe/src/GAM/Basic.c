@@ -38,7 +38,6 @@ extern short __stdcall TMR_fn_wStopTimer(short wTimerHandle);
 
 extern unsigned long AI_SAV_g_ulFlag4b9c10;
 extern void __cdecl AI_PC_fn_vReinitAIInDynamicWorlds(void);
-extern unsigned int __cdecl GAM_PC_fn_ulFindMapLinkPos(unsigned int ulSubMap, unsigned int ulEntry);
 extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;
 extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 #define GAM_M_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
@@ -65,29 +64,22 @@ static const char GAM_INIT_szDscExt[]       = "dsc";
 void GAM_fn_vCreateListOfLevel(void)
 {
     char  szPath[260];
-    int  *pList;
-    int  *pCur;
-    int  *pNext;
-    char *szName;
+    FIL_tdxHandleToFileNameList hFileNameList;
+    FIL_tdxHandleToFileNameListElement hFileNameListElement, hNextFileNameListElement;
+    long i;
 
     sprintf(szPath, GAM_INIT_szGlobFmt, FIL_PC_fn_szGetDirectoryOfLevels());
-    pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
-    GAM_g_stEngineStructure.hLevelNameList = pList;
+    hFileNameList = FIL_fn_hSearchFile(szPath, 0x10);
+    GAM_g_stEngineStructure.hLevelNameList = hFileNameList;
 
-    if (pList[2] != 0)
+    if (LST2_M_DynamicGetNumberOfElements(&hFileNameList->hFileNameListAnchor) != 0)
     {
-        pCur  = (int *)pList[0];
-        pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
-        while (pCur != (int *)0)
+        LST2_M_DynamicForEachMovingElementOf(&hFileNameList->hFileNameListAnchor, hFileNameListElement, hNextFileNameListElement, i)
         {
-            szName = (char *)pCur[3];
             sprintf(szPath, GAM_INIT_szPathFmt,
-                    FIL_PC_fn_szGetDirectoryOfLevels(), szName, szName, (char *)GAM_INIT_szDscExt);
+                    FIL_PC_fn_szGetDirectoryOfLevels(), hFileNameListElement->szFileName, hFileNameListElement->szFileName, (char *)GAM_INIT_szDscExt);
             if (FIL_fn_bIsFileExist(szPath) == 0)
-                FIL_fn_vDestroyOnElementInFileNameList(
-                    (struct FIL_tdstFileNameListElement_ *)pCur);
-            pCur  = pNext;
-            pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
+                FIL_fn_vDestroyOnElementInFileNameList(hFileNameListElement);
         }
     }
     else
@@ -95,21 +87,15 @@ void GAM_fn_vCreateListOfLevel(void)
 
         sprintf(szPath, GAM_INIT_szGlobFmtDrive,
                 g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels());
-        pList = (int *)FIL_fn_hSearchFile(szPath, 0x10);
-        GAM_g_stEngineStructure.hLevelNameList = pList;
-        pCur  = (int *)pList[0];
-        pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
-        while (pCur != (int *)0)
+        hFileNameList = FIL_fn_hSearchFile(szPath, 0x10);
+        GAM_g_stEngineStructure.hLevelNameList = hFileNameList;
+        LST2_M_DynamicForEachMovingElementOf(&hFileNameList->hFileNameListAnchor, hFileNameListElement, hNextFileNameListElement, i)
         {
-            szName = (char *)pCur[3];
             sprintf(szPath, GAM_INIT_szPathFmtDrive,
-                    g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(), szName, szName,
+                    g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(), hFileNameListElement->szFileName, hFileNameListElement->szFileName,
                     (char *)GAM_INIT_szDscExt);
             if (FIL_fn_bIsFileExist(szPath) == 0)
-                FIL_fn_vDestroyOnElementInFileNameList(
-                    (struct FIL_tdstFileNameListElement_ *)pCur);
-            pCur  = pNext;
-            pNext = (pCur != (int *)0) ? (int *)pCur[0] : (int *)0;
+                FIL_fn_vDestroyOnElementInFileNameList(hFileNameListElement);
         }
     }
 
@@ -397,7 +383,6 @@ void GAM_PC_fn_vDeleteEngineFixViewport(void)
 {
     fn_vDestroyFixViewPort((short)GAM_g_stEngineStructure.hGLDDevice);
 }
-#define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 long          __cdecl GLD_bCreateViewport(short          hDev,
                                           struct GLD_tdstViewportAttributes_ *pstViewAttrib,
                                           short         *p_hVP);
@@ -412,16 +397,16 @@ void __cdecl fn_vCreateFixCamera(void);
 void __cdecl fn_vCreateFixViewPort(short _hDevice)
 {
 
-	GAM_M_stFixViewportAttr.dwWidthInPercent	= 100;
-	GAM_M_stFixViewportAttr.dwHeightInPercent	= 100;
-	GAM_M_stFixViewportAttr.dwClipTopInPerMille = 0;
-	GAM_M_stFixViewportAttr.dwClipBottomInPerMille = 1000;
-	GAM_M_stFixViewportAttr.dwClipLeftInPerMille = 0;
-	GAM_M_stFixViewportAttr.dwClipRightInPerMille = 1000;
-	GAM_M_stFixViewportAttr.iOffsetPosX = 0;
-	GAM_M_stFixViewportAttr.iOffsetPosY = 0;
+	GAM_g_stEngineStructure.stFixViewportAttr.dwWidthInPercent	= 100;
+	GAM_g_stEngineStructure.stFixViewportAttr.dwHeightInPercent	= 100;
+	GAM_g_stEngineStructure.stFixViewportAttr.dwClipTopInPerMille = 0;
+	GAM_g_stEngineStructure.stFixViewportAttr.dwClipBottomInPerMille = 1000;
+	GAM_g_stEngineStructure.stFixViewportAttr.dwClipLeftInPerMille = 0;
+	GAM_g_stEngineStructure.stFixViewportAttr.dwClipRightInPerMille = 1000;
+	GAM_g_stEngineStructure.stFixViewportAttr.iOffsetPosX = 0;
+	GAM_g_stEngineStructure.stFixViewportAttr.iOffsetPosY = 0;
 
-	if (!GLD_bCreateViewport(_hDevice,&GAM_M_stFixViewportAttr,&GAM_g_stEngineStructure.hGLDFixViewport)) {
+	if (!GLD_bCreateViewport(_hDevice,&GAM_g_stEngineStructure.stFixViewportAttr,&GAM_g_stEngineStructure.hGLDFixViewport)) {
 		ERM_fn_vClearLastError(0);
 		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
 	}
@@ -430,7 +415,7 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
 	}
 
-	GLD_bGetViewportAttributes(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,&GAM_M_stFixViewportAttr);
+	GLD_bGetViewportAttributes(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,&GAM_g_stEngineStructure.stFixViewportAttr);
 
 	if(GAM_g_stEngineStructure.p_stFixCamera==NULL)
 	{
@@ -438,7 +423,7 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 	}
 
 	GLI_xAdjustCameraToViewport(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,GAM_g_stEngineStructure.p_stFixCamera);
-	GLI_xSetViewportCamera(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,(long)GAM_g_stEngineStructure.p_stFixCamera);
+	GLI_xSetViewportCamera(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,GAM_g_stEngineStructure.p_stFixCamera);
 }
 long __cdecl GLD_bDeleteViewport(short hDev_unused, short hVpPacked);
 
@@ -480,7 +465,7 @@ void __cdecl fn_vCreateFixCamera(void)
 
 void fn_vReputGameViewportCamera(void)
 {
-	GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice,GAM_g_stEngineStructure.hGLDViewport,(long)GAM_g_stEngineStructure.p_stGameViewportCamera);
+	GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice,GAM_g_stEngineStructure.hGLDViewport,GAM_g_stEngineStructure.p_stGameViewportCamera);
 }
 
 /* 0x00405480 */
@@ -488,7 +473,7 @@ void fn_vCreateGameViewPortCamera(void)
 {
 	GLI_xCreateCamera ((GLI_tdstCamera **)&GAM_g_stEngineStructure.p_stGameViewportCamera,GLI_C_lPersCamWithoutDistorsion);
 	GLI_xSetCameraAspectAndRatio (GAM_g_stEngineStructure.p_stGameViewportCamera, MTH_M_xConstFloatToReal(1.5f), MTH_M_xConstFloatToReal(0.75f));
-	GLI_xSetViewportCamera( GAM_g_stEngineStructure.hGLDDevice,GAM_g_stEngineStructure.hGLDViewport,(long)GAM_g_stEngineStructure.p_stGameViewportCamera);
+	GLI_xSetViewportCamera( GAM_g_stEngineStructure.hGLDDevice,GAM_g_stEngineStructure.hGLDViewport,GAM_g_stEngineStructure.p_stGameViewportCamera);
 }
 
 /* 0x004054D0 */
@@ -497,9 +482,9 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
     char szLevelPart[80];
     char *p_szSep;
     char *p_szSepEntry;
-    unsigned int ulSubMap;
-    unsigned int ulEntry;
-    POS_tdstCompletePosition *p_pvFound;
+    long lSubMap;
+    long lEntry;
+    POS_tdstCompletePosition *p_stPosition;
     HIE_tdstSuperObject *p_stSO;
     struct tdstEngineObject_ *p_stEngine;
     HIE_tdstSuperObject *p_stCamera;
@@ -534,20 +519,20 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
     {
         {
 
-            ulSubMap = (unsigned int)fn_lAToI(p_szSep);
-            if (ulSubMap != ((unsigned long)fn_lGetSubMapNumber() >> 0x10))
+            lSubMap = fn_lAToI(p_szSep);
+            if (lSubMap != GAM_M_GetSubMap(fn_lGetSubMapNumber()))
             {
                 p_szSepEntry = strchr(p_szSep + 1, '$');
-                ulEntry = 0;
+                lEntry = 0;
                 if (p_szSepEntry != NULL)
-                    ulEntry = (unsigned int)fn_lAToI(p_szSepEntry + 1);
-                p_pvFound = (POS_tdstCompletePosition *)GAM_PC_fn_ulFindMapLinkPos(ulSubMap, ulEntry);
-                if (p_pvFound != NULL)
+                    lEntry = fn_lAToI(p_szSepEntry + 1);
+                p_stPosition = GAM_PC_fn_p_stFindMapLinkPos(lSubMap, lEntry);
+                if (p_stPosition != NULL)
                 {
                     p_stSO = GAM_PC_g_hMainCharacterSO;
                     p_stEngine = (struct tdstEngineObject_ *)p_stSO->hLinkedObject.p_Void;
                     h_OldSector = *(HIE_tdstSuperObject **)p_stEngine->h_SectInfo;
-                    *HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO) = *p_pvFound;
+                    *HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO) = *p_stPosition;
 
                     p_stWorld = gp_stDynamicWorld;
                     if (p_stSO->hFatherDyn != p_stWorld)

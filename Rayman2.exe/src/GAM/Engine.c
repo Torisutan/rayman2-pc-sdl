@@ -189,7 +189,7 @@ void GAM_fn_vChooseTheGoodInit(void)
         uVar     = gam_lcg_step(*p_ulLCG);
         *p_byte1 = (unsigned char)(uVar % 3);
         *p_ulLCG = gam_lcg_step(uVar);
-        *(unsigned int *)&SNA_g_ulTableIndex = 0;
+        SNA_g_ulTableIndex = 0;
         *p_byte2 = (unsigned char)(*p_ulLCG % 0x14);
 #else
         /* Copy protection removed: every relocation table is read from its first copy in

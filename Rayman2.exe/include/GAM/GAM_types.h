@@ -5,6 +5,9 @@
 #include "MTH/MTH_types.h"
 #include "GAM/GAMLst.h"
 #include "GAM/InitEnum.h"
+#include "GLD/GLD_Pub.h"
+#include "GLI/Vpt3D.h"
+#include "FIL/FIL_Pub.h"
 
 #include "acp_base.h"
 #include "GAM/Macros.h"
@@ -98,20 +101,16 @@ typedef struct GAM_tdstEngineStructure_
     unsigned long     ulDisplayMode;                      /* 0x005003e0 */
     GAM_tdstEngineTimerStructure stEngineTimer;           /* 0x005003e4 */
 
-    short             hGLDDevice;                         /* 0x00500454 */
-    short             hGLDViewport;                       /* 0x00500456 */
-
-    unsigned char     stViewportAttr[0x70];               /* 0x00500458 */
-
-    void              *p_stGameViewportCamera;            /* 0x005004c8 */
+    GLD_tdhDevice     hGLDDevice;                         /* 0x00500454 */
+    GLD_tdhViewport   hGLDViewport;                       /* 0x00500456 */
+    GLD_tdstViewportAttributes stViewportAttr;            /* 0x00500458 */
+    struct GLI_tdstCamera_ *p_stGameViewportCamera;       /* 0x005004c8 */
     void              *hDrawSem;                          /* 0x005004cc */
-    short             hGLDFixViewport;                    /* 0x005004d0 */
+    GLD_tdhViewport   hGLDFixViewport;                    /* 0x005004d0 */
+    GLD_tdstViewportAttributes stFixViewportAttr;         /* 0x005004d4 */
 
-    unsigned char     a_ucReserved_152[0x154 - 0x152];
-    unsigned char     stFixViewportAttr[0x70];            /* 0x005004d4 */
-
-    unsigned char     stFixAttributes3D[8];               /* 0x00500544 */
-    void              *p_stFixCamera;                     /* 0x0050054c */
+    GLI_tdstSpecificAttributesFor3D stFixAttributes3D;    /* 0x00500544 */
+    struct GLI_tdstCamera_ *p_stFixCamera;                /* 0x0050054c */
 
     void              *a_hViewportArray;                  /* 0x00500550 */
     LST2_M_DynamicAnchorDeclaration(tdxHandleToNodeCamera) hCameraList;
@@ -121,7 +120,7 @@ typedef struct GAM_tdstEngineStructure_
     HIE_tdstSuperObject *g_hNextMainActor;                /* 0x0050057c */
     HIE_tdstSuperObject *h_StdCamCaracter;                /* 0x00500580 */
     void              *p_stLanguageTable;                 /* 0x00500584 */
-    void              *hLevelNameList;                    /* 0x00500588 */
+    FIL_tdxHandleToFileNameList hLevelNameList;           /* 0x00500588 */
     POS_tdstCompletePosition stMainCharacterPosition;     /* 0x0050058c */
     POS_tdstCompletePosition stMainCameraPosition;        /* 0x005005e4 */
 
@@ -142,6 +141,7 @@ typedef struct GAM_tdstEngineStructure_
     char              cCameraMode;                        /* 0x00500fac */
 } GAM_tdstEngineStructure;
 
+#ifdef ACP_PC_RETAIL_LAYOUT
 #define GAM_M_AssertEngineOffset(field, off) \
     typedef char GAM_ct_assert_eng_##field[(offsetof(GAM_tdstEngineStructure, field) == (off)) ? 1 : -1]
 GAM_M_AssertEngineOffset(eEngineMode,        0x000);
@@ -151,7 +151,11 @@ GAM_M_AssertEngineOffset(ulDisplayMode,      0x060);
 GAM_M_AssertEngineOffset(stEngineTimer,      0x064);
 GAM_M_AssertEngineOffset(hGLDDevice,         0x0d4);
 GAM_M_AssertEngineOffset(hGLDViewport,       0x0d6);
+GAM_M_AssertEngineOffset(stViewportAttr,     0x0d8);
 GAM_M_AssertEngineOffset(hGLDFixViewport,    0x150);
+GAM_M_AssertEngineOffset(stFixViewportAttr,  0x154);
+GAM_M_AssertEngineOffset(stFixAttributes3D,  0x1c4);
+GAM_M_AssertEngineOffset(p_stFixCamera,      0x1cc);
 GAM_M_AssertEngineOffset(lSubMapNumber,      0x2bc);
 GAM_M_AssertEngineOffset(bEngineIsInPaused,  0x2c0);
 GAM_M_AssertEngineOffset(a_szLevelName,      0x2c2);
@@ -164,10 +168,10 @@ typedef char GAM_ct_assert_timer_delta[(offsetof(GAM_tdstEngineTimerStructure, u
 typedef char GAM_ct_assert_timer_useful[(offsetof(GAM_tdstEngineTimerStructure, ulUsefulDeltaTime) == 0x50) ? 1 : -1];
 typedef char GAM_ct_assert_timer_tick[(offsetof(GAM_tdstEngineTimerStructure, ulTickPerMS) == 0x6c) ? 1 : -1];
 typedef char GAM_ct_assert_timer_sizeof[(sizeof(GAM_tdstEngineTimerStructure) == 0x70) ? 1 : -1];
+#endif
 
 extern GAM_tdstEngineStructure GAM_g_stEngineStructure_storage;
 #define GAM_g_stEngineStructure (GAM_g_stEngineStructure_storage)
-#define GAM_ENGINE_BASE         ((char *)&GAM_g_stEngineStructure_storage)
 
 #define GAM_PC_g_hMainCharacterSO (GAM_g_stEngineStructure.g_hMainActor)
 

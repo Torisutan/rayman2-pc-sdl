@@ -54,8 +54,7 @@ extern void __cdecl GLI_xCreateLight(struct GLI_tdstLight_ **p_hLight, long lTyp
 extern void __cdecl GLI_vCopyLight(void *p_stLightDst, void *p_stLightSrc);   /* 0x426D80 */
 
 /* 0x00426FC0 */
-struct GLD_tdstViewportAttributes;
-extern void __cdecl GLI_xSendObjectToViewport(struct GLD_tdstViewportAttributes *p_stVpt, void *p_stObj,
+extern void __cdecl GLI_xSendObjectToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt, void *p_stObj,
                                               void *p_stLight, long lDrawModeMask); /* 0x0042A8C0 */
 
 /* 0x4a7090 */
@@ -70,7 +69,7 @@ void *__cdecl fn_p_stMSLightGetLight(void *h_MSLight)
 /* 0x004159A0 */
 unsigned long __cdecl fn_ulLightSizeOf(void)
 {
-    return 0x40;
+ return(sizeof(struct tdstMSLight_));
 }
 
 void __cdecl fn_vLightInitValueSAI(MS_tdxHandleToMSLight _h_MSLight);
@@ -400,8 +399,7 @@ MTH_tdxReal __cdecl fn_xComputeAngleOfPerso(HIE_tdstSuperObject *pSuperObjPerso)
     return xAngle;
 }
 #define g_bShowLight             (g_bShowLight_storage)
-
-#define GAM_g_p_stViewportAttr   ((void *)GAM_g_stEngineStructure.stViewportAttr)
+/* 0x500374 */
 void __cdecl fn_vUpdateLight(HIE_tdstSuperObject *hSupObject)
 {
     if ((M_GetEngineObject(hSupObject)->h_MSLight)&&(fn_ucMSLightGetOnOff(M_GetEngineObject(hSupObject)->h_MSLight)))
@@ -487,7 +485,7 @@ void __cdecl fn_vUpdateLight(HIE_tdstSuperObject *hSupObject)
 		POS_fn_vGetTranslationVector(&stMatrixD,&stDirection);
 		MTH3D_M_vAddVector(&stDirection,&stDirection,fn_p_stMSLightGetOffset(M_GetEngineObject(hSupObject)->h_MSLight));
 		GEO_vSetPointOfObject(M_GetEngineObject(hSupObject)->h_MSLight->p_stVisuLight,&stDirection,1);
-		GLI_xSendObjectToViewport(GAM_g_p_stViewportAttr,M_GetEngineObject(hSupObject)->h_MSLight->p_stVisuLight,gp_stLight,0xffffffbf  );
+		GLI_xSendObjectToViewport(&GAM_g_stEngineStructure.stViewportAttr,M_GetEngineObject(hSupObject)->h_MSLight->p_stVisuLight,gp_stLight,0xffffffbf  );
 	}
     }
 }

@@ -24,9 +24,7 @@ tdstFogParams	GLI_g_stSaveFog;   /* 0x00503D80 */
 #include "GLI/misc_trivial.h"
 #include "HIE/HIE_globals.h"
 #include "SAI/SAI.h"
-#include "MMG/MMG_alloc.h"
-#include "GEO/GEO_globals.h"
-#include "ERM/CpaError.h"
+#include "GEO/GeoMem.h"
 
 struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[C_lMaxLightInViewport];
 
@@ -211,38 +209,7 @@ void __cdecl GLI_xSetViewportLightsOnOff(unsigned char bOnOff)
 
 void __cdecl GLI_xCreateLight(struct GLI_tdstLight_ **p_hLight, long lTypeOfLight)
 {
-    long *p_stLight;
-    long  i;
-
-    if (GEO_g_bDynamicAllocation != 2) {
-        Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, g_ucGEOMMemMallocMode, 0);
-        *p_hLight = fn_p_vGenAlloc(0x100, 0);
-    }
-    if (GEO_g_bDynamicAllocation == 2) {
-fallback_path:
-        ERM_fn_vClearLastError(0);
-        if (GEO_g_bDynamicAllocation == 1) {
-            ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 8, -1, 0xff, 0xff, NULL);
-            ERM_fn_vClearLastError(0);
-            GEO_g_bDynamicAllocation = 2;
-        }
-        Mmg_fn_v_SetModeAlloc(g_ucGEOModuleId, 0xff, 0);
-        *p_hLight = fn_p_vGenAlloc(0x100, 0);
-    } else if (GEO_g_bDynamicAllocation == 1) {
-        if (*p_hLight != NULL) goto fill_block;
-        goto fallback_path;
-    }
-    if (*p_hLight == NULL) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 1, -1, 0xff, 0xff, NULL);
-    }
-
-fill_block:
-
-    p_stLight = (long *)*p_hLight;
-    for (i = 0x40; i != 0; i--) {
-        *p_stLight++ = 0;
-    }
+	GEO_M_CPAMalloc(*p_hLight,struct GLI_tdstLight_ *,sizeof ( struct GLI_tdstLight_) ,E_uwGEONotEnoughtMemory );
 
     if (*p_hLight != NULL) {
         (*p_hLight)->lTypeOfLight = lTypeOfLight;

@@ -6,6 +6,33 @@
 extern "C" {
 #endif
 
+#define GLI_C_lZListeNbSelectors 1
+#define GLI_C_lZListeNbBuckets   0x1000
+#define GLI_C_lZListeNbNodes     2048
+#define GLI_C_lZListeDataSize    0x30000
+
+typedef struct GLI_tdstZListeNode_
+{
+    unsigned char *p_ucData;
+    struct GLI_tdstTexture_ *p_stTexture;
+    struct GLI_tdstZListeNode_ *p_stNext;
+    unsigned int ulDrawMask;
+    struct tdstFogParams_ *p_stFog;
+    struct GLI_tdstMaterial_ *hMaterial;
+} GLI_tdstZListeNode;
+
+typedef struct GLI_tdstZListe_
+{
+    long a_lMinBucket[GLI_C_lZListeNbSelectors];
+    long a_lMaxBucket[GLI_C_lZListeNbSelectors];
+    GLI_tdstZListeNode *a_a_pBucket[GLI_C_lZListeNbSelectors][GLI_C_lZListeNbBuckets];
+    GLI_tdstZListeNode *p_stNodeCursor;
+    GLI_tdstZListeNode a_stNode[GLI_C_lZListeNbNodes];
+    unsigned char a_ucUnused[4];
+    unsigned char *p_ucAllocCursor;
+    unsigned char *p_ucAllocBase;
+} GLI_tdstZListe;
+
 /* 0x100012f0 */
 void __cdecl GLI_ResetStagingCursor(void);
 

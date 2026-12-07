@@ -24,11 +24,13 @@
         (p_stDest)->xZ = (MTH_tdxReal)( (double)(xK) * (p_stEdge)->xZ + (p_stStart)->xZ ); }
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
+#ifdef ACP_PC_RETAIL_LAYOUT
 #define COL_CT_ASSERT(tag, cond) typedef char tag[(cond) ? 1 : -1]
 COL_CT_ASSERT(ee_off_vertex1, offsetof(COL_tdstGVForCollision, p_stVertex1)  == 0x298);
 COL_CT_ASSERT(ee_off_vertex2, offsetof(COL_tdstGVForCollision, p_stVertex2)  == 0x29C);
 COL_CT_ASSERT(ee_off_edgevec, offsetof(COL_tdstGVForCollision, stEdgeVector) == 0x2A0);
 COL_CT_ASSERT(ee_off_staticscale, offsetof(COL_tdstGVForCollision, xStaticScale) == 0x1DC);
+#endif
 
 /* 0x0049AA20 */
 void __cdecl

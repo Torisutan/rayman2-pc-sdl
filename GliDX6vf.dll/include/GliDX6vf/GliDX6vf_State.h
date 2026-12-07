@@ -374,7 +374,7 @@ extern float GLI_g_UVScrollV;
 #define GLI_UV_SCALE   0.5f
 #define GLI_UV_V_BIAS  (-1.0f)
 
-typedef void (__cdecl *GLI_ProjCallback)(unsigned int ctxField, int mode,
+typedef void (__cdecl *GLI_ProjCallback)(struct GLI_tdstCamera_ *p_stCamera, int mode,
                                          float *xy_in, void *xyzrhw_out);
 #define GLI_ProjNearPlaneCallback ((GLI_ProjCallback)GLI_g_SerialProjection)
 
