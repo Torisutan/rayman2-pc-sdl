@@ -41,26 +41,21 @@ static const unsigned long A3X_xInterpParamScale_bits = 0x39000000u;
 #define A3X_xInterpParamScale (*(const float *)&A3X_xInterpParamScale_bits)
 #define A3X_xInterpParamOne   (-1.0f)
 
-static int g_bAnimConstantSpeed_storage;
-#define g_bAnimConstantSpeed (g_bAnimConstantSpeed_storage)
+/* 0x004A7060 */
+BOOL g_bAnimConstantSpeed=FALSE;
 
 #define g_ulCurrentTimerCount GAM_g_ulAccumulatedTime
 
 #include "GAM/PlayAnim/PlayAnim.h"
 #include "GAM/Actions/StdGame.h"
 
-static HIE_tdstSuperObject *PLA_g_d_stSupObjHeap_storage;
-static unsigned long PLA_g_ulNbAllocInSupObjHeap_storage;
-static unsigned long PLA_g_ulCurrentPosInSupObjHeap_storage;
-static unsigned short PLA_g_a_wStateOfSupObjHeap_storage[__PLA_NB_MAX_SUPOBJ__];
-#define PLA_g_d_stSupObjHeap              (PLA_g_d_stSupObjHeap_storage)
-#define PLA_g_ulNbAllocInSupObjHeap       (PLA_g_ulNbAllocInSupObjHeap_storage)
-#define PLA_g_ulCurrentPosInSupObjHeap    (PLA_g_ulCurrentPosInSupObjHeap_storage)
-#define PLA_g_a_wStateOfSupObjHeap        (PLA_g_a_wStateOfSupObjHeap_storage)
+static HIE_tdxHandleToSuperObject PLA_g_d_stSupObjHeap;
+static unsigned long PLA_g_ulNbAllocInSupObjHeap;
+static unsigned long PLA_g_ulCurrentPosInSupObjHeap;
+static unsigned short PLA_g_a_wStateOfSupObjHeap[__PLA_NB_MAX_SUPOBJ__];
 
 /* 0x004a705c */
-static POS_tdstCompletePosition *PLA_g_d_stMatrixHeap_storage;
-#define PLA_g_d_stMatrixHeap             (PLA_g_d_stMatrixHeap_storage)
+static POS_tdxHandleToPosition  PLA_g_d_stMatrixHeap;
 
 /* 0x004FB65C */
 unsigned short *p_uwLastA3dGENERAL;

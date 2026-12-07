@@ -78,10 +78,10 @@ void GLI_vDraw2DSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
     (*GLI_DRV_g_vSendSpriteToClip)(a4_st2DVertex, MTH_C_ONE, GLI_BIG_GLOBALS);
 }
 
-extern unsigned char GLI_M_g_bAnimFinishedFlag_storage;     /* 0x4a7270 */
-extern unsigned char GLI_M_g_bTakeCareOfAnimCoord_storage;  /* 0x4a7274 */
-extern unsigned char GLI_M_g_bOneShotAnim_storage;          /* 0x4a7278 */
-extern float         GLI_M_g_xBaseTimeForAnim_storage;      /* 0x503d60 */
+extern unsigned char g_bHasTextureAnimationFinished;
+extern unsigned char g_bTakeCareOfAnimationCoordination;
+extern unsigned char g_bOneShotAnim;
+extern float g_BaseTimeForParticleAnimation;
 
 void GLI_vDisplayFrame(MTH3D_tdstVector *pPosition,
                        MTH3D_tdstVector *pDirection,
@@ -105,10 +105,6 @@ void GLI_vDisplayFrame(MTH3D_tdstVector *pPosition,
 
     GLI_vSetGlobalAlpha(xSavedAlpha);
 }
-#define GLI_g_bTakeCareOfAnimCoord_ADDR  (&GLI_M_g_bTakeCareOfAnimCoord_storage)
-#define GLI_g_bOneShotAnim_ADDR          (&GLI_M_g_bOneShotAnim_storage)
-#define GLI_g_bAnimFinishedFlag_ADDR     (&GLI_M_g_bAnimFinishedFlag_storage)
-#define GLI_g_xBaseTimeForAnim_ADDR      (&GLI_M_g_xBaseTimeForAnim_storage)
 #define GLI_SPRITE_MATERIAL_MASK   0xFFFFFBF7UL
 
 static const float GLI_gs_xSpriteNearClip = 0.0f;   /* 0x0049c614 */
@@ -136,12 +132,12 @@ unsigned char __cdecl GLI_vDrawWorldSprite(
     struct { float xX, xY, xZ, xW; } aQuad[4];
     MTH_tdxReal xAnimTime;
 
-    *GLI_g_bTakeCareOfAnimCoord_ADDR = 1;
-    *GLI_g_bOneShotAnim_ADDR         = 1;
-    *GLI_g_bAnimFinishedFlag_ADDR    = 0;
+    g_bTakeCareOfAnimationCoordination = 1;
+    g_bOneShotAnim = 1;
+    g_bHasTextureAnimationFinished = 0;
 
     xAnimTime = MTH_M_xLongToReal(ulAnimTime);
-    *GLI_g_xBaseTimeForAnim_ADDR = xAnimTime;
+    g_BaseTimeForParticleAnimation = xAnimTime;
 
     stSrc.xX = pPosition->xX;
     stSrc.xY = pPosition->xY;
@@ -177,10 +173,10 @@ unsigned char __cdecl GLI_vDrawWorldSprite(
     aQuad[3].xX = aProjCorners[4] + aProjCorners[8] + (aProjCenter[0] - aProjCorners[0]);
     aQuad[3].xY = aProjCorners[5] + aProjCorners[9] + (aProjCenter[1] - aProjCorners[1]);
 
-    *GLI_g_bTakeCareOfAnimCoord_ADDR = 1;
-    *GLI_g_bOneShotAnim_ADDR         = 1;
-    *GLI_g_bAnimFinishedFlag_ADDR    = 0;
-    *GLI_g_xBaseTimeForAnim_ADDR = xAnimTime;
+    g_bTakeCareOfAnimationCoordination = 1;
+    g_bOneShotAnim = 1;
+    g_bHasTextureAnimationFinished = 0;
+    g_BaseTimeForParticleAnimation = xAnimTime;
 
     p_stGlobals = GLI_BIG_GLOBALS;
     p_stGlobals->hCurrentMaterial = hMaterial;
@@ -213,11 +209,11 @@ unsigned char __cdecl GLI_vDrawWorldSprite(
         p_stGlobals->lHierachDrawMask = ulSavedDrawMode;
     }
 
-    *GLI_g_bTakeCareOfAnimCoord_ADDR = 0;
-    *GLI_g_bOneShotAnim_ADDR         = 0;
+    g_bTakeCareOfAnimationCoordination = 0;
+    g_bOneShotAnim = 0;
 
     /* 0x4a7270 */
-    return *GLI_g_bAnimFinishedFlag_ADDR;
+    return g_bHasTextureAnimationFinished;
 }
 
 typedef int u_Draw_GLI_vDrawWorldPlanarSprite_knob0, u_Draw_GLI_vDrawWorldPlanarSprite_knob1,
@@ -263,10 +259,10 @@ int GLI_vDrawWorldPlanarSprite(MTH3D_tdstVector *pPosition,
     GLI_PC_vTransformPointsByObject(5, aPts, (float *)p_stTurned, &p_stCam->stMatrix);
     GLI_xSerialProjection(p_stCam, 5, (float *)GLI_BIG_GLOBALS->GLI_TurnedScaledDisplecedPoint, aProj);
 
-    GLI_M_g_xBaseTimeForAnim_storage = (float)AnimTime;
-    GLI_M_g_bTakeCareOfAnimCoord_storage = 1;
-    GLI_M_g_bOneShotAnim_storage = 1;
-    GLI_M_g_bAnimFinishedFlag_storage = 0;
+    g_BaseTimeForParticleAnimation = (float)AnimTime;
+    g_bTakeCareOfAnimationCoordination = 1;
+    g_bOneShotAnim = 1;
+    g_bHasTextureAnimationFinished = 0;
 
     GLI_BIG_GLOBALS->hCurrentMaterial = (struct GLI_tdstMaterial_ *)pVisualMaterial;
     lSavedDrawMode = GLI_BIG_GLOBALS->lHierachDrawMask;
@@ -286,9 +282,9 @@ int GLI_vDrawWorldPlanarSprite(MTH3D_tdstVector *pPosition,
     *(unsigned char *)&p_stTurned->xY = ucSavedByte;
     GLI_BIG_GLOBALS->lHierachDrawMask = lSavedDrawMode;
 
-    GLI_M_g_bTakeCareOfAnimCoord_storage = 0;
-    GLI_M_g_bOneShotAnim_storage = 0;
-    return GLI_M_g_bAnimFinishedFlag_storage;
+    g_bTakeCareOfAnimationCoordination = 0;
+    g_bOneShotAnim = 0;
+    return g_bHasTextureAnimationFinished;
 }
 
 int GLI_vDrawWorldOrthoPlanarSprite(MTH3D_tdstVector *pPosition,
@@ -340,10 +336,10 @@ int GLI_vDrawWorldOrthoPlanarSprite(MTH3D_tdstVector *pPosition,
                                     &p_stCam->stMatrix);
     GLI_xSerialProjection(p_stCam, 5, (float *)GLI_BIG_GLOBALS->GLI_TurnedScaledDisplecedPoint, aProj);
 
-    GLI_M_g_xBaseTimeForAnim_storage = (float)AnimTime;
-    GLI_M_g_bTakeCareOfAnimCoord_storage = 1;
-    GLI_M_g_bOneShotAnim_storage = 1;
-    GLI_M_g_bAnimFinishedFlag_storage = 0;
+    g_BaseTimeForParticleAnimation = (float)AnimTime;
+    g_bTakeCareOfAnimationCoordination = 1;
+    g_bOneShotAnim = 1;
+    g_bHasTextureAnimationFinished = 0;
 
     GLI_BIG_GLOBALS->hCurrentMaterial = (struct GLI_tdstMaterial_ *)pVisualMaterial;
     lSavedDrawMode = GLI_BIG_GLOBALS->lHierachDrawMask;
@@ -361,9 +357,9 @@ int GLI_vDrawWorldOrthoPlanarSprite(MTH3D_tdstVector *pPosition,
     memcpy(GLI_BIG_GLOBALS->GLI_TurnedScaledDisplecedPoint, a5_stSaved, sizeof(a5_stSaved));
     GLI_BIG_GLOBALS->lHierachDrawMask = lSavedDrawMode;
 
-    GLI_M_g_bTakeCareOfAnimCoord_storage = 0;
-    GLI_M_g_bOneShotAnim_storage = 0;
-    return GLI_M_g_bAnimFinishedFlag_storage;
+    g_bTakeCareOfAnimationCoordination = 0;
+    g_bOneShotAnim = 0;
+    return g_bHasTextureAnimationFinished;
 }
 
 void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *p_stViewport,

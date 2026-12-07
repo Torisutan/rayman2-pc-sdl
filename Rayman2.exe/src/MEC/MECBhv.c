@@ -434,8 +434,7 @@ void __cdecl MEC_fn_vBaseObstacleManagement ( DNM_tdstDynamics *p_stDynamic, HIE
 #endif
 
 #include "COL/CollGOCo.h"
-extern long COL_g_lMaxNumberOfCollisions_storage;
-#define COL_g_lMaxNumberOfCollisions (COL_g_lMaxNumberOfCollisions_storage)
+extern long COL_g_lMaxNumberOfCollisions;
 
 MTH3D_tdstVector g_stFirstMove;   /* 0x0050AC20 */
 

@@ -6,17 +6,12 @@
 #endif
 
 /* 0x0049f07c */
-extern HINSTANCE g_hInstance_storage;
-#define g_hInstance (&g_hInstance_storage)
+extern HINSTANCE GAM_PC_g_hInstance;
 
-extern HANDLE g_hEngineEventExeFrame_storage;  /* 0x004e0ec8 */
-extern HANDLE g_hEngineEventExit_storage;      /* 0x004e0ecc */
-extern HANDLE g_hEngineEventIsDead_storage;    /* 0x004e0ed0 */
-extern HANDLE g_hEngineEventIsPaused_storage;  /* 0x004e0ed4 */
-#define g_hEngineEventExeFrame (&g_hEngineEventExeFrame_storage)
-#define g_hEngineEventExit     (&g_hEngineEventExit_storage)
-#define g_hEngineEventIsDead   (&g_hEngineEventIsDead_storage)
-#define g_hEngineEventIsPaused (&g_hEngineEventIsPaused_storage)
+extern HANDLE GAM_PC_g_hEngineEventExeFrame;  /* 0x004e0ec8 */
+extern HANDLE GAM_PC_g_hEngineEventExit;      /* 0x004e0ecc */
+extern HANDLE GAM_PC_g_hEngineEventIsDead;    /* 0x004e0ed0 */
+extern HANDLE GAM_PC_g_hEngineEventIsPaused;  /* 0x004e0ed4 */
 
 /* 0x004013c0 */
 void GAM_PC_fn_vGetAppContext(unsigned long *p_aContext);
@@ -184,8 +179,18 @@ typedef struct GAM_tdstSaveSlot_ {
     char                       szScoreTail[0xD];
 } GAM_tdstSaveSlot;
 
-/* 0x004A706C */
-extern GAM_tdstSaveSlot *GAM_gs_pSaveSlotHead;
+extern long              GAM_PC_g_lNbSaveSlots;
+extern unsigned long     GAM_PC_g_ulSaveSlotCount2;
+extern GAM_tdstSaveSlot *GAM_PC_g_p_stSaveSlotHead;
+
+/* 0x0049F8C0 */
+extern char *GAM_PC_g_szHiddenSlot;
+
+/* 0x0049F8D0 */
+extern char GAM_g_szSlotNameWork[4];
+
+/* 0x0049F8D4 */
+extern unsigned char GAM_PC_g_ucMode6SaveFlag;
 
 /* 0x004106A0 */
 int   __cdecl GAM_PC_fn_bDeleteDirectoryTree(char *pszDir);

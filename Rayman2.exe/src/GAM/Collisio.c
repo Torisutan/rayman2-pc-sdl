@@ -11,6 +11,9 @@
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/CollSet.h"
 
+/* 0x004A6974 */
+long COL_g_lMaxNumberOfCollisions = COL_C_xMaxNumberOfCollisions;
+
 /* 0x494811 */
 typedef int           (__cdecl *tMakeOneObjFromManyZdx)(unsigned int ucType, void *hChar);
 typedef void          (__cdecl *tStaticCollTree)(void *hChar, void *hSector, int hZdm,

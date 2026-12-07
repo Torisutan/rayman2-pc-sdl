@@ -16,6 +16,14 @@ typedef void  (__cdecl *tFUN_0045E930)(short wType, void *out);
 #include "TMR/TMR_globals.h"
 #include "TMR/errTmr.h"
 
+unsigned long a3_ulTimerFrequency[3];
+unsigned long a3_ulEventFrequency[3];
+
+tdstTimer   a_stTimerTab[C_uwTimerMaxCount];
+short       wTimerCount;
+short       TimerLibOk;
+short       TMR_g_wErmOK;
+
 void __cdecl fn_vAddTimerValues(stTimerCount* stOp1, stTimerCount* stOp2)
 {
     unsigned long ulTmpValue;

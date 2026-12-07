@@ -332,28 +332,20 @@ extern void __cdecl SND_pc_fn_vSetSoundFixedGlobal(double dValue);
 
 #include "GLI/Brightness.h"
 
-char AI_PAD_cAnalogMinX_storage = -50;  /* 0x4A40A4 */
-char AI_PAD_cAnalogMaxX_storage =  50;  /* 0x4A40A8 */
-char AI_PAD_cAnalogMinY_storage = -50;  /* 0x4A40AC */
-char AI_PAD_cAnalogMaxY_storage =  50;  /* 0x4A40B0 */
-#define AI_PAD_cXmin          (AI_PAD_cAnalogMinX_storage)
-#define AI_PAD_cXmax          (AI_PAD_cAnalogMaxX_storage)
-#define AI_PAD_cYmin          (AI_PAD_cAnalogMinY_storage)
-#define AI_PAD_cYmax          (AI_PAD_cAnalogMaxY_storage)
+static IPT_tdxHandleToEntryElement g_xJoystickAxeX;   /* 0x4B9B54 */
+static IPT_tdxHandleToEntryElement g_xJoystickAxeY;   /* 0x4B9B58 */
 
-static void *AI_PAD_hAnalogAxisX_storage;   /* 0x4B9B54 */
-static void *AI_PAD_hAnalogAxisY_storage;   /* 0x4B9B58 */
-char  AI_PAD_cAnalogValueX_storage;         /* 0x4B9B5C */
-char  AI_PAD_cAnalogValueY_storage;         /* 0x4B9B60 */
-#define AI_PAD_xJoystickAxeX  (*(unsigned long *)&AI_PAD_hAnalogAxisX_storage)
-#define AI_PAD_xJoystickAxeY  (*(unsigned long *)&AI_PAD_hAnalogAxisY_storage)
-#define AI_PAD_cCenterX       (*(signed char *)&AI_PAD_cAnalogValueX_storage)
-#define AI_PAD_cCenterY       (*(signed char *)&AI_PAD_cAnalogValueY_storage)
+signed char IPT_g_cJoystickXcenter;         /* 0x4B9B5C */
+signed char IPT_g_cJoystickYcenter;         /* 0x4B9B60 */
 
-#define C_Pad_DefaultXMinCalibration  (-50)
-#define C_Pad_DefaultXMaxCalibration  50
-#define C_Pad_DefaultYMinCalibration  (-50)
-#define C_Pad_DefaultYMaxCalibration  50
+#define C_Pad_DefaultXMinCalibration -50
+#define C_Pad_DefaultXMaxCalibration 50
+#define C_Pad_DefaultYMinCalibration -50
+#define C_Pad_DefaultYMaxCalibration 50
+signed char g_cJoystickXmin = C_Pad_DefaultXMinCalibration;   /* 0x4A40A4 */
+signed char g_cJoystickXmax = C_Pad_DefaultXMaxCalibration;   /* 0x4A40A8 */
+signed char g_cJoystickYmin = C_Pad_DefaultYMinCalibration;   /* 0x4A40AC */
+signed char g_cJoystickYmax = C_Pad_DefaultYMaxCalibration;   /* 0x4A40B0 */
 
 #define AI_PAD_lCheat1Enable     (AI_PAD_lCheat1Enable_storage)
 #define AI_PAD_lCheat2Enable     (AI_PAD_lCheat2Enable_storage)
@@ -361,7 +353,6 @@ extern void (__cdecl *AI_PC_g_a2_pfnPadCheat[2])(void);
 #define AI_PAD_pfnCheat          (AI_PC_g_a2_pfnPadCheat[1])
 
 #define AI_PAD_pfn_bReadButton AI_RT_IPT_fn_bIsValidated
-#define AI_PAD_pfn_xReadAxis   AI_RT_IPT_fn_lGetAnalogicValue
 
 extern MTH3D_tdstVector IPT_g_FieldPadGlobalVector;     /* 0x004B9B68 */
 extern short IPT_g_FieldPadHorizontalAxis;              /* 0x004B9B74 */
@@ -373,24 +364,10 @@ extern int   IPT_g_FieldPadSector;                      /* 0x004B9B84 */
 
 #include "MTH/MTH_Real.h"
 
-#define AI_PAD_hAnalogAxisX  (AI_PAD_hAnalogAxisX_storage)
-#define AI_PAD_hAnalogAxisY  (AI_PAD_hAnalogAxisY_storage)
-#define AI_PAD_cAnalogValueX (AI_PAD_cAnalogValueX_storage)
-#define AI_PAD_cAnalogValueY (AI_PAD_cAnalogValueY_storage)
-
-#define AI_PAD_cAnalogMinX   (AI_PAD_cAnalogMinX_storage)
-#define AI_PAD_cAnalogMaxX   (AI_PAD_cAnalogMaxX_storage)
-#define AI_PAD_cAnalogMinY   (AI_PAD_cAnalogMinY_storage)
-#define AI_PAD_cAnalogMaxY   (AI_PAD_cAnalogMaxY_storage)
-#define AI_M_pfn_IPT_fn_xGetAnalogAxisValue IPT_fn_lGetAnalogicValue
-
 /* 0x004A40B4 */
 char	TEXT_gc_ViewportFixed = 1;
 
 #include "GAM/GAM_pc.h"
-extern long GAM_gs_lNbSaveSlots;    /* 0x4A7064 */
-extern unsigned long GAM_gs_ulSaveSlotCount2;   /* 0x4A7068 */
-extern char GAM_g_szSlotNameWork_storage[4];    /* 0x49F8D0 */
 #include "GLI/Memory.h"
 
 #define AI_M_pfn_POS_fn_vInvertMatrix          POS_fn_vInvertMatrix
@@ -4885,8 +4862,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
     else
     {
 
-        iXValue = AI_PAD_xJoystickAxeX ? (int)AI_PAD_pfn_xReadAxis(AI_PAD_xJoystickAxeX) : 0;
-        iYValue = AI_PAD_xJoystickAxeY ? (int)AI_PAD_pfn_xReadAxis(AI_PAD_xJoystickAxeY) : 0;
+        iXValue = g_xJoystickAxeX ? IPT_fn_lGetAnalogicValue(g_xJoystickAxeX) : 0;
+        iYValue = g_xJoystickAxeY ? IPT_fn_lGetAnalogicValue(g_xJoystickAxeY) : 0;
     }
     AI_PAD_xPrevX = xKbdX;
     AI_PAD_xPrevY = xKbdY;
@@ -4899,22 +4876,22 @@ AI_tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
 
     if (!bKeyboardUsed)
     {
-        int iCentreX = (int)AI_PAD_cCenterX;
-        int iCentreY = (int)AI_PAD_cCenterY;
+        int iCentreX = (int)IPT_g_cJoystickXcenter;
+        int iCentreY = (int)IPT_g_cJoystickYcenter;
         int iCalX, iCalY, iRange;
 
-        if ((short)iYValue > (short)AI_PAD_cYmax)      AI_PAD_cYmax = (signed char)iYValue;
-        else if ((short)iYValue < (short)AI_PAD_cYmin) AI_PAD_cYmin = (signed char)iYValue;
-        if ((short)iXValue > (short)AI_PAD_cXmax)      AI_PAD_cXmax = (signed char)iXValue;
-        else if ((short)iXValue < (short)AI_PAD_cXmin) AI_PAD_cXmin = (signed char)iXValue;
+        if ((short)iYValue > (short)g_cJoystickYmax)      g_cJoystickYmax = (signed char)iYValue;
+        else if ((short)iYValue < (short)g_cJoystickYmin) g_cJoystickYmin = (signed char)iYValue;
+        if ((short)iXValue > (short)g_cJoystickXmax)      g_cJoystickXmax = (signed char)iXValue;
+        else if ((short)iXValue < (short)g_cJoystickXmin) g_cJoystickXmin = (signed char)iXValue;
 
         iCalX = iXValue - iCentreX;
-        if (iCalX > 0)      iCalX = (iCalX * 100)  / ((int)AI_PAD_cXmax - iCentreX);
-        else if (iCalX < 0) iCalX = (iCalX * -100) / ((int)AI_PAD_cXmin - iCentreX);
+        if (iCalX > 0)      iCalX = (iCalX * 100)  / ((int)g_cJoystickXmax - iCentreX);
+        else if (iCalX < 0) iCalX = (iCalX * -100) / ((int)g_cJoystickXmin - iCentreX);
 
         iCalY = iYValue - iCentreY;
-        if (iCalY > 0)      { iRange = (int)AI_PAD_cYmax - iCentreY; iCalY = ((iCalY * 25) << 2) / iRange; }
-        else if (iCalY < 0) { iRange = (int)AI_PAD_cYmin - iCentreY; iCalY = ((iCalY * -25) << 2) / iRange; }
+        if (iCalY > 0)      { iRange = (int)g_cJoystickYmax - iCentreY; iCalY = ((iCalY * 25) << 2) / iRange; }
+        else if (iCalY < 0) { iRange = (int)g_cJoystickYmin - iCentreY; iCalY = ((iCalY * -25) << 2) / iRange; }
 
         AI_PAD_lCurXValue = iCalX;
         AI_PAD_lCurYValue = iCalY;
@@ -5278,12 +5255,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSetAnalogJoystickAxes(
 
 			M_vEvalNextVarId(p_stMind, ucVarId);
 
-			uwCenter = ((unsigned short)AI_PAD_cCenterY << 8) + (unsigned short)AI_PAD_cCenterX;
+			uwCenter = ((unsigned short)IPT_g_cJoystickYcenter << 8) + (unsigned short)IPT_g_cJoystickXcenter;
 			M_Full_GetSetParam_Integer(&stParam, uwCenter);
 			ucVarId = fn_ucSetDsgVar(ucVarId, 0, p_stMind, &stParam);
 
 			M_vEvalNextVarId(p_stMind, ucVarId);
-			ulBounds = AI_PAD_cXmin + (AI_PAD_cXmax << 8) + (AI_PAD_cYmin << 16) + (AI_PAD_cYmax << 24);
+			ulBounds = g_cJoystickXmin + (g_cJoystickXmax << 8) + (g_cJoystickYmin << 16) + (g_cJoystickYmax << 24);
 			M_Full_GetSetParam_Integer(&stParam, ulBounds);
 			ucVarId = fn_ucSetDsgVar(ucVarId, 0, p_stMind, &stParam);
 		}
@@ -5297,42 +5274,42 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSetAnalogJoystickAxes(
 			M_EvalNextParameter(&stParam);
 			/* 0x4B9B5C */
 			uwCenter = (unsigned short)M_GetSetParam_ulValue(&stParam);
-			AI_PAD_cCenterX = uwCenter & 0xFF;
-			AI_PAD_cCenterY = uwCenter >> 8;
+			IPT_g_cJoystickXcenter = uwCenter & 0xFF;
+			IPT_g_cJoystickYcenter = uwCenter >> 8;
 
 			M_EvalNextParameter( &stParam );
 			ulBounds = M_GetSetParam_ulValue(&stParam);
-			AI_PAD_cXmin = ulBounds & 0xFF;
-			if ( AI_PAD_cXmin == 0 )
-				AI_PAD_cXmin = C_Pad_DefaultXMinCalibration;
-			AI_PAD_cXmax = (ulBounds >> 8) & 0xFF;
-			if ( AI_PAD_cXmax == 0 )
-				AI_PAD_cXmax = C_Pad_DefaultXMaxCalibration;
-			AI_PAD_cYmin = (ulBounds >> 16) & 0xFF;
-			if ( AI_PAD_cYmin == 0 )
-				AI_PAD_cYmin = C_Pad_DefaultYMinCalibration;
-			AI_PAD_cYmax = (ulBounds >> 24) & 0xFF;
-			if ( AI_PAD_cYmax == 0 )
-				AI_PAD_cYmax = C_Pad_DefaultYMaxCalibration;
+			g_cJoystickXmin = ulBounds & 0xFF;
+			if ( g_cJoystickXmin == 0 )
+				g_cJoystickXmin = C_Pad_DefaultXMinCalibration;
+			g_cJoystickXmax = (ulBounds >> 8) & 0xFF;
+			if ( g_cJoystickXmax == 0 )
+				g_cJoystickXmax = C_Pad_DefaultXMaxCalibration;
+			g_cJoystickYmin = (ulBounds >> 16) & 0xFF;
+			if ( g_cJoystickYmin == 0 )
+				g_cJoystickYmin = C_Pad_DefaultYMinCalibration;
+			g_cJoystickYmax = (ulBounds >> 24) & 0xFF;
+			if ( g_cJoystickYmax == 0 )
+				g_cJoystickYmax = C_Pad_DefaultYMaxCalibration;
 
-			if ( AI_PAD_cCenterX <= AI_PAD_cXmin )
-				AI_PAD_cCenterX = AI_PAD_cXmin + 1;
-			if ( AI_PAD_cCenterX >= AI_PAD_cXmax )
-				AI_PAD_cCenterX = AI_PAD_cXmax - 1;
-			if ( AI_PAD_cCenterY <= AI_PAD_cYmin )
-				AI_PAD_cCenterY = AI_PAD_cYmin + 1;
-			if ( AI_PAD_cCenterY >= AI_PAD_cYmax )
-				AI_PAD_cCenterY = AI_PAD_cYmax - 1;
+			if ( IPT_g_cJoystickXcenter <= g_cJoystickXmin )
+				IPT_g_cJoystickXcenter = g_cJoystickXmin + 1;
+			if ( IPT_g_cJoystickXcenter >= g_cJoystickXmax )
+				IPT_g_cJoystickXcenter = g_cJoystickXmax - 1;
+			if ( IPT_g_cJoystickYcenter <= g_cJoystickYmin )
+				IPT_g_cJoystickYcenter = g_cJoystickYmin + 1;
+			if ( IPT_g_cJoystickYcenter >= g_cJoystickYmax )
+				IPT_g_cJoystickYcenter = g_cJoystickYmax - 1;
 		}
 		break;
 
 	case eProc_SetAnalogJoystickAxes:
 
 		M_EvalNextParameter( &stParam );
-		AI_PAD_xJoystickAxeX = M_GetSetParam_lValue(&stParam );
+		g_xJoystickAxeX =(IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(&stParam );
 
 		M_EvalNextParameter( &stParam );
-		AI_PAD_xJoystickAxeY = M_GetSetParam_lValue(&stParam );
+		g_xJoystickAxeY= (IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(&stParam );
 		break;
 
 	default:
@@ -5366,20 +5343,20 @@ AI_tdstNodeInterpret *__cdecl fn_p_stInitKeyBoardDirections(
 AI_tdstNodeInterpret *__cdecl fn_p_stSetCenterPosition(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    long lX = (AI_PAD_hAnalogAxisX != NULL)
-              ? (long)AI_M_pfn_IPT_fn_xGetAnalogAxisValue(AI_PAD_hAnalogAxisX) : 0;
-    long lY = (AI_PAD_hAnalogAxisY != NULL)
-              ? (long)AI_M_pfn_IPT_fn_xGetAnalogAxisValue(AI_PAD_hAnalogAxisY) : 0;
+    long lX = (g_xJoystickAxeX != NULL)
+              ? (long)IPT_fn_lGetAnalogicValue(g_xJoystickAxeX) : 0;
+    long lY = (g_xJoystickAxeY != NULL)
+              ? (long)IPT_fn_lGetAnalogicValue(g_xJoystickAxeY) : 0;
     char cX = (char)lX;
     char cY = (char)lY;
     (void)p_SuperObjPerso;
 
-    AI_PAD_cAnalogValueX = cX;
-    AI_PAD_cAnalogValueY = cY;
-    if (cX >= AI_PAD_cAnalogMaxX) AI_PAD_cAnalogMaxX = (char)(cX + 1);
-    if (cX <= AI_PAD_cAnalogMinX) AI_PAD_cAnalogMinX = (char)(cX - 1);
-    if (cY >= AI_PAD_cAnalogMaxY) AI_PAD_cAnalogMaxY = (char)(cY + 1);
-    if (cY <= AI_PAD_cAnalogMinY) AI_PAD_cAnalogMinY = (char)(cY - 1);
+    IPT_g_cJoystickXcenter = cX;
+    IPT_g_cJoystickYcenter = cY;
+    if (cX >= g_cJoystickXmax) g_cJoystickXmax = (char)(cX + 1);
+    if (cX <= g_cJoystickXmin) g_cJoystickXmin = (char)(cX - 1);
+    if (cY >= g_cJoystickYmax) g_cJoystickYmax = (char)(cY + 1);
+    if (cY <= g_cJoystickYmin) g_cJoystickYmin = (char)(cY - 1);
     return p_stTree;
 }
 
@@ -5387,28 +5364,28 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSetCenterPosition(
 AI_tdstNodeInterpret *__cdecl fn_p_stSetMaximalValues(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
 {
-    short sX = (AI_PAD_hAnalogAxisX != NULL)
-               ? (short)(long)AI_M_pfn_IPT_fn_xGetAnalogAxisValue(AI_PAD_hAnalogAxisX) : 0;
-    short sY = (AI_PAD_hAnalogAxisY != NULL)
-               ? (short)(long)AI_M_pfn_IPT_fn_xGetAnalogAxisValue(AI_PAD_hAnalogAxisY) : 0;
+    short sX = (g_xJoystickAxeX != NULL)
+               ? (short)(long)IPT_fn_lGetAnalogicValue(g_xJoystickAxeX) : 0;
+    short sY = (g_xJoystickAxeY != NULL)
+               ? (short)(long)IPT_fn_lGetAnalogicValue(g_xJoystickAxeY) : 0;
     (void)p_SuperObjPerso;
 
-    if (sY > AI_PAD_cAnalogMaxY)
+    if (sY > g_cJoystickYmax)
     {
-        AI_PAD_cAnalogMaxY = (char)sY;
+        g_cJoystickYmax = (char)sY;
     }
-    else if (sY < AI_PAD_cAnalogMinY)
+    else if (sY < g_cJoystickYmin)
     {
-        AI_PAD_cAnalogMinY = (char)sY;
+        g_cJoystickYmin = (char)sY;
     }
 
-    if (sX > AI_PAD_cAnalogMaxX)
+    if (sX > g_cJoystickXmax)
     {
-        AI_PAD_cAnalogMaxX = (char)sX;
+        g_cJoystickXmax = (char)sX;
     }
-    else if (sX < AI_PAD_cAnalogMinX)
+    else if (sX < g_cJoystickXmin)
     {
-        AI_PAD_cAnalogMinX = (char)sX;
+        g_cJoystickXmin = (char)sX;
     }
     return p_stTree;
 }
@@ -5750,20 +5727,20 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
     }
     pName[3] = '\0';
 
-    pNode = GAM_gs_pSaveSlotHead;
-    if (GAM_gs_lNbSaveSlots < lSlot)
+    pNode = GAM_PC_g_p_stSaveSlotHead;
+    if (GAM_PC_g_lNbSaveSlots < lSlot)
     {
-        pOldHead = GAM_gs_pSaveSlotHead;
+        pOldHead = GAM_PC_g_p_stSaveSlotHead;
         pNode = (GAM_tdstSaveSlot *)GLI_PC_fn_p_vAlloc(sizeof(GAM_tdstSaveSlot));
-        GAM_gs_pSaveSlotHead = pNode;
+        GAM_PC_g_p_stSaveSlotHead = pNode;
         pNode->pNext = pOldHead;
-        GAM_gs_lNbSaveSlots = GAM_gs_lNbSaveSlots + 1;
-        pNode->lSlotId = GAM_gs_lNbSaveSlots;
-        GAM_gs_ulSaveSlotCount2 = 0;
+        GAM_PC_g_lNbSaveSlots = GAM_PC_g_lNbSaveSlots + 1;
+        pNode->lSlotId = GAM_PC_g_lNbSaveSlots;
+        GAM_PC_g_ulSaveSlotCount2 = 0;
     }
     else
     {
-        GAM_gs_ulSaveSlotCount2 = 1;
+        GAM_PC_g_ulSaveSlotCount2 = 1;
         if (lSlot > 1)
         {
             lWalk = lSlot - 1;
@@ -5776,7 +5753,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4ValideNomDuSlot(
 
     strcpy(pNode->szScoreTail, pNode->szNameScore);
 
-    sprintf(pNode->szNameScore,(lScore < 100) ? "%3s 0%2.1f" : "%3s %2.1f", GAM_g_szSlotNameWork_storage, (double)((float)lScore * 0.1f));
+    sprintf(pNode->szNameScore,(lScore < 100) ? "%3s 0%2.1f" : "%3s %2.1f", GAM_g_szSlotNameWork,(double)((float)lScore * 0.1f));
 
     return p_stNext;
 }
@@ -5800,7 +5777,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4RestoreNomDuSlot(
             GAM_PC_fn_lEnsureDefaultSaveSlot();
         }
 
-        pHead = GAM_gs_pSaveSlotHead;
+        pHead = GAM_PC_g_p_stSaveSlotHead;
         pSrc = pHead->szScoreTail;
         pDst = pHead->szNameScore;
         strcpy(pDst, pSrc);

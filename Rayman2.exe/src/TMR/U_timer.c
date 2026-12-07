@@ -11,34 +11,35 @@
 __declspec(dllimport) DWORD __stdcall timeGetTime(void);
 #endif /* USE_SDL */
 
-short __cdecl TMR_fn_wInitLibrary(void)
+short TMR_fn_wInitLibrary( void )
 {
 
-    if (*(unsigned short *)&g_bTMRInited != 0) {
-        return 0;
+    if (TimerLibOk != 0) return (0);
+
+    memset((unsigned char*)a_stTimerTab,0,sizeof(tdstTimer)*C_uwTimerMaxCount);
+    wTimerCount = 0;
+
+    a3_ulTimerFrequency[C_wTimerFrequencyLow] = fn_ulTimerTickPerSecond(C_wTimerFrequencyLow);
+
+    a3_ulTimerFrequency[C_wTimerFrequencyMedium] = fn_ulTimerTickPerSecond(C_wTimerFrequencyMedium);
+
+    a3_ulTimerFrequency[C_wTimerFrequencyHigh] = fn_ulTimerTickPerSecond(C_wTimerFrequencyHigh);
+
+    a3_ulEventFrequency[C_wTimerFrequencyLow] = fn_ulTimerEventTickPerSecond(C_wTimerFrequencyLow);
+
+    a3_ulEventFrequency[C_wTimerFrequencyMedium] = fn_ulTimerEventTickPerSecond(C_wTimerFrequencyMedium);
+
+    a3_ulEventFrequency[C_wTimerFrequencyHigh] = fn_ulTimerEventTickPerSecond(C_wTimerFrequencyHigh);
+
+    if (!TMR_g_wErmOK)
+    {
+        Erm_M_InitErrMsg(Tmr);
+        TMR_g_wErmOK = 1;
     }
 
-    memset(TMR_a_stTimerTab, 0, 576);
+    TimerLibOk++;
 
-    *TMR_g_p_wTimerCount = 0;
-
-    TMR_a3_ulTimerFrequency[0] = fn_ulTimerTickPerSecond(0);   /* 0x0045E8A0 */
-    TMR_a3_ulTimerFrequency[1] = fn_ulTimerTickPerSecond(1);
-    TMR_a3_ulTimerFrequency[2] = fn_ulTimerTickPerSecond(2);
-
-    a3_ulEventFrequency[0] = fn_ulTimerEventTickPerSecond(0);
-    a3_ulEventFrequency[1] = fn_ulTimerEventTickPerSecond(1);
-    a3_ulEventFrequency[2] = fn_ulTimerEventTickPerSecond(2);
-
-    if (TMR_PC_g_bCpuFeaturesInited == 0) {
-        if (TMR_PC_g_ucExternalSvcId == 0xff) {
-            TMR_PC_g_ucExternalSvcId = (unsigned char)Erm_fn_ucInitErrMsg();   /* 0x004025D0 */
-        }
-        TMR_PC_g_bCpuFeaturesInited = 1;
-    }
-
-    ++*(unsigned short *)&g_bTMRInited;
-    return 0;
+    return (0);
 }
 
 #ifndef USE_SDL   /* the SDL counterpart of the PC timer functions: TMR/sdl_timer.c */

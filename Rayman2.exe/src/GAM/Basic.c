@@ -41,7 +41,6 @@ extern short __stdcall TMR_fn_wStopTimer(short wTimerHandle);
 
 extern unsigned long AI_SAV_g_ulFlag4b9c10;
 extern void __cdecl AI_PC_fn_vReinitAIInDynamicWorlds(void);
-extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;
 extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 #define GAM_M_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
 #include "GAM/Objinit.h"
@@ -234,7 +233,7 @@ unsigned char GAM_fn_bIsSlotValid(short _wSlotdId)
     long                   lSlotId = _wSlotdId;
     long                   lIdx;
 
-    p_stSlot = GAM_gs_pSaveSlotHead;
+    p_stSlot = GAM_PC_g_p_stSaveSlotHead;
     if (fn_lGetNbAvailableSlots() < lSlotId)
         return FALSE;
 
@@ -501,14 +500,14 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
     if (p_szSep == NULL)
     {
 
-        GAM_PC_g_ucMode6SaveFlag_storage = _bAskForAutosave;
+        GAM_PC_g_ucMode6SaveFlag = _bAskForAutosave;
         goto LAB_SetNextLevel;
     }
 
     *p_szSep++ = '\0';
     if (_stricmp(szLevelPart, fn_p_szGetLevelName()) != 0)
     {
-        GAM_PC_g_ucMode6SaveFlag_storage = _bAskForAutosave;
+        GAM_PC_g_ucMode6SaveFlag = _bAskForAutosave;
         goto LAB_SetNextLevel;
     }
     {

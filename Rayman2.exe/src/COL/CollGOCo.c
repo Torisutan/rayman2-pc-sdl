@@ -24,10 +24,9 @@ extern void __cdecl COL_fn_vNewStaticCollisionForCharacter(void *_hCharacter, vo
 COL_tdstCollisionCase COL_g_stCollisionCase_storage[COL_C_xMaxNumberOfCollisions + 1];
 COL_tdstCollisionCase *COL_g_stCollisionCaseReal = COL_g_stCollisionCase_storage;
 long COL_g_lNbElementsInTable = 75;
-
-long COL_g_lMaxNumberOfCollisions_storage = 75;
 #define COL_g_stCollisionCase        (COL_g_stCollisionCase_storage)
-#define COL_g_lMaxNumberOfCollisions (COL_g_lMaxNumberOfCollisions_storage)
+
+extern long COL_g_lMaxNumberOfCollisions;
 
 #define C_wDoubleEdge 2
 

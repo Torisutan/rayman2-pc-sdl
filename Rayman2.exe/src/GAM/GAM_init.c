@@ -29,11 +29,6 @@
 #if defined(RAYMAN2_USER_FOLDER)
 #include "GAM/GAM_userdir.h"
 #endif
-/* 0x0049F8C0 */
-extern char *GAM_gs_pszHiddenSlot;
-
-/* 0x004A7064 */
-extern long GAM_gs_lNbSaveSlots;
 
 #include "MMG/CpaMmg.h"
 #include "GMT/GMT_types.h"

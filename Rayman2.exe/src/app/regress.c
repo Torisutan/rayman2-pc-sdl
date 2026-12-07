@@ -61,7 +61,7 @@
 #include "AI/DsgMem.h"
 
 extern INO_tdhDevice INO_PC_a_hDevices_storage[INO_C_wNbMaxDevice];   /* INO/INO.c */
-extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;                /* GAM/GAM_engine.c */
+extern unsigned char GAM_PC_g_ucMode6SaveFlag;                /* GAM/GAM_engine.c */
 extern unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId); /* GAM/GamSave.c */
 extern unsigned char __cdecl SAI_fn_bInitAllWhen(unsigned short eUserFlags); /* SAI/SAI_Pub.c */
 extern unsigned char __cdecl GAM_PC_fn_ucIsSaveSlotPathValid(unsigned long ulSlotId); /* GAM/GamSave.c */
@@ -250,7 +250,7 @@ int __cdecl REGRESS_fn_bGetCounter(short channel, void *p_vTarget)
     if (!REGRESS_fn_bActive() || channel < 0 || channel > 2) {
         return 0;
     }
-    ullTicks = (unsigned __int64)gs_ulFrame * TMR_a3_ulTimerFrequency[channel] / REGRESS_C_ulFps;
+    ullTicks = (unsigned __int64)gs_ulFrame * a3_ulTimerFrequency[channel] / REGRESS_C_ulFps;
     p_stCount->m_ulLowPart  = (unsigned long)ullTicks;
     p_stCount->m_ulHighPart = (unsigned long)(ullTicks >> 32);
     return 1;
@@ -797,7 +797,7 @@ static void fn_vRequestLevel(void)
     fprintf(gs_p_stOut, "# level %s\n", gs_szLevel);
     fflush(gs_p_stOut);   /* a run that crashes keeps every level up to the crash */
     strcpy(p_stEng->szNextLevelName, gs_szLevel);
-    GAM_PC_g_ucMode6SaveFlag_storage = 0;
+    GAM_PC_g_ucMode6SaveFlag = 0;
     p_stEng->eEngineMode = E_EM_ModeChangeLevel;
     gs_bRequested = 1;
     gs_ulRequestFrame = gs_ulFrame;

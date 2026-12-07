@@ -31,12 +31,6 @@
 #endif
 
 static const char GAM_INIT_szRbMode[]      = "rb";
-/* 0x0049F8C0 */
-extern char *GAM_gs_pszHiddenSlot;
-
-/* 0x004A7064 */
-extern long GAM_gs_lNbSaveSlots;
-#define GAM_INIT_ulSlotCount  (*(unsigned int *)&GAM_gs_lNbSaveSlots)
 
 extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
 #define GAM_PC_g_ucErmChannelIdA g_ucErmModuleId

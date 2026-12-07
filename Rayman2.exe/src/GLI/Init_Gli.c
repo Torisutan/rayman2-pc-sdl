@@ -110,7 +110,7 @@ void __cdecl GLI_FatalExitOrSleep(void)
         }
         SND_fn_vReleaseDriverSound();
         GAM_PC_fn_vPostWindowCmd(1);             /* 0x00401650 */
-        SetEvent(*g_hEngineEventIsDead);
+        SetEvent(GAM_PC_g_hEngineEventIsDead);
         Sleep(0xFFFFFFFFu);
         return;
     }

@@ -39,8 +39,7 @@
 
 /* 0x0049F8C0 */
 static const char GAM_ENG_szHiddenSlot[]     = "HiddenSlot";
-char *GAM_gs_pszHiddenSlot = (char *)GAM_ENG_szHiddenSlot;  /* 0x0049F8C0 */
-#define GAM_PC_g_ucMode6SaveFlag  GAM_PC_g_ucMode6SaveFlag_storage
+char *GAM_PC_g_szHiddenSlot = (char *)GAM_ENG_szHiddenSlot;  /* 0x0049F8C0 */
 
 #include "SND/SND.h"
 

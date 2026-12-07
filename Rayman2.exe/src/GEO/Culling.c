@@ -12,9 +12,9 @@
 #include "POS/PosProto.h"
 #include "HDL/HDL.h"
 
-static float GEO_g_xZFar_storage;                       /* 0x4a7204 */
-static float GEO_g_xZFarTransparencyZone_storage   = 10.0f; /* 0x49fc04 */
-static float GEO_g_xOoZFarTransparencyZone_storage = 0.1f;  /* 0x49fc08 */
+static MTH_tdxReal				        GEO_g_xZFar;
+static MTH_tdxReal				        GEO_g_xZFarTransparencyZone = MTH_M_xLongToReal(10);
+static MTH_tdxReal                     GEO_g_xOoZFarTransparencyZone = MTH_M_xConstFloatToReal(0.1f);
 /* 0x4a71a8 */
 static MTH3D_tdstVector gs_stGlobalNormPlaneLeft;
 static MTH3D_tdstVector gs_stGlobalNormPlaneRight;
@@ -22,47 +22,6 @@ static MTH3D_tdstVector gs_stGlobalNormPlaneUp;
 static MTH3D_tdstVector gs_stGlobalNormPlaneDown;
 static MTH3D_tdstVector gs_stGlobalNormPlaneNear;
 static MTH3D_tdstVector gs_stCameraPosInGlobal;
-#define s_xCamRefX_storage (gs_stCameraPosInGlobal.xX)
-#define s_xCamRefY_storage (gs_stCameraPosInGlobal.xY)
-#define s_xCamRefZ_storage (gs_stCameraPosInGlobal.xZ)
-#define s_xNearNX_storage  (gs_stGlobalNormPlaneNear.xX)
-#define s_xNearNY_storage  (gs_stGlobalNormPlaneNear.xY)
-#define s_xNearNZ_storage  (gs_stGlobalNormPlaneNear.xZ)
-#define s_xLeftNX_storage  (gs_stGlobalNormPlaneLeft.xX)
-#define s_xLeftNY_storage  (gs_stGlobalNormPlaneLeft.xY)
-#define s_xLeftNZ_storage  (gs_stGlobalNormPlaneLeft.xZ)
-#define s_xRightNX_storage (gs_stGlobalNormPlaneRight.xX)
-#define s_xRightNY_storage (gs_stGlobalNormPlaneRight.xY)
-#define s_xRightNZ_storage (gs_stGlobalNormPlaneRight.xZ)
-#define s_xUpNX_storage    (gs_stGlobalNormPlaneUp.xX)
-#define s_xUpNY_storage    (gs_stGlobalNormPlaneUp.xY)
-#define s_xUpNZ_storage    (gs_stGlobalNormPlaneUp.xZ)
-#define s_xDownNX_storage  (gs_stGlobalNormPlaneDown.xX)
-#define s_xDownNY_storage  (gs_stGlobalNormPlaneDown.xY)
-#define s_xDownNZ_storage  (gs_stGlobalNormPlaneDown.xZ)
-#define GEO_g_xZFar                   (GEO_g_xZFar_storage)
-#define GEO_g_xZFarTransparencyZone   (GEO_g_xZFarTransparencyZone_storage)
-#define GEO_g_xOoZFarTransparencyZone (GEO_g_xOoZFarTransparencyZone_storage)
-#define s_xCamRefX   (s_xCamRefX_storage)
-#define s_xCamRefY   (s_xCamRefY_storage)
-#define s_xCamRefZ   (s_xCamRefZ_storage)
-#define s_xNearNX    (s_xNearNX_storage)
-#define s_xNearNY    (s_xNearNY_storage)
-#define s_xNearNZ    (s_xNearNZ_storage)
-#define s_xLeftNX    (s_xLeftNX_storage)
-#define s_xLeftNY    (s_xLeftNY_storage)
-#define s_xLeftNZ    (s_xLeftNZ_storage)
-#define s_xRightNX   (s_xRightNX_storage)
-#define s_xRightNY   (s_xRightNY_storage)
-#define s_xRightNZ   (s_xRightNZ_storage)
-#define s_xUpNX      (s_xUpNX_storage)
-#define s_xUpNY      (s_xUpNY_storage)
-#define s_xUpNZ      (s_xUpNZ_storage)
-#define s_xDownNX    (s_xDownNX_storage)
-#define s_xDownNY    (s_xDownNY_storage)
-#define s_xDownNZ    (s_xDownNZ_storage)
-#define s_xConst0    (0.0f)
-#define s_xConst1    (1.0f)
 
 #include "GEO/GeoSprit.h"
 
@@ -358,8 +317,8 @@ MTH_tdxReal GEO_xGetZFarTransparencyZone(void)
 void GEO_vSetZFarTransparencyZone(MTH_tdxReal _xZ)
 {
     GEO_g_xZFarTransparencyZone = _xZ;
-    if (_xZ != s_xConst0)
-        GEO_g_xOoZFarTransparencyZone = s_xConst1 / _xZ;
+    if (_xZ)
+        GEO_g_xOoZFarTransparencyZone = MTH_M_xInv( _xZ );
 }
 
 MTH_tdxReal GEO_xGetZFarTransparencyLevel(void)

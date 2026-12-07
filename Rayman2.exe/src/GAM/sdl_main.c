@@ -817,7 +817,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         return -1;
     }
 
-    *g_hInstance = hInstance;
+    GAM_PC_g_hInstance = hInstance;
     strcpy(GAM_g_szCmdLine, p_szCmdLine);
 
 #ifdef WIN32

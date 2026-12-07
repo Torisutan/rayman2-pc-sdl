@@ -159,12 +159,6 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
         p_stGlobals);
 }
 
-extern unsigned char GLI_M_g_bTakeCareOfAnimCoord_storage; /* 0x4a7274 */
-extern unsigned char GLI_M_g_bOneShotAnim_storage;         /* 0x4a7278 */
-extern unsigned char GLI_M_g_bAnimFinishedFlag_storage;    /* 0x4a7270 */
-
-extern float GLI_M_g_xBaseTimeForAnim_storage;   /* 0x503d60 */
-
 extern float AGO_g_xZValueForSprite;   /* 0x4a07d4 */
 
 extern float GLI_g_xBrightness_storage;       /* 0x4a0488 */

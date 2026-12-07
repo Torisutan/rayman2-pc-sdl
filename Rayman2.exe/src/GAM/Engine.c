@@ -40,8 +40,7 @@
 #include "GAM/Clock.h"
 
 /* 0x0049F8D4 */
-unsigned char GAM_PC_g_ucMode6SaveFlag_storage = 1;
-#define GAM_PC_g_ucMode6SaveFlag  GAM_PC_g_ucMode6SaveFlag_storage
+unsigned char GAM_PC_g_ucMode6SaveFlag = 1;
 
 static unsigned int gam_lcg_step(unsigned int seed)
 {

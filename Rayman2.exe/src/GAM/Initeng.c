@@ -65,7 +65,6 @@ extern void                            *GLI_PC_g_hMenuBackgroundObject;         
 
 static const char GAM_ENG_szGameName[]       = "Rayman2";
 static const char GAM_ENG_szFixPtxPath[]     = "\\world\\levels\\fix.ptx";
-#define GAM_PC_g_ucMode6SaveFlag  GAM_PC_g_ucMode6SaveFlag_storage
 
 static unsigned int gam_lcg_step(unsigned int seed)
 {

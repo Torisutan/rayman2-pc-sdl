@@ -1162,16 +1162,6 @@ extern unsigned long __cdecl GAM_PC_fn_ulEraseSaveSlotDir(long lSlotIndex);
 
 #include "GAM/GamOpt.h"
 
-extern unsigned long GAM_gs_ulSaveSlotCount2;   /* 0x4A7068 */
-#define AI_SAV_g_ulSlotCount     GAM_gs_ulSaveSlotCount2
-
-/* 0x4A7064 */
-extern long  GAM_gs_lNbSaveSlots;
-#define AI_VSN_ulSlotCount   (*(unsigned long *)&GAM_gs_lNbSaveSlots)
-
-extern char GAM_g_szSlotNameWork_storage[4];   /* 0x0049F8D0 */
-#define AI_VSN_szNameScratch (GAM_g_szSlotNameWork_storage)
-
 /* 0x0047D730 */
 AI_tdstNodeInterpret * __cdecl fn_p_stIsAValidSlotName(HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
@@ -1204,10 +1194,10 @@ AI_tdstNodeInterpret * __cdecl fn_p_stIsAValidSlotName(HIE_tdstSuperObject *p_Su
 
     pszString[3] = '\0';
     a3_cDummyName[3] = '\0';
-    lNumberOfSlots = (long)AI_VSN_ulSlotCount;
-    strncpy(AI_VSN_szNameScratch, a3_cName, 3);
+    lNumberOfSlots = GAM_PC_g_lNbSaveSlots;
+    strncpy(GAM_g_szSlotNameWork, a3_cName, 3);
 
-    p_stSlot = GAM_gs_pSaveSlotHead;
+    p_stSlot = GAM_PC_g_p_stSaveSlotHead;
     for (i=0; i < lNumberOfSlots; i++)
     {
         if ((i != lIndex) &&
@@ -1283,7 +1273,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
             case AI_PC_C_bSaveCurrentGameOptions:
                 bReturn = (unsigned char)AI_M_pfn_sav_ucOp5d(lSlotId);
                 g_stGameOptions.ulCurrentSlot = lSlotId;
-                if (AI_SAV_g_ulSlotCount == 0)
+                if (GAM_PC_g_ulSaveSlotCount2 == 0)
                     g_stGameOptions.ulCurrentSlot = 1;
                 AI_M_pfn_sav_vOp5d2();
                 AI_SAV_g_ulFlag4b9c10 = 1;
