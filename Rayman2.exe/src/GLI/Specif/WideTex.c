@@ -21,6 +21,7 @@
 #include "GLI/Cache.h"
 #include "GLI/texture_lifecycle.h"
 #include "GLI/misc_trivial.h"
+#include "GLI/Init_Gli.h"
 #include "MMG/SNA_reloc.h"
 #include "MMG/SNA_wide.h"
 #include "GAM/Specif/WideLoad.h"
@@ -37,7 +38,7 @@ static unsigned long fn_ulRawDword(void)
          | ((unsigned long)a_ucData[2] << 16) | ((unsigned long)a_ucData[3] << 24);
 }
 
-/* In place of FUN_00421820 (GLI/misc_trivial.c), at the same points of the fix's and the
+/* In place of GLI_vEndofGeometricLoad (GLI/misc_trivial.c), at the same points of the fix's and the
    level's loads: the texture archive file named by GLI_PC_fn_vSetTexArchiveFileName, with the
    relocation table the engine's state names. */
 void GLI_fn_vWideLoadTextureArchive(void)
@@ -60,7 +61,7 @@ void GLI_fn_vWideLoadTextureArchive(void)
     if (!SNA_fn_bWideOpenGpt(GLI_PC_g_aszTexArchiveFileName))
     {
         /* the file not on the disk: the engine's own load (it asks for the CD) */
-        FUN_00421820();
+        GLI_vEndofGeometricLoad();
         return;
     }
     ulTotal = fn_ulRawDword();
@@ -88,7 +89,7 @@ void GLI_fn_vWideLoadTextureArchive(void)
         if (ulIndex < C_ulNbTextureSlots)
             GLI_gs_aDEFTableOfTextureMemoryChannels[ulIndex] = ulValue;
     }
-    GLI_g_ul503d54 = fn_ulRawDword();
+    GLI_PC_g_ulCurrentTextureMemoryChannel = fn_ulRawDword();
     bOk = SNA_fn_bWideCloseGpt();
 
     if (SNA_g_ucLoadListMode == 0)

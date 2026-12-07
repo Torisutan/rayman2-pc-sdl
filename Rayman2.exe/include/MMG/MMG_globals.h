@@ -158,17 +158,17 @@ extern MMG_PC_tduLcgPool MMG_PC_g_uLcgPool;   /* 0x00510EA0 */
 #define MMG_PC_M_vWriteStub(p, i, ucOp1, ucOp2)                                   \
     {                                                                             \
         (p)[0] = 0xA1;                                                            \
-        *(unsigned long **)((p) + 1) = &MMG_PC_g_a_stImport[i].ulPtrXorKey;      \
+        *(unsigned long **)((p) + 1) = &MMG_PC_g_a_stImport[i].ulPtrXorKey;   \
         (p)[5] = 0x33;                                                            \
         (p)[6] = 0x05;                                                            \
-        *(unsigned long **)((p) + 7) = &MMG_PC_g_a_stImport[i].ulKey;            \
+        *(unsigned long **)((p) + 7) = &MMG_PC_g_a_stImport[i].ulKey;   \
         (p)[11] = (ucOp1);                                                        \
         (p)[12] = (ucOp2);                                                        \
     }
 
 #define MMG_PC_M_vFlushPool(hProcess)                                                            \
     {                                                                                            \
-        (hProcess) = ((void *(__stdcall *)(void))                                                \
+        (hProcess) = ((void *(__stdcall *)(void))   \
                           MMG_PC_M_ulImportAddress(MMG_PC_C_ImpGetCurrentProcess))();            \
         ((int (__stdcall *)(void *, const void *, unsigned long))                                \
              MMG_PC_M_ulImportAddress(MMG_PC_C_ImpFlushInstructionCache))(                       \

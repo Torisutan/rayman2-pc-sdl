@@ -485,7 +485,7 @@ L_unlink:
 /* 0x00447D10 */
 void *__cdecl MMG_PC_fn_pFindKernel32(void)
 {
-    unsigned long ulStart;
+    unsigned char *p_ucStart;
 
     if (SNA_g_lProtectionGate != 0) {
         __asm { mov dword ptr [MMG_PC_g_pvFindKernel32Resume], offset L_body }
@@ -494,16 +494,17 @@ void *__cdecl MMG_PC_fn_pFindKernel32(void)
     }
 L_body:
     if (MMG_PC_g_pvKernel32Base == NULL) {
-        ulStart = 0;
+        p_ucStart = NULL;
         __asm {
             mov     eax, fs:[0x30]
             and     eax, 0x80000000
             shr     eax, 1
             add     eax, 0x80000000
-            mov     ulStart, eax
+            mov     p_ucStart, eax
         }
-        MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)ulStart, 0x1000, 0x10000);
+        MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32(p_ucStart, 0x1000, 0x10000);
         if (MMG_PC_g_pvKernel32Base == NULL) {
+
             MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0xc0000000, 0x1000, 0x10000);
             if (MMG_PC_g_pvKernel32Base == NULL) {
                 MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0x80000000, 0x1000, 0x10000);

@@ -13,6 +13,12 @@ extern CPA_EXPORT void SND_fn_vKillAllObjectTypeSound(long type);
 extern CPA_EXPORT void SND_fn_vKillAllObjectSound(void);
 extern CPA_EXPORT void SND_fn_vKillAllObjectButTypeSound(long indice);
 
+extern CPA_EXPORT long SND_fn_lAddVolumeLineSound(void);
+#define SND_fn_lAddObjectTypeSound(ptrfn) SND_fn_lAddObjectTypeSound2(ptrfn,SND_C_LINE_FANTOME)
+extern CPA_EXPORT long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,long lLine);
+extern CPA_EXPORT long SND_fn_lGetVolumeLineSound(long lLine);
+extern CPA_EXPORT void SND_fn_vSetVolumeLineSound(long lLine,long lNewVolume);
+
 extern CPA_EXPORT void SND_fn_vChangeVolumeSound(long indice,long type,long lNewVolume);
 
 extern CPA_EXPORT void SND_fn_vSynchroSound(void);
@@ -41,6 +47,8 @@ extern CPA_EXPORT SndBool SND_fn_bGetStereoSound(void);
 extern CPA_EXPORT SndBool SND_fn_bIsMusicPlayingSound(void);
 
 #define SND_C_OBJET_FANTOME -1
+
+#define SND_C_LINE_FANTOME ((long)NULL)
 
 #define SND_C_POS_UNKNOWN -1
 

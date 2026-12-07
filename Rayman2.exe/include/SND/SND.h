@@ -157,16 +157,8 @@ void __cdecl fn_vChangeVolumeForType(long type, long lNewVolume);
 int  SND_CALL SND_fn_iGetNumberOfBanks(void);
 
 /* 0x00453370 */
-void *__cdecl SND_fn_lAddVolumeLineSound(void);
-/* 0x00453680 */
-long __cdecl SND_fn_lGetVolumeLineSound(void *pLine);
-/* 0x004534D0 */
-long __cdecl SND_fn_lAddObjectTypeSound2(void *ptrfct, void *lLine);
-
 void __cdecl fn_vResetVolumeForObject(long indice, long type);
 void __cdecl fn_vChangeVolumeForObject(long indice, long type, long lNewVolume);
-/* 0x004536A0 */
-void __cdecl SND_fn_vSetVolumeLineSound(void *pLine, long lNewVolume);
 
 typedef SndReal (*td_pfn_rRetSoundCoord)(long obj);
 typedef unsigned char (*td_pfn_ucRetSoundMidi)(long obj);
@@ -179,7 +171,6 @@ typedef SndBool (*td_pfn_bRetRollOffFactor)(long obj,RollOffParam* rolloff);
 
 typedef void (*td_pc_pfn_vRetSoundAxis)(long obj,SndVector* axis);
 
-typedef struct _tdstAllRetObjectSound tdstAllRetObjectSound;
 struct _tdstAllRetObjectSound{
 	td_pfn_rRetSoundCoord		X,Y,Z,VX,VY,VZ;
 	td_pfn_ucRetSoundMidi		REVERB;
@@ -232,7 +223,7 @@ void __cdecl SND_pc_fn_vLoadMidiCdProcs(HMODULE hModule);      /* 0x004568C0 */
 void __cdecl SND_pc_fn_vLoadDbgProcs(HMODULE hModule);         /* 0x00457040 */
 void __cdecl SND_pc_fn_vLoadCanFreeDataADPCM(HMODULE hModule); /* 0x00457470 */
 #endif
-void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist);        /* 0x00458B60 */
+void __cdecl SND_pc_fn_vLoadSxdDistances(RollOffParam *p_stRollOff);   /* 0x00458B60 */
 void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo);   /* 0x00458CB0 */
 
 void __cdecl   SND_fn_vCheckMemory(void);   /* 0x403290 */

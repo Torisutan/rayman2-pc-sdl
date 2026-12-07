@@ -5,11 +5,8 @@ struct GLD_tdstViewportAttributes_;
 struct GLI_tdstInternalGlobalValuesFor3dEngine_;
 struct ISI_tdstColor_;
 
-/* 0x00421800 */
-void          __cdecl FUN_00421820(void);
 void          __cdecl GLI_PC_fn_vBeginScene(unsigned short hDevice); /* 0x420b00 */
 void          __cdecl GLI_PC_fn_vEndScene(unsigned short hDevice);   /* 0x420b10 */
-void          __cdecl FUN_00421860(unsigned char ucChannel);
 int           __cdecl GLI_fn_cWindowedModeIsOptimized(void);   /* 0x422020 */
 void          __cdecl GLI_fn_vOptimizedWindowedMode(void);     /* 0x422030 */
 void          __cdecl GLI_fn_vNonOptimizedWindowedMode(void);  /* 0x422040 */
@@ -18,15 +15,10 @@ void          __cdecl GLI_PC_fn_vLoadColorsRLID(struct GLI_tdstInternalGlobalVal
 void          __cdecl GLI_vSetLensFlareRef(void *p_vRef);      /* 0x00428DD0 */
 
 void          __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);          /* 0x004a05c0 */
-void          __cdecl FUN_00423990(unsigned long arg1_unused,
-                                        MTH3D_tdstVector *p_stNormal,
-                                        MTH_tdxReal xDistance);
+
 /* 0x005040B0 */
 extern MTH_tdxReal GLI_PC_g_a3_xMirrorPlaneNormal[3];
 extern MTH_tdxReal GLI_PC_g_xMirrorPlaneDistance;
-void          __cdecl FUN_004239c0(void);                      /* 0x00504080 */
-void          __cdecl FUN_004239d0(void);                      /* 0x00504080 */
-void          __cdecl FUN_004239e0(void);                      /* 0x00504080 */
 
 void          __cdecl GLI_fnv_SetDllName(const char *name); /* 0x00504564 */
 
@@ -59,4 +51,4 @@ void __cdecl GLI_PC_fn_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch,
 /* 0x00424EF0 */
 void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *szValue);
 /* 0x00424FE0 */
-void __cdecl FUN_00424fe0(unsigned char ucChannel);
+void __cdecl GLI_PC_fn_vSetCurrentTextureMemoryChannel(unsigned char ucChannel);

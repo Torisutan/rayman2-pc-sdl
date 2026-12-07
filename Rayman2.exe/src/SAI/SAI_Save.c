@@ -108,19 +108,22 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
         }
         else if( (hListEntry->eFlags & SAI_ePlayerSaveCurrentValue) || (hListEntry->eFlags & SAI_eLevelSaveCurrentValue) )
         {
+
             unsigned short uwBlocId;
-            unsigned long  ulValue = *(unsigned long *)hListEntry->p_vDataPointer;
-            if( ulValue != 0 )
+            void *p_vBeginBloc;
+            void *p_vPointer = (void*)(*((void**)hListEntry->p_vDataPointer));
+            if( p_vPointer != NULL )
             {
-                void *p_vBeginBloc;
-                Mmg_fn_vWhereIs( (void *)ulValue, &uwBlocId, &p_vBeginBloc );
-                if( uwBlocId != 0xffff )
-                    ulValue = ulValue - (unsigned long)p_vBeginBloc;
+                Mmg_fn_vWhereIs( (void*)p_vPointer, &uwBlocId, &p_vBeginBloc );
+                if( uwBlocId == 0xFFFF )
+                    p_vPointer  = (void*)p_vPointer;
+                else
+                    p_vPointer  = (void*)( (long)p_vPointer - (long)p_vBeginBloc );
             }
             else
                 uwBlocId = 0xffff;
             fwrite(&uwBlocId, 1, 2, p_File);
-            fwrite(&ulValue,  1, 4, p_File);
+            fwrite(&p_vPointer, 1, 4, p_File);
         }
         else
             M_SAIFatalError(E_uwSAI_InvalidSaveMode);

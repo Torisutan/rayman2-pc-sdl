@@ -27,6 +27,8 @@ typedef struct _SwitchParam SwitchParam;
 
 typedef struct _MicroParam MicroParam;
 
+typedef struct _tdstAllRetObjectSound tdstAllRetObjectSound;
+
 struct _SndVector {
 	SndReal x ;
 	SndReal y ;

@@ -52,7 +52,6 @@ extern char  AI_PAD_cAnalogMaxY_storage;      /* 0x4A40B0 */
 extern char  AI_PAD_cAnalogValueX_storage;    /* 0x4B9B5C */
 extern char  AI_PAD_cAnalogValueY_storage;    /* 0x4B9B60 */
 extern char *__cdecl FIL_PC_fn_szGetDirectoryOfOptions(void);
-extern char *__cdecl FIL_PC_fn_szGetTempPath(void);
 
 /* 0x49F734 */
 static char GAM_SS_szOptionsVersion[] = "V1";
@@ -172,7 +171,6 @@ unsigned char __cdecl fn_bLoadDefaultGameOptions(void)
     return fn_bLoadGameOptions(g_stGameOptions.szDefaultFileName);
 }
 
-unsigned char __cdecl GAM_PC_fn_bBuildSaveSlotPath(char *pszOut, long lSlotId);
 long __cdecl fn_lGetNbAvailableSlots(void);
 
 /* 0x00407E60 */
@@ -183,16 +181,16 @@ unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName)
     char              szOptPath[0x104];
     char              szDiscard[0xb];
     FILE             *p_stFile;
-    long              lHeaderLen;
+    int               lHeaderLen;
     unsigned long    ulCount;
     char             *pszVersionBuf;
-    long              lFileNb;
+    int               lFileNb;
     long              lAvail;
-    long              lSlotId;
+    int               lSlotId;
     long              lChanged;
     long              lWalk;
     long              lScanId;
-    long              lBrightness;
+    int               lBrightness;
     GAM_tdstSaveSlot *p_stNode;
     GAM_tdstSaveSlot *p_stScan;
     GAM_tdstSaveSlot *p_stNext;
@@ -257,37 +255,7 @@ unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName)
             {
                 do {
 
-                    unsigned long ulLen;
-                    unsigned long ulDw;
-                    char         *pSrc;
-                    char         *pDst;
-                    char          cChar;
-
-                    ulLen = 0xffffffff;
-                    pSrc = "007 100";
-                    do
-                    {
-                        if (ulLen == 0)
-                            break;
-                        ulLen = ulLen - 1;
-                        cChar = *pSrc;
-                        pSrc = pSrc + 1;
-                    } while (cChar != 0);
-                    ulLen = ~ulLen;
-                    pSrc = pSrc - ulLen;
-                    pDst = p_stNode->szNameScore;
-                    for (ulDw = ulLen >> 2; ulDw != 0; ulDw--)
-                    {
-                        *(unsigned long *)pDst = *(unsigned long *)pSrc;
-                        pSrc = pSrc + 4;
-                        pDst = pDst + 4;
-                    }
-                    for (ulLen = ulLen & 3; ulLen != 0; ulLen--)
-                    {
-                        *pDst = *pSrc;
-                        pSrc = pSrc + 1;
-                        pDst = pDst + 1;
-                    }
+                    strcpy(p_stNode->szNameScore, "007 100");
                     p_stNode = p_stNode->pNext;
                     lWalk = lWalk + 1;
                 } while (lWalk < lAvail);
@@ -370,8 +338,6 @@ long __cdecl fn_lGetNbAvailableSlots(void)
     GAM_PC_fn_ucGrowSaveSlotList(lNbSlots);
     return lNbSlots;
 }
-
-int __cdecl GAM_PC_fn_bDeleteDirectoryTree(char *pszDir);
 
 /* 0x004082E0 */
 int __cdecl GAM_PC_fn_lEnsureDefaultSaveSlot(void)
@@ -499,7 +465,7 @@ void __cdecl fn_vChangeDetailsValue(unsigned long ulValue)
 {
     g_stGameOptions.ulDetails = ulValue;
 }
-extern void __cdecl SND_fn_vSetVolumeLineSound(void *pLine, long lNewVolume);
+#include "SND/sound3D.h"
 
 void __cdecl fn_vChangeMusicVolumeValue(unsigned long ulValue)
 {

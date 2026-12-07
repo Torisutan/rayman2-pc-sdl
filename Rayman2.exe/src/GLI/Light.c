@@ -2,9 +2,6 @@
 #include "POS/POS_types.h"
 #include "GLI/light.h"
 
-/* 0x005036ac */
-extern struct GLI_tdstInternalGlobalValuesFor3dEngine_ *GLI_BIG_GLOBALS;
-
 char GLI_cGlobalFogIsOn;   /* 0x004A7248 */
 
 GEO_tdstColor GLI_stFogColor;   /* 0x00504000 */

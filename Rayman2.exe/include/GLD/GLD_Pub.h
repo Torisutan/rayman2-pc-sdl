@@ -11,7 +11,7 @@ typedef MTH_tdxReal GLD_tdxValue;
 
 #ifndef RGB
 #define RGB(r,g,b) ((COLORREF)(((BYTE)(r)|((WORD)((BYTE)(g))<<8))|(((DWORD)(BYTE)(b))<<16)))
-#endif /* RGB */
+#endif
 
 typedef struct GLD_tdstViewportAttributes_
 {

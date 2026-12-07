@@ -54,7 +54,6 @@ static long GAM_PC_g_lLevelLoadFlag = 1;
 #include "GAM/ObjType.h"
 #include "GAM/STRUCTUR/Engmode.h"
 
-extern long __cdecl GLD_bSetBackgroundColorForDevice(short, unsigned long);
 extern void __cdecl GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
 
 extern void   __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short);
@@ -69,7 +68,6 @@ extern unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
 #include "GLI/ui_state.h"
 #include "AGO/AGO_pub.h"
 extern void __cdecl GLI_PC_fn_vReadIniString(const char *, const char *, unsigned long, char *);
-extern void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
 
 void __cdecl GAM_PC_fn_vReseedLoadTables(void);
 unsigned char __cdecl GAM_PC_fn_ucFindLevelNameIndex(char *szName);

@@ -2,8 +2,6 @@
 #include "GLI/light_st.h"
 #include "GLI/GLI_BigGlobals.h"
 
-/* 0x0050FBA0 */
-extern unsigned long MTH_g_a1024_fInverse[1024];
 #define GLI_g_aFastInverseZLUT_storage  MTH_g_a1024_fInverse
 
 #define GLI_PC_xFastRecip(xValue) MTH_fn_fInverseOpt(xValue)

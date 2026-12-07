@@ -32,7 +32,7 @@ extern MTH_tdxReal HiePick_VoidReal;
 
 #define g_aActiveLights_DIM  300
 
-extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[g_aActiveLights_DIM];
+/* the light pointer array (pointer-wide on 64-bit targets), declared in GLI/misc_trivial.h */
 #define g_aActiveLights     GLI_gs_aDEF_p_CurrentListOfLight
 
 #include "SPO/HieExt.h"
@@ -45,9 +45,6 @@ extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[g_aActiveLights_D
 /* 0x0042B2D0 */
 ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI(struct GEO_tdstVisualSet_ *hVS, long lShadowIdx, long lMirrorIdx,
                                            void *p_vIndex, float xBlend);
-
-/* 0x00506b00 */
-extern struct POS_tdstCompletePosition_ *GLI_g_p_stCurrentMatrix;
 
 #include "GLI/VisuS_st.h"
 

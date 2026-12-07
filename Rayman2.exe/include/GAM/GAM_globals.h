@@ -34,8 +34,8 @@ EXTERN float TFMT_g_xFallbackScale;
 #define EXTERN
 #endif
 
-EXTERN void * GAM_g_lSoundVolumeLineSound;
-EXTERN void * GAM_g_lSoundVolumeLineMusic;
+EXTERN long GAM_g_lSoundVolumeLineSound;
+EXTERN long GAM_g_lSoundVolumeLineMusic;
 EXTERN void * CAM_g_hOldTargetedPerso;
 
 #undef EXTERN

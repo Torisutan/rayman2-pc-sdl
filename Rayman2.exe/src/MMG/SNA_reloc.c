@@ -16,12 +16,9 @@
 
 extern unsigned int __cdecl GLI_AddToProgressBar(int lIncrement);
 #include "FIL/File.h"
-extern void         __cdecl GLI_PC_fn_vFree(void **ppUser);   /* 0x45DCE0 */
 
-extern int          __cdecl Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle);  /* 0x004028F0 */
 #include "GLI/Init_Gli.h"
 
-extern unsigned char g_ucGameModuleId;   /* 0x0049F630 */
 extern unsigned char g_ucGEOModuleId;    /* 0x0049FBBC */
 extern unsigned char g_ucAIModuleId;     /* 0x004A417C */
 extern unsigned char g_ucIPTModuleId;    /* 0x004A0CFC */
@@ -198,9 +195,9 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
     unsigned long  ulBlock;
     unsigned long  ulThirdByte;
     unsigned long  ulOldBase;
-    unsigned long  ulUnk2;
-    unsigned long  ulUnk3;
-    unsigned long  ulMaxPos;
+    unsigned int   ulUnk2;
+    char          *p_cSavedFirstFree;
+    char          *p_cSavedMaxMem;
     unsigned long  ulSize;
     int            iIdx;
 
@@ -256,8 +253,8 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
         if (ulOldBase != 0xFFFFFFFF) {
 
             SNA_fn_ulFRead(&ulUnk2, 4, 1, &stStream);
-            SNA_fn_ulFRead(&ulUnk3, 4, 1, &stStream);
-            SNA_fn_ulFRead(&ulMaxPos, 4, 1, &stStream);
+            SNA_fn_ulFRead(&p_cSavedFirstFree, 4, 1, &stStream);
+            SNA_fn_ulFRead(&p_cSavedMaxMem, 4, 1, &stStream);
             SNA_fn_ulFRead(&ulSize, 4, 1, &stStream);
 
             if (SNA_PC_bIsBlockInLoadList((unsigned char)ulModule,
@@ -268,10 +265,10 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
             } else if (ulSize != 0) {
 
                 stBlockInfo.p_cMaxMem =
-                    (char *)ulMaxPos + SNA_C_pRelocDelta[iIdx];
-                if (ulUnk3 != 0xFFFFFFFF) {
+                    p_cSavedMaxMem + SNA_C_pRelocDelta[iIdx];
+                if (p_cSavedFirstFree != (char *)-1) {
                     stBlockInfo.p_cFirstFree =
-                        (char *)ulUnk3 + SNA_C_pRelocDelta[iIdx];
+                        p_cSavedFirstFree + SNA_C_pRelocDelta[iIdx];
                 }
 
                 SNA_fn_ulFRead(stBlockInfo.p_cBeginBlock, 1, ulSize, &stStream);
@@ -498,7 +495,7 @@ void __cdecl SNA_PC_vReadAndRelocateSnd(char *_szPath)
     SNA_PC_tdstRelocSlot *p_stSlot;
     int            iEvent;
     int           *p_iPtr;
-    unsigned long  ulId;
+    unsigned int   ulId;
 
     p_stSlot = SNA_g_pGptContext->d_stRecord[0].d_stSlot;
 

@@ -9,7 +9,6 @@
 #define AI_M_pfn_fn_xMSMagnetGetNear       fn_xMSMagnetGetNear
 #define AI_M_pfn_fn_ulMSMagnetGetDuration  fn_ulMSMagnetGetDuration
 
-extern void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg);
 #define AI_M_pfn_M_AIFatalError(uwError) \
     fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
 extern void __cdecl MGT_fn_vAddObjectToMagnetList(HIE_tdstSuperObject *p_stObject);

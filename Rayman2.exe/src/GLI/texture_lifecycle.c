@@ -1,4 +1,5 @@
 #include "GLI/texture_lifecycle.h"
+#include "GLI/Init_Gli.h"
 #include "GLI/cluster3_texture_table.h"
 #include "GLI/GLI_types.h"
 
@@ -10,14 +11,10 @@ long __cdecl GLI_PC_fn_lReduceTexturesToVramBudget(void); /* 0x0042d270 */
 extern long GLI_PC_g_lTexturesMemMode;
 
 /* 0x00426940 */
-extern unsigned long GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
-extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
-
 unsigned long GLI_g_ul503d58;
 
 #include "GLI/Memory.h"
 #include "FIL/File.h"
-extern void *GLI_gs_p_ConvertBufferMipMapping;   /* 0x00503d50 */
 
 #include "GLI/GLI_globals.h"
 
@@ -25,7 +22,6 @@ unsigned long __cdecl GLI_PC_fn_vTrackMaxTextureBytes(void);
 extern long (__cdecl *GLI_g_pfn_SetCommonData)(char const *, void *);
 
 /* 0x00426A00 */
-extern unsigned long GLI_g_ulNumberOfLoadedTexture;
 long __cdecl GLI_PC_fn_lGetTexturesMemMode(void);
 
 void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned char ucChannel);
@@ -33,9 +29,9 @@ void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned char ucChannel);
 #include "GLI/devinfo.h"
 #include "GLI/texture_mipmap.h"
 
-void __cdecl GLI_PC_fn_vUnloadTexturesOfKeyWrapper(unsigned char ucChannel)
+void __cdecl GLI_vKillMemoryChannel(unsigned char CurrentChannel)
 {
-    GLI_PC_fn_vUnloadTexturesOfKey(ucChannel);
+    GLI_PC_fn_vUnloadTexturesOfKey(CurrentChannel);
 }
 
 void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel)

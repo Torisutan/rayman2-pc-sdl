@@ -16,7 +16,6 @@ extern unsigned long  AI_g_ulSpoMask;
 extern void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt, void *p_stSuperObject,
                                                            long lUnused, unsigned long ulDrawModeMask,
                                                            void *hObject);
-extern float __cdecl GEO_xGetZFarTransparencyLevel(void);
 extern void __cdecl GEO_vSetPointOfObject(void *hObject, MTH3D_tdstVector *p_stPoint,
                                           short xIndexOfPoint);
 extern void __cdecl GEO_vSetUVOfIndexedTriangles(void *hObject, short hElement, short xUVIdx,

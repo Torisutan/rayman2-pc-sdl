@@ -49,8 +49,6 @@ extern unsigned long SND_pc_g_ul4A2438;		/* 0x004A2438 */
 
 #include "SND/sndldbin.h"
 
-extern tduRefRes SND_RES_FANTOME;
-
 /* 0x00459460 */
 SndBool	raj_next_part(active_theme *theme)
 {

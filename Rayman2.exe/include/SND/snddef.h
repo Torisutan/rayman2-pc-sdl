@@ -145,6 +145,9 @@ typedef void (SND_CALL *SND_td_pfn_vSoundCallback)(long par);
 #define SND_pc_C_ulPlatformWin32s		VER_PLATFORM_WIN32s
 #define SND_pc_C_ulPlatformWin32NT		VER_PLATFORM_WIN32_NT
 
+#define SND_pc_C_ulPlatformWin32s		VER_PLATFORM_WIN32s
+#define SND_pc_C_ulPlatformWin32NT		VER_PLATFORM_WIN32_NT
+
 #define SND_pc_M_hCreateLock(bOwned)			CreateMutexA(NULL,(bOwned),NULL)
 #define SND_pc_M_ulWaitLock(hLock,ulMs)			WaitForSingleObject((hLock),(ulMs))
 #define SND_pc_M_bReleaseLock(hLock)			ReleaseMutex(hLock)

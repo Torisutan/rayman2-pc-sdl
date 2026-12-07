@@ -345,7 +345,6 @@ extern GMT_tdxHandleToGameMaterial g_hTextGameMaterial; /* 0x005115D4 */
 #include "GAM/PlayAnim.h"
 
 void __cdecl GEO_vSetGameMaterialOfIndexedTriangles(void *hObject, short hElement, void *hMaterial);
-float __cdecl GEO_xGetZFarTransparencyLevel(void);
 #include "SPO/HieExt.h"
 
 void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,

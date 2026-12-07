@@ -1,4 +1,5 @@
 #include "GLI/misc_trivial.h"
+#include "GLI/watrplan.h"
 #include "GLI/Camera.h"
 #include "GLI/Texture.h"
 #include "GLI/GLI_globals.h"
@@ -71,7 +72,7 @@ unsigned long __cdecl GAM_PC_fn_ulGetEngineTrameNumber(void)
 }
 
 /* 0x00421820 */
-void __cdecl FUN_00421820(void)
+void __cdecl GLI_vEndofGeometricLoad(void)
 {
     if (SNA_g_ucLoadListMode == 0) {
         GLI_PC_fn_vLoadTexGlobalsTail();
@@ -86,9 +87,9 @@ void __cdecl FUN_00421820(void)
 }
 
 /* 0x00421860 */
-void __cdecl FUN_00421860(unsigned char ucChannel)
+void __cdecl GLI_vSignalCurrentMemoryChannel(unsigned char CurrentChannel)
 {
-    FUN_00424fe0(ucChannel);
+    GLI_PC_fn_vSetCurrentTextureMemoryChannel(CurrentChannel);
 }
 
 /* 0x00421e80 */
@@ -202,8 +203,8 @@ void __cdecl GLI_PC_fn_vLoadTexGlobalsTail(void)
 {
     FILE *pFile;
     int iDialog;
-    size_t ulTotal;
-    size_t ulCount;
+    unsigned int ulTotal;
+    unsigned int ulCount;
     size_t ulIdx;
     unsigned long *pulSlot;
     char szBase[256];
@@ -230,7 +231,7 @@ void __cdecl GLI_PC_fn_vLoadTexGlobalsTail(void)
     fread(&GLI_gs_aDEFTableOfTextureAlreadyRead[ulTotal - ulCount], ulCount, 4, pFile);
     fread(&GLI_gs_lNumberOfTextureToCreate, 1, 4, pFile);
     fread(GLI_gs_aDEFTableOfTextureMemoryChannels, ulTotal, 4, pFile);
-    fread(&GLI_g_ul503d54, 1, 4, pFile);
+    fread(&GLI_PC_g_ulCurrentTextureMemoryChannel, 1, 4, pFile);
     fclose(pFile);
     SNA_PC_vReloadGptTable();
     ulIdx = ulTotal - ulCount;
@@ -252,8 +253,8 @@ void __cdecl GLI_PC_fn_vLoadTexGlobalsFull(void)
 {
     FILE *pFile;
     int iDialog;
-    unsigned long ulTotal;
-    size_t ulCount;
+    unsigned int ulTotal;
+    unsigned int ulCount;
     unsigned long ulIdx;
     unsigned long *pulSlot;
     char szBase[256];
@@ -281,7 +282,7 @@ void __cdecl GLI_PC_fn_vLoadTexGlobalsFull(void)
     fread(GLI_gs_aDEFTableOfTextureAlreadyRead, ulCount, 4, pFile);
     fread(&GLI_gs_lNumberOfTextureToCreate, 1, 4, pFile);
     fread(GLI_gs_aDEFTableOfTextureMemoryChannels, ulCount, 4, pFile);
-    fread(&GLI_g_ul503d54, 1, 4, pFile);
+    fread(&GLI_PC_g_ulCurrentTextureMemoryChannel, 1, 4, pFile);
     fclose(pFile);
     SNA_PC_vReloadGptTable();
     ulIdx = 0;
@@ -299,31 +300,29 @@ void __cdecl GLI_PC_fn_vLoadTexGlobalsFull(void)
 }
 
 /* 0x00423990 */
-void __cdecl FUN_00423990(unsigned long arg1_unused, MTH3D_tdstVector *p_stNormal, MTH_tdxReal xDistance)
+void __cdecl GLI_vSetWaterplane(struct GLD_tdstViewportAttributes_ *p_stVpt, MTH3D_tdstVector *p_stNormale,
+                                MTH_tdxReal xDistance)
 {
-    (void)arg1_unused;
-    GLI_PC_g_a3_xMirrorPlaneNormal[0] = p_stNormal->xX;
-    GLI_PC_g_a3_xMirrorPlaneNormal[1] = p_stNormal->xY;
-    GLI_PC_g_a3_xMirrorPlaneNormal[2] = p_stNormal->xZ;
+    (void)p_stVpt;
+    GLI_PC_g_a3_xMirrorPlaneNormal[0] = p_stNormale->xX;
+    GLI_PC_g_a3_xMirrorPlaneNormal[1] = p_stNormale->xY;
+    GLI_PC_g_a3_xMirrorPlaneNormal[2] = p_stNormale->xZ;
     GLI_PC_g_xMirrorPlaneDistance     = xDistance;
 }
 
-/* 0x004239c0 */
-void __cdecl FUN_004239c0(void)
+void __cdecl GLI_vSetWaterplaneOn(void)
 {
-    GLI_M_WaterDepthColorFlags |= 0x01u;
+    GLI_M_WaterDepthColorFlags |= GLI_C_l2DPlaneIsEnable;
 }
 
-/* 0x004239d0 */
-void __cdecl FUN_004239d0(void)
+void __cdecl GLI_vSetWaterplaneOff(void)
 {
-    GLI_M_WaterDepthColorFlags &= ~0x01u;
+    GLI_M_WaterDepthColorFlags &= ~GLI_C_l2DPlaneIsEnable;
 }
 
-/* 0x004239e0 */
-void __cdecl FUN_004239e0(void)
+void __cdecl GLI_vWaterplaneDisable2DSinus(void)
 {
-    GLI_M_WaterDepthColorFlags |= 0x20u;
+    GLI_M_WaterDepthColorFlags |= GLI_C_lWaterPlaneNoSinusMoves;
 }
 
 void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *szValue)
@@ -352,9 +351,9 @@ long __cdecl GLI_PC_fn_lGetTexturesMemMode(void)
 }
 
 /* 0x00424fe0 */
-void __cdecl FUN_00424fe0(unsigned char ucChannel)
+void __cdecl GLI_PC_fn_vSetCurrentTextureMemoryChannel(unsigned char ucChannel)
 {
-    GLI_g_ul503d54 = ucChannel;
+    GLI_PC_g_ulCurrentTextureMemoryChannel = ucChannel;
 }
 
 /* 0x004251b0 */

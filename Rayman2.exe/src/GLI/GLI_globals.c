@@ -150,8 +150,7 @@ void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFor3dEngi
 
 struct GLI_tdstMaterial_ *gs_hDefaultMaterial;
 
-/* 0x00503d54 */
-unsigned long GLI_g_ul503d54;
+unsigned long GLI_PC_g_ulCurrentTextureMemoryChannel;   /* 0x00503D54 */
 
 /* 0x004A7238 */
 unsigned long GLI_PC_g_ulNbDisplayModes;

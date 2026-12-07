@@ -124,8 +124,6 @@ void __cdecl GLI_PC_fn_vOpenFileWithCdFallback(char *path)
 }
 void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void)
 {
-    extern void *GLI_PC_g_hCdFallbackFile;
-
     FIL_fn_vCloseConcatFile((void **)&GLI_PC_g_hCdFallbackFile);
     FIL_fn_vFreeGlobalHandleToFileInConcatFile();
 }

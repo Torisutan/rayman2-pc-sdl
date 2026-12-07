@@ -272,9 +272,6 @@ SndBool __stdcall SND_fn_bTestSnd_Win32(void);
 #include "SND/sndrndom.h"
 #include "SND/sndtheme.h"
 
-/* 0x00457BA0 */
-SndBool __cdecl SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
-
 /* 0x00457A10 */
 static long fn_rRetMicroSoundSndReal1Default(long indice);
 
@@ -1174,12 +1171,10 @@ void init_micro_fct(void)
         g_st_pfnRetMicroSound.Filtre=fn_lRetMicroSoundFILTREDefault;
 }
 
-long __cdecl SND_fn_lAddObjectTypeSound2(void *ptrfct, void *lLine);
-
 void init_object_type(void)
 {
     nb_object_type = 0;
-    SND_fn_lAddObjectTypeSound2((void *)SND_M_g_astTypeObjectSoundInfosDefault, (void *)0);
+    SND_fn_lAddObjectTypeSound(&g_astTypeObjectSoundInfosDefault);
 }
 
 void SND_pc_fn_vFreeObjectTypeTable(void)
@@ -1567,7 +1562,7 @@ void __stdcall SND_fn_vAddVolumeLine(void *pLine);
 #endif
 
 /* 0x00453370 */
-void *__cdecl SND_fn_lAddVolumeLineSound(void)
+long SND_fn_lAddVolumeLineSound(void)
 {
         ptdstVolumeLine pLine;
 
@@ -1591,7 +1586,7 @@ void *__cdecl SND_fn_lAddVolumeLineSound(void)
         SND_fn_vAddVolumeLine(pLine);
 #endif
 
-        return pLine;
+        return (long)pLine;
 }
 
 void __cdecl fn_vUpdateTypeObjectSoundInfos(tdstAllRetObjectSound *ptrfct,
@@ -1618,9 +1613,10 @@ void __cdecl SND_pc_fn_vCopyTypeSubTableDefault(long lTypeId)
            &SND_pc_g_stRetObjectSoundKeyDefault, sizeof(SND_pc_tdstAllRetObjectSoundKey));
 }
 
-long __cdecl SND_fn_lAddObjectTypeSound2(void *ptrfct, void *lLine)
+long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,long lLine)
 {
         long id_type;
+        ptdstVolumeLine pLine;
 
     SND_RT_fn_vEnterCriticalSectionThreadSnd();
     SND_RT_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0xA5D);
@@ -1642,8 +1638,11 @@ long __cdecl SND_fn_lAddObjectTypeSound2(void *ptrfct, void *lLine)
         SNDLST2_M_DynamicInitAnchor(&g_d_pstTypeObjectSoundInfos[id_type].pListVolumeChanged);
         g_d_pstTypeObjectSoundInfos[id_type].lVolume=C_SOUNDVOL_MAXI;
 
-		if (lLine!=NULL)
-                g_d_pstTypeObjectSoundInfos[id_type].pstVolumeLine=(tdstVolumeLine *)lLine;
+		if (lLine!=SND_C_LINE_FANTOME)
+        {
+                pLine=(ptdstVolumeLine)lLine;
+                g_d_pstTypeObjectSoundInfos[id_type].pstVolumeLine=pLine;
+        }
         else
                 g_d_pstTypeObjectSoundInfos[id_type].pstVolumeLine=NULL;
 
@@ -1685,11 +1684,11 @@ void __cdecl SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOff
 		g_d_pstTypeObjectSoundInfos[type].pfnRollOff=fct;
 }
 
-long __cdecl SND_fn_lGetVolumeLineSound(void *lLine)
+long SND_fn_lGetVolumeLineSound(long lLine)
 {
 	ptdstVolumeLine pLine;
 
-	if (lLine!=NULL)
+	if (lLine!=SND_C_LINE_FANTOME)
 	{
 		pLine=(ptdstVolumeLine)lLine;
 		return pLine->lVol;
@@ -1698,11 +1697,11 @@ long __cdecl SND_fn_lGetVolumeLineSound(void *lLine)
 		return C_SOUNDVOL_MAXI;
 }
 
-void __cdecl SND_fn_vSetVolumeLineSound(void *lLine, long lNewVolume)
+void SND_fn_vSetVolumeLineSound(long lLine,long lNewVolume)
 {
 	ptdstVolumeLine pLine;
 
-	if (lLine != NULL)
+	if (lLine != SND_C_LINE_FANTOME)
 	{
 		pLine = (ptdstVolumeLine)lLine;
 

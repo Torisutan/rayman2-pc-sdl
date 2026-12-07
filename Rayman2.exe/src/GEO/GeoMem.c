@@ -7,7 +7,7 @@
 #define E_ucGEOMaxBlocksNb          5
 #define E_uwGEOUnAvailableChannel   2
 
-#include "GLI/texture_lifecycle.h"
+#include "GLI/Init_Gli.h"
 #include "GLI/misc_trivial.h"
 
 unsigned char g_ucGEOModuleId = 0xFF;
@@ -18,7 +18,7 @@ void __cdecl GEO_xInitGEOError(void)
     if (g_ucGEOModuleId == 0xff)
         g_ucGEOModuleId = Erm_fn_ucInitErrMsg();
     Mmg_fn_v_InitMmg(g_ucGEOModuleId, 5, 0x186a0);
-    FUN_00424fe0(0xff);
+    GLI_PC_fn_vSetCurrentTextureMemoryChannel(0xff);
     GEO_g_bDynamicAllocation = GEO_C_CanNotUseDynamic;
 }
 
@@ -39,7 +39,7 @@ void GEO_xSelectMemoryChannel(unsigned char ucChannel)
                                 0xFF, "Malloc allocation");
     }
     g_ucGEOMMemMallocMode = ucChannel;
-    FUN_00421860(ucChannel);
+    GLI_vSignalCurrentMemoryChannel(ucChannel);
 }
 
 /* 0x0041BCB0 */
@@ -53,6 +53,6 @@ void GEO_xDeleteMemoryChannel(unsigned char ucChannel)
                                 0xFF, "Malloc allocation");
     }
 
-    GLI_PC_fn_vUnloadTexturesOfKeyWrapper(ucChannel);
+    GLI_vKillMemoryChannel(ucChannel);
     Mmg_fn_vDeleteBlock(ucChannel, g_ucGEOModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGEOModuleId]);
 }

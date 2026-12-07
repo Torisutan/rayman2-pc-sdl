@@ -12,11 +12,6 @@
 #include "INT/Inters.h"
 #include "GAM/GAM_types.h"
 
-/* 0x0045C1D0 */
-void __cdecl HIE_fn_vSetMagnetModification(struct HIE_tdstSuperObject_ *_hSprObj, unsigned char _xModified);
-/* 0x0045CD30 */
-void * __cdecl HIE_fn_p_stGetGeometricObjectFromSuperObject(struct HIE_tdstSuperObject_ *h_SuperObject);
-
 /* 0x00500FC0 */
 extern struct HIE_tdstSuperObject_ *SECT_hFatherSector;
 
@@ -42,7 +37,6 @@ ACP_tdxBool fn_bMSMagnetIsPositionModified(MS_tdxHandleToMSMagnet h_MSMagnet);  
 #include "GAM/Actions/SectInfo.h"
 #include "SCT/SectExt.h"
 
-unsigned char __cdecl HIE_fn_bGetMagnetModification(struct HIE_tdstSuperObject_ *_hSprObj);
 void __cdecl GEO_PC_fn_vExtendBoxWithPointsAndSprites(GEO_tdstGeometricObject *p_stObj, struct POS_tdstCompletePosition_ *p_stMatrix,
                                                      float *p_xMax, float *p_xMin);
 

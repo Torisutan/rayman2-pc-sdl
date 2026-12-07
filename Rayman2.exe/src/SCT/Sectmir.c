@@ -9,6 +9,7 @@ extern void  __cdecl SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(void *p_st
 extern void  __cdecl SECT_fn_vSendFogToViewport(unsigned long ulVptUnused, char *p_stSprObj);
 extern void  __cdecl GLI_vSetTextureDontAcceptFog(void);
 #include "GLI/misc_trivial.h"
+#include "GLI/watrplan.h"
 #include "GLI/GLD.h"
 #include "GLI/Camera.h"
 #include "GLI/AdjustCamera.h"
@@ -148,11 +149,11 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
                     pvElemSO = ((HIE_tdstSuperObject *)*ppvSectorElem)->hLinkedObject.p_Void;
 
                     if (((GEO_tdstGeometricObject *)*ppvGeom)->xNbElements == 1) {
-                        FUN_00423990((unsigned long)p_stVpt, &stNormal,
+                        GLI_vSetWaterplane(p_stVpt, &stNormal,
                                      stWorldPoint.xX * stNormal.xX + stWorldPoint.xY * stNormal.xY + stWorldPoint.xZ * stNormal.xZ);
                     }
                     else {
-                        FUN_004239d0();
+                        GLI_vSetWaterplaneOff();
                     }
 
                     SCT_fn_vSendSectorWhereIAmToViewport(&stReflected, p_stVpt,
@@ -177,14 +178,14 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
                     pstVptAttr->dwClipBottomInPix = ulSavedVpt0F;
 
                     if (((GEO_tdstGeometricObject *)*ppvGeom)->xNbElements != 1) {
-                        FUN_004239c0();
+                        GLI_vSetWaterplaneOn();
                     }
                     GLI_xSendListToViewport(pstVptAttr);
                     GLI_xClearViewingList();
                     GLI_xSetViewportCamera(hDevice, hViewport, p_stCam);
 
                     DAT_005115c9 = 1;
-                    FUN_004239e0();
+                    GLI_vWaterplaneDisable2DSinus();
                     HIE_fn_bInitCameraMatrixStack(p_stVpt);
                     HIE_fn_vPushMatrix(*ppvMirrorSO);
                     HIE_fn_vPushOnCameraMatrixStack(*ppvMirrorSO);

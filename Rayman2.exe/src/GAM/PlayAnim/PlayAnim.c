@@ -28,16 +28,12 @@ void __cdecl fn_vPlayEventsSinceLastOneNoLoop(HIE_tdstSuperObject *);
 #include "GAM/ia_dnm.h"
 
 #include "GAM/PlayAnim/Interpol/a3x_cach.h"
-/* 0x004194D0 */
-void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *, unsigned long);
 
 /* 0x0040DFB0 */
 tdstMorphData *__cdecl GAM_fn_p_stGetMorphData(tdstAnim3d *_p_stAnim, unsigned long _ulChannelNumber, unsigned short _uwFrameNumber);
 
 void *__cdecl fn_hGetMorphedObjectInChannel(void *, unsigned short);
 
-/* 0x00419580 */
-void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *, ACP_tdxBool);
 /* 0x00419BD0 */
 void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *, tdstKeyFrame *, tdstA3dChannel *, void *, unsigned short, float);
 
@@ -1179,8 +1175,6 @@ void __cdecl PLA_fn_vInitAllChildInHeapNewAnim(HIE_tdstSuperObject *p_stSuperObj
         }
     }
 }
-
-void __cdecl fn_vFreeCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray);
 
 /* 0x0040F840 */
 void __cdecl PLA_fn_vDesInitAllChildOfCharacter(HIE_tdstSuperObject *p_stSuperObject,

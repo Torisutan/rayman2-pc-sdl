@@ -1,4 +1,9 @@
 #include "GAM/GAM_types.h"
+#include "SCT/Sector.h"
+
+#define D_SectInfo_StructureDefine
+#include "GAM/Actions/SectInfo.h"
+#undef D_SectInfo_StructureDefine
 #include "HIE/HIE_types.h"
 #include "HIE/HieSpObj.h"
 #include "GAM/GAM_globals.h"
@@ -10,9 +15,7 @@
 #include "TMR/TMR.h"
 #include "GLI/Camera.h"
 
-/* 0x004228D0 */
 struct GLI_tdstCamera_;
-extern void GLI_xAdjustCameraToViewport(short hDevice, short hViewport, struct GLI_tdstCamera_ *p_stCam);
 
 #include <stdlib.h>
 #include <string.h>
@@ -383,13 +386,6 @@ void GAM_PC_fn_vDeleteEngineFixViewport(void)
 {
     fn_vDestroyFixViewPort((short)GAM_g_stEngineStructure.hGLDDevice);
 }
-long          __cdecl GLD_bCreateViewport(short          hDev,
-                                          struct GLD_tdstViewportAttributes_ *pstViewAttrib,
-                                          short         *p_hVP);
-long          __cdecl GLD_bGiveSpecificAttributesToViewport(
-                                          short          hDev_unused,
-                                          short          hVpPacked,
-                                          void          *p_vAttribs);
 void __cdecl fn_vCreateFixCamera(void);
 #include "GLD/GLD_Pub.h"
 #include "GLI/misc_trivial.h"
@@ -425,7 +421,6 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 	GLI_xAdjustCameraToViewport(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,GAM_g_stEngineStructure.p_stFixCamera);
 	GLI_xSetViewportCamera(_hDevice,GAM_g_stEngineStructure.hGLDFixViewport,GAM_g_stEngineStructure.p_stFixCamera);
 }
-long __cdecl GLD_bDeleteViewport(short hDev_unused, short hVpPacked);
 
 void fn_vDestroyFixViewPort(short _hDevice)
 {
@@ -531,7 +526,7 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                 {
                     p_stSO = GAM_PC_g_hMainCharacterSO;
                     p_stEngine = (struct tdstEngineObject_ *)p_stSO->hLinkedObject.p_Void;
-                    h_OldSector = *(HIE_tdstSuperObject **)p_stEngine->h_SectInfo;
+                    h_OldSector = p_stEngine->h_SectInfo->hCurrentSector;
                     *HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO) = *p_stPosition;
 
                     p_stWorld = gp_stDynamicWorld;
@@ -567,7 +562,7 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                     CAM_fn_vForceCameraTgt(p_stCamera, &HIE_fn_hGetSuperObjectGlobalMatrix(p_stSO)->stTranslationVector, (MTH3D_tdstVector *)&aVector[3]);
                     CAM_fn_vForceBestPosition(p_stCamera);
 
-                    h_NewSector = *(HIE_tdstSuperObject **)p_stEngine->h_SectInfo;
+                    h_NewSector = p_stEngine->h_SectInfo->hCurrentSector;
                     if (h_NewSector != h_OldSector)
                     {
                         fn_vInitObjectsWhenPlayerChangeSector(p_stSO, h_NewSector, h_OldSector);
@@ -753,7 +748,6 @@ extern void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName);
 extern void GLI_fnv_SetDriverName( char *);
 extern void GLI_fnv_SetDeviceName( char *);
 extern void GLI_fnv_SetModeByString( char *);
-extern void __cdecl GLI_PC_fn_vParseTexturesMemIni(char *value);
 void __cdecl FUN_00414e70(float xRate);
 extern long GAM_PC_g_lSoundOnHD;
 extern long GAM_PC_g_lComplete;

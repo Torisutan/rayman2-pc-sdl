@@ -1249,7 +1249,7 @@
 "addr": "0x00407E60",
 "name": "fn_bLoadGameOptions",
 "src": "src/GAM/GamOpt.c",
-"len": 901,
+"len": 843,
 "verdict": "MISMATCH"
 },
 {
@@ -1649,7 +1649,7 @@
 "name": "fn_vTreatDynamicHierarchy",
 "src": "src/GAM/GameEng.c",
 "len": 585,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0040AA10",
@@ -2020,7 +2020,7 @@
 "name": "fn_bIsThisZdeInClashWithCharacterZdeOfTypes",
 "src": "src/GAM/ZdxStuff.c",
 "len": 743,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040D290",
@@ -6189,21 +6189,21 @@
 },
 {
 "addr": "0x00421820",
-"name": "FUN_00421820",
+"name": "GLI_vEndofGeometricLoad",
 "src": "src/GLI/misc_trivial.c",
 "len": 55,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00421860",
-"name": "FUN_00421860",
+"name": "GLI_vSignalCurrentMemoryChannel",
 "src": "src/GLI/misc_trivial.c",
 "len": 14,
 "verdict": "EXACT"
 },
 {
 "addr": "0x00421870",
-"name": "GLI_PC_fn_vUnloadTexturesOfKeyWrapper",
+"name": "GLI_vKillMemoryChannel",
 "src": "src/GLI/texture_lifecycle.c",
 "len": 14,
 "verdict": "EXACT"
@@ -6560,28 +6560,28 @@
 },
 {
 "addr": "0x00423990",
-"name": "FUN_00423990",
+"name": "GLI_vSetWaterplane",
 "src": "src/GLI/misc_trivial.c",
 "len": 40,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004239C0",
-"name": "FUN_004239c0",
+"name": "GLI_vSetWaterplaneOn",
 "src": "src/GLI/misc_trivial.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004239D0",
-"name": "FUN_004239d0",
+"name": "GLI_vSetWaterplaneOff",
 "src": "src/GLI/misc_trivial.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x004239E0",
-"name": "FUN_004239e0",
+"name": "GLI_vWaterplaneDisable2DSinus",
 "src": "src/GLI/misc_trivial.c",
 "len": 8,
 "verdict": "EXACT"
@@ -6931,7 +6931,7 @@
 },
 {
 "addr": "0x00424FE0",
-"name": "FUN_00424fe0",
+"name": "GLI_PC_fn_vSetCurrentTextureMemoryChannel",
 "src": "src/GLI/misc_trivial.c",
 "len": 15,
 "verdict": "EXACT"
@@ -9090,7 +9090,7 @@
 "name": "MEC_fn_bDetectStep",
 "src": "src/MEC/MECTools.c",
 "len": 519,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00436A30",
@@ -9587,7 +9587,7 @@
 "name": "MTH_p_stRotationMulVector",
 "src": "src/MEC/DNMCame.c",
 "len": 331,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00440AE0",
@@ -15040,7 +15040,7 @@
 "name": "SND_fn_bSetParamSwitch",
 "src": "src/SND/sndswtch.c",
 "len": 312,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0045A830",
@@ -15278,7 +15278,7 @@
 "name": "SND_fn_vProduitVectorSnd",
 "src": "src/SND/sndvect.c",
 "len": 117,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0045B430",
@@ -16019,7 +16019,7 @@
 "addr": "0x004600C0",
 "name": "AGO_vCreatePart",
 "src": "src/AGO/AGO.c",
-"len": 959,
+"len": 945,
 "verdict": "MISMATCH"
 },
 {
@@ -16818,7 +16818,7 @@
 "name": "fn_p_stCustomBitsProc",
 "src": "src/AI/Procedur.c",
 "len": 192,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x00469960",
@@ -18505,7 +18505,7 @@
 "name": "fn_lAddColor",
 "src": "src/AI/Function.c",
 "len": 200,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0047D6A0",
@@ -20059,7 +20059,7 @@
 "name": "CAM_fn_vComputeSpeed",
 "src": "src/AI/CAM_Base.c",
 "len": 1580,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x00485180",

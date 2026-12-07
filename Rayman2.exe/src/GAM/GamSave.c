@@ -58,8 +58,6 @@ extern unsigned char GAM_PC_g_ucMode6SaveFlag_storage;
 
 unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName);
 
-extern void __cdecl SND_fn_vSetVolumeLineSound(void *pLine, long lNewVolume);
-
 static const char GAM_ENG_szGeneralSaveFmt[] = "%s\\%s\\General.sav";
 #include "GAM/GamSave.h"
 

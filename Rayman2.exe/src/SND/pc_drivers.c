@@ -530,7 +530,7 @@ void __cdecl SND_pc_fn_vFreeDriverDlls(void)
 
 void __stdcall SND_fn_vAddMicro(long indice);
 #endif
-void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist)
+void __cdecl SND_pc_fn_vLoadSxdDistances(RollOffParam *p_stRollOff)
 {
     char szValue[0x100];
     float fBack;
@@ -539,22 +539,22 @@ void __cdecl SND_pc_fn_vLoadSxdDistances(long *plDist)
     FIL_PC_M_ulGetProfileString("Options", "SXD_DIST_SATUR", "None", szValue, 0xff, SND_pc_szCpaIniPath);
     if (strcmp(szValue, "None") == 0)
     {
-        plDist[0] = 0x7ffffffeL;
+        p_stRollOff->rDistSatur = 0x7ffffffeL;
     }
     else
     {
         sscanf(szValue, "%f", &fSatur);
-        plDist[0] = (long)(fSatur * 65536.0f);
+        p_stRollOff->rDistSatur = M_DoubleToRealSnd(fSatur);
     }
     FIL_PC_M_ulGetProfileString("Options", "SXD_DIST_BACK", "None", szValue, 0xff, SND_pc_szCpaIniPath);
     if (strcmp(szValue, "None") == 0)
     {
-        plDist[1] = 0x7ffffffeL;
+        p_stRollOff->rDistBackGround = 0x7ffffffeL;
     }
     else
     {
         sscanf(szValue, "%f", &fBack);
-        plDist[1] = (long)(fBack * 65536.0f);
+        p_stRollOff->rDistBackGround = M_DoubleToRealSnd(fBack);
     }
 }
 
@@ -566,7 +566,7 @@ void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
     char szPath[0x100];
     HMODULE hModules[10];
 #endif
-    long lDistances[2];
+    RollOffParam stRollOff;
 #if defined(_DLL_COMPILATION_MODE)
     int iCount;
     int iIndex;
@@ -685,8 +685,8 @@ void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
     }
 #endif
 
-    SND_pc_fn_vLoadSxdDistances(lDistances);
-    SND_fn_vSetDefaultRollOff((RollOffParam *)lDistances);
+    SND_pc_fn_vLoadSxdDistances(&stRollOff);
+    SND_fn_vSetDefaultRollOff(&stRollOff);
 
     FIL_PC_M_ulGetProfileString("Options", "SUPERVISATER_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
     if (strcmp(szValue, "ON") == 0)

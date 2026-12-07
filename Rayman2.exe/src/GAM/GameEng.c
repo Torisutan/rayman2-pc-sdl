@@ -786,8 +786,6 @@ void fn_vDisplayAll(void)
     PRF_fn_vStopChrono(PRF_C_ulFctEndScene, PRF_C_pvMisc);
 }
 
-extern void __cdecl GEO_fn_vComputeCameraParametersForCulling(void *, float);
-
 #define GAM_M_GetEngineObjectOfActor(p_stSuperObject) \
     ((((p_stSuperObject)->ulTypeOfLinkedObject) != HIE_C_ulActor) ? NULL : \
      ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_stSuperObject))))

@@ -257,7 +257,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlBytes(void *_p_vBuffer, size_t _ulBytes)
 /* 0x0044f950 */
 unsigned long __cdecl GAM_PC_fn_ulReadExternalCtrlCmd(void)
 {
-    unsigned long ulWord;
+    unsigned int ulWord;
     if (GAM_PC_g_stExternalCtrlFile.hFile == SNA_PC_C_hInvalidFile)
         return 0xffffffff;
     if (GAM_PC_g_stExternalCtrlFile.ulValid == 0)
@@ -320,17 +320,16 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlRandomTable(void)
         }
         else if (ulTag == 0x22)
         {
-#if defined(LINUX)
-            /* the stored table holds dwords: one per entry (long has 8 bytes on x86_64) */
-            unsigned long ulI;
-            for (ulI = 0; ulI < RND_g_stRandomStructure.ulSizeOfTable; ulI++)
+#ifdef ACP_PC_RETAIL_LAYOUT
+            GAM_PC_fn_vReadExternalCtrlBytes(RND_g_stRandomStructure.p_ulTable, RND_g_stRandomStructure.ulSizeOfTable * sizeof(unsigned long));
+#else
+            unsigned long ulIndex;
+            for (ulIndex = 0; ulIndex < RND_g_stRandomStructure.ulSizeOfTable; ulIndex++)
             {
                 GAM_PC_fn_vReadExternalCtrlDwordInto(&ulSize);
-                RND_g_stRandomStructure.p_ulTable[ulI] = ulSize;
+                RND_g_stRandomStructure.p_ulTable[ulIndex] = ulSize;
             }
-#else
-            GAM_PC_fn_vReadExternalCtrlBytes(RND_g_stRandomStructure.p_ulTable, RND_g_stRandomStructure.ulSizeOfTable * sizeof(unsigned long));
-#endif /* LINUX */
+#endif
             RND_fn_vRemapRandomTable();
         }
         GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);

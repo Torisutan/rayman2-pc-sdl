@@ -56,7 +56,6 @@ unsigned int GAM_PC_fn_ulStdGameAlwaysActiveViaTwoHops(void *p_stObjectChain);
 void __cdecl SCT_fn_vTestChangeSectorWithHistory(void *_p_stBeforeAbsolutePosition,
                                                  void *_p_stAfterAbsolutePosition,
                                                  void **_p_hSectorSOWhereIWas);
-void HIE_fn_vIsolate(HIE_tdstSuperObject *_hSprObj);
 #include "SCT/SectExt.h"
 
 #include "GAM/PlayAnim.h"

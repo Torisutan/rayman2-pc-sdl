@@ -13,8 +13,6 @@
 #include "GAM/ZeMem.h"
 #include "GAM/InitEnum.h"
 
-extern unsigned char g_ucGameModuleId;
-
 #define DNM_C_xCloneComplexBytes   0x338
 #define DNM_C_xCloneAdvancedBytes  0x1DC
 #define DNM_C_xCloneBaseBytes      0x154
@@ -25,8 +23,6 @@ extern unsigned char g_ucGameModuleId;
 #include "DNM/DNM_types.h"
 #include "GMT/GMT_types.h"
 #include "TMP/TmpMem.h"
-
-extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);  /* 0x004077E0 */
 
 void __cdecl DNM_fn_vDynamicsCopyClone ( DNM_tdstDynamics *_p_stDst, DNM_tdstDynamics *_p_stSrc );
 

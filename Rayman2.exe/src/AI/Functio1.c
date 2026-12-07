@@ -131,9 +131,8 @@ static __inline unsigned char AI_F1_uc3dDataGetLightComputationFrequency(MS_tdxH
 #include "GAM/STRUCTUR/Engmode.h"
 
 #include "SND/SND.h"
-/* 0x4FF7CC */
-extern void *GAM_g_lSoundVolumeLineMusic;
-extern void *GAM_g_lSoundVolumeLineSound;
+
+#include "GAM/GAM_globals.h"
 #define AI_OPT_p_lSoundVolumeLineMusic  (GAM_g_lSoundVolumeLineMusic)
 #define AI_OPT_p_lSoundVolumeLineSound  (GAM_g_lSoundVolumeLineSound)
 /* 0x00404E20 */

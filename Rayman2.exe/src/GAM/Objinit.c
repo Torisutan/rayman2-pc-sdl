@@ -16,7 +16,6 @@
 #include "GAM/Macros.h"
 #include "GAM/Actions/StdGame.h"
 
-extern void __cdecl HIE_fn_vInitMatrixStack(void);
 #include "GAM/Always.h"
 #include "GAM/ZeMem.h"
 #include "GAM/Actions/SectInfo.h"

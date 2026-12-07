@@ -11,8 +11,11 @@
 #define GLI_C_lWaterPlaneNoSinusMoves 32
 #define GLI_C_lWaterPlaneNoFog 64
 
-/* 0x00423AB0 */
-extern void GLI_vInitWaterplaneModule();
+extern void GLI_vInitWaterplaneModule();   /* 0x00423AB0 */
+extern void GLI_vSetWaterplaneOn();        /* 0x004239C0 */
+extern void GLI_vSetWaterplaneOff();       /* 0x004239D0 */
+extern void GLI_vSetWaterplane(struct GLD_tdstViewportAttributes_ *p_stVpt,MTH3D_tdstVector *p_stNormale,MTH_tdxReal xDistance);   /* 0x00423990 */
+extern void GLI_vWaterplaneDisable2DSinus();   /* 0x004239E0 */
 
 #define C_SinusEffect_cAffectSecondViewPort	1
 #define C_SinusEffect_cUseZFactor			2
