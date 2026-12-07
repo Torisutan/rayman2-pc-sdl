@@ -1,5 +1,7 @@
 # rayman2-pc-sdl
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A portable engine for **Rayman 2: The Great Escape**, built from the decompiled PC source of
 [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp) (the retail `Rayman2.exe`,
 GOG release, rebuilt byte for byte). This fork builds it with current compilers, removes the copy
