@@ -36,8 +36,15 @@ unsigned char fn_ucSetDsgVarInteger(void *pMyVarAddr,unsigned char ucIndex,AI_td
 
 unsigned char fn_ucSetDsgVarWayPoint(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam);
 #define fn_ucSetDsgVarAction            fn_ucSetDsgVarWayPoint
+#if defined(WIN64)
+/* the text and the caps are 4 bytes on Windows x64 (long), the way point 8: their own setters,
+   as in the original engine (docs/DEVIATIONS.md) */
+unsigned char fn_ucSetDsgVarText(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam);
+unsigned char fn_ucSetDsgVarCaps(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam);
+#else /* WIN64 */
 #define fn_ucSetDsgVarText              fn_ucSetDsgVarWayPoint
 #define fn_ucSetDsgVarCaps              fn_ucSetDsgVarWayPoint
+#endif /* WIN64 */
 #define fn_ucSetDsgVarGraph             fn_ucSetDsgVarWayPoint
 
 unsigned char fn_ucSetDsgVarComport(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam);
@@ -374,6 +381,24 @@ unsigned char fn_ucSetDsgVarWayPoint(void *pMyVarAddr,unsigned char ucIndex,AI_t
 
     return(C_VALID_SET);
 }
+
+#if defined(WIN64)
+unsigned char fn_ucSetDsgVarText(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam)
+{
+	C_TypeOfText hText = (C_TypeOfText) M_GetSetParam_Dsg_Text(p_stGetSetParam);
+	ucIndex=ucIndex;
+	*((C_TypeOfText *)pMyVarAddr) = (C_TypeOfText) hText;
+	return(C_VALID_SET);
+}
+
+unsigned char fn_ucSetDsgVarCaps(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam)
+{
+	C_TypeOfCaps ulCaps = (C_TypeOfCaps) M_GetSetParam_Dsg_Caps(p_stGetSetParam);
+	ucIndex=ucIndex;
+	*((C_TypeOfCaps *)pMyVarAddr) = (C_TypeOfCaps) ulCaps;
+	return(C_VALID_SET);
+}
+#endif /* WIN64 */
 
 /* 0x004816E0 */
 unsigned char fn_ucSetDsgVarList(void *pMyVarAddr,unsigned char ucIndex,AI_tdstGetSetParam *p_stGetSetParam)
