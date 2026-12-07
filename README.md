@@ -41,6 +41,9 @@ Download from [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
   ```
 
   The game folder is only read. `RAYMAN2_GAME_DIR` overrides it.
+- **RecompLauncher:** install it there and pick your installed game folder (the one with `Data/`)
+  when it asks; it is only read and has to stay where it is. `ubi.ini`, options and saves stay
+  in the launcher's data folder for the game (`recomplauncher.json`).
 
 SDL builds (Linux, Windows SDL) keep `ubi.ini`, options and saves per user: Windows
 `Documents\UbiSoft\Rayman 2`, Linux `$XDG_CONFIG_HOME` / `$XDG_DATA_HOME` under

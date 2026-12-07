@@ -3,6 +3,20 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
+## Unreleased
+
+### Releases
+- **RecompLauncher support:** `recomplauncher.json` in the repository and at the top of every
+  release (Windows zip, Linux AppImage and tarball). The launcher asks for the installed game
+  folder, starts the engine with it and keeps `ubi.ini`, options and saves in the game's own data
+  folder. Players who install by hand are not affected.
+- New Linux tarball (`linux-i686.tar.xz`): the AppImage's folder, started with its `AppRun`.
+
+### Engine (SDL builds)
+- `RAYMAN2_GAME_DIR` (the game folder) and `RAYMAN2_USER_DIR` (one folder for `ubi.ini`, options
+  and saves, ahead of `portable.txt`) are read by the engine on Windows too
+  ([docs/DEVIATIONS.md](docs/DEVIATIONS.md) 74).
+
 ## v0.4.0 (2026-12-01)
 
 Gamepad layout, OpenGL 3.3 as the standard renderer on Windows too, high resolutions.

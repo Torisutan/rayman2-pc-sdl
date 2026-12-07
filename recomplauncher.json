@@ -1,0 +1,33 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Rayman 2: The Great Escape (rayman2-pc-sdl)",
+  "repo": "Torisutan/rayman2-pc-sdl",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your installed Rayman 2: The Great Escape folder (GOG release), the one that holds Data",
+      "help": "The folder the game was installed to. It is only read, and it has to stay where it is.",
+      "formats": [{ "type": "folder" }],
+      "check": { "file": "Data/Game.dsb" }
+    }
+  ],
+  "start": {
+    "program": ["Rayman2.exe", "rayman2-pc-sdl-i686.AppImage", "AppRun"],
+    "env": {
+      "RAYMAN2_GAME_DIR": "{input:game}",
+      "RAYMAN2_USER_DIR": "{data}"
+    }
+  },
+  "saves": ["{data}/SaveGame", "{data}/Options", "{data}/ubi.ini"],
+  "folders": {
+    "saves": [{ "path": "{data}/SaveGame" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" }
+  ],
+  "system": {
+    "windows": { "graphics": { "opengl": "3.3" } },
+    "linux": { "glibc": "2.38", "graphics": { "opengl": "3.3" } }
+  }
+}
