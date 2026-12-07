@@ -2968,6 +2968,100 @@ way. Linked-in GL (`USE_GLI_GL`) only where a target has no driver modules.
 - Which of the 26 non-matching DX6 functions are among the shared files (they specify the GL
   driver too).
 
+## Vulkan renderer: transform and lighting on the GPU, ray and path tracing (planned 07.12.2026)
+
+Goal (user, 07.12.2026): a second rendering path beside the existing one, with everything useful
+done on the GPU, for higher fidelity up to path tracing; Vulkan; in the original engine's way of
+handling it; several cores where they help. The existing path (DX6, GL3, software transform and
+lighting) stays as it is and stays the reference.
+
+**Measured in the code (07.12.2026).**
+- The PC draw does transform and lighting on the CPU: `GLI/Object.c` transforms every vertex
+  (`GLI_PC_fn_vTransformObjectVertices*`, sinus variants included), `GLI/pc_light_pipeline.c`
+  lights every vertex (parallel, spherical, hot spot, ambient, parallel with limit, fog lights;
+  box attenuation; water depth colour), adds the static vertex lighting (RLI), and the clip files
+  hand pre-transformed screen vertices (`D3DTLVERTEX`) to the driver. A driver under the present
+  `GLI_DRV` interface never sees world positions, normals, lights or materials: it can raise
+  resolution and anti-aliasing, not lighting.
+- The original engine structure already has the hardware form, in its console branch: the GLI
+  draw of geometric objects and their indexed-triangle elements is a platform branch that sends
+  matrices and lights to the graphics chip; elements are converted at load into a platform
+  element type holding a ready command list; the frame's command list is handed to the graphics
+  chip through a message queue, the CPU building the next one meanwhile. This is the model.
+- Engine CPU time per frame is 0.35-0.55 ms (Performance, baseline 01.12.2026): more cores do not
+  speed up the game logic; they serve the render pipeline and loading.
+- Objects are rigid per animation channel (no skinning): one acceleration structure per element,
+  placed per frame as an instance. Only morphing (`MOR`) and the sinus effect deform vertices.
+
+**Decided (user, 07.12.2026).**
+- The hardware transform-and-lighting branch is chosen **at run time** (the bound driver offers
+  it), not at compile time as in the original console branch: DX6, GL3 and Vulkan stay
+  switchable through `GLI_DllFile`. One `DEVIATIONS.md` row when the branch lands.
+- Test hardware for ray and path tracing: the Arch box (AMD Radeon RX 9060 XT).
+- Ray and path tracing on x64 only (Windows x64, Linux x64); the steps without ray tracing on
+  every target that has Vulkan.
+- Upscaler: FSR.
+- Static vertex lighting (RLI) under path tracing: first try replaces it completely; the final
+  choice (replace, tint, setting) after seeing it.
+
+**Shape.**
+- **Driver `GliVKvf.dll/`**, laid out as `GliDX6vf.dll/` and `GliGL3vf.dll/`, `GLI_DllFile=GliVK`.
+  It implements the 42 `GLI_DRV_*` entry points over the shared clip files (menus, HUD, fonts,
+  videos, 2D and every path not converted keep working). Vulkan through SDL3 (`SDL_Vulkan_*`,
+  functions into a driver-owned table from SDL's `vkGetInstanceProcAddr`, no third-party
+  loader, as GL3). Shaders: GLSL files compiled to SPIR-V at build time and embedded, as GL3's.
+- **Hardware entry points beside the 42**: new `GLI_DRV_*` names that `GLI_fnl_InitDll` binds only
+  when the module exports them, announced through `lGetDllInfo`: load / free an element, the
+  frame's lights, send an object instance (matrix, element, material, light set, RLI, draw
+  flags), camera and viewport. The PC counterpart of the console branch's command-list task.
+- **Engine side**: `GLI_xSendObjectToViewport` and the element, sprite, shadow and mirror draws
+  get a hardware branch beside the PC one (the PC branch untouched); the wide loaders
+  (`GLI/Specif/Wide*.c`) also build the GPU elements, the counterpart of the platform element
+  type.
+- **Each original effect gets a GPU form; the original form stays as the "classic" setting.**
+
+  | Original (CPU) | GPU form |
+  |---|---|
+  | vertex lights, RLI, water depth colour | vertex shader with the light pipeline's formulas (classic), then per pixel |
+  | sinus effect, morphing | compute pass writing the deformed vertices, acceleration structure refit |
+  | sector visibility (`SCT`) | culling for raster; the ray-traced scene is the sector and its graphic neighbours |
+  | mirror sectors, magic mirror, water planes | ray-traced reflections; the original as raster tier |
+  | shadows (`SHW`) | ray-traced shadows; the original shadow kept as an option (gameplay cue) |
+  | fog light, `vComputeFogEffect` | shader fog, later volumetric in the path tracer |
+  | additive / emissive materials | light sources of the path tracer |
+
+**Threads.** The console model: the CPU builds list N+1 while the GPU runs list N. GLI fills a
+frame packet (instances, matrices, lights, 2D lists) instead of drawing; a render thread records
+Vulkan from it while the engine runs the next step. Game logic stays on one thread and
+deterministic; the render thread reads the packet only. Vulkan has no thread-bound context (the
+GL3 main-thread limit does not apply). Load workers: acceleration structure builds, texture
+uploads, pipeline cache during level load. Parallel command recording per pass only if the
+profiler asks for it. Depends on the step / draw split of `RAYMAN2_HIGH_FRAMERATE`.
+
+**Steps (one per session) and proof.**
+
+| Step | Content | Proof |
+|---|---|---|
+| VK0 | GliVK with the 42 entry points (GL3's form on Vulkan) | suite `--vk` = `base_modern`; `shotdiff` against GL3 ~0 |
+| VK1 | hardware transform and lighting: resident elements, classic lighting in shaders, morph / sinus in compute | suite unchanged; `shotdiff` against VK0 within tolerance; CPU per frame down (Tracy) |
+| VK2 | render thread and frame packet | suite unchanged; frame time distribution |
+| VK3 | raster fidelity: per-pixel lighting, HDR + tone map, MSAA / SSAA, anisotropic filtering, render scale | screenshots; classic setting still = VK1 |
+| VK4 | hybrid ray tracing (ray queries): shadows, mirror and water reflections, ambient occlusion | screenshots and frame time on the Arch box |
+| VK5 | path tracing: many-light sampling, emissive materials, sky from the level's sky object, accumulation, denoiser, FSR; RLI replaced (first try) | reference images from long accumulation |
+
+**Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
+GL3): it may take a free session once the current consolidation order allows. VK1 changes the
+engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
+VK2 after `RAYMAN2_HIGH_FRAMERATE` (it needs the step / draw split). VK3-VK5 in order, measured on
+the Arch box.
+
+**Open questions.**
+- Denoiser: own (spatio-temporal variance-guided type) or third-party; decided at VK5.
+- 32-bit Vulkan drivers and ray tracing; macOS (MoltenVK) ray tracing: unchecked, not needed by
+  the decisions above.
+- Whether the classic lighting in shaders matches the CPU's floats closely enough for a
+  pixel-tolerance proof (VK1), or needs per-vertex results compared in a test tool.
+
 ## Sound
 
 **Today.** The `SND` module (in the exe) manages events, banks, 3D positioning (`sndspace`,

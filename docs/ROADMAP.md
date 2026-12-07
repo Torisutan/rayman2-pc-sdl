@@ -18,6 +18,7 @@ say so.
 | later | Language screen only at the first start | **done** (2026-11-29) |
 | later | Gamepad rumble | open |
 | later | Homebrew ports (PSP, Wii U) | open |
+| later | Vulkan renderer: GPU transform and lighting, ray and path tracing | planned (2026-12-07) |
 | later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open |
 
 ## v0.1: modern build (done)
@@ -94,6 +95,12 @@ any refresh rate, drawing positions interpolated between the last two logic step
 - Display side: interpolate transforms per drawn frame, decide what is not interpolated (UI,
   cycling textures), and make the flip and frame pacing independent of the step.
 - Plan and measurements: PLAN, "Display: frame rate decoupled from game logic" (29.11.2026).
+
+## Later: Vulkan renderer
+A second renderer beside the existing ones: transform and lighting on the GPU, a render thread,
+then higher fidelity up to ray and path tracing (x64, FSR). The first step, a Vulkan driver of the
+existing interface, needs no engine change and may come earlier; the rest follows Phase 4, the
+x64 builds and v0.6. Plan: PLAN, "Vulkan renderer" (07.12.2026).
 
 ## v1.0: desktop platforms
 Windows (32- and 64-bit) and Linux from one source, each checked against its own regression
