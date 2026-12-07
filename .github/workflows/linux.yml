@@ -22,7 +22,7 @@ jobs:
         run: |
           dpkg --add-architecture i386
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl git file \
+          apt-get install -y --no-install-recommends ca-certificates curl git file xz-utils \
             cmake ninja-build gcc-multilib pkgconf python3 libsdl3-dev:i386 \
             appstream desktop-file-utils
           # headers of the backends the AppImage's SDL3 loads at run time (its docs/README-linux.md)
