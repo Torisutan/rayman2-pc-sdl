@@ -71,8 +71,8 @@ void SND_CALL SND_fn_vPauseSwitch(SND_tdxHandle voice);
 void SND_CALL SND_fn_vResumeSwitch(SND_tdxHandle voice);
 void SND_CALL SND_fn_vPauseRandom(SND_tdxHandle voice);
 void SND_CALL SND_fn_vResumeRandom(SND_tdxHandle voice);
-void SND_CALL SND_fn_vPauseTheme(long canal);
-void SND_CALL SND_fn_vResumeTheme(long canal);
+void SND_CALL SND_fn_vPauseTheme(SND_tdxHandle canal);
+void SND_CALL SND_fn_vResumeTheme(SND_tdxHandle canal);
 
 void SND_CALL SND_fn_vPauseSeq(SND_tdxHandle voice);
 void SND_CALL SND_fn_vResumeSeq(SND_tdxHandle voice);
@@ -92,7 +92,7 @@ void SND_CALL SND_fn_vStopRandom(SND_tdxHandle voice);
 int  SND_CALL SND_fn_bTestIsPlayingRandom(SND_tdxHandle voice);
 long SND_CALL SND_fn_rGetPosRandom(SND_tdxHandle voice);
 
-int  SND_CALL SND_fn_bTestIsPlayingTheme(long canal);
+int  SND_CALL SND_fn_bTestIsPlayingTheme(SND_tdxHandle canal);
 
 struct SoundParam_;
 int  SND_CALL SND_fn_bSetParamSwitch(SND_tdxHandle voice, struct SoundParam_ *par);

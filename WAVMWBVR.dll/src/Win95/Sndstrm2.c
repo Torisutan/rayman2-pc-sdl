@@ -185,7 +185,7 @@ void FUN_10006250(SND_pc_tdstStream *pStream)
 	SND_fn_vFreeSndEx(0,pStream);
 }
 
-long FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
+SND_tdxHandle FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	SND_pc_tdstStream *pStream;
 	SND_tdstFormat stFormat;
@@ -245,7 +245,7 @@ long FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallb
 		pStream->bCallback = FALSE;
 	for (i = 0; i < 4; i++)
 		FUN_10006030(pStream);
-	return (long)pStream;
+	return (SND_tdxHandle)pStream;
 	}
 	return C_PLAY_FAILED;
 }

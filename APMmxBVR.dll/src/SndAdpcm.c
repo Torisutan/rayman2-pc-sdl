@@ -1149,7 +1149,7 @@ SND_tdxHandle SND_pc_fn_lPlayADPCM(tduRefRes res,SampleParam *par,long prio,SND_
 		if (pp_stHandle == (SND_pc_tdstVoiceADPCM **)-1)
 			SND_fn_vDisplayError(E_uwSndSystemError,szMessage);
 	}
-	return (long)pp_stHandle;
+	return (SND_tdxHandle)pp_stHandle;
 }
 
 void SND_pc_fn_vRemoveCallbackADPCM(SND_tdxHandle voice)
@@ -1622,7 +1622,7 @@ SND_tdxHandle SND_pc_fn_lPlayTransitionADPCM(tduRefRes FirstRes,tduRefRes NextRe
 			pp_stHandle = (SND_pc_tdstVoiceADPCM **)-1;
 		SND_pc_fn_vLeaveCriticalSectionADPCM(&SND_pc_s_stCriticalSectionADPCM);
 	}
-	return (long)pp_stHandle;
+	return (SND_tdxHandle)pp_stHandle;
 }
 
 SndBool SND_pc_fn_bSetParamTransitionADPCM(SND_tdxHandle voice,SampleParam *par)

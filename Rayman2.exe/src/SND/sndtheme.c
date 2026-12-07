@@ -478,7 +478,7 @@ L_return_theme:
 	return C_PLAY_FAILED;
 }
 
-SndBool SND_CALL SND_fn_bSetParamTheme(long canal,struct SoundParam_* par)
+SndBool SND_CALL SND_fn_bSetParamTheme(SND_tdxHandle canal,struct SoundParam_* par)
 {
 	struct SoundParam_ *pstSoundPar;
 	active_theme *pTheme;
@@ -499,7 +499,7 @@ SndBool SND_CALL SND_fn_bSetParamTheme(long canal,struct SoundParam_* par)
 }
 
 /* 0x00459BC0 */
-SndBool SND_CALL SND_fn_bTestIsPlayingTheme(long canal)
+SndBool SND_CALL SND_fn_bTestIsPlayingTheme(SND_tdxHandle canal)
 {
 	active_theme *pTheme;
 
@@ -513,7 +513,7 @@ SndBool SND_CALL SND_fn_bAnyPlayingTheme(void)
 	return g_stTheme.bActive;
 }
 
-void SND_CALL SND_fn_vStopTheme(long canal)
+void SND_CALL SND_fn_vStopTheme(SND_tdxHandle canal)
 {
 	active_theme *pTheme;
 
@@ -535,7 +535,7 @@ void SND_CALL SND_fn_vStopTheme(long canal)
 }
 
 /* 0x00459C40 */
-void SND_CALL SND_fn_vPauseTheme(long canal)
+void SND_CALL SND_fn_vPauseTheme(SND_tdxHandle canal)
 {
 	active_theme *pTheme;
 
@@ -545,7 +545,7 @@ void SND_CALL SND_fn_vPauseTheme(long canal)
          SND_fn_vPauseTransitionSnd(pTheme->lVoice);
 }
 
-void SND_CALL SND_fn_vResumeTheme(long canal)
+void SND_CALL SND_fn_vResumeTheme(SND_tdxHandle canal)
 {
 	active_theme *pTheme;
 

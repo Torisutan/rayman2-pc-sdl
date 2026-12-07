@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-long	FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+SND_tdxHandle	FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
 void	FUN_10006500(SND_tdxHandle voice);
 SndBool	FUN_10006510(SND_tdxHandle voice,SoundParam *par);
 SndBool	FUN_100065b0(SND_tdxHandle voice);
