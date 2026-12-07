@@ -538,7 +538,7 @@ void fn_vDCLoadLevel(void)
     /* level header (docs/PLAN.md, 4.3c1 header map) */
     for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
         *gs_a_stDCAnimArray[lArray].p_p_vGlobal = gs_a_p_vDCAnimArray[lArray];
-    GAM_g_ul5013c8 = (unsigned long)(size_t)fn_p_vDCHeader(GAM_C_lDCLevel, 13);
+    GAM_g_ul5013c8 = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 13);
     gp_stDynamicWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 14);
     gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 15);
     SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 16);

@@ -138,7 +138,8 @@ EXTERN unsigned long GAM_g_ul4b7468;
 #else
 #define EXTERN
 #endif
-EXTERN unsigned long GAM_g_ul5013c8;
+/* the actual world: the original's HIE_tdxHandleToSuperObject (a pointer, not a long) */
+EXTERN struct HIE_tdstSuperObject_ *GAM_g_ul5013c8;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)

@@ -887,7 +887,7 @@ void fn_vInitLevelLoop(void)
         }
         GAM_PC_g_ucFirstLevelLoadDone = 1;
 
-        GAM_g_ul5013c8 = SNA_ulReadAndRelocateLong();
+        GAM_g_ul5013c8 = (HIE_tdstSuperObject *)SNA_ulReadAndRelocateLong();
         gp_stDynamicWorld = (HIE_tdstSuperObject *)SNA_ulReadAndRelocateLong();
         gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)SNA_ulReadAndRelocateLong();
         {
@@ -1219,7 +1219,7 @@ void fn_vDesInitLevelLoop(void)
     fn_vLastDesinitAlwaysStructure();
     MGT_fn_vLastDesInitMagnet();
     fn_vDesinitFamilyStructureForPriority(1);
-    fn_vDestroyAllHierarchy((HIE_tdstSuperObject *)GAM_g_ul5013c8);
+    fn_vDestroyAllHierarchy(GAM_g_ul5013c8);
     MOR_PC_fn_vCleanAllMorphTasks();
     GAM_g_ul4a6ac8 = 0;
     fn_vRemoveAllMicros();

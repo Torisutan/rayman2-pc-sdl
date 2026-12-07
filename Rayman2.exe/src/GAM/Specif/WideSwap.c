@@ -679,7 +679,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
         GAM_PC_g_a_ulFixObject[lIndex] = (size_t)p_stActor;
     }
 
-    GAM_g_ul5013c8 = (unsigned long)fn_p_vRootObject(eWideRootActualWorld, 0);
+    GAM_g_ul5013c8 = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootActualWorld, 0);
     gp_stDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootDynamicWorld, 0);
     gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootInactiveDynamicWorld, 0);
     SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootFatherSector, 0);
