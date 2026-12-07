@@ -49,6 +49,9 @@ extern unsigned char g_ucGliModuleId;
 #define C_lNbBlockIds       (0x100 * 10)    /* module * 10 + block, as SNA_C_pRelocDelta */
 #define C_lAliasFix         0
 #define C_lAliasLevel       1
+/* a native object's header: the list link, the source and the size, rounded to 16 bytes (the C
+   runtime's alignment) */
+#define C_ulNativeHeader    ((sizeof(void *) + 2 * sizeof(unsigned long) + 15) & ~(size_t)15)
 
 /* A slot of a block: its address and its target's block */
 typedef struct tdstSlot_
@@ -423,14 +426,14 @@ void *SNA_fn_p_vWideAlloc(SNA_tdxWideAddress _xSource, unsigned long _ulSize)
         return NULL;
     /* the list link, the source and the size first, the object after them at the C runtime's
        alignment */
-    p_pvAlloc = (void **)calloc(1, sizeof(double) * 2 + _ulSize);
+    p_pvAlloc = (void **)calloc(1, C_ulNativeHeader + _ulSize);
     if (p_pvAlloc == NULL)
         return NULL;
     *p_pvAlloc = p_stBlock->p_vNatives;
     ((unsigned long *)(p_pvAlloc + 1))[0] = _xSource;
     ((unsigned long *)(p_pvAlloc + 1))[1] = _ulSize;
     p_stBlock->p_vNatives = p_pvAlloc;
-    return (unsigned char *)p_pvAlloc + sizeof(double) * 2;
+    return (unsigned char *)p_pvAlloc + C_ulNativeHeader;
 }
 
 unsigned long SNA_fn_ulWidePoison(unsigned char _ucPattern, unsigned char _bFix)
