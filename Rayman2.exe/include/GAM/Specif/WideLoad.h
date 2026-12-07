@@ -321,7 +321,8 @@ extern struct PO_tdstPhysicalObject_ *fn_h_LoadPhysicalObject(SNA_tdxWideAddress
 struct IPO_tdstInstanciatedPhysicalObject_;
 struct ISI_tdstRLI_;
 extern struct IPO_tdstInstanciatedPhysicalObject_ *fn_h_LoadInstanciatedPhysicalObject(SNA_tdxWideAddress _xInstanciatedPhysicalObject);
-extern struct ISI_tdstRLI_ *fn_h_LoadRLI(SNA_tdxWideAddress _xRLI);
+struct GEO_tdstVisualSet_;
+extern struct ISI_tdstRLI_ *fn_h_LoadRLI(SNA_tdxWideAddress _xRLI, struct GEO_tdstVisualSet_ *_hVisualSet);
 /* PO/Specif/WideVS.c, WideCS.c (the original's PO/Specif/VSLoad.c, CSLoad.c): visual sets and
    collide sets */
 struct GEO_tdstVisualSet_;
