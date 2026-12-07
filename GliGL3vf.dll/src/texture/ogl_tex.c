@@ -14,19 +14,23 @@
  */
 #include "GliGL3vf/GliGL3vf.h"
 #include "PRF.h"
+#include "GLI/GLI_types.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-/* The engine's texture (GLI_tdstTexture, as the Direct3D 6 driver reads it) */
-#define C_lTexAvailable     0x00
-#define C_lTexBitmap        0x08
-#define C_lTexSpecParam     0x10
-#define C_lTexCaps          0x14
-#define C_lTexHeight        0x18
-#define C_lTexWidth         0x1a
-#define C_lTexChromaKey     0x2c
-#define C_lTexNbLod         0x30
+/* The engine's texture (GLI_tdstTexture, as the Direct3D 6 driver reads it: 0x00 available,
+   0x08 bitmap, 0x0c colour table, 0x10 specific parameter, 0x14 caps, 0x18 height, 0x1a width,
+   0x2c chroma key, 0x30 number of levels; the members' offsets on every target) */
+#define C_lTexAvailable     offsetof(GLI_tdstTexture, bIsAvailable)
+#define C_lTexBitmap        offsetof(GLI_tdstTexture, p_vBitMap)
+#define C_lTexColorTable    offsetof(GLI_tdstTexture, p_vColorTable)
+#define C_lTexSpecParam     offsetof(GLI_tdstTexture, p_stSpecParam)
+#define C_lTexCaps          offsetof(GLI_tdstTexture, ulTextureCaps)
+#define C_lTexHeight        offsetof(GLI_tdstTexture, uwHeight)
+#define C_lTexWidth         offsetof(GLI_tdstTexture, uwWidth)
+#define C_lTexChromaKey     offsetof(GLI_tdstTexture, ulChromakeyColorRGBA)
+#define C_lTexNbLod         offsetof(GLI_tdstTexture, lNumberOfLod)
 
 #define C_ulTexNZTexture        0x02
 #define C_ulTexPaletteTexture   0x80
@@ -39,6 +43,7 @@
 #define C_ulDDPF_RGB            0x00000040u
 
 #define M_TexUL(Tex, Off)   (*(unsigned long *)((unsigned char *)(Tex) + (Off)))
+#define M_TexI(Tex, Off)    (*(int *)((unsigned char *)(Tex) + (Off)))
 #define M_TexUW(Tex, Off)   (*(unsigned short *)((unsigned char *)(Tex) + (Off)))
 
 typedef struct tdstPixelFormat_
@@ -414,7 +419,7 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
                   ? *(long *)(p_ucTexture + C_lTexNbLod) : 0;
         if ( M_TexUL(p_ucTexture, C_lTexCaps) & C_ulTexPaletteTexture )
         {
-            p_ucColorTable = *(unsigned char **)(p_ucTexture + 0x0c);
+            p_ucColorTable = *(unsigned char **)(p_ucTexture + C_lTexColorTable);
         }
 
         d_ulPixels = (unsigned int *)malloc((size_t)lWidth * (size_t)lHeight * 4);
@@ -471,7 +476,7 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
         free(d_ulPixels);
 
         *(GLI_tdstGLTexture **)(p_ucTexture + C_lTexSpecParam) = p_stGLTexture;
-        M_TexUL(p_ucTexture, C_lTexAvailable) = 1;
+        M_TexI(p_ucTexture, C_lTexAvailable) = 1;
 
         if ( (unsigned long)lSlot >= ulProgressNext )
         {
@@ -504,7 +509,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vUnLoadTextures(void)
             continue;
         }
         p_ucTexture = ((unsigned char **)GLI_g_TextureAlreadyRead)[lSlot];
-        if ( p_ucTexture == NULL || M_TexUL(p_ucTexture, C_lTexAvailable) == 0 )
+        if ( p_ucTexture == NULL || M_TexI(p_ucTexture, C_lTexAvailable) == 0 )
         {
             continue;
         }
@@ -517,7 +522,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vUnLoadTextures(void)
             }
             free(p_stGLTexture);
             *(GLI_tdstGLTexture **)(p_ucTexture + C_lTexSpecParam) = NULL;
-            M_TexUL(p_ucTexture, C_lTexAvailable) = 0;
+            M_TexI(p_ucTexture, C_lTexAvailable) = 0;
         }
     }
 }
