@@ -299,6 +299,12 @@ extern struct tdstEventInTable_ *fn_p_stLoadEventInTable(SNA_tdxWideAddress _xEv
 struct tdstAnim3d_;
 extern struct tdstAnim3d_ *fn_p_stLoadAnim(SNA_tdxWideAddress _xAnim);
 /* the stacks' source addresses and sizes (the fix's .gpt): the native event stack allocated */
+/* the engine's animation stacks without the relocated image (R2_WIDE_NATIVE=3, the 64-bit
+   targets): allocated and filled with the fix's part (addresses in eStack order); the level's
+   part of a stack (not the events: native) copied from the .gpt's bytes */
+extern unsigned char GAM_fn_bWideLoadAnimStacks(const SNA_tdxWideAddress *_a_xStack);
+extern void GAM_fn_vWideCopyStackPart(long _lStack, unsigned long _ulFirst, const unsigned char *_p_ucSource,
+                                      unsigned long _ulCount);
 extern unsigned char GAM_fn_bWideInitAnimStacks(SNA_tdxWideAddress _xAnimEvents, unsigned long _ulMaxEvents,
                                                 SNA_tdxWideAddress _xMorphData, unsigned long _ulMaxMorphData);
 /* the buffer for the level's events as its .gpt holds them (from the stack's reset position;

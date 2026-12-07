@@ -310,14 +310,6 @@ static void fn_vFillBlockValues(void *_p_vBlock, unsigned long _ulBytes, GAM_tde
     }
 }
 
-/* the fix's animation stacks, in the order of the reads: the engine's image on x86 */
-static void **const gs_a_p_vAnimStack[] =
-{
-    (void **)&p_stA3dGeneral, (void **)&p_stSpeedVectors, (void **)&p_stAngularSpeedQuats, (void **)&p_stHierarchies,
-    (void **)&p_stNTTO, (void **)&p_stOnlyFrames, (void **)&p_stChannels, (void **)&p_stFrames, (void **)&p_stFramesKF,
-    (void **)&p_stKeyFrames, (void **)&GAM_g_pAnimStack500298, (void **)&GAM_g_pAnimStack500288,
-    (void **)&GAM_PC_g_p_ul4b72f0,
-};
 
 /* R2_WIDE_NATIVE=3, in place of the engine's read of the fix's .gpt (GAM/Initeng.c), after the
    fix's roots: the fix's globals from the roots, the natives and the values, with the engine's
@@ -329,6 +321,7 @@ void GAM_fn_vWideFillFix(void)
     unsigned char a_ucSavedDeviceFlag[sizeof(IPT_g_hInputStructure.p_ucValideAndActiveDevice)];
     unsigned char ucSavedOnePad;
     unsigned char ucSavedKeyboardType;
+    SNA_tdxWideAddress a_xStack[eStackNbMax];
     long lIndex;
 
     POS_g_p_stIdentityMatrix = (POS_tdstCompletePosition *)fn_p_vRootNative(eWideRootIdentityMatrix, 0);
@@ -361,9 +354,12 @@ void GAM_fn_vWideFillFix(void)
     IPT_g_hInputStructure.ucKeyboardType = ucSavedKeyboardType;
     fn_vFillBlockValues(FON_g_stGeneral, sizeof(*FON_g_stGeneral), eWideRootFontGeneral);
 
+    /* the animation stacks: the engine's own, the fix's part from its image */
     memcpy(tdstStacks, GAM_fn_p_ucWideFixStacks(), eStackNbMax * sizeof(tdstStackInfos));
-    for (lIndex = 0; lIndex < (long)(sizeof(gs_a_p_vAnimStack) / sizeof(gs_a_p_vAnimStack[0])); lIndex++)
-        *gs_a_p_vAnimStack[lIndex] = SNA_fn_p_vWideEngine((SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, (unsigned long)lIndex));
+    for (lIndex = 0; lIndex < eStackNbMax; lIndex++)
+        a_xStack[lIndex] = (SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, (unsigned long)lIndex);
+    GAM_fn_bWideLoadAnimStacks(a_xStack);
+    GAM_PC_g_p_ul4b72f0 = (unsigned int *)SNA_fn_p_vWideEngine((SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, eStackNbMax));
 }
 
 /* a root's native, else (x86) the engine's object at its source */
@@ -381,28 +377,6 @@ static void *fn_p_vRootObject(GAM_tdeWideRoot _eKind, unsigned long _ulIndex)
     return SNA_fn_p_vWideEngine(xRoot);
 }
 
-/* the level's part of each animation stack: where it goes (the fix's arrays), its element */
-typedef struct tdstLevelStack_
-{
-    void          **pp_vBase;
-    unsigned long   ulElement;
-} tdstLevelStack;
-
-static const tdstLevelStack gs_a_stLevelStack[eStackNbMax] =
-{
-    { (void **)&p_stA3dGeneral, sizeof(tdstA3dGENERAL) },
-    { (void **)&p_stSpeedVectors, sizeof(MTH3D_tdstVector) },
-    { (void **)&p_stAngularSpeedQuats, 8 },
-    { (void **)&p_stHierarchies, sizeof(tdstCouple) },
-    { (void **)&p_stNTTO, sizeof(tdstNTTO) },
-    { (void **)&p_stOnlyFrames, sizeof(tdstOnlyFrame) },
-    { (void **)&p_stChannels, sizeof(tdstA3dChannel) },
-    { (void **)&p_stFrames, sizeof(tdstA3dFrame) },
-    { (void **)&p_stFramesKF, sizeof(int) },
-    { (void **)&p_stKeyFrames, sizeof(tdstKeyFrame) },
-    { (void **)&GAM_g_pAnimStack500298, 0xC },
-    { (void **)&GAM_g_pAnimStack500288, 8 },
-};
 
 /* R2_WIDE_NATIVE=3, in place of the engine's read of the level's .gpt (GAM/Initeng.c), after the
    level's roots and loaders: the level's globals from the roots, the natives and the values,
@@ -551,14 +525,11 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     {
         p_stStack = &tdstStacks[lIndex];
         ulCount = p_stStack->ulStackPos - p_stStack->ulResetPos;
-        if (ulCount == 0 || *gs_a_stLevelStack[lIndex].pp_vBase == NULL)
+        if (ulCount == 0)
             continue;
-        if (lIndex == eStackEvents)
-            fn_vFillBlockValues((char *)*gs_a_stLevelStack[lIndex].pp_vBase + p_stStack->ulResetPos * gs_a_stLevelStack[lIndex].ulElement,
-                                ulCount * gs_a_stLevelStack[lIndex].ulElement, eWideRootAnimEvent);
-        else if ((p_ucData = GAM_fn_p_ucWideLevelStackData((unsigned long)lIndex)) != NULL)
-            memcpy((char *)*gs_a_stLevelStack[lIndex].pp_vBase + p_stStack->ulResetPos * gs_a_stLevelStack[lIndex].ulElement,
-                   p_ucData, ulCount * gs_a_stLevelStack[lIndex].ulElement);
+        /* the events: the native event stack, written by the animations' loader */
+        if (lIndex != eStackEvents && (p_ucData = GAM_fn_p_ucWideLevelStackData((unsigned long)lIndex)) != NULL)
+            GAM_fn_vWideCopyStackPart(lIndex, p_stStack->ulResetPos, p_ucData, ulCount);
     }
 
     g_AlphabetCharacterPointer = fn_p_vRootObject(eWideRootAlphabet, 0);

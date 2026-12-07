@@ -20,6 +20,8 @@
 #include <string.h>
 
 #include "GAM/A3d.h"
+#include "GAM/a3x_mem.h"
+#include "GAM/STRUCTUR/Anim_s.h"
 #include "GAM/STRUCTUR/State.h"
 #include "GAM/Specif/WideLoad.h"
 
@@ -74,6 +76,120 @@ unsigned char GAM_fn_bWideInitAnimStacks(SNA_tdxWideAddress _xAnimEvents, unsign
         return 1;
     gs_d_stAnimEvent = (tdstEvent *)calloc(_ulMaxEvents, sizeof(tdstEvent));
     return (unsigned char)(gs_d_stAnimEvent != NULL);
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* the engine's stacks without the relocated image (R2_WIDE_NATIVE=3, the 64-bit targets)   */
+/*----------------------------------------------------------------------------------------*/
+
+/* each stack's element in the images (the PC's), then where the engine holds the stack */
+static const unsigned long gs_a_ulStackElement[eStackNbMax] =
+{
+    0x38, 0x0C, 0x08, 0x04, 0x06, 0x0A, 0x10, 0x02, 0x04, 0x24, C_ulSizeofEvent, C_ulSizeofMorphData
+};
+
+static void **const gs_a_p_vStack[eStackNbMax] =
+{
+    (void **)&p_stA3dGeneral, (void **)&p_stSpeedVectors, (void **)&p_stAngularSpeedQuats, (void **)&p_stHierarchies,
+    (void **)&p_stNTTO, (void **)&p_stOnlyFrames, (void **)&p_stChannels, (void **)&p_stFrames, (void **)&p_stFramesKF,
+    (void **)&p_stKeyFrames, &GAM_g_pAnimStack500298, &GAM_g_pAnimStack500288
+};
+
+/* the elements that hold neither pointer nor long have the images' layout on every target:
+   copied raw; the channel (an unsigned long) and the event (a pointer) do not */
+#define M_vWideAssertStackElement(_Type, _ulSize) \
+    typedef char GAM_ct_assert_stack_##_Type[(sizeof(_Type) == (_ulSize)) ? 1 : -1]
+M_vWideAssertStackElement(tdstA3dGENERAL, 0x38);
+M_vWideAssertStackElement(MTH3D_tdstVector, 0x0C);
+M_vWideAssertStackElement(tdstCouple, 0x04);
+M_vWideAssertStackElement(tdstNTTO, 0x06);
+M_vWideAssertStackElement(tdstOnlyFrame, 0x0A);
+M_vWideAssertStackElement(tdstA3dFrame, 0x02);
+M_vWideAssertStackElement(tdstKeyFrame, 0x24);
+M_vWideAssertStackElement(tdstMorphData, 0x08);
+
+/* tdstA3dChannel, retail layout (0x10 bytes) */
+#define C_ulChannelNumberOfKeys         0x00
+#define C_ulChannelChannelNumber        0x02
+#define C_ulChannelNumOfLocalPivotPos   0x04
+#define C_ulChannelNumOfFirstFrame      0x06
+#define C_ulChannelNumOfFirstFrameKF    0x08
+#define C_ulChannelNumOfFirstKeyFrame   0x0C
+
+static unsigned short fn_uwGet16(const unsigned char *p_ucData)
+{
+    return (unsigned short)(p_ucData[0] | (p_ucData[1] << 8));
+}
+
+static unsigned long fn_ulGet32(const unsigned char *p_ucData)
+{
+    return (unsigned long)p_ucData[0] | ((unsigned long)p_ucData[1] << 8)
+         | ((unsigned long)p_ucData[2] << 16) | ((unsigned long)p_ucData[3] << 24);
+}
+
+/* elements of a stack (not the events) from the images' bytes into the engine's stack */
+void GAM_fn_vWideCopyStackPart(long _lStack, unsigned long _ulFirst, const unsigned char *_p_ucSource, unsigned long _ulCount)
+{
+    tdstA3dChannel *p_stChannel;
+    unsigned long ulElement;
+
+    if (_lStack < 0 || _lStack >= eStackNbMax || _lStack == eStackEvents || *gs_a_p_vStack[_lStack] == NULL || _p_ucSource == NULL)
+        return;
+    if (_lStack != eStackChannels)
+    {
+        memcpy((char *)*gs_a_p_vStack[_lStack] + _ulFirst * gs_a_ulStackElement[_lStack], _p_ucSource,
+               _ulCount * gs_a_ulStackElement[_lStack]);
+        return;
+    }
+    for (ulElement = 0; ulElement < _ulCount; ulElement++, _p_ucSource += gs_a_ulStackElement[eStackChannels])
+    {
+        p_stChannel = &p_stChannels[_ulFirst + ulElement];
+        p_stChannel->uwNumberOfKeys = fn_uwGet16(_p_ucSource + C_ulChannelNumberOfKeys);
+        p_stChannel->uwChannelNumber = fn_uwGet16(_p_ucSource + C_ulChannelChannelNumber);
+        p_stChannel->uwNumOfLocalPivotPos = fn_uwGet16(_p_ucSource + C_ulChannelNumOfLocalPivotPos);
+        p_stChannel->uwNumOfFirstFrame = fn_uwGet16(_p_ucSource + C_ulChannelNumOfFirstFrame);
+        p_stChannel->ulNumOfFirstFrameKF = fn_ulGet32(_p_ucSource + C_ulChannelNumOfFirstFrameKF);
+        p_stChannel->uwNumOfFirstKeyFrame = fn_uwGet16(_p_ucSource + C_ulChannelNumOfFirstKeyFrame);
+    }
+}
+
+/* After the fix's roots, with tdstStacks as the fix's .gpt holds it: each stack allocated at its
+   maximum (as GAM/PlayAnim/a3x_mem.c), the fix's part read from the fix's image at the address
+   the .gpt names (_a_xStack, in eStack order); the events are the native event stack. */
+unsigned char GAM_fn_bWideLoadAnimStacks(const SNA_tdxWideAddress *_a_xStack)
+{
+    unsigned char *d_ucBytes;
+    unsigned long ulBytes;
+    unsigned long ulByte;
+    long lStack;
+
+    for (lStack = 0; lStack < eStackNbMax; lStack++)
+    {
+        if (lStack == eStackEvents)
+        {
+            GAM_g_pAnimStack500298 = gs_d_stAnimEvent;
+            continue;
+        }
+        *gs_a_p_vStack[lStack] = NULL;
+        if (tdstStacks[lStack].ulMaxPos == 0)
+            continue;
+        /* the native element is at least the images' (the channel is wider on LP64) */
+        *gs_a_p_vStack[lStack] = calloc(tdstStacks[lStack].ulMaxPos,
+                                        lStack == eStackChannels ? sizeof(tdstA3dChannel) : gs_a_ulStackElement[lStack]);
+        if (*gs_a_p_vStack[lStack] == NULL)
+            return 0;
+        ulBytes = tdstStacks[lStack].ulStackPos * gs_a_ulStackElement[lStack];
+        if (ulBytes == 0 || _a_xStack[lStack] == 0)
+            continue;
+        d_ucBytes = (unsigned char *)malloc(ulBytes);
+        if (d_ucBytes == NULL)
+            return 0;
+        for (ulByte = 0; ulByte < ulBytes; ulByte++)
+            d_ucBytes[ulByte] = SNA_fn_ucWideReadByte(_a_xStack[lStack] + ulByte);
+        GAM_fn_vWideCopyStackPart(lStack, 0, d_ucBytes, tdstStacks[lStack].ulStackPos);
+        free(d_ucBytes);
+    }
+    return 1;
 }
 
 unsigned long *GAM_fn_d_ulWideLevelAnimEvents(unsigned long _ulReset, unsigned long _ulCount)
