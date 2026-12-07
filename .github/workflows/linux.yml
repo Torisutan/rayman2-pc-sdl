@@ -1,5 +1,5 @@
-# Linux packages (32-bit x86): builds the engine with the i386 toolchain and makes the .deb and the
-# AppImage (tools/linux/package.sh). Debian trixie: the first release with SDL3 for i386.
+# Linux packages (32-bit x86): builds the engine with the i386 toolchain and makes the .deb, the
+# AppImage and the tarball (tools/linux/package.sh). Debian trixie: the first release with SDL3 for i386.
 # Packages hold the engine only, no game data.
 name: linux
 
@@ -87,7 +87,7 @@ jobs:
       - name: Package
         run: |
           APPIMAGETOOL=$PWD/tools-dl/appimagetool APPIMAGE_RUNTIME=$PWD/tools-dl/runtime-i686 \
-            sh tools/linux/package.sh "$VERSION" build-linux dist deb appimage
+            sh tools/linux/package.sh "$VERSION" build-linux dist deb appimage tarball
           ls -l dist
 
       - uses: actions/upload-artifact@v7
@@ -96,3 +96,4 @@ jobs:
           path: |
             dist/*.deb
             dist/*.AppImage
+            dist/*.tar.xz

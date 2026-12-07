@@ -1,8 +1,9 @@
 #!/bin/sh
-# Linux packages of the engine (32-bit x86): a .deb (Architecture i386) and an AppImage (i686).
-# They hold the engine, its renderer module and the launcher; never game data or Ubisoft binaries.
+# Linux packages of the engine (32-bit x86): a .deb (Architecture i386), an AppImage (i686) and a
+# tarball of the AppImage's folder (linux-i686.tar.xz). They hold the engine, its renderer module
+# and the launcher; never game data or Ubisoft binaries.
 #
-#   tools/linux/package.sh VERSION BUILD_DIR OUT_DIR [deb] [appimage]
+#   tools/linux/package.sh VERSION BUILD_DIR OUT_DIR [deb] [appimage] [tarball]
 #
 # BUILD_DIR is a Linux build (configure line in CMakeLists.txt): BUILD_DIR/Release/Rayman2 and
 # BUILD_DIR/Release/DLL/GliGL3vf.so. The installed tree, in OUT_DIR/root:
@@ -15,10 +16,11 @@
 # not have one). That SDL3 must load its video and audio backends at run time (upstream's default,
 # SDL_DEPS_SHARED) and link only the C runtime; a distribution build that links X11, Wayland,
 # PipeWire, ... directly (Debian's) does not start where one of them is missing, so it is refused.
-# glibc and libGL are never bundled; they come from the system (32-bit).
+# glibc and libGL are never bundled; they come from the system (32-bit). tarball: needs $SDL3_LIB
+# too. The AppImage and the tarball carry recomplauncher.json at their top (RecompLauncher).
 set -eu
 
-[ $# -ge 3 ] || { sed -n '5p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+[ $# -ge 3 ] || { sed -n '6p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 VERSION=$1
 BUILD=$(readlink -f "$2")
 OUT=$3
@@ -50,6 +52,35 @@ install -D -m 644 "$SRC/README.md" "$ROOT/usr/share/doc/$ME/README.md"
 install -D -m 644 "$SRC/CHANGELOG.md" "$ROOT/usr/share/doc/$ME/CHANGELOG.md"
 install -D -m 644 "$SRC/tools/linux/copyright" "$ROOT/usr/share/doc/$ME/copyright"
 
+# The AppImage's folder in $OUT/AppDir: the installed tree, the bundled SDL3, AppRun, the
+# desktop entry and icon at the top, and recomplauncher.json.
+make_appdir() {
+    : "${SDL3_LIB:?$1 needs SDL3_LIB}"
+    extra=$(readelf -d "$SDL3_LIB" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' |
+        grep -v -x -e 'libc\.so\.6' -e 'libm\.so\.6' -e 'libdl\.so\.2' -e 'libpthread\.so\.0' \
+            -e 'librt\.so\.1' -e 'libgcc_s\.so\.1' -e 'ld-linux\.so\.2' || true)
+    if [ -n "$extra" ]; then
+        echo "package.sh: $SDL3_LIB links" $extra "directly; bundle an SDL3 built with SDL_DEPS_SHARED" >&2
+        exit 1
+    fi
+    APPDIR=$OUT/AppDir
+    rm -rf "$APPDIR"
+    cp -a "$ROOT" "$APPDIR"
+    install -m 644 "$(readlink -f "$SDL3_LIB")" "$APPDIR/usr/lib/libSDL3.so.0"
+    strip --strip-unneeded "$APPDIR/usr/lib/libSDL3.so.0"
+    cp "$ROOT/usr/share/applications/$ID.desktop" "$APPDIR/$ID.desktop"
+    cp "$ROOT/usr/share/icons/hicolor/256x256/apps/$ID.png" "$APPDIR/$ID.png"
+    # AppRun: the launcher, with the bundled SDL3 found first.
+    cat > "$APPDIR/AppRun" <<'EOF'
+#!/bin/sh
+HERE=$(dirname "$(readlink -f "$0")")
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$HERE/usr/bin/rayman2-pc-sdl" "$@"
+EOF
+    chmod 755 "$APPDIR/AppRun"
+    install -m 644 "$SRC/recomplauncher.json" "$APPDIR/recomplauncher.json"
+}
+
 for target in "$@"; do
     case "$target" in
     deb)
@@ -79,35 +110,22 @@ EOF
         ;;
     appimage)
         : "${APPIMAGETOOL:?appimage needs APPIMAGETOOL}" "${APPIMAGE_RUNTIME:?appimage needs APPIMAGE_RUNTIME}"
-        : "${SDL3_LIB:?appimage needs SDL3_LIB}"
-        extra=$(readelf -d "$SDL3_LIB" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' |
-            grep -v -x -e 'libc\.so\.6' -e 'libm\.so\.6' -e 'libdl\.so\.2' -e 'libpthread\.so\.0' \
-                -e 'librt\.so\.1' -e 'libgcc_s\.so\.1' -e 'ld-linux\.so\.2' || true)
-        if [ -n "$extra" ]; then
-            echo "package.sh: $SDL3_LIB links" $extra "directly; bundle an SDL3 built with SDL_DEPS_SHARED" >&2
-            exit 1
-        fi
-        APPDIR=$OUT/AppDir
-        rm -rf "$APPDIR"
-        cp -a "$ROOT" "$APPDIR"
-        install -m 644 "$(readlink -f "$SDL3_LIB")" "$APPDIR/usr/lib/libSDL3.so.0"
-        strip --strip-unneeded "$APPDIR/usr/lib/libSDL3.so.0"
-        cp "$ROOT/usr/share/applications/$ID.desktop" "$APPDIR/$ID.desktop"
-        cp "$ROOT/usr/share/icons/hicolor/256x256/apps/$ID.png" "$APPDIR/$ID.png"
-        # AppRun: the launcher, with the bundled SDL3 found first.
-        cat > "$APPDIR/AppRun" <<'EOF'
-#!/bin/sh
-HERE=$(dirname "$(readlink -f "$0")")
-export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-exec "$HERE/usr/bin/rayman2-pc-sdl" "$@"
-EOF
-        chmod 755 "$APPDIR/AppRun"
+        make_appdir appimage
         ARCH=i686 "$APPIMAGETOOL" --runtime-file "$APPIMAGE_RUNTIME" \
             "$APPDIR" "$OUT/$ME-$VERSION-i686.AppImage"
         rm -rf "$APPDIR"
         ;;
+    tarball)
+        # the AppImage's folder as a plain folder, for a player or launcher that does not
+        # run AppImages; AppRun starts it
+        make_appdir tarball
+        rm -rf "$OUT/$ME-$VERSION-linux-i686"
+        mv "$APPDIR" "$OUT/$ME-$VERSION-linux-i686"
+        tar -C "$OUT" -cJf "$OUT/$ME-$VERSION-linux-i686.tar.xz" "$ME-$VERSION-linux-i686"
+        rm -rf "$OUT/$ME-$VERSION-linux-i686"
+        ;;
     *)
-        echo "package.sh: unknown target $target (deb, appimage)" >&2
+        echo "package.sh: unknown target $target (deb, appimage, tarball)" >&2
         exit 2 ;;
     esac
 done
