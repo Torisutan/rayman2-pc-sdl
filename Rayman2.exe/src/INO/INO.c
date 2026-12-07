@@ -186,13 +186,30 @@ INO_tdhDevice __cdecl INO_fn_hCreateDevice(unsigned short uwType, short wHistori
         return (INO_tdhDevice)0;
     }
 
+#if defined(WIDE_POINTERS)
+    /* the structures' own sizes: their pointers (and longs on LP64) are wider than the
+     * 32-bit sizes below */
+    pDevice = (INO_tdstDevice *)INO_PC_pfn_Alloc(sizeof(INO_tdstDevice));
+#else /* WIDE_POINTERS */
     pDevice = (INO_tdstDevice *)INO_PC_pfn_Alloc(0x20);
+#endif /* WIDE_POINTERS */
     if (pDevice == (INO_tdstDevice *)0) {
         return (INO_tdhDevice)0;
     }
 
     pDevice->uwType = uwType;
     uiType = (unsigned int)uwType;
+#if defined(WIDE_POINTERS)
+    if (uiType == INO_C_uwMouse) {
+        uCapsSize = sizeof(INO_PC_tdstAxisDeviceCaps); uStateSize = sizeof(INO_PC_tdstMouseState); iHistStride = sizeof(INO_PC_tdstMouseRecord);
+    } else if (uiType == INO_C_uwKeyboard) {
+        uCapsSize = sizeof(INO_tdstKeyboardCaps); uStateSize = sizeof(INO_tdstKeyboardState); iHistStride = sizeof(INO_tdstKeyboardRecord);
+    } else if (uiType == INO_C_uwJoystick) {
+        uCapsSize = sizeof(INO_PC_tdstAxisDeviceCaps); uStateSize = sizeof(INO_PC_tdstJoyState); iHistStride = sizeof(INO_PC_tdstJoyRecord);
+    } else {
+        return (INO_tdhDevice)0;
+    }
+#else /* WIDE_POINTERS */
     if (uiType == INO_C_uwMouse) {
         uCapsSize = 0x54; uStateSize = 0x38; iHistStride = 0x08;
     } else if (uiType == INO_C_uwKeyboard) {
@@ -203,6 +220,7 @@ INO_tdhDevice __cdecl INO_fn_hCreateDevice(unsigned short uwType, short wHistori
     } else {
         return (INO_tdhDevice)0;
     }
+#endif /* WIDE_POINTERS */
 
     pDevice->p_stCaps = (INO_tdstDevCaps *)INO_PC_pfn_Alloc(uCapsSize);
     if (pDevice->p_stCaps == (INO_tdstDevCaps *)0) {
