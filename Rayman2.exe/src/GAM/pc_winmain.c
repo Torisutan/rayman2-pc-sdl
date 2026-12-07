@@ -166,7 +166,8 @@ extern void __cdecl IPT_PC_fn_vDesactivateAllEntryElements(void);
 #define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
 
 #ifndef USE_SDL
-#if defined(WIN32)
+/* the x86 import slots of the C runtime (none on Windows x64) */
+#if defined(WIN32) && !defined(WIN64)
 extern int   (__cdecl *_imp__access)(const char *pszPath, int iMode);
 extern FILE *(__cdecl *_imp__fopen)(const char *pszPath, const char *pszMode);
 extern int   (__cdecl *_imp__fprintf)(FILE *pFile, const char *pszFmt, ...);

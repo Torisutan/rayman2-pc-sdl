@@ -5,7 +5,8 @@
 /* 0x0042E0C0 */
 __declspec(dllimport) int __cdecl _stricmp(const char *szA, const char *szB);
 
-#if defined(WIN32)
+/* the x86 import slots of the C runtime (none on Windows x64) */
+#if defined(WIN32) && !defined(WIN64)
 extern unsigned int (__cdecl *_imp__fread)(void *pBuffer, unsigned int uSize, unsigned int uCount, FILE *p_stFile);
 #define fread (*_imp__fread)
 #endif

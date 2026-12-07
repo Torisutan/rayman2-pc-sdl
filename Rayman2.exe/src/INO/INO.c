@@ -17,7 +17,8 @@
 INO_tdhDevice INO_PC_a_hDevices_storage[INO_C_wNbMaxDevice];
 #define INO_PC_a_hDevices  (INO_PC_a_hDevices_storage)
 
-#if defined(WIN32)
+/* the x86 import slots of the C runtime (none on Windows x64) */
+#if defined(WIN32) && !defined(WIN64)
 extern long (__cdecl *_imp__time)(long *pTimer);
 extern void (__cdecl *_imp__srand)(unsigned int uiSeed);
 extern int  (__cdecl *_imp__rand)(void);

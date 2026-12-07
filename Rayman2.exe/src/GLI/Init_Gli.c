@@ -55,7 +55,8 @@ long g_lGliInit = 0;
 
 #include "SND/sound3D.h"
 
-#if defined(WIN32)
+/* the x86 import slots of the C runtime (none on Windows x64) */
+#if defined(WIN32) && !defined(WIN64)
 extern void (__cdecl *_imp__exit)(int iStatus);
 #define exit (*_imp__exit)
 #endif
