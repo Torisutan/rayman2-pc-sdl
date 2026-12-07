@@ -391,7 +391,7 @@ static void (*gs_pfnRealSendSprite)(struct GLI_tdstAligned2DVector_ *, MTH_tdxRe
                                     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 static void (*gs_pfnRealSendSpriteUV)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal *, MTH_tdxReal,
                                       struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
-static void (*gs_pfnRealSendSpriteCol)(struct GLI_tdstAligned2DVector_ *, unsigned long *, unsigned long,
+static void (*gs_pfnRealSendSpriteCol)(struct GLI_tdstAligned2DVector_ *, unsigned long *, MTH_tdxReal,
                                        struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 static void (*gs_pfnRealSendTriangles)(struct GLI_tdstAligned2DVector_ *, struct GLI_tdst2DUVValues_ *,
                                        struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
@@ -415,10 +415,10 @@ static void fn_vSendSpriteUV(struct GLI_tdstAligned2DVector_ *p_stVertex, MTH_td
 }
 
 static void fn_vSendSpriteCol(struct GLI_tdstAligned2DVector_ *p_stVertex, unsigned long *p_ulColors,
-                              unsigned long ulArg, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
+                              MTH_tdxReal xZ, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
     gs_a_ulNbSend[REGRESS_C_lSendSpriteCol] += gs_ulCountSend;
-    gs_pfnRealSendSpriteCol(p_stVertex, p_ulColors, ulArg, p_stGlobals);
+    gs_pfnRealSendSpriteCol(p_stVertex, p_ulColors, xZ, p_stGlobals);
 }
 
 static void fn_vSendTriangles(struct GLI_tdstAligned2DVector_ *p_stVertex, struct GLI_tdst2DUVValues_ *p_stUV,
