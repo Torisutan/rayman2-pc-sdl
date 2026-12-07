@@ -7,15 +7,11 @@
  ----------------------------------------------------------------------------------------
  */
 #include "GliGL3vf/GliGL3vf.h"
+#include "GliDX6vf/clip_staging.h"
 
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 #include <string.h>
-
-/* Viewing list of the engine, allocated by the driver (as the Direct3D 6 driver does) */
-#define C_lViewingListBlockSize         0x10018
-#define C_lViewingListSecondarySize     0x30000
-#define C_lViewingListSecondaryOffset   0x10014
 
 /* Driver capabilities (tdstGliCaps, GLI/devinfo.h) */
 #define C_ulDriverCaps      (E_DRV_IsHardware | E_DRV_CanBeWindowed | E_DRV_SupportAlphaTest | E_DRV_ReadjustViewport)
@@ -137,10 +133,11 @@ static void fn_vReadCaps(tdstGliCaps *p_stCaps, long lBpp)
 __declspec(dllexport) void __cdecl
 GLI_DRV_xInitDriver(HWND hwnd, BOOL fullscreen, LONG width, LONG height, int bpp)
 {
-    GLI_g_GliBigGlobals->p_TheZListe = malloc(C_lViewingListBlockSize);
-    memset(GLI_g_GliBigGlobals->p_TheZListe, 0, C_lViewingListBlockSize);
-    *(void **)((unsigned char *)GLI_g_GliBigGlobals->p_TheZListe + C_lViewingListSecondaryOffset) =
-        malloc(C_lViewingListSecondarySize);
+    /* the engine's viewing list, allocated by the driver as the Direct3D 6 driver does */
+    GLI_g_GliBigGlobals->p_TheZListe = malloc(sizeof(GLI_tdstZListe));
+    memset(GLI_g_GliBigGlobals->p_TheZListe, 0, sizeof(GLI_tdstZListe));
+    ((GLI_tdstZListe *)GLI_g_GliBigGlobals->p_TheZListe)->p_ucAllocBase =
+        malloc(GLI_C_lZListeDataSize);
     GLI_g_GliBigGlobals->ulCurrentZTable = 0;
     GLI_DRV_xClearViewingList();
 
