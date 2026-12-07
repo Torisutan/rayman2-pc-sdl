@@ -28,8 +28,9 @@ typedef char            CHAR;
 typedef unsigned short  WORD;
 typedef unsigned int    UINT;
 typedef int             BOOL;
-typedef long            LONG;
-typedef unsigned long   DWORD;
+/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+typedef int             LONG;
+typedef unsigned int    DWORD;
 
 typedef char *          LPSTR;
 typedef const char *    LPCSTR;
