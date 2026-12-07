@@ -19,14 +19,14 @@
 #define SND_C_ulWaitForeverSnd		0xFFFFFFFFUL
 #define SND_C_ulWaitTimedOutSnd		0x102UL
 
-/* OSVERSIONINFOA's layout: SND_fn_bTestSnd_Win32/_WinNT clear 0x25 longs of it */
+/* OSVERSIONINFOA's layout (4-byte DWORDs): SND_fn_bTestSnd_Win32/_WinNT clear 0x25 dwords of it */
 typedef struct SND_tdstOsVersionSnd_
 {
-	unsigned long	dwOSVersionInfoSize;
-	unsigned long	dwMajorVersion;
-	unsigned long	dwMinorVersion;
-	unsigned long	dwBuildNumber;
-	unsigned long	dwPlatformId;
+	unsigned int	dwOSVersionInfoSize;
+	unsigned int	dwMajorVersion;
+	unsigned int	dwMinorVersion;
+	unsigned int	dwBuildNumber;
+	unsigned int	dwPlatformId;
 	char			szCSDVersion[128];
 } SND_tdstOsVersionSnd;
 
