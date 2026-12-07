@@ -393,7 +393,11 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
         unsigned long ulAlphaMask;
         unsigned long ulFullColor;
         unsigned long ulForcedColor;
+#if defined(LINUX)
+        unsigned int aColors[4];    /* the driver reads 4-byte colours; long has 8 bytes on x86_64 Linux */
+#else /* LINUX */
         unsigned long aColors[4];
+#endif /* LINUX */
 
         ulAlphaMask = GLI_BIG_GLOBALS->ulColorInitForSprite & 0xff000000UL;
 

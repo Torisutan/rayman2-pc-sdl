@@ -36,7 +36,11 @@ void (*GLI_DRV_g_vSendSpriteToClip)(                     /* 0x00504530 */
 
 void (*GLI_DRV_g_vSendSpriteToClipWithColors)(           /* 0x00504838 */
         struct GLI_tdstAligned2DVector_ *,
+#if defined(LINUX)
+        unsigned int *,     /* 4-byte colours (long has 8 bytes on x86_64 Linux) */
+#else /* LINUX */
         unsigned long *,
+#endif /* LINUX */
         MTH_tdxReal,
         struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 

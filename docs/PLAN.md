@@ -2771,6 +2771,10 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   per-site `LINUX` branches: `GLD_bClearDevice`/`GLD_bReleaseViewportAndDevice` (a `short` read as
   a dword: the handle passed as it is), the `GamSave.c` suffix dword, `u_Draw.c`'s `aUv` (read as
   float UVs). `AI_VSN_ulSlotCount` (a `long` read as `unsigned long`) is the same size on LP64.
+  Driver interface: `GLI_DRV_vSendSpriteToClipWithColors` reads four 4-byte colours, the engine
+  passed `unsigned long[4]`: `unsigned int` under `LINUX` in `GLI/Object.c` (the text sprites),
+  the function pointer (`GLI_globals.h/.c`), its binding (`Init_Gli.c`) and the regress hook
+  (07.12.2026; before, x86_64 text lost its tint: the selected menu item silver, not yellow).
 - **Big-endian targets (Wii U):** the data files are little-endian. The choices are byte-swapping
   at load time, which needs type information for every relocated block, or an offline data
   converter. Decide it when Phase 4's portability list exists.

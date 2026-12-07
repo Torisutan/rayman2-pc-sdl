@@ -53,7 +53,11 @@ extern void (*GLI_DRV_g_vSendSpriteToClip)(
 /* 0x00504838 */
 extern void (*GLI_DRV_g_vSendSpriteToClipWithColors)(
     struct GLI_tdstAligned2DVector_ *a4_st2DVertex,
+#if defined(LINUX)
+    unsigned int                   *a4_ulColors,    /* 4-byte colours (long has 8 bytes on x86_64 Linux) */
+#else /* LINUX */
     unsigned long                  *a4_ulColors,
+#endif /* LINUX */
     MTH_tdxReal                     xZ,
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals);
 #define GLI_DRV_vSendSpriteToClipWithColors_ (&GLI_DRV_g_vSendSpriteToClipWithColors)

@@ -387,11 +387,18 @@ static void (__cdecl *gs_pfnRealSendElement)(void *, void *);
 
 static unsigned long gs_a_ulNbSend[REGRESS_C_lNbSend];
 
+/* the driver's sprite colours: 4 bytes (GLI/GLI_globals.h) */
+#if defined(LINUX)
+typedef unsigned int REGRESS_tdxSpriteColor;
+#else /* LINUX */
+typedef unsigned long REGRESS_tdxSpriteColor;
+#endif /* LINUX */
+
 static void (*gs_pfnRealSendSprite)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal,
                                     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 static void (*gs_pfnRealSendSpriteUV)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal *, MTH_tdxReal,
                                       struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
-static void (*gs_pfnRealSendSpriteCol)(struct GLI_tdstAligned2DVector_ *, unsigned long *, MTH_tdxReal,
+static void (*gs_pfnRealSendSpriteCol)(struct GLI_tdstAligned2DVector_ *, REGRESS_tdxSpriteColor *, MTH_tdxReal,
                                        struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 static void (*gs_pfnRealSendTriangles)(struct GLI_tdstAligned2DVector_ *, struct GLI_tdst2DUVValues_ *,
                                        struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
@@ -414,7 +421,7 @@ static void fn_vSendSpriteUV(struct GLI_tdstAligned2DVector_ *p_stVertex, MTH_td
     gs_pfnRealSendSpriteUV(p_stVertex, p_xUV, xZ, p_stGlobals);
 }
 
-static void fn_vSendSpriteCol(struct GLI_tdstAligned2DVector_ *p_stVertex, unsigned long *p_ulColors,
+static void fn_vSendSpriteCol(struct GLI_tdstAligned2DVector_ *p_stVertex, REGRESS_tdxSpriteColor *p_ulColors,
                               MTH_tdxReal xZ, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
     gs_a_ulNbSend[REGRESS_C_lSendSpriteCol] += gs_ulCountSend;
