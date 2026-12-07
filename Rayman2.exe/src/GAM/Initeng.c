@@ -698,7 +698,12 @@ extern void *g_AlphabetCharacterPointer;
 extern void __cdecl GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
 unsigned char __cdecl GAM_PC_fn_ucFindLevelNameIndex(char *szName);
 extern unsigned long GAM_PC_g_ulNbFixObject;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
+#endif /* WIN64 */
 extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 extern unsigned int *GAM_PC_g_p_ul4b72f0;
 extern int           GAM_PC_g_l4b72f4;

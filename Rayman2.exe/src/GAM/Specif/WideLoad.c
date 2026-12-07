@@ -32,7 +32,12 @@
 
 /* the engine's fix objects: the persos the fix keeps from level to level (GAM/Initeng.c) */
 extern unsigned long GAM_PC_g_ulNbFixObject;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
+#endif /* WIN64 */
 
 /* retail sizes of what the engine reads from the .gpt streams */
 #define C_ulSizeofFixBlock          0xAC    /* GAM/Initeng.c: aucFixBlock5002C0 */

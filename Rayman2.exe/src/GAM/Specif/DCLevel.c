@@ -57,7 +57,12 @@
 
 /* the PC reader's globals the Dreamcast level replaces (GAM/Initeng.c) */
 extern unsigned long GAM_PC_g_ulNbFixObject;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
+#endif /* WIN64 */
 extern unsigned int *GAM_PC_g_p_ul4b72f0;
 extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 
@@ -174,7 +179,7 @@ static void fn_vDCFixCharacters(void)
     {
         p_ucEntry = fn_p_ucDCAddress(d_stEntry[ulEntry].ulAddress);
         memcpy(&p_stPerso, p_ucEntry, sizeof(void *));
-        GAM_PC_g_a_ulFixObject[ulEntry] = (unsigned long)(size_t)p_stPerso;
+        GAM_PC_g_a_ulFixObject[ulEntry] = (size_t)p_stPerso;
         if (d_stEntry[ulEntry].ulCount != 0x84 || p_stPerso == NULL)
             continue;
         memcpy(&p_stSuperObject, p_ucEntry + 4, sizeof(void *));

@@ -50,7 +50,12 @@ extern void *HIE_g_a_hMatrixStack_backing[];
 extern unsigned long g_hCollisionGeoObj;
 extern unsigned long g_hStaticCollisionGeoObj;
 extern IPT_tdstEntryElement *IPT_g_hEngineMonitoredEntry;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[];
+#endif /* WIN64 */
 extern unsigned long GAM_PC_g_ulNbFixObject;
 extern HIE_tdstSuperObject *gp_stDynamicWorld;
 extern HIE_tdstSuperObject *gp_stInactiveDynamicWorld;
@@ -671,7 +676,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
             if (_bFirstLevelDone && p_stActor != NULL && p_stActor->h_Dynam != NULL)
                 fn_vDynamInit(p_stActor, (tdeObjectTreeInit)0);
         }
-        GAM_PC_g_a_ulFixObject[lIndex] = (unsigned long)p_stActor;
+        GAM_PC_g_a_ulFixObject[lIndex] = (size_t)p_stActor;
     }
 
     GAM_g_ul5013c8 = (unsigned long)fn_p_vRootObject(eWideRootActualWorld, 0);

@@ -35,7 +35,12 @@
 #define C_ulLanguageChosenBit       1006
 
 extern unsigned long GAM_PC_g_ulNbFixObject;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
+#endif /* WIN64 */
 extern char *__cdecl fn_szFindPersonalTypeNameOfPersonalType(long otType);
 extern unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex,
                                             AI_tdstMind *p_stMind, AI_tdstGetSetParam *p_stGetSetParam);

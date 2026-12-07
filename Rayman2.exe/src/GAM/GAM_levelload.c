@@ -36,7 +36,12 @@ extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 
 /* 0x004B7300 */
 extern unsigned long GAM_PC_g_ulNbFixObject;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
+#endif /* WIN64 */
 
 /* 0x004B72F0 */
 unsigned int *GAM_PC_g_p_ul4b72f0;

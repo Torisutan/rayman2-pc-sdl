@@ -67,7 +67,12 @@ static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3
     { return &(h_3dData->stGLIObjectMatrix); }
 #include "GAM/ZeMem.h"
 extern unsigned long GAM_PC_g_ulNbFixObject;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
+#endif /* WIN64 */
 
 void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 
@@ -114,7 +119,11 @@ ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
     unsigned char ucIndex;
 
     for (ucIndex = 0; (unsigned long)ucIndex < GAM_PC_g_ulNbFixObject; ucIndex++)
+#if defined(WIN64)
+        if (GAM_PC_g_a_ulFixObject[ucIndex] == (unsigned __int64)p_stObject)
+#else /* WIN64 */
         if (GAM_PC_g_a_ulFixObject[ucIndex] == (unsigned long)p_stObject)
+#endif /* WIN64 */
             return 1;
     return 0;
 }

@@ -40,7 +40,12 @@ extern void __cdecl CAM_fn_vReInitCameras(void);
 #include "DNM/DNM_types.h"
 
 unsigned long GAM_PC_g_ulNbFixObject;        /* 0x004B7300 */
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 unsigned long GAM_PC_g_a_ulFixObject[21];    /* 0x004B7304 */
+#endif /* WIN64 */
 
 #include "SCT/Sector.h"
 

@@ -37,7 +37,12 @@
 
 extern unsigned long GAM_PC_g_ulNbFixObject;
 extern IPT_tdstInput IPT_g_hInputStructure;
+#if defined(WIN64)
+/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
+extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
+#else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
+#endif /* WIN64 */
 
 #define C_lDCMaxModels      512
 #define C_lDCMaxPairs       1024
