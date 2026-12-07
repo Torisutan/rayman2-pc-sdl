@@ -96,7 +96,7 @@ struct FIL_tdstConcatFile_;
 void __cdecl fn_vDestroyConcatFileHandle(struct FIL_tdstConcatFile_ *hConcatFile);
 
 /* 0x00492fc0 */
-long __cdecl FIL_FUN_00492fc0(FILE *pFile,
+long __cdecl FIL_PC_fn_lFindRiffSection(FILE *pFile,
                               const char *szSectionName,
                               const char *szExtension);
 

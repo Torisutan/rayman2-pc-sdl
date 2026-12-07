@@ -4,27 +4,7 @@
 
 struct tdstBlockInfoPriv_;
 
-extern unsigned int *g_ulMMGTable_storage;
-#define g_p_ulMMGTable (g_ulMMGTable_storage)
-
-typedef struct tdstChannelInfo_ {
-    unsigned long ulThreadId;
-    unsigned char ucGroupId;
-    unsigned char a_ucPad[3];
-} tdstChannelInfo;
-
-typedef struct tdstGeneralChannelInfo_ {
-    unsigned char    ucNbChannelUsed;
-    unsigned char    ucMaxNbChannel;
-    unsigned char    a_ucPad[2];
-    tdstChannelInfo *d_stTabChannelInfo;
-} tdstGeneralChannelInfo;
-
-/* 0x0050B1E0 */
-extern tdstGeneralChannelInfo *const g_p_stMmgGeneralChannelInfo;
-extern tdstGeneralChannelInfo g_stMmgGeneralChannelInfo_storage;
-
-#define MMG_M_p_TabChannelInfo (g_stMmgGeneralChannelInfo_storage.d_stTabChannelInfo)
+extern unsigned int *MMG_PC_g_p_ulMMGTable;   /* 0x00510BA4 */
 
 #define C_ucMmgInvalidGroup 0xff
 

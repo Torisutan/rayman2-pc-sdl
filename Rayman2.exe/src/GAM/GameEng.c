@@ -78,11 +78,11 @@ void fn_vClearDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector);
 
 void fn_vDesinitInactivePerso();
 
-#define GAM_g_hMainCharacterSO   (GAM_g_stEngineStructure.g_hMainActor)
+#define GAM_g_hMainCharacterSO   (g_stEngineStructure.g_hMainActor)
 
-#define GAM_g_cCameraMode        (GAM_g_stEngineStructure.cCameraMode)             /* 0x500FAC */
+#define GAM_g_cCameraMode        (g_stEngineStructure.cCameraMode)             /* 0x500FAC */
 #include "GAM/STRUCTUR/Engmode.h"
-#define GAM_g_ulDisplayMode      (GAM_g_stEngineStructure.ulDisplayMode)           /* 0x5003E0 */
+#define GAM_g_ulDisplayMode      (g_stEngineStructure.ulDisplayMode)           /* 0x5003E0 */
 
 #include "MEC/dnmcame.h"
 
@@ -162,7 +162,7 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
                 return;
         }
 
-        fn_vWaterStreakEffect(&GAM_g_stEngineStructure.stViewportAttr, hCharacter, GAM_g_ulDisplayMode);
+        fn_vWaterStreakEffect(&g_stEngineStructure.stViewportAttr, hCharacter, GAM_g_ulDisplayMode);
 
         PRF_fn_vStartChrono(PRF_C_ulFctParticles, hCharacter);
         fn_vMSPrtSrcSourceGenerateParticles(hCharacter);
@@ -483,13 +483,12 @@ void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
     HIE_fn_bPopMatrix();
 }
 
-#define GAM_g_hDevice3D             (GAM_g_stEngineStructure.hGLDDevice)             /* 0x500454 */
-#define GAM_g_hViewport3D           (GAM_g_stEngineStructure.hGLDViewport)           /* 0x500456 */
-#define GAM_g_hGLDFixViewport       (GAM_g_stEngineStructure.hGLDFixViewport)        /* 0x5004D0 */
-#define GAM_g_hDrawSemaphore        (GAM_g_stEngineStructure.hDrawSem)               /* 0x5004CC */
+#define GAM_g_hDevice3D             (g_stEngineStructure.hGLDDevice)             /* 0x500454 */
+#define GAM_g_hViewport3D           (g_stEngineStructure.hGLDViewport)           /* 0x500456 */
+#define GAM_g_hGLDFixViewport       (g_stEngineStructure.hGLDFixViewport)        /* 0x5004D0 */
+#define GAM_g_hDrawSemaphore        (g_stEngineStructure.hDrawSem)               /* 0x5004CC */
 /* 0x0049F81C */
-static const unsigned char GAM_g_ucEraseBackground_storage = 1;
-#define GAM_g_ucEraseBackground     (GAM_g_ucEraseBackground_storage)
+static const unsigned char gc_EraseBackground = 1;
 #define GAM_g_ucMirrorDisplayMode   GAM_g_bInGameMenu   /* 0x004B9BC8 */
 
 #if defined(USE_SDL)
@@ -504,7 +503,7 @@ __declspec(dllimport) unsigned long __stdcall WaitForSingleObject(void *hHandle,
 #endif /* USE_SDL */
 
 /* 0x0044C440 */
-extern void __cdecl FUN_0044c440(void);
+extern void SHW_fn_vInitShadowCounter(void);
 
 /* 0x0040AD00 */
 extern unsigned short __cdecl fn_hGetGLDDevice(int);
@@ -541,7 +540,6 @@ void __cdecl fn_vSendBackGroundColor(HIE_tdstSuperObject *hSprObjSector)
 /* 0x00429F70 */
 unsigned char __cdecl GLI_PC_fn_bSubmitAngleQuad(void *hCamSector, void *hCamera, void *p_stVpt);
 
-extern void __cdecl FUN_0044c440(void);   /* 0x5115D0 */
 extern void __cdecl GLI_PC_fn_vDisplayMagicMirror(void *pvParam);
 
 #include "GAM/ErrGame.h"
@@ -583,7 +581,7 @@ void GAM_fn_vEngine(void)
     SND_fn_vSynchroSound();   /* 0x452B70 */
     PRF_fn_vStopChrono(PRF_C_ulFctSound, PRF_C_pvMisc);
     M_IfCanDoDraw()           /* counts per draw (SCT/Sector.c) */
-    FUN_0044c440();
+    SHW_fn_vInitShadowCounter();
 
     M_IfCanDoFullStep()
     if (!fn_bIsEngineInPause())
@@ -593,10 +591,10 @@ void GAM_fn_vEngine(void)
         PRF_fn_vStartChrono(PRF_C_ulFctLogic, PRF_C_pvMisc);
         HIE_fn_vInvalidateAllGlobalMatrices();
 
-        if (GAM_g_stEngineStructure.g_hNextMainActor != NULL)
+        if (g_stEngineStructure.g_hNextMainActor != NULL)
         {
-            GAM_g_hMainCharacterSO    = GAM_g_stEngineStructure.g_hNextMainActor;
-            GAM_g_stEngineStructure.g_hNextMainActor = NULL;
+            GAM_g_hMainCharacterSO    = g_stEngineStructure.g_hNextMainActor;
+            g_stEngineStructure.g_hNextMainActor = NULL;
         }
 
         fn_vUpdateDynamicHierarchy();
@@ -639,7 +637,7 @@ void GAM_fn_vEngine(void)
     fn_vActualizeEngineClock();
 
     M_IfCanDoDraw()
-    if (GAM_g_ucEraseBackground)
+    if (gc_EraseBackground)
     {
         if (GLD_bClearViewportWithChoice(GAM_g_hDevice3D, GAM_g_hGLDFixViewport, 3) == 0)
         {
@@ -663,7 +661,7 @@ void GAM_fn_vEngine(void)
 
     M_IfCanDoDraw()
     if (GLD_bRequestWriteToViewport(GAM_g_hDevice3D, GAM_g_hViewport3D,
-                                    &GAM_g_stEngineStructure.stViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
+                                    &g_stEngineStructure.stViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
     {
         M_GameFatalError(E_uwGameCantWriteToViewPort);
     }
@@ -687,14 +685,14 @@ void GAM_fn_vEngine(void)
 
         PRF_fn_vStartChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
-            &stCameraPos, GAM_g_hDevice3D, GAM_g_hViewport3D, &GAM_g_stEngineStructure.stViewportAttr,
+            &stCameraPos, GAM_g_hDevice3D, GAM_g_hViewport3D, &g_stEngineStructure.stViewportAttr,
             hCamSector, GAM_g_ulDisplayMode);
         PRF_fn_vStopChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 
         if (GAM_g_ucMirrorDisplayMode)
-            GLI_PC_fn_vDisplayMagicMirror(&GAM_g_stEngineStructure.stFixViewportAttr);
+            GLI_PC_fn_vDisplayMagicMirror(&g_stEngineStructure.stFixViewportAttr);
         else
-            GLI_PC_fn_bSubmitAngleQuad(hCamSector, hCamera, &GAM_g_stEngineStructure.stViewportAttr);
+            GLI_PC_fn_bSubmitAngleQuad(hCamSector, hCamera, &g_stEngineStructure.stViewportAttr);
     }
 }
 
@@ -764,7 +762,7 @@ void fn_vDisplayAll(void)
 {
 
     PRF_fn_vStartChrono(PRF_C_ulFctSendToViewport, PRF_C_pvSendToViewPort);
-    GLI_xSendListToViewport(&GAM_g_stEngineStructure.stViewportAttr);
+    GLI_xSendListToViewport(&g_stEngineStructure.stViewportAttr);
     PRF_fn_vStopChrono(PRF_C_ulFctSendToViewport, PRF_C_pvSendToViewPort);
 
     if (GLD_bWriteToViewportFinished(GAM_g_hDevice3D, GAM_g_hViewport3D) == 0)
@@ -1008,22 +1006,22 @@ void fn_vDisplayFix(void)
     if (GAM_g_ucRefreshUi)
         GLI_RefreshUiSurfaceUnsynchronized(&GAM_PC_g_stUiSurface);
 
-    GLI_ClearZBufferRegion(GAM_g_stEngineStructure.stFixViewportAttr.dwLeftInPixForClip, GAM_g_stEngineStructure.stFixViewportAttr.dwRightInPixForClip,
-                           GAM_g_stEngineStructure.stFixViewportAttr.dwTopInPixForClip, GAM_g_stEngineStructure.stFixViewportAttr.dwBottomInPixForClip);
+    GLI_ClearZBufferRegion(g_stEngineStructure.stFixViewportAttr.dwLeftInPixForClip, g_stEngineStructure.stFixViewportAttr.dwRightInPixForClip,
+                           g_stEngineStructure.stFixViewportAttr.dwTopInPixForClip, g_stEngineStructure.stFixViewportAttr.dwBottomInPixForClip);
 
     GLI_xClearViewingList();
 
     if (GLD_bRequestWriteToViewport(GAM_g_hDevice3D, GAM_g_hGLDFixViewport,
-                                    &GAM_g_stEngineStructure.stFixViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
+                                    &g_stEngineStructure.stFixViewportAttr, (unsigned long *)&bEnabledWrite) == 0)
     {
         M_GameFatalError(E_uwGameCantWriteToViewPort);
     }
 
-    GEO_fn_vComputeCameraParametersForCulling(&GAM_g_stEngineStructure.stFixViewportAttr, 0.0f);
+    GEO_fn_vComputeCameraParametersForCulling(&g_stEngineStructure.stFixViewportAttr, 0.0f);
 
-    HIE_fn_bSendSPOToFixViewport(&GAM_g_stEngineStructure.stFixViewportAttr, GAM_g_ulDisplayMode);
-    AGO_vDisplayGAUGES(&GAM_g_stEngineStructure.stFixViewportAttr);
-    GLI_xSendListToViewport(&GAM_g_stEngineStructure.stFixViewportAttr);
+    HIE_fn_bSendSPOToFixViewport(&g_stEngineStructure.stFixViewportAttr, GAM_g_ulDisplayMode);
+    AGO_vDisplayGAUGES(&g_stEngineStructure.stFixViewportAttr);
+    GLI_xSendListToViewport(&g_stEngineStructure.stFixViewportAttr);
 
     if (GLD_bWriteToViewportFinished(GAM_g_hDevice3D, GAM_g_hGLDFixViewport) == 0)
     {

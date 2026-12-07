@@ -13,8 +13,8 @@
 
 #include "GAM/Actions/CollSet.h"
 
-extern DNM_tdstMecObstacle COL_g_stCollisionCase_storage[];
-DNM_tdstMecObstacle *g_a_stObstacle = COL_g_stCollisionCase_storage;
+extern DNM_tdstMecObstacle COL_g_stCollisionCase[];
+DNM_tdstMecObstacle *g_a_stObstacle = COL_g_stCollisionCase;
 
 extern MTH_tdxReal g_xZWater;
 

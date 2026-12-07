@@ -50,7 +50,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stUpdatePosition(
     {
         CAM_fn_vRemindSpeed(hCineinfo,DNM_M_p_stReportGetAbsoluteCurrSpeed(DNM_M_p_stDynamicsGetReport(p_stDynamics)));
         CAM_fn_vRemindPos(stStruct.hCineinfo,DNM_M_p_stReportGetAbsoluteCurrPosition(DNM_M_p_stDynamicsGetReport(p_stDynamics)));
-        CAM_fn_vRemindTime(stStruct.hCineinfo,M_xGetUsefulDeltaTimeInSeconds(GAM_g_stEngineStructure.stEngineTimer));
+        CAM_fn_vRemindTime(stStruct.hCineinfo,M_xGetUsefulDeltaTimeInSeconds(g_stEngineStructure.stEngineTimer));
     }
 
     CAM_fn_vUpdateGeneralCamera(&stStruct);
@@ -741,7 +741,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stAssociateViewport(
         GAM_fn_vChangeCharacterForMicro(hNewCamera);
     }
 
-    if ((hOldCamera != NULL) && (GAM_g_stEngineStructure.h_StdCamCaracter != hOldCamera))
+    if ((hOldCamera != NULL) && (g_stEngineStructure.h_StdCamCaracter != hOldCamera))
     {
         if (lDeactived == 1)
             CAM_fn_vActivateCamera(hOldCineInfo, 0, FALSE);
@@ -1574,6 +1574,6 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stCameraMode(
     AI_tdstGetSetParam stValue;
 
     M_EvalNextParameter(&stValue);
-    GAM_g_stEngineStructure.cCameraMode = (char)M_GetSetParam_lValue(&stValue);
+    g_stEngineStructure.cCameraMode = (char)M_GetSetParam_lValue(&stValue);
     return (p_stTree);
 }

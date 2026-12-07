@@ -101,7 +101,7 @@ MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void)
     fn_v3dDataSetCurrentObjectsTable(h_3dData, NULL);
     fn_v3dDataSetInitialObjectsTable(h_3dData, NULL);
 
-    h_3dData->ulStartTime = GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount;
+    h_3dData->ulStartTime = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount;
     h_3dData->bSkipCurrentFrame = 0;
     h_3dData->ulTimeDelay = 0;
     h_3dData->sLastFrame = -1;

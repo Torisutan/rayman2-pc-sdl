@@ -19,7 +19,7 @@
 void CAM_fn_vLoadCameraConstants(void);
 #define CAM_p_vLoadCameraConstants   CAM_fn_vLoadCameraConstants
 
-#define CAM_g_hDrawSemaphore     (GAM_g_stEngineStructure.hDrawSem)   /* 0x5004CC */
+#define CAM_g_hDrawSemaphore     (g_stEngineStructure.hDrawSem)   /* 0x5004CC */
 
 void *__cdecl CAM_fn_p_stGetViewPortManagement(long _lViewportNumber)
 {
@@ -30,7 +30,7 @@ void *__cdecl CAM_fn_p_stGetViewPortManagement(long _lViewportNumber)
 	)
 		return NULL;
 	else
-		return(&((tdxHandleToViewportManagement)GAM_g_stEngineStructure.a_hViewportArray)[_lViewportNumber - 1]);
+		return(&((tdxHandleToViewportManagement)g_stEngineStructure.a_hViewportArray)[_lViewportNumber - 1]);
 }
 
 HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber)
@@ -68,7 +68,7 @@ void __cdecl CAM_fn_vReInitCameras(void)
         hViewport->bValid = FALSE;
     }
 
-    LST2_M_DynamicForEachMovingElementOf(&GAM_g_stEngineStructure.hCameraList,p_stTempNodeCamera, p_stNextNodeCamera, i)
+    LST2_M_DynamicForEachMovingElementOf(&g_stEngineStructure.hCameraList,p_stTempNodeCamera, p_stNextNodeCamera, i)
     {
         if (p_stTempNodeCamera != NULL)
         {
@@ -94,7 +94,7 @@ void __cdecl CAM_fn_vInitCameras(void)
 	tdxHandleToViewportManagement	hViewport;
 
 	lSize = sizeof(struct tdstViewportManagement_) * CAM_Nb_Viewport;
-	GAM_g_stEngineStructure.a_hViewportArray = (tdxHandleToViewportManagement)CAM_p_pGameMallocInHLM(lSize);
+	g_stEngineStructure.a_hViewportArray = (tdxHandleToViewportManagement)CAM_p_pGameMallocInHLM(lSize);
 
 	CAM_fn_vReInitCameras();
 
@@ -154,11 +154,11 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
     if (!MTH_M_bEqual(xFocal, xAngle))
     {
 		GLI_xSetCameraAspectAndRatio(p_Camera, xFocal, xRatio);
-		GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_Camera);
-		GLI_xAdjustCameraToViewport(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_Camera);
+		GLI_xSetViewportCamera(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, p_Camera);
+		GLI_xAdjustCameraToViewport(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, p_Camera);
     }
     else
-		GLI_xSetViewportCamera(GAM_g_stEngineStructure.hGLDDevice, GAM_g_stEngineStructure.hGLDViewport, p_Camera);
+		GLI_xSetViewportCamera(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, p_Camera);
 
     GAM_PC_M_bReleaseDrawSemaphore(CAM_g_hDrawSemaphore);
 }
@@ -172,7 +172,7 @@ void __cdecl CAM_fn_vCameraManagement(void)
     tdxHandleToViewportManagement   hViewport;
     long                            i;
 
-    LST2_M_DynamicForEachElementOf(&GAM_g_stEngineStructure.hCameraList, p_stNodeCamera, i)
+    LST2_M_DynamicForEachElementOf(&g_stEngineStructure.hCameraList, p_stNodeCamera, i)
     {
         if (p_stNodeCamera != NULL)
         {

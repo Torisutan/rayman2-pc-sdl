@@ -80,7 +80,7 @@ static int SND_pc_g_iBankEndFlag = 1;   /* 0x004A2528 */
 void __cdecl SND_pc_fn_vSetSoundFixedGlobal(double dValue)
 {
     long lFixed = (long)(dValue * 65536.0);
-    SND_pc_g_ul4A2438 = 0;
+    SND_PC_g_ulSoundFixedValueUsed = 0;
     SND_pc_g_lSoundFixedValue = lFixed;
 }
 

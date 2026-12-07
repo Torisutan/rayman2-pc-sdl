@@ -99,7 +99,7 @@ void __cdecl AGO_vInit(void)
 MTH_tdxReal AGO_fGetTimeInSeconds(void)
 {
 
-    return MTH_M_xMul(MTH_M_xLongToReal(GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), MTH_M_xConstFloatToReal(0.001f));
+    return MTH_M_xMul(MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), MTH_M_xConstFloatToReal(0.001f));
 }
 
 AGO_Part AGO_g_AGO[AGO_MAX_NUMBER_OF_AGOS + 1];   /* 0x004E5800 */

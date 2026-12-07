@@ -1050,7 +1050,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_SPO_GetDrawFlag(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetFrameLength(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    M_Full_GetSetParam_Float(p_stValue, GAM_g_stEngineStructure.stEngineTimer.xFrameLength);
+    M_Full_GetSetParam_Float(p_stValue, g_stEngineStructure.stEngineTimer.xFrameLength);
     return (p_stTree);
 }
 
@@ -1452,8 +1452,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdstSuperObject *p_Super
                 int iNbFrames = MTH_M_xRealToLong(
                     MTH_M_xAdd(
                         MTH_M_xDiv(
-                            MTH_M_xLongToReal(M_ulGetUsefulDeltaTimeInMilliSeconds(GAM_g_stEngineStructure.stEngineTimer)),
-                            MTH_M_xMul(M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), MTH_M_xLongToReal(1000))
+                            MTH_M_xLongToReal(M_ulGetUsefulDeltaTimeInMilliSeconds(g_stEngineStructure.stEngineTimer)),
+                            MTH_M_xMul(M_xGetFrameLength(g_stEngineStructure.stEngineTimer), MTH_M_xLongToReal(1000))
                         ),
                         MTH_C_Inv2
                     )

@@ -2503,7 +2503,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetCurrentLanguageId(
 AI_tdstNodeInterpret *__cdecl fn_p_stGetNbLanguages(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-    M_Full_GetSetParam_Integer(p_stValue,(long)GAM_g_stEngineStructure.ucNbLanguages);
+    M_Full_GetSetParam_Integer(p_stValue,(long)g_stEngineStructure.ucNbLanguages);
     return(p_stTree);
 }
 
@@ -2515,7 +2515,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetLanguageText(
 
     M_EvalNextParameter(&stParam);
 
-    M_Full_GetSetParam_String(p_stValue,((tdstLanguageStructure *)GAM_g_stEngineStructure.p_stLanguageTable)[M_GetSetParam_lValue(&stParam)].szLanguageText);
+    M_Full_GetSetParam_String(p_stValue,((tdstLanguageStructure *)g_stEngineStructure.p_stLanguageTable)[M_GetSetParam_lValue(&stParam)].szLanguageText);
     return(p_stTree);
 }
 

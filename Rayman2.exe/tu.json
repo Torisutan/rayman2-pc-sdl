@@ -592,7 +592,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/pc_text_render.c",
+   "src": "src/SHW/ShadDraw.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },

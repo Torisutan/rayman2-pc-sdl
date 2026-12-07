@@ -660,7 +660,7 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
     }
 
     if (ulType == HIE_C_ulIPO_Mirror) {
-        if (DAT_005115c9 != '\0') {
+        if (bViewingInMirror) {
             hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
             hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
             MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));

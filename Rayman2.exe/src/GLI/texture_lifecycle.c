@@ -11,7 +11,7 @@ long __cdecl GLI_PC_fn_lReduceTexturesToVramBudget(void); /* 0x0042d270 */
 extern long GLI_PC_g_lTexturesMemMode;
 
 /* 0x00426940 */
-unsigned long GLI_g_ul503d58;
+unsigned long GLI_PC_g_ulSizeOfConvertBufferMipMapping;
 
 #include "GLI/Memory.h"
 #include "FIL/File.h"
@@ -40,7 +40,7 @@ void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel)
     GLI_PC_fn_vReleaseTextureSlotsOfKey(ucChannel);
 }
 
-long __cdecl FUN_00425010(long lSize)
+long __cdecl GLI_PC_fn_lGetLodLevelFromSize(long lSize)
 {
     if (lSize > 0x2000)
         return 13;
@@ -74,9 +74,9 @@ void __cdecl GLI_PC_fn_vSetTextureLodFromMinSide(GLI_tdstTexture *p_stTexture)
 
     if (p_stTexture->uwHeight > 1 && p_stTexture->uwWidth > 1) {
         p_stTexture->lNumberOfLod =
-            ((FUN_00425010(p_stTexture->uwHeight) < FUN_00425010(p_stTexture->uwWidth))
-                 ? FUN_00425010(p_stTexture->uwHeight)
-                 : FUN_00425010(p_stTexture->uwWidth)) + 1;
+            ((GLI_PC_fn_lGetLodLevelFromSize(p_stTexture->uwHeight) < GLI_PC_fn_lGetLodLevelFromSize(p_stTexture->uwWidth))
+                 ? GLI_PC_fn_lGetLodLevelFromSize(p_stTexture->uwHeight)
+                 : GLI_PC_fn_lGetLodLevelFromSize(p_stTexture->uwWidth)) + 1;
     }
 }
 
@@ -110,16 +110,16 @@ void __cdecl GLI_PC_fn_vUnLoadTexturesViaSlot(void)
 
 void __cdecl GLI_PC_fn_vAllocConvertBufferMipMapping(void)
 {
-    GLI_g_ul503d58 = GLI_PC_fn_vTrackMaxTextureBytes();
-    if (GLI_g_ul503d58 != 0) {
-        GLI_gs_p_ConvertBufferMipMapping = GLI_PC_fn_p_vAlloc(GLI_g_ul503d58);
+    GLI_PC_g_ulSizeOfConvertBufferMipMapping = GLI_PC_fn_vTrackMaxTextureBytes();
+    if (GLI_PC_g_ulSizeOfConvertBufferMipMapping != 0) {
+        GLI_gs_p_ConvertBufferMipMapping = GLI_PC_fn_p_vAlloc(GLI_PC_g_ulSizeOfConvertBufferMipMapping);
         (*GLI_g_pfn_SetCommonData)("ConvertBufferMipMapping", GLI_gs_p_ConvertBufferMipMapping);
     }
 }
 
 void __cdecl GLI_PC_fn_vFreeConvertBufferAndConcatFile(void)
 {
-    if (GLI_g_ul503d58 != 0)
+    if (GLI_PC_g_ulSizeOfConvertBufferMipMapping != 0)
         GLI_PC_fn_vFree(&GLI_gs_p_ConvertBufferMipMapping);
     FIL_fn_vFreeGlobalHandleToFileInConcatFile();
 }

@@ -42,7 +42,7 @@ short __cdecl INO_PC_ReadKeyboard(INO_tdstDevice *pDevice);
 short __cdecl INO_PC_ReadJoystick(INO_tdstDevice *pDevice);
 float __cdecl INO_PC_xGetMouseAxis(INO_tdstDevice *pDevice);
 
-extern unsigned short INO_PC_g_a_wActiveKey_storage[];    /* INO/INO.c */
+extern unsigned short INO_g_a_wActiveKey[];    /* INO/INO.c */
 
 #define C_wMaxActiveKey   0x80
 #define C_lWheelDelta     120
@@ -295,7 +295,7 @@ static short fn_wSetupKeyboard(INO_tdstDevice *pDevice)
 
     for ( uiIndex = 0; uiIndex < C_wMaxActiveKey; uiIndex++ )
     {
-        INO_PC_g_a_wActiveKey_storage[uiIndex] = 0;
+        INO_g_a_wActiveKey[uiIndex] = 0;
     }
     INO_PC_g_uwActiveKeyCount = 0;
 

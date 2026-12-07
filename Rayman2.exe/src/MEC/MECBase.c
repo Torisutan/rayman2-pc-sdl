@@ -199,7 +199,7 @@ long MEC_fn_lComputeCall(DNM_tdstDynamics *p_stDynamic,
     {
 
         lNbFrame = MTH_M_xRealToLong(MTH_M_xAdd(
-                    MTH_M_xDiv(xDT, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer)),
+                    MTH_M_xDiv(xDT, M_xGetFrameLength(g_stEngineStructure.stEngineTimer)),
                     MTH_C_Inv2));
         lCall = 1;
         if (lNbFrame > 4 && MTH_M_bGreater(MTH3D_M_xNormVector(&stVector), MTH_C_Inv2))
@@ -352,8 +352,8 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
     hInvRefMatrix = &stInvMatrix;
     DNM_M_vDynamicsSetComputeInvertMatrix(p_stDynamic, 1  );
 
-    lNbFrame = MTH_M_xRealToLong(MTH_M_xAdd(MTH_M_xDiv(xDT, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer)), MTH_C_Inv2));
-    xDT      = MTH_M_xMul(M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), MTH_M_xLongToReal(lNbFrame));
+    lNbFrame = MTH_M_xRealToLong(MTH_M_xAdd(MTH_M_xDiv(xDT, M_xGetFrameLength(g_stEngineStructure.stEngineTimer)), MTH_C_Inv2));
+    xDT      = MTH_M_xMul(M_xGetFrameLength(g_stEngineStructure.stEngineTimer), MTH_M_xLongToReal(lNbFrame));
 
     DNM_M_ulReportSetSurfaceState(&g_stReport, 0);
     g_lCallCounter = 0;
@@ -506,7 +506,7 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
         MEC_RT_fn_vAdjustScaleData(p_stDynamic, hRefMatrix, hInvRefMatrix);
 
     MTH3D_M_vMulScalarVector(DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic),
-                             M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer),
+                             M_xGetFrameLength(g_stEngineStructure.stEngineTimer),
                              DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic));
     POS_fn_vRotateVector(DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic),
                          hCurrentMatrix,
@@ -525,24 +525,24 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
                 DNM_M_p_stDynamicsGetSpeedAnim(p_stDynamic));
 
         if (DNM_M_bDynamicsIsProposeSpeed(p_stDynamic))
-            MEC_RT_fn_vProposeSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
+            MEC_RT_fn_vProposeSpeed(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsStream(p_stDynamic))
         {
             if (DNM_M_xDynamicsGetStreamPriority(p_stDynamic) == MTH_C_ZERO)
-                MEC_RT_fn_vAddStream(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), 1  );
+                MEC_RT_fn_vAddStream(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer), 1  );
         }
 
-        MEC_RT_fn_vInertia(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
+        MEC_RT_fn_vInertia(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsGravity(p_stDynamic))
-            MEC_RT_fn_vGravitySpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer));
+            MEC_RT_fn_vGravitySpeed(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer));
 
         if (DNM_M_bDynamicsIsImposeSpeed(p_stDynamic))
-            MEC_fn_vImposeSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
+            MEC_fn_vImposeSpeed(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsAddSpeed(p_stDynamic))
-            MEC_RT_fn_vAddSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
+            MEC_RT_fn_vAddSpeed(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
         if (DNM_M_bDynamicsIsImposeRotation(p_stDynamic))
         {
@@ -555,16 +555,16 @@ DNM_tdstDynamics * __cdecl MEC_p_stDynamicsBaseMechanics(
         if (DNM_M_bDynamicsIsStream(p_stDynamic))
         {
             if (DNM_M_xDynamicsGetStreamPriority(p_stDynamic) == MTH_C_ONE)
-                MEC_RT_fn_vAddStream(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), 0  );
+                MEC_RT_fn_vAddStream(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer), 0  );
         }
 
         if (DNM_M_bDynamicsIsSpeedLimit(p_stDynamic))
-            MEC_RT_fn_vSpeedLimit(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
+            MEC_RT_fn_vSpeedLimit(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer), hRefMatrix, hInvRefMatrix);
 
-        MEC_RT_fn_vComputeSpeed(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer));
+        MEC_RT_fn_vComputeSpeed(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer));
 
         if (DNM_M_bDynamicsIsAdvancedSize(p_stDynamic))
-            MEC_RT_fn_vComputeInertiaTranslation(p_stDynamic, M_xGetFrameLength(GAM_g_stEngineStructure.stEngineTimer));
+            MEC_RT_fn_vComputeInertiaTranslation(p_stDynamic, M_xGetFrameLength(g_stEngineStructure.stEngineTimer));
 
         if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
             POS_fn_vCopyMatrix(hPrevPreviousMatrix, hPreviousMatrix);

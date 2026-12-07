@@ -707,7 +707,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscCondition(
     {
     case eCond_EngineReinitRequested:
 
-        *p_lValue = (long) ( GAM_g_stEngineStructure . eEngineMode != E_EM_ModePlaying ) ;
+        *p_lValue = (long) ( g_stEngineStructure . eEngineMode != E_EM_ModePlaying ) ;
         return p_stTree;
 
     case eCond_CmtIdentifierContainsMask:
@@ -1636,7 +1636,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsInDemoMode(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     (void)p_SuperObjPerso;
-    *p_lValue = GAM_g_stEngineStructure.xDemoMode;
+    *p_lValue = g_stEngineStructure.xDemoMode;
     return p_stTree;
 }
 

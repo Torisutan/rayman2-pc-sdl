@@ -307,7 +307,7 @@ void GAM_fn_vWideLoadFamilyList(SNA_tdxWideAddress _xLastFamily)
     fn_vAddFamilyAndPrevious(&stList, _xLastFamily, 0);
     for (hFamily = LST2_M_DynamicGetFirstElement(&stList); hFamily != NULL;
          hFamily = LST2_M_DynamicGetNextElement(hFamily))
-        hFamily->hFatherDyn = &GAM_g_stEngineStructure.hFamilyList;
+        hFamily->hFatherDyn = &g_stEngineStructure.hFamilyList;
 }
 
 /*----------------------------------------------------------------------------------------*/

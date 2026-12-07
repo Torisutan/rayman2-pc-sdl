@@ -6945,7 +6945,7 @@
 },
 {
 "addr": "0x00425010",
-"name": "FUN_00425010",
+"name": "GLI_PC_fn_lGetLodLevelFromSize",
 "src": "src/GLI/texture_lifecycle.c",
 "len": 161,
 "verdict": "EXACT"
@@ -7745,7 +7745,7 @@
 "addr": "0x0042B480",
 "name": "GLI_PC_fn_vBlendScanlineRGB",
 "src": "src/GLI/DevVpt.c",
-"len": 548,
+"len": 546,
 "verdict": "MISMATCH"
 },
 {
@@ -11089,36 +11089,36 @@
 },
 {
 "addr": "0x0044C310",
-"name": "GAM_PC_fn_vCreateTextRenderResources",
-"src": "src/GAM/pc_text_render.c",
+"name": "SHW_fn_vInitShadow",
+"src": "src/SHW/ShadDraw.c",
 "len": 302,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044C440",
-"name": "FUN_0044c440",
-"src": "src/GAM/Objinit.c",
+"name": "SHW_fn_vInitShadowCounter",
+"src": "src/SHW/ShadDraw.c",
 "len": 10,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044C450",
 "name": "SHW_fn_vSentToViewPort",
-"src": "src/SCT/Sectdraw.c",
+"src": "src/SHW/ShadDraw.c",
 "len": 228,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0044C540",
 "name": "SHW_fn_vComputeZofShadowPoint",
-"src": "src/SCT/Sector.c",
+"src": "src/SHW/ShadDraw.c",
 "len": 46,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044C570",
 "name": "SHW_fn_vDrawShadow",
-"src": "src/SCT/Sector.c",
+"src": "src/SHW/ShadDraw.c",
 "len": 2021,
 "verdict": "MISMATCH"
 },
@@ -11215,14 +11215,14 @@
 },
 {
 "addr": "0x0044D410",
-"name": "FUN_0044d410",
+"name": "SNA_PC_fn_vSetSaveLoadFix",
 "src": "src/MMG/SNA_reloc.c",
 "len": 8,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0044D420",
-"name": "FUN_0044d420",
+"name": "SNA_PC_fn_vSetSaveLoadLevel",
 "src": "src/MMG/SNA_reloc.c",
 "len": 8,
 "verdict": "EXACT"
@@ -18505,7 +18505,7 @@
 "name": "fn_lAddColor",
 "src": "src/AI/Function.c",
 "len": 200,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0047D6A0",
@@ -22086,7 +22086,7 @@
 },
 {
 "addr": "0x00492FC0",
-"name": "FIL_FUN_00492fc0",
+"name": "FIL_PC_fn_lFindRiffSection",
 "src": "src/FIL/File.c",
 "len": 405,
 "verdict": "MISMATCH"

@@ -58,17 +58,12 @@ static FIL_tdstRiffChunkScratch  FIL_g_stRiffChunkScratch;
 #define FIL_g_aucRiffTypeScratch   ((char *)FIL_g_stRiffHeaderScratch.aucType)
 #define FIL_g_aucRiffChunkScratch  ((char *)&FIL_g_stRiffChunkScratch)
 #define FIL_g_ulRiffChunkSize      (FIL_g_stRiffChunkScratch.ulChunkSize)
-/* 0x4a6914 */
-static const char FIL_g_szAviFourCc_storage[]  = "AVI ";
-static const char FIL_g_szRiffFourCc_storage[] = "RIFF";
-#define FIL_g_szAviFourCc  (FIL_g_szAviFourCc_storage)
-#define FIL_g_szRiffFourCc (FIL_g_szRiffFourCc_storage)
 
-/* 0x4a6924 */
-static const char FIL_g_szCntExt_storage[] = ".CNT";
-static const char FIL_g_szModeRb_storage[] = "rb";
-#define FIL_g_szCntExt  (FIL_g_szCntExt_storage)
-#define FIL_g_szModeRb  (FIL_g_szModeRb_storage)
+static const char FIL_PC_C_szAviFourCc[]  = "AVI ";   /* 0x004A6914 */
+static const char FIL_PC_C_szRiffFourCc[] = "RIFF";   /* 0x004A691C */
+
+static const char FIL_PC_C_szCntExt[] = ".CNT";   /* 0x004A6924 */
+static const char FIL_PC_C_szModeRb[] = "rb";     /* 0x0049F75C */
 
 #include "FIL/FIL_Pub.h"
 
@@ -114,7 +109,7 @@ typedef struct
     unsigned long  ulClrImportant;
 } FIL_tdstPcBmpInfoHeader;
 
-long __cdecl FIL_FUN_00492fc0(FILE *pFile, const char *szSectionName, const char *szExtension);
+long __cdecl FIL_PC_fn_lFindRiffSection(FILE *pFile, const char *szSectionName, const char *szExtension);
 
 /* 0x00493170 */
 FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
@@ -136,7 +131,7 @@ FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
         strcpy(szFilePath, param_1);
         szSection[0] = '\0';
 
-        memcpy(szExtension, FIL_g_szCntExt, 5);
+        memcpy(szExtension, FIL_PC_C_szCntExt, 5);
     } else {
 
         strcpy(szFilePath, pcAt + 1);
@@ -146,7 +141,7 @@ FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
         pcDot = strrchr(szSection, '.');
         if (pcDot == NULL) {
 
-            memcpy(szExtension, FIL_g_szCntExt, 5);
+            memcpy(szExtension, FIL_PC_C_szCntExt, 5);
         } else {
 
             memset(szExtension, 0, 5);
@@ -158,9 +153,9 @@ FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
     _strupr(szSection);
     _strupr(szExtension);
 
-    pFile = s_fopen(szFilePath, FIL_g_szModeRb);
+    pFile = s_fopen(szFilePath, FIL_PC_C_szModeRb);
     if (pFile != NULL) {
-        lOffset = FIL_FUN_00492fc0(pFile, szSection, szExtension);
+        lOffset = FIL_PC_fn_lFindRiffSection(pFile, szSection, szExtension);
         *param_2 = lOffset;
         if (lOffset == -1) {
 
@@ -485,7 +480,7 @@ unsigned char __cdecl FIL_fn_bIsFileExist(char *_szFileName)
     unsigned char bExists;
 
     bExists = 0;
-    p_stFile = fopen(_szFileName, FIL_g_szModeRb);
+    p_stFile = fopen(_szFileName, FIL_PC_C_szModeRb);
     if (p_stFile != NULL) {
         fclose(p_stFile);
         bExists = 1;
@@ -769,7 +764,7 @@ void __cdecl FIL_fn_vBuildConcatCompleteFileName(char *szCompleteFilename,
     }
 }
 
-long __cdecl FIL_FUN_00492fc0(FILE *pFile,
+long __cdecl FIL_PC_fn_lFindRiffSection(FILE *pFile,
                               const char *szSectionName,
                               const char *szExtension)
 {
@@ -786,11 +781,11 @@ long __cdecl FIL_FUN_00492fc0(FILE *pFile,
         return -1;
     }
 
-    if (strncmp(FIL_g_aucRiffHeaderScratch, FIL_g_szRiffFourCc, 4) != 0) {
+    if (strncmp(FIL_g_aucRiffHeaderScratch, FIL_PC_C_szRiffFourCc, 4) != 0) {
         return -1;
     }
 
-    if (strncmp(FIL_g_aucRiffTypeScratch, FIL_g_szAviFourCc, 4) != 0) {
+    if (strncmp(FIL_g_aucRiffTypeScratch, FIL_PC_C_szAviFourCc, 4) != 0) {
         return -1;
     }
 

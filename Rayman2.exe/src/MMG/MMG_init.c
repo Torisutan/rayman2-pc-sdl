@@ -243,7 +243,7 @@ L_body:
     } else {
         lRand = 0;
     }
-    hModule = g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].a_ulImporter[lRand]];
+    hModule = MMG_PC_g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].a_ulImporter[lRand]];
     if (hModule == 0)
         p_ulSlot = NULL;
     else
@@ -270,7 +270,7 @@ unsigned long __cdecl MMG_PC_fn_ulFindImportInExports(unsigned long ulIndex)
     }
 L_body:
     ulResult = 0;
-    hModule = g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].ulModule];
+    hModule = MMG_PC_g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].ulModule];
     if (hModule != 0) {
         p_stImport = MMG_PC_fn_p_stGetImport(ulIndex);
         ulRva = MMG_PC_M_ulExportRva(hModule);
@@ -299,16 +299,16 @@ void __cdecl MMG_PC_fn_vResolveModuleApi(long bInit)
     }
 L_body:
     if (bInit) {
-        g_p_ulMMGTable[0] = (unsigned int)MMG_PC_fn_pFindKernel32();
+        MMG_PC_g_p_ulMMGTable[0] = (unsigned int)MMG_PC_fn_pFindKernel32();
         MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulPtrXorKey =
-            (MMG_PC_fn_ulFindImportInExports(MMG_PC_C_ImpGetModuleHandleA) + g_p_ulMMGTable[0])
+            (MMG_PC_fn_ulFindImportInExports(MMG_PC_C_ImpGetModuleHandleA) + MMG_PC_g_p_ulMMGTable[0])
             ^ MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulKey;
         return;
     }
     ulKey = MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulKey;
     if (MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulModule
             != MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].a_ulImporter[0]
-        && g_p_ulMMGTable[MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].a_ulImporter[0]] != 0)
+        && MMG_PC_g_p_ulMMGTable[MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].a_ulImporter[0]] != 0)
         ulAddress = MMG_PC_fn_ulFindImportInIat(MMG_PC_C_ImpGetModuleHandleA);
     else {
         hModule = (unsigned long)GetModuleHandleA(MMG_PC_fn_szDecryptModuleName(1));
@@ -339,9 +339,9 @@ L_body:
         MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulKey
         ^ MMG_PC_g_a_stImport[MMG_PC_C_ImpGetModuleHandleA].ulPtrXorKey);
     hModule = pfn_hGetModuleHandle(p_szName);
-    if (!bInit && hModule != g_p_ulMMGTable[ulModule])
+    if (!bInit && hModule != MMG_PC_g_p_ulMMGTable[ulModule])
         hModule = 0;
-    g_p_ulMMGTable[ulModule] = hModule;
+    MMG_PC_g_p_ulMMGTable[ulModule] = hModule;
 L_epi:;
 }
 
@@ -358,7 +358,7 @@ void __cdecl MMG_PC_fn_vResolveImport(unsigned long ulIndex, long bInit)
         return;
     }
 L_body:
-    hModule = g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].ulModule];
+    hModule = MMG_PC_g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].ulModule];
     ulKey = MMG_PC_g_a_stImport[ulIndex].ulKey;
     if (hModule == 0) {
         MMG_PC_g_a_stImport[ulIndex].ulPtrXorKey = hModule;
@@ -369,7 +369,7 @@ L_body:
         ulAddress += ulAddress ? hModule : 0;
     } else {
         if (MMG_PC_g_a_stImport[ulIndex].ulModule != MMG_PC_g_a_stImport[ulIndex].a_ulImporter[0]
-            && g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].a_ulImporter[0]] != 0) {
+            && MMG_PC_g_p_ulMMGTable[MMG_PC_g_a_stImport[ulIndex].a_ulImporter[0]] != 0) {
             ulAddress = MMG_PC_fn_ulFindImportInIat(ulIndex);
         } else {
             ulAddress = MMG_PC_fn_ulFindImportInExports(ulIndex);
@@ -991,9 +991,9 @@ L_body:
     if (bInitMMG) {
         g_ucMMGTableSize = 7;
         g_ul113f0 = 0x24;
-        g_p_ulMMGTable = (unsigned int *)malloc(0x1c);
+        MMG_PC_g_p_ulMMGTable = (unsigned int *)malloc(0x1c);
 
-        pTable = g_p_ulMMGTable;
+        pTable = MMG_PC_g_p_ulMMGTable;
         for (i = g_ucMMGTableSize & 0x3fffffffu; i != 0; i--) {
             g_ulLCGState = lcg_next(g_ulLCGState);
             *pTable++ = g_ulLCGState;
@@ -1027,7 +1027,7 @@ void GAM_PC_fn_vFreeMmgTableAndHelperDll(void)
     /* 0x0049C080 */
     typedef void (__stdcall *pfn_iat_t)(void *);
 
-    unsigned int *p_ulMMGTable = g_p_ulMMGTable;   /* 0x00510BA4 */
+    unsigned int *p_ulMMGTable = MMG_PC_g_p_ulMMGTable;   /* 0x00510BA4 */
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#6) */
     /* the PSAPI handle was read from the table after it was freed (or through NULL) */
@@ -1045,7 +1045,7 @@ void GAM_PC_fn_vFreeMmgTableAndHelperDll(void)
     if (MMG_PC_g_ulPsapiLoaded != 0)
     {
 
-        FreeLibrary((HMODULE)(void *)(unsigned int)g_p_ulMMGTable[2]);
+        FreeLibrary((HMODULE)(void *)(unsigned int)MMG_PC_g_p_ulMMGTable[2]);
     }
 #endif /* RAYMAN2_FIX_BUGS */
 #endif /* RAYMAN2_NO_PROTECTION */

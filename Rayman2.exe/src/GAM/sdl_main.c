@@ -214,7 +214,7 @@ unsigned long GAM_PC_fn_vDispatchWmActivate(void)
     if ( gs_ulPauseFlag != 0 )
     {
         GAM_PC_fn_vHandleActivateEnterFullScreen(0);
-        GAM_g_stEngineStructure.eInputMode = 1;
+        g_stEngineStructure.eInputMode = 1;
         if ( gs_p_stSDLWindow != NULL )
         {
             fn_vSetTitle(C_szPauseTitle);
@@ -277,7 +277,7 @@ unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int iReDispatch)
         GAM_PC_fn_vDispatchWmActivate();
     }
 
-    GAM_g_stEngineStructure.eInputMode = 1;
+    g_stEngineStructure.eInputMode = 1;
     fn_vSetTitle(C_szPauseTitle);
     SND_fn_vReleaseDriverSound();
     return 0;
@@ -298,7 +298,7 @@ int GAM_PC_fn_vRestoreEngineOnActivate(void)
         {
             GAM_PC_fn_vDispatchWmActivate();
         }
-        GAM_g_stEngineStructure.eInputMode = 0;
+        g_stEngineStructure.eInputMode = 0;
         fn_vSetTitle(C_szWndClass);
         SND_fn_vRestoreDriverSound();
         GAM_PC_fn_vEngineEventControl(3);
@@ -608,9 +608,9 @@ void __cdecl GAM_PC_fn_vWaitForEitherEngineEvent(void)
  */
 void GAM_PC_fn_vOneTrameWithPauseHandshake(void)
 {
-    GAM_g_stEngineStructure.hGLDDevice   = fn_hGetGLDDevice(0);
-    GAM_g_stEngineStructure.hGLDViewport = fn_hGetGLDViewport(0);
-    GAM_g_stEngineStructure.hDrawSem     = fn_hGetDrawSemaphore();
+    g_stEngineStructure.hGLDDevice   = fn_hGetGLDDevice(0);
+    g_stEngineStructure.hGLDViewport = fn_hGetGLDViewport(0);
+    g_stEngineStructure.hDrawSem     = fn_hGetDrawSemaphore();
 
     fn_vPumpEvents();
 

@@ -11,11 +11,11 @@
 /* 0x0040355c */
 void __cdecl FUN_00407760(void)
 {
-    FON_g_stGeneral->uwNumberOfLanguages = 0;
-    FON_g_stGeneral->d_sLanguageArray    = 0;
-    FON_g_stGeneral->p_stCommonLanguage  = 0;
-    FON_g_stGeneral->ulElapsedTime       = 0;
-    FON_g_stGeneral->hRandomHandle       = RND_fn_hReserveANewHandleIndex();
+    FON_g_stGeneral.uwNumberOfLanguages = 0;
+    FON_g_stGeneral.d_sLanguageArray    = 0;
+    FON_g_stGeneral.p_stCommonLanguage  = 0;
+    FON_g_stGeneral.ulElapsedTime       = 0;
+    FON_g_stGeneral.hRandomHandle       = RND_fn_hReserveANewHandleIndex();
 }
 
 #include "FON/FonPub.h"
@@ -38,9 +38,9 @@ char *__cdecl FON_fn_szGetTextPointerForHandle(FON_tdxHandleOfText hString)
     if (hString < FON_C_HandleOffsetForCommonLanguage)
     {
 
-        return FON_g_stGeneral->d_sLanguageArray[GAM_g_ucCurrentLanguage].d_pTextsArray[hString];
+        return FON_g_stGeneral.d_sLanguageArray[GAM_g_ucCurrentLanguage].d_pTextsArray[hString];
     }
 
-    return FON_g_stGeneral->p_stCommonLanguage->
+    return FON_g_stGeneral.p_stCommonLanguage->
                d_pTextsArray[hString - FON_C_HandleOffsetForCommonLanguage];
 }

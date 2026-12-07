@@ -94,9 +94,22 @@ void __cdecl MMG_fn_vDeleteCriticalSection(void);
 struct tdstBlockInfo_;
 struct tdstBlockInfoPriv_;
 
+typedef struct tdstChannelInfo_{
+	unsigned long ulThreadId;
+	unsigned char ucGroupId;
+}tdstChannelInfo;
+
+typedef struct tdstGeneralChannelsInfo_{
+	unsigned char ucNbchannelUsed;
+	unsigned char ucMAxNbChannel;
+	tdstChannelInfo * d_stTabChannelInfo;
+}tdstGeneralChannelInfo;
+
 #include "ERM/CpaError.h"
 extern CPA_EXPORT  struct tdstBlockInfoPriv_ *g_a_p_stMmgModuleBlocksInfo[C_ucNbOfMaxModule];
 extern CPA_EXPORT  unsigned char g_a_ucBlocksNbInModule[C_ucNbOfMaxModule];
+/* 0x0050B1E0 */
+extern CPA_EXPORT tdstGeneralChannelInfo g_stGeneralChannelInfo;
 
 /* 0x00403290 */
 extern CPA_EXPORT void Mmg_fn_cCheckAlignmentValidity (void);

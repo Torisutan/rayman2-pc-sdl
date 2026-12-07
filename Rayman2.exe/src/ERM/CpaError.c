@@ -10,9 +10,9 @@ ERM_tdstLastErrorInfo g_stErmTheLastErrorInfo[C_ucErmNbOfErrorChannel];
 /* 0x004a6ab4 */
 unsigned char g_ucErmNbOfModule;
 /* 0x004a6ac0 */
-HWND g_hWndHdl4Request_storage;
+HWND g_hWndHdl4Request;
 /* 0x004a6ab8 */
-ERM_fn_ExitCallback_t p_fn_ExitAppliCallBack_storage;
+ERM_fn_ExitCallback_t p_fn_ExitAppliCallBack;
 
 unsigned char g_ucErmModuleId = 0xFF;
 

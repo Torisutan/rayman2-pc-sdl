@@ -47,12 +47,12 @@ typedef enum GAM_tdeWideRoot_
     eWideRootLight,
     eWideRootMainCharacter,
     eWideRootCharacterLaunchingSoundEvents,
-    eWideRootTextVisualMaterial,
-    eWideRootTextGameMaterialPub,
-    eWideRootTextGameMaterial,
-    eWideRootTextTexture,
+    eWideRootShadowVisualMaterial,
+    eWideRootShadowGameMaterialInit,
+    eWideRootShadowGameMaterial,
+    eWideRootShadowTexture,
     eWideRootTaggedFacesTable,
-    eWideRootTextGeoObject,         /* index: element * 2 (+1: the geometric object) */
+    eWideRootShadowGeoObject,         /* index: element * 2 (+1: the geometric object) */
     eWideRootUnused,
     eWideRootAnimEvent,             /* the level's animation events; index: dword */
     eWideRootAlphabet,

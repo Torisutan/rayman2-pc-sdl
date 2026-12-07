@@ -45,7 +45,7 @@ static active_theme	g_stTheme;
 #include "SND/sndplay.h"
 void raj_soundparam_theme(active_theme* theme, struct SoundParam_* par);
 extern long SND_pc_g_lSoundFixedValue;		/* 0x004B74A4 */
-extern unsigned long SND_pc_g_ul4A2438;		/* 0x004A2438 */
+extern unsigned long SND_PC_g_ulSoundFixedValueUsed;		/* 0x004A2438 */
 
 #include "SND/sndldbin.h"
 
@@ -426,9 +426,9 @@ SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct SoundParam
 		if (change_theme(theme,theme_res))
 		{
 			NextRes=SND_fn_tduGetLowestResourceSnd(theme->uNextRes,theme->pstParam,TRUE);
-			if (!SND_pc_g_ul4A2438)
+			if (!SND_PC_g_ulSoundFixedValueUsed)
 			{
-				SND_pc_g_ul4A2438=1;
+				SND_PC_g_ulSoundFixedValueUsed=1;
 				SND_fn_bDoTransitionWithFadeSnd2(theme->lVoice,NextRes,SND_pc_g_lSoundFixedValue);
 			}
 			else

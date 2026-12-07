@@ -60,7 +60,7 @@
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 
-extern INO_tdhDevice INO_PC_a_hDevices_storage[INO_C_wNbMaxDevice];   /* INO/INO.c */
+extern INO_tdhDevice INO_PC_g_a_hDevices[INO_C_wNbMaxDevice];   /* INO/INO.c */
 extern unsigned char GAM_PC_g_ucMode6SaveFlag;                /* GAM/GAM_engine.c */
 extern unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId); /* GAM/GamSave.c */
 extern unsigned char __cdecl SAI_fn_bInitAllWhen(unsigned short eUserFlags); /* SAI/SAI_Pub.c */
@@ -277,7 +277,7 @@ static int fn_iDeviceIndex(INO_tdstDevice *hDevice)
 {
     int i;
     for (i = 0; i < INO_C_wNbMaxDevice; i++) {
-        if (INO_PC_a_hDevices_storage[i] == hDevice) {
+        if (INO_PC_g_a_hDevices[i] == hDevice) {
             return i;
         }
     }
@@ -350,7 +350,7 @@ static void fn_vHookDevices(void)
 {
     int i;
     for (i = 0; i < INO_C_wNbMaxDevice; i++) {
-        INO_tdstDevice *hDevice = INO_PC_a_hDevices_storage[i];
+        INO_tdstDevice *hDevice = INO_PC_g_a_hDevices[i];
         INO_tdfn_wMethod pfnOurs;
         if (hDevice == NULL) {
             continue;
@@ -672,7 +672,7 @@ static void fn_vAddWorld(void)
     long  lNbActors = 0, lHitPoints = 0;
     char  szValue[16];
 
-    if (GAM_g_stEngineStructure.eEngineMode != E_EM_ModePlaying || gp_stDynamicWorld == NULL) {
+    if (g_stEngineStructure.eEngineMode != E_EM_ModePlaying || gp_stDynamicWorld == NULL) {
         fn_vAddText("world.nb", "-");
         fn_vAddText("world.matrix", "-");
         fn_vAddText("world.game", "-");
@@ -722,7 +722,7 @@ static void fn_vAddSends(void)
 
 static void fn_vHashFrame(void)
 {
-    GAM_tdstEngineStructure *p_stEng = &GAM_g_stEngineStructure;
+    GAM_tdstEngineStructure *p_stEng = &g_stEngineStructure;
     GAM_tdstEngineTimerStructure *p_stTimer = &p_stEng->stEngineTimer;
     char szValue[64];
 
@@ -789,7 +789,7 @@ static void fn_vFinish(void)
 /* The request GAM_fn_vAskToChangeLevel makes, for gs_szLevel. */
 static void fn_vRequestLevel(void)
 {
-    GAM_tdstEngineStructure *p_stEng = &GAM_g_stEngineStructure;
+    GAM_tdstEngineStructure *p_stEng = &g_stEngineStructure;
     if (gs_iLevel > 0) {
         /* a sweep's later level: the indices RND_fn_vRemapRandomTable leaves */
         memset(RND_g_stRandomStructure.a_ulIndex, 0, sizeof(RND_g_stRandomStructure.a_ulIndex));
@@ -817,7 +817,7 @@ static void fn_vNextLevel(void)
 
 static void fn_vScenario(void)
 {
-    GAM_tdstEngineStructure *p_stEng = &GAM_g_stEngineStructure;
+    GAM_tdstEngineStructure *p_stEng = &g_stEngineStructure;
     if (gs_szLevel[0] == 0) {
         if (gs_lLevelStart < 0 && p_stEng->eEngineMode == E_EM_ModePlaying) {
             gs_lLevelStart = (long)gs_ulFrame;           /* no level asked: script from the menu */

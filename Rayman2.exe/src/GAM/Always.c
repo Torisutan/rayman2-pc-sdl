@@ -213,8 +213,8 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
 
             M_ActivateObject(p_stEngineObject);
             {
-                fn_v3dDataSetStartTime(p_stEngineObject->h_3dData, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
-                fn_v3dDataSetTimePreviousFrame(p_stEngineObject->h_3dData, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+                fn_v3dDataSetStartTime(p_stEngineObject->h_3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+                fn_v3dDataSetTimePreviousFrame(p_stEngineObject->h_3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
             }
 
             if (fn_p_st3dDataGetCurrentFrame(p_stEngineObject->h_3dData)->p_stArrayOfElts3d == NULL)

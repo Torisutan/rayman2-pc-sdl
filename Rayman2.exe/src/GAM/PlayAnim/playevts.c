@@ -437,13 +437,13 @@ void __cdecl GAM_PC_fn_vTakeSnapShot(void)
     unsigned char *p_ucBuffer;
     char           szFileName[260];
 
-    ulWidth    = GAM_g_stEngineStructure.stViewportAttr.dwWidth;
-    ulHeight   = GAM_g_stEngineStructure.stViewportAttr.dwHeight;
+    ulWidth    = g_stEngineStructure.stViewportAttr.dwWidth;
+    ulHeight   = g_stEngineStructure.stViewportAttr.dwHeight;
     p_ucBuffer = (unsigned char *)malloc(ulHeight * ulWidth * 3);
     if (p_ucBuffer != NULL)
     {
-        GLD_vGetFrontBufferIn24BitsAA(GAM_g_stEngineStructure.hGLDDevice,
-                                      GAM_g_stEngineStructure.hGLDViewport,
+        GLD_vGetFrontBufferIn24BitsAA(g_stEngineStructure.hGLDDevice,
+                                      g_stEngineStructure.hGLDViewport,
                                       ulWidth, ulHeight, p_ucBuffer);
         do
         {

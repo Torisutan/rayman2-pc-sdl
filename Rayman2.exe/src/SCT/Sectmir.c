@@ -21,7 +21,7 @@ extern unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(void *p_stObj, PO
 extern void  __cdecl HIE_fn_vSendSuperObjectToViewport(void *_hVpt, void *_hSprObj, long _lDrawMask);
 #include "SPO/HieMtStk.h"
 #include "SPO/HieExt.h"
-extern char  DAT_005115c9;
+extern ACP_tdxBool	bViewingInMirror;
 
 #include "GLD/GLD_Pub.h"
 #include "HIE/HIE_types.h"
@@ -184,7 +184,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
                     GLI_xClearViewingList();
                     GLI_xSetViewportCamera(hDevice, hViewport, p_stCam);
 
-                    DAT_005115c9 = 1;
+                    bViewingInMirror = 1;
                     GLI_vWaterplaneDisable2DSinus();
                     HIE_fn_bInitCameraMatrixStack(p_stVpt);
                     HIE_fn_vPushMatrix(*ppvMirrorSO);
@@ -195,7 +195,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
                     GLI_vClearListOfLightInViewport(p_stVpt);
                     HIE_fn_vPopMatrix();
                     HIE_fn_vPopOnCameraMatrixStack();
-                    DAT_005115c9 = 0;
+                    bViewingInMirror = 0;
                 }
             }
         }

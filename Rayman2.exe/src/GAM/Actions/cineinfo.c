@@ -481,7 +481,7 @@ void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject_ *_hSupObjectCamera)
 	p_stTempNodeCamera=(tdstNodeCamera *)M_p_GameMallocInHLM(sizeof(tdstNodeCamera));
 	p_stTempNodeCamera->p_stSuperObjectCamera = _hSupObjectCamera;
 	LST2_M_DynamicInitElement(p_stTempNodeCamera);
-	LST2_M_DynamicAddTail(&GAM_g_stEngineStructure.hCameraList,p_stTempNodeCamera);
+	LST2_M_DynamicAddTail(&g_stEngineStructure.hCameraList,p_stTempNodeCamera);
 }
 
 void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, int _eObjectInit)

@@ -1017,11 +1017,11 @@ unsigned char __cdecl Mmg_fn_ucGiveChannelId(unsigned long ulThreadId,
 
     unsigned char    ucI = 1;
     unsigned char    bFound = 0;
-    tdstChannelInfo *p_stChannelInfo = MMG_M_p_TabChannelInfo + 1;
+    tdstChannelInfo *p_stChannelInfo = g_stGeneralChannelInfo.d_stTabChannelInfo + 1;
 
     Mmg_MEnterCriticalSection();
 
-    while (ucI < g_stMmgGeneralChannelInfo_storage.ucNbChannelUsed &&
+    while (ucI < g_stGeneralChannelInfo.ucNbchannelUsed &&
            !bFound &&
            p_stChannelInfo->ucGroupId == C_ucMmgDefaultGroup)
     {
@@ -1037,8 +1037,8 @@ unsigned char __cdecl Mmg_fn_ucGiveChannelId(unsigned long ulThreadId,
     if (!bFound) {
         p_stChannelInfo->ulThreadId = ulThreadId;
         p_stChannelInfo->ucGroupId  = ucGroupId;
-        if (ucI == g_stMmgGeneralChannelInfo_storage.ucNbChannelUsed) {
-            g_stMmgGeneralChannelInfo_storage.ucNbChannelUsed++;
+        if (ucI == g_stGeneralChannelInfo.ucNbchannelUsed) {
+            g_stGeneralChannelInfo.ucNbchannelUsed++;
         }
     }
 
@@ -1048,8 +1048,7 @@ unsigned char __cdecl Mmg_fn_ucGiveChannelId(unsigned long ulThreadId,
 
 void __cdecl Mmg_fn_vReleaseChannelId(unsigned char ucChannelId)
 {
-    /* 0x50B1E4 */
-    MMG_M_p_TabChannelInfo[ucChannelId].ucGroupId = C_ucMmgInvalidGroup;
+    g_stGeneralChannelInfo.d_stTabChannelInfo[ucChannelId].ucGroupId = C_ucMmgInvalidGroup;
 }
 
 /* 0x00443360 */
@@ -1073,15 +1072,15 @@ void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel)
     g_p_d_stCurrentModeInfo =
         (uint8_t *)CPA_MALLOC((unsigned long)ucMaxNbChannel * 8);
 
-    MMG_M_p_TabChannelInfo =
-        (tdstChannelInfo *)CPA_MALLOC((unsigned long)ucMaxNbChannel * 8);
+    g_stGeneralChannelInfo.d_stTabChannelInfo =
+        (struct tdstChannelInfo_ *)CPA_MALLOC(ucMaxNbChannel * sizeof (struct tdstChannelInfo_ ));
 
     for (ucI = 0; ucI < C_ucNbOfMaxModule; ucI++) {
         g_a_p_stMmgModuleBlocksInfo[ucI] = NULL;
     }
 
-    g_stMmgGeneralChannelInfo_storage.ucMaxNbChannel  = ucMaxNbChannel;
-    g_stMmgGeneralChannelInfo_storage.ucNbChannelUsed = 1;
+    g_stGeneralChannelInfo.ucMAxNbChannel = ucMaxNbChannel;
+    g_stGeneralChannelInfo.ucNbchannelUsed = 1;
 
     Mmg_MCreateCriticalSection();
 }
@@ -1100,8 +1099,8 @@ void __cdecl Mmg_fn_vStopMmgModule(void)
     CPA_FREE(g_p_d_stCurrentModeInfo);
     g_p_d_stCurrentModeInfo = NULL;
 
-    CPA_FREE(MMG_M_p_TabChannelInfo);
-    MMG_M_p_TabChannelInfo = NULL;
+    CPA_FREE(g_stGeneralChannelInfo.d_stTabChannelInfo);
+    g_stGeneralChannelInfo.d_stTabChannelInfo = NULL;
 }
 
 /* 0x00443490 */

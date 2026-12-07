@@ -68,7 +68,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stFrozenWaitInit(HIE_tdstSuperObject *p_Super
     lTimer = fn_lGetActionParamlValue(0, p_SuperObjPerso);
 
     fn_vSetActionParamlValue(0, p_SuperObjPerso,
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount + lTimer);
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount + lTimer);
 
     return p_stTree;
 }
@@ -78,7 +78,7 @@ unsigned char __cdecl fn_ucFrozenWait(HIE_tdstSuperObject *p_SuperObjPerso)
 {
     unsigned char ucReturn;
 
-    ucReturn = (GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount
+    ucReturn = (g_stEngineStructure.stEngineTimer.ulCurrentTimerCount
                 < (unsigned long) fn_lGetActionParamlValue(0, p_SuperObjPerso))
         ? C_DefaultMetaActionNotFinished
         : C_DefaultMetaActionFinished;

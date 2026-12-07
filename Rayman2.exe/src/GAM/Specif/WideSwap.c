@@ -38,7 +38,7 @@
 #include "GAM/a3x_mem.h"
 #include "GAM/Family.h"
 #include "GAM/GAM_globals.h"
-#include "GAM/pc_text_render.h"
+#include "SHW/ShwConst.h"
 #include "GAM/Actions/Dynam.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
@@ -61,11 +61,12 @@ extern HIE_tdstSuperObject *gp_stDynamicWorld;
 extern HIE_tdstSuperObject *gp_stInactiveDynamicWorld;
 extern HIE_tdstSuperObject *SECT_hFatherSector;
 extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
-extern ACP_tdxHandleOfMaterial g_hTextVisualMaterial;
-extern GMT_tdxHandleToGameMaterial g_hTextGameMaterialPub;
-extern GMT_tdxHandleToGameMaterial g_hTextGameMaterial;
-extern void *g_hTextTexture;
-extern ACP_tdxHandleOfObject g_a_hTextGeoObject[];
+extern ACP_tdxHandleOfMaterial g_hShadowPolygonVisualMaterial;
+extern GMT_tdxHandleToGameMaterial g_hShadowPolygonGameMaterialInit;
+extern GMT_tdxHandleToGameMaterial g_hShadowPolygonGameMaterial;
+extern GLI_tdstTexture *g_p_stTextureOfTextureShadow;
+extern ACP_tdxHandleOfObject p_hHandleOfGeometricShadowObject[SHW_C_xNbMaxOfShadows];
+extern ACP_tdxHandleOfElement g_p_hHandleOfElementForShadow[SHW_C_xNbMaxOfShadows];
 extern void *g_AlphabetCharacterPointer;
 extern struct GEO_tdstGeometricObject_ *GLI_PC_g_p_stMenuBackgroundGeometricObject;
 extern void *GLI_PC_g_hMenuBackgroundObject;
@@ -79,12 +80,11 @@ extern int GAM_PC_g_l4b72fc;
 extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 
 /* the fix viewport's 3D attributes in the engine structure (as GAM/Initeng.c) */
-#define GAM_M_stFixViewportAttr (GAM_g_stEngineStructure.stFixViewportAttr)
-#define GAM_M_stFixAttributes3D (GAM_g_stEngineStructure.stFixAttributes3D)
+#define GAM_M_stFixViewportAttr (g_stEngineStructure.stFixViewportAttr)
+#define GAM_M_stFixAttributes3D (g_stEngineStructure.stFixAttributes3D)
 
 #define C_lNbMatrixStack                50
 #define C_lNbFixObjects                 21
-#define C_lNbTextGeoObjects             10
 #define C_lNbTextureSlots               1024
 
 static unsigned char gs_bTestRead;
@@ -607,7 +607,7 @@ void GAM_fn_vWideFillFix(void)
     memcpy(IPT_g_hInputStructure.p_ucValideAndActiveDevice, a_ucSavedDeviceFlag, sizeof(a_ucSavedDeviceFlag));
     IPT_g_hInputStructure.ucOnePadActivate = ucSavedOnePad;
     IPT_g_hInputStructure.ucKeyboardType = ucSavedKeyboardType;
-    fn_vFillMembers(FON_g_stGeneral, eWideRootFontGeneral, gs_a_stFontMember, M_ulNbMembers(gs_a_stFontMember));
+    fn_vFillMembers(&FON_g_stGeneral, eWideRootFontGeneral, gs_a_stFontMember, M_ulNbMembers(gs_a_stFontMember));
 
     /* the animation stacks: the engine's own, the fix's part from its image */
     fn_vStackInfosFromRetail(GAM_fn_p_ucWideFixStacks());
@@ -733,49 +733,49 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     }
 
     /* the engine structure, its runtime fields kept */
-    eSaveMode = GAM_g_stEngineStructure.eEngineMode;
-    p_vSaveLevelNameList = GAM_g_stEngineStructure.hLevelNameList;
-    ucSavePreviousLevel = GAM_g_stEngineStructure.ucPreviousLevel;
-    ucSaveExitId = GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel;
-    strcpy(szSaveFirstName, GAM_g_stEngineStructure.szFirstLevelName);
-    strcpy(szSaveNextName, GAM_g_stEngineStructure.szNextLevelName);
+    eSaveMode = g_stEngineStructure.eEngineMode;
+    p_vSaveLevelNameList = g_stEngineStructure.hLevelNameList;
+    ucSavePreviousLevel = g_stEngineStructure.ucPreviousLevel;
+    ucSaveExitId = g_stEngineStructure.ucExitIdToQuitPrevLevel;
+    strcpy(szSaveFirstName, g_stEngineStructure.szFirstLevelName);
+    strcpy(szSaveNextName, g_stEngineStructure.szNextLevelName);
     xSaveNear = ((GLI_tdstSpecificAttributesFor3D *)GAM_M_stFixViewportAttr.p_vSpecificToXD)->xNear;
-    stSaveTimer = GAM_g_stEngineStructure.stEngineTimer;
-    p_vSaveDrawSem = GAM_g_stEngineStructure.hDrawSem;
-    fn_vFillMembers(&GAM_g_stEngineStructure, eWideRootEngineStructure, gs_a_stEngineMember, M_ulNbMembers(gs_a_stEngineMember));
-    GAM_M_stFixAttributes3D.p_stCam = (GLI_tdstCamera *)GAM_g_stEngineStructure.p_stFixCamera;
+    stSaveTimer = g_stEngineStructure.stEngineTimer;
+    p_vSaveDrawSem = g_stEngineStructure.hDrawSem;
+    fn_vFillMembers(&g_stEngineStructure, eWideRootEngineStructure, gs_a_stEngineMember, M_ulNbMembers(gs_a_stEngineMember));
+    GAM_M_stFixAttributes3D.p_stCam = (GLI_tdstCamera *)g_stEngineStructure.p_stFixCamera;
     GAM_M_stFixAttributes3D.xNear = xSaveNear;
     GAM_M_stFixViewportAttr.p_vSpecificToXD = &GAM_M_stFixAttributes3D;
     /* the names as strings: the bytes after each name's end stay the .gpt's */
-    strcpy(GAM_g_stEngineStructure.szFirstLevelName, szSaveFirstName);
-    strcpy(GAM_g_stEngineStructure.szNextLevelName, szSaveNextName);
-    GAM_g_stEngineStructure.ucPreviousLevel = ucSavePreviousLevel;
-    GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel = ucSaveExitId;
-    GAM_g_stEngineStructure.hDrawSem = p_vSaveDrawSem;
-    GAM_g_stEngineStructure.stEngineTimer = stSaveTimer;
-    GAM_g_stEngineStructure.hLevelNameList = p_vSaveLevelNameList;
-    GAM_g_stEngineStructure.eEngineMode = eSaveMode;
+    strcpy(g_stEngineStructure.szFirstLevelName, szSaveFirstName);
+    strcpy(g_stEngineStructure.szNextLevelName, szSaveNextName);
+    g_stEngineStructure.ucPreviousLevel = ucSavePreviousLevel;
+    g_stEngineStructure.ucExitIdToQuitPrevLevel = ucSaveExitId;
+    g_stEngineStructure.hDrawSem = p_vSaveDrawSem;
+    g_stEngineStructure.stEngineTimer = stSaveTimer;
+    g_stEngineStructure.hLevelNameList = p_vSaveLevelNameList;
+    g_stEngineStructure.eEngineMode = eSaveMode;
     p_stPreviousFamily = NULL;
-    for (p_stFamily = GAM_g_stEngineStructure.hFamilyList.hLastElementDyn; p_stFamily != NULL; p_stFamily = p_stFamily->hPrevBrotherDyn)
+    for (p_stFamily = g_stEngineStructure.hFamilyList.hLastElementDyn; p_stFamily != NULL; p_stFamily = p_stFamily->hPrevBrotherDyn)
     {
         p_stFamily->hNextBrotherDyn = p_stPreviousFamily;
-        p_stFamily->hFatherDyn = &GAM_g_stEngineStructure.hFamilyList;
+        p_stFamily->hFatherDyn = &g_stEngineStructure.hFamilyList;
         p_stPreviousFamily = p_stFamily;
     }
 
     gp_stLight = fn_p_vRootObject(eWideRootLight, 0);
-    GAM_g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootMainCharacter, 0);
-    GAM_g_stEngineStructure.g_hNextMainActor = NULL;
+    g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootMainCharacter, 0);
+    g_stEngineStructure.g_hNextMainActor = NULL;
     g_hCharacterLauchingSoundEvents = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootCharacterLaunchingSoundEvents, 0);
-    g_hTextVisualMaterial = (ACP_tdxHandleOfMaterial)fn_p_vRootObject(eWideRootTextVisualMaterial, 0);
-    g_hTextGameMaterialPub = (GMT_tdxHandleToGameMaterial)fn_p_vRootObject(eWideRootTextGameMaterialPub, 0);
-    g_hTextGameMaterial = (GMT_tdxHandleToGameMaterial)fn_p_vRootObject(eWideRootTextGameMaterial, 0);
-    g_hTextTexture = fn_p_vRootObject(eWideRootTextTexture, 0);
+    g_hShadowPolygonVisualMaterial = (ACP_tdxHandleOfMaterial)fn_p_vRootObject(eWideRootShadowVisualMaterial, 0);
+    g_hShadowPolygonGameMaterialInit = (GMT_tdxHandleToGameMaterial)fn_p_vRootObject(eWideRootShadowGameMaterialInit, 0);
+    g_hShadowPolygonGameMaterial = (GMT_tdxHandleToGameMaterial)fn_p_vRootObject(eWideRootShadowGameMaterial, 0);
+    g_p_stTextureOfTextureShadow = (GLI_tdstTexture *)fn_p_vRootObject(eWideRootShadowTexture, 0);
     COL_g_d_lTaggedFacesTable = (long *)fn_p_vRootObject(eWideRootTaggedFacesTable, 0);
-    for (lIndex = 0; lIndex < C_lNbTextGeoObjects; lIndex++)
+    for (lIndex = 0; lIndex < SHW_C_xNbMaxOfShadows; lIndex++)
     {
-        g_a_xTextElement[lIndex] = (ACP_tdxHandleOfElement)(unsigned short)fn_ulValue(eWideRootTextGeoObject, 2 * (unsigned long)lIndex);
-        g_a_hTextGeoObject[lIndex] = (ACP_tdxHandleOfObject)fn_p_vRootObject(eWideRootTextGeoObject, 2 * (unsigned long)lIndex + 1);
+        g_p_hHandleOfElementForShadow[lIndex] = (ACP_tdxHandleOfElement)(unsigned short)fn_ulValue(eWideRootShadowGeoObject, 2 * (unsigned long)lIndex);
+        p_hHandleOfGeometricShadowObject[lIndex] = (ACP_tdxHandleOfObject)fn_p_vRootObject(eWideRootShadowGeoObject, 2 * (unsigned long)lIndex + 1);
     }
 
     /* the level's part of the animation stacks, into the fix's arrays */
@@ -822,7 +822,7 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
     fn_vFill(&IPT_gd_hKeyAndPadDefine, eWideRootKeyAndPadDefine, 0);
     fn_vFillBlock(&IPT_g_hInputStructure, sizeof(IPT_g_hInputStructure), eWideRootInputStructure,
                   gs_a_stInputOverride, M_ulNbOverrides(gs_a_stInputOverride));
-    fn_vFillBlock(FON_g_stGeneral, sizeof(*FON_g_stGeneral), eWideRootFontGeneral, NULL, 0);
+    fn_vFillBlock(&FON_g_stGeneral, sizeof(FON_g_stGeneral), eWideRootFontGeneral, NULL, 0);
 
     /* the level's .gpt */
     for (lIndex = 0; lIndex < (long)GAM_PC_g_ulNbFixObject && lIndex < C_lNbFixObjects; lIndex++)
@@ -836,17 +836,17 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
     fn_vFillBlock(&g_stAlways, sizeof(g_stAlways), eWideRootAlways,
                   gs_a_stAlwaysOverride, M_ulNbOverrides(gs_a_stAlwaysOverride));
     fn_vFillBlock(&g_stObjectTypes, sizeof(g_stObjectTypes), eWideRootObjectTypes, NULL, 0);
-    fn_vFillBlock(&GAM_g_stEngineStructure, sizeof(GAM_g_stEngineStructure), eWideRootEngineStructure,
+    fn_vFillBlock(&g_stEngineStructure, sizeof(g_stEngineStructure), eWideRootEngineStructure,
                   gs_a_stEngineOverride, M_ulNbOverrides(gs_a_stEngineOverride));
     fn_vFill(&gp_stLight, eWideRootLight, 0);
     fn_vFill(&g_hCharacterLauchingSoundEvents, eWideRootCharacterLaunchingSoundEvents, 0);
-    fn_vFill(&g_hTextVisualMaterial, eWideRootTextVisualMaterial, 0);
-    fn_vFill(&g_hTextGameMaterialPub, eWideRootTextGameMaterialPub, 0);
-    fn_vFill(&g_hTextGameMaterial, eWideRootTextGameMaterial, 0);
-    fn_vFill(&g_hTextTexture, eWideRootTextTexture, 0);
+    fn_vFill(&g_hShadowPolygonVisualMaterial, eWideRootShadowVisualMaterial, 0);
+    fn_vFill(&g_hShadowPolygonGameMaterialInit, eWideRootShadowGameMaterialInit, 0);
+    fn_vFill(&g_hShadowPolygonGameMaterial, eWideRootShadowGameMaterial, 0);
+    fn_vFill(&g_p_stTextureOfTextureShadow, eWideRootShadowTexture, 0);
     fn_vFill(&COL_g_d_lTaggedFacesTable, eWideRootTaggedFacesTable, 0);
-    for (lIndex = 0; lIndex < C_lNbTextGeoObjects; lIndex++)
-        fn_vFill(&g_a_hTextGeoObject[lIndex], eWideRootTextGeoObject, 2 * lIndex + 1);
+    for (lIndex = 0; lIndex < SHW_C_xNbMaxOfShadows; lIndex++)
+        fn_vFill(&p_hHandleOfGeometricShadowObject[lIndex], eWideRootShadowGeoObject, 2 * lIndex + 1);
     fn_vFill(&g_AlphabetCharacterPointer, eWideRootAlphabet, 0);
     fn_vFill(&GLI_PC_g_p_stMenuBackgroundGeometricObject, eWideRootMagicMirrorObject, 0);
     if (GLI_PC_g_p_stMenuBackgroundGeometricObject != NULL)

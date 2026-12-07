@@ -92,8 +92,6 @@ void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
     ((POS_tdstCompletePosition *)SAI_fn_p_vGetTableValuePointerOf((void *)&(h_3dData)->stGLIObjectMatrix, M_3dData_SAIFlags))
 
 /* 0x005115D0 */
-unsigned short GAM_g_uw5115d0_storage;
-
 HIE_tdstSuperObject *__cdecl fn_p_stFreeEngineSuperObject(HIE_tdstSuperObject *p_stSuperObject)
 {
     struct tdstEngineObject_ *p_stObject;
@@ -184,8 +182,8 @@ void __cdecl fn_vForceActiveAnObject(struct tdstEngineObject_ *p_stObject)
     M_ActivateObject(p_stObject);
 
     {
-        fn_v3dDataSetStartTime(p_stObject->h_3dData, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
-        fn_v3dDataSetTimePreviousFrame(p_stObject->h_3dData, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+        fn_v3dDataSetStartTime(p_stObject->h_3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+        fn_v3dDataSetTimePreviousFrame(p_stObject->h_3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
     }
 
     if (fn_p_st3dDataGetCurrentFrame(p_stObject->h_3dData)->p_stArrayOfElts3d == NULL)
@@ -374,9 +372,9 @@ void __cdecl fn_vForceReinitAllObjects(void)
 void __cdecl fn_vSnifThePlayerIsDead(void)
 {
 
-    POS_fn_vSetIdentityMatrix(&GAM_g_stEngineStructure.stMainCharacterPosition);
-    POS_fn_vSetIdentityMatrix(&GAM_g_stEngineStructure.stMainCameraPosition);
-    GAM_g_stEngineStructure.bResurection = FALSE;
+    POS_fn_vSetIdentityMatrix(&g_stEngineStructure.stMainCharacterPosition);
+    POS_fn_vSetIdentityMatrix(&g_stEngineStructure.stMainCameraPosition);
+    g_stEngineStructure.bResurection = FALSE;
 
     SND_fn_vKillAllObjectTypeSound( GAM_g_lSoundObjectTypeAnim );
     fn_vChangeEngineMode(E_EM_ModePlayerDead);
@@ -386,48 +384,48 @@ void __cdecl fn_vSnifThePlayerIsDeadWithResurrectionAt(HIE_tdxHandleToSuperObjec
 {
     HIE_tdxHandleToSuperObject hMaincharacter = GAM_PC_g_hMainCharacterSO;
 
-    GAM_g_stEngineStructure.bResurection = FALSE;
+    g_stEngineStructure.bResurection = FALSE;
 
     if (_hCharacterPositionOne && hMaincharacter)
     {
 
         POS_fn_vCopyMatrix(
-            &GAM_g_stEngineStructure.stMainCharacterPosition,
+            &g_stEngineStructure.stMainCharacterPosition,
             GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(hMaincharacter,3dData)));
 
         POS_fn_vCopyMatrix(
             GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(hMaincharacter,3dData)),
             HIE_fn_hGetSuperObjectGlobalMatrix(_hCharacterPositionOne));
-        GAM_g_stEngineStructure.bResurection = TRUE;
+        g_stEngineStructure.bResurection = TRUE;
     }
     else if (hMaincharacter)
     {
 
         POS_fn_vCopyMatrix(
-            &GAM_g_stEngineStructure.stMainCharacterPosition,
+            &g_stEngineStructure.stMainCharacterPosition,
             GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(hMaincharacter,3dData)));
-        GAM_g_stEngineStructure.bResurection = TRUE;
+        g_stEngineStructure.bResurection = TRUE;
     }
 
-    if (_hCharacterPositionTwo && GAM_g_stEngineStructure.h_StdCamCaracter)
+    if (_hCharacterPositionTwo && g_stEngineStructure.h_StdCamCaracter)
     {
 
         POS_fn_vCopyMatrix(
-            &GAM_g_stEngineStructure.stMainCameraPosition,
-            GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(GAM_g_stEngineStructure.h_StdCamCaracter,3dData)));
+            &g_stEngineStructure.stMainCameraPosition,
+            GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(g_stEngineStructure.h_StdCamCaracter,3dData)));
 
         POS_fn_vCopyMatrix(
-            GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(GAM_g_stEngineStructure.h_StdCamCaracter,3dData)),
+            GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(g_stEngineStructure.h_StdCamCaracter,3dData)),
             HIE_fn_hGetSuperObjectGlobalMatrix(_hCharacterPositionTwo));
-        GAM_g_stEngineStructure.bResurection = TRUE;
+        g_stEngineStructure.bResurection = TRUE;
     }
-    else if (GAM_g_stEngineStructure.h_StdCamCaracter)
+    else if (g_stEngineStructure.h_StdCamCaracter)
     {
 
         POS_fn_vCopyMatrix(
-            &GAM_g_stEngineStructure.stMainCameraPosition,
-            GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(GAM_g_stEngineStructure.h_StdCamCaracter,3dData)));
-        GAM_g_stEngineStructure.bResurection = TRUE;
+            &g_stEngineStructure.stMainCameraPosition,
+            GAM_M_p_st3dDataGetMatrixInit(M_GetMSHandle(g_stEngineStructure.h_StdCamCaracter,3dData)));
+        g_stEngineStructure.bResurection = TRUE;
     }
 
     SND_fn_vKillAllObjectTypeSound( GAM_g_lSoundObjectTypeAnim );
@@ -582,7 +580,7 @@ void __cdecl fn_vLastDesinitFamilyStructure(void)
     tdstFamily       *p_stNextFamily;
     LST2_M_DynamicAnchorDeclaration(tdxHandleToFamilyList) *p_stFather;
 
-    p_stThisFamily = GAM_g_stEngineStructure.hFamilyList.hFirstElementDyn;
+    p_stThisFamily = g_stEngineStructure.hFamilyList.hFirstElementDyn;
 
     p_stNextFamily = (p_stThisFamily != NULL) ? p_stThisFamily->hNextBrotherDyn : NULL;
     while (p_stThisFamily != NULL)
@@ -613,7 +611,7 @@ void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
 	struct tdstFamilyList_ *p_stThisFamily,*p_stNextFamily;
 	long i;
 
-  LST2_M_DynamicForEachMovingElementOf(&GAM_g_stEngineStructure.hFamilyList,p_stThisFamily,p_stNextFamily,i)
+  LST2_M_DynamicForEachMovingElementOf(&g_stEngineStructure.hFamilyList,p_stThisFamily,p_stNextFamily,i)
   {
    if(p_stThisFamily->ucPriority==GAM_g_ucHLMMemoryBlock)
     LST2_M_DynamicIsolate(p_stThisFamily);
@@ -624,11 +622,4 @@ void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
 unsigned long __cdecl GAM_PC_fn_ulGetHolderSize8(void)
 {
     return 8;
-}
-#define GAM_g_uw5115d0  GAM_g_uw5115d0_storage
-
-/* 0x0044C440 */
-void __cdecl FUN_0044c440(void)
-{
-    GAM_g_uw5115d0 = 0;
 }

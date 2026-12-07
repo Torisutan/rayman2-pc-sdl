@@ -251,7 +251,7 @@ void GAM_fn_vWideLoadAlwaysActiveCharacters(SNA_tdxWideAddress _xFirstNode)
         xNode = SNA_fn_xWideReadPointer(xNode + C_ulAlwaysActiveNextBrother);
     }
     for (hNode = LST2_M_DynamicGetFirstElement(&stList); hNode != NULL; hNode = LST2_M_DynamicGetNextElement(hNode))
-        hNode->hFatherDyn = &GAM_g_stEngineStructure.hAlwaysActiveCharactersList;
+        hNode->hFatherDyn = &g_stEngineStructure.hAlwaysActiveCharactersList;
 }
 
 /*----------------------------------------------------------------------------------------*/

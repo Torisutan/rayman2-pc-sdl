@@ -22,7 +22,7 @@ long          GAM_g_lCurrentFrameSave;           /* 0x004A6AE8 */
 unsigned long GAM_PC_g_ulActualizeClockHookGate; /* 0x004A7084 */
 
 #include "GAM/GAM_types.h"
-GAM_tdstEngineStructure GAM_g_stEngineStructure_storage;
+GAM_tdstEngineStructure g_stEngineStructure;
 
 HIE_tdstSuperObject *g_hSOCurrentMainSector;    /* 0x500FB0 */
 HIE_tdstSuperObject *g_hSOPreviousMainSector;   /* 0x500FC8 */

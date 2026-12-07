@@ -477,15 +477,15 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
     fn_ulLong(eWideRootLight, 0);
     fn_ulLong(eWideRootMainCharacter, 0);
     fn_ulLong(eWideRootCharacterLaunchingSoundEvents, 0);
-    fn_ulLong(eWideRootTextVisualMaterial, 0);
-    fn_ulLong(eWideRootTextGameMaterialPub, 0);
-    fn_ulLong(eWideRootTextGameMaterial, 0);
-    fn_ulLong(eWideRootTextTexture, 0);
+    fn_ulLong(eWideRootShadowVisualMaterial, 0);
+    fn_ulLong(eWideRootShadowGameMaterialInit, 0);
+    fn_ulLong(eWideRootShadowGameMaterial, 0);
+    fn_ulLong(eWideRootShadowTexture, 0);
     fn_ulLong(eWideRootTaggedFacesTable, 0);
     for (ulIndex = 0; ulIndex < C_ulNbTextGeoObjects; ulIndex++)
     {
-        fn_ulLong(eWideRootTextGeoObject, 2 * ulIndex);
-        fn_ulLong(eWideRootTextGeoObject, 2 * ulIndex + 1);
+        fn_ulLong(eWideRootShadowGeoObject, 2 * ulIndex);
+        fn_ulLong(eWideRootShadowGeoObject, 2 * ulIndex + 1);
     }
     fn_ulLong(eWideRootUnused, 0);
 
@@ -591,22 +591,22 @@ void GAM_fn_vWideLoadLevel(void)
                (GLI/Material.c) */
             fn_p_stLoadCharacter(gs_d_stRoot[ulRoot].xAddress);
             break;
-        case eWideRootTextVisualMaterial:
+        case eWideRootShadowVisualMaterial:
             fn_h_LoadVisualMaterial(gs_d_stRoot[ulRoot].xAddress);
             break;
-        case eWideRootTextGameMaterialPub:
-        case eWideRootTextGameMaterial:
+        case eWideRootShadowGameMaterialInit:
+        case eWideRootShadowGameMaterial:
             fn_h_LoadGameMaterial(gs_d_stRoot[ulRoot].xAddress);
             break;
-        case eWideRootTextTexture:
+        case eWideRootShadowTexture:
             fn_p_stLoadTexture(gs_d_stRoot[ulRoot].xAddress);
             break;
         case eWideRootMagicMirrorObject:
             gs_xMagicMirrorObject = gs_d_stRoot[ulRoot].xAddress;
             fn_h_LoadGeometricObject(gs_d_stRoot[ulRoot].xAddress);
             break;
-        case eWideRootTextGeoObject:
-            /* g_a_hTextGeoObject (odd indices; even: g_a_xTextElement's index) */
+        case eWideRootShadowGeoObject:
+            /* p_hHandleOfGeometricShadowObject (odd indices; even: g_p_hHandleOfElementForShadow's index) */
             if (gs_d_stRoot[ulRoot].ulIndex % 2 == 1)
                 fn_h_LoadGeometricObject(gs_d_stRoot[ulRoot].xAddress);
             break;

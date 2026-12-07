@@ -145,7 +145,7 @@ void GAM_fn_vWideCheckMapLinkPos(void *_p_vNative, void *_p_vEngine)
 
 void GAM_fn_vWideCheckLanguageTable(void *_p_vNative, void *_p_vEngine)
 {
-    GAM_fn_vWideCheckField((unsigned char)(memcmp(_p_vNative, _p_vEngine, GAM_g_stEngineStructure.ucNbLanguages
+    GAM_fn_vWideCheckField((unsigned char)(memcmp(_p_vNative, _p_vEngine, g_stEngineStructure.ucNbLanguages
                                                   * sizeof(tdstLanguageStructure)) == 0), "szLanguageCode");
 }
 

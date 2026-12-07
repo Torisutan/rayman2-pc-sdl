@@ -270,8 +270,8 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlLevelNames(void)
     unsigned int  ulIndex;
 
     GAM_PC_fn_vReadExternalCtrlDwordInto((unsigned int *)ucFirstWord);
-    GAM_g_stEngineStructure.ucNumberOfLevels = 0;
-    GAM_g_stEngineStructure.ucCurrentLevel = ucFirstWord[0];
+    g_stEngineStructure.ucNumberOfLevels = 0;
+    g_stEngineStructure.ucCurrentLevel = ucFirstWord[0];
     GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);
     while (ulTag != 0xffff)
     {
@@ -279,14 +279,14 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlLevelNames(void)
         {
             GAM_PC_fn_vReadExternalCtrlLengthPrefixedBytes(szName);
             if (g_cIsLevelOk == 0 &&
-                (GAM_g_stEngineStructure.ucNumberOfLevels == GAM_g_stEngineStructure.ucCurrentLevel ||
-                 GAM_g_stEngineStructure.ucNumberOfLevels == 0))
+                (g_stEngineStructure.ucNumberOfLevels == g_stEngineStructure.ucCurrentLevel ||
+                 g_stEngineStructure.ucNumberOfLevels == 0))
             {
                 fn_vSetFirstLevelName(szName);
             }
-            ulIndex = GAM_g_stEngineStructure.ucNumberOfLevels;
-            GAM_g_stEngineStructure.ucNumberOfLevels = (unsigned char)(GAM_g_stEngineStructure.ucNumberOfLevels + 1);
-            strcpy(GAM_g_stEngineStructure.a_szLevelName[ulIndex], szName);
+            ulIndex = g_stEngineStructure.ucNumberOfLevels;
+            g_stEngineStructure.ucNumberOfLevels = (unsigned char)(g_stEngineStructure.ucNumberOfLevels + 1);
+            strcpy(g_stEngineStructure.a_szLevelName[ulIndex], szName);
         }
         GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);
     }

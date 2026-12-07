@@ -141,9 +141,6 @@ typedef struct INO_PC_tdstMouseState_
 #define INO_M_bDeviceReady(hDev) (((hDev)->p_stState->ucStatus & (INO_C_ucConnected | INO_C_ucAcquired)) \
                                   == (INO_C_ucConnected | INO_C_ucAcquired))
 
-extern unsigned short *INO_g_uwActiveKeyNumber;
-extern unsigned short *INO_g_a_wActiveKey;
-
 short __cdecl INO_fn_wInit(HINSTANCE hInstance, HWND hWindow);            /* 0x00494CF0 */
 INO_tdhDevice __cdecl INO_fn_hCreateDevice(unsigned short uwType, short wHistoricSize); /* 0x00494D90 */
 short __cdecl INO_fn_wReleaseDevice(INO_tdhDevice hDevice);              /* 0x00494F90 */

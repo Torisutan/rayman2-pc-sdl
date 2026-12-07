@@ -10,7 +10,6 @@
 #include "GAM/GAM_PC_session.h"
 #include "ALW/ALW_globals.h"
 #include "MMG/MMG_globals.h"
-#include "GAM/pc_text_render.h"
 #include "AI/AI_types.h"
 #include "GAM/PlayAnim.h"
 #include "SAI/SAI.h"

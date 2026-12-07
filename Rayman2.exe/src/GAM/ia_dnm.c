@@ -306,7 +306,7 @@ void __cdecl fn_vMakeCharacterMechanicallyReact(HIE_tdstSuperObject *p_stSuperOb
             p_stSuperObj,
             fn_p_stDynamGetParsingDatas(M_GetMSHandle(p_stSuperObj, Dynam)),
             h_IdentityCard,
-            M_xGetUsefulDeltaTimeInSeconds(GAM_g_stEngineStructure.stEngineTimer)
+            M_xGetUsefulDeltaTimeInSeconds(g_stEngineStructure.stEngineTimer)
         );
 
         if (DNM_M_bDynamicsIsCollisionReport(p_stDynamics)) DNM_M_ReportStateTranslate(DNM_M_p_stDynamicsGetReport(p_stDynamics));

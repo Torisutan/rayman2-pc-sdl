@@ -36,7 +36,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMeKeyWord(
 AI_tdstNodeInterpret *__cdecl fn_p_stMainActorKeyWord(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
-  M_GetSetParam_p_stEngineObjValue(p_stValue) = AI_M_pc_GetEngineObject(GAM_g_stEngineStructure.g_hMainActor);
+  M_GetSetParam_p_stEngineObjValue(p_stValue) = AI_M_pc_GetEngineObject(g_stEngineStructure.g_hMainActor);
   M_GetSetParam_Type(p_stValue) = E_vt_Perso;
   return(p_stTree);
 }

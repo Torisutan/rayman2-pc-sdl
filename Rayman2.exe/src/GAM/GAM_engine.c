@@ -51,8 +51,8 @@ GMT_tdxHandleToGameMaterial GAM_PC_g_hEngineGameMaterial;
 
 #include "GLI/misc_trivial.h"
 
-#define GAM_g_stMainCharacterPosition (GAM_g_stEngineStructure.stMainCharacterPosition)
-#define GAM_g_stMainCameraPosition    (GAM_g_stEngineStructure.stMainCameraPosition)
+#define GAM_g_stMainCharacterPosition (g_stEngineStructure.stMainCharacterPosition)
+#define GAM_g_stMainCameraPosition    (g_stEngineStructure.stMainCameraPosition)
 
 #include "MTH/MTH_fopt.h"
 #include "GLI/ui_state.h"
@@ -67,7 +67,7 @@ extern void __cdecl GAM_PC_fn_vCloseExternalCtrlFile(void);
 
 #include "GAM/STRUCTUR/Engmode.h"
 
-#define GAM_g_h_StdCamCaracter (GAM_g_stEngineStructure.h_StdCamCaracter)
+#define GAM_g_h_StdCamCaracter (g_stEngineStructure.h_StdCamCaracter)
 
 #include "IPT/IPT_Main.h"
 #include "GAM/Micros.h"

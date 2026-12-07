@@ -56,7 +56,7 @@ void GLI_fn_vWideLoadTextureArchive(void)
     FILE *p_stFile;
 
     /* the full load (GLI_PC_fn_vLoadTexGlobalsFull) empties the tables first */
-    if (SNA_g_ucLoadListMode != 0)
+    if (SNA_PC_g_bSaveLoadFix != 0)
         GLI_PC_fn_vResetTextureSlotTables();
     if (!SNA_fn_bWideOpenGpt(GLI_PC_g_aszTexArchiveFileName))
     {
@@ -67,8 +67,8 @@ void GLI_fn_vWideLoadTextureArchive(void)
     ulTotal = fn_ulRawDword();
     ulCount = fn_ulRawDword();
     /* the tail load (GLI_PC_fn_vLoadTexGlobalsTail) keeps the fix's slots before the level's */
-    ulFirst = SNA_g_ucLoadListMode == 0 ? ulTotal - ulCount : 0;
-    ulNbChannels = SNA_g_ucLoadListMode == 0 ? ulTotal : ulCount;
+    ulFirst = SNA_PC_g_bSaveLoadFix == 0 ? ulTotal - ulCount : 0;
+    ulNbChannels = SNA_PC_g_bSaveLoadFix == 0 ? ulTotal : ulCount;
     for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
     {
         ulValue = SNA_fn_ulWideGptLong(&bPointer);
@@ -92,7 +92,7 @@ void GLI_fn_vWideLoadTextureArchive(void)
     GLI_PC_g_ulCurrentTextureMemoryChannel = fn_ulRawDword();
     bOk = SNA_fn_bWideCloseGpt();
 
-    if (SNA_g_ucLoadListMode == 0)
+    if (SNA_PC_g_bSaveLoadFix == 0)
         GLI_vComputeTextures();
     if (SNA_g_pGptContext != NULL)
         SNA_PC_vFreeGptTable(SNA_g_pGptContext);

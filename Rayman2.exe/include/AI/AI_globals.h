@@ -73,7 +73,7 @@ EXTERN unsigned char AI_g_ucDynamicAlloc;
 
 EXTERN long AI_g_iNumLoop;
 
-#define AI_g_p_stMainActor             (GAM_g_stEngineStructure.g_hNextMainActor)
+#define AI_g_p_stMainActor             (g_stEngineStructure.g_hNextMainActor)
 
 #undef EXTERN
 #if !defined(D_AI_VariableDefine)
@@ -102,9 +102,9 @@ extern float AI_TEXT_gax_RealParameters[10];
 #include "GLI/GLI_ratio.h"
 #define AI_TA_dwScreenWidth \
     ((unsigned long)MTH_M_xRealToLong(MTH_M_xMul(GLI_g_xSafeAreaRatio, MTH_M_xLongToReal( \
-        GAM_g_stEngineStructure.stFixViewportAttr.dwWidth))))
+        g_stEngineStructure.stFixViewportAttr.dwWidth))))
 #else
-#define AI_TA_dwScreenWidth (GAM_g_stEngineStructure.stFixViewportAttr.dwWidth)
+#define AI_TA_dwScreenWidth (g_stEngineStructure.stFixViewportAttr.dwWidth)
 #endif /* RAYMAN2_WIDESCREEN */
 
-#define AI_OPT_p_stLanguageTable  ((char *)GAM_g_stEngineStructure.p_stLanguageTable)
+#define AI_OPT_p_stLanguageTable  ((char *)g_stEngineStructure.p_stLanguageTable)

@@ -33,7 +33,7 @@ void fnv_MoveAToB
 
     xSpeed = MTH_M_xDiv(xDist, MTH_M_xLongToReal(_iTime));
 
-    lTime = GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_lGetActionParamlValue(5, p_SuperObjPerso);
+    lTime = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_lGetActionParamlValue(5, p_SuperObjPerso);
 
     if(lTime < _iAccel)
     {
@@ -80,7 +80,7 @@ void fnv_TurnAWithB
 
     xSpeed = MTH_M_xDiv(_xAngle, MTH_M_xLongToReal(_iTime));
 
-    lTime = GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_lGetActionParamlValue(5, p_SuperObjPerso);
+    lTime = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_lGetActionParamlValue(5, p_SuperObjPerso);
 
     if(lTime < _iAccel)
     {
@@ -132,7 +132,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObj
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
-        fn_vSetActionParamlValue(5, p_SuperObjPerso, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+        fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
         CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0, p_SuperObjPerso));
         if(eMetaActionId == eMetaAction_CamCinePosAMoveTgtBToC)
         {
@@ -152,7 +152,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObj
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         fn_vSetActionParamlValue(2, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
-        fn_vSetActionParamlValue(3, p_SuperObjPerso, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+        fn_vSetActionParamlValue(3, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
         CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0, p_SuperObjPerso));
         CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso), &stTempVector);
         break;
@@ -173,7 +173,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObj
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
-        fn_vSetActionParamlValue(5, p_SuperObjPerso, GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+        fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
         CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0, p_SuperObjPerso));
         CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso), &stTempVector);
         if((eMetaActionId == eMetaAction_CamCinePosATgtBTurnTgtH) || (eMetaActionId == eMetaAction_CamCinePosATgtBTurnTgtV))
@@ -203,7 +203,7 @@ unsigned char __cdecl fn_ucCamCineMoveAToBTgtC(HIE_tdstSuperObject *p_SuperObjPe
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
         CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso));
@@ -250,7 +250,7 @@ unsigned char __cdecl fn_ucCamCineMoveAToBTgtAC(HIE_tdstSuperObject *p_SuperObjP
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
         CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso));
@@ -301,7 +301,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtB(HIE_tdstSuperObject *p_SuperObjPerso)
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
 
@@ -325,7 +325,7 @@ unsigned char __cdecl fn_ucCamCinePosAMoveTgtBToC(HIE_tdstSuperObject *p_SuperOb
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
         MTH3D_M_vSetVectorElements(&stTempVector1, MTH_C_ZERO, MTH_C_ZERO, MTH_C_ONE);
@@ -369,7 +369,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosH(HIE_tdstSuperObject *p_SuperO
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
 
@@ -419,7 +419,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosV(HIE_tdstSuperObject *p_SuperO
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
 
@@ -469,7 +469,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtBTurnTgtH(HIE_tdstSuperObject *p_SuperO
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
 
@@ -520,7 +520,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtBTurnTgtV(HIE_tdstSuperObject *p_SuperO
     ulEndTimer += (unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso);
     if
     (
-        GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
     )
     {
 

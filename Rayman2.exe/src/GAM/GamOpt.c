@@ -20,10 +20,9 @@
 
 long  GAM_PC_g_lNbSaveSlots;                     /* 0x4A7064 */
 GAM_tdstSaveSlot *GAM_PC_g_p_stSaveSlotHead;     /* 0x4A706C */
-/* 0x49F77C */
-static const char GAM_g_szDefaultSlotName_storage[] = "007";
+
+static const char GAM_PC_C_szDefaultSlotName[] = "007";   /* 0x0049F77C */
 char              GAM_g_szSlotNameWork[4] = "\\";
-#define GAM_g_szDefaultSlotName  (GAM_g_szDefaultSlotName_storage)
 
 extern char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);
 
@@ -336,7 +335,7 @@ int __cdecl GAM_PC_fn_lEnsureDefaultSaveSlot(void)
     char              szPath[260];
     int               bResult = 0;
 
-    memcpy(GAM_g_szSlotNameWork, GAM_g_szDefaultSlotName, 4);
+    memcpy(GAM_g_szSlotNameWork, GAM_PC_C_szDefaultSlotName, 4);
 
     p_stOldHead = GAM_PC_g_p_stSaveSlotHead;
     if (GAM_PC_g_lNbSaveSlots < 1) {

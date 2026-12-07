@@ -5,7 +5,7 @@
 
 tdxHandleToAlwaysActiveCharacterNode fn_hGetFirstAlwaysActiveCharNode(void)
 {
-   return( LST2_M_DynamicGetFirstElement(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList));
+   return( LST2_M_DynamicGetFirstElement(&g_stEngineStructure.hAlwaysActiveCharactersList));
 }
 
 HIE_tdstSuperObject * fn_hGetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode)

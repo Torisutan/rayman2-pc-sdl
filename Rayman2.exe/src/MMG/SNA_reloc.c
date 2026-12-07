@@ -66,7 +66,7 @@ unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile);   /
 
 SNA_PC_tdstGptTable *SNA_g_pGptContext;   /* 0x004B7358 */
 /* 0x5121D6 */
-unsigned char  SNA_g_ucLoadListMode;
+unsigned char  SNA_PC_g_bSaveLoadFix;
 SNA_PC_tduLoadKey SNA_PC_g_uLoadKey;      /* 0x005116F0 */
 unsigned long  SNA_g_ulTableIndex;         /* 0x005117C4 */
 unsigned long  SNA_PC_g_a_ulTableState[SNA_C_lMaxLoadedTables];   /* 0x00511700 */
@@ -510,16 +510,15 @@ void __cdecl SNA_PC_vSortLoadList(SNA_tdstLoadListEntry *_p_stList, int _iCount)
     }
 }
 
-/* 0x0044d410 */
-void FUN_0044d410(void)
+/* 0x0044D410 */
+void SNA_PC_fn_vSetSaveLoadFix(void)
 {
-    SNA_g_ucLoadListMode = 1;
+    SNA_PC_g_bSaveLoadFix = 1;
 }
 
-/* 0x0044d420 */
-void __cdecl FUN_0044d420(void)
+void __cdecl SNA_PC_fn_vSetSaveLoadLevel(void)
 {
-    SNA_g_ucLoadListMode = 0;
+    SNA_PC_g_bSaveLoadFix = 0;
 }
 
 /* 0x0044D430 */
@@ -529,7 +528,7 @@ unsigned long __cdecl SNA_PC_bIsBlockInLoadList(unsigned char _ucModuleId,
     SNA_tdstLoadListEntry *p_stBegin;
     SNA_tdstLoadListEntry *p_stEnd;
 
-    if (SNA_g_ucLoadListMode != 0) {
+    if (SNA_PC_g_bSaveLoadFix != 0) {
         p_stBegin = SNA_C_pLoadList1;
         p_stEnd   = SNA_C_pLoadList2;
     } else {
@@ -588,7 +587,7 @@ L_body:
         if (SNA_p_bEmbeddedGate() && SNA_PC_bOpenEmbeddedSna(_p_stFile)) {
             return 1;
         }
-        p_cName   = GAM_g_stEngineStructure.a_szLevelName[SNA_g_ucNextRelocationTableToLoad];
+        p_cName   = g_stEngineStructure.a_szLevelName[SNA_g_ucNextRelocationTableToLoad];
         p_cDollar = strchr(p_cName, '$');
         if (p_cDollar != (char *)0) {
             *p_cDollar = '\0';
@@ -639,11 +638,11 @@ unsigned char __cdecl GAM_PC_fn_ucFindLevelNameIndex(char *szName)
     unsigned int uLen;
     unsigned int uIdx;
 
-    uIdx = GAM_g_stEngineStructure.ucNumberOfLevels;
+    uIdx = g_stEngineStructure.ucNumberOfLevels;
     uLen = strlen(szName);
     while (uIdx--)
     {
-        if (_strnicmp(szName, GAM_g_stEngineStructure.a_szLevelName[uIdx], uLen) == 0)
+        if (_strnicmp(szName, g_stEngineStructure.a_szLevelName[uIdx], uLen) == 0)
             return (unsigned char)uIdx;
     }
     return 0xff;

@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-extern unsigned char  SNA_g_ucLoadListMode;
+extern unsigned char  SNA_PC_g_bSaveLoadFix;
 /* 0x005116F0 */
 typedef union SNA_PC_tduLoadKey_
 {
@@ -79,8 +79,8 @@ void          __cdecl SNA_PC_vCloseGptFile(void);                      /* 0x0044
 void          __cdecl SNA_PC_vOpenSndFile(char *_szPath);              /* 0x0044D1E0 */
 void          __cdecl SNA_PC_vReadAndRelocateSnd(char *_szPath);      /* 0x0044D2F0 */
 
-void          FUN_0044d410(void);                                       /* 0x0044D410 */
-void          __cdecl FUN_0044d420(void);                               /* 0x0044D420 */
+void          SNA_PC_fn_vSetSaveLoadFix(void);                          /* 0x0044D410 */
+void          __cdecl SNA_PC_fn_vSetSaveLoadLevel(void);                /* 0x0044D420 */
 
 void          __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);   /* 0x0044F4D0 */
 

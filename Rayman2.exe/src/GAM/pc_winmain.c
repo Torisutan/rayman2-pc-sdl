@@ -273,9 +273,9 @@ void fn_vOneTrame(void);
 void GAM_PC_fn_vOneTrameWithPauseHandshake(void)
 {
 
-    GAM_g_stEngineStructure.hGLDDevice   = fn_hGetGLDDevice(0);
-    GAM_g_stEngineStructure.hGLDViewport = fn_hGetGLDViewport(0);
-    GAM_g_stEngineStructure.hDrawSem     = fn_hGetDrawSemaphore();
+    g_stEngineStructure.hGLDDevice   = fn_hGetGLDDevice(0);
+    g_stEngineStructure.hGLDViewport = fn_hGetGLDViewport(0);
+    g_stEngineStructure.hDrawSem     = fn_hGetDrawSemaphore();
 
     if (GAM_PC_fn_bAreBothEventsIdle() != 0)
     {
@@ -602,7 +602,7 @@ unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int param_1)
     }
 
     hWnd = (HWND)(*g_hWnd);
-    GAM_g_stEngineStructure.eInputMode = 1;
+    g_stEngineStructure.eInputMode = 1;
     if (hWnd != NULL)
     {
         SetWindowTextA(hWnd, GAM_PC_SZ_PAUSE_TITLE);
@@ -618,7 +618,7 @@ int GAM_PC_fn_vRestoreEngineOnActivate(void)
     unsigned long *p_ulPausePending  = &GAM_PC_g_ulPausePending;
     unsigned long *p_ulPauseFlagMirr = &GAM_PC_g_ulPauseFlagMirror;
     unsigned long *p_ulPauseFlag     = &GAM_PC_g_ulPauseFlag;
-    unsigned char *p_bTitleOverride  = &GAM_g_stEngineStructure.eInputMode;
+    unsigned char *p_bTitleOverride  = &g_stEngineStructure.eInputMode;
     HWND           hWnd;
 
     if (*p_ulPausePending == 0 && (hWnd = (HWND)(*g_hWnd)) != NULL)
@@ -738,7 +738,7 @@ unsigned long GAM_PC_fn_vDispatchWmActivate(void)
     {
         GAM_PC_fn_vHandleActivateEnterFullScreen(0);
         hWnd = (HWND)(*g_hWnd);
-        GAM_g_stEngineStructure.eInputMode = 1;
+        g_stEngineStructure.eInputMode = 1;
         if (hWnd != NULL)
         {
             SetWindowTextA(hWnd, GAM_PC_SZ_PAUSE_TITLE);

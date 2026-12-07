@@ -213,7 +213,7 @@ void __cdecl fn_vMSPrtSrcSourceGenerateParticles( HIE_tdstSuperObject *_hCharact
 		if( hMSPrtSrc->ucCanGenerate )
 		{
 
-			xTime = MTH_M_xMul(MTH_M_xLongToReal(GAM_g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), MTH_M_xConstFloatToReal(0.001f));
+			xTime = MTH_M_xMul(MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), MTH_M_xConstFloatToReal(0.001f));
 
 			PRT_fn_vSourceGenerateParticle
 				(

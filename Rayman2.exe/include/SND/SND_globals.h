@@ -21,4 +21,4 @@ extern unsigned char g_ucSndModuleId;
 #endif
 
 EXTERN long SND_pc_g_lSoundFixedValue;   /* 0x004B74A4 */
-EXTERN unsigned long SND_pc_g_ul4A2438;  /* 0x004A2438 */
+EXTERN unsigned long SND_PC_g_ulSoundFixedValueUsed;  /* 0x004A2438 */

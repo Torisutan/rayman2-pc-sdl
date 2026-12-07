@@ -71,11 +71,9 @@ extern ERM_tdstLastErrorInfo g_stErmTheLastErrorInfo[C_ucErmNbOfErrorChannel];
 
 /* 0x4a6ab8 */
 typedef void (*ERM_fn_ExitCallback_t)(void);
-extern ERM_fn_ExitCallback_t p_fn_ExitAppliCallBack_storage;   /* 0x4a6ab8 */
-#define p_fn_ExitAppliCallBack  p_fn_ExitAppliCallBack_storage
+extern ERM_fn_ExitCallback_t p_fn_ExitAppliCallBack;   /* 0x4a6ab8 */
 
-extern HWND g_hWndHdl4Request_storage;   /* 0x004a6ac0 */
-#define g_hWndHdl4Request       g_hWndHdl4Request_storage
+extern HWND g_hWndHdl4Request;   /* 0x004a6ac0 */
 
 #define Erm_M_AffectUlChannelId(A, B)       ((A) = (B))
 

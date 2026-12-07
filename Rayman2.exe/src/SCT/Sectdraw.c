@@ -311,7 +311,7 @@ void SCT_fn_vSendSectorWhereIAmToViewport(void *_p_stAbsolutePositionOfCamera, v
 	LST2_M_StaticForEachElementOf(&(hSectorObject->stListOfSectorsInGraphicInteraction),hGraphicInteractionChild,xI)
 	{
 
-		if ( !( (GAM_g_stEngineStructure_storage.cCameraMode != C_CamModeLook) && (hGraphicInteractionChild->cDisplayMode == C_SECT_ModeLookOnly) ) )
+		if ( !( (g_stEngineStructure.cCameraMode != C_CamModeLook) && (hGraphicInteractionChild->cDisplayMode == C_SECT_ModeLookOnly) ) )
 		{
 
 				a_lCullingResultArray[xI+1] = SCT_fn_lSendSectorToViewportStatic(_p_stAbsolutePositionOfCamera,_p_stVpt,hGraphicInteractionChild->hPointerOfSectorSO,_lDrawMask);
@@ -324,7 +324,7 @@ void SCT_fn_vSendSectorWhereIAmToViewport(void *_p_stAbsolutePositionOfCamera, v
 	LST2_M_StaticForEachElementOf(&(hSectorObject->stListOfSectorsInGraphicInteraction),hGraphicInteractionChild,xI)
 	{
 
-		if ((GAM_g_bInGameMenu) || ( !( (GAM_g_stEngineStructure_storage.cCameraMode != C_CamModeLook) && (hGraphicInteractionChild->cDisplayMode == C_SECT_ModeLookOnly) ) ))
+		if ((GAM_g_bInGameMenu) || ( !( (g_stEngineStructure.cCameraMode != C_CamModeLook) && (hGraphicInteractionChild->cDisplayMode == C_SECT_ModeLookOnly) ) ))
 		{
 				SCT_fn_vSendSectorToViewportDynamic(_p_stAbsolutePositionOfCamera,
 													_p_stVpt,
@@ -335,70 +335,4 @@ void SCT_fn_vSendSectorWhereIAmToViewport(void *_p_stAbsolutePositionOfCamera, v
 	}
 
 	GLI_vClearListOfLightInViewport (_p_stVpt);
-}
-
-/* 0x0044C450 */
-extern unsigned short GAM_g_uw5115d0_storage;
-extern short          g_a_xTextElement[10];       /* 0x00511620 */
-extern GMT_tdxHandleToGameMaterial g_hTextGameMaterial; /* 0x005115D4 */
-
-#include "GAM/PlayAnim.h"
-
-void __cdecl GEO_vSetGameMaterialOfIndexedTriangles(void *hObject, short hElement, void *hMaterial);
-#include "SPO/HieExt.h"
-
-void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,
-                                                    void *p_stSuperObject,
-                                                    long  _lUnused,
-                                                    unsigned long ulDrawModeMask,
-                                                    void *hObject)
-{
-    HIE_tdstSuperObject  *p_stSO;
-    struct tdstEngineObject_ *p_stEngObj;
-    unsigned long  ulCustomBits;
-    unsigned long  ulExtraBits;
-    unsigned long  ulMask;
-    float          xSavedAlpha;
-    float          xObjAlpha;
-    int            bRestoreAlpha;
-
-    p_stSO        = (HIE_tdstSuperObject *)p_stSuperObject;
-    ulExtraBits   = 0;
-    ulMask        = ulDrawModeMask;
-    bRestoreAlpha = 0;
-    xSavedAlpha   = 0.0f;
-
-    p_stEngObj  = (struct tdstEngineObject_ *)p_stSO->hLinkedObject.p_Void;
-    g_hTextGameMaterial = (GMT_tdxHandleToGameMaterial)((MS_tdxHandleTo3dData)p_stEngObj->h_3dData)->p_stShadowMaterial;
-
-    GEO_vSetGameMaterialOfIndexedTriangles(hObject,
-                                           g_a_xTextElement[(short)GAM_g_uw5115d0_storage],
-                                           (void *)g_hTextGameMaterial);
-    HIE_fn_bLoadIdentity();
-
-    ulCustomBits = fn_ulStandardGameGetCustomBitsSO(p_stSuperObject);
-    if ((ulCustomBits & 0x200000UL) == 0) {
-        if ((p_stSO->lDrawModeMask & 8) == 0) {
-            ulMask &= 0xFFFBFFF7UL;
-            xSavedAlpha = GLI_vGetGlobalAlpha();
-            xObjAlpha   = p_stSO->fTransparenceLevel;
-            GLI_vSetGlobalAlpha(xObjAlpha);
-            bRestoreAlpha = 1;
-        } else {
-            ulExtraBits = 0xF7FC0000UL;
-        }
-    } else {
-        xSavedAlpha = GLI_vGetGlobalAlpha();
-        xObjAlpha   = p_stSO->fTransparenceLevel;
-        GLI_vSetGlobalAlpha(GEO_xGetZFarTransparencyLevel() * xObjAlpha);
-        ulMask &= 0xFFFBFFF7UL;
-        bRestoreAlpha = 1;
-    }
-
-    GLI_xSendObjectToViewportWithLights(p_stVpt, hObject, (long)(ulExtraBits | ulMask));
-
-    if (bRestoreAlpha) {
-        GLI_vSetGlobalAlpha(xSavedAlpha);
-    }
-    HIE_fn_vPopMatrix();
 }

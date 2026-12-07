@@ -74,7 +74,7 @@ unsigned long __cdecl GAM_PC_fn_ulGetEngineTrameNumber(void)
 /* 0x00421820 */
 void __cdecl GLI_vEndofGeometricLoad(void)
 {
-    if (SNA_g_ucLoadListMode == 0) {
+    if (SNA_PC_g_bSaveLoadFix == 0) {
         GLI_PC_fn_vLoadTexGlobalsTail();
         GLI_vComputeTextures();
     } else {

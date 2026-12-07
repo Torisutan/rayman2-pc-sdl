@@ -213,11 +213,11 @@ static void fn_vDCLinkLists(void)
     tdhHandleToObjectTypeElement hType;
 
     p_stFamilyNext = NULL;
-    for (p_stFamily = GAM_g_stEngineStructure.hFamilyList.hLastElementDyn; p_stFamily != NULL;
+    for (p_stFamily = g_stEngineStructure.hFamilyList.hLastElementDyn; p_stFamily != NULL;
          p_stFamily = p_stFamily->hPrevBrotherDyn)
     {
         p_stFamily->hNextBrotherDyn = p_stFamilyNext;
-        p_stFamily->hFatherDyn = &GAM_g_stEngineStructure.hFamilyList;
+        p_stFamily->hFatherDyn = &g_stEngineStructure.hFamilyList;
         p_stFamilyNext = p_stFamily;
     }
     hModelNext = NULL;
@@ -395,7 +395,7 @@ static void fn_vDCUpper(char *szName)
 /* Language lLanguage's code in the engine's language table, upper case (its file's name) */
 static void fn_vDCLanguageName(long lLanguage, char *szName, unsigned long ulSize)
 {
-    strncpy(szName, ((tdstLanguageStructure *)GAM_g_stEngineStructure.p_stLanguageTable)[lLanguage].szLanguageCode,
+    strncpy(szName, ((tdstLanguageStructure *)g_stEngineStructure.p_stLanguageTable)[lLanguage].szLanguageCode,
             ulSize - 1);
     szName[ulSize - 1] = '\0';
     fn_vDCUpper(szName);
@@ -446,14 +446,14 @@ static void fn_vDCTexts(void)
 
     fn_vDCFreeTexts();
     if (p_ucLocalisation == NULL || ulCount == 0 || ulCount > 0xFFFF
-        || FON_g_stGeneral->uwNumberOfLanguages > C_lDCMaxLanguages
-        || FON_g_stGeneral->uwNumberOfLanguages > GAM_g_stEngineStructure.ucNbLanguages)
+        || FON_g_stGeneral.uwNumberOfLanguages > C_lDCMaxLanguages
+        || FON_g_stGeneral.uwNumberOfLanguages > g_stEngineStructure.ucNbLanguages)
     {
         fprintf(stderr, "DCLoad: texts not loaded\n");
         return;
     }
     memcpy(&p_stCommon, p_ucLocalisation + 0xC, sizeof(p_stCommon));
-    for (lLanguage = 0; lLanguage < FON_g_stGeneral->uwNumberOfLanguages; lLanguage++)
+    for (lLanguage = 0; lLanguage < FON_g_stGeneral.uwNumberOfLanguages; lLanguage++)
     {
         /* a language without its file keeps the image's table (the current language's) */
         gs_a_stDCLanguage[lLanguage].d_pTextsArray = (char **)fn_p_vDCHeader(GAM_C_lDCFix, 0);
@@ -465,10 +465,10 @@ static void fn_vDCTexts(void)
         else
             fprintf(stderr, "DCLoad: no texts for %s\n", szLanguage);
     }
-    FON_g_stGeneral->d_sLanguageArray = gs_a_stDCLanguage;
-    FON_g_stGeneral->p_stCommonLanguage = p_stCommon;
+    FON_g_stGeneral.d_sLanguageArray = gs_a_stDCLanguage;
+    FON_g_stGeneral.p_stCommonLanguage = p_stCommon;
     fprintf(stderr, "DCLoad: texts %lu in %ld of %u languages, common %u\n", ulCount, lLoaded,
-            FON_g_stGeneral->uwNumberOfLanguages, p_stCommon ? p_stCommon->uwNumberOfTexts : 0);
+            FON_g_stGeneral.uwNumberOfLanguages, p_stCommon ? p_stCommon->uwNumberOfTexts : 0);
 }
 
 void fn_vDCLoadFix(void)
@@ -506,7 +506,7 @@ void fn_vDCLoadLevel(void)
     szLevel[sizeof(szLevel) - 1] = '\0';
     fn_vDCUpper(szLevel);
     /* the image's .LNG: the engine's current language (fn_vDCTexts gives each language its own) */
-    fn_vDCLanguageName(GAM_g_ucCurrentLanguage < GAM_g_stEngineStructure.ucNbLanguages ? GAM_g_ucCurrentLanguage : 0,
+    fn_vDCLanguageName(GAM_g_ucCurrentLanguage < g_stEngineStructure.ucNbLanguages ? GAM_g_ucCurrentLanguage : 0,
                        szLanguage, sizeof(szLanguage));
 
     fn_vDCWalkFree();
@@ -553,14 +553,14 @@ void fn_vDCLoadLevel(void)
             *(unsigned int **)((size_t)*GAM_PC_g_p_ul4b72f0 + 4) = GAM_PC_g_p_ul4b72f0;
     }
     memcpy(&g_stObjectTypes, fn_p_vDCHeader(GAM_C_lDCLevel, 20), sizeof(tdstObjectType));
-    GAM_g_stEngineStructure.a_hViewportArray = fn_p_vDCHeader(GAM_C_lDCLevel, 26);
-    memcpy(&GAM_g_stEngineStructure.hFamilyList, fn_p_vDCHeader(GAM_C_lDCLevel, 28), 0xC);
-    memcpy(&GAM_g_stEngineStructure.hAlwaysActiveCharactersList,
+    g_stEngineStructure.a_hViewportArray = fn_p_vDCHeader(GAM_C_lDCLevel, 26);
+    memcpy(&g_stEngineStructure.hFamilyList, fn_p_vDCHeader(GAM_C_lDCLevel, 28), 0xC);
+    memcpy(&g_stEngineStructure.hAlwaysActiveCharactersList,
            fn_p_vDCHeader(GAM_C_lDCLevel, 29), 0xC);
-    GAM_g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 30);
-    GAM_g_stEngineStructure.g_hNextMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 31);
-    GAM_g_stEngineStructure.h_StdCamCaracter = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 32);
-    GAM_g_stEngineStructure.lSubMapNumber = (long)fn_ulDCHeaderValue(GAM_C_lDCLevel, 33);
+    g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 30);
+    g_stEngineStructure.g_hNextMainActor = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 31);
+    g_stEngineStructure.h_StdCamCaracter = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 32);
+    g_stEngineStructure.lSubMapNumber = (long)fn_ulDCHeaderValue(GAM_C_lDCLevel, 33);
     fn_vDCLinkLists();
     fn_vDCFixCharacters();
     fn_vDCDesignVariables();
