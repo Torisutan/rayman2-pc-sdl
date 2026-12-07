@@ -52,6 +52,16 @@ void __cdecl fn_v_ExpandQuat(tdxQuater4 _a4_xQuatD, tdxSShortQuater4 _a4_xQuatS)
 /* 0x00418BB0 */
 void fn_v_CopyQuat(unsigned long *p_ulDst, const unsigned long *p_ulSrc)
 {
+#if defined(LINUX)
+    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+    unsigned int       *p_uiDst = (unsigned int *)p_ulDst;
+    const unsigned int *p_uiSrc = (const unsigned int *)p_ulSrc;
+
+    p_uiDst[0] = p_uiSrc[0];
+    p_uiDst[1] = p_uiSrc[1];
+    p_uiDst[2] = p_uiSrc[2];
+    p_uiDst[3] = p_uiSrc[3];
+#else /* LINUX */
     unsigned long ulTmp;
 
     ulTmp = p_ulSrc[0];
@@ -62,6 +72,7 @@ void fn_v_CopyQuat(unsigned long *p_ulDst, const unsigned long *p_ulSrc)
     p_ulDst[2] = ulTmp;
     ulTmp = p_ulSrc[3];
     p_ulDst[3] = ulTmp;
+#endif /* LINUX */
 }
 
 /* 0x00418BD0 */
