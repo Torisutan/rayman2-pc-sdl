@@ -281,7 +281,7 @@ static unsigned char fn_bTakeSlots(tdstBlock *p_stBlock, SNA_PC_tdstGptTable *p_
     return 1;
 }
 
-unsigned char SNA_fn_bWideLoadFile(char *_szFile)
+unsigned char SNA_fn_bWideLoadFile(char *_szFile, unsigned char _bEngineImage)
 {
     SNA_PC_tdstStream stStream;
     SNA_PC_tdstGptTable *p_stTable;
@@ -341,7 +341,7 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile)
             p_stBlock->ulSize = ulSize;
             p_stBlock->bFix = bFix;
             Mmg_fn_vGiveInformationBlock(ucModule, ucBlock, &stInfo);
-            p_stBlock->p_ucEngine = (unsigned char *)stInfo.p_cBeginBlock;
+            p_stBlock->p_ucEngine = _bEngineImage ? (unsigned char *)stInfo.p_cBeginBlock : NULL;
             p_stBlock->d_ucData = (unsigned char *)malloc(ulSize + 4);
             if (p_stBlock->d_ucData == NULL || !fn_bTakeSlots(p_stBlock, p_stTable))
             {

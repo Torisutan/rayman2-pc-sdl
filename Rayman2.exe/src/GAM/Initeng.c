@@ -275,9 +275,13 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     sprintf(szFixSnaPath, "%s\\Fix.sna", FIL_PC_fn_szGetDirectoryOfLevels());
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 0;
+#ifdef RAYMAN2_WIDE_LEVELS
+    /* R2_WIDE_NATIVE=3: no relocated image; the natives are built from the wide one */
+    if (GAM_fn_ucWideNativeMode() != 3)
+#endif /* RAYMAN2_WIDE_LEVELS */
     SNA_PC_vLoadAndRelocate(szFixSnaPath);
 #ifdef RAYMAN2_WIDE_LEVELS
-    SNA_fn_bWideLoadFile(szFixSnaPath);
+    SNA_fn_bWideLoadFile(szFixSnaPath, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
 #endif /* RAYMAN2_WIDE_LEVELS */
 #ifndef RAYMAN2_NO_PROTECTION
     if (FUN_00418960() != 0)
@@ -857,9 +861,13 @@ void fn_vInitLevelLoop(void)
 #endif /* RAYMAN2_NO_PROTECTION */
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 0;
+#ifdef RAYMAN2_WIDE_LEVELS
+        /* R2_WIDE_NATIVE=3: no relocated image; the natives are built from the wide one */
+        if (GAM_fn_ucWideNativeMode() != 3)
+#endif /* RAYMAN2_WIDE_LEVELS */
         SNA_PC_vLoadAndRelocate(szPath208);
 #ifdef RAYMAN2_WIDE_LEVELS
-        SNA_fn_bWideLoadFile(szPath208);
+        SNA_fn_bWideLoadFile(szPath208, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
 #endif /* RAYMAN2_WIDE_LEVELS */
 
 #ifndef RAYMAN2_NO_PROTECTION

@@ -40,8 +40,10 @@ typedef struct SNA_tdstWideCount_
 
 /* The .sna file just loaded by SNA_PC_vLoadAndRelocate, with the same load key
    (SNA_g_ucNextRelocationTableToLoad, kind 0): keeps each block it holds (replacing an earlier
-   image of the same block) and the block's slots. Returns 0 when a file or table is missing. */
-extern unsigned char SNA_fn_bWideLoadFile(char *_szFile);
+   image of the same block) and the block's slots. Returns 0 when a file or table is missing.
+   _bEngineImage 0: the engine did not load the file (its blocks hold no relocated image to
+   compare with or poison). */
+extern unsigned char SNA_fn_bWideLoadFile(char *_szFile, unsigned char _bEngineImage);
 
 /* The image readers. A dword, a long (4 bytes, sign-extended to the native long), and a
    pointer slot: its target's source address (in the image kept: moved as the engine moves it,
