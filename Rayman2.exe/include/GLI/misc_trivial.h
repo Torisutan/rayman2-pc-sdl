@@ -33,7 +33,14 @@ char          __cdecl GLI_cRegisterLensFlare(void *p_vRef);    /* 0x00428DE0 */
 void          __cdecl GLI_vUnregisterLensFlare(void *p_vRef);  /* 0x00428E60 */
 
 int           __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p);   /* 0x0042AF60 */
+#if defined(WIN64)
+/* the RLI handle as the original engine returns it (ACP_tdxHandleToRadiosity): an address does
+   not fit Windows x64's 4-byte long (docs/DEVIATIONS.md) */
+struct ISI_tdstRLI_;
+struct ISI_tdstRLI_ *__cdecl GLI_hGetRLI(void *p, unsigned int idx);
+#else /* WIN64 */
 unsigned long __cdecl GLI_hGetRLI(void *p, unsigned int idx);   /* 0x0042B2B0 */
+#endif /* WIN64 */
 
 #define C_lMaxLightInViewport 300
 struct GLD_tdstViewportAttributes_;

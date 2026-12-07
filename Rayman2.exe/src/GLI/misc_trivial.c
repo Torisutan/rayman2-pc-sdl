@@ -690,6 +690,17 @@ int __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p)
 }
 
 /* 0x0042b2b0 */
+#if defined(WIN64)
+/* the RLI table holds pointers: read it as such (docs/DEVIATIONS.md) */
+struct ISI_tdstRLI_ *__cdecl GLI_hGetRLI(void *p, unsigned int idx)
+{
+    GEO_tdstVisualSet *hVisualSet = p;
+    int iIdx = (int)(idx & 0xff);
+    if (iIdx < hVisualSet->lNumberOfRLI)
+        return hVisualSet->d_hRLI[iIdx];
+    return 0;
+}
+#else /* WIN64 */
 unsigned long __cdecl GLI_hGetRLI(void *p, unsigned int idx)
 {
     GEO_tdstVisualSet *hVisualSet = p;
@@ -703,3 +714,4 @@ unsigned long __cdecl GLI_hGetRLI(void *p, unsigned int idx)
     }
     return 0;
 }
+#endif /* WIN64 */
