@@ -1683,7 +1683,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stTravelOnAGraph(
             hWayPoint2 = (WP_tdhWayPoint)NULL;
             if (hListOfArc) {
 
+#if defined(LINUX)
+                /* the 4-byte maximum (long has 8 bytes on x86_64 Linux: the cast below is negative there) */
+                long lBestWeight = 0x7fffffffL;
+#else /* LINUX */
                 long lBestWeight = (long)(((unsigned long)(1 << 31)) - 1);
+#endif /* LINUX */
                 WP_tdHandleOfArc hElement;
                 LST2_M_DynamicForEachElementOf(&hListOfArc->m_hArc, hElement, lIndex) {
 
