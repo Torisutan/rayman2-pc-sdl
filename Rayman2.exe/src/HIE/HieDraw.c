@@ -33,7 +33,7 @@ extern MTH_tdxReal HiePick_VoidReal;
 #define g_aActiveLights_DIM  300
 
 extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[g_aActiveLights_DIM];
-#define g_aActiveLights     ((int *)GLI_gs_aDEF_p_CurrentListOfLight)
+#define g_aActiveLights     GLI_gs_aDEF_p_CurrentListOfLight
 
 #include "SPO/HieExt.h"
 
@@ -994,7 +994,7 @@ void HIE_fn_vSendCharacterToViewport
                                     HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj),
                                     p_stSphereCenter);
             for (iLight = 0; iLight < g_lActiveLightCount; iLight++) {
-                bInRange = GLI_bDoesLightAffectBV((struct GLI_tdstLight_ *)g_aActiveLights[iLight],
+                bInRange = GLI_bDoesLightAffectBV(g_aActiveLights[iLight],
                                         &stTransformedCenter, xSphereRadius);
                 GLI_vSetLightActivityForChar(iLight, (unsigned char)((char)bInRange != '\0'));
             }
