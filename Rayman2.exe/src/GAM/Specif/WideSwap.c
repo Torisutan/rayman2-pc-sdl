@@ -107,6 +107,13 @@ unsigned char GAM_fn_ucWideNativeMode(void)
         gs_ucMode = (unsigned char)(szValue != NULL && szValue[0] >= '1' && szValue[0] <= '3' ? szValue[0] - '0' : 0);
         gs_bTest = (unsigned char)(gs_ucMode != 0);
         gs_bPoison = (unsigned char)(gs_ucMode >= 2);
+        /* away from the retail layout the engine cannot read the images: the natives only */
+        if (!GAM_M_bWideRetailLayout())
+        {
+            gs_ucMode = 3;
+            gs_bTest = 1;
+            gs_bPoison = 0;
+        }
         gs_bTestRead = 1;
     }
     return gs_ucMode;
