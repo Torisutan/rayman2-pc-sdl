@@ -322,6 +322,7 @@ void GAM_fn_vWideFillFix(void)
     unsigned char ucSavedOnePad;
     unsigned char ucSavedKeyboardType;
     SNA_tdxWideAddress a_xStack[eStackNbMax];
+    SNA_tdxWideAddress xFixModel;
     long lIndex;
 
     POS_g_p_stIdentityMatrix = (POS_tdstCompletePosition *)fn_p_vRootNative(eWideRootIdentityMatrix, 0);
@@ -359,7 +360,9 @@ void GAM_fn_vWideFillFix(void)
     for (lIndex = 0; lIndex < eStackNbMax; lIndex++)
         a_xStack[lIndex] = (SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, (unsigned long)lIndex);
     GAM_fn_bWideLoadAnimStacks(a_xStack);
-    GAM_PC_g_p_ul4b72f0 = (unsigned int *)SNA_fn_p_vWideEngine((SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, eStackNbMax));
+    /* the fix's .gpt's last pointer: the fix's always model the level's models are linked behind */
+    xFixModel = (SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, eStackNbMax);
+    GAM_PC_g_p_ul4b72f0 = xFixModel != 0 ? (unsigned int *)fn_p_vNative(xFixModel) : NULL;
 }
 
 /* a root's native, else (x86) the engine's object at its source */
@@ -386,7 +389,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
 {
     tdstEngineObject *p_stActor;
     HIE_tdstSuperObject *p_stSuperObject;
-    ALW_tdxHandleToModelList hModel, hPreviousModel;
+    ALW_tdxHandleToModelList hModel, hPreviousModel, hFixModel;
     tdhHandleToObjectTypeElement hElement, hPreviousElement;
     LST2_M_DynamicAnchorDeclaration(tdhHandleToObjectTypeElement) *a_p_stTypeList[3];
     tdstFamily *p_stFamily, *p_stPreviousFamily;
@@ -433,12 +436,14 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     fn_vFillBlockValues(&g_stAlways, sizeof(g_stAlways), eWideRootAlways);
     g_stAlways.ALW_h_LstAlwaysModel.hFirstElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelFirst, 0);
     g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelLast, 0);
-    p_uiLink = (unsigned int *)fn_p_vRootObject(eWideRootFixLink, 0);
+    /* the engine's dword writes, as the models' links: the level's first model behind the fix's */
+    hModel = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootFixLink, 0);
     if (GAM_PC_g_p_ul4b72f0 != NULL)
     {
-        *GAM_PC_g_p_ul4b72f0 = (unsigned int)(unsigned long)p_uiLink;
-        if (p_uiLink != NULL)
-            *(unsigned int **)(p_uiLink + 1) = GAM_PC_g_p_ul4b72f0;
+        hFixModel = (ALW_tdxHandleToModelList)GAM_PC_g_p_ul4b72f0;
+        hFixModel->hNextBrotherDyn = hModel;
+        if (hModel != NULL)
+            hModel->hPrevBrotherDyn = hFixModel;
     }
     hPreviousModel = NULL;
     for (hModel = g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn; hModel != NULL; hModel = hModel->hPrevBrotherDyn)
