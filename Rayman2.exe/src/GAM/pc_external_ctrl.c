@@ -320,7 +320,17 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlRandomTable(void)
         }
         else if (ulTag == 0x22)
         {
+#if defined(LINUX)
+            /* the stored table holds dwords: one per entry (long has 8 bytes on x86_64) */
+            unsigned long ulI;
+            for (ulI = 0; ulI < RND_g_stRandomStructure.ulSizeOfTable; ulI++)
+            {
+                GAM_PC_fn_vReadExternalCtrlDwordInto(&ulSize);
+                RND_g_stRandomStructure.p_ulTable[ulI] = ulSize;
+            }
+#else
             GAM_PC_fn_vReadExternalCtrlBytes(RND_g_stRandomStructure.p_ulTable, RND_g_stRandomStructure.ulSizeOfTable * sizeof(unsigned long));
+#endif /* LINUX */
             RND_fn_vRemapRandomTable();
         }
         GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);
