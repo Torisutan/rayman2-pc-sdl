@@ -1,0 +1,109 @@
+/*
+ =======================================================================================
+  Name        : WideTex.c
+  Description : level data for targets with wide pointers: the texture archive's table
+                (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data")
+  The texture archive file (.ptx) holds the table of the textures already read
+  (GLI_gs_aDEFTableOfTextureAlreadyRead) as 32-bit pointers into the level's images, the
+  number of textures to create, the memory channels' table and one value; the engine reads it
+  into its tables and relocates the pointers (GLI/misc_trivial.c GLI_PC_fn_vLoadTexGlobalsTail,
+  ..Full). Here the pointers are read with the file's relocation table and each slot takes the
+  native texture built from the same source (the table is a root: the fix's textures are read
+  here before any object of the fix's that uses them).
+ =======================================================================================
+ */
+#ifdef RAYMAN2_WIDE_LEVELS
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "GLI/GLI_globals.h"
+#include "GLI/Cache.h"
+#include "GLI/texture_lifecycle.h"
+#include "GLI/misc_trivial.h"
+#include "MMG/SNA_reloc.h"
+#include "MMG/SNA_wide.h"
+#include "GAM/Specif/WideLoad.h"
+
+#define C_ulNbTextureSlots  1024    /* GLI_gs_aDEFTableOfTextureAlreadyRead */
+
+/* a dword of the file the engine reads raw (fread, no relocation) */
+static unsigned long fn_ulRawDword(void)
+{
+    unsigned char a_ucData[4];
+
+    SNA_fn_vWideGptRaw(a_ucData, 4);
+    return (unsigned long)a_ucData[0] | ((unsigned long)a_ucData[1] << 8)
+         | ((unsigned long)a_ucData[2] << 16) | ((unsigned long)a_ucData[3] << 24);
+}
+
+/* In place of FUN_00421820 (GLI/misc_trivial.c), at the same points of the fix's and the
+   level's loads: the texture archive file named by GLI_PC_fn_vSetTexArchiveFileName, with the
+   relocation table the engine's state names. */
+void GLI_fn_vWideLoadTextureArchive(void)
+{
+    unsigned long ulTotal;
+    unsigned long ulCount;
+    unsigned long ulFirst;
+    unsigned long ulNbChannels;
+    unsigned long ulIndex;
+    unsigned long ulValue;
+    unsigned long ulUnresolved = 0;
+    unsigned char bPointer;
+    unsigned char bOk;
+    const char *szReport;
+    FILE *p_stFile;
+
+    /* the full load (GLI_PC_fn_vLoadTexGlobalsFull) empties the tables first */
+    if (SNA_g_ucLoadListMode != 0)
+        GLI_PC_fn_vResetTextureSlotTables();
+    if (!SNA_fn_bWideOpenGpt(GLI_PC_g_aszTexArchiveFileName))
+    {
+        /* the file not on the disk: the engine's own load (it asks for the CD) */
+        FUN_00421820();
+        return;
+    }
+    ulTotal = fn_ulRawDword();
+    ulCount = fn_ulRawDword();
+    /* the tail load (GLI_PC_fn_vLoadTexGlobalsTail) keeps the fix's slots before the level's */
+    ulFirst = SNA_g_ucLoadListMode == 0 ? ulTotal - ulCount : 0;
+    ulNbChannels = SNA_g_ucLoadListMode == 0 ? ulTotal : ulCount;
+    for (ulIndex = 0; ulIndex < ulCount; ulIndex++)
+    {
+        ulValue = SNA_fn_ulWideGptLong(&bPointer);
+        if (ulFirst + ulIndex >= C_ulNbTextureSlots)
+            continue;
+        GLI_gs_aDEFTableOfTextureAlreadyRead[ulFirst + ulIndex] = NULL;
+        if (ulValue == 0)
+            continue;
+        if (bPointer)
+            GLI_gs_aDEFTableOfTextureAlreadyRead[ulFirst + ulIndex] = fn_p_stLoadTexture((SNA_tdxWideAddress)ulValue);
+        if (GLI_gs_aDEFTableOfTextureAlreadyRead[ulFirst + ulIndex] == NULL)
+            ulUnresolved++;
+    }
+    GLI_gs_lNumberOfTextureToCreate = (long)fn_ulRawDword();
+    for (ulIndex = 0; ulIndex < ulNbChannels; ulIndex++)
+    {
+        ulValue = fn_ulRawDword();
+        if (ulIndex < C_ulNbTextureSlots)
+            GLI_gs_aDEFTableOfTextureMemoryChannels[ulIndex] = ulValue;
+    }
+    GLI_g_ul503d54 = fn_ulRawDword();
+    bOk = SNA_fn_bWideCloseGpt();
+
+    if (SNA_g_ucLoadListMode == 0)
+        GLI_vComputeTextures();
+    if (SNA_g_pGptContext != NULL)
+        SNA_PC_vFreeGptTable(SNA_g_pGptContext);
+    SNA_g_pGptContext = NULL;
+
+    szReport = getenv("R2_WIDE_REPORT");
+    if (szReport != NULL && (p_stFile = fopen(szReport, "a")) != NULL)
+    {
+        fprintf(p_stFile, "ptx %s slots %lu unresolved %lu read %s\n", GLI_PC_g_aszTexArchiveFileName, ulCount,
+                ulUnresolved, bOk ? "ok" : "bad");
+        fclose(p_stFile);
+    }
+}
+
+#endif /* RAYMAN2_WIDE_LEVELS */

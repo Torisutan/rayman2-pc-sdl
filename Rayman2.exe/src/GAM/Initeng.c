@@ -388,6 +388,12 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     GLI_PC_fn_vSetTexArchiveFileName(szFixSnaPath);
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 3;
+#ifdef RAYMAN2_WIDE_LEVELS
+    /* R2_WIDE_NATIVE=3: the texture archive's table of native textures */
+    if (GAM_fn_ucWideNativeMode() == 3)
+        GLI_fn_vWideLoadTextureArchive();
+    else
+#endif /* RAYMAN2_WIDE_LEVELS */
     FUN_00421820();
     GAM_g_stEngineStructure.hLevelNameList = hSavedLevelNameList;
     SNA_g_ucNextRelocationTableToLoad = 0xff;
@@ -1100,6 +1106,12 @@ void fn_vInitLevelLoop(void)
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 3;
         GAM_fn_vActualizeAllGameViewportSize();
+#ifdef RAYMAN2_WIDE_LEVELS
+        /* R2_WIDE_NATIVE=3: the texture archive's table of native textures */
+        if (GAM_fn_ucWideNativeMode() == 3)
+            GLI_fn_vWideLoadTextureArchive();
+        else
+#endif /* RAYMAN2_WIDE_LEVELS */
         FUN_00421820();
         GLI_AddToProgressBar(1);
 #ifndef RAYMAN2_NO_PROTECTION

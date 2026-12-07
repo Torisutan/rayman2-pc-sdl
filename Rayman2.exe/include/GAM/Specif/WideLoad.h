@@ -378,6 +378,8 @@ extern struct GLI_tdstCamera_ *GLI_fn_p_stWideLoadCamera(SNA_tdxWideAddress _xCa
 extern struct tdstViewportManagement_ *GAM_fn_d_stWideLoadViewportArray(SNA_tdxWideAddress _xArray);
 extern struct tdstLanguageStructure_ *GAM_fn_d_stWideLoadLanguageTable(SNA_tdxWideAddress _xTable, unsigned long _ulNbLanguages);
 extern long *COL_fn_d_lWideLoadTaggedFacesTable(SNA_tdxWideAddress _xTable);
+/* GLI/Specif/WideTex.c: the texture archive's table, in place of the engine's load (mode 3) */
+extern void GLI_fn_vWideLoadTextureArchive(void);
 /* a node of the PC's map link positions (GAM/GAM_levelload.c reads its three dwords) */
 typedef struct GAM_tdstWideMapLinkPos_
 {
