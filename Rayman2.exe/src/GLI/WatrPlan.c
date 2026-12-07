@@ -2,6 +2,7 @@
 #include "GLI/GLI_globals.h"
 
 #include <math.h>
+#include "MTH/MTH_def.h"
 
 static float               GLI_PC_xCosPhaseCoef;
 static const unsigned long GLI_PC_ulCosPhaseTimeScaleBits = 0x3C51B717u;
@@ -58,8 +59,8 @@ void __cdecl GLI_vInitWaterplaneModule(void)
     GLI_PC_g_a3_xMirrorPlaneNormal[1] = 1.0f;
     GLI_PC_g_xMirrorPlaneDistance     = 0;
     GLI_M_stSinEffectAmp.xX = 1.0f;                   /* 0x5040D0 */
-    *(long *)&GLI_M_stSinEffectAmp.xY = 0;            /* 0x5040D4 */
-    *(long *)&GLI_M_stSinEffectAmp.xZ = 0;            /* 0x5040D8 */
+    MTH_M_lInterpretFloatAsLong(GLI_M_stSinEffectAmp.xY) = 0;            /* 0x5040D4 */
+    MTH_M_lInterpretFloatAsLong(GLI_M_stSinEffectAmp.xZ) = 0;            /* 0x5040D8 */
     GLI_M_a3_lSinEffectFreq[0]  = 1;   /* 0x5042E0 */
     GLI_M_a3_lSinEffectFreq[1]  = 0;   /* 0x5042E4 */
     GLI_M_a3_lSinEffectFreq[2]  = 0;   /* 0x5042E8 */

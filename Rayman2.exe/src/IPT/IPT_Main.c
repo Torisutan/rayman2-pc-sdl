@@ -6,6 +6,7 @@
 #include "MMG/MMG_globals.h"
 #include "MMG/CpaMmg.h"
 #include "IPT/MemIPT.h"
+#include "MTH/MTH_def.h"
 extern short __cdecl INO_fn_wDeactivateDevice(INO_tdhDevice hDev);
 
 unsigned char g_ucIPTModuleId = 0xFF; /* 0x004A0CFC */
@@ -653,9 +654,9 @@ unsigned char IPT_PC_fn_ucGetFieldPadGlobalVector(void *hSuperObject, IPT_PC_tds
     p_stValue->uParam.alVectorValue[1] = *(int *)&IPT_g_FieldPadGlobalVector.xY;
     p_stValue->uParam.alVectorValue[2] = *(int *)&IPT_g_FieldPadGlobalVector.xZ;
 #else /* LINUX */
-    p_stValue->uParam.alVectorValue[0] = *(long *)&IPT_g_FieldPadGlobalVector.xX;
-    p_stValue->uParam.alVectorValue[1] = *(long *)&IPT_g_FieldPadGlobalVector.xY;
-    p_stValue->uParam.alVectorValue[2] = *(long *)&IPT_g_FieldPadGlobalVector.xZ;
+    p_stValue->uParam.alVectorValue[0] = MTH_M_lInterpretFloatAsLong(IPT_g_FieldPadGlobalVector.xX);
+    p_stValue->uParam.alVectorValue[1] = MTH_M_lInterpretFloatAsLong(IPT_g_FieldPadGlobalVector.xY);
+    p_stValue->uParam.alVectorValue[2] = MTH_M_lInterpretFloatAsLong(IPT_g_FieldPadGlobalVector.xZ);
 #endif /* LINUX */
     p_stValue->eType = 0x15;
     return 1;

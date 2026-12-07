@@ -148,7 +148,12 @@ int __cdecl GAM_PC_fn_bCopyDirectoryTree(char *pszSrc, char *pszDst)
     strcpy(szDst, pszDst);
     ulSrcLen = strlen(szSrc);
     ulDstLen = strlen(szDst);
+#if defined(LINUX)
+    /* the 4-byte suffix (long has 8 bytes on x86_64 Linux) */
+    *(unsigned int *)&szSrc[ulSrcLen] = (unsigned int)ulSuffix;
+#else /* LINUX */
     *(unsigned long *)&szSrc[ulSrcLen] = ulSuffix;
+#endif /* LINUX */
     szSrc[ulSrcLen + 4] = GAM_g_cAllFilesSuffixNul;
 
     hFind = FIL_PC_M_hFindFirstFile(szSrc, &stFind);

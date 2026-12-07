@@ -376,7 +376,11 @@ void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *p_stViewport,
     float aSrc[9];
     float aCam[12];
     float aProj[12];
+#if defined(LINUX)
+    unsigned int aUv[6];    /* read as GLI_tdst2DUVValues (floats); long has 8 bytes on x86_64 Linux */
+#else /* LINUX */
     unsigned long aUv[6];
+#endif /* LINUX */
 
     p_stCam = ((GLI_tdstSpecificAttributesFor3D *)p_stViewport->p_vSpecificToXD)->p_stCam;
 
@@ -389,12 +393,12 @@ void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *p_stViewport,
     aSrc[6] = c[2][0];
     aSrc[7] = c[2][1];
     aSrc[8] = c[2][2];
-    aUv[0] = *(unsigned long *)&uvs[0][0];
-    aUv[1] = *(unsigned long *)&uvs[0][1];
-    aUv[2] = *(unsigned long *)&uvs[1][0];
-    aUv[3] = *(unsigned long *)&uvs[1][1];
-    aUv[4] = *(unsigned long *)&uvs[2][0];
-    aUv[5] = *(unsigned long *)&uvs[2][1];
+    aUv[0] = MTH_M_ulInterpretFloatAsLong(uvs[0][0]);
+    aUv[1] = MTH_M_ulInterpretFloatAsLong(uvs[0][1]);
+    aUv[2] = MTH_M_ulInterpretFloatAsLong(uvs[1][0]);
+    aUv[3] = MTH_M_ulInterpretFloatAsLong(uvs[1][1]);
+    aUv[4] = MTH_M_ulInterpretFloatAsLong(uvs[2][0]);
+    aUv[5] = MTH_M_ulInterpretFloatAsLong(uvs[2][1]);
 
     GLI_PC_vTransformPointsByObject(3, aSrc, aCam, &p_stCam->stMatrix);
     GLI_xSerialProjection(p_stCam, 3, aCam, aProj);

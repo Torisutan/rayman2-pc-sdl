@@ -131,7 +131,12 @@ GLD_tdstDevice * __cdecl GLD_PC_pGetDevice(GLD_tdhDevice hDev)
 
 long __cdecl GLD_bClearDevice(short hDev)
 {
+#if defined(LINUX)
+    /* the callee takes a short: the handle itself (no 8-byte read of a short on x86_64 Linux) */
+    return GLD_bClearDeviceWithChoice(hDev, 3);
+#else /* LINUX */
     return GLD_bClearDeviceWithChoice(*(unsigned long *)&hDev, 3);
+#endif /* LINUX */
 }
 
 long __cdecl GLD_bClearDeviceWithChoice(short hDev_unused, short choice)
@@ -984,7 +989,12 @@ long __cdecl GLD_bSetBackgroundColorForDevice(GLD_tdhDevice hDev,
 long __cdecl GLD_bReleaseViewportAndDevice(short hDev, short hVP)
 {
 
+#if defined(LINUX)
+    /* the callee takes shorts: the handles themselves (no 8-byte read of a short on x86_64 Linux) */
+    GLD_bDeleteViewport(hDev, hVP);
+#else /* LINUX */
     GLD_bDeleteViewport(*(unsigned long *)&hDev, *(unsigned long *)&hVP);
+#endif /* LINUX */
 
     {
         unsigned long ulBusy = GLD_PC_g_bSwapingDevice;

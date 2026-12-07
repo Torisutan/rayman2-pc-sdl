@@ -157,7 +157,7 @@ void __cdecl GLI_PC_fn_vDisplayMagicMirror(void *pvParam)
         {
             GLI_BIG_GLOBALS->GLI_ScreenPoint[ulCell].xX = (float)ulX;
             GLI_BIG_GLOBALS->GLI_ScreenPoint[ulCell].xY = (float)ulY;
-            *(unsigned long *)&GLI_BIG_GLOBALS->GLI_ScreenPoint[ulCell].xOoZ = 0x38d1b717UL;
+            MTH_M_ulInterpretFloatAsLong(GLI_BIG_GLOBALS->GLI_ScreenPoint[ulCell].xOoZ) = 0x38d1b717UL;
             ulCell++;
             ulX = ulX + ulColStep;
         } while (--iCol != 0);

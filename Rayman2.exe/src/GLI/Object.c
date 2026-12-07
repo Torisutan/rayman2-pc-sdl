@@ -254,12 +254,12 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
         || (g_cSinusEffectState == 2 && (lMask & 0x80000000) != 0)
         || g_cSinusEffectState == 3)
     {
-        ulSavedRadius = *(unsigned long *)&p_stGeo->xBoudingSphereRadius;
+        ulSavedRadius = MTH_M_ulInterpretFloatAsLong(p_stGeo->xBoudingSphereRadius);
         p_stGeo->xBoudingSphereRadius = p_stGeo->xBoudingSphereRadius
             - (((GLI_PC_stSinEffectAmp.xX + GLI_PC_stSinEffectAmp.xY) + GLI_PC_stSinEffectAmp.xZ)
                * (*(const float *)&GLI_OBJ_K_xMinus2_bits));
         GLI_PC_fn_vComputeObjectClipFlags(GLI_BIG_GLOBALS);
-        *(unsigned long *)&p_stGeo->xBoudingSphereRadius = ulSavedRadius;
+        MTH_M_ulInterpretFloatAsLong(p_stGeo->xBoudingSphereRadius) = ulSavedRadius;
         if ((GLI_BIG_GLOBALS->lClippingModeMask & 0x100) != 0)
         {
             GLI_PC_fn_vTransformObjectVerticesSinusClipped(GLI_BIG_GLOBALS);
@@ -579,7 +579,7 @@ void __cdecl GLI_vDoMaterialSelection(
     else
     {
         xTmp = p_stGlobals->xGlobalAlpha - (-49152.0f);
-        ulBits = *(unsigned long *)&xTmp;
+        ulBits = MTH_M_ulInterpretFloatAsLong(xTmp);
         lR = (long)(p_stGlobals->hCurrentMaterial->stAmbient.xR * 255.0f);
         lG = (long)(p_stGlobals->hCurrentMaterial->stAmbient.xG * 255.0f);
         lB = (long)(p_stGlobals->hCurrentMaterial->stAmbient.xB * 255.0f);
@@ -1057,7 +1057,7 @@ void __cdecl GLI_PC_fn_vSetSinusEffectVertexColors(struct GLI_tdstInternalGlobal
 
         fIdx = (pfBase[0] + (p_stPoint->xY + p_stPoint->xZ + p_stPoint->xX)
                 + GLI_RD_g_xMagic7244_storage) * GLI_PC_xSinusPhaseScale;
-        uIdx = (*(unsigned long *)&fIdx) & 0x3f;
+        uIdx = (MTH_M_ulInterpretFloatAsLong(fIdx)) & 0x3f;
 
         pfCos = &GLI_M_p2CosTable[uIdx];
         *p_xColor++ = pfRLIAmp[0] * *pfCos + pfRLIBase[0];
@@ -1083,13 +1083,13 @@ void __cdecl GLI_PC_fn_vOffsetPointBySinusEffect(float *p_xPoint)
     }
 
     fIdx = p_xPoint[2] + (p_xPoint[1] + (fVar1 + pfBase[0]));
-    fNewX = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xX
+    fNewX = GLI_M_p2CosTable[(MTH_M_ulInterpretFloatAsLong(fIdx)) & 0x3f] * GLI_M_stSinEffectAmp.xX
             + p_xPoint[0];
     fIdx = p_xPoint[2] + (p_xPoint[0] + fVar1 + pfBase[1]);
-    fNewY = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xY
+    fNewY = GLI_M_p2CosTable[(MTH_M_ulInterpretFloatAsLong(fIdx)) & 0x3f] * GLI_M_stSinEffectAmp.xY
             + p_xPoint[1];
     fIdx = p_xPoint[1] + (p_xPoint[0] + fVar1 + pfBase[2]);
-    p_xPoint[2] = GLI_M_p2CosTable[(*(unsigned long *)&fIdx) & 0x3f] * GLI_M_stSinEffectAmp.xZ
+    p_xPoint[2] = GLI_M_p2CosTable[(MTH_M_ulInterpretFloatAsLong(fIdx)) & 0x3f] * GLI_M_stSinEffectAmp.xZ
                 + p_xPoint[2];
     p_xPoint[0] = fNewX;
     p_xPoint[1] = fNewY;
@@ -1162,9 +1162,9 @@ void __cdecl GLI_PC_fn_vTransformObjectVerticesClipped(struct GLI_tdstInternalGl
             p_stPoint->xZ = p_stSrc->xZ * stK.xZ + p_stSrc->xX * stK.xX + p_stSrc->xY * stK.xY + stT.xZ;
 
             if (*(int *)&p_stPoint->xZ < *(int *)&p_stCam->xNear) {
-                *(unsigned long *)&p_stScreen->xOoZ |= 0x80000000UL;
-                *(unsigned long *)&p_stScreen->xX = (~*(unsigned long *)&p_stPoint->xX & 0x80000000UL) | ulFar;
-                *(unsigned long *)&p_stScreen->xY = (~*(unsigned long *)&p_stPoint->xY & 0x80000000UL) | ulFar;
+                MTH_M_ulInterpretFloatAsLong(p_stScreen->xOoZ) |= 0x80000000UL;
+                MTH_M_ulInterpretFloatAsLong(p_stScreen->xX) = (~MTH_M_ulInterpretFloatAsLong(p_stPoint->xX) & 0x80000000UL) | ulFar;
+                MTH_M_ulInterpretFloatAsLong(p_stScreen->xY) = (~MTH_M_ulInterpretFloatAsLong(p_stPoint->xY) & 0x80000000UL) | ulFar;
             } else {
 
                 fVar5 = MTH_fn_fInverseOpt(p_stPoint->xZ);
@@ -1215,9 +1215,9 @@ void __cdecl GLI_PC_fn_vTransformObjectVerticesSinusClipped(struct GLI_tdstInter
             GLI_PC_fn_vOffsetPointBySinusEffect(&p_stPoint->xX);
 
             if (*(int *)&p_stPoint->xZ < *(int *)&p_stCam->xNear) {
-                *(unsigned long *)&p_stScreen->xOoZ |= 0x80000000UL;
-                *(unsigned long *)&p_stScreen->xX = (~*(unsigned long *)&p_stPoint->xX & 0x80000000UL) | ulFar;
-                *(unsigned long *)&p_stScreen->xY = (~*(unsigned long *)&p_stPoint->xY & 0x80000000UL) | ulFar;
+                MTH_M_ulInterpretFloatAsLong(p_stScreen->xOoZ) |= 0x80000000UL;
+                MTH_M_ulInterpretFloatAsLong(p_stScreen->xX) = (~MTH_M_ulInterpretFloatAsLong(p_stPoint->xX) & 0x80000000UL) | ulFar;
+                MTH_M_ulInterpretFloatAsLong(p_stScreen->xY) = (~MTH_M_ulInterpretFloatAsLong(p_stPoint->xY) & 0x80000000UL) | ulFar;
             } else {
                 fZ = p_stPoint->xZ;
 

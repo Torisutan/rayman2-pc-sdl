@@ -67,7 +67,7 @@ void __cdecl GLI_PC_fn_vOffsetVerticesByLightProjection(struct GLI_tdstLight_ *p
     iVtx = 0;
     if (ucMode == 0) {
         while (p_xWrite < p_xEnd) {
-            if ((*(unsigned long *)&axProj[iVtx]) & 0x80000000UL) {
+            if ((MTH_M_ulInterpretFloatAsLong(axProj[iVtx])) & 0x80000000UL) {
                 p_xWrite[0] = p_xWrite[0] - p_stLight->stColor.xR * axProj[iVtx];
                 p_xWrite[1] = p_xWrite[1] - p_stLight->stColor.xG * axProj[iVtx];
                 p_xWrite[2] = p_xWrite[2] - p_stLight->stColor.xB * axProj[iVtx];
@@ -78,7 +78,7 @@ void __cdecl GLI_PC_fn_vOffsetVerticesByLightProjection(struct GLI_tdstLight_ *p
         }
     } else if (ucMode == 1) {
         while (p_xWrite < p_xEnd) {
-            if ((*(unsigned long *)&axProj[iVtx]) & 0x80000000UL) {
+            if ((MTH_M_ulInterpretFloatAsLong(axProj[iVtx])) & 0x80000000UL) {
                 p_xWrite[3] = p_xWrite[3] - p_stLight->stColor.xA * axProj[iVtx];
             }
             p_xWrite += 4;
@@ -86,7 +86,7 @@ void __cdecl GLI_PC_fn_vOffsetVerticesByLightProjection(struct GLI_tdstLight_ *p
         }
     } else {
         while (p_xWrite < p_xEnd) {
-            if ((*(unsigned long *)&axProj[iVtx]) & 0x80000000UL) {
+            if ((MTH_M_ulInterpretFloatAsLong(axProj[iVtx])) & 0x80000000UL) {
                 p_xWrite[0] = p_xWrite[0] - p_stLight->stColor.xR * axProj[iVtx];
                 p_xWrite[1] = p_xWrite[1] - p_stLight->stColor.xG * axProj[iVtx];
                 p_xWrite[2] = p_xWrite[2] - p_stLight->stColor.xB * axProj[iVtx];
@@ -697,7 +697,7 @@ void __cdecl GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLigh
 
     lInit = 0;
 
-    if ((*(unsigned long *)&p_stEngine->stRadiusOfCurrentBoundingSphere & 0x7FFFFFFFUL) != 0) {
+    if ((MTH_M_ulInterpretFloatAsLong(p_stEngine->stRadiusOfCurrentBoundingSphere) & 0x7FFFFFFFUL) != 0) {
         xDiff[0] = stLightPos.xX - stCentre.xX;
         xDiff[1] = stLightPos.xY - stCentre.xY;
         xDiff[2] = stLightPos.xZ - stCentre.xZ;
@@ -734,13 +734,13 @@ void __cdecl GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLigh
                 xAtt = GLI_PC_fn_xLightBoxAttenuation(p_stLight, (MTH3D_tdstVector *)&stVtxLocal,
                                                       (MTH3D_tdstVector *)&stNrmLocal);
                 if (p_stLight->bIsPainting == 0) {
-                    ulAbsBits = *(unsigned long *)&stNrmLocal.xZ & 0x7FFFFFFFUL;
+                    ulAbsBits = MTH_M_ulInterpretFloatAsLong(stNrmLocal.xZ) & 0x7FFFFFFFUL;
                     xInvAbs = *(float *)&ulAbsBits;
                     xW = xInvAbs * xAtt;
                 } else {
                     xW = xAtt;
                 }
-                if (*(unsigned long *)&xW - 1UL < 0x7FFFFFFFUL) {
+                if (MTH_M_ulInterpretFloatAsLong(xW) - 1UL < 0x7FFFFFFFUL) {
                     p_xOut[0] = p_stLight->stColor.xR * xW + p_xOut[0];
                     p_xOut[1] = p_stLight->stColor.xG * xW + p_xOut[1];
                     p_xOut[2] = p_stLight->stColor.xB * xW + p_xOut[2];
@@ -819,7 +819,7 @@ void __cdecl GLI_PC_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAlign
     }
 }
 
-#define GLI_PC_M_ulBits(f)        (*(unsigned long *)&(f))
+#define GLI_PC_M_ulBits(f)        (MTH_M_ulInterpretFloatAsLong(f))
 #define GLI_PC_M_ulChan(f) \
     ((GLI_PC_M_ulBits(f) & 0x400000ul) == 0ul ? 0ul : \
      (((GLI_PC_M_ulBits(f) >> 8) & 0xfful) == 0ul ? (GLI_PC_M_ulBits(f) & 0xfful) : 0xfful))

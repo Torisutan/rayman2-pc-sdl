@@ -147,11 +147,11 @@ void __cdecl GLI_xSerialProjectionNoTrans  (	struct GLI_tdstCamera_ *p_stCam ,
             *(unsigned int *)&p_stDest->xY = (~*(unsigned int *)&p_stSource->xY & 0x80000000) | *(unsigned int *)&xClip;
         }
 #else /* LINUX */
-        if (*(long *)&p_stSource->xZ < *(long *)&p_stCam->xNear)
+        if (MTH_M_lInterpretFloatAsLong(p_stSource->xZ) < MTH_M_lInterpretFloatAsLong(p_stCam->xNear))
         {
-            *(unsigned long *)&p_stDest->xOoZ |= 0x80000000;
-            *(unsigned long *)&p_stDest->xX = (~*(unsigned long *)&p_stSource->xX & 0x80000000) | *(unsigned long *)&xClip;
-            *(unsigned long *)&p_stDest->xY = (~*(unsigned long *)&p_stSource->xY & 0x80000000) | *(unsigned long *)&xClip;
+            MTH_M_ulInterpretFloatAsLong(p_stDest->xOoZ) |= 0x80000000;
+            MTH_M_ulInterpretFloatAsLong(p_stDest->xX) = (~MTH_M_ulInterpretFloatAsLong(p_stSource->xX) & 0x80000000) | MTH_M_ulInterpretFloatAsLong(xClip);
+            MTH_M_ulInterpretFloatAsLong(p_stDest->xY) = (~MTH_M_ulInterpretFloatAsLong(p_stSource->xY) & 0x80000000) | MTH_M_ulInterpretFloatAsLong(xClip);
         }
 #endif /* LINUX */
         else
@@ -194,11 +194,11 @@ void __cdecl GLI_xSerialProjection ( struct GLI_tdstCamera_ *p_stCam ,
                 *(unsigned int *)&p_stDest->xY = (~*(unsigned int *)&p_stSource->xY & 0x80000000) | *(unsigned int *)&xClip;
             }
 #else /* LINUX */
-            if (*(long *)&p_stSource->xZ < *(long *)&p_stCam->xNear)
+            if (MTH_M_lInterpretFloatAsLong(p_stSource->xZ) < MTH_M_lInterpretFloatAsLong(p_stCam->xNear))
             {
-                *(unsigned long *)&p_stDest->xOoZ |= 0x80000000;
-                *(unsigned long *)&p_stDest->xX = (~*(unsigned long *)&p_stSource->xX & 0x80000000) | *(unsigned long *)&xClip;
-                *(unsigned long *)&p_stDest->xY = (~*(unsigned long *)&p_stSource->xY & 0x80000000) | *(unsigned long *)&xClip;
+                MTH_M_ulInterpretFloatAsLong(p_stDest->xOoZ) |= 0x80000000;
+                MTH_M_ulInterpretFloatAsLong(p_stDest->xX) = (~MTH_M_ulInterpretFloatAsLong(p_stSource->xX) & 0x80000000) | MTH_M_ulInterpretFloatAsLong(xClip);
+                MTH_M_ulInterpretFloatAsLong(p_stDest->xY) = (~MTH_M_ulInterpretFloatAsLong(p_stSource->xY) & 0x80000000) | MTH_M_ulInterpretFloatAsLong(xClip);
             }
 #endif /* LINUX */
             else

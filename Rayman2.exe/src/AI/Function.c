@@ -178,7 +178,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
 
 static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
 {
-    unsigned long ulBits = *(unsigned long *)&xSq;
+    unsigned long ulBits = MTH_M_ulInterpretFloatAsLong(xSq);
     return (unsigned long)
         ((int)((((ulBits & 0x7f800000) + 0x3f800000) >> 1) & 0x7f800000)
        + (int)MTH_g_a2048_fSquareRootTable[(ulBits & 0xffe000) >> 0xd]);

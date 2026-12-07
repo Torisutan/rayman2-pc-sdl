@@ -2701,7 +2701,8 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     fixed as the boot and the sweep reach them; decomp placeholders by order, the original
     engine's interfaces with a pointer-sized type per target in the module header.
   - (d) LP64 `long` (x86_64 `LINUX` only; `WIN64` is LLP64): decided 01.12.2026, the loaders
-    store native `long`; the file headers and float bit tests get per-site `LINUX` branches.
+    store native `long`; the file headers get per-site `LINUX` branches, the float bit tests
+    the MTH name `MTH_M_[u]lInterpretFloatAsLong` (07.12.2026, see the `long` on LP64 entry).
     `WIN64` first if LP64 blocks Linux for long.
   - (b) in detail (06.12.2026). The engine fills its globals from the `.gpt` in two forms:
     pointer reads (`SNA_PC_ulReadAndRelocateLong`, e.g. the worlds, the main character, the
@@ -2758,8 +2759,18 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   decided 27.11.2026), so this stays open until x86_64.
   **Decided 01.12.2026 (user): widen like pointers.** `long` fields of level structures are read
   as 4 bytes from the image and stored at native size (sign-extended) by the same loaders; the
-  declarations stay. File headers and float bit tests through `long *` get per-site `LINUX`/`OSX`
+  declarations stay. File headers and dword images through `long *` get per-site `LINUX`/`OSX`
   branches (Windows x64 is LLP64: `long` stays 32-bit there).
+  **Float bit tests (decided 07.12.2026, user):** one module-owned name instead of per-site
+  branches. `MTH/MTH_def.h` defines `MTH_M_lInterpretFloatAsLong(a)` and
+  `MTH_M_ulInterpretFloatAsLong(a)`, the counterpart of the original's
+  `MTH_M_xInterpretLongAsFloat` and an lvalue like the `*(long *)&f` it replaces: `int`/`unsigned int`
+  under `LINUX`, the original's `long`/`unsigned long` in the `#else`. In `MTH_def.h` (only macros),
+  not `MTH_flt.h`: including `MTH_flt.h` earlier in a file moves its constants in the VC5 image.
+  72 uses in 11 files; the VC5 exe is identical but for the link timestamp. Not float bits, so
+  per-site `LINUX` branches: `GLD_bClearDevice`/`GLD_bReleaseViewportAndDevice` (a `short` read as
+  a dword: the handle passed as it is), the `GamSave.c` suffix dword, `u_Draw.c`'s `aUv` (read as
+  float UVs). `AI_VSN_ulSlotCount` (a `long` read as `unsigned long`) is the same size on LP64.
 - **Big-endian targets (Wii U):** the data files are little-endian. The choices are byte-swapping
   at load time, which needs type information for every relocated block, or an offline data
   converter. Decide it when Phase 4's portability list exists.
