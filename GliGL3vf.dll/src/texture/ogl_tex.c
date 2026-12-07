@@ -46,10 +46,11 @@
 #define M_TexI(Tex, Off)    (*(int *)((unsigned char *)(Tex) + (Off)))
 #define M_TexUW(Tex, Off)   (*(unsigned short *)((unsigned char *)(Tex) + (Off)))
 
+/* the driver's 0x20-byte format record: 4-byte fields on every target */
 typedef struct tdstPixelFormat_
 {
-    unsigned long ulSize, ulFlags, ulFourCC, ulBitCount;
-    unsigned long ulRMask, ulGMask, ulBMask, ulAMask;
+    unsigned int ulSize, ulFlags, ulFourCC, ulBitCount;
+    unsigned int ulRMask, ulGMask, ulBMask, ulAMask;
 } tdstPixelFormat;
 
 static const tdstPixelFormat gs_a_stFormats[] =
