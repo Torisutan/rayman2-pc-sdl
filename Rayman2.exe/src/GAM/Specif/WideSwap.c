@@ -91,6 +91,7 @@ static unsigned long gs_ulUnresolved;
 static unsigned long gs_ulAmbiguous;
 static unsigned long gs_ulMismatch;
 static unsigned long gs_ulFillEngine;   /* roots the fill found no native for (the engine's object taken) */
+static unsigned long gs_ulLayout;       /* members whose retail and native offsets or pointers disagree */
 static char gs_szUnresolved[512];
 static char gs_szMismatch[1024];
 
@@ -293,22 +294,249 @@ static unsigned long fn_ulValue(GAM_tdeWideRoot _eKind, unsigned long _ulIndex)
     return GAM_fn_bWideValue(_eKind, _ulIndex, &ulValue) ? ulValue : 0;
 }
 
-/* a block at the retail layout from the .gpt: a pointer dword takes its native, any other its
-   value */
-static void fn_vFillBlockValues(void *_p_vBlock, unsigned long _ulBytes, GAM_tdeWideRoot _eKind)
-{
-    unsigned long ulDword;
-    SNA_tdxWideAddress xRoot;
 
-    for (ulDword = 0; ulDword < _ulBytes / 4; ulDword++)
+/* A block's members as the .gpt holds them, at the retail layout (each dword a long of the
+   stream, GAM_fn_bWideValue), and where this target holds them: a dword the .gpt gave a pointer
+   takes its native, whatever the member's type (the engine relocates it so); the others their
+   value, a long widened to the target's long. */
+typedef struct tdstMember_
+{
+    unsigned short uwRetail;    /* the member's offset at the retail layout */
+    unsigned short uwNative;    /* its offset at this target */
+    unsigned short uwCount;     /* bytes (C_ucMemberBytes) or elements */
+    unsigned char  ucKind;
+} tdstMember;
+
+#define C_ucMemberBytes     0   /* bytes as read */
+#define C_ucMemberULong     1   /* unsigned longs, 4 bytes each at the retail layout */
+#define C_ucMemberLong      2   /* longs */
+#define C_ucMemberPointer   3   /* pointers */
+
+#define M_stMember(_Type, _Member, _uwRetail, _ucKind, _uwCount) \
+    { (_uwRetail), (unsigned short)offsetof(_Type, _Member), (_uwCount), (_ucKind) }
+#define M_stAnchor(_Type, _Anchor, _uwRetail) \
+    M_stMember(_Type, _Anchor.hFirstElementDyn, (_uwRetail), C_ucMemberPointer, 1), \
+    M_stMember(_Type, _Anchor.hLastElementDyn, (_uwRetail) + 4, C_ucMemberPointer, 1), \
+    M_stMember(_Type, _Anchor.lNumberOfElementsDyn, (_uwRetail) + 8, C_ucMemberLong, 1)
+#define M_stPosition(_Type, _Position, _uwRetail) \
+    M_stMember(_Type, _Position.ulType, (_uwRetail), C_ucMemberULong, 1), \
+    M_stMember(_Type, _Position.stTranslationVector, (_uwRetail) + 0x04, C_ucMemberBytes, 0x0C), \
+    M_stMember(_Type, _Position.stRotationMatrix, (_uwRetail) + 0x10, C_ucMemberBytes, 0x24), \
+    M_stMember(_Type, _Position.stTransformMatrix, (_uwRetail) + 0x34, C_ucMemberBytes, 0x24)
+
+static const tdstMember gs_a_stInputMember[] =
+{
+    M_stMember(IPT_tdstInput, ucOnePadActivate, 0x000, C_ucMemberBytes, 1),
+    M_stMember(IPT_tdstInput, p_ucValideAndActiveDevice, 0x001, C_ucMemberBytes, IPT_E_NumberOfDeviceEvent),
+    M_stMember(IPT_tdstInput, a_hINODevice, 0x014, C_ucMemberPointer, IPT_E_NumberOfDeviceEvent),
+    M_stMember(IPT_tdstInput, p_ucKeyboardCounter, 0x060, C_ucMemberBytes, 256),
+    M_stMember(IPT_tdstInput, p_ucPadAndJoyCounter, 0x160, C_ucMemberBytes, IPT_E_NumberOfDeviceEvent * IPT_E_NumberOfPadAndJoyAction),
+    M_stMember(IPT_tdstInput, ucKeyboardType, 0x6DE, C_ucMemberBytes, 1),
+    M_stMember(IPT_tdstInput, a_ucMouseButtonsCounter, 0x6DF, C_ucMemberBytes, 9),
+    M_stMember(IPT_tdstInput, a_ucGap06E8, 0x6E8, C_ucMemberBytes, 24),
+    M_stMember(IPT_tdstInput, ulNumberOfEntryElement, 0x700, C_ucMemberULong, 1),
+    M_stMember(IPT_tdstInput, d_stEntryElementArray, 0x704, C_ucMemberPointer, 1),
+    M_stAnchor(IPT_tdstInput, hEntryElement, 0x708),
+    M_stMember(IPT_tdstInput, sEventHistoricSize, 0x714, C_ucMemberBytes, 2),
+    M_stMember(IPT_tdstInput, hEventHistoric, 0x718, C_ucMemberPointer, 1),
+    M_stMember(IPT_tdstInput, aucPcTail, 0x71C, C_ucMemberBytes, 0xB20 - 0x71C),
+};
+
+static const tdstMember gs_a_stFontMember[] =
+{
+    M_stMember(FON_tdstGeneral, ulElapsedTime, 0x00, C_ucMemberULong, 1),
+    M_stMember(FON_tdstGeneral, hRandomHandle, 0x04, C_ucMemberULong, 1),
+    M_stMember(FON_tdstGeneral, uwNumberOfLanguages, 0x08, C_ucMemberBytes, 2),
+    M_stMember(FON_tdstGeneral, d_sLanguageArray, 0x0C, C_ucMemberPointer, 1),
+    M_stMember(FON_tdstGeneral, p_stCommonLanguage, 0x10, C_ucMemberPointer, 1),
+};
+
+static const tdstMember gs_a_stAlwaysMember[] =
+{
+    M_stMember(tdstAlways, ulMaxNumberOfAlways, 0x00, C_ucMemberULong, 1),
+    M_stAnchor(tdstAlways, ALW_h_LstAlwaysModel, 0x04),
+    M_stMember(tdstAlways, d_stAlwaysSuperObject, 0x10, C_ucMemberPointer, 1),
+    M_stMember(tdstAlways, d_stAlwaysEngineObjectInit, 0x14, C_ucMemberPointer, 1),
+    M_stMember(tdstAlways, d_hAlwaysGenerator, 0x18, C_ucMemberPointer, 1),
+};
+
+static const tdstMember gs_a_stObjectTypeMember[] =
+{
+    M_stAnchor(tdstObjectType, hFamilyType, 0x00),
+    M_stAnchor(tdstObjectType, hModelType, 0x0C),
+    M_stAnchor(tdstObjectType, hPersonalType, 0x18),
+};
+
+static const tdstMember gs_a_stEngineMember[] =
+{
+    M_stMember(GAM_tdstEngineStructure, eEngineMode, 0x000, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, szLevelName, 0x001, C_ucMemberBytes, GAM_C_MAX_NAME_LEVEL),
+    M_stMember(GAM_tdstEngineStructure, szNextLevelName, 0x01F, C_ucMemberBytes, GAM_C_MAX_NAME_LEVEL),
+    M_stMember(GAM_tdstEngineStructure, szFirstLevelName, 0x03D, C_ucMemberBytes, GAM_C_MAX_NAME_LEVEL),
+    M_stMember(GAM_tdstEngineStructure, eInputMode, 0x05B, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, eDisplayFixMode, 0x05C, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, ulDisplayMode, 0x060, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulTrameNumber, 0x064, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.sTimerHandle, 0x068, C_ucMemberBytes, 2),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulCurrentTimerCount, 0x06C, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulDeltaTimerCount, 0x070, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.a_ulCounter, 0x074, C_ucMemberULong, GAM_C_NumberOfCounter),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulUsefulDeltaTime, 0x0B4, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulPauseTime, 0x0B8, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.xFrameLength, 0x0BC, C_ucMemberBytes, 4),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulRealTimeCountLow, 0x0C0, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulRealTimeCountHigh, 0x0C4, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulPauseRealTimeLow, 0x0C8, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulPauseRealTimeHigh, 0x0CC, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulTickPerMS, 0x0D0, C_ucMemberULong, 1),
+    M_stMember(GAM_tdstEngineStructure, hGLDDevice, 0x0D4, C_ucMemberBytes, 2),
+    M_stMember(GAM_tdstEngineStructure, hGLDViewport, 0x0D6, C_ucMemberBytes, 2),
+    /* the viewport attributes as bytes until their type is the original's (order M93) */
+    M_stMember(GAM_tdstEngineStructure, stViewportAttr, 0x0D8, C_ucMemberBytes, 0x70),
+    M_stMember(GAM_tdstEngineStructure, p_stGameViewportCamera, 0x148, C_ucMemberPointer, 1),
+    M_stMember(GAM_tdstEngineStructure, hDrawSem, 0x14C, C_ucMemberPointer, 1),
+    M_stMember(GAM_tdstEngineStructure, hGLDFixViewport, 0x150, C_ucMemberBytes, 2),
+    M_stMember(GAM_tdstEngineStructure, a_ucReserved_152, 0x152, C_ucMemberBytes, 2),
+    M_stMember(GAM_tdstEngineStructure, stFixViewportAttr, 0x154, C_ucMemberBytes, 0x70),
+    M_stMember(GAM_tdstEngineStructure, stFixAttributes3D, 0x1C4, C_ucMemberBytes, 8),
+    M_stMember(GAM_tdstEngineStructure, p_stFixCamera, 0x1CC, C_ucMemberPointer, 1),
+    M_stMember(GAM_tdstEngineStructure, a_hViewportArray, 0x1D0, C_ucMemberPointer, 1),
+    M_stAnchor(GAM_tdstEngineStructure, hCameraList, 0x1D4),
+    M_stAnchor(GAM_tdstEngineStructure, hFamilyList, 0x1E0),
+    M_stAnchor(GAM_tdstEngineStructure, hAlwaysActiveCharactersList, 0x1EC),
+    M_stMember(GAM_tdstEngineStructure, g_hMainActor, 0x1F8, C_ucMemberPointer, 1),
+    M_stMember(GAM_tdstEngineStructure, g_hNextMainActor, 0x1FC, C_ucMemberPointer, 1),
+    M_stMember(GAM_tdstEngineStructure, h_StdCamCaracter, 0x200, C_ucMemberPointer, 1),
+    M_stMember(GAM_tdstEngineStructure, p_stLanguageTable, 0x204, C_ucMemberPointer, 1),
+    M_stMember(GAM_tdstEngineStructure, hLevelNameList, 0x208, C_ucMemberPointer, 1),
+    M_stPosition(GAM_tdstEngineStructure, stMainCharacterPosition, 0x20C),
+    M_stPosition(GAM_tdstEngineStructure, stMainCameraPosition, 0x264),
+    M_stMember(GAM_tdstEngineStructure, lSubMapNumber, 0x2BC, C_ucMemberLong, 1),
+    M_stMember(GAM_tdstEngineStructure, bEngineIsInPaused, 0x2C0, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, bEngineHasInPaused, 0x2C1, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, a_szLevelName, 0x2C2, C_ucMemberBytes, 80 * GAM_C_MAX_NAME_LEVEL),
+    M_stMember(GAM_tdstEngineStructure, ucNumberOfLevels, 0xC22, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, ucCurrentLevel, 0xC23, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, ucPreviousLevel, 0xC24, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, ucExitIdToQuitPrevLevel, 0xC25, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, ucLevelGlobalCounter, 0xC26, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, xDemoMode, 0xC27, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, ucCurrentLanguage, 0xC28, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, ucNbLanguages, 0xC29, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, bEngineFrozen, 0xC2A, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, bResurection, 0xC2B, C_ucMemberBytes, 1),
+    M_stMember(GAM_tdstEngineStructure, cCameraMode, 0xC2C, C_ucMemberBytes, 1),
+};
+
+#define M_ulNbMembers(_a_stMember) (sizeof(_a_stMember) / sizeof((_a_stMember)[0]))
+
+/* a dword's root's native, where a member element of this target holds a pointer */
+static unsigned char fn_bRootPointer(unsigned char *_p_ucNative, unsigned long _ulNativeSize, GAM_tdeWideRoot _eKind,
+                                     unsigned long _ulDword)
+{
+    SNA_tdxWideAddress xRoot = fn_xRoot(_eKind, _ulDword);
+    void *p_vNative;
+
+    if (xRoot == 0)
+        return 0;
+    if (_ulNativeSize < sizeof(void *))
     {
-        xRoot = fn_xRoot(_eKind, ulDword);
-        if (xRoot != 0)
-            ((void **)_p_vBlock)[ulDword] = fn_p_vNative(xRoot);
-        else
-            ((unsigned long *)_p_vBlock)[ulDword] = fn_ulValue(_eKind, ulDword);
+        gs_ulLayout++;  /* a pointer the member cannot hold at this target */
+        return 1;
+    }
+    p_vNative = fn_p_vNative(xRoot);
+    memcpy(_p_ucNative, &p_vNative, sizeof(void *));
+    return 1;
+}
+
+static void fn_vFillMembers(void *_p_vBlock, GAM_tdeWideRoot _eKind, const tdstMember *_a_stMember,
+                            unsigned long _ulNbMembers)
+{
+    const tdstMember *p_stMember;
+    unsigned char *p_ucNative;
+    unsigned long ulMember;
+    unsigned long ulElement;
+    unsigned long ulRetail;
+    unsigned long ulValue;
+    unsigned long ulULong;
+    long lLong;
+    void *p_vValue;
+
+    for (ulMember = 0; ulMember < _ulNbMembers; ulMember++)
+    {
+        p_stMember = &_a_stMember[ulMember];
+        /* at the retail layout the table's offsets are the compiler's */
+        if (GAM_M_bWideRetailLayout() && p_stMember->uwRetail != p_stMember->uwNative)
+            gs_ulLayout++;
+        p_ucNative = (unsigned char *)_p_vBlock + p_stMember->uwNative;
+        for (ulElement = 0; ulElement < p_stMember->uwCount; ulElement++)
+        {
+            switch (p_stMember->ucKind)
+            {
+            case C_ucMemberBytes:
+                ulRetail = p_stMember->uwRetail + ulElement;
+                /* a pointer among the bytes: placed only where the layouts agree */
+                if ((ulRetail & 3) == 0 && ulElement + 4 <= p_stMember->uwCount
+                    && fn_bRootPointer(p_ucNative + ulElement, GAM_M_bWideRetailLayout() ? 4 : 0, _eKind, ulRetail / 4))
+                {
+                    ulElement += 3;
+                    break;
+                }
+                if (fn_xRoot(_eKind, ulRetail / 4) != 0)
+                    gs_ulLayout++;  /* a pointer dword the member splits */
+                ulValue = fn_ulValue(_eKind, ulRetail / 4);
+                p_ucNative[ulElement] = (unsigned char)(ulValue >> (8 * (ulRetail & 3)));
+                break;
+            case C_ucMemberULong:
+                ulRetail = p_stMember->uwRetail / 4 + ulElement;
+                if (fn_bRootPointer(p_ucNative + ulElement * sizeof(unsigned long), sizeof(unsigned long), _eKind, ulRetail))
+                    break;
+                ulULong = fn_ulValue(_eKind, ulRetail) & 0xFFFFFFFFUL;
+                memcpy(p_ucNative + ulElement * sizeof(unsigned long), &ulULong, sizeof(unsigned long));
+                break;
+            case C_ucMemberLong:
+                ulRetail = p_stMember->uwRetail / 4 + ulElement;
+                if (fn_bRootPointer(p_ucNative + ulElement * sizeof(long), sizeof(long), _eKind, ulRetail))
+                    break;
+                lLong = (long)(int)(fn_ulValue(_eKind, ulRetail) & 0xFFFFFFFFUL);
+                memcpy(p_ucNative + ulElement * sizeof(long), &lLong, sizeof(long));
+                break;
+            default:
+                ulRetail = p_stMember->uwRetail / 4 + ulElement;
+                if (fn_bRootPointer(p_ucNative + ulElement * sizeof(void *), sizeof(void *), _eKind, ulRetail))
+                    break;
+                /* no pointer read there: the value as the engine keeps it (0 in the data) */
+                p_vValue = (void *)(size_t)fn_ulValue(_eKind, ulRetail);
+                memcpy(p_ucNative + ulElement * sizeof(void *), &p_vValue, sizeof(void *));
+                break;
+            }
+        }
     }
 }
+
+/* a little-endian dword of a raw record */
+static unsigned long fn_ulGet32(const unsigned char *_p_ucData)
+{
+    return (unsigned long)_p_ucData[0] | ((unsigned long)_p_ucData[1] << 8) | ((unsigned long)_p_ucData[2] << 16)
+           | ((unsigned long)_p_ucData[3] << 24);
+}
+
+/* the animation stacks' infos as the .gpt holds them (four longs each) */
+static void fn_vStackInfosFromRetail(const unsigned char *_p_ucRetail)
+{
+    long lStack;
+    const unsigned char *p_ucInfo;
+
+    for (lStack = 0; lStack < eStackNbMax; lStack++)
+    {
+        p_ucInfo = _p_ucRetail + lStack * 16;
+        tdstStacks[lStack].ulPosAlloc = fn_ulGet32(p_ucInfo);
+        tdstStacks[lStack].ulStackPos = fn_ulGet32(p_ucInfo + 4);
+        tdstStacks[lStack].ulMaxPos = fn_ulGet32(p_ucInfo + 8);
+        tdstStacks[lStack].ulResetPos = fn_ulGet32(p_ucInfo + 12);
+    }
+}
+
 
 
 /* R2_WIDE_NATIVE=3, in place of the engine's read of the fix's .gpt (GAM/Initeng.c), after the
@@ -346,17 +574,17 @@ void GAM_fn_vWideFillFix(void)
     memcpy(a_ucSavedDeviceFlag, IPT_g_hInputStructure.p_ucValideAndActiveDevice, sizeof(a_ucSavedDeviceFlag));
     memcpy(a_ulSavedDevice, IPT_g_hInputStructure.a_hINODevice, sizeof(a_ulSavedDevice));
     IPT_gd_hKeyAndPadDefine = (struct IPT_tdstKeyAndPadDefine_ *)fn_p_vRootNative(eWideRootKeyAndPadDefine, 0);
-    fn_vFillBlockValues(&IPT_g_hInputStructure, sizeof(IPT_g_hInputStructure), eWideRootInputStructure);
+    fn_vFillMembers(&IPT_g_hInputStructure, eWideRootInputStructure, gs_a_stInputMember, M_ulNbMembers(gs_a_stInputMember));
     IPT_g_hInputStructure.d_stEntryElementArray = (struct IPT_tdstEntryElement_ *)fn_p_vRootNative(eWideRootEntryElementArray, 0);
     IPT_g_hInputStructure.hEventHistoric = (struct IPT_tdstHistoricElement_ *)ulSavedEventHistoric;
     memcpy(IPT_g_hInputStructure.a_hINODevice, a_ulSavedDevice, sizeof(a_ulSavedDevice));
     memcpy(IPT_g_hInputStructure.p_ucValideAndActiveDevice, a_ucSavedDeviceFlag, sizeof(a_ucSavedDeviceFlag));
     IPT_g_hInputStructure.ucOnePadActivate = ucSavedOnePad;
     IPT_g_hInputStructure.ucKeyboardType = ucSavedKeyboardType;
-    fn_vFillBlockValues(FON_g_stGeneral, sizeof(*FON_g_stGeneral), eWideRootFontGeneral);
+    fn_vFillMembers(FON_g_stGeneral, eWideRootFontGeneral, gs_a_stFontMember, M_ulNbMembers(gs_a_stFontMember));
 
     /* the animation stacks: the engine's own, the fix's part from its image */
-    memcpy(tdstStacks, GAM_fn_p_ucWideFixStacks(), eStackNbMax * sizeof(tdstStackInfos));
+    fn_vStackInfosFromRetail(GAM_fn_p_ucWideFixStacks());
     for (lIndex = 0; lIndex < eStackNbMax; lIndex++)
         a_xStack[lIndex] = (SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, (unsigned long)lIndex);
     GAM_fn_bWideLoadAnimStacks(a_xStack);
@@ -433,7 +661,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     GAM_PC_g_ulMapLinkPosListHead = (unsigned int)(unsigned long)fn_p_vRootObject(eWideRootMapLinkPosList, 0);
 
     /* the always structure, its model list, the four fix links, the models' links */
-    fn_vFillBlockValues(&g_stAlways, sizeof(g_stAlways), eWideRootAlways);
+    fn_vFillMembers(&g_stAlways, eWideRootAlways, gs_a_stAlwaysMember, M_ulNbMembers(gs_a_stAlwaysMember));
     g_stAlways.ALW_h_LstAlwaysModel.hFirstElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelFirst, 0);
     g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelLast, 0);
     /* the engine's dword writes, as the models' links: the level's first model behind the fix's */
@@ -463,7 +691,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     }
 
     /* the object types: three lists, each relinked from its last element */
-    fn_vFillBlockValues(&g_stObjectTypes, sizeof(g_stObjectTypes), eWideRootObjectTypes);
+    fn_vFillMembers(&g_stObjectTypes, eWideRootObjectTypes, gs_a_stObjectTypeMember, M_ulNbMembers(gs_a_stObjectTypeMember));
     a_p_stTypeList[0] = (void *)&g_stObjectTypes.hFamilyType;
     a_p_stTypeList[1] = (void *)&g_stObjectTypes.hModelType;
     a_p_stTypeList[2] = (void *)&g_stObjectTypes.hPersonalType;
@@ -488,7 +716,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     xSaveNear = ((GLI_tdstSpecificAttributesFor3D *)GAM_M_stFixViewportAttr.p_vSpecificToXD)->xNear;
     stSaveTimer = GAM_g_stEngineStructure.stEngineTimer;
     p_vSaveDrawSem = GAM_g_stEngineStructure.hDrawSem;
-    fn_vFillBlockValues(&GAM_g_stEngineStructure, sizeof(GAM_g_stEngineStructure), eWideRootEngineStructure);
+    fn_vFillMembers(&GAM_g_stEngineStructure, eWideRootEngineStructure, gs_a_stEngineMember, M_ulNbMembers(gs_a_stEngineMember));
     GAM_M_stFixAttributes3D.p_stCam = (GLI_tdstCamera *)GAM_g_stEngineStructure.p_stFixCamera;
     GAM_M_stFixAttributes3D.xNear = xSaveNear;
     GAM_M_stFixViewportAttr.p_vSpecificToXD = &GAM_M_stFixAttributes3D;
@@ -525,7 +753,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     }
 
     /* the level's part of the animation stacks, into the fix's arrays */
-    memcpy(tdstStacks, GAM_fn_p_ucWideLevelStacks(), eStackNbMax * sizeof(tdstStackInfos));
+    fn_vStackInfosFromRetail(GAM_fn_p_ucWideLevelStacks());
     for (lIndex = 0; lIndex < eStackNbMax; lIndex++)
     {
         p_stStack = &tdstStacks[lIndex];
@@ -609,9 +837,9 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
     szReport = getenv("R2_WIDE_REPORT");
     if (szReport != NULL && (p_stFile = fopen(szReport, "a")) != NULL)
     {
-        fprintf(p_stFile, "swap %s swapped %lu unresolved %lu ambiguous %lu mismatched %lu poisoned %lu fillengine %lu%s |%s\n",
+        fprintf(p_stFile, "swap %s swapped %lu unresolved %lu ambiguous %lu mismatched %lu poisoned %lu fillengine %lu layout %lu%s |%s\n",
                 _szLevel != NULL ? _szLevel : "?", gs_ulSwapped, gs_ulUnresolved, gs_ulAmbiguous, gs_ulMismatch,
-                gs_ulPoisoned, gs_ulFillEngine, gs_szUnresolved, gs_szMismatch);
+                gs_ulPoisoned, gs_ulFillEngine, gs_ulLayout, gs_szUnresolved, gs_szMismatch);
         fclose(p_stFile);
     }
 }
