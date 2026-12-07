@@ -535,6 +535,13 @@ void __cdecl fn_vStaFree (void *p_vMemBlock, uint32_t ulChannel){
                 Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
         }
 
+#ifdef RAYMAN2_WIDE_LEVELS
+        /* an object outside the block is not the block's: a native object of the wide levels
+           (MMG/SNA_wide.c), freed with its image (docs/DEVIATIONS.md row 72) */
+        if ((char *) p_vMemBlock < p_stMyBlockInfo->p_cBeginBlock || (char *) p_vMemBlock > p_stMyBlockInfo->p_cEndBlock)
+                return;
+#endif /* RAYMAN2_WIDE_LEVELS */
+
         Mmg_MEnterCriticalSection();
 
         p_uaBeforeFreeSpace = p_uaAfterFreeSpace = (unitAlloc *) p_stMyBlockInfo->p_cFirstFree;
