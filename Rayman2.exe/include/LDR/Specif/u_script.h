@@ -118,6 +118,20 @@ struct _finddata_t
 extern intptr_t _findfirst( const char *szPattern, struct _finddata_t *p_stFind );
 extern int _findnext( intptr_t hFind, struct _finddata_t *p_stFind );
 extern int _findclose( intptr_t hFind );
+
+/* the 32-bit layout (4-byte times and size), as the Microsoft C runtime's _finddata32_t */
+struct _finddata32_t
+{
+    unsigned        attrib;
+    int             time_create;
+    int             time_access;
+    int             time_write;
+    unsigned int    size;
+    char            name[260];
+};
+
+extern intptr_t _findfirst32( const char *szPattern, struct _finddata32_t *p_stFind );
+extern int _findnext32( intptr_t hFind, struct _finddata32_t *p_stFind );
 extern int _chmod( const char *szPath, int iMode );
 
 #endif /* LINUX */

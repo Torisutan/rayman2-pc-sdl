@@ -24,7 +24,7 @@ typedef struct {
 #define s_ftell       ftell
 #define s_fclose      fclose
 #define s_fopen       fopen
-#if defined(_MSC_VER) && _MSC_VER >= 1400
+#if (defined(_MSC_VER) && _MSC_VER >= 1400) || defined(LINUX)
 /* Current CRTs: _finddata_t has 64-bit times, so the name sits elsewhere; FIL_tdstFindData32
    is the 32-bit layout, struct _finddata32_t */
 #define s_findfirst(p, d)  _findfirst32((p), (struct _finddata32_t *)(d))
