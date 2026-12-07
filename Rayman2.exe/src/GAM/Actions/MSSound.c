@@ -138,7 +138,7 @@ void __cdecl fn_vMSSoundCopyClone(struct tdstEngineObject_ *p_stObjectDest, stru
 }
 
 /* 0x00415930 */
-int __cdecl fn_bRetRollOffFactor(long _lObj, struct _RollOffParam *_p_stRolloff)
+int __cdecl fn_bRetRollOffFactor(SND_tdxHandle _lObj, struct _RollOffParam *_p_stRolloff)
 {
     MS_tdxHandleToMSSound hMSSound;
 

@@ -347,7 +347,7 @@ void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tds
 	{
 	case C_ucSOUND_EVENT :
 		SoundEvt.pstPtr=GAM_fn_p_xGetEventOfEvent(p_stEvent);
-		SND_fn_lSendRequestSound((long)p_stSuperObject,GAM_g_lSoundObjectTypeAnim,SoundEvt,0,NULL);
+		SND_fn_lSendRequestSound((SND_tdxHandle)p_stSuperObject,GAM_g_lSoundObjectTypeAnim,SoundEvt,0,NULL);
 		break;
 
 	case C_ucGENERATE_EVENT :

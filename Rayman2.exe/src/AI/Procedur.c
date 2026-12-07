@@ -1633,7 +1633,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSoundProcedure(
     switch (eProcedureId)
     {
     case eProc_SendSoundRequest:
-        SND_fn_lSendRequestSound((long) hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, uRefEvt, 0, NULL);
+        SND_fn_lSendRequestSound((SND_tdxHandle) hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, uRefEvt, 0, NULL);
         break;
     case eProc_SendMusicRequest:
         SND_fn_lSendRequestSound((long) SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, uRefEvt, 0, NULL);
@@ -6882,7 +6882,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSetSoundVolume(
         fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcId), p_SuperObjPerso, &hNewSuperObjPerso);
         p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
         lVolume  = stParam.uParam.lValue;
-        SND_fn_vChangeVolumeSound((long)hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, lVolume);
+        SND_fn_vChangeVolumeSound((SND_tdxHandle)hNewSuperObjPerso, GAM_g_lSoundObjectTypeAnim, lVolume);
         return p_stNext;
     }
     case eProc_SetSoundVolumeMusic:

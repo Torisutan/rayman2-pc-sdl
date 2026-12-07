@@ -15,6 +15,14 @@ void __cdecl fn_vMSSoundSetSaturationDistance(MS_tdxHandleToMSSound h_MSSound, l
 void __cdecl fn_vMSSoundSetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound, long xBackGroundDistance);  /* 0x0042DE40 */
 /* 0x00415930 */
 struct _RollOffParam;
-int __cdecl fn_bRetRollOffFactor(long _lObj, struct _RollOffParam *_p_stRolloff);
+/* the sound object (a super-object) as the sound module's handle (SND/sndtype.h, docs/DEVIATIONS.md 75) */
+#ifndef SND_tdxHandle
+#if defined(WIN64)
+#define SND_tdxHandle __int64
+#else /* WIN64 */
+#define SND_tdxHandle long
+#endif /* WIN64 */
+#endif /* SND_tdxHandle */
+int __cdecl fn_bRetRollOffFactor(SND_tdxHandle _lObj, struct _RollOffParam *_p_stRolloff);
 
 #endif
