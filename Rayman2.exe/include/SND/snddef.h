@@ -82,6 +82,8 @@ typedef void (SND_CALL *SND_td_pfn_vSoundCallback)(long par);
 #define SND_pc_C_ulFormat4S16			0x00000800UL
 
 #define SND_pc_C_ulWaitForever			SND_C_ulWaitForeverSnd
+#define SND_pc_C_ulPlatformWin32s		SND_C_ulPlatformWin32sSnd
+#define SND_pc_C_ulPlatformWin32NT		SND_C_ulPlatformWin32NTSnd
 
 #define SND_pc_M_hCreateLock(bOwned)			SND_fn_hCreateLockSnd(bOwned)
 #define SND_pc_M_ulWaitLock(hLock,ulMs)			SND_fn_ulWaitOneSnd((hLock),(ulMs))
@@ -140,6 +142,8 @@ typedef void (SND_CALL *SND_td_pfn_vSoundCallback)(long par);
 #define SND_pc_C_ulFormat4S16			WAVE_FORMAT_4S16
 
 #define SND_pc_C_ulWaitForever			INFINITE
+#define SND_pc_C_ulPlatformWin32s		VER_PLATFORM_WIN32s
+#define SND_pc_C_ulPlatformWin32NT		VER_PLATFORM_WIN32_NT
 
 #define SND_pc_M_hCreateLock(bOwned)			CreateMutexA(NULL,(bOwned),NULL)
 #define SND_pc_M_ulWaitLock(hLock,ulMs)			WaitForSingleObject((hLock),(ulMs))

@@ -18,6 +18,9 @@
 
 #define SND_C_ulWaitForeverSnd		0xFFFFFFFFUL
 #define SND_C_ulWaitTimedOutSnd		0x102UL
+/* OSVERSIONINFOA dwPlatformId values: Win32s, Windows NT */
+#define SND_C_ulPlatformWin32sSnd	0UL
+#define SND_C_ulPlatformWin32NTSnd	2UL
 
 /* OSVERSIONINFOA's layout (4-byte DWORDs): SND_fn_bTestSnd_Win32/_WinNT clear 0x25 dwords of it */
 typedef struct SND_tdstOsVersionSnd_

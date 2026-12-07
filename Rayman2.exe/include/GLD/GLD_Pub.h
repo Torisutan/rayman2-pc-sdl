@@ -9,6 +9,10 @@ typedef short   GLD_tdhDevice;
 typedef short   GLD_tdhViewport;
 typedef MTH_tdxReal GLD_tdxValue;
 
+#ifndef RGB
+#define RGB(r,g,b) ((COLORREF)(((BYTE)(r)|((WORD)((BYTE)(g))<<8))|(((DWORD)(BYTE)(b))<<16)))
+#endif /* RGB */
+
 typedef struct GLD_tdstViewportAttributes_
 {
     unsigned long dwInitialHeight;

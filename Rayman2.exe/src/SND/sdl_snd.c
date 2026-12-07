@@ -25,7 +25,6 @@
 
 #include "SND/sdl_snd.h"
 
-#define C_ulPlatformWin32NT		2		/* OSVERSIONINFOA dwPlatformId of Windows NT */
 #define C_ulAllPcmFormats		0xFFF	/* SND_pc_C_ulFormat1M08 .. SND_pc_C_ulFormat4S16 */
 
 typedef struct SND_tdstWaitableSnd_
@@ -273,7 +272,7 @@ void SND_fn_vBreakSnd(void)
 
 int SND_fn_bGetOsVersionSnd(SND_tdstOsVersionSnd *p_stVersion)
 {
-	p_stVersion->dwPlatformId = C_ulPlatformWin32NT;
+	p_stVersion->dwPlatformId = SND_C_ulPlatformWin32NTSnd;
 	return 1;
 }
 

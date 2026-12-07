@@ -15,6 +15,8 @@ typedef long LONG_PTR;
 extern "C" {
 #endif
 
+struct GLI_tdstTexture_;
+
 int __cdecl GLI_InitDirectDraw(void);
 __declspec(dllexport) long __cdecl GLI_DRV_lGetDllInfo(char const *name, void *data);
 __declspec(dllexport) long __cdecl GLI_DRV_lGetSizeOfTexture(struct GLI_tdstTexture_ *p_stTexture);

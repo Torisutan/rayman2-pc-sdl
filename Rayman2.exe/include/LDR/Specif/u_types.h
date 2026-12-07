@@ -39,6 +39,7 @@ typedef void *          LPVOID;
 typedef unsigned int    WPARAM;
 typedef long            LPARAM;
 typedef long            LRESULT;
+typedef DWORD           COLORREF;   /* 4 bytes, as the Windows colour */
 
 /* handles: pointer-sized, as on Windows */
 typedef void *          HANDLE;

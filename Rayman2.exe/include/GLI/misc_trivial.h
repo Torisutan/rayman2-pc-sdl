@@ -2,6 +2,8 @@
 
 #include "MTH/MTH_types.h"
 struct GLD_tdstViewportAttributes_;
+struct GLI_tdstInternalGlobalValuesFor3dEngine_;
+struct ISI_tdstColor_;
 
 /* 0x00421800 */
 void          __cdecl FUN_00421820(void);
@@ -43,6 +45,8 @@ unsigned long __cdecl GLI_hGetRLI(void *p, unsigned int idx);   /* 0x0042B2B0 */
 
 #define C_lMaxLightInViewport 300
 struct GLD_tdstViewportAttributes_;
+struct GLI_tdstInternalGlobalValuesFor3dEngine_;
+struct ISI_tdstColor_;
 struct GLI_tdstLight_;
 extern struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[C_lMaxLightInViewport];
 #define gs_CurrentNumberOfLightInViewport g_lActiveLightCount
