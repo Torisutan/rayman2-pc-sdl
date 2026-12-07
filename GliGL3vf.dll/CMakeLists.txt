@@ -94,6 +94,10 @@ target_include_directories(GliGL3vf PRIVATE
 target_compile_definitions(GliGL3vf PRIVATE USE_GLI_GL USE_SDL inline=__inline)
 if(WIN32)
   target_compile_definitions(GliGL3vf PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
+  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    # WIN64: the Windows x64 target macro beside WIN32 (docs/PLAN.md "Platform macros")
+    target_compile_definitions(GliGL3vf PRIVATE WIN64)
+  endif()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_compile_definitions(GliGL3vf PRIVATE LINUX)
   # the target's C runtime names and Windows paths the prefix maps (LDR/Specif/u_script.h,
