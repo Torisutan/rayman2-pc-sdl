@@ -31,11 +31,21 @@ typedef union RGBAStruct_
 #define RGBA_Blue(n)  (RGBA_Component(n).Blue)
 #define RGBA_Alpha(n) (RGBA_Component(n).Alpha)
 
+#if defined(WIN64)
+/* the union's integers also carry addresses (an entry's button, a list): as wide as a pointer
+   on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md) */
+#define AI_tdxLongValue   __int64
+#define AI_tdxULongValue  unsigned __int64
+#else /* WIN64 */
+#define AI_tdxLongValue   long
+#define AI_tdxULongValue  unsigned long
+#endif /* WIN64 */
+
 typedef union AI_tduGetSetParam_
 {
   float          xValue;
-  long           lValue;
-  unsigned long  ulValue;
+  AI_tdxLongValue  lValue;
+  AI_tdxULongValue ulValue;
   short          wValue;
   unsigned short uwValue;
   char           cValue;
@@ -73,8 +83,8 @@ typedef union AI_tduGetSetParam_
 typedef union AI_tduGetSetParamForNode_
 {
   float          xValue;
-  long           lValue;
-  unsigned long  ulValue;
+  AI_tdxLongValue  lValue;
+  AI_tdxULongValue ulValue;
   short          wValue;
   unsigned short uwValue;
   char           cValue;
@@ -287,11 +297,11 @@ typedef struct AI_tdstGetSetParam_
     M_GetSetParam_Type(p_stValue)=E_vt_Vector;
 
 #define M_Full_GetSetParam_Button(p_stValue,lValue) \
-   M_GetSetParam_lValue(p_stValue)=(long)(lValue); \
+   M_GetSetParam_lValue(p_stValue)=(AI_tdxLongValue)(lValue); \
    M_GetSetParam_Type(p_stValue)=E_vt_Button;
 
 #define M_Full_GetSetParam_List(p_stValue,lValue) \
-   M_GetSetParam_Dsg_List(p_stValue)=(long) ((tdstList*) (lValue) ); \
+   M_GetSetParam_Dsg_List(p_stValue)=(AI_tdxLongValue) ((tdstList*) (lValue) ); \
    M_GetSetParam_Type(p_stValue)=E_vt_List;
 
 #define M_Full_GetSetParam_WayPoint(p_stValue,lWP)\

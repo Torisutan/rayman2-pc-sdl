@@ -1362,7 +1362,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGameMaterialFunction(
         break;
     }
 
-    p_stValue->uParam.ulValue = (unsigned long)hGameMaterial;
+    p_stValue->uParam.ulValue = (AI_tdxULongValue)hGameMaterial;
     p_stValue->eType          = 0x26;
     return (p_stTree);
 }

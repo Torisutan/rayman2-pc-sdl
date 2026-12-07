@@ -1570,7 +1570,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsOfFamilyOrModel(
     HIE_tdstSuperObject *hNewSuperObjPerso;
     AI_tdstGetSetParam   stParam;
     char                *engineObj;
-    long                 lRef;
+    AI_tdxLongValue      lRef;
 
     fn_vGetUltraOperatorPerso(
         AI_M_pfn_fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
@@ -1583,14 +1583,14 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsOfFamilyOrModel(
     case eCond_IsInFamily:
     {
 
-        *p_lValue = (long)((long)fn_h3dDataGetFamily(M_GetMSHandle(hNewSuperObjPerso,3dData)) == lRef);
+        *p_lValue = (long)((AI_tdxLongValue)fn_h3dDataGetFamily(M_GetMSHandle(hNewSuperObjPerso,3dData)) == lRef);
         return p_stTree;
     }
     case eCond_IsInModel:
     {
         MS_tdxHandleToBrain h_Brain;
         h_Brain = M_GetMSHandle(hNewSuperObjPerso,Brain);
-        *p_lValue = (long)((h_Brain != (MS_tdxHandleToBrain)0) && ((long)fn_p_stBrainGetMind(h_Brain)->p_stAIModel == lRef));
+        *p_lValue = (long)((h_Brain != (MS_tdxHandleToBrain)0) && ((AI_tdxLongValue)fn_p_stBrainGetMind(h_Brain)->p_stAIModel == lRef));
         return p_stTree;
     }
     default:

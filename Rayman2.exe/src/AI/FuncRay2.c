@@ -1357,7 +1357,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stWayFunction(
 
     case eFunc_ReseauLitWPAIndex:
         p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        p_stValue->uParam.ulValue = (unsigned long)AI_M_pfn_MSWay_hGetWayPointOfPath(h_MSWay, p_stValue->uParam.lValue);
+        p_stValue->uParam.ulValue = (AI_tdxULongValue)AI_M_pfn_MSWay_hGetWayPointOfPath(h_MSWay, p_stValue->uParam.lValue);
         p_stValue->eType          = 0x0a;
         return p_stTree;
 
