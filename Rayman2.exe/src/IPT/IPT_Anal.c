@@ -83,8 +83,14 @@ void __cdecl IPT_fn_vReadInput(void)
                 else if (ucIsActionValid == IPT_C_FALSE && (unsigned char)IPT_fn_bIsInvalidated(hEntryElement))
                 {
                     lState = hEntryElement->lState - 1;
+#if defined(LINUX)
+                    /* the 4-byte minimum (long has 8 bytes on x86_64 Linux: 0x80000000L is positive there) */
+                    if (lState < -0x7fffffffL - 1)
+                        lState = -0x7fffffffL - 1;
+#else /* LINUX */
                     if (lState < (long)0x80000000L)
                         lState = (long)0x80000000L;
+#endif /* LINUX */
                     hEntryElement->lState = lState;
                 }
                 else if (ucIsActionValid == IPT_C_FALSE && (unsigned char)IPT_fn_bIsValidated(hEntryElement))
