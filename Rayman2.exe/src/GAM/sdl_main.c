@@ -40,7 +40,12 @@
 
 #if defined(WIN32)
 #include <io.h>
-#endif /* WIN32 */
+#include <direct.h>
+#define GAM_M_iChangeDir(szPath)		_chdir(szPath)
+#elif defined(LINUX)
+#include <unistd.h>
+#define GAM_M_iChangeDir(szPath)		chdir(szPath)
+#endif /* WIN32 / LINUX */
 /* LINUX: LDR/Specif/u_script.h (a Windows path) */
 #define GAM_M_iAccess(szPath,iMode)		_access((szPath),(iMode))
 
@@ -66,6 +71,9 @@ void GAM_PC_fn_vChooseTheGoodDesInit(void);
 #define C_szWndTitle       "Rayman II"
 #define C_szPauseTitle     "Rayman2 - pause"
 #define C_szRestoreTitle   "Rayman2 - restoring data... please wait"
+
+/* The game folder (holds Data\), when the engine is not started in it */
+#define C_szGameDirVariable "RAYMAN2_GAME_DIR"
 
 /* The window (*g_hWnd is its HWND on Windows, the SDL window itself elsewhere) */
 static SDL_Window *gs_p_stSDLWindow = NULL;
@@ -731,8 +739,19 @@ static void fn_vSetDefaultRenderer(const char *szIniPath)
     char szValue[64];
 
 #if defined(WIN32)
-    if ( GAM_M_iAccess("DLL\\GliGL3vf.dll", 0) != 0 )
-        return;
+    {
+        /* in the game folder, or beside the exe when it runs from another folder
+           (RAYMAN2_GAME_DIR): LoadLibraryA's search tries the exe's folder first */
+        const char *szBasePath = SDL_GetBasePath();
+        char szBesideExe[260];
+
+        szBesideExe[0] = 0;
+        if ( szBasePath != NULL )
+            snprintf(szBesideExe, sizeof(szBesideExe), "%sDLL\\GliGL3vf.dll", szBasePath);
+        if ( GAM_M_iAccess("DLL\\GliGL3vf.dll", 0) != 0
+          && (szBesideExe[0] == 0 || GAM_M_iAccess(szBesideExe, 0) != 0) )
+            return;
+    }
 #endif /* WIN32 */
     FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szValue, sizeof(szValue), szIniPath);
     if ( _stricmp(szValue, "GliGL3") == 0 )
@@ -757,6 +776,15 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     char  szIniPath[260];
     FILE *p_stFile;
     int   iResult = -1;
+    const char *szGameDir = getenv(C_szGameDirVariable);
+
+    /* every path the engine opens is relative to the game folder */
+    if ( szGameDir != NULL && szGameDir[0] != 0 && GAM_M_iChangeDir(szGameDir) != 0 )
+    {
+        snprintf(szIniPath, sizeof(szIniPath), "The game folder %s cannot be opened.", szGameDir);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, C_szWndTitle, szIniPath, NULL);
+        return -1;
+    }
 
 #if defined(RAYMAN2_USER_FOLDER)
     /* the user's ubi.ini (GAM/GAM_userdir.c): on the first start a copy of the game

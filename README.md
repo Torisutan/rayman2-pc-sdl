@@ -46,6 +46,10 @@ SDL builds (Linux, Windows SDL) keep `ubi.ini`, options and saves per user: Wind
 `Documents\UbiSoft\Rayman 2`, Linux `$XDG_CONFIG_HOME` / `$XDG_DATA_HOME` under
 `UbiSoft/Rayman 2`. A `portable.txt` in the game folder keeps them in the game folder.
 
+Started from anywhere (SDL builds, Windows and Linux): `RAYMAN2_GAME_DIR` names the game folder,
+and `RAYMAN2_USER_DIR` one folder for `ubi.ini`, options and saves, used even with
+`portable.txt`.
+
 ## Controls
 
 Keyboard: as in the original game.

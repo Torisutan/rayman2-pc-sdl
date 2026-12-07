@@ -10,6 +10,8 @@
     LINUX  ubi.ini and the options in $XDG_CONFIG_HOME/UbiSoft/Rayman 2 (~/.config),
            the saves in $XDG_DATA_HOME/UbiSoft/Rayman 2 (~/.local/share), as the XDG
            base directory specification places configuration and data
+  RAYMAN2_USER_DIR, when set, names one folder for all three instead, and wins over
+  portable.txt: a launcher that keeps each game's data with the game passes it.
   A folder is created when missing. A file or folder the user's folder does not have yet
   is copied once from the game folder; nothing is overwritten and the game folder is
   never written. With portable.txt, or when the system gives no usable folder (logged),
@@ -38,6 +40,7 @@
    names the engine appends ("\SaveGame\Slot3\Learn_31_0.sav", ...) */
 #define C_lMaxFolder        160
 #define C_szPortableMarker  "portable.txt"
+#define C_szUserDirVariable "RAYMAN2_USER_DIR"
 
 #if defined(WIN32)
 #define C_szUserSubFolder   "UbiSoft\\Rayman 2"
@@ -106,21 +109,44 @@ static int fn_bGetXdgFolder(const char *szVariable, const char *szDefault, char 
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : The one folder $RAYMAN2_USER_DIR names, for all three kinds. 0 when
+                  the variable is not set or empty.
+ ----------------------------------------------------------------------------------------
+ */
+static int fn_bGetGivenFolder(void)
+{
+    const char *szValue = getenv(C_szUserDirVariable);
+    long lKind;
+
+    if ( szValue == NULL || szValue[0] == '\0' )
+        return 0;
+    for ( lKind = 0 ; lKind < GAM_C_lNbUserFolders ; lKind++ )
+    {
+        snprintf(gs_a_szFolder[lKind], C_lMaxFolder, "%s", szValue);
+    }
+    return 1;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : Decides once where the folders are and creates the user's
  ----------------------------------------------------------------------------------------
  */
 static void fn_vInitFolders(void)
 {
     long lKind;
-    int  bFound = 0;
+    int  bFound;
 
     if ( gs_bUserFolders >= 0 )
         return;
     gs_bUserFolders = 0;
-    if ( SDL_GetPathInfo(C_szPortableMarker, NULL) )
+    /* a folder given by whoever starts the game wins over portable.txt */
+    bFound = fn_bGetGivenFolder();
+    if ( !bFound && SDL_GetPathInfo(C_szPortableMarker, NULL) )
         return;
 
 #if defined(WIN32)
+    if ( !bFound )
     {
         const char *szDocuments = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
 
@@ -133,7 +159,8 @@ static void fn_vInitFolders(void)
         }
     }
 #elif defined(LINUX)
-    if ( fn_bGetXdgFolder("XDG_CONFIG_HOME", ".config", gs_a_szFolder[GAM_C_lUserIni])
+    if ( !bFound
+      && fn_bGetXdgFolder("XDG_CONFIG_HOME", ".config", gs_a_szFolder[GAM_C_lUserIni])
       && fn_bGetXdgFolder("XDG_DATA_HOME", ".local/share", gs_a_szFolder[GAM_C_lUserSave]) )
     {
         strcpy(gs_a_szFolder[GAM_C_lUserOptions], gs_a_szFolder[GAM_C_lUserIni]);
