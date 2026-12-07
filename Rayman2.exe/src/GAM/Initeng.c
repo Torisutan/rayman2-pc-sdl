@@ -400,8 +400,17 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     SNA_PC_g_ucNextRelocationTableKind = 2;
 
     sprintf(szFixGptPath, "%s\\Fix.snd", FIL_PC_fn_szGetDirectoryOfLevels());
+#ifdef RAYMAN2_WIDE_LEVELS
+    /* R2_WIDE_NATIVE=3: the natives' sound events come with the wide sound table
+       (GAM_fn_bWideLoadFixRoots); the relocated image takes none */
+    if (GAM_fn_ucWideNativeMode() != 3)
+    {
+#endif /* RAYMAN2_WIDE_LEVELS */
     SNA_PC_vOpenSndFile(szFixGptPath);
     SNA_PC_vReadAndRelocateSnd(szFixGptPath);
+#ifdef RAYMAN2_WIDE_LEVELS
+    }
+#endif /* RAYMAN2_WIDE_LEVELS */
 #ifndef RAYMAN2_NO_PROTECTION
     if (FUN_00418960() != 0)
         gam_fix_rekey_reloc_table();
@@ -1127,8 +1136,17 @@ void fn_vInitLevelLoop(void)
             char *pb = FIL_PC_fn_szGetDirectoryOfLevels();
             sprintf(szPath480, GAM_LL_szSndPathFmt, pb, p2, p1);
         }
+#ifdef RAYMAN2_WIDE_LEVELS
+        /* R2_WIDE_NATIVE=3: the natives' sound events come with the wide sound table
+           (GAM_fn_bWideLoadLevelRoots); the relocated image takes none */
+        if (GAM_fn_ucWideNativeMode() != 3)
+        {
+#endif /* RAYMAN2_WIDE_LEVELS */
         SNA_vOpenSndFile(szPath480);
         SNA_vReadAndRelocateSnd(szPath480);
+#ifdef RAYMAN2_WIDE_LEVELS
+        }
+#endif /* RAYMAN2_WIDE_LEVELS */
 #ifdef RAYMAN2_WIDE_LEVELS
         GAM_fn_vWideCheckSoundEvents();
         GAM_fn_vWideSwapLevel(fn_p_szGetLevelName());
