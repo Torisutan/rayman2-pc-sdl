@@ -79,6 +79,11 @@ extern unsigned long GAM_fn_ulWideRoots(GAM_tdstWideRoot **_pp_stFirst);
 extern unsigned char GAM_fn_bWideValue(GAM_tdeWideRoot _eKind, unsigned long _ulIndex, unsigned long *_p_ulValue);
 /* the fix's animation stack infos (tdstStacks), as its .gpt holds them */
 extern const unsigned char *GAM_fn_p_ucWideFixStacks(void);
+/* the level's: its stack infos, the level's part of each stack but the events (raw, from the
+   stack's reset position), the count of fix objects */
+extern const unsigned char *GAM_fn_p_ucWideLevelStacks(void);
+extern const unsigned char *GAM_fn_p_ucWideLevelStackData(unsigned long _ulStack);
+extern unsigned long GAM_fn_ulWideNbFixObjects(void);
 /* the coverage check: one line per block and the .gpt counts, appended to the file named by
    R2_WIDE_REPORT (nothing when it is unset) */
 extern void GAM_fn_vWideReport(const char *_szLevel);
@@ -447,6 +452,7 @@ extern void GAM_fn_vWideCheckSoundEvents(void);
    level's .gpt filled take the native objects (GAM/Specif/WideSwap.c) */
 extern unsigned char GAM_fn_ucWideNativeMode(void);
 extern void GAM_fn_vWideFillFix(void);
+extern void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone);
 extern void GAM_fn_vWideSwapLevel(const char *_szLevel);
 
 #define GAM_M_vWideCheckValue(_p_N, _p_E, _Field) \

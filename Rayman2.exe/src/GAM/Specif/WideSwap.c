@@ -35,6 +35,12 @@
 #include "GEO/GEO_types.h"
 #include "GAM/A3d.h"
 #include "GAM/a3x_mem.h"
+#include "GAM/Family.h"
+#include "GAM/GAM_globals.h"
+#include "GAM/pc_text_render.h"
+#include "GAM/Actions/Dynam.h"
+#include "GLD/GLD_Pub.h"
+#include "GLI/Vpt3D.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* the engine's globals the .gpt fills (GAM/Initeng.c) */
@@ -61,6 +67,14 @@ extern void *GLI_PC_g_hMenuBackgroundObject;
 extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[];
 extern long HIE_g_lNbMatrixInStack;
 extern unsigned int *GAM_PC_g_p_ul4b72f0;
+extern int GAM_PC_g_l4b72f4;
+extern int GAM_PC_g_l4b72f8;
+extern int GAM_PC_g_l4b72fc;
+extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
+
+/* the fix viewport's 3D attributes in the engine structure (as GAM/Initeng.c) */
+#define GAM_M_stFixViewportAttr (*(struct GLD_tdstViewportAttributes_ *)GAM_g_stEngineStructure.stFixViewportAttr)
+#define GAM_M_stFixAttributes3D (*(GLI_tdstSpecificAttributesFor3D *)GAM_g_stEngineStructure.stFixAttributes3D)
 
 #define C_lNbMatrixStack                50
 #define C_lNbFixObjects                 21
@@ -76,6 +90,7 @@ static unsigned long gs_ulSwapped;
 static unsigned long gs_ulUnresolved;
 static unsigned long gs_ulAmbiguous;
 static unsigned long gs_ulMismatch;
+static unsigned long gs_ulFillEngine;   /* roots the fill found no native for (the engine's object taken) */
 static char gs_szUnresolved[512];
 static char gs_szMismatch[1024];
 
@@ -351,6 +366,208 @@ void GAM_fn_vWideFillFix(void)
         *gs_a_p_vAnimStack[lIndex] = SNA_fn_p_vWideEngine((SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, (unsigned long)lIndex));
 }
 
+/* a root's native, else (x86) the engine's object at its source */
+static void *fn_p_vRootObject(GAM_tdeWideRoot _eKind, unsigned long _ulIndex)
+{
+    SNA_tdxWideAddress xRoot = fn_xRoot(_eKind, _ulIndex);
+    void *p_vNative;
+
+    if (xRoot == 0)
+        return NULL;
+    p_vNative = fn_p_vNative(xRoot);
+    if (p_vNative != NULL)
+        return p_vNative;
+    gs_ulFillEngine++;
+    return SNA_fn_p_vWideEngine(xRoot);
+}
+
+/* the level's part of each animation stack: where it goes (the fix's arrays), its element */
+typedef struct tdstLevelStack_
+{
+    void          **pp_vBase;
+    unsigned long   ulElement;
+} tdstLevelStack;
+
+static const tdstLevelStack gs_a_stLevelStack[eStackNbMax] =
+{
+    { (void **)&p_stA3dGeneral, sizeof(tdstA3dGENERAL) },
+    { (void **)&p_stSpeedVectors, sizeof(MTH3D_tdstVector) },
+    { (void **)&p_stAngularSpeedQuats, 8 },
+    { (void **)&p_stHierarchies, sizeof(tdstCouple) },
+    { (void **)&p_stNTTO, sizeof(tdstNTTO) },
+    { (void **)&p_stOnlyFrames, sizeof(tdstOnlyFrame) },
+    { (void **)&p_stChannels, sizeof(tdstA3dChannel) },
+    { (void **)&p_stFrames, sizeof(tdstA3dFrame) },
+    { (void **)&p_stFramesKF, sizeof(int) },
+    { (void **)&p_stKeyFrames, sizeof(tdstKeyFrame) },
+    { (void **)&GAM_g_pAnimStack500298, 0xC },
+    { (void **)&GAM_g_pAnimStack500288, 8 },
+};
+
+/* R2_WIDE_NATIVE=3, in place of the engine's read of the level's .gpt (GAM/Initeng.c), after the
+   level's roots and loaders: the level's globals from the roots, the natives and the values,
+   with the engine's own changes (the fix objects' table and dynamics, the lists' links, the
+   engine structure's runtime fields kept). */
+void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
+{
+    tdstEngineObject *p_stActor;
+    HIE_tdstSuperObject *p_stSuperObject;
+    ALW_tdxHandleToModelList hModel, hPreviousModel;
+    tdhHandleToObjectTypeElement hElement, hPreviousElement;
+    LST2_M_DynamicAnchorDeclaration(tdhHandleToObjectTypeElement) *a_p_stTypeList[3];
+    tdstFamily *p_stFamily, *p_stPreviousFamily;
+    unsigned int *p_uiLink;
+    char szSaveFirstName[260];
+    char szSaveNextName[260];
+    GAM_tdstEngineTimerStructure stSaveTimer;
+    GAM_tdeEngineMode eSaveMode;
+    void *p_vSaveLevelNameList;
+    void *p_vSaveDrawSem;
+    MTH_tdxReal xSaveNear;
+    unsigned char ucSavePreviousLevel, ucSaveExitId;
+    const int *a_p_lFixLink[3];
+    const tdstStackInfos *p_stStack;
+    const unsigned char *p_ucData;
+    unsigned long ulCount;
+    long lIndex;
+
+    gs_ulFillEngine = 0;
+    GAM_PC_g_ulNbFixObject = GAM_fn_ulWideNbFixObjects();
+    for (lIndex = 0; lIndex < (long)GAM_PC_g_ulNbFixObject && lIndex < C_lNbFixObjects; lIndex++)
+    {
+        p_stActor = (tdstEngineObject *)fn_p_vRootObject(eWideRootFixObject, (unsigned long)lIndex);
+        p_stSuperObject = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootFixObjectSuperObject, (unsigned long)lIndex);
+        if (p_stSuperObject != NULL)
+        {
+            /* the actor of the fix object's super-object in this level (patched by the loaders) */
+            p_stActor = p_stSuperObject->ulTypeOfLinkedObject == HIE_C_ulActor
+                ? (tdstEngineObject *)HIE_fn_hGetSuperObjectObject(p_stSuperObject) : NULL;
+            if (_bFirstLevelDone && p_stActor != NULL && p_stActor->h_Dynam != NULL)
+                fn_vDynamInit(p_stActor, (tdeObjectTreeInit)0);
+        }
+        GAM_PC_g_a_ulFixObject[lIndex] = (unsigned long)p_stActor;
+    }
+
+    GAM_g_ul5013c8 = (unsigned long)fn_p_vRootObject(eWideRootActualWorld, 0);
+    gp_stDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootDynamicWorld, 0);
+    gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootInactiveDynamicWorld, 0);
+    SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootFatherSector, 0);
+    GAM_g_ul4a6ac8 = (unsigned long)SECT_hFatherSector;
+    GAM_PC_g_ulMapLinkPosListHead = (unsigned int)(unsigned long)fn_p_vRootObject(eWideRootMapLinkPosList, 0);
+
+    /* the always structure, its model list, the four fix links, the models' links */
+    fn_vFillBlockValues(&g_stAlways, sizeof(g_stAlways), eWideRootAlways);
+    g_stAlways.ALW_h_LstAlwaysModel.hFirstElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelFirst, 0);
+    g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelLast, 0);
+    p_uiLink = (unsigned int *)fn_p_vRootObject(eWideRootFixLink, 0);
+    if (GAM_PC_g_p_ul4b72f0 != NULL)
+    {
+        *GAM_PC_g_p_ul4b72f0 = (unsigned int)(unsigned long)p_uiLink;
+        if (p_uiLink != NULL)
+            *(unsigned int **)(p_uiLink + 1) = GAM_PC_g_p_ul4b72f0;
+    }
+    hPreviousModel = NULL;
+    for (hModel = g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn; hModel != NULL; hModel = hModel->hPrevBrotherDyn)
+    {
+        hModel->hNextBrotherDyn = hPreviousModel;
+        hModel->hFatherDyn = &g_stAlways.ALW_h_LstAlwaysModel;
+        hPreviousModel = hModel;
+    }
+    a_p_lFixLink[0] = &GAM_PC_g_l4b72f4;
+    a_p_lFixLink[1] = &GAM_PC_g_l4b72f8;
+    a_p_lFixLink[2] = &GAM_PC_g_l4b72fc;
+    for (lIndex = 0; lIndex < 3; lIndex++)
+    {
+        p_uiLink = (unsigned int *)fn_p_vRootObject(eWideRootFixLink, (unsigned long)lIndex + 1);
+        if (*a_p_lFixLink[lIndex] != 0 && p_uiLink != NULL)
+            *(int *)(p_uiLink + 1) = *a_p_lFixLink[lIndex];
+    }
+
+    /* the object types: three lists, each relinked from its last element */
+    fn_vFillBlockValues(&g_stObjectTypes, sizeof(g_stObjectTypes), eWideRootObjectTypes);
+    a_p_stTypeList[0] = (void *)&g_stObjectTypes.hFamilyType;
+    a_p_stTypeList[1] = (void *)&g_stObjectTypes.hModelType;
+    a_p_stTypeList[2] = (void *)&g_stObjectTypes.hPersonalType;
+    for (lIndex = 0; lIndex < 3; lIndex++)
+    {
+        hPreviousElement = NULL;
+        for (hElement = a_p_stTypeList[lIndex]->hLastElementDyn; hElement != NULL; hElement = hElement->hPrevBrotherDyn)
+        {
+            hElement->hNextBrotherDyn = hPreviousElement;
+            hElement->hFatherDyn = (void *)a_p_stTypeList[lIndex];
+            hPreviousElement = hElement;
+        }
+    }
+
+    /* the engine structure, its runtime fields kept */
+    eSaveMode = GAM_g_stEngineStructure.eEngineMode;
+    p_vSaveLevelNameList = GAM_g_stEngineStructure.hLevelNameList;
+    ucSavePreviousLevel = GAM_g_stEngineStructure.ucPreviousLevel;
+    ucSaveExitId = GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel;
+    strcpy(szSaveFirstName, GAM_g_stEngineStructure.szFirstLevelName);
+    strcpy(szSaveNextName, GAM_g_stEngineStructure.szNextLevelName);
+    xSaveNear = ((GLI_tdstSpecificAttributesFor3D *)GAM_M_stFixViewportAttr.p_vSpecificToXD)->xNear;
+    stSaveTimer = GAM_g_stEngineStructure.stEngineTimer;
+    p_vSaveDrawSem = GAM_g_stEngineStructure.hDrawSem;
+    fn_vFillBlockValues(&GAM_g_stEngineStructure, sizeof(GAM_g_stEngineStructure), eWideRootEngineStructure);
+    GAM_M_stFixAttributes3D.p_stCam = (GLI_tdstCamera *)GAM_g_stEngineStructure.p_stFixCamera;
+    GAM_M_stFixAttributes3D.xNear = xSaveNear;
+    GAM_M_stFixViewportAttr.p_vSpecificToXD = &GAM_M_stFixAttributes3D;
+    /* the names as strings: the bytes after each name's end stay the .gpt's */
+    strcpy(GAM_g_stEngineStructure.szFirstLevelName, szSaveFirstName);
+    strcpy(GAM_g_stEngineStructure.szNextLevelName, szSaveNextName);
+    GAM_g_stEngineStructure.ucPreviousLevel = ucSavePreviousLevel;
+    GAM_g_stEngineStructure.ucExitIdToQuitPrevLevel = ucSaveExitId;
+    GAM_g_stEngineStructure.hDrawSem = p_vSaveDrawSem;
+    GAM_g_stEngineStructure.stEngineTimer = stSaveTimer;
+    GAM_g_stEngineStructure.hLevelNameList = p_vSaveLevelNameList;
+    GAM_g_stEngineStructure.eEngineMode = eSaveMode;
+    p_stPreviousFamily = NULL;
+    for (p_stFamily = GAM_g_stEngineStructure.hFamilyList.hLastElementDyn; p_stFamily != NULL; p_stFamily = p_stFamily->hPrevBrotherDyn)
+    {
+        p_stFamily->hNextBrotherDyn = p_stPreviousFamily;
+        p_stFamily->hFatherDyn = &GAM_g_stEngineStructure.hFamilyList;
+        p_stPreviousFamily = p_stFamily;
+    }
+
+    gp_stLight = fn_p_vRootObject(eWideRootLight, 0);
+    GAM_g_stEngineStructure.g_hMainActor = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootMainCharacter, 0);
+    GAM_g_stEngineStructure.g_hNextMainActor = NULL;
+    g_hCharacterLauchingSoundEvents = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootCharacterLaunchingSoundEvents, 0);
+    g_hTextVisualMaterial = (ACP_tdxHandleOfMaterial)fn_p_vRootObject(eWideRootTextVisualMaterial, 0);
+    g_hTextGameMaterialPub = (GMT_tdxHandleToGameMaterial)fn_p_vRootObject(eWideRootTextGameMaterialPub, 0);
+    g_hTextGameMaterial = (GMT_tdxHandleToGameMaterial)fn_p_vRootObject(eWideRootTextGameMaterial, 0);
+    g_hTextTexture = fn_p_vRootObject(eWideRootTextTexture, 0);
+    COL_g_d_lTaggedFacesTable = (long *)fn_p_vRootObject(eWideRootTaggedFacesTable, 0);
+    for (lIndex = 0; lIndex < C_lNbTextGeoObjects; lIndex++)
+    {
+        g_a_xTextElement[lIndex] = (ACP_tdxHandleOfElement)(unsigned short)fn_ulValue(eWideRootTextGeoObject, 2 * (unsigned long)lIndex);
+        g_a_hTextGeoObject[lIndex] = (ACP_tdxHandleOfObject)fn_p_vRootObject(eWideRootTextGeoObject, 2 * (unsigned long)lIndex + 1);
+    }
+
+    /* the level's part of the animation stacks, into the fix's arrays */
+    memcpy(tdstStacks, GAM_fn_p_ucWideLevelStacks(), eStackNbMax * sizeof(tdstStackInfos));
+    for (lIndex = 0; lIndex < eStackNbMax; lIndex++)
+    {
+        p_stStack = &tdstStacks[lIndex];
+        ulCount = p_stStack->ulStackPos - p_stStack->ulResetPos;
+        if (ulCount == 0 || *gs_a_stLevelStack[lIndex].pp_vBase == NULL)
+            continue;
+        if (lIndex == eStackEvents)
+            fn_vFillBlockValues((char *)*gs_a_stLevelStack[lIndex].pp_vBase + p_stStack->ulResetPos * gs_a_stLevelStack[lIndex].ulElement,
+                                ulCount * gs_a_stLevelStack[lIndex].ulElement, eWideRootAnimEvent);
+        else if ((p_ucData = GAM_fn_p_ucWideLevelStackData((unsigned long)lIndex)) != NULL)
+            memcpy((char *)*gs_a_stLevelStack[lIndex].pp_vBase + p_stStack->ulResetPos * gs_a_stLevelStack[lIndex].ulElement,
+                   p_ucData, ulCount * gs_a_stLevelStack[lIndex].ulElement);
+    }
+
+    g_AlphabetCharacterPointer = fn_p_vRootObject(eWideRootAlphabet, 0);
+    GLI_PC_g_p_stMenuBackgroundGeometricObject = (struct GEO_tdstGeometricObject_ *)fn_p_vRootObject(eWideRootMagicMirrorObject, 0);
+    GLI_PC_g_hMenuBackgroundObject = GLI_PC_g_p_stMenuBackgroundGeometricObject->d_stListOfElements[0];
+    GAM_PC_g_ucMapMusicIsOn = (unsigned char)fn_ulValue(eWideRootMapMusic, 0);
+    GAM_PC_g_hMapMusicSound = (int)(unsigned long)SND_fn_pGetBinEvent(fn_ulValue(eWideRootMapMusic, 1));
+}
+
 /* After the level's load and its check (GAM/Initeng.c): the fix's and the level's globals. */
 void GAM_fn_vWideSwapLevel(const char *_szLevel)
 {
@@ -416,9 +633,9 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
     szReport = getenv("R2_WIDE_REPORT");
     if (szReport != NULL && (p_stFile = fopen(szReport, "a")) != NULL)
     {
-        fprintf(p_stFile, "swap %s swapped %lu unresolved %lu ambiguous %lu mismatched %lu poisoned %lu%s |%s\n",
+        fprintf(p_stFile, "swap %s swapped %lu unresolved %lu ambiguous %lu mismatched %lu poisoned %lu fillengine %lu%s |%s\n",
                 _szLevel != NULL ? _szLevel : "?", gs_ulSwapped, gs_ulUnresolved, gs_ulAmbiguous, gs_ulMismatch,
-                gs_ulPoisoned, gs_szUnresolved, gs_szMismatch);
+                gs_ulPoisoned, gs_ulFillEngine, gs_szUnresolved, gs_szMismatch);
         fclose(p_stFile);
     }
 }

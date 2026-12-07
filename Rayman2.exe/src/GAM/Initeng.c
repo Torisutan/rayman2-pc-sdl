@@ -859,6 +859,17 @@ void fn_vInitLevelLoop(void)
             char *pb = FIL_PC_fn_szGetDirectoryOfLevels();
             sprintf(szPath480, GAM_LL_szGptPathFmt, pb, p2, p1);
         }
+#ifdef RAYMAN2_WIDE_LEVELS
+        /* R2_WIDE_NATIVE=3: the level's globals from the native objects, without the relocated read */
+        if (GAM_fn_ucWideNativeMode() == 3)
+        {
+            GAM_fn_bWideLoadLevelRoots(szPath480);
+            GAM_fn_vWideFillLevel(GAM_PC_g_ucFirstLevelLoadDone);
+            GAM_PC_g_ucFirstLevelLoadDone = 1;
+        }
+        else
+        {
+#endif /* RAYMAN2_WIDE_LEVELS */
         SNA_vOpenGptFile(szPath480);
 
         uReadCount = SNA_ulReadAndRelocateLong();
@@ -1081,6 +1092,7 @@ void fn_vInitLevelLoop(void)
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 1;
         GAM_fn_bWideLoadLevelRoots(szPath480);
+        }
         GAM_fn_vWideReport(fn_p_szGetLevelName());
 #endif /* RAYMAN2_WIDE_LEVELS */
         LST2_M_DynamicInitAnchor(&GAM_g_stEngineStructure.hCameraList);

@@ -63,6 +63,7 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 
 /* retail offsets read from the images */
 #define C_ulPersoStandardGame       0x04    /* the perso's standard game */
+#define C_ulStdGameSuperObject      0x0C    /* the standard game's super-object */
 #define C_ulSuperObjectType         0x00    /* HIE_tdstSuperObject: type, then the linked object */
 #define C_ulSuperObjectLinked       0x04
 #define C_ulSuperObjectTypeActor    2
@@ -206,6 +207,9 @@ static unsigned long gs_ulNbValues;
 static unsigned long gs_ulNbFixValues;
 static unsigned long gs_ulMaxValues;
 static unsigned char gs_a_ucFixStacks[C_ulNbStacks * 16];       /* the fix's tdstStacks, raw */
+static unsigned char gs_a_ucLevelStacks[C_ulNbStacks * 16];     /* the level's, raw */
+static unsigned char *gs_a_d_ucLevelStackData[C_ulNbStacks];    /* the level's part of each stack, raw */
+static unsigned long gs_ulNbFixObjectsRead;                     /* the level's count of fix objects */
 
 static void fn_vRoot(GAM_tdeWideRoot eKind, unsigned long ulIndex, SNA_tdxWideAddress xAddress)
 {
@@ -370,6 +374,21 @@ unsigned char GAM_fn_bWideLoadFixRoots(char *_szGptFile)
     return 1;
 }
 
+/* the engine's test before it sets a fix object's super-object in this level: the character's
+   standard game has one */
+static unsigned char fn_bFixObjectHasSuperObject(SNA_tdxWideAddress _xCharacter)
+{
+    tdstEngineObject *p_stCharacter;
+    SNA_tdxWideAddress xStandardGame;
+
+    p_stCharacter = (tdstEngineObject *)SNA_fn_p_vWideFind(_xCharacter, eWideKindCharacter);
+    if (p_stCharacter != NULL)
+        return (unsigned char)(p_stCharacter->h_StandardGame != NULL
+                               && fn_h_StandardGameGetSuperObject(p_stCharacter->h_StandardGame) != NULL);
+    xStandardGame = _xCharacter != 0 ? SNA_fn_xWideReadPointer(_xCharacter + C_ulPersoStandardGame) : 0;
+    return (unsigned char)(xStandardGame != 0 && SNA_fn_xWideReadPointer(xStandardGame + C_ulStdGameSuperObject) != 0);
+}
+
 unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
 {
     unsigned long ulNbFixObjects;
@@ -395,6 +414,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
 
     /* the fix objects, patched with their super-object in this level */
     ulNbFixObjects = SNA_fn_ulWideGptLong(NULL);
+    gs_ulNbFixObjectsRead = ulNbFixObjects;
     gs_ulNbFixPatches = 0;
     for (ulObject = 0; ulObject < ulNbFixObjects; ulObject++)
     {
@@ -407,9 +427,19 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
         /* The engine tests the perso's super-object before it sets this level's. On x86 the
            engine has read the stream already: it set a super-object only where there was one,
            so the test gives the same answer after. */
-        p_stFixObject = ulObject < GAM_PC_g_ulNbFixObject ? (tdstEngineObject *)GAM_PC_g_a_ulFixObject[ulObject] : NULL;
-        if (p_stFixObject == NULL || fn_h_StandardGameGetSuperObject(p_stFixObject->h_StandardGame) == NULL)
-            continue;
+        if (GAM_fn_ucWideNativeMode() == 3)
+        {
+            /* no read of the engine's: the fix object's native (the image's before the first
+               level), as the engine holds it */
+            if (!fn_bFixObjectHasSuperObject(xEntry))
+                continue;
+        }
+        else
+        {
+            p_stFixObject = ulObject < GAM_PC_g_ulNbFixObject ? (tdstEngineObject *)GAM_PC_g_a_ulFixObject[ulObject] : NULL;
+            if (p_stFixObject == NULL || fn_h_StandardGameGetSuperObject(p_stFixObject->h_StandardGame) == NULL)
+                continue;
+        }
         xEntry = (SNA_tdxWideAddress)fn_ulLong(eWideRootFixObjectSuperObject, ulObject);
         xLinked = 0;
         if (SNA_fn_ulWideReadDword(xEntry + C_ulSuperObjectType) == C_ulSuperObjectTypeActor)
@@ -456,6 +486,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
 
     /* the animation stacks: the level's part of each (from its reset position) */
     SNA_fn_vWideGptRaw(a_ucStacks, sizeof(a_ucStacks));
+    memcpy(gs_a_ucLevelStacks, a_ucStacks, sizeof(gs_a_ucLevelStacks));
     for (ulStack = 0; ulStack < C_ulNbStacks; ulStack++)
     {
         ulPos = fn_ulGet32(a_ucStacks + 16 * ulStack + 4);
@@ -470,7 +501,13 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
             fn_vBlock(eWideRootAnimEvent, 0, ulCount * gs_a_ulStackElementSize[ulStack], p_ulEvents);
         }
         else
-            SNA_fn_vWideGptRaw(NULL, ulCount * gs_a_ulStackElementSize[ulStack]);
+        {
+            free(gs_a_d_ucLevelStackData[ulStack]);
+            gs_a_d_ucLevelStackData[ulStack] = ulCount != 0 ? (unsigned char *)malloc(ulCount * gs_a_ulStackElementSize[ulStack]) : NULL;
+            if (gs_a_d_ucLevelStackData[ulStack] == NULL && ulCount != 0)
+                gs_bNoMemory = 1;
+            SNA_fn_vWideGptRaw(gs_a_d_ucLevelStackData[ulStack], ulCount * gs_a_ulStackElementSize[ulStack]);
+        }
     }
 
     fn_ulLong(eWideRootAlphabet, 0);
@@ -930,6 +967,21 @@ unsigned char GAM_fn_bWideValue(GAM_tdeWideRoot _eKind, unsigned long _ulIndex, 
 const unsigned char *GAM_fn_p_ucWideFixStacks(void)
 {
     return gs_a_ucFixStacks;
+}
+
+const unsigned char *GAM_fn_p_ucWideLevelStacks(void)
+{
+    return gs_a_ucLevelStacks;
+}
+
+const unsigned char *GAM_fn_p_ucWideLevelStackData(unsigned long _ulStack)
+{
+    return _ulStack < C_ulNbStacks ? gs_a_d_ucLevelStackData[_ulStack] : NULL;
+}
+
+unsigned long GAM_fn_ulWideNbFixObjects(void)
+{
+    return gs_ulNbFixObjectsRead;
 }
 
 static void fn_vWriteKinds(FILE *p_stFile)
