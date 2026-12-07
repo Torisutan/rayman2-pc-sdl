@@ -53,7 +53,7 @@ void __cdecl GLI_PC_fn_vReleaseTextureSlotsOfKey(unsigned char ucChannel)
     for (i = 0; i < 0x400; i++) {
         if (GLI_gs_aDEFTableOfTextureMemoryChannels[i] == ucChannel) {
             GLI_gs_aDEFTableOfTextureMemoryChannels[i] = 0xc0de0005;
-            ((unsigned long *)GLI_gs_aDEFTableOfTextureAlreadyRead)[i] = 0;
+            GLI_gs_aDEFTableOfTextureAlreadyRead[i] = NULL;
         }
     }
 }
@@ -63,7 +63,7 @@ void __cdecl GLI_PC_fn_vResetTextureSlotTables(void)
     int i;
 
     for (i = 0; i < 0x400; i++) {
-        ((unsigned long *)GLI_gs_aDEFTableOfTextureAlreadyRead)[i] = 0;
+        GLI_gs_aDEFTableOfTextureAlreadyRead[i] = NULL;
     }
     for (i = 0; i < 0x400; i++) {
         GLI_gs_aDEFTableOfTextureMemoryChannels[i] = 0xc0de0005;
