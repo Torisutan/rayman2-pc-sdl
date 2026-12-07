@@ -51,20 +51,15 @@ static long GLI_PC_gs_lDeferredModeSentinel = -1;
 
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
 
-static const char GLI_HELP_szDllFmt_storage[]      = "dll/%s%s.dll";
-static const char GLI_HELP_szDllSuffix_storage[]   = "vf";
-static const char GLI_HELP_szErrTitle_storage[]    = "%s setup error";
-static const char GLI_HELP_szErrBodyProblem_storage[] =
+static const char GLI_PC_C_szDllFmt[]         = "dll/%s%s.dll";
+static const char GLI_PC_C_szDllSuffix[]      = "vf";
+static const char GLI_PC_C_szErrTitle[]       = "%s setup error";
+static const char GLI_PC_C_szErrBodyProblem[] =
     "Display initialisation error : problem during resolutions enumeration."
     "\n\nDriver : %s\nDevice : %s\n\nPlease run install.";
-static const char GLI_HELP_szErrBodyCould_storage[] =
+static const char GLI_PC_C_szErrBodyCould[]   =
     "Display initialisation error : could not find any resolution."
     "\n\nDriver : %s\nDevice : %s\n\nPlease run install.";
-#define GLI_HELP_szDllFmt          GLI_HELP_szDllFmt_storage
-#define GLI_HELP_szDllSuffix       GLI_HELP_szDllSuffix_storage
-#define GLI_HELP_szErrTitle        GLI_HELP_szErrTitle_storage
-#define GLI_HELP_szErrBodyProblem  GLI_HELP_szErrBodyProblem_storage
-#define GLI_HELP_szErrBodyCould    GLI_HELP_szErrBodyCould_storage
 
 extern int __cdecl Erm_fn_iMessageBox(const char *, const char *, int);
 
@@ -81,9 +76,9 @@ static struct GLI_tdstCamera_ *p_stCamAntiBug;   /* 0x004A723C */
 void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName)
 {
     sprintf((char *)GLI_PC_g_szDllFileName,
-            GLI_HELP_szDllFmt,
+            GLI_PC_C_szDllFmt,
             szBaseName,
-            GLI_HELP_szDllSuffix);
+            GLI_PC_C_szDllSuffix);
 }
 
 /* 0x00422060 */
@@ -305,9 +300,9 @@ long __cdecl GLI_PC_bInitDisplayModes(void)
     if (!(*GLI_DRV_fnl_EnumModes)(
             (char *)GLI_PC_g_szEnumModesDriver, (char *)GLI_PC_g_szEnumModesDevice)) {
 
-        sprintf(acTitle, GLI_HELP_szErrTitle,
+        sprintf(acTitle, GLI_PC_C_szErrTitle,
                 (const char *)GLI_PC_g_szConfiguredDllName);
-        sprintf(acBody, GLI_HELP_szErrBodyProblem,
+        sprintf(acBody, GLI_PC_C_szErrBodyProblem,
                 (const char *)GLI_PC_g_szEnumModesDriver, (const char *)GLI_PC_g_szEnumModesDevice);
         Erm_fn_iMessageBox(acBody, acTitle, 0x40010);
         return 0;
@@ -315,9 +310,9 @@ long __cdecl GLI_PC_bInitDisplayModes(void)
 
     if (GLI_PC_g_ulNbDisplayModes == 0) {   /* 0x004A7238 */
 
-        sprintf(acTitle, GLI_HELP_szErrTitle,
+        sprintf(acTitle, GLI_PC_C_szErrTitle,
                 (const char *)GLI_PC_g_szConfiguredDllName);
-        sprintf(acBody, GLI_HELP_szErrBodyCould,
+        sprintf(acBody, GLI_PC_C_szErrBodyCould,
                 (const char *)GLI_PC_g_szEnumModesDriver, (const char *)GLI_PC_g_szEnumModesDevice);
         Erm_fn_iMessageBox(acBody, acTitle, 0x40010);
         return 0;

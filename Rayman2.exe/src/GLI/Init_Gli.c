@@ -31,9 +31,8 @@ extern void __cdecl SND_PrintUsedStaticMemory(void);
 
 /* 0x504840 */
 typedef void (__cdecl *pfn_GLI_DRV_xInitDriver_t)(HWND, DWORD, DWORD, DWORD, DWORD);
-/* 0x00504840 */
-static pfn_GLI_DRV_xInitDriver_t GLI_g_pfn_xInitDriver_storage;
-#define GLI_g_pfn_xInitDriver  (GLI_g_pfn_xInitDriver_storage)
+
+static pfn_GLI_DRV_xInitDriver_t GLI_DRV_g_xInitDriver;   /* 0x00504840 */
 
 GLI_tdhDriver GLI_g_hDll;
 
@@ -61,8 +60,7 @@ extern void (__cdecl *_imp__exit)(int iStatus);
 #define exit (*_imp__exit)
 #endif
 
-static long GLI_g_bFirstInitPending_storage = 1;   /* 0x0049FD0C */
-#define GLI_g_bFirstInitPending  GLI_g_bFirstInitPending_storage
+static long GLI_PC_s_bFirstInitPending = 1;   /* 0x0049FD0C */
 
 #define GLI_K_xRefreshRateMin  (40.0f)
 #define GLI_K_xRefreshRateMax  (210.0f)
@@ -89,9 +87,8 @@ typedef struct GLI_PC_tdstTexelPackSrc {
 
 #include "GLI/Brightness.h"
 
-float GLI_g_xBrightness_storage = 0.5f;            /* 0x4A0488 */
+MTH_tdxReal GLI_g_xBrightness = 0.5f;            /* 0x4A0488 */
 static const unsigned long GLI_K_xOneOver100_bits = 0x3C23D70Au;
-#define GLI_g_xBrightness  (GLI_g_xBrightness_storage)
 #define GLI_K_xOneOver100  (*(const float *)&GLI_K_xOneOver100_bits)
 #define GLI_K_x100         (100.0f)
 
@@ -123,8 +120,8 @@ void __cdecl GLI_xInitGli(void)
 
     g_lGliInit = 0;
 
-    if (GLI_g_bFirstInitPending != 0) {
-        GLI_g_bFirstInitPending = 0;
+    if (GLI_PC_s_bFirstInitPending != 0) {
+        GLI_PC_s_bFirstInitPending = 0;
 
         GLI_BIG_GLOBALS = (struct GLI_tdstInternalGlobalValuesFor3dEngine_ *)GLI_PC_fn_p_vAlloc(sizeof(struct GLI_tdstInternalGlobalValuesFor3dEngine_));   /* 0x0045dc60 */
 
@@ -152,7 +149,7 @@ void __cdecl GLI_xInitGli(void)
     GLI_BIG_GLOBALS->p_TheZListe = 0;
     GLI_PC_g_stGliCaps.xRefreshRate = 0.0f;
 
-    GLI_g_pfn_xInitDriver((HWND)GAM_fn_hGetWindowHandle(), GLI_fn_lIsFullScreenMode(),
+    GLI_DRV_g_xInitDriver((HWND)GAM_fn_hGetWindowHandle(), GLI_fn_lIsFullScreenMode(),
                           GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight(), GLI_PC_fn_ulDisplayModeBpp());
 
     if ((GLI_PC_g_stGliCaps.xRefreshRate < GLI_K_xRefreshRateMin) ||
@@ -308,7 +305,7 @@ long __cdecl GLI_fnl_InitDll(void)
     *GLI_DRV_vFlipDevice             = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vFlipDevice");
     *GLI_DRV_vFlipDeviceWithSyncro_  = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vFlipDeviceWithSyncro");
     *GLI_DRV_vClearDevice            = (void (*)(int, int, unsigned long)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vClearDevice");
-    GLI_g_pfn_xInitDriver            = (pfn_GLI_DRV_xInitDriver_t) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xInitDriver");
+    GLI_DRV_g_xInitDriver            = (pfn_GLI_DRV_xInitDriver_t) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xInitDriver");
     *GLI_DRV_vCloseDriver            = (void (*)(void)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vCloseDriver");
     *GLI_DRV_vClearZBufferRegion     = (void (*)(long, long, long, long)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vClearZBufferRegion");
     *GLI_DRV_fnl_EnumModes           = (long (*)(char *, char *)) GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_fnl_EnumModes");

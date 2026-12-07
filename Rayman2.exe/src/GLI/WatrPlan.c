@@ -4,36 +4,27 @@
 #include <math.h>
 #include "MTH/MTH_def.h"
 
-static float               GLI_PC_xCosPhaseCoef;
+static float               GLI_PC_s_xCosPhaseCoef;
 static const unsigned long GLI_PC_ulCosPhaseTimeScaleBits = 0x3C51B717u;
-#define GLI_M_xCosPhaseCoef       GLI_PC_xCosPhaseCoef
 #define GLI_M_xCosPhaseTimeScale  (*(const float *)&GLI_PC_ulCosPhaseTimeScaleBits)
 
-float               GLI_RD_g_xMagic7244_storage;   /* 0x004A7244 */
-static unsigned char GLI_RD_g_bCosTableInit_storage = 1;   /* 0x004A06FC */
-static long          GLI_RD_g_l06ec_storage;              /* 0x004A06EC */
-static long          GLI_RD_g_l06f0_storage;              /* 0x004A06F0 */
-static long          GLI_RD_g_l06f4_storage;              /* 0x004A06F4 */
-MTH_tdxReal         GLI_RD_g_l06f8_storage;        /* 0x004A06F8 */
-#define GLI_RD_g_xMagic7244     GLI_RD_g_xMagic7244_storage
-#define GLI_RD_g_bCosTableInit  GLI_RD_g_bCosTableInit_storage
-#define GLI_RD_g_l06ec          GLI_RD_g_l06ec_storage
-#define GLI_RD_g_l06f0          GLI_RD_g_l06f0_storage
-#define GLI_RD_g_l06f4          GLI_RD_g_l06f4_storage
-#define GLI_RD_g_l06f8          GLI_RD_g_l06f8_storage
-
+float                GLI_PC_g_xFloatToIntMagic;          /* 0x004A7244 */
+static unsigned char GLI_PC_s_bCosTableNotInit = 1;      /* 0x004A06FC */
+static long          GLI_PC_s_lWaterUnusedCoef1;         /* 0x004A06EC */
+static long          GLI_PC_s_lWaterUnusedCoef2;         /* 0x004A06F0 */
+static long          GLI_PC_s_lWaterUnusedCoef3;         /* 0x004A06F4 */
+MTH_tdxReal          GLI_PC_g_xWaterDepthColorRange;     /* 0x004A06F8 */
 extern long xSinusEffectDepthStart;     /* 0x0050401C */
-#define GLI_RD_g_l401c xSinusEffectDepthStart
-static long GLI_RD_g_l405c;   /* 0x0050405C */
-static long GLI_RD_g_l4084;   /* 0x00504084 */
+static long GLI_PC_s_lWaterUnused1;     /* 0x0050405C */
+static long GLI_PC_s_lWaterUnused2;     /* 0x00504084 */
 #include "GLI/misc_trivial.h"
 
 void __cdecl GLI_vInitWaterplaneModule(void)
 {
 
-    GLI_RD_g_xMagic7244 = (float)(pow(2.0, 23.0) * 3.0);
+    GLI_PC_g_xFloatToIntMagic = (float)(pow(2.0, 23.0) * 3.0);
 
-    if (GLI_RD_g_bCosTableInit != 0) {
+    if (GLI_PC_s_bCosTableNotInit != 0) {
         static const unsigned __int64 kStepBits = ((unsigned __int64)0x3FB921FBUL << 32) | 0x60000000UL;
         const double kStep = *(const double *)&kStepBits;
         float *p_aTable = GLI_M_p2CosTable;
@@ -42,18 +33,18 @@ void __cdecl GLI_vInitWaterplaneModule(void)
             p_aTable[i] = (float)(2.0 * cos((double)i * kStep));
         }
     }
-    GLI_RD_g_bCosTableInit = 0;
+    GLI_PC_s_bCosTableNotInit = 0;
 
     GLI_M_WaterDepthColorFlags = 0;     /* 0x504080 */
-    GLI_RD_g_l405c = 0;
-    GLI_RD_g_l4084 = 0x20;
+    GLI_PC_s_lWaterUnused1 = 0;
+    GLI_PC_s_lWaterUnused2 = 0x20;
     GLI_M_pWaterDepthColorCoef[0] = -0.6f;   /* 0x504070 */
     GLI_M_pWaterDepthColorCoef[1] = -0.3f;   /* 0x504074 */
     GLI_M_pWaterDepthColorCoef[2] = -0.4f;   /* 0x504078 */
-    GLI_RD_g_l06ec = 0x3f333333;
-    GLI_RD_g_l06f0 = 0x3fb33333;
-    GLI_RD_g_l06f4 = 0xc0a00000;
-    GLI_RD_g_l06f8 = 7.0f;
+    GLI_PC_s_lWaterUnusedCoef1 = 0x3f333333;
+    GLI_PC_s_lWaterUnusedCoef2 = 0x3fb33333;
+    GLI_PC_s_lWaterUnusedCoef3 = 0xc0a00000;
+    GLI_PC_g_xWaterDepthColorRange = 7.0f;
     GLI_PC_g_a3_xMirrorPlaneNormal[0] = 0;
     GLI_PC_g_a3_xMirrorPlaneNormal[2] = 0;
     GLI_PC_g_a3_xMirrorPlaneNormal[1] = 1.0f;
@@ -67,7 +58,7 @@ void __cdecl GLI_vInitWaterplaneModule(void)
     GLI_M_a3_lSinEffectBase[0] = 0;    /* 0x5042F0 */
     GLI_M_a3_lSinEffectBase[1] = 0;    /* 0x5042F4 */
     GLI_M_a3_lSinEffectBase[2] = 0;    /* 0x5042F8 */
-    GLI_RD_g_l401c = 0x41200000;
+    xSinusEffectDepthStart = 0x41200000;
     g_cSinusEffectState = 0;
     g_cSinusEffectFlag = 0;   /* 0x00504088 */
 }
@@ -123,7 +114,7 @@ void __cdecl GLI_vUpdateEffectData(unsigned long ulDeltaTime)
     MTH_tdxReal xFactor;
     float      *a3_xSinEffectBase = (float *)GLI_M_a3_lSinEffectBase;
 
-    GLI_M_xCosPhaseCoef = xFactor = (float)ulDeltaTime * GLI_M_xCosPhaseTimeScale;
+    GLI_PC_s_xCosPhaseCoef = xFactor = (float)ulDeltaTime * GLI_M_xCosPhaseTimeScale;
     a3_xSinEffectBase[0] += GLI_M_a3_lSinEffectFreq[0] * xFactor;
     a3_xSinEffectBase[1] += GLI_M_a3_lSinEffectFreq[1] * xFactor;
     a3_xSinEffectBase[2] += GLI_M_a3_lSinEffectFreq[2] * xFactor;

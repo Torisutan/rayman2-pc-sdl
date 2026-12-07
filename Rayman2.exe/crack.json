@@ -157,7 +157,7 @@
   "0x004A06C0": [
    "GAM_PC_szPleaseInsertCD",
    "GLI_CD_szInsertMsg",
-   "SNA_C_szInsertCd_storage"
+   "SNA_C_szInsertCd"
   ],
   "0x004A13D0": [
    "MMG_PC_g_a_stImport"

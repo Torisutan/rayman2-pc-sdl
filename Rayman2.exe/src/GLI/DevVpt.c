@@ -18,25 +18,14 @@
 
 static GLD_tdpstDevice g_pstGLDDevices[ C_NB_MAX_DEVICES ];   /* 0x506B20 */
 
-/* 0x0049FC30 */
-static unsigned char g_ucGLDModuleId_storage = 0xFF;
-#define g_ucGLDModuleId  g_ucGLDModuleId_storage
+static unsigned char g_ucGLDModuleId = 0xFF;   /* 0x0049FC30 */
 
-static unsigned long GLD_PC_g_ulFirstTimeInit_storage = 1;   /* 0x0049FC44 */
-#define GLD_PC_g_ulFirstTimeInit  GLD_PC_g_ulFirstTimeInit_storage
+static unsigned short GLD_PC_s_wTimerHandle = 0xBEEFu;   /* 0x0049FC50 */
+static float         GLD_PC_s_xTickToMsScale;           /* 0x004A7228 */
+static unsigned long GLD_PC_s_bSmoothWaitArmed;         /* 0x004A722C */
+static unsigned long GLD_PC_s_ulSmoothWaitFrames;       /* 0x004A7230 */
 
-static unsigned short GLD_PC_g_wTimerHandle_storage = 0xBEEFu;
-static float         GLD_PC_g_xTickToMsScale_storage;
-static unsigned long GLD_PC_g_ulFrameTimeAcc722c_storage;
-static unsigned long GLD_PC_g_ulFrameTimeAcc7230_storage;
-#define GLD_PC_g_wTimerHandle        GLD_PC_g_wTimerHandle_storage
-#define GLD_PC_g_xTickToMsScale      GLD_PC_g_xTickToMsScale_storage
-#define GLD_PC_g_ulFrameTimeAcc722c  GLD_PC_g_ulFrameTimeAcc722c_storage
-#define GLD_PC_g_ulFrameTimeAcc7230  GLD_PC_g_ulFrameTimeAcc7230_storage
-
-/* 0x0049FC54 */
-static const char GLD_g_szDriverVersion_storage[] = "V5.9.0 - August 11th 1997";
-#define GLD_g_szDriverVersion  GLD_g_szDriverVersion_storage
+static const char GLD_PC_s_szDriverVersion[] = "V5.9.0 - August 11th 1997";   /* 0x0049FC54 */
 
 static unsigned long GLD_PC_g_bSwapingDevice;      /* 0x4A720C */
 static unsigned long GLD_PC_g_bBlockSwaping;       /* 0x4A7210 */
@@ -44,18 +33,13 @@ unsigned long        GLD_PC_g_lRenderingCounter;   /* 0x4A7208 */
 
 #include "GLI/devinfo.h"
 
-/* 0x004A7220 */
-static unsigned char GLD_PC_g_ucOptionIndex_storage;
-static unsigned char GLD_PC_g_ucOptionPercent_storage = 70;
-#define GLD_PC_g_ucOptionIndex    GLD_PC_g_ucOptionIndex_storage
-#define GLD_PC_g_ucOptionPercent  GLD_PC_g_ucOptionPercent_storage
+static unsigned char GLD_PC_s_ucFrameSynchro;          /* 0x004A7220 */
+static unsigned char GLD_PC_s_ucPctLowLimit = 70;      /* 0x0049FC48 */
 
 int __cdecl _stricmp(const char *szA, const char *szB);
 int __cdecl atoi(const char *szText);
 
-/* 0x004A721C */
-static unsigned long GLD_PC_g_ulViewportClearValue;
-#define GLD_PC_VIEWPORT_CLEAR_VALUE  GLD_PC_g_ulViewportClearValue
+static unsigned long GLD_PC_s_ulBackgroundColor;   /* 0x004A721C */
 
 extern void __cdecl SND_PrintUsedStaticMemory(void);
 #define GLD_PC_fn_vDebugReport                                                     \
@@ -102,7 +86,7 @@ long __cdecl GLD_PC_bFirstTimeInit(void)
     }
 
     if ((short)TMR_fn_wInitLibrary() == 0x7FFF) {
-        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CD_InitTimerLibFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CD_InitTimerLibFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_PC_s_szDriverVersion);
         return 0;
     }
 
@@ -166,7 +150,7 @@ long __cdecl GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
                                           short choice)
 {
     (*GLI_DRV_vClearDevice)(
-        (int)(choice & 2), (int)(choice & 1), (int)GLD_PC_VIEWPORT_CLEAR_VALUE);
+        (int)(choice & 2), (int)(choice & 1), (int)GLD_PC_s_ulBackgroundColor);
     (void)hDev_unused;
     (void)hViewport_unused;
     return 1;
@@ -196,16 +180,18 @@ long __cdecl GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_
     GLD_tdpstDevice pDevice;
     DWORD          ulTid;
     unsigned char  ucChannel;
+    static  BOOL   bFirstTime = TRUE;   /* 0x0049FC44 */
 
     if (pstDevAttrib->hNormalModeWnd == 0) { pstDevAttrib->hNormalModeWnd = pstDevAttrib->hFullScreenModeWnd; }
     if (pstDevAttrib->hFullScreenModeWnd == 0) { pstDevAttrib->hFullScreenModeWnd = pstDevAttrib->hNormalModeWnd; }
 
-    if (GLD_PC_g_ulFirstTimeInit != 0) {
+    if ( bFirstTime )
+    {
         iInitOk = GLD_PC_bFirstTimeInit();
         if (iInitOk == 0) {
             return 0;
         }
-        GLD_PC_g_ulFirstTimeInit = 0;
+        bFirstTime = FALSE;
     }
 
     if (pstDevAttrib->bFullScreen != 0) {
@@ -399,7 +385,7 @@ long __cdecl GLD_bCreateViewport(GLD_tdhDevice  hDev,
     if (!fn_bGetVPHandle((short)hDev, &hOldVP)) {
         *p_hVP = -1;
         memset(pstViewAttrib, 0xCC, sizeof(GLD_tdstViewportAttributes));
-        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CRV_MaxNumberReached, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);   /* 0x49FC54 */
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CRV_MaxNumberReached, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_PC_s_szDriverVersion);   /* 0x49FC54 */
         return 0;
     }
 
@@ -592,37 +578,37 @@ void GLD_vSetFrameSynchro(char * szOnOff,char * szNbTrame,char * szPctLowLimit)
     int iValue;
 
     if (_stricmp(szOnOff, "OFF") == 0) {
-        GLD_PC_g_ucOptionIndex = C_NoSynchro;
+        GLD_PC_s_ucFrameSynchro = C_NoSynchro;
     }
     else {
         if (_stricmp(szOnOff, "ON") == 0) {
             iValue = atoi(szNbTrame);
             if (iValue >= C_AutoSynchro && iValue <= C_MaxFrameSynchro) {
-                GLD_PC_g_ucOptionIndex = (unsigned char)iValue;
+                GLD_PC_s_ucFrameSynchro = (unsigned char)iValue;
             }
         }
     }
     iValue = atoi(szPctLowLimit);
     if (iValue >= 0 && iValue <= 0x64) {
-        GLD_PC_g_ucOptionPercent = (unsigned char)iValue;
+        GLD_PC_s_ucPctLowLimit = (unsigned char)iValue;
     }
 }
 
 void __cdecl GLD_PC_fn_vRestartFrameTimer(void)
 {
-    if (GLD_PC_g_wTimerHandle == 0xBEEFu) {
+    if (GLD_PC_s_wTimerHandle == 0xBEEFu) {
         unsigned long ulFrequency;
 
-        GLD_PC_g_wTimerHandle = TMR_fn_wCreateTimer(1);
-        TMR_fn_wGetTimerFrequency(GLD_PC_g_wTimerHandle, &ulFrequency);
+        GLD_PC_s_wTimerHandle = TMR_fn_wCreateTimer(1);
+        TMR_fn_wGetTimerFrequency(GLD_PC_s_wTimerHandle, &ulFrequency);
 
-        GLD_PC_g_xTickToMsScale = 1000.0f / (float)ulFrequency;
+        GLD_PC_s_xTickToMsScale = 1000.0f / (float)ulFrequency;
     }
 
-    GLD_PC_g_ulFrameTimeAcc7230 = 0;
-    GLD_PC_g_ulFrameTimeAcc722c = 0;
-    TMR_fn_wResetTimer((short)GLD_PC_g_wTimerHandle);
-    TMR_fn_wStartTimer((short)GLD_PC_g_wTimerHandle);
+    GLD_PC_s_ulSmoothWaitFrames = 0;
+    GLD_PC_s_bSmoothWaitArmed = 0;
+    TMR_fn_wResetTimer((short)GLD_PC_s_wTimerHandle);
+    TMR_fn_wStartTimer((short)GLD_PC_s_wTimerHandle);
 }
 
 long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode)
@@ -632,7 +618,7 @@ long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode)
     unsigned long ulVal;
     unsigned long ulQuotient;
 
-    TMR_fn_wReadTimer(GLD_PC_g_wTimerHandle, &stCount);
+    TMR_fn_wReadTimer(GLD_PC_s_wTimerHandle, &stCount);
 
     if (stCount.m_ulHighPart == 0) {
         ulBudget = (unsigned long)GLI_PC_g_lTickBudget;
@@ -646,13 +632,13 @@ long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode)
         if (ulQuotient > 1 && ulQuotient < 6) {
             float xParam = GLI_PC_g_stGliCaps.xRefreshRate;
 
-            GLD_PC_g_ulFrameTimeAcc722c = 1;
-            GLD_PC_g_ulFrameTimeAcc7230 = (unsigned long)((long)xParam * 15);
+            GLD_PC_s_bSmoothWaitArmed = 1;
+            GLD_PC_s_ulSmoothWaitFrames = (unsigned long)((long)xParam * 15);
         }
 
-        if (GLD_PC_g_ulFrameTimeAcc722c != 0 && ulQuotient == 1) {
-            if (--GLD_PC_g_ulFrameTimeAcc7230 == 0) {
-                GLD_PC_g_ulFrameTimeAcc722c = 0;
+        if (GLD_PC_s_bSmoothWaitArmed != 0 && ulQuotient == 1) {
+            if (--GLD_PC_s_ulSmoothWaitFrames == 0) {
+                GLD_PC_s_bSmoothWaitArmed = 0;
                 return 2;   /* 0x420EA1 */
             }
         }
@@ -674,7 +660,7 @@ void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount)
         return;
 #endif /* RAYMAN2_REGRESS */
 
-    TMR_fn_wReadTimer((short)GLD_PC_g_wTimerHandle, &stCount);
+    TMR_fn_wReadTimer((short)GLD_PC_s_wTimerHandle, &stCount);
     ulBudget = (unsigned long)GLI_PC_g_lTickBudget;
 
     ulTarget = (unsigned long)(lFrameCount * (long)ulBudget)
@@ -687,14 +673,14 @@ void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount)
         return;
     }
 
-    if ((float)ulTarget * GLD_PC_g_xTickToMsScale >= 500.0f) {
+    if ((float)ulTarget * GLD_PC_s_xTickToMsScale >= 500.0f) {
         return;
     }
 
     ulTarget += stCount.m_ulLowPart;
 
     do {
-        TMR_fn_wReadTimer((short)GLD_PC_g_wTimerHandle, &stCount);
+        TMR_fn_wReadTimer((short)GLD_PC_s_wTimerHandle, &stCount);
     } while (stCount.m_ulLowPart < ulTarget && stCount.m_ulHighPart == 0);
 }
 
@@ -715,8 +701,8 @@ long __cdecl GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, int eSynchro_
 
     GLD_PC_g_bBlockSwaping = 0;
 
-    TMR_fn_wResetTimer((short)GLD_PC_g_wTimerHandle);
-    TMR_fn_wStartTimer((short)GLD_PC_g_wTimerHandle);
+    TMR_fn_wResetTimer((short)GLD_PC_s_wTimerHandle);
+    TMR_fn_wStartTimer((short)GLD_PC_s_wTimerHandle);
 
     return 1;
 }
@@ -813,7 +799,7 @@ long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, GLD_tdpstDevice p_stDev)
 
     if (GLD_bDeleteDevice(hDev) == 0) {
         GLD_PC_g_bSwapingDevice = 0;
-        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_PC_s_szDriverVersion);
         GLD_PC_fn_vDebugReport("GLD - DevVpt", " GLD_bSwapDeviceMode",
                                "GLD_bDeleteDevice failed");
         return 0;
@@ -934,7 +920,7 @@ long __cdecl GLD_fn_bChangeDeviceDisplayMode(GLD_tdhDevice hDev)
 
     if (GLD_bDeleteDevice(hDev) == 0) {
         GLD_PC_g_bSwapingDevice = 0;
-        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_g_szDriverVersion);
+        Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_PC_s_szDriverVersion);
         GLD_PC_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
                                "GLD_bDeleteDevice failed");
         return 0;
@@ -982,7 +968,7 @@ long __cdecl GLD_bSetBackgroundColorForDevice(GLD_tdhDevice hDev,
                                               unsigned long crRGBA)
 {
     (void)hDev;
-    GLD_PC_VIEWPORT_CLEAR_VALUE = crRGBA;
+    GLD_PC_s_ulBackgroundColor = crRGBA;
     return 1;
 }
 

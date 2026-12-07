@@ -161,7 +161,7 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
 
 extern float AGO_g_xZValueForSprite;   /* 0x4a07d4 */
 
-extern float GLI_g_xBrightness_storage;       /* 0x4a0488 */
+extern MTH_tdxReal GLI_g_xBrightness;         /* 0x4a0488 */
 static const float GLI_OBJ_K_xHalf = 0.5f;    /* 0x49c64c */
 
 static const float GLI_gs_xOnePercent = 0.01f;   /* 0x0049c618 */
@@ -635,7 +635,7 @@ void __cdecl GLI_vDoMaterialSelection(
         p_stGlobals->GLI_stColorsMul.xA = 0.0f;
     }
 
-    xTmp = GLI_g_xBrightness_storage - GLI_PRJ_K_xHalf;
+    xTmp = GLI_g_xBrightness - GLI_PRJ_K_xHalf;
     p_stGlobals->GLI_stColorsAdd.xR = xTmp + p_stGlobals->GLI_stColorsAdd.xR;
     p_stGlobals->GLI_stColorsAdd.xG = xTmp + p_stGlobals->GLI_stColorsAdd.xG;
     p_stGlobals->GLI_stColorsAdd.xB = xTmp + p_stGlobals->GLI_stColorsAdd.xB;
@@ -644,8 +644,8 @@ void __cdecl GLI_vDoMaterialSelection(
     p_stGlobals->GLI_stColorsMul.xB = xTmp + p_stGlobals->GLI_stColorsMul.xB;
 }
 
-extern float       GLI_RD_g_xMagic7244_storage;
-extern MTH_tdxReal GLI_RD_g_l06f8_storage;
+extern float       GLI_PC_g_xFloatToIntMagic;        /* 0x004A7244 */
+extern MTH_tdxReal GLI_PC_g_xWaterDepthColorRange;   /* 0x004A06F8 */
 
 void GEO_vGetPointOfObject(void *hObject, float *p_stPoint, short xIndexOfPoint);
 void GLI_PC_vTransformPointsByObject(long lCount, float *p_xSrc, float *p_xDst, void *p_stObj);
@@ -1003,7 +1003,7 @@ void __cdecl GLI_PC_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValue
     GEO_tdstColor *p_stLastColor;
 
     if (((GLI_M_WaterDepthColorFlags & 1UL) != 0) && ((GLI_M_WaterDepthColorFlags & 0x40UL) == 0)) {
-        fVar1 = GLI_PC_xNegOneConst / GLI_RD_g_l06f8_storage;
+        fVar1 = GLI_PC_xNegOneConst / GLI_PC_g_xWaterDepthColorRange;
         p_stColor = p_stGlobals->GLI_aDEF_stColorsRLID + lFirstVertex;
         p_stLastColor = p_stColor + lNbVertices;
         p_xDepth = p_stGlobals->GLI_aDEF_xWaterPlaneDepth + lFirstVertex;
@@ -1011,7 +1011,7 @@ void __cdecl GLI_PC_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValue
 
             if (*(long *)p_xDepth < 0) {
                 /* 0x504070 */
-                if (*p_xDepth <= -GLI_RD_g_l06f8_storage) {
+                if (*p_xDepth <= -GLI_PC_g_xWaterDepthColorRange) {
                     p_stColor->xR = p_stColor->xR + GLI_M_pWaterDepthColorCoef[0];
                     p_stColor->xG = GLI_M_pWaterDepthColorCoef[1] + p_stColor->xG;
                     fVar2 = GLI_M_pWaterDepthColorCoef[2];
@@ -1054,7 +1054,7 @@ void __cdecl GLI_PC_fn_vSetSinusEffectVertexColors(struct GLI_tdstInternalGlobal
     for (; p_xColor < p_xLastColor;) {
 
         fIdx = (pfBase[0] + (p_stPoint->xY + p_stPoint->xZ + p_stPoint->xX)
-                + GLI_RD_g_xMagic7244_storage) * GLI_PC_xSinusPhaseScale;
+                + GLI_PC_g_xFloatToIntMagic) * GLI_PC_xSinusPhaseScale;
         uIdx = (MTH_M_ulInterpretFloatAsLong(fIdx)) & 0x3f;
 
         pfCos = &GLI_M_p2CosTable[uIdx];
@@ -1077,7 +1077,7 @@ void __cdecl GLI_PC_fn_vOffsetPointBySinusEffect(float *p_xPoint)
     if (GLI_BIG_GLOBALS->lDisplayMenuIsDetected != 0) {
         fVar1 = GLI_fSinEffectBase;
     } else {
-        fVar1 = GLI_RD_g_xMagic7244_storage;
+        fVar1 = GLI_PC_g_xFloatToIntMagic;
     }
 
     fIdx = p_xPoint[2] + (p_xPoint[1] + (fVar1 + pfBase[0]));
