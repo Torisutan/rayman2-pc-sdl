@@ -1237,8 +1237,9 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
   `GAM/sdl_main.c` puts SDL's window in it there (on Windows the window's real `HWND`). GLD's window
   is `HWND` end to end since the decomp's e4d0867 (merge 2a88a7f: `GLD_tdstDeviceAttributes` as
   the original's, `HWND` in `GLD_bSetFullScreenModeForDevice` and the driver calls;
-  `sdl_main.c`'s copies follow). Left for 64-bit: `GAM_PC_fn_vGetAppContext` (`pc_winmain.c`)
-  hands instance and window out as `unsigned long`;
+  `sdl_main.c`'s copies follow). `GAM_PC_fn_vGetAppContext` (`pc_winmain.c`) hands instance,
+  window and mutex out as `unsigned long`; under `WIDE_POINTERS` as pointers (the sound init
+  struct's members, 8 bytes on WIN64);
 - DirectDraw-shaped parts carry over: `bLockDevice` is bound but never called by the exe; display
   mode enumeration, windowed-mode variants and texture pixel-format negotiation (565/4444/1555
   callbacks) map to GL, GX2 and GU;

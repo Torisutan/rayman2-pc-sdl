@@ -403,9 +403,17 @@ void __cdecl GAM_PC_fn_vSetDisplayFullScreen(unsigned long bFullScreen)
 /* 0x004013c0 */
 void GAM_PC_fn_vGetAppContext(unsigned long *p_aContext)
 {
+#if defined(WIDE_POINTERS)
+    /* the context is the sound init struct (SND_tdstInitStruct): instance, window and mutex take
+     * a pointer each, wider than unsigned long on WIN64 */
+    ((void **)p_aContext)[0] = (void *)(GAM_PC_g_hInstance);
+    ((void **)p_aContext)[1] = (void *)(*g_hWnd);
+    ((void **)p_aContext)[2] = NULL;
+#else /* WIDE_POINTERS */
     p_aContext[0] = (unsigned long)(GAM_PC_g_hInstance);
     p_aContext[1] = (unsigned long)(*g_hWnd);
     p_aContext[2] = 0;
+#endif /* WIDE_POINTERS */
 }
 
 #ifndef USE_SDL
