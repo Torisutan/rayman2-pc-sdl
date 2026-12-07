@@ -46,8 +46,14 @@ extern char cNoDynChangeTheta;
 
 void CAM_memcpy(void *dest, void *src, long size)
 {
+#if defined(LINUX)
+	/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+	register int *psrc = (int*)src;
+	register int *pdest = (int*)dest;
+#else /* LINUX */
 	register long *psrc = (long*)src;
 	register long *pdest = (long*)dest;
+#endif /* LINUX */
 	register long lsize = size;
 	while(lsize >= 4)
 	{
