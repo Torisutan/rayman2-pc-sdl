@@ -13,22 +13,22 @@
 #include "MEC/DNMRepor.h"
 #include "SND/sndreal.h"
 
-void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex);
+void *__cdecl fn_hReturnHandleMicroFromIndex(SND_tdxHandle lIndex);
 
 #include "GAM/MS_Micro.h"
 #include "GAM/InitEnum.h"
 
-long RetMicroSonoreFILTRE(long indice)
+long RetMicroSonoreFILTRE(SND_tdxHandle indice)
 {
    (void)indice;
    return 0;
 }
 
-void __cdecl SND_fn_vDestroyMicroSound(long lMicro);
+void __cdecl SND_fn_vDestroyMicroSound(SND_tdxHandle lMicro);
 
 unsigned char __cdecl fn_bMicroGetActivationFlag(void *h_MS_Micro);
 
-long __cdecl SND_fn_lCreateMicroSound(void);
+SND_tdxHandle __cdecl SND_fn_lCreateMicroSound(void);
 
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
@@ -146,7 +146,7 @@ void fn_vMicroCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEn
 }
 
 /* 0x00411450 */
-void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex)
+void *__cdecl fn_hReturnHandleMicroFromIndex(SND_tdxHandle lIndex)
 {
    MIC_tdxHandleToMicro hMicro;
    int i;
@@ -160,7 +160,7 @@ void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex)
 }
 
 /* 0x00411470 */
-long __cdecl RetMicroSonoreX(long indice)
+long __cdecl RetMicroSonoreX(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stVertex;
     struct tdstEngineObject_ *p_Object = (struct tdstEngineObject_ *)fn_hReturnHandleMicroFromIndex(indice);
@@ -168,7 +168,7 @@ long __cdecl RetMicroSonoreX(long indice)
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
     return (long)(stVertex.xX * 65536.0f);
 }
-long __cdecl RetMicroSonoreY(long indice)
+long __cdecl RetMicroSonoreY(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stVertex;
     struct tdstEngineObject_ *p_Object = (struct tdstEngineObject_ *)fn_hReturnHandleMicroFromIndex(indice);
@@ -176,7 +176,7 @@ long __cdecl RetMicroSonoreY(long indice)
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
     return (long)(stVertex.xY * 65536.0f);
 }
-long __cdecl RetMicroSonoreZ(long indice)
+long __cdecl RetMicroSonoreZ(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stVertex;
     struct tdstEngineObject_ *p_Object = (struct tdstEngineObject_ *)fn_hReturnHandleMicroFromIndex(indice);
@@ -186,7 +186,7 @@ long __cdecl RetMicroSonoreZ(long indice)
 }
 
 /* 0x00411530 */
-long __cdecl RetMicroSonoreVX(long indice)
+long __cdecl RetMicroSonoreVX(SND_tdxHandle indice)
 {
 	struct tdstEngineObject_	*p_Object;
 	struct HIE_tdstSuperObject_	*hSuperObj;
@@ -224,7 +224,7 @@ long __cdecl RetMicroSonoreVX(long indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(xResult));
 }
 
-long __cdecl RetMicroSonoreVY(long indice)
+long __cdecl RetMicroSonoreVY(SND_tdxHandle indice)
 {
 	struct tdstEngineObject_	*p_Object;
 	struct HIE_tdstSuperObject_	*hSuperObj;
@@ -262,7 +262,7 @@ long __cdecl RetMicroSonoreVY(long indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(xResult));
 }
 
-long __cdecl RetMicroSonoreVZ(long indice)
+long __cdecl RetMicroSonoreVZ(SND_tdxHandle indice)
 {
 	struct tdstEngineObject_	*p_Object;
 	struct HIE_tdstSuperObject_	*hSuperObj;
@@ -301,7 +301,7 @@ long __cdecl RetMicroSonoreVZ(long indice)
 }
 
 /* 0x00411770 */
-long __cdecl RetMicroSonoreDNX(long indice)
+long __cdecl RetMicroSonoreDNX(SND_tdxHandle indice)
 {
 	MTH3D_tdstVector stV2,stV1,stV3,stW1,stW2,stW3;
 	struct tdstEngineObject_ *p_Object;
@@ -322,7 +322,7 @@ long __cdecl RetMicroSonoreDNX(long indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(xN));
 }
 
-long __cdecl RetMicroSonoreDNY(long indice)
+long __cdecl RetMicroSonoreDNY(SND_tdxHandle indice)
 {
 	MTH3D_tdstVector stV1,stV2,stV3,stW1,stW2,stW3;
 	struct tdstEngineObject_ *p_Object;
@@ -343,7 +343,7 @@ long __cdecl RetMicroSonoreDNY(long indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(xN));
 }
 
-long __cdecl RetMicroSonoreDNZ(long indice)
+long __cdecl RetMicroSonoreDNZ(SND_tdxHandle indice)
 {
 	MTH3D_tdstVector stV2,stV1,stV3,stW1,stW2,stW3;
 	struct tdstEngineObject_ *p_Object;
@@ -364,7 +364,7 @@ long __cdecl RetMicroSonoreDNZ(long indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(xN));
 }
 
-long __cdecl RetMicroSonoreDTX(long indice)
+long __cdecl RetMicroSonoreDTX(SND_tdxHandle indice)
 {
 	MTH3D_tdstVector stV1,stV2,stV3,stW1,stW2,stW3;
 	struct tdstEngineObject_ *p_Object;
@@ -385,7 +385,7 @@ long __cdecl RetMicroSonoreDTX(long indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(xN));
 }
 
-long __cdecl RetMicroSonoreDTY(long indice)
+long __cdecl RetMicroSonoreDTY(SND_tdxHandle indice)
 {
 	MTH3D_tdstVector stV1,stV2,stV3,stW1,stW2,stW3;
 	struct tdstEngineObject_ *p_Object;
@@ -406,7 +406,7 @@ long __cdecl RetMicroSonoreDTY(long indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(xN));
 }
 
-long __cdecl RetMicroSonoreDTZ(long indice)
+long __cdecl RetMicroSonoreDTZ(SND_tdxHandle indice)
 {
 	MTH3D_tdstVector stV1,stV2,stV3,stW1,stW2,stW3;
 	struct tdstEngineObject_ *p_Object;

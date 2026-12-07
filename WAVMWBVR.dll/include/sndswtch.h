@@ -16,22 +16,22 @@ extern "C" {
 
 CPA_EXPORT void SND_fn_vInitSwitch(void);
 CPA_EXPORT void SND_fn_vDesInitSwitch(void);
-CPA_EXPORT long SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback);
-CPA_EXPORT SndBool SND_CALL SND_fn_bSetParamSwitch(long voice,SoundParam* par);
-CPA_EXPORT SndBool SND_CALL SND_fn_bTestIsPlayingSwitch(long voice);
-CPA_EXPORT void SND_CALL SND_fn_vStopSwitch(long voice);
-CPA_EXPORT void SND_CALL SND_fn_vPauseSwitch(long voice);
-CPA_EXPORT void SND_CALL SND_fn_vResumeSwitch(long voice);
-CPA_EXPORT void SND_fn_vRemoveCallbackSwitch(long voice);
+CPA_EXPORT SND_tdxHandle SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+CPA_EXPORT SndBool SND_CALL SND_fn_bSetParamSwitch(SND_tdxHandle voice,SoundParam* par);
+CPA_EXPORT SndBool SND_CALL SND_fn_bTestIsPlayingSwitch(SND_tdxHandle voice);
+CPA_EXPORT void SND_CALL SND_fn_vStopSwitch(SND_tdxHandle voice);
+CPA_EXPORT void SND_CALL SND_fn_vPauseSwitch(SND_tdxHandle voice);
+CPA_EXPORT void SND_CALL SND_fn_vResumeSwitch(SND_tdxHandle voice);
+CPA_EXPORT void SND_fn_vRemoveCallbackSwitch(SND_tdxHandle voice);
 CPA_EXPORT SndBool SND_fn_bLoadResScriptSwitch(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem);
 CPA_EXPORT SndBool SND_fn_bLoadResBinarySwitch(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
 
 CPA_EXPORT void SND_fn_vUnLoadResSwitch(tdstBlockResourceMem* mem);
-CPA_EXPORT SndReal SND_CALL SND_fn_rGetPosSwitch(long voice);
-CPA_EXPORT SndReal SND_CALL SND_fn_rGetLengthSwitch(long voice);
+CPA_EXPORT SndReal SND_CALL SND_fn_rGetPosSwitch(SND_tdxHandle voice);
+CPA_EXPORT SndReal SND_CALL SND_fn_rGetLengthSwitch(SND_tdxHandle voice);
 CPA_EXPORT tduRefRes SND_fn_tduGetLowestResourceSwitch(tduRefRes uHighRes,SoundParam* par,SndBool eval);
 CPA_EXPORT SndBool SND_fn_bIsResourceSwitch(tduRefRes res);
-CPA_EXPORT long SND_fn_lGetSwitchIndice(long objecttype,long objectid,tduRefRes uRes);
+CPA_EXPORT long SND_fn_lGetSwitchIndice(long objecttype,SND_tdxHandle objectid,tduRefRes uRes);
 
 #ifdef __cplusplus
 }

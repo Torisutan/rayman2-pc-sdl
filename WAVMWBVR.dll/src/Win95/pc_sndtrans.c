@@ -26,7 +26,7 @@ typedef struct _SND_pc_tdstTransition *SND_pc_p_tdstTransition;
 SNDLST2_M_DynamicUseListOf(SND_pc_p_tdstTransition);
 
 typedef struct _SND_pc_tdstTransition {
-	long					id_buffer;
+	SND_tdxHandle					id_buffer;
 	SndBool					bFinished;
 	SndBool					bFade;
 	long					lShift;
@@ -40,7 +40,7 @@ typedef struct _SND_pc_tdstTransition {
 	unsigned long			ulFade;
 	long					lFadeShift;
 	SND_td_pfn_vSoundCallback transition_callback;
-	long					param_callback;
+	SND_tdxHandle					param_callback;
 	SNDLST2_M_DynamicAnchorDeclaration(SND_pc_p_tdstTransBlock) stBlocks;
 	SNDLST2_M_DynamicElementDeclaration(SND_pc_p_tdstTransition)
 } SND_pc_tdstTransition;
@@ -218,7 +218,7 @@ void FUN_10006c70(SND_pc_tdstTransition *pTrans)
 	SND_fn_vFreeSndEx(0,pTrans);
 }
 
-long FUN_10006d30(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SoundParam *par)
+SND_tdxHandle FUN_10006d30(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam *par)
 {
 	SND_pc_tdstTransition *pTrans;
 	SND_tdstFormat stFormat;
@@ -245,7 +245,7 @@ long FUN_10006d30(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback
 	pTrans->transition_callback = transition_callback;
 	pTrans->param_callback = param_callback;
 	pTrans->l14 = -1;
-	pTrans->id_buffer = SND_fn_lCreateNewBufferExSxd(&stFormat,&stCallback,par,(long)pTrans);
+	pTrans->id_buffer = SND_fn_lCreateNewBufferExSxd(&stFormat,&stCallback,par,(SND_tdxHandle)pTrans);
 
 	SND_fn_vResolveFileName(FirstRes.pstPtr->uRes.stSample.uData.stStream.szFileName,szFileName);
 	pTrans->pNextRes = NextRes.pstPtr;
@@ -260,10 +260,10 @@ long FUN_10006d30(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback
 	for (i = 0; i < 3; i++)
 		FUN_10006910(pTrans);
 	SND_pc_fn_vUnlockTransitions();
-	return (long)pTrans;
+	return (SND_tdxHandle)pTrans;
 }
 
-SndBool FUN_10006ec0(long voice,SoundParam *par)
+SndBool FUN_10006ec0(SND_tdxHandle voice,SoundParam *par)
 {
 	SndBool bOk;
 
@@ -284,7 +284,7 @@ SndBool FUN_10006ec0(long voice,SoundParam *par)
 	return bOk;
 }
 
-SndBool FUN_10006f10(long voice,tduRefRes new_res)
+SndBool FUN_10006f10(SND_tdxHandle voice,tduRefRes new_res)
 {
 	if (!new_res.pstPtr->uRes.stSample.bStream)
 		return FALSE;
@@ -294,7 +294,7 @@ SndBool FUN_10006f10(long voice,tduRefRes new_res)
 	return TRUE;
 }
 
-SndBool FUN_10006f40(long voice,tduRefRes new_res,SndReal rDuration)
+SndBool FUN_10006f40(SND_tdxHandle voice,tduRefRes new_res,SndReal rDuration)
 {
 	SND_pc_tdstTransition *pTrans;
 	long lShift;
@@ -322,12 +322,12 @@ SndBool FUN_10006f40(long voice,tduRefRes new_res,SndReal rDuration)
 	return FALSE;
 }
 
-SndBool FUN_10006fa0(long voice,tduRefRes new_res)
+SndBool FUN_10006fa0(SND_tdxHandle voice,tduRefRes new_res)
 {
 	return FUN_10006f40(voice,new_res,0x10000);
 }
 
-void FUN_10006fc0(long voice)
+void FUN_10006fc0(SND_tdxHandle voice)
 {
 	SND_pc_fn_vLockTransitions();
 	if (voice != -1)
@@ -338,14 +338,14 @@ void FUN_10006fc0(long voice)
 	SND_pc_fn_vUnlockTransitions();
 }
 
-void FUN_10006ff0(long voice)
+void FUN_10006ff0(SND_tdxHandle voice)
 {
 	SND_pc_fn_vLockTransitions();
 	SND_fn_vPauseBufferSxd(((SND_pc_tdstTransition *)voice)->id_buffer);
 	SND_pc_fn_vUnlockTransitions();
 }
 
-void FUN_10007010(long voice)
+void FUN_10007010(SND_tdxHandle voice)
 {
 	SND_pc_fn_vLockTransitions();
 	SND_fn_vResumeBufferSxd(((SND_pc_tdstTransition *)voice)->id_buffer);

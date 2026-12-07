@@ -23,7 +23,7 @@ SNDLST2_M_DynamicUseListOf(SND_pc_p_tdstBufferClient);
 
 typedef struct _SND_pc_tdstBufferClient {
 	SND_tduTypeCallback		eType;
-	long					voice;
+	SND_tdxHandle					voice;
 	SndBool					bPaused;
 	tdstBlockResourceMem	*pRes;
 	tdstBlockResourceMem	stRes;
@@ -33,11 +33,11 @@ typedef struct _SND_pc_tdstBufferClient {
 		struct {
 			unsigned long				ulLastPos;
 			td_pfn_vRefreshBufferClient	callback;
-			long						user_id;
+			SND_tdxHandle						user_id;
 		} stAsync;
 		struct {
 			td_pfn_vRefreshBufferClient	callback;
-			long						user_id;
+			SND_tdxHandle						user_id;
 		} stSync;
 	} uCallback;
 	SNDLST2_M_DynamicElementDeclaration(SND_pc_p_tdstBufferClient)
@@ -145,7 +145,7 @@ long			SND_pc_lNbAudible_1293;
 
 typedef struct _SND_pc_tdstCallbackThread {
 	SND_td_pfn_vSoundCallback	fn_callback;
-	long						par_callback;
+	SND_tdxHandle						par_callback;
 } SND_pc_tdstCallbackThread;
 
 /* 0x1000D380 */
@@ -1150,7 +1150,7 @@ SndBool FUN_100098a0(void)
 	return TRUE;
 }
 
-SndBool FUN_100098b0(long voice,SampleParam *par)
+SndBool FUN_100098b0(SND_tdxHandle voice,SampleParam *par)
 {
 	SND_pc_tdstSampleVoice *pVoice;
 	tdstBlockResourceMem *pRes;
@@ -1205,7 +1205,7 @@ SndBool FUN_100098b0(long voice,SampleParam *par)
 	return FALSE;
 }
 
-void FUN_100099f0(long voice)
+void FUN_100099f0(SND_tdxHandle voice)
 {
 	SND_pc_a64_stVoice_9095[voice].bLooping = FALSE;
 	SND_pc_a64_stVoice_9095[voice].bPlaying = FALSE;
@@ -1226,10 +1226,10 @@ void FUN_10009a40(void)
 /* 0x10009a50 */
 typedef int SND_pc_tdKnob9A50_0,SND_pc_tdKnob9A50_1,SND_pc_tdKnob9A50_2,SND_pc_tdKnob9A50_3,SND_pc_tdKnob9A50_4;
 
-long FUN_10009a50(tdstBlockResourceMem *pRes,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback,SndBool bBuffer)
+SND_tdxHandle FUN_10009a50(tdstBlockResourceMem *pRes,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool bBuffer)
 {
 	SND_pc_tdstSampleVoice *pVoice;
-	long voice;
+	SND_tdxHandle voice;
 
 	for (voice = 0; voice < SND_pc_C_NbVoices; voice++)
 		if (!SND_pc_a64_stVoice_9095[voice].bPlaying)
@@ -1378,18 +1378,18 @@ __declspec(dllexport) SndBool SND_CALL SND_fn_bGetDolbySample(void)
 	return SND_pc_bDolby;
 }
 
-long SND_fn_lPlaySample(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle SND_fn_lPlaySample(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	if (res.pstPtr->bIsLoaded && (SND_pc_bDriverTaken || res.pstPtr->uRes.stSample.bLoop))
 		return FUN_10009a50(res.pstPtr,par,prio,fn_callback,par_callback,FALSE);
 	return C_PLAY_FAILED;
 }
 
-void SND_fn_vRemoveCallbackSample(long voice)
+void SND_fn_vRemoveCallbackSample(SND_tdxHandle voice)
 {
 }
 
-SndBool SND_fn_bSetParamSample(long voice,SampleParam *par)
+SndBool SND_fn_bSetParamSample(SND_tdxHandle voice,SampleParam *par)
 {
 #ifdef SUPERVISATER
 	dbgSND_fn_vSetParVoiceSample(voice,par);
@@ -1397,7 +1397,7 @@ SndBool SND_fn_bSetParamSample(long voice,SampleParam *par)
 	return FUN_100098b0(voice,par);
 }
 
-SndBool SND_fn_bTestIsPlayingSample(long voice)
+SndBool SND_fn_bTestIsPlayingSample(SND_tdxHandle voice)
 {
 #ifdef SUPERVISATER
 	if (!SND_pc_a64_stVoice_9095[voice].bPlaying)
@@ -1406,7 +1406,7 @@ SndBool SND_fn_bTestIsPlayingSample(long voice)
 	return SND_pc_a64_stVoice_9095[voice].bPlaying;
 }
 
-void SND_fn_vStopSample(long voice)
+void SND_fn_vStopSample(SND_tdxHandle voice)
 {
 	SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
 	SND_pc_lLastLockedOperation = 1;
@@ -1414,7 +1414,7 @@ void SND_fn_vStopSample(long voice)
 	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
 }
 
-void SND_fn_vPauseSample(long voice)
+void SND_fn_vPauseSample(SND_tdxHandle voice)
 {
 	SND_pc_a64_stVoice_9095[voice].bPaused = TRUE;
 	SND_pc_a64_stVoice_9095[voice].lNbIncSteps = 0;
@@ -1424,7 +1424,7 @@ void SND_fn_vPauseSample(long voice)
 #endif
 }
 
-void SND_fn_vResumeSample(long voice)
+void SND_fn_vResumeSample(SND_tdxHandle voice)
 {
 	SND_pc_a64_stVoice_9095[voice].bPaused = FALSE;
 	SND_pc_a64_stVoice_9095[voice].lNbIncSteps = 0;
@@ -1745,7 +1745,7 @@ SndBool SND_fn_bIsResLoadedSample(tdstBlockResourceMem *mem)
 	return mem->uRes.stSample.uData.stMem.pvPtrFirst != NULL;
 }
 
-tduRefRes SND_fn_tdGetResForVoiceSample(long voice)
+tduRefRes SND_fn_tdGetResForVoiceSample(SND_tdxHandle voice)
 {
 	tduRefRes res;
 
@@ -1758,7 +1758,7 @@ void FUN_1000a4d0(void)
 	SNDLST2_M_DynamicInitAnchor(&SND_pc_stBufferClients.pList);
 }
 
-long FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,long user_id)
+SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,SND_tdxHandle user_id)
 {
 	SND_pc_tdstBufferClient *pBuffer;
 	void *pData;
@@ -1805,10 +1805,10 @@ long FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SamplePara
 	SNDLST2_M_DynamicAddTail(&SND_pc_stBufferClients.pList,pBuffer);
 	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
 
-	return (long)pBuffer;
+	return (SND_tdxHandle)pBuffer;
 }
 
-long FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,long user_id)
+SND_tdxHandle FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,SND_tdxHandle user_id)
 {
 	SND_pc_tdstBufferClient *pBuffer;
 	void *pData;
@@ -1853,10 +1853,10 @@ long FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SamplePara
 	SNDLST2_M_DynamicAddTail(&SND_pc_stBufferClients.pList,pBuffer);
 	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
 
-	return (long)pBuffer;
+	return (SND_tdxHandle)pBuffer;
 }
 
-long SND_fn_lCreateNewBufferSample(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,long user_id)
+SND_tdxHandle SND_fn_lCreateNewBufferSample(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id)
 {
 	SND_tdstFormat stFormat;
 	SND_tdstCallback stCallback;
@@ -1873,7 +1873,7 @@ long SND_fn_lCreateNewBufferSample(unsigned long nb_samples,unsigned short uwRes
 	return SND_fn_lCreateNewBufferExSample(&stFormat,&stCallback,par,user_id);
 }
 
-void SND_fn_vSetParamBufferSample(long id_buffer,SampleParam *par)
+void SND_fn_vSetParamBufferSample(SND_tdxHandle id_buffer,SampleParam *par)
 {
 	if (id_buffer != -1)
 	{
@@ -1884,7 +1884,7 @@ void SND_fn_vSetParamBufferSample(long id_buffer,SampleParam *par)
 	}
 }
 
-void SND_fn_vDeleteBufferSample(long id_buffer)
+void SND_fn_vDeleteBufferSample(SND_tdxHandle id_buffer)
 {
 	SND_pc_tdstBufferClient *pBuffer;
 
@@ -1902,7 +1902,7 @@ void SND_fn_vDeleteBufferSample(long id_buffer)
 	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
 }
 
-void SND_fn_vPauseBufferSample(long id_buffer)
+void SND_fn_vPauseBufferSample(SND_tdxHandle id_buffer)
 {
 	if (id_buffer != -1)
 	{
@@ -1911,7 +1911,7 @@ void SND_fn_vPauseBufferSample(long id_buffer)
 	}
 }
 
-void SND_fn_vResumeBufferSample(long id_buffer)
+void SND_fn_vResumeBufferSample(SND_tdxHandle id_buffer)
 {
 	if (id_buffer != -1)
 	{
@@ -1920,12 +1920,12 @@ void SND_fn_vResumeBufferSample(long id_buffer)
 	}
 }
 
-void* SND_fn_pvGetPtrBufferSample(long id_buffer)
+void* SND_fn_pvGetPtrBufferSample(SND_tdxHandle id_buffer)
 {
 	return NULL;
 }
 
-SndReal SND_fn_rGetPosBufferSample(long id_buffer)
+SndReal SND_fn_rGetPosBufferSample(SND_tdxHandle id_buffer)
 {
 	if (id_buffer != -1)
 	{
@@ -1942,7 +1942,7 @@ SndReal SND_fn_rGetPosBufferSample(long id_buffer)
 	return -2;
 }
 
-long SND_fn_lCreateNewBufferExSample(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,long user_id)
+SND_tdxHandle SND_fn_lCreateNewBufferExSample(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,SND_tdxHandle user_id)
 {
 	switch (pCallback->eType)
 	{
@@ -1955,50 +1955,50 @@ long SND_fn_lCreateNewBufferExSample(SND_tdstFormat* pformat,SND_tdstCallback* p
 	}
 }
 
-long SND_fn_lGetPosBufferExSample(long id_buffer)
+long SND_fn_lGetPosBufferExSample(SND_tdxHandle id_buffer)
 {
 	return -1;
 }
 
-long SND_fn_lPushBufferExSample(long id_buffer,SND_tdstStackBuffer* pStack)
+long SND_fn_lPushBufferExSample(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack)
 {
 	return -1;
 }
 
-long SND_fn_lPlayTransitionSample(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SampleParam* par)
+SND_tdxHandle SND_fn_lPlayTransitionSample(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SampleParam* par)
 {
 	return C_PLAY_FAILED;
 }
 
-SndBool SND_fn_bSetParamTransitionSample(long voice,SampleParam* par)
+SndBool SND_fn_bSetParamTransitionSample(SND_tdxHandle voice,SampleParam* par)
 {
 	return FALSE;
 }
 
-SndBool SND_fn_bSetNextTransitionSample(long voice,tduRefRes new_res)
+SndBool SND_fn_bSetNextTransitionSample(SND_tdxHandle voice,tduRefRes new_res)
 {
 	return FALSE;
 }
 
-SndBool SND_fn_bDoTransitionWithFadeSample(long voice,tduRefRes new_res)
+SndBool SND_fn_bDoTransitionWithFadeSample(SND_tdxHandle voice,tduRefRes new_res)
 {
 	return FALSE;
 }
 
-SndBool SND_fn_bDoTransitionWithFadeSample2( long voice, tduRefRes new_res, SndReal rDuration )
+SndBool SND_fn_bDoTransitionWithFadeSample2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration )
 {
 	return FALSE;
 }
 
-void SND_fn_vStopTransitionSample(long voice)
+void SND_fn_vStopTransitionSample(SND_tdxHandle voice)
 {
 }
 
-void SND_fn_vPauseTransitionSample(long voice)
+void SND_fn_vPauseTransitionSample(SND_tdxHandle voice)
 {
 }
 
-void SND_fn_vResumeTransitionSample(long voice)
+void SND_fn_vResumeTransitionSample(SND_tdxHandle voice)
 {
 }
 
@@ -2083,7 +2083,7 @@ void SND_fn_vForceRestoreDriverSample(void)
 	}
 }
 
-SndReal SND_fn_rGetPosSample(long voice)
+SndReal SND_fn_rGetPosSample(SND_tdxHandle voice)
 {
 	SND_pc_tdstSampleVoice *pVoice;
 
@@ -2097,7 +2097,7 @@ SndReal SND_fn_rGetPosSample(long voice)
 	return -2;
 }
 
-SndReal SND_fn_rGetLengthSample(long voice)
+SndReal SND_fn_rGetLengthSample(SND_tdxHandle voice)
 {
 	SND_pc_tdstSampleVoice *pVoice;
 

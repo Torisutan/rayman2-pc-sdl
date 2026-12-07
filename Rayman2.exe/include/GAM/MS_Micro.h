@@ -32,7 +32,7 @@ typedef struct tdstIndexMicrosList_
 typedef struct tdstIndexMicros_
 {
  LST2_M_DynamicElementDeclaration(MIC_tdxHandleToMicro)
- long lIndex;
+ SND_tdxHandle lIndex;
  struct tdstEngineObject_ * hMicroObj;
 } tdstIndexMicros;
 

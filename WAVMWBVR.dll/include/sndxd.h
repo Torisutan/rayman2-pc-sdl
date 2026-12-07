@@ -26,17 +26,17 @@ extern "C" {
 #if defined(_DLL_COMPILATION_MODE) && !defined(DLLWAV_MODULE)
     #pragma message("-> sndxd : functions pointers defined in SNDDLL.H")
 #else
-	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lPlaySxd(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vRemoveCallbackSxd(long voice);
-	DLL_IMPEXP CPA_EXPORT SndBool	SND_CALL SND_fn_bSetParamSxd(long voice,SoundParam *par);
-	DLL_IMPEXP CPA_EXPORT SndBool	SND_CALL SND_fn_bTestIsPlayingSxd(long voice);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vStopSxd(long voice);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vPauseSxd(long voice);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vResumeSxd(long voice);
+	DLL_IMPEXP CPA_EXPORT SND_tdxHandle		SND_CALL SND_fn_lPlaySxd(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vRemoveCallbackSxd(SND_tdxHandle voice);
+	DLL_IMPEXP CPA_EXPORT SndBool	SND_CALL SND_fn_bSetParamSxd(SND_tdxHandle voice,SoundParam *par);
+	DLL_IMPEXP CPA_EXPORT SndBool	SND_CALL SND_fn_bTestIsPlayingSxd(SND_tdxHandle voice);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vStopSxd(SND_tdxHandle voice);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vPauseSxd(SND_tdxHandle voice);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vResumeSxd(SND_tdxHandle voice);
 
 	DLL_IMPEXP CPA_EXPORT SndBool   SND_CALL SND_fn_bIsResourceLoopingSxd(tduRefRes res);
-	DLL_IMPEXP CPA_EXPORT SndReal	SND_CALL SND_fn_rGetPosSxd(long voice);
-	DLL_IMPEXP CPA_EXPORT SndReal	SND_CALL SND_fn_rGetLengthSxd(long voice);
+	DLL_IMPEXP CPA_EXPORT SndReal	SND_CALL SND_fn_rGetPosSxd(SND_tdxHandle voice);
+	DLL_IMPEXP CPA_EXPORT SndReal	SND_CALL SND_fn_rGetLengthSxd(SND_tdxHandle voice);
 	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vSetSoundVolumeSxd(unsigned char vol);
 	DLL_IMPEXP CPA_EXPORT unsigned char SND_CALL SND_fn_ucGetSoundVolumeSxd();
 
@@ -53,20 +53,20 @@ extern "C" {
 
 	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vSetEffectSxd(long num);
 
-	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lCreateMicroSxd(MicroParam* par);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vSetMicroParamSxd(long sxdId,MicroParam* par);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vDestroyMicroSxd(long sxdId);
+	DLL_IMPEXP CPA_EXPORT SND_tdxHandle		SND_CALL SND_fn_lCreateMicroSxd(MicroParam* par);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vSetMicroParamSxd(SND_tdxHandle sxdId,MicroParam* par);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vDestroyMicroSxd(SND_tdxHandle sxdId);
 
-	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lCreateNewBufferSxd(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SoundParam* par,td_pfn_vRefreshBufferClient callback,long user_id);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vSetParamBufferSxd(long id_buffer,SoundParam *par);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vDeleteBufferSxd(long id_buffer);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vPauseBufferSxd(long id_buffer);
-	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vResumeBufferSxd(long id_buffer);
-	DLL_IMPEXP CPA_EXPORT void*		SND_CALL SND_fn_pvGetPtrBufferSxd(long id_buffer);
-	DLL_IMPEXP CPA_EXPORT SndReal	SND_CALL SND_fn_rGetPosBufferSxd(long id_buffer);
-	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lCreateNewBufferExSxd(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,long user_id);
-	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lGetPosBufferExSxd(long id_buffer);
-	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lPushBufferExSxd(long id_buffer,SND_tdstStackBuffer* pStack);
+	DLL_IMPEXP CPA_EXPORT SND_tdxHandle		SND_CALL SND_fn_lCreateNewBufferSxd(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SoundParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vSetParamBufferSxd(SND_tdxHandle id_buffer,SoundParam *par);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vDeleteBufferSxd(SND_tdxHandle id_buffer);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vPauseBufferSxd(SND_tdxHandle id_buffer);
+	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vResumeBufferSxd(SND_tdxHandle id_buffer);
+	DLL_IMPEXP CPA_EXPORT void*		SND_CALL SND_fn_pvGetPtrBufferSxd(SND_tdxHandle id_buffer);
+	DLL_IMPEXP CPA_EXPORT SndReal	SND_CALL SND_fn_rGetPosBufferSxd(SND_tdxHandle id_buffer);
+	DLL_IMPEXP CPA_EXPORT SND_tdxHandle		SND_CALL SND_fn_lCreateNewBufferExSxd(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,SND_tdxHandle user_id);
+	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lGetPosBufferExSxd(SND_tdxHandle id_buffer);
+	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lPushBufferExSxd(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack);
 
 	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vConvertResDiskToMemSxd(tdstBlockResourceDisk *disk
 							 ,tdstBlockResourceMem *mem
@@ -78,14 +78,14 @@ extern "C" {
 	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vUnLoadResSxd(tdstBlockResourceMem* mem);
 	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bIsResLoadedSxd(tdstBlockResourceMem *mem);
 
-	DLL_IMPEXP CPA_EXPORT long SND_CALL SND_fn_lPlayTransitionExSxd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SoundParam* par);
-	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bSetParamTransitionSxd(long voice,SoundParam *par);
-	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bSetNextTransitionSxd(long voice,tduRefRes new_res);
-	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd(long voice,tduRefRes new_res);
-	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd2( long voice, tduRefRes new_res, SndReal rDuration );
-	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vStopTransitionSxd(long voice);
-	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vPauseTransitionSxd(long voice);
-	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vResumeTransitionSxd(long voice);
+	DLL_IMPEXP CPA_EXPORT SND_tdxHandle SND_CALL SND_fn_lPlayTransitionExSxd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par);
+	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bSetParamTransitionSxd(SND_tdxHandle voice,SoundParam *par);
+	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bSetNextTransitionSxd(SND_tdxHandle voice,tduRefRes new_res);
+	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd(SND_tdxHandle voice,tduRefRes new_res);
+	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration );
+	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vStopTransitionSxd(SND_tdxHandle voice);
+	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vPauseTransitionSxd(SND_tdxHandle voice);
+	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vResumeTransitionSxd(SND_tdxHandle voice);
 
 #ifndef NO_ACP_LDBIN
 	DLL_IMPEXP CPA_EXPORT SndBool SND_CALL SND_fn_bCanFreeDataSample(void);
@@ -113,7 +113,7 @@ extern "C" {
 	DLL_IMPEXP CPA_EXPORT SndBool	SND_CALL SND_fn_bTestInitBnkSxd(long num);
 	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vDesInitBnkSxd(long num);
 	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vDesInitAllBnkSxd(void);
-	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lPlayTransitionSxd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SoundParam* par);
+	DLL_IMPEXP CPA_EXPORT SND_tdxHandle		SND_CALL SND_fn_lPlayTransitionSxd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SoundParam* par);
 
 	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lGetNbVoiceOptimumSxd();
 	DLL_IMPEXP CPA_EXPORT long		SND_CALL SND_fn_lGetNbVoiceWishedSxd();

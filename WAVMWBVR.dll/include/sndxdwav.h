@@ -15,17 +15,17 @@ extern "C" {
 #define CPA_EXPORT
 #endif
 
-	CPA_EXPORT long		SND_CALL SND_fn_lPlaySxdWave(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback);
-	CPA_EXPORT void		SND_CALL SND_fn_vRemoveCallbackSxdWave(long voice);
-	CPA_EXPORT SndBool	SND_CALL SND_fn_bSetParamSxdWave(long voice,SoundParam *par);
-	CPA_EXPORT SndBool	SND_CALL SND_fn_bTestIsPlayingSxdWave(long voice);
-	CPA_EXPORT void		SND_CALL SND_fn_vStopSxdWave(long voice);
-	CPA_EXPORT void		SND_CALL SND_fn_vPauseSxdWave(long voice);
-	CPA_EXPORT void		SND_CALL SND_fn_vResumeSxdWave(long voice);
+	CPA_EXPORT SND_tdxHandle		SND_CALL SND_fn_lPlaySxdWave(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+	CPA_EXPORT void		SND_CALL SND_fn_vRemoveCallbackSxdWave(SND_tdxHandle voice);
+	CPA_EXPORT SndBool	SND_CALL SND_fn_bSetParamSxdWave(SND_tdxHandle voice,SoundParam *par);
+	CPA_EXPORT SndBool	SND_CALL SND_fn_bTestIsPlayingSxdWave(SND_tdxHandle voice);
+	CPA_EXPORT void		SND_CALL SND_fn_vStopSxdWave(SND_tdxHandle voice);
+	CPA_EXPORT void		SND_CALL SND_fn_vPauseSxdWave(SND_tdxHandle voice);
+	CPA_EXPORT void		SND_CALL SND_fn_vResumeSxdWave(SND_tdxHandle voice);
 
 	CPA_EXPORT SndBool  SND_fn_bIsResourceLoopingSxdWave(tduRefRes res);
-	CPA_EXPORT SndReal	SND_CALL SND_fn_rGetPosSxdWave(long voice);
-	CPA_EXPORT SndReal	SND_CALL SND_fn_rGetLengthSxdWave(long voice);
+	CPA_EXPORT SndReal	SND_CALL SND_fn_rGetPosSxdWave(SND_tdxHandle voice);
+	CPA_EXPORT SndReal	SND_CALL SND_fn_rGetLengthSxdWave(SND_tdxHandle voice);
 	CPA_EXPORT void		SND_fn_vSetSoundVolumeSxdWave(unsigned char vol);
 	CPA_EXPORT unsigned char SND_fn_ucGetSoundVolumeSxdWave();
 
@@ -41,21 +41,21 @@ extern "C" {
 
 	CPA_EXPORT void		SND_fn_vSetEffectSxdWave(long num);
 
-	CPA_EXPORT void		SND_fn_vCreateMicroSxdWave(MicroParam* par,long id);
-	CPA_EXPORT void		SND_fn_vSetMicroParamSxdWave(long sxdId,MicroParam* par);
-	CPA_EXPORT void		SND_fn_vDestroyMicroSxdWave(long sxdId);
+	CPA_EXPORT void		SND_fn_vCreateMicroSxdWave(MicroParam* par,SND_tdxHandle id);
+	CPA_EXPORT void		SND_fn_vSetMicroParamSxdWave(SND_tdxHandle sxdId,MicroParam* par);
+	CPA_EXPORT void		SND_fn_vDestroyMicroSxdWave(SND_tdxHandle sxdId);
 
-	CPA_EXPORT long		SND_fn_lCreateNewBufferSxdWave(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SoundParam* par,td_pfn_vRefreshBufferClient callback,long user_id);
-	CPA_EXPORT void		SND_fn_vSetParamBufferSxdWave(long id_buffer,SoundParam *par);
-	CPA_EXPORT void		SND_fn_vDeleteBufferSxdWave(long id_buffer);
-	CPA_EXPORT void		SND_fn_vPauseBufferSxdWave(long id_buffer);
-	CPA_EXPORT void		SND_fn_vResumeBufferSxdWave(long id_buffer);
-	CPA_EXPORT void*	SND_fn_pvGetPtrBufferSxdWave(long id_buffer);
-	CPA_EXPORT SndReal	SND_fn_rGetPosBufferSxdWave(long id_buffer);
+	CPA_EXPORT SND_tdxHandle		SND_fn_lCreateNewBufferSxdWave(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SoundParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id);
+	CPA_EXPORT void		SND_fn_vSetParamBufferSxdWave(SND_tdxHandle id_buffer,SoundParam *par);
+	CPA_EXPORT void		SND_fn_vDeleteBufferSxdWave(SND_tdxHandle id_buffer);
+	CPA_EXPORT void		SND_fn_vPauseBufferSxdWave(SND_tdxHandle id_buffer);
+	CPA_EXPORT void		SND_fn_vResumeBufferSxdWave(SND_tdxHandle id_buffer);
+	CPA_EXPORT void*	SND_fn_pvGetPtrBufferSxdWave(SND_tdxHandle id_buffer);
+	CPA_EXPORT SndReal	SND_fn_rGetPosBufferSxdWave(SND_tdxHandle id_buffer);
 
-	CPA_EXPORT long		SND_fn_lCreateNewBufferExSxdWave(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,long user_id);
-	CPA_EXPORT long		SND_fn_lGetPosBufferExSxdWave(long id_buffer);
-	CPA_EXPORT long		SND_fn_lPushBufferExSxdWave(long id_buffer,SND_tdstStackBuffer* pStack);
+	CPA_EXPORT SND_tdxHandle		SND_fn_lCreateNewBufferExSxdWave(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,SND_tdxHandle user_id);
+	CPA_EXPORT long		SND_fn_lGetPosBufferExSxdWave(SND_tdxHandle id_buffer);
+	CPA_EXPORT long		SND_fn_lPushBufferExSxdWave(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack);
 
 	CPA_EXPORT SndBool	SND_fn_bLoadResScriptSxdWave(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem);
 	CPA_EXPORT SndBool	SND_fn_bLoadResBinarySxdWave(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
@@ -64,14 +64,14 @@ extern "C" {
 	CPA_EXPORT void		SND_fn_vUnLoadResSxdWave(tdstBlockResourceMem* mem);
 	CPA_EXPORT SndBool	SND_fn_bIsResLoadedSxdWave(tdstBlockResourceMem *mem);
 
-	CPA_EXPORT long		SND_fn_lPlayTransitionSxdWave(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SoundParam* par);
-	CPA_EXPORT SndBool	SND_fn_bSetParamTransitionSxdWave(long voice,SoundParam *par);
-	CPA_EXPORT SndBool	SND_fn_bSetNextTransitionSxdWave(long voice,tduRefRes new_res);
-	CPA_EXPORT SndBool	SND_fn_bDoTransitionWithFadeSxdWave(long voice,tduRefRes new_res);
-	CPA_EXPORT SndBool	SND_fn_bDoTransitionWithFadeSxdWave2(long voice,tduRefRes new_res,SndReal rFadeDuration);
-	CPA_EXPORT void		SND_fn_vStopTransitionSxdWave(long voice);
-	CPA_EXPORT void		SND_fn_vPauseTransitionSxdWave(long voice);
-	CPA_EXPORT void		SND_fn_vResumeTransitionSxdWave(long voice);
+	CPA_EXPORT SND_tdxHandle		SND_fn_lPlayTransitionSxdWave(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par);
+	CPA_EXPORT SndBool	SND_fn_bSetParamTransitionSxdWave(SND_tdxHandle voice,SoundParam *par);
+	CPA_EXPORT SndBool	SND_fn_bSetNextTransitionSxdWave(SND_tdxHandle voice,tduRefRes new_res);
+	CPA_EXPORT SndBool	SND_fn_bDoTransitionWithFadeSxdWave(SND_tdxHandle voice,tduRefRes new_res);
+	CPA_EXPORT SndBool	SND_fn_bDoTransitionWithFadeSxdWave2(SND_tdxHandle voice,tduRefRes new_res,SndReal rFadeDuration);
+	CPA_EXPORT void		SND_fn_vStopTransitionSxdWave(SND_tdxHandle voice);
+	CPA_EXPORT void		SND_fn_vPauseTransitionSxdWave(SND_tdxHandle voice);
+	CPA_EXPORT void		SND_fn_vResumeTransitionSxdWave(SND_tdxHandle voice);
 
 	CPA_EXPORT void		SND_fn_vGetTargetLabelSxdWave(char* name,int nb_char);
 	CPA_EXPORT void		SND_fn_vSetupTargetSxdWave();

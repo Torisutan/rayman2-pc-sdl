@@ -5,15 +5,15 @@
 extern "C" {
 #endif
 
-CPA_EXPORT long SND_fn_lPlaySample(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback);
-CPA_EXPORT void SND_fn_vRemoveCallbackSample(long voice);
-CPA_EXPORT SndBool SND_fn_bSetParamSample(long voice,SampleParam *par);
-CPA_EXPORT SndBool SND_fn_bTestIsPlayingSample(long voice);
-CPA_EXPORT void SND_fn_vStopSample(long voice);
-CPA_EXPORT void SND_fn_vPauseSample(long voice);
-CPA_EXPORT void SND_fn_vResumeSample(long voice);
-CPA_EXPORT SndReal SND_fn_rGetPosSample(long voice);
-CPA_EXPORT SndReal SND_fn_rGetLengthSample(long voice);
+CPA_EXPORT SND_tdxHandle SND_fn_lPlaySample(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+CPA_EXPORT void SND_fn_vRemoveCallbackSample(SND_tdxHandle voice);
+CPA_EXPORT SndBool SND_fn_bSetParamSample(SND_tdxHandle voice,SampleParam *par);
+CPA_EXPORT SndBool SND_fn_bTestIsPlayingSample(SND_tdxHandle voice);
+CPA_EXPORT void SND_fn_vStopSample(SND_tdxHandle voice);
+CPA_EXPORT void SND_fn_vPauseSample(SND_tdxHandle voice);
+CPA_EXPORT void SND_fn_vResumeSample(SND_tdxHandle voice);
+CPA_EXPORT SndReal SND_fn_rGetPosSample(SND_tdxHandle voice);
+CPA_EXPORT SndReal SND_fn_rGetLengthSample(SND_tdxHandle voice);
 
 CPA_EXPORT void SND_fn_vSetSoundVolumeSample(unsigned char vol);
 CPA_EXPORT unsigned char SND_fn_ucGetSoundVolumeSample(void);
@@ -34,18 +34,18 @@ CPA_EXPORT void SND_fn_vDesInitAllBnkSample(void);
 
 CPA_EXPORT void SND_fn_vSetEffectSample(long num);
 
-CPA_EXPORT tduRefRes SND_fn_tdGetResForVoiceSample(long voice);
+CPA_EXPORT tduRefRes SND_fn_tdGetResForVoiceSample(SND_tdxHandle voice);
 
-CPA_EXPORT long SND_fn_lCreateNewBufferSample(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,long user_id);
-CPA_EXPORT void SND_fn_vSetParamBufferSample(long id_buffer,SampleParam *par);
-CPA_EXPORT void SND_fn_vDeleteBufferSample(long id_buffer);
-CPA_EXPORT void SND_fn_vPauseBufferSample(long id_buffer);
-CPA_EXPORT void SND_fn_vResumeBufferSample(long id_buffer);
-CPA_EXPORT void* SND_fn_pvGetPtrBufferSample(long id_buffer);
-CPA_EXPORT SndReal SND_fn_rGetPosBufferSample(long id_buffer);
-CPA_EXPORT long	SND_fn_lCreateNewBufferExSample(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,long user_id);
-CPA_EXPORT long	SND_fn_lGetPosBufferExSample(long id_buffer);
-CPA_EXPORT long	SND_fn_lPushBufferExSample(long id_buffer,SND_tdstStackBuffer* pStack);
+CPA_EXPORT SND_tdxHandle SND_fn_lCreateNewBufferSample(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id);
+CPA_EXPORT void SND_fn_vSetParamBufferSample(SND_tdxHandle id_buffer,SampleParam *par);
+CPA_EXPORT void SND_fn_vDeleteBufferSample(SND_tdxHandle id_buffer);
+CPA_EXPORT void SND_fn_vPauseBufferSample(SND_tdxHandle id_buffer);
+CPA_EXPORT void SND_fn_vResumeBufferSample(SND_tdxHandle id_buffer);
+CPA_EXPORT void* SND_fn_pvGetPtrBufferSample(SND_tdxHandle id_buffer);
+CPA_EXPORT SndReal SND_fn_rGetPosBufferSample(SND_tdxHandle id_buffer);
+CPA_EXPORT SND_tdxHandle	SND_fn_lCreateNewBufferExSample(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,SND_tdxHandle user_id);
+CPA_EXPORT long	SND_fn_lGetPosBufferExSample(SND_tdxHandle id_buffer);
+CPA_EXPORT long	SND_fn_lPushBufferExSample(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack);
 
 CPA_EXPORT void SND_fn_vConvertResDiskToMemSample(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,void* ptrBegin);
 CPA_EXPORT SndBool SND_fn_bLoadResScriptSample(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem);
@@ -54,14 +54,14 @@ CPA_EXPORT SndBool SND_fn_bLoadResBinarySample(tdstBlockResourceDisk *disk,tdstB
 CPA_EXPORT void SND_fn_vUnLoadResSample(tdstBlockResourceMem* mem);
 CPA_EXPORT SndBool SND_fn_bIsResLoadedSample(tdstBlockResourceMem *mem);
 
-CPA_EXPORT long SND_fn_lPlayTransitionSample(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SampleParam* par);
-CPA_EXPORT SndBool SND_fn_bSetParamTransitionSample(long voice,SampleParam* par);
-CPA_EXPORT SndBool SND_fn_bSetNextTransitionSample(long voice,tduRefRes new_res);
-CPA_EXPORT SndBool SND_fn_bDoTransitionWithFadeSample(long voice,tduRefRes new_res);
-CPA_EXPORT SndBool SND_fn_bDoTransitionWithFadeSample2( long voice, tduRefRes new_res, SndReal rDuration );
-CPA_EXPORT void SND_fn_vStopTransitionSample(long voice);
-CPA_EXPORT void SND_fn_vPauseTransitionSample(long voice);
-CPA_EXPORT void SND_fn_vResumeTransitionSample(long voice);
+CPA_EXPORT SND_tdxHandle SND_fn_lPlayTransitionSample(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SampleParam* par);
+CPA_EXPORT SndBool SND_fn_bSetParamTransitionSample(SND_tdxHandle voice,SampleParam* par);
+CPA_EXPORT SndBool SND_fn_bSetNextTransitionSample(SND_tdxHandle voice,tduRefRes new_res);
+CPA_EXPORT SndBool SND_fn_bDoTransitionWithFadeSample(SND_tdxHandle voice,tduRefRes new_res);
+CPA_EXPORT SndBool SND_fn_bDoTransitionWithFadeSample2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration );
+CPA_EXPORT void SND_fn_vStopTransitionSample(SND_tdxHandle voice);
+CPA_EXPORT void SND_fn_vPauseTransitionSample(SND_tdxHandle voice);
+CPA_EXPORT void SND_fn_vResumeTransitionSample(SND_tdxHandle voice);
 
 CPA_EXPORT void SND_fn_vReleaseDriverSample(void);
 CPA_EXPORT void SND_fn_vRestoreDriverSample(void);
@@ -102,7 +102,7 @@ typedef struct _SND_pc_tdstSampleVoice {
 	long					l3C;
 	SndBool					bAudible;
 	long					lSpace;
-	long					par_callback;
+	SND_tdxHandle					par_callback;
 	long					prio;
 	long					lNbIncSteps;
 	long					lIncRampLength;

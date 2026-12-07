@@ -14,7 +14,7 @@
 
 /* 0x00411CC0 */
 void *__cdecl fn_p_stGetFirstEngineObjectInMicroList(void);
-void *__cdecl fn_hReturnHandleMicroFromIndex(long lIndex);
+void *__cdecl fn_hReturnHandleMicroFromIndex(SND_tdxHandle lIndex);
 
 #include "GAM/Micros.h"
 
@@ -30,7 +30,7 @@ extern unsigned char __cdecl fn_ucSetFieldDefaultFunction();
 #define GAM_pfn_RetObjetSonoreREVERB        ((void *)&fn_ucSetFieldDefaultFunction)
 #define GAM_pfn_RetObjetSonoreExtraCoefAnim ((void *)&RetObjetSonoreExtraCoefAnim)
 /* 0x0040A180 */
-long __cdecl RetObjetSonoreSwitchAnim(long indice, long toto);
+long __cdecl RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto);
 #define GAM_pfn_RetObjetSonoreSwitchAnim    ((void *)&RetObjetSonoreSwitchAnim)
 
 #define GAM_g_hMainCharacterSO_ML   GAM_PC_g_hMainCharacterSO
@@ -53,37 +53,37 @@ extern int __stdcall SND_fn_bCanSetOptions(void);
 
 #define GAM_C_NB_RET_OBJECT_SOUND_SLOTS 13
 
-long RetObjetSonoreXMusic(long indice)
+long RetObjetSonoreXMusic(SND_tdxHandle indice)
 {
 	return 0;
 }
 
-long RetObjetSonoreYMusic(long indice)
+long RetObjetSonoreYMusic(SND_tdxHandle indice)
 {
 	return 0;
 }
 
-long RetObjetSonoreZMusic(long indice)
+long RetObjetSonoreZMusic(SND_tdxHandle indice)
 {
 	return 0;
 }
 
-long RetObjetSonoreVXMusic(long indice)
+long RetObjetSonoreVXMusic(SND_tdxHandle indice)
 {
 	return 0;
 }
 
-long RetObjetSonoreVYMusic(long indice)
+long RetObjetSonoreVYMusic(SND_tdxHandle indice)
 {
 	return 0;
 }
 
-long RetObjetSonoreVZMusic(long indice)
+long RetObjetSonoreVZMusic(SND_tdxHandle indice)
 {
 	return 0;
 }
 
-long RetObjetSonoreSwitchMusic(long indice,long toto)
+long RetObjetSonoreSwitchMusic(SND_tdxHandle indice,long toto)
 {
 	return 0;
 }
@@ -164,7 +164,7 @@ long __cdecl RetObjetSonoreVZAnim(void *indice)
 	return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xZ));
 }
 /* 0x0040A0A0 */
-void __cdecl RetObjetSonoreExtraCoefAnim(long indice, SND_tduRefEvt evt, long *pitch, long *pan, long *vol)
+void __cdecl RetObjetSonoreExtraCoefAnim(SND_tdxHandle indice, SND_tduRefEvt evt, long *pitch, long *pan, long *vol)
 {
     DNM_tdstDynamics *p_stDynamics;
     MTH3D_tdstVector stVertex;
@@ -226,7 +226,7 @@ void __cdecl RetObjetSonoreExtraCoefAnim(long indice, SND_tduRefEvt evt, long *p
 }
 
 /* 0x0040A180 */
-long __cdecl RetObjetSonoreSwitchAnim(long indice, long toto)
+long __cdecl RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto)
 {
     long eTypeId = toto;
     HIE_tdstSuperObject *hCharacter;
@@ -299,7 +299,7 @@ long __cdecl RetObjetSonoreSwitchAnim(long indice, long toto)
     }
 }
 /* 0x0040A1F0 */
-long __cdecl RetObjetSonoreLinkAnim(long objet, long micro)
+long __cdecl RetObjetSonoreLinkAnim(SND_tdxHandle objet, SND_tdxHandle micro)
 {
     HIE_tdstSuperObject *hObjectSector;
     HIE_tdstSuperObject *hSuperObj;
@@ -354,7 +354,7 @@ void __cdecl GAM_PC_RetObjetInfoAnim(HIE_tdstSuperObject *hObj, char *pszBuffer,
     }
 }
 /* 0x0040A350 */
-void __cdecl RetObjetSonoreExtraCoefMusic(long indice, SND_tduRefEvt evt,
+void __cdecl RetObjetSonoreExtraCoefMusic(SND_tdxHandle indice, SND_tduRefEvt evt,
                                           long *pitch, long *pan, long *vol)
 {
     struct tdstEngineObject_ *p_stEngineMicro;

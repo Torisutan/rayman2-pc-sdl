@@ -36,7 +36,7 @@ typedef struct _SND_pc_tdstVirtualVoice {
 	long							lPrio;
 	long							lSeq;
 	SND_td_pfn_vSoundCallback		fn_callback;
-	long							par_callback;
+	SND_tdxHandle							par_callback;
 	tduRefRes						res;
 	long							lParSize;
 	SoundParam						*pPar;
@@ -142,7 +142,7 @@ SND_pc_tdstVirtualReal *FUN_10007320(SND_tdhVirtualModule hModule,SND_pc_tdstVir
 {
 	SND_pc_tdstVirtualReal *pReal;
 	SND_td_pfn_vSoundCallback fn_callback;
-	long par_callback;
+	SND_tdxHandle par_callback;
 
 	pReal = (SND_pc_tdstVirtualReal *)SND_fn_pvMallocSndEx(0,sizeof(SND_pc_tdstVirtualReal));
 	SNDLST2_M_DynamicInitElement(pReal);
@@ -303,7 +303,7 @@ SND_pc_tdstVirtualVoice *FUN_10007870(SND_tdhVirtualModule hModule,SND_pc_tdstVi
 	return pOther;
 }
 
-long FUN_10007930(SND_tdhVirtualModule hModule,tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle FUN_10007930(SND_tdhVirtualModule hModule,tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	long bFound = 0;
 	long bLinked = 1;
@@ -364,7 +364,7 @@ long FUN_10007930(SND_tdhVirtualModule hModule,tduRefRes res,SoundParam *par,lon
 #ifdef SUPERVISATER
 	dbgSND_fn_vRajListesSxdVirtual2((long)hModule);
 #endif
-	return (long)pVoice;
+	return (SND_tdxHandle)pVoice;
 }
 
 void FUN_10007ac0(SND_tdhVirtualModule hModule,SND_pc_tdstVirtualVoice *pVoice)

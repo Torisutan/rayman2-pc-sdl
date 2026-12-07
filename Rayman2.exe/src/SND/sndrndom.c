@@ -107,7 +107,7 @@ tduRefRes SND_fn_tdGetResourceChoosenRandom(tduRefRes res_random)
 
 typedef struct random_voice_ random_voice;
 struct random_voice_{
-	long	lLowVoice;
+	SND_tdxHandle	lLowVoice;
 	SndBool	bValid;
 	tduRefRes	res;
 };
@@ -115,7 +115,7 @@ struct random_voice_{
 #include "SND/sndmem.h"
 #include "SND/sndplay.h"
 
-long SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long prio,void *fn_callback,long par_callback)
+SND_tdxHandle SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long prio,void *fn_callback,SND_tdxHandle par_callback)
 {
 	tduRefRes	low_res;
 	random_voice *pstRandomVoice;
@@ -137,7 +137,7 @@ long SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long prio,void
 		pstRandomVoice->lLowVoice=SND_fn_lPlaySnd(low_res,&stSoundParam,prio,fn_callback,par_callback,&pstRandomVoice->bValid);
 
 		if (pstRandomVoice->lLowVoice!=C_PLAY_FAILED)
-			return (long)pstRandomVoice;
+			return (SND_tdxHandle)pstRandomVoice;
 	}
 
 	SND_fn_vFreeSndEx(E_ucSndBlockMain,pstRandomVoice);
@@ -145,7 +145,7 @@ long SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long prio,void
 	return C_PLAY_FAILED;
 }
 
-SndBool SND_CALL SND_fn_bSetParamRandom(long voice,struct SoundParam_ *par)
+SndBool SND_CALL SND_fn_bSetParamRandom(SND_tdxHandle voice,struct SoundParam_ *par)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
 	SoundParam	stSoundParam;
@@ -169,7 +169,7 @@ SndBool SND_CALL SND_fn_bSetParamRandom(long voice,struct SoundParam_ *par)
 #include "SND/sound3D.h"
 
 /* 0x0045A330 */
-SndBool SND_CALL SND_fn_bTestIsPlayingRandom(long voice)
+SndBool SND_CALL SND_fn_bTestIsPlayingRandom(SND_tdxHandle voice)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
 
@@ -184,7 +184,7 @@ SndBool SND_CALL SND_fn_bTestIsPlayingRandom(long voice)
 }
 
 /* 0x0045A370 */
-void SND_CALL SND_fn_vStopRandom(long voice)
+void SND_CALL SND_fn_vStopRandom(SND_tdxHandle voice)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
 
@@ -195,7 +195,7 @@ void SND_CALL SND_fn_vStopRandom(long voice)
 }
 
 /* 0x0045A390 */
-void SND_CALL SND_fn_vPauseRandom(long voice)
+void SND_CALL SND_fn_vPauseRandom(SND_tdxHandle voice)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
 
@@ -204,7 +204,7 @@ void SND_CALL SND_fn_vPauseRandom(long voice)
 }
 
 /* 0x0045A3B0 */
-void SND_CALL SND_fn_vResumeRandom(long voice)
+void SND_CALL SND_fn_vResumeRandom(SND_tdxHandle voice)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
 
@@ -213,7 +213,7 @@ void SND_CALL SND_fn_vResumeRandom(long voice)
 }
 
 /* 0x0045A3D0 */
-SndReal SND_CALL SND_fn_rGetPosRandom(long voice)
+SndReal SND_CALL SND_fn_rGetPosRandom(SND_tdxHandle voice)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
 

@@ -187,7 +187,7 @@ int __cdecl SND_pc_fn_bLoadBankBnmFile(SND_pc_tdstBankDescElt *pElt)
     ulSzMpeg = stHead.ulOffsetMidi - stHead.ulOffsetMPEG;
     ulSzMidi = stHead.ulOffsetSample - stHead.ulOffsetMidi;
     ulSzSample = stHead.ulOffsetADPCM - stHead.ulOffsetSample;
-    if ((long)stHead.stEventList.hFirstElementOpt == 0x24)
+    if ((SND_tdxHandle)stHead.stEventList.hFirstElementOpt == 0x24)
     {
         ulSzAdpcm = 0;
     }

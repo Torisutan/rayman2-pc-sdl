@@ -32,28 +32,28 @@ extern char SND_gszMidiMDXFakePartName[13];
 DLL_IMPEXP SndBool  SND_CALL SND_fn_bLoadResScriptMidi(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem);
 DLL_IMPEXP SndBool  SND_CALL SND_fn_bLoadResBinaryMidi(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
 DLL_IMPEXP SndBool  SND_CALL SND_fn_bIsResLoadedMidi(tdstBlockResourceMem* _pBRMem);
-DLL_IMPEXP SndBool  SND_CALL SND_fn_bSetParamMidi(long voice,SoundParam *par);
+DLL_IMPEXP SndBool  SND_CALL SND_fn_bSetParamMidi(SND_tdxHandle voice,SoundParam *par);
 DLL_IMPEXP SndBool  SND_CALL SND_fn_bTestInitMidi(void);
-DLL_IMPEXP SndBool  SND_CALL SND_fn_bTestIsPlayingMidi(long voice);
+DLL_IMPEXP SndBool  SND_CALL SND_fn_bTestIsPlayingMidi(SND_tdxHandle voice);
 
 DLL_IMPEXP int      SND_CALL SND_fn_iInitMidi(SND_tdstInitStruct *pInitStruct);
-DLL_IMPEXP long	    SND_CALL SND_fn_lPlayMidi(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback);
-DLL_IMPEXP long     SND_CALL SND_fn_lPlayMidiWithFade(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback,unsigned long ulFadeIn,unsigned long ulFadeOut);
-DLL_IMPEXP long     SND_CALL SND_fn_lPlayMidiWithFadeIn(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback,unsigned long ulFadeIn);
+DLL_IMPEXP SND_tdxHandle	    SND_CALL SND_fn_lPlayMidi(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+DLL_IMPEXP SND_tdxHandle     SND_CALL SND_fn_lPlayMidiWithFade(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,unsigned long ulFadeIn,unsigned long ulFadeOut);
+DLL_IMPEXP SND_tdxHandle     SND_CALL SND_fn_lPlayMidiWithFadeIn(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,unsigned long ulFadeIn);
 
 DLL_IMPEXP void     SND_CALL SND_fn_vDesInitMidi(void);
 
-DLL_IMPEXP void		SND_CALL SND_fn_vPauseMidi(long voice);
-DLL_IMPEXP void     SND_CALL SND_fn_vResumeMidi(long voice);
-DLL_IMPEXP void     SND_CALL SND_fn_vRemoveCallbackMidi(long voice);
+DLL_IMPEXP void		SND_CALL SND_fn_vPauseMidi(SND_tdxHandle voice);
+DLL_IMPEXP void     SND_CALL SND_fn_vResumeMidi(SND_tdxHandle voice);
+DLL_IMPEXP void     SND_CALL SND_fn_vRemoveCallbackMidi(SND_tdxHandle voice);
 
-DLL_IMPEXP void     SND_CALL SND_fn_vStopMidi(long voice);
-DLL_IMPEXP void     SND_CALL SND_fn_vStopMidiWithFadeOut(long voice,unsigned long ulFadeOut);
-void SND_fn_vDoFadeMidi(long voice,SndReal rDuration );
+DLL_IMPEXP void     SND_CALL SND_fn_vStopMidi(SND_tdxHandle voice);
+DLL_IMPEXP void     SND_CALL SND_fn_vStopMidiWithFadeOut(SND_tdxHandle voice,unsigned long ulFadeOut);
+void SND_fn_vDoFadeMidi(SND_tdxHandle voice,SndReal rDuration );
 
 DLL_IMPEXP void	    SND_CALL SND_fn_vUnLoadResMidi(tdstBlockResourceMem* mem);
-DLL_IMPEXP SndReal	SND_CALL SND_fn_rGetPosMidi(long voice);
-DLL_IMPEXP SndReal	SND_CALL SND_fn_rGetLengthMidi(long voice);
+DLL_IMPEXP SndReal	SND_CALL SND_fn_rGetPosMidi(SND_tdxHandle voice);
+DLL_IMPEXP SndReal	SND_CALL SND_fn_rGetLengthMidi(SND_tdxHandle voice);
 
 #ifndef NO_ACP_LDBIN
 DLL_IMPEXP SndBool  SND_CALL SND_fn_bCanFreeDataMidi(void);
@@ -63,14 +63,14 @@ DLL_IMPEXP void		SND_CALL SND_fn_vRestoreDriverMidi(void);
 
 DLL_IMPEXP void			SND_CALL SND_fn_vSynchroMidi();
 
-DLL_IMPEXP long		SND_CALL 	SND_fn_lPlayTransitionMidi(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SoundParam* par);
-DLL_IMPEXP SndBool	SND_CALL SND_fn_bSetParamTransitionMidi(long voice,SoundParam* par);
-DLL_IMPEXP SndBool	SND_CALL SND_fn_bSetNextTransitionMidi(long voice,tduRefRes new_res);
-DLL_IMPEXP void			SND_CALL SND_fn_vStopTransitionMidi(long voice);
-DLL_IMPEXP void			SND_CALL SND_fn_vResumeTransitionMidi(long voice);
-DLL_IMPEXP void			SND_CALL SND_fn_vPauseTransitionMidi(long voice);
-DLL_IMPEXP SndBool	SND_CALL  SND_fn_bDoTransitionWithFadeMidi(long voice,tduRefRes new_res);
-DLL_IMPEXP SndBool	SND_CALL  SND_fn_bDoTransitionWithFadeMidi2( long voice, tduRefRes new_res, SndReal rDuration );
+DLL_IMPEXP SND_tdxHandle		SND_CALL 	SND_fn_lPlayTransitionMidi(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par);
+DLL_IMPEXP SndBool	SND_CALL SND_fn_bSetParamTransitionMidi(SND_tdxHandle voice,SoundParam* par);
+DLL_IMPEXP SndBool	SND_CALL SND_fn_bSetNextTransitionMidi(SND_tdxHandle voice,tduRefRes new_res);
+DLL_IMPEXP void			SND_CALL SND_fn_vStopTransitionMidi(SND_tdxHandle voice);
+DLL_IMPEXP void			SND_CALL SND_fn_vResumeTransitionMidi(SND_tdxHandle voice);
+DLL_IMPEXP void			SND_CALL SND_fn_vPauseTransitionMidi(SND_tdxHandle voice);
+DLL_IMPEXP SndBool	SND_CALL  SND_fn_bDoTransitionWithFadeMidi(SND_tdxHandle voice,tduRefRes new_res);
+DLL_IMPEXP SndBool	SND_CALL  SND_fn_bDoTransitionWithFadeMidi2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration );
 
 DLL_IMPEXP SndBool SND_CALL  SND_fn_bCheckVersionResourceMidi(tdstBlockResourceDisk* disk);
 #endif

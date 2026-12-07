@@ -140,7 +140,7 @@ extern SampleParam C_SAMPLEPARAM_MUET;
 extern SampleParam C_SAMPLEPARAM_NEUTRE;
 
 struct _MicroLink{
-    long    lId;
+    SND_tdxHandle    lId;
     SndBool bLinked;
 };
 
@@ -164,7 +164,7 @@ struct _RollOffParam {
 
 struct _SwitchParam {
 	long	lObjectType;
-	long	lObjectId;
+	SND_tdxHandle	lObjectId;
 };
 
 struct _ExtraSoundParam {
@@ -201,14 +201,14 @@ struct _MicroParam{
 	SndVector	dirtan;
 } ;
 
-typedef SndReal (*td_pfn_rRetSoundCoord)(long obj);
-typedef unsigned char (*td_pfn_ucRetSoundMidi)(long obj);
-typedef void (*td_pfn_vRetSoundExtraCoef)(long obj,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol);
-typedef long (*td_pfn_lRetSoundLong)(long obj);
-typedef SND_tdxHandleToSoundInfo (*td_pfn_lRetSoundSwitch)(long obj,long type_switch);
-typedef SndBool (*td_pfn_bRetSoundLink)(long obj,long micro);
-typedef void (*td_pfn_vCopyString)(long obj,char* str,long size_str);
-typedef SndBool (*td_pfn_bRetRollOffFactor)(long obj,RollOffParam* rolloff);
+typedef SndReal (*td_pfn_rRetSoundCoord)(SND_tdxHandle obj);
+typedef unsigned char (*td_pfn_ucRetSoundMidi)(SND_tdxHandle obj);
+typedef void (*td_pfn_vRetSoundExtraCoef)(SND_tdxHandle obj,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol);
+typedef long (*td_pfn_lRetSoundLong)(SND_tdxHandle obj);
+typedef SND_tdxHandleToSoundInfo (*td_pfn_lRetSoundSwitch)(SND_tdxHandle obj,long type_switch);
+typedef SndBool (*td_pfn_bRetSoundLink)(SND_tdxHandle obj,SND_tdxHandle micro);
+typedef void (*td_pfn_vCopyString)(SND_tdxHandle obj,char* str,long size_str);
+typedef SndBool (*td_pfn_bRetRollOffFactor)(SND_tdxHandle obj,RollOffParam* rolloff);
 
 struct _tdstAllRetObjectSound{
 	td_pfn_rRetSoundCoord		X,Y,Z,VX,VY,VZ;
@@ -289,8 +289,8 @@ typedef struct _SND_tdstStackBuffer {
 	void			*ptrData;
 } SND_tdstStackBuffer;
 
-typedef void (SND_CALL *td_pfn_vBufferClientPoped)(long user_id,long poped_id);
-typedef void (SND_CALL *td_pfn_vRefreshBufferClient)(long user_id,unsigned long first,unsigned long nb,void* ptr_first_sample);
+typedef void (SND_CALL *td_pfn_vBufferClientPoped)(SND_tdxHandle user_id,SND_tdxHandle poped_id);
+typedef void (SND_CALL *td_pfn_vRefreshBufferClient)(SND_tdxHandle user_id,unsigned long first,unsigned long nb,void* ptr_first_sample);
 
 typedef enum _SND_tdstTypeCallback {
 		BUFFER_ASYNCHRONE,

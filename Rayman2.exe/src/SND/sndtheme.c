@@ -20,7 +20,7 @@ struct active_theme_{
 	long		pc_lNbThemeLoops;
 	hThemePart	hCurrentPart;
 	long		lCurrentPartIndice;
-	long		lVoice;
+	SND_tdxHandle		lVoice;
 	hThemePart	hNextPart;
 	long		lNextPartIndice;
 	tduRefRes	uNextRes;
@@ -28,7 +28,7 @@ struct active_theme_{
 	tduRefRes	uGoingToThemeRes;
 	tdstThemePart	*pTransitingPart;
 	void		*pfnFctCallback;
-	long		lParCallback;
+	SND_tdxHandle		lParCallback;
 	SndBool		*pbValid;
 
 	struct SoundParam_	*pstParam;
@@ -261,7 +261,7 @@ void start_new_theme(active_theme *theme,tduRefRes theme_res)
     raj_next_part(theme);
 }
 
-static void SND_CALL fn_Transition(long par)
+static void SND_CALL fn_Transition(SND_tdxHandle par)
 {
 	active_theme *theme=(active_theme*)par;
 	tduRefRes	NextRes;
@@ -400,7 +400,7 @@ void raj_soundparam_theme(active_theme* theme,struct SoundParam_* par)
 }
 
 /* 0x00459950 */
-long SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct SoundParam_* par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback,SndBool* valid)
+SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct SoundParam_* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
 {
 	struct SoundParam_	*pstSoundPar;
 	active_theme		*theme=&g_stTheme;
@@ -454,7 +454,7 @@ long SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct SoundParam_* par,lo
 		FirstRes=SND_fn_tduGetLowestResourceSnd(theme->hCurrentPart->uRes,pstSoundPar,TRUE);
 		NextRes=SND_fn_tduGetLowestResourceSnd(theme->uNextRes,pstSoundPar,TRUE);
 
-		theme->lVoice=SND_fn_lPlayTransitionSnd(FirstRes,NextRes,fn_Transition,(long)theme,pstSoundPar);
+		theme->lVoice=SND_fn_lPlayTransitionSnd(FirstRes,NextRes,fn_Transition,(SND_tdxHandle)theme,pstSoundPar);
 	}
 
 	if (!theme->bActive)
@@ -473,7 +473,7 @@ long SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct SoundParam_* par,lo
 	if (theme->bActive)
 	{
 L_return_theme:
-		return (long)theme;
+		return (SND_tdxHandle)theme;
 	}
 	return C_PLAY_FAILED;
 }
@@ -558,7 +558,7 @@ void SND_CALL SND_fn_vResumeTheme(long canal)
 #include "SND/sound3D.h"
 
 /* 0x00459C80 */
-SndReal SND_CALL SND_fn_rGetPosTheme(long voie)
+SndReal SND_CALL SND_fn_rGetPosTheme(SND_tdxHandle voie)
 {
         return SND_C_POS_UNKNOWN;
 }

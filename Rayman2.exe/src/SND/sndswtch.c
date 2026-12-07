@@ -3,7 +3,7 @@
 #include "SND/sndres.h"
 #include "SND/sndparam_pc.h"
 
-long __cdecl SND_fn_lGetSwitchIndice(long objecttype, long objectid, tduRefRes uRes);
+long __cdecl SND_fn_lGetSwitchIndice(long objecttype, SND_tdxHandle objectid, tduRefRes uRes);
 
 SndBool SND_fn_bIsResourceSwitch(tduRefRes res);
 
@@ -12,7 +12,7 @@ tduRefRes SND_fn_tdGetEffectiveResourceSwitch(tduRefRes res_switch,struct SoundP
 	tdstSwitchElement*	pSwitchElement;
 	tdstTypeSwitchMem*	pSwitchList;
 	tduRefRes		uRes;
-	long			indice;
+	SND_tdxHandle			indice;
 	int			i;
 	SndBool			bFound;
 	unsigned int		uScale;
@@ -88,12 +88,12 @@ tduRefRes SND_fn_tdGetEffectiveResourceSwitch(tduRefRes res_switch,struct SoundP
 
 typedef struct switch_voice_ switch_voice;
 struct switch_voice_{
-	long		lLowVoice;
+	SND_tdxHandle		lLowVoice;
 	tduRefRes	res_low;
 	tduRefRes	res_hi;
 	long		prio;
 	SND_td_pfn_vSoundCallback fn_callback;
-	long		par_callback;
+	SND_tdxHandle		par_callback;
 	SndBool		bValid;
 	unsigned char	ucCachedScale;
 };
@@ -101,7 +101,7 @@ struct switch_voice_{
 #include "SND/sndmem.h"
 #include "SND/sndplay.h"
 
-long SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	tduRefRes	low_res;
 	switch_voice *pstSwitchVoice;
@@ -130,7 +130,7 @@ long SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_v
 		pstSwitchVoice->lLowVoice=SND_fn_lPlaySnd(low_res,&stSoundParam,prio,NULL,0,&pstSwitchVoice->bValid);
 
 		if (pstSwitchVoice->lLowVoice!=C_PLAY_FAILED)
-			return (long)pstSwitchVoice;
+			return (SND_tdxHandle)pstSwitchVoice;
 	}
 
 	SND_fn_vFreeSndEx(E_ucSndBlockMain,pstSwitchVoice);
@@ -140,7 +140,7 @@ long SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_v
 
 /* 0x0045A6F0 */
 typedef int sndswtch_SND_fn_bSetParamSwitch_knob0;
-SndBool SND_CALL SND_fn_bSetParamSwitch(long voice,SoundParam* par)
+SndBool SND_CALL SND_fn_bSetParamSwitch(SND_tdxHandle voice,SoundParam* par)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;
 	tduRefRes	new_res;
@@ -187,7 +187,7 @@ SndBool SND_CALL SND_fn_bSetParamSwitch(long voice,SoundParam* par)
 }
 
 /* 0x0045A830 */
-SndBool SND_CALL SND_fn_bTestIsPlayingSwitch(long voice)
+SndBool SND_CALL SND_fn_bTestIsPlayingSwitch(SND_tdxHandle voice)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;
 
@@ -205,7 +205,7 @@ SndBool SND_CALL SND_fn_bTestIsPlayingSwitch(long voice)
 }
 
 /* 0x0045A870 */
-void SND_CALL SND_fn_vStopSwitch(long voice)
+void SND_CALL SND_fn_vStopSwitch(SND_tdxHandle voice)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;
 
@@ -219,7 +219,7 @@ void SND_CALL SND_fn_vStopSwitch(long voice)
 }
 
 /* 0x0045A8A0 */
-void SND_CALL SND_fn_vPauseSwitch(long voice)
+void SND_CALL SND_fn_vPauseSwitch(SND_tdxHandle voice)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;
 
@@ -228,7 +228,7 @@ void SND_CALL SND_fn_vPauseSwitch(long voice)
 }
 
 /* 0x0045A8C0 */
-void SND_CALL SND_fn_vResumeSwitch(long voice)
+void SND_CALL SND_fn_vResumeSwitch(SND_tdxHandle voice)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;
 
@@ -237,7 +237,7 @@ void SND_CALL SND_fn_vResumeSwitch(long voice)
 }
 
 #include "SND/sound3D.h"
-SndReal SND_CALL SND_fn_rGetPosSwitch(long voice)
+SndReal SND_CALL SND_fn_rGetPosSwitch(SND_tdxHandle voice)
 {
 	switch_voice *pstSwitchVoice=(switch_voice*)voice;
 

@@ -83,7 +83,7 @@ typedef SndBool   (__stdcall *t_SND_LongLongRealBoolFn)(long, long, SndReal);
 typedef long      (__stdcall *t_SND_PlayTransitionFn)(tduRefRes, tduRefRes, SND_td_pfn_vSoundCallback, long, struct SoundParam_ *);
 typedef void      (__stdcall *t_SND_RollOffFn)(RollOffParam *);
 
-void __stdcall SND_fn_vKillMicro(long indice);
+void __stdcall SND_fn_vKillMicro(SND_tdxHandle indice);
 
 #include "SND/snddbg.h"
 
@@ -98,7 +98,7 @@ typedef void (__stdcall *t_SND_fn_vFreeSndEx)(unsigned char, void *);
 #include "SND/sndmem.h"
 
 /* 0x004B749C */
-typedef SndReal (*td_pc_pfn_rRetSoundCoordKey)(long key,long obj);
+typedef SndReal (*td_pc_pfn_rRetSoundCoordKey)(long key,SND_tdxHandle obj);
 typedef struct SND_pc_tdstAllRetObjectSoundKey_ SND_pc_tdstAllRetObjectSoundKey;
 struct SND_pc_tdstAllRetObjectSoundKey_ {
 	td_pc_pfn_rRetSoundCoordKey	X,Y,Z,VX,VY,VZ;
@@ -127,7 +127,7 @@ SNDLST2_M_DynamicUseListOf(ptdstVolumeChanged);
 
 typedef struct tdstVolumeChanged_{
         long lVolume;
-		long lIndice;
+		SND_tdxHandle lIndice;
         SNDLST2_M_DynamicElementDeclaration(ptdstVolumeChanged)
 }tdstVolumeChanged;
 
@@ -149,11 +149,11 @@ SNDLST2_M_DynamicUseListOf(pASSOCIATION_DESCRIPTION);
 typedef struct ASSOCIATION_DESCRIPTION_{
                 long                    pc_lKeyActive;
                 long                    pc_lKey;
-                long                    indice;
+                SND_tdxHandle                    indice;
                 long                    type;
                 SND_tduRefEvt			evt;
                 long                    prio;
-                long                    voice;
+                SND_tdxHandle                    voice;
                 tduRefRes               res_hi;
 				SndBool                 bValid;
                 SndReal                 rDeTune;
@@ -168,12 +168,12 @@ typedef struct LISTE_ASSOCIATION_{
 
 #define NB_ASSOCIATION_MAX 65
 
-pASSOCIATION_DESCRIPTION __cdecl get_association(long indice,long type,void* evt);
+pASSOCIATION_DESCRIPTION __cdecl get_association(SND_tdxHandle indice,long type,void* evt);
 void __cdecl erase_association(pASSOCIATION_DESCRIPTION asso);
 ASSOCIATION_DESCRIPTION* __cdecl pre_associe_sound(void);
 
 void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
-                           long indice, long type, long prio, long voice,
+                           SND_tdxHandle indice, long type, long prio, SND_tdxHandle voice,
                            SND_tduRefEvt evt, tduRefRes res_hi, SndReal rDeTune, long lHandle);
 
 typedef void *(__stdcall *t_SND_fn_pvMallocSndEx)(unsigned char, long);
@@ -192,12 +192,12 @@ typedef void (__cdecl *t_SND_fn_vSetDopplerFactorSnd)(long);
 #define SND_RT_fn_vSetDopplerFactorSnd SND_fn_vSetDopplerFactorSnd
 
 /* 0x00455B50 */
-typedef void (__stdcall *t_SND_fn_vKillEventToObject)(long indice, void *asso);
+typedef void (__stdcall *t_SND_fn_vKillEventToObject)(SND_tdxHandle indice, void *asso);
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnKillEventToObject  (g_pfn_SND_KillEventToObject)
 
-void __stdcall SND_fn_vKillEventToObject(long indice, void *asso);
+void __stdcall SND_fn_vKillEventToObject(SND_tdxHandle indice, void *asso);
 #endif
 
 void __cdecl stop_son_all(void);
@@ -206,17 +206,17 @@ void __cdecl stop_son_type_all(long type);
 
 /* 0x00452780 */
 typedef void (__cdecl *t_SND_fn_get_param_objet)(
-    long lPcExtra, long indice, long type, void *evt,
+    long lPcExtra, SND_tdxHandle indice, long type, void *evt,
     void *pstSoundParam, long rDeTune);
 
 /* 0x00455C20 */
 typedef void (__stdcall *t_SND_fn_vAddHistoric)(
-    SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
+    SND_tduRefEvt evt, SND_tdxHandle indice, long type, void *asso, tdstBlockResourceMem *res);
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddHistoric   (g_pfn_SND_AddHistoric)
 
-void __stdcall SND_fn_vAddHistoric(SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
+void __stdcall SND_fn_vAddHistoric(SND_tduRefEvt evt, SND_tdxHandle indice, long type, void *asso, tdstBlockResourceMem *res);
 #endif
 
 #define EVT_FANTOME_PTR NULL
@@ -232,11 +232,11 @@ typedef void (__stdcall *t_SND_fn_vAddEventToObject)(long, long, void *, SND_tdu
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddEventToObject  (g_pfn_SND_AddEventToObject)
 
-void __stdcall SND_fn_vAddEventToObject(long indice, long type, void *asso, SND_tduRefEvt evt);
+void __stdcall SND_fn_vAddEventToObject(SND_tdxHandle indice, long type, void *asso, SND_tduRefEvt evt);
 #endif
 
 /* 0x00455150 */
-typedef void (__stdcall *t_SND_fn_vSetMicroParamSxd)(long sndId, MicroParam *par);
+typedef void (__stdcall *t_SND_fn_vSetMicroParamSxd)(SND_tdxHandle sndId, MicroParam *par);
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnSetMicroParamSxd  (g_pfn_SND_SetMicroParamSxd)
 #endif
@@ -249,7 +249,7 @@ typedef void (__stdcall *t_SND_fn_vSetPosMicro)(void *pMicro, MicroParam *par);
 void __stdcall SND_fn_vSetPosMicro(void *pMicro, MicroParam *par);
 #endif
 /* 0x00452510 */
-typedef void (__cdecl   *t_SND_fn_get_param_objet2)(long indice, long type,
+typedef void (__cdecl   *t_SND_fn_get_param_objet2)(SND_tdxHandle indice, long type,
                                                     void *evt, void *par,
                                                     long rDeTune, void *prefill);
 #define SND_RT_fn_get_param_objet2 get_param_objet2
@@ -263,14 +263,14 @@ typedef void (__stdcall *t_SND_SynchroFn)(void);
 
 #define SND_RT_fn_vSynchroSnd SND_fn_vSynchroSnd
 
-typedef void (__stdcall *t_SND_cbMicroPost)(long indice, void *param);  /* 0x455B80 */
+typedef void (__stdcall *t_SND_cbMicroPost)(SND_tdxHandle indice, void *param);  /* 0x455B80 */
 
 typedef struct MICRO_DESCRIPTION_ *pMICRO_DESCRIPTION;
 
 SNDLST2_M_DynamicUseListOf(pMICRO_DESCRIPTION);
 
 typedef struct MICRO_DESCRIPTION_{
-        long    sndId;
+        SND_tdxHandle    sndId;
         SNDLST2_M_DynamicElementDeclaration(pMICRO_DESCRIPTION)
 }MICRO_DESCRIPTION;
 
@@ -281,7 +281,7 @@ typedef struct LISTE_MICRO_{
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnSetPosObject  (g_pfn_SND_SetPosObject)
 
-void __stdcall SND_fn_vSetPosObject(long indice, void *param);
+void __stdcall SND_fn_vSetPosObject(SND_tdxHandle indice, void *param);
 #endif
 
 /* 0x00455CB0 */
@@ -571,7 +571,7 @@ void init_association(void);
 
 #if defined(_DLL_COMPILATION_MODE)
 
-void __stdcall SND_fn_vKillVolumeLine(long indice);
+void __stdcall SND_fn_vKillVolumeLine(SND_tdxHandle indice);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
@@ -579,5 +579,5 @@ void __stdcall SND_fn_vKillVolumeLine(long indice);
 
 #if defined(_DLL_COMPILATION_MODE)
 
-void __stdcall SND_fn_vAddMicro(long indice);
+void __stdcall SND_fn_vAddMicro(SND_tdxHandle indice);
 #endif

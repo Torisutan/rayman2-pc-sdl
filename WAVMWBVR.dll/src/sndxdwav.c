@@ -25,7 +25,7 @@
 #include "snd_pc.h"
 
 
-long SND_CALL SND_fn_lPlaySxdWave(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle SND_CALL SND_fn_lPlaySxdWave(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	SampleParam	par2D;
 
@@ -34,11 +34,11 @@ long SND_CALL SND_fn_lPlaySxdWave(tduRefRes res,SoundParam *par,long prio,SND_td
 	return SND_fn_lPlaySample(res,&par2D,prio,fn_callback,par_callback);
 }
 
-void SND_CALL SND_fn_vRemoveCallbackSxdWave(long voice)
+void SND_CALL SND_fn_vRemoveCallbackSxdWave(SND_tdxHandle voice)
 {
 }
 
-SndBool SND_CALL SND_fn_bSetParamSxdWave(long voice,SoundParam *par)
+SndBool SND_CALL SND_fn_bSetParamSxdWave(SND_tdxHandle voice,SoundParam *par)
 {
 	SampleParam par2D;
 
@@ -47,22 +47,22 @@ SndBool SND_CALL SND_fn_bSetParamSxdWave(long voice,SoundParam *par)
 	return SND_fn_bSetParamSample(voice,&par2D);
 }
 
-SndBool SND_CALL SND_fn_bTestIsPlayingSxdWave(long voice)
+SndBool SND_CALL SND_fn_bTestIsPlayingSxdWave(SND_tdxHandle voice)
 {
 	return SND_fn_bTestIsPlayingSample(voice);
 }
 
-void SND_CALL SND_fn_vStopSxdWave(long voice)
+void SND_CALL SND_fn_vStopSxdWave(SND_tdxHandle voice)
 {
 	SND_fn_vStopSample(voice);
 }
 
-void SND_CALL SND_fn_vPauseSxdWave(long voice)
+void SND_CALL SND_fn_vPauseSxdWave(SND_tdxHandle voice)
 {
 	SND_fn_vPauseSample(voice);
 }
 
-void SND_CALL SND_fn_vResumeSxdWave(long voice)
+void SND_CALL SND_fn_vResumeSxdWave(SND_tdxHandle voice)
 {
 	SND_fn_vResumeSample(voice);
 }
@@ -97,17 +97,17 @@ void SND_fn_vSetDopplerFactorSxdWave(SndReal factor)
 }
 
 
-void SND_fn_vCreateMicroSxdWave(MicroParam* par,long idMicro)
+void SND_fn_vCreateMicroSxdWave(MicroParam* par,SND_tdxHandle idMicro)
 {
 
 }
 
-void SND_fn_vSetMicroParamSxdWave(long sxdId,MicroParam* par)
+void SND_fn_vSetMicroParamSxdWave(SND_tdxHandle sxdId,MicroParam* par)
 {
 
 }
 
-void SND_fn_vDestroyMicroSxdWave(long sxdId)
+void SND_fn_vDestroyMicroSxdWave(SND_tdxHandle sxdId)
 {
 
 }
@@ -146,7 +146,7 @@ SndBool SND_fn_bIsResLoadedSxdWave(tdstBlockResourceMem *mem)
 }
 
 /* 0x1000D080 */
-long SND_fn_lCreateNewBufferSxdWave(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SoundParam* par,td_pfn_vRefreshBufferClient callback,long user_id)
+SND_tdxHandle SND_fn_lCreateNewBufferSxdWave(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SoundParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id)
 {
 	SampleParam	par2D;
 	SampleParam	*pPar2D;
@@ -162,7 +162,7 @@ long SND_fn_lCreateNewBufferSxdWave(unsigned long nb_samples,unsigned short uwRe
 	return SND_fn_lCreateNewBufferSample(nb_samples,uwResolution,uwNbChannels,ulFreq,pPar2D,callback,user_id);
 }
 
-void SND_fn_vSetParamBufferSxdWave(long id_buffer,SoundParam *par)
+void SND_fn_vSetParamBufferSxdWave(SND_tdxHandle id_buffer,SoundParam *par)
 {
 	SampleParam	par2D;
 	SampleParam	*pPar2D;
@@ -178,7 +178,7 @@ void SND_fn_vSetParamBufferSxdWave(long id_buffer,SoundParam *par)
 	SND_fn_vSetParamBufferSample(id_buffer,pPar2D);
 }
 
-void SND_fn_vDeleteBufferSxdWave(long id_buffer)
+void SND_fn_vDeleteBufferSxdWave(SND_tdxHandle id_buffer)
 {
 
 	SND_fn_vEnterCriticalSectionThreadSnd_();
@@ -188,27 +188,27 @@ void SND_fn_vDeleteBufferSxdWave(long id_buffer)
 	SND_fn_vQuitCriticalSectionThreadSnd();
 }
 
-void SND_fn_vPauseBufferSxdWave(long id_buffer)
+void SND_fn_vPauseBufferSxdWave(SND_tdxHandle id_buffer)
 {
 	SND_fn_vPauseBufferSample(id_buffer);
 }
 
-void SND_fn_vResumeBufferSxdWave(long id_buffer)
+void SND_fn_vResumeBufferSxdWave(SND_tdxHandle id_buffer)
 {
 	SND_fn_vResumeBufferSample(id_buffer);
 }
 
-void* SND_fn_pvGetPtrBufferSxdWave(long id_buffer)
+void* SND_fn_pvGetPtrBufferSxdWave(SND_tdxHandle id_buffer)
 {
 	return SND_fn_pvGetPtrBufferSample(id_buffer);
 }
 
-SndReal SND_fn_rGetPosBufferSxdWave(long id_buffer)
+SndReal SND_fn_rGetPosBufferSxdWave(SND_tdxHandle id_buffer)
 {
 	return SND_fn_rGetPosBufferSample(id_buffer);
 }
 
-long SND_fn_lCreateNewBufferExSxdWave(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,long user_id)
+SND_tdxHandle SND_fn_lCreateNewBufferExSxdWave(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,SND_tdxHandle user_id)
 {
 	SampleParam	par2D;
 	SampleParam	*pPar2D;
@@ -224,12 +224,12 @@ long SND_fn_lCreateNewBufferExSxdWave(SND_tdstFormat* pformat,SND_tdstCallback* 
 	return SND_fn_lCreateNewBufferExSample(pformat,pCallback,pPar2D,user_id);
 }
 
-long SND_fn_lGetPosBufferExSxdWave(long id_buffer)
+long SND_fn_lGetPosBufferExSxdWave(SND_tdxHandle id_buffer)
 {
 	return SND_fn_lGetPosBufferExSample(id_buffer);
 }
 
-long SND_fn_lPushBufferExSxdWave(long id_buffer,SND_tdstStackBuffer* pStack)
+long SND_fn_lPushBufferExSxdWave(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack)
 {
 	return SND_fn_lPushBufferExSample(id_buffer,pStack);
 }
@@ -262,7 +262,7 @@ void SND_fn_vForceRestoreDriverSxdWave(void)
 
 
 
-SndReal SND_CALL SND_fn_rGetPosSxdWave(long voie)
+SndReal SND_CALL SND_fn_rGetPosSxdWave(SND_tdxHandle voie)
 {
 	return SND_fn_rGetPosSample(voie);
 }
@@ -273,7 +273,7 @@ SndReal SND_CALL SND_fn_rGetPosSxdWave(long voie)
 
 
 
-SndReal SND_CALL SND_fn_rGetLengthSxdWave(long voie)
+SndReal SND_CALL SND_fn_rGetLengthSxdWave(SND_tdxHandle voie)
 {
 	return SND_fn_rGetLengthSample(voie);
 }

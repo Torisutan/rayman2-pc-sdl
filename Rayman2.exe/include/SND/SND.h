@@ -35,96 +35,96 @@ void __stdcall SND_fn_vRestoreDriverCD(void);
 void SND_CALL SND_fn_vRestoreDriverMidi(void);
 void SND_CALL SND_fn_vRestoreDriverSxd(void);
 
-void SND_CALL SND_fn_vPauseSnd(long voie);
-void SND_CALL SND_fn_vResumeSnd(long voie);
-void __cdecl   SND_fn_vPauseTransitionSnd(long voice);
-void __cdecl   SND_fn_vResumeTransitionSnd(long voice);
+void SND_CALL SND_fn_vPauseSnd(SND_tdxHandle voie);
+void SND_CALL SND_fn_vResumeSnd(SND_tdxHandle voie);
+void __cdecl   SND_fn_vPauseTransitionSnd(SND_tdxHandle voice);
+void __cdecl   SND_fn_vResumeTransitionSnd(SND_tdxHandle voice);
 
-void SND_CALL SND_fn_vPauseTransitionSxd(long voice);
-void SND_CALL SND_fn_vResumeTransitionSxd(long voice);
-void SND_CALL SND_fn_vPauseTransitionMidi(long voice);
-void SND_CALL SND_fn_vResumeTransitionMidi(long voice);
+void SND_CALL SND_fn_vPauseTransitionSxd(SND_tdxHandle voice);
+void SND_CALL SND_fn_vResumeTransitionSxd(SND_tdxHandle voice);
+void SND_CALL SND_fn_vPauseTransitionMidi(SND_tdxHandle voice);
+void SND_CALL SND_fn_vResumeTransitionMidi(SND_tdxHandle voice);
 
-void SND_CALL SND_fn_vPauseSxd(long voice_sxd);
-void SND_CALL SND_fn_vResumeSxd(long voice_sxd);
-void SND_CALL SND_fn_vPauseMidi(long voice_sxd);
-void SND_CALL SND_fn_vResumeMidi(long voice_sxd);
-void __stdcall SND_fn_vPauseCD(long voice_sxd);
-void __stdcall SND_fn_vResumeCD(long voice_sxd);
+void SND_CALL SND_fn_vPauseSxd(SND_tdxHandle voice_sxd);
+void SND_CALL SND_fn_vResumeSxd(SND_tdxHandle voice_sxd);
+void SND_CALL SND_fn_vPauseMidi(SND_tdxHandle voice_sxd);
+void SND_CALL SND_fn_vResumeMidi(SND_tdxHandle voice_sxd);
+void __stdcall SND_fn_vPauseCD(SND_tdxHandle voice_sxd);
+void __stdcall SND_fn_vResumeCD(SND_tdxHandle voice_sxd);
 
-void SND_CALL SND_fn_vStopSxd(long voice_sxd);
-void SND_CALL SND_fn_vStopMidi(long voice_sxd);
-void __stdcall SND_fn_vStopCD(long voice_sxd);
-int  SND_CALL SND_fn_bTestIsPlayingSxd(long voice_sxd);
-int  SND_CALL SND_fn_bTestIsPlayingMidi(long voice_sxd);
-int  __stdcall SND_fn_bTestIsPlayingCD(long voice_sxd);
+void SND_CALL SND_fn_vStopSxd(SND_tdxHandle voice_sxd);
+void SND_CALL SND_fn_vStopMidi(SND_tdxHandle voice_sxd);
+void __stdcall SND_fn_vStopCD(SND_tdxHandle voice_sxd);
+int  SND_CALL SND_fn_bTestIsPlayingSxd(SND_tdxHandle voice_sxd);
+int  SND_CALL SND_fn_bTestIsPlayingMidi(SND_tdxHandle voice_sxd);
+int  __stdcall SND_fn_bTestIsPlayingCD(SND_tdxHandle voice_sxd);
 
 struct SoundParam_;
-int  SND_CALL SND_fn_bSetParamSxd (long voice_sxd, struct SoundParam_ *par);
-int  SND_CALL SND_fn_bSetParamMidi(long voice_sxd, struct SoundParam_ *par);
-int  __stdcall SND_fn_bSetParamCD  (long voice_sxd, struct SoundParam_ *par);
-long SND_CALL SND_fn_rGetPosSxd   (long voice_sxd);
-long SND_CALL SND_fn_rGetPosMidi  (long voice_sxd);
-long __stdcall SND_fn_rGetPosCD    (long voice_sxd);
+int  SND_CALL SND_fn_bSetParamSxd (SND_tdxHandle voice_sxd, struct SoundParam_ *par);
+int  SND_CALL SND_fn_bSetParamMidi(SND_tdxHandle voice_sxd, struct SoundParam_ *par);
+int  __stdcall SND_fn_bSetParamCD  (SND_tdxHandle voice_sxd, struct SoundParam_ *par);
+long SND_CALL SND_fn_rGetPosSxd   (SND_tdxHandle voice_sxd);
+long SND_CALL SND_fn_rGetPosMidi  (SND_tdxHandle voice_sxd);
+long __stdcall SND_fn_rGetPosCD    (SND_tdxHandle voice_sxd);
 
-void SND_CALL SND_fn_vPauseSwitch(long voice);
-void SND_CALL SND_fn_vResumeSwitch(long voice);
-void SND_CALL SND_fn_vPauseRandom(long voice);
-void SND_CALL SND_fn_vResumeRandom(long voice);
+void SND_CALL SND_fn_vPauseSwitch(SND_tdxHandle voice);
+void SND_CALL SND_fn_vResumeSwitch(SND_tdxHandle voice);
+void SND_CALL SND_fn_vPauseRandom(SND_tdxHandle voice);
+void SND_CALL SND_fn_vResumeRandom(SND_tdxHandle voice);
 void SND_CALL SND_fn_vPauseTheme(long canal);
 void SND_CALL SND_fn_vResumeTheme(long canal);
 
-void SND_CALL SND_fn_vPauseSeq(long voice);
-void SND_CALL SND_fn_vResumeSeq(long voice);
+void SND_CALL SND_fn_vPauseSeq(SND_tdxHandle voice);
+void SND_CALL SND_fn_vResumeSeq(SND_tdxHandle voice);
 
 struct SoundParam_;
-int  SND_CALL SND_fn_bSetParamSnd(long voie, struct SoundParam_ *par);
-int  __cdecl   SND_fn_bTestIsPlayingSnd(long voie);
-void SND_CALL SND_fn_vStopSnd(long voie);
-long SND_CALL SND_fn_rGetPosSnd(long voie);
-void __cdecl   desassocie_snd(long voice);
-void __cdecl   invalidate_ptrvalid_snd(long voice);
+int  SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie, struct SoundParam_ *par);
+int  __cdecl   SND_fn_bTestIsPlayingSnd(SND_tdxHandle voie);
+void SND_CALL SND_fn_vStopSnd(SND_tdxHandle voie);
+long SND_CALL SND_fn_rGetPosSnd(SND_tdxHandle voie);
+void __cdecl   desassocie_snd(SND_tdxHandle voice);
+void __cdecl   invalidate_ptrvalid_snd(SND_tdxHandle voice);
 
-void SND_CALL SND_fn_vStopSwitch(long voice);
-int  SND_CALL SND_fn_bTestIsPlayingSwitch(long voice);
-long SND_CALL SND_fn_rGetPosSwitch(long voice);
-void SND_CALL SND_fn_vStopRandom(long voice);
-int  SND_CALL SND_fn_bTestIsPlayingRandom(long voice);
-long SND_CALL SND_fn_rGetPosRandom(long voice);
+void SND_CALL SND_fn_vStopSwitch(SND_tdxHandle voice);
+int  SND_CALL SND_fn_bTestIsPlayingSwitch(SND_tdxHandle voice);
+long SND_CALL SND_fn_rGetPosSwitch(SND_tdxHandle voice);
+void SND_CALL SND_fn_vStopRandom(SND_tdxHandle voice);
+int  SND_CALL SND_fn_bTestIsPlayingRandom(SND_tdxHandle voice);
+long SND_CALL SND_fn_rGetPosRandom(SND_tdxHandle voice);
 
 int  SND_CALL SND_fn_bTestIsPlayingTheme(long canal);
 
 struct SoundParam_;
-int  SND_CALL SND_fn_bSetParamSwitch(long voice, struct SoundParam_ *par);
+int  SND_CALL SND_fn_bSetParamSwitch(SND_tdxHandle voice, struct SoundParam_ *par);
 
 void __cdecl SND_fn_vCopySoundParam(struct SoundParam_ *pDest,
                                     struct SoundParam_ *pSrc);
 
 long __cdecl fn_lGetVolumeForType(long type);
-long __cdecl fn_lGetVolumeForObject(long indice, long type);
-void __cdecl set_SwitchParam(long indice, long type,
+long __cdecl fn_lGetVolumeForObject(SND_tdxHandle indice, long type);
+void __cdecl set_SwitchParam(SND_tdxHandle indice, long type,
                              struct SoundParam_ *pstSoundParam);
 
 /* 0x00451FB0 */
 long __cdecl SND_pc_fn_lCallTypeSubTableSlot6(long objectid, long lTypeSwitch, long objecttype);
 
 /* 0x00458210 */
-void __cdecl SND_fn_vSetMicroParamSnd(long sndId, MicroParam *par);
+void __cdecl SND_fn_vSetMicroParamSnd(SND_tdxHandle sndId, MicroParam *par);
 
 /* 0x00452510 */
-void __cdecl get_param_objet2(long indice,long type,SND_tduRefEvt evt,struct SoundParam_* param,SndReal deTune,struct SoundParam_* pstPreFilledParam);
+void __cdecl get_param_objet2(SND_tdxHandle indice,long type,SND_tduRefEvt evt,struct SoundParam_* param,SndReal deTune,struct SoundParam_* pstPreFilledParam);
 
 /* 0x004520A0 */
-void __cdecl fill_pre_filled_param(long key,long indice,long type,struct SoundParam_* pstPreFilledParam);
+void __cdecl fill_pre_filled_param(long key,SND_tdxHandle indice,long type,struct SoundParam_* pstPreFilledParam);
 
 /* 0x00452780 */
-void __cdecl get_param_objet(long key,long indice,long type,SND_tduRefEvt evt,struct SoundParam_* param,SndReal deTune);
+void __cdecl get_param_objet(long key,SND_tdxHandle indice,long type,SND_tduRefEvt evt,struct SoundParam_* param,SndReal deTune);
 
 SndVector __cdecl SND_pc_fn_stAddAxisCombinationToBase(SndVector stBase, SndVector stCoef,
     SndVector stAxisX, SndVector stAxisY, SndVector stAxisZ);
-void __cdecl get_RollOff(long indice, long type,
+void __cdecl get_RollOff(SND_tdxHandle indice, long type,
                          struct SoundParam_ *pstSoundParam);
-void __cdecl GetMicroParam(long id,MicroParam *par);
+void __cdecl GetMicroParam(SND_tdxHandle id,MicroParam *par);
 
 #include "SND/sndreal.h"
 unsigned char SND_CALL SND_fn_ucDistanceToVolume(SndReal dist);
@@ -142,11 +142,11 @@ unsigned char SND_CALL SND_fn_ucPositionToDolby(SndVector *src, SndVector *mic,
                                                  SndVector *mic_nor);
 
 /* 0x00452D50 */
-long __cdecl SND_fn_lSendRequestSoundIndexed(long lPcExtra,long indice,long type,SND_tduRefEvt evt,long prio,void *proc);
+long __cdecl SND_fn_lSendRequestSoundIndexed(long lPcExtra,SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,void *proc);
 
 /* 0x00451E20 */
-void __cdecl stop_un_son_objet(long indice,long type,SND_tduRefEvt evt);
-void __cdecl stop_all_son_objet(long indice, long type);
+void __cdecl stop_un_son_objet(SND_tdxHandle indice,long type,SND_tduRefEvt evt);
+void __cdecl stop_all_son_objet(SND_tdxHandle indice, long type);
 
 /* 0x004527D0 */
 SndReal __cdecl fn_rGetDeTune(SND_tduRefEvt evt);
@@ -157,19 +157,19 @@ void __cdecl fn_vChangeVolumeForType(long type, long lNewVolume);
 int  SND_CALL SND_fn_iGetNumberOfBanks(void);
 
 /* 0x00453370 */
-void __cdecl fn_vResetVolumeForObject(long indice, long type);
-void __cdecl fn_vChangeVolumeForObject(long indice, long type, long lNewVolume);
+void __cdecl fn_vResetVolumeForObject(SND_tdxHandle indice, long type);
+void __cdecl fn_vChangeVolumeForObject(SND_tdxHandle indice, long type, long lNewVolume);
 
-typedef SndReal (*td_pfn_rRetSoundCoord)(long obj);
-typedef unsigned char (*td_pfn_ucRetSoundMidi)(long obj);
-typedef void (*td_pfn_vRetSoundExtraCoef)(long obj,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol);
-typedef long (*td_pfn_lRetSoundLong)(long obj);
-typedef long   (*td_pfn_lRetSoundSwitch)(long obj,long type_switch);
-typedef SndBool (*td_pfn_bRetSoundLink)(long obj,long micro);
-typedef void (*td_pfn_vCopyString)(long obj,char* str,long size_str);
-typedef SndBool (*td_pfn_bRetRollOffFactor)(long obj,RollOffParam* rolloff);
+typedef SndReal (*td_pfn_rRetSoundCoord)(SND_tdxHandle obj);
+typedef unsigned char (*td_pfn_ucRetSoundMidi)(SND_tdxHandle obj);
+typedef void (*td_pfn_vRetSoundExtraCoef)(SND_tdxHandle obj,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol);
+typedef long (*td_pfn_lRetSoundLong)(SND_tdxHandle obj);
+typedef long   (*td_pfn_lRetSoundSwitch)(SND_tdxHandle obj,long type_switch);
+typedef SndBool (*td_pfn_bRetSoundLink)(SND_tdxHandle obj,SND_tdxHandle micro);
+typedef void (*td_pfn_vCopyString)(SND_tdxHandle obj,char* str,long size_str);
+typedef SndBool (*td_pfn_bRetRollOffFactor)(SND_tdxHandle obj,RollOffParam* rolloff);
 
-typedef void (*td_pc_pfn_vRetSoundAxis)(long obj,SndVector* axis);
+typedef void (*td_pc_pfn_vRetSoundAxis)(SND_tdxHandle obj,SndVector* axis);
 
 struct _tdstAllRetObjectSound{
 	td_pfn_rRetSoundCoord		X,Y,Z,VX,VY,VZ;

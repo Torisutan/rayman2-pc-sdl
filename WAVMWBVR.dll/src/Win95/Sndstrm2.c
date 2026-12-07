@@ -40,7 +40,7 @@ typedef struct _SND_pc_tdstStream *SND_pc_p_tdstStream;
 SNDLST2_M_DynamicUseListOf(SND_pc_p_tdstStream);
 
 typedef struct _SND_pc_tdstStream {
-	long			id_buffer;
+	SND_tdxHandle			id_buffer;
 	long			lShift;
 	tdhSndFile		hFile;
 	long			lLastPushedId;
@@ -51,7 +51,7 @@ typedef struct _SND_pc_tdstStream {
 	unsigned long	ulOffsetLast;
 	unsigned long	ulOffsetCurrent;
 	SND_td_pfn_vSoundCallback fn_callback;
-	long			par_callback;
+	SND_tdxHandle			par_callback;
 	SndBool			bCallback;
 	SndBool			bStereo;
 	SNDLST2_M_DynamicAnchorDeclaration(SND_pc_p_tdstStreamBlock) stBlocks;
@@ -185,7 +185,7 @@ void FUN_10006250(SND_pc_tdstStream *pStream)
 	SND_fn_vFreeSndEx(0,pStream);
 }
 
-long FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+long FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	SND_pc_tdstStream *pStream;
 	SND_tdstFormat stFormat;
@@ -250,11 +250,11 @@ long FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallb
 	return C_PLAY_FAILED;
 }
 
-void FUN_10006500(long voice)
+void FUN_10006500(SND_tdxHandle voice)
 {
 }
 
-SndBool FUN_10006510(long voice,SoundParam *par)
+SndBool FUN_10006510(SND_tdxHandle voice,SoundParam *par)
 {
 	SoundParam *pPar;
 
@@ -277,7 +277,7 @@ SndBool FUN_10006510(long voice,SoundParam *par)
 	return TRUE;
 }
 
-SndBool FUN_100065b0(long voice)
+SndBool FUN_100065b0(SND_tdxHandle voice)
 {
 	if (voice == -1)
 		return FALSE;
@@ -289,7 +289,7 @@ SndBool FUN_100065b0(long voice)
 	return TRUE;
 }
 
-void FUN_100065e0(long voice)
+void FUN_100065e0(SND_tdxHandle voice)
 {
 	if (voice != -1)
 	{
@@ -303,11 +303,11 @@ void FUN_100065e0(long voice)
 	}
 }
 
-void FUN_10006620(long voice)
+void FUN_10006620(SND_tdxHandle voice)
 {
 }
 
-void FUN_10006630(long voice)
+void FUN_10006630(SND_tdxHandle voice)
 {
 }
 
@@ -335,7 +335,7 @@ void FUN_10006680(void)
 	}
 }
 
-SndReal FUN_100066c0(long voice)
+SndReal FUN_100066c0(SND_tdxHandle voice)
 {
 	if (voice != -1)
 	{
@@ -346,7 +346,7 @@ SndReal FUN_100066c0(long voice)
 	return -1;
 }
 
-SndReal FUN_100066f0(long voice)
+SndReal FUN_100066f0(SND_tdxHandle voice)
 {
 	return -1;
 }

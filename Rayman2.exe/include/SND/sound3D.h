@@ -6,12 +6,12 @@
 #include "SND/snddef.h"
 #include "SND/sndreal.h"
 
-extern CPA_EXPORT long SND_fn_lSendRequestSound(long indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc);
-extern CPA_EXPORT void SND_fn_vKillObjectSound(long indice);
-extern CPA_EXPORT void SND_fn_vKillObjectSound2(long indice,long type);
+extern CPA_EXPORT long SND_fn_lSendRequestSound(SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc);
+extern CPA_EXPORT void SND_fn_vKillObjectSound(SND_tdxHandle indice);
+extern CPA_EXPORT void SND_fn_vKillObjectSound2(SND_tdxHandle indice,long type);
 extern CPA_EXPORT void SND_fn_vKillAllObjectTypeSound(long type);
 extern CPA_EXPORT void SND_fn_vKillAllObjectSound(void);
-extern CPA_EXPORT void SND_fn_vKillAllObjectButTypeSound(long indice);
+extern CPA_EXPORT void SND_fn_vKillAllObjectButTypeSound(SND_tdxHandle indice);
 
 extern CPA_EXPORT SND_tdxHandle SND_fn_lAddVolumeLineSound(void);
 #define SND_fn_lAddObjectTypeSound(ptrfn) SND_fn_lAddObjectTypeSound2(ptrfn,SND_C_LINE_FANTOME)
@@ -19,7 +19,7 @@ extern CPA_EXPORT long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct
 extern CPA_EXPORT long SND_fn_lGetVolumeLineSound(SND_tdxHandle lLine);
 extern CPA_EXPORT void SND_fn_vSetVolumeLineSound(SND_tdxHandle lLine,long lNewVolume);
 
-extern CPA_EXPORT void SND_fn_vChangeVolumeSound(long indice,long type,long lNewVolume);
+extern CPA_EXPORT void SND_fn_vChangeVolumeSound(SND_tdxHandle indice,long type,long lNewVolume);
 
 extern CPA_EXPORT void SND_fn_vSynchroSound(void);
 extern CPA_EXPORT int SND_fn_iInitSound(SND_tdstInitStruct *pInitStruct);
@@ -33,8 +33,8 @@ void SND_pc_fn_vFreeObjectTypeTable(void);                       /* 0x00452950 *
 void SND_pc_fn_vFreeVolumeLines(void);                           /* 0x00452960 */
 void __cdecl SND_pc_fn_vCopyTypeSubTableDefault(long lTypeId);   /* 0x004534A0 */
 
-extern CPA_EXPORT long SND_fn_lCreateMicroSound(void);
-extern CPA_EXPORT void SND_fn_vDestroyMicroSound(long indice);
+extern CPA_EXPORT SND_tdxHandle SND_fn_lCreateMicroSound(void);
+extern CPA_EXPORT void SND_fn_vDestroyMicroSound(SND_tdxHandle indice);
 extern CPA_EXPORT void SND_fn_vDestroyAllMicroSound(void);
 
 extern CPA_EXPORT SndBool SND_fn_bReleaseDriverSound(void);

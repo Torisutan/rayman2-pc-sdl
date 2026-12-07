@@ -90,7 +90,7 @@ typedef SndBool   (__stdcall *t_SND_LongLongRealBoolFn)(long, long, SndReal);
 typedef long      (__stdcall *t_SND_PlayTransitionFn)(tduRefRes, tduRefRes, SND_td_pfn_vSoundCallback, long, struct SoundParam_ *);
 typedef void      (__stdcall *t_SND_RollOffFn)(RollOffParam *);
 
-void __stdcall SND_fn_vKillMicro(long indice);
+void __stdcall SND_fn_vKillMicro(SND_tdxHandle indice);
 
 #include "SND/snddbg.h"
 
@@ -105,7 +105,7 @@ typedef void (__stdcall *t_SND_fn_vFreeSndEx)(unsigned char, void *);
 #include "SND/sndmem.h"
 
 /* 0x004B749C */
-typedef SndReal (*td_pc_pfn_rRetSoundCoordKey)(long key,long obj);
+typedef SndReal (*td_pc_pfn_rRetSoundCoordKey)(long key,SND_tdxHandle obj);
 typedef struct SND_pc_tdstAllRetObjectSoundKey_ SND_pc_tdstAllRetObjectSoundKey;
 struct SND_pc_tdstAllRetObjectSoundKey_ {
 	td_pc_pfn_rRetSoundCoordKey	X,Y,Z,VX,VY,VZ;
@@ -137,7 +137,7 @@ SNDLST2_M_DynamicUseListOf(ptdstVolumeChanged);
 
 typedef struct tdstVolumeChanged_{
         long lVolume;
-		long lIndice;
+		SND_tdxHandle lIndice;
         SNDLST2_M_DynamicElementDeclaration(ptdstVolumeChanged)
 }tdstVolumeChanged;
 
@@ -169,11 +169,11 @@ SNDLST2_M_DynamicUseListOf(pASSOCIATION_DESCRIPTION);
 typedef struct ASSOCIATION_DESCRIPTION_{
                 long                    pc_lKeyActive;
                 long                    pc_lKey;
-                long                    indice;
+                SND_tdxHandle                    indice;
                 long                    type;
                 SND_tduRefEvt			evt;
                 long                    prio;
-                long                    voice;
+                SND_tdxHandle                    voice;
                 tduRefRes               res_hi;
 				SndBool                 bValid;
                 SndReal                 rDeTune;
@@ -190,12 +190,12 @@ typedef struct LISTE_ASSOCIATION_{
 
 static LISTE_ASSOCIATION association;   /* 0x004B7470 */
 
-pASSOCIATION_DESCRIPTION __cdecl get_association(long indice,long type,void* evt);
+pASSOCIATION_DESCRIPTION __cdecl get_association(SND_tdxHandle indice,long type,void* evt);
 void __cdecl erase_association(pASSOCIATION_DESCRIPTION asso);
 ASSOCIATION_DESCRIPTION* __cdecl pre_associe_sound(void);
 
 void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
-                           long indice, long type, long prio, long voice,
+                           SND_tdxHandle indice, long type, long prio, SND_tdxHandle voice,
                            SND_tduRefEvt evt, tduRefRes res_hi, SndReal rDeTune, long lHandle);
 
 typedef void *(__stdcall *t_SND_fn_pvMallocSndEx)(unsigned char, long);
@@ -206,7 +206,7 @@ typedef void (__stdcall *t_SND_fn_vSetDopplerFactorSxd)(long);
 typedef void (__cdecl *t_SND_fn_vSetDopplerFactorSnd)(long);
 
 /* 0x00455B50 */
-typedef void (__stdcall *t_SND_fn_vKillEventToObject)(long indice, void *asso);
+typedef void (__stdcall *t_SND_fn_vKillEventToObject)(SND_tdxHandle indice, void *asso);
 
 void __cdecl stop_son_all(void);
 
@@ -216,12 +216,12 @@ static int g_iNbActiveMicros;   /* 0x004B74A8 */
 
 /* 0x00452780 */
 typedef void (__cdecl *t_SND_fn_get_param_objet)(
-    long lPcExtra, long indice, long type, void *evt,
+    long lPcExtra, SND_tdxHandle indice, long type, void *evt,
     void *pstSoundParam, long rDeTune);
 
 /* 0x00455C20 */
 typedef void (__stdcall *t_SND_fn_vAddHistoric)(
-    SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
+    SND_tduRefEvt evt, SND_tdxHandle indice, long type, void *asso, tdstBlockResourceMem *res);
 
 #include "SND/sndrnd.h"
 
@@ -229,25 +229,25 @@ typedef void (__stdcall *t_SND_fn_vAddHistoric)(
 typedef void (__stdcall *t_SND_fn_vAddEventToObject)(long, long, void *, SND_tduRefEvt);
 
 /* 0x00455150 */
-typedef void (__stdcall *t_SND_fn_vSetMicroParamSxd)(long sndId, MicroParam *par);
+typedef void (__stdcall *t_SND_fn_vSetMicroParamSxd)(SND_tdxHandle sndId, MicroParam *par);
 
 /* 0x00455BF0 */
 typedef void (__stdcall *t_SND_fn_vSetPosMicro)(void *pMicro, MicroParam *par);
 /* 0x00452510 */
-typedef void (__cdecl   *t_SND_fn_get_param_objet2)(long indice, long type,
+typedef void (__cdecl   *t_SND_fn_get_param_objet2)(SND_tdxHandle indice, long type,
                                                     void *evt, void *par,
                                                     long rDeTune, void *prefill);
 
 typedef void (__stdcall *t_SND_SynchroFn)(void);
 
-typedef void (__stdcall *t_SND_cbMicroPost)(long indice, void *param);  /* 0x455B80 */
+typedef void (__stdcall *t_SND_cbMicroPost)(SND_tdxHandle indice, void *param);  /* 0x455B80 */
 
 typedef struct MICRO_DESCRIPTION_ *pMICRO_DESCRIPTION;
 
 SNDLST2_M_DynamicUseListOf(pMICRO_DESCRIPTION);
 
 typedef struct MICRO_DESCRIPTION_{
-        long    sndId;
+        SND_tdxHandle    sndId;
         SNDLST2_M_DynamicElementDeclaration(pMICRO_DESCRIPTION)
 }MICRO_DESCRIPTION;
 
@@ -273,7 +273,7 @@ SndBool __stdcall SND_fn_bTestSnd_Win32(void);
 #include "SND/sndtheme.h"
 
 /* 0x00457A10 */
-static long fn_rRetMicroSoundSndReal1Default(long indice);
+static long fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice);
 
 /* 0x00457DE0 */
 typedef struct SND_pc_tdstSndErrorOccurElement
@@ -464,7 +464,7 @@ SndBool SND_fn_bInitDataLoadSnd(const char *_szFileTitle)
 #define SND_RT_fn_pvMallocSndEx(id, sz) \
     SND_fn_pvMallocSndEx((id), (unsigned int)(sz))
 
-void fn_vResetVolumeForObject(long indice,long type)
+void fn_vResetVolumeForObject(SND_tdxHandle indice,long type)
 {
         ptdstVolumeChanged pVol;
         int i;
@@ -491,7 +491,7 @@ void __cdecl fn_vChangeVolumeForType(long type,long lNewVolume)
         g_d_pstTypeObjectSoundInfos[type].lVolume=lNewVolume;
 }
 
-void fn_vChangeVolumeForObject(long indice,long type,long lNewVolume)
+void fn_vChangeVolumeForObject(SND_tdxHandle indice,long type,long lNewVolume)
 {
         ptdstVolumeChanged pVol;
         int i;
@@ -530,7 +530,7 @@ long __cdecl fn_lGetVolumeForType(long type)
     return g_d_pstTypeObjectSoundInfos[type].lVolume;
 }
 
-long fn_lGetVolumeForObject(long indice,long type)
+long fn_lGetVolumeForObject(SND_tdxHandle indice,long type)
 {
     ptdstVolumeChanged pVol;
     int i;
@@ -551,7 +551,7 @@ long fn_lGetVolumeForObject(long indice,long type)
 }
 
 /* 0x004519D0 */
-void GetMicroParam(long id,MicroParam *par)
+void GetMicroParam(SND_tdxHandle id,MicroParam *par)
 {
                 par->pos.x=g_st_pfnRetMicroSound.X(id);
                 par->pos.y=g_st_pfnRetMicroSound.Y(id);
@@ -597,13 +597,13 @@ void __cdecl check_micro_fct(void)
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnKillEventToObject  (g_pfn_SND_KillEventToObject)
 
-void __stdcall SND_fn_vKillEventToObject(long indice, void *asso);
+void __stdcall SND_fn_vKillEventToObject(SND_tdxHandle indice, void *asso);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddHistoric   (g_pfn_SND_AddHistoric)
 
-void __stdcall SND_fn_vAddHistoric(SND_tduRefEvt evt, long indice, long type, void *asso, tdstBlockResourceMem *res);
+void __stdcall SND_fn_vAddHistoric(SND_tduRefEvt evt, SND_tdxHandle indice, long type, void *asso, tdstBlockResourceMem *res);
 #endif
 
 #define EVT_FANTOME_PTR NULL
@@ -642,11 +642,11 @@ void __cdecl erase_association(pASSOCIATION_DESCRIPTION asso)
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddEventToObject  (g_pfn_SND_AddEventToObject)
 
-void __stdcall SND_fn_vAddEventToObject(long indice, long type, void *asso, SND_tduRefEvt evt);
+void __stdcall SND_fn_vAddEventToObject(SND_tdxHandle indice, long type, void *asso, SND_tduRefEvt evt);
 #endif
 
 void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
-                           long indice, long type, long prio, long voice,
+                           SND_tdxHandle indice, long type, long prio, SND_tdxHandle voice,
                            SND_tduRefEvt evt, tduRefRes res_hi, SndReal rDeTune, long lHandle)
 {
         int i;
@@ -692,7 +692,7 @@ void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
 #endif
 }
 
-pASSOCIATION_DESCRIPTION __cdecl get_association(long indice,long type,void* evt)
+pASSOCIATION_DESCRIPTION __cdecl get_association(SND_tdxHandle indice,long type,void* evt)
 {
 	pASSOCIATION_DESCRIPTION pAsso;
 	int i=0;
@@ -722,7 +722,7 @@ pASSOCIATION_DESCRIPTION __cdecl get_association(long indice,long type,void* evt
     return pAsso;
 }
 
-void __cdecl stop_all_son_objet(long indice, long type)
+void __cdecl stop_all_son_objet(SND_tdxHandle indice, long type)
 {
     pASSOCIATION_DESCRIPTION pAsso;
 
@@ -736,7 +736,7 @@ void __cdecl stop_all_son_objet(long indice, long type)
     }
 }
 
-void __cdecl stop_un_son_objet(long indice,long type,SND_tduRefEvt evt)
+void __cdecl stop_un_son_objet(SND_tdxHandle indice,long type,SND_tduRefEvt evt)
 {
     pASSOCIATION_DESCRIPTION pAsso;
 
@@ -780,7 +780,7 @@ void __cdecl stop_son_all(void)
     }
 }
 
-void __cdecl get_RollOff(long indice,long type,SoundParam* pstSoundParam)
+void __cdecl get_RollOff(SND_tdxHandle indice,long type,SoundParam* pstSoundParam)
 {
     RollOffParam* pstRollOff;
 
@@ -796,7 +796,7 @@ void __cdecl get_RollOff(long indice,long type,SoundParam* pstSoundParam)
     }
 }
 
-void __cdecl set_SwitchParam(long indice,long type,SoundParam* pstSoundParam)
+void __cdecl set_SwitchParam(SND_tdxHandle indice,long type,SoundParam* pstSoundParam)
 {
         SwitchParam* pstSwitch;
 
@@ -854,10 +854,10 @@ void __stdcall SND_fn_vSetPosMicro(void *pMicro, MicroParam *par);
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnSetPosObject  (g_pfn_SND_SetPosObject)
 
-void __stdcall SND_fn_vSetPosObject(long indice, void *param);
+void __stdcall SND_fn_vSetPosObject(SND_tdxHandle indice, void *param);
 #endif
 
-void __cdecl fill_pre_filled_param(long key,long indice,long type,SoundParam* pstPreFilledParam)
+void __cdecl fill_pre_filled_param(long key,SND_tdxHandle indice,long type,SoundParam* pstPreFilledParam)
 {
         int                     i;
         pMICRO_DESCRIPTION      pMicro;
@@ -939,7 +939,7 @@ void __cdecl fill_pre_filled_param(long key,long indice,long type,SoundParam* ps
         SNDLST2_M_DynamicForEachElementOf(&micros_sound.pList,pMicro,i)
         {
                 if (indice!=SND_C_OBJET_FANTOME)
-                        pstPreFilledParam->astMicro[i].bLinked=(g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.MicroLink)(indice,(long)pMicro);
+                        pstPreFilledParam->astMicro[i].bLinked=(g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.MicroLink)(indice,(SND_tdxHandle)pMicro);
                 else
                         pstPreFilledParam->astMicro[i].bLinked=TRUE;
                 pstPreFilledParam->astMicro[i].lId=pMicro->sndId;
@@ -955,7 +955,7 @@ void __cdecl fill_pre_filled_param(long key,long indice,long type,SoundParam* ps
 }
 
 /* 0x4B74A8 */
-void get_param_objet2(long indice,long type,SND_tduRefEvt evt,SoundParam* param,SndReal deTune,SoundParam* pstPreFilledParam)
+void get_param_objet2(SND_tdxHandle indice,long type,SND_tduRefEvt evt,SoundParam* param,SndReal deTune,SoundParam* pstPreFilledParam)
 {
         SndReal                 extra_par;
         long                    extra_res;
@@ -1055,7 +1055,7 @@ void get_param_objet2(long indice,long type,SND_tduRefEvt evt,SoundParam* param,
         }
 }
 
-void __cdecl get_param_objet(long key,long indice,long type,SND_tduRefEvt evt,SoundParam* param,SndReal deTune)
+void __cdecl get_param_objet(long key,SND_tdxHandle indice,long type,SND_tduRefEvt evt,SoundParam* param,SndReal deTune)
 {
     SoundParam *pstPreFilledParam;
     SoundParam stSoundParam;
@@ -1142,14 +1142,14 @@ void __cdecl SND_pc_fn_vSetUnitVecZ(long lUnused, long *pVec)
     }
 }
 
-static long fn_rRetMicroSoundSndReal1Default(long indice)
+static long fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice)
 {
     (void)indice;
     return 0x10000;
 }
 
-SndReal fn_rRetMicroSoundSndReal0Default(long indice);
-long fn_lRetMicroSoundFILTREDefault(long indice);
+SndReal fn_rRetMicroSoundSndReal0Default(SND_tdxHandle indice);
+long fn_lRetMicroSoundFILTREDefault(SND_tdxHandle indice);
 
 void init_micro_fct(void)
 {
@@ -1262,7 +1262,7 @@ void __cdecl SND_fn_vSynchroSound(void)
         SoundParam *pstSoundParam,*pstPreFilledParam=NULL;
         pASSOCIATION_DESCRIPTION                pAsso,pAssoNext;
         pMICRO_DESCRIPTION               pMicro;
-		long	prev_key=-1,prev_indice=-1,prev_type=-1;
+		long	prev_key=-1;SND_tdxHandle prev_indice=-1;long prev_type=-1;
 		SoundParam stSoundParam,stPreFilledParam;
 
         SND_RT_fn_vEnterCriticalSectionThreadSnd();
@@ -1270,7 +1270,7 @@ void __cdecl SND_fn_vSynchroSound(void)
 
         SNDLST2_M_DynamicForEachElementOf(&micros_sound.pList,pMicro,i)
         {
-                GetMicroParam((long)pMicro,&micpar);
+                GetMicroParam((SND_tdxHandle)pMicro,&micpar);
 
                 SND_fn_vSetMicroParamSnd(pMicro->sndId,&micpar);
 
@@ -1330,20 +1330,20 @@ void __cdecl SND_fn_vSynchroSound(void)
 }
 
 /* 0x00452D20 */
-long SND_fn_lSendRequestSound(long indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc)
+long SND_fn_lSendRequestSound(SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc)
 {
     return SND_fn_lSendRequestSoundIndexed(-1, indice, type, evt, prio, proc);
 }
 
 /* 0x00452D50 */
 long __cdecl SND_fn_lSendRequestSoundIndexed(
-    long lPcExtra, long indice, long type, SND_tduRefEvt evt, long prio, void *proc)
+    long lPcExtra, SND_tdxHandle indice, long type, SND_tduRefEvt evt, long prio, void *proc)
 {
 	SoundParam		*pstSoundParam;
 	SoundParam		stSoundParam;
 	tduRefRes		res_hi;
 	tduRefRes		res_low;
-	long            voice;
+	SND_tdxHandle            voice;
 	SndBool         use_callback;
 	SndBool         evt_ok;
 	long            lHandle;
@@ -1467,7 +1467,7 @@ long __cdecl SND_fn_lSendRequestSoundIndexed(
 		return lHandle;
 }
 
-void __cdecl SND_fn_vKillObjectSound2(long indice, long type)
+void __cdecl SND_fn_vKillObjectSound2(SND_tdxHandle indice, long type)
 {
     SND_RT_fn_vEnterCriticalSectionThreadSnd();
     SND_RT_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0x8FE);
@@ -1499,7 +1499,7 @@ void __cdecl SND_fn_vKillAllObjectSound(void)
     SND_RT_fn_vQuitCriticalSectionThreadSnd();
 }
 
-void __cdecl SND_fn_vDestroyMicroSound(long Id)
+void __cdecl SND_fn_vDestroyMicroSound(SND_tdxHandle Id)
 {
         SND_RT_fn_vEnterCriticalSectionThreadSnd();
         SND_RT_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0x98d);
@@ -1796,12 +1796,12 @@ SndBool __cdecl SND_fn_bIsMusicPlayingSound(void)
 }
 
 /* 0x004537E0 */
-long __cdecl SND_fn_lGetSwitchIndice(long objecttype,long objectid,tduRefRes uRes)
+long __cdecl SND_fn_lGetSwitchIndice(long objecttype,SND_tdxHandle objectid,tduRefRes uRes)
 {
         return g_d_pstTypeObjectSoundInfos[objecttype].pfnRetObjectSound.Switch(objectid,uRes.pstPtr->uRes.stSwitch.lTypeSwitch);
 }
 
-void __cdecl SND_fn_vChangeVolumeSound(long indice, long type, long lNewVolume)
+void __cdecl SND_fn_vChangeVolumeSound(SND_tdxHandle indice, long type, long lNewVolume)
 {
     SND_RT_fn_vEnterCriticalSectionThreadSnd();
     SND_RT_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0xCE8);
@@ -1863,13 +1863,13 @@ typedef void *(__stdcall *t_SND_PtrPerTypeFn)(long);
 #if defined(_DLL_COMPILATION_MODE)
 #endif
 
-SndReal fn_rRetMicroSoundSndReal0Default(long indice)
+SndReal fn_rRetMicroSoundSndReal0Default(SND_tdxHandle indice)
 {
     (void)indice;
     return 0;
 }
 
-long fn_lRetMicroSoundFILTREDefault(long indice)
+long fn_lRetMicroSoundFILTREDefault(SND_tdxHandle indice)
 {
     (void)indice;
     return 0;
@@ -1881,7 +1881,7 @@ void SND_CALL SND_fn_vDesInitErrorSnd(void)
 
 #if defined(_DLL_COMPILATION_MODE)
 
-void __stdcall SND_fn_vKillVolumeLine(long indice);
+void __stdcall SND_fn_vKillVolumeLine(SND_tdxHandle indice);
 #endif
 
 void __cdecl SND_fn_vDesInitTheme(void)
@@ -1895,7 +1895,7 @@ void __cdecl SND_pc_fn_vFreeDriverDlls(void);
 
 #if defined(_DLL_COMPILATION_MODE)
 
-void __stdcall SND_fn_vAddMicro(long indice);
+void __stdcall SND_fn_vAddMicro(SND_tdxHandle indice);
 #endif
 
 int __cdecl SND_pc_fn_iSetSplitNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)
@@ -1956,9 +1956,9 @@ void __cdecl SND_fn_vDesInitSound(void)
     }
 }
 
-long __cdecl SND_fn_lCreateMicroSound(void)
+SND_tdxHandle __cdecl SND_fn_lCreateMicroSound(void)
 {
-        long lRet=C_CREATEMICRO_FAILED;
+        SND_tdxHandle lRet=C_CREATEMICRO_FAILED;
         pMICRO_DESCRIPTION pMicro;
 
         SND_RT_fn_vEnterCriticalSectionThreadSnd();
@@ -1978,7 +1978,7 @@ long __cdecl SND_fn_lCreateMicroSound(void)
         SNDLST2_M_DynamicAddTail(&micros_sound.pList,pMicro);
 
         pMicro->sndId=SND_fn_lCreateMicroSnd(NULL);
-        lRet=(long)pMicro;
+        lRet=(SND_tdxHandle)pMicro;
 
 #if defined(_DLL_COMPILATION_MODE) || defined(SUPERVISATER)
         SND_fn_vAddMicro(lRet);
@@ -1994,7 +1994,7 @@ int __cdecl SND_pc_fn_iSetSequenceNodeByte(tdstBlockResourceMem *pRes, unsigned 
 }
 
 /* 0x004A3BA8 */
-static unsigned char fn_ucRetObjectSoundREVERBDefault(long indice)
+static unsigned char fn_ucRetObjectSoundREVERBDefault(SND_tdxHandle indice)
 {
     (void)indice;
     return 0;

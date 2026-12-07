@@ -2,7 +2,7 @@
 #define SND_SNDPLAY_PC_H
 
 typedef struct {
-        long            voice_sxd;
+        SND_tdxHandle            voice_sxd;
         tduRefRes       res;
         SndBool_field_decl(bFree);
         SndBool_field_decl(bAssociation_running);

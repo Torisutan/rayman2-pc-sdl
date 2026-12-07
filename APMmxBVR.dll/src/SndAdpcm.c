@@ -210,7 +210,7 @@ long FUN_10001360(void)
 	return 0;
 }
 
-long FUN_100013a0(tdstBlockResourceMem *p_stRes,SampleParam *par,SND_td_pfn_vSoundCallback fn_callback,long par_callback,tdstBlockResourceMem *p_stNextRes,SND_pc_tdstVoiceADPCM ***ppp_stHandle,unsigned long ulTime)
+long FUN_100013a0(tdstBlockResourceMem *p_stRes,SampleParam *par,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,tdstBlockResourceMem *p_stNextRes,SND_pc_tdstVoiceADPCM ***ppp_stHandle,unsigned long ulTime)
 {
 	SND_pc_tdstVoiceADPCM	**pp_stHandle;
 	SND_pc_tdstVoiceADPCM	*p_stVoice;
@@ -746,7 +746,7 @@ long SND_pc_fn_lRemoveCallbackVoiceADPCM(SND_pc_tdstVoiceADPCM **pp_stHandle)
 	return 0xB;
 }
 
-long FUN_10001fc0(SND_pc_tdstVoiceADPCM *p_stVoice,SND_pc_tdstVoiceADPCM **pp_stHandle,tdstBlockResourceMem *p_stRes,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+long FUN_10001fc0(SND_pc_tdstVoiceADPCM *p_stVoice,SND_pc_tdstVoiceADPCM **pp_stHandle,tdstBlockResourceMem *p_stRes,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	p_stVoice->fn_callback = fn_callback;
 	p_stVoice->par_callback = par_callback;
@@ -1112,7 +1112,7 @@ static char SND_pc_s_szNoThemeADPCM[] = "None possibility to play theme.";	/* 0x
 static char SND_pc_s_szNotADPCMDataADPCM[] = "Is not ADPCM datas.";	/* 0x10011098 */
 static char SND_pc_s_szBadFormatADPCM[] = "Bad format.";				/* 0x100110B0 */
 
-long SND_pc_fn_lPlayADPCM(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle SND_pc_fn_lPlayADPCM(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
 	SND_pc_tdstVoiceADPCM	**pp_stHandle;
 	char					*szMessage;
@@ -1152,7 +1152,7 @@ long SND_pc_fn_lPlayADPCM(tduRefRes res,SampleParam *par,long prio,SND_td_pfn_vS
 	return (long)pp_stHandle;
 }
 
-void SND_pc_fn_vRemoveCallbackADPCM(long voice)
+void SND_pc_fn_vRemoveCallbackADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM)
 	{
@@ -1162,7 +1162,7 @@ void SND_pc_fn_vRemoveCallbackADPCM(long voice)
 	}
 }
 
-SndBool SND_pc_fn_bSetParamADPCM(long voice,SampleParam *par)
+SndBool SND_pc_fn_bSetParamADPCM(SND_tdxHandle voice,SampleParam *par)
 {
 	SndBool	bRet;
 
@@ -1177,14 +1177,14 @@ SndBool SND_pc_fn_bSetParamADPCM(long voice,SampleParam *par)
 	return bRet;
 }
 
-SndBool SND_pc_fn_bTestIsPlayingADPCM(long voice)
+SndBool SND_pc_fn_bTestIsPlayingADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM && SND_pc_fn_bIsVoicePlayingADPCM((SND_pc_tdstVoiceADPCM **)voice))
 		return TRUE;
 	return FALSE;
 }
 
-void SND_pc_fn_vStopADPCM(long voice)
+void SND_pc_fn_vStopADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM && voice)
 	{
@@ -1194,7 +1194,7 @@ void SND_pc_fn_vStopADPCM(long voice)
 	}
 }
 
-void SND_pc_fn_vPauseADPCM(long voice)
+void SND_pc_fn_vPauseADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM)
 	{
@@ -1204,7 +1204,7 @@ void SND_pc_fn_vPauseADPCM(long voice)
 	}
 }
 
-void SND_pc_fn_vResumeADPCM(long voice)
+void SND_pc_fn_vResumeADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM)
 	{
@@ -1219,7 +1219,7 @@ SndBool SND_pc_fn_bIsResourceLoopingADPCM(tduRefRes res)
 	return res.pstPtr->uRes.stSample.bLoop;
 }
 
-SndReal SND_pc_fn_rGetPosADPCM(long voice)
+SndReal SND_pc_fn_rGetPosADPCM(SND_tdxHandle voice)
 {
 	double	dPos;
 	long	lErr;
@@ -1240,7 +1240,7 @@ SndReal SND_pc_fn_rGetPosADPCM(long voice)
 	return rPos;
 }
 
-SndReal SND_pc_fn_rGetLengthADPCM(long voice)
+SndReal SND_pc_fn_rGetLengthADPCM(SND_tdxHandle voice)
 {
 	SndReal			rLength;
 	unsigned long	ulLength;
@@ -1328,27 +1328,27 @@ void SND_pc_fn_vDesInitADPCM(void)
 }
 
 /* 0x10002C10 */
-long SND_pc_fn_lCreateNewBufferADPCM(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,long user_id)
+SND_tdxHandle SND_pc_fn_lCreateNewBufferADPCM(unsigned long nb_samples,unsigned short uwResolution,unsigned short uwNbChannels,unsigned long ulFreq,SampleParam* par,td_pfn_vRefreshBufferClient callback,SND_tdxHandle user_id)
 {
 	return -1;
 }
 
-SndReal SND_pc_fn_rGetPosBufferADPCM(long id_buffer)
+SndReal SND_pc_fn_rGetPosBufferADPCM(SND_tdxHandle id_buffer)
 {
 	return -1;
 }
 
-long SND_pc_fn_lCreateNewBufferExADPCM(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,long user_id)
+SND_tdxHandle SND_pc_fn_lCreateNewBufferExADPCM(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SoundParam* par,SND_tdxHandle user_id)
 {
 	return -1;
 }
 
-long SND_pc_fn_lGetPosBufferExADPCM(long id_buffer)
+long SND_pc_fn_lGetPosBufferExADPCM(SND_tdxHandle id_buffer)
 {
 	return -1;
 }
 
-long SND_pc_fn_lPushBufferExADPCM(long id_buffer,SND_tdstStackBuffer* pStack)
+long SND_pc_fn_lPushBufferExADPCM(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack)
 {
 	return -1;
 }
@@ -1366,11 +1366,11 @@ void SND_pc_fn_vSetEffectADPCM(long num)
 {
 }
 
-void SND_pc_fn_vSetParamBufferADPCM(long id_buffer,SampleParam *par)
+void SND_pc_fn_vSetParamBufferADPCM(SND_tdxHandle id_buffer,SampleParam *par)
 {
 }
 
-void SND_pc_fn_vDeleteBufferADPCM(long id_buffer)
+void SND_pc_fn_vDeleteBufferADPCM(SND_tdxHandle id_buffer)
 {
 }
 
@@ -1394,7 +1394,7 @@ void SND_pc_fn_vSynchroADPCM(void)
 {
 }
 
-void SND_pc_fn_vPauseBufferADPCM(long id_buffer)
+void SND_pc_fn_vPauseBufferADPCM(SND_tdxHandle id_buffer)
 {
 	if (SND_pc_s_bInitADPCM && !SND_pc_s_bPausedADPCM)
 	{
@@ -1404,7 +1404,7 @@ void SND_pc_fn_vPauseBufferADPCM(long id_buffer)
 	}
 }
 
-void SND_pc_fn_vResumeBufferADPCM(long id_buffer)
+void SND_pc_fn_vResumeBufferADPCM(SND_tdxHandle id_buffer)
 {
 	if (SND_pc_s_bInitADPCM && SND_pc_s_bPausedADPCM)
 	{
@@ -1415,7 +1415,7 @@ void SND_pc_fn_vResumeBufferADPCM(long id_buffer)
 }
 
 /* 0x10002CB0 */
-void *SND_pc_fn_pvGetPtrBufferADPCM(long id_buffer)
+void *SND_pc_fn_pvGetPtrBufferADPCM(SND_tdxHandle id_buffer)
 {
 	return NULL;
 }
@@ -1610,7 +1610,7 @@ void SND_pc_fn_vUnLoadResADPCM(tdstBlockResourceMem *mem)
 	mem->eType = 0;
 }
 
-long SND_pc_fn_lPlayTransitionADPCM(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SampleParam *par)
+SND_tdxHandle SND_pc_fn_lPlayTransitionADPCM(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SampleParam *par)
 {
 	SND_pc_tdstVoiceADPCM	**pp_stHandle;
 
@@ -1625,7 +1625,7 @@ long SND_pc_fn_lPlayTransitionADPCM(tduRefRes FirstRes,tduRefRes NextRes,SND_td_
 	return (long)pp_stHandle;
 }
 
-SndBool SND_pc_fn_bSetParamTransitionADPCM(long voice,SampleParam *par)
+SndBool SND_pc_fn_bSetParamTransitionADPCM(SND_tdxHandle voice,SampleParam *par)
 {
 	SndBool	bRet;
 
@@ -1639,7 +1639,7 @@ SndBool SND_pc_fn_bSetParamTransitionADPCM(long voice,SampleParam *par)
 	return bRet;
 }
 
-SndBool SND_pc_fn_bSetNextTransitionADPCM(long voice,tduRefRes new_res)
+SndBool SND_pc_fn_bSetNextTransitionADPCM(SND_tdxHandle voice,tduRefRes new_res)
 {
 	SndBool	bRet;
 
@@ -1654,7 +1654,7 @@ SndBool SND_pc_fn_bSetNextTransitionADPCM(long voice,tduRefRes new_res)
 	return bRet;
 }
 
-SndBool SND_pc_fn_bDoTransitionWithFadeADPCM(long voice,tduRefRes new_res,SndReal rDuration)
+SndBool SND_pc_fn_bDoTransitionWithFadeADPCM(SND_tdxHandle voice,tduRefRes new_res,SndReal rDuration)
 {
 	SndBool	bRet;
 
@@ -1668,7 +1668,7 @@ SndBool SND_pc_fn_bDoTransitionWithFadeADPCM(long voice,tduRefRes new_res,SndRea
 	return bRet;
 }
 
-void SND_pc_fn_vStopTransitionADPCM(long voice)
+void SND_pc_fn_vStopTransitionADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM)
 	{
@@ -1678,7 +1678,7 @@ void SND_pc_fn_vStopTransitionADPCM(long voice)
 	}
 }
 
-void SND_pc_fn_vPauseTransitionADPCM(long voice)
+void SND_pc_fn_vPauseTransitionADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM)
 	{
@@ -1688,7 +1688,7 @@ void SND_pc_fn_vPauseTransitionADPCM(long voice)
 	}
 }
 
-void SND_pc_fn_vResumeTransitionADPCM(long voice)
+void SND_pc_fn_vResumeTransitionADPCM(SND_tdxHandle voice)
 {
 	if (SND_pc_s_bInitADPCM)
 	{
@@ -1699,7 +1699,7 @@ void SND_pc_fn_vResumeTransitionADPCM(long voice)
 }
 
 
-void SND_CALL SND_pc_fn_vRefreshBufferMemoryADPCM(long user_id,unsigned long first,unsigned long nb,void *ptr_first_sample)
+void SND_CALL SND_pc_fn_vRefreshBufferMemoryADPCM(SND_tdxHandle user_id,unsigned long first,unsigned long nb,void *ptr_first_sample)
 {
 	if (SND_pc_s_bInitADPCM && !SND_pc_s_bInCallbackMemory)
 	{
@@ -1720,7 +1720,7 @@ void SND_CALL SND_pc_fn_vRefreshBufferMemoryADPCM(long user_id,unsigned long fir
 }
 
 
-void SND_CALL SND_pc_fn_vRefreshBufferStreamADPCM(long user_id,unsigned long first,unsigned long nb,void *ptr_first_sample)
+void SND_CALL SND_pc_fn_vRefreshBufferStreamADPCM(SND_tdxHandle user_id,unsigned long first,unsigned long nb,void *ptr_first_sample)
 {
 	if (SND_pc_s_bInitADPCM)
 	{

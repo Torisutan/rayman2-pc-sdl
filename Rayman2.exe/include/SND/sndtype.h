@@ -6,11 +6,13 @@ typedef int SndBool;
 /* a handle the sound module hands out (volume line, micro, voice, sound object): an address in
    a long on the original's 32-bit targets; pointer-wide on WIN64, where long keeps 4 bytes
    (docs/DEVIATIONS.md 75) */
+#ifndef SND_tdxHandle
 #if defined(WIN64)
 #define SND_tdxHandle __int64
 #else /* WIN64 */
 #define SND_tdxHandle long
 #endif /* WIN64 */
+#endif /* SND_tdxHandle */
 
 typedef unsigned long tdxId;
 
@@ -45,7 +47,7 @@ struct _SndVector {
 };
 
 struct _MicroLink{
-    long    lId;
+    SND_tdxHandle    lId;
     SndBool bLinked;
 };
 
@@ -63,7 +65,7 @@ struct _RollOffParam {
 
 struct _SwitchParam {
 	long	lObjectType;
-	long	lObjectId;
+	SND_tdxHandle	lObjectId;
 };
 
 struct _ExtraSoundParam {

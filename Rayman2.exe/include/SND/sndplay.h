@@ -3,14 +3,14 @@
 
 #include "SND/sndparam_pc.h"
 
-long SND_fn_lPlaySnd(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback,SndBool* active);
-SndBool SND_CALL SND_fn_bSetParamSnd(long voie,SoundParam* par);
-SndBool SND_fn_bTestIsPlayingSnd(long voie);
-void SND_CALL SND_fn_vStopSnd(long voie);
-void SND_CALL SND_fn_vPauseSnd(long voie);
-void SND_CALL SND_fn_vResumeSnd(long voie);
+SND_tdxHandle SND_fn_lPlaySnd(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* active);
+SndBool SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie,SoundParam* par);
+SndBool SND_fn_bTestIsPlayingSnd(SND_tdxHandle voie);
+void SND_CALL SND_fn_vStopSnd(SND_tdxHandle voie);
+void SND_CALL SND_fn_vPauseSnd(SND_tdxHandle voie);
+void SND_CALL SND_fn_vResumeSnd(SND_tdxHandle voie);
 
-SndReal SND_CALL SND_fn_rGetPosSnd(long voice);
+SndReal SND_CALL SND_fn_rGetPosSnd(SND_tdxHandle voice);
 
 void SND_fn_vSetStereoSnd(SndBool active);
 SndBool SND_fn_bGetStereoSnd(void);
@@ -22,23 +22,23 @@ int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct);
 
 void SND_fn_vDesInitSnd(void);
 
-long SND_fn_lCreateMicroSnd(MicroParam* par);
+SND_tdxHandle SND_fn_lCreateMicroSnd(MicroParam* par);
 
-void SND_fn_vDestroyMicroSnd(long sndId);
+void SND_fn_vDestroyMicroSnd(SND_tdxHandle sndId);
 
 SndBool SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
 
 void SND_fn_vUnLoadResSnd(tdstBlockResourceMem* mem);
 void SND_fn_vStopBeforeUnLoadResSnd(tdstBlockResourceMem* mem);
 
-long SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,long param_callback,SoundParam* par);
-SndBool SND_fn_bSetNextTransitionSnd(long voice,tduRefRes new_res);
-SndBool SND_fn_bDoTransitionWithFadeSnd(long voice,tduRefRes new_res);
-SndBool SND_fn_bDoTransitionWithFadeSnd2( long voice, tduRefRes new_res, SndReal rDuration );
-void SND_fn_vStopTransitionSnd(long voice);
-void SND_fn_vPauseTransitionSnd(long voice);
-void SND_fn_vResumeTransitionSnd(long voice);
-SndBool SND_fn_bSetParamTransitionSnd(long voice,SoundParam *par);
+SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par);
+SndBool SND_fn_bSetNextTransitionSnd(SND_tdxHandle voice,tduRefRes new_res);
+SndBool SND_fn_bDoTransitionWithFadeSnd(SND_tdxHandle voice,tduRefRes new_res);
+SndBool SND_fn_bDoTransitionWithFadeSnd2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration );
+void SND_fn_vStopTransitionSnd(SND_tdxHandle voice);
+void SND_fn_vPauseTransitionSnd(SND_tdxHandle voice);
+void SND_fn_vResumeTransitionSnd(SND_tdxHandle voice);
+SndBool SND_fn_bSetParamTransitionSnd(SND_tdxHandle voice,SoundParam *par);
 
 void SND_fn_vSynchroSnd();
 
