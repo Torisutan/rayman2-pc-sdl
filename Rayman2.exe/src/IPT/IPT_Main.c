@@ -153,7 +153,13 @@ int   IPT_g_FieldPadSector;
 
 typedef union IPT_PC_tduGetSetParam_
 {
+#if defined(WIN64)
+    /* as the AI parameter union's lValue (AI_tdxLongValue): the same size, so eType has the
+       same offset (docs/DEVIATIONS.md) */
+    __int64        lValue;
+#else /* WIN64 */
     long           lValue;
+#endif /* WIN64 */
     short          wValue;
     float          xValue;
     IPT_PC_tdstVector stVectorValue;
