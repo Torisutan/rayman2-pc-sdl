@@ -156,7 +156,12 @@ typedef union IPT_PC_tduGetSetParam_
     short          wValue;
     float          xValue;
     IPT_PC_tdstVector stVectorValue;
+#if defined(LINUX)
+    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+    int               alVectorValue[3];
+#else /* LINUX */
     long              alVectorValue[3];
+#endif /* LINUX */
 } IPT_PC_tduGetSetParam;
 
 /* 0x0042DE50 */
@@ -642,9 +647,16 @@ unsigned char __cdecl IPT_fn_bAButtonPadJustPressed(void)
 /* 0x0048D110 */
 unsigned char IPT_PC_fn_ucGetFieldPadGlobalVector(void *hSuperObject, IPT_PC_tdstGetSetParam *p_stValue)
 {
+#if defined(LINUX)
+    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+    p_stValue->uParam.alVectorValue[0] = *(int *)&IPT_g_FieldPadGlobalVector.xX;
+    p_stValue->uParam.alVectorValue[1] = *(int *)&IPT_g_FieldPadGlobalVector.xY;
+    p_stValue->uParam.alVectorValue[2] = *(int *)&IPT_g_FieldPadGlobalVector.xZ;
+#else /* LINUX */
     p_stValue->uParam.alVectorValue[0] = *(long *)&IPT_g_FieldPadGlobalVector.xX;
     p_stValue->uParam.alVectorValue[1] = *(long *)&IPT_g_FieldPadGlobalVector.xY;
     p_stValue->uParam.alVectorValue[2] = *(long *)&IPT_g_FieldPadGlobalVector.xZ;
+#endif /* LINUX */
     p_stValue->eType = 0x15;
     return 1;
 }
