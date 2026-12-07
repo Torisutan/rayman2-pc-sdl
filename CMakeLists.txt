@@ -226,6 +226,7 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/WideZdx.c
                          ${R2_DIR}/src/GAM/Specif/WideAcz.c
                          ${R2_DIR}/src/GAM/Specif/WideSnd.c
+                         ${R2_DIR}/src/SND/Specif/WideBnk.c
                          ${R2_DIR}/src/GAM/Specif/WideLgt.c
 ${R2_DIR}/src/GAM/Specif/WideSwap.c
 ${R2_DIR}/src/GAM/Specif/WideEng.c

@@ -15,6 +15,9 @@
 #include "SND/sndfile.h"
 #include "SND/sndmidi.h"
 #include "SND/sndxd.h"
+#if defined(RAYMAN2_WIDE_LEVELS)
+#include "SND/Specif/WideBnk.h"
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 SndBool __stdcall SND_fn_bCanFreeDataMPEG(void);
 SndBool __stdcall SND_fn_bCanFreeDataADPCM(void);
@@ -154,6 +157,9 @@ int __cdecl SND_pc_fn_bLoadBankBnmFile(SND_pc_tdstBankDescElt *pElt)
     unsigned long ulAcc;
     int iIdx;
     int iVar2;
+#if defined(RAYMAN2_WIDE_LEVELS)
+    unsigned char *p_ucRetail;
+#endif /* RAYMAN2_WIDE_LEVELS */
 
     pElt->eState = 2;
     SND_fn_vResolveFileName((char *)pElt->szFileName, szPath);
@@ -164,7 +170,19 @@ int __cdecl SND_pc_fn_bLoadBankBnmFile(SND_pc_tdstBankDescElt *pElt)
         return 0;
     }
     /* 0x00453990 */
+#if defined(RAYMAN2_WIDE_LEVELS)
+    /* the primary part is the 32-bit image: read and built at the native layout
+       (SND/Specif/WideBnk.c); the head's data offsets are those of the native image */
+    p_ucRetail = SND_fn_p_ucWideBankRead(hFile, &stHead, (char *)pElt->szFileName);
+    if (p_ucRetail == NULL)
+    {
+        SND_fn_vCloseFileSnd(hFile);
+        SND_fn_vDisplayError(10, szPath);
+        return 0;
+    }
+#else /* RAYMAN2_WIDE_LEVELS */
     SND_fn_dwReadFileSnd(hFile, sizeof(tdstSndBankHead), &stHead);
+#endif /* RAYMAN2_WIDE_LEVELS */
     pElt->lBNMCheckVersion = (long)stHead.stEventList.hFirstElementOpt;
     ulSzMpeg = stHead.ulOffsetMidi - stHead.ulOffsetMPEG;
     ulSzMidi = stHead.ulOffsetSample - stHead.ulOffsetMidi;
@@ -201,7 +219,11 @@ int __cdecl SND_pc_fn_bLoadBankBnmFile(SND_pc_tdstBankDescElt *pElt)
     pElt->p_stData = (tdstSndBankHead *)SND_fn_pvMallocSnd(ulSec0);
     *pElt->p_stData = stHead;
 
+#if defined(RAYMAN2_WIDE_LEVELS)
+    SND_fn_bWideBankConvert(p_ucRetail, pElt->p_stData);
+#else /* RAYMAN2_WIDE_LEVELS */
     SND_fn_dwReadFileSnd(hFile, stHead.ulOffsetMPEG - sizeof(tdstSndBankHead), pElt->p_stData + 1);
+#endif /* RAYMAN2_WIDE_LEVELS */
     pElt->pDataPrimary = pElt->p_stData + 1;
 
     ulAcc = stHead.ulOffsetMPEG;
@@ -278,10 +300,13 @@ int __cdecl SND_pc_fn_bLoadBankBnmFile(SND_pc_tdstBankDescElt *pElt)
 
     SND_fn_vCloseFileSnd(hFile);
 
+#if !defined(RAYMAN2_WIDE_LEVELS)
+    /* (the wide read places the anchors as addresses) */
     pElt->p_stData->stEventList.hFirstElementOpt =
         (SND_tdstBlockEvent *)((char *)pElt->p_stData->stEventList.hFirstElementOpt + (long)pElt->p_stData);
     pElt->p_stData->stResList.hFirstElementOpt =
         (tduBlockResource *)((char *)pElt->p_stData->stResList.hFirstElementOpt + (long)pElt->p_stData);
+#endif /* RAYMAN2_WIDE_LEVELS */
 
     pElt->pDataPrimary = pElt->p_stData->stResList.hFirstElementOpt + pElt->p_stData->stResList.lNumberOfElementsOpt;
     return 1;
