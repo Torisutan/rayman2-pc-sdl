@@ -543,6 +543,51 @@ static void fn_vAddDigest(const char *szName, unsigned long ulDigest)
 
 #define REGRESS_M_Digest(p_ulDigest, lvalue) fn_vDigest(p_ulDigest, &(lvalue), sizeof(lvalue))
 
+/* The engine's 32-bit integers (long, unsigned long; 8 bytes where long has 8 bytes): their four
+ * low bytes, least significant first, as the 32-bit builds hold them, so every target hashes the
+ * same bytes. */
+static void fn_vDigestLongs(unsigned long *p_ulDigest, const void *p_vData, unsigned long ulCount)
+{
+    const unsigned long *p_ulData = (const unsigned long *)p_vData;
+    unsigned char a_ucValue[4];
+    unsigned long i;
+    for (i = 0; i < ulCount; i++) {
+        a_ucValue[0] = (unsigned char)(p_ulData[i] & 0xFFu);
+        a_ucValue[1] = (unsigned char)((p_ulData[i] >> 8) & 0xFFu);
+        a_ucValue[2] = (unsigned char)((p_ulData[i] >> 16) & 0xFFu);
+        a_ucValue[3] = (unsigned char)((p_ulData[i] >> 24) & 0xFFu);
+        fn_vDigest(p_ulDigest, a_ucValue, sizeof(a_ucValue));
+    }
+}
+
+/* A position by member: its type as a 32-bit integer, then its vector and matrices (the 32-bit
+ * layout has no padding, so these are the bytes of the whole record there). */
+static void fn_vDigestPosition(unsigned long *p_ulDigest, const POS_tdstCompletePosition *p_stPosition)
+{
+    fn_vDigestLongs(p_ulDigest, &p_stPosition->ulType, 1);
+    REGRESS_M_Digest(p_ulDigest, p_stPosition->stTranslationVector);
+    REGRESS_M_Digest(p_ulDigest, p_stPosition->stRotationMatrix);
+    REGRESS_M_Digest(p_ulDigest, p_stPosition->stTransformMatrix);
+}
+
+static void fn_vAddFieldLongs(const char *szName, const void *p_vData, unsigned long ulCount)
+{
+    unsigned long ulDigest = 0x811C9DC5u;
+    fn_vDigestLongs(&ulDigest, p_vData, ulCount);
+    fn_vAddDigest(szName, ulDigest);
+}
+
+static void fn_vAddFieldPosition(const char *szName, const POS_tdstCompletePosition *p_stPosition)
+{
+    unsigned long ulDigest = 0x811C9DC5u;
+    fn_vDigestPosition(&ulDigest, p_stPosition);
+    fn_vAddDigest(szName, ulDigest);
+}
+
+/* a long, an unsigned long, or an array of them */
+#define REGRESS_M_FieldLongs(name, lvalue) fn_vAddFieldLongs(name, &(lvalue), sizeof(lvalue) / sizeof(long))
+#define REGRESS_M_DigestLongs(p_ulDigest, lvalue) fn_vDigestLongs(p_ulDigest, &(lvalue), sizeof(lvalue) / sizeof(long))
+
 /* Size of a designer variable whose value holds no pointer (DsgMem.h C_SizeOf*), 0 for the others:
  * pointers differ per run and per target, arrays carry a header. */
 static unsigned long fn_ulDsgScalarSize(tdeDsgVarTypeId eType)
@@ -579,14 +624,14 @@ static void fn_vAddActorGame(HIE_tdstSuperObject *p_stActor, unsigned long *p_ul
     p_stObject = (tdstEngineObject *)p_stActor->hLinkedObject.p_Void;
     h_StdGame = p_stObject->h_StandardGame;
     if (h_StdGame != NULL) {
-        REGRESS_M_Digest(p_ulGame, h_StdGame->otObjectFamilyType);
-        REGRESS_M_Digest(p_ulGame, h_StdGame->otObjectModelType);
-        REGRESS_M_Digest(p_ulGame, h_StdGame->otObjectPersonalType);
-        REGRESS_M_Digest(p_ulGame, h_StdGame->ubf32Capabilities);
+        REGRESS_M_DigestLongs(p_ulGame, h_StdGame->otObjectFamilyType);
+        REGRESS_M_DigestLongs(p_ulGame, h_StdGame->otObjectModelType);
+        REGRESS_M_DigestLongs(p_ulGame, h_StdGame->otObjectPersonalType);
+        REGRESS_M_DigestLongs(p_ulGame, h_StdGame->ubf32Capabilities);
         REGRESS_M_Digest(p_ulGame, h_StdGame->ucHitPoints);
         REGRESS_M_Digest(p_ulGame, h_StdGame->ucHitPointsMax);
         REGRESS_M_Digest(p_ulGame, h_StdGame->ucHitPointsMaxMax);
-        REGRESS_M_Digest(p_ulGame, h_StdGame->ulCustomBits);
+        REGRESS_M_DigestLongs(p_ulGame, h_StdGame->ulCustomBits);
         REGRESS_M_Digest(p_ulGame, h_StdGame->ucPlatFormType);
         REGRESS_M_Digest(p_ulGame, h_StdGame->ucMiscFlags);
         *p_lHitPoints += h_StdGame->ucHitPoints;
@@ -598,8 +643,12 @@ static void fn_vAddActorGame(HIE_tdstSuperObject *p_stActor, unsigned long *p_ul
         return;
     }
     for (ucId = 0; ucId < M_GetDsgVar(p_stMind)->ucNbDsgVar; ucId++) {
-        unsigned long ulSize = fn_ulDsgScalarSize(M_GetDsgVarType(p_stMind, ucId));
-        if (ulSize != 0) {
+        tdeDsgVarTypeId eType = M_GetDsgVarType(p_stMind, ucId);
+        unsigned long ulSize = fn_ulDsgScalarSize(eType);
+        if (eType == eDsgVarType_Integer || eType == eDsgVarType_PositiveInteger || eType == eDsgVarType_Text
+            || eType == eDsgVarType_Caps) {
+            fn_vDigestLongs(p_ulDsg, M_GetDsgVarAddr(p_stMind, ucId), 1);  /* long, unsigned long */
+        } else if (ulSize != 0) {
             fn_vDigest(p_ulDsg, M_GetDsgVarAddr(p_stMind, ucId), ulSize);
         }
     }
@@ -626,11 +675,11 @@ static void fn_vAddWorld(void)
     }
     for (p_stChild = gp_stDynamicWorld->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn) {
         if (p_stChild->hGlobalMatrix != NULL) {
-            fn_vDigest(&ulMatrix, p_stChild->hGlobalMatrix, sizeof(POS_tdstCompletePosition));
+            fn_vDigestPosition(&ulMatrix, p_stChild->hGlobalMatrix);
         }
         lNbActors++;
     }
-    REGRESS_M_Field("world.nb", lNbActors);
+    REGRESS_M_FieldLongs("world.nb", lNbActors);
     fn_vAddDigest("world.matrix", ulMatrix);
     for (p_stChild = gp_stDynamicWorld->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn) {
         fn_vAddActorGame(p_stChild, &ulGame, &ulDsg, &lHitPoints);
@@ -645,11 +694,10 @@ static void fn_vAddWorld(void)
  * object shows as a lower count); then the counts restart for the next frame. */
 static void fn_vAddSends(void)
 {
-    const unsigned char *p_ucData = (const unsigned char *)gs_a_ulNbSend;
     char szValue[64];
-    unsigned long i;
-    for (i = 0; i < sizeof(gs_a_ulNbSend); i++) {
-        gs_ullHash = (gs_ullHash ^ p_ucData[i]) * REGRESS_C_ullFnvPrime;
+    {
+        unsigned long ulDummy = 0;   /* the counts go into the frame hash; the line shows them as numbers */
+        REGRESS_M_DigestLongs(&ulDummy, gs_a_ulNbSend);
     }
     sprintf(szValue, "%lu,%lu,%lu,%lu,%lu", gs_a_ulNbSend[REGRESS_C_lSendSprite], gs_a_ulNbSend[REGRESS_C_lSendSpriteUV],
             gs_a_ulNbSend[REGRESS_C_lSendSpriteCol], gs_a_ulNbSend[REGRESS_C_lSendTriangles],
@@ -658,7 +706,7 @@ static void fn_vAddSends(void)
     memset(gs_a_ulNbSend, 0, sizeof(gs_a_ulNbSend));
     {
         unsigned long ulDummy = 0;   /* the count goes into the frame hash; the line shows it as a number */
-        REGRESS_M_Digest(&ulDummy, gs_ulNbSendElement);
+        REGRESS_M_DigestLongs(&ulDummy, gs_ulNbSendElement);
     }
     sprintf(szValue, "%lu", gs_ulNbSendElement);
     fn_vAddText("drv.3d", szValue);
@@ -682,15 +730,15 @@ static void fn_vHashFrame(void)
     REGRESS_M_Field("eng.next", p_stEng->szNextLevelName);
     REGRESS_M_Field("eng.input", p_stEng->eInputMode);
     REGRESS_M_Field("eng.fixmode", p_stEng->eDisplayFixMode);
-    REGRESS_M_Field("eng.dispmode", p_stEng->ulDisplayMode);
-    REGRESS_M_Field("tmr.trame", p_stTimer->ulTrameNumber);
-    REGRESS_M_Field("tmr.delta", p_stTimer->ulDeltaTimerCount);
-    REGRESS_M_Field("tmr.counter", p_stTimer->a_ulCounter);
-    REGRESS_M_Field("tmr.useful", p_stTimer->ulUsefulDeltaTime);
+    REGRESS_M_FieldLongs("eng.dispmode", p_stEng->ulDisplayMode);
+    REGRESS_M_FieldLongs("tmr.trame", p_stTimer->ulTrameNumber);
+    REGRESS_M_FieldLongs("tmr.delta", p_stTimer->ulDeltaTimerCount);
+    REGRESS_M_FieldLongs("tmr.counter", p_stTimer->a_ulCounter);
+    REGRESS_M_FieldLongs("tmr.useful", p_stTimer->ulUsefulDeltaTime);
     REGRESS_M_Field("tmr.framelen", p_stTimer->xFrameLength);
-    REGRESS_M_Field("eng.mainpos", p_stEng->stMainCharacterPosition);
-    REGRESS_M_Field("eng.campos", p_stEng->stMainCameraPosition);
-    REGRESS_M_Field("eng.submap", p_stEng->lSubMapNumber);
+    fn_vAddFieldPosition("eng.mainpos", &p_stEng->stMainCharacterPosition);
+    fn_vAddFieldPosition("eng.campos", &p_stEng->stMainCameraPosition);
+    REGRESS_M_FieldLongs("eng.submap", p_stEng->lSubMapNumber);
     REGRESS_M_Field("eng.paused", p_stEng->bEngineIsInPaused);
     REGRESS_M_Field("eng.haspaused", p_stEng->bEngineHasInPaused);
     REGRESS_M_Field("eng.curlevel", p_stEng->ucCurrentLevel);
@@ -702,16 +750,15 @@ static void fn_vHashFrame(void)
     REGRESS_M_Field("eng.resurect", p_stEng->bResurection);
     REGRESS_M_Field("eng.cammode", p_stEng->cCameraMode);
     if (p_stEng->g_hMainActor != NULL && p_stEng->g_hMainActor->hGlobalMatrix != NULL) {
-        fn_vAddField("actor.matrix", p_stEng->g_hMainActor->hGlobalMatrix, sizeof(POS_tdstCompletePosition));
+        fn_vAddFieldPosition("actor.matrix", p_stEng->g_hMainActor->hGlobalMatrix);
     } else {
         fn_vAddText("actor.matrix", "-");
     }
     fn_vAddWorld();
-    REGRESS_M_Field("rnd.index", RND_g_stRandomStructure.a_ulIndex);
-    REGRESS_M_Field("rnd.max", RND_g_stRandomStructure.ulMaxValueInTable);
+    REGRESS_M_FieldLongs("rnd.index", RND_g_stRandomStructure.a_ulIndex);
+    REGRESS_M_FieldLongs("rnd.max", RND_g_stRandomStructure.ulMaxValueInTable);
     if (RND_g_stRandomStructure.p_ulTable != NULL) {
-        fn_vAddField("rnd.table", RND_g_stRandomStructure.p_ulTable,
-                     RND_g_stRandomStructure.ulSizeOfTable * sizeof(unsigned long));
+        fn_vAddFieldLongs("rnd.table", RND_g_stRandomStructure.p_ulTable, RND_g_stRandomStructure.ulSizeOfTable);
     }
     fn_vAddSends();
 }
