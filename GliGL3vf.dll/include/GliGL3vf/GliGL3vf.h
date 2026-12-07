@@ -193,11 +193,11 @@ void __cdecl GLI_fn_vCloseRenderer(void);
 void __cdecl GLI_fn_vResetRenderStates(void);
 void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDrawableWidth, long lDrawableHeight);
 void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor);
-void __cdecl GLI_fn_vDrawBitmap(const unsigned long *p_ulRGBA, long lWidth, long lHeight,
+void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom);
 #if defined(RAYMAN2_PERFORMANCE)
 /* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */
-long __cdecl GLI_fn_bDrawBitmapRows(const unsigned long *p_ulRows, long lWidth, long lHeight,
+long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
                                     long lFirstRow, long lNbRows,
                                     long lLeft, long lTop, long lRight, long lBottom);
 /* the draws kept back for one batch, to GL now; then the GL states are known again only after

@@ -822,7 +822,7 @@ static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
                 driver writes such bitmaps into the back buffer directly)
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vDrawBitmap(const unsigned long *p_ulRGBA, long lWidth, long lHeight,
+void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom)
 {
     if ( gs_uiProgram == 0 )
@@ -857,7 +857,7 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned long *p_ulRGBA, long lWidth, long
                 goes through GLI_fn_vDrawBitmap.
  ----------------------------------------------------------------------------------------
  */
-long __cdecl GLI_fn_bDrawBitmapRows(const unsigned long *p_ulRows, long lWidth, long lHeight,
+long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
                                     long lFirstRow, long lNbRows,
                                     long lLeft, long lTop, long lRight, long lBottom)
 {

@@ -262,7 +262,7 @@ static long gs_lStretchWidth = 0;       /* its size (0: the texture does not hol
 static long gs_lStretchHeight = 0;
 
 /* 565 pixels widened to 8 bits per channel, as the blit below does */
-static void fn_vWiden565(const unsigned short *p_usSrc, unsigned long *p_ulDst, long lNbPixels)
+static void fn_vWiden565(const unsigned short *p_usSrc, unsigned int *p_ulDst, long lNbPixels)
 {
     long i;
 
@@ -284,7 +284,7 @@ static long fn_bWrite16bChangedRows(void *pSrc, long lW, long lH, long lDW, long
                                     long lDestLeft, long lDestTop, long lDestRight, long lDestBottom)
 {
     unsigned short *p_usNew, *p_usOld;
-    unsigned long *d_ulRGBA;
+    unsigned int *d_ulRGBA;
     long lNew, lFirst, lLast;
 
     if ( gs_lStretchSize < lDW * lDH )
@@ -328,7 +328,7 @@ static long fn_bWrite16bChangedRows(void *pSrc, long lW, long lH, long lDW, long
         d_ulRGBA = NULL;
         if ( lFirst < lDH )
         {
-            d_ulRGBA = (unsigned long *)malloc((size_t)lDW * (size_t)(lLast - lFirst + 1) * 4);
+            d_ulRGBA = (unsigned int *)malloc((size_t)lDW * (size_t)(lLast - lFirst + 1) * 4);
         }
         if ( lFirst == lDH || d_ulRGBA != NULL )
         {
@@ -352,7 +352,7 @@ static long fn_bWrite16bChangedRows(void *pSrc, long lW, long lH, long lDW, long
 
     /* the whole bitmap */
     gs_lStretchWidth = 0;
-    d_ulRGBA = (unsigned long *)malloc((size_t)lDW * (size_t)lDH * 4);
+    d_ulRGBA = (unsigned int *)malloc((size_t)lDW * (size_t)lDH * 4);
     if ( d_ulRGBA == NULL )
     {
         return 1;
@@ -380,14 +380,14 @@ GLI_DRV_vWrite16bBitmapToBackBuffer(void *pSrc, LONG lW, LONG lH,
                                     LONG lDestLeft, LONG lDestTop,
                                     LONG lDestRight, LONG lDestBottom)
 {
-    unsigned long *d_ulRGBA;
+    unsigned int *d_ulRGBA;
     long lDW, lDH, i;
 
     if ( GLI_g_SavedBpp == 0x20 )
     {
         const unsigned char *p_ucSrc = (const unsigned char *)pSrc;
 
-        d_ulRGBA = (unsigned long *)malloc((size_t)lW * (size_t)lH * 4);
+        d_ulRGBA = (unsigned int *)malloc((size_t)lW * (size_t)lH * 4);
         if ( d_ulRGBA == NULL )
         {
             return;
@@ -418,7 +418,7 @@ GLI_DRV_vWrite16bBitmapToBackBuffer(void *pSrc, LONG lW, LONG lH,
         return;
     }
 #endif /* RAYMAN2_PERFORMANCE */
-    d_ulRGBA = (unsigned long *)malloc((size_t)lDW * (size_t)lDH * 4);
+    d_ulRGBA = (unsigned int *)malloc((size_t)lDW * (size_t)lDH * 4);
     if ( d_ulRGBA == NULL )
     {
         return;

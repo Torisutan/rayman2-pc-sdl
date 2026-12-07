@@ -264,7 +264,7 @@ static const tdstWidenTable *fn_p_stGetWidenTables(const tdstPixelFormat *p_stFo
                 get alpha 0 (see the file header).
  ----------------------------------------------------------------------------------------
  */
-static void fn_vConvertLevel(const unsigned long *p_ulSource, unsigned long *p_ulDest, long lWidth,
+static void fn_vConvertLevel(const unsigned int *p_ulSource, unsigned int *p_ulDest, long lWidth,
                              long lHeight, const tdstPixelFormat *p_stFormat, unsigned char *p_ucTexture)
 {
     int lRShift, lGShift, lBShift, lAShift, lRAdjust, lGAdjust, lBAdjust, lAAdjust;
@@ -391,7 +391,7 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
         unsigned char *p_ucTexture;
         GLI_tdstGLTexture *p_stGLTexture;
         tdstPixelFormat stFormat;
-        unsigned long *d_ulPixels;
+        unsigned int *d_ulPixels;
         long lWidth, lHeight, lLevels, lLevel;
         unsigned char *p_ucColorTable = NULL;
 
@@ -417,7 +417,7 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
             p_ucColorTable = *(unsigned char **)(p_ucTexture + 0x0c);
         }
 
-        d_ulPixels = (unsigned long *)malloc((size_t)lWidth * (size_t)lHeight * 4);
+        d_ulPixels = (unsigned int *)malloc((size_t)lWidth * (size_t)lHeight * 4);
         p_stGLTexture = (GLI_tdstGLTexture *)malloc(sizeof(GLI_tdstGLTexture));
         if ( d_ulPixels == NULL || p_stGLTexture == NULL )
         {
@@ -439,7 +439,7 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
                                       lLevels != 0 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
         GLI_g_stGL.p_fn_TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, lLevels);
 
-        fn_vConvertLevel(*(unsigned long **)(p_ucTexture + C_lTexBitmap), d_ulPixels, lWidth, lHeight,
+        fn_vConvertLevel(*(unsigned int **)(p_ucTexture + C_lTexBitmap), d_ulPixels, lWidth, lHeight,
                          &stFormat, p_ucTexture);
         GLI_g_stGL.p_fn_TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, lWidth, lHeight, 0, GL_RGBA,
                                    GL_UNSIGNED_BYTE, d_ulPixels);
@@ -463,7 +463,7 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
             }
             lWidth = lWidth > 1 ? lWidth >> 1 : 1;
             lHeight = lHeight > 1 ? lHeight >> 1 : 1;
-            fn_vConvertLevel((const unsigned long *)GLI_g_ConvertBufferMipMapping, d_ulPixels, lWidth, lHeight,
+            fn_vConvertLevel((const unsigned int *)GLI_g_ConvertBufferMipMapping, d_ulPixels, lWidth, lHeight,
                              &stFormat, p_ucTexture);
             GLI_g_stGL.p_fn_TexImage2D(GL_TEXTURE_2D, lLevel, GL_RGBA8, lWidth, lHeight, 0, GL_RGBA,
                                        GL_UNSIGNED_BYTE, d_ulPixels);
