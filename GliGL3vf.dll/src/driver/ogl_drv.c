@@ -72,7 +72,8 @@ __declspec(dllexport) long __cdecl GLI_DRV_lGetDllInfo(char const *szName, void 
         szSource = GLI_g_stDllInfo.szVersion;
     else if ( strcmp(szName, "Code") == 0 )
     {
-        *(long *)pData = GLI_g_stDllInfo.lCode;
+        /* the engine's slot is 4 bytes (GLI_PC_g_aszDllCode), the size of a long on Win32 */
+        *(int *)pData = (int)GLI_g_stDllInfo.lCode;
         return 1;
     }
     else if ( strcmp(szName, "Window") == 0 )
