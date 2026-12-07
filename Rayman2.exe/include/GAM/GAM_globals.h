@@ -34,8 +34,15 @@ EXTERN float TFMT_g_xFallbackScale;
 #define EXTERN
 #endif
 
+#if defined(WIN64)
+/* sound module handles, pointer-wide on WIN64 (docs/DEVIATIONS.md 75) */
+#include "SND/sndtype.h"
+EXTERN SND_tdxHandle GAM_g_lSoundVolumeLineSound;
+EXTERN SND_tdxHandle GAM_g_lSoundVolumeLineMusic;
+#else /* WIN64 */
 EXTERN long GAM_g_lSoundVolumeLineSound;
 EXTERN long GAM_g_lSoundVolumeLineMusic;
+#endif /* WIN64 */
 EXTERN void * CAM_g_hOldTargetedPerso;
 
 #undef EXTERN

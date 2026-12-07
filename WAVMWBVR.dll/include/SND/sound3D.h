@@ -23,16 +23,16 @@ extern CPA_EXPORT void SND_fn_vKillAllObjectTypeSound(long type);
 extern CPA_EXPORT void SND_fn_vKillAllObjectSound(void);
 extern CPA_EXPORT void SND_fn_vKillAllObjectButTypeSound(long indice);
 
-extern CPA_EXPORT long SND_fn_lAddVolumeLineSound(void);
+extern CPA_EXPORT SND_tdxHandle SND_fn_lAddVolumeLineSound(void);
 #define SND_fn_lAddObjectTypeSound(ptrfn) SND_fn_lAddObjectTypeSound2(ptrfn,SND_C_LINE_FANTOME)
-extern CPA_EXPORT long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,long lLine);
+extern CPA_EXPORT long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,SND_tdxHandle lLine);
 extern CPA_EXPORT void SND_fn_vSetRetObjectTypeSound(long type,tdstAllRetObjectSound *ptrfct);
 extern CPA_EXPORT void SND_fn_vSetInfoForTypeSound(long type,td_pfn_vCopyString);
 extern CPA_EXPORT void SND_fn_vGetInfoForObjectSound(long id,long type,char* str,long size_ptr);
 extern CPA_EXPORT void SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOffFactor fct);
 extern CPA_EXPORT void SND_fn_vSetRetMicroSound(tdstAllRetMicroSound *ptrfct);
-extern CPA_EXPORT long SND_fn_lGetVolumeLineSound(long lLine);
-extern CPA_EXPORT void SND_fn_vSetVolumeLineSound(long lLine,long lNewVolume);
+extern CPA_EXPORT long SND_fn_lGetVolumeLineSound(SND_tdxHandle lLine);
+extern CPA_EXPORT void SND_fn_vSetVolumeLineSound(SND_tdxHandle lLine,long lNewVolume);
 
 extern CPA_EXPORT void SND_fn_vChangeVolumeSound(long indice,long type,long lNewVolume);
 extern CPA_EXPORT void SND_fn_vResetVolumeSound(long indice,long type);
@@ -143,7 +143,7 @@ extern CPA_EXPORT unsigned char SND_fn_ucGetInstantVuMeterRecordSound(void);
 
 #define SND_C_TYPE_FANTOME 0
 
-#define SND_C_LINE_FANTOME ((long)NULL)
+#define SND_C_LINE_FANTOME ((SND_tdxHandle)NULL)
 
 #define SND_C_POS_UNKNOWN -1
 #define SND_C_POS_ENDED -2

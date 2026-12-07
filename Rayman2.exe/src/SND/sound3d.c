@@ -1562,7 +1562,7 @@ void __stdcall SND_fn_vAddVolumeLine(void *pLine);
 #endif
 
 /* 0x00453370 */
-long SND_fn_lAddVolumeLineSound(void)
+SND_tdxHandle SND_fn_lAddVolumeLineSound(void)
 {
         ptdstVolumeLine pLine;
 
@@ -1586,7 +1586,7 @@ long SND_fn_lAddVolumeLineSound(void)
         SND_fn_vAddVolumeLine(pLine);
 #endif
 
-        return (long)pLine;
+        return (SND_tdxHandle)pLine;
 }
 
 void __cdecl fn_vUpdateTypeObjectSoundInfos(tdstAllRetObjectSound *ptrfct,
@@ -1613,7 +1613,7 @@ void __cdecl SND_pc_fn_vCopyTypeSubTableDefault(long lTypeId)
            &SND_pc_g_stRetObjectSoundKeyDefault, sizeof(SND_pc_tdstAllRetObjectSoundKey));
 }
 
-long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,long lLine)
+long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,SND_tdxHandle lLine)
 {
         long id_type;
         ptdstVolumeLine pLine;
@@ -1684,7 +1684,7 @@ void __cdecl SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOff
 		g_d_pstTypeObjectSoundInfos[type].pfnRollOff=fct;
 }
 
-long SND_fn_lGetVolumeLineSound(long lLine)
+long SND_fn_lGetVolumeLineSound(SND_tdxHandle lLine)
 {
 	ptdstVolumeLine pLine;
 
@@ -1697,7 +1697,7 @@ long SND_fn_lGetVolumeLineSound(long lLine)
 		return C_SOUNDVOL_MAXI;
 }
 
-void SND_fn_vSetVolumeLineSound(long lLine,long lNewVolume)
+void SND_fn_vSetVolumeLineSound(SND_tdxHandle lLine,long lNewVolume)
 {
 	ptdstVolumeLine pLine;
 
