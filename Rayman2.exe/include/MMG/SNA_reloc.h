@@ -12,7 +12,12 @@ extern unsigned char  SNA_PC_g_a_ucLoadKey[4];
 /* 0x0044DC40 */
 typedef struct SNA_PC_tdstRelocSlot_
 {
+#if defined(LINUX)
+    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+    unsigned int ulValue;
+#else /* LINUX */
     unsigned long ulValue;
+#endif /* LINUX */
     unsigned char ucModule;
     unsigned char ucBlock;
     unsigned char a2_uc_pc_Pad[2];
