@@ -565,8 +565,8 @@ static void fn_vStackInfosFromRetail(const unsigned char *_p_ucRetail)
    own changes (the identity template, the input structure's runtime fields kept). */
 void GAM_fn_vWideFillFix(void)
 {
-    unsigned long ulSavedEventHistoric;
-    unsigned long a_ulSavedDevice[sizeof(IPT_g_hInputStructure.a_hINODevice) / sizeof(IPT_g_hInputStructure.a_hINODevice[0])];
+    struct IPT_tdstHistoricElement_ *hSavedEventHistoric;
+    struct INO_tdstDevice_ *a_hSavedDevice[sizeof(IPT_g_hInputStructure.a_hINODevice) / sizeof(IPT_g_hInputStructure.a_hINODevice[0])];
     unsigned char a_ucSavedDeviceFlag[sizeof(IPT_g_hInputStructure.p_ucValideAndActiveDevice)];
     unsigned char ucSavedOnePad;
     unsigned char ucSavedKeyboardType;
@@ -589,16 +589,16 @@ void GAM_fn_vWideFillFix(void)
     g_hStaticCollisionGeoObj = (unsigned long)fn_p_vRootNative(eWideRootStaticCollisionGeoObj, 0);
     IPT_g_hEngineMonitoredEntry = (IPT_tdstEntryElement *)fn_p_vRootNative(eWideRootFixBlock, 0);
 
-    ulSavedEventHistoric = (unsigned long)IPT_g_hInputStructure.hEventHistoric;
+    hSavedEventHistoric = IPT_g_hInputStructure.hEventHistoric;
     ucSavedKeyboardType = IPT_g_hInputStructure.ucKeyboardType;
     ucSavedOnePad = IPT_g_hInputStructure.ucOnePadActivate;
     memcpy(a_ucSavedDeviceFlag, IPT_g_hInputStructure.p_ucValideAndActiveDevice, sizeof(a_ucSavedDeviceFlag));
-    memcpy(a_ulSavedDevice, IPT_g_hInputStructure.a_hINODevice, sizeof(a_ulSavedDevice));
+    memcpy(a_hSavedDevice, IPT_g_hInputStructure.a_hINODevice, sizeof(a_hSavedDevice));
     IPT_gd_hKeyAndPadDefine = (struct IPT_tdstKeyAndPadDefine_ *)fn_p_vRootNative(eWideRootKeyAndPadDefine, 0);
     fn_vFillMembers(&IPT_g_hInputStructure, eWideRootInputStructure, gs_a_stInputMember, M_ulNbMembers(gs_a_stInputMember));
     IPT_g_hInputStructure.d_stEntryElementArray = (struct IPT_tdstEntryElement_ *)fn_p_vRootNative(eWideRootEntryElementArray, 0);
-    IPT_g_hInputStructure.hEventHistoric = (struct IPT_tdstHistoricElement_ *)ulSavedEventHistoric;
-    memcpy(IPT_g_hInputStructure.a_hINODevice, a_ulSavedDevice, sizeof(a_ulSavedDevice));
+    IPT_g_hInputStructure.hEventHistoric = hSavedEventHistoric;
+    memcpy(IPT_g_hInputStructure.a_hINODevice, a_hSavedDevice, sizeof(a_hSavedDevice));
     memcpy(IPT_g_hInputStructure.p_ucValideAndActiveDevice, a_ucSavedDeviceFlag, sizeof(a_ucSavedDeviceFlag));
     IPT_g_hInputStructure.ucOnePadActivate = ucSavedOnePad;
     IPT_g_hInputStructure.ucKeyboardType = ucSavedKeyboardType;
