@@ -497,7 +497,7 @@ static unsigned long fn_ulFnv32(const void *p_vData, unsigned long ulSize)
     const unsigned char *p_ucData = (const unsigned char *)p_vData;
     unsigned long ulHash = 0x811C9DC5u;
     while (ulSize--) {
-        ulHash = (ulHash ^ *p_ucData++) * 0x01000193u;
+        ulHash = ((ulHash ^ *p_ucData++) * 0x01000193u) & 0xFFFFFFFFu;
     }
     return ulHash;
 }
@@ -529,7 +529,7 @@ static void fn_vDigest(unsigned long *p_ulDigest, const void *p_vData, unsigned 
     const unsigned char *p_ucData = (const unsigned char *)p_vData;
     unsigned long i;
     for (i = 0; i < ulSize; i++) {
-        *p_ulDigest = (*p_ulDigest ^ p_ucData[i]) * 0x01000193u;
+        *p_ulDigest = ((*p_ulDigest ^ p_ucData[i]) * 0x01000193u) & 0xFFFFFFFFu;
         gs_ullHash = (gs_ullHash ^ p_ucData[i]) * REGRESS_C_ullFnvPrime;
     }
 }
@@ -810,7 +810,7 @@ void __cdecl REGRESS_fn_vBeforeFrame(void)
         fn_vHashFrame();
         /* two 32-bit halves: the text of %016I64x, in a form every C runtime takes */
         fprintf(gs_p_stOut, "%lu %08lx%08lx%s\n", gs_ulFrame - 1,
-                (unsigned long)(gs_ullHash >> 32), (unsigned long)gs_ullHash, gs_szLine);
+                (unsigned long)(gs_ullHash >> 32), (unsigned long)(gs_ullHash & 0xFFFFFFFFu), gs_szLine);
     }
     if (gs_lLevelStart >= 0 && (long)gs_ulFrame - gs_lLevelStart >= gs_lFrames) {
         if (gs_iNbLevel > 1) {
