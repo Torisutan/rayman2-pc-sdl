@@ -75,12 +75,22 @@ INLINE void MTH3D_M_vSubVectorASM(struct MTH3D_tdstVector_ *VectDest,struct MTH3
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 
+#if defined(LINUX)
+/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+#define MTH3D_M_vNegVectorC( VectDest, VectA)                                        \
+		{		int register NegMask=0x80000000;								     \
+				*((int*) &((VectDest)->xX)) = *((int*) &((VectA)->xX )) ^ NegMask; \
+				*((int*) &((VectDest)->xY)) = *((int*) &((VectA)->xY )) ^ NegMask; \
+				*((int*) &((VectDest)->xZ)) = *((int*) &((VectA)->xZ )) ^ NegMask; \
+		}
+#else /* LINUX */
 #define MTH3D_M_vNegVectorC( VectDest, VectA)                                        \
 		{		long register NegMask=0x80000000;								     \
 				*((long*) &((VectDest)->xX)) = *((long*) &((VectA)->xX )) ^ NegMask; \
 				*((long*) &((VectDest)->xY)) = *((long*) &((VectA)->xY )) ^ NegMask; \
 				*((long*) &((VectDest)->xZ)) = *((long*) &((VectA)->xZ )) ^ NegMask; \
 		}
+#endif /* LINUX */
 #endif
 
 #define MTH3D_M_vNegVectorORG( VectDest, VectA)                                 \

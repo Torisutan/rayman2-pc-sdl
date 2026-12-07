@@ -271,11 +271,20 @@ extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVecto
 
 #if (defined(OPTIMIZED_FOR_PC_FLOATS) || defined(MTH_RealIsFloat))
 
+#if defined(LINUX)
+/* the floats copied as 4-byte integers (long has 8 bytes on x86_64 Linux) */
+#define MTH3D_M_vCopyVector( VectDest, VectA)                                           \
+	{	((unsigned int *) (VectDest))[0]=	((unsigned int *) (VectA))[0];				\
+		((unsigned int *) (VectDest))[1]=	((unsigned int *) (VectA))[1];				\
+		((unsigned int *) (VectDest))[2]=	((unsigned int *) (VectA))[2];				\
+	}
+#else /* LINUX */
 #define MTH3D_M_vCopyVector( VectDest, VectA)                                           \
 	{	((unsigned long *) (VectDest))[0]=	((unsigned long *) (VectA))[0];				\
 		((unsigned long *) (VectDest))[1]=	((unsigned long *) (VectA))[1];				\
 		((unsigned long *) (VectDest))[2]=	((unsigned long *) (VectA))[2];				\
 	}
+#endif /* LINUX */
 
 #else
 	#define MTH3D_M_vCopyVector( VectDest, VectA)                                   \
@@ -543,6 +552,26 @@ extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVecto
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 
+#if defined(LINUX)
+/* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+#define MTH3D_M_vTranspMatrix(Mat_Dest, Mat_A)                    \
+            if( Mat_Dest==Mat_A )                                 \
+            {                                                     \
+			  int lTemp0=*((int*) &((Mat_Dest)->stCol_0.xY));	  \
+			  int lTemp1=*((int*) &((Mat_Dest)->stCol_0.xZ));	  \
+			  int lTemp2=*((int*) &((Mat_Dest)->stCol_1.xZ));   \
+			  (Mat_Dest)->stCol_0.xY=(Mat_Dest)->stCol_1.xX;	  \
+			  (Mat_Dest)->stCol_0.xZ=(Mat_Dest)->stCol_2.xX;	  \
+			  (Mat_Dest)->stCol_1.xZ=(Mat_Dest)->stCol_2.xY;	  \
+			  *((int*) &((Mat_Dest)->stCol_1.xX))=lTemp0;		  \
+			  *((int*) &((Mat_Dest)->stCol_2.xX))=lTemp1;		  \
+			  *((int*) &((Mat_Dest)->stCol_2.xY))=lTemp2;		  \
+            }                                                     \
+            else                                                  \
+            {                                                     \
+	             MTH3D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A); \
+            }
+#else /* LINUX */
 #define MTH3D_M_vTranspMatrix(Mat_Dest, Mat_A)                    \
             if( Mat_Dest==Mat_A )                                 \
             {                                                     \
@@ -560,6 +589,7 @@ extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVecto
             {                                                     \
 	             MTH3D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A); \
             }
+#endif /* LINUX */
 #else
 #define MTH3D_M_vTranspMatrix(Mat_Dest, Mat_A)                    \
             if( Mat_Dest==Mat_A )                                 \

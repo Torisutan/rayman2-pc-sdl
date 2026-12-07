@@ -356,7 +356,12 @@ INLINE long MTH_fn_fFloat2LongRoundOpt (double f)
   MTH_M_vCHK(f);
 
   f+= MTH_gs_dDecal;
+#if defined(LINUX)
+  /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+  res= *(int *)&f;
+#else /* LINUX */
   res= *(long *)&f;
+#endif /* LINUX */
 
   return (res);
 }
@@ -405,7 +410,12 @@ INLINE long  MTH_fn_fFloat2LongOpt  (double f)
     {
       f-= m;
       f+= MTH_gs_dDecal;
+#if defined(LINUX)
+      /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+      res= *(int *)&f;
+#else /* LINUX */
       res= *(long *)&f;
+#endif /* LINUX */
       return (res);
     }
   else
@@ -413,7 +423,12 @@ INLINE long  MTH_fn_fFloat2LongOpt  (double f)
       f= -f;
       f-= m;
       f+= MTH_gs_dDecal;
+#if defined(LINUX)
+      /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+      res= *(int *)&f;
+#else /* LINUX */
       res= *(long *)&f;
+#endif /* LINUX */
       return (-res);
     }
 }
@@ -428,9 +443,9 @@ INLINE float MTH_CALL MTH_fn_fSquareRootOpt(float f)
 
 #ifdef MTH_C_DEV
   {
-    unsigned long ulF = *(unsigned long *)&f;
+    unsigned int ulF = *(unsigned int *)&f;
 
-    *(unsigned long *)&res_sqrt = ((((ulF & 0x7F800000) + 0x3F800000) >> 1) & 0x7F800000)
+    *(unsigned int *)&res_sqrt = ((((ulF & 0x7F800000) + 0x3F800000) >> 1) & 0x7F800000)
                                   + MTH_g_a2048_fSquareRootTable[(ulF & 0x00FFE000) >> 13];
   }
 #else /* MTH_C_DEV */
@@ -477,9 +492,9 @@ INLINE float MTH_CALL MTH_fn_fInverseOpt(float f)
 
 #ifdef MTH_C_DEV
   {
-    unsigned long ulF = *(unsigned long *)&f;
+    unsigned int ulF = *(unsigned int *)&f;
 
-    *(unsigned long *)&res_inv = (0x7E800000 - (ulF & 0xFF800000))
+    *(unsigned int *)&res_inv = (0x7E800000 - (ulF & 0xFF800000))
                                  + MTH_g_a1024_fInverse[(ulF & 0x007FE000) >> 13];
   }
 #else /* MTH_C_DEV */
@@ -523,9 +538,9 @@ INLINE float MTH_CALL MTH_fn_fInvSquareRootOpt(float f)
 
 #ifdef MTH_C_DEV
   {
-    unsigned long ulF = *(unsigned long *)&f;
+    unsigned int ulF = *(unsigned int *)&f;
 
-    *(unsigned long *)&res_invsqrt = (((0xBD800000 - (ulF & 0x7F800000)) >> 1) & 0x7F800000)
+    *(unsigned int *)&res_invsqrt = (((0xBD800000 - (ulF & 0x7F800000)) >> 1) & 0x7F800000)
                                      + MTH_g_a2048_fInvSquareRootTable[(ulF & 0x00FFE000) >> 13];
   }
 #else /* MTH_C_DEV */
