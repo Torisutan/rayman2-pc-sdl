@@ -12,6 +12,19 @@
    (GAM/Specif/DCLoad.c; GEO/GeoMem.h defines it the same) */
 #define E_ucDynamic 0xff
 
+#if defined(WIDE_POINTERS)
+/* alignment 64 bits: the allocation unit holds a pointer of the 64-bit targets, as the
+   original's U64 branch takes 8 bytes */
+#define C_uwAllocSize (8)
+#define C_uwShiftAllocSize (3)
+
+#define unitAlloc unsigned long long
+
+#define Mmg_M_BigBoundSize(ulSize, ucAlignment) \
+                if ( (ulSize) & (unitAlloc)(ucAlignment-1)) {\
+                (ulSize) = ((ulSize) & (~((unitAlloc)(ucAlignment-1)))) + ucAlignment;\
+                }
+#else /* WIDE_POINTERS */
 #define C_uwAllocSize (4)
 #define C_uwShiftAllocSize (2)
 
@@ -27,6 +40,7 @@
                   \
                 (ulSize) = ((ulSize) & (~((unsigned long)(ucAlignment-1)))) + ucAlignment;\
                 }
+#endif /* WIDE_POINTERS */
 
 #define ModifMmgV5_1_0
 

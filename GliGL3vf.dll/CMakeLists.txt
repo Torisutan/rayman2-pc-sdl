@@ -92,6 +92,10 @@ target_include_directories(GliGL3vf PRIVATE
   ${CMAKE_SOURCE_DIR}/GliDX6vf.dll/include
   ${CMAKE_SOURCE_DIR}/Rayman2.exe/include)
 target_compile_definitions(GliGL3vf PRIVATE USE_GLI_GL USE_SDL inline=__inline)
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+  # WIDE_POINTERS: group macro of the 64-bit targets (docs/PLAN.md "Platform macros")
+  target_compile_definitions(GliGL3vf PRIVATE WIDE_POINTERS)
+endif()
 if(WIN32)
   target_compile_definitions(GliGL3vf PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
   if(CMAKE_SIZEOF_VOID_P EQUAL 8)

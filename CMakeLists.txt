@@ -462,6 +462,16 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_compile_definitions(WAVMWBVR PRIVATE LINUX)
   target_compile_definitions(APMmxBVR PRIVATE LINUX)
 endif()
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+  # WIDE_POINTERS: group macro of the 64-bit targets (WIN64, x86_64 LINUX), where pointers take
+  # 8 bytes (docs/PLAN.md "Platform macros")
+  target_compile_definitions(Rayman2 PRIVATE WIDE_POINTERS)
+  foreach(drv WAVMWBVR APMmxBVR)
+    if(TARGET ${drv})
+      target_compile_definitions(${drv} PRIVATE WIDE_POINTERS)
+    endif()
+  endforeach()
+endif()
 # Debug (--config Debug): CMake's /Od /RTC1 instead, to run the regression with run-time checks
 # (docs/BUGS.md). /O2 would conflict with /RTC1.
 target_compile_options(Rayman2 PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS} ${R2_TARGET_PREFIX})

@@ -122,7 +122,7 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 {
     struct tdstBlockInfoPriv_ *p_stMyBlockInfo = _p_stMyBlocksInfo+_ucBlockId;
     char          *p_cBegin;
-    unsigned long  ulI;
+    unitAlloc      ulI; /* an address: the allocation unit's size (pointer-sized on the 64-bit targets) */
     Mmg_unitAlloc *p_uaPtr;
     unsigned char  ucAlignment;
 
@@ -144,7 +144,7 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 
     p_cBegin = (char *)CPA_MALLOC(_ulSize);
 
-    ulI = (unsigned long)p_cBegin;
+    ulI = (unitAlloc)p_cBegin;
     Mmg_M_BigBoundSize(ulI, ucAlignment);
     if (p_cBegin != (char *)ulI)
     {
@@ -183,11 +183,11 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
         else
         {
 
-            unsigned long lTemporaryValue;
+            unitAlloc lTemporaryValue; /* an address: the allocation unit's size (pointer-sized on the 64-bit targets) */
             tdstInformationHeaderOfBolckWithoutFree *p_stInfoBlockHeader;
 
             p_stMyBlockInfo->p_cMaxMem = p_cBegin + sizeof(tdstInformationHeaderOfBolckWithoutFree);
-            lTemporaryValue = (unsigned long)p_stMyBlockInfo->p_cMaxMem;
+            lTemporaryValue = (unitAlloc)p_stMyBlockInfo->p_cMaxMem;
             Mmg_M_BigBoundSize(lTemporaryValue, ucAlignment);
             p_stMyBlockInfo->p_cMaxMem = (char *)lTemporaryValue;
             p_stMyBlockInfo->p_cMaxMem -= 1;
@@ -468,7 +468,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
         }
         else{
-                unsigned long ulI;
+                unitAlloc ulI; /* an address: the allocation unit's size (pointer-sized on the 64-bit targets) */
                 tdstInformationHeaderOfBolckWithoutFree *p_stInfoHeaderBolck =
                         (tdstInformationHeaderOfBolckWithoutFree *) p_stMyBlockInfo->p_cBeginBlock;
 
@@ -509,7 +509,7 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
                         }
                 }
 
-                ulI = (unsigned long) p_stMyBlockInfo->p_cMaxMem + 1;
+                ulI = (unitAlloc) p_stMyBlockInfo->p_cMaxMem + 1;
 
                 p_stMyBlockInfo->p_cMaxMem += ulSize;
 

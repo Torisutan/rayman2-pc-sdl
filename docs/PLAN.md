@@ -1759,6 +1759,7 @@ its condition.
 | `WIN32` | target | Windows and the Win32 API. Kept as it is; also defined on 64-bit Windows, as `_WIN32` is |
 | `WIN64` | target | 64-bit Windows, in addition to `WIN32`: only where pointer size or x86-only code matters |
 | `LINUX` | target | Linux |
+| `WIDE_POINTERS` | group | the 64-bit targets (`WIN64`, x86_64 `LINUX`), set by CMake when pointers take 8 bytes: where the original's data or allocator units hold a pointer (`MMG/CpaMmg.h` allocation unit, as the original's `U64` branch); decided 07.12.2026 |
 | `OSX` | target | macOS (in scope, postponed) |
 | `PSP` | target | PSP |
 | `WIIU` | target | Wii U |
