@@ -44,7 +44,13 @@ typedef struct COL_tdstCollisionCase_
     void            *hDynamicMaterial;
     void            *hStaticMaterial;
     void            *p_vParameter1;
+#if defined(LINUX)
+    /* 4-byte integers (long has 8 bytes on x86_64 Linux): the table is also read as
+       DNM_tdstMecObstacle, whose obstacle type sits here */
+    int              sParameter2;
+#else /* LINUX */
     long             sParameter2;
+#endif /* LINUX */
     ACP_tdxIndex     xDynamicGeomEntity;
     ACP_tdxIndex     xStaticGeomEntity;
     MTH3D_tdstVector stTranslation;
