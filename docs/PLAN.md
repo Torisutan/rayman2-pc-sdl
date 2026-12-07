@@ -2038,7 +2038,8 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   reached through nodes), super-objects 17,195, persos 10,912, brains 5,015. The option on
   builds with MSVC (Win32, not run). Open: `ulNoComportInitDefault` and `ulNoComportInit` hold a
   behaviour in an `unsigned long` (as the original): fine where `long` is pointer-wide (x86,
-  LP64), not on LLP64 (Windows x64): decide with the `WIN64` target.
+  LP64), not on LLP64 (Windows x64): decided 07.12.2026, pointer-wide on `WIN64` only
+  (`docs/DEVIATIONS.md` 73).
   Next: the designer variables (`fn_pstLoadDsgVar`, the mind's memory: declaration, info,
   default/initial/current buffers; lists and arrays by type). The buffers' offsets are written
   for 4-byte pointers: a 64-bit target needs its own offsets (a layout rule from the variable

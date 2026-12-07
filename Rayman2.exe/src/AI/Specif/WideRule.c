@@ -342,9 +342,8 @@ static AI_tdstScriptAI *fn_pstLoadScriptAI(SNA_tdxWideAddress _xScriptAI)
     p_stScriptAI->ucActionTableNbEntry = SNA_fn_ucWideReadByte(_xScriptAI + C_ulScriptAIActionTableNbEntry);
     p_stScriptAI->p_stComport = fn_pstLoadComportList(SNA_fn_xWideReadPointer(_xScriptAI + C_ulScriptAIComport),
                                                       p_stScriptAI->ulNbComport);
-    /* a pointer in an unsigned long (as the original): a target whose long is narrower than
-       its pointers cannot hold it (docs/PLAN.md "64-bit data") */
-    SNA_fn_vWideLoadRef(&p_stScriptAI->ulNoComportInitDefault, sizeof(unsigned long),
+    /* a pointer in an unsigned long (as the original; pointer-wide on Windows x64, AI/AI_types.h) */
+    SNA_fn_vWideLoadRef(&p_stScriptAI->ulNoComportInitDefault, sizeof(p_stScriptAI->ulNoComportInitDefault),
                         SNA_fn_xWideReadPointer(_xScriptAI + C_ulScriptAINoComportInitDefault), eWideKindComport);
     return p_stScriptAI;
 }
@@ -549,7 +548,7 @@ static AI_tdstIntelligence *fn_p_stLoadIntelligence(SNA_tdxWideAddress _xIntelli
     p_stIntelligence->p_stActionTable =
         fn_p_stLoadActionTable(SNA_fn_xWideReadPointer(_xIntelligence + C_ulIntelligenceActionTable));
     /* a pointer in an unsigned long, as ulNoComportInitDefault */
-    SNA_fn_vWideLoadRef(&p_stIntelligence->ulNoComportInit, sizeof(unsigned long),
+    SNA_fn_vWideLoadRef(&p_stIntelligence->ulNoComportInit, sizeof(p_stIntelligence->ulNoComportInit),
                         SNA_fn_xWideReadPointer(_xIntelligence + C_ulIntelligenceNoComportInit), eWideKindComport);
     return p_stIntelligence;
 }

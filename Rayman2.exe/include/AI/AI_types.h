@@ -55,7 +55,13 @@ typedef struct AI_tdstScriptAI_
 {
     void          *p_stComport;
     unsigned long  ulNbComport;
+#if defined(WIN64)
+    /* a behaviour's address: an integer as wide as a pointer (the original's unsigned long has
+       4 bytes on Windows x64; docs/DEVIATIONS.md) */
+    unsigned __int64 ulNoComportInitDefault;
+#else /* WIN64 */
     unsigned long  ulNoComportInitDefault;
+#endif /* WIN64 */
     unsigned char  ucActionTableNbEntry;
 } AI_tdstScriptAI;
 
@@ -73,7 +79,12 @@ typedef struct AI_tdstIntelligence_
     void             *p_stCurrentComport;
     void             *p_stPrevComport;
     AI_tdstActionTable *p_stActionTable;
+#if defined(WIN64)
+    /* as ulNoComportInitDefault */
+    unsigned __int64  ulNoComportInit;
+#else /* WIN64 */
     unsigned long     ulNoComportInit;
+#endif /* WIN64 */
 } AI_tdstIntelligence;
 
 /* 0x004A417C */
