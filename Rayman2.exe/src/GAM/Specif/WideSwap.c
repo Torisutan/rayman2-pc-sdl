@@ -228,6 +228,10 @@ static void fn_vFillBlockNamed(void *_p_vBlock, unsigned long _ulBytes, GAM_tdeW
     unsigned long ulIndex;
     unsigned long ulOverride;
 
+    /* away from the retail layout the block's dwords are not its members: mode 3 has filled
+       the block by named members already (GAM_fn_vWideFillFix, ..Level) */
+    if (!GAM_M_bWideRetailLayout())
+        return;
     for (ulDword = 0; ulDword < _ulBytes / 4; ulDword++)
     {
         eKind = _eKind;
