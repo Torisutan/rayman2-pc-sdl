@@ -84,15 +84,15 @@ void SHW_fn_vInitShadow(GLD_tdhDevice _hGLDDevice)
 
 extern unsigned long  AI_g_ulSpoMask;
 extern float          SCT_PC_g_xMirrorHeightOffset;   /* 0x005040D4 */
-extern void __cdecl GEO_vSetPointOfObject(void *hObject, MTH3D_tdstVector *p_stPoint,
-                                          short xIndexOfPoint);
-extern void __cdecl GEO_vSetUVOfIndexedTriangles(void *hObject, short hElement, short xUVIdx,
-                                                 void *p_stUV);
-extern void __cdecl GEO_vSetFaceOfIndexedTriangles(void *hObject, short hElement, short xFace,
-                                                   short x1, short x2, short x3);
-extern void __cdecl GEO_vSetIndexedUVOfFaceOfIndexedTriangles(void *hObject, short hElement,
-                                                              short xFace, short xUV1, short xUV2,
-                                                              short xUV3);
+extern void __cdecl GEO_vSetPointOfObject(ACP_tdxHandleOfObject hObject, MTH3D_tdstVector *p_stPoint,
+                                          ACP_tdxIndex xIndexOfPoint);
+extern void __cdecl GEO_vSetUVOfIndexedTriangles(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement, ACP_tdxIndex xUVIdx,
+                                                 ACP_tdst2DUVValues *p_stUV);
+extern void __cdecl GEO_vSetFaceOfIndexedTriangles(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement, ACP_tdxIndex xFace,
+                                                   ACP_tdxIndex x1, ACP_tdxIndex x2, ACP_tdxIndex x3);
+extern void __cdecl GEO_vSetIndexedUVOfFaceOfIndexedTriangles(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement,
+                                                              ACP_tdxIndex xFace, ACP_tdxIndex xUV1, ACP_tdxIndex xUV2,
+                                                              ACP_tdxIndex xUV3);
 
 /* 0x0044C440 */
 void SHW_fn_vInitShadowCounter(void)
