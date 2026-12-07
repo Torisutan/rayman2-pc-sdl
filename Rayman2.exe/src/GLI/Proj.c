@@ -15,7 +15,12 @@ typedef struct GLI_tdstAligned2DVector_
     MTH_tdxReal   xX;
     MTH_tdxReal   xY;
     MTH_tdxReal   xOoZ;
+#if defined(LINUX)
+    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+    unsigned int  ulPackedColor;
+#else /* LINUX */
     unsigned long ulPackedColor;
+#endif /* LINUX */
 }
 GLI_tdstAligned2DVector;
 
@@ -133,12 +138,22 @@ void __cdecl GLI_xSerialProjectionNoTrans  (	struct GLI_tdstCamera_ *p_stCam ,
     xClip = 8000.0f;
     for (; p_stDest < p_stLast; p_stDest++, p_stSource++)
     {
+#if defined(LINUX)
+        /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+        if (*(int *)&p_stSource->xZ < *(int *)&p_stCam->xNear)
+        {
+            *(unsigned int *)&p_stDest->xOoZ |= 0x80000000;
+            *(unsigned int *)&p_stDest->xX = (~*(unsigned int *)&p_stSource->xX & 0x80000000) | *(unsigned int *)&xClip;
+            *(unsigned int *)&p_stDest->xY = (~*(unsigned int *)&p_stSource->xY & 0x80000000) | *(unsigned int *)&xClip;
+        }
+#else /* LINUX */
         if (*(long *)&p_stSource->xZ < *(long *)&p_stCam->xNear)
         {
             *(unsigned long *)&p_stDest->xOoZ |= 0x80000000;
             *(unsigned long *)&p_stDest->xX = (~*(unsigned long *)&p_stSource->xX & 0x80000000) | *(unsigned long *)&xClip;
             *(unsigned long *)&p_stDest->xY = (~*(unsigned long *)&p_stSource->xY & 0x80000000) | *(unsigned long *)&xClip;
         }
+#endif /* LINUX */
         else
         {
             xInv = MTH_fn_fInverseOpt(p_stSource->xZ);
@@ -170,12 +185,22 @@ void __cdecl GLI_xSerialProjection ( struct GLI_tdstCamera_ *p_stCam ,
     case GLI_C_lPersCamWithoutDistorsion:
         for (; p_stDest < p_stLast; p_stDest++, p_stSource++)
         {
+#if defined(LINUX)
+            /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+            if (*(int *)&p_stSource->xZ < *(int *)&p_stCam->xNear)
+            {
+                *(unsigned int *)&p_stDest->xOoZ |= 0x80000000;
+                *(unsigned int *)&p_stDest->xX = (~*(unsigned int *)&p_stSource->xX & 0x80000000) | *(unsigned int *)&xClip;
+                *(unsigned int *)&p_stDest->xY = (~*(unsigned int *)&p_stSource->xY & 0x80000000) | *(unsigned int *)&xClip;
+            }
+#else /* LINUX */
             if (*(long *)&p_stSource->xZ < *(long *)&p_stCam->xNear)
             {
                 *(unsigned long *)&p_stDest->xOoZ |= 0x80000000;
                 *(unsigned long *)&p_stDest->xX = (~*(unsigned long *)&p_stSource->xX & 0x80000000) | *(unsigned long *)&xClip;
                 *(unsigned long *)&p_stDest->xY = (~*(unsigned long *)&p_stSource->xY & 0x80000000) | *(unsigned long *)&xClip;
             }
+#endif /* LINUX */
             else
             {
                 xInv = MTH_fn_fInverseOpt(p_stSource->xZ);

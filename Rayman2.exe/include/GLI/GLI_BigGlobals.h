@@ -21,7 +21,12 @@ typedef struct GLI_tdstAligned2DVector_
     MTH_tdxReal   xX;
     MTH_tdxReal   xY;
     MTH_tdxReal   xOoZ;
+#if defined(LINUX)
+    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
+    unsigned int  ulPackedColor;
+#else /* LINUX */
     unsigned long ulPackedColor;
+#endif /* LINUX */
 }
 GLI_tdstAligned2DVector;
 
