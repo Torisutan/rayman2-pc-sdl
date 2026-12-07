@@ -2753,6 +2753,12 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     local copy with the asserts neutralised links (06.12.2026).
   - (e) Done when both 64-bit builds boot and the sweep (Menu + 70) runs without a crash, and
     the regression states (`regress.py` suite reports) equal the 32-bit build's.
+    **Done (07.12.2026).** x86_64 `LINUX` (gcc, WSL) and `WIN64` (MSVC `-A x64`, GL3 driver):
+    Menu + 70 levels ok, and the regression states of every level, field by field, equal the
+    32-bit build's sweep (`--frames 30`; x86_64 since 07.12.2026, `WIN64` since c369c31). The
+    last `WIN64` differences were 4-byte `long` meeting 8-byte stores: the sound object handle
+    on kill, the input module's copy of the AI parameter union, and the text/caps designer
+    variable setters folded into the way point's (DEVIATIONS 75, 77, 80).
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
