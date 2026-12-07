@@ -25,6 +25,7 @@
 #include <string.h>
 
 #include "GAM/GAM_types.h"
+#include "GLD/GLD_Pub.h"
 #include "GAM/ObjType.h"
 #include "ALW/ALW.h"
 #include "ALW/ALW_globals.h"
@@ -334,6 +335,17 @@ typedef struct tdstMember_
     M_stMember(_Type, _Position.stTranslationVector, (_uwRetail) + 0x04, C_ucMemberBytes, 0x0C), \
     M_stMember(_Type, _Position.stRotationMatrix, (_uwRetail) + 0x10, C_ucMemberBytes, 0x24), \
     M_stMember(_Type, _Position.stTransformMatrix, (_uwRetail) + 0x34, C_ucMemberBytes, 0x24)
+/* a GLD_tdstViewportAttributes the engine structure keeps as bytes (order M93), field by field */
+#define M_stViewportField(_Type, _Attr, _Field, _uwRetail, _ucKind, _uwCount) \
+    { (_uwRetail), (unsigned short)(offsetof(_Type, _Attr) + offsetof(GLD_tdstViewportAttributes, _Field)), \
+      (_uwCount), (_ucKind) }
+#define M_stViewportAttr(_Type, _Attr, _uwRetail) \
+    M_stViewportField(_Type, _Attr, dwInitialHeight, (_uwRetail), C_ucMemberULong, 22), \
+    M_stViewportField(_Type, _Attr, iOffsetPosX, (_uwRetail) + 0x58, C_ucMemberBytes, 8), \
+    M_stViewportField(_Type, _Attr, p_cVirtualScreen, (_uwRetail) + 0x60, C_ucMemberPointer, 1), \
+    M_stViewportField(_Type, _Attr, lPitch, (_uwRetail) + 0x64, C_ucMemberLong, 1), \
+    M_stViewportField(_Type, _Attr, p_vSpecificToXD, (_uwRetail) + 0x68, C_ucMemberPointer, 1), \
+    M_stViewportField(_Type, _Attr, hDevice, (_uwRetail) + 0x6C, C_ucMemberBytes, 4)
 
 static const tdstMember gs_a_stInputMember[] =
 {
@@ -402,13 +414,12 @@ static const tdstMember gs_a_stEngineMember[] =
     M_stMember(GAM_tdstEngineStructure, stEngineTimer.ulTickPerMS, 0x0D0, C_ucMemberULong, 1),
     M_stMember(GAM_tdstEngineStructure, hGLDDevice, 0x0D4, C_ucMemberBytes, 2),
     M_stMember(GAM_tdstEngineStructure, hGLDViewport, 0x0D6, C_ucMemberBytes, 2),
-    /* the viewport attributes as bytes until their type is the original's (order M93) */
-    M_stMember(GAM_tdstEngineStructure, stViewportAttr, 0x0D8, C_ucMemberBytes, 0x70),
+    M_stViewportAttr(GAM_tdstEngineStructure, stViewportAttr, 0x0D8),
     M_stMember(GAM_tdstEngineStructure, p_stGameViewportCamera, 0x148, C_ucMemberPointer, 1),
     M_stMember(GAM_tdstEngineStructure, hDrawSem, 0x14C, C_ucMemberPointer, 1),
     M_stMember(GAM_tdstEngineStructure, hGLDFixViewport, 0x150, C_ucMemberBytes, 2),
     M_stMember(GAM_tdstEngineStructure, a_ucReserved_152, 0x152, C_ucMemberBytes, 2),
-    M_stMember(GAM_tdstEngineStructure, stFixViewportAttr, 0x154, C_ucMemberBytes, 0x70),
+    M_stViewportAttr(GAM_tdstEngineStructure, stFixViewportAttr, 0x154),
     M_stMember(GAM_tdstEngineStructure, stFixAttributes3D, 0x1C4, C_ucMemberBytes, 8),
     M_stMember(GAM_tdstEngineStructure, p_stFixCamera, 0x1CC, C_ucMemberPointer, 1),
     M_stMember(GAM_tdstEngineStructure, a_hViewportArray, 0x1D0, C_ucMemberPointer, 1),
