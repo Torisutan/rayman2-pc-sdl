@@ -68,9 +68,16 @@ typedef struct FIL_tdstGF_ {
 
 #pragma pack(push, 1)
 typedef struct FIL_tdstRealGFFileHeader_ {
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int   ulFormat;
+    unsigned int   ulWidth;
+    unsigned int   ulHeight;
+#else /* LINUX */
     unsigned long  ulFormat;
     unsigned long  ulWidth;
     unsigned long  ulHeight;
+#endif /* LINUX */
     unsigned char  ucBpp;
     unsigned char  ucRLECode;
 } FIL_tdstRealGFFileHeader;
