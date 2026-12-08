@@ -1,6 +1,9 @@
 # Linux packages, 32-bit (i686: the i386 toolchain) and 64-bit (x86_64: the level data widened at
 # load, R2_WIDE_LEVELS) x86: builds the engine and makes the .deb, the AppImage and the tarball
-# (tools/linux/package.sh). Debian trixie: the first release with SDL3 for i386.
+# (tools/linux/package.sh). The .deb on Debian trixie (the first release with SDL3 for i386, which
+# the .deb depends on). The AppImage and the tarball on Ubuntu 22.04 with SDL3 built from source:
+# they need the glibc they were built against or newer, so the older base lets them run on more
+# systems (glibc 2.35: Ubuntu 22.04, Debian 12, SteamOS 3, the AppImage catalog's test machine).
 # Packages hold the engine only, no game data.
 name: linux
 
@@ -14,10 +17,12 @@ on:
 jobs:
   package:
     runs-on: ubuntu-latest
-    container: debian:trixie
+    container: ${{ matrix.image }}
     strategy:
       fail-fast: false
       matrix:
+        arch: [i686, x86_64]
+        kind: [deb, appimage]
         include:
           - arch: i686
             deb: i386
@@ -27,18 +32,28 @@ jobs:
             deb: amd64
             cmake: -DR2_WIDE_LEVELS=ON -DCMAKE_C_FLAGS=-ffp-contract=off
             pkgconfig: /usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          - kind: deb
+            image: debian:trixie
+            packages: deb
+          - kind: appimage
+            image: ubuntu:22.04
+            packages: appimage tarball
     env:
       # appimagetool runs without FUSE in the container
       APPIMAGE_EXTRACT_AND_RUN: 1
       D: ${{ matrix.deb }}
+      DEBIAN_FRONTEND: noninteractive
     steps:
       - name: Toolchain
         run: |
           dpkg --add-architecture i386
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates curl git file xz-utils \
-            cmake ninja-build gcc-multilib pkgconf python3 libsdl3-dev:$D \
-            appstream desktop-file-utils
+            cmake ninja-build gcc-multilib pkgconf python3 appstream desktop-file-utils
+          # the .deb builds against Debian's SDL3 (its dependency); the AppImage builds its own
+          if [ ${{ matrix.kind }} = deb ]; then
+            apt-get install -y --no-install-recommends libsdl3-dev:$D
+          fi
           # headers of the backends the AppImage's SDL3 loads at run time (its docs/README-linux.md)
           apt-get install -y --no-install-recommends wayland-protocols \
             libx11-dev:$D libxext-dev:$D libxcursor-dev:$D libxi-dev:$D libxfixes-dev:$D \
@@ -64,16 +79,11 @@ jobs:
           echo "VERSION=$v" >> "$GITHUB_ENV"
           echo "version $v"
 
-      - name: Build
-        run: |
-          cmake -S . -B build-linux -G Ninja ${{ matrix.cmake }} -DCMAKE_BUILD_TYPE=Release \
-            -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
-          cmake --build build-linux
-
       # SDL3 for the AppImage: the upstream release with its default run-time loading of the video
       # and audio backends (SDL_DEPS_SHARED), so it links only the C runtime. Debian's
       # libSDL3.so.0 links them directly (tools/linux/package.sh). The .deb uses Debian's.
       - name: SDL3 for the AppImage
+        if: matrix.kind == 'appimage'
         env:
           SDL3_VERSION: 3.4.20
           SDL3_SHA256: f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f
@@ -86,11 +96,22 @@ jobs:
             cmake -S SDL3-$SDL3_VERSION -B build-sdl3 -G Ninja \
             ${{ matrix.arch == 'i686' && '--toolchain "$PWD/tools/linux-i686.cmake"' || '' }} \
             -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF \
-            -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+            -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF \
+            -DCMAKE_INSTALL_PREFIX=$PWD/sdl3 -DCMAKE_INSTALL_LIBDIR=lib
           cmake --build build-sdl3
-          echo "SDL3_LIB=$PWD/build-sdl3/libSDL3.so.0" >> "$GITHUB_ENV"
+          cmake --install build-sdl3
+          # the engine builds against it (find_package(SDL3 CONFIG))
+          echo "SDL3_LIB=$PWD/sdl3/lib/libSDL3.so.0" >> "$GITHUB_ENV"
+          echo "SDL3_PREFIX=-DCMAKE_PREFIX_PATH=$PWD/sdl3" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          cmake -S . -B build-linux -G Ninja ${{ matrix.cmake }} ${SDL3_PREFIX:-} -DCMAKE_BUILD_TYPE=Release \
+            -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+          cmake --build build-linux
 
       - name: AppImage tools
+        if: matrix.kind == 'appimage'
         run: |
           mkdir -p tools-dl
           curl -fsSL -o tools-dl/appimagetool \
@@ -102,12 +123,13 @@ jobs:
       - name: Package
         run: |
           APPIMAGETOOL=$PWD/tools-dl/appimagetool APPIMAGE_RUNTIME=$PWD/tools-dl/runtime \
-            sh tools/linux/package.sh "$VERSION" build-linux dist deb appimage tarball
+            sh tools/linux/package.sh "$VERSION" build-linux dist ${{ matrix.packages }}
           ls -l dist
 
       - uses: actions/upload-artifact@v7
         with:
-          name: rayman2-pc-sdl-${{ env.VERSION }}-linux-${{ matrix.arch }}
+          name: rayman2-pc-sdl-${{ env.VERSION }}-linux-${{ matrix.arch }}-${{ matrix.kind }}
+          if-no-files-found: error
           path: |
             dist/*.deb
             dist/*.AppImage

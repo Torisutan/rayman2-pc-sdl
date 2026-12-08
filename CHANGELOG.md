@@ -3,6 +3,12 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
+## Unreleased
+
+### Releases
+- Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so
+  they also run on Ubuntu 22.04, Debian 12 and SteamOS 3. The `.deb` files are unchanged.
+
 ## v0.5.0 (2026-12-08)
 
 64-bit builds, a folder dialog at the first start, RecompLauncher support, arithmetic as the

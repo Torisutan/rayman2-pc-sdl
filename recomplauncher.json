@@ -28,6 +28,6 @@
   ],
   "system": {
     "windows": { "graphics": { "opengl": "3.3" } },
-    "linux": { "glibc": "2.38", "graphics": { "opengl": "3.3" } }
+    "linux": { "glibc": "2.35", "graphics": { "opengl": "3.3" } }
   }
 }
