@@ -7563,7 +7563,7 @@
 "addr": "0x00429890",
 "name": "GLI_vDrawWorldSprite",
 "src": "src/GLI/u_Draw.c",
-"len": 672,
+"len": 673,
 "verdict": "MISMATCH"
 },
 {
