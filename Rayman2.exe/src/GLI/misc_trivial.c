@@ -110,13 +110,13 @@ void GLI_fnv_SetDeviceName(char *name)
     strcpy((char *)GLI_PC_g_szEnumModesDevice, name);
 }
 
-void GLI_fnv_SetModeByString(char *param_1)
+void GLI_fnv_SetModeByString(char *szMode)
 {
     char *p;
 
-    *param_1 = '1';
+    *szMode = '1';
     GLI_PC_g_ulModeRequestedFlag = 1;
-    p = strchr(param_1, '-');
+    p = strchr(szMode, '-');
     if (p != (char *)0)
     {
         GLI_PC_g_ulRequestedWidth = (unsigned long)atoi(p + 1);
@@ -162,9 +162,9 @@ void __cdecl GLI_PC_fn_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch,
 }
 
 /* 0x00422000 */
-void __cdecl FUN_00422000(int arg)
+void __cdecl GLI_PC_fn_vSetAMirrorIsDetected(int bDetected)
 {
-    GLI_BIG_GLOBALS->lAMirrorIsDetected = (arg != 0) ? 3 : 0;
+    GLI_BIG_GLOBALS->lAMirrorIsDetected = (bDetected != 0) ? 3 : 0;
 }
 
 /* 0x00422020 */
@@ -690,28 +690,12 @@ int __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p)
 }
 
 /* 0x0042b2b0 */
-#if defined(WIN64)
-/* the RLI table holds pointers: read it as such (docs/DEVIATIONS.md) */
-struct ISI_tdstRLI_ *__cdecl GLI_hGetRLI(void *p, unsigned int idx)
-{
-    GEO_tdstVisualSet *hVisualSet = p;
-    int iIdx = (int)(idx & 0xff);
-    if (iIdx < hVisualSet->lNumberOfRLI)
-        return hVisualSet->d_hRLI[iIdx];
-    return 0;
-}
-#else /* WIN64 */
-unsigned long __cdecl GLI_hGetRLI(void *p, unsigned int idx)
+ACP_tdxHandleToRadiosity __cdecl GLI_hGetRLI(void *p, unsigned int idx)
 {
     GEO_tdstVisualSet *hVisualSet = p;
     int iIdx = (int)(idx & 0xff);
     int iCount = hVisualSet->lNumberOfRLI;
-    unsigned long *p_uArr;
     if (iIdx < iCount)
-    {
-        p_uArr = (unsigned long *)hVisualSet->d_hRLI;
-        return p_uArr[iIdx];
-    }
-    return 0;
+        return hVisualSet->d_hRLI[iIdx];
+    return NULL;
 }
-#endif /* WIN64 */

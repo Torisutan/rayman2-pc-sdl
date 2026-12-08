@@ -6,6 +6,8 @@
 #endif
 #include "cpa_expt.h"
 #include "SCT/Sector.h"
+#include "GLD/GLD_Pub.h"
+struct GLD_tdstViewportAttributes_;
 
 /* 0x0044BE50 */
 extern CPA_EXPORT HIE_tdstSuperObject *SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *_SECT_hFatherSector,
@@ -78,6 +80,16 @@ __inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetNextActivityN
     { return(LST2_M_StaticGetNextElement( _hActNode)); }
 
 extern CPA_EXPORT BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSectorObject _hSector);
+
+/* 0x0044B740 */
+extern CPA_EXPORT void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
+	MTH3D_tdstVector *_p_stAbsolutePositionOfCamera,
+	GLD_tdhDevice _hDevice,
+	GLD_tdhViewport _hViewport,
+	struct GLD_tdstViewportAttributes_ *_p_stVpt,
+	HIE_tdstSuperObject *_hSprObjSector ,
+	long _lDrawMask
+);
 
 /* 0x0044C2C0 */
 extern CPA_EXPORT ACP_tdxBool SECT_fn_bIsThisSectorVirtual (HIE_tdstSuperObject *_hSprObjSector);

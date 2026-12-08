@@ -27,7 +27,7 @@ EXTERN float AI_AIR_xPoints;
 EXTERN float AI_AIR_xPointsMax;
 EXTERN unsigned long AI_g_xMask;
 EXTERN unsigned long AI_g_ulCollideTimeCounter;
-EXTERN unsigned long AI_SAV_g_ulFlag4b9c10;   /* 0x004B9C10 */
+EXTERN unsigned long AI_PC_g_ulReinitAIAtLevelChange;   /* 0x004B9C10 */
 EXTERN unsigned char bSomethingDone;
 EXTERN unsigned char ucIsInSchedule;
 EXTERN unsigned char g_ucIsInMacro;
@@ -43,21 +43,11 @@ extern float AI_PAD_xTrueAnalogForceG;
 extern float AI_PAD_xRotationAngleG;
 extern long AI_PAD_lDirectionSector;
 /* 0x4B9B88 */
-#if defined(WIN64)
-/* the keys' entry elements (from the AI parameter's ulValue): integers as wide as a pointer
-   (docs/DEVIATIONS.md) */
-EXTERN unsigned __int64 AI_PAD_hKeyLeft;
-EXTERN unsigned __int64 AI_PAD_hKeyRight;
-EXTERN unsigned __int64 AI_PAD_hKeyDown;
-EXTERN unsigned __int64 AI_PAD_hKeyUp;
-EXTERN unsigned __int64 AI_PAD_hKeySlow;
-#else /* WIN64 */
-EXTERN unsigned long AI_PAD_hKeyLeft;
-EXTERN unsigned long AI_PAD_hKeyRight;
-EXTERN unsigned long AI_PAD_hKeyDown;
-EXTERN unsigned long AI_PAD_hKeyUp;
-EXTERN unsigned long AI_PAD_hKeySlow;
-#endif /* WIN64 */
+EXTERN struct IPT_tdstEntryElement_ *AI_PAD_hKeyLeft;
+EXTERN struct IPT_tdstEntryElement_ *AI_PAD_hKeyRight;
+EXTERN struct IPT_tdstEntryElement_ *AI_PAD_hKeyDown;
+EXTERN struct IPT_tdstEntryElement_ *AI_PAD_hKeyUp;
+EXTERN struct IPT_tdstEntryElement_ *AI_PAD_hKeySlow;
 EXTERN float AI_PAD_xPrevY;
 EXTERN float AI_PAD_xPrevX;
 EXTERN long AI_PAD_lCurXValue;

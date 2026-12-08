@@ -19,44 +19,30 @@ static const unsigned long AI_OPER_xOne_bits        = 0x3F800000u;
 /* 0x00482F10 */
 unsigned char __cdecl fn_ucAreThereFloatIfYesConvertThem(AI_tdstGetSetParam *p_stParam1,
                                                          AI_tdstGetSetParam *p_stParam2);
-#define AI_M_pfn_fn_ucAreThereFloatIfYesConvertThem  fn_ucAreThereFloatIfYesConvertThem
 
-#define AI_M_pfn_fn_p_stSkipThisArgument    fn_p_stSkipThisArgument
-
-#define AI_M_pfn_fn_p_stOperatorGetPerso  fn_p_stOperatorGetPerso
 /* 0x00481CB0 */
 extern void __cdecl fn_vOperatorGetDsgVar(unsigned char ucVarId, unsigned char ucIndex,
                                           HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue);
-#define AI_M_pfn_fn_vOperatorGetDsgVar  fn_vOperatorGetDsgVar
 #include "AI/EnumFild.h"
 /* 0x00481D70 */
 extern void __cdecl fn_vOperatorGetField(tdeFieldId eFieldId, HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue);
-#define AI_M_pfn_fn_vOperatorGetField   fn_vOperatorGetField
-
-#define AI_M_pfn_fn_vSetUltraOperatorPerso   fn_vSetUltraOperatorPerso
 
 /* 0x004810C0 */
 extern unsigned char __cdecl fn_ucGetTreeNbParam(AI_tdstNodeInterpret *p_stTree);
-#define AI_M_pfn_fn_ucGetTreeNbParam   fn_ucGetTreeNbParam
 /* 0x00482450 */
 extern void __cdecl fn_vGetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,
         tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, tdeFieldId eFieldId,
         AI_tdstGetSetParam *p_stValue);
-#define AI_M_pfn_fn_vGetFieldOrDsgVarForAffectOperator          fn_vGetFieldOrDsgVarForAffectOperator
 /* 0x004824A0 */
 extern void __cdecl fn_vSetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,
         tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, tdeFieldId eFieldId,
         AI_tdstGetSetParam *p_stValue);
-#define AI_M_pfn_fn_vSetFieldOrDsgVarForAffectOperator          fn_vSetFieldOrDsgVarForAffectOperator
 /* 0x00482420 */
 extern void __cdecl fn_vOperatorSetDsgVar(unsigned char ucVarId, unsigned char ucIndex,
                                           HIE_tdstSuperObject *hSuperObjPerso, AI_tdstGetSetParam *p_stValue);
-#define AI_M_pfn_fn_vOperatorSetDsgVar     fn_vOperatorSetDsgVar
 /* 0x00482520 */
 extern void __cdecl fn_vSetVectorComponentForAffectOperator(unsigned char ucXYZflag, MTH3D_tdstVector *p_stVector, MTH_tdxReal xReal);
 extern void __cdecl fn_vBuildVectorForAffectOperator(unsigned char ucXYZflag, AI_tdstGetSetParam *p_stParam, MTH_tdxReal xReal);
-#define AI_M_pfn_fn_vSetVectorComponentForAffectOperator   fn_vSetVectorComponentForAffectOperator
-#define AI_M_pfn_fn_vBuildVectorForAffectOperator fn_vBuildVectorForAffectOperator
 
 /* 0x0049CD0C */
 static const unsigned long AI_OPER_xZero_bits = 0x00000000u;
@@ -320,7 +306,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDotOperator(
     long                 eTypeInterpret;
     unsigned char        ucIndex = 0;
 
-    p_stTree = AI_M_pfn_fn_p_stOperatorGetPerso(p_SuperObjPerso, p_stTree, &hSuperObjPerso);
+    p_stTree = fn_p_stOperatorGetPerso(p_SuperObjPerso, p_stTree, &hSuperObjPerso);
 
     eTypeInterpret = p_stTree->eType;
 

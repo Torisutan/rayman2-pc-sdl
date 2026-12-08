@@ -97,16 +97,9 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
 
 #include "GAM/ia_dnm.h"
 
-#define AI_M_pfn_M_AIFatalError_fn1(uwError) \
-    fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
-
-#define AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1        fn_ucGetFunctionUltraOperator
-
 #define C_ucPlanxOy 0
 #define C_ucPlanyOz 1
 #define C_ucPlanzOx 2
-
-#define AI_M_pfn_fn_p_stSkipThisArgument  fn_p_stSkipThisArgument
 
 #include "GEO/GeoObj.h"
 #include "GEO/Element.h"
@@ -137,14 +130,8 @@ static __inline unsigned char AI_F1_uc3dDataGetLightComputationFrequency(MS_tdxH
 #define AI_OPT_p_lSoundVolumeLineSound  (GAM_g_lSoundVolumeLineSound)
 /* 0x00404E20 */
 extern unsigned char __cdecl GAM_fn_bIsSlotValid(short _wSlotdId);
-#define AI_M_pfn_GAM_fn_bIsSlotValid    GAM_fn_bIsSlotValid
-
-/* 0x0047AD80 */
-long __cdecl fn_xMSSoundGetSaturationDistance(void *h_MSSound);
-long __cdecl fn_xMSSoundGetBackGroundDistance(void *h_MSSound);
 
 #include "AI/AITools.h"
-#define AI_M_pfn_fn_pstGetDNMReport_fn1   fn_pstGetDNMReport
 
 #define AI_C_WOT_ulNoObstacle  0x00000000UL
 #define AI_C_WOT_ulGround      0x00000001UL
@@ -167,10 +154,8 @@ long __cdecl fn_xMSSoundGetBackGroundDistance(void *h_MSSound);
 #include "DNM/DNM_types.h"
 /* 0x00479220 */
 extern unsigned short __cdecl fn_xMaskOfObstacle(void *_p_stObstacle);
-#define AI_M_pfn_fn_xMaskOfObstacle_fn1       fn_xMaskOfObstacle
 
 #include "GMT/GMT_types.h"
-#define AI_M_pfn_GMT_xTestCollideIdType_fn1   GMT_fn_xTestCollideIdentifierTypeOfGameMaterial
 
 #define AI_C_xDegToRad_f1   0.017453292f
 
@@ -204,23 +189,17 @@ static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleTo
 }
 
 #include "IPT/IPT.h"
-#define AI_M_pfn_pc_szResolveButtonName  FUN_0042E540
 
 /* 0x004221F0 */
 extern long __cdecl pc_GLI_lGetNbResolutions(void);
-#define AI_M_pfn_pc_GLI_lGetNbResolutions    pc_GLI_lGetNbResolutions
 extern long __cdecl pc_GLI_lGetCurrentResolution(void);
 extern long __cdecl pc_GLI_bGetResolutionName(long lMode, char *szName);
-#define AI_M_pfn_pc_GLI_lGetCurrentResolution pc_GLI_lGetCurrentResolution
-#define AI_M_pfn_pc_GLI_vGetResolutionName   pc_GLI_bGetResolutionName
 #include "GAM/GAM_pc.h"
-#define AI_M_pfn_fn_lGetNbAvailableSlots     fn_lGetNbAvailableSlots
 
 char AI_PC_szResolutionNameBuf[60];
 
 /* 0x0047AC70 */
 extern long __cdecl pc_GLI_lSaveVideoModeToConfig(void);
-#define AI_M_pfn_pc_GLI_lSaveVideoModeToConfig  pc_GLI_lSaveVideoModeToConfig
 
 /* 0x0047AC90 */
 extern long __cdecl pc_GLI_lIsResolutionAvailable(long lSlot);
@@ -896,9 +875,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4VitesseHorizontaleDuPerso(
     MTH_tdxReal          xValue = 0;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
-    if ((p_stDynamReport = AI_M_pfn_fn_pstGetDNMReport_fn1(hNewSuperObjPerso)) == NULL)
+    if ((p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso)) == NULL)
         return p_stTree;
 
     switch (eFuncId)
@@ -912,7 +891,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4VitesseHorizontaleDuPerso(
         return p_stTree;
 
     default:
-        AI_M_pfn_M_AIFatalError_fn1(0x27);
+        M_AIFatalError(E_uwAIFatalNotValidFunction);
         return p_stTree;
     }
 }
@@ -936,10 +915,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNormalCollideVector(
     HIE_tdstSuperObject *hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
     MTH3D_M_vNullVector(&stNormalVector);
 
-    p_stDynamReport = AI_M_pfn_fn_pstGetDNMReport_fn1(hNewSuperObjPerso);
+    p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso);
 
     switch ( eFuncId )
     {
@@ -1029,7 +1008,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNormalCollideVector(
     default:
         break;
     }
-    AI_M_pfn_M_AIFatalError_fn1(0x27);
+    M_AIFatalError(E_uwAIFatalNotValidFunction);
     return(p_stTree);
 }
 
@@ -1042,7 +1021,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCollideCommunicationFunc(
 	MS_tdxHandleToCollSet _hCollSet;
 
 	HIE_tdstSuperObject *hNewSuperObjPerso;
-	fn_vGetUltraOperatorPerso(AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
 	_hCollSet = M_GetMSHandle(hNewSuperObjPerso,CollSet);
 
@@ -1094,7 +1073,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetPersoSighting(
     HIE_tdstSuperObject *hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     POS_fn_vGetRotationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso),
                               &p_stTmpV0, &p_stTmpV1, &p_stTmpV2);
@@ -1260,7 +1239,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
 
             M_EvalNextParameter(p_stValue);
             IPT_xHandle = (IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(p_stValue);
-            M_Full_GetSetParam_String(p_stValue, AI_RT_IPT_fn_szGetEntryActionName(IPT_xHandle));
+            M_Full_GetSetParam_String(p_stValue, IPT_fn_szGetEntryActionName(IPT_xHandle));
         }
         return p_stTree;
         break;
@@ -1293,13 +1272,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             while ( ucCurrentLine -- )
             {
                 M_Full_GetSetParam_Integer(p_stValue, d_stLineResults[ucCurrentLine].wStartChar);
-                if ( AI_RT_fn_ucSetDsgVar(ucArrayStartCharId, ucCurrentLine, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), p_stValue) == C_INVALID_SET )
+                if ( fn_ucSetDsgVar(ucArrayStartCharId, ucCurrentLine, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), p_stValue) == C_INVALID_SET )
                     break;
                 M_Full_GetSetParam_Integer(p_stValue, d_stLineResults[ucCurrentLine].wEndChar);
-                if ( AI_RT_fn_ucSetDsgVar(ucArrayEndCharId, ucCurrentLine, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), p_stValue) == C_INVALID_SET )
+                if ( fn_ucSetDsgVar(ucArrayEndCharId, ucCurrentLine, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), p_stValue) == C_INVALID_SET )
                     break;
                 M_Full_GetSetParam_p_stVertex(p_stValue, &d_stLineResults[ucCurrentLine].stLineOrigin);
-                if ( AI_RT_fn_ucSetDsgVar(ucArrayPosVectorId, ucCurrentLine, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), p_stValue) == C_INVALID_SET )
+                if ( fn_ucSetDsgVar(ucArrayPosVectorId, ucCurrentLine, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), p_stValue) == C_INVALID_SET )
                     break;
             }
 
@@ -1316,9 +1295,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             M_EvalNextParameter(p_stValue);
             lSlotId = M_ReturnParam_lValue(p_stValue);
 
-            if (lSlotId == 0) { AI_RT_pc_vEnsureDefaultSlot(); lSlotId = 1; }
+            if (lSlotId == 0) { GAM_PC_fn_lEnsureDefaultSaveSlot(); lSlotId = 1; }
 
-            pszSlot = AI_RT_pc_szGetSlotString(lSlotId);
+            pszSlot = GAM_PC_fn_p_szGetSaveSlotNameScore(lSlotId);
             strncpy(AI_PC_szSlotNameBuf, pszSlot, 3);
             AI_PC_szSlotNameBuf[3] = '\0';
             M_Full_GetSetParam_String(p_stValue, AI_PC_szSlotNameBuf);
@@ -1334,9 +1313,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             M_EvalNextParameter(p_stValue);
             lSlotId = M_ReturnParam_lValue(p_stValue);
 
-            if (lSlotId == 0) { AI_RT_pc_vEnsureDefaultSlot(); lSlotId = 1; }
+            if (lSlotId == 0) { GAM_PC_fn_lEnsureDefaultSaveSlot(); lSlotId = 1; }
 
-            pszSlot = AI_RT_pc_szGetSlotString(lSlotId);
+            pszSlot = GAM_PC_fn_p_szGetSaveSlotNameScore(lSlotId);
             strcpy(AI_PC_szSlotScoreBuf, pszSlot + 3);
             AI_PC_szSlotScoreBuf[5] = '\0';
             M_Full_GetSetParam_String(p_stValue, AI_PC_szSlotScoreBuf);
@@ -1352,9 +1331,9 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             M_EvalNextParameter(p_stValue);
             lSlotId = M_ReturnParam_lValue(p_stValue);
 
-            if (lSlotId == 0) { AI_RT_pc_vEnsureDefaultSlot(); lSlotId = 1; }
+            if (lSlotId == 0) { GAM_PC_fn_lEnsureDefaultSaveSlot(); lSlotId = 1; }
 
-            pszDate = AI_RT_pc_szFormatSlotDate(AI_RT_pc_lGetSlotId(lSlotId));
+            pszDate = GAM_PC_fn_szFormatSaveSlotDate(GAM_PC_fn_lGetSaveSlotId(lSlotId));
             strncpy(AI_PC_szSlotDateBuf, pszDate, 0x0B);
             AI_PC_szSlotDateBuf[0x0B] = '\0';
             M_Full_GetSetParam_String(p_stValue, AI_PC_szSlotDateBuf);
@@ -2195,7 +2174,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_GetPriviligedActivationZdx(
     MS_tdxHandleToCollSet hCollSet;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     hCollSet = M_GetMSHandle(hNewSuperObjPerso, CollSet);
 
@@ -2226,7 +2205,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_GetPriviligedActivationZdx(
         break;
 
     default:
-        AI_M_pfn_M_AIFatalError_fn1(0x27);
+        M_AIFatalError(E_uwAIFatalNotValidFunction);
         break;
     }
 
@@ -2292,7 +2271,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
     void                 *h_Dynam;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1(eFuncId), p_SuperObjPerso, &hPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hPerso);
 
     MTH3D_M_vNullVector(&stNullVector);
 
@@ -2415,7 +2394,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_GetBooleanInArray(
     {
     case eFunc_GetBooleanInArray:
         {
-            if (AI_M_pfn_fn_ucGetDsgVar(ucArrayId, (unsigned char)ulIndexFirstLong, p_stMind, p_stValue)
+            if (fn_ucGetDsgVar(ucArrayId, (unsigned char)ulIndexFirstLong, p_stMind, p_stValue)
                 == AI_GBA_C_VALID_GET)
             {
                 unsigned long ulValue = p_stValue->uParam.lValue;
@@ -2442,7 +2421,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_GetBooleanInArray(
             ulNumberOfBits = 0;
             for (ulIndexLong = ulIndexFirstLong; ulIndexLong <= ulIndexLastLong; ulIndexLong++)
             {
-                if (AI_M_pfn_fn_ucGetDsgVar(ucArrayId, (unsigned char)ulIndexLong, p_stMind, p_stValue)
+                if (fn_ucGetDsgVar(ucArrayId, (unsigned char)ulIndexLong, p_stMind, p_stValue)
                     == AI_GBA_C_VALID_GET)
                 {
                     unsigned long ulValue     = p_stValue->uParam.lValue;
@@ -2462,7 +2441,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_GetBooleanInArray(
 
     default:
 
-        AI_M_pfn_M_AIFatalError_fn1(0x27);
+        M_AIFatalError(E_uwAIFatalNotValidFunction);
         return (p_stTree);
         break;
     }
@@ -2477,7 +2456,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetButtonName(
 
     M_EvalNextParameter(&stParam);
     M_Full_GetSetParam_String(p_stValue,
-                                 AI_M_pfn_pc_szResolveButtonName((struct IPT_tdstEntryElement_ *)M_GetSetParam_lValue(&stParam)));
+                                 IPT_PC_fn_p_szGetNameOfEntryElement((struct IPT_tdstEntryElement_ *)M_GetSetParam_lValue(&stParam)));
     return(p_stTree);
 }
 
@@ -2553,7 +2532,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stOptionRecupererFunc(
         break;
 
     default:
-        AI_M_pfn_M_AIFatalError_fn1(0x27);
+        M_AIFatalError(E_uwAIFatalNotValidFunction);
         return p_stTree;
     }
     p_stValue->uParam.lValue = lValue;
@@ -2570,7 +2549,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stOptionSlotIsValid(
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
     lValue = p_stValue->uParam.lValue;
 
-    p_stValue->uParam.lValue = (long)AI_M_pfn_GAM_fn_bIsSlotValid((short)lValue);
+    p_stValue->uParam.lValue = (long)GAM_fn_bIsSlotValid((short)lValue);
     p_stValue->eType = 6;
     return p_stTree;
 }
@@ -2580,7 +2559,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNbAvailableResolution(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     (void)p_SuperObjPerso;
-    p_stValue->uParam.lValue = AI_M_pfn_pc_GLI_lGetNbResolutions();
+    p_stValue->uParam.lValue = pc_GLI_lGetNbResolutions();
     p_stValue->eType = 6;
     return p_stTree;
 }
@@ -2590,7 +2569,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetCurrentResolution(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     (void)p_SuperObjPerso;
-    p_stValue->uParam.lValue = AI_M_pfn_pc_GLI_lGetCurrentResolution();
+    p_stValue->uParam.lValue = pc_GLI_lGetCurrentResolution();
     p_stValue->eType = 6;
     return p_stTree;
 }
@@ -2598,16 +2577,15 @@ AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stSaveVideoMode(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     (void)p_SuperObjPerso;
-    p_stValue->uParam.lValue = AI_M_pfn_pc_GLI_lSaveVideoModeToConfig();
+    p_stValue->uParam.lValue = pc_GLI_lSaveVideoModeToConfig();
     p_stValue->eType = 6;
     return p_stTree;
 }
-#define AI_M_pfn_pc_GLI_lIsResolutionAvailable  pc_GLI_lIsResolutionAvailable
 AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stIsResolutionAvailable(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    p_stValue->uParam.lValue = AI_M_pfn_pc_GLI_lIsResolutionAvailable(p_stValue->uParam.lValue);
+    p_stValue->uParam.lValue = pc_GLI_lIsResolutionAvailable(p_stValue->uParam.lValue);
     p_stValue->eType = 6;
     return p_stNext;
 }
@@ -2621,7 +2599,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNameResolution(
     M_EvalNextParameter(p_stValue);
     lValue = M_GetSetParam_lValue(p_stValue);
 
-    AI_M_pfn_pc_GLI_vGetResolutionName(lValue, AI_PC_szResolutionNameBuf);
+    pc_GLI_bGetResolutionName(lValue, AI_PC_szResolutionNameBuf);
     M_Full_GetSetParam_String(p_stValue, AI_PC_szResolutionNameBuf);
 
     return(p_stTree);
@@ -2705,7 +2683,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetStdGameLimit(
     unsigned long        ulValue = 0;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator_fn1(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     hStdGame = M_GetMSHandle(hNewSuperObjPerso, StandardGame);
     if (hStdGame)
@@ -2722,7 +2700,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetStdGameLimit(
             ulValue = fn_ucStandardGameGetTransparencyZoneMax(hStdGame);
             break;
         default:
-            AI_M_pfn_M_AIFatalError_fn1(0x27);
+            M_AIFatalError(E_uwAIFatalNotValidFunction);
             break;
         }
     }

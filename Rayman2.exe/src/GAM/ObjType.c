@@ -10,7 +10,7 @@ void fn_vFirstInitObjectTypeStructure(void)
 }
 
 /* 0x00407B00 */
-char *__cdecl fn_szFindPersonalTypeNameOfPersonalType(long otType)
+char *fn_szFindPersonalTypeNameOfPersonalType(tdObjectType otType)
 {
  tdhHandleToObjectTypeElement hHandleToObjectTypeElement;
  unsigned long i;

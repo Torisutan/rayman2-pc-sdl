@@ -32,10 +32,6 @@
 
 static const char GAM_INIT_szRbMode[]      = "rb";
 
-extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
-#define GAM_PC_g_ucErmChannelIdA g_ucErmModuleId
-#define GAM_PC_g_ucErmChannelIdB GAM_PC_gs_ucErmChannelIdB
-
 #include "MMG/CpaMmg.h"
 #include "GMT/GMT_types.h"
 /* 0x0042DEC0 */
@@ -139,15 +135,15 @@ unsigned char SNA_PC_fn_ucGetLoadType(void)
 }
 
 /* 0x0044f4f0 */
-unsigned char __cdecl FUN_0044f4f0(void)
+unsigned char __cdecl SNA_PC_fn_ucGetLoadDscType(void)
 {
-    return GAM_g_b4b7464;   /* 0x004b7464 */
+    return SNA_PC_g_ucMemDescSnapshot;
 }
 
 /* 0x0044f500 */
-void __cdecl FUN_0044f500(unsigned char ucValue)
+void __cdecl SNA_PC_fn_vSetLoadDscType(unsigned char ucValue)
 {
-    GAM_g_b4b7464 = ucValue;
+    SNA_PC_g_ucMemDescSnapshot = ucValue;
 }
 
 /* 0x0044f510 */
@@ -370,7 +366,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlDirectories(void)
             FIL_PC_fn_vSetDirectoryOfSound(szPath0);
             strcpy(szPath1, FIL_PC_fn_szGetDataDir());
             strcat(szPath1, szName);
-            FUN_00492780(szPath1);
+            FIL_PC_fn_vSetSecondDirectoryOfSound(szPath1);
             strcat(szPath1, "\\");
             SND_fn_vAddDataDirectory(szPath1);
             strcpy(szPath2, szPath1);

@@ -3,14 +3,6 @@
 #include "GAM/MSMag.h"
 #include "GAM/GAM_types.h"
 
-#define AI_M_pfn_fn_ucGetFunctionUltraOperator  fn_ucGetFunctionUltraOperator
-#define AI_M_pfn_fn_xMSMagnetGetStrength   fn_xMSMagnetGetStrength
-#define AI_M_pfn_fn_xMSMagnetGetFar        fn_xMSMagnetGetFar
-#define AI_M_pfn_fn_xMSMagnetGetNear       fn_xMSMagnetGetNear
-#define AI_M_pfn_fn_ulMSMagnetGetDuration  fn_ulMSMagnetGetDuration
-
-#define AI_M_pfn_M_AIFatalError(uwError) \
-    fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
 extern void __cdecl MGT_fn_vAddObjectToMagnetList(HIE_tdstSuperObject *p_stObject);
 
 /* 0x00488220 */
@@ -105,7 +97,7 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
     AI_tdstNodeInterpret *p_stNext;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     hMagnet = M_GetMSHandle(hNewSuperObjPerso,MSMagnet);
     if (hMagnet == NULL)
@@ -115,23 +107,23 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
     switch (eFuncId)
     {
     case eFunc_GetMagnetStrength:
-        p_stValue->uParam.xValue = AI_M_pfn_fn_xMSMagnetGetStrength(hMagnet);
+        p_stValue->uParam.xValue = fn_xMSMagnetGetStrength(hMagnet);
         p_stValue->eType         = 8;
         break;
     case eFunc_GetMagnetFar:
-        p_stValue->uParam.xValue = AI_M_pfn_fn_xMSMagnetGetFar(hMagnet);
+        p_stValue->uParam.xValue = fn_xMSMagnetGetFar(hMagnet);
         p_stValue->eType         = 8;
         break;
     case eFunc_GetMagnetNear:
-        p_stValue->uParam.xValue = AI_M_pfn_fn_xMSMagnetGetNear(hMagnet);
+        p_stValue->uParam.xValue = fn_xMSMagnetGetNear(hMagnet);
         p_stValue->eType         = 8;
         break;
     case eFunc_GetMagnetDuration:
-        p_stValue->uParam.ulValue = AI_M_pfn_fn_ulMSMagnetGetDuration(hMagnet);
+        p_stValue->uParam.ulValue = fn_ulMSMagnetGetDuration(hMagnet);
         p_stValue->eType          = 7;
 
     default:
-        AI_M_pfn_M_AIFatalError(0x27);
+        M_AIFatalError(E_uwAIFatalNotValidFunction);
         break;
     }
     return p_stNext;

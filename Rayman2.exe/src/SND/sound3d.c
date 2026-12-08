@@ -46,15 +46,6 @@ typedef SndBool (__stdcall *t_SND_PerTypeBoolFn)(long);
 typedef SndBool (__stdcall *t_SND_PerTypeSetParamFn)(long, struct SoundParam_ *);
 typedef SndReal (__stdcall *t_SND_PerTypeRealFn)(long);
 
-#if defined(_DLL_COMPILATION_MODE)
-#define g_pfn_SND_PauseSxd             g_pfn_SND_PauseSxd_s
-#define g_pfn_SND_ResumeSxd            g_pfn_SND_ResumeSxd_s
-#define g_pfn_SND_PauseMidi            g_pfn_SND_PauseMidi_s
-#define g_pfn_SND_ResumeMidi           g_pfn_SND_ResumeMidi_s
-#define g_pfn_SND_PauseCD              g_pfn_SND_PauseCD_s
-#define g_pfn_SND_ResumeCD             g_pfn_SND_ResumeCD_s
-#endif
-
 #include "SND/sndplay_pc.h"
 #include "SND/sndplay.h"
 #include "SND/sndspace.h"
@@ -72,12 +63,8 @@ typedef SndReal (__stdcall *t_SND_PerTypeRealFn)(long);
 
 #if defined(_DLL_COMPILATION_MODE)
 
-#define g_pfn_SND_SetStereoSxd  g_pfn_SND_SetStereoSxd_s
-
 /* 0x00455090 */
 typedef SndBool (__stdcall *t_SND_GetBoolFn)(void);
-#define g_pfn_SND_GetStereoSxd  g_pfn_SND_GetStereoSxd_s
-#define g_pfn_SND_SetEffectSxd  g_pfn_SND_SetEffectSxd_s
 
 typedef int       (__stdcall *t_SND_IntPtrFn)(void *);
 typedef long      (__stdcall *t_SND_LongPtrFn)(MicroParam *);
@@ -90,13 +77,7 @@ typedef SndBool   (__stdcall *t_SND_LongLongRealBoolFn)(long, long, SndReal);
 typedef long      (__stdcall *t_SND_PlayTransitionFn)(tduRefRes, tduRefRes, SND_td_pfn_vSoundCallback, long, struct SoundParam_ *);
 typedef void      (__stdcall *t_SND_RollOffFn)(RollOffParam *);
 
-void __stdcall SND_fn_vKillMicro(SND_tdxHandle indice);
-
 #include "SND/snddbg.h"
-
-void __stdcall SND_fn_vKillSupervisater(void);
-
-void __stdcall SND_fn_vSetSupervisaterActive(void);
 #endif
 
 /* 0x004584F0 */
@@ -321,10 +302,6 @@ void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message,
     SND_fn_vDisplayError(uwErrNum, message);
 }
 
-/* 0x0049F14C */
-extern unsigned char g_ucErmModuleId;
-#define SND_pc_ucErmUnregisteredId g_ucErmModuleId
-
 void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct)
 {
 
@@ -336,7 +313,7 @@ void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct)
     }
     else
     {
-        ERM_fn_vUpdateLastError((unsigned short)3, SND_pc_ucErmUnregisteredId,
+        ERM_fn_vUpdateLastError((unsigned short)3, g_ucErmModuleId,
                                 0, 4, -1, 0xff, 0, NULL);
     }
     memset(SND_g_astErrorOccurArray, 0, sizeof(SND_g_astErrorOccurArray));
@@ -586,9 +563,6 @@ void __cdecl SND_PrintUsedStaticMemory(void)
 void __cdecl check_micro_fct(void)
 {
 }
-#if defined(_DLL_COMPILATION_MODE)
-#define g_pfn_SND_SetDopplerFactorSxd  g_pfn_SND_SetDopplerFactorSxd_s
-#endif
 
 #include "SND/sound3D.h"
 
@@ -596,14 +570,10 @@ void __cdecl check_micro_fct(void)
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnKillEventToObject  (g_pfn_SND_KillEventToObject)
-
-void __stdcall SND_fn_vKillEventToObject(SND_tdxHandle indice, void *asso);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddHistoric   (g_pfn_SND_AddHistoric)
-
-void __stdcall SND_fn_vAddHistoric(SND_tduRefEvt evt, SND_tdxHandle indice, long type, void *asso, tdstBlockResourceMem *res);
 #endif
 
 #define EVT_FANTOME_PTR NULL
@@ -641,8 +611,6 @@ void __cdecl erase_association(pASSOCIATION_DESCRIPTION asso)
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddEventToObject  (g_pfn_SND_AddEventToObject)
-
-void __stdcall SND_fn_vAddEventToObject(SND_tdxHandle indice, long type, void *asso, SND_tduRefEvt evt);
 #endif
 
 void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
@@ -839,22 +807,13 @@ SndVector __cdecl SND_pc_fn_stAddAxisCombinationToBase(SndVector stBase, SndVect
 #endif
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnSetPosMicro  (g_pfn_SND_SetPosMicro)
-
-void __stdcall SND_fn_vSetPosMicro(void *pMicro, MicroParam *par);
 #endif
 #define SND_RT_fn_get_param_objet2 get_param_objet2
-#if defined(_DLL_COMPILATION_MODE)
-#define g_pfn_SND_SynchroSxd  g_pfn_SND_SynchroSxd_s
-#define g_pfn_SND_SynchroMidi  g_pfn_SND_SynchroMidi_s
-#define g_pfn_SND_SynchroCD  g_pfn_SND_SynchroCD_s
-#endif
 
 #define SND_RT_fn_vSynchroSnd SND_fn_vSynchroSnd
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnSetPosObject  (g_pfn_SND_SetPosObject)
-
-void __stdcall SND_fn_vSetPosObject(SND_tdxHandle indice, void *param);
 #endif
 
 void __cdecl fill_pre_filled_param(long key,SND_tdxHandle indice,long type,SoundParam* pstPreFilledParam)
@@ -1212,7 +1171,7 @@ int SND_fn_iInitSound(SND_tdstInitStruct *pInitStruct)
     return iRet;
 }
 
-void __cdecl SND_fn_vSetDopplerFactorSound(long factor)
+void SND_fn_vSetDopplerFactorSound(SndReal factor)
 {
     g_bDopplerActive = (factor != SND_C_NO_DOPPLER);
     SND_RT_fn_vSetDopplerFactorSnd(factor);
@@ -1551,14 +1510,10 @@ void __cdecl SND_fn_vSetRetMicroSound(tdstAllRetMicroSound *ptrfct)
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnSetVolumeLine  (g_pfn_SND_SetVolumeLine)
-
-void __stdcall SND_fn_vSetVolumeLine(void *pLine, long lNewVolume);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SND_M_g_pfnAddVolumeLine  (g_pfn_SND_AddVolumeLine)
-
-void __stdcall SND_fn_vAddVolumeLine(void *pLine);
 #endif
 
 /* 0x00453370 */
@@ -1811,7 +1766,7 @@ void __cdecl SND_fn_vChangeVolumeSound(SND_tdxHandle indice, long type, long lNe
 }
 
 #if defined(_DLL_COMPILATION_MODE)
-typedef long (__stdcall *t_SND_PlayDriverFn)(long, void *, long, void *, long);
+typedef long (__stdcall *t_SND_PlayDriverFn)(tduRefRes, struct SoundParam_ *, long, SND_td_pfn_vSoundCallback, long);
 #define SND_M_g_pfnPlaySxd   (SND_g_pfnPlaySxdDriver)
 #define SND_M_g_pfnPlayMidi  (SND_g_pfnPlayMidiDriver)
 #define SND_M_g_pfnPlayCD    (SND_g_pfnPlayCDDriver)
@@ -1880,8 +1835,6 @@ void SND_CALL SND_fn_vDesInitErrorSnd(void)
 }
 
 #if defined(_DLL_COMPILATION_MODE)
-
-void __stdcall SND_fn_vKillVolumeLine(SND_tdxHandle indice);
 #endif
 
 void __cdecl SND_fn_vDesInitTheme(void)
@@ -1894,8 +1847,6 @@ void __cdecl SND_pc_fn_vFreeDriverDlls(void);
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
-
-void __stdcall SND_fn_vAddMicro(SND_tdxHandle indice);
 #endif
 
 int __cdecl SND_pc_fn_iSetSplitNodeByte(tdstBlockResourceMem *pRes, unsigned char ucVolume)

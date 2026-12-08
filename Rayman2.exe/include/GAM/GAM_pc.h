@@ -33,10 +33,10 @@ unsigned long GAM_PC_fn_ulGetDisplayHeight(void);
 void __cdecl GAM_PC_fn_vSetDisplayFullScreen(unsigned long bFullScreen);
 
 /* 0x00401820 */
-unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int iFlag);
+unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int bRebuildMode);
 
 /* 0x00401910 */
-unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int iFlag);
+unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int bRebuildMode);
 
 /* 0x004019e0 */
 unsigned long GAM_PC_fn_vDispatchWmActivate(void);

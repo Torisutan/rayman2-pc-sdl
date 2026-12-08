@@ -540,7 +540,7 @@ unsigned char __cdecl IPT_fn_bChangeIPTValue(IPT_tdxHandleToEntryElement _hEleme
 }
 
 /* 0x0042E540 */
-char *__cdecl FUN_0042E540(IPT_tdxHandleToEntryElement hEntry)
+char *__cdecl IPT_PC_fn_p_szGetNameOfEntryElement(IPT_tdxHandleToEntryElement hEntry)
 {
     IPT_tdstKeyWordElement *p_stKeyWord;
     unsigned short          uwType;

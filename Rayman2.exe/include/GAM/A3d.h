@@ -98,8 +98,8 @@ extern short *p_stAngularSpeedQuats;
 extern int *p_stFramesKF;
 extern tdstKeyFrame *p_stKeyFrames;
 
-extern void *GAM_g_pAnimStack500288;
-extern void *GAM_g_pAnimStack500298;
+extern	tdstEvent					*p_stEvents;
+extern	tdstMorphData				*p_stMorphData;
 
 /* 0x004A6B38 */
 struct HIE_tdstSuperObject_;

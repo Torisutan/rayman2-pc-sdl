@@ -73,10 +73,10 @@ extern void *GLI_PC_g_hMenuBackgroundObject;
 /* the PC's texture table (the texture archive file, GLI/misc_trivial.c) */
 extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[];
 extern long HIE_g_lNbMatrixInStack;
-extern unsigned int *GAM_PC_g_p_ul4b72f0;
-extern int GAM_PC_g_l4b72f4;
-extern int GAM_PC_g_l4b72f8;
-extern int GAM_PC_g_l4b72fc;
+extern unsigned int *GAM_PC_g_p_ulFixInfo;
+extern int GAM_PC_g_lFixInfoAnchor1;
+extern int GAM_PC_g_lFixInfoAnchor2;
+extern int GAM_PC_g_lFixInfoAnchor3;
 extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 
 /* the fix viewport's 3D attributes in the engine structure (as GAM/Initeng.c) */
@@ -616,7 +616,7 @@ void GAM_fn_vWideFillFix(void)
     GAM_fn_bWideLoadAnimStacks(a_xStack);
     /* the fix's .gpt's last pointer: the fix's always model the level's models are linked behind */
     xFixModel = (SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, eStackNbMax);
-    GAM_PC_g_p_ul4b72f0 = xFixModel != 0 ? (unsigned int *)fn_p_vNative(xFixModel) : NULL;
+    GAM_PC_g_p_ulFixInfo = xFixModel != 0 ? (unsigned int *)fn_p_vNative(xFixModel) : NULL;
 }
 
 /* a root's native, else (x86) the engine's object at its source */
@@ -679,11 +679,11 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
         GAM_PC_g_a_ulFixObject[lIndex] = (size_t)p_stActor;
     }
 
-    GAM_g_ul5013c8 = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootActualWorld, 0);
+    gp_stActualWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootActualWorld, 0);
     gp_stDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootDynamicWorld, 0);
     gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootInactiveDynamicWorld, 0);
     SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootFatherSector, 0);
-    GAM_g_ul4a6ac8 = (unsigned long)SECT_hFatherSector;
+    g_hLoadedSuperObjectRoot = SECT_hFatherSector;
     GAM_PC_g_p_stMapLinkPosList = (GAM_PC_tdstMapLinkPos *)fn_p_vRootObject(eWideRootMapLinkPosList, 0);
 
     /* the always structure, its model list, the four fix links, the models' links */
@@ -692,9 +692,9 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelLast, 0);
     /* the engine's dword writes, as the models' links: the level's first model behind the fix's */
     hModel = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootFixLink, 0);
-    if (GAM_PC_g_p_ul4b72f0 != NULL)
+    if (GAM_PC_g_p_ulFixInfo != NULL)
     {
-        hFixModel = (ALW_tdxHandleToModelList)GAM_PC_g_p_ul4b72f0;
+        hFixModel = (ALW_tdxHandleToModelList)GAM_PC_g_p_ulFixInfo;
         hFixModel->hNextBrotherDyn = hModel;
         if (hModel != NULL)
             hModel->hPrevBrotherDyn = hFixModel;
@@ -706,9 +706,9 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
         hModel->hFatherDyn = &g_stAlways.ALW_h_LstAlwaysModel;
         hPreviousModel = hModel;
     }
-    a_p_lFixLink[0] = &GAM_PC_g_l4b72f4;
-    a_p_lFixLink[1] = &GAM_PC_g_l4b72f8;
-    a_p_lFixLink[2] = &GAM_PC_g_l4b72fc;
+    a_p_lFixLink[0] = &GAM_PC_g_lFixInfoAnchor1;
+    a_p_lFixLink[1] = &GAM_PC_g_lFixInfoAnchor2;
+    a_p_lFixLink[2] = &GAM_PC_g_lFixInfoAnchor3;
     for (lIndex = 0; lIndex < 3; lIndex++)
     {
         p_uiLink = (unsigned int *)fn_p_vRootObject(eWideRootFixLink, (unsigned long)lIndex + 1);
@@ -827,11 +827,11 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
     /* the level's .gpt */
     for (lIndex = 0; lIndex < (long)GAM_PC_g_ulNbFixObject && lIndex < C_lNbFixObjects; lIndex++)
         fn_vFill(&GAM_PC_g_a_ulFixObject[lIndex], eWideRootFixObject, lIndex);
-    fn_vFill(&GAM_g_ul5013c8, eWideRootActualWorld, 0);
+    fn_vFill(&gp_stActualWorld, eWideRootActualWorld, 0);
     fn_vFill(&gp_stDynamicWorld, eWideRootDynamicWorld, 0);
     fn_vFill(&gp_stInactiveDynamicWorld, eWideRootInactiveDynamicWorld, 0);
     fn_vFill(&SECT_hFatherSector, eWideRootFatherSector, 0);
-    fn_vFill(&GAM_g_ul4a6ac8, eWideRootFatherSector, 0);
+    fn_vFill(&g_hLoadedSuperObjectRoot, eWideRootFatherSector, 0);
     fn_vFill(&GAM_PC_g_p_stMapLinkPosList, eWideRootMapLinkPosList, 0);
     fn_vFillBlock(&g_stAlways, sizeof(g_stAlways), eWideRootAlways,
                   gs_a_stAlwaysOverride, M_ulNbOverrides(gs_a_stAlwaysOverride));

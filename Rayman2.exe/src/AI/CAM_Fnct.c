@@ -16,47 +16,11 @@
 
 struct tdstCineinfo_;
 
-#define AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator fn_ucGetFunctionUltraOperator
-
-#define AI_M_pfn_M_AIFatalError_fn1(uwError) \
-    fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
-
-#define AI_CAM_C_VolIAFlags_CurrentAlreadyCopiedInWork  0x01
-#define AI_CAM_C_PerIAFlags_VisibilityCopied            0x02
-
-#define AI_CAM_M_pfn_hGetActiveCamera        CAM_fn_hGetActiveCamera
-
 #include "SCT/SectExt.h"
-#define AI_CAM_M_pfn_cGetSectorCameraType    fn_cGetSectorCameraType
 #include "DNM/DNM_types.h"
-#define AI_CAM_C_e_MainViewport  1
 
-#define AI_CAM_M_pfn_vSetCineinfoWorkFromCurrent CAM_fn_vSetCineinfoWorkFromCurrent
 #include "AI/CAM_Tool.h"
-
-#define AI_CAM_M_pfn_vComputeReferencePoint(p_stStruct) CAM_fn_vComputeReferencePoint((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
-#define AI_CAM_M_pfn_vComputeTarget(p_stStruct) CAM_fn_vComputeTarget((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
-
-#define AI_CAM_M_pfn_vBestPosUpdate1(p_stStruct) \
-    CAM_fn_vComputeRealWantedPos((struct CAM_tdstUpdateCamera_ *)(p_stStruct))
-#define AI_CAM_M_pfn_vBestPosUpdate2             CAM_fn_vComputeMovePosWithDynTheta
 #include "AI/CAM_Vis.h"
-
-#define AI_CAM_M_pfn_vBestPosUpdate3             CAM_fn_vForceFailureVisibility
-
-#define AI_CAM_UC_hCineinfo        0x08
-#define AI_CAM_UC_hCineinfoWork    0x0c
-#define AI_CAM_UC_hCineinfoCurrent 0x10
-#define AI_CAM_UC_stTarget         0xa0
-#define AI_CAM_UC_SIZE             0xd0
-
-#define AI_CAM_CI_stLastFailedWanted 0x1c
-#define AI_CAM_CI_eState             0x60
-#define AI_CAM_CI_bCanDoBestPos      0x17c
-#define AI_CAM_ISC_uwIAFlags         0x72
-#define AI_CAM_ISC_hSuperObjectTargeted 0x68
-#define AI_CAM_C_IAFlags_NoDynamicTarget         0x0001
-#define AI_CAM_C_IAFlags_TargetIsAlreadyComputed 0x1000
 
 #define cCanTestStatic                    AI_CAM_gs_cCanTestStatic
 
@@ -144,7 +108,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
     MTH3D_tdstVector           *p_stVisValue = NULL;
     enum tdeFuncId_             eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hCamera);
+    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hCamera);
 
     hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
 
@@ -201,7 +165,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
     fn_vGetUltraOperatorPerso(
-        AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
 
     hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
 
@@ -352,7 +316,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetTargetedSuperObject(
     long                 lCurrentValue;
 
     fn_vGetUltraOperatorPerso(
-        AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
     hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
 
     p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
@@ -396,7 +360,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetTypeOfViewport(
     long                 lCurrentValue;
 
     fn_vGetUltraOperatorPerso(
-        AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
     hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
 
     p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
@@ -437,7 +401,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
     long                 lType;
 
     fn_vGetUltraOperatorPerso(
-        AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
 
     hCamCineinfo = M_GetMSHandle(hCamera, SectInfo);
     hCurrentSectorCamera = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(hCamCineinfo);
@@ -485,7 +449,7 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
     unsigned short       uwMemoFlags;
 
     fn_vGetUltraOperatorPerso(
-        AI_CAM_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
     hCineInfo = (MS_tdxHandleToCineinfo)M_GetMSHandle(hCamera, Cineinfo);
 
     CAM_fn_vSetCineinfoWorkFromCurrent(hCineInfo);
@@ -499,8 +463,8 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
     }
 
     uwMemoFlags = stStruct.hCineinfoWork->uwIAFlags;
-    stStruct.hCineinfoWork->uwIAFlags |= AI_CAM_C_IAFlags_NoDynamicTarget;
-    stStruct.hCineinfoWork->uwIAFlags &= ~AI_CAM_C_IAFlags_TargetIsAlreadyComputed;
+    stStruct.hCineinfoWork->uwIAFlags |= C_IAFlags_NoDynamicTarget;
+    stStruct.hCineinfoWork->uwIAFlags &= ~C_IAFlags_TargetIsAlreadyComputed;
 
     CAM_fn_vComputeReferencePoint(&stStruct);
     CAM_fn_vComputeTarget(&stStruct);

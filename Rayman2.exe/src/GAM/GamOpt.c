@@ -53,8 +53,7 @@ extern unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile);
 
 unsigned char __cdecl fn_bLoadDefaultGameOptions(void);
 
-/* 0x004104A0 */
-unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uSlot);
+#include "GAM/GamSave.h"
 
 void __cdecl fn_vSetDefaultGameOptionsFileName(char *pszSrc)
 {

@@ -84,8 +84,10 @@ void          __cdecl SNA_PC_fn_vSetSaveLoadLevel(void);                /* 0x004
 
 void          __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);   /* 0x0044F4D0 */
 
-unsigned char __cdecl FUN_0044f4f0(void);                              /* 0x0044F4F0 */
-void          __cdecl FUN_0044f500(unsigned char ucValue);             /* 0x0044F500 */
+unsigned char __cdecl SNA_PC_fn_ucGetLoadDscType(void);                /* 0x0044F4F0 */
+void          __cdecl SNA_PC_fn_vSetLoadDscType(unsigned char ucValue); /* 0x0044F500 */
+/* 0x00418960 */
+unsigned char __cdecl SNA_PC_fn_bProtectionGate(void);
 
 void          __cdecl SNA_PC_vVerifyCdLevelsFile(void);                 /* 0x0044DE60 */
 

@@ -9,7 +9,7 @@
 typedef int _tmr_size_check[(sizeof(TMR_tdstTimer) == 0x24) ? 1 : -1];
 #endif
 
-typedef void  (__cdecl *tFUN_0045E930)(short wType, void *out);
+typedef void  (__cdecl *TMR_PC_tdfn_vTimerGetCounter)(short wType, void *out);   /* 0x45E930 */
 
 #include "GLI/cpu_timer.h"
 

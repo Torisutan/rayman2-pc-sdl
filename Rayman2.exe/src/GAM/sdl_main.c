@@ -54,8 +54,6 @@ long __cdecl GLI_xIsGliInit(void);
 
 extern void          __cdecl SND_fn_vReleaseDriverSound(void);   /* 0x00453790 */
 extern void          __cdecl SND_fn_vRestoreDriverSound(void);   /* 0x004537A0 */
-extern long          __cdecl GLD_bSwapDeviceMode(short hDev, int bRebuildMode);
-extern long          __cdecl GLD_bSwapToWindowedMode(short hDev, int bRebuildMode);
 extern void          __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeWidth(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeHeight(void);
@@ -446,7 +444,7 @@ void GAM_PC_fn_vOpenEngineEvents(void)
     GAM_g_ulQuitFlag = 1;
 }
 
-void FUN_00401080(void)
+void GAM_PC_fn_vOpenEngineEventsForwarder(void)
 {
     GAM_PC_fn_vOpenEngineEvents();
 }

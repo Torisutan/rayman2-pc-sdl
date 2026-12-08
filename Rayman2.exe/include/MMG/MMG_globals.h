@@ -51,10 +51,10 @@ extern unsigned char g_ucMmgModuleId;
 #define EXTERN
 #endif
 
-EXTERN void * g_pfnMMG_510dc8;   /* 0x00510DC8 */
-EXTERN void * g_pfnMMG_510c08;   /* 0x00510C08 */
-EXTERN void * g_pfnMMG_510e08;   /* 0x00510E08 */
-EXTERN void * g_pfnMMG_510c48;   /* 0x00510C48 */
+EXTERN void * MMG_PC_g_pvInitResume;          /* 0x00510DC8 */
+EXTERN void * MMG_PC_g_pvInitExit;            /* 0x00510C08 */
+EXTERN void * MMG_PC_g_pvFindCdRomResume;     /* 0x00510E08 */
+EXTERN void * MMG_PC_g_pvFindCdRomExit;       /* 0x00510C48 */
 EXTERN void * SNA_g_pErrorFrame1; /* 0x00510E1C */
 EXTERN void * SNA_g_pErrorFrame2; /* 0x00510C5C */
 EXTERN void * SNA_g_pGptErrorFrame1;

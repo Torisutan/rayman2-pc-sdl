@@ -2192,7 +2192,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   Open: on a wide-only target nobody fills the 11 raw stacks yet (on x86 the engine's own read,
   `GAM/Initeng.c`): copy the fix's part from the fix image's block and the level's from the
   `.gpt` when the wide load becomes the only path; the engine's event stack
-  (`GAM_g_pAnimStack500298`, allocated at 0x0C per event in `GAM/PlayAnim/a3x_mem.c`) is then
+  (`p_stEvents`, allocated at 0x0C per event in `GAM/PlayAnim/a3x_mem.c`) is then
   the native one. Deferred now (fields the engine has set, sweep): table element targets 9,934
   and super-object linked objects 6,238 (physical objects, sectors), node parameters 10,190
   (sound events 7,386, strings 1,869, buttons 680, ...), persos 10,912, sound events in tables
@@ -2729,12 +2729,12 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     engine keeps its event history, devices, keyboard type and one-pad flag) and P its
     `d_stEntryElementArray` (EntryElementArray); B `FON_g_stGeneral` 0x14 (FontGeneral); R the
     stack table; P x13 the animation stacks (AnimStack: R stacks the engine reads raw; the event
-    stack `GAM_g_pAnimStack500298` is native, WideAni.c) and `GAM_PC_g_p_ul4b72f0`.
+    stack `p_stEvents` is native, WideAni.c) and `GAM_PC_g_p_ulFixInfo`.
     Level `.gpt`: P the fix object table `GAM_PC_g_a_ulFixObject[]` with each super-object's
     patch (FixObject, FixObjectSuperObject, FixObjectMatrix, FixObjectLink: already applied to
-    the natives by `GAM_fn_vWideLoadLevel`); P `GAM_g_ul5013c8` (ActualWorld),
+    the natives by `GAM_fn_vWideLoadLevel`); P `gp_stActualWorld` (ActualWorld),
     `gp_stDynamicWorld`, `gp_stInactiveDynamicWorld`, `SECT_hFatherSector` and
-    `GAM_g_ul4a6ac8` (FatherSector), V/P `GAM_PC_g_ulMapLinkPosListHead` (MapLinkPosList); B
+    `g_hLoadedSuperObjectRoot` (FatherSector), V/P `GAM_PC_g_p_stMapLinkPosList` (MapLinkPosList); B
     `g_stAlways` 0x1C (Always) and its model list anchor (AlwaysModelFirst/Last; the list is
     native); P x4 the fix links (FixLink: written into the fix objects at +4); B
     `g_stObjectTypes` (ObjectTypes; lists native); B `GAM_g_stEngineStructure` 0xC30
@@ -3832,12 +3832,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | 7 | 0xA8 bytes: 42 entry-action pointers | the 0xAC block (`IPT_g_hEngineMonitoredEntry` first; 43 on the PC, which one more open) | code, data |
   | 8 | the identity matrix (the console fills it, as the PC) | `POS_g_p_stIdentityMatrix` | code |
   | 9-28, 42 | the fix's objects, used in place (20 slots, count 10) | `GAM_PC_g_a_ulFixObject`, `GAM_PC_g_ulNbFixObject` (the PC reads them from the level GPT) | code, data |
-  | 29 | a list head the level links into (level dword 19) | `GAM_PC_g_p_ul4b72f0` (fix GPT's last pointer) | code |
+  | 29 | a list head the level links into (level dword 19) | `GAM_PC_g_p_ulFixInfo` (fix GPT's last pointer) | code |
   | 30, 32 | 0x960 bytes, the level names; their count (78, byte) | `a_szLevelName`, `ucNumberOfLevels` | code, data |
   | 31 | the language table | `p_stLanguageTable` | code |
   | 33 | 5 (byte) | `ucNbLanguages` | code, data |
   | 34 | 78 again | unread | |
-  | 35, 36 | the fix's animation events, count | `GAM_g_pAnimStack500298` (events) | code |
+  | 35, 36 | the fix's animation events, count | `p_stEvents` (events) | code |
   | 37, 38 | the fix's texture list (count, array) | c3 | code |
   | 40, 41, 48 | `FIX.TMP` sound patches (count, pairs, buffer) | none (NULL sounds) | code |
   | 43 | a perso (one of the fix objects) | candidate `g_hCharacterLauchingSoundEvents` | open |
@@ -3848,12 +3848,12 @@ language screen sets the language), `DreamcastLevels=0|1`.
   | dword | console | PC | known |
   |---|---|---|---|
   | 0-9 | the animation bank (10 arrays) | `p_stA3dGeneral` .. `p_stKeyFrames` (fix GPT) | code, data |
-  | 10, 11 | the level's events, count (appended after the fix's) | `GAM_g_pAnimStack500298` | code |
-  | 12 | 8-byte array indexed by `A3dGENERAL` +0x34 | `GAM_g_pAnimStack500288` (morph data) | code |
-  | 13-16 | actual, dynamic, inactive dynamic world, father sector | `GAM_g_ul5013c8`, `gp_stDynamicWorld`, `gp_stInactiveDynamicWorld`, `SECT_hFatherSector` | order, walk |
-  | 17 | a list keyed by two 16-bit values (0 on both) | `GAM_PC_g_ulMapLinkPosListHead` | order |
+  | 10, 11 | the level's events, count (appended after the fix's) | `p_stEvents` | code |
+  | 12 | 8-byte array indexed by `A3dGENERAL` +0x34 | `p_stMorphData` (morph data) | code |
+  | 13-16 | actual, dynamic, inactive dynamic world, father sector | `gp_stActualWorld`, `gp_stDynamicWorld`, `gp_stInactiveDynamicWorld`, `SECT_hFatherSector` | order, walk |
+  | 17 | a list keyed by two 16-bit values (0 on both) | `GAM_PC_g_p_stMapLinkPosList` | order |
   | 18 | 0x1C bytes (the model list anchor at +4, links filled at load) | `g_stAlways` (the PC reads the anchor separately) | code |
-  | 19 | linked into fix dword 29 | the `GAM_PC_g_p_ul4b72f0` link | code |
+  | 19 | linked into fix dword 29 | the `GAM_PC_g_p_ulFixInfo` link | code |
   | 20 | 0x24 bytes, three lists filled at load | `g_stObjectTypes` | code |
   | 21 | a pointer to a global (no other user found) | candidate `gp_stLight` | open |
   | 22 | the main character's super-object (= dword 30) | `GAM_PC_g_hMainCharacterSO` | code, data |

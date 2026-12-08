@@ -150,8 +150,7 @@ int __stdcall SND_fn_bEnterCriticalSectionForDriverThreadSnd(void)
 
 typedef const char * (*tdpfnResNameCallback)(unsigned long);
 
-long __cdecl SND_fn_bGetAskedTheme(unsigned long *pulOut1, unsigned long *pulOut2);
-long __cdecl SND_fn_bGetThemePosition(unsigned long *pulOut1, unsigned long *pulOut2, unsigned long *pulOut3);
+#include "SND/sndtheme.h"
 
 /* 0x004B8648 */
 static tdpfnResNameCallback SND_pc_g_pfnResNameCallback;
@@ -197,13 +196,13 @@ void __cdecl SND_pc_fn_vDesInitErrorDisplayCs(void)
 /* 0x00454E00 */
 SndBool __stdcall dbgSND_fn_bGetAskedTheme(tduRefRes *asked_theme, SndBool *transiting)
 {
-    return SND_fn_bGetAskedTheme((unsigned long *)asked_theme, (unsigned long *)transiting);
+    return SND_fn_bGetAskedTheme(asked_theme, transiting);
 }
 
 /* 0x00454E20 */
 SndBool __stdcall dbgSND_fn_bGetThemePosition(tduRefRes *current_theme, long *id_part, long *id_loop)
 {
-    return SND_fn_bGetThemePosition((unsigned long *)current_theme, (unsigned long *)id_part, (unsigned long *)id_loop);
+    return SND_fn_bGetThemePosition(current_theme, id_part, id_loop);
 }
 
 /* 0x00454E40 */

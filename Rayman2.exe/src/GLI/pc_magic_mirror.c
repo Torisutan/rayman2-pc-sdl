@@ -21,8 +21,8 @@ static const float GLI_PC_g_afColourGridConst[15] =
 
 void __cdecl GLI_PC_fn_vInitColourGrid(void)
 {
-    signed char   acStack_8[6];
-    signed char   acStack_10[5];
+    signed char   a_cColumnSample[6];
+    signed char   a_cRowSample[5];
     double        xA, xB, xC, xD, xE, xS;
     long          lSum, lCol2, lR1, lR2, lR3;
     unsigned long ulEdi, ulEbx;
@@ -35,7 +35,7 @@ void __cdecl GLI_PC_fn_vInitColourGrid(void)
     xC = GLI_PC_g_afColourGridAngle[2];
     for (i = 0; i < 6; i++)
     {
-        acStack_8[i] = (signed char)(long)(sin(xB) * GLI_PC_g_afColourGridConst[0]
+        a_cColumnSample[i] = (signed char)(long)(sin(xB) * GLI_PC_g_afColourGridConst[0]
                                            - sin(xA) * GLI_PC_g_afColourGridConst[1]
                                            - sin(xC) * GLI_PC_g_afColourGridConst[2]);
         xA = xA - GLI_PC_g_afColourGridConst[3];
@@ -47,7 +47,7 @@ void __cdecl GLI_PC_fn_vInitColourGrid(void)
     xE = GLI_PC_g_afColourGridAngle[4];
     for (i = 0; i < 5; i++)
     {
-        acStack_10[i] = (signed char)(long)(sin(xE) * GLI_PC_g_afColourGridConst[6]
+        a_cRowSample[i] = (signed char)(long)(sin(xE) * GLI_PC_g_afColourGridConst[6]
                                             - sin(xD) * GLI_PC_g_afColourGridConst[7]);
         xD = xD - GLI_PC_g_afColourGridConst[4];
         xE = xE - GLI_PC_g_afColourGridConst[8];
@@ -62,10 +62,10 @@ void __cdecl GLI_PC_fn_vInitColourGrid(void)
     pstCell = GLI_BIG_GLOBALS->GLI_ScreenPoint;
     for (i = 0; i < 5; i++)
     {
-        lCol2 = (long)acStack_10[i];
+        lCol2 = (long)a_cRowSample[i];
         for (j = 0; j < 6; j++)
         {
-            lSum = (long)acStack_8[j] + lCol2;
+            lSum = (long)a_cColumnSample[j] + lCol2;
             pstCell->ulPackedColor = 0xff000000UL;
             xS = (double)lSum;
             if (lSum >= 0)

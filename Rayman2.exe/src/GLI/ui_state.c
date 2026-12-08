@@ -21,7 +21,7 @@
 static unsigned long gs_ulOverlayBufferCapacity = 0;
 #endif /* RAYMAN2_FIX_BUGS */
 
-void __cdecl FUN_0045ec20(void)
+void __cdecl GLI_PC_fn_vFirstInitUiState(void)
 {
     GLI_PC_g_ucRandomPickEnabled = 0;
 
@@ -84,14 +84,6 @@ static const char GLI_CD_szPathFmt[]   = "%c\\\\%s";
 
 void __cdecl GLI_PC_fn_vOpenFileWithCdFallback(char *path)
 {
-    typedef int   (__cdecl *pfn_msgbox_t)(const char *body,
-                                            const char *title,
-                                            unsigned int uFlags);
-    typedef void  (__cdecl *pfn_exit_t  )(void);
-
-    pfn_msgbox_t fn_004028f0 = (pfn_msgbox_t)&Erm_fn_iMessageBox;
-    pfn_exit_t   fn_004011c0 = (pfn_exit_t  )&GLI_FatalExitOrSleep;
-
     char  szSaved[256];
     void *pHandle;
 
@@ -108,12 +100,12 @@ void __cdecl GLI_PC_fn_vOpenFileWithCdFallback(char *path)
         *GLI_PC_p_hCdFallbackFile = pHandle;
 
         while (pHandle == NULL) {
-            int iRc = fn_004028f0(
-                GLI_CD_szInsertMsg,
-                GLI_CD_szInsertMsg,
+            int iRc = Erm_fn_iMessageBox(
+                (char *)GLI_CD_szInsertMsg,
+                (char *)GLI_CD_szInsertMsg,
                 0x40035u);
             if (iRc == 2) {
-                fn_004011c0();
+                GLI_FatalExitOrSleep();
             }
             pHandle = FIL_fn_vOpenConcatFile(path);
             *GLI_PC_p_hCdFallbackFile = pHandle;

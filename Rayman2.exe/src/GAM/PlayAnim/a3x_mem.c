@@ -36,8 +36,8 @@ tdstStackInfos	tdstStacks[eStackNbMax]=
 	{	0,	0,	0, 0 }
 };
 /* 0x500288 */
-void           *GAM_g_pAnimStack500288;
-void           *GAM_g_pAnimStack500298;
+tdstMorphData  *p_stMorphData;
+tdstEvent      *p_stEvents;
 
 #define GAM_g_ucMmgModuleId       g_ucGEOModuleId        /* 0x0049fbbc */
 #define GAM_g_ucMmgMode           g_ucGEOMMemMallocMode  /* 0x0049fbc0 */
@@ -114,8 +114,8 @@ void fn_v_InitInterpol(void)
     GEO_M_CPAMalloc(p_stFrames, tdstA3dFrame *, tdstStacks[eStackFrames].ulMaxPos * sizeof(tdstA3dFrame), E_uwGEONotEnoughtMemory);
     GEO_M_CPAMalloc(p_stFramesKF, int *, tdstStacks[eStackFramesKF].ulMaxPos * sizeof(int), E_uwGEONotEnoughtMemory);
     GEO_M_CPAMalloc(p_stKeyFrames, tdstKeyFrame *, tdstStacks[eStackKeyFrames].ulMaxPos * sizeof(tdstKeyFrame), E_uwGEONotEnoughtMemory);
-    GEO_M_CPAMalloc(GAM_g_pAnimStack500298, void *, tdstStacks[eStackEvents].ulMaxPos * 0x0c, E_uwGEONotEnoughtMemory);
-    GEO_M_CPAMalloc(GAM_g_pAnimStack500288, void *, tdstStacks[eStackMorphData].ulMaxPos * 0x08, E_uwGEONotEnoughtMemory);
+    GEO_M_CPAMalloc(p_stEvents, tdstEvent *, tdstStacks[eStackEvents].ulMaxPos * sizeof(tdstEvent), E_uwGEONotEnoughtMemory);
+    GEO_M_CPAMalloc(p_stMorphData, tdstMorphData *, tdstStacks[eStackMorphData].ulMaxPos * sizeof(tdstMorphData), E_uwGEONotEnoughtMemory);
 
     GEO_xSelectMemoryChannel(ucSavedMode);
 

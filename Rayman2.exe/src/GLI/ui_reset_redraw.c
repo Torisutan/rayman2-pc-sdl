@@ -67,7 +67,7 @@ void __cdecl GLI_PC_fn_vLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiOb
     if (stDevFmt.lPixelNbBits == 0x20)
     {
         GLI_PC_g_stProgressUi.lFormatKind = 0;
-        GLD_vSetDefinedPixelFormat((unsigned long *)&GLI_PC_g_stProgressUi.stPixelFormat, 5);
+        GLD_vSetDefinedPixelFormat(&GLI_PC_g_stProgressUi.stPixelFormat, 5);
         memcpy(GLI_PC_g_stProgressUi.p_vBuffer, GLI_PC_g_p_ucLoadingScreenBitmap,
                (size_t)GLI_PC_g_stProgressUi.lBufferSize);
     }
@@ -82,12 +82,12 @@ void __cdecl GLI_PC_fn_vLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiOb
                                                            GLI_PC_g_stProgressUi.lBufferDim8,
                                                            GLI_PC_g_p_ucLoadingScreenBitmap, 0x280, 0x1e0);
         GLI_PC_g_stProgressUi.lFormatKind = 2;
-        GLD_vSetDefinedPixelFormat((unsigned long *)&GLI_PC_g_stProgressUi.stPixelFormat, 7);
+        GLD_vSetDefinedPixelFormat(&GLI_PC_g_stProgressUi.stPixelFormat, 7);
         GLD_vBitmapConvert16bPixelFormat(&stDevFmt, &GLI_PC_g_stProgressUi.stPixelFormat,
                                          (unsigned short *)GLI_PC_g_stProgressUi.p_vBuffer,
                                          GLI_PC_g_stProgressUi.lBufferSize);
     }
-    GLD_vCopyPixelFormat((unsigned long *)&GLI_PC_g_stProgressUi.stPixelFormat, (unsigned long *)&stDevFmt);
+    GLD_vCopyPixelFormat(&GLI_PC_g_stProgressUi.stPixelFormat, &stDevFmt);
     *p_stUiObject = GLI_PC_g_stProgressUi;
     GLI_PC_fn_vFreeIfNotNull((void **)&GLI_PC_g_p_ucLoadingScreenBitmap);
 }

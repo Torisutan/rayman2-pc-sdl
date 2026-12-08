@@ -219,11 +219,8 @@ void __cdecl MGT_fn_vTreatMagnets(void)
     MGT_tdstModifiedObject **pp_stObj;
     short   sMagnetIdx;
     short   sPendingIdx;
-    MTH3D_tdstVector stPos;
-    float   _scratch_20[3];
-    float  *p_targetOffset;
-    float  *p_inputVec;
-    float  *p_outputVec;
+    MTH3D_tdstVector  stPos;
+    MTH3D_tdstVector *p_stTargetOffset;
 
     if (g_lNbPendingMagnets != 0)
         MGT_PC_fn_vResetPendingBitmapsAndUsed();
@@ -265,13 +262,9 @@ void __cdecl MGT_fn_vTreatMagnets(void)
                             POS_fn_vGetTranslationVector(
                                 (POS_tdstCompletePosition *)(*piMagnetEntry)->hGlobalMatrix,
                                 &stPos);
-                            p_targetOffset = (float *)fn_hMSMagnetGetPosition(p_target);
-                            p_outputVec    = (float *)&stPos;
-                            p_inputVec     = _scratch_20;
-                            (void)p_outputVec;
-                            (void)p_inputVec;
+                            p_stTargetOffset = fn_hMSMagnetGetPosition(p_target);
 
-                            MTH3D_M_vSubVector(&stDiff, &stPos, (MTH3D_tdstVector *)p_targetOffset);
+                            MTH3D_M_vSubVector(&stDiff, &stPos, p_stTargetOffset);
                             distSq = (double)stDiff.xX * (double)stDiff.xX
                                    + (double)stDiff.xY * (double)stDiff.xY
                                    + (double)stDiff.xZ * (double)stDiff.xZ;
@@ -296,11 +289,7 @@ void __cdecl MGT_fn_vTreatMagnets(void)
                     POS_fn_vGetTranslationVector(
                         (POS_tdstCompletePosition *)(*piMagnetEntry)->hGlobalMatrix,
                         &stPos);
-                    p_targetOffset = (float *)fn_hMSMagnetGetPosition(p_target);
-                    p_outputVec    = (float *)&stPos;
-                    p_inputVec     = _scratch_20;
-                    (void)p_outputVec;
-                    (void)p_inputVec;
+                    p_stTargetOffset = fn_hMSMagnetGetPosition(p_target);
                     fn_vMSMagnetSetPosition(p_target, &stPos);
                     MGT_PC_fn_vUpdateMagnetTarget(*piMagnetEntry, p_target, (int)sMagnetIdx);
                 }

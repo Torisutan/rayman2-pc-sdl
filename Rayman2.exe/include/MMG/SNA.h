@@ -25,8 +25,8 @@ typedef struct SNA_PC_tdstStream_
         unsigned char    a_ucByte[4];
     }                    uKey;
     unsigned char        ucFlags;
-    unsigned long        ul_pc_1C;
-    unsigned long        ul_pc_20;
+    unsigned long        ulZeroedWithKey;
+    unsigned long        ulZeroedOnInit;
     SNA_PC_tdpfnRawRead  pfn_bRawRead;
     SNA_PC_tdpfnRawRead  pfn_bRawReadPlain;
 } SNA_PC_tdstStream;

@@ -17,7 +17,6 @@
 #include "SND/sndldbin.h"
 struct SoundParam_;
 SND_tdxHandle __cdecl pre_associe_snd(void);
-SND_tdxHandle __cdecl associe_snd(SND_tdxHandle id_asso, SND_tdxHandle voice_sxd, tdstBlockResourceMem *res, long prio, int *valid, long transition);
 void SND_CALL SND_fn_vReleaseDriverCD(void);
 void SND_CALL SND_fn_vRestoreDriverCD(void);
 int __stdcall SND_fn_iInitCD(void *pInitStruct);
@@ -49,7 +48,7 @@ void __stdcall SND_pc_fn_vNopStd4(long a);
 
 tduRefRes SND_RES_FANTOME = {0};
 
-SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(long a1, void *a2, long a3, void *a4, long a5);
+SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback);
 
 typedef struct SND_tdstIndexedInstance_ *pSND_tdstIndexedInstance;
 
@@ -159,45 +158,44 @@ void __cdecl invalidate_ptrvalid_snd(SND_tdxHandle voice)
     pDesc->pbValid = NULL;
 }
 
-SND_tdxHandle __cdecl associe_snd(SND_tdxHandle id_asso, SND_tdxHandle voice_sxd, tdstBlockResourceMem *res,
-                         long prio, int *valid, long transition)
+SND_tdxHandle associe_snd(SND_tdxHandle id_asso, SND_tdxHandle voice_sxd, tduRefRes res, long prio, SndBool* valid, SndBool transition)
 {
-    int i;
-    voice_description *voice_local;
-    voice_description *pAsso = (voice_description *)id_asso;
+	int i;
+	voice_description *voice_local;
+	voice_description *pAsso = (voice_description *)id_asso;
 
-    for (i = 0, voice_local = &voice_snd[0]; i < NB_VOICE_MAX; i++, voice_local++)
-    {
-        if ((voice_local->bFree == 0) &&
-            (((voice_local->voice_sxd == C_PLAY_FAILED) &&
-              (voice_local->bAssociation_running == 0))
-             || ((voice_sxd != C_PLAY_FAILED) &&
-                 (voice_local->voice_sxd == voice_sxd) &&
-                 (res->eType == voice_local->res.pstPtr->eType))
-             || (!voice_local->bValid)))
-        {
-            desassocie_snd((SND_tdxHandle)voice_local);
-        }
-    }
+	for (i = 0 , voice_local = &voice_snd[0] ; i < NB_VOICE_MAX ; i++ , voice_local++)
+	{
+		if ((voice_local->bFree == FALSE) &&
+			(((voice_local->voice_sxd == C_PLAY_FAILED) && (voice_local->bAssociation_running == FALSE))
+			|| ((voice_sxd != C_PLAY_FAILED) && (voice_local->voice_sxd == voice_sxd) && (res.pstPtr->eType == voice_local->res.pstPtr->eType))
+			|| (!voice_local->bValid)))
+		{
+			desassocie_snd((SND_tdxHandle)voice_local);
+		}
+	}
 
-    if (voice_sxd != C_PLAY_FAILED)
-    {
-        pAsso->voice_sxd            = voice_sxd;
-        pAsso->res.pstPtr             = res;
-        pAsso->bFree               = 0;
-        pAsso->bAssociation_running = 0;
-        pAsso->bValid              = 1;
-        pAsso->pbValid             = valid;
-        pAsso->bTransition         = transition;
-        pAsso->lPauseInstance      = 0;
-        if (pAsso->pbValid != NULL)
-            *(pAsso->pbValid) = 1;
-        return id_asso;
-    }
+	if (voice_sxd != C_PLAY_FAILED)
+	{
+		pAsso->voice_sxd = voice_sxd;
+		pAsso->res = res;
 
-    pAsso->bFree   = 1;
-    pAsso->pbValid = NULL;
-    return C_PLAY_FAILED;
+		pAsso->bFree = FALSE;
+		pAsso->bAssociation_running = FALSE;
+		pAsso->bValid = TRUE;
+		pAsso->pbValid = valid;
+		pAsso->bTransition = transition;
+		pAsso->lPauseInstance = 0;
+		if (pAsso->pbValid != NULL)
+			*(pAsso->pbValid) = TRUE;
+		return id_asso;
+	}
+	else
+	{
+		pAsso->bFree = TRUE;
+		pAsso->pbValid = NULL;
+		return C_PLAY_FAILED;
+	}
 }
 
 typedef struct SND_tdstIndexedOwner_
@@ -636,7 +634,7 @@ int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct)
     return C_INIT_OK;
 }
 
-void __cdecl SND_fn_vSetDopplerFactorSnd(long factor)
+void SND_fn_vSetDopplerFactorSnd(SndReal factor)
 {
     SND_fn_vSetDopplerFactor(factor);
     SND_fn_vSetDopplerFactorSxd(factor);
@@ -665,7 +663,7 @@ SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,struct SoundParam_* par,long prio,SN
 		break;
 	case TYPE_CDAUDIO:
 #ifndef DISABLE_CD
-		voice_sxd = SND_pc_fn_lPlayCD((long)res.Id, (void *)par, prio, (void *)fn_callback, par_callback);
+		voice_sxd = SND_pc_fn_lPlayCD(res, par, prio, fn_callback, par_callback);
 #else
 		voice_sxd = C_PLAY_FAILED;
 #endif
@@ -695,7 +693,7 @@ SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,struct SoundParam_* par,long prio,SN
 		break;
 	}
 
-	return associe_snd(pre_voice_snd, voice_sxd, res.pstPtr, prio, valid, FALSE);
+	return associe_snd(pre_voice_snd, voice_sxd, res, prio, valid, FALSE);
 }
 
 SndBool SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie, struct SoundParam_ *par)
@@ -882,7 +880,7 @@ SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND
 		break;
 	}
 
-    return associe_snd(pre_voice_snd,voice_sxd,FirstRes.pstPtr,0,NULL,TRUE);
+    return associe_snd(pre_voice_snd,voice_sxd,FirstRes,0,NULL,TRUE);
 }
 
 SndBool SND_fn_bSetParamTransitionSnd(SND_tdxHandle voice,struct SoundParam_ *par)

@@ -42,7 +42,7 @@ unsigned char __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement
 char *__cdecl IPT_fn_p_szGetNameOfKeyName(unsigned short uwKeyCode, unsigned char ucFrenchOrAmerican);
 
 /* 0x0042E540 */
-char *__cdecl FUN_0042E540(struct IPT_tdstEntryElement_ *hEntry);
+char *__cdecl IPT_PC_fn_p_szGetNameOfEntryElement(struct IPT_tdstEntryElement_ *hEntry);
 
 float __cdecl IPT_fn_lGetAnalogicValue(IPT_tdstEntryElement *_hEntryElement);
 

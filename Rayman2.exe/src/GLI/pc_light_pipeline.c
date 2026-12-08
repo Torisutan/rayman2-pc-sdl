@@ -2,8 +2,6 @@
 #include "GLI/light_st.h"
 #include "GLI/GLI_BigGlobals.h"
 
-#define GLI_g_aFastInverseZLUT_storage  MTH_g_a1024_fInverse
-
 #define GLI_PC_xFastRecip(xValue) MTH_fn_fInverseOpt(xValue)
 
 unsigned long __fastcall GLI_PC_fn_ulClassifyLightVsSphere(struct GLI_tdstLight_ *p_stLight,
@@ -756,7 +754,7 @@ void __cdecl GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLigh
 }
 
 /* 0x00503C20 */
-extern unsigned char GLI_s_aucActiveLightForChar_00503C20[300];
+extern unsigned char GLI_PC_g_aucActiveLightForChar[300];
 /* 0x004239F0 */
 extern void __cdecl GLI_PC_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
                                                             long lFirstVertex,
@@ -783,7 +781,7 @@ void __cdecl GLI_vSendObjectToLights(struct GLI_tdstLight_ **p_pstLights, GEO_td
         if (p_stLight->bValid == 0) {
             continue;
         }
-        if (GLI_s_aucActiveLightForChar_00503C20[lLight] == 0) {
+        if (GLI_PC_g_aucActiveLightForChar[lLight] == 0) {
             continue;
         }
         lType = p_stLight->lTypeOfLight;

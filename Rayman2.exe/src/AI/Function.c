@@ -10,8 +10,7 @@
 
 #include "RND/RND_Main.h"
 
-#define AI_M_pfn_fn_ucGetFunctionUltraOperator  fn_ucGetFunctionUltraOperator
-
+/* 0x00487810 */
 static void AI_fn_vStorePersoPosition(HIE_tdstSuperObject *p_SuperObj, AI_tdstGetSetParam *p_stValue)
 {
     const MTH3D_tdstVector *p_stVector = &HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObj)->stTranslationVector;
@@ -120,7 +119,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetPersoAbsolutePosition(
     HIE_tdstSuperObject *hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     M_Full_GetSetParam_p_stVertex(p_stValue, POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
     return(p_stTree);
@@ -184,16 +183,6 @@ static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
        + (int)MTH_g_a2048_fSquareRootTable[(ulBits & 0xffe000) >> 0xd]);
 }
 
-#define AI_M_pfn_POS_fn_vMulMatrixVector(d, m, s) \
-    POS_fn_vMulMatrixVector((MTH3D_tdstVector *)(d), (POS_tdstCompletePosition *)(m), (MTH3D_tdstVector *)(s))
-#define AI_M_pfn_POS_fn_vGetTranslationVector(m, v) \
-    POS_fn_vGetTranslationVector((POS_tdstCompletePosition *)(m), (MTH3D_tdstVector *)(v))
-#define AI_M_pfn_fn_xComputeDirectionAngle(v)         fn_xComputeDirectionAngle((MTH3D_tdstVector *)(v))
-#define AI_M_pfn_fn_xRealModuloAround                 fn_xRealModuloAround
-#define AI_M_pfn_fn_xComputeBestEcartDirectionAngle   fn_xComputeBestEcartDirectionAngle
-#define AI_M_pfn_fn_xExtendedDistanceBetweenPerso     fn_xExtendedDistanceBetweenPerso
-#define AI_M_pfn_fn_xDistanceBetweenPersoAndWP        fn_xDistanceBetweenPersoAndWP
-
 /* 0x0047B8D0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
@@ -204,7 +193,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
     HIE_tdstSuperObject  *hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     switch (eFuncId)
     {
@@ -229,17 +218,17 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
 
             MTH3D_M_vSetVectorElements(&stVector1, 0.0f, -1.0f, 0.0f);
 
-            AI_M_pfn_POS_fn_vMulMatrixVector(&stVector1, HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso), &stVector1);
-            xAngleStart = AI_M_pfn_fn_xComputeDirectionAngle(&stVector1);
-            xAngleStart = AI_M_pfn_fn_xRealModuloAround(MTH_C_ZERO, MTH_C_2Pi, xAngleStart);
+            POS_fn_vMulMatrixVector(&stVector1, HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso), &stVector1);
+            xAngleStart = fn_xComputeDirectionAngle(&stVector1);
+            xAngleStart = fn_xRealModuloAround(MTH_C_ZERO, MTH_C_2Pi, xAngleStart);
 
             POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso), &stVector1);
             POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hAimedPerso), &stVector2);
             MTH3D_M_vSubVector(&stVector2, &stVector2, &stVector1);
-            xAngleEnd = AI_M_pfn_fn_xComputeDirectionAngle(&stVector2);
-            xAngleEnd = AI_M_pfn_fn_xRealModuloAround(MTH_C_ZERO, MTH_C_2Pi, xAngleEnd);
+            xAngleEnd = fn_xComputeDirectionAngle(&stVector2);
+            xAngleEnd = fn_xRealModuloAround(MTH_C_ZERO, MTH_C_2Pi, xAngleEnd);
 
-            xDeltaAngle = AI_M_pfn_fn_xComputeBestEcartDirectionAngle(xAngleStart, xAngleEnd) * AI_FUNC_xRadToDeg;
+            xDeltaAngle = fn_xComputeBestEcartDirectionAngle(xAngleStart, xAngleEnd) * AI_FUNC_xRadToDeg;
 
             M_Full_GetSetParam_Float(p_stValue, xDeltaAngle);
             return (p_stTree);
@@ -249,7 +238,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
     case eFunc_DistanceToWP:
         {
             p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-            xReal = AI_M_pfn_fn_xDistanceBetweenPersoAndWP(hNewSuperObjPerso, p_stValue->uParam.p_stEngObjValue);
+            xReal = fn_xDistanceBetweenPersoAndWP(hNewSuperObjPerso, p_stValue->uParam.p_stEngObjValue);
             M_Full_GetSetParam_Float(p_stValue, xReal);
             return (p_stTree);
             break;
@@ -277,7 +266,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
             case eFunc_DistanceYZToPersoCenter: ucFlags = 0x86; break;
             default:   ucFlags = 0; break;
             }
-            xReal = AI_M_pfn_fn_xExtendedDistanceBetweenPerso(hNewSuperObjPerso, p_SuperObjTarget, ucFlags);
+            xReal = fn_xExtendedDistanceBetweenPerso(hNewSuperObjPerso, p_SuperObjTarget, ucFlags);
             M_Full_GetSetParam_Float(p_stValue, xReal);
             return (p_stTree);
             break;
@@ -560,7 +549,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stLocalToGlobal(
     HIE_tdstSuperObject  *hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
     MTH3D_M_vMulMatrixVector(p_stVector,
@@ -579,7 +568,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGlobalToLocal(
     MTH3D_tdstMatrix      stTransposedMatrix;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
 
@@ -723,8 +712,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stInputFunction(
 
 long __cdecl fn_lAddColor(long color1, long color2);
 
-#define AI_M_pfn_fn_lAddColor    fn_lAddColor
-
+/* 0x47D190 */
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalRedOrGreenOrBlueOrAlpha( HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *lValue);
 
 /* 0x0047D480 */
@@ -1054,7 +1042,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetFrameLength(
     return (p_stTree);
 }
 
-#define AI_M_pfn_fn_lGetSubMapNumber                 fn_lGetSubMapNumber
 #include "GAM/Always.h"
 
 #include "HIE/HieSpObj.h"
@@ -1066,7 +1053,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
 	switch(eFuncId)
 	{
 	case eFunc_GetSubMapId:
-		M_Full_GetSetParam_Integer(p_stValue, GAM_M_GetSubMap(AI_M_pfn_fn_lGetSubMapNumber()));
+		M_Full_GetSetParam_Integer(p_stValue, GAM_M_GetSubMap(fn_lGetSubMapNumber()));
 		return p_stTree;
 		break;
 
@@ -1132,33 +1119,21 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
 	}
 }
 
-#define AI_M_pfn_sav_vEnsureDefaultSlot   GAM_PC_fn_lEnsureDefaultSaveSlot
-
-#define AI_M_pfn_sav_bLevelSaveAll        fn_bLevelSaveGameAll
-#define AI_M_pfn_sav_bPlayerSaveAll       fn_bPlayerSaveGameAll
 /* 0x00410870 */
 extern unsigned char __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId);
-#define AI_M_pfn_sav_ucSaveInSlot         fn_bSaveGameInSlot
 /* 0x00410f20 */
 extern unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId);
-#define AI_M_pfn_sav_ucLoadSlot           fn_bLoadGameFromSlot
 
-#define AI_M_pfn_sav_cPostLoadTest        fn_bLoadPlayerSaveGameAfterLoadLevel
 /* 0x00449e80 */
 extern unsigned char __cdecl SAI_fn_bInitAllWhen(unsigned short eUserFlags);
-#define AI_M_pfn_sav_vAfterLoad           SAI_fn_bInitAllWhen
 /* 0x00410ff0 */
 extern unsigned char __cdecl GAM_PC_fn_ucErasePrepSaveSlot(unsigned long ulSlotId);
-#define AI_M_pfn_sav_vErasePrep           GAM_PC_fn_ucErasePrepSaveSlot
 /* 0x004083D0 */
 extern unsigned long __cdecl GAM_PC_fn_ulRemoveSaveSlotNode(long lSlotIndex);
-#define AI_M_pfn_sav_ucEraseSlot          GAM_PC_fn_ulRemoveSaveSlotNode
 /* 0x004110E0 */
 extern unsigned long __cdecl GAM_PC_fn_ulEraseSaveSlotDir(long lSlotIndex);
-#define AI_M_pfn_sav_ucOp5d               GAM_PC_fn_ulEraseSaveSlotDir
 
 #include "GAM/GAM_pc.h"
-#define AI_M_pfn_sav_vOp5d2               fn_bSaveCurrentGameOptions
 
 #include "GAM/GamOpt.h"
 
@@ -1243,40 +1218,40 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
             switch (eFuncId)
             {
             case eFunc_SaveGame:
-                if (lSlotId == 0) { AI_M_pfn_sav_vEnsureDefaultSlot(); lSlotId = 1; }
-                if ((bReturn = AI_M_pfn_sav_bLevelSaveAll()) == FALSE)
+                if (lSlotId == 0) { GAM_PC_fn_lEnsureDefaultSaveSlot(); lSlotId = 1; }
+                if ((bReturn = fn_bLevelSaveGameAll()) == FALSE)
                     break;
-                if ((bReturn = AI_M_pfn_sav_bPlayerSaveAll()) == FALSE)
+                if ((bReturn = fn_bPlayerSaveGameAll()) == FALSE)
                     break;
-                bReturn = AI_M_pfn_sav_ucSaveInSlot(lSlotId);
+                bReturn = fn_bSaveGameInSlot(lSlotId);
                 g_stGameOptions.ulCurrentSlot = 1;
                 break;
 
             case eFunc_LoadGame:
                 if (lSlotId != 0)
                 {
-                    bReturn = AI_M_pfn_sav_ucLoadSlot(lSlotId);
+                    bReturn = fn_bLoadGameFromSlot(lSlotId);
                     g_stGameOptions.ulCurrentSlot = lSlotId;
-                    if (AI_M_pfn_sav_cPostLoadTest() && bReturn)
+                    if (fn_bLoadPlayerSaveGameAfterLoadLevel() && bReturn)
                         SAI_fn_bInitAllWhen(SAI_eInitWhenPlayerGameSavedLoaded);
                 }
                 break;
 
             case eFunc_EraseGame:
-                if (lSlotId == 0) { AI_M_pfn_sav_vEnsureDefaultSlot(); lSlotId = 1; }
-                AI_M_pfn_sav_vErasePrep(lSlotId);
-                bReturn = (unsigned char)AI_M_pfn_sav_ucEraseSlot(lSlotId);
+                if (lSlotId == 0) { GAM_PC_fn_lEnsureDefaultSaveSlot(); lSlotId = 1; }
+                GAM_PC_fn_ucErasePrepSaveSlot(lSlotId);
+                bReturn = (unsigned char)GAM_PC_fn_ulRemoveSaveSlotNode(lSlotId);
                 if (lSlotId == (long) g_stGameOptions.ulCurrentSlot)
                     g_stGameOptions.ulCurrentSlot = 0;
                 break;
 
             case AI_PC_C_bSaveCurrentGameOptions:
-                bReturn = (unsigned char)AI_M_pfn_sav_ucOp5d(lSlotId);
+                bReturn = (unsigned char)GAM_PC_fn_ulEraseSaveSlotDir(lSlotId);
                 g_stGameOptions.ulCurrentSlot = lSlotId;
                 if (GAM_PC_g_ulSaveSlotCount2 == 0)
                     g_stGameOptions.ulCurrentSlot = 1;
-                AI_M_pfn_sav_vOp5d2();
-                AI_SAV_g_ulFlag4b9c10 = 1;
+                fn_bSaveCurrentGameOptions();
+                AI_PC_g_ulReinitAIAtLevelChange = 1;
                 break;
 
             default:
@@ -1297,17 +1272,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
     return (p_stTree);
 }
 
-#define AI_M_pfn_POS_fn_vQuatToMat(m, x, y, z, w) \
-    POS_fn_vQuatToMat((MTH3D_tdstMatrix *)(m), (x), (y), (z), (w))
-
-#define AI_M_pfn_GMT_fn_b_ulIsValid(h) \
-    GMT_fn_b_ulIsValid((GMT_tdxHandleToGameMaterial)(h))
-#define AI_M_pfn_GMT_fn_hGetCollideMaterial(h) \
-    ((unsigned long)GMT_fn_hGetCollideMaterial((GMT_tdxHandleToGameMaterial)(h)))
-#define AI_M_pfn_GMT_fn_hGetCollideMaterialIdentifier(h) \
-    ((unsigned short)GMT_fn_hGetCollideMaterialIdentifier((GMT_tdxHandleToCollideMaterial)(h)))
-
-#define AI_M_pfn_fn_pstGetDNMReport fn_pstGetDNMReport
 #define AI_GMT_C_ulInvalidHandle        ((unsigned long)0xCDCDCDCD)
 #define AI_GMT_C_InvalidCollideMaterial ((unsigned long)0xFFFFFFFF)
 #include "AI/GSParam.h"
@@ -1322,7 +1286,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGameMaterialFunction(
 
     HIE_tdstSuperObject  *hNewSuperObjPerso;
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     switch (eFuncId)
     {
@@ -1355,7 +1319,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGameMaterialFunction(
         break;
 
     case eFunc_GetCurrentCollidedGMT:
-        if ((p_stDynamReport = AI_M_pfn_fn_pstGetDNMReport(hNewSuperObjPerso)) != NULL)
+        if ((p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso)) != NULL)
             hGameMaterial = DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport));
         break;
     default:
@@ -1810,7 +1774,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stComputeProtectKey(
     AI_tdstGetSetParam    stParam;
 
     fn_vGetUltraOperatorPerso(
-        AI_M_pfn_fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 #ifdef RAYMAN2_NO_PROTECTION
     AI_fn_vSetProtectionActor(p_SuperObjPerso);
 #endif /* RAYMAN2_NO_PROTECTION */

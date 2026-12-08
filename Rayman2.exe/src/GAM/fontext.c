@@ -8,8 +8,8 @@
 
 #include <stddef.h>
 
-/* 0x0040355c */
-void __cdecl FUN_00407760(void)
+/* 0x00407760 */
+void FON_fn_vInitFonts(void)
 {
     FON_g_stGeneral.uwNumberOfLanguages = 0;
     FON_g_stGeneral.d_sLanguageArray    = 0;

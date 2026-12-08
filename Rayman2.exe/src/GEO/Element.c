@@ -6,8 +6,7 @@
 
 GEO_tdstElementSpheres *GEO_p_stAllocElementSpheres(ACP_tdxIndex xNbSpheres);
 
-typedef void (__cdecl *tFUN_0042db20)(GMT_tdxHandleToGameMaterial, ACP_tdxHandleOfMaterial);
-
+/* 0x0042DB20 */
 void GEO_vSetHandleOfIndexedSprite(
     ACP_tdxHandleOfObject  hObject,
     ACP_tdxHandleOfElement hElement,
@@ -249,15 +248,13 @@ MTH_tdxReal GEO_xGetRadiusOfIndexedSphere(
         ->d_stListOfSpheres[xNumberOfSphere].xRadius;
 }
 
-#define FUN_0042db20 ((tFUN_0042db20)&GMT_fn_vSetVisualMaterial)
-
 void GEO_vSetMaterialOfIndexedSphere(
     ACP_tdxHandleOfObject   hObject,
     ACP_tdxHandleOfElement  hElement,
     ACP_tdxIndex            xNumberOfSphere,
     ACP_tdxHandleOfMaterial hMaterial)
 {
-    FUN_0042db20(((GEO_tdstElementSpheres *)hObject->d_stListOfElements[hElement])
+    GMT_fn_vSetVisualMaterial(((GEO_tdstElementSpheres *)hObject->d_stListOfElements[hElement])
         ->d_stListOfSpheres[xNumberOfSphere].hMaterial, hMaterial);
 }
 
@@ -429,7 +426,7 @@ void GEO_vSetMaterialOfIndexedCone(
     ACP_tdxIndex            xNumberOfCone,
     ACP_tdxHandleOfMaterial hMaterial)
 {
-    FUN_0042db20(((GEO_tdstElementCones *)hObject->d_stListOfElements[hElement])
+    GMT_fn_vSetVisualMaterial(((GEO_tdstElementCones *)hObject->d_stListOfElements[hElement])
         ->d_stListOfCones[xNumberOfCone].hMaterial, hMaterial);
 }
 

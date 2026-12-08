@@ -27,6 +27,7 @@
 #include "AI/AIMacros.h"
 #include "AI/DsgMem.h"
 #include "AI/AI_Proto.h"
+#include "AI/ActConst.h"
 #include "AI/StrIntel.h"
 #include "AI/DsgVarTable.h"
 #include "SAI/SAI.h"
@@ -258,24 +259,34 @@ void __cdecl AI_fn_vTrueFree(void *p_vPointer)
 
 
 
+/* 0x004668e0 */
 
 
 
 
 
-
-
-/* 0x403583 */
-
-
-
-
-
-void __cdecl FUN_004668e0(int iIgnored)
+void fn_vInitAI(ACP_tdxBool _bLoadSnapShot)
 {
-    (void)iIgnored;
-    g_ucNewActionReturn = 0x20;
-    g_ucUseDefaultActionReturn = 1;
+
+#if !defined(OPTIMIZED_COMMAND)
+	fn_vInitFieldEntries();
+ 	fn_vInitOperatorEntries();
+	fn_vInitMetaActionEntries();
+	fn_vInitProcedureEntries();
+	fn_vInitConditionEntries();
+	fn_vInitFunctionEntries();
+	fn_vInitKeyWordEntries();
+#endif
+
+#ifdef ACTIVE_AIDEBUG
+	AIDebug_fnv_InitMain();
+#endif
+
+
+	g_ucNewActionReturn = C_ACTION_ENGINE_NOTDEFINED;
+	g_ucUseDefaultActionReturn = TRUE;
+
+
 }
 
 

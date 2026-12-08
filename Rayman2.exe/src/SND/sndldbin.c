@@ -50,7 +50,8 @@ static SND_tdstSndBankDescriptorList SND_g_stBankDescriptionList;   /* 0x00514D5
 
 typedef struct SND_pc_tdstBankDescElt_
 {
-    int gap_00;
+    int bLoadedInFirstPass;
+
     int lId;
     unsigned long ulLevel;
     char szFileName[13];
@@ -480,11 +481,11 @@ int SND_CALL SND_fn_iGetNumberOfBanks(void)
     return SND_M_SND_g_iBankNumber;
 }
 
-int SND_CALL SND_fn_iGetNumberOfEventInBank(long lBankId)
+int SND_CALL SND_fn_iGetNumberOfEventInBank(int bank)
 {
     SND_pc_tdstBankDescElt *pBankdesc;
 
-    pBankdesc = SND_fn_pStGetBankDescriptor(lBankId);
+    pBankdesc = SND_fn_pStGetBankDescriptor(bank);
     if (pBankdesc != NULL)
     {
         return pBankdesc->p_stData->stEventList.lNumberOfElementsOpt;
@@ -582,7 +583,7 @@ SndBool SND_CALL SND_fn_bStartLoadBanks2(int level)
             pElt->ulLevel = 0;
         else
             pElt->ulLevel = pElt->ulLevel & ~(1 << level);
-        if ((pElt->ulLevel == 0) && (pElt->gap_00 == 0))
+        if ((pElt->ulLevel == 0) && (pElt->bLoadedInFirstPass == 0))
         {
             pElt->eState = 3;
         }
@@ -664,7 +665,7 @@ SndBool SND_CALL SND_fn_bEndLoadBanks(void)
             }
             if (SND_pc_g_iBankEndFlag != 0)
             {
-                pCur->gap_00 = 1;
+                pCur->bLoadedInFirstPass = 1;
             }
             else
             {

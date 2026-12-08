@@ -48,17 +48,18 @@ void GLI_vGetVisualSetLOD(void *hVisualSet, long lNumberOfLodToGet,
 ACP_tdxHandleToRadiosity ISI_hComputeBlendRLI(ACP_tdxHandleToRadiosity psSrcA, ACP_tdxHandleToRadiosity psSrcB, void *p_vIndex, float xBlend);
 
 /* 0x0042B2D0 */
-ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI(struct GEO_tdstVisualSet_ *hVS, long lShadowIdx, long lMirrorIdx,
-                                           void *p_vIndex, float xBlend)
-{
-    ACP_tdxHandleToRadiosity *ppTables;
+ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI (GEO_tdxHandleToVisualSet hVisualSet,
+																							 unsigned char ucIndex1,
+																							 unsigned char ucIndex2,
+																							 void *xNumISILOD,
+																							 MTH_tdxReal xPercent) {
+	ACP_tdxHandleToRadiosity hRLI1, hRLI2 ;
 
-    if ((int)(lShadowIdx & 0xff) < hVS->lNumberOfRLI &&
-        (int)(lMirrorIdx & 0xff) < hVS->lNumberOfRLI) {
-        ppTables = hVS->d_hRLI;
-        return ISI_hComputeBlendRLI(ppTables[lShadowIdx & 0xff],
-                                             ppTables[lMirrorIdx & 0xff],
-                                             p_vIndex, xBlend);
-    }
-    return NULL;
+	if ( ucIndex1 < hVisualSet->lNumberOfRLI && ucIndex2 < hVisualSet->lNumberOfRLI ) {
+		hRLI1 = hVisualSet->d_hRLI[ucIndex1] ;
+		hRLI2 = hVisualSet->d_hRLI[ucIndex2] ;
+
+		return ISI_hComputeBlendRLI ( hRLI1, hRLI2, xNumISILOD, xPercent ) ;
+	}
+	return NULL ;
 }

@@ -1142,76 +1142,67 @@ typedef int ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob0,
 	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob8;
 
 #include "GAM/Family.h"
-
-#define ZDX_M_pFamilyStateArrayAnchor(_h3d) \
-    ((void *)&((tdxHandleToFamilyList)((MS_tdxHandleTo3dData)(_h3d))->h_Family)->hForStateArray)
+#include "GAM/Actions/3dData.h"
 
 void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *_hCharacter)
 {
    ACP_tdxIndex xIndex,xI;
    tdstZoneSetEncapsulation * p_stZSE;
-   tdstCsaList *hCsaList = NULL;
+   ZDX_tdxHandleToCsaList hCsaList = NULL;
    tdxHandleToState hStateTmp,hFirstState;
    MS_tdxHandleToCollSet hCollSet;
-   void **hAnchor;
+   LST2_M_StaticAnchorDeclaration(tdxHandleToState)* hAnchor;
 
    hCollSet = M_GetMSHandle(_hCharacter,CollSet);
    if( !hCollSet )
       return;
 
    hFirstState = fn_h3dDataGetCurrentState(M_GetMSHandle(_hCharacter,3dData));
+   hAnchor=& fn_h3dDataGetFamily(M_GetMSHandle(_hCharacter,3dData))->hForStateArray;
+   LST3_M_StaticWhatElementNumber(hFirstState,hAnchor,hStateTmp,xIndex);
 
-   hAnchor = (void **)ZDX_M_pFamilyStateArrayAnchor(M_GetMSHandle(_hCharacter,3dData));
-   xIndex = 0;
-   hStateTmp = (tdxHandleToState)hAnchor[0];
-   while( hStateTmp != hFirstState && hStateTmp != NULL )
-   {
-      xIndex++;
-      hStateTmp = (tdxHandleToState)*(void **)hStateTmp;
-   }
-
-   hCsaList=(tdstCsaList *)CS_fn_hGetActivationList(C_ucTypeZdd,_hCharacter);
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdd,_hCharacter);
    if( hCsaList )
    {
       LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(void *)p_stZSE->p_stZoneSetList);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
    }
    else
    {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(void *)NULL);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
    }
 
-   hCsaList=(tdstCsaList *)CS_fn_hGetActivationList(C_ucTypeZde,_hCharacter);
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZde,_hCharacter);
    if( hCsaList )
    {
       LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(void *)p_stZSE->p_stZoneSetList);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
    }
    else
    {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(void *)NULL);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
    }
 
-   hCsaList=(tdstCsaList *)CS_fn_hGetActivationList(C_ucTypeZdr,_hCharacter);
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdr,_hCharacter);
    if( hCsaList )
    {
       LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(void *)p_stZSE->p_stZoneSetList);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
    }
    else
    {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(void *)NULL);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
    }
 
-   hCsaList=(tdstCsaList *)CS_fn_hGetActivationList(C_ucTypeZdm,_hCharacter);
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdm,_hCharacter);
    if( hCsaList )
    {
       LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(void *)p_stZSE->p_stZoneSetList);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
    }
    else
    {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(void *)NULL);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
    }
 }
 

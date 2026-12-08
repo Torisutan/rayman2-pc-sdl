@@ -262,10 +262,10 @@ NU_M_DEFINE_PROCEDURE(eProc_FadeIn							    ,"FadeIn"                          
 NU_M_DEFINE_PROCEDURE(eProc_FadeOut						    ,"FadeOut"                              ,"FADE_FadeOut"                             ,"Proc_FadeOut"							,fn_p_stDummy,	USE_NO_PARAM								 ,  ULTRA_ABLE   )
 #endif U64
 
-M_DEFINE_PROCEDURE(AI_PC_C_Unknown510 ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
-M_DEFINE_PROCEDURE(AI_PC_C_Unknown511 ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
-M_DEFINE_PROCEDURE(AI_PC_C_Unknown512 ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
-M_DEFINE_PROCEDURE(AI_PC_C_Unknown513 ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
+M_DEFINE_PROCEDURE(AI_PC_C_SetActualizeClockHookGate ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
+M_DEFINE_PROCEDURE(AI_PC_C_SetCheat2Enable ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
+M_DEFINE_PROCEDURE(AI_PC_C_SetCheat1Enable ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
+M_DEFINE_PROCEDURE(AI_PC_C_SetRandomPickEnabled ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
 
 #if 0
 M_DEFINE_PROCEDURE(eProc_HUD_SetLumsCount,			"HUD_SetLumsCount", "HUD_SetLumsCount", "Proc_HUD_SetLumsCount", fn_p_stHUDSetLumsCount, USE_2_CONSTANTS_PARAM,    NOT_ULTRA_ABLE  )

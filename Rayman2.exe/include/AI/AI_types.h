@@ -92,11 +92,8 @@ extern unsigned char g_ucAIModuleId;
 
 #include "MMG/CpaMmg.h"
 
-#define AI_M_pfn_Mmg_fn_v_SetModeAlloc  Mmg_fn_v_SetModeAlloc   /* 0x00443360 */
-#define AI_M_pfn_Mmg_fn_p_vAlloc4Ch     fn_p_vGenAlloc          /* 0x00443120 */
-
 #define AI_M_ChooseMemoryBlock() \
-    AI_M_pfn_Mmg_fn_v_SetModeAlloc(g_ucAIModuleId, AI_g_ucMemoryBlockUsed, C_ucMmgDefaultChannel)
+    Mmg_fn_v_SetModeAlloc(g_ucAIModuleId, AI_g_ucMemoryBlockUsed, C_ucMmgDefaultChannel)
 
 char  *__cdecl fn_p_cSimulateAllocDsgMemBuffer(char **p_ptr,
                                                   unsigned long ulSize);
@@ -165,12 +162,10 @@ typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stKeyWordFunctionPtr)(
 typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stConditionFunctionPtr)(
     HIE_tdstSuperObject *, AI_tdstNodeInterpret *, long *);
 
-AI_tdp_fn_p_stKeyWordFunctionPtr   __cdecl fn_p_fn_pGetKeyWordFunctionPtr(unsigned long eKeyWordId);
+AI_tdp_fn_p_stKeyWordFunctionPtr   __cdecl fn_p_fn_pGetKeyWordFunctionPtr(enum tdeKeyWordId_ eKeyWordId);
 
 unsigned char __cdecl fn_ucGetConditionUltraOperator(enum tdeCondId_ eCondId);
 AI_tdp_fn_p_stConditionFunctionPtr __cdecl fn_p_fn_pGetConditionFunctionPtr(enum tdeCondId_ eCondId);
-#define AI_M_pfn_fn_p_fn_pGetKeyWordFunctionPtr   fn_p_fn_pGetKeyWordFunctionPtr
-#define AI_M_pfn_fn_p_fn_pGetConditionFunctionPtr  fn_p_fn_pGetConditionFunctionPtr
 
 typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stFunctionFunctionPtr)(
     HIE_tdstSuperObject *, AI_tdstNodeInterpret *, AI_tdstGetSetParam *);
@@ -178,10 +173,7 @@ typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stOperatorFunctionPtr)(
     HIE_tdstSuperObject *, AI_tdstNodeInterpret *, AI_tdstGetSetParam *);
 
 AI_tdp_fn_p_stFunctionFunctionPtr  __cdecl fn_p_fn_pGetFunctionFunctionPtr(enum tdeFuncId_ eFuncId);
-AI_tdp_fn_p_stOperatorFunctionPtr  __cdecl fn_p_fn_pGetOperatorFunctionPtr(unsigned long eOperatorId);
-#define AI_M_pfn_fn_p_fn_pGetFunctionFunctionPtr   fn_p_fn_pGetFunctionFunctionPtr
-#define AI_M_pfn_fn_p_fn_pGetOperatorFunctionPtr   fn_p_fn_pGetOperatorFunctionPtr
-#define AI_M_pfn_fn_p_fn_pGetProcedureFunctionPtr  fn_p_fn_pGetProcedureFunctionPtr
+AI_tdp_fn_p_stOperatorFunctionPtr  __cdecl fn_p_fn_pGetOperatorFunctionPtr(enum tdeOperatorId_ eOperatorId);
 
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalKeyWord(
     HIE_tdstSuperObject *p_SuperObjPerso,
@@ -275,19 +267,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalConstantVector(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 
 #define AI_C_INVALID_GET                ((unsigned char)0)
-#define AI_E_uwAIFatalNotValidField     ((unsigned short)10)
-
-#define AI_M_pfn_fn_ucGetFieldValue  fn_ucGetFieldValue   /* 0x00487CF0 */
-
-#define AI_M_pfn_fn_vAIFatalError(uwError) \
-    fn_vOnAIErm_M_UpdateLastError((unsigned short)(uwError), (char *)0)
-
+/* 0x00487CF0 */
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalField(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
 
 #define AI_M_ucVarIdInterpret(p_Tree)  ((p_Tree)->uParam.lValue)
-
-#define AI_M_pfn_fn_ucGetDsgVar fn_ucGetDsgVar
 
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalDsgVarRef(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
@@ -298,17 +282,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalVector(
 
 #define AI_M_eMetaActionIdInterpret(p_Tree)  ((p_Tree)->uId.eMetaActionId)
 #define AI_M_NodeToSkip(p_Tree)              ((p_Tree)->uwNodeToSkip)
-#define AI_E_uwAIActionTableTooSmall         ((unsigned short)24)
-
-#define AI_M_pfn_fn_ucIsRuleAndNodeInActionTable fn_ucIsRuleAndNodeInActionTable  /* 0x004826E0 */
-#define AI_M_pfn_fn_ucFindPlaceInActionTable     fn_ucFindPlaceInActionTable      /* 0x00482730 */
-#define AI_M_pfn_fn_vUseCurrentActionTableEntry fn_vUseCurrentActionTableEntry   /* 0x00482760 */
-#define AI_M_pfn_fn_p_stSwapNextParameter2       fn_p_stSwapNextParameter2        /* 0x00480980 */
 
 AI_tdstNodeInterpret *__cdecl fn_p_stSwapNextParameter(AI_tdstNodeInterpret *p_stTree);   /* 0x00480950 */
-#define AI_M_pfn_fn_p_stSwapNextParameter        fn_p_stSwapNextParameter         /* 0x00480950 */
-#define AI_M_pfn_fn_ucComputeActionNextPerso     fn_ucComputeActionNextPerso      /* 0x00480A30 */
-#define AI_M_pfn_fn_p_stComputeActionStartPerso  fn_p_stComputeActionStartPerso   /* 0x004809E0 */
 
 AI_tdstNodeInterpret *__cdecl fn_p_stEvalMetaAction(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
@@ -1288,19 +1263,11 @@ unsigned char __cdecl fn_ucIntelligenceRulesEngine(HIE_tdstSuperObject *p_SuperO
 unsigned char __cdecl fn_ucIntelligenceScheduleEngine(HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstIntelligence *p_stIntelligence);
 void          __cdecl fn_vComputeScheduleInterrupt(AI_tdstIntelligence *p_stIntelligence);
 
-#define AI_M_pfn_fn_p_stIntelligenceEvalTreeEngine fn_p_stIntelligenceEvalTreeEngine /* 0x00480BD0 */
-#define AI_M_pfn_fn_ucIsRuleInActionTable       fn_ucIsRuleInActionTable       /* 0x004826A0 */
-#define AI_M_pfn_fn_p_stGetTableAction          fn_p_stGetTableAction          /* 0x00482990 */
-#define AI_M_pfn_fn_vUnuseAllRulesFromSchedule  fn_vUnuseAllRulesFromSchedule  /* 0x004828E0 */
-
 AI_tdstNodeInterpret *__cdecl fn_p_stIntelligenceEvalTreeEngine(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue);
-#define AI_M_pfn_fn_ucGetActionReturn  fn_ucGetActionReturn   /* 0x00480D10 */
 
 unsigned char __cdecl fn_ucGetActionReturn(AI_tdstGetSetParam *p_stValue, AI_tdstNodeInterpret *p_stTree, unsigned char ucDepth);
 unsigned char __cdecl fn_ucIsThereAnotherCommand(AI_tdstNodeInterpret *p_stTree, unsigned char ucDepth);
-#define AI_M_pfn_fn_vUnuseCurrentActionTableEntry        fn_vUnuseCurrentActionTableEntry        /* 0x00482820 */
-#define AI_M_pfn_fn_vUnuseAllRulesWhichHaveGreaterNumRule fn_vUnuseAllRulesWhichHaveGreaterNumRule /* 0x00482870 */
 
 typedef AI_tdstNodeInterpret *(__cdecl *AI_tdp_fn_p_stProcedureFunctionPtr)(
     HIE_tdstSuperObject *, AI_tdstNodeInterpret *);
@@ -1322,8 +1289,6 @@ typedef struct AI_tdstFunctionEntry_
 } AI_tdstFunctionEntry;
 
 extern HIE_tdstSuperObject *g_hCurrentSuperObjPerso;
-
-#define AI_M_pfn_fn_vInitActionTable  fn_vInitActionTable   /* 0x00482940 */
 
 void __cdecl fn_vGetUltraOperatorPerso(
     unsigned char        bYouHaveRightToUseThisFunction,
@@ -1349,7 +1314,6 @@ typedef AI_tdstBrain *MS_tdxHandleToBrain;
 
 #define AI_M_stGetMindOfSuperObj(hSupObj) ((AI_tdstMind *)fn_p_stBrainGetMind(M_GetMSHandle((hSupObj), Brain)))
 
-#define AI_M_pfn_fn_bIntelligenceEngine  fn_bIntelligenceEngine   /* 0x00480D80 */
 ACP_tdxBool __cdecl fn_bIntelligenceEngine(HIE_tdstSuperObject *p_SuperObjPerso,
                                            AI_tdstIntelligence *p_stIntelligence);
 
@@ -1362,10 +1326,6 @@ struct AI_tdstNodeInterpret_ *__cdecl fn_p_stOperatorGetPerso(
     HIE_tdstSuperObject **hSuperObjPersoFound);
 void __cdecl fn_vSetUltraOperatorPerso(HIE_tdstSuperObject *hCurrentSuperObjPerso,
                                        HIE_tdstSuperObject *hNewCurrentSuperObjPerso);
-
-#define AI_M_pfn_fn_ucIntelligenceRulesEngine     fn_ucIntelligenceRulesEngine     /* 0x00480E00 */
-#define AI_M_pfn_fn_ucIntelligenceScheduleEngine  fn_ucIntelligenceScheduleEngine  /* 0x00480ED0 */
-#define AI_M_pfn_fn_vComputeScheduleInterrupt     fn_vComputeScheduleInterrupt     /* 0x00480F70 */
 
 struct tdstEngineObject_;
 void __cdecl fn_vBrainAlloc(struct tdstEngineObject_ *p_stObject);
@@ -1472,18 +1432,6 @@ unsigned char __cdecl fn_ucSetDsgVar(unsigned char ucId, unsigned char ucIndex,
 
 unsigned char __cdecl IPT_fn_bIsValidated(struct IPT_tdstEntryElement_ *_hEntryElement);
 float __cdecl IPT_fn_lGetAnalogicValue(struct IPT_tdstEntryElement_ *_hEntryElement);
-
-#define AI_RT_pc_lGetSlotId            GAM_PC_fn_lGetSaveSlotId
-#define AI_RT_pc_szGetSlotString       GAM_PC_fn_p_szGetSaveSlotNameScore
-#define AI_RT_pc_szFormatSlotDate      GAM_PC_fn_szFormatSaveSlotDate
-#define AI_RT_pc_vEnsureDefaultSlot    GAM_PC_fn_lEnsureDefaultSaveSlot
-#define AI_RT_fn_ucSetDsgVar           fn_ucSetDsgVar
-#define AI_RT_IPT_fn_szGetEntryActionName(h) \
-    IPT_fn_szGetEntryActionName((struct IPT_tdstEntryElement_ *)(h))
-#define AI_RT_IPT_fn_bIsValidated(h) \
-    IPT_fn_bIsValidated((struct IPT_tdstEntryElement_ *)(h))
-#define AI_RT_IPT_fn_lGetAnalogicValue(h) \
-    IPT_fn_lGetAnalogicValue((struct IPT_tdstEntryElement_ *)(h))
 
 extern char AI_PC_szSlotScoreBuf[16];
 extern char AI_PC_szSlotDateBuf[16];

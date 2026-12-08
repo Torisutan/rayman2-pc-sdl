@@ -42,9 +42,7 @@ extern MTH_tdxReal HiePick_VoidReal;
 
 #include "ISI/ISI_Ext.h"
 
-/* 0x0042B2D0 */
-ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI(struct GEO_tdstVisualSet_ *hVS, long lShadowIdx, long lMirrorIdx,
-                                           void *p_vIndex, float xBlend);
+#include "GLI/VisuSet.h"
 
 #include "GLI/VisuS_st.h"
 
@@ -621,19 +619,18 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
         hVS = PO_fn_hGetVisualSet(_hSprObj->hLinkedObject.p_Void);
         iLODCount = GLI_lGetVisualSetNumbertOfLOD(hVS);
         if (HIE_g_ucRenderMode == 0 && iLODCount == 1) {
-            hRLI = (ACP_tdxHandleToRadiosity)GLI_hGetRLI(hVS, 0);
+            hRLI = GLI_hGetRLI(hVS, 0);
             GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }
         if (HIE_g_ucRenderMode == 1) {
-            hRLI = (ACP_tdxHandleToRadiosity)GLI_hGetRLI(hVS, (int)HIE_g_ucShadowIdx);
+            hRLI = GLI_hGetRLI(hVS, (int)HIE_g_ucShadowIdx);
             GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }
         if (HIE_g_ucRenderMode == 2) {
-            hBlendRLI = GLI_hComputeBlendRLI(hVS, (int)HIE_g_ucShadowIdx,
-                                                               (int)HIE_g_ucMirrorIdx, NULL,
-                                                               HIE_g_xMirrorBlend);
+            hBlendRLI = GLI_hComputeBlendRLI(hVS, HIE_g_ucShadowIdx, HIE_g_ucMirrorIdx, NULL,
+                                             HIE_g_xMirrorBlend);
             if (hBlendRLI != NULL) {
                 GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hBlendRLI);
                 ISI_PC_fn_vDeleteRLI(hBlendRLI);
@@ -665,10 +662,10 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
             hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
             MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
             hRLI = IPO_PC_fn_hGetReceivedLightIntensity(_hSprObj->hLinkedObject.p_Void);
-            FUN_00422000(1);
+            GLI_PC_fn_vSetAMirrorIsDetected(1);
             hVS = PO_fn_hGetVisualSet(IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void));
             GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
-            FUN_00422000(0);
+            GLI_PC_fn_vSetAMirrorIsDetected(0);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }
     } else if (ulType & 0x480) {
@@ -759,8 +756,6 @@ extern unsigned char fn_ucGetNumberOfRLIFromCharacter(HIE_tdstSuperObject *hSprO
                                                       unsigned char *p_ucIndex1,
                                                       unsigned char *p_ucIndex2,
                                                       MTH_tdxReal *p_xPercent);
-
-void HIE_PC_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj);
 
 #include "GAM/Actions/3dData.h"
 
@@ -980,8 +975,8 @@ void HIE_fn_vSendCharacterToViewport
             SPO_M_UpdateLightsBeforeSending(_hSprObj , hLight , _hVpt);
         }
 
-        HIE_PC_fn_vStepWrappingCounter(_hSprObj);
-        cRLIEnabled = FUN_00418960();
+        fn_v3dDataUpdateLightCounter(_hSprObj);
+        cRLIEnabled = fn_b3dDataCanComputeLight(_hSprObj);
         if (hBoundingSphere == NULL) {
             GLI_vResetTableOfActiveLightsForChar((char)(cRLIEnabled != 0));
         } else {

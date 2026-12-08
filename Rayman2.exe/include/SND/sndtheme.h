@@ -18,4 +18,7 @@ SndBool SND_fn_bLoadResBinaryTheme(tdstBlockResourceDisk *disk,tdstBlockResource
 void SND_fn_vUnLoadResTheme(tdstBlockResourceMem* mem);
 SndReal SND_CALL SND_fn_rGetPosTheme(SND_tdxHandle voice);
 
+SndBool SND_fn_bGetThemePosition(tduRefRes *current_theme,long* id_part,long* id_loop);
+SndBool SND_fn_bGetAskedTheme(tduRefRes *asked_theme,SndBool *transiting);
+
 #endif

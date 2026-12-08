@@ -205,6 +205,8 @@ void __cdecl CAM_fn_vSetCineinfoWorkFromCurrent(struct tdstCineinfo_ *hCineinfo)
 void __cdecl CAM_fn_vSetCineinfoCurrentFromVisibility(struct tdstCineinfo_ *hCineinfo); /* 0x00414100 */
 void __cdecl CAM_fn_vSetCineinfoWorkFromVisibility(struct tdstCineinfo_ *hCineinfo);    /* 0x00414120 */
 
+void fn_vInitAveragePositionDatasIfNecessary(struct tdstCineinfo_ * _hCineinfo);
+
 #if !defined(CPA_EXPORT)
 #define CPA_EXPORT
 #endif

@@ -2,6 +2,7 @@
 #define RAYMAN2_GAM_OBJTYPE_H
 
 #include "LST/LstDef2.h"
+#include "GAM/STRUCTUR/StdObjSt.h"
 
 typedef struct tdstObjectTypeElement_ *tdhHandleToObjectTypeElement;
 
@@ -22,6 +23,9 @@ typedef struct tdstObjectType_
 } tdstObjectType;
 
 void fn_vFirstInitObjectTypeStructure();
+
+/* 0x00407B00 */
+char *fn_szFindPersonalTypeNameOfPersonalType(tdObjectType otPersonalType);
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)

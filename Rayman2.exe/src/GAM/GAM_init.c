@@ -114,7 +114,7 @@ extern long __cdecl SND_pc_fn_lGetTwicePlus25(void);                           /
 
 void GLI_PC_fn_vFirstInitErrAndMemory(void);
 void GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
-void FUN_00405a30(void);
+void GAM_fn_vReadUbiIniFileForGame(void);
 void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount);
 
 #include "GAM/a3x_mem.h"

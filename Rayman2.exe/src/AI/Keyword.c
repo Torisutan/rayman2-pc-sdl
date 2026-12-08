@@ -225,8 +225,7 @@ ComIf:
 	return(p_stTree);
 }
 
-/* 0x00407B00 */
-char *__cdecl fn_szFindPersonalTypeNameOfPersonalType(long otType);
+#include "GAM/ObjType.h"
 #include "GAM/Macros.h"
 #include "AI/AI_Struc.h"
 

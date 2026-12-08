@@ -63,7 +63,7 @@ extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
 #else /* WIN64 */
 extern unsigned long GAM_PC_g_a_ulFixObject[21];
 #endif /* WIN64 */
-extern unsigned int *GAM_PC_g_p_ul4b72f0;
+extern unsigned int *GAM_PC_g_p_ulFixInfo;
 extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 
 /* Dreamcast mode: chosen at start (the setting takes effect at the next start) */
@@ -95,7 +95,7 @@ static const tdstDCAnimArray gs_a_stDCAnimArray[] =
     { 7, eStackFrames, sizeof(tdstA3dFrame), (void **)&p_stFrames },
     { 8, eStackFramesKF, sizeof(int), (void **)&p_stFramesKF },
     { 9, eStackKeyFrames, sizeof(tdstKeyFrame), (void **)&p_stKeyFrames },
-    { 12, eStackMorphData, 8, &GAM_g_pAnimStack500288 }
+    { 12, eStackMorphData, 8, (void **)&p_stMorphData }
 };
 #define C_lDCNbAnimArrays ((long)(sizeof(gs_a_stDCAnimArray) / sizeof(gs_a_stDCAnimArray[0])))
 
@@ -538,19 +538,19 @@ void fn_vDCLoadLevel(void)
     /* level header (docs/PLAN.md, 4.3c1 header map) */
     for (lArray = 0; lArray < C_lDCNbAnimArrays; lArray++)
         *gs_a_stDCAnimArray[lArray].p_p_vGlobal = gs_a_p_vDCAnimArray[lArray];
-    GAM_g_ul5013c8 = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 13);
+    gp_stActualWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 13);
     gp_stDynamicWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 14);
     gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 15);
     SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vDCHeader(GAM_C_lDCLevel, 16);
-    GAM_g_ul4a6ac8 = (unsigned long)(size_t)SECT_hFatherSector;
+    g_hLoadedSuperObjectRoot = SECT_hFatherSector;
     GAM_PC_g_p_stMapLinkPosList = (GAM_PC_tdstMapLinkPos *)(size_t)fn_ulDCHeaderValue(GAM_C_lDCLevel, 17);
     memcpy(&g_stAlways, fn_p_vDCHeader(GAM_C_lDCLevel, 18), 0x1C);
-    GAM_PC_g_p_ul4b72f0 = (unsigned int *)fn_p_vDCHeader(GAM_C_lDCFix, 29);
-    if (GAM_PC_g_p_ul4b72f0 != NULL)
+    GAM_PC_g_p_ulFixInfo = (unsigned int *)fn_p_vDCHeader(GAM_C_lDCFix, 29);
+    if (GAM_PC_g_p_ulFixInfo != NULL)
     {
-        *GAM_PC_g_p_ul4b72f0 = (unsigned int)(size_t)fn_p_vDCHeader(GAM_C_lDCLevel, 19);
-        if (*GAM_PC_g_p_ul4b72f0 != 0)
-            *(unsigned int **)((size_t)*GAM_PC_g_p_ul4b72f0 + 4) = GAM_PC_g_p_ul4b72f0;
+        *GAM_PC_g_p_ulFixInfo = (unsigned int)(size_t)fn_p_vDCHeader(GAM_C_lDCLevel, 19);
+        if (*GAM_PC_g_p_ulFixInfo != 0)
+            *(unsigned int **)((size_t)*GAM_PC_g_p_ulFixInfo + 4) = GAM_PC_g_p_ulFixInfo;
     }
     memcpy(&g_stObjectTypes, fn_p_vDCHeader(GAM_C_lDCLevel, 20), sizeof(tdstObjectType));
     g_stEngineStructure.a_hViewportArray = fn_p_vDCHeader(GAM_C_lDCLevel, 26);

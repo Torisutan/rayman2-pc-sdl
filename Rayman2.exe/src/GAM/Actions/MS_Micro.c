@@ -13,8 +13,6 @@
 #include "MEC/DNMRepor.h"
 #include "SND/sndreal.h"
 
-void *__cdecl fn_hReturnHandleMicroFromIndex(SND_tdxHandle lIndex);
-
 #include "GAM/MS_Micro.h"
 #include "GAM/InitEnum.h"
 
@@ -146,7 +144,7 @@ void fn_vMicroCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEn
 }
 
 /* 0x00411450 */
-void *__cdecl fn_hReturnHandleMicroFromIndex(SND_tdxHandle lIndex)
+struct tdstEngineObject_ * fn_hReturnHandleMicroFromIndex(SND_tdxHandle lIndex)
 {
    MIC_tdxHandleToMicro hMicro;
    int i;
@@ -163,7 +161,7 @@ void *__cdecl fn_hReturnHandleMicroFromIndex(SND_tdxHandle lIndex)
 long __cdecl RetMicroSonoreX(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stVertex;
-    struct tdstEngineObject_ *p_Object = (struct tdstEngineObject_ *)fn_hReturnHandleMicroFromIndex(indice);
+    struct tdstEngineObject_ *p_Object = fn_hReturnHandleMicroFromIndex(indice);
     struct HIE_tdstSuperObject_ *hSuperObj = M_GetSuperObject(p_Object);
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
     return (long)(stVertex.xX * 65536.0f);
@@ -171,7 +169,7 @@ long __cdecl RetMicroSonoreX(SND_tdxHandle indice)
 long __cdecl RetMicroSonoreY(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stVertex;
-    struct tdstEngineObject_ *p_Object = (struct tdstEngineObject_ *)fn_hReturnHandleMicroFromIndex(indice);
+    struct tdstEngineObject_ *p_Object = fn_hReturnHandleMicroFromIndex(indice);
     struct HIE_tdstSuperObject_ *hSuperObj = M_GetSuperObject(p_Object);
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
     return (long)(stVertex.xY * 65536.0f);
@@ -179,7 +177,7 @@ long __cdecl RetMicroSonoreY(SND_tdxHandle indice)
 long __cdecl RetMicroSonoreZ(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stVertex;
-    struct tdstEngineObject_ *p_Object = (struct tdstEngineObject_ *)fn_hReturnHandleMicroFromIndex(indice);
+    struct tdstEngineObject_ *p_Object = fn_hReturnHandleMicroFromIndex(indice);
     struct HIE_tdstSuperObject_ *hSuperObj = M_GetSuperObject(p_Object);
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
     return (long)(stVertex.xZ * 65536.0f);
@@ -480,7 +478,7 @@ void __cdecl fn_vInitMicrosFunction(void)
 }
 
 /* 0x00411CC0 */
-void *__cdecl fn_p_stGetFirstEngineObjectInMicroList(void)
+struct tdstEngineObject_ * fn_p_stGetFirstEngineObjectInMicroList(void)
 {
    MIC_tdxHandleToMicro hMicroElement;
 

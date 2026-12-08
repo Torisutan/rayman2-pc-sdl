@@ -31,7 +31,7 @@
     16,
     28
    ],
-   "run in FUN_00405a30 (Ubi.ini loader): the crack replaces `push 0x104; push eax; call [GetWindowsDirectoryA]` by `mov word [eax], '.'` + NOPs, so the loader reads .\\Ubi.ini instead of <windir>\\Ubi.ini."
+   "run in GAM_fn_vReadUbiIniFileForGame (Ubi.ini loader): the crack replaces `push 0x104; push eax; call [GetWindowsDirectoryA]` by `mov word [eax], '.'` + NOPs, so the loader reads .\\Ubi.ini instead of <windir>\\Ubi.ini."
   ]
  },
  "call_nop": {
@@ -146,7 +146,7 @@
    "allmul"
   ],
   "0x0049C8F0": [
-   "$T24269"
+   "$T24247"
   ],
   "0x0049F3EC": [
    "GAM_PC_c_szGliLoadErrTitle"

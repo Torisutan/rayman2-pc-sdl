@@ -69,6 +69,27 @@ unsigned short fn_uwGetIndexFromZdxIndexList(struct tdstZdxIndexList_ * p_stZdxI
 struct HIE_tdstSuperObject_;
 void fn_vGetAllCharactersInContactWithThisZde(struct HIE_tdstSuperObject_ * _hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,struct HIE_tdstSuperObject_ * * _hSuperObjTable,unsigned short * _p_wNumber,GMT_tdxMask _wMaterialMask);
 
+ACP_tdxBool fn_bThisZdeFromOneVsAllZdeFromTwo(
+            struct HIE_tdstSuperObject_ * _hCharacterONE,
+            unsigned char _ucModuleOrCharacter,
+            unsigned char _ucChannelNumber,
+            struct HIE_tdstSuperObject_ * _hCharacterTWO,
+            GMT_tdxMask _wMaterialMask);
+
+ACP_tdxBool fn_bThisZdeFromOneVsThisZdeFromTwo(
+            struct HIE_tdstSuperObject_ * _hCharacterONE,
+            unsigned char _ucModuleOrCharacterForONE,
+            unsigned char _ucChannelNumberForONE,
+            struct HIE_tdstSuperObject_ * _hCharacterTWO,
+            unsigned char _ucModuleOrCharacterForTWO,
+            unsigned char _ucChannelNumberForTWO);
+
+ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
+            struct HIE_tdstSuperObject_ * _hCharacterONE,
+            GMT_tdxMask _wMaterialMaskOfONE,
+            struct HIE_tdstSuperObject_ * _hCharacterTWO,
+            GMT_tdxMask _wMaterialMaskOfTWO);
+
 void fn_vThisTypeVsThisType(
             struct HIE_tdstSuperObject_ * _hCharacter,
             GMT_tdxMask _wCharacterMask,
@@ -80,6 +101,9 @@ void fn_vThisTypeVsThisType(
 ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyZdx(
             unsigned char _ucZoneType,
             struct HIE_tdstSuperObject_ * _hCharacter);
+
+/* 0x0040C9F0 */
+void fn_vUpdateCurrentActivationForCharacter(struct HIE_tdstSuperObject_ * _hCharacter);
 
 #define ZDX_M_ForEachZdxIndexListOfTypeInZoneSet(_ZoneType,_hZoneSet,_hZdxIndexList,_i) \
 	LST2_M_StaticForEachElementOf(&_hZoneSet->hZdxIndexList, _hZdxIndexList, _i)

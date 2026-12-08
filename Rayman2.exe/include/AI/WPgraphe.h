@@ -49,4 +49,14 @@ long WPG_fn_lGetLinkWeight (WP_tdHandleOfGraph hGraph,
                             WP_tdhWayPoint hDstWayPoint,
                             long *p_lWeight ) ;                                    /* 0x0047F8C0 */
 
+WP_tdHandleOfGraph  WPG_fn_lShortestPath (WP_tdHandleOfGraph hGraph,
+                                          WP_tdhWayPoint hSrcWayPoint,
+                                          WP_tdhWayPoint hDstWayPoint,
+                                          unsigned long ulCapability) ;
+
+WP_tdHandleOfGraph WPG_fn_lBuildOrderedPath(WP_tdHandleOfGraph hGraph, WP_tdhWayPoint hStartWP);
+
+/* 0x00480150 */
+WP_tdHandleOfListOfArc WPG_fn_hGetArcList (WP_tdhGraphNode hSrcNode) ;
+
 #endif

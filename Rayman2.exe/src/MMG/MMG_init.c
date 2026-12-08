@@ -853,7 +853,8 @@ L_body:
     return MMG_PC_fn_ulCountExportersToolhelp(p_stImport);
 L_epi:;
 }
-void FUN_00448e30(void)
+/* 0x00448E30 */
+void MMG_PC_fn_vFindCdRomDrive(void)
 {
     long lDrive;
     char a_cVolumeName[0x84];
@@ -868,8 +869,8 @@ void FUN_00448e30(void)
     void *hProcess;
 
     if (g_ucMMGChannelMax != 0) {
-        __asm { mov dword ptr [g_pfnMMG_510e08], offset L_cd_body }
-        __asm { mov dword ptr [g_pfnMMG_510c48], offset L_cd_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvFindCdRomResume], offset L_cd_body }
+        __asm { mov dword ptr [MMG_PC_g_pvFindCdRomExit], offset L_cd_epi }
         return;
     }
 L_cd_body:
@@ -963,8 +964,8 @@ void __cdecl MMG_fn_vInit(int bInitMMG)
 
 #ifndef RAYMAN2_NO_PROTECTION   /* protection gate */
     if (g_ucMMGChannelMax != 0) {
-        __asm { mov dword ptr [g_pfnMMG_510dc8], offset L_body }
-        __asm { mov dword ptr [g_pfnMMG_510c08], offset L_epi }
+        __asm { mov dword ptr [MMG_PC_g_pvInitResume], offset L_body }
+        __asm { mov dword ptr [MMG_PC_g_pvInitExit], offset L_epi }
         return;
     }
 L_body:
@@ -1006,7 +1007,7 @@ L_body:
 
     if (bInitMMG) {
         MMG_PC_fn_vInitProcessEnumeration();
-        FUN_00448e30();
+        MMG_PC_fn_vFindCdRomDrive();
     }
 #else
     /* Copy protection removed: no private import table, no CD drive search. The CD fallback

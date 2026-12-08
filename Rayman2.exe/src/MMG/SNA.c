@@ -31,12 +31,12 @@ void __cdecl SNA_PC_vInitStream(unsigned char _ucFlags, void *_p_stFile)
     p_stStream->ulChecksum        = 0;
     p_stStream->ucCarryUsed       = 0;
     p_stStream->ucFlags           = _ucFlags;
-    p_stStream->ul_pc_20          = 0;
+    p_stStream->ulZeroedOnInit    = 0;
     p_stStream->pfn_bRawReadPlain = SNA_PC_bRawReadPlain;
 
     if (SNA_PC_bGetFlagBit1(_p_stFile) != 0) {
         p_stStream->uKey.ulState  = SNA_PC_C_ulStreamSeed;
-        p_stStream->ul_pc_1C      = 0;
+        p_stStream->ulZeroedWithKey = 0;
 #ifndef RAYMAN2_NO_PROTECTION
         p_stStream->pfn_bRawRead  = SNA_PC_bGetFlagBit2(_p_stFile)
                                     ? SNA_PC_bRawReadDecodeStubbed
@@ -47,7 +47,7 @@ void __cdecl SNA_PC_vInitStream(unsigned char _ucFlags, void *_p_stFile)
 #endif /* RAYMAN2_NO_PROTECTION */
     } else {
         p_stStream->uKey.ulState  = 0;
-        p_stStream->ul_pc_1C      = 0;
+        p_stStream->ulZeroedWithKey = 0;
 #ifndef RAYMAN2_NO_PROTECTION
         p_stStream->pfn_bRawRead  = SNA_PC_bGetFlagBit2(_p_stFile)
                                     ? SNA_PC_bRawReadPlainStubbed

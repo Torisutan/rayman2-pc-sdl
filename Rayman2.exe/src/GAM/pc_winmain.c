@@ -122,9 +122,6 @@ DWORD WINAPI GAM_PC_fn_ulEngineThreadProc(LPVOID lpParameter)
 }
 #endif /* USE_SDL */
 
-/* 0x004E0EA4 */
-extern void __cdecl FUN_00404540(void);
-
 #ifndef USE_SDL
 /* 0x004A6AAC */
 typedef struct GAM_PC_tdstMessageBoxRequest_
@@ -159,18 +156,15 @@ extern int   (__cdecl *_imp__fclose)(FILE *pFile);
 
 unsigned long GAM_PC_g_ulMainThreadId;   /* 0x004A6A94 */
 #endif /* USE_SDL */
-#define GAM_PC_g_ucErmChannelIdA g_ucErmModuleId
-#define GAM_PC_g_ucErmChannelIdB GAM_PC_gs_ucErmChannelIdB
 #include "MMG/CpaMmg.h"
-extern unsigned char g_ucErmModuleId;   /* 0x0049F14C */
 /* 0x0049F01C */
 static unsigned char GAM_PC_gs_ucErmChannelIdB = 0xFF;
 
 void fn_vInitEngineWhenInitApplication(void)
 {
 
-    if (GAM_PC_g_ucErmChannelIdA == C_ucModuleNotInitialized)
-        GAM_PC_g_ucErmChannelIdA = Erm_fn_ucInitErrMsg();
+    if (g_ucErmModuleId == C_ucModuleNotInitialized)
+        g_ucErmModuleId = Erm_fn_ucInitErrMsg();
     if (g_ucMmgModuleId == C_ucModuleNotInitialized)
         g_ucMmgModuleId = Erm_fn_ucInitErrMsg();
 
@@ -180,10 +174,10 @@ void fn_vInitEngineWhenInitApplication(void)
     /* 0x0042daa0 */
     GMT_fn_vInitFor3DOS();
 
-    if (GAM_PC_g_ucErmChannelIdB == C_ucModuleNotInitialized)
-        GAM_PC_g_ucErmChannelIdB = Erm_fn_ucInitErrMsg();
+    if (GAM_PC_gs_ucErmChannelIdB == C_ucModuleNotInitialized)
+        GAM_PC_gs_ucErmChannelIdB = Erm_fn_ucInitErrMsg();
 
-    FUN_00403690();
+    GAM_PC_fn_vInitEngineModules();
 }
 void GAM_PC_fn_vClearAndFlipDevice(void)
 {
@@ -194,7 +188,7 @@ void GAM_PC_fn_vClearAndFlipDevice(void)
 
 #ifndef USE_SDL
 /* 0x00401080 */
-void FUN_00401080(void)
+void GAM_PC_fn_vOpenEngineEventsForwarder(void)
 {
     GAM_PC_fn_vOpenEngineEvents();
 }
@@ -262,7 +256,7 @@ int GAM_PC_fn_bExitEventOrEndOfOneStep(void)
     return GAM_fn_bIsDesInitMode() & 0xFF;
 }
 #else
-void FUN_00401080(void);
+void GAM_PC_fn_vOpenEngineEventsForwarder(void);
 void GAM_PC_fn_vOneTrameWithPauseHandshake(void);
 #endif /* USE_SDL */
 
@@ -297,7 +291,7 @@ unsigned int fn_uiEngineMainLoop(void)
 {
 
     GLI_fn_vNonOptimizedWindowedMode();        /* 0x422040 */
-    FUN_00401080();
+    GAM_PC_fn_vOpenEngineEventsForwarder();    /* 0x401080 */
     if (GAM_PC_fn_bExitEventOrEndOfGame() == 0)
     {
         do
@@ -569,7 +563,7 @@ void GAM_PC_fn_vPostWindowCmd(unsigned short uwCmd)
 #endif /* USE_SDL */
 
 #ifndef USE_SDL
-unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int param_1)
+unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int iReDispatch)
 {
 
     DWORD         ulNow;
@@ -596,7 +590,7 @@ unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int param_1)
     GAM_PC_g_ulPausePending    = 0;
     GAM_PC_g_ulPauseFlagMirror = ulPauseFlag;
 
-    if (param_1 != 0 && ulPauseFlag != 0)
+    if (iReDispatch != 0 && ulPauseFlag != 0)
     {
         GAM_PC_fn_vDispatchWmActivate();
     }
@@ -643,7 +637,7 @@ int GAM_PC_fn_vRestoreEngineOnActivate(void)
     return 0;
 }
 
-unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int param_1)
+unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int bRebuildMode)
 {
     if (WaitForSingleObject(GAM_PC_g_hSemDraw, 500) == WAIT_TIMEOUT)
     {
@@ -661,7 +655,7 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int param_1)
                                     0x10,
                                     (HWND)(*g_hWnd)) != 0)
     {
-        if (GLD_bSwapDeviceMode(g_hDeviceHandle, param_1) != 0)
+        if (GLD_bSwapDeviceMode(g_hDeviceHandle, bRebuildMode) != 0)
         {
             GAM_PC_g_ulPauseFlag = 0;
             if ((unsigned char)GAM_fn_ucGetEngineMode() != E_EM_ModeStoppingProgram)
@@ -686,7 +680,7 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int param_1)
 }
 
 /* 0x00401910 */
-unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int param_1)
+unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int bRebuildMode)
 {
     if (WaitForSingleObject(GAM_PC_g_hSemDraw, 500) == WAIT_TIMEOUT)
     {
@@ -701,7 +695,7 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int param_1)
                                     0x10,
                                     (HWND)(*g_hWnd)) != 0)
     {
-        if (GLD_bSwapToWindowedMode(g_hDeviceHandle, param_1) != 0)
+        if (GLD_bSwapToWindowedMode(g_hDeviceHandle, bRebuildMode) != 0)
         {
             if ((unsigned char)GAM_fn_ucGetEngineMode() != E_EM_ModeStoppingProgram)
             {
@@ -804,7 +798,7 @@ unsigned long GAM_PC_fn_ulStopEngineAndReleaseDisplay(void)
     /* 0x00421630 */
     GLD_bReleaseViewportAndDevice(g_hDeviceHandle,
                                   g_hViewport);
-    FUN_00404540();
+    fn_vDesinitEngineWhenLeaveApplication();
     return 0;
 }
 

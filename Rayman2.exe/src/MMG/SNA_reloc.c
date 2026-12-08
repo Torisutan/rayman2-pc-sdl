@@ -57,8 +57,11 @@ static const char SNA_C_szExtRts[]   = ".rts";
 static const char SNA_C_szExtRtt[]   = ".rtt";
 static const char SNA_C_szExtRtl[]   = ".rtl";
 
-#include "GAM/Actions/3dData.h"
-#define SNA_p_bEmbeddedGate     FUN_00418960
+/* 0x00492770 */
+unsigned char __cdecl SNA_PC_fn_bProtectionGate(void)
+{
+    return 1;
+}
 unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile);   /* 0x0044E8A0 */
 #define SNA_p_iAskInsertCd(t, c, s) Erm_fn_iMessageBox((char *)(t), (char *)(c), (unsigned int)(s))
 
@@ -172,7 +175,8 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
     unsigned long  ulBlock;
     unsigned long  ulThirdByte;
     unsigned long  ulOldBase;
-    unsigned int   ulUnk2;
+    char          *p_cSavedEndBlock;
+
     char          *p_cSavedFirstFree;
     char          *p_cSavedMaxMem;
     unsigned long  ulSize;
@@ -229,7 +233,7 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
 
         if (ulOldBase != 0xFFFFFFFF) {
 
-            SNA_fn_ulFRead(&ulUnk2, 4, 1, &stStream);
+            SNA_fn_ulFRead(&p_cSavedEndBlock, 4, 1, &stStream);
             SNA_fn_ulFRead(&p_cSavedFirstFree, 4, 1, &stStream);
             SNA_fn_ulFRead(&p_cSavedMaxMem, 4, 1, &stStream);
             SNA_fn_ulFRead(&ulSize, 4, 1, &stStream);
@@ -309,7 +313,7 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
     SNA_g_pGptContext = NULL;
 
 #ifndef RAYMAN2_NO_PROTECTION   /* checksum mismatch: spoil the recorded table state the protection actors check */
-    if (stStream.ulChecksum != SNA_g_ulGptHeaderScratch && SNA_p_bEmbeddedGate())
+    if (stStream.ulChecksum != SNA_g_ulGptHeaderScratch && SNA_PC_fn_bProtectionGate())
         SNA_PC_g_a_ulTableState[SNA_g_ulTableIndex - 1] = ~SNA_PC_g_a_ulTableState[SNA_g_ulTableIndex - 1];
 #endif /* RAYMAN2_NO_PROTECTION */
 
@@ -584,7 +588,7 @@ L_body:
     if (SNA_g_ucNextRelocationTableToLoad == 0xFFu) {
         sprintf(a_cPath, SNA_C_szFmtFix, FIL_PC_fn_szGetDirectoryOfLevels());
     } else {
-        if (SNA_p_bEmbeddedGate() && SNA_PC_bOpenEmbeddedSna(_p_stFile)) {
+        if (SNA_PC_fn_bProtectionGate() && SNA_PC_bOpenEmbeddedSna(_p_stFile)) {
             return 1;
         }
         p_cName   = g_stEngineStructure.a_szLevelName[SNA_g_ucNextRelocationTableToLoad];
@@ -849,7 +853,7 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
         goto L_epi;
     }
 L_body:
-    if (SNA_p_bEmbeddedGate() == 0) {
+    if (SNA_PC_fn_bProtectionGate() == 0) {
         goto L_epi;
     }
     sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(),
@@ -949,7 +953,7 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
     unsigned long  a_ulValue[8];
     long           i;
 
-    if (SNA_p_bEmbeddedGate() == 0) {
+    if (SNA_PC_fn_bProtectionGate() == 0) {
         return;
     }
     sprintf(a_cPath, C_szFmtLevels, FIL_PC_fn_szGetDirectoryOfLevels(), SNA_PC_a_pszLevelFile[0]);

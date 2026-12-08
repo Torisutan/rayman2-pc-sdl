@@ -95,14 +95,14 @@ unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void)
 static const char GAM_INIT_szPathJoinFmt[] = "%s\\%s";
 
 /* 0x4928f0 */
-unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int param_1)
+unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uiSlot)
 {
     char szPath[260];
-    if (param_1 == 0) {
+    if (uiSlot == 0) {
         sprintf(szPath, GAM_INIT_szPathJoinFmt, FIL_PC_fn_szGetDirectoryOfSaveGame(),
                 GAM_PC_g_szHiddenSlot);
-    } else if (param_1 < 1 || param_1 > (unsigned long)GAM_PC_g_lNbSaveSlots ||
-               (char)GAM_PC_fn_bBuildSaveSlotPath(szPath, (long)param_1) == 0) {
+    } else if (uiSlot < 1 || uiSlot > (unsigned long)GAM_PC_g_lNbSaveSlots ||
+               (char)GAM_PC_fn_bBuildSaveSlotPath(szPath, (long)uiSlot) == 0) {
         return 0;
     }
     return FIL_fn_bDestroyFileOrDirectory(szPath);

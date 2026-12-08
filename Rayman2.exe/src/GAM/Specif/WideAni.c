@@ -92,7 +92,7 @@ static void **const gs_a_p_vStack[eStackNbMax] =
 {
     (void **)&p_stA3dGeneral, (void **)&p_stSpeedVectors, (void **)&p_stAngularSpeedQuats, (void **)&p_stHierarchies,
     (void **)&p_stNTTO, (void **)&p_stOnlyFrames, (void **)&p_stChannels, (void **)&p_stFrames, (void **)&p_stFramesKF,
-    (void **)&p_stKeyFrames, &GAM_g_pAnimStack500298, &GAM_g_pAnimStack500288
+    (void **)&p_stKeyFrames, (void **)&p_stEvents, (void **)&p_stMorphData
 };
 
 /* the elements that hold neither pointer nor long have the images' layout on every target:
@@ -167,7 +167,7 @@ unsigned char GAM_fn_bWideLoadAnimStacks(const SNA_tdxWideAddress *_a_xStack)
     {
         if (lStack == eStackEvents)
         {
-            GAM_g_pAnimStack500298 = gs_d_stAnimEvent;
+            p_stEvents = gs_d_stAnimEvent;
             continue;
         }
         *gs_a_p_vStack[lStack] = NULL;
@@ -269,7 +269,7 @@ static void *fn_d_vMorphData(SNA_tdxWideAddress _xMorphData)
         gs_ulOutside++;
         return NULL;
     }
-    return (char *)GAM_g_pAnimStack500288 + ulIndex * C_ulSizeofMorphData;
+    return (char *)p_stMorphData + ulIndex * C_ulSizeofMorphData;
 }
 
 tdstAnim3d *fn_p_stLoadAnim(SNA_tdxWideAddress _xAnim)
@@ -332,7 +332,7 @@ void GAM_fn_vWideCheckAnim(void *_p_vNative, void *_p_vEngine)
     /* the events: the same index in the native stack as in the engine's, then each event */
     GAM_fn_vWideCheckField((unsigned char)(p_stE->d_stAnimEvent == NULL ? p_stN->d_stAnimEvent == NULL
         : p_stN->d_stAnimEvent != NULL
-          && p_stN->d_stAnimEvent - gs_d_stAnimEvent == p_stE->d_stAnimEvent - (tdstEvent *)GAM_g_pAnimStack500298),
+          && p_stN->d_stAnimEvent - gs_d_stAnimEvent == p_stE->d_stAnimEvent - (tdstEvent *)p_stEvents),
         "d_stAnimEvent");
     if (p_stN->d_stAnimEvent == NULL || p_stE->d_stAnimEvent == NULL)
         return;

@@ -505,7 +505,7 @@ void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc 
 #include "PRT/PrtSrc.h"
 
 /* 0x00414e70 */
-void __cdecl FUN_00414e70(float xRate)
+void __cdecl GAM_PC_fn_vMSPrtSrcSetParticuleRate(float xRate)
 {
     GAM_PC_fn_vSetParticuleRate(xRate);
 }

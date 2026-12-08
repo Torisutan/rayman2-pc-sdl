@@ -22,7 +22,7 @@ AGO_Icone AGO_g_TheIcones[MAX_ICONES];   /* 0x004E54A0 */
 #include "AGO/AGO_pub.h"
 typedef struct AGO_JFFTXT_
 {
-    char         *pString;
+    unsigned char *pString;
     MTH3D_tdstVector vPos;
     unsigned char ucTransparency;
     unsigned char bFrozenDisplay;
@@ -398,12 +398,12 @@ void AGO_vProcessAllParts(GLD_tdstViewportAttributes *p_stVpt)
         {
             int bDie = 0;
             if ((p->ulType & AGO_TIMELIMITED) &&
-                (p->fTimeLimit < g_ffFrameTime - p->fCreationTime))
+                MTH_M_bGreater(MTH_M_xSub(g_ffFrameTime, p->fCreationTime), p->fTimeLimit))
                 bDie = 1;
             if ((p->ulType & AGO_ZLIMITED) &&
-                (p->fTimeLimit < p->vPosition.xZ))
+                MTH_M_bGreater(p->vPosition.xZ, p->fTimeLimit))
                 bDie = 1;
-            if (p->Transparency <= 0.0f)
+            if (MTH_M_bLessEqualZero(p->Transparency))
                 bDie = 1;
             if (bDie || (p->ulType & AGO_MUSTDIE))
             {
@@ -1298,17 +1298,23 @@ void CreateType52AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 {
 	MTH3D_tdstVector Pos;
 	MTH3D_tdstVector Direction;
+	int i;
 	MTH_tdxReal scale;
+	MTH_tdxReal *pPos = &Pos.xX;
+	MTH_tdxReal *pDir = &Direction.xX;
+	MTH_tdxReal *pInPos = &p_stPosition->xX;
+	MTH_tdxReal *pInDir = &p_stDirection->xX;
+	MTH_tdxReal *pExtra = &AGO_gExtraParameter1.xX;
 
 	MTH3D_M_vCopyVector(&Pos, p_stPosition);
 	MTH3D_M_vCopyVector(&Direction, p_stDirection);
 
-	Pos.xX = p_stPosition->xX + MTH_M_xMul(MTH_C_4, p_stDirection->xX) + FLOAT_RANGED_RANDOM(-MTH_C_4, MTH_C_4)+ MTH_M_xMul(MTH_M_xConstFloatToReal(0.3f), AGO_gExtraParameter1.xX);
-	Direction.xX = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.2f), MTH_M_xConstFloatToReal(0.2f)) + AGO_gExtraParameter1.xX;
-	Pos.xY = p_stPosition->xY + MTH_M_xMul(MTH_C_4, p_stDirection->xY) + FLOAT_RANGED_RANDOM(-MTH_C_4, MTH_C_4)+ MTH_M_xMul(MTH_M_xConstFloatToReal(0.3f), AGO_gExtraParameter1.xY);
-	Direction.xY = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.2f), MTH_M_xConstFloatToReal(0.2f)) + AGO_gExtraParameter1.xY;
-	Pos.xZ = p_stPosition->xZ + MTH_M_xMul(MTH_C_4, p_stDirection->xZ) + FLOAT_RANGED_RANDOM(-MTH_C_4, MTH_C_4)+ MTH_M_xMul(MTH_M_xConstFloatToReal(0.3f), AGO_gExtraParameter1.xZ);
-	Direction.xZ = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.2f), MTH_M_xConstFloatToReal(0.2f)) + AGO_gExtraParameter1.xZ;
+	/* 0x00462320 */
+	for (i = 0 ; i < 3 ; i++)
+	{
+		pPos[i] = pInPos[i] + MTH_M_xMul(MTH_C_4, pInDir[i]) + FLOAT_RANGED_RANDOM(-MTH_C_4, MTH_C_4)+ MTH_M_xMul(MTH_M_xConstFloatToReal(0.3f), pExtra[i]);
+		pDir[i] = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.2f), MTH_M_xConstFloatToReal(0.2f)) + pExtra[i];
+	}
 
 	scale = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(0.40f), MTH_M_xConstFloatToReal(0.45f));
 	AGO_vCreatePart( AGO_ZELDA |  AGO_MOVING |  AGO_TIMELIMITED,  &Pos, &Direction,  MTH_C_ONE, scale, scale, hVisualMaterial );
@@ -2597,9 +2603,9 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 #endif /* RAYMAN2_WIDESCREEN */
 
 	/* 0x00460670 */
-	pG = AGO_g_TheGauges;
-	for(i=0;i<MAX_GAUGES;i++, pG++)
+	for(i=0;i<MAX_GAUGES;i++)
 	{
+		pG = &AGO_g_TheGauges[i];
 
 		if (pG->Transparency > 0)
 		{
@@ -3052,7 +3058,7 @@ void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, AGO_JFFTXT 
 
     g_GLI_bForceAAAColor = 1;
 
-    pt = (unsigned char *)p->pString;
+    pt = p->pString;
 
     if (p->bOther & JFFTXT_FORCED_COLOR)
     {

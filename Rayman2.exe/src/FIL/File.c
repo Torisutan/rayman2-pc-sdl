@@ -112,7 +112,7 @@ typedef struct
 long __cdecl FIL_PC_fn_lFindRiffSection(FILE *pFile, const char *szSectionName, const char *szExtension);
 
 /* 0x00493170 */
-FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
+FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *szSectionAtPath, long *p_lOffset)
 {
     char *pcAt;
     char *pcDot;
@@ -123,20 +123,20 @@ FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
     char szFilePath[260];
     char szExtension[8];
 
-    *param_2 = 0;
+    *p_lOffset = 0;
 
-    pcAt = strrchr(param_1, '@');
+    pcAt = strrchr(szSectionAtPath, '@');
     if (pcAt == NULL) {
 
-        strcpy(szFilePath, param_1);
+        strcpy(szFilePath, szSectionAtPath);
         szSection[0] = '\0';
 
         memcpy(szExtension, FIL_PC_C_szCntExt, 5);
     } else {
 
         strcpy(szFilePath, pcAt + 1);
-        memcpy(szSection, param_1, (size_t)(pcAt - param_1));
-        szSection[pcAt - param_1] = '\0';
+        memcpy(szSection, szSectionAtPath, (size_t)(pcAt - szSectionAtPath));
+        szSection[pcAt - szSectionAtPath] = '\0';
 
         pcDot = strrchr(szSection, '.');
         if (pcDot == NULL) {
@@ -156,10 +156,10 @@ FILE * __cdecl FIL_OpenConcatFileAndLocateSection(char *param_1, long *param_2)
     pFile = s_fopen(szFilePath, FIL_PC_C_szModeRb);
     if (pFile != NULL) {
         lOffset = FIL_PC_fn_lFindRiffSection(pFile, szSection, szExtension);
-        *param_2 = lOffset;
+        *p_lOffset = lOffset;
         if (lOffset == -1) {
 
-            *param_2 = 0;
+            *p_lOffset = 0;
             rewind(pFile);
         }
     }
@@ -366,9 +366,9 @@ void __cdecl FIL_vAddMatchToFileNameList(FIL_tdxHandleToFileNameList hFileNameLi
 char FIL_g_aaszPathRegistry[FIL_PATH_BUFFER_COUNT][FIL_PATH_BUFFER_SIZE];
 
 /* 0x00492650 */
-void __cdecl FIL_PC_fn_vSetSoundDir(char *param_1)
+void __cdecl FIL_PC_fn_vSetSoundDir(char *szDirectory)
 {
-    strcpy(FIL_PATH_BUFFER(1), param_1);
+    strcpy(FIL_PATH_BUFFER(1), szDirectory);
 }
 
 /* 0x00492680 */
@@ -378,9 +378,9 @@ char *__cdecl FIL_PC_fn_szGetSoundDir(void)
 }
 
 /* 0x00492690 */
-void __cdecl FIL_PC_fn_vSetDataDir(char *param_1)
+void __cdecl FIL_PC_fn_vSetDataDir(char *szDirectory)
 {
-    strcpy(FIL_PATH_BUFFER(0), param_1);
+    strcpy(FIL_PATH_BUFFER(0), szDirectory);
 }
 
 /* 0x004926c0 */
@@ -390,28 +390,28 @@ char *__cdecl FIL_PC_fn_szGetDataDir(void)
 }
 
 /* 0x004926d0 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfSaveGame(char *param_1) { strcpy(FIL_PATH_BUFFER(2), param_1); }
+void  __cdecl FIL_PC_fn_vSetDirectoryOfSaveGame(char *szDirectory) { strcpy(FIL_PATH_BUFFER(2), szDirectory); }
 char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void)          { return FIL_PATH_BUFFER(2); }
 
 /* 0x00492710 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfWorld(char *param_1) { strcpy(FIL_PATH_BUFFER(3), param_1); }
+void  __cdecl FIL_PC_fn_vSetDirectoryOfWorld(char *szDirectory) { strcpy(FIL_PATH_BUFFER(3), szDirectory); }
 
 /* 0x00492740 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfLevels(char *param_1) { strcpy(FIL_PATH_BUFFER(4), param_1); }
+void  __cdecl FIL_PC_fn_vSetDirectoryOfLevels(char *szDirectory) { strcpy(FIL_PATH_BUFFER(4), szDirectory); }
 char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void)          { return FIL_PATH_BUFFER(4); }
 
 /* 0x00492780 */
-void  __cdecl FUN_00492780(char *param_1) { strcpy(FIL_PATH_BUFFER(5), param_1); }
+void  __cdecl FIL_PC_fn_vSetSecondDirectoryOfSound(char *szDirectory) { strcpy(FIL_PATH_BUFFER(5), szDirectory); }
 
 /* 0x004927b0 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfSound(char *param_1) { strcpy(FIL_PATH_BUFFER(6), param_1); }
+void  __cdecl FIL_PC_fn_vSetDirectoryOfSound(char *szDirectory) { strcpy(FIL_PATH_BUFFER(6), szDirectory); }
 
 /* 0x004927e0 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfVignettes(char *param_1) { strcpy(FIL_PATH_BUFFER(8), param_1); }
+void  __cdecl FIL_PC_fn_vSetDirectoryOfVignettes(char *szDirectory) { strcpy(FIL_PATH_BUFFER(8), szDirectory); }
 char *__cdecl FIL_PC_fn_szGetDirectoryOfVignettes(void)          { return FIL_PATH_BUFFER(8); }
 
 /* 0x00492820 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfOptions(char *param_1) { strcpy(FIL_PATH_BUFFER(9), param_1); }
+void  __cdecl FIL_PC_fn_vSetDirectoryOfOptions(char *szDirectory) { strcpy(FIL_PATH_BUFFER(9), szDirectory); }
 char *__cdecl FIL_PC_fn_szGetDirectoryOfOptions(void)          { return FIL_PATH_BUFFER(9); }
 #include "FIL/FIL_pc.h"
 
@@ -444,7 +444,7 @@ void FIL_fn_vFirstInit(void)
     FIL_PC_g_ucInitMarker = 0xff;
 }
 
-static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *param_1);
+static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *szPath);
 
 /* 0x004928f0 */
 unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory(char *_szFileName)
@@ -502,13 +502,13 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
     int   iVar;
     char *pcComp;
     size_t uLen;
-    volatile unsigned char local_20a;
+    volatile unsigned char ucResult;
     unsigned char ucSavedDrv2;
     unsigned char ucSavedDrv3;
-    char local_208[260];
-    char local_104[260];
+    char szFullPath[260];
+    char szSavedCwd[260];
 
-    local_20a = 1;
+    ucResult = 1;
 
     while (strchr(_p_szStartPath, '/') != NULL) {
         *strchr(_p_szStartPath, '/') = '\\';
@@ -522,38 +522,38 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
 #if defined(RAYMAN2_USER_FOLDER)
 
     if ((_p_szFileName[0] == '\\') || ((_p_szFileName[0] != '\0') && (_p_szFileName[1] == ':'))) {
-        strcpy(local_208, _p_szFileName);
+        strcpy(szFullPath, _p_szFileName);
     } else
 #endif
     if ((_p_szStartPath[uLen - 1] == '\\') || (_p_szStartPath[0] == '\0')) {
-        sprintf(local_208, "%s%s", _p_szStartPath, _p_szFileName);
+        sprintf(szFullPath, "%s%s", _p_szStartPath, _p_szFileName);
     } else {
-        sprintf(local_208, "%s\\%s", _p_szStartPath, _p_szFileName);
+        sprintf(szFullPath, "%s\\%s", _p_szStartPath, _p_szFileName);
     }
 
-    pcVar = strrchr(local_208, '\\');
+    pcVar = strrchr(szFullPath, '\\');
     *pcVar = '\0';
 
-    if (_access(local_208, 0) != -1) {
-        return local_20a;
+    if (_access(szFullPath, 0) != -1) {
+        return ucResult;
     }
 
     *pcVar = '\\';
-    pcComp = local_208;
-    _getcwd(local_104, (int)sizeof(local_104));
+    pcComp = szFullPath;
+    _getcwd(szSavedCwd, (int)sizeof(szSavedCwd));
 
-    if ((local_208[0] != '\0') && (local_208[1] == ':')) {
-        ucSavedDrv2 = (unsigned char)local_208[2];
-        ucSavedDrv3 = (unsigned char)local_208[3];
-        local_208[2] = '\\';
-        local_208[3] = '\0';
-        iVar = _chdir(local_208);
-        local_20a = (unsigned char)(iVar != -1);
-        local_208[2] = (char)ucSavedDrv2;
-        local_208[3] = (char)ucSavedDrv3;
+    if ((szFullPath[0] != '\0') && (szFullPath[1] == ':')) {
+        ucSavedDrv2 = (unsigned char)szFullPath[2];
+        ucSavedDrv3 = (unsigned char)szFullPath[3];
+        szFullPath[2] = '\\';
+        szFullPath[3] = '\0';
+        iVar = _chdir(szFullPath);
+        ucResult = (unsigned char)(iVar != -1);
+        szFullPath[2] = (char)ucSavedDrv2;
+        szFullPath[3] = (char)ucSavedDrv3;
     }
 
-    while (local_20a && (pcVar = strchr(pcComp, '\\')) != NULL) {
+    while (ucResult && (pcVar = strchr(pcComp, '\\')) != NULL) {
         *pcVar = '\0';
         if (*pcComp == '\0') {
 
@@ -570,7 +570,7 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
                 _mkdir(pcComp);
                 iVar = _chdir(pcComp);
                 if (iVar == -1) {
-                    local_20a = 0;
+                    ucResult = 0;
                 }
             }
             *pcVar  = '\\';
@@ -579,12 +579,12 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
         }
     }
 
-    iVar = _chdir(local_104);
+    iVar = _chdir(szSavedCwd);
     if (iVar == -1) {
-        local_20a = 0;
+        ucResult = 0;
     }
 
-    return local_20a;
+    return ucResult;
 }
 
 unsigned long __cdecl FIL_fn_ulGetFileSize(char *szFileName)
@@ -944,7 +944,7 @@ void * __cdecl FIL_fn_hOpenFileInConcatFile(
     FIL_tdstConcatFile *pConcat;
     FIL_tdstConcatFileElement *pElem;
     unsigned long ulIdx;
-    char local_104[260];
+    char szCompleteName[260];
 
     pHandle = NULL;
     bFound  = 0;
@@ -970,8 +970,8 @@ void * __cdecl FIL_fn_hOpenFileInConcatFile(
             iCmp  = _stricmp(pcBasename, pElem->p_szFileName);
             if (iCmp == 0) {
 
-                FIL_fn_vBuildConcatCompleteFileName(local_104, hConcatFile, ulIdx);
-                iCmp = _stricmp(p_szFilename, local_104);
+                FIL_fn_vBuildConcatCompleteFileName(szCompleteName, hConcatFile, ulIdx);
+                iCmp = _stricmp(p_szFilename, szCompleteName);
                 if (iCmp == 0) {
                     bFound  = 1;
                     pHandle = (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(sizeof(FIL_tdstFileInConcatFile));
@@ -1006,9 +1006,9 @@ void * __cdecl FIL_fn_hOpenFileInConcatFile(
     }
 
     if (!bFound) {
-        sprintf(local_104, "%s\\%s", p_szPath, p_szFilename);
-        uLen  = FIL_fn_ulGetFileSize(local_104);
-        pFile = s_fopen(local_104, "rb");
+        sprintf(szCompleteName, "%s\\%s", p_szPath, p_szFilename);
+        uLen  = FIL_fn_ulGetFileSize(szCompleteName);
+        pFile = s_fopen(szCompleteName, "rb");
         if (pFile != NULL) {
             pHandle = (FIL_tdstFileInConcatFile *)GLI_PC_fn_p_vAlloc(sizeof(FIL_tdstFileInConcatFile));
             pHandle->bUseConcatFile   = 0;
@@ -1198,18 +1198,18 @@ void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void)
 }
 
 /* 0x00493cc0 */
-static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *param_1)
+static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *szPath)
 {
     intptr_t          _FindHandle;
-    int               iVar4;
+    int               iNext;
     FIL_tdstFindData32 finddata;
     char             *pcStar;
     char             *pcSlash;
     unsigned char     bResult;
-    char              local_21c[260];
+    char              szSubPath[260];
 
     bResult = 1;
-    _FindHandle = s_findfirst(param_1, &finddata);
+    _FindHandle = s_findfirst(szPath, &finddata);
     if (_FindHandle != -1) {
 
     if ((finddata.attrib & 0x10) != 0) {
@@ -1217,59 +1217,59 @@ static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *param_1)
         if (strcmp(finddata.name, ".") != 0 &&
             strcmp(finddata.name, "..") != 0) {
 
-            strcpy(local_21c, param_1);
-            pcStar = strrchr(local_21c, '*');
+            strcpy(szSubPath, szPath);
+            pcStar = strrchr(szSubPath, '*');
             if (pcStar != NULL) {
-                pcSlash = strrchr(local_21c, '/');
+                pcSlash = strrchr(szSubPath, '/');
 
                 if (pcSlash != NULL)
                     *pcSlash = '\0';
             }
 
-            strcat(local_21c, "/*");
-            FIL_fn_bDestroyFileOrDirectory_impl(local_21c);
-            _rmdir(param_1);
+            strcat(szSubPath, "/*");
+            FIL_fn_bDestroyFileOrDirectory_impl(szSubPath);
+            _rmdir(szPath);
         }
     } else {
 
-        _unlink(param_1);
+        _unlink(szPath);
     }
 
-    iVar4 = s_findnext(_FindHandle, &finddata);
-    while (iVar4 != -1) {
+    iNext = s_findnext(_FindHandle, &finddata);
+    while (iNext != -1) {
 
         if ((finddata.attrib & 0x10) == 0) {
 
-            strcpy(local_21c, param_1);
-            pcStar = strrchr(local_21c, '*');
+            strcpy(szSubPath, szPath);
+            pcStar = strrchr(szSubPath, '*');
             if (pcStar != NULL) {
-                pcSlash = strrchr(local_21c, '/');
+                pcSlash = strrchr(szSubPath, '/');
 
                 if (pcSlash != NULL)
                     *pcSlash = '\0';
             }
 
-            strcat(local_21c, "/");
-            strcat(local_21c, finddata.name);
-            _unlink(local_21c);
+            strcat(szSubPath, "/");
+            strcat(szSubPath, finddata.name);
+            _unlink(szSubPath);
         } else {
 
             if (strcmp(finddata.name, ".") != 0 &&
                 strcmp(finddata.name, "..") != 0) {
-                strcpy(local_21c, param_1);
-                pcStar = strrchr(local_21c, '*');
+                strcpy(szSubPath, szPath);
+                pcStar = strrchr(szSubPath, '*');
                 if (pcStar != NULL) {
-                    pcSlash = strrchr(local_21c, '/');
+                    pcSlash = strrchr(szSubPath, '/');
                     if (pcSlash != NULL)
                         *pcSlash = '\0';
                 }
-                strcat(local_21c, "/");
-                strcat(local_21c, finddata.name);
-                FIL_fn_bDestroyFileOrDirectory_impl(local_21c);
+                strcat(szSubPath, "/");
+                strcat(szSubPath, finddata.name);
+                FIL_fn_bDestroyFileOrDirectory_impl(szSubPath);
             }
         }
 
-        iVar4 = s_findnext(_FindHandle, &finddata);
+        iNext = s_findnext(_FindHandle, &finddata);
     }
     s_findclose(_FindHandle);
     }

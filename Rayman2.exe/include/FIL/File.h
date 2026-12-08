@@ -174,16 +174,16 @@ void FIL_fn_vFirstInit(void);
 /* 0x00492860 */
 void FIL_PC_fn_vInitTempPath(void);
 
-void  __cdecl FIL_PC_fn_vSetSoundDir(char *param_1);   /* 0x00492650 */
+void  __cdecl FIL_PC_fn_vSetSoundDir(char *szDirectory);   /* 0x00492650 */
 char *__cdecl FIL_PC_fn_szGetSoundDir(void);           /* 0x00492680 */
-void  __cdecl FIL_PC_fn_vSetDataDir(char *param_1);    /* 0x00492690 */
+void  __cdecl FIL_PC_fn_vSetDataDir(char *szDirectory);    /* 0x00492690 */
 char *__cdecl FIL_PC_fn_szGetDataDir(void);            /* 0x004926c0 */
 
-void  __cdecl FIL_PC_fn_vSetDirectoryOfSaveGame(char *param_1);  char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);  /* 0x4face8 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfWorld(char *param_1);                                                            /* 0x4fadec */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfLevels(char *param_1);    char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);    /* 0x4faef0 */
-void  __cdecl FUN_00492780(char *param_1);                                                                              /* 0x4faff4 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfSound(char *param_1);                                                            /* 0x4fb0f8 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfVignettes(char *param_1); char *__cdecl FIL_PC_fn_szGetDirectoryOfVignettes(void); /* 0x4fb300 */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfOptions(char *param_1);   char *__cdecl FIL_PC_fn_szGetDirectoryOfOptions(void);   /* 0x4fb404 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfSaveGame(char *szDirectory);  char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);  /* 0x4face8 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfWorld(char *szDirectory);                                                            /* 0x4fadec */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfLevels(char *szDirectory);    char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);    /* 0x4faef0 */
+void  __cdecl FIL_PC_fn_vSetSecondDirectoryOfSound(char *szDirectory);                                                    /* 0x4faff4 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfSound(char *szDirectory);                                                            /* 0x4fb0f8 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfVignettes(char *szDirectory); char *__cdecl FIL_PC_fn_szGetDirectoryOfVignettes(void); /* 0x4fb300 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfOptions(char *szDirectory);   char *__cdecl FIL_PC_fn_szGetDirectoryOfOptions(void);   /* 0x4fb404 */
 char *__cdecl FIL_PC_fn_szGetTempPath(void);                                                                            /* 0x4fb508 */

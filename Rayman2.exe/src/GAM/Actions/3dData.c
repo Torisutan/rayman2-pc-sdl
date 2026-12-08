@@ -387,7 +387,7 @@ void __cdecl fn_v3dDataSetLightComputationFrequency(MS_tdxHandleTo3dData h_3dDat
 }
 
 /* 0x00418920 */
-void HIE_PC_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj)
+void fn_v3dDataUpdateLightCounter(HIE_tdxHandleToSuperObject hSprObj)
 {
     MS_tdxHandleTo3dData h_3dData;
 
@@ -402,9 +402,9 @@ void HIE_PC_fn_vStepWrappingCounter(HIE_tdstSuperObject *hSprObj)
 }
 
 /* 0x00418960 */
-char __cdecl FUN_00418960(void)
+ACP_tdxBool fn_b3dDataCanComputeLight(HIE_tdxHandleToSuperObject _hCharacter)
 {
-    return 1;
+    return TRUE;
 }
 
 /* 0x00418970 */

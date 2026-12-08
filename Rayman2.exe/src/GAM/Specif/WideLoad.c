@@ -53,7 +53,7 @@ extern unsigned long GAM_PC_g_a_ulFixObject[21];
 #define C_ulObjectTypeAnchorLast    0x04
 #define C_ulSizeofEngineStructure   0xC30   /* GAM_tdstEngineStructure */
 #define C_ulNbMatrixStack           50
-#define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... GAM_PC_g_p_ul4b72f0 */
+#define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... GAM_PC_g_p_ulFixInfo */
 #define C_ulNbTextGeoObjects        10
 /* tdstStackInfos (ulPosAlloc, ulStackPos, ulMaxPos, ulResetPos), eStackNbMax of them */
 #define C_ulNbStacks                12

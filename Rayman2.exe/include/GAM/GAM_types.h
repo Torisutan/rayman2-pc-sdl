@@ -252,7 +252,6 @@ void                fn_vChooseTheGoodDesInit(void);
 void                fn_lInitSoundForAnim(void);  /* 0x0040a3e0 */
 void                fn_vInitMicrosFunction(void); /* 0x00411c20 */
 void                fn_vFirstTimeInitCollisionGeometricObject(void); /* 0x0040dd40 */
-void                FUN_00403060(void);
 unsigned char       fn_bPlayerSaveGameAll(void);              /* 0x00410360 */
 unsigned char       fn_bLevelSaveGameAll(void);              /* 0x004103a0 */
 unsigned char       fn_bLoadPlayerSaveGameAfterLoadLevel(void);            /* 0x00410410 */
@@ -260,7 +259,7 @@ unsigned char       fn_bLoadPlayerSaveGameAfterLoadLevel(void);            /* 0x
 /* 0x0044f4e0 */
 unsigned char       SNA_PC_fn_ucGetLoadType(void);
 void                GAM_PC_fn_vRewindEngineClock(void);
-void                FUN_00403690(void);
+void                GAM_PC_fn_vInitEngineModules(void);  /* 0x00403690 */
 void                fn_v_InitInterpol(void);  /* 0x00406820 */
 void                SHW_fn_vInitShadow(GLD_tdhDevice _hGLDDevice);
 
@@ -319,8 +318,6 @@ void GAM_fn_vEngine(void);
 void fn_vDisplayFix(void);
 
 #include "GAM/ia_dnm.h"
-
-long PLA_fn_bTestIfEndOfAction(HIE_tdstSuperObject *hSuperObj);
 
 /* 0x00409A90 */
 void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_SuperObjPersoTreated);

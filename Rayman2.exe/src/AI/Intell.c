@@ -1,4 +1,5 @@
 #include "AI/AI_types.h"
+#include "AI/AI_Erm.h"
 #include "AI/Brain.h"
 #include "GAM/GAM_types.h"
 #include "AI/AI_globals.h"
@@ -104,10 +105,6 @@ extern AI_tdstTypeTable      a_stTypeTable[];        /* 0x004A4180 */
 #include "AI/Action.h"
 
 #include "AI/Intell.h"
-#define AI_pfn_fn_vSetProcedureActionReturn  fn_vSetProcedureActionReturn
-
-unsigned char __cdecl fn_ucGetProcedureActionReturn(void);
-#define AI_pfn_fn_ucGetProcedureActionReturn fn_ucGetProcedureActionReturn
 
 #include "AI/Getset.h"
 
@@ -182,7 +179,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalMacro(
 
                 AI_M_GetNodeInterpret(AI_M_GetMacroCurrentTree(p_stMacro)) = p_stTreeTmp;
                 fn_vUnuseCurrentActionTableEntry(g_p_stIntelligence);
-                AI_M_pfn_fn_vUseCurrentActionTableEntry(g_p_stIntelligence, g_ucNRule, g_p_stTreeMacro);
+                fn_vUseCurrentActionTableEntry(g_p_stIntelligence, g_ucNRule, g_p_stTreeMacro);
             }
             g_p_stTreeMacro = p_stTreeSave;
         }
@@ -216,7 +213,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalField(
     if (fn_ucGetFieldValue(M_eFieldIdInterpret(p_stTree), p_SuperObjPerso, p_stValue)
         == AI_C_INVALID_GET)
     {
-        fn_vOnAIErm_M_UpdateLastError(AI_E_uwAIFatalNotValidField, (char *)0);
+        M_AIFatalError(E_uwAIFatalNotValidField);
     }
     return ++p_stTree;
 }
@@ -522,7 +519,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalKeyWord(
 
     enum tdeKeyWordId_ eKeyWordId = M_eKeyWordIdInterpret(p_stTree++);
     AI_tdp_fn_p_stKeyWordFunctionPtr p_fn_p_stKeyWordFunctionPtr =
-        AI_M_pfn_fn_p_fn_pGetKeyWordFunctionPtr(eKeyWordId);
+        fn_p_fn_pGetKeyWordFunctionPtr(eKeyWordId);
 
     return p_fn_p_stKeyWordFunctionPtr(p_SuperObjPerso, p_stTree, p_stValue);
 }
@@ -534,7 +531,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalCondition(
 {
   long lValue=(long) FALSE;
   enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree++);
-   AI_tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunctionPtr=AI_M_pfn_fn_p_fn_pGetConditionFunctionPtr(eCondId);
+   AI_tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunctionPtr=fn_p_fn_pGetConditionFunctionPtr(eCondId);
 
   p_stTree = p_fn_p_stConditionFunctionPtr(p_SuperObjPerso,p_stTree,&lValue);
 
@@ -552,7 +549,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalFunction(
 
     tdeFuncId eFuncId = M_eFuncIdInterpret(p_stTree++);
     AI_tdp_fn_p_stFunctionFunctionPtr p_fn_p_stFunctionFunctionPtr =
-        AI_M_pfn_fn_p_fn_pGetFunctionFunctionPtr(eFuncId);
+        fn_p_fn_pGetFunctionFunctionPtr(eFuncId);
 
     return p_fn_p_stFunctionFunctionPtr(p_SuperObjPerso, p_stTree, p_stValue);
 }
@@ -566,7 +563,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalOperator(
 
     tdeOperatorId eOperatorId = M_eOperatorIdInterpret(p_stTree++);
     AI_tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunctionPtr =
-        AI_M_pfn_fn_p_fn_pGetOperatorFunctionPtr(eOperatorId);
+        fn_p_fn_pGetOperatorFunctionPtr(eOperatorId);
 
     return p_fn_p_stOperatorFunctionPtr(p_SuperObjPerso, p_stTree, p_stValue);
 }
@@ -576,7 +573,7 @@ void fn_vSetProcedureActionReturn(tducActionReturn ucActionReturn)
 {
     AI_g_ucProcedureActionReturn = ucActionReturn;
 }
-unsigned char __cdecl fn_ucGetProcedureActionReturn(void)
+tducActionReturn fn_ucGetProcedureActionReturn(void)
 {
     return AI_g_ucProcedureActionReturn;
 }
@@ -590,14 +587,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalProcedure(
     tdeProcedureId eProcedureId = M_eProcedureIdInterpret(p_stTree);
     AI_tdp_fn_p_stProcedureFunctionPtr p_fn_p_stProcedureFunctionPtr;
 
-    p_fn_p_stProcedureFunctionPtr = AI_M_pfn_fn_p_fn_pGetProcedureFunctionPtr(eProcedureId);
+    p_fn_p_stProcedureFunctionPtr = fn_p_fn_pGetProcedureFunctionPtr(eProcedureId);
 
-    AI_pfn_fn_vSetProcedureActionReturn(C_ACTION_ENGINE_CONTINUE);
+    fn_vSetProcedureActionReturn(C_ACTION_ENGINE_CONTINUE);
 
     p_stTree = p_fn_p_stProcedureFunctionPtr(p_SuperObjPerso, ++p_stTree);
 
     M_Full_GetSetParam_ActionReturn(p_stValue,
-        AI_pfn_fn_ucGetProcedureActionReturn() & ~C_ACTION_FINISHED);
+        fn_ucGetProcedureActionReturn() & ~C_ACTION_FINISHED);
 
     return p_stTree;
 }
@@ -678,7 +675,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalMetaAction(
         else
         {
             AI_tdstNodeInterpret *p_stTreeInit = p_stTree;
-            p_stTree = AI_M_pfn_fn_p_stSwapNextParameter2(p_stTree + 1);
+            p_stTree = fn_p_stSwapNextParameter2(p_stTree + 1);
             AI_M_NodeToSkip(p_stTreeInit) = (unsigned short)(p_stTree - p_stTreeInit);
         }
 
@@ -696,7 +693,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalMetaAction(
             < AI_M_ActionTableNbEntries(g_p_stIntelligence))
         {
 
-            AI_M_pfn_fn_vUseCurrentActionTableEntry(g_p_stIntelligence, g_ucNRule, p_stTree);
+            fn_vUseCurrentActionTableEntry(g_p_stIntelligence, g_ucNRule, p_stTree);
 
             eMetaActionId = M_eMetaActionIdInterpret(p_stTree);
             p_stTree++;
@@ -707,7 +704,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEvalMetaAction(
         else
         {
 
-            AI_M_pfn_fn_vAIFatalError(AI_E_uwAIActionTableTooSmall);
+            M_AIFatalError(E_uwAIActionTableTooSmall);
             M_Full_GetSetParam_ActionReturn(p_stValue, 0);
             return 0;
         }
@@ -922,7 +919,7 @@ void __cdecl fn_vComputeScheduleInterrupt(AI_tdstIntelligence *p_stIntelligence)
     }
 }
 
-AI_tdp_fn_p_stKeyWordFunctionPtr __cdecl fn_p_fn_pGetKeyWordFunctionPtr(unsigned long eKeyWordId)
+AI_tdp_fn_p_stKeyWordFunctionPtr __cdecl fn_p_fn_pGetKeyWordFunctionPtr(enum tdeKeyWordId_ eKeyWordId)
 {
     return a_pfnKeyWordTable[eKeyWordId];
 }
@@ -935,7 +932,7 @@ AI_tdp_fn_p_stConditionFunctionPtr __cdecl fn_p_fn_pGetConditionFunctionPtr(enum
 {
     return a_stConditionTable[eCondId].p_fn_pCondition;
 }
-AI_tdp_fn_p_stOperatorFunctionPtr __cdecl fn_p_fn_pGetOperatorFunctionPtr(unsigned long eOperatorId)
+AI_tdp_fn_p_stOperatorFunctionPtr __cdecl fn_p_fn_pGetOperatorFunctionPtr(enum tdeOperatorId_ eOperatorId)
 {
     return a_pfnOperatorTable[eOperatorId];
 }

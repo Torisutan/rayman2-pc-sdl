@@ -2,12 +2,13 @@
 #include <string.h>
 #include "SND/sndres.h"
 #include "SND/sndparam_pc.h"
+#include "SND/sndtheme.h"
 
 typedef struct active_theme_ active_theme;
 struct active_theme_{
 	SndBool		bActive;
 	SndBool		bTransAsked;
-	long		lReserved_08;
+	long		lAskedThemeValid;
 	SndBool		bTransiting;
 	SndBool		pc_bOutro;
 
@@ -227,7 +228,7 @@ void start_new_theme(active_theme *theme,tduRefRes theme_res)
 
     theme->uCurrentThemeRes=theme_res;
     theme->bTransiting=FALSE;
-    theme->lReserved_08=0;
+    theme->lAskedThemeValid=0;
     theme->pc_bOutro=FALSE;
     theme->bTransAsked=FALSE;
 
@@ -288,27 +289,27 @@ static void SND_CALL fn_Transition(SND_tdxHandle par)
 	}
 }
 
-long __cdecl SND_fn_bGetThemePosition(unsigned long *pulOut1,unsigned long *pulOut2,unsigned long *pulOut3)
+SndBool SND_fn_bGetThemePosition(tduRefRes *current_theme,long* id_part,long* id_loop)
 {
-	if (g_stTheme.bActive == 0)
+	if (g_stTheme.bActive == FALSE)
 	{
-		return 0;
+		return FALSE;
 	}
-	*pulOut1 = (unsigned long)g_stTheme.uCurrentThemeRes.pstPtr;
-	*pulOut2 = (unsigned long)g_stTheme.lCurrentPartIndice;
-	*pulOut3 = (unsigned long)g_stTheme.lNbLoopLeft;
-	return 1;
+	*current_theme = g_stTheme.uCurrentThemeRes;
+	*id_part = g_stTheme.lCurrentPartIndice;
+	*id_loop = g_stTheme.lNbLoopLeft;
+	return TRUE;
 }
 
-long __cdecl SND_fn_bGetAskedTheme(unsigned long *pulOut1,unsigned long *pulOut2)
+SndBool SND_fn_bGetAskedTheme(tduRefRes *asked_theme,SndBool *transiting)
 {
-	if (g_stTheme.bActive == 0 || g_stTheme.lReserved_08 == 0)
+	if (g_stTheme.bActive == FALSE || g_stTheme.lAskedThemeValid == 0)
 	{
-		return 0;
+		return FALSE;
 	}
-	*pulOut1 = (unsigned long)g_stTheme.uAskedThemeRes.pstPtr;
-	*pulOut2 = (unsigned long)g_stTheme.bTransiting;
-	return 1;
+	*asked_theme = g_stTheme.uAskedThemeRes;
+	*transiting = g_stTheme.bTransiting;
+	return TRUE;
 }
 
 void SND_fn_vInitTheme(void)

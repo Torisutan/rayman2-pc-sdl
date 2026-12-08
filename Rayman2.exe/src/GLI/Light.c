@@ -25,8 +25,7 @@ tdstFogParams	GLI_g_stSaveFog;   /* 0x00503D80 */
 
 struct GLI_tdstLight_ *GLI_gs_aDEF_p_CurrentListOfLight[C_lMaxLightInViewport];
 
-unsigned char GLI_s_aucActiveLightForChar_00503C20[C_lMaxLightInViewport];
-#define GLI_s_aActiveLightForChar GLI_s_aucActiveLightForChar_00503C20
+unsigned char GLI_PC_g_aucActiveLightForChar[C_lMaxLightInViewport];
 
 #include "GLI/Object.h"
 #include "GLI/GLI_globals.h"
@@ -124,12 +123,12 @@ void __cdecl GLI_vFogOff(void)
 /* 0x0044AE80 */
 void __cdecl GLI_vResetTableOfActiveLightsForChar(char _cValue)
 {
-    memset((void *)GLI_s_aActiveLightForChar, (int)_cValue, C_lMaxLightInViewport);
+    memset((void *)GLI_PC_g_aucActiveLightForChar, (int)_cValue, C_lMaxLightInViewport);
 }
 
 void __cdecl GLI_vSetLightActivityForChar(int iNum, unsigned char ucState)
 {
-    GLI_s_aActiveLightForChar[iNum] = ucState;
+    GLI_PC_g_aucActiveLightForChar[iNum] = ucState;
 }
 
 #include "GLI/light_st.h"

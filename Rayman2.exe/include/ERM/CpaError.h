@@ -69,6 +69,9 @@ extern unsigned char g_ucErmNbOfModule;
 /* 0x4fb620 */
 extern ERM_tdstLastErrorInfo g_stErmTheLastErrorInfo[C_ucErmNbOfErrorChannel];
 
+/* 0x0049F14C */
+extern unsigned char g_ucErmModuleId  ;
+
 /* 0x4a6ab8 */
 typedef void (*ERM_fn_ExitCallback_t)(void);
 extern ERM_fn_ExitCallback_t p_fn_ExitAppliCallBack;   /* 0x4a6ab8 */

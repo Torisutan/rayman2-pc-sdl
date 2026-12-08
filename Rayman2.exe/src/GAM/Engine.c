@@ -95,29 +95,6 @@ extern struct IPT_tdstInput_ IPT_g_hInputStructure;
 #include "GAM/Family.h"
 #include "FON/FonPub.h"
 
-void FUN_00403060(void)
-{
-
-    /* 0x00421800 */
-    GAM_fn_vSetEngineInFixMode();
-    fn_bSaveCurrentGameOptions();
-    GAM_PC_fn_vDeleteEngineFixViewport();
-    GLI_vCloseGli();
-    if (SNA_PC_fn_ucGetLoadType() == 1)
-        GAM_PC_fn_vShutdownInputDevices();
-    else
-        GAM_PC_fn_vShutdownInputDevices();
-    if (SNA_PC_fn_ucGetLoadType() == 2)
-        GAM_fn_vSetEngineInFixMode();
-    GAM_PC_fn_vCloseCdFallbackFile();
-    SND_fn_vDesInitSound();
-    SND_PrintUsedStaticMemory();
-    if (SNA_PC_fn_ucGetLoadType() != 1)
-        fn_vLastDesinitFamilyStructure();
-    SND_PrintUsedStaticMemory();
-    FON_fn_vDesInitFonts();
-}
-
 #include "GAM/GamSave.h"
 
 extern void (__cdecl *p_fn_vReadInput)(void);    /* 0x0049F374 */
@@ -244,7 +221,7 @@ void fn_vChooseTheGoodDesInit(void)
     {
     case E_EM_ModeStoppingProgram:
         fn_vDesInitLevelLoop();         /* 0x004044a0 */
-        FUN_00403060();                     /* 0x00403060 */
+        fn_vLastDesinitEngine();            /* 0x00403060 */
         return;
 
     case E_EM_ModeChangeLevel:

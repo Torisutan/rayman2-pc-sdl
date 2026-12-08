@@ -4,6 +4,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #endif
+#include "SPO/HieHand.h"
 
 /* 0x0049f080 */
 extern HANDLE g_hWnd_storage;
@@ -122,7 +123,7 @@ EXTERN float GAM_PC_g_xParticuleRate;
 #define EXTERN
 #endif
 EXTERN char g_cIsLevelOk;   /* 0x00500371 */
-EXTERN unsigned char GAM_g_b4b7464;
+EXTERN unsigned char SNA_PC_g_ucMemDescSnapshot;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -130,7 +131,7 @@ EXTERN unsigned char GAM_g_b4b7464;
 #else
 #define EXTERN
 #endif
-EXTERN unsigned long GAM_g_ul4b7468;
+EXTERN unsigned long SNA_PC_g_eFileCurrentlyOpened;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -138,8 +139,7 @@ EXTERN unsigned long GAM_g_ul4b7468;
 #else
 #define EXTERN
 #endif
-/* the actual world: the original's HIE_tdxHandleToSuperObject (a pointer, not a long) */
-EXTERN struct HIE_tdstSuperObject_ *GAM_g_ul5013c8;
+EXTERN HIE_tdxHandleToSuperObject gp_stActualWorld;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)
@@ -147,7 +147,7 @@ EXTERN struct HIE_tdstSuperObject_ *GAM_g_ul5013c8;
 #else
 #define EXTERN
 #endif
-EXTERN unsigned long GAM_g_ul4a6ac8;
+EXTERN HIE_tdxHandleToSuperObject g_hLoadedSuperObjectRoot;
 
 #undef EXTERN
 #if !defined(D_GAM_VariableDefine)

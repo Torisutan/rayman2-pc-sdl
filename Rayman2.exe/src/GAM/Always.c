@@ -29,6 +29,7 @@
 #include "DNM/DNM_types.h"
 
 #include "GAM/GAM_types.h"
+#include "GAM/PlayAnim/PlayAnim.h"
 #include "GAM/Actions/StdGame.h"
 #include "HIE/HieSpObj.h"
 #include "SPO/HieExt.h"

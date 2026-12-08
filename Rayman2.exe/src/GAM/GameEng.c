@@ -561,11 +561,6 @@ unsigned char GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDr
 void GAM_fn_vEngine(void)
 {
 
-    /* 0x4465C0 */
-    extern void __cdecl SCT_fn_vSendSectorWhereIAmToViewportWithMirror(void *p_stAbsolutePositionOfCamera,
-        unsigned short hDevice, unsigned short hViewport, void *p_stVpt, void *hSprObjSector,
-        unsigned long lDrawMask);
-
     /* 0x00429F70 */
 #if defined(RAYMAN2_FIX_BUGS) || defined(RAYMAN2_HIGH_FRAMERATE)
     /* FIX(BUGS.md#1) */

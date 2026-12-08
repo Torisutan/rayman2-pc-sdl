@@ -66,7 +66,7 @@ void __cdecl fn_vFirstInitBrain(MS_tdxHandleToBrain h_Brain)
     h_Brain->bWarnMechanicsFlag = 0;
 }
 
-void __cdecl fn_vBrainInit(struct tdstEngineObject_ *p_stObject, unsigned long eObjectInit)
+void fn_vBrainInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject == NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);

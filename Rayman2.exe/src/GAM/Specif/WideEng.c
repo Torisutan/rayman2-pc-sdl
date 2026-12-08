@@ -6,7 +6,7 @@
   The viewport array (CAM_fn_vInitCameras: CAM_Nb_Viewport viewport managements, each with
   its camera super-objects and its camera) and the language table (ucNbLanguages language
   codes and texts). The PC's image holds both; the engine structure points at them.
-  Also the PC's map link positions (GAM_PC_g_ulMapLinkPosListHead, GAM/GAM_levelload.c): a
+  Also the PC's map link positions (GAM_PC_g_p_stMapLinkPosList, GAM/GAM_levelload.c): a
   list of a key (sub-map, entry), the position the main character takes there, the next node.
  =======================================================================================
  */

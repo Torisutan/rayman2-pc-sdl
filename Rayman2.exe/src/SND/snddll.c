@@ -27,6 +27,7 @@ typedef void (__stdcall *t_SND_fn_vDisplayError)(unsigned short, const char *);
 #include "SND/snderr.h"
 
 #include "SND/sndres.h"
+#include "SND/snddbg.h"
 
 #include "SND/sndevent.h"
 #include "SND/sndhard.h"
@@ -54,15 +55,9 @@ t_SND_TransitionFn g_pfn_SND_PauseTransitionMidi;
 t_SND_DriverFn     g_pfn_SND_ReleaseDriverCD;
 t_SND_DriverFn     g_pfn_SND_RestoreDriverCD;
 
-static t_SND_PerTypeFn g_pfn_SND_PauseSxd_s,  g_pfn_SND_ResumeSxd_s,
-                       g_pfn_SND_PauseMidi_s, g_pfn_SND_ResumeMidi_s,
-                       g_pfn_SND_PauseCD_s,   g_pfn_SND_ResumeCD_s;
-#define g_pfn_SND_PauseSxd             g_pfn_SND_PauseSxd_s
-#define g_pfn_SND_ResumeSxd            g_pfn_SND_ResumeSxd_s
-#define g_pfn_SND_PauseMidi            g_pfn_SND_PauseMidi_s
-#define g_pfn_SND_ResumeMidi           g_pfn_SND_ResumeMidi_s
-#define g_pfn_SND_PauseCD              g_pfn_SND_PauseCD_s
-#define g_pfn_SND_ResumeCD             g_pfn_SND_ResumeCD_s
+static t_SND_PerTypeFn g_pfn_SND_PauseSxd,  g_pfn_SND_ResumeSxd,
+                       g_pfn_SND_PauseMidi, g_pfn_SND_ResumeMidi,
+                       g_pfn_SND_PauseCD,   g_pfn_SND_ResumeCD;
 
 t_SND_PerTypeFn     g_pfn_SND_StopSxd;
 t_SND_PerTypeFn     g_pfn_SND_StopMidi;
@@ -192,13 +187,11 @@ void __stdcall SND_fn_vResumeCD(SND_tdxHandle voice_sxd)
     g_pfn_SND_ResumeCD(voice_sxd);
 }
 
-static t_SND_PerTypeFn g_pfn_SND_SetStereoSxd_s;
-#define g_pfn_SND_SetStereoSxd  g_pfn_SND_SetStereoSxd_s
+static t_SND_PerTypeFn g_pfn_SND_SetStereoSxd;
 
 /* 0x00455090 */
 typedef SndBool (__stdcall *t_SND_GetBoolFn)(void);
-static t_SND_GetBoolFn g_pfn_SND_GetStereoSxd_s;
-#define g_pfn_SND_GetStereoSxd  g_pfn_SND_GetStereoSxd_s
+static t_SND_GetBoolFn g_pfn_SND_GetStereoSxd;
 
 void SND_CALL SND_fn_vSetStereoSxd(SndBool active)
 {
@@ -213,8 +206,7 @@ SndBool SND_CALL SND_fn_bGetStereoSxd(void)
 }
 
 /* 0x004550F0 */
-static t_SND_PerTypeFn g_pfn_SND_SetEffectSxd_s;
-#define g_pfn_SND_SetEffectSxd  g_pfn_SND_SetEffectSxd_s
+static t_SND_PerTypeFn g_pfn_SND_SetEffectSxd;
 
 void SND_CALL SND_fn_vSetEffectSxd(long num)
 {
@@ -229,7 +221,8 @@ typedef void      (__stdcall *t_SND_VoidPtrFn)(void *);
 typedef void      (__stdcall *t_SND_UnLoadResFn)(tdstBlockResourceMem *);
 typedef SndBool   (__stdcall *t_SND_LoadResFn)(tdstBlockResourceDisk *, tdstBlockResourceMem *, char *);
 typedef SndBool   (__stdcall *t_SND_LongLongBoolFn)(long, long);
-typedef SndBool   (__stdcall *t_SND_LongLongRealBoolFn)(long, long, SndReal);
+typedef SndBool   (__stdcall *t_SND_NextTransitionFn)(long, tduRefRes);
+typedef SndBool   (__stdcall *t_SND_FadeTransition2Fn)(long, tduRefRes, SndReal);
 typedef long      (__stdcall *t_SND_PlayTransitionFn)(tduRefRes, tduRefRes, SND_td_pfn_vSoundCallback, long, struct SoundParam_ *);
 typedef void      (__stdcall *t_SND_RollOffFn)(RollOffParam *);
 
@@ -251,11 +244,11 @@ static t_SND_PlayTransitionFn g_pfn_SND_PlayTransitionExSxd_s; /* 0x004B86F0 */
 
 static t_SND_PerTypeSetParamFn g_pfn_SND_SetParamTransitionSxd_s; /* 0x004B86F4 */
 
-static t_SND_LongLongBoolFn g_pfn_SND_SetNextTransitionSxd_s; /* 0x004B86F8 */
+static t_SND_NextTransitionFn g_pfn_SND_SetNextTransitionSxd_s; /* 0x004B86F8 */
 
-static t_SND_LongLongBoolFn g_pfn_SND_DoTransitionWithFadeSxd_s; /* 0x004B86FC */
+static t_SND_NextTransitionFn g_pfn_SND_DoTransitionWithFadeSxd_s; /* 0x004B86FC */
 
-static t_SND_LongLongRealBoolFn g_pfn_SND_DoTransitionWithFadeSxd2_s; /* 0x004B8700 */
+static t_SND_FadeTransition2Fn g_pfn_SND_DoTransitionWithFadeSxd2_s; /* 0x004B8700 */
 
 static t_SND_PerTypeFn g_pfn_SND_StopTransitionSxd_s; /* 0x004B8704 */
 
@@ -281,13 +274,13 @@ static t_SND_PlayTransitionFn g_pfn_SND_PlayTransitionMidi_s; /* 0x004B87E0 */
 
 static t_SND_PerTypeSetParamFn g_pfn_SND_SetParamTransitionMidi_s; /* 0x004B87E4 */
 
-static t_SND_LongLongBoolFn g_pfn_SND_SetNextTransitionMidi_s; /* 0x004B87E8 */
+static t_SND_NextTransitionFn g_pfn_SND_SetNextTransitionMidi_s; /* 0x004B87E8 */
 
 static t_SND_PerTypeFn g_pfn_SND_StopTransitionMidi_s; /* 0x004B87EC */
 
-static t_SND_LongLongBoolFn g_pfn_SND_DoTransitionWithFadeMidi_s; /* 0x004B87F8 */
+static t_SND_NextTransitionFn g_pfn_SND_DoTransitionWithFadeMidi_s; /* 0x004B87F8 */
 
-static t_SND_LongLongRealBoolFn g_pfn_SND_DoTransitionWithFadeMidi2_s; /* 0x004B87FC */
+static t_SND_FadeTransition2Fn g_pfn_SND_DoTransitionWithFadeMidi2_s; /* 0x004B87FC */
 
 static t_SND_GetBoolFn g_pfn_SND_CanFreeDataMidi_s;   /* 0x004B8804 */
 
@@ -431,17 +424,17 @@ SndBool SND_CALL SND_fn_bSetParamTransitionSxd(SND_tdxHandle voice, struct Sound
     if (g_pfn_SND_SetParamTransitionSxd_s == NULL) DebugBreak();
     return g_pfn_SND_SetParamTransitionSxd_s(voice, par);
 }
-SndBool SND_CALL SND_fn_bSetNextTransitionSxd(SND_tdxHandle voice, long new_res)
+SndBool SND_CALL SND_fn_bSetNextTransitionSxd(SND_tdxHandle voice,tduRefRes new_res)
 {
     if (g_pfn_SND_SetNextTransitionSxd_s == NULL) DebugBreak();
     return g_pfn_SND_SetNextTransitionSxd_s(voice, new_res);
 }
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd(SND_tdxHandle voice, long new_res)
+SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd(SND_tdxHandle voice,tduRefRes new_res)
 {
     if (g_pfn_SND_DoTransitionWithFadeSxd_s == NULL) DebugBreak();
     return g_pfn_SND_DoTransitionWithFadeSxd_s(voice, new_res);
 }
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd2(SND_tdxHandle voice, long new_res, SndReal rDuration)
+SndBool SND_CALL SND_fn_bDoTransitionWithFadeSxd2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration )
 {
     if (g_pfn_SND_DoTransitionWithFadeSxd2_s == NULL) DebugBreak();
     return g_pfn_SND_DoTransitionWithFadeSxd2_s(voice, new_res, rDuration);
@@ -507,7 +500,7 @@ SndBool SND_CALL SND_fn_bSetParamTransitionMidi(SND_tdxHandle voice, struct Soun
     if (g_pfn_SND_SetParamTransitionMidi_s == NULL) DebugBreak();
     return g_pfn_SND_SetParamTransitionMidi_s(voice, par);
 }
-SndBool SND_CALL SND_fn_bSetNextTransitionMidi(SND_tdxHandle voice, long new_res)
+SndBool SND_CALL SND_fn_bSetNextTransitionMidi(SND_tdxHandle voice,tduRefRes new_res)
 {
     if (g_pfn_SND_SetNextTransitionMidi_s == NULL) DebugBreak();
     return g_pfn_SND_SetNextTransitionMidi_s(voice, new_res);
@@ -517,12 +510,12 @@ void SND_CALL SND_fn_vStopTransitionMidi(SND_tdxHandle voice)
     if (g_pfn_SND_StopTransitionMidi_s == NULL) DebugBreak();
     g_pfn_SND_StopTransitionMidi_s(voice);
 }
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeMidi(SND_tdxHandle voice, long new_res)
+SndBool SND_CALL SND_fn_bDoTransitionWithFadeMidi(SND_tdxHandle voice,tduRefRes new_res)
 {
     if (g_pfn_SND_DoTransitionWithFadeMidi_s == NULL) DebugBreak();
     return g_pfn_SND_DoTransitionWithFadeMidi_s(voice, new_res);
 }
-SndBool SND_CALL SND_fn_bDoTransitionWithFadeMidi2(SND_tdxHandle voice, long new_res, SndReal rDuration)
+SndBool SND_CALL SND_fn_bDoTransitionWithFadeMidi2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration )
 {
     if (g_pfn_SND_DoTransitionWithFadeMidi2_s == NULL) DebugBreak();
     return g_pfn_SND_DoTransitionWithFadeMidi2_s(voice, new_res, rDuration);
@@ -657,26 +650,17 @@ typedef struct LISTE_ASSOCIATION_{
 
 #define NB_ASSOCIATION_MAX 65
 
-pASSOCIATION_DESCRIPTION __cdecl get_association(SND_tdxHandle indice,long type,void* evt);
-void __cdecl erase_association(pASSOCIATION_DESCRIPTION asso);
-ASSOCIATION_DESCRIPTION* __cdecl pre_associe_sound(void);
-
-void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
-                           SND_tdxHandle indice, long type, long prio, SND_tdxHandle voice,
-                           SND_tduRefEvt evt, tduRefRes res_hi, SndReal rDeTune, long lHandle);
-
 typedef void *(__stdcall *t_SND_fn_pvMallocSndEx)(unsigned char, long);
 #define SND_RT_fn_pvMallocSndEx(id, sz) \
     SND_fn_pvMallocSndEx((id), (unsigned int)(sz))
 #define SND_M_g_astTypeObjectSoundInfosDefault (&g_astTypeObjectSoundInfosDefault)
 
-typedef void (__stdcall *t_SND_fn_vSetDopplerFactorSxd)(long);
+typedef void (__stdcall *t_SND_fn_vSetDopplerFactorSxd)(SndReal);
 #if defined(_DLL_COMPILATION_MODE)
-static t_SND_fn_vSetDopplerFactorSxd g_pfn_SND_SetDopplerFactorSxd_s;
-#define g_pfn_SND_SetDopplerFactorSxd  g_pfn_SND_SetDopplerFactorSxd_s
+static t_SND_fn_vSetDopplerFactorSxd g_pfn_SND_SetDopplerFactorSxd;
 
 /* 0x00455110 */
-void SND_CALL SND_fn_vSetDopplerFactorSxd(long factor)
+void SND_CALL SND_fn_vSetDopplerFactorSxd(SndReal factor)
 {
     if (g_pfn_SND_SetDopplerFactorSxd == NULL) DebugBreak();
     g_pfn_SND_SetDopplerFactorSxd(factor);
@@ -701,10 +685,6 @@ void __stdcall SND_fn_vKillEventToObject(SND_tdxHandle indice, void *asso)
     SND_M_g_pfnKillEventToObject(indice, asso);
 }
 #endif
-
-void __cdecl stop_son_all(void);
-
-void __cdecl stop_son_type_all(long type);
 
 /* 0x00452780 */
 typedef void (__cdecl *t_SND_fn_get_param_objet)(
@@ -779,11 +759,9 @@ typedef void (__cdecl   *t_SND_fn_get_param_objet2)(SND_tdxHandle indice, long t
 
 typedef void (__stdcall *t_SND_SynchroFn)(void);
 #if defined(_DLL_COMPILATION_MODE)
-static t_SND_SynchroFn g_pfn_SND_SynchroSxd_s;
-#define g_pfn_SND_SynchroSxd  g_pfn_SND_SynchroSxd_s
+static t_SND_SynchroFn g_pfn_SND_SynchroSxd;
 
-static t_SND_SynchroFn g_pfn_SND_SynchroMidi_s;
-#define g_pfn_SND_SynchroMidi  g_pfn_SND_SynchroMidi_s
+static t_SND_SynchroFn g_pfn_SND_SynchroMidi;
 
 void SND_CALL SND_fn_vSynchroSxd(void)
 {
@@ -792,8 +770,7 @@ void SND_CALL SND_fn_vSynchroSxd(void)
 }
 
 /* 0x00455A60 */
-static t_SND_SynchroFn g_pfn_SND_SynchroCD_s;
-#define g_pfn_SND_SynchroCD  g_pfn_SND_SynchroCD_s
+static t_SND_SynchroFn g_pfn_SND_SynchroCD;
 
 void __stdcall SND_fn_vSynchroCD(void)
 {
@@ -872,7 +849,8 @@ void __stdcall SND_fn_vAddVolumeLine(void *pLine)
 #define SNDERR_MAX_DISPLAYED_ERROR  0x10
 
 #if defined(_DLL_COMPILATION_MODE)
-typedef long (__stdcall *t_SND_PlayDriverFn)(long, void *, long, void *, long);
+
+typedef long (__stdcall *t_SND_PlayDriverFn)(tduRefRes, struct SoundParam_ *, long, SND_td_pfn_vSoundCallback, long);
 
 t_SND_PlayDriverFn SND_g_pfnPlaySxdDriver;
 t_SND_PlayDriverFn SND_g_pfnPlayMidiDriver;
@@ -882,24 +860,24 @@ t_SND_PlayDriverFn SND_g_pfnPlayCDDriver;
 #define SND_M_g_pfnPlayCD    (SND_g_pfnPlayCDDriver)
 
 /* 0x00454F40 */
-SND_tdxHandle SND_CALL SND_fn_lPlaySxd(long a1, void *a2, long a3, void *a4, long a5)
+SND_tdxHandle SND_CALL SND_fn_lPlaySxd(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
 {
     if (SND_M_g_pfnPlaySxd == NULL) DebugBreak();
-    return SND_M_g_pfnPlaySxd(a1, a2, a3, a4, a5);
+    return SND_M_g_pfnPlaySxd(res, par, prio, fn_callback, par_callback);
 }
 
 /* 0x00455580 */
-SND_tdxHandle SND_CALL SND_fn_lPlayMidi(long a1, void *a2, long a3, void *a4, long a5)
+SND_tdxHandle SND_CALL SND_fn_lPlayMidi(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
 {
     if (SND_M_g_pfnPlayMidi == NULL) DebugBreak();
-    return SND_M_g_pfnPlayMidi(a1, a2, a3, a4, a5);
+    return SND_M_g_pfnPlayMidi(res, par, prio, fn_callback, par_callback);
 }
 
 /* 0x00455940 */
-SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(long a1, void *a2, long a3, void *a4, long a5)
+SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
 {
     if (SND_M_g_pfnPlayCD == NULL) DebugBreak();
-    return SND_M_g_pfnPlayCD(a1, a2, a3, a4, a5);
+    return SND_M_g_pfnPlayCD(res, par, prio, fn_callback, par_callback);
 }
 
 #endif
@@ -1284,8 +1262,8 @@ void __cdecl SND_pc_fn_vLoadSxdProcs(HMODULE hModule)
     SND_M_DbgSlotLoad(g_pfn_SND_ResumeSxd, t_SND_PerTypeFn, "_SND_fn_vResumeSxd@4", SND_pc_fn_vResumeSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_SetSoundVolumeSxd_s, t_SND_PerTypeFn, "_SND_fn_vSetSoundVolumeSxd@4", SND_pc_fn_vSetSoundVolumeSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_GetSoundVolumeSxd_s, t_SND_UcharVoidFn, "_SND_fn_ucGetSoundVolumeSxd@0", SND_pc_fn_ucGetSoundVolumeSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetStereoSxd_s, t_SND_PerTypeFn, "_SND_fn_vSetStereoSxd@4", SND_pc_fn_vSetStereoSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_GetStereoSxd_s, t_SND_GetBoolFn, "_SND_fn_bGetStereoSxd@0", SND_pc_fn_bGetStereoSxdDefault);
+    SND_M_DbgSlotLoad(g_pfn_SND_SetStereoSxd,t_SND_PerTypeFn, "_SND_fn_vSetStereoSxd@4", SND_pc_fn_vSetStereoSxdDefault);
+    SND_M_DbgSlotLoad(g_pfn_SND_GetStereoSxd,t_SND_GetBoolFn, "_SND_fn_bGetStereoSxd@0", SND_pc_fn_bGetStereoSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_SetReverseStereoSxd_s, t_SND_PerTypeFn, "_SND_fn_vSetReverseStereoSxd@4", SND_pc_fn_vSetReverseStereoSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_GetReverseStereoSxd_s, t_SND_GetBoolFn, "_SND_fn_bGetReverseStereoSxd@0", SND_pc_fn_bGetReverseStereoSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_InitSxd_s, t_SND_IntPtrFn, "_SND_fn_iInitSxd@4", SND_pc_fn_iInitSxdDefault);
@@ -1312,9 +1290,9 @@ void __cdecl SND_pc_fn_vLoadSxdProcs(HMODULE hModule)
     SND_M_DbgSlotLoad(g_pfn_SND_IsResLoadedSxd_s, t_SND_PerTypeBoolFn, "_SND_fn_bIsResLoadedSxd@4", SND_pc_fn_bIsResLoadedSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_PlayTransitionExSxd_s, t_SND_PlayTransitionFn, "_SND_fn_lPlayTransitionExSxd@20", SND_pc_fn_lPlayTransitionExSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_SetParamTransitionSxd_s, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamTransitionSxd@8", SND_pc_fn_bSetParamTransitionSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetNextTransitionSxd_s, t_SND_LongLongBoolFn, "_SND_fn_bSetNextTransitionSxd@8", SND_pc_fn_bSetNextTransitionSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeSxd_s, t_SND_LongLongBoolFn, "_SND_fn_bDoTransitionWithFadeSxd@8", SND_pc_fn_bDoTransitionWithFadeSxdDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeSxd2_s, t_SND_LongLongRealBoolFn, "_SND_fn_bDoTransitionWithFadeSxd2@12", SND_pc_fn_bDoTransitionWithFadeSxd2Default);
+    SND_M_DbgSlotLoad(g_pfn_SND_SetNextTransitionSxd_s, t_SND_NextTransitionFn, "_SND_fn_bSetNextTransitionSxd@8", SND_pc_fn_bSetNextTransitionSxdDefault);
+    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeSxd_s, t_SND_NextTransitionFn, "_SND_fn_bDoTransitionWithFadeSxd@8", SND_pc_fn_bDoTransitionWithFadeSxdDefault);
+    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeSxd2_s, t_SND_FadeTransition2Fn, "_SND_fn_bDoTransitionWithFadeSxd2@12", SND_pc_fn_bDoTransitionWithFadeSxd2Default);
     SND_M_DbgSlotLoad(g_pfn_SND_StopTransitionSxd_s, t_SND_PerTypeFn, "_SND_fn_vStopTransitionSxd@4", SND_pc_fn_vStopTransitionSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_PauseTransitionSxd, t_SND_TransitionFn, "_SND_fn_vPauseTransitionSxd@4", SND_pc_fn_vPauseTransitionSxdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_ResumeTransitionSxd, t_SND_TransitionFn, "_SND_fn_vResumeTransitionSxd@4", SND_pc_fn_vResumeTransitionSxdDefault);
@@ -1388,12 +1366,12 @@ void __cdecl SND_pc_fn_vLoadMidiCdProcs(HMODULE hModule)
     SND_M_DbgSlotLoad(g_pfn_SND_SynchroMidi, t_SND_SynchroFn, "_SND_fn_vSynchroMidi@0", SND_pc_fn_vSynchroMidiDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_PlayTransitionMidi_s, t_SND_PlayTransitionFn, "_SND_fn_lPlayTransitionMidi@20", SND_pc_fn_lPlayTransitionMidiDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_SetParamTransitionMidi_s, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamTransitionMidi@8", SND_pc_fn_bSetParamTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_SetNextTransitionMidi_s, t_SND_LongLongBoolFn, "_SND_fn_bSetNextTransitionMidi@8", SND_pc_fn_bSetNextTransitionMidiDefault);
+    SND_M_DbgSlotLoad(g_pfn_SND_SetNextTransitionMidi_s, t_SND_NextTransitionFn, "_SND_fn_bSetNextTransitionMidi@8", SND_pc_fn_bSetNextTransitionMidiDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_StopTransitionMidi_s, t_SND_PerTypeFn, "_SND_fn_vStopTransitionMidi@4", SND_pc_fn_vStopTransitionMidiDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_ResumeTransitionMidi, t_SND_TransitionFn, "_SND_fn_vResumeTransitionMidi@4", SND_pc_fn_vResumeTransitionMidiDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_PauseTransitionMidi, t_SND_TransitionFn, "_SND_fn_vPauseTransitionMidi@4", SND_pc_fn_vPauseTransitionMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeMidi_s, t_SND_LongLongBoolFn, "_SND_fn_bDoTransitionWithFadeMidi@8", SND_pc_fn_bDoTransitionWithFadeMidiDefault);
-    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeMidi2_s, t_SND_LongLongRealBoolFn, "_SND_fn_bDoTransitionWithFadeMidi2@12", SND_pc_fn_bDoTransitionWithFadeMidi2Default);
+    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeMidi_s, t_SND_NextTransitionFn, "_SND_fn_bDoTransitionWithFadeMidi@8", SND_pc_fn_bDoTransitionWithFadeMidiDefault);
+    SND_M_DbgSlotLoad(g_pfn_SND_DoTransitionWithFadeMidi2_s, t_SND_FadeTransition2Fn, "_SND_fn_bDoTransitionWithFadeMidi2@12", SND_pc_fn_bDoTransitionWithFadeMidi2Default);
     SND_M_DbgSlotLoad(g_pfn_SND_LoadResScriptCd_s, t_SND_LongLongBoolFn, "_SND_fn_bLoadResScriptCd@8", SND_pc_fn_bLoadResScriptCdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_LoadResBinaryCd_s, t_SND_LoadResFn, "_SND_fn_bLoadResBinaryCd@12", SND_pc_fn_bLoadResBinaryCdDefault);
     SND_M_DbgSlotLoad(g_pfn_SND_SetParamCD, t_SND_PerTypeSetParamFn, "_SND_fn_bSetParamCD@8", SND_pc_fn_bSetParamCDDefault);
@@ -1431,16 +1409,6 @@ typedef struct SND_pc_tdstSndErrorOccurElement
     SndBool bDontDisplay;
     SndBool bDONTAskToBeDisplayed;
 } SND_pc_tdstSndErrorOccurElement;
-
-/* 0x0049F14C */
-extern unsigned char g_ucErmModuleId;
-#define SND_pc_ucErmUnregisteredId g_ucErmModuleId
-
-void init_micro_fct(void);
-
-void init_object_type(void);
-
-void init_association(void);
 
 #if defined(_DLL_COMPILATION_MODE)
 void __stdcall SND_fn_vKillVolumeLine(SND_tdxHandle indice)

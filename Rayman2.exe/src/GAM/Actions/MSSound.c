@@ -6,23 +6,23 @@
 #include "GAM/MSSound.h"
 
 /* 0x0042DB20 */
-void __cdecl fn_vMSSoundSetSaturationDistance(MS_tdxHandleToMSSound h_MSSound, long xSaturationDistance)
+void fn_vMSSoundSetSaturationDistance(MS_tdxHandleToMSSound h_MSSound,SndReal _xSaturationDistance)
 {
-    h_MSSound->stRollOff.rDistSatur = xSaturationDistance;
+    h_MSSound->stRollOff.rDistSatur = _xSaturationDistance;
 }
 
 /* 0x0042DE40 */
-void __cdecl fn_vMSSoundSetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound, long xBackGroundDistance)
+void fn_vMSSoundSetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound,SndReal _xBackGroundDistance)
 {
-    h_MSSound->stRollOff.rDistBackGround = xBackGroundDistance;
+    h_MSSound->stRollOff.rDistBackGround = _xBackGroundDistance;
 }
 
-long __cdecl fn_xMSSoundGetSaturationDistance(MS_tdxHandleToMSSound h_MSSound)
+SndReal fn_xMSSoundGetSaturationDistance(MS_tdxHandleToMSSound h_MSSound)
 {
     return h_MSSound->stRollOff.rDistSatur;
 }
 
-long __cdecl fn_xMSSoundGetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound)
+SndReal fn_xMSSoundGetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound)
 {
     return h_MSSound->stRollOff.rDistBackGround;
 }

@@ -266,7 +266,7 @@
 
 	M_DEFINE_PROCEDURE(eProc_SetInStereoMode					    ,"SOUND_SetInStereoMode"						,"SOUND_SetInStereoMode"			         ,"SOUND_SetInStereoMode"				,fn_p_stSetInStereoMode,	USE_BOOLEAN_PARAM	,  NOT_ULTRA_ABLE   )
 
-	M_DEFINE_PROCEDURE(AI_PC_C_Unknown363 ,"" ,"" ,"" ,AI_fn_p_stPcSetSoundGlobal ,USE_REAL_PARAM ,  NOT_ULTRA_ABLE   )
+	M_DEFINE_PROCEDURE(AI_PC_C_SetSoundFixedGlobal ,"" ,"" ,"" ,AI_fn_p_stPcSetSoundGlobal ,USE_REAL_PARAM ,  NOT_ULTRA_ABLE   )
  	M_DEFINE_PROCEDURE(eProc_SetSaturationBackGroundDistance		,"ACT_FixeDistanceSaturationBackGround"			,"ACT_SetSaturationBackGroundDistance"		 ,"Proc_SetSaturationBackGroundDistance",fn_p_stSetaturationAndBackgroundDistance,USE_CONSTANT_PARAM  USE_CONSTANT_PARAM,   ULTRA_ABLE   )
  	M_DEFINE_PROCEDURE(eProc_SaveSoundEventInSlotMemory				,"SOUND_SauveRequeteCourante"					,"SOUND_SaveCurrentRequest"					 ,"Proc_SaveCurrentRequest"				,fn_p_stSaveCurrentSoundRequest,USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE   )
  	M_DEFINE_PROCEDURE(eProc_RestoreSoundEventInSlotMemory			,"SOUND_RestaureRequete"						,"SOUND_RestoreRequest"						 ,"Proc_RestoreRequest"					,fn_p_stSaveCurrentSoundRequest,USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE   )

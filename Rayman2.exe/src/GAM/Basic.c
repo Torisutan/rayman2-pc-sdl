@@ -39,14 +39,13 @@ extern short __stdcall TMR_fn_wStopTimer(short wTimerHandle);
 
 #include "GAM/PlayAnim.h"
 
-extern unsigned long AI_SAV_g_ulFlag4b9c10;
+extern unsigned long AI_PC_g_ulReinitAIAtLevelChange;
 extern void __cdecl AI_PC_fn_vReinitAIInDynamicWorlds(void);
 extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 #define GAM_M_h_StdCamCaracter (g_stEngineStructure.h_StdCamCaracter)
 #include "GAM/Objinit.h"
-extern void __cdecl MEC_fn_vImposeActorMatrix(HIE_tdstSuperObject *hSupObj);
-extern void __cdecl CAM_fn_vUpdateTargetPosition(void *hCineinfo);
-extern void __cdecl fn_vInitAveragePositionDatasIfNecessary(void *hCineinfo);
+#include "MEC/MecBase.h"
+#include "GAM/cineinfo.h"
 
 extern void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *p_vValue, unsigned short eFlags);
 extern void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject);
@@ -103,11 +102,11 @@ void GAM_fn_vCreateListOfLevel(void)
 
     g_stEngineStructure.lSubMapNumber = 0xff00ff;
 }
-void __cdecl FUN_0044f500(unsigned char ucValue);
+void __cdecl SNA_PC_fn_vSetLoadDscType(unsigned char ucValue);
 void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);
 
 /* 0x00404ba0 */
-void FUN_00404ba0(void)
+void GAM_PC_fn_vInitDataDirAndLoadTypes(void)
 {
     char szData[8];
     /* 0x404BA3 */
@@ -117,7 +116,7 @@ void FUN_00404ba0(void)
     szData[4] = '\0';
     szData[2] = 't';
     FIL_PC_fn_vSetDataDir(szData);
-    FUN_0044f500(1);
+    SNA_PC_fn_vSetLoadDscType(1);
     SNA_PC_fn_vSetLoadType(1);
 }
 
@@ -255,7 +254,6 @@ unsigned char GAM_fn_bIsSlotValid(short _wSlotdId)
 #include "GLI/GLI_globals.h"
 #include "GLD/Specif/DevVpt.h"
 #include "GLI/GLD.h"
-long __cdecl GLD_bSetViewportPosition(short hNotUsed, short hVP, void *pstViewAttrib);
 
 void __cdecl fn_vChangeViewPortPercent(
     unsigned long _ulMode,
@@ -489,10 +487,10 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
     POS_tdstCompletePosition *p_pvNew;
     float aVector[6];
 
-    if (AI_SAV_g_ulFlag4b9c10 != 0)
+    if (AI_PC_g_ulReinitAIAtLevelChange != 0)
     {
         AI_PC_fn_vReinitAIInDynamicWorlds();
-        AI_SAV_g_ulFlag4b9c10 = 0;
+        AI_PC_g_ulReinitAIAtLevelChange = 0;
     }
 
     strcpy(szLevelPart, szNewLevelName);
@@ -579,10 +577,10 @@ LAB_SetNextLevel:
     fn_vSetNextLevelName(szNewLevelName);
     fn_vChangeEngineMode(E_EM_ModeChangeLevel);
 }
-void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
-void __cdecl GAM_fn_vSetGameMemoryInFix(void);
-void __cdecl AI_fn_vAIUseFixMemory(void);
-extern void __cdecl SAI_fn_vSAIUseFixMemory(void);   /* 0x00449fe0 */
+#include "GEO/GeoMem.h"
+#include "GAM/ZeMem.h"
+#include "AI/AI_Proto.h"
+#include "SAI/Sai_main.h"
 
 /* 0x00405810 */
 void GAM_fn_vSetEngineInFixMode(void)
@@ -593,10 +591,6 @@ void GAM_fn_vSetEngineInFixMode(void)
     SAI_fn_vSAIUseFixMemory();
 }
 
-/* 0x4077D0 */
-extern void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
-extern void __cdecl GAM_fn_vSetGameMemoryInLevel(void);
-extern void __cdecl AI_fn_vAIUseLevelMemory(void);
 #include "SAI/SAI.h"
 
 void __cdecl GAM_fn_vSetEngineInLevelMode(void)
@@ -613,10 +607,10 @@ void __cdecl GAM_fn_vSetEngineInLevelMode(void)
 #define GAM_PC_M_vNop8 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
-void FUN_00404ba0(void);
+void GAM_PC_fn_vInitDataDirAndLoadTypes(void);
 extern void __cdecl GLI_FatalExitOrSleep(void);
 extern long __cdecl GLI_fnl_InitDll(void);
-void __cdecl FUN_0044f500(unsigned char ucValue);
+void __cdecl SNA_PC_fn_vSetLoadDscType(unsigned char ucValue);
 #ifndef RAYMAN2_NO_PROTECTION   /* protection gate of FUN_00405850 */
 extern void *GAM_PC_g_pvGliLoadExit;
 extern void *GAM_PC_g_pvGliLoadResume;
@@ -632,13 +626,13 @@ static const char GAM_PC_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F
 void __cdecl GAM_PC_fn_vLoadGliDll(void)
 {
     g_cIsLevelOk = 0;
-    FUN_0044f500(0);
+    SNA_PC_fn_vSetLoadDscType(0);
     if ( !GLI_fnl_InitDll() )
     {
         Erm_fn_iMessageBox((char *)GAM_PC_c_szGliLoadErrMsg, (char *)GAM_PC_c_szGliLoadErrTitle, 0x40010);
         GLI_FatalExitOrSleep();
     }
-    FUN_00404ba0();
+    GAM_PC_fn_vInitDataDirAndLoadTypes();
 }
 #else
 __declspec(naked) void __cdecl GAM_PC_fn_vLoadGliDll(void)
@@ -669,7 +663,7 @@ L_body:
 L_epi:
 #endif /* RAYMAN2_NO_PROTECTION */
         push    0
-        call    FUN_0044f500
+        call    SNA_PC_fn_vSetLoadDscType
         add     esp, 4
         call    GLI_fnl_InitDll
         test    eax, eax
@@ -681,7 +675,7 @@ L_epi:
         add     esp, 0xC
         call    GLI_FatalExitOrSleep
 L_ok:
-        call    FUN_00404ba0
+        call    GAM_PC_fn_vInitDataDirAndLoadTypes
         pop     edi
         mov     esp, ebp
         pop     ebp
@@ -747,12 +741,12 @@ extern void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName);
 extern void GLI_fnv_SetDriverName( char *);
 extern void GLI_fnv_SetDeviceName( char *);
 extern void GLI_fnv_SetModeByString( char *);
-void __cdecl FUN_00414e70(float xRate);
+void __cdecl GAM_PC_fn_vMSPrtSrcSetParticuleRate(float xRate);
 extern long GAM_PC_g_lSoundOnHD;
 extern long GAM_PC_g_lComplete;
 
 /* 0x00405a30 */
-void FUN_00405a30(void)
+void GAM_fn_vReadUbiIniFileForGame(void)
 {
 
     char szValue[256];
@@ -785,7 +779,7 @@ void FUN_00405a30(void)
 
     FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, 0x104, szIniPath);
     if (_stricmp(szValue, UBIINI_V_NULL) == 0)                   /* 0x0049f450 */
-        FUN_00414e70(0.0f);                  /* 0x00414e70 */
+        GAM_PC_fn_vMSPrtSrcSetParticuleRate(0.0f);   /* 0x00414e70 */
     bHasRate = 0;
     if (_stricmp(szValue, UBIINI_V_LOW) == 0)                    /* 0x0049f44c */
     {
@@ -800,7 +794,7 @@ void FUN_00405a30(void)
         xRate = 3.0f; bHasRate = 1;
     }
     if (bHasRate)
-        FUN_00414e70(xRate);                 /* 0x00414e70 */
+        GAM_PC_fn_vMSPrtSrcSetParticuleRate(xRate);  /* 0x00414e70 */
 
     /* 0x0049f430 */
     FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, 0x104, szIniPath);

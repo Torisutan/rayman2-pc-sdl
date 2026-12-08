@@ -7,6 +7,9 @@
 
 #include "GAM/STRUCTUR/State.h"
 
+void fn_vInitAllEvents(struct HIE_tdstSuperObject_ * p_stSuperObject,unsigned short uwFirstFrame);
+void fn_vPlayEventsSinceLastOneNoLoop(struct HIE_tdstSuperObject_ * p_stSuperObject );
+
 /* 0x0041B0D0 */
 unsigned char GAM_fn_ucGetTypeOfEvent(tdstEvent* _p_stEvent);
 /* 0x0041B0F0 */
