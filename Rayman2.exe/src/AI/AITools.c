@@ -137,12 +137,24 @@ MTH_tdxReal __cdecl fn_xExtendedDistanceBetweenPerso(HIE_tdstSuperObject *p_Supe
 /* 0x00482D20 */
 MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector)
 {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the quotient, its arc tangent and the angle's sums on the x87
+     * stack (53 bits) and returns the angle unrounded: the caller rounds it once, at its store
+     * (MTH/MTH_def.h; docs/DEVIATIONS.md 87) */
+    MTH_tdxReal xRealX, xRealY;
+    double      xAngle;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     MTH_tdxReal xRealX, xRealY, xAngle;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     xRealX = MTH3D_M_xGetXofVector(p_stVector);
     xRealY = MTH3D_M_xGetYofVector(p_stVector);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    if (xRealX) xAngle = atan((double)xRealY / xRealX);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     if (xRealX) xAngle = MTH_M_xATan(MTH_M_xDiv(xRealY, xRealX));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     else if (MTH_M_bLess(xRealY, MTH_C_ZERO)) xAngle = MTH_M_xNeg(MTH_C_PiBy2);
     else xAngle = MTH_C_PiBy2;
 
@@ -152,13 +164,28 @@ MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVector)
     xAngle = MTH_M_xAdd(xAngle, MTH_C_PiBy2);
     if (MTH_M_bGreater(xAngle, MTH_C_2Pi)) xAngle = MTH_M_xSub(xAngle, MTH_C_2Pi);
 
-    return (xAngle);
+    return ((MTH_tdxReal)xAngle);
 }
 
 /* 0x00482DC0 */
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail compiler returns the difference unrounded on the x87 stack (53 bits): the caller
+ * rounds it once, at its store or in its own expression (MTH/MTH_def.h; docs/DEVIATIONS.md 87) */
+double __cdecl fn_dComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed, MTH_tdxReal xAngleToFollow);
+
+MTH_tdxReal __cdecl fn_xComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed, MTH_tdxReal xAngleToFollow)
+{
+    return ((MTH_tdxReal)fn_dComputeBestEcartDirectionAngle(xAngleFollowed, xAngleToFollow));
+}
+
+double __cdecl fn_dComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed, MTH_tdxReal xAngleToFollow)
+{
+    double xDeltaAngle = MTH_M_xSub((double)xAngleToFollow, xAngleFollowed);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 MTH_tdxReal __cdecl fn_xComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed, MTH_tdxReal xAngleToFollow)
 {
     MTH_tdxReal xDeltaAngle = MTH_M_xSub(xAngleToFollow, xAngleFollowed);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     if (MTH_M_bGreater(xDeltaAngle, MTH_C_ZERO))
     {
@@ -193,6 +220,17 @@ DNM_tdstReport *fn_pstGetDNMReport(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 /* 0x00482E50 */
 float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue)
 {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the value on the x87 stack (53 bits) through every step and
+     * returns it unrounded: the caller rounds it once, at its store (docs/DEVIATIONS.md 87) */
+    double dValue = (double)xValue - xFrom;
+    while (dValue < 0.0f)
+        dValue = dValue + xModulus;
+    while (dValue >= xModulus)
+        dValue = dValue - xModulus;
+    dValue = dValue + xFrom;
+    return (float)dValue;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     xValue = xValue - xFrom;
     while (xValue < 0.0f)
         xValue = xValue + xModulus;
@@ -200,6 +238,7 @@ float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue)
         xValue = xValue - xModulus;
     xValue = xValue + xFrom;
     return xValue;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x00482EA0 */

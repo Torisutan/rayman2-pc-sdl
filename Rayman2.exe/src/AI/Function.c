@@ -28,6 +28,9 @@ extern MTH_tdxReal __cdecl fn_xComputeDirectionAngle(MTH3D_tdstVector *p_stVecto
 /* 0x00482E50 */
 float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue);
 float __cdecl fn_xComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+double __cdecl fn_dComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 /* 0x00482C50 */
 extern float __cdecl fn_xExtendedDistanceBetweenPerso(void *, void *, unsigned char);
 extern float __cdecl fn_xDistanceBetweenPersoAndWP(void *, void *);
@@ -229,7 +232,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
             xAngleEnd = fn_xComputeDirectionAngle(&stVector2);
             xAngleEnd = fn_xRealModuloAround(MTH_C_ZERO, MTH_C_2Pi, xAngleEnd);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            /* the retail compiler multiplies the unrounded difference (x87 stack, 53 bits) and
+             * rounds the angle once, at its store (0x47BAE1; docs/DEVIATIONS.md 87) */
+            xDeltaAngle = (MTH_tdxReal)(fn_dComputeBestEcartDirectionAngle(xAngleStart, xAngleEnd) * AI_FUNC_xRadToDeg);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             xDeltaAngle = fn_xComputeBestEcartDirectionAngle(xAngleStart, xAngleEnd) * AI_FUNC_xRadToDeg;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             M_Full_GetSetParam_Float(p_stValue, xDeltaAngle);
             return (p_stTree);
