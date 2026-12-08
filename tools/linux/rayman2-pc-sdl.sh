@@ -10,7 +10,8 @@
 # The game folder is the working directory of the engine (GAM/GAM_userdir.c). It is only read:
 # ubi.ini, options and saves go to the user's folders (XDG config and data, DEVIATIONS 21), and the
 # renderer module is loaded from beside the engine (DEVIATIONS 22). Game folder, in this order:
-# $RAYMAN2_GAME_DIR, the folder --setup recorded, $XDG_DATA_HOME/games/Rayman 2.
+# $RAYMAN2_GAME_DIR, the folder --setup recorded, $XDG_DATA_HOME/games/Rayman 2. Without one the
+# engine asks for the installed game folder with a folder dialog and records it the same way.
 set -eu
 
 ME=rayman2-pc-sdl
@@ -103,11 +104,13 @@ esac
 
 GAME=$(game_dir)
 if ! is_game_dir "$GAME"; then
-    say "no game data in \"$GAME\". This package holds the engine only: run
-  $ME --setup /path/to/your/installed/Rayman2/folder
-or
-  $ME --setup /path/to/setup_rayman_2_*.exe   (GOG offline installer, needs innoextract)"
-    exit 1
+    if [ -n "${RAYMAN2_GAME_DIR:-}" ]; then
+        say "no game data in \"$GAME\" (RAYMAN2_GAME_DIR)"
+        exit 1
+    fi
+    # No game folder set up yet: the engine asks for it with a folder dialog and records the
+    # pick in $CONFIG_FILE, as --setup does (GAM/GAM_gamedir.c).
+    exec "$LIBDIR/Rayman2" "$@"
 fi
 cd "$GAME"
 # The engine tries the game folder's renderer module before its own (GLI/GLI_linkdrv.c): one left

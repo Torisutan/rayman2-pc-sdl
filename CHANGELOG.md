@@ -13,6 +13,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - New Linux tarball (`linux-i686.tar.xz`): the AppImage's folder, started with its `AppRun`.
 
 ### Engine (SDL builds)
+- **First start without a game folder** (Windows and Linux): the game asks for the installed
+  game folder with a folder dialog and remembers it, instead of exiting (Linux: with a message in
+  the terminal only). Without a dialog on the system a message box tells how to set it up
+  ([docs/DEVIATIONS.md](docs/DEVIATIONS.md) 91).
 - `RAYMAN2_GAME_DIR` (the game folder) and `RAYMAN2_USER_DIR` (one folder for `ubi.ini`, options
   and saves, ahead of `portable.txt`) are read by the engine on Windows too
   ([docs/DEVIATIONS.md](docs/DEVIATIONS.md) 74).

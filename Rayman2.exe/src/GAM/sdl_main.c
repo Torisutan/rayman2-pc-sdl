@@ -35,17 +35,13 @@
 #include <string.h>
 #include "app/regress.h"
 #include "GAM/GAM_userdir.h"
+#include "GAM/GAM_gamedir.h"
 #include "FIL/FIL_pc.h"
 #include "PRF.h"
 
 #if defined(WIN32)
 #include <io.h>
-#include <direct.h>
-#define GAM_M_iChangeDir(szPath)		_chdir(szPath)
-#elif defined(LINUX)
-#include <unistd.h>
-#define GAM_M_iChangeDir(szPath)		chdir(szPath)
-#endif /* WIN32 / LINUX */
+#endif /* WIN32 */
 /* LINUX: LDR/Specif/u_script.h (a Windows path) */
 #define GAM_M_iAccess(szPath,iMode)		_access((szPath),(iMode))
 
@@ -69,9 +65,6 @@ void GAM_PC_fn_vChooseTheGoodDesInit(void);
 #define C_szWndTitle       "Rayman II"
 #define C_szPauseTitle     "Rayman2 - pause"
 #define C_szRestoreTitle   "Rayman2 - restoring data... please wait"
-
-/* The game folder (holds Data\), when the engine is not started in it */
-#define C_szGameDirVariable "RAYMAN2_GAME_DIR"
 
 /* The window (*g_hWnd is its HWND on Windows, the SDL window itself elsewhere) */
 static SDL_Window *gs_p_stSDLWindow = NULL;
@@ -774,13 +767,10 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     char  szIniPath[260];
     FILE *p_stFile;
     int   iResult = -1;
-    const char *szGameDir = getenv(C_szGameDirVariable);
 
-    /* every path the engine opens is relative to the game folder */
-    if ( szGameDir != NULL && szGameDir[0] != 0 && GAM_M_iChangeDir(szGameDir) != 0 )
+    /* every path the engine opens is relative to the game folder (GAM/GAM_gamedir.c) */
+    if ( !GAM_fn_bSetGameFolder() )
     {
-        snprintf(szIniPath, sizeof(szIniPath), "The game folder %s cannot be opened.", szGameDir);
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, C_szWndTitle, szIniPath, NULL);
         return -1;
     }
 
