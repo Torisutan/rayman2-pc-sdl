@@ -174,12 +174,24 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
     unsigned long  ulModule;
     unsigned long  ulBlock;
     unsigned long  ulThirdByte;
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int   ulOldBase;
+    unsigned int   ulSavedEndBlock;   /* LP64: the saved addresses are dwords in the file */
+#else /* LINUX */
     unsigned long  ulOldBase;
     char          *p_cSavedEndBlock;
+#endif /* LINUX */
 
+#if defined(LINUX)
+    unsigned int   ulSavedFirstFree;
+    unsigned int   ulSavedMaxMem;
+    unsigned int   ulSize;
+#else /* LINUX */
     char          *p_cSavedFirstFree;
     char          *p_cSavedMaxMem;
     unsigned long  ulSize;
+#endif /* LINUX */
     int            iIdx;
 
     SNA_PC_vInitLoadLists();
@@ -231,11 +243,22 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
                 (int)stBlockInfo.p_cBeginBlock - (int)ulOldBase;
         }
 
+#if defined(LINUX)
+        /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+        if (ulOldBase != (unsigned int)(unsigned long)C_p_cBlockNotValidKey) {
+#else /* LINUX */
         if (ulOldBase != (unsigned long)C_p_cBlockNotValidKey) {
+#endif /* LINUX */
 
+#if defined(LINUX)
+            SNA_fn_ulFRead(&ulSavedEndBlock, 4, 1, &stStream);
+            SNA_fn_ulFRead(&ulSavedFirstFree, 4, 1, &stStream);
+            SNA_fn_ulFRead(&ulSavedMaxMem, 4, 1, &stStream);
+#else /* LINUX */
             SNA_fn_ulFRead(&p_cSavedEndBlock, 4, 1, &stStream);
             SNA_fn_ulFRead(&p_cSavedFirstFree, 4, 1, &stStream);
             SNA_fn_ulFRead(&p_cSavedMaxMem, 4, 1, &stStream);
+#endif /* LINUX */
             SNA_fn_ulFRead(&ulSize, 4, 1, &stStream);
 
             if (SNA_PC_bIsBlockInLoadList((unsigned char)ulModule,
@@ -246,10 +269,20 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
             } else if (ulSize != 0) {
 
                 stBlockInfo.p_cMaxMem =
+#if defined(LINUX)
+                    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+                    (char *)(unsigned long)ulSavedMaxMem + SNA_PC_g_a_lRelocDelta[iIdx];
+                if (ulSavedFirstFree != 0xFFFFFFFF) {
+#else /* LINUX */
                     p_cSavedMaxMem + SNA_PC_g_a_lRelocDelta[iIdx];
                 if (p_cSavedFirstFree != (char *)-1) {
+#endif /* LINUX */
                     stBlockInfo.p_cFirstFree =
+#if defined(LINUX)
+                        (char *)(unsigned long)ulSavedFirstFree + SNA_PC_g_a_lRelocDelta[iIdx];
+#else /* LINUX */
                         p_cSavedFirstFree + SNA_PC_g_a_lRelocDelta[iIdx];
+#endif /* LINUX */
                 }
 
                 SNA_fn_ulFRead(stBlockInfo.p_cBeginBlock, 1, ulSize, &stStream);
@@ -667,7 +700,12 @@ SNA_PC_tdstGptTable *__cdecl SNA_PC_pReadGptTable(void)
     unsigned char  ucBlockPrev;
     unsigned char  ucCounter;
     unsigned char  ucIndex;
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int   ulPtrCount;
+#else /* LINUX */
     unsigned long  ulPtrCount;
+#endif /* LINUX */
 
 #ifndef RAYMAN2_NO_PROTECTION   /* protection gate */
     if (SNA_g_lProtectionGate != 0) {
@@ -948,9 +986,16 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
     char           a_cPath[0x108];
     SNA_PC_tdhFile hFile;
     unsigned long  ulRead;
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int   ulWord;
+    unsigned int   a_ulHdr[4];
+    unsigned int   a_ulValue[8];
+#else /* LINUX */
     unsigned long  ulWord;
     unsigned long  a_ulHdr[4];
     unsigned long  a_ulValue[8];
+#endif /* LINUX */
     long           i;
 
     if (SNA_PC_fn_bProtectionGate() == 0) {
@@ -975,7 +1020,12 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
     SNA_PC_g_ulSelectorModulus = a_ulValue[2] >> 2;
     SNA_PC_g_ulCountModulus    = a_ulValue[4];
     SNA_PC_g_ulUnitDenominator = a_ulValue[5];
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    SNA_PC_g_lOffsetBase       = (long)(int)a_ulValue[6];
+#else /* LINUX */
     SNA_PC_g_lOffsetBase       = (long)a_ulValue[6];
+#endif /* LINUX */
     SNA_PC_g_ulOffsetMul       = a_ulValue[7];
     SNA_PC_M_bCloseFile(hFile);
 }
@@ -1112,9 +1162,16 @@ unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile)
 {
     SNA_PC_tdhFile hFile;
     DWORD          ulOffset;   /* the declaration's type (SNA_PC_fn_hOpenFileAtSinusOffset) */
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int   ulWord;
+    unsigned int   ulX;
+    unsigned int   ulPos;
+#else /* LINUX */
     unsigned long  ulWord;
     unsigned long  ulX;
     unsigned long  ulPos;
+#endif /* LINUX */
 
     hFile = SNA_PC_fn_hOpenFileAtSinusOffset(&ulOffset);
     if (hFile == SNA_PC_C_hInvalidFile) {
@@ -1313,8 +1370,14 @@ HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
     char           a_cPath[0x104];
     SNA_PC_tdhFile hFile;
     unsigned long  ulRead;
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int   ulWord;
+    unsigned int   a_ulHdr[4];
+#else /* LINUX */
     unsigned long  ulWord;
     unsigned long  a_ulHdr[4];
+#endif /* LINUX */
     unsigned long  ulCount;
     unsigned long  ulKind;
     unsigned long  ulN;

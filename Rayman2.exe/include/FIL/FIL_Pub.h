@@ -56,12 +56,22 @@ typedef struct FIL_tdstFileInConcatFile_
 
     unsigned long ulFileActualSeek;
     unsigned long ulFileEndSeek;
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int ulFileXorCode;
+    unsigned int ulFileCheckSum;
+#else /* LINUX */
     unsigned long ulFileXorCode;
     unsigned long ulFileCheckSum;
+#endif /* LINUX */
 
     unsigned long ulCacheSeek;
     unsigned long ulCacheSize;
+#if defined(LINUX)
+    unsigned int ulCacheCheckSum;
+#else /* LINUX */
     unsigned long ulCacheCheckSum;
+#endif /* LINUX */
     unsigned char *p_ucCache;
 } FIL_tdstFileInConcatFile;
 

@@ -835,19 +835,37 @@ void *__cdecl FIL_fn_vOpenConcatFile(char *p_szFilename)
 {
     FILE               *pFile;
     long                lSectionBase;
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int        ulNumberOfPath;
+    unsigned int        ulNumberOfFile;
+#else /* LINUX */
     unsigned long       ulNumberOfPath;
     unsigned long       ulNumberOfFile;
+#endif /* LINUX */
     void               *hConcatFile;
     FIL_tdstConcatFile *pConcat;
     unsigned char       ucComputedCheckSum;
     unsigned long       i;
+#if defined(LINUX)
+    int                 lNameLen;
+#else /* LINUX */
     long                lNameLen;
+#endif /* LINUX */
     char                szNameBuf[260];
+#if defined(LINUX)
+    int                 lPathNumber;
+    unsigned int        ulXorCode;
+    unsigned int        ulCheckSum;
+    int                 lOffset;
+    unsigned int        ulFileLength;
+#else /* LINUX */
     long                lPathNumber;
     unsigned long       ulXorCode;
     unsigned long       ulCheckSum;
     long                lOffset;
     unsigned long       ulFileLength;
+#endif /* LINUX */
 
     pFile = FIL_OpenConcatFileAndLocateSection(p_szFilename, &lSectionBase);
     if (pFile == NULL)
@@ -1043,7 +1061,12 @@ void __cdecl FIL_vFillCacheFromFile(FIL_tdstFileInConcatFile *hHandleToFile)
     size_t ulBytesRead;
     size_t ulIdx;
     size_t ulDwords;
+#if defined(LINUX)
+    /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+    unsigned int *pul;
+#else /* LINUX */
     unsigned long *pul;
+#endif /* LINUX */
 
     fseek(hHandleToFile->p_stFile, (long)hHandleToFile->ulFileActualSeek, SEEK_SET);
 
@@ -1060,7 +1083,12 @@ void __cdecl FIL_vFillCacheFromFile(FIL_tdstFileInConcatFile *hHandleToFile)
     hHandleToFile->ulCacheSize       = (unsigned long)ulBytesRead;
 
     if ((hHandleToFile->ulFileXorCode != 0) || (hHandleToFile->ulFileCheckSum != 0)) {
+#if defined(LINUX)
+        /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
+        pul = (unsigned int *)hHandleToFile->p_ucCache;
+#else /* LINUX */
         pul = (unsigned long *)hHandleToFile->p_ucCache;
+#endif /* LINUX */
         ulIdx = 0;
         ulDwords = ulBytesRead >> 2;
         if (ulDwords != 0) {
