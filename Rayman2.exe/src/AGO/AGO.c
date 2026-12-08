@@ -40,8 +40,15 @@ float AGO_g_xZValueForSprite = 1.0f;
 
 extern float gs_fCoefOfMultiplicationForAnimatedTexture;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail code keeps the products and the sum on the x87 stack (53 bits): the value is
+ * rounded where it is stored (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+#define FLOAT_RANGED_RANDOM(x, y) \
+	( (double)MTH_M_xLongToReal(rand()) * MTH_M_xSub((y), (x)) * (MTH_C_ONE / MTH_M_xLongToReal(RAND_MAX)) + (x) )
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 #define FLOAT_RANGED_RANDOM(x, y) \
 	MTH_M_xAdd(MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(rand()), MTH_M_xSub((y), (x))), MTH_C_ONE / MTH_M_xLongToReal(RAND_MAX)), (x))
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #define SINUS(f)                  ((MTH_tdxReal)sin(f))
 #define COSINUS(f)                ((MTH_tdxReal)cos(f))
@@ -101,6 +108,14 @@ MTH_tdxReal AGO_fGetTimeInSeconds(void)
 
     return MTH_M_xMul(MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), MTH_M_xConstFloatToReal(0.001f));
 }
+
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail AGO_fGetTimeInSeconds returns the product on the x87 stack (53 bits): its double twin */
+static double AGO_dGetTimeInSeconds(void)
+{
+    return (double)g_stEngineStructure.stEngineTimer.ulCurrentTimerCount * MTH_M_xConstFloatToReal(0.001f);
+}
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 AGO_Part AGO_g_AGO[AGO_MAX_NUMBER_OF_AGOS + 1];   /* 0x004E5800 */
 
@@ -355,11 +370,25 @@ void AGO_vProcessAllParts(GLD_tdstViewportAttributes *p_stVpt)
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail code subtracts the last frame time from the unrounded time; the frame times
+     * and the difference are rounded at their stores (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+    {
+        double dFrameTime = AGO_dGetTimeInSeconds();
+
+        g_ffFrameTime = (MTH_tdxReal)dFrameTime;
+        if (g_ffLastFrameTime != 0.0f)
+            g_fTimeDifference = (MTH_tdxReal)( dFrameTime - g_ffLastFrameTime );
+        else
+            g_fTimeDifference = 0.0f;
+    }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     g_ffFrameTime = AGO_fGetTimeInSeconds();
     if (g_ffLastFrameTime != 0.0f)
         g_fTimeDifference = g_ffFrameTime - g_ffLastFrameTime;
     else
         g_fTimeDifference = 0.0f;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     g_ffLastFrameTime = g_ffFrameTime;
 
     if (GAM_g_bInGameMenu && !AGO_g_LastFrozen && !AGO_g_bUsingMapMondeAGOs)
@@ -522,6 +551,19 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
             break;
 
         /* 0x461152 */
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail code keeps each fall step on the x87 stack (53 bits): the vertical speed is
+         * rounded at each store (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+        case AGO_FALLING_MEGAFAST:
+                p->vDirection.xZ = (MTH_tdxReal)( p->vDirection.xZ - (double)MTH_M_xConstFloatToReal(39.24f) * g_fTimeDifference );
+        case AGO_GEISER:
+
+        case AGO_FALLING:
+                p->vDirection.xZ = (MTH_tdxReal)( p->vDirection.xZ - (double)AGO_G_SLOW * g_fTimeDifference );
+
+        case AGO_FALLING_SLOW:
+                p->vDirection.xZ = (MTH_tdxReal)( p->vDirection.xZ - (double)AGO_G_SLOW * g_fTimeDifference );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         case AGO_FALLING_MEGAFAST:
                 p->vDirection.xZ += -(MTH_M_xMul(MTH_M_xConstFloatToReal(39.24f), g_fTimeDifference));
         case AGO_GEISER:
@@ -531,6 +573,7 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
 
         case AGO_FALLING_SLOW:
                 p->vDirection.xZ += -(MTH_M_xMul(AGO_G_SLOW, g_fTimeDifference));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
         case AGO_MOVING:
             {
@@ -808,9 +851,18 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
 
     if (TempValue != MTH_C_ZERO)
     {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail code keeps the scaling step on the x87 stack (53 bits) for both sums;
+         * each scale is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+        double dStep = (double)TempValue * g_fTimeDifference;
+
+        p->fScale[0] = (MTH_tdxReal)( dStep + p->fScale[0] );
+        p->fScale[1] = (MTH_tdxReal)( dStep + p->fScale[1] );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         TempValue = MTH_M_xMul(TempValue, g_fTimeDifference);
         p->fScale[0] += TempValue;
         p->fScale[1] += TempValue;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     }
 
     if ( (p->ulType & AGO_SCALEMASK) == AGO_BIG_RANDOM_SCALE)
@@ -833,6 +885,62 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
         p->ulType |= AGO_MUSTDIE;
     }
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail code keeps the fade step on the x87 stack (53 bits): each transparency is
+     * rounded once, at its store; the appearing fade compares the unrounded value
+     * (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+    switch (p->ulType & AGO_SHADEMASK)
+    {
+        case AGO_WAIT:
+            if (g_ffFrameTime-p->fCreationTime>p->fTimeLimit)
+            {
+                p->ulType&=~AGO_SHADEMASK;
+                p->ulType|=AGO_SHADE_FAST;
+
+            }
+            break;
+        case AGO_APPEAR:
+        {
+            double dTransparency = p->Transparency - (double)MTH_M_xConstFloatToReal(-350.0f) * g_fTimeDifference;
+
+            p->Transparency = (MTH_tdxReal)dTransparency;
+            if (dTransparency >= MTH_M_xLongToReal(255))
+            {
+                p->Transparency = MTH_M_xLongToReal(255);
+                p->ulType &= ~AGO_SHADEMASK;
+                p->ulType |= AGO_WAIT;
+                p->fCreationTime = g_ffFrameTime;
+            }
+        }
+            break;
+        case AGO_SHADE_SLOW:
+            p->Transparency = (MTH_tdxReal)( p->Transparency - (double)MTH_M_xLongToReal(100) * g_fTimeDifference );
+            break;
+        case AGO_SHADE_MID:
+            p->Transparency = (MTH_tdxReal)( p->Transparency - (double)MTH_M_xLongToReal(160) * g_fTimeDifference );
+            break;
+        case AGO_SHADE_FAST:
+            p->Transparency = (MTH_tdxReal)( p->Transparency - (double)MTH_M_xLongToReal(260) * g_fTimeDifference );
+            break;
+        case AGO_SHADE_FASTEST:
+            p->Transparency = (MTH_tdxReal)( p->Transparency - (double)MTH_M_xLongToReal(350) * g_fTimeDifference );
+            break;
+        case AGO_SHADE_MEGAFAST:
+            p->Transparency = (MTH_tdxReal)( p->Transparency - (double)MTH_M_xLongToReal(850) * g_fTimeDifference );
+            break;
+        case AGO_SHADE_TWOFRAMES:
+            p->Transparency = (MTH_tdxReal)( p->Transparency - (double)MTH_M_xLongToReal(2500) * g_fTimeDifference );
+            break;
+        case AGO_RANDOM_SHADE:
+            p->Transparency = FLOAT_RANGED_RANDOM(MTH_M_xLongToReal(100), MTH_M_xLongToReal(255));
+            break;
+        case AGO_UNSHADE:
+            p->Transparency = (MTH_tdxReal)( p->Transparency - (double)MTH_M_xConstFloatToReal(-100.0f) * g_fTimeDifference );
+            break;
+        default:
+            break;
+    }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     switch (p->ulType & AGO_SHADEMASK)
     {
         case AGO_WAIT:
@@ -880,6 +988,7 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
         default:
             break;
     }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     if ((p->Transparency < MTH_C_ZERO) && ((p->ulType & AGO_SHADEMASK) != AGO_APPEAR))
     {
@@ -1129,7 +1238,13 @@ void AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxR
 {
     int i;
     for (i = 0; i < 3; i++)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail code adds the unrounded product (x87 stack, 53 bits); one rounding at the
+         * store (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+        pfdest[i] = (MTH_tdxReal)( pfdest[i] + (double)pfsrc[i] * mul );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         pfdest[i] = pfdest[i] + pfsrc[i] * mul;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x00461B10 */
