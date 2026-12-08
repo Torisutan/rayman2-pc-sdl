@@ -61,6 +61,42 @@ void __cdecl COL_fn_vEnlargeSphereIfNecessary(COL_tdstGVForCollision *p_stGV)
     p_stGV->xSwapRadius = p_stGV->xDynamicRadius;
     MTH3D_M_vCopyVector(&p_stGV->stSwapDinST0Point, &p_stGV->stDinST0Point);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail compiler keeps the square length, the distance and the coefficient on the x87
+     * stack (53 bits); the new radius and each component of the move round once, at their store
+     * (MTH/MTH_def.h; docs/DEVIATIONS.md 83) */
+    {
+        double dSqrDistance;
+        double dDistance;
+        double dCoef;
+
+        dSqrDistance = (double)p_stGV->stDinST01Vector.xX * p_stGV->stDinST01Vector.xX
+                     + (double)p_stGV->stDinST01Vector.xY * p_stGV->stDinST01Vector.xY
+                     + (double)p_stGV->stDinST01Vector.xZ * p_stGV->stDinST01Vector.xZ;
+
+        /* 0x0049D0AC */
+        if (dSqrDistance < (double)0.001f)
+        {
+            p_stGV->bUseEnlargeSphere = FALSE;
+            return;
+        }
+
+        dDistance  = sqrt(dSqrDistance);
+
+        xNewRadius = (MTH_tdxReal)( (dDistance + (double)p_stGV->xDynamicRadius * 2.0) / 2.0 );
+
+        dCoef      = ( (double)xNewRadius - p_stGV->xDynamicRadius ) / dDistance;
+
+        stDeplacement.xX = (MTH_tdxReal)( dCoef * p_stGV->stDinST01Vector.xX );
+        stDeplacement.xY = (MTH_tdxReal)( dCoef * p_stGV->stDinST01Vector.xY );
+        stDeplacement.xZ = (MTH_tdxReal)( dCoef * p_stGV->stDinST01Vector.xZ );
+        MTH3D_M_vAddVector(&p_stGV->stDinST0Point, &p_stGV->stDinST0Point, &stDeplacement);
+
+        p_stGV->xDynamicRadius = xNewRadius;
+
+        p_stGV->bUseEnlargeSphere = TRUE;
+    }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     xSqrDistance = MTH3D_M_xSqrVector(&p_stGV->stDinST01Vector);
 
     /* 0x0049D0AC */
@@ -82,6 +118,7 @@ void __cdecl COL_fn_vEnlargeSphereIfNecessary(COL_tdstGVForCollision *p_stGV)
     p_stGV->xDynamicRadius = xNewRadius;
 
     p_stGV->bUseEnlargeSphere = TRUE;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 void __cdecl COL_fn_vUseInitialSphere(COL_tdstGVForCollision *p_stGV)
