@@ -47,8 +47,8 @@
 /* the engine's globals the .gpt fills (GAM/Initeng.c) */
 extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;
 extern void *HIE_g_a_hMatrixStack_backing[];
-extern unsigned long g_hCollisionGeoObj;
-extern unsigned long g_hStaticCollisionGeoObj;
+extern ACP_tdxHandleOfObject g_hCollisionGeoObj;
+extern ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;
 extern IPT_tdstEntryElement *IPT_g_hEngineMonitoredEntry;
 #if defined(WIN64)
 /* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
@@ -590,8 +590,8 @@ void GAM_fn_vWideFillFix(void)
     for (lIndex = 1; lIndex <= C_lNbMatrixStack; lIndex++)
         HIE_g_a_hMatrixStack_backing[lIndex] = fn_p_vRootNative(eWideRootMatrixStack, (unsigned long)lIndex);
     HIE_g_lNbMatrixInStack = (long)fn_ulValue(eWideRootMatrixCount, 0);
-    g_hCollisionGeoObj = (unsigned long)fn_p_vRootNative(eWideRootCollisionGeoObj, 0);
-    g_hStaticCollisionGeoObj = (unsigned long)fn_p_vRootNative(eWideRootStaticCollisionGeoObj, 0);
+    g_hCollisionGeoObj = (ACP_tdxHandleOfObject)fn_p_vRootNative(eWideRootCollisionGeoObj, 0);
+    g_hStaticCollisionGeoObj = (ACP_tdxHandleOfObject)fn_p_vRootNative(eWideRootStaticCollisionGeoObj, 0);
     IPT_g_hEngineMonitoredEntry = (IPT_tdstEntryElement *)fn_p_vRootNative(eWideRootFixBlock, 0);
 
     hSavedEventHistoric = IPT_g_hInputStructure.hEventHistoric;
