@@ -195,7 +195,7 @@ unsigned char __cdecl GLI_vDrawWorldSprite(
         p_stGlobals = GLI_BIG_GLOBALS;
         p_stGlobals->xWaterPlaneDistance = 0;
 
-        if (GLI_gs_xSpriteNearClip < aProjCenter[2] &&
+        if (aProjCenter[2] > GLI_gs_xSpriteNearClip &&
             aProjCenter[2] <= GLI_gs_xSpriteFarClip)
         {
             p_stGlobals = GLI_BIG_GLOBALS;
