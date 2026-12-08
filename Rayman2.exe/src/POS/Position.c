@@ -622,6 +622,32 @@ void POS_fn_vGetTranslationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdst
 }
 
 MTH_tdxReal POS_fn_xGetMaxScale(POS_tdstCompletePosition *_hMatrix)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* The retail code's precision (MTH/MTH_def.h; docs/DEVIATIONS.md 82): the retail compiler keeps
+ * the first column's square length on the x87 stack (53 bits) and stores the two others to float
+ * locals, each rounded once; the larger value goes unrounded into the square root, which is
+ * rounded once, at the caller's store. */
+{
+	double dRet;
+	MTH_tdxReal xL2,xL3;
+
+	if ( _hMatrix->ulType <= POS_C_ulRotationMatrixFlag )
+		return MTH_C_ONE;
+
+	dRet = (double)_hMatrix->stTransformMatrix.stCol_0.xX * _hMatrix->stTransformMatrix.stCol_0.xX
+	     + (double)_hMatrix->stTransformMatrix.stCol_0.xY * _hMatrix->stTransformMatrix.stCol_0.xY
+	     + (double)_hMatrix->stTransformMatrix.stCol_0.xZ * _hMatrix->stTransformMatrix.stCol_0.xZ;
+	xL2 = (MTH_tdxReal)( (double)_hMatrix->stTransformMatrix.stCol_1.xX * _hMatrix->stTransformMatrix.stCol_1.xX
+	                   + (double)_hMatrix->stTransformMatrix.stCol_1.xY * _hMatrix->stTransformMatrix.stCol_1.xY
+	                   + (double)_hMatrix->stTransformMatrix.stCol_1.xZ * _hMatrix->stTransformMatrix.stCol_1.xZ );
+	xL3 = (MTH_tdxReal)( (double)_hMatrix->stTransformMatrix.stCol_2.xX * _hMatrix->stTransformMatrix.stCol_2.xX
+	                   + (double)_hMatrix->stTransformMatrix.stCol_2.xY * _hMatrix->stTransformMatrix.stCol_2.xY
+	                   + (double)_hMatrix->stTransformMatrix.stCol_2.xZ * _hMatrix->stTransformMatrix.stCol_2.xZ );
+	dRet = MTH_M_xMax(dRet, (double)xL2);
+	dRet = MTH_M_xMax(dRet, (double)xL3);
+	return (MTH_tdxReal)sqrt(dRet);
+}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 {
 
 	MTH_tdxReal xRet;
@@ -638,6 +664,7 @@ MTH_tdxReal POS_fn_xGetMaxScale(POS_tdstCompletePosition *_hMatrix)
 	xRet = MTH_M_xSqrt(xRet);
 	return xRet;
 }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 void POS_fn_vQuatToMat(MTH3D_tdstMatrix *_p_stMatrix,
                        MTH_tdxReal _xX, MTH_tdxReal _xY, MTH_tdxReal _xZ, MTH_tdxReal _xW)
