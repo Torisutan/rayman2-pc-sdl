@@ -42,6 +42,14 @@
 #include "MMG/CpaMmg.h"
 #include "SAI/MmgSai.h"
 
+/* a saved pointer as an address in an integer, as the original does with long: as wide as a
+   pointer on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md 81) */
+#if defined(WIN64)
+#define SAI_tdxAddress __int64
+#else /* WIN64 */
+#define SAI_tdxAddress long
+#endif /* WIN64 */
+
 
 
 
@@ -296,10 +304,10 @@ unsigned char __cdecl SAI_fn_bInsertAnElementInList(
             Mmg_fn_vWhereIs(*(void **)p_stData, &uwBlocId, &p_vBeginBloc);
             hListEntry->uData.stPointerData.uwBlocAndModuleID = uwBlocId;
             if (uwBlocId == 0xffff)
-                hListEntry->uData.stPointerData.p_vPointer = (void *)*(long *)p_stData;
+                hListEntry->uData.stPointerData.p_vPointer = (void *)*(SAI_tdxAddress *)p_stData;
             else
                 hListEntry->uData.stPointerData.p_vPointer =
-                    (void *)((*(long *)p_stData) - (long)p_vBeginBloc);
+                    (void *)((*(SAI_tdxAddress *)p_stData) - (SAI_tdxAddress)p_vBeginBloc);
         }
         else
         {
@@ -375,7 +383,7 @@ unsigned char __cdecl SAI_fn_bRestoreAnElementFromList(SAI_tdxHandleToListEntry 
         {
             p_vBeginBloc = Mmg_fn_p_vGiveTheBeginingAddress(hListEntry->uData.stPointerData.uwBlocAndModuleID);
             *(void **)hListEntry->p_vDataPointer =
-                (void *)((long)p_vBeginBloc + (long)hListEntry->uData.stPointerData.p_vPointer);
+                (void *)((SAI_tdxAddress)p_vBeginBloc + (SAI_tdxAddress)hListEntry->uData.stPointerData.p_vPointer);
         }
         break;
      case SAI_eTypeXX:
