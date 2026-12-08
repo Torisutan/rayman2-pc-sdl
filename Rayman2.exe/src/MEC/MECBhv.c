@@ -315,7 +315,20 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( DNM_tdstDynamics *p_stDynamic, HIE_td
 						xV = xVExtrem;
 					}
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+					/* the retail compiler keeps the dot product xU on the x87 stack (53 bits) for its
+					 * product by stU: each component rounds once (MTH/MTH_def.h; docs/DEVIATIONS.md 84) */
+					{
+						double dU = (double)stResultantVector.xX * stU.xX + (double)stResultantVector.xY * stU.xY
+						          + (double)stResultantVector.xZ * stU.xZ;
+
+						stResultantVector.xX = (MTH_tdxReal)(dU * stU.xX);
+						stResultantVector.xY = (MTH_tdxReal)(dU * stU.xY);
+						stResultantVector.xZ = (MTH_tdxReal)(dU * stU.xZ);
+					}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 					MTH3D_M_vMulScalarVector ( &stResultantVector, xU, &stU );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 					MTH3D_M_vMulScalarVector ( &stVector, xV, &stV );
 					MTH3D_M_vAddVector ( &stResultantVector, &stResultantVector, &stVector );
 					MTH3D_M_vMulScalarVector ( &stVector, xN, &stN );
