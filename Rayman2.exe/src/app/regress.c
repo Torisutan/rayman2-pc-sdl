@@ -402,7 +402,7 @@ static void (*gs_pfnRealSendSpriteCol)(struct GLI_tdstAligned2DVector_ *, REGRES
                                        struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
 static void (*gs_pfnRealSendTriangles)(struct GLI_tdstAligned2DVector_ *, struct GLI_tdst2DUVValues_ *,
                                        struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);
-static void (*gs_pfnRealSendLine)(struct GLD_tdstViewportAttributes *, struct GLI_tdstAligned3DVector_ *,
+static void (*gs_pfnRealSendLine)(struct GLD_tdstViewportAttributes_ *, struct GLI_tdstAligned3DVector_ *,
                                   struct GLI_tdstAligned2DVector_ *, struct GLI_tdstAligned3DVector_ *,
                                   struct GLI_tdstAligned2DVector_ *,
                                   struct GLI_tdstInternalGlobalValuesFor3dEngine_ *, long, struct GEO_tdstColor *);
@@ -435,7 +435,7 @@ static void fn_vSendTriangles(struct GLI_tdstAligned2DVector_ *p_stVertex, struc
     gs_pfnRealSendTriangles(p_stVertex, p_stUV, p_stGlobals);
 }
 
-static void fn_vSendLine(struct GLD_tdstViewportAttributes *p_stVpt, struct GLI_tdstAligned3DVector_ *p_stVertex1,
+static void fn_vSendLine(struct GLD_tdstViewportAttributes_ *p_stVpt, struct GLI_tdstAligned3DVector_ *p_stVertex1,
                          struct GLI_tdstAligned2DVector_ *p_st2DVertex1, struct GLI_tdstAligned3DVector_ *p_stVertex2,
                          struct GLI_tdstAligned2DVector_ *p_st2DVertex2,
                          struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, long lDrawModeMask,
