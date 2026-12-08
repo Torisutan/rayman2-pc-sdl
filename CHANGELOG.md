@@ -3,18 +3,22 @@
 All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
 through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
 
-## Unreleased
+## v0.5.0 (2026-12-08)
+
+64-bit builds, a folder dialog at the first start, RecompLauncher support, arithmetic as the
+original exe computes it.
 
 ### Releases
-- **RecompLauncher support:** `recomplauncher.json` in the repository and at the top of every
-  release (Windows zip, Linux AppImage and tarball). The launcher asks for the installed game
-  folder, starts the engine with it and keeps `ubi.ini`, options and saves in the game's own data
-  folder. Players who install by hand are not affected.
-- New Linux tarball (`linux-<arch>.tar.xz`): the AppImage's folder, started with its `AppRun`.
 - **64-bit builds:** Windows x64 (`win64` zip) and Linux x86_64 (AppImage, `.deb` amd64,
   tarball) beside the 32-bit ones. The level data is widened to native size while it loads;
   every level's regression state equals the 32-bit build's. On 64-bit systems no 32-bit
-  libraries are needed any more.
+  libraries are needed any more. The Windows x64 build has its sound drivers built in and the
+  OpenGL 3.3 renderer only (the install's renderers are 32-bit).
+- **RecompLauncher support:** `recomplauncher.json` in the repository and at the top of every
+  release (Windows zips, Linux AppImages and tarballs). The launcher asks for the installed game
+  folder, starts the engine with it and keeps `ubi.ini`, options and saves in the game's own data
+  folder. Players who install by hand are not affected.
+- New Linux tarball (`linux-<arch>.tar.xz`): the AppImage's folder, started with its `AppRun`.
 
 ### Engine (SDL builds)
 - **First start without a game folder** (Windows and Linux): the game asks for the installed
@@ -24,6 +28,18 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - `RAYMAN2_GAME_DIR` (the game folder) and `RAYMAN2_USER_DIR` (one folder for `ubi.ini`, options
   and saves, ahead of `portable.txt`) are read by the engine on Windows too
   ([docs/DEVIATIONS.md](docs/DEVIATIONS.md) 74).
+
+### Game
+- **Arithmetic as the original exe:** where the original compiler kept intermediate results at
+  x87 precision (particles, camera, mechanics, AI angles, joystick, animation, text layout,
+  sprites), the modern builds now compute them the same way. The regression runs (five
+  scenarios and all 70 levels) of the modern build equal those of a build with the original
+  compiler in every part; before, particles, camera paths and a few collisions drifted.
+- Original engine bugs fixed ([docs/BUGS.md](docs/BUGS.md) 13-15): an `ubi.ini` value of 256-259
+  characters overran a buffer at start; a damaged `Game.dsc` overran the animation stack
+  message; the script condition "a pad button was just pressed" tested the wrong buttons and
+  read before its table.
+- Faster loading: texture conversion and the loading screen's scaling do less work per pixel.
 
 ## v0.4.0 (2026-12-01)
 
