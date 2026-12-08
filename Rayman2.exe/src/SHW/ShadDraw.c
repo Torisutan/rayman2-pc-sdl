@@ -94,7 +94,7 @@ void SHW_fn_vInitShadowCounter(void)
 /* 0x0044C450 */
 void __cdecl SHW_fn_vSentToViewPort(void *p_stVpt,
                                                     void *p_stSuperObject,
-                                                    long  _lUnused,
+                                                    HIE_tdxHandleToSuperObject _hSprObjSector,
                                                     unsigned long ulDrawModeMask,
                                                     void *hObject)
 {
@@ -392,7 +392,7 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
             p_ucElem->xNbPoints = 4;
             ((GEO_tdstElementIndexedTriangles *)p_ucElem->d_stListOfElements[0])->xNbFaces = 2;
             SHW_fn_vSentToViewPort(p_stVpt, p_stSuperObject,
-                                                   (long)p_stSectorSuperObject, ulDrawMask,
+                                                   p_stSectorSuperObject, ulDrawMask,
                                                    p_ucElem);
             g_xIndexOfShadow++;
         }

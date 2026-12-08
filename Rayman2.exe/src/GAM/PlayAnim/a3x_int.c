@@ -4,6 +4,7 @@
 #include "GAM/PlayAnim/Interpol/a3x_int.h"
 
 #include <math.h>
+#include <stdint.h>
 
 short GAM_PC_a_wSinTable[8192];   /* 0x004FB660 */
 
@@ -31,14 +32,14 @@ void __cdecl fn_v_InitSinTab(void)
         *pwCur = (short)(long)(sin((double)((float)lIndex * GAM_PC_C_xTwoPi) * GAM_PC_C_xInvStep) * 32767.0 - GAM_PC_C_xNegHalf);
         pwCur++;
         lIndex++;
-    } while ((long)pwCur < (long)&GAM_PC_a_wSinTable[4096]);
+    } while ((intptr_t)pwCur < (intptr_t)&GAM_PC_a_wSinTable[4096]);
     lIndex = 4096;
     pwCur  = &GAM_PC_a_wSinTable[4096];
     do {
         *pwCur = (short)(long)(sin((double)((float)lIndex * GAM_PC_C_xTwoPi) * GAM_PC_C_xInvStep) * 32767.0 - 0.5);
         pwCur++;
         lIndex++;
-    } while ((long)pwCur < (long)&GAM_PC_a_wSinTable[8192]);
+    } while ((intptr_t)pwCur < (intptr_t)&GAM_PC_a_wSinTable[8192]);
 }
 
 void __cdecl fn_v_ExpandQuat(tdxQuater4 _a4_xQuatD, tdxSShortQuater4 _a4_xQuatS)
@@ -50,29 +51,13 @@ void __cdecl fn_v_ExpandQuat(tdxQuater4 _a4_xQuatD, tdxSShortQuater4 _a4_xQuatS)
 }
 
 /* 0x00418BB0 */
-void fn_v_CopyQuat(unsigned long *p_ulDst, const unsigned long *p_ulSrc)
+void	fn_v_CopyQuat(	tdxQuater4	_a4_xQuatD,
+						tdxQuater4	_a4_xQuatS	)
 {
-#if defined(LINUX)
-    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
-    unsigned int       *p_uiDst = (unsigned int *)p_ulDst;
-    const unsigned int *p_uiSrc = (const unsigned int *)p_ulSrc;
-
-    p_uiDst[0] = p_uiSrc[0];
-    p_uiDst[1] = p_uiSrc[1];
-    p_uiDst[2] = p_uiSrc[2];
-    p_uiDst[3] = p_uiSrc[3];
-#else /* LINUX */
-    unsigned long ulTmp;
-
-    ulTmp = p_ulSrc[0];
-    p_ulDst[0] = ulTmp;
-    ulTmp = p_ulSrc[1];
-    p_ulDst[1] = ulTmp;
-    ulTmp = p_ulSrc[2];
-    p_ulDst[2] = ulTmp;
-    ulTmp = p_ulSrc[3];
-    p_ulDst[3] = ulTmp;
-#endif /* LINUX */
+	_a4_xQuatD[0]=	_a4_xQuatS[0];
+	_a4_xQuatD[1]=	_a4_xQuatS[1];
+	_a4_xQuatD[2]=	_a4_xQuatS[2];
+	_a4_xQuatD[3]=	_a4_xQuatS[3];
 }
 
 /* 0x00418BD0 */
@@ -259,17 +244,17 @@ void fn_v_InterpolVect(float *p_fDst, const float *p_fA, const float *p_fB, floa
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
-void	fn_v_InterpolQuatWithOmega(	float *_a4_xQuatD,
-									float *_a4_xQuatS1,
-									const unsigned long *_a4_xQuatS2,
-									register SEB_xReal _xT,
-									register signed short _swOmega )
+void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
+									tdxQuater4				_a4_xQuatS1,
+									tdxQuater4				_a4_xQuatS2,
+									register SEB_xReal		_xT,
+									register signed short	_swOmega )
 {	register SEB_xReal		xSinOmega;
 	register SEB_xReal		xCoef1, xCoef2;
 	register signed short	swCosOmega, swTbyOmega;
 	static tdxQuater4		a4_xQuatTmp;
 
-	fn_v_CopyQuat( (unsigned long *) a4_xQuatTmp, _a4_xQuatS2 );
+	fn_v_CopyQuat( a4_xQuatTmp, _a4_xQuatS2 );
 
 	swCosOmega=	GAM_PC_a_wSinTable[ (_swOmega + lNbSinDiv4) & lMaskNbSin ];
 

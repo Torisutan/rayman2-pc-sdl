@@ -7,6 +7,7 @@
 #include "MMG/MMG_globals.h"
 #include "GAM/GAM_globals.h"
 #include "AI/StrIntel.h"
+#include "AI/AITools.h"
 
 #include "RND/RND_Main.h"
 
@@ -17,7 +18,7 @@ static void AI_fn_vStorePersoPosition(HIE_tdstSuperObject *p_SuperObj, AI_tdstGe
     p_stValue->uParam.a_xVectorValue[0] = p_stVector->xX;
     p_stValue->uParam.a_xVectorValue[1] = p_stVector->xY;
     p_stValue->uParam.a_xVectorValue[2] = p_stVector->xZ;
-    p_stValue->eType = 0x15;
+    p_stValue->eType = E_vt_Vector;
 }
 
 static const unsigned long AI_FUNC_xDegToRad_bits = 0x3C8EFA35u;
@@ -252,18 +253,18 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
             p_SuperObjTarget = M_GetSetParam_p_stSupObjValue(p_stValue);
             switch (eFuncId)
             {
-            case eFunc_DistanceXToPerso:        ucFlags = 0x01; break;
-            case eFunc_DistanceYToPerso:        ucFlags = 0x02; break;
-            case eFunc_DistanceZToPerso:        ucFlags = 0x04; break;
-            case eFunc_DistanceXYToPerso:       ucFlags = 0x03; break;
-            case eFunc_DistanceXZToPerso:       ucFlags = 0x05; break;
-            case eFunc_DistanceYZToPerso:       ucFlags = 0x06; break;
-            case eFunc_DistanceXToPersoCenter:  ucFlags = 0x81; break;
-            case eFunc_DistanceYToPersoCenter:  ucFlags = 0x82; break;
-            case eFunc_DistanceZToPersoCenter:  ucFlags = 0x84; break;
-            case eFunc_DistanceXYToPersoCenter: ucFlags = 0x83; break;
-            case eFunc_DistanceXZToPersoCenter: ucFlags = 0x85; break;
-            case eFunc_DistanceYZToPersoCenter: ucFlags = 0x86; break;
+            case eFunc_DistanceXToPerso:        ucFlags = C_DISTANCE_X  | DISTANCE_TO_ORIGIN; break;
+            case eFunc_DistanceYToPerso:        ucFlags = C_DISTANCE_Y  | DISTANCE_TO_ORIGIN; break;
+            case eFunc_DistanceZToPerso:        ucFlags = C_DISTANCE_Z  | DISTANCE_TO_ORIGIN; break;
+            case eFunc_DistanceXYToPerso:       ucFlags = C_DISTANCE_XY | DISTANCE_TO_ORIGIN; break;
+            case eFunc_DistanceXZToPerso:       ucFlags = C_DISTANCE_XZ | DISTANCE_TO_ORIGIN; break;
+            case eFunc_DistanceYZToPerso:       ucFlags = C_DISTANCE_YZ | DISTANCE_TO_ORIGIN; break;
+            case eFunc_DistanceXToPersoCenter:  ucFlags = C_DISTANCE_X  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+            case eFunc_DistanceYToPersoCenter:  ucFlags = C_DISTANCE_Y  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+            case eFunc_DistanceZToPersoCenter:  ucFlags = C_DISTANCE_Z  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+            case eFunc_DistanceXYToPersoCenter: ucFlags = C_DISTANCE_XY | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+            case eFunc_DistanceXZToPersoCenter: ucFlags = C_DISTANCE_XZ | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+            case eFunc_DistanceYZToPersoCenter: ucFlags = C_DISTANCE_YZ | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
             default:   ucFlags = 0; break;
             }
             xReal = fn_xExtendedDistanceBetweenPerso(hNewSuperObjPerso, p_SuperObjTarget, ucFlags);
@@ -818,7 +819,6 @@ long __cdecl fn_lAddColor(long color1, long color2)
 
 #include "GMT/GmtFunct.h"
 #include "GLI/Material.h"
-#include "AI/AITools.h"
 #include "PRT/PRT_types.h"
 
 /* 0x0047CF90 */
@@ -1327,7 +1327,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGameMaterialFunction(
     }
 
     p_stValue->uParam.ulValue = (AI_tdxULongValue)hGameMaterial;
-    p_stValue->eType          = 0x26;
+    p_stValue->eType          = E_vt_GameMaterial;
     return (p_stTree);
 }
 
@@ -1712,7 +1712,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_ExecuteVariable(
     }
 L_body:
     v2 = M_eFuncIdInterpret(p_stTree-1);
-    if (v2 == 0x111)
+    if (v2 == eFunc_ExecuteVariable)
     {
         M_vEvalNextVarId(v1, v4);
         v6 = (AI_tdpfnPcExecVar)((tdstArray *)M_GetDsgVarAddr(v1, v4))->d_ArrayElement;

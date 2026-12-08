@@ -268,7 +268,7 @@ void SAI_PC_fn_vEncodeBlockDictionary(FILE *in, FILE *out)
                 break;
             p += 8;
             idx++;
-        } while ((int)p < (int)&SAI_PC_g_a256_a8_cBlockDictionary[256][0]);
+        } while (p < &SAI_PC_g_a256_a8_cBlockDictionary[256][0]);
         SAI_PC_fn_lScrambledPutc(best_idx, out);
         for (blk = 0; blk < 1; blk++) {
             lo = blk * 8;

@@ -108,7 +108,7 @@ void __cdecl GLI_FatalExitOrSleep(void)
         SND_fn_vReleaseDriverSound();
         GAM_PC_fn_vPostWindowCmd(1);             /* 0x00401650 */
         SetEvent(GAM_PC_g_hEngineEventIsDead);
-        Sleep(0xFFFFFFFFu);
+        Sleep(INFINITE);
         return;
     }
 #endif /* USE_SDL */
@@ -243,37 +243,33 @@ long __cdecl GLI_fnl_InitDll(void)
 
     pfn_SetCommonFct = (pfn_SetCommonFct_t)GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lSetCommonFct");
 
-#  define GLI_CB(reimpl, rawaddr)  ((void *)&(reimpl))
-
-    pfn_SetCommonFct("SetGlobalAlpha",                   GLI_CB(GLI_vSetGlobalAlpha, 0x0042a300));
-    pfn_SetCommonFct("SerialProjection",                 GLI_CB(GLI_xSerialProjection, 0x0042c8a0));
-    pfn_SetCommonFct("IsGliInit",                        GLI_CB(GLI_xIsGliInit, 0x00421810));
-    pfn_SetCommonFct("TmpMalloc",                        GLI_CB(GLI_PC_fn_p_vTmpMallocSlot, 0x00422050)); /* 0x422050 */
-    pfn_SetCommonFct("TmpFree",                          GLI_CB(GLI_PC_v_vTmpFree, 0x00419650));
-    pfn_SetCommonFct("ErmPrintMessage",                  GLI_CB(Erm_fn_v_PrintErrMsg, 0x00403290));
-    pfn_SetCommonFct("ComputeTextureSize",               GLI_CB(GLI_PC_fn_lSumSizeOfLoadedTextures, 0x0042c6e0));
+    pfn_SetCommonFct("SetGlobalAlpha",                   (void *)&GLI_vSetGlobalAlpha);
+    pfn_SetCommonFct("SerialProjection",                 (void *)&GLI_xSerialProjection);
+    pfn_SetCommonFct("IsGliInit",                        (void *)&GLI_xIsGliInit);
+    pfn_SetCommonFct("TmpMalloc",                        (void *)&GLI_PC_fn_p_vTmpMallocSlot);
+    pfn_SetCommonFct("TmpFree",                          (void *)&GLI_PC_v_vTmpFree);
+    pfn_SetCommonFct("ErmPrintMessage",                  (void *)&Erm_fn_v_PrintErrMsg);
+    pfn_SetCommonFct("ComputeTextureSize",               (void *)&GLI_PC_fn_lSumSizeOfLoadedTextures);
     pfn_SetCommonFct("CompressTex565",                   (void *)&GLI_PC_fn_vCompressTex565);
     pfn_SetCommonFct("CompressTex4444",                  (void *)&GLI_PC_fn_vCompressTex4444);
     pfn_SetCommonFct("CompressTex1555",                  (void *)&GLI_PC_fn_vCompressTex1555);
-    pfn_SetCommonFct("DivideBitmapSurfaceBy2",           GLI_CB(GLI_DivideBitmapSurfaceBy2, 0x00425c90));
-    pfn_SetCommonFct("DivideBitmapSurfaceBy2NonZero",    GLI_CB(GLI_DivideBitmapSurfaceBy2NonZero, 0x00425cd0));
-    pfn_SetCommonFct("DivideBitmapSurfaceBy2Palette",    GLI_CB(GLI_DivideBitmapSurfaceBy2Palette, 0x00425d10));
-    pfn_SetCommonFct("VerifyTextureIsReallyAlpha",       GLI_CB(GLI_PC_ulVerifyTextureIsReallyAlpha, 0x0042c250));
-    pfn_SetCommonFct("LoadTextureInTexelField",          GLI_CB(GLI_xLoadTextureInTexelField, 0x00426550));
-    pfn_SetCommonFct("ReloadTextures",                   GLI_CB(GLI_vReloadTextures, 0x00426a40)); /* 0x426a00 */
-    pfn_SetCommonFct("AddDisplayMode",                   GLI_CB(GLI_PC_fn_vAddDisplayMode, 0x004220a0));
+    pfn_SetCommonFct("DivideBitmapSurfaceBy2",           (void *)&GLI_DivideBitmapSurfaceBy2);
+    pfn_SetCommonFct("DivideBitmapSurfaceBy2NonZero",    (void *)&GLI_DivideBitmapSurfaceBy2NonZero);
+    pfn_SetCommonFct("DivideBitmapSurfaceBy2Palette",    (void *)&GLI_DivideBitmapSurfaceBy2Palette);
+    pfn_SetCommonFct("VerifyTextureIsReallyAlpha",       (void *)&GLI_PC_ulVerifyTextureIsReallyAlpha);
+    pfn_SetCommonFct("LoadTextureInTexelField",          (void *)&GLI_xLoadTextureInTexelField);
+    pfn_SetCommonFct("ReloadTextures",                   (void *)&GLI_vReloadTextures);
+    pfn_SetCommonFct("AddDisplayMode",                   (void *)&GLI_PC_fn_vAddDisplayMode);
     pfn_SetCommonFct("BlitStretched16b",                 (void *)&GLD_fn_vBlitStretched16b);
-    pfn_SetCommonFct("GetDefinedPixelFormat",            GLI_CB(GLD_fn_p_stGetDefinedPixelFormat, 0x0042b6f0));
-    pfn_SetCommonFct("AddDefinedPixelFormat",            GLI_CB(GLD_fn_lAddDefinedPixelFormat, 0x0042b710));
-    pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", GLI_CB(GLD_PC_lComputeWaitFrameForSmoothSynchro, 0x00420e10));
-    pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  GLI_CB(GLD_PC_vSimulateFlipSynchroWithoutVSync, 0x00420ec0));
-    pfn_SetCommonFct("ReadIniString",                    GLI_CB(GLI_PC_fn_vReadIniString, 0x00405930));
-    pfn_SetCommonFct("WriteIniString",                   GLI_CB(GLI_PC_fn_vWriteIniString, 0x004059b0));
-    pfn_SetCommonFct("TimerGetCounter",                  GLI_CB(fn_vTimerGetCounter, 0x0045e930));
-    pfn_SetCommonFct("TimerTickPerSecond",               GLI_CB(fn_ulTimerTickPerSecond, 0x0045e8a0));
-    pfn_SetCommonFct("AddToProgressBar",                 GLI_CB(GLI_AddToProgressBar, 0x0045f7e0));
-
-#undef GLI_CB
+    pfn_SetCommonFct("GetDefinedPixelFormat",            (void *)&GLD_fn_p_stGetDefinedPixelFormat);
+    pfn_SetCommonFct("AddDefinedPixelFormat",            (void *)&GLD_fn_lAddDefinedPixelFormat);
+    pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", (void *)&GLD_PC_lComputeWaitFrameForSmoothSynchro);
+    pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  (void *)&GLD_PC_vSimulateFlipSynchroWithoutVSync);
+    pfn_SetCommonFct("ReadIniString",                    (void *)&GLI_PC_fn_vReadIniString);
+    pfn_SetCommonFct("WriteIniString",                   (void *)&GLI_PC_fn_vWriteIniString);
+    pfn_SetCommonFct("TimerGetCounter",                  (void *)&fn_vTimerGetCounter);
+    pfn_SetCommonFct("TimerTickPerSecond",               (void *)&fn_ulTimerTickPerSecond);
+    pfn_SetCommonFct("AddToProgressBar",                 (void *)&GLI_AddToProgressBar);
 
     *GLI_DRV_vDoOpaqueTextureSelection_PTR = (void (*)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *))
                                              GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_vDoOpaqueTextureSelection");

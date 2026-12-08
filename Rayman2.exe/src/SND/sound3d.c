@@ -314,12 +314,12 @@ void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct)
     else
     {
         ERM_fn_vUpdateLastError((unsigned short)3, g_ucErmModuleId,
-                                0, 4, -1, 0xff, 0, NULL);
+                                0, 4, -1, C_ucErmOpenInfoWindow, 0, NULL);
     }
     memset(SND_g_astErrorOccurArray, 0, sizeof(SND_g_astErrorOccurArray));
 }
 
-#define SNDERR_MAX_DISPLAYED_ERROR  0x10
+#define SNDERR_MAX_DISPLAYED_ERROR  E_uwSndEndOfWarningLevel2
 
 /* 0x00451540 */
 void SND_fn_vUpdateLastError(unsigned long ulChannelId, unsigned short uwErrNum,
@@ -363,7 +363,7 @@ int SND_CALL snd_erreur_init(int num_err)
     iRet = Erm_fn_iMessageBox(
         "To continue with sound, close the application that is using the sound driver, and select Retry.\n"
         "To continue without sound, select Cancel.",
-        "Sound-Driver is busy", 0x40005);
+        "Sound-Driver is busy", MB_TOPMOST | MB_RETRYCANCEL);
     switch (iRet)
     {
     case 2:
@@ -396,7 +396,7 @@ int SND_CALL SND_fn_iErreurInit(int idErr)
         "Insert a CD or\n"
         "Close the application using your CD and try again ...\n"
         "else you'll not be able to hear any music",
-        "CD-Driver Problem", 0x40005);
+        "CD-Driver Problem", MB_TOPMOST | MB_RETRYCANCEL);
     switch (iRet)
     {
     case 2:
@@ -1058,15 +1058,15 @@ void __cdecl SND_pc_fn_vSetThreeRealsToOne(long lUnused0, long lUnused1,
 {
     if (pA != NULL)
     {
-        *pA = 0x10000;
+        *pA = C_SNDREAL_1;
     }
     if (pB != NULL)
     {
-        *pB = 0x10000;
+        *pB = C_SNDREAL_1;
     }
     if (pC != NULL)
     {
-        *pC = 0x10000;
+        *pC = C_SNDREAL_1;
     }
 }
 
@@ -1075,7 +1075,7 @@ void __cdecl SND_pc_fn_vSetUnitVecX(long lUnused, long *pVec)
 {
     if (pVec != NULL)
     {
-        pVec[0] = 0x10000;
+        pVec[0] = C_SNDREAL_1;
         pVec[1] = 0;
         pVec[2] = 0;
     }
@@ -1086,7 +1086,7 @@ void __cdecl SND_pc_fn_vSetUnitVecY(long lUnused, long *pVec)
     if (pVec != NULL)
     {
         pVec[0] = 0;
-        pVec[1] = 0x10000;
+        pVec[1] = C_SNDREAL_1;
         pVec[2] = 0;
     }
 }
@@ -1097,14 +1097,14 @@ void __cdecl SND_pc_fn_vSetUnitVecZ(long lUnused, long *pVec)
     {
         pVec[0] = 0;
         pVec[1] = 0;
-        pVec[2] = 0x10000;
+        pVec[2] = C_SNDREAL_1;
     }
 }
 
 static long fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice)
 {
     (void)indice;
-    return 0x10000;
+    return C_SNDREAL_1;
 }
 
 SndReal fn_rRetMicroSoundSndReal0Default(SND_tdxHandle indice);

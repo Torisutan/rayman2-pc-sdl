@@ -1,28 +1,6 @@
 #include "GLI/Camera.h"
 #include "MTH/MTH_fopt.h"
-
-typedef struct GLI_tdstAligned3DVector_
-{
-    MTH_tdxReal xX;
-    MTH_tdxReal xY;
-    MTH_tdxReal xZ;
-    MTH_tdxReal ALIGN;
-}
-GLI_tdstAligned3DVector;
-
-typedef struct GLI_tdstAligned2DVector_
-{
-    MTH_tdxReal   xX;
-    MTH_tdxReal   xY;
-    MTH_tdxReal   xOoZ;
-#if defined(LINUX)
-    /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
-    unsigned int  ulPackedColor;
-#else /* LINUX */
-    unsigned long ulPackedColor;
-#endif /* LINUX */
-}
-GLI_tdstAligned2DVector;
+#include "GLI/GLI_BigGlobals.h"
 
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"

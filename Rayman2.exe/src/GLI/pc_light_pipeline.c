@@ -238,7 +238,7 @@ MTH3D_tdstVector GLI_PC_g_stLocalOrigin;              /* 0x004A7290 */
 #define GLI_PC_xFastInvSqrt  MTH_fn_fInvSquareRootOpt
 
 void __cdecl GLI_PC_fn_vAccumulateLightNormalGated(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
-                                                   unsigned long ulUnused, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
+                                                   float *p_xUnused, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
 
     float  xNear2;
@@ -299,7 +299,7 @@ typedef int pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob0,
 	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob6,
 	pc_light_pipeline_GLI_PC_fn_vAccumulateLightScaledNormalGated_knob7;
 void __cdecl GLI_PC_fn_vAccumulateLightScaledNormalGated(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
-                                                         unsigned long ulUnused, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
+                                                         float *p_xUnused, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     POS_tdstCompletePosition stCombined;
     MTH3D_tdstVector         stOrigin;
@@ -316,11 +316,11 @@ void __cdecl GLI_PC_fn_vAccumulateLightScaledNormalGated(struct GLI_tdstLight_ *
     GLI_tdstAligned3DVector *p_xEngEnd;
     MTH3D_tdstVector        *p_xVtx;
 
-    (void)ulUnused;
+    (void)p_xUnused;
     xMaxScale = POS_fn_xGetMaxScale(p_stEngine->gs_st_CurrentMatrix);
     xScaleDev = MTH_M_xAbs(xMaxScale - 1.0f);
     if (xScaleDev < 0.05) {   /* 0x49C5F8 */
-        GLI_PC_fn_vAccumulateLightNormalGated(p_stLight, p_stVtxBlk, ulUnused, p_stEngine);
+        GLI_PC_fn_vAccumulateLightNormalGated(p_stLight, p_stVtxBlk, p_xUnused, p_stEngine);
         return;
     }
     {
@@ -415,7 +415,7 @@ void __cdecl GLI_PC_fn_vDispatchLightAccumulation(struct GLI_tdstLight_ *p_stLig
         MTH3D_M_vAddVector(&GLI_PC_g_stLocalOrigin,
                            &p_stEngine->gs_st_CurrentMatrixInverted.stTranslationVector,
                            &GLI_PC_g_stLocalOrigin);
-        GLI_PC_fn_vAccumulateLightScaledNormalGated(p_stLight, p_stVtxBlk, (unsigned long)p_xOut, p_stEngine);
+        GLI_PC_fn_vAccumulateLightScaledNormalGated(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
     }
 }
 

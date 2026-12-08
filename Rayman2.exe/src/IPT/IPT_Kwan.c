@@ -1,4 +1,5 @@
 #include <math.h>
+#include <stddef.h>
 #include "IPT/IPT.h"
 #include "IPT/IPT_KDef.h"
 #include "INO/INO.h"
@@ -77,8 +78,8 @@ const unsigned long IPT_KW_aulCorrectionTable[46] = {
 
 #define IPT_C_KeyWordElementSize 8
 
-enum { IPT_C_lAxisCapsRangeOffset = (int)&((INO_PC_tdstAxisDeviceCaps *)0)->a_stAxis
-                                  + (int)&((INO_tdstAxisCaps *)0)->m_lRange };
+enum { IPT_C_lAxisCapsRangeOffset = offsetof(INO_PC_tdstAxisDeviceCaps, a_stAxis)
+                                  + offsetof(INO_tdstAxisCaps, m_lRange) };
 
 /* 0x0042EAF0 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_And(IPT_tdstKeyWordElement *_hKeyWordElement)

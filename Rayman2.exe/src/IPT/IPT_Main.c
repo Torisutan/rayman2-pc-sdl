@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include "IPT/IPT.h"
 #include "INO/INO.h"
 #include "IPT/IPT_KDef.h"
@@ -262,7 +263,7 @@ void __cdecl GAM_PC_fn_vShutdownInputDevices(void)
     do {
         INO_PC_wCheckInitReturnZero((void *)ppDevice);
         ppDevice = ppDevice + 1;
-    } while ((long)ppDevice < (long)&GAM_PC_a_hINODevice[GAM_PC_C_lNbINODevice]);
+    } while ((intptr_t)ppDevice < (intptr_t)&GAM_PC_a_hINODevice[GAM_PC_C_lNbINODevice]);
     INO_PC_fn_vShutdown();
 }
 
@@ -647,7 +648,7 @@ unsigned char __cdecl IPT_fn_bAButtonPadJustPressed(void)
         } while (++lButton <= IPT_E_PadLastButton);
         ulId++;
         ppDevice++;
-    } while ((long)ppDevice < (long)&IPT_g_hInputStructure.a_hINODevice[IPT_E_NumberOfDeviceEvent]);
+    } while (ppDevice < &IPT_g_hInputStructure.a_hINODevice[IPT_E_NumberOfDeviceEvent]);
     return IPT_C_FALSE;
 }
 

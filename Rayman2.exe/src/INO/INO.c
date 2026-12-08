@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include "INO/INO.h"
 #include "GLI/Memory.h"
 #include "INO/INO_globals.h"
@@ -246,7 +247,7 @@ short __cdecl INO_fn_wReleaseDevice(INO_tdhDevice hDevice)
     }
 
     for (i = 0, pSlot = INO_PC_g_a_hDevices;
-         (long)pSlot < (long)(INO_PC_g_a_hDevices + INO_C_wNbMaxDevice);
+         (intptr_t)pSlot < (intptr_t)(INO_PC_g_a_hDevices + INO_C_wNbMaxDevice);
          i++, pSlot++) {
         if (*pSlot == hDevice) {
             INO_PC_g_a_hDevices[i] = (INO_tdhDevice)0;

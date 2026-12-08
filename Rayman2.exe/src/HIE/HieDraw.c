@@ -30,11 +30,6 @@ extern MTH_tdxReal HiePick_VoidReal;
 
 #include "GAM/Actions/StdGame.h"
 
-#define g_aActiveLights_DIM  300
-
-/* the light pointer array (pointer-wide on 64-bit targets), declared in GLI/misc_trivial.h */
-#define g_aActiveLights     GLI_gs_aDEF_p_CurrentListOfLight
-
 #include "SPO/HieExt.h"
 
 #define HIE_g_p_MmgPoolRangeLo (MMG_g_p_GmtPalBlockInfo->p_cBeginBlock)
@@ -986,7 +981,7 @@ void HIE_fn_vSendCharacterToViewport
                                     HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj),
                                     p_stSphereCenter);
             for (iLight = 0; iLight < g_lActiveLightCount; iLight++) {
-                bInRange = GLI_bDoesLightAffectBV(g_aActiveLights[iLight],
+                bInRange = GLI_bDoesLightAffectBV(GLI_gs_aDEF_p_CurrentListOfLight[iLight],
                                         &stTransformedCenter, xSphereRadius);
                 GLI_vSetLightActivityForChar(iLight, (unsigned char)((char)bInRange != '\0'));
             }

@@ -68,15 +68,6 @@ MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperOb
     return (MTH3D_M_xNormVector(&stVertex1));
 }
 
-#define AITOOLS_DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME 0x80
-#define AITOOLS_C_DISTANCE_X    1
-#define AITOOLS_C_DISTANCE_Y    2
-#define AITOOLS_C_DISTANCE_Z    4
-#define AITOOLS_C_DISTANCE_XY   3
-#define AITOOLS_C_DISTANCE_XZ   5
-#define AITOOLS_C_DISTANCE_YZ   6
-#define AITOOLS_C_DISTANCE_XYZ  7
-
 /* 0x00482B50 */
 MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucFlags)
 {
@@ -90,30 +81,29 @@ MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucF
     switch (ucFlags)
     {
 
-        case AITOOLS_C_DISTANCE_X:
+        case C_DISTANCE_X:
             return (xX);
-        case AITOOLS_C_DISTANCE_Y:
+        case C_DISTANCE_Y:
             return (xY);
-        case AITOOLS_C_DISTANCE_Z:
+        case C_DISTANCE_Z:
             return (xZ);
 
-        case AITOOLS_C_DISTANCE_XY:
+        case C_DISTANCE_XY:
             stVec.xZ = MTH_C_ZERO;
             return MTH3D_M_xNormVector(&stVec);
-        case AITOOLS_C_DISTANCE_XZ:
+        case C_DISTANCE_XZ:
             stVec.xY = MTH_C_ZERO;
             return MTH3D_M_xNormVector(&stVec);
-        case AITOOLS_C_DISTANCE_YZ:
+        case C_DISTANCE_YZ:
             stVec.xX = MTH_C_ZERO;
             return MTH3D_M_xNormVector(&stVec);
         default:
             return 0;
             break;
-        case AITOOLS_C_DISTANCE_XYZ:
+        case C_DISTANCE_XYZ:
             return (MTH3D_M_xNormVector(p_stVector));
     }
 }
-#define AITOOLS_C_DISTANCE_MASK AITOOLS_C_DISTANCE_XYZ
 
 /* 0x00482C50 */
 MTH_tdxReal __cdecl fn_xExtendedDistanceBetweenPerso(HIE_tdstSuperObject *p_SuperObjPerso1, HIE_tdstSuperObject *p_SuperObjPerso2, unsigned char ucFlags)
@@ -121,7 +111,7 @@ MTH_tdxReal __cdecl fn_xExtendedDistanceBetweenPerso(HIE_tdstSuperObject *p_Supe
     MTH3D_tdstVector stVertex1, stVertex2;
     POS_tdstCompletePosition stMatrix;
 
-    if (ucFlags & AITOOLS_DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME)
+    if (ucFlags & DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME)
     {
         fn_vGetCenterOfBoundingVolume(p_SuperObjPerso1, &stVertex1);
         fn_vGetCenterOfBoundingVolume(p_SuperObjPerso2, &stVertex2);
@@ -134,8 +124,8 @@ MTH_tdxReal __cdecl fn_xExtendedDistanceBetweenPerso(HIE_tdstSuperObject *p_Supe
 
     MTH3D_M_vSubVector(&stVertex1, &stVertex1, &stVertex2);
 
-    ucFlags &= AITOOLS_C_DISTANCE_MASK;
-    if (ucFlags != AITOOLS_C_DISTANCE_MASK)
+    ucFlags &= C_DISTANCE_MASK;
+    if (ucFlags != C_DISTANCE_MASK)
     {
 
         POS_fn_vInvertIsoMatrix(&stMatrix, HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObjPerso2));
