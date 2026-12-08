@@ -538,6 +538,17 @@ feature, work starts now, one step per session.
      | lens flare | draw: its fade counter (`lCounter`) counts draws, its visibility test is keyed on the step's frame number | visual only; fades faster above 60 Hz: step 5 |
      | HUD gauges, icons, text | draw (`AGO_vDisplayGAUGES`, text display) | gauges read their step values; text fades not checked |
      | lights, water | not checked | not hashed |
+   **Gates with the define (08.12.2026).** Every gate build now has `RAYMAN2_HIGH_FRAMERATE` on
+   (CMake default still off). Full GL3 runs (suite + 70 levels chained): the define-off GL3 build
+   equals `vc5_m91_all` 75/75; the define-on build with one, two and three draws per step equals
+   it 75/75 (first chained level changes with the define: no difference). The VC5 build with the
+   define compiles (216/216) and its DX6 full run equals `vc5_m91_all` 75/75. Suites with the
+   define on equal the same build with it off at the same source: MSVC 5/5, clang-cl 5/5; the
+   VC5 gate equals the VC5 full run's suite 5/5. The recorded `base_modern`, `base_clang` and
+   `base_vc5` predate the x87 arithmetic series (`world.matrix` from frame 0, `drv.2d`) and need
+   re-recording, define on or off alike. `base_noasm`: the build crashes while loading the first
+   level, define on or off (AI behaviour pointer 3 in `fn_ucChangeComportIntell`): `WIN64` on
+   x86 now selects more than the MTH C branch (open question, Phase 1).
 4. **Interpolation, display only.** Previous and current matrices per step (actors, channels,
    camera); the draw swaps in blended matrices (lerp translation, nlerp rotation) and restores
    them, so logic never sees them. Teleports, camera cuts and sector changes snap. HUD and
@@ -916,7 +927,9 @@ nothing left is large:
   reference now gets the same feature defines as the CMake builds (`--define` each of
   `RAYMAN2_NO_PROTECTION`, `RAYMAN2_LOCAL_UBIINI`, `RAYMAN2_WIDESCREEN`, `RAYMAN2_FAST_LOADING`,
   `RAYMAN2_FIX_BUGS`; out `build/ref_npf`): with only the first two, the widescreen 4:3 UI scales
-  a menu actor (0.75) and Water_10's random index differs from its first frame.
+  a menu actor (0.75) and Water_10's random index differs from its first frame. Since 08.12.2026
+  every gate also builds with `RAYMAN2_HIGH_FRAMERATE` (CMake `R2_HIGH_FRAMERATE=ON`, VC5
+  `--define`); it changes no hash with one draw per step.
   **Cross-target (measured):** VC5 and modern differ in `world.matrix` from the first frame (1 ulp
   in four menu actors after load: per-target arithmetic, Phase 2) and in `actor.matrix` from the
   level start. With gameplay the drift reaches other fields: `world.nb` (morb_00 frame 1206,
@@ -4191,6 +4204,13 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
 - Cross-build bit equality: does anything need it (demo playback, save data that stores
   positions)? Unchecked; per-target arithmetic (Phase 2, modern build reference) assumes not.
 - Big-endian data: swap at load time or convert offline.
+- `base_noasm` gate (08.12.2026): the x86 build with `/DWIN64` crashes while loading the first
+  level (AI behaviour pointer 3, `fn_ucChangeComportIntell`), define `RAYMAN2_HIGH_FRAMERATE` on
+  or off. `WIN64` now selects x64 data paths too, not only the MTH C branch the gate was made
+  for. Retire the gate (the x64 build is the C branch's check), or give the MTH C branch a
+  selection of its own. User decision.
+- Gate baselines `base_modern`, `base_clang`, `base_vc5` predate the x87 arithmetic series:
+  re-record them (twice, identical) before the next gate comparison.
 - License: none so far, same as upstream.
 - Renderer choice in the game (user goal, 2026-11-25). The linked-in drivers are additive and
   chosen by name (`GLI_DllFile`), so a choice "after restart" only writes that key. Switching
