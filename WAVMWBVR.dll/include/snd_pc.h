@@ -32,7 +32,7 @@ int		SND_pc_fn_iCreateTransitionLock(SND_tdstInitStruct *pInitStruct);
 
 /* 0x1000BEC0 */
 typedef struct _SND_pc_tdstVirtualVoiceFunctions {
-	long	(SND_CALL *pfn_lPlay)(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+	SND_tdxHandle	(SND_CALL *pfn_lPlay)(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
 	void	(SND_CALL *pfn_vStop)(SND_tdxHandle voice);
 	SndBool	(SND_CALL *pfn_bSetParam)(SND_tdxHandle voice,SoundParam *par);
 	void	(SND_CALL *pfn_vPause)(SND_tdxHandle voice);

@@ -180,7 +180,7 @@ void FUN_10006910(SND_pc_tdstTransition *pTrans)
 	}
 }
 
-void SND_CALL FUN_10006c20(long user_id,long poped_id)
+void SND_CALL FUN_10006c20(SND_tdxHandle user_id,SND_tdxHandle poped_id)
 {
 	SND_pc_tdstTransition *pTrans;
 	SND_pc_tdstTransBlock *pBlock;

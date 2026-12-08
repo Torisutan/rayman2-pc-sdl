@@ -31,7 +31,7 @@ typedef struct _SND_pc_tdstVirtualWait {
 } SND_pc_tdstVirtualWait;
 
 typedef struct _SND_pc_tdstVirtualVoice {
-	long							hVoice;
+	SND_tdxHandle						hVoice;
 	SndReal							rNorme;
 	long							lPrio;
 	long							lSeq;

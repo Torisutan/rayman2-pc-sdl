@@ -137,7 +137,7 @@ void FUN_10006030(SND_pc_tdstStream *pStream)
 	}
 }
 
-void SND_CALL FUN_100061e0(long user_id,long poped_id)
+void SND_CALL FUN_100061e0(SND_tdxHandle user_id,SND_tdxHandle poped_id)
 {
 	SND_pc_tdstStream *pStream;
 	SND_pc_tdstStreamBlock *pBlock;
@@ -233,7 +233,7 @@ SND_tdxHandle FUN_10006310(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vS
 	pStream->bFinished = FALSE;
 	pStream->bEndOfFile = FALSE;
 	pStream->lShift = (stFormat.uFormat.stPCM.uwResolution >> 3) + stFormat.uFormat.stPCM.uwNbChannels - 2;
-	pStream->id_buffer = SND_fn_lCreateNewBufferExSxd(&stFormat,&stCallback,pPar,(long)pStream);
+	pStream->id_buffer = SND_fn_lCreateNewBufferExSxd(&stFormat,&stCallback,pPar,(SND_tdxHandle)pStream);
 	SND_fn_vFreeSnd(pPar);
 	if (fn_callback)
 	{
