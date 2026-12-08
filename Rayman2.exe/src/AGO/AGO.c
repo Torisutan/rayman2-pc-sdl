@@ -2494,22 +2494,22 @@ void AGO_vAddParticleContd(unsigned long PartType,
                     fNorm1 = MTH_C_ZERO;
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-                    /* the retail code rounds the first product at its store (the next random
-                     * number is a call) and keeps the second product and the sum on the x87
-                     * stack (53 bits) until the component's store; the norm of the rounded
-                     * components stays unrounded, the inverse norm times the parameter is
-                     * rounded, each new component is rounded once, at its store
-                     * (MTH/MTH_def.h; docs/DEVIATIONS.md 71) */
+                    /* the retail code draws the random number of the second product first and
+                     * rounds that product at its store (the next random number is a call), then
+                     * keeps the first product and the sum on the x87 stack (53 bits) until the
+                     * component's store; the norm of the rounded components stays unrounded,
+                     * the inverse norm times the parameter is rounded, each new component is
+                     * rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 71) */
                     {
                         MTH_tdxReal xTerm;
                         double dNorm;
 
-                        xTerm = (MTH_tdxReal)( V1.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
-                        V3.xX = (MTH_tdxReal)( V2.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
-                        xTerm = (MTH_tdxReal)( V1.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
-                        V3.xY = (MTH_tdxReal)( V2.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
-                        xTerm = (MTH_tdxReal)( V1.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
-                        V3.xZ = (MTH_tdxReal)( V2.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
+                        xTerm = (MTH_tdxReal)( V2.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
+                        V3.xX = (MTH_tdxReal)( V1.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
+                        xTerm = (MTH_tdxReal)( V2.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
+                        V3.xY = (MTH_tdxReal)( V1.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
+                        xTerm = (MTH_tdxReal)( V2.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
+                        V3.xZ = (MTH_tdxReal)( V1.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
                         dNorm = (double)V3.xX * V3.xX + (double)V3.xY * V3.xY + (double)V3.xZ * V3.xZ;
 
                         if (dNorm != 0.0)
@@ -2594,6 +2594,51 @@ void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVec
 	stV2.xX = (-(p_stDirection->xZ)); stV2.xY = MTH_C_ZERO; stV2.xZ = p_stDirection->xX;
 	stV3.xX = MTH_C_ZERO; stV3.xY = (-(p_stDirection->xZ)); stV3.xZ = p_stDirection->xY;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code keeps the squared norms on the x87 stack (53 bits): the first compare
+	 * takes the third norm unrounded against the stored first one, the second compare takes
+	 * stored norms; the inverse norm scales the second component unrounded and the others
+	 * after its store, and the scaled first component enters the cross product unrounded;
+	 * each result is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 90) */
+	{
+		double dNorm3, dInv, dV1X;
+		MTH_tdxReal xInv;
+
+		xNorm1 = (MTH_tdxReal)( (double)stV1.xX * stV1.xX + (double)stV1.xY * stV1.xY );
+		xNorm2 = (MTH_tdxReal)( (double)stV2.xX * stV2.xX + (double)stV2.xZ * stV2.xZ );
+		dNorm3 = (double)stV3.xY * stV3.xY + (double)stV3.xZ * stV3.xZ;
+		xNorm3 = (MTH_tdxReal)dNorm3;
+
+		if (dNorm3 > xNorm1)
+		{
+			stV1.xX = stV3.xX;
+			stV1.xY = stV3.xY;
+			stV1.xZ = stV3.xZ;
+			xNorm1 = xNorm3;
+		}
+		if (MTH_M_bGreater(xNorm2, xNorm1))
+		{
+			stV1.xX = stV2.xX;
+			stV1.xY = stV2.xY;
+			stV1.xZ = stV2.xZ;
+			xNorm1 = xNorm2;
+		}
+
+		dInv = 1.0 / sqrt((double)xNorm1);
+		xInv = (MTH_tdxReal)dInv;
+		dV1X = (double)xInv * stV1.xX;
+		stV1.xY = (MTH_tdxReal)( dInv * stV1.xY );
+		stV1.xZ = (MTH_tdxReal)( (double)xInv * stV1.xZ );
+
+		p_stV2->xX = (MTH_tdxReal)( (double)p_stDirection->xY * stV1.xZ - (double)p_stDirection->xZ * stV1.xY );
+		p_stV2->xY = (MTH_tdxReal)( p_stDirection->xZ * dV1X - (double)p_stDirection->xX * stV1.xZ );
+		p_stV2->xZ = (MTH_tdxReal)( (double)p_stDirection->xX * stV1.xY - p_stDirection->xY * dV1X );
+
+		p_stV1->xX = (MTH_tdxReal)dV1X;
+		p_stV1->xY = stV1.xY;
+		p_stV1->xZ = stV1.xZ;
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	xNorm1 = MTH3D_M_xSqrVector(&stV1);
 	xNorm2 = MTH3D_M_xSqrVector(&stV2);
 	xNorm3 = MTH3D_M_xSqrVector(&stV3);
@@ -2622,6 +2667,7 @@ void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVec
 	p_stV1->xX = stV1.xX;
 	p_stV1->xY = stV1.xY;
 	p_stV1->xZ = stV1.xZ;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 AGO_Triangles AGO_g_pAGO_Triangles[AGO_MAX_TRIANGLES];   /* 0x004E1620 */
