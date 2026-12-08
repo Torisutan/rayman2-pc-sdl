@@ -368,6 +368,34 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( DNM_tdstDynamics *p_stDynamic, HIE_td
 		}
 	}
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps 1 - rate on the x87 stack (53 bits) for its products by the
+	 * resultant, then the norm and its inverse for the clamp to the zone radius: each component
+	 * is rounded once per store (MTH/MTH_def.h; docs/DEVIATIONS.md 88) */
+	{
+		double dOneMinusRate;
+		double dNorm;
+		double dInvNorm;
+
+		if (MTH_M_bGreaterEqual (xRate, MTH_C_ZERO))
+			dOneMinusRate = 1.0 - xRate;
+		else
+			dOneMinusRate = 0.0;
+
+		stVector.xX = (MTH_tdxReal)(dOneMinusRate * stResultantVector.xX);
+		stVector.xY = (MTH_tdxReal)(dOneMinusRate * stResultantVector.xY);
+		stVector.xZ = (MTH_tdxReal)(dOneMinusRate * stResultantVector.xZ);
+
+		dNorm = MTH3D_M_xNormVector(&stVector);
+		if ( dNorm > DNM_M_xObstacleGetZoneRadius(p_stObstacle) )
+		{
+			dInvNorm = 1.0 / dNorm;
+			stVector.xX = (MTH_tdxReal)(dInvNorm * stVector.xX * DNM_M_xObstacleGetZoneRadius(p_stObstacle));
+			stVector.xY = (MTH_tdxReal)(dInvNorm * stVector.xY * DNM_M_xObstacleGetZoneRadius(p_stObstacle));
+			stVector.xZ = (MTH_tdxReal)(dInvNorm * stVector.xZ * DNM_M_xObstacleGetZoneRadius(p_stObstacle));
+		}
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	if (MTH_M_bGreaterEqual (xRate, MTH_C_ZERO))
 		xOneMinusRate = MTH_M_xSub (MTH_C_ONE,xRate);
 	else
@@ -381,6 +409,7 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( DNM_tdstDynamics *p_stDynamic, HIE_td
 		MTH3D_M_vNormalizeVector ( &stVector, &stVector );
 		MTH3D_M_vMulScalarVector ( &stVector, DNM_M_xObstacleGetZoneRadius(p_stObstacle), &stVector );
 	}
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	if (bWaterBlock)
 	{
