@@ -745,6 +745,13 @@ void __cdecl GAM_PC_fn_vMSPrtSrcSetParticuleRate(float xRate);
 extern long GAM_PC_g_lSoundOnHD;
 extern long GAM_PC_g_lComplete;
 
+#ifdef RAYMAN2_FIX_BUGS
+/* FIX(BUGS.md#13) */
+/* the RAYMAN2 section values are read into the 256-byte szValue: pass its size */
+#  define UBIINI_C_GameValueSize   (sizeof(szValue) - 1)
+#else
+#  define UBIINI_C_GameValueSize   MAX_PATH
+#endif /* RAYMAN2_FIX_BUGS */
 /* 0x00405a30 */
 void GAM_fn_vReadUbiIniFileForGame(void)
 {
@@ -777,7 +784,7 @@ void GAM_fn_vReadUbiIniFileForGame(void)
     FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_PC_fn_vParseTexturesMemIni(szValue);    /* 0x00424ef0 */
 
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, MAX_PATH, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, UBIINI_C_GameValueSize, szIniPath);
     if (_stricmp(szValue, UBIINI_V_NULL) == 0)                   /* 0x0049f450 */
         GAM_PC_fn_vMSPrtSrcSetParticuleRate(0.0f);   /* 0x00414e70 */
     bHasRate = 0;
@@ -797,9 +804,9 @@ void GAM_fn_vReadUbiIniFileForGame(void)
         GAM_PC_fn_vMSPrtSrcSetParticuleRate(xRate);  /* 0x00414e70 */
 
     /* 0x0049f430 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, MAX_PATH, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, UBIINI_C_GameValueSize, szIniPath);
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lSoundOnHD);
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, MAX_PATH, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, UBIINI_C_GameValueSize, szIniPath);
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lComplete);
 }
 

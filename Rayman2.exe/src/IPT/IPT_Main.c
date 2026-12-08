@@ -642,9 +642,19 @@ unsigned char __cdecl IPT_fn_bAButtonPadJustPressed(void)
         do
         {
             pState = (INO_PC_tdstJoyState *)pDevice->p_stState;
+#ifdef RAYMAN2_FIX_BUGS
+            /* FIX(BUGS.md#15) */
+            /* the button counter selects the flag, as in the original engine; the device slot
+               indexed up to 8 entries before the table */
+            ulFlag = IPT_g_ulPadAndJoyButtonFlag[lButton - IPT_E_PadFirstButton];
+            if ((pState->ulButtons & ulFlag) == ulFlag &&
+                (INO_PC_ulGetHistoricRecordFirstDword(pDevice, 1) & ulFlag) != ulFlag)
+                return IPT_C_TRUE;
+#else
             if ((pState->ulButtons & IPT_g_ulPadAndJoyButtonFlag[ulId - IPT_E_PadFirstButton]) == IPT_g_ulPadAndJoyButtonFlag[ulId - IPT_E_PadFirstButton] &&
                 (INO_PC_ulGetHistoricRecordFirstDword(pDevice, 1) & IPT_g_ulPadAndJoyButtonFlag[ulId - IPT_E_PadFirstButton]) != IPT_g_ulPadAndJoyButtonFlag[ulId - IPT_E_PadFirstButton])
                 return IPT_C_TRUE;
+#endif /* RAYMAN2_FIX_BUGS */
         } while (++lButton <= IPT_E_PadLastButton);
         ulId++;
         ppDevice++;

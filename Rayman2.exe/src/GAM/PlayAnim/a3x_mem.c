@@ -83,7 +83,13 @@ void fn_v_InitInterpol(void)
     unsigned long *pulCount;
     int            iRemaining;
 
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#14) */
+    /* room for the whole message and any stack number */
+    char szMsg[sizeof(GAM_AS_szStackSizeErr) + 12];
+#else
     char szMsg[52];
+#endif /* RAYMAN2_FIX_BUGS */
 
     if (GAM_g_ulSkipStackAlloc != 0 || SNA_PC_fn_ucGetLoadType() == 1)
         goto build_sine_table;
