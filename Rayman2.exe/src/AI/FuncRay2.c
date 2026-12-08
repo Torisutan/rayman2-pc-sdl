@@ -325,7 +325,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                             xPosX = MTH_M_xDiv( MTH_M_xConstFloatToReal(500.0f), MTH_M_xConstFloatToReal(1000.0f) );
                             GLI_vGet3DVertexFromScreenPos( &g_stEngineStructure.stFixViewportAttr, &stVertex, xPosX, xPosY, xPosZ);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                            /* the retail compiler keeps the chain on the x87 stack (53 bits) and
+                             * rounds once, at the store (MTH/MTH_def.h; docs/DEVIATIONS.md 85) */
+                            stVertex.xX = (MTH_tdxReal)( ( (double)stVertex.xX - (double)stStatus.xScreenWidth * AI_TA_xHalf ) * xScaleW );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                             stVertex.xX = (stVertex.xX - stStatus.xScreenWidth * AI_TA_xHalf) * xScaleW;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                         }
                         else
                         {

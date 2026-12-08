@@ -33,6 +33,16 @@ static const unsigned long TFMT_C_xEpsilon_bits  = 0x38D1B717u;
 #define TFMT_C_xOne                   (1.0f)
 #define TFMT_C_xHalf                  (0.5f)
 #define TFMT_C_xEpsilon               (*(const float *)&TFMT_C_xEpsilon_bits)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail compiler divides by the constant 1000 as a product by its float inverse 0.001,
+ * and keeps that product on the x87 stack (53 bits) for a further factor: rounded once, at the
+ * store (MTH/MTH_def.h; docs/DEVIATIONS.md 85) */
+#define TFMT_M_xThousandthsToReal(_lValue)       ((MTH_tdxReal)( (double)(_lValue) * TFMT_C_xMmToUnit ))
+#define TFMT_M_xMulThousandths(_xFactor, _lValue) ((MTH_tdxReal)( (double)(_lValue) * TFMT_C_xMmToUnit * (_xFactor) ))
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+#define TFMT_M_xThousandthsToReal(_lValue)       MTH_M_xDiv(MTH_M_xLongToReal(_lValue), MTH_M_xLongToReal(1000))
+#define TFMT_M_xMulThousandths(_xFactor, _lValue) MTH_M_xMul((_xFactor), TFMT_M_xThousandthsToReal(_lValue))
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 /* 0x004FF940 */
 MTH_tdxReal TFMT_ga_fLetterSpacing[TFMT_MAX_WIDTHTABLEELMENT] ;
 
@@ -163,14 +173,14 @@ void TFMT_vUpdateSpacingTable ( char *szText ) {
   int i ;
 
   szCur = strtok (szText, ":") ;
-  TFMT_ga_fLetterSpacing[0] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
+  TFMT_ga_fLetterSpacing[0] = TFMT_M_xThousandthsToReal(atol ( szCur )) ;
 
   i=1 ;
   while ( szCur != NULL && i<TFMT_MAX_WIDTHTABLEELMENT ) {
     szCur = strtok (NULL, ":") ;
     if ( szCur != NULL ) {
 
-      TFMT_ga_fLetterSpacing[i] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
+      TFMT_ga_fLetterSpacing[i] = TFMT_M_xThousandthsToReal(atol ( szCur )) ;
       i++;
 
       *(szCur-1) = ':' ;
@@ -185,12 +195,12 @@ void TFMT_vUpdateScaleTable ( char *szText ) {
   int i ;
 
   szCur = strtok (szText, ":") ;
-  TFMT_ga_fLetterScale[0] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
+  TFMT_ga_fLetterScale[0] = TFMT_M_xThousandthsToReal(atol ( szCur )) ;
   i=1 ;
   while ( szCur != NULL && i<TFMT_MAX_WIDTHTABLEELMENT ) {
     szCur = strtok (NULL, ":") ;
     if ( szCur != NULL ) {
-      TFMT_ga_fLetterScale[i] = MTH_M_xDiv(MTH_M_xLongToReal(atol ( szCur )), MTH_M_xLongToReal(1000)) ;
+      TFMT_ga_fLetterScale[i] = TFMT_M_xThousandthsToReal(atol ( szCur )) ;
     i++;
       *(szCur-1) = ':' ;
     }
@@ -266,19 +276,19 @@ char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
             case 'Z':
             case 'z':
                 _pszCurrentChar ++;
-                _p_stStatus->xCharZoom = MTH_M_xDiv(MTH_M_xLongToReal(atoi(_pszCurrentChar)), MTH_M_xLongToReal(1000));
+                _p_stStatus->xCharZoom = TFMT_M_xThousandthsToReal(atoi(_pszCurrentChar));
                 break;
 
             case 'W':
             case 'w':
                 _pszCurrentChar ++;
-                _p_stStatus->xCharWidth = MTH_M_xMul(_p_stStatus->xCharZoom, MTH_M_xDiv(MTH_M_xLongToReal(atoi(_pszCurrentChar)), MTH_M_xLongToReal(1000)));
+                _p_stStatus->xCharWidth = TFMT_M_xMulThousandths(_p_stStatus->xCharZoom, atoi(_pszCurrentChar));
                 break;
 
             case 'H':
             case 'h':
                 _pszCurrentChar ++;
-                _p_stStatus->xLineHeight = MTH_M_xMul(_p_stStatus->xCharZoom, MTH_M_xDiv(MTH_M_xLongToReal(atoi(_pszCurrentChar)), MTH_M_xLongToReal(1000)));
+                _p_stStatus->xLineHeight = TFMT_M_xMulThousandths(_p_stStatus->xCharZoom, atoi(_pszCurrentChar));
                 break;
 
             case 'C':
@@ -304,7 +314,7 @@ char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
             case 'r':
                 {
                     long lValue = atoi(++ _pszCurrentChar);
-                    _p_stStatus->xRandomPosRadius = MTH_M_xDiv(MTH_M_xLongToReal(lValue), MTH_M_xLongToReal(1000));
+                    _p_stStatus->xRandomPosRadius = TFMT_M_xThousandthsToReal(lValue);
                     /* 0x00449BE0 */
                     RDN_fn_vSetRandomSeed(gs_hRandomHandleForTFMT, (long)lValue);
                 }
@@ -560,7 +570,7 @@ long TFMT_lProcessFormater(tdstTfmtStatus *p_stStatus, char *szString,
     case 'H':
     case 'h':
 
-        p_stStatus->xLineHeight = MTH_M_xDiv(MTH_M_xLongToReal(atoi(szString)), MTH_M_xLongToReal(1000));
+        p_stStatus->xLineHeight = TFMT_M_xThousandthsToReal(atoi(szString));
         break;
 
     case 'L':
@@ -574,13 +584,13 @@ long TFMT_lProcessFormater(tdstTfmtStatus *p_stStatus, char *szString,
     case 'W':
     case 'w':
 
-        p_stStatus->xCharWidth = MTH_M_xDiv(MTH_M_xLongToReal(atoi(szString)), MTH_M_xLongToReal(1000));
+        p_stStatus->xCharWidth = TFMT_M_xThousandthsToReal(atoi(szString));
         break;
 
     case 'Z':
     case 'z':
 
-        p_stStatus->xCharZoom = MTH_M_xDiv(MTH_M_xLongToReal(atoi(szString)), MTH_M_xLongToReal(1000));
+        p_stStatus->xCharZoom = TFMT_M_xThousandthsToReal(atoi(szString));
         break;
 
     case 'o':
@@ -634,6 +644,19 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, tdstTfmtStatus *p_stS
                     xZoom = MTH_C_ONE;
             }
             lNbChar++;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            /* the retail compiler adds the product from the x87 stack (53 bits): the sum is
+             * rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 85) */
+            if (p_stStatus->xCharWidth)
+            {
+                p_stStatus->xScreenWidth = (MTH_tdxReal)( (double)xZoom * p_stStatus->xCharWidth + p_stStatus->xScreenWidth );
+            }
+            else
+            {
+                unsigned char ucTemp = fn_ucToTableElement(*p_szString);
+                p_stStatus->xScreenWidth = (MTH_tdxReal)( (double)xZoom * GetLetterSpacing(ucTemp) + p_stStatus->xScreenWidth );
+            }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             if (p_stStatus->xCharWidth)
             {
                 p_stStatus->xScreenWidth += MTH_M_xMul(xZoom, p_stStatus->xCharWidth);
@@ -643,6 +666,7 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, tdstTfmtStatus *p_stS
                 unsigned char ucTemp = fn_ucToTableElement(*p_szString);
                 p_stStatus->xScreenWidth += MTH_M_xMul(xZoom, GetLetterSpacing(ucTemp));
             }
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             p_szString++;
         }
     }
