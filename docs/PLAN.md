@@ -2759,6 +2759,21 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     last `WIN64` differences were 4-byte `long` meeting 8-byte stores: the sound object handle
     on kill, the input module's copy of the AI parameter union, and the text/caps designer
     variable setters folded into the way point's (DEVIATIONS 75, 77, 80).
+  - (f) The 64-bit compiler warnings (08.12.2026). Clean `WIN64` (MSVC) and x86_64 `LINUX`
+    (gcc) builds: 278 unique sites, each read with its data flow and classed: A a real
+    truncation (an address kept in 4 bytes and used again), B harmless by data (one array's
+    pointers compared, constants, small values, unused parameters, the relocated-image paths
+    the 64-bit targets never take since their native load is the only one), C a prototype or
+    declaration that differs from its definition, D correctness on every target, N noise
+    (unchecked `fread`/`fwrite` results, unknown pragmas). Before: A 15, B 153, C 62, D 3,
+    N 45. Fixed: the collision geometric objects' extern in `WideSwap.c`; the wave driver's
+    virtual voice handle and its stream and transition buffer callbacks (DEVIATIONS 75); the
+    save module's pointer arithmetic (DEVIATIONS 81); the fork's duplicate `E_ucDynamic` and
+    the regression hook's viewport tag. After: 257 sites, A 2 (the material palette's range
+    check on truncated addresses, `GMT/cpagmt.c`, order M112.5, patched locally in the 64-bit
+    builds until it lands), B 153, C 54 (order M112), D 3 (missing returns whose callers ignore
+    the value; the save-structure overrun in `GAM/Initeng.c`, a branch the 64-bit targets never
+    run, order M112.4), N 45. `WIN64` 149 sites, x86_64 `LINUX` 108.
 - **`long` on LP64 (Linux, macOS; new 26.11.2026):** the code assumes a 32-bit `long` in file
   headers, `.gpt` dwords and float bit tests (`docs/PORTABILITY.md` section 3). Fixed-width types
   per target in the base headers, or `-m32`-like data models where available; decide before the
