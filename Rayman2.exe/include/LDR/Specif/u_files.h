@@ -29,6 +29,13 @@ extern int LDR_fn_iRemoveFile( const char *szName );
 #define fopen( a, b )               LDR_fn_p_stOpenFile( a, b )
 #define remove( a )                 LDR_fn_iRemoveFile( a )
 
+/* message box styles of Erm_fn_iMessageBox, in the Windows encoding that its SDL body
+ * decodes (ERM/sdl_erm.c) */
+#define MB_RETRYCANCEL              0x00000005
+#define MB_ICONERROR                0x00000010
+#define MB_ICONEXCLAMATION          0x00000030
+#define MB_TOPMOST                  0x00040000
+
 #endif /* LINUX */
 
 #endif /*__U_FILES_H__*/

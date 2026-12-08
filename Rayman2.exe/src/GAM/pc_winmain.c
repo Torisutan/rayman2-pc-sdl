@@ -1,5 +1,10 @@
 #include "GAM/GAM_pc.h"
+#if defined(USE_SDL) || (defined(_MSC_VER) && _MSC_VER >= 1200)
+/* the power broadcast codes are in winuser.h after MSVC 5.0; the SDL builds have no
+   power handler */
+#else /* USE_SDL || _MSC_VER >= 1200 */
 #include <pbt.h>
+#endif /* USE_SDL || _MSC_VER >= 1200 */
 #include "GAM/GAM_globals.h"
 #include "GAM/GAM_types.h"
 #include "GLI/misc_trivial.h"

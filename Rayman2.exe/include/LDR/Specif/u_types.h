@@ -46,6 +46,9 @@ typedef void *          HANDLE;
 typedef void *          HWND;
 typedef void *          HINSTANCE;
 
+/* the attribute bit of a directory (the file search tests it as _A_SUBDIR, u_script.h) */
+#define FILE_ATTRIBUTE_DIRECTORY 0x10
+
 /* the invalid handle, as on Windows ((HANDLE)(LONG_PTR)-1; long is pointer-sized here) */
 #define INVALID_HANDLE_VALUE ((HANDLE)(long)-1)
 

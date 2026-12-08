@@ -8,9 +8,9 @@
   per platform (its console builds print the title and the text and return 0).
 
   The style and the result keep the Win32 message box encoding on every target: the
-  callers pass numbers (0x40035: retry and cancel, exclamation icon, topmost; 0x40010:
-  OK, stop icon) and test the result as numbers (2: cancel). The values are spelled
-  out here as ERM_C_* (no Win32 names outside the Win32 branch).
+  callers pass the MB_* styles (declared per target, LDR/Specif/u_files.h on Linux, as
+  the original's console branches do) and test the result as numbers (2: cancel). The
+  values are decoded here as ERM_C_*.
 
   No request window: SDL shows the box from the calling thread, which is the engine's
   only thread with USE_SDL. Should SDL fail to show it, the title and the text go to

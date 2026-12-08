@@ -25,6 +25,8 @@
 /* path size of the shared structures (GAM/GamOpt.h); the Microsoft C
  * runtime's _MAX_PATH, so the structures keep the Windows layout */
 #define CPA_MAX_PATH                260
+/* the Windows path size, as the original's console branches define it here */
+#define MAX_PATH                    260
 
 /*----------------------------------------------------------------------------
  * names the C library has, same arguments and result
