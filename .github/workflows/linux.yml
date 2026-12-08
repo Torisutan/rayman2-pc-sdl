@@ -1,5 +1,6 @@
-# Linux packages (32-bit x86): builds the engine with the i386 toolchain and makes the .deb, the
-# AppImage and the tarball (tools/linux/package.sh). Debian trixie: the first release with SDL3 for i386.
+# Linux packages, 32-bit (i686: the i386 toolchain) and 64-bit (x86_64: the level data widened at
+# load, R2_WIDE_LEVELS) x86: builds the engine and makes the .deb, the AppImage and the tarball
+# (tools/linux/package.sh). Debian trixie: the first release with SDL3 for i386.
 # Packages hold the engine only, no game data.
 name: linux
 
@@ -14,25 +15,38 @@ jobs:
   package:
     runs-on: ubuntu-latest
     container: debian:trixie
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: i686
+            deb: i386
+            cmake: --toolchain tools/linux-i686.cmake
+            pkgconfig: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          - arch: x86_64
+            deb: amd64
+            cmake: -DR2_WIDE_LEVELS=ON -DCMAKE_C_FLAGS=-ffp-contract=off
+            pkgconfig: /usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
     env:
       # appimagetool runs without FUSE in the container
       APPIMAGE_EXTRACT_AND_RUN: 1
+      D: ${{ matrix.deb }}
     steps:
       - name: Toolchain
         run: |
           dpkg --add-architecture i386
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates curl git file xz-utils \
-            cmake ninja-build gcc-multilib pkgconf python3 libsdl3-dev:i386 \
+            cmake ninja-build gcc-multilib pkgconf python3 libsdl3-dev:$D \
             appstream desktop-file-utils
           # headers of the backends the AppImage's SDL3 loads at run time (its docs/README-linux.md)
           apt-get install -y --no-install-recommends wayland-protocols \
-            libx11-dev:i386 libxext-dev:i386 libxcursor-dev:i386 libxi-dev:i386 libxfixes-dev:i386 \
-            libxrandr-dev:i386 libxss-dev:i386 libxtst-dev:i386 libwayland-dev:i386 \
-            libxkbcommon-dev:i386 libdecor-0-dev:i386 libegl-dev:i386 libgl-dev:i386 \
-            libgles-dev:i386 libdrm-dev:i386 libgbm-dev:i386 libasound2-dev:i386 libpulse-dev:i386 \
-            libpipewire-0.3-dev:i386 libsndio-dev:i386 libjack-jackd2-dev:i386 libdbus-1-dev:i386 \
-            libudev-dev:i386
+            libx11-dev:$D libxext-dev:$D libxcursor-dev:$D libxi-dev:$D libxfixes-dev:$D \
+            libxrandr-dev:$D libxss-dev:$D libxtst-dev:$D libwayland-dev:$D \
+            libxkbcommon-dev:$D libdecor-0-dev:$D libegl-dev:$D libgl-dev:$D \
+            libgles-dev:$D libdrm-dev:$D libgbm-dev:$D libasound2-dev:$D libpulse-dev:$D \
+            libpipewire-0.3-dev:$D libsndio-dev:$D libjack-jackd2-dev:$D libdbus-1-dev:$D \
+            libudev-dev:$D
 
       - uses: actions/checkout@v7
         with:
@@ -52,7 +66,7 @@ jobs:
 
       - name: Build
         run: |
-          cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
+          cmake -S . -B build-linux -G Ninja ${{ matrix.cmake }} -DCMAKE_BUILD_TYPE=Release \
             -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
           cmake --build build-linux
 
@@ -68,8 +82,9 @@ jobs:
             https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-$SDL3_VERSION.tar.gz
           echo "$SDL3_SHA256  sdl3.tar.gz" | sha256sum -c -
           tar xzf sdl3.tar.gz
-          PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig \
-            cmake -S SDL3-$SDL3_VERSION -B build-sdl3 -G Ninja --toolchain "$PWD/tools/linux-i686.cmake" \
+          PKG_CONFIG_LIBDIR=${{ matrix.pkgconfig }} \
+            cmake -S SDL3-$SDL3_VERSION -B build-sdl3 -G Ninja \
+            ${{ matrix.arch == 'i686' && '--toolchain "$PWD/tools/linux-i686.cmake"' || '' }} \
             -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF \
             -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
           cmake --build build-sdl3
@@ -80,19 +95,19 @@ jobs:
           mkdir -p tools-dl
           curl -fsSL -o tools-dl/appimagetool \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          curl -fsSL -o tools-dl/runtime-i686 \
-            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686
+          curl -fsSL -o tools-dl/runtime \
+            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-${{ matrix.arch }}
           chmod +x tools-dl/appimagetool
 
       - name: Package
         run: |
-          APPIMAGETOOL=$PWD/tools-dl/appimagetool APPIMAGE_RUNTIME=$PWD/tools-dl/runtime-i686 \
+          APPIMAGETOOL=$PWD/tools-dl/appimagetool APPIMAGE_RUNTIME=$PWD/tools-dl/runtime \
             sh tools/linux/package.sh "$VERSION" build-linux dist deb appimage tarball
           ls -l dist
 
       - uses: actions/upload-artifact@v7
         with:
-          name: rayman2-pc-sdl-${{ env.VERSION }}-linux-i386
+          name: rayman2-pc-sdl-${{ env.VERSION }}-linux-${{ matrix.arch }}
           path: |
             dist/*.deb
             dist/*.AppImage

@@ -10,7 +10,11 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   release (Windows zip, Linux AppImage and tarball). The launcher asks for the installed game
   folder, starts the engine with it and keeps `ubi.ini`, options and saves in the game's own data
   folder. Players who install by hand are not affected.
-- New Linux tarball (`linux-i686.tar.xz`): the AppImage's folder, started with its `AppRun`.
+- New Linux tarball (`linux-<arch>.tar.xz`): the AppImage's folder, started with its `AppRun`.
+- **64-bit builds:** Windows x64 (`win64` zip) and Linux x86_64 (AppImage, `.deb` amd64,
+  tarball) beside the 32-bit ones. The level data is widened to native size while it loads;
+  every level's regression state equals the 32-bit build's. On 64-bit systems no 32-bit
+  libraries are needed any more.
 
 ### Engine (SDL builds)
 - **First start without a game folder** (Windows and Linux): the game asks for the installed
