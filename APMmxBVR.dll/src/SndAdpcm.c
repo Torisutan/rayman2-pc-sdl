@@ -37,7 +37,7 @@ static char						SND_pc_s_a_cStreamBuffer[SND_pc_C_lStreamBufferSize];	/* 0x1001
 static SND_pc_tdstVoiceADPCM	*SND_pc_s_a_pstHandle[SND_pc_C_lNbVoicesADPCM];		/* 0x10024E48 */
 static unsigned long			SND_pc_s_ulNbThemeVoices;								/* 0x10024EC0 */
 static unsigned long			SND_pc_s_ulNbVoices;									/* 0x10024EC4 */
-static long						SND_pc_s_lBufferStream;									/* 0x10024EC8 */
+static SND_tdxHandle			SND_pc_s_lBufferStream;									/* 0x10024EC8 */
 static unsigned long			SND_pc_s_ulNbSamplesStream;								/* 0x10024ECC */
 static unsigned long			SND_pc_s_ulTimeStream;									/* 0x10024ED0 */
 static long						SND_pc_s_a_lMixBuffer[2 * SND_pc_C_lMixBufferSamples];	/* 0x10024ED8 */
@@ -50,7 +50,7 @@ static SndBool					SND_pc_s_bInMix;										/* 0x100E66EC */
 static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stThemeVoice[SND_pc_C_lNbThemeVoicesADPCM];	/* 0x100E66F0 */
 static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stVoice[SND_pc_C_lNbVoicesADPCM];			/* 0x100E67D8 */
 static SndBool					SND_pc_s_bPausedADPCM;									/* 0x100E8290 */
-static long						SND_pc_s_lBufferMemory;									/* 0x100E8298 */
+static SND_tdxHandle			SND_pc_s_lBufferMemory;									/* 0x100E8298 */
 static unsigned long			SND_pc_s_ulNbSamplesMemory;								/* 0x100E829C */
 static unsigned long			SND_pc_s_ulTimeMemory;									/* 0x100E82A0 */
 static SndBool					SND_pc_s_bReverseStereoADPCM;							/* 0x100E82A4 */
