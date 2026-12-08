@@ -267,6 +267,41 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 		a4_xQuatTmp[3]=	-a4_xQuatTmp[3];
 	}
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail compiler keeps the inverse, the second coefficient and each component's
+	 * products and sum on the x87 stack (53 bits) and truncates the unrounded product
+	 * t * omega; only the first coefficient is stored as a float; each component is rounded
+	 * once, at its store (docs/DEVIATIONS.md 86) */
+	if	( swCosOmega > -lOneSubEps )
+	{	double	dInv, dCoef2;
+
+		swCosOmega=	GAM_PC_a_wSinTable[ _swOmega & lMaskNbSin ];
+		if	( swCosOmega != 0 )
+		{	dInv=		1.0 / (double)swCosOmega;
+			swTbyOmega=	(signed short) ((double)_xT * _swOmega);
+			xCoef1=		(SEB_xReal) (GAM_PC_a_wSinTable[ (_swOmega - swTbyOmega) & lMaskNbSin ] * dInv);
+			dCoef2=		GAM_PC_a_wSinTable[ swTbyOmega & lMaskNbSin ] * dInv;
+		}
+		else
+		{	xCoef1=		xOne - _xT;
+			dCoef2=		_xT;
+		}
+		_a4_xQuatD[eQX]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQX] + dCoef2 * a4_xQuatTmp[eQX]);
+		_a4_xQuatD[eQY]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQY] + dCoef2 * a4_xQuatTmp[eQY]);
+		_a4_xQuatD[eQZ]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQZ] + dCoef2 * a4_xQuatTmp[eQZ]);
+		_a4_xQuatD[eQW]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQW] + dCoef2 * a4_xQuatTmp[eQW]);
+	}
+	else
+	{	swTbyOmega=	(signed short) (_xT * lNbSinDiv4);
+		xCoef1=		GAM_PC_a_wSinTable[ (lNbSinDiv4 - swTbyOmega) & lMaskNbSin ];
+		xCoef2=		GAM_PC_a_wSinTable[ swTbyOmega & lMaskNbSin ];
+		_a4_xQuatD[eQX]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQX] - (double)xCoef2 * a4_xQuatTmp[eQY]);
+		_a4_xQuatD[eQY]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQY] + (double)xCoef2 * a4_xQuatTmp[eQX]);
+		_a4_xQuatD[eQZ]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQZ] - (double)xCoef2 * a4_xQuatTmp[eQW]);
+		_a4_xQuatD[eQW]= a4_xQuatTmp[eQZ];
+	}
+	(void)xSinOmega;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	if	( swCosOmega > -lOneSubEps )
 	{	swCosOmega=	GAM_PC_a_wSinTable[ _swOmega & lMaskNbSin ];
 		if	( swCosOmega != 0 )
@@ -293,4 +328,5 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 		_a4_xQuatD[eQZ]= xCoef1 * _a4_xQuatS1[eQZ] - xCoef2 * a4_xQuatTmp[eQW];
 		_a4_xQuatD[eQW]= a4_xQuatTmp[eQZ];
 	}
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
