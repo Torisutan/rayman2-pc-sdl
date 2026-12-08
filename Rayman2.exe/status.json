@@ -7549,7 +7549,7 @@
 "addr": "0x00429670",
 "name": "GLI_vDraw2DSpriteWithPercent",
 "src": "src/GLI/Object.c",
-"len": 423,
+"len": 425,
 "verdict": "MISMATCH"
 },
 {
@@ -7655,7 +7655,7 @@
 "name": "GLI_PC_fn_vDrawSpriteQuadsOfElement",
 "src": "src/GLI/Object.c",
 "len": 70,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0042AA30",
@@ -7962,14 +7962,14 @@
 "addr": "0x0042CEC0",
 "name": "GLI_PC_fn_vTransformObjectVertices",
 "src": "src/GLI/Object.c",
-"len": 342,
+"len": 341,
 "verdict": "MISMATCH"
 },
 {
 "addr": "0x0042D020",
 "name": "GLI_PC_fn_vTransformObjectVerticesSinus",
 "src": "src/GLI/Object.c",
-"len": 360,
+"len": 359,
 "verdict": "MISMATCH"
 },
 {

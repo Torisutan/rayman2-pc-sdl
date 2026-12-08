@@ -5,12 +5,12 @@
 #include "SAI/SAI_Codec.h"
 
 /* 0x004A6784 */
-unsigned char SAI_PC_g_ucCodecModuleId = 0xFF;
+unsigned char SAI_PC_g_ucCodecModuleId = C_ucModuleNotInitialized;
 
 /* 0x0048D2A0 */
 void SAI_PC_fn_vInitCodecErrMsg(void)
 {
-    if (SAI_PC_g_ucCodecModuleId == 0xff)
+    if (SAI_PC_g_ucCodecModuleId == C_ucModuleNotInitialized)
         SAI_PC_g_ucCodecModuleId = Erm_fn_ucInitErrMsg();
 }
 
@@ -355,11 +355,11 @@ void SAI_PC_fn_vDecodeBlockDictionary(FILE *in, FILE *out)
     if (SAI_PC_g_lDataLength == 0) {
         if (SAI_PC_g_cChecksum != 0) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 9, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 9, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, 0);
         }
     } else {
         ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 10, -1, 0xff, 0xff, 0);
+        ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 10, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, 0);
     }
 }
 
@@ -409,7 +409,7 @@ void CloseOutputBitFile(BIT_FILE *bit_file)
     if (bit_file->mask != 0x80)
         if (putc(bit_file->rack, bit_file->file) != bit_file->rack) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 4, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 4, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, 0);
         }
     fclose(bit_file->file);
     free((char *)bit_file);
@@ -431,7 +431,7 @@ void OutputBit(BIT_FILE *bit_file, int bit)
     if (bit_file->mask == 0) {
         if (putc(bit_file->rack, bit_file->file) != bit_file->rack) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 5, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 5, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, 0);
         }
         bit_file->rack = 0;
         bit_file->mask = 0x80;
@@ -451,7 +451,7 @@ void OutputBits(BIT_FILE *bit_file, unsigned long code, int count)
         if (bit_file->mask == 0) {
             if (putc(bit_file->rack, bit_file->file) != bit_file->rack) {
                 ERM_fn_vClearLastError(0);
-                ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 6, -1, 0xff, 0xff, 0);
+                ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 6, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, 0);
             }
             bit_file->rack = 0;
             bit_file->mask = 0x80;
@@ -469,7 +469,7 @@ int InputBit(BIT_FILE *bit_file)
         bit_file->rack = getc(bit_file->file);
         if (bit_file->rack == EOF) {
             ERM_fn_vClearLastError(0);
-            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 7, -1, 0xff, 0xff, 0);
+            ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 7, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, 0);
         }
     }
     value = bit_file->rack & bit_file->mask;
@@ -492,7 +492,7 @@ unsigned long InputBits(BIT_FILE *bit_file, int bit_count)
             bit_file->rack = getc(bit_file->file);
             if (bit_file->rack == EOF) {
                 ERM_fn_vClearLastError(0);
-                ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 8, -1, 0xff, 0xff, 0);
+                ERM_fn_vUpdateLastError(0xb, SAI_PC_g_ucCodecModuleId, 0, 8, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, 0);
             }
         }
         if (bit_file->rack & bit_file->mask)

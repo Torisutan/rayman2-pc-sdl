@@ -70,7 +70,7 @@ void GAM_fn_vCreateListOfLevel(void)
     long i;
 
     sprintf(szPath, GAM_INIT_szGlobFmt, FIL_PC_fn_szGetDirectoryOfLevels());
-    hFileNameList = FIL_fn_hSearchFile(szPath, 0x10);
+    hFileNameList = FIL_fn_hSearchFile(szPath, FILE_ATTRIBUTE_DIRECTORY);
     g_stEngineStructure.hLevelNameList = hFileNameList;
 
     if (LST2_M_DynamicGetNumberOfElements(&hFileNameList->hFileNameListAnchor) != 0)
@@ -88,7 +88,7 @@ void GAM_fn_vCreateListOfLevel(void)
 
         sprintf(szPath, GAM_INIT_szGlobFmtDrive,
                 g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels());
-        hFileNameList = FIL_fn_hSearchFile(szPath, 0x10);
+        hFileNameList = FIL_fn_hSearchFile(szPath, FILE_ATTRIBUTE_DIRECTORY);
         g_stEngineStructure.hLevelNameList = hFileNameList;
         LST2_M_DynamicForEachMovingElementOf(&hFileNameList->hFileNameListAnchor, hFileNameListElement, hNextFileNameListElement, i)
         {
@@ -100,7 +100,7 @@ void GAM_fn_vCreateListOfLevel(void)
         }
     }
 
-    g_stEngineStructure.lSubMapNumber = 0xff00ff;
+    g_stEngineStructure.lSubMapNumber = GAM_M_MakeSubMapNumber(0xFF,0xFF);
 }
 void __cdecl SNA_PC_fn_vSetLoadDscType(unsigned char ucValue);
 void __cdecl SNA_PC_fn_vSetLoadType(unsigned char ucValue);
@@ -146,7 +146,7 @@ long __cdecl fn_lAToI(const char *szString)
     if ((szString[0]<'0'&&szString[0]>'9')&&szString[0]!='+'&&szString[0]!='-')
     {
         ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x18, -1, 0xff, 0xff, NULL);
+        ERM_fn_vUpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameAToIBadEntry, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
     return atoi(szString);
 }
@@ -401,11 +401,11 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 
 	if (!GLD_bCreateViewport(_hDevice,&g_stEngineStructure.stFixViewportAttr,&g_stEngineStructure.hGLDFixViewport)) {
 		ERM_fn_vClearLastError(0);
-		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
+		ERM_fn_vUpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameCantCreateFixViewPort, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
 	}
 	if (!GLD_bGiveSpecificAttributesToViewport(_hDevice,g_stEngineStructure.hGLDFixViewport,&g_stEngineStructure.stFixAttributes3D)) {
 		ERM_fn_vClearLastError(0);
-		ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x28, -1, 0xff, 0xff, NULL);
+		ERM_fn_vUpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameCantCreateFixViewPort, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
 	}
 
 	GLD_bGetViewportAttributes(_hDevice,g_stEngineStructure.hGLDFixViewport,&g_stEngineStructure.stFixViewportAttr);
@@ -431,7 +431,7 @@ void __cdecl fn_vCreateFixCamera(void)
     POS_tdstCompletePosition stRotMatrix;
     MTH3D_tdstVector         stTrans;
 
-    GLI_xCreateCamera((GLI_tdstCamera **)&g_stEngineStructure.p_stFixCamera, 0x67);
+    GLI_xCreateCamera((GLI_tdstCamera **)&g_stEngineStructure.p_stFixCamera, GLI_C_lPersCamWithoutDistorsion);
     GLI_xSetCameraAspectAndRatio(g_stEngineStructure.p_stFixCamera, 1.5f, 0.75f);
     GLI_xSetCameraNearFar(g_stEngineStructure.p_stFixCamera, 0.1f, 1000.0f);
     GLI_xGetCameraMatrix(g_stEngineStructure.p_stFixCamera, &stCamMatrix);
@@ -668,11 +668,11 @@ L_epi:
         call    GLI_fnl_InitDll
         test    eax, eax
         jne     L_ok
-        push    0x40010
+        push    (MB_ICONERROR|MB_TOPMOST)
         push    offset GAM_PC_c_szGliLoadErrTitle
         push    offset GAM_PC_c_szGliLoadErrMsg
         call    Erm_fn_iMessageBox
-        add     esp, 0xC
+        add     esp, 3*4
         call    GLI_FatalExitOrSleep
 L_ok:
         call    GAM_PC_fn_vInitDataDirAndLoadTypes
@@ -757,27 +757,27 @@ void GAM_fn_vReadUbiIniFileForGame(void)
 #if defined(RAYMAN2_USER_FOLDER)
     strcpy(szIniPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
 #elif !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(szIniPath, 0x104);
+    GetWindowsDirectoryA(szIniPath, MAX_PATH);
 #else
     strcpy(szIniPath, ".");
 #endif
     strcat(szIniPath, UBIINI_FILE);                              /* 0x0049f40c */
 
     /* 0x4a6abc */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDllFileName(szValue);   /* 0x00421e60 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDllName(szValue);   /* 0x00421e80 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDriverName(szValue);     /* 0x00421eb0 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDeviceName(szValue);     /* 0x00421ee0 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetModeByString(szValue);           /* 0x00421f10 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, 0xff, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_PC_fn_vParseTexturesMemIni(szValue);    /* 0x00424ef0 */
 
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, 0x104, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, MAX_PATH, szIniPath);
     if (_stricmp(szValue, UBIINI_V_NULL) == 0)                   /* 0x0049f450 */
         GAM_PC_fn_vMSPrtSrcSetParticuleRate(0.0f);   /* 0x00414e70 */
     bHasRate = 0;
@@ -797,9 +797,9 @@ void GAM_fn_vReadUbiIniFileForGame(void)
         GAM_PC_fn_vMSPrtSrcSetParticuleRate(xRate);  /* 0x00414e70 */
 
     /* 0x0049f430 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, 0x104, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, MAX_PATH, szIniPath);
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lSoundOnHD);
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, 0x104, szIniPath);
+    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, MAX_PATH, szIniPath);
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lComplete);
 }
 

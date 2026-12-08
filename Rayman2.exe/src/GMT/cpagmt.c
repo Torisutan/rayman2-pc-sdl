@@ -156,8 +156,8 @@ void __cdecl GMT_fn_vDestroyFor3DOS(GMT_tdxHandleToGameMaterial _hOld)
     {
         Mmg_fn_vGiveInformationBlock(gmt_pal_ch, gmt_pal_mode, (void *)MMG_g_p_GmtPalBlockInfo);
 
-        if ((unsigned long)_hOld <  (unsigned long)gmt_pal_bounds_lo ||
-            (unsigned long)_hOld >  (unsigned long)gmt_pal_bounds_hi)
+        if ((char *)_hOld <  (char *)gmt_pal_bounds_lo ||
+            (char *)_hOld >  (char *)gmt_pal_bounds_hi)
         {
             Mmg_fn_v_SetModeAlloc(gmt_pal_ch, 0xff, 0);
         }

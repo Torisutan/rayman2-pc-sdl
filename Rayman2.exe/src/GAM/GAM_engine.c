@@ -72,7 +72,8 @@ extern void __cdecl GAM_PC_fn_vCloseExternalCtrlFile(void);
 #include "IPT/IPT_Main.h"
 #include "GAM/Micros.h"
 
-#include "GLI/GLD.h"    #include "MOR/MOR.h"
+#include "GLI/GLD.h"
+#include "MOR/MOR.h"
 #include "MGT/MGTProto.h"
 
 #include "GEO/GeoMem.h"
@@ -91,7 +92,7 @@ extern struct IPT_tdstInput_ IPT_g_hInputStructure;
 #include "GAM/GamSave.h"
 
 extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
-extern void (__cdecl *p_fn_vDisplayAll)(void);   /* 0x0049F380 */
+extern void (*p_fn_vDisplayAll)();              /* 0x0049F380 */
 
 #include "MMG/CpaMmg.h"
 

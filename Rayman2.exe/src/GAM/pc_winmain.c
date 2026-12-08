@@ -1,4 +1,5 @@
 #include "GAM/GAM_pc.h"
+#include <pbt.h>
 #include "GAM/GAM_globals.h"
 #include "GAM/GAM_types.h"
 #include "GLI/misc_trivial.h"
@@ -105,7 +106,7 @@ void (__cdecl *p_fn_vNetEngine)(void)          = fn_vEmptyFunction;
 /* 0x0049F37C */
 void (__cdecl *p_fn_vEngine)(void)             = fn_vEmptyFunction;
 /* 0x0049F380 */
-void (__cdecl *p_fn_vDisplayAll)(void)         = fn_vEmptyFunction;
+void (*p_fn_vDisplayAll)()                     = fn_vEmptyFunction;
 
 #ifndef USE_SDL
 /* 0x004E0ED8 */
@@ -183,7 +184,7 @@ void GAM_PC_fn_vClearAndFlipDevice(void)
 {
 
     GLD_bClearDevice(g_hDeviceHandle);
-    GLD_bFlipDeviceWithSynchro(g_hDeviceHandle, 0xFF);
+    GLD_bFlipDeviceWithSynchro(g_hDeviceHandle, C_NoSynchro);
 }
 
 #ifndef USE_SDL
@@ -553,7 +554,7 @@ void GAM_PC_fn_vPostWindowCmd(unsigned short uwCmd)
             PostMessageA((HWND)(*g_hWnd), WM_USER, 0x22, 0);
             break;
         case 0x24:
-            PostMessageA((HWND)(*g_hWnd), WM_USER, 0x24, 0);
+            PostMessageA((HWND)(*g_hWnd), WM_USER, C_uiWinCm_RequestMessageBox, 0);
             break;
         case 0x25:
             PostMessageA((HWND)(*g_hWnd), WM_USER, 0x25, 0);
@@ -825,7 +826,7 @@ int GAM_PC_fn_vDispatchWmUser(WPARAM wParam, LPARAM lParam)
             }
             break;
 
-        case 0x24:
+        case C_uiWinCm_RequestMessageBox:
         {
             int iResult;
             GAM_PC_tdstMessageBoxRequest *p_stRequest = (GAM_PC_tdstMessageBoxRequest *)lParam;
@@ -870,7 +871,7 @@ int GAM_PC_fn_vHandleWmPowerBroadcast(WPARAM wParam, LPARAM lParam,
         case 3:
         case 9:
         case 10:
-        case 0xB:
+        case PBT_APMOEMEVENT:
             break;
 
         case 4:
@@ -983,7 +984,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         _emit 0x90
     }
 #ifndef RAYMAN2_LOCAL_UBIINI
-    GetWindowsDirectoryA(szIniPath, 0x104);
+    GetWindowsDirectoryA(szIniPath, sizeof(szIniPath));
     strcat(szIniPath, "\\UbiSoft");
     if (_access(szIniPath, 0) != 0)
     {
@@ -1089,7 +1090,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
     int       iCxFixedFrame, iCyFixedFrame, iCyCaption;
     HWND      hWnd;
 
-    wc.style         = 0x3003;
+    wc.style         = CS_HREDRAW | CS_VREDRAW | CS_BYTEALIGNCLIENT | CS_BYTEALIGNWINDOW;
     wc.lpfnWndProc   = GAM_fn_WndProc;
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
@@ -1098,9 +1099,9 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
     /* the exe's icon group 1 (taskbar, title bar) instead of the system one; DEVIATIONS 12 */
     wc.hIcon         = LoadIconA(hInstance, (LPCSTR)1);
 #else
-    wc.hIcon         = LoadIconA(NULL, (LPCSTR)0x7F00);
+    wc.hIcon         = LoadIconA(NULL, IDI_APPLICATION);
 #endif /* RAYMAN2_WINDOW_ICON */
-    wc.hCursor       = LoadCursorA(NULL, (LPCSTR)0x7F00);
+    wc.hCursor       = LoadCursorA(NULL, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)6;
     wc.lpszMenuName  = NULL;
     wc.lpszClassName = GAM_PC_SZ_WNDCLASS;  /* 0x0049F0A0 */
@@ -1119,7 +1120,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
         0,
         GAM_PC_SZ_WNDCLASS,  /* 0x0049F0A0 */
         GAM_PC_SZ_WNDCLASS,
-        0x80CF0000UL,
+        WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
         1, 1,
         iCxFixedFrame * 2 + 0x140,
         iCyCaption + 200 + iCyFixedFrame * 2,
@@ -1209,7 +1210,7 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
 
     if (uMsg < 0x11)
     {
-        if (uMsg == 0x10)
+        if (uMsg == WM_CLOSE)
         {
             PostMessageA((HWND)*g_hWnd, 2  , 0, 0);
             lResult = 1;
@@ -1231,12 +1232,12 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
     }
     else if (uMsg < 0x20)
     {
-        if (uMsg == 0x1F)
+        if (uMsg == WM_CANCELMODE)
         {
             iReturnFromHandler = GAM_PC_fn_vEnterPauseOnDeactivate(1);
             iHandled = iReturnFromHandler;
         }
-        else if (uMsg == 0x1C)
+        else if (uMsg == WM_ACTIVATEAPP)
         {
             if (GAM_PC_g_ulNoPauseThisTime != 0)  /* 0x004A6AAC */
             {
@@ -1256,13 +1257,13 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
     }
     else if (uMsg < 0x49)
     {
-        if (uMsg == 0x48)
+        if (uMsg == WM_POWER)
         {
             iReturnFromHandler =
                 GAM_PC_fn_vHandleWmPowerBroadcast(wParam, lParam, &lResult);
             iHandled = iReturnFromHandler;
         }
-        else if (uMsg == 0x24)
+        else if (uMsg == WM_GETMINMAXINFO)
         {
             int iCySize = GetSystemMetrics(SM_CYSIZE);
             MINMAXINFO *p_stMinMax = (MINMAXINFO *)lParam;
@@ -1277,7 +1278,7 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
     }
     else if (uMsg < 0xA1)
     {
-        if (uMsg == 0xA0)
+        if (uMsg == WM_NCMOUSEMOVE)
         {
             if (GAM_PC_g_ulPausePending != 0
                 && GAM_PC_g_ulPauseFlag != 0)
@@ -1286,21 +1287,21 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
                 lResult = 0;
             }
         }
-        else if (uMsg == 0x86)
+        else if (uMsg == WM_NCACTIVATE)
         {
             iHandled = 0;
         }
     }
     else if (uMsg < 0x105)
     {
-        if (uMsg == 0x104)
+        if (uMsg == WM_SYSKEYDOWN)
         {
-            if (wParam == 0xD)
+            if (wParam == VK_RETURN)
             {
                 IPT_fn_vResetInputEntry();   /* 0x42e090 */
                 IPT_PC_fn_vDesactivateAllEntryElements();
             }
-            else if (wParam == 0x12
+            else if (wParam == VK_MENU
                      && GAM_PC_g_ulPausePending != 0
                      && GAM_PC_g_ulPauseFlag != 0)
             {
@@ -1308,7 +1309,7 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
                 lResult = 0;
             }
         }
-        else if (uMsg >= 0xA1 && uMsg <= 0xA9
+        else if (uMsg >= WM_NCLBUTTONDOWN && uMsg <= WM_NCMBUTTONDBLCLK
                  && GAM_PC_g_ulPausePending != 0
                  && GAM_PC_g_ulPauseFlag != 0)
         {
@@ -1318,31 +1319,31 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
     }
     else if (uMsg < 0x113)
     {
-        if (uMsg == 0x112)
+        if (uMsg == WM_SYSCOMMAND)
         {
             if (wParam < 0xF011)
             {
-                if (wParam != 0xF010 && wParam != 0xF000)
+                if (wParam != SC_MOVE && wParam != SC_SIZE)
                 {
 
                 }
             }
             else if (wParam < 0xF061)
             {
-                if (wParam == 0xF060)
+                if (wParam == SC_CLOSE)
                 {
                     PostMessageA((HWND)*g_hWnd, 2  , 0, 0);
                     iHandled = 1;
                     lResult = 1;
                 }
-                else if (wParam == 0xF020)
+                else if (wParam == SC_MINIMIZE)
                 {
                     iReturnFromHandler = GAM_PC_fn_vEnterPauseOnDeactivate(1);
                     iHandled = iReturnFromHandler;
                 }
 
             }
-            else if (wParam == 0xF100)
+            else if (wParam == SC_KEYMENU)
             {
 
                 if (GAM_PC_g_ulPausePending != 0
@@ -1352,7 +1353,7 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
                     lResult = 0;
                 }
             }
-            else if (wParam == 0xF140 || wParam == 0xF170)
+            else if (wParam == SC_SCREENSAVE || wParam == SC_MONITORPOWER)
             {
 
                 iHandled = 1;
@@ -1361,13 +1362,13 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
     }
     else
     {
-        if (uMsg == 0x218)
+        if (uMsg == WM_POWERBROADCAST)
         {
             iReturnFromHandler =
                 GAM_PC_fn_vHandleWmPowerBroadcast(wParam, lParam, &lResult);
             iHandled = iReturnFromHandler;
         }
-        else if (uMsg == 0x400)    /* 0x00402532 */
+        else if (uMsg == WM_USER)  /* 0x00402532 */
         {
             iReturnFromHandler = GAM_PC_fn_vDispatchWmUser(wParam, lParam);
             iHandled = iReturnFromHandler;
@@ -1389,13 +1390,13 @@ int GAM_PC_fn_lDispatchAppMessage(MSG *p_msg)
 
     switch (p_msg->message)
     {
-    case 0x001C:
+    case WM_ACTIVATEAPP:
         if (p_msg->wParam != 0)
             iRet = GAM_PC_fn_vRestoreEngineOnActivate();  /* 0x49B1D0 */
         else
             iRet = GAM_PC_fn_vEnterPauseOnDeactivate(1);
         break;
-    case 0x0400:
+    case WM_USER:
         iRet = GAM_PC_fn_vDispatchWmUser(p_msg->wParam, p_msg->lParam);
         break;
     }

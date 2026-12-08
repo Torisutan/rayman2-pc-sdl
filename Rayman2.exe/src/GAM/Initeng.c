@@ -165,7 +165,7 @@ unsigned char __cdecl fn_bPlayerSaveGameGeneral(char *szPath);   /* 0x004103f0 *
 unsigned char __cdecl fn_bLevelSaveGameItSelf(char *szPath);     /* 0x00410400 */
 
 extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
-extern void (__cdecl *p_fn_vDisplayAll)(void);   /* 0x0049F380 */
+extern void (*p_fn_vDisplayAll)();              /* 0x0049F380 */
 
 /* 0x500554 */
 extern void __cdecl SND_fn_vKillAllObjectSound(void);
@@ -191,15 +191,15 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     extern unsigned int *GAM_PC_g_p_ulFixInfo;               /* 0x4B72F0 */
     extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix; /* 0x510BA0 */
     extern long HIE_g_lNbMatrixInStack;                     /* 0x4B98D4 */
-    extern unsigned long g_hCollisionGeoObj;                /* 0x50036C */
-    extern unsigned long g_hStaticCollisionGeoObj;          /* 0x501404 */
+    extern ACP_tdxHandleOfObject g_hCollisionGeoObj;        /* 0x50036C */
+    extern ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;  /* 0x501404 */
     extern struct IPT_tdstInput_ IPT_g_hInputStructure;     /* 0x509E60 */
 
     char szFixSnaPath[0x218];
     char szFixGptPath[0x114];
     FIL_tdxHandleToFileNameList hSavedLevelNameList;
     struct IPT_tdstHistoricElement_ *hSavedEventHistoric;   /* 0x50A578 */
-    unsigned long aulSavedTableA[19];        /* 0x509E74 */
+    struct INO_tdstDevice_ *a_hSavedINODevice[IPT_E_NumberOfDeviceEvent];   /* 0x509E74 */
     unsigned char aucSavedFlagsB[19];        /* 0x509E61 */
     unsigned char ucSavedOnePad;             /* 0x509E60 */
     unsigned char ucSavedAzerty;             /* 0x50A53E */
@@ -286,8 +286,8 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     } while (pulCur != pulEnd);
 
     SNA_PC_vReadAndRelocateBlock((int *)&HIE_g_lNbMatrixInStack, 4);
-    g_hCollisionGeoObj = SNA_PC_ulReadAndRelocateLong();
-    g_hStaticCollisionGeoObj = SNA_PC_ulReadAndRelocateLong();
+    g_hCollisionGeoObj = (ACP_tdxHandleOfObject)SNA_PC_ulReadAndRelocateLong();
+    g_hStaticCollisionGeoObj = (ACP_tdxHandleOfObject)SNA_PC_ulReadAndRelocateLong();
     SNA_PC_vReadAndRelocateBlock((int *)&stFixIptBlock, sizeof(stFixIptBlock));
     IPT_g_hEngineMonitoredEntry = stFixIptBlock.hEngineMonitoredEntry;
 
@@ -295,18 +295,18 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     ucSavedAzerty = IPT_g_hInputStructure.ucKeyboardType;
     ucSavedOnePad = IPT_g_hInputStructure.ucOnePadActivate;
     memcpy(aucSavedFlagsB, IPT_g_hInputStructure.p_ucValideAndActiveDevice, sizeof(IPT_g_hInputStructure.p_ucValideAndActiveDevice));
-    memcpy(aulSavedTableA, IPT_g_hInputStructure.a_hINODevice, sizeof(IPT_g_hInputStructure.a_hINODevice));
+    memcpy(a_hSavedINODevice, IPT_g_hInputStructure.a_hINODevice, sizeof(IPT_g_hInputStructure.a_hINODevice));
 
     IPT_gd_hKeyAndPadDefine = (struct IPT_tdstKeyAndPadDefine_ *)SNA_PC_ulReadAndRelocateLong();
     SNA_PC_vReadAndRelocateBlock((int *)&IPT_g_hInputStructure, sizeof(IPT_g_hInputStructure));
 
     IPT_g_hInputStructure.d_stEntryElementArray = (struct IPT_tdstEntryElement_ *)SNA_PC_ulReadAndRelocateLong();
     IPT_g_hInputStructure.hEventHistoric = hSavedEventHistoric;
-    memcpy(IPT_g_hInputStructure.a_hINODevice, aulSavedTableA, sizeof(IPT_g_hInputStructure.a_hINODevice));
+    memcpy(IPT_g_hInputStructure.a_hINODevice, a_hSavedINODevice, sizeof(IPT_g_hInputStructure.a_hINODevice));
     memcpy(IPT_g_hInputStructure.p_ucValideAndActiveDevice, aucSavedFlagsB, sizeof(IPT_g_hInputStructure.p_ucValideAndActiveDevice));
     IPT_g_hInputStructure.ucOnePadActivate = ucSavedOnePad;
     IPT_g_hInputStructure.ucKeyboardType = ucSavedAzerty;
-    SNA_PC_vReadAndRelocateBlock((int *)&FON_g_stGeneral, 0x14);
+    SNA_PC_vReadAndRelocateBlock((int *)&FON_g_stGeneral, sizeof(FON_g_stGeneral));
 
     SNA_PC_vReadRawArray(tdstStacks, eStackNbMax, sizeof(tdstStackInfos));
 
@@ -464,13 +464,13 @@ void fn_vInitDeadLoop(void)
             if (hMaincharacter != NULL)
             {
 
-                pvDst = SAI_fn_p_vGetTableValuePointerOf((void *)&M_GetMSHandle(hMaincharacter, 3dData)->stGLIObjectMatrix, 0x32);
-                memcpy(pvDst, &GAM_g_stMainCharacterPosition, 0x16 * 4);
+                pvDst = SAI_fn_p_vGetTableValuePointerOf((void *)&M_GetMSHandle(hMaincharacter, 3dData)->stGLIObjectMatrix, M_3dData_SAIFlags);
+                memcpy(pvDst, &GAM_g_stMainCharacterPosition, sizeof(POS_tdstCompletePosition));
             }
             if (GAM_g_h_StdCamCaracter != NULL)
             {
-                pvDst = SAI_fn_p_vGetTableValuePointerOf((void *)&M_GetMSHandle(GAM_g_h_StdCamCaracter, 3dData)->stGLIObjectMatrix, 0x32);
-                memcpy(pvDst, &GAM_g_stMainCameraPosition, 0x16 * 4);
+                pvDst = SAI_fn_p_vGetTableValuePointerOf((void *)&M_GetMSHandle(GAM_g_h_StdCamCaracter, 3dData)->stGLIObjectMatrix, M_3dData_SAIFlags);
+                memcpy(pvDst, &GAM_g_stMainCameraPosition, sizeof(POS_tdstCompletePosition));
             }
         }
         g_stEngineStructure.bResurection = 0;
@@ -550,7 +550,7 @@ void GAM_PC_fn_vCheckMemoryCanary(void)
     {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x15,
-                                -1, 0xff, 0xff, (char *)0);
+                                -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)0);
     }
 }
 
@@ -645,7 +645,7 @@ void GAM_PC_fn_vInitEngineModules(void)
     /* 0x004508a0 */
     unsigned char ucCond;
 
-    if (g_ucGameModuleId == 0xff)
+    if (g_ucGameModuleId == C_ucModuleNotInitialized)
         g_ucGameModuleId = Erm_fn_ucInitErrMsg();
 
     FIL_PC_fn_vInitTempPath();
@@ -899,7 +899,7 @@ void fn_vInitLevelLoop(void)
                     p_stSuperObj->hFatherDyn      = (HIE_tdstSuperObject *)SNA_ulReadAndRelocateLong();
                     *(int *)&p_stSuperObj->fTransparenceLevel = iSaveBlock488;
                     if (GAM_PC_g_ucFirstLevelLoadDone == 0)
-                        p_stActor->h_StandardGame->ucMiscFlags &= 0xf7;
+                        p_stActor->h_StandardGame->ucMiscFlags &= ~GAM_C_AllSecondPassDone;
                     else if (((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(p_stSuperObj))->h_Dynam != NULL)
                         fn_vDynamInit(p_stActor, 0);
                 }
@@ -918,7 +918,7 @@ void fn_vInitLevelLoop(void)
             SECT_hFatherSector = (HIE_tdstSuperObject *)v;
         }
         GAM_PC_g_p_stMapLinkPosList = (GAM_PC_tdstMapLinkPos *)SNA_ulReadAndRelocateLong();
-        SNA_PC_vReadAndRelocateBlock((void *)&g_stAlways, 0x1c);   /* 0x004a6b18 */
+        SNA_PC_vReadAndRelocateBlock((void *)&g_stAlways, sizeof(g_stAlways));   /* 0x004a6b18 */
         g_stAlways.ALW_h_LstAlwaysModel.hFirstElementDyn = (ALW_tdxHandleToModelList)SNA_ulReadAndRelocateLong();  /* 0x004a6b1c */
         g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = (ALW_tdxHandleToModelList)SNA_ulReadAndRelocateLong();   /* 0x004a6b20 */
 
@@ -1208,7 +1208,7 @@ void fn_vInitLevelLoop(void)
 #endif
 
     szSaveFirstName[0] = '\0';
-    GLI_PC_fn_vReadIniString((char *)GAM_LL_szRegSection, (char *)GAM_LL_szRegLanguage, 0x104, szSaveFirstName);
+    GLI_PC_fn_vReadIniString((char *)GAM_LL_szRegSection, (char *)GAM_LL_szRegLanguage, sizeof(szSaveFirstName), szSaveFirstName);
     GAM_g_ucCurrentLanguage = 0;
     if (g_stEngineStructure.ucNbLanguages != 0)
     {

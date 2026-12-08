@@ -190,7 +190,7 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
     float               xAxisY;
     float               xDepthX;
     float               xDepthY;
-    float               xUV[2];
+    ACP_tdst2DUVValues  stUV;
     int                 bHit;
     int                 iCount;
     long                i;
@@ -352,9 +352,9 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
                                                       stVertex.xX, stVertex.xY);
 
             GEO_vSetPointOfObject(p_ucElem, &stVertex, 0);
-            xUV[0] = 0.0f;
-            xUV[1] = 0.0f;
-            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 0, xUV);
+            stUV.xU = 0.0f;
+            stUV.xV = 0.0f;
+            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 0, &stUV);
 
             stDouble.xX = stHit.xX + stHit.xX;
             stDouble.xY = stHit.xY + stHit.xY;
@@ -363,26 +363,26 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
             stVertex.xY = stDouble.xY - stVertex.xY;
             stVertex.xZ = stDouble.xZ - stVertex.xZ;
             GEO_vSetPointOfObject(p_ucElem, &stVertex, 2);
-            xUV[0] = 1.0f;
-            xUV[1] = 1.0f;
-            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 2, xUV);
+            stUV.xU = 1.0f;
+            stUV.xV = 1.0f;
+            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 2, &stUV);
 
             stVertex.xX = xDepthY + xAxisX + stHit.xX;
             stVertex.xY = (xAxisY - xDepthX) + stHit.xY;
             stVertex.xZ = SHW_fn_vComputeZofShadowPoint(&stHit, &stNormal, xInvZ,
                                                       stVertex.xX, stVertex.xY);
             GEO_vSetPointOfObject(p_ucElem, &stVertex, 1);
-            xUV[0] = 1.0f;
-            xUV[1] = 0.0f;
-            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 1, xUV);
+            stUV.xU = 1.0f;
+            stUV.xV = 0.0f;
+            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 1, &stUV);
 
             stVertex.xX = stDouble.xX - stVertex.xX;
             stVertex.xY = stDouble.xY - stVertex.xY;
             stVertex.xZ = stDouble.xZ - stVertex.xZ;
             GEO_vSetPointOfObject(p_ucElem, &stVertex, 3);
-            xUV[0] = 0.0f;
-            xUV[1] = 1.0f;
-            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 3, xUV);
+            stUV.xU = 0.0f;
+            stUV.xV = 1.0f;
+            GEO_vSetUVOfIndexedTriangles(p_ucElem, 0, 3, &stUV);
 
             GEO_vSetFaceOfIndexedTriangles(p_ucElem, 0, 0, 0, 3, 1);
             GEO_vSetIndexedUVOfFaceOfIndexedTriangles(p_ucElem, 0, 0, 0, 3, 1);

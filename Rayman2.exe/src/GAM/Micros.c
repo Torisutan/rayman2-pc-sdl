@@ -77,64 +77,64 @@ long RetObjetSonoreSwitchMusic(SND_tdxHandle indice,long toto)
 long __cdecl GMT_fn_hGetSoundMaterial(GMT_tdxHandleToGameMaterial _hGameMat);
 
 /* 0x00409F50 */
-long __cdecl RetObjetSonoreXAnim(void *hObj)
+long __cdecl RetObjetSonoreXAnim(long indice)
 {
     MTH3D_tdstVector stPos;
-    POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)hObj), &stPos);
+    POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdxHandleToSuperObject)indice), &stPos);
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xX));
 }
-long __cdecl RetObjetSonoreYAnim(void *hObj)
+long __cdecl RetObjetSonoreYAnim(long indice)
 {
     MTH3D_tdstVector stPos;
-    POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)hObj), &stPos);
+    POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdxHandleToSuperObject)indice), &stPos);
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xY));
 }
-long __cdecl RetObjetSonoreZAnim(void *hObj)
+long __cdecl RetObjetSonoreZAnim(long indice)
 {
     MTH3D_tdstVector stPos;
-    POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdstSuperObject *)hObj), &stPos);
+    POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdxHandleToSuperObject)indice), &stPos);
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xZ));
 }
 /* 0x00409FE0 */
-long __cdecl RetObjetSonoreVXAnim(void *indice)
+long __cdecl RetObjetSonoreVXAnim(long indice)
 {
     DNM_tdstDynamics *p_stDynamics;
 
     MTH3D_tdstVector stVertex;
 
-    if( !M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam) )
+    if( !M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam) )
        return 0;
-    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam))) == NULL)
+    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam))) == NULL)
 		return 0;
 
 	MTH3D_M_vCopyVector(&stVertex, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));
 
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xX));
 }
-long __cdecl RetObjetSonoreVYAnim(void *indice)
+long __cdecl RetObjetSonoreVYAnim(long indice)
 {
     DNM_tdstDynamics *p_stDynamics;
 
     MTH3D_tdstVector stVertex;
 
-    if( !M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam) )
+    if( !M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam) )
        return 0;
-    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam))) == NULL)
+    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam))) == NULL)
 		return 0;
 
 	MTH3D_M_vCopyVector(&stVertex, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));
 
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xY));
 }
-long __cdecl RetObjetSonoreVZAnim(void *indice)
+long __cdecl RetObjetSonoreVZAnim(long indice)
 {
     DNM_tdstDynamics *p_stDynamics;
 
     MTH3D_tdstVector stVertex;
 
-    if( !M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam) )
+    if( !M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam) )
        return 0;
-    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdstSuperObject *)indice,Dynam))) == NULL)
+    if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam))) == NULL)
 		return 0;
 
 	MTH3D_M_vCopyVector(&stVertex, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));

@@ -48,10 +48,10 @@ static __inline uint32_t GLI_AveragePair32(uint32_t ulA, uint32_t ulB)
 }
 
 #define GLI_M_vAveragePair32Chroma(Dst, ulA, ulB, ulChroma)                 \
-    if ((((ulA) ^ (ulChroma)) & 0x00ffffffu) != 0) {                        \
-        if ((((ulB) ^ (ulChroma)) & 0x00ffffffu) != 0) {                    \
+    if ((((ulA) ^ (ulChroma)) & 0x00ffffffu) != 0) {   \
+        if ((((ulB) ^ (ulChroma)) & 0x00ffffffu) != 0) {   \
             (Dst) = GLI_AveragePair32((ulA), (ulB));                        \
-            if ((((ulChroma) ^ (Dst)) & 0x00ffffffu) == 0) (Dst) ^= 0x100u; \
+            if ((((ulChroma) ^ (Dst)) & 0x00ffffffu) == 0) (Dst) ^= 0x100u;   \
         }                                                                   \
         else (Dst) = (ulA);                                                 \
     }                                                                       \
@@ -348,10 +348,10 @@ void __cdecl GLI_PC_fn_vExpandRows32B(uint32_t *pBuffer, int lHeight, int lWidth
 #define GLI_M_ColorKeySubNeighbour(ulPix)                                   \
     {                                                                       \
         ulNeigh = (ulPix);                                                  \
-        if ((ulNeigh & 0xff000000u) != 0) {                                 \
-            xR -= (float)((ulNeigh >> 16) & 0xffu) * (1.0f / -9.0f);        \
-            xG -= (float)((ulNeigh >>  8) & 0xffu) * (1.0f / -9.0f);        \
-            xB -= (float)( ulNeigh        & 0xffu) * (1.0f / -9.0f);        \
+        if ((ulNeigh & 0xff000000u) != 0) {   \
+            xR -= (float)((ulNeigh >> 16) & 0xffu) * (1.0f / -9.0f);   \
+            xG -= (float)((ulNeigh >>  8) & 0xffu) * (1.0f / -9.0f);   \
+            xB -= (float)( ulNeigh        & 0xffu) * (1.0f / -9.0f);   \
         }                                                                   \
     }
 
@@ -561,7 +561,7 @@ void __cdecl GLI_PC_fn_vAverageDwordPairs(unsigned long *p_ulSrc, long *p_lDst, 
     if (1 < lHalf) {
         p_lEnd = p_lDst + lHalf * lStride;
         for (; p_lDst < p_lEnd; p_lDst = p_lDst + 1) {
-            *p_lDst = (long)(((p_ulSrc[1] >> 1) & 0x7f7f7f7ful) + ((*p_ulSrc >> 1) & 0x7f7f7f7ful));
+            *p_lDst = (long)(((p_ulSrc[1] >> 1) & GLI_PC_C_ulHalfSumMask) + ((*p_ulSrc >> 1) & GLI_PC_C_ulHalfSumMask));
             p_ulSrc = p_ulSrc + 2;
         }
     }
@@ -579,7 +579,7 @@ void __cdecl GLI_PC_fn_vAverageDwordPairsOfRows(unsigned long *p_ulSrc, long *p_
             lCol = lRowLen;
             if (0 < lRowLen) {
                 do {
-                    *p_lDst = (long)(((p_ulSrc[lRowLen] >> 1) & 0x7f7f7f7ful) + ((*p_ulSrc >> 1) & 0x7f7f7f7ful));
+                    *p_lDst = (long)(((p_ulSrc[lRowLen] >> 1) & GLI_PC_C_ulHalfSumMask) + ((*p_ulSrc >> 1) & GLI_PC_C_ulHalfSumMask));
                     p_lDst = p_lDst + 1;
                     p_ulSrc = p_ulSrc + 1;
                     lCol = lCol - 1;
@@ -630,7 +630,7 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceA(void *p_stTexture, char *p_szFileName
     if (ucBpp_shifted == 32) {
 
         uint32_t ulAlphaAnd = 0xffffffffu;
-        pTex->ulTextureCaps |= 0x08u;
+        pTex->ulTextureCaps |= GLI_C_lAlphaTexture;
         ulPixCount = (uint32_t)(stGF.stFileHeader.ulWidth & 0xffff)
                    * (uint32_t)(stGF.stFileHeader.ulHeight & 0xffff);
         p_ucSrc = stGF.p_ucBitMap + 1;
@@ -645,11 +645,11 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceA(void *p_stTexture, char *p_szFileName
             p_ucSrc     += 4;
         }
         if ((ulAlphaAnd & 0xf0000000u) == 0xf0000000u) {
-            pTex->ulTextureCaps &= 0xfffffff7u;
+            pTex->ulTextureCaps &= ~GLI_C_lAlphaTexture;
         }
         ulFlags = pTex->ulTextureCaps;
-        if ((ulFlags & 0x08u) != 0 && (ulFlags & 0x20u) != 0) {
-            pTex->ulTextureCaps = ulFlags & 0xffffffdfu;
+        if ((ulFlags & GLI_C_lAlphaTexture) != 0 && (ulFlags & GLI_C_lAddTransparencyTexture) != 0) {
+            pTex->ulTextureCaps = ulFlags & ~GLI_C_lAddTransparencyTexture;
         }
     } else if (ucBpp_shifted == 24) {
 
@@ -712,7 +712,9 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceA(void *p_stTexture, char *p_szFileName
         }
     } else {
 
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 6, -1, 0xff, 0xff, p_szFileName);
+        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, C_ucErmDefaultChannel,
+                                6, C_lErmNoDebugData,
+                                C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, p_szFileName);
     }
 
     GLI_PC_fn_vFreeIfNotNull((void **)&stGF.p_ucBitMap);
@@ -752,7 +754,7 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceB(void *p_stTexture, char *p_szFileName
 
         if (ucBpp_shifted == 32) {
             uint32_t ulAlphaAnd = 0xffffffffu;
-            pTex->ulTextureCaps |= 0x08u;
+            pTex->ulTextureCaps |= GLI_C_lAlphaTexture;
             ulPixCount = (uint32_t)(stGF.stFileHeader.ulHeight & 0xffff)
                        * (uint32_t)(stGF.stFileHeader.ulWidth  & 0xffff);
             p_ucSrc = stGF.p_ucBitMap + 1;
@@ -767,7 +769,7 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceB(void *p_stTexture, char *p_szFileName
                 p_ucSrc     += 4;
             }
             if ((ulAlphaAnd & 0xf0000000u) == 0xf0000000u) {
-                pTex->ulTextureCaps &= 0xfffffff7u;
+                pTex->ulTextureCaps &= ~GLI_C_lAlphaTexture;
             }
 
         } else if (ucBpp_shifted == 24) {
@@ -787,7 +789,7 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceB(void *p_stTexture, char *p_szFileName
 
             void *p_vPalette;
 
-            pTex->ulTextureCaps |= 0x80u;
+            pTex->ulTextureCaps |= GLI_C_lPaletteTexture;
             p_vPalette = GLI_PC_fn_p_vAlloc(0x400);
             pTex->p_vColorTable = p_vPalette;
             memcpy(p_vPalette, stGF.p_ucBitMap, 0x400);
@@ -795,7 +797,10 @@ void __cdecl GLI_PC_fn_vLoadTextureSourceB(void *p_stTexture, char *p_szFileName
                    (uint32_t)(pTex->uwWidth) *
                    (uint32_t)(pTex->uwHeight) * 8);
         } else {
-            ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 6, -1, 0xff, 0xff, p_szFileName);
+
+            ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, C_ucErmDefaultChannel,
+                                    6, C_lErmNoDebugData,
+                                    C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, p_szFileName);
         }
     }
 
@@ -833,9 +838,9 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
         /* a Dreamcast texture: its PowerVR texture (GLI/GLI_pvrtex.c) */
     } else
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
-    if ((ulCaps & 0x80000000u) != 0) {
+    if ((ulCaps & GLI_C_lTGATexture) != 0) {
         GLI_PC_fn_vLoadTextureSourceA(p_stTexture, pTex->szFileName, pBuffer);
-    } else if ((ulCaps & 0x40000000u) != 0) {
+    } else if ((ulCaps & GLI_C_lBMPTexture) != 0) {
         GLI_PC_fn_vLoadTextureSourceB(p_stTexture, pTex->szFileName, pBuffer);
     } else {
         return;
@@ -846,22 +851,22 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
     pTex->uwWidth = uwSavedWidth;
 
     if ((pTex->ucCyclingMode & 0x10) != 0) {
-        pTex->ucCyclingMode |= 0x0c;
+        pTex->ucCyclingMode |= GLI_C_lMirrorUV;
     }
     ucCyclingMode = pTex->ucCyclingMode;
-    if ((ucCyclingMode & 0x0c) != 0 && (GLI_PC_g_stGliCaps.ulTextureCaps & E_TEX_SupportMirror) == 0) {
-        if ((ucCyclingMode & 0x04) != 0) {
+    if ((ucCyclingMode & GLI_C_lMirrorUV) != 0 && (GLI_PC_g_stGliCaps.ulTextureCaps & E_TEX_SupportMirror) == 0) {
+        if ((ucCyclingMode & GLI_C_lMirrorU) != 0) {
             if ((ucCyclingMode & 0x10) != 0) {
-                pTex->ucCyclingMode = ucCyclingMode & 0xfbu;
+                pTex->ucCyclingMode = ucCyclingMode & ~GLI_C_lMirrorU;
             }
-            pTex->ucCyclingMode |= 0x01u;
+            pTex->ucCyclingMode |= GLI_C_lCyclingU;
             GLI_PC_fn_vExpandPixelsBy2_32(pBuffer,
                              (int)pTex->uwRealWidth,
                              (int)pTex->uwRealHeight);
             pTex->uwRealWidth = (unsigned short)(pTex->uwRealWidth << 1);
         }
         ucCyclingMode = pTex->ucCyclingMode;
-        if ((ucCyclingMode & 0x08) != 0) {
+        if ((ucCyclingMode & GLI_C_lMirrorV) != 0) {
 
             pTex->ucCyclingMode = ucCyclingMode;
             if ((ucCyclingMode & 0x10) == 0) {
@@ -869,7 +874,7 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
                                  (int)pTex->uwRealWidth,
                                  (int)pTex->uwRealHeight);
             } else {
-                pTex->ucCyclingMode = ucCyclingMode & 0xf7u;
+                pTex->ucCyclingMode = ucCyclingMode & ~GLI_C_lMirrorV;
                 GLI_PC_fn_vExpandRows32B(pBuffer,
                                  (int)pTex->uwRealWidth,
                                  (int)pTex->uwRealHeight);
@@ -878,7 +883,7 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
         }
     }
 
-    if ((pTex->ulTextureCaps & 0x400u) != 0) {
+    if ((pTex->ulTextureCaps & GLI_C_lMAATexture) != 0) {
         int lHalfPixels;
         pTex->uwRealHeight =
             (unsigned short)(pTex->uwRealHeight >> 1);
@@ -913,13 +918,14 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
     }
 
     ulCaps = pTex->ulTextureCaps;
-    if ((ulCaps & 0x902u) != 0) {
+    if ((ulCaps & (GLI_C_lNZTexture | GLI_C_lAlphaTest | GLI_C_lProceduralTexture)) != 0) {
         if ((GLI_PC_g_stGliCaps.ulDriverCaps & E_DRV_SupportAlphaTest) != 0) {
-            if ((ulCaps & 0x808u) != 0) {
-                pTex->ulTextureCaps = (ulCaps & 0xffffffe5u) | 0x900u;
+            if ((ulCaps & (GLI_C_lAlphaTexture | GLI_C_lProceduralTexture)) != 0) {
+                pTex->ulTextureCaps = (ulCaps & ~(GLI_C_lNZFilteredTexture | GLI_C_lAlphaTexture | GLI_C_lNZTexture))
+                                    | (GLI_C_lProceduralTexture | GLI_C_lAlphaTest);
                 return;
             }
-            if ((ulCaps & 0x10u) == 0) {
+            if ((ulCaps & GLI_C_lNZFilteredTexture) == 0) {
                 GLI_PC_fn_vApplyColorKeyAlpha(pBuffer,
                                  (int)pTex->uwWidth,
                                  (int)pTex->uwHeight,
@@ -931,19 +937,19 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
                                  pTex->ulChromakeyColorRGBA);
             }
             pTex->ulTextureCaps =
-                (pTex->ulTextureCaps & 0xffffffedu) | 0x100u;
+                (pTex->ulTextureCaps & ~(GLI_C_lNZFilteredTexture | GLI_C_lNZTexture)) | GLI_C_lAlphaTest;
             return;
         }
-        if ((ulCaps & 0x808u) != 0) {
+        if ((ulCaps & (GLI_C_lAlphaTexture | GLI_C_lProceduralTexture)) != 0) {
             GLI_PC_fn_vReplaceLowAlphaPixels(pBuffer,
                              (int)pTex->uwRealWidth,
                              (int)pTex->uwRealHeight,
                              pTex->ulChromakeyColorRGBA);
             pTex->ulTextureCaps =
-                (pTex->ulTextureCaps & 0xffffffe7u) | 0x800u;
+                (pTex->ulTextureCaps & ~(GLI_C_lNZFilteredTexture | GLI_C_lAlphaTexture)) | GLI_C_lProceduralTexture;
             return;
         }
-        if ((ulCaps & 0x10u) != 0) {
+        if ((ulCaps & GLI_C_lNZFilteredTexture) != 0) {
             GLI_PC_fn_vColorKeyNeighborhoodPassB((int)(intptr_t)p_stTexture, (uint32_t)(uintptr_t)pBuffer);
         }
     }
@@ -1328,7 +1334,7 @@ void __cdecl GLI_RefreshUiSurfaceIfVisible(GLI_PC_tdstProgressUi *p_stUi)
     GLI_PC_fn_vWrite16bBitmapToBackBuffer(p_stUi->p_vBuffer, p_stUi->lBufferDimC, p_stUi->lBufferDim8,
                                           stViewAttr.dwLeftInPixForClip, stViewAttr.dwTopInPixForClip,
                                           stViewAttr.dwRightInPixForClip, stViewAttr.dwBottomInPixForClip);
-    GLD_bFlipDeviceWithSynchro(GLI_PC_g_uwOverlayDevice, 0xff);
+    GLD_bFlipDeviceWithSynchro(GLI_PC_g_uwOverlayDevice, C_NoSynchro);
     hSemaphore = GLI_PC_g_hOverlaySemaphore;
     GAM_PC_M_bReleaseDrawSemaphore(hSemaphore);
 }

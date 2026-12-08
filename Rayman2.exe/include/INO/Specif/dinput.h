@@ -1,6 +1,10 @@
 #ifndef __DINPUT_INCLUDED__
 #define __DINPUT_INCLUDED__
 
+#ifndef DIRECTINPUT_VERSION
+#define DIRECTINPUT_VERSION         0x0500
+#endif
+
 /* 0x0049CEB0 */
 DEFINE_GUID(IID_IDirectInputDevice2A,0x5944E682,0xC92E,0x11CF,0xBF,0xC7,0x44,0x45,0x53,0x54,0x00,0x00);
 
@@ -333,6 +337,12 @@ typedef struct _DIMOUSESTATE {
     BYTE    rgbButtons[4];
 } DIMOUSESTATE, *LPDIMOUSESTATE;
 
+#define DIMOFS_X        FIELD_OFFSET(DIMOUSESTATE, lX)
+#define DIMOFS_Y        FIELD_OFFSET(DIMOUSESTATE, lY)
+#define DIMOFS_Z        FIELD_OFFSET(DIMOUSESTATE, lZ)
+
+#define DIK_Q               0x10
+
 #define DIK_LCONTROL        0x1D
 #define DIK_LSHIFT          0x2A
 #define DIK_RSHIFT          0x36
@@ -351,9 +361,31 @@ typedef struct _DIMOUSESTATE {
 #define DIK_NUMPAD3         0x51
 #define DIK_NUMPAD0         0x52
 #define DIK_DECIMAL         0x53
+
+#define DIK_F12             0x58
+
+#define DIK_NUMPADENTER     0x9C
+
 #define DIK_RCONTROL        0x9D
 #define DIK_DIVIDE          0xB5
+
+#define DIK_SYSRQ           0xB7
+
 #define DIK_RMENU           0xB8
+
+#define DIK_HOME            0xC7
+#define DIK_UP              0xC8
+#define DIK_PRIOR           0xC9
+#define DIK_LEFT            0xCB
+#define DIK_RIGHT           0xCD
+#define DIK_END             0xCF
+#define DIK_DOWN            0xD0
+#define DIK_NEXT            0xD1
+#define DIK_INSERT          0xD2
+#define DIK_DELETE          0xD3
+#define DIK_LWIN            0xDB
+#define DIK_RWIN            0xDC
+#define DIK_APPS            0xDD
 
 typedef struct DIJOYSTATE {
     LONG    lX;
@@ -366,6 +398,13 @@ typedef struct DIJOYSTATE {
     DWORD   rgdwPOV[4];
     BYTE    rgbButtons[32];
 } DIJOYSTATE, *LPDIJOYSTATE;
+
+#define DIJOFS_X            FIELD_OFFSET(DIJOYSTATE, lX)
+#define DIJOFS_Y            FIELD_OFFSET(DIJOYSTATE, lY)
+#define DIJOFS_Z            FIELD_OFFSET(DIJOYSTATE, lZ)
+#define DIJOFS_RX           FIELD_OFFSET(DIJOYSTATE, lRx)
+#define DIJOFS_RY           FIELD_OFFSET(DIJOYSTATE, lRy)
+#define DIJOFS_RZ           FIELD_OFFSET(DIJOYSTATE, lRz)
 
 #define DIENUM_STOP             0
 #define DIENUM_CONTINUE         1
@@ -410,5 +449,17 @@ typedef struct IDirectInput *LPDIRECTINPUT;
 
 /* 0x00498DC8 */
 extern HRESULT WINAPI DirectInputCreateA(HINSTANCE hinst, DWORD dwVersion, LPDIRECTINPUTA *ppDI, LPUNKNOWN punkOuter);
+
+#define DIERR_OLDDIRECTINPUTVERSION     \
+    MAKE_HRESULT(SEVERITY_ERROR, FACILITY_WIN32, ERROR_OLD_WIN_VERSION)
+
+#define DIERR_OBJECTNOTFOUND            \
+    MAKE_HRESULT(SEVERITY_ERROR, FACILITY_WIN32, ERROR_FILE_NOT_FOUND)
+
+#define DIERR_INPUTLOST                 \
+    MAKE_HRESULT(SEVERITY_ERROR, FACILITY_WIN32, ERROR_READ_FAULT)
+
+#define DIERR_NOTACQUIRED               \
+    MAKE_HRESULT(SEVERITY_ERROR, FACILITY_WIN32, ERROR_INVALID_ACCESS)
 
 #endif

@@ -5,6 +5,7 @@
 #include "GLI/watrplan.h"
 #include "GLI/Material.h"
 #include "GLI/mater_st.h"
+#include "GLI/Texture.h"
 #include "GLI/Proj.h"
 #include "POS/POS_types.h"
 #include "MTH/MTH3D.h"
@@ -134,7 +135,7 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
 
     p_stSub  = p_stGlobals->p_stObj;
     p_stElem = (GEO_tdstElementIndexedTriangles *)((void **)p_stSub->d_stListOfElements)[sIndex];
-    if (p_stGlobals->lCurrentDrawMask & 0x4000000UL) {
+    if (p_stGlobals->lCurrentDrawMask & GLI_C_lIsNotLightAlphaSensitive) {
         if (p_stElem->d_stListOfIndexUsedByThisElement != 0) {
             GLI_PC_fn_vPackVertexColoursIdx((unsigned char *)p_stGlobals,
                                             p_stElem->xNumberOfIndexsUsed,
@@ -213,7 +214,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
         return;
     }
 
-    lMask = lDrawModeMask | 0x100000;
+    lMask = lDrawModeMask | GLI_C_lNotHideWhatIsUnderWater;
     GLI_BIG_GLOBALS->p_stVpt = (struct GLD_tdstViewportAttributes_ *)p_stVpt;
     GLI_BIG_GLOBALS->lHierachDrawMask = lMask;
     GLI_BIG_GLOBALS->lClippingModeMask = 0;
@@ -244,8 +245,8 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
             *g_p_stCurrentInCamCoordsMatrix;
     }
 
-    if ((g_cSinusEffectState == 1 && (lMask & 0x80000000) == 0)
-        || (g_cSinusEffectState == 2 && (lMask & 0x80000000) != 0)
+    if ((g_cSinusEffectState == 1 && (lMask & GLI_C_lHasNotSinusEffect) == 0)
+        || (g_cSinusEffectState == 2 && (lMask & GLI_C_lHasNotSinusEffect) != 0)
         || g_cSinusEffectState == 3)
     {
         ulSavedRadius = MTH_M_ulInterpretFloatAsLong(p_stGeo->xBoudingSphereRadius);
@@ -277,11 +278,11 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
     }
 
     p_stListOfRLI = GLI_PC_g_p_stListOfRLI;
-    if (p_stListOfRLI != NULL && (lMask & 0x1000) != 0)
+    if (p_stListOfRLI != NULL && (lMask & GLI_C_lIsUseRLI) != 0)
     {
         lCount = (short)p_stGeo->xNbPoints;
         GLI_PC_fn_vLoadColorsRLID(GLI_BIG_GLOBALS, p_stListOfRLI, 0, lCount);
-        if ((lMask & 0x20000000) == 0 || g_cSinusEffectState == 3)
+        if ((lMask & GLI_C_lIsNotSinusEffectOnRLI) == 0 || g_cSinusEffectState == 3)
         {
             GLI_PC_fn_vSetSinusEffectVertexColors(GLI_BIG_GLOBALS, 0, lCount);
         }
@@ -308,7 +309,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
                             GLI_BIG_GLOBALS);
     (*GLI_DRV_vComputeFogEffect_PTR)(GLI_BIG_GLOBALS);
 
-    if ((GLI_BIG_GLOBALS->lHierachDrawMask & 0x40000) == 0)
+    if ((GLI_BIG_GLOBALS->lHierachDrawMask & GLI_C_lNotForceZSorting) == 0)
     {
         lCount = (short)p_stGeo->xNbPoints;
         for (i = 0; i < lCount; i++)
@@ -335,7 +336,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
     }
 }
 
-#define GLI_SPRITE_MATERIAL_MASK   0xFFFFFBF7UL
+#define GLI_SPRITE_MATERIAL_MASK   (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface - GLI_C_lIsNotGrided)
 
 void __cdecl GLI_vDraw2DSpriteWithPercent(
     GLD_tdstViewportAttributes *p_stViewport,
@@ -472,19 +473,19 @@ unsigned char __cdecl GLI_PC_fn_bSubmitAngleQuad(void *hCamSector, void *hCamera
     GLI_vSetGlobalAlpha(255.0f);
 
     GLI_BIG_GLOBALS->hCurrentMaterial = hSectorObject->pSkyVisualMaterial;
-    GLI_BIG_GLOBALS->hCurrentMaterial->ulMaterialType = 0xfffffbffUL;
-    GLI_BIG_GLOBALS->lHierachDrawMask = 0xfffffbffUL;
-    GLI_BIG_GLOBALS->lCurrentDrawMask = 0xfffffbffUL;
+    GLI_BIG_GLOBALS->hCurrentMaterial->ulMaterialType = (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface);
+    GLI_BIG_GLOBALS->lHierachDrawMask = (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface);
+    GLI_BIG_GLOBALS->lCurrentDrawMask = (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface);
     ulSavedMode = (unsigned long)GLI_BIG_GLOBALS->xFogIsOn;
     GLI_BIG_GLOBALS->xFogIsOn = 2;
     GLI_BIG_GLOBALS->ulSpecularColorForSprite =
-        (unsigned long)hSectorObject->FogIntensity << 0x18;
+        (unsigned long)hSectorObject->FogIntensity << 24;
 
     GLI_vDoMaterialSelection(GLI_BIG_GLOBALS);
 
     GLI_BIG_GLOBALS->ulColorInitForSprite =
         (GLI_BIG_GLOBALS->ulColorInitForSprite & 0xffffffUL)
-        | ((unsigned long)hSectorObject->FogIntensity << 0x18);
+        | ((unsigned long)hSectorObject->FogIntensity << 24);
 
     (*GLI_DRV_vSetClipWindow_PTR)(
         (float)p_stVptAttr->dwClipLeftInPix,
@@ -550,7 +551,7 @@ void __cdecl GLI_vDoMaterialSelection(
     long                       lG;
     long                       lB;
 
-    if (((p_stGlobals->lHierachDrawMask & 0x100) == 0) || (p_stGlobals->hCurrentMaterial == 0))
+    if (((p_stGlobals->lHierachDrawMask & GLI_C_lIsNotForceDefaultMaterial) == 0) || (p_stGlobals->hCurrentMaterial == 0))
     {
         p_stGlobals->hCurrentMaterial = gs_hDefaultMaterial;
     }
@@ -558,7 +559,7 @@ void __cdecl GLI_vDoMaterialSelection(
     GLI_PC_vRefreshOneCyclingTexture(p_stGlobals->hCurrentMaterial);
     p_stGlobals->p_stCurrentTexture = p_stGlobals->hCurrentMaterial->p_stTexture;
     (*GLI_DRV_vDoOpaqueTextureSelection_PTR)(p_stGlobals);
-    if ((p_stGlobals->lCurrentDrawMask & 0x400000) == 0)
+    if ((p_stGlobals->lCurrentDrawMask & GLI_C_lIsNotChromed) == 0)
     {
         GLI_PC_vProjectVerticesToScreen(p_stGlobals);
     }
@@ -587,7 +588,7 @@ void __cdecl GLI_vDoMaterialSelection(
     }
 
     p_stTexture = p_stGlobals->p_stCurrentTexture;
-    if (p_stTexture != 0 && (p_stTexture->ulTextureCaps & 0x200) != 0)
+    if (p_stTexture != 0 && (p_stTexture->ulTextureCaps & GLI_C_lAAATexture) != 0)
     {
         lG = (long)(p_stGlobals->hCurrentMaterial->stAmbient.xG * 255.0f);
         lR = (long)(p_stGlobals->hCurrentMaterial->stAmbient.xR * 255.0f);
@@ -614,7 +615,7 @@ void __cdecl GLI_vDoMaterialSelection(
         p_stGlobals->GLI_stColorsMul.xA = 0.0f;
         p_stGlobals->GLI_stColorsAdd.xA = 1.0f;
     }
-    else if ((p_stGlobals->lCurrentDrawMask & 0x4000000) != 0)
+    else if ((p_stGlobals->lCurrentDrawMask & GLI_C_lIsNotLightAlphaSensitive) != 0)
     {
         p_stGlobals->GLI_stColorsAdd.xA = xVar11;
         p_stGlobals->GLI_stColorsMul.xA = 0.0f;
@@ -622,8 +623,8 @@ void __cdecl GLI_vDoMaterialSelection(
 
     p_stTexture = p_stGlobals->p_stCurrentTexture;
     if (p_stTexture != (struct GLI_tdstTexture_ *)1 && p_stTexture != 0
-        && (p_stTexture->ulTextureCaps & 0x20) != 0
-        && (p_stGlobals->lCurrentDrawMask & 0x4000000) != 0)
+        && (p_stTexture->ulTextureCaps & GLI_C_lAddTransparencyTexture) != 0
+        && (p_stGlobals->lCurrentDrawMask & GLI_C_lIsNotLightAlphaSensitive) != 0)
     {
         p_stGlobals->GLI_stColorsAdd.xR = xVar11;
         p_stGlobals->GLI_stColorsMul.xR = 0.0f;
@@ -796,8 +797,8 @@ unsigned short __cdecl GLI_PC_fn_usClipQuadToScreenRect(struct GEO_tdstGeometric
     lSelIdx = 0;
     iVar9 = 4;
     do {
-        if ((((ucSinus == 1) && ((ulFlags & 0x80000000UL) == 0)) ||
-             ((ucSinus == 2) && ((ulFlags & 0x80000000UL) != 0))) ||
+        if ((((ucSinus == 1) && ((ulFlags & GLI_C_lHasNotSinusEffect) == 0)) ||
+             ((ucSinus == 2) && ((ulFlags & GLI_C_lHasNotSinusEffect) != 0))) ||
             (ucSinus == 3)) {
             GLI_PC_fn_vOffsetPointBySinusEffect(pfVar8 - 2);
             ucSinus = g_cSinusEffectState;
@@ -1002,7 +1003,7 @@ void __cdecl GLI_PC_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValue
     MTH_tdxReal   *p_xDepth;
     GEO_tdstColor *p_stLastColor;
 
-    if (((GLI_M_WaterDepthColorFlags & 1UL) != 0) && ((GLI_M_WaterDepthColorFlags & 0x40UL) == 0)) {
+    if (((GLI_M_WaterDepthColorFlags & 1UL) != 0) && ((GLI_M_WaterDepthColorFlags & GLI_C_lWaterPlaneNoFog) == 0)) {
         fVar1 = GLI_PC_xNegOneConst / GLI_PC_g_xWaterDepthColorRange;
         p_stColor = p_stGlobals->GLI_aDEF_stColorsRLID + lFirstVertex;
         p_stLastColor = p_stColor + lNbVertices;

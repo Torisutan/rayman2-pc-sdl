@@ -258,7 +258,7 @@ typedef void (__stdcall *t_SND_fn_vAddVolumeLine)(void *pLine);
 #include "MMG/MMG_module.h"
 #include "MMG/MMG_globals.h"
 
-#define SNDERR_MAX_DISPLAYED_ERROR  0x10
+#define SNDERR_MAX_DISPLAYED_ERROR  E_uwSndEndOfWarningLevel2
 
 #if defined(_DLL_COMPILATION_MODE)
 typedef long (__stdcall *t_SND_PlayDriverFn)(tduRefRes, struct SoundParam_ *, long, SND_td_pfn_vSoundCallback, long);
@@ -321,14 +321,14 @@ HMODULE __cdecl SND_pc_fn_hLoadDriverDll(LPCSTR pszSection, HMODULE *phModules, 
 
     /* 0x004588B0 */
     pfn = NULL;
-    FIL_PC_M_ulGetProfileString(pszSection, "Unconditionnal", "None", szValue, 0xff, SND_pc_szCpaIniPath);
+    FIL_PC_M_ulGetProfileString(pszSection, "Unconditionnal", "None", szValue, sizeof(szValue) - 1, SND_pc_szCpaIniPath);
     if (strcmp(szValue, "None") != 0)
     {
         sprintf(szDllPath, "%s\\%s%c%c%c.dll", SND_pc_szDllDir, szValue, 'b', 'v', 'r');
         hLib = LoadLibraryA(szDllPath);
         if (hLib == NULL)
         {
-            SND_fn_vDisplayError(0x0f, szDllPath);
+            SND_fn_vDisplayError(E_uwSndDLLCannotLoadDLL, szDllPath);
         }
         return hLib;
     }
@@ -338,7 +338,7 @@ HMODULE __cdecl SND_pc_fn_hLoadDriverDll(LPCSTR pszSection, HMODULE *phModules, 
     do
     {
         sprintf(szKey, "Test%x", iIndex);
-        FIL_PC_M_ulGetProfileString(pszSection, szKey, "None", szValue, 0xff, SND_pc_szCpaIniPath);
+        FIL_PC_M_ulGetProfileString(pszSection, szKey, "None", szValue, sizeof(szValue) - 1, SND_pc_szCpaIniPath);
         if (strcmp(szValue, "None") != 0)
         {
             for (iProc = 0; iProc < iCount; iProc++)
@@ -351,19 +351,19 @@ HMODULE __cdecl SND_pc_fn_hLoadDriverDll(LPCSTR pszSection, HMODULE *phModules, 
                 if (pfn())
                 {
                     sprintf(szKey, "File%x", iIndex);
-                    FIL_PC_M_ulGetProfileString(pszSection, szKey, "None", szValue, 0xff, SND_pc_szCpaIniPath);
+                    FIL_PC_M_ulGetProfileString(pszSection, szKey, "None", szValue, sizeof(szValue) - 1, SND_pc_szCpaIniPath);
                     bContinue = 0;
                 }
             }
             else
             {
-                SND_fn_vDisplayError(0x0e, szValue);
+                SND_fn_vDisplayError(E_uwSndDLLCannotFindFunction, szValue);
             }
             iIndex++;
         }
         else
         {
-            FIL_PC_M_ulGetProfileString(pszSection, "Default", "None", szValue, 0xff, SND_pc_szCpaIniPath);
+            FIL_PC_M_ulGetProfileString(pszSection, "Default", "None", szValue, sizeof(szValue) - 1, SND_pc_szCpaIniPath);
             bContinue = 0;
         }
     } while (bContinue);
@@ -375,7 +375,7 @@ HMODULE __cdecl SND_pc_fn_hLoadDriverDll(LPCSTR pszSection, HMODULE *phModules, 
         if (hLib == NULL)
         {
             GetLastError();
-            SND_fn_vDisplayError(0x0f, szDllPath);
+            SND_fn_vDisplayError(E_uwSndDLLCannotLoadDLL, szDllPath);
         }
         return hLib;
     }
@@ -470,20 +470,20 @@ void __cdecl SND_pc_fn_vLoadSxdDistances(RollOffParam *p_stRollOff)
     float fBack;
     float fSatur;
 
-    FIL_PC_M_ulGetProfileString("Options", "SXD_DIST_SATUR", "None", szValue, 0xff, SND_pc_szCpaIniPath);
+    FIL_PC_M_ulGetProfileString("Options", "SXD_DIST_SATUR", "None", szValue, sizeof(szValue) - 1, SND_pc_szCpaIniPath);
     if (strcmp(szValue, "None") == 0)
     {
-        p_stRollOff->rDistSatur = 0x7ffffffeL;
+        p_stRollOff->rDistSatur = C_ROLLOFFPARAM_DEFAULT;
     }
     else
     {
         sscanf(szValue, "%f", &fSatur);
         p_stRollOff->rDistSatur = M_DoubleToRealSnd(fSatur);
     }
-    FIL_PC_M_ulGetProfileString("Options", "SXD_DIST_BACK", "None", szValue, 0xff, SND_pc_szCpaIniPath);
+    FIL_PC_M_ulGetProfileString("Options", "SXD_DIST_BACK", "None", szValue, sizeof(szValue) - 1, SND_pc_szCpaIniPath);
     if (strcmp(szValue, "None") == 0)
     {
-        p_stRollOff->rDistBackGround = 0x7ffffffeL;
+        p_stRollOff->rDistBackGround = C_ROLLOFFPARAM_DEFAULT;
     }
     else
     {
@@ -507,24 +507,24 @@ void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
     int bContinue;
 #endif
 
-    strncpy(SND_pc_szDllDir, SND_fn_szGetSoftDirectory(), 0xff);
-    strncpy(SND_pc_szCpaIniPath, SND_pc_szDllDir, 0xff);
-    strncat(SND_pc_szCpaIniPath, "\\", 0xff - strlen(SND_pc_szCpaIniPath));
-    strncat(SND_pc_szCpaIniPath, "SND_CPA.INI", 0xff - strlen(SND_pc_szCpaIniPath));
+    strncpy(SND_pc_szDllDir, SND_fn_szGetSoftDirectory(), sizeof(SND_pc_szDllDir) - 1);
+    strncpy(SND_pc_szCpaIniPath, SND_pc_szDllDir, sizeof(SND_pc_szCpaIniPath) - 1);
+    strncat(SND_pc_szCpaIniPath, "\\", sizeof(SND_pc_szCpaIniPath) - 1 - strlen(SND_pc_szCpaIniPath));
+    strncat(SND_pc_szCpaIniPath, "SND_CPA.INI", sizeof(SND_pc_szCpaIniPath) - 1 - strlen(SND_pc_szCpaIniPath));
 
     if (SND_fn_bTestSnd_Win32() == 0)
     {
         SND_fn_vDisplayError(4, "Windows needed");
     }
 
-    FIL_PC_M_ulGetProfileString(NULL, NULL, "None", szValue, 0xff, SND_pc_szCpaIniPath);
+    FIL_PC_M_ulGetProfileString(NULL, NULL, "None", szValue, sizeof(szValue) - 1, SND_pc_szCpaIniPath);
     if (szValue[0] == '\0' || strcmp(szValue, "None") == 0)
     {
         sprintf(szValue, "The INI file doesn't exist (%s)", SND_pc_szCpaIniPath);
-        SND_fn_vDisplayError(0xc, szValue);
+        SND_fn_vDisplayError(E_uwSndINIFileNotFound, szValue);
     }
 
-    FIL_PC_M_ulGetProfileString("Options", "Sound_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
+    FIL_PC_M_ulGetProfileString("Options", "Sound_ON_OFF", "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
     if (strcmp(szValue, "OFF") == 0)
     {
         SND_pc_lSoundOnOff = 0;
@@ -537,27 +537,27 @@ void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
     }
     else
     {
-        FIL_PC_M_ulGetProfileString("Options", "MPEG_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
+        FIL_PC_M_ulGetProfileString("Options", "MPEG_ON_OFF", "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
         if (strcmp(szValue, "ON") == 0)
         {
             SND_pc_lMpegOn = 1;
         }
-        FIL_PC_M_ulGetProfileString("Options", "CD_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
+        FIL_PC_M_ulGetProfileString("Options", "CD_ON_OFF", "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
         if (strcmp(szValue, "ON") == 0)
         {
             SND_pc_lCdOn = 1;
         }
-        FIL_PC_M_ulGetProfileString("Options", "WAV_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
+        FIL_PC_M_ulGetProfileString("Options", "WAV_ON_OFF", "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
         if (strcmp(szValue, "ON") == 0)
         {
             SND_pc_lWavOn = 1;
         }
-        FIL_PC_M_ulGetProfileString("Options", "ADPCM_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
+        FIL_PC_M_ulGetProfileString("Options", "ADPCM_ON_OFF", "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
         if (strcmp(szValue, "ON") == 0)
         {
             SND_pc_lAdpcmOn = 1;
         }
-        FIL_PC_M_ulGetProfileString("Options", "RECORD_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
+        FIL_PC_M_ulGetProfileString("Options", "RECORD_ON_OFF", "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
         if (strcmp(szValue, "ON") == 0)
         {
             SND_pc_lRecordOn = 1;
@@ -572,14 +572,14 @@ void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
     while (bContinue && iCount < 10)
     {
         sprintf(szKey, "File%x", iCount - 1);
-        FIL_PC_M_ulGetProfileString("DLL_Test", szKey, "None", szValue, 0x100, SND_pc_szCpaIniPath);
+        FIL_PC_M_ulGetProfileString("DLL_Test", szKey, "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
         if (strcmp(szValue, "None") != 0)
         {
             sprintf(szPath, "%s\\%s%c%c%c.dll", SND_pc_szDllDir, szValue, 'b', 'v', 'r');
             hModules[iCount] = LoadLibraryA(szPath);
             if (hModules[iCount] == NULL)
             {
-                SND_fn_vDisplayError(0xf, szPath);
+                SND_fn_vDisplayError(E_uwSndDLLCannotLoadDLL, szPath);
             }
             iCount++;
         }
@@ -622,7 +622,7 @@ void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
     SND_pc_fn_vLoadSxdDistances(&stRollOff);
     SND_fn_vSetDefaultRollOff(&stRollOff);
 
-    FIL_PC_M_ulGetProfileString("Options", "SUPERVISATER_ON_OFF", "None", szValue, 0x100, SND_pc_szCpaIniPath);
+    FIL_PC_M_ulGetProfileString("Options", "SUPERVISATER_ON_OFF", "None", szValue, sizeof(szValue), SND_pc_szCpaIniPath);
     if (strcmp(szValue, "ON") == 0)
     {
         SND_pc_lSupervisaterOn = 1;
@@ -630,8 +630,8 @@ void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo)
 #if defined(_DLL_COMPILATION_MODE)
     if (SND_pc_lSupervisaterOn)
     {
-        strncpy(szPath, SND_pc_szDllDir, 0x100);
-        strncat(szPath, "\\SNDdbgV.DLL", 0xff - strlen(szPath));
+        strncpy(szPath, SND_pc_szDllDir, sizeof(szPath));
+        strncat(szPath, "\\SNDdbgV.DLL", sizeof(szPath) - 1 - strlen(szPath));
         SND_pc_hModuleDbg = LoadLibraryA(szPath);
     }
     else

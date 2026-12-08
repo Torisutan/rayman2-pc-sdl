@@ -20,7 +20,7 @@ MMG_PC_tduLcgPool MMG_PC_g_uLcgPool;   /* 0x00510EA0 */
 #define g_ucMMGChannelMax  SNA_g_lProtectionGate
 
 /* 0x00510BC0 */
-char MMG_PC_g_a_cModuleName[0x30];
+char MMG_PC_g_a_cModuleName[48];
 
 void *MMG_PC_g_pvFindIatResume;          /* 0x00510DF4 */
 void *MMG_PC_g_pvFindIatExit;            /* 0x00510C34 */
@@ -502,14 +502,14 @@ L_body:
             add     eax, 0x80000000
             mov     p_ucStart, eax
         }
-        MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32(p_ucStart, 0x1000, 0x10000);
+        MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32(p_ucStart, 4096, 65536);
         if (MMG_PC_g_pvKernel32Base == NULL) {
 
-            MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0xc0000000, 0x1000, 0x10000);
+            MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0xc0000000, 4096, 65536);
             if (MMG_PC_g_pvKernel32Base == NULL) {
-                MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0x80000000, 0x1000, 0x10000);
+                MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32((unsigned char *)0x80000000, 4096, 65536);
                 if (MMG_PC_g_pvKernel32Base == NULL)
-                    MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32(NULL, 0xf000, 0xffff0000);
+                    MMG_PC_g_pvKernel32Base = MMG_PC_fn_pScanForKernel32(NULL, 61440, -65536);
             }
         }
     }
@@ -582,7 +582,7 @@ L_epi:;
 /* 0x004481B0 */
 unsigned long __cdecl MMG_PC_fn_ulCountExportersPsapi(MMG_PC_tdstImport *p_stImport)
 {
-    unsigned long a_hModule[0x400];
+    unsigned long a_hModule[1024];
     unsigned long ulCount;
     unsigned long ulNeeded;
     unsigned long ulNbModule;
@@ -857,7 +857,7 @@ L_epi:;
 void MMG_PC_fn_vFindCdRomDrive(void)
 {
     long lDrive;
-    char a_cVolumeName[0x84];
+    char a_cVolumeName[132];
     unsigned long ulDrives;
     unsigned long ulDriveType;
     long bFound;
@@ -904,7 +904,7 @@ L_cd_body:
                 MMG_PC_M_vStepLcg();
                 *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
             }
-            if (ulDriveType != 5)
+            if (ulDriveType != DRIVE_CDROM)
                 continue;
 
             MMG_PC_M_vStepLcg();
@@ -913,7 +913,7 @@ L_cd_body:
             MMG_PC_M_vFlushPool(hProcess);
             ((int (__stdcall *)(const char *, char *, unsigned long, unsigned long *, unsigned long *,
                                 unsigned long *, char *, unsigned long))p_ucStub)(
-                szRoot, a_cVolumeName, 0x80, 0, 0, 0, 0, 0);
+                szRoot, a_cVolumeName, 128, 0, 0, 0, 0, 0);
             for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
                 MMG_PC_M_vStepLcg();
                 *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
@@ -982,7 +982,7 @@ L_body:
 #endif /* RAYMAN2_REGRESS */
     pTable = MMG_PC_g_uLcgPool.a_ulWord;
 
-    for (i = 0x119; i != 0; i--) {
+    for (i = sizeof(MMG_PC_g_uLcgPool.a_ulWord) / sizeof(unsigned int); i != 0; i--) {
         uSeed = lcg_next(uSeed);
         *pTable++ = uSeed;
     }
@@ -991,8 +991,8 @@ L_body:
 
     if (bInitMMG) {
         g_ucMMGTableSize = 7;
-        g_ul113f0 = 0x24;
-        MMG_PC_g_p_ulMMGTable = (unsigned int *)malloc(0x1c);
+        g_ul113f0 = MMG_PC_C_NbImport;
+        MMG_PC_g_p_ulMMGTable = (unsigned int *)malloc(7 * sizeof(unsigned int));
 
         pTable = MMG_PC_g_p_ulMMGTable;
         for (i = g_ucMMGTableSize & 0x3fffffffu; i != 0; i--) {
@@ -1066,7 +1066,7 @@ __declspec(naked) void __cdecl MMG_PC_fn_vNopGate(void)
     __asm {
         push    ebp
         mov     ebp, esp
-        sub     esp, 0x110
+        sub     esp, 272
         mov     eax, dword ptr [SNA_g_lProtectionGate]
         push    ebx
         push    esi

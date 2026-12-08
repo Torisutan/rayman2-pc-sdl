@@ -6,6 +6,8 @@
 #include <direct.h>
 #include <io.h>
 #endif
+#include <fcntl.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -262,7 +264,7 @@ void __cdecl FIL_LoadGFLikeImageToRecord(void       *hConcatFile,
     if (hStream == NULL)
         return;
 
-    FIL_fn_lReadFileInConcatFile(&hdr, 0xe, 1, hStream);
+    FIL_fn_lReadFileInConcatFile(&hdr, sizeof(hdr), 1, hStream);
 
     pGF->stFileHeader.ulWidth     = hdr.ulWidth;
     pGF->stFileHeader.ulHeight    = hdr.ulHeight;
@@ -421,7 +423,7 @@ void FIL_PC_fn_vInitTempPath(void)
     char  *szTemp = FIL_PATH_BUFFER(10);   /* 0x004fb508 */
     size_t ulLen;
 
-    FIL_PC_M_ulGetTempPath(0x104, szTemp);
+    FIL_PC_M_ulGetTempPath(FIL_PATH_BUFFER_SIZE, szTemp);
 
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#5) */
@@ -439,7 +441,7 @@ char *__cdecl FIL_PC_fn_szGetTempPath(void)          { return FIL_PATH_BUFFER(10
 /* 0x004928d0 */
 void FIL_fn_vFirstInit(void)
 {
-    if (FIL_g_ucFILModuleId == 0xff)
+    if (FIL_g_ucFILModuleId == C_ucModuleNotInitialized)
         FIL_g_ucFILModuleId = Erm_fn_ucInitErrMsg();
     FIL_PC_g_ucInitMarker = 0xff;
 }
@@ -592,7 +594,7 @@ unsigned long __cdecl FIL_fn_ulGetFileSize(char *szFileName)
     int iHandle;
     long lLength = 0;
 
-    iHandle = _open(szFileName, 0x8000, 0x100);
+    iHandle = _open(szFileName, _O_BINARY, _S_IREAD);
     if (iHandle != -1) {
         lLength = _filelength(iHandle);
         _close(iHandle);
@@ -614,11 +616,11 @@ void FIL_fn_vSaveBMPInFile(char *p_szFileName,unsigned char *p_ucSource,unsigned
     ulImageSize = ulHeight * ulWidth * ucNumberOfBytesInFile;
 
     stFileHeader.usType     = 0x4d42;
-    stFileHeader.ulSize     = ulImageSize + 0x36;
+    stFileHeader.ulSize     = ulImageSize + (sizeof(stFileHeader) + sizeof(stInfoHeader));
     stFileHeader.ulReserved = 0;
-    stFileHeader.ulOffBits  = 0x36;
+    stFileHeader.ulOffBits  = sizeof(stFileHeader) + sizeof(stInfoHeader);
 
-    stInfoHeader.ulSize          = 0x28;
+    stInfoHeader.ulSize          = sizeof(stInfoHeader);
     stInfoHeader.lWidth          = ulWidth;
     stInfoHeader.lHeight         = ulHeight;
     stInfoHeader.usPlanes        = 1;
@@ -634,8 +636,8 @@ void FIL_fn_vSaveBMPInFile(char *p_szFileName,unsigned char *p_ucSource,unsigned
 
     pFile = fopen(p_szFileName, "wb");
     if (pFile != NULL) {
-        fwrite(&stFileHeader, 0xe, 1, pFile);
-        fwrite(&stInfoHeader, 0x28, 1, pFile);
+        fwrite(&stFileHeader, sizeof(stFileHeader), 1, pFile);
+        fwrite(&stInfoHeader, sizeof(stInfoHeader), 1, pFile);
         if (ulHeight != 0) {
             ulRowOffset = (ulHeight - 1) * ulWidth;
             do {
@@ -777,7 +779,7 @@ long __cdecl FIL_PC_fn_lFindRiffSection(FILE *pFile,
         return -1;
     }
 
-    if (s_fread(FIL_g_aucRiffHeaderScratch, 1, 0x0c, pFile) != 0x0c) {
+    if (s_fread(FIL_g_aucRiffHeaderScratch, 1, sizeof(FIL_g_stRiffHeaderScratch), pFile) != sizeof(FIL_g_stRiffHeaderScratch)) {
         return -1;
     }
 
@@ -803,8 +805,8 @@ long __cdecl FIL_PC_fn_lFindRiffSection(FILE *pFile,
         if (strncmp(FIL_g_aucRiffChunkScratch, szExtension, 4) == 0) {
             ulNameLength = 0;
             if (s_fread(&ulNameLength, 1, 1, pFile) == 1 &&
-                s_fread(szRecordName, 1, ulNameLength & 0xffu, pFile) ==
-                    (ulNameLength & 0xffu)) {
+                s_fread(szRecordName, 1, ulNameLength & UCHAR_MAX, pFile) ==
+                    (ulNameLength & UCHAR_MAX)) {
                 if (szSectionName[0] == '\0' ||
                     _stricmp(szRecordName, szSectionName) == 0) {
                     return s_ftell(pFile);
@@ -883,7 +885,7 @@ void *__cdecl FIL_fn_vOpenConcatFile(char *p_szFilename)
     if (pConcat->ucPathCheckSum != ucComputedCheckSum) {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(6, FIL_g_ucFILModuleId, 0, 4,
-                                (long)-1, 0xFF, 0xFF, p_szFilename);
+                                (long)-1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, p_szFilename);
     }
 
     for (i = 0; i < ulNumberOfFile; i++) {
@@ -1084,7 +1086,7 @@ void __cdecl FIL_fn_vCloseFileInConcatFile(FIL_tdstFileInConcatFile **hHandleToF
         ((*hHandleToFile)->ulCacheCheckSum != (*hHandleToFile)->ulFileCheckSum)) {
         ERM_fn_vClearLastError(0);
         ERM_fn_vUpdateLastError(6, FIL_g_ucFILModuleId, 0, 5,
-                                (long)-1, 0xFF, 0xFF, NULL);
+                                (long)-1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
 
     if ((*hHandleToFile)->bUseConcatFile == 0) {
@@ -1212,7 +1214,7 @@ static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *szPath)
     _FindHandle = s_findfirst(szPath, &finddata);
     if (_FindHandle != -1) {
 
-    if ((finddata.attrib & 0x10) != 0) {
+    if ((finddata.attrib & _A_SUBDIR) != 0) {
 
         if (strcmp(finddata.name, ".") != 0 &&
             strcmp(finddata.name, "..") != 0) {
@@ -1238,7 +1240,7 @@ static unsigned char __cdecl FIL_fn_bDestroyFileOrDirectory_impl(char *szPath)
     iNext = s_findnext(_FindHandle, &finddata);
     while (iNext != -1) {
 
-        if ((finddata.attrib & 0x10) == 0) {
+        if ((finddata.attrib & _A_SUBDIR) == 0) {
 
             strcpy(szSubPath, szPath);
             pcStar = strrchr(szSubPath, '*');

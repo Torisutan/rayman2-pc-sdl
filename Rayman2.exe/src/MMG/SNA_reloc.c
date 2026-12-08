@@ -100,7 +100,7 @@ void __cdecl SNA_PC_vOpenGptFile(char *_szPath)
                                             SNA_PC_C_ulAttributeNormal);
         while (SNA_g_hGptFile == SNA_PC_C_hInvalidFile) {
             int iResponse = SNA_p_iAskInsertCd(SNA_C_szInsertCd,
-                                               SNA_C_szInsertCd, 0x40035);
+                                               SNA_C_szInsertCd, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL);
             if (iResponse == 2) {
                 GLI_FatalExitOrSleep();
             }
@@ -191,7 +191,7 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
         ucOk = SNA_PC_bOpenFile(_szFile, 2, 3, &stStream);
         while (ucOk == 0) {
             int iResponse = SNA_p_iAskInsertCd(SNA_C_szInsertCd,
-                                               SNA_C_szInsertCd, 0x40035);
+                                               SNA_C_szInsertCd, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL);
             if (iResponse == 2) {
                 GLI_FatalExitOrSleep();
             }
@@ -231,7 +231,7 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
                 (int)stBlockInfo.p_cBeginBlock - (int)ulOldBase;
         }
 
-        if (ulOldBase != 0xFFFFFFFF) {
+        if (ulOldBase != (unsigned long)C_p_cBlockNotValidKey) {
 
             SNA_fn_ulFRead(&p_cSavedEndBlock, 4, 1, &stStream);
             SNA_fn_ulFRead(&p_cSavedFirstFree, 4, 1, &stStream);
@@ -454,7 +454,7 @@ void __cdecl SNA_PC_vOpenSndFile(char *_szPath)
         SNA_g_pSndFile = fopen(_szPath, SNA_C_szModeRb);
         while (SNA_g_pSndFile == (FILE *)0) {
             int iResponse = SNA_p_iAskInsertCd(SNA_C_szInsertCd,
-                                               SNA_C_szInsertCd, 0x40035);
+                                               SNA_C_szInsertCd, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL);
             if (iResponse == 2) {
                 GLI_FatalExitOrSleep();
             }
@@ -621,7 +621,7 @@ L_body:
         ucOk = SNA_PC_bOpenFile(a_cPath, 2, 0, _p_stFile);
         while (ucOk == 0) {
             int iResponse = SNA_p_iAskInsertCd(SNA_C_szInsertCd,
-                                               SNA_C_szInsertCd, 0x40035);
+                                               SNA_C_szInsertCd, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL);
             if (iResponse == 2) {
                 GLI_FatalExitOrSleep();
             }
@@ -771,21 +771,21 @@ extern long __stdcall MMG_PC_fn_bCloseHandle(void *hObject);
     { \
         for (p_ucEnd = (p_ucStub) + MMG_PC_C_StubSize; (p_ucStub) < p_ucEnd; (p_ucStub)++) { \
             MMG_PC_M_vStepLcg(); \
-            *(p_ucStub) = (unsigned char)((int)MMG_g_ulLCGState % 0xff); \
+            *(p_ucStub) = (unsigned char)((int)MMG_g_ulLCGState % 0xff);   \
         } \
     }
 
 #define SNA_PC_M_vScrubStubCall(p_ucStub) \
     { \
         for (p_ucEnd = (p_ucStub) + MMG_PC_C_StubSize; (p_ucStub) < p_ucEnd; (p_ucStub)++) { \
-            *(p_ucStub) = (unsigned char)((int)MMG_PC_fn_ulStepLcgState() % 0xff); \
+            *(p_ucStub) = (unsigned char)((int)MMG_PC_fn_ulStepLcgState() % 0xff);   \
         } \
     }
 
 #define SNA_PC_M_vStubReadA(lpBuf, cbBuf) \
     { \
         p_ucStub = SNA_PC_M_pStubSlot(); \
-        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3); \
+        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3);   \
         SNA_PC_M_vFlushA(); \
         ((BOOL (__stdcall *)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED))p_ucStub)(   \
             hFile, (lpBuf), (cbBuf), &dwRead, NULL); \
@@ -795,7 +795,7 @@ extern long __stdcall MMG_PC_fn_bCloseHandle(void *hObject);
 #define SNA_PC_M_vStubReadAC(lpBuf, cbBuf) \
     { \
         p_ucStub = SNA_PC_M_pStubSlot(); \
-        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3); \
+        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3);   \
         SNA_PC_M_vFlushA(); \
         ((BOOL (__stdcall *)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED))p_ucStub)(   \
             hFile, (lpBuf), (cbBuf), &dwRead, NULL); \
@@ -805,7 +805,7 @@ extern long __stdcall MMG_PC_fn_bCloseHandle(void *hObject);
 #define SNA_PC_M_vStubReadB(lpBuf, cbBuf) \
     { \
         p_ucStub = SNA_PC_M_pStubSlot(); \
-        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3); \
+        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3);   \
         SNA_PC_M_vFlushViaForwarder(); \
         ((BOOL (__stdcall *)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED))p_ucStub)(   \
             hFile, (lpBuf), (cbBuf), &dwRead, NULL); \
@@ -839,7 +839,7 @@ BOOL __stdcall SNA_PC_fn_bReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD dwToRead
 
 void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
 {
-    char           a_cPath[0x104];
+    char           a_cPath[MAX_PATH];
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
     HANDLE         hFile;
@@ -863,7 +863,7 @@ L_body:
     MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpCreateFileA, 0xFF, 0xE0);
     SNA_PC_M_vFlushA();
     hFile = ((HANDLE (__stdcall *)(const char *, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE))p_ucStub)(
-        a_cPath, 0x80000000, 0, NULL, 3, 0x80, NULL);
+        a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL);
     SNA_PC_M_vScrubStub(p_ucStub);
 
     if (hFile == INVALID_HANDLE_VALUE) {
@@ -894,7 +894,7 @@ L_body:
             MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpCreateFileA, 0xFF, 0xE0);
             SNA_PC_M_vFlushA();
             hFile = ((HANDLE (__stdcall *)(const char *, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE))p_ucStub)(
-                a_cPath, 0x80000000, 0, NULL, 3, 0x80, NULL);
+                a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL);
             SNA_PC_M_vScrubStub(p_ucStub);
         } while (hFile == INVALID_HANDLE_VALUE);
     }
@@ -902,7 +902,7 @@ L_body:
         goto L_epi;
     }
 
-    SNA_PC_M_vStubReadA(a_ulHdr, 0x10);
+    SNA_PC_M_vStubReadA(a_ulHdr, sizeof(a_ulHdr));
     SNA_PC_M_vStubReadAC(&ulWord, 4);
     a_ulHdr[0] += a_ulHdr[2];
     a_ulHdr[1] += a_ulHdr[3];
@@ -1142,17 +1142,17 @@ static const char SNA_PC_szCdromNotFound[] = "CDROM not found!";
 #define SNA_PC_M_vOpenStubA(lpPath) \
     { \
         p_ucStub = SNA_PC_M_pStubSlot(); \
-        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpCreateFileA, 0xFF, 0xE0); \
+        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpCreateFileA, 0xFF, 0xE0);   \
         SNA_PC_M_vFlushA(); \
         hFile = ((HANDLE (__stdcall *)(const char *, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE))p_ucStub)(   \
-            (lpPath), 0x80000000, 0, NULL, 3, 0x80, NULL); \
+            (lpPath), SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL); \
         SNA_PC_M_vScrubStubCall(p_ucStub); \
     }
 
 #define SNA_PC_M_vStubReadD(lpBuf, cbBuf) \
     { \
         p_ucStub = SNA_PC_M_pStubSlot(); \
-        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3); \
+        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpReadFile, 0x50, 0xC3);   \
         SNA_PC_M_vFlushViaForwarder(); \
         ((BOOL (__stdcall *)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED))p_ucStub)(   \
             hFile, (lpBuf), (cbBuf), &dwRead, NULL); \
@@ -1162,7 +1162,7 @@ static const char SNA_PC_szCdromNotFound[] = "CDROM not found!";
 #define SNA_PC_M_vStubSeekD(lDist, dwMethod) \
     { \
         p_ucStub = SNA_PC_M_pStubSlot(); \
-        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpSetFilePointer, 0x50, 0xC3); \
+        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpSetFilePointer, 0x50, 0xC3);   \
         SNA_PC_M_vFlushViaForwarder(); \
         ((DWORD (__stdcall *)(HANDLE, LONG, PLONG, DWORD))p_ucStub)(   \
             hFile, (lDist), NULL, (dwMethod)); \
@@ -1172,7 +1172,7 @@ static const char SNA_PC_szCdromNotFound[] = "CDROM not found!";
 #ifndef RAYMAN2_NO_PROTECTION
 HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
 {
-    char           a_cPath[0x104];
+    char           a_cPath[MAX_PATH];
     unsigned char  a_ucBufA[0x200];
     unsigned char  a_ucBufB[0x200];
     unsigned char *p_ucStub;
@@ -1261,7 +1261,7 @@ L_body:
     ((DWORD (__stdcall *)(HANDLE, LONG, PLONG, DWORD))p_ucStub)(  hFile, lPos, NULL, 0);
     SNA_PC_M_vScrubStubCall(p_ucStub);
 
-    SNA_PC_M_vStubReadD(a_ulHdr, 0x10);
+    SNA_PC_M_vStubReadD(a_ulHdr, sizeof(a_ulHdr));
 
     if (ulCount != 0) {
         a_ulHdr[0] += a_ulHdr[2] * ulCount;
@@ -1286,23 +1286,23 @@ L_body:
     }
 
     SNA_PC_fn_dwSetFilePointer(hFile, *p_ulOffset, NULL, 0);
-    SNA_PC_fn_bReadFile(hFile, a_ucBufA, 0x200, &dwRead, NULL);
+    SNA_PC_fn_bReadFile(hFile, a_ucBufA, sizeof(a_ucBufA), &dwRead, NULL);
     *p_ulOffset -= (unsigned long)lRem * (ulUnit << 11);
     MMG_PC_fn_bCloseHandle(hFile);
 
     sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(),
             SNA_PC_a_pszLevelFile[lRem]);
-    hFile = SNA_PC_fn_hCreateFileA(a_cPath, 0x80000000, 0, NULL, 3, 0x80, NULL);
+    hFile = SNA_PC_fn_hCreateFileA(a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL);
     if (hFile == INVALID_HANDLE_VALUE) {
         do {
             if (SNA_p_iAskInsertCd(SNA_C_szInsertCd, SNA_PC_szCdromNotFound, 5) == 2) {
                 GLI_FatalExitOrSleep();
             }
-            hFile = SNA_PC_fn_hCreateFileA(a_cPath, 0x80000000, 0, NULL, 3, 0x80, NULL);
+            hFile = SNA_PC_fn_hCreateFileA(a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL);
         } while (hFile == INVALID_HANDLE_VALUE);
     }
     SNA_PC_fn_dwSetFilePointer(hFile, *p_ulOffset, NULL, 0);
-    SNA_PC_fn_bReadFile(hFile, a_ucBufB, 0x200, &dwRead, NULL);
+    SNA_PC_fn_bReadFile(hFile, a_ucBufB, sizeof(a_ucBufB), &dwRead, NULL);
 
 L_epi:
     return hFile;

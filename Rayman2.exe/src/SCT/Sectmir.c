@@ -1,4 +1,5 @@
 #include "GLI/light.h"
+#include "HIE/HIE_types.h"
 
 extern void  __cdecl SCT_PC_fn_vCollectMirrorsOfSectors(void *_hVpt, void *_hSprObjSector,
                                                         void *_p_hMirrorSO, void *_p_hGeomMirror,
@@ -6,7 +7,7 @@ extern void  __cdecl SCT_PC_fn_vCollectMirrorsOfSectors(void *_hVpt, void *_hSpr
 extern void  __cdecl SCT_fn_vSendSectorWhereIAmToViewport(void *p_stCamPos, void *p_stVpt,
                                                           void *hSprObjSector, long lDrawMask);
 extern void  __cdecl SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(void *p_stVpt, char *p_stSprObj);
-extern void  __cdecl SECT_fn_vSendFogToViewport(unsigned long ulVptUnused, char *p_stSprObj);
+extern void  __cdecl SECT_fn_vSendFogToViewport(void *_p_stVpt, HIE_tdstSuperObject *_hSprObjSector);
 extern void  __cdecl GLI_vSetTextureDontAcceptFog(void);
 #include "GLI/misc_trivial.h"
 #include "GLI/watrplan.h"
@@ -190,7 +191,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *p_stAbsolu
                     HIE_fn_vPushMatrix(*ppvMirrorSO);
                     HIE_fn_vPushOnCameraMatrixStack(*ppvMirrorSO);
                     SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(p_stVpt, (char *)*ppvSectorElem);
-                    SECT_fn_vSendFogToViewport((unsigned long)p_stVpt, (char *)*ppvSectorElem);
+                    SECT_fn_vSendFogToViewport(p_stVpt, (HIE_tdstSuperObject *)*ppvSectorElem);
                     HIE_fn_vSendSuperObjectToViewport(p_stVpt, *ppvMirrorSO, lDrawMask);
                     GLI_vClearListOfLightInViewport(p_stVpt);
                     HIE_fn_vPopMatrix();

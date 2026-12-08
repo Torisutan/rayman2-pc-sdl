@@ -18,7 +18,7 @@
 
 static GLD_tdpstDevice g_pstGLDDevices[ C_NB_MAX_DEVICES ];   /* 0x506B20 */
 
-static unsigned char g_ucGLDModuleId = 0xFF;   /* 0x0049FC30 */
+static unsigned char g_ucGLDModuleId = C_ucModuleNotInitialized;   /* 0x0049FC30 */
 
 static unsigned short GLD_PC_s_wTimerHandle = 0xBEEFu;   /* 0x0049FC50 */
 static float         GLD_PC_s_xTickToMsScale;           /* 0x004A7228 */
@@ -36,8 +36,8 @@ unsigned long        GLD_PC_g_lRenderingCounter;   /* 0x4A7208 */
 static unsigned char GLD_PC_s_ucFrameSynchro;          /* 0x004A7220 */
 static unsigned char GLD_PC_s_ucPctLowLimit = 70;      /* 0x0049FC48 */
 
-int __cdecl _stricmp(const char *szA, const char *szB);
-int __cdecl atoi(const char *szText);
+#include <string.h>
+#include <stdlib.h>
 
 static unsigned long GLD_PC_s_ulBackgroundColor;   /* 0x004A721C */
 
@@ -73,19 +73,19 @@ long __cdecl GLD_PC_bFirstTimeInit(void)
 
     Erm_fn_vSetCallBackForExit(GLD_PC_fn_vExitCallback);
 
-    if (g_ucGLDModuleId == 0xFF) {
+    if (g_ucGLDModuleId == C_ucModuleNotInitialized) {
         g_ucGLDModuleId = Erm_fn_ucInitErrMsg();
     }
 
-    Mmg_fn_v_InitMmg(g_ucGLDModuleId, 4, 0x186A0u);
-    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xFF, 0);
+    Mmg_fn_v_InitMmg(g_ucGLDModuleId, 4, C_ulDefaultMaxNbDynamicMalloc);
+    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, E_ucDynamic, 0);
 
     ppDeviceTable = g_pstGLDDevices;
-    for (iSlot = 0; iSlot < 0x10; iSlot++) {
+    for (iSlot = 0; iSlot < C_NB_MAX_DEVICES; iSlot++) {
         ppDeviceTable[iSlot] = NULL;
     }
 
-    if ((short)TMR_fn_wInitLibrary() == 0x7FFF) {
+    if ((short)TMR_fn_wInitLibrary() == C_wTimerError) {
         Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CD_InitTimerLibFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)GLD_PC_s_szDriverVersion);
         return 0;
     }
@@ -96,7 +96,7 @@ long __cdecl GLD_PC_bFirstTimeInit(void)
 
 BOOL GLD_bIsDeviceHandleValid(GLD_tdhDevice hDev)
 {
-    if (hDev >= 0 && hDev < 0x10) {
+    if (hDev >= 0 && hDev < C_NB_MAX_DEVICES) {
         return g_pstGLDDevices[hDev] != 0;
     }
     return FALSE;
@@ -195,7 +195,7 @@ BOOL GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_hDev)
     }
 
     if (pstDevAttrib->bFullScreen != 0) {
-        for (sScan = 0; sScan < 0x10; sScan++) {
+        for (sScan = 0; sScan < C_NB_MAX_DEVICES; sScan++) {
             GLD_tdstDevice *p_stExistingDev = g_pstGLDDevices[sScan];
             if (p_stExistingDev != NULL &&
                 p_stExistingDev->stDevAttrib.bFullScreen != 0) {
@@ -205,7 +205,7 @@ BOOL GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_hDev)
         }
     }
 
-    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
+    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, E_ucDynamic, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
     pDevice = (GLD_tdpstDevice)fn_p_vGenAlloc(sizeof(GLD_tdstDevice), Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
 
     memset(pDevice, 0, sizeof(GLD_tdstDevice));
@@ -236,7 +236,7 @@ long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev)
 {
     short sSlot;
 
-    for (sSlot = 0; sSlot < 0x10; sSlot++) {
+    for (sSlot = 0; sSlot < C_NB_MAX_DEVICES; sSlot++) {
         if (g_pstGLDDevices[sSlot] == NULL) {
             *p_hDev = sSlot;
             return 1;
@@ -389,7 +389,7 @@ BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
         return 0;
     }
 
-    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
+    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, E_ucDynamic,Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
     pstView = (GLD_tdpstViewport)fn_p_vGenAlloc(
                   sizeof(GLD_tdstViewport), Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
     if (!pstView) {
@@ -751,7 +751,7 @@ BOOL GLD_bDeleteViewport(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP)
 
     memset(pstView, 0xCC, sizeof(GLD_tdstViewport));
 
-    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
+    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, E_ucDynamic, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
     fn_vGenFree(pstView, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
 
     p_stDev->pstViewports[hOldVP] = NULL;
@@ -778,7 +778,7 @@ BOOL GLD_bDeleteDevice(short hDev)
 
     memset(pDevice, 0xCC, sizeof(GLD_tdstDevice));
 
-    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, 0xff, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
+    Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, E_ucDynamic, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
     fn_vGenFree(pDevice, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
 
     g_pstGLDDevices[hDev] = NULL;

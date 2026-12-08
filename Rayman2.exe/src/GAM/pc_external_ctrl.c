@@ -195,7 +195,7 @@ void __cdecl GAM_PC_fn_vOpenDsbFile(int lMode, const char *szOpenMode)
         while (SNA_PC_bOpenFile(szPath, cMode, 2, &GAM_PC_g_stExternalCtrlFile) == 0)
         {
             if (Erm_fn_iMessageBox((char *)GAM_PC_szPleaseInsertCD,
-                                   (char *)GAM_PC_szPleaseInsertCD, 0x40035) == 2)
+                                   (char *)GAM_PC_szPleaseInsertCD, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL) == 2)
             {
                 GLI_FatalExitOrSleep();
             }
@@ -741,10 +741,10 @@ void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount)
         nCount = (short)(nCount - 1);
         switch (GAM_PC_fn_ulReadExternalCtrlCmd())
         {
-        case 0x00: GAM_PC_fn_vReadExternalCtrlCommands(); break;
-        case 0x1e: GAM_PC_fn_vReadExternalCtrlLevelNames(); break;
-        case 0x20: GAM_PC_fn_vReadExternalCtrlRandomTable(); break;
-        case 0x28: GAM_PC_fn_vReadExternalCtrlDirectories(); break;
+        case 0x00:   GAM_PC_fn_vReadExternalCtrlCommands(); break;
+        case 0x1e:   GAM_PC_fn_vReadExternalCtrlLevelNames(); break;
+        case 0x20:   GAM_PC_fn_vReadExternalCtrlRandomTable(); break;
+        case 0x28:   GAM_PC_fn_vReadExternalCtrlDirectories(); break;
         case 0x40: GAM_PC_fn_vReadExternalCtrlOpenDataFiles(); break;       /* 0x00450480 */
         case 0x46: GAM_PC_fn_vReadExternalCtrlProgressUi(); break;          /* 0x00450230 */
         case 0x5a: GAM_PC_fn_vReadExternalCtrlAlwaysMaxAndBanks(); break;   /* 0x00450850 */

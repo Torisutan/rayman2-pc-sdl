@@ -291,8 +291,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stZDDCondition(
             hCharacter2 = AI_M_GetSetParam_p_stSupObjValue(&stParam);
 
             if (hCharacter1)
-                *p_lValue = (long)(fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
-                                       hCharacter1, ucModuleOrCharacter, ucChannelNumber, hCharacter2) & 0xff);
+                *p_lValue = (long)fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
+                                       hCharacter1, ucModuleOrCharacter, ucChannelNumber, hCharacter2);
             else
                 *p_lValue = (long)FALSE;
         }
@@ -301,8 +301,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stZDDCondition(
     case eCond_CollidePersoAllZDDWithPerso:
         hCharacter2 = AI_M_GetSetParam_p_stSupObjValue(&stParam);
         if (hCharacter1 && hCharacter2)
-            *p_lValue = (long)(fn_bIsCharacterTWODetectedByCharacterOne(
-                                   hCharacter1, hCharacter2) & 0xff);
+            *p_lValue = (long)fn_bIsCharacterTWODetectedByCharacterOne(
+                                   hCharacter1, hCharacter2);
         else
             *p_lValue = (long)FALSE;
         return p_stTree;
@@ -315,8 +315,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stZDDCondition(
             unsigned char ucChannelNumber = (unsigned char)M_GetSetParam_lValue(&stParam);
 
             if (hCharacter1)
-                *p_lValue = (long)(fn_ucAtLeastOnePersoInZdd(
-                                       hCharacter1, ucModuleOrCharacter, ucChannelNumber) & 0xff);
+                *p_lValue = (long)fn_ucAtLeastOnePersoInZdd(
+                                       hCharacter1, ucModuleOrCharacter, ucChannelNumber);
             else
                 *p_lValue = (long)FALSE;
         }
@@ -707,8 +707,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMiscCondition(
 
             ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
             if (ulSurfState != C_WOT_ulNoObstacle)
-                *p_lValue = (long)(fn_bIsTypeOfGMT(
-                                       p_SuperObjPerso, AI_M_GetSetParam_xMaskValue(&stParam)) & 0xff);
+                *p_lValue = (long)fn_bIsTypeOfGMT(
+                                       p_SuperObjPerso, AI_M_GetSetParam_xMaskValue(&stParam));
             else
                 *p_lValue = (long)FALSE;
         }
@@ -875,13 +875,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stLightCondition(
         switch (eCondId)
         {
         case eCond_IsPersoLightOn:
-            lValue = (long)(fn_ucMSLightGetOnOff(h_MSLight) & 0xff);
+            lValue = (long)fn_ucMSLightGetOnOff(h_MSLight);
             break;
         case eCond_IsPersoLightPulseOn:
-            lValue = (long)(fn_bMSLightGetPulse(h_MSLight) & 0xff);
+            lValue = (long)fn_bMSLightGetPulse(h_MSLight);
             break;
         case eCond_IsPersoLightGyroPhareOn:
-            lValue = (long)(fn_bMSLightGetGiroPhare(h_MSLight) & 0xff);
+            lValue = (long)fn_bMSLightGetGiroPhare(h_MSLight);
             break;
         default:
             break;
@@ -932,8 +932,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAlw_IsMine(
     hAlwaysObject = M_GetSetParam_p_stEngineObjValue(&stParam);
 
     *p_lValue = (hAlwaysObject != NULL && hAlwaysObject->h_StandardGame != NULL)
-        ? (long)(fn_ucIsAlwaysGeneratedByMe(
-                     AI_M_GetSetParam_p_stSupObjValue(&stParam), hNewSuperObjPerso) & 0xff)
+        ? (long)fn_ucIsAlwaysGeneratedByMe(
+                     AI_M_GetSetParam_p_stSupObjValue(&stParam), hNewSuperObjPerso)
         : 0;
 
     return p_stTree;
@@ -957,10 +957,10 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_st_pc_ReportSurfaceMaterialCondition(
     *p_lValue = (long)FALSE;
     switch (eCondId)
     {
-    case eCond_IsZDMCollideWithObstacle:if (ulSurfState == 0)           return p_stTree; *p_lValue = (long)(fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetObstacle(p_stDynamReport)), stParam.uParam.lValue) & 0xff); return p_stTree;
-    case eCond_IsZDMCollideWithWall:if ((ulSurfState & 0x04) == 0)  return p_stTree; *p_lValue = (long)(fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetWall(p_stDynamReport)), stParam.uParam.lValue) & 0xff); return p_stTree;
-    case eCond_IsZDMCollideWithGround:if ((ulSurfState & 0x01) == 0)  return p_stTree; *p_lValue = (long)(fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport)), stParam.uParam.lValue) & 0xff); return p_stTree;
-    case eCond_IsZDMCollideWithCeiling:if ((ulSurfState & 0x10) == 0)  return p_stTree; *p_lValue = (long)(fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetCeil(p_stDynamReport)), stParam.uParam.lValue) & 0xff); return p_stTree;
+    case eCond_IsZDMCollideWithObstacle:if (ulSurfState == C_WOT_ulNoObstacle) return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetObstacle(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
+    case eCond_IsZDMCollideWithWall:if ((ulSurfState & C_WOT_ulWall) == 0)  return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetWall(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
+    case eCond_IsZDMCollideWithGround:if ((ulSurfState & C_WOT_ulGround) == 0)  return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
+    case eCond_IsZDMCollideWithCeiling:if ((ulSurfState & C_WOT_ulCeiling) == 0)  return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetCeil(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
     default:   return p_stTree;
     }
 }
@@ -1544,7 +1544,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsJoypadConnected(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     (void)p_SuperObjPerso;
-    *p_lValue = (long)(IPT_fn_bAJoypadConnected() & 0xff);
+    *p_lValue = (long)IPT_fn_bAJoypadConnected();
     return p_stTree;
 }
 
@@ -1553,7 +1553,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsKeyJustPressed(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     (void)p_SuperObjPerso;
-    *p_lValue = (long)(IPT_fn_bAKeyJustPressed() & 0xff);
+    *p_lValue = (long)IPT_fn_bAKeyJustPressed();
     return p_stTree;
 }
 
@@ -1562,7 +1562,7 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsButtonPadJustPressed(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     (void)p_SuperObjPerso;
-    *p_lValue = (long)(IPT_fn_bAButtonPadJustPressed() & 0xff);
+    *p_lValue = (long)IPT_fn_bAButtonPadJustPressed();
     return p_stTree;
 }
 
@@ -1614,11 +1614,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stIsMorphing(
         fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     p_stTree  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue);
-    *p_lValue = (long)(MOR_fn_bIsChannelMorphed(
-                           p_SuperObjPerso, M_GetSetParam_lValue(&stValue)) & 0xff);
+    *p_lValue = (long)MOR_fn_bIsChannelMorphed(
+                           p_SuperObjPerso, M_GetSetParam_lValue(&stValue));
 
     return p_stTree;
 }
+
+#include "MEC/dnmcame.h"
 
 AI_tdstNodeInterpret *__cdecl AI_fn_p_stCameraCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
@@ -1679,63 +1681,63 @@ AI_tdstNodeInterpret *__cdecl AI_fn_p_stCameraCondition(
         return p_stTree;
 
     case eCond_Cam_IsFlagNoDynamicTarget:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0001);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoDynamicTarget);
         return p_stTree;
     case eCond_Cam_IsFlagNoAverageMoveTgtPerso:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0002);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoAverageMoveTgtPerso);
         return p_stTree;
     case eCond_Cam_IsFlagNoParseCutAngle:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0004);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoParseCutAngle);
         return p_stTree;
     case eCond_Cam_IsFlagNoVisibility:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0008);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoVisibility);
         return p_stTree;
     case eCond_Cam_IsFlagNoVisibilityWithDynHie:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0010);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoVisibilityWithDynHie);
         return p_stTree;
     case eCond_Cam_IsFlagNoDynChangeTheta:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0020);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoDynChangeTheta);
         return p_stTree;
     case eCond_Cam_IsFlagNoShiftUntilPosReached:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0040);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoShiftUntilPosReached);
         return p_stTree;
     case eCond_Cam_IsFlagNoDynSpeed:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x0080);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_NoDynSpeed);
         return p_stTree;
 
     case eCond_Cam_IsFlagNoLinearParsing:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0001);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_NoLinearParsing);
         return p_stTree;
     case eCond_Cam_IsFlagNoLinearInertia:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0002);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_NoLinearInertia);
         return p_stTree;
     case eCond_Cam_IsFlagNoAngularParsing:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0004);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_NoAngularParsing);
         return p_stTree;
     case eCond_Cam_IsFlagNoAngularInertia:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0008);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_NoAngularInertia);
         return p_stTree;
     case eCond_Cam_IsFlagNoTargetParsing:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0010);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_NoTargetParsing);
         return p_stTree;
     case eCond_Cam_IsFlagNoTargetInertia:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0020);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_NoTargetInertia);
         return p_stTree;
     case eCond_Cam_IsFlagNoObstacle:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0040);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_NoObstacle);
         return p_stTree;
     case eCond_Cam_IsFlagFixedOrientation:
-        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & 0x0080);
+        *p_lValue = (long)(hIntCineInfo->uwDNMFlags & DNM_CAM_C_FixedOrientation);
         return p_stTree;
 
     case eCond_Cam_IsFlagForcedTarget:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x1000);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_TargetIsAlreadyComputed);
         return p_stTree;
     case eCond_Cam_IsFlagForcedAxis:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x4000);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_RefAxisIsAlreadyComputed);
         return p_stTree;
     case eCond_Cam_IsFlagForcedPosition:
-        *p_lValue = (long)(hIntCineInfo->uwIAFlags & 0x2000);
+        *p_lValue = (long)(hIntCineInfo->uwIAFlags & C_IAFlags_PositionIsAlreadyComputed);
         return p_stTree;
     default:
         break;

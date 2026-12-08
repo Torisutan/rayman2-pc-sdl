@@ -17,7 +17,7 @@ static const volatile double GAM_PC_C_xNegHalf = -0.5;
 
 #include "MTH/MTH3D.h"
 
-static float MTH_PC_afMatrixTmp[9];   /* 0x004A70B0 */
+static tdxMatrix33 MTH_PC_afMatrixTmp;   /* 0x004A70B0 */
 
 /* 0x00418AB0 */
 void __cdecl fn_v_InitSinTab(void)
@@ -168,28 +168,28 @@ void	fn_v_MultMatrix(	tdxMatrix33	_a3a3_xMtxR,
 						_a3a3_xMtx1[2][2] * _a3a3_xMtx2[2][2];
 }
 
-void fn_v_RotDiaInvRot(float *p_fDst, const float *p_fMat, const float *p_fVect)
+void fn_v_RotDiaInvRot(tdxMatrix33 _a3a3_xMtxD, tdxMatrix33 _a3a3_xMtxS, tdxVector3 _a3_xVecS)
 {
     float fVar1;
     float fVar2;
     float fVar3;
 
-    fn_v_DiaByMatrix(MTH_PC_afMatrixTmp, p_fVect, p_fMat);
-    p_fDst[0] = p_fMat[2] * MTH_PC_afMatrixTmp[2] + (MTH_PC_afMatrixTmp[0] * p_fMat[0] + p_fMat[1] * MTH_PC_afMatrixTmp[1]);
-    p_fDst[1] = MTH_PC_afMatrixTmp[2] * p_fMat[5] + (MTH_PC_afMatrixTmp[1] * p_fMat[4] + MTH_PC_afMatrixTmp[0] * p_fMat[3]);
-    fVar3 = MTH_PC_afMatrixTmp[1] * p_fMat[7];
-    fVar1 = MTH_PC_afMatrixTmp[0] * p_fMat[6];
-    fVar2 = MTH_PC_afMatrixTmp[2] * p_fMat[8];
-    p_fDst[3] = p_fDst[1];
-    p_fDst[2] = fVar2 + fVar1 + fVar3;
-    p_fDst[4] = MTH_PC_afMatrixTmp[5] * p_fMat[5] + (MTH_PC_afMatrixTmp[3] * p_fMat[3] + MTH_PC_afMatrixTmp[4] * p_fMat[4]);
-    fVar3 = MTH_PC_afMatrixTmp[4] * p_fMat[7];
-    fVar1 = MTH_PC_afMatrixTmp[3] * p_fMat[6];
-    fVar2 = MTH_PC_afMatrixTmp[5] * p_fMat[8];
-    p_fDst[6] = p_fDst[2];
-    p_fDst[5] = fVar2 + fVar1 + fVar3;
-    p_fDst[7] = p_fDst[5];
-    p_fDst[8] = ((p_fVect[2] + p_fVect[1] + p_fVect[0]) - p_fDst[0]) - p_fDst[4];
+    fn_v_DiaByMatrix(MTH_PC_afMatrixTmp, _a3_xVecS, _a3a3_xMtxS);
+    _a3a3_xMtxD[0][0] = _a3a3_xMtxS[0][2] * MTH_PC_afMatrixTmp[0][2] + (MTH_PC_afMatrixTmp[0][0] * _a3a3_xMtxS[0][0] + _a3a3_xMtxS[0][1] * MTH_PC_afMatrixTmp[0][1]);
+    _a3a3_xMtxD[0][1] = MTH_PC_afMatrixTmp[0][2] * _a3a3_xMtxS[1][2] + (MTH_PC_afMatrixTmp[0][1] * _a3a3_xMtxS[1][1] + MTH_PC_afMatrixTmp[0][0] * _a3a3_xMtxS[1][0]);
+    fVar3 = MTH_PC_afMatrixTmp[0][1] * _a3a3_xMtxS[2][1];
+    fVar1 = MTH_PC_afMatrixTmp[0][0] * _a3a3_xMtxS[2][0];
+    fVar2 = MTH_PC_afMatrixTmp[0][2] * _a3a3_xMtxS[2][2];
+    _a3a3_xMtxD[1][0] = _a3a3_xMtxD[0][1];
+    _a3a3_xMtxD[0][2] = fVar2 + fVar1 + fVar3;
+    _a3a3_xMtxD[1][1] = MTH_PC_afMatrixTmp[1][2] * _a3a3_xMtxS[1][2] + (MTH_PC_afMatrixTmp[1][0] * _a3a3_xMtxS[1][0] + MTH_PC_afMatrixTmp[1][1] * _a3a3_xMtxS[1][1]);
+    fVar3 = MTH_PC_afMatrixTmp[1][1] * _a3a3_xMtxS[2][1];
+    fVar1 = MTH_PC_afMatrixTmp[1][0] * _a3a3_xMtxS[2][0];
+    fVar2 = MTH_PC_afMatrixTmp[1][2] * _a3a3_xMtxS[2][2];
+    _a3a3_xMtxD[2][0] = _a3a3_xMtxD[0][2];
+    _a3a3_xMtxD[1][2] = fVar2 + fVar1 + fVar3;
+    _a3a3_xMtxD[2][1] = _a3a3_xMtxD[1][2];
+    _a3a3_xMtxD[2][2] = ((_a3_xVecS[2] + _a3_xVecS[1] + _a3_xVecS[0]) - _a3a3_xMtxD[0][0]) - _a3a3_xMtxD[1][1];
 }
 
 void __cdecl fn_v_QuatToMatrix(tdxMatrix33 _a3a3_xMtx, tdxQuater4 _a4_xQuat)
