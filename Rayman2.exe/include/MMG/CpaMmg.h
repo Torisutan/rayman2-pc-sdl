@@ -8,9 +8,6 @@
 #define C_ucTrue (0xFF)
 #define C_ucFalse (0)
 
-/* the allocation mode outside the static blocks, as the original's CpaMmg.h
-   (GAM/Specif/DCLoad.c; GEO/GeoMem.h defines it the same) */
-#define E_ucDynamic 0xff
 
 #if defined(WIDE_POINTERS)
 /* alignment 64 bits: the allocation unit holds a pointer of the 64-bit targets, as the
