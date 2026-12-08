@@ -77,26 +77,26 @@ long RetObjetSonoreSwitchMusic(SND_tdxHandle indice,long toto)
 long __cdecl GMT_fn_hGetSoundMaterial(GMT_tdxHandleToGameMaterial _hGameMat);
 
 /* 0x00409F50 */
-long __cdecl RetObjetSonoreXAnim(long indice)
+long __cdecl RetObjetSonoreXAnim(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stPos;
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdxHandleToSuperObject)indice), &stPos);
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xX));
 }
-long __cdecl RetObjetSonoreYAnim(long indice)
+long __cdecl RetObjetSonoreYAnim(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stPos;
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdxHandleToSuperObject)indice), &stPos);
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xY));
 }
-long __cdecl RetObjetSonoreZAnim(long indice)
+long __cdecl RetObjetSonoreZAnim(SND_tdxHandle indice)
 {
     MTH3D_tdstVector stPos;
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix((HIE_tdxHandleToSuperObject)indice), &stPos);
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stPos.xZ));
 }
 /* 0x00409FE0 */
-long __cdecl RetObjetSonoreVXAnim(long indice)
+long __cdecl RetObjetSonoreVXAnim(SND_tdxHandle indice)
 {
     DNM_tdstDynamics *p_stDynamics;
 
@@ -111,7 +111,7 @@ long __cdecl RetObjetSonoreVXAnim(long indice)
 
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xX));
 }
-long __cdecl RetObjetSonoreVYAnim(long indice)
+long __cdecl RetObjetSonoreVYAnim(SND_tdxHandle indice)
 {
     DNM_tdstDynamics *p_stDynamics;
 
@@ -126,7 +126,7 @@ long __cdecl RetObjetSonoreVYAnim(long indice)
 
     return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xY));
 }
-long __cdecl RetObjetSonoreVZAnim(long indice)
+long __cdecl RetObjetSonoreVZAnim(SND_tdxHandle indice)
 {
     DNM_tdstDynamics *p_stDynamics;
 
@@ -350,11 +350,11 @@ void __cdecl RetObjetSonoreExtraCoefMusic(SND_tdxHandle indice, SND_tduRefEvt ev
     *vol = 0x10000;
 }
 
-void GAM_PC_RetObjetInfoMusic(long obj, char *str, long size_str)
+void GAM_PC_RetObjetInfoMusic(SND_tdxHandle obj, char *str, long size_str)
 {
     strncpy(str, "music ???", size_str);
 }
-void GAM_PC_RetObjetInfoMenu(long obj, char *str, long size_str)
+void GAM_PC_RetObjetInfoMenu(SND_tdxHandle obj, char *str, long size_str)
 {
     strncpy(str, "menu ???", size_str);
 }
