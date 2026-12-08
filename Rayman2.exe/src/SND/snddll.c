@@ -850,7 +850,7 @@ void __stdcall SND_fn_vAddVolumeLine(void *pLine)
 
 #if defined(_DLL_COMPILATION_MODE)
 
-typedef long (__stdcall *t_SND_PlayDriverFn)(tduRefRes, struct SoundParam_ *, long, SND_td_pfn_vSoundCallback, long);
+typedef SND_tdxHandle (__stdcall *t_SND_PlayDriverFn)(tduRefRes, struct SoundParam_ *, long, SND_td_pfn_vSoundCallback, SND_tdxHandle);
 
 t_SND_PlayDriverFn SND_g_pfnPlaySxdDriver;
 t_SND_PlayDriverFn SND_g_pfnPlayMidiDriver;
@@ -860,21 +860,21 @@ t_SND_PlayDriverFn SND_g_pfnPlayCDDriver;
 #define SND_M_g_pfnPlayCD    (SND_g_pfnPlayCDDriver)
 
 /* 0x00454F40 */
-SND_tdxHandle SND_CALL SND_fn_lPlaySxd(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle SND_CALL SND_fn_lPlaySxd(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
     if (SND_M_g_pfnPlaySxd == NULL) DebugBreak();
     return SND_M_g_pfnPlaySxd(res, par, prio, fn_callback, par_callback);
 }
 
 /* 0x00455580 */
-SND_tdxHandle SND_CALL SND_fn_lPlayMidi(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle SND_CALL SND_fn_lPlayMidi(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
     if (SND_M_g_pfnPlayMidi == NULL) DebugBreak();
     return SND_M_g_pfnPlayMidi(res, par, prio, fn_callback, par_callback);
 }
 
 /* 0x00455940 */
-SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback)
+SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
     if (SND_M_g_pfnPlayCD == NULL) DebugBreak();
     return SND_M_g_pfnPlayCD(res, par, prio, fn_callback, par_callback);

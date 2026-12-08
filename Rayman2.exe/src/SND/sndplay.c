@@ -48,7 +48,7 @@ void __stdcall SND_pc_fn_vNopStd4(long a);
 
 tduRefRes SND_RES_FANTOME = {0};
 
-SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,long par_callback);
+SND_tdxHandle __stdcall SND_pc_fn_lPlayCD(tduRefRes res,struct SoundParam_ *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
 
 typedef struct SND_tdstIndexedInstance_ *pSND_tdstIndexedInstance;
 
