@@ -8,6 +8,19 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 64-bit builds, a folder dialog at the first start, RecompLauncher support, arithmetic as the
 original exe computes it.
 
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.5.0-win64.zip` (new) | `rayman2-pc-sdl-v0.5.0-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.5.0-x86_64.AppImage` (new) | `rayman2-pc-sdl-0.5.0-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.5.0_amd64.deb` (new) | `rayman2-pc-sdl_0.5.0_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.5.0-linux-x86_64.tar.xz` (new) | `rayman2-pc-sdl-0.5.0-linux-i686.tar.xz` (new) |
+
+On a 64-bit system take the 64-bit file: it needs no 32-bit libraries (Windows: the Visual C++
+2015-2022 x64 redistributable; Linux: glibc 2.38 or newer, OpenGL 3.3). RecompLauncher picks the
+right file by itself.
+
 ### Releases
 - **64-bit builds:** Windows x64 (`win64` zip) and Linux x86_64 (AppImage, `.deb` amd64,
   tarball) beside the 32-bit ones. The level data is widened to native size while it loads;
