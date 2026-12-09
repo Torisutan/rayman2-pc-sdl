@@ -3089,9 +3089,16 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     30 on"), and 7 in code the Dreamcast rewrote around the call (Rayman's behaviours 14 and 19,
     the shell's 12, the planks' 1 and 3, the net's 1). The Dreamcast also changed Rayman's
     scripts elsewhere (e.g. `SetAGO` calls), so whole-tree equality is not the test.
-  - *Open:* the unit of the auto-stop time and of the frequency, the meaning of flag 1 (Sega's
-    library documentation not at hand), so the length of one pulse on the pad is not measured;
-    the 19 open sites (user decision); the PC's macro identity at run time (the dump numbers
+  - *Units (Sega's Dragon SDK vibration header `vib.h`, the same pack on Windows CE; public
+    archive github.com/Kochise/dreamcast-docs, 09.12.2026):* auto-stop byte n = (n + 1) x 0.25 s
+    (0 = 0.25 s, 0xFF = 64 s), frequency byte n = (n + 1) x 0.5 Hz (0 = 0.5 Hz, 0xFF = 128 Hz),
+    power 0 none, 1 minimum to 7 maximum. So Rayman 2's auto-stop 2 = **0.75 s**: each request
+    vibrates until the script's stop call or 0.75 s, and the scripts' frequencies 15-50 are
+    **8 to 25.5 Hz** (the menu test: 25.5 Hz). The Dragon SDK's settings start with a
+    "continuous vibration" field and its samples pair continuous vibration with an auto-stop
+    time; that flag 1 (bit 0 of the condition's first byte) is that field is read from the field
+    order, not stated (KallistiOS names the bit "pulse", by its own account from guesses).
+  - *Open:* the 19 open sites (user decision); the PC's macro identity at run time (the dump numbers
     macros in order of first use, the engine needs the model's macro index).
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
