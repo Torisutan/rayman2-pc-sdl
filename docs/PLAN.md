@@ -703,8 +703,8 @@ feature, work starts now, one step per session.
    `R2_REGRESS_ADVSET=1`: entry 2 toggled writes `VSync=0`, entry 1 toggled writes
    `DreamcastLevels=1` (define on, DX6) and the define-off page still toggles entry 1 (GL3);
    suites unaffected by construction (the harness keeps the original menu, the key is absent).
-   Open: uncapped pacing and the page's look, the user's play test (row 6 asks for the
-   measurement above 60 Hz).
+   Play test (user, 09.12.2026, GL3 x86 and x64 with the define): works. Row 6 still asks
+   for the measurement above 60 Hz.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
