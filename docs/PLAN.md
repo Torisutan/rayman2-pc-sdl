@@ -3117,10 +3117,37 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     stop, under `If8`) carried over as new reflex behaviours, switched on where the Dreamcast
     does (e.g. the net's `ChangeMyComportAndMyReflex` in place of the PC's
     `ChangeMyComport`). So the unit carried over is the Dreamcast's block, not only the call.
-    To check first: custom bit 30 unused by these PC models; where the Dreamcast switches each
-    reflex on.
+  - *Custom bit 30 (measured 09.12.2026, PC dumps of the 19 levels with actor addresses and
+    custom bits):* script bit n is mask `1 << (n - 1)` (`fn_p_stCustomBitsProc`,
+    `fn_p_stCustomBitsCond`), so bit 30 is `GAM_C_CustBitAIUser3`, which no engine code reads.
+    The six models (`STN_planches`, `STN_varappe`, `OLD_ponton`, `STN_filetGI`,
+    `STN_pitibastion`, `STN_pont`) never touch it in their own scripts, and no actor has it set
+    at load. Other models use bit 30 a lot (773 accesses, on themselves or through `Operator_Ultra`).
+    No ultra access that names an actor reaches the six. Of the ultra accesses through a designer
+    variable, the 35 variables set at load point at other models; 21 are null at load and are
+    set while the level runs (`Alw_Bombe_Model`, `SDZ_SteleAOJ`, `SDZ_EtatAOJ`, `THX_Spielberg`,
+    `STN_Spoutz_generator`, `ARG_Gen_Tono_Roule`, `DS1_GEN_PTC_Action`, `MIC_CaisseFlottante`:
+    none of them is about planks, nets, bastions, bridges, climbing walls or the pontoon). The
+    proof run logs every bit-30 change on the six models' actors.
+  - *Reflex switches (measured 09.12.2026, Dreamcast walk vs PC dumps, behaviour references
+    resolved to indices on both sides):* on the PC the six models have **no reflex script at
+    all**. The Dreamcast gives each two reflexes, an empty one (`*_rfx_void` / `*_Rfx_Vide`, the
+    script's initial reflex in all six) and the rumble one. Switch on: the five "stands on me"
+    models replace the PC's `ChangeMyComport(X)` by `ChangeMyComportAndMyReflex(X, rumble)`,
+    with the same X and the rest of the tree equal (planks INTEL 6, net INTEL 1, climbing wall
+    INTEL 2, bastion INTEL 1, bridge INTEL 8). Switch off (back to the empty reflex), the same
+    replacement: net INTEL 3, climbing wall INTEL 5, bastion INTEL 5, bridge INTEL 5; the planks
+    never switch off. The pontoon inserts `ChangeMyComportReflex(rumble)` at the start of
+    INTEL 1's Then branch (PC node 6). Its rumble reflex's rule 1 switches back to the empty
+    reflex when the animation ends. The Dreamcast also rewrote the rest of that rule (custom bits
+    18 / 17 replaced by a change to behaviour 3), which is not rumble and is not carried over.
+    So the fork adds per model a reflex script of two behaviours (empty, initial; rumble),
+    swaps the procedure node at the switch sites and adds the reflex reference.
+  - *Macro identity (step prepared):* `aidump.inc` now prints each model's macro array
+    (`MACROS base count`, `MACROSIZE`), so a macro node's index is (address - base) / size.
   - *Open:* the PC's macro identity at run time (the dump numbers
-    macros in order of first use, the engine needs the model's macro index).
+    macros in order of first use, the engine needs the model's macro index; the dump data for
+    it is there since 09.12.2026, keying not done).
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
