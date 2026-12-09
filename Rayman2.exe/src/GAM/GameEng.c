@@ -582,6 +582,7 @@ void GAM_fn_vEngine(void)
     SHW_fn_vInitShadowCounter();
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
+    if (GLI_PC_fn_lGetHighFrameRate())
     M_IfCanDoFullStep()       /* the positions the draws after this step blend from */
     {
         HIE_fn_vSnapshotLocalMatrices(gp_stDynamicWorld, &g_stEngineStructure.stViewportAttr);
@@ -704,7 +705,8 @@ void GAM_fn_vEngine(void)
         {
             MTH_tdxReal xBlendFactor = (GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden) ? MTH_C_ONE : GAM_fn_xGetBlendFactor();
 
-            if (HIE_fn_bBeginBlend(&g_stEngineStructure.stViewportAttr, &xBlendFactor))
+            if (GLI_PC_fn_lGetHighFrameRate()
+                && HIE_fn_bBeginBlend(&g_stEngineStructure.stViewportAttr, &xBlendFactor))
             {
                 PRF_fn_vStartChrono(PRF_C_ulFctBlendAnim, PRF_C_pvMisc);
                 PLA_fn_vBlendAnimations(gp_stDynamicWorld, xBlendFactor);

@@ -28,6 +28,8 @@
 #define GAM_C_szIniVSync                    "VSync"
 /* ubi.ini key in the same section: frames per second, 0 (default) no limit */
 #define GAM_C_szIniFrameLimit               "FrameLimit"
+/* ubi.ini key in the same section: 1 (default) the fixed 60 Hz step, 0 the original's timing */
+#define GAM_C_szIniHighFrameRate            "HighFrameRate"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */

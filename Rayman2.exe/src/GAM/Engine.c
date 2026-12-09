@@ -261,6 +261,7 @@ void fn_vChooseTheGoodDesInit(void)
 void fn_vOneTrame(void)
 {
 #if defined(RAYMAN2_HIGH_FRAMERATE)
+    static long   s_lHighFrameRate = 1;
     unsigned long ulSteps;
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
@@ -277,8 +278,20 @@ void fn_vOneTrame(void)
        original frame; with no step due the pass only draws. The steps before the last one draw
        too, hidden (GAM_C_ucEnginePassHidden), so every step is followed by a draw as in the
        original. A step that leaves the playing mode (level change, end) ends the steps, as the
-       original leaves its loop after that frame. */
-    ulSteps = GAM_fn_ulComputeStepsToDo();
+       original leaves its loop after that frame. With the fixed step off, every display frame
+       is one original frame (GLI_PC_fn_lGetHighFrameRate). */
+    if (GLI_PC_fn_lGetHighFrameRate())
+    {
+        if (!s_lHighFrameRate)
+            GAM_fn_vRestartSteps();
+        s_lHighFrameRate = 1;
+        ulSteps = GAM_fn_ulComputeStepsToDo();
+    }
+    else
+    {
+        s_lHighFrameRate = 0;
+        ulSteps = 1;
+    }
     while (ulSteps > 1)
     {
 #ifdef RAYMAN2_REGRESS

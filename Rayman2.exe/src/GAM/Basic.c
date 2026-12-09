@@ -950,7 +950,8 @@ void fn_vActualizeEngineClock(void)
        was set elsewhere (fn_vStartEngineClock, fn_vLoadEngineClock: level start, pause, freeze)
        the measured time stays, as in the original. The read itself is kept, so the pause still
        counts from the last read. */
-    if ((GAM_g_ulCurrentTimerCountLow == gs_ulStepTimerCountLow)
+    if (GLI_PC_fn_lGetHighFrameRate()
+        && (GAM_g_ulCurrentTimerCountLow == gs_ulStepTimerCountLow)
         && (GAM_g_ulCurrentTimerCountHigh == gs_ulStepTimerCountHigh))
     {
         GAM_g_ulDeltaTimerCount = (unsigned long)GLI_PC_g_lTickBudget / GAM_g_ulTimerScale;
@@ -1069,6 +1070,14 @@ unsigned long GAM_fn_ulComputeStepsToDo(void)
     }
 
     return ulSteps;
+}
+
+void GAM_fn_vRestartSteps(void)
+{
+    gs_bFlipSampled       = 0;
+    gs_llStepLag          = 0;
+    gs_bStepDueAfterStart = 1;
+    HIE_fn_vRestartBlend();
 }
 
 /*

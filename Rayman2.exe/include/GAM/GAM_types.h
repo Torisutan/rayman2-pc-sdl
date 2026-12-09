@@ -248,6 +248,8 @@ extern unsigned char GAM_g_ucEnginePass;
 unsigned long       GAM_fn_ulComputeStepsToDo(void);
 void                GAM_fn_vSampleFrameTime(void);
 MTH_tdxReal         GAM_fn_xGetBlendFactor(void);
+/* The fixed step was switched on again (GLI_PC_fn_vSetHighFrameRate): it counts from now */
+void                GAM_fn_vRestartSteps(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #include "GAM/Initeng.h"
 

@@ -696,6 +696,11 @@ long __cdecl GLD_PC_lGetVerticalSync(void)
 {
     return GLD_PC_s_lVerticalSync;
 }
+
+long __cdecl GLD_PC_lGetVerticalSyncInEffect(void)
+{
+    return GLI_PC_fn_lGetHighFrameRate() ? GLD_PC_s_lVerticalSync : 1;
+}
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, enum Synchro eSynchro_unused)
@@ -708,7 +713,8 @@ BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, enum Synchro eSynchro
         ;
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-    GLD_PC_vWaitFrameLimit();
+    if (GLI_PC_fn_lGetHighFrameRate())
+        GLD_PC_vWaitFrameLimit();
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     {
         void (__cdecl *pfnDrvFlip)(void) =

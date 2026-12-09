@@ -259,6 +259,9 @@ static void fn_vReadVSync(void)
     char szValue[8];
 
     szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniHighFrameRate, sizeof(szValue), szValue);
+    GLI_PC_fn_vSetHighFrameRate(strcmp(szValue, "0") != 0);
+    szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniVSync, sizeof(szValue), szValue);
     GLD_PC_vSetVerticalSync(strcmp(szValue, "0") != 0);
     szValue[0] = '\0';

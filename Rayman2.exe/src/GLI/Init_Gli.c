@@ -66,6 +66,9 @@ static long GLI_PC_s_bFirstInitPending = 1;   /* 0x0049FD0C */
 #define GLI_K_xRefreshRateMax  (210.0f)
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #define GLI_K_xFixedRefreshRate  (60.0f)
+static long  GLI_PC_s_lHighFrameRate = 1;         /* GLI_PC_fn_vSetHighFrameRate */
+static float GLI_PC_s_xDisplayRefreshRate = 60.0f; /* the display's rate, as the original takes it */
+static void  GLI_PC_fn_vComputeFrameLength(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 #include "GLI/GLI_BigGlobals.h"
@@ -162,6 +165,26 @@ void __cdecl GLI_xInitGli(void)
     }
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
+    GLI_PC_s_xDisplayRefreshRate = GLI_PC_g_stGliCaps.xRefreshRate;
+    GLI_PC_fn_vComputeFrameLength();
+#else
+    {
+        __int64 i64Ticks = (__int64)(unsigned __int64)fn_ulTimerTickPerSecond(1);
+        double  dBudget  = (double)i64Ticks / (double)GLI_PC_g_stGliCaps.xRefreshRate;
+        GLI_PC_g_lTickBudget = (long)dBudget;   /* 0x004a7218 */
+    }
+
+    fn_vInitFrameLenght();
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
+    g_lGliInit = 1;
+}
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* The rate the game is timed by, the tick budget and the frame length made from it */
+static void GLI_PC_fn_vComputeFrameLength(void)
+{
+    GLI_PC_g_stGliCaps.xRefreshRate = GLI_PC_s_xDisplayRefreshRate;
     /* The game logic steps at a fixed 60 Hz whatever the display (the console branches of
      * fn_vInitFrameLenght in the original engine structure fix the frame length too, there as the
      * float 1/60). Every reader of the rate takes the 60 Hz display's value: the tick budget below
@@ -171,10 +194,9 @@ void __cdecl GLI_xInitGli(void)
      * so the flip keeps waiting for the display's own vertical blank and the game draws at the
      * display's rate. A rate out of range stays marked defaulted, as above: those frames are
      * timed in software at 60 Hz (GLD_PC_vSimulateFlipSynchroWithoutVSync). */
-    if (GLI_PC_g_stGliCaps.xRefreshRate != GLI_K_xFixedRefreshRate) {
+    if (GLI_PC_s_lHighFrameRate && GLI_PC_g_stGliCaps.xRefreshRate != GLI_K_xFixedRefreshRate) {
         GLI_PC_g_stGliCaps.xRefreshRate = GLI_K_xFixedRefreshRate;
     }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     {
         __int64 i64Ticks = (__int64)(unsigned __int64)fn_ulTimerTickPerSecond(1);
@@ -183,9 +205,23 @@ void __cdecl GLI_xInitGli(void)
     }
 
     fn_vInitFrameLenght();
-
-    g_lGliInit = 1;
 }
+
+void __cdecl GLI_PC_fn_vSetHighFrameRate(long lHighFrameRate)
+{
+    lHighFrameRate = lHighFrameRate ? 1 : 0;
+    if (lHighFrameRate == GLI_PC_s_lHighFrameRate)
+        return;
+    GLI_PC_s_lHighFrameRate = lHighFrameRate;
+    if (g_lGliInit)
+        GLI_PC_fn_vComputeFrameLength();
+}
+
+long __cdecl GLI_PC_fn_lGetHighFrameRate(void)
+{
+    return GLI_PC_s_lHighFrameRate;
+}
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 void __cdecl GLI_vCloseGli(void)
 {
@@ -266,7 +302,7 @@ long __cdecl GLI_fnl_InitDll(void)
     pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", (void *)&GLD_PC_lComputeWaitFrameForSmoothSynchro);
     pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  (void *)&GLD_PC_vSimulateFlipSynchroWithoutVSync);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-    pfn_SetCommonFct("GetVerticalSync",                  (void *)&GLD_PC_lGetVerticalSync);
+    pfn_SetCommonFct("GetVerticalSync",                  (void *)&GLD_PC_lGetVerticalSyncInEffect);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     pfn_SetCommonFct("ReadIniString",                    (void *)&GLI_PC_fn_vReadIniString);
     pfn_SetCommonFct("WriteIniString",                   (void *)&GLI_PC_fn_vWriteIniString);

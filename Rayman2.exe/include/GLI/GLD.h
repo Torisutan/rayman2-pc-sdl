@@ -32,6 +32,14 @@ long __cdecl GLD_PC_lGetVerticalSync(void);
 void __cdecl GLD_PC_vSetFrameLimit(long lFramesPerSecond);
 long __cdecl GLD_PC_lGetFrameLimit(void);
 void __cdecl GLD_PC_vWaitFrameLimit(void);
+/* The fixed 60 Hz step on (1, the default) or off (0: the original's timing, the logic steps
+   once per display frame at the display's rate, the flip waits for the vertical blank, no frame
+   limit, nothing blended). Changes the frame length at once (GLI/Init_Gli.c). */
+void __cdecl GLI_PC_fn_vSetHighFrameRate(long lHighFrameRate);
+long __cdecl GLI_PC_fn_lGetHighFrameRate(void);
+/* The vertical sync the flip uses: always with the fixed step off. Given to the driver as
+   "GetVerticalSync". */
+long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* 0x00420360 */

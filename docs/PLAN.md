@@ -3839,6 +3839,23 @@ leave the cursor on entry 2 (`FrameLimit=30`, Dreamcast unchanged); one entry (d
 `DreamcastLevels=1`. Suites: the harness keeps the original menu, and the page's ubi.ini reads
 are unchanged.
 
+**High FPS switch (T3a, 09.12.2026).** `RAYMAN2_HIGH_FRAMERATE` changes, per site: the rate the
+game is timed by (forced 60 Hz: tick budget, frame length, flip pacing, cycling textures;
+`GLI/Init_Gli.c`), the frame loop (steps per display frame, hidden draws; `GAM/Engine.c`), the
+step's fixed DT (`GAM/Basic.c`), the snapshot and blend (`GAM/GameEng.c`, `HIE/HieBlend.c`), the
+vertical sync setting and the frame limiter (`GLI/DevVpt.c`, `GLI/DevLimit.c`); AGO, lens flare,
+shadows and culling follow the engine pass and the blend state. The run-time switch
+(`GLI_PC_fn_vSetHighFrameRate`, ubi.ini `HighFrameRate`, default 1, read at each level load) gates
+exactly these: off = the display's rate (kept at init), one step per display frame, measured DT,
+no snapshot or blend, vsync in effect always, no frame limit. Switched on again, the steps count
+from that moment (`GAM_fn_vRestartSteps`). Proof (GL3 builds differing only in the define, both
+with Port Options): key absent = before the change, 75/75; `HighFrameRate=0` = the define-off
+build, 75/75. The harness's virtual clock gives one 60 Hz step per frame in both modes, so it
+cannot tell them apart (define on vs off itself 75/75, also with `R2_REGRESS_DRAWS=2` or
+`R2_REGRESS_STEPS=2`); the switch was measured live (pace probe, hidden desktop): `FrameLimit=30`
+with High FPS on 30.0 fps, 2 steps per frame; off 60.2 fps, 1 step per frame (limit ignored,
+vsync forced).
+
 ### Texts (measured)
 - Text handles below 20000 index the current language's table
   (`FON_g_stGeneral->d_sLanguageArray[GAM_g_ucCurrentLanguage]`), from 20000 the common table
