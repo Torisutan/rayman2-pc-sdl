@@ -117,10 +117,16 @@ void GAM_fn_vStopRumble(void)
   each patch's node range replaced by the Dreamcast's nodes (a call inserted, or the
   Dreamcast's block around its calls), the cached node skips cleared (the interpreter
   computes them again on first use). A patch node is a value, a copy of a node of the PC
-  tree, the vibration procedure, a state of the actor's family (list index) or a macro of
-  the model (list index). A tree whose node count is not the measured one is left as it
-  is. Trees of the fix are done once and kept; those of a level are done at each load of
-  it, the previous level's arrays freed.
+  tree, the vibration procedure, a state of the actor's family (list index), a macro of
+  the model (list index) or a behaviour (index) of the model's intelligence or of its added
+  reflex script. A tree whose node count is not the measured one is left as it is. Trees
+  of the fix are done once and kept; those of a level are done at each load of it, the
+  previous level's arrays freed.
+  The models whose PC data has no reflex script get the Dreamcast's (an empty behaviour
+  and the rumble one, switched by their intelligence), and each of their actors a reflex
+  of it. The script hangs on the actors' minds only, not on the model: a copy of the model
+  made while the level runs is sized from the model and gets none, as before. Both go
+  with the level, freed at the next load.
  ----------------------------------------------------------------------------------------
  */
 #define GAM_C_ucRumbleIntel     0
@@ -132,6 +138,8 @@ void GAM_fn_vStopRumble(void)
 #define GAM_C_ucRumbleCall      2   /* the vibration procedure */
 #define GAM_C_ucRumbleState     3   /* ulValue: a state of the actor's family, list index */
 #define GAM_C_ucRumbleMacroRef  4   /* ulValue: a macro of the model, list index */
+#define GAM_C_ucRumbleComport   5   /* ulValue: a behaviour of the model's intelligence */
+#define GAM_C_ucRumbleReflexComport 6   /* ulValue: a behaviour of the added reflex script */
 
 typedef struct GAM_tdstRumbleNode_
 {
@@ -155,7 +163,57 @@ typedef struct GAM_tdstRumbleSite_
     short         wNbNodes;
 } GAM_tdstRumbleSite;
 
+typedef struct GAM_tdstRumbleReflex_
+{
+    const char   *szModel;
+    unsigned char ucNbBehaviours;
+    unsigned char ucInitial;    /* the behaviour active at start */
+    unsigned char ucActionTable;
+    short         wFirstRule;   /* in gs_a_stRumbleReflexRule, behaviour by behaviour */
+    short         wNbRules;
+} GAM_tdstRumbleReflex;
+
+typedef struct GAM_tdstRumbleRule_
+{
+    unsigned char ucBehaviour;
+    short         wFirst;       /* in gs_a_stRumbleNode */
+    short         wNbNodes;
+} GAM_tdstRumbleRule;
+
 #include "GAM/Specif/RumbleSites.h"
+
+#define C_lNbRumbleReflexes ((long)(sizeof(gs_a_stRumbleReflex) / sizeof(gs_a_stRumbleReflex[0])))
+
+/* an added reflex script of this level's model; the minds' reflexes point at p_stScript */
+typedef struct GAM_tdstRumbleScript_
+{
+    AI_tdstAIModel  *p_stModel;
+    AI_tdstScriptAI *p_stScript;
+} GAM_tdstRumbleScript;
+
+static GAM_tdstRumbleScript gs_a_stRumbleScript[C_lNbRumbleReflexes];
+static long gs_lNbRumbleScripts;
+
+/* this level's other memory: a list of blocks, freed at the next load */
+typedef union GAM_tduRumbleBlock_
+{
+    union GAM_tduRumbleBlock_ *p_uNext;
+    double                     xAlign;
+} GAM_tduRumbleBlock;
+
+static GAM_tduRumbleBlock *gs_p_uRumbleLevelBlock;
+
+static void *fn_p_vRumbleLevelAlloc(size_t ulSize)
+{
+    GAM_tduRumbleBlock *p_uBlock = (GAM_tduRumbleBlock *)malloc(sizeof(GAM_tduRumbleBlock) + ulSize);
+
+    if (p_uBlock == NULL)
+        return NULL;
+    memset(p_uBlock + 1, 0, ulSize);
+    p_uBlock->p_uNext = gs_p_uRumbleLevelBlock;
+    gs_p_uRumbleLevelBlock = p_uBlock;
+    return p_uBlock + 1;
+}
 
 #define C_lNbRumbleSites    ((long)(sizeof(gs_a_stRumbleSite) / sizeof(gs_a_stRumbleSite[0])))
 #define C_lMaxRumbleTrees   C_lNbRumbleSites
@@ -190,8 +248,10 @@ static ACP_tdxBool fn_bIsRumbleTree(AI_tdstNodeInterpret *p_stTree)
 /* One patch node; FALSE when what it names is not there */
 static ACP_tdxBool fn_bSetRumbleNode(AI_tdstNodeInterpret *p_stNode, const GAM_tdstRumbleNode *p_stPatch,
                                      AI_tdstNodeInterpret *p_stOld, long lNbOld, AI_tdstAIModel *p_stModel,
-                                     tdstEngineObject *p_stObject)
+                                     tdstEngineObject *p_stObject, AI_tdstScriptAI *p_stReflex)
 {
+    AI_tdstScriptAI *p_stScript;
+
     memset(p_stNode, 0, sizeof(*p_stNode));
     switch (p_stPatch->ucOp)
     {
@@ -223,6 +283,13 @@ static ACP_tdxBool fn_bSetRumbleNode(AI_tdstNodeInterpret *p_stNode, const GAM_t
             return FALSE;
         p_stNode->uParam.p_stMacro = &p_stModel->p_stListOfMacro->p_stMacro[p_stPatch->ulValue];
         break;
+    case GAM_C_ucRumbleComport:
+    case GAM_C_ucRumbleReflexComport:
+        p_stScript = (p_stPatch->ucOp == GAM_C_ucRumbleComport) ? p_stModel->p_stScriptAIIntell : p_stReflex;
+        if (p_stScript == NULL || p_stPatch->ulValue >= p_stScript->ulNbComport)
+            return FALSE;
+        p_stNode->uParam.pComport = (AI_tdstComport *)p_stScript->p_stComport + p_stPatch->ulValue;
+        break;
     default:
         if (p_stPatch->eType == E_ti_Real)
             memcpy(&p_stNode->uParam.xValue, &p_stPatch->ulValue, sizeof(float));
@@ -238,7 +305,8 @@ static ACP_tdxBool fn_bSetRumbleNode(AI_tdstNodeInterpret *p_stNode, const GAM_t
 
 /* The tree of the patches [lFirst, lLast) (one tree, in node order); NULL when it does not fit */
 static AI_tdstNodeInterpret *fn_p_stRumbleTree(AI_tdstNodeInterpret *p_stTree, long lFirst, long lLast,
-                                               AI_tdstAIModel *p_stModel, tdstEngineObject *p_stObject)
+                                               AI_tdstAIModel *p_stModel, tdstEngineObject *p_stObject,
+                                               AI_tdstScriptAI *p_stReflex)
 {
     AI_tdstNodeInterpret *p_stNew;
     long lNb = fn_lRumbleTreeLength(p_stTree), lSize = lNb, lSite, l = 0, k = 0, a;
@@ -264,7 +332,7 @@ static AI_tdstNodeInterpret *fn_p_stRumbleTree(AI_tdstNodeInterpret *p_stTree, l
             for (a = 0; a < p_stSite->wNbNodes; a++)
             {
                 if (!fn_bSetRumbleNode(&p_stNew[k++], &gs_a_stRumbleNode[p_stSite->wFirst + a], p_stTree, lNb,
-                                       p_stModel, p_stObject))
+                                       p_stModel, p_stObject, p_stReflex))
                 {
                     free(p_stNew);
                     return NULL;
@@ -307,7 +375,8 @@ static AI_tdstTreeInterpret *fn_p_stRumbleSiteTree(AI_tdstAIModel *p_stModel, co
     return &p_stComport->p_stRules[p_stSite->ucRule];
 }
 
-static void fn_vRumbleModel(AI_tdstAIModel *p_stModel, const char *szModel, tdstEngineObject *p_stObject)
+static void fn_vRumbleModel(AI_tdstAIModel *p_stModel, const char *szModel, tdstEngineObject *p_stObject,
+                            AI_tdstScriptAI *p_stReflex)
 {
     long lFirst, lLast;
 
@@ -331,7 +400,7 @@ static void fn_vRumbleModel(AI_tdstAIModel *p_stModel, const char *szModel, tdst
             continue;
         if (p_stSite->bFix ? gs_lNbRumbleFixTrees >= C_lMaxRumbleTrees : gs_lNbRumbleLevelTrees >= C_lMaxRumbleTrees)
             continue;
-        if ((p_stNew = fn_p_stRumbleTree(p_stOld, lFirst, lLast, p_stModel, p_stObject)) == NULL)
+        if ((p_stNew = fn_p_stRumbleTree(p_stOld, lFirst, lLast, p_stModel, p_stObject, p_stReflex)) == NULL)
             continue;
         if (p_stSite->bFix)
             gs_a_p_stRumbleFixTree[gs_lNbRumbleFixTrees++] = p_stNew;
@@ -342,6 +411,81 @@ static void fn_vRumbleModel(AI_tdstAIModel *p_stModel, const char *szModel, tdst
         if (p_stCurrent != NULL && p_stCurrent != p_stTree && p_stCurrent->p_stNodeInterpret == p_stOld)
             p_stCurrent->p_stNodeInterpret = p_stNew;
     }
+}
+
+/* The added reflex script of a model, made at its first actor; NULL if it gets none */
+static GAM_tdstRumbleScript *fn_p_stRumbleScript(AI_tdstAIModel *p_stModel, const char *szModel,
+                                                 tdstEngineObject *p_stObject)
+{
+    const GAM_tdstRumbleReflex *p_stRow;
+    GAM_tdstRumbleScript       *p_stEntry;
+    AI_tdstScriptAI            *p_stScript;
+    AI_tdstComport             *a_stComport;
+    AI_tdstTreeInterpret       *a_stRule;
+    long                        l, r, a;
+
+    for (l = 0; l < gs_lNbRumbleScripts; l++)
+        if (gs_a_stRumbleScript[l].p_stModel == p_stModel)
+            return &gs_a_stRumbleScript[l];
+    for (l = 0; l < C_lNbRumbleReflexes && strcmp(gs_a_stRumbleReflex[l].szModel, szModel) != 0; l++)
+    {
+    }
+    /* the model's own reflex script (the Dreamcast's data) is kept */
+    if (l == C_lNbRumbleReflexes || p_stModel->p_stScriptAIReflex != NULL || gs_lNbRumbleScripts >= C_lNbRumbleReflexes)
+        return NULL;
+    p_stRow = &gs_a_stRumbleReflex[l];
+    p_stScript  = (AI_tdstScriptAI *)fn_p_vRumbleLevelAlloc(sizeof(AI_tdstScriptAI));
+    a_stComport = (AI_tdstComport *)fn_p_vRumbleLevelAlloc(p_stRow->ucNbBehaviours * sizeof(AI_tdstComport));
+    a_stRule    = (AI_tdstTreeInterpret *)fn_p_vRumbleLevelAlloc(p_stRow->wNbRules * sizeof(AI_tdstTreeInterpret));
+    if (p_stScript == NULL || a_stComport == NULL || a_stRule == NULL)
+        return NULL;
+    p_stScript->p_stComport            = a_stComport;
+    p_stScript->ulNbComport            = p_stRow->ucNbBehaviours;
+    p_stScript->ulNoComportInitDefault = (size_t)&a_stComport[p_stRow->ucInitial];
+    p_stScript->ucActionTableNbEntry   = p_stRow->ucActionTable;
+    for (r = 0; r < p_stRow->wNbRules; r++)
+    {
+        const GAM_tdstRumbleRule *p_stRule = &gs_a_stRumbleReflexRule[p_stRow->wFirstRule + r];
+        AI_tdstComport           *p_stComport = &a_stComport[p_stRule->ucBehaviour];
+        AI_tdstNodeInterpret     *p_stNodes;
+
+        p_stNodes = (AI_tdstNodeInterpret *)fn_p_vRumbleLevelAlloc(p_stRule->wNbNodes * sizeof(AI_tdstNodeInterpret));
+        if (p_stNodes == NULL)
+            return NULL;
+        for (a = 0; a < p_stRule->wNbNodes; a++)
+            if (!fn_bSetRumbleNode(&p_stNodes[a], &gs_a_stRumbleNode[p_stRule->wFirst + a], NULL, 0, p_stModel,
+                                   p_stObject, p_stScript))
+                return NULL;
+        /* the rules of a behaviour are consecutive */
+        if (p_stComport->p_stRules == NULL)
+            p_stComport->p_stRules = &a_stRule[r];
+        p_stComport->ucNbRules++;
+        a_stRule[r].p_stNodeInterpret = p_stNodes;
+    }
+    p_stEntry = &gs_a_stRumbleScript[gs_lNbRumbleScripts++];
+    p_stEntry->p_stModel  = p_stModel;
+    p_stEntry->p_stScript = p_stScript;
+    return p_stEntry;
+}
+
+/* An actor of a model with an added script gets a reflex of it, in its initial behaviour */
+static void fn_vRumbleReflex(AI_tdstMind *p_stMind, GAM_tdstRumbleScript *p_stEntry)
+{
+    AI_tdstIntelligence *p_stReflex;
+    char                *p_cBlock;
+    unsigned char        ucNbEntries = p_stEntry->p_stScript->ucActionTableNbEntry;
+
+    if (p_stMind->p_stReflex != NULL)
+        return;
+    p_cBlock = (char *)fn_p_vRumbleLevelAlloc(sizeof(AI_tdstIntelligence) + sizeof(AI_tdstActionTable)
+                                              + ucNbEntries * sizeof(AI_tdstActionTableEntry));
+    if (p_cBlock == NULL)
+        return;
+    p_stReflex = fn_p_stSimulateAllocIntelligence(&p_cBlock, &p_stEntry->p_stScript, ucNbEntries);
+    if (p_stReflex == NULL)
+        return;
+    fn_vReinitComport(p_stReflex);
+    p_stMind->p_stReflex = p_stReflex;
 }
 
 static void fn_vRumbleWalk(HIE_tdstSuperObject *p_stSO)
@@ -364,7 +508,15 @@ static void fn_vRumbleWalk(HIE_tdstSuperObject *p_stSO)
             LST2_M_DynamicGetElementNumber(&g_stObjectTypes.hModelType, hElement,
                                            (unsigned long)p_stObject->h_StandardGame->otObjectModelType, ulIndex);
             if (hElement != NULL && hElement->szName != NULL)
-                fn_vRumbleModel(p_stBrain->p_stMind->p_stAIModel, hElement->szName, p_stObject);
+            {
+                AI_tdstAIModel       *p_stModel = p_stBrain->p_stMind->p_stAIModel;
+                GAM_tdstRumbleScript *p_stEntry = fn_p_stRumbleScript(p_stModel, hElement->szName, p_stObject);
+
+                fn_vRumbleModel(p_stModel, hElement->szName, p_stObject,
+                                p_stEntry != NULL ? p_stEntry->p_stScript : NULL);
+                if (p_stEntry != NULL)
+                    fn_vRumbleReflex(p_stBrain->p_stMind, p_stEntry);
+            }
         }
     }
     for (p_stChild = p_stSO->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
@@ -376,8 +528,17 @@ void GAM_fn_vRumbleAfterLoad(void)
     /* the trees of the previous level went with its memory */
     while (gs_lNbRumbleLevelTrees > 0)
         free(gs_a_p_stRumbleLevelTree[--gs_lNbRumbleLevelTrees]);
+    while (gs_p_uRumbleLevelBlock != NULL)
+    {
+        GAM_tduRumbleBlock *p_uNext = gs_p_uRumbleLevelBlock->p_uNext;
+
+        free(gs_p_uRumbleLevelBlock);
+        gs_p_uRumbleLevelBlock = p_uNext;
+    }
+    gs_lNbRumbleScripts = 0;
     GAM_fn_vStopRumble();
     fn_vRumbleWalk(gp_stDynamicWorld);
+    fn_vRumbleWalk(gp_stInactiveDynamicWorld);
 }
 
 #endif /* RAYMAN2_RUMBLE */

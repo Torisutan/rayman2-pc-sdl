@@ -3257,6 +3257,32 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     equal; a Nave_15 run of 4060 frames, rumble build against the same build without rumble:
     differs from frame 254 (`world.game`), identical when bit 30 is masked out of the digest
     (local probe). So the only change is the planks' bit 30, which nothing reads until U4c.
+  - *Reflex scripts and switches (U4c, 09.12.2026):* the table also holds the six models'
+    Dreamcast reflex scripts (`dc_rumble_patch.py`, `REFLEX_MODELS`; read with
+    `tools/local/dc_rumble_rfxscript.py`): two behaviours each, the empty one (no rules) and
+    the rumble one, action table of 3 entries as the Dreamcast's; the planks, net, bastion,
+    bridge and climbing wall share one 26-node rule ("if Rayman stands on me: rumble (20, 2),
+    custom bit 30 on; else if bit 30: rumble stop, bit 30 off"), the pontoon has two (rumble
+    (30, 3) on / stop; at the animation's end back to the empty reflex). At load each such model
+    gets the script (only if its data has none: the Dreamcast levels keep theirs) and each of
+    its actors a reflex of it in the initial behaviour (`fn_p_stSimulateAllocIntelligence`,
+    `fn_vReinitComport`, as a copied mind's). The script hangs on the minds only, not on the
+    model, so a copy of the model made while the level runs is sized and made as before.
+    Level-made memory is freed at the next level load (only real loads run the after-load; a
+    death goes through the dead loop, which resets the reflex to its initial behaviour).
+    Switch sites: the whole tree's differences (`SWITCH`), each a call or `ChangeMyComport` ->
+    `ChangeMyComportAndMyReflex` plus the reflex behaviour reference, or the pontoon's inserted
+    `ChangeMyComportReflex`; the pontoon INTEL 1's other differences (custom bits 18 / 17 vs a
+    behaviour change, not rumble) are left as the PC has them. Behaviour references compare as
+    (script, index) on both sides. Custom bit 30 is mask `0x20000000` (bits count from 1). The
+    reflex rules hold procedures and conditions only, no action, so the reflex never makes the
+    engine skip the actor's intelligence for the frame. Load walk: the inactive dynamic world
+    too. 50 patches, 6 scripts, 7 rules. Proof: full run with bit 30 masked out of the digest
+    (local probe) = the build without rumble, 75/75; the probe's bit-30 change log equal on
+    both except 16 changes on `STN_planches` (the only model whose bit 30 changes in the
+    runs); trees dumped from the rumble build (Nave_10, Cask_30, Chase_10; the dump hook now
+    prints a mind's own reflex script): every switch tree and reflex rule equal to the
+    Dreamcast's, except the planks' 3 and the pontoon's INTEL 1 (the differences above).
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
