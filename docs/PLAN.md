@@ -1978,7 +1978,7 @@ its condition.
 | `GAMECONSOLE` | group | any console: `snddef.h`'s list plus `PSP` and `WIIU`. Not `LINUX`/`OSX`: no console, no Win32; they get their own branch before the original's `!GAMECONSOLE \|\| WIN32` tests (Phase 5 step 8, "SND fences") |
 | `USE_SDL` | backend | window, events, input, audio output and timers through SDL (SDL3; SDL2 on `WIIU`), on any target that takes it (Windows too, to compare against the Win32 path) |
 | `USE_GLI_DX6` | renderer | Direct3D 6 driver linked in (`GLI_DllFile=GliDX6`; CMake `R2_GLI_DX6`) |
-| `USE_GLI_GL` | renderer | the OpenGL driver: set when compiling it (the shared Direct3D 6 files take its branch of `GLI_DRV_M_*`); in the exe only on a target without driver modules, where it is linked in (desktops load `GliGL3`, ... as modules) |
+| `USE_GLI_GL` | renderer | the OpenGL and Vulkan drivers: set when compiling them (the shared Direct3D 6 files take the branch of `GLI_DRV_M_*` that calls the module's `GLI_fn_v*`); in the exe only on a target without driver modules, where it is linked in (desktops load `GliGL3`, ... as modules) |
 | `USE_GLI_GX2` | renderer | Wii U driver linked in (`GliGX2`) |
 | `USE_GLI_GU` | renderer | PSP driver linked in (`GliGU`) |
 | `OPTIMIZED_FOR_PC_FLOATS_WITH_ASM` | feature | MTH asm branch: 32-bit x86 MSVC / clang-cl only, not with `WIN64` |
@@ -3566,13 +3566,50 @@ profiler asks for it. Depends on the step / draw split of `RAYMAN2_HIGH_FRAMERAT
 
 | Step | Content | Proof |
 |---|---|---|
-| VK0 | GliVK with the 42 entry points (GL3's form on Vulkan) | suite `--vk` = `base_modern`; `shotdiff` against GL3 ~0 |
+| VK0 | GliVK with the 42 entry points (GL3's form on Vulkan); **done 09.12.2026** | suite `--vk` = `base_modern`; `shotdiff` against GL3 ~0 |
 | VK1 | hardware transform and lighting: resident elements, classic lighting in shaders, morph / sinus in compute | suite unchanged; `shotdiff` against VK0 within tolerance; CPU per frame down (Tracy) |
 | VK2 | render thread and frame packet | suite unchanged; frame time distribution |
 | VKP | physics on the GPU for drawn copies: AGO / `PRT` particles and debris with collision against the sector's geometry; enemy parts after their inventory; classic = original motion | suite: every logic field unchanged with physics on (only drawn counts may differ); screenshots; GPU time per frame |
 | VK3 | raster fidelity: per-pixel lighting, HDR + tone map, MSAA / SSAA, anisotropic filtering, render scale | screenshots; classic setting still = VK1 |
 | VK4 | hybrid ray tracing (ray queries): shadows, mirror and water reflections, ambient occlusion | screenshots and frame time on the Arch box |
 | VK5 | path tracing: many-light sampling, emissive materials, sky from the level's sky object, accumulation, denoiser, FSR; RLI replaced (first try) | reference images from long accumulation |
+
+**VK0 done (09.12.2026).** `GliVKvf.dll/` (`DLL/GliVKvf.dll`, Linux `GliVKvf.so`; CMake `R2_GLI_VK`,
+off by default; ubi.ini `GLI_DllFile=GliVK`, `GLI_Dll=Vulkan`): the 42 entry points in GL3's form,
+four own files (`vk_drv.c`, `vk_dev.c`, `vk_draw.c`, `vk_tex.c`) plus the shared Direct3D 6 files
+(`USE_GLI_GL`: the module supplies `GLI_fn_vSetRenderState` and the three other device calls) and
+GL3's texel conversion, moved for it into `GliGL3vf.dll/src/texture/tex_convert.c` (both modules
+compile it; the shared file list is `GliGL3vf.dll/dx6_sources.cmake`).
+- Decisions (user, 09.12.2026): Vulkan 1.3 core (dynamic rendering, synchronization2; nothing from
+  1.4); device from the engine's device list (every usable Vulkan device listed by name, ubi.ini
+  `GLI_Device` picks it, default the first discrete GPU, else the first); validation layers
+  checked on the Windows x64 build (the SDK's layers are 64-bit only).
+- Form: functions through SDL's loader (`SDL_Vulkan_GetVkGetInstanceProcAddr`, a driver-owned
+  table, no Vulkan library linked); swapchain on the SDL window (the exe makes it a Vulkan window
+  when the driver information "Window" says "Vulkan"); two frames in flight with host-visible
+  vertex rings; pipelines per blend combination and primitive type, depth test / write / compare
+  as dynamic state, the remaining states as push constants; GL3's batching (a list under the
+  same states right after the previous one extends that draw); depth 16 bits in Direct3D's
+  [0, 1] (Vulkan's own), cleared to 0, GEQUAL; the 16-bit bitmap as a texture quad; present
+  mode from the flip's interval (FIFO, FIFO relaxed for adaptive, immediate or mailbox for none);
+  shaders: GL3's pair in Vulkan GLSL, SPIR-V for the Vulkan 1.2 environment (there `discard`
+  ends the invocation as in GL; 1.3 makes it a demote to helper) compiled by `glslc` and
+  embedded at build time.
+- Open GL3 questions answered as GL3 answers them: texture memory reported as a fixed 1 GB;
+  refresh rate from SDL's display mode.
+- Measured: suite `--vk` 5/5 identical to `base_modern`; the `--gl3` suite of the same build 5/5
+  identical (the conversion move); `--dx6` suite of an SDL build with and without the exe edit
+  5/5 identical; validation layer (errors, warnings, performance, synchronization) silent over
+  the 5 scenarios on x64; `/W4`: no warning in the four files; ASan-built driver modules beside
+  the exe: suite 5/5 identical, no report. Screenshots at fixed frames (a local hold of the
+  regress run, captured by Desktop Duplication), Vulkan on the Intel UHD 620 against GL3: 5 of
+  7 scenes equal outside the overlay corner (max channel difference 1-2), 2 differ (open
+  questions); Vulkan on the NVIDIA MX130, checked on Morb_00 frames 300 and 900: equal (0.009 %
+  and 0.002 % of the pixels). Full run (`regress.py all --vk --jobs 2`, suite + 70 levels, 70 levels in 58 s) against the
+  GL3 full run of the same build: 75/75 identical.
+- Seen while measuring: on the laptop's discrete GPU the screen shows the last present one frame
+  late (the frame is handed to the integrated GPU's display on the next present); the integrated
+  GPU shows it at once.
 
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
@@ -3588,6 +3625,10 @@ the Arch box.
   the decisions above.
 - Whether the classic lighting in shaders matches the CPU's floats closely enough for a
   pixel-tolerance proof (VK1), or needs per-vertex results compared in a test tool.
+- Intel UHD 620 (Vulkan driver 1.3.215): two scenes differ from GL3 at colour-keyed texture edges
+  (Morb_00 frame 300: 0.39 % of the pixels, light fringes along the fence's key holes; the menu
+  0.006 %); the NVIDIA device matches GL3 there, and the SPIR-V target (kill or demote) changes
+  nothing. Cause (sampling, LOD choice on that driver) not looked at.
 
 ## Sound
 

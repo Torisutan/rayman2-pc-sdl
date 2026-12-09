@@ -30,6 +30,11 @@ if(R2_USE_SDL)
   # Read by the vcpkg toolchain at project(): installs the manifest's "sdl" feature.
   list(APPEND VCPKG_MANIFEST_FEATURES sdl)
 endif()
+option(R2_GLI_VK "Build the Vulkan renderer driver module (DLL/GliVKvf.dll)" OFF)
+if(R2_GLI_VK)
+  # SDL3 with its Vulkan surfaces (manifest feature "vulkan")
+  list(APPEND VCPKG_MANIFEST_FEATURES vulkan)
+endif()
 project(Rayman2 C)
 if(WIN32)
   enable_language(RC)
@@ -429,6 +434,15 @@ if(R2_GLI_GL3)
     message(FATAL_ERROR "R2_GLI_GL3 needs R2_USE_SDL with SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
   endif()
   add_subdirectory(GliGL3vf.dll)
+endif()
+# Vulkan renderer driver module (GliVKvf.dll/, docs/PLAN.md "Vulkan renderer"): GL3's form on
+# Vulkan 1.3, ubi.ini GLI_DllFile=GliVK. Same needs as the OpenGL module, plus the Vulkan headers
+# and glslc (the Vulkan SDK, or the system's packages).
+if(R2_GLI_VK)
+  if(NOT R2_USE_SDL OR NOT TARGET SDL3::SDL3-shared)
+    message(FATAL_ERROR "R2_GLI_VK needs R2_USE_SDL with SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
+  endif()
+  add_subdirectory(GliVKvf.dll)
 endif()
 
 add_executable(Rayman2 WIN32 ${R2_SOURCES} ${R2_RC} ${R2_ICO})

@@ -1,0 +1,1678 @@
+/*
+ ----------------------------------------------------------------------------------------
+  vk_draw.c : rendering of the Vulkan driver.
+
+  The Direct3D 6 driver draws pre-transformed vertices (GLI_tdstTLVertex: screen x, y, z,
+  rhw, colour, specular with the fog factor in its alpha, u, v) as triangle and line lists,
+  under a few render and texture-stage states. Its device-independent files reach the device
+  only through GLI_DRV_M_SetRenderState, _SetTextureStageState, _SetTexture and
+  _DrawPrimitive (GliDX6vf_State.h). This file is the Vulkan branch of those four, as
+  ogl_draw.c is the OpenGL one: it keeps the states as the device does, and records each list
+  under them into the frame's command buffer.
+
+  State mapping (the states the Direct3D 6 driver sets), as the OpenGL driver's:
+    ZENABLE / ZWRITEENABLE / ZFUNC          depth test, write, compare op (dynamic states)
+    ALPHABLENDENABLE / SRCBLEND / DESTBLEND blending (in the pipeline: one per combination,
+                                            made on first use, with the primitive type)
+    ALPHATESTENABLE / ALPHAFUNC / ALPHAREF  discard in the fragment shader (push constants)
+    COLORKEYENABLE                          discard of key texels (alpha 0, see tex_convert.c)
+    FOGENABLE / FOGCOLOR                    vertex fog: specular alpha mixes the fog colour
+    COLOROP / ALPHAOP (stage 0)             SELECTARG1 (texture), MODULATE (texture * diffuse)
+    ADDRESSU / ADDRESSV                     one sampler per wrap / clamp pair
+    CULLMODE (none), DITHERENABLE, SPECULARENABLE (off), filters (linear): fixed
+
+  Frames: two in flight, each with its command buffer, fence and a ring of host-visible
+  buffers for the vertices and the bitmap texels it draws. A frame opens on the first thing
+  drawn after a present (swapchain image acquired, colour cleared to black and depth to 0),
+  and is presented at the flip. A list under the same states and primitive type as the one
+  before, whose vertices follow it in the ring, extends that draw (the OpenGL driver's batching:
+  same triangles in the same order under the same states). Depth: 16 bits, Direct3D's [0, 1]
+  (Vulkan's own), cleared to 0 with a GEQUAL test.
+ ----------------------------------------------------------------------------------------
+ */
+#include "GliVKvf/GliVKvf.h"
+#include "GliDX6vf/GLI_DX6Constants.h"
+
+#include <SDL3/SDL.h>
+#include "PRF.h"
+#include <stdlib.h>
+#include <string.h>
+
+/* The shaders (GliVKvf.dll/shaders) as SPIR-V: gs_a_ulTLVertexShader, gs_a_ulTLFragmentShader */
+#include "GliVKvf/GLI_Shaders.h"
+
+/* Render states kept as the device keeps them, by state number */
+#define C_lNbRenderStates   0x100
+#define C_lNbStageStates    0x20
+
+#define C_lNbFrames         2           /* frames in flight */
+#define C_lNbChunks         32          /* ring buffers of a frame */
+#define C_ulChunkSize       0x200000u   /* their least size (2 MB: some 65,000 vertices) */
+#define C_lNbSwapImages     8
+#define C_lNbPipelines      64
+#define C_eDepthFormat      VK_FORMAT_D16_UNORM
+#define C_ulVertexSize      ((VkDeviceSize)sizeof(GLI_tdstTLVertex))
+
+/* sampler of an address mode pair: bit 1 U clamps, bit 0 V clamps */
+#define C_lAddressClampClamp 3
+
+/* The fragment and vertex shaders' push constants (GLI_TLVertex.*: GLI_tdstPush) */
+typedef struct GLI_tdstVKPush_
+{
+    float a_xFogColor[4];
+    float xScreenWidth;
+    float xScreenHeight;
+    float xAlphaRef;
+    int   iHasTexture;
+    int   iAlphaFormat;
+    int   iColorOp;
+    int   iAlphaOp;
+    int   iColorKey;
+    int   iAlphaTest;
+    int   iFog;
+} GLI_tdstVKPush;
+
+typedef struct GLI_tdstVKChunk_
+{
+    VkBuffer        hBuffer;
+    VkDeviceMemory  hMemory;
+    unsigned char  *p_ucData;
+    VkDeviceSize    ulSize;
+} GLI_tdstVKChunk;
+
+typedef struct GLI_tdstVKFrame_
+{
+    VkCommandBuffer hCommands;
+    VkFence         hFence;             /* signalled when the frame's last submission is done */
+    VkSemaphore     hAcquired;          /* the swapchain image is ready */
+    GLI_tdstVKChunk a_stChunk[C_lNbChunks];
+    long            lChunk;             /* the chunk being filled */
+    VkDeviceSize    ulUsed;             /* bytes of it used */
+} GLI_tdstVKFrame;
+
+typedef struct GLI_tdstVKPipeline_
+{
+    unsigned long   ulKey;
+    VkPipeline      hPipeline;
+} GLI_tdstVKPipeline;
+
+/* the device states */
+static DWORD gs_a_ulRenderState[C_lNbRenderStates];
+static DWORD gs_a_ulStageState[C_lNbStageStates];
+static GLI_tdstVKTexture *gs_p_stTexture = NULL;
+static long gs_bStatesChanged = 1;      /* a device state changed since the last draw started */
+
+/* the screen the engine draws in (the client rect), the coordinate space of the vertices */
+static float gs_xScreenWidth = 640.0f;
+static float gs_xScreenHeight = 480.0f;
+
+/* objects of the renderer */
+static VkFormat              gs_eColorFormat = VK_FORMAT_UNDEFINED;
+static VkColorSpaceKHR       gs_eColorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
+static VkCommandPool         gs_hCommandPool = VK_NULL_HANDLE;
+static VkDescriptorSetLayout gs_hSetLayout = VK_NULL_HANDLE;
+static VkDescriptorPool      gs_hDescriptorPool = VK_NULL_HANDLE;
+static VkPipelineLayout      gs_hPipelineLayout = VK_NULL_HANDLE;
+static VkShaderModule        gs_hVertexShader = VK_NULL_HANDLE;
+static VkShaderModule        gs_hFragmentShader = VK_NULL_HANDLE;
+static VkSampler             gs_a_hSampler[C_lVKNbAddressModes];
+static GLI_tdstVKPipeline    gs_a_stPipeline[C_lNbPipelines];
+static long                  gs_lNbPipelines = 0;
+static GLI_tdstVKFrame       gs_a_stFrame[C_lNbFrames];
+static long                  gs_lFrame = 0;
+static GLI_tdstVKTexture     gs_stWhite;         /* bound when a draw has no texture */
+static GLI_tdstVKTexture     gs_stBitmap;        /* the bitmap blits' texture */
+static long                  gs_bBitmapReady = 0;  /* it holds a bitmap, ready to sample */
+
+/* the swapchain */
+static VkSwapchainKHR   gs_hSwapchain = VK_NULL_HANDLE;
+static VkExtent2D       gs_stExtent;
+static VkPresentModeKHR gs_ePresentMode = VK_PRESENT_MODE_FIFO_KHR;
+static VkPresentModeKHR gs_eWantedPresentMode = VK_PRESENT_MODE_FIFO_KHR;
+static uint32_t         gs_ulNbImages = 0;
+static VkImage          gs_a_hImage[C_lNbSwapImages];
+static VkImageView      gs_a_hImageView[C_lNbSwapImages];
+static VkSemaphore      gs_a_hRendered[C_lNbSwapImages];   /* the image's frame is drawn */
+static long             gs_bSwapchainStale = 0;            /* made again before the next frame */
+static VkImage          gs_hDepthImage = VK_NULL_HANDLE;
+static VkDeviceMemory   gs_hDepthMemory = VK_NULL_HANDLE;
+static VkImageView      gs_hDepthView = VK_NULL_HANDLE;
+
+/* the open frame */
+static long     gs_bFrameOpen = 0;
+static long     gs_bAcquireWaited = 0;  /* a submission of the frame waited for the image */
+static long     gs_bRendering = 0;      /* inside vkCmdBeginRendering */
+static uint32_t gs_ulImage = 0;
+
+/* what the frame's command buffer has bound (bValid 0: nothing known) */
+static struct
+{
+    long            bValid;
+    unsigned long   ulPipeline;
+    VkBool32        bDepthTest;
+    VkBool32        bDepthWrite;
+    VkCompareOp     eDepthOp;
+    VkDescriptorSet hSet;
+    VkBuffer        hVertexBuffer;
+    GLI_tdstVKPush  stPush;
+} gs_stBound;
+
+/* the draw being extended */
+static struct
+{
+    long        bOpen;
+    DWORD       ulType;
+    VkBuffer    hBuffer;
+    VkDeviceSize ulEnd;                 /* where its vertices end in the buffer */
+    uint32_t    ulFirst;
+    uint32_t    ulCount;
+} gs_stDraw;
+
+#if defined(USE_PROFILER)
+/* draws and vertices of the frame, plotted at each present */
+static long gs_lNbDraws = 0;
+static long gs_lNbVertices = 0;
+#endif /* USE_PROFILER */
+
+static long fn_bBeginFrame(void);
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : helpers
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vImageBarrier(VkCommandBuffer hCommands, VkImage hImage, VkImageAspectFlags ulAspect,
+                             VkImageLayout eOld, VkImageLayout eNew,
+                             VkPipelineStageFlags2 ulSrcStage, VkAccessFlags2 ulSrcAccess,
+                             VkPipelineStageFlags2 ulDstStage, VkAccessFlags2 ulDstAccess)
+{
+    VkImageMemoryBarrier2 stBarrier;
+    VkDependencyInfo stInfo;
+
+    memset(&stBarrier, 0, sizeof(stBarrier));
+    stBarrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+    stBarrier.srcStageMask = ulSrcStage;
+    stBarrier.srcAccessMask = ulSrcAccess;
+    stBarrier.dstStageMask = ulDstStage;
+    stBarrier.dstAccessMask = ulDstAccess;
+    stBarrier.oldLayout = eOld;
+    stBarrier.newLayout = eNew;
+    stBarrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    stBarrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    stBarrier.image = hImage;
+    stBarrier.subresourceRange.aspectMask = ulAspect;
+    stBarrier.subresourceRange.levelCount = VK_REMAINING_MIP_LEVELS;
+    stBarrier.subresourceRange.layerCount = 1;
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    stInfo.imageMemoryBarrierCount = 1;
+    stInfo.pImageMemoryBarriers = &stBarrier;
+    M_VK(CmdPipelineBarrier2)(hCommands, &stInfo);
+}
+
+/* an image in device memory and its view */
+static long fn_bCreateImage(VkFormat eFormat, VkImageUsageFlags ulUsage, VkImageAspectFlags ulAspect,
+                            long lWidth, long lHeight, long lNbLevels,
+                            VkImage *p_hImage, VkDeviceMemory *p_hMemory, VkImageView *p_hView)
+{
+    VkImageCreateInfo stInfo;
+    VkImageViewCreateInfo stView;
+    VkMemoryRequirements stNeeds;
+    VkMemoryAllocateInfo stAlloc;
+    long lType;
+
+    *p_hImage = VK_NULL_HANDLE;
+    *p_hMemory = VK_NULL_HANDLE;
+    *p_hView = VK_NULL_HANDLE;
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    stInfo.imageType = VK_IMAGE_TYPE_2D;
+    stInfo.format = eFormat;
+    stInfo.extent.width = (uint32_t)lWidth;
+    stInfo.extent.height = (uint32_t)lHeight;
+    stInfo.extent.depth = 1;
+    stInfo.mipLevels = (uint32_t)lNbLevels;
+    stInfo.arrayLayers = 1;
+    stInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    stInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+    stInfo.usage = ulUsage;
+    stInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    stInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    if ( M_VK(CreateImage)(GLI_g_hVKDevice, &stInfo, NULL, p_hImage) != VK_SUCCESS )
+    {
+        *p_hImage = VK_NULL_HANDLE;
+        return 0;
+    }
+    M_VK(GetImageMemoryRequirements)(GLI_g_hVKDevice, *p_hImage, &stNeeds);
+    lType = GLI_fn_lFindVKMemoryType(stNeeds.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    if ( lType < 0 )
+    {
+        lType = GLI_fn_lFindVKMemoryType(stNeeds.memoryTypeBits, 0);
+    }
+    memset(&stAlloc, 0, sizeof(stAlloc));
+    stAlloc.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    stAlloc.allocationSize = stNeeds.size;
+    stAlloc.memoryTypeIndex = (uint32_t)lType;
+    if ( lType < 0 || M_VK(AllocateMemory)(GLI_g_hVKDevice, &stAlloc, NULL, p_hMemory) != VK_SUCCESS )
+    {
+        M_VK(DestroyImage)(GLI_g_hVKDevice, *p_hImage, NULL);
+        *p_hImage = VK_NULL_HANDLE;
+        *p_hMemory = VK_NULL_HANDLE;
+        return 0;
+    }
+    M_VK(BindImageMemory)(GLI_g_hVKDevice, *p_hImage, *p_hMemory, 0);
+    memset(&stView, 0, sizeof(stView));
+    stView.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    stView.image = *p_hImage;
+    stView.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    stView.format = eFormat;
+    stView.subresourceRange.aspectMask = ulAspect;
+    stView.subresourceRange.levelCount = (uint32_t)lNbLevels;
+    stView.subresourceRange.layerCount = 1;
+    if ( M_VK(CreateImageView)(GLI_g_hVKDevice, &stView, NULL, p_hView) != VK_SUCCESS )
+    {
+        M_VK(DestroyImage)(GLI_g_hVKDevice, *p_hImage, NULL);
+        M_VK(FreeMemory)(GLI_g_hVKDevice, *p_hMemory, NULL);
+        *p_hImage = VK_NULL_HANDLE;
+        *p_hMemory = VK_NULL_HANDLE;
+        *p_hView = VK_NULL_HANDLE;
+        return 0;
+    }
+    return 1;
+}
+
+long __cdecl GLI_fn_bCreateTextureImage(GLI_tdstVKTexture *p_stTexture, long lWidth, long lHeight, long lLevels)
+{
+    memset(p_stTexture->a_hSet, 0, sizeof(p_stTexture->a_hSet));
+    p_stTexture->lWidth = lWidth;
+    p_stTexture->lHeight = lHeight;
+    return fn_bCreateImage(VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                           VK_IMAGE_ASPECT_COLOR_BIT, lWidth, lHeight, lLevels,
+                           &p_stTexture->hImage, &p_stTexture->hMemory, &p_stTexture->hView);
+}
+
+void __cdecl GLI_fn_vDestroyTextureImage(GLI_tdstVKTexture *p_stTexture)
+{
+    GLI_fn_vFreeTextureSets(p_stTexture);
+    if ( p_stTexture->hView != VK_NULL_HANDLE )
+        M_VK(DestroyImageView)(GLI_g_hVKDevice, p_stTexture->hView, NULL);
+    if ( p_stTexture->hImage != VK_NULL_HANDLE )
+        M_VK(DestroyImage)(GLI_g_hVKDevice, p_stTexture->hImage, NULL);
+    if ( p_stTexture->hMemory != VK_NULL_HANDLE )
+        M_VK(FreeMemory)(GLI_g_hVKDevice, p_stTexture->hMemory, NULL);
+    p_stTexture->hView = VK_NULL_HANDLE;
+    p_stTexture->hImage = VK_NULL_HANDLE;
+    p_stTexture->hMemory = VK_NULL_HANDLE;
+}
+
+VkDescriptorSet __cdecl GLI_fn_hGetTextureSet(GLI_tdstVKTexture *p_stTexture, long lAddressMode)
+{
+    if ( p_stTexture->a_hSet[lAddressMode] == VK_NULL_HANDLE )
+    {
+        VkDescriptorSetAllocateInfo stAlloc;
+        VkDescriptorImageInfo stImage;
+        VkWriteDescriptorSet stWrite;
+
+        memset(&stAlloc, 0, sizeof(stAlloc));
+        stAlloc.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+        stAlloc.descriptorPool = gs_hDescriptorPool;
+        stAlloc.descriptorSetCount = 1;
+        stAlloc.pSetLayouts = &gs_hSetLayout;
+        if ( M_VK(AllocateDescriptorSets)(GLI_g_hVKDevice, &stAlloc, &p_stTexture->a_hSet[lAddressMode]) != VK_SUCCESS )
+        {
+            p_stTexture->a_hSet[lAddressMode] = VK_NULL_HANDLE;
+            return gs_stWhite.a_hSet[0];
+        }
+        stImage.sampler = gs_a_hSampler[lAddressMode];
+        stImage.imageView = p_stTexture->hView;
+        stImage.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        memset(&stWrite, 0, sizeof(stWrite));
+        stWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        stWrite.dstSet = p_stTexture->a_hSet[lAddressMode];
+        stWrite.descriptorCount = 1;
+        stWrite.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        stWrite.pImageInfo = &stImage;
+        M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
+    }
+    return p_stTexture->a_hSet[lAddressMode];
+}
+
+void __cdecl GLI_fn_vFreeTextureSets(GLI_tdstVKTexture *p_stTexture)
+{
+    long i;
+
+    for ( i = 0 ; i < C_lVKNbAddressModes ; i++ )
+    {
+        if ( p_stTexture->a_hSet[i] != VK_NULL_HANDLE && gs_hDescriptorPool != VK_NULL_HANDLE )
+        {
+            M_VK(FreeDescriptorSets)(GLI_g_hVKDevice, gs_hDescriptorPool, 1, &p_stTexture->a_hSet[i]);
+        }
+        p_stTexture->a_hSet[i] = VK_NULL_HANDLE;
+    }
+}
+
+/* bytes in the frame's ring, aligned on a vertex (so that lists that follow one another can
+   be drawn as one); NULL when no memory can be had */
+static unsigned char *fn_p_ucAllocFrameBytes(VkDeviceSize ulBytes, VkBuffer *p_hBuffer, VkDeviceSize *p_ulOffset)
+{
+    GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
+    GLI_tdstVKChunk *p_stChunk = &p_stFrame->a_stChunk[p_stFrame->lChunk];
+    VkDeviceSize ulOffset;
+
+    ulOffset = (p_stFrame->ulUsed + C_ulVertexSize - 1) / C_ulVertexSize * C_ulVertexSize;
+    if ( p_stChunk->hBuffer == VK_NULL_HANDLE || ulOffset + ulBytes > p_stChunk->ulSize )
+    {
+        if ( p_stChunk->hBuffer != VK_NULL_HANDLE )
+        {
+            if ( p_stFrame->lChunk + 1 >= C_lNbChunks )
+            {
+                return NULL;
+            }
+            p_stFrame->lChunk++;
+            p_stChunk++;
+        }
+        if ( p_stChunk->hBuffer != VK_NULL_HANDLE && p_stChunk->ulSize < ulBytes )
+        {
+            /* too small for this: made again larger (the frame's fence was waited for) */
+            M_VK(DestroyBuffer)(GLI_g_hVKDevice, p_stChunk->hBuffer, NULL);
+            M_VK(FreeMemory)(GLI_g_hVKDevice, p_stChunk->hMemory, NULL);
+            p_stChunk->hBuffer = VK_NULL_HANDLE;
+        }
+        if ( p_stChunk->hBuffer == VK_NULL_HANDLE )
+        {
+            VkDeviceSize ulSize = ulBytes > C_ulChunkSize ? ulBytes : C_ulChunkSize;
+            void *p_vData;
+
+            if ( !GLI_fn_bCreateVKBuffer(ulSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                                         &p_stChunk->hBuffer, &p_stChunk->hMemory, &p_vData) )
+            {
+                return NULL;
+            }
+            p_stChunk->p_ucData = (unsigned char *)p_vData;
+            p_stChunk->ulSize = ulSize;
+        }
+        ulOffset = 0;
+    }
+    p_stFrame->ulUsed = ulOffset + ulBytes;
+    *p_hBuffer = p_stChunk->hBuffer;
+    *p_ulOffset = ulOffset;
+    return p_stChunk->p_ucData + ulOffset;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : pipelines: one per blend combination and primitive type, made on first use
+ ----------------------------------------------------------------------------------------
+ */
+#define C_ulKeyBlend    0x100ul
+#define C_ulKeyLines    0x200ul
+
+static VkBlendFactor fn_eBlendFactor(unsigned long ulD3DBlend)
+{
+    switch ( ulD3DBlend )
+    {
+    case 1:  return VK_BLEND_FACTOR_ZERO;
+    case 2:  return VK_BLEND_FACTOR_ONE;
+    case 3:  return VK_BLEND_FACTOR_SRC_COLOR;
+    case 4:  return VK_BLEND_FACTOR_ONE_MINUS_SRC_COLOR;
+    case 5:  return VK_BLEND_FACTOR_SRC_ALPHA;
+    case 6:  return VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    case 7:  return VK_BLEND_FACTOR_DST_ALPHA;
+    case 8:  return VK_BLEND_FACTOR_ONE_MINUS_DST_ALPHA;
+    case 9:  return VK_BLEND_FACTOR_DST_COLOR;
+    case 10: return VK_BLEND_FACTOR_ONE_MINUS_DST_COLOR;
+    default: return VK_BLEND_FACTOR_ONE;
+    }
+}
+
+static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
+{
+    static const VkDynamicState a_eDynamic[] =
+    {
+        VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_DEPTH_TEST_ENABLE,
+        VK_DYNAMIC_STATE_DEPTH_WRITE_ENABLE, VK_DYNAMIC_STATE_DEPTH_COMPARE_OP
+    };
+    VkPipelineShaderStageCreateInfo a_stStage[2];
+    VkVertexInputBindingDescription stBinding;
+    VkVertexInputAttributeDescription a_stAttribute[4];
+    VkPipelineVertexInputStateCreateInfo stVertexInput;
+    VkPipelineInputAssemblyStateCreateInfo stAssembly;
+    VkPipelineViewportStateCreateInfo stViewport;
+    VkPipelineRasterizationStateCreateInfo stRaster;
+    VkPipelineMultisampleStateCreateInfo stMultisample;
+    VkPipelineDepthStencilStateCreateInfo stDepth;
+    VkPipelineColorBlendAttachmentState stBlendAttachment;
+    VkPipelineColorBlendStateCreateInfo stBlend;
+    VkPipelineDynamicStateCreateInfo stDynamic;
+    VkPipelineRenderingCreateInfo stRendering;
+    VkGraphicsPipelineCreateInfo stInfo;
+    VkPipeline hPipeline = VK_NULL_HANDLE;
+
+    memset(a_stStage, 0, sizeof(a_stStage));
+    a_stStage[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    a_stStage[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    a_stStage[0].module = gs_hVertexShader;
+    a_stStage[0].pName = "main";
+    a_stStage[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    a_stStage[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    a_stStage[1].module = gs_hFragmentShader;
+    a_stStage[1].pName = "main";
+
+    stBinding.binding = 0;
+    stBinding.stride = (uint32_t)C_ulVertexSize;
+    stBinding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+    a_stAttribute[0].location = 0;
+    a_stAttribute[0].binding = 0;
+    a_stAttribute[0].format = VK_FORMAT_R32G32B32A32_SFLOAT;
+    a_stAttribute[0].offset = (uint32_t)offsetof(GLI_tdstTLVertex, sx);
+    a_stAttribute[1].location = 1;
+    a_stAttribute[1].binding = 0;
+    a_stAttribute[1].format = VK_FORMAT_R8G8B8A8_UNORM;
+    a_stAttribute[1].offset = (uint32_t)offsetof(GLI_tdstTLVertex, color);
+    a_stAttribute[2].location = 2;
+    a_stAttribute[2].binding = 0;
+    a_stAttribute[2].format = VK_FORMAT_R8G8B8A8_UNORM;
+    a_stAttribute[2].offset = (uint32_t)offsetof(GLI_tdstTLVertex, specular);
+    a_stAttribute[3].location = 3;
+    a_stAttribute[3].binding = 0;
+    a_stAttribute[3].format = VK_FORMAT_R32G32_SFLOAT;
+    a_stAttribute[3].offset = (uint32_t)offsetof(GLI_tdstTLVertex, tu);
+    memset(&stVertexInput, 0, sizeof(stVertexInput));
+    stVertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    stVertexInput.vertexBindingDescriptionCount = 1;
+    stVertexInput.pVertexBindingDescriptions = &stBinding;
+    stVertexInput.vertexAttributeDescriptionCount = 4;
+    stVertexInput.pVertexAttributeDescriptions = a_stAttribute;
+
+    memset(&stAssembly, 0, sizeof(stAssembly));
+    stAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    stAssembly.topology = (ulKey & C_ulKeyLines) ? VK_PRIMITIVE_TOPOLOGY_LINE_LIST : VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+    memset(&stViewport, 0, sizeof(stViewport));
+    stViewport.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+    stViewport.viewportCount = 1;
+    stViewport.scissorCount = 1;
+    memset(&stRaster, 0, sizeof(stRaster));
+    stRaster.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    stRaster.polygonMode = VK_POLYGON_MODE_FILL;
+    stRaster.cullMode = VK_CULL_MODE_NONE;
+    stRaster.frontFace = VK_FRONT_FACE_CLOCKWISE;
+    stRaster.lineWidth = 1.0f;
+    memset(&stMultisample, 0, sizeof(stMultisample));
+    stMultisample.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+    stMultisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    memset(&stDepth, 0, sizeof(stDepth));
+    stDepth.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    stDepth.depthCompareOp = VK_COMPARE_OP_ALWAYS;      /* dynamic, as test and write */
+
+    /* the target's alpha is not shown and keeps its clear value 1 (as a GL default framebuffer
+       without alpha reads 1): colour channels only */
+    memset(&stBlendAttachment, 0, sizeof(stBlendAttachment));
+    stBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT;
+    if ( ulKey & C_ulKeyBlend )
+    {
+        stBlendAttachment.blendEnable = VK_TRUE;
+        stBlendAttachment.srcColorBlendFactor = fn_eBlendFactor((ulKey >> 4) & 0xf);
+        stBlendAttachment.dstColorBlendFactor = fn_eBlendFactor(ulKey & 0xf);
+        stBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
+        stBlendAttachment.srcAlphaBlendFactor = stBlendAttachment.srcColorBlendFactor;
+        stBlendAttachment.dstAlphaBlendFactor = stBlendAttachment.dstColorBlendFactor;
+        stBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
+    }
+    memset(&stBlend, 0, sizeof(stBlend));
+    stBlend.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    stBlend.attachmentCount = 1;
+    stBlend.pAttachments = &stBlendAttachment;
+    memset(&stDynamic, 0, sizeof(stDynamic));
+    stDynamic.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    stDynamic.dynamicStateCount = (uint32_t)(sizeof(a_eDynamic) / sizeof(a_eDynamic[0]));
+    stDynamic.pDynamicStates = a_eDynamic;
+    memset(&stRendering, 0, sizeof(stRendering));
+    stRendering.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
+    stRendering.colorAttachmentCount = 1;
+    stRendering.pColorAttachmentFormats = &gs_eColorFormat;
+    stRendering.depthAttachmentFormat = C_eDepthFormat;
+
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+    stInfo.pNext = &stRendering;
+    stInfo.stageCount = 2;
+    stInfo.pStages = a_stStage;
+    stInfo.pVertexInputState = &stVertexInput;
+    stInfo.pInputAssemblyState = &stAssembly;
+    stInfo.pViewportState = &stViewport;
+    stInfo.pRasterizationState = &stRaster;
+    stInfo.pMultisampleState = &stMultisample;
+    stInfo.pDepthStencilState = &stDepth;
+    stInfo.pColorBlendState = &stBlend;
+    stInfo.pDynamicState = &stDynamic;
+    stInfo.layout = gs_hPipelineLayout;
+    if ( M_VK(CreateGraphicsPipelines)(GLI_g_hVKDevice, VK_NULL_HANDLE, 1, &stInfo, NULL, &hPipeline) != VK_SUCCESS )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: pipeline %03lx failed", ulKey);
+        return VK_NULL_HANDLE;
+    }
+    return hPipeline;
+}
+
+static VkPipeline fn_hGetPipeline(unsigned long ulKey)
+{
+    long i;
+
+    for ( i = 0 ; i < gs_lNbPipelines ; i++ )
+    {
+        if ( gs_a_stPipeline[i].ulKey == ulKey )
+        {
+            return gs_a_stPipeline[i].hPipeline;
+        }
+    }
+    if ( gs_lNbPipelines == C_lNbPipelines )
+    {
+        return VK_NULL_HANDLE;
+    }
+    gs_a_stPipeline[gs_lNbPipelines].ulKey = ulKey;
+    gs_a_stPipeline[gs_lNbPipelines].hPipeline = fn_hCreatePipeline(ulKey);
+    return gs_a_stPipeline[gs_lNbPipelines++].hPipeline;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : shaders, layouts, samplers, frames, the white and the bitmap textures
+ ----------------------------------------------------------------------------------------
+ */
+static VkShaderModule fn_hCreateShader(const uint32_t *p_ulCode, size_t ulSize)
+{
+    VkShaderModuleCreateInfo stInfo;
+    VkShaderModule hModule = VK_NULL_HANDLE;
+
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    stInfo.codeSize = ulSize;
+    stInfo.pCode = p_ulCode;
+    if ( M_VK(CreateShaderModule)(GLI_g_hVKDevice, &stInfo, NULL, &hModule) != VK_SUCCESS )
+    {
+        return VK_NULL_HANDLE;
+    }
+    return hModule;
+}
+
+/* the colour format of the swapchain: 8 bits per channel without sRGB conversion (as the
+   OpenGL drivers' default framebuffer) */
+static void fn_vChooseColorFormat(void)
+{
+    VkSurfaceFormatKHR a_stFormat[32];
+    uint32_t ulNbFormats = 32, i;
+
+    gs_eColorFormat = VK_FORMAT_UNDEFINED;
+    if ( M_VK(GetPhysicalDeviceSurfaceFormatsKHR)(GLI_g_hVKPhysicalDevice, GLI_g_hVKSurface, &ulNbFormats,
+                                                 a_stFormat) < 0 || ulNbFormats == 0 )
+    {
+        return;
+    }
+    for ( i = 0 ; i < ulNbFormats ; i++ )
+    {
+        if ( (a_stFormat[i].format == VK_FORMAT_B8G8R8A8_UNORM || a_stFormat[i].format == VK_FORMAT_R8G8B8A8_UNORM)
+             && a_stFormat[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR )
+        {
+            gs_eColorFormat = a_stFormat[i].format;
+            gs_eColorSpace = a_stFormat[i].colorSpace;
+            return;
+        }
+    }
+    gs_eColorFormat = a_stFormat[0].format;
+    gs_eColorSpace = a_stFormat[0].colorSpace;
+}
+
+long __cdecl GLI_fn_bInitRenderer(void)
+{
+    VkDescriptorSetLayoutBinding stBinding;
+    VkDescriptorSetLayoutCreateInfo stSetLayout;
+    VkDescriptorPoolSize stPoolSize;
+    VkDescriptorPoolCreateInfo stPool;
+    VkPushConstantRange stPush;
+    VkPipelineLayoutCreateInfo stLayout;
+    VkCommandPoolCreateInfo stCommandPool;
+    VkCommandBufferAllocateInfo stCommands;
+    VkFenceCreateInfo stFence;
+    VkSemaphoreCreateInfo stSemaphore;
+    VkSamplerCreateInfo stSampler;
+    unsigned int ulWhite = 0xffffffffu;
+    void *p_vTexels;
+    long i;
+
+    fn_vChooseColorFormat();
+    if ( gs_eColorFormat == VK_FORMAT_UNDEFINED )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: no surface format");
+        return 0;
+    }
+    gs_hVertexShader = fn_hCreateShader(gs_a_ulTLVertexShader, sizeof(gs_a_ulTLVertexShader));
+    gs_hFragmentShader = fn_hCreateShader(gs_a_ulTLFragmentShader, sizeof(gs_a_ulTLFragmentShader));
+    if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: shader modules failed");
+        return 0;
+    }
+
+    memset(&stBinding, 0, sizeof(stBinding));
+    stBinding.binding = 0;
+    stBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    stBinding.descriptorCount = 1;
+    stBinding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    memset(&stSetLayout, 0, sizeof(stSetLayout));
+    stSetLayout.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    stSetLayout.bindingCount = 1;
+    stSetLayout.pBindings = &stBinding;
+    M_VK(CreateDescriptorSetLayout)(GLI_g_hVKDevice, &stSetLayout, NULL, &gs_hSetLayout);
+
+    /* a set per texture and address mode used (0x400 texture slots of the engine, the white
+       and the bitmap textures) */
+    stPoolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    stPoolSize.descriptorCount = (0x400 + 2) * C_lVKNbAddressModes;
+    memset(&stPool, 0, sizeof(stPool));
+    stPool.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    stPool.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+    stPool.maxSets = stPoolSize.descriptorCount;
+    stPool.poolSizeCount = 1;
+    stPool.pPoolSizes = &stPoolSize;
+    M_VK(CreateDescriptorPool)(GLI_g_hVKDevice, &stPool, NULL, &gs_hDescriptorPool);
+
+    stPush.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+    stPush.offset = 0;
+    stPush.size = sizeof(GLI_tdstVKPush);
+    memset(&stLayout, 0, sizeof(stLayout));
+    stLayout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    stLayout.setLayoutCount = 1;
+    stLayout.pSetLayouts = &gs_hSetLayout;
+    stLayout.pushConstantRangeCount = 1;
+    stLayout.pPushConstantRanges = &stPush;
+    M_VK(CreatePipelineLayout)(GLI_g_hVKDevice, &stLayout, NULL, &gs_hPipelineLayout);
+
+    memset(&stSampler, 0, sizeof(stSampler));
+    stSampler.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    stSampler.magFilter = VK_FILTER_LINEAR;
+    stSampler.minFilter = VK_FILTER_LINEAR;
+    stSampler.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+    stSampler.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    stSampler.maxLod = VK_LOD_CLAMP_NONE;
+    for ( i = 0 ; i < C_lVKNbAddressModes ; i++ )
+    {
+        stSampler.addressModeU = (i & 2) ? VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE : VK_SAMPLER_ADDRESS_MODE_REPEAT;
+        stSampler.addressModeV = (i & 1) ? VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE : VK_SAMPLER_ADDRESS_MODE_REPEAT;
+        M_VK(CreateSampler)(GLI_g_hVKDevice, &stSampler, NULL, &gs_a_hSampler[i]);
+    }
+
+    memset(&stCommandPool, 0, sizeof(stCommandPool));
+    stCommandPool.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+    stCommandPool.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+    stCommandPool.queueFamilyIndex = (uint32_t)GLI_g_ulVKQueueFamily;
+    M_VK(CreateCommandPool)(GLI_g_hVKDevice, &stCommandPool, NULL, &gs_hCommandPool);
+    memset(&stFence, 0, sizeof(stFence));
+    stFence.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+    stFence.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+    memset(&stSemaphore, 0, sizeof(stSemaphore));
+    stSemaphore.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+    memset(gs_a_stFrame, 0, sizeof(gs_a_stFrame));
+    for ( i = 0 ; i < C_lNbFrames ; i++ )
+    {
+        memset(&stCommands, 0, sizeof(stCommands));
+        stCommands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+        stCommands.commandPool = gs_hCommandPool;
+        stCommands.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+        stCommands.commandBufferCount = 1;
+        M_VK(AllocateCommandBuffers)(GLI_g_hVKDevice, &stCommands, &gs_a_stFrame[i].hCommands);
+        M_VK(CreateFence)(GLI_g_hVKDevice, &stFence, NULL, &gs_a_stFrame[i].hFence);
+        M_VK(CreateSemaphore)(GLI_g_hVKDevice, &stSemaphore, NULL, &gs_a_stFrame[i].hAcquired);
+    }
+    gs_lFrame = 0;
+    gs_bFrameOpen = 0;
+    gs_bRendering = 0;
+    gs_lNbPipelines = 0;
+    gs_stBound.bValid = 0;
+    gs_stDraw.bOpen = 0;
+
+    /* the white texture (a draw without texture binds it: the shader does not read it) */
+    memset(&gs_stWhite, 0, sizeof(gs_stWhite));
+    memset(&gs_stBitmap, 0, sizeof(gs_stBitmap));
+    gs_bBitmapReady = 0;
+    if ( !GLI_fn_bCreateTextureImage(&gs_stWhite, 1, 1, 1) || !GLI_fn_bBeginTextureUpload(&gs_stWhite, 1) )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: textures cannot be made");
+        return 0;
+    }
+    p_vTexels = GLI_fn_p_vTextureUploadLevel(&gs_stWhite, 0, 1, 1);
+    if ( p_vTexels != NULL )
+    {
+        memcpy(p_vTexels, &ulWhite, 4);
+    }
+    GLI_fn_vEndTextureUpload(&gs_stWhite, 1);
+    GLI_fn_vFlushTextureUploads();
+    GLI_fn_hGetTextureSet(&gs_stWhite, 0);
+
+    GLI_fn_vResetRenderStates();
+    return 1;
+}
+
+static void fn_vDestroySwapchainImages(void)
+{
+    uint32_t i;
+
+    for ( i = 0 ; i < gs_ulNbImages ; i++ )
+    {
+        M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_a_hImageView[i], NULL);
+        M_VK(DestroySemaphore)(GLI_g_hVKDevice, gs_a_hRendered[i], NULL);
+    }
+    gs_ulNbImages = 0;
+    if ( gs_hDepthView != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_hDepthView, NULL);
+        M_VK(DestroyImage)(GLI_g_hVKDevice, gs_hDepthImage, NULL);
+        M_VK(FreeMemory)(GLI_g_hVKDevice, gs_hDepthMemory, NULL);
+    }
+    gs_hDepthView = VK_NULL_HANDLE;
+    gs_hDepthImage = VK_NULL_HANDLE;
+    gs_hDepthMemory = VK_NULL_HANDLE;
+}
+
+void __cdecl GLI_fn_vCloseRenderer(void)
+{
+    long i, j;
+
+    if ( GLI_g_hVKDevice == VK_NULL_HANDLE )
+    {
+        return;
+    }
+    M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
+    gs_bFrameOpen = 0;
+    gs_bRendering = 0;
+    gs_stDraw.bOpen = 0;
+    fn_vDestroySwapchainImages();
+    if ( gs_hSwapchain != VK_NULL_HANDLE )
+    {
+        M_VK(DestroySwapchainKHR)(GLI_g_hVKDevice, gs_hSwapchain, NULL);
+        gs_hSwapchain = VK_NULL_HANDLE;
+    }
+    GLI_fn_vDestroyTextureImage(&gs_stBitmap);
+    GLI_fn_vDestroyTextureImage(&gs_stWhite);
+    gs_bBitmapReady = 0;
+    for ( i = 0 ; i < gs_lNbPipelines ; i++ )
+    {
+        if ( gs_a_stPipeline[i].hPipeline != VK_NULL_HANDLE )
+            M_VK(DestroyPipeline)(GLI_g_hVKDevice, gs_a_stPipeline[i].hPipeline, NULL);
+    }
+    gs_lNbPipelines = 0;
+    for ( i = 0 ; i < C_lNbFrames ; i++ )
+    {
+        for ( j = 0 ; j < C_lNbChunks ; j++ )
+        {
+            if ( gs_a_stFrame[i].a_stChunk[j].hBuffer != VK_NULL_HANDLE )
+            {
+                M_VK(DestroyBuffer)(GLI_g_hVKDevice, gs_a_stFrame[i].a_stChunk[j].hBuffer, NULL);
+                M_VK(FreeMemory)(GLI_g_hVKDevice, gs_a_stFrame[i].a_stChunk[j].hMemory, NULL);
+            }
+        }
+        M_VK(DestroyFence)(GLI_g_hVKDevice, gs_a_stFrame[i].hFence, NULL);
+        M_VK(DestroySemaphore)(GLI_g_hVKDevice, gs_a_stFrame[i].hAcquired, NULL);
+    }
+    memset(gs_a_stFrame, 0, sizeof(gs_a_stFrame));
+    M_VK(DestroyCommandPool)(GLI_g_hVKDevice, gs_hCommandPool, NULL);
+    for ( i = 0 ; i < C_lVKNbAddressModes ; i++ )
+    {
+        M_VK(DestroySampler)(GLI_g_hVKDevice, gs_a_hSampler[i], NULL);
+        gs_a_hSampler[i] = VK_NULL_HANDLE;
+    }
+    M_VK(DestroyPipelineLayout)(GLI_g_hVKDevice, gs_hPipelineLayout, NULL);
+    M_VK(DestroyDescriptorPool)(GLI_g_hVKDevice, gs_hDescriptorPool, NULL);
+    M_VK(DestroyDescriptorSetLayout)(GLI_g_hVKDevice, gs_hSetLayout, NULL);
+    M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hVertexShader, NULL);
+    M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hFragmentShader, NULL);
+    gs_hCommandPool = VK_NULL_HANDLE;
+    gs_hPipelineLayout = VK_NULL_HANDLE;
+    gs_hDescriptorPool = VK_NULL_HANDLE;
+    gs_hSetLayout = VK_NULL_HANDLE;
+    gs_hVertexShader = VK_NULL_HANDLE;
+    gs_hFragmentShader = VK_NULL_HANDLE;
+    gs_p_stTexture = NULL;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : the frame: rendering opened and closed around copies, the work recorded
+                so far sent, the present
+ ----------------------------------------------------------------------------------------
+ */
+/* the draw being extended, recorded */
+static void fn_vCloseDraw(void)
+{
+    if ( gs_stDraw.bOpen )
+    {
+        M_VK(CmdDraw)(gs_a_stFrame[gs_lFrame].hCommands, gs_stDraw.ulCount, 1, gs_stDraw.ulFirst, 0);
+#if defined(USE_PROFILER)
+        gs_lNbDraws++;
+        gs_lNbVertices += (long)gs_stDraw.ulCount;
+#endif /* USE_PROFILER */
+        gs_stDraw.bOpen = 0;
+    }
+}
+
+static void fn_vBeginRendering(long bClear)
+{
+    VkCommandBuffer hCommands = gs_a_stFrame[gs_lFrame].hCommands;
+    VkRenderingAttachmentInfo stColor, stDepth;
+    VkRenderingInfo stInfo;
+    VkViewport stViewport;
+    VkRect2D stScissor;
+
+    memset(&stColor, 0, sizeof(stColor));
+    stColor.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+    stColor.imageView = gs_a_hImageView[gs_ulImage];
+    stColor.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    stColor.loadOp = bClear ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD;
+    stColor.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    stColor.clearValue.color.float32[3] = 1.0f;
+    memset(&stDepth, 0, sizeof(stDepth));
+    stDepth.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+    stDepth.imageView = gs_hDepthView;
+    stDepth.imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+    stDepth.loadOp = bClear ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD;
+    stDepth.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    stDepth.clearValue.depthStencil.depth = 0.0f;
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+    stInfo.renderArea.extent = gs_stExtent;
+    stInfo.layerCount = 1;
+    stInfo.colorAttachmentCount = 1;
+    stInfo.pColorAttachments = &stColor;
+    stInfo.pDepthAttachment = &stDepth;
+    M_VK(CmdBeginRendering)(hCommands, &stInfo);
+    gs_bRendering = 1;
+
+    stViewport.x = 0.0f;
+    stViewport.y = 0.0f;
+    stViewport.width = (float)gs_stExtent.width;
+    stViewport.height = (float)gs_stExtent.height;
+    stViewport.minDepth = 0.0f;
+    stViewport.maxDepth = 1.0f;
+    stScissor.offset.x = 0;
+    stScissor.offset.y = 0;
+    stScissor.extent = gs_stExtent;
+    M_VK(CmdSetViewport)(hCommands, 0, 1, &stViewport);
+    M_VK(CmdSetScissor)(hCommands, 0, 1, &stScissor);
+}
+
+static void fn_vEndRendering(void)
+{
+    fn_vCloseDraw();
+    if ( gs_bRendering )
+    {
+        M_VK(CmdEndRendering)(gs_a_stFrame[gs_lFrame].hCommands);
+        gs_bRendering = 0;
+    }
+}
+
+/* the frame's command buffer sent: waits for the acquired image on its first submission,
+   signals the image's semaphore when it goes to the present; the frame's fence */
+static void fn_vSubmit(long bPresent)
+{
+    GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
+    VkSemaphoreSubmitInfo stWait, stSignal;
+    VkCommandBufferSubmitInfo stCommands;
+    VkSubmitInfo2 stInfo;
+
+    M_VK(EndCommandBuffer)(p_stFrame->hCommands);
+    memset(&stWait, 0, sizeof(stWait));
+    stWait.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+    stWait.semaphore = p_stFrame->hAcquired;
+    stWait.stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+    memset(&stSignal, 0, sizeof(stSignal));
+    stSignal.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+    stSignal.semaphore = gs_a_hRendered[gs_ulImage];
+    stSignal.stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+    memset(&stCommands, 0, sizeof(stCommands));
+    stCommands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+    stCommands.commandBuffer = p_stFrame->hCommands;
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+    stInfo.waitSemaphoreInfoCount = gs_bAcquireWaited ? 0 : 1;
+    stInfo.pWaitSemaphoreInfos = &stWait;
+    stInfo.commandBufferInfoCount = 1;
+    stInfo.pCommandBufferInfos = &stCommands;
+    stInfo.signalSemaphoreInfoCount = bPresent ? 1 : 0;
+    stInfo.pSignalSemaphoreInfos = &stSignal;
+    M_VK(QueueSubmit2)(GLI_g_hVKQueue, 1, &stInfo, p_stFrame->hFence);
+    gs_bAcquireWaited = 1;
+}
+
+/* the command buffer of the frame begun (again), nothing bound */
+static void fn_vBeginCommands(void)
+{
+    VkCommandBufferBeginInfo stBegin;
+
+    M_VK(ResetCommandBuffer)(gs_a_stFrame[gs_lFrame].hCommands, 0);
+    memset(&stBegin, 0, sizeof(stBegin));
+    stBegin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    stBegin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    M_VK(BeginCommandBuffer)(gs_a_stFrame[gs_lFrame].hCommands, &stBegin);
+    gs_stBound.bValid = 0;
+    gs_bStatesChanged = 1;
+}
+
+void __cdecl GLI_fn_vFinishRecordedWork(void)
+{
+    GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
+
+    if ( GLI_g_hVKDevice == VK_NULL_HANDLE )
+    {
+        return;
+    }
+    if ( gs_bFrameOpen )
+    {
+        fn_vEndRendering();
+        fn_vSubmit(0);
+        M_VK(WaitForFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence, VK_TRUE, UINT64_MAX);
+        M_VK(ResetFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence);
+        p_stFrame->lChunk = 0;
+        p_stFrame->ulUsed = 0;
+        fn_vBeginCommands();
+        fn_vBeginRendering(0);
+    }
+    M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
+}
+
+/* an open frame dropped without a present (its image stays with the old swapchain) */
+static void fn_vDropFrame(void)
+{
+    if ( gs_bFrameOpen )
+    {
+        fn_vEndRendering();
+        fn_vSubmit(0);
+        gs_bFrameOpen = 0;
+        gs_lFrame = (gs_lFrame + 1) % C_lNbFrames;
+    }
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : the swapchain at the window's size, its present mode the one the flips
+                ask for; the depth buffer at that size. 0 while the window has no size.
+ ----------------------------------------------------------------------------------------
+ */
+long __cdecl GLI_fn_bCreateSwapchain(void)
+{
+    VkSurfaceCapabilitiesKHR stCaps;
+    VkSwapchainCreateInfoKHR stInfo;
+    VkSemaphoreCreateInfo stSemaphore;
+    VkSwapchainKHR hOld = gs_hSwapchain;
+    VkExtent2D stExtent;
+    uint32_t ulNbImages, i;
+    int iW = 0, iH = 0;
+
+    if ( GLI_g_hVKDevice == VK_NULL_HANDLE )
+    {
+        return 0;
+    }
+    fn_vDropFrame();
+    M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
+    gs_bSwapchainStale = 0;
+    fn_vDestroySwapchainImages();
+    if ( M_VK(GetPhysicalDeviceSurfaceCapabilitiesKHR)(GLI_g_hVKPhysicalDevice, GLI_g_hVKSurface, &stCaps) != VK_SUCCESS )
+    {
+        return 0;
+    }
+    stExtent = stCaps.currentExtent;
+    if ( stExtent.width == 0xffffffffu )
+    {
+        SDL_GetWindowSizeInPixels((SDL_Window *)GLI_g_p_stSDLWindow, &iW, &iH);
+        stExtent.width = (uint32_t)iW;
+        stExtent.height = (uint32_t)iH;
+        if ( stExtent.width < stCaps.minImageExtent.width ) stExtent.width = stCaps.minImageExtent.width;
+        if ( stExtent.width > stCaps.maxImageExtent.width ) stExtent.width = stCaps.maxImageExtent.width;
+        if ( stExtent.height < stCaps.minImageExtent.height ) stExtent.height = stCaps.minImageExtent.height;
+        if ( stExtent.height > stCaps.maxImageExtent.height ) stExtent.height = stCaps.maxImageExtent.height;
+    }
+    if ( stExtent.width == 0 || stExtent.height == 0 )
+    {
+        if ( hOld != VK_NULL_HANDLE )
+        {
+            M_VK(DestroySwapchainKHR)(GLI_g_hVKDevice, hOld, NULL);
+            gs_hSwapchain = VK_NULL_HANDLE;
+        }
+        return 0;
+    }
+    ulNbImages = stCaps.minImageCount + 1;
+    if ( stCaps.maxImageCount != 0 && ulNbImages > stCaps.maxImageCount )
+    {
+        ulNbImages = stCaps.maxImageCount;
+    }
+
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+    stInfo.surface = GLI_g_hVKSurface;
+    stInfo.minImageCount = ulNbImages;
+    stInfo.imageFormat = gs_eColorFormat;
+    stInfo.imageColorSpace = gs_eColorSpace;
+    stInfo.imageExtent = stExtent;
+    stInfo.imageArrayLayers = 1;
+    stInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+    stInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    stInfo.preTransform = stCaps.currentTransform;
+    stInfo.compositeAlpha = (stCaps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
+                            ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR : VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
+    stInfo.presentMode = gs_eWantedPresentMode;
+    stInfo.clipped = VK_TRUE;
+    stInfo.oldSwapchain = hOld;
+    if ( M_VK(CreateSwapchainKHR)(GLI_g_hVKDevice, &stInfo, NULL, &gs_hSwapchain) != VK_SUCCESS )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: swapchain %ux%u failed", stExtent.width, stExtent.height);
+        gs_hSwapchain = VK_NULL_HANDLE;
+    }
+    if ( hOld != VK_NULL_HANDLE )
+    {
+        M_VK(DestroySwapchainKHR)(GLI_g_hVKDevice, hOld, NULL);
+    }
+    if ( gs_hSwapchain == VK_NULL_HANDLE )
+    {
+        return 0;
+    }
+    gs_ePresentMode = gs_eWantedPresentMode;
+    gs_stExtent = stExtent;
+
+    gs_ulNbImages = C_lNbSwapImages;
+    M_VK(GetSwapchainImagesKHR)(GLI_g_hVKDevice, gs_hSwapchain, &gs_ulNbImages, gs_a_hImage);
+    memset(&stSemaphore, 0, sizeof(stSemaphore));
+    stSemaphore.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+    for ( i = 0 ; i < gs_ulNbImages ; i++ )
+    {
+        VkImageViewCreateInfo stView;
+
+        memset(&stView, 0, sizeof(stView));
+        stView.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        stView.image = gs_a_hImage[i];
+        stView.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        stView.format = gs_eColorFormat;
+        stView.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        stView.subresourceRange.levelCount = 1;
+        stView.subresourceRange.layerCount = 1;
+        M_VK(CreateImageView)(GLI_g_hVKDevice, &stView, NULL, &gs_a_hImageView[i]);
+        M_VK(CreateSemaphore)(GLI_g_hVKDevice, &stSemaphore, NULL, &gs_a_hRendered[i]);
+    }
+    if ( !fn_bCreateImage(C_eDepthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_IMAGE_ASPECT_DEPTH_BIT,
+                          (long)stExtent.width, (long)stExtent.height, 1,
+                          &gs_hDepthImage, &gs_hDepthMemory, &gs_hDepthView) )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: depth buffer failed");
+        return 0;
+    }
+    return 1;
+}
+
+/* the frame opened on its swapchain image: colour black, depth 0, nothing bound */
+static long fn_bBeginFrame(void)
+{
+    GLI_tdstVKFrame *p_stFrame;
+    VkResult eResult;
+    long lTry;
+
+    if ( gs_bFrameOpen )
+    {
+        return 1;
+    }
+    if ( GLI_g_hVKDevice == VK_NULL_HANDLE || gs_hPipelineLayout == VK_NULL_HANDLE )
+    {
+        return 0;
+    }
+    p_stFrame = &gs_a_stFrame[gs_lFrame];
+    for ( lTry = 0 ; lTry < 2 ; lTry++ )
+    {
+        if ( gs_hSwapchain == VK_NULL_HANDLE || gs_bSwapchainStale )
+        {
+            if ( !GLI_fn_bCreateSwapchain() )
+            {
+                return 0;
+            }
+        }
+        M_VK(WaitForFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence, VK_TRUE, UINT64_MAX);
+        eResult = M_VK(AcquireNextImageKHR)(GLI_g_hVKDevice, gs_hSwapchain, UINT64_MAX, p_stFrame->hAcquired,
+                                            VK_NULL_HANDLE, &gs_ulImage);
+        if ( eResult == VK_SUCCESS || eResult == VK_SUBOPTIMAL_KHR )
+        {
+            if ( eResult == VK_SUBOPTIMAL_KHR )
+            {
+                gs_bSwapchainStale = 1;     /* made again after this frame */
+            }
+            break;
+        }
+        if ( eResult != VK_ERROR_OUT_OF_DATE_KHR )
+        {
+            return 0;
+        }
+        gs_bSwapchainStale = 1;
+    }
+    if ( lTry == 2 )
+    {
+        return 0;
+    }
+    M_VK(ResetFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence);
+    p_stFrame->lChunk = 0;
+    p_stFrame->ulUsed = 0;
+    gs_bFrameOpen = 1;
+    gs_bAcquireWaited = 0;
+    fn_vBeginCommands();
+    fn_vImageBarrier(p_stFrame->hCommands, gs_a_hImage[gs_ulImage], VK_IMAGE_ASPECT_COLOR_BIT,
+                     VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                     VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, 0,
+                     VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                     VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
+    fn_vImageBarrier(p_stFrame->hCommands, gs_hDepthImage, VK_IMAGE_ASPECT_DEPTH_BIT,
+                     VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
+                     VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+                     VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+                     VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT);
+    fn_vBeginRendering(1);
+    return 1;
+}
+
+/* the present mode of a flip: 1 vertical blank (FIFO), -1 adaptive (FIFO relaxed), 0 none
+   (immediate, else mailbox); FIFO where the device has no other */
+static VkPresentModeKHR fn_eWantedPresentMode(int iInterval)
+{
+    VkPresentModeKHR a_eMode[16];
+    uint32_t ulNbModes = 16, i;
+    long bRelaxed = 0, bImmediate = 0, bMailbox = 0;
+
+    if ( iInterval == 1 )
+    {
+        return VK_PRESENT_MODE_FIFO_KHR;
+    }
+    if ( M_VK(GetPhysicalDeviceSurfacePresentModesKHR)(GLI_g_hVKPhysicalDevice, GLI_g_hVKSurface, &ulNbModes,
+                                                      a_eMode) < 0 )
+    {
+        return VK_PRESENT_MODE_FIFO_KHR;
+    }
+    for ( i = 0 ; i < ulNbModes ; i++ )
+    {
+        bRelaxed |= a_eMode[i] == VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+        bImmediate |= a_eMode[i] == VK_PRESENT_MODE_IMMEDIATE_KHR;
+        bMailbox |= a_eMode[i] == VK_PRESENT_MODE_MAILBOX_KHR;
+    }
+    if ( iInterval < 0 )
+    {
+        return bRelaxed ? VK_PRESENT_MODE_FIFO_RELAXED_KHR : VK_PRESENT_MODE_FIFO_KHR;
+    }
+    return bImmediate ? VK_PRESENT_MODE_IMMEDIATE_KHR : bMailbox ? VK_PRESENT_MODE_MAILBOX_KHR
+                                                                 : VK_PRESENT_MODE_FIFO_KHR;
+}
+
+void __cdecl GLI_fn_vPresentFrame(int iInterval)
+{
+    static int s_iInterval = 2;                 /* the interval last asked (2: none yet) */
+    GLI_tdstVKFrame *p_stFrame;
+    VkPresentInfoKHR stPresent;
+    VkResult eResult;
+
+    if ( iInterval != s_iInterval )
+    {
+        s_iInterval = iInterval;
+        gs_eWantedPresentMode = fn_eWantedPresentMode(iInterval);
+    }
+    if ( gs_eWantedPresentMode != gs_ePresentMode && gs_hSwapchain != VK_NULL_HANDLE )
+    {
+        gs_bSwapchainStale = 1;
+    }
+    if ( !fn_bBeginFrame() )
+    {
+        return;
+    }
+    p_stFrame = &gs_a_stFrame[gs_lFrame];
+    fn_vEndRendering();
+    fn_vImageBarrier(p_stFrame->hCommands, gs_a_hImage[gs_ulImage], VK_IMAGE_ASPECT_COLOR_BIT,
+                     VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+                     VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                     VK_PIPELINE_STAGE_2_NONE, 0);
+    fn_vSubmit(1);
+
+    memset(&stPresent, 0, sizeof(stPresent));
+    stPresent.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+    stPresent.waitSemaphoreCount = 1;
+    stPresent.pWaitSemaphores = &gs_a_hRendered[gs_ulImage];
+    stPresent.swapchainCount = 1;
+    stPresent.pSwapchains = &gs_hSwapchain;
+    stPresent.pImageIndices = &gs_ulImage;
+    eResult = M_VK(QueuePresentKHR)(GLI_g_hVKQueue, &stPresent);
+    if ( eResult == VK_ERROR_OUT_OF_DATE_KHR || eResult == VK_SUBOPTIMAL_KHR )
+    {
+        gs_bSwapchainStale = 1;
+    }
+    gs_bFrameOpen = 0;
+    gs_lFrame = (gs_lFrame + 1) % C_lNbFrames;
+
+#if defined(USE_PROFILER)
+    PRF_fn_vSetIndependantVariableName(0, "VK draws");
+    PRF_fn_vSetIndependantVariableName(1, "VK vertices");
+    PRF_fn_vSetIndependantVariable(0, gs_lNbDraws);
+    PRF_fn_vSetIndependantVariable(1, gs_lNbVertices);
+    gs_lNbDraws = 0;
+    gs_lNbVertices = 0;
+#endif /* USE_PROFILER */
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : the states a new Direct3D 6 device starts with, then the ones the driver
+                sets on it after creating it (GLI_CreateOrResetDevice of that driver)
+ ----------------------------------------------------------------------------------------
+ */
+void __cdecl GLI_fn_vResetRenderStates(void)
+{
+    memset(gs_a_ulRenderState, 0, sizeof(gs_a_ulRenderState));
+    memset(gs_a_ulStageState, 0, sizeof(gs_a_ulStageState));
+    gs_a_ulRenderState[GLI_D3DRS_ZWRITEENABLE] = 1;
+    gs_a_ulRenderState[GLI_D3DRS_SRCBLEND] = GLI_D3DBLEND_ONE;
+    gs_a_ulRenderState[GLI_D3DRS_DESTBLEND] = 1;            /* D3DBLEND_ZERO */
+    gs_a_ulRenderState[GLI_D3DRS_ALPHAFUNC] = GLI_D3DCMP_ALWAYS;
+
+    gs_a_ulRenderState[GLI_D3DRS_ZENABLE] = 1;
+    gs_a_ulRenderState[GLI_D3DRS_ZFUNC] = GLI_D3DCMP_GREATEREQUAL;
+    gs_a_ulRenderState[GLI_D3DRS_DITHERENABLE] = 1;
+    gs_a_ulRenderState[GLI_D3DRS_SPECULARENABLE] = 0;
+    gs_a_ulRenderState[GLI_D3DRS_TEXTUREPERSPECTIVE] = 1;
+    gs_a_ulRenderState[GLI_D3DRS_CULLMODE] = GLI_D3DCULL_NONE;
+    gs_a_ulStageState[GLI_D3DTSS_COLORARG1] = GLI_D3DTA_TEXTURE;
+    gs_a_ulStageState[GLI_D3DTSS_COLORARG2] = GLI_D3DTA_DIFFUSE;
+    gs_a_ulStageState[GLI_D3DTSS_COLOROP] = GLI_D3DTOP_MODULATE;
+    gs_a_ulStageState[GLI_D3DTSS_ALPHAARG1] = GLI_D3DTA_TEXTURE;
+    gs_a_ulStageState[GLI_D3DTSS_ALPHAARG2] = GLI_D3DTA_DIFFUSE;
+    gs_a_ulStageState[GLI_D3DTSS_ALPHAOP] = 2;              /* D3DTOP_SELECTARG1 */
+    gs_a_ulStageState[GLI_D3DTSS_ADDRESSU] = GLI_D3DTADDRESS_WRAP;
+    gs_a_ulStageState[GLI_D3DTSS_ADDRESSV] = GLI_D3DTADDRESS_WRAP;
+    gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE] = 0;
+    gs_a_ulRenderState[GLI_D3DRS_ALPHAFUNC] = GLI_D3DCMP_GREATEREQUAL;
+    gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] = 0xc0;
+    gs_p_stTexture = NULL;
+    gs_bStatesChanged = 1;
+}
+
+void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight)
+{
+    gs_xScreenWidth = (float)(lScreenWidth > 0 ? lScreenWidth : 1);
+    gs_xScreenHeight = (float)(lScreenHeight > 0 ? lScreenHeight : 1);
+    gs_bStatesChanged = 1;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : the four device calls of the shared files (GLI_DRV_M_*)
+ ----------------------------------------------------------------------------------------
+ */
+void __cdecl GLI_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
+{
+    if ( ulState < C_lNbRenderStates )
+    {
+        if ( gs_a_ulRenderState[ulState] != ulValue )
+            gs_bStatesChanged = 1;
+        gs_a_ulRenderState[ulState] = ulValue;
+    }
+}
+
+void __cdecl GLI_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue)
+{
+    if ( ulStage == 0 && ulType < C_lNbStageStates )
+    {
+        if ( gs_a_ulStageState[ulType] != ulValue )
+            gs_bStatesChanged = 1;
+        gs_a_ulStageState[ulType] = ulValue;
+    }
+}
+
+void __cdecl GLI_fn_vSetTexture(DWORD ulStage, void *p_vTexture)
+{
+    if ( ulStage == 0 )
+    {
+        if ( gs_p_stTexture != (GLI_tdstVKTexture *)p_vTexture )
+            gs_bStatesChanged = 1;
+        gs_p_stTexture = (GLI_tdstVKTexture *)p_vTexture;
+    }
+}
+
+static VkCompareOp fn_eCompareOp(DWORD ulD3DCmp)
+{
+    /* D3DCMP_NEVER (1) .. D3DCMP_ALWAYS (8) are VK_COMPARE_OP_NEVER .. _ALWAYS in the same order */
+    if ( ulD3DCmp < 1 || ulD3DCmp > 8 )
+    {
+        return VK_COMPARE_OP_ALWAYS;
+    }
+    return (VkCompareOp)(VK_COMPARE_OP_NEVER + (ulD3DCmp - 1));
+}
+
+/* what a draw binds, each part recorded only when it differs from what is bound */
+static void fn_vBind(unsigned long ulPipeline, VkBool32 bDepthTest, VkBool32 bDepthWrite, VkCompareOp eDepthOp,
+                     VkDescriptorSet hSet, const GLI_tdstVKPush *p_stPush)
+{
+    VkCommandBuffer hCommands = gs_a_stFrame[gs_lFrame].hCommands;
+    long bValid = gs_stBound.bValid;
+
+    if ( !bValid || gs_stBound.ulPipeline != ulPipeline )
+    {
+        VkPipeline hPipeline = fn_hGetPipeline(ulPipeline);
+
+        if ( hPipeline != VK_NULL_HANDLE )
+        {
+            M_VK(CmdBindPipeline)(hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, hPipeline);
+        }
+        gs_stBound.ulPipeline = ulPipeline;
+    }
+    if ( !bValid || gs_stBound.bDepthTest != bDepthTest )
+    {
+        M_VK(CmdSetDepthTestEnable)(hCommands, bDepthTest);
+        gs_stBound.bDepthTest = bDepthTest;
+    }
+    if ( !bValid || gs_stBound.bDepthWrite != bDepthWrite )
+    {
+        M_VK(CmdSetDepthWriteEnable)(hCommands, bDepthWrite);
+        gs_stBound.bDepthWrite = bDepthWrite;
+    }
+    if ( !bValid || gs_stBound.eDepthOp != eDepthOp )
+    {
+        M_VK(CmdSetDepthCompareOp)(hCommands, eDepthOp);
+        gs_stBound.eDepthOp = eDepthOp;
+    }
+    if ( !bValid || gs_stBound.hSet != hSet )
+    {
+        M_VK(CmdBindDescriptorSets)(hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, gs_hPipelineLayout, 0, 1, &hSet, 0, NULL);
+        gs_stBound.hSet = hSet;
+    }
+    if ( !bValid || memcmp(&gs_stBound.stPush, p_stPush, sizeof(*p_stPush)) != 0 )
+    {
+        M_VK(CmdPushConstants)(hCommands, gs_hPipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+                               0, sizeof(*p_stPush), p_stPush);
+        gs_stBound.stPush = *p_stPush;
+    }
+    if ( !bValid )
+    {
+        gs_stBound.hVertexBuffer = VK_NULL_HANDLE;
+    }
+    gs_stBound.bValid = 1;
+}
+
+static void fn_vBindVertexBuffer(VkBuffer hBuffer)
+{
+    if ( gs_stBound.hVertexBuffer != hBuffer )
+    {
+        VkDeviceSize ulOffset = 0;
+
+        M_VK(CmdBindVertexBuffers)(gs_a_stFrame[gs_lFrame].hCommands, 0, 1, &hBuffer, &ulOffset);
+        gs_stBound.hVertexBuffer = hBuffer;
+    }
+}
+
+/* the device states bound for a draw of the primitive type (as the OpenGL driver applies them) */
+static void fn_vApplyStates(DWORD ulType)
+{
+    GLI_tdstVKPush stPush;
+    unsigned long ulPipeline = 0;
+    DWORD ulFog = gs_a_ulRenderState[GLI_D3DRS_FOGCOLOR];
+    VkDescriptorSet hSet;
+
+    if ( gs_a_ulRenderState[GLI_D3DRS_ALPHABLENDENABLE] )
+    {
+        ulPipeline = C_ulKeyBlend | ((gs_a_ulRenderState[GLI_D3DRS_SRCBLEND] & 0xf) << 4)
+                   | (gs_a_ulRenderState[GLI_D3DRS_DESTBLEND] & 0xf);
+    }
+    if ( ulType == GLI_D3DPT_LINELIST )
+    {
+        ulPipeline |= C_ulKeyLines;
+    }
+
+    memset(&stPush, 0, sizeof(stPush));
+    stPush.a_xFogColor[0] = (float)((ulFog >> 16) & 0xff) / 255.0f;
+    stPush.a_xFogColor[1] = (float)((ulFog >> 8) & 0xff) / 255.0f;
+    stPush.a_xFogColor[2] = (float)(ulFog & 0xff) / 255.0f;
+    stPush.a_xFogColor[3] = 1.0f;
+    stPush.xScreenWidth = gs_xScreenWidth;
+    stPush.xScreenHeight = gs_xScreenHeight;
+    stPush.xAlphaRef = (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f;
+    stPush.iAlphaTest = gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE] != 0 &&
+                        gs_a_ulRenderState[GLI_D3DRS_ALPHAFUNC] == GLI_D3DCMP_GREATEREQUAL;
+    stPush.iColorOp = (int)gs_a_ulStageState[GLI_D3DTSS_COLOROP];
+    stPush.iAlphaOp = (int)gs_a_ulStageState[GLI_D3DTSS_ALPHAOP];
+    stPush.iFog = gs_a_ulRenderState[GLI_D3DRS_FOGENABLE] != 0;
+    if ( gs_p_stTexture != NULL )
+    {
+        long lAddress = ((gs_a_ulStageState[GLI_D3DTSS_ADDRESSU] == GLI_D3DTADDRESS_CLAMP) ? 2 : 0)
+                      | ((gs_a_ulStageState[GLI_D3DTSS_ADDRESSV] == GLI_D3DTADDRESS_CLAMP) ? 1 : 0);
+
+        stPush.iHasTexture = 1;
+        stPush.iAlphaFormat = gs_p_stTexture->bAlphaFormat != 0;
+        stPush.iColorKey = gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE] != 0;
+        hSet = GLI_fn_hGetTextureSet(gs_p_stTexture, lAddress);
+    }
+    else
+    {
+        hSet = gs_stWhite.a_hSet[0];
+    }
+    fn_vBind(ulPipeline, gs_a_ulRenderState[GLI_D3DRS_ZENABLE] ? VK_TRUE : VK_FALSE,
+             gs_a_ulRenderState[GLI_D3DRS_ZWRITEENABLE] ? VK_TRUE : VK_FALSE,
+             fn_eCompareOp(gs_a_ulRenderState[GLI_D3DRS_ZFUNC]), hSet, &stPush);
+}
+
+void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags)
+{
+    VkDeviceSize ulBytes = (VkDeviceSize)ulCount * C_ulVertexSize;
+    VkDeviceSize ulOffset;
+    VkBuffer hBuffer;
+    unsigned char *p_ucData;
+
+    (void)ulVertexType;     /* always D3DFVF_TLVERTEX */
+    (void)ulFlags;          /* clip / light flags: the vertices are transformed and lit */
+
+    if ( ulCount == 0 || !fn_bBeginFrame() )
+    {
+        return;
+    }
+    p_ucData = fn_p_ucAllocFrameBytes(ulBytes, &hBuffer, &ulOffset);
+    if ( p_ucData == NULL )
+    {
+        return;
+    }
+    memcpy(p_ucData, p_vVertices, (size_t)ulBytes);
+    /* the same states and type, the vertices right after the draw's: it is extended */
+    if ( gs_stDraw.bOpen && !gs_bStatesChanged && gs_stDraw.ulType == ulType
+         && gs_stDraw.hBuffer == hBuffer && gs_stDraw.ulEnd == ulOffset )
+    {
+        gs_stDraw.ulCount += (uint32_t)ulCount;
+        gs_stDraw.ulEnd += ulBytes;
+        return;
+    }
+    fn_vCloseDraw();
+    fn_vApplyStates(ulType);
+    fn_vBindVertexBuffer(hBuffer);
+    gs_stDraw.bOpen = 1;
+    gs_stDraw.ulType = ulType;
+    gs_stDraw.hBuffer = hBuffer;
+    gs_stDraw.ulFirst = (uint32_t)(ulOffset / C_ulVertexSize);
+    gs_stDraw.ulCount = (uint32_t)ulCount;
+    gs_stDraw.ulEnd = ulOffset + ulBytes;
+    gs_bStatesChanged = 0;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : clear of the whole target (Direct3D 6: viewport Clear2 on the client
+                rect). The colour comes as 0x00BBGGRR; Z clears to 0 (GEQUAL test).
+ ----------------------------------------------------------------------------------------
+ */
+void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor)
+{
+    VkClearAttachment a_stClear[2];
+    VkClearRect stRect;
+    uint32_t ulNbClears = 0;
+
+    if ( (!bZBuffer && !bColor) || !fn_bBeginFrame() )
+    {
+        return;
+    }
+    fn_vCloseDraw();
+    memset(a_stClear, 0, sizeof(a_stClear));
+    if ( bColor )
+    {
+        a_stClear[ulNbClears].aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        a_stClear[ulNbClears].clearValue.color.float32[0] = (float)(ulColor & 0xff) / 255.0f;
+        a_stClear[ulNbClears].clearValue.color.float32[1] = (float)((ulColor >> 8) & 0xff) / 255.0f;
+        a_stClear[ulNbClears].clearValue.color.float32[2] = (float)((ulColor >> 16) & 0xff) / 255.0f;
+        a_stClear[ulNbClears].clearValue.color.float32[3] = 1.0f;
+        ulNbClears++;
+    }
+    if ( bZBuffer )
+    {
+        a_stClear[ulNbClears].aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+        a_stClear[ulNbClears].clearValue.depthStencil.depth = 0.0f;
+        ulNbClears++;
+    }
+    memset(&stRect, 0, sizeof(stRect));
+    stRect.rect.extent = gs_stExtent;
+    stRect.layerCount = 1;
+    M_VK(CmdClearAttachments)(gs_a_stFrame[gs_lFrame].hCommands, ulNbClears, a_stClear, 1, &stRect);
+}
+
+/* rows of the bitmap texture from the frame's ring (the rest of the texture kept when it
+   held a bitmap already) */
+static long fn_bCopyBitmapRows(const unsigned int *p_ulRows, long lWidth, long lFirstRow, long lNbRows)
+{
+    VkCommandBuffer hCommands = gs_a_stFrame[gs_lFrame].hCommands;
+    VkDeviceSize ulBytes = (VkDeviceSize)lWidth * (VkDeviceSize)lNbRows * 4;
+    VkDeviceSize ulOffset;
+    VkBufferImageCopy stCopy;
+    VkBuffer hBuffer;
+    unsigned char *p_ucData;
+
+    p_ucData = fn_p_ucAllocFrameBytes(ulBytes, &hBuffer, &ulOffset);
+    if ( p_ucData == NULL )
+    {
+        return 0;
+    }
+    memcpy(p_ucData, p_ulRows, (size_t)ulBytes);
+    fn_vEndRendering();
+    fn_vImageBarrier(hCommands, gs_stBitmap.hImage, VK_IMAGE_ASPECT_COLOR_BIT,
+                     gs_bBitmapReady ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED,
+                     VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                     VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, 0,
+                     VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+    memset(&stCopy, 0, sizeof(stCopy));
+    stCopy.bufferOffset = ulOffset;
+    stCopy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    stCopy.imageSubresource.layerCount = 1;
+    stCopy.imageOffset.y = (int32_t)lFirstRow;
+    stCopy.imageExtent.width = (uint32_t)lWidth;
+    stCopy.imageExtent.height = (uint32_t)lNbRows;
+    stCopy.imageExtent.depth = 1;
+    M_VK(CmdCopyBufferToImage)(hCommands, hBuffer, gs_stBitmap.hImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &stCopy);
+    fn_vImageBarrier(hCommands, gs_stBitmap.hImage, VK_IMAGE_ASPECT_COLOR_BIT,
+                     VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                     VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                     VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
+    fn_vBeginRendering(0);
+    gs_bBitmapReady = 1;
+    return 1;
+}
+
+/* the bitmap texture drawn over the rectangle (inclusive corners) of the screen */
+static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
+{
+    GLI_tdstTLVertex *p_stQuad;
+    GLI_tdstVKPush stPush;
+    VkDeviceSize ulOffset;
+    VkBuffer hBuffer;
+    float xL = (float)lLeft - 0.5f, xT = (float)lTop - 0.5f;
+    float xR = (float)lRight + 0.5f, xB = (float)lBottom + 0.5f;
+    long i;
+
+    p_stQuad = (GLI_tdstTLVertex *)fn_p_ucAllocFrameBytes(6 * C_ulVertexSize, &hBuffer, &ulOffset);
+    if ( p_stQuad == NULL )
+    {
+        return;
+    }
+    memset(p_stQuad, 0, 6 * sizeof(GLI_tdstTLVertex));
+    for ( i = 0 ; i < 6 ; i++ )
+    {
+        p_stQuad[i].rhw = 1.0f;
+        p_stQuad[i].color = 0xffffffffu;
+        p_stQuad[i].specular = 0xff000000u;
+    }
+    p_stQuad[0].sx = xL; p_stQuad[0].sy = xT; p_stQuad[0].tu = 0.0f; p_stQuad[0].tv = 0.0f;
+    p_stQuad[1].sx = xR; p_stQuad[1].sy = xT; p_stQuad[1].tu = 1.0f; p_stQuad[1].tv = 0.0f;
+    p_stQuad[2].sx = xR; p_stQuad[2].sy = xB; p_stQuad[2].tu = 1.0f; p_stQuad[2].tv = 1.0f;
+    p_stQuad[3] = p_stQuad[0];
+    p_stQuad[4] = p_stQuad[2];
+    p_stQuad[5].sx = xL; p_stQuad[5].sy = xB; p_stQuad[5].tu = 0.0f; p_stQuad[5].tv = 1.0f;
+
+    memset(&stPush, 0, sizeof(stPush));
+    stPush.xScreenWidth = gs_xScreenWidth;
+    stPush.xScreenHeight = gs_xScreenHeight;
+    stPush.iHasTexture = 1;
+    stPush.iColorOp = GLI_D3DTOP_SELECTARG1;
+    stPush.iAlphaOp = GLI_D3DTOP_SELECTARG1;
+    fn_vCloseDraw();
+    fn_vBind(0, VK_FALSE, VK_FALSE, VK_COMPARE_OP_ALWAYS, GLI_fn_hGetTextureSet(&gs_stBitmap, C_lAddressClampClamp),
+             &stPush);
+    fn_vBindVertexBuffer(hBuffer);
+    M_VK(CmdDraw)(gs_a_stFrame[gs_lFrame].hCommands, 6, 1, (uint32_t)(ulOffset / C_ulVertexSize), 0);
+    /* the device states are bound again before the next draw */
+    gs_bStatesChanged = 1;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : a 32-bit bitmap (bytes R, G, B, A) drawn over the rectangle (inclusive
+                corners) of the screen, outside of the device states (the Direct3D 6
+                driver writes such bitmaps into the back buffer directly)
+ ----------------------------------------------------------------------------------------
+ */
+void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
+                                long lLeft, long lTop, long lRight, long lBottom)
+{
+    if ( !fn_bBeginFrame() )
+    {
+        return;
+    }
+    if ( gs_stBitmap.hImage == VK_NULL_HANDLE || gs_stBitmap.lWidth != lWidth || gs_stBitmap.lHeight != lHeight )
+    {
+        /* a texture of the bitmap's size (the old one may still be drawn from) */
+        GLI_fn_vFinishRecordedWork();
+        GLI_fn_vDestroyTextureImage(&gs_stBitmap);
+        gs_bBitmapReady = 0;
+        if ( !GLI_fn_bCreateTextureImage(&gs_stBitmap, lWidth, lHeight, 1) )
+        {
+            return;
+        }
+    }
+    if ( fn_bCopyBitmapRows(p_ulRGBA, lWidth, 0, lHeight) )
+    {
+        fn_vDrawBitmapQuad(lLeft, lTop, lRight, lBottom);
+    }
+}
+
+#if defined(RAYMAN2_PERFORMANCE)
+/*
+ ----------------------------------------------------------------------------------------
+  Description : the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with the rows
+                lFirstRow to lFirstRow + lNbRows - 1 replaced (p_ulRows: those rows, as
+                GLI_fn_vDrawBitmap takes them; no row: the same bitmap). Returns 0 and
+                draws nothing when the bitmap texture does not hold a bitmap of that size:
+                then the whole bitmap goes through GLI_fn_vDrawBitmap.
+ ----------------------------------------------------------------------------------------
+ */
+long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
+                                    long lFirstRow, long lNbRows,
+                                    long lLeft, long lTop, long lRight, long lBottom)
+{
+    if ( !gs_bBitmapReady || gs_stBitmap.lWidth != lWidth || gs_stBitmap.lHeight != lHeight || !fn_bBeginFrame() )
+    {
+        return 0;
+    }
+    if ( lNbRows > 0 && !fn_bCopyBitmapRows(p_ulRows, lWidth, lFirstRow, lNbRows) )
+    {
+        return 0;
+    }
+    fn_vDrawBitmapQuad(lLeft, lTop, lRight, lBottom);
+    return 1;
+}
+#endif /* RAYMAN2_PERFORMANCE */

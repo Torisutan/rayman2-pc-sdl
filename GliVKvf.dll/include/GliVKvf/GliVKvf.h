@@ -1,0 +1,213 @@
+/*
+ ----------------------------------------------------------------------------------------
+  GliVKvf.h : the Vulkan 1.3 renderer driver.
+
+  A driver module beside the Direct3D 6 and OpenGL ones, with the same entry points
+  (GLI_DRV_*, bound by name by GLI_fnl_InitDll), in the OpenGL driver's form: it compiles the
+  Direct3D 6 driver's device-independent files (clip pipeline, render states, texture formats
+  and costs, common functions and data) and supplies the device layer they call: device
+  creation and reset, flips, clears, texture download and the four device calls of
+  GliDX6vf_State.h (GLI_DRV_M_*, the branch of the driver modules: GLI_fn_v*).
+  The window comes from SDL (GAM/sdl_main.c), its surface and the Vulkan functions too
+  (SDL_Vulkan_*: no loader library).
+ ----------------------------------------------------------------------------------------
+ */
+#ifndef GLIVKVF_H
+#define GLIVKVF_H
+
+#include <stddef.h>
+
+#define VK_NO_PROTOTYPES
+#include <vulkan/vulkan.h>
+
+#include "GliDX6vf/GliDX6vf.h"
+#include "GliDX6vf/GliDX6vf_State.h"
+#include "GLI/devinfo.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif /* __cplusplus */
+
+/* ---- Vulkan functions --------------------------------------------------------------- */
+/* The functions the driver calls, looked up from SDL's vkGetInstanceProcAddr (instance level)
+   and vkGetDeviceProcAddr (device level). One list per level, expanded into the table and
+   its lookups. */
+#define GLI_M_VKGLOBALFUNCTIONS                         \
+    GLI_M_VKF(CreateInstance)                           \
+    GLI_M_VKF(EnumerateInstanceVersion)
+
+#define GLI_M_VKINSTANCEFUNCTIONS                       \
+    GLI_M_VKF(DestroyInstance)                          \
+    GLI_M_VKF(EnumeratePhysicalDevices)                 \
+    GLI_M_VKF(GetPhysicalDeviceProperties)              \
+    GLI_M_VKF(GetPhysicalDeviceFeatures2)               \
+    GLI_M_VKF(GetPhysicalDeviceQueueFamilyProperties)   \
+    GLI_M_VKF(GetPhysicalDeviceMemoryProperties)        \
+    GLI_M_VKF(GetPhysicalDeviceSurfaceSupportKHR)       \
+    GLI_M_VKF(GetPhysicalDeviceSurfaceCapabilitiesKHR)  \
+    GLI_M_VKF(GetPhysicalDeviceSurfaceFormatsKHR)       \
+    GLI_M_VKF(GetPhysicalDeviceSurfacePresentModesKHR)  \
+    GLI_M_VKF(EnumerateDeviceExtensionProperties)       \
+    GLI_M_VKF(CreateDevice)                             \
+    GLI_M_VKF(GetDeviceProcAddr)
+
+#define GLI_M_VKDEVICEFUNCTIONS                         \
+    GLI_M_VKF(DestroyDevice)                            \
+    GLI_M_VKF(GetDeviceQueue)                           \
+    GLI_M_VKF(DeviceWaitIdle)                           \
+    GLI_M_VKF(CreateSwapchainKHR)                       \
+    GLI_M_VKF(DestroySwapchainKHR)                      \
+    GLI_M_VKF(GetSwapchainImagesKHR)                    \
+    GLI_M_VKF(AcquireNextImageKHR)                      \
+    GLI_M_VKF(QueuePresentKHR)                          \
+    GLI_M_VKF(QueueSubmit2)                             \
+    GLI_M_VKF(CreateImage)                              \
+    GLI_M_VKF(DestroyImage)                             \
+    GLI_M_VKF(CreateImageView)                          \
+    GLI_M_VKF(DestroyImageView)                         \
+    GLI_M_VKF(GetImageMemoryRequirements)               \
+    GLI_M_VKF(BindImageMemory)                          \
+    GLI_M_VKF(CreateBuffer)                             \
+    GLI_M_VKF(DestroyBuffer)                            \
+    GLI_M_VKF(GetBufferMemoryRequirements)              \
+    GLI_M_VKF(BindBufferMemory)                         \
+    GLI_M_VKF(AllocateMemory)                           \
+    GLI_M_VKF(FreeMemory)                               \
+    GLI_M_VKF(MapMemory)                                \
+    GLI_M_VKF(CreateCommandPool)                        \
+    GLI_M_VKF(DestroyCommandPool)                       \
+    GLI_M_VKF(AllocateCommandBuffers)                   \
+    GLI_M_VKF(BeginCommandBuffer)                       \
+    GLI_M_VKF(EndCommandBuffer)                         \
+    GLI_M_VKF(ResetCommandBuffer)                       \
+    GLI_M_VKF(CreateFence)                              \
+    GLI_M_VKF(DestroyFence)                             \
+    GLI_M_VKF(WaitForFences)                            \
+    GLI_M_VKF(ResetFences)                              \
+    GLI_M_VKF(CreateSemaphore)                          \
+    GLI_M_VKF(DestroySemaphore)                         \
+    GLI_M_VKF(CreateSampler)                            \
+    GLI_M_VKF(DestroySampler)                           \
+    GLI_M_VKF(CreateDescriptorSetLayout)                \
+    GLI_M_VKF(DestroyDescriptorSetLayout)               \
+    GLI_M_VKF(CreateDescriptorPool)                     \
+    GLI_M_VKF(DestroyDescriptorPool)                    \
+    GLI_M_VKF(AllocateDescriptorSets)                   \
+    GLI_M_VKF(FreeDescriptorSets)                       \
+    GLI_M_VKF(UpdateDescriptorSets)                     \
+    GLI_M_VKF(CreatePipelineLayout)                     \
+    GLI_M_VKF(DestroyPipelineLayout)                    \
+    GLI_M_VKF(CreateShaderModule)                       \
+    GLI_M_VKF(DestroyShaderModule)                      \
+    GLI_M_VKF(CreateGraphicsPipelines)                  \
+    GLI_M_VKF(DestroyPipeline)                          \
+    GLI_M_VKF(CmdBeginRendering)                        \
+    GLI_M_VKF(CmdEndRendering)                          \
+    GLI_M_VKF(CmdPipelineBarrier2)                      \
+    GLI_M_VKF(CmdBindPipeline)                          \
+    GLI_M_VKF(CmdBindDescriptorSets)                    \
+    GLI_M_VKF(CmdBindVertexBuffers)                     \
+    GLI_M_VKF(CmdPushConstants)                         \
+    GLI_M_VKF(CmdSetViewport)                           \
+    GLI_M_VKF(CmdSetScissor)                            \
+    GLI_M_VKF(CmdSetDepthTestEnable)                    \
+    GLI_M_VKF(CmdSetDepthWriteEnable)                   \
+    GLI_M_VKF(CmdSetDepthCompareOp)                     \
+    GLI_M_VKF(CmdDraw)                                  \
+    GLI_M_VKF(CmdClearAttachments)                      \
+    GLI_M_VKF(CmdCopyBufferToImage)
+
+#define GLI_M_VKF(Name) PFN_vk##Name p_fn_##Name;
+typedef struct GLI_tdstVKFunctions_
+{
+    PFN_vkGetInstanceProcAddr p_fn_GetInstanceProcAddr;
+    GLI_M_VKGLOBALFUNCTIONS
+    GLI_M_VKINSTANCEFUNCTIONS
+    GLI_M_VKDEVICEFUNCTIONS
+} GLI_tdstVKFunctions;
+#undef GLI_M_VKF
+
+extern GLI_tdstVKFunctions GLI_g_stVK;
+
+#define M_VK(Name)  (GLI_g_stVK.p_fn_##Name)
+
+/* ---- A texture as the driver keeps it (the engine's texture holds a pointer to it where
+   the Direct3D 6 driver keeps its texture interface, offset 0x10) ------------------------ */
+#define C_lVKNbAddressModes     4       /* U wrap / clamp x V wrap / clamp */
+
+typedef struct GLI_tdstVKTexture_
+{
+    VkImage         hImage;
+    VkDeviceMemory  hMemory;
+    VkImageView     hView;
+    VkDescriptorSet a_hSet[C_lVKNbAddressModes];   /* per sampler, made on first use */
+    long            lWidth, lHeight;
+    long            bAlphaFormat;       /* the pixel format the engine chose has alpha bits */
+    long            bColorKey;          /* key pixels carry alpha 0 (colour key, format without alpha) */
+    long            bMipMaps;           /* mip levels uploaded */
+} GLI_tdstVKTexture;
+
+/* ---- Device (vk_dev.c) ------------------------------------------------------------- */
+extern void            *GLI_g_p_stSDLWindow;    /* the SDL window the swapchain presents to */
+extern VkInstance       GLI_g_hVKInstance;
+extern VkPhysicalDevice GLI_g_hVKPhysicalDevice;
+extern VkDevice         GLI_g_hVKDevice;
+extern VkQueue          GLI_g_hVKQueue;
+extern VkSurfaceKHR     GLI_g_hVKSurface;       /* of the SDL window */
+extern unsigned long    GLI_g_ulVKQueueFamily;
+extern VkPhysicalDeviceProperties GLI_g_stVKDeviceProperties;
+extern char             GLI_g_szVKDeviceName[256]; /* ubi.ini GLI_Device (GLI_DRV_fnl_EnumModes) */
+
+long __cdecl GLI_fn_bLoadVKInstance(void);
+long __cdecl GLI_fn_lGetVKDeviceCount(void);
+long __cdecl GLI_fn_bGetVKDevice(long lIndex, VkPhysicalDeviceProperties *p_stProperties);
+long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd);
+void __cdecl GLI_fn_vDestroyVKDevice(void);
+long __cdecl GLI_fn_lFindVKMemoryType(unsigned long ulTypeBits, VkMemoryPropertyFlags ulFlags);
+long __cdecl GLI_fn_bCreateVKBuffer(VkDeviceSize ulSize, VkBufferUsageFlags ulUsage, VkBuffer *p_hBuffer,
+                                    VkDeviceMemory *p_hMemory, void **p_p_vMapped);
+void __cdecl GLI_fn_vSwapBuffers(long bSynchro);
+
+/* ---- Rendering (vk_draw.c) --------------------------------------------------------- */
+long __cdecl GLI_fn_bInitRenderer(void);
+void __cdecl GLI_fn_vCloseRenderer(void);
+long __cdecl GLI_fn_bCreateSwapchain(void);
+void __cdecl GLI_fn_vResetRenderStates(void);
+void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight);
+void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor);
+void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
+                                long lLeft, long lTop, long lRight, long lBottom);
+#if defined(RAYMAN2_PERFORMANCE)
+/* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */
+long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
+                                    long lFirstRow, long lNbRows,
+                                    long lLeft, long lTop, long lRight, long lBottom);
+#endif /* RAYMAN2_PERFORMANCE */
+/* the frame recorded so far, to the GPU and finished, the frame staying open (before the
+   textures it draws with are freed) */
+void __cdecl GLI_fn_vFinishRecordedWork(void);
+/* the frame presented (synchro: 1 vertical blank, -1 adaptive, 0 none) */
+void __cdecl GLI_fn_vPresentFrame(int iInterval);
+/* the descriptor set of a texture's view with the sampler of an address mode */
+VkDescriptorSet __cdecl GLI_fn_hGetTextureSet(GLI_tdstVKTexture *p_stTexture, long lAddressMode);
+void __cdecl GLI_fn_vFreeTextureSets(GLI_tdstVKTexture *p_stTexture);
+/* an image and its view, RGBA8, sampled, filled by copies */
+long __cdecl GLI_fn_bCreateTextureImage(GLI_tdstVKTexture *p_stTexture, long lWidth, long lHeight, long lLevels);
+void __cdecl GLI_fn_vDestroyTextureImage(GLI_tdstVKTexture *p_stTexture);
+
+/* ---- Textures (vk_tex.c) ----------------------------------------------------------- */
+/* Uploads: a texture's levels go through a staging buffer, copied by one command buffer that
+   is sent (and waited for) when the staging buffer is full and at GLI_fn_vFlushTextureUploads.
+   Begin, then each level (the texels written where it points: lWidth x lHeight RGBA8), then
+   end; the texture is sampled only after the flush. */
+long __cdecl GLI_fn_bBeginTextureUpload(GLI_tdstVKTexture *p_stTexture, long lNbLevels);
+void * __cdecl GLI_fn_p_vTextureUploadLevel(GLI_tdstVKTexture *p_stTexture, long lLevel, long lWidth, long lHeight);
+void __cdecl GLI_fn_vEndTextureUpload(GLI_tdstVKTexture *p_stTexture, long lNbLevels);
+void __cdecl GLI_fn_vFlushTextureUploads(void);
+void __cdecl GLI_fn_vCloseTextureUploads(void);
+
+#ifdef __cplusplus
+}
+#endif /* __cplusplus */
+
+#endif /* GLIVKVF_H */

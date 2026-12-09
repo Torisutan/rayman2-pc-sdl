@@ -8,6 +8,12 @@
       "dependencies": [
         { "name": "sdl3", "default-features": false }
       ]
+    },
+    "vulkan": {
+      "description": "SDL3 with Vulkan surfaces, for the Vulkan renderer module (CMake R2_GLI_VK)",
+      "dependencies": [
+        { "name": "sdl3", "default-features": false, "features": [ "vulkan" ] }
+      ]
     }
   }
 }
