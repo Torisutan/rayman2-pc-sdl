@@ -592,6 +592,24 @@ feature, work starts now, one step per session.
    (DEVIATIONS row with 4a). Static world: its superobjects' local matrices are loaded data;
    moving ones (if any) are actors. Open for 4c: shadows and per-character lights stay on the
    step's global matrix (up to one step off the blended body).
+   Refined while coding: the character culling (`GEO_lCullingSphereNoMMM`) reads the camera
+   stack's top (`HIE_hRetrieveCurrentMatrix`), so blending in place would reach the visibility
+   bits. Form done instead (4a, DEVIATIONS 92): while the main view is sent the camera stack is
+   two stacks, the drawn one (blended camera x blended locals, `HIE/HieBlend.c`) and the step's
+   one computed as the original does, which `HIE_hRetrieveCurrentMatrix` returns; no local
+   matrix is changed, no global matrix is computed from a blended one. Locals kept per step in
+   a table keyed by superobject (father checked); the camera matrix blended as the inverse of
+   the blended camera position; `POS_fn_vBlendPosition` (`POS/PosBlend.c`); blend factor
+   `GAM_fn_xGetBlendFactor` (step lag / step budget), harness `R2_REGRESS_BLEND` (default 1).
+   Result 4a (09.12.2026): full GL3 runs with 1, 2, 3 draws per step (factor 1) = `fr_off`
+   75/75; factor 0.5 at 1 and 2 draws: every logic field of the 75 parts unchanged
+   (`tools/local/fr/nodrv.py`), only `drv.2d` differs in 11 levels (2D sprites placed from the
+   blended view); VC5 with the gate defines compiles (218/218). Factor 1 takes the original's
+   path (no second stack), so its screens are the original's. Not blended yet (4c): mirrors, the
+   fix viewport, look-at objects (world stack x step camera), shadows, per-character lights.
+   For 4b: an animation state change that hands an actor other channel superobjects of the
+   same father is blended from the wrong matrix for one draw; level start / mode changes are
+   covered only by the father check and the step stamp.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
