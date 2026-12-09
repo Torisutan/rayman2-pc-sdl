@@ -624,6 +624,30 @@ feature, work starts now, one step per session.
    blend. Proof: factor 1 = `fr_off` 75/75; factor 0.5 logic unchanged, drv.2d differences
    down from 11 parts to 5. The visual check on scripted cuts needs a visible window
    (frame read-back has no drawable on the hidden desktop): left to the play test.
+   Result 4c (09.12.2026), what the draw reads besides the superobject matrices:
+   - Camera readers: the draw reads the viewport camera's matrix directly in many places
+     (`GLI/Object.c` look-at objects and the driver's `gs_st_CameraMatrix`, the light
+     pipeline `pc_light_pipeline.c`, particles and sprites `u_Draw.c`, level-of-detail and
+     fog distances `HIE/HieDraw.c`, `GEO_vTurnLookAt`); after 4a they saw the step's camera
+     while the vertices saw the blended one. Done: the camera holds the blended matrix while
+     the main view is sent (restored when it ends); the frustum culling
+     (`GEO_fn_vComputeCameraParametersForCulling`, `GEO_lCullingSphere`) reads the step's.
+     The AI's reader (`AI/Function.c`) runs in the step: the step's camera.
+   - Animation channels: blended since 4a. Channel superobjects are linked under the actor
+     or their father channel (`HIE_fn_vSuperObjectAddTail`, `PlayAnim.c`), so the snapshot
+     walk keeps them; a relink to another father is drawn on the step.
+   - Morphs, sinus effects (water surfaces: the sinus effect module `GLI/WatrPlan.c`,
+     `GLI_vUpdateEffectData`), cycling textures: advance per step, stay on the step (a state
+     per step, as the original at 60 Hz; blending would need each one's previous state; the
+     animation-key blending plan entry is where morph weights would go).
+   - Shadows (`SHW_fn_vDrawShadow`) and lights carried by characters (`fn_vUpdateLight`):
+     placed from global matrices of the step, drawn through the blended camera: up to one
+     step of the actor's motion off its blended body. Open (needs the blended global of the
+     body; not done here).
+   - Mirrors and the fix viewport: their own camera, the step's local matrices.
+   Proof: factor 1 = `fr_off` 75/75; factor 0.5 every logic field unchanged, only `drv.2d`
+   differs (33 parts, 311 lines: 2D elements placed through the blended camera); VC5 with
+   the gate defines compiles (218/218).
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
