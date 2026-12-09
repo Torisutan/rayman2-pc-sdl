@@ -7,7 +7,8 @@
   The Dreamcast's procedure keeps a request (frequency, power) and raises a flag; once per
   frame the engine loop sends a raised request to the vibration pack, or stops it for
   power 0. The pack stops by itself after its auto-stop time, which the game sets to 2
-  (0.75 s). On the gamepads (SDL): the power gives the strength, the frequency (8 to
+  (0.75 s). On the gamepads (SDL): the power gives the strength (power 1 at 30 %, rising
+  evenly to the full strength at 7: weaker felt too weak on a gamepad), the frequency (8 to
   25.5 Hz on the pack) the share of the high-frequency motor; the auto-stop is the
   duration of each request.
  =======================================================================================
@@ -37,6 +38,7 @@
 #define C_lRumblePowerMax           7
 #define C_ulRumbleAutoStop          750     /* auto-stop 2: (2 + 1) x 0.25 s */
 #define C_lRumbleStrengthMax        0xFFFF
+#define C_lRumbleStrengthFloor      30      /* percent at power 1 (user's play test, 09.12.2026) */
 
 static long gs_lRumbleFrequency;
 static long gs_lRumblePower;
@@ -99,7 +101,10 @@ void GAM_fn_vSendRumble(void)
         INO_fn_vRumble(0, 0, 0);
         return;
     }
-    lStrength = C_lRumbleStrengthMax * gs_lRumblePower / C_lRumblePowerMax;
+    /* power 1 to 7: the floor's share of the strength to the full strength, evenly */
+    lStrength = C_lRumbleStrengthMax * (C_lRumbleStrengthFloor * (C_lRumblePowerMax - 1)
+                                        + (100 - C_lRumbleStrengthFloor) * (gs_lRumblePower - 1))
+                / (100 * (C_lRumblePowerMax - 1));
     lHigh = lStrength * (gs_lRumbleFrequency - C_lRumbleFrequencyMin)
             / (C_lRumbleFrequencyMax - C_lRumbleFrequencyMin);
     INO_fn_vRumble((unsigned short)(lStrength - lHigh), (unsigned short)lHigh, C_ulRumbleAutoStop);

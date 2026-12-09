@@ -3204,7 +3204,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     console's flag); `fn_vSetEngineInPaused` stops the motors. `INO_fn_vRumble`
     (`INO/INO_rumble.h`, SDL branch in `INO/sdl_ino.c`; the DirectInput branch is empty) drives
     every pad port's gamepad, since IPT reads every pad port (`IPT_E_Pad00DeviceEvent` + n).
-    Mapping: strength = power / 7, the high-frequency motor's share = (frequency - 15) / 35,
+    Mapping: strength = power / 7 (since the play test of 09.12.2026: 30 % at power 1, rising evenly to 100 % at 7; user: "a little too weak"), the high-frequency motor's share = (frequency - 15) / 35,
     duration 750 ms (auto-stop 2). Proof: GL3 full run of the rumble-on build = before, 75/75
     (no level calls it yet). **Open:** whether the console computes the frequency in integers
     (the fork does); the console's four other stop points (menus) are not traced, so only the
