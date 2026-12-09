@@ -651,7 +651,8 @@ void GAM_PC_fn_vChooseTheGoodInit(void)
   Description   : Window flags the renderer driver asks for. GLI_fnl_InitDll has bound the
                   driver before the window exists (fn_vInitEngineWhenInitApplication); an
                   OpenGL driver module answers the driver information "Window" with
-                  "OpenGL": SDL creates GL contexts only on windows made for OpenGL. Other
+                  "OpenGL": SDL creates GL contexts only on windows made for OpenGL; the
+                  Vulkan module answers "Vulkan" (surfaces need a Vulkan window). Other
                   drivers (Direct3D 6) do not know the name; their window stays as it was.
  ----------------------------------------------------------------------------------------
  */
@@ -669,9 +670,17 @@ static SDL_WindowFlags fn_ulDriverWindowFlags(void)
     p_fn_lGetDllInfo = (long (__cdecl *)(char const *, void *))
                        GLI_PC_M_pfnGetDriverProc(GLI_g_hDll, "GLI_DRV_lGetDllInfo");
     szWindow[0] = 0;
-    if ( p_fn_lGetDllInfo != NULL && p_fn_lGetDllInfo("Window", szWindow) && strcmp(szWindow, "OpenGL") == 0 )
+    if ( p_fn_lGetDllInfo == NULL || !p_fn_lGetDllInfo("Window", szWindow) )
+    {
+        return 0;
+    }
+    if ( strcmp(szWindow, "OpenGL") == 0 )
     {
         return SDL_WINDOW_OPENGL;
+    }
+    if ( strcmp(szWindow, "Vulkan") == 0 )
+    {
+        return SDL_WINDOW_VULKAN;
     }
     return 0;
 }
@@ -720,9 +729,10 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
  ----------------------------------------------------------------------------------------
   Description   : The OpenGL 3.3 module is the standard renderer: an ubi.ini that names
                   another (the installer's, or a new one without keys) gets its keys; the
-                  display mode stays as written. Linux has no other renderer; on Windows
-                  only while the module is installed (DLL\GliGL3vf.dll), so removing it
-                  gives back the install's renderer
+                  display mode stays as written. An ubi.ini that names the Vulkan module
+                  (GliVK) keeps it. Linux has no other renderer; on Windows only while the
+                  module is installed (DLL\GliGL3vf.dll), so removing it gives back the
+                  install's renderer
  ----------------------------------------------------------------------------------------
  */
 static void fn_vSetDefaultRenderer(const char *szIniPath)
@@ -745,7 +755,7 @@ static void fn_vSetDefaultRenderer(const char *szIniPath)
     }
 #endif /* WIN32 */
     FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szValue, sizeof(szValue), szIniPath);
-    if ( _stricmp(szValue, "GliGL3") == 0 )
+    if ( _stricmp(szValue, "GliGL3") == 0 || _stricmp(szValue, "GliVK") == 0 )
         return;
     FIL_PC_M_bWriteProfileString("Rayman2", "GLI_DllFile", "GliGL3", szIniPath);
     FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Dll", "OpenGL3", szIniPath);
