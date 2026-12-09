@@ -705,7 +705,11 @@ void GAM_fn_vEngine(void)
             MTH_tdxReal xBlendFactor = (GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden) ? MTH_C_ONE : GAM_fn_xGetBlendFactor();
 
             if (HIE_fn_bBeginBlend(&g_stEngineStructure.stViewportAttr, &xBlendFactor))
+            {
+                PRF_fn_vStartChrono(PRF_C_ulFctBlendAnim, PRF_C_pvMisc);
                 PLA_fn_vBlendAnimations(gp_stDynamicWorld, xBlendFactor);
+                PRF_fn_vStopChrono(PRF_C_ulFctBlendAnim, PRF_C_pvMisc);
+            }
         }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(

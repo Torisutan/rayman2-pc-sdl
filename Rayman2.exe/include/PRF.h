@@ -73,7 +73,8 @@ extern "C" {
 #define PRF_C_ulFctCharacters       43  /* characters of the visible sectors (HIE) */
 #define PRF_C_ulFctShadow           44  /* shadows (SHW) */
 #define PRF_C_ulFctAGO              45  /* particles and AGO draw (AGO_vProcessAllParts) */
-#define PRF_C_ulFctLastFork         46
+#define PRF_C_ulFctBlendAnim        46  /* animations between two frames (PlaBlend) */
+#define PRF_C_ulFctLastFork         47
 
 /* Data for functions */
 #define M_DATA_FOR_FUNCTIONS(a,b)   ((void*)((a+1)*256+(b)))

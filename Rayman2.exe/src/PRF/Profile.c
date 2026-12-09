@@ -32,7 +32,7 @@ static char *PRF_g_a_szFunctionName[PRF_C_lMaxNbFunction] =
     /* the fork's */
     "Logic", "SendSector", "SendToViewport", "DisplayFix", "EndScene", "Camera", "Particles",
     "GeoDraw", "DrvDraw", "DrvTexture", "SoundMix", "Light", "FrameWait", "Load", "DrvClip",
-    "DrvState", "StaticWorld", "Characters", "Shadow", "AGO"
+    "DrvState", "StaticWorld", "Characters", "Shadow", "AGO", "BlendAnim"
 };
 
 static struct ___tracy_source_location_data PRF_g_a_stSourceLocation[PRF_C_lMaxNbFunction];
@@ -50,7 +50,8 @@ static unsigned long PRF_fn_ulColorOfFunction(unsigned long _ulFunctionNumber)
     case PRF_C_ulFctDNM:
     case PRF_C_ulFctCollisions:
     case PRF_C_ulFctCollisionsChar: return 0xc08030;
-    case PRF_C_ulFctAnimPlayer:    return 0x30a060;
+    case PRF_C_ulFctAnimPlayer:
+    case PRF_C_ulFctBlendAnim:     return 0x30a060;
     case PRF_C_ulFctSound:
     case PRF_C_ulFctSoundMix:      return 0x9050a0;
     case PRF_C_ulFctFlip:
