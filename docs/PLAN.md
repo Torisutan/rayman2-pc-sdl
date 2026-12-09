@@ -3246,6 +3246,17 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     (`tools/local/dc_rumble_check.py`): 9 of 12 equal to the Dreamcast's with the calls, the
     other 3 (behaviours 4, 14, macro 7) differ only outside the calls (other actors' variable
     numbers, the added `SetAGO`), as measured before.
+  - *Level actors' blocks (U4b, 09.12.2026):* shell gliding (`MIC_Obus_Complexe` 12): only the
+    call, at the rule's start (the Dreamcast's three `SetAGO` before it are not rumble); planks
+    1: the call and "custom bit 30 on" before the PC's `ChangeMyComport`; planks 3: the
+    Dreamcast's "if Rayman stands on me: rumble (50, 4), bit 30 on" before the PC's last two
+    statements (the PC's `FactorAnimationFrameRate` and `ChangeMyComport`, which the
+    Dreamcast's rule no longer has, are kept); net 1: the call before the behaviour change (the
+    switch to `ChangeMyComportAndMyReflex` is U4c). 32 patches. Proof: full run = before except
+    Nave_15 `world.game` (custom bits) from frame 2957, 446 of 901 frames, every other field
+    equal; a Nave_15 run of 4060 frames, rumble build against the same build without rumble:
+    differs from frame 254 (`world.game`), identical when bit 30 is masked out of the digest
+    (local probe). So the only change is the planks' bit 30, which nothing reads until U4c.
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
