@@ -3077,6 +3077,8 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     extra ones unmatched), so **the PC levels carry no rumble calls**; the same behaviours exist
     there without them.
   - *Decided (user, 09.12.2026):* carry the Dreamcast calls over to the PC's matching behaviours.
+    On SDL (user, 09.12.2026): power gives the strength, the Dreamcast frequency the mix of the
+    low- and high-frequency motors (SDL has no frequency).
   - *Alignment measured (09.12.2026):* the PC trees of the 19 PC levels with calls, dumped in one
     launch (`tools/local/aidump.inc`, now chaining `R2_AIDUMP_LEVELS`), against the Dreamcast
     trees with the calls removed and the console's numbers translated
