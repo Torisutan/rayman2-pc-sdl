@@ -473,6 +473,9 @@ void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(struct GLD_tdstViewportAttributes_ *
     ACP_tdxHandleOfMaterial hMaterial;
     unsigned long  ulFlagsG;
     int            bSkipStore;
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    int            bNewTrame;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     (void)p_stVpt;
     (void)p_stObj;
@@ -521,9 +524,16 @@ void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(struct GLD_tdstViewportAttributes_ *
     xW = 1.0f;
     if (cFlagStored == 0) {
         iSlot = GLI_cRegisterLensFlare(GLI_PC_g_p_vLensFlareRef);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+        /* the fade in counts engine frames, as the fade out: not the draws between two steps */
+        bNewTrame = (GLI_PC_g_stLensFlareTab.lApparitionTrame[iSlot] != (long)ulFrame);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
         GLI_PC_g_stLensFlareTab.lApparitionTrame[iSlot] = (long)ulFrame;
         iState = GLI_PC_g_stLensFlareTab.lCounter[iSlot];
         if (iState < 4) {
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+            if (bNewTrame)
+#endif /* RAYMAN2_HIGH_FRAMERATE */
             GLI_PC_g_stLensFlareTab.lCounter[iSlot] = iState + 1;
             xW = (float)iState * 0.125f;
         }
