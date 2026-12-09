@@ -3286,6 +3286,13 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     runs); trees dumped from the rumble build (Nave_10, Cask_30, Chase_10; the dump hook now
     prints a mind's own reflex script): every switch tree and reflex rule equal to the
     Dreamcast's, except the planks' 3 and the pontoon's INTEL 1 (the differences above).
+  - *Proof (U6, 09.12.2026):* built off (the gates' default) the code is not compiled; built in
+    with Port Options Rumble off or no gamepad only the sending is skipped (state as with
+    rumble on: the full runs above). Call log (local probe in the procedure, full run of the
+    rumble build): 2788 requests, by model and arguments: Rayman 2003 (hits, crushes, death,
+    helicopter, falls, the rocket barrel), the rideable shell 575, the planks 39 (31 starts
+    (20, 2), 8 stops). Play build for the user's test: `build-rumble` (GL3, High FPS, rumble),
+    deployed as `Rayman2_rumble.exe`.
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
