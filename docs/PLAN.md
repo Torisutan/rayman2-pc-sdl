@@ -610,6 +610,20 @@ feature, work starts now, one step per session.
    For 4b: an animation state change that hands an actor other channel superobjects of the
    same father is blended from the wrong matrix for one draw; level start / mode changes are
    covered only by the father check and the step stamp.
+   Result 4b (09.12.2026): measured first (probe over the 75 parts at factor 0.5, per-step
+   move of every kept superobject of the dynamic world and of the camera): actors' steady
+   motion stays under 4 (only 2 sustained moves above 16), one-step jumps 4 to above 64 (119);
+   camera moves under 2 (7 between 2 and 4), jumps above 4 (126), 49 turns above about 90
+   degrees in one step. The camera module has no cut flag the draw could read (the cine info
+   keeps cut state for its own visibility tests), so cuts are told by the same measure. Snaps
+   (`POS_fn_bIsBlendJump`): a superobject that moved above 4 is drawn on the step; the camera
+   on a move above 4 or a turn above about 45 degrees; the first step after
+   `fn_vStartEngineClock` (level start, death, map reinit; its callers) is drawn on the step.
+   Already from 4a: spawn / activation / sector entry (not kept in the previous step), change
+   of father. Pause and menu: the step still runs its snapshot with nothing moving, nothing to
+   blend. Proof: factor 1 = `fr_off` 75/75; factor 0.5 logic unchanged, drv.2d differences
+   down from 11 parts to 5. The visual check on scripted cuts needs a visible window
+   (frame read-back has no drawable on the hidden desktop): left to the play test.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
