@@ -4345,8 +4345,8 @@ language screen sets the language), `DreamcastLevels=0|1`.
 
 ## Animation: smoother playback (to evaluate)
 
-**Status:** idea, not decided (user, 2026-11-24). Evaluate first, then choose one of the two
-options, or neither. No code before the evaluation is written down here.
+**Status:** option 1 chosen (user, 09.12.2026: "the 30 frame animations up to par with the
+frame rate of the game"); evaluation below (09.12.2026). Option 2 not pursued.
 
 **Options:**
 1. **Interpolate animation frames to 60 fps.** Blend between two stored animation frames at
@@ -4377,6 +4377,59 @@ options, or neither. No code before the evaluation is written down here.
 
 **Order:** after Phase 4, and not before the playtest and the wider regression. Placing it
 relative to sound and the GL driver is the user's call.
+
+**Evaluation (09.12.2026; option 1).**
+- **How a frame is picked.** By time, not by tick (`g_bAnimConstantSpeed` is FALSE): each step,
+  `PLA_fn_bSkipCurrentFrame` (`PlayAnim.c`) sets the current frame to
+  `speed * (time - start) / 1000`, an integer; `speed` is the state's frames per second
+  (`fn_scGetSpeedInState`, copied to the 3D data, changeable by the AI). When that integer did not
+  change, `fn_vTreatCharactersInSector` (`GameEng.c`) skips the anim player: the channel matrices
+  stay as they were. Otherwise `PLA_fn_vDoFrame` -> `fn_vUpdateFrameMatrix` (`a3x_intn.c`) builds
+  each channel's local matrix from the two key frames around the frame
+  (`fn_v_InterpolBetweenKeys`, linear or eased by `swInterpolationParameter`). So the engine
+  already interpolates between keys, but only at integer frames; nothing evaluates a fraction.
+- **Measured rates** (local probe in `fn_vTreatCharactersInSector`, all 75 parts of the full GL3
+  run, 1/60 s steps; shares of character steps with an animation shown):
+
+  | state speed (frames/s) | all characters | main actor | consecutive steps showing the same frame |
+  |---|---|---|---|
+  | below 25 | 1.2 % | 4.2 % | 65 % |
+  | 25 | 31.7 % | 1.7 % | 97 % (all) / 57 % (main) |
+  | 30 | 57.0 % | 63.0 % | 68 % / 65 % |
+  | 31-49 | 1.3 % | 2.5 % | 77 % / 30 % |
+  | 50-59 (the AI's speed-scaled run states) | 3.8 % | 20.4 % | 13 % / 9 % |
+  | 60 | 4.7 % | 7.1 % | 38 % / 4 % |
+
+  The same-frame share includes held last frames and one-frame states, so it is above the
+  50 % / 58 % that 30 and 25 frames/s alone give. About 90 % of animated steps (two thirds of the
+  main actor's) play at 25 or 30 frames/s: a new pose every second or third step, also at a 60 Hz
+  display. The step blending (frame rate step 4a) cannot help: two steps with the same frame give
+  the same matrices. Rayman 2's characters therefore animate at 25-30 frames/s on every display.
+- **Coupling (logic must keep the integer frames).** Logic reads the frame and the channel
+  matrices: animation events (`fn_vPlayEventsSinceLastOneNoLoop`: sounds, mechanic events, objects
+  taken in a channel, `playevts.c`), the anim's speed vectors handed to the dynamics
+  (`fn_vTransferSpeedInformationPLA_DNM`), AI functions and procedures that read a channel's
+  superobject (`AI/Functio1.c`, `AI/Procedur.c`: `fn_hGetSuperObjectInChannel`), end-of-anim and
+  end-of-state flags. So the fractional frame is display only, as the step blending: the step keeps
+  writing the integer frame's matrices, the draw swaps in the fractional pose and restores them
+  (the `HieBlend.c` pattern).
+- **Where it lives (cost).** In the engine, beside the step blending (`HIE/HieBlend.c` keeps the
+  channel matrices per step and swaps them for the draw). For each blended actor whose state did
+  not change since the previous step: the display time (between the previous and the current
+  step, as the blending's factor) gives a fractional frame `f`; each channel's matrix is evaluated
+  at `f` with the same key lookup and `fn_v_InterpolBetweenKeys` (xDT from `f` instead of the
+  integer), into the draw's matrix. Channels the AI controls (`bControlledChannel`), a state
+  change, a wrap, a hierarchy or object change between the two frames (per-frame hierarchies and
+  NTTO): fall back to the step blending. Cost: one key interpolation per channel per draw for the
+  visible actors (the step does the same per new frame today). The driver is untouched.
+- **Open (decide when built):** which fraction the display shows. The step shows `floor(f)`; the
+  exact time gives `f`, up to one frame ahead of the pose the logic sees (33 ms at 30 frames/s);
+  `f - 1` stays behind it and always lies between two frames the step has shown. Measure both
+  against the logic's channel positions (a held object, a hand) before choosing. The define: the
+  draw path is the frame rate's (`RAYMAN2_HIGH_FRAMERATE`, display only, no hashed value changes;
+  the regression runs' pictures change); a define of its own only if the user wants it switchable.
+- **Next step:** the fractional evaluation in `HieBlend.c`, proof: full GL3 run equal in every
+  hashed line, frame captures of Rayman's idle and run at a fixed blend factor, define on and off.
 
 ## Releases
 
