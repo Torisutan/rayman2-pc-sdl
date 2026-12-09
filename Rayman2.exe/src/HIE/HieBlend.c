@@ -9,8 +9,12 @@
   their animations) and the camera are kept. While the main view is sent, the camera
   matrix stack holds two stacks: the one the vertices are drawn with (the blended camera
   times the blended local matrices) and the step's one, computed as the original does,
-  which the culling reads. So the culling, and the visibility the logic reads from it,
-  stay those of the step; no logic value ever sees a blended matrix.
+  which the culling reads. The viewport's camera holds the blended camera matrix while the
+  main view is sent, so what the draw places from it (objects turned towards the camera,
+  particles, sprites, lights, distances) sees the camera drawn; the culling reads the
+  step's camera (HIE_fn_p_stGetStepViewCameraMatrix). So the culling, and the visibility
+  the logic reads from it, stay those of the step; no logic value ever sees a blended
+  matrix, and the camera is the step's again when the send ends.
  =======================================================================================
  */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -54,6 +58,7 @@ static POS_tdstCompletePosition HIE_gs_stStepCameraMatrix;     /* the camera aft
 static POS_tdstCompletePosition HIE_gs_stBlendedCameraMatrix;
 static MTH_tdxReal              HIE_gs_xBlendFactor = MTH_C_ONE;
 static ACP_tdxBool              HIE_gs_bBlendActive = FALSE;
+static POS_tdstCompletePosition *HIE_gs_p_stBlendedViewCamera = NULL;  /* the camera holding the blend */
 
 /* The step's camera matrix stack, beside HIE_g_a_stCameraMatrixStack while it is blended */
 static POS_tdstCompletePosition HIE_gs_a_stStepCameraMatrixStack[HIE_C_lMaxMatrixInStack + 1];
@@ -203,32 +208,52 @@ void HIE_fn_vBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal _
     {
         POS_fn_vBlendPosition(&stBlendedWorld, &stPrevWorld, &stStepWorld, _xFactor);
         POS_fn_vInvertIsoMatrix(&HIE_gs_stBlendedCameraMatrix, &stBlendedWorld);
+        /* the draw reads the camera from the viewport: it holds the blended one until the
+           send ends */
+        POS_fn_vCopyMatrix(p_stCamera, &HIE_gs_stBlendedCameraMatrix);
+        HIE_gs_p_stBlendedViewCamera = p_stCamera;
     }
     HIE_gs_bBlendActive = TRUE;
 }
 
 void HIE_fn_vEndBlend(void)
 {
+    if (HIE_gs_p_stBlendedViewCamera != NULL)
+        POS_fn_vCopyMatrix(HIE_gs_p_stBlendedViewCamera, &HIE_gs_stStepCameraMatrix);
+    HIE_gs_p_stBlendedViewCamera = NULL;
     HIE_gs_bBlendActive = FALSE;
     HIE_gs_bCameraStackBlended = FALSE;
 }
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : The step's camera matrix while the viewport's camera holds the blended
+                  one (what the culling reads), else NULL
+ ----------------------------------------------------------------------------------------
+ */
+POS_tdstCompletePosition *HIE_fn_p_stGetStepViewCameraMatrix(void)
+{
+    if (HIE_gs_p_stBlendedViewCamera == NULL)
+        return NULL;
+    return &HIE_gs_stStepCameraMatrix;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : HIE_fn_bInitCameraMatrixStack has put the viewport's camera at the
-                  bottom of the stack: when that is the step's camera of the main view,
-                  the step's stack starts from it and the drawn one from the blended camera.
-                  Other views (mirrors, the fix viewport) are drawn on the step.
+                  bottom of the stack: when that is the main view's camera (blended, or the
+                  step's after a cut), the step's stack starts from the step's camera and
+                  the drawn one from the blended camera. Other views (mirrors, the fix
+                  viewport) keep their own camera and the step's local matrices.
  ----------------------------------------------------------------------------------------
  */
 void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom)
 {
     HIE_gs_bCameraStackBlended = FALSE;
     if (!HIE_gs_bBlendActive
-     || memcmp(_p_stBottom, &HIE_gs_stStepCameraMatrix, sizeof(POS_tdstCompletePosition)) != 0)
+     || memcmp(_p_stBottom, &HIE_gs_stBlendedCameraMatrix, sizeof(POS_tdstCompletePosition)) != 0)
         return;
-    POS_fn_vCopyMatrix(&HIE_gs_a_stStepCameraMatrixStack[0], _p_stBottom);
-    POS_fn_vCopyMatrix(_p_stBottom, &HIE_gs_stBlendedCameraMatrix);
+    POS_fn_vCopyMatrix(&HIE_gs_a_stStepCameraMatrixStack[0], &HIE_gs_stStepCameraMatrix);
     HIE_gs_bCameraStackBlended = TRUE;
 }
 

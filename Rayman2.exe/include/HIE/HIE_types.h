@@ -186,6 +186,7 @@ void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom)
 ACP_tdxBool HIE_fn_bPushOnBlendedCameraMatrixStack(HIE_tdstSuperObject *_hSprObj);
 POS_tdstCompletePosition *HIE_fn_p_stGetStepCameraMatrix(void);
 void HIE_fn_vRestartBlend(void);
+POS_tdstCompletePosition *HIE_fn_p_stGetStepViewCameraMatrix(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 ACP_tdxBool HIE_fn_bLoadIdentity(void);
