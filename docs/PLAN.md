@@ -703,8 +703,29 @@ feature, work starts now, one step per session.
    `R2_REGRESS_ADVSET=1`: entry 2 toggled writes `VSync=0`, entry 1 toggled writes
    `DreamcastLevels=1` (define on, DX6) and the define-off page still toggles entry 1 (GL3);
    suites unaffected by construction (the harness keeps the original menu, the key is absent).
-   Play test (user, 09.12.2026, GL3 x86 and x64 with the define): works. Row 6 still asks
-   for the measurement above 60 Hz.
+   Play test (user, 09.12.2026, GL3 x86 and x64 with the define): works.
+   Frame limiter (ad25211): ubi.ini `FrameLimit` and a third Port Options entry (unlimited, 30,
+   60, 90, 120, 144); the flip waits until 1/N second after the previous one, with or without
+   the vertical sync.
+   Result 6 (09.12.2026): pacing above 60 Hz, simulated with the limiter (user's choice; this
+   machine has a 60 Hz display). Live GL3 x86 runs in the main menu, VSync off, a window on the
+   user's desktop (the hidden regression desktop is composited and holds 60 whatever the swap
+   interval), 18.5 s each after boot, a local probe logging real time and steps per display
+   frame:
+
+   | limit | fps | frame ms p50 / p95 / p99 / max | steps per frame (0:n 1:n) | game speed |
+   |---|---|---|---|---|
+   | 60 | 60.0 | 16.69 / 17.45 / 18.60 / 19.85 | 1:1111 | 1.0001 |
+   | 90 | 90.0 | 11.12 / 11.64 / 12.87 / 14.85 | 0:556 1:1112 | 1.0000 |
+   | 120 | 120.0 | 8.33 / 8.81 / 10.24 / 11.45 | 0:1107 1:1108 | 1.0004 |
+   | 144 | 144.0 | 6.95 / 7.35 / 8.60 / 9.76 | 0:1567 1:1118 | 0.9993 |
+   | none | 521.5 | 1.86 / 2.65 / 3.43 / 7.49 | 0:8642 1:1123 | 0.9995 |
+   | 30 (hidden desktop) | 30.0 | 33.38 / 34.94 / 36.78 / 40.00 | 2:360 | 0.9998 |
+
+   The step count follows real time at every rate (game speed within 0.1 %, no drift), never
+   two steps in a frame above 60 Hz, and the limiter holds its rate exactly (the carried
+   deadline). Not measured: a heavy level above 60 Hz (the menu is light) and a real display
+   above 60 Hz with VSync on.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
