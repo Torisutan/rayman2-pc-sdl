@@ -3143,6 +3143,26 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     18 / 17 replaced by a change to behaviour 3), which is not rumble and is not carried over.
     So the fork adds per model a reflex script of two behaviours (empty, initial; rumble),
     swaps the procedure node at the switch sites and adds the reflex reference.
+  - *Anchored sites read (09.12.2026, both trees side by side, every node outside the call
+    compared):* the alignment's anchored list holds **9 sites, all in Rayman's model, each in
+    the same statement list on both sides**: `YLT_Helico` (INTEL 4) PC nodes 35, 73, 104, 121
+    (the tree's only other difference, node 202, is another actor's designer variable number,
+    far from the calls); `CHG_RaymanPaf` (14) PC nodes 420, 575, 653 (after the rewritten
+    If/Else already decided; the other differences, an added `SetAGO` at the start and other
+    actors' variable numbers, lie outside these lists); `CHG_RayPafEcrase` (17) PC node 19;
+    `BNT_RayPafAttendLaMort` (21) PC node 30. The earlier count of 13 also held 4 calls whose
+    sequence match found no anchor. They are not anchored: `CHG_RayPafEcrase` (17): the
+    Dreamcast adds an Else branch to the PC's `If2` (elapsed time) holding only the call
+    (50, 7, start), the same form as the rocket barrel's decided Else. `BNT_RayPafAttendLaMort`
+    (21): the Dreamcast rewrote the rule's end. PC: "if action X ends: `ProposeAbsoluteSpeedY`
+    2.5; `If8` action Y ends: dust (four `SetAGO`)". Dreamcast: "if `BNT_St_ry_mortpiranha_cycle1`
+    ends: `If8`: rumble (30, 3), dust; else if `BNT_St_ry_na_mort_cycle` ends:
+    `ProposeAbsoluteSpeedY` 2.5, rumble (15, 3); `If8` `BNT_St_ry_mortlave_cycle1` ends:
+    rumble (20, 3)" (state names from the level's `INFO.LOG`). Which PC states X and Y are is
+    not measured (the PC dump holds state addresses only); the third state has no reference in
+    the PC rule. Tool fix: `dc_rumble_align.py` printed every earlier anchor note of a tree on
+    each line; now one note per call (`build/aidump_rumble2/align.txt`, same 9 anchored, 54
+    equal, 72 open call lines over the 19 levels).
   - *Macro identity (step prepared):* `aidump.inc` now prints each model's macro array
     (`MACROS base count`, `MACROSIZE`), so a macro node's index is (address - base) / size.
   - *Open:* the PC's macro identity at run time (the dump numbers
