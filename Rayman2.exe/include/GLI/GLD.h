@@ -22,6 +22,12 @@ void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
 
 long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode);
 void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* The flip waits for the vertical blank (1, the original) or not (0: the display runs as fast as
+   it can; the logic keeps its fixed step). Given to the driver as "GetVerticalSync". */
+void __cdecl GLD_PC_vSetVerticalSync(long lVerticalSync);
+long __cdecl GLD_PC_lGetVerticalSync(void);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* 0x00420360 */
 long __cdecl GLD_PC_bFirstTimeInit(void);

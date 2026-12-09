@@ -38,6 +38,9 @@
 #include "GAM/GAM_types.h"
 #include "GAM/GAM_advset.h"
 #include "GLI/Init_Gli_helpers.h"
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+#include "GLI/GLD.h"
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
 #endif /* RAYMAN2_REGRESS */
@@ -129,6 +132,17 @@ static void fn_vReadDreamcastLevels(void)
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
     gs_bDreamcastLevels = (ACP_tdxBool)(strcmp(szValue, "1") == 0);
 }
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+static void fn_vReadVSync(void)
+{
+    char szValue[8];
+
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniVSync, sizeof(szValue), szValue);
+    GLD_PC_vSetVerticalSync(strcmp(szValue, "0") != 0);
+}
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /*----------------------------------------------------------------------------------------*/
 #ifdef WIN32
@@ -486,6 +500,9 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
     AI_tdstScriptAI *p_stIntell;
 
     fn_vReadDreamcastLevels();
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    fn_vReadVSync();
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     /* the trees of the previous Menu level went with its memory */
     fn_vFreeTrees();
 #ifdef RAYMAN2_REGRESS

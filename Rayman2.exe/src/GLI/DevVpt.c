@@ -684,6 +684,20 @@ void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount)
     } while (stCount.m_ulLowPart < ulTarget && stCount.m_ulHighPart == 0);
 }
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+static long GLD_PC_s_lVerticalSync = 1;
+
+void __cdecl GLD_PC_vSetVerticalSync(long lVerticalSync)
+{
+    GLD_PC_s_lVerticalSync = lVerticalSync ? 1 : 0;
+}
+
+long __cdecl GLD_PC_lGetVerticalSync(void)
+{
+    return GLD_PC_s_lVerticalSync;
+}
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
 BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, enum Synchro eSynchro_unused)
 {
 

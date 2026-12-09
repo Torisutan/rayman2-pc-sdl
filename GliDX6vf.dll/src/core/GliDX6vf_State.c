@@ -81,6 +81,7 @@ GLI_CommonFunction GLI_g_GetDefinedPixelFormat = NULL;
 GLI_CommonFunction GLI_g_AddDefinedPixelFormat = NULL;
 GLI_CommonFunction GLI_g_ComputeWaitFrameForSmoothSynchro = NULL;
 GLI_CommonFunction GLI_g_SimulateFlipSynchroWithoutVSync = NULL;
+GLI_CommonFunction GLI_g_GetVerticalSync = NULL;
 GLI_CommonFunction GLI_g_ReadIniString = NULL;
 GLI_CommonFunction GLI_g_WriteIniString = NULL;
 GLI_CommonFunction GLI_g_UseMipMaps = NULL;

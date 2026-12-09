@@ -405,6 +405,12 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFlipDeviceWithSyncro(void)
     GLI_g_GliBigGlobals->lAMirrorIsDetected = 0;
     GLI_g_GliBigGlobals->lDisplayMenuIsDetected = 0;
 
+    if ( !GLI_M_bVerticalSync() )
+    {
+        /* the engine's setting: no wait, the display runs as fast as it can */
+        GLI_fn_vSwapBuffers(0);
+        return;
+    }
     if ( (p_stCaps->ulDriverCaps & C_ulGliCapsSoftwareSync) != 0 )
     {
         /* no measured refresh rate: the engine times the frame itself */

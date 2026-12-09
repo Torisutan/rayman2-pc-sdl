@@ -70,6 +70,12 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFlipDeviceWithSyncro(void)
         }
     } while (hr != GLI_DD_OK);
 
+    if (!GLI_M_bVerticalSync()) {
+        /* the engine's setting: no further wait (a fullscreen Flip still waits for the blank) */
+        GLI_DiagLog("vFlipDeviceWithSyncro EXIT (no vertical sync)");
+        return;
+    }
+
     if ((((unsigned char *)GLI_g_GliCaps)[4] & GLI_GLICAPS_SOFTWARE_SYNC_FLAG) != 0) {
         GLI_DiagLog("vFlipDeviceWithSyncro SimulateFlipSynchroWithoutVSync(1)");
         GLI_g_SimulateFlipSynchroWithoutVSync(1);

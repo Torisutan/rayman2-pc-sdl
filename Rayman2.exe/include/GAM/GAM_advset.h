@@ -21,6 +21,10 @@
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* ubi.ini key in the same section: 1 (default) the flip waits for the vertical blank, 0 not */
+#define GAM_C_szIniVSync                    "VSync"
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
 extern char *GAM_fn_szGetAdvancedSettingsText(long hText);
