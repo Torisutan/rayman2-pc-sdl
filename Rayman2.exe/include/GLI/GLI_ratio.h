@@ -59,6 +59,15 @@ void GLI_fn_vSetSafeAreaAnchorOfBox(long lKey);
 MTH_tdxReal GLI_fn_xComputeSafeAreaRatio(MTH_tdxReal xWidth, MTH_tdxReal xHeight);
 
 /**********************************************************************************************/
+/* Name: GLI_fn_vSetWidescreen, GLI_fn_lGetWidescreen */
+/* Goal: Widescreen on (1, the default) or off (0: every ratio is 1, the original's 4:3 view */
+/*       and 2D stretched over the width); read at each camera adjust: the caller adjusts */
+/*       the viewports' cameras again (GAM_fn_vActualizeAllGameViewportSize)                 */
+/**********************************************************************************************/
+void GLI_fn_vSetWidescreen(long lWidescreen);
+long GLI_fn_lGetWidescreen(void);
+
+/**********************************************************************************************/
 /* Name: GLI_fn_xToSafeArea */
 /* Goal: Map a coordinate of the full width (0..xFull) into the 4:3 band, or keep its */
 /*       distance (scaled like the band) to the anchored screen edge */

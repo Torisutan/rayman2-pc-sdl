@@ -52,6 +52,10 @@
 #include "GLI/GLD.h"
 #include "HIE/HIE_types.h"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(RAYMAN2_WIDESCREEN)
+#include "GLI/GLI_ratio.h"
+#include "GAM/Basic.h"
+#endif /* RAYMAN2_WIDESCREEN */
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
 #endif /* RAYMAN2_REGRESS */
@@ -62,6 +66,9 @@
 #define C_szDreamcastFix        "DCDATA/FIX.DAT"
 /* the page's action, the string parameter of procedure 0x171 in the page's confirm rule */
 #define C_szActionDreamcast     "R2:AdvancedSettings:DreamcastLevels"
+#if defined(RAYMAN2_WIDESCREEN)
+#define C_szActionWidescreen    "R2:AdvancedSettings:Widescreen"
+#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #define C_szActionVSync         "R2:AdvancedSettings:VSync"
 #define C_szActionFrameLimit    "R2:AdvancedSettings:FrameLimit"
@@ -136,6 +143,25 @@ static unsigned long gs_ulDsgLastLine;      /* the cursor's last line (first mod
 static ACP_tdxBool gs_bDsgLastLine;
 
 static char gs_szActionDreamcast[] = C_szActionDreamcast;
+#if defined(RAYMAN2_WIDESCREEN)
+static char gs_szActionWidescreen[] = C_szActionWidescreen;
+static char *const gs_a_szWidescreenOn[] =
+{
+    "/C:WIDESCREEN - ON",
+    "/C:\xE9" "CRAN LARGE - OUI",
+    "/C:PANTALLA ANCHA - S\xED",
+    "/C:WIDESCREEN - S\xEC",
+    "/C:BREITBILD - AN"
+};
+static char *const gs_a_szWidescreenOff[] =
+{
+    "/C:WIDESCREEN - OFF",
+    "/C:\xE9" "CRAN LARGE - NON",
+    "/C:PANTALLA ANCHA - NO",
+    "/C:WIDESCREEN - NO",
+    "/C:BREITBILD - AUS"
+};
+#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -234,6 +260,9 @@ static const tdstPageEntry gs_a_stEntries[] =
     { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, fn_bHighFrameRate },
     { GAM_C_hAdvancedSettingsInterpolation, gs_szActionInterpolation, fn_bHighFrameRate },
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(RAYMAN2_WIDESCREEN)
+    { GAM_C_hAdvancedSettingsWidescreen, gs_szActionWidescreen, NULL },
+#endif /* RAYMAN2_WIDESCREEN */
     { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
 };
 #define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
@@ -253,6 +282,10 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 
     if (lLanguage >= C_lNbLanguages)
         lLanguage = 0;
+#if defined(RAYMAN2_WIDESCREEN)
+    if (hText == GAM_C_hAdvancedSettingsWidescreen)
+        return GLI_fn_lGetWidescreen() ? gs_a_szWidescreenOn[lLanguage] : gs_a_szWidescreenOff[lLanguage];
+#endif /* RAYMAN2_WIDESCREEN */
     if (hText == GAM_C_hAdvancedSettingsDreamcast)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -298,6 +331,29 @@ static void fn_vReadDreamcastLevels(void)
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
     gs_bDreamcastLevels = (ACP_tdxBool)(strcmp(szValue, "1") == 0);
 }
+
+#if defined(RAYMAN2_WIDESCREEN)
+/* The ratio is taken when a viewport's camera is adjusted: every frame for the cameras the
+   camera management drives, only at their creation for the main and fix viewports of a level
+   without them (the Menu). A change adjusts those two again, as a change of the viewport size
+   does (GAM_fn_vActualizeAllGameViewportSize). */
+static void fn_vSetWidescreen(long lWidescreen)
+{
+    if ((lWidescreen != 0) == (GLI_fn_lGetWidescreen() != 0))
+        return;
+    GLI_fn_vSetWidescreen(lWidescreen);
+    GAM_fn_vActualizeAllGameViewportSize();
+}
+
+static void fn_vReadWidescreen(void)
+{
+    char szValue[8];
+
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniWidescreen, sizeof(szValue), szValue);
+    fn_vSetWidescreen(strcmp(szValue, "0") != 0);
+}
+#endif /* RAYMAN2_WIDESCREEN */
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static void fn_vReadVSync(void)
@@ -394,6 +450,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
+#if defined(RAYMAN2_WIDESCREEN)
+    if (szString != NULL && strcmp(szString, C_szActionWidescreen) == 0)
+    {
+        fn_vSetWidescreen(!GLI_fn_lGetWidescreen());
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniWidescreen, GLI_fn_lGetWidescreen() ? "1" : "0");
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     if (szString != NULL && strcmp(szString, C_szActionHighFps) == 0)
     {
@@ -949,6 +1014,9 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
     AI_tdstScriptAI *p_stIntell;
 
     fn_vReadDreamcastLevels();
+#if defined(RAYMAN2_WIDESCREEN)
+    fn_vReadWidescreen();
+#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     fn_vReadVSync();
 #endif /* RAYMAN2_HIGH_FRAMERATE */

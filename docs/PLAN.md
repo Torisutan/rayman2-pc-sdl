@@ -3869,6 +3869,21 @@ frames", goes under the same switch). Proof (GL3 suite, `R2_REGRESS_DRAWS=2`, dr
 reported): `R2_REGRESS_BLEND=0.5` differs from 1 in `drv.3d`/`drv.2d` in all 5 scenarios;
 0.5 with `Interpolation=0` = 1 in every field. Page run: entry 4 confirmed writes
 `Interpolation=0`.
+**Widescreen entry (W1, 09.12.2026).** Every widescreen effect derives from
+`GLI_fn_xComputeSafeAreaRatio` (Hor+ in `GLI/AdjustCamera.c`, the 4:3 band of the 2D in
+`GLI/Proj.c`, `Object.c`, `u_Draw.c`, `misc_trivial.c`, `AI_TA_dwScreenWidth`, HUD anchors in
+`AGO/AGO.c`); every reader is the original's path at ratio 1 (guarded by `< 1`, or a product by
+exactly 1). Switch `GLI_fn_vSetWidescreen` (off: ratio 1), ubi.ini `Widescreen` (default 1), page
+entry 5 (text 19006, five languages, drafts). The ratio is taken at each camera adjust: every
+frame for the cameras the camera management drives, only at creation for the main and fix
+viewports of the Menu, so a change adjusts both again (`GAM_fn_vActualizeAllGameViewportSize`, as
+a viewport size change does). Proof (GL3, builds differing only in the define): key absent =
+before, 75/75; `Widescreen=0` = the define-off build, 75/75 (the two builds differ in 74 of 75,
+so the runs see it). **Measured limit:** switched on the page in the Menu, the actors match a
+Menu started with the key off, but `world.matrix` still differs until the Menu is left (1000 of
+1000 frames of a page run); probably superimposed objects the Menu's scripts place once (their
+screen position projected through the camera), not verified. Open: apply at the next level load,
+or re-run that placement (user).
 
 ### Texts (measured)
 - Text handles below 20000 index the current language's table

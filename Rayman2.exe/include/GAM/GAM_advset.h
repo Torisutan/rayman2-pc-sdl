@@ -21,10 +21,15 @@
 #define GAM_C_hAdvancedSettingsFrameLimit   19003   /* "FPS limit" with its value (RAYMAN2_HIGH_FRAMERATE) */
 #define GAM_C_hAdvancedSettingsHighFps      19004   /* "High FPS" with its value (RAYMAN2_HIGH_FRAMERATE) */
 #define GAM_C_hAdvancedSettingsInterpolation 19005  /* "Interpolation" with its value (RAYMAN2_HIGH_FRAMERATE) */
-#define GAM_C_lNbAdvancedSettingsTexts      6
+#define GAM_C_hAdvancedSettingsWidescreen   19006   /* "Widescreen" with its value (RAYMAN2_WIDESCREEN) */
+#define GAM_C_lNbAdvancedSettingsTexts      7
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
+#if defined(RAYMAN2_WIDESCREEN)
+/* ubi.ini key in the same section: 1 (default) Hor+ view and 4:3 2D at wide modes, 0 not */
+#define GAM_C_szIniWidescreen               "Widescreen"
+#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* ubi.ini key in the same section: 1 (default) the flip waits for the vertical blank, 0 not */
 #define GAM_C_szIniVSync                    "VSync"

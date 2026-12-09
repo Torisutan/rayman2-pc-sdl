@@ -19,6 +19,17 @@
 
 MTH_tdxReal GLI_g_xSafeAreaRatio = MTH_C_ONE;
 GLI_tdeSafeAreaAnchor GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
+static long GLI_gs_lWidescreen = 1;     /* GLI_fn_vSetWidescreen */
+
+void GLI_fn_vSetWidescreen(long lWidescreen)
+{
+    GLI_gs_lWidescreen = lWidescreen ? 1 : 0;
+}
+
+long GLI_fn_lGetWidescreen(void)
+{
+    return GLI_gs_lWidescreen;
+}
 
 /*
  ----------------------------------------------------------------------------------------
@@ -29,7 +40,7 @@ MTH_tdxReal GLI_fn_xComputeSafeAreaRatio(MTH_tdxReal xWidth, MTH_tdxReal xHeight
 {
     MTH_tdxReal xRatio;
 
-    if ( xWidth <= MTH_C_ZERO )
+    if ( !GLI_gs_lWidescreen || xWidth <= MTH_C_ZERO )
         return MTH_C_ONE;
 
     xRatio = MTH_M_xDiv( xHeight, MTH_M_xMul( xWidth, GLI_C_xRatio4_3 ) );
