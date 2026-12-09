@@ -3180,11 +3180,19 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     `mortlave_cycle1` ends. The fork replaces the PC rule's end by the Dreamcast's block (an
     inserted `ActionRef` node names a state by its family index). `CHG_RayPafEcrase`: the
     Else with its call is added to the PC's `If2`.
-  - *Macro identity (step prepared):* `aidump.inc` now prints each model's macro array
-    (`MACROS base count`, `MACROSIZE`), so a macro node's index is (address - base) / size.
-  - *Open:* the PC's macro identity at run time (the dump numbers
-    macros in order of first use, the engine needs the model's macro index; the dump data for
-    it is there since 09.12.2026, keying not done).
+  - *Macro identity (09.12.2026):* `aidump.inc` prints each model's macro array (`MACROS base
+    count`, `MACROSIZE` 8), so a macro's model index is (address - base) / size; the Dreamcast's
+    model holds the same form (list entries of 8 bytes: init and current script).
+    `dc_rumble_align.py` now keys macro sites by (model, macro index) on both sides and compares
+    macro references (`MacroRef` nodes) by that index instead of skipping them. Result over the
+    19 levels: every macro site the content search had placed is the PC macro of the same index
+    (`MIC_Obus_Complexe` 7, 8, 19; Rayman 30, 38, 61: equal trees), and Rayman's macro 7, which
+    the content search could not place, is now anchored: the call (30, 0, stop) goes first, PC
+    node 0, depth 1; both trees have 49 nodes outside the call, the same statement list, and
+    differ only in another actor's designer variable number (31 / 29, three references, the
+    shift already seen in `YLT_Helico`). Alignment now 10 anchored, 54 equal, 71 open call
+    lines (`build/aidump_rumble2/align.txt`); the site table's macro rows carry the model's
+    macro index.
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
