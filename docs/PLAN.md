@@ -675,6 +675,17 @@ feature, work starts now, one step per session.
    (the original's cost at 60 Hz); a cheaper hidden draw (no driver submission) is possible
    later if the slow case needs it. Row 5 proper (particles once per step) now has a
    grouping-invariant base: the AGO already processes in every pass that steps.
+   Result 5 (09.12.2026): particles and AGO triangles: processed once per step now that every
+   step draws (`AGO_vProcessAllParts` processes in a pass that steps, hidden or shown; a draw
+   without a step redisplays the parts as the step left them, from copies). Their display is
+   not blended: a part has no identity across steps to blend from (`AGO_PC_vRemoveMustDieParts`
+   compacts the table; the struct would need a previous position), and since 4c they are
+   seen through the blended camera, so they stay put in the world while the camera moves;
+   their own motion shows at 60 Hz. Lens flare: the fade in (`lCounter`, 4 increments) counted
+   draws (faster above 60 Hz); it now counts engine frames like the fade out
+   (`lApparitionTrame`); its visibility test is the step's frame parity as before. HUD gauges
+   read their step values (step 3). Proof: full GL3 runs 1 and 2 draws per step and 2 steps
+   per display frame = `fr_off` 75/75; VC5 compiles.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
