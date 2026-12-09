@@ -28,6 +28,14 @@
 #define HIE_C_lMaxBlendMatrix       2048
 #define HIE_M_lBlendIndex(_hSprObj) ((long)(((size_t)(_hSprObj) >> 4) & (HIE_C_lMaxBlendMatrix - 1)))
 
+/* Jumps, drawn whole (measured over the 75 parts of the regression run: steady motion of actors
+   and camera stays under 4 per step, teleports and camera cuts go from 4 to above 64). A move
+   above 4 is a jump; a turn of the camera above about 45 degrees in one step is a cut (trace
+   below 1 + 2 cos 45); an actor's turn above 120 degrees is taken whole by the blend itself. */
+#define HIE_C_xBlendMaxSqrMove      MTH_M_xFloatToReal(16.0f)
+#define HIE_C_xBlendCameraMinTrace  MTH_M_xFloatToReal(2.4f)
+#define HIE_C_xBlendActorMinTrace   MTH_C_ZERO
+
 typedef struct HIE_tdstBlendMatrix_
 {
     HIE_tdstSuperObject      *hSprObj;
@@ -39,6 +47,7 @@ typedef struct HIE_tdstBlendMatrix_
 static HIE_tdstBlendMatrix      HIE_gs_a_stBlendMatrix[HIE_C_lMaxBlendMatrix];
 static unsigned long            HIE_gs_ulBlendStep = 0;
 static ACP_tdxBool              HIE_gs_bBlendStepDone = FALSE;
+static ACP_tdxBool              HIE_gs_bBlendRestart = TRUE;    /* the clock was started */
 
 static POS_tdstCompletePosition HIE_gs_stPrevCameraMatrix;     /* the camera before the step */
 static POS_tdstCompletePosition HIE_gs_stStepCameraMatrix;     /* the camera after it */
@@ -145,7 +154,22 @@ void HIE_fn_vSnapshotLocalMatrices(HIE_tdstSuperObject *_hDynamicWorld, struct G
         return;     /* nothing drawn yet: the next draw is on the step */
     HIE_fn_vSnapshotChildren(_hDynamicWorld);
     POS_fn_vCopyMatrix(&HIE_gs_stPrevCameraMatrix, p_stCamera);
-    HIE_gs_bBlendStepDone = TRUE;
+    /* the first step after the clock started (level start, death, map reinit) is
+       drawn on the step: what was kept before it may be another level's or a menu's */
+    HIE_gs_bBlendStepDone = !HIE_gs_bBlendRestart;
+    HIE_gs_bBlendRestart = FALSE;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : The engine clock was started (fn_vStartEngineClock): the next step is
+                  drawn on the step
+ ----------------------------------------------------------------------------------------
+ */
+void HIE_fn_vRestartBlend(void)
+{
+    HIE_gs_bBlendStepDone = FALSE;
+    HIE_gs_bBlendRestart = TRUE;
 }
 
 /*
@@ -171,8 +195,15 @@ void HIE_fn_vBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal _
     POS_fn_vCopyMatrix(&HIE_gs_stStepCameraMatrix, p_stCamera);
     POS_fn_vInvertIsoMatrix(&stPrevWorld, &HIE_gs_stPrevCameraMatrix);
     POS_fn_vInvertIsoMatrix(&stStepWorld, &HIE_gs_stStepCameraMatrix);
-    POS_fn_vBlendPosition(&stBlendedWorld, &stPrevWorld, &stStepWorld, _xFactor);
-    POS_fn_vInvertIsoMatrix(&HIE_gs_stBlendedCameraMatrix, &stBlendedWorld);
+    if (POS_fn_bIsBlendJump(&stPrevWorld, &stStepWorld, HIE_C_xBlendMaxSqrMove, HIE_C_xBlendCameraMinTrace))
+    {
+        POS_fn_vCopyMatrix(&HIE_gs_stBlendedCameraMatrix, &HIE_gs_stStepCameraMatrix);     /* a cut */
+    }
+    else
+    {
+        POS_fn_vBlendPosition(&stBlendedWorld, &stPrevWorld, &stStepWorld, _xFactor);
+        POS_fn_vInvertIsoMatrix(&HIE_gs_stBlendedCameraMatrix, &stBlendedWorld);
+    }
     HIE_gs_bBlendActive = TRUE;
 }
 
@@ -225,7 +256,9 @@ ACP_tdxBool HIE_fn_bPushOnBlendedCameraMatrixStack(HIE_tdstSuperObject *_hSprObj
     POS_fn_vMulMatrixMatrix(&HIE_gs_a_stStepCameraMatrixStack[lTop], &HIE_gs_a_stStepCameraMatrixStack[lTop - 1],
                             (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix);
     p_stEntry = HIE_fn_p_stFindBlendMatrix(_hSprObj);
-    if (p_stEntry != NULL)
+    if (p_stEntry != NULL
+     && !POS_fn_bIsBlendJump(&p_stEntry->stPrevMatrix, (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix,
+                             HIE_C_xBlendMaxSqrMove, HIE_C_xBlendActorMinTrace))
     {
         POS_fn_vBlendPosition(&stBlendedMatrix, &p_stEntry->stPrevMatrix,
                               (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix, HIE_gs_xBlendFactor);

@@ -47,6 +47,44 @@ static MTH3D_tdstMatrix *POS_fn_p_stGetBlendTransform(POS_tdstCompletePosition *
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : The trace of the rotation from _hPrev to _hNext (3: no turn, 1 + 2 cos of
+                  the angle for a turn about one axis)
+ ----------------------------------------------------------------------------------------
+ */
+static MTH_tdxReal POS_fn_xGetBlendTrace(POS_tdstCompletePosition *_hPrev, POS_tdstCompletePosition *_hNext)
+{
+    MTH3D_tdstMatrix *p_stPrevRot = POS_fn_p_stGetBlendRotation(_hPrev);
+    MTH3D_tdstMatrix *p_stNextRot = POS_fn_p_stGetBlendRotation(_hNext);
+
+    return MTH_M_xAdd(MTH_M_xAdd(MTH3D_M_xDotProductVector(&p_stPrevRot->stCol_0, &p_stNextRot->stCol_0),
+                                 MTH3D_M_xDotProductVector(&p_stPrevRot->stCol_1, &p_stNextRot->stCol_1)),
+                      MTH3D_M_xDotProductVector(&p_stPrevRot->stCol_2, &p_stNextRot->stCol_2));
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : TRUE when going from _hPrev to _hNext is a jump, not a motion: a move
+                  longer than the root of _xMaxSqrMove, or a turn whose trace is below
+                  _xMinTrace. A jump is drawn whole, never blended.
+ ----------------------------------------------------------------------------------------
+ */
+unsigned char POS_fn_bIsBlendJump(POS_tdstCompletePosition *_hPrev,
+                                POS_tdstCompletePosition *_hNext,
+                                MTH_tdxReal _xMaxSqrMove,
+                                MTH_tdxReal _xMinTrace)
+{
+    MTH3D_tdstVector stMove;
+
+    MTH3D_M_vSubVector(&stMove, &_hNext->stTranslationVector, &_hPrev->stTranslationVector);
+    if (MTH_M_bGreater(MTH3D_M_xSqrVector(&stMove), _xMaxSqrMove))
+        return 1;
+    if (_hPrev->ulType < POS_C_ulRotationMatrixFlag && _hNext->ulType < POS_C_ulRotationMatrixFlag)
+        return 0;
+    return MTH_M_bLess(POS_fn_xGetBlendTrace(_hPrev, _hNext), _xMinTrace);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : _hDest = the position _xFactor of the way from _hPrev to _hNext
                   (0: _hPrev, 1: _hNext). _hDest may not be one of the two.
  ----------------------------------------------------------------------------------------
@@ -72,9 +110,7 @@ void POS_fn_vBlendPosition(POS_tdstCompletePosition *_hDest,
 
     p_stPrevRot = POS_fn_p_stGetBlendRotation(_hPrev);
     p_stNextRot = POS_fn_p_stGetBlendRotation(_hNext);
-    xTrace = MTH_M_xAdd(MTH_M_xAdd(MTH3D_M_xDotProductVector(&p_stPrevRot->stCol_0, &p_stNextRot->stCol_0),
-                                   MTH3D_M_xDotProductVector(&p_stPrevRot->stCol_1, &p_stNextRot->stCol_1)),
-                        MTH3D_M_xDotProductVector(&p_stPrevRot->stCol_2, &p_stNextRot->stCol_2));
+    xTrace = POS_fn_xGetBlendTrace(_hPrev, _hNext);
     if (MTH_M_bLess(xTrace, POS_C_xBlendMinTrace))
     {
         _hDest->stRotationMatrix  = _hNext->stRotationMatrix;

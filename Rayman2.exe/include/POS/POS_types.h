@@ -60,6 +60,7 @@ void POS_fn_vQuatToMat(MTH3D_tdstMatrix *_p_stMatrix, MTH_tdxReal _xX, MTH_tdxRe
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* the position _xFactor of the way between two others (POS/PosBlend.c) */
 void POS_fn_vBlendPosition(POS_tdstCompletePosition *_hDest, POS_tdstCompletePosition *_hPrev, POS_tdstCompletePosition *_hNext, MTH_tdxReal _xFactor);
+unsigned char POS_fn_bIsBlendJump(POS_tdstCompletePosition *_hPrev, POS_tdstCompletePosition *_hNext, MTH_tdxReal _xMaxSqrMove, MTH_tdxReal _xMinTrace);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 void fn_vTurnMatrixX(POS_tdstCompletePosition *_p_stMatrix, MTH_tdxReal _xAngle);
 void fn_vTurnMatrixY(POS_tdstCompletePosition *_p_stMatrix, MTH_tdxReal _xAngle);

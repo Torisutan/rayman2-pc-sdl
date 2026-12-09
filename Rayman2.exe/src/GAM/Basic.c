@@ -894,6 +894,7 @@ void fn_vStartEngineClock(void)
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     gs_bStepDueAfterStart = 1;
+    HIE_fn_vRestartBlend();
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     TMR_fn_wResetTimer(GAM_g_sTimerHandle);
     TMR_fn_wStartTimer(GAM_g_sTimerHandle);
