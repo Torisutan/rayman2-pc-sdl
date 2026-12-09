@@ -3163,6 +3163,23 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     the PC rule. Tool fix: `dc_rumble_align.py` printed every earlier anchor note of a tree on
     each line; now one note per call (`build/aidump_rumble2/align.txt`, same 9 anchored, 54
     equal, 72 open call lines over the 19 levels).
+  - *Decided (user, 09.12.2026: "do it like ubisoft would have done it"):* the 4 unanchored
+    calls are carried over as the Dreamcast's own code, as the 19 open sites. Measured first:
+    Rayman's family has 312 states on the PC and 313 on the Dreamcast (a contiguous array of
+    0x20-byte states, the extra one last: `IKI_STA_Grimace`); over all 35 sequence-matched
+    `ActionRef` nodes of his trees (18 different states, indices 17 to 275) the PC's list index
+    equals the Dreamcast's array index (`tools/local/aidump.inc` prints each actor's family
+    states, `STATES family count addresses...`; `tools/local/dc_rumble_states.py`). So PC X is
+    `BNT_St_ry_na_mort_cycle` (87), Y is `BNT_St_ry_mortpiranha_cycle1` (158), and
+    `BNT_St_ry_mortlave_cycle1` is the PC's state 163. `If2` / `If8` are random gates
+    (`fn_p_stIfKeyWord`: skip unless `gcGlobAleat & 1` / `& 7` is 0; one value per frame, the
+    conditions here have no side effect), and an actor is in one state at a time, so the
+    Dreamcast's rewritten end of `BNT_RayPafAttendLaMort` does what the PC's does (upward speed
+    when `na_mort_cycle` ends, dust one frame in 8 when `mortpiranha_cycle1` ends) and adds
+    only the rumble: (30, 3) with the dust, (15, 3) with the speed, (20, 3) one frame in 8 when
+    `mortlave_cycle1` ends. The fork replaces the PC rule's end by the Dreamcast's block (an
+    inserted `ActionRef` node names a state by its family index). `CHG_RayPafEcrase`: the
+    Else with its call is added to the PC's `If2`.
   - *Macro identity (step prepared):* `aidump.inc` now prints each model's macro array
     (`MACROS base count`, `MACROSIZE`), so a macro node's index is (address - base) / size.
   - *Open:* the PC's macro identity at run time (the dump numbers
