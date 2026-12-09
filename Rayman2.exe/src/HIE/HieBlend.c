@@ -57,6 +57,7 @@ static HIE_tdstBlendMatrix      HIE_gs_a_stBlendMatrix[HIE_C_lMaxBlendMatrix];
 static unsigned long            HIE_gs_ulBlendStep = 0;
 static ACP_tdxBool              HIE_gs_bBlendStepDone = FALSE;
 static ACP_tdxBool              HIE_gs_bBlendRestart = TRUE;    /* the clock was started */
+static ACP_tdxBool              HIE_gs_bBlendOn = TRUE;         /* HIE_fn_vSetBlendOn */
 
 static POS_tdstCompletePosition HIE_gs_stPrevCameraMatrix;     /* the camera before the step */
 static POS_tdstCompletePosition HIE_gs_stStepCameraMatrix;     /* the camera after it */
@@ -182,6 +183,24 @@ void HIE_fn_vRestartBlend(void)
 {
     HIE_gs_bBlendStepDone = FALSE;
     HIE_gs_bBlendRestart = TRUE;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : Frame interpolation on or off. Switched on again, the next step is drawn
+                  on the step (nothing kept from before it)
+ ----------------------------------------------------------------------------------------
+ */
+void HIE_fn_vSetBlendOn(ACP_tdxBool _bOn)
+{
+    if (_bOn && !HIE_gs_bBlendOn)
+        HIE_fn_vRestartBlend();
+    HIE_gs_bBlendOn = _bOn ? TRUE : FALSE;
+}
+
+ACP_tdxBool HIE_fn_bIsBlendOn(void)
+{
+    return HIE_gs_bBlendOn;
 }
 
 /*

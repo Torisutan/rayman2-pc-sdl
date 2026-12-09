@@ -23,6 +23,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Port Options: High FPS on or off** (first entry; ubi.ini `HighFrameRate`). Off, the game
   runs with the original's timing (one logic step per displayed frame at the display's refresh
   rate, VSync on, no FPS limit, nothing blended); VSync and FPS limit are greyed out then.
+- **Port Options: Interpolation on or off** (ubi.ini `Interpolation`, under High FPS). Off,
+  frames drawn between two logic steps show the step as it is, without blending.
 - Port Options page: the Dreamcast levels entry is now the last one, so the cursor starts on an
   entry that can be changed; the page makes room for up to seven entries.
 

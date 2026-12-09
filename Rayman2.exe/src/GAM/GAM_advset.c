@@ -50,6 +50,7 @@
 #include "GLI/Init_Gli_helpers.h"
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #include "GLI/GLD.h"
+#include "HIE/HIE_types.h"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
@@ -65,6 +66,7 @@
 #define C_szActionVSync         "R2:AdvancedSettings:VSync"
 #define C_szActionFrameLimit    "R2:AdvancedSettings:FrameLimit"
 #define C_szActionHighFps       "R2:AdvancedSettings:HighFps"
+#define C_szActionInterpolation "R2:AdvancedSettings:Interpolation"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
@@ -152,6 +154,23 @@ static char *const gs_a_szHighFpsOff[] =
     "/C:FPS ALTI - NO",
     "/C:HOHE FPS - AUS"
 };
+static char gs_szActionInterpolation[] = C_szActionInterpolation;
+static char *const gs_a_szInterpolationOn[] =
+{
+    "/C:INTERPOLATION - ON",
+    "/C:INTERPOLATION - OUI",
+    "/C:INTERPOLACI\xF3N - S\xED",
+    "/C:INTERPOLAZIONE - S\xEC",
+    "/C:INTERPOLATION - AN"
+};
+static char *const gs_a_szInterpolationOff[] =
+{
+    "/C:INTERPOLATION - OFF",
+    "/C:INTERPOLATION - NON",
+    "/C:INTERPOLACI\xF3N - NO",
+    "/C:INTERPOLAZIONE - NO",
+    "/C:INTERPOLATION - AUS"
+};
 static char gs_szActionVSync[] = C_szActionVSync;
 static char *const gs_a_szVSyncOn[] =
 {
@@ -213,6 +232,7 @@ static const tdstPageEntry gs_a_stEntries[] =
     { GAM_C_hAdvancedSettingsHighFps, gs_szActionHighFps, NULL },
     { GAM_C_hAdvancedSettingsVSync, gs_szActionVSync, fn_bHighFrameRate },
     { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, fn_bHighFrameRate },
+    { GAM_C_hAdvancedSettingsInterpolation, gs_szActionInterpolation, fn_bHighFrameRate },
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
 };
@@ -238,6 +258,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     if (hText == GAM_C_hAdvancedSettingsHighFps)
         return GLI_PC_fn_lGetHighFrameRate() ? gs_a_szHighFpsOn[lLanguage] : gs_a_szHighFpsOff[lLanguage];
+    if (hText == GAM_C_hAdvancedSettingsInterpolation)
+        return HIE_fn_bIsBlendOn() ? gs_a_szInterpolationOn[lLanguage] : gs_a_szInterpolationOff[lLanguage];
     if (hText == GAM_C_hAdvancedSettingsVSync)
         return GLD_PC_lGetVerticalSync() ? gs_a_szVSyncOn[lLanguage] : gs_a_szVSyncOff[lLanguage];
     if (hText == GAM_C_hAdvancedSettingsFrameLimit)
@@ -285,6 +307,9 @@ static void fn_vReadVSync(void)
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniHighFrameRate, sizeof(szValue), szValue);
     GLI_PC_fn_vSetHighFrameRate(strcmp(szValue, "0") != 0);
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniInterpolation, sizeof(szValue), szValue);
+    HIE_fn_vSetBlendOn((ACP_tdxBool)(strcmp(szValue, "0") != 0));
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniVSync, sizeof(szValue), szValue);
     GLD_PC_vSetVerticalSync(strcmp(szValue, "0") != 0);
@@ -375,6 +400,13 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         /* the frame length changes at once (GLI/Init_Gli.c) */
         GLI_PC_fn_vSetHighFrameRate(!GLI_PC_fn_lGetHighFrameRate());
         GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniHighFrameRate, GLI_PC_fn_lGetHighFrameRate() ? "1" : "0");
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+    if (szString != NULL && strcmp(szString, C_szActionInterpolation) == 0)
+    {
+        HIE_fn_vSetBlendOn((ACP_tdxBool)!HIE_fn_bIsBlendOn());
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniInterpolation, HIE_fn_bIsBlendOn() ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }

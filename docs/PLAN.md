@@ -3861,6 +3861,14 @@ drafts), action `R2:AdvancedSettings:HighFps` switches `GLI_PC_fn_vSetHighFrameR
 (`R2_REGRESS_ADVSET=1`, DX6, `DCDATA`): High FPS off, one down, confirm -> `HighFrameRate=0`,
 `DreamcastLevels=1`, VSync and limit unchanged (the cursor skipped both); off, on, down, confirm
 -> `HighFrameRate=1`, `VSync=0`.
+**Interpolation entry (T4, 09.12.2026).** "INTERPOLATION - ON/OFF" (text 19005, five languages,
+drafts), fourth entry, child of High FPS; ubi.ini `Interpolation` (default 1). The switch is HIE's
+(`HIE_fn_vSetBlendOn`, `HIE/HieBlend.c`); off, `GAM_fn_vEngine` skips the step's snapshot and the
+blend, so every draw shows the step (animation-frame interpolation, PLAN "Interpolate animation
+frames", goes under the same switch). Proof (GL3 suite, `R2_REGRESS_DRAWS=2`, drv fields
+reported): `R2_REGRESS_BLEND=0.5` differs from 1 in `drv.3d`/`drv.2d` in all 5 scenarios;
+0.5 with `Interpolation=0` = 1 in every field. Page run: entry 4 confirmed writes
+`Interpolation=0`.
 
 ### Texts (measured)
 - Text handles below 20000 index the current language's table

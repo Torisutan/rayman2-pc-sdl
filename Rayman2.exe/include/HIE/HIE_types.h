@@ -187,6 +187,10 @@ void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom)
 ACP_tdxBool HIE_fn_bPushOnBlendedCameraMatrixStack(HIE_tdstSuperObject *_hSprObj);
 POS_tdstCompletePosition *HIE_fn_p_stGetStepCameraMatrix(void);
 void HIE_fn_vRestartBlend(void);
+/* Frame interpolation on (TRUE, the default) or off: draws between two steps show the step
+   (Port Options; the snapshot and the blend are skipped, GAM/GameEng.c) */
+void HIE_fn_vSetBlendOn(ACP_tdxBool _bOn);
+ACP_tdxBool HIE_fn_bIsBlendOn(void);
 POS_tdstCompletePosition *HIE_fn_p_stGetStepViewCameraMatrix(void);
 POS_tdstCompletePosition *HIE_fn_p_stGetBlendedCharacterMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stBuffer);
 ACP_tdxBool HIE_fn_bSetDrawnLocalMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stMatrix);

@@ -20,7 +20,8 @@
 #define GAM_C_hAdvancedSettingsVSync        19002   /* "VSync" with its value (RAYMAN2_HIGH_FRAMERATE) */
 #define GAM_C_hAdvancedSettingsFrameLimit   19003   /* "FPS limit" with its value (RAYMAN2_HIGH_FRAMERATE) */
 #define GAM_C_hAdvancedSettingsHighFps      19004   /* "High FPS" with its value (RAYMAN2_HIGH_FRAMERATE) */
-#define GAM_C_lNbAdvancedSettingsTexts      5
+#define GAM_C_hAdvancedSettingsInterpolation 19005  /* "Interpolation" with its value (RAYMAN2_HIGH_FRAMERATE) */
+#define GAM_C_lNbAdvancedSettingsTexts      6
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -31,6 +32,8 @@
 #define GAM_C_szIniFrameLimit               "FrameLimit"
 /* ubi.ini key in the same section: 1 (default) the fixed 60 Hz step, 0 the original's timing */
 #define GAM_C_szIniHighFrameRate            "HighFrameRate"
+/* ubi.ini key in the same section: 1 (default) draws between two steps blended, 0 not */
+#define GAM_C_szIniInterpolation            "Interpolation"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
