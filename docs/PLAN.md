@@ -665,6 +665,16 @@ feature, work starts now, one step per session.
    steps are grouped. Open decision (row 5g): run what the logic reads from the draw in every
    step (the character culling without sending: a cost exactly when the display is slow),
    or accept that steps without a draw read the last draw's visibility, documented.
+   Decided (user, 09.12.2026): every step draws. Done: the steps before a display frame's
+   last one run as step + hidden draw (`GAM_C_ucEnginePassHidden`, `fn_vOneTrame`): the
+   whole draw as the original frame, on the step (factor 1), and the next flip is skipped so
+   the picture never reaches the screen. This covers the visibility bits and whatever else
+   the logic reads from the draw, without copying the culling. Proof: full GL3 runs with 2
+   and 3 steps per display frame = `fr_off` 75/75, drawn counts included; 1 and 2 draws per
+   step 75/75; factor 0.5 logic unchanged; VC5 compiles. Cost: below 60 Hz one draw per step
+   (the original's cost at 60 Hz); a cheaper hidden draw (no driver submission) is possible
+   later if the slow case needs it. Row 5 proper (particles once per step) now has a
+   grouping-invariant base: the AGO already processes in every pass that steps.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
