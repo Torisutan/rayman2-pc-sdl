@@ -3289,7 +3289,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   - *Proof (U6, 09.12.2026):* built off (the gates' default) the code is not compiled; built in
     with Port Options Rumble off or no gamepad only the sending is skipped (state as with
     rumble on: the full runs above). Call log (local probe in the procedure, full run of the
-    rumble build): 2788 requests, by model and arguments: Rayman 2003 (hits, crushes, death,
+    rumble build): 2788 requests, by model and arguments: Rayman 2174 (hits, crushes, death,
     helicopter, falls, the rocket barrel), the rideable shell 575, the planks 39 (31 starts
     (20, 2), 8 stops). Play build for the user's test: `build-rumble` (GL3, High FPS, rumble),
     deployed as `Rayman2_rumble.exe`.
