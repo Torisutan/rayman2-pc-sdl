@@ -13,13 +13,10 @@ You need your own copy of the game. This repository contains no game data and no
 
 ## Status
 
-- Windows and Linux, 64-bit and 32-bit x86 (current MSVC and gcc, SDL3, OpenGL 3.3), play the
-  whole game with the retail data. The 64-bit builds widen the level data to native size while
-  it loads.
-- No copy protection; original crashes fixed; faster loading.
-- Widescreen: Hor+ 3D and 4:3 UI at any resolution, HUD at the screen edges; DPI aware.
-- Every change is measured with a regression harness (fixed input, engine state hashed every
-  frame, compared against a baseline).
+{{status}}
+
+Every change is measured with a regression harness (fixed input, engine state hashed every frame,
+compared against a baseline).
 
 Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
