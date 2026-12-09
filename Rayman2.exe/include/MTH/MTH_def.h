@@ -94,12 +94,14 @@
 #define MTH_NITRO_DEV
 #endif
 
-/* Detect the fork's targets without x86 inline assembly (docs/PLAN.md, platform macros) */
-#if defined(WIN64) || defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
+/* Detect the fork's targets without x86 inline assembly (docs/PLAN.md, platform macros);
+ * MTH_C_DEV from the makefile selects the C branch on x86 too */
+#if defined(MTH_C_DEV) || defined(WIN64) || defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
 #undef MTH_UNKOWN_DEV
 #undef MTH_PC_DEV
+#undef MTH_C_DEV
 #define MTH_C_DEV
-#endif /* WIN64 || LINUX || OSX || PSP || WIIU */
+#endif /* MTH_C_DEV || WIN64 || LINUX || OSX || PSP || WIIU */
 
 #ifdef MTH_UNKOWN_DEV
 #pragma message ("*** MTH : !! ALERT !! Alien Target Machine Found (Unkown Target) !")
