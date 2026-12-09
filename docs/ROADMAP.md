@@ -11,7 +11,7 @@ say so.
 | v0.3 | Solid codebase, portability inventory | next |
 | v0.4 | Own sound drivers (no retail sound DLLs) | planned |
 | v0.5 | Platform layer and own renderer (no retail DLLs at all) | in progress |
-| v0.6 | Frame rate decoupled from game logic | planned |
+| v0.6 | Frame rate decoupled from game logic | **done** (2026-12-09) |
 | v1.0 | Windows (32- and 64-bit) and Linux | planned |
 | later | macOS | in scope, postponed |
 | later | Advanced settings menu (replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) |
@@ -83,7 +83,13 @@ output of a scripted scene.
 - 64-bit x86 build.
 
 ## v0.6: frame rate decoupled from game logic
-Today the engine runs one logic step per displayed frame: `fn_vActualizeEngineClock` measures the
+**Done (2026-12-09), on by default (`R2_HIGH_FRAMERATE`).** The logic runs at a fixed 60 Hz step;
+the display draws between steps with actor, camera and animation positions blended, at any refresh
+rate. Port Options: vertical sync on or off, frame limit (30, 60, 90, 120, 144, unlimited).
+Particles and effects are processed once per step and not blended. The regression runs are
+unchanged with one draw per step. Below this line: the plan as it was written.
+
+Before, the engine ran one logic step per displayed frame: `fn_vActualizeEngineClock` measures the
 frame time and `fn_ulDetermineUsefulDT` rounds it to a whole number of frame lengths (1 to 8), and
 the flip waits for the display. Goal: the logic keeps the original step, and the display runs at
 any refresh rate, drawing positions interpolated between the last two logic steps.

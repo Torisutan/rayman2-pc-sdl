@@ -3255,7 +3255,7 @@ profiler asks for it. Depends on the step / draw split of `RAYMAN2_HIGH_FRAMERAT
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
-VK2 after `RAYMAN2_HIGH_FRAMERATE` (it needs the step / draw split). VK3-VK5 in order, measured on
+VK2 after `RAYMAN2_HIGH_FRAMERATE` (it needs the step / draw split; unblocked 09.12.2026: the define is on by default, the step / draw split done). VK3-VK5 in order, measured on
 the Arch box.
 
 **Open questions.**

@@ -5,6 +5,17 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+### Game
+- **Frame rate decoupled from the game logic** (on by default, CMake `R2_HIGH_FRAMERATE`): the
+  logic runs at a fixed 60 Hz step as the original on a 60 Hz display, so game speed no longer
+  depends on the display. Above 60 Hz the frames between two steps show actors, camera and
+  animations blended between them; below 60 Hz several steps run per displayed frame. Particles
+  and effects run once per step.
+- **Port Options:** two new entries, **VSync** (on or off; ubi.ini `VSync`) and **FPS limit**
+  (unlimited, 30, 60, 90, 120, 144; ubi.ini `FrameLimit`), both applied at once.
+- Port Options page: on the main menu after the language screen the inactive Dreamcast entry
+  moved the cursor instead of greying out.
+
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so
   they also run on Ubuntu 22.04, Debian 12 and SteamOS 3. The `.deb` files are unchanged.

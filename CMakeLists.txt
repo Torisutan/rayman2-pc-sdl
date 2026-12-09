@@ -252,7 +252,7 @@ ${R2_DIR}/src/GLI/Specif/WideTex.c
                          ${R2_DIR}/src/GMT/Specif/WideGmt.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_WIDE_LEVELS)
 endif()
-option(R2_HIGH_FRAMERATE "Game logic at a fixed 60 Hz step on every display (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display; work in progress)" OFF)
+option(R2_HIGH_FRAMERATE "Game logic at a fixed 60 Hz step on every display (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display)" ON)
 if(R2_HIGH_FRAMERATE)
   list(APPEND R2_FORK_DEFINES RAYMAN2_HIGH_FRAMERATE)
   list(APPEND R2_SOURCES ${R2_DIR}/src/HIE/HieBlend.c ${R2_DIR}/src/POS/PosBlend.c ${R2_DIR}/src/GLI/DevLimit.c)
