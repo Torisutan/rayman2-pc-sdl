@@ -206,6 +206,9 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
     MTH3D_tdstVector    stNormal;
     MTH3D_tdstVector    stVertex;
     MTH3D_tdstVector    stDouble;
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    POS_tdstCompletePosition stBlendedMatrix;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     p_ucSO       = p_stSuperObject;
     p_ucSectorSO = p_stSectorSuperObject;
@@ -219,6 +222,11 @@ void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
         && g_xIndexOfShadow < SHW_C_xNbMaxOfShadows)
     {
         p_ucEngine   = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(p_ucSO);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+        /* under the body drawn, between two steps (HIE/HieBlend.c) */
+        p_stMatrix   = HIE_fn_p_stGetBlendedCharacterMatrix(p_ucSO, &stBlendedMatrix);
+        if (p_stMatrix == NULL)
+#endif /* RAYMAN2_HIGH_FRAMERATE */
         p_stMatrix   = HIE_fn_hGetSuperObjectGlobalMatrix(p_ucSO);
         bHit         = 0;
         hHitSO       = 0;

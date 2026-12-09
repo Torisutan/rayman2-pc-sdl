@@ -686,6 +686,21 @@ feature, work starts now, one step per session.
    (`lApparitionTrame`); its visibility test is the step's frame parity as before. HUD gauges
    read their step values (step 3). Proof: full GL3 runs 1 and 2 draws per step and 2 steps
    per display frame = `fr_off` 75/75; VC5 compiles.
+   Result 4d (09.12.2026): shadows follow the body drawn. `SHW_fn_vDrawShadow` (drawn right
+   after each character, in the main view's send) took its origin and direction from the
+   step's global matrix while the body was drawn blended: the shadow trailed the body by up to
+   one step of motion. While the main view is blended it now casts from the matrix the body
+   is drawn with (`HIE_fn_p_stGetBlendedCharacterMatrix`: the platform the character stands
+   on, then its own local matrix, each blended as the push does; NULL when neither is, then
+   the step's global matrix as the original). The rays hit the ground and platforms at the
+   step's positions: on a platform moving vertically the shadow's height can be up to one
+   step of the platform's motion off. The shadow writes no logic state (the ray casts read;
+   `AI_g_ulSpoMask` is set and cleared inside). Lights carried by characters stay on the step
+   (`fn_vUpdateLight` sets the light's matrix in the step, with per-step turns and pulses:
+   blending needs the light's previous matrix; not done). Proof: factor 1 = `fr_off` 75/75;
+   factor 0.5 every logic field unchanged (`nodrv.py` 0 of 75), against the same run without
+   the change only `drv.3d` differs (31 parts: the shadow quads); VC5 with the gate defines
+   compiles (219/219).
    Result P (09.12.2026): the vertical sync is a setting. `ubi.ini` key `VSync` in `[Rayman2]`
    (1 default, 0 off), read at each level load by the Port Options code (so builds without
    `RAYMAN2_ADVANCED_SETTINGS` keep the wait); the engine keeps it (`GLD_PC_vSetVerticalSync`)

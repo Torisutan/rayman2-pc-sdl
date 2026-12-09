@@ -22,10 +22,12 @@
 #include <stddef.h>
 #include <string.h>
 #include "HIE/HIE_types.h"
+#include "HIE/HieSpObj.h"
 #include "POS/POS_types.h"
 #include "HIE/HIE_globals.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
+#include "GAM/Actions/StdGame.h"
 
 /* The local matrices kept per step: a power of two, twice the superobjects of the dynamic world
    (the actors and the anim player's 512 channels) */
@@ -259,6 +261,26 @@ void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : The local matrix of a superobject blended from the previous step into
+                  _p_stBuffer; NULL when it is drawn on the step (not kept, changed father,
+                  or a jump)
+ ----------------------------------------------------------------------------------------
+ */
+static POS_tdstCompletePosition *HIE_fn_p_stBlendLocalMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stBuffer)
+{
+    HIE_tdstBlendMatrix *p_stEntry = HIE_fn_p_stFindBlendMatrix(_hSprObj);
+
+    if (p_stEntry == NULL
+     || POS_fn_bIsBlendJump(&p_stEntry->stPrevMatrix, (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix,
+                            HIE_C_xBlendMaxSqrMove, HIE_C_xBlendActorMinTrace))
+        return NULL;
+    POS_fn_vBlendPosition(_p_stBuffer, &p_stEntry->stPrevMatrix,
+                          (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix, HIE_gs_xBlendFactor);
+    return _p_stBuffer;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : HIE_fn_vPushOnCameraMatrixStack while the stack is blended: the step's
                   stack gets the local matrix as the original computes it, the drawn one
                   the local matrix blended from the previous step. FALSE: not blended,
@@ -268,7 +290,7 @@ void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom)
 ACP_tdxBool HIE_fn_bPushOnBlendedCameraMatrixStack(HIE_tdstSuperObject *_hSprObj)
 {
     POS_tdstCompletePosition stBlendedMatrix;
-    HIE_tdstBlendMatrix *p_stEntry;
+    POS_tdstCompletePosition *p_stDrawnMatrix;
     long lTop;
 
     if (!HIE_gs_bCameraStackBlended)
@@ -280,21 +302,11 @@ ACP_tdxBool HIE_fn_bPushOnBlendedCameraMatrixStack(HIE_tdstSuperObject *_hSprObj
 
     POS_fn_vMulMatrixMatrix(&HIE_gs_a_stStepCameraMatrixStack[lTop], &HIE_gs_a_stStepCameraMatrixStack[lTop - 1],
                             (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix);
-    p_stEntry = HIE_fn_p_stFindBlendMatrix(_hSprObj);
-    if (p_stEntry != NULL
-     && !POS_fn_bIsBlendJump(&p_stEntry->stPrevMatrix, (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix,
-                             HIE_C_xBlendMaxSqrMove, HIE_C_xBlendActorMinTrace))
-    {
-        POS_fn_vBlendPosition(&stBlendedMatrix, &p_stEntry->stPrevMatrix,
-                              (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix, HIE_gs_xBlendFactor);
-        POS_fn_vMulMatrixMatrix(&HIE_g_a_stCameraMatrixStack[lTop], &HIE_g_a_stCameraMatrixStack[lTop - 1],
-                                &stBlendedMatrix);
-    }
-    else
-    {
-        POS_fn_vMulMatrixMatrix(&HIE_g_a_stCameraMatrixStack[lTop], &HIE_g_a_stCameraMatrixStack[lTop - 1],
-                                (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix);
-    }
+    p_stDrawnMatrix = HIE_fn_p_stBlendLocalMatrix(_hSprObj, &stBlendedMatrix);
+    if (p_stDrawnMatrix == NULL)
+        p_stDrawnMatrix = (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix;
+    POS_fn_vMulMatrixMatrix(&HIE_g_a_stCameraMatrixStack[lTop], &HIE_g_a_stCameraMatrixStack[lTop - 1],
+                            p_stDrawnMatrix);
     HIE_g_lNbMatrixInCameraStack++;
     g_p_stCurrentInCamCoordsMatrix = &HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack - 1];
     return TRUE;
@@ -311,6 +323,49 @@ POS_tdstCompletePosition *HIE_fn_p_stGetStepCameraMatrix(void)
     if (!HIE_gs_bCameraStackBlended)
         return NULL;
     return &HIE_gs_a_stStepCameraMatrixStack[HIE_g_lNbMatrixInCameraStack - 1];
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : While the main view is blended: the matrix a character's body is drawn
+                  with (HIE_fn_vSendCharacterToViewport pushes the platform it stands on,
+                  then the character), blended, into _p_stBuffer; what the draw places on
+                  the body (its shadow) follows the body drawn. NULL when nothing of it is
+                  blended: the step's global matrix, as the original.
+ ----------------------------------------------------------------------------------------
+ */
+POS_tdstCompletePosition *HIE_fn_p_stGetBlendedCharacterMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stBuffer)
+{
+    POS_tdstCompletePosition stFather, stCharacter;
+    POS_tdstCompletePosition *p_stFather = NULL, *p_stCharacter;
+    HIE_tdstSuperObject *hFather;
+    ACP_tdxBool bBlended;
+
+    if (!HIE_gs_bCameraStackBlended)
+        return NULL;
+
+    p_stCharacter = HIE_fn_p_stBlendLocalMatrix(_hSprObj, &stCharacter);
+    bBlended = (p_stCharacter != NULL);
+    if (p_stCharacter == NULL)
+        p_stCharacter = (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix;
+
+    hFather = HIE_M_hGetSuperObjectFather(_hSprObj);
+    if (hFather && (HIE_fn_ulGetSuperObjectType(hFather) == HIE_C_ulActor)
+     && (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hFather, StandardGame)) != 0))
+    {
+        p_stFather = HIE_fn_p_stBlendLocalMatrix(hFather, &stFather);
+        bBlended = bBlended || (p_stFather != NULL);
+        if (p_stFather == NULL)
+            p_stFather = (POS_tdstCompletePosition *)hFather->hLocalMatrix;
+    }
+
+    if (!bBlended)
+        return NULL;
+    if (p_stFather != NULL)
+        POS_fn_vMulMatrixMatrix(_p_stBuffer, p_stFather, p_stCharacter);
+    else
+        POS_fn_vCopyMatrix(_p_stBuffer, p_stCharacter);
+    return _p_stBuffer;
 }
 
 #endif /* RAYMAN2_HIGH_FRAMERATE */
