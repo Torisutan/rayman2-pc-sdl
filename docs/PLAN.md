@@ -726,6 +726,14 @@ feature, work starts now, one step per session.
    two steps in a frame above 60 Hz, and the limiter holds its rate exactly (the carried
    deadline). Not measured: a heavy level above 60 Hz (the menu is light) and a real display
    above 60 Hz with VSync on.
+   Cursor after ESC, second menu model (09.12.2026; 66b127d derived it from the code only).
+   Measured with a local probe logging the menu actor's design variables per frame (menu runs,
+   `R2_REGRESS_ADVSET=1`, DX6, define on): the main menu counts its entries from 0 (NEW GAME),
+   entry 4 opens the Port Options page. ESC from the page returns to the main menu (page
+   variable 6) with the cursor on 0, NEW GAME; ESC from the original options page does the
+   same (page 6, cursor 0). The copied back rule's "selected := 3", set to 4, sits in its other
+   two branches, which ESC does not take: the page behaves as the original here, no change.
+   Proof of the patch: the copied rule holds three such statements, all changed to 4.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
