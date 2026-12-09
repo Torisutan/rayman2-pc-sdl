@@ -1,25 +1,27 @@
 # Roadmap
 
 Milestones of this fork. The detailed plan, its rules and measurements are in [PLAN.md](PLAN.md);
-this page is the overview. Versions are targets, not promises; order can change when measurements
-say so.
+this page is the overview. Milestone numbers are not release numbers: the last column names the
+release that shipped a milestone or a large part of it ([CHANGELOG.md](../CHANGELOG.md)). Order can
+change when measurements say so. Latest release: v0.5.0 (2026-12-08).
 
-| Version | Milestone | Status |
-|---|---|---|
-| v0.1 | Modern Windows build, protection removed, DPI aware, widescreen | **done** |
-| v0.2 | Cleanup and original bugs fixed | mostly done |
-| v0.3 | Solid codebase, portability inventory | next |
-| v0.4 | Own sound drivers (no retail sound DLLs) | planned |
-| v0.5 | Platform layer and own renderer (no retail DLLs at all) | in progress |
-| v0.6 | Frame rate decoupled from game logic | **done** (2026-12-09) |
-| v1.0 | Windows (32- and 64-bit) and Linux | planned |
-| later | macOS | in scope, postponed |
-| later | Advanced settings menu (replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) |
-| later | Language screen only at the first start | **done** (2026-11-29) |
-| later | Gamepad rumble | open |
-| later | Homebrew ports (PSP, Wii U) | open |
-| later | Vulkan renderer: GPU transform and lighting, ray and path tracing | planned (2026-12-07) |
-| later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open |
+| Milestone | Content | Status | Released in |
+|---|---|---|---|
+| v0.1 | Modern Windows build, protection removed, DPI aware, widescreen | **done** | v0.1.0 - v0.1.2 |
+| v0.2 | Cleanup and original bugs fixed | mostly done | v0.1.1 - v0.2.0 |
+| v0.3 | Solid codebase, portability inventory | in progress | |
+| v0.4 | Own sound drivers (no retail sound DLLs) | in progress: drivers can be linked in (`R2_SND_LINKED`), built in on Windows x64 | v0.5.0 (x64) |
+| v0.5 | Platform layer and own renderer (no retail DLLs at all) | mostly done: SDL backends, OpenGL 3.3 renderer (standard since v0.4.0), Linux, 64-bit | v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit) |
+| v0.6 | Frame rate decoupled from game logic | **done** (2026-12-09) | next release |
+| v1.0 | Windows (32- and 64-bit) and Linux | builds released; per-target baselines open | v0.5.0 |
+| later | macOS | in scope, postponed | |
+| later | Advanced settings menu (now "Port Options"; replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) | v0.3.0 |
+| later | Language screen only at the first start | **done** (2026-11-29) | v0.3.0 |
+| later | Gamepad hotplug | **done** (2026-12-09) | next release |
+| later | Gamepad rumble | inventory and design done (2026-12-09), implementation next | |
+| later | Homebrew ports (PSP, Wii U) | open | |
+| later | Vulkan renderer: GPU transform and lighting, ray and path tracing | planned (2026-12-07) | |
+| later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open | |
 
 ## v0.1: modern build (done)
 CMake build with current MSVC, copy protection removed at the source, `ubi.ini` from the game
@@ -114,13 +116,15 @@ baseline. macOS is in scope but comes after v1.0.
 
 ## Later: gamepad rumble
 The PC game has no rumble: the exe declares DirectInput's force-feedback interface but never
-creates an effect (checked in the decompiled code, 24.11.2026). Rumble would be a fork feature
-behind its own define, off in the regression build, sent through the input backend's gamepad
-(SDL's rumble call), never from game modules directly.
-- Check first: whether another version (Nintendo 64 Rumble Pak, Dreamcast Jump Pack) triggers
-  rumble from its scripts or level data, and if so whether the PC data carries the same events.
-  If not, the events (hits taken, landing, explosions, charged shot) are chosen here and listed.
-- Comes after the Dreamcast gamepad layout (input backend) and the playtest of it.
+creates an effect (checked in the decompiled code, 24.11.2026). The Dreamcast version starts its
+Jump Pack from the level scripts: 136 calls (24 in Rayman's behaviours: helicopter, hits, rocket
+barrel, death, falls; 112 in level actors of 20 levels: planks, nets, bridges, the rideable shell,
+the trampoline web), each with frequency, power and a stop flag; one request vibrates up to
+0.75 s. The PC data has none of them. Decided (2026-12-09): the Dreamcast calls are carried over
+to the PC's matching behaviours, with the Dreamcast's code around them where it added some.
+Rumble is a fork feature behind its own define, off in the regression build, sent through the
+input backend's gamepad (SDL's rumble call), switched on and off in Port Options. Plan and
+measurements: PLAN, "Gamepad rumble: inventory".
 
 ## Later: advanced settings menu
 The main menu's entry that opens the Rayman 2 website is replaced by an "Advanced settings" page

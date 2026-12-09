@@ -10,7 +10,12 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   logic runs at a fixed 60 Hz step as the original on a 60 Hz display, so game speed no longer
   depends on the display. Above 60 Hz the frames between two steps show actors, camera and
   animations blended between them; below 60 Hz several steps run per displayed frame. Particles
-  and effects run once per step.
+  and effects run once per step. Animations are drawn between their frames too (most play 25
+  or 30 frames per second), and shadows follow the blended body.
+- **Gamepads plugged in after the start, or unplugged and plugged in again, are used** (SDL
+  builds). Before, only the gamepads present at the start were read, and an unplugged one kept
+  its last input.
+- The Advanced Settings page is now called **Port Options** (all five languages).
 - **Port Options:** two new entries, **VSync** (on or off; ubi.ini `VSync`) and **FPS limit**
   (unlimited, 30, 60, 90, 120, 144; ubi.ini `FrameLimit`), both applied at once.
 - Port Options page: on the main menu after the language screen the inactive Dreamcast entry
