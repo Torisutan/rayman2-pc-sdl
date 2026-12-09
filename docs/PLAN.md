@@ -767,8 +767,8 @@ the Tracy profiler (DEVIATIONS 34): `R2_TRACY_DIR` = the Tracy source tree of th
 version (0.15.0 here); the client is built as a shared `TracyClient` so the exe and the renderer
 module send to one client. Chronos: main loop, sound synchro, logic (world update), AI, mechanics,
 animation player, particles, lights, camera, flip, input, display (sector send: static world,
-characters, shadows, AGO; list to viewport; fix viewport; end scene), the GL driver's draws. Profiler
-builds only: plots of GL draws, vertices and GPU time per frame (time-elapsed queries), and two
+characters, shadows, AGO, animations between two frames; list to viewport; fix viewport; end
+scene), the GL driver's draws. Profiler builds only: plots of GL draws, vertices and GPU time per frame (time-elapsed queries), and two
 environment switches of the GL3 driver: `R2_PRF_NOVSYNC=1` (never wait for the vertical blank, to
 time a frame) and `R2_PRF_FRAMEHASH=FILE` (a hash of every presented frame: the proof that a draw
 path change keeps the picture).
@@ -4469,8 +4469,20 @@ in the PLA module (it reads the anim tables); the HIE side only swaps matrices.
     (regression runs): not blended, nothing evaluated; gates `base_modern`, `base_vc5` 5/5
     identical.
 - **Not measured:** pictures (the hidden regress desktop gives none, a window needs the user's
-  desktop); the play test decides how it looks. Cost per draw not measured (one key interpolation
-  per channel of the visible animated characters, as the anim player per new frame).
+  desktop); the play test decides how it looks.
+- **Follow-ups measured (09.12.2026, MSVC 19.52 after a Visual Studio update; 19.51 before):**
+  - gates `base_clang`, `base_noasm`, `base_modern` 5/5 identical (the compiler update included);
+  - WIN64 (MSVC x64) builds and links, no warning in `PlaBlend.c` / `HieBlend.c`;
+  - Linux x86_64 (GCC, WSL), 70-level sweep: define on vs off every logic field equal; `drv.2d`
+    differs in Ski_60, Vulca_10/20, Whale_00/05, and does so between two runs of the same build
+    too (run-to-run, not the define). Factor 0.5 (`R2_REGRESS_BLEND`, the fractional evaluation
+    on 64-bit): 70 of 70 levels run, against factor 1 only drawn counts differ (`drv.2d`,
+    `drv.3d`), every logic field equal;
+  - cost: profiler chrono `BlendAnim` (`PRF_C_ulFctBlendAnim`, around `PLA_fn_vBlendAnimations`),
+    Tracy, factor 0.5, two draws per step, 1 260 steps, GL3, i5-8250U: per blended draw mean
+    7.4 us (max 59) in Morb_00, 10.6 us (max 115) in Ski_10; the step's anim player takes 6.5 /
+    7.3 us per step there. At 144 Hz (6.9 ms a frame) that is 0.1-0.15 % of a frame, at most 1.7 %.
+    Script `tools/local/fr/blendcost.sh LEVEL [SECONDS]` (local).
 
 ## Releases
 
