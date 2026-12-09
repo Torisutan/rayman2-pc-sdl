@@ -554,6 +554,44 @@ feature, work starts now, one step per session.
    camera); the draw swaps in blended matrices (lerp translation, nlerp rotation) and restores
    them, so logic never sees them. Teleports, camera cuts and sector changes snap. HUD and
    cycling textures stay on the step.
+   Trace (09.12.2026, before code), what the draw reads:
+   - **Render matrices are local matrices.** `HIE_fn_bInitCameraMatrixStack` copies the viewport
+     camera's matrix; every send (`HIE_fn_vSendStaticWorldToViewport`,
+     `HIE_fn_vSendCharacterToViewport`, `HIE_fn_vSendCharacterModulesToViewPort`) pushes the
+     superobject's `hLocalMatrix` on the camera stack (`HIE_fn_vPushOnCameraMatrixStack`), so
+     camera x father's local x ... x local is what the vertices get. Characters on a platform
+     push the father first.
+   - **Channels** are child superobjects of the actor (`hFirstElementDyn` walk, not actors),
+     taken from the anim player's heap (`PLA_g_d_stSupObjHeap`, local matrices in
+     `PLA_g_d_stMatrixHeap`). Their local matrices are written in the step by the anim player
+     (`fn_vUpdateFrameMatrix` -> `fn_v_InterpolBetweenKeys`, from `PLA_fn_bDoAnimPlayerForCharacter`
+     in `fn_vTreatCharactersInSector`, and from `PLA_fn_bSetNewState` / `PLA_fn_vSetCurrFrame`).
+     A state change can hand the actor other heap superobjects: the previous matrix of a channel
+     superobject is valid only if it belonged to the same actor in the previous step.
+   - **Camera:** `CAM_fn_vActualizeAViewport` (end of `CAM_fn_vCameraManagement`, in the step)
+     turns the camera superobject's global matrix into the GLI camera matrix (axes swapped,
+     inverted) and sets it on the viewport; the draw reads it in `HIE_fn_bInitCameraMatrixStack`
+     and in `GEO_fn_vComputeCameraParametersForCulling` (`Sectmir.c`). The camera's sector and
+     position for the send come from its global matrix and `SectInfo` (`GAM_fn_vEngine`).
+   - **Global matrices** are read by the draw for culling (`GEO_lCullingSphereNoMMM`, static
+     children's boxes), lights per character (`POS_fn_vMulMatrixVertex` of the sphere centre),
+     shadows (`SHW_fn_vDrawShadow`), mirrors (`Sectmir.c`). `HIE_fn_vPushMatrix` recomputes a
+     global matrix not computed in this step from the father's and the local one and marks it
+     valid: a draw with blended locals would leave blended globals valid until the next step's
+     `HIE_fn_vInvalidateAllGlobalMatrices` (sound synchro runs before that call).
+   - **The draw writes logic state:** `HIE_fn_vSendCharacterToViewport` sets the custom bit
+     `GAM_C_CustBitOutOfVisibility` and `UselessCulling` from its culling, which logic reads
+     (`GameEng.c` freeze of unseen actors, `ia_dnm.c`). So culling must stay on the step's
+     state (current camera, current global matrices), or the blend factor reaches logic.
+   Form that follows: culling, lights, shadows and the logic bits on the step's state
+   (unchanged); only what the vertices get is blended: the camera matrix stack starts from a
+   blended camera matrix, and each drawn superobject's local matrix (actors, platforms,
+   channels) is blended in place for the draw and bit-restored after it; global matrices are
+   not touched and the draw must not validate one computed from a blended local. Cost: an
+   object culled on the step's state may pop at the screen's edge by at most one step of motion
+   (DEVIATIONS row with 4a). Static world: its superobjects' local matrices are loaded data;
+   moving ones (if any) are actors. Open for 4c: shadows and per-character lights stay on the
+   step's global matrix (up to one step off the blended body).
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
