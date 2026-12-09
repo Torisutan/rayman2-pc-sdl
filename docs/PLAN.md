@@ -3366,7 +3366,7 @@ off, or inactive with the sandbox's ubi.ini):**
 | Define | CMake | What |
 |---|---|---|
 | `RAYMAN2_LANGUAGE_ONCE` | `R2_LANGUAGE_ONCE` | language screen only until a language was chosen |
-| `RAYMAN2_ADVANCED_SETTINGS` | `R2_ADVANCED_SETTINGS` | "Advanced Settings" page in place of the website entry |
+| `RAYMAN2_ADVANCED_SETTINGS` | `R2_ADVANCED_SETTINGS` | "Port Options" page (first "Advanced Settings") in place of the website entry |
 | `RAYMAN2_DREAMCAST_LEVELS` | `R2_DREAMCAST_LEVELS` | reading the Dreamcast data (`DCDATA/`) |
 
 ubi.ini keys, in the original's `[Rayman2]` section beside `Language` (written with the original's
@@ -3437,6 +3437,13 @@ language screen sets the language), `DreamcastLevels=0|1`.
   languages, kept in the exe and appended to each language table after the fix loads (handles
   666 and up; reserve checked at run time, else the feature stays off). Translations are drafts to
   be checked by a speaker of each language.
+- **Renamed 09.12.2026 (user): "Port Options"** (German "Port-Optionen"; French, Spanish,
+  Italian drafts "Options du portage", "Opciones del port", "Opzioni del port"). The page is the
+  place for the fork's settings: next the frame-rate presentation (frame-rate section, row 6:
+  vsync at the display's rate by default, an ini key and an entry here for vsync off, uncapped).
+  The page is a copy of the control page's setup, which has one entry; a second entry needs a
+  page model with more entries or the setup's entry statements repeated, and a confirm rule per
+  selected entry (dsgvar 17).
 
 ### Language screen (measured)
 - At the first arrival in the `Menu` level (`MAP_GetUsedExitIdentifier` = 0/0, dsgvar 24),

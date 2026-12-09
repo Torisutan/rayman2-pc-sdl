@@ -1,7 +1,8 @@
 /*
  =======================================================================================
   Name        : GAM_advset.c
-  Description : "Advanced Settings" page in place of the main menu's website entry
+  Description : "Port Options" page (the fork's settings; first named "Advanced Settings")
+                in place of the main menu's website entry
                 (RAYMAN2_ADVANCED_SETTINGS, docs/PLAN.md "Advanced settings and Dreamcast
                 levels")
 
@@ -69,11 +70,11 @@
    game's texts write them: lower case (code page 1252), also inside capitals. */
 static char *const gs_a_szTitle[] =
 {
-    "/C:ADVANCED SETTINGS",
-    "/C:PARAMETRES AVANCES",
-    "/C:OPCIONES AVANZADAS",
-    "/C:IMPOSTAZIONI AVANZATE",
-    "/C:ERWEITERTE EINSTELLUNGEN"
+    "/C:PORT OPTIONS",
+    "/C:OPTIONS DU PORTAGE",
+    "/C:OPCIONES DEL PORT",
+    "/C:OPZIONI DEL PORT",
+    "/C:PORT-OPTIONEN"
 };
 static char *const gs_a_szDreamcastOn[] =
 {
