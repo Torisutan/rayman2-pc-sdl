@@ -3600,8 +3600,8 @@ compile it; the shared file list is `GliGL3vf.dll/dx6_sources.cmake`).
 - Measured: suite `--vk` 5/5 identical to `base_modern`; the `--gl3` suite of the same build 5/5
   identical (the conversion move); `--dx6` suite of an SDL build with and without the exe edit
   5/5 identical; validation layer (errors, warnings, performance, synchronization) silent over
-  the 5 scenarios on x64; `/W4`: no warning in the four files; ASan-built driver modules beside
-  the exe: suite 5/5 identical, no report. Screenshots at fixed frames (a local hold of the
+  the 5 scenarios on x64; `/W4`: no warning in the four files; ASan-built exe and driver modules
+  (with BUGS.md #16, which the first ASan run found): suite 5/5 identical, no report. Screenshots at fixed frames (a local hold of the
   regress run, captured by Desktop Duplication), Vulkan on the Intel UHD 620 against GL3: 5 of
   7 scenes equal outside the overlay corner (max channel difference 1-2), 2 differ (open
   questions); Vulkan on the NVIDIA MX130, checked on Morb_00 frames 300 and 900: equal (0.009 %

@@ -131,7 +131,15 @@ void __cdecl IPT_fn_vActualizeHistoric(void)
 
                     for (j = IPT_E_PadFirstButton; !ucFound && j < IPT_E_JoyLastButton; j++)
                     {
+#if defined(RAYMAN2_FIX_BUGS)
+                        /* FIX(BUGS.md#16) */
+                        /* the flag table holds the 32 pad buttons; past it (the joystick
+                           buttons) a zero flag: never pressed or released, as the table's
+                           neighbour reads with a real pad, and the counters still count */
+                        unsigned long ulFlag = j <= IPT_E_PadLastButton ? IPT_g_ulPadAndJoyButtonFlag[j - IPT_E_PadFirstButton] : 0;
+#else
                         unsigned long ulFlag = IPT_g_ulPadAndJoyButtonFlag[j - IPT_E_PadFirstButton];
+#endif /* RAYMAN2_FIX_BUGS */
                         if ((ulFlag & ulButtons) == ulFlag &&
                             (IPT_PC_pfnJoyReadButtons(hDev, 1) & ulFlag) != ulFlag)
                         {
