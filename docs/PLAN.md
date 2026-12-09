@@ -3803,6 +3803,27 @@ language screen sets the language), `DreamcastLevels=0|1`.
   page does in the original (its other back rule, the one copied with the cursor set to 4 instead
   of 3, is the second back button's).
 
+### Port Options entries (user, 09.12.2026)
+Every addition over the regular PC version is a runtime entry on the page, saved in ubi.ini; the
+define only decides whether the feature and its entry exist; with the entry off the game behaves
+as the regular PC version. An entry that only has meaning under another is inactive (state 1,
+dimmed, not selectable, its effect off) while its parent is off.
+
+| Feature (define) | Entry | Notes |
+|---|---|---|
+| Dreamcast levels (`DREAMCAST_LEVELS`) | yes (exists) | inactive without `DCDATA/` |
+| High FPS (`HIGH_FRAMERATE`) | yes | off = retail timing and presentation |
+| VSync, FPS limit (`HIGH_FRAMERATE`) | yes (exist) | children of High FPS |
+| Frame interpolation (`HIE/HieBlend.c`) | yes | child of High FPS; later animation-frame interpolation under the same entry |
+| Rumble (`RUMBLE`) | yes | off = no request reaches the device |
+| Widescreen (`WIDESCREEN`) | yes | Hor+ view and 4:3 UI; when it takes effect (mode change, level) to measure |
+| Crash and UB fixes (`FIX_BUGS`) | no | |
+| Performance (`PERFORMANCE`) | no | same picture and game |
+| File locations (`USER_FOLDER`, `LOCAL_UBIINI`) | no | |
+| Language once (`LANGUAGE_ONCE`) | no | |
+| High resolution modes (`HIGH_RESOLUTION`) | no | only adds display modes |
+| Fast loading (`FAST_LOADING`) | no | loading-bar refresh rate |
+
 ### Texts (measured)
 - Text handles below 20000 index the current language's table
   (`FON_g_stGeneral->d_sLanguageArray[GAM_g_ucCurrentLanguage]`), from 20000 the common table
