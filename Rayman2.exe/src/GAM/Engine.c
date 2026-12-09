@@ -274,19 +274,25 @@ void fn_vOneTrame(void)
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     /* Fixed logic step: the steps the real time asks for (each one 60 Hz frame: logic, clock,
        input), then one draw, at the display's rate. The last step and the draw are one pass, the
-       original frame; with no step due the pass only draws. A step that leaves the playing mode
-       (level change, end) ends the steps, as the original leaves its loop after that frame. */
+       original frame; with no step due the pass only draws. The steps before the last one draw
+       too, hidden (GAM_C_ucEnginePassHidden), so every step is followed by a draw as in the
+       original. A step that leaves the playing mode (level change, end) ends the steps, as the
+       original leaves its loop after that frame. */
     ulSteps = GAM_fn_ulComputeStepsToDo();
     while (ulSteps > 1)
     {
 #ifdef RAYMAN2_REGRESS
         REGRESS_fn_vBeforeFrame();
 #endif /* RAYMAN2_REGRESS */
-        GAM_g_ucEnginePass = GAM_C_ucEnginePassStep;
+        GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw | GAM_C_ucEnginePassHidden;
         p_fn_vEngine();
-        GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
         if (g_stEngineStructure.eEngineMode == E_EM_ModeStoppingProgram)
+        {
+            GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
             return;
+        }
+        p_fn_vDisplayAll();
+        GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
         p_fn_vReadInput();
         ulSteps = (g_stEngineStructure.eEngineMode == E_EM_ModePlaying) ? ulSteps - 1 : 0;
     }

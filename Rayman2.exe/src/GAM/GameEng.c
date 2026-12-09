@@ -552,6 +552,9 @@ unsigned char GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDr
 #define M_IfCanDoFullStep()     if ( GAM_g_ucEnginePass & GAM_C_ucEnginePassStep )
 #define M_IfCanDoDraw()         if ( GAM_g_ucEnginePass & GAM_C_ucEnginePassDraw )
 #define M_IfCannotDoDraw()      if ( !( GAM_g_ucEnginePass & GAM_C_ucEnginePassDraw ) )
+/* The flip shows what the last draw made: not after a hidden draw (GAM_C_ucEnginePassHidden) */
+static unsigned char GAM_gs_bLastDrawShown = 1;
+#define M_IfCanShowLastDraw()   if ( GAM_gs_bLastDrawShown )
 #else
 #define M_IfCanDoFullStep()     if ( 1 )
 #define M_IfCanDoDraw()         if ( 1 )
@@ -622,15 +625,24 @@ void GAM_fn_vEngine(void)
     M_IfCanDoDraw()
     GAM_PC_M_ulWaitDrawSemaphore(GAM_g_hDrawSemaphore);
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
     M_IfCanDoDraw()
+    M_IfCanShowLastDraw()
+#else
+    M_IfCanDoDraw()
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     if (GLD_bFlipDeviceWithSynchro(GAM_g_hDevice3D, 0xfe) == 0)
     {
         M_GameFatalError(E_uwGameCantFlipDevice);
     }
     PRF_fn_vStopChrono(PRF_C_ulFctFlip, PRF_C_pvMisc);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-    M_IfCanDoDraw()           /* the display's time, right after the synchro */
-    GAM_fn_vSampleFrameTime();
+    M_IfCanDoDraw()
+    {
+        M_IfCanShowLastDraw()     /* the display's time, right after the synchro */
+        GAM_fn_vSampleFrameTime();
+        GAM_gs_bLastDrawShown = (unsigned char)!(GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden);
+    }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
     M_IfCanDoFullStep()
@@ -686,7 +698,8 @@ void GAM_fn_vEngine(void)
         PRF_fn_vStartChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
         /* the main view is drawn between the last two steps */
-        HIE_fn_vBeginBlend(&g_stEngineStructure.stViewportAttr, GAM_fn_xGetBlendFactor());
+        HIE_fn_vBeginBlend(&g_stEngineStructure.stViewportAttr,
+                           (GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden) ? MTH_C_ONE : GAM_fn_xGetBlendFactor());
 #endif /* RAYMAN2_HIGH_FRAMERATE */
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
             &stCameraPos, GAM_g_hDevice3D, GAM_g_hViewport3D, &g_stEngineStructure.stViewportAttr,

@@ -240,6 +240,10 @@ unsigned long       fn_ulDetermineUsefulDT(void);
    GAM_fn_vEngine does the step, the draw or both (both = the original frame). */
 #define GAM_C_ucEnginePassStep  0x01
 #define GAM_C_ucEnginePassDraw  0x02
+/* A draw whose picture is not shown: a step that is not the display frame's last one still draws,
+   as each original frame does, because the logic reads what the draw writes (the visibility of
+   the characters, the fix viewport, the particles); nothing of it reaches the screen */
+#define GAM_C_ucEnginePassHidden 0x04
 extern unsigned char GAM_g_ucEnginePass;
 unsigned long       GAM_fn_ulComputeStepsToDo(void);
 void                GAM_fn_vSampleFrameTime(void);
