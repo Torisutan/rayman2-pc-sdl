@@ -3046,6 +3046,39 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   in the main menu (it shares the Esc entry); the camera direction of #16/#17 checked in play only;
   what J (#24), F1 (#22, #23) and Backspace (#8) do in a level; a customisation option
   (`docs/prompts/controller_2.md`).
+- **Gamepad rumble: inventory (09.12.2026; ROADMAP "Later: gamepad rumble").**
+  - *Original engine source:* the console input module knows a Rumble Pak only as an accessory
+    to detect (`INO_CONT_RUMBLE`, `INO_fn_bIsRumblePakPlugged`; the N64 loader calls
+    `osMotorInit`); no motor is ever started, and the AI tables (procedures, functions,
+    conditions) have no vibration entry. The PC exe: DirectInput's effect interface declared,
+    never created (24.11.2026).
+  - *Dreamcast executable:* Sega's vibration library (`pdVib Ver 1.02`), menu texts "Activate /
+    Disable Puru-Puru", "JUMP PACK", "VIBRATION PACK". The console's AI table has 16 procedures
+    the PC lacks (`dc_scriptmap.py --rows`); console procedure **527** is the vibration request:
+    three integer arguments (a, b, c); frequency = max(15, 50·min(a, 79) / 79), power =
+    min(b, 7), c = 1 sets power 0 (stop); it stores them and raises a request flag. Once per
+    frame the engine loop sends a raised request to the pack's port (none: -1) as
+    `{unit 1, flag 1, power, frequency, increment 0}` (library start), or stops it when power is
+    0. Console procedures 374 and 375 (one per port argument 1 / 2) open the pack and set its
+    unit 1's auto-stop time to 2 (library block write); the game also stops the pack in five
+    other places (pause and menus, not traced one by one). The options menu's test pulse:
+    power -7, frequency 50.
+  - *Dreamcast scripts* (`tools/local/dc_rumble.py DCDATA [LEVEL] --calls`, behaviours named by
+    each level's `INFO.LOG`): 24 calls in the fix, all in Rayman's model (`YLT_Helico`,
+    `CHG_RaymanPaf` hit, `CHG_RayPafEcrase` crushed, `YLT_TonneauFuseeComport` rocket barrel,
+    `BNT_RayPafAttendLaMort` death, `YLT_ChuteInfinie` fall, `BNT_DansLeSiegeRusse`,
+    `BNT_PafElectrique`, 4 in macros), arguments a 15-79, b 0-7 (once a function result); 125
+    calls in 22 of 78 levels, all in level actors: planks cracking / exploding and their rumble
+    reflexes (`STN_planches`, Nave, Cask, Learn_31, Ski_60, Chase_10), nets, climbing walls,
+    bastions, bridges (`DS1_*_Rumble_Rfx`), the rideable shell (`MIC_Obus_Complexe` rodeo,
+    destruction, gliding: Astro, Ile, Plum_20, Rhop, Rodeo, Whale_05), the trampoline web
+    (`GRP_Touche_Toile`), the pontoon, the Rhop shake (15, 7).
+  - *PC data:* the PC's procedure table has no number for it (514 vs 530 entries, the console's
+    extra ones unmatched), so **the PC levels carry no rumble calls**; the same behaviours exist
+    there without them.
+  - *Open:* the unit of the auto-stop time and of the frequency, the meaning of flag 1 (Sega's
+    library documentation not at hand), so the length of one pulse on the pad is not measured;
+    where PC rumble events come from (user decision, "Open decisions").
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
@@ -4526,6 +4559,9 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
   data widths or the x86 C runtime import slots, none the arithmetic.
 - Gate baselines `base_modern`, `base_clang`, `base_vc5` predate the x87 arithmetic series:
   re-record them (twice, identical) before the next gate comparison.
+- Gamepad rumble source (inventory 09.12.2026, "Gamepad rumble: inventory"): the Dreamcast's
+  149 script calls carried over to the PC's matching behaviours, an event list in the fork's
+  code, or rumble only with the Dreamcast levels. Asked 09.12.2026.
 - License: none so far, same as upstream.
 - Renderer choice in the game (user goal, 2026-11-25). The linked-in drivers are additive and
   chosen by name (`GLI_DllFile`), so a choice "after restart" only writes that key. Switching
