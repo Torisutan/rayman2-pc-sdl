@@ -3228,6 +3228,24 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     model loads (Rayman's 11 trees in every level, the shell in 10, the web and Rhop in 1) and
     2168 calls; the build without the log = before, 75/75. Left for U4: the 4 unanchored and
     the 19 open sites.
+  - *Rayman's blocks (U4a, 09.12.2026):* the table is now one form, "PC nodes [b, e) replaced
+    by the Dreamcast's nodes" (`tools/local/dc_rumble_patch.py DCDATA DUMPDIR`, which replaces
+    the `--c` output of the alignment tool): an insertion for each measured call, and the
+    decided blocks, given by their node ranges in the tool: behaviour 14 (hit If/Else, before
+    PC node 366), 17 (Else of the `If2`, before 20), 19 (rocket barrel Else, before 15), 21 (PC
+    nodes 33-102, the rule's end, replaced by the Dreamcast's 37-126). A patch node is copied
+    from the PC node it matches (the two ranges sequence-matched with state references
+    compared by family index; pointer nodes a deeper block leaves unmatched paired in order
+    with the PC range's nodes of the same type when the counts agree: the four
+    `GameMaterialRef` of 21), else written: the vibration procedure, a state of the actor's
+    family by list index (21: 87 `na_mort_cycle`, 163 `mortlave_cycle1`), a macro of the model
+    by index, or a value in PC numbering. The tool checks that the patched PC tree has no
+    difference to the Dreamcast tree that holds a call. New dumps with states:
+    `build/aidump_rumble3` (the 19 levels and the Menu; `aidump_rumble2` had no `STATES`).
+    28 patches. Proof: full run = before, 75/75; Rayman's trees dumped from the rumble build
+    (`tools/local/dc_rumble_check.py`): 9 of 12 equal to the Dreamcast's with the calls, the
+    other 3 (behaviours 4, 14, macro 7) differ only outside the calls (other actors' variable
+    numbers, the added `SetAGO`), as measured before.
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
