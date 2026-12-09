@@ -38,7 +38,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad rumble: inventory and design done (2026-12-09), implementation next
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
-**Planned:** macOS; Homebrew ports (PSP, Wii U); Vulkan renderer: GPU transform and lighting, ray and path tracing.
+**Planned:** macOS; Homebrew ports (PSP, Wii U); Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing.
 
 Every change is measured with a regression harness (fixed input, engine state hashed every frame,
 compared against a baseline).

@@ -3353,6 +3353,35 @@ lighting) stays as it is and stays the reference.
   | fog light, `vComputeFogEffect` | shader fog, later volumetric in the path tracer |
   | additive / emissive materials | light sources of the path tracer |
 
+**Physics: particles, debris, enemy parts (added 09.12.2026, user).** A physics simulation on
+the GPU for what the game only shows: particles and debris that fall, bounce, roll and settle on
+the level's geometry, and parts that fly off enemies and objects.
+- *Measured (09.12.2026):* the particles the game shows are mostly AGO parts (`AGO/AGO.c`,
+  `AGO_vCreatePart` / `AGO_vAddParticle`, 83 part types, started by scripts' `SetAGO` and engine
+  events); their motion (`AGO_vProcessPart`) is a fall with fixed gravity constants, straight moves
+  and "go to" moves, with no collision with the world; they are processed on the draw path
+  (`AGO_vProcessAllParts`; with `RAYMAN2_HIGH_FRAMERATE` once per step). Beside them the `PRT`
+  sources (`PrtSrc.c`, point, segment and sprite particles, `PrtMeca.c`). Actors move by the game
+  logic's dynamics and collision (`DNM`, `MEC`, `COL`).
+- *Rule:* the simulation never feeds the game logic. It runs on drawn copies only (spawned from
+  the original part or event, with its position, speed and material), so the logic stays
+  deterministic and every logic field of the regression run is unchanged with physics on;
+  actors keep the engine's own dynamics. The original motion stays as the "classic" setting.
+- *GPU form* (a row for the table above): AGO parts and `PRT` particles simulated in a compute
+  pass, collision against the current sector's collision geometry (`COL`, uploaded at level
+  load as the elements are) or the depth buffer, contact friction and restitution from the
+  game material where it has them; settled debris kept for a set time, then faded.
+- *Enemy parts, inventory first:* which actors break into parts or lose parts (destroyed
+  planks and barrels, defeated enemies), and whether those parts are actors (logic: stay as they
+  are) or drawn parts (AGO, animation channels): only drawn copies get physics, e.g. an
+  enemy's channels thrown as rigid bodies when its death is drawn.
+- *Simulator, open:* a small compute solver of our own (particles, spheres, boxes against
+  triangles) or a third-party library on the CPU (licence, C++ beside a C engine, x86 and x64);
+  decided after the inventory, by what the effects need.
+- *Placement:* step VKP after VK2 (it needs the compute passes of VK1 and the frame packet of
+  VK2; it simulates on the render side at the step time, drawn blended as the rest); independent
+  of ray tracing.
+
 **Threads.** The console model: the CPU builds list N+1 while the GPU runs list N. GLI fills a
 frame packet (instances, matrices, lights, 2D lists) instead of drawing; a render thread records
 Vulkan from it while the engine runs the next step. Game logic stays on one thread and
@@ -3368,6 +3397,7 @@ profiler asks for it. Depends on the step / draw split of `RAYMAN2_HIGH_FRAMERAT
 | VK0 | GliVK with the 42 entry points (GL3's form on Vulkan) | suite `--vk` = `base_modern`; `shotdiff` against GL3 ~0 |
 | VK1 | hardware transform and lighting: resident elements, classic lighting in shaders, morph / sinus in compute | suite unchanged; `shotdiff` against VK0 within tolerance; CPU per frame down (Tracy) |
 | VK2 | render thread and frame packet | suite unchanged; frame time distribution |
+| VKP | physics on the GPU for drawn copies: AGO / `PRT` particles and debris with collision against the sector's geometry; enemy parts after their inventory; classic = original motion | suite: every logic field unchanged with physics on (only drawn counts may differ); screenshots; GPU time per frame |
 | VK3 | raster fidelity: per-pixel lighting, HDR + tone map, MSAA / SSAA, anisotropic filtering, render scale | screenshots; classic setting still = VK1 |
 | VK4 | hybrid ray tracing (ray queries): shadows, mirror and water reflections, ambient occlusion | screenshots and frame time on the Arch box |
 | VK5 | path tracing: many-light sampling, emissive materials, sky from the level's sky object, accumulation, denoiser, FSR; RLI replaced (first try) | reference images from long accumulation |
@@ -3379,6 +3409,8 @@ VK2 after `RAYMAN2_HIGH_FRAMERATE` (it needs the step / draw split; unblocked 09
 the Arch box.
 
 **Open questions.**
+- Physics: own compute solver or a library; which enemies and objects have parts to throw;
+  whether settled debris needs a budget per sector (memory, GPU time).
 - Denoiser: own (spatio-temporal variance-guided type) or third-party; decided at VK5.
 - 32-bit Vulkan drivers and ray tracing; macOS (MoltenVK) ray tracing: unchecked, not needed by
   the decisions above.

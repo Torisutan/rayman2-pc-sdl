@@ -20,7 +20,7 @@ change when measurements say so. Latest release: v0.5.0 (2026-12-08).
 | later | Gamepad hotplug | **done** (2026-12-09) | next release |
 | later | Gamepad rumble | inventory and design done (2026-12-09), implementation next | |
 | later | Homebrew ports (PSP, Wii U) | open | |
-| later | Vulkan renderer: GPU transform and lighting, ray and path tracing | planned (2026-12-07) | |
+| later | Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing | planned (2026-12-07; physics 2026-12-09) | |
 | later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open | |
 
 ## v0.1: modern build (done)
@@ -106,7 +106,9 @@ any refresh rate, drawing positions interpolated between the last two logic step
 
 ## Later: Vulkan renderer
 A second renderer beside the existing ones: transform and lighting on the GPU, a render thread,
-then higher fidelity up to ray and path tracing (x64, FSR). The first step, a Vulkan driver of the
+then higher fidelity up to ray and path tracing (x64, FSR). A GPU physics step simulates what is
+only drawn: particles and debris that bounce and settle on the level, parts thrown off enemies
+and objects; it never feeds the game logic, so the game plays exactly as before. The first step, a Vulkan driver of the
 existing interface, needs no engine change and may come earlier; the rest follows Phase 4, the
 x64 builds and v0.6. Plan: PLAN, "Vulkan renderer" (07.12.2026).
 
