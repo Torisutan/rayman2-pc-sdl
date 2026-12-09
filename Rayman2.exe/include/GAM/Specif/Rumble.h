@@ -46,6 +46,13 @@ extern void GAM_fn_vSetRumble(long lRumble);
 extern long GAM_fn_lGetRumble(void);
 
 /**********************************************************************************************/
+/* Name: GAM_fn_vRumbleAfterLoad */
+/* Goal: After a level load: the Dreamcast's vibration calls inserted in the trees of the */
+/*       models that have them (GAM/Specif/RumbleSites.h), motors stopped */
+/**********************************************************************************************/
+extern void GAM_fn_vRumbleAfterLoad(void);
+
+/**********************************************************************************************/
 /* Name: GAM_fn_vStopRumble */
 /* Goal: Motors stopped and a pending request dropped (pause) */
 /**********************************************************************************************/

@@ -23,6 +23,9 @@
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GAM/GAM_advset.h"
 #endif
+#if defined(RAYMAN2_RUMBLE)
+#include "GAM/Specif/Rumble.h"
+#endif /* RAYMAN2_RUMBLE */
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCLoad.h"
 #endif
@@ -1206,6 +1209,9 @@ void fn_vInitLevelLoop(void)
 #ifdef RAYMAN2_ADVANCED_SETTINGS
     GAM_fn_vAdvancedSettingsAfterLoad();
 #endif
+#if defined(RAYMAN2_RUMBLE)
+    GAM_fn_vRumbleAfterLoad();
+#endif /* RAYMAN2_RUMBLE */
 
     szSaveFirstName[0] = '\0';
     GLI_PC_fn_vReadIniString((char *)GAM_LL_szRegSection, (char *)GAM_LL_szRegLanguage, sizeof(szSaveFirstName), szSaveFirstName);

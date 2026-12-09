@@ -14,8 +14,16 @@
  */
 #if defined(RAYMAN2_RUMBLE)
 
+#include <stdlib.h>
+#include <string.h>
 #include "AI/AI_types.h"
+#include "AI/AI_Struc.h"
 #include "AI/GSParam.h"
+#include "AI/StrIntel.h"
+#include "GAM/GAM_globals.h"
+#include "GAM/GAM_types.h"
+#include "GAM/ObjType.h"
+#include "HIE/HIE_types.h"
 #include "INO/INO_rumble.h"
 #include "GAM/Specif/Rumble.h"
 
@@ -98,6 +106,222 @@ void GAM_fn_vStopRumble(void)
 {
     gs_bRumbleRequest = 0;
     INO_fn_vRumble(0, 0, 0);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  The calls at load: each tree with sites gets a new node array, the PC's nodes with the
+  calls inserted (the procedure node at the site's depth, its arguments below), the cached
+  node skips cleared (the interpreter computes them again on first use). A tree whose node
+  count is not the measured one is left as it is. Trees of the fix are done once and kept;
+  those of a level are done at each load of it, the previous level's arrays freed.
+ ----------------------------------------------------------------------------------------
+ */
+#define GAM_C_ucRumbleIntel     0
+#define GAM_C_ucRumbleReflex    1
+#define GAM_C_ucRumbleMacro     2
+
+typedef struct GAM_tdstRumbleNode_
+{
+    unsigned char ucDepth;      /* below the call */
+    unsigned char eType;
+    unsigned long ulValue;      /* a real's bits for E_ti_Real */
+} GAM_tdstRumbleNode;
+
+typedef struct GAM_tdstRumbleSite_
+{
+    const char   *szModel;
+    unsigned char ucKind;       /* GAM_C_ucRumbleIntel ... */
+    unsigned char ucBehaviour;  /* behaviour, or macro index */
+    unsigned char ucRule;
+    unsigned char bFix;
+    long          lNbNodes;     /* the PC tree, its end included */
+    long          lNode;        /* the call goes before this node */
+    unsigned char ucDepth;
+    short         wFirst;       /* in gs_a_stRumbleNode */
+    short         wNbArgNodes;
+} GAM_tdstRumbleSite;
+
+#include "GAM/Specif/RumbleSites.h"
+
+#define C_lNbRumbleSites    ((long)(sizeof(gs_a_stRumbleSite) / sizeof(gs_a_stRumbleSite[0])))
+#define C_lMaxRumbleTrees   C_lNbRumbleSites
+
+static AI_tdstNodeInterpret *gs_a_p_stRumbleFixTree[C_lMaxRumbleTrees];
+static long gs_lNbRumbleFixTrees;
+static AI_tdstNodeInterpret *gs_a_p_stRumbleLevelTree[C_lMaxRumbleTrees];
+static long gs_lNbRumbleLevelTrees;
+
+static long fn_lRumbleTreeLength(AI_tdstNodeInterpret *p_stTree)
+{
+    long l = 0;
+
+    while (!M_IsTheEndOfTree(p_stTree + l))
+        l++;
+    return l + 1;
+}
+
+static ACP_tdxBool fn_bIsRumbleTree(AI_tdstNodeInterpret *p_stTree)
+{
+    long l;
+
+    for (l = 0; l < gs_lNbRumbleFixTrees; l++)
+        if (gs_a_p_stRumbleFixTree[l] == p_stTree)
+            return TRUE;
+    for (l = 0; l < gs_lNbRumbleLevelTrees; l++)
+        if (gs_a_p_stRumbleLevelTree[l] == p_stTree)
+            return TRUE;
+    return FALSE;
+}
+
+static void fn_vSetRumbleNode(AI_tdstNodeInterpret *p_stNode, unsigned char eType, unsigned char ucDepth,
+                              unsigned long ulValue)
+{
+    memset(p_stNode, 0, sizeof(*p_stNode));
+    p_stNode->eType   = eType;
+    p_stNode->ucDepth = ucDepth;
+    if (eType == E_ti_Real)
+        memcpy(&p_stNode->uParam.xValue, &ulValue, sizeof(float));
+    else
+        p_stNode->uParam.ulValue = ulValue;
+}
+
+/* The tree of the sites [lFirst, lLast) (one tree) with their calls; NULL when it does not fit */
+static AI_tdstNodeInterpret *fn_p_stRumbleTree(AI_tdstNodeInterpret *p_stTree, long lFirst, long lLast)
+{
+    AI_tdstNodeInterpret *p_stNew;
+    long lNb = fn_lRumbleTreeLength(p_stTree), lExtra = 0, lSite, l, k = 0, a;
+
+    for (lSite = lFirst; lSite < lLast; lSite++)
+    {
+        if (gs_a_stRumbleSite[lSite].lNbNodes != lNb || gs_a_stRumbleSite[lSite].lNode >= lNb)
+            return NULL;
+        lExtra += 1 + gs_a_stRumbleSite[lSite].wNbArgNodes;
+    }
+    if ((p_stNew = (AI_tdstNodeInterpret *)malloc((size_t)(lNb + lExtra) * sizeof(AI_tdstNodeInterpret))) == NULL)
+        return NULL;
+    for (l = 0; l < lNb; l++)
+    {
+        for (lSite = lFirst; lSite < lLast; lSite++)
+        {
+            const GAM_tdstRumbleSite *p_stSite = &gs_a_stRumbleSite[lSite];
+
+            if (p_stSite->lNode != l)
+                continue;
+            fn_vSetRumbleNode(&p_stNew[k], E_ti_Procedure, p_stSite->ucDepth, 0);
+            p_stNew[k++].uId.eProcedureId = (enum tdeProcedureId_)GAM_C_uwProcedureRumble;
+            for (a = 0; a < p_stSite->wNbArgNodes; a++)
+            {
+                const GAM_tdstRumbleNode *p_stArg = &gs_a_stRumbleNode[p_stSite->wFirst + a];
+                fn_vSetRumbleNode(&p_stNew[k++], p_stArg->eType, (unsigned char)(p_stSite->ucDepth + p_stArg->ucDepth),
+                                  p_stArg->ulValue);
+            }
+        }
+        p_stNew[k] = p_stTree[l];
+        p_stNew[k++].uwNodeToSkip = 0;
+    }
+    return p_stNew;
+}
+
+/* The tree a site names in a model, NULL if the model has none there */
+static AI_tdstTreeInterpret *fn_p_stRumbleSiteTree(AI_tdstAIModel *p_stModel, const GAM_tdstRumbleSite *p_stSite,
+                                                  AI_tdstTreeInterpret **p_p_stCurrent)
+{
+    AI_tdstScriptAI *p_stScript;
+    AI_tdstComport  *p_stComport;
+
+    *p_p_stCurrent = NULL;
+    if (p_stSite->ucKind == GAM_C_ucRumbleMacro)
+    {
+        AI_tdstListOfMacro *p_stList = p_stModel->p_stListOfMacro;
+        AI_tdstMacro       *p_stMacro;
+
+        if (p_stList == NULL || p_stSite->ucBehaviour >= p_stList->ucNbMacro)
+            return NULL;
+        p_stMacro = &p_stList->p_stMacro[p_stSite->ucBehaviour];
+        *p_p_stCurrent = p_stMacro->p_stCurrentTree;
+        return p_stMacro->p_stInitTree;
+    }
+    p_stScript = (p_stSite->ucKind == GAM_C_ucRumbleIntel) ? p_stModel->p_stScriptAIIntell : p_stModel->p_stScriptAIReflex;
+    if (p_stScript == NULL || p_stSite->ucBehaviour >= p_stScript->ulNbComport)
+        return NULL;
+    p_stComport = (AI_tdstComport *)p_stScript->p_stComport + p_stSite->ucBehaviour;
+    if (p_stSite->ucRule >= p_stComport->ucNbRules)
+        return NULL;
+    return &p_stComport->p_stRules[p_stSite->ucRule];
+}
+
+static void fn_vRumbleModel(AI_tdstAIModel *p_stModel, const char *szModel)
+{
+    long lFirst, lLast;
+
+    for (lFirst = 0; lFirst < C_lNbRumbleSites; lFirst = lLast)
+    {
+        const GAM_tdstRumbleSite *p_stSite = &gs_a_stRumbleSite[lFirst];
+        AI_tdstTreeInterpret *p_stTree, *p_stCurrent;
+        AI_tdstNodeInterpret *p_stOld, *p_stNew;
+
+        for (lLast = lFirst + 1; lLast < C_lNbRumbleSites
+             && strcmp(gs_a_stRumbleSite[lLast].szModel, p_stSite->szModel) == 0
+             && gs_a_stRumbleSite[lLast].ucKind == p_stSite->ucKind
+             && gs_a_stRumbleSite[lLast].ucBehaviour == p_stSite->ucBehaviour
+             && gs_a_stRumbleSite[lLast].ucRule == p_stSite->ucRule; lLast++)
+        {
+        }
+        if (strcmp(p_stSite->szModel, szModel) != 0)
+            continue;
+        if ((p_stTree = fn_p_stRumbleSiteTree(p_stModel, p_stSite, &p_stCurrent)) == NULL
+            || (p_stOld = p_stTree->p_stNodeInterpret) == NULL || fn_bIsRumbleTree(p_stOld))
+            continue;
+        if (p_stSite->bFix ? gs_lNbRumbleFixTrees >= C_lMaxRumbleTrees : gs_lNbRumbleLevelTrees >= C_lMaxRumbleTrees)
+            continue;
+        if ((p_stNew = fn_p_stRumbleTree(p_stOld, lFirst, lLast)) == NULL)
+            continue;
+        if (p_stSite->bFix)
+            gs_a_p_stRumbleFixTree[gs_lNbRumbleFixTrees++] = p_stNew;
+        else
+            gs_a_p_stRumbleLevelTree[gs_lNbRumbleLevelTrees++] = p_stNew;
+        p_stTree->p_stNodeInterpret = p_stNew;
+        /* a macro's current script runs the init one until the script changes it */
+        if (p_stCurrent != NULL && p_stCurrent != p_stTree && p_stCurrent->p_stNodeInterpret == p_stOld)
+            p_stCurrent->p_stNodeInterpret = p_stNew;
+    }
+}
+
+static void fn_vRumbleWalk(HIE_tdstSuperObject *p_stSO)
+{
+    HIE_tdstSuperObject *p_stChild;
+
+    if (p_stSO == NULL)
+        return;
+    if (p_stSO->ulTypeOfLinkedObject == HIE_C_ulActor && p_stSO->hLinkedObject.p_Void != NULL)
+    {
+        tdstEngineObject *p_stObject = (tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
+        AI_tdstBrain     *p_stBrain = (AI_tdstBrain *)p_stObject->h_Brain;
+
+        if (p_stObject->h_StandardGame != NULL && p_stBrain != NULL && p_stBrain->p_stMind != NULL
+            && p_stBrain->p_stMind->p_stAIModel != NULL)
+        {
+            tdhHandleToObjectTypeElement hElement;
+            unsigned long ulIndex;
+
+            LST2_M_DynamicGetElementNumber(&g_stObjectTypes.hModelType, hElement,
+                                           (unsigned long)p_stObject->h_StandardGame->otObjectModelType, ulIndex);
+            if (hElement != NULL && hElement->szName != NULL)
+                fn_vRumbleModel(p_stBrain->p_stMind->p_stAIModel, hElement->szName);
+        }
+    }
+    for (p_stChild = p_stSO->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
+        fn_vRumbleWalk(p_stChild);
+}
+
+void GAM_fn_vRumbleAfterLoad(void)
+{
+    /* the trees of the previous level went with its memory */
+    while (gs_lNbRumbleLevelTrees > 0)
+        free(gs_a_p_stRumbleLevelTree[--gs_lNbRumbleLevelTrees]);
+    GAM_fn_vStopRumble();
+    fn_vRumbleWalk(gp_stDynamicWorld);
 }
 
 #endif /* RAYMAN2_RUMBLE */
