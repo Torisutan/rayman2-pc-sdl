@@ -163,7 +163,7 @@ CMake options (default in brackets):
 | `R2_USER_FOLDER` | on | ubi.ini, options and saves in the user's folders |
 | `R2_LANGUAGE_ONCE` | on | Language screen only until a language was chosen |
 | `R2_ADVANCED_SETTINGS` | on | Port Options page in place of the website entry |
-| `R2_RUMBLE` | off | Gamepad rumble from the Dreamcast's vibration calls (work in progress) |
+| `R2_RUMBLE` | on | Gamepad rumble from the Dreamcast's vibration calls |
 | `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast levels (work in progress) |
 | `R2_WIDE_LEVELS` | off | Level data read at the retail layout for wide pointers (work in progress) |
 | `R2_HIGH_FRAMERATE` | on | Game logic at a fixed 60 Hz step on every display |

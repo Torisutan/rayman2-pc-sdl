@@ -29,7 +29,7 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   frames drawn between two logic steps show the step as it is, without blending.
 - Port Options page: the Dreamcast levels entry is now the last one, so the cursor starts on an
   entry that can be changed; the page makes room for up to seven entries.
-- **Gamepad rumble** (SDL builds, CMake `R2_RUMBLE`, off by default for now): the Dreamcast
+- **Gamepad rumble** (SDL builds, CMake `R2_RUMBLE`, on by default): the Dreamcast
   version's vibration is carried over to the PC's scripts: Rayman's helicopter, hits, crushes,
   rocket barrel, death and falls, and the planks, nets, bridges, bastions, climbing walls, the
   pontoon, the rideable shell and the trampoline web. Each request's strength and motor mix come

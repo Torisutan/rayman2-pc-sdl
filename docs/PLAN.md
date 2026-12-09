@@ -3193,9 +3193,9 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     shift already seen in `YLT_Helico`). Alignment now 10 anchored, 54 equal, 71 open call
     lines (`build/aidump_rumble2/align.txt`); the site table's macro rows carry the model's
     macro index.
-  - *Open (09.12.2026):* `R2_RUMBLE` on by default for releases (the regression gates then
-    build with it off, or their baselines are re-recorded for the planks' bit 30): after the
-    user's play test (U6).
+  - *Default (user, 09.12.2026, after the play test):* `R2_RUMBLE` on by default, so releases
+    ship it; the regression gates build with `-DR2_RUMBLE=OFF` and keep their baselines (their
+    existing build folders keep the cached off).
   - *Core (U1, 09.12.2026; define `RAYMAN2_RUMBLE`, CMake `R2_RUMBLE`, off by default):*
     `fn_p_stRumbleProcedure` (`GAM/Specif/Rumble.c`) is the console's procedure 527 at a row past
     the PC's (514; 515 in Dreamcast mode, past its dummy row, where `DCConv.c` now maps 527), so

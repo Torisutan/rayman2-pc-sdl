@@ -188,7 +188,7 @@ if(R2_ADVANCED_SETTINGS)
 endif()
 # Gamepad rumble: the Dreamcast's vibration request as a script procedure (GAM/Specif/Rumble.c),
 # sent to the SDL gamepads (INO/INO_rumble.h); docs/PLAN.md "Gamepad rumble".
-option(R2_RUMBLE "Gamepad rumble from the Dreamcast's vibration calls (RAYMAN2_RUMBLE, docs/PLAN.md Gamepad rumble; work in progress)" OFF)
+option(R2_RUMBLE "Gamepad rumble from the Dreamcast's vibration calls (RAYMAN2_RUMBLE, docs/PLAN.md Gamepad rumble)" ON)
 if(R2_RUMBLE)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/Rumble.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_RUMBLE)
