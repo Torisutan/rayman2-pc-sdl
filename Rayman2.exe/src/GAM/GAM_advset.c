@@ -19,10 +19,10 @@
   - the page behaviour: the options page's back rules (to the main menu, the cursor put
     back on entry 4) and a confirm rule that calls procedure 0x171 with the page's action
     string, then draws the page again.
-  With RAYMAN2_HIGH_FRAMERATE the page has a second entry, the vertical sync: the setup's
-  entry 1 statements repeated for entry 2 (lines as the sound page's two entries), and the
-  confirm rule chooses the action by the selected entry, as the options page's own confirm
-  rule chooses its page ("If dsgvar = n Then").
+  With RAYMAN2_HIGH_FRAMERATE the page has two more entries, the vertical sync and the frame
+  limit: the setup's entry 1 statements repeated for entries 2 and 3, and the confirm rule
+  chooses the action by the selected entry, as the options page's own confirm rule chooses
+  its page ("If dsgvar = n Then").
   The Menu level has two models of the menu actor whose design variables are numbered
   differently: the selected entry is read from the setup's choice in the options page's
   confirm rule ("If dsgvar = 2 Then"), the entry states from the setup (the array whose line 0
@@ -61,6 +61,7 @@
 #define C_szActionDreamcast     "R2:AdvancedSettings:DreamcastLevels"
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #define C_szActionVSync         "R2:AdvancedSettings:VSync"
+#define C_szActionFrameLimit    "R2:AdvancedSettings:FrameLimit"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
@@ -76,14 +77,14 @@
 #define C_lStateNormal          2
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-#define C_lNbEntries            2
-/* lines of the sound page's two entries */
-#define C_lEntry1Line           400
-#define C_lEntry2Line           600
+#define C_lNbEntries            3
+/* the entries' lines, the title on 150 */
+#define C_lEntry1Line           350
+#define C_lEntryLineStep        150
 #else
 #define C_lNbEntries            1
 #endif /* RAYMAN2_HIGH_FRAMERATE */
-/* nodes added to the copied setup: one "dsgvar [2] := value" per entry array (six) */
+/* nodes added to the copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
 #define C_lPageExtraNodes       (5 * 6 * (C_lNbEntries - 1))
 
 #define C_lMaxPatchedTrees      8
@@ -151,6 +152,27 @@ static char *const gs_a_szVSyncOff[] =
     "/C:VSYNC - NO",
     "/C:VSYNC - AUS"
 };
+static char gs_szActionFrameLimit[] = C_szActionFrameLimit;
+static char *const gs_a_szFrameLimit[] =
+{
+    "/C:FPS LIMIT - %s",
+    "/C:LIMITE FPS - %s",
+    "/C:L\xEDMITE FPS - %s",
+    "/C:LIMITE FPS - %s",
+    "/C:FPS-LIMIT - %s"
+};
+static char *const gs_a_szUnlimited[] =
+{
+    "UNLIMITED",
+    "ILLIMIT\xE9",
+    "SIN L\xEDMITE",
+    "ILLIMITATO",
+    "UNBEGRENZT"
+};
+/* the entry's values in turn, 0: no limit */
+static const long gs_a_lFrameLimits[] = { 0, 30, 60, 90, 120, 144 };
+#define C_lNbFrameLimits ((long)(sizeof(gs_a_lFrameLimits) / sizeof(gs_a_lFrameLimits[0])))
+static char gs_szFrameLimitText[64];
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /*----------------------------------------------------------------------------------------*/
@@ -165,6 +187,19 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     if (hText == GAM_C_hAdvancedSettingsVSync)
         return GLD_PC_lGetVerticalSync() ? gs_a_szVSyncOn[lLanguage] : gs_a_szVSyncOff[lLanguage];
+    if (hText == GAM_C_hAdvancedSettingsFrameLimit)
+    {
+        char szValue[16];
+
+        if (GLD_PC_lGetFrameLimit() == 0)
+            sprintf(gs_szFrameLimitText, gs_a_szFrameLimit[lLanguage], gs_a_szUnlimited[lLanguage]);
+        else
+        {
+            sprintf(szValue, "%ld", GLD_PC_lGetFrameLimit());
+            sprintf(gs_szFrameLimitText, gs_a_szFrameLimit[lLanguage], szValue);
+        }
+        return gs_szFrameLimitText;
+    }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     return gs_a_szTitle[lLanguage];
 }
@@ -197,6 +232,23 @@ static void fn_vReadVSync(void)
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniVSync, sizeof(szValue), szValue);
     GLD_PC_vSetVerticalSync(strcmp(szValue, "0") != 0);
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniFrameLimit, sizeof(szValue), szValue);
+    GLD_PC_vSetFrameLimit(atol(szValue));
+}
+
+/* The next value of the frame limit entry: the first listed above the current one, after
+   the last no limit */
+static long fn_lNextFrameLimit(long lCurrent)
+{
+    long l;
+
+    for (l = 1; l < C_lNbFrameLimits; l++)
+    {
+        if (gs_a_lFrameLimits[l] > lCurrent)
+            return gs_a_lFrameLimits[l];
+    }
+    return 0;
 }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
@@ -228,6 +280,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         /* the driver asks at each flip: the change holds from the next frame on */
         GLD_PC_vSetVerticalSync(!GLD_PC_lGetVerticalSync());
         GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniVSync, GLD_PC_lGetVerticalSync() ? "1" : "0");
+        return p_stNext;
+    }
+    if (szString != NULL && strcmp(szString, C_szActionFrameLimit) == 0)
+    {
+        char szValue[16];
+
+        GLD_PC_vSetFrameLimit(fn_lNextFrameLimit(GLD_PC_lGetFrameLimit()));
+        sprintf(szValue, "%ld", GLD_PC_lGetFrameLimit());
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniFrameLimit, szValue);
         return p_stNext;
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
@@ -479,12 +540,17 @@ static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tds
 }
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-/* The patched setup's entry 1 statements "dsgvar [1] := value" repeated for entry 2 (room for
-   C_lPageExtraNodes more nodes after the lNb): its text, its lines, normal state; the number
-   of lines and the cursor's last line one more. Returns the new number of nodes. */
-static long fn_lAddSecondEntry(AI_tdstNodeInterpret *p_stNodes, long lNb)
+/* The patched setup's entry 1 statements "dsgvar [1] := value" repeated for entries 2 to
+   C_lNbEntries (room for C_lPageExtraNodes more nodes after the lNb): their texts, their
+   lines, normal state; the number of lines and the cursor's last line as many more. Returns
+   the new number of nodes. */
+static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
 {
-    long l = 0, lAdded = 0;
+    static const long a_hText[C_lNbEntries] =
+    {
+        GAM_C_hAdvancedSettingsDreamcast, GAM_C_hAdvancedSettingsVSync, GAM_C_hAdvancedSettingsFrameLimit
+    };
+    long l = 0, lAdded = 0, lMore = C_lNbEntries - 1, e;
 
     while (l < lNb)
     {
@@ -495,27 +561,31 @@ static long fn_lAddSecondEntry(AI_tdstNodeInterpret *p_stNodes, long lNb)
             && p_stNodes[l + 1].eType == E_ti_DsgVarRef && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 1]) == gs_ulDsgNbLines)
             break;
         if (!(fn_bIsArrayAffect(p_stNodes, l, lNb) && p_stNodes[l + 3].uParam.lValue == 1
-              && p_stNodes[l + 4].ucDepth == p_stNodes[l].ucDepth + 1 && lAdded + 5 <= C_lPageExtraNodes))
+              && p_stNodes[l + 4].ucDepth == p_stNodes[l].ucDepth + 1 && lAdded + 5 * lMore <= C_lPageExtraNodes))
         {
             l++;
             continue;
         }
         ulDsg = (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]);
-        memmove(p_stNodes + l + 10, p_stNodes + l + 5, (size_t)(lNb - l - 5) * sizeof(AI_tdstNodeInterpret));
-        memcpy(p_stNodes + l + 5, p_stNodes + l, 5 * sizeof(AI_tdstNodeInterpret));
-        p_stNodes[l + 8].uParam.lValue = 2;
-        if (p_stNodes[l + 9].eType == E_ti_TextRef)
-            p_stNodes[l + 9].uParam.hText = GAM_C_hAdvancedSettingsVSync;
-        else if (ulDsg == gs_ulDsgEntryState)
-            p_stNodes[l + 9].uParam.lValue = C_lStateNormal;
-        else if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
-        {
+        memmove(p_stNodes + l + 5 + 5 * lMore, p_stNodes + l + 5, (size_t)(lNb - l - 5) * sizeof(AI_tdstNodeInterpret));
+        if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
             p_stNodes[l + 4].uParam.lValue = C_lEntry1Line;
-            p_stNodes[l + 9].uParam.lValue = C_lEntry2Line;
+        for (e = 2; e <= C_lNbEntries; e++)
+        {
+            AI_tdstNodeInterpret *p_stCopy = p_stNodes + l + 5 * (e - 1);
+
+            memcpy(p_stCopy, p_stNodes + l, 5 * sizeof(AI_tdstNodeInterpret));
+            p_stCopy[3].uParam.lValue = e;
+            if (p_stCopy[4].eType == E_ti_TextRef)
+                p_stCopy[4].uParam.hText = a_hText[e - 1];
+            else if (ulDsg == gs_ulDsgEntryState)
+                p_stCopy[4].uParam.lValue = C_lStateNormal;
+            else if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
+                p_stCopy[4].uParam.lValue = C_lEntry1Line + (e - 1) * C_lEntryLineStep;
         }
-        lNb += 5;
-        lAdded += 5;
-        l += 10;
+        lNb += 5 * lMore;
+        lAdded += 5 * lMore;
+        l += 5 + 5 * lMore;
     }
     fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgNbLines, 2, 1 + C_lNbEntries);
     if (gs_bDsgLastLine)
@@ -533,7 +603,7 @@ static long fn_lCopyPageSetup(AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpre
     fn_vCopyNodes(p_stDst, p_stSetup, lSetup, (int)ucDepth - (int)p_stSetup[0].ucDepth);
     fn_vPatchPageSetup(p_stDst, lSetup, p_stIntell, bActive);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-    lSetup = fn_lAddSecondEntry(p_stDst, lSetup);
+    lSetup = fn_lAddEntries(p_stDst, lSetup);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     fn_vPatchAffectConstant(p_stDst, lSetup, gs_ulDsgSelected, 1, lSelected);
     return lSetup;
@@ -589,7 +659,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     {
         gs_szActionDreamcast
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-        , gs_szActionVSync
+        , gs_szActionVSync, gs_szActionFrameLimit
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     };
     unsigned long c;

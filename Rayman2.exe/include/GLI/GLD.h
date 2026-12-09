@@ -27,6 +27,11 @@ void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount);
    it can; the logic keeps its fixed step). Given to the driver as "GetVerticalSync". */
 void __cdecl GLD_PC_vSetVerticalSync(long lVerticalSync);
 long __cdecl GLD_PC_lGetVerticalSync(void);
+/* Frame limiter (GLI/DevLimit.c): the flip waits until 1/N second after the previous one;
+   0: no limit */
+void __cdecl GLD_PC_vSetFrameLimit(long lFramesPerSecond);
+long __cdecl GLD_PC_lGetFrameLimit(void);
+void __cdecl GLD_PC_vWaitFrameLimit(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* 0x00420360 */

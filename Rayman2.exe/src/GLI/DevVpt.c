@@ -707,6 +707,9 @@ BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, enum Synchro eSynchro
     while (GLD_PC_g_bSwapingDevice)
         ;
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    GLD_PC_vWaitFrameLimit();
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     {
         void (__cdecl *pfnDrvFlip)(void) =
             (void (__cdecl *)(void))*GLI_DRV_vFlipDeviceWithSyncro_;
