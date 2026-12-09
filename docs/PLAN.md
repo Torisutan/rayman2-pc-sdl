@@ -3067,8 +3067,8 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     each level's `INFO.LOG`): 24 calls in the fix, all in Rayman's model (`YLT_Helico`,
     `CHG_RaymanPaf` hit, `CHG_RayPafEcrase` crushed, `YLT_TonneauFuseeComport` rocket barrel,
     `BNT_RayPafAttendLaMort` death, `YLT_ChuteInfinie` fall, `BNT_DansLeSiegeRusse`,
-    `BNT_PafElectrique`, 4 in macros), arguments a 15-79, b 0-7 (once a function result); 125
-    calls in 22 of 78 levels, all in level actors: planks cracking / exploding and their rumble
+    `BNT_PafElectrique`, 4 in macros), arguments a 15-79, b 0-7 (once a function result); 112
+    calls in 20 of 78 levels (one, `B_TOILE`, Dreamcast-only), all in level actors: planks cracking / exploding and their rumble
     reflexes (`STN_planches`, Nave, Cask, Learn_31, Ski_60, Chase_10), nets, climbing walls,
     bastions, bridges (`DS1_*_Rumble_Rfx`), the rideable shell (`MIC_Obus_Complexe` rodeo,
     destruction, gliding: Astro, Ile, Plum_20, Rhop, Rodeo, Whale_05), the trampoline web
@@ -3098,7 +3098,26 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     "continuous vibration" field and its samples pair continuous vibration with an auto-stop
     time; that flag 1 (bit 0 of the condition's first byte) is that field is read from the field
     order, not stated (KallistiOS names the bit "pulse", by its own account from guesses).
-  - *Open:* the 19 open sites (user decision); the PC's macro identity at run time (the dump numbers
+  - *Complete (09.12.2026):* a raw scan of every dword of the fix and the 78 level images for a
+    node "procedure 527" (`tools/local/dc_rumble_raw.py`) finds exactly the walk's calls: 24 in
+    the fix, 112 in the levels. Sites are keyed by model, so every PC level using a model with
+    calls gets them, not only the 19 dumped.
+  - *Decided (user, 09.12.2026), the 19 open sites, each by its nearest PC point
+    (`tools/local/dc_rumble_view.py`: both trees side by side, nodes named):* all carried over
+    with the Dreamcast's own code around the call. Rayman hit (`CHG_RaymanPaf`, PC behaviour
+    14): the Dreamcast's If/Else (state 3: 60, 5; else 15, 4) at the start of the PC's branch
+    (PC node 366). Rocket barrel (`YLT_TonneauFuseeComport`, 19): its Else branch with (45, 2)
+    after the PC's Then branch (PC node 15). Shell gliding (`MIC_Obus_Complexe` 12) at the PC
+    rule's start; planks 1 and net 1 before the PC's behaviour change; the plank explosion
+    (planks 3) inside the Dreamcast's "if Rayman stands on me". The Dreamcast-only reflexes
+    (nets, planks, bastions, bridges, climbing walls: "if Rayman stands on me: rumble (20, 2),
+    custom bit 30 on; else if bit 30: stop, bit 30 off"; the pontoon's: rumble (30, 3) /
+    stop, under `If8`) carried over as new reflex behaviours, switched on where the Dreamcast
+    does (e.g. the net's `ChangeMyComportAndMyReflex` in place of the PC's
+    `ChangeMyComport`). So the unit carried over is the Dreamcast's block, not only the call.
+    To check first: custom bit 30 unused by these PC models; where the Dreamcast switches each
+    reflex on.
+  - *Open:* the PC's macro identity at run time (the dump numbers
     macros in order of first use, the engine needs the model's macro index).
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
@@ -4581,7 +4600,7 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
 - Gate baselines `base_modern`, `base_clang`, `base_vc5` predate the x87 arithmetic series:
   re-record them (twice, identical) before the next gate comparison.
 - Gamepad rumble source (inventory 09.12.2026, "Gamepad rumble: inventory"): the Dreamcast's
-  149 script calls carried over to the PC's matching behaviours, an event list in the fork's
+  136 script calls carried over to the PC's matching behaviours, an event list in the fork's
   code, or rumble only with the Dreamcast levels. Decided 09.12.2026 (user): carry the calls over.
 - License: none so far, same as upstream.
 - Renderer choice in the game (user goal, 2026-11-25). The linked-in drivers are additive and
