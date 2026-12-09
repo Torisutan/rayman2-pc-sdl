@@ -3076,9 +3076,23 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   - *PC data:* the PC's procedure table has no number for it (514 vs 530 entries, the console's
     extra ones unmatched), so **the PC levels carry no rumble calls**; the same behaviours exist
     there without them.
+  - *Decided (user, 09.12.2026):* carry the Dreamcast calls over to the PC's matching behaviours.
+  - *Alignment measured (09.12.2026):* the PC trees of the 19 PC levels with calls, dumped in one
+    launch (`tools/local/aidump.inc`, now chaining `R2_AIDUMP_LEVELS`), against the Dreamcast
+    trees with the calls removed and the console's numbers translated
+    (`tools/local/dc_rumble_align.py DCDATA DUMPDIR --table`; key: model name, INTEL / REFLEX
+    behaviour index, rule; macros by content). **47 distinct call sites:** 15 in trees equal to
+    the PC's, 13 anchored (both neighbours of the insertion point in blocks equal between the
+    two trees: sequence match), 19 open: 12 in reflex behaviours only the Dreamcast has
+    (`*_rfx_rumble` of the planks, nets, bastions, bridges, climbing walls; the pontoon's reflex
+    1), started by code the Dreamcast added (planks: "if Rayman stands on me: rumble, custom bit
+    30 on"), and 7 in code the Dreamcast rewrote around the call (Rayman's behaviours 14 and 19,
+    the shell's 12, the planks' 1 and 3, the net's 1). The Dreamcast also changed Rayman's
+    scripts elsewhere (e.g. `SetAGO` calls), so whole-tree equality is not the test.
   - *Open:* the unit of the auto-stop time and of the frequency, the meaning of flag 1 (Sega's
     library documentation not at hand), so the length of one pulse on the pad is not measured;
-    where PC rumble events come from (user decision, "Open decisions").
+    the 19 open sites (user decision); the PC's macro identity at run time (the dump numbers
+    macros in order of first use, the engine needs the model's macro index).
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.
@@ -4561,7 +4575,7 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
   re-record them (twice, identical) before the next gate comparison.
 - Gamepad rumble source (inventory 09.12.2026, "Gamepad rumble: inventory"): the Dreamcast's
   149 script calls carried over to the PC's matching behaviours, an event list in the fork's
-  code, or rumble only with the Dreamcast levels. Asked 09.12.2026.
+  code, or rumble only with the Dreamcast levels. Decided 09.12.2026 (user): carry the calls over.
 - License: none so far, same as upstream.
 - Renderer choice in the game (user goal, 2026-11-25). The linked-in drivers are additive and
   chosen by name (`GLI_DllFile`), so a choice "after restart" only writes that key. Switching
