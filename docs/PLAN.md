@@ -648,6 +648,23 @@ feature, work starts now, one step per session.
    Proof: factor 1 = `fr_off` 75/75; factor 0.5 every logic field unchanged, only `drv.2d`
    differs (33 parts, 311 lines: 2D elements placed through the blended camera); VC5 with
    the gate defines compiles (218/218).
+   Step 5 finding (09.12.2026), before any change: the grouping of steps into display frames
+   reaches logic. Harness `R2_REGRESS_STEPS=N` (N steps in every display frame, as a display
+   slower than the step). Full GL3 run, 2 steps per frame, against `fr_off` with the drawn
+   counts set aside (`tools/local/fr/nodrv.py`): 75/75 parts differ, first at each level's
+   first playing line in `world.game` (custom bits). Probe with the draw-written visibility
+   bits masked out of the hash (`GAM_C_CustBitOutOfVisibility`, `GAM_C_UselessCulling`; both
+   runs masked): 17 parts become identical, 59 still differ, first `world.matrix` on the
+   second line of every suite scenario, later `world.dsg`, `world.game`, `rnd.index`. So at
+   least two draw-written states feed the steps that have no draw: the visibility bits (set
+   by the character culling of the send) and something read in the first steps (candidates,
+   not checked: the fix viewport's attributes filled by the draw request and read by the AI,
+   the AGO parts' `rand()` that `fnRandomPad` shares). With one step per draw (60 Hz and
+   above) nothing changes (rows 4a-4c proofs); below 60 Hz the logic differs from the
+   original's one-logic-frame-per-draw anyway (fixed step), but it should not depend on how
+   steps are grouped. Open decision (row 5g): run what the logic reads from the draw in every
+   step (the character culling without sending: a cost exactly when the display is slow),
+   or accept that steps without a draw read the last draw's visibility, documented.
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.
