@@ -362,6 +362,10 @@ void HIE_fn_vPopMatrix(void)
 
 void HIE_fn_vPushOnCameraMatrixStack(HIE_tdstSuperObject *_hSprObj)
 {
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    if (HIE_fn_bPushOnBlendedCameraMatrixStack(_hSprObj))
+        return;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     HIE_fn_bPushOnCameraMatrixStack(_hSprObj->hLocalMatrix);
 }
 

@@ -578,6 +578,11 @@ void GAM_fn_vEngine(void)
     M_IfCanDoDraw()           /* counts per draw (SCT/Sector.c) */
     SHW_fn_vInitShadowCounter();
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    M_IfCanDoFullStep()       /* the positions the draws after this step blend from */
+    HIE_fn_vSnapshotLocalMatrices(gp_stDynamicWorld, &g_stEngineStructure.stViewportAttr);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
     M_IfCanDoFullStep()
     if (!fn_bIsEngineInPause())
     {
@@ -679,9 +684,16 @@ void GAM_fn_vEngine(void)
         fn_vSendBackGroundColor(hCamSector);
 
         PRF_fn_vStartChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+        /* the main view is drawn between the last two steps */
+        HIE_fn_vBeginBlend(&g_stEngineStructure.stViewportAttr, GAM_fn_xGetBlendFactor());
+#endif /* RAYMAN2_HIGH_FRAMERATE */
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
             &stCameraPos, GAM_g_hDevice3D, GAM_g_hViewport3D, &g_stEngineStructure.stViewportAttr,
             hCamSector, GAM_g_ulDisplayMode);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+        HIE_fn_vEndBlend();
+#endif /* RAYMAN2_HIGH_FRAMERATE */
         PRF_fn_vStopChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 
         if (GAM_g_ucMirrorDisplayMode)

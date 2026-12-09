@@ -13,6 +13,9 @@ void __cdecl REGRESS_fn_vBeforeFrame(void);
 long __cdecl REGRESS_fn_lStepsToDo(void);
 /* Called before a draw without a step: its driver sends are not counted. */
 void __cdecl REGRESS_fn_vBeforeDraw(void);
+/* Where the draws stand between two steps while a run is active (R2_REGRESS_BLEND, default 1:
+   on the step): nonzero = *p_xFactor was set. */
+int  __cdecl REGRESS_fn_bGetBlendFactor(float *p_xFactor);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 /* Timer counter source while a run is active: nonzero = *p_stOut was set (virtual clock). */
 int  __cdecl REGRESS_fn_bGetCounter(short channel, void *p_vTarget);

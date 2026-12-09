@@ -756,6 +756,13 @@ extern unsigned char fn_ucGetNumberOfRLIFromCharacter(HIE_tdstSuperObject *hSprO
 
 POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void)
 {
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    /* the culling reads the step's matrix, not the blended one drawn */
+    POS_tdstCompletePosition *p_stStepMatrix = HIE_fn_p_stGetStepCameraMatrix();
+
+    if (p_stStepMatrix != NULL)
+        return p_stStepMatrix;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     return HIE_g_p_stCurrentInCamCoordsMatrix;
 }
 

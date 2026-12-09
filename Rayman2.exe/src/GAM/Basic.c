@@ -1069,6 +1069,29 @@ unsigned long GAM_fn_ulComputeStepsToDo(void)
 
     return ulSteps;
 }
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : Where the draw stands between the last two steps, 0 to 1: the part of a
+                  step the display is ahead of the logic. The display is one step behind
+                  the logic and moves at the real time's pace.
+ ----------------------------------------------------------------------------------------
+ */
+MTH_tdxReal GAM_fn_xGetBlendFactor(void)
+{
+    __int64        llBudget = (__int64)GLI_PC_g_lTickBudget;
+#ifdef RAYMAN2_REGRESS
+    float          xRegressFactor;
+
+    /* a regression run's virtual clock has no part of a step: the harness gives it */
+    if (REGRESS_fn_bGetBlendFactor(&xRegressFactor))
+        return (MTH_tdxReal)xRegressFactor;
+#endif /* RAYMAN2_REGRESS */
+
+    if (llBudget <= 0)
+        return MTH_C_ONE;
+    return (MTH_tdxReal)gs_llStepLag / (MTH_tdxReal)llBudget;
+}
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 void fn_vSaveEngineClock(void)

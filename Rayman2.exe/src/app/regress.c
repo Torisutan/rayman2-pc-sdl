@@ -20,7 +20,8 @@
  *   - R2_REGRESS_PRESENT=N: the driver presents every Nth frame only (0: never), so the run is
  *     not held to the display's refresh (fn_vFlip);
  *   - with RAYMAN2_HIGH_FRAMERATE a frame is one logic step; R2_REGRESS_DRAWS=N draws N times per
- *     step (REGRESS_fn_lStepsToDo), which must leave every line unchanged;
+ *     step (REGRESS_fn_lStepsToDo), which must leave every line unchanged; R2_REGRESS_BLEND=t
+ *     draws t of the way from the previous step (default 1, REGRESS_fn_bGetBlendFactor);
  *
  * Output (R2_REGRESS_OUT): one line per frame, "frame hash field=value ...", the state the previous
  * frame left: engine structure fields (no pointers, handles or real-time counts), main actor
@@ -95,6 +96,7 @@ static unsigned long  gs_ulRequestFrame;          /* gs_ulFrame of the last requ
 static unsigned long  gs_ulPresentEvery = 1;      /* R2_REGRESS_PRESENT (fn_vFlip) */
 #ifdef RAYMAN2_HIGH_FRAMERATE
 static unsigned long  gs_ulDrawsPerStep = 1;      /* R2_REGRESS_DRAWS (REGRESS_fn_lStepsToDo) */
+static float          gs_xBlendFactor = 1.0f;     /* R2_REGRESS_BLEND (REGRESS_fn_bGetBlendFactor) */
 static unsigned long  gs_ulDraw;                  /* display frames started so far */
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 static unsigned long  gs_ulSlot;   /* R2_REGRESS_SLOT: save folder loaded before the level (0 = none) */
@@ -230,6 +232,9 @@ int __cdecl REGRESS_fn_bActive(void)
 #ifdef RAYMAN2_HIGH_FRAMERATE
     if (fn_bEnv("R2_REGRESS_DRAWS", szBuf, sizeof(szBuf)) && atol(szBuf) > 0) {
         gs_ulDrawsPerStep = (unsigned long)atol(szBuf);
+    }
+    if (fn_bEnv("R2_REGRESS_BLEND", szBuf, sizeof(szBuf))) {
+        gs_xBlendFactor = (float)atof(szBuf);
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     if (fn_bEnv("R2_REGRESS_RECORD", szBuf, sizeof(szBuf))) {
@@ -899,6 +904,18 @@ void __cdecl REGRESS_fn_vBeforeDraw(void)
         return;
     }
     gs_ulCountSend = 0;
+}
+
+/* R2_REGRESS_BLEND=t: every draw stands t of the way from the previous step to the current one
+ * (default 1: on the step, as the original draws). The blend is display only: every t gives the
+ * same lines but the drawn counts. */
+int __cdecl REGRESS_fn_bGetBlendFactor(float *p_xFactor)
+{
+    if (!REGRESS_fn_bActive()) {
+        return 0;
+    }
+    *p_xFactor = gs_xBlendFactor;
+    return 1;
 }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 

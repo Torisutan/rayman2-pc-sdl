@@ -57,6 +57,10 @@ MTH_tdxReal POS_fn_xGetXScale(POS_tdstCompletePosition *_hMatrix);
 MTH_tdxReal POS_fn_xGetYScale(POS_tdstCompletePosition *_hMatrix);
 MTH_tdxReal POS_fn_xGetMaxScale(POS_tdstCompletePosition *_hMatrix);
 void POS_fn_vQuatToMat(MTH3D_tdstMatrix *_p_stMatrix, MTH_tdxReal _xX, MTH_tdxReal _xY, MTH_tdxReal _xZ, MTH_tdxReal _xW);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* the position _xFactor of the way between two others (POS/PosBlend.c) */
+void POS_fn_vBlendPosition(POS_tdstCompletePosition *_hDest, POS_tdstCompletePosition *_hPrev, POS_tdstCompletePosition *_hNext, MTH_tdxReal _xFactor);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 void fn_vTurnMatrixX(POS_tdstCompletePosition *_p_stMatrix, MTH_tdxReal _xAngle);
 void fn_vTurnMatrixY(POS_tdstCompletePosition *_p_stMatrix, MTH_tdxReal _xAngle);
 void fn_vTurnMatrixZ(POS_tdstCompletePosition *_p_stMatrix, MTH_tdxReal _xAngle);

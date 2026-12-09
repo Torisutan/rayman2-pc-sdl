@@ -177,6 +177,16 @@ void HIE_fn_vSendCharacterToViewport(void *hVpt, HIE_tdstSuperObject *hSprObj, l
 
 POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void);
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* The display between two logic steps (HIE/HieBlend.c) */
+void HIE_fn_vSnapshotLocalMatrices(HIE_tdstSuperObject *_hDynamicWorld, struct GLD_tdstViewportAttributes_ *_hVpt);
+void HIE_fn_vBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal _xFactor);
+void HIE_fn_vEndBlend(void);
+void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom);
+ACP_tdxBool HIE_fn_bPushOnBlendedCameraMatrixStack(HIE_tdstSuperObject *_hSprObj);
+POS_tdstCompletePosition *HIE_fn_p_stGetStepCameraMatrix(void);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
 ACP_tdxBool HIE_fn_bLoadIdentity(void);
 
 void HIE_fn_hFindAllMirrorsInHierarchy(void *hVpt, HIE_tdstSuperObject *hSprObj,

@@ -85,6 +85,9 @@ ACP_tdxBool HIE_fn_bInitCameraMatrixStack(GLD_tdxHandleToViewportAttributes _hVp
 {
 	HIE_g_lNbMatrixInCameraStack=0;
 	POS_fn_vCopyMatrix(&HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack] , &((( GLI_tdstSpecificAttributesFor3D *)_hVpt->p_vSpecificToXD)->p_stCam)->stMatrix);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+	HIE_fn_vInitBlendedCameraMatrixStack(&HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack]);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 	HIE_g_lNbMatrixInCameraStack++;
 	HIE_M_vUpdateCameraMatrixStack();
 	return OK;

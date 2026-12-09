@@ -243,6 +243,7 @@ unsigned long       fn_ulDetermineUsefulDT(void);
 extern unsigned char GAM_g_ucEnginePass;
 unsigned long       GAM_fn_ulComputeStepsToDo(void);
 void                GAM_fn_vSampleFrameTime(void);
+MTH_tdxReal         GAM_fn_xGetBlendFactor(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #include "GAM/Initeng.h"
 
