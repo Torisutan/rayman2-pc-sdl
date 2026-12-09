@@ -7,6 +7,7 @@
  ----------------------------------------------------------------------------------------
  */
 #include "GliGL3vf/GliGL3vf.h"
+#include "GliGL3vf/GLI_TexConvert.h"
 #include "GliDX6vf/clip_staging.h"
 
 #include <SDL3/SDL.h>

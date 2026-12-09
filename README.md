@@ -33,6 +33,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Port Options: Widescreen on or off
 - Port Options: Interpolation on or off
 - Gamepad rumble
+- Vulkan renderer
 
 **In progress:**
 
@@ -40,9 +41,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Own sound drivers (no retail sound DLLs): drivers can be linked in (`R2_SND_LINKED`), built in on Windows x64
 - Windows (32- and 64-bit) and Linux: builds released; per-target baselines open
 - Gamepad rumble: inventory and design done (2026-12-09), implementation next
+- Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); rest planned (2026-12-07; physics 2026-12-09)
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
-**Planned:** macOS; Homebrew ports (PSP, Wii U); Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing.
+**Planned:** macOS; Homebrew ports (PSP, Wii U).
 
 Every change is measured with a regression harness (fixed input, engine state hashed every frame,
 compared against a baseline).
@@ -154,6 +156,7 @@ CMake options (default in brackets):
 | Option | Default | Effect |
 |---|---|---|
 | `R2_USE_SDL` | off | Window, events and timers through SDL3 (needs the vcpkg toolchain) |
+| `R2_GLI_VK` | off | Build the Vulkan renderer driver module (DLL/GliVKvf.dll) |
 | `R2_REGRESS` | on | Compile in the regression harness (inactive unless R2_REGRESS_OUT is set) |
 | `R2_NO_PROTECTION` | on | Exclude the copy protection |
 | `R2_WIDESCREEN` | on | Hor+ 3D view and 4:3 UI at wide modes |

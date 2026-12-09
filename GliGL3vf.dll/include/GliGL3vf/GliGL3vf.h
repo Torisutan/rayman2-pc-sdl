@@ -205,9 +205,6 @@ long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, l
 void __cdecl GLI_fn_vFlushDraws(long bInvalidate);
 #endif /* RAYMAN2_PERFORMANCE */
 
-/* ---- Textures (ogl_tex.c) ------------------------------------------------------------ */
-void __cdecl GLI_fn_vInitTextureFormats(void);
-
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
