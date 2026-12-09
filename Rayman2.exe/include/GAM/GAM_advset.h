@@ -17,7 +17,8 @@
 #define GAM_C_hFirstAdvancedSettingsText    19000
 #define GAM_C_hAdvancedSettingsTitle        19000   /* main menu entry and page title */
 #define GAM_C_hAdvancedSettingsDreamcast    19001   /* "Use Dreamcast levels" with its value */
-#define GAM_C_lNbAdvancedSettingsTexts      2
+#define GAM_C_hAdvancedSettingsVSync        19002   /* "VSync" with its value (RAYMAN2_HIGH_FRAMERATE) */
+#define GAM_C_lNbAdvancedSettingsTexts      3
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"

@@ -140,7 +140,7 @@ CMake options (default in brackets):
 | `R2_ADVANCED_SETTINGS` | on | Port Options page in place of the website entry |
 | `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast levels (work in progress) |
 | `R2_WIDE_LEVELS` | off | Level data read at the retail layout for wide pointers (work in progress) |
-| `R2_HIGH_FRAMERATE` | off | Game logic at a fixed 60 Hz step on every display (work in progress) |
+| `R2_HIGH_FRAMERATE` | off | Game logic at a fixed 60 Hz step on every display; ubi.ini `VSync=0` (Port Options entry) lets the display run without waiting for the vertical blank (work in progress) |
 | `R2_FIX_BUGS` | on | Fix the original engine's crashes and undefined behaviour ([docs/BUGS.md](docs/BUGS.md)) |
 | `R2_PERFORMANCE` | on | Less work per frame for slow machines, same picture and game |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |

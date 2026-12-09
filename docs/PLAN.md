@@ -686,6 +686,25 @@ feature, work starts now, one step per session.
    (`lApparitionTrame`); its visibility test is the step's frame parity as before. HUD gauges
    read their step values (step 3). Proof: full GL3 runs 1 and 2 draws per step and 2 steps
    per display frame = `fr_off` 75/75; VC5 compiles.
+   Result P (09.12.2026): the vertical sync is a setting. `ubi.ini` key `VSync` in `[Rayman2]`
+   (1 default, 0 off), read at each level load by the Port Options code (so builds without
+   `RAYMAN2_ADVANCED_SETTINGS` keep the wait); the engine keeps it (`GLD_PC_vSetVerticalSync`)
+   and gives the driver a common function `GetVerticalSync`, asked at each flip, so a change
+   holds from the next frame. With 0 the GL3 driver swaps without waiting; the DX6 driver skips
+   its waits after the flip, but its fullscreen `Flip` still waits for the blank (DirectDraw's
+   no-wait flip flag belongs to a later interface; not verified here, not used). Port Options
+   page, second entry "VSYNC - ON/OFF" (five languages, drafts), only with the define: the
+   setup's entry 1 statements repeated for entry 2 (lines 400/600 as the sound page), the line
+   count and the cursor's last line one more, and a confirm rule per entry inside the setup's
+   own choice "If <selected> = n Then". Found on the way: the Menu level holds two menu models
+   numbered differently (the one after the language screen: selected entry dsgvar 16, entry
+   states 12, no first/last line pair); the page now reads its variables from the copied setup
+   (fix 66b127d). Proof: full GL3 run with the key absent = `fr_off` 75/75; menu runs with
+   `R2_REGRESS_ADVSET=1`: entry 2 toggled writes `VSync=0`, entry 1 toggled writes
+   `DreamcastLevels=1` (define on, DX6) and the define-off page still toggles entry 1 (GL3);
+   suites unaffected by construction (the harness keeps the original menu, the key is absent).
+   Open: uncapped pacing and the page's look, the user's play test (row 6 asks for the
+   measurement above 60 Hz).
 5. **Particles and effects** that move per step: blend or keep on the step, as step 3 decides.
 
 Afterwards "Animation: smoother playback" option 1 (blending animation keys) reuses step 4.

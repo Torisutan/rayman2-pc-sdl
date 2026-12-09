@@ -19,6 +19,10 @@
   - the page behaviour: the options page's back rules (to the main menu, the cursor put
     back on entry 4) and a confirm rule that calls procedure 0x171 with the page's action
     string, then draws the page again.
+  With RAYMAN2_HIGH_FRAMERATE the page has a second entry, the vertical sync: the setup's
+  entry 1 statements repeated for entry 2 (lines as the sound page's two entries), and the
+  confirm rule chooses the action by the selected entry, as the options page's own confirm
+  rule chooses its page ("If dsgvar = n Then").
   The Menu level has two models of the menu actor whose design variables are numbered
   differently: the selected entry is read from the setup's choice in the options page's
   confirm rule ("If dsgvar = 2 Then"), the entry states from the setup (the array whose line 0
@@ -55,6 +59,9 @@
 #define C_szDreamcastFix        "DCDATA/FIX.DAT"
 /* the page's action, the string parameter of procedure 0x171 in the page's confirm rule */
 #define C_szActionDreamcast     "R2:AdvancedSettings:DreamcastLevels"
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+#define C_szActionVSync         "R2:AdvancedSettings:VSync"
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -66,6 +73,18 @@
 #define C_lEntryWebsite         4       /* main menu entry of the website */
 #define C_lStateInactive        1       /* entry states: 1 inactive, 2 normal, 4 title */
 #define C_lStateTitle           4
+#define C_lStateNormal          2
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+#define C_lNbEntries            2
+/* lines of the sound page's two entries */
+#define C_lEntry1Line           400
+#define C_lEntry2Line           600
+#else
+#define C_lNbEntries            1
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+/* nodes added to the copied setup: one "dsgvar [2] := value" per entry array (six) */
+#define C_lPageExtraNodes       (5 * 6 * (C_lNbEntries - 1))
 
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
@@ -105,8 +124,34 @@ static ACP_tdxBool gs_bDreamcastLevels;
 /* the menu model's design variables (fn_bReadPageLayout) */
 static unsigned long gs_ulDsgSelected;      /* selected entry */
 static unsigned long gs_ulDsgEntryState;    /* entry states */
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+static unsigned long gs_ulDsgNbLines;       /* number of lines, the title included */
+static unsigned long gs_a_ulDsgLine[2];     /* the lines of the entries and of the cursor */
+static long gs_lNbDsgLine;
+static unsigned long gs_ulDsgLastLine;      /* the cursor's last line (first model only) */
+static ACP_tdxBool gs_bDsgLastLine;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 static char gs_szActionDreamcast[] = C_szActionDreamcast;
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+static char gs_szActionVSync[] = C_szActionVSync;
+static char *const gs_a_szVSyncOn[] =
+{
+    "/C:VSYNC - ON",
+    "/C:VSYNC - OUI",
+    "/C:VSYNC - S\xED",
+    "/C:VSYNC - S\xEC",
+    "/C:VSYNC - AN"
+};
+static char *const gs_a_szVSyncOff[] =
+{
+    "/C:VSYNC - OFF",
+    "/C:VSYNC - NON",
+    "/C:VSYNC - NO",
+    "/C:VSYNC - NO",
+    "/C:VSYNC - AUS"
+};
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /*----------------------------------------------------------------------------------------*/
 char *GAM_fn_szGetAdvancedSettingsText(long hText)
@@ -117,6 +162,10 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         lLanguage = 0;
     if (hText == GAM_C_hAdvancedSettingsDreamcast)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    if (hText == GAM_C_hAdvancedSettingsVSync)
+        return GLD_PC_lGetVerticalSync() ? gs_a_szVSyncOn[lLanguage] : gs_a_szVSyncOff[lLanguage];
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     return gs_a_szTitle[lLanguage];
 }
 
@@ -173,6 +222,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         }
         return p_stNext;
     }
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    if (szString != NULL && strcmp(szString, C_szActionVSync) == 0)
+    {
+        /* the driver asks at each flip: the change holds from the next frame on */
+        GLD_PC_vSetVerticalSync(!GLD_PC_lGetVerticalSync());
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniVSync, GLD_PC_lGetVerticalSync() ? "1" : "0");
+        return p_stNext;
+    }
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 #ifdef WIN32
     return fn_p_stShellExecuteProcedure(p_SuperObjPerso, p_stTree);
 #else
@@ -340,10 +398,59 @@ static ACP_tdxBool fn_bReadPageLayout(AI_tdstNodeInterpret *p_stConfirm, long lB
             && p_stConfirm[l + 4].eType == E_ti_Constant && p_stConfirm[l + 4].uParam.lValue == C_lStateTitle)
         {
             gs_ulDsgEntryState = (unsigned long)M_lDsgVarIdInterpret(&p_stConfirm[l + 2]);
-            return TRUE;
+            break;
         }
     }
-    return FALSE;
+    if (l >= lEnd)
+        return FALSE;
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    /* the lines of the entries and the cursor: "dsgvar [1] := n" whose line 0 differs (the
+       title above); the number of lines: "dsgvar := 2"; the first model only sets the
+       cursor's first and last lines after the selected entry: "dsgvar := 1" twice */
+    gs_lNbDsgLine = 0;
+    gs_ulDsgNbLines = 0;
+    gs_bDsgLastLine = FALSE;
+    for (l = lBegin; l < lEnd; l++)
+    {
+        AI_tdstNodeInterpret *p_stNode = p_stConfirm + l;
+
+        if (fn_bIsArrayAffect(p_stConfirm, l, lEnd) && p_stNode[3].uParam.lValue == 1 && p_stNode[4].eType == E_ti_Constant
+            && (unsigned long)M_lDsgVarIdInterpret(&p_stNode[2]) != gs_ulDsgEntryState && gs_lNbDsgLine < 2)
+        {
+            long k;
+            for (k = lBegin; k < l; k++)
+            {
+                if (fn_bIsArrayAffect(p_stConfirm, k, lEnd) && p_stConfirm[k + 3].uParam.lValue == 0
+                    && M_lDsgVarIdInterpret(&p_stConfirm[k + 2]) == M_lDsgVarIdInterpret(&p_stNode[2])
+                    && p_stConfirm[k + 4].eType == E_ti_Constant && p_stConfirm[k + 4].uParam.lValue != p_stNode[4].uParam.lValue)
+                {
+                    gs_a_ulDsgLine[gs_lNbDsgLine++] = (unsigned long)M_lDsgVarIdInterpret(&p_stNode[2]);
+                    break;
+                }
+            }
+        }
+        else if (l + 2 < lEnd && p_stNode->eType == E_ti_Operator && M_eOperatorIdInterpret(p_stNode) == C_ulOperatorAffect
+                 && p_stNode[1].eType == E_ti_DsgVarRef && p_stNode[2].eType == E_ti_Constant
+                 && p_stNode[1].ucDepth == p_stNode->ucDepth + 1 && p_stNode[2].ucDepth == p_stNode->ucDepth + 1)
+        {
+            if (p_stNode[2].uParam.lValue == 2 && gs_ulDsgNbLines == 0)
+                gs_ulDsgNbLines = (unsigned long)M_lDsgVarIdInterpret(&p_stNode[1]);
+            else if (p_stNode[2].uParam.lValue == 1 && (unsigned long)M_lDsgVarIdInterpret(&p_stNode[1]) == gs_ulDsgSelected
+                     && l + 8 < lEnd
+                     && p_stNode[3].eType == E_ti_Operator && p_stNode[4].eType == E_ti_DsgVarRef
+                     && p_stNode[5].eType == E_ti_Constant && p_stNode[5].uParam.lValue == 1
+                     && p_stNode[6].eType == E_ti_Operator && p_stNode[7].eType == E_ti_DsgVarRef
+                     && p_stNode[8].eType == E_ti_Constant && p_stNode[8].uParam.lValue == 1)
+            {
+                gs_ulDsgLastLine = (unsigned long)M_lDsgVarIdInterpret(&p_stNode[7]);
+                gs_bDsgLastLine = TRUE;
+            }
+        }
+    }
+    if (gs_lNbDsgLine != 2 || gs_ulDsgNbLines == 0)
+        return FALSE;
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+    return TRUE;
 }
 
 /* The copied control page setup made the advanced settings page's */
@@ -369,6 +476,67 @@ static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tds
                  && p_stNodes[l + 3].uParam.lValue == 1 && p_stNodes[l + 4].eType == E_ti_Constant)
             p_stNodes[l + 4].uParam.lValue = C_lStateInactive;
     }
+}
+
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* The patched setup's entry 1 statements "dsgvar [1] := value" repeated for entry 2 (room for
+   C_lPageExtraNodes more nodes after the lNb): its text, its lines, normal state; the number
+   of lines and the cursor's last line one more. Returns the new number of nodes. */
+static long fn_lAddSecondEntry(AI_tdstNodeInterpret *p_stNodes, long lNb)
+{
+    long l = 0, lAdded = 0;
+
+    while (l < lNb)
+    {
+        unsigned long ulDsg;
+
+        /* the entry arrays come before the number of lines */
+        if (l + 1 < lNb && p_stNodes[l].eType == E_ti_Operator && M_eOperatorIdInterpret(&p_stNodes[l]) == C_ulOperatorAffect
+            && p_stNodes[l + 1].eType == E_ti_DsgVarRef && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 1]) == gs_ulDsgNbLines)
+            break;
+        if (!(fn_bIsArrayAffect(p_stNodes, l, lNb) && p_stNodes[l + 3].uParam.lValue == 1
+              && p_stNodes[l + 4].ucDepth == p_stNodes[l].ucDepth + 1 && lAdded + 5 <= C_lPageExtraNodes))
+        {
+            l++;
+            continue;
+        }
+        ulDsg = (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]);
+        memmove(p_stNodes + l + 10, p_stNodes + l + 5, (size_t)(lNb - l - 5) * sizeof(AI_tdstNodeInterpret));
+        memcpy(p_stNodes + l + 5, p_stNodes + l, 5 * sizeof(AI_tdstNodeInterpret));
+        p_stNodes[l + 8].uParam.lValue = 2;
+        if (p_stNodes[l + 9].eType == E_ti_TextRef)
+            p_stNodes[l + 9].uParam.hText = GAM_C_hAdvancedSettingsVSync;
+        else if (ulDsg == gs_ulDsgEntryState)
+            p_stNodes[l + 9].uParam.lValue = C_lStateNormal;
+        else if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
+        {
+            p_stNodes[l + 4].uParam.lValue = C_lEntry1Line;
+            p_stNodes[l + 9].uParam.lValue = C_lEntry2Line;
+        }
+        lNb += 5;
+        lAdded += 5;
+        l += 10;
+    }
+    fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgNbLines, 2, 1 + C_lNbEntries);
+    if (gs_bDsgLastLine)
+        fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgLastLine, 1, C_lNbEntries);
+    return lNb;
+}
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
+/* The control page setup copied to p_stDst (room for lSetup + C_lPageExtraNodes nodes), its
+   first node at depth ucDepth, made the page's with the cursor on entry lSelected. Returns
+   the number of nodes. */
+static long fn_lCopyPageSetup(AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p_stSetup, long lSetup,
+                              unsigned char ucDepth, AI_tdstScriptAI *p_stIntell, ACP_tdxBool bActive, long lSelected)
+{
+    fn_vCopyNodes(p_stDst, p_stSetup, lSetup, (int)ucDepth - (int)p_stSetup[0].ucDepth);
+    fn_vPatchPageSetup(p_stDst, lSetup, p_stIntell, bActive);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    lSetup = fn_lAddSecondEntry(p_stDst, lSetup);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+    fn_vPatchAffectConstant(p_stDst, lSetup, gs_ulDsgSelected, 1, lSelected);
+    return lSetup;
 }
 
 static void fn_vPatchTexts(AI_tdstNodeInterpret *p_stTree)
@@ -416,7 +584,14 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     AI_tdstComport *p_stOptions;
     AI_tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
-    long lBegin, lEnd, lSetup, lNb;
+    long lBegin, lEnd, lSetup, lNb, lEntry;
+    static char *const a_szAction[C_lNbEntries] =
+    {
+        gs_szActionDreamcast
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+        , gs_szActionVSync
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+    };
     unsigned long c;
     ACP_tdxBool bActive = fn_bDreamcastDataPresent();
 
@@ -454,23 +629,39 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stCopy;
     }
     {
-        AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + 2 + lSetup + 1);
+        /* one entry: { 0x171 <action>; <page setup> }; more: each in the setup's choice
+           "If <selected entry> = n Then" */
+        long lChoice = (C_lNbEntries > 1) ? 5 : 0;
+        AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + C_lNbEntries * (lChoice + 2 + lSetup + C_lPageExtraNodes) + 1);
         unsigned char ucStatement = (unsigned char)(p_stConfirm[3].ucDepth + 1);
+        long l = 4;
 
         if (p_stRule == NULL)
             return;
         fn_vCopyNodes(p_stRule, p_stConfirm, 4, 0);
-        p_stRule[4] = p_stSetup[0];
-        p_stRule[4].eType = E_ti_Procedure;
-        M_eProcedureIdInterpret(&p_stRule[4]) = C_ulProcShellExecute;
-        p_stRule[4].ucDepth = ucStatement;
-        p_stRule[5] = p_stRule[4];
-        p_stRule[5].eType = E_ti_String;
-        p_stRule[5].uParam.szString = gs_szActionDreamcast;
-        p_stRule[5].ucDepth = (unsigned char)(ucStatement + 1);
-        fn_vCopyNodes(p_stRule + 6, p_stSetup, lSetup, (int)ucStatement - (int)p_stSetup[0].ucDepth);
-        fn_vPatchPageSetup(p_stRule + 6, lSetup, p_stIntell, bActive);
-        p_stRule[6 + lSetup] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
+        for (lEntry = 1; lEntry <= C_lNbEntries; lEntry++)
+        {
+            unsigned char ucDepth = ucStatement;
+
+            if (lChoice > 0)
+            {
+                fn_vCopyNodes(p_stRule + l, p_stConfirm + lBegin - 5, 5, (int)ucStatement - (int)p_stConfirm[lBegin - 5].ucDepth);
+                p_stRule[l + 3].uParam.lValue = lEntry;
+                l += 5;
+                ucDepth = (unsigned char)(ucStatement + 1);
+            }
+            p_stRule[l] = p_stSetup[0];
+            p_stRule[l].eType = E_ti_Procedure;
+            M_eProcedureIdInterpret(&p_stRule[l]) = C_ulProcShellExecute;
+            p_stRule[l].ucDepth = ucDepth;
+            p_stRule[l + 1] = p_stRule[l];
+            p_stRule[l + 1].eType = E_ti_String;
+            p_stRule[l + 1].uParam.szString = a_szAction[lEntry - 1];
+            p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
+            l += 2;
+            l += fn_lCopyPageSetup(p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, bActive, lEntry);
+        }
+        p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
         gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stRule;
     }
 
@@ -486,12 +677,13 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
             if (lCall >= 0)
             {
                 lNb = fn_lTreeLength(p_stTree);
-                if ((p_stNew = fn_p_stNewTree(lNb - 2 + lSetup)) == NULL)
+                long lNew;
+
+                if ((p_stNew = fn_p_stNewTree(lNb - 2 + lSetup + C_lPageExtraNodes)) == NULL)
                     return;
                 fn_vCopyNodes(p_stNew, p_stTree, lCall, 0);
-                fn_vCopyNodes(p_stNew + lCall, p_stSetup, lSetup, (int)p_stTree[lCall].ucDepth - (int)p_stSetup[0].ucDepth);
-                fn_vPatchPageSetup(p_stNew + lCall, lSetup, p_stIntell, bActive);
-                fn_vCopyNodes(p_stNew + lCall + lSetup, p_stTree + lCall + 2, lNb - lCall - 2, 0);
+                lNew = fn_lCopyPageSetup(p_stNew + lCall, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, bActive, 1);
+                fn_vCopyNodes(p_stNew + lCall + lNew, p_stTree + lCall + 2, lNb - lCall - 2, 0);
                 p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
             }
             fn_vPatchTexts(p_stComport->p_stRules[r].p_stNodeInterpret);
