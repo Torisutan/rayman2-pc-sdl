@@ -170,6 +170,12 @@ void __cdecl PLA_fn_vCreateAndInitHeaps(void);  /* 0x0040F110 */
 /* 0x0040FE50 */
 unsigned short __cdecl PLA_fn_uwGetNbFrameInCurrAnim(HIE_tdstSuperObject *p_stSuperObject);
 
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* PlaBlend.c: the animations drawn between two frames */
+void PLA_fn_vKeepStepTime(void);
+void PLA_fn_vBlendAnimations(HIE_tdstSuperObject *_hDynamicWorld, MTH_tdxReal _xFactor);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+
 /* 0x00418A70 */
 void __cdecl fn_vFreeArrayOfElts3d(MS_tdxHandleTo3dData h_3dData);
 

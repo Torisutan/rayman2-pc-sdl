@@ -48,6 +48,9 @@ typedef struct HIE_tdstBlendMatrix_
     HIE_tdstSuperObject      *hFather;       /* a superobject that changed father is not blended */
     unsigned long             ulStep;        /* the step the entry was kept in */
     POS_tdstCompletePosition  stPrevMatrix;  /* its local matrix before that step */
+    unsigned long             ulDrawn;       /* the draw stDrawnMatrix was given for */
+    POS_tdstCompletePosition  stDrawnMatrix; /* the local matrix that draw shows (an animation
+                                                channel between two frames), else blended */
 } HIE_tdstBlendMatrix;
 
 static HIE_tdstBlendMatrix      HIE_gs_a_stBlendMatrix[HIE_C_lMaxBlendMatrix];
@@ -60,6 +63,7 @@ static POS_tdstCompletePosition HIE_gs_stStepCameraMatrix;     /* the camera aft
 static POS_tdstCompletePosition HIE_gs_stBlendedCameraMatrix;
 static MTH_tdxReal              HIE_gs_xBlendFactor = MTH_C_ONE;
 static ACP_tdxBool              HIE_gs_bBlendActive = FALSE;
+static unsigned long            HIE_gs_ulBlendDraw = 0;         /* counts the blended draws */
 static POS_tdstCompletePosition *HIE_gs_p_stBlendedViewCamera = NULL;  /* the camera holding the blend */
 
 /* The step's camera matrix stack, beside HIE_g_a_stCameraMatrixStack while it is blended */
@@ -97,6 +101,7 @@ static void HIE_fn_vStoreBlendMatrix(HIE_tdstSuperObject *_hSprObj, HIE_tdstSupe
             p_stEntry->hSprObj = _hSprObj;
             p_stEntry->hFather = _hFather;
             p_stEntry->ulStep  = HIE_gs_ulBlendStep;
+            p_stEntry->ulDrawn = 0;
             POS_fn_vCopyMatrix(&p_stEntry->stPrevMatrix, (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix);
             return;
         }
@@ -182,21 +187,27 @@ void HIE_fn_vRestartBlend(void)
 /*
  ----------------------------------------------------------------------------------------
   Description   : Before the main view is sent: the draw stands _xFactor of the way from
-                  the previous step to the current one (1: on the step, nothing blended)
+                  the previous step to the current one (1: on the step, nothing blended).
+                  TRUE: the draw is blended, the factor is in *_p_xFactor
  ----------------------------------------------------------------------------------------
  */
-void HIE_fn_vBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal _xFactor)
+ACP_tdxBool HIE_fn_bBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal *_p_xFactor)
 {
+    MTH_tdxReal _xFactor = *_p_xFactor;
     POS_tdstCompletePosition stPrevWorld, stStepWorld, stBlendedWorld;
     POS_tdstCompletePosition *p_stCamera = HIE_fn_p_stGetViewportCameraMatrix(_hVpt);
 
     HIE_gs_bBlendActive = FALSE;
     HIE_gs_bCameraStackBlended = FALSE;
     if (!HIE_gs_bBlendStepDone || p_stCamera == NULL || !MTH_M_bLess(_xFactor, MTH_C_ONE))
-        return;
+        return FALSE;
     if (MTH_M_bLess(_xFactor, MTH_C_ZERO))
         _xFactor = MTH_C_ZERO;
     HIE_gs_xBlendFactor = _xFactor;
+    *_p_xFactor = _xFactor;
+    HIE_gs_ulBlendDraw++;
+    if (HIE_gs_ulBlendDraw == 0)
+        HIE_gs_ulBlendDraw = 1;
 
     /* the camera matrix is the inverse of the camera's position: blend the positions */
     POS_fn_vCopyMatrix(&HIE_gs_stStepCameraMatrix, p_stCamera);
@@ -216,6 +227,7 @@ void HIE_fn_vBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal _
         HIE_gs_p_stBlendedViewCamera = p_stCamera;
     }
     HIE_gs_bBlendActive = TRUE;
+    return TRUE;
 }
 
 void HIE_fn_vEndBlend(void)
@@ -261,15 +273,39 @@ void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : While the draw is blended: the local matrix a kept superobject is drawn
+                  with in this draw, in place of the one blended from the previous step (an
+                  animation channel evaluated between two frames, PLA_fn_vBlendAnimations).
+                  FALSE: not kept (or changed father), it is drawn as before.
+ ----------------------------------------------------------------------------------------
+ */
+ACP_tdxBool HIE_fn_bSetDrawnLocalMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stMatrix)
+{
+    HIE_tdstBlendMatrix *p_stEntry;
+
+    if (!HIE_gs_bBlendActive)
+        return FALSE;
+    p_stEntry = HIE_fn_p_stFindBlendMatrix(_hSprObj);
+    if (p_stEntry == NULL)
+        return FALSE;
+    POS_fn_vCopyMatrix(&p_stEntry->stDrawnMatrix, _p_stMatrix);
+    p_stEntry->ulDrawn = HIE_gs_ulBlendDraw;
+    return TRUE;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : The local matrix of a superobject blended from the previous step into
-                  _p_stBuffer; NULL when it is drawn on the step (not kept, changed father,
-                  or a jump)
+                  _p_stBuffer, or the one given for this draw; NULL when it is drawn on the
+                  step (not kept, changed father, or a jump)
  ----------------------------------------------------------------------------------------
  */
 static POS_tdstCompletePosition *HIE_fn_p_stBlendLocalMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stBuffer)
 {
     HIE_tdstBlendMatrix *p_stEntry = HIE_fn_p_stFindBlendMatrix(_hSprObj);
 
+    if (p_stEntry != NULL && p_stEntry->ulDrawn == HIE_gs_ulBlendDraw)
+        return &p_stEntry->stDrawnMatrix;
     if (p_stEntry == NULL
      || POS_fn_bIsBlendJump(&p_stEntry->stPrevMatrix, (POS_tdstCompletePosition *)_hSprObj->hLocalMatrix,
                             HIE_C_xBlendMaxSqrMove, HIE_C_xBlendActorMinTrace))

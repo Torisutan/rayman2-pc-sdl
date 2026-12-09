@@ -583,7 +583,10 @@ void GAM_fn_vEngine(void)
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     M_IfCanDoFullStep()       /* the positions the draws after this step blend from */
-    HIE_fn_vSnapshotLocalMatrices(gp_stDynamicWorld, &g_stEngineStructure.stViewportAttr);
+    {
+        HIE_fn_vSnapshotLocalMatrices(gp_stDynamicWorld, &g_stEngineStructure.stViewportAttr);
+        PLA_fn_vKeepStepTime();
+    }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
     M_IfCanDoFullStep()
@@ -697,9 +700,13 @@ void GAM_fn_vEngine(void)
 
         PRF_fn_vStartChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-        /* the main view is drawn between the last two steps */
-        HIE_fn_vBeginBlend(&g_stEngineStructure.stViewportAttr,
-                           (GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden) ? MTH_C_ONE : GAM_fn_xGetBlendFactor());
+        /* the main view is drawn between the last two steps, the animations between two frames */
+        {
+            MTH_tdxReal xBlendFactor = (GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden) ? MTH_C_ONE : GAM_fn_xGetBlendFactor();
+
+            if (HIE_fn_bBeginBlend(&g_stEngineStructure.stViewportAttr, &xBlendFactor))
+                PLA_fn_vBlendAnimations(gp_stDynamicWorld, xBlendFactor);
+        }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
             &stCameraPos, GAM_g_hDevice3D, GAM_g_hViewport3D, &g_stEngineStructure.stViewportAttr,

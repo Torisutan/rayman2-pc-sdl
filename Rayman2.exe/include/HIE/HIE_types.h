@@ -181,7 +181,7 @@ POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void);
 /* The display between two logic steps (HIE/HieBlend.c) */
 struct GLD_tdstViewportAttributes_;   /* a parameter list alone would give the tag its own scope */
 void HIE_fn_vSnapshotLocalMatrices(HIE_tdstSuperObject *_hDynamicWorld, struct GLD_tdstViewportAttributes_ *_hVpt);
-void HIE_fn_vBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal _xFactor);
+ACP_tdxBool HIE_fn_bBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal *_p_xFactor);
 void HIE_fn_vEndBlend(void);
 void HIE_fn_vInitBlendedCameraMatrixStack(POS_tdstCompletePosition *_p_stBottom);
 ACP_tdxBool HIE_fn_bPushOnBlendedCameraMatrixStack(HIE_tdstSuperObject *_hSprObj);
@@ -189,6 +189,7 @@ POS_tdstCompletePosition *HIE_fn_p_stGetStepCameraMatrix(void);
 void HIE_fn_vRestartBlend(void);
 POS_tdstCompletePosition *HIE_fn_p_stGetStepViewCameraMatrix(void);
 POS_tdstCompletePosition *HIE_fn_p_stGetBlendedCharacterMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stBuffer);
+ACP_tdxBool HIE_fn_bSetDrawnLocalMatrix(HIE_tdstSuperObject *_hSprObj, POS_tdstCompletePosition *_p_stMatrix);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 ACP_tdxBool HIE_fn_bLoadIdentity(void);

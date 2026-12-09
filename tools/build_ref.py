@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 import build  # noqa: E402
 
 FORK_TUS = ["src/app/regress.c", "src/GLI/GLI_ratio.c", "src/GLI/GLI_fastload.c",
-            "src/HIE/HieBlend.c", "src/POS/PosBlend.c",
+            "src/HIE/HieBlend.c", "src/POS/PosBlend.c", "src/GAM/PlayAnim/PlaBlend.c",
             "src/GLI/DevLimit.c"]   # empty without their define
 
 

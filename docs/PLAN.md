@@ -4343,10 +4343,11 @@ language screen sets the language), `DreamcastLevels=0|1`.
 - Size: step 4 (~25 structure kinds, input mapping, PowerVR textures) goes on, over several
   sessions.
 
-## Animation: smoother playback (to evaluate)
+## Animation: smoother playback
 
 **Status:** option 1 chosen (user, 09.12.2026: "the 30 frame animations up to par with the
-frame rate of the game"); evaluation below (09.12.2026). Option 2 not pursued.
+frame rate of the game"); evaluation below (09.12.2026); built 09.12.2026 (result below). Option 2
+not pursued.
 
 **Options:**
 1. **Interpolate animation frames to 60 fps.** Blend between two stored animation frames at
@@ -4430,6 +4431,46 @@ relative to sound and the GL driver is the user's call.
   the regression runs' pictures change); a define of its own only if the user wants it switchable.
 - **Next step:** the fractional evaluation in `HieBlend.c`, proof: full GL3 run equal in every
   hashed line, frame captures of Rayman's idle and run at a fixed blend factor, define on and off.
+
+**Result (09.12.2026, built).** New `GAM/PlayAnim/PlaBlend.c` (`RAYMAN2_HIGH_FRAMERATE`, no define
+of its own); `HieBlend.c` takes a drawn matrix per kept superobject for one draw
+(`HIE_fn_bSetDrawnLocalMatrix`), used in place of the blend from the previous step; `GAM_fn_vEngine`
+keeps the anim player's time per step (`PLA_fn_vKeepStepTime`) and, when `HIE_fn_bBeginBlend` says
+the draw is blended, evaluates the characters (`PLA_fn_vBlendAnimations`). The evaluation lives
+in the PLA module (it reads the anim tables); the HIE side only swaps matrices.
+- **Which fraction (the open question above), from the code:** the anim player draws the frame
+  it computed in the step before (`PLA_fn_vDoFrame` with the current frame, then
+  `PLA_fn_vComputeNextFrame` sets the current frame to the frame of this step's time). So the pose
+  a step shows is the frame of the previous step's time, `floor(f(T[k-1]))`, and the 3D data's
+  current frame is already the next one. The draw between steps k-1 and k evaluates the channels
+  at `f(T[k-2] + x (T[k-1] - T[k-2]))`: on the anim player's own time base, so at x = 1 it is the
+  step's pose (bit for bit, below), and between two steps it moves from the previous pose to the
+  current one at the animation's speed. Neither of the evaluation's two candidates (`f`, `f - 1`
+  of the display time); it is the one the steps' poses lie on.
+- **Applied to** a character drawn in the main view (not culled in the step), treated in the last
+  step (`lLastComputeFrame`), whose shown frame (`stFrame3d`) is the frame of the previous step's
+  time under its current state's start time, with no matrices changed by the AI; channels not
+  controlled. The frame below the shown one is used only with the same objects and hierarchy
+  (`tdstOnlyFrame`). Otherwise the step blending as before (state started or restarted between
+  the two times, end of a non-looping animation, one-frame animations).
+- **Measured** (local probe `tools/local/fr/plablendprobe.*`, full GL3 run, factor 0.5, one draw
+  per step, 70 200 draws):
+  - evaluated at the shown frame with fraction 0, every channel matrix equals the anim player's
+    bit for bit: 1 038 817 channels, 0 different;
+  - character draws (visible, with an animation): 340 334; anim player not run (frozen, too far,
+    no anim player) 126 683; one-frame animations 91 841; evaluated between frames 105 130, that
+    is 87 % of the rest (state just started 2 666 + 1 483, other frame's objects differ 5 253,
+    frame not the clock's 7 278);
+  - main actor, consecutive draws of one state: the step's pose changes in 64 % (20 821 of
+    32 610), the drawn pose in 98.7 % (32 193).
+  - full GL3 run against `fr_bl0.5_1` (same factor, before): every logic field of the 75 parts
+    equal; one drawn 2D count in one frame of Seat_10 differs (the same with fraction 0: it comes
+    from drawing a channel at its step pose instead of blended, display only). Default factor 1
+    (regression runs): not blended, nothing evaluated; gates `base_modern`, `base_vc5` 5/5
+    identical.
+- **Not measured:** pictures (the hidden regress desktop gives none, a window needs the user's
+  desktop); the play test decides how it looks. Cost per draw not measured (one key interpolation
+  per channel of the visible animated characters, as the anim player per new frame).
 
 ## Releases
 
