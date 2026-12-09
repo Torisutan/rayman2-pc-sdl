@@ -3824,6 +3824,21 @@ dimmed, not selectable, its effect off) while its parent is off.
 | High resolution modes (`HIGH_RESOLUTION`) | no | only adds display modes |
 | Fast loading (`FAST_LOADING`) | no | loading-bar refresh rate |
 
+**Page layout (T2, 09.12.2026, measured in the Menu level's trees).** The original's pages draw
+their lines from 150 (titles) to 850 (the video page's brightness): spacing 150 or 200 on short
+pages (sound 400/600), 100 on long ones (video 350-650 and 850; save page entries from 250 under
+its title on 150). The page keeps 350 every 150 up to three entries; more go every 100, ending at
+most on 850 and starting at most on 350 (four: 350-650, six: 350-850, seven: 250-850); seven is
+the most. Entries come from a table (`gs_a_stEntries`: text, action, parent test); the copied
+setups' entry state constants are kept and written again after every action, so a child entry
+goes inactive (state 1, dimmed, skipped by the cursor) the moment its parent goes off. The
+Dreamcast levels entry is now last (inactive without `DCDATA/`; the cursor starts on entry 1).
+Measured (`R2_REGRESS_ADVSET=1`, menu input): three entries with `DCDATA`: entries 1, 2, 3
+confirmed write `VSync=0`, `FrameLimit=30`, `DreamcastLevels=1`; without `DCDATA` two downs
+leave the cursor on entry 2 (`FrameLimit=30`, Dreamcast unchanged); one entry (define off, GL3):
+`DreamcastLevels=1`. Suites: the harness keeps the original menu, and the page's ubi.ini reads
+are unchanged.
+
 ### Texts (measured)
 - Text handles below 20000 index the current language's table
   (`FON_g_stGeneral->d_sLanguageArray[GAM_g_ucCurrentLanguage]`), from 20000 the common table

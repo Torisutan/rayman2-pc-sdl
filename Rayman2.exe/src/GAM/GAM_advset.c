@@ -19,10 +19,12 @@
   - the page behaviour: the options page's back rules (to the main menu, the cursor put
     back on entry 4) and a confirm rule that calls procedure 0x171 with the page's action
     string, then draws the page again.
-  With RAYMAN2_HIGH_FRAMERATE the page has two more entries, the vertical sync and the frame
-  limit: the setup's entry 1 statements repeated for entries 2 and 3, and the confirm rule
-  chooses the action by the selected entry, as the options page's own confirm rule chooses
-  its page ("If dsgvar = n Then").
+  The page's entries are a table (gs_a_stEntries), one row per feature the defines keep: the
+  setup's entry 1 statements repeated for the others, their lines spread over the room the
+  original's pages use, and the confirm rule chooses the action by the selected entry, as the
+  options page's own confirm rule chooses its page ("If dsgvar = n Then"). An entry whose
+  parent setting is off is inactive (state 1): the copied setups' state constants are
+  written again after each action (fn_vWriteEntryStates), before the setup draws the page.
   The Menu level has two models of the menu actor whose design variables are numbered
   differently: the selected entry is read from the setup's choice in the options page's
   confirm rule ("If dsgvar = 2 Then"), the entry states from the setup (the array whose line 0
@@ -76,16 +78,15 @@
 #define C_lStateTitle           4
 #define C_lStateNormal          2
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
-#define C_lNbEntries            3
-/* the entries' lines, the title on 150 */
+/* the entries' lines (measured, PLAN "Port Options entries"): the title on 150; up to three
+   entries from 350 every 150 (the sound page's spacing); more every 100 (the video page's)
+   ending at most on 850 (its last line), starting at least on 250 (the save page's first) */
 #define C_lEntry1Line           350
 #define C_lEntryLineStep        150
-#else
-#define C_lNbEntries            1
-#endif /* RAYMAN2_HIGH_FRAMERATE */
-/* nodes added to the copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
-#define C_lPageExtraNodes       (5 * 6 * (C_lNbEntries - 1))
+#define C_lEntryLineStepDense   100
+#define C_lEntryFirstLine       250
+#define C_lEntryLastLine        850
+#define C_lMaxEntries           (1 + (C_lEntryLastLine - C_lEntryFirstLine) / C_lEntryLineStepDense)
 
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
@@ -125,13 +126,11 @@ static ACP_tdxBool gs_bDreamcastLevels;
 /* the menu model's design variables (fn_bReadPageLayout) */
 static unsigned long gs_ulDsgSelected;      /* selected entry */
 static unsigned long gs_ulDsgEntryState;    /* entry states */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 static unsigned long gs_ulDsgNbLines;       /* number of lines, the title included */
 static unsigned long gs_a_ulDsgLine[2];     /* the lines of the entries and of the cursor */
 static long gs_lNbDsgLine;
 static unsigned long gs_ulDsgLastLine;      /* the cursor's last line (first model only) */
 static ACP_tdxBool gs_bDsgLastLine;
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 static char gs_szActionDreamcast[] = C_szActionDreamcast;
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -174,6 +173,36 @@ static const long gs_a_lFrameLimits[] = { 0, 30, 60, 90, 120, 144 };
 #define C_lNbFrameLimits ((long)(sizeof(gs_a_lFrameLimits) / sizeof(gs_a_lFrameLimits[0])))
 static char gs_szFrameLimitText[64];
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+
+/* An entry of the page: its text (with its value), its action (the string of procedure 0x171)
+   and the test of its parent setting (NULL: always active) */
+typedef struct tdstPageEntry_
+{
+    long hText;
+    char *szAction;
+    ACP_tdxBool (*p_fn_bActive)(void);
+} tdstPageEntry;
+
+static ACP_tdxBool fn_bDreamcastDataPresent(void);
+
+/* Children right after their parent; the Dreamcast levels last (inactive without DCDATA/) */
+static const tdstPageEntry gs_a_stEntries[] =
+{
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+    { GAM_C_hAdvancedSettingsVSync, gs_szActionVSync, NULL },
+    { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, NULL },
+#endif /* RAYMAN2_HIGH_FRAMERATE */
+    { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
+};
+#define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
+/* nodes added to the copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
+#define C_lPageExtraNodes       (5 * 6 * (C_lNbEntries - 1))
+
+/* the entry state constants of the copied setups (one per entry and copy) */
+#define C_lMaxStateNodes        ((C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
+static AI_tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
+static long gs_a_lStateEntry[C_lMaxStateNodes];
+static long gs_lNbStateNodes;
 
 /*----------------------------------------------------------------------------------------*/
 char *GAM_fn_szGetAdvancedSettingsText(long hText)
@@ -252,6 +281,38 @@ static long fn_lNextFrameLimit(long lCurrent)
 }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
+/* Entry lEntry's line (1 the first) */
+static long fn_lEntryLine(long lEntry)
+{
+    long lFirst;
+
+    if (C_lNbEntries <= 3)
+        return C_lEntry1Line + (lEntry - 1) * C_lEntryLineStep;
+    lFirst = C_lEntryLastLine - (C_lNbEntries - 1) * C_lEntryLineStepDense;
+    if (lFirst > C_lEntry1Line)
+        lFirst = C_lEntry1Line;
+    return lFirst + (lEntry - 1) * C_lEntryLineStepDense;
+}
+
+/* Entry lEntry's state: inactive while its parent setting is off */
+static long fn_lEntryState(long lEntry)
+{
+    const tdstPageEntry *p_stEntry = &gs_a_stEntries[lEntry - 1];
+
+    if (p_stEntry->p_fn_bActive != NULL && !p_stEntry->p_fn_bActive())
+        return C_lStateInactive;
+    return C_lStateNormal;
+}
+
+/* The entry states of every copied setup, from the settings as they are now */
+static void fn_vWriteEntryStates(void)
+{
+    long l;
+
+    for (l = 0; l < gs_lNbStateNodes; l++)
+        gs_a_p_stStateNode[l]->uParam.lValue = fn_lEntryState(gs_a_lStateEntry[l]);
+}
+
 /*----------------------------------------------------------------------------------------*/
 #ifdef WIN32
 extern AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
@@ -272,6 +333,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
             gs_bDreamcastLevels = (ACP_tdxBool)!gs_bDreamcastLevels;
             GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, gs_bDreamcastLevels ? "1" : "0");
         }
+        fn_vWriteEntryStates();
         return p_stNext;
     }
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -280,6 +342,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         /* the driver asks at each flip: the change holds from the next frame on */
         GLD_PC_vSetVerticalSync(!GLD_PC_lGetVerticalSync());
         GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniVSync, GLD_PC_lGetVerticalSync() ? "1" : "0");
+        fn_vWriteEntryStates();
         return p_stNext;
     }
     if (szString != NULL && strcmp(szString, C_szActionFrameLimit) == 0)
@@ -289,6 +352,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         GLD_PC_vSetFrameLimit(fn_lNextFrameLimit(GLD_PC_lGetFrameLimit()));
         sprintf(szValue, "%ld", GLD_PC_lGetFrameLimit());
         GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniFrameLimit, szValue);
+        fn_vWriteEntryStates();
         return p_stNext;
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
@@ -324,6 +388,7 @@ static void fn_vFreeTrees(void)
 {
     while (gs_lNbAllocated > 0)
         free(gs_a_p_stAllocated[--gs_lNbAllocated]);
+    gs_lNbStateNodes = 0;
 }
 
 /* Number of nodes, the end of tree included */
@@ -464,7 +529,6 @@ static ACP_tdxBool fn_bReadPageLayout(AI_tdstNodeInterpret *p_stConfirm, long lB
     }
     if (l >= lEnd)
         return FALSE;
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     /* the lines of the entries and the cursor: "dsgvar [1] := n" whose line 0 differs (the
        title above); the number of lines: "dsgvar := 2"; the first model only sets the
        cursor's first and last lines after the selected entry: "dsgvar := 1" twice */
@@ -508,14 +572,14 @@ static ACP_tdxBool fn_bReadPageLayout(AI_tdstNodeInterpret *p_stConfirm, long lB
             }
         }
     }
-    if (gs_lNbDsgLine != 2 || gs_ulDsgNbLines == 0)
+    /* one entry keeps the setup's own line */
+    if (C_lNbEntries > 1 && (gs_lNbDsgLine != 2 || gs_ulDsgNbLines == 0))
         return FALSE;
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     return TRUE;
 }
 
 /* The copied control page setup made the advanced settings page's */
-static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell, ACP_tdxBool bActive)
+static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell)
 {
     AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
     long l;
@@ -527,29 +591,38 @@ static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tds
         if (p_stNode->eType == E_ti_TextRef && p_stNode->uParam.hText == C_hTextControl)
             p_stNode->uParam.hText = GAM_C_hAdvancedSettingsTitle;
         else if (p_stNode->eType == E_ti_TextRef && p_stNode->uParam.hText == C_hTextCalibration)
-            p_stNode->uParam.hText = GAM_C_hAdvancedSettingsDreamcast;
+            p_stNode->uParam.hText = gs_a_stEntries[0].hText;
         else if (p_stNode->eType == E_ti_ComportRef && p_stNode->uParam.pComport >= p_stFirst
                  && p_stNode->uParam.pComport < p_stFirst + p_stIntell->ulNbComport)
             p_stNode->uParam.pComport = &gs_stPageComport;   /* the control page's behaviour */
-        /* entry 1's state: "<entry states> [1] := 2" */
-        else if (!bActive && fn_bIsArrayAffect(p_stNodes, l, lNb)
-                 && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]) == gs_ulDsgEntryState
-                 && p_stNodes[l + 3].uParam.lValue == 1 && p_stNodes[l + 4].eType == E_ti_Constant)
-            p_stNodes[l + 4].uParam.lValue = C_lStateInactive;
     }
 }
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
+/* The entry states "<entry states> [n] := constant" of a copied setup kept for
+   fn_vWriteEntryStates (the nodes stay where they are until the trees are freed) */
+static void fn_vKeepEntryStates(AI_tdstNodeInterpret *p_stNodes, long lNb)
+{
+    long l;
+
+    for (l = 0; l < lNb; l++)
+    {
+        if (fn_bIsArrayAffect(p_stNodes, l, lNb)
+            && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]) == gs_ulDsgEntryState
+            && p_stNodes[l + 3].uParam.lValue >= 1 && p_stNodes[l + 3].uParam.lValue <= C_lNbEntries
+            && p_stNodes[l + 4].eType == E_ti_Constant && gs_lNbStateNodes < C_lMaxStateNodes)
+        {
+            gs_a_p_stStateNode[gs_lNbStateNodes] = &p_stNodes[l + 4];
+            gs_a_lStateEntry[gs_lNbStateNodes++] = p_stNodes[l + 3].uParam.lValue;
+        }
+    }
+}
+
 /* The patched setup's entry 1 statements "dsgvar [1] := value" repeated for entries 2 to
    C_lNbEntries (room for C_lPageExtraNodes more nodes after the lNb): their texts, their
    lines, normal state; the number of lines and the cursor's last line as many more. Returns
    the new number of nodes. */
 static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
 {
-    static const long a_hText[C_lNbEntries] =
-    {
-        GAM_C_hAdvancedSettingsDreamcast, GAM_C_hAdvancedSettingsVSync, GAM_C_hAdvancedSettingsFrameLimit
-    };
     long l = 0, lAdded = 0, lMore = C_lNbEntries - 1, e;
 
     while (l < lNb)
@@ -569,7 +642,7 @@ static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
         ulDsg = (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]);
         memmove(p_stNodes + l + 5 + 5 * lMore, p_stNodes + l + 5, (size_t)(lNb - l - 5) * sizeof(AI_tdstNodeInterpret));
         if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
-            p_stNodes[l + 4].uParam.lValue = C_lEntry1Line;
+            p_stNodes[l + 4].uParam.lValue = fn_lEntryLine(1);
         for (e = 2; e <= C_lNbEntries; e++)
         {
             AI_tdstNodeInterpret *p_stCopy = p_stNodes + l + 5 * (e - 1);
@@ -577,11 +650,11 @@ static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
             memcpy(p_stCopy, p_stNodes + l, 5 * sizeof(AI_tdstNodeInterpret));
             p_stCopy[3].uParam.lValue = e;
             if (p_stCopy[4].eType == E_ti_TextRef)
-                p_stCopy[4].uParam.hText = a_hText[e - 1];
+                p_stCopy[4].uParam.hText = gs_a_stEntries[e - 1].hText;
             else if (ulDsg == gs_ulDsgEntryState)
                 p_stCopy[4].uParam.lValue = C_lStateNormal;
             else if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
-                p_stCopy[4].uParam.lValue = C_lEntry1Line + (e - 1) * C_lEntryLineStep;
+                p_stCopy[4].uParam.lValue = fn_lEntryLine(e);
         }
         lNb += 5 * lMore;
         lAdded += 5 * lMore;
@@ -592,19 +665,18 @@ static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
         fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgLastLine, 1, C_lNbEntries);
     return lNb;
 }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* The control page setup copied to p_stDst (room for lSetup + C_lPageExtraNodes nodes), its
    first node at depth ucDepth, made the page's with the cursor on entry lSelected. Returns
    the number of nodes. */
 static long fn_lCopyPageSetup(AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p_stSetup, long lSetup,
-                              unsigned char ucDepth, AI_tdstScriptAI *p_stIntell, ACP_tdxBool bActive, long lSelected)
+                              unsigned char ucDepth, AI_tdstScriptAI *p_stIntell, long lSelected)
 {
     fn_vCopyNodes(p_stDst, p_stSetup, lSetup, (int)ucDepth - (int)p_stSetup[0].ucDepth);
-    fn_vPatchPageSetup(p_stDst, lSetup, p_stIntell, bActive);
-#if defined(RAYMAN2_HIGH_FRAMERATE)
-    lSetup = fn_lAddEntries(p_stDst, lSetup);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
+    fn_vPatchPageSetup(p_stDst, lSetup, p_stIntell);
+    if (C_lNbEntries > 1)
+        lSetup = fn_lAddEntries(p_stDst, lSetup);
+    fn_vKeepEntryStates(p_stDst, lSetup);
     fn_vPatchAffectConstant(p_stDst, lSetup, gs_ulDsgSelected, 1, lSelected);
     return lSetup;
 }
@@ -655,15 +727,11 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     AI_tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
     long lBegin, lEnd, lSetup, lNb, lEntry;
-    static char *const a_szAction[C_lNbEntries] =
-    {
-        gs_szActionDreamcast
-#if defined(RAYMAN2_HIGH_FRAMERATE)
-        , gs_szActionVSync, gs_szActionFrameLimit
-#endif /* RAYMAN2_HIGH_FRAMERATE */
-    };
     unsigned long c;
-    ACP_tdxBool bActive = fn_bDreamcastDataPresent();
+
+    /* more entries than the original's pages have room for: the entry stays the website */
+    if (C_lNbEntries > C_lMaxEntries)
+        return;
 
     /* the page setup to copy, in the options page's confirm rule (its first nodes: If, the
        button condition and its button, Then) */
@@ -726,10 +794,10 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
             p_stRule[l].ucDepth = ucDepth;
             p_stRule[l + 1] = p_stRule[l];
             p_stRule[l + 1].eType = E_ti_String;
-            p_stRule[l + 1].uParam.szString = a_szAction[lEntry - 1];
+            p_stRule[l + 1].uParam.szString = gs_a_stEntries[lEntry - 1].szAction;
             p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
             l += 2;
-            l += fn_lCopyPageSetup(p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, bActive, lEntry);
+            l += fn_lCopyPageSetup(p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lEntry);
         }
         p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
         gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stRule;
@@ -752,7 +820,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
                 if ((p_stNew = fn_p_stNewTree(lNb - 2 + lSetup + C_lPageExtraNodes)) == NULL)
                     return;
                 fn_vCopyNodes(p_stNew, p_stTree, lCall, 0);
-                lNew = fn_lCopyPageSetup(p_stNew + lCall, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, bActive, 1);
+                lNew = fn_lCopyPageSetup(p_stNew + lCall, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, 1);
                 fn_vCopyNodes(p_stNew + lCall + lNew, p_stTree + lCall + 2, lNb - lCall - 2, 0);
                 p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
             }
@@ -761,6 +829,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         if (p_stComport->p_stSchedule != NULL)
             fn_vPatchTexts(p_stComport->p_stSchedule->p_stNodeInterpret);
     }
+    fn_vWriteEntryStates();
 }
 
 /*----------------------------------------------------------------------------------------*/

@@ -20,6 +20,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   (unlimited, 30, 60, 90, 120, 144; ubi.ini `FrameLimit`), both applied at once.
 - Port Options page: on the main menu after the language screen the inactive Dreamcast entry
   moved the cursor instead of greying out.
+- Port Options page: the Dreamcast levels entry is now the last one, so the cursor starts on an
+  entry that can be changed; the page makes room for up to seven entries.
 
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so
