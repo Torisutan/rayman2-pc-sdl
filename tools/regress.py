@@ -87,6 +87,9 @@ def launch(a, out, env_add, timeout):
         sound_off()
     for key, value in (DX6_KEYS if a.dx6 else GL3_KEYS if a.gl3 or not run.WINDOWS else []):
         run.set_ini(os.path.join(run.BOX, "ubi.ini"), key, value)
+    for kv in a.ini:
+        key, value = kv.split("=", 1)
+        run.set_ini(os.path.join(run.BOX, "ubi.ini"), key, value)
     if a.mode:
         run.set_mode(os.path.join(run.BOX, "ubi.ini"), a.mode)
     if os.path.exists(out):
@@ -225,7 +228,8 @@ def do_suite(a):
             continue
         r = argparse.Namespace(exe=a.exe, out=os.path.join(a.outdir, name + ".txt"), level=level,
                                frames=frames, input=script, record=None, timeout=a.timeout, mode=a.mode,
-                               dx6=a.dx6, gl3=a.gl3, window=a.window, present=a.present, sound=a.sound)
+                               dx6=a.dx6, gl3=a.gl3, window=a.window, present=a.present, sound=a.sound,
+                               ini=a.ini)
         rc |= do_run(r)
     return rc
 
@@ -333,6 +337,8 @@ def launch_argv(a):
     if a.mode:
         out += ["--mode", a.mode]
     out += ["--" + f for f in ("dx6", "gl3", "window", "sound") if getattr(a, f)]
+    for kv in a.ini:
+        out += ["--ini", kv]
     return out
 
 
@@ -519,6 +525,8 @@ def main():
         p.add_argument("--window", action="store_true", help="run on the user's desktop (runs are headless by default)")
         p.add_argument("--sound", action="store_true",
                        help="keep sound on (off by default: it plays in real time, see sound_off)")
+        p.add_argument("--ini", action="append", default=[], metavar="KEY=VALUE",
+                       help="set a key in the sandbox's ubi.ini (repeatable), e.g. a Port Options setting")
         p.add_argument("--jobs", type=int, default=1, metavar="N",
                        help="suite/sweep/all: N game instances at once, each in a sandbox of its own (default 1)")
         p.add_argument("--present", type=int, default=0, metavar="N",
