@@ -3207,6 +3207,10 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     (the fork does); the console's four other stop points (menus) are not traced, so only the
     pause stops; the Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) does not compile at present
     (`DCLevel.c`, `GLI_pvrtex.c`, unrelated to rumble).
+  - *Entry (U2, 09.12.2026):* `GAM_fn_vSetRumble` (off: requests are dropped, the motors stop at
+    once), ubi.ini `Rumble` (default 1), Port Options entry 6 of 7 (text 19007, "RUMBLE - ON/OFF"
+    in five languages, drafts), the page's maximum. Page run: entry 6 confirmed writes `Rumble=0`,
+    the other keys unchanged; suite of the rumble build unchanged.
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.

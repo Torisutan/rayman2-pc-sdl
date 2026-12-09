@@ -56,6 +56,9 @@
 #include "GLI/GLI_ratio.h"
 #include "GAM/Basic.h"
 #endif /* RAYMAN2_WIDESCREEN */
+#if defined(RAYMAN2_RUMBLE)
+#include "GAM/Specif/Rumble.h"
+#endif /* RAYMAN2_RUMBLE */
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
 #endif /* RAYMAN2_REGRESS */
@@ -69,6 +72,9 @@
 #if defined(RAYMAN2_WIDESCREEN)
 #define C_szActionWidescreen    "R2:AdvancedSettings:Widescreen"
 #endif /* RAYMAN2_WIDESCREEN */
+#if defined(RAYMAN2_RUMBLE)
+#define C_szActionRumble        "R2:AdvancedSettings:Rumble"
+#endif /* RAYMAN2_RUMBLE */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #define C_szActionVSync         "R2:AdvancedSettings:VSync"
 #define C_szActionFrameLimit    "R2:AdvancedSettings:FrameLimit"
@@ -162,6 +168,25 @@ static char *const gs_a_szWidescreenOff[] =
     "/C:BREITBILD - AUS"
 };
 #endif /* RAYMAN2_WIDESCREEN */
+#if defined(RAYMAN2_RUMBLE)
+static char gs_szActionRumble[] = C_szActionRumble;
+static char *const gs_a_szRumbleOn[] =
+{
+    "/C:RUMBLE - ON",
+    "/C:VIBRATIONS - OUI",
+    "/C:VIBRACI\xF3N - S\xED",
+    "/C:VIBRAZIONE - S\xEC",
+    "/C:VIBRATION - AN"
+};
+static char *const gs_a_szRumbleOff[] =
+{
+    "/C:RUMBLE - OFF",
+    "/C:VIBRATIONS - NON",
+    "/C:VIBRACI\xF3N - NO",
+    "/C:VIBRAZIONE - NO",
+    "/C:VIBRATION - AUS"
+};
+#endif /* RAYMAN2_RUMBLE */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -263,6 +288,9 @@ static const tdstPageEntry gs_a_stEntries[] =
 #if defined(RAYMAN2_WIDESCREEN)
     { GAM_C_hAdvancedSettingsWidescreen, gs_szActionWidescreen, NULL },
 #endif /* RAYMAN2_WIDESCREEN */
+#if defined(RAYMAN2_RUMBLE)
+    { GAM_C_hAdvancedSettingsRumble, gs_szActionRumble, NULL },
+#endif /* RAYMAN2_RUMBLE */
     { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
 };
 #define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
@@ -286,6 +314,10 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
     if (hText == GAM_C_hAdvancedSettingsWidescreen)
         return GLI_fn_lGetWidescreen() ? gs_a_szWidescreenOn[lLanguage] : gs_a_szWidescreenOff[lLanguage];
 #endif /* RAYMAN2_WIDESCREEN */
+#if defined(RAYMAN2_RUMBLE)
+    if (hText == GAM_C_hAdvancedSettingsRumble)
+        return GAM_fn_lGetRumble() ? gs_a_szRumbleOn[lLanguage] : gs_a_szRumbleOff[lLanguage];
+#endif /* RAYMAN2_RUMBLE */
     if (hText == GAM_C_hAdvancedSettingsDreamcast)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -354,6 +386,17 @@ static void fn_vReadWidescreen(void)
     fn_vSetWidescreen(strcmp(szValue, "0") != 0);
 }
 #endif /* RAYMAN2_WIDESCREEN */
+
+#if defined(RAYMAN2_RUMBLE)
+static void fn_vReadRumble(void)
+{
+    char szValue[8];
+
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniRumble, sizeof(szValue), szValue);
+    GAM_fn_vSetRumble(strcmp(szValue, "0") != 0);
+}
+#endif /* RAYMAN2_RUMBLE */
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static void fn_vReadVSync(void)
@@ -459,6 +502,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         return p_stNext;
     }
 #endif /* RAYMAN2_WIDESCREEN */
+#if defined(RAYMAN2_RUMBLE)
+    if (szString != NULL && strcmp(szString, C_szActionRumble) == 0)
+    {
+        GAM_fn_vSetRumble(!GAM_fn_lGetRumble());
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniRumble, GAM_fn_lGetRumble() ? "1" : "0");
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+#endif /* RAYMAN2_RUMBLE */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     if (szString != NULL && strcmp(szString, C_szActionHighFps) == 0)
     {
@@ -1017,6 +1069,9 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
 #if defined(RAYMAN2_WIDESCREEN)
     fn_vReadWidescreen();
 #endif /* RAYMAN2_WIDESCREEN */
+#if defined(RAYMAN2_RUMBLE)
+    fn_vReadRumble();
+#endif /* RAYMAN2_RUMBLE */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     fn_vReadVSync();
 #endif /* RAYMAN2_HIGH_FRAMERATE */

@@ -38,6 +38,14 @@ extern AI_tdstNodeInterpret *__cdecl fn_p_stRumbleProcedure(HIE_tdstSuperObject 
 extern void GAM_fn_vSendRumble(void);
 
 /**********************************************************************************************/
+/* Name: GAM_fn_vSetRumble, GAM_fn_lGetRumble */
+/* Goal: Rumble on (1, the default) or off (0: no request reaches the gamepads, the motors */
+/*       stop at once) */
+/**********************************************************************************************/
+extern void GAM_fn_vSetRumble(long lRumble);
+extern long GAM_fn_lGetRumble(void);
+
+/**********************************************************************************************/
 /* Name: GAM_fn_vStopRumble */
 /* Goal: Motors stopped and a pending request dropped (pause) */
 /**********************************************************************************************/

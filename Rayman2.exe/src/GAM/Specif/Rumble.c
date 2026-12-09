@@ -30,6 +30,19 @@
 static long gs_lRumbleFrequency;
 static long gs_lRumblePower;
 static long gs_bRumbleRequest;
+static long gs_lRumbleOn = 1;       /* GAM_fn_vSetRumble */
+
+void GAM_fn_vSetRumble(long lRumble)
+{
+    gs_lRumbleOn = lRumble ? 1 : 0;
+    if (!gs_lRumbleOn)
+        GAM_fn_vStopRumble();
+}
+
+long GAM_fn_lGetRumble(void)
+{
+    return gs_lRumbleOn;
+}
 
 AI_tdstNodeInterpret *__cdecl fn_p_stRumbleProcedure(HIE_tdstSuperObject *p_SuperObjPerso,
                                                      AI_tdstNodeInterpret *p_stTree)
@@ -68,6 +81,8 @@ void GAM_fn_vSendRumble(void)
     if (!gs_bRumbleRequest)
         return;
     gs_bRumbleRequest = 0;
+    if (!gs_lRumbleOn)
+        return;
     if (gs_lRumblePower <= 0)
     {
         INO_fn_vRumble(0, 0, 0);
