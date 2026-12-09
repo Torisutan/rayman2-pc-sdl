@@ -22,6 +22,8 @@
  *   - with RAYMAN2_HIGH_FRAMERATE a frame is one logic step; R2_REGRESS_DRAWS=N draws N times per
  *     step (REGRESS_fn_lStepsToDo), which must leave every line unchanged; R2_REGRESS_BLEND=t
  *     draws t of the way from the previous step (default 1, REGRESS_fn_bGetBlendFactor);
+ *     R2_REGRESS_STEPS=N runs N steps in every display frame (as a display slower than the
+ *     step), which must leave every line unchanged as well;
  *
  * Output (R2_REGRESS_OUT): one line per frame, "frame hash field=value ...", the state the previous
  * frame left: engine structure fields (no pointers, handles or real-time counts), main actor
@@ -96,6 +98,7 @@ static unsigned long  gs_ulRequestFrame;          /* gs_ulFrame of the last requ
 static unsigned long  gs_ulPresentEvery = 1;      /* R2_REGRESS_PRESENT (fn_vFlip) */
 #ifdef RAYMAN2_HIGH_FRAMERATE
 static unsigned long  gs_ulDrawsPerStep = 1;      /* R2_REGRESS_DRAWS (REGRESS_fn_lStepsToDo) */
+static unsigned long  gs_ulStepsPerDraw = 1;      /* R2_REGRESS_STEPS (REGRESS_fn_lStepsToDo) */
 static float          gs_xBlendFactor = 1.0f;     /* R2_REGRESS_BLEND (REGRESS_fn_bGetBlendFactor) */
 static unsigned long  gs_ulDraw;                  /* display frames started so far */
 #endif /* RAYMAN2_HIGH_FRAMERATE */
@@ -232,6 +235,9 @@ int __cdecl REGRESS_fn_bActive(void)
 #ifdef RAYMAN2_HIGH_FRAMERATE
     if (fn_bEnv("R2_REGRESS_DRAWS", szBuf, sizeof(szBuf)) && atol(szBuf) > 0) {
         gs_ulDrawsPerStep = (unsigned long)atol(szBuf);
+    }
+    if (fn_bEnv("R2_REGRESS_STEPS", szBuf, sizeof(szBuf)) && atol(szBuf) > 0) {
+        gs_ulStepsPerDraw = (unsigned long)atol(szBuf);
     }
     if (fn_bEnv("R2_REGRESS_BLEND", szBuf, sizeof(szBuf))) {
         gs_xBlendFactor = (float)atof(szBuf);
@@ -889,11 +895,16 @@ void __cdecl REGRESS_fn_vBeforeFrame(void)
 /* With the fixed step a frame of the run is a logic step: the virtual clock, the hash line and the
  * input script advance per step (REGRESS_fn_vBeforeFrame before each one). R2_REGRESS_DRAWS=N
  * draws N times per step (default 1): one display frame with the step, N-1 without. The draw path
- * changes no logic state, so every N gives the same lines (drv.* counts the first draw only). */
+ * changes no logic state, so every N gives the same lines (drv.* counts the first draw only).
+ * R2_REGRESS_STEPS=N: N steps in every display frame instead (drv.* then counts the frame's draw
+ * on its last step's line). */
 long __cdecl REGRESS_fn_lStepsToDo(void)
 {
     if (!REGRESS_fn_bActive()) {
         return -1;
+    }
+    if (gs_ulStepsPerDraw > 1) {
+        return (long)gs_ulStepsPerDraw;
     }
     return gs_ulDraw++ % gs_ulDrawsPerStep == 0 ? 1 : 0;
 }

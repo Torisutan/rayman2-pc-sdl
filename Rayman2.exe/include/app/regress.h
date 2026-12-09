@@ -9,7 +9,8 @@ int  __cdecl REGRESS_fn_bActive(void);
    scenario and the input. */
 void __cdecl REGRESS_fn_vBeforeFrame(void);
 #ifdef RAYMAN2_HIGH_FRAMERATE
-/* Logic steps for this display frame while a run is active (R2_REGRESS_DRAWS), else -1. */
+/* Logic steps for this display frame while a run is active (R2_REGRESS_DRAWS, R2_REGRESS_STEPS),
+   else -1. */
 long __cdecl REGRESS_fn_lStepsToDo(void);
 /* Called before a draw without a step: its driver sends are not counted. */
 void __cdecl REGRESS_fn_vBeforeDraw(void);
