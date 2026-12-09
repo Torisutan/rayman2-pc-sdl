@@ -3882,8 +3882,8 @@ before, 75/75; `Widescreen=0` = the define-off build, 75/75 (the two builds diff
 so the runs see it). **Measured limit:** switched on the page in the Menu, the actors match a
 Menu started with the key off, but `world.matrix` still differs until the Menu is left (1000 of
 1000 frames of a page run); probably superimposed objects the Menu's scripts place once (their
-screen position projected through the camera), not verified. Open: apply at the next level load,
-or re-run that placement (user).
+screen position projected through the camera), not verified. Decided (user, 09.12.2026): keep the
+hot switch as it is; those objects are right again from the next level load.
 
 ### Texts (measured)
 - Text handles below 20000 index the current language's table
