@@ -1577,7 +1577,8 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    The device layer of `INO/INO.c` stays shared; its DirectInput parts are fenced `#ifndef
    USE_SDL` and `sdl_ino.h` maps their names to the SDL functions. Keyboard through a `DIK_` -> SDL
    scancode table (AZERTY found as on PC), mouse (relative motion, wheel, four buttons), one
-   joystick device per SDL gamepad present at init, laid out as DirectInput shows an XInput
+   joystick device (pad port) per SDL gamepad present at init, at least one, taking gamepads
+  plugged in later or again (hotplug, 09.12.2026), laid out as DirectInput shows an XInput
    gamepad; no input without keyboard focus, as DirectInput's foreground mode. Not tested: mouse
    (enabled only by a data command). Gamepads tested 01.12.2026 (Xbox pad): default layout,
    triggers and d-pad below ("Default gamepad layout").

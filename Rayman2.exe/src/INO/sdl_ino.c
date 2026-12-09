@@ -12,8 +12,11 @@
   Mouse     motion since the last read, wheel (in WHEEL_DELTA units, as DirectInput
             reports it) and four buttons (the four of DirectInput's mouse format, in
             its order: left, right, middle, X1).
-  Joystick  one per SDL gamepad present at init (DirectInput enumerates its joysticks
-            once at init as well). SDL's mapping table gives every gamepad one layout,
+  Joystick  pad ports: one per SDL gamepad present at init, at least one (DirectInput
+            enumerates its joysticks once at init; the game data activates pad 0). A port
+            stays when its gamepad is unplugged and reads as a pad at rest; a port without
+            a gamepad takes the next one SDL adds, so gamepads plugged in later or again
+            are used. SDL's mapping table gives every gamepad one layout,
             set out as DirectInput sets out an XInput gamepad: buttons A, B, X, Y,
             left and right shoulder, back, start, left and right stick; axes X/Y left
             stick, Rx/Ry right stick, range 0..65535 (DirectInput's default). The
@@ -128,20 +131,25 @@ typedef struct INO_tdstSlot_
 } INO_tdstSlot;
 
 static INO_tdstSlot      gs_a_stSlot[INO_C_wNbMaxDevice];
-static SDL_JoystickID    gs_a_xSDLGamepadId[INO_C_wNbMaxDevice];
-static short             gs_wNbGamepad;
+static short             gs_wNbPadPort;
 static short             gs_bInited;
 static float             gs_xWheel;
+static SDL_AtomicInt     gs_stPadAdded;     /* set by an added gamepad, taken by a port without one */
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Wheel events, added up until the next mouse read
+  Description   : Wheel events, added up until the next mouse read; added gamepads noted
+                  for the pad ports
  ----------------------------------------------------------------------------------------
  */
 static bool SDLCALL fn_bWatchEvent(void *p_vUserData, SDL_Event *p_stEvent)
 {
     (void)p_vUserData;
-    if ( p_stEvent->type == SDL_EVENT_MOUSE_WHEEL )
+    if ( p_stEvent->type == SDL_EVENT_GAMEPAD_ADDED )
+    {
+        SDL_SetAtomicInt(&gs_stPadAdded, 1);
+    }
+    else if ( p_stEvent->type == SDL_EVENT_MOUSE_WHEEL )
     {
         if ( p_stEvent->wheel.direction == SDL_MOUSEWHEEL_FLIPPED )
         {
@@ -186,14 +194,58 @@ static short fn_wFindSlot(INO_tdstDevice *pDevice)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Gamepad subsystem, gamepads present now, wheel events
+  Description   : Every gamepad SDL has that no port has yet, to the ports without one
+                  (in slot order)
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vOpenGamepadsInFreePorts(void)
+{
+    SDL_JoystickID *p_xId;
+    int             iCount;
+    int             i;
+    short           wSlot;
+    short           wFree;
+
+    p_xId = SDL_GetGamepads(&iCount);
+    if ( p_xId == NULL )
+    {
+        return;
+    }
+    for ( i = 0; i < iCount; i++ )
+    {
+        wFree = -1;
+        for ( wSlot = 0; wSlot < INO_C_wNbMaxDevice; wSlot++ )
+        {
+            if ( gs_a_stSlot[wSlot].p_stGamepad != NULL )
+            {
+                if ( SDL_GetGamepadID(gs_a_stSlot[wSlot].p_stGamepad) == p_xId[i] )
+                {
+                    break;
+                }
+            }
+            else if ( wFree < 0 && gs_a_stSlot[wSlot].p_stDevice != NULL
+                      && (gs_a_stSlot[wSlot].p_stDevice->uwType & 0xFF) == INO_C_uwJoystick )
+            {
+                wFree = wSlot;
+            }
+        }
+        if ( wSlot == INO_C_wNbMaxDevice && wFree >= 0 )
+        {
+            gs_a_stSlot[wFree].p_stGamepad = SDL_OpenGamepad(p_xId[i]);
+        }
+    }
+    SDL_free(p_xId);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : Gamepad subsystem, pad ports, wheel events
  ----------------------------------------------------------------------------------------
  */
 short __cdecl INO_fn_bInitSDLInput(HINSTANCE hInstance, HWND hWindow)
 {
     SDL_JoystickID *p_xId;
     int             iCount;
-    int             i;
 
     (void)hInstance; (void)hWindow;
 
@@ -203,21 +255,22 @@ short __cdecl INO_fn_bInitSDLInput(HINSTANCE hInstance, HWND hWindow)
     }
 
     SDL_memset(gs_a_stSlot, 0, sizeof(gs_a_stSlot));
-    gs_wNbGamepad = 0;
+    gs_wNbPadPort = 0;
     gs_xWheel     = 0.0f;
+    SDL_SetAtomicInt(&gs_stPadAdded, 0);
 
-    /* Without gamepads the keyboard and the mouse still work */
+    /* Without the gamepad subsystem the keyboard and the mouse still work */
     if ( SDL_InitSubSystem(SDL_INIT_GAMEPAD) )
     {
-        p_xId = SDL_GetGamepads(&iCount);
-        if ( p_xId != NULL )
+        iCount = 0;
+        p_xId  = SDL_GetGamepads(&iCount);
+        SDL_free(p_xId);
+        /* One port per gamepad present, at least one for a gamepad plugged in later;
+           the keyboard and the mouse take a slot each */
+        gs_wNbPadPort = (short)(iCount < 1 ? 1 : iCount);
+        if ( gs_wNbPadPort > INO_C_wNbMaxDevice - 2 )
         {
-            /* The keyboard and the mouse take a slot each */
-            for ( i = 0; i < iCount && gs_wNbGamepad < INO_C_wNbMaxDevice - 2; i++ )
-            {
-                gs_a_xSDLGamepadId[gs_wNbGamepad++] = p_xId[i];
-            }
-            SDL_free(p_xId);
+            gs_wNbPadPort = INO_C_wNbMaxDevice - 2;
         }
     }
 
@@ -251,14 +304,14 @@ void __cdecl INO_fn_vReleaseSDLInput(void)
     {
         SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
     }
-    gs_wNbGamepad = 0;
+    gs_wNbPadPort = 0;
     gs_bInited    = 0;
 }
 
 /*
  ----------------------------------------------------------------------------------------
   Description   : Number of devices of a type: one keyboard, one mouse (DirectInput's
-                  system keyboard and mouse), the gamepads found at init
+                  system keyboard and mouse), the pad ports
  ----------------------------------------------------------------------------------------
  */
 short __cdecl INO_fn_wGetNbDevices(unsigned short uwType)
@@ -273,7 +326,7 @@ short __cdecl INO_fn_wGetNbDevices(unsigned short uwType)
         case INO_C_uwMouse:
             return 1;
         case INO_C_uwJoystick:
-            return gs_wNbGamepad;
+            return gs_wNbPadPort;
         default:
             return 0;
     }
@@ -347,47 +400,18 @@ static short fn_wSetupMouse(INO_tdstDevice *pDevice)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Gamepad: opened, caps as for DirectInput's view of an XInput gamepad
+  Description   : Pad port: caps as for DirectInput's view of an XInput gamepad, the
+                  next gamepad that no port has yet opened in it. The port is connected
+                  with or without a gamepad (it reads as a pad at rest without one).
  ----------------------------------------------------------------------------------------
  */
-static short fn_wSetupJoystick(INO_tdstDevice *pDevice, short wSlot)
+static short fn_wSetupJoystick(INO_tdstDevice *pDevice)
 {
     INO_PC_tdstAxisDeviceCaps *pCaps;
-    short                      wUsed;
     short                      wAxis;
-    short                      wPad;
 
-    /* The next gamepad found at init that no slot has yet */
-    for ( wPad = 0; wPad < gs_wNbGamepad; wPad++ )
-    {
-        for ( wUsed = 0; wUsed < INO_C_wNbMaxDevice; wUsed++ )
-        {
-            if ( gs_a_stSlot[wUsed].p_stGamepad != NULL
-                 && SDL_GetGamepadID(gs_a_stSlot[wUsed].p_stGamepad)
-                    == gs_a_xSDLGamepadId[wPad] )
-            {
-                break;
-            }
-        }
-        if ( wUsed == INO_C_wNbMaxDevice )
-        {
-            break;
-        }
-    }
-    if ( wPad == gs_wNbGamepad )
-    {
-        return 0;
-    }
-
-    gs_a_stSlot[wSlot].p_stGamepad = SDL_OpenGamepad(gs_a_xSDLGamepadId[wPad]);
-    if ( gs_a_stSlot[wSlot].p_stGamepad == NULL )
-    {
-        return 0;
-    }
-    if ( SDL_GamepadConnected(gs_a_stSlot[wSlot].p_stGamepad) )
-    {
-        pDevice->p_stState->ucStatus |= INO_C_ucConnected;
-    }
+    pDevice->p_stState->ucStatus |= INO_C_ucConnected;
+    fn_vOpenGamepadsInFreePorts();
 
     pCaps = (INO_PC_tdstAxisDeviceCaps *)pDevice->p_stCaps;
     pCaps->stDev.ucNbButtons = C_ucNbPadButton + C_ucNbPadTrigger;
@@ -434,7 +458,7 @@ short __cdecl INO_PC_wAssignDeviceSlot(INO_tdstDevice *pDevice)
             break;
         case INO_C_uwJoystick:
             pDevice->pfnRead = INO_PC_ReadJoystick;
-            wSetup = fn_wSetupJoystick(pDevice, wSlot);
+            wSetup = fn_wSetupJoystick(pDevice);
             break;
         default:
             wSetup = 0;
@@ -482,25 +506,17 @@ short __cdecl INO_PC_wReleaseDeviceSlot(INO_tdstDevice *pDevice)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Connected status: keyboard and mouse always, a gamepad while SDL has it
+  Description   : Connected status: keyboard, mouse and pad ports always (a port's
+                  gamepad comes and goes in the gamepad read)
  ----------------------------------------------------------------------------------------
  */
 short __cdecl INO_PC_wRefreshDeviceCaps(INO_tdstDevice *pDevice)
 {
-    short             wSlot = fn_wFindSlot(pDevice);
-    INO_tdstDevState *pState = pDevice->p_stState;
-
-    if ( wSlot < 0 )
+    if ( fn_wFindSlot(pDevice) < 0 )
     {
         return 0;
     }
-    if ( gs_a_stSlot[wSlot].p_stGamepad != NULL
-         && !SDL_GamepadConnected(gs_a_stSlot[wSlot].p_stGamepad) )
-    {
-        pState->ucStatus &= (unsigned char)~INO_C_ucConnected;
-        return 0;
-    }
-    pState->ucStatus |= INO_C_ucConnected;
+    pDevice->p_stState->ucStatus |= INO_C_ucConnected;
     return 1;
 }
 
@@ -666,7 +682,9 @@ static long fn_lPadAxis(SDL_Gamepad *p_stGamepad, SDL_GamepadAxis eAxis)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Gamepad read: axes relative to their centre, buttons
+  Description   : Gamepad read: axes relative to their centre, buttons. A gamepad
+                  unplugged is closed, a port without one takes the next one added;
+                  without a gamepad the port reads as a pad at rest.
  ----------------------------------------------------------------------------------------
  */
 short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice)
@@ -682,23 +700,38 @@ short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice)
         return 0;
     }
     wSlot = fn_wFindSlot(pDevice);
-    if ( wSlot < 0 || gs_a_stSlot[wSlot].p_stGamepad == NULL )
+    if ( wSlot < 0 )
     {
         return 0;
     }
-    p_stGamepad = gs_a_stSlot[wSlot].p_stGamepad;
 
     if ( !fn_bHasFocus() )
     {
         pstJoy->ucStatus &= (unsigned char)~INO_C_ucAcquired;
         return 0;
     }
-    if ( !SDL_GamepadConnected(p_stGamepad) )
-    {
-        pstJoy->ucStatus &= (unsigned char)~INO_C_ucAcquired;
-        return 0;
-    }
     pstJoy->ucStatus = (unsigned char)((pstJoy->ucStatus & ~INO_C_ucAccessError) | INO_C_ucAcquired);
+
+    if ( gs_a_stSlot[wSlot].p_stGamepad != NULL
+         && !SDL_GamepadConnected(gs_a_stSlot[wSlot].p_stGamepad) )
+    {
+        SDL_CloseGamepad(gs_a_stSlot[wSlot].p_stGamepad);
+        gs_a_stSlot[wSlot].p_stGamepad = NULL;
+    }
+    if ( gs_a_stSlot[wSlot].p_stGamepad == NULL && SDL_SetAtomicInt(&gs_stPadAdded, 0) != 0 )
+    {
+        fn_vOpenGamepadsInFreePorts();
+    }
+    p_stGamepad = gs_a_stSlot[wSlot].p_stGamepad;
+    if ( p_stGamepad == NULL )
+    {
+        for ( i = 0; i < INO_C_wNbMaxAxis; i++ )
+        {
+            pstJoy->a_lAxis[i] = 0;
+        }
+        pstJoy->ulButtons = 0UL;
+        return 1;
+    }
 
     pstJoy->a_lAxis[0] = fn_lPadAxis(p_stGamepad, SDL_GAMEPAD_AXIS_LEFTX) - pstCaps->a_stAxis[0].m_lCenter;
     pstJoy->a_lAxis[1] = fn_lPadAxis(p_stGamepad, SDL_GAMEPAD_AXIS_LEFTY) - pstCaps->a_stAxis[1].m_lCenter;

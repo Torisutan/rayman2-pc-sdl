@@ -22,8 +22,9 @@
 
 /**********************************************************************************************/
 /* Name: INO_fn_bInitSDLInput */
-/* Goal: Gamepad subsystem, the gamepads present now (DirectInput enumerates them once at */
-/*       init as well), mouse wheel events. The arguments are unused. */
+/* Goal: Gamepad subsystem, pad ports (one per gamepad present, at least one; gamepads */
+/*       plugged in later go to a port without one), mouse wheel events. The arguments */
+/*       are unused. */
 /**********************************************************************************************/
 short __cdecl INO_fn_bInitSDLInput(HINSTANCE hInstance, HWND hWindow);
 
@@ -35,7 +36,7 @@ void __cdecl INO_fn_vReleaseSDLInput(void);
 
 /**********************************************************************************************/
 /* Name: INO_PC_wAssignDeviceSlot */
-/* Goal: A device to a free slot of its type (keyboard, mouse, the next gamepad): read */
+/* Goal: A device to a free slot of its type (keyboard, mouse, a pad port): read */
 /*       function, caps and status set. The slot, or -1. */
 /**********************************************************************************************/
 short __cdecl INO_PC_wAssignDeviceSlot(INO_tdstDevice *pDevice);
@@ -67,7 +68,8 @@ short __cdecl INO_fn_wReadMouseSDL(INO_tdstDevice *pDevice);
 
 /**********************************************************************************************/
 /* Name: INO_fn_wReadJoystickSDL */
-/* Goal: Gamepad axes and buttons into the joystick state */
+/* Goal: Gamepad axes and buttons into the joystick state; a port without a gamepad */
+/*       reads as a pad at rest */
 /**********************************************************************************************/
 short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice);
 
