@@ -64,6 +64,7 @@
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #define C_szActionVSync         "R2:AdvancedSettings:VSync"
 #define C_szActionFrameLimit    "R2:AdvancedSettings:FrameLimit"
+#define C_szActionHighFps       "R2:AdvancedSettings:HighFps"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
@@ -134,6 +135,23 @@ static ACP_tdxBool gs_bDsgLastLine;
 
 static char gs_szActionDreamcast[] = C_szActionDreamcast;
 #if defined(RAYMAN2_HIGH_FRAMERATE)
+static char gs_szActionHighFps[] = C_szActionHighFps;
+static char *const gs_a_szHighFpsOn[] =
+{
+    "/C:HIGH FPS - ON",
+    "/C:FPS \xE9LEV\xE9S - OUI",
+    "/C:FPS ALTOS - S\xED",
+    "/C:FPS ALTI - S\xEC",
+    "/C:HOHE FPS - AN"
+};
+static char *const gs_a_szHighFpsOff[] =
+{
+    "/C:HIGH FPS - OFF",
+    "/C:FPS \xE9LEV\xE9S - NON",
+    "/C:FPS ALTOS - NO",
+    "/C:FPS ALTI - NO",
+    "/C:HOHE FPS - AUS"
+};
 static char gs_szActionVSync[] = C_szActionVSync;
 static char *const gs_a_szVSyncOn[] =
 {
@@ -184,13 +202,17 @@ typedef struct tdstPageEntry_
 } tdstPageEntry;
 
 static ACP_tdxBool fn_bDreamcastDataPresent(void);
+#if defined(RAYMAN2_HIGH_FRAMERATE)
+static ACP_tdxBool fn_bHighFrameRate(void);
+#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* Children right after their parent; the Dreamcast levels last (inactive without DCDATA/) */
 static const tdstPageEntry gs_a_stEntries[] =
 {
 #if defined(RAYMAN2_HIGH_FRAMERATE)
-    { GAM_C_hAdvancedSettingsVSync, gs_szActionVSync, NULL },
-    { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, NULL },
+    { GAM_C_hAdvancedSettingsHighFps, gs_szActionHighFps, NULL },
+    { GAM_C_hAdvancedSettingsVSync, gs_szActionVSync, fn_bHighFrameRate },
+    { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, fn_bHighFrameRate },
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
 };
@@ -214,6 +236,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
     if (hText == GAM_C_hAdvancedSettingsDreamcast)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
+    if (hText == GAM_C_hAdvancedSettingsHighFps)
+        return GLI_PC_fn_lGetHighFrameRate() ? gs_a_szHighFpsOn[lLanguage] : gs_a_szHighFpsOff[lLanguage];
     if (hText == GAM_C_hAdvancedSettingsVSync)
         return GLD_PC_lGetVerticalSync() ? gs_a_szVSyncOn[lLanguage] : gs_a_szVSyncOff[lLanguage];
     if (hText == GAM_C_hAdvancedSettingsFrameLimit)
@@ -267,6 +291,12 @@ static void fn_vReadVSync(void)
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniFrameLimit, sizeof(szValue), szValue);
     GLD_PC_vSetFrameLimit(atol(szValue));
+}
+
+/* The parent of the vertical sync and the frame limit: they act only with the fixed step on */
+static ACP_tdxBool fn_bHighFrameRate(void)
+{
+    return (ACP_tdxBool)(GLI_PC_fn_lGetHighFrameRate() != 0);
 }
 
 /* The next value of the frame limit entry: the first listed above the current one, after
@@ -340,6 +370,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         return p_stNext;
     }
 #if defined(RAYMAN2_HIGH_FRAMERATE)
+    if (szString != NULL && strcmp(szString, C_szActionHighFps) == 0)
+    {
+        /* the frame length changes at once (GLI/Init_Gli.c) */
+        GLI_PC_fn_vSetHighFrameRate(!GLI_PC_fn_lGetHighFrameRate());
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniHighFrameRate, GLI_PC_fn_lGetHighFrameRate() ? "1" : "0");
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
     if (szString != NULL && strcmp(szString, C_szActionVSync) == 0)
     {
         /* the driver asks at each flip: the change holds from the next frame on */

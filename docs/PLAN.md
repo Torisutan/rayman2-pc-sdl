@@ -3855,6 +3855,12 @@ cannot tell them apart (define on vs off itself 75/75, also with `R2_REGRESS_DRA
 `R2_REGRESS_STEPS=2`); the switch was measured live (pace probe, hidden desktop): `FrameLimit=30`
 with High FPS on 30.0 fps, 2 steps per frame; off 60.2 fps, 1 step per frame (limit ignored,
 vsync forced).
+**High FPS entry (T3b, 09.12.2026).** First entry "HIGH FPS - ON/OFF" (text 19004, five languages,
+drafts), action `R2:AdvancedSettings:HighFps` switches `GLI_PC_fn_vSetHighFrameRate` and writes
+`HighFrameRate`; VSync and FPS limit have it as parent (inactive while off). Page runs
+(`R2_REGRESS_ADVSET=1`, DX6, `DCDATA`): High FPS off, one down, confirm -> `HighFrameRate=0`,
+`DreamcastLevels=1`, VSync and limit unchanged (the cursor skipped both); off, on, down, confirm
+-> `HighFrameRate=1`, `VSync=0`.
 
 ### Texts (measured)
 - Text handles below 20000 index the current language's table

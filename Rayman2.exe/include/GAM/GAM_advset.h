@@ -19,7 +19,8 @@
 #define GAM_C_hAdvancedSettingsDreamcast    19001   /* "Use Dreamcast levels" with its value */
 #define GAM_C_hAdvancedSettingsVSync        19002   /* "VSync" with its value (RAYMAN2_HIGH_FRAMERATE) */
 #define GAM_C_hAdvancedSettingsFrameLimit   19003   /* "FPS limit" with its value (RAYMAN2_HIGH_FRAMERATE) */
-#define GAM_C_lNbAdvancedSettingsTexts      4
+#define GAM_C_hAdvancedSettingsHighFps      19004   /* "High FPS" with its value (RAYMAN2_HIGH_FRAMERATE) */
+#define GAM_C_lNbAdvancedSettingsTexts      5
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"

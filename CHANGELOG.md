@@ -20,9 +20,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   (unlimited, 30, 60, 90, 120, 144; ubi.ini `FrameLimit`), both applied at once.
 - Port Options page: on the main menu after the language screen the inactive Dreamcast entry
   moved the cursor instead of greying out.
-- ubi.ini `HighFrameRate=0` turns the decoupled frame rate off: the game runs with the
-  original's timing (one logic step per displayed frame at the display's refresh rate, VSync on,
-  no FPS limit, nothing blended). Its Port Options entry follows.
+- **Port Options: High FPS on or off** (first entry; ubi.ini `HighFrameRate`). Off, the game
+  runs with the original's timing (one logic step per displayed frame at the display's refresh
+  rate, VSync on, no FPS limit, nothing blended); VSync and FPS limit are greyed out then.
 - Port Options page: the Dreamcast levels entry is now the last one, so the cursor starts on an
   entry that can be changed; the page makes room for up to seven entries.
 

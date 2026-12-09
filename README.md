@@ -29,6 +29,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Frame rate decoupled from the game logic
 - Gamepads plugged in after the start, or unplugged and plugged in again, are used
 - Port Options: two new entries, VSync and FPS limit
+- Port Options: High FPS on or off
 
 **In progress:**
 
