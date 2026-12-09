@@ -4207,8 +4207,9 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
 - `base_noasm` gate (08.12.2026): the x86 build with `/DWIN64` crashes while loading the first
   level (AI behaviour pointer 3, `fn_ucChangeComportIntell`), define `RAYMAN2_HIGH_FRAMERATE` on
   or off. `WIN64` now selects x64 data paths too, not only the MTH C branch the gate was made
-  for. Retire the gate (the x64 build is the C branch's check), or give the MTH C branch a
-  selection of its own. User decision.
+  for. Decided (user, 09.12.2026): keep the gate; the MTH C branch gets a selection macro of
+  its own, so `build-noasm` selects it without `WIN64`. Open: the macro's name and form (after
+  the original's `OPTIMIZED_FOR_PC_FLOATS` / `..._WITH_ASM` pair), then re-record `base_noasm`.
 - Gate baselines `base_modern`, `base_clang`, `base_vc5` predate the x87 arithmetic series:
   re-record them (twice, identical) before the next gate comparison.
 - License: none so far, same as upstream.
