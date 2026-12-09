@@ -179,6 +179,7 @@ POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void);
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* The display between two logic steps (HIE/HieBlend.c) */
+struct GLD_tdstViewportAttributes_;   /* a parameter list alone would give the tag its own scope */
 void HIE_fn_vSnapshotLocalMatrices(HIE_tdstSuperObject *_hDynamicWorld, struct GLD_tdstViewportAttributes_ *_hVpt);
 void HIE_fn_vBeginBlend(struct GLD_tdstViewportAttributes_ *_hVpt, MTH_tdxReal _xFactor);
 void HIE_fn_vEndBlend(void);
