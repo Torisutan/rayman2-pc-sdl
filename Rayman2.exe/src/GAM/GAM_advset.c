@@ -19,6 +19,10 @@
   - the page behaviour: the options page's back rules (to the main menu, the cursor put
     back on entry 4) and a confirm rule that calls procedure 0x171 with the page's action
     string, then draws the page again.
+  The Menu level has two models of the menu actor whose design variables are numbered
+  differently: the selected entry is read from the setup's choice in the options page's
+  confirm rule ("If dsgvar = 2 Then"), the entry states from the setup (the array whose line 0
+  is the title).
   Trees are copied, never moved: depth alone delimits a node's arguments
   (fn_p_stSkipThisArgument). Without the expected nodes nothing is changed and the entry
   stays the website.
@@ -58,11 +62,10 @@
 #define C_hTextWebsite          0x16A   /* main menu entry 4 */
 #define C_hTextControl          0x175   /* control page title */
 #define C_hTextCalibration      0x176   /* control page entry */
-#define C_ulDsgSelected         17      /* selected entry */
-#define C_ulDsgEntryState       14      /* entry states: 1 inactive, 2 normal, 4 title */
 #define C_lEntryOptions         3       /* main menu entry the options page returns to */
 #define C_lEntryWebsite         4       /* main menu entry of the website */
-#define C_lStateInactive        1
+#define C_lStateInactive        1       /* entry states: 1 inactive, 2 normal, 4 title */
+#define C_lStateTitle           4
 
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
@@ -98,6 +101,10 @@ static char *const gs_a_szDreamcastOff[] =
 #define C_lNbLanguages  ((long)(sizeof(gs_a_szTitle) / sizeof(gs_a_szTitle[0])))
 
 static ACP_tdxBool gs_bDreamcastLevels;
+
+/* the menu model's design variables (fn_bReadPageLayout) */
+static unsigned long gs_ulDsgSelected;      /* selected entry */
+static unsigned long gs_ulDsgEntryState;    /* entry states */
 
 static char gs_szActionDreamcast[] = C_szActionDreamcast;
 
@@ -302,6 +309,43 @@ static void fn_vPatchAffectConstant(AI_tdstNodeInterpret *p_stNodes, long lNb, u
     }
 }
 
+/* A statement "dsgvar [constant] := value" at lNode, the value one node */
+static ACP_tdxBool fn_bIsArrayAffect(AI_tdstNodeInterpret *p_stNodes, long lNode, long lNb)
+{
+    AI_tdstNodeInterpret *p_stNode = p_stNodes + lNode;
+
+    return (ACP_tdxBool)(lNode + 4 < lNb
+        && p_stNode->eType == E_ti_Operator && M_eOperatorIdInterpret(p_stNode) == C_ulOperatorAffect
+        && p_stNode[1].eType == E_ti_Operator && p_stNode[2].eType == E_ti_DsgVarRef && p_stNode[3].eType == E_ti_Constant
+        && p_stNode[4].ucDepth == p_stNode->ucDepth + 1
+        && (lNode + 5 >= lNb || p_stNode[5].ucDepth <= p_stNode->ucDepth));
+}
+
+/* The model's design variables, from the control page setup [lBegin, lEnd) in the options
+   page's confirm rule: the selected entry from the setup's choice before it (If, Cond_Equal,
+   dsgvar, constant, Then), the entry states from the statement "dsgvar [0] := 4" (the title) */
+static ACP_tdxBool fn_bReadPageLayout(AI_tdstNodeInterpret *p_stConfirm, long lBegin, long lEnd)
+{
+    long l;
+
+    if (lBegin < 4 + 5 || p_stConfirm[lBegin - 5].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stConfirm[lBegin - 5]) != eKeyWord_If
+        || p_stConfirm[lBegin - 4].eType != E_ti_Condition || p_stConfirm[lBegin - 3].eType != E_ti_DsgVarRef
+        || p_stConfirm[lBegin - 2].eType != E_ti_Constant
+        || p_stConfirm[lBegin - 1].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stConfirm[lBegin - 1]) != eKeyWord_Then)
+        return FALSE;
+    gs_ulDsgSelected = (unsigned long)M_lDsgVarIdInterpret(&p_stConfirm[lBegin - 3]);
+    for (l = lBegin; l < lEnd; l++)
+    {
+        if (fn_bIsArrayAffect(p_stConfirm, l, lEnd) && p_stConfirm[l + 3].uParam.lValue == 0
+            && p_stConfirm[l + 4].eType == E_ti_Constant && p_stConfirm[l + 4].uParam.lValue == C_lStateTitle)
+        {
+            gs_ulDsgEntryState = (unsigned long)M_lDsgVarIdInterpret(&p_stConfirm[l + 2]);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 /* The copied control page setup made the advanced settings page's */
 static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell, ACP_tdxBool bActive)
 {
@@ -319,11 +363,10 @@ static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tds
         else if (p_stNode->eType == E_ti_ComportRef && p_stNode->uParam.pComport >= p_stFirst
                  && p_stNode->uParam.pComport < p_stFirst + p_stIntell->ulNbComport)
             p_stNode->uParam.pComport = &gs_stPageComport;   /* the control page's behaviour */
-        /* entry 1's state: "dsgvar 14 [1] := 2" */
-        else if (!bActive && l + 4 < lNb && p_stNode->eType == E_ti_Operator && M_eOperatorIdInterpret(p_stNode) == C_ulOperatorAffect
-                 && p_stNodes[l + 2].eType == E_ti_DsgVarRef && M_lDsgVarIdInterpret(&p_stNodes[l + 2]) == C_ulDsgEntryState
-                 && p_stNodes[l + 3].eType == E_ti_Constant && p_stNodes[l + 3].uParam.lValue == 1
-                 && p_stNodes[l + 4].eType == E_ti_Constant)
+        /* entry 1's state: "<entry states> [1] := 2" */
+        else if (!bActive && fn_bIsArrayAffect(p_stNodes, l, lNb)
+                 && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]) == gs_ulDsgEntryState
+                 && p_stNodes[l + 3].uParam.lValue == 1 && p_stNodes[l + 4].eType == E_ti_Constant)
             p_stNodes[l + 4].uParam.lValue = C_lStateInactive;
     }
 }
@@ -386,6 +429,8 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         || p_stConfirm[3].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stConfirm[3]) != eKeyWord_Then
         || p_stOptions->ucNbRules > C_lMaxPageRules)
         return;
+    if (!fn_bReadPageLayout(p_stConfirm, lBegin, lEnd))
+        return;
     p_stSetup = p_stConfirm + lBegin;
     lSetup = lEnd - lBegin;
 
@@ -404,7 +449,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         if ((p_stCopy = fn_p_stNewTree(lNb)) == NULL)
             return;
         fn_vCopyNodes(p_stCopy, p_stRule, lNb, 0);
-        fn_vPatchAffectConstant(p_stCopy, lNb, C_ulDsgSelected, C_lEntryOptions, C_lEntryWebsite);
+        fn_vPatchAffectConstant(p_stCopy, lNb, gs_ulDsgSelected, C_lEntryOptions, C_lEntryWebsite);
         fn_vPatchTexts(p_stCopy);
         gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stCopy;
     }
