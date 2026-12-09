@@ -108,7 +108,7 @@ static const tdstScriptRow gs_a_stProcedureRow[] =
     { 372, GAM_C_uwDCProcedureDummy }, { 373, GAM_C_uwDCProcedureDummy }, { 374, GAM_C_uwDCProcedureDummy },
     { 375, GAM_C_uwDCProcedureDummy }, { 376, GAM_C_uwDCProcedureDummy }, { 377, GAM_C_uwDCProcedureDummy },
     { 378, GAM_C_uwDCProcedureDummy }, { 379, GAM_C_uwDCProcedureDummy }, { 454, GAM_C_uwDCProcedureDummy },
-    { 455, GAM_C_uwDCProcedureDummy }, { 527, GAM_C_uwDCProcedureDummy }, { 528, GAM_C_uwDCProcedureDummy },
+    { 455, GAM_C_uwDCProcedureDummy }, { 527, GAM_C_uwDCProcedureRumble }, { 528, GAM_C_uwDCProcedureDummy },
     { 529, GAM_C_uwDCProcedureDummy }
 };
 

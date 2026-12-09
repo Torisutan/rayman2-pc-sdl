@@ -810,12 +810,19 @@ void GAM_fn_vReadUbiIniFileForGame(void)
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lComplete);
 }
 
+#if defined(RAYMAN2_RUMBLE)
+#include "GAM/Specif/Rumble.h"
+#endif /* RAYMAN2_RUMBLE */
+
 void fn_vSetEngineInPaused(void)
 {
     /* 0x00405CC0 */
     GAM_g_bEngineIsInPaused = 1;
     GAM_g_lCurrentFrameSave = HIE_gs_lCurrentFrame;
     fn_vSaveEngineClock();
+#if defined(RAYMAN2_RUMBLE)
+    GAM_fn_vStopRumble();   /* the Dreamcast stops its pack at the pause */
+#endif /* RAYMAN2_RUMBLE */
 }
 
 void fn_vResetEngineFromPaused(void)

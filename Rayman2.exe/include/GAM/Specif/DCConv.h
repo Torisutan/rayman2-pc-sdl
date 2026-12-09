@@ -16,6 +16,11 @@
 #define GAM_C_uwDCConditionDummy    149
 #define GAM_C_uwDCFunctionDummy     314
 #define GAM_C_uwDCProcedureDummy    514
+#if defined(RAYMAN2_RUMBLE)
+#define GAM_C_uwDCProcedureRumble   515     /* the vibration request (GAM/Specif/Rumble.h) */
+#else
+#define GAM_C_uwDCProcedureRumble   GAM_C_uwDCProcedureDummy
+#endif /* RAYMAN2_RUMBLE */
 
 typedef struct GAM_tdstDCConvResult_
 {

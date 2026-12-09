@@ -28,6 +28,9 @@
 #include "GLI/Init_Gli.h"
 #include "GLI/watrplan.h"
 #include "GLI/light.h"
+#if defined(RAYMAN2_RUMBLE)
+#include "GAM/Specif/Rumble.h"
+#endif /* RAYMAN2_RUMBLE */
 #include "GLI/Camera.h"
 #include "FON/FON_globals.h"
 #include "GAM/A3d.h"
@@ -339,4 +342,7 @@ void fn_vOneTrame(void)
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(RAYMAN2_RUMBLE)
+    GAM_fn_vSendRumble();   /* once per frame, as the Dreamcast's engine loop */
+#endif /* RAYMAN2_RUMBLE */
 }

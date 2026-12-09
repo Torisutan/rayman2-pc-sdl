@@ -186,6 +186,13 @@ if(R2_ADVANCED_SETTINGS)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_advset.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_ADVANCED_SETTINGS)
 endif()
+# Gamepad rumble: the Dreamcast's vibration request as a script procedure (GAM/Specif/Rumble.c),
+# sent to the SDL gamepads (INO/INO_rumble.h); docs/PLAN.md "Gamepad rumble".
+option(R2_RUMBLE "Gamepad rumble from the Dreamcast's vibration calls (RAYMAN2_RUMBLE, docs/PLAN.md Gamepad rumble; work in progress)" OFF)
+if(R2_RUMBLE)
+  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/Rumble.c)
+  list(APPEND R2_FORK_DEFINES RAYMAN2_RUMBLE)
+endif()
 # Reading the Dreamcast data (DCDATA/ from the player's own disc): work in progress, so far the
 # texture decoder (GLI/GLI_pvr.c, checked by tools/dc_tex_check.py) and the walk that finds the
 # images' pointer slots, then the structures rebuilt in the PC's layout (GAM/Specif/DCLoad.c,

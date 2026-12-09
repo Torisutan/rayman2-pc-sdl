@@ -3193,6 +3193,20 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     shift already seen in `YLT_Helico`). Alignment now 10 anchored, 54 equal, 71 open call
     lines (`build/aidump_rumble2/align.txt`); the site table's macro rows carry the model's
     macro index.
+  - *Core (U1, 09.12.2026; define `RAYMAN2_RUMBLE`, CMake `R2_RUMBLE`, off by default):*
+    `fn_p_stRumbleProcedure` (`GAM/Specif/Rumble.c`) is the console's procedure 527 at a row past
+    the PC's (514; 515 in Dreamcast mode, past its dummy row, where `DCConv.c` now maps 527), so
+    no PC row moves. It keeps the request; `GAM_fn_vSendRumble` sends it once per frame at the
+    end of `fn_vOneTrame` (several fixed steps in one frame: the last request wins, as the
+    console's flag); `fn_vSetEngineInPaused` stops the motors. `INO_fn_vRumble`
+    (`INO/INO_rumble.h`, SDL branch in `INO/sdl_ino.c`; the DirectInput branch is empty) drives
+    every pad port's gamepad, since IPT reads every pad port (`IPT_E_Pad00DeviceEvent` + n).
+    Mapping: strength = power / 7, the high-frequency motor's share = (frequency - 15) / 35,
+    duration 750 ms (auto-stop 2). Proof: GL3 full run of the rumble-on build = before, 75/75
+    (no level calls it yet). **Open:** whether the console computes the frequency in integers
+    (the fork does); the console's four other stop points (menus) are not traced, so only the
+    pause stops; the Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) does not compile at present
+    (`DCLevel.c`, `GLI_pvrtex.c`, unrelated to rumble).
 
 - **Direct3D 6 driver:** 26 of its 130 functions do not match their original bytes yet; which of
   them behave differently is unchecked.

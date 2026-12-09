@@ -15,10 +15,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure();
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCScript.h"
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
+#if defined(RAYMAN2_RUMBLE)
+#include "GAM/Specif/Rumble.h"
+#endif /* RAYMAN2_RUMBLE */
 
 #define AI_M_PR(f, u)  { (AI_tdp_fn_p_stProcedureFunctionPtr)(f), (u) }
 
-#if defined(RAYMAN2_DREAMCAST_LEVELS)   /* Dreamcast mode: + the console rows the PC lacks */
+#if defined(RAYMAN2_RUMBLE)            /* + the vibration request (GAM/Specif/Rumble.h) */
+AI_tdstProcedureEntry a_stProcedureTable[GAM_C_uwProcedureRumble + 1] =
+#elif defined(RAYMAN2_DREAMCAST_LEVELS) /* Dreamcast mode: + the console rows the PC lacks */
 AI_tdstProcedureEntry a_stProcedureTable[eNbProcedure + 1] =
 #else
 AI_tdstProcedureEntry a_stProcedureTable[eNbProcedure] =   /* 0x004A43E0 */
@@ -210,6 +215,9 @@ AI_tdstProcedureEntry a_stProcedureTable[eNbProcedure] =   /* 0x004A43E0 */
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
     , AI_M_PR(fn_p_stDummy, 0)
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
+#if defined(RAYMAN2_RUMBLE)
+    , AI_M_PR(fn_p_stRumbleProcedure, 0)
+#endif /* RAYMAN2_RUMBLE */
 };
 typedef char AI_PC_ac_CheckNbProcedure[(eNbProcedure == 514) ? 1 : -1];
 
