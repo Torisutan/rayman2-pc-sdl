@@ -549,6 +549,7 @@ feature, work starts now, one step per session.
    re-recording, define on or off alike. `base_noasm`: the build crashes while loading the first
    level, define on or off (AI behaviour pointer 3 in `fn_ucChangeComportIntell`): `WIN64` on
    x86 now selects more than the MTH C branch (open question, Phase 1).
+   Fixed 09.12.2026 (746250a): the gate selects the C branch by `MTH_C_DEV`, re-recorded.
 4. **Interpolation, display only.** Previous and current matrices per step (actors, channels,
    camera); the draw swaps in blended matrices (lerp translation, nlerp rotation) and restores
    them, so logic never sees them. Teleports, camera cuts and sector changes snap. HUD and
@@ -1083,7 +1084,8 @@ nothing left is large:
   `WIN64`, `LINUX`, `OSX`, `PSP`, `WIIU`: `OPTIMIZED_FOR_PC_FLOATS` without the asm; Platform
   macros table) and `src/MTH/MTH_Debug.c` (the C branch's matrix product, body as the original).
   Measured: SDL, MSVC, ANSI, clang-cl and VC5 + define equal their baselines; a measurement build
-  defining `WIN64` on x86 (`build-noasm`, `CMAKE_C_FLAGS` `/DWIN32 /D_WINDOWS /DWIN64`) takes the C
+  defining `WIN64` on x86 (`build-noasm`, `CMAKE_C_FLAGS` `/DWIN32 /D_WINDOWS /DWIN64`; since
+  09.12.2026 `/DMTH_C_DEV`, as `WIN64` selects the x64 data paths too) takes the C
   branch, runs the suite twice identically, and is recorded as `base_noasm` (its own baseline;
   against `base_modern` it differs as measured above). `MTH_fopt.h`: done 28.11.2026 (Phase 5
   step 8, "MTH_fopt.h C branch"): the fork's targets do not join the `U64`/`NITRO` lists (their
@@ -4215,8 +4217,11 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
   level (AI behaviour pointer 3, `fn_ucChangeComportIntell`), define `RAYMAN2_HIGH_FRAMERATE` on
   or off. `WIN64` now selects x64 data paths too, not only the MTH C branch the gate was made
   for. Decided (user, 09.12.2026): keep the gate; the MTH C branch gets a selection macro of
-  its own, so `build-noasm` selects it without `WIN64`. Open: the macro's name and form (after
-  the original's `OPTIMIZED_FOR_PC_FLOATS` / `..._WITH_ASM` pair), then re-record `base_noasm`.
+  its own, so `build-noasm` selects it without `WIN64`. Done 09.12.2026 (746250a): `MTH_C_DEV`
+  given by the makefile selects the branch (`MTH/MTH_def.h`); `build-noasm` builds with
+  `/DWIN32 /D_WINDOWS /DMTH_C_DEV`, runs the suite twice identically (5/5) and is the new
+  `base_noasm` (the `WIN64` record kept as `base_noasm_win64`). The other `WIN64` sites select
+  data widths or the x86 C runtime import slots, none the arithmetic.
 - Gate baselines `base_modern`, `base_clang`, `base_vc5` predate the x87 arithmetic series:
   re-record them (twice, identical) before the next gate comparison.
 - License: none so far, same as upstream.
