@@ -32,6 +32,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Port Options: High FPS on or off
 - Port Options: Widescreen on or off
 - Port Options: Interpolation on or off
+- Gamepad rumble
 
 **In progress:**
 
