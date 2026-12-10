@@ -1,6 +1,9 @@
 #include <string.h>
 #include <math.h>
 #include "AI/AI_types.h"
+#ifdef RAYMAN2_NO_PROTECTION
+#include "AI/ActConst.h"
+#endif /* RAYMAN2_NO_PROTECTION */
 #include "GAM/GAM_types.h"
 #include "GMT/GMT_types.h"
 #include "AI/AI_globals.h"
@@ -1686,6 +1689,7 @@ void __cdecl AI_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso)
         fn_vStandardGameSetCustomBits(hStdGame,
             fn_ulStandardGameGetCustomBits(hStdGame) | GAM_C_CustBitProtection);
     }
+    g_ucNewActionReturn = C_ACTION_ENGINE_STOP | C_ACTION_ENGINE_STOP_RULE;
 }
 #endif /* RAYMAN2_NO_PROTECTION */
 

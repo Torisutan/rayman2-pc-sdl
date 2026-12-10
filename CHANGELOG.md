@@ -6,6 +6,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 ## Unreleased
 
 ### Game
+- Copy protection removal (`R2_NO_PROTECTION`): `AI_fn_vSetProtectionActor` now also stops the
+  caller's current AI frame immediately so protection actors that start without
+  `GAM_C_CustBitProtection` in `ulCustomBits` cannot trigger copy-protection behavior on their
+  first frame.
 - **Frame rate decoupled from the game logic** (on by default, CMake `R2_HIGH_FRAMERATE`): the
   logic runs at a fixed 60 Hz step as the original on a 60 Hz display, so game speed no longer
   depends on the display. Above 60 Hz the frames between two steps show actors, camera and
