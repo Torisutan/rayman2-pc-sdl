@@ -3042,10 +3042,13 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   operands after the fix is read: A jump, X shoot, Y or LB+RB look, LB/RB camera left/right (and
   the right stick's X beyond 50 %), RT strafe, Start the Esc entry, Back the J entry; menus keep A
   confirm, B back, LB/RB down/up. The d-pad moves the left stick's axes while the stick is at rest
-  (`INO/sdl_ino.c`). The DirectInput build keeps the retail bindings. Open: Start also goes back
-  in the main menu (it shares the Esc entry); the camera direction of #16/#17 checked in play only;
-  what J (#24), F1 (#22, #23) and Backspace (#8) do in a level; a customisation option
-  (`docs/prompts/controller_2.md`).
+  (`INO/sdl_ino.c`). The DirectInput build keeps the retail bindings. Open: the camera direction
+  of #16/#17 checked in play only; what J (#24) and F1 (#22, #23) do in a level.
+  **Decided 10.12.2026 (user):** pad buttons are rebound on an in-game page under Port Options
+  (the map saved with the options), SDL build only (the DirectInput build keeps the retail
+  bindings); Start gets its own entry, split from Esc (#7), so it no longer goes back in menus;
+  B is back in menus only and leaves Backspace's entry (#8) in a level. Design: "Pad
+  customisation" (to come).
 - **Gamepad rumble: inventory (09.12.2026; ROADMAP "Later: gamepad rumble").**
   - *Original engine source:* the console input module knows a Rumble Pak only as an accessory
     to detect (`INO_CONT_RUMBLE`, `INO_fn_bIsRumblePakPlugged`; the N64 loader calls
