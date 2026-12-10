@@ -4986,8 +4986,12 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
 ## Startup errors: say why the game stops (issue #2, 10.12.2026)
 
 Issue #2: 0.5.0 from RecompLauncher on 64-bit Linux closes after 2 s with code 255, no window.
-`recomplauncher.json` starts `rayman2-pc-sdl-i686.AppImage`, so it is the 32-bit build; the
-likely cause (unconfirmed, reporter asked) is a missing 32-bit OpenGL driver.
+Which build ran: the launcher picks a release file by the words in its name (its `assets.rs`
+scores the x86_64 AppImage above the i686 one on a 64-bit PC), but the launcher's website does
+not list the 64-bit Linux build as properly released (user, 10.12.2026), so the player most
+likely got the i686 build. `start.program` names only `rayman2-pc-sdl-i686.AppImage` (and
+`AppRun`, which both unpacked AppImages start from). Likely cause (unconfirmed, reporter
+asked): a missing 32-bit OpenGL driver.
 
 Measured in v0.5.0: code 255 is a deliberate `-1`; most such exits print nothing:
 - `GAM_PC_fn_WinMain` (`GAM/sdl_main.c`): `SDL_Init` fails, `GAM_PC_fn_bInitDisplayAndSync`
@@ -5003,15 +5007,23 @@ Plan:
 1. Each silent startup failure says which step failed and `SDL_GetError()`: `SDL_Log` and an
    error message box (`SDL_ShowSimpleMessageBox` works without a window), the form
    `GAM/GAM_gamedir.c` already uses. The display device failure names the GL version asked for.
-2. Startup messages also go to a log file in the user folder (`GAM/GAM_userdir.c`), so launcher
-   users can attach it to a report.
-3. Linux packages: the launcher manifest and the release notes say the i686 build needs the
-   32-bit libraries (OpenGL driver above all); consider starting the x86_64 AppImage on 64-bit
-   systems (the manifest's `start.program` list).
-4. Crashes write the log too (decided 10.12.2026, user): fatal signals (SIGSEGV and the like)
+2. Startup messages also go to a `.log` in a `logs` folder of the user folder
+   (`GAM/GAM_userdir.c`; under the launcher `RAYMAN2_USER_DIR` = `{data}`, so `{data}/logs`),
+   last few runs kept. Each startup failure exits with a code of its own (SDL, display probe,
+   window, display device / GL version, game folder, ERM fatal) instead of the shared `-1`.
+3. `recomplauncher.json` (the launcher's documented fields): `folders.logs` =
+   `{data}/logs`, so the launcher shows the newest log after a crash and sends it with the
+   player's report; `exit_codes` maps each startup code of step 2 to one line the player can
+   act on ("Your graphics driver gives no OpenGL 3.3: update it"). The launcher reads the
+   manifest packed in the AppImage first (`tools/linux/package.sh` copies it in), so a change
+   reaches players with the next release.
+4. Linux release: the 64-bit build released so the launcher's website lists it and 64-bit
+   PCs get it (check what the website needs from the release); until then the manifest and
+   the release notes say the i686 build needs the 32-bit libraries (OpenGL driver above all).
+5. Crashes write the log too (decided 10.12.2026, user): fatal signals (SIGSEGV and the like)
    on Linux, an unhandled exception filter on Windows, each writing the fault and the
    address to the log before the game ends.
-5. Report to GitHub (user, 10.12.2026): after a crash or a failed start the game offers to
+6. Report to GitHub (user, 10.12.2026): after a crash or a failed start the game offers to
    send the report as a formatted issue (version, OS and architecture, renderer and GL version,
    the failed step or fault, the log). The game holds no GitHub credentials (a token in a
    shipped binary is public), so it opens the browser on the repository's new-issue page with
