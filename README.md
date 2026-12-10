@@ -37,6 +37,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad buttons can be rebound in ubi.ini
 - Start no longer jumps to the main menu
 - Controls page: new entry Gamepad buttons
+- A failed start says why
 
 **In progress:**
 

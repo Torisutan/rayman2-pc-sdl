@@ -5028,7 +5028,11 @@ Measured in v0.5.0: code 255 is a deliberate `-1`; most such exits print nothing
 - `GAM_PC_fn_WinMain` (`GAM/sdl_main.c`): `SDL_Init` fails, `GAM_PC_fn_bInitDisplayAndSync`
   fails (display depth probe): `return -1`, silent.
 - `GAM_fn_bCreateMainWindow`: `SDL_CreateWindow`, the window handle or the display device
-  (GL context) fails: `return 0`, silent.
+  fails: `return 0`, silent.
+- The GL context is made later, in `GLI_DRV_xInitDriver` (engine init), which returns nothing:
+  without it the engine ran on and crashed in the first GL call (Linux x86_64,
+  `MESA_GL_VERSION_OVERRIDE=3.0`: SIGSEGV in `GLI_DRV_vDownLoadTextures`, code 139). Since step
+  1 the renderer module shows the reason and ends the game itself (DEVIATIONS 95).
 - `Erm_M_Error_Exit` (`ERM/CpaError.h`): `exit(-1)` after the ERM message box; stderr only when
   SDL cannot show the box (`ERM/sdl_erm.c`).
 - Game folder (`GAM/GAM_gamedir.c`): `SDL_Log` plus a message box. Already enough.

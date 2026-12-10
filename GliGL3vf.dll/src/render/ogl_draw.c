@@ -291,7 +291,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
 
     if ( !fn_bLoadGLFunctions() )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: OpenGL 3.3 functions missing");
+        SDL_SetError("OpenGL 3.3 functions missing");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: %s", SDL_GetError());
         return 0;
     }
 
@@ -299,6 +300,7 @@ long __cdecl GLI_fn_bInitRenderer(void)
     uiFragment = fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szTLFragmentShader);
     if ( uiVertex == 0 || uiFragment == 0 )
     {
+        SDL_SetError("OpenGL 3.3 shaders do not compile (log above)");
         return 0;
     }
     gs_uiProgram = M_GL(CreateProgram)();
@@ -315,7 +317,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
     if ( !iStatus )
     {
         M_GL(GetProgramInfoLog)(gs_uiProgram, sizeof(szLog), NULL, szLog);
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: program: %s", szLog);
+        SDL_SetError("OpenGL 3.3 shader program does not link: %s", szLog);
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: %s", SDL_GetError());
         return 0;
     }
     M_GL(UseProgram)(gs_uiProgram);

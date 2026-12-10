@@ -127,6 +127,23 @@ static void fn_vReadCaps(tdstGliCaps *p_stCaps, long lBpp, const VkPhysicalDevic
     p_stCaps->xRefreshRate = (p_stMode != NULL) ? (float)SDL_floor(p_stMode->refresh_rate + 0.5f) : 0.0f;
 }
 
+/*
+ ----------------------------------------------------------------------------------------
+  Description : No Vulkan device: the engine has no way back from GLI_DRV_xInitDriver (it returns
+                nothing, as the Direct3D 6 driver's), so the game ends here with the reason
+                (SDL's error) in the log and in a message box
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vEndOnInitError(void)
+{
+    char szMessage[1024];
+
+    SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "startup: Cannot start the renderer: %s", SDL_GetError());
+    SDL_snprintf(szMessage, sizeof(szMessage), "Cannot start the renderer (Vulkan 1.3).\n\n%s", SDL_GetError());
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Rayman 2", szMessage, NULL);
+    exit(-1);
+}
+
 __declspec(dllexport) void __cdecl
 GLI_DRV_xInitDriver(HWND hwnd, BOOL fullscreen, LONG width, LONG height, int bpp)
 {
@@ -141,7 +158,7 @@ GLI_DRV_xInitDriver(HWND hwnd, BOOL fullscreen, LONG width, LONG height, int bpp
     GLI_g_WindowHandle = hwnd;
     if ( !GLI_fn_bCreateVKDevice(hwnd) )
     {
-        return;
+        fn_vEndOnInitError();
     }
     SDL_ShowWindow((SDL_Window *)GLI_g_p_stSDLWindow);
     SDL_RaiseWindow((SDL_Window *)GLI_g_p_stSDLWindow);

@@ -65,6 +65,7 @@ void GAM_PC_fn_vChooseTheGoodDesInit(void);
 #define C_szWndTitle       "Rayman II"
 #define C_szPauseTitle     "Rayman2 - pause"
 #define C_szRestoreTitle   "Rayman2 - restoring data... please wait"
+#define C_szErrorTitle     "Rayman 2"
 
 /* The window (*g_hWnd is its HWND on Windows, the SDL window itself elsewhere) */
 static SDL_Window *gs_p_stSDLWindow = NULL;
@@ -687,6 +688,27 @@ static SDL_WindowFlags fn_ulDriverWindowFlags(void)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : A startup step failed: the step and SDL's reason to the log and in a
+                  message box (works without a window; without video only the log)
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vStartupError(const char *szStep)
+{
+    char szMessage[1024];
+    char szReason[512];
+
+    SDL_strlcpy(szReason, SDL_GetError(), sizeof(szReason));
+    if ( szReason[0] == 0 )
+    {
+        SDL_strlcpy(szReason, "no reason given", sizeof(szReason));
+    }
+    SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "startup: %s: %s", szStep, szReason);
+    snprintf(szMessage, sizeof(szMessage), "%s.\n\n%s", szStep, szReason);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, C_szErrorTitle, szMessage, NULL);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : The window (320x200 client, resizable) and the display device on it.
                   The window is shown once the device exists: on PC the small window
                   stays on screen while the driver starts. ERM gets no window: its
@@ -701,6 +723,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
                                              SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | fn_ulDriverWindowFlags());
     if ( gs_p_stSDLWindow == NULL )
     {
+        fn_vStartupError("Cannot create the game window");
         return 0;
     }
 
@@ -714,11 +737,15 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 #endif /* WIN32 */
     if ( *g_hWnd == NULL )
     {
+        fn_vStartupError("The game window has no handle");
         return 0;
     }
 
+    /* the renderer module says why it failed (GL version asked for, driver's reason) */
+    SDL_ClearError();
     if ( !fn_bCreateMainDisplayScreen() )
     {
+        fn_vStartupError("Cannot start the renderer (GLI_DllFile in ubi.ini)");
         return 0;
     }
     SDL_ShowWindow(gs_p_stSDLWindow);
@@ -826,6 +853,8 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
 #endif /* RAYMAN2_REGRESS */
        )
     {
+        SDL_SetError("another Rayman 2 is already running");
+        fn_vStartupError("Cannot start a second game");
         return -1;
     }
 #endif /* WIN32 */
@@ -833,12 +862,14 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     SDL_SetMainReady();
     if ( !SDL_Init(SDL_INIT_VIDEO) )
     {
+        fn_vStartupError("Cannot start SDL video");
         return -1;
     }
     gs_ulSDLWindowCmdEvent = SDL_RegisterEvents(1);
 
     if ( GAM_PC_fn_bInitDisplayAndSync() == 0 )
     {
+        fn_vStartupError("Cannot read the desktop display mode");
         SDL_Quit();
         return -1;
     }

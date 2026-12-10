@@ -54,6 +54,13 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   action takes it, and the action that had it gets the old one (saved in ubi.ini). Esc
   cancels. `PadKeyJ` is set in ubi.ini only.
 
+### Engine (SDL builds)
+- **A failed start says why** (Windows and Linux): when SDL video, the game window or the
+  renderer cannot start, a message box and the terminal name the step and the system's reason.
+  Without OpenGL 3.3 (or Vulkan 1.3 for the Vulkan renderer) the game now stops with that
+  message; before, it closed without a word or crashed loading the first level
+  ([docs/DEVIATIONS.md](docs/DEVIATIONS.md) 95).
+
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so
   they also run on Ubuntu 22.04, Debian 12 and SteamOS 3. The `.deb` files are unchanged.

@@ -82,7 +82,8 @@ long __cdecl GLI_fn_bCreateGLContext(HWND hWnd)
     GLI_g_p_stSDLWindow = fn_p_stGetSDLWindow(hWnd);
     if ( GLI_g_p_stSDLWindow == NULL )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: no SDL window for the engine's window");
+        SDL_SetError("no SDL window for the engine's window");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: %s", SDL_GetError());
         return 0;
     }
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -92,6 +93,11 @@ long __cdecl GLI_fn_bCreateGLContext(HWND hWnd)
     GLI_g_hGLContext = SDL_GL_CreateContext((SDL_Window *)GLI_g_p_stSDLWindow);
     if ( GLI_g_hGLContext == NULL )
     {
+        /* the game's startup message reads SDL's error: say what was asked for */
+        char szReason[512];
+
+        SDL_strlcpy(szReason, SDL_GetError(), sizeof(szReason));
+        SDL_SetError("the graphics driver gives no OpenGL 3.3 core context (%s)", szReason);
         SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: %s", SDL_GetError());
         return 0;
     }

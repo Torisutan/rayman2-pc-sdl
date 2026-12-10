@@ -119,7 +119,8 @@ long __cdecl GLI_fn_bLoadVKInstance(void)
 #undef GLI_M_VKF
     if ( !bOk || M_VK(EnumerateInstanceVersion)(&ulVersion) != VK_SUCCESS || ulVersion < VK_API_VERSION_1_3 )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: no Vulkan 1.3");
+        SDL_SetError("no Vulkan 1.3");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", SDL_GetError());
         return 0;
     }
 
@@ -136,7 +137,8 @@ long __cdecl GLI_fn_bLoadVKInstance(void)
     stInfo.ppEnabledExtensionNames = d_szExtensions;
     if ( M_VK(CreateInstance)(&stInfo, NULL, &GLI_g_hVKInstance) != VK_SUCCESS )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: vkCreateInstance failed");
+        SDL_SetError("vkCreateInstance failed");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", SDL_GetError());
         GLI_g_hVKInstance = VK_NULL_HANDLE;
         return 0;
     }
@@ -147,7 +149,8 @@ long __cdecl GLI_fn_bLoadVKInstance(void)
 #undef GLI_M_VKF
     if ( !bOk )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: Vulkan instance functions missing");
+        SDL_SetError("Vulkan instance functions missing");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", SDL_GetError());
         return 0;
     }
     return 1;
@@ -325,7 +328,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     GLI_g_p_stSDLWindow = fn_p_stGetSDLWindow(hWnd);
     if ( GLI_g_p_stSDLWindow == NULL )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: no SDL window for the engine's window");
+        SDL_SetError("no SDL window for the engine's window");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", SDL_GetError());
         return 0;
     }
     if ( !GLI_fn_bLoadVKInstance() )
@@ -341,7 +345,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     GLI_g_hVKPhysicalDevice = fn_hChooseDevice();
     if ( GLI_g_hVKPhysicalDevice == VK_NULL_HANDLE )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: no Vulkan 1.3 device presents to the window");
+        SDL_SetError("no Vulkan 1.3 device presents to the window");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", SDL_GetError());
         GLI_fn_vDestroyVKDevice();
         return 0;
     }
@@ -367,7 +372,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     stInfo.ppEnabledExtensionNames = a_szExtension;
     if ( M_VK(CreateDevice)(GLI_g_hVKPhysicalDevice, &stInfo, NULL, &GLI_g_hVKDevice) != VK_SUCCESS )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: vkCreateDevice failed");
+        SDL_SetError("vkCreateDevice failed");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", SDL_GetError());
         GLI_g_hVKDevice = VK_NULL_HANDLE;
         GLI_fn_vDestroyVKDevice();
         return 0;
@@ -379,7 +385,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
 #undef GLI_M_VKF
     if ( !bOk )
     {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: Vulkan device functions missing");
+        SDL_SetError("Vulkan device functions missing");
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", SDL_GetError());
         GLI_fn_vDestroyVKDevice();
         return 0;
     }
