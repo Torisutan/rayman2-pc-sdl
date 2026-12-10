@@ -5068,6 +5068,15 @@ Plan:
    is cut, and the box points to the log file to attach. Issue #2 already came in this form
    from RecompLauncher ("closed with code 255 after 2 s"); the game's report adds the cause.
 
+Log file (step 2, `GAM/GAM_errlog.c`, 10.12.2026): every SDL log message also goes to
+`rayman2-<YYYYMMDD-HHMMSS>.log` in the user's log folder (`GAM_fn_szGetUserFolder(GAM_C_lUserLog)`,
+`GAM/GAM_userdir.c`): Windows `Documents\UbiSoft\Rayman 2\logs`; Linux
+`$XDG_STATE_HOME/UbiSoft/Rayman 2/logs` (`~/.local/state`, the XDG place for logs: user,
+10.12.2026); under the launcher `RAYMAN2_USER_DIR/logs` = `{data}/logs`; without a user folder the
+game folder's `logs`. The log creates its folder; one it cannot create leaves the other user
+folders in use. One file per run, flushed per line, **5 runs kept (user, 10.12.2026)**. Messages
+before the game folder is known wait in memory (8 KB).
+
 Exit codes (step 2, `GAM/GAM_errlog.h`, SDL builds; below 128, the signal exits, and not 1):
 
 | Code | Name | Failed step |

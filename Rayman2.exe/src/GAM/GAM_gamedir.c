@@ -284,6 +284,7 @@ int GAM_fn_bSetGameFolder(void)
         if ( fn_iChangeDir(szGameDir) == 0 )
             return 1;
         SDL_snprintf(szMessage, sizeof(szMessage), "The game folder %s cannot be opened.", szGameDir);
+        SDL_Log("game folder: %s", szMessage);
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, C_szGameDirTitle, szMessage, NULL);
         return 0;
     }

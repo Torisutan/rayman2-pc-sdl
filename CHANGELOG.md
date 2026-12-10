@@ -63,6 +63,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Each startup failure has its own exit code** (SDL builds) instead of -1 (255): 10 no game
   folder, 11 already running, 12 SDL video, 13 display mode, 14 window, 15 display device, 16
   no OpenGL 3.3 / Vulkan 1.3, 17 fatal engine error. Launchers can tell the player what failed.
+- **Log file** (SDL builds): every run writes its messages to `rayman2-<date>-<time>.log` in a
+  `logs` folder: Windows `Documents\UbiSoft\Rayman 2\logs`, Linux
+  `~/.local/state/UbiSoft/Rayman 2/logs` (`$XDG_STATE_HOME`), the launcher's data folder, or the
+  game folder with `portable.txt`; the 5 newest runs are kept. Attach it to bug reports.
 
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so

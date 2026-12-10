@@ -1,9 +1,10 @@
 /*
  =======================================================================================
   Name        : GAM_errlog.h
-  Description : Why the game stopped: one exit code per startup failure (SDL builds).
-                A launcher shows its own line for each (recomplauncher.json exit_codes);
-                the values stay below 128 (signal exits) and differ from 1
+  Description : Why the game stopped (SDL builds): one exit code per startup failure,
+                a launcher shows its own line for each (recomplauncher.json exit_codes;
+                the values stay below 128, the signal exits, and differ from 1), and
+                the log file (GAM/GAM_errlog.c)
  =======================================================================================
  */
 #ifndef __GAM_ERRLOG_H__
@@ -19,6 +20,13 @@
 #define GAM_C_lExitDisplayDevice    15  /* display modes or the display device */
 #define GAM_C_lExitRenderer         16  /* the renderer module gets no OpenGL 3.3 context or Vulkan 1.3 device */
 #define GAM_C_lExitErmFatal         17  /* a fatal engine error (ERM message box) */
+
+/* SDL's log messages also go to the log file; until it opens they wait in memory */
+extern void GAM_fn_vInitLog(void);
+
+/* Opens this run's log file (once the game folder is the working directory) in the
+   user's log folder (GAM/GAM_userdir.c), the oldest removed so that 5 runs' stay */
+extern void GAM_fn_vOpenLog(void);
 
 #endif /* USE_SDL */
 

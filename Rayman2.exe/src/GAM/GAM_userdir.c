@@ -8,8 +8,10 @@
   options and save folders live in the user's folders:
     WIN32  Documents\UbiSoft\Rayman 2 (the system's Documents folder, through SDL)
     LINUX  ubi.ini and the options in $XDG_CONFIG_HOME/UbiSoft/Rayman 2 (~/.config),
-           the saves in $XDG_DATA_HOME/UbiSoft/Rayman 2 (~/.local/share), as the XDG
-           base directory specification places configuration and data
+           the saves in $XDG_DATA_HOME/UbiSoft/Rayman 2 (~/.local/share), the logs in
+           $XDG_STATE_HOME/UbiSoft/Rayman 2/logs (~/.local/state), as the XDG base
+           directory specification places configuration, data and state
+  The log files go to a logs folder in the others' (GAM/GAM_errlog.c creates it).
   RAYMAN2_USER_DIR, when set, names one folder for all three instead, and wins over
   portable.txt: a launcher that keeps each game's data with the game passes it.
   A folder is created when missing. A file or folder the user's folder does not have yet
@@ -44,8 +46,10 @@
 
 #if defined(WIN32)
 #define C_szUserSubFolder   "UbiSoft\\Rayman 2"
+#define C_szLogSubFolder    "\\logs"
 #else
 #define C_szUserSubFolder   "/UbiSoft/Rayman 2"
+#define C_szLogSubFolder    "/logs"
 #endif /* WIN32 */
 
 /* 1: the user's folders are used; 0: the game folder's; -1: not decided yet */
@@ -80,6 +84,8 @@ static const char *fn_szSystemPath(const char *szPath, char *szSystem)
  */
 static const char *fn_szGameFolder(long lKind)
 {
+    if ( lKind == GAM_C_lUserLog )
+        return "logs";
     return (lKind == GAM_C_lUserIni) ? "." : FIL_PC_fn_szGetDataDir();
 }
 
@@ -124,6 +130,7 @@ static int fn_bGetGivenFolder(void)
     {
         snprintf(gs_a_szFolder[lKind], C_lMaxFolder, "%s", szValue);
     }
+    strncat(gs_a_szFolder[GAM_C_lUserLog], C_szLogSubFolder, C_lMaxFolder - 1 - strlen(gs_a_szFolder[GAM_C_lUserLog]));
     return 1;
 }
 
@@ -155,22 +162,26 @@ static void fn_vInitFolders(void)
             snprintf(gs_a_szFolder[GAM_C_lUserIni], C_lMaxFolder, "%s%s", szDocuments, C_szUserSubFolder);
             strcpy(gs_a_szFolder[GAM_C_lUserOptions], gs_a_szFolder[GAM_C_lUserIni]);
             strcpy(gs_a_szFolder[GAM_C_lUserSave], gs_a_szFolder[GAM_C_lUserIni]);
+            snprintf(gs_a_szFolder[GAM_C_lUserLog], C_lMaxFolder, "%s%s", gs_a_szFolder[GAM_C_lUserIni], C_szLogSubFolder);
             bFound = 1;
         }
     }
 #elif defined(LINUX)
     if ( !bFound
       && fn_bGetXdgFolder("XDG_CONFIG_HOME", ".config", gs_a_szFolder[GAM_C_lUserIni])
-      && fn_bGetXdgFolder("XDG_DATA_HOME", ".local/share", gs_a_szFolder[GAM_C_lUserSave]) )
+      && fn_bGetXdgFolder("XDG_DATA_HOME", ".local/share", gs_a_szFolder[GAM_C_lUserSave])
+      && fn_bGetXdgFolder("XDG_STATE_HOME", ".local/state", gs_a_szFolder[GAM_C_lUserLog]) )
     {
         strcpy(gs_a_szFolder[GAM_C_lUserOptions], gs_a_szFolder[GAM_C_lUserIni]);
+        strncat(gs_a_szFolder[GAM_C_lUserLog], C_szLogSubFolder, C_lMaxFolder - 1 - strlen(gs_a_szFolder[GAM_C_lUserLog]));
         bFound = 1;
     }
 #endif /* WIN32 / LINUX */
 
-    for ( lKind = 0 ; bFound && lKind < GAM_C_lNbUserFolders ; lKind++ )
+    for ( lKind = 0 ; bFound && lKind < GAM_C_lUserLog ; lKind++ )
     {
-        /* a cut folder name, or one that cannot be created, is not used */
+        /* a cut folder name, or one that cannot be created, is not used (the log's is
+           created by the log: a missing one leaves the others in use) */
         if ( strlen(gs_a_szFolder[lKind]) >= C_lMaxFolder - 1
           || !SDL_CreateDirectory(gs_a_szFolder[lKind]) )
         {

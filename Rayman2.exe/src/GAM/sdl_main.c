@@ -822,11 +822,15 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     FILE *p_stFile;
     int   iResult = -1;
 
+    /* the log file (GAM/GAM_errlog.c) opens once the game folder is known */
+    GAM_fn_vInitLog();
     /* every path the engine opens is relative to the game folder (GAM/GAM_gamedir.c) */
     if ( !GAM_fn_bSetGameFolder() )
     {
+        GAM_fn_vOpenLog();
         return GAM_C_lExitGameFolder;
     }
+    GAM_fn_vOpenLog();
 
 #if defined(RAYMAN2_USER_FOLDER)
     /* the user's ubi.ini (GAM/GAM_userdir.c): on the first start a copy of the game

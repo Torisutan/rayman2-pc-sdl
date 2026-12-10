@@ -39,6 +39,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Controls page: new entry Gamepad buttons
 - A failed start says why
 - Each startup failure has its own exit code
+- Log file
 
 **In progress:**
 

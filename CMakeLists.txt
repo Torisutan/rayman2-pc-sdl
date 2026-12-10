@@ -417,6 +417,7 @@ if(R2_USE_SDL)
   # module's locks, threads and driver tests beside SND/snddef.h's Win32 calls.
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/sdl_main.c)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_gamedir.c)
+  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_errlog.c)
   list(APPEND R2_SOURCES ${R2_DIR}/src/TMR/sdl_timer.c)
   list(APPEND R2_SOURCES ${R2_DIR}/src/INO/sdl_ino.c)
   list(APPEND R2_SOURCES ${R2_DIR}/src/IPT/Specif/sdl_ipt.c)
