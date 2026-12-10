@@ -98,7 +98,31 @@ endforeach()
 # ---- resources: own icon and manifest (src/app/Rayman2.rc); the icon is generated ------------
 set(R2_RC)
 set(R2_ICO)
+# the version the log, the GitHub report and the modules' version resource name (at configure time)
+execute_process(COMMAND git describe --tags --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                OUTPUT_VARIABLE R2_GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT R2_GIT_VERSION)
+  set(R2_GIT_VERSION "unknown")
+endif()
 if(WIN32)
+  # VERSIONINFO numbers: vMAJOR.MINOR.PATCH, commits since the tag as the fourth; 0.0.0.0 without
+  # a tag. R2_Version.h is included by src/app/Version.rc2 (each module's .rc).
+  set(R2_VI_MAJOR 0)
+  set(R2_VI_MINOR 0)
+  set(R2_VI_PATCH 0)
+  set(R2_VI_BUILD 0)
+  if(R2_GIT_VERSION MATCHES "^v([0-9]+)\\.([0-9]+)\\.([0-9]+)")
+    set(R2_VI_MAJOR ${CMAKE_MATCH_1})
+    set(R2_VI_MINOR ${CMAKE_MATCH_2})
+    set(R2_VI_PATCH ${CMAKE_MATCH_3})
+    if(R2_GIT_VERSION MATCHES "^v[0-9.]+-([0-9]+)-g")
+      set(R2_VI_BUILD ${CMAKE_MATCH_1})
+    endif()
+  endif()
+  set(R2_VERSION_DIR ${CMAKE_BINARY_DIR}/gen/version)
+  configure_file(${R2_DIR}/src/app/R2_Version.h.in ${R2_VERSION_DIR}/R2_Version.h @ONLY)
+  # the resource compiler's include path of every module .rc: R2_Version.h and Version.rc2
+  set(R2_VERSION_RC_INCLUDES ${R2_VERSION_DIR} ${R2_DIR}/src/app)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   set(R2_ICO ${CMAKE_BINARY_DIR}/Rayman2.ico)
   add_custom_command(
@@ -108,7 +132,8 @@ if(WIN32)
     COMMENT "Generating Rayman2.ico"
     VERBATIM)
   set(R2_RC ${R2_DIR}/src/app/Rayman2.rc)
-  set_source_files_properties(${R2_RC} PROPERTIES OBJECT_DEPENDS "${R2_ICO};${R2_DIR}/src/app/Rayman2.manifest")
+  set_source_files_properties(${R2_RC} PROPERTIES OBJECT_DEPENDS
+    "${R2_ICO};${R2_DIR}/src/app/Rayman2.manifest;${R2_DIR}/src/app/Version.rc2;${R2_VERSION_DIR}/R2_Version.h")
 endif()
 
 # ---- exports: the sound driver DLLs call back into these ---------------------------------------
@@ -430,12 +455,7 @@ if(R2_USE_SDL)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/sdl_main.c)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_gamedir.c)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_errlog.c)
-  # the version the log and the GitHub report name (at configure time)
-  execute_process(COMMAND git describe --tags --always --dirty WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-                  OUTPUT_VARIABLE R2_GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-  if(NOT R2_GIT_VERSION)
-    set(R2_GIT_VERSION "unknown")
-  endif()
+  # the version the log and the GitHub report name (R2_GIT_VERSION, resources section above)
   set_source_files_properties(${R2_DIR}/src/GAM/GAM_errlog.c PROPERTIES
                               COMPILE_DEFINITIONS "RAYMAN2_VERSION=\"${R2_GIT_VERSION}\"")
   list(APPEND R2_SOURCES ${R2_DIR}/src/TMR/sdl_timer.c)
@@ -471,7 +491,8 @@ add_executable(Rayman2 WIN32 ${R2_SOURCES} ${R2_RC} ${R2_ICO})
 # driver modules' DLL/ beside it
 set_target_properties(Rayman2 PROPERTIES OUTPUT_NAME Rayman2 MSVC_RUNTIME_LIBRARY MultiThreadedDLL
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
-target_include_directories(Rayman2 PRIVATE ${R2_DIR}/include $<$<COMPILE_LANGUAGE:RC>:${CMAKE_BINARY_DIR}>)
+target_include_directories(Rayman2 PRIVATE ${R2_DIR}/include
+  $<$<COMPILE_LANGUAGE:RC>:${CMAKE_BINARY_DIR};${R2_VERSION_RC_INCLUDES}>)
 # NO_STRICT: VC5-era windows.h typed handles as void * (STRICT was opt-in); the sources declare
 # Win32 APIs that way.
 # RAYMAN2_WINDOW_ICON: the window class loads icon group 1 of Rayman2.rc (DEVIATIONS 12).

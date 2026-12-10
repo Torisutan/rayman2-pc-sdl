@@ -5,6 +5,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+- Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
+  version), shown under Properties > Details.
+
 ## v0.6.2 (2026-12-10)
 
 Less input lag with High FPS (input read later, VSync low latency), the Iron Mountains switch

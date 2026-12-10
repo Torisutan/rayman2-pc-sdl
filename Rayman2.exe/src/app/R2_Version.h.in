@@ -1,0 +1,6 @@
+/* Written by CMakeLists.txt at configure time (git describe); read by src/app/Version.rc2 */
+#define R2_VI_MAJOR @R2_VI_MAJOR@
+#define R2_VI_MINOR @R2_VI_MINOR@
+#define R2_VI_PATCH @R2_VI_PATCH@
+#define R2_VI_BUILD @R2_VI_BUILD@
+#define R2_VI_STRING "@R2_GIT_VERSION@"

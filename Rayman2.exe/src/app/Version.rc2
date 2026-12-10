@@ -1,0 +1,42 @@
+/*
+ * Version resource of the port's Windows modules (the exe and the renderer driver DLLs). Each
+ * module's .rc defines its own strings, then includes this file:
+ *   R2_VI_DESCRIPTION  "FileDescription"
+ *   R2_VI_INTERNAL     "InternalName" (the module name)
+ *   R2_VI_FILENAME     "OriginalFilename"
+ *   R2_VI_FILETYPE     VFT_APP or VFT_DLL
+ * The numbers and the version string come from R2_Version.h, written by CMakeLists.txt at
+ * configure time from git describe (tag vMAJOR.MINOR.PATCH, commits since the tag as BUILD).
+ * Retail modules carry the same resource (APMmxBVR.dll/src/APMmxBVR.rc).
+ */
+#include <winver.h>
+#include "R2_Version.h"
+
+1 VERSIONINFO
+ FILEVERSION R2_VI_MAJOR,R2_VI_MINOR,R2_VI_PATCH,R2_VI_BUILD
+ PRODUCTVERSION R2_VI_MAJOR,R2_VI_MINOR,R2_VI_PATCH,R2_VI_BUILD
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE R2_VI_FILETYPE
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0" /* LANG_ENGLISH, SUBLANG_ENGLISH_US; Unicode */
+        BEGIN
+            VALUE "Comments", "Unofficial port, not affiliated with or endorsed by Ubisoft. https://github.com/Torisutan/rayman2-pc-sdl"
+            VALUE "FileDescription", R2_VI_DESCRIPTION
+            VALUE "FileVersion", R2_VI_STRING
+            VALUE "InternalName", R2_VI_INTERNAL
+            VALUE "LegalTrademarks", "Rayman is a trademark of Ubisoft."
+            VALUE "OriginalFilename", R2_VI_FILENAME
+            VALUE "ProductName", "rayman2-pc-sdl"
+            VALUE "ProductVersion", R2_VI_STRING
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

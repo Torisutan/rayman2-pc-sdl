@@ -10,3 +10,10 @@ LANGUAGE 0x09, 0x01 /* LANG_ENGLISH, SUBLANG_ENGLISH_US: 1033 */
 
 1 ICON "Rayman2.ico"
 1 24 "Rayman2.manifest" /* RT_MANIFEST, CREATEPROCESS_MANIFEST_RESOURCE_ID */
+
+/* version resource (Version.rc2), which the retail exe does not have */
+#define R2_VI_DESCRIPTION "Rayman 2 port (rayman2-pc-sdl)"
+#define R2_VI_INTERNAL "Rayman2"
+#define R2_VI_FILENAME "Rayman2.exe"
+#define R2_VI_FILETYPE VFT_APP
+#include "Version.rc2"
