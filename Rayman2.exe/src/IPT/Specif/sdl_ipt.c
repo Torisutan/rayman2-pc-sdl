@@ -521,6 +521,129 @@ unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest)
 
 /*
  ----------------------------------------------------------------------------------------
+  The wait for a button (the menu's pad page): every entry is off while it waits, so the
+  press that binds does not act in the menu, and stays off until the button (or Esc, which
+  ends the wait unchanged) is released: an entry turned on again over a held button would
+  read it as just pressed (IPT_fn_vActivateEntryElement)
+ ----------------------------------------------------------------------------------------
+ */
+#define C_lMaxWaitEntries  512
+
+static long gs_lPadBindWait = -1;          /* the action waiting for its button, -1 none */
+static unsigned char gs_bPadBindRelease;   /* the wait is over, the entries wait for the release */
+static unsigned char gs_a_bWasActive[C_lMaxWaitEntries];
+
+static INO_tdstDevice *fn_hPadDevice(void)
+{
+    INO_tdstDevice *hDevice = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent + C_swPadNumber];
+
+    if ( hDevice == NULL || hDevice->p_stState == NULL )
+    {
+        return NULL;
+    }
+    return hDevice;
+}
+
+/* Esc on the keyboard: lIndex 0 now, 1 the frame before */
+static unsigned char fn_bEscapeDown(long lIndex)
+{
+    INO_tdstDevice        *hKeyboard = IPT_g_hInputStructure.a_hINODevice[IPT_E_KeyboardDeviceEvent];
+    INO_tdstKeyboardState *p_stState;
+
+    if ( hKeyboard == NULL || hKeyboard->p_stState == NULL )
+    {
+        return FALSE;
+    }
+    p_stState = (INO_tdstKeyboardState *)hKeyboard->p_stState;
+    return (unsigned char)(p_stState->a_ucTabKey[lIndex == 0 ? p_stState->wCurrentTab : 1 - p_stState->wCurrentTab][C_swKeyEscape] != 0);
+}
+
+static unsigned char fn_bAnyPadButtonDown(INO_tdstDevice *hDevice)
+{
+    unsigned long ulMask = 0;
+    long          lN;
+
+    for ( lN = 0; lN < C_lNbPadButtonName; lN++ )
+    {
+        ulMask |= IPT_g_ulPadAndJoyButtonFlag[IPT_E_PadButton0 + lN - IPT_E_PadFirstButton];
+    }
+    return (unsigned char)((((INO_PC_tdstJoyState *)hDevice->p_stState)->ulButtons & ulMask) != 0);
+}
+
+static void fn_vEndPadBindWait(void)
+{
+    unsigned long ulI;
+
+    for ( ulI = 0; ulI < IPT_g_hInputStructure.ulNumberOfEntryElement; ulI++ )
+    {
+        if ( gs_a_bWasActive[ulI] )
+        {
+            IPT_fn_vActivateEntryElement(&IPT_g_hInputStructure.d_stEntryElementArray[ulI]);
+        }
+    }
+    gs_lPadBindWait = -1;
+    gs_bPadBindRelease = FALSE;
+}
+
+unsigned char IPT_fn_bStartPadBindWait(long lBind)
+{
+    unsigned long ulI;
+
+    if ( lBind < 0 || lBind >= IPT_C_lNbPadBind || gs_lPadBindWait >= 0 || gs_bPadBindRelease
+         || fn_hPadDevice() == NULL || IPT_g_hInputStructure.ulNumberOfEntryElement > C_lMaxWaitEntries )
+    {
+        return FALSE;
+    }
+    for ( ulI = 0; ulI < IPT_g_hInputStructure.ulNumberOfEntryElement; ulI++ )
+    {
+        IPT_tdstEntryElement *hEntry = &IPT_g_hInputStructure.d_stEntryElementArray[ulI];
+
+        gs_a_bWasActive[ulI] = (unsigned char)(hEntry->bIsActivate == IPT_C_TRUE);
+        if ( gs_a_bWasActive[ulI] )
+        {
+            IPT_fn_vDesactivateEntryElement(hEntry);
+        }
+    }
+    gs_lPadBindWait = lBind;
+    return TRUE;
+}
+
+long IPT_fn_lGetPadBindWait(void)
+{
+    return gs_lPadBindWait;
+}
+
+void IPT_fn_vPollPadBindWait(void)
+{
+    INO_tdstDevice *hDevice;
+
+    if ( gs_lPadBindWait < 0 && !gs_bPadBindRelease )
+    {
+        return;
+    }
+    if ( (hDevice = fn_hPadDevice()) == NULL )
+    {
+        /* the pad is gone: nothing to wait for */
+        fn_vEndPadBindWait();
+        return;
+    }
+    if ( gs_lPadBindWait >= 0 )
+    {
+        if ( IPT_fn_bChangePadBind(gs_lPadBindWait, IPT_C_Exchange)
+             || (fn_bEscapeDown(0) && !fn_bEscapeDown(1)) )
+        {
+            gs_lPadBindWait = -1;
+            gs_bPadBindRelease = TRUE;
+        }
+    }
+    if ( gs_bPadBindRelease && !fn_bAnyPadButtonDown(hDevice) && !fn_bEscapeDown(0) )
+    {
+        fn_vEndPadBindWait();
+    }
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description : After the fix's entry actions are read: the default gamepad layout, then
                 the player's buttons
  ----------------------------------------------------------------------------------------

@@ -47,7 +47,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   menus keep A confirm, B back.
 - **Controls page: new entry Gamepad buttons** (SDL builds, all five languages) under
   Calibration. It opens a page that lists seven actions with their current button; back
-  returns to the Controls page. `PadKeyJ` is set in ubi.ini only.
+  returns to the Controls page. Confirm on a line and press the new pad button: the
+  action takes it, and the action that had it gets the old one (saved in ubi.ini). Esc
+  cancels. `PadKeyJ` is set in ubi.ini only.
 
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so

@@ -289,15 +289,27 @@ static char *const gs_a_a_szPadAction[GAM_C_lNbPadButtonLines][5] =
       "/C:SEITW\xE4RTS - %s" },
     { "/C:MENU - %s", "/C:MENU - %s", "/C:MEN\xFA - %s", "/C:MEN\xF9 - %s", "/C:MEN\xFC - %s" }
 };
+/* a line while it waits for its button */
+static char *const gs_a_szPressButton[] =
+{
+    "/C:PRESS A BUTTON",
+    "/C:APPUYEZ SUR UN BOUTON",
+    "/C:PULSA UN BOT\xF3N",
+    "/C:PREMI UN PULSANTE",
+    "/C:TASTE DR\xFC" "CKEN"
+};
 /* one text per line: the menu may ask for every line's text before it draws them */
 static char gs_a_szPadButtonText[GAM_C_lNbPadButtonLines][64];
-/* the page's actions (procedure 0x171): the prefix, then the line (P1e3: wait for a button) */
+/* the page's actions (procedure 0x171): the prefix, then the line, which waits for a button */
 #define C_szActionPadButton     "R2:PadButtons:"
 static char gs_a_szActionPadButton[GAM_C_lNbPadButtonLines][16] =
 {
     C_szActionPadButton "0", C_szActionPadButton "1", C_szActionPadButton "2", C_szActionPadButton "3",
     C_szActionPadButton "4", C_szActionPadButton "5", C_szActionPadButton "6"
 };
+/* the page's rule without condition (each frame): drawn again when a wait is over */
+#define C_szActionPadRefresh    "R2:PadRefresh"
+static long gs_lPadBindWaitSeen = -1;
 #endif /* USE_SDL */
 
 /* An entry of the page: its text (with its value), its action (the string of procedure 0x171)
@@ -406,6 +418,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
     {
         long lLine = hText - GAM_C_hFirstPadButton;
 
+        if (IPT_fn_lGetPadBindWait() == lLine)
+            return gs_a_szPressButton[lLanguage];
         sprintf(gs_a_szPadButtonText[lLine], gs_a_a_szPadAction[lLine][lLanguage], IPT_fn_szGetPadBindName(lLine));
         return gs_a_szPadButtonText[lLine];
     }
@@ -637,8 +651,22 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(USE_SDL)
+    if (szString != NULL && strcmp(szString, C_szActionPadRefresh) == 0)
+    {
+        long lWas = gs_lPadBindWaitSeen;
+
+        gs_lPadBindWaitSeen = IPT_fn_lGetPadBindWait();
+        /* the wait is over: the page's setup after the call draws the new button */
+        if (lWas >= 0 && gs_lPadBindWaitSeen < 0)
+            return p_stNext;
+        return fn_p_stSwapNextParameter(p_stNext);
+    }
     if (szString != NULL && strncmp(szString, C_szActionPadButton, sizeof(C_szActionPadButton) - 1) == 0)
+    {
+        /* the line waits for its button (IPT/Specif/sdl_ipt.c); no pad, no wait */
+        IPT_fn_bStartPadBindWait(atol(szString + sizeof(C_szActionPadButton) - 1));
         return p_stNext;
+    }
 #endif /* USE_SDL */
 #ifdef WIN32
     return fn_p_stShellExecuteProcedure(p_SuperObjPerso, p_stTree);
@@ -1097,7 +1125,8 @@ static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport
 }
 
 static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin,
-                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell);
+                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
+                                      char *szRefresh);
 
 #if defined(USE_SDL)
 /*----------------------------------------------------------------------------------------*/
@@ -1278,7 +1307,10 @@ static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOp
         }
         p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stNew;
     }
-    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell))
+    /* the confirm rule starts a line's wait for its button; the rule without condition after
+       it draws the page again when the wait is over */
+    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL)
+        || !fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, C_szActionPadRefresh))
         return;
     fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
 
@@ -1301,18 +1333,21 @@ static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOp
 /* The page's confirm rule, made from the options page's p_stConfirm (its first nodes: If,
    the button condition and its button, Then; the control page setup's choice at lBegin - 5):
    one entry: If <confirm> Then { 0x171 <action>; <page setup> }; more: each in the setup's
-   choice "If <selected entry> = n Then", with the cursor on that entry */
+   choice "If <selected entry> = n Then", with the cursor on that entry. With szRefresh, the
+   same without the button test (every frame), 0x171 called with szRefresh: the procedure
+   skips the setup unless the page is to be drawn again */
 static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin,
-                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell)
+                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
+                                      char *szRefresh)
 {
     long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
     AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lSetup + M_lPageExtraNodes(p_stPage)) + 1);
-    unsigned char ucStatement = (unsigned char)(p_stConfirm[3].ucDepth + 1);
-    long l = 4, lEntry;
+    unsigned char ucStatement = (unsigned char)(szRefresh != NULL ? p_stConfirm[0].ucDepth : p_stConfirm[3].ucDepth + 1);
+    long l = (szRefresh != NULL) ? 0 : 4, lEntry;
 
     if (p_stRule == NULL || p_stPage->stComport.ucNbRules >= C_lMaxPageRules)
         return FALSE;
-    fn_vCopyNodes(p_stRule, p_stConfirm, 4, 0);
+    fn_vCopyNodes(p_stRule, p_stConfirm, l, 0);
     for (lEntry = 1; lEntry <= p_stPage->lNbEntries; lEntry++)
     {
         unsigned char ucDepth = ucStatement;
@@ -1330,7 +1365,7 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *
         p_stRule[l].ucDepth = ucDepth;
         p_stRule[l + 1] = p_stRule[l];
         p_stRule[l + 1].eType = E_ti_String;
-        p_stRule[l + 1].uParam.szString = p_stPage->a_stEntries[lEntry - 1].szAction;
+        p_stRule[l + 1].uParam.szString = (szRefresh != NULL) ? szRefresh : p_stPage->a_stEntries[lEntry - 1].szAction;
         p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
         l += 2;
         l += fn_lCopyPageSetup(p_stPage, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lEntry);
@@ -1386,7 +1421,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         fn_vPatchTexts(p_stCopy);
         p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stCopy;
     }
-    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell))
+    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL))
         return;
     fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
 

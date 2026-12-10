@@ -20,6 +20,9 @@ int                     IPT_PC_g_bMouseEnabled;       /* 0x004B9C68 */
 long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement);
 
 #include "GAM/STRUCTUR/Engmode.h"
+#if defined(USE_SDL)
+#include "IPT/Specif/sdl_ipt.h"
+#endif /* USE_SDL */
 
 long __cdecl IPT_fn_bIsValidated(IPT_tdstEntryElement *_hEntryElement);
 long __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement);
@@ -91,6 +94,9 @@ void __cdecl IPT_fn_vReadInput(void)
             }
         }
     }
+#if defined(USE_SDL)
+    IPT_fn_vPollPadBindWait();
+#endif /* USE_SDL */
 }
 
 long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement)
