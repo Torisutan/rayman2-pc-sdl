@@ -10,6 +10,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   logic step that uses them, no longer after the previous step. This removes up to one step
   (16.7 ms) of delay, more on displays above 60 Hz. The game logic is unchanged (all 75
   regression parts identical).
+- **Port Options: VSync has a third value, LOW LATENCY** (ubi.ini `VSync=2`; the entry now steps
+  on, low latency, off). With the OpenGL renderer, after each frame the game waits until the
+  frame is shown, so the graphics driver cannot queue frames ahead of the screen: less input
+  lag, at a small cost in frame rate on slow machines. The other renderers treat it as on.
 
 ## v0.6.1 (2026-12-10)
 

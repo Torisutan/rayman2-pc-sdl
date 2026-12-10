@@ -113,6 +113,7 @@ typedef ptrdiff_t       GLintptr;
     GLI_M_GLF(void,   ClearColor,              (GLfloat r, GLfloat g, GLfloat b, GLfloat a))    \
     GLI_M_GLF(void,   ClearDepth,              (GLdouble d))                                    \
     GLI_M_GLF(void,   Clear,                   (GLbitfield mask))                               \
+    GLI_M_GLF(void,   Finish,                  (void))                                          \
     GLI_M_GLF(void,   DepthFunc,               (GLenum func))                                   \
     GLI_M_GLF(void,   DepthMask,               (GLboolean flag))                                \
     GLI_M_GLF(void,   BlendFunc,               (GLenum s, GLenum d))                            \

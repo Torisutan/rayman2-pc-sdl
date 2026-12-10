@@ -429,6 +429,12 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFlipDeviceWithSyncro(void)
     else
     {
         GLI_fn_vSwapBuffers(1);
+        if ( GLI_M_bVerticalSyncLowLatency() && GLI_g_hGLContext != NULL )
+        {
+            /* the engine's low latency setting: the driver may queue a few swaps and let the
+               engine run frames ahead of the screen; wait until this one is done */
+            GLI_g_stGL.p_fn_Finish();
+        }
     }
 
     /* Further frames to wait (Direct3D 6: further vertical blanks); a GL swap cannot wait

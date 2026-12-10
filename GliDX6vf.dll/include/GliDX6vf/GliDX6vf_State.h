@@ -323,6 +323,8 @@ extern GLI_CommonFunction GLI_g_SimulateFlipSynchroWithoutVSync;
 /* the engine's vertical sync setting (fixed step builds); NULL: always wait, as the original */
 extern GLI_CommonFunction GLI_g_GetVerticalSync;
 #define GLI_M_bVerticalSync()   ( GLI_g_GetVerticalSync == NULL || GLI_g_GetVerticalSync() != 0 )
+/* 2: also wait until the frame is shown, no frames queued before the screen (GLD.h) */
+#define GLI_M_bVerticalSyncLowLatency() ( GLI_g_GetVerticalSync != NULL && GLI_g_GetVerticalSync() == 2 )
 extern GLI_CommonFunction GLI_g_ReadIniString;
 extern GLI_CommonFunction GLI_g_WriteIniString;
 extern GLI_CommonFunction GLI_g_UseMipMaps;

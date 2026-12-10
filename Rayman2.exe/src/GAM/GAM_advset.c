@@ -244,6 +244,14 @@ static char *const gs_a_szVSyncOff[] =
     "/C:VSYNC - NO",
     "/C:VSYNC - AUS"
 };
+static char *const gs_a_szVSyncLowLatency[] =
+{
+    "/C:VSYNC - LOW LATENCY",
+    "/C:VSYNC - FAIBLE LATENCE",
+    "/C:VSYNC - BAJA LATENCIA",
+    "/C:VSYNC - BASSA LATENZA",
+    "/C:VSYNC - NIEDRIGE LATENZ"
+};
 static char gs_szActionFrameLimit[] = C_szActionFrameLimit;
 static char *const gs_a_szFrameLimit[] =
 {
@@ -430,7 +438,11 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
     if (hText == GAM_C_hAdvancedSettingsInterpolation)
         return HIE_fn_bIsBlendOn() ? gs_a_szInterpolationOn[lLanguage] : gs_a_szInterpolationOff[lLanguage];
     if (hText == GAM_C_hAdvancedSettingsVSync)
+    {
+        if (GLD_PC_lGetVerticalSync() == GLD_PC_C_lVerticalSyncLowLatency)
+            return gs_a_szVSyncLowLatency[lLanguage];
         return GLD_PC_lGetVerticalSync() ? gs_a_szVSyncOn[lLanguage] : gs_a_szVSyncOff[lLanguage];
+    }
     if (hText == GAM_C_hAdvancedSettingsFrameLimit)
     {
         char szValue[16];
@@ -515,7 +527,8 @@ static void fn_vReadVSync(void)
     HIE_fn_vSetBlendOn((ACP_tdxBool)(strcmp(szValue, "0") != 0));
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniVSync, sizeof(szValue), szValue);
-    GLD_PC_vSetVerticalSync(strcmp(szValue, "0") != 0);
+    GLD_PC_vSetVerticalSync((strcmp(szValue, "0") == 0) ? 0
+                            : (atol(szValue) == GLD_PC_C_lVerticalSyncLowLatency) ? GLD_PC_C_lVerticalSyncLowLatency : 1);
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniFrameLimit, sizeof(szValue), szValue);
     GLD_PC_vSetFrameLimit(atol(szValue));
@@ -633,9 +646,18 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     }
     if (szString != NULL && strcmp(szString, C_szActionVSync) == 0)
     {
-        /* the driver asks at each flip: the change holds from the next frame on */
-        GLD_PC_vSetVerticalSync(!GLD_PC_lGetVerticalSync());
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniVSync, GLD_PC_lGetVerticalSync() ? "1" : "0");
+        char szValue[16];
+
+        /* on, low latency, off, on: the driver asks at each flip, the change holds from the
+           next frame on */
+        if (GLD_PC_lGetVerticalSync() == 0)
+            GLD_PC_vSetVerticalSync(1);
+        else if (GLD_PC_lGetVerticalSync() == 1)
+            GLD_PC_vSetVerticalSync(GLD_PC_C_lVerticalSyncLowLatency);
+        else
+            GLD_PC_vSetVerticalSync(0);
+        sprintf(szValue, "%ld", GLD_PC_lGetVerticalSync());
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniVSync, szValue);
         fn_vWriteEntryStates();
         return p_stNext;
     }

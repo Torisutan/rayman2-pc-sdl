@@ -689,7 +689,8 @@ static long GLD_PC_s_lVerticalSync = 1;
 
 void __cdecl GLD_PC_vSetVerticalSync(long lVerticalSync)
 {
-    GLD_PC_s_lVerticalSync = lVerticalSync ? 1 : 0;
+    GLD_PC_s_lVerticalSync = (lVerticalSync == GLD_PC_C_lVerticalSyncLowLatency) ? lVerticalSync
+                           : (lVerticalSync ? 1 : 0);
 }
 
 long __cdecl GLD_PC_lGetVerticalSync(void)

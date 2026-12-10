@@ -24,7 +24,10 @@ long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode);
 void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* The flip waits for the vertical blank (1, the original) or not (0: the display runs as fast as
-   it can; the logic keeps its fixed step). Given to the driver as "GetVerticalSync". */
+   it can; the logic keeps its fixed step). 2 (GLD_PC_C_lVerticalSyncLowLatency): waits, and a
+   driver that can also waits until the frame is shown, so no frames queue up before the screen
+   (the others take it as 1). Given to the driver as "GetVerticalSync". */
+#define GLD_PC_C_lVerticalSyncLowLatency    2
 void __cdecl GLD_PC_vSetVerticalSync(long lVerticalSync);
 long __cdecl GLD_PC_lGetVerticalSync(void);
 /* Frame limiter (GLI/DevLimit.c): the flip waits until 1/N second after the previous one;
