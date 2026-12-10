@@ -4983,6 +4983,33 @@ data; packages hold the engine only, never game data or Ubisoft binaries.
   granted (`tools/linux/copyright`, in each package's doc folder; PKGBUILD `LicenseRef-none`,
   metainfo `LicenseRef-proprietary`).
 
+## Startup errors: say why the game stops (issue #2, 10.12.2026)
+
+Issue #2: 0.5.0 from RecompLauncher on 64-bit Linux closes after 2 s with code 255, no window.
+`recomplauncher.json` starts `rayman2-pc-sdl-i686.AppImage`, so it is the 32-bit build; the
+likely cause (unconfirmed, reporter asked) is a missing 32-bit OpenGL driver.
+
+Measured in v0.5.0: code 255 is a deliberate `-1`; most such exits print nothing:
+- `GAM_PC_fn_WinMain` (`GAM/sdl_main.c`): `SDL_Init` fails, `GAM_PC_fn_bInitDisplayAndSync`
+  fails (display depth probe): `return -1`, silent.
+- `GAM_fn_bCreateMainWindow`: `SDL_CreateWindow`, the window handle or the display device
+  (GL context) fails: `return 0`, silent.
+- `Erm_M_Error_Exit` (`ERM/CpaError.h`): `exit(-1)` after the ERM message box; stderr only when
+  SDL cannot show the box (`ERM/sdl_erm.c`).
+- Game folder (`GAM/GAM_gamedir.c`): `SDL_Log` plus a message box. Already enough.
+- No log file; a player started from a launcher sees nothing.
+
+Plan:
+1. Each silent startup failure says which step failed and `SDL_GetError()`: `SDL_Log` and an
+   error message box (`SDL_ShowSimpleMessageBox` works without a window), the form
+   `GAM/GAM_gamedir.c` already uses. The display device failure names the GL version asked for.
+2. Startup messages also go to a log file in the user folder (`GAM/GAM_userdir.c`), so launcher
+   users can attach it to a report.
+3. Linux packages: the launcher manifest and the release notes say the i686 build needs the
+   32-bit libraries (OpenGL driver above all); consider starting the x86_64 AppImage on 64-bit
+   systems (the manifest's `start.program` list).
+Open: whether fatal signals (SIGSEGV) get a handler that writes the log too.
+
 ## Open decisions
 - Platform layer: see Phase 5, open decisions.
 - Cross-build bit equality: does anything need it (demo playback, save data that stores
