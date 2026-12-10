@@ -3045,7 +3045,8 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   (`INO/sdl_ino.c`). The DirectInput build keeps the retail bindings. Open: the camera direction
   of #16/#17 checked in play only; what J (#24) and F1 (#22, #23) do in a level.
   **Decided 10.12.2026 (user):** pad buttons are rebound on an in-game page under Port Options
-  (the map saved with the options), SDL build only (the DirectInput build keeps the retail
+  (the map saved with the options and also written to the ini, where it can be edited by
+  hand), SDL build only (the DirectInput build keeps the retail
   bindings); Start gets its own entry, split from Esc (#7), so it no longer goes back in menus;
   B is back in menus only and leaves Backspace's entry (#8) in a level. Design: "Pad
   customisation" (to come).
