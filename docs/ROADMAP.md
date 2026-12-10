@@ -20,7 +20,7 @@ change when measurements say so. Latest release: v0.6.2 (2026-12-10).
 | later | Gamepad hotplug | **done** (2026-12-09) | v0.6.0 |
 | later | Gamepad rumble | **done** (2026-12-09) | v0.6.0 |
 | later | Homebrew ports (PSP, Wii U) | open | |
-| later | Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing | first step done (Vulkan driver module, 2026-12-09); rest planned (2026-12-07; physics 2026-12-09) | v0.6.0 (build option) |
+| later | Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing | first step done (Vulkan driver module, 2026-12-09); GPU transform and lighting done (2026-12-11); rest planned (2026-12-07; physics 2026-12-09) | v0.6.0 (build option) |
 | later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open | |
 
 ## v0.1: modern build (done)
@@ -109,7 +109,9 @@ A second renderer beside the existing ones: transform and lighting on the GPU, a
 then higher fidelity up to ray and path tracing (x64, FSR). A GPU physics step simulates what is
 only drawn: particles and debris that bounce and settle on the level, parts thrown off enemies
 and objects; it never feeds the game logic, so the game plays exactly as before. The first step, a Vulkan driver of the
-existing interface, is done (2026-12-09: CMake `R2_GLI_VK`, same picture as OpenGL); the rest
+existing interface, is done (2026-12-09: CMake `R2_GLI_VK`, same picture as OpenGL); so is the
+second, transform and lighting of the level's elements on the GPU with the same picture
+(2026-12-11, test builds with the wide level loader); the rest
 follows Phase 4, the x64 builds and v0.6. Plan: PLAN, "Vulkan renderer" (07.12.2026).
 
 ## v1.0: desktop platforms

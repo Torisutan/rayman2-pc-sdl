@@ -30,7 +30,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Solid codebase, portability inventory
 - Own sound drivers (no retail sound DLLs): drivers can be linked in (`R2_SND_LINKED`), built in on Windows x64
 - Windows (32- and 64-bit) and Linux: builds released; per-target baselines open
-- Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); rest planned (2026-12-07; physics 2026-12-09)
+- Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); GPU transform and lighting done (2026-12-11); rest planned (2026-12-07; physics 2026-12-09)
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
 **Planned:** macOS; Homebrew ports (PSP, Wii U).

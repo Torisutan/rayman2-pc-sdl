@@ -3666,7 +3666,7 @@ profiler asks for it. Depends on the step / draw split of `RAYMAN2_HIGH_FRAMERAT
 | Step | Content | Proof |
 |---|---|---|
 | VK0 | GliVK with the 42 entry points (GL3's form on Vulkan); **done 09.12.2026** | suite `--vk` = `base_modern`; `shotdiff` against GL3 ~0 |
-| VK1 | hardware transform and lighting: resident elements, classic lighting in shaders, morph / sinus in compute | suite unchanged; `shotdiff` against VK0 within tolerance; CPU per frame down (Tracy) |
+| VK1 | hardware transform and lighting: resident elements, classic lighting in shaders, morph / sinus in compute (moved to VK3, V1f); **done 11.12.2026** | suite unchanged; `shotdiff` against VK0 within tolerance; CPU per frame down (Tracy) |
 | VK2 | render thread and frame packet | suite unchanged; frame time distribution |
 | VKP | physics on the GPU for drawn copies: AGO / `PRT` particles and debris with collision against the sector's geometry; enemy parts after their inventory; classic = original motion | suite: every logic field unchanged with physics on (only drawn counts may differ); screenshots; GPU time per frame |
 | VK3 | raster fidelity: per-pixel lighting, HDR + tone map, MSAA / SSAA, anisotropic filtering, render scale | screenshots; classic setting still = VK1 |
@@ -4049,6 +4049,15 @@ each; frames under 50 ms, which leaves out the level loads, about 3 %):
 VK1 takes about 0.1 ms (8 %) off the mean and most off the slow frames; the engine's own work
 (AI, animation, collision) holds the rest. Means over every frame are useless here: the level
 loads (over 100 ms each) swing them by more than the difference.
+
+**V1h2 (11.12.2026): full run; VK1 done.** `regress.py all build-vkw/... --vk --present 1 --jobs 2`
+(native levels) with the hardware branch, against the same exe with `R2_GLI_HW=0`: all 75 parts
+differ in `drv.3d` (the PC branch's element sends, fewer with the branch); Chase_10 and Vulca_10
+also differ in game state. A second run with the branch off differs from the first in the same
+way (Chase_10 and four more levels: `world.*`, `rnd.index`), and both levels alone, 900 frames,
+twice each way, are identical with and without the branch: the native full run with presents and
+two instances varies from run to run on its own (open question: why). The branch itself changes
+only `drv.3d`. DEVIATIONS row 96.
 
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
