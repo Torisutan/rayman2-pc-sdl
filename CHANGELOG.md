@@ -40,6 +40,11 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   module beside Direct3D 6 and OpenGL 3.3, drawing the same picture as the OpenGL one. Chosen
   in ubi.ini (`GLI_DllFile=GliVK`, `GLI_Dll=Vulkan`); `GLI_Device` names the GPU, otherwise the
   first dedicated GPU is used.
+- **Gamepad buttons can be rebound in ubi.ini** (SDL builds): one key per action, `PadJump`,
+  `PadShoot`, `PadLook`, `PadCameraLeft`, `PadCameraRight`, `PadStrafe`, `PadMenu`, `PadKeyJ`,
+  set to a button name (`A`, `B`, `X`, `Y`, `LB`, `RB`, `LT`, `RT`, `Back`, `Start`, `LS`,
+  `RS`), e.g. `PadJump=B`. A missing key or an unknown name keeps the default layout; the
+  menus keep A confirm, B back.
 
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so

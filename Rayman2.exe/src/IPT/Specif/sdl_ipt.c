@@ -19,6 +19,10 @@
   tests Enter or Space, shooting Space or keypad 1, so shooting is found by keypad 1.
   Its pad operands are rewritten in place; an entry that needs one more operand gets a
   new keyword array, Or (its expression) (the operand), from a pool of this file.
+
+  The player's own buttons for the bindable actions (gs_a_stPadBind) are then read from
+  ubi.ini, the section of the Port Options, one key per action (PadJump=B): the action's
+  entries get that button instead of the default one (docs/PLAN.md "Pad customisation").
  =======================================================================================
  */
 #ifdef USE_SDL
@@ -28,6 +32,7 @@
 #include "IPT/IPT.h"
 #include "IPT/IPT_KDef.h"
 #include "IPT/Specif/sdl_ipt.h"
+#include "GLI/Init_Gli_helpers.h"
 
 /* Keyword ids: index in the PC's keyword table IPT_p_fn_bIsKeyWordValid, + 0xF000 */
 #define C_swKeyWordAnd                  ((short)0xf001)
@@ -90,6 +95,36 @@ static const tdstPadRule gs_a_stPadRule[] =
     { C_swKeyJ,       C_swPadRB,    C_swPadBack,  0, 0 },
     { C_swMatchAxisZ, C_swPadLB,    C_swPadRT,    0, 0 },     /* strafe */
     { C_swKeyEscape,  0,            C_swPadStart, 0, 0 },     /* menu */
+};
+
+/* ubi.ini section of the Port Options (GAM/GAM_advset.c) */
+#define C_szIniSection  "RAYMAN2"
+
+typedef struct tdstPadBind_
+{
+    char  *szIniKey;    /* ubi.ini key of the action */
+    short  swMatch;     /* the action's entries: as swMatch of gs_a_stPadRule */
+    short  swDefault;   /* pad action of the default layout */
+} tdstPadBind;
+
+/* The bindable actions: the single-button operands of the layout. Look's LB + RB stays. */
+static const tdstPadBind gs_a_stPadBind[] =
+{
+    { "PadJump",        C_swKeyA,       C_swPadA     },
+    { "PadShoot",       C_swKeyPad1,    C_swPadX     },
+    { "PadLook",        C_swKeyPad0,    C_swPadY     },
+    { "PadCameraLeft",  C_swKeyQ,       C_swPadLB    },
+    { "PadCameraRight", C_swKeyW,       C_swPadRB    },
+    { "PadStrafe",      C_swMatchAxisZ, C_swPadRT    },
+    { "PadMenu",        C_swKeyEscape,  C_swPadStart },
+    { "PadKeyJ",        C_swKeyJ,       C_swPadBack  },
+};
+
+/* Button names of pad actions IPT_E_PadButton0 + n (INO/sdl_ino.c's button order through
+   IPT_g_ulPadAndJoyButtonFlag) */
+static char *gs_a_szPadButtonName[] =
+{
+    "A", "B", "Back", "Start", "LB", "RB", "X", "Y", "LS", "RS", "LT", "RT"
 };
 
 static IPT_tdstKeyWordElement gs_a_stPool[C_lNbPoolElement];
@@ -185,6 +220,48 @@ static void fn_vReplacePadAction(IPT_tdstEntryElement *hEntry, short swOld, shor
 
 /*
  ----------------------------------------------------------------------------------------
+  Description : From element ulI, one expression of the entry (And, Or: two, Not: one):
+                its pad operands of action swOld become swNew, except those under an And
+                (a button held with another one). Returns the element after it.
+ ----------------------------------------------------------------------------------------
+ */
+static unsigned long fn_ulReplaceSinglePadAction(IPT_tdstEntryElement *hEntry, unsigned long ulI,
+                                                 unsigned char bUnderAnd, short swOld, short swNew)
+{
+    IPT_tdstKeyWordElement *d_stKeyWord = hEntry->d_stKeyWordElementArray;
+    short                   swKeyWord;
+
+    if ( ulI >= hEntry->ulNumberOfKeyWordElement )
+    {
+        return ulI;
+    }
+    swKeyWord = d_stKeyWord[ulI].u_ElementUnion.swKeyWord;
+    switch ( swKeyWord )
+    {
+    case C_swKeyWordAnd:
+        ulI = fn_ulReplaceSinglePadAction(hEntry, ulI + 1, 1, swOld, swNew);
+        return fn_ulReplaceSinglePadAction(hEntry, ulI, 1, swOld, swNew);
+    case C_swKeyWordOr:
+        ulI = fn_ulReplaceSinglePadAction(hEntry, ulI + 1, bUnderAnd, swOld, swNew);
+        return fn_ulReplaceSinglePadAction(hEntry, ulI, bUnderAnd, swOld, swNew);
+    case C_swKeyWordNot:
+        return fn_ulReplaceSinglePadAction(hEntry, ulI + 1, bUnderAnd, swOld, swNew);
+    case C_swKeyWordJoystickOrPadPressed:
+        if ( !bUnderAnd
+             && d_stKeyWord[ulI + 1].u_ElementUnion.swPadNumber == C_swPadNumber
+             && d_stKeyWord[ulI + 2].u_ElementUnion.swPadAction == swOld )
+        {
+            d_stKeyWord[ulI + 2].u_ElementUnion.swPadAction = swNew;
+        }
+        break;
+    default:
+        break;
+    }
+    return ulI + 1 + fn_lNbOperand(swKeyWord);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description : The entry's expression becomes Or (expression) (lNbAdd elements of
                 a_stAdd), in a keyword array of the pool
  ----------------------------------------------------------------------------------------
@@ -271,7 +348,63 @@ static void fn_vFindPadTemplate(void)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description : After the fix's entry actions are read: the default gamepad layout
+  Description : Pad action of a button name (gs_a_szPadButtonName), 0 if none
+ ----------------------------------------------------------------------------------------
+ */
+static short fn_swFindPadButton(char *szName)
+{
+    long lN;
+
+    for ( lN = 0; lN < (long)(sizeof(gs_a_szPadButtonName) / sizeof(gs_a_szPadButtonName[0])); lN++ )
+    {
+        if ( _stricmp(szName, gs_a_szPadButtonName[lN]) == 0 )
+        {
+            return (short)(IPT_E_PadButton0 + lN);
+        }
+    }
+    return 0;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : The player's buttons of the bindable actions from ubi.ini; an action with
+                no key or an unknown name keeps its default button
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vReadPadBind(void)
+{
+    char                 szValue[8];
+    IPT_tdstEntryElement *hEntry;
+    const tdstPadBind   *p_stBind;
+    unsigned long        ulE;
+    long                 lB;
+    short                swNew;
+
+    for ( lB = 0; lB < (long)(sizeof(gs_a_stPadBind) / sizeof(gs_a_stPadBind[0])); lB++ )
+    {
+        p_stBind = &gs_a_stPadBind[lB];
+        szValue[0] = '\0';
+        GLI_PC_fn_vReadIniString(C_szIniSection, p_stBind->szIniKey, sizeof(szValue), szValue);
+        swNew = fn_swFindPadButton(szValue);
+        if ( swNew == 0 || swNew == p_stBind->swDefault )
+        {
+            continue;
+        }
+        for ( ulE = 0; ulE < IPT_g_hInputStructure.ulNumberOfEntryElement; ulE++ )
+        {
+            hEntry = &IPT_g_hInputStructure.d_stEntryElementArray[ulE];
+            if ( fn_bEntryMatches(hEntry, p_stBind->swMatch) )
+            {
+                fn_ulReplaceSinglePadAction(hEntry, 0, 0, p_stBind->swDefault, swNew);
+            }
+        }
+    }
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : After the fix's entry actions are read: the default gamepad layout, then
+                the player's buttons
  ----------------------------------------------------------------------------------------
  */
 void IPT_fn_vInitPadMapping(void)
@@ -321,6 +454,7 @@ void IPT_fn_vInitPadMapping(void)
             }
         }
     }
+    fn_vReadPadBind();
 }
 
 #endif /* USE_SDL */

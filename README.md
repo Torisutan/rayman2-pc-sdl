@@ -34,6 +34,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Port Options: Interpolation on or off
 - Gamepad rumble
 - Vulkan renderer
+- Gamepad buttons can be rebound in ubi.ini
 
 **In progress:**
 
