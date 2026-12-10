@@ -3868,6 +3868,50 @@ interpolation put in the PC branch for the probe, mean difference 0.4 for the fu
 (two equal runs: 0.5-1.3). Decided: the GPU path keeps the exact picture; matching it would mean
 reproducing the CPU's clip per triangle. The DEVIATIONS row of VK1 (V1h) records it.
 
+**V1e1 (10.12.2026): the PC light pipeline, inventory for the shader.** Per object
+(`GLI_xSendObjectToViewportWithLights`, `GLI/Object.c`), after the transform:
+- *Start colour* per point (`GLI_aDEF_stColorsRLID`, float RGBA): the object's RLI list when
+  one is set and the draw mask has `GLI_C_lIsUseRLI` (`GLI_PC_fn_vLoadColorsRLID`, then
+  `GLI_PC_fn_vSetSinusEffectVertexColors` under the sinus states), else 0.
+- *Lights* (`GLI_vSendObjectToLights`, `GLI/pc_light_pipeline.c`): the viewport's current light
+  list (`GLI_gs_aDEF_p_CurrentListOfLight`, `g_lActiveLightCount`), each light skipped unless
+  valid and enabled for the character (`GLI_PC_g_aucActiveLightForChar`). `ucIsAlpha` chooses
+  the channels a light adds to (0 RGBA, 1 A, 2 RGB). By `lTypeOfLight`:
+  1 parallel: the light's z axis dotted with the object-space normal; only negative products,
+  subtracted (adds `-colour * dot`).
+  2 spherical: whole object skipped when the bounding sphere is outside `xFar`; `bIsPainting`:
+  attenuation by camera-space distance only (`(far² - d²) / (far² - near²)` times the matrix's
+  largest scale, 1 inside `near`); else the object-space normal against the direction to the
+  light, only facing points, `-dot / d` inside `near`, scaled by `(d² - far²) / (far² - near²)`
+  between them (a scale branch for matrices whose largest scale differs from 1 by 0.05 or more).
+  3 spot: camera-space cone along the light's x axis, cone from `xLittleTangent` to
+  `xBigTangent` (ratio of the squared lateral to the squared axial distance), distance falloff
+  as type 2; weight from the normal (`(n·axis + 1) / 2`, painting: none); with a light z-buffer
+  map (`stZBuffer`) a point is lit only when its cell's stored depth passes (a shadow map
+  sampled per vertex), weight then squared in the normal term.
+  4 ambient: the colour added once per object (`GLI_aDEF_stColorsRLIA`, not per point).
+  5 box: per point in the light's space, the product of three ramps (`xExter/xInter_Min/Max_Pos`)
+  between `xIntensity_Min` and `xIntensity_Max`; without painting only points whose normal's
+  local z sign differs, weighted by |n.z|; whole object skipped when its sphere overlaps the
+  light's radius (as coded).
+  Then the water depth colour (`GLI_PC_fn_vAddWaterDepthColorToVertices`: points below the
+  water plane get the depth colour, linear to `GLI_PC_g_xWaterDepthColorRange`).
+- *Fog* (the driver's `GLI_DRV_vComputeFogEffect`): per point from camera-space z, a linear
+  ramp between the fog's offset and end, stored as the alpha byte of `GLI_aDEF_stColorsRLIS`.
+- *Pack* per element (`GLI_PC_fn_vPackVertexColours*`, `GLI/Object.c` before the send):
+  `colour * GLI_stColorsMul + GLI_stColorsAdd` (both set by the material selection of the
+  element), each channel to a byte by the +24576 float trick: below 0 -> 0, over 255/512 -> 255,
+  else round(value * 512); alpha from the add term alone, or per point in the `Raw` variants
+  (draw mask without `GLI_C_lIsNotLightAlphaSensitive`).
+- *Precision:* the CPU uses the engine's approximate reciprocal and inverse square root
+  (`MTH_fn_fInverseOpt`, `MTH_fn_fInvSquareRootOpt`); the shader's exact ones differ by a
+  level now and then, inside the tolerance.
+Split: V1e2 the comparison harness (the shader computes the colours beside the CPU's, which V1d
+still sends, and counts the points that differ by more than one level, read back per frame),
+the frame's light buffer and the object's light set, start colour and pack; V1e3 types 1, 2, 4;
+V1e4 types 3 (with the z-buffer map) and 5; V1e5 water depth, sinus colours and fog, then the
+shader's colours drawn and the CPU's lighting skipped for elements the GPU draws.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
