@@ -5,6 +5,24 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+## v0.6.2 (2026-12-10)
+
+Less input lag with High FPS (input read later, VSync low latency), the Iron Mountains switch
+icons dim again, and a 64-bit Linux fix for the copy-protection screen during play.
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.6.2-win64.zip` | `rayman2-pc-sdl-v0.6.2-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.6.2-x86_64.AppImage` | `rayman2-pc-sdl-0.6.2-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.6.2_amd64.deb` | `rayman2-pc-sdl_0.6.2_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.6.2-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.6.2-linux-i686.tar.xz` |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
+
 ### Game
 - **Less input lag with High FPS:** the gamepad, keyboard and mouse are read right before the
   logic step that uses them, no longer after the previous step. This removes up to one step

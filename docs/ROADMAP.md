@@ -3,7 +3,7 @@
 Milestones of this fork. The detailed plan, its rules and measurements are in [PLAN.md](PLAN.md);
 this page is the overview. Milestone numbers are not release numbers: the last column names the
 release that shipped a milestone or a large part of it ([CHANGELOG.md](../CHANGELOG.md)). Order can
-change when measurements say so. Latest release: v0.6.1 (2026-12-10).
+change when measurements say so. Latest release: v0.6.2 (2026-12-10).
 
 | Milestone | Content | Status | Released in |
 |---|---|---|---|
