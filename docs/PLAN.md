@@ -235,6 +235,10 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
   - **Scope:** crashes and undefined behaviour only (NULL reads, uninitialised reads, dangling
     pointers, overruns). Gameplay-visible quirks (glitches, exploits) are not touched in this
     phase; if ever, under a separate opt-in define, since players and speedrunners may rely on them.
+  - **Widened (user, 2026-12-10):** also display bugs of one retail renderer driver that
+    another retail driver of the game does not have (BUGS.md #17: the Direct3D 6 driver drops
+    the vertex alpha of additive textures, the Glide driver keeps it). Under `RAYMAN2_FIX_BUGS`,
+    which now also reaches the driver targets (GliDX6vf, GliGL3vf, GliVKvf).
   - **Status (2026-11-23):** `docs/BUGS.md` lists 6 confirmed bugs, all fixed (#1-#6), regression
     unchanged by each (Morb_00, 1860 frames), so `modern_baseline.txt` stays. The ini parser's
     `ParticuleRate` path was checked and is well defined. Open leads in BUGS.md.

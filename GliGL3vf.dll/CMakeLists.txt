@@ -64,6 +64,10 @@ endif()
 target_compile_options(GliGL3vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS}
   ${R2_TARGET_PREFIX})
 target_link_libraries(GliGL3vf PRIVATE SDL3::SDL3-shared)
+if(R2_FIX_BUGS)
+  # the shared files' driver fixes (docs/BUGS.md)
+  target_compile_definitions(GliGL3vf PRIVATE RAYMAN2_FIX_BUGS)
+endif()
 if(R2_PERFORMANCE)
   # draws kept back per frame, one buffer store per flush, cached GL states (src/render/ogl_draw.c),
   # adaptive synchro (src/device/ogl_dev.c)

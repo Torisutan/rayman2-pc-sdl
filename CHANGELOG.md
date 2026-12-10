@@ -16,6 +16,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   lag, at a small cost in frame rate on slow machines. With Vulkan it keeps the fewest frames in
   the display queue and waits until each frame is on the screen (present wait, where the
   graphics driver has it; else until the frame is drawn). Direct3D 6 treats it as on.
+- **Switch icons dim again in the Iron Mountains** (Learn_40): when a switch is hit, its icon in
+  the bottom right now dims, as with the game's original 3dfx Glide renderer. The Direct3D,
+  OpenGL and Vulkan renderers ignored the fade of glowing (additive) textures; they now fade
+  them as Glide does, so fading sparkles and glows elsewhere follow it too.
 
 ### Linux
 - **64-bit: no more pirate head with "CD missing" during play** (Steam Deck and other x86_64
