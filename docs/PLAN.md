@@ -3008,6 +3008,10 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   passed `unsigned long[4]`: `unsigned int` under `LINUX` in `GLI/Object.c` (the text sprites),
   the function pointer (`GLI_globals.h/.c`), its binding (`Init_Gli.c`) and the regress hook
   (07.12.2026; before, x86_64 text lost its tint: the selected menu item silver, not yellow).
+  AI integer arithmetic (10.12.2026): designer variables and node values hold native `long`, so
+  `AI/Operator.c`'s `AI_MTH_M_lAdd`/`lSub`/`lMul` wrap at 32 bits under `LINUX` (the level
+  scripts rely on the overflow: the generated `DS1_Gen_PTC_CKS` objects compare sums of
+  squares of code addresses; unwrapped, x86_64 showed the "CD missing" screen, PR #3).
 - **Big-endian targets (Wii U):** the data files are little-endian. The choices are byte-swapping
   at load time, which needs type information for every relocated block, or an offline data
   converter. Decide it when Phase 4's portability list exists.

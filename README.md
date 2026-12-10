@@ -29,6 +29,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 - Less input lag with High FPS: the gamepad, keyboard and mouse are read right before the
 - Port Options: VSync has a third value, LOW LATENCY
+- 64-bit: no more pirate head with "CD missing" during play
 
 **In progress:**
 

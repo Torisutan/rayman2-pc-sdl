@@ -15,6 +15,13 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   frame is shown, so the graphics driver cannot queue frames ahead of the screen: less input
   lag, at a small cost in frame rate on slow machines. The other renderers treat it as on.
 
+### Linux
+- **64-bit: no more pirate head with "CD missing" during play** (Steam Deck and other x86_64
+  systems, reported in PR #3). One copy-check object the levels spawn now and then adds up
+  numbers that must overflow as on 32-bit; on 64-bit Linux they did not, the check failed and the
+  game showed its copy-protection screen. The game scripts' whole-number arithmetic now wraps
+  at 32 bits there, as in the original.
+
 ## v0.6.1 (2026-12-10)
 
 Linux fix for the first start on desktops without a folder dialog.

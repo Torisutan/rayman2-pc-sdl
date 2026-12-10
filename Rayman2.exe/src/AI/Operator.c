@@ -48,9 +48,17 @@ extern void __cdecl fn_vBuildVectorForAffectOperator(unsigned char ucXYZflag, AI
 static const unsigned long AI_OPER_xZero_bits = 0x00000000u;
 #define AI_OPER_xZero        (*(const float *)&AI_OPER_xZero_bits)
 
+#if defined(LINUX)
+/* long is 64-bit on LP64 (x86_64): the AI's integers wrap at 32 bits as on the original's
+   targets (level scripts rely on it, e.g. the generated checksum objects' sums of squares) */
+#define AI_MTH_M_lAdd(A,B) ( (long)(int)((unsigned int)(A)+(unsigned int)(B)) )
+#define AI_MTH_M_lSub(A,B) ( (long)(int)((unsigned int)(A)-(unsigned int)(B)) )
+#define AI_MTH_M_lMul(A,B) ( (long)(int)((unsigned int)(A)*(unsigned int)(B)) )
+#else
 #define AI_MTH_M_lAdd(A,B) ( (A)+(B) )
 #define AI_MTH_M_lSub(A,B) ( (A)-(B) )
 #define AI_MTH_M_lMul(A,B) ( (A)*(B) )
+#endif /* LINUX */
 #define AI_MTH_M_lDiv(A,B) ( (A)/(B) )
 #define AI_MTH_M_xAdd(A,B) MTH_M_xAdd(A,B)
 #define AI_MTH_M_xSub(A,B) MTH_M_xSub(A,B)
@@ -88,9 +96,17 @@ HIE_tdstSuperObject *g_hCurrentSuperObjPerso;
 #include "AI/StrIntel.h"
 #include "HIE/HieSpObj.h"
 
+#if defined(LINUX)
+/* long is 64-bit on LP64 (x86_64): the AI's integers wrap at 32 bits as on the original's
+   targets (level scripts rely on it, e.g. the generated checksum objects' sums of squares) */
+#define AI_MTH_M_lAdd(A,B) ( (long)(int)((unsigned int)(A)+(unsigned int)(B)) )
+#define AI_MTH_M_lSub(A,B) ( (long)(int)((unsigned int)(A)-(unsigned int)(B)) )
+#define AI_MTH_M_lMul(A,B) ( (long)(int)((unsigned int)(A)*(unsigned int)(B)) )
+#else
 #define AI_MTH_M_lAdd(A,B) ( (A)+(B) )
 #define AI_MTH_M_lSub(A,B) ( (A)-(B) )
 #define AI_MTH_M_lMul(A,B) ( (A)*(B) )
+#endif /* LINUX */
 #define AI_MTH_M_lDiv(A,B) ( (A)/(B) )
 #define AI_MTH_M_xAdd(A,B) MTH_M_xAdd(A,B)
 #define AI_MTH_M_xSub(A,B) MTH_M_xSub(A,B)
