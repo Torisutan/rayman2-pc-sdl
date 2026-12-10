@@ -13,7 +13,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Port Options: VSync has a third value, LOW LATENCY** (ubi.ini `VSync=2`; the entry now steps
   on, low latency, off). With the OpenGL renderer, after each frame the game waits until the
   frame is shown, so the graphics driver cannot queue frames ahead of the screen: less input
-  lag, at a small cost in frame rate on slow machines. The other renderers treat it as on.
+  lag, at a small cost in frame rate on slow machines. With Vulkan it keeps the fewest frames in
+  the display queue and waits until each frame is drawn. Direct3D 6 treats it as on.
 
 ### Linux
 - **64-bit: no more pirate head with "CD missing" during play** (Steam Deck and other x86_64

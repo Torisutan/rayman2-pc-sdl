@@ -129,6 +129,8 @@ static VkSwapchainKHR   gs_hSwapchain = VK_NULL_HANDLE;
 static VkExtent2D       gs_stExtent;
 static VkPresentModeKHR gs_ePresentMode = VK_PRESENT_MODE_FIFO_KHR;
 static VkPresentModeKHR gs_eWantedPresentMode = VK_PRESENT_MODE_FIFO_KHR;
+static long             gs_bLowLatency = 0;        /* the swapchain holds the fewest images */
+static long             gs_bWantedLowLatency = 0;
 static uint32_t         gs_ulNbImages = 0;
 static VkImage          gs_a_hImage[C_lNbSwapImages];
 static VkImageView      gs_a_hImageView[C_lNbSwapImages];
@@ -1038,7 +1040,12 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
         }
         return 0;
     }
-    ulNbImages = stCaps.minImageCount + 1;
+    /* low latency: the fewest images, so that fewer frames wait in the queue to be shown */
+    ulNbImages = gs_bWantedLowLatency ? stCaps.minImageCount : stCaps.minImageCount + 1;
+    if ( ulNbImages < 2 )
+    {
+        ulNbImages = 2;
+    }
     if ( stCaps.maxImageCount != 0 && ulNbImages > stCaps.maxImageCount )
     {
         ulNbImages = stCaps.maxImageCount;
@@ -1074,6 +1081,7 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
         return 0;
     }
     gs_ePresentMode = gs_eWantedPresentMode;
+    gs_bLowLatency = gs_bWantedLowLatency;
     gs_stExtent = stExtent;
 
     gs_ulNbImages = C_lNbSwapImages;
@@ -1202,7 +1210,7 @@ static VkPresentModeKHR fn_eWantedPresentMode(int iInterval)
                                                                  : VK_PRESENT_MODE_FIFO_KHR;
 }
 
-void __cdecl GLI_fn_vPresentFrame(int iInterval)
+void __cdecl GLI_fn_vPresentFrame(int iInterval, long bLowLatency)
 {
     static int s_iInterval = 2;                 /* the interval last asked (2: none yet) */
     GLI_tdstVKFrame *p_stFrame;
@@ -1214,7 +1222,9 @@ void __cdecl GLI_fn_vPresentFrame(int iInterval)
         s_iInterval = iInterval;
         gs_eWantedPresentMode = fn_eWantedPresentMode(iInterval);
     }
-    if ( gs_eWantedPresentMode != gs_ePresentMode && gs_hSwapchain != VK_NULL_HANDLE )
+    gs_bWantedLowLatency = bLowLatency ? 1 : 0;
+    if ( (gs_eWantedPresentMode != gs_ePresentMode || gs_bWantedLowLatency != gs_bLowLatency)
+         && gs_hSwapchain != VK_NULL_HANDLE )
     {
         gs_bSwapchainStale = 1;
     }
@@ -1241,6 +1251,11 @@ void __cdecl GLI_fn_vPresentFrame(int iInterval)
     if ( eResult == VK_ERROR_OUT_OF_DATE_KHR || eResult == VK_SUBOPTIMAL_KHR )
     {
         gs_bSwapchainStale = 1;
+    }
+    if ( bLowLatency )
+    {
+        /* low latency: the next frame starts once this one is drawn, not one frame ahead */
+        M_VK(WaitForFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence, VK_TRUE, UINT64_MAX);
     }
     gs_bFrameOpen = 0;
     gs_lFrame = (gs_lFrame + 1) % C_lNbFrames;

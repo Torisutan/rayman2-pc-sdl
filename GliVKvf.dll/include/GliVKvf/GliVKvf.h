@@ -187,7 +187,7 @@ long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, l
    textures it draws with are freed) */
 void __cdecl GLI_fn_vFinishRecordedWork(void);
 /* the frame presented (synchro: 1 vertical blank, -1 adaptive, 0 none) */
-void __cdecl GLI_fn_vPresentFrame(int iInterval);
+void __cdecl GLI_fn_vPresentFrame(int iInterval, long bLowLatency);
 /* the descriptor set of a texture's view with the sampler of an address mode */
 VkDescriptorSet __cdecl GLI_fn_hGetTextureSet(GLI_tdstVKTexture *p_stTexture, long lAddressMode);
 void __cdecl GLI_fn_vFreeTextureSets(GLI_tdstVKTexture *p_stTexture);

@@ -529,7 +529,7 @@ void __cdecl GLI_fn_vSwapBuffers(long bSynchro)
         return;
     }
     PRF_fn_vStartChrono(PRF_C_ulFctFlip, PRF_C_pvGetDevice);
-    GLI_fn_vPresentFrame(iInterval);
+    GLI_fn_vPresentFrame(iInterval, bSynchro == 2);
     PRF_fn_vStopChrono(PRF_C_ulFctFlip, PRF_C_pvGetDevice);
 }
 
@@ -702,7 +702,8 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFlipDeviceWithSyncro(void)
     }
     else
     {
-        GLI_fn_vSwapBuffers(1);
+        /* 2: low latency (fewest swapchain images, waits until the frame is drawn) */
+        GLI_fn_vSwapBuffers(GLI_M_bVerticalSyncLowLatency() ? 2 : 1);
     }
 
     /* Further frames to wait (Direct3D 6: further vertical blanks); a present cannot wait
