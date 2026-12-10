@@ -3745,6 +3745,26 @@ compile it; the shared file list is `GliGL3vf.dll/dx6_sources.cmake`).
   formulas (not the console's reduced light count), fog per vertex as now, so "classic" equals
   VK0 within tolerance (V1e).
 
+**VK1 shape, amendments for ray and path tracing (user, 10.12.2026).** The shape above stays;
+what V1b/V1c build also serves VK3-VK5, so these are fixed now:
+- *Scene list per frame:* the hardware branch gets every object of the active sectors, not
+  only the visible ones (reflections and shadows need geometry outside the view); visibility
+  becomes a flag per entry, decided outside the send. Each entry: a stable object id, its
+  matrix and its previous frame's matrix (motion vectors for FSR and the temporal denoiser).
+- *Camera:* view and projection matrices sent explicitly, with a jitter offset (FSR); the CPU
+  projection stays on the PC branch only.
+- *Lights:* one light buffer per frame with every light (type, position, direction, range,
+  colour); the per-object selection of the PC pipeline becomes indices into it.
+- *Materials:* a material table per level; the per-element send carries an index into it, and
+  textures are indexable from any shader stage (not one descriptor per draw only).
+- *Buffers:* element vertex and index buffers created with storage, device-address and
+  acceleration-structure build-input usage where the device has them (x64), so morph and sinus
+  output (V1f) can be refitted, not copied; the 32-bit build leaves those flags off.
+- *Vertex data:* positions, normals, UVs and each element's index subset uploaded whole (V1c
+  checks that the loaded geometric object holds per-vertex normals; open until measured).
+- *V1g:* sprites and particles need a world-space path for VK4/VK5 (screen-space quads are not
+  in the ray-traced scene); shadows and mirrors are decided there with that in mind.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
