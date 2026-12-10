@@ -40,6 +40,7 @@ You need your own copy of the game. This repository contains no game data and no
 - A failed start says why
 - Each startup failure has its own exit code
 - Log file
+- RecompLauncher shows why the game stopped: `recomplauncher.json` gives a line for each
 
 **In progress:**
 

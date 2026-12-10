@@ -69,6 +69,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   game folder with `portable.txt`; the 5 newest runs are kept. Attach it to bug reports.
 
 ### Releases
+- **RecompLauncher shows why the game stopped:** `recomplauncher.json` gives a line for each
+  startup exit code (10 to 17, e.g. "Your graphics driver gives no OpenGL 3.3" with the 32-bit
+  packages to install on 64-bit Linux), and names the log folder (`{data}/logs`), so the newest
+  log goes with a crash report.
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so
   they also run on Ubuntu 22.04, Debian 12 and SteamOS 3. The `.deb` files are unchanged.
 
