@@ -3065,9 +3065,9 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     the retail fix has no entry names (all 138 unnamed in the Morb_00 dump), so the options
     file holds no binding today. Port Options keeps every value in ubi.ini (`[RAYMAN2]`,
     `GLI_PC_fn_vReadIniString`), so the pad map goes to the same section, one key per action,
-    the button by name (`PadJump=A`). Proposed: the ini is the only store. A second copy in the
-    options file would need fork entry names in its format (version `GAM_SS_szOptionsVersion`
-    "V1") and a rule for which copy wins. The user decides at P1c.
+    the button by name (`PadJump=A`). **Decided 10.12.2026 (user): the ini is the only store**
+    (no copy in the options file). Read at the end of `IPT_fn_vInitPadMapping` (`sdl_ipt.c`,
+    `gs_a_stPadBind`).
   - *Bindable actions* (the rules of `gs_a_stPadRule`, ids = the ini key names): jump (#10/#15),
     shoot (#11/#21), look (#18, Y; the LB+RB combination stays fixed), camera left (#17), camera
     right (#16), strafe (#12), pause (Start's own entry, P1g), J action (#24, Back). Eight
