@@ -3072,8 +3072,9 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     shoot (#11/#21), look (#18, Y; the LB+RB combination stays fixed), camera left (#17), camera
     right (#16), strafe (#12), pause (Start's own entry, P1g), J action (#24, Back). Eight
     actions; a fork page holds 7 lines (`C_lMaxEntries`, `GAM/GAM_advset.c`: lines 250-850 every
-    100); with a "defaults" line, nine. Paging, or leaving the J action out of the page (still
-    set in the ini), is measured in P1e.
+    100). **Decided 10.12.2026 (user):** the page shows the seven others; the J action stays
+    ini-only (`PadKeyJ`). Port Options is full in the SDL build (7 of 7), so the page opens from
+    a new entry of the original Controls page (Options > Controls, under Calibration).
   - *Rebind core (P1d):* a fork function beside `IPT_fn_vInitPadMapping`, in the pad branch's form
     of `IPT_fn_bChangeIPTValue` (the same button loop over `IPT_E_PadFirstButton` ..
     `IPT_E_PadLastButton` with `IPT_PC_M_bJoystickButtonJustPressed`, the same three modes,
