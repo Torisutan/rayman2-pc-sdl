@@ -3279,15 +3279,23 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     unsigned divide routine (`div0u`/`div1`, `8c0679f4`) by 79, truncated; its clamps are unsigned
     (`cmp/hi`), so a negative a gives 79 and a negative b gives power 7 (the options page's test
     pulse, power -7, vibrates at full power). The fork now clamps unsigned too. **Stop sites
-    (measured, not yet named):** the pack stop routine `8c0db69c(port)` (start `8c0db66e(port,
+    named (R1b, 10.12.2026):** `8c045b80` is the console's `GAM_fn_vAskToChangeLevel` (same
+    `'$'` submap/entry parse as `GAM/Basic.c`); the fork now stops there too (call log: pause
+    in Morb_00, Quit, Yes: "ask menu" then a stop in Morb_00; gate 5 identical). `8c03064e` is
+    the options page's vibration on/off item (its callers toggle the setting byte `8c0c5190` and
+    clamp the test pulse's frequency 15..50 and power 0..7): the fork's counterpart is
+    `GAM_fn_vSetRumble` (off stops already). `8c04ee88` resets the port and re-detects the pack
+    (Dreamcast hot-plug; SDL reports removal itself) and `8c0652e0`/`8c06536c` stop the pack
+    before a memory-card write (`vm_backup.c`, `ICONDATA_VMS`; the maple bus is shared): both
+    are console hardware, no PC counterpart. Measured map: the pack stop routine `8c0db69c(port)` (start `8c0db66e(port,
     params)`, port global `8c2d20d0`, -1 = none) is called by the per-frame send (power 0) and at
     five other sites: `8c03064e` (takes an on/off byte; stops when set), `8c045b80` (called by
     procedure 375's handler `8c02fbba`, a case of a multi-procedure handler near `8c0303d4`,
     `8c0499dc`, `8c04ee88`, `8c06e66c`), `8c04ee88` (twice: stops, sets the port to -1, and runs
     the pack detection `8c05c036` again; called from procedure 375's handler and from the frame
     function at r2dc line 69484/69546), and the pair `8c0652e0` / `8c06536c` (same prologue,
-    called from `8c066576`; memory-card access shape). Still open: what each is in PC terms; only
-    the pause stops so far; the Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) does not compile at present
+    called from `8c066576`). The pause stop is a fork choice (U1), not one of these sites; the
+    Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) does not compile at present
     (`DCLevel.c`, `GLI_pvrtex.c`, unrelated to rumble).
   - *Entry (U2, 09.12.2026):* `GAM_fn_vSetRumble` (off: requests are dropped, the motors stop at
     once), ubi.ini `Rumble` (default 1), Port Options entry 6 of 7 (text 19007, "RUMBLE - ON/OFF"

@@ -50,6 +50,9 @@ extern HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 extern void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *p_vValue, unsigned short eFlags);
 extern void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject);
 #include "FIL/File.h"
+#if defined(RAYMAN2_RUMBLE)
+#include "GAM/Specif/Rumble.h"
+#endif /* RAYMAN2_RUMBLE */
 
 /* 0x45fe70 */
 static const char GAM_INIT_szGlobFmt[]      = "%s/*";
@@ -492,6 +495,9 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
         AI_PC_fn_vReinitAIInDynamicWorlds();
         AI_PC_g_ulReinitAIAtLevelChange = 0;
     }
+#if defined(RAYMAN2_RUMBLE)
+    GAM_fn_vStopRumble();   /* the Dreamcast stops its pack at each level change request */
+#endif /* RAYMAN2_RUMBLE */
 
     strcpy(szLevelPart, szNewLevelName);
     p_szSep = strchr(szLevelPart, '$');
@@ -809,10 +815,6 @@ void GAM_fn_vReadUbiIniFileForGame(void)
     FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, UBIINI_C_GameValueSize, szIniPath);
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lComplete);
 }
-
-#if defined(RAYMAN2_RUMBLE)
-#include "GAM/Specif/Rumble.h"
-#endif /* RAYMAN2_RUMBLE */
 
 void fn_vSetEngineInPaused(void)
 {

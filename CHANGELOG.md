@@ -36,6 +36,7 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   rocket barrel, death and falls, and the planks, nets, bridges, bastions, climbing walls, the
   pontoon, the rideable shell and the trampoline web. Each request's strength and motor mix come
   from the Dreamcast's power and frequency. **Port Options: Rumble on or off** (ubi.ini `Rumble`).
+  The vibration stops at the pause and, as on the Dreamcast, at every level change.
 - **Vulkan renderer** (CMake `R2_GLI_VK`, off by default; needs Vulkan 1.3): a third renderer
   module beside Direct3D 6 and OpenGL 3.3, drawing the same picture as the OpenGL one. Chosen
   in ubi.ini (`GLI_DllFile=GliVK`, `GLI_Dll=Vulkan`); `GLI_Device` names the GPU, otherwise the
