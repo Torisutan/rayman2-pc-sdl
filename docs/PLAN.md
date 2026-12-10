@@ -3709,6 +3709,42 @@ compile it; the shared file list is `GliGL3vf.dll/dx6_sources.cmake`).
   late (the frame is handed to the integrated GPU's display on the next present); the integrated
   GPU shows it at once.
 
+**VK1 shape (inventory 10.12.2026, V1a; proposal, waits for the user).**
+- *The original's console branch (the model).* GLI there has no per-vertex CPU path for
+  objects: at level load each indexed-triangle element is loaded as a platform element type
+  (the console element holds its material and a ready command list of vertices, normals, UVs
+  and colours; the source vertex lists are dropped), and per object the draw sends only state:
+  `GLI_p_stDrawGeometricObject` builds view x object matrix and scale (`GLI_lMakeViewMatrix*`
+  in `Matstack.c`), loads it into the hardware matrix, then per element
+  `GLI_p_stDrawElementIndexedTriangles` sets the material (`GLI_p_stSendMaterialToViewport`:
+  blend, cull, alpha, polygon id) and sends the element's prebuilt list. Lights:
+  `GLI_xSendObjectToViewportWithLights` -> `fn_vComputeLightsForCharacter` reduces the
+  viewport's light list to the hardware's few directional lights (direction in object space,
+  colour), with RLI objects drawn unlit (their colours are in the list). The frame's lists go
+  to the graphics processor through a message queue (`GLD` task code). Sprites, the sky, fades
+  and 2D stay immediate-mode draws beside it. The sinus (water) effect edits vertex positions
+  on the CPU (`WatrPlan.c`) before the send.
+- *PC engine today (the sites that get a branch).* `GLI_xSendObjectToViewportWithLights`
+  (`GLI/Object.c`) transforms every vertex on the CPU (`GLI_PC_fn_vTransformObjectVertices*`,
+  clipped / sinus variants), lights them (`GLI/pc_light_pipeline.c`, `GLI_vSendObjectToLights`),
+  packs colours, and sends each element through `GLI_DRV_xSendElementTIToClip_TRIANGLES`;
+  sprites per element through `GLI_vDrawIndexedSprite`. Load: `GLI/Specif/WideGeo.c` (geometric
+  objects and elements), `WideVmt.c` (visual materials), `WideTex.c`, `WideLight.c`, `WideCam.c`.
+- *Proposal.* (1) A hardware branch beside the PC one, as the console branch sits beside it:
+  `GLI_xSendObjectToViewportWithLights` asks the bound driver (`lGetDllInfo`, as V1b) and, when
+  it answers, sends object matrix + light set + per-element material instead of transformed
+  vertices. (2) New driver entry points in the original style, bound by `GLI_fnl_InitDll` only
+  when exported: `GLI_DRV_xLoadElementIndexedTriangles` / `GLI_DRV_vFreeElement` (from the wide
+  loaders, resident vertex and index buffers per element, the console's load-time element),
+  `GLI_DRV_vSetObjectMatrix`, `GLI_DRV_vSetObjectLights`, `GLI_DRV_xSendElementIndexedTriangles`.
+  (3) Element lifetime: level load to level free (the `WideGeo.c` allocation lifetime); object
+  pointers stay the engine's. (4) Stays on the CPU: visibility and culling, sector and light
+  selection, the AI and animation side, morphing and the sinus effect (until V1f moves them to
+  compute), RLI colours (sent as a vertex colour stream per object when they change), sprites,
+  shadows and mirrors (V1g decides). (5) Lighting in the shader in the PC pipeline's own
+  formulas (not the console's reduced light count), fog per vertex as now, so "classic" equals
+  VK0 within tolerance (V1e).
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
