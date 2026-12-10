@@ -10,6 +10,7 @@ set(R2_VK_SOURCES
   src/driver/vk_drv.c
   src/device/vk_dev.c
   src/render/vk_draw.c
+  src/render/vk_hw.c
   src/texture/vk_tex.c
   ${CMAKE_SOURCE_DIR}/GliGL3vf.dll/src/texture/tex_convert.c
   ${R2_GLI_DX6_SHARED})

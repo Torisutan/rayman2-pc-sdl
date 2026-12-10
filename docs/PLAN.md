@@ -1983,6 +1983,7 @@ its condition.
 | `USE_SDL` | backend | window, events, input, audio output and timers through SDL (SDL3; SDL2 on `WIIU`), on any target that takes it (Windows too, to compare against the Win32 path) |
 | `USE_GLI_DX6` | renderer | Direct3D 6 driver linked in (`GLI_DllFile=GliDX6`; CMake `R2_GLI_DX6`) |
 | `USE_GLI_GL` | renderer | the OpenGL and Vulkan drivers: set when compiling them (the shared Direct3D 6 files take the branch of `GLI_DRV_M_*` that calls the module's `GLI_fn_v*`); in the exe only on a target without driver modules, where it is linked in (desktops load `GliGL3`, ... as modules) |
+| `USE_GLI_HW` | renderer | the GLI hardware transform-and-lighting branch (`GLI/GLI_hwdrv.c`): its entry points bound from a driver that answers "Hardware" and exports them all (CMake `R2_GLI_HW`, on); added 10.12.2026 |
 | `USE_GLI_GX2` | renderer | Wii U driver linked in (`GliGX2`) |
 | `USE_GLI_GU` | renderer | PSP driver linked in (`GliGU`) |
 | `OPTIMIZED_FOR_PC_FLOATS_WITH_ASM` | feature | MTH asm branch: 32-bit x86 MSVC / clang-cl only, not with `WIN64` |
@@ -3783,6 +3784,23 @@ what V1b/V1c build also serves VK3-VK5, so these are fixed now:
   - *Shader cost:* materials without maps take a pipeline variant without the bump/parallax
     code, so they cost nothing extra; parallax steps bounded per material.
   - *Tangents:* computed once at element load (V1c), stored in the element buffer.
+
+**V1b done (10.12.2026): the hardware entry points.** `GLI/hwdrv_st.h` (shared by the engine and
+the driver modules) names nine entry points beside the 42 and their data: `GLI_DRV_xLoadElementIndexedTriangles` / `GLI_DRV_vFreeElement` (an element's whole vertices and
+triangles; NULL: the PC branch draws it), `GLI_DRV_vSetMaterial` / `GLI_DRV_vFreeMaterials` (the
+level's material table, set again when an animated texture or UV scroll changes, with empty normal
+and height map slots), `GLI_DRV_vSetCamera` (view, projection, jitter), `GLI_DRV_vSetLights` (the
+frame's light buffer: the light pipeline's parameters per light), `GLI_DRV_vSetObjectMatrix` (scene
+list entry: stable id, visible flag, matrix, previous matrix), `GLI_DRV_vSetObjectLights` (indices
+into the light buffer), `GLI_DRV_xSendElementIndexedTriangles` (element, material index). Matrices
+4x4 in Vulkan's column order. A driver announces them by answering the driver information
+"Hardware" with the interface version (1); `GLI_fnl_InitDll` then binds all nine or none
+(`GLI_fn_vBindHardwareDriver`, `GLI/GLI_hwdrv.c`, under `USE_GLI_HW`). `GliVKvf` exports them
+(`src/render/vk_hw.c`, interface only: no element resident yet, so every draw keeps the PC
+branch). Measured: the run log says the branch is bound with Vulkan, not with GL3; suites `--vk`,
+`--gl3`, `--dx6` of the build 5/5 identical to each other and the `--vk` suite 5/5 identical to the
+same build without the change; Linux x64 builds. (`build-vk` differs from `base_modern` at frame 0,
+`world.dsg`, with and without the change: its option set is not the gate's.)
 
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the

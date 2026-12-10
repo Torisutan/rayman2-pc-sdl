@@ -25,6 +25,9 @@
 #include <stdlib.h>
 #endif /* RAYMAN2_FIX_BUGS */
 #include "GLI/GLI_pc.h"
+#ifdef USE_GLI_HW
+#include "GLI/GLI_hwdrv.h"
+#endif /* USE_GLI_HW */
 
 /* 0x00403290 */
 extern void __cdecl SND_PrintUsedStaticMemory(void);
@@ -367,6 +370,11 @@ long __cdecl GLI_fnl_InitDll(void)
                                            GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_xSendSingleTriangleToClip_TRIANGLES");
 
     *GLI_DRV_lRequest                = (void *)GLI_PC_M_pfnGetDriverProc(GLI_g_hDll,"GLI_DRV_lRequest");
+
+#ifdef USE_GLI_HW
+    /* the hardware transform-and-lighting branch, when the driver offers it (GLI/GLI_hwdrv.c) */
+    GLI_fn_vBindHardwareDriver(GLI_g_hDll);
+#endif /* USE_GLI_HW */
 
     return 1;
 }

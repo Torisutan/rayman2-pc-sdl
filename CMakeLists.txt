@@ -198,6 +198,14 @@ if(R2_RUMBLE)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/Rumble.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_RUMBLE)
 endif()
+# The hardware transform-and-lighting branch of GLI (GLI/GLI_hwdrv.c): the entry points beside the
+# 42 bound when the driver offers them (the Vulkan module); DX6 and GL3 bind none. docs/PLAN.md
+# "Vulkan renderer".
+option(R2_GLI_HW "GLI hardware transform-and-lighting branch, bound from a driver that offers it (USE_GLI_HW, docs/PLAN.md Vulkan renderer)" ON)
+if(R2_GLI_HW)
+  list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_hwdrv.c)
+  list(APPEND R2_FORK_DEFINES USE_GLI_HW)
+endif()
 # Reading the Dreamcast data (DCDATA/ from the player's own disc): work in progress, so far the
 # texture decoder (GLI/GLI_pvr.c, checked by tools/dc_tex_check.py) and the walk that finds the
 # images' pointer slots, then the structures rebuilt in the PC's layout (GAM/Specif/DCLoad.c,

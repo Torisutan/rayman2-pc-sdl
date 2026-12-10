@@ -9,6 +9,7 @@
 #include "GliVKvf/GliVKvf.h"
 #include "GliGL3vf/GLI_TexConvert.h"
 #include "GliDX6vf/clip_staging.h"
+#include "GLI/hwdrv_st.h"
 
 #include "GAM/GAM_errlog.h"
 
@@ -55,8 +56,9 @@ __attribute__((constructor)) static void GLI_vAttachModule(void)
 /*
  ----------------------------------------------------------------------------------------
   Description : driver information, as the Direct3D 6 driver's (Name, Description,
-                Version, Code), and "Window": the window the driver renders to must be made
-                for Vulkan (GAM/sdl_main.c asks before it creates the window)
+                Version, Code), "Window": the window the driver renders to must be made
+                for Vulkan (GAM/sdl_main.c asks before it creates the window), and
+                "Hardware": the driver offers the hardware branch (GLI/hwdrv_st.h)
  ----------------------------------------------------------------------------------------
  */
 __declspec(dllexport) long __cdecl GLI_DRV_lGetDllInfo(char const *szName, void *pData)
@@ -77,6 +79,12 @@ __declspec(dllexport) long __cdecl GLI_DRV_lGetDllInfo(char const *szName, void 
     }
     else if ( strcmp(szName, "Window") == 0 )
         szSource = "Vulkan";
+    else if ( strcmp(szName, "Hardware") == 0 )
+    {
+        /* the hardware transform-and-lighting entry points (render/vk_hw.c): their version */
+        *(long *)pData = GLI_C_lHardwareVersion;
+        return 1;
+    }
     else
         return 0;
     strcpy((char *)pData, szSource);
