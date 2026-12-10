@@ -234,6 +234,46 @@ static long fn_bDeviceUsable(VkPhysicalDevice hDevice, VkSurfaceKHR hSurface)
     return bSwapchain && fn_lFindQueueFamily(hDevice, hSurface) >= 0;
 }
 
+/* the device can wait until a present is shown (VK_KHR_present_id and VK_KHR_present_wait,
+   with their features): VSync low latency waits for it, else for the frame to be drawn */
+static long fn_bHasPresentWait(VkPhysicalDevice hDevice)
+{
+    VkPhysicalDevicePresentIdFeaturesKHR stPresentId;
+    VkPhysicalDevicePresentWaitFeaturesKHR stPresentWait;
+    VkPhysicalDeviceFeatures2 stFeatures;
+    VkExtensionProperties *d_stExtensions;
+    uint32_t ulNbExtensions = 0, i;
+    long bId = 0, bWait = 0;
+
+    M_VK(EnumerateDeviceExtensionProperties)(hDevice, NULL, &ulNbExtensions, NULL);
+    d_stExtensions = (VkExtensionProperties *)malloc(sizeof(VkExtensionProperties) * (ulNbExtensions + 1));
+    if ( d_stExtensions == NULL )
+    {
+        return 0;
+    }
+    M_VK(EnumerateDeviceExtensionProperties)(hDevice, NULL, &ulNbExtensions, d_stExtensions);
+    for ( i = 0 ; i < ulNbExtensions ; i++ )
+    {
+        bId |= strcmp(d_stExtensions[i].extensionName, VK_KHR_PRESENT_ID_EXTENSION_NAME) == 0;
+        bWait |= strcmp(d_stExtensions[i].extensionName, VK_KHR_PRESENT_WAIT_EXTENSION_NAME) == 0;
+    }
+    free(d_stExtensions);
+    if ( !bId || !bWait )
+    {
+        return 0;
+    }
+    memset(&stPresentWait, 0, sizeof(stPresentWait));
+    stPresentWait.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR;
+    memset(&stPresentId, 0, sizeof(stPresentId));
+    stPresentId.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR;
+    stPresentId.pNext = &stPresentWait;
+    memset(&stFeatures, 0, sizeof(stFeatures));
+    stFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    stFeatures.pNext = &stPresentId;
+    M_VK(GetPhysicalDeviceFeatures2)(hDevice, &stFeatures);
+    return stPresentId.presentId && stPresentWait.presentWait;
+}
+
 /* the usable devices, in the order Vulkan lists them */
 static long fn_lGetUsableDevices(VkPhysicalDevice a_hDevice[C_lMaxVKDevices], VkSurfaceKHR hSurface)
 {
@@ -314,8 +354,12 @@ static VkPhysicalDevice fn_hChooseDevice(void)
  */
 long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
 {
-    static const char *const a_szExtension[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
+    static const char *const a_szExtension[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PRESENT_ID_EXTENSION_NAME,
+                                                 VK_KHR_PRESENT_WAIT_EXTENSION_NAME };
     VkPhysicalDeviceVulkan13Features stFeatures13;
+    VkPhysicalDevicePresentIdFeaturesKHR stPresentId;
+    VkPhysicalDevicePresentWaitFeaturesKHR stPresentWait;
+    long bPresentWait;
     VkDeviceQueueCreateInfo stQueue;
     VkDeviceCreateInfo stInfo;
     float xPriority = 1.0f;
@@ -363,12 +407,24 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     stFeatures13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
     stFeatures13.dynamicRendering = VK_TRUE;
     stFeatures13.synchronization2 = VK_TRUE;
+    bPresentWait = fn_bHasPresentWait(GLI_g_hVKPhysicalDevice);
+    if ( bPresentWait )
+    {
+        memset(&stPresentWait, 0, sizeof(stPresentWait));
+        stPresentWait.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR;
+        stPresentWait.presentWait = VK_TRUE;
+        memset(&stPresentId, 0, sizeof(stPresentId));
+        stPresentId.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR;
+        stPresentId.presentId = VK_TRUE;
+        stPresentId.pNext = &stPresentWait;
+        stFeatures13.pNext = &stPresentId;
+    }
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
     stInfo.pNext = &stFeatures13;
     stInfo.queueCreateInfoCount = 1;
     stInfo.pQueueCreateInfos = &stQueue;
-    stInfo.enabledExtensionCount = 1;
+    stInfo.enabledExtensionCount = bPresentWait ? 3 : 1;
     stInfo.ppEnabledExtensionNames = a_szExtension;
     if ( M_VK(CreateDevice)(GLI_g_hVKPhysicalDevice, &stInfo, NULL, &GLI_g_hVKDevice) != VK_SUCCESS )
     {
@@ -383,6 +439,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     if ( GLI_g_stVK.p_fn_##Name == NULL ) { bOk = 0; }
     GLI_M_VKDEVICEFUNCTIONS
 #undef GLI_M_VKF
+    GLI_g_stVK.p_fn_WaitForPresentKHR =
+        bPresentWait ? (PFN_vkWaitForPresentKHR)M_VK(GetDeviceProcAddr)(GLI_g_hVKDevice, "vkWaitForPresentKHR") : NULL;
     if ( !bOk )
     {
         SDL_SetError("Vulkan device functions missing");
@@ -391,7 +449,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
         return 0;
     }
     M_VK(GetDeviceQueue)(GLI_g_hVKDevice, (uint32_t)GLI_g_ulVKQueueFamily, 0, &GLI_g_hVKQueue);
-    SDL_Log("GliVK: %s", GLI_g_stVKDeviceProperties.deviceName);   /* in the log */
+    SDL_Log("GliVK: %s%s", GLI_g_stVKDeviceProperties.deviceName,
+            GLI_g_stVK.p_fn_WaitForPresentKHR != NULL ? " (present wait)" : "");   /* in the log */
 
     if ( !GLI_fn_bInitRenderer() )
     {
@@ -411,6 +470,7 @@ void __cdecl GLI_fn_vDestroyVKDevice(void)
         M_VK(DestroyDevice)(GLI_g_hVKDevice, NULL);
         GLI_g_hVKDevice = VK_NULL_HANDLE;
         GLI_g_hVKQueue = VK_NULL_HANDLE;
+        GLI_g_stVK.p_fn_WaitForPresentKHR = NULL;
     }
     if ( GLI_g_hVKSurface != VK_NULL_HANDLE )
     {

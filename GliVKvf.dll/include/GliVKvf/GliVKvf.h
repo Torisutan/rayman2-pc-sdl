@@ -124,6 +124,7 @@ typedef struct GLI_tdstVKFunctions_
     GLI_M_VKGLOBALFUNCTIONS
     GLI_M_VKINSTANCEFUNCTIONS
     GLI_M_VKDEVICEFUNCTIONS
+    PFN_vkWaitForPresentKHR p_fn_WaitForPresentKHR;    /* NULL: the device has no VK_KHR_present_wait */
 } GLI_tdstVKFunctions;
 #undef GLI_M_VKF
 

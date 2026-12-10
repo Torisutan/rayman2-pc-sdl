@@ -131,6 +131,8 @@ static VkPresentModeKHR gs_ePresentMode = VK_PRESENT_MODE_FIFO_KHR;
 static VkPresentModeKHR gs_eWantedPresentMode = VK_PRESENT_MODE_FIFO_KHR;
 static long             gs_bLowLatency = 0;        /* the swapchain holds the fewest images */
 static long             gs_bWantedLowLatency = 0;
+static uint64_t         gs_ulPresentId = 0;        /* the last present's id (VK_KHR_present_id) */
+static long             gs_bPresentWaitFailed = 0; /* a wait failed: the frame's fence from then on */
 static uint32_t         gs_ulNbImages = 0;
 static VkImage          gs_a_hImage[C_lNbSwapImages];
 static VkImageView      gs_a_hImageView[C_lNbSwapImages];
@@ -1215,7 +1217,9 @@ void __cdecl GLI_fn_vPresentFrame(int iInterval, long bLowLatency)
     static int s_iInterval = 2;                 /* the interval last asked (2: none yet) */
     GLI_tdstVKFrame *p_stFrame;
     VkPresentInfoKHR stPresent;
+    VkPresentIdKHR stPresentId;
     VkResult eResult;
+    long bPresentWait;
 
     if ( iInterval != s_iInterval )
     {
@@ -1247,14 +1251,36 @@ void __cdecl GLI_fn_vPresentFrame(int iInterval, long bLowLatency)
     stPresent.swapchainCount = 1;
     stPresent.pSwapchains = &gs_hSwapchain;
     stPresent.pImageIndices = &gs_ulImage;
+    bPresentWait = bLowLatency && GLI_g_stVK.p_fn_WaitForPresentKHR != NULL && !gs_bPresentWaitFailed;
+    if ( bPresentWait )
+    {
+        gs_ulPresentId++;
+        memset(&stPresentId, 0, sizeof(stPresentId));
+        stPresentId.sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR;
+        stPresentId.swapchainCount = 1;
+        stPresentId.pPresentIds = &gs_ulPresentId;
+        stPresent.pNext = &stPresentId;
+    }
     eResult = M_VK(QueuePresentKHR)(GLI_g_hVKQueue, &stPresent);
     if ( eResult == VK_ERROR_OUT_OF_DATE_KHR || eResult == VK_SUBOPTIMAL_KHR )
     {
         gs_bSwapchainStale = 1;
     }
-    if ( bLowLatency )
+    /* low latency: the next frame (and the input it reads) starts once this one is on the
+       screen (present wait, at most 100 ms), else once it is drawn, not one frame ahead */
+    if ( bPresentWait && (eResult == VK_SUCCESS || eResult == VK_SUBOPTIMAL_KHR) )
     {
-        /* low latency: the next frame starts once this one is drawn, not one frame ahead */
+        eResult = GLI_g_stVK.p_fn_WaitForPresentKHR(GLI_g_hVKDevice, gs_hSwapchain, gs_ulPresentId, 100000000);
+        if ( eResult != VK_SUCCESS && eResult != VK_TIMEOUT && eResult != VK_SUBOPTIMAL_KHR )
+        {
+            SDL_LogWarn(SDL_LOG_CATEGORY_RENDER, "GliVK: present wait failed (%d), waits for the frame instead",
+                        (int)eResult);
+            gs_bPresentWaitFailed = eResult != VK_ERROR_OUT_OF_DATE_KHR;
+            bPresentWait = 0;
+        }
+    }
+    if ( bLowLatency && !bPresentWait )
+    {
         M_VK(WaitForFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence, VK_TRUE, UINT64_MAX);
     }
     gs_bFrameOpen = 0;
