@@ -42,6 +42,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Log file
 - Crashes are logged
 - Report on GitHub
+- Settings on RecompLauncher's game page: the Port Options (High FPS, Interpolation, VSync,
 - RecompLauncher shows why the game stopped: `recomplauncher.json` gives a line for each
 
 **In progress:**

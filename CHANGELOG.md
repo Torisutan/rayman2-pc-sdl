@@ -79,6 +79,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   OpenGL version.
 
 ### Releases
+- **Settings on RecompLauncher's game page:** the Port Options (High FPS, Interpolation, VSync,
+  FPS limit, Widescreen, Rumble), the gamepad buttons and the crash report question can be set
+  there before playing; they are the same `ubi.ini` keys the game's own menus write. Looks
+  (ReShade) know the renderer from `ubi.ini`.
 - With RecompLauncher, settings picked on the game's page before its first start no longer keep
   the installed game's `ubi.ini` (language, display mode, renderer) from being taken over: the
   keys the launcher's `ubi.ini` lacks are added from it at each start
