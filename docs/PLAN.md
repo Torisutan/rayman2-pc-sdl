@@ -3075,6 +3075,29 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     100). **Decided 10.12.2026 (user):** the page shows the seven others; the J action stays
     ini-only (`PadKeyJ`). Port Options is full in the SDL build (7 of 7), so the page opens from
     a new entry of the original Controls page (Options > Controls, under Calibration).
+  - *The Controls page (measured 10.12.2026, Menu dump, `YAM_GenMenu`, model of the options
+    page):* the options page (INTEL 3) confirm rule, branch "If dsg17 = 2 Then", writes the
+    Controls setup (text array dsg11: [0] title 0x175, [1] Calibration 0x176; line arrays
+    dsg12/dsg13/dsg15/dsg16; the entry count) and changes to INTEL 21 (comport C1185BA08).
+    INTEL 21 is the Controls page: rule 0 (Button 89d704) to the main menu (INTEL 2), rule 1
+    (Button 89d71c, back) rewrites the options page's four entries and returns to it, rule 2
+    (Button 89d734, confirm) "If dsg17 = 1 Then" sets up the calibration screen and changes to
+    INTEL 23. INTEL 23 (calibration) runs its first statements unconditionally every frame
+    (reads the stick, draws the cross) and on confirm writes the Controls setup again (title,
+    Calibration) and returns to INTEL 21. Two setups therefore draw the Controls page: INTEL 3
+    rule 2 and INTEL 23 rule 0.
+  - *Page design (P1e2, P1e3), as Port Options (`GAM/GAM_advset.c`):* after the Menu level is
+    loaded, both Controls setups get a third line (text "Gamepad buttons", five languages; the
+    setup's entry 1 statements repeated, lines spread as `fn_lEntryLine`), and INTEL 21's
+    confirm rule a branch "If dsg17 = 2 Then" with a copy of the setup that opens a fork page
+    behaviour, built as the Port Options page's: seven lines `JUMP - A` (the action's name and
+    `gs_a_szPadButtonName`), back to the Controls page with the cursor on line 2, the camera
+    kept on the Controls page's view (C1's copied camera rule). Confirm on a line calls
+    procedure 0x171 with the page's action string; the line then reads "PRESS A BUTTON" and a
+    rule without condition (the calibration screen's per-frame form) calls 0x171 with a poll
+    action that runs `IPT_fn_bChangePadBind(lBind, IPT_C_Exchange)` and redraws the page when
+    it returns TRUE. The poll starts the frame after the confirm press (the press is a
+    just-pressed test, so A would bind itself). Leaving the page ends the wait.
   - *Rebind core (P1d):* a fork function beside `IPT_fn_vInitPadMapping`, in the pad branch's form
     of `IPT_fn_bChangeIPTValue` (the same button loop over `IPT_E_PadFirstButton` ..
     `IPT_E_PadLastButton` with `IPT_PC_M_bJoystickButtonJustPressed`, the same three modes,
