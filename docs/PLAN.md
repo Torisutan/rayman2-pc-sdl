@@ -5011,6 +5011,15 @@ Plan:
 4. Crashes write the log too (decided 10.12.2026, user): fatal signals (SIGSEGV and the like)
    on Linux, an unhandled exception filter on Windows, each writing the fault and the
    address to the log before the game ends.
+5. Report to GitHub (user, 10.12.2026): after a crash or a failed start the game offers to
+   send the report as a formatted issue (version, OS and architecture, renderer and GL version,
+   the failed step or fault, the log). The game holds no GitHub credentials (a token in a
+   shipped binary is public), so it opens the browser on the repository's new-issue page with
+   title and body filled in (`issues/new?title=...&body=...`, `SDL_OpenURL`); the player
+   reviews and submits it under their own account. Asked first, never sent unasked; paths
+   holding the user name are shortened to `~`. A body over the URL length limit (about 8 KB)
+   is cut, and the box points to the log file to attach. Issue #2 already came in this form
+   from RecompLauncher ("closed with code 255 after 2 s"); the game's report adds the cause.
 
 ## Open decisions
 - Platform layer: see Phase 5, open decisions.
