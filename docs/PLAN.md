@@ -5008,7 +5008,9 @@ Plan:
 3. Linux packages: the launcher manifest and the release notes say the i686 build needs the
    32-bit libraries (OpenGL driver above all); consider starting the x86_64 AppImage on 64-bit
    systems (the manifest's `start.program` list).
-Open: whether fatal signals (SIGSEGV) get a handler that writes the log too.
+4. Crashes write the log too (decided 10.12.2026, user): fatal signals (SIGSEGV and the like)
+   on Linux, an unhandled exception filter on Windows, each writing the fault and the
+   address to the log before the game ends.
 
 ## Open decisions
 - Platform layer: see Phase 5, open decisions.
