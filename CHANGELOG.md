@@ -5,6 +5,24 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+## v0.6.0 (2026-12-10)
+
+High frame rate with the game logic kept at its speed, Port Options for it, gamepad rumble and
+button rebinding, startup errors, a log file and crash reports, RecompLauncher settings.
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.6.0-win64.zip` | `rayman2-pc-sdl-v0.6.0-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.6.0-x86_64.AppImage` | `rayman2-pc-sdl-0.6.0-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.6.0_amd64.deb` | `rayman2-pc-sdl_0.6.0_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.6.0-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.6.0-linux-i686.tar.xz` |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself. The Vulkan renderer is a build option and not in these files.
+
 ### Game
 - **Frame rate decoupled from the game logic** (on by default, CMake `R2_HIGH_FRAMERATE`): the
   logic runs at a fixed 60 Hz step as the original on a 60 Hz display, so game speed no longer

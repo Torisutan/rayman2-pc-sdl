@@ -3,8 +3,8 @@ https://github.com/Torisutan/rayman2-pc-sdl
 
 A drop-in replacement for the game's Rayman2.exe, built with current MSVC from the decompiled
 engine: no copy protection, DPI aware, widescreen (Hor+ 3D view, 4:3 menus, HUD at the screen
-edges), high resolutions, faster loading, original engine crashes fixed, gamepad support, OpenGL 3.3
-renderer. No game data is included: you need your own copy of the game (GOG release).
+edges), high resolutions, high frame rate (the game logic keeps its speed), faster loading,
+original engine crashes fixed, gamepad support with rumble, OpenGL 3.3 renderer. No game data is included: you need your own copy of the game (GOG release).
 
 Install
 1. Back up the Rayman2.exe in your game folder.
@@ -22,8 +22,15 @@ Settings and saves: Documents\UbiSoft\Rayman 2. The first start copies the game 
 options and saves there once. An empty file named portable.txt in the game folder keeps them in
 the game folder instead.
 
+Port Options (main menu): High FPS, Interpolation, VSync, FPS limit, Widescreen, Rumble.
+
 Gamepad (Xbox layout): A jump, X shoot, Y or LB+RB look, LB/RB and right stick camera, RT strafe,
-Start menu, d-pad or left stick move; menus A confirm, B back.
+Start menu, d-pad or left stick move; menus A confirm, B back. Rebind the buttons in Options >
+Controls > Gamepad buttons.
+
+Logs: Documents\UbiSoft\Rayman 2\logs (the 5 newest runs); attach the newest to a bug report.
+After a crash or a failed start the game offers to open a filled-in GitHub report in the browser;
+it sends nothing itself. CrashReport=0 in ubi.ini turns the question off.
 
 Known limitations: see CHANGELOG.md in the repository. Report problems on GitHub.
 

@@ -3,7 +3,7 @@
 Milestones of this fork. The detailed plan, its rules and measurements are in [PLAN.md](PLAN.md);
 this page is the overview. Milestone numbers are not release numbers: the last column names the
 release that shipped a milestone or a large part of it ([CHANGELOG.md](../CHANGELOG.md)). Order can
-change when measurements say so. Latest release: v0.5.0 (2026-12-08).
+change when measurements say so. Latest release: v0.6.0 (2026-12-10).
 
 | Milestone | Content | Status | Released in |
 |---|---|---|---|
@@ -12,15 +12,15 @@ change when measurements say so. Latest release: v0.5.0 (2026-12-08).
 | v0.3 | Solid codebase, portability inventory | in progress | |
 | v0.4 | Own sound drivers (no retail sound DLLs) | in progress: drivers can be linked in (`R2_SND_LINKED`), built in on Windows x64 | v0.5.0 (x64) |
 | v0.5 | Platform layer and own renderer (no retail DLLs at all) | mostly done: SDL backends, OpenGL 3.3 renderer (standard since v0.4.0), Linux, 64-bit | v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit) |
-| v0.6 | Frame rate decoupled from game logic | **done** (2026-12-09) | next release |
+| v0.6 | Frame rate decoupled from game logic | **done** (2026-12-09) | v0.6.0 |
 | v1.0 | Windows (32- and 64-bit) and Linux | builds released; per-target baselines open | v0.5.0 |
 | later | macOS | in scope, postponed | |
 | later | Advanced settings menu (now "Port Options"; replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) | v0.3.0 |
 | later | Language screen only at the first start | **done** (2026-11-29) | v0.3.0 |
-| later | Gamepad hotplug | **done** (2026-12-09) | next release |
-| later | Gamepad rumble | inventory and design done (2026-12-09), implementation next | |
+| later | Gamepad hotplug | **done** (2026-12-09) | v0.6.0 |
+| later | Gamepad rumble | **done** (2026-12-09) | v0.6.0 |
 | later | Homebrew ports (PSP, Wii U) | open | |
-| later | Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing | first step done (Vulkan driver module, 2026-12-09); rest planned (2026-12-07; physics 2026-12-09) | |
+| later | Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing | first step done (Vulkan driver module, 2026-12-09); rest planned (2026-12-07; physics 2026-12-09) | v0.6.0 (build option) |
 | later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open | |
 
 ## v0.1: modern build (done)

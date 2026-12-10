@@ -19,38 +19,17 @@ You need your own copy of the game. This repository contains no game data and no
 - Modern Windows build, protection removed, DPI aware, widescreen, released in v0.1.0 - v0.1.2
 - Cleanup and original bugs fixed (mostly), released in v0.1.1 - v0.2.0
 - Platform layer and own renderer (no retail DLLs at all) (mostly), released in v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit)
-- Frame rate decoupled from game logic, in the next release
+- Frame rate decoupled from game logic, released in v0.6.0
 - Advanced settings menu (now "Port Options"; replaces the website entry), released in v0.3.0
 - Language screen only at the first start, released in v0.3.0
-- Gamepad hotplug, in the next release
-
-**New since v0.5.0** (in the next release):
-
-- Frame rate decoupled from the game logic
-- Gamepads plugged in after the start, or unplugged and plugged in again, are used
-- Port Options: two new entries, VSync and FPS limit
-- Port Options: High FPS on or off
-- Port Options: Widescreen on or off
-- Port Options: Interpolation on or off
-- Gamepad rumble
-- Vulkan renderer
-- Gamepad buttons can be rebound in ubi.ini
-- Start no longer jumps to the main menu
-- Controls page: new entry Gamepad buttons
-- A failed start says why
-- Each startup failure has its own exit code
-- Log file
-- Crashes are logged
-- Report on GitHub
-- Settings on RecompLauncher's game page: the Port Options (High FPS, Interpolation, VSync,
-- RecompLauncher shows why the game stopped: `recomplauncher.json` gives a line for each
+- Gamepad hotplug, released in v0.6.0
+- Gamepad rumble, released in v0.6.0
 
 **In progress:**
 
 - Solid codebase, portability inventory
 - Own sound drivers (no retail sound DLLs): drivers can be linked in (`R2_SND_LINKED`), built in on Windows x64
 - Windows (32- and 64-bit) and Linux: builds released; per-target baselines open
-- Gamepad rumble: inventory and design done (2026-12-09), implementation next
 - Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); rest planned (2026-12-07; physics 2026-12-09)
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
@@ -63,15 +42,15 @@ Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 
-Latest release: **[v0.5.0](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.5.0)**
-(2026-12-08): 64-bit builds, a folder dialog at the first start, RecompLauncher support, arithmetic as the original exe computes it. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
+Latest release: **[v0.6.0](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.6.0)**
+(2026-12-10): High frame rate with the game logic kept at its speed, Port Options for it, gamepad rumble and button rebinding, startup errors, a log file and crash reports, RecompLauncher settings. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
 | System | 64-bit | 32-bit |
 |---|---|---|
-| Windows | [`rayman2-pc-sdl-v0.5.0-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl-v0.5.0-win64.zip) | [`rayman2-pc-sdl-v0.5.0-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl-v0.5.0-win32.zip) |
-| Linux, any distribution | [`rayman2-pc-sdl-0.5.0-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl-0.5.0-x86_64.AppImage) | [`rayman2-pc-sdl-0.5.0-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl-0.5.0-i686.AppImage) |
-| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.5.0_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl_0.5.0_amd64.deb) | [`rayman2-pc-sdl_0.5.0_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl_0.5.0_i386.deb) |
-| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.5.0-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl-0.5.0-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.5.0-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.5.0/rayman2-pc-sdl-0.5.0-linux-i686.tar.xz) |
+| Windows | [`rayman2-pc-sdl-v0.6.0-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl-v0.6.0-win64.zip) | [`rayman2-pc-sdl-v0.6.0-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl-v0.6.0-win32.zip) |
+| Linux, any distribution | [`rayman2-pc-sdl-0.6.0-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl-0.6.0-x86_64.AppImage) | [`rayman2-pc-sdl-0.6.0-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl-0.6.0-i686.AppImage) |
+| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.6.0_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl_0.6.0_amd64.deb) | [`rayman2-pc-sdl_0.6.0_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl_0.6.0_i386.deb) |
+| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.6.0-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl-0.6.0-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.6.0-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.0/rayman2-pc-sdl-0.6.0-linux-i686.tar.xz) |
 
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
