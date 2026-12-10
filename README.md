@@ -38,6 +38,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Start no longer jumps to the main menu
 - Controls page: new entry Gamepad buttons
 - A failed start says why
+- Each startup failure has its own exit code
 
 **In progress:**
 

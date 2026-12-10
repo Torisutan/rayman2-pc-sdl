@@ -10,6 +10,8 @@
 #include "GliGL3vf/GLI_TexConvert.h"
 #include "GliDX6vf/clip_staging.h"
 
+#include "GAM/GAM_errlog.h"
+
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 #include <string.h>
@@ -145,7 +147,7 @@ static void fn_vEndOnInitError(void)
     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "startup: Cannot start the renderer: %s", SDL_GetError());
     SDL_snprintf(szMessage, sizeof(szMessage), "Cannot start the renderer (OpenGL 3.3).\n\n%s", SDL_GetError());
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Rayman 2", szMessage, NULL);
-    exit(-1);
+    exit(GAM_C_lExitRenderer);
 }
 
 __declspec(dllexport) void __cdecl

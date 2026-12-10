@@ -146,6 +146,7 @@ extern void __cdecl IPT_PC_fn_vDesactivateAllEntryElements(void);
 
 #include "GLD/GLD_Pub.h"
 #include "PRF.h"
+#include "GAM/GAM_errlog.h"
 
 #ifndef USE_SDL
 /* the x86 import slots of the C runtime (none on Windows x64) */
@@ -1157,10 +1158,18 @@ int __cdecl fn_bCreateMainDisplayScreen(void)
     RECT           rect;
 #endif /* USE_SDL */
 
+#ifdef USE_SDL
+    /* the reason was shown (GLI_PC_bInitDisplayModes); the exit code says the step (GAM/GAM_errlog.h) */
+    if (GLI_PC_bInitDisplayModes() == 0)
+        exit(GAM_C_lExitDisplayDevice);
+    if (GLI_fn_lChooseDisplayMode() == 0)
+        exit(GAM_C_lExitDisplayDevice);
+#else
     if (GLI_PC_bInitDisplayModes() == 0)
         exit(-1);
     if (GLI_fn_lChooseDisplayMode() == 0)
         exit(-1);
+#endif /* USE_SDL */
 
     /* 0x422080 */
     GAM_PC_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());

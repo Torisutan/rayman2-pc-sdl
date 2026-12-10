@@ -5068,6 +5068,20 @@ Plan:
    is cut, and the box points to the log file to attach. Issue #2 already came in this form
    from RecompLauncher ("closed with code 255 after 2 s"); the game's report adds the cause.
 
+Exit codes (step 2, `GAM/GAM_errlog.h`, SDL builds; below 128, the signal exits, and not 1):
+
+| Code | Name | Failed step |
+|---|---|---|
+| 0 | | normal end |
+| 10 | `GAM_C_lExitGameFolder` | no game folder (`GAM_fn_bSetGameFolder`) |
+| 11 | `GAM_C_lExitSecondGame` | another game is running (Windows mutex) |
+| 12 | `GAM_C_lExitSDLVideo` | `SDL_Init(SDL_INIT_VIDEO)` |
+| 13 | `GAM_C_lExitDisplayProbe` | desktop display mode (cannot fail today) |
+| 14 | `GAM_C_lExitWindow` | `SDL_CreateWindow` or its handle |
+| 15 | `GAM_C_lExitDisplayDevice` | display modes, `GLD_bCreateDevice` (`fn_bCreateMainDisplayScreen`) |
+| 16 | `GAM_C_lExitRenderer` | renderer module: no OpenGL 3.3 core context / Vulkan 1.3 device (`GLI_DRV_xInitDriver`) |
+| 17 | `GAM_C_lExitErmFatal` | fatal engine error after its ERM box (`Erm_fn_vSetCallBackForExit`; `Erm_M_Error_Exit`'s own `exit(-1)` unchanged) |
+
 ## Open decisions
 - Platform layer: see Phase 5, open decisions.
 - Cross-build bit equality: does anything need it (demo playback, save data that stores

@@ -36,6 +36,7 @@
 #include "app/regress.h"
 #include "GAM/GAM_userdir.h"
 #include "GAM/GAM_gamedir.h"
+#include "GAM/GAM_errlog.h"
 #include "FIL/FIL_pc.h"
 #include "PRF.h"
 
@@ -689,10 +690,14 @@ static SDL_WindowFlags fn_ulDriverWindowFlags(void)
 /*
  ----------------------------------------------------------------------------------------
   Description   : A startup step failed: the step and SDL's reason to the log and in a
-                  message box (works without a window; without video only the log)
+                  message box (works without a window; without video only the log).
+                  Returns the step's exit code (GAM/GAM_errlog.h), kept for
+                  GAM_PC_fn_WinMain when the step reports through a return value
  ----------------------------------------------------------------------------------------
  */
-static void fn_vStartupError(const char *szStep)
+static int gs_iStartupExitCode = -1;
+
+static int fn_iStartupError(const char *szStep, int iExitCode)
 {
     char szMessage[1024];
     char szReason[512];
@@ -705,6 +710,18 @@ static void fn_vStartupError(const char *szStep)
     SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "startup: %s: %s", szStep, szReason);
     snprintf(szMessage, sizeof(szMessage), "%s.\n\n%s", szStep, szReason);
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, C_szErrorTitle, szMessage, NULL);
+    gs_iStartupExitCode = iExitCode;
+    return iExitCode;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : ERM's exit after a fatal error's message box: the exit code says so
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vErmExit(void)
+{
+    exit(GAM_C_lExitErmFatal);
 }
 
 /*
@@ -723,7 +740,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
                                              SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | fn_ulDriverWindowFlags());
     if ( gs_p_stSDLWindow == NULL )
     {
-        fn_vStartupError("Cannot create the game window");
+        fn_iStartupError("Cannot create the game window", GAM_C_lExitWindow);
         return 0;
     }
 
@@ -737,7 +754,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 #endif /* WIN32 */
     if ( *g_hWnd == NULL )
     {
-        fn_vStartupError("The game window has no handle");
+        fn_iStartupError("The game window has no handle", GAM_C_lExitWindow);
         return 0;
     }
 
@@ -745,7 +762,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
     SDL_ClearError();
     if ( !fn_bCreateMainDisplayScreen() )
     {
-        fn_vStartupError("Cannot start the renderer (GLI_DllFile in ubi.ini)");
+        fn_iStartupError("Cannot start the renderer (GLI_DllFile in ubi.ini)", GAM_C_lExitDisplayDevice);
         return 0;
     }
     SDL_ShowWindow(gs_p_stSDLWindow);
@@ -808,7 +825,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     /* every path the engine opens is relative to the game folder (GAM/GAM_gamedir.c) */
     if ( !GAM_fn_bSetGameFolder() )
     {
-        return -1;
+        return GAM_C_lExitGameFolder;
     }
 
 #if defined(RAYMAN2_USER_FOLDER)
@@ -854,24 +871,23 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
        )
     {
         SDL_SetError("another Rayman 2 is already running");
-        fn_vStartupError("Cannot start a second game");
-        return -1;
+        return fn_iStartupError("Cannot start a second game", GAM_C_lExitSecondGame);
     }
 #endif /* WIN32 */
 
+    Erm_fn_vSetCallBackForExit(fn_vErmExit);
     SDL_SetMainReady();
     if ( !SDL_Init(SDL_INIT_VIDEO) )
     {
-        fn_vStartupError("Cannot start SDL video");
-        return -1;
+        return fn_iStartupError("Cannot start SDL video", GAM_C_lExitSDLVideo);
     }
     gs_ulSDLWindowCmdEvent = SDL_RegisterEvents(1);
 
     if ( GAM_PC_fn_bInitDisplayAndSync() == 0 )
     {
-        fn_vStartupError("Cannot read the desktop display mode");
+        fn_iStartupError("Cannot read the desktop display mode", GAM_C_lExitDisplayProbe);
         SDL_Quit();
-        return -1;
+        return GAM_C_lExitDisplayProbe;
     }
 
     GAM_PC_g_hInstance = hInstance;
@@ -897,6 +913,10 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         GAM_PC_fn_ulStopEngineAndReleaseDisplay();
         GAM_PC_fn_vFreeMmgTableAndHelperDll();
         iResult = 0;
+    }
+    else
+    {
+        iResult = gs_iStartupExitCode;
     }
 
     if ( gs_p_stSDLWindow != NULL )

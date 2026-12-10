@@ -60,6 +60,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   Without OpenGL 3.3 (or Vulkan 1.3 for the Vulkan renderer) the game now stops with that
   message; before, it closed without a word or crashed loading the first level
   ([docs/DEVIATIONS.md](docs/DEVIATIONS.md) 95).
+- **Each startup failure has its own exit code** (SDL builds) instead of -1 (255): 10 no game
+  folder, 11 already running, 12 SDL video, 13 display mode, 14 window, 15 display device, 16
+  no OpenGL 3.3 / Vulkan 1.3, 17 fatal engine error. Launchers can tell the player what failed.
 
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so
