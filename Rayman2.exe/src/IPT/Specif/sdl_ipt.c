@@ -31,6 +31,8 @@
 
 #include "IPT/IPT.h"
 #include "IPT/IPT_KDef.h"
+#include "IPT/IPT_Def.h"
+#include "INO/INO.h"
 #include "IPT/Specif/sdl_ipt.h"
 #include "GLI/Init_Gli_helpers.h"
 
@@ -108,7 +110,7 @@ typedef struct tdstPadBind_
 } tdstPadBind;
 
 /* The bindable actions: the single-button operands of the layout. Look's LB + RB stays. */
-static const tdstPadBind gs_a_stPadBind[] =
+static const tdstPadBind gs_a_stPadBind[IPT_C_lNbPadBind] =
 {
     { "PadJump",        C_swKeyA,       C_swPadA     },
     { "PadShoot",       C_swKeyPad1,    C_swPadX     },
@@ -126,6 +128,10 @@ static char *gs_a_szPadButtonName[] =
 {
     "A", "B", "Back", "Start", "LB", "RB", "X", "Y", "LS", "RS", "LT", "RT"
 };
+#define C_lNbPadButtonName  ((long)(sizeof(gs_a_szPadButtonName) / sizeof(gs_a_szPadButtonName[0])))
+
+/* the button each bindable action has now */
+static short gs_a_swPadBind[IPT_C_lNbPadBind];
 
 static IPT_tdstKeyWordElement gs_a_stPool[C_lNbPoolElement];
 static long                   gs_lPoolUsed;
@@ -355,7 +361,7 @@ static short fn_swFindPadButton(char *szName)
 {
     long lN;
 
-    for ( lN = 0; lN < (long)(sizeof(gs_a_szPadButtonName) / sizeof(gs_a_szPadButtonName[0])); lN++ )
+    for ( lN = 0; lN < C_lNbPadButtonName; lN++ )
     {
         if ( _stricmp(szName, gs_a_szPadButtonName[lN]) == 0 )
         {
@@ -367,38 +373,135 @@ static short fn_swFindPadButton(char *szName)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description : The bindable action's entries get button swNew instead of its current one
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vReplacePadBind(long lBind, short swNew)
+{
+    IPT_tdstEntryElement *hEntry;
+    unsigned long         ulE;
+
+    for ( ulE = 0; ulE < IPT_g_hInputStructure.ulNumberOfEntryElement; ulE++ )
+    {
+        hEntry = &IPT_g_hInputStructure.d_stEntryElementArray[ulE];
+        if ( fn_bEntryMatches(hEntry, gs_a_stPadBind[lBind].swMatch) )
+        {
+            fn_ulReplaceSinglePadAction(hEntry, 0, 0, gs_a_swPadBind[lBind], swNew);
+        }
+    }
+    gs_a_swPadBind[lBind] = swNew;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : The bindable action gets button swNew, kept in ubi.ini
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vSetPadBind(long lBind, short swNew)
+{
+    fn_vReplacePadBind(lBind, swNew);
+    GLI_PC_fn_vWriteIniString(C_szIniSection, gs_a_stPadBind[lBind].szIniKey,
+                              gs_a_szPadButtonName[swNew - IPT_E_PadButton0]);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description : The player's buttons of the bindable actions from ubi.ini; an action with
                 no key or an unknown name keeps its default button
  ----------------------------------------------------------------------------------------
  */
 static void fn_vReadPadBind(void)
 {
-    char                 szValue[8];
-    IPT_tdstEntryElement *hEntry;
-    const tdstPadBind   *p_stBind;
-    unsigned long        ulE;
-    long                 lB;
-    short                swNew;
+    char  szValue[8];
+    long  lB;
+    short swNew;
 
-    for ( lB = 0; lB < (long)(sizeof(gs_a_stPadBind) / sizeof(gs_a_stPadBind[0])); lB++ )
+    for ( lB = 0; lB < IPT_C_lNbPadBind; lB++ )
     {
-        p_stBind = &gs_a_stPadBind[lB];
+        gs_a_swPadBind[lB] = gs_a_stPadBind[lB].swDefault;
         szValue[0] = '\0';
-        GLI_PC_fn_vReadIniString(C_szIniSection, p_stBind->szIniKey, sizeof(szValue), szValue);
+        GLI_PC_fn_vReadIniString(C_szIniSection, gs_a_stPadBind[lB].szIniKey, sizeof(szValue), szValue);
         swNew = fn_swFindPadButton(szValue);
-        if ( swNew == 0 || swNew == p_stBind->swDefault )
+        if ( swNew != 0 && swNew != gs_a_swPadBind[lB] )
         {
-            continue;
-        }
-        for ( ulE = 0; ulE < IPT_g_hInputStructure.ulNumberOfEntryElement; ulE++ )
-        {
-            hEntry = &IPT_g_hInputStructure.d_stEntryElementArray[ulE];
-            if ( fn_bEntryMatches(hEntry, p_stBind->swMatch) )
-            {
-                fn_ulReplaceSinglePadAction(hEntry, 0, 0, p_stBind->swDefault, swNew);
-            }
+            fn_vReplacePadBind(lB, swNew);
         }
     }
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : The bindable action gets button swNew. ucWhichTest, as in
+                IPT_fn_bChangeIPTValue: a button another action has is refused
+                (IPT_C_NoDuplicate), shared (IPT_C_Duplicate), or that action gets this
+                one's (IPT_C_Exchange). Returns whether the action has swNew now.
+ ----------------------------------------------------------------------------------------
+ */
+static unsigned char fn_bBindPadButton(long lBind, short swNew, unsigned char ucWhichTest)
+{
+    long lOther;
+
+    if ( swNew < IPT_E_PadButton0 || swNew >= IPT_E_PadButton0 + C_lNbPadButtonName )
+    {
+        return FALSE;
+    }
+    if ( swNew == gs_a_swPadBind[lBind] )
+    {
+        return TRUE;
+    }
+    for ( lOther = 0; lOther < IPT_C_lNbPadBind; lOther++ )
+    {
+        if ( lOther != lBind && gs_a_swPadBind[lOther] == swNew )
+        {
+            if ( ucWhichTest == IPT_C_NoDuplicate )
+            {
+                return FALSE;
+            }
+            if ( ucWhichTest == IPT_C_Exchange )
+            {
+                fn_vSetPadBind(lOther, gs_a_swPadBind[lBind]);
+            }
+            break;
+        }
+    }
+    fn_vSetPadBind(lBind, swNew);
+    return TRUE;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : Rebind a bindable action to the pad button just pressed, if any, as
+                IPT_fn_bChangeIPTValue rebinds an entry: it reads the button on a capture
+                entry JoystickOrPadPressed (pad) (current button). Returns whether the
+                action was rebound (fn_bBindPadButton).
+ ----------------------------------------------------------------------------------------
+ */
+unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest)
+{
+    IPT_tdstKeyWordElement a_stCapture[3];
+    IPT_tdstEntryElement   stCapture;
+    INO_tdstDevice        *hDevice;
+
+    if ( lBind < 0 || lBind >= IPT_C_lNbPadBind )
+    {
+        return FALSE;
+    }
+    hDevice = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent + C_swPadNumber];
+    if ( hDevice == NULL || hDevice->p_stState == NULL )
+    {
+        return FALSE;
+    }
+    a_stCapture[0] = fn_stElement(C_swKeyWordJoystickOrPadPressed);
+    a_stCapture[1] = fn_stElement(C_swPadNumber);
+    a_stCapture[2] = fn_stElement(gs_a_swPadBind[lBind]);
+    memset(&stCapture, 0, sizeof(stCapture));
+    stCapture.d_stKeyWordElementArray = a_stCapture;
+    stCapture.ulNumberOfKeyWordElement = 3;
+    if ( !IPT_fn_bChangeIPTValue(&stCapture, IPT_C_Duplicate) )
+    {
+        return FALSE;
+    }
+    return fn_bBindPadButton(lBind, a_stCapture[2].u_ElementUnion.swPadAction, ucWhichTest);
 }
 
 /*
@@ -454,7 +557,6 @@ void IPT_fn_vInitPadMapping(void)
             }
         }
     }
-    fn_vReadPadBind();
-}
+    fn_vReadPadBind();}
 
 #endif /* USE_SDL */

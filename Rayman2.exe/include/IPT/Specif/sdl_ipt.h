@@ -13,6 +13,14 @@
    layout (an XInput gamepad as INO/sdl_ino.c sets it out) */
 extern void IPT_fn_vInitPadMapping(void);
 
+/* The bindable actions (jump, shoot, look, camera left, camera right, strafe, menu, the J
+   key's action), each a ubi.ini key of the Port Options' section */
+#define IPT_C_lNbPadBind  8
+
+/* Rebind action lBind to the pad button just pressed (ucWhichTest: IPT_C_Duplicate,
+   IPT_C_Exchange, IPT_C_NoDuplicate); the new button is kept in ubi.ini */
+extern unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest);
+
 #endif /* USE_SDL */
 
 #endif /* __SDL_IPT_H__ */
