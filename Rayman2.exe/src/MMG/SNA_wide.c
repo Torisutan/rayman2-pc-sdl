@@ -31,6 +31,9 @@
 #include "MMG/SNA_pc.h"
 #include "MMG/SNA_reloc.h"
 #include "MMG/SNA_wide.h"
+#ifdef USE_GLI_HW
+#include "GLI/GLI_hwdrv.h"
+#endif /* USE_GLI_HW */
 #include "MMG/MMG_globals.h"
 #include "SND/snddef.h"
 #include "SND/SND.h"
@@ -194,6 +197,11 @@ static void fn_vFreeBlock(tdstBlock *p_stBlock)
 {
     void *p_vNext;
 
+#ifdef USE_GLI_HW
+    /* the GPU twins of the block's elements go with them (GLI/GLI_hwdrv.c) */
+    if (p_stBlock->ulSize != 0)
+        GLI_fn_vHwForgetRange(p_stBlock->ulBase, p_stBlock->ulSize);
+#endif /* USE_GLI_HW */
     while (p_stBlock->p_vNatives != NULL)
     {
         p_vNext = *(void **)p_stBlock->p_vNatives;

@@ -3802,6 +3802,33 @@ branch). Measured: the run log says the branch is bound with Vulkan, not with GL
 same build without the change; Linux x64 builds. (`build-vk` differs from `base_modern` at frame 0,
 `world.dsg`, with and without the change: its option set is not the gate's.)
 
+**V1c done (10.12.2026): GPU elements.** Decided (user): x86 builds them as x64 does, in the wide
+loaders; the x86 build draws the native objects in its native mode (`R2_WIDE_LEVELS` with
+`R2_WIDE_NATIVE=1/2`, equal to the relocated load on all 70 levels), so the hardware branch needs
+the wide load there; with the relocated load the engine's elements have no GPU twin and keep the
+PC branch. `fn_h_LoadGeometricObject` (`GLI/Specif/WideGeo.c`) hands each new object to
+`GLI_fn_vHwLoadGeometricObject` (`GLI/GLI_hwdrv.c`): per indexed-triangle element the vertices
+whole (one per point and UV pair its faces use, the object's point normals), its 16-bit
+triangles; the driver makes it resident. The twins sit in a table beside the elements (element ->
+GPU element, with the element's source address): the retail element has no field for them. The
+wide block's free (`MMG/SNA_wide.c`, a level's blocks at the next level, the fix's at its reload)
+frees the twins of its range (`GLI_fn_vHwForgetRange`). Driver (`GliVKvf.dll/src/render/vk_hw.c`):
+vertex = position, normal, UV, tangent (xyz + handedness, from the faces' UV derivatives,
+orthogonal to the normal; the faces' normals where an object had none) = 48 bytes; vertices then
+indices in one range of a 16 MB device-local chunk (first fit, freed ranges joined; one
+allocation per element would exhaust the device's allocations), filled through the texture
+uploads' staging buffer, sent before the next frame's submission with a barrier to vertex, index
+and storage reads; freed ranges reused only after the device is idle. On the 64-bit targets the
+chunks carry storage and device-address usage (buffer device addresses enabled); the
+acceleration-structure input usage needs `VK_KHR_acceleration_structure`, enabled at VK4.
+Measured (all 70 levels in one run, native mode, x86 and x64): every level makes its elements and
+frees the previous level's (71 reports); at most 1087 elements resident (one chunk); no element
+without its object's normals; 14 elements over the run skipped by the engine (no faces or no
+lists), none over 65536 vertices, none refused by the driver. x64 under the validation layer
+(errors, warnings, performance, synchronization): silent over the 70 levels. Suites: `--vk`, `--gl3`,
+`--dx6` of the relocated build 5/5 identical to V1b's; the native build's `--vk` suite (twins made)
+5/5 identical to its `--gl3` suite (none); Linux x64 builds.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).

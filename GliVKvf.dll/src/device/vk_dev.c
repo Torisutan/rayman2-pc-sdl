@@ -357,6 +357,9 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     static const char *const a_szExtension[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PRESENT_ID_EXTENSION_NAME,
                                                  VK_KHR_PRESENT_WAIT_EXTENSION_NAME };
     VkPhysicalDeviceVulkan13Features stFeatures13;
+#if defined(WIDE_POINTERS)
+    VkPhysicalDeviceVulkan12Features stFeatures12;
+#endif /* WIDE_POINTERS */
     VkPhysicalDevicePresentIdFeaturesKHR stPresentId;
     VkPhysicalDevicePresentWaitFeaturesKHR stPresentWait;
     long bPresentWait;
@@ -419,6 +422,15 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
         stPresentId.pNext = &stPresentWait;
         stFeatures13.pNext = &stPresentId;
     }
+#if defined(WIDE_POINTERS)
+    /* buffer device addresses (a Vulkan 1.3 device has them): the resident elements' buffers
+       are made for the ray tracing steps' acceleration structures (vk_hw.c) */
+    memset(&stFeatures12, 0, sizeof(stFeatures12));
+    stFeatures12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+    stFeatures12.bufferDeviceAddress = VK_TRUE;
+    stFeatures12.pNext = stFeatures13.pNext;
+    stFeatures13.pNext = &stFeatures12;
+#endif /* WIDE_POINTERS */
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
     stInfo.pNext = &stFeatures13;
@@ -449,6 +461,9 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
         return 0;
     }
     M_VK(GetDeviceQueue)(GLI_g_hVKDevice, (uint32_t)GLI_g_ulVKQueueFamily, 0, &GLI_g_hVKQueue);
+#if defined(WIDE_POINTERS)
+    GLI_g_bVKBufferAddress = 1;
+#endif /* WIDE_POINTERS */
     SDL_Log("GliVK: %s%s", GLI_g_stVKDeviceProperties.deviceName,
             GLI_g_stVK.p_fn_WaitForPresentKHR != NULL ? " (present wait)" : "");   /* in the log */
 
@@ -466,6 +481,7 @@ void __cdecl GLI_fn_vDestroyVKDevice(void)
     {
         M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
         GLI_fn_vCloseTextureUploads();
+        GLI_fn_vCloseHwElements();
         GLI_fn_vCloseRenderer();
         M_VK(DestroyDevice)(GLI_g_hVKDevice, NULL);
         GLI_g_hVKDevice = VK_NULL_HANDLE;

@@ -25,6 +25,7 @@ static unsigned char   *gs_p_ucStaging = NULL;
 static VkDeviceSize     gs_ulStagingSize = 0;
 static VkDeviceSize     gs_ulStagingUsed = 0;
 static long             gs_bRecording = 0;
+static long             gs_bBufferCopies = 0;  /* buffer copies recorded: a barrier before the flush */
 
 static void fn_vImageBarrier(VkImage hImage, VkImageLayout eOld, VkImageLayout eNew,
                              VkPipelineStageFlags2 ulSrcStage, VkAccessFlags2 ulSrcAccess,
@@ -123,6 +124,26 @@ void __cdecl GLI_fn_vFlushTextureUploads(void)
     {
         return;
     }
+    if ( gs_bBufferCopies )
+    {
+        /* the copied buffers read as vertices, indices and storage by later submissions */
+        VkMemoryBarrier2 stBarrier;
+        VkDependencyInfo stDependency;
+
+        memset(&stBarrier, 0, sizeof(stBarrier));
+        stBarrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+        stBarrier.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+        stBarrier.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+        stBarrier.dstStageMask = VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+        stBarrier.dstAccessMask = VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_2_INDEX_READ_BIT
+                                  | VK_ACCESS_2_SHADER_STORAGE_READ_BIT;
+        memset(&stDependency, 0, sizeof(stDependency));
+        stDependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+        stDependency.memoryBarrierCount = 1;
+        stDependency.pMemoryBarriers = &stBarrier;
+        M_VK(CmdPipelineBarrier2)(gs_hUploadCommands, &stDependency);
+        gs_bBufferCopies = 0;
+    }
     M_VK(EndCommandBuffer)(gs_hUploadCommands);
     memset(&stCommands, 0, sizeof(stCommands));
     stCommands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
@@ -201,6 +222,41 @@ void __cdecl GLI_fn_vEndTextureUpload(GLI_tdstVKTexture *p_stTexture, long lNbLe
     fn_vImageBarrier(p_stTexture->hImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
                      VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
                      VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
+}
+
+void * __cdecl GLI_fn_p_vBufferUpload(VkBuffer hBuffer, VkDeviceSize ulOffset, VkDeviceSize ulBytes)
+{
+    VkBufferCopy stCopy;
+    unsigned char *p_ucBytes;
+
+    if ( !fn_bBeginUploads() )
+    {
+        return NULL;
+    }
+    if ( gs_ulStagingUsed + ulBytes > gs_ulStagingSize )
+    {
+        /* full: the copies so far done */
+        GLI_fn_vFlushTextureUploads();
+        if ( ulBytes > gs_ulStagingSize )
+        {
+            M_VK(DestroyBuffer)(GLI_g_hVKDevice, gs_hStaging, NULL);
+            M_VK(FreeMemory)(GLI_g_hVKDevice, gs_hStagingMemory, NULL);
+            gs_hStaging = VK_NULL_HANDLE;
+            gs_ulStagingSize = ulBytes;
+        }
+        if ( !fn_bBeginUploads() )
+        {
+            return NULL;
+        }
+    }
+    p_ucBytes = gs_p_ucStaging + gs_ulStagingUsed;
+    stCopy.srcOffset = gs_ulStagingUsed;
+    stCopy.dstOffset = ulOffset;
+    stCopy.size = ulBytes;
+    M_VK(CmdCopyBuffer)(gs_hUploadCommands, gs_hStaging, hBuffer, 1, &stCopy);
+    gs_ulStagingUsed += (ulBytes + 15) & ~(VkDeviceSize)15;
+    gs_bBufferCopies = 1;
+    return p_ucBytes;
 }
 
 void __cdecl GLI_fn_vCloseTextureUploads(void)

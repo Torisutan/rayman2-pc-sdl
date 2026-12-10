@@ -922,6 +922,9 @@ static void fn_vSubmit(long bPresent)
     VkCommandBufferSubmitInfo stCommands;
     VkSubmitInfo2 stInfo;
 
+    /* the elements made since the last submission (vk_hw.c): their copies sent and done
+       before the frame that may draw them */
+    GLI_fn_vReportHwElements();
     M_VK(EndCommandBuffer)(p_stFrame->hCommands);
     memset(&stWait, 0, sizeof(stWait));
     stWait.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;

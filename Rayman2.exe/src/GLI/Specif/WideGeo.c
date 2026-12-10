@@ -26,6 +26,9 @@
 #include "GEO/GeoSprit.h"
 #include "COL/COL_types.h"
 #include "GAM/Specif/WideLoad.h"
+#ifdef USE_GLI_HW
+#include "GLI/GLI_hwdrv.h"
+#endif /* USE_GLI_HW */
 
 /* GEO_tdstGeometricObject, retail layout (0x44 bytes) */
 #define C_ulGeometricObjectPoints               0x00
@@ -510,6 +513,11 @@ ACP_tdxHandleOfObject fn_h_LoadGeometricObject(SNA_tdxWideAddress _xGeometricObj
     hObject->d_hListOfEdgesMaterial = fn_d_hLoadGameMaterials(
         SNA_fn_xWideReadPointer(_xGeometricObject + C_ulGeometricObjectEdgesMaterial), ulNbEdges);
     /* the parallel boxes: deferred (null in every image) */
+#ifdef USE_GLI_HW
+    /* the elements' GPU twins when the bound driver keeps them: the console's platform
+       elements, made at load (GLI/GLI_hwdrv.c) */
+    GLI_fn_vHwLoadGeometricObject(hObject, xList);
+#endif /* USE_GLI_HW */
     return hObject;
 }
 

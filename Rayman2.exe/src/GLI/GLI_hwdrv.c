@@ -17,9 +17,12 @@
 #if defined(WIN32)
 #include <windows.h>
 #endif /* WIN32 */
+#include "GLI/GLI_pc.h"
 #include "GLI/GLI_hwdrv.h"
 
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 #ifdef USE_SDL
 #include <SDL3/SDL_log.h>
 #endif /* USE_SDL */
@@ -35,6 +38,9 @@ void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const long *d_lLight)
 void (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial);
 
 static long GLI_gs_lHardwareDriver = 0;
+#ifdef RAYMAN2_WIDE_LEVELS
+static void GLI_fn_vForgetTwins(void);
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 /* One hardware entry point: its exported name and the engine's slot */
 typedef struct GLI_tdstHwProc_
@@ -69,6 +75,10 @@ static void GLI_fn_vUnbindHardwareDriver(void)
     for ( lProc = 0 ; lProc < GLI_C_lNbHwProcs ; lProc++ )
         *GLI_gs_a_stHwProcs[lProc].pp_vSlot = NULL;
     GLI_gs_lHardwareDriver = 0;
+#ifdef RAYMAN2_WIDE_LEVELS
+    /* the twins were the previous driver's */
+    GLI_fn_vForgetTwins();
+#endif /* RAYMAN2_WIDE_LEVELS */
 }
 
 void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver)
@@ -111,5 +121,249 @@ long GLI_fn_lIsHardwareDriver(void)
 {
     return GLI_gs_lHardwareDriver;
 }
+
+#ifdef RAYMAN2_WIDE_LEVELS
+/*----------------------------------------------------------------------------------------*/
+/* The elements' GPU twins                                                                 */
+/*----------------------------------------------------------------------------------------*/
+/* The console branch converts each indexed-triangle element at load into its platform
+   element; here the wide loaders hand each geometric object to GLI once its points, normals
+   and elements are built, and the driver makes the element resident. The retail element
+   has no field for it (on x86 the relocated load keeps the retail layout), so the twins are
+   kept beside the elements: element -> GPU element, with the element's source address in the
+   image for freeing them with its block. */
+
+typedef struct GLI_tdstHwTwin_
+{
+    void                     *p_vElement;   /* NULL: free slot; GLI_C_p_vHwTwinRemoved: removed */
+    SNA_tdxWideAddress       xSource;
+    GLI_tdxHandleToHwElement hHwElement;
+} GLI_tdstHwTwin;
+
+#define GLI_C_p_vHwTwinRemoved  ((void *)&GLI_gs_ulTwinCount)
+#define GLI_C_ulHwTwinMinSize   1024ul
+#define GLI_C_lHwMaxVertices    65536l      /* the elements' indices are 16 bits */
+
+static GLI_tdstHwTwin *GLI_gs_d_stTwin = NULL;
+static unsigned long  GLI_gs_ulTwinSize = 0;    /* a power of two */
+static unsigned long  GLI_gs_ulTwinCount = 0;   /* twins */
+static unsigned long  GLI_gs_ulTwinUsed = 0;    /* twins and removed slots */
+
+static unsigned long GLI_fn_ulHashPointer(void *p_vElement)
+{
+    size_t ulValue = (size_t)p_vElement;
+
+    return (unsigned long)(((ulValue >> 4) ^ (ulValue >> 20)) * 2654435761u);
+}
+
+/* the slot of an element, or the free slot where it goes */
+static GLI_tdstHwTwin *GLI_fn_p_stTwinSlot(void *p_vElement)
+{
+    unsigned long ulMask = GLI_gs_ulTwinSize - 1;
+    unsigned long ulSlot = GLI_fn_ulHashPointer(p_vElement) & ulMask;
+    GLI_tdstHwTwin *p_stRemoved = NULL;
+
+    for ( ;; ulSlot = (ulSlot + 1) & ulMask )
+    {
+        GLI_tdstHwTwin *p_stSlot = &GLI_gs_d_stTwin[ulSlot];
+
+        if ( p_stSlot->p_vElement == p_vElement )
+            return p_stSlot;
+        if ( p_stSlot->p_vElement == NULL )
+            return p_stRemoved != NULL ? p_stRemoved : p_stSlot;
+        if ( p_stSlot->p_vElement == GLI_C_p_vHwTwinRemoved && p_stRemoved == NULL )
+            p_stRemoved = p_stSlot;
+    }
+}
+
+/* room for one more twin (the table at most half used) */
+static long GLI_fn_bTwinRoom(void)
+{
+    GLI_tdstHwTwin *d_stOld = GLI_gs_d_stTwin;
+    unsigned long ulOldSize = GLI_gs_ulTwinSize;
+    unsigned long ulSize = GLI_C_ulHwTwinMinSize;
+    unsigned long ulSlot;
+
+    if ( (GLI_gs_ulTwinUsed + 1) * 2 <= GLI_gs_ulTwinSize )
+        return 1;
+    while ( ulSize < (GLI_gs_ulTwinCount + 1) * 4 )
+        ulSize *= 2;
+    GLI_gs_d_stTwin = (GLI_tdstHwTwin *)calloc(ulSize, sizeof(GLI_tdstHwTwin));
+    if ( GLI_gs_d_stTwin == NULL )
+    {
+        GLI_gs_d_stTwin = d_stOld;
+        return 0;
+    }
+    GLI_gs_ulTwinSize = ulSize;
+    GLI_gs_ulTwinUsed = GLI_gs_ulTwinCount;
+    for ( ulSlot = 0 ; ulSlot < ulOldSize ; ulSlot++ )
+    {
+        if ( d_stOld[ulSlot].p_vElement != NULL && d_stOld[ulSlot].p_vElement != GLI_C_p_vHwTwinRemoved )
+            *GLI_fn_p_stTwinSlot(d_stOld[ulSlot].p_vElement) = d_stOld[ulSlot];
+    }
+    free(d_stOld);
+    return 1;
+}
+
+/* every twin dropped, the driver not asked (it is not the one that made them) */
+static void GLI_fn_vForgetTwins(void)
+{
+    free(GLI_gs_d_stTwin);
+    GLI_gs_d_stTwin = NULL;
+    GLI_gs_ulTwinSize = GLI_gs_ulTwinCount = GLI_gs_ulTwinUsed = 0;
+}
+
+GLI_tdxHandleToHwElement GLI_fn_hHwElement(void *p_vElement)
+{
+    GLI_tdstHwTwin *p_stSlot;
+
+    if ( GLI_gs_ulTwinCount == 0 || p_vElement == NULL )
+        return NULL;
+    p_stSlot = GLI_fn_p_stTwinSlot(p_vElement);
+    return p_stSlot->p_vElement == p_vElement ? p_stSlot->hHwElement : NULL;
+}
+
+/* an element's vertices whole (one per point and UV pair its faces use) and its triangles,
+   made resident by the driver; NULL when it cannot be */
+static GLI_tdxHandleToHwElement GLI_fn_hLoadHwElement(GEO_tdstGeometricObject *p_stObject,
+                                                       GEO_tdstElementIndexedTriangles *p_stElement)
+{
+    GLI_tdstHwElementDesc stDesc;
+    GLI_tdxHandleToHwElement hHwElement = NULL;
+    long lNbPoints = p_stObject->xNbPoints;
+    long lNbUV = p_stElement->xNbElementUV;
+    long lNbFaces = p_stElement->xNbFaces;
+    long lNbCorners, lCorner, lNbVertices = 0;
+    unsigned long ulMapSize = 1, ulMapMask;
+    unsigned long *d_ulMapKey;
+    long *d_lMapVertex;
+    MTH_tdxReal *d_xPosition, *d_xNormal, *d_xUV;
+    unsigned short *d_uwIndex;
+
+    if ( lNbFaces <= 0 || lNbPoints <= 0 || p_stObject->d_stListOfPoints == NULL
+         || p_stElement->d_stListOfFacesTripled == NULL
+         || (lNbUV > 0 && (p_stElement->d_stListOfFacesTripledIndexUV == NULL || p_stElement->d_stListOfElementUV == NULL)) )
+        return NULL;
+    lNbCorners = 3 * lNbFaces;
+    while ( ulMapSize < (unsigned long)lNbCorners * 2 )
+        ulMapSize *= 2;
+    ulMapMask = ulMapSize - 1;
+    d_ulMapKey = (unsigned long *)malloc(ulMapSize * sizeof(unsigned long));
+    d_lMapVertex = (long *)malloc(ulMapSize * sizeof(long));
+    d_xPosition = (MTH_tdxReal *)malloc((size_t)lNbCorners * 3 * sizeof(MTH_tdxReal));
+    d_xNormal = (MTH_tdxReal *)malloc((size_t)lNbCorners * 3 * sizeof(MTH_tdxReal));
+    d_xUV = (MTH_tdxReal *)malloc((size_t)lNbCorners * 2 * sizeof(MTH_tdxReal));
+    d_uwIndex = (unsigned short *)malloc((size_t)lNbCorners * sizeof(unsigned short));
+    if ( d_ulMapKey == NULL || d_lMapVertex == NULL || d_xPosition == NULL || d_xNormal == NULL
+         || d_xUV == NULL || d_uwIndex == NULL )
+        goto end;
+    memset(d_ulMapKey, 0xFF, ulMapSize * sizeof(unsigned long));
+
+    for ( lCorner = 0 ; lCorner < lNbCorners ; lCorner++ )
+    {
+        long lPoint = p_stElement->d_stListOfFacesTripled[lCorner / 3].a3_xIndex[lCorner % 3];
+        long lUV = lNbUV > 0 ? p_stElement->d_stListOfFacesTripledIndexUV[lCorner / 3].a3_xIndex[lCorner % 3] : 0;
+        unsigned long ulKey, ulSlot;
+
+        if ( lPoint < 0 || lPoint >= lNbPoints || lUV < 0 || (lNbUV > 0 && lUV >= lNbUV) )
+            goto end;
+        ulKey = ((unsigned long)lPoint << 16) | (unsigned long)lUV;
+        for ( ulSlot = (ulKey * 2654435761u) & ulMapMask ;
+              d_ulMapKey[ulSlot] != ulKey && d_ulMapKey[ulSlot] != 0xFFFFFFFFul ;
+              ulSlot = (ulSlot + 1) & ulMapMask )
+            ;
+        if ( d_ulMapKey[ulSlot] != ulKey )
+        {
+            MTH3D_tdstVector *p_stPoint = &p_stObject->d_stListOfPoints[lPoint];
+
+            if ( lNbVertices == GLI_C_lHwMaxVertices )
+                goto end;
+            d_ulMapKey[ulSlot] = ulKey;
+            d_lMapVertex[ulSlot] = lNbVertices;
+            d_xPosition[3 * lNbVertices + 0] = p_stPoint->xX;
+            d_xPosition[3 * lNbVertices + 1] = p_stPoint->xY;
+            d_xPosition[3 * lNbVertices + 2] = p_stPoint->xZ;
+            if ( p_stObject->d_stListOfPointsNormals != NULL )
+            {
+                MTH3D_tdstVector *p_stNormal = &p_stObject->d_stListOfPointsNormals[lPoint];
+
+                d_xNormal[3 * lNbVertices + 0] = p_stNormal->xX;
+                d_xNormal[3 * lNbVertices + 1] = p_stNormal->xY;
+                d_xNormal[3 * lNbVertices + 2] = p_stNormal->xZ;
+            }
+            d_xUV[2 * lNbVertices + 0] = lNbUV > 0 ? p_stElement->d_stListOfElementUV[lUV].xU : 0.0f;
+            d_xUV[2 * lNbVertices + 1] = lNbUV > 0 ? p_stElement->d_stListOfElementUV[lUV].xV : 0.0f;
+            lNbVertices++;
+        }
+        d_uwIndex[lCorner] = (unsigned short)d_lMapVertex[ulSlot];
+    }
+
+    stDesc.lNbVertices = lNbVertices;
+    stDesc.d_xPosition = d_xPosition;
+    stDesc.d_xNormal = p_stObject->d_stListOfPointsNormals != NULL ? d_xNormal : NULL;
+    stDesc.d_xUV = d_xUV;
+    stDesc.lNbTriangles = lNbFaces;
+    stDesc.d_uwIndex = d_uwIndex;
+    hHwElement = GLI_DRV_g_xLoadElementIndexedTriangles(&stDesc);
+
+end:
+    free(d_ulMapKey);
+    free(d_lMapVertex);
+    free(d_xPosition);
+    free(d_xNormal);
+    free(d_xUV);
+    free(d_uwIndex);
+    return hHwElement;
+}
+
+void GLI_fn_vHwLoadGeometricObject(GEO_tdstGeometricObject *p_stObject, SNA_tdxWideAddress xElementList)
+{
+    long lElement;
+
+    if ( !GLI_gs_lHardwareDriver || p_stObject == NULL || p_stObject->d_xListOfElementsTypes == NULL
+         || p_stObject->d_stListOfElements == NULL )
+        return;
+    for ( lElement = 0 ; lElement < p_stObject->xNbElements ; lElement++ )
+    {
+        void *p_vElement = p_stObject->d_stListOfElements[lElement];
+        GLI_tdxHandleToHwElement hHwElement;
+        GLI_tdstHwTwin *p_stSlot;
+
+        if ( p_stObject->d_xListOfElementsTypes[lElement] != GEO_C_xElementIndexedTriangles || p_vElement == NULL
+             || GLI_fn_hHwElement(p_vElement) != NULL || !GLI_fn_bTwinRoom() )
+            continue;
+        hHwElement = GLI_fn_hLoadHwElement(p_stObject, (GEO_tdstElementIndexedTriangles *)p_vElement);
+        if ( hHwElement == NULL )
+            continue;
+        p_stSlot = GLI_fn_p_stTwinSlot(p_vElement);
+        if ( p_stSlot->p_vElement == NULL )
+            GLI_gs_ulTwinUsed++;
+        p_stSlot->p_vElement = p_vElement;
+        p_stSlot->xSource = SNA_fn_xWideReadPointer(xElementList + 4 * (SNA_tdxWideAddress)lElement);
+        p_stSlot->hHwElement = hHwElement;
+        GLI_gs_ulTwinCount++;
+    }
+}
+
+void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize)
+{
+    unsigned long ulSlot;
+
+    for ( ulSlot = 0 ; ulSlot < GLI_gs_ulTwinSize && GLI_gs_ulTwinCount > 0 ; ulSlot++ )
+    {
+        GLI_tdstHwTwin *p_stSlot = &GLI_gs_d_stTwin[ulSlot];
+
+        if ( p_stSlot->p_vElement != NULL && p_stSlot->p_vElement != GLI_C_p_vHwTwinRemoved
+             && p_stSlot->xSource - xBase < ulSize )
+        {
+            if ( GLI_gs_lHardwareDriver )
+                GLI_DRV_g_vFreeElement(p_stSlot->hHwElement);
+            p_stSlot->p_vElement = GLI_C_p_vHwTwinRemoved;
+            p_stSlot->hHwElement = NULL;
+            GLI_gs_ulTwinCount--;
+        }
+    }
+}
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 #endif /* USE_GLI_HW */

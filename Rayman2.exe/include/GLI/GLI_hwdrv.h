@@ -11,7 +11,6 @@
 #ifdef USE_GLI_HW
 
 #include "GLI/hwdrv_st.h"
-#include "GLI/GLI_pc.h"
 
 extern GLI_tdxHandleToHwElement (__cdecl *GLI_DRV_g_xLoadElementIndexedTriangles)(const GLI_tdstHwElementDesc *p_stElement);
 extern void (__cdecl *GLI_DRV_g_vFreeElement)(GLI_tdxHandleToHwElement hElement);
@@ -28,12 +27,41 @@ extern void (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwE
 /* Goal: Bind the hardware entry points of the driver GLI_fnl_InitDll loaded: all of them when */
 /*       it answers "Hardware" with GLI_C_lHardwareVersion and exports each, else none */
 /**********************************************************************************************/
+#ifdef GLI_tdhDriver
+/* (where GLI/GLI_pc.h names the driver type: the binding code) */
 void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver);
+#endif /* GLI_tdhDriver */
 
 /**********************************************************************************************/
 /* Name: GLI_fn_lIsHardwareDriver */
 /* Goal: 1 when the bound driver offers the hardware branch, else 0 */
 /**********************************************************************************************/
 long GLI_fn_lIsHardwareDriver(void);
+
+#ifdef RAYMAN2_WIDE_LEVELS
+#include "GEO/GEO_types.h"
+#include "MMG/SNA_wide.h"
+
+/**********************************************************************************************/
+/* Name: GLI_fn_vHwLoadGeometricObject */
+/* Goal: The GPU twins of a geometric object's indexed-triangle elements, made in the bound */
+/*       driver when it offers the hardware branch (the console's platform element made at */
+/*       load). xElementList: the object's element list in the image (the elements' sources) */
+/**********************************************************************************************/
+void GLI_fn_vHwLoadGeometricObject(GEO_tdstGeometricObject *p_stObject, SNA_tdxWideAddress xElementList);
+
+/**********************************************************************************************/
+/* Name: GLI_fn_vHwForgetRange */
+/* Goal: Free the GPU twins of the elements built from an image block's range (the block is */
+/*       freed: the level's at the next level, the fix's at its reload) */
+/**********************************************************************************************/
+void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize);
+
+/**********************************************************************************************/
+/* Name: GLI_fn_hHwElement */
+/* Goal: The GPU twin of an element, NULL when it has none (the PC branch draws it) */
+/**********************************************************************************************/
+GLI_tdxHandleToHwElement GLI_fn_hHwElement(void *p_vElement);
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 #endif /* USE_GLI_HW */

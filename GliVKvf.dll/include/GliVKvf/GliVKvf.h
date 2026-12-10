@@ -115,7 +115,8 @@ extern "C" {
     GLI_M_VKF(CmdSetDepthCompareOp)                     \
     GLI_M_VKF(CmdDraw)                                  \
     GLI_M_VKF(CmdClearAttachments)                      \
-    GLI_M_VKF(CmdCopyBufferToImage)
+    GLI_M_VKF(CmdCopyBufferToImage)                     \
+    GLI_M_VKF(CmdCopyBuffer)
 
 #define GLI_M_VKF(Name) PFN_vk##Name p_fn_##Name;
 typedef struct GLI_tdstVKFunctions_
@@ -206,6 +207,17 @@ void * __cdecl GLI_fn_p_vTextureUploadLevel(GLI_tdstVKTexture *p_stTexture, long
 void __cdecl GLI_fn_vEndTextureUpload(GLI_tdstVKTexture *p_stTexture, long lNbLevels);
 void __cdecl GLI_fn_vFlushTextureUploads(void);
 void __cdecl GLI_fn_vCloseTextureUploads(void);
+/* A buffer range filled through the same staging buffer: the bytes written where it points
+   (NULL: no room); used by vertex and index reads after the flush */
+void * __cdecl GLI_fn_p_vBufferUpload(VkBuffer hBuffer, VkDeviceSize ulOffset, VkDeviceSize ulBytes);
+
+/* ---- Hardware branch (vk_hw.c) ----------------------------------------------------- */
+/* the device has buffer device addresses enabled (the 64-bit targets, for ray tracing) */
+extern long GLI_g_bVKBufferAddress;
+/* the resident elements' summary to the log when elements were made since the last one */
+void __cdecl GLI_fn_vReportHwElements(void);
+/* every resident element's memory freed (the device closes) */
+void __cdecl GLI_fn_vCloseHwElements(void);
 
 #ifdef __cplusplus
 }
