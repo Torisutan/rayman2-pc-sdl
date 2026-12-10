@@ -3969,6 +3969,18 @@ With `--present 1` both versions send the same elements on every frame of all 5 
 (0 failed allocations). `drv.3d` of a native run without presents measures that buffer, not the
 branch: compare native suites with `--present 1` or `--report drv.3d`.
 
+**V1e4 (10.12.2026): spot and box lights stay on the CPU.** A census of the light lists (every
+listed light, enabled or not, per object sent through the light pipeline; a temporary count):
+the 5 suite scenarios and 70 levels' first 120 frames list 174 594 parallel, 218 393 spherical
+and 107 500 ambient light entries, and no spot or box light. A shader form of
+`GLI_PC_fn_vAccumulateLightPointVertices` (spot, cone and distance falloff, normal weight, the
+light depth map `stZBuffer` sampled per vertex through `MTH_fn_fInverseOpt`, whose truncation
+picks the cell) and of `GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices` (box, three ramps in the
+light's space) would have nothing to be checked against, so it is not written (open question
+above). `GLI_fn_vHwSetObjectLighting` keeps marking a draw lit on the CPU when either type lights
+its object: V1e5 keeps the CPU's colours for such draws. The CPU-lit points left (0.82 M of
+13 M in the 70-level check) are the water depth colour and the sinus colours.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
@@ -3985,6 +3997,13 @@ the Arch box.
   the decisions above.
 - Whether the classic lighting in shaders matches the CPU's floats closely enough for a
   pixel-tolerance proof (VK1), or needs per-vertex results compared in a test tool.
+  **Answered 10.12.2026 (V1e2, V1e3): compared per vertex in the shader itself** (the
+  `GLI_HW_CHECK` build under `R2_VK_LIGHTCHECK`); start colour, pack, ambient, parallel and
+  spherical lights within one level of the CPU's.
+- Spot (type 3, with its light depth map) and box (type 5) lights: no level lists one (V1e4
+  census, 10.12.2026: the light lists of the 5 suite scenarios and of 70 levels' first 120 frames
+  hold parallel, spherical and ambient lights only). Their formulas stay on the CPU (the draw is
+  marked lit on the CPU); a shader form waits for a scene that has one to check it against.
 - Intel UHD 620 (Vulkan driver 1.3.215): two scenes differ from GL3 at alpha-tested holes
   (Morb_00 frame 300: 0.39 % of the pixels, light fringes in the fence's holes; the menu 0.006 %).
   **Answered 10.12.2026: driver behaviour, not ours.** Measured on frame 300 (a local hold of the
