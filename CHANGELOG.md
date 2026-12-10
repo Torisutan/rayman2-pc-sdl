@@ -79,6 +79,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   OpenGL version.
 
 ### Releases
+- With RecompLauncher, settings picked on the game's page before its first start no longer keep
+  the installed game's `ubi.ini` (language, display mode, renderer) from being taken over: the
+  keys the launcher's `ubi.ini` lacks are added from it at each start
+  ([docs/DEVIATIONS.md](docs/DEVIATIONS.md) 74).
 - **RecompLauncher shows why the game stopped:** `recomplauncher.json` gives a line for each
   startup exit code (10 to 17, e.g. "Your graphics driver gives no OpenGL 3.3" with the 32-bit
   packages to install on 64-bit Linux), and names the log folder (`{data}/logs`), so the newest

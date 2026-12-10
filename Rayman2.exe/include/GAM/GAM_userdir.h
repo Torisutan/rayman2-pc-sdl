@@ -23,7 +23,9 @@
 extern char *GAM_fn_szGetUserFolder(long lKind);
 
 /* szPath = that folder followed by szName (a Windows path part, "\\SaveGame"). When the
-   user's folder has no such file or folder yet, the game folder's is copied there first. */
+   user's folder has no such file or folder yet, the game folder's is copied there first.
+   In the folder $RAYMAN2_USER_DIR names, a ubi.ini it has gets the game folder's keys
+   it lacks. */
 extern void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath);
 
 #endif /* RAYMAN2_USER_FOLDER */

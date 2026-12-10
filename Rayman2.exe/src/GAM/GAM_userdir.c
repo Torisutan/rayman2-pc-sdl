@@ -13,7 +13,9 @@
            directory specification places configuration, data and state
   The log files go to a logs folder in the others' (GAM/GAM_errlog.c creates it).
   RAYMAN2_USER_DIR, when set, names one folder for all three instead, and wins over
-  portable.txt: a launcher that keeps each game's data with the game passes it.
+  portable.txt: a launcher that keeps each game's data with the game passes it. Such a
+  launcher may write a few ubi.ini keys before the game's first start: in that folder the
+  game folder's ubi.ini keys the user's lacks are added on each start.
   A folder is created when missing. A file or folder the user's folder does not have yet
   is copied once from the game folder; nothing is overwritten and the game folder is
   never written. With portable.txt, or when the system gives no usable folder (logged),
@@ -37,6 +39,7 @@
 
 #include "GAM/GAM_userdir.h"
 #include "FIL/File.h"
+#include "FIL/FIL_pc.h"
 
 /* the engine's path buffers hold 260 characters: a user folder leaves room for the
    names the engine appends ("\SaveGame\Slot3\Learn_31_0.sav", ...) */
@@ -55,6 +58,8 @@
 /* 1: the user's folders are used; 0: the game folder's; -1: not decided yet */
 static int  gs_bUserFolders = -1;
 static char gs_a_szFolder[GAM_C_lNbUserFolders][C_lMaxFolder];
+/* 1: the folders are the one $RAYMAN2_USER_DIR names */
+static int  gs_bGivenFolder;
 
 /*
  ----------------------------------------------------------------------------------------
@@ -149,6 +154,7 @@ static void fn_vInitFolders(void)
     gs_bUserFolders = 0;
     /* a folder given by whoever starts the game wins over portable.txt */
     bFound = fn_bGetGivenFolder();
+    gs_bGivenFolder = bFound;
     if ( !bFound && SDL_GetPathInfo(C_szPortableMarker, NULL) )
         return;
 
@@ -304,6 +310,36 @@ char *GAM_fn_szGetUserFolder(long lKind)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : The keys of the ini file szFrom that szTo lacks are written to szTo
+                  (engine paths), section by section
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vAddMissingIniKeys(const char *szFrom, const char *szTo)
+{
+    char  a_cSections[1024];
+    char  a_cKeys[2048];
+    char  szValue[1024];
+    char *p_cSection;
+    char *p_cKey;
+
+    FIL_PC_M_ulGetProfileString(NULL, NULL, "", a_cSections, sizeof(a_cSections), szFrom);
+    for ( p_cSection = a_cSections ; *p_cSection != '\0' ; p_cSection += strlen(p_cSection) + 1 )
+    {
+        FIL_PC_M_ulGetProfileString(p_cSection, NULL, "", a_cKeys, sizeof(a_cKeys), szFrom);
+        for ( p_cKey = a_cKeys ; *p_cKey != '\0' ; p_cKey += strlen(p_cKey) + 1 )
+        {
+            /* a key szTo has, even empty, stays as it is */
+            FIL_PC_M_ulGetProfileString(p_cSection, p_cKey, "\1", szValue, sizeof(szValue), szTo);
+            if ( strcmp(szValue, "\1") != 0 )
+                continue;
+            FIL_PC_M_ulGetProfileString(p_cSection, p_cKey, "", szValue, sizeof(szValue), szFrom);
+            FIL_PC_M_bWriteProfileString(p_cSection, p_cKey, szValue, szTo);
+        }
+    }
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : That folder followed by szName; the game folder's copied there first
                   when the user's has none (GAM/GAM_userdir.h)
  ----------------------------------------------------------------------------------------
@@ -321,9 +357,14 @@ void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath)
         return;
 
     szTo = fn_szSystemPath(szPath, szSystemTo);
-    if ( SDL_GetPathInfo(szTo, NULL) )
-        return;
     snprintf(szGame, sizeof(szGame), "%s%s", fn_szGameFolder(lKind), szName);
+    if ( SDL_GetPathInfo(szTo, NULL) )
+    {
+        /* a launcher's ubi.ini written before the first start gets the game folder's keys */
+        if ( lKind == GAM_C_lUserIni && gs_bGivenFolder )
+            fn_vAddMissingIniKeys(szGame, szPath);
+        return;
+    }
     fn_vCopyTree(fn_szSystemPath(szGame, szSystemFrom), szTo);
 }
 
