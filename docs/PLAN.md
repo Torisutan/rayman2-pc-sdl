@@ -3856,6 +3856,18 @@ on vs off 5/5 identical except the driver's input hash (`drv.3d`), off 5/5 ident
 native `--vk`. x64 under the validation layer over the 70 levels: no errors; two performance
 warnings, the normal and tangent attributes not read yet (V1e reads the normals). Linux x64 builds.
 
+**V1d2 done (10.12.2026): the shading gap on surfaces cut by the screen edges.** Cause: the PC
+branch clips triangles to the clip window and the near plane on the CPU; each new vertex gets its
+colour and fog from `GLI_InterpolatePackedColor`, which weights the two packed colours with a
+6-bit fraction as a sum of truncating shifts, so a clipped vertex comes out up to several levels
+darker than either end (a surface whose points all carry fog 108 shows 97-101 where it is clipped).
+The GPU path draws the whole triangle and lets the rasteriser clip it, so its colours are exact.
+Shown (Learn_10 frame 400, read-back, output of the vertex colour, the fog or the UVs alone):
+UVs equal; colour and fog brighter on the GPU (mean difference 5.3 and 5.2); with an exact
+interpolation put in the PC branch for the probe, mean difference 0.4 for the full picture
+(two equal runs: 0.5-1.3). Decided: the GPU path keeps the exact picture; matching it would mean
+reproducing the CPU's clip per triangle. The DEVIATIONS row of VK1 (V1h) records it.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
