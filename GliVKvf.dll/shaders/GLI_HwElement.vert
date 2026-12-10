@@ -258,6 +258,7 @@ void main()
     gl_Position = vec4(xy * k, 1.0, clip.w * k);
     gl_ClipDistance[0] = cam.z - d.v_Params.y;
     uint ulColor = d.a_ulPoint[4u * a_Point];
+    uint ulFog = d.a_ulPoint[4u * a_Point + 1u] >> 24;
 #ifdef GLI_HW_CHECK
     if ( d.v_Flags.w == 0u )
     {
@@ -285,7 +286,14 @@ void main()
         atomicMax(c.ulFogMaxDifference, ulDiff);
     }
 #endif
+    /* a draw whose lights the shader computes takes its own colour and fog (the CPU's equal them,
+       the check build shows); a draw marked lit on the CPU keeps the CPU's */
+    if ( d.v_Flags.w == 0u )
+    {
+        ulColor = GLI_fn_ulPackColor(GLI_fn_vLightColor(a_Point, cam.xyz));
+        ulFog = GLI_fn_ulFog(cam.z);
+    }
     v_Color = unpackUnorm4x8(ulColor).zyxw;
     v_UV = (a_UV + d.v_UV.xy) * d.v_UV.zw;
-    v_Fog = d.v_Flags.x != 0u ? unpackUnorm4x8(d.a_ulPoint[4u * a_Point + 1u]).w : 1.0;
+    v_Fog = d.v_Flags.x != 0u ? float(ulFog) / 255.0 : 1.0;
 }

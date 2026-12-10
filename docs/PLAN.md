@@ -4001,6 +4001,12 @@ a finite value (byte 255, 37 818 points off); the shader returns 0 for an offset
 finite. Check, 70 levels: 10 752 356 fog bytes compared (x64: 11 255 157), none off by more than
 one level; the colours unchanged (13 032 762, none off).
 
+**V1e5c (10.12.2026): the shader's colours are drawn.** A draw not marked lit on the CPU now
+takes the element shader's colour and fog byte; a marked draw keeps the CPU's words. Pictures of
+eight levels (Morb_00, Learn_10, Learn_30, Ball, Chase_10, Water_10, Rodeo_10, Ski_10; frames 60
+and 150) equal those drawn with the CPU's colours at tolerance 2 (0.00 % of pixels); the native
+suite with presents is unchanged. The CPU still lights every object (V1e5d removes that work).
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
