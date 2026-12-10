@@ -5,8 +5,26 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
-- Linux: on a desktop without a folder dialog (no portal, no zenity), the first start shows its
-  game folder help over a game window, so it is a normal window to the desktop.
+## v0.6.1 (2026-12-10)
+
+Linux fix for the first start on desktops without a folder dialog.
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.6.1-win64.zip` | `rayman2-pc-sdl-v0.6.1-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.6.1-x86_64.AppImage` | `rayman2-pc-sdl-0.6.1-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.6.1_amd64.deb` | `rayman2-pc-sdl_0.6.1_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.6.1-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.6.1-linux-i686.tar.xz` |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
+
+### Linux
+- On a desktop without a folder dialog (no portal, no zenity), the first start shows its game
+  folder help over a game window, so it is a normal window to the desktop.
 
 ## v0.6.0 (2026-12-10)
 
