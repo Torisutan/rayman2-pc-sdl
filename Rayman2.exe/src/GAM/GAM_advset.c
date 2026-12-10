@@ -295,12 +295,28 @@ static const tdstPageEntry gs_a_stEntries[] =
     { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
 };
 #define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
-/* nodes added to the copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
-#define C_lPageExtraNodes       (5 * 6 * (C_lNbEntries - 1))
+
+/* A fork page made from the control page's setup: its entries, its title (in place of the
+   control page's), its behaviour and the camera target's rules with the page's one added */
+typedef struct tdstPage_
+{
+    const tdstPageEntry *a_stEntries;
+    long                 lNbEntries;
+    long                 hTitle;
+    AI_tdstComport       stComport;
+    AI_tdstTreeInterpret a_stRules[C_lMaxPageRules];
+    AI_tdstTreeInterpret a_stCameraRules[C_lMaxCameraRules];
+} tdstPage;
+
+static tdstPage gs_stPortOptions = { gs_a_stEntries, C_lNbEntries, GAM_C_hAdvancedSettingsTitle };
+
+/* nodes added to a copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
+#define M_lPageExtraNodes(p_stPage)     (5 * 6 * ((p_stPage)->lNbEntries - 1))
 
 /* the entry state constants of the copied setups (one per entry and copy) */
 #define C_lMaxStateNodes        ((C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
 static AI_tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
+static const tdstPage *gs_a_p_stStatePage[C_lMaxStateNodes];
 static long gs_a_lStateEntry[C_lMaxStateNodes];
 static long gs_lNbStateNodes;
 
@@ -439,23 +455,23 @@ static long fn_lNextFrameLimit(long lCurrent)
 }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
-/* Entry lEntry's line (1 the first) */
-static long fn_lEntryLine(long lEntry)
+/* Entry lEntry's line (1 the first) on a page of lNbEntries */
+static long fn_lEntryLine(long lNbEntries, long lEntry)
 {
     long lFirst;
 
-    if (C_lNbEntries <= 3)
+    if (lNbEntries <= 3)
         return C_lEntry1Line + (lEntry - 1) * C_lEntryLineStep;
-    lFirst = C_lEntryLastLine - (C_lNbEntries - 1) * C_lEntryLineStepDense;
+    lFirst = C_lEntryLastLine - (lNbEntries - 1) * C_lEntryLineStepDense;
     if (lFirst > C_lEntry1Line)
         lFirst = C_lEntry1Line;
     return lFirst + (lEntry - 1) * C_lEntryLineStepDense;
 }
 
 /* Entry lEntry's state: inactive while its parent setting is off */
-static long fn_lEntryState(long lEntry)
+static long fn_lEntryState(const tdstPage *p_stPage, long lEntry)
 {
-    const tdstPageEntry *p_stEntry = &gs_a_stEntries[lEntry - 1];
+    const tdstPageEntry *p_stEntry = &p_stPage->a_stEntries[lEntry - 1];
 
     if (p_stEntry->p_fn_bActive != NULL && !p_stEntry->p_fn_bActive())
         return C_lStateInactive;
@@ -468,7 +484,7 @@ static void fn_vWriteEntryStates(void)
     long l;
 
     for (l = 0; l < gs_lNbStateNodes; l++)
-        gs_a_p_stStateNode[l]->uParam.lValue = fn_lEntryState(gs_a_lStateEntry[l]);
+        gs_a_p_stStateNode[l]->uParam.lValue = fn_lEntryState(gs_a_p_stStatePage[l], gs_a_lStateEntry[l]);
 }
 
 /*----------------------------------------------------------------------------------------*/
@@ -559,10 +575,6 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
 static AI_tdstNodeInterpret *gs_a_p_stAllocated[C_lMaxPatchedTrees + C_lMaxPageRules + 1];
 static long gs_lNbAllocated;
-
-static AI_tdstComport gs_stPageComport;
-static AI_tdstTreeInterpret gs_a_stPageRules[C_lMaxPageRules];
-static AI_tdstTreeInterpret gs_a_stCameraRules[C_lMaxCameraRules];
 
 static AI_tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
 {
@@ -700,7 +712,7 @@ static ACP_tdxBool fn_bIsArrayAffect(AI_tdstNodeInterpret *p_stNodes, long lNode
 /* The model's design variables, from the control page setup [lBegin, lEnd) in the options
    page's confirm rule: the selected entry from the setup's choice before it (If, Cond_Equal,
    dsgvar, constant, Then), the entry states from the statement "dsgvar [0] := 4" (the title) */
-static ACP_tdxBool fn_bReadPageLayout(AI_tdstNodeInterpret *p_stConfirm, long lBegin, long lEnd)
+static ACP_tdxBool fn_bReadPageLayout(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin, long lEnd)
 {
     long l;
 
@@ -765,13 +777,13 @@ static ACP_tdxBool fn_bReadPageLayout(AI_tdstNodeInterpret *p_stConfirm, long lB
         }
     }
     /* one entry keeps the setup's own line */
-    if (C_lNbEntries > 1 && (gs_lNbDsgLine != 2 || gs_ulDsgNbLines == 0))
+    if (p_stPage->lNbEntries > 1 && (gs_lNbDsgLine != 2 || gs_ulDsgNbLines == 0))
         return FALSE;
     return TRUE;
 }
 
-/* The copied control page setup made the advanced settings page's */
-static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell)
+/* The copied control page setup made the page's */
+static void fn_vPatchPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell)
 {
     AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
     long l;
@@ -781,18 +793,18 @@ static void fn_vPatchPageSetup(AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tds
         AI_tdstNodeInterpret *p_stNode = p_stNodes + l;
 
         if (p_stNode->eType == E_ti_TextRef && p_stNode->uParam.hText == C_hTextControl)
-            p_stNode->uParam.hText = GAM_C_hAdvancedSettingsTitle;
+            p_stNode->uParam.hText = p_stPage->hTitle;
         else if (p_stNode->eType == E_ti_TextRef && p_stNode->uParam.hText == C_hTextCalibration)
-            p_stNode->uParam.hText = gs_a_stEntries[0].hText;
+            p_stNode->uParam.hText = p_stPage->a_stEntries[0].hText;
         else if (p_stNode->eType == E_ti_ComportRef && p_stNode->uParam.pComport >= p_stFirst
                  && p_stNode->uParam.pComport < p_stFirst + p_stIntell->ulNbComport)
-            p_stNode->uParam.pComport = &gs_stPageComport;   /* the control page's behaviour */
+            p_stNode->uParam.pComport = &p_stPage->stComport;   /* the control page's behaviour */
     }
 }
 
 /* The entry states "<entry states> [n] := constant" of a copied setup kept for
    fn_vWriteEntryStates (the nodes stay where they are until the trees are freed) */
-static void fn_vKeepEntryStates(AI_tdstNodeInterpret *p_stNodes, long lNb)
+static void fn_vKeepEntryStates(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNodes, long lNb)
 {
     long l;
 
@@ -800,22 +812,24 @@ static void fn_vKeepEntryStates(AI_tdstNodeInterpret *p_stNodes, long lNb)
     {
         if (fn_bIsArrayAffect(p_stNodes, l, lNb)
             && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]) == gs_ulDsgEntryState
-            && p_stNodes[l + 3].uParam.lValue >= 1 && p_stNodes[l + 3].uParam.lValue <= C_lNbEntries
+            && p_stNodes[l + 3].uParam.lValue >= 1 && p_stNodes[l + 3].uParam.lValue <= p_stPage->lNbEntries
             && p_stNodes[l + 4].eType == E_ti_Constant && gs_lNbStateNodes < C_lMaxStateNodes)
         {
             gs_a_p_stStateNode[gs_lNbStateNodes] = &p_stNodes[l + 4];
+            gs_a_p_stStatePage[gs_lNbStateNodes] = p_stPage;
             gs_a_lStateEntry[gs_lNbStateNodes++] = p_stNodes[l + 3].uParam.lValue;
         }
     }
 }
 
-/* The patched setup's entry 1 statements "dsgvar [1] := value" repeated for entries 2 to
-   C_lNbEntries (room for C_lPageExtraNodes more nodes after the lNb): their texts, their
+/* The patched setup's entry 1 statements "dsgvar [1] := value" repeated for the page's
+   entries 2 to n (room for M_lPageExtraNodes more nodes after the lNb): their texts, their
    lines, normal state; the number of lines and the cursor's last line as many more. Returns
    the new number of nodes. */
-static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
+static long fn_lAddEntries(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNodes, long lNb)
 {
-    long l = 0, lAdded = 0, lMore = C_lNbEntries - 1, e;
+    long lNbEntries = p_stPage->lNbEntries;
+    long l = 0, lAdded = 0, lMore = lNbEntries - 1, e;
 
     while (l < lNb)
     {
@@ -826,7 +840,7 @@ static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
             && p_stNodes[l + 1].eType == E_ti_DsgVarRef && (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 1]) == gs_ulDsgNbLines)
             break;
         if (!(fn_bIsArrayAffect(p_stNodes, l, lNb) && p_stNodes[l + 3].uParam.lValue == 1
-              && p_stNodes[l + 4].ucDepth == p_stNodes[l].ucDepth + 1 && lAdded + 5 * lMore <= C_lPageExtraNodes))
+              && p_stNodes[l + 4].ucDepth == p_stNodes[l].ucDepth + 1 && lAdded + 5 * lMore <= M_lPageExtraNodes(p_stPage)))
         {
             l++;
             continue;
@@ -834,41 +848,41 @@ static long fn_lAddEntries(AI_tdstNodeInterpret *p_stNodes, long lNb)
         ulDsg = (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]);
         memmove(p_stNodes + l + 5 + 5 * lMore, p_stNodes + l + 5, (size_t)(lNb - l - 5) * sizeof(AI_tdstNodeInterpret));
         if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
-            p_stNodes[l + 4].uParam.lValue = fn_lEntryLine(1);
-        for (e = 2; e <= C_lNbEntries; e++)
+            p_stNodes[l + 4].uParam.lValue = fn_lEntryLine(lNbEntries, 1);
+        for (e = 2; e <= lNbEntries; e++)
         {
             AI_tdstNodeInterpret *p_stCopy = p_stNodes + l + 5 * (e - 1);
 
             memcpy(p_stCopy, p_stNodes + l, 5 * sizeof(AI_tdstNodeInterpret));
             p_stCopy[3].uParam.lValue = e;
             if (p_stCopy[4].eType == E_ti_TextRef)
-                p_stCopy[4].uParam.hText = gs_a_stEntries[e - 1].hText;
+                p_stCopy[4].uParam.hText = p_stPage->a_stEntries[e - 1].hText;
             else if (ulDsg == gs_ulDsgEntryState)
                 p_stCopy[4].uParam.lValue = C_lStateNormal;
             else if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
-                p_stCopy[4].uParam.lValue = fn_lEntryLine(e);
+                p_stCopy[4].uParam.lValue = fn_lEntryLine(lNbEntries, e);
         }
         lNb += 5 * lMore;
         lAdded += 5 * lMore;
         l += 5 + 5 * lMore;
     }
-    fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgNbLines, 2, 1 + C_lNbEntries);
+    fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgNbLines, 2, 1 + lNbEntries);
     if (gs_bDsgLastLine)
-        fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgLastLine, 1, C_lNbEntries);
+        fn_vPatchAffectConstant(p_stNodes, lNb, gs_ulDsgLastLine, 1, lNbEntries);
     return lNb;
 }
 
-/* The control page setup copied to p_stDst (room for lSetup + C_lPageExtraNodes nodes), its
+/* The control page setup copied to p_stDst (room for lSetup + M_lPageExtraNodes nodes), its
    first node at depth ucDepth, made the page's with the cursor on entry lSelected. Returns
    the number of nodes. */
-static long fn_lCopyPageSetup(AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p_stSetup, long lSetup,
-                              unsigned char ucDepth, AI_tdstScriptAI *p_stIntell, long lSelected)
+static long fn_lCopyPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p_stSetup,
+                              long lSetup, unsigned char ucDepth, AI_tdstScriptAI *p_stIntell, long lSelected)
 {
     fn_vCopyNodes(p_stDst, p_stSetup, lSetup, (int)ucDepth - (int)p_stSetup[0].ucDepth);
-    fn_vPatchPageSetup(p_stDst, lSetup, p_stIntell);
-    if (C_lNbEntries > 1)
-        lSetup = fn_lAddEntries(p_stDst, lSetup);
-    fn_vKeepEntryStates(p_stDst, lSetup);
+    fn_vPatchPageSetup(p_stPage, p_stDst, lSetup, p_stIntell);
+    if (p_stPage->lNbEntries > 1)
+        lSetup = fn_lAddEntries(p_stPage, p_stDst, lSetup);
+    fn_vKeepEntryStates(p_stPage, p_stDst, lSetup);
     fn_vPatchAffectConstant(p_stDst, lSetup, gs_ulDsgSelected, 1, lSelected);
     return lSetup;
 }
@@ -914,7 +928,7 @@ static long fn_lFindComportTest(AI_tdstNodeInterpret *p_stTree, AI_tdstComport *
 }
 
 /* TRUE once the rule is in the behaviour of the actor that tests p_stOptions */
-static ACP_tdxBool fn_bPatchCameraTarget(HIE_tdstSuperObject *p_stSO, AI_tdstComport *p_stOptions)
+static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject *p_stSO, AI_tdstComport *p_stOptions)
 {
     HIE_tdstSuperObject *p_stChild;
 
@@ -949,12 +963,12 @@ static ACP_tdxBool fn_bPatchCameraTarget(HIE_tdstSuperObject *p_stSO, AI_tdstCom
                     if ((p_stCopy = fn_p_stNewTree(lNb)) == NULL)
                         return TRUE;
                     fn_vCopyNodes(p_stCopy, p_stTree, lNb, 0);
-                    p_stCopy[lArg].uParam.pComport = &gs_stPageComport;
-                    memcpy(gs_a_stCameraRules, p_stComport->p_stRules, (size_t)(r + 1) * sizeof(AI_tdstTreeInterpret));
-                    gs_a_stCameraRules[r + 1].p_stNodeInterpret = p_stCopy;
-                    memcpy(gs_a_stCameraRules + r + 2, p_stComport->p_stRules + r + 1,
+                    p_stCopy[lArg].uParam.pComport = &p_stPage->stComport;
+                    memcpy(p_stPage->a_stCameraRules, p_stComport->p_stRules, (size_t)(r + 1) * sizeof(AI_tdstTreeInterpret));
+                    p_stPage->a_stCameraRules[r + 1].p_stNodeInterpret = p_stCopy;
+                    memcpy(p_stPage->a_stCameraRules + r + 2, p_stComport->p_stRules + r + 1,
                            (size_t)(p_stComport->ucNbRules - r - 1) * sizeof(AI_tdstTreeInterpret));
-                    p_stComport->p_stRules = gs_a_stCameraRules;
+                    p_stComport->p_stRules = p_stPage->a_stCameraRules;
                     p_stComport->ucNbRules++;
                     return TRUE;
                 }
@@ -963,7 +977,7 @@ static ACP_tdxBool fn_bPatchCameraTarget(HIE_tdstSuperObject *p_stSO, AI_tdstCom
     }
     for (p_stChild = p_stSO->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
     {
-        if (fn_bPatchCameraTarget(p_stChild, p_stOptions))
+        if (fn_bPatchCameraTarget(p_stPage, p_stChild, p_stOptions))
             return TRUE;
     }
     return FALSE;
@@ -1003,6 +1017,7 @@ static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport
 
 static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
 {
+    tdstPage *p_stPage = &gs_stPortOptions;
     AI_tdstComport *p_stOptions;
     AI_tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
@@ -1010,7 +1025,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     unsigned long c;
 
     /* more entries than the original's pages have room for: the entry stays the website */
-    if (C_lNbEntries > C_lMaxEntries)
+    if (p_stPage->lNbEntries > C_lMaxEntries)
         return;
 
     /* the page setup to copy, in the options page's confirm rule (its first nodes: If, the
@@ -1022,16 +1037,16 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         || p_stConfirm[3].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stConfirm[3]) != eKeyWord_Then
         || p_stOptions->ucNbRules > C_lMaxPageRules)
         return;
-    if (!fn_bReadPageLayout(p_stConfirm, lBegin, lEnd))
+    if (!fn_bReadPageLayout(p_stPage, p_stConfirm, lBegin, lEnd))
         return;
     p_stSetup = p_stConfirm + lBegin;
     lSetup = lEnd - lBegin;
 
     /* the page behaviour: the options page's other rules (its way back to the main menu),
        then: If <confirm> Then { 0x171 <action>; <page setup> } */
-    gs_stPageComport.p_stRules = gs_a_stPageRules;
-    gs_stPageComport.p_stSchedule = NULL;
-    gs_stPageComport.ucNbRules = 0;
+    p_stPage->stComport.p_stRules = p_stPage->a_stRules;
+    p_stPage->stComport.p_stSchedule = NULL;
+    p_stPage->stComport.ucNbRules = 0;
     for (r = 0; r < p_stOptions->ucNbRules; r++)
     {
         AI_tdstNodeInterpret *p_stRule = p_stOptions->p_stRules[r].p_stNodeInterpret, *p_stCopy;
@@ -1044,20 +1059,20 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         fn_vCopyNodes(p_stCopy, p_stRule, lNb, 0);
         fn_vPatchAffectConstant(p_stCopy, lNb, gs_ulDsgSelected, C_lEntryOptions, C_lEntryWebsite);
         fn_vPatchTexts(p_stCopy);
-        gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stCopy;
+        p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stCopy;
     }
     {
         /* one entry: { 0x171 <action>; <page setup> }; more: each in the setup's choice
            "If <selected entry> = n Then" */
-        long lChoice = (C_lNbEntries > 1) ? 5 : 0;
-        AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + C_lNbEntries * (lChoice + 2 + lSetup + C_lPageExtraNodes) + 1);
+        long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
+        AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lSetup + M_lPageExtraNodes(p_stPage)) + 1);
         unsigned char ucStatement = (unsigned char)(p_stConfirm[3].ucDepth + 1);
         long l = 4;
 
         if (p_stRule == NULL)
             return;
         fn_vCopyNodes(p_stRule, p_stConfirm, 4, 0);
-        for (lEntry = 1; lEntry <= C_lNbEntries; lEntry++)
+        for (lEntry = 1; lEntry <= p_stPage->lNbEntries; lEntry++)
         {
             unsigned char ucDepth = ucStatement;
 
@@ -1074,15 +1089,15 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
             p_stRule[l].ucDepth = ucDepth;
             p_stRule[l + 1] = p_stRule[l];
             p_stRule[l + 1].eType = E_ti_String;
-            p_stRule[l + 1].uParam.szString = gs_a_stEntries[lEntry - 1].szAction;
+            p_stRule[l + 1].uParam.szString = p_stPage->a_stEntries[lEntry - 1].szAction;
             p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
             l += 2;
-            l += fn_lCopyPageSetup(p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lEntry);
+            l += fn_lCopyPageSetup(p_stPage, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lEntry);
         }
         p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
-        gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stRule;
+        p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stRule;
     }
-    fn_bPatchCameraTarget(gp_stDynamicWorld, p_stOptions);
+    fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
 
     /* the website calls: the page setup instead */
     for (c = 0; c < p_stIntell->ulNbComport; c++)
@@ -1098,10 +1113,10 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
                 lNb = fn_lTreeLength(p_stTree);
                 long lNew;
 
-                if ((p_stNew = fn_p_stNewTree(lNb - 2 + lSetup + C_lPageExtraNodes)) == NULL)
+                if ((p_stNew = fn_p_stNewTree(lNb - 2 + lSetup + M_lPageExtraNodes(p_stPage))) == NULL)
                     return;
                 fn_vCopyNodes(p_stNew, p_stTree, lCall, 0);
-                lNew = fn_lCopyPageSetup(p_stNew + lCall, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, 1);
+                lNew = fn_lCopyPageSetup(p_stPage, p_stNew + lCall, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, 1);
                 fn_vCopyNodes(p_stNew + lCall + lNew, p_stTree + lCall + 2, lNb - lCall - 2, 0);
                 p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
             }
