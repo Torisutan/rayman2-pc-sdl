@@ -26,6 +26,8 @@
 #include "GLI/GLI_types.h"
 #include "GLI/Camera.h"
 #include "GLI/watrplan.h"
+#include "GLI/light_st.h"
+#include "GLI/misc_trivial.h"
 #include "POS/POS_types.h"
 #endif /* RAYMAN2_WIDE_LEVELS */
 
@@ -414,6 +416,42 @@ static void GLI_fn_vHwMatrixOfPosition(GLI_tdstHwMatrix *p_stMatrix, POS_tdstCom
     a16_xValue[12] = stT.xX; a16_xValue[13] = stT.xY; a16_xValue[14] = stT.xZ; a16_xValue[15] = 1.0f;
 }
 
+/* the PC light pipeline's light list (GLI/pc_light_pipeline.c) */
+extern unsigned char GLI_PC_g_aucActiveLightForChar[300];
+extern unsigned long GLI_PC_g_ulWaterDepthColorFlags;
+extern int g_lActiveLightCount;
+
+static const ISI_tdstColor *GLI_gs_d_stHwStartColors = NULL;
+static long GLI_gs_bHwSinusColors = 0;
+
+void GLI_fn_vHwSetObjectStartColors(const struct ISI_tdstColor_ *d_stRLI, long bSinusColors)
+{
+    GLI_gs_d_stHwStartColors = d_stRLI;
+    GLI_gs_bHwSinusColors = bSinusColors;
+}
+
+/* the CPU's colours of the current object hold terms of the light pipeline beyond its start
+   colour: a light that adds per point (all types but the ambient one, which adds to the
+   object's colour terms), the water depth colour, the sinus effect's colours */
+static long GLI_fn_bHwLightsOnCPU(void)
+{
+    long lLight;
+
+    if ( GLI_gs_bHwSinusColors )
+        return 1;
+    if ( (GLI_M_WaterDepthColorFlags & 1UL) != 0 && (GLI_M_WaterDepthColorFlags & GLI_C_lWaterPlaneNoFog) == 0 )
+        return 1;
+    for ( lLight = 0 ; lLight < g_lActiveLightCount ; lLight++ )
+    {
+        struct GLI_tdstLight_ *p_stLight = GLI_gs_aDEF_p_CurrentListOfLight[lLight];
+
+        if ( p_stLight != NULL && p_stLight->bValid != 0 && GLI_PC_g_aucActiveLightForChar[lLight] != 0
+             && p_stLight->lTypeOfLight != 4 )
+            return 1;
+    }
+    return 0;
+}
+
 static long GLI_fn_bHwBranchWanted(void)
 {
     static long s_lWanted = -1;
@@ -508,6 +546,12 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     }
     if ( (lHierachMask & GLI_C_lNotForceZSorting) == 0 )
         stDraw.xDepthOffset = -*(const float *)&GLI_gs_ulHwMinusEpsBits;
+    stDraw.d_wStartColor = (const short *)GLI_gs_d_stHwStartColors;
+    stDraw.stColorsMul = p_stGlobals->GLI_stColorsMul;
+    stDraw.stColorsAdd = p_stGlobals->GLI_stColorsAdd;
+    stDraw.bAlphaPerPoint = (lDrawMask & GLI_C_lIsNotLightAlphaSensitive) == 0;
+    if ( GLI_fn_bHwLightsOnCPU() )
+        stDraw.ulFlags |= GLI_C_ulHwDrawLightsOnCPU;
 
     GLI_DRV_g_vSetCamera(&stCamera);
     GLI_DRV_g_vSetObjectMatrix(&stObject);

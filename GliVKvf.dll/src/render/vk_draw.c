@@ -53,8 +53,9 @@
 #define C_lNbPipelines      128
 #define C_eDepthFormat      VK_FORMAT_D16_UNORM
 #define C_ulVertexSize      ((VkDeviceSize)sizeof(GLI_tdstTLVertex))
-#define C_ulHwDataSize      0x400000u   /* a frame's per-draw data of the resident elements (vk_hw.c) */
-#define C_ulHwDrawRange     0x8000u     /* the most one draw reads (2500 points of an object) */
+#define C_ulHwDataSize      0x1000000u  /* a frame's per-draw data of the resident elements */
+#define C_ulHwDrawRange     0x10000u    /* the most one draw reads (2500 points of an object) */
+#define C_ulHwCheckBytes    256u        /* the lighting check's counts, at the start of the data */
 
 /* sampler of an address mode pair: bit 1 U clamps, bit 0 V clamps */
 #define C_lAddressClampClamp 3
@@ -126,6 +127,8 @@ static VkShaderModule        gs_hFragmentShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hHwVertexShader = VK_NULL_HANDLE;   /* the resident elements' */
 static VkDescriptorSetLayout gs_hHwSetLayout = VK_NULL_HANDLE;      /* their per-draw data */
 static VkDescriptorPool      gs_hHwDescriptorPool = VK_NULL_HANDLE;
+static long                  gs_bHwCheck = 0;        /* the lighting check (R2_VK_LIGHTCHECK) */
+static unsigned long long    gs_a_ulHwCheck[4];      /* compared, differing, largest difference, skipped */
 static long                  gs_bScissorClipped = 0;    /* an element draw set the clip window */
 static VkSampler             gs_a_hSampler[C_lVKNbAddressModes];
 static GLI_tdstVKPipeline    gs_a_stPipeline[C_lNbPipelines];
@@ -672,20 +675,23 @@ static void fn_vChooseColorFormat(void)
    elements are drawn by the PC branch) */
 static void fn_vCreateHwData(void)
 {
-    VkDescriptorPoolSize stPoolSize;
+    VkDescriptorPoolSize a_stPoolSize[2];
+    VkDescriptorBufferInfo stCheck;
     VkDescriptorPoolCreateInfo stPool;
     VkDescriptorSetAllocateInfo stAlloc;
     VkDescriptorBufferInfo stBuffer;
     VkWriteDescriptorSet stWrite;
     long i;
 
-    stPoolSize.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-    stPoolSize.descriptorCount = C_lNbFrames;
+    a_stPoolSize[0].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+    a_stPoolSize[0].descriptorCount = C_lNbFrames;
+    a_stPoolSize[1].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+    a_stPoolSize[1].descriptorCount = C_lNbFrames;
     memset(&stPool, 0, sizeof(stPool));
     stPool.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     stPool.maxSets = C_lNbFrames;
-    stPool.poolSizeCount = 1;
-    stPool.pPoolSizes = &stPoolSize;
+    stPool.poolSizeCount = 2;
+    stPool.pPoolSizes = a_stPoolSize;
     if ( M_VK(CreateDescriptorPool)(GLI_g_hVKDevice, &stPool, NULL, &gs_hHwDescriptorPool) != VK_SUCCESS )
     {
         gs_hHwDescriptorPool = VK_NULL_HANDLE;
@@ -721,6 +727,14 @@ static void fn_vCreateHwData(void)
         stWrite.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
         stWrite.pBufferInfo = &stBuffer;
         M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
+        stCheck.buffer = p_stFrame->hHwBuffer;
+        stCheck.offset = 0;
+        stCheck.range = C_ulHwCheckBytes;
+        stWrite.dstBinding = 1;
+        stWrite.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+        stWrite.pBufferInfo = &stCheck;
+        M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
+        memset(p_vData, 0, C_ulHwCheckBytes);
         p_stFrame->p_ucHwData = (unsigned char *)p_vData;
     }
 }
@@ -728,6 +742,7 @@ static void fn_vCreateHwData(void)
 long __cdecl GLI_fn_bInitRenderer(void)
 {
     VkDescriptorSetLayoutBinding stBinding;
+    VkDescriptorSetLayoutBinding a_stHwBinding[2];
     VkDescriptorSetLayoutCreateInfo stSetLayout;
     VkDescriptorSetLayout a_hSetLayout[2];
     VkDescriptorPoolSize stPoolSize;
@@ -751,7 +766,11 @@ long __cdecl GLI_fn_bInitRenderer(void)
     }
     gs_hVertexShader = fn_hCreateShader(gs_a_ulTLVertexShader, sizeof(gs_a_ulTLVertexShader));
     gs_hFragmentShader = fn_hCreateShader(gs_a_ulTLFragmentShader, sizeof(gs_a_ulTLFragmentShader));
-    gs_hHwVertexShader = fn_hCreateShader(gs_a_ulHwElementShader, sizeof(gs_a_ulHwElementShader));
+    /* the lighting check: the shader that compares its lighting with the CPU's */
+    gs_bHwCheck = SDL_getenv("R2_VK_LIGHTCHECK") != NULL && GLI_g_bVKVertexStores;
+    memset(gs_a_ulHwCheck, 0, sizeof(gs_a_ulHwCheck));
+    gs_hHwVertexShader = gs_bHwCheck ? fn_hCreateShader(gs_a_ulHwElementCheckShader, sizeof(gs_a_ulHwElementCheckShader))
+                                     : fn_hCreateShader(gs_a_ulHwElementShader, sizeof(gs_a_ulHwElementShader));
     if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE || gs_hHwVertexShader == VK_NULL_HANDLE )
     {
         SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: shader modules failed");
@@ -768,9 +787,18 @@ long __cdecl GLI_fn_bInitRenderer(void)
     stSetLayout.bindingCount = 1;
     stSetLayout.pBindings = &stBinding;
     M_VK(CreateDescriptorSetLayout)(GLI_g_hVKDevice, &stSetLayout, NULL, &gs_hSetLayout);
-    /* set 1: the resident elements' per-draw data (matrices, the CPU's colours per point) */
-    stBinding.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-    stBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    /* set 1: the resident elements' per-draw data (matrices, the CPU's colours per point) and
+       the lighting check's counts */
+    memset(a_stHwBinding, 0, sizeof(a_stHwBinding));
+    a_stHwBinding[0].binding = 0;
+    a_stHwBinding[0].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+    a_stHwBinding[0].descriptorCount = 1;
+    a_stHwBinding[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    a_stHwBinding[1] = a_stHwBinding[0];
+    a_stHwBinding[1].binding = 1;
+    a_stHwBinding[1].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+    stSetLayout.bindingCount = 2;
+    stSetLayout.pBindings = a_stHwBinding;
     M_VK(CreateDescriptorSetLayout)(GLI_g_hVKDevice, &stSetLayout, NULL, &gs_hHwSetLayout);
     a_hSetLayout[0] = gs_hSetLayout;
     a_hSetLayout[1] = gs_hHwSetLayout;
@@ -1046,6 +1074,24 @@ static void fn_vSubmit(long bPresent)
     /* the elements made since the last submission (vk_hw.c): their copies sent and done
        before the frame that may draw them */
     GLI_fn_vReportHwElements();
+    if ( gs_bHwCheck )
+    {
+        /* the lighting check's counts to the host */
+        VkMemoryBarrier2 stMemory;
+        VkDependencyInfo stDependency;
+
+        memset(&stMemory, 0, sizeof(stMemory));
+        stMemory.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+        stMemory.srcStageMask = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+        stMemory.srcAccessMask = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+        stMemory.dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT;
+        stMemory.dstAccessMask = VK_ACCESS_2_HOST_READ_BIT;
+        memset(&stDependency, 0, sizeof(stDependency));
+        stDependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+        stDependency.memoryBarrierCount = 1;
+        stDependency.pMemoryBarriers = &stMemory;
+        M_VK(CmdPipelineBarrier2)(p_stFrame->hCommands, &stDependency);
+    }
     M_VK(EndCommandBuffer)(p_stFrame->hCommands);
     memset(&stWait, 0, sizeof(stWait));
     stWait.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
@@ -1288,7 +1334,21 @@ static long fn_bBeginFrame(void)
     M_VK(ResetFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence);
     p_stFrame->lChunk = 0;
     p_stFrame->ulUsed = 0;
-    p_stFrame->ulHwUsed = 0;
+    if ( gs_bHwCheck && p_stFrame->p_ucHwData != NULL )
+    {
+        /* the frame's counts, done (its fence) and made visible (fn_vSubmit) */
+        uint32_t *p_ulCount = (uint32_t *)p_stFrame->p_ucHwData;
+
+        gs_a_ulHwCheck[0] += p_ulCount[0];
+        gs_a_ulHwCheck[1] += p_ulCount[1];
+        if ( p_ulCount[2] > gs_a_ulHwCheck[2] )
+        {
+            gs_a_ulHwCheck[2] = p_ulCount[2];
+        }
+        gs_a_ulHwCheck[3] += p_ulCount[3];
+        memset(p_ulCount, 0, 4 * sizeof(uint32_t));
+    }
+    p_stFrame->ulHwUsed = C_ulHwCheckBytes;
     gs_bFrameOpen = 1;
     gs_bAcquireWaited = 0;
     fn_vBeginCommands();
@@ -1678,6 +1738,17 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
                 buffer, then the element's vertices and indices with the PC branch's states
  ----------------------------------------------------------------------------------------
  */
+void __cdecl GLI_fn_vReportHwCheck(void)
+{
+    if ( !gs_bHwCheck || (gs_a_ulHwCheck[0] == 0 && gs_a_ulHwCheck[3] == 0) )
+    {
+        return;
+    }
+    SDL_Log("GliVK: lighting check: %llu points compared, %llu off by more than one level (largest %llu), "
+            "%llu with lighting on the CPU", gs_a_ulHwCheck[0], gs_a_ulHwCheck[1], gs_a_ulHwCheck[2], gs_a_ulHwCheck[3]);
+    memset(gs_a_ulHwCheck, 0, sizeof(gs_a_ulHwCheck));
+}
+
 unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_ulOffset)
 {
     GLI_tdstVKFrame *p_stFrame;

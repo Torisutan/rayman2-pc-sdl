@@ -36,10 +36,20 @@ foreach(szShader GLI_TLVertex.vert GLI_TLVertex.frag GLI_HwElement.vert)
     VERBATIM)
   list(APPEND R2_VK_SPV ${szSpv})
 endforeach()
+# the resident elements' shader with the comparison of its lighting against the CPU's
+# (GLI_HW_CHECK; chosen by the driver under R2_VK_LIGHTCHECK)
+set(szSpv ${R2_VK_GEN}/GLI_HwElementCheck.vert.spv)
+add_custom_command(OUTPUT ${szSpv}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${R2_VK_GEN}
+  COMMAND ${R2_GLSLC} --target-env=vulkan1.2 -O -DGLI_HW_CHECK -o ${szSpv} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.vert
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.vert
+  COMMENT "GliVKvf: GLI_HwElement.vert (check)"
+  VERBATIM)
+list(APPEND R2_VK_SPV ${szSpv})
 set(R2_VK_SHADER_H ${R2_VK_GEN}/GLI_Shaders.h)
 add_custom_command(OUTPUT ${R2_VK_SHADER_H}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_VK_SHADER_H}"
-          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader$<SEMICOLON>gs_a_ulHwElementShader"
+          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader$<SEMICOLON>gs_a_ulHwElementShader$<SEMICOLON>gs_a_ulHwElementCheckShader"
           "-DFILES=$<JOIN:${R2_VK_SPV},$<SEMICOLON>>"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake
   DEPENDS ${R2_VK_SPV} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake

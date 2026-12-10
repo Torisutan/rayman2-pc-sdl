@@ -224,6 +224,9 @@ long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset
 /* a resident element's vertex: position, normal, UV, tangent (xyz, handedness), the object's point */
 #define GLI_C_ulHwVertexBytes   52u
 extern long GLI_g_bVKClipDistance;
+extern long GLI_g_bVKVertexStores;
+/* the lighting check's counts (R2_VK_LIGHTCHECK) to the log since the last report */
+void __cdecl GLI_fn_vReportHwCheck(void);
 /* every resident element's memory freed (the device closes) */
 void __cdecl GLI_fn_vCloseHwElements(void);
 

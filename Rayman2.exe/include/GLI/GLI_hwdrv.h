@@ -59,6 +59,7 @@ void GLI_fn_vHwLoadGeometricObject(GEO_tdstGeometricObject *p_stObject, SNA_tdxW
 void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize);
 
 struct GLI_tdstInternalGlobalValuesFor3dEngine_;
+struct ISI_tdstColor_;
 /**********************************************************************************************/
 /* Name: GLI_fn_bHwSendElement */
 /* Goal: Draw an indexed-triangle element of the object being drawn through its GPU twin, */
@@ -66,6 +67,9 @@ struct GLI_tdstInternalGlobalValuesFor3dEngine_;
 /*       0 when the PC branch draws it */
 /**********************************************************************************************/
 long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, short sIndex);
+/* the object's start colours (its RLI list, NULL: none) and whether the sinus effect
+   rewrote them, before its lights are computed */
+void GLI_fn_vHwSetObjectStartColors(const struct ISI_tdstColor_ *d_stRLI, long bSinusColors);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_hHwElement */

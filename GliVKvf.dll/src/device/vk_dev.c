@@ -41,6 +41,7 @@ VkQueue          GLI_g_hVKQueue = VK_NULL_HANDLE;
 VkSurfaceKHR     GLI_g_hVKSurface = VK_NULL_HANDLE;
 unsigned long    GLI_g_ulVKQueueFamily = 0;
 VkPhysicalDeviceProperties GLI_g_stVKDeviceProperties;
+long GLI_g_bVKVertexStores = 0;   /* the device's vertex shaders may write storage (the lighting check) */
 long GLI_g_bVKClipDistance = 0;    /* the device has clip distances (vk_hw.c) */
 char             GLI_g_szVKDeviceName[256];
 
@@ -442,6 +443,7 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     memset(&stFeatures, 0, sizeof(stFeatures));
     stFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
     stFeatures.features.shaderClipDistance = stSupported.features.shaderClipDistance;
+    stFeatures.features.vertexPipelineStoresAndAtomics = stSupported.features.vertexPipelineStoresAndAtomics;
     stFeatures.pNext = &stFeatures13;
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
@@ -459,6 +461,7 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
         return 0;
     }
     GLI_g_bVKClipDistance = stSupported.features.shaderClipDistance == VK_TRUE;
+    GLI_g_bVKVertexStores = stSupported.features.vertexPipelineStoresAndAtomics == VK_TRUE;
 #define GLI_M_VKF(Name)                                                                     \
     GLI_g_stVK.p_fn_##Name = (PFN_vk##Name)M_VK(GetDeviceProcAddr)(GLI_g_hVKDevice, "vk" #Name); \
     if ( GLI_g_stVK.p_fn_##Name == NULL ) { bOk = 0; }

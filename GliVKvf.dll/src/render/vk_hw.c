@@ -45,8 +45,12 @@ typedef struct GLI_tdstHwDrawData_
     float           a16_xProjection[16];
     float           a4_xParams[4];      /* depth offset, near plane depth */
     float           a4_xUV[4];          /* added, scale */
-    uint32_t        a4_ulFlags[4];      /* fog per point */
+    float           a4_xColorsMul[4];   /* the element's colour terms */
+    float           a4_xColorsAdd[4];
+    uint32_t        a4_ulFlags[4];      /* fog per point, alpha per point, start colours, CPU terms */
 } GLI_tdstHwDrawData;
+/* per point after it: packed colour, fog, start colour (4 x 16 bits) */
+#define C_lHwPointWords         4
 
 #define C_ulHwChunkSize         0x1000000u  /* 16 MB, larger for a larger element */
 #define C_ulHwAlign             16u
@@ -476,6 +480,7 @@ void __cdecl GLI_fn_vReportHwElements(void)
             "%ld new, %ld of them without the object's normals, %ld refused",
             gs_lNbElements, gs_lNbVertices, gs_lNbTriangles, gs_lNbChunks, (unsigned long)(ulBytes >> 20),
             gs_lNewElements, gs_lNewWithoutNormals, gs_lNewRefused);
+    GLI_fn_vReportHwCheck();
     gs_lNewElements = 0;
     gs_lNewWithoutNormals = 0;
     gs_lNewRefused = 0;
@@ -557,7 +562,7 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     {
         return 0;
     }
-    ulBytes = sizeof(GLI_tdstHwDrawData) + (VkDeviceSize)p_stDraw->lNbPoints * 2 * sizeof(uint32_t);
+    ulBytes = sizeof(GLI_tdstHwDrawData) + (VkDeviceSize)p_stDraw->lNbPoints * C_lHwPointWords * sizeof(uint32_t);
     p_stData = (GLI_tdstHwDrawData *)GLI_fn_p_ucAllocHwData(ulBytes, &ulOffset);
     if ( p_stData == NULL )
     {
@@ -574,19 +579,39 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     p_stData->a4_xUV[1] = p_stDraw->a2_xAddUV[1];
     p_stData->a4_xUV[2] = p_stDraw->a2_xScaleUV[0];
     p_stData->a4_xUV[3] = p_stDraw->a2_xScaleUV[1];
+    p_stData->a4_xColorsMul[0] = p_stDraw->stColorsMul.xR;
+    p_stData->a4_xColorsMul[1] = p_stDraw->stColorsMul.xG;
+    p_stData->a4_xColorsMul[2] = p_stDraw->stColorsMul.xB;
+    p_stData->a4_xColorsMul[3] = p_stDraw->stColorsMul.xA;
+    p_stData->a4_xColorsAdd[0] = p_stDraw->stColorsAdd.xR;
+    p_stData->a4_xColorsAdd[1] = p_stDraw->stColorsAdd.xG;
+    p_stData->a4_xColorsAdd[2] = p_stDraw->stColorsAdd.xB;
+    p_stData->a4_xColorsAdd[3] = p_stDraw->stColorsAdd.xA;
     p_stData->a4_ulFlags[0] = p_stDraw->p_vFog != NULL;
-    p_stData->a4_ulFlags[1] = p_stData->a4_ulFlags[2] = p_stData->a4_ulFlags[3] = 0;
+    p_stData->a4_ulFlags[1] = p_stDraw->bAlphaPerPoint != 0;
+    p_stData->a4_ulFlags[2] = p_stDraw->d_wStartColor != NULL;
+    p_stData->a4_ulFlags[3] = (p_stDraw->ulFlags & GLI_C_ulHwDrawLightsOnCPU) != 0;
     p_ulPoint = (uint32_t *)(p_stData + 1);
     for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )
     {
-        memcpy(&p_ulPoint[2 * lPoint], (const unsigned char *)p_stDraw->p_vColor + lPoint * p_stDraw->lColorStride, 4);
+        uint32_t *p_ulThis = &p_ulPoint[C_lHwPointWords * lPoint];
+
+        memcpy(&p_ulThis[0], (const unsigned char *)p_stDraw->p_vColor + lPoint * p_stDraw->lColorStride, 4);
         if ( p_stDraw->p_vFog != NULL )
         {
-            memcpy(&p_ulPoint[2 * lPoint + 1], (const unsigned char *)p_stDraw->p_vFog + lPoint * p_stDraw->lFogStride, 4);
+            memcpy(&p_ulThis[1], (const unsigned char *)p_stDraw->p_vFog + lPoint * p_stDraw->lFogStride, 4);
         }
         else
         {
-            p_ulPoint[2 * lPoint + 1] = 0xFFFFFFFFu;
+            p_ulThis[1] = 0xFFFFFFFFu;
+        }
+        if ( p_stDraw->d_wStartColor != NULL )
+        {
+            memcpy(&p_ulThis[2], &p_stDraw->d_wStartColor[4 * lPoint], 8);
+        }
+        else
+        {
+            p_ulThis[2] = p_ulThis[3] = 0;
         }
     }
     return GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,

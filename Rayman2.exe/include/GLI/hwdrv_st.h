@@ -145,9 +145,14 @@ typedef struct GLI_tdstHwObject_
 #define GLI_C_lHwCullNegative       1   /* screen cross product below 0 */
 #define GLI_C_lHwCullPositive       2   /* screen cross product above 0 */
 
+/* The CPU's packed colours hold terms the driver's lighting does not compute yet (lights,
+   the water depth colour, the sinus effect's colours): the driver draws the CPU's colours */
+#define GLI_C_ulHwDrawLightsOnCPU   0x00000001ul
 /* What the CPU computed for an element's draw: per point of the object its packed colour
    and its fog (the PC branch's vertex colour and specular), the UV scrolling and scaling of
-   the current texture, the face culling and the offset of the screen depth (1/z) */
+   the current texture, the face culling and the offset of the screen depth (1/z); and what
+   the driver's lighting starts from: the points' start colour (the object's RLI) and the
+   element's colour terms (colour * stColorsMul + stColorsAdd, the PC branch's pack) */
 typedef struct GLI_tdstHwDraw_
 {
     long                    lNbPoints;
@@ -159,6 +164,11 @@ typedef struct GLI_tdstHwDraw_
     MTH_tdxReal             a2_xScaleUV[2];
     long                    lCull;          /* GLI_C_lHwCull* */
     MTH_tdxReal             xDepthOffset;   /* added to 1/z */
+    const short             *d_wStartColor; /* 4 per point (RGBA, 1/256 units); NULL: 0 */
+    GEO_tdstColor           stColorsMul;
+    GEO_tdstColor           stColorsAdd;
+    long                    bAlphaPerPoint; /* alpha from the points' colours, else from stColorsAdd */
+    unsigned long           ulFlags;        /* GLI_C_ulHwDraw* */
 } GLI_tdstHwDraw;
 
 #endif /* GLI_HWDRV_ST_H */

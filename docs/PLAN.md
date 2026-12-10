@@ -3912,6 +3912,29 @@ the frame's light buffer and the object's light set, start colour and pack; V1e3
 V1e4 types 3 (with the z-buffer map) and 5; V1e5 water depth, sinus colours and fog, then the
 shader's colours drawn and the CPU's lighting skipped for elements the GPU draws.
 
+**V1e2 done (10.12.2026): the lighting check, start colour and pack.** `GLI_tdstHwDraw` carries
+what the shader's lighting starts from: the object's start colours (`d_wStartColor`, its RLI list
+as loaded, 4 x 16 bits per point in 1/256 units; NULL: 0), the element's colour terms
+(`stColorsMul`, `stColorsAdd`, set by its material selection) and whether alpha comes per point
+(`bAlphaPerPoint`); `GLI_C_ulHwDrawLightsOnCPU` marks draws whose CPU colours hold terms the shader
+does not compute yet (a light other than ambient enabled for the object, the water depth colour,
+the sinus effect's colours). The RLI list reaches `GLI/GLI_hwdrv.c` from
+`GLI_xSendObjectToViewportWithLights` (`GLI_fn_vHwSetObjectStartColors`, fenced, before the
+lights). `GLI_HwElement.vert` packs as the PC branch does (the +24576 float, its low mantissa
+byte, `precise` so no fused multiply-add changes the rounding). Built with `GLI_HW_CHECK`
+(`GLI_HwElementCheck`, chosen under the environment variable `R2_VK_LIGHTCHECK` when the device
+has vertex-stage storage writes), the shader compares its colour with the CPU's per point and
+counts the points that differ by more than one level; the counts sit at the start of each
+frame's data buffer, are read after the frame's fence and logged with the element report (per
+level). Each draw's data now holds 4 words per point (range 64 KB, 16 MB per frame). Measured,
+70 levels in one run: x86 native 5 352 273 points compared, none off, largest difference 0
+(7 680 489 lit on the CPU, not compared); x64 the same (5 744 667, none off); negative control
+(start colours dropped): about 60 % off, up to 255. Suites: relocated build `--vk --gl3 --dx6`
+5/5 identical to V1d; native build's `--vk` 5/5 identical to V1d's except the driver's input hash
+(`drv.3d`: draws refused before for their data size now go through the GPU). x64 under the
+validation layer with the check on: no errors (the two unread-attribute warnings). Linux x64
+builds. The light buffer and object light set move to V1e3, where the shader first uses them.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
