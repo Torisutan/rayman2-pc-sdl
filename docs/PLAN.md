@@ -3981,6 +3981,16 @@ above). `GLI_fn_vHwSetObjectLighting` keeps marking a draw lit on the CPU when e
 its object: V1e5 keeps the CPU's colours for such draws. The CPU-lit points left (0.82 M of
 13 M in the 70-level check) are the water depth colour and the sinus colours.
 
+**V1e5a (10.12.2026): the fog light adds nothing per point.** A count of why draws stayed lit on
+the CPU (temporary): neither the water depth colour nor the sinus colours occur in the 70
+levels' first 120 frames, and no object has more than 8 lights (none left to the CPU after
+the fix); the flagged points came from fog lights (type 6, `GLI_C_lFogLight`), which `GLI_fn_vHwSetObjectLighting`
+marked as a light the driver does not compute although `GLI_vSendObjectToLights` has no branch
+for them. It now skips every type other than parallel and spherical (named by `GLI/light.h`) and
+marks only spot and box lights. Check, 70 levels: 13 032 762 points compared, none off by more
+than one level, none left to the CPU (was 823 421). The water depth colour and the sinus colours
+keep their mark: no measured frame has one to check a shader form against.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).

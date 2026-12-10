@@ -27,6 +27,7 @@
 #include "GLI/Camera.h"
 #include "GLI/watrplan.h"
 #include "GLI/light_st.h"
+#include "GLI/light.h"
 #include "GLI/misc_trivial.h"
 #include "POS/POS_types.h"
 #endif /* RAYMAN2_WIDE_LEVELS */
@@ -456,15 +457,19 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         GLI_tdstHwObjectLight *p_stHw;
         unsigned char ucIsAlpha;
 
-        if ( p_stLight == NULL || p_stLight->bValid == 0 || GLI_PC_g_aucActiveLightForChar[lLight] == 0
-             || p_stLight->lTypeOfLight == 4 )
+        if ( p_stLight == NULL || p_stLight->bValid == 0 || GLI_PC_g_aucActiveLightForChar[lLight] == 0 )
             continue;
-        if ( p_stLight->lTypeOfLight != 1 && p_stLight->lTypeOfLight != 2 )
+        if ( p_stLight->lTypeOfLight == GLI_C_lHotSpotLight || p_stLight->lTypeOfLight == GLI_C_lParallelLight_With_Limit )
         {
             GLI_gs_bHwLightsOnCPU = 1;
             continue;
         }
-        if ( p_stLight->lTypeOfLight == 2 && GLI_PC_fn_ulClassifyLightVsSphere(p_stLight, p_stGlobals) == 0 )
+        /* the ambient light adds to the colour terms; the fog light and other types add nothing
+           per point (GLI_vSendObjectToLights has no branch for them) */
+        if ( p_stLight->lTypeOfLight != GLI_C_lParallelLight && p_stLight->lTypeOfLight != GLI_C_lSphericalLight )
+            continue;
+        if ( p_stLight->lTypeOfLight == GLI_C_lSphericalLight
+             && GLI_PC_fn_ulClassifyLightVsSphere(p_stLight, p_stGlobals) == 0 )
             continue;
         if ( GLI_gs_lHwNbObjectLights == GLI_C_lHwMaxObjectLights )
         {
@@ -476,7 +481,7 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         p_stHw->stColor = p_stLight->stColor;
         p_stHw->xMaxScale = xMaxScale;
         ucIsAlpha = p_stLight->ucIsAlpha;
-        if ( p_stLight->lTypeOfLight == 1 )
+        if ( p_stLight->lTypeOfLight == GLI_C_lParallelLight )
         {
             /* GLI_PC_fn_vOffsetVerticesByLightProjection: the light's z row through the
                object's rotation */
