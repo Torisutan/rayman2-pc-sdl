@@ -3049,7 +3049,38 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   hand), SDL build only (the DirectInput build keeps the retail
   bindings); Start gets its own entry, split from Esc (#7), so it no longer goes back in menus;
   B is back in menus only and leaves Backspace's entry (#8) in a level. Design: "Pad
-  customisation" (to come).
+  customisation" below.
+- **Pad customisation (design 10.12.2026, P1b inventory; SDL build).**
+  - *What the original has:* the Menu level's scripts call none of the key-change procedures
+    (`OPTION_ChangeActionKey`, `OPTION_ConfigureKey`; measured on the Menu dump, every behaviour of
+    every actor): the PC menu has no redefinition page; the scripts only read entry names
+    (`Func_GetInputEntryName`, `YAM_GenMenu` INTEL 7, 9, 11, REFLEX 2). The engine's own form is
+    `IPT_fn_bChangeIPTValue` (`IPT/IPT_Main.c`, called only by `OPTION_ChangeActionKey`): wait for
+    the next key / pad button just pressed and write it into an entry that *starts* with
+    `KeyPressed` or `JoystickOrPadPressed`; modes `IPT_C_Duplicate`, `IPT_C_NoDuplicate`,
+    `IPT_C_Exchange` (the other entry holding that button gets the old one). The retail entries
+    hold their pad operand inside `Or` (`build/ipt_entries_sdl.txt`: #10 `Or Or KeyPressed 30
+    KeyPressed 72 JoystickOrPadPressed 0 10`), so the function cannot reach them unchanged.
+  - *Persistence:* `IPT_fn_bSaveOptionsInFile` stores entries by name with `pc_bSaveInOptions`;
+    the retail fix has no entry names (all 138 unnamed in the Morb_00 dump), so the options
+    file holds no binding today. Port Options keeps every value in ubi.ini (`[RAYMAN2]`,
+    `GLI_PC_fn_vReadIniString`), so the pad map goes to the same section, one key per action,
+    the button by name (`PadJump=A`). Proposed: the ini is the only store. A second copy in the
+    options file would need fork entry names in its format (version `GAM_SS_szOptionsVersion`
+    "V1") and a rule for which copy wins. The user decides at P1c.
+  - *Bindable actions* (the rules of `gs_a_stPadRule`, ids = the ini key names): jump (#10/#15),
+    shoot (#11/#21), look (#18, Y; the LB+RB combination stays fixed), camera left (#17), camera
+    right (#16), strafe (#12), pause (Start's own entry, P1g), J action (#24, Back). Eight
+    actions; a fork page holds 7 lines (`C_lMaxEntries`, `GAM/GAM_advset.c`: lines 250-850 every
+    100); with a "defaults" line, nine. Paging, or leaving the J action out of the page (still
+    set in the ini), is measured in P1e.
+  - *Rebind core (P1d):* a fork function beside `IPT_fn_vInitPadMapping`, in the pad branch's form
+    of `IPT_fn_bChangeIPTValue` (the same button loop over `IPT_E_PadFirstButton` ..
+    `IPT_E_PadLastButton` with `IPT_PC_M_bJoystickButtonJustPressed`, the same three modes,
+    exchange by default as `OPTION_ChangeActionKey` uses it), but it writes the rule's pad
+    operand wherever it is in the entry's expression (`fn_vReplacePadAction`'s walk). The menu
+    entries (#9, #101-#104) are never rewritten: binding the jump to A must not move the menu's
+    confirm (controller_2 trap).
 - **Gamepad rumble: inventory (09.12.2026; ROADMAP "Later: gamepad rumble").**
   - *Original engine source:* the console input module knows a Rumble Pak only as an accessory
     to detect (`INO_CONT_RUMBLE`, `INO_fn_bIsRumblePakPlugged`; the N64 loader calls
