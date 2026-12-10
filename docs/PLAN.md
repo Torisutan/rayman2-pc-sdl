@@ -4015,6 +4015,14 @@ its ambient sum RLIA) and need a late CPU lighting for an element the driver ref
 worth 0.04 ms. The CPU's colours also keep the check build and the refused elements working.
 Measure again only if a profile shows the light pass.
 
+**V1f (10.12.2026): morphing and the sinus effect stay on the CPU in VK1.** A morphed object is
+a copy with elements of its own (`MOR_fn_xCopyGeometricObjectForMorph`), so it has no GPU twin
+and takes the PC branch; a sinus object is refused by `GLI_fn_bHwSendElement`. Counted over the
+70 levels' first 120 frames (temporary): 26 174 445 points drawn on the GPU, 158 583 in elements
+without a twin (morph copies among them), 32 707 refused for the sinus effect: 0.7 % of the
+points. A compute pass for them waits for the ray-traced steps (VK3 on), which need every
+deformed vertex in the GPU's scene; there it builds on the storage-usage element buffers.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
