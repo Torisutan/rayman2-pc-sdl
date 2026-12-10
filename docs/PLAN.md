@@ -3725,10 +3725,19 @@ the Arch box.
   the decisions above.
 - Whether the classic lighting in shaders matches the CPU's floats closely enough for a
   pixel-tolerance proof (VK1), or needs per-vertex results compared in a test tool.
-- Intel UHD 620 (Vulkan driver 1.3.215): two scenes differ from GL3 at colour-keyed texture edges
-  (Morb_00 frame 300: 0.39 % of the pixels, light fringes along the fence's key holes; the menu
-  0.006 %); the NVIDIA device matches GL3 there, and the SPIR-V target (kill or demote) changes
-  nothing. Cause (sampling, LOD choice on that driver) not looked at.
+- Intel UHD 620 (Vulkan driver 1.3.215): two scenes differ from GL3 at alpha-tested holes
+  (Morb_00 frame 300: 0.39 % of the pixels, light fringes in the fence's holes; the menu 0.006 %).
+  **Answered 10.12.2026: driver behaviour, not ours.** Measured on frame 300 (a local hold of the
+  run, Desktop Duplication; GL3 forced onto the same GPU): the fringe pixels are covered by no
+  draw (every draw painted by state: they keep their colour; discard and the alpha test work) and
+  show the frame's clear. A clear to exact black (0, 0, 0, 1) leaves whole tiles of them with old
+  contents (one stale colour, in texel-like steps), whether as the attachment's load op, by
+  `vkCmdClearAttachments` or by `vkCmdClearColorImage`, and with the swapchain image moved from
+  its real layout instead of UNDEFINED; a clear to grey, magenta or (1/255, 0, 0) reaches every one
+  of them. Mip level, colour key, write mask and fog play no part. GL3 on that GPU and Vulkan on
+  the NVIDIA MX130 show black there. No change to the driver module: a workaround would draw or
+  clear something other than the engine's black on one vendor's devices; to reconsider if a
+  current Intel driver still shows it.
 
 ## Sound
 
