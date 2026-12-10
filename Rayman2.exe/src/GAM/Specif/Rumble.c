@@ -71,12 +71,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stRumbleProcedure(HIE_tdstSuperObject *p_Supe
     M_EvalNextParameter(&stParam);
     lStop = M_GetSetParam_lValue(&stParam);
 
-    if (lFrequency > C_lRumbleArgumentMax)
+    /* the Dreamcast's handler compares and divides unsigned: a negative argument is past
+       the maximum (its options page's test pulse sends power -7: full power) */
+    if ((unsigned long)lFrequency > (unsigned long)C_lRumbleArgumentMax)
         lFrequency = C_lRumbleArgumentMax;
     lFrequency = C_lRumbleFrequencyMax * lFrequency / C_lRumbleArgumentMax;
     if (lFrequency < C_lRumbleFrequencyMin)
         lFrequency = C_lRumbleFrequencyMin;
-    if (lPower > C_lRumblePowerMax)
+    if ((unsigned long)lPower > (unsigned long)C_lRumblePowerMax)
         lPower = C_lRumblePowerMax;
     if (lStop == 1)
         lPower = 0;

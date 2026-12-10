@@ -3274,9 +3274,20 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     every pad port's gamepad, since IPT reads every pad port (`IPT_E_Pad00DeviceEvent` + n).
     Mapping: strength = power / 7 (since the play test of 09.12.2026: 30 % at power 1, rising evenly to 100 % at 7; user: "a little too weak"), the high-frequency motor's share = (frequency - 15) / 35,
     duration 750 ms (auto-stop 2). Proof: GL3 full run of the rumble-on build = before, 75/75
-    (no level calls it yet). **Open:** whether the console computes the frequency in integers
-    (the fork does); the console's four other stop points (menus) are not traced, so only the
-    pause stops; the Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) does not compile at present
+    (no level calls it yet). **Settled 10.12.2026 (R1):** the console's handler of 527
+    (`8c030820`) computes the frequency in integers: `mul.l` 50·min(a, 79), then the compiler's
+    unsigned divide routine (`div0u`/`div1`, `8c0679f4`) by 79, truncated; its clamps are unsigned
+    (`cmp/hi`), so a negative a gives 79 and a negative b gives power 7 (the options page's test
+    pulse, power -7, vibrates at full power). The fork now clamps unsigned too. **Stop sites
+    (measured, not yet named):** the pack stop routine `8c0db69c(port)` (start `8c0db66e(port,
+    params)`, port global `8c2d20d0`, -1 = none) is called by the per-frame send (power 0) and at
+    five other sites: `8c03064e` (takes an on/off byte; stops when set), `8c045b80` (called by
+    procedure 375's handler `8c02fbba`, a case of a multi-procedure handler near `8c0303d4`,
+    `8c0499dc`, `8c04ee88`, `8c06e66c`), `8c04ee88` (twice: stops, sets the port to -1, and runs
+    the pack detection `8c05c036` again; called from procedure 375's handler and from the frame
+    function at r2dc line 69484/69546), and the pair `8c0652e0` / `8c06536c` (same prologue,
+    called from `8c066576`; memory-card access shape). Still open: what each is in PC terms; only
+    the pause stops so far; the Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) does not compile at present
     (`DCLevel.c`, `GLI_pvrtex.c`, unrelated to rumble).
   - *Entry (U2, 09.12.2026):* `GAM_fn_vSetRumble` (off: requests are dropped, the motors stop at
     once), ubi.ini `Rumble` (default 1), Port Options entry 6 of 7 (text 19007, "RUMBLE - ON/OFF"
