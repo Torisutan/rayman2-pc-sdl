@@ -3764,6 +3764,15 @@ what V1b/V1c build also serves VK3-VK5, so these are fixed now:
   checks that the loaded geometric object holds per-vertex normals; open until measured).
 - *V1g:* sprites and particles need a world-space path for VK4/VK5 (screen-space quads are not
   in the ray-traced scene); shadows and mirrors are decided there with that in mind.
+- *Bump and parallax mapping (user, 10.12.2026; step not chosen yet, VK3 at the earliest):*
+  normal and height maps generated outside the game (an external tool, not this repo's job)
+  and loaded beside the original textures. So now: each material table entry has slots for a
+  normal map and a height map, empty by default (flat normal, no offset: the picture stays the
+  original's); the element vertex layout leaves room for a tangent (per-vertex tangent space,
+  computed at load from positions, normals and UVs) so the buffers need no new layout later.
+  Open: file format and naming of the extra maps (keyed by the original texture's name),
+  where they live in the install, compression, and when they load (with the level's textures
+  or streamed).
 
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
