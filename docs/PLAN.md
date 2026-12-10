@@ -4005,7 +4005,15 @@ one level; the colours unchanged (13 032 762, none off).
 takes the element shader's colour and fog byte; a marked draw keeps the CPU's words. Pictures of
 eight levels (Morb_00, Learn_10, Learn_30, Ball, Chase_10, Water_10, Rodeo_10, Ski_10; frames 60
 and 150) equal those drawn with the CPU's colours at tolerance 2 (0.00 % of pixels); the native
-suite with presents is unchanged. The CPU still lights every object (V1e5d removes that work).
+suite with presents is unchanged. The CPU still lights every object.
+
+**V1e5d (10.12.2026): the CPU's lighting stays.** Timed (temporary counters) over the 70 levels'
+first 120 frames, about 161 s of play: `GLI_vSendObjectToLights` with the fog pass took 161 ms
+in all and the colour pack 191 ms, about 0.04 ms a frame. Skipping them for objects drawn on the
+GPU would split the light pass (the material's colour terms in `GLI_vDoMaterialSelection` read
+its ambient sum RLIA) and need a late CPU lighting for an element the driver refuses; neither is
+worth 0.04 ms. The CPU's colours also keep the check build and the refused elements working.
+Measure again only if a profile shows the light pass.
 
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
