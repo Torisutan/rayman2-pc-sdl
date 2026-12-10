@@ -391,7 +391,7 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
         return 0;
     }
     M_VK(GetDeviceQueue)(GLI_g_hVKDevice, (uint32_t)GLI_g_ulVKQueueFamily, 0, &GLI_g_hVKQueue);
-    SDL_LogInfo(SDL_LOG_CATEGORY_RENDER, "GliVK: %s", GLI_g_stVKDeviceProperties.deviceName);
+    SDL_Log("GliVK: %s", GLI_g_stVKDeviceProperties.deviceName);   /* in the log */
 
     if ( !GLI_fn_bInitRenderer() )
     {

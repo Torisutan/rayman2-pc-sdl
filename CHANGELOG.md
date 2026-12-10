@@ -70,6 +70,13 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Crashes are logged** (SDL builds): a crash writes a `CRASH:` line with the fault and its
   address to the log and the terminal before the game ends (Linux: the fatal signal; Windows:
   the exception, with the exe's load address). The exit code stays the crash's.
+- **Report on GitHub** (SDL builds): after a crash the next start, and a start that fails right
+  away, ask whether to report it. Yes opens the project's new-issue page in the browser with
+  the version, system, renderer, the failure and the log's last lines filled in (the home folder
+  shown as `~`); you review it and send it from your own account, the game sends nothing.
+  ubi.ini `CrashReport = 0` turns the question off (on by default, written on the first start).
+- The log names the version, and the OpenGL 3.3 renderer logs the graphics driver and its
+  OpenGL version.
 
 ### Releases
 - **RecompLauncher shows why the game stopped:** `recomplauncher.json` gives a line for each

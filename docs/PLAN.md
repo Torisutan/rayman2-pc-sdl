@@ -5087,6 +5087,19 @@ raises the signal again (exit 128+n). Windows: `SetUnhandledExceptionFilter`, `C
 the `CRASH: ` marker. Measured with a local probe (write to address 0x10): Windows exit
 0xC0000005, Linux x86_64 exit 139, the line in both logs.
 
+Report (step 6, `GAM/GAM_errlog.c`, 10.12.2026): **ubi.ini `CrashReport`, on by default, no Port
+Options entry (user, 10.12.2026)**; written as 1 when missing (`GAM/sdl_main.c`
+`fn_vReadReportSettings`), off in regression runs. The previous run's log (the newest before this
+run's) holding a `CRASH: ` line is asked about after `SDL_Init`; a logged `startup: ` error is
+asked about as the game ends (`atexit`, so the renderer module's own `exit` is covered too). A
+missing game folder (setup, not a bug) and the ERM fatal exit are not asked about. Yes:
+`SDL_OpenURL` on `issues/new?title=&body=` (version from `git describe` at configure time, system,
+renderer from ubi.ini, the failure, the log's last lines up to 80, the home folder as `~`), the
+address at most 8000 characters, cut lines replaced by a note to attach the log. Log names get
+a letter when a run starts in the same second as the previous one. Measured (WSL, a local probe
+answering yes and a fake `xdg-open`): crash then next start, failed renderer start, an 8 KB
+cut (URL 7955 characters); Windows: the question shows on the start after a crash.
+
 Exit codes (step 2, `GAM/GAM_errlog.h`, SDL builds; below 128, the signal exits, and not 1):
 
 | Code | Name | Failed step |

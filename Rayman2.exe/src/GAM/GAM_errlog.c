@@ -13,6 +13,10 @@
   A crash (a fatal signal on Linux, an unhandled exception on Windows) writes a line
   starting with C_szCrashMarker, the fault and its address, to the log and to stderr
   before the game ends as it would have: the launcher still sees the crash.
+  Report (ubi.ini CrashReport, on by default): after a crash the next start, and a start
+  that failed right away, ask whether to open a GitHub issue with the details filled in
+  (version, system, renderer, the failure, the log's last lines, the home folder as ~).
+  The player reviews and sends it from their own account; nothing is sent by the game.
  =======================================================================================
  */
 #ifdef USE_SDL
@@ -20,6 +24,7 @@
 #include <SDL3/SDL.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #if defined(WIN32)
@@ -40,6 +45,14 @@
 #define C_szLogFolder       "logs"
 #define C_szLogPattern      "rayman2-*.log"
 #define C_szCrashMarker     "CRASH: "
+#define C_szStartupMarker   "startup: "
+#define C_szIssueURL        "https://github.com/Torisutan/rayman2-pc-sdl/issues/new"
+#define C_lMaxReportURL     8000    /* what browsers and GitHub take in an address */
+#define C_lMaxReportLines   80
+
+#if !defined(RAYMAN2_VERSION)
+#define RAYMAN2_VERSION     "unknown"
+#endif /* RAYMAN2_VERSION */
 
 /* The crash handler would hide the sanitizer's own report */
 #if defined(__SANITIZE_ADDRESS__)
@@ -56,6 +69,11 @@ static SDL_IOStream         *gs_p_stLogFile = NULL;
 static int                   gs_bLogOpenTried = 0;
 static char                  gs_a_cEarly[C_lEarlySize];
 static size_t                gs_ulEarlyLength = 0;
+static char                  gs_szLogPath[C_lMaxLogPath + 32];
+static char                  gs_szPreviousLog[C_lMaxLogPath + 32];
+static int                   gs_bReportOn = 1;
+static char                  gs_szRenderer[128] = "not read";
+static char                  gs_szStartupFailure[512];
 
 /*
  ----------------------------------------------------------------------------------------
@@ -100,6 +118,11 @@ static void SDLCALL fn_vLogOutput(void *p_vData, int iCategory, SDL_LogPriority 
     int    iLength;
 
     (void)p_vData;
+    if ( ePriority >= SDL_LOG_PRIORITY_ERROR && gs_szStartupFailure[0] == 0
+      && strncmp(szMessage, C_szStartupMarker, strlen(C_szStartupMarker)) == 0 )
+    {
+        SDL_strlcpy(gs_szStartupFailure, szMessage + strlen(C_szStartupMarker), sizeof(gs_szStartupFailure));
+    }
     /* the caller may read SDL's error again after logging it: the output keeps it */
     SDL_strlcpy(szError, SDL_GetError(), sizeof(szError));
     if ( gs_p_fn_vSDLOutput != NULL )
@@ -158,6 +181,11 @@ static void fn_vRemoveOldLogs(const char *szFolder)
     if ( d_szNames == NULL )
         return;
     SDL_qsort(d_szNames, (size_t)iNbNames, sizeof(char *), fn_iCompareNames);
+    /* the newest is the previous run's */
+    if ( iNbNames > 0 )
+    {
+        SDL_snprintf(gs_szPreviousLog, sizeof(gs_szPreviousLog), "%s/%s", szFolder, d_szNames[iNbNames - 1]);
+    }
     for ( i = 0 ; i < iNbNames - (C_lNbKeptLogs - 1) ; i++ )
     {
         SDL_snprintf(szPath, sizeof(szPath), "%s/%s", szFolder, d_szNames[i]);
@@ -320,6 +348,227 @@ static void fn_vInstallCrashHandler(void)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : The report: a GitHub issue page with title and text filled in, opened
+                  in the browser once the player says yes
+ ----------------------------------------------------------------------------------------
+ */
+static size_t fn_ulEncodedLength(const char *szText)
+{
+    size_t ulLength = 0;
+
+    for ( ; *szText != 0 ; szText++ )
+    {
+        ulLength += (SDL_isalnum((unsigned char)*szText) || SDL_strchr("-_.~", *szText) != NULL) ? 1 : 3;
+    }
+    return ulLength;
+}
+
+static void fn_vAppendEncoded(char *szURL, size_t ulSize, const char *szText)
+{
+    static const char a_cDigit[] = "0123456789ABCDEF";
+    size_t ulLength = strlen(szURL);
+
+    for ( ; *szText != 0 && ulLength + 4 < ulSize ; szText++ )
+    {
+        unsigned char ucChar = (unsigned char)*szText;
+
+        if ( SDL_isalnum(ucChar) || SDL_strchr("-_.~", ucChar) != NULL )
+        {
+            szURL[ulLength++] = (char)ucChar;
+        }
+        else
+        {
+            szURL[ulLength++] = '%';
+            szURL[ulLength++] = a_cDigit[ucChar >> 4];
+            szURL[ulLength++] = a_cDigit[ucChar & 0xF];
+        }
+    }
+    szURL[ulLength] = 0;
+}
+
+/* szText with the user's home folder written as ~ (paths hold the user name) */
+static char *fn_szShortenHome(const char *szText)
+{
+    const char *szHome = SDL_GetUserFolder(SDL_FOLDER_HOME);
+    char       *szOut;
+    size_t      ulHome, ulOut = 0;
+
+    szOut = (char *)SDL_malloc(strlen(szText) + 1);
+    if ( szOut == NULL )
+        return NULL;
+    ulHome = (szHome != NULL) ? strlen(szHome) : 0;
+    while ( ulHome > 1 && (szHome[ulHome - 1] == '/' || szHome[ulHome - 1] == '\\') )
+        ulHome--;
+    while ( *szText != 0 )
+    {
+        if ( ulHome > 1 && SDL_strncasecmp(szText, szHome, ulHome) == 0 )
+        {
+            szOut[ulOut++] = '~';
+            szText += ulHome;
+        }
+        else
+        {
+            szOut[ulOut++] = *szText++;
+        }
+    }
+    szOut[ulOut] = 0;
+    return szOut;
+}
+
+static void fn_vOpenReport(const char *szWhat, const char *szFault, const char *szLogPath, const char *szLog)
+{
+    char       *szURL;
+    char       *szShortLog;
+    char       *szShortPath;
+    char        szTitle[160];
+    char        szHead[1024];
+    const char *szTail;
+    const char *szCut = "";
+    size_t      ulFixed;
+    int         iNbLines = 0;
+
+    szShortLog = fn_szShortenHome(szLog);
+    szShortPath = fn_szShortenHome(szLogPath);
+    szURL = (char *)SDL_malloc(C_lMaxReportURL + 1);
+    if ( szShortLog == NULL || szShortPath == NULL || szURL == NULL )
+    {
+        SDL_free(szShortLog);
+        SDL_free(szShortPath);
+        SDL_free(szURL);
+        return;
+    }
+    SDL_snprintf(szTitle, sizeof(szTitle), "%s %s", szWhat, szFault);
+    SDL_snprintf(szHead, sizeof(szHead),
+                 "**What happened:** %s\n`%s`\n\n- Version: %s\n- System: %s, %d-bit\n- Renderer: %s\n\n"
+                 "Log (`%s`), last lines:\n```text\n",
+                 szWhat, szFault, RAYMAN2_VERSION, SDL_GetPlatform(), (int)(sizeof(void *) * 8), gs_szRenderer,
+                 szShortPath);
+
+    /* as many of the log's last lines as the address takes */
+    ulFixed = strlen(C_szIssueURL) + 7 + fn_ulEncodedLength(szTitle) + 6 + fn_ulEncodedLength(szHead) + 120;
+    szTail = szShortLog + strlen(szShortLog);
+    while ( szTail > szShortLog && iNbLines < C_lMaxReportLines )
+    {
+        const char *szLine = szTail - 1;
+
+        while ( szLine > szShortLog && szLine[-1] != '\n' )
+            szLine--;
+        if ( ulFixed + fn_ulEncodedLength(szLine) > C_lMaxReportURL )
+        {
+            szCut = "(cut: please attach the whole log file named above)\n";
+            break;
+        }
+        szTail = szLine;
+        iNbLines++;
+    }
+    if ( szTail > szShortLog && szCut[0] == 0 )
+        szCut = "(earlier lines: in the log file named above)\n";
+
+    SDL_snprintf(szURL, C_lMaxReportURL + 1, "%s?title=", C_szIssueURL);
+    fn_vAppendEncoded(szURL, C_lMaxReportURL + 1, szTitle);
+    SDL_strlcat(szURL, "&body=", C_lMaxReportURL + 1);
+    fn_vAppendEncoded(szURL, C_lMaxReportURL + 1, szHead);
+    fn_vAppendEncoded(szURL, C_lMaxReportURL + 1, szCut);
+    fn_vAppendEncoded(szURL, C_lMaxReportURL + 1, szTail);
+    fn_vAppendEncoded(szURL, C_lMaxReportURL + 1, "```\n");
+    if ( !SDL_OpenURL(szURL) )
+    {
+        SDL_Log("report: no browser: %s", SDL_GetError());
+    }
+    SDL_free(szShortLog);
+    SDL_free(szShortPath);
+    SDL_free(szURL);
+}
+
+/* Asks first; the log file's text goes in the report */
+static void fn_vOfferReport(const char *szWhat, const char *szFault, const char *szLogPath)
+{
+    static const SDL_MessageBoxButtonData a_stButton[] = {
+        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Report on GitHub" },
+        { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "No" },
+    };
+    SDL_MessageBoxData stBox;
+    char  szMessage[1024];
+    char *szShortPath;
+    char *szLog;
+    int   iButton = 0;
+
+    szShortPath = fn_szShortenHome(szLogPath);
+    SDL_snprintf(szMessage, sizeof(szMessage),
+                 "%s\n%s\n\nReport this on GitHub? Your browser opens the project's new-issue page with "
+                 "the details and the log's last lines filled in; you review it and send it from your "
+                 "own GitHub account. Nothing is sent without that.\n\nLog: %s\n"
+                 "(CrashReport = 0 in ubi.ini turns this question off.)",
+                 szWhat, szFault, szShortPath != NULL ? szShortPath : szLogPath);
+    SDL_free(szShortPath);
+    SDL_zero(stBox);
+    stBox.flags = SDL_MESSAGEBOX_INFORMATION;
+    stBox.title = "Rayman 2";
+    stBox.message = szMessage;
+    stBox.numbuttons = (int)SDL_arraysize(a_stButton);
+    stBox.buttons = a_stButton;
+    if ( !SDL_ShowMessageBox(&stBox, &iButton) || iButton != 1 )
+        return;
+    szLog = (char *)SDL_LoadFile(szLogPath, NULL);
+    fn_vOpenReport(szWhat, szFault, szLogPath, szLog != NULL ? szLog : "");
+    SDL_free(szLog);
+}
+
+/* A start that failed (a startup line was logged): asked as the game ends */
+static void fn_vReportAtExit(void)
+{
+    if ( gs_bReportOn && gs_szStartupFailure[0] != 0 && gs_szLogPath[0] != 0 )
+    {
+        fn_vOfferReport("Rayman 2 did not start.", gs_szStartupFailure, gs_szLogPath);
+    }
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : The report's settings, once ubi.ini is read (GAM_errlog.h)
+ ----------------------------------------------------------------------------------------
+ */
+void GAM_fn_vSetReport(int bOn, const char *szRenderer)
+{
+    gs_bReportOn = bOn;
+    SDL_strlcpy(gs_szRenderer, szRenderer, sizeof(gs_szRenderer));
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : The previous run crashed (its log holds the crash line): ask whether to
+                  report it (GAM_errlog.h)
+ ----------------------------------------------------------------------------------------
+ */
+void GAM_fn_vOfferCrashReport(void)
+{
+    char       *szLog;
+    const char *szCrash;
+    char        szFault[256];
+    size_t      ulLength;
+
+    if ( !gs_bReportOn || gs_szPreviousLog[0] == 0 )
+        return;
+    szLog = (char *)SDL_LoadFile(gs_szPreviousLog, NULL);
+    if ( szLog == NULL )
+        return;
+    szCrash = strstr(szLog, "\n" C_szCrashMarker);
+    if ( szCrash != NULL )
+    {
+        szCrash += 1 + strlen(C_szCrashMarker);
+        ulLength = strcspn(szCrash, "\r\n");
+        if ( ulLength >= sizeof(szFault) )
+            ulLength = sizeof(szFault) - 1;
+        memcpy(szFault, szCrash, ulLength);
+        szFault[ulLength] = 0;
+        SDL_Log("report: the previous run crashed (%s)", szFault);
+        fn_vOfferReport("Rayman 2 crashed.", szFault, gs_szPreviousLog);
+    }
+    SDL_free(szLog);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : This run's log file, once the game folder is known (GAM_errlog.h)
  ----------------------------------------------------------------------------------------
  */
@@ -331,6 +580,7 @@ void GAM_fn_vOpenLog(void)
     time_t     xNow;
     struct tm *p_stNow;
     int        iLength;
+    char       cLetter;
 
     if ( gs_bLogOpenTried )
         return;
@@ -345,8 +595,23 @@ void GAM_fn_vOpenLog(void)
     {
         fn_vRemoveOldLogs(szFolder);
         iLength = SDL_snprintf(szPath, sizeof(szPath), "%s/rayman2-", szFolder);
-        strftime(szPath + iLength, sizeof(szPath) - (size_t)iLength, "%Y%m%d-%H%M%S.log", p_stNow);
+        iLength += (int)strftime(szPath + iLength, sizeof(szPath) - (size_t)iLength, "%Y%m%d-%H%M%S", p_stNow);
+        /* a run started in the same second gets a letter: "...07b.log" sorts after "...07.log" */
+        for ( cLetter = 'a' ; cLetter <= 'z' ; cLetter++ )
+        {
+            if ( cLetter == 'a' )
+                SDL_snprintf(szPath + iLength, sizeof(szPath) - (size_t)iLength, ".log");
+            else
+                SDL_snprintf(szPath + iLength, sizeof(szPath) - (size_t)iLength, "%c.log", cLetter);
+            if ( !SDL_GetPathInfo(szPath, NULL) )
+                break;
+        }
         gs_p_stLogFile = SDL_IOFromFile(szPath, "ab");
+        if ( gs_p_stLogFile != NULL )
+        {
+            SDL_strlcpy(gs_szLogPath, szPath, sizeof(gs_szLogPath));
+            atexit(fn_vReportAtExit);
+        }
     }
     gs_bLogOpenTried = 1;
     fn_vInstallCrashHandler();
@@ -355,8 +620,8 @@ void GAM_fn_vOpenLog(void)
         SDL_Log("No log file in %s: %s", szFolder, SDL_GetError());
         return;
     }
-    iLength = SDL_snprintf(szHead, sizeof(szHead), "Rayman 2 (rayman2-pc-sdl), %s, %d-bit, ",
-                           SDL_GetPlatform(), (int)(sizeof(void *) * 8));
+    iLength = SDL_snprintf(szHead, sizeof(szHead), "Rayman 2 (rayman2-pc-sdl %s), %s, %d-bit, ",
+                           RAYMAN2_VERSION, SDL_GetPlatform(), (int)(sizeof(void *) * 8));
     if ( iLength > 0 && iLength < (int)sizeof(szHead) )
     {
         iLength += (int)strftime(szHead + iLength, sizeof(szHead) - (size_t)iLength, "%Y-%m-%d %H:%M:%S\n", p_stNow);

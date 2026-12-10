@@ -41,6 +41,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Each startup failure has its own exit code
 - Log file
 - Crashes are logged
+- Report on GitHub
 - RecompLauncher shows why the game stopped: `recomplauncher.json` gives a line for each
 
 **In progress:**

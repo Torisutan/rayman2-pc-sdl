@@ -108,6 +108,9 @@ long __cdecl GLI_fn_bCreateGLContext(HWND hWnd)
         GLI_fn_vDestroyGLContext();
         return 0;
     }
+    /* the driver in the log (and in a report made from it) */
+    SDL_Log("GliGL3: %s, OpenGL %s", (const char *)GLI_g_stGL.p_fn_GetString(GL_RENDERER),
+            (const char *)GLI_g_stGL.p_fn_GetString(GL_VERSION));
     return 1;
 }
 

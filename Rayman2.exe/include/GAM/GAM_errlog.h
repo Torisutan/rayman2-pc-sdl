@@ -29,6 +29,14 @@ extern void GAM_fn_vInitLog(void);
    then on a crash writes its fault and address to it before the game ends */
 extern void GAM_fn_vOpenLog(void);
 
+/* The GitHub report's settings from ubi.ini: CrashReport (on by default) and the renderer
+   named in the report */
+extern void GAM_fn_vSetReport(int bOn, const char *szRenderer);
+
+/* When the previous run crashed, asks whether to report it on GitHub (a start that fails
+   is asked about as the game ends) */
+extern void GAM_fn_vOfferCrashReport(void);
+
 #endif /* USE_SDL */
 
 #endif /* __GAM_ERRLOG_H__ */

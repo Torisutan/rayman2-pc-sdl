@@ -809,6 +809,38 @@ static void fn_vSetDefaultRenderer(const char *szIniPath)
 
 /*
  ----------------------------------------------------------------------------------------
+  Description   : The GitHub report's settings (GAM/GAM_errlog.c): CrashReport, written
+                  as 1 when missing so that players find it, and the renderer from the
+                  keys above. Regression runs never ask.
+ ----------------------------------------------------------------------------------------
+ */
+static void fn_vReadReportSettings(const char *szIniPath)
+{
+    char szValue[16];
+    char szDll[64];
+    char szDevice[64];
+    char szRenderer[160];
+    int  bOn;
+
+    FIL_PC_M_ulGetProfileString("Rayman2", "CrashReport", "", szValue, sizeof(szValue), szIniPath);
+    if ( szValue[0] == 0 )
+    {
+        FIL_PC_M_bWriteProfileString("Rayman2", "CrashReport", "1", szIniPath);
+        strcpy(szValue, "1");
+    }
+    bOn = (atoi(szValue) != 0);
+#if defined(RAYMAN2_REGRESS)
+    if ( REGRESS_fn_bActive() )
+        bOn = 0;
+#endif /* RAYMAN2_REGRESS */
+    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szDll, sizeof(szDll), szIniPath);
+    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_Device", "", szDevice, sizeof(szDevice), szIniPath);
+    snprintf(szRenderer, sizeof(szRenderer), "%s (%s)", szDll, szDevice);
+    GAM_fn_vSetReport(bOn, szRenderer);
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description   : Application entry: ubi.ini, single instance, SDL, engine init, window,
                   then the engine loop on this thread
  ----------------------------------------------------------------------------------------
@@ -860,6 +892,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         }
     }
     fn_vSetDefaultRenderer(szIniPath);
+    fn_vReadReportSettings(szIniPath);
 
     if ( hPrevInstance != NULL )
     {
@@ -886,6 +919,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         return fn_iStartupError("Cannot start SDL video", GAM_C_lExitSDLVideo);
     }
     gs_ulSDLWindowCmdEvent = SDL_RegisterEvents(1);
+    GAM_fn_vOfferCrashReport();
 
     if ( GAM_PC_fn_bInitDisplayAndSync() == 0 )
     {
