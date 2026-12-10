@@ -15,6 +15,9 @@
 #include "GLI/GLI_BigGlobals.h"
 #include "GEO/GEO_types.h"
 #include "GLI/light_st.h"
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#include "GLI/GLI_hwdrv.h"
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 #ifdef RAYMAN2_WIDESCREEN
 #include "GLI/GLI_ratio.h"
 #endif /* RAYMAN2_WIDESCREEN */
@@ -155,6 +158,12 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
         }
     }
 
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+    /* the hardware branch: the element's GPU twin, when the driver draws it */
+    if (GLI_fn_bHwSendElement(p_stGlobals, sIndex)) {
+        return;
+    }
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
     (*GLI_DRV_xSendElementTIToClip_TRIANGLES)(
         ((void **)p_stGlobals->p_stObj->d_stListOfElements)[sIndex],
         p_stGlobals);

@@ -20,7 +20,8 @@ extern void (__cdecl *GLI_DRV_g_vSetCamera)(const GLI_tdstHwCamera *p_stCamera);
 extern void (__cdecl *GLI_DRV_g_vSetLights)(long lNbLights, const GLI_tdstHwLight *d_stLight);
 extern void (__cdecl *GLI_DRV_g_vSetObjectMatrix)(const GLI_tdstHwObject *p_stObject);
 extern void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const long *d_lLight);
-extern void (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial);
+extern long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial,
+                                                            const GLI_tdstHwDraw *p_stDraw);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_vBindHardwareDriver */
@@ -56,6 +57,15 @@ void GLI_fn_vHwLoadGeometricObject(GEO_tdstGeometricObject *p_stObject, SNA_tdxW
 /*       freed: the level's at the next level, the fix's at its reload) */
 /**********************************************************************************************/
 void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize);
+
+struct GLI_tdstInternalGlobalValuesFor3dEngine_;
+/**********************************************************************************************/
+/* Name: GLI_fn_bHwSendElement */
+/* Goal: Draw an indexed-triangle element of the object being drawn through its GPU twin, */
+/*       with the CPU's colours (in place of the PC branch's send of its screen triangles); */
+/*       0 when the PC branch draws it */
+/**********************************************************************************************/
+long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, short sIndex);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_hHwElement */

@@ -19,6 +19,15 @@
 #endif /* WIN32 */
 #include "GLI/GLI_pc.h"
 #include "GLI/GLI_hwdrv.h"
+#ifdef RAYMAN2_WIDE_LEVELS
+#include "GLI/GLI_BigGlobals.h"
+#include "GLI/GLI_Defn.h"
+#include "GLI/GLI_globals.h"
+#include "GLI/GLI_types.h"
+#include "GLI/Camera.h"
+#include "GLI/watrplan.h"
+#include "POS/POS_types.h"
+#endif /* RAYMAN2_WIDE_LEVELS */
 
 #include <stddef.h>
 #include <stdlib.h>
@@ -35,7 +44,8 @@ void (__cdecl *GLI_DRV_g_vSetCamera)(const GLI_tdstHwCamera *p_stCamera);
 void (__cdecl *GLI_DRV_g_vSetLights)(long lNbLights, const GLI_tdstHwLight *d_stLight);
 void (__cdecl *GLI_DRV_g_vSetObjectMatrix)(const GLI_tdstHwObject *p_stObject);
 void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const long *d_lLight);
-void (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial);
+long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial,
+                                                     const GLI_tdstHwDraw *p_stDraw);
 
 static long GLI_gs_lHardwareDriver = 0;
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -238,7 +248,7 @@ static GLI_tdxHandleToHwElement GLI_fn_hLoadHwElement(GEO_tdstGeometricObject *p
     unsigned long *d_ulMapKey;
     long *d_lMapVertex;
     MTH_tdxReal *d_xPosition, *d_xNormal, *d_xUV;
-    unsigned short *d_uwIndex;
+    unsigned short *d_uwIndex, *d_uwPoint;
 
     if ( lNbFaces <= 0 || lNbPoints <= 0 || p_stObject->d_stListOfPoints == NULL
          || p_stElement->d_stListOfFacesTripled == NULL
@@ -254,8 +264,9 @@ static GLI_tdxHandleToHwElement GLI_fn_hLoadHwElement(GEO_tdstGeometricObject *p
     d_xNormal = (MTH_tdxReal *)malloc((size_t)lNbCorners * 3 * sizeof(MTH_tdxReal));
     d_xUV = (MTH_tdxReal *)malloc((size_t)lNbCorners * 2 * sizeof(MTH_tdxReal));
     d_uwIndex = (unsigned short *)malloc((size_t)lNbCorners * sizeof(unsigned short));
+    d_uwPoint = (unsigned short *)malloc((size_t)lNbCorners * sizeof(unsigned short));
     if ( d_ulMapKey == NULL || d_lMapVertex == NULL || d_xPosition == NULL || d_xNormal == NULL
-         || d_xUV == NULL || d_uwIndex == NULL )
+         || d_xUV == NULL || d_uwIndex == NULL || d_uwPoint == NULL )
         goto end;
     memset(d_ulMapKey, 0xFF, ulMapSize * sizeof(unsigned long));
 
@@ -293,6 +304,7 @@ static GLI_tdxHandleToHwElement GLI_fn_hLoadHwElement(GEO_tdstGeometricObject *p
             }
             d_xUV[2 * lNbVertices + 0] = lNbUV > 0 ? p_stElement->d_stListOfElementUV[lUV].xU : 0.0f;
             d_xUV[2 * lNbVertices + 1] = lNbUV > 0 ? p_stElement->d_stListOfElementUV[lUV].xV : 0.0f;
+            d_uwPoint[lNbVertices] = (unsigned short)lPoint;
             lNbVertices++;
         }
         d_uwIndex[lCorner] = (unsigned short)d_lMapVertex[ulSlot];
@@ -304,6 +316,7 @@ static GLI_tdxHandleToHwElement GLI_fn_hLoadHwElement(GEO_tdstGeometricObject *p
     stDesc.d_xUV = d_xUV;
     stDesc.lNbTriangles = lNbFaces;
     stDesc.d_uwIndex = d_uwIndex;
+    stDesc.d_uwPoint = d_uwPoint;
     hHwElement = GLI_DRV_g_xLoadElementIndexedTriangles(&stDesc);
 
 end:
@@ -313,6 +326,7 @@ end:
     free(d_xNormal);
     free(d_xUV);
     free(d_uwIndex);
+    free(d_uwPoint);
     return hHwElement;
 }
 
@@ -363,6 +377,145 @@ void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize)
             GLI_gs_ulTwinCount--;
         }
     }
+}
+/*----------------------------------------------------------------------------------------*/
+/* The draw of an element through its twin                                                 */
+/*----------------------------------------------------------------------------------------*/
+/* The hardware branch while the CPU still lights (docs/PLAN.md "Vulkan renderer", V1d):
+   GLI_xSendObjectToViewportWithLights runs as on the PC branch, and each element whose twin
+   the driver draws is sent as matrices, camera and the CPU's per-point colours in place of
+   its clipped screen triangles. The elements the PC branch draws differently stay there:
+   environment mapped UVs (computed per point), the water plane's clipping and culling, the
+   sinus effect (points moved on the CPU), the menu's depth. The driver refuses the rest
+   (its z-sorted list). R2_GLI_HW=0 in the environment keeps every element on the PC branch. */
+
+#define GLI_C_lHwUVOfElement        0x400000l   /* the element's UVs, not the computed ones */
+#define GLI_C_lHwNoWaterCull        0x100000l   /* no point culled by the water plane */
+#define GLI_C_lHwBackfaceTest       0x400l
+#define GLI_C_lHwBackfaceInverted   0x80000l
+#define GLI_C_lHwMirrorFlip         0x2000000l
+#define GLI_C_lHwWaterClip          0x200l
+#define GLI_C_xHwUVScale            0.5f        /* the texture's cycling modes 4 (U) and 8 (V) */
+
+/* the PC branch's 1/z bias of objects drawn over coplanar ones: -(-1e-4) */
+static const unsigned long GLI_gs_ulHwMinusEpsBits = 0xB8D1B717UL;
+
+/* a position as a column-major 4x4: columns I, J, K (the axes' images) and the translation */
+static void GLI_fn_vHwMatrixOfPosition(GLI_tdstHwMatrix *p_stMatrix, POS_tdstCompletePosition *p_stPosition)
+{
+    MTH3D_tdstVector stI, stJ, stK, stT;
+    MTH_tdxReal *a16_xValue = p_stMatrix->a16_xValue;
+
+    POS_fn_vGetTransformMatrix(p_stPosition, &stI, &stJ, &stK);
+    POS_fn_vGetTranslationVector(p_stPosition, &stT);
+    a16_xValue[0] = stI.xX;  a16_xValue[1] = stI.xY;  a16_xValue[2] = stI.xZ;  a16_xValue[3] = 0.0f;
+    a16_xValue[4] = stJ.xX;  a16_xValue[5] = stJ.xY;  a16_xValue[6] = stJ.xZ;  a16_xValue[7] = 0.0f;
+    a16_xValue[8] = stK.xX;  a16_xValue[9] = stK.xY;  a16_xValue[10] = stK.xZ; a16_xValue[11] = 0.0f;
+    a16_xValue[12] = stT.xX; a16_xValue[13] = stT.xY; a16_xValue[14] = stT.xZ; a16_xValue[15] = 1.0f;
+}
+
+static long GLI_fn_bHwBranchWanted(void)
+{
+    static long s_lWanted = -1;
+
+    if ( s_lWanted < 0 )
+    {
+        const char *szValue = getenv("R2_GLI_HW");
+
+        s_lWanted = !(szValue != NULL && szValue[0] == '0');
+    }
+    return s_lWanted;
+}
+
+long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, short sIndex)
+{
+    GEO_tdstGeometricObject *p_stObject = p_stGlobals->p_stObj;
+    void *p_vElement = p_stObject->d_stListOfElements[sIndex];
+    GLI_tdxHandleToHwElement hHwElement;
+    GLI_tdstCamera *p_stCamera = p_stGlobals->p_stCurrentCamera;
+    GLI_tdstTexture *p_stTexture = p_stGlobals->p_stCurrentTexture;
+    long lHierachMask = p_stGlobals->lHierachDrawMask;
+    long lDrawMask = p_stGlobals->lCurrentDrawMask;
+    GLI_tdstHwCamera stCamera;
+    GLI_tdstHwObject stObject;
+    GLI_tdstHwDraw stDraw;
+    MTH_tdxReal *a16_xP;
+
+    if ( !GLI_gs_lHardwareDriver || !GLI_fn_bHwBranchWanted() )
+        return 0;
+    hHwElement = GLI_fn_hHwElement(p_vElement);
+    if ( hHwElement == NULL
+         || (lDrawMask & GLI_C_lHwUVOfElement) == 0
+         || (lDrawMask & GLI_C_lHwNoWaterCull) == 0
+         || (p_stGlobals->lClippingModeMask & GLI_C_lHwWaterClip) != 0
+         || (g_cSinusEffectState == 1 && (lHierachMask & GLI_C_lHasNotSinusEffect) == 0)
+         || (g_cSinusEffectState == 2 && (lHierachMask & GLI_C_lHasNotSinusEffect) != 0)
+         || g_cSinusEffectState == 3
+         || p_stGlobals->lDisplayMenuIsDetected != 0 )
+        return 0;
+
+    /* the camera: view, and the projection to the screen's pixels (x, y over w = z) with the
+       PC branch's 1/z = 0.25 / z in z over w */
+    memset(&stCamera, 0, sizeof(stCamera));
+    GLI_fn_vHwMatrixOfPosition(&stCamera.stView, &p_stCamera->stMatrix);
+    a16_xP = stCamera.stProjection.a16_xValue;
+    a16_xP[0] = p_stCamera->stScale.xX * p_stCamera->xScreen;
+    a16_xP[5] = p_stCamera->stScale.xY * p_stCamera->xScreen;
+    a16_xP[8] = p_stCamera->stTrans.xX;
+    a16_xP[9] = p_stCamera->stTrans.xY;
+    a16_xP[11] = 1.0f;
+    a16_xP[14] = 0.25f;
+    stCamera.xNear = p_stCamera->xNear;
+    stCamera.a4_xClipWindow[0] = (MTH_tdxReal)p_stGlobals->p_stVpt->dwClipLeftInPix;
+    stCamera.a4_xClipWindow[1] = (MTH_tdxReal)p_stGlobals->p_stVpt->dwClipRightInPix;
+    stCamera.a4_xClipWindow[2] = (MTH_tdxReal)p_stGlobals->p_stVpt->dwClipTopInPix;
+    stCamera.a4_xClipWindow[3] = (MTH_tdxReal)p_stGlobals->p_stVpt->dwClipBottomInPix;
+
+    memset(&stObject, 0, sizeof(stObject));
+    stObject.ulObjectId = (unsigned long)(size_t)p_stObject;
+    stObject.ulFlags = GLI_C_ulHwObjectVisible;
+    GLI_fn_vHwMatrixOfPosition(&stObject.stMatrix, (POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix);
+    stObject.stPreviousMatrix = stObject.stMatrix;
+
+    memset(&stDraw, 0, sizeof(stDraw));
+    stDraw.lNbPoints = p_stObject->xNbPoints;
+    stDraw.p_vColor = &p_stGlobals->GLI_ScreenPoint[0].ulPackedColor;
+    stDraw.lColorStride = sizeof(GLI_tdstAligned2DVector);
+    if ( p_stGlobals->xFogIsOn )
+    {
+        stDraw.p_vFog = p_stGlobals->GLI_aDEF_stColorsRLIS;
+        stDraw.lFogStride = 4;
+    }
+    stDraw.a2_xScaleUV[0] = stDraw.a2_xScaleUV[1] = 1.0f;
+    if ( p_stTexture != NULL )
+    {
+        if ( p_stTexture->lIncrementIsEnable )
+        {
+            stDraw.a2_xAddUV[0] = p_stTexture->xAddU;
+            stDraw.a2_xAddUV[1] = p_stTexture->xAddV;
+        }
+        if ( p_stTexture->ucCyclingMode & 4 )
+            stDraw.a2_xScaleUV[0] = GLI_C_xHwUVScale;
+        if ( p_stTexture->ucCyclingMode & 8 )
+            stDraw.a2_xScaleUV[1] = GLI_C_xHwUVScale;
+    }
+    if ( lDrawMask & GLI_C_lHwBackfaceTest )
+    {
+        long bPositive = (lHierachMask & GLI_C_lHwMirrorFlip) ? (lDrawMask & GLI_C_lHwBackfaceInverted) != 0
+                                                              : (lDrawMask & GLI_C_lHwBackfaceInverted) == 0;
+
+        stDraw.lCull = bPositive ? GLI_C_lHwCullNegative : GLI_C_lHwCullPositive;
+    }
+    if ( (lHierachMask & GLI_C_lNotForceZSorting) == 0 )
+        stDraw.xDepthOffset = -*(const float *)&GLI_gs_ulHwMinusEpsBits;
+
+    GLI_DRV_g_vSetCamera(&stCamera);
+    GLI_DRV_g_vSetObjectMatrix(&stObject);
+    if ( !GLI_DRV_g_xSendElementIndexedTriangles(hHwElement, GLI_C_lHwMaterialOfStates, &stDraw) )
+        return 0;
+    /* as the PC branch's send */
+    p_stGlobals->lCurrentDrawMask |= 2;
+    return 1;
 }
 #endif /* RAYMAN2_WIDE_LEVELS */
 

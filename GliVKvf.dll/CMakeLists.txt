@@ -26,7 +26,7 @@ endif()
 # invocation, as in GL (a 1.3 target makes it a demote to helper, which some drivers draw)
 set(R2_VK_GEN ${CMAKE_CURRENT_BINARY_DIR}/gen/GliVKvf)
 set(R2_VK_SPV)
-foreach(szShader GLI_TLVertex.vert GLI_TLVertex.frag)
+foreach(szShader GLI_TLVertex.vert GLI_TLVertex.frag GLI_HwElement.vert)
   set(szSpv ${R2_VK_GEN}/${szShader}.spv)
   add_custom_command(OUTPUT ${szSpv}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${R2_VK_GEN}
@@ -39,7 +39,7 @@ endforeach()
 set(R2_VK_SHADER_H ${R2_VK_GEN}/GLI_Shaders.h)
 add_custom_command(OUTPUT ${R2_VK_SHADER_H}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_VK_SHADER_H}"
-          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader"
+          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader$<SEMICOLON>gs_a_ulHwElementShader"
           "-DFILES=$<JOIN:${R2_VK_SPV},$<SEMICOLON>>"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake
   DEPENDS ${R2_VK_SPV} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake

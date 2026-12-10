@@ -114,6 +114,8 @@ extern "C" {
     GLI_M_VKF(CmdSetDepthWriteEnable)                   \
     GLI_M_VKF(CmdSetDepthCompareOp)                     \
     GLI_M_VKF(CmdDraw)                                  \
+    GLI_M_VKF(CmdDrawIndexed)                           \
+    GLI_M_VKF(CmdBindIndexBuffer)                       \
     GLI_M_VKF(CmdClearAttachments)                      \
     GLI_M_VKF(CmdCopyBufferToImage)                     \
     GLI_M_VKF(CmdCopyBuffer)
@@ -216,6 +218,12 @@ void * __cdecl GLI_fn_p_vBufferUpload(VkBuffer hBuffer, VkDeviceSize ulOffset, V
 extern long GLI_g_bVKBufferAddress;
 /* the resident elements' summary to the log when elements were made since the last one */
 void __cdecl GLI_fn_vReportHwElements(void);
+unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_ulOffset);
+long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
+                                   uint32_t ulNbIndices, uint32_t ulDataOffset, long lCull, const float *a4_xClipWindow);
+/* a resident element's vertex: position, normal, UV, tangent (xyz, handedness), the object's point */
+#define GLI_C_ulHwVertexBytes   52u
+extern long GLI_g_bVKClipDistance;
 /* every resident element's memory freed (the device closes) */
 void __cdecl GLI_fn_vCloseHwElements(void);
 

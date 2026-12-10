@@ -12,12 +12,16 @@
   elements (one allocation per element would run out of the device's allocations), each
   with a list of its free ranges. On the 64-bit targets the chunks are made with storage
   and device-address usage, for the ray tracing steps.
-  The object matrices, camera and material table (V1d) and the light buffer (V1e) come next:
-  until then nothing is drawn through the branch.
+  Draws (V1d): the camera and the object's matrix kept as set, each element drawn with the
+  device states the PC branch's material selection set and the CPU's colours per point of
+  the object (GLI_HwElement.vert), in the frame's order among the PC branch's draws. The
+  driver's z-sorted list (transparent draws, added to the frame at its end) stays on the PC
+  branch. The material table and the light buffer (V1e) come next.
  ----------------------------------------------------------------------------------------
  */
 #include "GliVKvf/GliVKvf.h"
 #include "GLI/hwdrv_st.h"
+#include "GliDX6vf/GliDX6vf_State.h"
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -25,9 +29,24 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* a vertex of a resident element: position, normal, UV, tangent (xyz, w: handedness) */
-#define C_lHwVertexFloats       12
-#define C_ulHwVertexBytes       (C_lHwVertexFloats * sizeof(float))
+/* a vertex of a resident element: position, normal, UV, tangent (xyz, w: handedness), and
+   the object's point it was made from (32 bits), GLI_C_ulHwVertexBytes */
+#define C_lHwVertexWords        13
+#define C_ulHwVertexBytes       ((VkDeviceSize)GLI_C_ulHwVertexBytes)
+
+/* the driver's own z-sorted list is being filled (GLI_DRV_vDoOpaqueTextureSelection) */
+#define C_lHwListMode           0x8000l
+
+/* the per-draw data (GLI_HwElement.vert: GLI_tdstHwDrawData) before the points' colours */
+typedef struct GLI_tdstHwDrawData_
+{
+    float           a16_xObject[16];
+    float           a16_xView[16];
+    float           a16_xProjection[16];
+    float           a4_xParams[4];      /* depth offset, near plane depth */
+    float           a4_xUV[4];          /* added, scale */
+    uint32_t        a4_ulFlags[4];      /* fog per point */
+} GLI_tdstHwDrawData;
 
 #define C_ulHwChunkSize         0x1000000u  /* 16 MB, larger for a larger element */
 #define C_ulHwAlign             16u
@@ -75,6 +94,10 @@ static long gs_lNbTriangles = 0;
 static long gs_lNewElements = 0;
 static long gs_lNewWithoutNormals = 0;
 static long gs_lNewRefused = 0;
+
+/* the camera and the object of the next draws */
+static GLI_tdstHwCamera gs_stCamera;
+static GLI_tdstHwObject gs_stObject;
 
 /* ---- chunks ------------------------------------------------------------------------ */
 
@@ -242,8 +265,10 @@ static void fn_vBuildVertices(const GLI_tdstHwElementDesc *p_stElement, float *d
     memset(d_xVertex, 0, (size_t)p_stElement->lNbVertices * C_ulHwVertexBytes);
     for ( lVertex = 0 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
     {
-        float *p_xVertex = &d_xVertex[lVertex * C_lHwVertexFloats];
+        float *p_xVertex = &d_xVertex[lVertex * C_lHwVertexWords];
+        uint32_t ulPoint = p_stElement->d_uwPoint != NULL ? p_stElement->d_uwPoint[lVertex] : 0;
 
+        memcpy(&p_xVertex[12], &ulPoint, sizeof(ulPoint));
         p_xVertex[0] = p_stElement->d_xPosition[3 * lVertex + 0];
         p_xVertex[1] = p_stElement->d_xPosition[3 * lVertex + 1];
         p_xVertex[2] = p_stElement->d_xPosition[3 * lVertex + 2];
@@ -259,9 +284,9 @@ static void fn_vBuildVertices(const GLI_tdstHwElementDesc *p_stElement, float *d
     for ( lTriangle = 0 ; lTriangle < p_stElement->lNbTriangles ; lTriangle++ )
     {
         const unsigned short *p_uwIndex = &p_stElement->d_uwIndex[3 * lTriangle];
-        const float *p_x0 = &d_xVertex[p_uwIndex[0] * C_lHwVertexFloats];
-        const float *p_x1 = &d_xVertex[p_uwIndex[1] * C_lHwVertexFloats];
-        const float *p_x2 = &d_xVertex[p_uwIndex[2] * C_lHwVertexFloats];
+        const float *p_x0 = &d_xVertex[p_uwIndex[0] * C_lHwVertexWords];
+        const float *p_x1 = &d_xVertex[p_uwIndex[1] * C_lHwVertexWords];
+        const float *p_x2 = &d_xVertex[p_uwIndex[2] * C_lHwVertexWords];
         float a3_xE1[3], a3_xE2[3], a3_xT[3], a3_xB[3], a3_xN[3];
         float xDU1 = p_x1[6] - p_x0[6], xDV1 = p_x1[7] - p_x0[7];
         float xDU2 = p_x2[6] - p_x0[6], xDV2 = p_x2[7] - p_x0[7];
@@ -283,7 +308,7 @@ static void fn_vBuildVertices(const GLI_tdstHwElementDesc *p_stElement, float *d
         }
         for ( lCorner = 0 ; lCorner < 3 ; lCorner++ )
         {
-            float *p_xVertex = &d_xVertex[p_uwIndex[lCorner] * C_lHwVertexFloats];
+            float *p_xVertex = &d_xVertex[p_uwIndex[lCorner] * C_lHwVertexWords];
 
             for ( i = 0 ; i < 3 ; i++ )
             {
@@ -301,8 +326,8 @@ static void fn_vBuildVertices(const GLI_tdstHwElementDesc *p_stElement, float *d
     }
     for ( lVertex = 0 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
     {
-        float *p_xN = &d_xVertex[lVertex * C_lHwVertexFloats + 3];
-        float *p_xT = &d_xVertex[lVertex * C_lHwVertexFloats + 8];
+        float *p_xN = &d_xVertex[lVertex * C_lHwVertexWords + 3];
+        float *p_xT = &d_xVertex[lVertex * C_lHwVertexWords + 8];
         float xLength, xDot;
 
         if ( p_stElement->d_xNormal == NULL )
@@ -488,7 +513,10 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFreeMaterials(void)
 
 __declspec(dllexport) void __cdecl GLI_DRV_vSetCamera(const GLI_tdstHwCamera *p_stCamera)
 {
-    (void)p_stCamera;
+    if ( p_stCamera != NULL )
+    {
+        gs_stCamera = *p_stCamera;
+    }
 }
 
 __declspec(dllexport) void __cdecl GLI_DRV_vSetLights(long lNbLights, const GLI_tdstHwLight *d_stLight)
@@ -499,7 +527,10 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetLights(long lNbLights, const GLI_
 
 __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectMatrix(const GLI_tdstHwObject *p_stObject)
 {
-    (void)p_stObject;
+    if ( p_stObject != NULL )
+    {
+        gs_stObject = *p_stObject;
+    }
 }
 
 __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, const long *d_lLight)
@@ -508,8 +539,56 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, cons
     (void)d_lLight;
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial)
+__declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
+                                                                         const GLI_tdstHwDraw *p_stDraw)
 {
-    (void)hElement;
-    (void)lMaterial;
+    GLI_tdstHwDrawData *p_stData;
+    uint32_t *p_ulPoint;
+    VkDeviceSize ulBytes;
+    uint32_t ulOffset;
+    long lPoint;
+
+    /* the PC branch draws what this cannot: no clip distances, a material table entry (V1e),
+       no colours of the CPU, the z-sorted list */
+    if ( hElement == NULL || !GLI_g_bVKClipDistance || lMaterial != GLI_C_lHwMaterialOfStates || p_stDraw == NULL
+         || p_stDraw->lNbPoints <= 0 || p_stDraw->p_vColor == NULL
+         || hElement->lChunk < 0 || hElement->lChunk >= gs_lNbChunks || gs_a_stChunk[hElement->lChunk].hBuffer == VK_NULL_HANDLE
+         || (GLI_g_GliBigGlobals != NULL && (GLI_g_GliBigGlobals->lClippingModeMask & C_lHwListMode) != 0) )
+    {
+        return 0;
+    }
+    ulBytes = sizeof(GLI_tdstHwDrawData) + (VkDeviceSize)p_stDraw->lNbPoints * 2 * sizeof(uint32_t);
+    p_stData = (GLI_tdstHwDrawData *)GLI_fn_p_ucAllocHwData(ulBytes, &ulOffset);
+    if ( p_stData == NULL )
+    {
+        return 0;
+    }
+    memcpy(p_stData->a16_xObject, gs_stObject.stMatrix.a16_xValue, sizeof(p_stData->a16_xObject));
+    memcpy(p_stData->a16_xView, gs_stCamera.stView.a16_xValue, sizeof(p_stData->a16_xView));
+    memcpy(p_stData->a16_xProjection, gs_stCamera.stProjection.a16_xValue, sizeof(p_stData->a16_xProjection));
+    p_stData->a4_xParams[0] = p_stDraw->xDepthOffset;
+    p_stData->a4_xParams[1] = gs_stCamera.xNear;
+    p_stData->a4_xParams[2] = 0.0f;
+    p_stData->a4_xParams[3] = 0.0f;
+    p_stData->a4_xUV[0] = p_stDraw->a2_xAddUV[0];
+    p_stData->a4_xUV[1] = p_stDraw->a2_xAddUV[1];
+    p_stData->a4_xUV[2] = p_stDraw->a2_xScaleUV[0];
+    p_stData->a4_xUV[3] = p_stDraw->a2_xScaleUV[1];
+    p_stData->a4_ulFlags[0] = p_stDraw->p_vFog != NULL;
+    p_stData->a4_ulFlags[1] = p_stData->a4_ulFlags[2] = p_stData->a4_ulFlags[3] = 0;
+    p_ulPoint = (uint32_t *)(p_stData + 1);
+    for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )
+    {
+        memcpy(&p_ulPoint[2 * lPoint], (const unsigned char *)p_stDraw->p_vColor + lPoint * p_stDraw->lColorStride, 4);
+        if ( p_stDraw->p_vFog != NULL )
+        {
+            memcpy(&p_ulPoint[2 * lPoint + 1], (const unsigned char *)p_stDraw->p_vFog + lPoint * p_stDraw->lFogStride, 4);
+        }
+        else
+        {
+            p_ulPoint[2 * lPoint + 1] = 0xFFFFFFFFu;
+        }
+    }
+    return GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
+                                 (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);
 }

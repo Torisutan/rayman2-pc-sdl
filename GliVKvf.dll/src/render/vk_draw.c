@@ -32,6 +32,7 @@
  */
 #include "GliVKvf/GliVKvf.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
+#include "GLI/hwdrv_st.h"
 
 #include <SDL3/SDL.h>
 #include "PRF.h"
@@ -49,9 +50,11 @@
 #define C_lNbChunks         32          /* ring buffers of a frame */
 #define C_ulChunkSize       0x200000u   /* their least size (2 MB: some 65,000 vertices) */
 #define C_lNbSwapImages     8
-#define C_lNbPipelines      64
+#define C_lNbPipelines      128
 #define C_eDepthFormat      VK_FORMAT_D16_UNORM
 #define C_ulVertexSize      ((VkDeviceSize)sizeof(GLI_tdstTLVertex))
+#define C_ulHwDataSize      0x400000u   /* a frame's per-draw data of the resident elements (vk_hw.c) */
+#define C_ulHwDrawRange     0x8000u     /* the most one draw reads (2500 points of an object) */
 
 /* sampler of an address mode pair: bit 1 U clamps, bit 0 V clamps */
 #define C_lAddressClampClamp 3
@@ -88,6 +91,11 @@ typedef struct GLI_tdstVKFrame_
     GLI_tdstVKChunk a_stChunk[C_lNbChunks];
     long            lChunk;             /* the chunk being filled */
     VkDeviceSize    ulUsed;             /* bytes of it used */
+    VkBuffer        hHwBuffer;          /* the per-draw data of the resident elements' draws */
+    VkDeviceMemory  hHwMemory;
+    unsigned char  *p_ucHwData;
+    VkDeviceSize    ulHwUsed;
+    VkDescriptorSet hHwSet;
 } GLI_tdstVKFrame;
 
 typedef struct GLI_tdstVKPipeline_
@@ -115,6 +123,10 @@ static VkDescriptorPool      gs_hDescriptorPool = VK_NULL_HANDLE;
 static VkPipelineLayout      gs_hPipelineLayout = VK_NULL_HANDLE;
 static VkShaderModule        gs_hVertexShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hFragmentShader = VK_NULL_HANDLE;
+static VkShaderModule        gs_hHwVertexShader = VK_NULL_HANDLE;   /* the resident elements' */
+static VkDescriptorSetLayout gs_hHwSetLayout = VK_NULL_HANDLE;      /* their per-draw data */
+static VkDescriptorPool      gs_hHwDescriptorPool = VK_NULL_HANDLE;
+static long                  gs_bScissorClipped = 0;    /* an element draw set the clip window */
 static VkSampler             gs_a_hSampler[C_lVKNbAddressModes];
 static GLI_tdstVKPipeline    gs_a_stPipeline[C_lNbPipelines];
 static long                  gs_lNbPipelines = 0;
@@ -410,6 +422,9 @@ static unsigned char *fn_p_ucAllocFrameBytes(VkDeviceSize ulBytes, VkBuffer *p_h
  */
 #define C_ulKeyBlend    0x100ul
 #define C_ulKeyLines    0x200ul
+#define C_ulKeyHw       0x400ul     /* a resident element's draw (vk_hw.c) */
+#define C_ulKeyCullBack 0x800ul     /* its faces of negative screen area culled */
+#define C_ulKeyCullFront 0x1000ul   /* its faces of positive screen area culled */
 
 static VkBlendFactor fn_eBlendFactor(unsigned long ulD3DBlend)
 {
@@ -438,7 +453,7 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
     };
     VkPipelineShaderStageCreateInfo a_stStage[2];
     VkVertexInputBindingDescription stBinding;
-    VkVertexInputAttributeDescription a_stAttribute[4];
+    VkVertexInputAttributeDescription a_stAttribute[5];
     VkPipelineVertexInputStateCreateInfo stVertexInput;
     VkPipelineInputAssemblyStateCreateInfo stAssembly;
     VkPipelineViewportStateCreateInfo stViewport;
@@ -487,6 +502,26 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
     stVertexInput.pVertexBindingDescriptions = &stBinding;
     stVertexInput.vertexAttributeDescriptionCount = 4;
     stVertexInput.pVertexAttributeDescriptions = a_stAttribute;
+    if ( ulKey & C_ulKeyHw )
+    {
+        /* a resident element's vertex (vk_hw.c): position, normal, UV, tangent, point */
+        static const VkFormat a_eFormat[5] = { VK_FORMAT_R32G32B32_SFLOAT, VK_FORMAT_R32G32B32_SFLOAT,
+                                               VK_FORMAT_R32G32_SFLOAT, VK_FORMAT_R32G32B32A32_SFLOAT,
+                                               VK_FORMAT_R32_UINT };
+        static const uint32_t a_ulOffset[5] = { 0, 12, 24, 32, 48 };
+        long lAttribute;
+
+        a_stStage[0].module = gs_hHwVertexShader;
+        stBinding.stride = (uint32_t)GLI_C_ulHwVertexBytes;
+        for ( lAttribute = 0 ; lAttribute < 5 ; lAttribute++ )
+        {
+            a_stAttribute[lAttribute].location = (uint32_t)lAttribute;
+            a_stAttribute[lAttribute].binding = 0;
+            a_stAttribute[lAttribute].format = a_eFormat[lAttribute];
+            a_stAttribute[lAttribute].offset = a_ulOffset[lAttribute];
+        }
+        stVertexInput.vertexAttributeDescriptionCount = 5;
+    }
 
     memset(&stAssembly, 0, sizeof(stAssembly));
     stAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
@@ -500,6 +535,13 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
     stRaster.polygonMode = VK_POLYGON_MODE_FILL;
     stRaster.cullMode = VK_CULL_MODE_NONE;
     stRaster.frontFace = VK_FRONT_FACE_CLOCKWISE;
+    if ( ulKey & (C_ulKeyCullBack | C_ulKeyCullFront) )
+    {
+        /* Vulkan's signed area has the sign of the PC branch's screen cross product (both in
+           the screen's pixels, y down): positive is counter-clockwise */
+        stRaster.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
+        stRaster.cullMode = (ulKey & C_ulKeyCullBack) ? VK_CULL_MODE_BACK_BIT : VK_CULL_MODE_FRONT_BIT;
+    }
     stRaster.lineWidth = 1.0f;
     memset(&stMultisample, 0, sizeof(stMultisample));
     stMultisample.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
@@ -626,10 +668,68 @@ static void fn_vChooseColorFormat(void)
     gs_eColorSpace = a_stFormat[0].colorSpace;
 }
 
+/* each frame's buffer of the resident elements' per-draw data and its set (none: the
+   elements are drawn by the PC branch) */
+static void fn_vCreateHwData(void)
+{
+    VkDescriptorPoolSize stPoolSize;
+    VkDescriptorPoolCreateInfo stPool;
+    VkDescriptorSetAllocateInfo stAlloc;
+    VkDescriptorBufferInfo stBuffer;
+    VkWriteDescriptorSet stWrite;
+    long i;
+
+    stPoolSize.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+    stPoolSize.descriptorCount = C_lNbFrames;
+    memset(&stPool, 0, sizeof(stPool));
+    stPool.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    stPool.maxSets = C_lNbFrames;
+    stPool.poolSizeCount = 1;
+    stPool.pPoolSizes = &stPoolSize;
+    if ( M_VK(CreateDescriptorPool)(GLI_g_hVKDevice, &stPool, NULL, &gs_hHwDescriptorPool) != VK_SUCCESS )
+    {
+        gs_hHwDescriptorPool = VK_NULL_HANDLE;
+        return;
+    }
+    for ( i = 0 ; i < C_lNbFrames ; i++ )
+    {
+        GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[i];
+        void *p_vData;
+
+        if ( !GLI_fn_bCreateVKBuffer(C_ulHwDataSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, &p_stFrame->hHwBuffer,
+                                     &p_stFrame->hHwMemory, &p_vData) )
+        {
+            p_stFrame->hHwBuffer = VK_NULL_HANDLE;
+            continue;
+        }
+        memset(&stAlloc, 0, sizeof(stAlloc));
+        stAlloc.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+        stAlloc.descriptorPool = gs_hHwDescriptorPool;
+        stAlloc.descriptorSetCount = 1;
+        stAlloc.pSetLayouts = &gs_hHwSetLayout;
+        if ( M_VK(AllocateDescriptorSets)(GLI_g_hVKDevice, &stAlloc, &p_stFrame->hHwSet) != VK_SUCCESS )
+        {
+            continue;
+        }
+        stBuffer.buffer = p_stFrame->hHwBuffer;
+        stBuffer.offset = 0;
+        stBuffer.range = C_ulHwDrawRange;
+        memset(&stWrite, 0, sizeof(stWrite));
+        stWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        stWrite.dstSet = p_stFrame->hHwSet;
+        stWrite.descriptorCount = 1;
+        stWrite.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+        stWrite.pBufferInfo = &stBuffer;
+        M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
+        p_stFrame->p_ucHwData = (unsigned char *)p_vData;
+    }
+}
+
 long __cdecl GLI_fn_bInitRenderer(void)
 {
     VkDescriptorSetLayoutBinding stBinding;
     VkDescriptorSetLayoutCreateInfo stSetLayout;
+    VkDescriptorSetLayout a_hSetLayout[2];
     VkDescriptorPoolSize stPoolSize;
     VkDescriptorPoolCreateInfo stPool;
     VkPushConstantRange stPush;
@@ -651,7 +751,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
     }
     gs_hVertexShader = fn_hCreateShader(gs_a_ulTLVertexShader, sizeof(gs_a_ulTLVertexShader));
     gs_hFragmentShader = fn_hCreateShader(gs_a_ulTLFragmentShader, sizeof(gs_a_ulTLFragmentShader));
-    if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE )
+    gs_hHwVertexShader = fn_hCreateShader(gs_a_ulHwElementShader, sizeof(gs_a_ulHwElementShader));
+    if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE || gs_hHwVertexShader == VK_NULL_HANDLE )
     {
         SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: shader modules failed");
         return 0;
@@ -667,6 +768,12 @@ long __cdecl GLI_fn_bInitRenderer(void)
     stSetLayout.bindingCount = 1;
     stSetLayout.pBindings = &stBinding;
     M_VK(CreateDescriptorSetLayout)(GLI_g_hVKDevice, &stSetLayout, NULL, &gs_hSetLayout);
+    /* set 1: the resident elements' per-draw data (matrices, the CPU's colours per point) */
+    stBinding.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+    stBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    M_VK(CreateDescriptorSetLayout)(GLI_g_hVKDevice, &stSetLayout, NULL, &gs_hHwSetLayout);
+    a_hSetLayout[0] = gs_hSetLayout;
+    a_hSetLayout[1] = gs_hHwSetLayout;
 
     /* a set per texture and address mode used (0x400 texture slots of the engine, the white
        and the bitmap textures) */
@@ -685,8 +792,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
     stPush.size = sizeof(GLI_tdstVKPush);
     memset(&stLayout, 0, sizeof(stLayout));
     stLayout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    stLayout.setLayoutCount = 1;
-    stLayout.pSetLayouts = &gs_hSetLayout;
+    stLayout.setLayoutCount = 2;
+    stLayout.pSetLayouts = a_hSetLayout;
     stLayout.pushConstantRangeCount = 1;
     stLayout.pPushConstantRanges = &stPush;
     M_VK(CreatePipelineLayout)(GLI_g_hVKDevice, &stLayout, NULL, &gs_hPipelineLayout);
@@ -727,6 +834,7 @@ long __cdecl GLI_fn_bInitRenderer(void)
         M_VK(CreateFence)(GLI_g_hVKDevice, &stFence, NULL, &gs_a_stFrame[i].hFence);
         M_VK(CreateSemaphore)(GLI_g_hVKDevice, &stSemaphore, NULL, &gs_a_stFrame[i].hAcquired);
     }
+    fn_vCreateHwData();
     gs_lFrame = 0;
     gs_bFrameOpen = 0;
     gs_bRendering = 0;
@@ -814,6 +922,11 @@ void __cdecl GLI_fn_vCloseRenderer(void)
                 M_VK(FreeMemory)(GLI_g_hVKDevice, gs_a_stFrame[i].a_stChunk[j].hMemory, NULL);
             }
         }
+        if ( gs_a_stFrame[i].hHwBuffer != VK_NULL_HANDLE )
+        {
+            M_VK(DestroyBuffer)(GLI_g_hVKDevice, gs_a_stFrame[i].hHwBuffer, NULL);
+            M_VK(FreeMemory)(GLI_g_hVKDevice, gs_a_stFrame[i].hHwMemory, NULL);
+        }
         M_VK(DestroyFence)(GLI_g_hVKDevice, gs_a_stFrame[i].hFence, NULL);
         M_VK(DestroySemaphore)(GLI_g_hVKDevice, gs_a_stFrame[i].hAcquired, NULL);
     }
@@ -829,6 +942,13 @@ void __cdecl GLI_fn_vCloseRenderer(void)
     M_VK(DestroyDescriptorSetLayout)(GLI_g_hVKDevice, gs_hSetLayout, NULL);
     M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hVertexShader, NULL);
     M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hFragmentShader, NULL);
+    if ( gs_hHwDescriptorPool != VK_NULL_HANDLE )
+        M_VK(DestroyDescriptorPool)(GLI_g_hVKDevice, gs_hHwDescriptorPool, NULL);
+    M_VK(DestroyDescriptorSetLayout)(GLI_g_hVKDevice, gs_hHwSetLayout, NULL);
+    M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwVertexShader, NULL);
+    gs_hHwDescriptorPool = VK_NULL_HANDLE;
+    gs_hHwSetLayout = VK_NULL_HANDLE;
+    gs_hHwVertexShader = VK_NULL_HANDLE;
     gs_hCommandPool = VK_NULL_HANDLE;
     gs_hPipelineLayout = VK_NULL_HANDLE;
     gs_hDescriptorPool = VK_NULL_HANDLE;
@@ -901,6 +1021,7 @@ static void fn_vBeginRendering(long bClear)
     stScissor.extent = gs_stExtent;
     M_VK(CmdSetViewport)(hCommands, 0, 1, &stViewport);
     M_VK(CmdSetScissor)(hCommands, 0, 1, &stScissor);
+    gs_bScissorClipped = 0;
 }
 
 static void fn_vEndRendering(void)
@@ -1167,6 +1288,7 @@ static long fn_bBeginFrame(void)
     M_VK(ResetFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence);
     p_stFrame->lChunk = 0;
     p_stFrame->ulUsed = 0;
+    p_stFrame->ulHwUsed = 0;
     gs_bFrameOpen = 1;
     gs_bAcquireWaited = 0;
     fn_vBeginCommands();
@@ -1394,6 +1516,18 @@ static void fn_vBind(unsigned long ulPipeline, VkBool32 bDepthTest, VkBool32 bDe
     VkCommandBuffer hCommands = gs_a_stFrame[gs_lFrame].hCommands;
     long bValid = gs_stBound.bValid;
 
+    if ( gs_bScissorClipped && !(ulPipeline & C_ulKeyHw) )
+    {
+        /* the PC branch's vertices come clipped: the whole target */
+        VkRect2D stScissor;
+
+        stScissor.offset.x = 0;
+        stScissor.offset.y = 0;
+        stScissor.extent = gs_stExtent;
+        M_VK(CmdSetScissor)(hCommands, 0, 1, &stScissor);
+        gs_bScissorClipped = 0;
+    }
+
     if ( !bValid || gs_stBound.ulPipeline != ulPipeline )
     {
         VkPipeline hPipeline = fn_hGetPipeline(ulPipeline);
@@ -1449,16 +1583,16 @@ static void fn_vBindVertexBuffer(VkBuffer hBuffer)
 }
 
 /* the device states bound for a draw of the primitive type (as the OpenGL driver applies them) */
-static void fn_vApplyStates(DWORD ulType)
+static void fn_vApplyStates(DWORD ulType, unsigned long ulKey)
 {
     GLI_tdstVKPush stPush;
-    unsigned long ulPipeline = 0;
+    unsigned long ulPipeline = ulKey;
     DWORD ulFog = gs_a_ulRenderState[GLI_D3DRS_FOGCOLOR];
     VkDescriptorSet hSet;
 
     if ( gs_a_ulRenderState[GLI_D3DRS_ALPHABLENDENABLE] )
     {
-        ulPipeline = C_ulKeyBlend | ((gs_a_ulRenderState[GLI_D3DRS_SRCBLEND] & 0xf) << 4)
+        ulPipeline |= C_ulKeyBlend | ((gs_a_ulRenderState[GLI_D3DRS_SRCBLEND] & 0xf) << 4)
                    | (gs_a_ulRenderState[GLI_D3DRS_DESTBLEND] & 0xf);
     }
     if ( ulType == GLI_D3DPT_LINELIST )
@@ -1527,7 +1661,7 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
         return;
     }
     fn_vCloseDraw();
-    fn_vApplyStates(ulType);
+    fn_vApplyStates(ulType, 0);
     fn_vBindVertexBuffer(hBuffer);
     gs_stDraw.bOpen = 1;
     gs_stDraw.ulType = ulType;
@@ -1536,6 +1670,103 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     gs_stDraw.ulCount = (uint32_t)ulCount;
     gs_stDraw.ulEnd = ulOffset + ulBytes;
     gs_bStatesChanged = 0;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : a resident element's draw (vk_hw.c): its per-draw data in the frame's
+                buffer, then the element's vertices and indices with the PC branch's states
+ ----------------------------------------------------------------------------------------
+ */
+unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_ulOffset)
+{
+    GLI_tdstVKFrame *p_stFrame;
+    VkDeviceSize ulAlign = GLI_g_stVKDeviceProperties.limits.minStorageBufferOffsetAlignment;
+    VkDeviceSize ulOffset;
+
+    if ( ulBytes > C_ulHwDrawRange || !fn_bBeginFrame() )
+    {
+        return NULL;
+    }
+    p_stFrame = &gs_a_stFrame[gs_lFrame];
+    if ( p_stFrame->p_ucHwData == NULL || p_stFrame->hHwSet == VK_NULL_HANDLE )
+    {
+        return NULL;
+    }
+    if ( ulAlign < 16 )
+    {
+        ulAlign = 16;
+    }
+    ulOffset = (p_stFrame->ulHwUsed + ulAlign - 1) / ulAlign * ulAlign;
+    if ( ulOffset + C_ulHwDrawRange > C_ulHwDataSize )
+    {
+        return NULL;
+    }
+    p_stFrame->ulHwUsed = ulOffset + ulBytes;
+    *p_ulOffset = (uint32_t)ulOffset;
+    return p_stFrame->p_ucHwData + ulOffset;
+}
+
+long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
+                                   uint32_t ulNbIndices, uint32_t ulDataOffset, long lCull, const float *a4_xClipWindow)
+{
+    GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
+    VkCommandBuffer hCommands = p_stFrame->hCommands;
+    unsigned long ulKey = C_ulKeyHw;
+    VkRect2D stScissor;
+    long lLeft, lRight, lTop, lBottom;
+    float xScaleX, xScaleY;
+
+    if ( !gs_bFrameOpen || !gs_bRendering )
+    {
+        return 0;
+    }
+    if ( lCull == GLI_C_lHwCullNegative )
+    {
+        ulKey |= C_ulKeyCullBack;
+    }
+    else if ( lCull == GLI_C_lHwCullPositive )
+    {
+        ulKey |= C_ulKeyCullFront;
+    }
+    fn_vCloseDraw();
+    fn_vApplyStates(GLI_D3DPT_TRIANGLELIST, ulKey);
+    M_VK(CmdBindDescriptorSets)(hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, gs_hPipelineLayout, 1, 1,
+                                &p_stFrame->hHwSet, 1, &ulDataOffset);
+
+    /* the clip window: the PC branch clips the triangles to its edges, which the vertex shaders
+       put at (edge + 0.5) * scale on the target; the pixels drawn of the clipped triangle are those
+       whose centre lies on or right of (below) the first edge and left of (above) the second */
+    xScaleX = (float)gs_stExtent.width / gs_xScreenWidth;
+    xScaleY = (float)gs_stExtent.height / gs_xScreenHeight;
+    lLeft = (long)SDL_ceilf((a4_xClipWindow[0] + 0.5f) * xScaleX - 0.5f);
+    lRight = (long)SDL_ceilf((a4_xClipWindow[1] + 0.5f) * xScaleX - 0.5f);
+    lTop = (long)SDL_ceilf((a4_xClipWindow[2] + 0.5f) * xScaleY - 0.5f);
+    lBottom = (long)SDL_ceilf((a4_xClipWindow[3] + 0.5f) * xScaleY - 0.5f);
+    if ( lLeft < 0 ) lLeft = 0;
+    if ( lTop < 0 ) lTop = 0;
+    if ( lRight > (long)gs_stExtent.width ) lRight = (long)gs_stExtent.width;
+    if ( lBottom > (long)gs_stExtent.height ) lBottom = (long)gs_stExtent.height;
+    if ( lRight <= lLeft || lBottom <= lTop )
+    {
+        return 1;
+    }
+    stScissor.offset.x = (int32_t)lLeft;
+    stScissor.offset.y = (int32_t)lTop;
+    stScissor.extent.width = (uint32_t)(lRight - lLeft);
+    stScissor.extent.height = (uint32_t)(lBottom - lTop);
+    M_VK(CmdSetScissor)(hCommands, 0, 1, &stScissor);
+    gs_bScissorClipped = 1;
+
+    M_VK(CmdBindVertexBuffers)(hCommands, 0, 1, &hBuffer, &ulVertexOffset);
+    gs_stBound.hVertexBuffer = VK_NULL_HANDLE;
+    M_VK(CmdBindIndexBuffer)(hCommands, hBuffer, ulIndexOffset, VK_INDEX_TYPE_UINT16);
+    M_VK(CmdDrawIndexed)(hCommands, ulNbIndices, 1, 0, 0, 0);
+#if defined(USE_PROFILER)
+    gs_lNbDraws++;
+    gs_lNbVertices += (long)ulNbIndices;
+#endif /* USE_PROFILER */
+    return 1;
 }
 
 /*

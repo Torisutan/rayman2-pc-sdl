@@ -3829,6 +3829,33 @@ lists), none over 65536 vertices, none refused by the driver. x64 under the vali
 `--dx6` of the relocated build 5/5 identical to V1b's; the native build's `--vk` suite (twins made)
 5/5 identical to its `--gl3` suite (none); Linux x64 builds.
 
+**V1d done (10.12.2026): objects transformed on the GPU, with the CPU's colours.** In
+`GLI_PC_fn_vSendTriangleElement` (`GLI/Object.c`, fenced), after the element's colours are packed,
+`GLI_fn_bHwSendElement` (`GLI/GLI_hwdrv.c`) sends the element's GPU twin in place of the clip
+send when the PC branch would draw it as the twin can: UVs of the element (not the environment
+map), no water culled-vertex test, no water flag clip, no sinus effect, not the menu. It passes the
+camera (view = camera matrix; projection = the PC branch's screen scale and centre, 0.25/z as the
+depth; near plane; clip window), the object's matrix (current matrix), and per draw
+(`GLI_tdstHwDraw`, `GLI/hwdrv_st.h`): the packed colours and fog of the object's points (the CPU's
+lighting, `GLI_ScreenPoint`, `GLI_aDEF_stColorsRLIS`), the UV offset and scale of the PC branch's
+pipeline, the backface side (`GLI_C_lHwCull*`, the PC branch's selection), the z-sorting depth
+bias. Material `GLI_C_lHwMaterialOfStates`: the driver draws with the device states the material
+selection just set. The driver refuses (the PC branch draws) a draw it cannot place: an element in
+the z-sorted list mode (transparent: drawn later, sorted), no clip distances on the device, more
+points than one draw's data range. Driver: vertex shader `GLI_HwElement.vert` (object, view,
+projection; the TL vertex shader's screen mapping and reverse depth, the bias added in screen
+depth as the PC branch adds it; near plane as a clip distance; colour and fog per point from a
+storage buffer, the element vertex's point index), the TL fragment shader, pipelines keyed by the
+states plus cull side, the clip window as the scissor. Element sends refused: none; about 3/4 of
+the element sends of a level are drawn by the GPU, the rest are transparent. Measured
+(`build-vkw` native, branch on vs `R2_GLI_HW=0`, read-back of the same frames): Morb_00, Water_10,
+Chase_10, Rodeo_10, Learn_10, Ski_10 at most 0.03% of pixels over the tolerance; large surfaces
+cut by the screen edges are a few levels brighter on average through the GPU (V1d2). Suites
+(states, not pixels): relocated build `--vk --gl3 --dx6` 5/5 identical to V1c; native build branch
+on vs off 5/5 identical except the driver's input hash (`drv.3d`), off 5/5 identical to V1c's
+native `--vk`. x64 under the validation layer over the 70 levels: no errors; two performance
+warnings, the normal and tangent attributes not read yet (V1e reads the normals). Linux x64 builds.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).

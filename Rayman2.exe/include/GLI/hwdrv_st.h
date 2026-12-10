@@ -29,8 +29,11 @@
         the scene list entry of the next elements' object
     void GLI_DRV_vSetObjectLights(long lNbLights, const long *d_lLight)
         the object's lights: indices into the frame's light buffer
-    void GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement, long lMaterial)
-        one element of the current object, with its material table index
+    long GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement, long lMaterial,
+                                              const GLI_tdstHwDraw *)
+        one element of the current object, with its material table index (GLI_C_lHwMaterialOfStates:
+        the device states the PC branch's material selection set) and what the CPU computed for
+        it (NULL: nothing); 0 when the driver does not draw it (the PC branch draws it)
  =======================================================================================
  */
 
@@ -61,6 +64,7 @@ typedef struct GLI_tdstHwElementDesc_
     const MTH_tdxReal       *d_xUV;         /* 2 per vertex */
     long                    lNbTriangles;
     const unsigned short    *d_uwIndex;     /* 3 per triangle */
+    const unsigned short    *d_uwPoint;     /* the object's point of each vertex */
 } GLI_tdstHwElementDesc;
 
 /* No normal or height map in a material table entry */
@@ -89,6 +93,8 @@ typedef struct GLI_tdstHwCamera_
     GLI_tdstHwMatrix        stView;
     GLI_tdstHwMatrix        stProjection;
     MTH_tdxReal             a2_xJitter[2];  /* in pixels */
+    MTH_tdxReal             xNear;          /* camera space depth of the near clipping plane */
+    MTH_tdxReal             a4_xClipWindow[4]; /* left, right, top, bottom, in pixels */
 } GLI_tdstHwCamera;
 
 /* A light of the frame's light buffer: the parameters of the PC light pipeline's
@@ -129,5 +135,30 @@ typedef struct GLI_tdstHwObject_
     GLI_tdstHwMatrix        stMatrix;       /* object to world */
     GLI_tdstHwMatrix        stPreviousMatrix; /* the previous frame's, for motion vectors */
 } GLI_tdstHwObject;
+
+/* The element is drawn with the device states set by the PC branch's material selection,
+   not with a material table entry */
+#define GLI_C_lHwMaterialOfStates   (-1)
+
+/* Faces culled by their screen winding (the PC branch's two backface tests) */
+#define GLI_C_lHwCullNone           0
+#define GLI_C_lHwCullNegative       1   /* screen cross product below 0 */
+#define GLI_C_lHwCullPositive       2   /* screen cross product above 0 */
+
+/* What the CPU computed for an element's draw: per point of the object its packed colour
+   and its fog (the PC branch's vertex colour and specular), the UV scrolling and scaling of
+   the current texture, the face culling and the offset of the screen depth (1/z) */
+typedef struct GLI_tdstHwDraw_
+{
+    long                    lNbPoints;
+    const void              *p_vColor;      /* 32-bit packed colours, lColorStride bytes apart */
+    long                    lColorStride;
+    const void              *p_vFog;        /* 32-bit, lFogStride bytes apart; NULL: no fog */
+    long                    lFogStride;
+    MTH_tdxReal             a2_xAddUV[2];
+    MTH_tdxReal             a2_xScaleUV[2];
+    long                    lCull;          /* GLI_C_lHwCull* */
+    MTH_tdxReal             xDepthOffset;   /* added to 1/z */
+} GLI_tdstHwDraw;
 
 #endif /* GLI_HWDRV_ST_H */

@@ -41,6 +41,7 @@ VkQueue          GLI_g_hVKQueue = VK_NULL_HANDLE;
 VkSurfaceKHR     GLI_g_hVKSurface = VK_NULL_HANDLE;
 unsigned long    GLI_g_ulVKQueueFamily = 0;
 VkPhysicalDeviceProperties GLI_g_stVKDeviceProperties;
+long GLI_g_bVKClipDistance = 0;    /* the device has clip distances (vk_hw.c) */
 char             GLI_g_szVKDeviceName[256];
 
 static long gs_bInstanceTried = 0;      /* the instance is made once, or never */
@@ -360,6 +361,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
 #if defined(WIDE_POINTERS)
     VkPhysicalDeviceVulkan12Features stFeatures12;
 #endif /* WIDE_POINTERS */
+    VkPhysicalDeviceFeatures2 stFeatures;
+    VkPhysicalDeviceFeatures2 stSupported;
     VkPhysicalDevicePresentIdFeaturesKHR stPresentId;
     VkPhysicalDevicePresentWaitFeaturesKHR stPresentWait;
     long bPresentWait;
@@ -431,9 +434,18 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     stFeatures12.pNext = stFeatures13.pNext;
     stFeatures13.pNext = &stFeatures12;
 #endif /* WIDE_POINTERS */
+    /* clip distances: the resident elements' near plane (vk_hw.c; without them the PC branch
+       draws every element) */
+    memset(&stSupported, 0, sizeof(stSupported));
+    stSupported.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    M_VK(GetPhysicalDeviceFeatures2)(GLI_g_hVKPhysicalDevice, &stSupported);
+    memset(&stFeatures, 0, sizeof(stFeatures));
+    stFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    stFeatures.features.shaderClipDistance = stSupported.features.shaderClipDistance;
+    stFeatures.pNext = &stFeatures13;
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-    stInfo.pNext = &stFeatures13;
+    stInfo.pNext = &stFeatures;
     stInfo.queueCreateInfoCount = 1;
     stInfo.pQueueCreateInfos = &stQueue;
     stInfo.enabledExtensionCount = bPresentWait ? 3 : 1;
@@ -446,6 +458,7 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
         GLI_fn_vDestroyVKDevice();
         return 0;
     }
+    GLI_g_bVKClipDistance = stSupported.features.shaderClipDistance == VK_TRUE;
 #define GLI_M_VKF(Name)                                                                     \
     GLI_g_stVK.p_fn_##Name = (PFN_vk##Name)M_VK(GetDeviceProcAddr)(GLI_g_hVKDevice, "vk" #Name); \
     if ( GLI_g_stVK.p_fn_##Name == NULL ) { bOk = 0; }
