@@ -45,7 +45,7 @@ void (__cdecl *GLI_DRV_g_vFreeMaterials)(void);
 void (__cdecl *GLI_DRV_g_vSetCamera)(const GLI_tdstHwCamera *p_stCamera);
 void (__cdecl *GLI_DRV_g_vSetLights)(long lNbLights, const GLI_tdstHwLight *d_stLight);
 void (__cdecl *GLI_DRV_g_vSetObjectMatrix)(const GLI_tdstHwObject *p_stObject);
-void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const long *d_lLight);
+void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const GLI_tdstHwObjectLight *d_stLight);
 long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial,
                                                      const GLI_tdstHwDraw *p_stDraw);
 
@@ -421,35 +421,115 @@ extern unsigned char GLI_PC_g_aucActiveLightForChar[300];
 extern unsigned long GLI_PC_g_ulWaterDepthColorFlags;
 extern int g_lActiveLightCount;
 
+extern unsigned long __fastcall GLI_PC_fn_ulClassifyLightVsSphere(struct GLI_tdstLight_ *p_stLight,
+                                                                 GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals);
+
+/* the current object's lighting (GLI_fn_vHwSetObjectLighting) */
 static const ISI_tdstColor *GLI_gs_d_stHwStartColors = NULL;
-static long GLI_gs_bHwSinusColors = 0;
+static GLI_tdstHwObjectLight GLI_gs_a_stHwObjectLight[GLI_C_lHwMaxObjectLights];
+static long GLI_gs_lHwNbObjectLights = 0;
+static long GLI_gs_bHwLightsOnCPU = 0;
 
-void GLI_fn_vHwSetObjectStartColors(const struct ISI_tdstColor_ *d_stRLI, long bSinusColors)
+/* The object's start colours and the lights the driver computes, with the terms the PC light
+   pipeline computes per object (GLI_vSendObjectToLights and the functions it calls), in its
+   order; the CPU's colours hold more when the sinus effect rewrote the start colours, the
+   water depth colour is on, a spot or box light lights the object or it has more lights than
+   the driver takes. The ambient light adds to the element's colour terms. */
+void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals,
+                                 const struct ISI_tdstColor_ *d_stRLI, long bSinusColors)
 {
-    GLI_gs_d_stHwStartColors = d_stRLI;
-    GLI_gs_bHwSinusColors = bSinusColors;
-}
-
-/* the CPU's colours of the current object hold terms of the light pipeline beyond its start
-   colour: a light that adds per point (all types but the ambient one, which adds to the
-   object's colour terms), the water depth colour, the sinus effect's colours */
-static long GLI_fn_bHwLightsOnCPU(void)
-{
+    POS_tdstCompletePosition *p_stMatrix = p_stGlobals->gs_st_CurrentMatrix;
+    POS_tdstCompletePosition stInverse;
+    POS_tdstCompletePosition stCombined;
+    MTH_tdxReal xMaxScale;
+    long bInverse = 0;
     long lLight;
 
-    if ( GLI_gs_bHwSinusColors )
-        return 1;
-    if ( (GLI_M_WaterDepthColorFlags & 1UL) != 0 && (GLI_M_WaterDepthColorFlags & GLI_C_lWaterPlaneNoFog) == 0 )
-        return 1;
+    GLI_gs_d_stHwStartColors = d_stRLI;
+    GLI_gs_lHwNbObjectLights = 0;
+    GLI_gs_bHwLightsOnCPU = bSinusColors
+        || ((GLI_M_WaterDepthColorFlags & 1UL) != 0 && (GLI_M_WaterDepthColorFlags & GLI_C_lWaterPlaneNoFog) == 0);
+    xMaxScale = POS_fn_xGetMaxScale(p_stMatrix);
     for ( lLight = 0 ; lLight < g_lActiveLightCount ; lLight++ )
     {
         struct GLI_tdstLight_ *p_stLight = GLI_gs_aDEF_p_CurrentListOfLight[lLight];
+        GLI_tdstHwObjectLight *p_stHw;
+        unsigned char ucIsAlpha;
 
-        if ( p_stLight != NULL && p_stLight->bValid != 0 && GLI_PC_g_aucActiveLightForChar[lLight] != 0
-             && p_stLight->lTypeOfLight != 4 )
-            return 1;
+        if ( p_stLight == NULL || p_stLight->bValid == 0 || GLI_PC_g_aucActiveLightForChar[lLight] == 0
+             || p_stLight->lTypeOfLight == 4 )
+            continue;
+        if ( p_stLight->lTypeOfLight != 1 && p_stLight->lTypeOfLight != 2 )
+        {
+            GLI_gs_bHwLightsOnCPU = 1;
+            continue;
+        }
+        if ( p_stLight->lTypeOfLight == 2 && GLI_PC_fn_ulClassifyLightVsSphere(p_stLight, p_stGlobals) == 0 )
+            continue;
+        if ( GLI_gs_lHwNbObjectLights == GLI_C_lHwMaxObjectLights )
+        {
+            GLI_gs_bHwLightsOnCPU = 1;
+            continue;
+        }
+        p_stHw = &GLI_gs_a_stHwObjectLight[GLI_gs_lHwNbObjectLights++];
+        memset(p_stHw, 0, sizeof(*p_stHw));
+        p_stHw->stColor = p_stLight->stColor;
+        p_stHw->xMaxScale = xMaxScale;
+        ucIsAlpha = p_stLight->ucIsAlpha;
+        if ( p_stLight->lTypeOfLight == 1 )
+        {
+            /* GLI_PC_fn_vOffsetVerticesByLightProjection: the light's z row through the
+               object's rotation */
+            MTH3D_tdstMatrix *p_stRotation = &p_stMatrix->stRotationMatrix;
+            MTH_tdxReal xL3C = p_stLight->stMatrix.stRotationMatrix.stCol_0.xZ;
+            MTH_tdxReal xL48 = p_stLight->stMatrix.stRotationMatrix.stCol_1.xZ;
+            MTH_tdxReal xL54 = p_stLight->stMatrix.stRotationMatrix.stCol_2.xZ;
+
+            p_stHw->lKind = GLI_C_lHwLightParallel;
+            p_stHw->lChannels = ucIsAlpha == 0 ? 0 : ucIsAlpha == 1 ? 1 : 2;
+            p_stHw->stVector.xX = xL54 * p_stRotation->stCol_0.xZ + xL48 * p_stRotation->stCol_0.xY
+                                  + xL3C * p_stRotation->stCol_0.xX;
+            p_stHw->stVector.xY = xL54 * p_stRotation->stCol_1.xZ + xL48 * p_stRotation->stCol_1.xY
+                                  + xL3C * p_stRotation->stCol_1.xX;
+            p_stHw->stVector.xZ = xL54 * p_stRotation->stCol_2.xZ + xL48 * p_stRotation->stCol_2.xY
+                                  + xL3C * p_stRotation->stCol_2.xX;
+            continue;
+        }
+        p_stHw->xNear2 = p_stLight->xNear * p_stLight->xNear;
+        p_stHw->xFar2 = p_stLight->xFar * p_stLight->xFar;
+        POS_fn_vMulMatrixMatrix(&stCombined, p_stGlobals->gs_st_CameraMatrix, &p_stLight->stMatrix);
+        POS_fn_vGetTranslationVector(&stCombined, &p_stHw->stCameraOrigin);
+        if ( p_stLight->bIsPainting != 0 )
+        {
+            /* GLI_PC_fn_vAccumulateLightAttenuatedColor */
+            p_stHw->lKind = GLI_C_lHwLightPainting;
+            p_stHw->lChannels = ucIsAlpha == 0 ? 0 : ucIsAlpha == 1 ? 1 : 2;
+            p_stHw->xSpan = p_stHw->xNear2 == p_stHw->xFar2 ? 1.0f : 1.0f / (p_stHw->xFar2 - p_stHw->xNear2);
+            continue;
+        }
+        /* GLI_PC_fn_vDispatchLightAccumulation: the light's position in object space */
+        p_stHw->lChannels = ucIsAlpha == 1 ? 1 : ucIsAlpha == 2 ? 2 : 0;
+        if ( !bInverse )
+        {
+            POS_fn_vInvertMatrix(&stInverse, p_stMatrix);
+            bInverse = 1;
+        }
+        MTH3D_M_vMulMatrixVector(&p_stHw->stVector, &stInverse.stTransformMatrix,
+                                 &p_stLight->stMatrix.stTranslationVector);
+        MTH3D_M_vAddVector(&p_stHw->stVector, &stInverse.stTranslationVector, &p_stHw->stVector);
+        if ( MTH_M_xAbs(xMaxScale - 1.0f) < 0.05 )
+        {
+            /* GLI_PC_fn_vAccumulateLightNormalGated */
+            p_stHw->lKind = GLI_C_lHwLightSpherical;
+            p_stHw->xSpan = p_stHw->xNear2 != p_stHw->xFar2 ? 1.0f / (p_stHw->xFar2 - p_stHw->xNear2) : 1.0f;
+        }
+        else
+        {
+            /* GLI_PC_fn_vAccumulateLightScaledNormalGated */
+            p_stHw->lKind = GLI_C_lHwLightSphericalScaled;
+            p_stHw->xSpan = p_stHw->xNear2 != p_stHw->xFar2 ? xMaxScale / (p_stHw->xFar2 - p_stHw->xNear2) : xMaxScale;
+        }
     }
-    return 0;
 }
 
 static long GLI_fn_bHwBranchWanted(void)
@@ -550,11 +630,12 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     stDraw.stColorsMul = p_stGlobals->GLI_stColorsMul;
     stDraw.stColorsAdd = p_stGlobals->GLI_stColorsAdd;
     stDraw.bAlphaPerPoint = (lDrawMask & GLI_C_lIsNotLightAlphaSensitive) == 0;
-    if ( GLI_fn_bHwLightsOnCPU() )
+    if ( GLI_gs_bHwLightsOnCPU )
         stDraw.ulFlags |= GLI_C_ulHwDrawLightsOnCPU;
 
     GLI_DRV_g_vSetCamera(&stCamera);
     GLI_DRV_g_vSetObjectMatrix(&stObject);
+    GLI_DRV_g_vSetObjectLights(GLI_gs_lHwNbObjectLights, GLI_gs_a_stHwObjectLight);
     if ( !GLI_DRV_g_xSendElementIndexedTriangles(hHwElement, GLI_C_lHwMaterialOfStates, &stDraw) )
         return 0;
     /* as the PC branch's send */

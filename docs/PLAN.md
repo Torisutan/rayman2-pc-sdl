@@ -3935,6 +3935,40 @@ level). Each draw's data now holds 4 words per point (range 64 KB, 16 MB per fra
 validation layer with the check on: no errors (the two unread-attribute warnings). Linux x64
 builds. The light buffer and object light set move to V1e3, where the shader first uses them.
 
+**V1e3 done (10.12.2026): parallel, spherical and ambient lights in the shader.** The ambient
+light needs nothing more: the PC branch folds it into the element's colour terms
+(`GLI_stColorsAdd = RLIA * ColorsMul + ...`, `GLI/Object.c`), which V1e2 already hands over. For
+the others the engine hands the driver each object's lights with the terms the PC light
+pipeline computes per object (`GLI_tdstHwObjectLight` through `GLI_DRV_vSetObjectLights`, which
+now takes them in place of indices into a frame light buffer; interface version 2):
+`GLI_fn_vHwSetObjectLighting` (`GLI/GLI_hwdrv.c`, the Object.c hook of V1e2 renamed, called with
+the engine globals) walks the light list as `GLI_vSendObjectToLights` does (valid, enabled for
+the character, the spherical light's bounding-sphere test) and computes with the engine's own
+code what the CPU computes once per object: the parallel light's axis through the object's
+rotation, the spherical light's position in object space (`POS_fn_vInvertMatrix`) and camera
+space, the matrix's largest scale and the branch it chooses (painting; scale within 0.05 of 1:
+object space distance; else camera space distance times the scale), and the channels the
+light's `ucIsAlpha` gives each formula. The per-point part is in `GLI_HwElement.vert`
+(`GLI_fn_vLightColor`), in the CPU's order of lights and operations (`precise`, the squared
+distance given up part by part at far^2 as the CPU does), with the exact inverse square root
+where the CPU uses its table one. At most 8 lights per object (`GLI_C_lHwMaxObjectLights`);
+spot and box lights, more lights, the water depth colour and the sinus colours still mark the
+draw `GLI_C_ulHwDrawLightsOnCPU`. The per-draw frame light buffer (`GLI_DRV_vSetLights`) stays
+unused: a frame buffer gains nothing while every object's terms are computed on the CPU.
+Measured, 70 levels in one run (x86 native, `R2_VK_LIGHTCHECK`): 12 209 341 points compared,
+none off by more than one level (largest difference 1 on 23 levels, 0 on 46: the approximate
+inverse square root), 823 421 still lit on the CPU (was 7 680 489); negative control (lights
+dropped in the driver): 4 372 371 off. Every kind occurs: parallel 268 917 object sends,
+spherical 40 068, scaled 16 205 (24 levels), painting 37 235 (23 levels). Suites: relocated build
+`--vk --gl3 --dx6` 5/5 identical to V1e2; x64 under the validation layer with the check on: no
+errors, 12 797 999 points compared, none off. The native suite differs from V1e2 only in
+`drv.3d`, and only without presents: the suites present no frame by default (`--present 0`),
+so the driver's frame never closes and its per-frame data of the resident elements (16 MB) fills;
+from then on every element goes to the PC branch, earlier now that a draw carries its lights.
+With `--present 1` both versions send the same elements on every frame of all 5 scenarios
+(0 failed allocations). `drv.3d` of a native run without presents measures that buffer, not the
+branch: compare native suites with `--present 1` or `--report drv.3d`.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).

@@ -310,7 +310,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
     }
 
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
-    GLI_fn_vHwSetObjectStartColors(
+    GLI_fn_vHwSetObjectLighting(GLI_BIG_GLOBALS,
         (p_stListOfRLI != NULL && (lMask & GLI_C_lIsUseRLI) != 0) ? p_stListOfRLI : NULL,
         p_stListOfRLI != NULL && (lMask & GLI_C_lIsUseRLI) != 0
         && ((lMask & GLI_C_lIsNotSinusEffectOnRLI) == 0 || g_cSinusEffectState == 3));

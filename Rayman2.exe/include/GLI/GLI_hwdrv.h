@@ -19,7 +19,7 @@ extern void (__cdecl *GLI_DRV_g_vFreeMaterials)(void);
 extern void (__cdecl *GLI_DRV_g_vSetCamera)(const GLI_tdstHwCamera *p_stCamera);
 extern void (__cdecl *GLI_DRV_g_vSetLights)(long lNbLights, const GLI_tdstHwLight *d_stLight);
 extern void (__cdecl *GLI_DRV_g_vSetObjectMatrix)(const GLI_tdstHwObject *p_stObject);
-extern void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const long *d_lLight);
+extern void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const GLI_tdstHwObjectLight *d_stLight);
 extern long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial,
                                                             const GLI_tdstHwDraw *p_stDraw);
 
@@ -67,9 +67,10 @@ struct ISI_tdstColor_;
 /*       0 when the PC branch draws it */
 /**********************************************************************************************/
 long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, short sIndex);
-/* the object's start colours (its RLI list, NULL: none) and whether the sinus effect
-   rewrote them, before its lights are computed */
-void GLI_fn_vHwSetObjectStartColors(const struct ISI_tdstColor_ *d_stRLI, long bSinusColors);
+/* the object's lighting before the PC light pipeline computes it: its start colours (its RLI
+   list, NULL: none), whether the sinus effect rewrote them, and its lights' terms */
+void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals,
+                                 const struct ISI_tdstColor_ *d_stRLI, long bSinusColors);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_hHwElement */

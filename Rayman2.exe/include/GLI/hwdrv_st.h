@@ -27,8 +27,9 @@
         the frame's light buffer: every light of the frame
     void GLI_DRV_vSetObjectMatrix(const GLI_tdstHwObject *)
         the scene list entry of the next elements' object
-    void GLI_DRV_vSetObjectLights(long lNbLights, const long *d_lLight)
-        the object's lights: indices into the frame's light buffer
+    void GLI_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObjectLight *d_stLight)
+        the lights the driver computes for the next elements' object (at most
+        GLI_C_lHwMaxObjectLights), with the terms the PC light pipeline computes per object
     long GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement, long lMaterial,
                                               const GLI_tdstHwDraw *)
         one element of the current object, with its material table index (GLI_C_lHwMaterialOfStates:
@@ -42,7 +43,7 @@
 
 /* The interface version a driver answers in "Hardware" (a long); a driver answering
    another one is bound without the hardware branch */
-#define GLI_C_lHardwareVersion      1
+#define GLI_C_lHardwareVersion      2
 
 /* A resident element of the driver (GLI_DRV_xLoadElementIndexedTriangles); NULL: none */
 typedef struct GLI_tdstHwElement_ *GLI_tdxHandleToHwElement;
@@ -123,6 +124,32 @@ typedef struct GLI_tdstHwLight_
     unsigned char           bIsPainting;
 } GLI_tdstHwLight;
 
+/* The kinds of an object's light, the PC light pipeline's formulas per point
+   (GLI/pc_light_pipeline.c) */
+#define GLI_C_lHwLightParallel          1   /* subtracts colour * (normal . axis) where negative */
+#define GLI_C_lHwLightSpherical         2   /* facing points, by the object space distance */
+#define GLI_C_lHwLightSphericalScaled   3   /* facing points, by the camera space distance (an object
+                                               matrix whose largest scale is not near 1) */
+#define GLI_C_lHwLightPainting          4   /* every point, by the camera space distance */
+#define GLI_C_lHwMaxObjectLights        8
+
+/* A light of an object as its formula reads it: lChannels the light's ucIsAlpha (0 RGBA,
+   1 alpha, 2 RGB), stVector the parallel light's axis against the object's normals or the
+   spherical light's position in object space, xSpan 1 / (far^2 - near^2) (times the
+   largest scale for the scaled kind; 1 when they are equal) */
+typedef struct GLI_tdstHwObjectLight_
+{
+    long                    lKind;          /* GLI_C_lHwLight* */
+    long                    lChannels;
+    GEO_tdstColor           stColor;
+    MTH3D_tdstVector        stVector;
+    MTH3D_tdstVector        stCameraOrigin; /* the light's position, camera space */
+    MTH_tdxReal             xNear2;
+    MTH_tdxReal             xFar2;
+    MTH_tdxReal             xSpan;
+    MTH_tdxReal             xMaxScale;      /* the object matrix's largest scale */
+} GLI_tdstHwObjectLight;
+
 /* The object is visible in the frame's view (an entry may be sent only for reflections
    and shadows) */
 #define GLI_C_ulHwObjectVisible     0x00000001ul
@@ -145,8 +172,9 @@ typedef struct GLI_tdstHwObject_
 #define GLI_C_lHwCullNegative       1   /* screen cross product below 0 */
 #define GLI_C_lHwCullPositive       2   /* screen cross product above 0 */
 
-/* The CPU's packed colours hold terms the driver's lighting does not compute yet (lights,
-   the water depth colour, the sinus effect's colours): the driver draws the CPU's colours */
+/* The CPU's packed colours hold terms the driver's lighting does not compute yet (spot and
+   box lights, more than GLI_C_lHwMaxObjectLights lights, the water depth colour, the sinus
+   effect's colours): the driver draws the CPU's colours */
 #define GLI_C_ulHwDrawLightsOnCPU   0x00000001ul
 /* What the CPU computed for an element's draw: per point of the object its packed colour
    and its fog (the PC branch's vertex colour and specular), the UV scrolling and scaling of

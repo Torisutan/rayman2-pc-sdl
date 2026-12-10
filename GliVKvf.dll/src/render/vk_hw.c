@@ -37,6 +37,16 @@
 /* the driver's own z-sorted list is being filled (GLI_DRV_vDoOpaqueTextureSelection) */
 #define C_lHwListMode           0x8000l
 
+/* a light of the per-draw data (GLI_HwElement.vert: GLI_tdstHwLightData) */
+typedef struct GLI_tdstHwLightData_
+{
+    float           a4_xColor[4];
+    float           a4_xVector[4];      /* axis or object space position, near^2 */
+    float           a4_xCameraOrigin[4];/* camera space position, far^2 */
+    float           a4_xFactors[4];     /* span, largest scale */
+    uint32_t        a4_ulKind[4];       /* kind, channels */
+} GLI_tdstHwLightData;
+
 /* the per-draw data (GLI_HwElement.vert: GLI_tdstHwDrawData) before the points' colours */
 typedef struct GLI_tdstHwDrawData_
 {
@@ -48,6 +58,8 @@ typedef struct GLI_tdstHwDrawData_
     float           a4_xColorsMul[4];   /* the element's colour terms */
     float           a4_xColorsAdd[4];
     uint32_t        a4_ulFlags[4];      /* fog per point, alpha per point, start colours, CPU terms */
+    uint32_t        a4_ulLights[4];     /* the lights' count */
+    GLI_tdstHwLightData a_stLight[GLI_C_lHwMaxObjectLights];
 } GLI_tdstHwDrawData;
 /* per point after it: packed colour, fog, start colour (4 x 16 bits) */
 #define C_lHwPointWords         4
@@ -102,6 +114,8 @@ static long gs_lNewRefused = 0;
 /* the camera and the object of the next draws */
 static GLI_tdstHwCamera gs_stCamera;
 static GLI_tdstHwObject gs_stObject;
+static GLI_tdstHwObjectLight gs_a_stObjectLight[GLI_C_lHwMaxObjectLights];
+static long gs_lNbObjectLights = 0;
 
 /* ---- chunks ------------------------------------------------------------------------ */
 
@@ -538,10 +552,18 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectMatrix(const GLI_tdstHwObje
     }
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, const long *d_lLight)
+__declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObjectLight *d_stLight)
 {
-    (void)lNbLights;
-    (void)d_lLight;
+    if ( lNbLights < 0 || d_stLight == NULL )
+    {
+        lNbLights = 0;
+    }
+    if ( lNbLights > GLI_C_lHwMaxObjectLights )
+    {
+        lNbLights = GLI_C_lHwMaxObjectLights;
+    }
+    memcpy(gs_a_stObjectLight, d_stLight, (size_t)lNbLights * sizeof(GLI_tdstHwObjectLight));
+    gs_lNbObjectLights = lNbLights;
 }
 
 __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
@@ -591,6 +613,32 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     p_stData->a4_ulFlags[1] = p_stDraw->bAlphaPerPoint != 0;
     p_stData->a4_ulFlags[2] = p_stDraw->d_wStartColor != NULL;
     p_stData->a4_ulFlags[3] = (p_stDraw->ulFlags & GLI_C_ulHwDrawLightsOnCPU) != 0;
+    p_stData->a4_ulLights[0] = (uint32_t)gs_lNbObjectLights;
+    p_stData->a4_ulLights[1] = p_stData->a4_ulLights[2] = p_stData->a4_ulLights[3] = 0;
+    for ( lPoint = 0 ; lPoint < gs_lNbObjectLights ; lPoint++ )
+    {
+        const GLI_tdstHwObjectLight *p_stLight = &gs_a_stObjectLight[lPoint];
+        GLI_tdstHwLightData *p_stOut = &p_stData->a_stLight[lPoint];
+
+        p_stOut->a4_xColor[0] = p_stLight->stColor.xR;
+        p_stOut->a4_xColor[1] = p_stLight->stColor.xG;
+        p_stOut->a4_xColor[2] = p_stLight->stColor.xB;
+        p_stOut->a4_xColor[3] = p_stLight->stColor.xA;
+        p_stOut->a4_xVector[0] = p_stLight->stVector.xX;
+        p_stOut->a4_xVector[1] = p_stLight->stVector.xY;
+        p_stOut->a4_xVector[2] = p_stLight->stVector.xZ;
+        p_stOut->a4_xVector[3] = p_stLight->xNear2;
+        p_stOut->a4_xCameraOrigin[0] = p_stLight->stCameraOrigin.xX;
+        p_stOut->a4_xCameraOrigin[1] = p_stLight->stCameraOrigin.xY;
+        p_stOut->a4_xCameraOrigin[2] = p_stLight->stCameraOrigin.xZ;
+        p_stOut->a4_xCameraOrigin[3] = p_stLight->xFar2;
+        p_stOut->a4_xFactors[0] = p_stLight->xSpan;
+        p_stOut->a4_xFactors[1] = p_stLight->xMaxScale;
+        p_stOut->a4_xFactors[2] = p_stOut->a4_xFactors[3] = 0.0f;
+        p_stOut->a4_ulKind[0] = (uint32_t)p_stLight->lKind;
+        p_stOut->a4_ulKind[1] = (uint32_t)p_stLight->lChannels;
+        p_stOut->a4_ulKind[2] = p_stOut->a4_ulKind[3] = 0;
+    }
     p_ulPoint = (uint32_t *)(p_stData + 1);
     for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )
     {

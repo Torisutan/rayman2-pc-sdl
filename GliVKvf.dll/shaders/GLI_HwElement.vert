@@ -25,6 +25,15 @@ layout(location = 1) in vec3 a_Normal;
 layout(location = 2) in vec2 a_UV;
 layout(location = 3) in vec4 a_Tangent;
 layout(location = 4) in uint a_Point;
+/* a light of the object, the PC light pipeline's terms per object (GLI_tdstHwObjectLight) */
+struct GLI_tdstHwLightData
+{
+    vec4  v_Color;
+    vec4  v_Vector;         /* xyz: the parallel light's axis or the light's object space position, w: near^2 */
+    vec4  v_CameraOrigin;   /* xyz: camera space position, w: far^2 */
+    vec4  v_Factors;        /* x: span, y: the object matrix's largest scale */
+    uvec4 v_Kind;           /* x: GLI_C_lHwLight*, y: channels (0 RGBA, 1 alpha, 2 RGB) */
+};
 layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
 {
     mat4  m_Object;
@@ -36,6 +45,8 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     vec4  v_ColorsAdd;
     uvec4 v_Flags;          /* x: fog per point, y: alpha per point, z: start colours,
                                w: the CPU's colours hold terms not computed here */
+    uvec4 v_Lights;         /* x: count */
+    GLI_tdstHwLightData a_stLight[8];
     uint  a_ulPoint[];      /* per point: packed colour, fog, start colour (4 x 16 bits) */
 } d;
 #ifdef GLI_HW_CHECK
@@ -92,6 +103,117 @@ vec4 GLI_fn_vStartColor(uint ulPoint)
                 bitfieldExtract(lBA, 0, 16), bitfieldExtract(lBA, 16, 16)) * 0.00390625;
 }
 
+/* a light's term added to the colour's channels */
+vec4 GLI_fn_vChannels(vec4 stColor, vec4 stSum, uint ulChannels)
+{
+    return vec4(ulChannels != 1u ? stSum.rgb : stColor.rgb, ulChannels != 2u ? stSum.a : stColor.a);
+}
+
+/* the normal dotted with a vector, in the CPU's order */
+float GLI_fn_xDot(vec3 stA, vec3 stB)
+{
+    precise float xDot = stA.x * stB.x + stA.y * stB.y + stA.z * stB.z;
+    return xDot;
+}
+
+/* the point's light colour: its start colour and the object's lights in their order, each
+   with the formula of the PC light pipeline (GLI/pc_light_pipeline.c) */
+vec4 GLI_fn_vLightColor(uint ulPoint, vec3 stCamera)
+{
+    vec4 stColor = GLI_fn_vStartColor(ulPoint);
+
+    for ( uint i = 0u ; i < d.v_Lights.x ; i++ )
+    {
+        uint ulKind = d.a_stLight[i].v_Kind.x;
+        uint ulChannels = d.a_stLight[i].v_Kind.y;
+        vec4 stLight = d.a_stLight[i].v_Color;
+        vec3 stVector = d.a_stLight[i].v_Vector.xyz;
+        float xNear2 = d.a_stLight[i].v_Vector.w;
+        float xFar2 = d.a_stLight[i].v_CameraOrigin.w;
+        float xSpan = d.a_stLight[i].v_Factors.x;
+        float xMaxScale = d.a_stLight[i].v_Factors.y;
+        precise float xFactor;
+        precise float xDot;
+
+        if ( ulKind == 1u )
+        {
+            /* parallel: subtracted where the normal's product with the axis is negative */
+            precise float xProj = stVector.x * a_Normal.x;
+            xProj = stVector.y * a_Normal.y + xProj;
+            xProj = stVector.z * a_Normal.z + xProj;
+            if ( (floatBitsToUint(xProj) & 0x80000000u) != 0u )
+            {
+                precise vec4 stSum = stColor - stLight * xProj;
+                stColor = GLI_fn_vChannels(stColor, stSum, ulChannels);
+            }
+            continue;
+        }
+        /* spherical: the squared distance, given up as soon as a part reaches far^2 */
+        precise vec3 stDiff = ulKind == 2u ? a_Position - stVector : d.a_stLight[i].v_CameraOrigin.xyz - stCamera;
+        precise float xSum = stDiff.x * stDiff.x;
+        if ( !(xSum < xFar2) )
+            continue;
+        xSum = stDiff.y * stDiff.y + xSum;
+        if ( !(xSum < xFar2) )
+            continue;
+        precise float xRsq = stDiff.z * stDiff.z + xSum;
+        if ( ulKind == 4u )
+        {
+            /* painting: by the distance alone */
+            if ( xNear2 <= xRsq )
+            {
+                if ( xFar2 <= xRsq )
+                    continue;
+                xFactor = (xFar2 - xRsq) * xMaxScale * xSpan;
+            }
+            else
+            {
+                xFactor = xRsq == 0.0 ? 1.0 : xMaxScale;
+            }
+        }
+        else if ( ulKind == 2u )
+        {
+            /* facing points, object space distance */
+            if ( !(xRsq < xNear2) && !(xRsq < xFar2) )
+                continue;
+            xDot = GLI_fn_xDot(a_Normal, stDiff);
+            if ( !(xDot < 0.0) )
+                continue;
+            if ( xRsq < xNear2 )
+                xFactor = -(inversesqrt(xRsq) * xDot);
+            else
+                xFactor = (xRsq - xFar2) * inversesqrt(xRsq) * xSpan * xDot;
+        }
+        else
+        {
+            /* facing points, camera space distance, the matrix's scale */
+            if ( xNear2 <= xRsq )
+            {
+                if ( !(xRsq < xFar2) )
+                    continue;
+                xDot = GLI_fn_xDot(a_Normal, a_Position - stVector);
+                if ( !(xDot < 0.0) )
+                    continue;
+                xFactor = (xRsq - xFar2) * inversesqrt(xRsq) * xSpan * xDot;
+            }
+            else if ( xRsq == 0.0 )
+            {
+                xFactor = 1.0;
+            }
+            else
+            {
+                xDot = GLI_fn_xDot(a_Normal, a_Position - stVector);
+                if ( !(xDot < 0.0) )
+                    continue;
+                xFactor = -(inversesqrt(xRsq) * xMaxScale * xDot);
+            }
+        }
+        precise vec4 stSum = stLight * xFactor + stColor;
+        stColor = GLI_fn_vChannels(stColor, stSum, ulChannels);
+    }
+    return stColor;
+}
+
 /* the packed colour (A, R, G, B from the high byte down) of a point's light colour */
 uint GLI_fn_ulPackColor(vec4 stColor)
 {
@@ -115,7 +237,7 @@ void main()
 #ifdef GLI_HW_CHECK
     if ( d.v_Flags.w == 0u )
     {
-        uvec4 a4_ulMine = (uvec4(GLI_fn_ulPackColor(GLI_fn_vStartColor(a_Point))) >> uvec4(0, 8, 16, 24)) & 0xffu;
+        uvec4 a4_ulMine = (uvec4(GLI_fn_ulPackColor(GLI_fn_vLightColor(a_Point, cam.xyz))) >> uvec4(0, 8, 16, 24)) & 0xffu;
         uvec4 a4_ulCPU = (uvec4(ulColor) >> uvec4(0, 8, 16, 24)) & 0xffu;
         uvec4 a4_ulDiff = uvec4(abs(ivec4(a4_ulMine) - ivec4(a4_ulCPU)));
         uint ulDiff = max(max(a4_ulDiff.x, a4_ulDiff.y), max(a4_ulDiff.z, a4_ulDiff.w));
