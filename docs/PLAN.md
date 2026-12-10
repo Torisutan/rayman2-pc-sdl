@@ -3295,8 +3295,11 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     the pack detection `8c05c036` again; called from procedure 375's handler and from the frame
     function at r2dc line 69484/69546), and the pair `8c0652e0` / `8c06536c` (same prologue,
     called from `8c066576`). The pause stop is a fork choice (U1), not one of these sites; the
-    Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) does not compile at present
-    (`DCLevel.c`, `GLI_pvrtex.c`, unrelated to rumble).
+    Dreamcast-mode build (`R2_DREAMCAST_LEVELS`) compiles again (D1, 10.12.2026: the
+    super-object's link fields and the texture struct's tag had been renamed upstream). Its
+    first suite (`build/regress/d1_dc`, the baseline from now on): Morb_00 and Water_10 run to
+    the end, the Menu ends 0xC000041D at frame 1159, Ski_10 (404) and Boat01 (512) fault
+    0xC0000005; no earlier suite of this build exists to compare.
   - *Entry (U2, 09.12.2026):* `GAM_fn_vSetRumble` (off: requests are dropped, the motors stop at
     once), ubi.ini `Rumble` (default 1), Port Options entry 6 of 7 (text 19007, "RUMBLE - ON/OFF"
     in five languages, drafts), the page's maximum. Page run: entry 6 confirmed writes `Rumble=0`,

@@ -188,9 +188,9 @@ static void fn_vDCFixCharacters(void)
         fn_vDCConvertMatrix(p_ucEntry + 0xC, (unsigned char *)p_stPerso->h_3dData + 0x18);
         memcpy(&p_stSuperObject->fTransparenceLevel, p_ucEntry + 8, 4);
         memcpy(&p_stSuperObject->ulFlags, p_ucEntry + 0x74, 4);
-        memcpy(&p_stSuperObject->p_stNextBrother, p_ucEntry + 0x78, sizeof(void *));
-        memcpy(&p_stSuperObject->p_stPrevBrother, p_ucEntry + 0x7C, sizeof(void *));
-        memcpy(&p_stSuperObject->p_stFather, p_ucEntry + 0x80, sizeof(void *));
+        memcpy(&p_stSuperObject->hNextBrotherDyn, p_ucEntry + 0x78, sizeof(void *));
+        memcpy(&p_stSuperObject->hPrevBrotherDyn, p_ucEntry + 0x7C, sizeof(void *));
+        memcpy(&p_stSuperObject->hFatherDyn, p_ucEntry + 0x80, sizeof(void *));
         if (!gs_bDCFirstLevelDone)
             h_StdGame->ucMiscFlags &= 0xF7;
         else if (p_stPerso->h_Dynam != NULL)

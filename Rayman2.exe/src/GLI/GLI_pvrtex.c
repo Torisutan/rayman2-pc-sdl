@@ -26,7 +26,7 @@
 
 typedef struct tdstPvrTexture_
 {
-    struct GLI_tdstTexture *p_stTexture;
+    struct GLI_tdstTexture_ *p_stTexture;
     const unsigned char *p_ucData;
     long lSize;
 } tdstPvrTexture;
@@ -39,7 +39,7 @@ void GLI_fn_vResetPvrTextures(void)
     gs_lNbPvrTextures = 0;
 }
 
-int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture *p_stTexture, const unsigned char *p_ucData, long lSize)
+int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture_ *p_stTexture, const unsigned char *p_ucData, long lSize)
 {
     GLI_tdstPvrInfo stInfo;
 
@@ -61,7 +61,7 @@ int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture *p_stTexture, const unsigned ch
     return 1;
 }
 
-int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture *p_stTexture, uint32_t *p_ulBuffer)
+int GLI_fn_bLoadPvrTexture(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulBuffer)
 {
     tdstPvrTexture *p_stPvr;
     GLI_tdstPvrInfo stInfo;
