@@ -43,6 +43,7 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     vec4  v_UV;             /* xy: added, zw: scale */
     vec4  v_ColorsMul;      /* the element's colour terms */
     vec4  v_ColorsAdd;
+    vec4  v_Fog;            /* the fog ramp (GLI_DRV_vComputeFogEffect): offset, slope, end, the far alpha's bits */
     uvec4 v_Flags;          /* x: fog per point, y: alpha per point, z: start colours,
                                w: the CPU's colours hold terms not computed here */
     uvec4 v_Lights;         /* x: count */
@@ -56,6 +57,9 @@ layout(set = 1, binding = 1, std430) buffer GLI_tdstHwCheck
     uint ulDiffering;       /* points off by more than one level */
     uint ulMaxDifference;
     uint ulSkipped;         /* points of draws whose CPU colours hold more terms */
+    uint ulFogPoints;       /* fog bytes compared */
+    uint ulFogDiffering;    /* off by more than one level */
+    uint ulFogMaxDifference;
 } c;
 #endif
 layout(push_constant) uniform GLI_tdstPush
@@ -214,6 +218,26 @@ vec4 GLI_fn_vLightColor(uint ulPoint, vec3 stCamera)
     return stColor;
 }
 
+/* a point's fog byte from its camera space depth, as the driver's GLI_DRV_vComputeFogEffect
+   (the fog's alpha: 255 near, the far alpha beyond the end; between, 1 - (z - offset) * slope
+   to a byte by the +49152 float, its low mantissa byte, 255 when the next byte is set) */
+uint GLI_fn_ulFog(float xZ)
+{
+    if ( xZ >= d.v_Fog.z )
+        return floatBitsToUint(d.v_Fog.w) >> 24;
+    if ( xZ <= d.v_Fog.x )
+        return 255u;
+    /* an offset that is not finite (equal near and far alpha divide by zero in
+       GLI_UpdateFogParameters) makes the CPU's ramp an infinity or its default NaN: both have
+       no low mantissa bits, so a byte 0; a GPU need not keep infinities through the product */
+    if ( (floatBitsToUint(d.v_Fog.x) & 0x7f800000u) == 0x7f800000u )
+        return 0u;
+    precise float xValue = 1.0 - (xZ - d.v_Fog.x) * d.v_Fog.y + 49152.0;
+    uint ulBits = floatBitsToUint(xValue);
+
+    return (ulBits & 0xff00u) != 0u ? 255u : ulBits & 0xffu;
+}
+
 /* the packed colour (A, R, G, B from the high byte down) of a point's light colour */
 uint GLI_fn_ulPackColor(vec4 stColor)
 {
@@ -250,6 +274,15 @@ void main()
     else
     {
         atomicAdd(c.ulSkipped, 1u);
+    }
+    if ( d.v_Flags.x != 0u )
+    {
+        uint ulDiff = uint(abs(int(GLI_fn_ulFog(cam.z)) - int(d.a_ulPoint[4u * a_Point + 1u] >> 24)));
+
+        atomicAdd(c.ulFogPoints, 1u);
+        if ( ulDiff > 1u )
+            atomicAdd(c.ulFogDiffering, 1u);
+        atomicMax(c.ulFogMaxDifference, ulDiff);
     }
 #endif
     v_Color = unpackUnorm4x8(ulColor).zyxw;

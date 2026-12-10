@@ -57,6 +57,7 @@ typedef struct GLI_tdstHwDrawData_
     float           a4_xUV[4];          /* added, scale */
     float           a4_xColorsMul[4];   /* the element's colour terms */
     float           a4_xColorsAdd[4];
+    float           a4_xFog[4];         /* the fog ramp: offset, slope, end, the far alpha's bits */
     uint32_t        a4_ulFlags[4];      /* fog per point, alpha per point, start colours, CPU terms */
     uint32_t        a4_ulLights[4];     /* the lights' count */
     GLI_tdstHwLightData a_stLight[GLI_C_lHwMaxObjectLights];
@@ -609,6 +610,10 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     p_stData->a4_xColorsAdd[1] = p_stDraw->stColorsAdd.xG;
     p_stData->a4_xColorsAdd[2] = p_stDraw->stColorsAdd.xB;
     p_stData->a4_xColorsAdd[3] = p_stDraw->stColorsAdd.xA;
+    p_stData->a4_xFog[0] = GLI_g_FogOffset;
+    p_stData->a4_xFog[1] = GLI_g_FogSlope;
+    p_stData->a4_xFog[2] = GLI_g_FogEnd;
+    memcpy(&p_stData->a4_xFog[3], &GLI_g_FogAlphaFar, sizeof(float));
     p_stData->a4_ulFlags[0] = p_stDraw->p_vFog != NULL;
     p_stData->a4_ulFlags[1] = p_stDraw->bAlphaPerPoint != 0;
     p_stData->a4_ulFlags[2] = p_stDraw->d_wStartColor != NULL;

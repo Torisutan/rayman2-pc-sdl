@@ -3991,6 +3991,16 @@ marks only spot and box lights. Check, 70 levels: 13 032 762 points compared, no
 than one level, none left to the CPU (was 823 421). The water depth colour and the sinus colours
 keep their mark: no measured frame has one to check a shader form against.
 
+**V1e5b (10.12.2026): fog in the element shader.** Each element draw carries the driver's fog
+ramp (`GLI_g_FogOffset`, `GLI_g_FogSlope`, `GLI_g_FogEnd`, `GLI_g_FogAlphaFar`, set by
+`GLI_UpdateFogParameters`) and the shader forms a point's fog byte from its camera space depth as
+`GLI_DRV_vComputeFogEffect` does, the +49152 float included; the check compares it with the
+CPU's byte. One fog (Learn_10) has equal near and far alpha: its offset divides by zero to -inf
+with a zero slope, so the CPU's ramp is the default NaN, byte 0, where a GPU folds the product to
+a finite value (byte 255, 37 818 points off); the shader returns 0 for an offset that is not
+finite. Check, 70 levels: 10 752 356 fog bytes compared (x64: 11 255 157), none off by more than
+one level; the colours unchanged (13 032 762, none off).
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).

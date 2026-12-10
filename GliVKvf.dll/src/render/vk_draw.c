@@ -128,7 +128,8 @@ static VkShaderModule        gs_hHwVertexShader = VK_NULL_HANDLE;   /* the resid
 static VkDescriptorSetLayout gs_hHwSetLayout = VK_NULL_HANDLE;      /* their per-draw data */
 static VkDescriptorPool      gs_hHwDescriptorPool = VK_NULL_HANDLE;
 static long                  gs_bHwCheck = 0;        /* the lighting check (R2_VK_LIGHTCHECK) */
-static unsigned long long    gs_a_ulHwCheck[4];      /* compared, differing, largest difference, skipped */
+static unsigned long long    gs_a_ulHwCheck[7];      /* compared, differing, largest difference, skipped;
+                                                       fog: compared, differing, largest difference */
 static long                  gs_bScissorClipped = 0;    /* an element draw set the clip window */
 static VkSampler             gs_a_hSampler[C_lVKNbAddressModes];
 static GLI_tdstVKPipeline    gs_a_stPipeline[C_lNbPipelines];
@@ -1346,7 +1347,13 @@ static long fn_bBeginFrame(void)
             gs_a_ulHwCheck[2] = p_ulCount[2];
         }
         gs_a_ulHwCheck[3] += p_ulCount[3];
-        memset(p_ulCount, 0, 4 * sizeof(uint32_t));
+        gs_a_ulHwCheck[4] += p_ulCount[4];
+        gs_a_ulHwCheck[5] += p_ulCount[5];
+        if ( p_ulCount[6] > gs_a_ulHwCheck[6] )
+        {
+            gs_a_ulHwCheck[6] = p_ulCount[6];
+        }
+        memset(p_ulCount, 0, 7 * sizeof(uint32_t));
     }
     p_stFrame->ulHwUsed = C_ulHwCheckBytes;
     gs_bFrameOpen = 1;
@@ -1745,7 +1752,9 @@ void __cdecl GLI_fn_vReportHwCheck(void)
         return;
     }
     SDL_Log("GliVK: lighting check: %llu points compared, %llu off by more than one level (largest %llu), "
-            "%llu with lighting on the CPU", gs_a_ulHwCheck[0], gs_a_ulHwCheck[1], gs_a_ulHwCheck[2], gs_a_ulHwCheck[3]);
+            "%llu with lighting on the CPU; fog: %llu compared, %llu off (largest %llu)", gs_a_ulHwCheck[0],
+            gs_a_ulHwCheck[1], gs_a_ulHwCheck[2], gs_a_ulHwCheck[3], gs_a_ulHwCheck[4], gs_a_ulHwCheck[5],
+            gs_a_ulHwCheck[6]);
     memset(gs_a_ulHwCheck, 0, sizeof(gs_a_ulHwCheck));
 }
 
