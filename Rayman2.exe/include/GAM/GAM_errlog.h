@@ -25,7 +25,8 @@
 extern void GAM_fn_vInitLog(void);
 
 /* Opens this run's log file (once the game folder is the working directory) in the
-   user's log folder (GAM/GAM_userdir.c), the oldest removed so that 5 runs' stay */
+   user's log folder (GAM/GAM_userdir.c), the oldest removed so that 5 runs' stay; from
+   then on a crash writes its fault and address to it before the game ends */
 extern void GAM_fn_vOpenLog(void);
 
 #endif /* USE_SDL */

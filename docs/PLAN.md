@@ -5077,6 +5077,16 @@ game folder's `logs`. The log creates its folder; one it cannot create leaves th
 folders in use. One file per run, flushed per line, **5 runs kept (user, 10.12.2026)**. Messages
 before the game folder is known wait in memory (8 KB).
 
+Crash log (step 5, `GAM/GAM_errlog.c`, 10.12.2026): installed when the log opens. Linux:
+`sigaction` (`SA_SIGINFO | SA_ONSTACK | SA_RESETHAND`, 64 KB alternate stack) for SIGSEGV,
+SIGBUS, SIGFPE, SIGILL, SIGABRT; the handler builds `CRASH: <signal> at <si_addr>` without the C
+library, `write()`s it to the log's fd (`SDL_PROP_IOSTREAM_FILE_DESCRIPTOR_NUMBER`) and fd 2, and
+raises the signal again (exit 128+n). Windows: `SetUnhandledExceptionFilter`, `CRASH: exception
+<code> at <address>[, reading|writing <address>], exe at <base>` to the log's handle and stderr,
+`EXCEPTION_CONTINUE_SEARCH`. Not built with AddressSanitizer (its own report). Task 6 looks for
+the `CRASH: ` marker. Measured with a local probe (write to address 0x10): Windows exit
+0xC0000005, Linux x86_64 exit 139, the line in both logs.
+
 Exit codes (step 2, `GAM/GAM_errlog.h`, SDL builds; below 128, the signal exits, and not 1):
 
 | Code | Name | Failed step |

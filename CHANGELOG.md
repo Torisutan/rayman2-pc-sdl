@@ -67,6 +67,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   `logs` folder: Windows `Documents\UbiSoft\Rayman 2\logs`, Linux
   `~/.local/state/UbiSoft/Rayman 2/logs` (`$XDG_STATE_HOME`), the launcher's data folder, or the
   game folder with `portable.txt`; the 5 newest runs are kept. Attach it to bug reports.
+- **Crashes are logged** (SDL builds): a crash writes a `CRASH:` line with the fault and its
+  address to the log and the terminal before the game ends (Linux: the fatal signal; Windows:
+  the exception, with the exe's load address). The exit code stays the crash's.
 
 ### Releases
 - **RecompLauncher shows why the game stopped:** `recomplauncher.json` gives a line for each
