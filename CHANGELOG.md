@@ -45,6 +45,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   set to a button name (`A`, `B`, `X`, `Y`, `LB`, `RB`, `LT`, `RT`, `Back`, `Start`, `LS`,
   `RS`), e.g. `PadJump=B`. A missing key or an unknown name keeps the default layout; the
   menus keep A confirm, B back.
+- **Start no longer jumps to the main menu** in the title menus (SDL builds); in a level it
+  still opens and leaves the pause. Esc keeps both.
 - **Controls page: new entry Gamepad buttons** (SDL builds, all five languages) under
   Calibration. It opens a page that lists seven actions with their current button; back
   returns to the Controls page. Confirm on a line and press the new pad button: the

@@ -24,6 +24,10 @@ extern unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest
 /* Name of the button action lBind has now ("A", "LB", ...) */
 extern char *IPT_fn_szGetPadBindName(long lBind);
 
+/* After a level is loaded: Start leaves Esc's entry in the Menu level (its pages go to the
+   main menu with it) and has it in the other levels (the pause) */
+extern void IPT_fn_vSetPadMenuLevel(unsigned char bMenuLevel);
+
 /* Wait for the button of action lBind (the menu's pad page): every entry is off until a pad
    button is taken (exchange) or Esc ends the wait, and that press is released */
 extern unsigned char IPT_fn_bStartPadBindWait(long lBind);

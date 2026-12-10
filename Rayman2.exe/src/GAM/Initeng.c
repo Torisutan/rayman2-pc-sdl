@@ -1198,6 +1198,9 @@ void fn_vInitLevelLoop(void)
     GLI_cGlobalFogIsOn = 0;
     GLI_vInitWaterplaneModule();
     IPT_fn_vActivateAllEntryElements();
+#if defined(USE_SDL)
+    IPT_fn_vSetPadMenuLevel((unsigned char)(_stricmp(fn_p_szGetLevelName(), "Menu") == 0));
+#endif /* USE_SDL */
     IPT_fn_vReadInput();
     IPT_fn_vReadInput();
     g_hSOCurrentMainSector = NULL;

@@ -3050,6 +3050,15 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   bindings); Start gets its own entry, split from Esc (#7), so it no longer goes back in menus;
   B is back in menus only and leaves Backspace's entry (#8) in a level. Design: "Pad
   customisation" below.
+  **Measured 10.12.2026 (P1g, Astro_00 and Menu AI dumps, entries #7/#8 by address, entry 0
+  = lowest Button address, 0x18 apart):** in a level only the pause menu actor
+  (`YAM_GenMenuMap`) tests #7 and #8 (Rayman, the global actor and the rest never do): INTEL 1
+  rule 0 opens the pause on #7, its pages' rule 0 leave it on #7 (to INTEL 2), their rule 1
+  goes back on #8. In the Menu level #7 is "to the main menu" (Controls page rule 0), #8
+  back, #9 confirm. So B in #8 is already back in menus only (no change); Start stays in #7 in
+  the levels (open and leave the pause) and leaves it in the Menu level
+  (`IPT_fn_vSetPadMenuLevel`, after each level load: the entry read as its `KeyPressed 1`
+  operand there).
 - **Pad customisation (design 10.12.2026, P1b inventory; SDL build).**
   - *What the original has:* the Menu level's scripts call none of the key-change procedures
     (`OPTION_ChangeActionKey`, `OPTION_ConfigureKey`; measured on the Menu dump, every behaviour of

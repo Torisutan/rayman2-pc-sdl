@@ -521,6 +521,63 @@ unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest)
 
 /*
  ----------------------------------------------------------------------------------------
+  Start and the Esc entry: the Menu level's pages take Esc's entry as "to the main menu";
+  a level's pause menu takes it to open and to leave the pause. Start stays in the entry in
+  the levels and leaves it in the Menu level: the entry "Or <Esc> <pad button>" is read as
+  its first operand only, and given back whole with the button the menu action has now
+ ----------------------------------------------------------------------------------------
+ */
+static IPT_tdstEntryElement   *gs_hEscapeEntry;      /* while it is cut, NULL else */
+static IPT_tdstKeyWordElement *gs_d_stEscapeKeyWord; /* its whole expression */
+static unsigned long           gs_ulEscapeNbKeyWord;
+
+void IPT_fn_vSetPadMenuLevel(unsigned char bMenuLevel)
+{
+    unsigned long ulE;
+    long          lBind;
+
+    if ( gs_hEscapeEntry != NULL )
+    {
+        /* the button of the menu action, as rebound since */
+        for ( lBind = 0; lBind < IPT_C_lNbPadBind; lBind++ )
+        {
+            if ( gs_a_stPadBind[lBind].swMatch == C_swKeyEscape )
+            {
+                gs_d_stEscapeKeyWord[5].u_ElementUnion.swPadAction = gs_a_swPadBind[lBind];
+            }
+        }
+        gs_hEscapeEntry->d_stKeyWordElementArray = gs_d_stEscapeKeyWord;
+        gs_hEscapeEntry->ulNumberOfKeyWordElement = gs_ulEscapeNbKeyWord;
+        gs_hEscapeEntry = NULL;
+    }
+    if ( !bMenuLevel )
+    {
+        return;
+    }
+    for ( ulE = 0; ulE < IPT_g_hInputStructure.ulNumberOfEntryElement; ulE++ )
+    {
+        IPT_tdstEntryElement   *hEntry = &IPT_g_hInputStructure.d_stEntryElementArray[ulE];
+        IPT_tdstKeyWordElement *d_stKeyWord = hEntry->d_stKeyWordElementArray;
+
+        /* Or KeyPressed <Esc> JoystickOrPadPressed <pad> <button>, as the layout leaves it */
+        if ( d_stKeyWord != NULL && hEntry->ulNumberOfKeyWordElement == 6
+             && d_stKeyWord[0].u_ElementUnion.swKeyWord == C_swKeyWordOr
+             && d_stKeyWord[1].u_ElementUnion.swKeyWord == C_swKeyWordKeyPressed
+             && d_stKeyWord[2].u_ElementUnion.swKey == C_swKeyEscape
+             && d_stKeyWord[3].u_ElementUnion.swKeyWord == C_swKeyWordJoystickOrPadPressed )
+        {
+            gs_hEscapeEntry = hEntry;
+            gs_d_stEscapeKeyWord = d_stKeyWord;
+            gs_ulEscapeNbKeyWord = hEntry->ulNumberOfKeyWordElement;
+            hEntry->d_stKeyWordElementArray = d_stKeyWord + 1;
+            hEntry->ulNumberOfKeyWordElement = 2;
+            return;
+        }
+    }
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   The wait for a button (the menu's pad page): every entry is off while it waits, so the
   press that binds does not act in the menu, and stays off until the button (or Esc, which
   ends the wait unchanged) is released: an entry turned on again over a held button would
