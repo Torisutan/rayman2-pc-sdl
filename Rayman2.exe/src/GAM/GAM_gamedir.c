@@ -231,6 +231,7 @@ static int fn_bPickGameFolder(const char *szRecord)
 {
     SDL_PropertiesID hProps;
     SDL_Event        stEvent;
+    SDL_Window      *p_stWindow;
     char             szMessage[C_lMaxGameDir + 128];
     int              lState;
 
@@ -265,8 +266,14 @@ static int fn_bPickGameFolder(const char *szRecord)
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, C_szGameDirTitle, szMessage, NULL);
     }
     SDL_DestroyProperties(hProps);
+    /* without a folder dialog (no portal, no zenity) the help comes over a window of the
+       game's: an X11 message box alone has no class and a title of an unusual type, so
+       window checks such as the AppImage catalog's do not see it */
+    p_stWindow = (lState == C_lDialogFailed) ? SDL_CreateWindow(C_szGameDirTitle, 640, 480, 0) : NULL;
     SDL_ShowSimpleMessageBox(lState == C_lDialogFailed ? SDL_MESSAGEBOX_ERROR : SDL_MESSAGEBOX_INFORMATION,
-                             C_szGameDirTitle, C_szGameDirHelp, NULL);
+                             C_szGameDirTitle, C_szGameDirHelp, p_stWindow);
+    if ( p_stWindow != NULL )
+        SDL_DestroyWindow(p_stWindow);
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
     return 0;
 }

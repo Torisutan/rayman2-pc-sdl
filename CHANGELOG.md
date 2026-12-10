@@ -5,6 +5,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+- Linux: on a desktop without a folder dialog (no portal, no zenity), the first start shows its
+  game folder help over a game window, so it is a normal window to the desktop.
+
 ## v0.6.0 (2026-12-10)
 
 High frame rate with the game logic kept at its speed, Port Options for it, gamepad rumble and
