@@ -3980,6 +3980,18 @@ leave the cursor on entry 2 (`FrameLimit=30`, Dreamcast unchanged); one entry (d
 `DreamcastLevels=1`. Suites: the harness keeps the original menu, and the page's ubi.ini reads
 are unchanged.
 
+**Page camera (C1, 10.12.2026, measured in the Menu level's trees).** The Menu level's camera
+target actor goes to one of eight waypoints by rules "If IsInComport(<menu actor>, <page
+behaviour>) Then <waypoint>" of its behaviour; a camera actor whose zone the target enters takes
+the camera to its own position, aimed at the target. Main menu: waypoint 0; options page:
+waypoint 1; video, sound and the save pages have their own; the control page has no rule and
+keeps the options page's view. The page's behaviour is the fork's, so no rule matched and the
+camera stayed on the main menu. Decided (user): the page takes the options page's view, as the
+control page: at load a copy of the options rule for the page's behaviour goes right after it.
+Measured (`R2_REGRESS_ADVSET=1`, page input): on the page, target on waypoint 1 and camera on the
+options camera's position; after Esc, both back on the main menu's. Suite `--gl3` 5/5 identical
+to `base_modern` (the harness keeps the original menu).
+
 **High FPS switch (T3a, 09.12.2026).** `RAYMAN2_HIGH_FRAMERATE` changes, per site: the rate the
 game is timed by (forced 60 Hz: tick budget, frame length, flip pacing, cycling textures;
 `GLI/Init_Gli.c`), the frame loop (steps per display frame, hidden draws; `GAM/Engine.c`), the

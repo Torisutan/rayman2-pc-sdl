@@ -27,6 +27,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   the original's 4:3 view stretched over the screen, as the regular PC version.
 - **Port Options: Interpolation on or off** (ubi.ini `Interpolation`, under High FPS). Off,
   frames drawn between two logic steps show the step as it is, without blending.
+- Port Options page: the camera moves to the Options page's view when the page opens (as the
+  Controls page), and back to the main menu's view when it closes. Before, it stayed still.
 - Port Options page: the Dreamcast levels entry is now the last one, so the cursor starts on an
   entry that can be changed; the page makes room for up to seven entries.
 - **Gamepad rumble** (SDL builds, CMake `R2_RUMBLE`, on by default): the Dreamcast

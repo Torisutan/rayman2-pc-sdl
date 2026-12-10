@@ -106,6 +106,7 @@
 
 #define C_lMaxPatchedTrees      8
 #define C_lMaxPageRules         8
+#define C_lMaxCameraRules       16      /* the camera target's behaviour, the page's rule included */
 
 /*----------------------------------------------------------------------------------------*/
 /* Texts: drafts, to be checked by a speaker of each language. Index: the language number
@@ -556,11 +557,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 /*----------------------------------------------------------------------------------------*/
 /* Trees */
 
-static AI_tdstNodeInterpret *gs_a_p_stAllocated[C_lMaxPatchedTrees + C_lMaxPageRules];
+static AI_tdstNodeInterpret *gs_a_p_stAllocated[C_lMaxPatchedTrees + C_lMaxPageRules + 1];
 static long gs_lNbAllocated;
 
 static AI_tdstComport gs_stPageComport;
 static AI_tdstTreeInterpret gs_a_stPageRules[C_lMaxPageRules];
+static AI_tdstTreeInterpret gs_a_stCameraRules[C_lMaxCameraRules];
 
 static AI_tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
 {
@@ -880,6 +882,94 @@ static void fn_vPatchTexts(AI_tdstNodeInterpret *p_stTree)
 }
 
 /*----------------------------------------------------------------------------------------*/
+/* The camera: the Menu level's camera target goes to one waypoint per page, by rules
+   "If IsInComport(<menu actor>, <page behaviour>) Then <waypoint>" of its behaviour, and the
+   camera of the waypoint's zone takes over. The page takes the options page's view (as the
+   control page, which has no rule of its own): a copy of that rule for the page's behaviour,
+   right after it. */
+
+/* The node of the behaviour tested by a condition IsInComport at lNode (its second argument) */
+static long fn_lTestedComport(AI_tdstNodeInterpret *p_stTree, long lNode)
+{
+    long lArg = fn_lEndOfArgument(p_stTree, lNode + 2, (unsigned char)(p_stTree[lNode].ucDepth + 1));
+
+    if (M_IsTheEndOfTree(p_stTree + lArg) || p_stTree[lArg].ucDepth != p_stTree[lNode].ucDepth + 1
+        || p_stTree[lArg].eType != E_ti_ComportRef)
+        return -1;
+    return lArg;
+}
+
+/* The comport test of p_stOptions in the tree, -1 if none */
+static long fn_lFindComportTest(AI_tdstNodeInterpret *p_stTree, AI_tdstComport *p_stOptions)
+{
+    long l, lArg;
+
+    for (l = 0; !M_IsTheEndOfTree(p_stTree + l); l++)
+    {
+        if (p_stTree[l].eType == E_ti_Condition && M_eCondIdInterpret(&p_stTree[l]) == eCond_IsInComport
+            && (lArg = fn_lTestedComport(p_stTree, l)) >= 0 && p_stTree[lArg].uParam.pComport == p_stOptions)
+            return lArg;
+    }
+    return -1;
+}
+
+/* TRUE once the rule is in the behaviour of the actor that tests p_stOptions */
+static ACP_tdxBool fn_bPatchCameraTarget(HIE_tdstSuperObject *p_stSO, AI_tdstComport *p_stOptions)
+{
+    HIE_tdstSuperObject *p_stChild;
+
+    if (p_stSO == NULL)
+        return FALSE;
+    if (p_stSO->ulTypeOfLinkedObject == HIE_C_ulActor && p_stSO->hLinkedObject.p_Void != NULL)
+    {
+        tdstEngineObject *p_stObject = (tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
+        AI_tdstBrain *p_stBrain = (AI_tdstBrain *)p_stObject->h_Brain;
+
+        if (p_stBrain != NULL && p_stBrain->p_stMind != NULL && p_stBrain->p_stMind->p_stAIModel != NULL
+            && p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell != NULL)
+        {
+            AI_tdstScriptAI *p_stIntell = p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell;
+            unsigned long c;
+            unsigned char r;
+
+            for (c = 0; c < p_stIntell->ulNbComport; c++)
+            {
+                AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+
+                for (r = 0; r < p_stComport->ucNbRules; r++)
+                {
+                    AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stCopy;
+                    long lArg = fn_lFindComportTest(p_stTree, p_stOptions), lNb;
+
+                    if (lArg < 0)
+                        continue;
+                    if (p_stComport->ucNbRules >= C_lMaxCameraRules)
+                        return TRUE;
+                    lNb = fn_lTreeLength(p_stTree);
+                    if ((p_stCopy = fn_p_stNewTree(lNb)) == NULL)
+                        return TRUE;
+                    fn_vCopyNodes(p_stCopy, p_stTree, lNb, 0);
+                    p_stCopy[lArg].uParam.pComport = &gs_stPageComport;
+                    memcpy(gs_a_stCameraRules, p_stComport->p_stRules, (size_t)(r + 1) * sizeof(AI_tdstTreeInterpret));
+                    gs_a_stCameraRules[r + 1].p_stNodeInterpret = p_stCopy;
+                    memcpy(gs_a_stCameraRules + r + 2, p_stComport->p_stRules + r + 1,
+                           (size_t)(p_stComport->ucNbRules - r - 1) * sizeof(AI_tdstTreeInterpret));
+                    p_stComport->p_stRules = gs_a_stCameraRules;
+                    p_stComport->ucNbRules++;
+                    return TRUE;
+                }
+            }
+        }
+    }
+    for (p_stChild = p_stSO->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
+    {
+        if (fn_bPatchCameraTarget(p_stChild, p_stOptions))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+/*----------------------------------------------------------------------------------------*/
 /* The control page setup: the Then block holding texts 0x175 and 0x176 */
 static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport **p_p_stComport, unsigned char *p_ucRule,
                                      long *p_lBegin, long *p_lEnd)
@@ -992,6 +1082,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
         gs_a_stPageRules[gs_stPageComport.ucNbRules++].p_stNodeInterpret = p_stRule;
     }
+    fn_bPatchCameraTarget(gp_stDynamicWorld, p_stOptions);
 
     /* the website calls: the page setup instead */
     for (c = 0; c < p_stIntell->ulNbComport; c++)
