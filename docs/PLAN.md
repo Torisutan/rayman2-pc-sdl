@@ -3709,7 +3709,7 @@ compile it; the shared file list is `GliGL3vf.dll/dx6_sources.cmake`).
   late (the frame is handed to the integrated GPU's display on the next present); the integrated
   GPU shows it at once.
 
-**VK1 shape (inventory 10.12.2026, V1a; proposal, waits for the user).**
+**VK1 shape (inventory 10.12.2026, V1a; accepted by the user the same day).**
 - *The original's console branch (the model).* GLI there has no per-vertex CPU path for
   objects: at level load each indexed-triangle element is loaded as a platform element type
   (the console element holds its material and a ready command list of vertices, normals, UVs
