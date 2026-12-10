@@ -5,6 +5,12 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+### Game
+- **Less input lag with High FPS:** the gamepad, keyboard and mouse are read right before the
+  logic step that uses them, no longer after the previous step. This removes up to one step
+  (16.7 ms) of delay, more on displays above 60 Hz. The game logic is unchanged (all 75
+  regression parts identical).
+
 ## v0.6.1 (2026-12-10)
 
 Linux fix for the first start on desktops without a folder dialog.

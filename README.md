@@ -25,6 +25,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
 
+**New since v0.6.1** (in the next release):
+
+- Less input lag with High FPS: the gamepad, keyboard and mouse are read right before the
+
 **In progress:**
 
 - Solid codebase, portability inventory

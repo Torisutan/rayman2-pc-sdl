@@ -265,6 +265,7 @@ void fn_vOneTrame(void)
 {
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     static long   s_lHighFrameRate = 1;
+    static unsigned char s_bReadInputDue = 0;   /* the last step's input is not read yet */
     unsigned long ulSteps;
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
@@ -294,6 +295,14 @@ void fn_vOneTrame(void)
     {
         s_lHighFrameRate = 0;
         ulSteps = 1;
+    }
+    /* With the fixed step the input a step ends with is read right before the next step, after
+       this frame's window events, not after the step: the draws between two steps would make it
+       up to one step old. Still one read per step, in the same order with the steps. */
+    if (s_bReadInputDue && ulSteps >= 1)
+    {
+        s_bReadInputDue = 0;
+        p_fn_vReadInput();
     }
     while (ulSteps > 1)
     {
@@ -334,8 +343,15 @@ void fn_vOneTrame(void)
     PRF_fn_vStartChrono(PRF_C_ulFctInput, PRF_C_pvMisc);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     if (GAM_g_ucEnginePass & GAM_C_ucEnginePassStep)
-#endif /* RAYMAN2_HIGH_FRAMERATE */
+    {
+        if (s_lHighFrameRate)
+            s_bReadInputDue = 1;    /* read before the next step (above) */
+        else
+            p_fn_vReadInput();
+    }
+#else
     p_fn_vReadInput();
+#endif /* RAYMAN2_HIGH_FRAMERATE */
     PRF_fn_vStopChrono(PRF_C_ulFctInput, PRF_C_pvMisc);
     PRF_fn_vStopChrono(PRF_C_ulFctMainLoop, PRF_C_pvMisc);
     PRF_fn_vComputeAllChrono();
