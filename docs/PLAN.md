@@ -3712,6 +3712,8 @@ compile it; the shared file list is `GliGL3vf.dll/dx6_sources.cmake`).
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
+Decided 10.12.2026 (user): VK1 starts now; the Phase 4 items still open (the `/W4` warnings
+batch, the last named driver offsets) do not gate it.
 VK2 after `RAYMAN2_HIGH_FRAMERATE` (it needs the step / draw split; unblocked 09.12.2026: the define is on by default, the step / draw split done). VK3-VK5 in order, measured on
 the Arch box.
 
