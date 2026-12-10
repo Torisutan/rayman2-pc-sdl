@@ -45,6 +45,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   set to a button name (`A`, `B`, `X`, `Y`, `LB`, `RB`, `LT`, `RT`, `Back`, `Start`, `LS`,
   `RS`), e.g. `PadJump=B`. A missing key or an unknown name keeps the default layout; the
   menus keep A confirm, B back.
+- **Controls page: new entry Gamepad buttons** (SDL builds, all five languages) under
+  Calibration. It opens a page that lists seven actions with their current button; back
+  returns to the Controls page. `PadKeyJ` is set in ubi.ini only.
 
 ### Releases
 - Linux AppImages and tarballs are built on Ubuntu 22.04: they need glibc 2.35 (was 2.38), so

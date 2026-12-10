@@ -21,6 +21,9 @@ extern void IPT_fn_vInitPadMapping(void);
    IPT_C_Exchange, IPT_C_NoDuplicate); the new button is kept in ubi.ini */
 extern unsigned char IPT_fn_bChangePadBind(long lBind, unsigned char ucWhichTest);
 
+/* Name of the button action lBind has now ("A", "LB", ...) */
+extern char *IPT_fn_szGetPadBindName(long lBind);
+
 #endif /* USE_SDL */
 
 #endif /* __SDL_IPT_H__ */

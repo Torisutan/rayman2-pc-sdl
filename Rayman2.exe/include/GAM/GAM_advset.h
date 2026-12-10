@@ -23,7 +23,10 @@
 #define GAM_C_hAdvancedSettingsInterpolation 19005  /* "Interpolation" with its value (RAYMAN2_HIGH_FRAMERATE) */
 #define GAM_C_hAdvancedSettingsWidescreen   19006   /* "Widescreen" with its value (RAYMAN2_WIDESCREEN) */
 #define GAM_C_hAdvancedSettingsRumble       19007   /* "Rumble" with its value (RAYMAN2_RUMBLE) */
-#define GAM_C_lNbAdvancedSettingsTexts      8
+#define GAM_C_hPadButtonsTitle              19008   /* control page entry and page title (USE_SDL) */
+#define GAM_C_hFirstPadButton               19009   /* the pad page's actions with their buttons, */
+#define GAM_C_lNbPadButtonLines             7       /* bindable actions 0 to 6 (USE_SDL) */
+#define GAM_C_lNbAdvancedSettingsTexts      16
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"

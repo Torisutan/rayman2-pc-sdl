@@ -59,6 +59,9 @@
 #if defined(RAYMAN2_RUMBLE)
 #include "GAM/Specif/Rumble.h"
 #endif /* RAYMAN2_RUMBLE */
+#if defined(USE_SDL)
+#include "IPT/Specif/sdl_ipt.h"
+#endif /* USE_SDL */
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
 #endif /* RAYMAN2_REGRESS */
@@ -88,6 +91,7 @@
 #define C_hTextWebsite          0x16A   /* main menu entry 4 */
 #define C_hTextControl          0x175   /* control page title */
 #define C_hTextCalibration      0x176   /* control page entry */
+#define C_hTextCalibrationHelp  0x177   /* calibration screen's text */
 #define C_lEntryOptions         3       /* main menu entry the options page returns to */
 #define C_lEntryWebsite         4       /* main menu entry of the website */
 #define C_lStateInactive        1       /* entry states: 1 inactive, 2 normal, 4 title */
@@ -262,6 +266,39 @@ static const long gs_a_lFrameLimits[] = { 0, 30, 60, 90, 120, 144 };
 #define C_lNbFrameLimits ((long)(sizeof(gs_a_lFrameLimits) / sizeof(gs_a_lFrameLimits[0])))
 static char gs_szFrameLimitText[64];
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(USE_SDL)
+static char *const gs_a_szPadButtonsTitle[] =
+{
+    "/C:GAMEPAD BUTTONS",
+    "/C:BOUTONS DE LA MANETTE",
+    "/C:BOTONES DEL MANDO",
+    "/C:PULSANTI DEL GAMEPAD",
+    "/C:GAMEPAD-TASTEN"
+};
+/* the pad page's lines: the bindable actions 0 to 6 of IPT/Specif/sdl_ipt.c, their button */
+static char *const gs_a_a_szPadAction[GAM_C_lNbPadButtonLines][5] =
+{
+    { "/C:JUMP - %s", "/C:SAUT - %s", "/C:SALTO - %s", "/C:SALTO - %s", "/C:SPRINGEN - %s" },
+    { "/C:SHOOT - %s", "/C:TIR - %s", "/C:DISPARO - %s", "/C:SPARO - %s", "/C:SCHIESSEN - %s" },
+    { "/C:LOOK - %s", "/C:REGARDER - %s", "/C:MIRAR - %s", "/C:GUARDA - %s", "/C:UMSEHEN - %s" },
+    { "/C:CAMERA LEFT - %s", "/C:CAM\xE9RA GAUCHE - %s", "/C:C\xE1MARA IZQUIERDA - %s",
+      "/C:TELECAMERA SINISTRA - %s", "/C:KAMERA LINKS - %s" },
+    { "/C:CAMERA RIGHT - %s", "/C:CAM\xE9RA DROITE - %s", "/C:C\xE1MARA DERECHA - %s",
+      "/C:TELECAMERA DESTRA - %s", "/C:KAMERA RECHTS - %s" },
+    { "/C:STRAFE - %s", "/C:PAS DE C\xF4T\xE9 - %s", "/C:PASO LATERAL - %s", "/C:PASSO LATERALE - %s",
+      "/C:SEITW\xE4RTS - %s" },
+    { "/C:MENU - %s", "/C:MENU - %s", "/C:MEN\xFA - %s", "/C:MEN\xF9 - %s", "/C:MEN\xFC - %s" }
+};
+/* one text per line: the menu may ask for every line's text before it draws them */
+static char gs_a_szPadButtonText[GAM_C_lNbPadButtonLines][64];
+/* the page's actions (procedure 0x171): the prefix, then the line (P1e3: wait for a button) */
+#define C_szActionPadButton     "R2:PadButtons:"
+static char gs_a_szActionPadButton[GAM_C_lNbPadButtonLines][16] =
+{
+    C_szActionPadButton "0", C_szActionPadButton "1", C_szActionPadButton "2", C_szActionPadButton "3",
+    C_szActionPadButton "4", C_szActionPadButton "5", C_szActionPadButton "6"
+};
+#endif /* USE_SDL */
 
 /* An entry of the page: its text (with its value), its action (the string of procedure 0x171)
    and the test of its parent setting (NULL: always active) */
@@ -296,25 +333,50 @@ static const tdstPageEntry gs_a_stEntries[] =
 };
 #define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
 
-/* A fork page made from the control page's setup: its entries, its title (in place of the
-   control page's), its behaviour and the camera target's rules with the page's one added */
+/* A page made from the control page's setup: its entries, its title (in place of the
+   control page's), whether it has its own behaviour (else the setup keeps the control
+   page's), that behaviour and the camera target's rules with the page's one added */
 typedef struct tdstPage_
 {
     const tdstPageEntry *a_stEntries;
     long                 lNbEntries;
     long                 hTitle;
+    ACP_tdxBool          bOwnBehaviour;
     AI_tdstComport       stComport;
     AI_tdstTreeInterpret a_stRules[C_lMaxPageRules];
     AI_tdstTreeInterpret a_stCameraRules[C_lMaxCameraRules];
 } tdstPage;
 
-static tdstPage gs_stPortOptions = { gs_a_stEntries, C_lNbEntries, GAM_C_hAdvancedSettingsTitle };
+static tdstPage gs_stPortOptions = { gs_a_stEntries, C_lNbEntries, GAM_C_hAdvancedSettingsTitle, TRUE };
+
+#if defined(USE_SDL)
+/* The control page itself: Calibration, then the pad page's entry */
+static const tdstPageEntry gs_a_stControlEntries[] =
+{
+    { C_hTextCalibration, NULL, NULL },
+    { GAM_C_hPadButtonsTitle, NULL, NULL }
+};
+static tdstPage gs_stControl = { gs_a_stControlEntries, 2, C_hTextControl, FALSE };
+
+/* The pad page: one line per bindable action shown (the J key's action: ubi.ini only) */
+static const tdstPageEntry gs_a_stPadEntries[GAM_C_lNbPadButtonLines] =
+{
+    { GAM_C_hFirstPadButton + 0, gs_a_szActionPadButton[0], NULL },
+    { GAM_C_hFirstPadButton + 1, gs_a_szActionPadButton[1], NULL },
+    { GAM_C_hFirstPadButton + 2, gs_a_szActionPadButton[2], NULL },
+    { GAM_C_hFirstPadButton + 3, gs_a_szActionPadButton[3], NULL },
+    { GAM_C_hFirstPadButton + 4, gs_a_szActionPadButton[4], NULL },
+    { GAM_C_hFirstPadButton + 5, gs_a_szActionPadButton[5], NULL },
+    { GAM_C_hFirstPadButton + 6, gs_a_szActionPadButton[6], NULL }
+};
+static tdstPage gs_stPadButtons = { gs_a_stPadEntries, GAM_C_lNbPadButtonLines, GAM_C_hPadButtonsTitle, TRUE };
+#endif /* USE_SDL */
 
 /* nodes added to a copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
 #define M_lPageExtraNodes(p_stPage)     (5 * 6 * ((p_stPage)->lNbEntries - 1))
 
 /* the entry state constants of the copied setups (one per entry and copy) */
-#define C_lMaxStateNodes        ((C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
+#define C_lMaxStateNodes        (2 * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
 static AI_tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
 static const tdstPage *gs_a_p_stStatePage[C_lMaxStateNodes];
 static long gs_a_lStateEntry[C_lMaxStateNodes];
@@ -337,6 +399,17 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 #endif /* RAYMAN2_RUMBLE */
     if (hText == GAM_C_hAdvancedSettingsDreamcast)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
+#if defined(USE_SDL)
+    if (hText == GAM_C_hPadButtonsTitle)
+        return gs_a_szPadButtonsTitle[lLanguage];
+    if (hText >= GAM_C_hFirstPadButton && hText < GAM_C_hFirstPadButton + GAM_C_lNbPadButtonLines)
+    {
+        long lLine = hText - GAM_C_hFirstPadButton;
+
+        sprintf(gs_a_szPadButtonText[lLine], gs_a_a_szPadAction[lLine][lLanguage], IPT_fn_szGetPadBindName(lLine));
+        return gs_a_szPadButtonText[lLine];
+    }
+#endif /* USE_SDL */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     if (hText == GAM_C_hAdvancedSettingsHighFps)
         return GLI_PC_fn_lGetHighFrameRate() ? gs_a_szHighFpsOn[lLanguage] : gs_a_szHighFpsOff[lLanguage];
@@ -563,6 +636,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         return p_stNext;
     }
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(USE_SDL)
+    if (szString != NULL && strncmp(szString, C_szActionPadButton, sizeof(C_szActionPadButton) - 1) == 0)
+        return p_stNext;
+#endif /* USE_SDL */
 #ifdef WIN32
     return fn_p_stShellExecuteProcedure(p_SuperObjPerso, p_stTree);
 #else
@@ -573,7 +650,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 /*----------------------------------------------------------------------------------------*/
 /* Trees */
 
-static AI_tdstNodeInterpret *gs_a_p_stAllocated[C_lMaxPatchedTrees + C_lMaxPageRules + 1];
+/* two pages with their behaviours and camera rules, the trees they are entered from */
+static AI_tdstNodeInterpret *gs_a_p_stAllocated[2 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
 static long gs_lNbAllocated;
 
 static AI_tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
@@ -788,6 +866,9 @@ static void fn_vPatchPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNod
     AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
     long l;
 
+    /* the control page itself keeps its texts and behaviour */
+    if (!p_stPage->bOwnBehaviour)
+        return;
     for (l = 0; l < lNb; l++)
     {
         AI_tdstNodeInterpret *p_stNode = p_stNodes + l;
@@ -1015,13 +1096,257 @@ static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport
     return FALSE;
 }
 
+static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin,
+                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell);
+
+#if defined(USE_SDL)
+/*----------------------------------------------------------------------------------------*/
+/* The pad page (docs/PLAN.md "Pad customisation"). The control page's behaviour (the menu
+   actor's behaviour the options page's control setup changes to) chooses in its confirm
+   rule "If <selected entry> = 1 Then <calibration screen setup>". The control page gets a
+   second entry, the pad page's (both control setups: from the options page and back from
+   the calibration screen), and its confirm rule "If <selected entry> = 2 Then <pad page
+   setup>". The pad page's behaviour: the control page's rules, its way back to the options
+   page made a way back to the control page (cursor on the pad page's entry), and the
+   page's confirm rule. */
+
+/* "If <selected entry> = lValue Then" with its Then at lThen */
+static ACP_tdxBool fn_bIsChoice(AI_tdstNodeInterpret *p_stTree, long lThen, long lValue)
+{
+    return (ACP_tdxBool)(lThen >= 4
+        && p_stTree[lThen - 4].eType == E_ti_KeyWord && M_eKeyWordIdInterpret(&p_stTree[lThen - 4]) == eKeyWord_If
+        && p_stTree[lThen - 3].eType == E_ti_Condition
+        && p_stTree[lThen - 2].eType == E_ti_DsgVarRef
+        && (unsigned long)M_lDsgVarIdInterpret(&p_stTree[lThen - 2]) == gs_ulDsgSelected
+        && p_stTree[lThen - 1].eType == E_ti_Constant && p_stTree[lThen - 1].uParam.lValue == lValue
+        && p_stTree[lThen].eType == E_ti_KeyWord && M_eKeyWordIdInterpret(&p_stTree[lThen]) == eKeyWord_Then);
+}
+
+/* The control page's confirm rule: the rule with the calibration screen's text in a block
+   "If <selected entry> = 1 Then"; *p_lChoice its If */
+static ACP_tdxBool fn_bFindControlConfirm(AI_tdstScriptAI *p_stIntell, AI_tdstComport **p_p_stControl,
+                                          unsigned char *p_ucRule, long *p_lChoice)
+{
+    unsigned long c;
+    unsigned char r;
+
+    for (c = 0; c < p_stIntell->ulNbComport; c++)
+    {
+        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+
+        for (r = 0; r < p_stComport->ucNbRules; r++)
+        {
+            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
+            long l = fn_lFindNode(p_stTree, 0, E_ti_TextRef, C_hTextCalibrationHelp);
+            long lBegin, lEnd;
+
+            while (l > 0 && fn_bFindThenBlock(p_stTree, l, &lBegin, &lEnd))
+            {
+                if (fn_bIsChoice(p_stTree, lBegin - 1, 1))
+                {
+                    *p_p_stControl = p_stComport;
+                    *p_ucRule = r;
+                    *p_lChoice = lBegin - 5;
+                    return TRUE;
+                }
+                l = lBegin - 1;
+            }
+        }
+    }
+    return FALSE;
+}
+
+/* The rule of the comport whose tree changes to behaviour p_stTo, -1 if none */
+static long fn_lFindRuleTo(AI_tdstComport *p_stComport, AI_tdstComport *p_stTo)
+{
+    unsigned char r;
+    long l;
+
+    for (r = 0; r < p_stComport->ucNbRules; r++)
+    {
+        AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
+
+        for (l = 0; !M_IsTheEndOfTree(p_stTree + l); l++)
+        {
+            if (p_stTree[l].eType == E_ti_ComportRef && p_stTree[l].uParam.pComport == p_stTo)
+                return r;
+        }
+    }
+    return -1;
+}
+
+/* The rule's frozen wait (meta action TIME_FrozenWait), -1 if none */
+static long fn_lFindFrozenWait(AI_tdstNodeInterpret *p_stTree)
+{
+    long l;
+
+    for (l = 0; !M_IsTheEndOfTree(p_stTree + l); l++)
+    {
+        if (p_stTree[l].eType == E_ti_MetaAction && M_eMetaActionIdInterpret(&p_stTree[l]) == eMetaAction_FrozenWait)
+            return l;
+    }
+    return -1;
+}
+
+/* Every control page setup (a Then block with texts 0x175 and 0x176) gets the pad page's
+   entry */
+static void fn_vAddControlEntry(AI_tdstScriptAI *p_stIntell)
+{
+    unsigned long c;
+    unsigned char r;
+
+    for (c = 0; c < p_stIntell->ulNbComport; c++)
+    {
+        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+
+        for (r = 0; r < p_stComport->ucNbRules; r++)
+        {
+            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stNew;
+            long l = fn_lFindNode(p_stTree, 0, E_ti_TextRef, C_hTextCalibration);
+            long lBegin, lEnd, lNb, lNew, k;
+
+            if (l < 0 || !fn_bFindThenBlock(p_stTree, l, &lBegin, &lEnd))
+                continue;
+            k = fn_lFindNode(p_stTree, lBegin, E_ti_TextRef, C_hTextControl);
+            if (k < 0 || k >= lEnd)
+                continue;
+            lNb = fn_lTreeLength(p_stTree);
+            if ((p_stNew = fn_p_stNewTree(lNb + M_lPageExtraNodes(&gs_stControl))) == NULL)
+                return;
+            fn_vCopyNodes(p_stNew, p_stTree, lBegin, 0);
+            lNew = fn_lCopyPageSetup(&gs_stControl, p_stNew + lBegin, p_stTree + lBegin, lEnd - lBegin,
+                                     p_stTree[lBegin].ucDepth, p_stIntell, 1);
+            fn_vCopyNodes(p_stNew + lBegin + lNew, p_stTree + lEnd, lNb - lEnd, 0);
+            p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
+        }
+    }
+}
+
+/* p_stConfirm, lBegin, p_stSetup, lSetup: the options page's confirm rule and its control
+   setup, as fn_vPatchMenuModel found them */
+static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOptions, AI_tdstNodeInterpret *p_stConfirm,
+                             long lBegin, AI_tdstNodeInterpret *p_stSetup, long lSetup)
+{
+    tdstPage *p_stPage = &gs_stPadButtons;
+    AI_tdstComport *p_stControl;
+    AI_tdstNodeInterpret *p_stControlConfirm, *p_stBranch, *p_stNew;
+    unsigned char ucConfirmRule, r;
+    long lChoice, lBack, lNb, l;
+
+    if (!fn_bFindControlConfirm(p_stIntell, &p_stControl, &ucConfirmRule, &lChoice)
+        || (lBack = fn_lFindRuleTo(p_stControl, p_stOptions)) < 0 || p_stControl->ucNbRules > C_lMaxPageRules)
+        return;
+
+    /* the control page's two setups first: the trees made below have their own */
+    fn_vAddControlEntry(p_stIntell);
+
+    /* the pad page's behaviour */
+    p_stPage->stComport.p_stRules = p_stPage->a_stRules;
+    p_stPage->stComport.p_stSchedule = NULL;
+    p_stPage->stComport.ucNbRules = 0;
+    for (r = 0; r < p_stControl->ucNbRules; r++)
+    {
+        AI_tdstNodeInterpret *p_stRule = p_stControl->p_stRules[r].p_stNodeInterpret;
+
+        if (r == ucConfirmRule)
+            continue;
+        if (r == (unsigned char)lBack)
+        {
+            /* If <back> Then { <its frozen wait>; <control page setup, cursor on the pad
+               page's entry> }: the wait runs over the frames of the press, as in the
+               original's way back, so the control page does not take the same press */
+            long lWait = fn_lFindFrozenWait(p_stRule), lWaitEnd;
+
+            if (lWait < 0)
+                return;
+            lWaitEnd = fn_lEndOfArgument(p_stRule, lWait + 1, p_stRule[lWait].ucDepth);
+            if ((p_stNew = fn_p_stNewTree(4 + (lWaitEnd - lWait) + lSetup + M_lPageExtraNodes(&gs_stControl) + 1)) == NULL)
+                return;
+            fn_vCopyNodes(p_stNew, p_stRule, 4, 0);
+            fn_vCopyNodes(p_stNew + 4, p_stRule + lWait, lWaitEnd - lWait, (int)p_stRule[3].ucDepth + 1 - (int)p_stRule[lWait].ucDepth);
+            l = 4 + (lWaitEnd - lWait);
+            l += fn_lCopyPageSetup(&gs_stControl, p_stNew + l, p_stSetup, lSetup,
+                                   (unsigned char)(p_stRule[3].ucDepth + 1), p_stIntell, 2);
+            p_stNew[l] = p_stRule[fn_lTreeLength(p_stRule) - 1];   /* end of tree */
+        }
+        else
+        {
+            lNb = fn_lTreeLength(p_stRule);
+            if ((p_stNew = fn_p_stNewTree(lNb)) == NULL)
+                return;
+            fn_vCopyNodes(p_stNew, p_stRule, lNb, 0);
+        }
+        p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stNew;
+    }
+    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell))
+        return;
+    fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
+
+    /* the control page's confirm rule: "If <selected entry> = 2 Then <pad page setup>" last */
+    p_stControlConfirm = p_stControl->p_stRules[ucConfirmRule].p_stNodeInterpret;
+    lNb = fn_lTreeLength(p_stControlConfirm);
+    if ((p_stNew = fn_p_stNewTree(lNb + 5 + lSetup + M_lPageExtraNodes(p_stPage))) == NULL)
+        return;
+    fn_vCopyNodes(p_stNew, p_stControlConfirm, lNb - 1, 0);
+    p_stBranch = p_stNew + lNb - 1;
+    fn_vCopyNodes(p_stBranch, p_stControlConfirm + lChoice, 5, 0);
+    p_stBranch[3].uParam.lValue = 2;
+    l = 5 + fn_lCopyPageSetup(p_stPage, p_stBranch + 5, p_stSetup, lSetup,
+                              (unsigned char)(p_stControlConfirm[lChoice].ucDepth + 1), p_stIntell, 1);
+    p_stBranch[l] = p_stControlConfirm[lNb - 1];   /* end of tree */
+    p_stControl->p_stRules[ucConfirmRule].p_stNodeInterpret = p_stNew;
+}
+#endif /* USE_SDL */
+
+/* The page's confirm rule, made from the options page's p_stConfirm (its first nodes: If,
+   the button condition and its button, Then; the control page setup's choice at lBegin - 5):
+   one entry: If <confirm> Then { 0x171 <action>; <page setup> }; more: each in the setup's
+   choice "If <selected entry> = n Then", with the cursor on that entry */
+static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin,
+                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell)
+{
+    long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
+    AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lSetup + M_lPageExtraNodes(p_stPage)) + 1);
+    unsigned char ucStatement = (unsigned char)(p_stConfirm[3].ucDepth + 1);
+    long l = 4, lEntry;
+
+    if (p_stRule == NULL || p_stPage->stComport.ucNbRules >= C_lMaxPageRules)
+        return FALSE;
+    fn_vCopyNodes(p_stRule, p_stConfirm, 4, 0);
+    for (lEntry = 1; lEntry <= p_stPage->lNbEntries; lEntry++)
+    {
+        unsigned char ucDepth = ucStatement;
+
+        if (lChoice > 0)
+        {
+            fn_vCopyNodes(p_stRule + l, p_stConfirm + lBegin - 5, 5, (int)ucStatement - (int)p_stConfirm[lBegin - 5].ucDepth);
+            p_stRule[l + 3].uParam.lValue = lEntry;
+            l += 5;
+            ucDepth = (unsigned char)(ucStatement + 1);
+        }
+        p_stRule[l] = p_stSetup[0];
+        p_stRule[l].eType = E_ti_Procedure;
+        M_eProcedureIdInterpret(&p_stRule[l]) = C_ulProcShellExecute;
+        p_stRule[l].ucDepth = ucDepth;
+        p_stRule[l + 1] = p_stRule[l];
+        p_stRule[l + 1].eType = E_ti_String;
+        p_stRule[l + 1].uParam.szString = p_stPage->a_stEntries[lEntry - 1].szAction;
+        p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
+        l += 2;
+        l += fn_lCopyPageSetup(p_stPage, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lEntry);
+    }
+    p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
+    p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stRule;
+    return TRUE;
+}
+
 static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
 {
     tdstPage *p_stPage = &gs_stPortOptions;
     AI_tdstComport *p_stOptions;
     AI_tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
-    long lBegin, lEnd, lSetup, lNb, lEntry;
+    long lBegin, lEnd, lSetup, lNb;
     unsigned long c;
 
     /* more entries than the original's pages have room for: the entry stays the website */
@@ -1061,42 +1386,8 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         fn_vPatchTexts(p_stCopy);
         p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stCopy;
     }
-    {
-        /* one entry: { 0x171 <action>; <page setup> }; more: each in the setup's choice
-           "If <selected entry> = n Then" */
-        long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
-        AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lSetup + M_lPageExtraNodes(p_stPage)) + 1);
-        unsigned char ucStatement = (unsigned char)(p_stConfirm[3].ucDepth + 1);
-        long l = 4;
-
-        if (p_stRule == NULL)
-            return;
-        fn_vCopyNodes(p_stRule, p_stConfirm, 4, 0);
-        for (lEntry = 1; lEntry <= p_stPage->lNbEntries; lEntry++)
-        {
-            unsigned char ucDepth = ucStatement;
-
-            if (lChoice > 0)
-            {
-                fn_vCopyNodes(p_stRule + l, p_stConfirm + lBegin - 5, 5, (int)ucStatement - (int)p_stConfirm[lBegin - 5].ucDepth);
-                p_stRule[l + 3].uParam.lValue = lEntry;
-                l += 5;
-                ucDepth = (unsigned char)(ucStatement + 1);
-            }
-            p_stRule[l] = p_stSetup[0];
-            p_stRule[l].eType = E_ti_Procedure;
-            M_eProcedureIdInterpret(&p_stRule[l]) = C_ulProcShellExecute;
-            p_stRule[l].ucDepth = ucDepth;
-            p_stRule[l + 1] = p_stRule[l];
-            p_stRule[l + 1].eType = E_ti_String;
-            p_stRule[l + 1].uParam.szString = p_stPage->a_stEntries[lEntry - 1].szAction;
-            p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
-            l += 2;
-            l += fn_lCopyPageSetup(p_stPage, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lEntry);
-        }
-        p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
-        p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stRule;
-    }
+    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell))
+        return;
     fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
 
     /* the website calls: the page setup instead */
@@ -1125,6 +1416,9 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         if (p_stComport->p_stSchedule != NULL)
             fn_vPatchTexts(p_stComport->p_stSchedule->p_stNodeInterpret);
     }
+#if defined(USE_SDL)
+    fn_vPatchPadPage(p_stIntell, p_stOptions, p_stConfirm, lBegin, p_stSetup, lSetup);
+#endif /* USE_SDL */
     fn_vWriteEntryStates();
 }
 

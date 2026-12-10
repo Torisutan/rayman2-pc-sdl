@@ -35,6 +35,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad rumble
 - Vulkan renderer
 - Gamepad buttons can be rebound in ubi.ini
+- Controls page: new entry Gamepad buttons
 
 **In progress:**
 

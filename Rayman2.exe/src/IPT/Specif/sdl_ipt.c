@@ -470,6 +470,21 @@ static unsigned char fn_bBindPadButton(long lBind, short swNew, unsigned char uc
 
 /*
  ----------------------------------------------------------------------------------------
+  Description : Name of the button the bindable action has now
+ ----------------------------------------------------------------------------------------
+ */
+char *IPT_fn_szGetPadBindName(long lBind)
+{
+    if ( lBind < 0 || lBind >= IPT_C_lNbPadBind || gs_a_swPadBind[lBind] < IPT_E_PadButton0
+         || gs_a_swPadBind[lBind] >= IPT_E_PadButton0 + C_lNbPadButtonName )
+    {
+        return "";
+    }
+    return gs_a_szPadButtonName[gs_a_swPadBind[lBind] - IPT_E_PadButton0];
+}
+
+/*
+ ----------------------------------------------------------------------------------------
   Description : Rebind a bindable action to the pad button just pressed, if any, as
                 IPT_fn_bChangeIPTValue rebinds an entry: it reads the button on a capture
                 entry JoystickOrPadPressed (pad) (current button). Returns whether the
