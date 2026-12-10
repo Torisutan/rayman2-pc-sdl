@@ -4032,6 +4032,24 @@ twin: shadows, morph copies and the like) 218 ms, 8 672 sprite elements 11 ms, t
 (amendment above) comes with VK4. A hardware send costs 3.6 us against 2.5 us for a PC-branch
 one: the camera and object matrices it builds per element are the first thing V1h measures.
 
+**V1h1 (10.12.2026): CPU per frame, VK0 against VK1.** A hardware send splits (temporary
+counters, 70 levels x 120 frames) into 0.33 us for its camera and object matrices, 0.16 us
+handing them to the driver, 0.3 us copying the per-point words and 1.2 us recording the draw
+(states, descriptor offset, scissor, buffers): about 0.1 ms a frame in all, left as it is. The
+CPU per frame (temporary, in the driver: from one present to the next, less the fence, acquire
+and present waits; the same build, the hardware branch on and off with `R2_GLI_HW`; two runs
+each; frames under 50 ms, which leaves out the level loads, about 3 %):
+
+| | VK1 (hardware branch) | VK0 (PC branch) |
+|---|---|---|
+| mean | 1.218 / 1.206 ms | 1.334 / 1.302 ms |
+| median | 0.984 / 0.983 ms | 1.027 / 1.050 ms |
+| 90th percentile | 1.460 / 1.427 ms | 1.977 / 1.626 ms |
+
+VK1 takes about 0.1 ms (8 %) off the mean and most off the slow frames; the engine's own work
+(AI, animation, collision) holds the rest. Means over every frame are useless here: the level
+loads (over 100 ms each) swing them by more than the difference.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
