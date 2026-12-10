@@ -4023,6 +4023,15 @@ without a twin (morph copies among them), 32 707 refused for the sinus effect: 0
 points. A compute pass for them waits for the ray-traced steps (VK3 on), which need every
 deformed vertex in the GPU's scene; there it builds on the storage-usage element buffers.
 
+**V1g (10.12.2026): sprites and shadows stay on the PC branch in VK1; mirrors already take the
+hardware branch** (`GLI_fn_bHwSendElement` turns the cull side for a mirrored hierarchy). Timed
+over the 70 levels' first 120 frames, about 162 s (temporary counters around the element
+sends): 304 588 hardware sends took 1 087 ms, 86 740 PC-branch sends (elements without a GPU
+twin: shadows, morph copies and the like) 218 ms, 8 672 sprite elements 11 ms, together about
+0.02 ms a frame for what stays on the CPU. The world-space sprite path the ray-traced steps need
+(amendment above) comes with VK4. A hardware send costs 3.6 us against 2.5 us for a PC-branch
+one: the camera and object matrices it builds per element are the first thing V1h measures.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).
