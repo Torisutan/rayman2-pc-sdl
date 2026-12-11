@@ -118,6 +118,7 @@ extern "C" {
     GLI_M_VKF(CmdBindIndexBuffer)                       \
     GLI_M_VKF(CmdClearAttachments)                      \
     GLI_M_VKF(CmdCopyBufferToImage)                     \
+    GLI_M_VKF(CmdCopyImage)                             \
     GLI_M_VKF(CmdCopyBuffer)
 
 #define GLI_M_VKF(Name) PFN_vk##Name p_fn_##Name;
