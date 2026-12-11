@@ -7,9 +7,6 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 - **Anisotropic texture filtering** for the Vulkan renderer: ubi.ini `Anisotropy=2`, `4`, `8` or
   `16` keeps textures seen at a slant sharp (default 1, the original's filter).
-- **Graphics page in Port Options:** the new Graphics entry (where Widescreen was) opens a page
-  with Widescreen and Anisotropy (off, 2x to 16x as far as the graphics card goes; Vulkan only,
-  greyed out with the other renderers).
 - **Render scale** for the Vulkan renderer (Graphics page, ubi.ini `RenderScale` 50, 75, 100,
   150, 200): the picture is drawn at 0.5x to 2x the window's size and filtered to it; above 1x
   smooths jagged edges (supersampling), below 1x is lighter on weak graphics cards. Default 1x,
@@ -25,12 +22,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   corners, so light pools and spots on large faces come out round and smooth; objects lit by many
   lights at once (more than 8) are included too, and so is the scenery of levels with box-shaped
   lights. Off by default.
-- **Dynamic lighting** with every renderer (Graphics, then Lighting page; ubi.ini
-  `SceneryLights` 0, 1): the level's walls and floors are lit by their lights while you play
-  instead of by the lighting stored with the level; with unchanged lights the picture is the
-  same, and a light a level's script switches off (Rhop_10) leaves the scenery dark. The box-shaped lights that
-  darken or tint parts of Cask, Nave_10 and Ski_60 are kept. With Per-pixel lighting the scenery's lights reach only as far as their real range, so
-  some walls painted by small lights come out darker. Off by default.
+  With Dynamic lighting on, the scenery's lights reach only as far as their real range, so
+  some walls painted by small lights come out darker.
 - **Shadows** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini `Shadows` 0, 1;
   graphics cards with ray tracing): characters, objects and the scenery cast shadows from the game's
   lights, traced per pixel. Lights the levels shine through walls on purpose keep lighting what
@@ -44,15 +37,46 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   `GlobalIllumination` 0, 1; graphics cards with ray tracing): light bouncing off nearby
   surfaces tints what is around them, green off grass, red off a red wall. Costs a few
   milliseconds a frame. Off by default.
-- Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
-  version), shown under Properties > Details.
-- A fullscreen start opens directly in the ubi.ini display mode (OpenGL 3.3 and Vulkan): no
+
+## v0.6.3 (2026-12-11)
+
+Fullscreen starts fixed (no small window first, no small picture in a corner of a black screen,
+desktop fullscreen when the display mode is refused), dynamic lighting for the scenery, and Port
+Options no longer switches High FPS off when opened from the pause menu.
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.6.3-win64.zip` | `rayman2-pc-sdl-v0.6.3-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.6.3-x86_64.AppImage` | `rayman2-pc-sdl-0.6.3-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.6.3_amd64.deb` | `rayman2-pc-sdl_0.6.3_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.6.3-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.6.3-linux-i686.tar.xz` |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
+
+### Game
+- **Fullscreen start fixed:** the game opens directly in the ubi.ini display mode: no
   small 320x200 window first, and no more small picture in the lower left corner of a black
   screen (about 1 start in 20 with OpenGL 3.3); its picture also follows the window's size.
   A display mode the system refuses gives fullscreen at the desktop's resolution instead of
   a small window, the picture scaled to the screen.
+- **Dynamic lighting** with every renderer (Graphics, then Lighting page; ubi.ini
+  `SceneryLights` 0, 1): the level's walls and floors are lit by their lights while you play
+  instead of by the lighting stored with the level; with unchanged lights the picture is the
+  same, and a light a level's script switches off (Rhop_10) leaves the scenery dark. The box-shaped lights that
+  darken or tint parts of Cask, Nave_10 and Ski_60 are kept. Off by default.
+- **Graphics page in Port Options:** the new Graphics entry (where Widescreen was) opens a page
+  with Widescreen and the Lighting page. Its other entries belong to the Vulkan renderer, which
+  is not part of the release downloads yet; they stay greyed out.
 - Port Options opened from the pause menu in a level no longer switches High FPS off: the
   press that opened the page also reached its first entry.
+
+### Windows
+- Rayman2.exe and the renderer DLLs carry version information (product, description,
+  version), shown under Properties > Details.
 
 ## v0.6.2 (2026-12-10)
 

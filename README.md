@@ -25,15 +25,13 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
 
-**New since v0.6.2** (in the next release):
+**New since v0.6.3** (in the next release):
 
 - Anisotropic texture filtering
-- Graphics page in Port Options: the new Graphics entry opens a page
 - Render scale
 - Anti-aliasing
 - HDR
 - Per-pixel lighting
-- Dynamic lighting
 - Shadows
 - Ambient occlusion
 - Global illumination
@@ -55,15 +53,15 @@ Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 
-Latest release: **[v0.6.2](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.6.2)**
-(2026-12-10): Less input lag with High FPS (input read later, VSync low latency), the Iron Mountains switch icons dim again, and a 64-bit Linux fix for the copy-protection screen during play. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
+Latest release: **[v0.6.3](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.6.3)**
+(2026-12-11): Fullscreen starts fixed (no small window first, no small picture in a corner of a black screen, desktop fullscreen when the display mode is refused), dynamic lighting for the scenery, and Port Options no longer switches High FPS off when opened from the pause menu. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
 | System | 64-bit | 32-bit |
 |---|---|---|
-| Windows | [`rayman2-pc-sdl-v0.6.2-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl-v0.6.2-win64.zip) | [`rayman2-pc-sdl-v0.6.2-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl-v0.6.2-win32.zip) |
-| Linux, any distribution | [`rayman2-pc-sdl-0.6.2-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl-0.6.2-x86_64.AppImage) | [`rayman2-pc-sdl-0.6.2-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl-0.6.2-i686.AppImage) |
-| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.6.2_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl_0.6.2_amd64.deb) | [`rayman2-pc-sdl_0.6.2_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl_0.6.2_i386.deb) |
-| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.6.2-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl-0.6.2-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.6.2-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.2/rayman2-pc-sdl-0.6.2-linux-i686.tar.xz) |
+| Windows | [`rayman2-pc-sdl-v0.6.3-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-v0.6.3-win64.zip) | [`rayman2-pc-sdl-v0.6.3-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-v0.6.3-win32.zip) |
+| Linux, any distribution | [`rayman2-pc-sdl-0.6.3-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-x86_64.AppImage) | [`rayman2-pc-sdl-0.6.3-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-i686.AppImage) |
+| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.6.3_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl_0.6.3_amd64.deb) | [`rayman2-pc-sdl_0.6.3_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl_0.6.3_i386.deb) |
+| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.6.3-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.6.3-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-linux-i686.tar.xz) |
 
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
