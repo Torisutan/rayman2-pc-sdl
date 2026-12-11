@@ -131,7 +131,8 @@ static long                  gs_bHwCheck = 0;        /* the lighting check (R2_V
 static unsigned long long    gs_a_ulHwCheck[7];      /* compared, differing, largest difference, skipped;
                                                        fog: compared, differing, largest difference */
 static long                  gs_bScissorClipped = 0;    /* an element draw set the clip window */
-static VkSampler             gs_a_hSampler[C_lVKNbAddressModes];
+static VkSampler             gs_a_hSampler[C_lVKNbSamplers];  /* address mode, then anisotropy */
+static long                  gs_lAnisotropy;     /* this frame's samplers: C_lVKNbAddressModes x 0 to 4 */
 static GLI_tdstVKPipeline    gs_a_stPipeline[C_lNbPipelines];
 static long                  gs_lNbPipelines = 0;
 static GLI_tdstVKFrame       gs_a_stFrame[C_lNbFrames];
@@ -327,7 +328,9 @@ void __cdecl GLI_fn_vDestroyTextureImage(GLI_tdstVKTexture *p_stTexture)
 
 VkDescriptorSet __cdecl GLI_fn_hGetTextureSet(GLI_tdstVKTexture *p_stTexture, long lAddressMode)
 {
-    if ( p_stTexture->a_hSet[lAddressMode] == VK_NULL_HANDLE )
+    long lSampler = gs_lAnisotropy + lAddressMode;
+
+    if ( p_stTexture->a_hSet[lSampler] == VK_NULL_HANDLE )
     {
         VkDescriptorSetAllocateInfo stAlloc;
         VkDescriptorImageInfo stImage;
@@ -338,30 +341,30 @@ VkDescriptorSet __cdecl GLI_fn_hGetTextureSet(GLI_tdstVKTexture *p_stTexture, lo
         stAlloc.descriptorPool = gs_hDescriptorPool;
         stAlloc.descriptorSetCount = 1;
         stAlloc.pSetLayouts = &gs_hSetLayout;
-        if ( M_VK(AllocateDescriptorSets)(GLI_g_hVKDevice, &stAlloc, &p_stTexture->a_hSet[lAddressMode]) != VK_SUCCESS )
+        if ( M_VK(AllocateDescriptorSets)(GLI_g_hVKDevice, &stAlloc, &p_stTexture->a_hSet[lSampler]) != VK_SUCCESS )
         {
-            p_stTexture->a_hSet[lAddressMode] = VK_NULL_HANDLE;
+            p_stTexture->a_hSet[lSampler] = VK_NULL_HANDLE;
             return gs_stWhite.a_hSet[0];
         }
-        stImage.sampler = gs_a_hSampler[lAddressMode];
+        stImage.sampler = gs_a_hSampler[lSampler];
         stImage.imageView = p_stTexture->hView;
         stImage.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
         memset(&stWrite, 0, sizeof(stWrite));
         stWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-        stWrite.dstSet = p_stTexture->a_hSet[lAddressMode];
+        stWrite.dstSet = p_stTexture->a_hSet[lSampler];
         stWrite.descriptorCount = 1;
         stWrite.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
         stWrite.pImageInfo = &stImage;
         M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
     }
-    return p_stTexture->a_hSet[lAddressMode];
+    return p_stTexture->a_hSet[lSampler];
 }
 
 void __cdecl GLI_fn_vFreeTextureSets(GLI_tdstVKTexture *p_stTexture)
 {
     long i;
 
-    for ( i = 0 ; i < C_lVKNbAddressModes ; i++ )
+    for ( i = 0 ; i < C_lVKNbSamplers ; i++ )
     {
         if ( p_stTexture->a_hSet[i] != VK_NULL_HANDLE && gs_hDescriptorPool != VK_NULL_HANDLE )
         {
@@ -804,10 +807,10 @@ long __cdecl GLI_fn_bInitRenderer(void)
     a_hSetLayout[0] = gs_hSetLayout;
     a_hSetLayout[1] = gs_hHwSetLayout;
 
-    /* a set per texture and address mode used (0x400 texture slots of the engine, the white
-       and the bitmap textures) */
+    /* a set per texture and sampler used (0x400 texture slots of the engine, the white and
+       the bitmap textures; a sampler per address mode and anisotropy) */
     stPoolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    stPoolSize.descriptorCount = (0x400 + 2) * C_lVKNbAddressModes;
+    stPoolSize.descriptorCount = (0x400 + 2) * C_lVKNbSamplers;
     memset(&stPool, 0, sizeof(stPool));
     stPool.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     stPool.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
@@ -834,12 +837,22 @@ long __cdecl GLI_fn_bInitRenderer(void)
     stSampler.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
     stSampler.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
     stSampler.maxLod = VK_LOD_CLAMP_NONE;
-    for ( i = 0 ; i < C_lVKNbAddressModes ; i++ )
+    for ( i = 0 ; i < C_lVKNbSamplers ; i++ )
     {
-        stSampler.addressModeU = (i & 2) ? VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE : VK_SAMPLER_ADDRESS_MODE_REPEAT;
-        stSampler.addressModeV = (i & 1) ? VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE : VK_SAMPLER_ADDRESS_MODE_REPEAT;
+        long lAddressMode = i % C_lVKNbAddressModes, lAnisotropy = i / C_lVKNbAddressModes;
+
+        stSampler.addressModeU = (lAddressMode & 2) ? VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE : VK_SAMPLER_ADDRESS_MODE_REPEAT;
+        stSampler.addressModeV = (lAddressMode & 1) ? VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE : VK_SAMPLER_ADDRESS_MODE_REPEAT;
+        /* anisotropies the device lacks: the highest it has */
+        if ( lAnisotropy >= GLI_g_lVKNbAnisotropies )
+        {
+            lAnisotropy = GLI_g_lVKNbAnisotropies - 1;
+        }
+        stSampler.anisotropyEnable = (lAnisotropy > 0) ? VK_TRUE : VK_FALSE;
+        stSampler.maxAnisotropy = (float)(1 << lAnisotropy);
         M_VK(CreateSampler)(GLI_g_hVKDevice, &stSampler, NULL, &gs_a_hSampler[i]);
     }
+    gs_lAnisotropy = 0;
 
     memset(&stCommandPool, 0, sizeof(stCommandPool));
     stCommandPool.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -961,7 +974,7 @@ void __cdecl GLI_fn_vCloseRenderer(void)
     }
     memset(gs_a_stFrame, 0, sizeof(gs_a_stFrame));
     M_VK(DestroyCommandPool)(GLI_g_hVKDevice, gs_hCommandPool, NULL);
-    for ( i = 0 ; i < C_lVKNbAddressModes ; i++ )
+    for ( i = 0 ; i < C_lVKNbSamplers ; i++ )
     {
         M_VK(DestroySampler)(GLI_g_hVKDevice, gs_a_hSampler[i], NULL);
         gs_a_hSampler[i] = VK_NULL_HANDLE;
@@ -1287,6 +1300,24 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
 }
 
 /* the frame opened on its swapchain image: colour black, depth 0, nothing bound */
+/* The samplers' anisotropy from the engine's setting, taken at a frame's start: the
+   first of the frame's samplers in gs_a_hSampler (0: the original's filter) */
+static long fn_lGetAnisotropy(void)
+{
+    long lRatio, lAnisotropy = 0;
+
+    if ( GLI_g_GetQuality == NULL )
+    {
+        return 0;
+    }
+    lRatio = (long)GLI_g_GetQuality(C_lVKQualityAnisotropy);
+    while ( lAnisotropy + 1 < GLI_g_lVKNbAnisotropies && (2L << lAnisotropy) <= lRatio )
+    {
+        lAnisotropy++;
+    }
+    return lAnisotropy * C_lVKNbAddressModes;
+}
+
 static long fn_bBeginFrame(void)
 {
     GLI_tdstVKFrame *p_stFrame;
@@ -1356,6 +1387,7 @@ static long fn_bBeginFrame(void)
         memset(p_ulCount, 0, 7 * sizeof(uint32_t));
     }
     p_stFrame->ulHwUsed = C_ulHwCheckBytes;
+    gs_lAnisotropy = fn_lGetAnisotropy();
     gs_bFrameOpen = 1;
     gs_bAcquireWaited = 0;
     fn_vBeginCommands();

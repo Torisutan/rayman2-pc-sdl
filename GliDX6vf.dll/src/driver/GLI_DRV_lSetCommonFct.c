@@ -97,6 +97,14 @@ long __cdecl GLI_DRV_lSetCommonFct(char const *name, GLI_CommonFunction callback
         GLI_g_GetVerticalSync = callback;
         return 1;
     }
+    if (strcmp(name, "GetQuality") == 0) {
+        GLI_g_GetQuality = callback;
+        return 1;
+    }
+    if (strcmp(name, "SetQualityLimit") == 0) {
+        GLI_g_SetQualityLimit = callback;
+        return 1;
+    }
     if (strcmp(name, "ReadIniString") == 0) {
         GLI_g_ReadIniString = callback;
         return 1;

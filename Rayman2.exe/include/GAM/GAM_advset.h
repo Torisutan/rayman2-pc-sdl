@@ -48,6 +48,9 @@
 /* ubi.ini key in the same section: 1 (default) draws between two steps blended, 0 not */
 #define GAM_C_szIniInterpolation            "Interpolation"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+/* ubi.ini key in the same section: the texture filter's anisotropy, 1 (default, the
+   original's), 2, 4, 8 or 16; the bound driver clamps it to what the device can (GLI/DevQual.c) */
+#define GAM_C_szIniAnisotropy               "Anisotropy"
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
 extern char *GAM_fn_szGetAdvancedSettingsText(long hText);

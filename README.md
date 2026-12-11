@@ -25,6 +25,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
 
+**New since v0.6.2** (in the next release):
+
+- Anisotropic texture filtering
+
 **In progress:**
 
 - Solid codebase, portability inventory

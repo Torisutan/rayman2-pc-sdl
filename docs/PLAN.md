@@ -4059,6 +4059,23 @@ twice each way, are identical with and without the branch: the native full run w
 two instances varies from run to run on its own (open question: why). The branch itself changes
 only `drv.3d`. DEVIATIONS row 96.
 
+**VK3 split (11.12.2026, user: the renderer's entries on a Graphics sub-page of Port Options,
+Widescreen moved there; the page holds seven entries at most).** V3a anisotropic filtering, V3b
+an off-screen colour target with a render scale (above 1: SSAA), V3c MSAA, V3d HDR and tone map,
+V3e per-pixel lighting; each a setting whose first value is VK1's picture.
+**V3a1 done (11.12.2026): the quality settings and anisotropic filtering.** The engine keeps the
+renderer's quality settings (new `GLI/DevQual.c`, `RAYMAN2_ADVANCED_SETTINGS`; ubi.ini
+`Anisotropy` 1, 2, 4, 8, 16, default 1) and gives the driver two common functions beside the
+original's (`GLI/Init_Gli.c`): "GetQuality" (a setting) and "SetQualityLimit" (the most the device
+can do, which the menu will read). The Vulkan driver enables `samplerAnisotropy` where the device
+has it, makes a sampler per address mode and anisotropy at renderer init (20, descriptor sets made
+on first use per texture and sampler) and takes the setting at each frame's start; DX6 and GL3
+ignore it. Proof: `--vk` suite of `build-vk` 5/5 identical to the same build without the change,
+and 5/5 identical with `Anisotropy=16`; fixed-frame shots (Morb_00 presents 400/700/1000, 1280x720)
+at 1 equal a repeat at 1 (0.00 %) and differ at 16 by 0.02-0.04 % (mean 0.1-0.3), on the steep
+rock faces; validation layers on the x64 build at 16: no error (three earlier performance
+warnings on an unused vertex attribute). DEVIATIONS row 97. Next: V3a2, the Graphics sub-page.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).

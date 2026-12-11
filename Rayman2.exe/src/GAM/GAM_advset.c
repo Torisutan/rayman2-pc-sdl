@@ -514,6 +514,20 @@ static void fn_vReadRumble(void)
 }
 #endif /* RAYMAN2_RUMBLE */
 
+/* The renderer's quality settings (GLI/DevQual.c): a value the key does not hold keeps the
+   original's */
+static void fn_vReadQuality(void)
+{
+    char szValue[8];
+    long lValue;
+
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniAnisotropy, sizeof(szValue), szValue);
+    lValue = atol(szValue);
+    GLD_PC_vSetQuality(GLD_PC_C_lQualityAnisotropy,
+                       (lValue == 2 || lValue == 4 || lValue == 8 || lValue == 16) ? lValue : 1);
+}
+
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static void fn_vReadVSync(void)
 {
@@ -1532,6 +1546,7 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     fn_vReadVSync();
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+    fn_vReadQuality();
     /* the trees of the previous Menu level went with its memory */
     fn_vFreeTrees();
 #ifdef RAYMAN2_REGRESS

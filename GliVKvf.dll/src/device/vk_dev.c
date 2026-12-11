@@ -41,6 +41,7 @@ VkQueue          GLI_g_hVKQueue = VK_NULL_HANDLE;
 VkSurfaceKHR     GLI_g_hVKSurface = VK_NULL_HANDLE;
 unsigned long    GLI_g_ulVKQueueFamily = 0;
 VkPhysicalDeviceProperties GLI_g_stVKDeviceProperties;
+long GLI_g_lVKNbAnisotropies = 1;
 long GLI_g_bVKVertexStores = 0;   /* the device's vertex shaders may write storage (the lighting check) */
 long GLI_g_bVKClipDistance = 0;    /* the device has clip distances (vk_hw.c) */
 char             GLI_g_szVKDeviceName[256];
@@ -444,6 +445,8 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     stFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
     stFeatures.features.shaderClipDistance = stSupported.features.shaderClipDistance;
     stFeatures.features.vertexPipelineStoresAndAtomics = stSupported.features.vertexPipelineStoresAndAtomics;
+    /* anisotropic filtering, the engine's quality setting (vk_draw.c) */
+    stFeatures.features.samplerAnisotropy = stSupported.features.samplerAnisotropy;
     stFeatures.pNext = &stFeatures13;
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
@@ -462,6 +465,19 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     }
     GLI_g_bVKClipDistance = stSupported.features.shaderClipDistance == VK_TRUE;
     GLI_g_bVKVertexStores = stSupported.features.vertexPipelineStoresAndAtomics == VK_TRUE;
+    GLI_g_lVKNbAnisotropies = 1;
+    if ( stSupported.features.samplerAnisotropy == VK_TRUE )
+    {
+        while ( GLI_g_lVKNbAnisotropies < C_lVKNbAnisotropies
+                && (float)(1 << GLI_g_lVKNbAnisotropies) <= GLI_g_stVKDeviceProperties.limits.maxSamplerAnisotropy )
+        {
+            GLI_g_lVKNbAnisotropies++;
+        }
+    }
+    if ( GLI_g_SetQualityLimit != NULL )
+    {
+        GLI_g_SetQualityLimit(C_lVKQualityAnisotropy, 1L << (GLI_g_lVKNbAnisotropies - 1));
+    }
 #define GLI_M_VKF(Name)                                                                     \
     GLI_g_stVK.p_fn_##Name = (PFN_vk##Name)M_VK(GetDeviceProcAddr)(GLI_g_hVKDevice, "vk" #Name); \
     if ( GLI_g_stVK.p_fn_##Name == NULL ) { bOk = 0; }

@@ -5,6 +5,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+- **Anisotropic texture filtering** for the Vulkan renderer: ubi.ini `Anisotropy=2`, `4`, `8` or
+  `16` keeps textures seen at a slant sharp (default 1, the original's filter; a Port Options
+  entry follows).
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
 

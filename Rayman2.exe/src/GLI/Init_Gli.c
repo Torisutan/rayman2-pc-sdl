@@ -307,6 +307,10 @@ long __cdecl GLI_fnl_InitDll(void)
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     pfn_SetCommonFct("GetVerticalSync",                  (void *)&GLD_PC_lGetVerticalSyncInEffect);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+    pfn_SetCommonFct("GetQuality",                       (void *)&GLD_PC_lGetQuality);
+    pfn_SetCommonFct("SetQualityLimit",                  (void *)&GLD_PC_vSetQualityLimit);
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
     pfn_SetCommonFct("ReadIniString",                    (void *)&GLI_PC_fn_vReadIniString);
     pfn_SetCommonFct("WriteIniString",                   (void *)&GLI_PC_fn_vWriteIniString);
     pfn_SetCommonFct("TimerGetCounter",                  (void *)&fn_vTimerGetCounter);

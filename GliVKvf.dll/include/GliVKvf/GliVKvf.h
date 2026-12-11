@@ -138,13 +138,18 @@ extern GLI_tdstVKFunctions GLI_g_stVK;
 /* ---- A texture as the driver keeps it (the engine's texture holds a pointer to it where
    the Direct3D 6 driver keeps its texture interface, offset 0x10) ------------------------ */
 #define C_lVKNbAddressModes     4       /* U wrap / clamp x V wrap / clamp */
+/* the texture filter's anisotropy: 1 (the original's), 2, 4, 8, 16 (the engine's quality
+   setting GLD_PC_C_lQualityAnisotropy, Rayman2.exe GLI/GLD.h) */
+#define C_lVKQualityAnisotropy  0
+#define C_lVKNbAnisotropies     5
+#define C_lVKNbSamplers         (C_lVKNbAddressModes * C_lVKNbAnisotropies)
 
 typedef struct GLI_tdstVKTexture_
 {
     VkImage         hImage;
     VkDeviceMemory  hMemory;
     VkImageView     hView;
-    VkDescriptorSet a_hSet[C_lVKNbAddressModes];   /* per sampler, made on first use */
+    VkDescriptorSet a_hSet[C_lVKNbSamplers];       /* per sampler, made on first use */
     long            lWidth, lHeight;
     long            bAlphaFormat;       /* the pixel format the engine chose has alpha bits */
     long            bColorKey;          /* key pixels carry alpha 0 (colour key, format without alpha) */
@@ -160,6 +165,7 @@ extern VkQueue          GLI_g_hVKQueue;
 extern VkSurfaceKHR     GLI_g_hVKSurface;       /* of the SDL window */
 extern unsigned long    GLI_g_ulVKQueueFamily;
 extern VkPhysicalDeviceProperties GLI_g_stVKDeviceProperties;
+extern long             GLI_g_lVKNbAnisotropies; /* anisotropies the device filters with (1: none) */
 extern char             GLI_g_szVKDeviceName[256]; /* ubi.ini GLI_Device (GLI_DRV_fnl_EnumModes) */
 
 long __cdecl GLI_fn_bLoadVKInstance(void);

@@ -44,6 +44,18 @@ long __cdecl GLI_PC_fn_lGetHighFrameRate(void);
    "GetVerticalSync". */
 long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+/* The renderer's quality settings (GLI/DevQual.c, docs/PLAN.md "Vulkan renderer" VK3): the
+   engine keeps them (ubi.ini, Port Options); a driver reads them through "GetQuality" and gives
+   the most it can do through "SetQualityLimit". A driver that never gives a limit leaves it 0:
+   the setting does nothing with it. */
+#define GLD_PC_C_lQualityAnisotropy     0   /* texture filter: 1 (the original's), 2, 4, 8, 16 */
+#define GLD_PC_C_lNbQualities           1
+void __cdecl GLD_PC_vSetQuality(long lQuality, long lValue);
+long __cdecl GLD_PC_lGetQuality(long lQuality);
+void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);
+long __cdecl GLD_PC_lGetQualityLimit(long lQuality);
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 /* 0x00420360 */
 long __cdecl GLD_PC_bFirstTimeInit(void);
