@@ -65,6 +65,9 @@
 /* ubi.ini key in the same section: 1 ray-traced shadows of the per-pixel lights, 0 (default)
    none; no menu entry until the scenery is lit by the lights (docs/PLAN.md "VKL") */
 #define GAM_C_szIniShadows                  "Shadows"
+/* ubi.ini key in the same section: 1 the scenery lit by its sector's lights in place of its
+   RLI, 0 (default) the RLI (docs/PLAN.md "VKL" L1) */
+#define GAM_C_szIniSceneryLights            "SceneryLights"
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
 extern char *GAM_fn_szGetAdvancedSettingsText(long hText);

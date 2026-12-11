@@ -213,4 +213,12 @@ for														\
 	_i--,(_hSoundList)=SECT_fn_hGetNextSoundNodeInSoundList(_hSoundList)			\
 )
 
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+/* SCT/Specif/SectLgt.c: the sector's lights for the map sent for its scenery's draw, in place of
+   the RLI (docs/PLAN.md "VKL" L1); 0 lights and the mask unchanged with the setting off */
+struct HIE_tdstSuperObject_;
+short __cdecl SECT_fn_xSendStaticLightsToViewportForMap(void *_p_stVpt, struct HIE_tdstSuperObject_ *_hSprObjSector,
+                                                        long *_p_lDrawMask);
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
+
 #endif

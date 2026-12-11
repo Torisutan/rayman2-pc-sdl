@@ -213,7 +213,8 @@ if(R2_LANGUAGE_ONCE)
 endif()
 option(R2_ADVANCED_SETTINGS "Port Options page in place of the website entry (RAYMAN2_ADVANCED_SETTINGS, docs/PLAN.md Advanced settings)" ON)
 if(R2_ADVANCED_SETTINGS)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_advset.c ${R2_DIR}/src/GLI/DevQual.c)
+  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_advset.c ${R2_DIR}/src/GLI/DevQual.c
+                         ${R2_DIR}/src/SCT/Specif/SectLgt.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_ADVANCED_SETTINGS)
 endif()
 # Gamepad rumble: the Dreamcast's vibration request as a script procedure (GAM/Specif/Rumble.c),

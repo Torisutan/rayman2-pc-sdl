@@ -159,7 +159,19 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 			{
 
 				PRF_fn_vStartChrono(PRF_C_ulFctStaticWorld, _hSprObjSector);
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+				{
+				/* the scenery lit by its lights in place of its RLI (SCT/Specif/SectLgt.c) */
+				long lDrawMask = _lDrawMask;
+				ACP_tdxIndex xNbMapLights = SECT_fn_xSendStaticLightsToViewportForMap(_p_stVpt, _hSprObjSector, &lDrawMask);
+
+				HIE_fn_vSendStaticWorldToViewport(_p_stVpt, _hSprObjSector, lDrawMask, lCullingResult);
+				if (xNbMapLights)
+					GLI_vPopLightsInViewport(_p_stVpt, (unsigned long)xNbMapLights);
+				}
+#else
 				HIE_fn_vSendStaticWorldToViewport(_p_stVpt, _hSprObjSector, _lDrawMask, lCullingResult);
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 				PRF_fn_vStopChrono(PRF_C_ulFctStaticWorld, _hSprObjSector);
 			}
 

@@ -55,7 +55,8 @@ long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #define GLD_PC_C_lQualityToneMap        3   /* 0 (the original's), 1: drawn with more range, tone mapped */
 #define GLD_PC_C_lQualityPixelLighting  4   /* 0 (the original's: per point), 1: the hardware branch's lights per pixel */
 #define GLD_PC_C_lQualityShadows        5   /* 0 (the original's), 1: the per-pixel lights shadowed by ray queries */
-#define GLD_PC_C_lNbQualities           6
+#define GLD_PC_C_lQualitySceneryLights  6   /* 0 (the original's: the RLI), 1: the scenery lit by its sector's lights (SCT/Specif/SectLgt.c), every driver */
+#define GLD_PC_C_lNbQualities           7
 void __cdecl GLD_PC_vSetQuality(long lQuality, long lValue);
 long __cdecl GLD_PC_lGetQuality(long lQuality);
 void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);
