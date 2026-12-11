@@ -39,10 +39,10 @@ def add_path_args(ap):
 
 
 def resolve_paths(a, need=("vc5", "vc6", "gog")):
-    """Fill --vc5/--vc6/--gog (/--gli/--ml/--ml611d/--wav/--apm) from local.json; remember the ones given on the command line."""
+    """Fill --vc5/--vc6/--gog (/--gli/--ml/--ml611d/--wav/--apm/--glide2x/--glv) from local.json; remember the ones given on the command line."""
     cfg = json.load(open(LOCAL)) if os.path.exists(LOCAL) else {}
     changed = False
-    for k in ("vc5", "vc6", "gog", "gli", "ml", "ml611d", "wav", "apm"):
+    for k in ("vc5", "vc6", "gog", "gli", "ml", "ml611d", "wav", "apm", "glide2x", "glv"):
         v = getattr(a, k, None)
         if v:
             v = os.path.abspath(v)

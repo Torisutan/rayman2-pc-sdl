@@ -5,10 +5,16 @@ the original binary that this decompilation keeps so the build stays byte-identi
 belong after the match (a source port fixes them in its own tree). Source of each row: a
 comment `RETAIL BUG: ...` at the given file:line.
 
-11 entries.
+17 entries.
 
 module | function | retail address | file:line | note
 ---|---|---|---|---
+GliVd1vf.dll | GLI_DRV_vSendSingleLineToClip | 0x10002C30 | GliVd1vf/src/clip/GLI_DRV_vSendSingleLineToClip.c:15 | RETAIL BUG: the line is kept only inside 640x480, whatever the resolution; a line that reaches beyond it on a larger screen is not drawn; kept until match.
+GliVd1vf.dll | GLI_DRV_vSendSpriteToClip | 0x10002200 | GliVd1vf/src/clip/GLI_DRV_vSendSpriteToClip.c:53 | RETAIL BUG: the screen is taken as 640x480 whatever the resolution; a turned sprite that reaches beyond it on a larger screen is not drawn; kept until match.
+GliVd1vf.dll | GLI_DRV_vSendSpriteToClipWithColors | 0x100025F0 | GliVd1vf/src/clip/GLI_DRV_vSendSpriteToClipWithColors.c:54 | RETAIL BUG: the screen is taken as 640x480 whatever the resolution; a turned sprite that reaches beyond it on a larger screen is not drawn; kept until match.
+GliVd1vf.dll | GLI_DRV_bLockDevice | 0x10009380 | GliVd1vf/src/device/GLI_DRV_bLockDevice.c:3 | RETAIL BUG: info.size is never set (Glide 2.x does not read it)
+GliVd1vf.dll | GLI_DRV_vFlipDevice | 0x10009820 | GliVd1vf/src/device/GLI_DRV_vFlipDevice.c:3 | RETAIL BUG: the engine calls it with no argument: lSwapInterval is the caller's stack word
+GliVd1vf.dll | GLI_lOpenGlideWindow | 0x100095A0 | GliVd1vf/src/driver/GLI_lOpenGlideWindow.c:3 | RETAIL BUG: with no Glide resolution of that size, it returns lHeight (non zero: "opened")
 Rayman2.exe | AGO_ulGetElderOne | 0x00460020 | Rayman2/src/AGO/AGO.c:194 | * RETAIL BUG (verified from the 0x460020 listing): the scan condition compiled as `(ulType != AGO_STILL) \| AGO_REMANANCE3` (CPA operator-precedence error — `!=` binds tighter than `\|`). `\| 0x60000000` is always nonzero, so the search loop always runs to AGO_MAX_NUMBER_OF_AGOS and the function ALWAYS returns -1 — particle recycling at the pool cap never triggers, and the comparison/ `0x100000...
 Rayman2.exe | fn_ucGetFieldAbsoluteAxisX | 0x0048D0D0 | Rayman2/src/AI/Fields.c:431 | Retail calls POS_fn_vGetRotationMatrix(matrix,NULL,NULL,NULL) (the out-params are NULL, a retail bug with 0 callers) and then reads the three result words from absolute addresses 0/4/8 (the NULL out-param block). Transcribed literally through a NULL MTH3D_tdstVector pointer so the reads and the NULL pushes match retail bytes.
 Rayman2.exe | FIL_PC_fn_vInitTempPath | 0x00492860 | Rayman2/src/FIL/File.c:479 | RETAIL BUG: buf[len-1] is read with no empty-string guard; when GetTempPathA fails (len 0) it reads the byte before the buffer; kept until match.

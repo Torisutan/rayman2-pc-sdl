@@ -106,3 +106,27 @@ the assembler that matches the original: it does not record itself in the object
 header, the linker's list of the tools that built the objects, names no assembler) and aligns their
 sections to 16 bytes. A later `ml.exe` assembles the same sources, but adds itself to the Rich header.
 `--check` works as for `WAVMWBVR.dll`.
+
+## GliVd1vf.dll
+
+The 3dfx renderer (`DLL/GliVd1vf.dll`) builds with the same compiler (`/O2 /Gy /MD`) and LINK 5.10
+`/DLL /OPT:NOICF` (the original keeps byte-identical functions apart), base `0x10000000`. It needs the
+**Glide 2.x SDK** headers: give the root of the 3dfx Glide source release with `--glide2x` (its
+`sst1/glide/src`, `sst1/init` and `swlibs/fxmisc` are searched after the repository's headers). The
+import library of `glide2x.dll` is made from `GliVd1vf.dll/glide2x.def` with Visual C++ 6.0's
+`lib.exe` (`--vc6`): VC5's `lib.exe` drops the leading `_` of the import names, while `glide2x.dll`
+exports them with it (`_grDrawTriangle@12`). Some sources are `GliDX6vf.dll/src` files (one source,
+two drivers).
+
+```
+python tools/build_glivd1.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --glide2x <Glide 2.x source root> --glv <game>/DLL/GliVd1vf.dll --check
+```
+
+| Output | Contents |
+|---|---|
+| `build/GliVd1vf/GliVd1vf.dll` | The DLL. Copy it over `DLL/GliVd1vf.dll` in the game folder (keep a backup) to run it on a Voodoo board (or a Glide wrapper) |
+| `build/GliVd1vf/GliVd1vf.map` | LINK map |
+
+With `--glv`, the link time stamp is copied from your DLL after linking; nothing else is. `--check`
+works as for `WAVMWBVR.dll`. All functions link in the original order; the DLL is not yet
+byte-identical (see `GliVd1vf.dll/status.json`).

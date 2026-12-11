@@ -48,7 +48,8 @@ __declspec(dllexport) void __cdecl GLI_DRV_vOptimizedWindowedMode(void);
 __declspec(dllexport) void __cdecl GLI_DRV_vNonOptimizedWindowedMode(void);
 __declspec(dllexport) void __cdecl GLI_DRV_vComputeFogEffect(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
 __declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);
-__declspec(dllexport) void __cdecl GLI_DRV_vFlipDevice(void);
+
+__declspec(dllexport) void __cdecl GLI_DRV_vFlipDevice();
 __declspec(dllexport) void __cdecl GLI_DRV_vFlipDeviceWithSyncro(void);
 __declspec(dllexport) void __cdecl GLI_DRV_vReadaptDisplay(void);
 __declspec(dllexport) void __cdecl GLI_DRV_vPrepareForGliFullScreen(HWND hwnd);
