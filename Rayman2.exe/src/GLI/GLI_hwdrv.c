@@ -8,8 +8,8 @@
   the PC branch transforms and lights every vertex on the CPU and hands screen vertices to
   the driver; the console branch sends matrices, lights and materials to the graphics chip
   and draws elements converted at load. Here both forms are in the exe and the bound
-  driver chooses: DX6 and GL3 offer only the PC branch's 42 entry points, the Vulkan
-  driver also the hardware ones (docs/PLAN.md "Vulkan renderer").
+  driver chooses: DX6 offers only the PC branch's 42 entry points, the GL3 and Vulkan
+  drivers also the hardware ones (docs/PLAN.md "Vulkan renderer").
  =======================================================================================
  */
 #ifdef USE_GLI_HW

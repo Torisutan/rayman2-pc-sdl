@@ -31,6 +31,7 @@
  */
 #include "GliVKvf/GliVKvf.h"
 #include "GLI/hwdrv_st.h"
+#include "GliGL3vf/GLI_HwShared.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 
 #include <SDL3/SDL.h>
@@ -39,9 +40,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* a vertex of a resident element: position, normal, UV, tangent (xyz, w: handedness), and
-   the object's point it was made from (32 bits), GLI_C_ulHwVertexBytes */
-#define C_lHwVertexWords        13
+/* a vertex of a resident element (GliGL3vf/GLI_HwShared.h) */
 #define C_ulHwVertexBytes       ((VkDeviceSize)GLI_C_ulHwVertexBytes)
 
 /* the driver's own z-sorted list is being filled (GLI_DRV_vDoOpaqueTextureSelection) */
@@ -84,18 +83,10 @@ typedef struct GLI_tdstHwDrawData_
 #define C_ulHwChunkSize         0x1000000u  /* 16 MB, larger for a larger element */
 #define C_ulHwAlign             16u
 #define C_lHwMaxChunks          256
-#define C_lHwMaxFreeRanges      4096
 
 long GLI_g_bVKBufferAddress = 0;
 long GLI_g_bVKRayQuery = 0;
 VkDeviceSize GLI_g_ulVKScratchAlign = 1;
-
-/* a free range of a chunk */
-typedef struct GLI_tdstHwRange_
-{
-    VkDeviceSize ulOffset;
-    VkDeviceSize ulSize;
-} GLI_tdstHwRange;
 
 /* a chunk of device-local memory holding elements' vertices and indices */
 typedef struct GLI_tdstHwChunk_
@@ -104,8 +95,7 @@ typedef struct GLI_tdstHwChunk_
     VkDeviceMemory  hMemory;
     VkDeviceSize    ulSize;
     VkDeviceAddress ulAddress;      /* its device address (the 64-bit targets), else 0 */
-    long            lNbFree;
-    GLI_tdstHwRange *d_stFree;      /* sorted by offset, C_lHwMaxFreeRanges at most */
+    GLI_tdstHwRanges stFree;        /* its free ranges (GliGL3vf/GLI_HwShared.h) */
 } GLI_tdstHwChunk;
 
 /* a resident element: one range of a chunk, the vertices then the indices */
@@ -352,12 +342,11 @@ static long fn_bCreateChunk(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulSize, VkB
         stFlags.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT;
         stAlloc.pNext = &stFlags;
     }
-    p_stChunk->d_stFree = (GLI_tdstHwRange *)malloc(C_lHwMaxFreeRanges * sizeof(GLI_tdstHwRange));
-    if ( lType < 0 || p_stChunk->d_stFree == NULL
+    if ( lType < 0 || !GLI_fn_bHwInitRanges(&p_stChunk->stFree, ulSize)
          || M_VK(AllocateMemory)(GLI_g_hVKDevice, &stAlloc, NULL, &p_stChunk->hMemory) != VK_SUCCESS )
     {
         M_VK(DestroyBuffer)(GLI_g_hVKDevice, p_stChunk->hBuffer, NULL);
-        free(p_stChunk->d_stFree);
+        GLI_fn_vHwCloseRanges(&p_stChunk->stFree);
         memset(p_stChunk, 0, sizeof(*p_stChunk));
         return 0;
     }
@@ -372,9 +361,6 @@ static long fn_bCreateChunk(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulSize, VkB
         p_stChunk->ulAddress = M_VK(GetBufferDeviceAddress)(GLI_g_hVKDevice, &stAddress);
     }
     p_stChunk->ulSize = ulSize;
-    p_stChunk->lNbFree = 1;
-    p_stChunk->d_stFree[0].ulOffset = 0;
-    p_stChunk->d_stFree[0].ulSize = ulSize;
     return 1;
 }
 
@@ -385,7 +371,7 @@ static void fn_vDestroyChunk(GLI_tdstHwChunk *p_stChunk)
         M_VK(DestroyBuffer)(GLI_g_hVKDevice, p_stChunk->hBuffer, NULL);
         M_VK(FreeMemory)(GLI_g_hVKDevice, p_stChunk->hMemory, NULL);
     }
-    free(p_stChunk->d_stFree);
+    GLI_fn_vHwCloseRanges(&p_stChunk->stFree);
     memset(p_stChunk, 0, sizeof(*p_stChunk));
 }
 
@@ -407,69 +393,6 @@ static VkBufferUsageFlags fn_ulElementUsage(void)
     }
 #endif /* WIDE_POINTERS */
     return ulUsage;
-}
-
-/* a range of a chunk, first fit; 0 when it has none that large */
-static long fn_bTakeRange(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulSize, VkDeviceSize *p_ulOffset)
-{
-    long lRange;
-
-    for ( lRange = 0 ; lRange < p_stChunk->lNbFree ; lRange++ )
-    {
-        GLI_tdstHwRange *p_stRange = &p_stChunk->d_stFree[lRange];
-
-        if ( p_stRange->ulSize >= ulSize )
-        {
-            *p_ulOffset = p_stRange->ulOffset;
-            p_stRange->ulOffset += ulSize;
-            p_stRange->ulSize -= ulSize;
-            if ( p_stRange->ulSize == 0 )
-            {
-                memmove(p_stRange, p_stRange + 1, (size_t)(p_stChunk->lNbFree - lRange - 1) * sizeof(GLI_tdstHwRange));
-                p_stChunk->lNbFree--;
-            }
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* a range given back, joined to its neighbours */
-static void fn_vGiveRange(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulOffset, VkDeviceSize ulSize)
-{
-    GLI_tdstHwRange *d_stFree = p_stChunk->d_stFree;
-    long lRange = 0;
-
-    while ( lRange < p_stChunk->lNbFree && d_stFree[lRange].ulOffset < ulOffset )
-    {
-        lRange++;
-    }
-    if ( lRange > 0 && d_stFree[lRange - 1].ulOffset + d_stFree[lRange - 1].ulSize == ulOffset )
-    {
-        d_stFree[lRange - 1].ulSize += ulSize;
-        if ( lRange < p_stChunk->lNbFree && ulOffset + ulSize == d_stFree[lRange].ulOffset )
-        {
-            d_stFree[lRange - 1].ulSize += d_stFree[lRange].ulSize;
-            memmove(&d_stFree[lRange], &d_stFree[lRange + 1], (size_t)(p_stChunk->lNbFree - lRange - 1) * sizeof(GLI_tdstHwRange));
-            p_stChunk->lNbFree--;
-        }
-        return;
-    }
-    if ( lRange < p_stChunk->lNbFree && ulOffset + ulSize == d_stFree[lRange].ulOffset )
-    {
-        d_stFree[lRange].ulOffset = ulOffset;
-        d_stFree[lRange].ulSize += ulSize;
-        return;
-    }
-    if ( p_stChunk->lNbFree == C_lHwMaxFreeRanges )
-    {
-        /* the list is full: the range stays unused until the chunk is freed */
-        return;
-    }
-    memmove(&d_stFree[lRange + 1], &d_stFree[lRange], (size_t)(p_stChunk->lNbFree - lRange) * sizeof(GLI_tdstHwRange));
-    d_stFree[lRange].ulOffset = ulOffset;
-    d_stFree[lRange].ulSize = ulSize;
-    p_stChunk->lNbFree++;
 }
 
 #if defined(WIDE_POINTERS)
@@ -500,7 +423,7 @@ static long fn_lAllocRangeOf(GLI_tdstHwChunk *a_stChunk, long *p_lNbChunks, VkBu
     fn_vWaitForFreedRanges();
     for ( lChunk = 0 ; lChunk < *p_lNbChunks ; lChunk++ )
     {
-        if ( a_stChunk[lChunk].hBuffer != VK_NULL_HANDLE && fn_bTakeRange(&a_stChunk[lChunk], ulSize, p_ulOffset) )
+        if ( a_stChunk[lChunk].hBuffer != VK_NULL_HANDLE && GLI_fn_bHwTakeRange(&a_stChunk[lChunk].stFree, ulSize, p_ulOffset) )
         {
             return lChunk;
         }
@@ -517,7 +440,7 @@ static long fn_lAllocRangeOf(GLI_tdstHwChunk *a_stChunk, long *p_lNbChunks, VkBu
     {
         (*p_lNbChunks)++;
     }
-    fn_bTakeRange(&a_stChunk[lChunk], ulSize, p_ulOffset);
+    GLI_fn_bHwTakeRange(&a_stChunk[lChunk].stFree, ulSize, p_ulOffset);
     return lChunk;
 }
 
@@ -573,7 +496,7 @@ static void fn_vFreeStructure(struct GLI_tdstHwElement_ *p_stHw)
     {
         gs_d_hFreedStructure[gs_lNbFreedStructures++] = p_stHw->hStructure;
     }
-    fn_vGiveRange(&gs_a_stStructureChunk[p_stHw->lStructureChunk], p_stHw->ulStructureOffset, p_stHw->ulStructureSize);
+    GLI_fn_vHwGiveRange(&gs_a_stStructureChunk[p_stHw->lStructureChunk].stFree, p_stHw->ulStructureOffset, p_stHw->ulStructureSize);
     gs_bFreedSinceIdle = 1;
     gs_lNbStructures--;
     gs_ulStructureBytes -= p_stHw->ulStructureSize;
@@ -1079,7 +1002,7 @@ static void fn_vBuildStructures(void)
                                                       p_stElement->ulStructureOffset, (VkDeviceSize)d_ulCompacted[lStructure]);
         if ( p_stElement->hStructure == VK_NULL_HANDLE )
         {
-            fn_vGiveRange(&gs_a_stStructureChunk[p_stElement->lStructureChunk], p_stElement->ulStructureOffset, ulSize);
+            GLI_fn_vHwGiveRange(&gs_a_stStructureChunk[p_stElement->lStructureChunk].stFree, p_stElement->ulStructureOffset, ulSize);
             gs_lNewStructuresRefused++;
             continue;
         }
@@ -1142,123 +1065,6 @@ end:
 }
 #endif /* WIDE_POINTERS */
 
-/* ---- vertices ---------------------------------------------------------------------- */
-
-/* the element's vertices into the upload: normals (the object's, else the faces' sum),
-   tangents from the faces' UV derivatives, orthogonal to the normal */
-static void fn_vBuildVertices(const GLI_tdstHwElementDesc *p_stElement, float *d_xVertex)
-{
-    long lVertex, lTriangle, lCorner;
-    float *d_xBitangent = (float *)calloc((size_t)p_stElement->lNbVertices * 3, sizeof(float));
-
-    memset(d_xVertex, 0, (size_t)p_stElement->lNbVertices * C_ulHwVertexBytes);
-    for ( lVertex = 0 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
-    {
-        float *p_xVertex = &d_xVertex[lVertex * C_lHwVertexWords];
-        uint32_t ulPoint = p_stElement->d_uwPoint != NULL ? p_stElement->d_uwPoint[lVertex] : 0;
-
-        memcpy(&p_xVertex[12], &ulPoint, sizeof(ulPoint));
-        p_xVertex[0] = p_stElement->d_xPosition[3 * lVertex + 0];
-        p_xVertex[1] = p_stElement->d_xPosition[3 * lVertex + 1];
-        p_xVertex[2] = p_stElement->d_xPosition[3 * lVertex + 2];
-        if ( p_stElement->d_xNormal != NULL )
-        {
-            p_xVertex[3] = p_stElement->d_xNormal[3 * lVertex + 0];
-            p_xVertex[4] = p_stElement->d_xNormal[3 * lVertex + 1];
-            p_xVertex[5] = p_stElement->d_xNormal[3 * lVertex + 2];
-        }
-        p_xVertex[6] = p_stElement->d_xUV[2 * lVertex + 0];
-        p_xVertex[7] = p_stElement->d_xUV[2 * lVertex + 1];
-    }
-    for ( lTriangle = 0 ; lTriangle < p_stElement->lNbTriangles ; lTriangle++ )
-    {
-        const unsigned short *p_uwIndex = &p_stElement->d_uwIndex[3 * lTriangle];
-        const float *p_x0 = &d_xVertex[p_uwIndex[0] * C_lHwVertexWords];
-        const float *p_x1 = &d_xVertex[p_uwIndex[1] * C_lHwVertexWords];
-        const float *p_x2 = &d_xVertex[p_uwIndex[2] * C_lHwVertexWords];
-        float a3_xE1[3], a3_xE2[3], a3_xT[3], a3_xB[3], a3_xN[3];
-        float xDU1 = p_x1[6] - p_x0[6], xDV1 = p_x1[7] - p_x0[7];
-        float xDU2 = p_x2[6] - p_x0[6], xDV2 = p_x2[7] - p_x0[7];
-        float xDet = xDU1 * xDV2 - xDU2 * xDV1;
-        long i;
-
-        for ( i = 0 ; i < 3 ; i++ )
-        {
-            a3_xE1[i] = p_x1[i] - p_x0[i];
-            a3_xE2[i] = p_x2[i] - p_x0[i];
-        }
-        a3_xN[0] = a3_xE1[1] * a3_xE2[2] - a3_xE1[2] * a3_xE2[1];
-        a3_xN[1] = a3_xE1[2] * a3_xE2[0] - a3_xE1[0] * a3_xE2[2];
-        a3_xN[2] = a3_xE1[0] * a3_xE2[1] - a3_xE1[1] * a3_xE2[0];
-        for ( i = 0 ; i < 3 ; i++ )
-        {
-            a3_xT[i] = xDet != 0.0f ? (a3_xE1[i] * xDV2 - a3_xE2[i] * xDV1) / xDet : 0.0f;
-            a3_xB[i] = xDet != 0.0f ? (a3_xE2[i] * xDU1 - a3_xE1[i] * xDU2) / xDet : 0.0f;
-        }
-        for ( lCorner = 0 ; lCorner < 3 ; lCorner++ )
-        {
-            float *p_xVertex = &d_xVertex[p_uwIndex[lCorner] * C_lHwVertexWords];
-
-            for ( i = 0 ; i < 3 ; i++ )
-            {
-                if ( p_stElement->d_xNormal == NULL )
-                {
-                    p_xVertex[3 + i] += a3_xN[i];   /* area-weighted face normal */
-                }
-                p_xVertex[8 + i] += a3_xT[i];
-                if ( d_xBitangent != NULL )
-                {
-                    d_xBitangent[3 * p_uwIndex[lCorner] + i] += a3_xB[i];
-                }
-            }
-        }
-    }
-    for ( lVertex = 0 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
-    {
-        float *p_xN = &d_xVertex[lVertex * C_lHwVertexWords + 3];
-        float *p_xT = &d_xVertex[lVertex * C_lHwVertexWords + 8];
-        float xLength, xDot;
-
-        if ( p_stElement->d_xNormal == NULL )
-        {
-            xLength = (float)sqrt(p_xN[0] * p_xN[0] + p_xN[1] * p_xN[1] + p_xN[2] * p_xN[2]);
-            if ( xLength > 0.0f )
-            {
-                p_xN[0] /= xLength;
-                p_xN[1] /= xLength;
-                p_xN[2] /= xLength;
-            }
-        }
-        /* Gram-Schmidt against the normal; w: the UV space's handedness */
-        xDot = p_xN[0] * p_xT[0] + p_xN[1] * p_xT[1] + p_xN[2] * p_xT[2];
-        p_xT[0] -= p_xN[0] * xDot;
-        p_xT[1] -= p_xN[1] * xDot;
-        p_xT[2] -= p_xN[2] * xDot;
-        xLength = (float)sqrt(p_xT[0] * p_xT[0] + p_xT[1] * p_xT[1] + p_xT[2] * p_xT[2]);
-        if ( xLength > 0.0f )
-        {
-            p_xT[0] /= xLength;
-            p_xT[1] /= xLength;
-            p_xT[2] /= xLength;
-        }
-        p_xT[3] = 1.0f;
-        if ( d_xBitangent != NULL )
-        {
-            const float *p_xB = &d_xBitangent[3 * lVertex];
-            float a3_xC[3];
-
-            a3_xC[0] = p_xN[1] * p_xT[2] - p_xN[2] * p_xT[1];
-            a3_xC[1] = p_xN[2] * p_xT[0] - p_xN[0] * p_xT[2];
-            a3_xC[2] = p_xN[0] * p_xT[1] - p_xN[1] * p_xT[0];
-            if ( a3_xC[0] * p_xB[0] + a3_xC[1] * p_xB[1] + a3_xC[2] * p_xB[2] < 0.0f )
-            {
-                p_xT[3] = -1.0f;
-            }
-        }
-    }
-    free(d_xBitangent);
-}
-
 /* ---- entry points ------------------------------------------------------------------ */
 
 __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndexedTriangles(const GLI_tdstHwElementDesc *p_stElement)
@@ -1306,12 +1112,12 @@ __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndex
     p_vVertices = GLI_fn_p_vBufferUpload(gs_a_stChunk[p_stHw->lChunk].hBuffer, p_stHw->ulOffset, ulVertexBytes);
     if ( p_vVertices != NULL )
     {
-        fn_vBuildVertices(p_stElement, (float *)p_vVertices);
+        GLI_fn_vHwBuildVertices(p_stElement, (float *)p_vVertices);
     }
     p_vIndices = GLI_fn_p_vBufferUpload(gs_a_stChunk[p_stHw->lChunk].hBuffer, p_stHw->ulIndexOffset, ulIndexBytes);
     if ( p_vVertices == NULL || p_vIndices == NULL )
     {
-        fn_vGiveRange(&gs_a_stChunk[p_stHw->lChunk], p_stHw->ulOffset, p_stHw->ulSize);
+        GLI_fn_vHwGiveRange(&gs_a_stChunk[p_stHw->lChunk].stFree, p_stHw->ulOffset, p_stHw->ulSize);
         free(p_stHw);
         gs_lNewRefused++;
         return NULL;
@@ -1356,7 +1162,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFreeElement(GLI_tdxHandleToHwElement
     }
     if ( hElement->lChunk >= 0 && hElement->lChunk < gs_lNbChunks && gs_a_stChunk[hElement->lChunk].hBuffer != VK_NULL_HANDLE )
     {
-        fn_vGiveRange(&gs_a_stChunk[hElement->lChunk], hElement->ulOffset, hElement->ulSize);
+        GLI_fn_vHwGiveRange(&gs_a_stChunk[hElement->lChunk].stFree, hElement->ulOffset, hElement->ulSize);
         gs_bFreedSinceIdle = 1;
         gs_lNbElements--;
         gs_lNbVertices -= hElement->lNbVertices;

@@ -10,6 +10,8 @@ set(R2_GL3_SOURCES
   src/driver/ogl_drv.c
   src/device/ogl_dev.c
   src/render/ogl_draw.c
+  src/render/ogl_hw.c
+  src/render/hw_shared.c
   src/texture/ogl_tex.c
   src/texture/tex_convert.c
   ${R2_GLI_DX6_SHARED})

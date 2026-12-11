@@ -279,8 +279,7 @@ void __cdecl GLI_fn_vHwTextureMean(float *a4_xMean);
 /* a frame's shadow ray counts per object and light (rays, stopped: 0x10000 pairs), done and
    visible to the host: added to the pairs' classes, then cleared */
 void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount);
-/* a resident element's vertex: position, normal, UV, tangent (xyz, handedness), the object's point */
-#define GLI_C_ulHwVertexBytes   52u
+/* a resident element's vertex: GLI_C_ulHwVertexBytes (GliGL3vf/GLI_HwShared.h) */
 extern long GLI_g_bVKClipDistance;
 extern long GLI_g_bVKVertexStores;
 /* the lighting check's counts (R2_VK_LIGHTCHECK) to the log since the last report */

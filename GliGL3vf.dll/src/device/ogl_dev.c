@@ -118,6 +118,7 @@ void __cdecl GLI_fn_vDestroyGLContext(void)
 {
     if ( GLI_g_hGLContext != NULL )
     {
+        GLI_fn_vCloseHwElements();
         GLI_fn_vCloseRenderer();
         SDL_GL_MakeCurrent((SDL_Window *)GLI_g_p_stSDLWindow, NULL);
         SDL_GL_DestroyContext((SDL_GLContext)GLI_g_hGLContext);
@@ -557,6 +558,8 @@ static void fn_vFollowDrawableSize(void)
 
 __declspec(dllexport) long __cdecl GLI_DRV_bBeginScene(void)
 {
+    /* the elements made since the last frame (ogl_hw.c), in the log */
+    GLI_fn_vReportHwElements();
     fn_vFollowDrawableSize();
     GLI_SetBeginSceneOpaqueTextureState();
     GLI_DrawBlackPolygons();

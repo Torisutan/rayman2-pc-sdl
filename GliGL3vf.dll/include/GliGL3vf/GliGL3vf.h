@@ -90,6 +90,8 @@ typedef ptrdiff_t       GLintptr;
 #define GL_TEXTURE0                 0x84C0
 #define GL_ARRAY_BUFFER             0x8892
 #define GL_STREAM_DRAW              0x88E0
+#define GL_STATIC_DRAW              0x88E4
+#define GL_COPY_WRITE_BUFFER        0x8F37
 #define GL_FRAGMENT_SHADER          0x8B30
 #define GL_VERTEX_SHADER            0x8B31
 #define GL_COMPILE_STATUS           0x8B81
@@ -154,6 +156,7 @@ typedef ptrdiff_t       GLintptr;
     GLI_M_GLF(void,   DeleteBuffers,           (GLsizei n, const GLuint *buffers))              \
     GLI_M_GLF(void,   BindBuffer,              (GLenum target, GLuint buffer))                  \
     GLI_M_GLF(void,   BufferData,              (GLenum target, GLsizeiptr size, const void *data, GLenum usage)) \
+    GLI_M_GLF(void,   BufferSubData,           (GLenum target, GLintptr offset, GLsizeiptr size, const void *data)) \
     GLI_M_GLF(void,   VertexAttribPointer,     (GLuint index, GLint size, GLenum type, GLboolean norm, GLsizei stride, const void *ptr)) \
     GLI_M_GLF(void,   EnableVertexAttribArray, (GLuint index))                                  \
     GLI_M_GLF(void,   DrawArrays,              (GLenum mode, GLint first, GLsizei count))
@@ -198,6 +201,12 @@ void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDr
 void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor);
 void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom);
+/* ---- Hardware branch (ogl_hw.c) ----------------------------------------------------- */
+/* the elements made since the last report, in the log (at the frame's beginning) */
+void __cdecl GLI_fn_vReportHwElements(void);
+/* the context goes: the elements' buffers with it */
+void __cdecl GLI_fn_vCloseHwElements(void);
+
 #if defined(RAYMAN2_PERFORMANCE)
 /* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */
 long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,

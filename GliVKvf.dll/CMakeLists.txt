@@ -13,6 +13,7 @@ set(R2_VK_SOURCES
   src/render/vk_hw.c
   src/texture/vk_tex.c
   ${CMAKE_SOURCE_DIR}/GliGL3vf.dll/src/texture/tex_convert.c
+  ${CMAKE_SOURCE_DIR}/GliGL3vf.dll/src/render/hw_shared.c
   ${R2_GLI_DX6_SHARED})
 
 find_path(R2_VULKAN_INCLUDE_DIR vulkan/vulkan.h HINTS "$ENV{VULKAN_SDK}/Include" "$ENV{VULKAN_SDK}/include")

@@ -8,6 +8,7 @@
  */
 #include "GliGL3vf/GliGL3vf.h"
 #include "GliGL3vf/GLI_TexConvert.h"
+#include "GLI/hwdrv_st.h"
 #include "GliDX6vf/clip_staging.h"
 
 #include "GAM/GAM_errlog.h"
@@ -77,6 +78,12 @@ __declspec(dllexport) long __cdecl GLI_DRV_lGetDllInfo(char const *szName, void 
     }
     else if ( strcmp(szName, "Window") == 0 )
         szSource = "OpenGL";
+    else if ( strcmp(szName, "Hardware") == 0 )
+    {
+        /* the hardware transform-and-lighting entry points (render/ogl_hw.c): their version */
+        *(long *)pData = GLI_C_lHardwareVersion;
+        return 1;
+    }
     else
         return 0;
     strcpy((char *)pData, szSource);

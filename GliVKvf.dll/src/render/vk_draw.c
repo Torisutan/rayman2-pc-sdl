@@ -39,6 +39,7 @@
  ----------------------------------------------------------------------------------------
  */
 #include "GliVKvf/GliVKvf.h"
+#include "GliGL3vf/GLI_HwShared.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
 #include "GLI/hwdrv_st.h"
 
