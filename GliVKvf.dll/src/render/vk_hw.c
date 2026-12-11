@@ -17,6 +17,10 @@
   the object (GLI_HwElement.vert), in the frame's order among the PC branch's draws. The
   driver's z-sorted list (transparent draws, added to the frame at its end) stays on the PC
   branch. The material table and the light buffer (V1e) come next.
+  Bottom-level structures (VK4, V4b; the 64-bit targets where the device has ray queries):
+  each element's triangles get an acceleration structure, built at the report after the
+  element's upload (the new elements in one batch), compacted into a range of a structure
+  chunk, and destroyed with the element once the frames in flight are done with it.
  ----------------------------------------------------------------------------------------
  */
 #include "GliVKvf/GliVKvf.h"
@@ -72,6 +76,7 @@ typedef struct GLI_tdstHwDrawData_
 
 long GLI_g_bVKBufferAddress = 0;
 long GLI_g_bVKRayQuery = 0;
+VkDeviceSize GLI_g_ulVKScratchAlign = 1;
 
 /* a free range of a chunk */
 typedef struct GLI_tdstHwRange_
@@ -86,6 +91,7 @@ typedef struct GLI_tdstHwChunk_
     VkBuffer        hBuffer;
     VkDeviceMemory  hMemory;
     VkDeviceSize    ulSize;
+    VkDeviceAddress ulAddress;      /* its device address (the 64-bit targets), else 0 */
     long            lNbFree;
     GLI_tdstHwRange *d_stFree;      /* sorted by offset, C_lHwMaxFreeRanges at most */
 } GLI_tdstHwChunk;
@@ -99,11 +105,48 @@ struct GLI_tdstHwElement_
     VkDeviceSize    ulIndexOffset;  /* in the chunk's buffer */
     long            lNbVertices;
     long            lNbIndices;
+#if defined(WIDE_POINTERS)
+    /* its bottom-level structure (VK_NULL_HANDLE: none yet, or none made) in a range of a
+       structure chunk; the resident elements' list; the elements waiting for their build */
+    VkAccelerationStructureKHR hStructure;
+    long            lStructureChunk;
+    VkDeviceSize    ulStructureOffset;
+    VkDeviceSize    ulStructureSize;
+    VkDeviceAddress ulStructureAddress;
+    struct GLI_tdstHwElement_ *p_stPrev, *p_stNext;
+    struct GLI_tdstHwElement_ *p_stNextToBuild;
+    long            bToBuild;
+#endif /* WIDE_POINTERS */
 };
 
 static GLI_tdstHwChunk gs_a_stChunk[C_lHwMaxChunks];
 static long gs_lNbChunks = 0;
 static long gs_bFreedSinceIdle = 0;     /* a range freed: in-flight frames may still read it */
+
+#if defined(WIDE_POINTERS)
+#define C_ulHwStructureAlign    256u    /* an acceleration structure's offset in its buffer */
+/* the chunks holding the compacted bottom-level structures */
+static GLI_tdstHwChunk gs_a_stStructureChunk[C_lHwMaxChunks];
+static long gs_lNbStructureChunks = 0;
+/* the resident elements, and those whose structure is built at the next report */
+static struct GLI_tdstHwElement_ *gs_p_stFirstResident = NULL;
+static struct GLI_tdstHwElement_ *gs_p_stFirstToBuild = NULL;
+/* structures of freed elements, destroyed once the device is idle */
+static VkAccelerationStructureKHR *gs_d_hFreedStructure = NULL;
+static long gs_lNbFreedStructures = 0;
+static long gs_lMaxFreedStructures = 0;
+/* the builds' commands */
+static VkCommandPool gs_hStructurePool = VK_NULL_HANDLE;
+static VkCommandBuffer gs_hStructureCommands = VK_NULL_HANDLE;
+static VkFence gs_hStructureFence = VK_NULL_HANDLE;
+/* the log's counts */
+static long gs_lNbStructures = 0;
+static VkDeviceSize gs_ulStructureBytes = 0;
+static long gs_lNewStructures = 0;
+static VkDeviceSize gs_ulNewBuiltBytes = 0;
+static VkDeviceSize gs_ulNewStructureBytes = 0;
+static long gs_lNewStructuresRefused = 0;
+#endif /* WIDE_POINTERS */
 
 /* the log's counts: resident now, and made since the last report */
 static long gs_lNbElements = 0;
@@ -121,7 +164,7 @@ static long gs_lNbObjectLights = 0;
 
 /* ---- chunks ------------------------------------------------------------------------ */
 
-static long fn_bCreateChunk(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulSize)
+static long fn_bCreateChunk(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulSize, VkBufferUsageFlags ulUsage)
 {
     VkBufferCreateInfo stInfo;
     VkMemoryRequirements stNeeds;
@@ -133,13 +176,7 @@ static long fn_bCreateChunk(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulSize)
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
     stInfo.size = ulSize;
-    stInfo.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT
-                   | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-    if ( GLI_g_bVKBufferAddress )
-    {
-        /* read by compute passes and acceleration structure builds (V1f, VK4) */
-        stInfo.usage |= VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-    }
+    stInfo.usage = ulUsage;
     stInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
     if ( M_VK(CreateBuffer)(GLI_g_hVKDevice, &stInfo, NULL, &p_stChunk->hBuffer) != VK_SUCCESS )
     {
@@ -169,11 +206,51 @@ static long fn_bCreateChunk(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulSize)
         return 0;
     }
     M_VK(BindBufferMemory)(GLI_g_hVKDevice, p_stChunk->hBuffer, p_stChunk->hMemory, 0);
+    if ( GLI_g_bVKBufferAddress )
+    {
+        VkBufferDeviceAddressInfo stAddress;
+
+        memset(&stAddress, 0, sizeof(stAddress));
+        stAddress.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO;
+        stAddress.buffer = p_stChunk->hBuffer;
+        p_stChunk->ulAddress = M_VK(GetBufferDeviceAddress)(GLI_g_hVKDevice, &stAddress);
+    }
     p_stChunk->ulSize = ulSize;
     p_stChunk->lNbFree = 1;
     p_stChunk->d_stFree[0].ulOffset = 0;
     p_stChunk->d_stFree[0].ulSize = ulSize;
     return 1;
+}
+
+static void fn_vDestroyChunk(GLI_tdstHwChunk *p_stChunk)
+{
+    if ( p_stChunk->hBuffer != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyBuffer)(GLI_g_hVKDevice, p_stChunk->hBuffer, NULL);
+        M_VK(FreeMemory)(GLI_g_hVKDevice, p_stChunk->hMemory, NULL);
+    }
+    free(p_stChunk->d_stFree);
+    memset(p_stChunk, 0, sizeof(*p_stChunk));
+}
+
+/* the usage of the elements' chunks */
+static VkBufferUsageFlags fn_ulElementUsage(void)
+{
+    VkBufferUsageFlags ulUsage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT
+                                 | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+
+    if ( GLI_g_bVKBufferAddress )
+    {
+        /* read by compute passes and acceleration structure builds (V1f, VK4) */
+        ulUsage |= VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+    }
+#if defined(WIDE_POINTERS)
+    if ( GLI_g_bVKRayQuery )
+    {
+        ulUsage |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR;
+    }
+#endif /* WIDE_POINTERS */
+    return ulUsage;
 }
 
 /* a range of a chunk, first fit; 0 when it has none that large */
@@ -239,39 +316,431 @@ static void fn_vGiveRange(GLI_tdstHwChunk *p_stChunk, VkDeviceSize ulOffset, VkD
     p_stChunk->lNbFree++;
 }
 
-/* a range of any chunk, a new chunk made when none has room; the chunk's index, -1: none */
-static long fn_lAllocRange(VkDeviceSize ulSize, VkDeviceSize *p_ulOffset)
+#if defined(WIDE_POINTERS)
+static void fn_vDestroyFreedStructures(void);
+#endif /* WIDE_POINTERS */
+
+/* after ranges were freed: the device idle (the frames in flight may still read them), then
+   the freed elements' structures destroyed */
+static void fn_vWaitForFreedRanges(void)
+{
+    if ( gs_bFreedSinceIdle )
+    {
+        M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
+        gs_bFreedSinceIdle = 0;
+#if defined(WIDE_POINTERS)
+        fn_vDestroyFreedStructures();
+#endif /* WIDE_POINTERS */
+    }
+}
+
+/* a range of any chunk of a list, a new chunk made when none has room; the chunk's index,
+   -1: none */
+static long fn_lAllocRangeOf(GLI_tdstHwChunk *a_stChunk, long *p_lNbChunks, VkBufferUsageFlags ulUsage,
+                             VkDeviceSize ulSize, VkDeviceSize *p_ulOffset)
 {
     long lChunk;
 
-    if ( gs_bFreedSinceIdle )
+    fn_vWaitForFreedRanges();
+    for ( lChunk = 0 ; lChunk < *p_lNbChunks ; lChunk++ )
     {
-        /* freed ranges may still be read by the frames in flight */
-        M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
-        gs_bFreedSinceIdle = 0;
-    }
-    for ( lChunk = 0 ; lChunk < gs_lNbChunks ; lChunk++ )
-    {
-        if ( gs_a_stChunk[lChunk].hBuffer != VK_NULL_HANDLE && fn_bTakeRange(&gs_a_stChunk[lChunk], ulSize, p_ulOffset) )
+        if ( a_stChunk[lChunk].hBuffer != VK_NULL_HANDLE && fn_bTakeRange(&a_stChunk[lChunk], ulSize, p_ulOffset) )
         {
             return lChunk;
         }
     }
-    for ( lChunk = 0 ; lChunk < gs_lNbChunks && gs_a_stChunk[lChunk].hBuffer != VK_NULL_HANDLE ; lChunk++ )
+    for ( lChunk = 0 ; lChunk < *p_lNbChunks && a_stChunk[lChunk].hBuffer != VK_NULL_HANDLE ; lChunk++ )
     {
     }
     if ( lChunk == C_lHwMaxChunks
-         || !fn_bCreateChunk(&gs_a_stChunk[lChunk], ulSize > C_ulHwChunkSize ? ulSize : C_ulHwChunkSize) )
+         || !fn_bCreateChunk(&a_stChunk[lChunk], ulSize > C_ulHwChunkSize ? ulSize : C_ulHwChunkSize, ulUsage) )
     {
         return -1;
     }
-    if ( lChunk == gs_lNbChunks )
+    if ( lChunk == *p_lNbChunks )
     {
-        gs_lNbChunks++;
+        (*p_lNbChunks)++;
     }
-    fn_bTakeRange(&gs_a_stChunk[lChunk], ulSize, p_ulOffset);
+    fn_bTakeRange(&a_stChunk[lChunk], ulSize, p_ulOffset);
     return lChunk;
 }
+
+/* a range of the elements' chunks */
+static long fn_lAllocRange(VkDeviceSize ulSize, VkDeviceSize *p_ulOffset)
+{
+    return fn_lAllocRangeOf(gs_a_stChunk, &gs_lNbChunks, fn_ulElementUsage(), ulSize, p_ulOffset);
+}
+
+#if defined(WIDE_POINTERS)
+/* ---- bottom-level structures -------------------------------------------------------- */
+
+static void fn_vDestroyFreedStructures(void)
+{
+    long lStructure;
+
+    for ( lStructure = 0 ; lStructure < gs_lNbFreedStructures ; lStructure++ )
+    {
+        M_VK(DestroyAccelerationStructureKHR)(GLI_g_hVKDevice, gs_d_hFreedStructure[lStructure], NULL);
+    }
+    gs_lNbFreedStructures = 0;
+}
+
+/* an element's structure given up: its range back, the structure destroyed when the device
+   is idle */
+static void fn_vFreeStructure(struct GLI_tdstHwElement_ *p_stHw)
+{
+    if ( p_stHw->hStructure == VK_NULL_HANDLE )
+    {
+        return;
+    }
+    if ( gs_lNbFreedStructures == gs_lMaxFreedStructures )
+    {
+        long lMax = gs_lMaxFreedStructures ? 2 * gs_lMaxFreedStructures : 256;
+        VkAccelerationStructureKHR *d_hNew =
+            (VkAccelerationStructureKHR *)realloc(gs_d_hFreedStructure, (size_t)lMax * sizeof(VkAccelerationStructureKHR));
+
+        if ( d_hNew == NULL )
+        {
+            /* no room in the list: destroyed now, after the device is idle */
+            M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
+            fn_vDestroyFreedStructures();
+            M_VK(DestroyAccelerationStructureKHR)(GLI_g_hVKDevice, p_stHw->hStructure, NULL);
+            p_stHw->hStructure = VK_NULL_HANDLE;
+        }
+        else
+        {
+            gs_d_hFreedStructure = d_hNew;
+            gs_lMaxFreedStructures = lMax;
+        }
+    }
+    if ( p_stHw->hStructure != VK_NULL_HANDLE )
+    {
+        gs_d_hFreedStructure[gs_lNbFreedStructures++] = p_stHw->hStructure;
+    }
+    fn_vGiveRange(&gs_a_stStructureChunk[p_stHw->lStructureChunk], p_stHw->ulStructureOffset, p_stHw->ulStructureSize);
+    gs_bFreedSinceIdle = 1;
+    gs_lNbStructures--;
+    gs_ulStructureBytes -= p_stHw->ulStructureSize;
+    p_stHw->hStructure = VK_NULL_HANDLE;
+}
+
+static VkCommandBuffer fn_hBeginStructureCommands(void)
+{
+    VkCommandBufferBeginInfo stBegin;
+
+    if ( gs_hStructurePool == VK_NULL_HANDLE )
+    {
+        VkCommandPoolCreateInfo stPool;
+        VkCommandBufferAllocateInfo stCommands;
+        VkFenceCreateInfo stFence;
+
+        memset(&stPool, 0, sizeof(stPool));
+        stPool.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+        stPool.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+        stPool.queueFamilyIndex = (uint32_t)GLI_g_ulVKQueueFamily;
+        if ( M_VK(CreateCommandPool)(GLI_g_hVKDevice, &stPool, NULL, &gs_hStructurePool) != VK_SUCCESS )
+        {
+            gs_hStructurePool = VK_NULL_HANDLE;
+            return VK_NULL_HANDLE;
+        }
+        memset(&stCommands, 0, sizeof(stCommands));
+        stCommands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+        stCommands.commandPool = gs_hStructurePool;
+        stCommands.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+        stCommands.commandBufferCount = 1;
+        M_VK(AllocateCommandBuffers)(GLI_g_hVKDevice, &stCommands, &gs_hStructureCommands);
+        memset(&stFence, 0, sizeof(stFence));
+        stFence.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+        M_VK(CreateFence)(GLI_g_hVKDevice, &stFence, NULL, &gs_hStructureFence);
+    }
+    M_VK(ResetCommandBuffer)(gs_hStructureCommands, 0);
+    memset(&stBegin, 0, sizeof(stBegin));
+    stBegin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    stBegin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    M_VK(BeginCommandBuffer)(gs_hStructureCommands, &stBegin);
+    return gs_hStructureCommands;
+}
+
+/* the commands done (the device waited for) */
+static void fn_vSubmitStructureCommands(void)
+{
+    VkCommandBufferSubmitInfo stCommands;
+    VkSubmitInfo2 stInfo;
+
+    M_VK(EndCommandBuffer)(gs_hStructureCommands);
+    memset(&stCommands, 0, sizeof(stCommands));
+    stCommands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+    stCommands.commandBuffer = gs_hStructureCommands;
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+    stInfo.commandBufferInfoCount = 1;
+    stInfo.pCommandBufferInfos = &stCommands;
+    M_VK(QueueSubmit2)(GLI_g_hVKQueue, 1, &stInfo, gs_hStructureFence);
+    M_VK(WaitForFences)(GLI_g_hVKDevice, 1, &gs_hStructureFence, VK_TRUE, UINT64_MAX);
+    M_VK(ResetFences)(GLI_g_hVKDevice, 1, &gs_hStructureFence);
+}
+
+static void fn_vMemoryBarrier(VkCommandBuffer hCommands, VkPipelineStageFlags2 ulSrcStage, VkAccessFlags2 ulSrcAccess,
+                              VkPipelineStageFlags2 ulDstStage, VkAccessFlags2 ulDstAccess)
+{
+    VkMemoryBarrier2 stBarrier;
+    VkDependencyInfo stDependency;
+
+    memset(&stBarrier, 0, sizeof(stBarrier));
+    stBarrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+    stBarrier.srcStageMask = ulSrcStage;
+    stBarrier.srcAccessMask = ulSrcAccess;
+    stBarrier.dstStageMask = ulDstStage;
+    stBarrier.dstAccessMask = ulDstAccess;
+    memset(&stDependency, 0, sizeof(stDependency));
+    stDependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    stDependency.memoryBarrierCount = 1;
+    stDependency.pMemoryBarriers = &stBarrier;
+    M_VK(CmdPipelineBarrier2)(hCommands, &stDependency);
+}
+
+static VkAccelerationStructureKHR fn_hCreateStructure(VkBuffer hBuffer, VkDeviceSize ulOffset, VkDeviceSize ulSize)
+{
+    VkAccelerationStructureCreateInfoKHR stInfo;
+    VkAccelerationStructureKHR hStructure;
+
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
+    stInfo.buffer = hBuffer;
+    stInfo.offset = ulOffset;
+    stInfo.size = ulSize;
+    stInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
+    if ( M_VK(CreateAccelerationStructureKHR)(GLI_g_hVKDevice, &stInfo, NULL, &hStructure) != VK_SUCCESS )
+    {
+        return VK_NULL_HANDLE;
+    }
+    return hStructure;
+}
+
+#define M_ALIGN(ulValue, ulAlign)   (((ulValue) + (ulAlign) - 1) / (ulAlign) * (ulAlign))
+
+/* the waiting elements' structures: built into a temporary buffer, their compacted sizes
+   read back, then copied compacted into ranges of the structure chunks */
+static void fn_vBuildStructures(void)
+{
+    struct GLI_tdstHwElement_ *p_stHw, **d_p_stHw;
+    VkAccelerationStructureGeometryKHR *d_stGeometry;
+    VkAccelerationStructureBuildGeometryInfoKHR *d_stInfo;
+    VkAccelerationStructureBuildRangeInfoKHR *d_stRange;
+    const VkAccelerationStructureBuildRangeInfoKHR **d_p_stRange;
+    VkAccelerationStructureKHR *d_hBuilt;
+    VkDeviceSize *d_ulBuiltOffset, *d_ulBuiltSize, *d_ulScratchOffset;
+    uint64_t *d_ulCompacted;
+    GLI_tdstHwChunk stBuilt, stScratch;
+    VkDeviceSize ulBuiltBytes = 0, ulScratchBytes = 0;
+    VkQueryPool hQueries = VK_NULL_HANDLE;
+    VkQueryPoolCreateInfo stQueries;
+    VkCommandBuffer hCommands;
+    long lNb = 0, lStructure, bOk = 0;
+
+    for ( p_stHw = gs_p_stFirstToBuild ; p_stHw != NULL ; p_stHw = p_stHw->p_stNextToBuild )
+    {
+        lNb++;
+    }
+    memset(&stBuilt, 0, sizeof(stBuilt));
+    memset(&stScratch, 0, sizeof(stScratch));
+    d_p_stHw = (struct GLI_tdstHwElement_ **)calloc((size_t)lNb, sizeof(*d_p_stHw));
+    d_stGeometry = (VkAccelerationStructureGeometryKHR *)calloc((size_t)lNb, sizeof(*d_stGeometry));
+    d_stInfo = (VkAccelerationStructureBuildGeometryInfoKHR *)calloc((size_t)lNb, sizeof(*d_stInfo));
+    d_stRange = (VkAccelerationStructureBuildRangeInfoKHR *)calloc((size_t)lNb, sizeof(*d_stRange));
+    d_p_stRange = (const VkAccelerationStructureBuildRangeInfoKHR **)calloc((size_t)lNb, sizeof(*d_p_stRange));
+    d_hBuilt = (VkAccelerationStructureKHR *)calloc((size_t)lNb, sizeof(*d_hBuilt));
+    d_ulBuiltOffset = (VkDeviceSize *)calloc((size_t)lNb, sizeof(VkDeviceSize));
+    d_ulBuiltSize = (VkDeviceSize *)calloc((size_t)lNb, sizeof(VkDeviceSize));
+    d_ulScratchOffset = (VkDeviceSize *)calloc((size_t)lNb, sizeof(VkDeviceSize));
+    d_ulCompacted = (uint64_t *)calloc((size_t)lNb, sizeof(uint64_t));
+    if ( d_p_stHw == NULL || d_stGeometry == NULL || d_stInfo == NULL || d_stRange == NULL || d_p_stRange == NULL
+         || d_hBuilt == NULL || d_ulBuiltOffset == NULL || d_ulBuiltSize == NULL || d_ulScratchOffset == NULL
+         || d_ulCompacted == NULL )
+    {
+        goto end;
+    }
+
+    /* the build of each: its triangles' positions (the vertices' first three words) and
+       16-bit indices, read from its range of its chunk */
+    for ( p_stHw = gs_p_stFirstToBuild, lStructure = 0 ; p_stHw != NULL ; p_stHw = p_stHw->p_stNextToBuild, lStructure++ )
+    {
+        VkAccelerationStructureGeometryTrianglesDataKHR *p_stTriangles = &d_stGeometry[lStructure].geometry.triangles;
+        VkAccelerationStructureBuildSizesInfoKHR stSizes;
+        uint32_t ulNbTriangles = (uint32_t)(p_stHw->lNbIndices / 3);
+        VkDeviceAddress ulChunk = gs_a_stChunk[p_stHw->lChunk].ulAddress;
+
+        d_p_stHw[lStructure] = p_stHw;
+        d_stGeometry[lStructure].sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR;
+        d_stGeometry[lStructure].geometryType = VK_GEOMETRY_TYPE_TRIANGLES_KHR;
+        p_stTriangles->sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR;
+        p_stTriangles->vertexFormat = VK_FORMAT_R32G32B32_SFLOAT;
+        p_stTriangles->vertexData.deviceAddress = ulChunk + p_stHw->ulOffset;
+        p_stTriangles->vertexStride = C_ulHwVertexBytes;
+        p_stTriangles->maxVertex = (uint32_t)(p_stHw->lNbVertices - 1);
+        p_stTriangles->indexType = VK_INDEX_TYPE_UINT16;
+        p_stTriangles->indexData.deviceAddress = ulChunk + p_stHw->ulIndexOffset;
+        d_stInfo[lStructure].sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR;
+        d_stInfo[lStructure].type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
+        d_stInfo[lStructure].flags = VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR
+                                     | VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_COMPACTION_BIT_KHR;
+        d_stInfo[lStructure].mode = VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
+        d_stInfo[lStructure].geometryCount = 1;
+        d_stInfo[lStructure].pGeometries = &d_stGeometry[lStructure];
+        d_stRange[lStructure].primitiveCount = ulNbTriangles;
+        d_p_stRange[lStructure] = &d_stRange[lStructure];
+        memset(&stSizes, 0, sizeof(stSizes));
+        stSizes.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
+        M_VK(GetAccelerationStructureBuildSizesKHR)(GLI_g_hVKDevice, VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR,
+                                                    &d_stInfo[lStructure], &ulNbTriangles, &stSizes);
+        d_ulBuiltOffset[lStructure] = ulBuiltBytes;
+        d_ulBuiltSize[lStructure] = stSizes.accelerationStructureSize;
+        ulBuiltBytes = M_ALIGN(ulBuiltBytes + stSizes.accelerationStructureSize, C_ulHwStructureAlign);
+        d_ulScratchOffset[lStructure] = ulScratchBytes;
+        ulScratchBytes = M_ALIGN(ulScratchBytes + stSizes.buildScratchSize, GLI_g_ulVKScratchAlign);
+    }
+    if ( !fn_bCreateChunk(&stBuilt, ulBuiltBytes,
+                          VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT)
+         || !fn_bCreateChunk(&stScratch, ulScratchBytes + GLI_g_ulVKScratchAlign,
+                             VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT) )
+    {
+        goto end;
+    }
+    for ( lStructure = 0 ; lStructure < lNb ; lStructure++ )
+    {
+        d_hBuilt[lStructure] = fn_hCreateStructure(stBuilt.hBuffer, d_ulBuiltOffset[lStructure], d_ulBuiltSize[lStructure]);
+        if ( d_hBuilt[lStructure] == VK_NULL_HANDLE )
+        {
+            goto end;
+        }
+        d_stInfo[lStructure].dstAccelerationStructure = d_hBuilt[lStructure];
+        d_stInfo[lStructure].scratchData.deviceAddress =
+            M_ALIGN(stScratch.ulAddress, GLI_g_ulVKScratchAlign) + d_ulScratchOffset[lStructure];
+    }
+    memset(&stQueries, 0, sizeof(stQueries));
+    stQueries.sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
+    stQueries.queryType = VK_QUERY_TYPE_ACCELERATION_STRUCTURE_COMPACTED_SIZE_KHR;
+    stQueries.queryCount = (uint32_t)lNb;
+    if ( M_VK(CreateQueryPool)(GLI_g_hVKDevice, &stQueries, NULL, &hQueries) != VK_SUCCESS )
+    {
+        hQueries = VK_NULL_HANDLE;
+        goto end;
+    }
+
+    /* the builds (after the uploads' copies), then their compacted sizes */
+    hCommands = fn_hBeginStructureCommands();
+    if ( hCommands == VK_NULL_HANDLE )
+    {
+        goto end;
+    }
+    fn_vMemoryBarrier(hCommands, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                      VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR, VK_ACCESS_2_SHADER_READ_BIT);
+    M_VK(CmdResetQueryPool)(hCommands, hQueries, 0, (uint32_t)lNb);
+    M_VK(CmdBuildAccelerationStructuresKHR)(hCommands, (uint32_t)lNb, d_stInfo, d_p_stRange);
+    fn_vMemoryBarrier(hCommands, VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR,
+                      VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR);
+    M_VK(CmdWriteAccelerationStructuresPropertiesKHR)(hCommands, (uint32_t)lNb, d_hBuilt,
+                                                      VK_QUERY_TYPE_ACCELERATION_STRUCTURE_COMPACTED_SIZE_KHR, hQueries, 0);
+    fn_vSubmitStructureCommands();
+    if ( M_VK(GetQueryPoolResults)(GLI_g_hVKDevice, hQueries, 0, (uint32_t)lNb, (size_t)lNb * sizeof(uint64_t),
+                                   d_ulCompacted, sizeof(uint64_t), VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT)
+         != VK_SUCCESS )
+    {
+        goto end;
+    }
+
+    /* the compacted copies, each in a range of the structure chunks */
+    hCommands = fn_hBeginStructureCommands();
+    fn_vMemoryBarrier(hCommands, VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR,
+                      VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR);
+    for ( lStructure = 0 ; lStructure < lNb ; lStructure++ )
+    {
+        struct GLI_tdstHwElement_ *p_stElement = d_p_stHw[lStructure];
+        VkDeviceSize ulSize = M_ALIGN((VkDeviceSize)d_ulCompacted[lStructure], C_ulHwStructureAlign);
+        VkCopyAccelerationStructureInfoKHR stCopy;
+        VkAccelerationStructureDeviceAddressInfoKHR stAddress;
+
+        gs_ulNewBuiltBytes += d_ulBuiltSize[lStructure];
+        p_stElement->lStructureChunk =
+            d_ulCompacted[lStructure] == 0 ? -1
+            : fn_lAllocRangeOf(gs_a_stStructureChunk, &gs_lNbStructureChunks,
+                               VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
+                               ulSize, &p_stElement->ulStructureOffset);
+        if ( p_stElement->lStructureChunk < 0 )
+        {
+            gs_lNewStructuresRefused++;
+            continue;
+        }
+        p_stElement->hStructure = fn_hCreateStructure(gs_a_stStructureChunk[p_stElement->lStructureChunk].hBuffer,
+                                                      p_stElement->ulStructureOffset, (VkDeviceSize)d_ulCompacted[lStructure]);
+        if ( p_stElement->hStructure == VK_NULL_HANDLE )
+        {
+            fn_vGiveRange(&gs_a_stStructureChunk[p_stElement->lStructureChunk], p_stElement->ulStructureOffset, ulSize);
+            gs_lNewStructuresRefused++;
+            continue;
+        }
+        p_stElement->ulStructureSize = ulSize;
+        memset(&stCopy, 0, sizeof(stCopy));
+        stCopy.sType = VK_STRUCTURE_TYPE_COPY_ACCELERATION_STRUCTURE_INFO_KHR;
+        stCopy.src = d_hBuilt[lStructure];
+        stCopy.dst = p_stElement->hStructure;
+        stCopy.mode = VK_COPY_ACCELERATION_STRUCTURE_MODE_COMPACT_KHR;
+        M_VK(CmdCopyAccelerationStructureKHR)(hCommands, &stCopy);
+        memset(&stAddress, 0, sizeof(stAddress));
+        stAddress.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
+        stAddress.accelerationStructure = p_stElement->hStructure;
+        p_stElement->ulStructureAddress = M_VK(GetAccelerationStructureDeviceAddressKHR)(GLI_g_hVKDevice, &stAddress);
+        gs_lNbStructures++;
+        gs_ulStructureBytes += ulSize;
+        gs_lNewStructures++;
+        gs_ulNewStructureBytes += (VkDeviceSize)d_ulCompacted[lStructure];
+    }
+    /* read by the frames' ray queries */
+    fn_vMemoryBarrier(hCommands, VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR);
+    fn_vSubmitStructureCommands();
+    bOk = 1;
+
+end:
+    if ( !bOk )
+    {
+        gs_lNewStructuresRefused += lNb;
+    }
+    for ( lStructure = 0 ; d_hBuilt != NULL && lStructure < lNb ; lStructure++ )
+    {
+        if ( d_hBuilt[lStructure] != VK_NULL_HANDLE )
+        {
+            M_VK(DestroyAccelerationStructureKHR)(GLI_g_hVKDevice, d_hBuilt[lStructure], NULL);
+        }
+    }
+    if ( hQueries != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyQueryPool)(GLI_g_hVKDevice, hQueries, NULL);
+    }
+    fn_vDestroyChunk(&stBuilt);
+    fn_vDestroyChunk(&stScratch);
+    for ( p_stHw = gs_p_stFirstToBuild ; p_stHw != NULL ; p_stHw = p_stHw->p_stNextToBuild )
+    {
+        p_stHw->bToBuild = 0;
+    }
+    gs_p_stFirstToBuild = NULL;
+    free(d_p_stHw);
+    free(d_stGeometry);
+    free(d_stInfo);
+    free(d_stRange);
+    free(d_p_stRange);
+    free(d_hBuilt);
+    free(d_ulBuiltOffset);
+    free(d_ulBuiltSize);
+    free(d_ulScratchOffset);
+    free(d_ulCompacted);
+}
+#endif /* WIDE_POINTERS */
 
 /* ---- vertices ---------------------------------------------------------------------- */
 
@@ -449,6 +918,25 @@ __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndex
     }
     memcpy(p_vIndices, p_stElement->d_uwIndex, (size_t)ulIndexBytes);
 
+#if defined(WIDE_POINTERS)
+    p_stHw->hStructure = VK_NULL_HANDLE;
+    p_stHw->lStructureChunk = -1;
+    p_stHw->ulStructureAddress = 0;
+    p_stHw->p_stPrev = NULL;
+    p_stHw->p_stNext = gs_p_stFirstResident;
+    if ( gs_p_stFirstResident != NULL )
+    {
+        gs_p_stFirstResident->p_stPrev = p_stHw;
+    }
+    gs_p_stFirstResident = p_stHw;
+    p_stHw->bToBuild = GLI_g_bVKRayQuery;
+    p_stHw->p_stNextToBuild = NULL;
+    if ( p_stHw->bToBuild )
+    {
+        p_stHw->p_stNextToBuild = gs_p_stFirstToBuild;
+        gs_p_stFirstToBuild = p_stHw;
+    }
+#endif /* WIDE_POINTERS */
     gs_lNbElements++;
     gs_lNbVertices += p_stHw->lNbVertices;
     gs_lNbTriangles += p_stElement->lNbTriangles;
@@ -473,6 +961,31 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFreeElement(GLI_tdxHandleToHwElement
         gs_lNbElements--;
         gs_lNbVertices -= hElement->lNbVertices;
         gs_lNbTriangles -= hElement->lNbIndices / 3;
+#if defined(WIDE_POINTERS)
+        fn_vFreeStructure(hElement);
+        if ( hElement->bToBuild )
+        {
+            struct GLI_tdstHwElement_ **p_p_stLink = &gs_p_stFirstToBuild;
+
+            while ( *p_p_stLink != hElement )
+            {
+                p_p_stLink = &(*p_p_stLink)->p_stNextToBuild;
+            }
+            *p_p_stLink = hElement->p_stNextToBuild;
+        }
+        if ( hElement->p_stPrev != NULL )
+        {
+            hElement->p_stPrev->p_stNext = hElement->p_stNext;
+        }
+        else
+        {
+            gs_p_stFirstResident = hElement->p_stNext;
+        }
+        if ( hElement->p_stNext != NULL )
+        {
+            hElement->p_stNext->p_stPrev = hElement->p_stPrev;
+        }
+#endif /* WIDE_POINTERS */
     }
     free(hElement);
 }
@@ -488,6 +1001,12 @@ void __cdecl GLI_fn_vReportHwElements(void)
     }
     /* the copies done before a frame draws the elements */
     GLI_fn_vFlushTextureUploads();
+#if defined(WIDE_POINTERS)
+    if ( gs_p_stFirstToBuild != NULL )
+    {
+        fn_vBuildStructures();
+    }
+#endif /* WIDE_POINTERS */
     for ( lChunk = 0 ; lChunk < gs_lNbChunks ; lChunk++ )
     {
         ulBytes += gs_a_stChunk[lChunk].ulSize;
@@ -496,6 +1015,26 @@ void __cdecl GLI_fn_vReportHwElements(void)
             "%ld new, %ld of them without the object's normals, %ld refused",
             gs_lNbElements, gs_lNbVertices, gs_lNbTriangles, gs_lNbChunks, (unsigned long)(ulBytes >> 20),
             gs_lNewElements, gs_lNewWithoutNormals, gs_lNewRefused);
+#if defined(WIDE_POINTERS)
+    if ( GLI_g_bVKRayQuery )
+    {
+        VkDeviceSize ulStructureChunkBytes = 0;
+
+        for ( lChunk = 0 ; lChunk < gs_lNbStructureChunks ; lChunk++ )
+        {
+            ulStructureChunkBytes += gs_a_stStructureChunk[lChunk].ulSize;
+        }
+        SDL_Log("GliVK: %ld bottom-level structures (%lu KB, %ld chunks, %lu MB); %ld new (%lu KB compacted from %lu KB), "
+                "%ld refused",
+                gs_lNbStructures, (unsigned long)(gs_ulStructureBytes >> 10), gs_lNbStructureChunks,
+                (unsigned long)(ulStructureChunkBytes >> 20), gs_lNewStructures, (unsigned long)(gs_ulNewStructureBytes >> 10),
+                (unsigned long)(gs_ulNewBuiltBytes >> 10), gs_lNewStructuresRefused);
+        gs_lNewStructures = 0;
+        gs_ulNewStructureBytes = 0;
+        gs_ulNewBuiltBytes = 0;
+        gs_lNewStructuresRefused = 0;
+    }
+#endif /* WIDE_POINTERS */
     GLI_fn_vReportHwCheck();
     gs_lNewElements = 0;
     gs_lNewWithoutNormals = 0;
@@ -505,17 +1044,48 @@ void __cdecl GLI_fn_vReportHwElements(void)
 void __cdecl GLI_fn_vCloseHwElements(void)
 {
     long lChunk;
+#if defined(WIDE_POINTERS)
+    struct GLI_tdstHwElement_ *p_stHw;
+
+    /* the device is idle (vk_dev.c): every structure destroyed; the elements stay until the
+       engine frees them, without their chunks */
+    fn_vDestroyFreedStructures();
+    for ( p_stHw = gs_p_stFirstResident ; p_stHw != NULL ; p_stHw = p_stHw->p_stNext )
+    {
+        if ( p_stHw->hStructure != VK_NULL_HANDLE )
+        {
+            M_VK(DestroyAccelerationStructureKHR)(GLI_g_hVKDevice, p_stHw->hStructure, NULL);
+            p_stHw->hStructure = VK_NULL_HANDLE;
+        }
+        p_stHw->bToBuild = 0;
+        p_stHw->lChunk = -1;
+    }
+    gs_p_stFirstResident = NULL;
+    gs_p_stFirstToBuild = NULL;
+    free(gs_d_hFreedStructure);
+    gs_d_hFreedStructure = NULL;
+    gs_lMaxFreedStructures = 0;
+    for ( lChunk = 0 ; lChunk < gs_lNbStructureChunks ; lChunk++ )
+    {
+        fn_vDestroyChunk(&gs_a_stStructureChunk[lChunk]);
+    }
+    gs_lNbStructureChunks = 0;
+    gs_lNbStructures = 0;
+    gs_ulStructureBytes = 0;
+    if ( gs_hStructurePool != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyFence)(GLI_g_hVKDevice, gs_hStructureFence, NULL);
+        M_VK(DestroyCommandPool)(GLI_g_hVKDevice, gs_hStructurePool, NULL);
+        gs_hStructurePool = VK_NULL_HANDLE;
+        gs_hStructureCommands = VK_NULL_HANDLE;
+        gs_hStructureFence = VK_NULL_HANDLE;
+    }
+#endif /* WIDE_POINTERS */
 
     for ( lChunk = 0 ; lChunk < gs_lNbChunks ; lChunk++ )
     {
-        if ( gs_a_stChunk[lChunk].hBuffer != VK_NULL_HANDLE )
-        {
-            M_VK(DestroyBuffer)(GLI_g_hVKDevice, gs_a_stChunk[lChunk].hBuffer, NULL);
-            M_VK(FreeMemory)(GLI_g_hVKDevice, gs_a_stChunk[lChunk].hMemory, NULL);
-        }
-        free(gs_a_stChunk[lChunk].d_stFree);
+        fn_vDestroyChunk(&gs_a_stChunk[lChunk]);
     }
-    memset(gs_a_stChunk, 0, sizeof(gs_a_stChunk));
     gs_lNbChunks = 0;
     gs_lNbElements = gs_lNbVertices = gs_lNbTriangles = 0;
 }

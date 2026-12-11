@@ -562,6 +562,28 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     M_VK(GetDeviceQueue)(GLI_g_hVKDevice, (uint32_t)GLI_g_ulVKQueueFamily, 0, &GLI_g_hVKQueue);
 #if defined(WIDE_POINTERS)
     GLI_g_bVKBufferAddress = 1;
+    if ( bRayQuery )
+    {
+        VkPhysicalDeviceAccelerationStructurePropertiesKHR stStructureProperties;
+        VkPhysicalDeviceProperties2 stProperties;
+
+#define GLI_M_VKF(Name)                                                                     \
+        GLI_g_stVK.p_fn_##Name = (PFN_vk##Name)M_VK(GetDeviceProcAddr)(GLI_g_hVKDevice, "vk" #Name); \
+        if ( GLI_g_stVK.p_fn_##Name == NULL ) { bRayQuery = 0; }
+        GLI_M_VKRAYFUNCTIONS
+#undef GLI_M_VKF
+        memset(&stStructureProperties, 0, sizeof(stStructureProperties));
+        stStructureProperties.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR;
+        memset(&stProperties, 0, sizeof(stProperties));
+        stProperties.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+        stProperties.pNext = &stStructureProperties;
+        M_VK(GetPhysicalDeviceProperties2)(GLI_g_hVKPhysicalDevice, &stProperties);
+        GLI_g_ulVKScratchAlign = stStructureProperties.minAccelerationStructureScratchOffsetAlignment;
+        if ( GLI_g_ulVKScratchAlign < 1 )
+        {
+            GLI_g_ulVKScratchAlign = 1;
+        }
+    }
     GLI_g_bVKRayQuery = bRayQuery;
 #endif /* WIDE_POINTERS */
     SDL_Log("GliVK: %s%s%s", GLI_g_stVKDeviceProperties.deviceName,

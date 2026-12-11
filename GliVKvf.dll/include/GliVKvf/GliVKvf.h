@@ -41,6 +41,7 @@ extern "C" {
     GLI_M_VKF(EnumeratePhysicalDevices)                 \
     GLI_M_VKF(GetPhysicalDeviceProperties)              \
     GLI_M_VKF(GetPhysicalDeviceFeatures2)               \
+    GLI_M_VKF(GetPhysicalDeviceProperties2)             \
     GLI_M_VKF(GetPhysicalDeviceQueueFamilyProperties)   \
     GLI_M_VKF(GetPhysicalDeviceMemoryProperties)        \
     GLI_M_VKF(GetPhysicalDeviceFormatProperties)        \
@@ -121,7 +122,23 @@ extern "C" {
     GLI_M_VKF(CmdCopyBufferToImage)                     \
     GLI_M_VKF(CmdCopyImage)                             \
     GLI_M_VKF(CmdBlitImage)                             \
-    GLI_M_VKF(CmdCopyBuffer)
+    GLI_M_VKF(CmdCopyBuffer)                            \
+    GLI_M_VKF(GetBufferDeviceAddress)                   \
+    GLI_M_VKF(CreateQueryPool)                          \
+    GLI_M_VKF(DestroyQueryPool)                         \
+    GLI_M_VKF(GetQueryPoolResults)                      \
+    GLI_M_VKF(CmdResetQueryPool)
+
+/* the acceleration structure functions, looked up where the device has ray queries
+   (GLI_g_bVKRayQuery) */
+#define GLI_M_VKRAYFUNCTIONS                            \
+    GLI_M_VKF(GetAccelerationStructureBuildSizesKHR)    \
+    GLI_M_VKF(CreateAccelerationStructureKHR)           \
+    GLI_M_VKF(DestroyAccelerationStructureKHR)          \
+    GLI_M_VKF(CmdBuildAccelerationStructuresKHR)        \
+    GLI_M_VKF(CmdCopyAccelerationStructureKHR)          \
+    GLI_M_VKF(CmdWriteAccelerationStructuresPropertiesKHR) \
+    GLI_M_VKF(GetAccelerationStructureDeviceAddressKHR)
 
 #define GLI_M_VKF(Name) PFN_vk##Name p_fn_##Name;
 typedef struct GLI_tdstVKFunctions_
@@ -130,6 +147,7 @@ typedef struct GLI_tdstVKFunctions_
     GLI_M_VKGLOBALFUNCTIONS
     GLI_M_VKINSTANCEFUNCTIONS
     GLI_M_VKDEVICEFUNCTIONS
+    GLI_M_VKRAYFUNCTIONS
     PFN_vkWaitForPresentKHR p_fn_WaitForPresentKHR;    /* NULL: the device has no VK_KHR_present_wait */
 } GLI_tdstVKFunctions;
 #undef GLI_M_VKF
@@ -232,6 +250,8 @@ extern long GLI_g_bVKBufferAddress;
 /* the device has acceleration structures and ray queries enabled (the 64-bit targets, where
    the device offers them: the ray tracing steps) */
 extern long GLI_g_bVKRayQuery;
+/* the device's alignment of an acceleration structure build's scratch memory */
+extern VkDeviceSize GLI_g_ulVKScratchAlign;
 /* the resident elements' summary to the log when elements were made since the last one */
 void __cdecl GLI_fn_vReportHwElements(void);
 unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_ulOffset);
