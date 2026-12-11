@@ -49,6 +49,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - A fullscreen start opens directly in the ubi.ini display mode (OpenGL 3.3 and Vulkan): no
   small 320x200 window first, and no more small picture in the lower left corner of a black
   screen (about 1 start in 20 with OpenGL 3.3); its picture also follows the window's size.
+  A display mode the system refuses gives fullscreen at the desktop's resolution instead of
+  a small window, the picture scaled to the screen.
 - Port Options opened from the pause menu in a level no longer switches High FPS off: the
   press that opened the page also reached its first entry.
 

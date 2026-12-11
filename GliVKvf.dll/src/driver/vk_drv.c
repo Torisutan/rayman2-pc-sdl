@@ -171,11 +171,10 @@ GLI_DRV_xInitDriver(HWND hwnd, BOOL fullscreen, LONG width, LONG height, int bpp
         fn_vEndOnInitError();
     }
     /* a fullscreen start shows the window in its mode at once: the startup window is never
-       on screen at its 320x200, and the device reads the final size (a failure is reported
-       by the device's own switch below) */
+       on screen at its 320x200, and the device reads the final size */
     if ( fullscreen )
     {
-        GLI_fn_bSetFullscreenMode(width, height);
+        GLI_fn_vPrepareFullscreenShow(width, height);
     }
     SDL_ShowWindow((SDL_Window *)GLI_g_p_stSDLWindow);
     SDL_SyncWindow((SDL_Window *)GLI_g_p_stSDLWindow);

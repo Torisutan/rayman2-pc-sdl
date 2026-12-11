@@ -276,18 +276,51 @@ static void fn_vReadWindowRects(void)
     GLI_g_lDrawableHeight = iH;
 }
 
+/* The window's size and border before it covered the display (GLI_fn_vPrepareFullscreenShow),
+   given back when it leaves fullscreen */
+static SDL_Rect gs_stWindowedRect;
+static long gs_bWindowedRectSaved = 0;
+
 /* The window takes the display mode lWidth x lHeight closest to it, fullscreen. On a hidden
-   window SDL keeps the request and applies it when the window is shown: the window then
-   appears in that mode, without being shown at its first size before */
+   window SDL keeps the request and applies it when the window is shown. A mode the system
+   refuses gives the desktop's mode instead (borderless fullscreen): the engine still draws
+   lWidth x lHeight, the viewport scales it to the screen */
 long __cdecl GLI_fn_bSetFullscreenMode(long lWidth, long lHeight)
 {
     SDL_Window *p_stWindow = (SDL_Window *)GLI_g_p_stSDLWindow;
     SDL_DisplayMode stMode;
 
-    return SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(p_stWindow), (int)lWidth,
-                                               (int)lHeight, 0.0f, false, &stMode)
-           && SDL_SetWindowFullscreenMode(p_stWindow, &stMode)
-           && SDL_SetWindowFullscreen(p_stWindow, true);
+    if ( SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(p_stWindow), (int)lWidth,
+                                             (int)lHeight, 0.0f, false, &stMode)
+         && SDL_SetWindowFullscreenMode(p_stWindow, &stMode)
+         && SDL_SetWindowFullscreen(p_stWindow, true) )
+    {
+        return 1;
+    }
+    SDL_Log("GliGL3: fullscreen %ldx%ld: %s; the desktop's mode instead",
+            (long)lWidth, (long)lHeight, SDL_GetError());
+    return SDL_SetWindowFullscreenMode(p_stWindow, NULL) && SDL_SetWindowFullscreen(p_stWindow, true);
+}
+
+/* Before the first show of a fullscreen start: SDL shows a window at its size and makes it
+   fullscreen after, so the hidden startup window (320x200) first covers its display without
+   a border, then asks for fullscreen. It is never on screen at its small size */
+void __cdecl GLI_fn_vPrepareFullscreenShow(long lWidth, long lHeight)
+{
+    SDL_Window *p_stWindow = (SDL_Window *)GLI_g_p_stSDLWindow;
+    SDL_Rect stDisplay;
+
+    if ( (SDL_GetWindowFlags(p_stWindow) & SDL_WINDOW_HIDDEN)
+         && SDL_GetDisplayBounds(SDL_GetDisplayForWindow(p_stWindow), &stDisplay)
+         && SDL_GetWindowPosition(p_stWindow, &gs_stWindowedRect.x, &gs_stWindowedRect.y)
+         && SDL_GetWindowSize(p_stWindow, &gs_stWindowedRect.w, &gs_stWindowedRect.h) )
+    {
+        gs_bWindowedRectSaved = 1;
+        SDL_SetWindowBordered(p_stWindow, false);
+        SDL_SetWindowPosition(p_stWindow, stDisplay.x, stDisplay.y);
+        SDL_SetWindowSize(p_stWindow, stDisplay.w, stDisplay.h);
+    }
+    GLI_fn_bSetFullscreenMode(lWidth, lHeight);
 }
 
 /*
@@ -333,6 +366,13 @@ int __cdecl GLI_CreateOrResetDevice(HWND hwnd, BOOL fullscreen, LONG width, LONG
         if ( SDL_GetWindowFlags(p_stWindow) & SDL_WINDOW_FULLSCREEN )
         {
             SDL_SetWindowFullscreen(p_stWindow, false);
+            if ( gs_bWindowedRectSaved )
+            {
+                gs_bWindowedRectSaved = 0;
+                SDL_SetWindowBordered(p_stWindow, true);
+                SDL_SetWindowSize(p_stWindow, gs_stWindowedRect.w, gs_stWindowedRect.h);
+                SDL_SetWindowPosition(p_stWindow, gs_stWindowedRect.x, gs_stWindowedRect.y);
+            }
             SDL_SyncWindow(p_stWindow);
         }
         fn_vReadWindowRects();
