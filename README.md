@@ -34,6 +34,7 @@ You need your own copy of the game. This repository contains no game data and no
 - HDR
 - Per-pixel lighting
 - Dynamic lighting
+- Shadows
 
 **In progress:**
 

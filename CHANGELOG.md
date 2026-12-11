@@ -31,6 +31,11 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   same, and a light a level's script switches off (Rhop_10) leaves the scenery dark. The box-shaped lights that
   darken or tint parts of Cask, Nave_10 and Ski_60 are kept. With Per-pixel lighting the scenery's lights reach only as far as their real range, so
   some walls painted by small lights come out darker. Off by default.
+- **Shadows** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini `Shadows` 0, 1;
+  graphics cards with ray tracing): characters, objects and the scenery cast shadows from the game's
+  lights, traced per pixel. Lights the levels shine through walls on purpose keep lighting what
+  they lit: where most of a light's rays towards an object are blocked, that object stays
+  unshadowed. Off by default.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
 

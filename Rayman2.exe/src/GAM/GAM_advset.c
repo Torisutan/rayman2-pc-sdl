@@ -93,6 +93,7 @@
 #define C_szActionToneMap       "R2:AdvancedSettings:HDR"
 #define C_szActionPixelLighting "R2:AdvancedSettings:PixelLighting"
 #define C_szActionSceneryLights "R2:AdvancedSettings:SceneryLights"
+#define C_szActionShadows       "R2:AdvancedSettings:Shadows"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -288,6 +289,16 @@ static char *const gs_a_szSceneryLights[] =
     "/C:DYNAMISCHE BELEUCHTUNG - %s"
 };
 static char gs_szSceneryLightsText[64];
+static char gs_szActionShadows[] = C_szActionShadows;
+static char *const gs_a_szShadows[] =
+{
+    "/C:SHADOWS - %s",
+    "/C:OMBRES - %s",
+    "/C:SOMBRAS - %s",
+    "/C:OMBRE - %s",
+    "/C:SCHATTEN - %s"
+};
+static char gs_szShadowsText[64];
 /* the Lighting page: its entry on the Graphics page and its title, the lighting's settings */
 static char gs_szActionLighting[] = C_szActionLighting;
 static char *const gs_a_szLightingTitle[] =
@@ -458,6 +469,7 @@ static ACP_tdxBool fn_bAnisotropy(void);
 static ACP_tdxBool fn_bAntiAliasing(void);
 static ACP_tdxBool fn_bToneMap(void);
 static ACP_tdxBool fn_bPixelLighting(void);
+static ACP_tdxBool fn_bShadows(void);
 static long fn_lFactorInEffect(long lQuality);
 static ACP_tdxBool fn_bRenderScale(void);
 static long fn_lRenderScaleInEffect(void);
@@ -466,12 +478,13 @@ static ACP_tdxBool fn_bHighFrameRate(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d, VKL), opened from the Graphics
-   page: the scenery lit by its lights (every driver), the hardware branch's lighting
-   (inactive while the bound driver cannot draw it) */
+   page: the scenery lit by its lights (every driver), the hardware branch's lighting and its
+   ray-traced shadows (inactive while the bound driver cannot draw them) */
 static const tdstPageEntry gs_a_stLightingEntries[] =
 {
     { GAM_C_hLightingSceneryLights, gs_szActionSceneryLights, NULL, NULL },
-    { GAM_C_hGraphicsPixelLighting, gs_szActionPixelLighting, fn_bPixelLighting, NULL }
+    { GAM_C_hGraphicsPixelLighting, gs_szActionPixelLighting, fn_bPixelLighting, NULL },
+    { GAM_C_hLightingShadows, gs_szActionShadows, fn_bShadows, NULL }
 };
 #define C_lNbLightingEntries    ((long)(sizeof(gs_a_stLightingEntries) / sizeof(gs_a_stLightingEntries[0])))
 static tdstPage gs_stLighting = { gs_a_stLightingEntries, C_lNbLightingEntries, GAM_C_hLightingTitle, TRUE };
@@ -595,6 +608,14 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         sprintf(szText, bToneMap ? gs_a_szToneMap[lLanguage] : gs_a_szPixelLighting[lLanguage],
                 bOn ? gs_a_szSettingOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
         return szText;
+    }
+    if (hText == GAM_C_hLightingShadows)
+    {
+        /* on only where the bound driver casts them: per-pixel lighting on, ray queries */
+        sprintf(gs_szShadowsText, gs_a_szShadows[lLanguage],
+                fn_bShadows() && GLD_PC_lGetQuality(GLD_PC_C_lQualityShadows) == 1 ? gs_a_szSettingOn[lLanguage]
+                                                                                    : gs_a_szFactorOff[lLanguage]);
+        return gs_szShadowsText;
     }
     if (hText == GAM_C_hLightingSceneryLights)
     {
@@ -796,6 +817,14 @@ static ACP_tdxBool fn_bPixelLighting(void)
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 }
 
+/* The shadows entry: active while the bound driver lights per pixel (the setting on) and
+   casts rays (its limit: it made the shadow shader) */
+static ACP_tdxBool fn_bShadows(void)
+{
+    return (ACP_tdxBool)(fn_bPixelLighting() && GLD_PC_lGetQuality(GLD_PC_C_lQualityPixelLighting) == 1
+                         && GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityShadows) >= 1);
+}
+
 /* The anti-aliasing entry: active while the bound driver draws with more than 1 sample */
 static ACP_tdxBool fn_bAntiAliasing(void)
 {
@@ -924,6 +953,16 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         GLD_PC_vSetQuality(lQuality, lValue);
         GLI_PC_fn_vWriteIniString(C_szIniSection, bToneMap ? GAM_C_szIniToneMap : GAM_C_szIniPixelLighting,
                                   lValue ? "1" : "0");
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+    if (szString != NULL && strcmp(szString, C_szActionShadows) == 0)
+    {
+        long lValue = (GLD_PC_lGetQuality(GLD_PC_C_lQualityShadows) == 1) ? 0 : 1;
+
+        /* on and off; the driver takes it at its next frame */
+        GLD_PC_vSetQuality(GLD_PC_C_lQualityShadows, lValue);
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniShadows, lValue ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
