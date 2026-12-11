@@ -4076,6 +4076,8 @@ at 1 equal a repeat at 1 (0.00 %) and differ at 16 by 0.02-0.04 % (mean 0.1-0.3)
 rock faces; validation layers on the x64 build at 16: no error (three earlier performance
 warnings on an unused vertex attribute). DEVIATIONS row 97. Next: V3a2, the Graphics sub-page.
 
+**V3a2 done (11.12.2026): the Graphics page.** Port Options' Widescreen entry became Graphics, opening a page of the fork's (`GAM/GAM_advset.c`, as the pad page opens from the control page): Widescreen and Anisotropy (off, 2x, 4x, 8x, 16x up to the limit the driver gives; inactive below 2x, so with DX6 and GL3). The page's rules are the options page's: its confirm rule built from the page table, every way out (a rule that waits and changes behaviour; the options page has two, one per back key) made a way back to Port Options with the cursor on Graphics. An entry that opens a page gets that page's setup in Port Options' confirm rule. Texts 19016-19017. Proof: menu input runs (`R2_REGRESS_ADVSET=1`) on `build-vk` (main 50 -> Port Options -> Graphics -> Anisotropy 2x, 4x written -> back, cursor on Graphics -> Graphics -> back -> main, deterministic twice, fixed-frame shots) and on `build-gl` (Anisotropy inactive, ini value kept; Widescreen toggles); `--vk` suite 5/5 identical to V3a1. Next: V3b.
+
 **Order (decided 07.12.2026, feasibility).** VK0 touches no engine file (a driver module beside
 GL3): it may take a free session once the current consolidation order allows. VK1 changes the
 engine's GLI and is ray tracing's base: after Phase 4 and the x64 builds (Windows x64, Linux x64).

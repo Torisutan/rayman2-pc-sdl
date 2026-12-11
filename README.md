@@ -28,6 +28,7 @@ You need your own copy of the game. This repository contains no game data and no
 **New since v0.6.2** (in the next release):
 
 - Anisotropic texture filtering
+- Graphics page in Port Options: the new Graphics entry opens a page
 
 **In progress:**
 

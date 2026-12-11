@@ -84,6 +84,8 @@
 #define C_szActionHighFps       "R2:AdvancedSettings:HighFps"
 #define C_szActionInterpolation "R2:AdvancedSettings:Interpolation"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
+#define C_szActionAnisotropy    "R2:AdvancedSettings:Anisotropy"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -192,6 +194,35 @@ static char *const gs_a_szRumbleOff[] =
     "/C:VIBRATION - AUS"
 };
 #endif /* RAYMAN2_RUMBLE */
+/* the Graphics page: its entry on the Port Options page and its title, the renderer's quality
+   settings (GLI/DevQual.c) */
+static char gs_szActionGraphics[] = C_szActionGraphics;
+static char *const gs_a_szGraphicsTitle[] =
+{
+    "/C:GRAPHICS",
+    "/C:GRAPHISMES",
+    "/C:GR\xE1" "FICOS",
+    "/C:GRAFICA",
+    "/C:GRAFIK"
+};
+static char gs_szActionAnisotropy[] = C_szActionAnisotropy;
+static char *const gs_a_szAnisotropy[] =
+{
+    "/C:ANISOTROPY - %s",
+    "/C:ANISOTROPIE - %s",
+    "/C:ANISOTROP\xED" "A - %s",
+    "/C:ANISOTROPIA - %s",
+    "/C:ANISOTROPIE - %s"
+};
+static char *const gs_a_szAnisotropyOff[] =
+{
+    "OFF",
+    "NON",
+    "NO",
+    "NO",
+    "AUS"
+};
+static char gs_szAnisotropyText[64];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -320,19 +351,51 @@ static char gs_a_szActionPadButton[GAM_C_lNbPadButtonLines][16] =
 static long gs_lPadBindWaitSeen = -1;
 #endif /* USE_SDL */
 
-/* An entry of the page: its text (with its value), its action (the string of procedure 0x171)
-   and the test of its parent setting (NULL: always active) */
+typedef struct tdstPage_ tdstPage;
+
+/* An entry of the page: its text (with its value), its action (the string of procedure 0x171),
+   the test of its parent setting (NULL: always active) and the page it opens (NULL: none; the
+   page stays) */
 typedef struct tdstPageEntry_
 {
     long hText;
     char *szAction;
     ACP_tdxBool (*p_fn_bActive)(void);
+    tdstPage *p_stSubPage;
 } tdstPageEntry;
 
+/* A page made from the control page's setup: its entries, its title (in place of the
+   control page's), whether it has its own behaviour (else the setup keeps the control
+   page's), that behaviour and the camera target's rules with the page's one added */
+struct tdstPage_
+{
+    const tdstPageEntry *a_stEntries;
+    long                 lNbEntries;
+    long                 hTitle;
+    ACP_tdxBool          bOwnBehaviour;
+    AI_tdstComport       stComport;
+    AI_tdstTreeInterpret a_stRules[C_lMaxPageRules];
+    AI_tdstTreeInterpret a_stCameraRules[C_lMaxCameraRules];
+};
+
 static ACP_tdxBool fn_bDreamcastDataPresent(void);
+static ACP_tdxBool fn_bAnisotropy(void);
+static long fn_lAnisotropyInEffect(void);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static ACP_tdxBool fn_bHighFrameRate(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+
+/* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3), opened from the Port Options page:
+   the picture's settings; the renderer's own inactive while the bound driver cannot do them */
+static const tdstPageEntry gs_a_stGraphicsEntries[] =
+{
+#if defined(RAYMAN2_WIDESCREEN)
+    { GAM_C_hAdvancedSettingsWidescreen, gs_szActionWidescreen, NULL, NULL },
+#endif /* RAYMAN2_WIDESCREEN */
+    { GAM_C_hGraphicsAnisotropy, gs_szActionAnisotropy, fn_bAnisotropy, NULL }
+};
+#define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
+static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
 
 /* Children right after their parent; the Dreamcast levels last (inactive without DCDATA/) */
 static const tdstPageEntry gs_a_stEntries[] =
@@ -343,29 +406,13 @@ static const tdstPageEntry gs_a_stEntries[] =
     { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, fn_bHighFrameRate },
     { GAM_C_hAdvancedSettingsInterpolation, gs_szActionInterpolation, fn_bHighFrameRate },
 #endif /* RAYMAN2_HIGH_FRAMERATE */
-#if defined(RAYMAN2_WIDESCREEN)
-    { GAM_C_hAdvancedSettingsWidescreen, gs_szActionWidescreen, NULL },
-#endif /* RAYMAN2_WIDESCREEN */
+    { GAM_C_hGraphicsTitle, gs_szActionGraphics, NULL, &gs_stGraphics },
 #if defined(RAYMAN2_RUMBLE)
     { GAM_C_hAdvancedSettingsRumble, gs_szActionRumble, NULL },
 #endif /* RAYMAN2_RUMBLE */
     { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
 };
 #define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
-
-/* A page made from the control page's setup: its entries, its title (in place of the
-   control page's), whether it has its own behaviour (else the setup keeps the control
-   page's), that behaviour and the camera target's rules with the page's one added */
-typedef struct tdstPage_
-{
-    const tdstPageEntry *a_stEntries;
-    long                 lNbEntries;
-    long                 hTitle;
-    ACP_tdxBool          bOwnBehaviour;
-    AI_tdstComport       stComport;
-    AI_tdstTreeInterpret a_stRules[C_lMaxPageRules];
-    AI_tdstTreeInterpret a_stCameraRules[C_lMaxCameraRules];
-} tdstPage;
 
 static tdstPage gs_stPortOptions = { gs_a_stEntries, C_lNbEntries, GAM_C_hAdvancedSettingsTitle, TRUE };
 
@@ -396,7 +443,7 @@ static tdstPage gs_stPadButtons = { gs_a_stPadEntries, GAM_C_lNbPadButtonLines, 
 #define M_lPageExtraNodes(p_stPage)     (5 * 6 * ((p_stPage)->lNbEntries - 1))
 
 /* the entry state constants of the copied setups (one per entry and copy) */
-#define C_lMaxStateNodes        (2 * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
+#define C_lMaxStateNodes        (3 * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
 static AI_tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
 static const tdstPage *gs_a_p_stStatePage[C_lMaxStateNodes];
 static long gs_a_lStateEntry[C_lMaxStateNodes];
@@ -419,6 +466,22 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 #endif /* RAYMAN2_RUMBLE */
     if (hText == GAM_C_hAdvancedSettingsDreamcast)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
+    if (hText == GAM_C_hGraphicsTitle)
+        return gs_a_szGraphicsTitle[lLanguage];
+    if (hText == GAM_C_hGraphicsAnisotropy)
+    {
+        char szValue[16];
+        long lValue = fn_lAnisotropyInEffect();
+
+        if (lValue <= 1)
+            sprintf(gs_szAnisotropyText, gs_a_szAnisotropy[lLanguage], gs_a_szAnisotropyOff[lLanguage]);
+        else
+        {
+            sprintf(szValue, "%ldX", lValue);
+            sprintf(gs_szAnisotropyText, gs_a_szAnisotropy[lLanguage], szValue);
+        }
+        return gs_szAnisotropyText;
+    }
 #if defined(USE_SDL)
     if (hText == GAM_C_hPadButtonsTitle)
         return gs_a_szPadButtonsTitle[lLanguage];
@@ -528,6 +591,21 @@ static void fn_vReadQuality(void)
                        (lValue == 2 || lValue == 4 || lValue == 8 || lValue == 16) ? lValue : 1);
 }
 
+/* The anisotropy the bound driver filters with: the setting, at most the driver's limit */
+static long fn_lAnisotropyInEffect(void)
+{
+    long lValue = GLD_PC_lGetQuality(GLD_PC_C_lQualityAnisotropy);
+    long lLimit = GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAnisotropy);
+
+    return (lValue > lLimit) ? ((lLimit > 1) ? lLimit : 1) : lValue;
+}
+
+/* The anisotropy entry: active while the bound driver filters with more than 1 */
+static ACP_tdxBool fn_bAnisotropy(void)
+{
+    return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAnisotropy) > 1);
+}
+
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static void fn_vReadVSync(void)
 {
@@ -614,6 +692,26 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
     char                 *szString = fn_szGetStringFromTextOrStringParam(&stParam);
 
+    if (szString != NULL && strcmp(szString, C_szActionGraphics) == 0)
+    {
+        /* the page opens in the confirm rule's setup */
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+    if (szString != NULL && strcmp(szString, C_szActionAnisotropy) == 0)
+    {
+        char szValue[16];
+        long lValue = fn_lAnisotropyInEffect() * 2;
+
+        /* 2x, 4x up to the driver's limit, then off; the driver takes it at its next frame */
+        if (lValue > GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAnisotropy))
+            lValue = 1;
+        GLD_PC_vSetQuality(GLD_PC_C_lQualityAnisotropy, lValue);
+        sprintf(szValue, "%ld", lValue);
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniAnisotropy, szValue);
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
     if (szString != NULL && strcmp(szString, C_szActionDreamcast) == 0)
     {
         if (fn_bDreamcastDataPresent())
@@ -714,8 +812,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 /*----------------------------------------------------------------------------------------*/
 /* Trees */
 
-/* two pages with their behaviours and camera rules, the trees they are entered from */
-static AI_tdstNodeInterpret *gs_a_p_stAllocated[2 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
+/* three pages with their behaviours and camera rules, the trees they are entered from */
+static AI_tdstNodeInterpret *gs_a_p_stAllocated[3 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
 static long gs_lNbAllocated;
 
 static AI_tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
@@ -1164,6 +1262,117 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *
                                       AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
                                       char *szRefresh);
 
+/* The rule's frozen wait (meta action TIME_FrozenWait), -1 if none */
+static long fn_lFindFrozenWait(AI_tdstNodeInterpret *p_stTree)
+{
+    long l;
+
+    for (l = 0; !M_IsTheEndOfTree(p_stTree + l); l++)
+    {
+        if (p_stTree[l].eType == E_ti_MetaAction && M_eMetaActionIdInterpret(&p_stTree[l]) == eMetaAction_FrozenWait)
+            return l;
+    }
+    return -1;
+}
+
+/* A page's way back, made from the back rule p_stRule of the page it was copied from:
+   If <back> Then { <its frozen wait>; <the setup of p_stTo, cursor on entry lSelected> }.
+   The wait runs over the frames of the press, as in the original's way back, so the page gone
+   back to does not take the same press. NULL without the expected nodes or memory. */
+static AI_tdstNodeInterpret *fn_p_stNewBackRule(AI_tdstNodeInterpret *p_stRule, tdstPage *p_stTo, long lSelected,
+                                                AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell)
+{
+    long lWait = fn_lFindFrozenWait(p_stRule), lWaitEnd, l;
+    AI_tdstNodeInterpret *p_stNew;
+
+    if (lWait < 4 || p_stRule[0].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stRule[0]) != eKeyWord_If
+        || p_stRule[3].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stRule[3]) != eKeyWord_Then)
+        return NULL;
+    lWaitEnd = fn_lEndOfArgument(p_stRule, lWait + 1, p_stRule[lWait].ucDepth);
+    if ((p_stNew = fn_p_stNewTree(4 + (lWaitEnd - lWait) + lSetup + M_lPageExtraNodes(p_stTo) + 1)) == NULL)
+        return NULL;
+    fn_vCopyNodes(p_stNew, p_stRule, 4, 0);
+    fn_vCopyNodes(p_stNew + 4, p_stRule + lWait, lWaitEnd - lWait, (int)p_stRule[3].ucDepth + 1 - (int)p_stRule[lWait].ucDepth);
+    l = 4 + (lWaitEnd - lWait);
+    l += fn_lCopyPageSetup(p_stTo, p_stNew + l, p_stSetup, lSetup, (unsigned char)(p_stRule[3].ucDepth + 1), p_stIntell, lSelected);
+    p_stNew[l] = p_stRule[fn_lTreeLength(p_stRule) - 1];   /* end of tree */
+    return p_stNew;
+}
+
+/* A way out of page p_stFrom: a rule that waits (frozen wait) and changes to another
+   behaviour of the actor (the options page has two, one per back key: to the main menu with
+   its setup, and to the behaviour that leaves the options) */
+static ACP_tdxBool fn_bIsWayOut(AI_tdstNodeInterpret *p_stTree, AI_tdstComport *p_stFrom, AI_tdstScriptAI *p_stIntell)
+{
+    AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
+    long l;
+
+    if (fn_lFindFrozenWait(p_stTree) < 0)
+        return FALSE;
+    for (l = 0; !M_IsTheEndOfTree(p_stTree + l); l++)
+    {
+        if (p_stTree[l].eType == E_ti_ComportRef && p_stTree[l].uParam.pComport != p_stFrom
+            && p_stTree[l].uParam.pComport >= p_stFirst && p_stTree[l].uParam.pComport < p_stFirst + p_stIntell->ulNbComport)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+/*----------------------------------------------------------------------------------------*/
+/* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3), opened by its entry on the Port
+   Options page: the options page's rules, its ways out (fn_bIsWayOut) made ways back to the
+   Port Options page with the cursor on the Graphics entry, and the page's confirm rule.
+   Without the expected nodes the page has no behaviour, and its entry keeps the Port Options
+   page (fn_bAddConfirmRule). */
+static void fn_vPatchGraphicsPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOptions, unsigned char ucConfirmRule,
+                                  AI_tdstNodeInterpret *p_stConfirm, long lBegin, AI_tdstNodeInterpret *p_stSetup,
+                                  long lSetup)
+{
+    tdstPage *p_stPage = &gs_stGraphics;
+    AI_tdstNodeInterpret *p_stNew;
+    unsigned char r, ucNbRules = 0;
+    long lEntry, lNb;
+
+    p_stPage->stComport.ucNbRules = 0;
+    for (lEntry = 1; lEntry <= gs_stPortOptions.lNbEntries; lEntry++)
+    {
+        if (gs_stPortOptions.a_stEntries[lEntry - 1].p_stSubPage == p_stPage)
+            break;
+    }
+    if (lEntry > gs_stPortOptions.lNbEntries || p_stOptions->ucNbRules > C_lMaxPageRules)
+        return;
+    p_stPage->stComport.p_stRules = p_stPage->a_stRules;
+    p_stPage->stComport.p_stSchedule = NULL;
+    for (r = 0; r < p_stOptions->ucNbRules; r++)
+    {
+        AI_tdstNodeInterpret *p_stRule = p_stOptions->p_stRules[r].p_stNodeInterpret;
+
+        if (r == ucConfirmRule)
+            continue;
+        if (fn_bIsWayOut(p_stRule, p_stOptions, p_stIntell))
+        {
+            if ((p_stNew = fn_p_stNewBackRule(p_stRule, &gs_stPortOptions, lEntry, p_stSetup, lSetup, p_stIntell)) == NULL)
+                return;
+        }
+        else
+        {
+            lNb = fn_lTreeLength(p_stRule);
+            if ((p_stNew = fn_p_stNewTree(lNb)) == NULL)
+                return;
+            fn_vCopyNodes(p_stNew, p_stRule, lNb, 0);
+            fn_vPatchTexts(p_stNew);
+        }
+        p_stPage->a_stRules[ucNbRules++].p_stNodeInterpret = p_stNew;
+    }
+    p_stPage->stComport.ucNbRules = ucNbRules;
+    if (!fn_bAddConfirmRule(p_stPage, p_stConfirm, lBegin, p_stSetup, lSetup, p_stIntell, NULL))
+    {
+        p_stPage->stComport.ucNbRules = 0;
+        return;
+    }
+    fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
+}
+
 #if defined(USE_SDL)
 /*----------------------------------------------------------------------------------------*/
 /* The pad page (docs/PLAN.md "Pad customisation"). The control page's behaviour (the menu
@@ -1240,19 +1449,6 @@ static long fn_lFindRuleTo(AI_tdstComport *p_stComport, AI_tdstComport *p_stTo)
     return -1;
 }
 
-/* The rule's frozen wait (meta action TIME_FrozenWait), -1 if none */
-static long fn_lFindFrozenWait(AI_tdstNodeInterpret *p_stTree)
-{
-    long l;
-
-    for (l = 0; !M_IsTheEndOfTree(p_stTree + l); l++)
-    {
-        if (p_stTree[l].eType == E_ti_MetaAction && M_eMetaActionIdInterpret(&p_stTree[l]) == eMetaAction_FrozenWait)
-            return l;
-    }
-    return -1;
-}
-
 /* Every control page setup (a Then block with texts 0x175 and 0x176) gets the pad page's
    entry */
 static void fn_vAddControlEntry(AI_tdstScriptAI *p_stIntell)
@@ -1317,22 +1513,9 @@ static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOp
             continue;
         if (r == (unsigned char)lBack)
         {
-            /* If <back> Then { <its frozen wait>; <control page setup, cursor on the pad
-               page's entry> }: the wait runs over the frames of the press, as in the
-               original's way back, so the control page does not take the same press */
-            long lWait = fn_lFindFrozenWait(p_stRule), lWaitEnd;
-
-            if (lWait < 0)
+            /* back to the control page, the cursor on the pad page's entry */
+            if ((p_stNew = fn_p_stNewBackRule(p_stRule, &gs_stControl, 2, p_stSetup, lSetup, p_stIntell)) == NULL)
                 return;
-            lWaitEnd = fn_lEndOfArgument(p_stRule, lWait + 1, p_stRule[lWait].ucDepth);
-            if ((p_stNew = fn_p_stNewTree(4 + (lWaitEnd - lWait) + lSetup + M_lPageExtraNodes(&gs_stControl) + 1)) == NULL)
-                return;
-            fn_vCopyNodes(p_stNew, p_stRule, 4, 0);
-            fn_vCopyNodes(p_stNew + 4, p_stRule + lWait, lWaitEnd - lWait, (int)p_stRule[3].ucDepth + 1 - (int)p_stRule[lWait].ucDepth);
-            l = 4 + (lWaitEnd - lWait);
-            l += fn_lCopyPageSetup(&gs_stControl, p_stNew + l, p_stSetup, lSetup,
-                                   (unsigned char)(p_stRule[3].ucDepth + 1), p_stIntell, 2);
-            p_stNew[l] = p_stRule[fn_lTreeLength(p_stRule) - 1];   /* end of tree */
         }
         else
         {
@@ -1377,16 +1560,33 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *
                                       char *szRefresh)
 {
     long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
-    AI_tdstNodeInterpret *p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lSetup + M_lPageExtraNodes(p_stPage)) + 1);
+    long lExtra = M_lPageExtraNodes(p_stPage), lEntry;
+    AI_tdstNodeInterpret *p_stRule;
     unsigned char ucStatement = (unsigned char)(szRefresh != NULL ? p_stConfirm[0].ucDepth : p_stConfirm[3].ucDepth + 1);
-    long l = (szRefresh != NULL) ? 0 : 4, lEntry;
+    long l = (szRefresh != NULL) ? 0 : 4;
 
+    /* room for the largest page set up: the page's own or one an entry opens */
+    for (lEntry = 0; lEntry < p_stPage->lNbEntries; lEntry++)
+    {
+        if (p_stPage->a_stEntries[lEntry].p_stSubPage != NULL && M_lPageExtraNodes(p_stPage->a_stEntries[lEntry].p_stSubPage) > lExtra)
+            lExtra = M_lPageExtraNodes(p_stPage->a_stEntries[lEntry].p_stSubPage);
+    }
+    p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lSetup + lExtra) + 1);
     if (p_stRule == NULL || p_stPage->stComport.ucNbRules >= C_lMaxPageRules)
         return FALSE;
     fn_vCopyNodes(p_stRule, p_stConfirm, l, 0);
     for (lEntry = 1; lEntry <= p_stPage->lNbEntries; lEntry++)
     {
         unsigned char ucDepth = ucStatement;
+        tdstPage *p_stTarget = p_stPage->a_stEntries[lEntry - 1].p_stSubPage;
+        long lSelected = 1;
+
+        /* a page whose behaviour could not be made: the entry keeps its own page */
+        if (szRefresh != NULL || p_stTarget == NULL || p_stTarget->stComport.ucNbRules == 0)
+        {
+            p_stTarget = p_stPage;
+            lSelected = lEntry;
+        }
 
         if (lChoice > 0)
         {
@@ -1404,7 +1604,7 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *
         p_stRule[l + 1].uParam.szString = (szRefresh != NULL) ? szRefresh : p_stPage->a_stEntries[lEntry - 1].szAction;
         p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
         l += 2;
-        l += fn_lCopyPageSetup(p_stPage, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lEntry);
+        l += fn_lCopyPageSetup(p_stTarget, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lSelected);
     }
     p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
     p_stPage->a_stRules[p_stPage->stComport.ucNbRules++].p_stNodeInterpret = p_stRule;
@@ -1437,6 +1637,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         return;
     p_stSetup = p_stConfirm + lBegin;
     lSetup = lEnd - lBegin;
+    fn_vPatchGraphicsPage(p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin, p_stSetup, lSetup);
 
     /* the page behaviour: the options page's other rules (its way back to the main menu),
        then: If <confirm> Then { 0x171 <action>; <page setup> } */

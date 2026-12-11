@@ -26,7 +26,9 @@
 #define GAM_C_hPadButtonsTitle              19008   /* control page entry and page title (USE_SDL) */
 #define GAM_C_hFirstPadButton               19009   /* the pad page's actions with their buttons, */
 #define GAM_C_lNbPadButtonLines             7       /* bindable actions 0 to 6 (USE_SDL) */
-#define GAM_C_lNbAdvancedSettingsTexts      16
+#define GAM_C_hGraphicsTitle                19016   /* Port Options entry and page title: the picture's settings */
+#define GAM_C_hGraphicsAnisotropy           19017   /* "Anisotropy" with its value (GLI/DevQual.c) */
+#define GAM_C_lNbAdvancedSettingsTexts      18
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
