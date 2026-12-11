@@ -28,7 +28,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Dynamic lighting** with every renderer (Graphics, then Lighting page; ubi.ini
   `SceneryLights` 0, 1): the level's walls and floors are lit by their lights while you play
   instead of by the lighting stored with the level; with unchanged lights the picture is the
-  same, and a light a level's script switches off (Rhop_10) leaves the scenery dark. With Per-pixel lighting the scenery's lights reach only as far as their real range, so
+  same, and a light a level's script switches off (Rhop_10) leaves the scenery dark. The box-shaped lights that
+  darken or tint parts of Cask, Nave_10 and Ski_60 are kept. With Per-pixel lighting the scenery's lights reach only as far as their real range, so
   some walls painted by small lights come out darker. Off by default.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.

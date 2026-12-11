@@ -1,6 +1,9 @@
 #include "POS/POS_types.h"
 #include "GLI/light_st.h"
 #include "GLI/GLI_BigGlobals.h"
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+#include "GLI/GLD.h"
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #define GLI_PC_xFastRecip(xValue) MTH_fn_fInverseOpt(xValue)
 
@@ -695,7 +698,14 @@ void __cdecl GLI_vSendObjectToParallelLightOtherType(struct GLI_tdstLight_ *p_st
 
     lInit = 0;
 
-    if ((MTH_M_ulInterpretFloatAsLong(p_stEngine->stRadiusOfCurrentBoundingSphere) & 0x7FFFFFFFUL) != 0) {
+    if ((MTH_M_ulInterpretFloatAsLong(p_stEngine->stRadiusOfCurrentBoundingSphere) & 0x7FFFFFFFUL) != 0
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+        /* the scenery lit by its lights (SCT/Specif/SectLgt.c, the only way a map light gets
+           here): the box light as the level's RLI holds it, per point without this test (the
+           test returns when the object meets the light, so it lights no point of an object) */
+        && GLD_PC_lGetQuality(GLD_PC_C_lQualitySceneryLights) != 1
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
+        ) {
         xDiff[0] = stLightPos.xX - stCentre.xX;
         xDiff[1] = stLightPos.xY - stCentre.xY;
         xDiff[2] = stLightPos.xZ - stCentre.xZ;

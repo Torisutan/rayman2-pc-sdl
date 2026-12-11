@@ -27,6 +27,9 @@
 #include "GLI/Camera.h"
 #include "GLI/watrplan.h"
 #include "GLI/light_st.h"
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+#include "GLI/GLD.h"
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 #include "GLI/light.h"
 #include "GLI/misc_trivial.h"
 #include "POS/POS_types.h"
@@ -467,9 +470,14 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         /* the parallel light with limit lights no point of an object with a bounding sphere
            (GLI_vSendObjectToParallelLightOtherType: it returns when the object's sphere meets the
            light's, and else every point of the object is at least the light's radius away, where
-           its points' test fails) */
+           its points' test fails), unless the scenery is lit by its lights: then the CPU lights it
+           as the RLI holds it */
         if ( p_stLight->lTypeOfLight == GLI_C_lParallelLight_With_Limit
-             && (MTH_M_ulInterpretFloatAsLong(p_stGlobals->stRadiusOfCurrentBoundingSphere) & 0x7FFFFFFFUL) != 0 )
+             && (MTH_M_ulInterpretFloatAsLong(p_stGlobals->stRadiusOfCurrentBoundingSphere) & 0x7FFFFFFFUL) != 0
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+             && GLD_PC_lGetQuality(GLD_PC_C_lQualitySceneryLights) != 1
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
+             )
             continue;
         if ( p_stLight->lTypeOfLight == GLI_C_lHotSpotLight || p_stLight->lTypeOfLight == GLI_C_lParallelLight_With_Limit )
         {
