@@ -21,6 +21,9 @@
   each element's triangles get an acceleration structure, built at the report after the
   element's upload (the new elements in one batch), compacted into a range of a structure
   chunk, and destroyed with the element once the frames in flight are done with it.
+  The scene (V4c): each hardware draw with a structure is an instance (its object's matrix);
+  at each submission the instances recorded since the last one make the top-level structure
+  of the frame in flight, built by a command buffer sent before the frame's own.
  ----------------------------------------------------------------------------------------
  */
 #include "GliVKvf/GliVKvf.h"
@@ -146,6 +149,31 @@ static long gs_lNewStructures = 0;
 static VkDeviceSize gs_ulNewBuiltBytes = 0;
 static VkDeviceSize gs_ulNewStructureBytes = 0;
 static long gs_lNewStructuresRefused = 0;
+
+/* the scene of a frame in flight: its instances (host-visible), its top-level structure and
+   the scratch memory of its build, made larger when a submission has more instances */
+typedef struct GLI_tdstHwScene_
+{
+    VkCommandBuffer hCommands;
+    VkBuffer        hInstances;
+    VkDeviceMemory  hInstanceMemory;
+    VkAccelerationStructureInstanceKHR *d_stInstance;
+    VkDeviceAddress ulInstanceAddress;
+    long            lMaxInstances;
+    GLI_tdstHwChunk stStorage;
+    GLI_tdstHwChunk stScratch;
+    VkAccelerationStructureKHR hScene;
+} GLI_tdstHwScene;
+#define C_lHwMinInstances       1024
+static GLI_tdstHwScene gs_a_stScene[C_lVKNbFrames];
+static VkCommandPool gs_hScenePool = VK_NULL_HANDLE;
+/* the instances recorded since the last submission */
+static VkAccelerationStructureInstanceKHR *gs_d_stInstance = NULL;
+static long gs_lNbInstances = 0;
+static long gs_lMaxInstances = 0;
+/* the log's counts: scenes built, their largest instance count */
+static long gs_lNbSceneBuilds = 0;
+static long gs_lMostInstances = 0;
 #endif /* WIDE_POINTERS */
 
 /* the log's counts: resident now, and made since the last report */
@@ -518,6 +546,225 @@ static VkAccelerationStructureKHR fn_hCreateStructure(VkBuffer hBuffer, VkDevice
 }
 
 #define M_ALIGN(ulValue, ulAlign)   (((ulValue) + (ulAlign) - 1) / (ulAlign) * (ulAlign))
+
+/* ---- the scene's top-level structure ------------------------------------------------ */
+
+/* a hardware draw of an element with a structure: an instance of the next submission's
+   scene, at its object's place (the object's matrix, column after column, as the rows of
+   Vulkan's 3x4 transform) */
+static void fn_vAddInstance(struct GLI_tdstHwElement_ *p_stHw)
+{
+    VkAccelerationStructureInstanceKHR *p_stInstance;
+    const float *p_xMatrix = gs_stObject.stMatrix.a16_xValue;
+    long lRow, lColumn;
+
+    if ( gs_lNbInstances == gs_lMaxInstances )
+    {
+        long lMax = gs_lMaxInstances ? 2 * gs_lMaxInstances : C_lHwMinInstances;
+        VkAccelerationStructureInstanceKHR *d_stNew = (VkAccelerationStructureInstanceKHR *)realloc(
+            gs_d_stInstance, (size_t)lMax * sizeof(VkAccelerationStructureInstanceKHR));
+
+        if ( d_stNew == NULL )
+        {
+            return;
+        }
+        gs_d_stInstance = d_stNew;
+        gs_lMaxInstances = lMax;
+    }
+    p_stInstance = &gs_d_stInstance[gs_lNbInstances];
+    for ( lRow = 0 ; lRow < 3 ; lRow++ )
+    {
+        for ( lColumn = 0 ; lColumn < 4 ; lColumn++ )
+        {
+            p_stInstance->transform.matrix[lRow][lColumn] = p_xMatrix[4 * lColumn + lRow];
+        }
+    }
+    p_stInstance->instanceCustomIndex = (uint32_t)gs_lNbInstances & 0xFFFFFFu;
+    p_stInstance->mask = 0xFF;
+    p_stInstance->instanceShaderBindingTableRecordOffset = 0;
+    p_stInstance->flags = VK_GEOMETRY_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT_KHR;
+    p_stInstance->accelerationStructureReference = p_stHw->ulStructureAddress;
+    gs_lNbInstances++;
+}
+
+static void fn_vDestroyScene(GLI_tdstHwScene *p_stScene)
+{
+    if ( p_stScene->hScene != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyAccelerationStructureKHR)(GLI_g_hVKDevice, p_stScene->hScene, NULL);
+    }
+    if ( p_stScene->hInstances != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyBuffer)(GLI_g_hVKDevice, p_stScene->hInstances, NULL);
+        M_VK(FreeMemory)(GLI_g_hVKDevice, p_stScene->hInstanceMemory, NULL);
+    }
+    fn_vDestroyChunk(&p_stScene->stStorage);
+    fn_vDestroyChunk(&p_stScene->stScratch);
+    p_stScene->hScene = VK_NULL_HANDLE;
+    p_stScene->hInstances = VK_NULL_HANDLE;
+    p_stScene->hInstanceMemory = VK_NULL_HANDLE;
+    p_stScene->d_stInstance = NULL;
+    p_stScene->lMaxInstances = 0;
+}
+
+/* the scene's buffers and structure for lMax instances; 0 when they cannot be made */
+static long fn_bSizeScene(GLI_tdstHwScene *p_stScene, long lMax)
+{
+    VkAccelerationStructureGeometryKHR stGeometry;
+    VkAccelerationStructureBuildGeometryInfoKHR stInfo;
+    VkAccelerationStructureBuildSizesInfoKHR stSizes;
+    VkAccelerationStructureCreateInfoKHR stCreate;
+    VkBufferDeviceAddressInfo stAddress;
+    uint32_t ulMax = (uint32_t)lMax;
+    void *p_vMapped;
+
+    fn_vDestroyScene(p_stScene);
+    if ( !GLI_fn_bCreateVKBuffer((VkDeviceSize)lMax * sizeof(VkAccelerationStructureInstanceKHR),
+                                 VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR
+                                 | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
+                                 &p_stScene->hInstances, &p_stScene->hInstanceMemory, &p_vMapped) )
+    {
+        return 0;
+    }
+    p_stScene->d_stInstance = (VkAccelerationStructureInstanceKHR *)p_vMapped;
+    memset(&stAddress, 0, sizeof(stAddress));
+    stAddress.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO;
+    stAddress.buffer = p_stScene->hInstances;
+    p_stScene->ulInstanceAddress = M_VK(GetBufferDeviceAddress)(GLI_g_hVKDevice, &stAddress);
+
+    memset(&stGeometry, 0, sizeof(stGeometry));
+    stGeometry.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR;
+    stGeometry.geometryType = VK_GEOMETRY_TYPE_INSTANCES_KHR;
+    stGeometry.geometry.instances.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_INSTANCES_DATA_KHR;
+    stGeometry.geometry.instances.data.deviceAddress = p_stScene->ulInstanceAddress;
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR;
+    stInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
+    stInfo.flags = VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR;
+    stInfo.mode = VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
+    stInfo.geometryCount = 1;
+    stInfo.pGeometries = &stGeometry;
+    memset(&stSizes, 0, sizeof(stSizes));
+    stSizes.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
+    M_VK(GetAccelerationStructureBuildSizesKHR)(GLI_g_hVKDevice, VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR,
+                                                &stInfo, &ulMax, &stSizes);
+    if ( !fn_bCreateChunk(&p_stScene->stStorage, stSizes.accelerationStructureSize,
+                          VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT)
+         || !fn_bCreateChunk(&p_stScene->stScratch, stSizes.buildScratchSize + GLI_g_ulVKScratchAlign,
+                             VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT) )
+    {
+        fn_vDestroyScene(p_stScene);
+        return 0;
+    }
+    memset(&stCreate, 0, sizeof(stCreate));
+    stCreate.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
+    stCreate.buffer = p_stScene->stStorage.hBuffer;
+    stCreate.size = stSizes.accelerationStructureSize;
+    stCreate.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
+    if ( M_VK(CreateAccelerationStructureKHR)(GLI_g_hVKDevice, &stCreate, NULL, &p_stScene->hScene) != VK_SUCCESS )
+    {
+        p_stScene->hScene = VK_NULL_HANDLE;
+        fn_vDestroyScene(p_stScene);
+        return 0;
+    }
+    p_stScene->lMaxInstances = lMax;
+    return 1;
+}
+
+VkCommandBuffer __cdecl GLI_fn_hRecordHwScene(long lFrame)
+{
+    GLI_tdstHwScene *p_stScene;
+    VkAccelerationStructureGeometryKHR stGeometry;
+    VkAccelerationStructureBuildGeometryInfoKHR stInfo;
+    VkAccelerationStructureBuildRangeInfoKHR stRange;
+    const VkAccelerationStructureBuildRangeInfoKHR *p_stRange = &stRange;
+    VkCommandBufferBeginInfo stBegin;
+    long lNb = gs_lNbInstances;
+
+    gs_lNbInstances = 0;
+    if ( !GLI_g_bVKRayQuery || lFrame < 0 || lFrame >= C_lVKNbFrames )
+    {
+        return VK_NULL_HANDLE;
+    }
+    p_stScene = &gs_a_stScene[lFrame];
+    if ( gs_hScenePool == VK_NULL_HANDLE )
+    {
+        VkCommandPoolCreateInfo stPool;
+        VkCommandBufferAllocateInfo stCommands;
+        long lScene;
+
+        memset(&stPool, 0, sizeof(stPool));
+        stPool.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+        stPool.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+        stPool.queueFamilyIndex = (uint32_t)GLI_g_ulVKQueueFamily;
+        if ( M_VK(CreateCommandPool)(GLI_g_hVKDevice, &stPool, NULL, &gs_hScenePool) != VK_SUCCESS )
+        {
+            gs_hScenePool = VK_NULL_HANDLE;
+            return VK_NULL_HANDLE;
+        }
+        for ( lScene = 0 ; lScene < C_lVKNbFrames ; lScene++ )
+        {
+            memset(&stCommands, 0, sizeof(stCommands));
+            stCommands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+            stCommands.commandPool = gs_hScenePool;
+            stCommands.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+            stCommands.commandBufferCount = 1;
+            M_VK(AllocateCommandBuffers)(GLI_g_hVKDevice, &stCommands, &gs_a_stScene[lScene].hCommands);
+        }
+    }
+    if ( lNb > p_stScene->lMaxInstances || p_stScene->hScene == VK_NULL_HANDLE )
+    {
+        long lMax = C_lHwMinInstances;
+
+        while ( lMax < lNb )
+        {
+            lMax *= 2;
+        }
+        if ( !fn_bSizeScene(p_stScene, lMax) )
+        {
+            return VK_NULL_HANDLE;
+        }
+    }
+    if ( lNb > 0 )
+    {
+        memcpy(p_stScene->d_stInstance, gs_d_stInstance, (size_t)lNb * sizeof(VkAccelerationStructureInstanceKHR));
+    }
+
+    /* the build; its instances are host writes made visible by the submission */
+    memset(&stGeometry, 0, sizeof(stGeometry));
+    stGeometry.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR;
+    stGeometry.geometryType = VK_GEOMETRY_TYPE_INSTANCES_KHR;
+    stGeometry.geometry.instances.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_INSTANCES_DATA_KHR;
+    stGeometry.geometry.instances.data.deviceAddress = p_stScene->ulInstanceAddress;
+    memset(&stInfo, 0, sizeof(stInfo));
+    stInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR;
+    stInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
+    stInfo.flags = VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR;
+    stInfo.mode = VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
+    stInfo.dstAccelerationStructure = p_stScene->hScene;
+    stInfo.geometryCount = 1;
+    stInfo.pGeometries = &stGeometry;
+    stInfo.scratchData.deviceAddress = M_ALIGN(p_stScene->stScratch.ulAddress, GLI_g_ulVKScratchAlign);
+    memset(&stRange, 0, sizeof(stRange));
+    stRange.primitiveCount = (uint32_t)lNb;
+    M_VK(ResetCommandBuffer)(p_stScene->hCommands, 0);
+    memset(&stBegin, 0, sizeof(stBegin));
+    stBegin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    stBegin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    M_VK(BeginCommandBuffer)(p_stScene->hCommands, &stBegin);
+    M_VK(CmdBuildAccelerationStructuresKHR)(p_stScene->hCommands, 1, &stInfo, &p_stRange);
+    /* read by the frame's ray queries, in the command buffers after this one */
+    fn_vMemoryBarrier(p_stScene->hCommands, VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
+                      VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR);
+    M_VK(EndCommandBuffer)(p_stScene->hCommands);
+    gs_lNbSceneBuilds++;
+    if ( lNb > gs_lMostInstances )
+    {
+        gs_lMostInstances = lNb;
+    }
+    return p_stScene->hCommands;
+}
 
 /* the waiting elements' structures: built into a temporary buffer, their compacted sizes
    read back, then copied compacted into ranges of the structure chunks */
@@ -1025,10 +1272,12 @@ void __cdecl GLI_fn_vReportHwElements(void)
             ulStructureChunkBytes += gs_a_stStructureChunk[lChunk].ulSize;
         }
         SDL_Log("GliVK: %ld bottom-level structures (%lu KB, %ld chunks, %lu MB); %ld new (%lu KB compacted from %lu KB), "
-                "%ld refused",
+                "%ld refused; %ld scenes built since the last report, at most %ld instances",
                 gs_lNbStructures, (unsigned long)(gs_ulStructureBytes >> 10), gs_lNbStructureChunks,
                 (unsigned long)(ulStructureChunkBytes >> 20), gs_lNewStructures, (unsigned long)(gs_ulNewStructureBytes >> 10),
-                (unsigned long)(gs_ulNewBuiltBytes >> 10), gs_lNewStructuresRefused);
+                (unsigned long)(gs_ulNewBuiltBytes >> 10), gs_lNewStructuresRefused, gs_lNbSceneBuilds, gs_lMostInstances);
+        gs_lNbSceneBuilds = 0;
+        gs_lMostInstances = 0;
         gs_lNewStructures = 0;
         gs_ulNewStructureBytes = 0;
         gs_ulNewBuiltBytes = 0;
@@ -1050,6 +1299,23 @@ void __cdecl GLI_fn_vCloseHwElements(void)
     /* the device is idle (vk_dev.c): every structure destroyed; the elements stay until the
        engine frees them, without their chunks */
     fn_vDestroyFreedStructures();
+    {
+        long lScene;
+
+        for ( lScene = 0 ; lScene < C_lVKNbFrames ; lScene++ )
+        {
+            fn_vDestroyScene(&gs_a_stScene[lScene]);
+            gs_a_stScene[lScene].hCommands = VK_NULL_HANDLE;
+        }
+        if ( gs_hScenePool != VK_NULL_HANDLE )
+        {
+            M_VK(DestroyCommandPool)(GLI_g_hVKDevice, gs_hScenePool, NULL);
+            gs_hScenePool = VK_NULL_HANDLE;
+        }
+        free(gs_d_stInstance);
+        gs_d_stInstance = NULL;
+        gs_lNbInstances = gs_lMaxInstances = 0;
+    }
     for ( p_stHw = gs_p_stFirstResident ; p_stHw != NULL ; p_stHw = p_stHw->p_stNext )
     {
         if ( p_stHw->hStructure != VK_NULL_HANDLE )
@@ -1145,7 +1411,7 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     uint32_t *p_ulPoint;
     VkDeviceSize ulBytes;
     uint32_t ulOffset;
-    long lPoint;
+    long lPoint, lDrawn;
 
     /* the PC branch draws what this cannot: no clip distances, a material table entry (V1e),
        no colours of the CPU, the z-sorted list */
@@ -1238,6 +1504,17 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
             p_ulThis[2] = p_ulThis[3] = 0;
         }
     }
-    return GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
-                                 (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);
+    lDrawn = GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
+                                   (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);
+    if ( !lDrawn )
+    {
+        return 0;
+    }
+#if defined(WIDE_POINTERS)
+    if ( hElement->hStructure != VK_NULL_HANDLE )
+    {
+        fn_vAddInstance(hElement);
+    }
+#endif /* WIDE_POINTERS */
+    return lDrawn;
 }

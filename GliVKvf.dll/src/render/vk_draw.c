@@ -54,7 +54,7 @@
 #define C_lNbRenderStates   0x100
 #define C_lNbStageStates    0x20
 
-#define C_lNbFrames         2           /* frames in flight */
+#define C_lNbFrames         C_lVKNbFrames   /* frames in flight */
 #define C_lNbChunks         32          /* ring buffers of a frame */
 #define C_ulChunkSize       0x200000u   /* their least size (2 MB: some 65,000 vertices) */
 #define C_lNbSwapImages     8
@@ -1283,12 +1283,27 @@ static void fn_vSubmit(long bPresent)
 {
     GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
     VkSemaphoreSubmitInfo stWait, stSignal;
-    VkCommandBufferSubmitInfo stCommands;
+    VkCommandBufferSubmitInfo a_stCommands[2];
     VkSubmitInfo2 stInfo;
+    long lNbCommands = 0;
 
     /* the elements made since the last submission (vk_hw.c): their copies sent and done
        before the frame that may draw them */
     GLI_fn_vReportHwElements();
+#if defined(WIDE_POINTERS)
+    {
+        /* the top-level structure of this submission's hardware draws, built before them */
+        VkCommandBuffer hScene = GLI_fn_hRecordHwScene(gs_lFrame);
+
+        if ( hScene != VK_NULL_HANDLE )
+        {
+            memset(&a_stCommands[lNbCommands], 0, sizeof(a_stCommands[lNbCommands]));
+            a_stCommands[lNbCommands].sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+            a_stCommands[lNbCommands].commandBuffer = hScene;
+            lNbCommands++;
+        }
+    }
+#endif /* WIDE_POINTERS */
     if ( gs_bHwCheck )
     {
         /* the lighting check's counts to the host */
@@ -1316,15 +1331,16 @@ static void fn_vSubmit(long bPresent)
     stSignal.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
     stSignal.semaphore = gs_a_hRendered[gs_ulImage];
     stSignal.stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-    memset(&stCommands, 0, sizeof(stCommands));
-    stCommands.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
-    stCommands.commandBuffer = p_stFrame->hCommands;
+    memset(&a_stCommands[lNbCommands], 0, sizeof(a_stCommands[lNbCommands]));
+    a_stCommands[lNbCommands].sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+    a_stCommands[lNbCommands].commandBuffer = p_stFrame->hCommands;
+    lNbCommands++;
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
     stInfo.waitSemaphoreInfoCount = gs_bAcquireWaited ? 0 : 1;
     stInfo.pWaitSemaphoreInfos = &stWait;
-    stInfo.commandBufferInfoCount = 1;
-    stInfo.pCommandBufferInfos = &stCommands;
+    stInfo.commandBufferInfoCount = (uint32_t)lNbCommands;
+    stInfo.pCommandBufferInfos = a_stCommands;
     stInfo.signalSemaphoreInfoCount = bPresent ? 1 : 0;
     stInfo.pSignalSemaphoreInfos = &stSignal;
     M_VK(QueueSubmit2)(GLI_g_hVKQueue, 1, &stInfo, p_stFrame->hFence);

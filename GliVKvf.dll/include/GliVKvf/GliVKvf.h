@@ -265,6 +265,14 @@ extern long GLI_g_bVKVertexStores;
 void __cdecl GLI_fn_vReportHwCheck(void);
 /* every resident element's memory freed (the device closes) */
 void __cdecl GLI_fn_vCloseHwElements(void);
+/* frames in flight (vk_draw.c), each with its scene structure (vk_hw.c) */
+#define C_lVKNbFrames           2
+#if defined(WIDE_POINTERS)
+/* the top-level structure of the hardware draws recorded since the last submission, built
+   by the command buffer returned (sent before the frame's own; VK_NULL_HANDLE: none, the
+   device has no ray queries); lFrame: the frame in flight, done with its last submission */
+VkCommandBuffer __cdecl GLI_fn_hRecordHwScene(long lFrame);
+#endif /* WIDE_POINTERS */
 
 #ifdef __cplusplus
 }

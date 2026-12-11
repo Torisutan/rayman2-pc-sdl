@@ -641,6 +641,7 @@ long __cdecl GLI_fn_bCreateVKBuffer(VkDeviceSize ulSize, VkBufferUsageFlags ulUs
     VkBufferCreateInfo stInfo;
     VkMemoryRequirements stNeeds;
     VkMemoryAllocateInfo stAlloc;
+    VkMemoryAllocateFlagsInfo stFlags;
     long lType;
 
     *p_hBuffer = VK_NULL_HANDLE;
@@ -663,6 +664,14 @@ long __cdecl GLI_fn_bCreateVKBuffer(VkDeviceSize ulSize, VkBufferUsageFlags ulUs
     stAlloc.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     stAlloc.allocationSize = stNeeds.size;
     stAlloc.memoryTypeIndex = (uint32_t)lType;
+    memset(&stFlags, 0, sizeof(stFlags));
+    if ( ulUsage & VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT )
+    {
+        /* a buffer read through its device address (the scene's instances, VK4) */
+        stFlags.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO;
+        stFlags.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT;
+        stAlloc.pNext = &stFlags;
+    }
     if ( lType < 0 || M_VK(AllocateMemory)(GLI_g_hVKDevice, &stAlloc, NULL, p_hMemory) != VK_SUCCESS )
     {
         M_VK(DestroyBuffer)(GLI_g_hVKDevice, *p_hBuffer, NULL);
