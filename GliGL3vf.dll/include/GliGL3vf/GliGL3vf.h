@@ -185,6 +185,7 @@ extern long  GLI_g_lDrawableWidth;      /* size of the drawable, in pixels */
 extern long  GLI_g_lDrawableHeight;
 
 long __cdecl GLI_fn_bCreateGLContext(HWND hWnd);
+long __cdecl GLI_fn_bSetFullscreenMode(long lWidth, long lHeight);
 void __cdecl GLI_fn_vDestroyGLContext(void);
 void __cdecl GLI_fn_vSwapBuffers(long bSynchro);
 

@@ -46,9 +46,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   milliseconds a frame. Off by default.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
-- OpenGL 3.3 renderer: a start that switched to fullscreen a moment late no longer stays a small
-  picture in the lower left corner of a black screen (about 1 start in 20); the picture follows
-  the window's size.
+- A fullscreen start opens directly in the ubi.ini display mode (OpenGL 3.3 and Vulkan): no
+  small 320x200 window first, and no more small picture in the lower left corner of a black
+  screen (about 1 start in 20 with OpenGL 3.3); its picture also follows the window's size.
 - Port Options opened from the pause menu in a level no longer switches High FPS off: the
   press that opened the page also reached its first entry.
 

@@ -758,6 +758,20 @@ static void fn_vReadWindowRects(void)
     GLI_g_ScreenRect.bottom = iY + iH;
 }
 
+/* The window takes the display mode lWidth x lHeight closest to it, fullscreen. On a hidden
+   window SDL keeps the request and applies it when the window is shown: the window then
+   appears in that mode, without being shown at its first size before */
+long __cdecl GLI_fn_bSetFullscreenMode(long lWidth, long lHeight)
+{
+    SDL_Window *p_stWindow = (SDL_Window *)GLI_g_p_stSDLWindow;
+    SDL_DisplayMode stMode;
+
+    return SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(p_stWindow), (int)lWidth,
+                                               (int)lHeight, 0.0f, false, &stMode)
+           && SDL_SetWindowFullscreenMode(p_stWindow, &stMode)
+           && SDL_SetWindowFullscreen(p_stWindow, true);
+}
+
 /*
  ----------------------------------------------------------------------------------------
   Description : (re)creates the device for fullscreen (the mode width x height) or for the
@@ -784,12 +798,7 @@ int __cdecl GLI_CreateOrResetDevice(HWND hwnd, BOOL fullscreen, LONG width, LONG
 
     if ( fullscreen )
     {
-        SDL_DisplayMode stMode;
-
-        if ( !SDL_GetClosestFullscreenDisplayMode(SDL_GetDisplayForWindow(p_stWindow), (int)width,
-                                                  (int)height, 0.0f, false, &stMode)
-             || !SDL_SetWindowFullscreenMode(p_stWindow, &stMode)
-             || !SDL_SetWindowFullscreen(p_stWindow, true) )
+        if ( !GLI_fn_bSetFullscreenMode(width, height) )
         {
             SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: fullscreen %ldx%ld: %s", (long)width,
                          (long)height, SDL_GetError());

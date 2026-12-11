@@ -203,6 +203,7 @@ long __cdecl GLI_fn_bLoadVKInstance(void);
 long __cdecl GLI_fn_lGetVKDeviceCount(void);
 long __cdecl GLI_fn_bGetVKDevice(long lIndex, VkPhysicalDeviceProperties *p_stProperties);
 long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd);
+long __cdecl GLI_fn_bSetFullscreenMode(long lWidth, long lHeight);
 void __cdecl GLI_fn_vDestroyVKDevice(void);
 long __cdecl GLI_fn_lFindVKMemoryType(unsigned long ulTypeBits, VkMemoryPropertyFlags ulFlags);
 long __cdecl GLI_fn_bCreateVKBuffer(VkDeviceSize ulSize, VkBufferUsageFlags ulUsage, VkBuffer *p_hBuffer,
