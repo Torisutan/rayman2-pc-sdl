@@ -145,6 +145,7 @@ extern GLI_tdstVKFunctions GLI_g_stVK;
    setting GLD_PC_C_lQualityAnisotropy, Rayman2.exe GLI/GLD.h) */
 #define C_lVKQualityAnisotropy  0
 #define C_lVKQualityRenderScale 1       /* % of the window the frame is drawn at */
+#define C_lVKQualityAntiAliasing 2      /* samples per pixel */
 #define C_lVKNbAnisotropies     5
 #define C_lVKNbSamplers         (C_lVKNbAddressModes * C_lVKNbAnisotropies)
 

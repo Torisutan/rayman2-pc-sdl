@@ -27,7 +27,9 @@
   and is presented at the flip. The frame is drawn into a colour target of the driver's own
   at the render extent (the swapchain's times the engine's render scale) and copied into the
   swapchain image at the flip: an exact copy at the same size, else a linear-filtered blit
-  (above the window's size: supersampling; 2x averages each 2x2 block). A list under the same states and primitive type as the one
+  (above the window's size: supersampling; 2x averages each 2x2 block). With anti-aliasing
+  the frame is drawn into a multisampled image (and depth) resolved into the target at the
+  end of each rendering. A list under the same states and primitive type as the one
   before, whose vertices follow it in the ring, extends that draw (the OpenGL driver's batching:
   same triangles in the same order under the same states). Depth: 16 bits, Direct3D's [0, 1]
   (Vulkan's own), cleared to 0 with a GEQUAL test.
@@ -169,6 +171,13 @@ static VkExtent2D       gs_stRenderExtent;
 static VkImage          gs_hTargetImage = VK_NULL_HANDLE;
 static VkDeviceMemory   gs_hTargetMemory = VK_NULL_HANDLE;
 static VkImageView      gs_hTargetView = VK_NULL_HANDLE;
+/* anti-aliasing: the multisampled image drawn into, resolved into the target */
+#define C_lSamplesMax           8
+static long             gs_lSamplesLimit = 1;
+static long             gs_lSamples = 1;        /* the count the images and pipelines were made with */
+static VkImage          gs_hMultiImage = VK_NULL_HANDLE;
+static VkDeviceMemory   gs_hMultiMemory = VK_NULL_HANDLE;
+static VkImageView      gs_hMultiView = VK_NULL_HANDLE;
 
 /* the open frame */
 static long     gs_bFrameOpen = 0;
@@ -245,7 +254,7 @@ static void fn_vImageBarrier(VkCommandBuffer hCommands, VkImage hImage, VkImageA
 
 /* an image in device memory and its view */
 static long fn_bCreateImage(VkFormat eFormat, VkImageUsageFlags ulUsage, VkImageAspectFlags ulAspect,
-                            long lWidth, long lHeight, long lNbLevels,
+                            long lWidth, long lHeight, long lNbLevels, long lNbSamples,
                             VkImage *p_hImage, VkDeviceMemory *p_hMemory, VkImageView *p_hView)
 {
     VkImageCreateInfo stInfo;
@@ -266,7 +275,7 @@ static long fn_bCreateImage(VkFormat eFormat, VkImageUsageFlags ulUsage, VkImage
     stInfo.extent.depth = 1;
     stInfo.mipLevels = (uint32_t)lNbLevels;
     stInfo.arrayLayers = 1;
-    stInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    stInfo.samples = (VkSampleCountFlagBits)lNbSamples;
     stInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
     stInfo.usage = ulUsage;
     stInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -320,7 +329,7 @@ long __cdecl GLI_fn_bCreateTextureImage(GLI_tdstVKTexture *p_stTexture, long lWi
     p_stTexture->lWidth = lWidth;
     p_stTexture->lHeight = lHeight;
     return fn_bCreateImage(VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-                           VK_IMAGE_ASPECT_COLOR_BIT, lWidth, lHeight, lLevels,
+                           VK_IMAGE_ASPECT_COLOR_BIT, lWidth, lHeight, lLevels, 1,
                            &p_stTexture->hImage, &p_stTexture->hMemory, &p_stTexture->hView);
 }
 
@@ -564,7 +573,7 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
     stRaster.lineWidth = 1.0f;
     memset(&stMultisample, 0, sizeof(stMultisample));
     stMultisample.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-    stMultisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    stMultisample.rasterizationSamples = (VkSampleCountFlagBits)gs_lSamples;
     memset(&stDepth, 0, sizeof(stDepth));
     stDepth.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
     stDepth.depthCompareOp = VK_COMPARE_OP_ALWAYS;      /* dynamic, as test and write */
@@ -617,6 +626,19 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
         return VK_NULL_HANDLE;
     }
     return hPipeline;
+}
+
+static void fn_vDestroyPipelines(void)
+{
+    long i;
+
+    for ( i = 0 ; i < gs_lNbPipelines ; i++ )
+    {
+        if ( gs_a_stPipeline[i].hPipeline != VK_NULL_HANDLE )
+            M_VK(DestroyPipeline)(GLI_g_hVKDevice, gs_a_stPipeline[i].hPipeline, NULL);
+    }
+    gs_lNbPipelines = 0;
+    gs_stBound.bValid = 0;
 }
 
 static VkPipeline fn_hGetPipeline(unsigned long ulKey)
@@ -793,6 +815,20 @@ long __cdecl GLI_fn_bInitRenderer(void)
             GLI_g_SetQualityLimit(C_lVKQualityRenderScale, gs_lRenderScaleLimit);
         }
     }
+    /* anti-aliasing: the most samples both the colour and the depth attachments take */
+    {
+        VkSampleCountFlags ulCounts = GLI_g_stVKDeviceProperties.limits.framebufferColorSampleCounts
+                                      & GLI_g_stVKDeviceProperties.limits.framebufferDepthSampleCounts;
+
+        for ( gs_lSamplesLimit = C_lSamplesMax ; gs_lSamplesLimit > 1 && !(ulCounts & (VkSampleCountFlags)gs_lSamplesLimit) ; )
+        {
+            gs_lSamplesLimit /= 2;
+        }
+        if ( GLI_g_SetQualityLimit != NULL )
+        {
+            GLI_g_SetQualityLimit(C_lVKQualityAntiAliasing, gs_lSamplesLimit);
+        }
+    }
     gs_hVertexShader = fn_hCreateShader(gs_a_ulTLVertexShader, sizeof(gs_a_ulTLVertexShader));
     gs_hFragmentShader = fn_hCreateShader(gs_a_ulTLFragmentShader, sizeof(gs_a_ulTLFragmentShader));
     /* the lighting check: the shader that compares its lighting with the CPU's */
@@ -964,12 +1000,7 @@ void __cdecl GLI_fn_vCloseRenderer(void)
     GLI_fn_vDestroyTextureImage(&gs_stBitmap);
     GLI_fn_vDestroyTextureImage(&gs_stWhite);
     gs_bBitmapReady = 0;
-    for ( i = 0 ; i < gs_lNbPipelines ; i++ )
-    {
-        if ( gs_a_stPipeline[i].hPipeline != VK_NULL_HANDLE )
-            M_VK(DestroyPipeline)(GLI_g_hVKDevice, gs_a_stPipeline[i].hPipeline, NULL);
-    }
-    gs_lNbPipelines = 0;
+    fn_vDestroyPipelines();
     for ( i = 0 ; i < C_lNbFrames ; i++ )
     {
         for ( j = 0 ; j < C_lNbChunks ; j++ )
@@ -1051,6 +1082,14 @@ static void fn_vBeginRendering(long bClear)
     stColor.loadOp = bClear ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD;
     stColor.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
     stColor.clearValue.color.float32[3] = 1.0f;
+    if ( gs_hMultiView != VK_NULL_HANDLE )
+    {
+        /* kept (the rendering may go on after an upload), resolved at each end */
+        stColor.imageView = gs_hMultiView;
+        stColor.resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT;
+        stColor.resolveImageView = gs_hTargetView;
+        stColor.resolveImageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    }
     memset(&stDepth, 0, sizeof(stDepth));
     stDepth.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
     stDepth.imageView = gs_hDepthView;
@@ -1217,8 +1256,34 @@ static long fn_lGetRenderScale(void)
     return (lScale > gs_lRenderScaleLimit) ? gs_lRenderScaleLimit : lScale;
 }
 
+/* The samples the engine asks for, within what the device takes (1, 2, 4, 8) */
+static long fn_lGetSamples(void)
+{
+    long lSamples;
+
+    if ( GLI_g_GetQuality == NULL )
+    {
+        return 1;
+    }
+    lSamples = (long)GLI_g_GetQuality(C_lVKQualityAntiAliasing);
+    if ( lSamples > gs_lSamplesLimit )
+    {
+        lSamples = gs_lSamplesLimit;
+    }
+    return (lSamples == 2 || lSamples == 4 || lSamples == 8) ? lSamples : 1;
+}
+
 static void fn_vDestroyTarget(void)
 {
+    if ( gs_hMultiView != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_hMultiView, NULL);
+        M_VK(DestroyImage)(GLI_g_hVKDevice, gs_hMultiImage, NULL);
+        M_VK(FreeMemory)(GLI_g_hVKDevice, gs_hMultiMemory, NULL);
+    }
+    gs_hMultiView = VK_NULL_HANDLE;
+    gs_hMultiImage = VK_NULL_HANDLE;
+    gs_hMultiMemory = VK_NULL_HANDLE;
     if ( gs_hDepthView != VK_NULL_HANDLE )
     {
         M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_hDepthView, NULL);
@@ -1239,13 +1304,19 @@ static void fn_vDestroyTarget(void)
     gs_hTargetMemory = VK_NULL_HANDLE;
 }
 
-/* the colour target and the depth buffer at lScale % of the swapchain's extent (the device
-   idle: they may be in use by the frames in flight) */
-static long fn_bCreateTarget(long lScale)
+/* the colour target and the depth buffer at lScale % of the swapchain's extent, with lSamples
+   samples a pixel (the device idle: they and the pipelines may be in use by the frames in
+   flight) */
+static long fn_bCreateTarget(long lScale, long lSamples)
 {
     uint32_t ulMax = GLI_g_stVKDeviceProperties.limits.maxImageDimension2D;
 
     fn_vDestroyTarget();
+    if ( lSamples != gs_lSamples )
+    {
+        fn_vDestroyPipelines();
+        gs_lSamples = lSamples;
+    }
     gs_lRenderScale = lScale;
     gs_stRenderExtent.width = (uint32_t)(((uint64_t)gs_stExtent.width * (uint32_t)lScale + 50) / 100);
     gs_stRenderExtent.height = (uint32_t)(((uint64_t)gs_stExtent.height * (uint32_t)lScale + 50) / 100);
@@ -1254,7 +1325,7 @@ static long fn_bCreateTarget(long lScale)
     if ( gs_stRenderExtent.width > ulMax ) gs_stRenderExtent.width = ulMax;
     if ( gs_stRenderExtent.height > ulMax ) gs_stRenderExtent.height = ulMax;
     if ( !fn_bCreateImage(gs_eColorFormat, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
-                          VK_IMAGE_ASPECT_COLOR_BIT, (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1,
+                          VK_IMAGE_ASPECT_COLOR_BIT, (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1, 1,
                           &gs_hTargetImage, &gs_hTargetMemory, &gs_hTargetView) )
     {
         SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: colour target %ux%u failed", gs_stRenderExtent.width,
@@ -1262,10 +1333,18 @@ static long fn_bCreateTarget(long lScale)
         return 0;
     }
     if ( !fn_bCreateImage(C_eDepthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_IMAGE_ASPECT_DEPTH_BIT,
-                          (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1,
+                          (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1, lSamples,
                           &gs_hDepthImage, &gs_hDepthMemory, &gs_hDepthView) )
     {
         SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: depth buffer failed");
+        return 0;
+    }
+    if ( lSamples > 1
+         && !fn_bCreateImage(gs_eColorFormat, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, VK_IMAGE_ASPECT_COLOR_BIT,
+                             (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1, lSamples,
+                             &gs_hMultiImage, &gs_hMultiMemory, &gs_hMultiView) )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: %ld-sample image failed", lSamples);
         return 0;
     }
     return 1;
@@ -1370,7 +1449,7 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
     {
         M_VK(CreateSemaphore)(GLI_g_hVKDevice, &stSemaphore, NULL, &gs_a_hRendered[i]);
     }
-    return fn_bCreateTarget(fn_lGetRenderScale());
+    return fn_bCreateTarget(fn_lGetRenderScale(), fn_lGetSamples());
 }
 
 /* the frame opened on its swapchain image: colour black, depth 0, nothing bound */
@@ -1407,10 +1486,11 @@ static long fn_bBeginFrame(void)
         return 0;
     }
     p_stFrame = &gs_a_stFrame[gs_lFrame];
-    if ( gs_hSwapchain != VK_NULL_HANDLE && !gs_bSwapchainStale && fn_lGetRenderScale() != gs_lRenderScale )
+    if ( gs_hSwapchain != VK_NULL_HANDLE && !gs_bSwapchainStale
+         && (fn_lGetRenderScale() != gs_lRenderScale || fn_lGetSamples() != gs_lSamples) )
     {
         M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
-        if ( !fn_bCreateTarget(fn_lGetRenderScale()) )
+        if ( !fn_bCreateTarget(fn_lGetRenderScale(), fn_lGetSamples()) )
         {
             gs_bSwapchainStale = 1;
         }
@@ -1482,6 +1562,15 @@ static long fn_bBeginFrame(void)
                      VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, 0,
                      VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
                      VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
+    if ( gs_hMultiImage != VK_NULL_HANDLE )
+    {
+        /* the multisampled image's last frame drawn */
+        fn_vImageBarrier(p_stFrame->hCommands, gs_hMultiImage, VK_IMAGE_ASPECT_COLOR_BIT,
+                         VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+                         VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                         VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                         VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
+    }
     fn_vImageBarrier(p_stFrame->hCommands, gs_hDepthImage, VK_IMAGE_ASPECT_DEPTH_BIT,
                      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
                      VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,

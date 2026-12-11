@@ -29,7 +29,8 @@
 #define GAM_C_hGraphicsTitle                19016   /* Port Options entry and page title: the picture's settings */
 #define GAM_C_hGraphicsAnisotropy           19017   /* "Anisotropy" with its value (GLI/DevQual.c) */
 #define GAM_C_hGraphicsRenderScale          19018   /* "Render scale" with its value (GLI/DevQual.c) */
-#define GAM_C_lNbAdvancedSettingsTexts      19
+#define GAM_C_hGraphicsAntiAliasing         19019   /* "Anti-aliasing" with its value (GLI/DevQual.c) */
+#define GAM_C_lNbAdvancedSettingsTexts      20
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -55,6 +56,7 @@
    original's), 2, 4, 8 or 16; the bound driver clamps it to what the device can (GLI/DevQual.c) */
 #define GAM_C_szIniAnisotropy               "Anisotropy"
 #define GAM_C_szIniRenderScale              "RenderScale"
+#define GAM_C_szIniAntiAliasing             "AntiAliasing"
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
 extern char *GAM_fn_szGetAdvancedSettingsText(long hText);

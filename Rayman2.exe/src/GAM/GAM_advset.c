@@ -87,6 +87,7 @@
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
 #define C_szActionAnisotropy    "R2:AdvancedSettings:Anisotropy"
 #define C_szActionRenderScale   "R2:AdvancedSettings:RenderScale"
+#define C_szActionAntiAliasing  "R2:AdvancedSettings:AntiAliasing"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -215,7 +216,7 @@ static char *const gs_a_szAnisotropy[] =
     "/C:ANISOTROPIA - %s",
     "/C:ANISOTROPIE - %s"
 };
-static char *const gs_a_szAnisotropyOff[] =
+static char *const gs_a_szFactorOff[] =
 {
     "OFF",
     "NON",
@@ -234,6 +235,16 @@ static char *const gs_a_szRenderScale[] =
     "/C:RENDERSKALIERUNG - %s"
 };
 static char gs_szRenderScaleText[64];
+static char gs_szActionAntiAliasing[] = C_szActionAntiAliasing;
+static char *const gs_a_szAntiAliasing[] =
+{
+    "/C:ANTI-ALIASING - %s",
+    "/C:ANTICRENELAGE - %s",
+    "/C:ANTIALIASING - %s",
+    "/C:ANTIALIASING - %s",
+    "/C:KANTENGLAETTUNG - %s"
+};
+static char gs_szAntiAliasingText[64];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -391,7 +402,8 @@ struct tdstPage_
 
 static ACP_tdxBool fn_bDreamcastDataPresent(void);
 static ACP_tdxBool fn_bAnisotropy(void);
-static long fn_lAnisotropyInEffect(void);
+static ACP_tdxBool fn_bAntiAliasing(void);
+static long fn_lFactorInEffect(long lQuality);
 static ACP_tdxBool fn_bRenderScale(void);
 static long fn_lRenderScaleInEffect(void);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -406,7 +418,8 @@ static const tdstPageEntry gs_a_stGraphicsEntries[] =
     { GAM_C_hAdvancedSettingsWidescreen, gs_szActionWidescreen, NULL, NULL },
 #endif /* RAYMAN2_WIDESCREEN */
     { GAM_C_hGraphicsAnisotropy, gs_szActionAnisotropy, fn_bAnisotropy, NULL },
-    { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL }
+    { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL },
+    { GAM_C_hGraphicsAntiAliasing, gs_szActionAntiAliasing, fn_bAntiAliasing, NULL }
 };
 #define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
 static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
@@ -482,19 +495,23 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
     if (hText == GAM_C_hGraphicsTitle)
         return gs_a_szGraphicsTitle[lLanguage];
-    if (hText == GAM_C_hGraphicsAnisotropy)
+    if (hText == GAM_C_hGraphicsAnisotropy || hText == GAM_C_hGraphicsAntiAliasing)
     {
         char szValue[16];
-        long lValue = fn_lAnisotropyInEffect();
+        char *szText = (hText == GAM_C_hGraphicsAnisotropy) ? gs_szAnisotropyText : gs_szAntiAliasingText;
+        char *szFormat = (hText == GAM_C_hGraphicsAnisotropy) ? gs_a_szAnisotropy[lLanguage]
+                                                              : gs_a_szAntiAliasing[lLanguage];
+        long lValue = fn_lFactorInEffect((hText == GAM_C_hGraphicsAnisotropy) ? GLD_PC_C_lQualityAnisotropy
+                                                                               : GLD_PC_C_lQualityAntiAliasing);
 
         if (lValue <= 1)
-            sprintf(gs_szAnisotropyText, gs_a_szAnisotropy[lLanguage], gs_a_szAnisotropyOff[lLanguage]);
+            sprintf(szText, szFormat, gs_a_szFactorOff[lLanguage]);
         else
         {
             sprintf(szValue, "%ldX", lValue);
-            sprintf(gs_szAnisotropyText, gs_a_szAnisotropy[lLanguage], szValue);
+            sprintf(szText, szFormat, szValue);
         }
-        return gs_szAnisotropyText;
+        return szText;
     }
     if (hText == GAM_C_hGraphicsRenderScale)
     {
@@ -621,6 +638,10 @@ static void fn_vReadQuality(void)
     lValue = atol(szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityRenderScale,
                        (lValue == 50 || lValue == 75 || lValue == 150 || lValue == 200) ? lValue : 100);
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniAntiAliasing, sizeof(szValue), szValue);
+    lValue = atol(szValue);
+    GLD_PC_vSetQuality(GLD_PC_C_lQualityAntiAliasing, (lValue == 2 || lValue == 4 || lValue == 8) ? lValue : 1);
 }
 
 /* The render scale the bound driver draws with: the setting, at most the driver's limit */
@@ -639,11 +660,12 @@ static ACP_tdxBool fn_bRenderScale(void)
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityRenderScale) > 100);
 }
 
-/* The anisotropy the bound driver filters with: the setting, at most the driver's limit */
-static long fn_lAnisotropyInEffect(void)
+/* A factor setting (anisotropy, anti-aliasing) the bound driver works with: the setting, at
+   most the driver's limit */
+static long fn_lFactorInEffect(long lQuality)
 {
-    long lValue = GLD_PC_lGetQuality(GLD_PC_C_lQualityAnisotropy);
-    long lLimit = GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAnisotropy);
+    long lValue = GLD_PC_lGetQuality(lQuality);
+    long lLimit = GLD_PC_lGetQualityLimit(lQuality);
 
     return (lValue > lLimit) ? ((lLimit > 1) ? lLimit : 1) : lValue;
 }
@@ -652,6 +674,12 @@ static long fn_lAnisotropyInEffect(void)
 static ACP_tdxBool fn_bAnisotropy(void)
 {
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAnisotropy) > 1);
+}
+
+/* The anti-aliasing entry: active while the bound driver draws with more than 1 sample */
+static ACP_tdxBool fn_bAntiAliasing(void)
+{
+    return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAntiAliasing) > 1);
 }
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -746,17 +774,22 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-    if (szString != NULL && strcmp(szString, C_szActionAnisotropy) == 0)
+    if (szString != NULL
+        && (strcmp(szString, C_szActionAnisotropy) == 0 || strcmp(szString, C_szActionAntiAliasing) == 0))
     {
+        long lQuality = (strcmp(szString, C_szActionAnisotropy) == 0) ? GLD_PC_C_lQualityAnisotropy
+                                                                       : GLD_PC_C_lQualityAntiAliasing;
         char szValue[16];
-        long lValue = fn_lAnisotropyInEffect() * 2;
+        long lValue = fn_lFactorInEffect(lQuality) * 2;
 
         /* 2x, 4x up to the driver's limit, then off; the driver takes it at its next frame */
-        if (lValue > GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAnisotropy))
+        if (lValue > GLD_PC_lGetQualityLimit(lQuality))
             lValue = 1;
-        GLD_PC_vSetQuality(GLD_PC_C_lQualityAnisotropy, lValue);
+        GLD_PC_vSetQuality(lQuality, lValue);
         sprintf(szValue, "%ld", lValue);
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniAnisotropy, szValue);
+        GLI_PC_fn_vWriteIniString(C_szIniSection, (lQuality == GLD_PC_C_lQualityAnisotropy) ? GAM_C_szIniAnisotropy
+                                                                                            : GAM_C_szIniAntiAliasing,
+                                  szValue);
         fn_vWriteEntryStates();
         return p_stNext;
     }

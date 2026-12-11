@@ -14,6 +14,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   150, 200): the picture is drawn at 0.5x to 2x the window's size and filtered to it; above 1x
   smooths jagged edges (supersampling), below 1x is lighter on weak graphics cards. Default 1x,
   the original's picture.
+- **Anti-aliasing** for the Vulkan renderer (Graphics page, ubi.ini `AntiAliasing` 1, 2, 4, 8):
+  multisampling smooths the edges of polygons (off, 2x to 8x as far as the graphics card goes).
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
 
