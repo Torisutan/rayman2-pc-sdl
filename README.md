@@ -31,6 +31,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Graphics page in Port Options: the new Graphics entry opens a page
 - Render scale
 - Anti-aliasing
+- HDR
 
 **In progress:**
 

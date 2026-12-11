@@ -88,6 +88,7 @@
 #define C_szActionAnisotropy    "R2:AdvancedSettings:Anisotropy"
 #define C_szActionRenderScale   "R2:AdvancedSettings:RenderScale"
 #define C_szActionAntiAliasing  "R2:AdvancedSettings:AntiAliasing"
+#define C_szActionToneMap       "R2:AdvancedSettings:HDR"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -245,6 +246,24 @@ static char *const gs_a_szAntiAliasing[] =
     "/C:KANTENGLAETTUNG - %s"
 };
 static char gs_szAntiAliasingText[64];
+static char gs_szActionToneMap[] = C_szActionToneMap;
+static char *const gs_a_szToneMap[] =
+{
+    "/C:HDR - %s",
+    "/C:HDR - %s",
+    "/C:HDR - %s",
+    "/C:HDR - %s",
+    "/C:HDR - %s"
+};
+static char *const gs_a_szToneMapOn[] =
+{
+    "ON",
+    "OUI",
+    "S\xED",
+    "S\xEC",
+    "AN"
+};
+static char gs_szToneMapText[64];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -403,6 +422,7 @@ struct tdstPage_
 static ACP_tdxBool fn_bDreamcastDataPresent(void);
 static ACP_tdxBool fn_bAnisotropy(void);
 static ACP_tdxBool fn_bAntiAliasing(void);
+static ACP_tdxBool fn_bToneMap(void);
 static long fn_lFactorInEffect(long lQuality);
 static ACP_tdxBool fn_bRenderScale(void);
 static long fn_lRenderScaleInEffect(void);
@@ -419,7 +439,8 @@ static const tdstPageEntry gs_a_stGraphicsEntries[] =
 #endif /* RAYMAN2_WIDESCREEN */
     { GAM_C_hGraphicsAnisotropy, gs_szActionAnisotropy, fn_bAnisotropy, NULL },
     { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL },
-    { GAM_C_hGraphicsAntiAliasing, gs_szActionAntiAliasing, fn_bAntiAliasing, NULL }
+    { GAM_C_hGraphicsAntiAliasing, gs_szActionAntiAliasing, fn_bAntiAliasing, NULL },
+    { GAM_C_hGraphicsToneMap, gs_szActionToneMap, fn_bToneMap, NULL }
 };
 #define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
 static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
@@ -512,6 +533,15 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
             sprintf(szText, szFormat, szValue);
         }
         return szText;
+    }
+    if (hText == GAM_C_hGraphicsToneMap)
+    {
+        /* on only where the bound driver can draw it */
+        ACP_tdxBool bOn = fn_bToneMap() && GLD_PC_lGetQuality(GLD_PC_C_lQualityToneMap) == 1;
+
+        sprintf(gs_szToneMapText, gs_a_szToneMap[lLanguage],
+                bOn ? gs_a_szToneMapOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
+        return gs_szToneMapText;
     }
     if (hText == GAM_C_hGraphicsRenderScale)
     {
@@ -642,6 +672,9 @@ static void fn_vReadQuality(void)
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniAntiAliasing, sizeof(szValue), szValue);
     lValue = atol(szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityAntiAliasing, (lValue == 2 || lValue == 4 || lValue == 8) ? lValue : 1);
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniToneMap, sizeof(szValue), szValue);
+    GLD_PC_vSetQuality(GLD_PC_C_lQualityToneMap, (atol(szValue) == 1) ? 1 : 0);
 }
 
 /* The render scale the bound driver draws with: the setting, at most the driver's limit */
@@ -674,6 +707,12 @@ static long fn_lFactorInEffect(long lQuality)
 static ACP_tdxBool fn_bAnisotropy(void)
 {
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAnisotropy) > 1);
+}
+
+/* The HDR entry: active while the bound driver can draw with more range and tone map */
+static ACP_tdxBool fn_bToneMap(void)
+{
+    return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityToneMap) >= 1);
 }
 
 /* The anti-aliasing entry: active while the bound driver draws with more than 1 sample */
@@ -790,6 +829,16 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         GLI_PC_fn_vWriteIniString(C_szIniSection, (lQuality == GLD_PC_C_lQualityAnisotropy) ? GAM_C_szIniAnisotropy
                                                                                             : GAM_C_szIniAntiAliasing,
                                   szValue);
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+    if (szString != NULL && strcmp(szString, C_szActionToneMap) == 0)
+    {
+        long lValue = (GLD_PC_lGetQuality(GLD_PC_C_lQualityToneMap) == 1) ? 0 : 1;
+
+        /* on and off; the driver takes it at its next frame */
+        GLD_PC_vSetQuality(GLD_PC_C_lQualityToneMap, lValue);
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniToneMap, lValue ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
