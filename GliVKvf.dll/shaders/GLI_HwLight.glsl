@@ -26,10 +26,23 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     vec4  v_Fog;            /* the fog ramp (GLI_DRV_vComputeFogEffect): offset, slope, end, the far alpha's bits */
     uvec4 v_Flags;          /* x: fog per point, y: alpha per point, z: start colours,
                                w: the CPU's colours hold terms not computed here */
-    uvec4 v_Lights;         /* x: count */
-    GLI_tdstHwLightData a_stLight[8];
-    uint  a_ulPoint[];      /* per point: packed colour, fog, start colour (4 x 16 bits) */
+    uvec4 v_Lights;         /* x: count, y: the first light's word in a_ulPoint */
+    uint  a_ulPoint[];      /* per point: packed colour, fog, start colour (4 x 16 bits);
+                               then the object's lights, GLI_tdstHwLightData each */
 } d;
+/* the object's light i, after the points */
+GLI_tdstHwLightData GLI_fn_stLight(uint i)
+{
+    uint w = d.v_Lights.y + 20u * i;
+    GLI_tdstHwLightData stLight;
+
+    stLight.v_Color = uintBitsToFloat(uvec4(d.a_ulPoint[w], d.a_ulPoint[w + 1u], d.a_ulPoint[w + 2u], d.a_ulPoint[w + 3u]));
+    stLight.v_Vector = uintBitsToFloat(uvec4(d.a_ulPoint[w + 4u], d.a_ulPoint[w + 5u], d.a_ulPoint[w + 6u], d.a_ulPoint[w + 7u]));
+    stLight.v_CameraOrigin = uintBitsToFloat(uvec4(d.a_ulPoint[w + 8u], d.a_ulPoint[w + 9u], d.a_ulPoint[w + 10u], d.a_ulPoint[w + 11u]));
+    stLight.v_Factors = uintBitsToFloat(uvec4(d.a_ulPoint[w + 12u], d.a_ulPoint[w + 13u], d.a_ulPoint[w + 14u], d.a_ulPoint[w + 15u]));
+    stLight.v_Kind = uvec4(d.a_ulPoint[w + 16u], d.a_ulPoint[w + 17u], d.a_ulPoint[w + 18u], d.a_ulPoint[w + 19u]);
+    return stLight;
+}
 /* a channel of the PC branch's pack: value + 24576 as a float, its low mantissa byte, 0 below
    24576 (bit 22 clear), 255 above 24576 + 255/512 */
 uint GLI_fn_ulChannel(float xValue)
@@ -81,14 +94,15 @@ vec4 GLI_fn_vLightColor(vec4 stStart, vec3 stPosition, vec3 stNormal, vec3 stCam
 
     for ( uint i = 0u ; i < d.v_Lights.x ; i++ )
     {
-        uint ulKind = d.a_stLight[i].v_Kind.x;
-        uint ulChannels = d.a_stLight[i].v_Kind.y;
-        vec4 stLight = d.a_stLight[i].v_Color;
-        vec3 stVector = d.a_stLight[i].v_Vector.xyz;
-        float xNear2 = d.a_stLight[i].v_Vector.w;
-        float xFar2 = d.a_stLight[i].v_CameraOrigin.w;
-        float xSpan = d.a_stLight[i].v_Factors.x;
-        float xMaxScale = d.a_stLight[i].v_Factors.y;
+        GLI_tdstHwLightData stData = GLI_fn_stLight(i);
+        uint ulKind = stData.v_Kind.x;
+        uint ulChannels = stData.v_Kind.y;
+        vec4 stLight = stData.v_Color;
+        vec3 stVector = stData.v_Vector.xyz;
+        float xNear2 = stData.v_Vector.w;
+        float xFar2 = stData.v_CameraOrigin.w;
+        float xSpan = stData.v_Factors.x;
+        float xMaxScale = stData.v_Factors.y;
         precise float xFactor;
         precise float xDot;
 
@@ -110,7 +124,7 @@ vec4 GLI_fn_vLightColor(vec4 stStart, vec3 stPosition, vec3 stNormal, vec3 stCam
             continue;
         }
         /* spherical: the squared distance, given up as soon as a part reaches far^2 */
-        precise vec3 stDiff = ulKind == 2u ? stPosition - stVector : d.a_stLight[i].v_CameraOrigin.xyz - stCamera;
+        precise vec3 stDiff = ulKind == 2u ? stPosition - stVector : stData.v_CameraOrigin.xyz - stCamera;
         precise float xSum = stDiff.x * stDiff.x;
         if ( !(xSum < xFar2) )
             continue;

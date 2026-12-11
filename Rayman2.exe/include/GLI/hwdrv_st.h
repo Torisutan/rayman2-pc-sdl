@@ -29,7 +29,7 @@
         the scene list entry of the next elements' object
     void GLI_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObjectLight *d_stLight)
         the lights the driver computes for the next elements' object (at most
-        GLI_C_lHwMaxObjectLights), with the terms the PC light pipeline computes per object
+        GLI_C_lHwMaxObjectLights, every light of the viewport's list), with the terms the PC light pipeline computes per object
     long GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement, long lMaterial,
                                               const GLI_tdstHwDraw *)
         one element of the current object, with its material table index (GLI_C_lHwMaterialOfStates:
@@ -43,7 +43,7 @@
 
 /* The interface version a driver answers in "Hardware" (a long); a driver answering
    another one is bound without the hardware branch */
-#define GLI_C_lHardwareVersion      2
+#define GLI_C_lHardwareVersion      3
 
 /* A resident element of the driver (GLI_DRV_xLoadElementIndexedTriangles); NULL: none */
 typedef struct GLI_tdstHwElement_ *GLI_tdxHandleToHwElement;
@@ -131,7 +131,7 @@ typedef struct GLI_tdstHwLight_
 #define GLI_C_lHwLightSphericalScaled   3   /* facing points, by the camera space distance (an object
                                                matrix whose largest scale is not near 1) */
 #define GLI_C_lHwLightPainting          4   /* every point, by the camera space distance */
-#define GLI_C_lHwMaxObjectLights        8
+#define GLI_C_lHwMaxObjectLights        300 /* C_lMaxLightInViewport (GLI/misc_trivial.h) */
 
 /* A light of an object as its formula reads it: lChannels the light's ucIsAlpha (0 RGBA,
    1 alpha, 2 RGB), stVector the parallel light's axis against the object's normals or the
@@ -173,7 +173,7 @@ typedef struct GLI_tdstHwObject_
 #define GLI_C_lHwCullPositive       2   /* screen cross product above 0 */
 
 /* The CPU's packed colours hold terms the driver's lighting does not compute yet (spot and
-   box lights, more than GLI_C_lHwMaxObjectLights lights, the water depth colour, the sinus
+   box lights, the water depth colour, the sinus
    effect's colours): the driver draws the CPU's colours */
 #define GLI_C_ulHwDrawLightsOnCPU   0x00000001ul
 /* What the CPU computed for an element's draw: per point of the object its packed colour

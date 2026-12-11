@@ -69,10 +69,9 @@ typedef struct GLI_tdstHwDrawData_
     float           a4_xColorsAdd[4];
     float           a4_xFog[4];         /* the fog ramp: offset, slope, end, the far alpha's bits */
     uint32_t        a4_ulFlags[4];      /* fog per point, alpha per point, start colours, CPU terms */
-    uint32_t        a4_ulLights[4];     /* the lights' count */
-    GLI_tdstHwLightData a_stLight[GLI_C_lHwMaxObjectLights];
+    uint32_t        a4_ulLights[4];     /* the lights' count, their first word after the header */
 } GLI_tdstHwDrawData;
-/* per point after it: packed colour, fog, start colour (4 x 16 bits) */
+/* per point after it: packed colour, fog, start colour (4 x 16 bits); then the object's lights */
 #define C_lHwPointWords         4
 
 #define C_ulHwChunkSize         0x1000000u  /* 16 MB, larger for a larger element */
@@ -1451,7 +1450,8 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     {
         return 0;
     }
-    ulBytes = sizeof(GLI_tdstHwDrawData) + (VkDeviceSize)p_stDraw->lNbPoints * C_lHwPointWords * sizeof(uint32_t);
+    ulBytes = sizeof(GLI_tdstHwDrawData) + (VkDeviceSize)p_stDraw->lNbPoints * C_lHwPointWords * sizeof(uint32_t)
+              + (VkDeviceSize)gs_lNbObjectLights * sizeof(GLI_tdstHwLightData);
     p_stData = (GLI_tdstHwDrawData *)GLI_fn_p_ucAllocHwData(ulBytes, &ulOffset);
     if ( p_stData == NULL )
     {
@@ -1485,11 +1485,13 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     p_stData->a4_ulFlags[2] = p_stDraw->d_wStartColor != NULL;
     p_stData->a4_ulFlags[3] = (p_stDraw->ulFlags & GLI_C_ulHwDrawLightsOnCPU) != 0;
     p_stData->a4_ulLights[0] = (uint32_t)gs_lNbObjectLights;
-    p_stData->a4_ulLights[1] = p_stData->a4_ulLights[2] = p_stData->a4_ulLights[3] = 0;
+    p_stData->a4_ulLights[1] = (uint32_t)(p_stDraw->lNbPoints * C_lHwPointWords);
+    p_stData->a4_ulLights[2] = p_stData->a4_ulLights[3] = 0;
     for ( lPoint = 0 ; lPoint < gs_lNbObjectLights ; lPoint++ )
     {
         const GLI_tdstHwObjectLight *p_stLight = &gs_a_stObjectLight[lPoint];
-        GLI_tdstHwLightData *p_stOut = &p_stData->a_stLight[lPoint];
+        GLI_tdstHwLightData *p_stOut = (GLI_tdstHwLightData *)((uint32_t *)(p_stData + 1)
+                                                               + p_stData->a4_ulLights[1]) + lPoint;
 
         p_stOut->a4_xColor[0] = p_stLight->stColor.xR;
         p_stOut->a4_xColor[1] = p_stLight->stColor.xG;

@@ -54,10 +54,11 @@ bool GLI_fn_bLightReaches(uint i, vec3 stPosition)
     vec3 stDirection;
     float xLength;
     rayQueryEXT stQuery;
+    GLI_tdstHwLightData stLight = GLI_fn_stLight(i);
 
-    if ( d.a_stLight[i].v_Kind.x == 1u )
+    if ( stLight.v_Kind.x == 1u )
     {
-        stDirection = -(mat3(d.m_Object) * d.a_stLight[i].v_Vector.xyz);
+        stDirection = -(mat3(d.m_Object) * stLight.v_Vector.xyz);
         xLength = length(stDirection);
         if ( xLength <= 0.0 )
             return true;
@@ -66,7 +67,7 @@ bool GLI_fn_bLightReaches(uint i, vec3 stPosition)
     }
     else
     {
-        stDirection = (d.m_Object * vec4(d.a_stLight[i].v_Vector.xyz, 1.0)).xyz - stWorld;
+        stDirection = (d.m_Object * vec4(stLight.v_Vector.xyz, 1.0)).xyz - stWorld;
         xLength = length(stDirection);
         if ( xLength <= 2.0 * C_xShadowOffset )
             return true;

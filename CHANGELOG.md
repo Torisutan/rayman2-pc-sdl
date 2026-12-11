@@ -22,7 +22,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   brightness as they are (whites come out about 10 % dimmer). Off by default.
 - **Per-pixel lighting** for the Vulkan renderer (Graphics, then Lighting page; ubi.ini `PixelLighting` 0, 1):
   the game's lights are computed at every pixel of characters and objects instead of at their
-  corners, so light pools and spots on large faces come out round and smooth. Off by default.
+  corners, so light pools and spots on large faces come out round and smooth; objects lit by many
+  lights at once (more than 8) are included too. Off by default.
 - **Dynamic lighting** with every renderer (Graphics, then Lighting page; ubi.ini
   `SceneryLights` 0, 1): the level's walls and floors are lit by their lights while you play
   instead of by the lighting stored with the level; with unchanged lights the picture is the
