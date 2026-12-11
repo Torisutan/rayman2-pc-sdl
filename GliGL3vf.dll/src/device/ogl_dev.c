@@ -484,8 +484,31 @@ __declspec(dllexport) void __cdecl GLI_DRV_vReadaptDisplay(void)
     }
 }
 
+/* The drawable follows the window: a fullscreen switch that lands after the device read the
+   window (it is asynchronous to the caller) or a resize leaves the viewport on the old size, in
+   the lower left corner. The screen size the engine draws in stays; only the viewport changes */
+static void fn_vFollowDrawableSize(void)
+{
+    int iW = 0, iH = 0;
+
+    if ( GLI_g_p_stSDLWindow == NULL
+         || !SDL_GetWindowSizeInPixels((SDL_Window *)GLI_g_p_stSDLWindow, &iW, &iH)
+         || iW <= 0 || iH <= 0
+         || (iW == GLI_g_lDrawableWidth && iH == GLI_g_lDrawableHeight) )
+    {
+        return;
+    }
+    SDL_Log("GliGL3: drawable %ldx%ld -> %dx%d", GLI_g_lDrawableWidth, GLI_g_lDrawableHeight, iW, iH);
+    GLI_g_lDrawableWidth = iW;
+    GLI_g_lDrawableHeight = iH;
+    GLI_fn_vSetViewport(GLI_g_ClientRect.right - GLI_g_ClientRect.left,
+                        GLI_g_ClientRect.bottom - GLI_g_ClientRect.top,
+                        GLI_g_lDrawableWidth, GLI_g_lDrawableHeight);
+}
+
 __declspec(dllexport) long __cdecl GLI_DRV_bBeginScene(void)
 {
+    fn_vFollowDrawableSize();
     GLI_SetBeginSceneOpaqueTextureState();
     GLI_DrawBlackPolygons();
     return 1;

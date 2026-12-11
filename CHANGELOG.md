@@ -46,6 +46,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   milliseconds a frame. Off by default.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
+- OpenGL 3.3 renderer: a start that switched to fullscreen a moment late no longer stays a small
+  picture in the lower left corner of a black screen (about 1 start in 20); the picture follows
+  the window's size.
 
 ## v0.6.2 (2026-12-10)
 
