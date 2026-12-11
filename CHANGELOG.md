@@ -49,6 +49,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - OpenGL 3.3 renderer: a start that switched to fullscreen a moment late no longer stays a small
   picture in the lower left corner of a black screen (about 1 start in 20); the picture follows
   the window's size.
+- Port Options opened from the pause menu in a level no longer switches High FPS off: the
+  press that opened the page also reached its first entry.
 
 ## v0.6.2 (2026-12-10)
 

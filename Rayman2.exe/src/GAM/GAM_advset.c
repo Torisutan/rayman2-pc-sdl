@@ -1627,6 +1627,20 @@ static long fn_lFindFrozenWait(AI_tdstNodeInterpret *p_stTree)
     return -1;
 }
 
+/* Whether the statements before lCall in its block wait (frozen wait) */
+static ACP_tdxBool fn_bWaitsBefore(AI_tdstNodeInterpret *p_stTree, long lCall)
+{
+    long l;
+
+    for (l = lCall - 1; l >= 0 && p_stTree[l].ucDepth >= p_stTree[lCall].ucDepth; l--)
+    {
+        if (p_stTree[l].ucDepth == p_stTree[lCall].ucDepth && p_stTree[l].eType == E_ti_MetaAction
+            && M_eMetaActionIdInterpret(&p_stTree[l]) == eMetaAction_FrozenWait)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 /* A page's way back, made from the back rule p_stRule of the page it was copied from:
    If <back> Then { <its frozen wait>; <the setup of p_stTo, cursor on entry lSelected> }.
    The wait runs over the frames of the press, as in the original's way back, so the page gone
@@ -1979,7 +1993,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     AI_tdstComport *p_stOptions;
     AI_tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
-    long lBegin, lEnd, lSetup, lNb;
+    long lBegin, lEnd, lSetup, lNb, lWait, lNbWait;
     unsigned long c;
 
     /* more entries than the original's pages have room for: the entry stays the website */
@@ -2028,7 +2042,11 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         return;
     fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
 
-    /* the website calls: the page setup instead */
+    /* the website calls: the page setup instead. FIX(BUGS.md#18): a call whose branch does
+       not wait (the pause menu's) gets the options page's frozen wait first, as the entries
+       that open a page (fn_bAddConfirmRule): else the same press reaches the page's entry 1 */
+    lWait = fn_lFindFrozenWait(p_stConfirm);
+    lNbWait = (lWait >= 4 && lWait < lBegin) ? fn_lEndOfArgument(p_stConfirm, lWait + 1, p_stConfirm[lWait].ucDepth) - lWait : 0;
     for (c = 0; c < p_stIntell->ulNbComport; c++)
     {
         AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
@@ -2040,12 +2058,14 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
             if (lCall >= 0)
             {
                 lNb = fn_lTreeLength(p_stTree);
-                long lNew;
+                long lNew = fn_bWaitsBefore(p_stTree, lCall) ? 0 : lNbWait;
 
-                if ((p_stNew = fn_p_stNewTree(lNb - 2 + lSetup + M_lPageExtraNodes(p_stPage))) == NULL)
+                if ((p_stNew = fn_p_stNewTree(lNb - 2 + lNew + lSetup + M_lPageExtraNodes(p_stPage))) == NULL)
                     return;
                 fn_vCopyNodes(p_stNew, p_stTree, lCall, 0);
-                lNew = fn_lCopyPageSetup(p_stPage, p_stNew + lCall, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, 1);
+                if (lNew > 0)
+                    fn_vCopyNodes(p_stNew + lCall, p_stConfirm + lWait, lNew, (int)p_stTree[lCall].ucDepth - (int)p_stConfirm[lWait].ucDepth);
+                lNew += fn_lCopyPageSetup(p_stPage, p_stNew + lCall + lNew, p_stSetup, lSetup, p_stTree[lCall].ucDepth, p_stIntell, 1);
                 fn_vCopyNodes(p_stNew + lCall + lNew, p_stTree + lCall + 2, lNb - lCall - 2, 0);
                 p_stComport->p_stRules[r].p_stNodeInterpret = p_stNew;
             }
