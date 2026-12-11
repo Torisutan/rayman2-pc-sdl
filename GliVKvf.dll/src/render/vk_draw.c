@@ -1227,8 +1227,12 @@ static void fn_vBeginRendering(long bClear)
     M_VK(CmdBeginRendering)(hCommands, &stInfo);
     gs_bRendering = 1;
 
-    stViewport.x = 0.0f;
-    stViewport.y = 0.0f;
+    /* the shaders move the vertices by the Direct3D 6 driver's half pixel in
+       the window's pixels (pixel centres on whole coordinates); at another render scale the
+       target's pixels take half a target pixel instead, so its first column and row are
+       covered as at the window's size (nothing moves at 1x) */
+    stViewport.x = 0.5f - 0.5f * (float)gs_stRenderExtent.width / (float)gs_stExtent.width;
+    stViewport.y = 0.5f - 0.5f * (float)gs_stRenderExtent.height / (float)gs_stExtent.height;
     stViewport.width = (float)gs_stRenderExtent.width;
     stViewport.height = (float)gs_stRenderExtent.height;
     stViewport.minDepth = 0.0f;
