@@ -36,6 +36,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   lights, traced per pixel. Lights the levels shine through walls on purpose keep lighting what
   they lit: where most of a light's rays towards an object are blocked, that object stays
   unshadowed. Off by default.
+- **Ambient occlusion** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini
+  `AmbientOcclusion` 0, 1; graphics cards with ray tracing): corners, crevices and the ground
+  under overhangs are darkened where short traced rays find nearby surfaces. Costs a few
+  milliseconds a frame. Off by default.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
 
