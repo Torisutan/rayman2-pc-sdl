@@ -151,6 +151,9 @@ static long                  gs_lHwRays = 0;         /* C_lHwRay* of this frame 
 static VkDescriptorSetLayout gs_hHwSetLayout = VK_NULL_HANDLE;      /* their per-draw data */
 static VkDescriptorPool      gs_hHwDescriptorPool = VK_NULL_HANDLE;
 static long                  gs_bHwCheck = 0;        /* the lighting check (R2_VK_LIGHTCHECK) */
+static long                  gs_bHitCheck = 0;       /* the rays' hits find their draw's record (R2_VK_HITCHECK) */
+static unsigned long long    gs_a_ulHitCheck[2];     /* hits checked, records found */
+static long                  gs_lHitFrames = 0;
 static unsigned long long    gs_a_ulHwCheck[7];      /* compared, differing, largest difference, skipped;
                                                        fog: compared, differing, largest difference */
 static long                  gs_bScissorClipped = 0;    /* an element draw set the clip window */
@@ -890,12 +893,13 @@ static void fn_vCreateHwData(void)
         M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
         stCheck.buffer = p_stFrame->hHwBuffer;
         stCheck.offset = 0;
-        stCheck.range = C_ulHwCheckBytes;
+        stCheck.range = C_ulHwDataSize;     /* the counts, and the records a ray's hit reads (VKL4c) */
         stWrite.dstBinding = 1;
         stWrite.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
         stWrite.pBufferInfo = &stCheck;
         M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
         memset(p_vData, 0, C_ulHwCheckBytes);
+        ((uint32_t *)p_vData)[10] = gs_bHitCheck ? 1u : 0u;
         p_stFrame->p_ucHwData = (unsigned char *)p_vData;
     }
 }
@@ -975,6 +979,7 @@ long __cdecl GLI_fn_bInitRenderer(void)
     gs_hFragmentShader = fn_hCreateShader(gs_a_ulTLFragmentShader, sizeof(gs_a_ulTLFragmentShader));
     /* the lighting check: the shader that compares its lighting with the CPU's */
     gs_bHwCheck = SDL_getenv("R2_VK_LIGHTCHECK") != NULL && GLI_g_bVKVertexStores;
+    gs_bHitCheck = SDL_getenv("R2_VK_HITCHECK") != NULL;
     memset(gs_a_ulHwCheck, 0, sizeof(gs_a_ulHwCheck));
     gs_hHwVertexShader = gs_bHwCheck ? fn_hCreateShader(gs_a_ulHwElementCheckShader, sizeof(gs_a_ulHwElementCheckShader))
                                      : fn_hCreateShader(gs_a_ulHwElementShader, sizeof(gs_a_ulHwElementShader));
@@ -1930,6 +1935,22 @@ static long fn_bBeginFrame(void)
         }
         memset(p_ulCount, 0, 7 * sizeof(uint32_t));
     }
+    if ( gs_bHitCheck && p_stFrame->p_ucHwData != NULL )
+    {
+        /* the frame's ray hits whose record holds this frame's near plane (GLI_HwElement.frag) */
+        uint32_t *p_ulCount = (uint32_t *)p_stFrame->p_ucHwData;
+
+        gs_a_ulHitCheck[0] += p_ulCount[8];
+        gs_a_ulHitCheck[1] += p_ulCount[9];
+        p_ulCount[8] = p_ulCount[9] = 0;
+        if ( ++gs_lHitFrames == C_lGpuTimeFrames )
+        {
+            SDL_Log("GliVK: ray hits of %d frames: %llu checked, %llu found their record", C_lGpuTimeFrames,
+                    gs_a_ulHitCheck[0], gs_a_ulHitCheck[1]);
+            gs_a_ulHitCheck[0] = gs_a_ulHitCheck[1] = 0;
+            gs_lHitFrames = 0;
+        }
+    }
     if ( gs_hHwShadowFragmentShader != VK_NULL_HANDLE && p_stFrame->p_ucHwData != NULL )
     {
         GLI_fn_vHwCountLightStops((uint32_t *)(p_stFrame->p_ucHwData + C_ulHwStopsOffset));
@@ -2475,6 +2496,13 @@ unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_
     p_stFrame->ulHwUsed = ulOffset + ulBytes;
     *p_ulOffset = (uint32_t)ulOffset;
     return p_stFrame->p_ucHwData + ulOffset;
+}
+
+void __cdecl GLI_fn_vHwTextureMean(float *a4_xMean)
+{
+    static const float a4_xWhite[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+    memcpy(a4_xMean, gs_p_stTexture != NULL ? gs_p_stTexture->a4_xMean : a4_xWhite, 4 * sizeof(float));
 }
 
 long __cdecl GLI_fn_lHwRays(void)

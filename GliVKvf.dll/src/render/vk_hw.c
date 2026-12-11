@@ -67,15 +67,19 @@ typedef struct GLI_tdstHwDrawData_
     float           a4_xUV[4];          /* added, scale */
     float           a4_xColorsMul[4];   /* the element's colour terms */
     float           a4_xColorsAdd[4];
+    float           a4_xTexture[4];     /* the bound texture's mean colour (VKL4c) */
     float           a4_xFog[4];         /* the fog ramp: offset, slope, end, the far alpha's bits */
     uint32_t        a4_ulFlags[4];      /* fog per point, alpha per point, start colours, CPU terms */
     uint32_t        a4_ulLights[4];     /* the lights' count, their first word after the header */
 } GLI_tdstHwDrawData;
 /* per point after it: packed colour, fog, start colour (4 x 16 bits); then the object's lights */
 #define C_lHwPointWords         4
-/* the ambient occlusion's rays, in world units (about half Rayman's height) */
+/* the ambient occlusion's rays, in world units */
 #define C_xHwAmbientRayLength   3.0f
 
+/* a ray's hit names its draw's record by its offset in these units (instanceCustomIndex: 24
+   bits); records start at the storage alignment, at least 16 bytes (GLI_fn_p_ucAllocHwData) */
+#define C_ulHwRecordUnit        16u
 #define C_ulHwChunkSize         0x1000000u  /* 16 MB, larger for a larger element */
 #define C_ulHwAlign             16u
 #define C_lHwMaxChunks          256
@@ -675,7 +679,7 @@ static VkAccelerationStructureKHR fn_hCreateStructure(VkBuffer hBuffer, VkDevice
 /* a hardware draw of an element with a structure: an instance of the next submission's
    scene, at its object's place (the object's matrix, column after column, as the rows of
    Vulkan's 3x4 transform) */
-static void fn_vAddInstance(struct GLI_tdstHwElement_ *p_stHw)
+static void fn_vAddInstance(struct GLI_tdstHwElement_ *p_stHw, uint32_t ulRecord)
 {
     VkAccelerationStructureInstanceKHR *p_stInstance;
     const float *p_xMatrix = gs_stObject.stMatrix.a16_xValue;
@@ -702,7 +706,7 @@ static void fn_vAddInstance(struct GLI_tdstHwElement_ *p_stHw)
             p_stInstance->transform.matrix[lRow][lColumn] = p_xMatrix[4 * lColumn + lRow];
         }
     }
-    p_stInstance->instanceCustomIndex = (uint32_t)gs_lNbInstances & 0xFFFFFFu;
+    p_stInstance->instanceCustomIndex = (ulRecord / C_ulHwRecordUnit) & 0xFFFFFFu;
     p_stInstance->mask = 0xFF;
     p_stInstance->instanceShaderBindingTableRecordOffset = 0;
     p_stInstance->flags = VK_GEOMETRY_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT_KHR;
@@ -1610,6 +1614,7 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     p_stData->a4_xColorsAdd[1] = p_stDraw->stColorsAdd.xG;
     p_stData->a4_xColorsAdd[2] = p_stDraw->stColorsAdd.xB;
     p_stData->a4_xColorsAdd[3] = p_stDraw->stColorsAdd.xA;
+    GLI_fn_vHwTextureMean(p_stData->a4_xTexture);
     p_stData->a4_xFog[0] = GLI_g_FogOffset;
     p_stData->a4_xFog[1] = GLI_g_FogSlope;
     p_stData->a4_xFog[2] = GLI_g_FogEnd;
@@ -1679,7 +1684,7 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     /* only opaque draws cast: a blended glow or a colour-keyed cut-out would stop rays as a whole face */
     if ( hElement->hStructure != VK_NULL_HANDLE && GLI_fn_bHwStatesOpaque() )
     {
-        fn_vAddInstance(hElement);
+        fn_vAddInstance(hElement, ulOffset);
     }
 #endif /* WIDE_POINTERS */
     return lDrawn;

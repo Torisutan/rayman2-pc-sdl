@@ -182,6 +182,8 @@ typedef struct GLI_tdstVKTexture_
     long            bAlphaFormat;       /* the pixel format the engine chose has alpha bits */
     long            bColorKey;          /* key pixels carry alpha 0 (colour key, format without alpha) */
     long            bMipMaps;           /* mip levels uploaded */
+    float           a4_xMean[4];        /* the mean colour (RGB, 0..1) of its smallest level, what a ray
+                                           meeting it bounces (VKL4c) */
 } GLI_tdstVKTexture;
 
 /* ---- Device (vk_dev.c) ------------------------------------------------------------- */
@@ -267,6 +269,8 @@ long __cdecl GLI_fn_bHwStatesOpaque(void);
 #define C_lHwRayShadows         1
 #define C_lHwRayAmbient         2
 long __cdecl GLI_fn_lHwRays(void);
+/* the mean colour of the bound texture (white without one) */
+void __cdecl GLI_fn_vHwTextureMean(float *a4_xMean);
 /* a frame's shadow ray counts per object and light (rays, stopped: 0x10000 pairs), done and
    visible to the host: added to the pairs' classes, then cleared */
 void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount);

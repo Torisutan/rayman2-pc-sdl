@@ -52,6 +52,13 @@ layout(set = 1, binding = 1, std430) buffer GLI_tdstHwStops
     uint  a_ulCheck[64];
     uvec2 a_ulStops[];
 } s;
+/* the same buffer as the frame's records: a ray's hit reads its draw's record at its instance's
+   custom index (vk_hw.c C_ulHwRecordUnit) */
+layout(set = 1, binding = 1, std430) readonly buffer GLI_tdstHwRecords
+{
+    vec4  a_stRecord[];
+} r;
+#define C_lRecordParams     12      /* v_Params in a record, in vec4 */
 #define C_xShadowOffset     0.02    /* the ray's start off the face, in world units */
 #define C_xShadowParallel   1000.0  /* the length of a parallel light's ray */
 #define C_lAmbientRays      8       /* the ambient occlusion's rays per pixel */
@@ -85,6 +92,15 @@ float GLI_fn_xAmbientReaches(vec3 stWorld, vec3 stNormal)
         rayQueryProceedEXT(stQuery);
         if ( rayQueryGetIntersectionTypeEXT(stQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT )
             lOpen++;
+        else if ( s.a_ulCheck[10] != 0u && ((uint(gl_FragCoord.x) | uint(gl_FragCoord.y)) & 3u) == 0u )
+        {
+            /* the hit check (R2_VK_HITCHECK): the record holds this frame's near plane */
+            uint ulRecord = uint(rayQueryGetIntersectionInstanceCustomIndexEXT(stQuery, true));
+
+            atomicAdd(s.a_ulCheck[8], 1u);
+            if ( r.a_stRecord[ulRecord + C_lRecordParams].y == d.v_Params.y )
+                atomicAdd(s.a_ulCheck[9], 1u);
+        }
     }
     return float(lOpen) / float(C_lAmbientRays);
 }

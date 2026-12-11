@@ -23,6 +23,7 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     vec4  v_UV;             /* xy: added, zw: scale */
     vec4  v_ColorsMul;      /* the element's colour terms */
     vec4  v_ColorsAdd;
+    vec4  v_Texture;        /* the bound texture's mean colour */
     vec4  v_Fog;            /* the fog ramp (GLI_DRV_vComputeFogEffect): offset, slope, end, the far alpha's bits */
     uvec4 v_Flags;          /* x: fog per point, y: alpha per point, z: start colours,
                                w: the CPU's colours hold terms not computed here */
