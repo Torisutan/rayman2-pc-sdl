@@ -7,7 +7,8 @@
   The fix's and the level's .gpt fill the engine's globals (GAM/Initeng.c): pointers, and whole
   blocks (the engine structure, g_stAlways, the object types, the input structure, the font's
   general block). On the 64-bit targets the native objects are the only ones, and these
-  globals take them. On x86 the same fill is a test of the native objects (R2_WIDE_NATIVE=1):
+  globals take them. On x86 they are the default too (mode 3, GAM_fn_ucWideNativeMode); the same
+  fill is also a test of the native objects (R2_WIDE_NATIVE=1):
   after the level's load and its check, each global takes the native object built from the
   source its root names (the .gpt's pointer, recorded by the wide roots' read); the engine then
   runs on the native objects (the relocated ones stay allocated, unused), and its regression
@@ -101,8 +102,10 @@ static unsigned long gs_ulLayout;       /* members whose retail and native offse
 static char gs_szUnresolved[512];
 static char gs_szMismatch[1024];
 
-/* the x86 test: R2_WIDE_NATIVE=1 (swap), 2 (swap + poison), 3 (the fix's globals filled in
-   place of the engine's read of the fix's .gpt, then as 2) */
+/* the native objects by default: mode 3 (the fix's globals filled in place of the engine's
+   read of the fix's .gpt, then as 2), as on the 64-bit targets, so that the x86 build draws
+   them with the hardware branch (docs/PLAN.md "Vulkan renderer"); the x86 test of the relocated
+   load: R2_WIDE_NATIVE=0 (relocated), 1 (swap), 2 (swap + poison) */
 unsigned char GAM_fn_ucWideNativeMode(void)
 {
     const char *szValue;
@@ -110,7 +113,7 @@ unsigned char GAM_fn_ucWideNativeMode(void)
     if (!gs_bTestRead)
     {
         szValue = getenv("R2_WIDE_NATIVE");
-        gs_ucMode = (unsigned char)(szValue != NULL && szValue[0] >= '1' && szValue[0] <= '3' ? szValue[0] - '0' : 0);
+        gs_ucMode = (unsigned char)(szValue != NULL && szValue[0] >= '0' && szValue[0] <= '3' ? szValue[0] - '0' : 3);
         gs_bTest = (unsigned char)(gs_ucMode != 0);
         gs_bPoison = (unsigned char)(gs_ucMode >= 2);
         /* away from the retail layout the engine cannot read the images: the natives only */
