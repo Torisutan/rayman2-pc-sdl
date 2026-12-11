@@ -10,6 +10,9 @@
   those lights to the viewport, as its dynamic draw sends the ones flagged for the characters
   (SECT_fn_xSendStaticLightsToViewportForChar), and draws the scenery without its RLI: the same
   colours, computed every frame, so the lights the scripts change light the scenery as well.
+  A light switched off (GLI_xSetLightState) is left out: the RLI holds none of the lights off
+  when it was made (Learn_10), and the light pipeline itself never reads the switch, so a
+  script's switch (Rhop_10) shows only here.
  =======================================================================================
  */
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
@@ -33,6 +36,7 @@ short __cdecl SECT_fn_xSendStaticLightsToViewportForMap(void *_p_stVpt, HIE_tdst
                                                         long *_p_lDrawMask)
 {
 	ACP_tdxIndex							xI, xNbAdded = 0;
+	long									bOnOff;
 	SECT_tdxHandleOfSectorObject			hSectorObject;
 	SECT_tdxHandleOfElementLstStaticLights	hStaticLightsElement;
 	struct GLI_tdstLight_					*hStaticLight;
@@ -46,7 +50,8 @@ short __cdecl SECT_fn_xSendStaticLightsToViewportForMap(void *_p_stVpt, HIE_tdst
 	LST2_M_StaticForEachElementOf(&hSectorObject->stListOfStaticLights, hStaticLightsElement, xI)
 	{
 		hStaticLight = hStaticLightsElement->hStaticLights;
-		if (GLI_ucGetObjectLighted(hStaticLight) & GLI_C_LightMap)
+		GLI_xGetLightState(hStaticLight, &bOnOff);
+		if ((GLI_ucGetObjectLighted(hStaticLight) & GLI_C_LightMap) && bOnOff)
 		{
 			lIndex = g_lActiveLightCount;
 			if (lIndex == C_lMaxLightInViewport)
