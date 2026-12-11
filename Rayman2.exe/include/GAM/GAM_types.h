@@ -237,7 +237,7 @@ unsigned long       fn_ulDetermineUsefulDT(void);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* Fixed logic step (docs/PLAN.md "Display: frame rate decoupled from game logic"): fn_vOneTrame
    runs the steps the real time asks for (GAM_fn_ulComputeStepsToDo), then one draw. A pass of
-   GAM_fn_vEngine does the step, the draw or both (both = the original frame). */
+   fn_vEngine does the step, the draw or both (both = the original frame). */
 #define GAM_C_ucEnginePassStep  0x01
 #define GAM_C_ucEnginePassDraw  0x02
 /* A draw whose picture is not shown: a step that is not the display frame's last one still draws,
@@ -253,7 +253,7 @@ void                GAM_fn_vRestartSteps(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #include "GAM/Initeng.h"
 
-void                GAM_fn_vChooseTheGoodInit(void);
+void                fn_vChooseTheGoodInit(void);
 void                fn_vChooseTheGoodDesInit(void);
 
 void                fn_lInitSoundForAnim(void);  /* 0x0040a3e0 */
@@ -318,8 +318,6 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
                                    HIE_tdstSuperObject *hMainChar,
                                    MTH3D_tdstVector *p_stMainCharTranslation);
 void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj);
-
-void GAM_fn_vEngine(void);
 
 /* 0x00419A30 */
 void fn_vDisplayFix(void);

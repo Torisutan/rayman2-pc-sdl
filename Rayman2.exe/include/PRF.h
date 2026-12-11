@@ -53,7 +53,7 @@ extern "C" {
 #define PRF_C_ulGLI8                25
 
 /* the fork's slots */
-#define PRF_C_ulFctLogic            26  /* world update of GAM_fn_vEngine */
+#define PRF_C_ulFctLogic            26  /* world update of fn_vEngine */
 #define PRF_C_ulFctSendSector       27  /* sector draw (SCT) */
 #define PRF_C_ulFctSendToViewport   28  /* GLI_xSendListToViewport */
 #define PRF_C_ulFctDisplayFix       29  /* fn_vDisplayFix */

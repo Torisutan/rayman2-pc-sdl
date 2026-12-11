@@ -47,7 +47,7 @@ void *__cdecl GLI_PC_fn_p_vAlloc(uint32_t ulSize)
         }
     }
 
-    ERM_fn_vUpdateLastError(5, g_ucGliModuleId, 0, 6, -1, 0xff, 0xff, NULL);
+    Erm_fn_v_UpdateLastError(5, g_ucGliModuleId, 0, 6, -1, 0xff, 0xff, NULL);
 
 zero_allocation:
 
@@ -58,8 +58,8 @@ zero_allocation:
 void __cdecl GLI_PC_fn_vFree(void **ppUser)
 {
     if (*ppUser == NULL) {
-        ERM_fn_vUpdateLastError(5, g_ucGliModuleId, 0, 9, -1, 0, 0, NULL);
-        ERM_fn_vClearLastError(0);
+        Erm_fn_v_UpdateLastError(5, g_ucGliModuleId, 0, 9, -1, 0, 0, NULL);
+        Erm_fn_ClearLastError(0);
     }
 
     Mmg_fn_v_SetModeAlloc(g_ucGliModuleId, MMG_g_ucActiveMode, 0);

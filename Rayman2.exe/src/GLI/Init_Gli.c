@@ -196,7 +196,7 @@ static void GLI_PC_fn_vComputeFrameLength(void)
      * logic steps by the engine timer, not by the flip (fn_vOneTrame, GAM_fn_ulComputeStepsToDo),
      * so the flip keeps waiting for the display's own vertical blank and the game draws at the
      * display's rate. A rate out of range stays marked defaulted, as above: those frames are
-     * timed in software at 60 Hz (GLD_PC_vSimulateFlipSynchroWithoutVSync). */
+     * timed in software at 60 Hz (GLD_vSimulateFlipSynchroWithoutVSync). */
     if (GLI_PC_s_lHighFrameRate && GLI_PC_g_stGliCaps.xRefreshRate != GLI_K_xFixedRefreshRate) {
         GLI_PC_g_stGliCaps.xRefreshRate = GLI_K_xFixedRefreshRate;
     }
@@ -294,7 +294,7 @@ long __cdecl GLI_fnl_InitDll(void)
     pfn_SetCommonFct("CompressTex1555",                  (void *)&GLI_PC_fn_vCompressTex1555);
     pfn_SetCommonFct("DivideBitmapSurfaceBy2",           (void *)&GLI_DivideBitmapSurfaceBy2);
     pfn_SetCommonFct("DivideBitmapSurfaceBy2NonZero",    (void *)&GLI_DivideBitmapSurfaceBy2NonZero);
-    pfn_SetCommonFct("DivideBitmapSurfaceBy2Palette",    (void *)&GLI_DivideBitmapSurfaceBy2Palette);
+    pfn_SetCommonFct("DivideBitmapSurfaceBy2Palette",    (void *)&GLI_vDivideBitmapSurfaceBy2NonZero);
     pfn_SetCommonFct("VerifyTextureIsReallyAlpha",       (void *)&GLI_PC_ulVerifyTextureIsReallyAlpha);
     pfn_SetCommonFct("LoadTextureInTexelField",          (void *)&GLI_xLoadTextureInTexelField);
     pfn_SetCommonFct("ReloadTextures",                   (void *)&GLI_vReloadTextures);
@@ -303,7 +303,7 @@ long __cdecl GLI_fnl_InitDll(void)
     pfn_SetCommonFct("GetDefinedPixelFormat",            (void *)&GLD_fn_p_stGetDefinedPixelFormat);
     pfn_SetCommonFct("AddDefinedPixelFormat",            (void *)&GLD_fn_lAddDefinedPixelFormat);
     pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", (void *)&GLD_PC_lComputeWaitFrameForSmoothSynchro);
-    pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  (void *)&GLD_PC_vSimulateFlipSynchroWithoutVSync);
+    pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  (void *)&GLD_vSimulateFlipSynchroWithoutVSync);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
     pfn_SetCommonFct("GetVerticalSync",                  (void *)&GLD_PC_lGetVerticalSyncInEffect);
 #endif /* RAYMAN2_HIGH_FRAMERATE */

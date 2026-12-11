@@ -66,7 +66,7 @@ void __cdecl GLD_PC_fn_vExitCallback(void)
     exit(-4);
 }
 
-long __cdecl GLD_PC_bFirstTimeInit(void)
+long __cdecl GLD_fn_bInitGLD(void)
 {
     int           iSlot;
     GLD_tdpstDevice *ppDeviceTable;
@@ -187,7 +187,7 @@ BOOL GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_hDev)
 
     if ( bFirstTime )
     {
-        iInitOk = GLD_PC_bFirstTimeInit();
+        iInitOk = GLD_fn_bInitGLD();
         if (iInitOk == 0) {
             return 0;
         }
@@ -647,7 +647,7 @@ long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode)
     return 1;
 }
 
-void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount)
+void __cdecl GLD_vSimulateFlipSynchroWithoutVSync(long lFrameCount)
 {
     stTimerCount  stCount;
     unsigned long ulBudget;

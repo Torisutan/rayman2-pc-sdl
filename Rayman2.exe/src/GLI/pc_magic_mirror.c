@@ -19,7 +19,7 @@ static const float GLI_PC_g_afColourGridConst[15] =
     -0.9424778f, -0.012271847f, -0.03681554f, -0.024543693f, -0.03365992f, -0.01682996f, -0.01923077f
 };
 
-void __cdecl GLI_PC_fn_vInitColourGrid(void)
+void __cdecl GLI_fn_vComputeColorsForMenuBackground(void)
 {
     signed char   a_cColumnSample[6];
     signed char   a_cRowSample[5];
@@ -111,7 +111,7 @@ static float GLI_PC_g_afColourGridParams[11] =
     8.0f, 23.0f, 34.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 94.0f, 17.0f, 9.0f
 };
 
-void __cdecl GLI_PC_fn_vDisplayMagicMirror(void *pvParam)
+void __cdecl GLI_fn_vDisplayMenuBackground(void *pvParam)
 {
     struct GLD_tdstViewportAttributes_ *pstFixVpt;
     unsigned long  ulCell;
@@ -164,7 +164,7 @@ void __cdecl GLI_PC_fn_vDisplayMagicMirror(void *pvParam)
         ulY = ulY + ulRowStep;
     } while (--iRow != 0);
 
-    GLI_PC_fn_vInitColourGrid();
+    GLI_fn_vComputeColorsForMenuBackground();
 
     (*GLI_DRV_xSendElementTIToClip_TRIANGLES)(GLI_PC_g_hMenuBackgroundObject, GLI_BIG_GLOBALS);
 }

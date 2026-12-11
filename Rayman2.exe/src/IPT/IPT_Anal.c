@@ -162,8 +162,8 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *hKeyWordEle
     else
     {
 
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x0E, (unsigned char)g_ucIPTModuleId,
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(0x0E, (unsigned char)g_ucIPTModuleId,
                                 0, 0x0C, -1, 0xFF, 0xFF, 0);
     }
     return ucReturn;

@@ -9,13 +9,13 @@ are its retail address.
 ## 1. Module map
 
 The engine is split into modules named by a three-letter prefix. Each directory under `src/` is one
-module, and its functions and globals carry the prefix (`GAM_fn_vEngine`, `MMG_fn_vInit`). Names
+module, and its functions and globals carry the prefix (`fn_vEngine`, `MMG_fn_vInit`). Names
 with a `pc_` infix are code that exists only in the PC build (window, threads, copy protection).
 "Functions" counts the functions written so far (`Rayman2.exe/status.json`).
 
 | Module | Owns | Main entry points | Functions |
 |---|---|---|---|
-| GAM | Game engine: WinMain, window, engine thread, engine modes, level loading, per-object update, the object "mini-structures" (`GAM/Actions/`: Brain, Dynam, 3dData, StdGame, CollSet, MSSound, ...), animation player (`GAM/PlayAnim/`) | `GAM_pc_fn_WinMain`, `fn_uiEngineMainLoop`, `GAM_fn_vEngine`, `fn_vInitLevelLoop` | 760 |
+| GAM | Game engine: WinMain, window, engine thread, engine modes, level loading, per-object update, the object "mini-structures" (`GAM/Actions/`: Brain, Dynam, 3dData, StdGame, CollSet, MSSound, ...), animation player (`GAM/PlayAnim/`) | `GAM_pc_fn_WinMain`, `fn_uiEngineMainLoop`, `fn_vEngine`, `fn_vInitLevelLoop` | 760 |
 | AI | Script AI: tree interpreter (`Intell.c`), conditions, operators, functions, procedures, fields, camera behaviour (`CAM_*.c`), waypoints and graphs (`WParc.c`, `WPgraphe.c`) | `fn_bDoIntelligencePerso` (via `fn_vMakeCharacterThink`) | 703 |
 | SND | Sound system and the ~110 entry points exported to the sound DLLs | `SND_fn_iInitSound`, `SND_fn_vSynchroSound` | 557 |
 | GLI | Graphics interface: renderer DLL loading, device and viewport layer (`GLD.c`), cameras, materials, textures, matrix stack, lights, CD file loader | `GLI_xInitGli`, `GLD_bFlipDeviceWithSynchro`, `GLI_xSendListToViewport` | 347 |
@@ -36,7 +36,7 @@ with a `pc_` infix are code that exists only in the PC build (window, threads, c
 | GMT | Game materials | `GMT_fn_hCreateGameMaterial` | 17 |
 | MOR | Vertex morphing | `MOR_fn_vDoMorph` | 15 |
 | MTH | Math: fast lookup tables (most math is header macros) | `MTH_fn_vInit` | 11 |
-| ERM | Error manager | `ERM_fn_vUpdateLastError` | 9 |
+| ERM | Error manager | `Erm_fn_v_UpdateLastError` | 9 |
 | PRT | Particles | `PRT_fn_bComputeParticlesGeneration` | 9 |
 | RND | Random tables | `RND_fn_vFirstInitRandom` | 7 |
 | TMR | Timers | `TMR_fn_wStartTimer`, `TMR_fn_wReadTimer` | 7 |
@@ -96,7 +96,7 @@ runs in a second thread.
    `GAM_pc_fn_vFreeMmgTableAndHelperDll`.
 
 **First engine init.** The engine thread starts in mode `E_EM_ModeStartingProgram`, so the first
-`GAM_fn_vChooseTheGoodInit` (`GAM/GAM_engine.c`) calls `fn_vFirstInitEngine`. In order, that
+`fn_vChooseTheGoodInit` (`GAM/GAM_engine.c`) calls `fn_vFirstInitEngine`. In order, that
 function:
 - sets the texture file to `\world\levels\fix.ptx`;
 - initialises the math tables (`MTH_fn_vInit`) and the engine clock;
@@ -155,14 +155,14 @@ frame.
 | Slot | Set to | Does |
 |---|---|---|
 | `p_fn_vNetEngine` | empty | network hook (unused) |
-| `p_fn_vEngine` | `GAM_fn_vEngine` | update and draw |
+| `p_fn_vEngine` | `fn_vEngine` | update and draw |
 | `p_fn_vDisplayAll` | `fn_vDisplayAll` | send to the screen |
 | `p_fn_vReadInput` | `fn_vEngineReadInput` | input for the next frame |
 
-`GAM_fn_vChooseTheGoodInit` installs `GAM_fn_vEngine` and `fn_vDisplayAll` when it enters a game
+`fn_vChooseTheGoodInit` installs `fn_vEngine` and `fn_vDisplayAll` when it enters a game
 or a level. Until then they are empty stubs.
 
-**`GAM_fn_vEngine`** (`GAM/GAM_GameEng.c`, 0x0040ADA0):
+**`fn_vEngine`** (`GAM/GAM_GameEng.c`, 0x0040ADA0):
 1. **Sound:** `SND_fn_vSynchroSound`.
 2. **World update**, skipped while the engine is paused:
    - `HIE_fn_vInvalidateAllGlobalMatrices`, main-character swap, `fn_vUpdateDynamicHierarchy`,
@@ -198,7 +198,7 @@ all devices through INO), then `fn_vAnalyse3DOSSpecialInputActions`.
 **Engine modes** (`GAM_g_stEngineStructure.eEngineMode`, enum in `GAM_types.h`). The
 init/de-init pair around each run of frames moves between them:
 
-| Mode | Init (`GAM_fn_vChooseTheGoodInit`) | De-init (`fn_vChooseTheGoodDesInit`) |
+| Mode | Init (`fn_vChooseTheGoodInit`) | De-init (`fn_vChooseTheGoodDesInit`) |
 |---|---|---|
 | 1 StartingProgram | `fn_vFirstInitEngine`, then falls through to EnterGame | |
 | 2 StoppingProgram | | `fn_vDesInitLevelLoop`, engine shutdown |
@@ -211,7 +211,7 @@ init/de-init pair around each run of frames moves between them:
 
 A level change is therefore one ChangeLevel de-init followed by one EnterLevel init. The pause
 is not a mode. It is the event handshake above, together with `fn_bIsEngineInPause`, which makes
-`GAM_fn_vEngine` skip the world update.
+`fn_vEngine` skip the world update.
 
 ## 4. Data and memory
 

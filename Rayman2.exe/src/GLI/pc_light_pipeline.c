@@ -464,7 +464,7 @@ unsigned long __fastcall GLI_PC_fn_ulTestLightRangeVsSphere(struct GLI_tdstLight
 
 void __cdecl GLI_PC_fn_vDotVertexArrayWithVector(long lNbOfValues, GLI_tdstAligned3DVector *p_stSrc, float *p_xDst, float *p_xVec);
 
-void __cdecl GLI_PC_fn_vAccumulateLightPointVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
+void __cdecl GLI_vSendObjectToHotSpotLight(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                      float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     float axDepth[2500];
@@ -661,7 +661,7 @@ void __cdecl GLI_PC_fn_vAccumulateLightColor(struct GLI_tdstLight_ *p_stLight, v
     }
 }
 
-void __cdecl GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
+void __cdecl GLI_vSendObjectToParallelLightOtherType(struct GLI_tdstLight_ *p_stLight, GEO_tdstGeometricObject *p_stVtxBlk,
                                                              float *p_xOut, GLI_tdstInternalGlobalValuesFor3dEngine *p_stEngine)
 {
     POS_tdstCompletePosition stLightEng;
@@ -756,7 +756,7 @@ void __cdecl GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(struct GLI_tdstLigh
 /* 0x00503C20 */
 extern unsigned char GLI_PC_g_aucActiveLightForChar[300];
 /* 0x004239F0 */
-extern void __cdecl GLI_PC_fn_vAddWaterDepthColorToVertices(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
+extern void __cdecl GLI_vFogWaterPlaneEffect(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals,
                                                             long lFirstVertex,
                                                             long lNbVertices);
 
@@ -792,14 +792,14 @@ void __cdecl GLI_vSendObjectToLights(struct GLI_tdstLight_ **p_pstLights, GEO_td
         } else if (lType == 1) {
             GLI_PC_fn_vOffsetVerticesByLightProjection(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
         } else if (lType == 5) {
-            GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
+            GLI_vSendObjectToParallelLightOtherType(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
         } else if (lType == 3) {
             if (GLI_PC_fn_ulTestLightRangeVsSphere(p_stLight, p_stEngine) != 0) {
-                GLI_PC_fn_vAccumulateLightPointVertices(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
+                GLI_vSendObjectToHotSpotLight(p_stLight, p_stVtxBlk, p_xOut, p_stEngine);
             }
         }
     }
-    GLI_PC_fn_vAddWaterDepthColorToVertices(p_stEngine, 0L, (long)p_stVtxBlk->xNbPoints);
+    GLI_vFogWaterPlaneEffect(p_stEngine, 0L, (long)p_stVtxBlk->xNbPoints);
 }
 
 typedef int pc_light_pipeline_GLI_PC_fn_vDotVertexArrayWithVector_knob0,

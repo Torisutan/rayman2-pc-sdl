@@ -103,7 +103,7 @@ void fn_v_InitInterpol(void)
     do {
         if (*pulCount == 0) {
             sprintf(szMsg, (char *)GAM_AS_szStackSizeErr, iStack);
-            ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x1c, -1, 0xff, 0xff, szMsg);
+            Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x1c, -1, 0xff, 0xff, szMsg);
         }
         iStack++;
         pulCount += sizeof(tdstStackInfos) / sizeof(unsigned long);

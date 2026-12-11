@@ -112,7 +112,7 @@ int __cdecl SNA_fn_bCloseFile(SNA_PC_tdhFile hFile)
 /*
  ----------------------------------------------------------------------------------------
   Description   : File attributes: none in the C runtime. Every file reads as normal, so
-                  SNA_PC_bOpenFile has no read-only bit to clear.
+                  SNA_fn_bFOpen has no read-only bit to clear.
  ----------------------------------------------------------------------------------------
  */
 unsigned long __cdecl SNA_fn_ulGetFileAttributes(const char *szPath)

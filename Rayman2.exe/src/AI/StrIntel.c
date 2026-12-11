@@ -11,7 +11,7 @@
 /* 0x00480FB0 */
 void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg)
 {
-    ERM_fn_vUpdateLastError(0x42, g_ucAIModuleId, 0, FatalErrorNum,
+    Erm_fn_v_UpdateLastError(0x42, g_ucAIModuleId, 0, FatalErrorNum,
                             C_lErmNoDebugData, C_ucErmOpenInfoWindow,
                             C_ucAllowStopForDebug, szMsg);
 }
@@ -25,8 +25,8 @@ void __cdecl fn_vErrorOnAIFree(void)
 {
     if (Erm_fn_uwCheckError(g_ucMmgModuleId, 0))
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x42, g_ucAIModuleId, 0, 0x43, -1, 0xff, 0xff, (char *)0);
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(0x42, g_ucAIModuleId, 0, 0x43, -1, 0xff, 0xff, (char *)0);
     }
 }
 

@@ -253,7 +253,7 @@ void fn_vKillEngineObjectOrAlwaysByPointer(struct tdstEngineObject_ *p_stEngObj)
     }
     else
     {
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x38, -1, 0xff, 0xff, NULL);
+        Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x38, -1, 0xff, 0xff, NULL);
     }
 }
 
@@ -465,8 +465,8 @@ void __cdecl fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType, HIE_tdst
 
     if (p_stObject == NULL && (ulSuperObjectType & (HIE_C_ulSuperObject | HIE_C_ulNoAction)) == 0)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 10, -1, 0xff, 0xff, NULL);
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 10, -1, 0xff, 0xff, NULL);
     }
 
     if (ulSuperObjectType == HIE_C_ulActor)
@@ -550,73 +550,6 @@ void __cdecl fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType, HIE_tdst
 #include "MMG/MMG_globals.h"
 #include "GEO/GeoMem.h"
 #include "AI/AI_Proto.h"
-
-/* 0x00407920 */
-void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void)
-{
-    GLI_PC_fn_vUnloadTexturesOfKey(2);
-    if (SNA_PC_fn_ucGetLoadType() == 0)
-    {
-        Mmg_fn_vFreeBlock(1, g_ucGameModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGameModuleId]);
-        Mmg_fn_vDeleteBlock(1, g_ucGameModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucGameModuleId]);
-        GEO_xDeleteMemoryChannel(2);
-        fn_vFreeAILevelMemory();
-        fn_vDeleteAILevelMemory();
-        SAI_fn_vDeleteLevelMemory();
-    }
-    else if (SNA_PC_fn_ucGetLoadType() == 1)
-    {
-        SAI_fn_vFreeLevelMemory();
-    }
-    GEO_xSelectMemoryChannel(1);
-    AI_fn_vAIUseFixMemory();
-    GAM_fn_vSetGameMemoryInFix();
-}
-
-/* 0x004079B0 */
-void __cdecl fn_vLastDesinitFamilyStructure(void)
-{
-    tdstFamily       *p_stThisFamily;
-    tdstFamily       *p_stNextFamily;
-    LST2_M_DynamicAnchorDeclaration(tdxHandleToFamilyList) *p_stFather;
-
-    p_stThisFamily = g_stEngineStructure.hFamilyList.hFirstElementDyn;
-
-    p_stNextFamily = (p_stThisFamily != NULL) ? p_stThisFamily->hNextBrotherDyn : NULL;
-    while (p_stThisFamily != NULL)
-    {
-        if (p_stThisFamily->hNextBrotherDyn != NULL)
-            p_stThisFamily->hNextBrotherDyn->hPrevBrotherDyn = p_stThisFamily->hPrevBrotherDyn;
-        if (p_stThisFamily->hPrevBrotherDyn != NULL)
-            p_stThisFamily->hPrevBrotherDyn->hNextBrotherDyn = p_stThisFamily->hNextBrotherDyn;
-        p_stFather = p_stThisFamily->hFatherDyn;
-        if (p_stFather != NULL)
-        {
-            p_stFather->lNumberOfElementsDyn = p_stFather->lNumberOfElementsDyn + -1;
-            if (p_stThisFamily->hFatherDyn->hFirstElementDyn == p_stThisFamily)
-                p_stThisFamily->hFatherDyn->hFirstElementDyn = p_stThisFamily->hNextBrotherDyn;
-            if (p_stThisFamily->hFatherDyn->hLastElementDyn == p_stThisFamily)
-                p_stThisFamily->hFatherDyn->hLastElementDyn = p_stThisFamily->hPrevBrotherDyn;
-        }
-        p_stThisFamily->hNextBrotherDyn = NULL;
-        p_stThisFamily->hPrevBrotherDyn = NULL;
-        p_stThisFamily->hFatherDyn = NULL;
-        p_stThisFamily = p_stNextFamily;
-        p_stNextFamily = (p_stNextFamily != NULL) ? p_stNextFamily->hNextBrotherDyn : NULL;
-    }
-}
-
-void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
-{
-	struct tdstFamilyList_ *p_stThisFamily,*p_stNextFamily;
-	long i;
-
-  LST2_M_DynamicForEachMovingElementOf(&g_stEngineStructure.hFamilyList,p_stThisFamily,p_stNextFamily,i)
-  {
-   if(p_stThisFamily->ucPriority==GAM_g_ucHLMMemoryBlock)
-    LST2_M_DynamicIsolate(p_stThisFamily);
-  }
-}
 
 /* 0x00412410 */
 unsigned long __cdecl GAM_PC_fn_ulGetHolderSize8(void)

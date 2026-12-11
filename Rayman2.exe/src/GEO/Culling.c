@@ -28,7 +28,7 @@ static MTH3D_tdstVector gs_stCameraPosInGlobal;
 void POS_fn_vGetRotationMatrixCol2(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stCol2);
 
 /* 0x0041B4F0 */
-void __cdecl GEO_PC_fn_vExtendBoxWithPointsAndSprites(GEO_tdstGeometricObject *p_stObj, POS_tdstCompletePosition *p_stMatrix,
+void __cdecl GEO_fn_vAddObjectToBox(GEO_tdstGeometricObject *p_stObj, POS_tdstCompletePosition *p_stMatrix,
                                                      float *p_xMax, float *p_xMin)
 {
     float  *pfPoint;

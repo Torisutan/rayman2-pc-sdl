@@ -193,13 +193,13 @@ static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleTo
 /* 0x004221F0 */
 extern long __cdecl pc_GLI_lGetNbResolutions(void);
 extern long __cdecl pc_GLI_lGetCurrentResolution(void);
-extern long __cdecl pc_GLI_bGetResolutionName(long lMode, char *szName);
+extern long __cdecl GLI_fn_lGetDisplayModeDescription(long lMode, char *szName);
 #include "GAM/GAM_pc.h"
 
 char AI_PC_szResolutionNameBuf[60];
 
 /* 0x0047AC70 */
-extern long __cdecl pc_GLI_lSaveVideoModeToConfig(void);
+extern long __cdecl GLI_fn_iSaveCurrentDisplayMode(void);
 
 /* 0x0047AC90 */
 extern long __cdecl pc_GLI_lIsResolutionAvailable(long lSlot);
@@ -2577,7 +2577,7 @@ AI_tdstNodeInterpret *__cdecl AI_PC_fn_p_stSaveVideoMode(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
 {
     (void)p_SuperObjPerso;
-    p_stValue->uParam.lValue = pc_GLI_lSaveVideoModeToConfig();
+    p_stValue->uParam.lValue = GLI_fn_iSaveCurrentDisplayMode();
     p_stValue->eType = 6;
     return p_stTree;
 }
@@ -2599,7 +2599,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stGetNameResolution(
     M_EvalNextParameter(p_stValue);
     lValue = M_GetSetParam_lValue(p_stValue);
 
-    pc_GLI_bGetResolutionName(lValue, AI_PC_szResolutionNameBuf);
+    GLI_fn_lGetDisplayModeDescription(lValue, AI_PC_szResolutionNameBuf);
     M_Full_GetSetParam_String(p_stValue, AI_PC_szResolutionNameBuf);
 
     return(p_stTree);

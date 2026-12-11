@@ -237,8 +237,8 @@ void HIE_fn_vDestroySuperObject(HIE_tdstSuperObject *hOldSuperObject)
 
     /* 0x45bce3 */
     if (Erm_fn_uwCheckError(g_ucMmgModuleId, 0)) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(4, g_ucGEOModuleId, 0, 5, -1, 0xff, 0xff, NULL);
     }
 }
 

@@ -86,7 +86,7 @@ ERM_tdstLastErrorInfo *Erm_fn_p_stFindstMyLastErrorInfo(unsigned long ulChannelI
     }
 }
 
-void ERM_fn_vClearLastError(unsigned long ulChannelId)
+void Erm_fn_ClearLastError(unsigned long ulChannelId)
 {
     unsigned char ucJ;
     unsigned char ucI;
@@ -131,7 +131,7 @@ void Erm_fn_v_PrintModuleList(void)
 
 }
 
-void ERM_fn_vUpdateLastError(unsigned short uwStartOfWarningsId,
+void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
                              unsigned char  ucModuleId,
                              unsigned long  ulChannelId,
                              unsigned short uwErrNum,

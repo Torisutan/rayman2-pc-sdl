@@ -33,7 +33,7 @@ void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
     if (bSnapShot)
     {
         fn_vSaveEngineClock();
-        GAM_PC_fn_vTakeSnapShot();
+        fn_vGetAndSaveSnapShotOfScreenAsBMP();
         fn_vLoadEngineClock();
     }
 }

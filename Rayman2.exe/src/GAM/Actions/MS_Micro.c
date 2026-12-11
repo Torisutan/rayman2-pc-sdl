@@ -93,25 +93,28 @@ void __cdecl fn_vMicroFree(struct tdstEngineObject_ *p_stObject)
 }
 
 /* 0x00411320 */
-void __cdecl fn_vActivateMicroForObject(struct tdstEngineObject_ *hEngObj, long lActivate)
+void fn_vMicroInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (hEngObj == NULL)
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
-    if (hEngObj->h_Micro == NULL)
-        M_GameFatalError(E_uwGameMiniStructNull);
-    switch (lActivate)
-    {
-    case 0:
-        break;
-    case 1:
-        if (fn_bMicroGetActivationFlag(hEngObj->h_Micro) != 0)
-        {
-            fn_vAddMicro(hEngObj);
-        }
-        break;
-    default:
-        break;
-    }
+   if (p_stObject==NULL)
+      M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+   if (p_stObject->h_Micro==NULL)
+      M_GameFatalError(E_uwGameMiniStructNull);
+
+   switch(eObjectInit)
+   {
+    case OTI_WhenGameStart:
+     break;
+    case OTI_MapLoaded:
+     if (fn_bMicroGetActivationFlag(p_stObject->h_Micro))
+      fn_vAddMicro(p_stObject);
+     break;
+    case OTI_ReinitTheMap:
+    case OTI_AlwaysCreated:
+    case OTI_PlayerDead:
+    case OTI_LoadSavedGame:
+     break;
+   }
 }
 
 void fn_vMicroDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)

@@ -309,7 +309,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_HandledCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
 AI_tdstNodeInterpret *__cdecl fn_p_st_ActivationCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
-AI_tdstNodeInterpret *__cdecl AI_fn_p_st_pc_ReportSurfaceMaterialCondition(
+AI_tdstNodeInterpret *__cdecl fn_p_stZDMCollideWithObstacle(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
 AI_tdstNodeInterpret *__cdecl fn_p_stReportOnZDMSurfaceCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
@@ -355,7 +355,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMagnetActivated(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
 
 /* 0x0048B980 */
-AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsNotInCollisionWith(
+AI_tdstNodeInterpret *__cdecl fn_p_stIsCollisionFlag(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue);
 
 /* 0x0048BA50 */

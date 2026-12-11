@@ -117,6 +117,12 @@ static __inline void MEC_fn_vGetCollisionTranslation (DNM_tdstDynamics *p_stDyna
 HIE_tdstSuperObject *__cdecl MEC_fn_hGetFatherActor (HIE_tdstSuperObject *hSupObj);                  /* 0x00437A20 */
 ACP_tdxBool __cdecl MEC_fn_bMainActor (HIE_tdstSuperObject *hSupObj);                                /* 0x00437B90 */
 ACP_tdxBool __cdecl MEC_fn_bCanCrashActor (DNM_tdstMecObstacle *p_stCollideObstacle);                /* 0x00435F50 */
+/* 0x004370A0 */
+MTH_tdxReal MEC_fn_xConvertScale(MTH_tdxReal xValue, ACP_tdxBool _bFrameComp);
+
+#define MEC_C_xFrameNominal   (MTH_C_ONE / 60.0f)   /* 0x0049C74C */
+#define MEC_C_xFrameEpsilon   1.0e-3f               /* 0x0049C740 */
+#define MEC_C_dDecayExp       60.0                  /* 0x0049C750 */
 
 void __cdecl MEC_fn_vDeleteBaseBackFace (long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic); /* 0x00437520 */
 

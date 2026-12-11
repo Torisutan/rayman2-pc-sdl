@@ -7,7 +7,7 @@ void __cdecl GLI_PC_fn_vSetOverlayDevice(unsigned short p_uArg1,
 
 void __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);
 
-void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);
+void __cdecl VIG_fn_vInitVignette(void);
 
 /* 0x0045EE10 */
 struct GLI_PC_stProgressUi;

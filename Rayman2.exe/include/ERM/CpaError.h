@@ -122,11 +122,11 @@ extern HWND g_hWndHdl4Request;   /* 0x004a6ac0 */
 }
 
 #define Erm_M_ClearLastError(ulMyChannelId) \
-    ERM_fn_vClearLastError(ulMyChannelId)
+    Erm_fn_ClearLastError(ulMyChannelId)
 
 #define Erm_M_UpdateLastError(ModuleName, ulChannelId, uwErrNum, lDebugData, \
                               ucOpenInfoWindow, ucStopForDebug, szPersonalMsg) \
-    ERM_fn_vUpdateLastError((unsigned short)E_uw##ModuleName##StartOfWarning, \
+    Erm_fn_v_UpdateLastError((unsigned short)E_uw##ModuleName##StartOfWarning, \
                             (unsigned char)g_uc##ModuleName##ModuleId, \
                             (ulChannelId), (uwErrNum), (lDebugData), \
                             (ucOpenInfoWindow), (ucStopForDebug), (szPersonalMsg))
@@ -146,9 +146,9 @@ unsigned short Erm_fn_uwCheckError(unsigned char ucModuleId,
 
 ERM_tdstLastErrorInfo *Erm_fn_p_stFindstMyLastErrorInfo(unsigned long ulChannelId);
 
-void ERM_fn_vClearLastError(unsigned long ulChannelId);
+void Erm_fn_ClearLastError(unsigned long ulChannelId);
 
-void ERM_fn_vUpdateLastError(unsigned short uwStartOfWarningsId,
+void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
                              unsigned char  ucModuleId,
                              unsigned long  ulChannelId,
                              unsigned short uwErrNum,

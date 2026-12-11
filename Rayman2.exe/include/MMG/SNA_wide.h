@@ -38,7 +38,7 @@ typedef struct SNA_tdstWideCount_
     unsigned long ulWrongTarget;    /* slots whose value is not in the block the table names */
 } SNA_tdstWideCount;
 
-/* The .sna file just loaded by SNA_PC_vLoadAndRelocate, with the same load key
+/* The .sna file just loaded by SNA_fn_bReadAllMemoryBlocks, with the same load key
    (SNA_g_ucNextRelocationTableToLoad, kind 0): keeps each block it holds (replacing an earlier
    image of the same block) and the block's slots. Returns 0 when a file or table is missing.
    _bEngineImage 0: the engine did not load the file (its blocks hold no relocated image to
@@ -112,7 +112,7 @@ extern unsigned long      SNA_fn_ulWideResolveRefs(unsigned long *_p_ulPushed);
 /* 1 for an address the relocation tables name a pointer slot (marks nothing) */
 extern unsigned char      SNA_fn_bWideIsSlot(SNA_tdxWideAddress _xAddress);
 
-/* The x86 check (native layout = retail layout): where SNA_PC_vLoadAndRelocate put a source
+/* The x86 check (native layout = retail layout): where SNA_fn_bReadAllMemoryBlocks put a source
    address, and the source address of an engine pointer (0 outside the blocks kept). */
 extern void              *SNA_fn_p_vWideEngine(SNA_tdxWideAddress _xAddress);
 extern SNA_tdxWideAddress SNA_fn_xWideSource(void *_p_vEngine);

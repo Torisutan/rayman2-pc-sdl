@@ -3,15 +3,15 @@
 #include "GAM/GAM_types.h"
 #include "AI/AI_globals.h"
 
-void __cdecl AI_PC_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO);
+void __cdecl fn_vReinitActors(HIE_tdstSuperObject *p_stSO);
 
 void __cdecl AI_PC_fn_vReinitAIInDynamicWorlds(void)
 {
-    AI_PC_fn_vReinitAIInTree(gp_stDynamicWorld);
-    AI_PC_fn_vReinitAIInTree(gp_stInactiveDynamicWorld);
+    fn_vReinitActors(gp_stDynamicWorld);
+    fn_vReinitActors(gp_stInactiveDynamicWorld);
 }
 
-void __cdecl AI_PC_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO)
+void __cdecl fn_vReinitActors(HIE_tdstSuperObject *p_stSO)
 {
     if (p_stSO->ulTypeOfLinkedObject == 2)
     {
@@ -35,7 +35,7 @@ void __cdecl AI_PC_fn_vReinitAIInTree(HIE_tdstSuperObject *p_stSO)
              p_stChild = p_stNextChild,
              p_stNextChild = HIE_fn_hForceGetSuperObjectNextBrother(p_stNextChild))
         {
-            AI_PC_fn_vReinitAIInTree(p_stChild);
+            fn_vReinitActors(p_stChild);
         }
     }
 }

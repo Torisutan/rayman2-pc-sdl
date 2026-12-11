@@ -430,7 +430,7 @@ unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent *_p_stEvent)
 static long GAM_PC_g_lSnapShotCounter;
 
 /* 0x0041B110 */
-void __cdecl GAM_PC_fn_vTakeSnapShot(void)
+void __cdecl fn_vGetAndSaveSnapShotOfScreenAsBMP(void)
 {
     unsigned long  ulWidth;
     unsigned long  ulHeight;

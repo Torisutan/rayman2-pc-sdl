@@ -72,7 +72,7 @@ void GAM_fn_vCreateListOfLevel(void)
     FIL_tdxHandleToFileNameListElement hFileNameListElement, hNextFileNameListElement;
     long i;
 
-    sprintf(szPath, GAM_INIT_szGlobFmt, FIL_PC_fn_szGetDirectoryOfLevels());
+    sprintf(szPath, GAM_INIT_szGlobFmt, fn_szGetLevelsDataPath());
     hFileNameList = FIL_fn_hSearchFile(szPath, FILE_ATTRIBUTE_DIRECTORY);
     g_stEngineStructure.hLevelNameList = hFileNameList;
 
@@ -81,7 +81,7 @@ void GAM_fn_vCreateListOfLevel(void)
         LST2_M_DynamicForEachMovingElementOf(&hFileNameList->hFileNameListAnchor, hFileNameListElement, hNextFileNameListElement, i)
         {
             sprintf(szPath, GAM_INIT_szPathFmt,
-                    FIL_PC_fn_szGetDirectoryOfLevels(), hFileNameListElement->szFileName, hFileNameListElement->szFileName, (char *)GAM_INIT_szDscExt);
+                    fn_szGetLevelsDataPath(), hFileNameListElement->szFileName, hFileNameListElement->szFileName, (char *)GAM_INIT_szDscExt);
             if (FIL_fn_bIsFileExist(szPath) == 0)
                 FIL_fn_vDestroyOnElementInFileNameList(hFileNameListElement);
         }
@@ -90,13 +90,13 @@ void GAM_fn_vCreateListOfLevel(void)
     {
 
         sprintf(szPath, GAM_INIT_szGlobFmtDrive,
-                g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels());
+                g_cCDROM, fn_szGetLevelsDataPath());
         hFileNameList = FIL_fn_hSearchFile(szPath, FILE_ATTRIBUTE_DIRECTORY);
         g_stEngineStructure.hLevelNameList = hFileNameList;
         LST2_M_DynamicForEachMovingElementOf(&hFileNameList->hFileNameListAnchor, hFileNameListElement, hNextFileNameListElement, i)
         {
             sprintf(szPath, GAM_INIT_szPathFmtDrive,
-                    g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(), hFileNameListElement->szFileName, hFileNameListElement->szFileName,
+                    g_cCDROM, fn_szGetLevelsDataPath(), hFileNameListElement->szFileName, hFileNameListElement->szFileName,
                     (char *)GAM_INIT_szDscExt);
             if (FIL_fn_bIsFileExist(szPath) == 0)
                 FIL_fn_vDestroyOnElementInFileNameList(hFileNameListElement);
@@ -148,8 +148,8 @@ long __cdecl fn_lAToI(const char *szString)
 
     if ((szString[0]<'0'&&szString[0]>'9')&&szString[0]!='+'&&szString[0]!='-')
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameAToIBadEntry, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameAToIBadEntry, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
     return atoi(szString);
 }
@@ -403,12 +403,12 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 	g_stEngineStructure.stFixViewportAttr.iOffsetPosY = 0;
 
 	if (!GLD_bCreateViewport(_hDevice,&g_stEngineStructure.stFixViewportAttr,&g_stEngineStructure.hGLDFixViewport)) {
-		ERM_fn_vClearLastError(0);
-		ERM_fn_vUpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameCantCreateFixViewPort, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+		Erm_fn_ClearLastError(0);
+		Erm_fn_v_UpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameCantCreateFixViewPort, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
 	}
 	if (!GLD_bGiveSpecificAttributesToViewport(_hDevice,g_stEngineStructure.hGLDFixViewport,&g_stEngineStructure.stFixAttributes3D)) {
-		ERM_fn_vClearLastError(0);
-		ERM_fn_vUpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameCantCreateFixViewPort, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+		Erm_fn_ClearLastError(0);
+		Erm_fn_v_UpdateLastError(E_uwGameStartOfWarning, g_ucGameModuleId, 0, E_uwGameCantCreateFixViewPort, -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
 	}
 
 	GLD_bGetViewportAttributes(_hDevice,g_stEngineStructure.hGLDFixViewport,&g_stEngineStructure.stFixViewportAttr);

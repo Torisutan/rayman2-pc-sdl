@@ -93,7 +93,7 @@ static const char GAM_PC_szPleaseInsertCD[] = "Please insert the CD";
 #  define UBIINI_K_COMPLETE  "Complete"         /* 0x0049f420 */
 #  define UBIINI_D_ONE       "1"                /* 0x0049f42c */
 
-void __cdecl GAM_PC_fn_vLoadExternalCtrlSoundBanks(void);
+void __cdecl SNA_fn_vReadLevelDescLevelSoundBanks(void);
 
 #include "GAM/GamOpt.h"
 #include "GLD/GLD_Pu1.h"
@@ -118,7 +118,7 @@ extern long __cdecl SND_pc_fn_lGetTwicePlus25(void);                           /
 #include "GAM/ObjType.h"
 
 void GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
-void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount);
+void __cdecl SNA_fn_vReadSectionFromDscFile(short nCount);
 
 #include "GAM/a3x_mem.h"
 
@@ -152,7 +152,7 @@ void __cdecl GAM_PC_fn_vCloseExternalCtrlFile(void)
     if (GAM_PC_g_stExternalCtrlFile.hFile != SNA_PC_C_hInvalidFile)
         SNA_PC_bCloseFile(&GAM_PC_g_stExternalCtrlFile);
 }
-void __cdecl GAM_PC_fn_vOpenDsbFile(int lMode, const char *szOpenMode)
+void __cdecl SNA_fn_vOpenDscFile(int lMode, const char *szOpenMode)
 {
     /* 0x00404da0 */
     char szPath[256];
@@ -173,7 +173,7 @@ void __cdecl GAM_PC_fn_vOpenDsbFile(int lMode, const char *szOpenMode)
         strcat(szPath, "Game.dsb");
         break;
     case 2:
-        strcpy(szPath, FIL_PC_fn_szGetDirectoryOfLevels());
+        strcpy(szPath, fn_szGetLevelsDataPath());
         strcat(szPath, "\\");
         strcat(szPath, fn_p_szGetLevelName());
         strcat(szPath, "\\");
@@ -188,11 +188,11 @@ void __cdecl GAM_PC_fn_vOpenDsbFile(int lMode, const char *szOpenMode)
     }
 
     cMode = (szOpenMode[0] == 'w') ? 1 : 2;
-    if (SNA_PC_bOpenFile(szPath, cMode, 2, &GAM_PC_g_stExternalCtrlFile) == 0)
+    if (SNA_fn_bFOpen(szPath, cMode, 2, &GAM_PC_g_stExternalCtrlFile) == 0)
     {
         strcpy(szOrig, szPath);
         sprintf(szPath, "%c\\\\%s", g_cCDROM, szOrig);   /* 0x004A06D8 */
-        while (SNA_PC_bOpenFile(szPath, cMode, 2, &GAM_PC_g_stExternalCtrlFile) == 0)
+        while (SNA_fn_bFOpen(szPath, cMode, 2, &GAM_PC_g_stExternalCtrlFile) == 0)
         {
             if (Erm_fn_iMessageBox((char *)GAM_PC_szPleaseInsertCD,
                                    (char *)GAM_PC_szPleaseInsertCD, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL) == 2)
@@ -208,7 +208,7 @@ void __cdecl GAM_PC_fn_vOpenDsbFile(int lMode, const char *szOpenMode)
 void GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg)
 {
     /* 0x0044f530 */
-    GAM_PC_fn_vOpenDsbFile((int)ulArg, GAM_INIT_szRbMode);
+    SNA_fn_vOpenDscFile((int)ulArg, GAM_INIT_szRbMode);
     GAM_PC_g_stExternalCtrlFile.ulValid =
         (unsigned long)SNA_PC_M_bReadFile(GAM_PC_g_stExternalCtrlFile.hFile,
                                           &GAM_PC_g_stExternalCtrlFile.uKey.ulState,
@@ -287,7 +287,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlLevelNames(void)
         GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);
     }
 }
-void __cdecl GAM_PC_fn_vReadExternalCtrlRandomTable(void)
+void __cdecl SNA_fn_vReadRandomDescFromFile(void)
 {
     unsigned int ulTag;
     unsigned int ulSize;
@@ -408,7 +408,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlDirectories(void)
 }
 
 /* 0x00450000 */
-void __cdecl GAM_PC_fn_vReadExternalCtrlCommands(void)
+void __cdecl SNA_fn_vReadMemoryDescFromFile(void)
 {
     unsigned int uCmd;
 
@@ -494,7 +494,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlCommands(void)
         GAM_PC_g_ucLevelMemInitPasses--;
 }
 
-void __cdecl GAM_PC_fn_vReadExternalCtrlProgressUi(void)
+void __cdecl SNA_fn_vReadVignetteDescFromFile(void)
 {
     unsigned int ulTag;
     char         szName[152];
@@ -515,7 +515,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlProgressUi(void)
             GLI_PC_fn_vResetAndLoadProgressUiImage(&GLI_PC_g_stProgressUi, szName, 2);
             break;
         case 0x49:
-            GLI_PC_fn_vAllocOverlayBuffer();
+            VIG_fn_vInitVignette();
             break;
         case 0x4b:
             GLI_PC_fn_vShowProgressUiImage(&GLI_PC_g_stProgressUi);
@@ -561,7 +561,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlProgressUi(void)
         GAM_PC_fn_vReadExternalCtrlDwordInto(&ulTag);
     }
 }
-void __cdecl GAM_PC_fn_vReadExternalCtrlOpenDataFiles(void)
+void __cdecl SNA_fn_vReadBigFileDescFromFile(void)
 {
     char szPath[256];
     unsigned int uaName[38];
@@ -574,7 +574,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlOpenDataFiles(void)
         {
         case 0x41:
             GAM_PC_fn_vReadExternalCtrlLengthPrefixedBytes(uaName);
-            GAM_PC_fn_vCloseCdFallbackFile();
+            VIG_fn_vCloseBigFileVignette();
             strcpy(szPath, FIL_PC_fn_szGetDataDir());
             strcat(szPath, (char *)uaName);
             GLI_PC_fn_vOpenFileWithCdFallback(szPath);
@@ -675,7 +675,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlInputDevices(void)
     }
 }
 
-void __cdecl GAM_PC_fn_vLoadExternalCtrlSoundBanks(void)
+void __cdecl SNA_fn_vReadLevelDescLevelSoundBanks(void)
 {
     unsigned int ulCmd;
     unsigned int ulCount;
@@ -726,7 +726,7 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlAlwaysMaxAndBanks(void)
             GAM_g_ulMaxNumberOfAlways = GAM_PC_fn_ulReadExternalCtrlDword();
             break;
         case 0x5c:
-            GAM_PC_fn_vLoadExternalCtrlSoundBanks();
+            SNA_fn_vReadLevelDescLevelSoundBanks();
             break;
         default:
             break;
@@ -734,21 +734,21 @@ void __cdecl GAM_PC_fn_vReadExternalCtrlAlwaysMaxAndBanks(void)
         GAM_PC_fn_vReadExternalCtrlDwordInto(&uCmd);
     }
 }
-void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount)
+void __cdecl SNA_fn_vReadSectionFromDscFile(short nCount)
 {
     while (nCount != 0)
     {
         nCount = (short)(nCount - 1);
         switch (GAM_PC_fn_ulReadExternalCtrlCmd())
         {
-        case 0x00:   GAM_PC_fn_vReadExternalCtrlCommands(); break;
+        case 0x00:   SNA_fn_vReadMemoryDescFromFile(); break;
         case 0x1e:   GAM_PC_fn_vReadExternalCtrlLevelNames(); break;
-        case 0x20:   GAM_PC_fn_vReadExternalCtrlRandomTable(); break;
+        case 0x20:   SNA_fn_vReadRandomDescFromFile(); break;
         case 0x28:   GAM_PC_fn_vReadExternalCtrlDirectories(); break;
-        case 0x40: GAM_PC_fn_vReadExternalCtrlOpenDataFiles(); break;       /* 0x00450480 */
-        case 0x46: GAM_PC_fn_vReadExternalCtrlProgressUi(); break;          /* 0x00450230 */
+        case 0x40: SNA_fn_vReadBigFileDescFromFile(); break;       /* 0x00450480 */
+        case 0x46: SNA_fn_vReadVignetteDescFromFile(); break;          /* 0x00450230 */
         case 0x5a: GAM_PC_fn_vReadExternalCtrlAlwaysMaxAndBanks(); break;   /* 0x00450850 */
-        case 0x5c: GAM_PC_fn_vLoadExternalCtrlSoundBanks(); break;          /* 0x004507b0 */
+        case 0x5c: SNA_fn_vReadLevelDescLevelSoundBanks(); break;          /* 0x004507b0 */
         case 0x64: GAM_PC_fn_vReadExternalCtrlFileAndGldOptions(); break;   /* 0x004505e0 */
         case 0x6e: {
 

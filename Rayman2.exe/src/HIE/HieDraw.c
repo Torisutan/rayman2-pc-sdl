@@ -449,7 +449,7 @@ void ISI_PC_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc, long lC
 }
 
 /* 0x00431490 */
-void ISI_PC_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount)
+void ISI_ColGEOToISI(short *psDst, const float *pfSrc, long lCount)
 {
     long lX;
     long lY;
@@ -584,13 +584,14 @@ zero_blend:
     return psDst;
 }
 
-void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
-                                             HIE_tdstSuperObject *_hSprObj,
-                                             long _lDrawMask)
+/* 0x0045CDD0 */
+void fn_vSendOneModuleToViewPort(GLD_tdxHandleToViewportAttributes _hVpt,
+									 HIE_tdxHandleToSuperObject   _hSprObj ,
+									 long _lDrawMask)
 {
-    float fGlobalAlphaTemp;
-    float fCullingTransparency;
-    unsigned long ulType;
+    unsigned long	ulType;
+    MTH_tdxReal		fGlobalAlphaTemp;
+    MTH_tdxReal		fCullingTransparency;
     GEO_tdxHandleToBoundingSphere hBV;
     MTH3D_tdstVector stCenter;
     float fRadius;
@@ -603,15 +604,15 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
     GLI_vSetLensFlareRef(_hSprObj);
     fGlobalAlphaTemp = GLI_vGetGlobalAlpha();
     fCullingTransparency = GEO_xGetZFarTransparencyLevel();
-    GLI_vSetGlobalAlpha(MTH_M_xMul(_hSprObj->fTransparenceLevel, fCullingTransparency));
+    GLI_vSetGlobalAlpha(MTH_M_xMul(HIE_fn_fGetSuperObjectTransparenceLevel(_hSprObj), fCullingTransparency));
 
-    ulType = _hSprObj->ulTypeOfLinkedObject;
-
-    if (ulType == HIE_C_ulPO) {
-        hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(_hSprObj->hLinkedObject.p_Void);
+    ulType = HIE_fn_ulGetSuperObjectType(_hSprObj);
+    if( ulType == HIE_C_ulPO )
+    {
+        hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(HIE_fn_hGetSuperObjectObject(_hSprObj));
         MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
         fRadius = GEO_fn_xGetRadiusOfBoundingSphere(hBV);
-        hVS = PO_fn_hGetVisualSet(_hSprObj->hLinkedObject.p_Void);
+        hVS = PO_fn_hGetVisualSet(HIE_fn_hGetSuperObjectObject(_hSprObj));
         iLODCount = GLI_lGetVisualSetNumbertOfLOD(hVS);
         if (HIE_g_ucRenderMode == 0 && iLODCount == 1) {
             hRLI = GLI_hGetRLI(hVS, 0);
@@ -641,34 +642,38 @@ void HIE_fn_vSendSuperObjectToViewport(void *_hVpt,
         GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
     }
 
-    if (ulType == HIE_C_ulIPO) {
-        hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
+    if( ulType == HIE_C_ulIPO )
+    {
+        hPO = IPO_fn_hGetPhysicalObject(HIE_fn_hGetSuperObjectObject(_hSprObj));
         hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
         MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-        hRLI = IPO_PC_fn_hGetReceivedLightIntensity(_hSprObj->hLinkedObject.p_Void);
-        hVS = PO_fn_hGetVisualSet(IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void));
+        hRLI = IPO_PC_fn_hGetReceivedLightIntensity(HIE_fn_hGetSuperObjectObject(_hSprObj));
+        hVS = PO_fn_hGetVisualSet(IPO_fn_hGetPhysicalObject(HIE_fn_hGetSuperObjectObject(_hSprObj)));
         GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
         GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
     }
 
-    if (ulType == HIE_C_ulIPO_Mirror) {
+    if( ulType == HIE_C_ulIPO_Mirror )
+    {
         if (bViewingInMirror) {
-            hPO = IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void);
+            hPO = IPO_fn_hGetPhysicalObject(HIE_fn_hGetSuperObjectObject(_hSprObj));
             hBV = (GEO_tdxHandleToBoundingSphere)PO_fn_hGetBoundingVolume(hPO);
             MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hBV));
-            hRLI = IPO_PC_fn_hGetReceivedLightIntensity(_hSprObj->hLinkedObject.p_Void);
+            hRLI = IPO_PC_fn_hGetReceivedLightIntensity(HIE_fn_hGetSuperObjectObject(_hSprObj));
             GLI_PC_fn_vSetAMirrorIsDetected(1);
-            hVS = PO_fn_hGetVisualSet(IPO_fn_hGetPhysicalObject(_hSprObj->hLinkedObject.p_Void));
+            hVS = PO_fn_hGetVisualSet(IPO_fn_hGetPhysicalObject(HIE_fn_hGetSuperObjectObject(_hSprObj)));
             GLI_lSendVisualSetToViewportWithRLI2(_hVpt, hVS, &stCenter, _lDrawMask, hRLI);
             GLI_PC_fn_vSetAMirrorIsDetected(0);
             GLI_vSetGlobalAlpha(fGlobalAlphaTemp); return;
         }
-    } else if (ulType & 0x480) {
-
-        GLI_xSendObjectToViewportWithLights(_hVpt, _hSprObj->hLinkedObject.p_Void, _lDrawMask);
     }
 
-    GLI_vSetGlobalAlpha(fGlobalAlphaTemp);
+    else if (ulType & (HIE_C_ulEDT_Geometric | HIE_C_ulSpecialEffect))
+    {
+        GLI_xSendObjectToViewportWithLights(_hVpt, HIE_fn_hGetSuperObjectObject(_hSprObj), _lDrawMask);
+    }
+
+    GLI_vSetGlobalAlpha( fGlobalAlphaTemp );
 }
 
 /* 0x00416DB0 */
@@ -700,7 +705,7 @@ void HIE_fn_vSendStaticWorldToViewport(void *_hVpt,
         if (HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden( _hSprObj ))
         {
 
-            HIE_fn_vSendSuperObjectToViewport(_hVpt, _hSprObj, _DrawMask);
+            fn_vSendOneModuleToViewPort(_hVpt, _hSprObj, _DrawMask);
         }
     }
 
@@ -787,7 +792,7 @@ void HIE_fn_vSendCharacterModulesToViewPort(void *hVpt,
 
     DrawMask &= HIE_fn_lGetSuperObjectDrawMask(hSprObj);
     if (HIE_M_MustBeDisplayed(DrawMask) && !HIE_fn_SO_bIsHidden(hSprObj))
-        HIE_fn_vSendSuperObjectToViewport(hVpt, hSprObj, DrawMask);
+        fn_vSendOneModuleToViewPort(hVpt, hSprObj, DrawMask);
 
     for (hChild = hSprObj->hFirstElementDyn;
          hChild != NULL;
@@ -1132,7 +1137,7 @@ static void HIE_fn_vSendSPOToFixViewport
 
         _DrawMask &= HIE_fn_lGetSuperObjectDrawMask(_hSprObj);
         if ( HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden( _hSprObj ) )
-            HIE_fn_vSendSuperObjectToViewport(_hVpt ,_hSprObj, _DrawMask);
+            fn_vSendOneModuleToViewPort(_hVpt ,_hSprObj, _DrawMask);
 
         HIE_M_ForEachChildOf(_hSprObj, hChild, i)
         if ( HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor )

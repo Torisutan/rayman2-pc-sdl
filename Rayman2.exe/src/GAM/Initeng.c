@@ -51,6 +51,7 @@ extern void __cdecl fn_vDestructAllFatherSonLinks(void);  /* 0x0040b0e0 */
 extern void __cdecl AGO_vInit(void);                     /* 0x0045ffa0 */
 extern char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);                 /* 0x00492700 */
 #include "GAM/Always.h"
+#include "GAM/ZeMem.h"
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"
 extern void __cdecl MOR_PC_fn_vCleanAllMorphTasks(void); /* 0x00443EF0 */
@@ -98,7 +99,7 @@ static void gam_fix_rekey_reloc_table(void)
     if (SNA_g_pGptContext != NULL)
         SNA_PC_vFreeGptTable(SNA_g_pGptContext);
     SNA_g_pGptContext = NULL;
-    SNA_g_pGptContext = SNA_PC_pReadGptTable();
+    SNA_g_pGptContext = SNA_fn_pLoadRelocationTable();
 }
 #endif /* RAYMAN2_NO_PROTECTION */
 
@@ -106,7 +107,7 @@ static void gam_fix_rekey_reloc_table(void)
 #include "IPT/IPT_Str.h"
 #include "IPT/IPT.h"
 
-extern char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);
+extern char *__cdecl fn_szGetLevelsDataPath(void);
 extern void __cdecl GLI_PC_fn_vSetTexArchiveFileName(const char *name);
 
 #define GAM_g_stMainCharacterPosition (g_stEngineStructure.stMainCharacterPosition)
@@ -120,10 +121,10 @@ extern char *__cdecl FIL_PC_fn_szGetSoundDir(void);
 extern void __cdecl MTH_fn_vInit(void);
 extern void __cdecl GAM_fn_vCreateGameDeviceAndViewPorts(void);
 extern void __cdecl GLI_PC_fn_vSetOverlayDevice(unsigned short, unsigned short, void *);
-extern void __cdecl GLI_PC_fn_vAllocOverlayBuffer(void);
+extern void __cdecl VIG_fn_vInitVignette(void);
 #include "FON/FonPub.h"
 
-extern void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds();
+extern void __cdecl SNA_fn_vReadSectionFromDscFile();
 #include "SND/sound3D.h"
 
 extern int __cdecl SND_fn_bInitDataLoadSnd(const char *_szFileTitle);
@@ -158,7 +159,7 @@ extern void  __cdecl INO_PC_fn_vShutdown(void);
 #include "GAM/Basic.h"
 #include "IPT/IPT_Main.h"
 extern void GAM_fn_vSetEngineInFixMode(void);
-extern void __cdecl GAM_PC_fn_vCloseCdFallbackFile(void);
+extern void __cdecl VIG_fn_vCloseBigFileVignette(void);
 extern void __cdecl fn_vLastDesinitFamilyStructure(void);
 extern void FON_fn_vDesInitFonts(void);
 
@@ -176,20 +177,15 @@ extern void __cdecl SND_fn_vKillAllObjectSound(void);
 extern void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority);
 extern void __cdecl fn_vRemoveAllMicros(void);
 
-extern void __cdecl GLI_PC_fn_vUnloadTexturesOfKey(unsigned char ucChannel);
-extern void __cdecl GEO_xDeleteMemoryChannel(unsigned long ulChannel);
-extern void __cdecl GEO_xSelectMemoryChannel(unsigned int uiMode);
-extern void __cdecl GAM_fn_vSetGameMemoryInFix(void);
-
 /* 0x00440AE0 */
 extern void __cdecl MGT_PC_fn_vDestroyModifiedObject(short sModuleIdx);
 extern void __cdecl MGT_PC_fn_vDestroyMagnetModification(MGT_tdstMagnetModification *p_stMod);
-extern void __cdecl MGT_PC_fn_vReleaseActiveMagnetsClearMods(void);
+extern void __cdecl MGT_fn_vUpdateActivatedMagnetsList(void);
 
 /* 0x0045EDA0 */
 extern void __cdecl FIL_fn_vCloseConcatFile(void **hConcatFile);
 extern void __cdecl FIL_fn_vFreeGlobalHandleToFileInConcatFile(void);
-void __cdecl GAM_PC_fn_vLoadFixStreams(void)
+void __cdecl fn_vLoadFix(void)
 {
     extern unsigned int *GAM_PC_g_p_ulFixInfo;               /* 0x4B72F0 */
     extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix; /* 0x510BA0 */
@@ -223,14 +219,14 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
         gam_fix_rekey_reloc_table();
 #endif /* RAYMAN2_NO_PROTECTION */
 
-    sprintf(szFixSnaPath, "%s\\Fix.sna", FIL_PC_fn_szGetDirectoryOfLevels());
+    sprintf(szFixSnaPath, "%s\\Fix.sna", fn_szGetLevelsDataPath());
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 0;
 #ifdef RAYMAN2_WIDE_LEVELS
     /* R2_WIDE_NATIVE=3: no relocated image; the natives are built from the wide one */
     if (GAM_fn_ucWideNativeMode() != 3)
 #endif /* RAYMAN2_WIDE_LEVELS */
-    SNA_PC_vLoadAndRelocate(szFixSnaPath);
+    SNA_fn_bReadAllMemoryBlocks(szFixSnaPath);
 #ifdef RAYMAN2_WIDE_LEVELS
     SNA_fn_bWideLoadFile(szFixSnaPath, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
 #endif /* RAYMAN2_WIDE_LEVELS */
@@ -243,7 +239,7 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     /* R2_WIDE_NATIVE=3: the fix's globals from the native objects, without the relocated read */
     if (GAM_fn_ucWideNativeMode() == 3)
     {
-        sprintf(szFixGptPath, "%s\\Fix.gpt", FIL_PC_fn_szGetDirectoryOfLevels());
+        sprintf(szFixGptPath, "%s\\Fix.gpt", fn_szGetLevelsDataPath());
         SNA_g_ucNextRelocationTableToLoad = 0xff;
         SNA_PC_g_ucNextRelocationTableKind = 1;
         GAM_fn_bWideLoadFixRoots(szFixGptPath);
@@ -254,7 +250,7 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
 #endif /* RAYMAN2_WIDE_LEVELS */
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 1;
-    sprintf(szFixGptPath, "%s\\Fix.gpt", FIL_PC_fn_szGetDirectoryOfLevels());
+    sprintf(szFixGptPath, "%s\\Fix.gpt", fn_szGetLevelsDataPath());
     SNA_PC_vOpenGptFile(szFixGptPath);
     POS_g_p_stIdentityMatrix = (POS_tdstCompletePosition *)SNA_PC_ulReadAndRelocateLong();
     pulTpl = (unsigned long *)POS_g_p_stIdentityMatrix;
@@ -339,7 +335,7 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
         gam_fix_rekey_reloc_table();
 #endif /* RAYMAN2_NO_PROTECTION */
 
-    sprintf(szFixSnaPath, "%s\\Fix.ptx", FIL_PC_fn_szGetDirectoryOfLevels());
+    sprintf(szFixSnaPath, "%s\\Fix.ptx", fn_szGetLevelsDataPath());
     GLI_PC_fn_vSetTexArchiveFileName(szFixSnaPath);
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 3;
@@ -354,7 +350,7 @@ void __cdecl GAM_PC_fn_vLoadFixStreams(void)
     SNA_g_ucNextRelocationTableToLoad = 0xff;
     SNA_PC_g_ucNextRelocationTableKind = 2;
 
-    sprintf(szFixGptPath, "%s\\Fix.snd", FIL_PC_fn_szGetDirectoryOfLevels());
+    sprintf(szFixGptPath, "%s\\Fix.snd", fn_szGetLevelsDataPath());
 #ifdef RAYMAN2_WIDE_LEVELS
     /* R2_WIDE_NATIVE=3: the natives' sound events come with the wide sound table
        (GAM_fn_bWideLoadFixRoots); the relocated image takes none */
@@ -391,7 +387,7 @@ void fn_vLastDesinitEngine(void)
         GAM_PC_fn_vShutdownInputDevices();
     if (SNA_PC_fn_ucGetLoadType() == 2)
         GAM_fn_vSetEngineInFixMode();
-    GAM_PC_fn_vCloseCdFallbackFile();
+    VIG_fn_vCloseBigFileVignette();
     SND_fn_vDesInitSound();
     SND_PrintUsedStaticMemory();
     if (SNA_PC_fn_ucGetLoadType() != 1)
@@ -551,8 +547,8 @@ void GAM_PC_fn_vCheckMemoryCanary(void)
         GAM_g_aulMemoryCanary[4] != 5 ||
         GAM_g_aulMemoryCanary[5] != 6)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x15,
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x15,
                                 -1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, (char *)0);
     }
 }
@@ -592,10 +588,10 @@ void fn_vFirstInitEngine(void)
     GAM_fn_vCreateGameDeviceAndViewPorts();
     GLI_PC_fn_vSetOverlayDevice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDFixViewport,
                  g_stEngineStructure.hDrawSem);
-    GLI_PC_fn_vAllocOverlayBuffer();
+    VIG_fn_vInitVignette();
     FON_fn_vInitFonts();
     if (SNA_PC_fn_ucGetLoadDscType() == 1)
-        GAM_PC_fn_vProcessExternalCtrlCmds(1);
+        SNA_fn_vReadSectionFromDscFile(1);
     fn_v_InitInterpol();   /* 0x00406820 */
     if (SNA_PC_fn_ucGetLoadType() != 1)
         fn_vInitAI(FALSE);
@@ -606,7 +602,7 @@ void fn_vFirstInitEngine(void)
     SND_fn_bInitDataLoadSnd((char *)GAM_ENG_szGameName);
     if (SNA_PC_fn_ucGetLoadDscType() == 1)
     {
-        GAM_PC_fn_vProcessExternalCtrlCmds(0xffff);
+        SNA_fn_vReadSectionFromDscFile(0xffff);
         GAM_PC_fn_vCloseExternalCtrlFile();
         SNA_PC_g_eFileCurrentlyOpened = 0;
     }
@@ -617,7 +613,7 @@ void fn_vFirstInitEngine(void)
     GAM_fn_vCreateListOfLevel();
     fn_vFirstInitObjectTypeStructure();
     fn_v_UnclearPreviousLoadedAnims();
-    GAM_PC_fn_vLoadFixStreams();   /* 0x00402960 */
+    fn_vLoadFix();   /* 0x00402960 */
     fn_bLoadCurrentGameOptions();
     PLA_fn_vCreateAndInitHeaps();   /* 0x0040f110 */
     fn_vFirstTimeInitCollisionGeometricObject();   /* 0x0040dd40 */
@@ -675,7 +671,7 @@ void GAM_PC_fn_vInitEngineModules(void)
     {
         GAM_PC_fn_vOpenDsbAndReadStateDword(1);
         SNA_PC_g_eFileCurrentlyOpened = 1;
-        GAM_PC_fn_vProcessExternalCtrlCmds(1);
+        SNA_fn_vReadSectionFromDscFile(1);
     }
     else
     {
@@ -715,7 +711,7 @@ static void gam_drm_rekey_reloc_table(void)
     if (SNA_g_pGptContext != NULL)
         SNA_PC_vFreeGptTable(SNA_g_pGptContext);
     SNA_g_pGptContext = NULL;
-    SNA_g_pGptContext = SNA_PC_pReadGptTable();
+    SNA_g_pGptContext = SNA_fn_pLoadRelocationTable();
 }
 #endif /* RAYMAN2_NO_PROTECTION */
 void __cdecl GAM_PC_fn_vSetLevelLoadFlag(void);
@@ -790,12 +786,12 @@ void fn_vInitLevelLoop(void)
     {
         GAM_PC_fn_vOpenDsbAndReadStateDword(2);
         SNA_PC_g_eFileCurrentlyOpened = 2;
-        GAM_PC_fn_vProcessExternalCtrlCmds(1);
+        SNA_fn_vReadSectionFromDscFile(1);
     }
     if (SNA_PC_fn_ucGetLoadDscType() == 1)
     {
-        GAM_PC_fn_vProcessExternalCtrlCmds(1);
-        GAM_PC_fn_vProcessExternalCtrlCmds(-1);
+        SNA_fn_vReadSectionFromDscFile(1);
+        SNA_fn_vReadSectionFromDscFile(-1);
         GAM_PC_fn_vCloseExternalCtrlFile();
         SNA_PC_g_eFileCurrentlyOpened = 0;
     }
@@ -804,7 +800,7 @@ void fn_vInitLevelLoop(void)
     {
         char *p1 = fn_p_szGetLevelName();
         char *p2 = fn_p_szGetLevelName();
-        char *pb = FIL_PC_fn_szGetDirectoryOfLevels();
+        char *pb = fn_szGetLevelsDataPath();
         sprintf(szPath480, GAM_LL_szPtxPathFmt, pb, p2, p1);
     }
     GLI_PC_fn_vSetTexArchiveFileName(szPath480);
@@ -812,7 +808,7 @@ void fn_vInitLevelLoop(void)
     {
         char *p1 = fn_p_szGetLevelName();
         char *p2 = fn_p_szGetLevelName();
-        char *pb = FIL_PC_fn_szGetDirectoryOfLevels();
+        char *pb = fn_szGetLevelsDataPath();
         sprintf(szPath208, GAM_LL_szSnaPathFmt, pb, p2, p1);
     }
 
@@ -846,7 +842,7 @@ void fn_vInitLevelLoop(void)
         /* R2_WIDE_NATIVE=3: no relocated image; the natives are built from the wide one */
         if (GAM_fn_ucWideNativeMode() != 3)
 #endif /* RAYMAN2_WIDE_LEVELS */
-        SNA_PC_vLoadAndRelocate(szPath208);
+        SNA_fn_bReadAllMemoryBlocks(szPath208);
 #ifdef RAYMAN2_WIDE_LEVELS
         SNA_fn_bWideLoadFile(szPath208, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
 #endif /* RAYMAN2_WIDE_LEVELS */
@@ -860,7 +856,7 @@ void fn_vInitLevelLoop(void)
         {
             char *p1 = fn_p_szGetLevelName();
             char *p2 = fn_p_szGetLevelName();
-            char *pb = FIL_PC_fn_szGetDirectoryOfLevels();
+            char *pb = fn_szGetLevelsDataPath();
             sprintf(szPath480, GAM_LL_szGptPathFmt, pb, p2, p1);
         }
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -1121,7 +1117,7 @@ void fn_vInitLevelLoop(void)
         {
             char *p1 = fn_p_szGetLevelName();
             char *p2 = fn_p_szGetLevelName();
-            char *pb = FIL_PC_fn_szGetDirectoryOfLevels();
+            char *pb = fn_szGetLevelsDataPath();
             sprintf(szPath480, GAM_LL_szSndPathFmt, pb, p2, p1);
         }
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -1254,7 +1250,7 @@ void fn_vDesInitLevelLoop(void)
     MOR_PC_fn_vCleanAllMorphTasks();
     g_hLoadedSuperObjectRoot = NULL;
     fn_vRemoveAllMicros();
-    GAM_PC_fn_vFreeLevelMemoryUseFix();
+    fn_vFreeLevelAllowedMemory();
 	LST2_M_DynamicInitAnchor(&g_stEngineStructure.hCameraList);
     GAM_PC_g_hMainCharacterSO = NULL;
     AI_g_p_stMainActor = NULL;

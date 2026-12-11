@@ -9,7 +9,7 @@
   single frames come late; a frame later than a whole period starts the count again.
   With SDL the wait sleeps while more than 2 ms remain (SDL_Delay), then reads the timer;
   without it the wait reads the timer only, as the original's simulated synchro
-  (GLD_PC_vSimulateFlipSynchroWithoutVSync).
+  (GLD_vSimulateFlipSynchroWithoutVSync).
  =======================================================================================
  */
 #if defined(RAYMAN2_HIGH_FRAMERATE)

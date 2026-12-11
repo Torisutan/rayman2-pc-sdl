@@ -14,7 +14,7 @@
 float SCT_PC_g_xMirrorHeightOffset;
 
 /* 0x0044B410 */
-void __cdecl SCT_PC_fn_vComputeMirrorMatrix(POS_tdstCompletePosition *_p_stSourceMatrix,
+void __cdecl SCT_fn_vGetSymMatrixOfCameraInMirror(POS_tdstCompletePosition *_p_stSourceMatrix,
                                             POS_tdstCompletePosition *_p_stMirrorMatrix,
                                             MTH3D_tdstVector         *_p_stReflectedPoint,
                                             MTH3D_tdstVector         *_p_stPlaneNormal,

@@ -21,7 +21,7 @@ long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev);
 void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
 
 long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode);
-void __cdecl GLD_PC_vSimulateFlipSynchroWithoutVSync(long lFrameCount);
+void __cdecl GLD_vSimulateFlipSynchroWithoutVSync(long lFrameCount);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* The flip waits for the vertical blank (1, the original) or not (0: the display runs as fast as
    it can; the logic keeps its fixed step). 2 (GLD_PC_C_lVerticalSyncLowLatency): waits, and a
@@ -64,7 +64,7 @@ long __cdecl GLD_PC_lGetQualityLimit(long lQuality);
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 /* 0x00420360 */
-long __cdecl GLD_PC_bFirstTimeInit(void);
+long __cdecl GLD_fn_bInitGLD(void);
 
 void __cdecl GLD_vGetFrontBufferIn24BitsAA(short hGLDDevice,
                                             short hGLDViewport,

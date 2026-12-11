@@ -96,7 +96,7 @@ struct FIL_tdstConcatFile_;
 void __cdecl fn_vDestroyConcatFileHandle(struct FIL_tdstConcatFile_ *hConcatFile);
 
 /* 0x00492fc0 */
-long __cdecl FIL_PC_fn_lFindRiffSection(FILE *pFile,
+long __cdecl fn_lCheckForFileinAVI(FILE *pFile,
                               const char *szSectionName,
                               const char *szExtension);
 
@@ -181,7 +181,7 @@ char *__cdecl FIL_PC_fn_szGetDataDir(void);            /* 0x004926c0 */
 
 void  __cdecl FIL_PC_fn_vSetDirectoryOfSaveGame(char *szDirectory);  char *__cdecl FIL_PC_fn_szGetDirectoryOfSaveGame(void);  /* 0x4face8 */
 void  __cdecl FIL_PC_fn_vSetDirectoryOfWorld(char *szDirectory);                                                            /* 0x4fadec */
-void  __cdecl FIL_PC_fn_vSetDirectoryOfLevels(char *szDirectory);    char *__cdecl FIL_PC_fn_szGetDirectoryOfLevels(void);    /* 0x4faef0 */
+void  __cdecl FIL_PC_fn_vSetDirectoryOfLevels(char *szDirectory);    char *__cdecl fn_szGetLevelsDataPath(void);    /* 0x4faef0 */
 void  __cdecl FIL_PC_fn_vSetSecondDirectoryOfSound(char *szDirectory);                                                    /* 0x4faff4 */
 void  __cdecl FIL_PC_fn_vSetDirectoryOfSound(char *szDirectory);                                                            /* 0x4fb0f8 */
 void  __cdecl FIL_PC_fn_vSetDirectoryOfVignettes(char *szDirectory); char *__cdecl FIL_PC_fn_szGetDirectoryOfVignettes(void); /* 0x4fb300 */

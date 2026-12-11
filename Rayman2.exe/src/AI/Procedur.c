@@ -234,8 +234,8 @@ extern void __cdecl fn_vGetFieldTypeVector(void);          /* 0x00403290 */
 /* 0x004B9C78 */
 static float AI_PC_xLightSourceRecord[4];
 
-void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj);
-void __cdecl fn_vCalculeLumiereEffet(HIE_tdstSuperObject *p_stSuperObj);
+void __cdecl RAY_vComputeAllSectorRec(HIE_tdstSuperObject *p_stSuperObj);
+void __cdecl RAY_vComputeAllSector(HIE_tdstSuperObject *p_stSuperObj);
 #include "SPO/HieExt.h"
 
 #include "GAM/TextFrmt.h"
@@ -6041,7 +6041,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSetLight(
         return p_stNext;
     }
     case eProc_CalculeLumiereEffet:
-        fn_vCalculeLumiereEffet(SECT_hFatherSector);
+        RAY_vComputeAllSector(SECT_hFatherSector);
         return p_stNext;
     default:
         break;
@@ -7922,7 +7922,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stMorphing(
 #include "IPO/IPOHandl.h"
 #include "IPO/IPOProto.h"
 #include "PO/POProto.h"
-void __cdecl AI_PC_fn_vLightWalkNode(HIE_tdstSuperObject *p_stNode)
+void __cdecl RAY_vComputeAllIPOInSector(HIE_tdstSuperObject *p_stNode)
 {
     void          *hIPO;
     void          *hPO;
@@ -7969,20 +7969,20 @@ void __cdecl AI_PC_fn_vLightWalkNode(HIE_tdstSuperObject *p_stNode)
                 fn_vGetFieldTypeVector();
                 sIndex = ISI_PC_fn_xGetNumberOfVerticesOfLOD(hRLI, (short)lIndex);
                 d_stVertexColor = ISI_PC_fn_d_stGetVertexColorsOfLOD(hRLI, (short)lIndex);
-                ISI_PC_fn_vStoreScaledShortRecords((short *)d_stVertexColor, AI_PC_xLightSourceRecord, (long)sIndex);
+                ISI_ColGEOToISI((short *)d_stVertexColor, AI_PC_xLightSourceRecord, (long)sIndex);
                 lIndex++;
             } while (lIndex < (long)sCount);
         }
     }
     for (p_stChild = p_stNode->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
     {
-        AI_PC_fn_vLightWalkNode(p_stChild);
+        RAY_vComputeAllIPOInSector(p_stChild);
     }
     HIE_fn_vPopMatrix();
 }
 
 /* 0x004973A0 */
-void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj)
+void __cdecl RAY_vComputeAllSectorRec(HIE_tdstSuperObject *p_stSuperObj)
 {
     SECT_tdxHandleOfElementLstStaticLights hStaticLightsElement;
     struct GLI_tdstLight_                 *hLight;
@@ -8016,7 +8016,7 @@ void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj)
         {
             do
             {
-                AI_PC_fn_vLightWalkNode(p_stChild);
+                RAY_vComputeAllIPOInSector(p_stChild);
                 p_stChild = p_stChild->hNextBrotherDyn;
             } while (p_stChild != NULL);
             HIE_fn_vPopMatrix();
@@ -8027,18 +8027,18 @@ void __cdecl AI_PC_fn_vLightWalkSector(HIE_tdstSuperObject *p_stSuperObj)
     {
         for (p_stChild = p_stSuperObj->hFirstElementDyn; p_stChild != NULL; p_stChild = p_stChild->hNextBrotherDyn)
         {
-            fn_vCalculeLumiereEffet(p_stChild);
+            RAY_vComputeAllSector(p_stChild);
         }
     }
     HIE_fn_vPopMatrix();
 }
 
 /* 0x00497440 */
-void __cdecl fn_vCalculeLumiereEffet(HIE_tdstSuperObject *p_stSuperObj)
+void __cdecl RAY_vComputeAllSector(HIE_tdstSuperObject *p_stSuperObj)
 {
     HIE_fn_bLoadIdentity();
     HIE_fn_vInvalidateAllGlobalMatrices();
     GLI_vResetTableOfActiveLightsForChar(1);
-    AI_PC_fn_vLightWalkSector(p_stSuperObj);
+    RAY_vComputeAllSectorRec(p_stSuperObj);
     HIE_fn_vPopMatrix();
 }

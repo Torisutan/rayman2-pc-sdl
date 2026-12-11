@@ -465,7 +465,7 @@ static void __cdecl fn_vSendElement(void *p_vElement, void *p_vGlobals)
 }
 
 /* The present: the driver's flip waits for the display's refresh, the only real-time wait left in
- * a run (GLD_PC_vSimulateFlipSynchroWithoutVSync returns at once). R2_REGRESS_PRESENT=N presents
+ * a run (GLD_vSimulateFlipSynchroWithoutVSync returns at once). R2_REGRESS_PRESENT=N presents
  * every Nth frame, 0 never (default 1: every frame). The state the harness hashes is the engine's,
  * up to the driver calls: presenting less changes no field. */
 static void (*gs_pfnRealFlip)(void);

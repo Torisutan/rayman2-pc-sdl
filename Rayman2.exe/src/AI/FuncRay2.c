@@ -589,7 +589,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4PointsDeMagie(
 void fn_vInternGetZDxCenter( HIE_tdstSuperObject *_hCharacter, GMT_tdxMask _xMask, unsigned char _ucZoneType, ACP_tdxBool _bInGlobalCoordinates, MTH3D_tdstVector *_p_stReturnVector );
 
 /* 0x476300 */
-HIE_tdstSuperObject *AI_fn_h_GetClosestPersoInSector(
+HIE_tdstSuperObject *fn_hGetClosestPersoInSector(
     HIE_tdstSuperObject *_hCloserSO, MTH_tdxReal *_p_xBestDist, MTH_tdxReal *_p_xPrevWeight,
     HIE_tdstSuperObject *_hMe, MTH3D_tdstVector *_p_stMyVector, MTH3D_tdstVector *_p_stActorSighting,
     POS_tdstCompletePosition *_p_stGlobToPerso, HIE_tdstSuperObject *_hSector,
@@ -989,7 +989,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
                 POS_fn_vInvertIsoMatrix(&stGlobToPerso,&stGlobPerso);
             }
 
-            hCloserSO = (int *)AI_fn_h_GetClosestPersoInSector(
+            hCloserSO = (int *)fn_hGetClosestPersoInSector(
                 (HIE_tdstSuperObject *)hCloserSO, &xBestDist, &xPrevWeight, hNewSuperObjPerso, &stMyVector,
                 p_stActorSighting, &stGlobToPerso, hCurrentSectorPerso, ulCustomBitValue,
                 xXWeight, x2DWeight, x3DWeight, xMask, xCosXoY, xSinYoZ, eFuncId);
@@ -998,7 +998,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
             {
                 hGraphicSectorSO = SECT_GetSectorInGraphicList( hGraphicElement );
 
-                hCloserSO = (int *)AI_fn_h_GetClosestPersoInSector(
+                hCloserSO = (int *)fn_hGetClosestPersoInSector(
                     (HIE_tdstSuperObject *)hCloserSO, &xBestDist, &xPrevWeight, hNewSuperObjPerso, &stMyVector,
                     p_stActorSighting, &stGlobToPerso, hGraphicSectorSO, ulCustomBitValue,
                     xXWeight, x2DWeight, x3DWeight, xMask, xCosXoY, xSinYoZ, eFuncId);

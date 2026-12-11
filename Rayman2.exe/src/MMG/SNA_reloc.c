@@ -62,7 +62,7 @@ unsigned char __cdecl SNA_PC_fn_bProtectionGate(void)
 {
     return 1;
 }
-unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile);   /* 0x0044E8A0 */
+unsigned char __cdecl SNA_fn_bGetHandleToRelocationTableInBigFile(SNA_PC_tdstStream *_p_stFile);   /* 0x0044E8A0 */
 #define SNA_p_iAskInsertCd(t, c, s) Erm_fn_iMessageBox((char *)(t), (char *)(c), (unsigned int)(s))
 
 #define SNA_C_lRelocTableSize   2560
@@ -114,7 +114,7 @@ void __cdecl SNA_PC_vOpenGptFile(char *_szPath)
         SNA_PC_vFreeGptTable(SNA_g_pGptContext);
     }
     SNA_g_pGptContext = NULL;
-    SNA_g_pGptContext = SNA_PC_pReadGptTable();
+    SNA_g_pGptContext = SNA_fn_pLoadRelocationTable();
 
     SNA_g_pRelocCursor    = SNA_g_pGptContext->d_stRecord[0].d_stSlot;
     SNA_g_pRelocCursorEnd = SNA_g_pGptContext->d_stRecord[0].d_stSlot
@@ -143,7 +143,7 @@ void __cdecl SNA_PC_vReloadGptTable(void)
         SNA_PC_vFreeGptTable(SNA_g_pGptContext);
     }
     SNA_g_pGptContext = NULL;
-    SNA_g_pGptContext = SNA_PC_pReadGptTable();
+    SNA_g_pGptContext = SNA_fn_pLoadRelocationTable();
 
     SNA_g_pRelocCursor    = SNA_g_pGptContext->d_stRecord[0].d_stSlot;
     SNA_g_pRelocCursorEnd = SNA_g_pGptContext->d_stRecord[0].d_stSlot
@@ -162,7 +162,7 @@ void __cdecl SNA_PC_vReleaseGptTable(void)
 }
 
 /* 0x0044D4F0 */
-int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
+int __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile)
 {
     SNA_PC_tdstStream stStream;
     tdstBlockInfo  stBlockInfo;
@@ -196,18 +196,18 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
 
     SNA_PC_vInitLoadLists();
 
-    ucOk = SNA_PC_bOpenFile(_szFile, 2, 3, &stStream);
+    ucOk = SNA_fn_bFOpen(_szFile, 2, 3, &stStream);
     if (ucOk == 0) {
         strcpy(a_cTemp, _szFile);
         sprintf(_szFile, SNA_C_szFmtCd, (int)g_cCDROM, a_cTemp);
-        ucOk = SNA_PC_bOpenFile(_szFile, 2, 3, &stStream);
+        ucOk = SNA_fn_bFOpen(_szFile, 2, 3, &stStream);
         while (ucOk == 0) {
             int iResponse = SNA_p_iAskInsertCd(SNA_C_szInsertCd,
                                                SNA_C_szInsertCd, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL);
             if (iResponse == 2) {
                 GLI_FatalExitOrSleep();
             }
-            ucOk = SNA_PC_bOpenFile(_szFile, 2, 3, &stStream);
+            ucOk = SNA_fn_bFOpen(_szFile, 2, 3, &stStream);
         }
         strcpy(_szFile, a_cTemp);
         if (ucOk == 0) {
@@ -221,7 +221,7 @@ int __cdecl SNA_PC_vLoadAndRelocate(char *_szFile)
         SNA_PC_vFreeGptTable(SNA_g_pGptContext);
     }
     SNA_g_pGptContext = NULL;
-    SNA_g_pGptContext = SNA_PC_pReadGptTable();
+    SNA_g_pGptContext = SNA_fn_pLoadRelocationTable();
     GLI_AddToProgressBar(1);
 
     while (iReadOk != 0) {
@@ -500,7 +500,7 @@ void __cdecl SNA_PC_vOpenSndFile(char *_szPath)
         SNA_PC_vFreeGptTable(SNA_g_pGptContext);
     }
     SNA_g_pGptContext = NULL;
-    SNA_g_pGptContext = SNA_PC_pReadGptTable();
+    SNA_g_pGptContext = SNA_fn_pLoadRelocationTable();
 }
 
 /* 0x0044D2F0 */
@@ -601,7 +601,7 @@ void __cdecl SNA_PC_vInitLoadLists(void)
 }
 
 /* 0x0044D990 */
-unsigned char __cdecl SNA_PC_bOpenSnaFamilyFile(void *_p_stFile)
+unsigned char __cdecl SNA_fn_bGetHandleToRelocationTable(void *_p_stFile)
 {
     char        a_cPath[256];
     char        a_cTemp[256];
@@ -619,9 +619,9 @@ unsigned char __cdecl SNA_PC_bOpenSnaFamilyFile(void *_p_stFile)
 L_body:
 #endif /* RAYMAN2_NO_PROTECTION */
     if (SNA_g_ucNextRelocationTableToLoad == 0xFFu) {
-        sprintf(a_cPath, SNA_C_szFmtFix, FIL_PC_fn_szGetDirectoryOfLevels());
+        sprintf(a_cPath, SNA_C_szFmtFix, fn_szGetLevelsDataPath());
     } else {
-        if (SNA_PC_fn_bProtectionGate() && SNA_PC_bOpenEmbeddedSna(_p_stFile)) {
+        if (SNA_PC_fn_bProtectionGate() && SNA_fn_bGetHandleToRelocationTableInBigFile(_p_stFile)) {
             return 1;
         }
         p_cName   = g_stEngineStructure.a_szLevelName[SNA_g_ucNextRelocationTableToLoad];
@@ -629,7 +629,7 @@ L_body:
         if (p_cDollar != (char *)0) {
             *p_cDollar = '\0';
         }
-        sprintf(a_cPath, SNA_C_szFmtLevel, FIL_PC_fn_szGetDirectoryOfLevels(), p_cName, p_cName);
+        sprintf(a_cPath, SNA_C_szFmtLevel, fn_szGetLevelsDataPath(), p_cName, p_cName);
         if (p_cDollar != (char *)0) {
             *p_cDollar = '$';
         }
@@ -647,18 +647,18 @@ L_body:
         strcat(a_cPath, p_cExt);
     }
 
-    ucOk = SNA_PC_bOpenFile(a_cPath, 2, 0, _p_stFile);
+    ucOk = SNA_fn_bFOpen(a_cPath, 2, 0, _p_stFile);
     if (ucOk == 0) {
         strcpy(a_cTemp, a_cPath);
         sprintf(a_cPath, SNA_C_szFmtCd, (int)g_cCDROM, a_cTemp);
-        ucOk = SNA_PC_bOpenFile(a_cPath, 2, 0, _p_stFile);
+        ucOk = SNA_fn_bFOpen(a_cPath, 2, 0, _p_stFile);
         while (ucOk == 0) {
             int iResponse = SNA_p_iAskInsertCd(SNA_C_szInsertCd,
                                                SNA_C_szInsertCd, MB_TOPMOST | MB_ICONEXCLAMATION | MB_RETRYCANCEL);
             if (iResponse == 2) {
                 GLI_FatalExitOrSleep();
             }
-            ucOk = SNA_PC_bOpenFile(a_cPath, 2, 0, _p_stFile);
+            ucOk = SNA_fn_bFOpen(a_cPath, 2, 0, _p_stFile);
         }
         strcpy(a_cPath, a_cTemp);
     }
@@ -686,7 +686,7 @@ unsigned char __cdecl GAM_PC_fn_ucFindLevelNameIndex(char *szName)
 }
 
 /* 0x0044DC40 */
-SNA_PC_tdstGptTable *__cdecl SNA_PC_pReadGptTable(void)
+SNA_PC_tdstGptTable *__cdecl SNA_fn_pLoadRelocationTable(void)
 {
     SNA_PC_tdstStream stStream;
     SNA_PC_tdstGptTable  *p_stHead;
@@ -716,7 +716,7 @@ SNA_PC_tdstGptTable *__cdecl SNA_PC_pReadGptTable(void)
 L_body:
 #endif /* RAYMAN2_NO_PROTECTION */
     SNA_PC_vInitLoadLists();
-    if (SNA_PC_bOpenSnaFamilyFile(&stStream) == 0) {
+    if (SNA_fn_bGetHandleToRelocationTable(&stStream) == 0) {
         return NULL;
     }
 
@@ -894,7 +894,7 @@ L_body:
     if (SNA_PC_fn_bProtectionGate() == 0) {
         goto L_epi;
     }
-    sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(),
+    sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, fn_szGetLevelsDataPath(),
             SNA_PC_a_pszLevelFile[0]);
 
     p_ucStub = SNA_PC_M_pStubSlot();
@@ -1001,7 +1001,7 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
     if (SNA_PC_fn_bProtectionGate() == 0) {
         return;
     }
-    sprintf(a_cPath, C_szFmtLevels, FIL_PC_fn_szGetDirectoryOfLevels(), SNA_PC_a_pszLevelFile[0]);
+    sprintf(a_cPath, C_szFmtLevels, fn_szGetLevelsDataPath(), SNA_PC_a_pszLevelFile[0]);
     hFile = SNA_PC_M_hOpenFile(a_cPath, SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting,
                                SNA_PC_C_ulAttributeNormal);
     if (hFile == SNA_PC_C_hInvalidFile) {
@@ -1103,10 +1103,10 @@ DWORD __stdcall SNA_PC_fn_dwSetFilePointer(HANDLE hFile, LONG lDistanceToMove,
 void *SNA_PC_g_pOpenEmbeddedFrame1;   /* 0x00510DC4 */
 void *SNA_PC_g_pOpenEmbeddedFrame2;   /* 0x00510C04 */
 
-HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset);
+HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset);
 
 #ifndef RAYMAN2_NO_PROTECTION
-unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile)
+unsigned char __cdecl SNA_fn_bGetHandleToRelocationTableInBigFile(SNA_PC_tdstStream *_p_stFile)
 {
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
@@ -1123,7 +1123,7 @@ unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile)
         return 1;
     }
 L_body:
-    hFile = SNA_PC_fn_hOpenFileAtSinusOffset(&ulOffset);
+    hFile = SNA_fn_hGetOffSetInBigFileWithSinusHeader(&ulOffset);
     if (hFile == INVALID_HANDLE_VALUE) {
         ucOk = 0;
         goto L_epi;
@@ -1139,7 +1139,7 @@ L_body:
         *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
     }
 
-    SNA_PC_vInitStream(6, _p_stFile);
+    SNA_fn_vInitFile(6, _p_stFile);
     SNA_PC_g_uLoadKey.a_ucByte[3] = (unsigned char)~SNA_PC_g_uLoadKey.a_ucByte[2];
     ulX   = SNA_PC_g_uLoadKey.ulKey ^ 0x75bd924u;
     ulPos = ulX * 0x41a7u - 0x7fffffffu * (ulX / 0x1f31du);
@@ -1158,10 +1158,10 @@ L_epi:
     return ucOk;
 }
 #else
-unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile)
+unsigned char __cdecl SNA_fn_bGetHandleToRelocationTableInBigFile(SNA_PC_tdstStream *_p_stFile)
 {
     SNA_PC_tdhFile hFile;
-    DWORD          ulOffset;   /* the declaration's type (SNA_PC_fn_hOpenFileAtSinusOffset) */
+    DWORD          ulOffset;   /* the declaration's type (SNA_fn_hGetOffSetInBigFileWithSinusHeader) */
 #if defined(LINUX)
     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
     unsigned int   ulWord;
@@ -1173,13 +1173,13 @@ unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile)
     unsigned long  ulPos;
 #endif /* LINUX */
 
-    hFile = SNA_PC_fn_hOpenFileAtSinusOffset(&ulOffset);
+    hFile = SNA_fn_hGetOffSetInBigFileWithSinusHeader(&ulOffset);
     if (hFile == SNA_PC_C_hInvalidFile) {
         return 0;
     }
     SNA_PC_M_ulSeekFile(hFile, (long)ulOffset, SNA_PC_C_ulSeekBegin);
 
-    SNA_PC_vInitStream(6, _p_stFile);
+    SNA_fn_vInitFile(6, _p_stFile);
     SNA_PC_g_uLoadKey.a_ucByte[3] = (unsigned char)~SNA_PC_g_uLoadKey.a_ucByte[2];
     ulX   = SNA_PC_g_uLoadKey.ulKey ^ 0x75bd924u;
     ulPos = ulX * 0x41a7u - 0x7fffffffu * (ulX / 0x1f31du);
@@ -1191,7 +1191,7 @@ unsigned char __cdecl SNA_PC_bOpenEmbeddedSna(SNA_PC_tdstStream *_p_stFile)
 }
 #endif /* RAYMAN2_NO_PROTECTION */
 
-HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset);
+HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset);
 
 /* 0x004A2270 */
 static const char SNA_PC_szCdromNotFound[] = "CDROM not found!";
@@ -1202,7 +1202,7 @@ static const char SNA_PC_szCdromNotFound[] = "CDROM not found!";
         MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpCreateFileA, 0xFF, 0xE0);   \
         SNA_PC_M_vFlushA(); \
         hFile = ((HANDLE (__stdcall *)(const char *, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE))p_ucStub)(   \
-            (lpPath), SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL); \
+            (lpPath), SNA_PC_C_ulAccessRead, 0, NULL, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal, NULL); \
         SNA_PC_M_vScrubStubCall(p_ucStub); \
     }
 
@@ -1227,11 +1227,11 @@ static const char SNA_PC_szCdromNotFound[] = "CDROM not found!";
     }
 
 #ifndef RAYMAN2_NO_PROTECTION
-HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
+HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset)
 {
     char           a_cPath[MAX_PATH];
-    unsigned char  a_ucBufA[0x200];
-    unsigned char  a_ucBufB[0x200];
+    unsigned char  a_ucBufA[SNA_PC_C_ulSinusReadSize];
+    unsigned char  a_ucBufB[SNA_PC_C_ulSinusReadSize];
     unsigned char *p_ucStub;
     unsigned char *p_ucEnd;
     HANDLE         hFile;
@@ -1260,12 +1260,12 @@ HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
         return (HANDLE)0;
     }
 L_body:
-    sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(),
+    sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, fn_szGetLevelsDataPath(),
             SNA_PC_a_pszLevelFile[0]);
     SNA_PC_M_vOpenStubA(a_cPath);
     if (hFile == INVALID_HANDLE_VALUE) {
         do {
-            if (SNA_p_iAskInsertCd(SNA_C_szInsertCd, SNA_PC_szCdromNotFound, 5) == 2) {
+            if (SNA_p_iAskInsertCd(SNA_C_szInsertCd, SNA_PC_szCdromNotFound, MB_RETRYCANCEL) == IDCANCEL) {
                 GLI_FatalExitOrSleep();
             }
             SNA_PC_M_vOpenStubA(a_cPath);
@@ -1315,7 +1315,7 @@ L_body:
     p_ucStub = SNA_PC_M_pStubSlot();
     MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpSetFilePointer, 0x50, 0xC3);
     SNA_PC_M_vFlushA();
-    ((DWORD (__stdcall *)(HANDLE, LONG, PLONG, DWORD))p_ucStub)(  hFile, lPos, NULL, 0);
+    ((DWORD (__stdcall *)(HANDLE, LONG, PLONG, DWORD))p_ucStub)(  hFile, lPos, NULL, SNA_PC_C_ulSeekBegin);
     SNA_PC_M_vScrubStubCall(p_ucStub);
 
     SNA_PC_M_vStubReadD(a_ulHdr, sizeof(a_ulHdr));
@@ -1329,7 +1329,7 @@ L_body:
         } while (ulN != 0);
     }
 
-    SNA_PC_M_vStubSeekD(ulCount * 4, 1);
+    SNA_PC_M_vStubSeekD(ulCount * 4, SNA_PC_C_ulSeekCurrent);
     SNA_PC_M_vStubReadD(&ulWord, 4);
 
     *p_ulOffset = (ulWord - a_ulHdr[0]) ^ a_ulHdr[1];
@@ -1342,30 +1342,30 @@ L_body:
         lRem = (int)MMG_PC_fn_ulStepLcgState() % (int)ulQuot;
     }
 
-    SNA_PC_fn_dwSetFilePointer(hFile, *p_ulOffset, NULL, 0);
+    SNA_PC_fn_dwSetFilePointer(hFile, *p_ulOffset, NULL, SNA_PC_C_ulSeekBegin);
     SNA_PC_fn_bReadFile(hFile, a_ucBufA, sizeof(a_ucBufA), &dwRead, NULL);
     *p_ulOffset -= (unsigned long)lRem * (ulUnit << 11);
     MMG_PC_fn_bCloseHandle(hFile);
 
-    sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, FIL_PC_fn_szGetDirectoryOfLevels(),
+    sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, fn_szGetLevelsDataPath(),
             SNA_PC_a_pszLevelFile[lRem]);
-    hFile = SNA_PC_fn_hCreateFileA(a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL);
+    hFile = SNA_PC_fn_hCreateFileA(a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal, NULL);
     if (hFile == INVALID_HANDLE_VALUE) {
         do {
-            if (SNA_p_iAskInsertCd(SNA_C_szInsertCd, SNA_PC_szCdromNotFound, 5) == 2) {
+            if (SNA_p_iAskInsertCd(SNA_C_szInsertCd, SNA_PC_szCdromNotFound, MB_RETRYCANCEL) == IDCANCEL) {
                 GLI_FatalExitOrSleep();
             }
-            hFile = SNA_PC_fn_hCreateFileA(a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, 3, SNA_PC_C_ulAttributeNormal, NULL);
+            hFile = SNA_PC_fn_hCreateFileA(a_cPath, SNA_PC_C_ulAccessRead, 0, NULL, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal, NULL);
         } while (hFile == INVALID_HANDLE_VALUE);
     }
-    SNA_PC_fn_dwSetFilePointer(hFile, *p_ulOffset, NULL, 0);
+    SNA_PC_fn_dwSetFilePointer(hFile, *p_ulOffset, NULL, SNA_PC_C_ulSeekBegin);
     SNA_PC_fn_bReadFile(hFile, a_ucBufB, sizeof(a_ucBufB), &dwRead, NULL);
 
 L_epi:
     return hFile;
 }
 #else
-HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
+HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset)
 {
     char           a_cPath[0x104];
     SNA_PC_tdhFile hFile;
@@ -1391,7 +1391,7 @@ HANDLE __cdecl SNA_PC_fn_hOpenFileAtSinusOffset(DWORD *p_ulOffset)
     double         dFloor1;
     double         dFloor2;
 
-    sprintf(a_cPath, C_szFmtLevels, FIL_PC_fn_szGetDirectoryOfLevels(), SNA_PC_a_pszLevelFile[0]);
+    sprintf(a_cPath, C_szFmtLevels, fn_szGetLevelsDataPath(), SNA_PC_a_pszLevelFile[0]);
     hFile = SNA_PC_M_hOpenFile(a_cPath, SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting,
                                SNA_PC_C_ulAttributeNormal);
     if (hFile == SNA_PC_C_hInvalidFile) {

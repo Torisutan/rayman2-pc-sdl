@@ -285,7 +285,7 @@ ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(
 #include "GAM/Actions/SectInfo.h"
 
 #pragma optimize("y", off)
-ACP_tdxBool HIE_PC_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosition *p_stMatA,
+ACP_tdxBool HIE_fn_bIsSegmentIntersectedInCameraSector(POS_tdstCompletePosition *p_stMatA,
                                                              POS_tdstCompletePosition *p_stMatB)
 {
     POS_tdstCompletePosition stInv;

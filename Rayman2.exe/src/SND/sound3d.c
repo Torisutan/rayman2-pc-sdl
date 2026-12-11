@@ -313,7 +313,7 @@ void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct)
     }
     else
     {
-        ERM_fn_vUpdateLastError((unsigned short)3, g_ucErmModuleId,
+        Erm_fn_v_UpdateLastError((unsigned short)3, g_ucErmModuleId,
                                 0, 4, -1, C_ucErmOpenInfoWindow, 0, NULL);
     }
     memset(SND_g_astErrorOccurArray, 0, sizeof(SND_g_astErrorOccurArray));
@@ -1291,11 +1291,11 @@ void __cdecl SND_fn_vSynchroSound(void)
 /* 0x00452D20 */
 long SND_fn_lSendRequestSound(SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,SND_td_pfn_vSoundCallback proc)
 {
-    return SND_fn_lSendRequestSoundIndexed(-1, indice, type, evt, prio, proc);
+    return SND_fn_lSendRequestChannelSound(-1, indice, type, evt, prio, proc);
 }
 
 /* 0x00452D50 */
-long __cdecl SND_fn_lSendRequestSoundIndexed(
+long __cdecl SND_fn_lSendRequestChannelSound(
     long lPcExtra, SND_tdxHandle indice, long type, SND_tduRefEvt evt, long prio, void *proc)
 {
 	SoundParam		*pstSoundParam;
@@ -1381,7 +1381,7 @@ long __cdecl SND_fn_lSendRequestSoundIndexed(
 	case EVT_SON_STOP_N_GO:
 
 		stop_un_son_objet(indice,type,evt.pstPtr->uParams.stStopNGo.uEvtStop);
-		if ((lHandle=SND_fn_lSendRequestSoundIndexed(lPcExtra,indice,type,evt.pstPtr->uParams.stStopNGo.uEvtGo,prio,proc))==SND_C_EVT_FAILED)
+		if ((lHandle=SND_fn_lSendRequestChannelSound(lPcExtra,indice,type,evt.pstPtr->uParams.stStopNGo.uEvtGo,prio,proc))==SND_C_EVT_FAILED)
 		        evt_ok=FALSE;
 		use_callback=TRUE;
 		break;

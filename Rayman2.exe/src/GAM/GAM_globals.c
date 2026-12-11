@@ -42,7 +42,7 @@ void fn_vCollSetCopyClone(); void fn_ulCollSetSizeOf(); void fn_vCollSetAlloc();
 void fn_vMSWayCopyClone(); void fn_vMSWayAlloc(); void fn_vMSWayFree(); void fn_vMSWayInit(); void fn_vMSWayDesinit();
 void fn_vLightCopyClone(); void fn_ulLightSizeOf(); void fn_vLightAlloc(); void fn_vLightFree(); void fn_vLightInit(); void fn_vLightDesinit();
 void fn_vSectInfoCopyClone(); void fn_ulSectInfoSizeOf(); void fn_vSectInfoAlloc(); void fn_vSectInfoFree(); void fn_vSectInfoInit(); void fn_vSectInfoDesinit();
-void fn_vMicroCopyClone(); void GAM_PC_fn_ulGetHolderSize8(); void fn_vMicroAlloc(); void fn_vMicroFree(); void fn_vActivateMicroForObject(); void fn_vMicroDesinit();
+void fn_vMicroCopyClone(); void GAM_PC_fn_ulGetHolderSize8(); void fn_vMicroAlloc(); void fn_vMicroFree(); void fn_vMicroInit(); void fn_vMicroDesinit();
 void fn_vMSPrtSrcCopyClone(); void fn_ulMSPrtSrcSizeOf(); void fn_vMSPrtSrcAlloc(); void fn_vMSPrtSrcFree(); void fn_vMSPrtSrcInit(); void fn_vMSPrtSrcDesinit();
 void fn_vMSSoundCopyClone(); void fn_vMSSoundAlloc(); void fn_vMSSoundFree(); void fn_vMSSoundInit(); void fn_vMSSoundDesinit();
 void fn_vAnimEffectCopyClone(); void fn_ulAnimEffectSizeOf(); void fn_vAnimEffectAlloc(); void fn_vAnimEffectFree(); void fn_vAnimEffectDesinit();
@@ -71,7 +71,7 @@ tdstStructureHandleFunction g_a_stStructureHandleFunction[15] =   /* 0x0049F4C8 
     /* 0x00403290 */
                         GAM_M_SHF(fn_vSectInfoCopyClone, fn_ulSectInfoSizeOf, fn_vSectInfoAlloc, fn_vSectInfoFree, fn_vSectInfoInit, fn_vSectInfoDesinit),
 
-                        GAM_M_SHF(fn_vMicroCopyClone, GAM_PC_fn_ulGetHolderSize8, fn_vMicroAlloc, fn_vMicroFree, fn_vActivateMicroForObject, fn_vMicroDesinit),
+                        GAM_M_SHF(fn_vMicroCopyClone, GAM_PC_fn_ulGetHolderSize8, fn_vMicroAlloc, fn_vMicroFree, fn_vMicroInit, fn_vMicroDesinit),
          GAM_M_SHF(fn_vMSPrtSrcCopyClone, fn_ulMSPrtSrcSizeOf, fn_vMSPrtSrcAlloc, fn_vMSPrtSrcFree, fn_vMSPrtSrcInit, fn_vMSPrtSrcDesinit),
 
                         GAM_M_SHF(fn_vMSSoundCopyClone, GAM_PC_fn_ulGetHolderSize8, fn_vMSSoundAlloc, fn_vMSSoundFree, fn_vMSSoundInit, fn_vMSSoundDesinit),

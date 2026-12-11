@@ -38,7 +38,7 @@ homebrew targets such as PSP and Wii U. You need your own copy of the game data.
 
 ### Phase 1: modern toolchain, no behaviour change
 - A CMake build with current MSVC (and clang-cl), **32-bit x86**. The level files store 32-bit
-  pointers that the loader rebases (`SNA_PC_vLoadAndRelocate`), and every intended target (PSP,
+  pointers that the loader rebases (`SNA_fn_bReadAllMemoryBlocks`), and every intended target (PSP,
   Wii U) is 32-bit too, so 32-bit stays the model throughout. (2026-11-24: 64-bit targets are in
   scope as well, `WIN64` and later `OSX`; Phase 5, platform macros.)
 - First build the sources as they are. Current 32-bit MSVC still accepts inline asm, naked
@@ -213,8 +213,8 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
   process enumeration in `MMG/MMG_init.c` (all but `MMG_fn_vInit`), `MMG_PC_fn_vNopGate`, the
   import tables in `MMG/pc_protect.c`, and the `SNA_g_lProtectionGate` gates of live functions
-  (`MMG_fn_vInit`, `FUN_00405850`, `SNA_fn_ulFRead`, `SNA_PC_bOpenSnaFamilyFile`,
-  `SNA_PC_pReadGptTable`). The gate variable is never written, so every gate was dead. Link
+  (`MMG_fn_vInit`, `FUN_00405850`, `SNA_fn_ulFRead`, `SNA_fn_bGetHandleToRelocationTable`,
+  `SNA_fn_pLoadRelocationTable`). The gate variable is never written, so every gate was dead. Link
   maps (modern, VC5 with the define) contain none of these symbols; regressions identical. 
 - **Decided (user, 26.11.2026): the excluded code stays, excluded.** Closing this phase meant deleting
   it: 2,106 lines in 12 files behind 61 fences, every fence a fork edit inside an upstream file.
@@ -224,7 +224,7 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
 
 ### Phase 3: fix the original engine's bugs
 - Keep a catalogue in `docs/BUGS.md`: symptom, cause, function, fix. Known candidates from the
-  decompilation include uninitialised reads (for example `bEnabledWrite` in `GAM_fn_vEngine`,
+  decompilation include uninitialised reads (for example `bEnabledWrite` in `fn_vEngine`,
   which is read before `GLD_bRequestWriteToViewport` sets it) and the ini parser's skipped-rate
   path.
 - One fix per commit, each marked `/* FIX(BUGS.md#n) */` at the site.
@@ -392,9 +392,9 @@ feature, work starts now, one step per session.
   mode (`ogl_drv.c`). On a 144 Hz display the logic step is 1/144 s. The original engine structure
   fixes it on the consoles (`fn_vInitFrameLenght`: 1/60, PAL 1/50); PC is the only target where it
   varies.
-- **One frame = one step + one draw** (`GAM_fn_vEngine`): world update, flip with synchro
+- **One frame = one step + one draw** (`fn_vEngine`): world update, flip with synchro
   (`GLD_bFlipDeviceWithSynchro`, extra waits `GLD_PC_lComputeWaitFrameForSmoothSynchro` /
-  `GLD_PC_vSimulateFlipSynchroWithoutVSync`), `fn_vActualizeEngineClock`, render.
+  `GLD_vSimulateFlipSynchroWithoutVSync`), `fn_vActualizeEngineClock`, render.
 - **Clock.** `ulDeltaTimerCount` = measured ms, summed into `ulCurrentTimerCount`;
   `ulUsefulDeltaTime` = `fn_ulDetermineUsefulDT`: the delta rounded to 1-8 frame lengths, never
   below one.
@@ -453,7 +453,7 @@ feature, work starts now, one step per session.
    budget, frame length (`fn_vInitFrameLenght`), flip pacing (`DevVpt.c`), cycling textures (`Material.c`,
    which counts in frames: `xDisplayTime * xRefreshRate` against the useful DT in frame lengths).
    The defaulted mark is needed, not only the number: with it both drivers (DX6, GL3) flip without
-   waiting for the vertical blank and the engine times the frame (`GLD_PC_vSimulateFlipSynchroWithoutVSync`);
+   waiting for the vertical blank and the engine times the frame (`GLD_vSimulateFlipSynchroWithoutVSync`);
    a vsynced flip on a 144 Hz display would return 144 times a second and, with the useful DT
    rounded up to one frame length, run the game ~2.4x fast. On a 60 Hz display nothing changes
    (vsync kept).
@@ -470,9 +470,9 @@ feature, work starts now, one step per session.
    display frame; vsync at the display's rate. Proof: a regression mode drawing 2-3 times per
    step gives identical hashes (the draw path changes no logic state).
    **Result (30.11.2026; define off by default, DEVIATIONS 28-29).**
-   - Loop: `fn_vOneTrame` runs the steps due as passes of `GAM_fn_vEngine` that step without
+   - Loop: `fn_vOneTrame` runs the steps due as passes of `fn_vEngine` that step without
      drawing (input read after each), then one pass that steps and draws (the original frame), or
-     only draws when no step is due. The body of `GAM_fn_vEngine` is kept; each part carries a
+     only draws when no step is due. The body of `fn_vEngine` is kept; each part carries a
      gate (`M_IfCanDoFullStep` / `M_IfCanDoDraw`, after the original engine structure's debug step
      mode). Step: sound synchro, the logic block, the clock, `GLI_vUpdateEffectData`,
      `GEO_fn_vMorphAddInMainLoop` (both advance by the useful DT, so they left the render). Draw:
@@ -576,7 +576,7 @@ feature, work starts now, one step per session.
      turns the camera superobject's global matrix into the GLI camera matrix (axes swapped,
      inverted) and sets it on the viewport; the draw reads it in `HIE_fn_bInitCameraMatrixStack`
      and in `GEO_fn_vComputeCameraParametersForCulling` (`Sectmir.c`). The camera's sector and
-     position for the send come from its global matrix and `SectInfo` (`GAM_fn_vEngine`).
+     position for the send come from its global matrix and `SectInfo` (`fn_vEngine`).
    - **Global matrices** are read by the draw for culling (`GEO_lCullingSphereNoMMM`, static
      children's boxes), lights per character (`POS_fn_vMulMatrixVertex` of the sphere centre),
      shadows (`SHW_fn_vDrawShadow`), mirrors (`Sectmir.c`). `HIE_fn_vPushMatrix` recomputes a
@@ -915,7 +915,7 @@ Boat01, Water_10, Learn_10, Chase_10, Vulca_10, GLob_10, Seat_10, Whale_00; 60 f
 
 **Step 3: level load outside the texture load (`Rayman2.exe/src/GLI/cluster3_texture_table.c`,
 done 01.12.2026).** Same sweep and machine, define on, temporary sub-chronos in the level init
-(`fn_vInitLevelLoop`), in the command reader of the level's DSB (`GAM_PC_fn_vProcessExternalCtrlCmds`)
+(`fn_vInitLevelLoop`), in the command reader of the level's DSB (`SNA_fn_vReadSectionFromDscFile`)
 and in the loading-screen image load; ten loads, ms per level:
 - Level init, about 385: the DSB commands at its start about 105, the level's SNA load 10, the
   GPT 1, the textures 250 (`DrvTexture`, the bar refreshes inside), sound, objects and cameras
@@ -942,7 +942,7 @@ and in the loading-screen image load; ten loads, ms per level:
 01.12.2026).** Same sweep and machine, define on, temporary sub-chronos in the driver's texture
 loop and in the GF reader; ms per level:
 - The texture load (`DrvTexture`, about 325 in these runs): the engine's texel read 131, of it
-  the `.gf` file load (`FIL_LoadGFLikeImageToRecord`) 124; `glTexImage2D` 92; the conversion 47.
+  the `.gf` file load (`FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture`) 124; `glTexImage2D` 92; the conversion 47.
 - The `.gf` load (second run, slower overall: 140 per level): the open 6, the close under 1,
   the cache fills (`fread`, XOR and checksum) 17, the rest, about 117, the RLE decode itself:
   every byte of the file (code, value, count) is a call of `FIL_fn_lReadFileInConcatFile`
@@ -1222,7 +1222,7 @@ nothing left is large:
   `ASAN_OPTIONS` `log_path` (quoted, the path has a colon), `windows_hook_rtl_allocators=true`,
   `detect_stack_use_after_return=1`). Two findings: an overlapping `memcpy` in the camera's
   history shifts (original engine source; BUGS.md #9, fixed) and the centre vector of
-  `HIE_fn_vSendSuperObjectToViewport` kept in three locals (a decompilation difference; decomp
+  `fn_vSendOneModuleToViewPort` kept in three locals (a decompilation difference; decomp
   request item 7). After both, every scenario ends without a report and equals `base_modern`. With
   the fix, SDL, MSVC, ANSI and VC5 equal their baselines; clang-cl changed as intended (its inlined
   copy ran from the end and corrupted one history entry per call), `base_clang` re-recorded (twice, identical) at 409d70b and
@@ -1276,7 +1276,7 @@ nothing left is large:
   `GLI/Texture.c` `gli_ftol_truncate` (asked of the decomp: use the MTH forms);
   `AI/FuncRay2.c` `fn_p_stGetCPUCounter` (`rdtsc`, a debug AI function: needs a timer branch),
   `SND/SND.c` `SND_pc_fn_vProbeCpu` (CPUID/MMX, chooses the sound driver: sound task),
-  `MMG/SNA.c` `SNA_PC_bOpenFile` `__asm int 3` (bad open mode: needs a branch per target).
+  `MMG/SNA.c` `SNA_fn_bFOpen` `__asm int 3` (bad open mode: needs a branch per target).
   **Done (26.11.2026):** the decomp added `MTH_def.h` in the original's form (upstream b102d4d,
   with the `CAM_Tool.c` copy removed and the MTH copies in `Function.c`, `pc_light_pipeline.c`,
   `effect.c` replaced by the MTH forms). The fork adds `MTH_C_DEV` beside `MTH_PC_DEV` (targets
@@ -1743,7 +1743,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
      non-static inline function); a call not inlined would not link. Needs the target's `INLINE`
      form (or `-fgnu89-inline`), decided with the CMake branch.
    **Unfenced asm and `ui64`, 28.11.2026.** `AI/FuncRay2.c` `fn_p_stGetCPUCounter` (`rdtsc`) and
-   `MMG/SNA.c` `SNA_PC_bOpenFile`'s `__asm int 3` take a branch beside the asm on the targets
+   `MMG/SNA.c` `SNA_fn_bFOpen`'s `__asm int 3` take a branch beside the asm on the targets
    without x86 inline assembly (fence `WIN64 || LINUX || OSX || PSP || WIIU`, as
    `SND_pc_fn_vProbeCpu`): the counter in the original's form, `TMR_fn_ulFastGetInternalCounter`
    (new `TMR/Specif/counter.h`; defined in `TMR/sdl_timer.c`, and in `GLI/timer_sub2.c` for a
@@ -1917,7 +1917,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    swaps the engine's `.dll` for `.so`, the module builds without the `lib` prefix, and its
    `DllMain` work (`GLI_vInitDllInfo`) runs from a load-time constructor (without it the name check
    fails: "Graphics Dll not found"). First boot (WSLg, retail data in an ext4 sandbox) gets past
-   `GAM_PC_fn_vLoadGliDll` and stops at `GAM_PC_fn_vOpenDsbFile` ("Please insert the CD":
+   `GAM_PC_fn_vLoadGliDll` and stops at `SNA_fn_vOpenDscFile` ("Please insert the CD":
    `Data\Game.dsb`).
    **Windows paths on Linux, 29.11.2026** (user: path seam before the user folder). The original's
    console targets supply the shared code's C runtime file calls themselves (`LDR/Specif/u_files.h`
@@ -1947,7 +1947,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    - Microsoft C runtime behaviours the shared code relies on, given by the target's C runtime layer
      (`LDR/Specif/u_script.h`, 53d092d): `rand` with 15-bit results (glibc: 31; AGO scales by
      1/32767, the loading-screen pick and RND's table use it) and `sprintf` with the buffer as an
-     argument (`GLI_PC_fn_vLoadProgressUiImage`: glibc lost the prefix, the vignette was not found,
+     argument (`VIG_fn_vLoadBMPVignette`: glibc lost the prefix, the vignette was not found,
      the first level load faulted).
    - The harness's virtual clock used the system's counter rate (Windows 10 MHz, Linux 1 GHz), so
      the frame length rounded differently: fixed rates while a run is active (a5bb0e9; Windows
@@ -2126,7 +2126,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   **Decided 01.12.2026 (user): widen at load.** Inventory (01.12.2026, measured):
   - Relocation tables (`.rtb` = `.sna` blocks, `.rtp` = `.gpt`, `.rts` = `.snd`, `.rtt` = `.ptx`;
     no `.rtl` read by any level): Fix offline from its table files (parsed to the last byte), the
-    70 levels by a temporary log in `SNA_PC_pReadGptTable` / `SNA_PC_vLoadAndRelocate` over one
+    70 levels by a temporary log in `SNA_fn_pLoadRelocationTable` / `SNA_fn_bReadAllMemoryBlocks` over one
     chained sweep on the Linux i686 build (not committed; the Fix rows of the log equal the
     offline parse). Fix: 30,100 pointer slots, `.sna` 29,495 in 5 blocks (module/block 4/0 9,687,
     5/1 10,007, 6/0 311, 13/0 3,207, 14/0 6,283; 7,682,588 bytes), `.gpt` 67, `.snd` 281, `.ptx`
@@ -2152,11 +2152,11 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
     fill it field by field from the stored structure, load referenced objects through their own
     loaders). The 64-bit branch follows that: per-module `Specif` loaders that read a structure
     at its retail offsets from the 32-bit image and build the native one, memoised by source
-    address, beside the PC branch (`SNA_PC_vLoadAndRelocate` unchanged), as the Dreamcast loader
+    address, beside the PC branch (`SNA_fn_bReadAllMemoryBlocks` unchanged), as the Dreamcast loader
     (`GAM/Specif/DC*.c`) already does for its images.
   **Step 1 done (01.12.2026): images, slot sets, memo, roots, coverage report.** Option
   `RAYMAN2_WIDE_LEVELS` (CMake `R2_WIDE_LEVELS`, off). `MMG/SNA_wide.c`: after
-  `SNA_PC_vLoadAndRelocate` (unchanged) the same `.sna` file is read again with the same load key
+  `SNA_fn_bReadAllMemoryBlocks` (unchanged) the same `.sna` file is read again with the same load key
   and its table: each block kept as the file holds it (unrelocated) with its slots (sorted, a
   reached bit each); readers for a dword, a `long` (4 bytes, sign-extended) and a pointer slot (its
   source address, 0 for a null slot; marks it reached, counts pointer reads off a slot and slots
@@ -2857,7 +2857,7 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   **Steps 25-26 (02.12.2026).** Upstream f42b901d merged (Fields.c, cineinfo.c in the original's
   form; FIX #4, #9 re-applied; GAM_types.h CollSet init prototypes take tdeObjectTreeInit, order
   M82). Step 25: the text geometric objects and the magic mirror's geometric object (the root
-  named "text font" before: GLI_PC_fn_vDisplayMagicMirror's object, +0x14 its elements). On x86
+  named "text font" before: GLI_fn_vDisplayMenuBackground's object, +0x14 its elements). On x86
   the PC's fix and game cameras lie at the mirror object's address and in its points (gdb
   watchpoint): GLI_xAdjustCameraToViewport2 writes their translation into points 3-4 and 22-23
   before the first level, so the object is not checked. Step 26: the key and pad name table
@@ -3895,7 +3895,7 @@ reproducing the CPU's clip per triangle. The DEVIATIONS row of VK1 (V1h) records
   between `xIntensity_Min` and `xIntensity_Max`; without painting only points whose normal's
   local z sign differs, weighted by |n.z|; whole object skipped when its sphere overlaps the
   light's radius (as coded).
-  Then the water depth colour (`GLI_PC_fn_vAddWaterDepthColorToVertices`: points below the
+  Then the water depth colour (`GLI_vFogWaterPlaneEffect`: points below the
   water plane get the depth colour, linear to `GLI_PC_g_xWaterDepthColorRange`).
 - *Fog* (the driver's `GLI_DRV_vComputeFogEffect`): per point from camera-space z, a linear
   ramp between the fog's offset and end, stored as the alpha byte of `GLI_aDEF_stColorsRLIS`.
@@ -3974,9 +3974,9 @@ branch: compare native suites with `--present 1` or `--report drv.3d`.
 listed light, enabled or not, per object sent through the light pipeline; a temporary count):
 the 5 suite scenarios and 70 levels' first 120 frames list 174 594 parallel, 218 393 spherical
 and 107 500 ambient light entries, and no spot or box light. A shader form of
-`GLI_PC_fn_vAccumulateLightPointVertices` (spot, cone and distance falloff, normal weight, the
+`GLI_vSendObjectToHotSpotLight` (spot, cone and distance falloff, normal weight, the
 light depth map `stZBuffer` sampled per vertex through `MTH_fn_fInverseOpt`, whose truncation
-picks the cell) and of `GLI_PC_fn_vAccumulateLightBoxAttenuatedVertices` (box, three ramps in the
+picks the cell) and of `GLI_vSendObjectToParallelLightOtherType` (box, three ramps in the
 light's space) would have nothing to be checked against, so it is not written (open question
 above). `GLI_fn_vHwSetObjectLighting` keeps marking a draw lit on the CPU when either type lights
 its object: V1e5 keeps the CPU's colours for such draws. The CPU-lit points left (0.82 M of
@@ -4545,7 +4545,7 @@ drafts), action `R2:AdvancedSettings:HighFps` switches `GLI_PC_fn_vSetHighFrameR
 -> `HighFrameRate=1`, `VSync=0`.
 **Interpolation entry (T4, 09.12.2026).** "INTERPOLATION - ON/OFF" (text 19005, five languages,
 drafts), fourth entry, child of High FPS; ubi.ini `Interpolation` (default 1). The switch is HIE's
-(`HIE_fn_vSetBlendOn`, `HIE/HieBlend.c`); off, `GAM_fn_vEngine` skips the step's snapshot and the
+(`HIE_fn_vSetBlendOn`, `HIE/HieBlend.c`); off, `fn_vEngine` skips the step's snapshot and the
 blend, so every draw shows the step (animation-frame interpolation, PLAN "Interpolate animation
 frames", goes under the same switch). Proof (GL3 suite, `R2_REGRESS_DRAWS=2`, drv fields
 reported): `R2_REGRESS_BLEND=0.5` differs from 1 in `drv.3d`/`drv.2d` in all 5 scenarios;
@@ -4954,7 +4954,7 @@ hot switch as it is; those objects are right again from the next level load.
     into the engine structure at +0x2CE, with the bytes of dwords 32 and 33 beside; dword 35
     the fix's animation events (36 their count), 41 as found before (below the fix image).
     Which PC global each console global is: still to identify (the PC's fix GPT order is
-    `GAM_PC_fn_vLoadFixStreams`: identity matrix, 50 matrix stack entries, matrix count, two
+    `fn_vLoadFix`: identity matrix, 50 matrix stack entries, matrix count, two
     collision objects, the 0xAC block, key and pad define, input structure, entry elements,
     font block, stacks, 13 animation bank pointers).
   - Level header reader (`FUN_8c03b6e0`): dwords 0-9 into ten consecutive globals, the one
@@ -4978,7 +4978,7 @@ hot switch as it is; those objects are right again from the next level load.
     in the image), 8140 the `p_xEvent` of animation event table entries (the events' sounds),
     197 others. With "Dreamcast levels without script sound first" they stay 0, which the PC
     engine takes: a sound request with a NULL event returns at once (`EVT_FANTOME_PTR` is NULL in
-    `SND_fn_lSendRequestSoundIndexed`; animation events go through it from `fn_vPlayEvent`).
+    `SND_fn_lSendRequestChannelSound`; animation events go through it from `fn_vPlayEvent`).
 - **4.3c plan (user, 30.11.2026):** one sub-step per session: c1 the header map below (offline);
   c2 the hooks (the two fenced calls, file and memory modules, relocation and conversion at
   load, the PC globals filled from the map, the design-variable copy), measured by the Menu
@@ -4987,14 +4987,14 @@ hot switch as it is; those objects are right again from the next level load.
   computed at load** (user decision): in Dreamcast mode the PC level scripts are read too and
   the button nodes matched by tree position, so the PC data stays needed beside `DCDATA`.
   **Hooks (order M72 to the decomp, 30.11.2026):** `fn_vDCLoadFix` as the last statement of
-  `GAM_PC_fn_vLoadFixStreams`, `fn_vDCLoadLevel` in `fn_vInitLevelLoop` after the level's
+  `fn_vLoadFix`, `fn_vDCLoadLevel` in `fn_vInitLevelLoop` after the level's
   `.snd` read (before the map-loaded inits). Both run after the PC's own reader, which keeps
   the PC's input (it lives in the PC fix) and the PC level's scripts for the input map; in
   Dreamcast mode they replace the globals the PC reader filled, else they return. Cost: the PC
   data loads too.
 - **4.3c1, the header map (30.11.2026):** every dword the console's fix loader
   (`FUN_8c03af20`) and level loader (`FUN_8c03b6e0`) reads, with the PC global the PC's
-  `GAM_PC_fn_vLoadFixStreams` / level GPT reader (`fn_vInitLevelLoop`) fills. How each row is
+  `fn_vLoadFix` / level GPT reader (`fn_vInitLevelLoop`) fills. How each row is
   known: **code** (the console's loader or the code using the global), **data** (values on
   Menu and Morb_00), **order** (only the PC's order; to confirm in c2). The console's loader
   copies blocks by pointer (`memcpy(global, header[n], size)`); the PC reads them inline.
@@ -5120,7 +5120,7 @@ hot switch as it is; those objects are right again from the next level load.
   B_DISC, procedure 454 STAFF_10).
   Measured (`build-dc`): the Menu's scripts run past the first fault (procedure 0x1AD), frames
   run for about 5 s; then an animation event plays a Dreamcast sound event through the PC's
-  sound module (`SND_fn_lSendRequestSoundIndexed`, `fn_vPlayEvent`): the sound step.
+  sound module (`SND_fn_lSendRequestChannelSound`, `fn_vPlayEvent`): the sound step.
   **Open rows (c2b):** what each dummied row should do on the PC (for now: nothing, parameters
   skipped, functions 0, conditions true as the original's dummy; the Menu's controller and
   memory-card conditions 129-132 are then all true). Candidates to give a PC behaviour later:
@@ -5378,7 +5378,7 @@ relative to sound and the GL driver is the user's call.
 
 **Result (09.12.2026, built).** New `GAM/PlayAnim/PlaBlend.c` (`RAYMAN2_HIGH_FRAMERATE`, no define
 of its own); `HieBlend.c` takes a drawn matrix per kept superobject for one draw
-(`HIE_fn_bSetDrawnLocalMatrix`), used in place of the blend from the previous step; `GAM_fn_vEngine`
+(`HIE_fn_bSetDrawnLocalMatrix`), used in place of the blend from the previous step; `fn_vEngine`
 keeps the anim player's time per step (`PLA_fn_vKeepStepTime`) and, when `HIE_fn_bBeginBlend` says
 the draw is blended, evaluates the characters (`PLA_fn_vBlendAnimations`). The evaluation lives
 in the PLA module (it reads the anim tables); the HIE side only swaps matrices.

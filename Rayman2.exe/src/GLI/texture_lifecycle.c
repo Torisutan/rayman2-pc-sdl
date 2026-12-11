@@ -5,7 +5,7 @@
 
 void __cdecl GLI_PC_fn_vUnLoadTexturesViaSlot(void);   /* 0x004269a0 */
 void __cdecl GLI_PC_fn_vSetLodOfAllTextures(void);     /* 0x00426940 */
-void __cdecl GLI_PC_fn_vDownLoadAllTextures(int bReload); /* 0x00426a00 */
+void __cdecl GLI_vDownLoadTexture(int bReload); /* 0x00426a00 */
 long __cdecl GLI_PC_fn_lReduceTexturesToVramBudget(void); /* 0x0042d270 */
 
 extern long GLI_PC_g_lTexturesMemMode;
@@ -100,7 +100,7 @@ void __cdecl GLI_vComputeTextures(void)
     GLI_PC_fn_vResetAllTexturesToFullSize();
     GLI_PC_fn_lReduceTexturesToVramBudget(); /* 0x0042d270 */
     GLI_PC_fn_vSetLodOfAllTextures();        /* 0x00426940 */
-    GLI_PC_fn_vDownLoadAllTextures(0);       /* 0x00426a00 */
+    GLI_vDownLoadTexture(0);       /* 0x00426a00 */
 }
 
 void __cdecl GLI_PC_fn_vUnLoadTexturesViaSlot(void)
@@ -124,7 +124,7 @@ void __cdecl GLI_PC_fn_vFreeConvertBufferAndConcatFile(void)
     FIL_fn_vFreeGlobalHandleToFileInConcatFile();
 }
 
-void __cdecl GLI_PC_fn_vDownLoadAllTextures(int bReload)
+void __cdecl GLI_vDownLoadTexture(int bReload)
 {
     GLI_PC_fn_vAllocConvertBufferMipMapping();
     FIL_fn_vInitGlobalHandleToFileInConcatFile();
@@ -136,7 +136,7 @@ void __cdecl GLI_PC_fn_vDownLoadAllTextures(int bReload)
 
 void __cdecl GLI_vReloadTextures(void)
 {
-    GLI_PC_fn_vDownLoadAllTextures(1);        /* 0x00426a00 */
+    GLI_vDownLoadTexture(1);        /* 0x00426a00 */
 }
 
 long __cdecl GLI_PC_fn_lReduceTexturesToVramBudget(void)

@@ -29,8 +29,8 @@ void __cdecl RND_fn_vFirstInitRandom(void)
 RND_tdxHandleToRandomIndex __cdecl RND_fn_hReserveANewHandleIndex(void)
 {
     if (RND_g_stRandomStructure.hLastUsedIndex > RND_C_MaxIndex) {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(7, g_ucRNDModuleId, 0, 5,
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(7, g_ucRNDModuleId, 0, 5,
                                 -1, 0xff, 0xff, (char *)0);
     }
     RND_g_stRandomStructure.hLastUsedIndex++;

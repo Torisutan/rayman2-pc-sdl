@@ -538,9 +538,9 @@ void __cdecl fn_vSendBackGroundColor(HIE_tdstSuperObject *hSprObjSector)
 }
 
 /* 0x00429F70 */
-unsigned char __cdecl GLI_PC_fn_bSubmitAngleQuad(void *hCamSector, void *hCamera, void *p_stVpt);
+unsigned char __cdecl fn_bDisplaySky(void *hCamSector, void *hCamera, void *p_stVpt);
 
-extern void __cdecl GLI_PC_fn_vDisplayMagicMirror(void *pvParam);
+extern void __cdecl GLI_fn_vDisplayMenuBackground(void *pvParam);
 
 #include "GAM/ErrGame.h"
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -561,7 +561,7 @@ static unsigned char GAM_gs_bLastDrawShown = 1;
 #define M_IfCannotDoDraw()      if ( 0 )
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
-void GAM_fn_vEngine(void)
+void fn_vEngine(void)
 {
 
     /* 0x00429F70 */
@@ -723,9 +723,9 @@ void GAM_fn_vEngine(void)
         PRF_fn_vStopChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 
         if (GAM_g_ucMirrorDisplayMode)
-            GLI_PC_fn_vDisplayMagicMirror(&g_stEngineStructure.stFixViewportAttr);
+            GLI_fn_vDisplayMenuBackground(&g_stEngineStructure.stFixViewportAttr);
         else
-            GLI_PC_fn_bSubmitAngleQuad(hCamSector, hCamera, &g_stEngineStructure.stViewportAttr);
+            fn_bDisplaySky(hCamSector, hCamera, &g_stEngineStructure.stViewportAttr);
     }
 }
 

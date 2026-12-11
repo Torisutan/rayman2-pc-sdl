@@ -13,7 +13,7 @@
 #include <string.h>
 #include <time.h>
 
-void __cdecl GLI_PC_fn_vLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject, char *p_szName, int iFmt)
+void __cdecl VIG_fn_vLoadBMPVignette(struct GLI_PC_stProgressUi *p_stUiObject, char *p_szName, int iFmt)
 {
     char                  szFile[260];
     char                  szFile2[260];
@@ -30,8 +30,8 @@ void __cdecl GLI_PC_fn_vLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiOb
     p_szOut = szFile;
     if (iFmt != 1 && iFmt != 2 && iFmt != 3)
     {
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(10, GLI_PC_g_ucErrorChannelId, 0, 6, -1, 0xff, 0xff, NULL);
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(10, GLI_PC_g_ucErrorChannelId, 0, 6, -1, 0xff, 0xff, NULL);
     }
     if (GLI_PC_fn_szStristr(p_szName, "Random") != NULL)
     {
@@ -57,7 +57,7 @@ void __cdecl GLI_PC_fn_vLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiOb
         p_szDot = strrchr(szFile, '.');
         strcpy(p_szDot, ".gf");
     }
-    FIL_LoadGFLikeImageToRecord(GLI_PC_g_hCdFallbackFile, FIL_PC_fn_szGetDirectoryOfVignettes(), p_szOut, &stGF);
+    FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(GLI_PC_g_hCdFallbackFile, FIL_PC_fn_szGetDirectoryOfVignettes(), p_szOut, &stGF);
     if (stGF.p_ucBitMap != NULL)
         GLI_PC_g_p_ucLoadingScreenBitmap = stGF.p_ucBitMap;
     p_stUiObject->p_vBuffer = GLI_PC_g_stProgressUi.p_vBuffer;
@@ -127,7 +127,7 @@ char * __cdecl GLI_PC_fn_szStristr(char *szHaystack, char *szNeedle)
 void __cdecl GLI_PC_fn_vResetAndLoadProgressUiImage(struct GLI_PC_stProgressUi *p_stUiObject, char *p_szName, int iFmt)
 {
     GLI_PC_fn_vDisableProgressUiAndClearName(p_stUiObject);
-    GLI_PC_fn_vLoadProgressUiImage(p_stUiObject, p_szName, iFmt);
+    VIG_fn_vLoadBMPVignette(p_stUiObject, p_szName, iFmt);
 }
 
 void __cdecl GLI_PC_fn_vSetProgressUiNameAndFormat(struct GLI_PC_stProgressUi *p_stUiObject, char *p_szName, long lMode)

@@ -195,7 +195,7 @@ long __cdecl pc_GLI_bGetResolutionSize(long lMode, long *p_lWidth, long *p_lHeig
 }
 
 /* 0x00422270 */
-long __cdecl pc_GLI_bGetResolutionName(long lMode, char *szName)
+long __cdecl GLI_fn_lGetDisplayModeDescription(long lMode, char *szName)
 {
     long lWidth, lHeight;
 
@@ -236,7 +236,7 @@ long __cdecl GLI_PC_fn_bApplyDeferredMode(void)
 }
 
 /* 0x00422360 */
-long __cdecl pc_GLI_lSaveVideoModeToConfig(void)
+long __cdecl GLI_fn_iSaveCurrentDisplayMode(void)
 {
     char szMode[32];
 

@@ -88,7 +88,7 @@ void *GAM_PC_g_pvGliLoadExit;     /* 0x00511334 */
 long GAM_PC_g_lSoundOnHD;    /* 0x004A6ADC */
 long GAM_PC_g_lComplete;     /* 0x004A6AE0 */
 
-void __cdecl GAM_PC_fn_vLoadExternalCtrlSoundBanks(void);
+void __cdecl SNA_fn_vReadLevelDescLevelSoundBanks(void);
 
 #include "GAM/GamOpt.h"
 #include "GLD/GLD_Pu1.h"
@@ -115,6 +115,6 @@ extern long __cdecl SND_pc_fn_lGetTwicePlus25(void);                           /
 void GLI_PC_fn_vFirstInitErrAndMemory(void);
 void GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
 void GAM_fn_vReadUbiIniFileForGame(void);
-void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short nCount);
+void __cdecl SNA_fn_vReadSectionFromDscFile(short nCount);
 
 #include "GAM/a3x_mem.h"

@@ -24,6 +24,6 @@ ISI_tdstColor *ISI_PC_fn_d_stCreateVertexColorsOfLOD(ACP_tdxHandleToRadiosity hR
 ISI_tdstColor *ISI_PC_fn_d_stGetVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
 ACP_tdxIndex __cdecl ISI_PC_fn_xGetNumberOfVerticesOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
 void ISI_PC_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc, long lCount);   /* 0x00431400 */
-void ISI_PC_fn_vStoreScaledShortRecords(short *psDst, const float *pfSrc, long lCount);
+void ISI_ColGEOToISI(short *psDst, const float *pfSrc, long lCount);
 
 #endif

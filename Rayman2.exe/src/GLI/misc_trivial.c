@@ -62,7 +62,7 @@ long GLI_PC_g_lTexturesMemMode = 6;   /* 0x004a077c */
 #include "GLI/VisuS_st.h"
 
 /* 0x426B80 */
-extern ACP_tdxBool HIE_PC_fn_bIntersectMatrixSegmentInCameraSector(POS_tdstCompletePosition *p_stMatA,
+extern ACP_tdxBool HIE_fn_bIsSegmentIntersectedInCameraSector(POS_tdstCompletePosition *p_stMatA,
                                                                    POS_tdstCompletePosition *p_stMatB);
 
 /* 0x00408580 */
@@ -444,7 +444,7 @@ void __cdecl GLI_vInitLensFlare (void)
 #include "GMT/GmtFunct.h"
 
 /* 0x00428F10 */
-void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(struct GLD_tdstViewportAttributes_ *p_stVpt,
+void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
                                              struct GEO_tdstGeometricObject_ *p_stObj,
                                              GEO_tdstIndexedSprite *p_lSprite,
                                              struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
@@ -492,7 +492,7 @@ void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(struct GLD_tdstViewportAttributes_ *
             cFlagNew = GLI_PC_g_stLensFlareTab.bIntersect[ulIdxU];
             bSkipStore = 1;
         } else {
-            ulRes = (unsigned long)HIE_PC_fn_bIntersectMatrixSegmentInCameraSector(
+            ulRes = (unsigned long)HIE_fn_bIsSegmentIntersectedInCameraSector(
                         p_stGlobals->gs_st_CameraMatrix,
                         p_stGlobals->gs_st_CurrentMatrix);
             cFlagNew = (unsigned char)ulRes;
@@ -505,7 +505,7 @@ void __cdecl GLI_PC_fn_vDrawSpriteFlashQuad(struct GLD_tdstViewportAttributes_ *
             GLI_PC_g_stLensFlareTab.bIntersect[ulIdxU] = cFlagNew;
         }
     } else {
-        ulRes = (unsigned long)HIE_PC_fn_bIntersectMatrixSegmentInCameraSector(
+        ulRes = (unsigned long)HIE_fn_bIsSegmentIntersectedInCameraSector(
                     p_stGlobals->gs_st_CameraMatrix,
                     p_stGlobals->gs_st_CurrentMatrix);
         cFlagNew = (unsigned char)ulRes;
@@ -630,7 +630,7 @@ void GLI_vDrawIndexedSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
         xV90 = -pVec[1];
 
         if ((*pObj->d_xSpriteDrawMode &GEO_C_lSpriteDrawModeLensFlare) != 0) {
-            GLI_PC_fn_vDrawSpriteFlashQuad(p_stVpt, p_stObj, p_lSprite, p_stGlobals);
+            GLI_vDrawLensFlare(p_stVpt, p_stObj, p_lSprite, p_stGlobals);
             return;
         }
 

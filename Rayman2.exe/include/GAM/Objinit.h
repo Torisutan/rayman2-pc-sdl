@@ -53,9 +53,6 @@ void fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType,HIE_tdxHandleToSu
 extern CPA_EXPORT void fn_vAddChildToSuperObject(HIE_tdxHandleToSuperObject hChild,char *szFamily,char *szModel,char *szPersonal);
 extern CPA_EXPORT void fn_vInitOneObject(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjIniType);
 
-/* 0x00407920 */
-void __cdecl GAM_PC_fn_vFreeLevelMemoryUseFix(void);
-
 #if defined(__cplusplus)
 }
 #endif

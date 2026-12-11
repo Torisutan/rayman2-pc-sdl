@@ -142,7 +142,7 @@ unsigned char SND_CALL SND_fn_ucPositionToDolby(SndVector *src, SndVector *mic,
                                                  SndVector *mic_nor);
 
 /* 0x00452D50 */
-long __cdecl SND_fn_lSendRequestSoundIndexed(long lPcExtra,SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,void *proc);
+long __cdecl SND_fn_lSendRequestChannelSound(long lPcExtra,SND_tdxHandle indice,long type,SND_tduRefEvt evt,long prio,void *proc);
 
 /* 0x00451E20 */
 void __cdecl stop_un_son_objet(SND_tdxHandle indice,long type,SND_tduRefEvt evt);

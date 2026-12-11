@@ -61,9 +61,9 @@ unsigned long __cdecl SNA_PC_bIsBlockInLoadList(unsigned char _ucModuleId,
                                                 char _cBlockId);  /* 0x0044D430 */
 void          __cdecl SNA_PC_vInitLoadLists(void);               /* 0x0044D4A0 */
 void          __cdecl SNA_PC_vFreeGptTable(SNA_PC_tdstGptTable *_p_stGpt); /* 0x0044DDE0 */
-SNA_PC_tdstGptTable *__cdecl SNA_PC_pReadGptTable(void);         /* 0x0044DC40 */
-unsigned char __cdecl SNA_PC_bOpenSnaFamilyFile(void *_p_stFile);/* 0x0044D990 */
-int           __cdecl SNA_PC_vLoadAndRelocate(char *_szFile);    /* 0x0044D4F0 */
+SNA_PC_tdstGptTable *__cdecl SNA_fn_pLoadRelocationTable(void);         /* 0x0044DC40 */
+unsigned char __cdecl SNA_fn_bGetHandleToRelocationTable(void *_p_stFile);/* 0x0044D990 */
+int           __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile);    /* 0x0044D4F0 */
 
 void          __cdecl SNA_PC_vRawReadGptFile(void *_p_vBuffer,
                                              unsigned long _dwBytes);   /* 0x0044CFA0 */

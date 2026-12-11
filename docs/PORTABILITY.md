@@ -34,7 +34,7 @@ State: 26.11.2026, `main` at ff1a53e, upstream 27c4e53. Rerun the measurement af
 
 The level files are memory images (architecture.md section 4 "Relocation"): `.sna` blocks are
 copied into MMG blocks as they are, and the relocation tables name the 4-byte slots that hold
-pointers, to which the block's shift is added (`MMG/SNA_reloc.c` `SNA_PC_vLoadAndRelocate`).
+pointers, to which the block's shift is added (`MMG/SNA_reloc.c` `SNA_fn_bReadAllMemoryBlocks`).
 `.gpt` is read dword by dword into engine globals (`SNA_PC_ulReadAndRelocateLong`, 20 calls: 19 in
 `GAM/GAM_engine.c`, 1 in `GAM/GAM_levelload.c`).
 
@@ -63,7 +63,7 @@ not occur on x86, plus **12 narrowings** of `size_t`/`intptr_t` results to 32 bi
 - **The original engine's interfaces carry handles in `long`:** sound voices and object ids
   (`SND_fn_lSendRequestSound`, `SND_fn_vStopSnd`, `SND_fn_lPlaySnd`: `SND/sndplay.c`,
   `SND/sndtheme.c`, callers in `AI/Procedure.c`, `GAM/Objinit.c`), the AI value union (pointers in
-  `uParam.lValue`: `AI/Procedure.c`, `AI/AICond.c`), error reports (`ERM_fn_vUpdateLastError`
+  `uParam.lValue`: `AI/Procedure.c`, `AI/AICond.c`), error reports (`Erm_fn_v_UpdateLastError`
   takes an `unsigned long` object), the MMG allocator's block chain (`unitAlloc` =
   `unsigned long`, `MMG/CpaMmg.h`: `MMG/MMG_alloc.c`, `MMG/MMG_pool_alloc.c`), the window and
   instance handed out by `GAM_PC_fn_vGetAppContext` (`GAM/pc_winmain.c:106-107`). On a 64-bit

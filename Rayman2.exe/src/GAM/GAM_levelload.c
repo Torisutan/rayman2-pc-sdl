@@ -59,7 +59,7 @@ static long GAM_PC_g_lLevelLoadFlag = 1;
 
 extern void __cdecl GAM_PC_fn_vOpenDsbAndReadStateDword(unsigned long ulArg);
 
-extern void   __cdecl GAM_PC_fn_vProcessExternalCtrlCmds(short);
+extern void   __cdecl SNA_fn_vReadSectionFromDscFile(short);
 extern void __cdecl GAM_PC_fn_vCloseExternalCtrlFile(void);
 #include "FIL/File.h"
 #include "GLI/misc_trivial.h"

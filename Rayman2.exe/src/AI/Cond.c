@@ -940,29 +940,54 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAlw_IsMine(
 }
 
 /* 0x0048B000 */
-AI_tdstNodeInterpret *__cdecl AI_fn_p_st_pc_ReportSurfaceMaterialCondition(
+AI_tdstNodeInterpret *__cdecl fn_p_stZDMCollideWithObstacle(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     AI_tdstGetSetParam stParam;
-    enum tdeCondId_    eCondId = M_eCondIdInterpret(p_stTree - 1);
-    DNM_tdstReport    *p_stDynamReport;
-    unsigned long      ulSurfState;
+    GMT_tdxMask xTestMask;
+    unsigned long ulSurfState;
+    DNM_tdstReport *p_stDynamReport;
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 
-    p_stDynamReport = fn_pstGetDNMReport(p_SuperObjPerso);
-    if (p_stDynamReport == NULL) { *p_lValue = (long)FALSE; return p_stTree; }
+    M_EvalNextParameter(&stParam);
+
+    if ((p_stDynamReport=fn_pstGetDNMReport(p_SuperObjPerso))==NULL)
+    {
+        *p_lValue = (long)FALSE;
+        return p_stTree;
+    }
 
     ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
-    *p_lValue = (long)FALSE;
+
+    xTestMask = (GMT_tdxMask) M_GetSetParam_xMaskValue(&stParam);
+    *p_lValue = FALSE;
+
     switch (eCondId)
     {
-    case eCond_IsZDMCollideWithObstacle:if (ulSurfState == C_WOT_ulNoObstacle) return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetObstacle(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
-    case eCond_IsZDMCollideWithWall:if ((ulSurfState & C_WOT_ulWall) == 0)  return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetWall(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
-    case eCond_IsZDMCollideWithGround:if ((ulSurfState & C_WOT_ulGround) == 0)  return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
-    case eCond_IsZDMCollideWithCeiling:if ((ulSurfState & C_WOT_ulCeiling) == 0)  return p_stTree; *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetCeil(p_stDynamReport)), stParam.uParam.lValue); return p_stTree;
-    default:   return p_stTree;
+    case eCond_IsZDMCollideWithObstacle :
+        if (ulSurfState!=C_WOT_ulNoObstacle)
+            *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetObstacle(p_stDynamReport)), xTestMask);
+        break;
+
+    case eCond_IsZDMCollideWithWall :
+        if (ulSurfState & C_WOT_ulWall)
+            *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetWall(p_stDynamReport)), xTestMask);
+        break;
+
+    case eCond_IsZDMCollideWithGround :
+        if (ulSurfState & (C_WOT_ulGround ))
+            *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport)), xTestMask);
+        break;
+
+    case eCond_IsZDMCollideWithCeiling :
+        if (ulSurfState & ( C_WOT_ulCeiling))
+            *p_lValue = (long)fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetCeil(p_stDynamReport)), xTestMask);
+        break;
+    default:
+        break;
     }
+    return(p_stTree);
 }
 
 #include "DNM/DNM_types.h"
@@ -1462,39 +1487,43 @@ AI_tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
 }
 
 /* 0x0048B980 */
-AI_tdstNodeInterpret *__cdecl AI_fn_p_stIsNotInCollisionWith(
+AI_tdstNodeInterpret *__cdecl fn_p_stIsCollisionFlag(
     HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    void                *hCollSet;
+    HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
+    enum tdeCondId_				eCondId = M_eCondIdInterpret(p_stTree-1);
+    MS_tdxHandleToCollSet hCollSet;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
+    fn_vGetUltraOperatorPerso(fn_ucGetConditionUltraOperator(eCondId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    hCollSet = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_CollSet;
-
-    switch (eCondId)
+    hCollSet = M_GetMSHandle(hNewSuperObjPerso,CollSet);
+    switch( eCondId )
     {
     case eCond_NEstPasEnCollisionAvecMap:
-        *p_lValue = (long)(unsigned char)fn_bCollSetGetCharacterNoCollisionWithMap(hCollSet);
+        *p_lValue = fn_bCollSetGetCharacterNoCollisionWithMap( hCollSet );
         break;
+
     case eCond_NEstPasEnCollisionAvecProjectile:
-        *p_lValue = (long)(unsigned char)fn_bCollSetGetCharacterNoCollisionWithProjectile(hCollSet);
+        *p_lValue = fn_bCollSetGetCharacterNoCollisionWithProjectile( hCollSet );
         break;
+
     case eCond_NEstPasEnCollisionAvecSecondCharact:
-        *p_lValue = (long)(unsigned char)fn_bCollSetGetCharacterNoCollisionWithSecondaryCharacter(hCollSet);
+        *p_lValue = fn_bCollSetGetCharacterNoCollisionWithSecondaryCharacter( hCollSet );
         break;
+
     case eCond_NEstPasEnCollisionAvecMainCharact:
-        *p_lValue = (long)(unsigned char)fn_bCollSetGetCharacterNoCollisionWithMainCharacter(hCollSet);
+        *p_lValue = fn_bCollSetGetCharacterNoCollisionWithMainCharacter( hCollSet );
         break;
+
     case eCond_NEstPasEnCollisionAvecAutresSecteurs:
-        *p_lValue = (long)(unsigned char)fn_bCollSetGetCharacterNoCollisionWithOtherSectors(hCollSet);
+        *p_lValue = fn_bCollSetGetCharacterNoCollisionWithOtherSectors( hCollSet );
         break;
+
     default:
         break;
     }
-    return p_stTree;
+
+    return(p_stTree);
 }
 
 #include "GAM/Actions/3dData.h"

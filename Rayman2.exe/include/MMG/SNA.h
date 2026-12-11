@@ -32,25 +32,26 @@ typedef struct SNA_PC_tdstStream_
 } SNA_PC_tdstStream;
 
 #define SNA_PC_C_ulStreamSeed   0x6AB5CC79UL   /* 0x00450A1F */
+#define SNA_PC_C_ulSinusReadSize 0x200          /* 0x0044EB40 */
 
 size_t __cdecl SNA_fn_ulFRead(void   *_p_vBuffer,
                               size_t  _ulSize,
                               size_t  _ulCount,
                               void   *_p_stFile);
 
-unsigned char __cdecl SNA_PC_bGetFlagBit0(SNA_PC_tdstStream *_p_stFile);  /* 0x00450EB0 */
-unsigned char __cdecl SNA_PC_bGetFlagBit1(SNA_PC_tdstStream *_p_stFile);  /* 0x00450EC0 */
-unsigned char __cdecl SNA_PC_bGetFlagBit2(SNA_PC_tdstStream *_p_stFile);  /* 0x00450ED0 */
-void          __cdecl SNA_PC_vInitStream(unsigned char _ucFlags,
+unsigned char __cdecl SNA_fn_bFileUseChecksum(SNA_PC_tdstStream *_p_stFile);  /* 0x00450EB0 */
+unsigned char __cdecl SNA_fn_bFileUseEncryption(SNA_PC_tdstStream *_p_stFile);  /* 0x00450EC0 */
+unsigned char __cdecl SNA_fn_bFileUseProtection(SNA_PC_tdstStream *_p_stFile);  /* 0x00450ED0 */
+void          __cdecl SNA_fn_vInitFile(unsigned char _ucFlags,
                                          void *_p_stFile);         /* 0x00450A00 */
-unsigned char __cdecl SNA_PC_bOpenFile(const char *_szPath, char _cMode,
+unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
                                        unsigned char _ucFlags,
                                        void *_p_stFile);           /* 0x00450A80 */
 unsigned char __cdecl SNA_PC_bCloseFile(void *_p_stFile);         /* 0x00450C40 */
 
-unsigned char __cdecl SNA_PC_bRawReadPlain(void *_p_vBuffer, size_t _ulBytes,
+unsigned char __cdecl SNA_fn_bReadFromFile(void *_p_vBuffer, size_t _ulBytes,
                                            void *_p_stFile);       /* 0x004512C0 */
-unsigned char __cdecl SNA_PC_bRawReadDecode(void *_p_vBuffer, size_t _ulBytes,
+unsigned char __cdecl SNA_fn_bReadAndDecryptFromFile(void *_p_vBuffer, size_t _ulBytes,
                                             void *_p_stFile);      /* 0x00451090 */
 
 unsigned long __cdecl SNA_PC_ulSeek(void *_p_stFile, long _lDistance,

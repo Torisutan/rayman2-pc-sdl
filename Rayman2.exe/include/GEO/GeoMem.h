@@ -16,9 +16,9 @@
 #define E_uwGEODebugDynamicAllocation 8
 
 #include "ERM/CpaError.h"
-#define GEO_Erm_fn_vClearLastError(ch)  ERM_fn_vClearLastError(ch)
+#define GEO_Erm_fn_vClearLastError(ch)  Erm_fn_ClearLastError(ch)
 #define GEO_Erm_fn_vUpdateLastError(uwStart, ucModule, ulChannel, uwErr) \
-    ERM_fn_vUpdateLastError((uwStart), (ucModule), (ulChannel), (uwErr), -1, 0xff, 0xff, NULL)
+    Erm_fn_v_UpdateLastError((uwStart), (ucModule), (ulChannel), (uwErr), -1, 0xff, 0xff, NULL)
 
 #define GEO_M_CPAMalloc(Var, cast, ulSize, error) \
     { \

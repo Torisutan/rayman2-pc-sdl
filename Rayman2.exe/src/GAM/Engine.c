@@ -8,6 +8,7 @@
 #include "GAM/GamOpt.h"
 #include "GAM/ZeMem.h"
 #include "GAM/ObjType.h"
+#include "GAM/GameEng.h"
 #include "GAM/GAM_PC_session.h"
 #include "MGT/MGT_globals.h"
 #include "GAM/GAM_types.h"
@@ -67,7 +68,7 @@ static unsigned int gam_lcg_step(unsigned int seed)
 #include "MTH/MTH_fopt.h"
 #include "GLI/ui_state.h"
 
-extern void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds();
+extern void __cdecl SNA_fn_vReadSectionFromDscFile();
 #include "SND/sound3D.h"
 
 extern int __cdecl SND_fn_bInitDataLoadSnd(const char *_szFileTitle);
@@ -106,8 +107,6 @@ extern void (__cdecl *p_fn_vNetEngine)(void);    /* 0x0049F378 */
 extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
 extern void (*p_fn_vDisplayAll)();              /* 0x0049F380 */
 
-#include "MMG/CpaMmg.h"
-
 /* 0x0045EDA0 */
 void __cdecl GAM_PC_fn_vCreateEngineGameMaterial(void);
 
@@ -136,7 +135,7 @@ unsigned char GAM_fn_bIsDesInitMode(void)
     return ucReturn;
 }
 
-void GAM_fn_vChooseTheGoodInit(void)
+void fn_vChooseTheGoodInit(void)
 {
 
     /* 0x402710 */
@@ -182,7 +181,7 @@ void GAM_fn_vChooseTheGoodInit(void)
 
         GAM_fn_vActualizeAllGameViewportSize();
         fn_vInitGameLoop();                      /* 0x004030c0 */
-        p_fn_vEngine     = GAM_fn_vEngine;       /* 0x0049F37C */
+        p_fn_vEngine     = fn_vEngine;       /* 0x0049F37C */
         p_fn_vDisplayAll = fn_vDisplayAll;       /* 0x0049F380 */
         fn_vChangeEngineMode(E_EM_ModePlaying);
         fn_vValidateAllOption();
@@ -194,7 +193,7 @@ void GAM_fn_vChooseTheGoodInit(void)
 
     case E_EM_ModeEnterLevel:
         GAM_fn_vActualizeAllGameViewportSize();
-        p_fn_vEngine     = GAM_fn_vEngine;       /* 0x0049F37C */
+        p_fn_vEngine     = fn_vEngine;       /* 0x0049F37C */
         p_fn_vDisplayAll = fn_vDisplayAll;       /* 0x0049F380 */
         fn_vInitLevelLoop();                     /* 0x403730 */
         fn_vChangeEngineMode(E_EM_ModePlaying);
@@ -208,8 +207,8 @@ void GAM_fn_vChooseTheGoodInit(void)
         return;
 
     default:
-        ERM_fn_vClearLastError(0);
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x11,
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x11,
                                 -1, 0xff, 0xff, (char *)0);
         return;
     }

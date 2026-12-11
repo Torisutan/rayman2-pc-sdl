@@ -254,8 +254,8 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
         }
     }
 
-    ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x36, -1, 0xff, 0xff, NULL);
-    ERM_fn_vClearLastError(0);
+    Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x36, -1, 0xff, 0xff, NULL);
+    Erm_fn_ClearLastError(0);
     return NULL;
 }
 
@@ -281,8 +281,8 @@ void __cdecl fn_vKillAlwaysByPersonalType(tdObjectType otPersonalType)
     p_stEngineObject = (tdstEngineObject *)HIE_fn_hGetSuperObjectObject(h_SuperObject);
 
     if (p_stEngineObject->h_StandardGame->otObjectModelType == C_InvalidObjectType) {
-        ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x48, -1, 0, 0, NULL);
-        ERM_fn_vClearLastError(0);
+        Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x48, -1, 0, 0, NULL);
+        Erm_fn_ClearLastError(0);
     }
 
     g_stAlways.d_hAlwaysGenerator[ ulRank ] = NULL;

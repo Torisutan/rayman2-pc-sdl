@@ -81,19 +81,19 @@ void __cdecl GLI_PC_fn_vColorKeyNeighborhoodPassA(uint32_t *pPixels,
 void __cdecl GLI_PC_fn_vColorKeyNeighborhoodPassB(int hTexture, uint32_t ulBuffer);
 
 /* 0x00426050 */
-void __cdecl GLI_PC_fn_vLoadTextureSourceA(void *p_stTexture, char *p_szFileName, uint32_t *pBuffer);
+void __cdecl GLI_xLoadTextureBMP(void *p_stTexture, char *p_szFileName, uint32_t *pBuffer);
 
 /* 0x00426320 */
 void __cdecl GLI_PC_fn_vLoadTextureSourceB(void *p_stTexture, char *p_szFileName, uint32_t *pBuffer);
 
 /* 0x00425d10 */
-void __cdecl GLI_DivideBitmapSurfaceBy2Palette(unsigned char *pIndexBuffer,
+void __cdecl GLI_vDivideBitmapSurfaceBy2NonZero(unsigned char *pIndexBuffer,
                                                unsigned char *pPalette,
                                                int            lStride,
                                                int            lHeight);
 
 /* 0x00493a40 */
-void __cdecl FIL_LoadGFLikeImageToRecord(void     *hConcatFile,
+void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(void     *hConcatFile,
                                          char     *p_szPath,
                                          char     *p_szFilename,
                                          FIL_tdstGF *pGF);

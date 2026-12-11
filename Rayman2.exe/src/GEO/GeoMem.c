@@ -33,8 +33,8 @@ void GEO_xSelectMemoryChannel(unsigned char ucChannel)
 {
     if ((E_ucGEOMaxBlocksNb < ucChannel) && (ucChannel != E_ucDynamic))
     {
-        ERM_fn_vClearLastError(C_ucErmDefaultChannel);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, C_ucErmDefaultChannel,
+        Erm_fn_ClearLastError(C_ucErmDefaultChannel);
+        Erm_fn_v_UpdateLastError(4, g_ucGEOModuleId, C_ucErmDefaultChannel,
                                 E_uwGEOUnAvailableChannel, -1, C_ucErmOpenInfoWindow,
                                 0xFF, "Malloc allocation");
     }
@@ -47,8 +47,8 @@ void GEO_xDeleteMemoryChannel(unsigned char ucChannel)
 {
     if ((E_ucGEOMaxBlocksNb < ucChannel) && (ucChannel != E_ucDynamic))
     {
-        ERM_fn_vClearLastError(C_ucErmDefaultChannel);
-        ERM_fn_vUpdateLastError(4, g_ucGEOModuleId, C_ucErmDefaultChannel,
+        Erm_fn_ClearLastError(C_ucErmDefaultChannel);
+        Erm_fn_v_UpdateLastError(4, g_ucGEOModuleId, C_ucErmDefaultChannel,
                                 E_uwGEOUnAvailableChannel, -1, C_ucErmOpenInfoWindow,
                                 0xFF, "Malloc allocation");
     }

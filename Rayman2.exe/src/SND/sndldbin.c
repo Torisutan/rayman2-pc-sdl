@@ -33,7 +33,7 @@ SndBool __stdcall SND_fn_bCanFreeDataADPCM(void);
     SND_fn_vDisplayError((uwErr), (char *)(szMsg))
 #define SND_C_szEmpty                     ("")
 
-int __cdecl SND_pc_fn_bLinkBinRefField(SND_tdstBlockEvent *pEvent2);
+int __cdecl fn_bInitBinEvent(SND_tdstBlockEvent *pEvent2);
 
 typedef struct SND_tdstSndBankDescriptorList_
 {
@@ -86,7 +86,7 @@ void __cdecl SND_pc_fn_vSetSoundFixedGlobal(double dValue)
 }
 
 /* 0x00453870 */
-void SND_pc_fn_vBuildBankName(int lBankId, char *szOut, int iMaxChar)
+void fn_vGetBankFileName(int lBankId, char *szOut, int iMaxChar)
 {
     char szBuf[0x100];
 
@@ -113,7 +113,7 @@ SND_pc_tdstBankDescElt *__cdecl SND_fn_pStGetBankDescriptor(long lId)
 }
 
 /* 0x004538E0 */
-SND_pc_tdstBankDescElt *SND_pc_fn_pstCreateBankDescriptor(int lBankId, int lLevel)
+SND_pc_tdstBankDescElt *fn_pstAddBankDescriptor(int lBankId, int lLevel)
 {
     SND_pc_tdstBankDescElt *pElt;
 
@@ -131,7 +131,7 @@ SND_pc_tdstBankDescElt *SND_pc_fn_pstCreateBankDescriptor(int lBankId, int lLeve
     SND_M_SND_g_iBankNumber = SND_M_SND_g_iBankNumber + 1;
     SND_pc_g_pstBankDescTail = pElt;
     pElt->lId = lBankId;
-    SND_pc_fn_vBuildBankName(lBankId, pElt->szFileName, 13);
+    fn_vGetBankFileName(lBankId, pElt->szFileName, 13);
     pElt->eState = 0;
     pElt->p_stData = NULL;
     pElt->pDataPrimary = NULL;
@@ -331,7 +331,7 @@ int __cdecl SND_fn_bEndInitBank(SND_pc_tdstBankDescElt *pElt)
 
 	SNDLST2_M_StaticForEachElementOf( &pBankHead->stEventList, pEvent2, iPos2)
 	{
-		SND_pc_fn_bLinkBinRefField(pEvent2);
+		fn_bInitBinEvent(pEvent2);
 	}
 
 	SNDLST2_M_StaticForEachElementOf( &pElt->p_stData->stResList, pRes, iPos)
@@ -416,7 +416,7 @@ int __cdecl SND_fn_bEndInitBank(SND_pc_tdstBankDescElt *pElt)
     return iRet;
 }
 
-int __cdecl SND_pc_fn_bLinkBinRefField(SND_tdstBlockEvent *pEvent2)
+int __cdecl fn_bInitBinEvent(SND_tdstBlockEvent *pEvent2)
 {
     switch (pEvent2->eType)
     {
@@ -605,7 +605,7 @@ SndBool SND_CALL SND_fn_bInitBank2(int _iBankNum, int level)
     pElt = SND_fn_pStGetBankDescriptor(_iBankNum);
     if (pElt == NULL)
     {
-        pElt = SND_pc_fn_pstCreateBankDescriptor(_iBankNum, level);
+        pElt = fn_pstAddBankDescriptor(_iBankNum, level);
     }
     else if (level == -1)
     {
@@ -701,7 +701,7 @@ SndBool SND_CALL SND_fn_bLoadBinaryBank(int _iBankNum)
     pElt = SND_fn_pStGetBankDescriptor((long)_iBankNum);
     if (pElt == NULL)
     {
-        pElt = SND_pc_fn_pstCreateBankDescriptor(_iBankNum, -1);
+        pElt = fn_pstAddBankDescriptor(_iBankNum, -1);
     }
     if (pElt->eState != 1)
     {

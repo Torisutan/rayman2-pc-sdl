@@ -305,7 +305,7 @@ long __cdecl RetObjetSonoreLinkAnim(SND_tdxHandle objet, SND_tdxHandle micro)
     return 1;
 }
 /* 0x0040A280 */
-void __cdecl GAM_PC_RetObjetInfoAnim(HIE_tdstSuperObject *hObj, char *pszBuffer, int iSize)
+void __cdecl RetObjetInfoAnim(HIE_tdstSuperObject *hObj, char *pszBuffer, int iSize)
 {
     struct tdstEngineObject_ *p_stEngine;
 
@@ -350,11 +350,11 @@ void __cdecl RetObjetSonoreExtraCoefMusic(SND_tdxHandle indice, SND_tduRefEvt ev
     *vol = 0x10000;
 }
 
-void GAM_PC_RetObjetInfoMusic(SND_tdxHandle obj, char *str, long size_str)
+void RetObjetInfoMusic(SND_tdxHandle obj, char *str, long size_str)
 {
     strncpy(str, "music ???", size_str);
 }
-void GAM_PC_RetObjetInfoMenu(SND_tdxHandle obj, char *str, long size_str)
+void RetObjetInfoMenu(SND_tdxHandle obj, char *str, long size_str)
 {
     strncpy(str, "menu ???", size_str);
 }
@@ -378,7 +378,7 @@ void __cdecl fn_lInitSoundForAnim(void)
 
     GAM_g_lSoundVolumeLineSound=SND_fn_lAddVolumeLineSound();
     GAM_g_lSoundObjectTypeAnim = SND_fn_lAddObjectTypeSound2(&st_pfnRetObjectSound,GAM_g_lSoundVolumeLineSound);
-    SND_fn_vSetInfoForTypeSound(GAM_g_lSoundObjectTypeAnim,(td_pfn_vCopyString)GAM_PC_RetObjetInfoAnim);
+    SND_fn_vSetInfoForTypeSound(GAM_g_lSoundObjectTypeAnim,(td_pfn_vCopyString)RetObjetInfoAnim);
 
     memset(&st_pfnRetObjectSound,0,sizeof(st_pfnRetObjectSound));
 
@@ -395,7 +395,7 @@ void __cdecl fn_lInitSoundForAnim(void)
 
     GAM_g_lSoundVolumeLineMusic=SND_fn_lAddVolumeLineSound();
     GAM_g_lSoundObjectTypeMusic = SND_fn_lAddObjectTypeSound2(&st_pfnRetObjectSound,GAM_g_lSoundVolumeLineMusic);
-    SND_fn_vSetInfoForTypeSound(GAM_g_lSoundObjectTypeMusic,GAM_PC_RetObjetInfoMusic);
+    SND_fn_vSetInfoForTypeSound(GAM_g_lSoundObjectTypeMusic,RetObjetInfoMusic);
 
     memset(&st_pfnRetObjectSound,0,sizeof(st_pfnRetObjectSound));
 
@@ -411,7 +411,7 @@ void __cdecl fn_lInitSoundForAnim(void)
     st_pfnRetObjectSound.MicroLink = (td_pfn_bRetSoundLink)SND_fn_bCanSetOptions;
 
     GAM_g_lSoundObjectTypeMenu = SND_fn_lAddObjectTypeSound2(&st_pfnRetObjectSound,GAM_g_lSoundVolumeLineSound);
-    SND_fn_vSetInfoForTypeSound(GAM_g_lSoundObjectTypeMenu,GAM_PC_RetObjetInfoMenu);
+    SND_fn_vSetInfoForTypeSound(GAM_g_lSoundObjectTypeMenu,RetObjetInfoMenu);
 
     SND_fn_vSetRollOffFunctionForTypeSound(GAM_g_lSoundObjectTypeAnim,fn_bRetRollOffFactor);
 

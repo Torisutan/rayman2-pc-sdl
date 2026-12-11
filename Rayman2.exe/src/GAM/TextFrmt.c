@@ -897,7 +897,7 @@ void __cdecl GAM_PC_vInitChannelArray(MS_tdxHandleTo3dData h_Current3dData, unsi
 }
 
 /* 0x00409500 */
-void __cdecl GAM_PC_vAddChannelChild(HIE_tdstSuperObject *p_stSO, short wChannelIndex,
+void __cdecl fn_vImplementChannelUpdate(HIE_tdstSuperObject *p_stSO, short wChannelIndex,
                                              short wSourceObject, MTH_tdxReal xBaseCharX,
                                              MTH_tdxReal xBaseCharZ, MTH_tdxReal xCurCharWidth,
                                              MTH_tdxReal xRandomPosRadius, MTH_tdxReal xCurCharZoom)
@@ -1072,7 +1072,7 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
                     *bFirstTimeZ = FALSE;
                 }
 
-                GAM_PC_vAddChannelChild(_hSuperObjPerso, wCurrentChar4Channels, wSourceObject,
+                fn_vImplementChannelUpdate(_hSuperObjPerso, wCurrentChar4Channels, wSourceObject,
                                          _p_stStatus->xBaseCharX, _p_stStatus->xBaseCharZ,
                                          _p_stStatus->xCurCharWidth, _p_stStatus->xRandomPosRadius,
                                          _p_stStatus->xCurCharZoom);

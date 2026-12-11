@@ -57,7 +57,7 @@ GMT_tdxHandleToGameMaterial GAM_PC_g_hEngineGameMaterial;
 #include "MTH/MTH_fopt.h"
 #include "GLI/ui_state.h"
 
-extern void __cdecl GAM_PC_fn_vProcessExternalCtrlCmds();
+extern void __cdecl SNA_fn_vReadSectionFromDscFile();
 #include "SND/sound3D.h"
 
 extern int __cdecl SND_fn_bInitDataLoadSnd(const char *_szFileTitle);
@@ -93,8 +93,6 @@ extern struct IPT_tdstInput_ IPT_g_hInputStructure;
 
 extern void (__cdecl *p_fn_vEngine)(void);       /* 0x0049F37C */
 extern void (*p_fn_vDisplayAll)();              /* 0x0049F380 */
-
-#include "MMG/CpaMmg.h"
 
 /* 0x0045EDA0 */
 void __cdecl GAM_PC_fn_vCreateEngineGameMaterial(void);

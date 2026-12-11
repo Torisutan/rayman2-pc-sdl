@@ -223,7 +223,7 @@ void GAM_PC_fn_vChooseTheGoodInit(void)
     GAM_PC_g_ulDebounce30s = timeGetTime();
 
     PRF_fn_vStartChrono(PRF_C_ulFctLoad, PRF_C_pvMisc);
-    GAM_fn_vChooseTheGoodInit();                     /* 0x00404700 */
+    fn_vChooseTheGoodInit();                     /* 0x00404700 */
     PRF_fn_vStopChrono(PRF_C_ulFctLoad, PRF_C_pvMisc);
 
     GAM_PC_g_ulPendingCompan = 0;

@@ -6,8 +6,8 @@
                 (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data")
 
   The .sna files hold the blocks of the modules' memory as the game was saved, with 32-bit
-  pointers; their relocation tables (SNA_PC_pReadGptTable) name every pointer slot of a block
-  and the block its target lies in. SNA_PC_vLoadAndRelocate copies the blocks into the
+  pointers; their relocation tables (SNA_fn_pLoadRelocationTable) name every pointer slot of a block
+  and the block its target lies in. SNA_fn_bReadAllMemoryBlocks copies the blocks into the
   modules' memory and moves each slot by its target block's delta. Here the blocks stay as the
   file holds them: a pointer is read as the address it was written for (its source address),
   and the per-module loaders build their native objects from the source addresses, as the
@@ -48,7 +48,7 @@ extern void __cdecl Mmg_fn_vGiveInformationBlock(unsigned char ucModuleId, unsig
 extern unsigned char g_ucGliModuleId;
 
 #define C_lMaxBlocks        16      /* fix 5, level 3 */
-#define C_ucNoTarget        0xFF    /* a slot the engine leaves as it is (SNA_PC_vLoadAndRelocate) */
+#define C_ucNoTarget        0xFF    /* a slot the engine leaves as it is (SNA_fn_bReadAllMemoryBlocks) */
 #define C_lNbBlockIds       (0x100 * 10)    /* module * 10 + block, as SNA_C_pRelocDelta */
 #define C_lAliasFix         0
 #define C_lAliasLevel       1
@@ -77,7 +77,7 @@ typedef struct tdstBlock_
     unsigned long  ulNotSlot;
     unsigned long  ulWrongTarget;
     unsigned char  bFix;            /* loaded with the fix's key */
-    unsigned char *p_ucEngine;      /* where SNA_PC_vLoadAndRelocate put the block */
+    unsigned char *p_ucEngine;      /* where SNA_fn_bReadAllMemoryBlocks put the block */
     void          *p_vNatives;      /* the native objects built from it: a list of allocations */
 } tdstBlock;
 
@@ -310,12 +310,12 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile, unsigned char _bEngineImage)
     SNA_PC_vInitLoadLists();
     memset(a_lAlias, 0, sizeof(gs_a_a_lAlias[0]));
     memset(&stStream, 0, sizeof(stStream));
-    if (!SNA_PC_bOpenFile(_szFile, 2, 3, &stStream))
+    if (!SNA_fn_bFOpen(_szFile, 2, 3, &stStream))
         return 0;
-    p_stTable = SNA_PC_pReadGptTable();
+    p_stTable = SNA_fn_pLoadRelocationTable();
     if (p_stTable == NULL)
         bOk = 0;
-    /* the file's layout, as SNA_PC_vLoadAndRelocate reads it */
+    /* the file's layout, as SNA_fn_bReadAllMemoryBlocks reads it */
     if (bOk && SNA_PC_M_bReadFile(stStream.hFile, &ulHeader, 4, &ulRead))
     {
         while (SNA_fn_ulFRead(&ucModule, 1, 1, &stStream) != 0)
@@ -587,7 +587,7 @@ unsigned char SNA_fn_bWideOpenGpt(char *_szFile)
         return 0;
     }
     SNA_PC_M_bCloseFile(hFile);
-    gs_p_stGptTable = SNA_PC_pReadGptTable();
+    gs_p_stGptTable = SNA_fn_pLoadRelocationTable();
     gs_p_stGptCursor = gs_p_stGptEnd = NULL;
     if (gs_p_stGptTable != NULL && gs_p_stGptTable->ucNbRecords != 0)
     {
@@ -707,7 +707,7 @@ unsigned char SNA_fn_bWideLoadSoundTable(char *_szFile)
        without the protection) */
     ucKind = SNA_PC_g_ucNextRelocationTableKind;
     SNA_PC_g_ucNextRelocationTableKind = 2;
-    p_stTable = SNA_PC_pReadGptTable();
+    p_stTable = SNA_fn_pLoadRelocationTable();
     SNA_PC_g_ucNextRelocationTableKind = ucKind;
     p_stSlot = NULL;
     if (p_stTable != NULL && p_stTable->ucNbRecords != 0)

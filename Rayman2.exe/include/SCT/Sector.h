@@ -135,7 +135,7 @@ void __cdecl SECT_fn_vAddTailDNMLightsListNode(HIE_tdstSuperObject *, SECT_tdxHa
 /* 0x0044B410 */
 struct POS_tdstCompletePosition_;
 struct MTH3D_tdstVector_;
-void __cdecl SCT_PC_fn_vComputeMirrorMatrix(struct POS_tdstCompletePosition_ *_p_stSourceMatrix,
+void __cdecl SCT_fn_vGetSymMatrixOfCameraInMirror(struct POS_tdstCompletePosition_ *_p_stSourceMatrix,
                                             struct POS_tdstCompletePosition_ *_p_stMirrorMatrix,
                                             struct MTH3D_tdstVector_         *_p_stReflectedPoint,
                                             struct MTH3D_tdstVector_         *_p_stPlaneNormal,

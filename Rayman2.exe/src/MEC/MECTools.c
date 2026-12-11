@@ -470,6 +470,33 @@ void __cdecl MEC_fn_vRoundVector (MTH3D_tdstVector *p_stVector, MTH_tdxReal xEps
 	MTH3D_M_vSetYofVector ( p_stVector, MEC_fn_vRoundReal ( MTH3D_M_xGetYofVector(p_stVector), xEpsilon ) );
 	MTH3D_M_vSetZofVector ( p_stVector, MEC_fn_vRoundReal ( MTH3D_M_xGetZofVector(p_stVector), xEpsilon ) );
 }
+#include "GAM/GAM_types.h"
+
+MTH_tdxReal MEC_fn_xConvertScale ( MTH_tdxReal xValue, ACP_tdxBool _bFrameComp )
+{
+
+	MTH_tdxReal xTmpValue;
+
+	if (xValue >= MTH_C_ONE)
+		xTmpValue = xValue;
+	else if (xValue > MTH_C_ZERO)
+	{
+		xTmpValue = MTH_M_xSub ( MTH_C_ONE, xValue );
+		xTmpValue = MTH_M_xMul ( xTmpValue, xTmpValue );
+		xTmpValue = MTH_M_xMul ( xTmpValue, xTmpValue );
+		xTmpValue = MTH_M_xSub ( MTH_C_ONE, xTmpValue );
+	}
+	else
+		xTmpValue = MTH_C_ZERO;
+
+	if (!_bFrameComp)
+		return xTmpValue;
+
+	if (MTH_M_xAbs(MTH_M_xSub(GAM_g_xFrameLength, MEC_C_xFrameNominal)) <= MEC_C_xFrameEpsilon)
+		return xTmpValue;
+
+	return pow((double)xTmpValue, (double)GAM_g_xFrameLength * MEC_C_dDecayExp);
+}
 
 void __cdecl MEC_fn_vDeleteBaseBackFace ( long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic )
 {

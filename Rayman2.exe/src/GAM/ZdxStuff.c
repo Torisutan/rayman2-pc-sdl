@@ -283,7 +283,7 @@ void fn_vCorrectActivationList(tdstCsaList *_p_stCsaList, long _lNumberOfState)
    if (LST2_M_StaticGetNumberOfElements(&_p_stCsaList->hZoneSetEncapsulationList) > _lNumberOfState)
    {
 
-      ERM_fn_vUpdateLastError(0x30, g_ucGameModuleId, 0, 0x40, -1, 0xff, 0xff, NULL);
+      Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x40, -1, 0xff, 0xff, NULL);
       Erm_M_ClearLastError(C_ucErmDefaultChannel);
    }
 }

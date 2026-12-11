@@ -9,40 +9,11 @@
 #include "MEC/MECTools.h"
 #include "MEC/MECOpt.h"
 
-#define MEC_C_xFrameNominal   (MTH_C_ONE / 60.0f)   /* 0x0049C74C */
-#define MEC_C_xFrameEpsilon   1.0e-3f               /* 0x0049C740 */
-#define MEC_C_dDecayExp       60.0                  /* 0x0049C750 */
 #define MEC_C_xInertiaC0      0.0071428571f         /* 0x0049C7E0 */
 #define MEC_C_xInertiaSmall   1.0e-6f               /* 0x0049C7DC */
 #define MEC_C_xInertiaBig     1.0e-4f               /* 0x0049C7E8 */
 #define MEC_C_xFpsLo          60.0f                 /* 0x0049C7D8 */
 #define MEC_C_xFpsHi          200.0f                /* 0x0049C7E4 */
-
-/* 0x004370A0 */
-MTH_tdxReal s_xConvertScaleFrameComp(MTH_tdxReal xValue, ACP_tdxBool _bFrameComp)
-{
-	MTH_tdxReal xResult;
-
-	if (xValue >= MTH_C_ONE)
-		xResult = xValue;
-	else if (xValue > MTH_C_ZERO)
-	{
-		MTH_tdxReal xTmp = MTH_M_xSub(MTH_C_ONE, xValue);
-		xTmp = MTH_M_xMul(xTmp, xTmp);
-		xTmp = MTH_M_xMul(xTmp, xTmp);
-		xResult = MTH_M_xSub(MTH_C_ONE, xTmp);
-	}
-	else
-		xResult = MTH_C_ZERO;
-
-	if (!_bFrameComp)
-		return xResult;
-
-	if (MTH_M_xAbs(MTH_M_xSub(GAM_g_xFrameLength, MEC_C_xFrameNominal)) <= MEC_C_xFrameEpsilon)
-		return xResult;
-
-	return pow((double)xResult, (double)GAM_g_xFrameLength * MEC_C_dDecayExp);
-}
 
 /* 0x0043DDA0 */
 void MEC_fn_vInertiaCoeff(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
@@ -144,18 +115,18 @@ void __cdecl MEC_fn_vInertia(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 {
 	if (DNM_M_bDynamicsIsInertia(p_stDynamic))
 	{
-		MTH_tdxReal xInertiaX = s_xConvertScaleFrameComp(DNM_M_xDynamicsGetInertiaFactorX(p_stDynamic), 1);
-		MTH_tdxReal xInertiaY = s_xConvertScaleFrameComp(DNM_M_xDynamicsGetInertiaFactorY(p_stDynamic), 1);
-		MTH_tdxReal xInertiaZ = s_xConvertScaleFrameComp(DNM_M_xDynamicsGetInertiaFactorZ(p_stDynamic), 1);
+		MTH_tdxReal xInertiaX = MEC_fn_xConvertScale(DNM_M_xDynamicsGetInertiaFactorX(p_stDynamic), 1);
+		MTH_tdxReal xInertiaY = MEC_fn_xConvertScale(DNM_M_xDynamicsGetInertiaFactorY(p_stDynamic), 1);
+		MTH_tdxReal xInertiaZ = MEC_fn_xConvertScale(DNM_M_xDynamicsGetInertiaFactorZ(p_stDynamic), 1);
 		MEC_fn_vInertiaCoeff(p_stDynamic, xDT, xInertiaX, xInertiaY, xInertiaZ, hMatrix, hInvMatrix);
 	}
 
 	if (DNM_M_bDynamicsIsOnGround(p_stDynamic) && DNM_M_bDynamicsIsSlidingGround(p_stDynamic))
 	{
-		MTH_tdxReal xSlide = s_xConvertScaleFrameComp(DNM_M_xDynamicsGetPreviousSlide(p_stDynamic), 1);
-		MTH_tdxReal xSlideFactorX = MTH_M_xMul(s_xConvertScaleFrameComp(DNM_M_xDynamicsGetSlideFactorX(p_stDynamic), 0), xSlide);
-		MTH_tdxReal xSlideFactorY = MTH_M_xMul(s_xConvertScaleFrameComp(DNM_M_xDynamicsGetSlideFactorY(p_stDynamic), 0), xSlide);
-		MTH_tdxReal xSlideFactorZ = MTH_M_xMul(s_xConvertScaleFrameComp(DNM_M_xDynamicsGetSlideFactorZ(p_stDynamic), 0), xSlide);
+		MTH_tdxReal xSlide = MEC_fn_xConvertScale(DNM_M_xDynamicsGetPreviousSlide(p_stDynamic), 1);
+		MTH_tdxReal xSlideFactorX = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorX(p_stDynamic), 0), xSlide);
+		MTH_tdxReal xSlideFactorY = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorY(p_stDynamic), 0), xSlide);
+		MTH_tdxReal xSlideFactorZ = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorZ(p_stDynamic), 0), xSlide);
 		MEC_fn_vInertiaCoeff(p_stDynamic, xDT, xSlideFactorX, xSlideFactorY, xSlideFactorZ, hMatrix, hInvMatrix);
 	}
 }

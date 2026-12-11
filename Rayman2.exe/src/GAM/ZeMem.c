@@ -56,3 +56,37 @@ void __cdecl fn_vGameFreeInHLM(void *p_vObject)
     Mmg_fn_v_SetModeAlloc(g_ucGameModuleId, GAM_g_ucHLMMemoryBlock, 0);
     fn_vGenFree(p_vObject, 0);
 }
+#include "GLI/texture_lifecycle.h"
+#include "GEO/GeoMem.h"
+#include "AI/AI_Proto.h"
+#include "SAI/Sai_main.h"
+#include "GAM/Structur/MemGame.h"
+#include "GAM/ZeMem.h"
+
+/* 0x00407920 */
+void fn_vFreeLevelAllowedMemory(void)
+{
+unsigned char i;
+
+    GLI_PC_fn_vUnloadTexturesOfKey(2);
+    if (SNA_PC_fn_ucGetLoadType() == 0)
+    {
+        for (i = E_ucFirstLevelMemoryBlock ; i <= E_ucLastLevelMemoryBlock ; i++)
+        {
+            Mmg_M_FreeBlock(Game,i);
+            Mmg_M_DeleteBlock(Game,i);
+        }
+
+        GEO_xDeleteMemoryChannel(ACP_LevelMemoryChannel);
+        fn_vFreeAILevelMemory();
+        fn_vDeleteAILevelMemory();
+        SAI_fn_vDeleteLevelMemory();
+    }
+    else if (SNA_PC_fn_ucGetLoadType() == 1)
+    {
+        SAI_fn_vFreeLevelMemory();
+    }
+    GEO_xSelectMemoryChannel(ACP_FixMemoryChannel);
+    AI_fn_vAIUseFixMemory();
+    GAM_fn_vSetGameMemoryInFix();
+}

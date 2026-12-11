@@ -23,8 +23,8 @@ extern void __cdecl GLI_xDuplicateMaterial(void **p_hDest, void *hSource);
 
 #define ERM_fn_ucInitErrMsg_call     Erm_fn_ucInitErrMsg
 #define ERM_fn_uwCheckError_call     Erm_fn_uwCheckError
-#define ERM_fn_vClearLastError_call  ERM_fn_vClearLastError
-#define ERM_fn_vUpdateLastError_call ERM_fn_vUpdateLastError
+#define ERM_fn_vClearLastError_call  Erm_fn_ClearLastError
+#define ERM_fn_vUpdateLastError_call Erm_fn_v_UpdateLastError
 
 #define gmt_pal_ch        g_ucGEOModuleId        /* 0x0049FBBC */
 #define gmt_pal_mode      g_ucGEOMMemMallocMode  /* 0x0049FBC0 */
