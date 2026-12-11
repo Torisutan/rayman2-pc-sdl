@@ -1543,7 +1543,8 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
         return 0;
     }
 #if defined(WIDE_POINTERS)
-    if ( hElement->hStructure != VK_NULL_HANDLE )
+    /* only opaque draws cast: a blended glow or a colour-keyed cut-out would stop rays as a whole face */
+    if ( hElement->hStructure != VK_NULL_HANDLE && GLI_fn_bHwStatesOpaque() )
     {
         fn_vAddInstance(hElement);
     }

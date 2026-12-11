@@ -2390,6 +2390,12 @@ unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_
     return p_stFrame->p_ucHwData + ulOffset;
 }
 
+long __cdecl GLI_fn_bHwStatesOpaque(void)
+{
+    return !gs_a_ulRenderState[GLI_D3DRS_ALPHABLENDENABLE] && !gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE]
+           && !gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE];
+}
+
 long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
                                    uint32_t ulNbIndices, uint32_t ulDataOffset, long lCull, const float *a4_xClipWindow)
 {
