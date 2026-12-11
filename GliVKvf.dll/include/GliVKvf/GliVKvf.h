@@ -168,6 +168,7 @@ extern GLI_tdstVKFunctions GLI_g_stVK;
 #define C_lVKQualityToneMap     3       /* 1: floating-point target and tone map */
 #define C_lVKQualityPixelLighting 4     /* 1: the resident elements lit per pixel */
 #define C_lVKQualityShadows     5       /* 1: their per-pixel lights shadowed by ray queries */
+#define C_lVKQualityAmbientOcclusion 7  /* 1: their per-pixel ambient term scaled by ray-traced occlusion */
 #define C_lVKNbAnisotropies     5
 #define C_lVKNbSamplers         (C_lVKNbAddressModes * C_lVKNbAnisotropies)
 
@@ -262,6 +263,10 @@ long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset
 /* the device states draw the element opaque (no blending, no alpha test, no colour key): it
    casts in the scene's top-level structure, which has no hit shader to see through a texture */
 long __cdecl GLI_fn_bHwStatesOpaque(void);
+/* the rays of this frame's per-pixel draws: C_lHwRayShadows, C_lHwRayAmbient */
+#define C_lHwRayShadows         1
+#define C_lHwRayAmbient         2
+long __cdecl GLI_fn_lHwRays(void);
 /* a frame's shadow ray counts per object and light (rays, stopped: 0x10000 pairs), done and
    visible to the host: added to the pairs' classes, then cleared */
 void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount);

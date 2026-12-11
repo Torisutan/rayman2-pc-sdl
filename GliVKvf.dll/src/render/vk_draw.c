@@ -146,7 +146,8 @@ static long                  gs_bPixelLighting = 0;
 /* ray-traced shadows (V4d2): the fragment shader with ray queries, made where the device has
    them; the setting read at each frame, on while the frame's set holds its scene */
 static VkShaderModule        gs_hHwShadowFragmentShader = VK_NULL_HANDLE;
-static long                  gs_bShadows = 0;
+static long                  gs_bShadows = 0;        /* the ray-traced fragment shader: shadows or AO */
+static long                  gs_lHwRays = 0;         /* C_lHwRay* of this frame */
 static VkDescriptorSetLayout gs_hHwSetLayout = VK_NULL_HANDLE;      /* their per-draw data */
 static VkDescriptorPool      gs_hHwDescriptorPool = VK_NULL_HANDLE;
 static long                  gs_bHwCheck = 0;        /* the lighting check (R2_VK_LIGHTCHECK) */
@@ -990,6 +991,7 @@ long __cdecl GLI_fn_bInitRenderer(void)
     if ( GLI_g_SetQualityLimit != NULL )
     {
         GLI_g_SetQualityLimit(C_lVKQualityShadows, (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 1 : 0);
+        GLI_g_SetQualityLimit(C_lVKQualityAmbientOcclusion, (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 1 : 0);
     }
     gs_hToneMapFragmentShader = fn_hCreateShader(gs_a_ulToneMapFragmentShader, sizeof(gs_a_ulToneMapFragmentShader));
     if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE || gs_hHwVertexShader == VK_NULL_HANDLE
@@ -1459,6 +1461,7 @@ static void fn_vBeginCommands(void)
     VkCommandBufferBeginInfo stBegin;
 
     gs_bShadows = 0;
+    gs_lHwRays = 0;
 #if defined(WIDE_POINTERS)
     if ( gs_hHwShadowFragmentShader != VK_NULL_HANDLE && gs_a_stFrame[gs_lFrame].hHwSet != VK_NULL_HANDLE )
     {
@@ -1485,8 +1488,12 @@ static void fn_vBeginCommands(void)
             M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
         }
         p_stFrame->hScene = hScene;
-        gs_bShadows = hScene != VK_NULL_HANDLE && gs_bPixelLighting && GLI_g_GetQuality != NULL
-                      && GLI_g_GetQuality(C_lVKQualityShadows) == 1;
+        if ( hScene != VK_NULL_HANDLE && gs_bPixelLighting && GLI_g_GetQuality != NULL )
+        {
+            gs_lHwRays = (GLI_g_GetQuality(C_lVKQualityShadows) == 1 ? C_lHwRayShadows : 0)
+                         | (GLI_g_GetQuality(C_lVKQualityAmbientOcclusion) == 1 ? C_lHwRayAmbient : 0);
+        }
+        gs_bShadows = gs_lHwRays != 0;
     }
 #endif /* WIDE_POINTERS */
 
@@ -2468,6 +2475,11 @@ unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_
     p_stFrame->ulHwUsed = ulOffset + ulBytes;
     *p_ulOffset = (uint32_t)ulOffset;
     return p_stFrame->p_ucHwData + ulOffset;
+}
+
+long __cdecl GLI_fn_lHwRays(void)
+{
+    return gs_lHwRays;
 }
 
 long __cdecl GLI_fn_bHwStatesOpaque(void)

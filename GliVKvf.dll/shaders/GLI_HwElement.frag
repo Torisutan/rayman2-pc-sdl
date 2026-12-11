@@ -11,7 +11,9 @@
   ray from the pixel towards the light (parallel: against its axis; spherical: to its
   position, painting lights apart) meets nothing of the frame's top-level structure
   (set 1, binding 2: the frame's hardware draws, world space). The ray starts off the face,
-  along its normal, so that the face does not hide its own light.
+  along its normal, so that the face does not hide its own light. Ambient occlusion (VKL4a):
+  the lit colour is darkened by the share of short rays about the normal (cosine weighted, a
+  fixed pattern per pixel) that meet something, times C_xAmbientStrength.
  ----------------------------------------------------------------------------------------
  */
 #version 460
@@ -52,10 +54,45 @@ layout(set = 1, binding = 1, std430) buffer GLI_tdstHwStops
 } s;
 #define C_xShadowOffset     0.02    /* the ray's start off the face, in world units */
 #define C_xShadowParallel   1000.0  /* the length of a parallel light's ray */
+#define C_lAmbientRays      8       /* the ambient occlusion's rays per pixel */
+#define C_xAmbientStrength  0.7     /* the darkening where every ray meets something */
 vec3 g_stFace;                      /* the face's world space normal */
+
+/* the share of the ambient light reaching the pixel: the rays about the normal (world space)
+   that meet nothing within the ray length */
+float GLI_fn_xAmbientReaches(vec3 stWorld, vec3 stNormal)
+{
+    vec3 stFace = dot(g_stFace, stNormal) < 0.0 ? -g_stFace : g_stFace;
+    vec3 stT = normalize(abs(stNormal.z) < 0.9 ? cross(stNormal, vec3(0.0, 0.0, 1.0)) : cross(stNormal, vec3(1.0, 0.0, 0.0)));
+    vec3 stB = cross(stNormal, stT);
+    /* a fixed rotation per pixel of a 4 x 4 tile, so that neighbours sample other directions */
+    uint ulPixel = (uint(gl_FragCoord.x) & 3u) | ((uint(gl_FragCoord.y) & 3u) << 2);
+    float xTurn = float(ulPixel) * 0.3926991;
+    float xShift = float((ulPixel * 7u) & 15u) * (1.0 / 16.0);
+    int lOpen = 0;
+
+    for ( int i = 0 ; i < C_lAmbientRays ; i++ )
+    {
+        /* cosine weighted: the disc's points (a golden angle spiral) lifted onto the hemisphere */
+        float xU = (float(i) + xShift) / float(C_lAmbientRays);
+        float xR = sqrt(xU);
+        float xA = float(i) * 2.3999632 + xTurn;
+        vec3 stDirection = stT * (xR * cos(xA)) + stB * (xR * sin(xA)) + stNormal * sqrt(max(0.0, 1.0 - xU));
+        rayQueryEXT stQuery;
+
+        rayQueryInitializeEXT(stQuery, u_Scene, gl_RayFlagsTerminateOnFirstHitEXT | gl_RayFlagsOpaqueEXT, 0xFFu,
+                              stWorld + stFace * C_xShadowOffset, 0.0, stDirection, d.v_Params.z);
+        rayQueryProceedEXT(stQuery);
+        if ( rayQueryGetIntersectionTypeEXT(stQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT )
+            lOpen++;
+    }
+    return float(lOpen) / float(C_lAmbientRays);
+}
 
 bool GLI_fn_bLightReaches(uint i, vec3 stPosition)
 {
+    if ( d.v_Params.w == 0.0 )
+        return true;
     vec3 stWorld = (d.m_Object * vec4(stPosition, 1.0)).xyz;
     vec3 stDirection;
     float xLength;
@@ -113,6 +150,16 @@ void main()
         vec3 stNormal = xLength > 0.0 ? v_Normal / xLength : v_Normal;
 
         c = unpackUnorm4x8(GLI_fn_ulPackColor(GLI_fn_vLightColor(v_Start, v_Object, stNormal, v_Camera))).zyxw;
+#ifdef GLI_HW_SHADOW
+        if ( d.v_Params.z > 0.0 )
+        {
+            vec3 stWorldNormal = mat3(d.m_Object) * stNormal;
+            float xWorldNormal = length(stWorldNormal);
+
+            if ( xWorldNormal > 0.0 )
+                c.rgb *= 1.0 - C_xAmbientStrength * (1.0 - GLI_fn_xAmbientReaches(stWorld, stWorldNormal / xWorldNormal));
+        }
+#endif
     }
     vec4 c0 = c;
     if (pc.u_HasTexture != 0) {

@@ -19,7 +19,7 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     mat4  m_Object;
     mat4  m_View;
     mat4  m_Projection;
-    vec4  v_Params;         /* x: depth offset, y: near plane depth */
+    vec4  v_Params;         /* x: depth offset, y: near plane depth, z: AO ray length (0: no AO), w: 1 shadows */
     vec4  v_UV;             /* xy: added, zw: scale */
     vec4  v_ColorsMul;      /* the element's colour terms */
     vec4  v_ColorsAdd;
