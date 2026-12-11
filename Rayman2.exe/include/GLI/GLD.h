@@ -53,7 +53,8 @@ long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #define GLD_PC_C_lQualityRenderScale    1   /* picture drawn at % of the window: 100 (the original's), 50, 75, 150, 200 */
 #define GLD_PC_C_lQualityAntiAliasing   2   /* samples per pixel: 1 (the original's), 2, 4, 8 */
 #define GLD_PC_C_lQualityToneMap        3   /* 0 (the original's), 1: drawn with more range, tone mapped */
-#define GLD_PC_C_lNbQualities           4
+#define GLD_PC_C_lQualityPixelLighting  4   /* 0 (the original's: per point), 1: the hardware branch's lights per pixel */
+#define GLD_PC_C_lNbQualities           5
 void __cdecl GLD_PC_vSetQuality(long lQuality, long lValue);
 long __cdecl GLD_PC_lGetQuality(long lQuality);
 void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);

@@ -50,6 +50,7 @@
 #include "GLI/Init_Gli_helpers.h"
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #include "GLI/GLD.h"
+#include "GLI/GLI_hwdrv.h"
 #include "HIE/HIE_types.h"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(RAYMAN2_WIDESCREEN)
@@ -89,6 +90,7 @@
 #define C_szActionRenderScale   "R2:AdvancedSettings:RenderScale"
 #define C_szActionAntiAliasing  "R2:AdvancedSettings:AntiAliasing"
 #define C_szActionToneMap       "R2:AdvancedSettings:HDR"
+#define C_szActionPixelLighting "R2:AdvancedSettings:PixelLighting"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -255,7 +257,7 @@ static char *const gs_a_szToneMap[] =
     "/C:HDR - %s",
     "/C:HDR - %s"
 };
-static char *const gs_a_szToneMapOn[] =
+static char *const gs_a_szSettingOn[] =
 {
     "ON",
     "OUI",
@@ -264,6 +266,16 @@ static char *const gs_a_szToneMapOn[] =
     "AN"
 };
 static char gs_szToneMapText[64];
+static char gs_szActionPixelLighting[] = C_szActionPixelLighting;
+static char *const gs_a_szPixelLighting[] =
+{
+    "/C:PER-PIXEL LIGHTING - %s",
+    "/C:ECLAIRAGE PAR PIXEL - %s",
+    "/C:ILUMINACION POR PIXEL - %s",
+    "/C:ILLUMINAZIONE PER PIXEL - %s",
+    "/C:PIXELBELEUCHTUNG - %s"
+};
+static char gs_szPixelLightingText[64];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -423,6 +435,7 @@ static ACP_tdxBool fn_bDreamcastDataPresent(void);
 static ACP_tdxBool fn_bAnisotropy(void);
 static ACP_tdxBool fn_bAntiAliasing(void);
 static ACP_tdxBool fn_bToneMap(void);
+static ACP_tdxBool fn_bPixelLighting(void);
 static long fn_lFactorInEffect(long lQuality);
 static ACP_tdxBool fn_bRenderScale(void);
 static long fn_lRenderScaleInEffect(void);
@@ -440,7 +453,8 @@ static const tdstPageEntry gs_a_stGraphicsEntries[] =
     { GAM_C_hGraphicsAnisotropy, gs_szActionAnisotropy, fn_bAnisotropy, NULL },
     { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL },
     { GAM_C_hGraphicsAntiAliasing, gs_szActionAntiAliasing, fn_bAntiAliasing, NULL },
-    { GAM_C_hGraphicsToneMap, gs_szActionToneMap, fn_bToneMap, NULL }
+    { GAM_C_hGraphicsToneMap, gs_szActionToneMap, fn_bToneMap, NULL },
+    { GAM_C_hGraphicsPixelLighting, gs_szActionPixelLighting, fn_bPixelLighting, NULL }
 };
 #define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
 static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
@@ -534,14 +548,18 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         }
         return szText;
     }
-    if (hText == GAM_C_hGraphicsToneMap)
+    if (hText == GAM_C_hGraphicsToneMap || hText == GAM_C_hGraphicsPixelLighting)
     {
-        /* on only where the bound driver can draw it */
-        ACP_tdxBool bOn = fn_bToneMap() && GLD_PC_lGetQuality(GLD_PC_C_lQualityToneMap) == 1;
+        /* the on/off settings (HDR, per-pixel lighting): on only where the bound driver can
+           draw it */
+        ACP_tdxBool bToneMap = (ACP_tdxBool)(hText == GAM_C_hGraphicsToneMap);
+        char *szText = bToneMap ? gs_szToneMapText : gs_szPixelLightingText;
+        ACP_tdxBool bOn = (bToneMap ? fn_bToneMap() : fn_bPixelLighting())
+                          && GLD_PC_lGetQuality(bToneMap ? GLD_PC_C_lQualityToneMap : GLD_PC_C_lQualityPixelLighting) == 1;
 
-        sprintf(gs_szToneMapText, gs_a_szToneMap[lLanguage],
-                bOn ? gs_a_szToneMapOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
-        return gs_szToneMapText;
+        sprintf(szText, bToneMap ? gs_a_szToneMap[lLanguage] : gs_a_szPixelLighting[lLanguage],
+                bOn ? gs_a_szSettingOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
+        return szText;
     }
     if (hText == GAM_C_hGraphicsRenderScale)
     {
@@ -675,6 +693,9 @@ static void fn_vReadQuality(void)
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniToneMap, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityToneMap, (atol(szValue) == 1) ? 1 : 0);
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniPixelLighting, sizeof(szValue), szValue);
+    GLD_PC_vSetQuality(GLD_PC_C_lQualityPixelLighting, (atol(szValue) == 1) ? 1 : 0);
 }
 
 /* The render scale the bound driver draws with: the setting, at most the driver's limit */
@@ -713,6 +734,17 @@ static ACP_tdxBool fn_bAnisotropy(void)
 static ACP_tdxBool fn_bToneMap(void)
 {
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityToneMap) >= 1);
+}
+
+/* The per-pixel lighting entry: active while the bound driver lights in its hardware branch
+   (GLI/GLI_hwdrv.c: built with the wide level loader, bound from a driver that offers it) */
+static ACP_tdxBool fn_bPixelLighting(void)
+{
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+    return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityPixelLighting) >= 1 && GLI_fn_lIsHardwareDriver());
+#else /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+    return FALSE;
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 }
 
 /* The anti-aliasing entry: active while the bound driver draws with more than 1 sample */
@@ -832,13 +864,17 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-    if (szString != NULL && strcmp(szString, C_szActionToneMap) == 0)
+    if (szString != NULL
+        && (strcmp(szString, C_szActionToneMap) == 0 || strcmp(szString, C_szActionPixelLighting) == 0))
     {
-        long lValue = (GLD_PC_lGetQuality(GLD_PC_C_lQualityToneMap) == 1) ? 0 : 1;
+        ACP_tdxBool bToneMap = (ACP_tdxBool)(strcmp(szString, C_szActionToneMap) == 0);
+        long lQuality = bToneMap ? GLD_PC_C_lQualityToneMap : GLD_PC_C_lQualityPixelLighting;
+        long lValue = (GLD_PC_lGetQuality(lQuality) == 1) ? 0 : 1;
 
         /* on and off; the driver takes it at its next frame */
-        GLD_PC_vSetQuality(GLD_PC_C_lQualityToneMap, lValue);
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniToneMap, lValue ? "1" : "0");
+        GLD_PC_vSetQuality(lQuality, lValue);
+        GLI_PC_fn_vWriteIniString(C_szIniSection, bToneMap ? GAM_C_szIniToneMap : GAM_C_szIniPixelLighting,
+                                  lValue ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }

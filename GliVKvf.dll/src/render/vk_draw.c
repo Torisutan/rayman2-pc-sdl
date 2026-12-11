@@ -133,6 +133,11 @@ static VkPipelineLayout      gs_hPipelineLayout = VK_NULL_HANDLE;
 static VkShaderModule        gs_hVertexShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hFragmentShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hHwVertexShader = VK_NULL_HANDLE;   /* the resident elements' */
+/* per-pixel lighting of the resident elements: their vertex shader handing the fragment
+   shader what the lighting takes, the fragment shader; the setting read at each frame */
+static VkShaderModule        gs_hHwPixelVertexShader = VK_NULL_HANDLE;
+static VkShaderModule        gs_hHwFragmentShader = VK_NULL_HANDLE;
+static long                  gs_bPixelLighting = 0;
 static VkDescriptorSetLayout gs_hHwSetLayout = VK_NULL_HANDLE;      /* their per-draw data */
 static VkDescriptorPool      gs_hHwDescriptorPool = VK_NULL_HANDLE;
 static long                  gs_bHwCheck = 0;        /* the lighting check (R2_VK_LIGHTCHECK) */
@@ -468,6 +473,7 @@ static unsigned char *fn_p_ucAllocFrameBytes(VkDeviceSize ulBytes, VkBuffer *p_h
 #define C_ulKeyHw       0x400ul     /* a resident element's draw (vk_hw.c) */
 #define C_ulKeyCullBack 0x800ul     /* its faces of negative screen area culled */
 #define C_ulKeyCullFront 0x1000ul   /* its faces of positive screen area culled */
+#define C_ulKeyHwPixel  0x2000ul    /* a resident element's draw lit per pixel */
 
 static VkBlendFactor fn_eBlendFactor(unsigned long ulD3DBlend)
 {
@@ -555,6 +561,11 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
         long lAttribute;
 
         a_stStage[0].module = gs_hHwVertexShader;
+        if ( ulKey & C_ulKeyHwPixel )
+        {
+            a_stStage[0].module = gs_hHwPixelVertexShader;
+            a_stStage[1].module = gs_hHwFragmentShader;
+        }
         stBinding.stride = (uint32_t)GLI_C_ulHwVertexBytes;
         for ( lAttribute = 0 ; lAttribute < 5 ; lAttribute++ )
         {
@@ -938,6 +949,10 @@ long __cdecl GLI_fn_bInitRenderer(void)
     }
     gs_eTargetFormat = gs_eColorFormat;
     gs_lToneMap = 0;
+    if ( GLI_g_SetQualityLimit != NULL )
+    {
+        GLI_g_SetQualityLimit(C_lVKQualityPixelLighting, 1);
+    }
     gs_hVertexShader = fn_hCreateShader(gs_a_ulTLVertexShader, sizeof(gs_a_ulTLVertexShader));
     gs_hFragmentShader = fn_hCreateShader(gs_a_ulTLFragmentShader, sizeof(gs_a_ulTLFragmentShader));
     /* the lighting check: the shader that compares its lighting with the CPU's */
@@ -946,9 +961,12 @@ long __cdecl GLI_fn_bInitRenderer(void)
     gs_hHwVertexShader = gs_bHwCheck ? fn_hCreateShader(gs_a_ulHwElementCheckShader, sizeof(gs_a_ulHwElementCheckShader))
                                      : fn_hCreateShader(gs_a_ulHwElementShader, sizeof(gs_a_ulHwElementShader));
     gs_hToneMapVertexShader = fn_hCreateShader(gs_a_ulToneMapVertexShader, sizeof(gs_a_ulToneMapVertexShader));
+    gs_hHwPixelVertexShader = fn_hCreateShader(gs_a_ulHwElementPixelShader, sizeof(gs_a_ulHwElementPixelShader));
+    gs_hHwFragmentShader = fn_hCreateShader(gs_a_ulHwFragmentShader, sizeof(gs_a_ulHwFragmentShader));
     gs_hToneMapFragmentShader = fn_hCreateShader(gs_a_ulToneMapFragmentShader, sizeof(gs_a_ulToneMapFragmentShader));
     if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE || gs_hHwVertexShader == VK_NULL_HANDLE
-         || gs_hToneMapVertexShader == VK_NULL_HANDLE || gs_hToneMapFragmentShader == VK_NULL_HANDLE )
+         || gs_hToneMapVertexShader == VK_NULL_HANDLE || gs_hToneMapFragmentShader == VK_NULL_HANDLE
+         || gs_hHwPixelVertexShader == VK_NULL_HANDLE || gs_hHwFragmentShader == VK_NULL_HANDLE )
     {
         SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: shader modules failed");
         return 0;
@@ -970,7 +988,7 @@ long __cdecl GLI_fn_bInitRenderer(void)
     a_stHwBinding[0].binding = 0;
     a_stHwBinding[0].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
     a_stHwBinding[0].descriptorCount = 1;
-    a_stHwBinding[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    a_stHwBinding[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;   /* per-pixel lighting */
     a_stHwBinding[1] = a_stHwBinding[0];
     a_stHwBinding[1].binding = 1;
     a_stHwBinding[1].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
@@ -1155,6 +1173,10 @@ void __cdecl GLI_fn_vCloseRenderer(void)
         M_VK(DestroyDescriptorPool)(GLI_g_hVKDevice, gs_hHwDescriptorPool, NULL);
     M_VK(DestroyDescriptorSetLayout)(GLI_g_hVKDevice, gs_hHwSetLayout, NULL);
     M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwVertexShader, NULL);
+    M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwPixelVertexShader, NULL);
+    M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwFragmentShader, NULL);
+    gs_hHwPixelVertexShader = VK_NULL_HANDLE;
+    gs_hHwFragmentShader = VK_NULL_HANDLE;
     gs_hHwDescriptorPool = VK_NULL_HANDLE;
     gs_hHwSetLayout = VK_NULL_HANDLE;
     gs_hHwVertexShader = VK_NULL_HANDLE;
@@ -1681,6 +1703,7 @@ static long fn_bBeginFrame(void)
         return 0;
     }
     p_stFrame = &gs_a_stFrame[gs_lFrame];
+    gs_bPixelLighting = GLI_g_GetQuality != NULL && GLI_g_GetQuality(C_lVKQualityPixelLighting) == 1;
     if ( gs_hSwapchain != VK_NULL_HANDLE && !gs_bSwapchainStale
          && (fn_lGetRenderScale() != gs_lRenderScale || fn_lGetSamples() != gs_lSamples
              || fn_lGetToneMap() != gs_lToneMap) )
@@ -2292,7 +2315,7 @@ long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset
 {
     GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
     VkCommandBuffer hCommands = p_stFrame->hCommands;
-    unsigned long ulKey = C_ulKeyHw;
+    unsigned long ulKey = gs_bPixelLighting ? (C_ulKeyHw | C_ulKeyHwPixel) : C_ulKeyHw;
     VkRect2D stScissor;
     long lLeft, lRight, lTop, lBottom;
     float xScaleX, xScaleY;

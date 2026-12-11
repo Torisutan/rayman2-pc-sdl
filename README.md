@@ -32,6 +32,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Render scale
 - Anti-aliasing
 - HDR
+- Per-pixel lighting
 
 **In progress:**
 
