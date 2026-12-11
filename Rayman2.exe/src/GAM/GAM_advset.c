@@ -1552,7 +1552,9 @@ static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOp
 /* The page's confirm rule, made from the options page's p_stConfirm (its first nodes: If,
    the button condition and its button, Then; the control page setup's choice at lBegin - 5):
    one entry: If <confirm> Then { 0x171 <action>; <page setup> }; more: each in the setup's
-   choice "If <selected entry> = n Then", with the cursor on that entry. With szRefresh, the
+   choice "If <selected entry> = n Then", with the cursor on that entry; an entry that opens a
+   page waits first with the options page's frozen wait (its node after Then), as the
+   original's pages do when they change, so the page opened does not take the same press. With szRefresh, the
    same without the button test (every frame), 0x171 called with szRefresh: the procedure
    skips the setup unless the page is to be drawn again */
 static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin,
@@ -1561,6 +1563,7 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *
 {
     long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
     long lExtra = M_lPageExtraNodes(p_stPage), lEntry;
+    long lWait = fn_lFindFrozenWait(p_stConfirm), lNbWait = 0;
     AI_tdstNodeInterpret *p_stRule;
     unsigned char ucStatement = (unsigned char)(szRefresh != NULL ? p_stConfirm[0].ucDepth : p_stConfirm[3].ucDepth + 1);
     long l = (szRefresh != NULL) ? 0 : 4;
@@ -1571,7 +1574,9 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *
         if (p_stPage->a_stEntries[lEntry].p_stSubPage != NULL && M_lPageExtraNodes(p_stPage->a_stEntries[lEntry].p_stSubPage) > lExtra)
             lExtra = M_lPageExtraNodes(p_stPage->a_stEntries[lEntry].p_stSubPage);
     }
-    p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lSetup + lExtra) + 1);
+    if (lWait >= 4 && lWait < lBegin)
+        lNbWait = fn_lEndOfArgument(p_stConfirm, lWait + 1, p_stConfirm[lWait].ucDepth) - lWait;
+    p_stRule = fn_p_stNewTree(4 + p_stPage->lNbEntries * (lChoice + 2 + lNbWait + lSetup + lExtra) + 1);
     if (p_stRule == NULL || p_stPage->stComport.ucNbRules >= C_lMaxPageRules)
         return FALSE;
     fn_vCopyNodes(p_stRule, p_stConfirm, l, 0);
@@ -1604,6 +1609,11 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *
         p_stRule[l + 1].uParam.szString = (szRefresh != NULL) ? szRefresh : p_stPage->a_stEntries[lEntry - 1].szAction;
         p_stRule[l + 1].ucDepth = (unsigned char)(ucDepth + 1);
         l += 2;
+        if (p_stTarget != p_stPage && lNbWait > 0)
+        {
+            fn_vCopyNodes(p_stRule + l, p_stConfirm + lWait, lNbWait, (int)ucDepth - (int)p_stConfirm[lWait].ucDepth);
+            l += lNbWait;
+        }
         l += fn_lCopyPageSetup(p_stTarget, p_stRule + l, p_stSetup, lSetup, ucDepth, p_stIntell, lSelected);
     }
     p_stRule[l] = p_stConfirm[fn_lTreeLength(p_stConfirm) - 1];   /* end of tree */
