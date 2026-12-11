@@ -60,7 +60,7 @@ void __cdecl fn_vGameFreeInHLM(void *p_vObject)
 #include "GEO/GeoMem.h"
 #include "AI/AI_Proto.h"
 #include "SAI/Sai_main.h"
-#include "GAM/Structur/MemGame.h"
+#include "GAM/STRUCTUR/MemGame.h"
 #include "GAM/ZeMem.h"
 
 /* 0x00407920 */
