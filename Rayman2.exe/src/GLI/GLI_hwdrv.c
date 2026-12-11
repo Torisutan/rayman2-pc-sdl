@@ -29,8 +29,8 @@
 #include "GLI/light_st.h"
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GLI/GLD.h"
-/* the light's class for the shadows (SCT/Specif/SectLgt.c) */
-extern ACP_tdxBool __cdecl SECT_fn_bIsFillLight(struct GLI_tdstLight_ *hLight);
+/* the light's slot for the shadow class (SCT/Specif/SectLgt.c) */
+extern unsigned long __cdecl SECT_fn_ulLightClassSlot(struct GLI_tdstLight_ *hLight);
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 #include "GLI/light.h"
 #include "GLI/misc_trivial.h"
@@ -502,8 +502,8 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         memset(p_stHw, 0, sizeof(*p_stHw));
         p_stHw->stColor = p_stLight->stColor;
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
-        if ( GLD_PC_lGetQuality(GLD_PC_C_lQualityShadows) == 1 && SECT_fn_bIsFillLight(p_stLight) )
-            p_stHw->ulFlags = GLI_C_ulHwLightUnshadowed;
+        if ( GLD_PC_lGetQuality(GLD_PC_C_lQualityShadows) == 1 )
+            p_stHw->ulClassSlot = SECT_fn_ulLightClassSlot(p_stLight);
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
         p_stHw->xMaxScale = xMaxScale;
         ucIsAlpha = p_stLight->ucIsAlpha;

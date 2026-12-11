@@ -54,7 +54,7 @@ typedef struct GLI_tdstHwLightData_
     float           a4_xVector[4];      /* axis or object space position, near^2 */
     float           a4_xCameraOrigin[4];/* camera space position, far^2 */
     float           a4_xFactors[4];     /* span, largest scale */
-    uint32_t        a4_ulKind[4];       /* kind, channels, flags */
+    uint32_t        a4_ulKind[4];       /* kind, channels, flags (C_ulHwLightUnshadowed), counted pair + 1 */
 } GLI_tdstHwLightData;
 
 /* the per-draw data (GLI_HwElement.vert: GLI_tdstHwDrawData) before the points' colours */
@@ -190,6 +190,124 @@ static long gs_lNewRefused = 0;
 /* the camera and the object of the next draws */
 static GLI_tdstHwCamera gs_stCamera;
 static GLI_tdstHwObject gs_stObject;
+
+/* ---- the lights' shadow class --------------------------------------------------------- */
+
+/* The levels' lights are placed for the look: some light a room through its walls (a
+   parallel light over a closed room, a lamp behind a ceiling). The class is measured per
+   object and light, by the shader's own shadow rays (one pixel in 16): an object whose rays
+   towards a light are mostly stopped takes the light as a fill light, unshadowed, as the
+   original lit it; otherwise the light casts its shadows on it. Until its first decision the
+   pair is unshadowed (no shadow that goes away), then re-measured all along (a moving object
+   comes and goes under a roof), with a margin against flicker. */
+#define C_ulHwLightUnshadowed       0x00000001u     /* the record's flag */
+#define C_lHwClassPairs             0x10000         /* pairs held, a power of two */
+#define C_ulHwClassRays             256u            /* rays counted for a decision */
+
+typedef struct GLI_tdstHwLightClass_
+{
+    unsigned long   ulObject;       /* GLI_tdstHwObject's ulObjectId */
+    unsigned long   ulSlot;         /* GLI_M_ulHwClassSlot, 0: a free entry */
+    unsigned long   ulRays;
+    unsigned long   ulStopped;
+    long            lClass;         /* 0 not decided, 1 shadowed, 2 fill (unshadowed) */
+    unsigned long   ulFrame;        /* the last frame its rays were cast in */
+} GLI_tdstHwLightClass;
+
+static GLI_tdstHwLightClass gs_a_stLightClass[C_lHwClassPairs];
+static long                 gs_lNbClassPairs;
+static unsigned long        gs_ulClassLevel;
+static unsigned long        gs_ulClassFrame = 1;
+
+/* the record's flags and counted pair (+1, 0: none) for the object drawn and a light */
+static void fn_vClassForRecord(unsigned long ulClassSlot, uint32_t *p_ulFlags, uint32_t *p_ulPair)
+{
+    unsigned long ulHash;
+    long lProbe;
+
+    *p_ulFlags = 0;
+    *p_ulPair = 0;
+    if ( (ulClassSlot & 0xFFFFul) == 0 )
+    {
+        return;
+    }
+    if ( (ulClassSlot >> 16) != gs_ulClassLevel )
+    {
+        /* a new level: its lights numbered again */
+        memset(gs_a_stLightClass, 0, sizeof(gs_a_stLightClass));
+        gs_lNbClassPairs = 0;
+        gs_ulClassLevel = ulClassSlot >> 16;
+    }
+    ulHash = (gs_stObject.ulObjectId * 2654435761ul) ^ (ulClassSlot * 40503ul);
+    for ( lProbe = 0 ; lProbe < 64 ; lProbe++ )
+    {
+        long lPair = (long)((ulHash + (unsigned long)lProbe) & (C_lHwClassPairs - 1));
+        GLI_tdstHwLightClass *p_stClass = &gs_a_stLightClass[lPair];
+
+        if ( p_stClass->ulSlot == 0 )
+        {
+            if ( 4 * gs_lNbClassPairs >= 3 * C_lHwClassPairs )
+            {
+                return;
+            }
+            p_stClass->ulObject = gs_stObject.ulObjectId;
+            p_stClass->ulSlot = ulClassSlot;
+            gs_lNbClassPairs++;
+        }
+        if ( p_stClass->ulObject == gs_stObject.ulObjectId && p_stClass->ulSlot == ulClassSlot )
+        {
+            p_stClass->ulFrame = gs_ulClassFrame;
+            *p_ulFlags = p_stClass->lClass == 1 ? 0 : C_ulHwLightUnshadowed;
+            *p_ulPair = (uint32_t)lPair + 1u;
+            return;
+        }
+    }
+}
+
+void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount)
+{
+    long lPair;
+
+    for ( lPair = 0 ; lPair < C_lHwClassPairs ; lPair++ )
+    {
+        GLI_tdstHwLightClass *p_stClass = &gs_a_stLightClass[lPair];
+        unsigned long ulRays, ulStopped;
+
+        /* only the pairs drawn in the frames not yet counted */
+        if ( p_stClass->ulSlot == 0 || gs_ulClassFrame - p_stClass->ulFrame > 4ul )
+        {
+            continue;
+        }
+        ulRays = a2_ulCount[2 * lPair];
+        ulStopped = a2_ulCount[2 * lPair + 1];
+        if ( ulRays == 0 )
+        {
+            continue;
+        }
+        a2_ulCount[2 * lPair] = a2_ulCount[2 * lPair + 1] = 0;
+        p_stClass->ulRays += ulRays;
+        p_stClass->ulStopped += ulStopped;
+        if ( p_stClass->ulRays >= C_ulHwClassRays )
+        {
+            if ( p_stClass->lClass == 0 )
+            {
+                p_stClass->lClass = 2 * p_stClass->ulStopped > p_stClass->ulRays ? 2 : 1;
+            }
+            else if ( p_stClass->lClass == 1 && 5 * p_stClass->ulStopped > 3 * p_stClass->ulRays )
+            {
+                p_stClass->lClass = 2;
+            }
+            else if ( p_stClass->lClass == 2 && 5 * p_stClass->ulStopped < 2 * p_stClass->ulRays )
+            {
+                p_stClass->lClass = 1;
+            }
+            p_stClass->ulRays /= 2;
+            p_stClass->ulStopped /= 2;
+        }
+    }
+    gs_ulClassFrame++;
+}
+
 static GLI_tdstHwObjectLight gs_a_stObjectLight[GLI_C_lHwMaxObjectLights];
 static long gs_lNbObjectLights = 0;
 
@@ -1267,6 +1385,20 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFreeElement(GLI_tdxHandleToHwElement
 
 void __cdecl GLI_fn_vReportHwElements(void)
 {
+    if ( gs_lNbClassPairs > 0 )
+    {
+        long lPair, a_lClass[3] = { 0, 0, 0 };
+
+        for ( lPair = 0 ; lPair < C_lHwClassPairs ; lPair++ )
+        {
+            if ( gs_a_stLightClass[lPair].ulSlot != 0 )
+            {
+                a_lClass[gs_a_stLightClass[lPair].lClass]++;
+            }
+        }
+        SDL_Log("GliVK: shadow classes of %ld object lights: %ld shadowed, %ld fill (unshadowed), %ld not decided",
+                gs_lNbClassPairs, a_lClass[1], a_lClass[2], a_lClass[0]);
+    }
     VkDeviceSize ulBytes = 0;
     long lChunk;
 
@@ -1510,8 +1642,7 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
         p_stOut->a4_xFactors[2] = p_stOut->a4_xFactors[3] = 0.0f;
         p_stOut->a4_ulKind[0] = (uint32_t)p_stLight->lKind;
         p_stOut->a4_ulKind[1] = (uint32_t)p_stLight->lChannels;
-        p_stOut->a4_ulKind[2] = (uint32_t)p_stLight->ulFlags;
-        p_stOut->a4_ulKind[3] = 0;
+        fn_vClassForRecord(p_stLight->ulClassSlot, &p_stOut->a4_ulKind[2], &p_stOut->a4_ulKind[3]);
     }
     p_ulPoint = (uint32_t *)(p_stData + 1);
     for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )

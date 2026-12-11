@@ -44,6 +44,12 @@ layout(push_constant) uniform GLI_tdstPush
 layout(location = 0) out vec4 o_Color;
 #ifdef GLI_HW_SHADOW
 layout(set = 1, binding = 2) uniform accelerationStructureEXT u_Scene;
+/* the shadow rays' counts per object and light (vk_draw.c C_ulHwStopsOffset): rays, stopped */
+layout(set = 1, binding = 1, std430) buffer GLI_tdstHwStops
+{
+    uint  a_ulCheck[64];
+    uvec2 a_ulStops[];
+} s;
 #define C_xShadowOffset     0.02    /* the ray's start off the face, in world units */
 #define C_xShadowParallel   1000.0  /* the length of a parallel light's ray */
 vec3 g_stFace;                      /* the face's world space normal */
@@ -77,7 +83,16 @@ bool GLI_fn_bLightReaches(uint i, vec3 stPosition)
     rayQueryInitializeEXT(stQuery, u_Scene, gl_RayFlagsTerminateOnFirstHitEXT | gl_RayFlagsOpaqueEXT, 0xFFu,
                           stWorld + stOffset, 0.0, stDirection, xLength - 2.0 * C_xShadowOffset);
     rayQueryProceedEXT(stQuery);
-    return rayQueryGetIntersectionTypeEXT(stQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT;
+    bool bReaches = rayQueryGetIntersectionTypeEXT(stQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT;
+    /* the object's class of the light measured (one pixel in 16); a fill light, or one not
+       decided yet, unshadowed */
+    if ( stLight.v_Kind.w != 0u && ((uint(gl_FragCoord.x) | uint(gl_FragCoord.y)) & 3u) == 0u )
+    {
+        atomicAdd(s.a_ulStops[stLight.v_Kind.w - 1u].x, 1u);
+        if ( !bReaches )
+            atomicAdd(s.a_ulStops[stLight.v_Kind.w - 1u].y, 1u);
+    }
+    return bReaches || (stLight.v_Kind.z & 1u) != 0u;
 }
 #endif
 void main()

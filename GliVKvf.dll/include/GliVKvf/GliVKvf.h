@@ -261,6 +261,9 @@ long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset
 /* the device states draw the element opaque (no blending, no alpha test, no colour key): it
    casts in the scene's top-level structure, which has no hit shader to see through a texture */
 long __cdecl GLI_fn_bHwStatesOpaque(void);
+/* a frame's shadow ray counts per object and light (rays, stopped: 0x10000 pairs), done and
+   visible to the host: added to the pairs' classes, then cleared */
+void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount);
 /* a resident element's vertex: position, normal, UV, tangent (xyz, handedness), the object's point */
 #define GLI_C_ulHwVertexBytes   52u
 extern long GLI_g_bVKClipDistance;

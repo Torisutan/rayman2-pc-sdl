@@ -63,7 +63,8 @@
 #define C_ulVertexSize      ((VkDeviceSize)sizeof(GLI_tdstTLVertex))
 #define C_ulHwDataSize      0x1000000u  /* a frame's per-draw data of the resident elements */
 #define C_ulHwDrawRange     0x10000u    /* the most one draw reads (2500 points of an object) */
-#define C_ulHwCheckBytes    256u        /* the lighting check's counts, at the start of the data */
+#define C_ulHwStopsOffset   256u        /* the shadow rays' counts per object and light (rays, stopped; vk_hw.c's pairs) */
+#define C_ulHwCheckBytes    (C_ulHwStopsOffset + 8u * 0x10000u) /* the lighting check's counts and the shadow rays', at the start of the data */
 
 /* sampler of an address mode pair: bit 1 U clamps, bit 0 V clamps */
 #define C_lAddressClampClamp 3
@@ -1335,15 +1336,15 @@ static void fn_vSubmit(long bPresent)
         }
     }
 #endif /* WIDE_POINTERS */
-    if ( gs_bHwCheck )
+    if ( gs_bHwCheck || gs_bShadows )
     {
-        /* the lighting check's counts to the host */
+        /* the lighting check's counts and the shadow rays' to the host */
         VkMemoryBarrier2 stMemory;
         VkDependencyInfo stDependency;
 
         memset(&stMemory, 0, sizeof(stMemory));
         stMemory.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
-        stMemory.srcStageMask = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+        stMemory.srcStageMask = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
         stMemory.srcAccessMask = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
         stMemory.dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT;
         stMemory.dstAccessMask = VK_ACCESS_2_HOST_READ_BIT;
@@ -1846,6 +1847,10 @@ static long fn_bBeginFrame(void)
             gs_a_ulHwCheck[6] = p_ulCount[6];
         }
         memset(p_ulCount, 0, 7 * sizeof(uint32_t));
+    }
+    if ( gs_hHwShadowFragmentShader != VK_NULL_HANDLE && p_stFrame->p_ucHwData != NULL )
+    {
+        GLI_fn_vHwCountLightStops((uint32_t *)(p_stFrame->p_ucHwData + C_ulHwStopsOffset));
     }
     p_stFrame->ulHwUsed = C_ulHwCheckBytes;
     gs_lAnisotropy = fn_lGetAnisotropy();
