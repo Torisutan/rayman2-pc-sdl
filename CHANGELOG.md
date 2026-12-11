@@ -20,7 +20,7 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   with more range, so overlapping glows, fire and light beams no longer burn to flat white,
   then brought back into the screen's range by a tone map that leaves colours below 80 %
   brightness as they are (whites come out about 10 % dimmer). Off by default.
-- **Per-pixel lighting** for the Vulkan renderer (Graphics page, ubi.ini `PixelLighting` 0, 1):
+- **Per-pixel lighting** for the Vulkan renderer (Graphics, then Lighting page; ubi.ini `PixelLighting` 0, 1):
   the game's lights are computed at every pixel of characters and objects instead of at their
   corners, so light pools and spots on large faces come out round and smooth. Off by default.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,

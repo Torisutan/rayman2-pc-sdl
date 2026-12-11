@@ -86,6 +86,7 @@
 #define C_szActionInterpolation "R2:AdvancedSettings:Interpolation"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
+#define C_szActionLighting      "R2:AdvancedSettings:Lighting"
 #define C_szActionAnisotropy    "R2:AdvancedSettings:Anisotropy"
 #define C_szActionRenderScale   "R2:AdvancedSettings:RenderScale"
 #define C_szActionAntiAliasing  "R2:AdvancedSettings:AntiAliasing"
@@ -276,6 +277,16 @@ static char *const gs_a_szPixelLighting[] =
     "/C:PIXELBELEUCHTUNG - %s"
 };
 static char gs_szPixelLightingText[64];
+/* the Lighting page: its entry on the Graphics page and its title, the lighting's settings */
+static char gs_szActionLighting[] = C_szActionLighting;
+static char *const gs_a_szLightingTitle[] =
+{
+    "/C:LIGHTING",
+    "/C:ECLAIRAGE",
+    "/C:ILUMINACION",
+    "/C:ILLUMINAZIONE",
+    "/C:BELEUCHTUNG"
+};
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -443,6 +454,15 @@ static long fn_lRenderScaleInEffect(void);
 static ACP_tdxBool fn_bHighFrameRate(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
+/* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d), opened from the Graphics page:
+   the hardware branch's lighting, inactive while the bound driver cannot draw it */
+static const tdstPageEntry gs_a_stLightingEntries[] =
+{
+    { GAM_C_hGraphicsPixelLighting, gs_szActionPixelLighting, fn_bPixelLighting, NULL }
+};
+#define C_lNbLightingEntries    ((long)(sizeof(gs_a_stLightingEntries) / sizeof(gs_a_stLightingEntries[0])))
+static tdstPage gs_stLighting = { gs_a_stLightingEntries, C_lNbLightingEntries, GAM_C_hLightingTitle, TRUE };
+
 /* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3), opened from the Port Options page:
    the picture's settings; the renderer's own inactive while the bound driver cannot do them */
 static const tdstPageEntry gs_a_stGraphicsEntries[] =
@@ -454,7 +474,7 @@ static const tdstPageEntry gs_a_stGraphicsEntries[] =
     { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL },
     { GAM_C_hGraphicsAntiAliasing, gs_szActionAntiAliasing, fn_bAntiAliasing, NULL },
     { GAM_C_hGraphicsToneMap, gs_szActionToneMap, fn_bToneMap, NULL },
-    { GAM_C_hGraphicsPixelLighting, gs_szActionPixelLighting, fn_bPixelLighting, NULL }
+    { GAM_C_hLightingTitle, gs_szActionLighting, fn_bPixelLighting, &gs_stLighting }
 };
 #define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
 static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
@@ -505,7 +525,7 @@ static tdstPage gs_stPadButtons = { gs_a_stPadEntries, GAM_C_lNbPadButtonLines, 
 #define M_lPageExtraNodes(p_stPage)     (5 * 6 * ((p_stPage)->lNbEntries - 1))
 
 /* the entry state constants of the copied setups (one per entry and copy) */
-#define C_lMaxStateNodes        (3 * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
+#define C_lMaxStateNodes        (4 * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
 static AI_tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
 static const tdstPage *gs_a_p_stStatePage[C_lMaxStateNodes];
 static long gs_a_lStateEntry[C_lMaxStateNodes];
@@ -530,6 +550,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
     if (hText == GAM_C_hGraphicsTitle)
         return gs_a_szGraphicsTitle[lLanguage];
+    if (hText == GAM_C_hLightingTitle)
+        return gs_a_szLightingTitle[lLanguage];
     if (hText == GAM_C_hGraphicsAnisotropy || hText == GAM_C_hGraphicsAntiAliasing)
     {
         char szValue[16];
@@ -839,7 +861,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
     char                 *szString = fn_szGetStringFromTextOrStringParam(&stParam);
 
-    if (szString != NULL && strcmp(szString, C_szActionGraphics) == 0)
+    if (szString != NULL && (strcmp(szString, C_szActionGraphics) == 0 || strcmp(szString, C_szActionLighting) == 0))
     {
         /* the page opens in the confirm rule's setup */
         fn_vWriteEntryStates();
@@ -997,8 +1019,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 /*----------------------------------------------------------------------------------------*/
 /* Trees */
 
-/* three pages with their behaviours and camera rules, the trees they are entered from */
-static AI_tdstNodeInterpret *gs_a_p_stAllocated[3 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
+/* four pages with their behaviours and camera rules, the trees they are entered from */
+static AI_tdstNodeInterpret *gs_a_p_stAllocated[4 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
 static long gs_lNbAllocated;
 
 static AI_tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
@@ -1504,27 +1526,27 @@ static ACP_tdxBool fn_bIsWayOut(AI_tdstNodeInterpret *p_stTree, AI_tdstComport *
 }
 
 /*----------------------------------------------------------------------------------------*/
-/* The Graphics page (docs/PLAN.md "Vulkan renderer" VK3), opened by its entry on the Port
-   Options page: the options page's rules, its ways out (fn_bIsWayOut) made ways back to the
-   Port Options page with the cursor on the Graphics entry, and the page's confirm rule.
-   Without the expected nodes the page has no behaviour, and its entry keeps the Port Options
-   page (fn_bAddConfirmRule). */
-static void fn_vPatchGraphicsPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOptions, unsigned char ucConfirmRule,
-                                  AI_tdstNodeInterpret *p_stConfirm, long lBegin, AI_tdstNodeInterpret *p_stSetup,
-                                  long lSetup)
+/* A page opened by its entry on page p_stParent (the Graphics page from the Port Options
+   page, docs/PLAN.md "Vulkan renderer" VK3; the Lighting page from the Graphics page, V4d):
+   the options page's rules, its ways out (fn_bIsWayOut) made ways back to p_stParent with the
+   cursor on the page's entry, and the page's confirm rule. Made before p_stParent's confirm
+   rule: without the expected nodes the page has no behaviour, and its entry keeps
+   p_stParent (fn_bAddConfirmRule). */
+static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, AI_tdstScriptAI *p_stIntell,
+                             AI_tdstComport *p_stOptions, unsigned char ucConfirmRule, AI_tdstNodeInterpret *p_stConfirm,
+                             long lBegin, AI_tdstNodeInterpret *p_stSetup, long lSetup)
 {
-    tdstPage *p_stPage = &gs_stGraphics;
     AI_tdstNodeInterpret *p_stNew;
     unsigned char r, ucNbRules = 0;
     long lEntry, lNb;
 
     p_stPage->stComport.ucNbRules = 0;
-    for (lEntry = 1; lEntry <= gs_stPortOptions.lNbEntries; lEntry++)
+    for (lEntry = 1; lEntry <= p_stParent->lNbEntries; lEntry++)
     {
-        if (gs_stPortOptions.a_stEntries[lEntry - 1].p_stSubPage == p_stPage)
+        if (p_stParent->a_stEntries[lEntry - 1].p_stSubPage == p_stPage)
             break;
     }
-    if (lEntry > gs_stPortOptions.lNbEntries || p_stOptions->ucNbRules > C_lMaxPageRules)
+    if (lEntry > p_stParent->lNbEntries || p_stOptions->ucNbRules > C_lMaxPageRules)
         return;
     p_stPage->stComport.p_stRules = p_stPage->a_stRules;
     p_stPage->stComport.p_stSchedule = NULL;
@@ -1536,7 +1558,7 @@ static void fn_vPatchGraphicsPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p
             continue;
         if (fn_bIsWayOut(p_stRule, p_stOptions, p_stIntell))
         {
-            if ((p_stNew = fn_p_stNewBackRule(p_stRule, &gs_stPortOptions, lEntry, p_stSetup, lSetup, p_stIntell)) == NULL)
+            if ((p_stNew = fn_p_stNewBackRule(p_stRule, p_stParent, lEntry, p_stSetup, lSetup, p_stIntell)) == NULL)
                 return;
         }
         else
@@ -1832,7 +1854,11 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         return;
     p_stSetup = p_stConfirm + lBegin;
     lSetup = lEnd - lBegin;
-    fn_vPatchGraphicsPage(p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin, p_stSetup, lSetup);
+    /* the pages opened from others, each before the page it is opened from */
+    fn_vPatchSubPage(&gs_stLighting, &gs_stGraphics, p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin,
+                     p_stSetup, lSetup);
+    fn_vPatchSubPage(&gs_stGraphics, &gs_stPortOptions, p_stIntell, p_stOptions, ucConfirmRule, p_stConfirm, lBegin,
+                     p_stSetup, lSetup);
 
     /* the page behaviour: the options page's other rules (its way back to the main menu),
        then: If <confirm> Then { 0x171 <action>; <page setup> } */

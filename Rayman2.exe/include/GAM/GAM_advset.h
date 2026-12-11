@@ -32,7 +32,8 @@
 #define GAM_C_hGraphicsAntiAliasing         19019   /* "Anti-aliasing" with its value (GLI/DevQual.c) */
 #define GAM_C_hGraphicsToneMap              19020   /* "HDR" with its value (GLI/DevQual.c) */
 #define GAM_C_hGraphicsPixelLighting        19021   /* "Per-pixel lighting" with its value (GLI/DevQual.c) */
-#define GAM_C_lNbAdvancedSettingsTexts      22
+#define GAM_C_hLightingTitle                19022   /* Graphics entry and page title: the lighting's settings */
+#define GAM_C_lNbAdvancedSettingsTexts      23
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
