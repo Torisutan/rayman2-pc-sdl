@@ -40,6 +40,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   `AmbientOcclusion` 0, 1; graphics cards with ray tracing): corners, crevices and the ground
   under overhangs are darkened where short traced rays find nearby surfaces. Costs a few
   milliseconds a frame. Off by default.
+- **Global illumination** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini
+  `GlobalIllumination` 0, 1; graphics cards with ray tracing): light bouncing off nearby
+  surfaces tints what is around them, green off grass, red off a red wall. Costs a few
+  milliseconds a frame. Off by default.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
 

@@ -36,7 +36,8 @@
 #define GAM_C_hLightingSceneryLights        19023   /* "Dynamic lighting" with its value (GLI/DevQual.c) */
 #define GAM_C_hLightingShadows              19024   /* "Shadows" with its value (GLI/DevQual.c) */
 #define GAM_C_hLightingAmbientOcclusion     19025   /* "Ambient occlusion" with its value (GLI/DevQual.c) */
-#define GAM_C_lNbAdvancedSettingsTexts      26
+#define GAM_C_hLightingGlobalIllumination   19026   /* "Global illumination" with its value (GLI/DevQual.c) */
+#define GAM_C_lNbAdvancedSettingsTexts      27
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -72,7 +73,8 @@
    occlusion, 0 (default) none (docs/PLAN.md "VKL" L4); the Lighting page's "Ambient occlusion" */
 #define GAM_C_szIniAmbientOcclusion         "AmbientOcclusion"
 /* ubi.ini key in the same section: 1 the per-pixel lit colour plus one bounce of light off the
-   surfaces nearby, ray traced; 0 (default) none (docs/PLAN.md "VKL" L4) */
+   surfaces nearby, ray traced; 0 (default) none (docs/PLAN.md "VKL" L4); the Lighting page's
+   "Global illumination" */
 #define GAM_C_szIniGlobalIllumination       "GlobalIllumination"
 /* ubi.ini key in the same section: 1 the scenery lit by its sector's lights in place of its
    RLI, 0 (default) the RLI (docs/PLAN.md "VKL" L1); the Lighting page's "Dynamic lighting" */

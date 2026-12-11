@@ -95,6 +95,7 @@
 #define C_szActionSceneryLights "R2:AdvancedSettings:SceneryLights"
 #define C_szActionShadows       "R2:AdvancedSettings:Shadows"
 #define C_szActionAmbientOcclusion "R2:AdvancedSettings:AmbientOcclusion"
+#define C_szActionGlobalIllumination "R2:AdvancedSettings:GlobalIllumination"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -291,25 +292,33 @@ static char *const gs_a_szSceneryLights[] =
 };
 static char gs_szSceneryLightsText[64];
 static char gs_szActionShadows[] = C_szActionShadows;
-static char *const gs_a_szShadows[] =
-{
-    "/C:SHADOWS - %s",
-    "/C:OMBRES - %s",
-    "/C:SOMBRAS - %s",
-    "/C:OMBRE - %s",
-    "/C:SCHATTEN - %s"
-};
-static char gs_szShadowsText[64];
 static char gs_szActionAmbientOcclusion[] = C_szActionAmbientOcclusion;
-static char *const gs_a_szAmbientOcclusion[] =
+static char gs_szActionGlobalIllumination[] = C_szActionGlobalIllumination;
+/* the Lighting page's ray-traced settings: on only where the bound driver casts the rays
+   (per-pixel lighting on, ray queries); each a quality on and off, kept in ubi.ini */
+typedef struct tdstRayTracedSetting_
 {
-    "/C:AMBIENT OCCLUSION - %s",
-    "/C:OCCLUSION AMBIANTE - %s",
-    "/C:OCLUSION AMBIENTAL - %s",
-    "/C:OCCLUSIONE AMBIENTALE - %s",
-    "/C:UMGEBUNGSVERDECKUNG - %s"
+    long            hText;
+    char            *szAction;
+    long            lQuality;
+    char            *szIniKey;
+    char            *a_szText[5];   /* per language, with the value */
+    char            szText[64];
+} tdstRayTracedSetting;
+static tdstRayTracedSetting gs_a_stRayTraced[] =
+{
+    { GAM_C_hLightingShadows, gs_szActionShadows, GLD_PC_C_lQualityShadows, GAM_C_szIniShadows,
+      { "/C:SHADOWS - %s", "/C:OMBRES - %s", "/C:SOMBRAS - %s", "/C:OMBRE - %s", "/C:SCHATTEN - %s" } },
+    { GAM_C_hLightingAmbientOcclusion, gs_szActionAmbientOcclusion, GLD_PC_C_lQualityAmbientOcclusion,
+      GAM_C_szIniAmbientOcclusion,
+      { "/C:AMBIENT OCCLUSION - %s", "/C:OCCLUSION AMBIANTE - %s", "/C:OCLUSION AMBIENTAL - %s",
+        "/C:OCCLUSIONE AMBIENTALE - %s", "/C:UMGEBUNGSVERDECKUNG - %s" } },
+    { GAM_C_hLightingGlobalIllumination, gs_szActionGlobalIllumination, GLD_PC_C_lQualityGlobalIllumination,
+      GAM_C_szIniGlobalIllumination,
+      { "/C:GLOBAL ILLUMINATION - %s", "/C:ILLUMINATION GLOBALE - %s", "/C:ILUMINACION GLOBAL - %s",
+        "/C:ILLUMINAZIONE GLOBALE - %s", "/C:GLOBALE BELEUCHTUNG - %s" } }
 };
-static char gs_szAmbientOcclusionText[64];
+#define C_lNbRayTraced  ((long)(sizeof(gs_a_stRayTraced) / sizeof(gs_a_stRayTraced[0])))
 /* the Lighting page: its entry on the Graphics page and its title, the lighting's settings */
 static char gs_szActionLighting[] = C_szActionLighting;
 static char *const gs_a_szLightingTitle[] =
@@ -482,6 +491,8 @@ static ACP_tdxBool fn_bToneMap(void);
 static ACP_tdxBool fn_bPixelLighting(void);
 static ACP_tdxBool fn_bShadows(void);
 static ACP_tdxBool fn_bAmbientOcclusion(void);
+static ACP_tdxBool fn_bGlobalIllumination(void);
+static ACP_tdxBool fn_bRayTraced(long lQuality);
 static long fn_lFactorInEffect(long lQuality);
 static ACP_tdxBool fn_bRenderScale(void);
 static long fn_lRenderScaleInEffect(void);
@@ -497,7 +508,8 @@ static const tdstPageEntry gs_a_stLightingEntries[] =
     { GAM_C_hLightingSceneryLights, gs_szActionSceneryLights, NULL, NULL },
     { GAM_C_hGraphicsPixelLighting, gs_szActionPixelLighting, fn_bPixelLighting, NULL },
     { GAM_C_hLightingShadows, gs_szActionShadows, fn_bShadows, NULL },
-    { GAM_C_hLightingAmbientOcclusion, gs_szActionAmbientOcclusion, fn_bAmbientOcclusion, NULL }
+    { GAM_C_hLightingAmbientOcclusion, gs_szActionAmbientOcclusion, fn_bAmbientOcclusion, NULL },
+    { GAM_C_hLightingGlobalIllumination, gs_szActionGlobalIllumination, fn_bGlobalIllumination, NULL }
 };
 #define C_lNbLightingEntries    ((long)(sizeof(gs_a_stLightingEntries) / sizeof(gs_a_stLightingEntries[0])))
 static tdstPage gs_stLighting = { gs_a_stLightingEntries, C_lNbLightingEntries, GAM_C_hLightingTitle, TRUE };
@@ -622,18 +634,23 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
                 bOn ? gs_a_szSettingOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
         return szText;
     }
-    if (hText == GAM_C_hLightingShadows || hText == GAM_C_hLightingAmbientOcclusion)
     {
-        /* the ray-traced settings: on only where the bound driver casts the rays (per-pixel
-           lighting on, ray queries) */
-        ACP_tdxBool bShadows = (ACP_tdxBool)(hText == GAM_C_hLightingShadows);
-        char *szText = bShadows ? gs_szShadowsText : gs_szAmbientOcclusionText;
-        ACP_tdxBool bOn = (bShadows ? fn_bShadows() : fn_bAmbientOcclusion())
-                          && GLD_PC_lGetQuality(bShadows ? GLD_PC_C_lQualityShadows : GLD_PC_C_lQualityAmbientOcclusion) == 1;
+        long lSetting;
 
-        sprintf(szText, bShadows ? gs_a_szShadows[lLanguage] : gs_a_szAmbientOcclusion[lLanguage],
-                bOn ? gs_a_szSettingOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
-        return szText;
+        for (lSetting = 0; lSetting < C_lNbRayTraced; lSetting++)
+        {
+            tdstRayTracedSetting *p_stSetting = &gs_a_stRayTraced[lSetting];
+
+            if (hText == p_stSetting->hText)
+            {
+                ACP_tdxBool bOn = fn_bRayTraced(p_stSetting->lQuality)
+                                  && GLD_PC_lGetQuality(p_stSetting->lQuality) == 1;
+
+                sprintf(p_stSetting->szText, p_stSetting->a_szText[lLanguage],
+                        bOn ? gs_a_szSettingOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
+                return p_stSetting->szText;
+            }
+        }
     }
     if (hText == GAM_C_hLightingSceneryLights)
     {
@@ -841,8 +858,8 @@ static ACP_tdxBool fn_bPixelLighting(void)
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 }
 
-/* A ray-traced setting's entry (shadows, ambient occlusion): active while the bound driver
-   lights per pixel (the setting on) and casts rays (its limit: it made the ray-traced shader) */
+/* A ray-traced setting's entry (gs_a_stRayTraced): active while the bound driver lights per
+   pixel (the setting on) and casts rays (its limit: it made the ray-traced shader) */
 static ACP_tdxBool fn_bRayTraced(long lQuality)
 {
     return (ACP_tdxBool)(fn_bPixelLighting() && GLD_PC_lGetQuality(GLD_PC_C_lQualityPixelLighting) == 1
@@ -859,6 +876,12 @@ static ACP_tdxBool fn_bShadows(void)
 static ACP_tdxBool fn_bAmbientOcclusion(void)
 {
     return fn_bRayTraced(GLD_PC_C_lQualityAmbientOcclusion);
+}
+
+/* The global illumination entry */
+static ACP_tdxBool fn_bGlobalIllumination(void)
+{
+    return fn_bRayTraced(GLD_PC_C_lQualityGlobalIllumination);
 }
 
 /* The anti-aliasing entry: active while the bound driver draws with more than 1 sample */
@@ -992,19 +1015,25 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-    if (szString != NULL
-        && (strcmp(szString, C_szActionShadows) == 0 || strcmp(szString, C_szActionAmbientOcclusion) == 0))
+    if (szString != NULL)
     {
-        ACP_tdxBool bShadows = (ACP_tdxBool)(strcmp(szString, C_szActionShadows) == 0);
-        long lQuality = bShadows ? GLD_PC_C_lQualityShadows : GLD_PC_C_lQualityAmbientOcclusion;
-        long lValue = (GLD_PC_lGetQuality(lQuality) == 1) ? 0 : 1;
+        long lSetting;
 
-        /* on and off; the driver takes it at its next frame */
-        GLD_PC_vSetQuality(lQuality, lValue);
-        GLI_PC_fn_vWriteIniString(C_szIniSection, bShadows ? GAM_C_szIniShadows : GAM_C_szIniAmbientOcclusion,
-                                  lValue ? "1" : "0");
-        fn_vWriteEntryStates();
-        return p_stNext;
+        for (lSetting = 0; lSetting < C_lNbRayTraced; lSetting++)
+        {
+            tdstRayTracedSetting *p_stSetting = &gs_a_stRayTraced[lSetting];
+
+            if (strcmp(szString, p_stSetting->szAction) == 0)
+            {
+                long lValue = (GLD_PC_lGetQuality(p_stSetting->lQuality) == 1) ? 0 : 1;
+
+                /* on and off; the driver takes it at its next frame */
+                GLD_PC_vSetQuality(p_stSetting->lQuality, lValue);
+                GLI_PC_fn_vWriteIniString(C_szIniSection, p_stSetting->szIniKey, lValue ? "1" : "0");
+                fn_vWriteEntryStates();
+                return p_stNext;
+            }
+        }
     }
     if (szString != NULL && strcmp(szString, C_szActionSceneryLights) == 0)
     {
