@@ -997,6 +997,7 @@ long __cdecl GLI_fn_bInitRenderer(void)
     {
         GLI_g_SetQualityLimit(C_lVKQualityShadows, (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 1 : 0);
         GLI_g_SetQualityLimit(C_lVKQualityAmbientOcclusion, (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 1 : 0);
+        GLI_g_SetQualityLimit(C_lVKQualityGlobalIllumination, (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 1 : 0);
     }
     gs_hToneMapFragmentShader = fn_hCreateShader(gs_a_ulToneMapFragmentShader, sizeof(gs_a_ulToneMapFragmentShader));
     if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE || gs_hHwVertexShader == VK_NULL_HANDLE
@@ -1496,7 +1497,8 @@ static void fn_vBeginCommands(void)
         if ( hScene != VK_NULL_HANDLE && gs_bPixelLighting && GLI_g_GetQuality != NULL )
         {
             gs_lHwRays = (GLI_g_GetQuality(C_lVKQualityShadows) == 1 ? C_lHwRayShadows : 0)
-                         | (GLI_g_GetQuality(C_lVKQualityAmbientOcclusion) == 1 ? C_lHwRayAmbient : 0);
+                         | (GLI_g_GetQuality(C_lVKQualityAmbientOcclusion) == 1 ? C_lHwRayAmbient : 0)
+                         | (GLI_g_GetQuality(C_lVKQualityGlobalIllumination) == 1 ? C_lHwRayBounce : 0);
         }
         gs_bShadows = gs_lHwRays != 0;
     }

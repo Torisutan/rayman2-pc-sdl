@@ -13,7 +13,9 @@
   (set 1, binding 2: the frame's hardware draws, world space). The ray starts off the face,
   along its normal, so that the face does not hide its own light. Ambient occlusion (VKL4a):
   the lit colour is darkened by the share of short rays about the normal (cosine weighted, a
-  fixed pattern per pixel) that meet something, times C_xAmbientStrength.
+  fixed pattern per pixel) that meet something, times C_xAmbientStrength. One bounce (VKL4c2):
+  the same rays add the light leaving what they meet, from the hit draw's record (its lights at
+  the hit, unshadowed, its colour terms and its texture's mean colour).
  ----------------------------------------------------------------------------------------
  */
 #version 460
@@ -58,16 +60,64 @@ layout(set = 1, binding = 1, std430) readonly buffer GLI_tdstHwRecords
 {
     vec4  a_stRecord[];
 } r;
-#define C_lRecordParams     12      /* v_Params in a record, in vec4 */
+#define C_lRecordView       4       /* in a record, in vec4: m_View */
+#define C_lRecordParams     12      /* v_Params */
+#define C_lRecordColorsMul  14      /* v_ColorsMul, v_ColorsAdd, v_Texture */
+#define C_lRecordLights     19      /* v_Lights */
+#define C_lRecordPoints     20      /* a_ulPoint */
 #define C_xShadowOffset     0.02    /* the ray's start off the face, in world units */
 #define C_xShadowParallel   1000.0  /* the length of a parallel light's ray */
 #define C_lAmbientRays      8       /* the ambient occlusion's rays per pixel */
 #define C_xAmbientStrength  0.7     /* the darkening where every ray meets something */
+#define C_xBounceStrength   3.0     /* the bounce's light, times the light leaving what the rays meet */
 vec3 g_stFace;                      /* the face's world space normal */
 
-/* the share of the ambient light reaching the pixel: the rays about the normal (world space)
-   that meet nothing within the ray length */
-float GLI_fn_xAmbientReaches(vec3 stWorld, vec3 stNormal)
+/* light i of the record at a ray's hit */
+GLI_tdstHwLightData GLI_fn_stHitLight(uint ulRecord, uint i)
+{
+    uint ulAt = ulRecord + C_lRecordPoints + floatBitsToUint(r.a_stRecord[ulRecord + C_lRecordLights].y) / 4u + 5u * i;
+    GLI_tdstHwLightData stLight;
+
+    stLight.v_Color = r.a_stRecord[ulAt];
+    stLight.v_Vector = r.a_stRecord[ulAt + 1u];
+    stLight.v_CameraOrigin = r.a_stRecord[ulAt + 2u];
+    stLight.v_Factors = r.a_stRecord[ulAt + 3u];
+    stLight.v_Kind = floatBitsToUint(r.a_stRecord[ulAt + 4u]);
+    return stLight;
+}
+
+/* the light leaving a ray's hit: the hit draw's lights at the hit (object space, the normal
+   facing the ray, unshadowed), through its colour terms, times its texture's mean colour */
+vec3 GLI_fn_vHitColor(rayQueryEXT stQuery)
+{
+    uint ulRecord = uint(rayQueryGetIntersectionInstanceCustomIndexEXT(stQuery, true));
+    float xT = rayQueryGetIntersectionTEXT(stQuery, true);
+    vec3 stObjectRay = rayQueryGetIntersectionObjectRayDirectionEXT(stQuery, true);
+    vec3 stPosition = rayQueryGetIntersectionObjectRayOriginEXT(stQuery, true) + stObjectRay * xT;
+    vec3 stWorld = rayQueryGetWorldRayOriginEXT(stQuery) + rayQueryGetWorldRayDirectionEXT(stQuery) * xT;
+    mat4 m_View = mat4(r.a_stRecord[ulRecord + C_lRecordView], r.a_stRecord[ulRecord + C_lRecordView + 1u],
+                       r.a_stRecord[ulRecord + C_lRecordView + 2u], r.a_stRecord[ulRecord + C_lRecordView + 3u]);
+    vec3 stCamera = (m_View * vec4(stWorld, 1.0)).xyz;
+    vec3 stNormal = -normalize(stObjectRay);
+    uint ulNbLights = floatBitsToUint(r.a_stRecord[ulRecord + C_lRecordLights].x);
+    vec4 stColor = vec4(0.0);
+
+    for ( uint i = 0u ; i < ulNbLights ; i++ )
+    {
+        GLI_tdstHwLightData stData = GLI_fn_stHitLight(ulRecord, i);
+        float xFactor;
+
+        if ( GLI_fn_bLightFactor(stData, stPosition, stNormal, stCamera, xFactor) )
+            stColor = GLI_fn_vChannels(stColor, stData.v_Color * xFactor + stColor, stData.v_Kind.y);
+    }
+    stColor = clamp(stColor * r.a_stRecord[ulRecord + C_lRecordColorsMul] + r.a_stRecord[ulRecord + C_lRecordColorsMul + 1u],
+                    0.0, 1.0);
+    return stColor.rgb * r.a_stRecord[ulRecord + C_lRecordColorsMul + 2u].rgb;
+}
+
+/* the short rays about the normal (world space): a, the share that meets nothing within the ray
+   length; rgb, the mean light from what they meet (with the bounce) */
+vec4 GLI_fn_vAmbientRays(vec3 stWorld, vec3 stNormal, bool bBounce)
 {
     vec3 stFace = dot(g_stFace, stNormal) < 0.0 ? -g_stFace : g_stFace;
     vec3 stT = normalize(abs(stNormal.z) < 0.9 ? cross(stNormal, vec3(0.0, 0.0, 1.0)) : cross(stNormal, vec3(1.0, 0.0, 0.0)));
@@ -77,6 +127,7 @@ float GLI_fn_xAmbientReaches(vec3 stWorld, vec3 stNormal)
     float xTurn = float(ulPixel) * 0.3926991;
     float xShift = float((ulPixel * 7u) & 15u) * (1.0 / 16.0);
     int lOpen = 0;
+    vec3 stBounce = vec3(0.0);
 
     for ( int i = 0 ; i < C_lAmbientRays ; i++ )
     {
@@ -91,8 +142,13 @@ float GLI_fn_xAmbientReaches(vec3 stWorld, vec3 stNormal)
                               stWorld + stFace * C_xShadowOffset, 0.0, stDirection, d.v_Params.z);
         rayQueryProceedEXT(stQuery);
         if ( rayQueryGetIntersectionTypeEXT(stQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT )
+        {
             lOpen++;
-        else if ( s.a_ulCheck[10] != 0u && ((uint(gl_FragCoord.x) | uint(gl_FragCoord.y)) & 3u) == 0u )
+            continue;
+        }
+        if ( bBounce )
+            stBounce += GLI_fn_vHitColor(stQuery);
+        if ( s.a_ulCheck[10] != 0u && ((uint(gl_FragCoord.x) | uint(gl_FragCoord.y)) & 3u) == 0u )
         {
             /* the hit check (R2_VK_HITCHECK): the record holds this frame's near plane */
             uint ulRecord = uint(rayQueryGetIntersectionInstanceCustomIndexEXT(stQuery, true));
@@ -102,12 +158,12 @@ float GLI_fn_xAmbientReaches(vec3 stWorld, vec3 stNormal)
                 atomicAdd(s.a_ulCheck[9], 1u);
         }
     }
-    return float(lOpen) / float(C_lAmbientRays);
+    return vec4(stBounce, float(lOpen)) / float(C_lAmbientRays);
 }
 
 bool GLI_fn_bLightReaches(uint i, vec3 stPosition)
 {
-    if ( d.v_Params.w == 0.0 )
+    if ( (uint(d.v_Params.w) & 1u) == 0u )
         return true;
     vec3 stWorld = (d.m_Object * vec4(stPosition, 1.0)).xyz;
     vec3 stDirection;
@@ -173,7 +229,14 @@ void main()
             float xWorldNormal = length(stWorldNormal);
 
             if ( xWorldNormal > 0.0 )
-                c.rgb *= 1.0 - C_xAmbientStrength * (1.0 - GLI_fn_xAmbientReaches(stWorld, stWorldNormal / xWorldNormal));
+            {
+                uint ulRays = uint(d.v_Params.w);
+                vec4 stRays = GLI_fn_vAmbientRays(stWorld, stWorldNormal / xWorldNormal, (ulRays & 4u) != 0u);
+
+                if ( (ulRays & 2u) != 0u )
+                    c.rgb *= 1.0 - C_xAmbientStrength * (1.0 - stRays.a);
+                c.rgb = min(c.rgb + C_xBounceStrength * stRays.rgb, vec3(1.0));
+            }
         }
 #endif
     }

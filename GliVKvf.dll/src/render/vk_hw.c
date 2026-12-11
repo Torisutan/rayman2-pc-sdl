@@ -63,7 +63,8 @@ typedef struct GLI_tdstHwDrawData_
     float           a16_xObject[16];
     float           a16_xView[16];
     float           a16_xProjection[16];
-    float           a4_xParams[4];      /* depth offset, near plane depth, AO ray length (0: none), shadows */
+    float           a4_xParams[4];      /* depth offset, near plane depth, the short rays' length (AO, bounce; 0:
+                                           none), the rays (C_lHwRay*) */
     float           a4_xUV[4];          /* added, scale */
     float           a4_xColorsMul[4];   /* the element's colour terms */
     float           a4_xColorsAdd[4];
@@ -74,7 +75,7 @@ typedef struct GLI_tdstHwDrawData_
 } GLI_tdstHwDrawData;
 /* per point after it: packed colour, fog, start colour (4 x 16 bits); then the object's lights */
 #define C_lHwPointWords         4
-/* the ambient occlusion's rays, in world units */
+/* the short rays' length (ambient occlusion, bounce), in world units */
 #define C_xHwAmbientRayLength   3.0f
 
 /* a ray's hit names its draw's record by its offset in these units (instanceCustomIndex: 24
@@ -1600,8 +1601,8 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     memcpy(p_stData->a16_xProjection, gs_stCamera.stProjection.a16_xValue, sizeof(p_stData->a16_xProjection));
     p_stData->a4_xParams[0] = p_stDraw->xDepthOffset;
     p_stData->a4_xParams[1] = gs_stCamera.xNear;
-    p_stData->a4_xParams[2] = (GLI_fn_lHwRays() & C_lHwRayAmbient) ? C_xHwAmbientRayLength : 0.0f;
-    p_stData->a4_xParams[3] = (GLI_fn_lHwRays() & C_lHwRayShadows) ? 1.0f : 0.0f;
+    p_stData->a4_xParams[2] = (GLI_fn_lHwRays() & (C_lHwRayAmbient | C_lHwRayBounce)) ? C_xHwAmbientRayLength : 0.0f;
+    p_stData->a4_xParams[3] = (float)GLI_fn_lHwRays();
     p_stData->a4_xUV[0] = p_stDraw->a2_xAddUV[0];
     p_stData->a4_xUV[1] = p_stDraw->a2_xAddUV[1];
     p_stData->a4_xUV[2] = p_stDraw->a2_xScaleUV[0];

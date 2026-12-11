@@ -19,7 +19,8 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     mat4  m_Object;
     mat4  m_View;
     mat4  m_Projection;
-    vec4  v_Params;         /* x: depth offset, y: near plane depth, z: AO ray length (0: no AO), w: 1 shadows */
+    vec4  v_Params;         /* x: depth offset, y: near plane depth, z: the short rays' length (0: none),
+                               w: the rays, 1 shadows + 2 AO + 4 bounce */
     vec4  v_UV;             /* xy: added, zw: scale */
     vec4  v_ColorsMul;      /* the element's colour terms */
     vec4  v_ColorsAdd;
@@ -86,9 +87,98 @@ float GLI_fn_xDot(vec3 stA, vec3 stB)
 bool GLI_fn_bLightReaches(uint i, vec3 stPosition);
 #endif
 
+/* a light's factor at a point (object space position and normal, camera space position), with
+   the formula of the PC light pipeline (GLI/pc_light_pipeline.c); false where it does not light
+   the point. Its colour times the factor is added to the point's colour. */
+bool GLI_fn_bLightFactor(GLI_tdstHwLightData stData, vec3 stPosition, vec3 stNormal, vec3 stCamera, out float xOut)
+{
+    uint ulKind = stData.v_Kind.x;
+    vec3 stVector = stData.v_Vector.xyz;
+    float xNear2 = stData.v_Vector.w;
+    float xFar2 = stData.v_CameraOrigin.w;
+    float xSpan = stData.v_Factors.x;
+    float xMaxScale = stData.v_Factors.y;
+    precise float xFactor;
+    precise float xDot;
+
+    xOut = 0.0;
+    if ( ulKind == 1u )
+    {
+        /* parallel: subtracted where the normal's product with the axis is negative */
+        precise float xProj = stVector.x * stNormal.x;
+        xProj = stVector.y * stNormal.y + xProj;
+        xProj = stVector.z * stNormal.z + xProj;
+        if ( (floatBitsToUint(xProj) & 0x80000000u) == 0u )
+            return false;
+        xOut = -xProj;
+        return true;
+    }
+    /* spherical: the squared distance, given up as soon as a part reaches far^2 */
+    precise vec3 stDiff = ulKind == 2u ? stPosition - stVector : stData.v_CameraOrigin.xyz - stCamera;
+    precise float xSum = stDiff.x * stDiff.x;
+    if ( !(xSum < xFar2) )
+        return false;
+    xSum = stDiff.y * stDiff.y + xSum;
+    if ( !(xSum < xFar2) )
+        return false;
+    precise float xRsq = stDiff.z * stDiff.z + xSum;
+    if ( ulKind == 4u )
+    {
+        /* painting: by the distance alone */
+        if ( xNear2 <= xRsq )
+        {
+            if ( xFar2 <= xRsq )
+                return false;
+            xFactor = (xFar2 - xRsq) * xMaxScale * xSpan;
+        }
+        else
+        {
+            xFactor = xRsq == 0.0 ? 1.0 : xMaxScale;
+        }
+    }
+    else if ( ulKind == 2u )
+    {
+        /* facing points, object space distance */
+        if ( !(xRsq < xNear2) && !(xRsq < xFar2) )
+            return false;
+        xDot = GLI_fn_xDot(stNormal, stDiff);
+        if ( !(xDot < 0.0) )
+            return false;
+        if ( xRsq < xNear2 )
+            xFactor = -(inversesqrt(xRsq) * xDot);
+        else
+            xFactor = (xRsq - xFar2) * inversesqrt(xRsq) * xSpan * xDot;
+    }
+    else
+    {
+        /* facing points, camera space distance, the matrix's scale */
+        if ( xNear2 <= xRsq )
+        {
+            if ( !(xRsq < xFar2) )
+                return false;
+            xDot = GLI_fn_xDot(stNormal, stPosition - stVector);
+            if ( !(xDot < 0.0) )
+                return false;
+            xFactor = (xRsq - xFar2) * inversesqrt(xRsq) * xSpan * xDot;
+        }
+        else if ( xRsq == 0.0 )
+        {
+            xFactor = 1.0;
+        }
+        else
+        {
+            xDot = GLI_fn_xDot(stNormal, stPosition - stVector);
+            if ( !(xDot < 0.0) )
+                return false;
+            xFactor = -(inversesqrt(xRsq) * xMaxScale * xDot);
+        }
+    }
+    xOut = xFactor;
+    return true;
+}
+
 /* the light colour at a point (object space position and normal, camera space position) from
-   its start colour and the object's lights in their order, each with the formula of the PC
-   light pipeline (GLI/pc_light_pipeline.c) */
+   its start colour and the object's lights in their order */
 vec4 GLI_fn_vLightColor(vec4 stStart, vec3 stPosition, vec3 stNormal, vec3 stCamera)
 {
     vec4 stColor = stStart;
@@ -96,102 +186,18 @@ vec4 GLI_fn_vLightColor(vec4 stStart, vec3 stPosition, vec3 stNormal, vec3 stCam
     for ( uint i = 0u ; i < d.v_Lights.x ; i++ )
     {
         GLI_tdstHwLightData stData = GLI_fn_stLight(i);
-        uint ulKind = stData.v_Kind.x;
-        uint ulChannels = stData.v_Kind.y;
-        vec4 stLight = stData.v_Color;
-        vec3 stVector = stData.v_Vector.xyz;
-        float xNear2 = stData.v_Vector.w;
-        float xFar2 = stData.v_CameraOrigin.w;
-        float xSpan = stData.v_Factors.x;
-        float xMaxScale = stData.v_Factors.y;
-        precise float xFactor;
-        precise float xDot;
+        float xFactor;
 
-        if ( ulKind == 1u )
-        {
-            /* parallel: subtracted where the normal's product with the axis is negative */
-            precise float xProj = stVector.x * stNormal.x;
-            xProj = stVector.y * stNormal.y + xProj;
-            xProj = stVector.z * stNormal.z + xProj;
-            if ( (floatBitsToUint(xProj) & 0x80000000u) != 0u )
-            {
-#ifdef GLI_HW_SHADOW
-                if ( !GLI_fn_bLightReaches(i, stPosition) )
-                    continue;
-#endif
-                precise vec4 stSum = stColor - stLight * xProj;
-                stColor = GLI_fn_vChannels(stColor, stSum, ulChannels);
-            }
+        if ( !GLI_fn_bLightFactor(stData, stPosition, stNormal, stCamera, xFactor) )
             continue;
-        }
-        /* spherical: the squared distance, given up as soon as a part reaches far^2 */
-        precise vec3 stDiff = ulKind == 2u ? stPosition - stVector : stData.v_CameraOrigin.xyz - stCamera;
-        precise float xSum = stDiff.x * stDiff.x;
-        if ( !(xSum < xFar2) )
-            continue;
-        xSum = stDiff.y * stDiff.y + xSum;
-        if ( !(xSum < xFar2) )
-            continue;
-        precise float xRsq = stDiff.z * stDiff.z + xSum;
-        if ( ulKind == 4u )
-        {
-            /* painting: by the distance alone */
-            if ( xNear2 <= xRsq )
-            {
-                if ( xFar2 <= xRsq )
-                    continue;
-                xFactor = (xFar2 - xRsq) * xMaxScale * xSpan;
-            }
-            else
-            {
-                xFactor = xRsq == 0.0 ? 1.0 : xMaxScale;
-            }
-        }
-        else if ( ulKind == 2u )
-        {
-            /* facing points, object space distance */
-            if ( !(xRsq < xNear2) && !(xRsq < xFar2) )
-                continue;
-            xDot = GLI_fn_xDot(stNormal, stDiff);
-            if ( !(xDot < 0.0) )
-                continue;
-            if ( xRsq < xNear2 )
-                xFactor = -(inversesqrt(xRsq) * xDot);
-            else
-                xFactor = (xRsq - xFar2) * inversesqrt(xRsq) * xSpan * xDot;
-        }
-        else
-        {
-            /* facing points, camera space distance, the matrix's scale */
-            if ( xNear2 <= xRsq )
-            {
-                if ( !(xRsq < xFar2) )
-                    continue;
-                xDot = GLI_fn_xDot(stNormal, stPosition - stVector);
-                if ( !(xDot < 0.0) )
-                    continue;
-                xFactor = (xRsq - xFar2) * inversesqrt(xRsq) * xSpan * xDot;
-            }
-            else if ( xRsq == 0.0 )
-            {
-                xFactor = 1.0;
-            }
-            else
-            {
-                xDot = GLI_fn_xDot(stNormal, stPosition - stVector);
-                if ( !(xDot < 0.0) )
-                    continue;
-                xFactor = -(inversesqrt(xRsq) * xMaxScale * xDot);
-            }
-        }
 #ifdef GLI_HW_SHADOW
         /* the painting lights (by the distance alone) light without a direction: unshadowed; the
            fill lights (flag 1) too, their rays still cast to measure the class */
-        if ( ulKind != 4u && !GLI_fn_bLightReaches(i, stPosition) )
+        if ( stData.v_Kind.x != 4u && !GLI_fn_bLightReaches(i, stPosition) )
             continue;
 #endif
-        precise vec4 stSum = stLight * xFactor + stColor;
-        stColor = GLI_fn_vChannels(stColor, stSum, ulChannels);
+        precise vec4 stSum = stData.v_Color * xFactor + stColor;
+        stColor = GLI_fn_vChannels(stColor, stSum, stData.v_Kind.y);
     }
     return stColor;
 }

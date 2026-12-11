@@ -71,6 +71,9 @@
 /* ubi.ini key in the same section: 1 the per-pixel lit colour darkened by ray-traced
    occlusion, 0 (default) none (docs/PLAN.md "VKL" L4); the Lighting page's "Ambient occlusion" */
 #define GAM_C_szIniAmbientOcclusion         "AmbientOcclusion"
+/* ubi.ini key in the same section: 1 the per-pixel lit colour plus one bounce of light off the
+   surfaces nearby, ray traced; 0 (default) none (docs/PLAN.md "VKL" L4) */
+#define GAM_C_szIniGlobalIllumination       "GlobalIllumination"
 /* ubi.ini key in the same section: 1 the scenery lit by its sector's lights in place of its
    RLI, 0 (default) the RLI (docs/PLAN.md "VKL" L1); the Lighting page's "Dynamic lighting" */
 #define GAM_C_szIniSceneryLights            "SceneryLights"
