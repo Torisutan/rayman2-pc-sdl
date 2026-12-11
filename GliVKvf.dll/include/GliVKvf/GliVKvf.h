@@ -127,7 +127,8 @@ extern "C" {
     GLI_M_VKF(CreateQueryPool)                          \
     GLI_M_VKF(DestroyQueryPool)                         \
     GLI_M_VKF(GetQueryPoolResults)                      \
-    GLI_M_VKF(CmdResetQueryPool)
+    GLI_M_VKF(CmdResetQueryPool)                        \
+    GLI_M_VKF(CmdWriteTimestamp2)
 
 /* the acceleration structure functions, looked up where the device has ray queries
    (GLI_g_bVKRayQuery) */

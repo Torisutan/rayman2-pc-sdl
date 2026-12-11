@@ -106,6 +106,7 @@ typedef struct GLI_tdstVKFrame_
     unsigned char  *p_ucHwData;
     VkDeviceSize    ulHwUsed;
     VkDescriptorSet hHwSet;
+    VkQueryPool     hTimes;             /* its commands' start and end (R2_VK_GPUTIME) */
 #if defined(WIDE_POINTERS)
     VkAccelerationStructureKHR hScene;  /* the top-level structure its set holds (vk_hw.c) */
 #endif /* WIDE_POINTERS */
@@ -152,6 +153,11 @@ static long                  gs_bHwCheck = 0;        /* the lighting check (R2_V
 static unsigned long long    gs_a_ulHwCheck[7];      /* compared, differing, largest difference, skipped;
                                                        fog: compared, differing, largest difference */
 static long                  gs_bScissorClipped = 0;    /* an element draw set the clip window */
+/* the GPU time of the frames' commands (R2_VK_GPUTIME): logged every C_lGpuTimeFrames frames */
+#define C_lGpuTimeFrames    600
+static long                  gs_bGpuTime = -1;      /* -1: not read yet */
+static double                gs_dGpuTimeSum = 0.0, gs_dGpuTimeMax = 0.0;
+static long                  gs_lGpuTimeFrames = 0;
 static VkSampler             gs_a_hSampler[C_lVKNbSamplers];  /* address mode, then anisotropy */
 static long                  gs_lAnisotropy;     /* this frame's samplers: C_lVKNbAddressModes x 0 to 4 */
 static GLI_tdstVKPipeline    gs_a_stPipeline[C_lNbPipelines];
@@ -1173,6 +1179,10 @@ void __cdecl GLI_fn_vCloseRenderer(void)
             M_VK(DestroyBuffer)(GLI_g_hVKDevice, gs_a_stFrame[i].hHwBuffer, NULL);
             M_VK(FreeMemory)(GLI_g_hVKDevice, gs_a_stFrame[i].hHwMemory, NULL);
         }
+        if ( gs_a_stFrame[i].hTimes != VK_NULL_HANDLE )
+        {
+            M_VK(DestroyQueryPool)(GLI_g_hVKDevice, gs_a_stFrame[i].hTimes, NULL);
+        }
         M_VK(DestroyFence)(GLI_g_hVKDevice, gs_a_stFrame[i].hFence, NULL);
         M_VK(DestroySemaphore)(GLI_g_hVKDevice, gs_a_stFrame[i].hAcquired, NULL);
     }
@@ -1354,6 +1364,10 @@ static void fn_vSubmit(long bPresent)
         stDependency.pMemoryBarriers = &stMemory;
         M_VK(CmdPipelineBarrier2)(p_stFrame->hCommands, &stDependency);
     }
+    if ( p_stFrame->hTimes != VK_NULL_HANDLE )
+    {
+        M_VK(CmdWriteTimestamp2)(p_stFrame->hCommands, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, p_stFrame->hTimes, 1);
+    }
     M_VK(EndCommandBuffer)(p_stFrame->hCommands);
     memset(&stWait, 0, sizeof(stWait));
     stWait.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
@@ -1381,6 +1395,65 @@ static void fn_vSubmit(long bPresent)
 
 /* the command buffer of the frame begun (again), nothing bound; the frame's top-level
    structure made and held by its set (done with its last submission: after its fence) */
+/* The GPU time of a frame's commands (R2_VK_GPUTIME, a measurement aid): the time between a
+   timestamp at their start and one after their last; the frame's top-level structure build,
+   in a command buffer of its own before them, is not in it */
+static void fn_vStartGpuTime(GLI_tdstVKFrame *p_stFrame)
+{
+    if ( gs_bGpuTime < 0 )
+    {
+        gs_bGpuTime = SDL_getenv("R2_VK_GPUTIME") != NULL && GLI_g_stVKDeviceProperties.limits.timestampPeriod > 0.0f;
+    }
+    if ( !gs_bGpuTime )
+    {
+        return;
+    }
+    if ( p_stFrame->hTimes == VK_NULL_HANDLE )
+    {
+        VkQueryPoolCreateInfo stInfo;
+
+        memset(&stInfo, 0, sizeof(stInfo));
+        stInfo.sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
+        stInfo.queryType = VK_QUERY_TYPE_TIMESTAMP;
+        stInfo.queryCount = 2;
+        if ( M_VK(CreateQueryPool)(GLI_g_hVKDevice, &stInfo, NULL, &p_stFrame->hTimes) != VK_SUCCESS )
+        {
+            p_stFrame->hTimes = VK_NULL_HANDLE;
+            return;
+        }
+    }
+    M_VK(CmdResetQueryPool)(p_stFrame->hCommands, p_stFrame->hTimes, 0, 2);
+    M_VK(CmdWriteTimestamp2)(p_stFrame->hCommands, VK_PIPELINE_STAGE_2_NONE, p_stFrame->hTimes, 0);
+}
+
+/* a frame's GPU time, done (its fence): added up, logged every C_lGpuTimeFrames frames */
+static void fn_vReadGpuTime(GLI_tdstVKFrame *p_stFrame)
+{
+    uint64_t a_ulTime[4];
+    double dTime;
+
+    if ( p_stFrame->hTimes == VK_NULL_HANDLE
+         || M_VK(GetQueryPoolResults)(GLI_g_hVKDevice, p_stFrame->hTimes, 0, 2, sizeof(a_ulTime), a_ulTime,
+                                      2 * sizeof(uint64_t), VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WITH_AVAILABILITY_BIT) != VK_SUCCESS
+         || a_ulTime[1] == 0 || a_ulTime[3] == 0 )
+    {
+        return;
+    }
+    dTime = (double)(a_ulTime[2] - a_ulTime[0]) * GLI_g_stVKDeviceProperties.limits.timestampPeriod * 1e-6;
+    gs_dGpuTimeSum += dTime;
+    if ( dTime > gs_dGpuTimeMax )
+    {
+        gs_dGpuTimeMax = dTime;
+    }
+    if ( ++gs_lGpuTimeFrames == C_lGpuTimeFrames )
+    {
+        SDL_Log("GliVK: GPU time of %ld frames: %.3f ms average, %.3f ms at most",
+                gs_lGpuTimeFrames, gs_dGpuTimeSum / gs_lGpuTimeFrames, gs_dGpuTimeMax);
+        gs_dGpuTimeSum = gs_dGpuTimeMax = 0.0;
+        gs_lGpuTimeFrames = 0;
+    }
+}
+
 static void fn_vBeginCommands(void)
 {
     VkCommandBufferBeginInfo stBegin;
@@ -1422,6 +1495,7 @@ static void fn_vBeginCommands(void)
     stBegin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
     stBegin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     M_VK(BeginCommandBuffer)(gs_a_stFrame[gs_lFrame].hCommands, &stBegin);
+    fn_vStartGpuTime(&gs_a_stFrame[gs_lFrame]);
     gs_stBound.bValid = 0;
     gs_bStatesChanged = 1;
 }
@@ -1828,6 +1902,7 @@ static long fn_bBeginFrame(void)
     M_VK(ResetFences)(GLI_g_hVKDevice, 1, &p_stFrame->hFence);
     p_stFrame->lChunk = 0;
     p_stFrame->ulUsed = 0;
+    fn_vReadGpuTime(p_stFrame);
     if ( gs_bHwCheck && p_stFrame->p_ucHwData != NULL )
     {
         /* the frame's counts, done (its fence) and made visible (fn_vSubmit) */
