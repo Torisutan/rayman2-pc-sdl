@@ -162,6 +162,10 @@ static unsigned long  GLI_gs_ulTwinSize = 0;    /* a power of two */
 static unsigned long  GLI_gs_ulTwinCount = 0;   /* twins */
 static unsigned long  GLI_gs_ulTwinUsed = 0;    /* twins and removed slots */
 
+/* a free slot of an element's vertex map (all bits set; unsigned long is 64 bits wide on the
+   64-bit Linux targets, 32 on Windows) */
+#define GLI_C_ulHwMapFree   (~0ul)
+
 static unsigned long GLI_fn_ulHashPointer(void *p_vElement)
 {
     size_t ulValue = (size_t)p_vElement;
@@ -271,6 +275,7 @@ static GLI_tdxHandleToHwElement GLI_fn_hLoadHwElement(GEO_tdstGeometricObject *p
     if ( d_ulMapKey == NULL || d_lMapVertex == NULL || d_xPosition == NULL || d_xNormal == NULL
          || d_xUV == NULL || d_uwIndex == NULL || d_uwPoint == NULL )
         goto end;
+    /* every byte 0xFF: GLI_C_ulHwMapFree, at the width unsigned long has on the target */
     memset(d_ulMapKey, 0xFF, ulMapSize * sizeof(unsigned long));
 
     for ( lCorner = 0 ; lCorner < lNbCorners ; lCorner++ )
@@ -283,7 +288,7 @@ static GLI_tdxHandleToHwElement GLI_fn_hLoadHwElement(GEO_tdstGeometricObject *p
             goto end;
         ulKey = ((unsigned long)lPoint << 16) | (unsigned long)lUV;
         for ( ulSlot = (ulKey * 2654435761u) & ulMapMask ;
-              d_ulMapKey[ulSlot] != ulKey && d_ulMapKey[ulSlot] != 0xFFFFFFFFul ;
+              d_ulMapKey[ulSlot] != ulKey && d_ulMapKey[ulSlot] != GLI_C_ulHwMapFree ;
               ulSlot = (ulSlot + 1) & ulMapMask )
             ;
         if ( d_ulMapKey[ulSlot] != ulKey )
