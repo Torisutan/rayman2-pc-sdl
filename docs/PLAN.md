@@ -3667,10 +3667,10 @@ profiler asks for it. Depends on the step / draw split of `RAYMAN2_HIGH_FRAMERAT
 |---|---|---|
 | VK0 | GliVK with the 42 entry points (GL3's form on Vulkan); **done 09.12.2026** | suite `--vk` = `base_modern`; `shotdiff` against GL3 ~0 |
 | VK1 | hardware transform and lighting: resident elements, classic lighting in shaders, morph / sinus in compute (moved to VK3, V1f); **done 11.12.2026** | suite unchanged; `shotdiff` against VK0 within tolerance; CPU per frame down (Tracy) |
-| VK2 | render thread and frame packet | suite unchanged; frame time distribution |
-| VKP | physics on the GPU for drawn copies: AGO / `PRT` particles and debris with collision against the sector's geometry; enemy parts after their inventory; classic = original motion | suite: every logic field unchanged with physics on (only drawn counts may differ); screenshots; GPU time per frame |
 | VK3 | raster fidelity: per-pixel lighting, HDR + tone map, MSAA / SSAA, anisotropic filtering, render scale | screenshots; classic setting still = VK1 |
 | VK4 | hybrid ray tracing (ray queries): shadows, mirror and water reflections, ambient occlusion | screenshots and frame time on the Arch box |
+| VK2 | render thread and frame packet; **postponed after VK4 (11.12.2026)** | suite unchanged; frame time distribution |
+| VKP | physics on the GPU for drawn copies: AGO / `PRT` particles and debris with collision against the sector's geometry; enemy parts after their inventory; classic = original motion | suite: every logic field unchanged with physics on (only drawn counts may differ); screenshots; GPU time per frame |
 | VK5 | path tracing: many-light sampling, emissive materials, sky from the level's sky object, accumulation, denoiser, FSR; RLI replaced (first try) | reference images from long accumulation |
 
 **VK0 done (09.12.2026).** `GliVKvf.dll/` (`DLL/GliVKvf.dll`, Linux `GliVKvf.so`; CMake `R2_GLI_VK`,
@@ -4066,6 +4066,14 @@ Decided 10.12.2026 (user): VK1 starts now; the Phase 4 items still open (the `/W
 batch, the last named driver offsets) do not gate it.
 VK2 after `RAYMAN2_HIGH_FRAMERATE` (it needs the step / draw split; unblocked 09.12.2026: the define is on by default, the step / draw split done). VK3-VK5 in order, measured on
 the Arch box.
+Decided 11.12.2026 (user): VK2 postponed after VK4, VKP with it (it needs VK2's frame packet);
+the order is VK3, VK4, VK2, VKP, VK5. Measured first: the scene send
+(`SCT_fn_vSendSectorWhereIAmToViewportWithMirror` in `GAM/GameEng.c`, the part a render thread
+could hide), 70 levels x 120 frames, native load, Windows x86 Vulkan build: hardware branch
+median 0.196 / p90 0.440 / p99 0.774 / mean 0.243 ms, PC branch 0.196 / 0.453 / 0.805 / 0.247 ms,
+against a CPU frame of about 1.0-1.3 ms at 60 fps: a render thread would gain about 0.2 ms today.
+Per-pixel lighting (VK3) and ray tracing (VK4) make recording heavier; VK2 is measured again
+then.
 
 **Open questions.**
 - Physics: own compute solver or a library; which enemies and objects have parts to throw;

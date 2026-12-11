@@ -105,8 +105,9 @@ any refresh rate, drawing positions interpolated between the last two logic step
 - Plan and measurements: PLAN, "Display: frame rate decoupled from game logic" (29.11.2026).
 
 ## Later: Vulkan renderer
-A second renderer beside the existing ones: transform and lighting on the GPU, a render thread,
-then higher fidelity up to ray and path tracing (x64, FSR). A GPU physics step simulates what is
+A second renderer beside the existing ones: transform and lighting on the GPU, then higher
+fidelity up to ray and path tracing (x64, FSR); a render thread after ray tracing (2026-12-11:
+it would save only about 0.2 ms a frame today). A GPU physics step simulates what is
 only drawn: particles and debris that bounce and settle on the level, parts thrown off enemies
 and objects; it never feeds the game logic, so the game plays exactly as before. The first step, a Vulkan driver of the
 existing interface, is done (2026-12-09: CMake `R2_GLI_VK`, same picture as OpenGL); so is the
