@@ -7,10 +7,18 @@
   start colour, packed as the CPU packs a point's colour; a draw whose CPU colours hold more
   terms keeps its vertex colour. Texture stage, alpha test, colour key and fog as
   GLI_TLVertex.frag.
+  Built with GLI_HW_SHADOW (ray-traced shadows, V4d2): a light term is added only where a
+  ray from the pixel towards the light (parallel: against its axis; spherical: to its
+  position, painting lights apart) meets nothing of the frame's top-level structure
+  (set 1, binding 2: the frame's hardware draws, world space). The ray starts off the face,
+  along its normal, so that the face does not hide its own light.
  ----------------------------------------------------------------------------------------
  */
-#version 450
+#version 460
 #extension GL_GOOGLE_include_directive : require
+#ifdef GLI_HW_SHADOW
+#extension GL_EXT_ray_query : require
+#endif
 #include "GLI_HwLight.glsl"
 layout(location = 0) in vec4 v_Color;
 layout(location = 1) in vec2 v_UV;
@@ -34,12 +42,56 @@ layout(push_constant) uniform GLI_tdstPush
     int   u_Fog;
 } pc;
 layout(location = 0) out vec4 o_Color;
+#ifdef GLI_HW_SHADOW
+layout(set = 1, binding = 2) uniform accelerationStructureEXT u_Scene;
+#define C_xShadowOffset     0.02    /* the ray's start off the face, in world units */
+#define C_xShadowParallel   1000.0  /* the length of a parallel light's ray */
+vec3 g_stFace;                      /* the face's world space normal */
+
+bool GLI_fn_bLightReaches(uint i, vec3 stPosition)
+{
+    vec3 stWorld = (d.m_Object * vec4(stPosition, 1.0)).xyz;
+    vec3 stDirection;
+    float xLength;
+    rayQueryEXT stQuery;
+
+    if ( d.a_stLight[i].v_Kind.x == 1u )
+    {
+        stDirection = -(mat3(d.m_Object) * d.a_stLight[i].v_Vector.xyz);
+        xLength = length(stDirection);
+        if ( xLength <= 0.0 )
+            return true;
+        stDirection /= xLength;
+        xLength = C_xShadowParallel;
+    }
+    else
+    {
+        stDirection = (d.m_Object * vec4(d.a_stLight[i].v_Vector.xyz, 1.0)).xyz - stWorld;
+        xLength = length(stDirection);
+        if ( xLength <= 2.0 * C_xShadowOffset )
+            return true;
+        stDirection /= xLength;
+    }
+    vec3 stOffset = (dot(g_stFace, stDirection) < 0.0 ? -g_stFace : g_stFace) * C_xShadowOffset;
+    rayQueryInitializeEXT(stQuery, u_Scene, gl_RayFlagsTerminateOnFirstHitEXT | gl_RayFlagsOpaqueEXT, 0xFFu,
+                          stWorld + stOffset, 0.0, stDirection, xLength - 2.0 * C_xShadowOffset);
+    rayQueryProceedEXT(stQuery);
+    return rayQueryGetIntersectionTypeEXT(stQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT;
+}
+#endif
 void main()
 {
     vec4 t;
     vec4 c = v_Color;
     if ( d.v_Flags.w == 0u )
     {
+#ifdef GLI_HW_SHADOW
+        vec3 stWorld = (d.m_Object * vec4(v_Object, 1.0)).xyz;
+        vec3 stFace = cross(dFdx(stWorld), dFdy(stWorld));
+        float xFace = length(stFace);
+
+        g_stFace = xFace > 0.0 ? stFace / xFace : vec3(0.0);
+#endif
         /* the normal interpolated between the points is no longer of unit length */
         float xLength = length(v_Normal);
         vec3 stNormal = xLength > 0.0 ? v_Normal / xLength : v_Normal;

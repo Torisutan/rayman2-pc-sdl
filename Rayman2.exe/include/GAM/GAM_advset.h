@@ -62,6 +62,9 @@
 #define GAM_C_szIniAntiAliasing             "AntiAliasing"
 #define GAM_C_szIniToneMap                  "HDR"
 #define GAM_C_szIniPixelLighting            "PixelLighting"
+/* ubi.ini key in the same section: 1 ray-traced shadows of the per-pixel lights, 0 (default)
+   none; no menu entry until the scenery is lit by the lights (docs/PLAN.md "VKL") */
+#define GAM_C_szIniShadows                  "Shadows"
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */
 extern char *GAM_fn_szGetAdvancedSettingsText(long hText);

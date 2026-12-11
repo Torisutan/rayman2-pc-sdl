@@ -54,7 +54,8 @@ long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #define GLD_PC_C_lQualityAntiAliasing   2   /* samples per pixel: 1 (the original's), 2, 4, 8 */
 #define GLD_PC_C_lQualityToneMap        3   /* 0 (the original's), 1: drawn with more range, tone mapped */
 #define GLD_PC_C_lQualityPixelLighting  4   /* 0 (the original's: per point), 1: the hardware branch's lights per pixel */
-#define GLD_PC_C_lNbQualities           5
+#define GLD_PC_C_lQualityShadows        5   /* 0 (the original's), 1: the per-pixel lights shadowed by ray queries */
+#define GLD_PC_C_lNbQualities           6
 void __cdecl GLD_PC_vSetQuality(long lQuality, long lValue);
 long __cdecl GLD_PC_lGetQuality(long lQuality);
 void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);

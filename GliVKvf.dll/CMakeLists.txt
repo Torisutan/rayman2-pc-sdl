@@ -57,10 +57,20 @@ add_custom_command(OUTPUT ${szSpv}
   COMMENT "GliVKvf: GLI_HwElement.vert (per pixel)"
   VERBATIM)
 list(APPEND R2_VK_SPV ${szSpv})
+# the per-pixel lighting's fragment shader with shadows by ray queries (GLI_HW_SHADOW; made
+# only where the device has them)
+set(szSpv ${R2_VK_GEN}/GLI_HwElementShadow.frag.spv)
+add_custom_command(OUTPUT ${szSpv}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${R2_VK_GEN}
+  COMMAND ${R2_GLSLC} --target-env=vulkan1.2 -O -DGLI_HW_SHADOW -o ${szSpv} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.frag
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.frag ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwLight.glsl
+  COMMENT "GliVKvf: GLI_HwElement.frag (shadows)"
+  VERBATIM)
+list(APPEND R2_VK_SPV ${szSpv})
 set(R2_VK_SHADER_H ${R2_VK_GEN}/GLI_Shaders.h)
 add_custom_command(OUTPUT ${R2_VK_SHADER_H}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_VK_SHADER_H}"
-          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader$<SEMICOLON>gs_a_ulHwElementShader$<SEMICOLON>gs_a_ulToneMapVertexShader$<SEMICOLON>gs_a_ulToneMapFragmentShader$<SEMICOLON>gs_a_ulHwFragmentShader$<SEMICOLON>gs_a_ulHwElementCheckShader$<SEMICOLON>gs_a_ulHwElementPixelShader"
+          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader$<SEMICOLON>gs_a_ulHwElementShader$<SEMICOLON>gs_a_ulToneMapVertexShader$<SEMICOLON>gs_a_ulToneMapFragmentShader$<SEMICOLON>gs_a_ulHwFragmentShader$<SEMICOLON>gs_a_ulHwElementCheckShader$<SEMICOLON>gs_a_ulHwElementPixelShader$<SEMICOLON>gs_a_ulHwShadowFragmentShader"
           "-DFILES=$<JOIN:${R2_VK_SPV},$<SEMICOLON>>"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake
   DEPENDS ${R2_VK_SPV} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake

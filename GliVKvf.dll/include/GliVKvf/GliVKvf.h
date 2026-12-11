@@ -166,6 +166,7 @@ extern GLI_tdstVKFunctions GLI_g_stVK;
 #define C_lVKQualityAntiAliasing 2      /* samples per pixel */
 #define C_lVKQualityToneMap     3       /* 1: floating-point target and tone map */
 #define C_lVKQualityPixelLighting 4     /* 1: the resident elements lit per pixel */
+#define C_lVKQualityShadows     5       /* 1: their per-pixel lights shadowed by ray queries */
 #define C_lVKNbAnisotropies     5
 #define C_lVKNbSamplers         (C_lVKNbAddressModes * C_lVKNbAnisotropies)
 
@@ -272,6 +273,10 @@ void __cdecl GLI_fn_vCloseHwElements(void);
    by the command buffer returned (sent before the frame's own; VK_NULL_HANDLE: none, the
    device has no ray queries); lFrame: the frame in flight, done with its last submission */
 VkCommandBuffer __cdecl GLI_fn_hRecordHwScene(long lFrame);
+/* the top-level structure of frame lFrame, done with its last submission, made (larger when
+   its last submission had more instances than it holds; *p_bMade 1 when made now);
+   VK_NULL_HANDLE: none */
+VkAccelerationStructureKHR __cdecl GLI_fn_hPrepareHwScene(long lFrame, long *p_bMade);
 #endif /* WIDE_POINTERS */
 
 #ifdef __cplusplus

@@ -105,6 +105,9 @@ typedef struct GLI_tdstVKFrame_
     unsigned char  *p_ucHwData;
     VkDeviceSize    ulHwUsed;
     VkDescriptorSet hHwSet;
+#if defined(WIDE_POINTERS)
+    VkAccelerationStructureKHR hScene;  /* the top-level structure its set holds (vk_hw.c) */
+#endif /* WIDE_POINTERS */
 } GLI_tdstVKFrame;
 
 typedef struct GLI_tdstVKPipeline_
@@ -138,6 +141,10 @@ static VkShaderModule        gs_hHwVertexShader = VK_NULL_HANDLE;   /* the resid
 static VkShaderModule        gs_hHwPixelVertexShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hHwFragmentShader = VK_NULL_HANDLE;
 static long                  gs_bPixelLighting = 0;
+/* ray-traced shadows (V4d2): the fragment shader with ray queries, made where the device has
+   them; the setting read at each frame, on while the frame's set holds its scene */
+static VkShaderModule        gs_hHwShadowFragmentShader = VK_NULL_HANDLE;
+static long                  gs_bShadows = 0;
 static VkDescriptorSetLayout gs_hHwSetLayout = VK_NULL_HANDLE;      /* their per-draw data */
 static VkDescriptorPool      gs_hHwDescriptorPool = VK_NULL_HANDLE;
 static long                  gs_bHwCheck = 0;        /* the lighting check (R2_VK_LIGHTCHECK) */
@@ -474,6 +481,7 @@ static unsigned char *fn_p_ucAllocFrameBytes(VkDeviceSize ulBytes, VkBuffer *p_h
 #define C_ulKeyCullBack 0x800ul     /* its faces of negative screen area culled */
 #define C_ulKeyCullFront 0x1000ul   /* its faces of positive screen area culled */
 #define C_ulKeyHwPixel  0x2000ul    /* a resident element's draw lit per pixel */
+#define C_ulKeyHwShadow 0x4000ul    /* its per-pixel lights shadowed by ray queries */
 
 static VkBlendFactor fn_eBlendFactor(unsigned long ulD3DBlend)
 {
@@ -564,7 +572,7 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
         if ( ulKey & C_ulKeyHwPixel )
         {
             a_stStage[0].module = gs_hHwPixelVertexShader;
-            a_stStage[1].module = gs_hHwFragmentShader;
+            a_stStage[1].module = (ulKey & C_ulKeyHwShadow) ? gs_hHwShadowFragmentShader : gs_hHwFragmentShader;
         }
         stBinding.stride = (uint32_t)GLI_C_ulHwVertexBytes;
         for ( lAttribute = 0 ; lAttribute < 5 ; lAttribute++ )
@@ -818,7 +826,7 @@ static void fn_vChooseColorFormat(void)
    elements are drawn by the PC branch) */
 static void fn_vCreateHwData(void)
 {
-    VkDescriptorPoolSize a_stPoolSize[2];
+    VkDescriptorPoolSize a_stPoolSize[3];
     VkDescriptorBufferInfo stCheck;
     VkDescriptorPoolCreateInfo stPool;
     VkDescriptorSetAllocateInfo stAlloc;
@@ -830,10 +838,12 @@ static void fn_vCreateHwData(void)
     a_stPoolSize[0].descriptorCount = C_lNbFrames;
     a_stPoolSize[1].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
     a_stPoolSize[1].descriptorCount = C_lNbFrames;
+    a_stPoolSize[2].type = VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+    a_stPoolSize[2].descriptorCount = C_lNbFrames;
     memset(&stPool, 0, sizeof(stPool));
     stPool.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     stPool.maxSets = C_lNbFrames;
-    stPool.poolSizeCount = 2;
+    stPool.poolSizeCount = (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 3 : 2;
     stPool.pPoolSizes = a_stPoolSize;
     if ( M_VK(CreateDescriptorPool)(GLI_g_hVKDevice, &stPool, NULL, &gs_hHwDescriptorPool) != VK_SUCCESS )
     {
@@ -885,7 +895,7 @@ static void fn_vCreateHwData(void)
 long __cdecl GLI_fn_bInitRenderer(void)
 {
     VkDescriptorSetLayoutBinding stBinding;
-    VkDescriptorSetLayoutBinding a_stHwBinding[2];
+    VkDescriptorSetLayoutBinding a_stHwBinding[3];
     VkDescriptorSetLayoutCreateInfo stSetLayout;
     VkDescriptorSetLayout a_hSetLayout[2];
     VkDescriptorPoolSize stPoolSize;
@@ -963,6 +973,17 @@ long __cdecl GLI_fn_bInitRenderer(void)
     gs_hToneMapVertexShader = fn_hCreateShader(gs_a_ulToneMapVertexShader, sizeof(gs_a_ulToneMapVertexShader));
     gs_hHwPixelVertexShader = fn_hCreateShader(gs_a_ulHwElementPixelShader, sizeof(gs_a_ulHwElementPixelShader));
     gs_hHwFragmentShader = fn_hCreateShader(gs_a_ulHwFragmentShader, sizeof(gs_a_ulHwFragmentShader));
+    gs_hHwShadowFragmentShader = VK_NULL_HANDLE;
+#if defined(WIDE_POINTERS)
+    if ( GLI_g_bVKRayQuery )
+    {
+        gs_hHwShadowFragmentShader = fn_hCreateShader(gs_a_ulHwShadowFragmentShader, sizeof(gs_a_ulHwShadowFragmentShader));
+    }
+#endif /* WIDE_POINTERS */
+    if ( GLI_g_SetQualityLimit != NULL )
+    {
+        GLI_g_SetQualityLimit(C_lVKQualityShadows, (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 1 : 0);
+    }
     gs_hToneMapFragmentShader = fn_hCreateShader(gs_a_ulToneMapFragmentShader, sizeof(gs_a_ulToneMapFragmentShader));
     if ( gs_hVertexShader == VK_NULL_HANDLE || gs_hFragmentShader == VK_NULL_HANDLE || gs_hHwVertexShader == VK_NULL_HANDLE
          || gs_hToneMapVertexShader == VK_NULL_HANDLE || gs_hToneMapFragmentShader == VK_NULL_HANDLE
@@ -992,7 +1013,12 @@ long __cdecl GLI_fn_bInitRenderer(void)
     a_stHwBinding[1] = a_stHwBinding[0];
     a_stHwBinding[1].binding = 1;
     a_stHwBinding[1].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-    stSetLayout.bindingCount = 2;
+    /* the frame's top-level structure, where ray queries cast the shadows */
+    a_stHwBinding[2] = a_stHwBinding[1];
+    a_stHwBinding[2].binding = 2;
+    a_stHwBinding[2].descriptorType = VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+    a_stHwBinding[2].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    stSetLayout.bindingCount = (gs_hHwShadowFragmentShader != VK_NULL_HANDLE) ? 3 : 2;
     stSetLayout.pBindings = a_stHwBinding;
     M_VK(CreateDescriptorSetLayout)(GLI_g_hVKDevice, &stSetLayout, NULL, &gs_hHwSetLayout);
     a_hSetLayout[0] = gs_hSetLayout;
@@ -1175,6 +1201,11 @@ void __cdecl GLI_fn_vCloseRenderer(void)
     M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwVertexShader, NULL);
     M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwPixelVertexShader, NULL);
     M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwFragmentShader, NULL);
+    if ( gs_hHwShadowFragmentShader != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwShadowFragmentShader, NULL);
+        gs_hHwShadowFragmentShader = VK_NULL_HANDLE;
+    }
     gs_hHwPixelVertexShader = VK_NULL_HANDLE;
     gs_hHwFragmentShader = VK_NULL_HANDLE;
     gs_hHwDescriptorPool = VK_NULL_HANDLE;
@@ -1347,10 +1378,43 @@ static void fn_vSubmit(long bPresent)
     gs_bAcquireWaited = 1;
 }
 
-/* the command buffer of the frame begun (again), nothing bound */
+/* the command buffer of the frame begun (again), nothing bound; the frame's top-level
+   structure made and held by its set (done with its last submission: after its fence) */
 static void fn_vBeginCommands(void)
 {
     VkCommandBufferBeginInfo stBegin;
+
+    gs_bShadows = 0;
+#if defined(WIDE_POINTERS)
+    if ( gs_hHwShadowFragmentShader != VK_NULL_HANDLE && gs_a_stFrame[gs_lFrame].hHwSet != VK_NULL_HANDLE )
+    {
+        GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
+        long bMade;
+        VkAccelerationStructureKHR hScene = GLI_fn_hPrepareHwScene(gs_lFrame, &bMade);
+
+        if ( hScene != VK_NULL_HANDLE && (bMade || hScene != p_stFrame->hScene) )
+        {
+            VkWriteDescriptorSetAccelerationStructureKHR stStructure;
+            VkWriteDescriptorSet stWrite;
+
+            memset(&stStructure, 0, sizeof(stStructure));
+            stStructure.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR;
+            stStructure.accelerationStructureCount = 1;
+            stStructure.pAccelerationStructures = &hScene;
+            memset(&stWrite, 0, sizeof(stWrite));
+            stWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            stWrite.pNext = &stStructure;
+            stWrite.dstSet = p_stFrame->hHwSet;
+            stWrite.dstBinding = 2;
+            stWrite.descriptorCount = 1;
+            stWrite.descriptorType = VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+            M_VK(UpdateDescriptorSets)(GLI_g_hVKDevice, 1, &stWrite, 0, NULL);
+        }
+        p_stFrame->hScene = hScene;
+        gs_bShadows = hScene != VK_NULL_HANDLE && gs_bPixelLighting && GLI_g_GetQuality != NULL
+                      && GLI_g_GetQuality(C_lVKQualityShadows) == 1;
+    }
+#endif /* WIDE_POINTERS */
 
     M_VK(ResetCommandBuffer)(gs_a_stFrame[gs_lFrame].hCommands, 0);
     memset(&stBegin, 0, sizeof(stBegin));
@@ -2339,6 +2403,10 @@ long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset
     if ( !gs_bFrameOpen || !gs_bRendering )
     {
         return 0;
+    }
+    if ( gs_bShadows )
+    {
+        ulKey |= C_ulKeyHwShadow;
     }
     if ( lCull == GLI_C_lHwCullNegative )
     {

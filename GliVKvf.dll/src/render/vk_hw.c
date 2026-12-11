@@ -23,7 +23,10 @@
   chunk, and destroyed with the element once the frames in flight are done with it.
   The scene (V4c): each hardware draw with a structure is an instance (its object's matrix);
   at each submission the instances recorded since the last one make the top-level structure
-  of the frame in flight, built by a command buffer sent before the frame's own.
+  of the frame in flight, built by a command buffer sent before the frame's own. The structure
+  is made when the frame begins (its set holds it while the frame's draws are recorded): a
+  submission with more instances than it holds builds those it holds, and the frame's next
+  beginning makes it larger.
  ----------------------------------------------------------------------------------------
  */
 #include "GliVKvf/GliVKvf.h"
@@ -163,6 +166,7 @@ typedef struct GLI_tdstHwScene_
     GLI_tdstHwChunk stStorage;
     GLI_tdstHwChunk stScratch;
     VkAccelerationStructureKHR hScene;
+    long            lWanted;    /* instances of a submission it could not hold */
 } GLI_tdstHwScene;
 #define C_lHwMinInstances       1024
 static GLI_tdstHwScene gs_a_stScene[C_lVKNbFrames];
@@ -671,17 +675,11 @@ static long fn_bSizeScene(GLI_tdstHwScene *p_stScene, long lMax)
     return 1;
 }
 
-VkCommandBuffer __cdecl GLI_fn_hRecordHwScene(long lFrame)
+VkAccelerationStructureKHR __cdecl GLI_fn_hPrepareHwScene(long lFrame, long *p_bMade)
 {
     GLI_tdstHwScene *p_stScene;
-    VkAccelerationStructureGeometryKHR stGeometry;
-    VkAccelerationStructureBuildGeometryInfoKHR stInfo;
-    VkAccelerationStructureBuildRangeInfoKHR stRange;
-    const VkAccelerationStructureBuildRangeInfoKHR *p_stRange = &stRange;
-    VkCommandBufferBeginInfo stBegin;
-    long lNb = gs_lNbInstances;
 
-    gs_lNbInstances = 0;
+    *p_bMade = 0;
     if ( !GLI_g_bVKRayQuery || lFrame < 0 || lFrame >= C_lVKNbFrames )
     {
         return VK_NULL_HANDLE;
@@ -712,18 +710,49 @@ VkCommandBuffer __cdecl GLI_fn_hRecordHwScene(long lFrame)
             M_VK(AllocateCommandBuffers)(GLI_g_hVKDevice, &stCommands, &gs_a_stScene[lScene].hCommands);
         }
     }
-    if ( lNb > p_stScene->lMaxInstances || p_stScene->hScene == VK_NULL_HANDLE )
+    if ( p_stScene->hScene == VK_NULL_HANDLE || p_stScene->lWanted > p_stScene->lMaxInstances )
     {
         long lMax = C_lHwMinInstances;
 
-        while ( lMax < lNb )
+        while ( lMax < p_stScene->lWanted )
         {
             lMax *= 2;
         }
+        p_stScene->lWanted = 0;
         if ( !fn_bSizeScene(p_stScene, lMax) )
         {
             return VK_NULL_HANDLE;
         }
+        *p_bMade = 1;
+    }
+    return p_stScene->hScene;
+}
+
+VkCommandBuffer __cdecl GLI_fn_hRecordHwScene(long lFrame)
+{
+    GLI_tdstHwScene *p_stScene;
+    VkAccelerationStructureGeometryKHR stGeometry;
+    VkAccelerationStructureBuildGeometryInfoKHR stInfo;
+    VkAccelerationStructureBuildRangeInfoKHR stRange;
+    const VkAccelerationStructureBuildRangeInfoKHR *p_stRange = &stRange;
+    VkCommandBufferBeginInfo stBegin;
+    long lNb = gs_lNbInstances;
+
+    gs_lNbInstances = 0;
+    if ( !GLI_g_bVKRayQuery || lFrame < 0 || lFrame >= C_lVKNbFrames )
+    {
+        return VK_NULL_HANDLE;
+    }
+    p_stScene = &gs_a_stScene[lFrame];
+    if ( p_stScene->hScene == VK_NULL_HANDLE || p_stScene->hCommands == VK_NULL_HANDLE )
+    {
+        return VK_NULL_HANDLE;
+    }
+    if ( lNb > p_stScene->lMaxInstances )
+    {
+        /* made larger at the frame's next beginning */
+        p_stScene->lWanted = lNb;
+        lNb = p_stScene->lMaxInstances;
     }
     if ( lNb > 0 )
     {

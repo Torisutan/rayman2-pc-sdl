@@ -67,6 +67,11 @@ float GLI_fn_xDot(vec3 stA, vec3 stB)
     return xDot;
 }
 
+#ifdef GLI_HW_SHADOW
+/* whether light i reaches the point unhidden (GLI_HwElement.frag, ray queries) */
+bool GLI_fn_bLightReaches(uint i, vec3 stPosition);
+#endif
+
 /* the light colour at a point (object space position and normal, camera space position) from
    its start colour and the object's lights in their order, each with the formula of the PC
    light pipeline (GLI/pc_light_pipeline.c) */
@@ -95,6 +100,10 @@ vec4 GLI_fn_vLightColor(vec4 stStart, vec3 stPosition, vec3 stNormal, vec3 stCam
             xProj = stVector.z * stNormal.z + xProj;
             if ( (floatBitsToUint(xProj) & 0x80000000u) != 0u )
             {
+#ifdef GLI_HW_SHADOW
+                if ( !GLI_fn_bLightReaches(i, stPosition) )
+                    continue;
+#endif
                 precise vec4 stSum = stColor - stLight * xProj;
                 stColor = GLI_fn_vChannels(stColor, stSum, ulChannels);
             }
@@ -160,6 +169,11 @@ vec4 GLI_fn_vLightColor(vec4 stStart, vec3 stPosition, vec3 stNormal, vec3 stCam
                 xFactor = -(inversesqrt(xRsq) * xMaxScale * xDot);
             }
         }
+#ifdef GLI_HW_SHADOW
+        /* the painting lights (by the distance alone) light without a direction: unshadowed */
+        if ( ulKind != 4u && !GLI_fn_bLightReaches(i, stPosition) )
+            continue;
+#endif
         precise vec4 stSum = stLight * xFactor + stColor;
         stColor = GLI_fn_vChannels(stColor, stSum, ulChannels);
     }
