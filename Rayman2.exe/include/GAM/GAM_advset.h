@@ -33,7 +33,8 @@
 #define GAM_C_hGraphicsToneMap              19020   /* "HDR" with its value (GLI/DevQual.c) */
 #define GAM_C_hGraphicsPixelLighting        19021   /* "Per-pixel lighting" with its value (GLI/DevQual.c) */
 #define GAM_C_hLightingTitle                19022   /* Graphics entry and page title: the lighting's settings */
-#define GAM_C_lNbAdvancedSettingsTexts      23
+#define GAM_C_hLightingSceneryLights        19023   /* "Dynamic lighting" with its value (GLI/DevQual.c) */
+#define GAM_C_lNbAdvancedSettingsTexts      24
 
 /* ubi.ini key beside the original's Language, in its section: 0 or 1 */
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
@@ -66,7 +67,7 @@
    none; no menu entry until the scenery is lit by the lights (docs/PLAN.md "VKL") */
 #define GAM_C_szIniShadows                  "Shadows"
 /* ubi.ini key in the same section: 1 the scenery lit by its sector's lights in place of its
-   RLI, 0 (default) the RLI (docs/PLAN.md "VKL" L1) */
+   RLI, 0 (default) the RLI (docs/PLAN.md "VKL" L1); the Lighting page's "Dynamic lighting" */
 #define GAM_C_szIniSceneryLights            "SceneryLights"
 
 /* The text of a fork handle in the current language (FON_fn_szGetTextPointerForHandle) */

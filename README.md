@@ -33,6 +33,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Anti-aliasing
 - HDR
 - Per-pixel lighting
+- Dynamic lighting
 
 **In progress:**
 

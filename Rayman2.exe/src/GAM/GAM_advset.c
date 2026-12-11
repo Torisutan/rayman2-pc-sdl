@@ -92,6 +92,7 @@
 #define C_szActionAntiAliasing  "R2:AdvancedSettings:AntiAliasing"
 #define C_szActionToneMap       "R2:AdvancedSettings:HDR"
 #define C_szActionPixelLighting "R2:AdvancedSettings:PixelLighting"
+#define C_szActionSceneryLights "R2:AdvancedSettings:SceneryLights"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -277,6 +278,16 @@ static char *const gs_a_szPixelLighting[] =
     "/C:PIXELBELEUCHTUNG - %s"
 };
 static char gs_szPixelLightingText[64];
+static char gs_szActionSceneryLights[] = C_szActionSceneryLights;
+static char *const gs_a_szSceneryLights[] =
+{
+    "/C:DYNAMIC LIGHTING - %s",
+    "/C:ECLAIRAGE DYNAMIQUE - %s",
+    "/C:ILUMINACION DINAMICA - %s",
+    "/C:ILLUMINAZIONE DINAMICA - %s",
+    "/C:DYNAMISCHE BELEUCHTUNG - %s"
+};
+static char gs_szSceneryLightsText[64];
 /* the Lighting page: its entry on the Graphics page and its title, the lighting's settings */
 static char gs_szActionLighting[] = C_szActionLighting;
 static char *const gs_a_szLightingTitle[] =
@@ -454,10 +465,12 @@ static long fn_lRenderScaleInEffect(void);
 static ACP_tdxBool fn_bHighFrameRate(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
-/* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d), opened from the Graphics page:
-   the hardware branch's lighting, inactive while the bound driver cannot draw it */
+/* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d, VKL), opened from the Graphics
+   page: the scenery lit by its lights (every driver), the hardware branch's lighting
+   (inactive while the bound driver cannot draw it) */
 static const tdstPageEntry gs_a_stLightingEntries[] =
 {
+    { GAM_C_hLightingSceneryLights, gs_szActionSceneryLights, NULL, NULL },
     { GAM_C_hGraphicsPixelLighting, gs_szActionPixelLighting, fn_bPixelLighting, NULL }
 };
 #define C_lNbLightingEntries    ((long)(sizeof(gs_a_stLightingEntries) / sizeof(gs_a_stLightingEntries[0])))
@@ -474,7 +487,7 @@ static const tdstPageEntry gs_a_stGraphicsEntries[] =
     { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL },
     { GAM_C_hGraphicsAntiAliasing, gs_szActionAntiAliasing, fn_bAntiAliasing, NULL },
     { GAM_C_hGraphicsToneMap, gs_szActionToneMap, fn_bToneMap, NULL },
-    { GAM_C_hLightingTitle, gs_szActionLighting, fn_bPixelLighting, &gs_stLighting }
+    { GAM_C_hLightingTitle, gs_szActionLighting, NULL, &gs_stLighting }
 };
 #define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
 static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
@@ -582,6 +595,14 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         sprintf(szText, bToneMap ? gs_a_szToneMap[lLanguage] : gs_a_szPixelLighting[lLanguage],
                 bOn ? gs_a_szSettingOn[lLanguage] : gs_a_szFactorOff[lLanguage]);
         return szText;
+    }
+    if (hText == GAM_C_hLightingSceneryLights)
+    {
+        /* every driver: the scenery's lights go through the engine's light pipeline */
+        sprintf(gs_szSceneryLightsText, gs_a_szSceneryLights[lLanguage],
+                GLD_PC_lGetQuality(GLD_PC_C_lQualitySceneryLights) == 1 ? gs_a_szSettingOn[lLanguage]
+                                                                         : gs_a_szFactorOff[lLanguage]);
+        return gs_szSceneryLightsText;
     }
     if (hText == GAM_C_hGraphicsRenderScale)
     {
@@ -903,6 +924,16 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         GLD_PC_vSetQuality(lQuality, lValue);
         GLI_PC_fn_vWriteIniString(C_szIniSection, bToneMap ? GAM_C_szIniToneMap : GAM_C_szIniPixelLighting,
                                   lValue ? "1" : "0");
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+    if (szString != NULL && strcmp(szString, C_szActionSceneryLights) == 0)
+    {
+        long lValue = (GLD_PC_lGetQuality(GLD_PC_C_lQualitySceneryLights) == 1) ? 0 : 1;
+
+        /* on and off; the sectors take it at their next draw (SCT/Specif/SectLgt.c) */
+        GLD_PC_vSetQuality(GLD_PC_C_lQualitySceneryLights, lValue);
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniSceneryLights, lValue ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
