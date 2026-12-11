@@ -54,7 +54,7 @@ typedef struct GLI_tdstHwLightData_
     float           a4_xVector[4];      /* axis or object space position, near^2 */
     float           a4_xCameraOrigin[4];/* camera space position, far^2 */
     float           a4_xFactors[4];     /* span, largest scale */
-    uint32_t        a4_ulKind[4];       /* kind, channels */
+    uint32_t        a4_ulKind[4];       /* kind, channels, flags */
 } GLI_tdstHwLightData;
 
 /* the per-draw data (GLI_HwElement.vert: GLI_tdstHwDrawData) before the points' colours */
@@ -1510,7 +1510,8 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
         p_stOut->a4_xFactors[2] = p_stOut->a4_xFactors[3] = 0.0f;
         p_stOut->a4_ulKind[0] = (uint32_t)p_stLight->lKind;
         p_stOut->a4_ulKind[1] = (uint32_t)p_stLight->lChannels;
-        p_stOut->a4_ulKind[2] = p_stOut->a4_ulKind[3] = 0;
+        p_stOut->a4_ulKind[2] = (uint32_t)p_stLight->ulFlags;
+        p_stOut->a4_ulKind[3] = 0;
     }
     p_ulPoint = (uint32_t *)(p_stData + 1);
     for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )

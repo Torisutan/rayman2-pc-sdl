@@ -12,7 +12,7 @@ struct GLI_tdstHwLightData
     vec4  v_Vector;         /* xyz: the parallel light's axis or the light's object space position, w: near^2 */
     vec4  v_CameraOrigin;   /* xyz: camera space position, w: far^2 */
     vec4  v_Factors;        /* x: span, y: the object matrix's largest scale */
-    uvec4 v_Kind;           /* x: GLI_C_lHwLight*, y: channels (0 RGBA, 1 alpha, 2 RGB) */
+    uvec4 v_Kind;           /* x: GLI_C_lHwLight*, y: channels (0 RGBA, 1 alpha, 2 RGB), z: GLI_C_ulHwLight* */
 };
 layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
 {
@@ -184,8 +184,9 @@ vec4 GLI_fn_vLightColor(vec4 stStart, vec3 stPosition, vec3 stNormal, vec3 stCam
             }
         }
 #ifdef GLI_HW_SHADOW
-        /* the painting lights (by the distance alone) light without a direction: unshadowed */
-        if ( ulKind != 4u && !GLI_fn_bLightReaches(i, stPosition) )
+        /* the painting lights (by the distance alone) light without a direction, the fill lights
+           (GLI_C_ulHwLightUnshadowed) sit behind what they light: unshadowed */
+        if ( ulKind != 4u && (stData.v_Kind.z & 1u) == 0u && !GLI_fn_bLightReaches(i, stPosition) )
             continue;
 #endif
         precise vec4 stSum = stLight * xFactor + stColor;

@@ -43,7 +43,7 @@
 
 /* The interface version a driver answers in "Hardware" (a long); a driver answering
    another one is bound without the hardware branch */
-#define GLI_C_lHardwareVersion      3
+#define GLI_C_lHardwareVersion      4
 
 /* A resident element of the driver (GLI_DRV_xLoadElementIndexedTriangles); NULL: none */
 typedef struct GLI_tdstHwElement_ *GLI_tdxHandleToHwElement;
@@ -148,7 +148,12 @@ typedef struct GLI_tdstHwObjectLight_
     MTH_tdxReal             xFar2;
     MTH_tdxReal             xSpan;
     MTH_tdxReal             xMaxScale;      /* the object matrix's largest scale */
+    unsigned long           ulFlags;        /* GLI_C_ulHwLight* */
 } GLI_tdstHwObjectLight;
+
+/* The light casts no shadow: a fill light (SECT_fn_bIsFillLight), mostly stopped by the
+   world at what it lights */
+#define GLI_C_ulHwLightUnshadowed       0x00000001ul
 
 /* The object is visible in the frame's view (an entry may be sent only for reflections
    and shadows) */
