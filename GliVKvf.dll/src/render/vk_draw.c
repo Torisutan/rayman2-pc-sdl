@@ -25,8 +25,9 @@
   buffers for the vertices and the bitmap texels it draws. A frame opens on the first thing
   drawn after a present (swapchain image acquired, colour cleared to black and depth to 0),
   and is presented at the flip. The frame is drawn into a colour target of the driver's own
-  (the render extent, today the swapchain's) and copied into the swapchain image at the flip:
-  the base of the picture's settings (render scale, anti-aliasing, tone map). A list under the same states and primitive type as the one
+  at the render extent (the swapchain's times the engine's render scale) and copied into the
+  swapchain image at the flip: an exact copy at the same size, else a linear-filtered blit
+  (above the window's size: supersampling; 2x averages each 2x2 block). A list under the same states and primitive type as the one
   before, whose vertices follow it in the ring, extends that draw (the OpenGL driver's batching:
   same triangles in the same order under the same states). Depth: 16 bits, Direct3D's [0, 1]
   (Vulkan's own), cleared to 0 with a GEQUAL test.
@@ -161,6 +162,9 @@ static VkDeviceMemory   gs_hDepthMemory = VK_NULL_HANDLE;
 static VkImageView      gs_hDepthView = VK_NULL_HANDLE;
 
 /* the colour target the frame is drawn into, copied into the swapchain image at the flip */
+#define C_lRenderScaleMax       200     /* % of the window, where the format can be blitted */
+static long             gs_lRenderScaleLimit = 100;
+static long             gs_lRenderScale = 100;  /* the % the target was made at */
 static VkExtent2D       gs_stRenderExtent;
 static VkImage          gs_hTargetImage = VK_NULL_HANDLE;
 static VkDeviceMemory   gs_hTargetMemory = VK_NULL_HANDLE;
@@ -203,6 +207,7 @@ static long gs_lNbVertices = 0;
 #endif /* USE_PROFILER */
 
 static long fn_bBeginFrame(void);
+static void fn_vDestroyTarget(void);
 
 /*
  ----------------------------------------------------------------------------------------
@@ -775,6 +780,19 @@ long __cdecl GLI_fn_bInitRenderer(void)
         SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: no surface format");
         return 0;
     }
+    /* another size than the window's needs the filtered blit into the swapchain's format */
+    {
+        VkFormatProperties stFormat;
+        VkFormatFeatureFlags ulBlit = VK_FORMAT_FEATURE_BLIT_SRC_BIT | VK_FORMAT_FEATURE_BLIT_DST_BIT
+                                      | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT;
+
+        M_VK(GetPhysicalDeviceFormatProperties)(GLI_g_hVKPhysicalDevice, gs_eColorFormat, &stFormat);
+        gs_lRenderScaleLimit = ((stFormat.optimalTilingFeatures & ulBlit) == ulBlit) ? C_lRenderScaleMax : 100;
+        if ( GLI_g_SetQualityLimit != NULL )
+        {
+            GLI_g_SetQualityLimit(C_lVKQualityRenderScale, gs_lRenderScaleLimit);
+        }
+    }
     gs_hVertexShader = fn_hCreateShader(gs_a_ulTLVertexShader, sizeof(gs_a_ulTLVertexShader));
     gs_hFragmentShader = fn_hCreateShader(gs_a_ulTLFragmentShader, sizeof(gs_a_ulTLFragmentShader));
     /* the lighting check: the shader that compares its lighting with the CPU's */
@@ -922,24 +940,7 @@ static void fn_vDestroySwapchainImages(void)
         M_VK(DestroySemaphore)(GLI_g_hVKDevice, gs_a_hRendered[i], NULL);
     }
     gs_ulNbImages = 0;
-    if ( gs_hDepthView != VK_NULL_HANDLE )
-    {
-        M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_hDepthView, NULL);
-        M_VK(DestroyImage)(GLI_g_hVKDevice, gs_hDepthImage, NULL);
-        M_VK(FreeMemory)(GLI_g_hVKDevice, gs_hDepthMemory, NULL);
-    }
-    gs_hDepthView = VK_NULL_HANDLE;
-    gs_hDepthImage = VK_NULL_HANDLE;
-    gs_hDepthMemory = VK_NULL_HANDLE;
-    if ( gs_hTargetView != VK_NULL_HANDLE )
-    {
-        M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_hTargetView, NULL);
-        M_VK(DestroyImage)(GLI_g_hVKDevice, gs_hTargetImage, NULL);
-        M_VK(FreeMemory)(GLI_g_hVKDevice, gs_hTargetMemory, NULL);
-    }
-    gs_hTargetView = VK_NULL_HANDLE;
-    gs_hTargetImage = VK_NULL_HANDLE;
-    gs_hTargetMemory = VK_NULL_HANDLE;
+    fn_vDestroyTarget();
 }
 
 void __cdecl GLI_fn_vCloseRenderer(void)
@@ -1125,7 +1126,7 @@ static void fn_vSubmit(long bPresent)
     memset(&stWait, 0, sizeof(stWait));
     stWait.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
     stWait.semaphore = p_stFrame->hAcquired;
-    stWait.stageMask = VK_PIPELINE_STAGE_2_COPY_BIT;   /* the swapchain image is only copied into */
+    stWait.stageMask = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;   /* the swapchain image is only copied (blitted) into */
     memset(&stSignal, 0, sizeof(stSignal));
     stSignal.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
     stSignal.semaphore = gs_a_hRendered[gs_ulImage];
@@ -1199,6 +1200,77 @@ static void fn_vDropFrame(void)
                 ask for; the depth buffer at that size. 0 while the window has no size.
  ----------------------------------------------------------------------------------------
  */
+/* The render scale the engine asks for, within what the device can blit */
+static long fn_lGetRenderScale(void)
+{
+    long lScale;
+
+    if ( GLI_g_GetQuality == NULL )
+    {
+        return 100;
+    }
+    lScale = (long)GLI_g_GetQuality(C_lVKQualityRenderScale);
+    if ( lScale < 50 || gs_lRenderScaleLimit <= 100 )
+    {
+        return 100;
+    }
+    return (lScale > gs_lRenderScaleLimit) ? gs_lRenderScaleLimit : lScale;
+}
+
+static void fn_vDestroyTarget(void)
+{
+    if ( gs_hDepthView != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_hDepthView, NULL);
+        M_VK(DestroyImage)(GLI_g_hVKDevice, gs_hDepthImage, NULL);
+        M_VK(FreeMemory)(GLI_g_hVKDevice, gs_hDepthMemory, NULL);
+    }
+    gs_hDepthView = VK_NULL_HANDLE;
+    gs_hDepthImage = VK_NULL_HANDLE;
+    gs_hDepthMemory = VK_NULL_HANDLE;
+    if ( gs_hTargetView != VK_NULL_HANDLE )
+    {
+        M_VK(DestroyImageView)(GLI_g_hVKDevice, gs_hTargetView, NULL);
+        M_VK(DestroyImage)(GLI_g_hVKDevice, gs_hTargetImage, NULL);
+        M_VK(FreeMemory)(GLI_g_hVKDevice, gs_hTargetMemory, NULL);
+    }
+    gs_hTargetView = VK_NULL_HANDLE;
+    gs_hTargetImage = VK_NULL_HANDLE;
+    gs_hTargetMemory = VK_NULL_HANDLE;
+}
+
+/* the colour target and the depth buffer at lScale % of the swapchain's extent (the device
+   idle: they may be in use by the frames in flight) */
+static long fn_bCreateTarget(long lScale)
+{
+    uint32_t ulMax = GLI_g_stVKDeviceProperties.limits.maxImageDimension2D;
+
+    fn_vDestroyTarget();
+    gs_lRenderScale = lScale;
+    gs_stRenderExtent.width = (uint32_t)(((uint64_t)gs_stExtent.width * (uint32_t)lScale + 50) / 100);
+    gs_stRenderExtent.height = (uint32_t)(((uint64_t)gs_stExtent.height * (uint32_t)lScale + 50) / 100);
+    if ( gs_stRenderExtent.width < 1 ) gs_stRenderExtent.width = 1;
+    if ( gs_stRenderExtent.height < 1 ) gs_stRenderExtent.height = 1;
+    if ( gs_stRenderExtent.width > ulMax ) gs_stRenderExtent.width = ulMax;
+    if ( gs_stRenderExtent.height > ulMax ) gs_stRenderExtent.height = ulMax;
+    if ( !fn_bCreateImage(gs_eColorFormat, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+                          VK_IMAGE_ASPECT_COLOR_BIT, (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1,
+                          &gs_hTargetImage, &gs_hTargetMemory, &gs_hTargetView) )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: colour target %ux%u failed", gs_stRenderExtent.width,
+                     gs_stRenderExtent.height);
+        return 0;
+    }
+    if ( !fn_bCreateImage(C_eDepthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_IMAGE_ASPECT_DEPTH_BIT,
+                          (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1,
+                          &gs_hDepthImage, &gs_hDepthMemory, &gs_hDepthView) )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: depth buffer failed");
+        return 0;
+    }
+    return 1;
+}
+
 long __cdecl GLI_fn_bCreateSwapchain(void)
 {
     VkSurfaceCapabilitiesKHR stCaps;
@@ -1289,7 +1361,6 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
     gs_ePresentMode = gs_eWantedPresentMode;
     gs_bLowLatency = gs_bWantedLowLatency;
     gs_stExtent = stExtent;
-    gs_stRenderExtent = stExtent;
 
     gs_ulNbImages = C_lNbSwapImages;
     M_VK(GetSwapchainImagesKHR)(GLI_g_hVKDevice, gs_hSwapchain, &gs_ulNbImages, gs_a_hImage);
@@ -1299,21 +1370,7 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
     {
         M_VK(CreateSemaphore)(GLI_g_hVKDevice, &stSemaphore, NULL, &gs_a_hRendered[i]);
     }
-    if ( !fn_bCreateImage(gs_eColorFormat, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
-                          VK_IMAGE_ASPECT_COLOR_BIT, (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1,
-                          &gs_hTargetImage, &gs_hTargetMemory, &gs_hTargetView) )
-    {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: colour target failed");
-        return 0;
-    }
-    if ( !fn_bCreateImage(C_eDepthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_IMAGE_ASPECT_DEPTH_BIT,
-                          (long)gs_stRenderExtent.width, (long)gs_stRenderExtent.height, 1,
-                          &gs_hDepthImage, &gs_hDepthMemory, &gs_hDepthView) )
-    {
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliVK: depth buffer failed");
-        return 0;
-    }
-    return 1;
+    return fn_bCreateTarget(fn_lGetRenderScale());
 }
 
 /* the frame opened on its swapchain image: colour black, depth 0, nothing bound */
@@ -1350,6 +1407,14 @@ static long fn_bBeginFrame(void)
         return 0;
     }
     p_stFrame = &gs_a_stFrame[gs_lFrame];
+    if ( gs_hSwapchain != VK_NULL_HANDLE && !gs_bSwapchainStale && fn_lGetRenderScale() != gs_lRenderScale )
+    {
+        M_VK(DeviceWaitIdle)(GLI_g_hVKDevice);
+        if ( !fn_bCreateTarget(fn_lGetRenderScale()) )
+        {
+            gs_bSwapchainStale = 1;
+        }
+    }
     for ( lTry = 0 ; lTry < 2 ; lTry++ )
     {
         if ( gs_hSwapchain == VK_NULL_HANDLE || gs_bSwapchainStale )
@@ -1410,11 +1475,11 @@ static long fn_bBeginFrame(void)
     fn_vBeginCommands();
     fn_vImageBarrier(p_stFrame->hCommands, gs_a_hImage[gs_ulImage], VK_IMAGE_ASPECT_COLOR_BIT,
                      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                     VK_PIPELINE_STAGE_2_COPY_BIT, 0, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+                     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, 0, VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
     /* the target's last frame copied out (the copy is in the previous frame's submission) */
     fn_vImageBarrier(p_stFrame->hCommands, gs_hTargetImage, VK_IMAGE_ASPECT_COLOR_BIT,
                      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                     VK_PIPELINE_STAGE_2_COPY_BIT, 0,
+                     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, 0,
                      VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
                      VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
     fn_vImageBarrier(p_stFrame->hCommands, gs_hDepthImage, VK_IMAGE_ASPECT_DEPTH_BIT,
@@ -1457,15 +1522,33 @@ static VkPresentModeKHR fn_eWantedPresentMode(int iInterval)
                                                                  : VK_PRESENT_MODE_FIFO_KHR;
 }
 
-/* the frame's target into the acquired swapchain image (same size and format: an exact copy) */
+/* the frame's target into the acquired swapchain image: at the same size an exact copy, else
+   a blit with linear filtering */
 static void fn_vCopyTarget(VkCommandBuffer hCommands)
 {
     VkImageCopy stCopy;
+    VkImageBlit stBlit;
 
     fn_vImageBarrier(hCommands, gs_hTargetImage, VK_IMAGE_ASPECT_COLOR_BIT,
                      VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                      VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-                     VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
+                     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
+    if ( gs_stRenderExtent.width != gs_stExtent.width || gs_stRenderExtent.height != gs_stExtent.height )
+    {
+        memset(&stBlit, 0, sizeof(stBlit));
+        stBlit.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        stBlit.srcSubresource.layerCount = 1;
+        stBlit.dstSubresource = stBlit.srcSubresource;
+        stBlit.srcOffsets[1].x = (int32_t)gs_stRenderExtent.width;
+        stBlit.srcOffsets[1].y = (int32_t)gs_stRenderExtent.height;
+        stBlit.srcOffsets[1].z = 1;
+        stBlit.dstOffsets[1].x = (int32_t)gs_stExtent.width;
+        stBlit.dstOffsets[1].y = (int32_t)gs_stExtent.height;
+        stBlit.dstOffsets[1].z = 1;
+        M_VK(CmdBlitImage)(hCommands, gs_hTargetImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                           gs_a_hImage[gs_ulImage], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &stBlit, VK_FILTER_LINEAR);
+        return;
+    }
     memset(&stCopy, 0, sizeof(stCopy));
     stCopy.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     stCopy.srcSubresource.layerCount = 1;
@@ -1506,7 +1589,7 @@ void __cdecl GLI_fn_vPresentFrame(int iInterval, long bLowLatency)
     fn_vCopyTarget(p_stFrame->hCommands);
     fn_vImageBarrier(p_stFrame->hCommands, gs_a_hImage[gs_ulImage], VK_IMAGE_ASPECT_COLOR_BIT,
                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-                     VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
                      VK_PIPELINE_STAGE_2_NONE, 0);
     fn_vSubmit(1);
 
@@ -1984,7 +2067,7 @@ static long fn_bCopyBitmapRows(const unsigned int *p_ulRows, long lWidth, long l
                      gs_bBitmapReady ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED,
                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                      VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, 0,
-                     VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+                     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
     memset(&stCopy, 0, sizeof(stCopy));
     stCopy.bufferOffset = ulOffset;
     stCopy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
@@ -1996,7 +2079,7 @@ static long fn_bCopyBitmapRows(const unsigned int *p_ulRows, long lWidth, long l
     M_VK(CmdCopyBufferToImage)(hCommands, hBuffer, gs_stBitmap.hImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &stCopy);
     fn_vImageBarrier(hCommands, gs_stBitmap.hImage, VK_IMAGE_ASPECT_COLOR_BIT,
                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                     VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
                      VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
     fn_vBeginRendering(0);
     gs_bBitmapReady = 1;

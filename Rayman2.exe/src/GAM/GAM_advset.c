@@ -86,6 +86,7 @@
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
 #define C_szActionAnisotropy    "R2:AdvancedSettings:Anisotropy"
+#define C_szActionRenderScale   "R2:AdvancedSettings:RenderScale"
 
 /* the Menu level's data (measured, PLAN "Advanced settings and Dreamcast levels") */
 #define C_ulProcShellExecute    0x171   /* procedure: open a file with the shell */
@@ -223,6 +224,16 @@ static char *const gs_a_szAnisotropyOff[] =
     "AUS"
 };
 static char gs_szAnisotropyText[64];
+static char gs_szActionRenderScale[] = C_szActionRenderScale;
+static char *const gs_a_szRenderScale[] =
+{
+    "/C:RENDER SCALE - %s",
+    "/C:ECHELLE DE RENDU - %s",
+    "/C:ESCALA DE RENDERIZADO - %s",
+    "/C:SCALA DI RENDERING - %s",
+    "/C:RENDERSKALIERUNG - %s"
+};
+static char gs_szRenderScaleText[64];
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
@@ -381,6 +392,8 @@ struct tdstPage_
 static ACP_tdxBool fn_bDreamcastDataPresent(void);
 static ACP_tdxBool fn_bAnisotropy(void);
 static long fn_lAnisotropyInEffect(void);
+static ACP_tdxBool fn_bRenderScale(void);
+static long fn_lRenderScaleInEffect(void);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static ACP_tdxBool fn_bHighFrameRate(void);
 #endif /* RAYMAN2_HIGH_FRAMERATE */
@@ -392,7 +405,8 @@ static const tdstPageEntry gs_a_stGraphicsEntries[] =
 #if defined(RAYMAN2_WIDESCREEN)
     { GAM_C_hAdvancedSettingsWidescreen, gs_szActionWidescreen, NULL, NULL },
 #endif /* RAYMAN2_WIDESCREEN */
-    { GAM_C_hGraphicsAnisotropy, gs_szActionAnisotropy, fn_bAnisotropy, NULL }
+    { GAM_C_hGraphicsAnisotropy, gs_szActionAnisotropy, fn_bAnisotropy, NULL },
+    { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL }
 };
 #define C_lNbGraphicsEntries    ((long)(sizeof(gs_a_stGraphicsEntries) / sizeof(gs_a_stGraphicsEntries[0])))
 static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, GAM_C_hGraphicsTitle, TRUE };
@@ -481,6 +495,19 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
             sprintf(gs_szAnisotropyText, gs_a_szAnisotropy[lLanguage], szValue);
         }
         return gs_szAnisotropyText;
+    }
+    if (hText == GAM_C_hGraphicsRenderScale)
+    {
+        char szValue[16];
+        long lValue = fn_lRenderScaleInEffect();
+
+        /* a factor of the window's size, as the anisotropy's: 0.5X ... 2X */
+        if (lValue % 100 == 0)
+            sprintf(szValue, "%ldX", lValue / 100);
+        else
+            sprintf(szValue, "%ld.%ldX", lValue / 100, (lValue % 100) % 10 == 0 ? (lValue % 100) / 10 : lValue % 100);
+        sprintf(gs_szRenderScaleText, gs_a_szRenderScale[lLanguage], szValue);
+        return gs_szRenderScaleText;
     }
 #if defined(USE_SDL)
     if (hText == GAM_C_hPadButtonsTitle)
@@ -589,6 +616,27 @@ static void fn_vReadQuality(void)
     lValue = atol(szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityAnisotropy,
                        (lValue == 2 || lValue == 4 || lValue == 8 || lValue == 16) ? lValue : 1);
+    szValue[0] = '\0';
+    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniRenderScale, sizeof(szValue), szValue);
+    lValue = atol(szValue);
+    GLD_PC_vSetQuality(GLD_PC_C_lQualityRenderScale,
+                       (lValue == 50 || lValue == 75 || lValue == 150 || lValue == 200) ? lValue : 100);
+}
+
+/* The render scale the bound driver draws with: the setting, at most the driver's limit */
+static long fn_lRenderScaleInEffect(void)
+{
+    long lValue = GLD_PC_lGetQuality(GLD_PC_C_lQualityRenderScale);
+    long lLimit = GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityRenderScale);
+
+    return (lLimit <= 100) ? 100 : (lValue > lLimit) ? lLimit : lValue;
+}
+
+/* The render scale entry: active while the bound driver draws at another size than the
+   window's */
+static ACP_tdxBool fn_bRenderScale(void)
+{
+    return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityRenderScale) > 100);
 }
 
 /* The anisotropy the bound driver filters with: the setting, at most the driver's limit */
@@ -709,6 +757,25 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         GLD_PC_vSetQuality(GLD_PC_C_lQualityAnisotropy, lValue);
         sprintf(szValue, "%ld", lValue);
         GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniAnisotropy, szValue);
+        fn_vWriteEntryStates();
+        return p_stNext;
+    }
+    if (szString != NULL && strcmp(szString, C_szActionRenderScale) == 0)
+    {
+        static const long a_lScale[] = { 100, 150, 200, 50, 75 };
+        char szValue[16];
+        long lValue = fn_lRenderScaleInEffect(), i;
+
+        /* 1X, 1.5X, 2X up to the driver's limit, then 0.5X, 0.75X; the driver takes it at its
+           next frame */
+        for (i = 0; i < 5 && a_lScale[i] != lValue; i++)
+            ;
+        do
+            i = (i + 1) % 5;
+        while (a_lScale[i] > GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityRenderScale));
+        GLD_PC_vSetQuality(GLD_PC_C_lQualityRenderScale, a_lScale[i]);
+        sprintf(szValue, "%ld", a_lScale[i]);
+        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniRenderScale, szValue);
         fn_vWriteEntryStates();
         return p_stNext;
     }

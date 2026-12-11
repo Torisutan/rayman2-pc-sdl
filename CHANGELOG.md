@@ -10,6 +10,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Graphics page in Port Options:** the new Graphics entry (where Widescreen was) opens a page
   with Widescreen and Anisotropy (off, 2x to 16x as far as the graphics card goes; Vulkan only,
   greyed out with the other renderers).
+- **Render scale** for the Vulkan renderer (Graphics page, ubi.ini `RenderScale` 50, 75, 100,
+  150, 200): the picture is drawn at 0.5x to 2x the window's size and filtered to it; above 1x
+  smooths jagged edges (supersampling), below 1x is lighter on weak graphics cards. Default 1x,
+  the original's picture.
 - Windows: Rayman2.exe and the renderer DLLs carry version information (product, description,
   version), shown under Properties > Details.
 

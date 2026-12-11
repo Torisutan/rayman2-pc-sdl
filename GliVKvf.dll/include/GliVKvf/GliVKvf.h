@@ -43,6 +43,7 @@ extern "C" {
     GLI_M_VKF(GetPhysicalDeviceFeatures2)               \
     GLI_M_VKF(GetPhysicalDeviceQueueFamilyProperties)   \
     GLI_M_VKF(GetPhysicalDeviceMemoryProperties)        \
+    GLI_M_VKF(GetPhysicalDeviceFormatProperties)        \
     GLI_M_VKF(GetPhysicalDeviceSurfaceSupportKHR)       \
     GLI_M_VKF(GetPhysicalDeviceSurfaceCapabilitiesKHR)  \
     GLI_M_VKF(GetPhysicalDeviceSurfaceFormatsKHR)       \
@@ -119,6 +120,7 @@ extern "C" {
     GLI_M_VKF(CmdClearAttachments)                      \
     GLI_M_VKF(CmdCopyBufferToImage)                     \
     GLI_M_VKF(CmdCopyImage)                             \
+    GLI_M_VKF(CmdBlitImage)                             \
     GLI_M_VKF(CmdCopyBuffer)
 
 #define GLI_M_VKF(Name) PFN_vk##Name p_fn_##Name;
@@ -142,6 +144,7 @@ extern GLI_tdstVKFunctions GLI_g_stVK;
 /* the texture filter's anisotropy: 1 (the original's), 2, 4, 8, 16 (the engine's quality
    setting GLD_PC_C_lQualityAnisotropy, Rayman2.exe GLI/GLD.h) */
 #define C_lVKQualityAnisotropy  0
+#define C_lVKQualityRenderScale 1       /* % of the window the frame is drawn at */
 #define C_lVKNbAnisotropies     5
 #define C_lVKNbSamplers         (C_lVKNbAddressModes * C_lVKNbAnisotropies)
 
