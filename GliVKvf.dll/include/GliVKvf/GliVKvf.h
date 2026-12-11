@@ -229,6 +229,9 @@ void * __cdecl GLI_fn_p_vBufferUpload(VkBuffer hBuffer, VkDeviceSize ulOffset, V
 /* ---- Hardware branch (vk_hw.c) ----------------------------------------------------- */
 /* the device has buffer device addresses enabled (the 64-bit targets, for ray tracing) */
 extern long GLI_g_bVKBufferAddress;
+/* the device has acceleration structures and ray queries enabled (the 64-bit targets, where
+   the device offers them: the ray tracing steps) */
+extern long GLI_g_bVKRayQuery;
 /* the resident elements' summary to the log when elements were made since the last one */
 void __cdecl GLI_fn_vReportHwElements(void);
 unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_ulOffset);

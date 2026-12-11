@@ -71,6 +71,7 @@ typedef struct GLI_tdstHwDrawData_
 #define C_lHwMaxFreeRanges      4096
 
 long GLI_g_bVKBufferAddress = 0;
+long GLI_g_bVKRayQuery = 0;
 
 /* a free range of a chunk */
 typedef struct GLI_tdstHwRange_

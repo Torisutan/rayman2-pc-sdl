@@ -277,6 +277,49 @@ static long fn_bHasPresentWait(VkPhysicalDevice hDevice)
     return stPresentId.presentId && stPresentWait.presentWait;
 }
 
+#if defined(WIDE_POINTERS)
+/* the device offers ray queries: VK_KHR_acceleration_structure, VK_KHR_ray_query and
+   VK_KHR_deferred_host_operations (the first needs it), with their features */
+static long fn_bHasRayQuery(VkPhysicalDevice hDevice)
+{
+    VkPhysicalDeviceAccelerationStructureFeaturesKHR stStructure;
+    VkPhysicalDeviceRayQueryFeaturesKHR stRayQuery;
+    VkPhysicalDeviceFeatures2 stFeatures;
+    VkExtensionProperties *d_stExtensions;
+    uint32_t ulNbExtensions = 0, i;
+    long bStructure = 0, bRayQuery = 0, bDeferred = 0;
+
+    M_VK(EnumerateDeviceExtensionProperties)(hDevice, NULL, &ulNbExtensions, NULL);
+    d_stExtensions = (VkExtensionProperties *)malloc(sizeof(VkExtensionProperties) * (ulNbExtensions + 1));
+    if ( d_stExtensions == NULL )
+    {
+        return 0;
+    }
+    M_VK(EnumerateDeviceExtensionProperties)(hDevice, NULL, &ulNbExtensions, d_stExtensions);
+    for ( i = 0 ; i < ulNbExtensions ; i++ )
+    {
+        bStructure |= strcmp(d_stExtensions[i].extensionName, VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME) == 0;
+        bRayQuery |= strcmp(d_stExtensions[i].extensionName, VK_KHR_RAY_QUERY_EXTENSION_NAME) == 0;
+        bDeferred |= strcmp(d_stExtensions[i].extensionName, VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME) == 0;
+    }
+    free(d_stExtensions);
+    if ( !bStructure || !bRayQuery || !bDeferred )
+    {
+        return 0;
+    }
+    memset(&stRayQuery, 0, sizeof(stRayQuery));
+    stRayQuery.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR;
+    memset(&stStructure, 0, sizeof(stStructure));
+    stStructure.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR;
+    stStructure.pNext = &stRayQuery;
+    memset(&stFeatures, 0, sizeof(stFeatures));
+    stFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    stFeatures.pNext = &stStructure;
+    M_VK(GetPhysicalDeviceFeatures2)(hDevice, &stFeatures);
+    return stStructure.accelerationStructure && stRayQuery.rayQuery;
+}
+#endif /* WIDE_POINTERS */
+
 /* the usable devices, in the order Vulkan lists them */
 static long fn_lGetUsableDevices(VkPhysicalDevice a_hDevice[C_lMaxVKDevices], VkSurfaceKHR hSurface)
 {
@@ -357,11 +400,14 @@ static VkPhysicalDevice fn_hChooseDevice(void)
  */
 long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
 {
-    static const char *const a_szExtension[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PRESENT_ID_EXTENSION_NAME,
-                                                 VK_KHR_PRESENT_WAIT_EXTENSION_NAME };
+    const char *a_szExtension[6];
+    uint32_t ulNbExtensions = 0;
     VkPhysicalDeviceVulkan13Features stFeatures13;
 #if defined(WIDE_POINTERS)
     VkPhysicalDeviceVulkan12Features stFeatures12;
+    VkPhysicalDeviceAccelerationStructureFeaturesKHR stStructure;
+    VkPhysicalDeviceRayQueryFeaturesKHR stRayQuery;
+    long bRayQuery;
 #endif /* WIDE_POINTERS */
     VkPhysicalDeviceFeatures2 stFeatures;
     VkPhysicalDeviceFeatures2 stSupported;
@@ -415,9 +461,12 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     stFeatures13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
     stFeatures13.dynamicRendering = VK_TRUE;
     stFeatures13.synchronization2 = VK_TRUE;
+    a_szExtension[ulNbExtensions++] = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
     bPresentWait = fn_bHasPresentWait(GLI_g_hVKPhysicalDevice);
     if ( bPresentWait )
     {
+        a_szExtension[ulNbExtensions++] = VK_KHR_PRESENT_ID_EXTENSION_NAME;
+        a_szExtension[ulNbExtensions++] = VK_KHR_PRESENT_WAIT_EXTENSION_NAME;
         memset(&stPresentWait, 0, sizeof(stPresentWait));
         stPresentWait.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR;
         stPresentWait.presentWait = VK_TRUE;
@@ -435,6 +484,24 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     stFeatures12.bufferDeviceAddress = VK_TRUE;
     stFeatures12.pNext = stFeatures13.pNext;
     stFeatures13.pNext = &stFeatures12;
+    /* acceleration structures and ray queries where the device offers them: the ray tracing
+       steps (PLAN "Vulkan renderer", VK4) */
+    bRayQuery = fn_bHasRayQuery(GLI_g_hVKPhysicalDevice);
+    if ( bRayQuery )
+    {
+        a_szExtension[ulNbExtensions++] = VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME;
+        a_szExtension[ulNbExtensions++] = VK_KHR_RAY_QUERY_EXTENSION_NAME;
+        a_szExtension[ulNbExtensions++] = VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME;
+        memset(&stRayQuery, 0, sizeof(stRayQuery));
+        stRayQuery.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR;
+        stRayQuery.rayQuery = VK_TRUE;
+        memset(&stStructure, 0, sizeof(stStructure));
+        stStructure.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR;
+        stStructure.accelerationStructure = VK_TRUE;
+        stStructure.pNext = &stRayQuery;
+        stRayQuery.pNext = stFeatures13.pNext;
+        stFeatures13.pNext = &stStructure;
+    }
 #endif /* WIDE_POINTERS */
     /* clip distances: the resident elements' near plane (vk_hw.c; without them the PC branch
        draws every element) */
@@ -453,7 +520,7 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     stInfo.pNext = &stFeatures;
     stInfo.queueCreateInfoCount = 1;
     stInfo.pQueueCreateInfos = &stQueue;
-    stInfo.enabledExtensionCount = bPresentWait ? 3 : 1;
+    stInfo.enabledExtensionCount = ulNbExtensions;
     stInfo.ppEnabledExtensionNames = a_szExtension;
     if ( M_VK(CreateDevice)(GLI_g_hVKPhysicalDevice, &stInfo, NULL, &GLI_g_hVKDevice) != VK_SUCCESS )
     {
@@ -495,9 +562,11 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     M_VK(GetDeviceQueue)(GLI_g_hVKDevice, (uint32_t)GLI_g_ulVKQueueFamily, 0, &GLI_g_hVKQueue);
 #if defined(WIDE_POINTERS)
     GLI_g_bVKBufferAddress = 1;
+    GLI_g_bVKRayQuery = bRayQuery;
 #endif /* WIDE_POINTERS */
-    SDL_Log("GliVK: %s%s", GLI_g_stVKDeviceProperties.deviceName,
-            GLI_g_stVK.p_fn_WaitForPresentKHR != NULL ? " (present wait)" : "");   /* in the log */
+    SDL_Log("GliVK: %s%s%s", GLI_g_stVKDeviceProperties.deviceName,
+            GLI_g_stVK.p_fn_WaitForPresentKHR != NULL ? " (present wait)" : "",
+            GLI_g_bVKRayQuery ? " (ray queries)" : "");   /* in the log */
 
     if ( !GLI_fn_bInitRenderer() )
     {
