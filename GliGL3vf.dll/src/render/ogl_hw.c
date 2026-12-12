@@ -11,8 +11,10 @@
   made by the code both drivers share, hw_shared.c) and its 16-bit indices in a buffer object.
   The buffers come in chunks shared by many elements, each with a list of its free ranges.
   GL orders the uploads and the frees after the draws that read them: nothing waits here.
-  Draws: the camera, the object's matrix and its lights are kept as set; every draw is
-  refused so far (the PC branch draws it), the shaders come next (docs/prompts H2b).
+  Draws: the camera, the object's matrix and its lights are kept as set; a draw's data
+  (hw_shared.c, the Vulkan driver's) goes with the element to ogl_draw.c, which draws it by
+  the element shaders (GLI_HwElement.vert, GLI_HwLight.glsl) under the PC branch's states. A
+  draw they cannot take (GLI_fn_bHwDrawable) is refused: the PC branch draws it.
  ----------------------------------------------------------------------------------------
  */
 #include "GliGL3vf/GliGL3vf.h"
@@ -25,6 +27,7 @@
 #define C_ulHwChunkSize         0x1000000u  /* 16 MB, larger for a larger element */
 #define C_ulHwAlign             16u
 #define C_lHwMaxChunks          256
+#define C_ulHwDrawRange         0x10000u    /* the most one draw's data takes (2500 points of an object) */
 
 /* a chunk: a buffer object holding elements' vertices and indices */
 typedef struct GLI_tdstHwChunk_
@@ -61,6 +64,9 @@ static GLI_tdstHwCamera gs_stCamera;
 static GLI_tdstHwObject gs_stObject;
 static GLI_tdstHwObjectLight gs_a_stObjectLight[GLI_C_lHwMaxObjectLights];
 static long gs_lNbObjectLights = 0;
+
+/* a draw's data, before it goes to the ring (ogl_draw.c) */
+static uint32_t gs_a_ulDrawData[C_ulHwDrawRange / sizeof(uint32_t)];
 
 /* ---- chunks ------------------------------------------------------------------------ */
 
@@ -297,12 +303,25 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, cons
     gs_lNbObjectLights = lNbLights;
 }
 
-/* every draw to the PC branch so far (0: not drawn) */
 __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
                                                                          const GLI_tdstHwDraw *p_stDraw)
 {
-    (void)hElement;
-    (void)lMaterial;
-    (void)p_stDraw;
-    return 0;
+    uint64_t ulBytes;
+
+    if ( hElement == NULL || !GLI_fn_bHwDrawable(lMaterial, p_stDraw)
+         || hElement->lChunk < 0 || hElement->lChunk >= gs_lNbChunks || gs_a_stChunk[hElement->lChunk].uiBuffer == 0 )
+    {
+        return 0;
+    }
+    ulBytes = GLI_fn_ulHwDrawDataBytes(p_stDraw, gs_lNbObjectLights);
+    if ( ulBytes > sizeof(gs_a_ulDrawData) )
+    {
+        return 0;
+    }
+    GLI_fn_vHwBuildDrawData((GLI_tdstHwDrawData *)gs_a_ulDrawData, &gs_stCamera, &gs_stObject, gs_a_stObjectLight,
+                            gs_lNbObjectLights, p_stDraw);
+    return GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].uiBuffer, (GLintptr)hElement->ulOffset,
+                                 (GLintptr)hElement->ulIndexOffset, hElement->lNbIndices, gs_a_ulDrawData,
+                                 (GLsizeiptr)ulBytes, (GLsizeiptr)sizeof(GLI_tdstHwDrawData), p_stDraw->lCull,
+                                 gs_stCamera.a4_xClipWindow);
 }

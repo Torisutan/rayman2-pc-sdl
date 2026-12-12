@@ -43,37 +43,7 @@
 /* a vertex of a resident element (GliGL3vf/GLI_HwShared.h) */
 #define C_ulHwVertexBytes       ((VkDeviceSize)GLI_C_ulHwVertexBytes)
 
-/* the driver's own z-sorted list is being filled (GLI_DRV_vDoOpaqueTextureSelection) */
-#define C_lHwListMode           0x8000l
-
-/* a light of the per-draw data (GLI_HwElement.vert: GLI_tdstHwLightData) */
-typedef struct GLI_tdstHwLightData_
-{
-    float           a4_xColor[4];
-    float           a4_xVector[4];      /* axis or object space position, near^2 */
-    float           a4_xCameraOrigin[4];/* camera space position, far^2 */
-    float           a4_xFactors[4];     /* span, largest scale */
-    uint32_t        a4_ulKind[4];       /* kind, channels, flags (C_ulHwLightUnshadowed), counted pair + 1 */
-} GLI_tdstHwLightData;
-
-/* the per-draw data (GLI_HwElement.vert: GLI_tdstHwDrawData) before the points' colours */
-typedef struct GLI_tdstHwDrawData_
-{
-    float           a16_xObject[16];
-    float           a16_xView[16];
-    float           a16_xProjection[16];
-    float           a4_xParams[4];      /* depth offset, near plane depth, the short rays' length (AO, bounce; 0:
-                                           none), the rays (C_lHwRay*) */
-    float           a4_xUV[4];          /* added, scale */
-    float           a4_xColorsMul[4];   /* the element's colour terms */
-    float           a4_xColorsAdd[4];
-    float           a4_xTexture[4];     /* the bound texture's mean colour (VKL4c) */
-    float           a4_xFog[4];         /* the fog ramp: offset, slope, end, the far alpha's bits */
-    uint32_t        a4_ulFlags[4];      /* fog per point, alpha per point, start colours, CPU terms */
-    uint32_t        a4_ulLights[4];     /* the lights' count, their first word after the header */
-} GLI_tdstHwDrawData;
-/* per point after it: packed colour, fog, start colour (4 x 16 bits); then the object's lights */
-#define C_lHwPointWords         4
+/* the per-draw data: GliGL3vf/GLI_HwShared.h (GLI_tdstHwDrawData) */
 /* the short rays' length (ambient occlusion, bounce), in world units */
 #define C_xHwAmbientRayLength   3.0f
 
@@ -1381,105 +1351,32 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
                                                                          const GLI_tdstHwDraw *p_stDraw)
 {
     GLI_tdstHwDrawData *p_stData;
-    uint32_t *p_ulPoint;
     VkDeviceSize ulBytes;
     uint32_t ulOffset;
-    long lPoint, lDrawn;
+    long lLight, lDrawn;
 
-    /* the PC branch draws what this cannot: no clip distances, a material table entry (V1e),
-       no colours of the CPU, the z-sorted list */
-    if ( hElement == NULL || !GLI_g_bVKClipDistance || lMaterial != GLI_C_lHwMaterialOfStates || p_stDraw == NULL
-         || p_stDraw->lNbPoints <= 0 || p_stDraw->p_vColor == NULL
-         || hElement->lChunk < 0 || hElement->lChunk >= gs_lNbChunks || gs_a_stChunk[hElement->lChunk].hBuffer == VK_NULL_HANDLE
-         || (GLI_g_GliBigGlobals != NULL && (GLI_g_GliBigGlobals->lClippingModeMask & C_lHwListMode) != 0) )
+    /* the PC branch draws what this cannot: no clip distances, and what GLI_fn_bHwDrawable refuses */
+    if ( hElement == NULL || !GLI_g_bVKClipDistance || !GLI_fn_bHwDrawable(lMaterial, p_stDraw)
+         || hElement->lChunk < 0 || hElement->lChunk >= gs_lNbChunks || gs_a_stChunk[hElement->lChunk].hBuffer == VK_NULL_HANDLE )
     {
         return 0;
     }
-    ulBytes = sizeof(GLI_tdstHwDrawData) + (VkDeviceSize)p_stDraw->lNbPoints * C_lHwPointWords * sizeof(uint32_t)
-              + (VkDeviceSize)gs_lNbObjectLights * sizeof(GLI_tdstHwLightData);
+    ulBytes = (VkDeviceSize)GLI_fn_ulHwDrawDataBytes(p_stDraw, gs_lNbObjectLights);
     p_stData = (GLI_tdstHwDrawData *)GLI_fn_p_ucAllocHwData(ulBytes, &ulOffset);
     if ( p_stData == NULL )
     {
         return 0;
     }
-    memcpy(p_stData->a16_xObject, gs_stObject.stMatrix.a16_xValue, sizeof(p_stData->a16_xObject));
-    memcpy(p_stData->a16_xView, gs_stCamera.stView.a16_xValue, sizeof(p_stData->a16_xView));
-    memcpy(p_stData->a16_xProjection, gs_stCamera.stProjection.a16_xValue, sizeof(p_stData->a16_xProjection));
-    p_stData->a4_xParams[0] = p_stDraw->xDepthOffset;
-    p_stData->a4_xParams[1] = gs_stCamera.xNear;
+    GLI_fn_vHwBuildDrawData(p_stData, &gs_stCamera, &gs_stObject, gs_a_stObjectLight, gs_lNbObjectLights, p_stDraw);
+    /* what only the rays read */
     p_stData->a4_xParams[2] = (GLI_fn_lHwRays() & (C_lHwRayAmbient | C_lHwRayBounce)) ? C_xHwAmbientRayLength : 0.0f;
     p_stData->a4_xParams[3] = (float)GLI_fn_lHwRays();
-    p_stData->a4_xUV[0] = p_stDraw->a2_xAddUV[0];
-    p_stData->a4_xUV[1] = p_stDraw->a2_xAddUV[1];
-    p_stData->a4_xUV[2] = p_stDraw->a2_xScaleUV[0];
-    p_stData->a4_xUV[3] = p_stDraw->a2_xScaleUV[1];
-    p_stData->a4_xColorsMul[0] = p_stDraw->stColorsMul.xR;
-    p_stData->a4_xColorsMul[1] = p_stDraw->stColorsMul.xG;
-    p_stData->a4_xColorsMul[2] = p_stDraw->stColorsMul.xB;
-    p_stData->a4_xColorsMul[3] = p_stDraw->stColorsMul.xA;
-    p_stData->a4_xColorsAdd[0] = p_stDraw->stColorsAdd.xR;
-    p_stData->a4_xColorsAdd[1] = p_stDraw->stColorsAdd.xG;
-    p_stData->a4_xColorsAdd[2] = p_stDraw->stColorsAdd.xB;
-    p_stData->a4_xColorsAdd[3] = p_stDraw->stColorsAdd.xA;
     GLI_fn_vHwTextureMean(p_stData->a4_xTexture);
-    p_stData->a4_xFog[0] = GLI_g_FogOffset;
-    p_stData->a4_xFog[1] = GLI_g_FogSlope;
-    p_stData->a4_xFog[2] = GLI_g_FogEnd;
-    memcpy(&p_stData->a4_xFog[3], &GLI_g_FogAlphaFar, sizeof(float));
-    p_stData->a4_ulFlags[0] = p_stDraw->p_vFog != NULL;
-    p_stData->a4_ulFlags[1] = p_stDraw->bAlphaPerPoint != 0;
-    p_stData->a4_ulFlags[2] = p_stDraw->d_wStartColor != NULL;
-    p_stData->a4_ulFlags[3] = (p_stDraw->ulFlags & GLI_C_ulHwDrawLightsOnCPU) != 0;
-    p_stData->a4_ulLights[0] = (uint32_t)gs_lNbObjectLights;
-    p_stData->a4_ulLights[1] = (uint32_t)(p_stDraw->lNbPoints * C_lHwPointWords);
-    p_stData->a4_ulLights[2] = p_stData->a4_ulLights[3] = 0;
-    for ( lPoint = 0 ; lPoint < gs_lNbObjectLights ; lPoint++ )
+    for ( lLight = 0 ; lLight < gs_lNbObjectLights ; lLight++ )
     {
-        const GLI_tdstHwObjectLight *p_stLight = &gs_a_stObjectLight[lPoint];
-        GLI_tdstHwLightData *p_stOut = (GLI_tdstHwLightData *)((uint32_t *)(p_stData + 1)
-                                                               + p_stData->a4_ulLights[1]) + lPoint;
+        GLI_tdstHwLightData *p_stOut = GLI_M_p_stHwDrawLight(p_stData, lLight);
 
-        p_stOut->a4_xColor[0] = p_stLight->stColor.xR;
-        p_stOut->a4_xColor[1] = p_stLight->stColor.xG;
-        p_stOut->a4_xColor[2] = p_stLight->stColor.xB;
-        p_stOut->a4_xColor[3] = p_stLight->stColor.xA;
-        p_stOut->a4_xVector[0] = p_stLight->stVector.xX;
-        p_stOut->a4_xVector[1] = p_stLight->stVector.xY;
-        p_stOut->a4_xVector[2] = p_stLight->stVector.xZ;
-        p_stOut->a4_xVector[3] = p_stLight->xNear2;
-        p_stOut->a4_xCameraOrigin[0] = p_stLight->stCameraOrigin.xX;
-        p_stOut->a4_xCameraOrigin[1] = p_stLight->stCameraOrigin.xY;
-        p_stOut->a4_xCameraOrigin[2] = p_stLight->stCameraOrigin.xZ;
-        p_stOut->a4_xCameraOrigin[3] = p_stLight->xFar2;
-        p_stOut->a4_xFactors[0] = p_stLight->xSpan;
-        p_stOut->a4_xFactors[1] = p_stLight->xMaxScale;
-        p_stOut->a4_xFactors[2] = p_stOut->a4_xFactors[3] = 0.0f;
-        p_stOut->a4_ulKind[0] = (uint32_t)p_stLight->lKind;
-        p_stOut->a4_ulKind[1] = (uint32_t)p_stLight->lChannels;
-        fn_vClassForRecord(p_stLight->ulClassSlot, &p_stOut->a4_ulKind[2], &p_stOut->a4_ulKind[3]);
-    }
-    p_ulPoint = (uint32_t *)(p_stData + 1);
-    for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )
-    {
-        uint32_t *p_ulThis = &p_ulPoint[C_lHwPointWords * lPoint];
-
-        memcpy(&p_ulThis[0], (const unsigned char *)p_stDraw->p_vColor + lPoint * p_stDraw->lColorStride, 4);
-        if ( p_stDraw->p_vFog != NULL )
-        {
-            memcpy(&p_ulThis[1], (const unsigned char *)p_stDraw->p_vFog + lPoint * p_stDraw->lFogStride, 4);
-        }
-        else
-        {
-            p_ulThis[1] = 0xFFFFFFFFu;
-        }
-        if ( p_stDraw->d_wStartColor != NULL )
-        {
-            memcpy(&p_ulThis[2], &p_stDraw->d_wStartColor[4 * lPoint], 8);
-        }
-        else
-        {
-            p_ulThis[2] = p_ulThis[3] = 0;
-        }
+        fn_vClassForRecord(gs_a_stObjectLight[lLight].ulClassSlot, &p_stOut->a4_ulKind[2], &p_stOut->a4_ulKind[3]);
     }
     lDrawn = GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
                                    (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);

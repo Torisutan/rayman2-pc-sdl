@@ -2,10 +2,12 @@
  ----------------------------------------------------------------------------------------
   hw_shared.c : what the hardware branches of the renderer modules without Direct3D share
   (GliGL3vf/GLI_HwShared.h): the vertices of a resident element and the free ranges of the
-  buffers that hold the elements. Device-independent: the OpenGL and Vulkan drivers compile
-  the same file.
+  buffers that hold the elements. and a draw's data as the element shaders
+  read it. Device-independent: the OpenGL and Vulkan drivers compile the same file.
  ----------------------------------------------------------------------------------------
  */
+#include "GliDX6vf/GliDX6vf.h"
+#include "GliDX6vf/GliDX6vf_State.h"
 #include "GliGL3vf/GLI_HwShared.h"
 
 #include <math.h>
@@ -209,4 +211,109 @@ void __cdecl GLI_fn_vHwBuildVertices(const GLI_tdstHwElementDesc *p_stElement, f
         }
     }
     free(d_xBitangent);
+}
+
+/* ---- a draw's data ------------------------------------------------------------------ */
+
+/* the driver's own z-sorted list is being filled (GLI_DRV_vDoOpaqueTextureSelection) */
+#define C_lHwListMode           0x8000l
+
+long __cdecl GLI_fn_bHwDrawable(long lMaterial, const GLI_tdstHwDraw *p_stDraw)
+{
+    /* a material table entry (V1e), no colours of the CPU, the z-sorted list: the PC branch */
+    return lMaterial == GLI_C_lHwMaterialOfStates && p_stDraw != NULL && p_stDraw->lNbPoints > 0
+           && p_stDraw->p_vColor != NULL
+           && (GLI_g_GliBigGlobals == NULL || (GLI_g_GliBigGlobals->lClippingModeMask & C_lHwListMode) == 0);
+}
+
+uint64_t __cdecl GLI_fn_ulHwDrawDataBytes(const GLI_tdstHwDraw *p_stDraw, long lNbLights)
+{
+    return sizeof(GLI_tdstHwDrawData) + (uint64_t)p_stDraw->lNbPoints * GLI_C_lHwPointWords * sizeof(uint32_t)
+           + (uint64_t)lNbLights * sizeof(GLI_tdstHwLightData);
+}
+
+void __cdecl GLI_fn_vHwBuildDrawData(GLI_tdstHwDrawData *p_stData, const GLI_tdstHwCamera *p_stCamera,
+                                     const GLI_tdstHwObject *p_stObject, const GLI_tdstHwObjectLight *d_stLight,
+                                     long lNbLights, const GLI_tdstHwDraw *p_stDraw)
+{
+    uint32_t *p_ulPoint;
+    long lPoint;
+
+    memcpy(p_stData->a16_xObject, p_stObject->stMatrix.a16_xValue, sizeof(p_stData->a16_xObject));
+    memcpy(p_stData->a16_xView, p_stCamera->stView.a16_xValue, sizeof(p_stData->a16_xView));
+    memcpy(p_stData->a16_xProjection, p_stCamera->stProjection.a16_xValue, sizeof(p_stData->a16_xProjection));
+    p_stData->a4_xParams[0] = p_stDraw->xDepthOffset;
+    p_stData->a4_xParams[1] = p_stCamera->xNear;
+    p_stData->a4_xParams[2] = p_stData->a4_xParams[3] = 0.0f;
+    p_stData->a4_xUV[0] = p_stDraw->a2_xAddUV[0];
+    p_stData->a4_xUV[1] = p_stDraw->a2_xAddUV[1];
+    p_stData->a4_xUV[2] = p_stDraw->a2_xScaleUV[0];
+    p_stData->a4_xUV[3] = p_stDraw->a2_xScaleUV[1];
+    p_stData->a4_xColorsMul[0] = p_stDraw->stColorsMul.xR;
+    p_stData->a4_xColorsMul[1] = p_stDraw->stColorsMul.xG;
+    p_stData->a4_xColorsMul[2] = p_stDraw->stColorsMul.xB;
+    p_stData->a4_xColorsMul[3] = p_stDraw->stColorsMul.xA;
+    p_stData->a4_xColorsAdd[0] = p_stDraw->stColorsAdd.xR;
+    p_stData->a4_xColorsAdd[1] = p_stDraw->stColorsAdd.xG;
+    p_stData->a4_xColorsAdd[2] = p_stDraw->stColorsAdd.xB;
+    p_stData->a4_xColorsAdd[3] = p_stDraw->stColorsAdd.xA;
+    memset(p_stData->a4_xTexture, 0, sizeof(p_stData->a4_xTexture));
+    p_stData->a4_xFog[0] = GLI_g_FogOffset;
+    p_stData->a4_xFog[1] = GLI_g_FogSlope;
+    p_stData->a4_xFog[2] = GLI_g_FogEnd;
+    memcpy(&p_stData->a4_xFog[3], &GLI_g_FogAlphaFar, sizeof(float));
+    p_stData->a4_ulFlags[0] = p_stDraw->p_vFog != NULL;
+    p_stData->a4_ulFlags[1] = p_stDraw->bAlphaPerPoint != 0;
+    p_stData->a4_ulFlags[2] = p_stDraw->d_wStartColor != NULL;
+    p_stData->a4_ulFlags[3] = (p_stDraw->ulFlags & GLI_C_ulHwDrawLightsOnCPU) != 0;
+    p_stData->a4_ulLights[0] = (uint32_t)lNbLights;
+    p_stData->a4_ulLights[1] = (uint32_t)(p_stDraw->lNbPoints * GLI_C_lHwPointWords);
+    p_stData->a4_ulLights[2] = p_stData->a4_ulLights[3] = 0;
+    for ( lPoint = 0 ; lPoint < lNbLights ; lPoint++ )
+    {
+        const GLI_tdstHwObjectLight *p_stLight = &d_stLight[lPoint];
+        GLI_tdstHwLightData *p_stOut = GLI_M_p_stHwDrawLight(p_stData, lPoint);
+
+        p_stOut->a4_xColor[0] = p_stLight->stColor.xR;
+        p_stOut->a4_xColor[1] = p_stLight->stColor.xG;
+        p_stOut->a4_xColor[2] = p_stLight->stColor.xB;
+        p_stOut->a4_xColor[3] = p_stLight->stColor.xA;
+        p_stOut->a4_xVector[0] = p_stLight->stVector.xX;
+        p_stOut->a4_xVector[1] = p_stLight->stVector.xY;
+        p_stOut->a4_xVector[2] = p_stLight->stVector.xZ;
+        p_stOut->a4_xVector[3] = p_stLight->xNear2;
+        p_stOut->a4_xCameraOrigin[0] = p_stLight->stCameraOrigin.xX;
+        p_stOut->a4_xCameraOrigin[1] = p_stLight->stCameraOrigin.xY;
+        p_stOut->a4_xCameraOrigin[2] = p_stLight->stCameraOrigin.xZ;
+        p_stOut->a4_xCameraOrigin[3] = p_stLight->xFar2;
+        p_stOut->a4_xFactors[0] = p_stLight->xSpan;
+        p_stOut->a4_xFactors[1] = p_stLight->xMaxScale;
+        p_stOut->a4_xFactors[2] = p_stOut->a4_xFactors[3] = 0.0f;
+        p_stOut->a4_ulKind[0] = (uint32_t)p_stLight->lKind;
+        p_stOut->a4_ulKind[1] = (uint32_t)p_stLight->lChannels;
+        p_stOut->a4_ulKind[2] = p_stOut->a4_ulKind[3] = 0;
+    }
+    p_ulPoint = (uint32_t *)(p_stData + 1);
+    for ( lPoint = 0 ; lPoint < p_stDraw->lNbPoints ; lPoint++ )
+    {
+        uint32_t *p_ulThis = &p_ulPoint[GLI_C_lHwPointWords * lPoint];
+
+        memcpy(&p_ulThis[0], (const unsigned char *)p_stDraw->p_vColor + lPoint * p_stDraw->lColorStride, 4);
+        if ( p_stDraw->p_vFog != NULL )
+        {
+            memcpy(&p_ulThis[1], (const unsigned char *)p_stDraw->p_vFog + lPoint * p_stDraw->lFogStride, 4);
+        }
+        else
+        {
+            p_ulThis[1] = 0xFFFFFFFFu;
+        }
+        if ( p_stDraw->d_wStartColor != NULL )
+        {
+            memcpy(&p_ulThis[2], &p_stDraw->d_wStartColor[4 * lPoint], 8);
+        }
+        else
+        {
+            p_ulThis[2] = p_ulThis[3] = 0;
+        }
+    }
 }

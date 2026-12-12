@@ -19,13 +19,22 @@
     COLOROP / ALPHAOP (stage 0)             SELECTARG1 (texture), MODULATE (texture * diffuse)
     ADDRESSU / ADDRESSV                     wrap modes of the bound texture
     CULLMODE (none), DITHERENABLE, SPECULARENABLE (off), filters (linear): fixed
+
+  The hardware branch's resident elements (ogl_hw.c) are drawn here too, under the same
+  states, by a second program (GLI_HwElement.vert with the same fragment shader): their
+  per-draw data goes into a ring buffer, its header read as a uniform block and its points
+  and lights as a texture buffer. The element draws add culling, the clip window as a
+  scissor and the near plane as a clip distance; every draw of the PC branch selects its own
+  program again, which turns them off.
  ----------------------------------------------------------------------------------------
  */
 #include "GliGL3vf/GliGL3vf.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
+#include "GliGL3vf/GLI_HwShared.h"
 
 #include <SDL3/SDL.h>
 #include "PRF.h"
+#include <stdarg.h>
 #include <string.h>
 
 GLI_tdstGLFunctions GLI_g_stGL;
@@ -45,7 +54,7 @@ static DWORD gs_a_ulRenderState[C_lNbRenderStates];
 static DWORD gs_a_ulStageState[C_lNbStageStates];
 static GLI_tdstGLTexture *gs_p_stTexture = NULL;
 
-static GLuint gs_uiProgram = 0;
+static GLuint gs_uiProgram = 0;         /* the PC branch's (gs_stTLProgram's), 0: no renderer */
 static GLuint gs_uiVertexArray = 0;
 static GLuint gs_uiVertexBuffer = 0;
 static GLuint gs_uiBitmapTexture = 0;
@@ -55,23 +64,49 @@ static long gs_lBitmapWidth = 0;
 static long gs_lBitmapHeight = 0;
 #endif /* RAYMAN2_PERFORMANCE */
 
-/* Uniform locations */
-static GLint gs_iUScreenSize;
-static GLint gs_iUTexture;
-static GLint gs_iUHasTexture;
-static GLint gs_iUAlphaFormat;
-static GLint gs_iUColorOp;
-static GLint gs_iUAlphaOp;
-static GLint gs_iUColorKey;
-static GLint gs_iUAlphaTest;
-static GLint gs_iUAlphaRef;
-static GLint gs_iUFog;
-static GLint gs_iUFogColor;
+/* a shader program and its uniforms' locations (the fragment shader's are the same names in
+   both programs) */
+typedef struct GLI_tdstGLProgram_
+{
+    GLuint  uiProgram;              /* 0: none */
+    GLint   iUScreenSize;
+    GLint   iUTexture;
+    GLint   iUHasTexture;
+    GLint   iUAlphaFormat;
+    GLint   iUColorOp;
+    GLint   iUAlphaOp;
+    GLint   iUColorKey;
+    GLint   iUAlphaTest;
+    GLint   iUAlphaRef;
+    GLint   iUFog;
+    GLint   iUFogColor;
+} GLI_tdstGLProgram;
+
+static GLI_tdstGLProgram gs_stTLProgram;    /* the PC branch's pre-transformed vertices */
+static GLI_tdstGLProgram gs_stHwProgram;    /* the resident elements (ogl_hw.c) */
+static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in use */
+
+/* the resident elements' draws: their vertex array, the ring of per-draw data */
+#define C_lAttribHwPosition 0
+#define C_lAttribHwNormal   1
+#define C_lAttribHwUV       2
+#define C_lAttribHwTangent  3
+#define C_lAttribHwPoint    4
+#define C_lHwPointsUnit     1           /* the texture unit of the points (the texture's is 0) */
+#define C_ulHwRingSize      0x400000u   /* 4 MB, begun anew (orphaned) when full */
+static GLuint gs_uiHwVertexArray = 0;
+static GLuint gs_uiHwRing = 0;
+static GLuint gs_uiHwPoints = 0;        /* the ring as a texture buffer of 32-bit words */
+static GLsizeiptr gs_ulHwRingSize = 0;
+static GLsizeiptr gs_ulHwRingUsed = 0;
+static GLint gs_iHwRingAlign = 256;     /* GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT */
 
 /* Size of the screen the engine draws in (the client rect), the coordinate space of the
    vertices; the drawable may be larger (high-DPI): the viewport scales */
 static float gs_xScreenWidth = 640.0f;
 static float gs_xScreenHeight = 480.0f;
+static long gs_lDrawableWidth = 640;
+static long gs_lDrawableHeight = 480;
 
 #if defined(USE_PROFILER)
 /* draws and vertices of the frame, plotted at each flip (GLI_fn_vSwapBuffers) */
@@ -196,6 +231,38 @@ typedef struct GLI_tdstGLStateCache_
 static GLI_tdstGLStateCache gs_stCache;
 
 static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw);
+#endif /* RAYMAN2_PERFORMANCE */
+
+/* the program the next draw takes, with its vertex array; the PC branch's turns the element
+   draws' own states off */
+static void fn_vSelectProgram(GLI_tdstGLProgram *p_stProgram)
+{
+    if ( p_stProgram == gs_p_stProgram )
+    {
+        return;
+    }
+    M_GL(UseProgram)(p_stProgram->uiProgram);
+    if ( p_stProgram == &gs_stHwProgram )
+    {
+        M_GL(BindVertexArray)(gs_uiHwVertexArray);
+        M_GL(Enable)(GL_CLIP_DISTANCE0);
+        M_GL(Enable)(GL_SCISSOR_TEST);
+    }
+    else
+    {
+        M_GL(Disable)(GL_CULL_FACE);
+        M_GL(Disable)(GL_CLIP_DISTANCE0);
+        M_GL(Disable)(GL_SCISSOR_TEST);
+        M_GL(BindVertexArray)(gs_uiVertexArray);
+        M_GL(BindBuffer)(GL_ARRAY_BUFFER, gs_uiVertexBuffer);
+    }
+    gs_p_stProgram = p_stProgram;
+#if defined(RAYMAN2_PERFORMANCE)
+    gs_stCache.bValid = 0;          /* the uniforms are the program's own */
+#endif /* RAYMAN2_PERFORMANCE */
+}
+
+#if defined(RAYMAN2_PERFORMANCE)
 
 void __cdecl GLI_fn_vFlushDraws(long bInvalidate)
 {
@@ -204,6 +271,7 @@ void __cdecl GLI_fn_vFlushDraws(long bInvalidate)
     if ( gs_lNbFrameDraws != 0 && gs_uiProgram != 0 )
     {
         PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
+        fn_vSelectProgram(&gs_stTLProgram);
         /* a new store with the frame's vertices (the driver keeps the old one for the GPU) */
         M_GL(BufferData)(GL_ARRAY_BUFFER, (GLsizeiptr)(gs_lNbFrameVertices * sizeof(GLI_tdstTLVertex)),
                          gs_a_stFrameVertex, GL_STREAM_DRAW);
@@ -237,6 +305,8 @@ void __cdecl GLI_fn_vFlushDraws(long bInvalidate)
 
 static const char gs_szGLSLVersion[] = "#version 330 core\n";
 
+static void fn_vCloseHwRenderer(void);
+
 /*
  ----------------------------------------------------------------------------------------
   Description : the GL functions of GLI_M_GLFUNCTIONS, from the current context
@@ -255,17 +325,25 @@ static long fn_bLoadGLFunctions(void)
     return bOk;
 }
 
-static GLuint fn_uiCompileShader(GLenum eType, const char *szSource)
+/* a shader of the sources in their order (NULL ends the list), after the version line */
+static GLuint fn_uiCompileShader(GLenum eType, const char *szSource, ...)
 {
-    const char *a_szSource[2];
+    const char *a_szSource[8];
+    GLsizei lNbSources = 0;
     GLuint uiShader;
     GLint iStatus = 0;
     char szLog[512];
+    va_list stArgs;
 
+    a_szSource[lNbSources++] = gs_szGLSLVersion;
+    va_start(stArgs, szSource);
+    for ( ; szSource != NULL && lNbSources < 8 ; szSource = va_arg(stArgs, const char *) )
+    {
+        a_szSource[lNbSources++] = szSource;
+    }
+    va_end(stArgs);
     uiShader = M_GL(CreateShader)(eType);
-    a_szSource[0] = gs_szGLSLVersion;
-    a_szSource[1] = szSource;
-    M_GL(ShaderSource)(uiShader, 2, a_szSource, NULL);
+    M_GL(ShaderSource)(uiShader, lNbSources, a_szSource, NULL);
     M_GL(CompileShader)(uiShader);
     M_GL(GetShaderiv)(uiShader, GL_COMPILE_STATUS, &iStatus);
     if ( !iStatus )
@@ -278,6 +356,118 @@ static GLuint fn_uiCompileShader(GLenum eType, const char *szSource)
     return uiShader;
 }
 
+/* a program of the two shaders (deleted here), its attributes at their index in
+   a_szAttribute; the program's uniform locations; 0 when it does not link */
+static long fn_bLinkProgram(GLI_tdstGLProgram *p_stProgram, GLuint uiVertex, GLuint uiFragment,
+                            const char *const *a_szAttribute, long lNbAttributes)
+{
+    GLint iStatus = 0;
+    char szLog[512];
+    long lAttribute;
+
+    memset(p_stProgram, 0, sizeof(*p_stProgram));
+    if ( uiVertex == 0 || uiFragment == 0 )
+    {
+        if ( uiVertex != 0 ) M_GL(DeleteShader)(uiVertex);
+        if ( uiFragment != 0 ) M_GL(DeleteShader)(uiFragment);
+        SDL_SetError("OpenGL 3.3 shaders do not compile (log above)");
+        return 0;
+    }
+    p_stProgram->uiProgram = M_GL(CreateProgram)();
+    M_GL(AttachShader)(p_stProgram->uiProgram, uiVertex);
+    M_GL(AttachShader)(p_stProgram->uiProgram, uiFragment);
+    for ( lAttribute = 0 ; lAttribute < lNbAttributes ; lAttribute++ )
+    {
+        M_GL(BindAttribLocation)(p_stProgram->uiProgram, (GLuint)lAttribute, a_szAttribute[lAttribute]);
+    }
+    M_GL(LinkProgram)(p_stProgram->uiProgram);
+    M_GL(DeleteShader)(uiVertex);
+    M_GL(DeleteShader)(uiFragment);
+    M_GL(GetProgramiv)(p_stProgram->uiProgram, GL_LINK_STATUS, &iStatus);
+    if ( !iStatus )
+    {
+        M_GL(GetProgramInfoLog)(p_stProgram->uiProgram, sizeof(szLog), NULL, szLog);
+        SDL_SetError("OpenGL 3.3 shader program does not link: %s", szLog);
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: %s", SDL_GetError());
+        M_GL(DeleteProgram)(p_stProgram->uiProgram);
+        p_stProgram->uiProgram = 0;
+        return 0;
+    }
+    p_stProgram->iUScreenSize  = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_ScreenSize");
+    p_stProgram->iUTexture     = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_Texture");
+    p_stProgram->iUHasTexture  = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_HasTexture");
+    p_stProgram->iUAlphaFormat = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_AlphaFormat");
+    p_stProgram->iUColorOp     = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_ColorOp");
+    p_stProgram->iUAlphaOp     = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_AlphaOp");
+    p_stProgram->iUColorKey    = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_ColorKey");
+    p_stProgram->iUAlphaTest   = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_AlphaTest");
+    p_stProgram->iUAlphaRef    = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_AlphaRef");
+    p_stProgram->iUFog         = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_Fog");
+    p_stProgram->iUFogColor    = M_GL(GetUniformLocation)(p_stProgram->uiProgram, "u_FogColor");
+    M_GL(UseProgram)(p_stProgram->uiProgram);
+    M_GL(Uniform1i)(p_stProgram->iUTexture, 0);
+    return 1;
+}
+
+/* the resident elements' program, vertex array and ring (ogl_hw.c); none when the program
+   does not build or GL cannot hold the ring as a texture buffer: every element draw is then
+   refused (the PC branch draws it) */
+static void fn_vInitHwRenderer(void)
+{
+    static const char *const a_szAttribute[5] = { "a_Position", "a_Normal", "a_UV", "a_Tangent", "a_Point" };
+    GLint iMaxTexels = 0;
+    GLuint uiBlock;
+
+    gs_ulHwRingSize = C_ulHwRingSize;
+    M_GL(GetIntegerv)(GL_MAX_TEXTURE_BUFFER_SIZE, &iMaxTexels);
+    if ( (GLsizeiptr)iMaxTexels < gs_ulHwRingSize / 4 )
+    {
+        SDL_Log("GliGL3: texture buffers of %d words, the elements need %ld: the PC branch draws them",
+                iMaxTexels, (long)(gs_ulHwRingSize / 4));
+        return;
+    }
+    if ( !fn_bLinkProgram(&gs_stHwProgram,
+                          fn_uiCompileShader(GL_VERTEX_SHADER, "#define GLI_GL\n", gs_szHwLightShader,
+                                             gs_szHwElementShader, NULL),
+                          fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szTLFragmentShader, NULL), a_szAttribute, 5) )
+    {
+        SDL_Log("GliGL3: the elements' shaders do not build: the PC branch draws them");
+        return;
+    }
+    uiBlock = M_GL(GetUniformBlockIndex)(gs_stHwProgram.uiProgram, "GLI_tdstHwDrawData");
+    M_GL(UniformBlockBinding)(gs_stHwProgram.uiProgram, uiBlock, 0);
+    M_GL(Uniform1i)(M_GL(GetUniformLocation)(gs_stHwProgram.uiProgram, "u_Points"), C_lHwPointsUnit);
+    M_GL(GetIntegerv)(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &gs_iHwRingAlign);
+    if ( gs_iHwRingAlign < 16 )
+    {
+        gs_iHwRingAlign = 16;
+    }
+
+    M_GL(GenBuffers)(1, &gs_uiHwRing);
+    M_GL(BindBuffer)(GL_UNIFORM_BUFFER, gs_uiHwRing);
+    M_GL(BufferData)(GL_UNIFORM_BUFFER, gs_ulHwRingSize, NULL, GL_STREAM_DRAW);
+    gs_ulHwRingUsed = 0;
+    M_GL(GenTextures)(1, &gs_uiHwPoints);
+    M_GL(ActiveTexture)(GL_TEXTURE0 + C_lHwPointsUnit);
+    M_GL(BindTexture)(GL_TEXTURE_BUFFER, gs_uiHwPoints);
+    M_GL(TexBuffer)(GL_TEXTURE_BUFFER, GL_R32UI, gs_uiHwRing);
+    M_GL(ActiveTexture)(GL_TEXTURE0);
+
+    M_GL(GenVertexArrays)(1, &gs_uiHwVertexArray);
+    M_GL(BindVertexArray)(gs_uiHwVertexArray);
+    M_GL(EnableVertexAttribArray)(C_lAttribHwPosition);
+    M_GL(EnableVertexAttribArray)(C_lAttribHwNormal);
+    M_GL(EnableVertexAttribArray)(C_lAttribHwUV);
+    M_GL(EnableVertexAttribArray)(C_lAttribHwTangent);
+    M_GL(EnableVertexAttribArray)(C_lAttribHwPoint);
+    M_GL(BindVertexArray)(gs_uiVertexArray);
+    if ( M_GL(GetError)() != GL_NO_ERROR )
+    {
+        SDL_Log("GliGL3: the elements' buffers fail: the PC branch draws them");
+        fn_vCloseHwRenderer();
+    }
+}
+
 /*
  ----------------------------------------------------------------------------------------
   Description : GL functions, shader program, vertex buffer; with the context current
@@ -285,9 +475,8 @@ static GLuint fn_uiCompileShader(GLenum eType, const char *szSource)
  */
 long __cdecl GLI_fn_bInitRenderer(void)
 {
-    GLuint uiVertex, uiFragment;
-    GLint iStatus = 0;
-    char szLog[512];
+    /* at their index: C_lAttribPosition .. C_lAttribUV */
+    static const char *const a_szAttribute[4] = { "a_Position", "a_Color", "a_Specular", "a_UV" };
 
     if ( !fn_bLoadGLFunctions() )
     {
@@ -296,45 +485,13 @@ long __cdecl GLI_fn_bInitRenderer(void)
         return 0;
     }
 
-    uiVertex = fn_uiCompileShader(GL_VERTEX_SHADER, gs_szTLVertexShader);
-    uiFragment = fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szTLFragmentShader);
-    if ( uiVertex == 0 || uiFragment == 0 )
+    if ( !fn_bLinkProgram(&gs_stTLProgram, fn_uiCompileShader(GL_VERTEX_SHADER, gs_szTLVertexShader, NULL),
+                          fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szTLFragmentShader, NULL), a_szAttribute, 4) )
     {
-        SDL_SetError("OpenGL 3.3 shaders do not compile (log above)");
         return 0;
     }
-    gs_uiProgram = M_GL(CreateProgram)();
-    M_GL(AttachShader)(gs_uiProgram, uiVertex);
-    M_GL(AttachShader)(gs_uiProgram, uiFragment);
-    M_GL(BindAttribLocation)(gs_uiProgram, C_lAttribPosition, "a_Position");
-    M_GL(BindAttribLocation)(gs_uiProgram, C_lAttribColor, "a_Color");
-    M_GL(BindAttribLocation)(gs_uiProgram, C_lAttribSpecular, "a_Specular");
-    M_GL(BindAttribLocation)(gs_uiProgram, C_lAttribUV, "a_UV");
-    M_GL(LinkProgram)(gs_uiProgram);
-    M_GL(DeleteShader)(uiVertex);
-    M_GL(DeleteShader)(uiFragment);
-    M_GL(GetProgramiv)(gs_uiProgram, GL_LINK_STATUS, &iStatus);
-    if ( !iStatus )
-    {
-        M_GL(GetProgramInfoLog)(gs_uiProgram, sizeof(szLog), NULL, szLog);
-        SDL_SetError("OpenGL 3.3 shader program does not link: %s", szLog);
-        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "GliGL3: %s", SDL_GetError());
-        return 0;
-    }
-    M_GL(UseProgram)(gs_uiProgram);
-
-    gs_iUScreenSize  = M_GL(GetUniformLocation)(gs_uiProgram, "u_ScreenSize");
-    gs_iUTexture     = M_GL(GetUniformLocation)(gs_uiProgram, "u_Texture");
-    gs_iUHasTexture  = M_GL(GetUniformLocation)(gs_uiProgram, "u_HasTexture");
-    gs_iUAlphaFormat = M_GL(GetUniformLocation)(gs_uiProgram, "u_AlphaFormat");
-    gs_iUColorOp     = M_GL(GetUniformLocation)(gs_uiProgram, "u_ColorOp");
-    gs_iUAlphaOp     = M_GL(GetUniformLocation)(gs_uiProgram, "u_AlphaOp");
-    gs_iUColorKey    = M_GL(GetUniformLocation)(gs_uiProgram, "u_ColorKey");
-    gs_iUAlphaTest   = M_GL(GetUniformLocation)(gs_uiProgram, "u_AlphaTest");
-    gs_iUAlphaRef    = M_GL(GetUniformLocation)(gs_uiProgram, "u_AlphaRef");
-    gs_iUFog         = M_GL(GetUniformLocation)(gs_uiProgram, "u_Fog");
-    gs_iUFogColor    = M_GL(GetUniformLocation)(gs_uiProgram, "u_FogColor");
-    M_GL(Uniform1i)(gs_iUTexture, 0);
+    gs_uiProgram = gs_stTLProgram.uiProgram;
+    gs_p_stProgram = &gs_stTLProgram;
 
     M_GL(GenVertexArrays)(1, &gs_uiVertexArray);
     M_GL(BindVertexArray)(gs_uiVertexArray);
@@ -368,6 +525,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
     M_GL(Disable)(GL_CULL_FACE);
     M_GL(Disable)(GL_DITHER);
 
+    fn_vInitHwRenderer();
+    M_GL(UseProgram)(gs_uiProgram);
     GLI_fn_vResetRenderStates();
     return 1;
 }
@@ -380,12 +539,15 @@ void __cdecl GLI_fn_vCloseRenderer(void)
 #endif /* RAYMAN2_PERFORMANCE */
     if ( gs_uiProgram != 0 )
     {
+        fn_vCloseHwRenderer();
         M_GL(DeleteProgram)(gs_uiProgram);
         M_GL(DeleteBuffers)(1, &gs_uiVertexBuffer);
         M_GL(DeleteVertexArrays)(1, &gs_uiVertexArray);
         M_GL(DeleteTextures)(1, &gs_uiBitmapTexture);
     }
     gs_uiProgram = 0;
+    gs_stTLProgram.uiProgram = 0;
+    gs_p_stProgram = &gs_stTLProgram;
     gs_uiVertexBuffer = 0;
     gs_uiVertexArray = 0;
     gs_uiBitmapTexture = 0;
@@ -439,10 +601,13 @@ void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDr
 #if defined(RAYMAN2_PERFORMANCE)
     GLI_fn_vFlushDraws(0);
 #endif /* RAYMAN2_PERFORMANCE */
+    fn_vSelectProgram(&gs_stTLProgram);
     gs_xScreenWidth = (float)(lScreenWidth > 0 ? lScreenWidth : 1);
     gs_xScreenHeight = (float)(lScreenHeight > 0 ? lScreenHeight : 1);
+    gs_lDrawableWidth = lDrawableWidth;
+    gs_lDrawableHeight = lDrawableHeight;
     M_GL(Viewport)(0, 0, lDrawableWidth, lDrawableHeight);
-    M_GL(Uniform2f)(gs_iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
+    M_GL(Uniform2f)(gs_p_stProgram->iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
 }
 
 /*
@@ -528,6 +693,28 @@ static GLint fn_iWrapMode(DWORD ulD3DAddress)
         Call;                                                           \
     }
 
+/* the device states a draw is made under */
+static void fn_vCaptureStates(GLI_tdstGLDraw *p_stDraw)
+{
+    p_stDraw->ulZEnable          = gs_a_ulRenderState[GLI_D3DRS_ZENABLE];
+    p_stDraw->ulZFunc            = gs_a_ulRenderState[GLI_D3DRS_ZFUNC];
+    p_stDraw->ulZWriteEnable     = gs_a_ulRenderState[GLI_D3DRS_ZWRITEENABLE];
+    p_stDraw->ulAlphaBlendEnable = gs_a_ulRenderState[GLI_D3DRS_ALPHABLENDENABLE];
+    p_stDraw->ulSrcBlend         = gs_a_ulRenderState[GLI_D3DRS_SRCBLEND];
+    p_stDraw->ulDestBlend        = gs_a_ulRenderState[GLI_D3DRS_DESTBLEND];
+    p_stDraw->ulAlphaTestEnable  = gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE];
+    p_stDraw->ulAlphaFunc        = gs_a_ulRenderState[GLI_D3DRS_ALPHAFUNC];
+    p_stDraw->ulAlphaRef         = gs_a_ulRenderState[GLI_D3DRS_ALPHAREF];
+    p_stDraw->ulFogEnable        = gs_a_ulRenderState[GLI_D3DRS_FOGENABLE];
+    p_stDraw->ulFogColor         = gs_a_ulRenderState[GLI_D3DRS_FOGCOLOR];
+    p_stDraw->ulColorKeyEnable   = gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE];
+    p_stDraw->ulColorOp          = gs_a_ulStageState[GLI_D3DTSS_COLOROP];
+    p_stDraw->ulAlphaOp          = gs_a_ulStageState[GLI_D3DTSS_ALPHAOP];
+    p_stDraw->ulAddressU         = gs_a_ulStageState[GLI_D3DTSS_ADDRESSU];
+    p_stDraw->ulAddressV         = gs_a_ulStageState[GLI_D3DTSS_ADDRESSV];
+    p_stDraw->p_stTexture        = gs_p_stTexture;
+}
+
 /* GL state and uniforms from a draw's device states: the ones that differ from GL's */
 static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw)
 {
@@ -562,20 +749,20 @@ static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw)
 
     M_CacheSet(iAlphaTest, p_stDraw->ulAlphaTestEnable != 0 &&
                            p_stDraw->ulAlphaFunc == GLI_D3DCMP_GREATEREQUAL,
-               M_GL(Uniform1i)(gs_iUAlphaTest, gs_stCache.iAlphaTest))
+               M_GL(Uniform1i)(gs_p_stProgram->iUAlphaTest, gs_stCache.iAlphaTest))
     M_CacheSet(xAlphaRef, (float)(p_stDraw->ulAlphaRef & 0xff) / 255.0f,
-               M_GL(Uniform1f)(gs_iUAlphaRef, gs_stCache.xAlphaRef))
+               M_GL(Uniform1f)(gs_p_stProgram->iUAlphaRef, gs_stCache.xAlphaRef))
     M_CacheSet(iColorOp, (GLint)p_stDraw->ulColorOp,
-               M_GL(Uniform1i)(gs_iUColorOp, gs_stCache.iColorOp))
+               M_GL(Uniform1i)(gs_p_stProgram->iUColorOp, gs_stCache.iColorOp))
     M_CacheSet(iAlphaOp, (GLint)p_stDraw->ulAlphaOp,
-               M_GL(Uniform1i)(gs_iUAlphaOp, gs_stCache.iAlphaOp))
+               M_GL(Uniform1i)(gs_p_stProgram->iUAlphaOp, gs_stCache.iAlphaOp))
     M_CacheSet(iFog, p_stDraw->ulFogEnable != 0,
-               M_GL(Uniform1i)(gs_iUFog, gs_stCache.iFog))
+               M_GL(Uniform1i)(gs_p_stProgram->iUFog, gs_stCache.iFog))
     M_CacheSet(ulFogColor, ulFog,
-               M_GL(Uniform4f)(gs_iUFogColor, (float)((ulFog >> 16) & 0xff) / 255.0f,
+               M_GL(Uniform4f)(gs_p_stProgram->iUFogColor, (float)((ulFog >> 16) & 0xff) / 255.0f,
                                (float)((ulFog >> 8) & 0xff) / 255.0f, (float)(ulFog & 0xff) / 255.0f, 1.0f))
 
-    M_CacheSet(iHasTexture, iHasTexture, M_GL(Uniform1i)(gs_iUHasTexture, iHasTexture))
+    M_CacheSet(iHasTexture, iHasTexture, M_GL(Uniform1i)(gs_p_stProgram->iUHasTexture, iHasTexture))
     if ( p_stDraw->p_stTexture != NULL )
     {
         long lAddress;
@@ -589,13 +776,13 @@ static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw)
             p_stDraw->p_stTexture->lAddressMode = lAddress;
         }
         M_CacheSet(iAlphaFormat, p_stDraw->p_stTexture->bAlphaFormat != 0,
-                   M_GL(Uniform1i)(gs_iUAlphaFormat, gs_stCache.iAlphaFormat))
+                   M_GL(Uniform1i)(gs_p_stProgram->iUAlphaFormat, gs_stCache.iAlphaFormat))
         M_CacheSet(iColorKey, p_stDraw->ulColorKeyEnable != 0,
-                   M_GL(Uniform1i)(gs_iUColorKey, gs_stCache.iColorKey))
+                   M_GL(Uniform1i)(gs_p_stProgram->iUColorKey, gs_stCache.iColorKey))
     }
     else
     {
-        M_CacheSet(iColorKey, 0, M_GL(Uniform1i)(gs_iUColorKey, 0))
+        M_CacheSet(iColorKey, 0, M_GL(Uniform1i)(gs_p_stProgram->iUColorKey, 0))
     }
     gs_stCache.bValid = 1;
 }
@@ -627,15 +814,15 @@ static void fn_vApplyStates(void)
         M_GL(Disable)(GL_BLEND);
     }
 
-    M_GL(Uniform1i)(gs_iUAlphaTest, gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE] != 0 &&
+    M_GL(Uniform1i)(gs_p_stProgram->iUAlphaTest, gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE] != 0 &&
                                     gs_a_ulRenderState[GLI_D3DRS_ALPHAFUNC] == GLI_D3DCMP_GREATEREQUAL);
-    M_GL(Uniform1f)(gs_iUAlphaRef, (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f);
-    M_GL(Uniform1i)(gs_iUColorOp, (GLint)gs_a_ulStageState[GLI_D3DTSS_COLOROP]);
-    M_GL(Uniform1i)(gs_iUAlphaOp, (GLint)gs_a_ulStageState[GLI_D3DTSS_ALPHAOP]);
+    M_GL(Uniform1f)(gs_p_stProgram->iUAlphaRef, (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f);
+    M_GL(Uniform1i)(gs_p_stProgram->iUColorOp, (GLint)gs_a_ulStageState[GLI_D3DTSS_COLOROP]);
+    M_GL(Uniform1i)(gs_p_stProgram->iUAlphaOp, (GLint)gs_a_ulStageState[GLI_D3DTSS_ALPHAOP]);
 
-    M_GL(Uniform1i)(gs_iUFog, gs_a_ulRenderState[GLI_D3DRS_FOGENABLE] != 0);
+    M_GL(Uniform1i)(gs_p_stProgram->iUFog, gs_a_ulRenderState[GLI_D3DRS_FOGENABLE] != 0);
     ulFog = gs_a_ulRenderState[GLI_D3DRS_FOGCOLOR];
-    M_GL(Uniform4f)(gs_iUFogColor, (float)((ulFog >> 16) & 0xff) / 255.0f,
+    M_GL(Uniform4f)(gs_p_stProgram->iUFogColor, (float)((ulFog >> 16) & 0xff) / 255.0f,
                     (float)((ulFog >> 8) & 0xff) / 255.0f, (float)(ulFog & 0xff) / 255.0f, 1.0f);
 
     if ( gs_p_stTexture != NULL )
@@ -650,14 +837,14 @@ static void fn_vApplyStates(void)
             M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, fn_iWrapMode(gs_a_ulStageState[GLI_D3DTSS_ADDRESSV]));
             gs_p_stTexture->lAddressMode = lAddress;
         }
-        M_GL(Uniform1i)(gs_iUHasTexture, 1);
-        M_GL(Uniform1i)(gs_iUAlphaFormat, gs_p_stTexture->bAlphaFormat != 0);
-        M_GL(Uniform1i)(gs_iUColorKey, gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE] != 0);
+        M_GL(Uniform1i)(gs_p_stProgram->iUHasTexture, 1);
+        M_GL(Uniform1i)(gs_p_stProgram->iUAlphaFormat, gs_p_stTexture->bAlphaFormat != 0);
+        M_GL(Uniform1i)(gs_p_stProgram->iUColorKey, gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE] != 0);
     }
     else
     {
-        M_GL(Uniform1i)(gs_iUHasTexture, 0);
-        M_GL(Uniform1i)(gs_iUColorKey, 0);
+        M_GL(Uniform1i)(gs_p_stProgram->iUHasTexture, 0);
+        M_GL(Uniform1i)(gs_p_stProgram->iUColorKey, 0);
     }
 }
 #endif /* RAYMAN2_PERFORMANCE */
@@ -689,23 +876,7 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     {
         GLI_tdstGLDraw *p_stDraw = &gs_a_stFrameDraw[gs_lNbFrameDraws++];
 
-        p_stDraw->ulZEnable          = gs_a_ulRenderState[GLI_D3DRS_ZENABLE];
-        p_stDraw->ulZFunc            = gs_a_ulRenderState[GLI_D3DRS_ZFUNC];
-        p_stDraw->ulZWriteEnable     = gs_a_ulRenderState[GLI_D3DRS_ZWRITEENABLE];
-        p_stDraw->ulAlphaBlendEnable = gs_a_ulRenderState[GLI_D3DRS_ALPHABLENDENABLE];
-        p_stDraw->ulSrcBlend         = gs_a_ulRenderState[GLI_D3DRS_SRCBLEND];
-        p_stDraw->ulDestBlend        = gs_a_ulRenderState[GLI_D3DRS_DESTBLEND];
-        p_stDraw->ulAlphaTestEnable  = gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE];
-        p_stDraw->ulAlphaFunc        = gs_a_ulRenderState[GLI_D3DRS_ALPHAFUNC];
-        p_stDraw->ulAlphaRef         = gs_a_ulRenderState[GLI_D3DRS_ALPHAREF];
-        p_stDraw->ulFogEnable        = gs_a_ulRenderState[GLI_D3DRS_FOGENABLE];
-        p_stDraw->ulFogColor         = gs_a_ulRenderState[GLI_D3DRS_FOGCOLOR];
-        p_stDraw->ulColorKeyEnable   = gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE];
-        p_stDraw->ulColorOp          = gs_a_ulStageState[GLI_D3DTSS_COLOROP];
-        p_stDraw->ulAlphaOp          = gs_a_ulStageState[GLI_D3DTSS_ALPHAOP];
-        p_stDraw->ulAddressU         = gs_a_ulStageState[GLI_D3DTSS_ADDRESSU];
-        p_stDraw->ulAddressV         = gs_a_ulStageState[GLI_D3DTSS_ADDRESSV];
-        p_stDraw->p_stTexture        = gs_p_stTexture;
+        fn_vCaptureStates(p_stDraw);
         p_stDraw->ulType             = ulType;
         p_stDraw->lFirst             = gs_lNbFrameVertices;
         p_stDraw->lCount             = 0;
@@ -720,6 +891,7 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     gs_lNbVertices += (long)ulCount;
 #endif /* USE_PROFILER */
     PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
+    fn_vSelectProgram(&gs_stTLProgram);
     fn_vApplyStates();
     M_GL(BufferData)(GL_ARRAY_BUFFER, (GLsizeiptr)(ulCount * sizeof(GLI_tdstTLVertex)), p_vVertices, GL_STREAM_DRAW);
     if ( ulType == GLI_D3DPT_LINELIST )
@@ -732,6 +904,128 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     }
     PRF_fn_vStopChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
 #endif /* RAYMAN2_PERFORMANCE */
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description : a resident element's draw (ogl_hw.c) under the PC branch's states: its
+                per-draw data (p_ulData, ulBytes: the header, then the points and lights)
+                into the ring, the element's vertices and 16-bit indices from its buffer
+                at their offsets, culled as asked, inside the clip window. 0: not drawn
+                (no element program, data too large), the PC branch draws it.
+ ----------------------------------------------------------------------------------------
+ */
+long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
+                                   uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
+                                   const float *a4_xClipWindow)
+{
+    GLintptr ulOffset;
+    long lLeft, lRight, lTop, lBottom;
+    float xScaleX, xScaleY;
+#if defined(RAYMAN2_PERFORMANCE)
+    GLI_tdstGLDraw stDraw;
+#endif /* RAYMAN2_PERFORMANCE */
+
+    if ( gs_uiProgram == 0 || gs_stHwProgram.uiProgram == 0 || ulBytes > gs_ulHwRingSize )
+    {
+        return 0;
+    }
+    /* the clip window, as the Vulkan driver's scissor (vk_draw.c), on GL's upward rows */
+    xScaleX = (float)gs_lDrawableWidth / gs_xScreenWidth;
+    xScaleY = (float)gs_lDrawableHeight / gs_xScreenHeight;
+    lLeft = (long)SDL_ceilf((a4_xClipWindow[0] + 0.5f) * xScaleX - 0.5f);
+    lRight = (long)SDL_ceilf((a4_xClipWindow[1] + 0.5f) * xScaleX - 0.5f);
+    lTop = (long)SDL_ceilf((a4_xClipWindow[2] + 0.5f) * xScaleY - 0.5f);
+    lBottom = (long)SDL_ceilf((a4_xClipWindow[3] + 0.5f) * xScaleY - 0.5f);
+    if ( lLeft < 0 ) lLeft = 0;
+    if ( lTop < 0 ) lTop = 0;
+    if ( lRight > gs_lDrawableWidth ) lRight = gs_lDrawableWidth;
+    if ( lBottom > gs_lDrawableHeight ) lBottom = gs_lDrawableHeight;
+    if ( lRight <= lLeft || lBottom <= lTop )
+    {
+        return 1;
+    }
+#if defined(RAYMAN2_PERFORMANCE)
+    GLI_fn_vFlushDraws(0);
+#endif /* RAYMAN2_PERFORMANCE */
+    PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
+    fn_vSelectProgram(&gs_stHwProgram);
+#if defined(RAYMAN2_PERFORMANCE)
+    fn_vCaptureStates(&stDraw);
+    fn_vApplyStates(&stDraw);
+#else
+    fn_vApplyStates();
+#endif /* RAYMAN2_PERFORMANCE */
+    M_GL(Uniform2f)(gs_stHwProgram.iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
+    if ( lCull == GLI_C_lHwCullNone )
+    {
+        M_GL(Disable)(GL_CULL_FACE);
+    }
+    else
+    {
+        /* GL's window rows go up, Vulkan's down: counter-clockwise front faces in both are the
+           same faces (vk_draw.c) */
+        M_GL(Enable)(GL_CULL_FACE);
+        M_GL(CullFace)(lCull == GLI_C_lHwCullNegative ? GL_BACK : GL_FRONT);
+    }
+    M_GL(Scissor)((GLint)lLeft, (GLint)(gs_lDrawableHeight - lBottom), (GLsizei)(lRight - lLeft),
+                  (GLsizei)(lBottom - lTop));
+
+    /* the data in the ring, the header at the uniform blocks' alignment, the points after it */
+    M_GL(BindBuffer)(GL_UNIFORM_BUFFER, gs_uiHwRing);
+    ulOffset = (gs_ulHwRingUsed + gs_iHwRingAlign - 1) / gs_iHwRingAlign * gs_iHwRingAlign;
+    if ( ulOffset + ulBytes > gs_ulHwRingSize )
+    {
+        M_GL(BufferData)(GL_UNIFORM_BUFFER, gs_ulHwRingSize, NULL, GL_STREAM_DRAW);
+        ulOffset = 0;
+    }
+    gs_ulHwRingUsed = ulOffset + ulBytes;
+    p_ulData[ulHeaderBytes / 4 - 2] = (uint32_t)((ulOffset + ulHeaderBytes) / 4);   /* v_Lights.z */
+    M_GL(BufferSubData)(GL_UNIFORM_BUFFER, ulOffset, ulBytes, p_ulData);
+    M_GL(BindBufferRange)(GL_UNIFORM_BUFFER, 0, gs_uiHwRing, ulOffset, ulHeaderBytes);
+
+    M_GL(BindBuffer)(GL_ARRAY_BUFFER, uiBuffer);
+    M_GL(VertexAttribPointer)(C_lAttribHwPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 0));
+    M_GL(VertexAttribPointer)(C_lAttribHwNormal, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 12));
+    M_GL(VertexAttribPointer)(C_lAttribHwUV, 2, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 24));
+    M_GL(VertexAttribPointer)(C_lAttribHwTangent, 4, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 32));
+    M_GL(VertexAttribIPointer)(C_lAttribHwPoint, 1, GL_UNSIGNED_INT, (GLsizei)GLI_C_ulHwVertexBytes,
+                               (const void *)(ulVertexOffset + 48));
+    M_GL(BindBuffer)(GL_ELEMENT_ARRAY_BUFFER, uiBuffer);
+    M_GL(DrawElements)(GL_TRIANGLES, (GLsizei)lNbIndices, GL_UNSIGNED_SHORT, (const void *)ulIndexOffset);
+#if defined(USE_PROFILER)
+    gs_lNbDraws++;
+    gs_lNbVertices += lNbIndices;
+#endif /* USE_PROFILER */
+    PRF_fn_vStopChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
+    return 1;
+}
+
+static void fn_vCloseHwRenderer(void)
+{
+    if ( gs_stHwProgram.uiProgram != 0 )
+    {
+        M_GL(DeleteProgram)(gs_stHwProgram.uiProgram);
+    }
+    if ( gs_uiHwVertexArray != 0 )
+    {
+        M_GL(DeleteVertexArrays)(1, &gs_uiHwVertexArray);
+    }
+    if ( gs_uiHwPoints != 0 )
+    {
+        M_GL(DeleteTextures)(1, &gs_uiHwPoints);
+    }
+    if ( gs_uiHwRing != 0 )
+    {
+        M_GL(DeleteBuffers)(1, &gs_uiHwRing);
+    }
+    memset(&gs_stHwProgram, 0, sizeof(gs_stHwProgram));
+    gs_uiHwVertexArray = gs_uiHwPoints = gs_uiHwRing = 0;
+    gs_ulHwRingSize = gs_ulHwRingUsed = 0;
 }
 
 /*
@@ -751,6 +1045,9 @@ void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulCo
     }
 #if defined(RAYMAN2_PERFORMANCE)
     GLI_fn_vFlushDraws(0);
+#endif /* RAYMAN2_PERFORMANCE */
+    fn_vSelectProgram(&gs_stTLProgram);     /* no scissor on the clear */
+#if defined(RAYMAN2_PERFORMANCE)
     if ( bZBuffer )
     {
         gs_stCache.bDepthMask = GL_TRUE;    /* opened below for the Z clear; the cache follows */
@@ -782,6 +1079,7 @@ static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
     float xR = (float)lRight + 0.5f, xB = (float)lBottom + 0.5f;
     long i;
 
+    fn_vSelectProgram(&gs_stTLProgram);
     memset(a_stQuad, 0, sizeof(a_stQuad));
     for ( i = 0 ; i < 6 ; i++ )
     {
@@ -799,13 +1097,13 @@ static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
     M_GL(Disable)(GL_DEPTH_TEST);
     M_GL(Disable)(GL_BLEND);
     M_GL(DepthMask)(GL_FALSE);
-    M_GL(Uniform1i)(gs_iUHasTexture, 1);
-    M_GL(Uniform1i)(gs_iUAlphaFormat, 0);
-    M_GL(Uniform1i)(gs_iUColorOp, GLI_D3DTOP_SELECTARG1);
-    M_GL(Uniform1i)(gs_iUAlphaOp, GLI_D3DTOP_SELECTARG1);
-    M_GL(Uniform1i)(gs_iUColorKey, 0);
-    M_GL(Uniform1i)(gs_iUAlphaTest, 0);
-    M_GL(Uniform1i)(gs_iUFog, 0);
+    M_GL(Uniform1i)(gs_p_stProgram->iUHasTexture, 1);
+    M_GL(Uniform1i)(gs_p_stProgram->iUAlphaFormat, 0);
+    M_GL(Uniform1i)(gs_p_stProgram->iUColorOp, GLI_D3DTOP_SELECTARG1);
+    M_GL(Uniform1i)(gs_p_stProgram->iUAlphaOp, GLI_D3DTOP_SELECTARG1);
+    M_GL(Uniform1i)(gs_p_stProgram->iUColorKey, 0);
+    M_GL(Uniform1i)(gs_p_stProgram->iUAlphaTest, 0);
+    M_GL(Uniform1i)(gs_p_stProgram->iUFog, 0);
     M_GL(BufferData)(GL_ARRAY_BUFFER, sizeof(a_stQuad), a_stQuad, GL_STREAM_DRAW);
     M_GL(DrawArrays)(GL_TRIANGLES, 0, 6);
 #if defined(RAYMAN2_PERFORMANCE)

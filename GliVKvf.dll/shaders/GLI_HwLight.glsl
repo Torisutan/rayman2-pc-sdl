@@ -2,7 +2,9 @@
  ----------------------------------------------------------------------------------------
   GLI_HwLight.glsl : the resident elements' per-draw data and the PC light pipeline's
   lighting, shared by their vertex shader (GLI_HwElement.vert, per point) and fragment
-  shader (GLI_HwElement.frag, per pixel).
+  shader (GLI_HwElement.frag, per pixel). The OpenGL driver compiles it too, before its own
+  GLI_HwElement.vert (GliGL3vf.dll/shaders), with GLI_GL defined: GLSL 3.30 has no storage
+  buffer, so there the header is a uniform block and the points a texture buffer.
  ----------------------------------------------------------------------------------------
  */
 /* a light of the object, the PC light pipeline's terms per object (GLI_tdstHwObjectLight) */
@@ -14,6 +16,39 @@ struct GLI_tdstHwLightData
     vec4  v_Factors;        /* x: span, y: the object matrix's largest scale */
     uvec4 v_Kind;           /* x: GLI_C_lHwLight*, y: channels (0 RGBA, 1 alpha, 2 RGB), z: flags (1 unshadowed), w: counted pair + 1 */
 };
+#if defined(GLI_GL)
+/* GLSL 3.30: no precise (the products are left to the compiler), no bitfieldExtract (a
+   function of another name: a compiler of a later version may know the built-in) */
+#define precise
+#define bitfieldExtract GLI_fn_lBitfieldExtract
+int GLI_fn_lBitfieldExtract(int lValue, int lOffset, int lBits)
+{
+    return (lValue << (32 - lOffset - lBits)) >> (32 - lBits);
+}
+layout(std140) uniform GLI_tdstHwDrawData
+{
+    mat4  m_Object;
+    mat4  m_View;
+    mat4  m_Projection;
+    vec4  v_Params;         /* x: depth offset, y: near plane depth, z: the short rays' length (0: none),
+                               w: the rays, 1 shadows + 2 AO + 4 bounce */
+    vec4  v_UV;             /* xy: added, zw: scale */
+    vec4  v_ColorsMul;      /* the element's colour terms */
+    vec4  v_ColorsAdd;
+    vec4  v_Texture;        /* the bound texture's mean colour */
+    vec4  v_Fog;            /* the fog ramp (GLI_DRV_vComputeFogEffect): offset, slope, end, the far alpha's bits */
+    uvec4 v_Flags;          /* x: fog per point, y: alpha per point, z: start colours,
+                               w: the CPU's colours hold terms not computed here */
+    uvec4 v_Lights;         /* x: count, y: the first light's word after the points' first,
+                               z: the points' first word in u_Points */
+} d;
+/* per point: packed colour, fog, start colour (4 x 16 bits); then the object's lights */
+uniform usamplerBuffer u_Points;
+uint GLI_fn_ulPointWord(uint ulWord)
+{
+    return texelFetch(u_Points, int(d.v_Lights.z + ulWord)).x;
+}
+#else
 layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
 {
     mat4  m_Object;
@@ -32,17 +67,22 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     uint  a_ulPoint[];      /* per point: packed colour, fog, start colour (4 x 16 bits);
                                then the object's lights, GLI_tdstHwLightData each */
 } d;
+uint GLI_fn_ulPointWord(uint ulWord)
+{
+    return d.a_ulPoint[ulWord];
+}
+#endif /* GLI_GL */
 /* the object's light i, after the points */
 GLI_tdstHwLightData GLI_fn_stLight(uint i)
 {
     uint w = d.v_Lights.y + 20u * i;
     GLI_tdstHwLightData stLight;
 
-    stLight.v_Color = uintBitsToFloat(uvec4(d.a_ulPoint[w], d.a_ulPoint[w + 1u], d.a_ulPoint[w + 2u], d.a_ulPoint[w + 3u]));
-    stLight.v_Vector = uintBitsToFloat(uvec4(d.a_ulPoint[w + 4u], d.a_ulPoint[w + 5u], d.a_ulPoint[w + 6u], d.a_ulPoint[w + 7u]));
-    stLight.v_CameraOrigin = uintBitsToFloat(uvec4(d.a_ulPoint[w + 8u], d.a_ulPoint[w + 9u], d.a_ulPoint[w + 10u], d.a_ulPoint[w + 11u]));
-    stLight.v_Factors = uintBitsToFloat(uvec4(d.a_ulPoint[w + 12u], d.a_ulPoint[w + 13u], d.a_ulPoint[w + 14u], d.a_ulPoint[w + 15u]));
-    stLight.v_Kind = uvec4(d.a_ulPoint[w + 16u], d.a_ulPoint[w + 17u], d.a_ulPoint[w + 18u], d.a_ulPoint[w + 19u]);
+    stLight.v_Color = uintBitsToFloat(uvec4(GLI_fn_ulPointWord(w), GLI_fn_ulPointWord(w + 1u), GLI_fn_ulPointWord(w + 2u), GLI_fn_ulPointWord(w + 3u)));
+    stLight.v_Vector = uintBitsToFloat(uvec4(GLI_fn_ulPointWord(w + 4u), GLI_fn_ulPointWord(w + 5u), GLI_fn_ulPointWord(w + 6u), GLI_fn_ulPointWord(w + 7u)));
+    stLight.v_CameraOrigin = uintBitsToFloat(uvec4(GLI_fn_ulPointWord(w + 8u), GLI_fn_ulPointWord(w + 9u), GLI_fn_ulPointWord(w + 10u), GLI_fn_ulPointWord(w + 11u)));
+    stLight.v_Factors = uintBitsToFloat(uvec4(GLI_fn_ulPointWord(w + 12u), GLI_fn_ulPointWord(w + 13u), GLI_fn_ulPointWord(w + 14u), GLI_fn_ulPointWord(w + 15u)));
+    stLight.v_Kind = uvec4(GLI_fn_ulPointWord(w + 16u), GLI_fn_ulPointWord(w + 17u), GLI_fn_ulPointWord(w + 18u), GLI_fn_ulPointWord(w + 19u));
     return stLight;
 }
 /* a channel of the PC branch's pack: value + 24576 as a float, its low mantissa byte, 0 below
@@ -63,8 +103,8 @@ vec4 GLI_fn_vStartColor(uint ulPoint)
 {
     if ( d.v_Flags.z == 0u )
         return vec4(0.0);
-    int lRG = int(d.a_ulPoint[4u * ulPoint + 2u]);
-    int lBA = int(d.a_ulPoint[4u * ulPoint + 3u]);
+    int lRG = int(GLI_fn_ulPointWord(4u * ulPoint + 2u));
+    int lBA = int(GLI_fn_ulPointWord(4u * ulPoint + 3u));
     return vec4(bitfieldExtract(lRG, 0, 16), bitfieldExtract(lRG, 16, 16),
                 bitfieldExtract(lBA, 0, 16), bitfieldExtract(lBA, 16, 16)) * 0.00390625;
 }

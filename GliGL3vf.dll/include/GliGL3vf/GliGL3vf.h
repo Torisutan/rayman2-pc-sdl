@@ -14,6 +14,7 @@
 #define GLIGL3VF_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
@@ -98,6 +99,16 @@ typedef ptrdiff_t       GLintptr;
 #define GL_LINK_STATUS              0x8B82
 #define GL_INFO_LOG_LENGTH          0x8B84
 #define GL_NO_ERROR                 0
+#define GL_UNSIGNED_INT             0x1405
+#define GL_FRONT                    0x0404
+#define GL_BACK                     0x0405
+#define GL_CLIP_DISTANCE0           0x3000
+#define GL_ELEMENT_ARRAY_BUFFER     0x8893
+#define GL_UNIFORM_BUFFER           0x8A11
+#define GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT 0x8A34
+#define GL_TEXTURE_BUFFER           0x8C2A
+#define GL_MAX_TEXTURE_BUFFER_SIZE  0x8C2B
+#define GL_R32UI                    0x8236
 
 #if defined(WIN32)
 #define GLI_GL_CALL __stdcall
@@ -159,7 +170,14 @@ typedef ptrdiff_t       GLintptr;
     GLI_M_GLF(void,   BufferSubData,           (GLenum target, GLintptr offset, GLsizeiptr size, const void *data)) \
     GLI_M_GLF(void,   VertexAttribPointer,     (GLuint index, GLint size, GLenum type, GLboolean norm, GLsizei stride, const void *ptr)) \
     GLI_M_GLF(void,   EnableVertexAttribArray, (GLuint index))                                  \
-    GLI_M_GLF(void,   DrawArrays,              (GLenum mode, GLint first, GLsizei count))
+    GLI_M_GLF(void,   DrawArrays,              (GLenum mode, GLint first, GLsizei count))       \
+    GLI_M_GLF(void,   VertexAttribIPointer,    (GLuint index, GLint size, GLenum type, GLsizei stride, const void *ptr)) \
+    GLI_M_GLF(void,   DrawElements,            (GLenum mode, GLsizei count, GLenum type, const void *indices)) \
+    GLI_M_GLF(void,   CullFace,                (GLenum mode))                                   \
+    GLI_M_GLF(void,   TexBuffer,               (GLenum target, GLenum ifmt, GLuint buffer))     \
+    GLI_M_GLF(void,   BindBufferRange,         (GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)) \
+    GLI_M_GLF(GLuint, GetUniformBlockIndex,    (GLuint p, const GLchar *name))                  \
+    GLI_M_GLF(void,   UniformBlockBinding,     (GLuint p, GLuint block, GLuint binding))
 
 #define GLI_M_GLF(Ret, Name, Args) Ret (GLI_GL_CALL *p_fn_##Name) Args;
 typedef struct GLI_tdstGLFunctions_
@@ -206,6 +224,10 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long 
 void __cdecl GLI_fn_vReportHwElements(void);
 /* the context goes: the elements' buffers with it */
 void __cdecl GLI_fn_vCloseHwElements(void);
+/* a resident element's draw under the PC branch's states (ogl_draw.c); 0: not drawn */
+long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
+                                   uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
+                                   const float *a4_xClipWindow);
 
 #if defined(RAYMAN2_PERFORMANCE)
 /* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */

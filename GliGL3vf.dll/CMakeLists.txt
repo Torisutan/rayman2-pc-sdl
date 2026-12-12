@@ -17,14 +17,17 @@ set(R2_GL3_SOURCES
   ${R2_GLI_DX6_SHARED})
 
 # The shaders (shaders/, without #version: shared by the GL drivers) as string literals in a
-# generated header, rebuilt when a shader file changes
+# generated header, rebuilt when a shader file changes; the resident elements' lighting is the
+# Vulkan driver's file (GliVKvf.dll/shaders/GLI_HwLight.glsl, its GLI_GL branch)
 set(R2_GL3_SHADERS
   ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_TLVertex.vert
-  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_TLVertex.frag)
+  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_TLVertex.frag
+  ${CMAKE_SOURCE_DIR}/GliVKvf.dll/shaders/GLI_HwLight.glsl
+  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.vert)
 set(R2_GL3_SHADER_H ${CMAKE_CURRENT_BINARY_DIR}/gen/GliGL3vf/GLI_Shaders.h)
 add_custom_command(OUTPUT ${R2_GL3_SHADER_H}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_GL3_SHADER_H}"
-          "-DNAMES=gs_szTLVertexShader$<SEMICOLON>gs_szTLFragmentShader"
+          "-DNAMES=gs_szTLVertexShader$<SEMICOLON>gs_szTLFragmentShader$<SEMICOLON>gs_szHwLightShader$<SEMICOLON>gs_szHwElementShader"
           "-DFILES=$<JOIN:${R2_GL3_SHADERS},$<SEMICOLON>>"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake
   DEPENDS ${R2_GL3_SHADERS} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake
