@@ -257,6 +257,9 @@ typedef struct GLI_tdstGLHwDraw_
     GLsizeiptr         ulHeaderBytes;
     long               lCull;
     GLint              a4_iScissor[4];      /* x, y, width, height */
+#if defined(RAYMAN2_PERFORMANCE)
+    long               lFrameDraw;          /* the PC branch's draws kept back before it */
+#endif /* RAYMAN2_PERFORMANCE */
 } GLI_tdstGLHwDraw;
 
 #define C_lNbHwDraws        0x400           /* element draws kept back */
@@ -264,7 +267,22 @@ static GLI_tdstGLHwDraw gs_a_stHwDraw[C_lNbHwDraws];
 static long gs_lNbHwDraws = 0;
 static uint32_t gs_a_ulHwStage[C_ulHwRingSize / 4];     /* the ring's words, staged */
 static GLsizeiptr gs_ulHwStageFirst = 0;    /* the first staged byte, up to gs_ulHwRingUsed */
+
+/* the GL states the element draws set (fn_vDrawHwDraw), as the last one left them */
+typedef struct GLI_tdstGLHwBound_
+{
+    GLI_tdstGLProgram *p_stProgram;
+    GLuint             uiBuffer;
+    long               lCull;
+    GLint              a4_iScissor[4];
+} GLI_tdstGLHwBound;
+
+static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound);
+static void fn_vUploadHwDraws(void);
+static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound *p_stBound);
+#if !defined(RAYMAN2_PERFORMANCE)
 static void fn_vFlushHwDraws(void);
+#endif /* RAYMAN2_PERFORMANCE */
 
 /* the program the next draw takes, with its vertex array; the PC branch's turns the element
    draws' own states off */
@@ -297,22 +315,49 @@ static void fn_vSelectProgram(GLI_tdstGLProgram *p_stProgram)
 
 #if defined(RAYMAN2_PERFORMANCE)
 
+/*
+ ----------------------------------------------------------------------------------------
+  Description : the draws kept back, in the order they came: the PC branch's vertices in one
+                upload and the element draws' staged data in another, then each draw
+ ----------------------------------------------------------------------------------------
+ */
 void __cdecl GLI_fn_vFlushDraws(long bInvalidate)
 {
+    GLI_tdstGLHwBound stBound;
     long i;
+    long j = 0;
 
-    fn_vFlushHwDraws();
-    if ( gs_lNbFrameDraws != 0 && gs_uiProgram != 0 )
+    if ( (gs_lNbFrameDraws != 0 || gs_lNbHwDraws != 0) && gs_uiProgram != 0 )
     {
         PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
-        fn_vSelectProgram(&gs_stTLProgram);
-        /* a new store with the frame's vertices (the driver keeps the old one for the GPU) */
-        M_GL(BufferData)(GL_ARRAY_BUFFER, (GLsizeiptr)(gs_lNbFrameVertices * sizeof(GLI_tdstTLVertex)),
-                         gs_a_stFrameVertex, GL_STREAM_DRAW);
-        for ( i = 0 ; i < gs_lNbFrameDraws ; i++ )
+        if ( gs_lNbFrameDraws != 0 )
         {
-            GLI_tdstGLDraw *p_stDraw = &gs_a_stFrameDraw[i];
+            fn_vSelectProgram(&gs_stTLProgram);
+            /* a new store with the frame's vertices (the driver keeps the old one for the GPU) */
+            M_GL(BufferData)(GL_ARRAY_BUFFER, (GLsizeiptr)(gs_lNbFrameVertices * sizeof(GLI_tdstTLVertex)),
+                             gs_a_stFrameVertex, GL_STREAM_DRAW);
+        }
+        fn_vUploadHwDraws();
+        fn_vResetHwBound(&stBound);
+        for ( i = 0 ; i <= gs_lNbFrameDraws ; i++ )
+        {
+            GLI_tdstGLDraw *p_stDraw;
 
+            /* the element draws kept back before this one */
+            for ( ; j < gs_lNbHwDraws && gs_a_stHwDraw[j].lFrameDraw <= i ; j++ )
+            {
+                fn_vDrawHwDraw(&gs_a_stHwDraw[j], &stBound);
+            }
+            if ( i == gs_lNbFrameDraws )
+            {
+                break;
+            }
+            if ( stBound.p_stProgram != NULL )
+            {
+                fn_vResetHwBound(&stBound);     /* the PC branch's program turns their states off */
+            }
+            p_stDraw = &gs_a_stFrameDraw[i];
+            fn_vSelectProgram(&gs_stTLProgram);
             fn_vApplyStates(p_stDraw);
             M_GL(DrawArrays)(p_stDraw->ulType == GLI_D3DPT_LINELIST ? GL_LINES : GL_TRIANGLES,
                              (GLint)p_stDraw->lFirst, (GLsizei)p_stDraw->lCount);
@@ -325,6 +370,7 @@ void __cdecl GLI_fn_vFlushDraws(long bInvalidate)
     }
     gs_lNbFrameVertices = 0;
     gs_lNbFrameDraws = 0;
+    gs_lNbHwDraws = 0;
     gs_bStatesChanged = 1;
     if ( bInvalidate )
     {
@@ -922,10 +968,6 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
         return;
     }
 #if defined(RAYMAN2_PERFORMANCE)
-    if ( gs_lNbHwDraws != 0 )
-    {
-        fn_vFlushHwDraws();
-    }
     /* kept back with the states it is drawn under; a full array is drawn first. A list holds at
        most 3,000 vertices (the device layer's staging buffer, GLI_STAGING_BUFFER_SIZE), so it
        always fits an empty array; the bound below only keeps the copy inside it. */
@@ -1011,20 +1053,16 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     {
         return 1;
     }
-#if defined(RAYMAN2_PERFORMANCE)
-    /* the PC branch's draws kept back go first (the element draws kept back stay) */
-    if ( gs_lNbFrameDraws != 0 )
-    {
-        GLI_fn_vFlushDraws(0);
-    }
-#endif /* RAYMAN2_PERFORMANCE */
-
     /* its data in the ring, the header at the uniform blocks' alignment, the points after it; a
        full ring or list draws the ones kept back first */
     ulOffset = (gs_ulHwRingUsed + gs_iHwRingAlign - 1) / gs_iHwRingAlign * gs_iHwRingAlign;
     if ( ulOffset + ulBytes > gs_ulHwRingSize || gs_lNbHwDraws == C_lNbHwDraws )
     {
+#if defined(RAYMAN2_PERFORMANCE)
+        GLI_fn_vFlushDraws(0);
+#else
         fn_vFlushHwDraws();
+#endif /* RAYMAN2_PERFORMANCE */
         if ( ulOffset + ulBytes > gs_ulHwRingSize )
         {
             /* a new store for the ring (the driver keeps the old one for the GPU) */
@@ -1044,6 +1082,8 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     p_stHwDraw = &gs_a_stHwDraw[gs_lNbHwDraws++];
 #if defined(RAYMAN2_PERFORMANCE)
     fn_vCaptureStates(&p_stHwDraw->stStates);
+    p_stHwDraw->lFrameDraw = gs_lNbFrameDraws;
+    gs_bStatesChanged = 1;      /* the PC branch's next draw comes after it, not in the one before */
 #endif /* RAYMAN2_PERFORMANCE */
     p_stHwDraw->p_stProgram = &gs_stHwProgram;
     if ( gs_stHwPixelProgram.uiProgram != 0 && GLI_g_GetQuality != NULL
@@ -1068,18 +1108,99 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     return 1;
 }
 
-/*
- ----------------------------------------------------------------------------------------
-  Description : the element draws kept back: their staged data in one upload, then each
-                draw under its states, culled as asked, inside its clip window
- ----------------------------------------------------------------------------------------
- */
+/* the GL states of the element draws unknown: the next one sets them all */
+static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound)
+{
+    p_stBound->p_stProgram = NULL;
+    p_stBound->uiBuffer = 0;
+    p_stBound->lCull = -1;
+    p_stBound->a4_iScissor[0] = p_stBound->a4_iScissor[1] = -1;
+    p_stBound->a4_iScissor[2] = p_stBound->a4_iScissor[3] = -1;
+}
+
+/* the element draws' staged data in one upload */
+static void fn_vUploadHwDraws(void)
+{
+    if ( gs_lNbHwDraws == 0 )
+    {
+        return;
+    }
+    M_GL(BindBuffer)(GL_UNIFORM_BUFFER, gs_uiHwRing);
+    M_GL(BufferSubData)(GL_UNIFORM_BUFFER, gs_ulHwStageFirst, gs_ulHwRingUsed - gs_ulHwStageFirst,
+                        (unsigned char *)gs_a_ulHwStage + gs_ulHwStageFirst);
+}
+
+/* an element draw kept back, under its states, culled as asked, inside its clip window; the
+   GL states it sets that the last one set already are left (p_stBound) */
+static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound *p_stBound)
+{
+    GLintptr ulVertexOffset = p_stHwDraw->ulVertexOffset;
+
+    if ( p_stHwDraw->p_stProgram != p_stBound->p_stProgram )
+    {
+        p_stBound->p_stProgram = p_stHwDraw->p_stProgram;
+        fn_vSelectProgram(p_stBound->p_stProgram);
+        M_GL(Uniform2f)(p_stBound->p_stProgram->iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
+    }
+#if defined(RAYMAN2_PERFORMANCE)
+    fn_vApplyStates(&p_stHwDraw->stStates);
+#else
+    fn_vApplyStates();
+#endif /* RAYMAN2_PERFORMANCE */
+    if ( p_stHwDraw->lCull != p_stBound->lCull )
+    {
+        p_stBound->lCull = p_stHwDraw->lCull;
+        if ( p_stHwDraw->lCull == GLI_C_lHwCullNone )
+        {
+            M_GL(Disable)(GL_CULL_FACE);
+        }
+        else
+        {
+            /* GL's window rows go up, Vulkan's down: counter-clockwise front faces in both
+               are the same faces (vk_draw.c) */
+            M_GL(Enable)(GL_CULL_FACE);
+            M_GL(CullFace)(p_stHwDraw->lCull == GLI_C_lHwCullNegative ? GL_BACK : GL_FRONT);
+        }
+    }
+    if ( memcmp(p_stHwDraw->a4_iScissor, p_stBound->a4_iScissor, sizeof(p_stBound->a4_iScissor)) != 0 )
+    {
+        memcpy(p_stBound->a4_iScissor, p_stHwDraw->a4_iScissor, sizeof(p_stBound->a4_iScissor));
+        M_GL(Scissor)(p_stHwDraw->a4_iScissor[0], p_stHwDraw->a4_iScissor[1], p_stHwDraw->a4_iScissor[2],
+                      p_stHwDraw->a4_iScissor[3]);
+    }
+    M_GL(BindBufferRange)(GL_UNIFORM_BUFFER, 0, gs_uiHwRing, p_stHwDraw->ulDataOffset, p_stHwDraw->ulHeaderBytes);
+
+    /* the element's vertices at their offset (a base vertex per draw, from one set of
+       vertex attributes per chunk, drew nothing on an Intel UHD 620) */
+    M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiBuffer);
+    M_GL(VertexAttribPointer)(C_lAttribHwPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 0));
+    M_GL(VertexAttribPointer)(C_lAttribHwNormal, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 12));
+    M_GL(VertexAttribPointer)(C_lAttribHwUV, 2, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 24));
+    M_GL(VertexAttribPointer)(C_lAttribHwTangent, 4, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                              (const void *)(ulVertexOffset + 32));
+    M_GL(VertexAttribIPointer)(C_lAttribHwPoint, 1, GL_UNSIGNED_INT, (GLsizei)GLI_C_ulHwVertexBytes,
+                               (const void *)(ulVertexOffset + 48));
+    if ( p_stHwDraw->uiBuffer != p_stBound->uiBuffer )
+    {
+        p_stBound->uiBuffer = p_stHwDraw->uiBuffer;
+        M_GL(BindBuffer)(GL_ELEMENT_ARRAY_BUFFER, p_stBound->uiBuffer);
+    }
+    M_GL(DrawElements)(GL_TRIANGLES, (GLsizei)p_stHwDraw->lNbIndices, GL_UNSIGNED_SHORT,
+                       (const void *)p_stHwDraw->ulIndexOffset);
+#if defined(USE_PROFILER)
+    gs_lNbDraws++;
+    gs_lNbVertices += p_stHwDraw->lNbIndices;
+#endif /* USE_PROFILER */
+}
+
+#if !defined(RAYMAN2_PERFORMANCE)
+/* without the PC branch's batches: the element draw drawn at once */
 static void fn_vFlushHwDraws(void)
 {
-    GLI_tdstGLProgram *p_stProgram = NULL;     /* the GL states below as the last draw set them */
-    GLuint uiBuffer = 0;
-    long lCull = -1;
-    GLint a4_iScissor[4] = { -1, -1, -1, -1 };
+    GLI_tdstGLHwBound stBound;
     long i;
 
     if ( gs_lNbHwDraws == 0 )
@@ -1087,75 +1208,16 @@ static void fn_vFlushHwDraws(void)
         return;
     }
     PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
-    M_GL(BindBuffer)(GL_UNIFORM_BUFFER, gs_uiHwRing);
-    M_GL(BufferSubData)(GL_UNIFORM_BUFFER, gs_ulHwStageFirst, gs_ulHwRingUsed - gs_ulHwStageFirst,
-                        (unsigned char *)gs_a_ulHwStage + gs_ulHwStageFirst);
+    fn_vUploadHwDraws();
+    fn_vResetHwBound(&stBound);
     for ( i = 0 ; i < gs_lNbHwDraws ; i++ )
     {
-        GLI_tdstGLHwDraw *p_stHwDraw = &gs_a_stHwDraw[i];
-        GLintptr ulVertexOffset = p_stHwDraw->ulVertexOffset;
-
-        if ( p_stHwDraw->p_stProgram != p_stProgram )
-        {
-            p_stProgram = p_stHwDraw->p_stProgram;
-            fn_vSelectProgram(p_stProgram);
-            M_GL(Uniform2f)(p_stProgram->iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
-        }
-#if defined(RAYMAN2_PERFORMANCE)
-        fn_vApplyStates(&p_stHwDraw->stStates);
-#else
-        fn_vApplyStates();
-#endif /* RAYMAN2_PERFORMANCE */
-        if ( p_stHwDraw->lCull != lCull )
-        {
-            lCull = p_stHwDraw->lCull;
-            if ( lCull == GLI_C_lHwCullNone )
-            {
-                M_GL(Disable)(GL_CULL_FACE);
-            }
-            else
-            {
-                /* GL's window rows go up, Vulkan's down: counter-clockwise front faces in both
-                   are the same faces (vk_draw.c) */
-                M_GL(Enable)(GL_CULL_FACE);
-                M_GL(CullFace)(lCull == GLI_C_lHwCullNegative ? GL_BACK : GL_FRONT);
-            }
-        }
-        if ( memcmp(p_stHwDraw->a4_iScissor, a4_iScissor, sizeof(a4_iScissor)) != 0 )
-        {
-            memcpy(a4_iScissor, p_stHwDraw->a4_iScissor, sizeof(a4_iScissor));
-            M_GL(Scissor)(a4_iScissor[0], a4_iScissor[1], a4_iScissor[2], a4_iScissor[3]);
-        }
-        M_GL(BindBufferRange)(GL_UNIFORM_BUFFER, 0, gs_uiHwRing, p_stHwDraw->ulDataOffset, p_stHwDraw->ulHeaderBytes);
-
-        /* the element's vertices at their offset (a base vertex per draw, from one set of
-           vertex attributes per chunk, drew nothing on an Intel UHD 620) */
-        M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiBuffer);
-        M_GL(VertexAttribPointer)(C_lAttribHwPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
-                                  (const void *)(ulVertexOffset + 0));
-        M_GL(VertexAttribPointer)(C_lAttribHwNormal, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
-                                  (const void *)(ulVertexOffset + 12));
-        M_GL(VertexAttribPointer)(C_lAttribHwUV, 2, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
-                                  (const void *)(ulVertexOffset + 24));
-        M_GL(VertexAttribPointer)(C_lAttribHwTangent, 4, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
-                                  (const void *)(ulVertexOffset + 32));
-        M_GL(VertexAttribIPointer)(C_lAttribHwPoint, 1, GL_UNSIGNED_INT, (GLsizei)GLI_C_ulHwVertexBytes,
-                                   (const void *)(ulVertexOffset + 48));
-        if ( p_stHwDraw->uiBuffer != uiBuffer )
-        {
-            uiBuffer = p_stHwDraw->uiBuffer;
-            M_GL(BindBuffer)(GL_ELEMENT_ARRAY_BUFFER, uiBuffer);
-        }
-        M_GL(DrawElements)(GL_TRIANGLES, (GLsizei)p_stHwDraw->lNbIndices, GL_UNSIGNED_SHORT,
-                           (const void *)p_stHwDraw->ulIndexOffset);
-#if defined(USE_PROFILER)
-        gs_lNbDraws++;
-        gs_lNbVertices += p_stHwDraw->lNbIndices;
-#endif /* USE_PROFILER */
+        fn_vDrawHwDraw(&gs_a_stHwDraw[i], &stBound);
     }
     gs_lNbHwDraws = 0;
     PRF_fn_vStopChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
 }
+#endif /* RAYMAN2_PERFORMANCE */
 
 static void fn_vCloseHwRenderer(void)
 {
