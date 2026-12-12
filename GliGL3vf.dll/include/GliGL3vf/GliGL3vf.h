@@ -109,6 +109,7 @@ typedef ptrdiff_t       GLintptr;
 #define GL_TEXTURE_BUFFER           0x8C2A
 #define GL_MAX_TEXTURE_BUFFER_SIZE  0x8C2B
 #define GL_R32UI                    0x8236
+#define GL_RGBA32UI                 0x8D70
 
 #if defined(WIN32)
 #define GLI_GL_CALL __stdcall

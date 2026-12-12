@@ -97,6 +97,7 @@ static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in us
 #define C_lAttribHwTangent  3
 #define C_lAttribHwPoint    4
 #define C_lHwPointsUnit     1           /* the texture unit of the points (the texture's is 0) */
+#define C_lHwPoints4Unit    2           /* the same words four at a time */
 #define C_ulHwRingSize      0x400000u   /* 4 MB, begun anew (orphaned) when full */
 /* the engine's quality of per-pixel lighting (GLD_PC_C_lQualityPixelLighting, as the Vulkan
    driver's C_lVKQualityPixelLighting): 1, the resident elements lit per pixel */
@@ -104,6 +105,7 @@ static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in us
 static GLuint gs_uiHwVertexArray = 0;
 static GLuint gs_uiHwRing = 0;
 static GLuint gs_uiHwPoints = 0;        /* the ring as a texture buffer of 32-bit words */
+static GLuint gs_uiHwPoints4 = 0;       /* the ring as one of 16-byte texels (the lights' fetches) */
 static GLsizeiptr gs_ulHwRingSize = 0;
 static GLsizeiptr gs_ulHwRingUsed = 0;
 static GLint gs_iHwRingAlign = 256;     /* GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT */
@@ -487,6 +489,7 @@ static void fn_vInitHwRenderer(void)
         uiBlock = M_GL(GetUniformBlockIndex)(uiProgram, "GLI_tdstHwDrawData");
         M_GL(UniformBlockBinding)(uiProgram, uiBlock, 0);
         M_GL(Uniform1i)(M_GL(GetUniformLocation)(uiProgram, "u_Points"), C_lHwPointsUnit);
+        M_GL(Uniform1i)(M_GL(GetUniformLocation)(uiProgram, "u_Points4"), C_lHwPoints4Unit);
     }
     /* the Lighting page's per-pixel row: active with the program that lights per pixel */
     if ( GLI_g_SetQualityLimit != NULL )
@@ -507,6 +510,10 @@ static void fn_vInitHwRenderer(void)
     M_GL(ActiveTexture)(GL_TEXTURE0 + C_lHwPointsUnit);
     M_GL(BindTexture)(GL_TEXTURE_BUFFER, gs_uiHwPoints);
     M_GL(TexBuffer)(GL_TEXTURE_BUFFER, GL_R32UI, gs_uiHwRing);
+    M_GL(GenTextures)(1, &gs_uiHwPoints4);
+    M_GL(ActiveTexture)(GL_TEXTURE0 + C_lHwPoints4Unit);
+    M_GL(BindTexture)(GL_TEXTURE_BUFFER, gs_uiHwPoints4);
+    M_GL(TexBuffer)(GL_TEXTURE_BUFFER, GL_RGBA32UI, gs_uiHwRing);
     M_GL(ActiveTexture)(GL_TEXTURE0);
 
     M_GL(GenVertexArrays)(1, &gs_uiHwVertexArray);
@@ -1168,13 +1175,17 @@ static void fn_vCloseHwRenderer(void)
     {
         M_GL(DeleteTextures)(1, &gs_uiHwPoints);
     }
+    if ( gs_uiHwPoints4 != 0 )
+    {
+        M_GL(DeleteTextures)(1, &gs_uiHwPoints4);
+    }
     if ( gs_uiHwRing != 0 )
     {
         M_GL(DeleteBuffers)(1, &gs_uiHwRing);
     }
     memset(&gs_stHwProgram, 0, sizeof(gs_stHwProgram));
     memset(&gs_stHwPixelProgram, 0, sizeof(gs_stHwPixelProgram));
-    gs_uiHwVertexArray = gs_uiHwPoints = gs_uiHwRing = 0;
+    gs_uiHwVertexArray = gs_uiHwPoints = gs_uiHwPoints4 = gs_uiHwRing = 0;
     gs_ulHwRingSize = gs_ulHwRingUsed = 0;
 }
 
