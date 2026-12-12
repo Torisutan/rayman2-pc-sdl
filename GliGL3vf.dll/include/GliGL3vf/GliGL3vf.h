@@ -224,7 +224,8 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long 
 void __cdecl GLI_fn_vReportHwElements(void);
 /* the context goes: the elements' buffers with it */
 void __cdecl GLI_fn_vCloseHwElements(void);
-/* a resident element's draw under the PC branch's states (ogl_draw.c); 0: not drawn */
+/* a resident element's draw under the PC branch's states (ogl_draw.c), kept back with the PC
+   branch's draws (GLI_fn_vFlushDraws draws both); 0: not drawn */
 long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
                                    const float *a4_xClipWindow);

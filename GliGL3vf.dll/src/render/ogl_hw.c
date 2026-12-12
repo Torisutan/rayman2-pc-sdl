@@ -221,6 +221,9 @@ __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndex
 
     /* the copy target: no binding the draws use is changed */
     GLI_fn_vHwBuildVertices(p_stElement, d_xVertex);
+#if defined(RAYMAN2_PERFORMANCE)
+    GLI_fn_vFlushDraws(0);  /* the element draws kept back may read the range written below */
+#endif /* RAYMAN2_PERFORMANCE */
     GLI_g_stGL.p_fn_BindBuffer(GL_COPY_WRITE_BUFFER, gs_a_stChunk[p_stHw->lChunk].uiBuffer);
     GLI_g_stGL.p_fn_BufferSubData(GL_COPY_WRITE_BUFFER, (GLintptr)p_stHw->ulOffset, (GLsizeiptr)ulVertexBytes, d_xVertex);
     GLI_g_stGL.p_fn_BufferSubData(GL_COPY_WRITE_BUFFER, (GLintptr)p_stHw->ulIndexOffset, (GLsizeiptr)ulIndexBytes,
