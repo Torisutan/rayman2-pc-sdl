@@ -16,6 +16,9 @@ int MOR_g_MaxMorphTask = -1;                                /* 0x004a11d4 */
 
 #include "PO/POStruc.h"
 #include "GLI/VisuS_st.h"
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#include "GLI/GLI_hwdrv.h"
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 
 /* 0x0042af60 */
 extern int __cdecl GLI_lGetVisualSetNumbertOfLOD(void *p);
@@ -319,6 +322,10 @@ void __cdecl MOR_fn_vMorphTo(MOR_tdstMorphStruct *mp)
         }
 
         GEO_vEndModifyObject2(e3);
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+        /* the hardware branch draws e3 from e1's and e2's GPU twins */
+        GLI_fn_vHwSetMorph(e3, e1, e2, xRatio);
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
     }
 }
 
@@ -337,6 +344,9 @@ void __cdecl GEO_fn_vMorphAddInMainLoop(void)
     MOR_tdstMorphStruct *mp;
     int iIncrement;
 
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+    GLI_fn_vHwClearMorphs();
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
     for (i = 0; i <= MaxMorphTask; i++)
     {
         mp = MorphList + i;

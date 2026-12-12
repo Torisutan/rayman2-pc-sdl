@@ -92,6 +92,16 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
 /* Goal: The GPU twin of an element, NULL when it has none (the PC branch draws it) */
 /**********************************************************************************************/
 GLI_tdxHandleToHwElement GLI_fn_hHwElement(void *p_vElement);
+
+/**********************************************************************************************/
+/* Name: GLI_fn_vHwClearMorphs, GLI_fn_vHwSetMorph */
+/* Goal: The frame's morphed objects (MOR, GEO_fn_vMorphAddInMainLoop): the copy p_stMorph */
+/*       is p_stStart's points moved towards p_stEnd's by xRatio; the hardware branch draws */
+/*       its elements from the two sources' GPU twins (GLI_DRV_xSendElementMorphTriangles) */
+/**********************************************************************************************/
+void GLI_fn_vHwClearMorphs(void);
+void GLI_fn_vHwSetMorph(GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObject *p_stStart,
+                        GEO_tdstGeometricObject *p_stEnd, MTH_tdxReal xRatio);
 #endif /* RAYMAN2_WIDE_LEVELS */
 
 #endif /* USE_GLI_HW */

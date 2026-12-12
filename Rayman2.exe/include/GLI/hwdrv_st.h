@@ -35,6 +35,16 @@
         one element of the current object, with its material table index (GLI_C_lHwMaterialOfStates:
         the device states the PC branch's material selection set) and what the CPU computed for
         it (NULL: nothing); 0 when the driver does not draw it (the PC branch draws it)
+
+  Optional entry points (bound when the driver exports them; without one the PC branch draws
+  what it would have drawn):
+    long GLI_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart,
+                                            GLI_tdxHandleToHwElement hEnd, MTH_tdxReal xRatio,
+                                            long lMaterial, const GLI_tdstHwDraw *)
+        one element of a morphed object (MOR): hStart's vertices moved towards the same
+        vertices of hEnd by xRatio (positions and normals), with hStart's UVs; otherwise as
+        GLI_DRV_xSendElementIndexedTriangles (the console morph builds its display list from
+        the two sources' lists in the same way)
  =======================================================================================
  */
 
