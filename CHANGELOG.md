@@ -37,6 +37,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   `GlobalIllumination` 0, 1; graphics cards with ray tracing): light bouncing off nearby
   surfaces tints what is around them, green off grass, red off a red wall. Costs a few
   milliseconds a frame. Off by default.
+- Windows crash line (log and GitHub report): names the module and offset of the fault
+  (`in GliGL3vf.dll+0x...`), a jump to an address holding no code as `executing` (was shown as
+  `writing`), and for such a jump the caller (`called from Rayman2.exe+0x...`), so a report
+  points at the code that crashed.
 
 ## v0.6.3 (2026-12-11)
 

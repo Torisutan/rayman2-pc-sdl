@@ -5567,8 +5567,12 @@ Crash log (step 5, `GAM/GAM_errlog.c`, 10.12.2026): installed when the log opens
 SIGBUS, SIGFPE, SIGILL, SIGABRT; the handler builds `CRASH: <signal> at <si_addr>` without the C
 library, `write()`s it to the log's fd (`SDL_PROP_IOSTREAM_FILE_DESCRIPTOR_NUMBER`) and fd 2, and
 raises the signal again (exit 128+n). Windows: `SetUnhandledExceptionFilter`, `CRASH: exception
-<code> at <address>[, reading|writing <address>], exe at <base>` to the log's handle and stderr,
-`EXCEPTION_CONTINUE_SEARCH`. Not built with AddressSanitizer (its own report). Task 6 looks for
+<code> at <address>[, reading|writing|executing <address>][, in <module>+<offset>][, called
+from <module>+<offset>], exe at <base>` to the log's handle and stderr,
+`EXCEPTION_CONTINUE_SEARCH`. The module comes from `GetModuleHandleExA` (from address); when the
+fault address lies in no module (a call through a null pointer, issue #4), the return address
+at the stack's top names the caller (12.12.2026; measured with a local probe: a null call gives
+`executing 0x0, called from Rayman2.exe+0x...`, a null write `in Rayman2.exe+0x...`). Not built with AddressSanitizer (its own report). Task 6 looks for
 the `CRASH: ` marker. Measured with a local probe (write to address 0x10): Windows exit
 0xC0000005, Linux x86_64 exit 139, the line in both logs.
 

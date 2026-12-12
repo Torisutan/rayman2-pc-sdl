@@ -231,12 +231,44 @@ static void fn_vInstallCrashHandler(void)
 #elif defined(WIN32)
 static HANDLE gs_hCrashFile = NULL;
 
+/* ", <szWhat> Module.dll+0x...": the module holding the address and the offset in it, which
+   its map gives (a driver DLL or the exe) */
+static size_t fn_ulAppendModule(char *szLine, size_t ulLength, const char *szWhat, ULONG_PTR ulAddress)
+{
+    HMODULE     hModule = NULL;
+    char        szPath[MAX_PATH];
+    const char *szName;
+    const char *szChar;
+
+    if ( !GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                             (LPCSTR)ulAddress, &hModule)
+      || GetModuleFileNameA(hModule, szPath, sizeof(szPath)) == 0 )
+    {
+        return ulLength;
+    }
+    szPath[sizeof(szPath) - 1] = 0;
+    szName = szPath;
+    for ( szChar = szPath ; *szChar != 0 ; szChar++ )
+    {
+        if ( *szChar == '\\' || *szChar == '/' )
+            szName = szChar + 1;
+    }
+    ulLength = fn_ulAppendText(szLine, ulLength, ", ");
+    ulLength = fn_ulAppendText(szLine, ulLength, szWhat);
+    ulLength = fn_ulAppendText(szLine, ulLength, szName);
+    ulLength = fn_ulAppendText(szLine, ulLength, "+");
+    return fn_ulAppendHex(szLine, ulLength, (unsigned long long)(ulAddress - (ULONG_PTR)hModule), 8);
+}
+
 /* After the line the exception goes on as without the filter (the system ends the game) */
 static LONG WINAPI fn_lCrashFilter(EXCEPTION_POINTERS *p_stException)
 {
-    char   szLine[256];
-    size_t ulLength = 0;
-    DWORD  ulWritten;
+    char      szLine[256];
+    size_t    ulLength = 0;
+    size_t    ulModule;
+    DWORD     ulWritten;
+    ULONG_PTR ulAddress = (ULONG_PTR)p_stException->ExceptionRecord->ExceptionAddress;
+    ULONG_PTR ulStack = 0;
 
     ulLength = fn_ulAppendText(szLine, ulLength, C_szCrashMarker "exception ");
     ulLength = fn_ulAppendHex(szLine, ulLength, p_stException->ExceptionRecord->ExceptionCode, 8);
@@ -246,9 +278,28 @@ static LONG WINAPI fn_lCrashFilter(EXCEPTION_POINTERS *p_stException)
     if ( p_stException->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION
       && p_stException->ExceptionRecord->NumberParameters >= 2 )
     {
-        ulLength = fn_ulAppendText(szLine, ulLength, p_stException->ExceptionRecord->ExceptionInformation[0] ? ", writing " : ", reading ");
+        /* ExceptionInformation[0]: 0 read, 1 write, 8 execute (a jump to an address holding no code) */
+        switch ( p_stException->ExceptionRecord->ExceptionInformation[0] )
+        {
+            case 0:  ulLength = fn_ulAppendText(szLine, ulLength, ", reading "); break;
+            case 8:  ulLength = fn_ulAppendText(szLine, ulLength, ", executing "); break;
+            default: ulLength = fn_ulAppendText(szLine, ulLength, ", writing "); break;
+        }
         ulLength = fn_ulAppendHex(szLine, ulLength, (unsigned long long)p_stException->ExceptionRecord->ExceptionInformation[1],
                                   (int)(sizeof(void *) * 2));
+    }
+    ulModule = ulLength;
+    ulLength = fn_ulAppendModule(szLine, ulLength, "in ", ulAddress);
+    /* a call through a null or stale pointer lands outside every module: right after the
+       call the stack's top holds the return address, which names the caller */
+#if defined(_M_X64)
+    ulStack = (ULONG_PTR)p_stException->ContextRecord->Rsp;
+#elif defined(_M_IX86)
+    ulStack = (ULONG_PTR)p_stException->ContextRecord->Esp;
+#endif /* _M_X64 / _M_IX86 */
+    if ( ulLength == ulModule && ulStack != 0 )
+    {
+        ulLength = fn_ulAppendModule(szLine, ulLength, "called from ", *(const ULONG_PTR *)ulStack);
     }
     /* the exe is loaded at a different address each run: the offset is what the map gives */
     ulLength = fn_ulAppendText(szLine, ulLength, ", exe at ");
