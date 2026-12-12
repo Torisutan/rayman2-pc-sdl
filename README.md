@@ -35,6 +35,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Shadows
 - Ambient occlusion
 - Global illumination
+- Linux 64-bit: music and voices play right
 
 **In progress:**
 

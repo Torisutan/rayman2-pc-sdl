@@ -10,25 +10,35 @@ extern "C" {
 #define SND_pc_C_lStreamBufferSize		60000	/* 0x100163E8 */
 #define SND_pc_C_lMixBufferSamples		3000
 
+/* The .apm header and the decoder state are the file's 4-byte fields (the header is read from
+   the file as it is, the sample data follow it): long is 8 bytes on LP64 (Linux x86_64) */
+#if defined(LINUX)
+typedef int						SND_pc_tdxLongADPCM;
+typedef unsigned int			SND_pc_tdxULongADPCM;
+#else /* LINUX */
+typedef long					SND_pc_tdxLongADPCM;
+typedef unsigned long			SND_pc_tdxULongADPCM;
+#endif /* LINUX */
+
 typedef struct SND_pc_tdstDecoderStateADPCM_
 {
-	long	a7_l[7];
+	SND_pc_tdxLongADPCM	a7_l[7];
 } SND_pc_tdstDecoderStateADPCM;
 
 typedef struct SND_pc_tdstHeaderADPCM_
 {
 	unsigned short					uwFormatTag;
 	unsigned short					uwNbChannels;
-	unsigned long					ulFreq;
-	unsigned long					a3_ulUnused[3];
-	unsigned long					ulSignature;
-	unsigned long					ulUnused18;
-	unsigned long					ulNbSamples;
-	unsigned long					ulLoopStart;
-	unsigned long					ulLoopLength;
+	SND_pc_tdxULongADPCM			ulFreq;
+	SND_pc_tdxULongADPCM			a3_ulUnused[3];
+	SND_pc_tdxULongADPCM			ulSignature;
+	SND_pc_tdxULongADPCM			ulUnused18;
+	SND_pc_tdxULongADPCM			ulNbSamples;
+	SND_pc_tdxULongADPCM			ulLoopStart;
+	SND_pc_tdxULongADPCM			ulLoopLength;
 	SND_pc_tdstDecoderStateADPCM	stState;
 	SND_pc_tdstDecoderStateADPCM	stLoopState;
-	unsigned long					ulUnused60;
+	SND_pc_tdxULongADPCM			ulUnused60;
 } SND_pc_tdstHeaderADPCM;
 
 typedef struct SND_pc_tdstVoiceADPCM_ SND_pc_tdstVoiceADPCM;

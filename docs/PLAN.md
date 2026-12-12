@@ -3017,6 +3017,12 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
   `AI/Operator.c`'s `AI_MTH_M_lAdd`/`lSub`/`lMul` wrap at 32 bits under `LINUX` (the level
   scripts rely on the overflow: the generated `DS1_Gen_PTC_CKS` objects compare sums of
   squares of code addresses; unwrapped, x86_64 showed the "CD missing" screen, PR #3).
+  ADPCM driver (12.12.2026, issue #5): the `.apm` header (`SND_pc_tdstHeaderADPCM`, 100 bytes in
+  the file, read as it is, the samples behind it) and the decoder state are 4-byte fields:
+  `SND_pc_tdxLongADPCM`/`ULongADPCM` are `int` under `LINUX` (`sndadpcm_pc.h`); the mix buffer's
+  clear and the decoded memory voices' allocation count `sizeof(long)`. Before, x86_64 played
+  no music. Measured with SDL's disk audio, Learn_10 900 frames: RMS per second ~60 (effects
+  only) before, ~900-4000 after, as i686 (WSL and the Arch box).
 - **Big-endian targets (Wii U):** the data files are little-endian. The choices are byte-swapping
   at load time, which needs type information for every relocated block, or an offline data
   converter. Decide it when Phase 4's portability list exists.

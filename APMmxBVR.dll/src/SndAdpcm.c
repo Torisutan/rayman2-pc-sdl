@@ -472,7 +472,7 @@ long FUN_100018d0(SndBool bStream,unsigned long ulNbSamples,void *p_vDest,unsign
 			ulNb = ulNbLeft;
 		else
 			ulNb = SND_pc_C_lMixBufferSamples;
-		memset(SND_pc_s_a_lMixBuffer,0,ulNb << 3);
+		memset(SND_pc_s_a_lMixBuffer,0,ulNb * 2 * sizeof(long));	/* ulNb << 3 with 4-byte longs; 8 on LP64 (Linux x86_64) */
 		ulNbLeft -= ulNb;
 		p_lMixEnd = &SND_pc_s_a_lMixBuffer[ulNb * 2];
 		for (ulVoice = 0, p_stVoice = SND_pc_s_a_stVoice; ulVoice < SND_pc_s_ulNbVoices; p_stVoice++, ulVoice++)
@@ -1017,7 +1017,7 @@ long FUN_100025a0(SND_pc_tdstHeaderADPCM *p_stHeader,void *p_vDest)
 		stState = p_stHeader->stState;
 		if (p_stHeader->uwNbChannels == 1)
 		{
-			p_lBuffer = (long *)SND_fn_pvMallocSnd(p_stHeader->ulNbSamples << 2);
+			p_lBuffer = (long *)SND_fn_pvMallocSnd(p_stHeader->ulNbSamples * sizeof(long));	/* << 2 with 4-byte longs */
 			p_lOut = p_lBuffer;
 			if (p_lBuffer)
 			{
@@ -1033,7 +1033,7 @@ long FUN_100025a0(SND_pc_tdstHeaderADPCM *p_stHeader,void *p_vDest)
 		}
 		else
 		{
-			p_lBuffer = (long *)SND_fn_pvMallocSnd(p_stHeader->ulNbSamples << 3);
+			p_lBuffer = (long *)SND_fn_pvMallocSnd(p_stHeader->ulNbSamples * 2 * sizeof(long));	/* << 3 with 4-byte longs */
 			p_lOut = p_lBuffer;
 			if (p_lBuffer)
 			{
