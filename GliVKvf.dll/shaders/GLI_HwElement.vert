@@ -29,6 +29,9 @@ layout(location = 3) in vec4 a_Tangent;
 layout(location = 4) in uint a_Point;
 #extension GL_GOOGLE_include_directive : require
 #include "GLI_HwLight.glsl"
+#ifdef GLI_HW_SHADOW_MAP
+#include "GLI_HwShadow.glsl"
+#endif
 #ifdef GLI_HW_CHECK
 layout(set = 1, binding = 1, std430) buffer GLI_tdstHwCheck
 {
@@ -57,6 +60,9 @@ layout(push_constant) uniform GLI_tdstPush
 layout(location = 0) out vec4 v_Color;
 layout(location = 1) out vec2 v_UV;
 layout(location = 2) out float v_Fog;
+#ifdef GLI_HW_SHADOW_MAP
+layout(location = 7) out vec3 v_Shadow;     /* the point in the shadow map's view (GLI_HwShadow.glsl) */
+#endif
 #ifdef GLI_HW_PIXEL
 /* per-pixel lighting (GLI_HwElement.frag): what the lighting takes at the point */
 layout(location = 3) out vec4 v_Start;
@@ -117,6 +123,9 @@ void main()
     v_Color = unpackUnorm4x8(ulColor).zyxw;
     v_UV = (a_UV + d.v_UV.xy) * d.v_UV.zw;
     v_Fog = d.v_Flags.x != 0u ? float(ulFog) / 255.0 : 1.0;
+#ifdef GLI_HW_SHADOW_MAP
+    v_Shadow = GLI_fn_vShadowPoint(d.m_Object, a_Position, a_Normal);
+#endif
 #ifdef GLI_HW_PIXEL
     v_Start = GLI_fn_vStartColor(a_Point);
     v_Object = a_Position;

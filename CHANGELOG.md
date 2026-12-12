@@ -31,7 +31,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   unshadowed. Off by default.
   The OpenGL renderer in 64-bit builds has them too, on any graphics card: Rayman and the other
   characters near him cast soft shadows straight down onto the scenery and onto themselves,
-  sharp close to the ground and softer higher up.
+  sharp close to the ground and softer higher up. The Vulkan renderer does the same on graphics
+  cards without ray tracing, and with Per-pixel lighting off.
 - **Ambient occlusion** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini
   `AmbientOcclusion` 0, 1; graphics cards with ray tracing): corners, crevices and the ground
   under overhangs are darkened where short traced rays find nearby surfaces. Costs a few

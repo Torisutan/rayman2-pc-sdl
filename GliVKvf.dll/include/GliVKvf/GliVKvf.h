@@ -265,6 +265,12 @@ void __cdecl GLI_fn_vReportHwElements(void);
 unsigned char *__cdecl GLI_fn_p_ucAllocHwData(VkDeviceSize ulBytes, uint32_t *p_ulOffset);
 long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
                                    uint32_t ulNbIndices, uint32_t ulDataOffset, long lCull, const float *a4_xClipWindow);
+/* the drawn actors' shadow map, where the shadows are not ray traced: the frame's view
+   (GLI_tdstHwCamera.stShadow; all 0: none), and a drawn actor's element drawn into it */
+void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow);
+void __cdecl GLI_fn_vDrawHwCaster(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
+                                  uint32_t ulNbIndices, uint32_t ulDataOffset, const float *a16_xObject,
+                                  const float *a4_xSphere);
 /* the device states draw the element opaque (no blending, no alpha test, no colour key): it
    casts in the scene's top-level structure, which has no hit shader to see through a texture */
 long __cdecl GLI_fn_bHwStatesOpaque(void);

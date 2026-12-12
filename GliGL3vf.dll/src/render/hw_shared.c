@@ -2,8 +2,8 @@
  ----------------------------------------------------------------------------------------
   hw_shared.c : what the hardware branches of the renderer modules without Direct3D share
   (GliGL3vf/GLI_HwShared.h): the vertices of a resident element and the free ranges of the
-  buffers that hold the elements. and a draw's data as the element shaders
-  read it. Device-independent: the OpenGL and Vulkan drivers compile the same file.
+  buffers that hold the elements, a draw's data as the element shaders read it, and what
+  the drawn actors' shadow map takes on the CPU. Device-independent: the OpenGL and Vulkan drivers compile the same file.
  ----------------------------------------------------------------------------------------
  */
 #include "GliDX6vf/GliDX6vf.h"
@@ -13,6 +13,103 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* ---- the drawn actors' shadow map ---------------------------------------------------- */
+
+/* the shaders' widening of a caster's square: their search and filter, 2 x 12 texels
+   (GLI_HwShadow.glsl), in the view's [-1, 1] */
+#define C_xHwShadowRectMargin   (2.0f * 24.0f / GLI_C_lHwShadowMapSize)
+
+void __cdecl GLI_fn_vHwBoundingSphere(const GLI_tdstHwElementDesc *p_stElement, float *a4_xSphere)
+{
+    const MTH_tdxReal *d_xPosition = p_stElement->d_xPosition;
+    float a3_xMin[3], a3_xMax[3], xRadius2 = 0.0f;
+    long lVertex, lAxis;
+
+    for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
+    {
+        a3_xMin[lAxis] = a3_xMax[lAxis] = d_xPosition[lAxis];
+    }
+    for ( lVertex = 1 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
+    {
+        for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
+        {
+            float xValue = d_xPosition[3 * lVertex + lAxis];
+
+            if ( xValue < a3_xMin[lAxis] ) a3_xMin[lAxis] = xValue;
+            if ( xValue > a3_xMax[lAxis] ) a3_xMax[lAxis] = xValue;
+        }
+    }
+    for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
+    {
+        a4_xSphere[lAxis] = 0.5f * (a3_xMin[lAxis] + a3_xMax[lAxis]);
+    }
+    for ( lVertex = 0 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
+    {
+        float xX = d_xPosition[3 * lVertex] - a4_xSphere[0];
+        float xY = d_xPosition[3 * lVertex + 1] - a4_xSphere[1];
+        float xZ = d_xPosition[3 * lVertex + 2] - a4_xSphere[2];
+
+        if ( xX * xX + xY * xY + xZ * xZ > xRadius2 )
+        {
+            xRadius2 = xX * xX + xY * xY + xZ * xZ;
+        }
+    }
+    a4_xSphere[3] = sqrtf(xRadius2);
+}
+
+void __cdecl GLI_fn_vHwSnapShadowView(float *a16_xShadow)
+{
+    a16_xShadow[12] = floorf(a16_xShadow[12] * (GLI_C_lHwShadowMapSize / 2) + 0.5f) / (GLI_C_lHwShadowMapSize / 2);
+    a16_xShadow[13] = floorf(a16_xShadow[13] * (GLI_C_lHwShadowMapSize / 2) + 0.5f) / (GLI_C_lHwShadowMapSize / 2);
+}
+
+long __cdecl GLI_fn_lHwAddShadowRect(float a_a4_xRect[GLI_C_lHwNbShadowRects][4], long lNbRects,
+                                     const float *a16_xObject, const float *a4_xSphere, const float *a16_xShadow)
+{
+    float a3_xWorld[3], a4_xRect[4], xScale = 0.0f, xX, xY, xRadius;
+    long lAxis, lRect;
+
+    for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
+    {
+        float xColumn = a16_xObject[4 * lAxis] * a16_xObject[4 * lAxis] + a16_xObject[4 * lAxis + 1] * a16_xObject[4 * lAxis + 1]
+                        + a16_xObject[4 * lAxis + 2] * a16_xObject[4 * lAxis + 2];
+
+        if ( xColumn > xScale ) xScale = xColumn;
+        a3_xWorld[lAxis] = a16_xObject[lAxis] * a4_xSphere[0] + a16_xObject[4 + lAxis] * a4_xSphere[1]
+                           + a16_xObject[8 + lAxis] * a4_xSphere[2] + a16_xObject[12 + lAxis];
+    }
+    xX = a16_xShadow[0] * a3_xWorld[0] + a16_xShadow[4] * a3_xWorld[1] + a16_xShadow[8] * a3_xWorld[2] + a16_xShadow[12];
+    xY = a16_xShadow[1] * a3_xWorld[0] + a16_xShadow[5] * a3_xWorld[1] + a16_xShadow[9] * a3_xWorld[2] + a16_xShadow[13];
+    xRadius = a4_xSphere[3] * sqrtf(xScale) * fabsf(a16_xShadow[0]) + C_xHwShadowRectMargin;
+    a4_xRect[0] = xX - xRadius;
+    a4_xRect[1] = xY - xRadius;
+    a4_xRect[2] = xX + xRadius;
+    a4_xRect[3] = xY + xRadius;
+    for ( lRect = 0 ; lRect < lNbRects ; lRect++ )
+    {
+        const float *a4_xOld = a_a4_xRect[lRect];
+
+        if ( a4_xRect[0] <= a4_xOld[2] && a4_xRect[2] >= a4_xOld[0] && a4_xRect[1] <= a4_xOld[3] && a4_xRect[3] >= a4_xOld[1] )
+        {
+            break;
+        }
+    }
+    if ( lRect == lNbRects && lNbRects < GLI_C_lHwNbShadowRects )
+    {
+        memcpy(a_a4_xRect[lNbRects], a4_xRect, sizeof(a4_xRect));
+        return lNbRects + 1;
+    }
+    if ( lRect == lNbRects )
+    {
+        lRect = lNbRects - 1;
+    }
+    a_a4_xRect[lRect][0] = a4_xRect[0] < a_a4_xRect[lRect][0] ? a4_xRect[0] : a_a4_xRect[lRect][0];
+    a_a4_xRect[lRect][1] = a4_xRect[1] < a_a4_xRect[lRect][1] ? a4_xRect[1] : a_a4_xRect[lRect][1];
+    a_a4_xRect[lRect][2] = a4_xRect[2] > a_a4_xRect[lRect][2] ? a4_xRect[2] : a_a4_xRect[lRect][2];
+    a_a4_xRect[lRect][3] = a4_xRect[3] > a_a4_xRect[lRect][3] ? a4_xRect[3] : a_a4_xRect[lRect][3];
+    return lNbRects;
+}
 
 /* ---- free ranges -------------------------------------------------------------------- */
 

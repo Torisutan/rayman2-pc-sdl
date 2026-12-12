@@ -112,16 +112,13 @@ static GLint gs_iHwRingAlign = 256;     /* GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT */
 
 /* the drawn actors' shadow map: the element draws flagged casters drawn from above into a
    depth texture at the flush, before the frame's draws (GLI_fn_vFlushDraws) */
-#define C_lShadowMapSize    2048        /* texels a side: 2 cm over the engine's 40 m */
+#define C_lShadowMapSize    GLI_C_lHwShadowMapSize
 #define C_lShadowMapUnit    3           /* the texture unit the elements' shaders read it from */
 #define C_lGLQualityShadows 5           /* the engine's quality of shadows (GLD_PC_C_lQualityShadows) */
 static long gs_bShadowed = 0;           /* the elements' programs read the map (u_Shadowed) */
-/* the squares of the map (view x, y) the casters' shadows can fall in: their bounding spheres
-   widened by the shaders' search and filter (GLI_HwShadow.glsl, 2 x 12 texels), joined where
-   they meet; the points outside every one read no texel of the map */
-#define C_lNbShadowRects    8
-#define C_xShadowRectMargin (2.0f * 24.0f / C_lShadowMapSize)
-static float gs_a4_xShadowRect[C_lNbShadowRects][4];   /* x min, y min, x max, y max */
+/* the squares of the map (view x, y) the casters' shadows can fall in (GLI_fn_lHwAddShadowRect);
+   the points outside every one read no texel of the map */
+static float gs_a4_xShadowRect[GLI_C_lHwNbShadowRects][4];  /* x min, y min, x max, y max */
 static long gs_lNbShadowRects = 0;
 static GLI_tdstGLProgram gs_stHwShadowProgram;
 static GLint gs_iUShadow = -1;          /* the program's u_Shadow */
@@ -302,7 +299,6 @@ typedef struct GLI_tdstGLHwBound_
 static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound);
 static void fn_vDrawShadowMap(void);
 static void fn_vSetShadowed(long bShadowed, const float *a16_xShadow);
-static void fn_vAddShadowRect(const GLI_tdstGLHwDraw *p_stHwDraw, const float *a16_xShadow);
 static void fn_vUploadHwDraws(void);
 static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound *p_stBound);
 #if !defined(RAYMAN2_PERFORMANCE)
@@ -535,16 +531,16 @@ static void fn_vInitHwRenderer(void)
     }
     if ( !fn_bLinkProgram(&gs_stHwProgram,
                           fn_uiCompileShader(GL_VERTEX_SHADER, "#define GLI_GL\n#define GLI_HW_SHADOW_MAP\n",
-                                             gs_szHwLightShader, gs_szHwElementShader, NULL),
-                          fn_uiCompileShader(GL_FRAGMENT_SHADER, "#define GLI_HW_SHADOW_MAP\n", gs_szHwShadowShade,
-                                             gs_szTLFragmentShader, NULL), a_szAttribute, 5) )
+                                             gs_szHwLightShader, gs_szHwShadowShade, gs_szHwElementShader, NULL),
+                          fn_uiCompileShader(GL_FRAGMENT_SHADER, "#define GLI_GL\n#define GLI_HW_SHADOW_MAP\n",
+                                             gs_szHwShadowShade, gs_szTLFragmentShader, NULL), a_szAttribute, 5) )
     {
         SDL_Log("GliGL3: the elements' shaders do not build: the PC branch draws them");
         return;
     }
     if ( !fn_bLinkProgram(&gs_stHwPixelProgram,
                           fn_uiCompileShader(GL_VERTEX_SHADER, "#define GLI_GL\n#define GLI_HW_PIXEL\n#define GLI_HW_SHADOW_MAP\n",
-                                             gs_szHwLightShader, gs_szHwElementShader, NULL),
+                                             gs_szHwLightShader, gs_szHwShadowShade, gs_szHwElementShader, NULL),
                           fn_uiCompileShader(GL_FRAGMENT_SHADER, "#define GLI_GL\n#define GLI_HW_PIXEL\n#define GLI_HW_SHADOW_MAP\n",
                                              gs_szHwLightShader, gs_szHwShadowShade, gs_szHwFragmentShader, NULL),
                           a_szAttribute, 5) )
@@ -1178,56 +1174,6 @@ void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow)
     memcpy(gs_a16_xShadow, a16_xShadow, sizeof(gs_a16_xShadow));
 }
 
-/* a caster's square on the map: its bounding sphere through its object matrix (the draw's
-   data, staged) and the map's view, widened; joined with a square it meets, or with the
-   last one when every square is taken */
-static void fn_vAddShadowRect(const GLI_tdstGLHwDraw *p_stHwDraw, const float *a16_xShadow)
-{
-    const float *a16_xObject = (const float *)((const unsigned char *)gs_a_ulHwStage + p_stHwDraw->ulDataOffset);
-    const float *a4_xSphere = p_stHwDraw->a4_xSphere;
-    float a3_xWorld[3], a4_xRect[4], xScale = 0.0f, xX, xY, xRadius;
-    long lAxis, lRect;
-
-    for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
-    {
-        float xColumn = a16_xObject[4 * lAxis] * a16_xObject[4 * lAxis] + a16_xObject[4 * lAxis + 1] * a16_xObject[4 * lAxis + 1]
-                        + a16_xObject[4 * lAxis + 2] * a16_xObject[4 * lAxis + 2];
-
-        if ( xColumn > xScale ) xScale = xColumn;
-        a3_xWorld[lAxis] = a16_xObject[lAxis] * a4_xSphere[0] + a16_xObject[4 + lAxis] * a4_xSphere[1]
-                           + a16_xObject[8 + lAxis] * a4_xSphere[2] + a16_xObject[12 + lAxis];
-    }
-    xX = a16_xShadow[0] * a3_xWorld[0] + a16_xShadow[4] * a3_xWorld[1] + a16_xShadow[8] * a3_xWorld[2] + a16_xShadow[12];
-    xY = a16_xShadow[1] * a3_xWorld[0] + a16_xShadow[5] * a3_xWorld[1] + a16_xShadow[9] * a3_xWorld[2] + a16_xShadow[13];
-    xRadius = a4_xSphere[3] * SDL_sqrtf(xScale) * SDL_fabsf(a16_xShadow[0]) + C_xShadowRectMargin;
-    a4_xRect[0] = xX - xRadius;
-    a4_xRect[1] = xY - xRadius;
-    a4_xRect[2] = xX + xRadius;
-    a4_xRect[3] = xY + xRadius;
-    for ( lRect = 0 ; lRect < gs_lNbShadowRects ; lRect++ )
-    {
-        float *a4_xOld = gs_a4_xShadowRect[lRect];
-
-        if ( a4_xRect[0] <= a4_xOld[2] && a4_xRect[2] >= a4_xOld[0] && a4_xRect[1] <= a4_xOld[3] && a4_xRect[3] >= a4_xOld[1] )
-        {
-            break;
-        }
-    }
-    if ( lRect == gs_lNbShadowRects && gs_lNbShadowRects < C_lNbShadowRects )
-    {
-        memcpy(gs_a4_xShadowRect[gs_lNbShadowRects++], a4_xRect, sizeof(a4_xRect));
-        return;
-    }
-    if ( lRect == gs_lNbShadowRects )
-    {
-        lRect = gs_lNbShadowRects - 1;
-    }
-    gs_a4_xShadowRect[lRect][0] = SDL_min(gs_a4_xShadowRect[lRect][0], a4_xRect[0]);
-    gs_a4_xShadowRect[lRect][1] = SDL_min(gs_a4_xShadowRect[lRect][1], a4_xRect[1]);
-    gs_a4_xShadowRect[lRect][2] = SDL_max(gs_a4_xShadowRect[lRect][2], a4_xRect[2]);
-    gs_a4_xShadowRect[lRect][3] = SDL_max(gs_a4_xShadowRect[lRect][3], a4_xRect[3]);
-}
-
 /* the elements' programs told whether the frame's draws read the map, and its view */
 static void fn_vSetShadowed(long bShadowed, const float *a16_xShadow)
 {
@@ -1335,8 +1281,7 @@ static void fn_vDrawShadowMap(void)
         return;
     }
     memcpy(a16_xShadow, gs_a16_xShadow, sizeof(a16_xShadow));
-    a16_xShadow[12] = SDL_floorf(a16_xShadow[12] * (C_lShadowMapSize / 2) + 0.5f) / (C_lShadowMapSize / 2);
-    a16_xShadow[13] = SDL_floorf(a16_xShadow[13] * (C_lShadowMapSize / 2) + 0.5f) / (C_lShadowMapSize / 2);
+    GLI_fn_vHwSnapShadowView(a16_xShadow);
 
     M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiShadowFramebuffer);
     M_GL(Viewport)(0, 0, C_lShadowMapSize, C_lShadowMapSize);
@@ -1380,7 +1325,10 @@ static void fn_vDrawShadowMap(void)
         gs_lNbDraws++;
         gs_lNbVertices += p_stHwDraw->lNbIndices;
 #endif /* USE_PROFILER */
-        fn_vAddShadowRect(p_stHwDraw, a16_xShadow);
+        gs_lNbShadowRects = GLI_fn_lHwAddShadowRect(gs_a4_xShadowRect, gs_lNbShadowRects,
+                                                    (const float *)((const unsigned char *)gs_a_ulHwStage
+                                                                    + p_stHwDraw->ulDataOffset),
+                                                    p_stHwDraw->a4_xSphere, a16_xShadow);
     }
     /* the frame's target again; every state the draws set is set again (the cache unknown) */
     M_GL(ColorMask)(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);

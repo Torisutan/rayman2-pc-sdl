@@ -31,6 +31,10 @@ layout(location = 3) in vec4 v_Start;
 layout(location = 4) in vec3 v_Object;
 layout(location = 5) in vec3 v_Normal;
 layout(location = 6) in vec3 v_Camera;
+#ifdef GLI_HW_SHADOW_MAP
+layout(location = 7) in vec3 v_Shadow;
+#include "GLI_HwShadow.glsl"
+#endif
 layout(set = 0, binding = 0) uniform sampler2D u_Texture;
 layout(push_constant) uniform GLI_tdstPush
 {
@@ -251,6 +255,9 @@ void main()
         else if (pc.u_AlphaOp == 4) c.a = t.a * c0.a;
     }
     if (pc.u_AlphaTest != 0 && c.a < pc.u_AlphaRef) discard;
+#ifdef GLI_HW_SHADOW_MAP
+    c.rgb *= GLI_fn_xShadowShade(v_Shadow);    /* the drawn actors' shadow (GLI_HwShadow.glsl) */
+#endif
     if (pc.u_Fog != 0) c.rgb = mix(pc.u_FogColor.rgb, c.rgb, v_Fog);
     o_Color = c;
 }

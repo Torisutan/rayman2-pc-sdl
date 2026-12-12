@@ -46,8 +46,8 @@ struct GLI_tdstHwElement_
     uint64_t        ulIndexOffset;  /* in the chunk's buffer */
     long            lNbVertices;
     long            lNbIndices;
-    float           a4_xSphere[4];  /* its points' bounding sphere, object space: the shadow map's
-                                       casters (ogl_draw.c) */
+    float           a4_xSphere[4];  /* its points' bounding sphere (GLI_fn_vHwBoundingSphere): the
+                                       shadow map's casters (ogl_draw.c) */
 };
 
 static GLI_tdstHwChunk gs_a_stChunk[C_lHwMaxChunks];
@@ -173,45 +173,6 @@ void __cdecl GLI_fn_vCloseHwElements(void)
     gs_lNbElements = gs_lNbVertices = gs_lNbTriangles = 0;
 }
 
-/* the points' bounding sphere: the centre of their box, the farthest point's distance */
-static void fn_vBoundingSphere(const GLI_tdstHwElementDesc *p_stElement, float *a4_xSphere)
-{
-    const MTH_tdxReal *d_xPosition = p_stElement->d_xPosition;
-    float a3_xMin[3], a3_xMax[3], xRadius2 = 0.0f;
-    long lVertex, lAxis;
-
-    for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
-    {
-        a3_xMin[lAxis] = a3_xMax[lAxis] = d_xPosition[lAxis];
-    }
-    for ( lVertex = 1 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
-    {
-        for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
-        {
-            float xValue = d_xPosition[3 * lVertex + lAxis];
-
-            if ( xValue < a3_xMin[lAxis] ) a3_xMin[lAxis] = xValue;
-            if ( xValue > a3_xMax[lAxis] ) a3_xMax[lAxis] = xValue;
-        }
-    }
-    for ( lAxis = 0 ; lAxis < 3 ; lAxis++ )
-    {
-        a4_xSphere[lAxis] = 0.5f * (a3_xMin[lAxis] + a3_xMax[lAxis]);
-    }
-    for ( lVertex = 0 ; lVertex < p_stElement->lNbVertices ; lVertex++ )
-    {
-        float xX = d_xPosition[3 * lVertex] - a4_xSphere[0];
-        float xY = d_xPosition[3 * lVertex + 1] - a4_xSphere[1];
-        float xZ = d_xPosition[3 * lVertex + 2] - a4_xSphere[2];
-
-        if ( xX * xX + xY * xY + xZ * xZ > xRadius2 )
-        {
-            xRadius2 = xX * xX + xY * xY + xZ * xZ;
-        }
-    }
-    a4_xSphere[3] = SDL_sqrtf(xRadius2);
-}
-
 /* ---- entry points ------------------------------------------------------------------ */
 
 __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndexedTriangles(const GLI_tdstHwElementDesc *p_stElement)
@@ -259,7 +220,7 @@ __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndex
     p_stHw->ulIndexOffset = p_stHw->ulOffset + ulVertexBytes;
     p_stHw->lNbVertices = p_stElement->lNbVertices;
     p_stHw->lNbIndices = 3 * p_stElement->lNbTriangles;
-    fn_vBoundingSphere(p_stElement, p_stHw->a4_xSphere);
+    GLI_fn_vHwBoundingSphere(p_stElement, p_stHw->a4_xSphere);
 
     /* the copy target: no binding the draws use is changed */
     GLI_fn_vHwBuildVertices(p_stElement, d_xVertex);

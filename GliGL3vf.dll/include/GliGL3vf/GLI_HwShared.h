@@ -51,6 +51,22 @@ void __cdecl GLI_fn_vHwGiveRange(GLI_tdstHwRanges *p_stRanges, uint64_t ulOffset
    faces' sum), tangents from the faces' UV derivatives, orthogonal to the normal */
 void __cdecl GLI_fn_vHwBuildVertices(const GLI_tdstHwElementDesc *p_stElement, float *d_xVertex);
 
+/* ---- the drawn actors' shadow map (GLI_HwShadow.glsl) ------------------------------- */
+
+#define GLI_C_lHwShadowMapSize      2048    /* texels a side: 2 cm over the engine's 40 m */
+#define GLI_C_lHwNbShadowRects      8       /* squares where the casters' shadows can fall */
+
+/* the points' bounding sphere (object space): the centre of their box, the farthest point's
+   distance; the casters' squares on the map are made from it */
+void __cdecl GLI_fn_vHwBoundingSphere(const GLI_tdstHwElementDesc *p_stElement, float *a4_xSphere);
+/* the shadow view's centre moved to whole texels: still casters keep their texels */
+void __cdecl GLI_fn_vHwSnapShadowView(float *a16_xShadow);
+/* a caster's square on the map (x min, y min, x max, y max in the view): its bounding sphere
+   through its object matrix and the view, widened by the shaders' search and filter; joined
+   with a square it meets, or with the last when all are taken. The new count */
+long __cdecl GLI_fn_lHwAddShadowRect(float a_a4_xRect[GLI_C_lHwNbShadowRects][4], long lNbRects,
+                                     const float *a16_xObject, const float *a4_xSphere, const float *a16_xShadow);
+
 /* ---- a draw's data, as the element shaders read it (GLI_HwLight.glsl) --------------- */
 
 /* a light of the per-draw data (GLI_HwLight.glsl: GLI_tdstHwLightData) */

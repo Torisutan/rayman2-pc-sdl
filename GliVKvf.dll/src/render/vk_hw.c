@@ -77,6 +77,8 @@ struct GLI_tdstHwElement_
     VkDeviceSize    ulIndexOffset;  /* in the chunk's buffer */
     long            lNbVertices;
     long            lNbIndices;
+    float           a4_xSphere[4];  /* its points' bounding sphere (GLI_fn_vHwBoundingSphere): the
+                                       shadow map's casters (vk_draw.c) */
 #if defined(WIDE_POINTERS)
     /* its bottom-level structure (VK_NULL_HANDLE: none yet, or none made) in a range of a
        structure chunk; the resident elements' list; the elements waiting for their build */
@@ -1078,6 +1080,7 @@ __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndex
     p_stHw->ulIndexOffset = p_stHw->ulOffset + ulVertexBytes;
     p_stHw->lNbVertices = p_stElement->lNbVertices;
     p_stHw->lNbIndices = 3 * p_stElement->lNbTriangles;
+    GLI_fn_vHwBoundingSphere(p_stElement, p_stHw->a4_xSphere);
 
     p_vVertices = GLI_fn_p_vBufferUpload(gs_a_stChunk[p_stHw->lChunk].hBuffer, p_stHw->ulOffset, ulVertexBytes);
     if ( p_vVertices != NULL )
@@ -1316,6 +1319,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetCamera(const GLI_tdstHwCamera *p_
     if ( p_stCamera != NULL )
     {
         gs_stCamera = *p_stCamera;
+        GLI_fn_vSetShadowView(gs_stCamera.stShadow.a16_xValue);
     }
 }
 
@@ -1383,6 +1387,12 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     if ( !lDrawn )
     {
         return 0;
+    }
+    if ( gs_stObject.ulFlags & GLI_C_ulHwObjectCastsShadow )
+    {
+        /* a drawn actor's: into the shadow map, where the shadows are not ray traced */
+        GLI_fn_vDrawHwCaster(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
+                             (uint32_t)hElement->lNbIndices, ulOffset, p_stData->a16_xObject, hElement->a4_xSphere);
     }
 #if defined(WIDE_POINTERS)
     /* only opaque draws cast: a blended glow or a colour-keyed cut-out would stop rays as a whole face */
