@@ -167,6 +167,7 @@ static VkShaderModule        gs_hHwMapVertexShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hHwPixelMapVertexShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hTLMapFragmentShader = VK_NULL_HANDLE;
 static VkShaderModule        gs_hHwMapFragmentShader = VK_NULL_HANDLE;
+static VkShaderModule        gs_hShadowMapFragmentShader = VK_NULL_HANDLE;  /* cut-out casters */
 static VkImage               gs_hShadowMap = VK_NULL_HANDLE;
 static VkDeviceMemory        gs_hShadowMapMemory = VK_NULL_HANDLE;
 static VkImageView           gs_hShadowMapView = VK_NULL_HANDLE;
@@ -886,13 +887,13 @@ static void fn_vChooseColorFormat(void)
    VK_NULL_HANDLE) when one cannot be made */
 static void fn_vCreateShadowMap(void)
 {
-    VkPushConstantRange stPush;
+    VkPushConstantRange a_stPush[2];
     VkPipelineLayoutCreateInfo stLayout;
     VkDescriptorSetLayout a_hSetLayout[2];
     VkSamplerCreateInfo stSampler;
-    VkPipelineShaderStageCreateInfo stStage;
+    VkPipelineShaderStageCreateInfo a_stStage[2];
     VkVertexInputBindingDescription a_stBinding[2];
-    VkVertexInputAttributeDescription a_stAttribute[2];
+    VkVertexInputAttributeDescription a_stAttribute[3];
     VkPipelineVertexInputStateCreateInfo stVertexInput;
     VkPipelineInputAssemblyStateCreateInfo stAssembly;
     VkViewport stViewport;
@@ -923,24 +924,31 @@ static void fn_vCreateShadowMap(void)
     stSampler.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     M_VK(CreateSampler)(GLI_g_hVKDevice, &stSampler, NULL, &gs_hShadowMapSampler);
 
-    stPush.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
-    stPush.offset = 0;
-    stPush.size = 16 * sizeof(float);
+    /* the view (vertex), a cut-out's alpha (fragment, GLI_HwShadow.frag) */
+    a_stPush[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    a_stPush[0].offset = 0;
+    a_stPush[0].size = 16 * sizeof(float);
+    a_stPush[1].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    a_stPush[1].offset = 16 * sizeof(float);
+    a_stPush[1].size = sizeof(float);
     a_hSetLayout[0] = gs_hSetLayout;
     a_hSetLayout[1] = gs_hHwSetLayout;
     memset(&stLayout, 0, sizeof(stLayout));
     stLayout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
     stLayout.setLayoutCount = 2;
     stLayout.pSetLayouts = a_hSetLayout;
-    stLayout.pushConstantRangeCount = 1;
-    stLayout.pPushConstantRanges = &stPush;
+    stLayout.pushConstantRangeCount = 2;
+    stLayout.pPushConstantRanges = a_stPush;
     M_VK(CreatePipelineLayout)(GLI_g_hVKDevice, &stLayout, NULL, &gs_hShadowMapLayout);
 
-    memset(&stStage, 0, sizeof(stStage));
-    stStage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    stStage.stage = VK_SHADER_STAGE_VERTEX_BIT;
-    stStage.module = gs_hShadowMapShader;
-    stStage.pName = "main";
+    memset(a_stStage, 0, sizeof(a_stStage));
+    a_stStage[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    a_stStage[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    a_stStage[0].module = gs_hShadowMapShader;
+    a_stStage[0].pName = "main";
+    a_stStage[1] = a_stStage[0];
+    a_stStage[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    a_stStage[1].module = gs_hShadowMapFragmentShader;
     /* binding 1: a morph's end element (GLI_HwShadow.vert), the start's for any other draw */
     a_stBinding[0].binding = 0;
     a_stBinding[0].stride = (uint32_t)GLI_C_ulHwVertexBytes;
@@ -954,11 +962,15 @@ static void fn_vCreateShadowMap(void)
     a_stAttribute[1] = a_stAttribute[0];
     a_stAttribute[1].location = 5;
     a_stAttribute[1].binding = 1;
+    a_stAttribute[2].location = 2;          /* the UV, for a cut-out caster */
+    a_stAttribute[2].binding = 0;
+    a_stAttribute[2].format = VK_FORMAT_R32G32_SFLOAT;
+    a_stAttribute[2].offset = 24;
     memset(&stVertexInput, 0, sizeof(stVertexInput));
     stVertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
     stVertexInput.vertexBindingDescriptionCount = 2;
     stVertexInput.pVertexBindingDescriptions = a_stBinding;
-    stVertexInput.vertexAttributeDescriptionCount = 2;
+    stVertexInput.vertexAttributeDescriptionCount = 3;
     stVertexInput.pVertexAttributeDescriptions = a_stAttribute;
     memset(&stAssembly, 0, sizeof(stAssembly));
     stAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
@@ -1003,8 +1015,8 @@ static void fn_vCreateShadowMap(void)
     memset(&stInfo, 0, sizeof(stInfo));
     stInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
     stInfo.pNext = &stRendering;
-    stInfo.stageCount = 1;
-    stInfo.pStages = &stStage;
+    stInfo.stageCount = 2;
+    stInfo.pStages = a_stStage;
     stInfo.pVertexInputState = &stVertexInput;
     stInfo.pInputAssemblyState = &stAssembly;
     stInfo.pViewportState = &stViewportState;
@@ -1041,6 +1053,9 @@ static void fn_vDestroyShadowMap(void)
         M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hTLMapFragmentShader, NULL);
         M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hHwMapFragmentShader, NULL);
     }
+    if ( gs_hShadowMapFragmentShader != VK_NULL_HANDLE )
+        M_VK(DestroyShaderModule)(GLI_g_hVKDevice, gs_hShadowMapFragmentShader, NULL);
+    gs_hShadowMapFragmentShader = VK_NULL_HANDLE;
     gs_hShadowMapPipeline = VK_NULL_HANDLE;
     gs_hShadowMapLayout = VK_NULL_HANDLE;
     gs_hShadowMapSampler = VK_NULL_HANDLE;
@@ -1249,9 +1264,10 @@ long __cdecl GLI_fn_bInitRenderer(void)
     gs_hHwPixelMapVertexShader = fn_hCreateShader(gs_a_ulHwElementPixelMapShader, sizeof(gs_a_ulHwElementPixelMapShader));
     gs_hTLMapFragmentShader = fn_hCreateShader(gs_a_ulTLMapFragmentShader, sizeof(gs_a_ulTLMapFragmentShader));
     gs_hHwMapFragmentShader = fn_hCreateShader(gs_a_ulHwMapFragmentShader, sizeof(gs_a_ulHwMapFragmentShader));
+    gs_hShadowMapFragmentShader = fn_hCreateShader(gs_a_ulShadowMapFragmentShader, sizeof(gs_a_ulShadowMapFragmentShader));
     if ( gs_hShadowMapShader == VK_NULL_HANDLE || gs_hHwMapVertexShader == VK_NULL_HANDLE
          || gs_hHwPixelMapVertexShader == VK_NULL_HANDLE || gs_hTLMapFragmentShader == VK_NULL_HANDLE
-         || gs_hHwMapFragmentShader == VK_NULL_HANDLE )
+         || gs_hHwMapFragmentShader == VK_NULL_HANDLE || gs_hShadowMapFragmentShader == VK_NULL_HANDLE )
     {
         SDL_Log("GliVK: the shadow map's shaders failed: no shadow map");
         fn_vDestroyShadowMap();
@@ -1662,6 +1678,8 @@ void __cdecl GLI_fn_vDrawHwCaster(VkBuffer hBuffer, VkDeviceSize ulVertexOffset,
     VkCommandBuffer hCommands = p_stFrame->hShadowCommands;
     VkBuffer a_hBuffer[2];
     VkDeviceSize a_ulOffset[2];
+    VkDescriptorSet hSet;
+    float xAlphaRef;
 
     if ( gs_hShadowMapPipeline == VK_NULL_HANDLE || gs_bShadows || gs_a16_xShadow[15] == 0.0f || !gs_bFrameOpen )
     {
@@ -1707,6 +1725,27 @@ void __cdecl GLI_fn_vDrawHwCaster(VkBuffer hBuffer, VkDeviceSize ulVertexOffset,
                                gs_stShadowView.a16_xShadow);
         gs_bShadowMapOpen = 1;
     }
+    /* a cut-out (alpha test, colour key, a texture with alpha) casts the texels the element
+       shader keeps; anything else every texel */
+    xAlphaRef = -1.0f;
+    hSet = gs_stWhite.a_hSet[0];
+    if ( gs_p_stTexture != NULL && gs_p_stTexture->bAlphaFormat
+         && (gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE] || gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE]) )
+    {
+        long lAddress = ((gs_a_ulStageState[GLI_D3DTSS_ADDRESSU] == GLI_D3DTADDRESS_CLAMP) ? 2 : 0)
+                      | ((gs_a_ulStageState[GLI_D3DTSS_ADDRESSV] == GLI_D3DTADDRESS_CLAMP) ? 1 : 0);
+
+        hSet = GLI_fn_hGetTextureSet(gs_p_stTexture, lAddress);
+        xAlphaRef = 0.5f / 255.0f;
+        if ( gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE]
+             && (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f > xAlphaRef )
+        {
+            xAlphaRef = (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f;
+        }
+    }
+    M_VK(CmdPushConstants)(hCommands, gs_hShadowMapLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 16 * sizeof(float),
+                           sizeof(float), &xAlphaRef);
+    M_VK(CmdBindDescriptorSets)(hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, gs_hShadowMapLayout, 0, 1, &hSet, 0, NULL);
     M_VK(CmdBindDescriptorSets)(hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, gs_hShadowMapLayout, 1, 1,
                                 &p_stFrame->hHwSet, 1, &ulDataOffset);
     fn_vElementBuffers(hBuffer, ulVertexOffset, hEndBuffer, ulEndVertexOffset, a_hBuffer, a_ulOffset);

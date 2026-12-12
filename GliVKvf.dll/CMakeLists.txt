@@ -74,7 +74,8 @@ foreach(szMap "GLI_HwShadow.vert|GLI_HwShadow.vert|"
               "GLI_HwElementMap.vert|GLI_HwElement.vert|-DGLI_HW_SHADOW_MAP"
               "GLI_HwElementPixelMap.vert|GLI_HwElement.vert|-DGLI_HW_PIXEL;-DGLI_HW_SHADOW_MAP"
               "GLI_TLVertexMap.frag|GLI_TLVertex.frag|-DGLI_HW_SHADOW_MAP"
-              "GLI_HwElementMap.frag|GLI_HwElement.frag|-DGLI_HW_SHADOW_MAP")
+              "GLI_HwElementMap.frag|GLI_HwElement.frag|-DGLI_HW_SHADOW_MAP"
+              "GLI_HwShadow.frag|GLI_HwShadow.frag|")
   string(REPLACE "|" ";" lMap "${szMap}")
   list(GET lMap 0 szOut)
   list(GET lMap 1 szShader)
@@ -96,7 +97,7 @@ endforeach()
 set(R2_VK_SHADER_H ${R2_VK_GEN}/GLI_Shaders.h)
 add_custom_command(OUTPUT ${R2_VK_SHADER_H}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_VK_SHADER_H}"
-          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader$<SEMICOLON>gs_a_ulHwElementShader$<SEMICOLON>gs_a_ulToneMapVertexShader$<SEMICOLON>gs_a_ulToneMapFragmentShader$<SEMICOLON>gs_a_ulHwFragmentShader$<SEMICOLON>gs_a_ulHwElementCheckShader$<SEMICOLON>gs_a_ulHwElementPixelShader$<SEMICOLON>gs_a_ulHwShadowFragmentShader$<SEMICOLON>gs_a_ulShadowMapShader$<SEMICOLON>gs_a_ulHwElementMapShader$<SEMICOLON>gs_a_ulHwElementPixelMapShader$<SEMICOLON>gs_a_ulTLMapFragmentShader$<SEMICOLON>gs_a_ulHwMapFragmentShader"
+          "-DNAMES=gs_a_ulTLVertexShader$<SEMICOLON>gs_a_ulTLFragmentShader$<SEMICOLON>gs_a_ulHwElementShader$<SEMICOLON>gs_a_ulToneMapVertexShader$<SEMICOLON>gs_a_ulToneMapFragmentShader$<SEMICOLON>gs_a_ulHwFragmentShader$<SEMICOLON>gs_a_ulHwElementCheckShader$<SEMICOLON>gs_a_ulHwElementPixelShader$<SEMICOLON>gs_a_ulHwShadowFragmentShader$<SEMICOLON>gs_a_ulShadowMapShader$<SEMICOLON>gs_a_ulHwElementMapShader$<SEMICOLON>gs_a_ulHwElementPixelMapShader$<SEMICOLON>gs_a_ulTLMapFragmentShader$<SEMICOLON>gs_a_ulHwMapFragmentShader$<SEMICOLON>gs_a_ulShadowMapFragmentShader"
           "-DFILES=$<JOIN:${R2_VK_SPV},$<SEMICOLON>>"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake
   DEPENDS ${R2_VK_SPV} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed_spv.cmake
