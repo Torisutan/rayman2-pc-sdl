@@ -310,15 +310,29 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, cons
     gs_lNbObjectLights = lNbLights;
 }
 
-__declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
-                                                                         const GLI_tdstHwDraw *p_stDraw)
+/* an element's draw, a morph's when hEnd is not NULL (its ratio xRatio) */
+static long fn_bSendElement(GLI_tdxHandleToHwElement hElement, GLI_tdxHandleToHwElement hEnd, float xRatio,
+                            long lMaterial, const GLI_tdstHwDraw *p_stDraw)
 {
     uint64_t ulBytes;
+    GLuint uiEndBuffer = 0;
+    GLintptr ulEndVertexOffset = 0;
 
     if ( hElement == NULL || !GLI_fn_bHwDrawable(lMaterial, p_stDraw)
          || hElement->lChunk < 0 || hElement->lChunk >= gs_lNbChunks || gs_a_stChunk[hElement->lChunk].uiBuffer == 0 )
     {
         return 0;
+    }
+    if ( hEnd != NULL )
+    {
+        /* the end element's vertices in the start's order (the engine checked their faces) */
+        if ( hEnd->lChunk < 0 || hEnd->lChunk >= gs_lNbChunks || gs_a_stChunk[hEnd->lChunk].uiBuffer == 0
+             || hEnd->lNbVertices != hElement->lNbVertices )
+        {
+            return 0;
+        }
+        uiEndBuffer = gs_a_stChunk[hEnd->lChunk].uiBuffer;
+        ulEndVertexOffset = (GLintptr)hEnd->ulOffset;
     }
     ulBytes = GLI_fn_ulHwDrawDataBytes(p_stDraw, gs_lNbObjectLights);
     if ( ulBytes > sizeof(gs_a_ulDrawData) )
@@ -327,9 +341,28 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     }
     GLI_fn_vHwBuildDrawData((GLI_tdstHwDrawData *)gs_a_ulDrawData, &gs_stCamera, &gs_stObject, gs_a_stObjectLight,
                             gs_lNbObjectLights, p_stDraw);
+    if ( hEnd != NULL )
+    {
+        memcpy(&((GLI_tdstHwDrawData *)gs_a_ulDrawData)->a4_ulLights[3], &xRatio, sizeof(float));
+    }
     return GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].uiBuffer, (GLintptr)hElement->ulOffset,
-                                 (GLintptr)hElement->ulIndexOffset, hElement->lNbIndices, gs_a_ulDrawData,
+                                 (GLintptr)hElement->ulIndexOffset, hElement->lNbIndices,
+                                 uiEndBuffer, ulEndVertexOffset, gs_a_ulDrawData,
                                  (GLsizeiptr)ulBytes, (GLsizeiptr)sizeof(GLI_tdstHwDrawData), p_stDraw->lCull,
                                  gs_stCamera.a4_xClipWindow,
                                  (gs_stObject.ulFlags & GLI_C_ulHwObjectCastsShadow) ? hElement->a4_xSphere : NULL);
+}
+
+__declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
+                                                                         const GLI_tdstHwDraw *p_stDraw)
+{
+    return fn_bSendElement(hElement, NULL, 0.0f, lMaterial, p_stDraw);
+}
+
+/* a morph's element: hStart's points and normals moved towards hEnd's by xRatio (hwdrv_st.h) */
+__declspec(dllexport) long __cdecl GLI_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart,
+                                                                       GLI_tdxHandleToHwElement hEnd, MTH_tdxReal xRatio,
+                                                                       long lMaterial, const GLI_tdstHwDraw *p_stDraw)
+{
+    return fn_bSendElement(hStart, hEnd, xRatio, lMaterial, p_stDraw);
 }

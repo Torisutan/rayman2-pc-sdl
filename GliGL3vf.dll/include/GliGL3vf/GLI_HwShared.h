@@ -94,7 +94,8 @@ typedef struct GLI_tdstHwDrawData_
     float           a4_xFog[4];         /* the fog ramp: offset, slope, end, the far alpha's bits */
     uint32_t        a4_ulFlags[4];      /* fog per point, alpha per point, start colours, CPU terms */
     uint32_t        a4_ulLights[4];     /* the lights' count, their first word after the header; the
-                                           driver's own (GL: the points' first word in the buffer) */
+                                           driver's own (GL: the points' first word in the buffer); a
+                                           morph's ratio's bits (0: not a morph) */
 } GLI_tdstHwDrawData;
 /* per point after it: packed colour, fog, start colour (4 x 16 bits); then the object's lights */
 #define GLI_C_lHwPointWords         4

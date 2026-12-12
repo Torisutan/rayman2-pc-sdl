@@ -96,6 +96,8 @@ static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in us
 #define C_lAttribHwUV       2
 #define C_lAttribHwTangent  3
 #define C_lAttribHwPoint    4
+#define C_lAttribHwEndPosition  5   /* a morph's end element (GLI_DRV_xSendElementMorphTriangles) */
+#define C_lAttribHwEndNormal    6
 #define C_lHwPointsUnit     1           /* the texture unit of the points (the texture's is 0) */
 #define C_lHwPoints4Unit    2           /* the same words four at a time */
 #define C_ulHwRingSize      0x400000u   /* 4 MB, begun anew (orphaned) when full */
@@ -268,6 +270,8 @@ typedef struct GLI_tdstGLHwDraw_
     GLI_tdstGLProgram *p_stProgram;
     GLuint             uiBuffer;            /* the element's vertices and indices */
     GLintptr           ulVertexOffset;
+    GLuint             uiEndBuffer;         /* a morph's end element's vertices (0: not a morph) */
+    GLintptr           ulEndVertexOffset;
     GLintptr           ulIndexOffset;
     long               lNbIndices;
     GLintptr           ulDataOffset;        /* its data in the ring */
@@ -294,6 +298,7 @@ typedef struct GLI_tdstGLHwBound_
     GLuint             uiBuffer;
     long               lCull;
     GLint              a4_iScissor[4];
+    long               bMorph;              /* the end element's vertex attributes on */
 } GLI_tdstGLHwBound;
 
 static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound);
@@ -516,7 +521,8 @@ static long fn_bLinkProgram(GLI_tdstGLProgram *p_stProgram, GLuint uiVertex, GLu
    refused (the PC branch draws it) */
 static void fn_vInitHwRenderer(void)
 {
-    static const char *const a_szAttribute[5] = { "a_Position", "a_Normal", "a_UV", "a_Tangent", "a_Point" };
+    static const char *const a_szAttribute[7] = { "a_Position", "a_Normal", "a_UV", "a_Tangent", "a_Point",
+                                                  "a_EndPosition", "a_EndNormal" };
     GLint iMaxTexels = 0;
     GLuint uiBlock;
     long lProgram;
@@ -533,7 +539,7 @@ static void fn_vInitHwRenderer(void)
                           fn_uiCompileShader(GL_VERTEX_SHADER, "#define GLI_GL\n#define GLI_HW_SHADOW_MAP\n",
                                              gs_szHwLightShader, gs_szHwShadowShade, gs_szHwElementShader, NULL),
                           fn_uiCompileShader(GL_FRAGMENT_SHADER, "#define GLI_GL\n#define GLI_HW_SHADOW_MAP\n",
-                                             gs_szHwShadowShade, gs_szTLFragmentShader, NULL), a_szAttribute, 5) )
+                                             gs_szHwShadowShade, gs_szTLFragmentShader, NULL), a_szAttribute, 7) )
     {
         SDL_Log("GliGL3: the elements' shaders do not build: the PC branch draws them");
         return;
@@ -543,7 +549,7 @@ static void fn_vInitHwRenderer(void)
                                              gs_szHwLightShader, gs_szHwShadowShade, gs_szHwElementShader, NULL),
                           fn_uiCompileShader(GL_FRAGMENT_SHADER, "#define GLI_GL\n#define GLI_HW_PIXEL\n#define GLI_HW_SHADOW_MAP\n",
                                              gs_szHwLightShader, gs_szHwShadowShade, gs_szHwFragmentShader, NULL),
-                          a_szAttribute, 5) )
+                          a_szAttribute, 7) )
     {
         SDL_Log("GliGL3: the per-pixel lighting shaders do not build: the elements are lit per point");
     }
@@ -566,7 +572,7 @@ static void fn_vInitHwRenderer(void)
     if ( fn_bLinkProgram(&gs_stHwShadowProgram,
                          fn_uiCompileShader(GL_VERTEX_SHADER, "#define GLI_GL\n", gs_szHwLightShader,
                                             gs_szHwShadowShader, NULL),
-                         fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szHwShadowFragmentShader, NULL), a_szAttribute, 1) )
+                         fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szHwShadowFragmentShader, NULL), a_szAttribute, 7) )
     {
         uiBlock = M_GL(GetUniformBlockIndex)(gs_stHwShadowProgram.uiProgram, "GLI_tdstHwDrawData");
         M_GL(UniformBlockBinding)(gs_stHwShadowProgram.uiProgram, uiBlock, 0);
@@ -1067,11 +1073,14 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
                 at their offsets, culled as asked, inside the clip window; kept back with its
                 states and staged data until GLI_fn_vFlushDraws (bCaster: a drawn actor's,
                 which casts the actors' shadow: a4_xCasterSphere, its bounding sphere; NULL: not
-                one). 0: not drawn (no element program, data too
-                large), the PC branch draws it.
+                one). A morph's end element (uiEndBuffer, ulEndVertexOffset; 0: not one)
+                has the start element's vertices in the same order, the ratio in the
+                data. 0: not drawn (no element program, data too large), the PC branch
+                draws it.
  ----------------------------------------------------------------------------------------
  */
 long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
+                                   GLuint uiEndBuffer, GLintptr ulEndVertexOffset,
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
                                    const float *a4_xClipWindow, const float *a4_xCasterSphere)
 {
@@ -1139,6 +1148,8 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     }
     p_stHwDraw->uiBuffer = uiBuffer;
     p_stHwDraw->ulVertexOffset = ulVertexOffset;
+    p_stHwDraw->uiEndBuffer = uiEndBuffer;
+    p_stHwDraw->ulEndVertexOffset = ulEndVertexOffset;
     p_stHwDraw->ulIndexOffset = ulIndexOffset;
     p_stHwDraw->lNbIndices = lNbIndices;
     p_stHwDraw->ulDataOffset = ulOffset;
@@ -1167,6 +1178,7 @@ static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound)
     p_stBound->lCull = -1;
     p_stBound->a4_iScissor[0] = p_stBound->a4_iScissor[1] = -1;
     p_stBound->a4_iScissor[2] = p_stBound->a4_iScissor[3] = -1;
+    p_stBound->bMorph = 1;      /* unknown: the next draw that is not a morph turns them off */
 }
 
 void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow)
@@ -1311,6 +1323,17 @@ static void fn_vDrawShadowMap(void)
             continue;
         }
         M_GL(BindBufferRange)(GL_UNIFORM_BUFFER, 0, gs_uiHwRing, p_stHwDraw->ulDataOffset, p_stHwDraw->ulHeaderBytes);
+        if ( p_stHwDraw->uiEndBuffer != 0 )
+        {
+            M_GL(EnableVertexAttribArray)(C_lAttribHwEndPosition);
+            M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiEndBuffer);
+            M_GL(VertexAttribPointer)(C_lAttribHwEndPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                                      (const void *)(p_stHwDraw->ulEndVertexOffset + 0));
+        }
+        else
+        {
+            M_GL(DisableVertexAttribArray)(C_lAttribHwEndPosition);
+        }
         M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiBuffer);
         M_GL(VertexAttribPointer)(C_lAttribHwPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
                                   (const void *)(p_stHwDraw->ulVertexOffset + 0));
@@ -1331,6 +1354,7 @@ static void fn_vDrawShadowMap(void)
                                                     p_stHwDraw->a4_xSphere, a16_xShadow);
     }
     /* the frame's target again; every state the draws set is set again (the cache unknown) */
+    M_GL(DisableVertexAttribArray)(C_lAttribHwEndPosition);
     M_GL(ColorMask)(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     M_GL(Disable)(GL_POLYGON_OFFSET_FILL);
     M_GL(BindFramebuffer)(GL_FRAMEBUFFER, 0);
@@ -1393,6 +1417,27 @@ static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound
     }
     M_GL(BindBufferRange)(GL_UNIFORM_BUFFER, 0, gs_uiHwRing, p_stHwDraw->ulDataOffset, p_stHwDraw->ulHeaderBytes);
 
+    /* a morph's end element's points and normals (the start's vertex order) */
+    if ( p_stHwDraw->uiEndBuffer != 0 )
+    {
+        if ( !p_stBound->bMorph )
+        {
+            p_stBound->bMorph = 1;
+            M_GL(EnableVertexAttribArray)(C_lAttribHwEndPosition);
+            M_GL(EnableVertexAttribArray)(C_lAttribHwEndNormal);
+        }
+        M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiEndBuffer);
+        M_GL(VertexAttribPointer)(C_lAttribHwEndPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                                  (const void *)(p_stHwDraw->ulEndVertexOffset + 0));
+        M_GL(VertexAttribPointer)(C_lAttribHwEndNormal, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                                  (const void *)(p_stHwDraw->ulEndVertexOffset + 12));
+    }
+    else if ( p_stBound->bMorph )
+    {
+        p_stBound->bMorph = 0;
+        M_GL(DisableVertexAttribArray)(C_lAttribHwEndPosition);
+        M_GL(DisableVertexAttribArray)(C_lAttribHwEndNormal);
+    }
     /* the element's vertices at their offset (a base vertex per draw, from one set of
        vertex attributes per chunk, drew nothing on an Intel UHD 620) */
     M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiBuffer);

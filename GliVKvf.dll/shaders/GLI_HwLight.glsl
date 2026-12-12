@@ -40,7 +40,8 @@ layout(std140) uniform GLI_tdstHwDrawData
     uvec4 v_Flags;          /* x: fog per point, y: alpha per point, z: start colours,
                                w: the CPU's colours hold terms not computed here */
     uvec4 v_Lights;         /* x: count, y: the first light's word after the points' first,
-                               z: the points' first word in u_Points */
+                               z: the points' first word in u_Points, w: a morph's ratio's bits
+                               (GLI_DRV_xSendElementMorphTriangles; 0: not a morph) */
 } d;
 /* per point: packed colour, fog, start colour (4 x 16 bits); then the object's lights. The
    same words also four at a time (u_Points4: the ring as 16-byte texels; the points' first
@@ -70,7 +71,8 @@ layout(set = 1, binding = 0, std430) readonly buffer GLI_tdstHwDrawData
     vec4  v_Fog;            /* the fog ramp (GLI_DRV_vComputeFogEffect): offset, slope, end, the far alpha's bits */
     uvec4 v_Flags;          /* x: fog per point, y: alpha per point, z: start colours,
                                w: the CPU's colours hold terms not computed here */
-    uvec4 v_Lights;         /* x: count, y: the first light's word in a_ulPoint */
+    uvec4 v_Lights;         /* x: count, y: the first light's word in a_ulPoint, w: a morph's
+                               ratio's bits (GLI_DRV_xSendElementMorphTriangles; 0: not a morph) */
     uint  a_ulPoint[];      /* per point: packed colour, fog, start colour (4 x 16 bits);
                                then the object's lights, GLI_tdstHwLightData each */
 } d;
