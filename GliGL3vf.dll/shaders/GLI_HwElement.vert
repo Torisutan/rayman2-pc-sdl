@@ -13,6 +13,8 @@
   y is turned over as in GLI_TLVertex.vert, and the depth d = 1 / (w * k) is written as
   z = 2 - w * k (z / w = 2 d - 1). The colours: the lighting of the PC light pipeline from
   the points' start colour (GLI_HwLight.glsl), or the CPU's for a draw lit on the CPU.
+  Built with GLI_HW_PIXEL, it also hands the fragment shader GLI_HwElement.frag what the
+  lighting takes, to light each pixel.
 
   No #version line: the driver passes its own first (ogl_draw.c).
  ----------------------------------------------------------------------------------------
@@ -26,6 +28,13 @@ uniform vec2 u_ScreenSize;
 out vec4 v_Color;
 out vec2 v_UV;
 out float v_Fog;
+#ifdef GLI_HW_PIXEL
+/* per-pixel lighting (GLI_HwElement.frag): what the lighting takes at the point */
+out vec4 v_Start;
+out vec3 v_Object;
+out vec3 v_Normal;
+out vec3 v_Camera;
+#endif
 void main()
 {
     vec4 cam = d.m_View * (d.m_Object * vec4(a_Position, 1.0));
@@ -48,4 +57,10 @@ void main()
     v_Color = vec4((uvec4(ulColor) >> uvec4(16u, 8u, 0u, 24u)) & 0xffu) / 255.0;
     v_UV = (a_UV + d.v_UV.xy) * d.v_UV.zw;
     v_Fog = d.v_Flags.x != 0u ? float(ulFog) / 255.0 : 1.0;
+#ifdef GLI_HW_PIXEL
+    v_Start = GLI_fn_vStartColor(a_Point);
+    v_Object = a_Position;
+    v_Normal = a_Normal;
+    v_Camera = cam.xyz;
+#endif
 }

@@ -21,7 +21,8 @@
     CULLMODE (none), DITHERENABLE, SPECULARENABLE (off), filters (linear): fixed
 
   The hardware branch's resident elements (ogl_hw.c) are drawn here too, under the same
-  states, by a second program (GLI_HwElement.vert with the same fragment shader): their
+  states, by a second program (GLI_HwElement.vert with the same fragment shader; with
+  per-pixel lighting on, a third: GLI_HwElement.vert and .frag built with GLI_HW_PIXEL): their
   per-draw data goes into a ring buffer, its header read as a uniform block and its points
   and lights as a texture buffer. The element draws add culling, the clip window as a
   scissor and the near plane as a clip distance; every draw of the PC branch selects its own
@@ -84,6 +85,7 @@ typedef struct GLI_tdstGLProgram_
 
 static GLI_tdstGLProgram gs_stTLProgram;    /* the PC branch's pre-transformed vertices */
 static GLI_tdstGLProgram gs_stHwProgram;    /* the resident elements (ogl_hw.c) */
+static GLI_tdstGLProgram gs_stHwPixelProgram;   /* the same, lit per pixel */
 static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in use */
 
 /* the resident elements' draws: their vertex array, the ring of per-draw data */
@@ -94,6 +96,9 @@ static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in us
 #define C_lAttribHwPoint    4
 #define C_lHwPointsUnit     1           /* the texture unit of the points (the texture's is 0) */
 #define C_ulHwRingSize      0x400000u   /* 4 MB, begun anew (orphaned) when full */
+/* the engine's quality of per-pixel lighting (GLD_PC_C_lQualityPixelLighting, as the Vulkan
+   driver's C_lVKQualityPixelLighting): 1, the resident elements lit per pixel */
+#define C_lGLQualityPixelLighting 4
 static GLuint gs_uiHwVertexArray = 0;
 static GLuint gs_uiHwRing = 0;
 static GLuint gs_uiHwPoints = 0;        /* the ring as a texture buffer of 32-bit words */
@@ -242,7 +247,7 @@ static void fn_vSelectProgram(GLI_tdstGLProgram *p_stProgram)
         return;
     }
     M_GL(UseProgram)(p_stProgram->uiProgram);
-    if ( p_stProgram == &gs_stHwProgram )
+    if ( p_stProgram != &gs_stTLProgram )
     {
         M_GL(BindVertexArray)(gs_uiHwVertexArray);
         M_GL(Enable)(GL_CLIP_DISTANCE0);
@@ -417,6 +422,7 @@ static void fn_vInitHwRenderer(void)
     static const char *const a_szAttribute[5] = { "a_Position", "a_Normal", "a_UV", "a_Tangent", "a_Point" };
     GLint iMaxTexels = 0;
     GLuint uiBlock;
+    long lProgram;
 
     gs_ulHwRingSize = C_ulHwRingSize;
     M_GL(GetIntegerv)(GL_MAX_TEXTURE_BUFFER_SIZE, &iMaxTexels);
@@ -434,9 +440,32 @@ static void fn_vInitHwRenderer(void)
         SDL_Log("GliGL3: the elements' shaders do not build: the PC branch draws them");
         return;
     }
-    uiBlock = M_GL(GetUniformBlockIndex)(gs_stHwProgram.uiProgram, "GLI_tdstHwDrawData");
-    M_GL(UniformBlockBinding)(gs_stHwProgram.uiProgram, uiBlock, 0);
-    M_GL(Uniform1i)(M_GL(GetUniformLocation)(gs_stHwProgram.uiProgram, "u_Points"), C_lHwPointsUnit);
+    if ( !fn_bLinkProgram(&gs_stHwPixelProgram,
+                          fn_uiCompileShader(GL_VERTEX_SHADER, "#define GLI_GL\n#define GLI_HW_PIXEL\n",
+                                             gs_szHwLightShader, gs_szHwElementShader, NULL),
+                          fn_uiCompileShader(GL_FRAGMENT_SHADER, "#define GLI_GL\n#define GLI_HW_PIXEL\n",
+                                             gs_szHwLightShader, gs_szHwFragmentShader, NULL), a_szAttribute, 5) )
+    {
+        SDL_Log("GliGL3: the per-pixel lighting shaders do not build: the elements are lit per point");
+    }
+    for ( lProgram = 0 ; lProgram < 2 ; lProgram++ )
+    {
+        GLuint uiProgram = lProgram == 0 ? gs_stHwProgram.uiProgram : gs_stHwPixelProgram.uiProgram;
+
+        if ( uiProgram == 0 )
+        {
+            continue;
+        }
+        M_GL(UseProgram)(uiProgram);
+        uiBlock = M_GL(GetUniformBlockIndex)(uiProgram, "GLI_tdstHwDrawData");
+        M_GL(UniformBlockBinding)(uiProgram, uiBlock, 0);
+        M_GL(Uniform1i)(M_GL(GetUniformLocation)(uiProgram, "u_Points"), C_lHwPointsUnit);
+    }
+    /* the Lighting page's per-pixel row: active with the program that lights per pixel */
+    if ( GLI_g_SetQualityLimit != NULL )
+    {
+        GLI_g_SetQualityLimit(C_lGLQualityPixelLighting, gs_stHwPixelProgram.uiProgram != 0 ? 1 : 0);
+    }
     M_GL(GetIntegerv)(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &gs_iHwRingAlign);
     if ( gs_iHwRingAlign < 16 )
     {
@@ -919,6 +948,7 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
                                    const float *a4_xClipWindow)
 {
+    GLI_tdstGLProgram *p_stProgram = &gs_stHwProgram;
     GLintptr ulOffset;
     long lLeft, lRight, lTop, lBottom;
     float xScaleX, xScaleY;
@@ -949,14 +979,19 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     GLI_fn_vFlushDraws(0);
 #endif /* RAYMAN2_PERFORMANCE */
     PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
-    fn_vSelectProgram(&gs_stHwProgram);
+    if ( gs_stHwPixelProgram.uiProgram != 0 && GLI_g_GetQuality != NULL
+         && GLI_g_GetQuality(C_lGLQualityPixelLighting) == 1 )
+    {
+        p_stProgram = &gs_stHwPixelProgram;
+    }
+    fn_vSelectProgram(p_stProgram);
 #if defined(RAYMAN2_PERFORMANCE)
     fn_vCaptureStates(&stDraw);
     fn_vApplyStates(&stDraw);
 #else
     fn_vApplyStates();
 #endif /* RAYMAN2_PERFORMANCE */
-    M_GL(Uniform2f)(gs_stHwProgram.iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
+    M_GL(Uniform2f)(p_stProgram->iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
     if ( lCull == GLI_C_lHwCullNone )
     {
         M_GL(Disable)(GL_CULL_FACE);
@@ -1011,6 +1046,10 @@ static void fn_vCloseHwRenderer(void)
     {
         M_GL(DeleteProgram)(gs_stHwProgram.uiProgram);
     }
+    if ( gs_stHwPixelProgram.uiProgram != 0 )
+    {
+        M_GL(DeleteProgram)(gs_stHwPixelProgram.uiProgram);
+    }
     if ( gs_uiHwVertexArray != 0 )
     {
         M_GL(DeleteVertexArrays)(1, &gs_uiHwVertexArray);
@@ -1024,6 +1063,7 @@ static void fn_vCloseHwRenderer(void)
         M_GL(DeleteBuffers)(1, &gs_uiHwRing);
     }
     memset(&gs_stHwProgram, 0, sizeof(gs_stHwProgram));
+    memset(&gs_stHwPixelProgram, 0, sizeof(gs_stHwPixelProgram));
     gs_uiHwVertexArray = gs_uiHwPoints = gs_uiHwRing = 0;
     gs_ulHwRingSize = gs_ulHwRingUsed = 0;
 }
