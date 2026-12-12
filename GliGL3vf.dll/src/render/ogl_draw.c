@@ -124,6 +124,7 @@ static float gs_a4_xShadowRect[GLI_C_lHwNbShadowRects][4];  /* x min, y min, x m
 static long gs_lNbShadowRects = 0;
 static GLI_tdstGLProgram gs_stHwShadowProgram;
 static GLint gs_iUShadow = -1;          /* the program's u_Shadow */
+static GLint gs_iUShadowAlphaRef = -1;  /* its u_AlphaRef (GLI_HwShadow.frag) */
 static GLuint gs_uiShadowFramebuffer = 0;
 static GLuint gs_uiShadowMap = 0;       /* the depth texture */
 static long gs_bShadowMapFailed = 0;    /* the target could not be made: no map */
@@ -280,6 +281,8 @@ typedef struct GLI_tdstGLHwDraw_
     GLint              a4_iScissor[4];      /* x, y, width, height */
     long               bCaster;             /* a drawn actor's: casts the actors' shadow */
     float              a4_xSphere[4];       /* then its bounding sphere, object space */
+    GLuint             uiCutTexture;        /* and a cut-out's texture (0: it casts whole) */
+    float              xCutAlphaRef;        /* the alpha its texels cast from */
 #if defined(RAYMAN2_PERFORMANCE)
     long               lFrameDraw;          /* the PC branch's draws kept back before it */
 #endif /* RAYMAN2_PERFORMANCE */
@@ -577,6 +580,9 @@ static void fn_vInitHwRenderer(void)
         uiBlock = M_GL(GetUniformBlockIndex)(gs_stHwShadowProgram.uiProgram, "GLI_tdstHwDrawData");
         M_GL(UniformBlockBinding)(gs_stHwShadowProgram.uiProgram, uiBlock, 0);
         gs_iUShadow = M_GL(GetUniformLocation)(gs_stHwShadowProgram.uiProgram, "u_Shadow");
+        gs_iUShadowAlphaRef = M_GL(GetUniformLocation)(gs_stHwShadowProgram.uiProgram, "u_AlphaRef");
+        M_GL(UseProgram)(gs_stHwShadowProgram.uiProgram);
+        M_GL(Uniform1i)(M_GL(GetUniformLocation)(gs_stHwShadowProgram.uiProgram, "u_Texture"), 0);
     }
     else
     {
@@ -1156,9 +1162,22 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     p_stHwDraw->ulHeaderBytes = ulHeaderBytes;
     p_stHwDraw->lCull = lCull;
     p_stHwDraw->bCaster = a4_xCasterSphere != NULL;
+    p_stHwDraw->uiCutTexture = 0;
     if ( a4_xCasterSphere != NULL )
     {
         memcpy(p_stHwDraw->a4_xSphere, a4_xCasterSphere, sizeof(p_stHwDraw->a4_xSphere));
+        /* a cut-out (alpha test, colour key) casts the texels the element shader keeps */
+        if ( gs_p_stTexture != NULL && gs_p_stTexture->bAlphaFormat
+             && (gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE] || gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE]) )
+        {
+            p_stHwDraw->uiCutTexture = gs_p_stTexture->uiName;
+            p_stHwDraw->xCutAlphaRef = 0.5f / 255.0f;
+            if ( gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE]
+                 && (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f > p_stHwDraw->xCutAlphaRef )
+            {
+                p_stHwDraw->xCutAlphaRef = (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f;
+            }
+        }
     }
     p_stHwDraw->a4_iScissor[0] = (GLint)lLeft;
     p_stHwDraw->a4_iScissor[1] = (GLint)(gs_lDrawableHeight - lBottom);
@@ -1277,6 +1296,7 @@ static void fn_vDrawShadowMap(void)
 {
     float a16_xShadow[16];
     GLuint uiBuffer = 0;
+    GLuint uiCutTexture = 0;
     long i;
 
     if ( gs_stHwShadowProgram.uiProgram == 0 || gs_a16_xShadow[15] == 0.0f || gs_lNbHwDraws == 0 )
@@ -1298,6 +1318,7 @@ static void fn_vDrawShadowMap(void)
     M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiShadowFramebuffer);
     M_GL(Viewport)(0, 0, C_lShadowMapSize, C_lShadowMapSize);
     M_GL(UseProgram)(gs_stHwShadowProgram.uiProgram);
+    M_GL(ActiveTexture)(GL_TEXTURE0);         /* the cut-outs' textures (u_Texture) */
     gs_p_stProgram = &gs_stHwShadowProgram;
     M_GL(UniformMatrix4fv)(gs_iUShadow, 1, GL_FALSE, a16_xShadow);
     M_GL(BindVertexArray)(gs_uiHwVertexArray);
@@ -1337,6 +1358,17 @@ static void fn_vDrawShadowMap(void)
         M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiBuffer);
         M_GL(VertexAttribPointer)(C_lAttribHwPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
                                   (const void *)(p_stHwDraw->ulVertexOffset + 0));
+        M_GL(VertexAttribPointer)(C_lAttribHwUV, 2, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                                  (const void *)(p_stHwDraw->ulVertexOffset + 24));
+        if ( p_stHwDraw->uiCutTexture != uiCutTexture )
+        {
+            uiCutTexture = p_stHwDraw->uiCutTexture;
+            if ( uiCutTexture != 0 )
+            {
+                M_GL(BindTexture)(GL_TEXTURE_2D, uiCutTexture);
+            }
+        }
+        M_GL(Uniform1f)(gs_iUShadowAlphaRef, uiCutTexture != 0 ? p_stHwDraw->xCutAlphaRef : -1.0f);
         if ( p_stHwDraw->uiBuffer != uiBuffer )
         {
             uiBuffer = p_stHwDraw->uiBuffer;
@@ -1513,6 +1545,7 @@ static void fn_vCloseHwRenderer(void)
     gs_bShadowMapFailed = 0;
     gs_bShadowed = 0;
     gs_iUShadow = -1;
+    gs_iUShadowAlphaRef = -1;
     if ( gs_uiHwVertexArray != 0 )
     {
         M_GL(DeleteVertexArrays)(1, &gs_uiHwVertexArray);

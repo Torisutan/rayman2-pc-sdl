@@ -34,7 +34,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   sharp close to the ground and softer higher up. The Vulkan renderer does the same on graphics
   cards without ray tracing, and with Per-pixel lighting off.
   Shape-changing objects such as the butterflies' flapping wings and the waving flags now cast
-  the shadow-map shadows too, and Per-pixel lighting lights them like the rest.
+  the shadow-map shadows too, and Per-pixel lighting lights them like the rest. See-through parts
+  of characters and objects no longer cast solid shadows with the OpenGL renderer.
 - **Ambient occlusion** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini
   `AmbientOcclusion` 0, 1; graphics cards with ray tracing): corners, crevices and the ground
   under overhangs are darkened where short traced rays find nearby surfaces. Costs a few
