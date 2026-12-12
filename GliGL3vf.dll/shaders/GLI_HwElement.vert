@@ -28,6 +28,11 @@ uniform vec2 u_ScreenSize;
 out vec4 v_Color;
 out vec2 v_UV;
 out float v_Fog;
+#ifdef GLI_HW_SHADOW_MAP
+/* the drawn actors' shadow (GLI_HwShadow.glsl): the point in the shadow map's view */
+uniform mat4 u_Shadow;
+out vec3 v_Shadow;
+#endif
 #ifdef GLI_HW_PIXEL
 /* per-pixel lighting (GLI_HwElement.frag): what the lighting takes at the point */
 out vec4 v_Start;
@@ -37,7 +42,8 @@ out vec3 v_Camera;
 #endif
 void main()
 {
-    vec4 cam = d.m_View * (d.m_Object * vec4(a_Position, 1.0));
+    vec4 stWorld = d.m_Object * vec4(a_Position, 1.0);
+    vec4 cam = d.m_View * stWorld;
     vec4 clip = d.m_Projection * cam;
     float k = 1.0 / (clip.z + d.v_Params.x * clip.w);
     vec2 xy = vec2((clip.x + 0.5 * clip.w) / u_ScreenSize.x * 2.0 - clip.w,
@@ -57,6 +63,16 @@ void main()
     v_Color = vec4((uvec4(ulColor) >> uvec4(16u, 8u, 0u, 24u)) & 0xffu) / 255.0;
     v_UV = (a_UV + d.v_UV.xy) * d.v_UV.zw;
     v_Fog = d.v_Flags.x != 0u ? float(ulFog) / 255.0 : 1.0;
+#ifdef GLI_HW_SHADOW_MAP
+    {
+        /* the point moved 5 cm out along its normal, 2.5 of the map's texels: no surface
+           reads its own depth as a caster's (GLI_HwShadow.glsl) */
+        vec3 stNormal = mat3(d.m_Object) * a_Normal;
+        float xLength = length(stNormal);
+
+        v_Shadow = (u_Shadow * vec4(stWorld.xyz + (xLength > 0.0 ? stNormal * (0.05 / xLength) : vec3(0.0)), 1.0)).xyz;
+    }
+#endif
 #ifdef GLI_HW_PIXEL
     v_Start = GLI_fn_vStartColor(a_Point);
     v_Object = a_Position;

@@ -115,6 +115,7 @@ typedef ptrdiff_t       GLintptr;
 #define GL_DEPTH_ATTACHMENT         0x8D00
 #define GL_DEPTH_COMPONENT          0x1902
 #define GL_DEPTH_COMPONENT24        0x81A6
+#define GL_POLYGON_OFFSET_FILL      0x8037
 #define GL_NONE                     0
 
 #if defined(WIN32)
@@ -185,7 +186,9 @@ typedef ptrdiff_t       GLintptr;
     GLI_M_GLF(void,   BindBufferRange,         (GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)) \
     GLI_M_GLF(GLuint, GetUniformBlockIndex,    (GLuint p, const GLchar *name))                  \
     GLI_M_GLF(void,   UniformBlockBinding,     (GLuint p, GLuint block, GLuint binding))       \
+    GLI_M_GLF(void,   Uniform4fv,              (GLint loc, GLsizei n, const GLfloat *v))        \
     GLI_M_GLF(void,   UniformMatrix4fv,        (GLint loc, GLsizei n, GLboolean transpose, const GLfloat *v)) \
+    GLI_M_GLF(void,   PolygonOffset,           (GLfloat factor, GLfloat units))                 \
     GLI_M_GLF(void,   ColorMask,               (GLboolean r, GLboolean g, GLboolean b, GLboolean a)) \
     GLI_M_GLF(void,   DrawBuffer,              (GLenum buf))                                    \
     GLI_M_GLF(void,   ReadBuffer,              (GLenum buf))                                    \
@@ -244,7 +247,7 @@ void __cdecl GLI_fn_vCloseHwElements(void);
    branch's draws (GLI_fn_vFlushDraws draws both); 0: not drawn */
 long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
-                                   const float *a4_xClipWindow, long bCaster);
+                                   const float *a4_xClipWindow, const float *a4_xCasterSphere);
 /* the frame's view of the drawn actors' shadow map (the engine's, with the camera: world to
    x, y in [-1, 1] and depth in [0, 1]; a16_xShadow[15] 0: no map) */
 void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow);
