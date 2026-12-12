@@ -551,8 +551,8 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
         VK_DYNAMIC_STATE_DEPTH_WRITE_ENABLE, VK_DYNAMIC_STATE_DEPTH_COMPARE_OP
     };
     VkPipelineShaderStageCreateInfo a_stStage[2];
-    VkVertexInputBindingDescription stBinding;
-    VkVertexInputAttributeDescription a_stAttribute[5];
+    VkVertexInputBindingDescription a_stBinding[2];
+    VkVertexInputAttributeDescription a_stAttribute[7];
     VkPipelineVertexInputStateCreateInfo stVertexInput;
     VkPipelineInputAssemblyStateCreateInfo stAssembly;
     VkPipelineViewportStateCreateInfo stViewport;
@@ -576,9 +576,9 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
     a_stStage[1].module = gs_hFragmentShader;
     a_stStage[1].pName = "main";
 
-    stBinding.binding = 0;
-    stBinding.stride = (uint32_t)C_ulVertexSize;
-    stBinding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+    a_stBinding[0].binding = 0;
+    a_stBinding[0].stride = (uint32_t)C_ulVertexSize;
+    a_stBinding[0].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
     a_stAttribute[0].location = 0;
     a_stAttribute[0].binding = 0;
     a_stAttribute[0].format = VK_FORMAT_R32G32B32A32_SFLOAT;
@@ -598,7 +598,7 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
     memset(&stVertexInput, 0, sizeof(stVertexInput));
     stVertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
     stVertexInput.vertexBindingDescriptionCount = 1;
-    stVertexInput.pVertexBindingDescriptions = &stBinding;
+    stVertexInput.pVertexBindingDescriptions = a_stBinding;
     stVertexInput.vertexAttributeDescriptionCount = 4;
     stVertexInput.pVertexAttributeDescriptions = a_stAttribute;
     if ( ulKey & C_ulKeyHw )
@@ -621,7 +621,7 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
             a_stStage[0].module = (ulKey & C_ulKeyHwPixel) ? gs_hHwPixelMapVertexShader : gs_hHwMapVertexShader;
             a_stStage[1].module = (ulKey & C_ulKeyHwPixel) ? gs_hHwMapFragmentShader : gs_hTLMapFragmentShader;
         }
-        stBinding.stride = (uint32_t)GLI_C_ulHwVertexBytes;
+        a_stBinding[0].stride = (uint32_t)GLI_C_ulHwVertexBytes;
         for ( lAttribute = 0 ; lAttribute < 5 ; lAttribute++ )
         {
             a_stAttribute[lAttribute].location = (uint32_t)lAttribute;
@@ -629,7 +629,18 @@ static VkPipeline fn_hCreatePipeline(unsigned long ulKey)
             a_stAttribute[lAttribute].format = a_eFormat[lAttribute];
             a_stAttribute[lAttribute].offset = a_ulOffset[lAttribute];
         }
-        stVertexInput.vertexAttributeDescriptionCount = 5;
+        /* binding 1: a morph's end element (its point and normal), the start's for any other draw */
+        a_stBinding[1] = a_stBinding[0];
+        a_stBinding[1].binding = 1;
+        for ( lAttribute = 5 ; lAttribute < 7 ; lAttribute++ )
+        {
+            a_stAttribute[lAttribute].location = (uint32_t)lAttribute;
+            a_stAttribute[lAttribute].binding = 1;
+            a_stAttribute[lAttribute].format = VK_FORMAT_R32G32B32_SFLOAT;
+            a_stAttribute[lAttribute].offset = a_ulOffset[lAttribute - 5];
+        }
+        stVertexInput.vertexBindingDescriptionCount = 2;
+        stVertexInput.vertexAttributeDescriptionCount = 7;
     }
 
     memset(&stAssembly, 0, sizeof(stAssembly));
@@ -880,8 +891,8 @@ static void fn_vCreateShadowMap(void)
     VkDescriptorSetLayout a_hSetLayout[2];
     VkSamplerCreateInfo stSampler;
     VkPipelineShaderStageCreateInfo stStage;
-    VkVertexInputBindingDescription stBinding;
-    VkVertexInputAttributeDescription stAttribute;
+    VkVertexInputBindingDescription a_stBinding[2];
+    VkVertexInputAttributeDescription a_stAttribute[2];
     VkPipelineVertexInputStateCreateInfo stVertexInput;
     VkPipelineInputAssemblyStateCreateInfo stAssembly;
     VkViewport stViewport;
@@ -930,19 +941,25 @@ static void fn_vCreateShadowMap(void)
     stStage.stage = VK_SHADER_STAGE_VERTEX_BIT;
     stStage.module = gs_hShadowMapShader;
     stStage.pName = "main";
-    stBinding.binding = 0;
-    stBinding.stride = (uint32_t)GLI_C_ulHwVertexBytes;
-    stBinding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
-    stAttribute.location = 0;
-    stAttribute.binding = 0;
-    stAttribute.format = VK_FORMAT_R32G32B32_SFLOAT;
-    stAttribute.offset = 0;
+    /* binding 1: a morph's end element (GLI_HwShadow.vert), the start's for any other draw */
+    a_stBinding[0].binding = 0;
+    a_stBinding[0].stride = (uint32_t)GLI_C_ulHwVertexBytes;
+    a_stBinding[0].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+    a_stBinding[1] = a_stBinding[0];
+    a_stBinding[1].binding = 1;
+    a_stAttribute[0].location = 0;
+    a_stAttribute[0].binding = 0;
+    a_stAttribute[0].format = VK_FORMAT_R32G32B32_SFLOAT;
+    a_stAttribute[0].offset = 0;
+    a_stAttribute[1] = a_stAttribute[0];
+    a_stAttribute[1].location = 5;
+    a_stAttribute[1].binding = 1;
     memset(&stVertexInput, 0, sizeof(stVertexInput));
     stVertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-    stVertexInput.vertexBindingDescriptionCount = 1;
-    stVertexInput.pVertexBindingDescriptions = &stBinding;
-    stVertexInput.vertexAttributeDescriptionCount = 1;
-    stVertexInput.pVertexAttributeDescriptions = &stAttribute;
+    stVertexInput.vertexBindingDescriptionCount = 2;
+    stVertexInput.pVertexBindingDescriptions = a_stBinding;
+    stVertexInput.vertexAttributeDescriptionCount = 2;
+    stVertexInput.pVertexAttributeDescriptions = a_stAttribute;
     memset(&stAssembly, 0, sizeof(stAssembly));
     stAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
     stAssembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
@@ -1625,12 +1642,26 @@ void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow)
     memcpy(gs_a16_xShadow, a16_xShadow, sizeof(gs_a16_xShadow));
 }
 
+/* an element's vertex bindings: its own, then a morph's end element's (VK_NULL_HANDLE: its own
+   again, which the vertex shaders do not read) */
+static void fn_vElementBuffers(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkBuffer hEndBuffer,
+                               VkDeviceSize ulEndVertexOffset, VkBuffer *a_hBuffer, VkDeviceSize *a_ulOffset)
+{
+    a_hBuffer[0] = hBuffer;
+    a_ulOffset[0] = ulVertexOffset;
+    a_hBuffer[1] = hEndBuffer != VK_NULL_HANDLE ? hEndBuffer : hBuffer;
+    a_ulOffset[1] = hEndBuffer != VK_NULL_HANDLE ? ulEndVertexOffset : ulVertexOffset;
+}
+
 void __cdecl GLI_fn_vDrawHwCaster(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
+                                  VkBuffer hEndBuffer, VkDeviceSize ulEndVertexOffset,
                                   uint32_t ulNbIndices, uint32_t ulDataOffset, const float *a16_xObject,
                                   const float *a4_xSphere)
 {
     GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
     VkCommandBuffer hCommands = p_stFrame->hShadowCommands;
+    VkBuffer a_hBuffer[2];
+    VkDeviceSize a_ulOffset[2];
 
     if ( gs_hShadowMapPipeline == VK_NULL_HANDLE || gs_bShadows || gs_a16_xShadow[15] == 0.0f || !gs_bFrameOpen )
     {
@@ -1678,7 +1709,8 @@ void __cdecl GLI_fn_vDrawHwCaster(VkBuffer hBuffer, VkDeviceSize ulVertexOffset,
     }
     M_VK(CmdBindDescriptorSets)(hCommands, VK_PIPELINE_BIND_POINT_GRAPHICS, gs_hShadowMapLayout, 1, 1,
                                 &p_stFrame->hHwSet, 1, &ulDataOffset);
-    M_VK(CmdBindVertexBuffers)(hCommands, 0, 1, &hBuffer, &ulVertexOffset);
+    fn_vElementBuffers(hBuffer, ulVertexOffset, hEndBuffer, ulEndVertexOffset, a_hBuffer, a_ulOffset);
+    M_VK(CmdBindVertexBuffers)(hCommands, 0, 2, a_hBuffer, a_ulOffset);
     M_VK(CmdBindIndexBuffer)(hCommands, hBuffer, ulIndexOffset, VK_INDEX_TYPE_UINT16);
     M_VK(CmdDrawIndexed)(hCommands, ulNbIndices, 1, 0, 0, 0);
     gs_stShadowView.a4_lCount[1] = (int32_t)GLI_fn_lHwAddShadowRect(gs_stShadowView.a_a4_xRect, gs_stShadowView.a4_lCount[1],
@@ -2886,10 +2918,13 @@ long __cdecl GLI_fn_bHwStatesOpaque(void)
 }
 
 long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
+                                   VkBuffer hEndBuffer, VkDeviceSize ulEndVertexOffset,
                                    uint32_t ulNbIndices, uint32_t ulDataOffset, long lCull, const float *a4_xClipWindow)
 {
     GLI_tdstVKFrame *p_stFrame = &gs_a_stFrame[gs_lFrame];
     VkCommandBuffer hCommands = p_stFrame->hCommands;
+    VkBuffer a_hBuffer[2];
+    VkDeviceSize a_ulOffset[2];
     unsigned long ulKey = gs_bPixelLighting ? (C_ulKeyHw | C_ulKeyHwPixel) : C_ulKeyHw;
     VkRect2D stScissor;
     long lLeft, lRight, lTop, lBottom;
@@ -2944,7 +2979,8 @@ long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset
     M_VK(CmdSetScissor)(hCommands, 0, 1, &stScissor);
     gs_bScissorClipped = 1;
 
-    M_VK(CmdBindVertexBuffers)(hCommands, 0, 1, &hBuffer, &ulVertexOffset);
+    fn_vElementBuffers(hBuffer, ulVertexOffset, hEndBuffer, ulEndVertexOffset, a_hBuffer, a_ulOffset);
+    M_VK(CmdBindVertexBuffers)(hCommands, 0, 2, a_hBuffer, a_ulOffset);
     gs_stBound.hVertexBuffer = VK_NULL_HANDLE;
     M_VK(CmdBindIndexBuffer)(hCommands, hBuffer, ulIndexOffset, VK_INDEX_TYPE_UINT16);
     M_VK(CmdDrawIndexed)(hCommands, ulNbIndices, 1, 0, 0, 0);

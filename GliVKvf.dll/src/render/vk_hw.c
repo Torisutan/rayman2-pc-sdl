@@ -1350,19 +1350,33 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, cons
     gs_lNbObjectLights = lNbLights;
 }
 
-__declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
-                                                                         const GLI_tdstHwDraw *p_stDraw)
+/* an element's draw, a morph's when hEnd is not NULL (its ratio xRatio) */
+static long fn_bSendElement(GLI_tdxHandleToHwElement hElement, GLI_tdxHandleToHwElement hEnd, float xRatio,
+                            long lMaterial, const GLI_tdstHwDraw *p_stDraw)
 {
     GLI_tdstHwDrawData *p_stData;
     VkDeviceSize ulBytes;
     uint32_t ulOffset;
     long lLight, lDrawn;
+    VkBuffer hEndBuffer = VK_NULL_HANDLE;
+    VkDeviceSize ulEndVertexOffset = 0;
 
     /* the PC branch draws what this cannot: no clip distances, and what GLI_fn_bHwDrawable refuses */
     if ( hElement == NULL || !GLI_g_bVKClipDistance || !GLI_fn_bHwDrawable(lMaterial, p_stDraw)
          || hElement->lChunk < 0 || hElement->lChunk >= gs_lNbChunks || gs_a_stChunk[hElement->lChunk].hBuffer == VK_NULL_HANDLE )
     {
         return 0;
+    }
+    if ( hEnd != NULL )
+    {
+        /* the end element's vertices in the start's order (the engine checked their faces) */
+        if ( hEnd->lChunk < 0 || hEnd->lChunk >= gs_lNbChunks || gs_a_stChunk[hEnd->lChunk].hBuffer == VK_NULL_HANDLE
+             || hEnd->lNbVertices != hElement->lNbVertices )
+        {
+            return 0;
+        }
+        hEndBuffer = gs_a_stChunk[hEnd->lChunk].hBuffer;
+        ulEndVertexOffset = hEnd->ulOffset;
     }
     ulBytes = (VkDeviceSize)GLI_fn_ulHwDrawDataBytes(p_stDraw, gs_lNbObjectLights);
     p_stData = (GLI_tdstHwDrawData *)GLI_fn_p_ucAllocHwData(ulBytes, &ulOffset);
@@ -1371,6 +1385,10 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
         return 0;
     }
     GLI_fn_vHwBuildDrawData(p_stData, &gs_stCamera, &gs_stObject, gs_a_stObjectLight, gs_lNbObjectLights, p_stDraw);
+    if ( hEnd != NULL )
+    {
+        memcpy(&p_stData->a4_ulLights[3], &xRatio, sizeof(float));
+    }
     /* what only the rays read */
     p_stData->a4_xParams[2] = (GLI_fn_lHwRays() & (C_lHwRayAmbient | C_lHwRayBounce)) ? C_xHwAmbientRayLength : 0.0f;
     p_stData->a4_xParams[3] = (float)GLI_fn_lHwRays();
@@ -1384,7 +1402,7 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
                            &p_stOut->a4_ulKind[2], &p_stOut->a4_ulKind[3]);
     }
     lDrawn = GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
-                                   (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);
+                                   hEndBuffer, ulEndVertexOffset, (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);
     if ( !lDrawn )
     {
         return 0;
@@ -1393,14 +1411,29 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     {
         /* a drawn actor's: into the shadow map, where the shadows are not ray traced */
         GLI_fn_vDrawHwCaster(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
-                             (uint32_t)hElement->lNbIndices, ulOffset, p_stData->a16_xObject, hElement->a4_xSphere);
+                             hEndBuffer, ulEndVertexOffset, (uint32_t)hElement->lNbIndices, ulOffset, p_stData->a16_xObject, hElement->a4_xSphere);
     }
 #if defined(WIDE_POINTERS)
-    /* only opaque draws cast: a blended glow or a colour-keyed cut-out would stop rays as a whole face */
-    if ( hElement->hStructure != VK_NULL_HANDLE && GLI_fn_bHwStatesOpaque() )
+    /* only opaque draws cast: a blended glow or a colour-keyed cut-out would stop rays as a whole face;
+       a morph's structure would be its start's shape: it does not cast rays */
+    if ( hElement->hStructure != VK_NULL_HANDLE && hEnd == NULL && GLI_fn_bHwStatesOpaque() )
     {
         fn_vAddInstance(hElement, ulOffset);
     }
 #endif /* WIDE_POINTERS */
     return lDrawn;
+}
+
+__declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
+                                                                         const GLI_tdstHwDraw *p_stDraw)
+{
+    return fn_bSendElement(hElement, NULL, 0.0f, lMaterial, p_stDraw);
+}
+
+/* a morph's element: hStart's points and normals moved towards hEnd's by xRatio (hwdrv_st.h) */
+__declspec(dllexport) long __cdecl GLI_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart,
+                                                                       GLI_tdxHandleToHwElement hEnd, MTH_tdxReal xRatio,
+                                                                       long lMaterial, const GLI_tdstHwDraw *p_stDraw)
+{
+    return fn_bSendElement(hStart, hEnd, xRatio, lMaterial, p_stDraw);
 }

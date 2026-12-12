@@ -18,7 +18,10 @@
   more than one level per channel (binding 1, read back by the driver); the picture keeps the
   CPU's colours until the lighting is complete. The lighting itself is in GLI_HwLight.glsl.
   Built with GLI_HW_PIXEL, it also hands the fragment shader GLI_HwElement.frag what the
-  lighting takes, to light each pixel.
+  lighting takes, to light each pixel. A morph (GLI_DRV_xSendElementMorphTriangles) takes
+  its point and normal between the start element's and the end element's (binding 1:
+  a_EndPosition, a_EndNormal; the start's own for any other draw) at the draw's ratio, as the
+  engine's morph moves the copy's points.
  ----------------------------------------------------------------------------------------
  */
 #version 450
@@ -27,6 +30,8 @@ layout(location = 1) in vec3 a_Normal;
 layout(location = 2) in vec2 a_UV;
 layout(location = 3) in vec4 a_Tangent;
 layout(location = 4) in uint a_Point;
+layout(location = 5) in vec3 a_EndPosition;
+layout(location = 6) in vec3 a_EndNormal;
 #extension GL_GOOGLE_include_directive : require
 #include "GLI_HwLight.glsl"
 #ifdef GLI_HW_SHADOW_MAP
@@ -77,7 +82,16 @@ out gl_PerVertex
 };
 void main()
 {
-    vec4 cam = d.m_View * (d.m_Object * vec4(a_Position, 1.0));
+    vec3 stPosition = a_Position;
+    vec3 stNormal = a_Normal;
+    if ( d.v_Lights.w != 0u )
+    {
+        float xRatio = uintBitsToFloat(d.v_Lights.w);
+
+        stPosition = (a_EndPosition - a_Position) * xRatio + a_Position;
+        stNormal = normalize(mix(a_Normal, a_EndNormal, xRatio));
+    }
+    vec4 cam = d.m_View * (d.m_Object * vec4(stPosition, 1.0));
     vec4 clip = d.m_Projection * cam;
     float k = 1.0 / (clip.z + d.v_Params.x * clip.w);
     vec2 xy = (clip.xy + 0.5 * clip.w) / pc.u_ScreenSize * 2.0 - clip.w;
@@ -88,7 +102,7 @@ void main()
 #ifdef GLI_HW_CHECK
     if ( d.v_Flags.w == 0u )
     {
-        uvec4 a4_ulMine = (uvec4(GLI_fn_ulPackColor(GLI_fn_vLightColor(GLI_fn_vStartColor(a_Point), a_Position, a_Normal,
+        uvec4 a4_ulMine = (uvec4(GLI_fn_ulPackColor(GLI_fn_vLightColor(GLI_fn_vStartColor(a_Point), stPosition, stNormal,
                                                                        cam.xyz))) >> uvec4(0, 8, 16, 24)) & 0xffu;
         uvec4 a4_ulCPU = (uvec4(ulColor) >> uvec4(0, 8, 16, 24)) & 0xffu;
         uvec4 a4_ulDiff = uvec4(abs(ivec4(a4_ulMine) - ivec4(a4_ulCPU)));
@@ -117,19 +131,19 @@ void main()
        the check build shows); a draw marked lit on the CPU keeps the CPU's */
     if ( d.v_Flags.w == 0u )
     {
-        ulColor = GLI_fn_ulPackColor(GLI_fn_vLightColor(GLI_fn_vStartColor(a_Point), a_Position, a_Normal, cam.xyz));
+        ulColor = GLI_fn_ulPackColor(GLI_fn_vLightColor(GLI_fn_vStartColor(a_Point), stPosition, stNormal, cam.xyz));
         ulFog = GLI_fn_ulFog(cam.z);
     }
     v_Color = unpackUnorm4x8(ulColor).zyxw;
     v_UV = (a_UV + d.v_UV.xy) * d.v_UV.zw;
     v_Fog = d.v_Flags.x != 0u ? float(ulFog) / 255.0 : 1.0;
 #ifdef GLI_HW_SHADOW_MAP
-    v_Shadow = GLI_fn_vShadowPoint(d.m_Object, a_Position, a_Normal);
+    v_Shadow = GLI_fn_vShadowPoint(d.m_Object, stPosition, stNormal);
 #endif
 #ifdef GLI_HW_PIXEL
     v_Start = GLI_fn_vStartColor(a_Point);
-    v_Object = a_Position;
-    v_Normal = a_Normal;
+    v_Object = stPosition;
+    v_Normal = stNormal;
     v_Camera = cam.xyz;
 #endif
 }
