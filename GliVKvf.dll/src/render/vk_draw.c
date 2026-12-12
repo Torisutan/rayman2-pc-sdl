@@ -1874,6 +1874,12 @@ static long fn_bBeginFrame(void)
     }
     p_stFrame = &gs_a_stFrame[gs_lFrame];
     gs_bPixelLighting = GLI_g_GetQuality != NULL && GLI_g_GetQuality(C_lVKQualityPixelLighting) == 1;
+    if ( GLI_g_SetQualityLimit != NULL )
+    {
+        /* the shadows are drawn by the per-pixel lights' rays: given again every frame, as the
+           per-pixel lighting goes on and off */
+        GLI_g_SetQualityLimit(C_lVKQualityShadows, (gs_hHwShadowFragmentShader != VK_NULL_HANDLE && gs_bPixelLighting) ? 1 : 0);
+    }
     if ( gs_hSwapchain != VK_NULL_HANDLE && !gs_bSwapchainStale
          && (fn_lGetRenderScale() != gs_lRenderScale || fn_lGetSamples() != gs_lSamples
              || fn_lGetToneMap() != gs_lToneMap) )

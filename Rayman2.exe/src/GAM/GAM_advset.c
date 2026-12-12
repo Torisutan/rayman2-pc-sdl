@@ -60,6 +60,7 @@
 #if defined(RAYMAN2_RUMBLE)
 #include "GAM/Specif/Rumble.h"
 #endif /* RAYMAN2_RUMBLE */
+#include "SHW/ShwLevel.h"
 #if defined(USE_SDL)
 #include "IPT/Specif/sdl_ipt.h"
 #endif /* USE_SDL */
@@ -643,7 +644,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 
             if (hText == p_stSetting->hText)
             {
-                ACP_tdxBool bOn = fn_bRayTraced(p_stSetting->lQuality)
+                ACP_tdxBool bOn = (p_stSetting->lQuality == GLD_PC_C_lQualityShadows ? fn_bShadows()
+                                                                                      : fn_bRayTraced(p_stSetting->lQuality))
                                   && GLD_PC_lGetQuality(p_stSetting->lQuality) == 1;
 
                 sprintf(p_stSetting->szText, p_stSetting->a_szText[lLanguage],
@@ -798,6 +800,7 @@ static void fn_vReadQuality(void)
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniShadows, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityShadows, (atol(szValue) == 1) ? 1 : 0);
+    SHW_fn_vSetLevelOfQualityOfShadows((atol(szValue) == 1) ? SHW_C_xHighQualityShadow : SHW_C_xLowQualityShadow);
     szValue[0] = '\0';
     GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniAmbientOcclusion, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityAmbientOcclusion, (atol(szValue) == 1) ? 1 : 0);
@@ -866,10 +869,15 @@ static ACP_tdxBool fn_bRayTraced(long lQuality)
                          && GLD_PC_lGetQualityLimit(lQuality) >= 1);
 }
 
-/* The shadows entry */
+/* The shadows entry: active while the bound driver draws them (its limit, which it gives again
+   as what it can draw changes: the Vulkan driver's ray-traced shadows need per-pixel lighting) */
 static ACP_tdxBool fn_bShadows(void)
 {
-    return fn_bRayTraced(GLD_PC_C_lQualityShadows);
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+    return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityShadows) >= 1 && GLI_fn_lIsHardwareDriver());
+#else /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+    return FALSE;
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 }
 
 /* The ambient occlusion entry */
@@ -1029,6 +1037,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
                 /* on and off; the driver takes it at its next frame */
                 GLD_PC_vSetQuality(p_stSetting->lQuality, lValue);
+                if (p_stSetting->lQuality == GLD_PC_C_lQualityShadows)
+                {
+                    SHW_fn_vSetLevelOfQualityOfShadows(lValue ? SHW_C_xHighQualityShadow : SHW_C_xLowQualityShadow);
+                }
                 GLI_PC_fn_vWriteIniString(C_szIniSection, p_stSetting->szIniKey, lValue ? "1" : "0");
                 fn_vWriteEntryStates();
                 return p_stNext;

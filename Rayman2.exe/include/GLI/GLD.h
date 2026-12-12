@@ -54,7 +54,8 @@ long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
 #define GLD_PC_C_lQualityAntiAliasing   2   /* samples per pixel: 1 (the original's), 2, 4, 8 */
 #define GLD_PC_C_lQualityToneMap        3   /* 0 (the original's), 1: drawn with more range, tone mapped */
 #define GLD_PC_C_lQualityPixelLighting  4   /* 0 (the original's: per point), 1: the hardware branch's lights per pixel */
-#define GLD_PC_C_lQualityShadows        5   /* 0 (the original's), 1: the per-pixel lights shadowed by ray queries */
+#define GLD_PC_C_lQualityShadows        5   /* 0 (the original's), 1: the drawn actors cast a shadow (SHW/ShwLevel.h); the
+                                               driver's limit 1: it draws them now (Vulkan: ray queries, per-pixel lighting on) */
 #define GLD_PC_C_lQualitySceneryLights  6   /* 0 (the original's: the RLI), 1: the scenery lit by its sector's lights (SCT/Specif/SectLgt.c), every driver */
 #define GLD_PC_C_lQualityAmbientOcclusion 7 /* 0 (the original's), 1: the per-pixel lit colour darkened by ray-traced occlusion */
 #define GLD_PC_C_lQualityGlobalIllumination 8 /* 0 (the original's), 1: the per-pixel lit colour plus one bounce of light, ray traced */
