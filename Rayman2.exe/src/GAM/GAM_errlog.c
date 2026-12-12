@@ -231,7 +231,7 @@ static void fn_vInstallCrashHandler(void)
 #elif defined(WIN32)
 static HANDLE gs_hCrashFile = NULL;
 
-/* ", <szWhat> Module.dll+0x...": the module holding the address and the offset in it, which
+/* "<szWhat>Module.dll+0x...": the module holding the address and the offset in it, which
    its map gives (a driver DLL or the exe) */
 static size_t fn_ulAppendModule(char *szLine, size_t ulLength, const char *szWhat, ULONG_PTR ulAddress)
 {
@@ -253,12 +253,76 @@ static size_t fn_ulAppendModule(char *szLine, size_t ulLength, const char *szWha
         if ( *szChar == '\\' || *szChar == '/' )
             szName = szChar + 1;
     }
-    ulLength = fn_ulAppendText(szLine, ulLength, ", ");
     ulLength = fn_ulAppendText(szLine, ulLength, szWhat);
     ulLength = fn_ulAppendText(szLine, ulLength, szName);
     ulLength = fn_ulAppendText(szLine, ulLength, "+");
     return fn_ulAppendHex(szLine, ulLength, (unsigned long long)(ulAddress - (ULONG_PTR)hModule), 8);
 }
+
+/* One line to the log's handle and stderr */
+static void fn_vWriteCrashLine(const char *szLine, size_t ulLength)
+{
+    DWORD ulWritten;
+
+    if ( gs_hCrashFile != NULL )
+    {
+        WriteFile(gs_hCrashFile, szLine, (DWORD)ulLength, &ulWritten, NULL);
+        FlushFileBuffers(gs_hCrashFile);
+    }
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), szLine, (DWORD)ulLength, &ulWritten, NULL);
+}
+
+#if defined(_M_X64)
+#define C_lNbCrashFrames    24
+
+/* "    at Module.dll+0x...", one line per frame from the fault up: unwound from the
+   exception's context with the modules' unwind tables. A frame without an entry there (a
+   leaf function, or no code at all, as after a call through a null pointer) returns with
+   the address at the stack's top. */
+static void fn_vWriteCrashStack(const CONTEXT *p_stFault)
+{
+    CONTEXT           stContext = *p_stFault;
+    PRUNTIME_FUNCTION p_stFunction;
+    ULONG64           ullImageBase;
+    ULONG64           ullFrame;
+    PVOID             p_vHandler;
+    char              szLine[256];
+    size_t            ulLength;
+    int               i;
+
+    __try
+    {
+        for ( i = 0 ; i < C_lNbCrashFrames ; i++ )
+        {
+            p_stFunction = RtlLookupFunctionEntry(stContext.Rip, &ullImageBase, NULL);
+            if ( p_stFunction != NULL )
+            {
+                RtlVirtualUnwind(UNW_FLAG_NHANDLER, ullImageBase, stContext.Rip, p_stFunction, &stContext,
+                                 &p_vHandler, &ullFrame, NULL);
+            }
+            else
+            {
+                stContext.Rip = *(const ULONG64 *)stContext.Rsp;
+                stContext.Rsp += 8;
+            }
+            if ( stContext.Rip == 0 )
+                break;
+            ulLength = fn_ulAppendText(szLine, 0, "    at ");
+            ulLength = fn_ulAppendModule(szLine, ulLength, "", (ULONG_PTR)stContext.Rip);
+            if ( ulLength == 7 )
+            {
+                ulLength = fn_ulAppendHex(szLine, ulLength, stContext.Rip, 16);
+            }
+            ulLength = fn_ulAppendText(szLine, ulLength, "\n");
+            fn_vWriteCrashLine(szLine, ulLength);
+        }
+    }
+    __except ( EXCEPTION_EXECUTE_HANDLER )
+    {
+        /* a stack that does not unwind: the frames written so far stay */
+    }
+}
+#endif /* _M_X64 */
 
 /* After the line the exception goes on as without the filter (the system ends the game) */
 static LONG WINAPI fn_lCrashFilter(EXCEPTION_POINTERS *p_stException)
@@ -266,7 +330,6 @@ static LONG WINAPI fn_lCrashFilter(EXCEPTION_POINTERS *p_stException)
     char      szLine[256];
     size_t    ulLength = 0;
     size_t    ulModule;
-    DWORD     ulWritten;
     ULONG_PTR ulAddress = (ULONG_PTR)p_stException->ExceptionRecord->ExceptionAddress;
     ULONG_PTR ulStack = 0;
 
@@ -289,7 +352,7 @@ static LONG WINAPI fn_lCrashFilter(EXCEPTION_POINTERS *p_stException)
                                   (int)(sizeof(void *) * 2));
     }
     ulModule = ulLength;
-    ulLength = fn_ulAppendModule(szLine, ulLength, "in ", ulAddress);
+    ulLength = fn_ulAppendModule(szLine, ulLength, ", in ", ulAddress);
     /* a call through a null or stale pointer lands outside every module: right after the
        call the stack's top holds the return address, which names the caller */
 #if defined(_M_X64)
@@ -299,18 +362,16 @@ static LONG WINAPI fn_lCrashFilter(EXCEPTION_POINTERS *p_stException)
 #endif /* _M_X64 / _M_IX86 */
     if ( ulLength == ulModule && ulStack != 0 )
     {
-        ulLength = fn_ulAppendModule(szLine, ulLength, "called from ", *(const ULONG_PTR *)ulStack);
+        ulLength = fn_ulAppendModule(szLine, ulLength, ", called from ", *(const ULONG_PTR *)ulStack);
     }
     /* the exe is loaded at a different address each run: the offset is what the map gives */
     ulLength = fn_ulAppendText(szLine, ulLength, ", exe at ");
     ulLength = fn_ulAppendHex(szLine, ulLength, (unsigned long long)(ULONG_PTR)GetModuleHandleA(NULL), (int)(sizeof(void *) * 2));
     ulLength = fn_ulAppendText(szLine, ulLength, "\n");
-    if ( gs_hCrashFile != NULL )
-    {
-        WriteFile(gs_hCrashFile, szLine, (DWORD)ulLength, &ulWritten, NULL);
-        FlushFileBuffers(gs_hCrashFile);
-    }
-    WriteFile(GetStdHandle(STD_ERROR_HANDLE), szLine, (DWORD)ulLength, &ulWritten, NULL);
+    fn_vWriteCrashLine(szLine, ulLength);
+#if defined(_M_X64)
+    fn_vWriteCrashStack(p_stException->ContextRecord);
+#endif /* _M_X64 */
     return EXCEPTION_CONTINUE_SEARCH;
 }
 

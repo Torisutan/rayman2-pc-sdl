@@ -43,7 +43,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - Windows crash line (log and GitHub report): names the module and offset of the fault
   (`in GliGL3vf.dll+0x...`), a jump to an address holding no code as `executing` (was shown as
   `writing`), and for such a jump the caller (`called from Rayman2.exe+0x...`), so a report
-  points at the code that crashed.
+  points at the code that crashed. The 64-bit build also writes the call stack below it,
+  one `    at Module+0x...` line per frame.
 
 ## v0.6.3 (2026-12-11)
 
