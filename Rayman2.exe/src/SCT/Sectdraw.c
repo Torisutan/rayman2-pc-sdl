@@ -11,6 +11,9 @@
 #include "PRF.h"
 #include "GLI/Object.h"
 #include "SPO/HieMtStk.h"
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+#include "SHW/ShwLevel.h"
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #define GEO_C_lCullingOut_PC 0x00
 
@@ -273,12 +276,18 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(void *_p_stAbsolutePositionOfCa
 		if ( lDrawmaskOfCharacter & GLI_C_lDrawNothing )
 		{
 			PRF_fn_vStartChrono(PRF_C_ulFctCharacters, hCharacterSO);
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+			SHW_fn_vSetShadowCaster(hCharacterSO);	/* the drawn actors' shadow (SHW/ShwLevel.h) */
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 			HIE_fn_vSendCharacterToViewport(
 				_p_stVpt,
 				hCharacterSO,
 				lDrawmaskOfCharacter & _lDrawMask,
 				_lCullingResult
 				);
+#if defined(RAYMAN2_ADVANCED_SETTINGS)
+			SHW_fn_vSetShadowCaster(NULL);
+#endif /* RAYMAN2_ADVANCED_SETTINGS */
 			PRF_fn_vStopChrono(PRF_C_ulFctCharacters, hCharacterSO);
 
 			if ( ulCustomBits & GAM_C_CustBitActorHasShadow )

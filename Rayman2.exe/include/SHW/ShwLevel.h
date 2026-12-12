@@ -25,6 +25,11 @@ extern short g_xGeneralLevelOfQualityOfShadows;
 
 void SHW_fn_vSetLevelOfQualityOfShadows(short xQualityOfShadow);
 
+/* the character drawn next (NULL: none, after its draw) casts the drawn actors' shadow at
+   level 2: its elements are flagged for the driver (GLI_fn_vHwSetShadowCaster) */
+struct HIE_tdstSuperObject_;
+void SHW_fn_vSetShadowCaster(struct HIE_tdstSuperObject_ *hCharacter);
+
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #endif /* __SHW_LEVEL_H__ */

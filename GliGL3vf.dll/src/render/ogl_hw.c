@@ -326,5 +326,5 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     return GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].uiBuffer, (GLintptr)hElement->ulOffset,
                                  (GLintptr)hElement->ulIndexOffset, hElement->lNbIndices, gs_a_ulDrawData,
                                  (GLsizeiptr)ulBytes, (GLsizeiptr)sizeof(GLI_tdstHwDrawData), p_stDraw->lCull,
-                                 gs_stCamera.a4_xClipWindow);
+                                 gs_stCamera.a4_xClipWindow, (gs_stObject.ulFlags & GLI_C_ulHwObjectCastsShadow) != 0);
 }

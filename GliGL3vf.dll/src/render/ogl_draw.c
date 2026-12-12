@@ -257,6 +257,7 @@ typedef struct GLI_tdstGLHwDraw_
     GLsizeiptr         ulHeaderBytes;
     long               lCull;
     GLint              a4_iScissor[4];      /* x, y, width, height */
+    long               bCaster;             /* a drawn actor's: casts the actors' shadow */
 #if defined(RAYMAN2_PERFORMANCE)
     long               lFrameDraw;          /* the PC branch's draws kept back before it */
 #endif /* RAYMAN2_PERFORMANCE */
@@ -1021,13 +1022,14 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
                 per-draw data (p_ulData, ulBytes: the header, then the points and lights)
                 into the ring, the element's vertices and 16-bit indices from its buffer
                 at their offsets, culled as asked, inside the clip window; kept back with its
-                states and staged data until fn_vFlushHwDraws. 0: not drawn (no element
-                program, data too large), the PC branch draws it.
+                states and staged data until GLI_fn_vFlushDraws (bCaster: a drawn actor's,
+                which casts the actors' shadow). 0: not drawn (no element program, data too
+                large), the PC branch draws it.
  ----------------------------------------------------------------------------------------
  */
 long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
-                                   const float *a4_xClipWindow)
+                                   const float *a4_xClipWindow, long bCaster)
 {
     GLI_tdstGLHwDraw *p_stHwDraw;
     GLintptr ulOffset;
@@ -1098,6 +1100,7 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     p_stHwDraw->ulDataOffset = ulOffset;
     p_stHwDraw->ulHeaderBytes = ulHeaderBytes;
     p_stHwDraw->lCull = lCull;
+    p_stHwDraw->bCaster = bCaster;
     p_stHwDraw->a4_iScissor[0] = (GLint)lLeft;
     p_stHwDraw->a4_iScissor[1] = (GLint)(gs_lDrawableHeight - lBottom);
     p_stHwDraw->a4_iScissor[2] = (GLint)(lRight - lLeft);

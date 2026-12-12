@@ -39,6 +39,13 @@ void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver);
 /**********************************************************************************************/
 long GLI_fn_lIsHardwareDriver(void);
 
+/**********************************************************************************************/
+/* Name: GLI_fn_vHwSetShadowCaster */
+/* Goal: The objects sent next cast the drawn actors' shadow (1) or not (0): the character */
+/*       draw sets it around an actor's send (SHW_fn_vSetShadowCaster) */
+/**********************************************************************************************/
+void GLI_fn_vHwSetShadowCaster(long bCaster);
+
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "GEO/GEO_types.h"
 #include "MMG/SNA_wide.h"

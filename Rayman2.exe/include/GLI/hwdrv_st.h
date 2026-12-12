@@ -162,6 +162,8 @@ typedef struct GLI_tdstHwObjectLight_
 /* The object is visible in the frame's view (an entry may be sent only for reflections
    and shadows) */
 #define GLI_C_ulHwObjectVisible     0x00000001ul
+/* The object is a drawn actor's and casts the actors' shadow (SHW/ShwLevel.h, level 2) */
+#define GLI_C_ulHwObjectCastsShadow 0x00000002ul
 
 /* A scene list entry: every object of the active sectors, visible or not */
 typedef struct GLI_tdstHwObject_

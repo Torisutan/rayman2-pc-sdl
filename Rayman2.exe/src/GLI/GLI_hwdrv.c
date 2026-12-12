@@ -56,6 +56,7 @@ long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement 
                                                      const GLI_tdstHwDraw *p_stDraw);
 
 static long GLI_gs_lHardwareDriver = 0;
+static long GLI_gs_bHwShadowCaster = 0;   /* GLI_fn_vHwSetShadowCaster */
 #ifdef RAYMAN2_WIDE_LEVELS
 static void GLI_fn_vForgetTwins(void);
 #endif /* RAYMAN2_WIDE_LEVELS */
@@ -133,6 +134,11 @@ void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver)
 #ifdef USE_SDL
     SDL_Log("GLI: hardware branch bound (version %ld)", lVersion);
 #endif /* USE_SDL */
+}
+
+void GLI_fn_vHwSetShadowCaster(long bCaster)
+{
+    GLI_gs_bHwShadowCaster = bCaster != 0;
 }
 
 long GLI_fn_lIsHardwareDriver(void)
@@ -623,6 +629,8 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     memset(&stObject, 0, sizeof(stObject));
     stObject.ulObjectId = (unsigned long)(size_t)p_stObject;
     stObject.ulFlags = GLI_C_ulHwObjectVisible;
+    if ( GLI_gs_bHwShadowCaster )
+        stObject.ulFlags |= GLI_C_ulHwObjectCastsShadow;
     GLI_fn_vHwMatrixOfPosition(&stObject.stMatrix, (POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix);
     stObject.stPreviousMatrix = stObject.stMatrix;
 

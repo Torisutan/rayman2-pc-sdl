@@ -229,7 +229,7 @@ void __cdecl GLI_fn_vCloseHwElements(void);
    branch's draws (GLI_fn_vFlushDraws draws both); 0: not drawn */
 long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
-                                   const float *a4_xClipWindow);
+                                   const float *a4_xClipWindow, long bCaster);
 
 #if defined(RAYMAN2_PERFORMANCE)
 /* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */
