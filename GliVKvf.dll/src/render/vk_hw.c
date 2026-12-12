@@ -185,6 +185,8 @@ typedef struct GLI_tdstHwLightClass_
 
 static GLI_tdstHwLightClass gs_a_stLightClass[C_lHwClassPairs];
 static long                 gs_lNbClassPairs;
+static long                 gs_a_lNbClass[3];       /* the pairs held, by lClass */
+static long                 gs_a_lNbClassReported[3];   /* as GLI_fn_vReportHwElements last gave them */
 static unsigned long        gs_ulClassLevel;
 static unsigned long        gs_ulClassFrame = 1;
 
@@ -204,6 +206,7 @@ static void fn_vClassForRecord(unsigned long ulClassSlot, uint32_t *p_ulFlags, u
     {
         /* a new level: its lights numbered again */
         memset(gs_a_stLightClass, 0, sizeof(gs_a_stLightClass));
+        memset(gs_a_lNbClass, 0, sizeof(gs_a_lNbClass));
         gs_lNbClassPairs = 0;
         gs_ulClassLevel = ulClassSlot >> 16;
     }
@@ -222,6 +225,7 @@ static void fn_vClassForRecord(unsigned long ulClassSlot, uint32_t *p_ulFlags, u
             p_stClass->ulObject = gs_stObject.ulObjectId;
             p_stClass->ulSlot = ulClassSlot;
             gs_lNbClassPairs++;
+            gs_a_lNbClass[0]++;
         }
         if ( p_stClass->ulObject == gs_stObject.ulObjectId && p_stClass->ulSlot == ulClassSlot )
         {
@@ -237,7 +241,7 @@ void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount)
 {
     long lPair;
 
-    for ( lPair = 0 ; lPair < C_lHwClassPairs ; lPair++ )
+    for ( lPair = 0 ; lPair < C_lHwClassPairs && gs_lNbClassPairs > 0 ; lPair++ )
     {
         GLI_tdstHwLightClass *p_stClass = &gs_a_stLightClass[lPair];
         unsigned long ulRays, ulStopped;
@@ -258,6 +262,7 @@ void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount)
         p_stClass->ulStopped += ulStopped;
         if ( p_stClass->ulRays >= C_ulHwClassRays )
         {
+            gs_a_lNbClass[p_stClass->lClass]--;
             if ( p_stClass->lClass == 0 )
             {
                 p_stClass->lClass = 2 * p_stClass->ulStopped > p_stClass->ulRays ? 2 : 1;
@@ -270,6 +275,7 @@ void __cdecl GLI_fn_vHwCountLightStops(uint32_t *a2_ulCount)
             {
                 p_stClass->lClass = 1;
             }
+            gs_a_lNbClass[p_stClass->lClass]++;
             p_stClass->ulRays /= 2;
             p_stClass->ulStopped /= 2;
         }
@@ -1171,19 +1177,12 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFreeElement(GLI_tdxHandleToHwElement
 
 void __cdecl GLI_fn_vReportHwElements(void)
 {
-    if ( gs_lNbClassPairs > 0 )
+    /* the light classes, when they changed: not every submission's */
+    if ( memcmp(gs_a_lNbClass, gs_a_lNbClassReported, sizeof(gs_a_lNbClass)) != 0 )
     {
-        long lPair, a_lClass[3] = { 0, 0, 0 };
-
-        for ( lPair = 0 ; lPair < C_lHwClassPairs ; lPair++ )
-        {
-            if ( gs_a_stLightClass[lPair].ulSlot != 0 )
-            {
-                a_lClass[gs_a_stLightClass[lPair].lClass]++;
-            }
-        }
+        memcpy(gs_a_lNbClassReported, gs_a_lNbClass, sizeof(gs_a_lNbClass));
         SDL_Log("GliVK: shadow classes of %ld object lights: %ld shadowed, %ld fill (unshadowed), %ld not decided",
-                gs_lNbClassPairs, a_lClass[1], a_lClass[2], a_lClass[0]);
+                gs_lNbClassPairs, gs_a_lNbClass[1], gs_a_lNbClass[2], gs_a_lNbClass[0]);
     }
     VkDeviceSize ulBytes = 0;
     long lChunk;
@@ -1380,7 +1379,9 @@ __declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxH
     {
         GLI_tdstHwLightData *p_stOut = GLI_M_p_stHwDrawLight(p_stData, lLight);
 
-        fn_vClassForRecord(gs_a_stObjectLight[lLight].ulClassSlot, &p_stOut->a4_ulKind[2], &p_stOut->a4_ulKind[3]);
+        /* the pairs only where their rays measure them */
+        fn_vClassForRecord((GLI_fn_lHwRays() & C_lHwRayShadows) ? gs_a_stObjectLight[lLight].ulClassSlot : 0,
+                           &p_stOut->a4_ulKind[2], &p_stOut->a4_ulKind[3]);
     }
     lDrawn = GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
                                    (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);
