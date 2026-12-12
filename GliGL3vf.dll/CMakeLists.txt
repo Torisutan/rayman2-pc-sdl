@@ -24,11 +24,13 @@ set(R2_GL3_SHADERS
   ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_TLVertex.frag
   ${CMAKE_SOURCE_DIR}/GliVKvf.dll/shaders/GLI_HwLight.glsl
   ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.vert
-  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.frag)
+  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwElement.frag
+  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwShadow.vert
+  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/GLI_HwShadow.frag)
 set(R2_GL3_SHADER_H ${CMAKE_CURRENT_BINARY_DIR}/gen/GliGL3vf/GLI_Shaders.h)
 add_custom_command(OUTPUT ${R2_GL3_SHADER_H}
   COMMAND ${CMAKE_COMMAND} "-DOUT=${R2_GL3_SHADER_H}"
-          "-DNAMES=gs_szTLVertexShader$<SEMICOLON>gs_szTLFragmentShader$<SEMICOLON>gs_szHwLightShader$<SEMICOLON>gs_szHwElementShader$<SEMICOLON>gs_szHwFragmentShader"
+          "-DNAMES=gs_szTLVertexShader$<SEMICOLON>gs_szTLFragmentShader$<SEMICOLON>gs_szHwLightShader$<SEMICOLON>gs_szHwElementShader$<SEMICOLON>gs_szHwFragmentShader$<SEMICOLON>gs_szHwShadowShader$<SEMICOLON>gs_szHwShadowFragmentShader"
           "-DFILES=$<JOIN:${R2_GL3_SHADERS},$<SEMICOLON>>"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake
   DEPENDS ${R2_GL3_SHADERS} ${CMAKE_CURRENT_SOURCE_DIR}/shaders/embed.cmake

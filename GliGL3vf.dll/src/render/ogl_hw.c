@@ -275,6 +275,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetCamera(const GLI_tdstHwCamera *p_
     if ( p_stCamera != NULL )
     {
         gs_stCamera = *p_stCamera;
+        GLI_fn_vSetShadowView(gs_stCamera.stShadow.a16_xValue);
     }
 }
 

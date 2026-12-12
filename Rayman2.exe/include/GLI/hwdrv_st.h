@@ -43,7 +43,7 @@
 
 /* The interface version a driver answers in "Hardware" (a long); a driver answering
    another one is bound without the hardware branch */
-#define GLI_C_lHardwareVersion      5
+#define GLI_C_lHardwareVersion      6
 
 /* A resident element of the driver (GLI_DRV_xLoadElementIndexedTriangles); NULL: none */
 typedef struct GLI_tdstHwElement_ *GLI_tdxHandleToHwElement;
@@ -96,6 +96,8 @@ typedef struct GLI_tdstHwCamera_
     MTH_tdxReal             a2_xJitter[2];  /* in pixels */
     MTH_tdxReal             xNear;          /* camera space depth of the near clipping plane */
     MTH_tdxReal             a4_xClipWindow[4]; /* left, right, top, bottom, in pixels */
+    GLI_tdstHwMatrix        stShadow;       /* world to the drawn actors' shadow map (SHW/ShwLevel.h):
+                                               x, y in [-1, 1], depth in [0, 1] downwards; all 0: none */
 } GLI_tdstHwCamera;
 
 /* A light of the frame's light buffer: the parameters of the PC light pipeline's

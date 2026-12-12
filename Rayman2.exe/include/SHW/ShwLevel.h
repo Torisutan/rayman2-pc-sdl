@@ -23,12 +23,22 @@
 
 extern short g_xGeneralLevelOfQualityOfShadows;
 
+/* The drawn actors' shadow map (level 2): straight down, orthographic, a square of twice the
+   half size around the main actor, from above it to below it (metres) */
+#define SHW_C_xShadowViewHalfSize   20.0f
+#define SHW_C_xShadowViewAbove      30.0f
+#define SHW_C_xShadowViewBelow      50.0f
+
 void SHW_fn_vSetLevelOfQualityOfShadows(short xQualityOfShadow);
 
 /* the character drawn next (NULL: none, after its draw) casts the drawn actors' shadow at
    level 2: its elements are flagged for the driver (GLI_fn_vHwSetShadowCaster) */
 struct HIE_tdstSuperObject_;
 void SHW_fn_vSetShadowCaster(struct HIE_tdstSuperObject_ *hCharacter);
+
+/* the frame's shadow map view, handed to the driver (GLI_fn_vHwSetShadowView); with the
+   frame's shadow counter (SHW_fn_vInitShadowCounter) */
+void SHW_fn_vInitShadowView(void);
 
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 

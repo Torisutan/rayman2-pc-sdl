@@ -110,6 +110,12 @@ typedef ptrdiff_t       GLintptr;
 #define GL_MAX_TEXTURE_BUFFER_SIZE  0x8C2B
 #define GL_R32UI                    0x8236
 #define GL_RGBA32UI                 0x8D70
+#define GL_FRAMEBUFFER              0x8D40
+#define GL_FRAMEBUFFER_COMPLETE     0x8CD5
+#define GL_DEPTH_ATTACHMENT         0x8D00
+#define GL_DEPTH_COMPONENT          0x1902
+#define GL_DEPTH_COMPONENT24        0x81A6
+#define GL_NONE                     0
 
 #if defined(WIN32)
 #define GLI_GL_CALL __stdcall
@@ -178,7 +184,16 @@ typedef ptrdiff_t       GLintptr;
     GLI_M_GLF(void,   TexBuffer,               (GLenum target, GLenum ifmt, GLuint buffer))     \
     GLI_M_GLF(void,   BindBufferRange,         (GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)) \
     GLI_M_GLF(GLuint, GetUniformBlockIndex,    (GLuint p, const GLchar *name))                  \
-    GLI_M_GLF(void,   UniformBlockBinding,     (GLuint p, GLuint block, GLuint binding))
+    GLI_M_GLF(void,   UniformBlockBinding,     (GLuint p, GLuint block, GLuint binding))       \
+    GLI_M_GLF(void,   UniformMatrix4fv,        (GLint loc, GLsizei n, GLboolean transpose, const GLfloat *v)) \
+    GLI_M_GLF(void,   ColorMask,               (GLboolean r, GLboolean g, GLboolean b, GLboolean a)) \
+    GLI_M_GLF(void,   DrawBuffer,              (GLenum buf))                                    \
+    GLI_M_GLF(void,   ReadBuffer,              (GLenum buf))                                    \
+    GLI_M_GLF(void,   GenFramebuffers,         (GLsizei n, GLuint *ids))                        \
+    GLI_M_GLF(void,   DeleteFramebuffers,      (GLsizei n, const GLuint *ids))                  \
+    GLI_M_GLF(void,   BindFramebuffer,         (GLenum target, GLuint fb))                      \
+    GLI_M_GLF(void,   FramebufferTexture2D,    (GLenum target, GLenum att, GLenum textarget, GLuint tex, GLint level)) \
+    GLI_M_GLF(GLenum, CheckFramebufferStatus,  (GLenum target))
 
 #define GLI_M_GLF(Ret, Name, Args) Ret (GLI_GL_CALL *p_fn_##Name) Args;
 typedef struct GLI_tdstGLFunctions_
@@ -230,6 +245,9 @@ void __cdecl GLI_fn_vCloseHwElements(void);
 long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
                                    const float *a4_xClipWindow, long bCaster);
+/* the frame's view of the drawn actors' shadow map (the engine's, with the camera: world to
+   x, y in [-1, 1] and depth in [0, 1]; a16_xShadow[15] 0: no map) */
+void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow);
 
 #if defined(RAYMAN2_PERFORMANCE)
 /* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */

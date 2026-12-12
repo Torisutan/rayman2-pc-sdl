@@ -46,6 +46,14 @@ long GLI_fn_lIsHardwareDriver(void);
 /**********************************************************************************************/
 void GLI_fn_vHwSetShadowCaster(long bCaster);
 
+struct GLI_tdstHwMatrix_;
+/**********************************************************************************************/
+/* Name: GLI_fn_vHwSetShadowView */
+/* Goal: The frame's view of the drawn actors' shadow map, world to its clip space (NULL: no */
+/*       map), handed to the driver with the camera (SHW_fn_vInitShadowView) */
+/**********************************************************************************************/
+void GLI_fn_vHwSetShadowView(const struct GLI_tdstHwMatrix_ *p_stShadow);
+
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "GEO/GEO_types.h"
 #include "MMG/SNA_wide.h"

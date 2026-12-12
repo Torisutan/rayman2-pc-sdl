@@ -110,6 +110,16 @@ static GLsizeiptr gs_ulHwRingSize = 0;
 static GLsizeiptr gs_ulHwRingUsed = 0;
 static GLint gs_iHwRingAlign = 256;     /* GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT */
 
+/* the drawn actors' shadow map: the element draws flagged casters drawn from above into a
+   depth texture at the flush, before the frame's draws (GLI_fn_vFlushDraws) */
+#define C_lShadowMapSize    2048        /* texels a side: 2 cm over the engine's 40 m */
+static GLI_tdstGLProgram gs_stHwShadowProgram;
+static GLint gs_iUShadow = -1;          /* the program's u_Shadow */
+static GLuint gs_uiShadowFramebuffer = 0;
+static GLuint gs_uiShadowMap = 0;       /* the depth texture */
+static long gs_bShadowMapFailed = 0;    /* the target could not be made: no map */
+static float gs_a16_xShadow[16];        /* GLI_fn_vSetShadowView */
+
 /* Size of the screen the engine draws in (the client rect), the coordinate space of the
    vertices; the drawable may be larger (high-DPI): the viewport scales */
 static float gs_xScreenWidth = 640.0f;
@@ -279,6 +289,7 @@ typedef struct GLI_tdstGLHwBound_
 } GLI_tdstGLHwBound;
 
 static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound);
+static void fn_vDrawShadowMap(void);
 static void fn_vUploadHwDraws(void);
 static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound *p_stBound);
 #if !defined(RAYMAN2_PERFORMANCE)
@@ -339,6 +350,7 @@ void __cdecl GLI_fn_vFlushDraws(long bInvalidate)
                              gs_a_stFrameVertex, GL_STREAM_DRAW);
         }
         fn_vUploadHwDraws();
+        fn_vDrawShadowMap();
         fn_vResetHwBound(&stBound);
         for ( i = 0 ; i <= gs_lNbFrameDraws ; i++ )
         {
@@ -537,6 +549,19 @@ static void fn_vInitHwRenderer(void)
         M_GL(UniformBlockBinding)(uiProgram, uiBlock, 0);
         M_GL(Uniform1i)(M_GL(GetUniformLocation)(uiProgram, "u_Points"), C_lHwPointsUnit);
         M_GL(Uniform1i)(M_GL(GetUniformLocation)(uiProgram, "u_Points4"), C_lHwPoints4Unit);
+    }
+    if ( fn_bLinkProgram(&gs_stHwShadowProgram,
+                         fn_uiCompileShader(GL_VERTEX_SHADER, "#define GLI_GL\n", gs_szHwLightShader,
+                                            gs_szHwShadowShader, NULL),
+                         fn_uiCompileShader(GL_FRAGMENT_SHADER, gs_szHwShadowFragmentShader, NULL), a_szAttribute, 1) )
+    {
+        uiBlock = M_GL(GetUniformBlockIndex)(gs_stHwShadowProgram.uiProgram, "GLI_tdstHwDrawData");
+        M_GL(UniformBlockBinding)(gs_stHwShadowProgram.uiProgram, uiBlock, 0);
+        gs_iUShadow = M_GL(GetUniformLocation)(gs_stHwShadowProgram.uiProgram, "u_Shadow");
+    }
+    else
+    {
+        SDL_Log("GliGL3: the shadow map's shaders do not build: no shadow map");
     }
     /* the Lighting page's per-pixel row: active with the program that lights per pixel */
     if ( GLI_g_SetQualityLimit != NULL )
@@ -1121,6 +1146,128 @@ static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound)
     p_stBound->a4_iScissor[2] = p_stBound->a4_iScissor[3] = -1;
 }
 
+void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow)
+{
+    memcpy(gs_a16_xShadow, a16_xShadow, sizeof(gs_a16_xShadow));
+}
+
+/* the shadow map's depth texture and its target, made at the first map; 0 when GL cannot */
+static long fn_bMakeShadowMap(void)
+{
+    if ( gs_uiShadowFramebuffer != 0 )
+    {
+        return 1;
+    }
+    if ( gs_bShadowMapFailed )
+    {
+        return 0;
+    }
+    M_GL(GenTextures)(1, &gs_uiShadowMap);
+    M_GL(BindTexture)(GL_TEXTURE_2D, gs_uiShadowMap);
+    M_GL(TexImage2D)(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, C_lShadowMapSize, C_lShadowMapSize, 0,
+                     GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    M_GL(BindTexture)(GL_TEXTURE_2D, 0);
+    gs_p_stTexture = NULL;
+#if defined(RAYMAN2_PERFORMANCE)
+    gs_stCache.bValid = 0;
+#endif /* RAYMAN2_PERFORMANCE */
+    M_GL(GenFramebuffers)(1, &gs_uiShadowFramebuffer);
+    M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiShadowFramebuffer);
+    M_GL(FramebufferTexture2D)(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, gs_uiShadowMap, 0);
+    M_GL(DrawBuffer)(GL_NONE);
+    M_GL(ReadBuffer)(GL_NONE);
+    if ( M_GL(CheckFramebufferStatus)(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE )
+    {
+        SDL_Log("GliGL3: the shadow map's target is not complete: no shadow map");
+        M_GL(BindFramebuffer)(GL_FRAMEBUFFER, 0);
+        M_GL(DeleteFramebuffers)(1, &gs_uiShadowFramebuffer);
+        M_GL(DeleteTextures)(1, &gs_uiShadowMap);
+        gs_uiShadowFramebuffer = gs_uiShadowMap = 0;
+        gs_bShadowMapFailed = 1;
+        return 0;
+    }
+    M_GL(BindFramebuffer)(GL_FRAMEBUFFER, 0);
+    return 1;
+}
+
+/* the element draws kept back that are casters drawn into the shadow map, from the frame's
+   view: nearest depth (0 above, 1 below), both faces; the view's centre moved to whole texels,
+   so that a still caster keeps its texels while the main actor moves */
+static void fn_vDrawShadowMap(void)
+{
+    float a16_xShadow[16];
+    GLuint uiBuffer = 0;
+    long i;
+
+    if ( gs_stHwShadowProgram.uiProgram == 0 || gs_a16_xShadow[15] == 0.0f )
+    {
+        return;
+    }
+    for ( i = 0 ; i < gs_lNbHwDraws && !gs_a_stHwDraw[i].bCaster ; i++ )
+    {
+    }
+    if ( i == gs_lNbHwDraws || !fn_bMakeShadowMap() )
+    {
+        return;
+    }
+    memcpy(a16_xShadow, gs_a16_xShadow, sizeof(a16_xShadow));
+    a16_xShadow[12] = SDL_floorf(a16_xShadow[12] * (C_lShadowMapSize / 2) + 0.5f) / (C_lShadowMapSize / 2);
+    a16_xShadow[13] = SDL_floorf(a16_xShadow[13] * (C_lShadowMapSize / 2) + 0.5f) / (C_lShadowMapSize / 2);
+
+    M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiShadowFramebuffer);
+    M_GL(Viewport)(0, 0, C_lShadowMapSize, C_lShadowMapSize);
+    M_GL(UseProgram)(gs_stHwShadowProgram.uiProgram);
+    gs_p_stProgram = &gs_stHwShadowProgram;
+    M_GL(UniformMatrix4fv)(gs_iUShadow, 1, GL_FALSE, a16_xShadow);
+    M_GL(BindVertexArray)(gs_uiHwVertexArray);
+    M_GL(Disable)(GL_SCISSOR_TEST);
+    M_GL(Disable)(GL_CLIP_DISTANCE0);
+    M_GL(Disable)(GL_CULL_FACE);
+    M_GL(Disable)(GL_BLEND);
+    M_GL(Enable)(GL_DEPTH_TEST);
+    M_GL(DepthFunc)(GL_LESS);
+    M_GL(DepthMask)(GL_TRUE);
+    M_GL(ColorMask)(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+    M_GL(ClearDepth)(1.0);
+    M_GL(Clear)(GL_DEPTH_BUFFER_BIT);
+    for ( ; i < gs_lNbHwDraws ; i++ )
+    {
+        GLI_tdstGLHwDraw *p_stHwDraw = &gs_a_stHwDraw[i];
+
+        if ( !p_stHwDraw->bCaster )
+        {
+            continue;
+        }
+        M_GL(BindBufferRange)(GL_UNIFORM_BUFFER, 0, gs_uiHwRing, p_stHwDraw->ulDataOffset, p_stHwDraw->ulHeaderBytes);
+        M_GL(BindBuffer)(GL_ARRAY_BUFFER, p_stHwDraw->uiBuffer);
+        M_GL(VertexAttribPointer)(C_lAttribHwPosition, 3, GL_FLOAT, GL_FALSE, (GLsizei)GLI_C_ulHwVertexBytes,
+                                  (const void *)(p_stHwDraw->ulVertexOffset + 0));
+        if ( p_stHwDraw->uiBuffer != uiBuffer )
+        {
+            uiBuffer = p_stHwDraw->uiBuffer;
+            M_GL(BindBuffer)(GL_ELEMENT_ARRAY_BUFFER, uiBuffer);
+        }
+        M_GL(DrawElements)(GL_TRIANGLES, (GLsizei)p_stHwDraw->lNbIndices, GL_UNSIGNED_SHORT,
+                           (const void *)p_stHwDraw->ulIndexOffset);
+#if defined(USE_PROFILER)
+        gs_lNbDraws++;
+        gs_lNbVertices += p_stHwDraw->lNbIndices;
+#endif /* USE_PROFILER */
+    }
+    /* the frame's target again; every state the draws set is set again (the cache unknown) */
+    M_GL(ColorMask)(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    M_GL(BindFramebuffer)(GL_FRAMEBUFFER, 0);
+    M_GL(Viewport)(0, 0, gs_lDrawableWidth, gs_lDrawableHeight);
+#if defined(RAYMAN2_PERFORMANCE)
+    gs_stCache.bValid = 0;
+#endif /* RAYMAN2_PERFORMANCE */
+}
+
 /* the element draws' staged data in one upload */
 static void fn_vUploadHwDraws(void)
 {
@@ -1232,6 +1379,21 @@ static void fn_vCloseHwRenderer(void)
     {
         M_GL(DeleteProgram)(gs_stHwPixelProgram.uiProgram);
     }
+    if ( gs_stHwShadowProgram.uiProgram != 0 )
+    {
+        M_GL(DeleteProgram)(gs_stHwShadowProgram.uiProgram);
+    }
+    if ( gs_uiShadowFramebuffer != 0 )
+    {
+        M_GL(DeleteFramebuffers)(1, &gs_uiShadowFramebuffer);
+    }
+    if ( gs_uiShadowMap != 0 )
+    {
+        M_GL(DeleteTextures)(1, &gs_uiShadowMap);
+    }
+    gs_uiShadowFramebuffer = gs_uiShadowMap = 0;
+    gs_bShadowMapFailed = 0;
+    gs_iUShadow = -1;
     if ( gs_uiHwVertexArray != 0 )
     {
         M_GL(DeleteVertexArrays)(1, &gs_uiHwVertexArray);
@@ -1250,6 +1412,7 @@ static void fn_vCloseHwRenderer(void)
     }
     memset(&gs_stHwProgram, 0, sizeof(gs_stHwProgram));
     memset(&gs_stHwPixelProgram, 0, sizeof(gs_stHwPixelProgram));
+    memset(&gs_stHwShadowProgram, 0, sizeof(gs_stHwShadowProgram));
     gs_uiHwVertexArray = gs_uiHwPoints = gs_uiHwPoints4 = gs_uiHwRing = 0;
     gs_ulHwRingSize = gs_ulHwRingUsed = 0;
 }

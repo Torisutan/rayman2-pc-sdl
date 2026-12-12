@@ -57,6 +57,7 @@ long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement 
 
 static long GLI_gs_lHardwareDriver = 0;
 static long GLI_gs_bHwShadowCaster = 0;   /* GLI_fn_vHwSetShadowCaster */
+static GLI_tdstHwMatrix GLI_gs_stHwShadow; /* GLI_fn_vHwSetShadowView; all 0: no map */
 #ifdef RAYMAN2_WIDE_LEVELS
 static void GLI_fn_vForgetTwins(void);
 #endif /* RAYMAN2_WIDE_LEVELS */
@@ -139,6 +140,14 @@ void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver)
 void GLI_fn_vHwSetShadowCaster(long bCaster)
 {
     GLI_gs_bHwShadowCaster = bCaster != 0;
+}
+
+void GLI_fn_vHwSetShadowView(const struct GLI_tdstHwMatrix_ *p_stShadow)
+{
+    if ( p_stShadow != NULL )
+        GLI_gs_stHwShadow = *p_stShadow;
+    else
+        memset(&GLI_gs_stHwShadow, 0, sizeof(GLI_gs_stHwShadow));
 }
 
 long GLI_fn_lIsHardwareDriver(void)
@@ -625,6 +634,7 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     stCamera.a4_xClipWindow[1] = (MTH_tdxReal)p_stGlobals->p_stVpt->dwClipRightInPix;
     stCamera.a4_xClipWindow[2] = (MTH_tdxReal)p_stGlobals->p_stVpt->dwClipTopInPix;
     stCamera.a4_xClipWindow[3] = (MTH_tdxReal)p_stGlobals->p_stVpt->dwClipBottomInPix;
+    stCamera.stShadow = GLI_gs_stHwShadow;
 
     memset(&stObject, 0, sizeof(stObject));
     stObject.ulObjectId = (unsigned long)(size_t)p_stObject;
