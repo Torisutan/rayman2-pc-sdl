@@ -30,10 +30,18 @@ extern CPA_EXPORT void GLI_fn_vCloseBigFileTextures(void);
 void __cdecl GLI_vDownLoadTexture(int bReload);
 
 /* 0x00425C90 */
+#if defined(LINUX)
+/* 4-byte pixels (long has 8 bytes on x86_64 Linux) */
+void __cdecl GLI_vDivideBitmapSurfaceBy2(unsigned int *p_ulSrc,
+                                        int *p_lDst,
+                                        int lWidth,
+                                        int lHeight);
+#else /* LINUX */
 void __cdecl GLI_vDivideBitmapSurfaceBy2(unsigned long *p_ulSrc,
                                         long *p_lDst,
                                         int lWidth,
                                         int lHeight);
+#endif /* LINUX */
 
 void __cdecl GLI_vDivideBitmapSurfaceBy2NonZero(uint32_t *pSrc,
                                                uint32_t *pDst,

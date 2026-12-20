@@ -442,9 +442,16 @@ void __cdecl GLI_fn_vFilterNZForAlphaTest(uint32_t *pPixels,
 }
 
 /* 0x00425a90 */
+#if defined(LINUX)
+/* 4-byte pixels (long has 8 bytes on x86_64 Linux) */
+void __cdecl GLI_vDivideBitmapBy2InX(unsigned int *p_ulSrc, int *p_lDst, int lStride, int lSize)
+{
+    int *p_lEnd;
+#else /* LINUX */
 void __cdecl GLI_vDivideBitmapBy2InX(unsigned long *p_ulSrc, long *p_lDst, int lStride, int lSize)
 {
     long *p_lEnd;
+#endif /* LINUX */
     long lHalf;
 
     lHalf = lSize >> 1;
@@ -458,7 +465,12 @@ void __cdecl GLI_vDivideBitmapBy2InX(unsigned long *p_ulSrc, long *p_lDst, int l
 }
 
 /* 0x00425ae0 */
+#if defined(LINUX)
+/* 4-byte pixels (long has 8 bytes on x86_64 Linux) */
+void __cdecl GLI_vDivideBitmapBy2InY(unsigned int *p_ulSrc, int *p_lDst, int lSize, int lRowLen)
+#else /* LINUX */
 void __cdecl GLI_vDivideBitmapBy2InY(unsigned long *p_ulSrc, long *p_lDst, int lSize, int lRowLen)
+#endif /* LINUX */
 {
     int lRows;
     int lCol;
@@ -530,10 +542,18 @@ void __cdecl GLI_vDivideBitmapBy2InYNonZero(uint32_t *pSrc,
     } while (lOuter != 0);
 }
 
+#if defined(LINUX)
+/* 4-byte pixels (long has 8 bytes on x86_64 Linux) */
+void __cdecl GLI_vDivideBitmapSurfaceBy2(unsigned int *p_ulSrc,
+                                        int *p_lDst,
+                                        int lWidth,
+                                        int lHeight)
+#else /* LINUX */
 void __cdecl GLI_vDivideBitmapSurfaceBy2(unsigned long *p_ulSrc,
                                         long *p_lDst,
                                         int lWidth,
                                         int lHeight)
+#endif /* LINUX */
 {
     GLI_vDivideBitmapBy2InX(p_ulSrc, p_lDst, lWidth, lHeight);
     GLI_vDivideBitmapBy2InY(p_ulSrc, p_lDst, lWidth >> 1, lHeight);
@@ -1008,11 +1028,19 @@ void __cdecl GLI_xLoadTextureInTexelField(void *p_stTexture,
     if ((ulCaps & 2u) == 0 || (ulCaps & 8u) != 0) {
 
         while (pTex->uwWidth < uwWorkH) {
+#if defined(LINUX)
+            GLI_vDivideBitmapBy2InX(pBuffer, (int *)pBuffer, (int)uwWorkW, (int)uwWorkH);
+#else /* LINUX */
             GLI_vDivideBitmapBy2InX(pBuffer, (long *)pBuffer, (int)uwWorkW, (int)uwWorkH);
+#endif /* LINUX */
             uwWorkH = (unsigned short)(uwWorkH >> 1);
         }
         while (pTex->uwHeight < uwWorkW) {
+#if defined(LINUX)
+            GLI_vDivideBitmapBy2InY(pBuffer, (int *)pBuffer, (int)uwWorkW, (int)uwWorkH);
+#else /* LINUX */
             GLI_vDivideBitmapBy2InY(pBuffer, (long *)pBuffer, (int)uwWorkW, (int)uwWorkH);
+#endif /* LINUX */
             uwWorkW = (unsigned short)(uwWorkW >> 1);
         }
     } else {
