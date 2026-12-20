@@ -51,8 +51,9 @@ if(MSVC)
 else()
   # MSVC's semantics, which the engine's code relies on: values read through a pointer of another
   # type (*(long *)&xFloat, everywhere in the math and the renderer), signed overflow that wraps,
-  # and a global defined in several files (its link merges them)
-  set(R2_OPT_FLAGS -O2 -fno-strict-aliasing -fwrapv -fcommon)
+  # a global defined in several files (its link merges them), and a signed plain char (ARM's is
+  # unsigned)
+  set(R2_OPT_FLAGS -O2 -fno-strict-aliasing -fwrapv -fcommon -fsigned-char)
 endif()
 set(R2_LAX_FLAGS)
 if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
