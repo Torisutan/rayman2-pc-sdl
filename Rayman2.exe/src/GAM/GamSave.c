@@ -352,7 +352,13 @@ long __cdecl GAM_PC_fn_lCompareSaveSlotDates(char *pszDirA, char *pszDirB)
 char *__cdecl GAM_PC_fn_szFormatSaveSlotDate(long lSlotId)
 {
 
+#if defined(RAYMAN2_FIX_BUGS)
+    /* FIX(BUGS.md#20) */
+    /* the date text is returned in it: static, not on the stack */
+    static char        szDir[128];
+#else /* RAYMAN2_FIX_BUGS */
     char               szDir[128];
+#endif /* RAYMAN2_FIX_BUGS */
     char               szFile[128];
     struct _finddata_t stFind;
     intptr_t           hFind;
