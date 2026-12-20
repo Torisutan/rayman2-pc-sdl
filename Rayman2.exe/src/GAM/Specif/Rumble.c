@@ -57,10 +57,10 @@ long GAM_fn_lGetRumble(void)
     return gs_lRumbleOn;
 }
 
-AI_tdstNodeInterpret *__cdecl fn_p_stRumbleProcedure(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                     AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl fn_p_stRumbleProcedure(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                     tdstNodeInterpret *p_stTree)
 {
-    AI_tdstGetSetParam stParam;
+    tdstGetSetParam stParam;
     long               lFrequency, lPower, lStop;
 
     (void)p_SuperObjPerso;
@@ -225,12 +225,12 @@ static void *fn_p_vRumbleLevelAlloc(size_t ulSize)
 #define C_lNbRumbleSites    ((long)(sizeof(gs_a_stRumbleSite) / sizeof(gs_a_stRumbleSite[0])))
 #define C_lMaxRumbleTrees   C_lNbRumbleSites
 
-static AI_tdstNodeInterpret *gs_a_p_stRumbleFixTree[C_lMaxRumbleTrees];
+static tdstNodeInterpret *gs_a_p_stRumbleFixTree[C_lMaxRumbleTrees];
 static long gs_lNbRumbleFixTrees;
-static AI_tdstNodeInterpret *gs_a_p_stRumbleLevelTree[C_lMaxRumbleTrees];
+static tdstNodeInterpret *gs_a_p_stRumbleLevelTree[C_lMaxRumbleTrees];
 static long gs_lNbRumbleLevelTrees;
 
-static long fn_lRumbleTreeLength(AI_tdstNodeInterpret *p_stTree)
+static long fn_lRumbleTreeLength(tdstNodeInterpret *p_stTree)
 {
     long l = 0;
 
@@ -239,7 +239,7 @@ static long fn_lRumbleTreeLength(AI_tdstNodeInterpret *p_stTree)
     return l + 1;
 }
 
-static ACP_tdxBool fn_bIsRumbleTree(AI_tdstNodeInterpret *p_stTree)
+static ACP_tdxBool fn_bIsRumbleTree(tdstNodeInterpret *p_stTree)
 {
     long l;
 
@@ -253,8 +253,8 @@ static ACP_tdxBool fn_bIsRumbleTree(AI_tdstNodeInterpret *p_stTree)
 }
 
 /* One patch node; FALSE when what it names is not there */
-static ACP_tdxBool fn_bSetRumbleNode(AI_tdstNodeInterpret *p_stNode, const GAM_tdstRumbleNode *p_stPatch,
-                                     AI_tdstNodeInterpret *p_stOld, long lNbOld, AI_tdstAIModel *p_stModel,
+static ACP_tdxBool fn_bSetRumbleNode(tdstNodeInterpret *p_stNode, const GAM_tdstRumbleNode *p_stPatch,
+                                     tdstNodeInterpret *p_stOld, long lNbOld, AI_tdstAIModel *p_stModel,
                                      tdstEngineObject *p_stObject, AI_tdstScriptAI *p_stReflex)
 {
     AI_tdstScriptAI *p_stScript;
@@ -311,11 +311,11 @@ static ACP_tdxBool fn_bSetRumbleNode(AI_tdstNodeInterpret *p_stNode, const GAM_t
 }
 
 /* The tree of the patches [lFirst, lLast) (one tree, in node order); NULL when it does not fit */
-static AI_tdstNodeInterpret *fn_p_stRumbleTree(AI_tdstNodeInterpret *p_stTree, long lFirst, long lLast,
+static tdstNodeInterpret *fn_p_stRumbleTree(tdstNodeInterpret *p_stTree, long lFirst, long lLast,
                                                AI_tdstAIModel *p_stModel, tdstEngineObject *p_stObject,
                                                AI_tdstScriptAI *p_stReflex)
 {
-    AI_tdstNodeInterpret *p_stNew;
+    tdstNodeInterpret *p_stNew;
     long lNb = fn_lRumbleTreeLength(p_stTree), lSize = lNb, lSite, l = 0, k = 0, a;
 
     for (lSite = lFirst; lSite < lLast; lSite++)
@@ -328,7 +328,7 @@ static AI_tdstNodeInterpret *fn_p_stRumbleTree(AI_tdstNodeInterpret *p_stTree, l
         l = p_stSite->lEnd;
         lSize += p_stSite->wNbNodes - (p_stSite->lEnd - p_stSite->lBegin);
     }
-    if ((p_stNew = (AI_tdstNodeInterpret *)malloc((size_t)lSize * sizeof(AI_tdstNodeInterpret))) == NULL)
+    if ((p_stNew = (tdstNodeInterpret *)malloc((size_t)lSize * sizeof(tdstNodeInterpret))) == NULL)
         return NULL;
     for (l = 0, lSite = lFirst; l < lNb; )
     {
@@ -391,7 +391,7 @@ static void fn_vRumbleModel(AI_tdstAIModel *p_stModel, const char *szModel, tdst
     {
         const GAM_tdstRumbleSite *p_stSite = &gs_a_stRumbleSite[lFirst];
         AI_tdstTreeInterpret *p_stTree, *p_stCurrent;
-        AI_tdstNodeInterpret *p_stOld, *p_stNew;
+        tdstNodeInterpret *p_stOld, *p_stNew;
 
         for (lLast = lFirst + 1; lLast < C_lNbRumbleSites
              && strcmp(gs_a_stRumbleSite[lLast].szModel, p_stSite->szModel) == 0
@@ -454,9 +454,9 @@ static GAM_tdstRumbleScript *fn_p_stRumbleScript(AI_tdstAIModel *p_stModel, cons
     {
         const GAM_tdstRumbleRule *p_stRule = &gs_a_stRumbleReflexRule[p_stRow->wFirstRule + r];
         AI_tdstComport           *p_stComport = &a_stComport[p_stRule->ucBehaviour];
-        AI_tdstNodeInterpret     *p_stNodes;
+        tdstNodeInterpret     *p_stNodes;
 
-        p_stNodes = (AI_tdstNodeInterpret *)fn_p_vRumbleLevelAlloc(p_stRule->wNbNodes * sizeof(AI_tdstNodeInterpret));
+        p_stNodes = (tdstNodeInterpret *)fn_p_vRumbleLevelAlloc(p_stRule->wNbNodes * sizeof(tdstNodeInterpret));
         if (p_stNodes == NULL)
             return NULL;
         for (a = 0; a < p_stRule->wNbNodes; a++)
@@ -478,14 +478,14 @@ static GAM_tdstRumbleScript *fn_p_stRumbleScript(AI_tdstAIModel *p_stModel, cons
 /* An actor of a model with an added script gets a reflex of it, in its initial behaviour */
 static void fn_vRumbleReflex(AI_tdstMind *p_stMind, GAM_tdstRumbleScript *p_stEntry)
 {
-    AI_tdstIntelligence *p_stReflex;
+    tdstIntelligence *p_stReflex;
     char                *p_cBlock;
     unsigned char        ucNbEntries = p_stEntry->p_stScript->ucActionTableNbEntry;
 
     if (p_stMind->p_stReflex != NULL)
         return;
-    p_cBlock = (char *)fn_p_vRumbleLevelAlloc(sizeof(AI_tdstIntelligence) + sizeof(AI_tdstActionTable)
-                                              + ucNbEntries * sizeof(AI_tdstActionTableEntry));
+    p_cBlock = (char *)fn_p_vRumbleLevelAlloc(sizeof(tdstIntelligence) + sizeof(tdstActionTable)
+                                              + ucNbEntries * sizeof(tdstActionTableEntry));
     if (p_cBlock == NULL)
         return;
     p_stReflex = fn_p_stSimulateAllocIntelligence(&p_cBlock, &p_stEntry->p_stScript, ucNbEntries);
@@ -504,7 +504,7 @@ static void fn_vRumbleWalk(HIE_tdstSuperObject *p_stSO)
     if (p_stSO->ulTypeOfLinkedObject == HIE_C_ulActor && p_stSO->hLinkedObject.p_Void != NULL)
     {
         tdstEngineObject *p_stObject = (tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
-        AI_tdstBrain     *p_stBrain = (AI_tdstBrain *)p_stObject->h_Brain;
+        struct tdstBrain_     *p_stBrain = (struct tdstBrain_ *)p_stObject->h_Brain;
 
         if (p_stObject->h_StandardGame != NULL && p_stBrain != NULL && p_stBrain->p_stMind != NULL
             && p_stBrain->p_stMind->p_stAIModel != NULL)

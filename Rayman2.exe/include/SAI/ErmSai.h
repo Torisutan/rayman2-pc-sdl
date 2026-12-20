@@ -74,4 +74,24 @@ enum e_uwSAIErrNumber
 	E_uwSAIErrNumber
 };
 
+#undef EXTERN
+#undef extern
+#undef LOCAL
+#if !defined(D_SAI_Input_VariableDefine)
+#define EXTERN extern
+#define LOCAL
+#else
+#define EXTERN
+#define LOCAL
+#endif
+
+EXTERN unsigned char g_ucSAIModuleId
+#if defined(D_SAI_Input_VariableDefine)
+= C_ucModuleNotInitialized
+#endif
+;
+
+#undef EXTERN
+#undef LOCAL
+
 #endif

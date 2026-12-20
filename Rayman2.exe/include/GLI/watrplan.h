@@ -1,7 +1,7 @@
 #ifndef MATERPLANEH
 #define MATERPLANEH
 
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 
 #define GLI_C_l2DPlaneIsEnable 1
 #define GLI_C_lWaterPlaneHorizonIsNotInScreen 2
@@ -16,6 +16,13 @@ extern void GLI_vSetWaterplaneOn();        /* 0x004239C0 */
 extern void GLI_vSetWaterplaneOff();       /* 0x004239D0 */
 extern void GLI_vSetWaterplane(struct GLD_tdstViewportAttributes_ *p_stVpt,MTH3D_tdstVector *p_stNormale,MTH_tdxReal xDistance);   /* 0x00423990 */
 extern void GLI_vWaterplaneDisable2DSinus();   /* 0x004239E0 */
+/* 0x004239F0 */
+extern void GLI_vFogWaterPlaneEffect(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobalsParrameters,long xStart,long xNumber);
+/* 0x00423D00 */
+extern void __cdecl GLI_DoSinusEffetOnRLI(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals,
+                                          long lFirstVertex, long lNbVertices);
+/* 0x00423DA0 */
+void __cdecl GLI_vSinusEffetOn3DVertex(float *p_xPoint);
 
 #define C_SinusEffect_cAffectSecondViewPort	1
 #define C_SinusEffect_cUseZFactor			2
@@ -37,5 +44,8 @@ extern void GLI_vSaveSinusContext ( void ) ;                                    
 extern void GLI_vRestoreSinusContext ( void ) ;                                                          /* 0x00423F60 */
 
 void GLI_vUpdateEffectData( unsigned long _ulDeltaT );   /* 0x00423C90 */
+
+extern float       GLI_PC_g_xFloatToIntMagic;        /* 0x004A7244 */
+extern MTH_tdxReal GLI_gsfWaterPlaneFogStart;   /* 0x004A06F8 */
 
 #endif

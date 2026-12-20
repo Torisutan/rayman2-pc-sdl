@@ -5,18 +5,27 @@
 #pragma once
 #endif
 
+#include "GAM/Header.h"
 #include "SPO/HieHand.h"
 #include "acp_base.h"
 #include "MTH/MTH_flt.h"
-
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
 
 #if defined(__cplusplus)
 extern "C"
 {
 #endif
+
+EXTERN HIE_tdxHandleToSuperObject gp_stActualWorld;          /* 0x005013C8 */
+
+EXTERN HIE_tdxHandleToSuperObject gp_stDynamicWorld;         /* 0x00500FD0 */
+EXTERN HIE_tdxHandleToSuperObject SECT_hFatherSector;        /* 0x00500FC0 */
+EXTERN HIE_tdxHandleToSuperObject gp_stInactiveDynamicWorld; /* 0x00500FC4 */
+
+EXTERN unsigned char g_ucIsEdInGhostMode;                    /* 0x00500370 */
+EXTERN struct GLI_tdstLight_ *gp_stLight;                    /* 0x00500374 */
+
+EXTERN HIE_tdxHandleToSuperObject g_hSOCurrentMainSector;    /* 0x00500FB0 */
+EXTERN HIE_tdxHandleToSuperObject g_hSOPreviousMainSector;   /* 0x00500FC8 */
 
 void fn_vDisplayAll();
 void fn_vBuildWorldTree();

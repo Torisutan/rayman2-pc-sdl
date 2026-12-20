@@ -3,6 +3,16 @@
 
 #include "MTH/MTH_def.h"
 
+typedef signed long	MTH_tdxFixed19_12;
+typedef long    MTH_tdxFixed16_16;
+typedef float   MTH_tdxFloat;
+typedef double  MTH_tdxDouble;
+
+#ifdef MTH_RealIsFloat
+typedef MTH_tdxFloat            MTH_tdxReal;
+#include "MTH/MTH_flt.h"
+#endif
+
 #define MTH_M_xConstFloatToReal(_x) ((MTH_tdxReal)(_x))
 
 #define MTH_M_xFloatToFixed16_16( X )       (long)( (X) * 65536.0F )
@@ -21,6 +31,7 @@
 
 #ifdef MTH_RealIsFloat
 #define MTH_M_xRealToFixed16_16         MTH_M_xFloatToFixed16_16
+#define MTH_M_xRealToFloat              MTH_M_xFloatToFloat
 #define MTH_M_xRealToDouble             MTH_M_xFloatToDouble
 #define MTH_M_xFloatToReal              MTH_M_xFloatToFloat
 #define MTH_M_xDoubleToReal             MTH_M_xDoubleToFloat

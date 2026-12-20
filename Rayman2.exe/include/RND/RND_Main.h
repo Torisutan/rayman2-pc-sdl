@@ -2,7 +2,7 @@
 #define __RND_Main_H__
 
 #include "cpa_expt.h"
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 
 typedef unsigned long RND_tdxHandleToRandomIndex;
 

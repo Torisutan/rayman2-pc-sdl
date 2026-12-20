@@ -1,7 +1,7 @@
 #ifndef __HMECMATC_H__
 #define __HMECMATC_H__
 
-	#include "MTH/MTH_types.h"
+	#include "MTH/MTH3D.h"
 	#include "acp_base.h"
 
 	#include "cpa_expt.h"

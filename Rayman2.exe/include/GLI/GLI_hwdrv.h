@@ -29,7 +29,7 @@ extern long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwE
 /*       it answers "Hardware" with GLI_C_lHardwareVersion and exports each, else none */
 /**********************************************************************************************/
 #ifdef GLI_tdhDriver
-/* (where GLI/GLI_pc.h names the driver type: the binding code) */
+/* (where GLI/Specif/PC_DllInterface.h names the driver type: the binding code) */
 void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver);
 #endif /* GLI_tdhDriver */
 

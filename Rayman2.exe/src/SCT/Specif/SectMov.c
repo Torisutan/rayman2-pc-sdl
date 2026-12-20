@@ -43,7 +43,7 @@
 #include "GLI/hwdrv_st.h"
 
 extern tdstObjectType g_stObjectTypes;
-extern int g_lActiveLightCount;
+extern int gs_CurrentNumberOfLightInViewport;
 
 #define C_lMaxMovingLights      16      /* the lights sent per frame, the nearest to the camera */
 #define C_lMaxFamilies          1024    /* the family types a level may have */
@@ -179,7 +179,7 @@ static long SECT_fn_lFindMovingLights(SECT_tdxHandleOfSectorObject _hSectorObjec
 		if (lFamily == 0)
 			continue;
 		p_stFamily = &gs_a_stLuminousFamily[lFamily - 1];
-		p_stPlace = &HIE_fn_hGetSuperObjectGlobalMatrix(hCharacterSO)->stTranslationVector;
+		p_stPlace = &HIE_fn_hGetSuperObjectGlobalMatrix(hCharacterSO)->stTranslationVectorPriv;
 		MTH3D_M_vSubVector(&stDiff, p_stPlace, _p_stCamera);
 		xDistance = MTH3D_M_xSqrVector(&stDiff);
 
@@ -251,10 +251,10 @@ void __cdecl SECT_fn_vSendMovingLightsToViewport(void *_p_stVpt, MTH3D_tdstVecto
 			(SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hGraphicInteractionChild->hPointerOfSectorSO),
 			_p_stCamera, lNbLights);
 	}
-	gs_lFirstMovingLight = g_lActiveLightCount;
-	for (lLight = 0; lLight < lNbLights && g_lActiveLightCount < C_lMaxLightInViewport; lLight++)
+	gs_lFirstMovingLight = gs_CurrentNumberOfLightInViewport;
+	for (lLight = 0; lLight < lNbLights && gs_CurrentNumberOfLightInViewport < C_lMaxLightInViewport; lLight++)
 		GLI_vAddLightToViewport((struct GLD_tdstViewportAttributes_ *)_p_stVpt, &gs_a_stMovingLight[lLight]);
-	gs_lNbMovingLightsSent = g_lActiveLightCount - gs_lFirstMovingLight;
+	gs_lNbMovingLightsSent = gs_CurrentNumberOfLightInViewport - gs_lFirstMovingLight;
 	SECT_fn_vSendPointShadows(gs_lNbMovingLightsSent);
 }
 
@@ -295,9 +295,9 @@ static void SECT_fn_vSendPointShadows(long _lNbLights)
 		_lNbLights = GLI_C_lHwNbPointShadows;
 	for (lLight = 0; lLight < _lNbLights; lLight++)
 	{
-		a_a4_xLight[lLight][0] = gs_a_stMovingLight[lLight].stMatrix.stTranslationVector.xX;
-		a_a4_xLight[lLight][1] = gs_a_stMovingLight[lLight].stMatrix.stTranslationVector.xY;
-		a_a4_xLight[lLight][2] = gs_a_stMovingLight[lLight].stMatrix.stTranslationVector.xZ;
+		a_a4_xLight[lLight][0] = gs_a_stMovingLight[lLight].stMatrix.stTranslationVectorPriv.xX;
+		a_a4_xLight[lLight][1] = gs_a_stMovingLight[lLight].stMatrix.stTranslationVectorPriv.xY;
+		a_a4_xLight[lLight][2] = gs_a_stMovingLight[lLight].stMatrix.stTranslationVectorPriv.xZ;
 		a_a4_xLight[lLight][3] = gs_a_stMovingLight[lLight].xFar;
 		a_xNear[lLight] = gs_a_stMovingLight[lLight].xNear;
 	}

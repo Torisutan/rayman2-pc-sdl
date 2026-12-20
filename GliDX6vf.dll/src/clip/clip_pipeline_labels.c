@@ -4,51 +4,9 @@
 #include "GLI/Camera.h"
 
 #define GLI_CLIP_ONE        1.0f
-#define GLI_INTERP_HI       0.98f
-#define GLI_INTERP_LO       0.02f
-#define GLI_INTERP_BIAS   (-49152.0f)
 
 #define GLI_PIPELINE_ADVANCE_AND_CALL() \
     do { GLI_g_pPipelineCursor++; (*GLI_g_pPipelineCursor)(); } while (0)
-
-unsigned int __cdecl GLI_InterpolatePackedColor(unsigned int param_1,
-                                                 unsigned int param_2,
-                                                 float param_3)
-{
-    union { float f; unsigned int u; } conv;
-    unsigned int bits;
-    unsigned int t, sum;
-
-    if (param_3 >= GLI_INTERP_HI) return param_2;
-    if (param_3 <= GLI_INTERP_LO) return param_1;
-
-    conv.f = param_3 - GLI_INTERP_BIAS;
-    bits = conv.u;
-
-    t = param_2;
-    if ((bits & 0x80) == 0) t = param_1;
-    sum = (t >> 1) & 0x7f7f7f7fu;
-    t = param_2;
-    if ((bits & 0x40) == 0) t = param_1;
-    sum += (t >> 2) & 0x3f3f3f3fu;
-    t = param_2;
-    if ((bits & 0x20) == 0) t = param_1;
-    sum += (t >> 3) & 0x1f1f1f1fu;
-    t = param_2;
-    if ((bits & 0x10) == 0) t = param_1;
-    sum += (t >> 4) & 0x0f0f0f0fu;
-    t = param_2;
-    if ((bits & 0x08) == 0) t = param_1;
-    sum += (t >> 5) & 0x07070707u;
-    t = param_2;
-    if ((bits & 0x04) == 0) t = param_1;
-    sum += (t >> 6) & 0x03030303u;
-
-    if ((bits & 0x02) != 0) {
-        return sum + (param_2 >> 7 & 0x01010101u);
-    }
-    return sum + (param_1 >> 7 & 0x01010101u);
-}
 
 void __cdecl GLI_PL_BackfaceCullA(void)
 {
@@ -68,6 +26,72 @@ void __cdecl GLI_PL_BackfaceCullB(void)
     GLI_PIPELINE_ADVANCE_AND_CALL();
 }
 
+#define GLI_FLAG_T_IO(prev, curr)  ((prev) / ((prev) - (curr)))
+
+#define GLI_FLAG_T_OI(curr, prev)  ((curr) / ((curr) - (prev)))
+
+void __cdecl GLI_PL_CopyUVOffset(void)
+{
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x18) = GLI_g_UVScrollU + *(float *)GLI_g_pUVSrc[0];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) = ((float *)GLI_g_pUVSrc[0])[1] + GLI_g_UVScrollV;
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x38) = GLI_g_UVScrollU + *(float *)GLI_g_pUVSrc[1];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) = ((float *)GLI_g_pUVSrc[1])[1] + GLI_g_UVScrollV;
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x58) = GLI_g_UVScrollU + *(float *)GLI_g_pUVSrc[2];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) = ((float *)GLI_g_pUVSrc[2])[1] + GLI_g_UVScrollV;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_CopyUV(void)
+{
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x18) = *GLI_g_pUVSrc[0];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) = GLI_g_pUVSrc[0][1];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x38) = *GLI_g_pUVSrc[1];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) = GLI_g_pUVSrc[1][1];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x58) = *GLI_g_pUVSrc[2];
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) = GLI_g_pUVSrc[2][1];
+
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_ScaleU(void)
+{
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x18) *= GLI_UV_SCALE;
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x38) *= GLI_UV_SCALE;
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x58) *= GLI_UV_SCALE;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_ScaleV(void)
+{
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) =
+        (*(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) - GLI_UV_V_BIAS) * GLI_UV_SCALE;
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) =
+        (*(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) - GLI_UV_V_BIAS) * GLI_UV_SCALE;
+    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) =
+        (*(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) - GLI_UV_V_BIAS) * GLI_UV_SCALE;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_LoadColorsFromCtx(void)
+{
+    short *idx = GLI_g_pIndexArray;
+    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
+    GLI_g_pUVSrc[0] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[0]];
+    GLI_g_pUVSrc[1] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[1]];
+    GLI_g_pUVSrc[2] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[2]];
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_LoadColorsFromElement(void)
+{
+    GEO_tdstElementIndexedTriangles *elem = (GEO_tdstElementIndexedTriangles *)GLI_g_pElementBlock;
+    short *alt = GLI_g_pAltIndexArray;
+    GLI_g_pUVSrc[0] = &elem->d_stListOfElementUV[alt[0]].xU;
+    GLI_g_pUVSrc[1] = &elem->d_stListOfElementUV[alt[1]].xU;
+    GLI_g_pUVSrc[2] = &elem->d_stListOfElementUV[alt[2]].xU;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
 void __cdecl GLI_PL_BackfaceCull(void)
 {
     if ((*(unsigned int *)(GLI_g_pStagingCursor + 0x0c) &
@@ -76,6 +100,84 @@ void __cdecl GLI_PL_BackfaceCull(void)
          0x80000000u) == 0) {
         GLI_PIPELINE_ADVANCE_AND_CALL();
     }
+}
+
+void __cdecl GLI_PL_CulledVertexCheck(void)
+{
+    short *idx = GLI_g_pIndexArray;
+    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
+    unsigned int f0 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[0]];
+    unsigned int f1 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[1]];
+    unsigned int f2 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[2]];
+    if ((f0 & f1 & f2) & 0x80000000u) return;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_XSignAndGate(void)
+{
+    unsigned int gate;
+    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
+    unsigned int v1x = *(unsigned int *)(stg + 0x20);
+    unsigned int v2x = *(unsigned int *)(stg + 0x40);
+    unsigned int v0x = *(unsigned int *)(stg + 0x00);
+    if ((v0x & v1x & v2x) & 0x80000000u) return;
+    gate = *(unsigned int *)&GLI_g_ClipXGate;
+
+    if ((int)v0x > (int)gate && (int)v1x > (int)gate && (int)v2x > (int)gate) return;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_XGateReject(void)
+{
+    unsigned int gate = *(unsigned int *)&GLI_g_ClipXGate;
+    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
+    if ((int)*(unsigned int *)(stg + 0x00) > (int)gate &&
+        (int)*(unsigned int *)(stg + 0x20) > (int)gate &&
+        (int)*(unsigned int *)(stg + 0x40) > (int)gate) return;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_XSignCheck(void)
+{
+    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
+    unsigned int v0x = *(unsigned int *)(stg + 0x00);
+    unsigned int v1x = *(unsigned int *)(stg + 0x20);
+    unsigned int v2x = *(unsigned int *)(stg + 0x40);
+    if ((v0x & v1x & v2x) & 0x80000000u) return;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_YSignAndGate(void)
+{
+    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
+    unsigned int v0y = *(unsigned int *)(stg + 0x04);
+    unsigned int v1y = *(unsigned int *)(stg + 0x24);
+    unsigned int v2y = *(unsigned int *)(stg + 0x44);
+    unsigned int gate;
+    if ((v0y & v1y & v2y) & 0x80000000u) return;
+    gate = *(unsigned int *)&GLI_g_ClipYGate;
+    if ((int)v0y > (int)gate && (int)v1y > (int)gate && (int)v2y > (int)gate) return;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_YGateReject(void)
+{
+    unsigned int gate = *(unsigned int *)&GLI_g_ClipYGate;
+    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
+    if ((int)*(unsigned int *)(stg + 0x04) > (int)gate &&
+        (int)*(unsigned int *)(stg + 0x24) > (int)gate &&
+        (int)*(unsigned int *)(stg + 0x44) > (int)gate) return;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
+}
+
+void __cdecl GLI_PL_YGateReject2(void)
+{
+    unsigned int gate = *(unsigned int *)&GLI_g_ClipYGate;
+    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
+    if ((int)*(unsigned int *)(stg + 0x04) > (int)gate &&
+        (int)*(unsigned int *)(stg + 0x24) > (int)gate &&
+        (int)*(unsigned int *)(stg + 0x44) > (int)gate) return;
+    GLI_PIPELINE_ADVANCE_AND_CALL();
 }
 
 void __cdecl GLI_PL_XYGate(void)
@@ -102,14 +204,30 @@ void __cdecl GLI_PL_XYGate(void)
     GLI_PIPELINE_ADVANCE_AND_CALL();
 }
 
-void __cdecl GLI_PL_CopyUV(void)
+void __cdecl GLI_PL_LoadVertex(void)
 {
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x18) = *GLI_g_pUVSrc[0];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) = GLI_g_pUVSrc[0][1];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x38) = *GLI_g_pUVSrc[1];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) = GLI_g_pUVSrc[1][1];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x58) = *GLI_g_pUVSrc[2];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) = GLI_g_pUVSrc[2][1];
+    unsigned char *v;
+
+    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[0]];
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x00) = *(unsigned int *)(v + 0);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x04) = *(unsigned int *)(v + 4);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x0c) = *(unsigned int *)(v + 8);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x08) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x0c);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x10) = *(unsigned int *)(v + 12);
+
+    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[1]];
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x20) = *(unsigned int *)(v + 0);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x24) = *(unsigned int *)(v + 4);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x2c) = *(unsigned int *)(v + 8);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x28) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x2c);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x30) = *(unsigned int *)(v + 12);
+
+    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[2]];
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x40) = *(unsigned int *)(v + 0);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x44) = *(unsigned int *)(v + 4);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x4c) = *(unsigned int *)(v + 8);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x48) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x4c);
+    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x50) = *(unsigned int *)(v + 12);
 
     GLI_PIPELINE_ADVANCE_AND_CALL();
 }
@@ -235,294 +353,6 @@ passthrough:
 #undef M_BITS
 #undef M_UV
 #undef M_V
-
-#define M_V ((GLI_tdstTLVertex *)GLI_g_pStagingCursor)
-#define M_UV(i) ((GLI_tdst2DUVValues *)GLI_g_pUVSrc[i])
-#define M_BITS(xFloat) (*(unsigned int *)&(xFloat))
-#define M_CoordMinusBound(v, b) ((v) - (b))
-#define M_BoundMinusCoord(v, b) ((b) - (v))
-
-#define GLI_M_DefinePlaneClip(Name, Coord, M_Dist, xBound) \
-void __cdecl Name(void) \
-{ \
-    GLI_tdstTLVertex a_stOut[4]; \
-    float a_fRecip[4]; \
-    GLI_tdst2DUVValues a_stUV[4]; \
-    unsigned long ulFlags; \
-    float fT, fCur, fPrev; \
-    unsigned long nOut, i; \
-    unsigned long ulCur, ulPrev; \
-    GLI_tdst2DUVValues *pSrc; \
-    GLI_PipelineLabel *pSave; \
- \
-    if ((((M_Dist(M_BITS(M_V[0].Coord), M_BITS(xBound)) | M_BITS(M_V[0].Coord)) >> 31) \
-         + ((M_Dist(M_BITS(M_V[1].Coord), M_BITS(xBound)) | M_BITS(M_V[1].Coord)) >> 31) \
-         + ((M_Dist(M_BITS(M_V[2].Coord), M_BITS(xBound)) | M_BITS(M_V[2].Coord)) >> 31)) == 0) \
-        goto passthrough; \
- \
-    for (i = 0; i < 3; i++) { \
-        pSrc = M_UV(i); \
-        a_stUV[i + 1].xU = pSrc->xU * M_V[i].rhw; \
-        a_stUV[i + 1].xV = pSrc->xV * M_V[i].rhw; \
-        GLI_g_pUVSrc[i] = &a_stUV[i + 1].xU; \
-    } \
- \
-    fPrev = M_Dist(M_V[2].Coord, xBound); \
-    ulFlags = M_BITS(fPrev) >> 31; \
-    nOut = 0; \
-    ulPrev = 2; \
-    for (ulCur = 0; ulCur < 3; ulCur++) { \
-        fCur = M_Dist(M_V[ulCur].Coord, xBound); \
-        ulFlags = (ulFlags << 1) | (M_BITS(fCur) >> 31); \
-        switch (ulFlags & 3) { \
-        case 2:   \
-            fT = fCur / (fCur - fPrev); \
-            a_stOut[nOut].sx = (M_V[ulPrev].sx - M_V[ulCur].sx) * fT + M_V[ulCur].sx; \
-            a_stOut[nOut].sy = (M_V[ulPrev].sy - M_V[ulCur].sy) * fT + M_V[ulCur].sy; \
-            a_stOut[nOut].sz = a_stOut[nOut].rhw = (M_V[ulPrev].rhw - M_V[ulCur].rhw) * fT + M_V[ulCur].rhw; \
-            a_fRecip[nOut] = GLI_CLIP_ONE / a_stOut[nOut].rhw; \
-            a_stOut[nOut].Coord = xBound; \
-            a_stOut[nOut].color = GLI_InterpolatePackedColor(M_V[ulCur].color, M_V[ulPrev].color, \
-                                                             fT * a_fRecip[nOut] * M_V[ulPrev].rhw); \
-            a_stOut[nOut].specular = GLI_InterpolatePackedColor(M_V[ulCur].specular, M_V[ulPrev].specular, \
-                                                                M_V[ulPrev].rhw * fT * a_fRecip[nOut]); \
-            a_stUV[nOut].xU = (M_UV(ulPrev)->xU - M_UV(ulCur)->xU) * fT + M_UV(ulCur)->xU; \
-            a_stUV[nOut].xV = (M_UV(ulPrev)->xV - M_UV(ulCur)->xV) * fT + M_UV(ulCur)->xV; \
-            nOut++; \
-              \
-        case 0:   \
-            a_stOut[nOut] = M_V[ulCur]; \
-            a_stUV[nOut] = *M_UV(ulCur); \
-            a_fRecip[nOut] = GLI_CLIP_ONE / a_stOut[nOut].rhw; \
-            nOut++; \
-            break; \
-        case 1:   \
-            fT = fPrev / (fPrev - fCur); \
-            a_stOut[nOut].sx = (M_V[ulCur].sx - M_V[ulPrev].sx) * fT + M_V[ulPrev].sx; \
-            a_stOut[nOut].sy = (M_V[ulCur].sy - M_V[ulPrev].sy) * fT + M_V[ulPrev].sy; \
-            a_stOut[nOut].sz = a_stOut[nOut].rhw = (M_V[ulCur].rhw - M_V[ulPrev].rhw) * fT + M_V[ulPrev].rhw; \
-            a_fRecip[nOut] = GLI_CLIP_ONE / a_stOut[nOut].rhw; \
-            a_stOut[nOut].Coord = xBound; \
-            a_stOut[nOut].color = GLI_InterpolatePackedColor(M_V[ulPrev].color, M_V[ulCur].color, \
-                                                             fT * a_fRecip[nOut] * M_V[ulCur].rhw); \
-            a_stOut[nOut].specular = GLI_InterpolatePackedColor(M_V[ulPrev].specular, M_V[ulCur].specular, \
-                                                                M_V[ulCur].rhw * fT * a_fRecip[nOut]); \
-            a_stUV[nOut].xU = (M_UV(ulCur)->xU - M_UV(ulPrev)->xU) * fT + M_UV(ulPrev)->xU; \
-            a_stUV[nOut].xV = (M_UV(ulCur)->xV - M_UV(ulPrev)->xV) * fT + M_UV(ulPrev)->xV; \
-            nOut++; \
-            break; \
-        } \
-        ulPrev = ulCur; \
-        fPrev = fCur; \
-    } \
- \
-    for (i = 0; i < nOut; i++) { \
-        a_stUV[i].xU = a_stUV[i].xU * a_fRecip[i]; \
-        a_stUV[i].xV = a_stUV[i].xV * a_fRecip[i]; \
-    } \
- \
-    if (nOut == 4) { \
-        M_V[0] = a_stOut[0]; \
-        M_V[1] = a_stOut[2]; \
-        M_V[2] = a_stOut[3]; \
-        GLI_g_pUVSrc[0] = &a_stUV[0].xU; \
-        GLI_g_pUVSrc[1] = &a_stUV[2].xU; \
-        GLI_g_pUVSrc[2] = &a_stUV[3].xU; \
-        pSave = GLI_g_pPipelineCursor; \
-        GLI_PIPELINE_ADVANCE_AND_CALL(); \
-        GLI_g_pPipelineCursor = pSave; \
-        M_V[0] = a_stOut[0]; \
-        M_V[1] = a_stOut[1]; \
-        M_V[2] = a_stOut[2]; \
-        GLI_g_pUVSrc[0] = &a_stUV[0].xU; \
-        GLI_g_pUVSrc[1] = &a_stUV[1].xU; \
-        GLI_g_pUVSrc[2] = &a_stUV[2].xU; \
-    } else if (nOut == 3) { \
-        M_V[0] = a_stOut[0]; \
-        M_V[1] = a_stOut[1]; \
-        M_V[2] = a_stOut[2]; \
-        GLI_g_pUVSrc[0] = &a_stUV[0].xU; \
-        GLI_g_pUVSrc[1] = &a_stUV[1].xU; \
-        GLI_g_pUVSrc[2] = &a_stUV[2].xU; \
-    } else { \
-        return; \
-    } \
- \
-passthrough: \
-    GLI_PIPELINE_ADVANCE_AND_CALL(); \
-}
-
-GLI_M_DefinePlaneClip(GLI_PL_XMinClip, sx, M_CoordMinusBound, GLI_g_ClipXMin)
-GLI_M_DefinePlaneClip(GLI_PL_YMaxClip, sy, M_CoordMinusBound, GLI_g_ClipYMax)
-GLI_M_DefinePlaneClip(GLI_PL_XMaxClip, sx, M_BoundMinusCoord, GLI_g_ClipXMax)
-GLI_M_DefinePlaneClip(GLI_PL_YMinClip, sy, M_BoundMinusCoord, GLI_g_ClipYMin)
-
-#undef GLI_M_DefinePlaneClip
-#undef M_BoundMinusCoord
-#undef M_CoordMinusBound
-#undef M_BITS
-#undef M_UV
-#undef M_V
-
-#define GLI_FLAG_T_IO(prev, curr)  ((prev) / ((prev) - (curr)))
-
-#define GLI_FLAG_T_OI(curr, prev)  ((curr) / ((curr) - (prev)))
-
-void __cdecl GLI_PL_CopyUVOffset(void)
-{
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x18) = GLI_g_UVScrollU + *(float *)GLI_g_pUVSrc[0];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) = ((float *)GLI_g_pUVSrc[0])[1] + GLI_g_UVScrollV;
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x38) = GLI_g_UVScrollU + *(float *)GLI_g_pUVSrc[1];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) = ((float *)GLI_g_pUVSrc[1])[1] + GLI_g_UVScrollV;
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x58) = GLI_g_UVScrollU + *(float *)GLI_g_pUVSrc[2];
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) = ((float *)GLI_g_pUVSrc[2])[1] + GLI_g_UVScrollV;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_ScaleU(void)
-{
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x18) *= GLI_UV_SCALE;
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x38) *= GLI_UV_SCALE;
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x58) *= GLI_UV_SCALE;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_ScaleV(void)
-{
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) =
-        (*(float *)((unsigned char *)GLI_g_pStagingCursor + 0x1c) - GLI_UV_V_BIAS) * GLI_UV_SCALE;
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) =
-        (*(float *)((unsigned char *)GLI_g_pStagingCursor + 0x3c) - GLI_UV_V_BIAS) * GLI_UV_SCALE;
-    *(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) =
-        (*(float *)((unsigned char *)GLI_g_pStagingCursor + 0x5c) - GLI_UV_V_BIAS) * GLI_UV_SCALE;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_LoadColorsFromCtx(void)
-{
-    short *idx = GLI_g_pIndexArray;
-    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
-    GLI_g_pUVSrc[0] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[0]];
-    GLI_g_pUVSrc[1] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[1]];
-    GLI_g_pUVSrc[2] = (float *)&ctx->GLI_aDEF_stEnvUV[(short)idx[2]];
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_LoadColorsFromElement(void)
-{
-    GEO_tdstElementIndexedTriangles *elem = (GEO_tdstElementIndexedTriangles *)GLI_g_pElementBlock;
-    short *alt = GLI_g_pAltIndexArray;
-    GLI_g_pUVSrc[0] = &elem->d_stListOfElementUV[alt[0]].xU;
-    GLI_g_pUVSrc[1] = &elem->d_stListOfElementUV[alt[1]].xU;
-    GLI_g_pUVSrc[2] = &elem->d_stListOfElementUV[alt[2]].xU;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_CulledVertexCheck(void)
-{
-    short *idx = GLI_g_pIndexArray;
-    GLI_tdstInternalGlobalValuesFor3dEngine *ctx = GLI_g_GliBigGlobals;
-    unsigned int f0 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[0]];
-    unsigned int f1 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[1]];
-    unsigned int f2 = *(unsigned int *)&ctx->GLI_aDEF_xWaterPlaneDepth[(short)idx[2]];
-    if ((f0 & f1 & f2) & 0x80000000u) return;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_XSignAndGate(void)
-{
-    unsigned int gate;
-    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
-    unsigned int v1x = *(unsigned int *)(stg + 0x20);
-    unsigned int v2x = *(unsigned int *)(stg + 0x40);
-    unsigned int v0x = *(unsigned int *)(stg + 0x00);
-    if ((v0x & v1x & v2x) & 0x80000000u) return;
-    gate = *(unsigned int *)&GLI_g_ClipXGate;
-
-    if ((int)v0x > (int)gate && (int)v1x > (int)gate && (int)v2x > (int)gate) return;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_XGateReject(void)
-{
-    unsigned int gate = *(unsigned int *)&GLI_g_ClipXGate;
-    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
-    if ((int)*(unsigned int *)(stg + 0x00) > (int)gate &&
-        (int)*(unsigned int *)(stg + 0x20) > (int)gate &&
-        (int)*(unsigned int *)(stg + 0x40) > (int)gate) return;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_XSignCheck(void)
-{
-    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
-    unsigned int v0x = *(unsigned int *)(stg + 0x00);
-    unsigned int v1x = *(unsigned int *)(stg + 0x20);
-    unsigned int v2x = *(unsigned int *)(stg + 0x40);
-    if ((v0x & v1x & v2x) & 0x80000000u) return;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_YSignAndGate(void)
-{
-    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
-    unsigned int v0y = *(unsigned int *)(stg + 0x04);
-    unsigned int v1y = *(unsigned int *)(stg + 0x24);
-    unsigned int v2y = *(unsigned int *)(stg + 0x44);
-    unsigned int gate;
-    if ((v0y & v1y & v2y) & 0x80000000u) return;
-    gate = *(unsigned int *)&GLI_g_ClipYGate;
-    if ((int)v0y > (int)gate && (int)v1y > (int)gate && (int)v2y > (int)gate) return;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_YGateReject(void)
-{
-    unsigned int gate = *(unsigned int *)&GLI_g_ClipYGate;
-    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
-    if ((int)*(unsigned int *)(stg + 0x04) > (int)gate &&
-        (int)*(unsigned int *)(stg + 0x24) > (int)gate &&
-        (int)*(unsigned int *)(stg + 0x44) > (int)gate) return;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_YGateReject2(void)
-{
-    unsigned int gate = *(unsigned int *)&GLI_g_ClipYGate;
-    unsigned char *stg = (unsigned char *)GLI_g_pStagingCursor;
-    if ((int)*(unsigned int *)(stg + 0x04) > (int)gate &&
-        (int)*(unsigned int *)(stg + 0x24) > (int)gate &&
-        (int)*(unsigned int *)(stg + 0x44) > (int)gate) return;
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
-
-void __cdecl GLI_PL_LoadVertex(void)
-{
-    unsigned char *v;
-
-    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[0]];
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x00) = *(unsigned int *)(v + 0);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x04) = *(unsigned int *)(v + 4);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x0c) = *(unsigned int *)(v + 8);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x08) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x0c);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x10) = *(unsigned int *)(v + 12);
-
-    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[1]];
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x20) = *(unsigned int *)(v + 0);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x24) = *(unsigned int *)(v + 4);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x2c) = *(unsigned int *)(v + 8);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x28) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x2c);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x30) = *(unsigned int *)(v + 12);
-
-    v = (unsigned char *)&GLI_g_GliBigGlobals->GLI_ScreenPoint[GLI_g_pIndexArray[2]];
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x40) = *(unsigned int *)(v + 0);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x44) = *(unsigned int *)(v + 4);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x4c) = *(unsigned int *)(v + 8);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x48) = *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x4c);
-    *(unsigned int *)((unsigned char *)GLI_g_pStagingCursor + 0x50) = *(unsigned int *)(v + 12);
-
-    GLI_PIPELINE_ADVANCE_AND_CALL();
-}
 
 #define M_V ((GLI_tdstTLVertex *)GLI_g_pStagingCursor)
 #define M_UV(i) ((GLI_tdst2DUVValues *)GLI_g_pUVSrc[i])
@@ -668,6 +498,128 @@ void __cdecl GLI_PL_FlagClip(void)
     GLI_PIPELINE_ADVANCE_AND_CALL();
     GLI_g_pIndexArray = pSaveIndex;
 }
+
+#define M_CoordMinusBound(v, b) ((v) - (b))
+#define M_BoundMinusCoord(v, b) ((b) - (v))
+
+#define GLI_M_DefinePlaneClip(Name, Coord, M_Dist, xBound) \
+void __cdecl Name(void) \
+{ \
+    GLI_tdstTLVertex a_stOut[4]; \
+    float a_fRecip[4]; \
+    GLI_tdst2DUVValues a_stUV[4]; \
+    unsigned long ulFlags; \
+    float fT, fCur, fPrev; \
+    unsigned long nOut, i; \
+    unsigned long ulCur, ulPrev; \
+    GLI_tdst2DUVValues *pSrc; \
+    GLI_PipelineLabel *pSave; \
+ \
+    if ((((M_Dist(M_BITS(M_V[0].Coord), M_BITS(xBound)) | M_BITS(M_V[0].Coord)) >> 31) \
+         + ((M_Dist(M_BITS(M_V[1].Coord), M_BITS(xBound)) | M_BITS(M_V[1].Coord)) >> 31) \
+         + ((M_Dist(M_BITS(M_V[2].Coord), M_BITS(xBound)) | M_BITS(M_V[2].Coord)) >> 31)) == 0) \
+        goto passthrough; \
+ \
+    for (i = 0; i < 3; i++) { \
+        pSrc = M_UV(i); \
+        a_stUV[i + 1].xU = pSrc->xU * M_V[i].rhw; \
+        a_stUV[i + 1].xV = pSrc->xV * M_V[i].rhw; \
+        GLI_g_pUVSrc[i] = &a_stUV[i + 1].xU; \
+    } \
+ \
+    fPrev = M_Dist(M_V[2].Coord, xBound); \
+    ulFlags = M_BITS(fPrev) >> 31; \
+    nOut = 0; \
+    ulPrev = 2; \
+    for (ulCur = 0; ulCur < 3; ulCur++) { \
+        fCur = M_Dist(M_V[ulCur].Coord, xBound); \
+        ulFlags = (ulFlags << 1) | (M_BITS(fCur) >> 31); \
+        switch (ulFlags & 3) { \
+        case 2:   \
+            fT = fCur / (fCur - fPrev); \
+            a_stOut[nOut].sx = (M_V[ulPrev].sx - M_V[ulCur].sx) * fT + M_V[ulCur].sx; \
+            a_stOut[nOut].sy = (M_V[ulPrev].sy - M_V[ulCur].sy) * fT + M_V[ulCur].sy; \
+            a_stOut[nOut].sz = a_stOut[nOut].rhw = (M_V[ulPrev].rhw - M_V[ulCur].rhw) * fT + M_V[ulCur].rhw; \
+            a_fRecip[nOut] = GLI_CLIP_ONE / a_stOut[nOut].rhw; \
+            a_stOut[nOut].Coord = xBound; \
+            a_stOut[nOut].color = GLI_InterpolatePackedColor(M_V[ulCur].color, M_V[ulPrev].color, \
+                                                             fT * a_fRecip[nOut] * M_V[ulPrev].rhw); \
+            a_stOut[nOut].specular = GLI_InterpolatePackedColor(M_V[ulCur].specular, M_V[ulPrev].specular, \
+                                                                M_V[ulPrev].rhw * fT * a_fRecip[nOut]); \
+            a_stUV[nOut].xU = (M_UV(ulPrev)->xU - M_UV(ulCur)->xU) * fT + M_UV(ulCur)->xU; \
+            a_stUV[nOut].xV = (M_UV(ulPrev)->xV - M_UV(ulCur)->xV) * fT + M_UV(ulCur)->xV; \
+            nOut++; \
+              \
+        case 0:   \
+            a_stOut[nOut] = M_V[ulCur]; \
+            a_stUV[nOut] = *M_UV(ulCur); \
+            a_fRecip[nOut] = GLI_CLIP_ONE / a_stOut[nOut].rhw; \
+            nOut++; \
+            break; \
+        case 1:   \
+            fT = fPrev / (fPrev - fCur); \
+            a_stOut[nOut].sx = (M_V[ulCur].sx - M_V[ulPrev].sx) * fT + M_V[ulPrev].sx; \
+            a_stOut[nOut].sy = (M_V[ulCur].sy - M_V[ulPrev].sy) * fT + M_V[ulPrev].sy; \
+            a_stOut[nOut].sz = a_stOut[nOut].rhw = (M_V[ulCur].rhw - M_V[ulPrev].rhw) * fT + M_V[ulPrev].rhw; \
+            a_fRecip[nOut] = GLI_CLIP_ONE / a_stOut[nOut].rhw; \
+            a_stOut[nOut].Coord = xBound; \
+            a_stOut[nOut].color = GLI_InterpolatePackedColor(M_V[ulPrev].color, M_V[ulCur].color, \
+                                                             fT * a_fRecip[nOut] * M_V[ulCur].rhw); \
+            a_stOut[nOut].specular = GLI_InterpolatePackedColor(M_V[ulPrev].specular, M_V[ulCur].specular, \
+                                                                M_V[ulCur].rhw * fT * a_fRecip[nOut]); \
+            a_stUV[nOut].xU = (M_UV(ulCur)->xU - M_UV(ulPrev)->xU) * fT + M_UV(ulPrev)->xU; \
+            a_stUV[nOut].xV = (M_UV(ulCur)->xV - M_UV(ulPrev)->xV) * fT + M_UV(ulPrev)->xV; \
+            nOut++; \
+            break; \
+        } \
+        ulPrev = ulCur; \
+        fPrev = fCur; \
+    } \
+ \
+    for (i = 0; i < nOut; i++) { \
+        a_stUV[i].xU = a_stUV[i].xU * a_fRecip[i]; \
+        a_stUV[i].xV = a_stUV[i].xV * a_fRecip[i]; \
+    } \
+ \
+    if (nOut == 4) { \
+        M_V[0] = a_stOut[0]; \
+        M_V[1] = a_stOut[2]; \
+        M_V[2] = a_stOut[3]; \
+        GLI_g_pUVSrc[0] = &a_stUV[0].xU; \
+        GLI_g_pUVSrc[1] = &a_stUV[2].xU; \
+        GLI_g_pUVSrc[2] = &a_stUV[3].xU; \
+        pSave = GLI_g_pPipelineCursor; \
+        GLI_PIPELINE_ADVANCE_AND_CALL(); \
+        GLI_g_pPipelineCursor = pSave; \
+        M_V[0] = a_stOut[0]; \
+        M_V[1] = a_stOut[1]; \
+        M_V[2] = a_stOut[2]; \
+        GLI_g_pUVSrc[0] = &a_stUV[0].xU; \
+        GLI_g_pUVSrc[1] = &a_stUV[1].xU; \
+        GLI_g_pUVSrc[2] = &a_stUV[2].xU; \
+    } else if (nOut == 3) { \
+        M_V[0] = a_stOut[0]; \
+        M_V[1] = a_stOut[1]; \
+        M_V[2] = a_stOut[2]; \
+        GLI_g_pUVSrc[0] = &a_stUV[0].xU; \
+        GLI_g_pUVSrc[1] = &a_stUV[1].xU; \
+        GLI_g_pUVSrc[2] = &a_stUV[2].xU; \
+    } else { \
+        return; \
+    } \
+ \
+passthrough: \
+    GLI_PIPELINE_ADVANCE_AND_CALL(); \
+}
+
+GLI_M_DefinePlaneClip(GLI_PL_XMinClip, sx, M_CoordMinusBound, GLI_g_ClipXMin)
+GLI_M_DefinePlaneClip(GLI_PL_YMaxClip, sy, M_CoordMinusBound, GLI_g_ClipYMax)
+GLI_M_DefinePlaneClip(GLI_PL_XMaxClip, sx, M_BoundMinusCoord, GLI_g_ClipXMax)
+GLI_M_DefinePlaneClip(GLI_PL_YMinClip, sy, M_BoundMinusCoord, GLI_g_ClipYMin)
+
+#undef GLI_M_DefinePlaneClip
+#undef M_BoundMinusCoord
+#undef M_CoordMinusBound
 
 #define M_SetTriangle(a_stV, a_sIdx, i0, i1, i2) \
     do { \

@@ -42,3 +42,6 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
                                                             long lWDst, long lHDst,
                                                             unsigned char *p_ucSrcBuffer,
                                                             long lWSrc, long lHSrc);
+
+void __cdecl GLD_fn_vBlitStretched16b(long _lWDst, long _lHDst, unsigned short *_p_usBufferDst, long _lPitch,
+                                      long _lWSrc, long _lHSrc, unsigned short *_p_usBufferSrc);

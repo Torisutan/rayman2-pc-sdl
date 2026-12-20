@@ -33,6 +33,9 @@ typedef struct GLI_tdstZListe_
     unsigned char *p_ucAllocBase;
 } GLI_tdstZListe;
 
+/* 0x100011b0 */
+void __cdecl GLI_InsertListNode(unsigned int param_1);
+
 /* 0x100012f0 */
 void __cdecl GLI_ResetStagingCursor(void);
 
@@ -64,6 +67,9 @@ void __cdecl GLI_PipelineTerminal(void);
 
 /* 0x10006290 */
 void __cdecl GLI_SendSpriteTrianglesViaClip(unsigned int *param_1, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals);
+
+/* 0x100092c0 */ void GLI_ApplyViewingListInitialRenderState(void);
+/* 0x10009300 */ void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3dEngine *ctx);
 
 /* 0x10001050 */
 unsigned int __cdecl GLI_InterpolatePackedColor(unsigned int param_1,

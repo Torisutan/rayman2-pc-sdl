@@ -62,7 +62,8 @@ def main():
             regressed.append(row)
         elif row["verdict"] != "EXACT" and ok:
             improved.append(row)
-    print("%d/%d functions byte-exact in the linked exe (relocations masked)" % (exact, len(rows)))
+    print("%d/%d status.json entries byte-exact in the linked exe (relocations masked; a retail "
+          "function the linker folded from several C functions counts once per C function)" % (exact, len(rows)))
     for r in regressed:
         print("  REGRESSED %s %s (%s)" % (r["addr"], r["name"], r["src"]))
     for r in improved:

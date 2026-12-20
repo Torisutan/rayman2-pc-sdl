@@ -131,8 +131,8 @@
 
 	M_DEFINE_FUNCTION(eFunc_CurrentResolution				,"VID_CurrentResolution"		            ,"VID_CurrentResolution"           ,"Func_CurrentResolution"	        ,fn_p_stGetCurrentResolution		,USE_NO_PARAM		,USE_CONSTANT_PARAM,  NOT_ULTRA_ABLE  )
 
-	M_DEFINE_FUNCTION(AI_PC_C_SaveCurrentResolution		,"" ,"" ,"" ,AI_PC_fn_p_stSaveVideoMode			,USE_NO_PARAM		,USE_CONSTANT_PARAM,  NOT_ULTRA_ABLE  )
-	M_DEFINE_FUNCTION(AI_PC_C_IsDisplayModeAvailable	,"" ,"" ,"" ,AI_PC_fn_p_stIsResolutionAvailable	,USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM,  NOT_ULTRA_ABLE  )
+	M_DEFINE_FUNCTION(AI_PC_C_SaveCurrentResolution		,"" ,"" ,"" ,fn_p_stSaveCurrentResolution			,USE_NO_PARAM		,USE_CONSTANT_PARAM,  NOT_ULTRA_ABLE  )
+	M_DEFINE_FUNCTION(AI_PC_C_IsDisplayModeAvailable	,"" ,"" ,"" ,fn_p_stIsDisplayModeAvailable	,USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM,  NOT_ULTRA_ABLE  )
 
 	M_DEFINE_FUNCTION(eFunc_GetBrightness					,"VID_GetBrightness"			            ,"VID_GetBrightness"               ,"Func_GetBrightness"		        ,fn_p_stGetBrightness				,USE_NO_PARAM		,USE_CONSTANT_PARAM,  NOT_ULTRA_ABLE  )
 
@@ -156,7 +156,7 @@
 
 	M_DEFINE_FUNCTION(AI_PC_C_And							,"" ,"" ,"" ,fn_p_stComputeXor					,USE_CONSTANT_PARAM	USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM		,  NOT_ULTRA_ABLE  )
 	M_DEFINE_FUNCTION(AI_PC_C_Or							,"" ,"" ,"" ,fn_p_stComputeXor					,USE_CONSTANT_PARAM	USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM		,  NOT_ULTRA_ABLE  )
-	M_DEFINE_FUNCTION(AI_PC_C_Not							,"" ,"" ,"" ,AI_PC_fn_p_stComputeNotU			,USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM		,  NOT_ULTRA_ABLE  )
+	M_DEFINE_FUNCTION(AI_PC_C_Not							,"" ,"" ,"" ,fn_p_stComputeNot			,USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM		,  NOT_ULTRA_ABLE  )
 	M_DEFINE_FUNCTION(eFunc_DivUnsigned						,"MATH_DivU"								,"MATH_DivU"						,"Func_DivU"						,fn_p_stComputeXor				,USE_CONSTANT_PARAM	USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM		,  NOT_ULTRA_ABLE  )
 	M_DEFINE_FUNCTION(eFunc_MulUnsigned						,"MATH_MulU"								,"MATH_MulU"						,"Func_MulU"						,fn_p_stComputeXor					,USE_CONSTANT_PARAM	USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM		,  NOT_ULTRA_ABLE  )
 	M_DEFINE_FUNCTION(eFunc_AddUnsigned						,"MATH_AddU"								,"MATH_AddU"						,"Func_AddU"						,fn_p_stComputeXor					,USE_CONSTANT_PARAM	USE_CONSTANT_PARAM	,USE_CONSTANT_PARAM		,  NOT_ULTRA_ABLE  )

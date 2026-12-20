@@ -16,14 +16,15 @@ typedef struct ISI_tdstRLI_
     ISI_tdstLODRLI *d_stLODRLI;
 } ISI_tdstRLI;
 
-typedef ISI_tdstRLI *ACP_tdxHandleToRadiosity;
+#define ISI_M_p_stGetRLI(_hRLI)	((ISI_tdstRLI *)(_hRLI))
 
-/* 0x00430E30 */
-ACP_tdxHandleToRadiosity ISI_PC_fn_hCreateRLI(ACP_tdxIndex xNbLOD);
-ISI_tdstColor *ISI_PC_fn_d_stCreateVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD, long lNbVertices);
-ISI_tdstColor *ISI_PC_fn_d_stGetVertexColorsOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
-ACP_tdxIndex __cdecl ISI_PC_fn_xGetNumberOfVerticesOfLOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
-void ISI_PC_fn_vLoadScaledShortRecords(float *pfDst, const short *psSrc, long lCount);   /* 0x00431400 */
+ACP_tdxHandleToRadiosity ISI_fn_hCreateISI(ACP_tdxIndex xNbLOD);
+ISI_tdstColor *ISI_fn_hCreateISILOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD, ACP_tdxIndex xNbVertices);
+ISI_tdstColor *ISI_fn_dGetVertexRLILOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
+ACP_tdxIndex __cdecl ISI_fn_xGetNbVertexRLILOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex xLOD);
+void ISI_ColISIToGEO(float *pfDst, const short *psSrc, long lCount);   /* 0x00431400 */
 void ISI_ColGEOToISI(short *psDst, const float *pfSrc, long lCount);
+/* 0x004315F0 */
+ACP_tdxHandleToRadiosity ISI_hComputeBlendRLI(ACP_tdxHandleToRadiosity hRLI1, ACP_tdxHandleToRadiosity hRLI2, ACP_tdxIndex xNumISILOD, float xPercent);
 
 #endif

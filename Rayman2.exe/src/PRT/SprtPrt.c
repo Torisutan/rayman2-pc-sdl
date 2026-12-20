@@ -3,7 +3,7 @@
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH_xNeg.h"
 #include "GEO/Element.h"
-#include "GAM/GAM_globals.h"
+#include "PRT/PrtSrc.h"
 
 /* 0x00447040 */
 void PRT_fn_vGenerateSpriteParticle
@@ -30,7 +30,7 @@ void PRT_fn_vGenerateSpriteParticle
 			RND_fn_xGetRealRandomValue ( 0, MTH_M_xNeg ( _p_stParticlesSource->xSpeedRange ), _p_stParticlesSource->xSpeedRange )
 		);
 
-	MTH3D_M_vMulAddVector ( _p_stParticleSpeed, _p_stParticlesSource->xSpeed, &(_p_stParticlesSource->stNormal), &stSpeedVariation );
+	MTH3D_M_vMullAddVector ( _p_stParticleSpeed, _p_stParticlesSource->xSpeed, &(_p_stParticlesSource->stNormal), &stSpeedVariation );
 	if ( (_p_stParticlesSource->ucLinkMode == PRT_C_ucRotationLink) || (_p_stParticlesSource->ucLinkMode == PRT_C_ucRotAndTransLink) )
 	{
 		POS_fn_vMulMatrixVector ( _p_stParticleSpeed, _p_stSourceMatrix, _p_stParticleSpeed );
@@ -121,7 +121,7 @@ void PRT_fn_vSourceGenerateSpriteParticle
 
 	if ( PRT_fn_bComputeParticlesGeneration ( _p_stParticlesSource ) )
 	{
-		xNbParticlesToInject = (ACP_tdxIndex) MTH_M_xRealToLong ( MTH_M_xMul ( MTH_M_xLongToReal ( PRT_fn_xComputeNbParticlesToInject ( _p_stParticlesSource ) ), GAM_PC_g_xParticuleRate ) );
+		xNbParticlesToInject = (ACP_tdxIndex) MTH_M_xRealToLong ( MTH_M_xMul ( MTH_M_xLongToReal ( PRT_fn_xComputeNbParticlesToInject ( _p_stParticlesSource ) ), PRT_g_xNbParticlesFactor ) );
 
 		if ( xNbParticlesToInject > 0 )
 		{

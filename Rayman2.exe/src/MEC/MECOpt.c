@@ -132,7 +132,6 @@ void __cdecl MEC_fn_vInertia(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 }
 
 /* 0x0043E0A0 */
-typedef int MECOpt_MEC_fn_vAddTiltSpeed_knob0;
 void __cdecl MEC_fn_vAddTiltSpeed ( DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDt )
 {
 	MTH3D_tdstVector *p_stPreviousI, *p_stPreviousJ, *p_stPreviousK;

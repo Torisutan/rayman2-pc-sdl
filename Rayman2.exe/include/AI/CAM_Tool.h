@@ -3,6 +3,7 @@
 
 #include "ACP/ACP_types.h"
 #include "MTH/MTH3D.h"
+#include "cpa_expt.h"
 
 struct tdstCineinfo_;
 struct CAM_tdstUpdateCamera_;
@@ -21,6 +22,8 @@ extern ACP_tdxBool					CAM_fn_bPersoIsMoving(struct CAM_tdstUpdateCamera_ *, MTH
 extern ACP_tdxBool					CAM_fn_bPersoIsTurning(struct HIE_tdstSuperObject_ *, MTH_tdxReal *);
 /* 0x00473660 */
 extern ACP_tdxBool					CAM_fn_bPersoOnFace(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *);
+/* 0x004736B0 */
+extern CPA_EXPORT struct HIE_tdstSuperObject_ *	CAM_fn_hGetFather(struct HIE_tdstSuperObject_ *);
 /* 0x004736F0 */
 extern void			CAM_fn_vComputeProjection(MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *);
 /* 0x00473790 */
@@ -36,8 +39,12 @@ extern void			CAM_fn_vComputeAnglesBetweenTwoVectors(struct tdstInternalStructur
 extern MTH_tdxReal	CAM_fn_xSetAngleInIntervalPiPi(MTH_tdxReal);
 /* 0x00473B70 */
 extern MTH_tdxReal	CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal);
+
+extern void			CAM_fn_vGetPersoSightAxis(struct CAM_tdstUpdateCamera_ *, MTH3D_tdstVector *, MTH3D_tdstVector *);
 /* 0x00474270 */
 extern void			CAM_fn_vInitCameraStructure(struct HIE_tdstSuperObject_ *, struct CAM_tdstUpdateCamera_ *);
+
+extern void			CAM_fn_vSendParametersToParsing(struct CAM_tdstUpdateCamera_ *);
 /* 0x00473E20 */
 extern void			Cam_fn_vComputeMovingOnRail(struct CAM_tdstUpdateCamera_ *, MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *, MTH_tdxReal);
 /* 0x00473C60 */

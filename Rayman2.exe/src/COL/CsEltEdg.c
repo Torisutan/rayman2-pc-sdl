@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include "COL/CsEltEdg.h"
 #include "COL/CsSphElt.h"
-#include "INT/Inters.h"
+#include "COL/Inters.h"
 #include "POS/POS_types.h"
 #include "GEO/GEO_types.h"
 #include "MTH/MTH_flt.h"
@@ -84,7 +84,7 @@ COL_fn_vCollideStaticSphereWithStaticEdge(COL_tdstGVForCollision *p_stGV,
             MTH3D_M_vSubVector(&stTempDistance, &p_stGV->stDinST0Point, &stTempHit);
             POS_fn_vMulMatrixVector(&stTempDistance, p_stGV->p_stStaticGeomObjMatrix, &stTempDistance);
 
-            MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrix, p_stNormal);
+            MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             /* the retail compiler keeps the penetration depth on the x87 stack (53 bits) and
@@ -149,7 +149,7 @@ COL_fn_vCollideStaticSphereWithStaticEdge(COL_tdstGVForCollision *p_stGV,
                 MTH3D_M_vSubVector(&stTempVector, &stHit, &stNormal);
                 MTH3D_M_vDivScalarVector(&stTempVector, &stTempVector, p_stGV->xDynamicRadius);
 
-                MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrix, p_stNormal);
+                MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
 
                 MTH3D_M_vNullVector(&stTempDistance);
 
@@ -190,7 +190,7 @@ COL_fn_vCollideStaticSphereWithStaticEdge(COL_tdstGVForCollision *p_stGV,
 
                     POS_fn_vMulMatrixVertex(&stTempHit, p_stGV->p_stStaticGeomObjMatrix, &stTempHit);
 
-                    MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrix, p_stNormal);
+                    MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
                     POS_fn_vMulMatrixVector(&stMovementVector, p_stGV->p_stStaticGeomObjMatrix, &stMovementVector);
                     POS_fn_vMulMatrixVertex(&stEndPosition, p_stGV->p_stStaticGeomObjMatrix, &p_stGV->stDinST0Point);
 

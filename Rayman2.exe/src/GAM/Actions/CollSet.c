@@ -1,5 +1,5 @@
 #include "GAM/GAM_types.h"
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 #include "GAM/Actions/CollSet.h"
 #include "ERM/CpaError.h"
 #include "SAI/SAI.h"
@@ -26,9 +26,6 @@
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
-
-/* 0x0040CB00 */
-extern void fn_vCorrectActivationList(ZDX_tdxHandleToCsaList hActivationList, long lNumberOfState);
 
 /* 0x00417450 */
 unsigned long __cdecl fn_ulCollSetSizeOf(void)
@@ -153,7 +150,6 @@ void __cdecl fn_vCollSetDesinit(struct tdstEngineObject_ *p_stObject, enum tdeOb
         break;
     }
 }
-unsigned long __cdecl fn_ulCollSetSizeOf(void);
 
 void __cdecl fn_vCollSetCopyClone(struct tdstEngineObject_ * _p_stObjectDest,
                                       struct tdstEngineObject_ * _p_stObjectSrc)

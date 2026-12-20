@@ -9,7 +9,7 @@
 #if defined(USE_GLI_DX6) || defined(LINUX)
 
 /* A loaded driver module, and one of its entry points (any type: the binding code casts it
-   to the entry point's own type); macros, as GLI/GLI_pc.h's Win32 branch */
+   to the entry point's own type); macros, as GLI/Specif/PC_DllInterface.h's Win32 branch */
 #if defined(WIN32)
 #include <windows.h>
 #define GLI_tdhDriver           HMODULE

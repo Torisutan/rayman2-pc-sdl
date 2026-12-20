@@ -10,13 +10,6 @@
 
 EXTERN float GEO_g_xZFarTransparencyLevel;
 
-/* 0x00501524 */
-EXTERN unsigned char GEO_g_bDynamicAllocation;
-
-/* 0x0049FBBC */
-extern unsigned char g_ucGEOModuleId;
-
-/* 0x0049FBC0 */
-extern unsigned char g_ucGEOMMemMallocMode;
+#include "GEO/MMGGEO.h"
 
 #endif

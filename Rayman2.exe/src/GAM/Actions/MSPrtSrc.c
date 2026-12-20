@@ -1,4 +1,5 @@
-#include "GAM/MSPrtSrc.h"
+#define D_MSPrtSrc_StructureDefine
+#define D_MSPrtSrc_VariableDefine
 #include "SAI/SAI.h"
 #include "GAM/GAM_types.h"
 #include "ERM/CpaError.h"
@@ -19,9 +20,9 @@ extern ACP_tdxBool  fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 #define C_PrtSrc_SAIInitFlags (SAI_eInitWhenPlayerDead|SAI_eInitWhenReinitTheMap|SAI_eInitWhenMapLoaded)
 
 /* 0x0042DB20 */
-void __cdecl fn_p_stMSPrtSrcSetGenerator(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, void *p_stPrtGenerator)
+void __cdecl fn_p_stMSPrtSrcSetGenerator(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, tdxHandleToParticleGenerator _hPrtGenerator)
 {
-    h_MSPrtSrc->p_stParticleGenerator = (tdstParticleGenerator *)p_stPrtGenerator;
+    h_MSPrtSrc->p_stParticleGenerator = _hPrtGenerator;
 }
 
 /* 0x0042DB30 */
@@ -31,7 +32,7 @@ GAM_tdxHandleToFootPathEffect fn_hMSPrtSrcGetFootPath(MS_tdxHandleToMSPrtSrc h_M
 }
 
 /* 0x0042DE30 */
-void *__cdecl fn_hMSPrtSrcGetWaterStreakGenerator(MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
+GAM_tdxHandleToWaterStreakEffect fn_hMSPrtSrcGetWaterStreakGenerator(MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
 {
     return h_MSPrtSrc->hWaterStreakGenerator;
 }
@@ -51,19 +52,13 @@ unsigned char __cdecl fn_bIsGeneratorPointInCorrectEnvironment(void *hActiveSect
     return 0;
 }
 
-/* 0x004467E0 */
-extern void __cdecl PRT_fn_vSourceGenerateParticle(void *_p_stParticlesSystem, void *_p_stParticlesSource,
-                                                   POS_tdstCompletePosition *_p_stSourceMatrix, MTH_tdxReal _xTimeT);
-void __cdecl fn_vMSPrtSrcUpdateLinkedEnvironment(HIE_tdstSuperObject *hCharacter, MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
+#include "PRT/PrtMeca.h"
 
 /* 0x00414680 */
 unsigned long __cdecl fn_ulMSPrtSrcSizeOf(void)
 {
     return sizeof(struct tdstMSPrtSrc_);
 }
-
-void *__cdecl fn_h_MSPrtSrcRealAlloc(void);
-void __cdecl fn_vMSPrtSrcInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
 /* 0x00414690 */
 void __cdecl fn_vMSPrtSrcAlloc(struct tdstEngineObject_ *p_stObject)
@@ -79,14 +74,12 @@ void __cdecl fn_vMSPrtSrcAlloc(struct tdstEngineObject_ *p_stObject)
 }
 
 /* 0x00414710 */
-void *__cdecl fn_h_MSPrtSrcRealAlloc(void)
+MS_tdxHandleToMSPrtSrc __cdecl fn_h_MSPrtSrcRealAlloc(void)
 {
-    void *h_MSPrtSrc;
-    h_MSPrtSrc = (void *)M_p_GameMallocInHLM(fn_ulMSPrtSrcSizeOf());
+    MS_tdxHandleToMSPrtSrc h_MSPrtSrc;
+    h_MSPrtSrc = (MS_tdxHandleToMSPrtSrc)M_p_GameMallocInHLM(fn_ulMSPrtSrcSizeOf());
     return(h_MSPrtSrc);
 }
-
-void __cdecl fn_vMSPrtSrcFreeInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
 /* 0x00414720 */
 void __cdecl fn_vMSPrtSrcFree(struct tdstEngineObject_ *p_stObject)
@@ -101,11 +94,8 @@ void __cdecl fn_vMSPrtSrcFree(struct tdstEngineObject_ *p_stObject)
     M_GameFreeInHLM(p_stObject->h_MSPrtSrc);
 }
 
-void __cdecl fn_vMSPrtSrcInitMinMaxPoints(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
-void __cdecl fn_vMSPrtSrcSavedValueSAI(void *h_MSPrtSrc);
-
 /* 0x004147B0 */
-void __cdecl fn_vMSPrtSrcInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vMSPrtSrcInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject==NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -144,7 +134,7 @@ void __cdecl fn_vMSPrtSrcInit(struct tdstEngineObject_ *p_stObject, int eObjectI
 }
 
 /* 0x004148A0 */
-void __cdecl fn_vMSPrtSrcDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vMSPrtSrcDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject==NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -507,10 +497,10 @@ void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc 
 /* 0x00414e70 */
 void __cdecl GAM_PC_fn_vMSPrtSrcSetParticuleRate(float xRate)
 {
-    GAM_PC_fn_vSetParticuleRate(xRate);
+    PRT_fn_vSetNbParticlesFactor(xRate);
 }
 
-void __cdecl fn_vMSPrtSrcSavedValueSAI(void *h_MSPrtSrc)
+void __cdecl fn_vMSPrtSrcSavedValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
 {
     (void)h_MSPrtSrc;
 }

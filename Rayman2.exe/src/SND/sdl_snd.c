@@ -3,7 +3,7 @@
   Name        : sdl_snd.c
   Description : The system calls of the exe's sound module through SDL (USE_SDL)
 
-  The SDL side of the SND_pc_M_* macros of SND/snddef.h (SND/sdl_snd.h).
+  The SDL side of the SND_PC_M_* macros of SND/snddef.h (SND/sdl_snd.h).
   - Locks and events: SndThrd.c waits for the sound mutex or the error-display event in one
     call (WaitForMultipleObjects on PC). Here both are records under one guard mutex with one
     condition: every release, set or reset wakes the waiters, which look again at the records
@@ -25,7 +25,7 @@
 
 #include "SND/sdl_snd.h"
 
-#define C_ulAllPcmFormats		0xFFF	/* SND_pc_C_ulFormat1M08 .. SND_pc_C_ulFormat4S16 */
+#define C_ulAllPcmFormats		0xFFF	/* SND_PC_C_ulFormat1M08 .. SND_PC_C_ulFormat4S16 */
 
 typedef struct SND_tdstWaitableSnd_
 {
@@ -186,7 +186,7 @@ unsigned long SND_fn_ulWaitOneSnd(void *hObject,unsigned long ulMs)
 }
 
 /*---- critical section: a lock record, so that leaving it unheld does nothing (SndThrd.c's
- * SND_pc_fn_vDesInitErrorDisplayCs leaves it before deleting it, held or not) */
+ * SND_PC_fn_vDesInitErrorDisplayCs leaves it before deleting it, held or not) */
 
 void SND_fn_vInitCriticalSectionSnd(void **p_hCs)
 {

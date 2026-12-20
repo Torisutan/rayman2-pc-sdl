@@ -2,7 +2,7 @@
 #include "RND/RND.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH_xNeg.h"
-#include "GAM/GAM_globals.h"
+#include "PRT/PrtSrc.h"
 
 /* 0x00446C40 */
 void PRT_fn_vGenerateSegmentParticle ( MTH3D_tdstVector *_p_stParticlePosition,
@@ -110,7 +110,7 @@ void PRT_fn_vSourceGenerateSegmentParticle ( PRT_tdstParticlesSystem *_p_stParti
 
   if ( PRT_fn_bComputeParticlesGeneration ( _p_stParticlesSource ) )
   {
-    lNbParticlesToInject = MTH_M_xRealToLong ( MTH_M_xMul ( MTH_M_xLongToReal ( PRT_fn_xComputeNbParticlesToInject ( _p_stParticlesSource ) ), GAM_PC_g_xParticuleRate ) );
+    lNbParticlesToInject = MTH_M_xRealToLong ( MTH_M_xMul ( MTH_M_xLongToReal ( PRT_fn_xComputeNbParticlesToInject ( _p_stParticlesSource ) ), PRT_g_xNbParticlesFactor ) );
 
     if ( lNbParticlesToInject > 0 )
     {

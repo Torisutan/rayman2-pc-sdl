@@ -16,7 +16,7 @@
 {
 "addr": "0x10001050",
 "name": "GLI_InterpolatePackedColor",
-"src": "clip/clip_pipeline_labels.c",
+"src": "clip/GLI_InterpolatePackedColor.c",
 "len": 229,
 "verdict": "MISMATCH"
 },
@@ -149,14 +149,14 @@
 {
 "addr": "0x10002750",
 "name": "GLI_PipelineTerminal",
-"src": "clip/clip_staging.c",
+"src": "clip/GLI_ResetClipPipeline.c",
 "len": 1,
 "verdict": "EXACT"
 },
 {
 "addr": "0x10002760",
 "name": "GLI_ResetClipPipeline",
-"src": "clip/clip_staging.c",
+"src": "clip/GLI_ResetClipPipeline.c",
 "len": 23,
 "verdict": "EXACT"
 },
@@ -179,7 +179,7 @@
 "name": "GLI_PL_CopyUVOffset",
 "src": "clip/clip_pipeline_labels.c",
 "len": 152,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x100028C0",
@@ -249,7 +249,7 @@
 "name": "GLI_PL_XSignCheck",
 "src": "clip/clip_pipeline_labels.c",
 "len": 41,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x10002BB0",
@@ -352,7 +352,7 @@
 {
 "addr": "0x100065C0",
 "name": "GLI_DRV_xSendSingleTriangleToClip_TRIANGLES",
-"src": "clip/clip_send_triangles.c",
+"src": "clip/GLI_DRV_xSendSingleTriangleToClip_TRIANGLES.c",
 "len": 444,
 "verdict": "EXACT"
 },
@@ -681,14 +681,14 @@
 {
 "addr": "0x100092C0",
 "name": "GLI_ApplyViewingListInitialRenderState",
-"src": "clip/GLI_DRV_xSendListToViewport.c",
+"src": "render/GLI_ApplyViewingListNodeRenderState.c",
 "len": 51,
 "verdict": "EXACT"
 },
 {
 "addr": "0x10009300",
 "name": "GLI_ApplyViewingListNodeRenderState",
-"src": "clip/GLI_DRV_xSendListToViewport.c",
+"src": "render/GLI_ApplyViewingListNodeRenderState.c",
 "len": 796,
 "verdict": "EXACT"
 },

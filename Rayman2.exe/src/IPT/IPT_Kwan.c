@@ -4,8 +4,8 @@
 #include "IPT/IPT_KDef.h"
 #include "INO/INO.h"
 
-#define IPT_PC_M_pKbState(hDev)       ((INO_tdstKeyboardState *)(hDev)->p_stState)
-#define IPT_PC_M_wKbTab(hDev)         ((short)IPT_PC_M_pKbState(hDev)->wCurrentTab)
+#define IPT_PC_M_pKbState(hDev)       ((INO_tdstKeyboardState *)(hDev)->m_p_stState)
+#define IPT_PC_M_wKbTab(hDev)         (IPT_PC_M_pKbState(hDev)->wCurrentTab)
 #define IPT_PC_M_ucKbKey(hDev, wTab)  \
     (IPT_PC_M_pKbState(hDev)->a_ucTabKey[wTab][IPT_g_hNextParameter->u_ElementUnion.swKey])
 #define IPT_PC_M_ucKbKeyNow(hDev)     IPT_PC_M_ucKbKey(hDev, IPT_PC_M_wKbTab(hDev))
@@ -34,8 +34,8 @@
 
 #define IPT_KW_xJoyAxisScale  (100.0f)
 
-#define IPT_PC_M_lJoyPos(hDev, n)    (((INO_PC_tdstJoyState *)(hDev)->p_stState)->a_lAxis[n])
-#define IPT_PC_M_lJoyRange(hDev, n)  (((INO_PC_tdstAxisDeviceCaps *)(hDev)->p_stCaps)->a_stAxis[n].m_lRange)
+#define IPT_PC_M_lJoyPos(hDev, n)    (((INO_PC_tdstJoyState *)(hDev)->m_p_stState)->a_lAxis[n])
+#define IPT_PC_M_lJoyRange(hDev, n)  (((INO_PC_tdstAxisDeviceCaps *)(hDev)->m_p_stCaps)->a_stAxis[n].m_lRange)
 
 #define IPT_M_JoyOrPadActive(n) \
     (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+(n)] == IPT_C_JoyKeywordDeviceActive || \
@@ -48,38 +48,60 @@
     (IPT_g_hNextParameter->u_ElementUnion.swJoyAction >= IPT_E_JoyFirstButton \
      && IPT_g_hNextParameter->u_ElementUnion.swJoyAction <= IPT_E_JoyLastButton)
 
-#define IPT_PC_M_uwDevDirs(hDev)     IPT_PC_M_uwPadDirs((INO_PC_tdstJoyState *)(hDev)->p_stState)
-#define IPT_PC_M_ulDevButtons(hDev)  IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)(hDev)->p_stState)
+#define IPT_PC_M_uwDevDirs(hDev)     IPT_PC_M_uwPadDirs((INO_PC_tdstJoyState *)(hDev)->m_p_stState)
+#define IPT_PC_M_ulDevButtons(hDev)  IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)(hDev)->m_p_stState)
 
 /* 0x0045FEB0 */
 extern long __cdecl _ftol(void);
 
-const unsigned long IPT_KW_ulHundredF       = 0x42C80000UL;             /* 0x0049C698 */
-const unsigned long IPT_KW_aulDeadzoneNeg[2] = {0xD2F1A9FCUL, 0xBF50624DUL}; /* 0x0049C6A0 */
-const unsigned long IPT_KW_aulDeadzonePos[2] = {0xD2F1A9FCUL, 0x3F50624DUL}; /* 0x0049C6A8 */
-const unsigned long IPT_KW_ulZeroF          = 0x00000000UL;             /* 0x0049C6B0 */
-const unsigned long IPT_KW_ulRadToDegF      = 0x42652EE1UL;             /* 0x0049C6B4 */
-const unsigned long IPT_KW_aulHundredD[2]   = {0x00000000UL, 0x40590000UL}; /* 0x0049C6B8 */
-const unsigned long IPT_KW_aulHalfPiD[2]    = {0x54442D17UL, 0x3FE921FBUL}; /* 0x0049C6C0 */
-const unsigned long IPT_KW_ulNegRadToDegF   = 0xC2652EE1UL;             /* 0x0049C6C8 */
-const unsigned long IPT_KW_ulInv255F        = 0x3B808081UL;             /* 0x0049C6CC */
-
-/* 0x004A0FE0 */
-const unsigned long IPT_KW_aulCorrectionTable[46] = {
-    0x3F800000, 0x3F800818, 0x3F802058, 0x3F8048BF, 0x3F808134, 0x3F80C9A7,
-    0x3F8121FF, 0x3F818A11, 0x3F8201CD, 0x3F8288F0, 0x3F831F58, 0x3F83C4CA,
-    0x3F847914, 0x3F853BF3, 0x3F860D2C, 0x3F86EC85, 0x3F87D9A1, 0x3F88D44E,
-    0x3F89DC38, 0x3F8AF113, 0x3F8C129D, 0x3F8D4079, 0x3F8E7A5B, 0x3F8FC001,
-    0x3F91110E, 0x3F926D40, 0x3F93D439, 0x3F9545B7, 0x3F96C16E, 0x3F984702,
-    0x3F99D639, 0x3F9B6EC6, 0x3F9D1056, 0x3F9EBAAE, 0x3FA06D7A, 0x3FA22889,
-    0x3FA3EB85, 0x3FA5B635, 0x3FA7885D, 0x3FA961C3, 0x3FAB421C, 0x3FAD293D,
-    0x3FAF16E3, 0x3FB10ADD, 0x3FB304EE, 0x3FB504F7
+float IPT_KW_a_xCorrectionTable[46] = {
+    1.0f, 1.000247f, 1.000987f, 1.00222f, 1.003943f, 1.006154f, 1.00885f, 1.012026f,
+    1.01568f, 1.019804f, 1.024394f, 1.029443f, 1.034945f, 1.040892f, 1.047277f, 1.054093f,
+    1.061329f, 1.068979f, 1.077033f, 1.085482f, 1.094318f, 1.10353f, 1.113109f, 1.123047f,
+    1.133333f, 1.143959f, 1.154914f, 1.16619f, 1.177778f, 1.189667f, 1.20185f, 1.214318f,
+    1.227061f, 1.240072f, 1.253341f, 1.266862f, 1.280625f, 1.294623f, 1.308849f, 1.323296f,
+    1.337955f, 1.352821f, 1.367886f, 1.383144f, 1.398588f, 1.414214f
 };
 
 #define IPT_C_KeyWordElementSize 8
 
 enum { IPT_C_lAxisCapsRangeOffset = offsetof(INO_PC_tdstAxisDeviceCaps, a_stAxis)
                                   + offsetof(INO_tdstAxisCaps, m_lRange) };
+
+/* 0x0042EAC0 */
+unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryElement)
+{
+    unsigned char ucIsValid = IPT_C_FALSE;
+
+    IPT_g_h_ActualEntryInput = _hEntryElement;
+    _hEntryElement->xAnalogicValue = 0.0f;
+
+    IPT_g_hNextParameter = _hEntryElement->d_stKeyWordElementArray;
+
+    if (IPT_g_hNextParameter != NULL)
+        ucIsValid = IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter);
+    return ucIsValid;
+}
+#include "ERM/CpaError.h"
+
+unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *hKeyWordElement)
+{
+
+    unsigned char ucReturn = IPT_C_FALSE;
+    IPT_tdfn_bIsKeyWordValid *p_fn_bFunction;
+
+    if ((p_fn_bFunction = IPT_p_fn_bIsKeyWordValid[(hKeyWordElement->u_ElementUnion.swKeyWord)&0x00ff]) != NULL)
+        ucReturn = p_fn_bFunction(hKeyWordElement);
+    else
+    {
+
+        Erm_fn_ClearLastError(C_ucErmDefaultChannel);
+        Erm_fn_v_UpdateLastError(0x0E, (unsigned char)g_ucIPTModuleId,
+                                C_ucErmDefaultChannel, 0x0C,
+                                C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+    }
+    return ucReturn;
+}
 
 /* 0x0042EAF0 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_And(IPT_tdstKeyWordElement *_hKeyWordElement)
@@ -200,7 +222,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_PadJustPressed(IPT_tdstKeyWordEleme
     IPT_g_hNextParameter++;
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulPadNumber] == IPT_C_ActivatePadDevice)
     {
-        pState = (INO_PC_tdstJoyState *)hDev->p_stState;
+        pState = (INO_PC_tdstJoyState *)hDev->m_p_stState;
         uwDirs = ~IPT_PC_pfnPadReadDirs(hDev, 1) & IPT_PC_M_uwPadDirs(pState);
         switch (IPT_PC_M_swAction())
         {
@@ -234,7 +256,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_PadJustReleased(IPT_tdstKeyWordElem
     IPT_g_hNextParameter++;
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulPadNumber] == IPT_C_ActivatePadDevice)
     {
-        pState = (INO_PC_tdstJoyState *)hDev->p_stState;
+        pState = (INO_PC_tdstJoyState *)hDev->m_p_stState;
         uwDirs = IPT_PC_pfnPadReadDirs(hDev, 1) & ~IPT_PC_M_uwPadDirs(pState);
         switch (IPT_PC_M_swAction())
         {
@@ -267,7 +289,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_PadPressed(IPT_tdstKeyWordElement *
     IPT_g_hNextParameter++;
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulPadNumber] == IPT_C_ActivatePadDevice)
     {
-        pState = (INO_PC_tdstJoyState *)hDev->p_stState;
+        pState = (INO_PC_tdstJoyState *)hDev->m_p_stState;
         uwDirs = IPT_PC_M_uwPadDirs(pState);
         switch (IPT_g_hNextParameter->u_ElementUnion.swPadAction)
         {
@@ -322,7 +344,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_PadReleased(IPT_tdstKeyWordElement 
     IPT_g_hNextParameter++;
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulPadNumber] == IPT_C_ActivatePadDevice)
     {
-        pState = (INO_PC_tdstJoyState *)hDev->p_stState;
+        pState = (INO_PC_tdstJoyState *)hDev->m_p_stState;
         uwDirs = ~IPT_PC_M_uwPadDirs(pState);
         switch (IPT_PC_M_swAction())
         {
@@ -393,67 +415,66 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAxeValue(IPT_tdstKeyWordEle
 /* 0x0042F390 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char           ucReturn = IPT_C_FALSE;
-    INO_tdstDevice         *hDev;
-    INO_PC_tdstJoyState    *hState;
-    INO_PC_tdstAxisDeviceCaps *hCaps;
-    short                   swPad;
-    short                   swSelA;
-    short                   swSelB;
-    short                   swMin;
-    short                   swMax;
-    float                   fAxisA;
-    float                   fAxisB;
-    float                   fAngle;
-    long                    lAngle;
+    unsigned char   ucReturn = IPT_C_FALSE;
+    unsigned long   ulJoyNumber;
+    unsigned long   ulActionNumberX;
+    unsigned long   ulActionNumberY;
+    long            lMinValue, lMaxValue;
+    float           fAxisA;
+    float           fAxisB;
+    float           fAngle;
+    long            lAngle;
+    INO_tdstDevice *hDev;
 
     IPT_g_hNextParameter = _hKeyWordElement + 1;
-    swPad = IPT_g_hNextParameter->u_ElementUnion.swJoyNumber;
+    ulJoyNumber = IPT_g_hNextParameter->u_ElementUnion.swJoyNumber;
     IPT_g_hNextParameter++;
-    swSelA = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
+    hDev = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent+ulJoyNumber];
+    ulActionNumberX = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
     IPT_g_hNextParameter++;
-    swSelB = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
+    ulActionNumberY = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
     IPT_g_hNextParameter++;
-    swMin = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
+    lMinValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
     IPT_g_hNextParameter++;
-    swMax = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
+    lMaxValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
     IPT_g_hNextParameter++;
 
-    if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent + swPad] == IPT_C_ActivateJoystickDevice)
+    if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
-        hDev = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent + swPad];
-        hState = (INO_PC_tdstJoyState *)hDev->p_stState;
-        hCaps = (INO_PC_tdstAxisDeviceCaps *)hDev->p_stCaps;
+        switch (ulActionNumberX)
+        {
+            case IPT_E_JoyXValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 0) / IPT_PC_M_lJoyRange(hDev, 0); break;
+            case IPT_E_JoyYValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 1) / IPT_PC_M_lJoyRange(hDev, 1); break;
+            case IPT_E_JoyZValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 2) / IPT_PC_M_lJoyRange(hDev, 2); break;
+            case IPT_E_JoyRValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
+            case IPT_E_JoyUValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
+            case IPT_E_JoyVValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
+            default: fAxisA = (float)lMinValue; break;
+        }
+        switch (ulActionNumberY)
+        {
+            case IPT_E_JoyXValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 0) / IPT_PC_M_lJoyRange(hDev, 0); break;
+            case IPT_E_JoyYValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 1) / IPT_PC_M_lJoyRange(hDev, 1); break;
+            case IPT_E_JoyZValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 2) / IPT_PC_M_lJoyRange(hDev, 2); break;
+            case IPT_E_JoyRValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
+            case IPT_E_JoyUValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
+            case IPT_E_JoyVValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
+            default: fAxisB = (float)lMinValue; break;
+        }
 
-        if (swSelA >= 4 && swSelA <= 9)
+        if (!((fAxisB > -0.001 && fAxisB < 0.001)
+              && (fAxisA > -0.001 && fAxisA < 0.001)))
         {
-            fAxisA = (float)hState->a_lAxis[swSelA - 4] / (float)hCaps->a_stAxis[swSelA - 4].m_lRange;
+            fAngle = atan2(fAxisB, fAxisA);
+            fAngle *= MTH_C_180ByPi;
         }
         else
         {
-            fAxisA = (float)swMin;
-        }
-        if (swSelB >= 4 && swSelB <= 9)
-        {
-            fAxisB = (float)hState->a_lAxis[swSelB - 4] / (float)hCaps->a_stAxis[swSelB - 4].m_lRange;
-        }
-        else
-        {
-            fAxisB = (float)swMin;
-        }
-
-        if (!((fAxisB > *(const double *)&IPT_KW_aulDeadzoneNeg[0] && fAxisB < *(const double *)&IPT_KW_aulDeadzonePos[0])
-              && (fAxisA > *(const double *)&IPT_KW_aulDeadzoneNeg[0] && fAxisA < *(const double *)&IPT_KW_aulDeadzonePos[0])))
-        {
-            fAngle = atan2(fAxisB, fAxisA) * *(const float *)&IPT_KW_ulRadToDegF;
-        }
-        else
-        {
-            fAngle = *(const float *)&IPT_KW_ulZeroF;
+            fAngle = MTH_C_ZERO;
         }
 
         lAngle = (long)fAngle;
-        if (lAngle >= swMin && lAngle <= swMax)
+        if (lAngle >= lMinValue && lAngle <= lMaxValue)
         {
             IPT_g_h_ActualEntryInput->xAnalogicValue = fAngle;
             ucReturn = IPT_C_TRUE;
@@ -467,62 +488,56 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdstKeyWor
 /* 0x0042F590 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickTrueNormValue(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char           ucReturn = IPT_C_FALSE;
-    INO_tdstDevice         *hDev;
-    INO_PC_tdstJoyState    *hState;
-    INO_PC_tdstAxisDeviceCaps *hCaps;
-    short                   swPad;
-    short                   swSelA;
-    short                   swSelB;
-    short                   swMin;
-    short                   swMax;
-    double                  dAxisA;
-    double                  dAxisB;
-    double                  dNorm;
-    long                    lNorm;
+    unsigned char   ucReturn = IPT_C_FALSE;
+    unsigned long   ulJoyNumber;
+    unsigned long   ulActionNumberX;
+    unsigned long   ulActionNumberY;
+    long            lMinValue, lMaxValue;
+    MTH_tdxReal     xAxisA;
+    MTH_tdxReal     xAxisB;
+    double          dNorm;
+    long            lNorm;
+    INO_tdstDevice *hDev;
 
     IPT_g_hNextParameter = _hKeyWordElement + 1;
-    swPad = IPT_g_hNextParameter->u_ElementUnion.swJoyNumber;
+    ulJoyNumber = IPT_g_hNextParameter->u_ElementUnion.swJoyNumber;
     IPT_g_hNextParameter++;
-    swSelA = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
+    hDev = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent+ulJoyNumber];
+    ulActionNumberX = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
     IPT_g_hNextParameter++;
-    swSelB = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
+    ulActionNumberY = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
     IPT_g_hNextParameter++;
-    swMin = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
+    lMinValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
     IPT_g_hNextParameter++;
-    swMax = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
-    IPT_g_hNextParameter++;
+    lMaxValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
 
-    if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent + swPad] == IPT_C_ActivateJoystickDevice)
+    if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
-        hDev = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent + swPad];
-        hState = (INO_PC_tdstJoyState *)hDev->p_stState;
-        hCaps = (INO_PC_tdstAxisDeviceCaps *)hDev->p_stCaps;
 
-        if (swSelA >= 4 && swSelA <= 9)
+        switch (ulActionNumberX)
         {
-            dAxisA = (double)hState->a_lAxis[swSelA - 4] / (double)hCaps->a_stAxis[swSelA - 4].m_lRange;
+            case IPT_E_JoyXValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 0) / IPT_PC_M_lJoyRange(hDev, 0); break;
+            case IPT_E_JoyYValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 1) / IPT_PC_M_lJoyRange(hDev, 1); break;
+            case IPT_E_JoyZValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 2) / IPT_PC_M_lJoyRange(hDev, 2); break;
+            case IPT_E_JoyRValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
+            case IPT_E_JoyUValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
+            case IPT_E_JoyVValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
         }
-        else
+        switch (ulActionNumberY)
         {
-            dAxisA = (double)swMin;
-        }
-        if (swSelB >= 4 && swSelB <= 9)
-        {
-            dAxisB = (double)hState->a_lAxis[swSelB - 4] / (double)hCaps->a_stAxis[swSelB - 4].m_lRange;
-        }
-        else
-        {
-            dAxisB = (double)swMin;
+            case IPT_E_JoyXValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 0) / IPT_PC_M_lJoyRange(hDev, 0); break;
+            case IPT_E_JoyYValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 1) / IPT_PC_M_lJoyRange(hDev, 1); break;
+            case IPT_E_JoyZValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 2) / IPT_PC_M_lJoyRange(hDev, 2); break;
+            case IPT_E_JoyRValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
+            case IPT_E_JoyUValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
+            case IPT_E_JoyVValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
         }
 
-        dNorm = sqrt(dAxisA * dAxisA + dAxisB * dAxisB) * *(const double *)&IPT_KW_aulHundredD[0];
+        dNorm = sqrt(xAxisA * xAxisA + xAxisB * xAxisB) * 100.0;
         lNorm = (long)dNorm;
-        if (lNorm >= swMin && lNorm <= swMax)
-        {
+        ucReturn = (lNorm >= lMinValue && lNorm <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
+        if (ucReturn == IPT_C_TRUE)
             IPT_g_h_ActualEntryInput->xAnalogicValue = (float)dNorm;
-            ucReturn = IPT_C_TRUE;
-        }
     }
 
     IPT_g_hNextParameter++;
@@ -532,88 +547,73 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickTrueNormValue(IPT_tdstKeyWo
 /* 0x0042F750 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickCorrectedNormValue(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char           ucReturn = IPT_C_FALSE;
-    INO_tdstDevice         *hDev;
-    INO_PC_tdstJoyState    *hState;
-    INO_PC_tdstAxisDeviceCaps *hCaps;
-    short                   swPad;
-    short                   swSelA;
-    short                   swSelB;
-    short                   swMin;
-    short                   swMax;
-    double                  dAxisA;
-    double                  dAxisB;
-    double                  dAngle;
-    double                  dNorm;
-    double                  dAngleIdx;
-    long                    lIndex;
-    float                   fCorrection;
-    float                   fValue;
-    long                    lValue;
+    unsigned char   ucReturn = IPT_C_FALSE;
+    unsigned long   ulJoyNumber;
+    unsigned long   ulActionNumberX;
+    unsigned long   ulActionNumberY;
+    long            lMinValue, lMaxValue;
+    MTH_tdxReal     xAxisA;
+    MTH_tdxReal     xAxisB;
+    double          dAngle;
+    MTH_tdxReal     xNorm;
+    MTH_tdxReal     xAngle;
+    long            lIndex;
+    MTH_tdxReal     xValue;
+    long            lValue;
+    INO_tdstDevice *hDev;
 
     IPT_g_hNextParameter = _hKeyWordElement + 1;
-    swPad = IPT_g_hNextParameter->u_ElementUnion.swJoyNumber;
+    ulJoyNumber = IPT_g_hNextParameter->u_ElementUnion.swJoyNumber;
     IPT_g_hNextParameter++;
-    swSelA = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
+    hDev = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent+ulJoyNumber];
+    ulActionNumberX = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
     IPT_g_hNextParameter++;
-    swSelB = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
+    ulActionNumberY = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
     IPT_g_hNextParameter++;
-    swMin = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
+    lMinValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
     IPT_g_hNextParameter++;
-    swMax = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
-    IPT_g_hNextParameter++;
+    lMaxValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
 
-    if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent + swPad] == IPT_C_ActivateJoystickDevice)
+    if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
-        hDev = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent + swPad];
-        hState = (INO_PC_tdstJoyState *)hDev->p_stState;
-        hCaps = (INO_PC_tdstAxisDeviceCaps *)hDev->p_stCaps;
 
-        if (swSelA >= 4 && swSelA <= 9)
+        switch (ulActionNumberX)
         {
-            dAxisA = (double)hState->a_lAxis[swSelA - 4] / (double)hCaps->a_stAxis[swSelA - 4].m_lRange;
+            case IPT_E_JoyXValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 0) / IPT_PC_M_lJoyRange(hDev, 0); break;
+            case IPT_E_JoyYValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 1) / IPT_PC_M_lJoyRange(hDev, 1); break;
+            case IPT_E_JoyZValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 2) / IPT_PC_M_lJoyRange(hDev, 2); break;
+            case IPT_E_JoyRValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
+            case IPT_E_JoyUValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
+            case IPT_E_JoyVValue: xAxisA = (double)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
         }
-        else
+        switch (ulActionNumberY)
         {
-            dAxisA = *(const float *)&_hKeyWordElement;
-        }
-        if (swSelB >= 4 && swSelB <= 9)
-        {
-            dAxisB = (double)hState->a_lAxis[swSelB - 4] / (double)hCaps->a_stAxis[swSelB - 4].m_lRange;
-        }
-        else
-        {
-            dAxisB = *(const float *)&_hKeyWordElement;
-        }
-
-        dAngle = atan2(fabs(dAxisB), fabs(dAxisA));
-        dNorm = sqrt(dAxisA * dAxisA + dAxisB * dAxisB) * *(const double *)&IPT_KW_aulHundredD[0];
-
-        dAngleIdx = dAngle - *(const double *)&IPT_KW_aulHalfPiD[0];
-        if (dAngleIdx < 0.0)
-        {
-            dAngleIdx = -dAngleIdx;
-        }
-        dAngleIdx = *(const double *)&IPT_KW_aulHalfPiD[0] - dAngleIdx;
-        lIndex = (long)(dAngleIdx * *(const float *)&IPT_KW_ulNegRadToDegF);
-        fCorrection = *((const float *)IPT_KW_aulCorrectionTable - lIndex);
-        fValue = (float)(dNorm / (double)fCorrection);
-
-        if (!(fValue > *(const float *)&IPT_KW_ulZeroF))
-        {
-            fValue = *(const float *)&IPT_KW_ulZeroF;
-        }
-        else if (fValue > *(const float *)&IPT_KW_ulHundredF)
-        {
-            fValue = *(const float *)&IPT_KW_ulHundredF;
+            case IPT_E_JoyXValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 0) / IPT_PC_M_lJoyRange(hDev, 0); break;
+            case IPT_E_JoyYValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 1) / IPT_PC_M_lJoyRange(hDev, 1); break;
+            case IPT_E_JoyZValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 2) / IPT_PC_M_lJoyRange(hDev, 2); break;
+            case IPT_E_JoyRValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
+            case IPT_E_JoyUValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
+            case IPT_E_JoyVValue: xAxisB = (double)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
         }
 
-        lValue = (long)fValue;
-        if (lValue >= swMin && lValue <= swMax)
-        {
-            IPT_g_h_ActualEntryInput->xAnalogicValue = fValue;
-            ucReturn = IPT_C_TRUE;
-        }
+        dAngle = atan2(fabs(xAxisB), fabs(xAxisA));
+        xNorm = sqrt(xAxisA * xAxisA + xAxisB * xAxisB) * 100.0;
+
+        /* 0x49C6C0 */
+        xAngle = 7.853981633974482E-1 - fabs(dAngle - 7.853981633974482E-1);
+        lIndex = (long)(xAngle * -MTH_C_180ByPi);
+        xValue = xNorm / IPT_KW_a_xCorrectionTable[-lIndex];
+
+        xValue = (MTH_C_ZERO > xValue) ? MTH_C_ZERO : xValue;
+        if (100.0f < xValue)
+            xValue = 100.0f;
+        else if (MTH_C_ZERO > xValue)
+            xValue = MTH_C_ZERO;
+
+        lValue = (long)xValue;
+        ucReturn = (lValue >= lMinValue && lValue <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
+        if (ucReturn == IPT_C_TRUE)
+            IPT_g_h_ActualEntryInput->xAnalogicValue = xValue;
     }
 
     IPT_g_hNextParameter++;
@@ -633,7 +633,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickJustPressed(IPT_tdstKeyWord
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
         if (IPT_PC_M_bIsJoyButtonAction())
-            ucReturn = (IPT_PC_M_bJoyButtonOn(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->p_stState))
+            ucReturn = (IPT_PC_M_bJoyButtonOn(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->m_p_stState))
                         && IPT_PC_M_bJoyButtonOff(IPT_PC_pfnPadReadButtons(hDev, 1)))
                        ? IPT_C_TRUE : IPT_C_FALSE;
     }
@@ -655,7 +655,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickJustReleased(IPT_tdstKeyWor
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
         if (IPT_PC_M_bIsJoyButtonAction())
-            ucReturn = (IPT_PC_M_bJoyButtonOff(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->p_stState))
+            ucReturn = (IPT_PC_M_bJoyButtonOff(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->m_p_stState))
                         && IPT_PC_M_bJoyButtonOn(IPT_PC_pfnPadReadButtons(hDev, 1)))
                        ? IPT_C_TRUE : IPT_C_FALSE;
     }
@@ -676,7 +676,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickPressed(IPT_tdstKeyWordElem
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
         if (IPT_PC_M_bIsJoyButtonAction())
-            ucReturn = (IPT_PC_M_bJoyButtonOn(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->p_stState))
+            ucReturn = (IPT_PC_M_bJoyButtonOn(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->m_p_stState))
                         && IPT_PC_M_bPadCounterInRange(ulJoyNumber))
                        ? IPT_C_TRUE : IPT_C_FALSE;
     }
@@ -698,7 +698,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickReleased(IPT_tdstKeyWordEle
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
         if (IPT_PC_M_bIsJoyButtonAction())
-            ucReturn = (IPT_PC_M_bJoyButtonOff(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->p_stState))
+            ucReturn = (IPT_PC_M_bJoyButtonOff(IPT_PC_M_ulPadButtons((INO_PC_tdstJoyState *)hDev->m_p_stState))
                         && IPT_PC_M_bPadCounterInRange(ulJoyNumber))
                        ? IPT_C_TRUE : IPT_C_FALSE;
     }
@@ -720,7 +720,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickOrPadJustPressed(IPT_tdstKe
     IPT_g_hNextParameter++;
     if (IPT_M_JoyOrPadActive(ulPadNumber))
     {
-        pState = (INO_PC_tdstJoyState *)hDev->p_stState;
+        pState = (INO_PC_tdstJoyState *)hDev->m_p_stState;
         uwDirs = ~IPT_PC_pfnPadReadDirs(hDev, 1) & IPT_PC_M_uwPadDirs(pState);
         switch (IPT_PC_M_swAction())
         {
@@ -755,7 +755,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickOrPadJustReleased(IPT_tdstK
     if (  IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulPadNumber]==IPT_C_ActivateJoystickDevice
         ||IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulPadNumber]==IPT_C_ActivatePadDevice)
     {
-        pState = (INO_PC_tdstJoyState *)hDev->p_stState;
+        pState = (INO_PC_tdstJoyState *)hDev->m_p_stState;
         uwDirs = IPT_PC_pfnPadReadDirs(hDev, 1) & ~IPT_PC_M_uwPadDirs(pState);
         switch (IPT_g_hNextParameter->u_ElementUnion.swPadAction)
         {
@@ -1034,21 +1034,21 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_MouseAxeValue(IPT_tdstKeyWordElemen
         switch (lAxis)
         {
             case 0:
-                p_stMouse = (INO_PC_tdstMouseState *)hDevice->p_stState;
-                dfPosition = (float)p_stMouse->lRawX * *(const float *)&IPT_KW_ulInv255F;
+                p_stMouse = (INO_PC_tdstMouseState *)hDevice->m_p_stState;
+                dfPosition = (float)p_stMouse->lRawX * (1.0f / 255.0f);
                 break;
             case 1:
-                p_stMouse = (INO_PC_tdstMouseState *)hDevice->p_stState;
-                dfPosition = (float)p_stMouse->lRawY * *(const float *)&IPT_KW_ulInv255F;
+                p_stMouse = (INO_PC_tdstMouseState *)hDevice->m_p_stState;
+                dfPosition = (float)p_stMouse->lRawY * (1.0f / 255.0f);
                 break;
             case 2:
-                p_stMouse = (INO_PC_tdstMouseState *)hDevice->p_stState;
-                dfPosition = (float)p_stMouse->lRawZ * *(const float *)&IPT_KW_ulInv255F;
+                p_stMouse = (INO_PC_tdstMouseState *)hDevice->m_p_stState;
+                dfPosition = (float)p_stMouse->lRawZ * (1.0f / 255.0f);
                 break;
         }
     }
 
-    dfTest = dfPosition * *(const float *)&IPT_KW_ulHundredF;
+    dfTest = dfPosition * IPT_KW_xJoyAxisScale;
     lTest = (long)dfTest;
     ucReturn = (lTest >= lMinValue && lTest <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
 
@@ -1088,21 +1088,21 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_MouseAxePosition(IPT_tdstKeyWordEle
         switch (lAxis)
         {
             case 0:
-                p_stMouse = (INO_PC_tdstMouseState *)hDevice->p_stState;
+                p_stMouse = (INO_PC_tdstMouseState *)hDevice->m_p_stState;
                 dfPosition = p_stMouse->fPosX;
-                if ((float)p_stMouse->lRawX * *(const float *)&IPT_KW_ulInv255F != *(const float *)&IPT_KW_ulZeroF)
+                if ((float)p_stMouse->lRawX * (1.0f / 255.0f) != MTH_C_ZERO)
                     ucReturn = IPT_C_TRUE;
                 break;
             case 1:
-                p_stMouse = (INO_PC_tdstMouseState *)hDevice->p_stState;
+                p_stMouse = (INO_PC_tdstMouseState *)hDevice->m_p_stState;
                 dfPosition = p_stMouse->fPosY;
-                if ((float)p_stMouse->lRawY * *(const float *)&IPT_KW_ulInv255F != *(const float *)&IPT_KW_ulZeroF)
+                if ((float)p_stMouse->lRawY * (1.0f / 255.0f) != MTH_C_ZERO)
                     ucReturn = IPT_C_TRUE;
                 break;
         }
     }
 
-    IPT_g_h_ActualEntryInput->xAnalogicValue = dfPosition * *(const float *)&IPT_KW_ulHundredF;
+    IPT_g_h_ActualEntryInput->xAnalogicValue = dfPosition * IPT_KW_xJoyAxisScale;
 
     IPT_g_hNextParameter++;
 
@@ -1117,10 +1117,10 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_MouseJustPressed(IPT_tdstKeyWordEle
     return IPT_C_FALSE;
 }
 
-#define IPT_PC_M_ulMouseButtons(hDev)  (((INO_PC_tdstMouseState *)(hDev)->p_stState)->ulButtons)
+#define IPT_PC_M_ulMouseButtons(hDev)  (((INO_PC_tdstMouseState *)(hDev)->m_p_stState)->ulButtons)
 #define IPT_PC_M_ulMousePrevButtons(hDev)                                              \
-    (((INO_PC_tdstMouseRecord *)(hDev)->pvHistoric)                                    \
-        [((hDev)->wHistoricHead + (hDev)->wHistoricSize - 1) % (hDev)->wHistoricSize].ulButtons)
+    (((INO_PC_tdstMouseRecord *)(hDev)->m_pvHistoric)                                    \
+        [((hDev)->m_wHistoricHead + (hDev)->m_wHistoricSize - 1) % (hDev)->m_wHistoricSize].ulButtons)
 #define IPT_PC_M_bMouseJustReleased(hDev, ulBit) \
     (!(IPT_PC_M_ulMouseButtons(hDev) & (ulBit)) && (IPT_PC_M_ulMousePrevButtons(hDev) & (ulBit)))
 #define IPT_PC_M_bMouseCounterInRange(uwAction)                                      \

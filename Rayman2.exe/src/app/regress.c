@@ -54,7 +54,7 @@
 #include "HIE/HIE_types.h"
 #include "POS/POS_types.h"
 #include "MMG/MMG_globals.h"
-#include "RND/RND_types.h"
+#define D_RND_Input_StructureDefine   /* the table and indices are read, as MMG/Specif/PC_DscFile.c */
 #include "RND/RND_globals.h"
 #include "TMR/TMR_globals.h"
 #include "INO/INO.h"
@@ -64,7 +64,7 @@
 #include "AI/DsgMem.h"
 
 extern INO_tdhDevice INO_PC_g_a_hDevices[INO_C_wNbMaxDevice];   /* INO/INO.c */
-extern unsigned char GAM_PC_g_ucMode6SaveFlag;                /* GAM/GAM_engine.c */
+extern unsigned char GAM_g_ucSaveGameBeforeChangeLevel;                /* GAM/GAM_engine.c */
 extern unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId); /* GAM/GamSave.c */
 extern unsigned char __cdecl SAI_fn_bInitAllWhen(unsigned short eUserFlags); /* SAI/SAI_Pub.c */
 extern unsigned char __cdecl GAM_PC_fn_ucIsSaveSlotPathValid(unsigned long ulSlotId); /* GAM/GamSave.c */
@@ -76,7 +76,7 @@ extern long __cdecl GAM_PC_fn_lGetSaveSlotId(long lSlotId);           /* GAM/Gam
 #define REGRESS_C_ulMaxScriptLines 65536   /* a recorded script has one line per frame with a key down */
 #define REGRESS_C_lMaxPath         260   /* a path from the environment (MAX_PATH on Windows) */
 #define REGRESS_C_lMaxLevels       128   /* names in a sweep's R2_REGRESS_LEVEL */
-#define REGRESS_C_lMaxLevelList    (REGRESS_C_lMaxLevels * GAM_C_MAX_NAME_LEVEL)
+#define REGRESS_C_lMaxLevelList    (REGRESS_C_lMaxLevels * _MAX_NAME_LEVEL)
 #define REGRESS_C_lStartTimeout    3600  /* frames from a request to the level's first frame */
 
 typedef struct REGRESS_tdstScriptLine_
@@ -90,8 +90,8 @@ typedef struct REGRESS_tdstScriptLine_
 static int            gs_iActive = -1;            /* -1 = environment not read yet */
 static FILE          *gs_p_stOut;
 static FILE          *gs_p_stRecord;
-static char           gs_szLevel[GAM_C_MAX_NAME_LEVEL];   /* the level of the list being played */
-static char           gs_a_szLevel[REGRESS_C_lMaxLevels][GAM_C_MAX_NAME_LEVEL];
+static char           gs_szLevel[_MAX_NAME_LEVEL];   /* the level of the list being played */
+static char           gs_a_szLevel[REGRESS_C_lMaxLevels][_MAX_NAME_LEVEL];
 static int            gs_iNbLevel;
 static int            gs_iLevel;                  /* index of gs_szLevel in gs_a_szLevel */
 static unsigned long  gs_ulRequestFrame;          /* gs_ulFrame of the last request */
@@ -110,7 +110,7 @@ static int            gs_bRequested;
 static long           gs_lLevelStart = -1;        /* gs_ulFrame of the level's first frame */
 static REGRESS_tdstScriptLine gs_a_stScript[REGRESS_C_ulMaxScriptLines];
 static int            gs_iNbScript;
-static INO_tdfn_wMethod gs_a_pfnRealRead[INO_C_wNbMaxDevice];
+static INO_fn_wMethod gs_a_pfnRealRead[INO_C_wNbMaxDevice];
 
 static const struct { const char *szName; unsigned char ucCode; } s_a_stKeyName[] = {
     { "ESC", 0x01 }, { "ENTER", 0x1C }, { "SPACE", 0x39 }, { "A", 0x1E }, { "Q", 0x10 },
@@ -199,7 +199,7 @@ static void fn_vReadLevels(void)
             break;
         }
         if (szTok[0] != 0) {
-            strncpy(gs_a_szLevel[gs_iNbLevel], szTok, GAM_C_MAX_NAME_LEVEL - 1);
+            strncpy(gs_a_szLevel[gs_iNbLevel], szTok, _MAX_NAME_LEVEL - 1);
             gs_iNbLevel++;
         }
     }
@@ -303,18 +303,18 @@ static long fn_lScriptFrame(void)
 /* What a successful INO_fn_wReadKeyboard does, with the key buffer from the script. */
 static short fn_wReadKeyboardScript(INO_tdstDevice *hDevice)
 {
-    INO_tdstKeyboardState *p_stState = (INO_tdstKeyboardState *)hDevice->p_stState;
+    INO_tdstKeyboardState *p_stState = (INO_tdstKeyboardState *)hDevice->m_p_stState;
     unsigned char *p_ucBuf;
     long lFrame = fn_lScriptFrame();
     int  i, k;
 
-    if ((p_stState->ucStatus & INO_C_ucConnected) == 0) {
+    if ((p_stState->m_ucStatus & INO_C_ucConnected) == 0) {
         return 0;
     }
-    hDevice->ulLastTimeCount += 1;
+    hDevice->m_ulLastTimeCount += 1;
     p_stState->wCurrentTab = (unsigned short)(1 - (short)p_stState->wCurrentTab);
-    p_stState->ucStatus |= INO_C_ucAcquired;
-    p_stState->ucStatus &= (unsigned char)~INO_C_ucAccessError;
+    p_stState->m_ucStatus |= INO_C_ucAcquired;
+    p_stState->m_ucStatus &= (unsigned char)~INO_C_ucAccessError;
     p_ucBuf = p_stState->a_ucTabKey[p_stState->wCurrentTab];
     memset(p_ucBuf, 0, 256);
     for (i = 0; i < gs_iNbScript; i++) {
@@ -330,7 +330,7 @@ static short fn_wReadKeyboardScript(INO_tdstDevice *hDevice)
 /* The real read, its key buffer written as script lines. */
 static short fn_wReadKeyboardRecord(INO_tdstDevice *hDevice)
 {
-    INO_tdstKeyboardState *p_stState = (INO_tdstKeyboardState *)hDevice->p_stState;
+    INO_tdstKeyboardState *p_stState = (INO_tdstKeyboardState *)hDevice->m_p_stState;
     int   iIndex = fn_iDeviceIndex(hDevice);
     short wRet = (iIndex >= 0 && gs_a_pfnRealRead[iIndex] != NULL) ? gs_a_pfnRealRead[iIndex](hDevice) : 0;
     long  lFrame = fn_lScriptFrame();
@@ -362,7 +362,7 @@ static void fn_vHookDevices(void)
     int i;
     for (i = 0; i < INO_C_wNbMaxDevice; i++) {
         INO_tdstDevice *hDevice = INO_PC_g_a_hDevices[i];
-        INO_tdfn_wMethod pfnOurs;
+        INO_fn_wMethod pfnOurs;
         if (hDevice == NULL) {
             continue;
         }
@@ -371,9 +371,9 @@ static void fn_vHookDevices(void)
         } else {
             pfnOurs = fn_wReadNothing;
         }
-        if (hDevice->pfnRead != pfnOurs) {
-            gs_a_pfnRealRead[i] = hDevice->pfnRead;
-            hDevice->pfnRead = pfnOurs;
+        if (hDevice->m_pfnRead != pfnOurs) {
+            gs_a_pfnRealRead[i] = hDevice->m_pfnRead;
+            hDevice->m_pfnRead = pfnOurs;
         }
     }
 }
@@ -583,9 +583,9 @@ static void fn_vDigestLongs(unsigned long *p_ulDigest, const void *p_vData, unsi
 static void fn_vDigestPosition(unsigned long *p_ulDigest, const POS_tdstCompletePosition *p_stPosition)
 {
     fn_vDigestLongs(p_ulDigest, &p_stPosition->ulType, 1);
-    REGRESS_M_Digest(p_ulDigest, p_stPosition->stTranslationVector);
-    REGRESS_M_Digest(p_ulDigest, p_stPosition->stRotationMatrix);
-    REGRESS_M_Digest(p_ulDigest, p_stPosition->stTransformMatrix);
+    REGRESS_M_Digest(p_ulDigest, p_stPosition->stTranslationVectorPriv);
+    REGRESS_M_Digest(p_ulDigest, p_stPosition->stRotationMatrixPriv);
+    REGRESS_M_Digest(p_ulDigest, p_stPosition->stTransformMatrixPriv);
 }
 
 static void fn_vAddFieldLongs(const char *szName, const void *p_vData, unsigned long ulCount)
@@ -683,7 +683,7 @@ static void fn_vAddWorld(void)
     long  lNbActors = 0, lHitPoints = 0;
     char  szValue[16];
 
-    if (g_stEngineStructure.eEngineMode != E_EM_ModePlaying || gp_stDynamicWorld == NULL) {
+    if (g_stEngineStructure.eEngineMode != EM_ModePlaying || gp_stDynamicWorld == NULL) {
         fn_vAddText("world.nb", "-");
         fn_vAddText("world.matrix", "-");
         fn_vAddText("world.game", "-");
@@ -733,8 +733,8 @@ static void fn_vAddSends(void)
 
 static void fn_vHashFrame(void)
 {
-    GAM_tdstEngineStructure *p_stEng = &g_stEngineStructure;
-    GAM_tdstEngineTimerStructure *p_stTimer = &p_stEng->stEngineTimer;
+    tdstEngineStructure *p_stEng = &g_stEngineStructure;
+    tdstEngineTimerStructure *p_stTimer = &p_stEng->stEngineTimer;
     char szValue[64];
 
     gs_ullHash = REGRESS_C_ullFnvOffset;
@@ -800,7 +800,7 @@ static void fn_vFinish(void)
 /* The request GAM_fn_vAskToChangeLevel makes, for gs_szLevel. */
 static void fn_vRequestLevel(void)
 {
-    GAM_tdstEngineStructure *p_stEng = &g_stEngineStructure;
+    tdstEngineStructure *p_stEng = &g_stEngineStructure;
     if (gs_iLevel > 0) {
         /* a sweep's later level: the indices RND_fn_vRemapRandomTable leaves */
         memset(RND_g_stRandomStructure.a_ulIndex, 0, sizeof(RND_g_stRandomStructure.a_ulIndex));
@@ -808,8 +808,8 @@ static void fn_vRequestLevel(void)
     fprintf(gs_p_stOut, "# level %s\n", gs_szLevel);
     fflush(gs_p_stOut);   /* a run that crashes keeps every level up to the crash */
     strcpy(p_stEng->szNextLevelName, gs_szLevel);
-    GAM_PC_g_ucMode6SaveFlag = 0;
-    p_stEng->eEngineMode = E_EM_ModeChangeLevel;
+    GAM_g_ucSaveGameBeforeChangeLevel = 0;
+    p_stEng->eEngineMode = EM_ModeChangeLevel;
     gs_bRequested = 1;
     gs_ulRequestFrame = gs_ulFrame;
 }
@@ -828,15 +828,15 @@ static void fn_vNextLevel(void)
 
 static void fn_vScenario(void)
 {
-    GAM_tdstEngineStructure *p_stEng = &g_stEngineStructure;
+    tdstEngineStructure *p_stEng = &g_stEngineStructure;
     if (gs_szLevel[0] == 0) {
-        if (gs_lLevelStart < 0 && p_stEng->eEngineMode == E_EM_ModePlaying) {
+        if (gs_lLevelStart < 0 && p_stEng->eEngineMode == EM_ModePlaying) {
             gs_lLevelStart = (long)gs_ulFrame;           /* no level asked: script from the menu */
         }
         return;
     }
     if (!gs_bRequested) {
-        if (p_stEng->eEngineMode != E_EM_ModePlaying) {
+        if (p_stEng->eEngineMode != EM_ModePlaying) {
             gs_lPlayingFrames = 0;
         } else if (++gs_lPlayingFrames >= (gs_iLevel == 0 ? REGRESS_C_lSettleFrames : 1)) {
             if (gs_ulSlot != 0 && gs_iLevel == 0) {
@@ -856,7 +856,7 @@ static void fn_vScenario(void)
             }
             fn_vRequestLevel();
         }
-    } else if (gs_lLevelStart < 0 && p_stEng->eEngineMode == E_EM_ModePlaying
+    } else if (gs_lLevelStart < 0 && p_stEng->eEngineMode == EM_ModePlaying
                && _stricmp(p_stEng->szLevelName, gs_szLevel) == 0) {
         gs_lLevelStart = (long)gs_ulFrame;
     } else if (gs_lLevelStart < 0 && gs_iNbLevel > 1

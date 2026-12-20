@@ -1,6 +1,6 @@
 #pragma once
 
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 
 struct GLI_tdstTexture_;
 struct GLI_tdstInternalGlobalValuesFor3dEngine_;
@@ -9,10 +9,11 @@ struct GLI_tdstAligned3DVector_;
 struct GLI_tdst2DUVValues_;
 struct GLD_tdstViewportAttributes_;
 struct GEO_tdstColor;
-struct POS_tdstCompletePosition_;
+struct POS_stCompletePosition;
 
 /* 0x004a7280 */
-extern void *GLI_g_hConcatTexturesFile;
+struct FIL_tdstConcatFile_;
+extern struct FIL_tdstConcatFile_ *GLI_g_hConcatTexturesFile;
 
 /* 0x00503d50 */
 extern void *GLI_gs_p_ConvertBufferMipMapping;
@@ -28,9 +29,6 @@ extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
 
 /* 0x00501660 */
 extern unsigned long GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
-
-/* 0x00506b00 */
-extern struct POS_tdstCompletePosition_ *GLI_g_p_stCurrentMatrix;
 
 /* 0x005036ac */
 extern struct GLI_tdstInternalGlobalValuesFor3dEngine_ *GLI_BIG_GLOBALS;
@@ -152,13 +150,13 @@ extern void *GLI_DRV_g_lRequest;                      /* 0x0050452C */
 #define GLI_DRV_lRequest                         (&GLI_DRV_g_lRequest)
 
 /* 0x00503d54 */
-extern unsigned long GLI_PC_g_ulCurrentTextureMemoryChannel;
+extern unsigned long GLI_gsCurrentMemoryChannel;
 
 /* 0x004A7238 */
-extern unsigned long GLI_PC_g_ulNbDisplayModes;
+extern unsigned long GLI_gs_lNumberOfDisplayModes;
 
 /* 0x004A7218 */
-extern long GLI_PC_g_lTickBudget;
+extern unsigned long GLI_g_ulFrameLength;
 
 extern char GLI_PC_g_aszConfiguredDllName[0x40];
 extern char GLI_PC_g_aszDllInfoScratch[0x100];
@@ -176,22 +174,12 @@ extern char GLI_PC_g_aszEnumModesDevice[0x20];
 #define GLI_PC_g_szEnumModesDriver (GLI_PC_g_aszEnumModesDriver)
 #define GLI_PC_g_szEnumModesDevice (GLI_PC_g_aszEnumModesDevice)
 
-/* 0x004A4024 */
-extern unsigned char GLI_PC_g_aucErrorChannelId;
-extern unsigned char GLI_PC_g_aucRandomPickEnabled;
-#define GLI_PC_g_ucErrorChannelId    GLI_PC_g_aucErrorChannelId
-#define GLI_PC_g_ucRandomPickEnabled GLI_PC_g_aucRandomPickEnabled
+/* 0x005166C0 */
+extern unsigned char VIG_g_bExtendedVignettesEnabled;
 
 /* 0x004A05C0 */
 extern char GLI_PC_g_aszTexArchiveFileName[0x100];
 #define GLI_PC_g_szTexArchiveFileName (GLI_PC_g_aszTexArchiveFileName)
-
-/* 0x0049C63C */
-extern const float GLI_K_xOne;
-
-/* 0x0049C638 */
-extern const float GLI_K_xOneOver255;
-extern const float GLI_PRJ_K_xHalf;
 
 extern unsigned long GLI_PC_g_ulRequestedWidth;   /* 0x005047FC */
 extern unsigned long GLI_PC_g_ulRequestedHeight;  /* 0x00504800 */
@@ -204,27 +192,25 @@ extern int           GLI_PC_aSpriteRegState[10];
 extern unsigned char GLI_PC_aSpriteRegFlag[10];
 extern int           GLI_PC_lSpriteRegCount;
 
-extern MTH_tdxReal   GLI_PC_g_a3_xWaterDepthColorCoef[3];   /* 0x504070 */
-extern unsigned long GLI_PC_g_ulWaterDepthColorFlags;       /* 0x504080 */
-#define GLI_M_pWaterDepthColorCoef  GLI_PC_g_a3_xWaterDepthColorCoef
-#define GLI_M_WaterDepthColorFlags  GLI_PC_g_ulWaterDepthColorFlags
+#include "GEO/color.h"
+extern GLI_tdstColor GLI_gsfWaterPlaneFogColor;      /* 0x504070 */
+extern long          bWaterPlaneState;               /* 0x504080 */
 
-extern MTH3D_tdstVector GLI_PC_stSinEffectAmp;    /* 0x5040D0 */
-extern float GLI_PC_a64_x2CosTable[64];           /* 0x5040E0 */
-extern long  GLI_PC_a3_lSinEffectFreq[3];         /* 0x5042E0 */
-extern long  GLI_PC_a3_lSinEffectBase[3];         /* 0x5042F0 */
-#define GLI_M_stSinEffectAmp    GLI_PC_stSinEffectAmp
-#define GLI_M_p2CosTable        GLI_PC_a64_x2CosTable
-#define GLI_M_a3_lSinEffectFreq GLI_PC_a3_lSinEffectFreq
-#define GLI_M_a3_lSinEffectBase GLI_PC_a3_lSinEffectBase
+extern MTH3D_tdstVector stWaterPlaneNormale;         /* 0x5040B0 */
+extern MTH_tdxReal      fWaterPlaneDistance;         /* 0x5040AC */
+
+extern MTH3D_tdstVector stSinEffectAmp;    /* 0x5040D0 */
+extern float a64_fSinTable[64];           /* 0x5040E0 */
+extern long  a3_lSinEffectFreq[3];         /* 0x5042E0 */
+extern MTH_tdxReal a3_xSinEffectBase[3];   /* 0x5042F0 */
 
 extern MTH_tdxReal a3_lSinRLIAmp[3];    /* 0x504040 */
 extern MTH_tdxReal a3_lSinRLIBase[3];   /* 0x5040A0 */
 
 extern MTH_tdxReal GLI_fSinEffectBase;    /* 0x004A7240 */
 
-extern unsigned short GLI_PC_g_uwOverlayDevice;            /* 0x004B9AAC */
-extern unsigned short GLI_PC_g_uwOverlayViewport;          /* 0x004B9AB0 */
+extern unsigned short VIG_g_hGLDDevice;            /* 0x004B9AAC */
+extern unsigned short VIG_g_hGLDViewport;          /* 0x004B9AB0 */
 extern void          *GLI_PC_g_hOverlaySemaphore;          /* 0x004B9AB4 */
 
 #include "GLI/PixFmt.h"
@@ -252,12 +238,12 @@ typedef struct GLI_PC_stProgressUi
     float               a_xBackgroundBlend[4];
     float               a_xCornerBlend[4][4];
 } GLI_PC_tdstProgressUi;
-extern GLI_PC_tdstProgressUi GLI_PC_g_stProgressUi;   /* 0x005163E0 */
+extern GLI_PC_tdstProgressUi VIG_g_stActualVignette;   /* 0x005163E0 */
 
-extern unsigned char *GLI_PC_g_p_ucLoadingScreenBitmap;    /* 0x004B9AB8 */
-extern void          *GLI_PC_g_hCdFallbackFile;            /* 0x004B9ABC */
-#define GLI_AA_uwOverlayWidth     OFFSET GLI_PC_g_uwOverlayDevice
-#define GLI_AA_uwOverlayHeight    OFFSET GLI_PC_g_uwOverlayViewport
+extern unsigned char *VIG_g_p_ucTmpBuffer;    /* 0x004B9AB8 */
+extern struct FIL_tdstConcatFile_ *VIG_g_hConcatVignetteFile; /* 0x004B9ABC */
+#define GLI_AA_uwOverlayWidth     OFFSET VIG_g_hGLDDevice
+#define GLI_AA_uwOverlayHeight    OFFSET VIG_g_hGLDViewport
 #define GLI_AA_hOverlaySemaphore  OFFSET GLI_PC_g_hOverlaySemaphore
 
 #define GLI_AA_cSinusEffectState  OFFSET g_cSinusEffectState
@@ -278,27 +264,3 @@ extern void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFo
 
 /* 0x005036B0 */
 extern struct GLI_tdstMaterial_ *gs_hDefaultMaterial;
-
-/* 0x0051663C */
-extern unsigned char GLI_PC_g_bProgressBarEnabled;
-extern unsigned long GLI_PC_g_lProgressBarDivisor;
-extern unsigned long GLI_PC_g_lProgressBarAccum;
-extern unsigned long GLI_PC_g_lProgressBarLastPos;
-extern unsigned long GLI_PC_g_lProgressBarCurPos;
-extern unsigned long GLI_PC_g_lProgressBarStart;
-extern unsigned long GLI_PC_g_lProgressBarEnd;
-#define GLI_PC_g_bProgressBarEnabled  (GLI_PC_g_stProgressUi.ucProgressBarEnabled)
-#define GLI_PC_g_lProgressBarDivisor  (GLI_PC_g_stProgressUi.ulProgressBarDivisor)
-#define GLI_PC_g_lProgressBarAccum    (GLI_PC_g_stProgressUi.ulProgressBarAccum)
-#define GLI_PC_g_lProgressBarLastPos  (GLI_PC_g_stProgressUi.ulProgressBarLastPos)
-#define GLI_PC_g_lProgressBarCurPos   (GLI_PC_g_stProgressUi.ulProgressBarCurPos)
-#define GLI_PC_g_lProgressBarStart    (GLI_PC_g_stProgressUi.lBarXStart)
-#define GLI_PC_g_lProgressBarEnd      (GLI_PC_g_stProgressUi.lBarXEnd)
-
-#define GLI_AA_ProgressBarEnabled  GLI_PC_g_stProgressUi.ucProgressBarEnabled
-#define GLI_AA_ProgressBarDivisor  GLI_PC_g_stProgressUi.ulProgressBarDivisor
-#define GLI_AA_ProgressBarAccum    GLI_PC_g_stProgressUi.ulProgressBarAccum
-#define GLI_AA_ProgressBarLastPos  GLI_PC_g_stProgressUi.ulProgressBarLastPos
-#define GLI_AA_ProgressBarCurPos   GLI_PC_g_stProgressUi.ulProgressBarCurPos
-#define GLI_AA_ProgressBarStart    GLI_PC_g_stProgressUi.lBarXStart
-#define GLI_AA_ProgressBarEnd      GLI_PC_g_stProgressUi.lBarXEnd

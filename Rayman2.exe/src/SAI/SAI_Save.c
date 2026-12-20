@@ -8,8 +8,8 @@
 #include "SAI/SAI_Codec.h"
 
 /* 0x004B72E4 */
-static unsigned char SAI_g_ucBitstreamByte;
-static unsigned char SAI_g_ucBitstreamCount;
+static unsigned char SAI_g_ucBitstreamByte = 0;
+static unsigned char SAI_g_ucBitstreamCount = 0;
 
 #include "SAI/ErmSai.h"
 
@@ -58,7 +58,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
 {
     unsigned char bReturn = SAI_TRUE;
 
-    switch( hListEntry->eFlags & SAI_C_TypesFlags )
+    switch( hListEntry->eFlags & C_TypesFlags )
     {
      case SAI_eType8:
         if( (hListEntry->eFlags & SAI_ePlayerSaveTableValue) || (hListEntry->eFlags & SAI_eLevelSaveTableValue) )
@@ -153,7 +153,7 @@ unsigned char __cdecl fn_ucLoadGameTableValue(SAI_tdxHandleToListEntry hListEntr
     unsigned char bReturn = SAI_TRUE;
 
     if (!feof(p_File))
-    switch( hListEntry->eFlags & SAI_C_TypesFlags )
+    switch( hListEntry->eFlags & C_TypesFlags )
     {
      case SAI_eType8:
         fread(&hListEntry->uData.ucCharData, 1, 1, p_File);

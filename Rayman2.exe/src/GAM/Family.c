@@ -34,6 +34,7 @@ void __cdecl fn_vLastDesinitFamilyStructure(void)
     }
 }
 #include "GAM/GAM_globals.h"
+#include "GAM/Micros.h"
 
 void __cdecl fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority)
 {

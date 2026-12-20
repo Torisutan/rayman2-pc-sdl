@@ -6,12 +6,9 @@
 #include "IPT/IPT_Hdl.h"
 #include "IPT/IPT_KDef.h"
 #include "LST/LstDef2.h"
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 
-#define IPT_E_MouseDeviceEvent     18
-#define IPT_E_NumberOfDeviceEvent  19
-
-struct INO_tdstDevice_;
+struct stDevice;
 
 LST2_M_DynamicUseListOf(IPT_tdxHandleToEntryElement);
 LST2_M_DynamicUseListOf(IPT_tdxHandleToKeyWordElement);
@@ -64,7 +61,7 @@ typedef struct IPT_tdstInput_
 {
  unsigned char ucOnePadActivate;
  unsigned char p_ucValideAndActiveDevice[IPT_E_NumberOfDeviceEvent];
- struct INO_tdstDevice_ *a_hINODevice[IPT_E_NumberOfDeviceEvent];
+ struct stDevice *a_hINODevice[IPT_E_NumberOfDeviceEvent];
  unsigned char p_ucKeyboardCounter[256];
  unsigned char p_ucPadAndJoyCounter[IPT_E_NumberOfDeviceEvent][IPT_E_NumberOfPadAndJoyAction];
  unsigned char ucKeyboardType;

@@ -1,3 +1,4 @@
+#define D_SectInfo_StructureDefine
 #include "GAM/GAM_types.h"
 #include "SCT/Sector.h"
 #include "MTH/MTH3D.h"
@@ -5,20 +6,15 @@
 #include "GAM/Always.h"
 #include "GAM/InitEnum.h"
 #include "ERM/CpaError.h"
-#include "GAM/MSlight.h"
+#include "GAM/Actions/MSlight.h"
 
-#define D_SectInfo_StructureDefine
 #include "GAM/Actions/SectInfo.h"
 
 /* 0x004FF764 */
 HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
 
-extern unsigned char __cdecl fn_bMSLightGetLocalLight(void *h_MSLight);       /* 0x416220 */
-extern unsigned char __cdecl fn_bMSLightGetOnlyLocalLight(void *h_MSLight);   /* 0x416240 */
-
-extern HIE_tdstSuperObject *SECT_hFatherSector;
-HIE_tdstSuperObject *HIE_fn_hGetChildNumber(HIE_tdstSuperObject *_hParent, long _lNumber);
-void *fn_p_stMSLightGetLight(void *h_MSLight);
+#include "GAM/GameEng.h"
+#include "SPO/HieExt.h"
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 
 void __cdecl SECT_fn_vSetCharacterPointerInCharacterList(
@@ -50,12 +46,8 @@ void __cdecl fn_vSectInfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest, st
 
 #define C_xCorrectionVector MTH_C_Inv5
 
-void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject);
-/* 0x419BA0 */
-unsigned int GAM_PC_fn_ulStdGameAlwaysActiveViaTwoHops(void *p_stObjectChain);
-void __cdecl SCT_fn_vTestChangeSectorWithHistory(void *_p_stBeforeAbsolutePosition,
-                                                 void *_p_stAfterAbsolutePosition,
-                                                 void **_p_hSectorSOWhereIWas);
+#include "GAM/Actions/StdGame.h"
+#include "GAM/AlwAct.h"
 #include "SCT/SectExt.h"
 
 #include "GAM/PlayAnim.h"
@@ -63,16 +55,10 @@ void __cdecl SCT_fn_vTestChangeSectorWithHistory(void *_p_stBeforeAbsolutePositi
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
-static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3dData h_3dData)
-    { return &(h_3dData->stGLIObjectMatrix); }
+#include "GAM/Actions/3dData.h"
 #include "GAM/ZeMem.h"
-extern unsigned long GAM_PC_g_ulNbFixObject;
-#if defined(WIN64)
-/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
-extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
-#else /* WIN64 */
-extern unsigned long GAM_PC_g_a_ulFixObject[21];
-#endif /* WIN64 */
+#include "GAM/Objinit.h"
+#include "MMG/SNA_reloc.h"
 
 void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 
@@ -118,11 +104,11 @@ ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
 {
     unsigned char ucIndex;
 
-    for (ucIndex = 0; (unsigned long)ucIndex < GAM_PC_g_ulNbFixObject; ucIndex++)
+    for (ucIndex = 0; (unsigned long)ucIndex < SNA_g_stFixInfo.ulNbFixObject; ucIndex++)
 #if defined(WIN64)
-        if (GAM_PC_g_a_ulFixObject[ucIndex] == (unsigned __int64)p_stObject)
+        if (SNA_g_stFixInfo.a_ulFixObject[ucIndex] == (unsigned __int64)p_stObject)
 #else /* WIN64 */
-        if (GAM_PC_g_a_ulFixObject[ucIndex] == (unsigned long)p_stObject)
+        if (SNA_g_stFixInfo.a_ulFixObject[ucIndex] == (unsigned long)p_stObject)
 #endif /* WIN64 */
             return 1;
     return 0;
@@ -141,9 +127,9 @@ void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 		M_GameFatalError(E_uwGameMiniStructNull);
 
 	/* 0x00412473 */
-	if ((fn_bIsInFix(p_stObject) == 0 && SNA_PC_fn_ucGetLoadType() == 2) ||
-	    (fn_bIsInFix(p_stObject) != 0 && SNA_PC_fn_ucGetLoadType() == 4) ||
-	    (SNA_PC_fn_ucGetLoadType() == 1 || SNA_PC_fn_ucGetLoadType() == 0))
+	if ((fn_bIsInFix(p_stObject) == 0 && SNA_fn_ucGetLoadType() == 2) ||
+	    (fn_bIsInFix(p_stObject) != 0 && SNA_fn_ucGetLoadType() == 4) ||
+	    (SNA_fn_ucGetLoadType() == 1 || SNA_fn_ucGetLoadType() == 0))
 	{
 
 		switch(eObjectInit)
@@ -218,10 +204,10 @@ void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter,
 
     /* 0x00412670 */
     if ((fn_bIsInFix((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter)) != 0
-            || SNA_PC_fn_ucGetLoadType() != 2)
+            || SNA_fn_ucGetLoadType() != 2)
         && (fn_bIsInFix((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharacter)) == 0
-            || SNA_PC_fn_ucGetLoadType() != 4)
-        && (SNA_PC_fn_ucGetLoadType() != 1 && SNA_PC_fn_ucGetLoadType() != 0))
+            || SNA_fn_ucGetLoadType() != 4)
+        && (SNA_fn_ucGetLoadType() != 1 && SNA_fn_ucGetLoadType() != 0))
         return;
 
     hSectInfo = M_GetMSHandle(hCharacter,SectInfo);
@@ -299,10 +285,10 @@ HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCha
 }
 #include "SND/SND.h"
 #include "SND/sound3D.h"
-#include "GAM/GAM_globals.h"
+#include "GAM/Micros.h"
 #include "HIE/HieSpObj.h"
 
-void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject)
+void __cdecl fn_vSectInfoLaunchEventsFromS1ToS2(long lKey, void *p_pObject)
 {
     SECT_tdxHandleOfSectorObject pStruct;
     SCT_tdxHandleOfLstSoundEvent plNode;
@@ -314,7 +300,7 @@ void __cdecl GAM_PC_fn_vStopMatchingSounds(long lKey, void *p_pObject)
     for (; ulCount > 0; ulCount--)
     {
         if ((long)plNode->hPointerOfSectorSO == lKey || plNode->hPointerOfSectorSO == NULL)
-            SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, GAM_g_lSoundObjectTypeMusic, plNode->uSoundEvent, 0, NULL);
+            SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, g_lSoundObjectTypeMusic, plNode->uSoundEvent, 0, NULL);
         plNode = LST2_M_StaticGetNextElement(plNode);
     }
 }
@@ -344,17 +330,17 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 	SCT_fn_vTestChangeSectorWithHistory(
 		&stPreviousRaisedPosition,
 		&stCurrentRaisedPosition,
-		(void **)&hSector);
+		&hSector);
 	if( hSector!=p_stSectInfo->hCurrentSector )
 	{
 		ACP_tdxBool bOnInactivedSector;
 
 		if( _hCharacter == g_hCharacterLauchingSoundEvents)
-			GAM_PC_fn_vStopMatchingSounds((long)p_stSectInfo->hCurrentSector,hSector);
+			fn_vSectInfoLaunchEventsFromS1ToS2((long)p_stSectInfo->hCurrentSector,hSector);
 		p_stSectInfo->hCurrentSector = hSector;
 
 		if( !fn_ucIsAnAlwaysObject((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter)) &&
-		    !(unsigned char)GAM_PC_fn_ulStdGameAlwaysActiveViaTwoHops(_hCharacter) )
+		    !fn_bGetIfCharacterIsInAlwaysActiveCharacterList(_hCharacter) )
 		{
 			bOnInactivedSector = (ACP_tdxBool) (p_stSectInfo->hCurrentSector != g_hSOCurrentMainSector);
 			if( bOnInactivedSector )
@@ -390,10 +376,25 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 
 		fn_vInsertObjectInSectorList(
 			p_stSectInfo->hCurrentSector,_hCharacter);
-		if( _hCharacter==GAM_PC_g_hMainCharacterSO )
+		if( _hCharacter==g_stEngineStructure.g_hMainActor )
 			fn_vInitObjectsWhenPlayerChangeSector(_hCharacter,p_stSectInfo->hCurrentSector,hPreviousSector);
 	}
 	MTH3D_M_vCopyVector(&p_stSectInfo->stPreviousPosition,&stCurrentPosition);
+}
+
+/* 0x00412BA0 */
+POS_tdstCompletePosition *__cdecl GAM_fn_hGetSubMapPosition(long lSubMap, long lEntry)
+{
+    long lSubMapNumber;
+    GAM_PC_tdstMapLinkPos *p_stLink;
+
+    lSubMapNumber = GAM_M_MakeSubMapNumber(lSubMap, lEntry);
+    for (p_stLink = gs_hFirstSubMapPosition; p_stLink != NULL; p_stLink = p_stLink->p_stNext)
+    {
+        if (p_stLink->lSubMapNumber == lSubMapNumber)
+            return p_stLink->p_stPosition;
+    }
+    return NULL;
 }
 
 /* 0x00419B90 */

@@ -82,10 +82,8 @@ AGO_Part   *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPositi
                             void *pVisualMaterial);
 void        AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection,
                             MTH3D_tdstVector *p_stV1, MTH3D_tdstVector *p_stV2);
-void        AGO_PC_vRemoveMustDieParts(void);
-void        AGO_vProcessAllParts(GLD_tdstViewportAttributes *p_stVpt);
+void        AGO_vDestroyAllParts(void);
 void        AGO_vVectorMulAddInternal(MTH_tdxReal *pfdest, MTH_tdxReal *pfsrc, MTH_tdxReal mul);
-void        AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt);
 void        AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_stVpt);
 void        AGO_vAddParticleContd(unsigned long PartType, MTH3D_tdstVector *pPos,
                             MTH3D_tdstVector *pDir, void *hVisualMaterial, float parameter);

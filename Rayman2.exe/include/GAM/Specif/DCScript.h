@@ -15,13 +15,13 @@
 
 #ifdef RAYMAN2_DREAMCAST_LEVELS
 
-extern AI_tdstNodeInterpret *__cdecl fn_p_stDummyCondition(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                           AI_tdstNodeInterpret *p_stTree, long *p_lValue);
-extern AI_tdstNodeInterpret *__cdecl fn_p_stDummyFunction(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                          AI_tdstNodeInterpret *p_stTree,
-                                                          AI_tdstGetSetParam *p_stValue);
-extern AI_tdstNodeInterpret *__cdecl fn_p_stDummy(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                  AI_tdstNodeInterpret *p_stTree);
+extern tdstNodeInterpret *__cdecl fn_p_stDummyCondition(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                           tdstNodeInterpret *p_stTree, long *p_lValue);
+extern tdstNodeInterpret *__cdecl fn_p_stDummyFunction(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                          tdstNodeInterpret *p_stTree,
+                                                          tdstGetSetParam *p_stValue);
+extern tdstNodeInterpret *__cdecl fn_p_stDummy(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                  tdstNodeInterpret *p_stTree);
 
 #endif /* RAYMAN2_DREAMCAST_LEVELS */
 

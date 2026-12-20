@@ -7,10 +7,10 @@ Input for PLAN "Sound" steps 2 to 4: linking the drivers into the exe as the Dir
 
 ## 1. Which drivers load
 
-`SND_pc_fn_vLoadDriversFromIni` (`SND/SND.c`, line ~3065): `DLL/Snd_Cpa.ini` `[Options]`
+`SND_PC_fn_vLoadDriversFromIni` (`SND/SND.c`, line ~3065): `DLL/Snd_Cpa.ini` `[Options]`
 switches each kind on (`WAV_ON_OFF`, `ADPCM_ON_OFF`, `MPEG_ON_OFF`, `CD_ON_OFF`, `RECORD_ON_OFF`,
 `SUPERVISATER_ON_OFF`; `Sound_ON_OFF=OFF` switches all off). For each kind that is on,
-`SND_pc_fn_hLoadDriverDll(section)` reads that section: `Unconditionnal=NAME` loads `NAME` directly;
+`SND_PC_fn_hLoadDriverDll(section)` reads that section: `Unconditionnal=NAME` loads `NAME` directly;
 otherwise `Test0`, `Test1`, ... name test functions, looked up in the exe and in the modules listed
 under `[DLL_Test]`, and the first test that returns true selects `File<n>`; else `Default`. The file
 loaded is `DLL\<NAME>bvr.dll` (the suffix is always `bvr`; the `*SVR.dll` files of the install are
@@ -33,7 +33,7 @@ same names). The MPEG drivers (`MPGMXBVR.dll`, `MPGP5BVR.dll`) are never loaded.
 ## 2. Who calls whom
 
 ```
-Rayman2.exe ──GetProcAddress──> WAVMWBVR (69 of its 72 exports; table filled in SND_pc_fn_vLoadSxdProcs)
+Rayman2.exe ──GetProcAddress──> WAVMWBVR (69 of its 72 exports; table filled in SND_PC_fn_vLoadSxdProcs)
      │   └──GetProcAddress──> APMmxBVR (1 export: _SND_fn_bCanFreeDataADPCM@0)
      │
      ├── WAVMWBVR ──GetProcAddress──> Rayman2.exe (callbacks) and ──> APMmxBVR (its 59 ...SxdADPCM exports)
@@ -42,10 +42,10 @@ Rayman2.exe ──GetProcAddress──> WAVMWBVR (69 of its 72 exports; table fi
 
 - No static imports between them: neither driver's import table names the exe or the other driver.
   Every call goes through `GetProcAddress` with the decorated `__stdcall` name (`_SND_fn_...@n`).
-- **The exe's side** (`SND/SND.c`): `SND_pc_fn_pfnGetDriverProc` wraps `GetProcAddress`;
-  `SND_pc_fn_vLoadSxdProcs` (63 names), `SND_pc_fn_vLoadMidiCdProcs` (51, CD and MIDI: not loaded),
-  `SND_pc_fn_vLoadRecordProcs` (11, not loaded), `SND_pc_fn_vLoadDbgProcs` (28, not loaded),
-  `SND_pc_fn_vLoadCanFreeDataMPEG` / `...ADPCM` (1 each). A missing name falls back to a no-op
+- **The exe's side** (`SND/SND.c`): `SND_PC_fn_pfnGetDriverProc` wraps `GetProcAddress`;
+  `SND_PC_fn_vLoadSxdProcs` (63 names), `SND_PC_fn_vLoadMidiCdProcs` (51, CD and MIDI: not loaded),
+  `SND_PC_fn_vLoadRecordProcs` (11, not loaded), `SND_PC_fn_vLoadDbgProcs` (28, not loaded),
+  `SND_PC_fn_vLoadCanFreeDataMPEG` / `...ADPCM` (1 each). A missing name falls back to a no-op
   default in the exe (`SND_pc_fn_*Default`). The `.apm` streams are therefore played by the WAV
   driver, which forwards to the ADPCM driver; the exe never calls the ADPCM driver's play functions.
 - **The drivers' side**: one source, `WAVMWBVR.dll/src/snddll.c`, built into both drivers (the

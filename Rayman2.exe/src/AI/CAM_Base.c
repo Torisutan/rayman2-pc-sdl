@@ -7,12 +7,6 @@
 #include "MTH/MTH_xNeg.h"
 #include "AI/CAM_Tool.h"
 
-/* 0x00414070 */
-unsigned char __cdecl CAM_fn_cCineInfoGetChannel(void *_hCineInfoWork);
-
-/* 0x004736B0 */
-HIE_tdstSuperObject *CAM_fn_hGetFather(HIE_tdstSuperObject *_h_SuperObjPerso);
-
 #define CAM_C_xEpsilonRefAxis  ((MTH_tdxReal)1.0e-4f)
 
 /* 0x4E92FD */
@@ -22,8 +16,6 @@ char cRefAxisIsAlreadyComputed;
 char cNoDynChangeTheta;
 
 /* 0x00473BB0 */
-void CAM_fn_vGetPersoSightAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stAxis, MTH3D_tdstVector *_p_stAxisZ);
-
 void CAM_fn_vComputeRefAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector	*_p_stRefAxis)
 {
 
@@ -77,8 +69,6 @@ void CAM_fn_vComputeTargetedPersoPos(
 
 	MTH3D_tdstVector			stTempVector;
 	unsigned char				ucChannel;
-	CHN_tdxHandleToChannelArray	hChannelList;
-	MS_tdxHandleTo3dData		h3dData;
 
 	if(_hPerso == NULL)
 	{
@@ -90,10 +80,7 @@ void CAM_fn_vComputeTargetedPersoPos(
 	ucChannel = CAM_fn_cCineInfoGetChannel(_p_stStruct->hCineinfoWork);
 	if(ucChannel != C_ucUnknownChannel)
 	{
-
-		h3dData = M_GetMSHandle(_hPerso, 3dData);
-		hChannelList = h3dData->hArrayOfChannels;
-		_hPerso = hChannelList ? hChannelList[(unsigned int)(short)ucChannel].hSupObject : NULL;
+		_hPerso = fn_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(_hPerso, 3dData)),(short) ucChannel);
 	}
 
 	POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(_hPerso), _p_stTargetedPersoRealPos);
@@ -154,8 +141,6 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 	MTH3D_tdstVector			stTempLook;
     HIE_tdstSuperObject		   *h_Perso;
 	unsigned char				ucChannel;
-	CHN_tdxHandleToChannelArray hChannelList;
-	MS_tdxHandleTo3dData		h3dData;
 
 	if(_p_stStruct->hCineinfoWork->uwIAFlags & C_IAFlags_TargetIsAlreadyComputed)
 	{
@@ -178,10 +163,7 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 		h_Perso = _p_stStruct->hCineinfoWork->hSuperObjectTargeted;
 		if ((ucChannel = CAM_fn_cCineInfoGetChannel(_p_stStruct->hCineinfoWork)) != C_ucUnknownChannel)
 		{
-
-			h3dData = M_GetMSHandle(h_Perso, 3dData);
-			hChannelList = h3dData->hArrayOfChannels;
-			h_Perso = hChannelList ? hChannelList[(unsigned int)(short)ucChannel].hSupObject : NULL;
+			h_Perso = fn_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(h_Perso, 3dData)), (short) ucChannel);
 		}
 
 		MTH3D_M_vCopyVector(&stTempLook, &_p_stStruct->hCineinfoWork->stShiftTarget);
@@ -194,7 +176,7 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 	}
 }
 
-extern struct tdstInternalStructurCineinfo_ gst_Ideal;
+#include "AI/CAM_Vis.h"
 
 #include "MEC/DNMRepor.h"
 #include "MEC/ParsData.h"
@@ -463,6 +445,7 @@ void CAM_fn_vComputeMovePos(CAM_tdstUpdateCamera *_p_stStruct)
 	MTH3D_tdstVector		stDir;
 	MTH3D_tdstVector		stCamTargetVector;
 	MTH_tdxReal				xNorm;
+	MTH_tdxReal				xDistMin;
 	MTH_tdxReal				xDistMax;
 	MTH_tdxReal				xAlphaAngle, xThetaAngle;
 
@@ -515,14 +498,18 @@ void CAM_fn_vComputeMovePos(CAM_tdstUpdateCamera *_p_stStruct)
 
 		CAM_fn_vRotateCameraAxis(&stDir, xAlphaAngle, xThetaAngle, &_p_stStruct->stCptPos.stRefAxisZ);
 
-		xNorm = MTH3D_M_xNormVector(&stCamTargetVector);
+		/* 0x00484A2D */
+		xNorm = MTH3D_M_xSqrVector(&stCamTargetVector);
 
+		xDistMin = _p_stStruct->hCineinfoWork->xDistMin;
 		xDistMax = _p_stStruct->hCineinfoWork->xDistMax;
 
-		if (MTH_M_bLess( xNorm, _p_stStruct->hCineinfoWork->xDistMin))
-			xNorm = _p_stStruct->hCineinfoWork->xDistMin;
-		else if (MTH_M_bGreater(xNorm, xDistMax))
+		if (MTH_M_bLess(xNorm, MTH_M_xSqr(xDistMin)))
+			xNorm = xDistMin;
+		else if (MTH_M_bGreater(xNorm, MTH_M_xSqr(xDistMax)))
 			xNorm = xDistMax;
+		else
+			xNorm = MTH_M_xSqrt(xNorm);
 
 		if (MTH_M_bLessEqual(xNorm,  MTH_M_xConstFloatToReal(0.01f)))
 			xNorm = MTH_M_xConstFloatToReal(0.01f);
@@ -549,8 +536,6 @@ void CAM_fn_vComputeMovePosWithDynTheta(CAM_tdstUpdateCamera *_p_stStruct)
 }
 
 typedef int CAM_tdxCtxKnob0;
-
-typedef int CAM_Base_CAM_fn_vComputeSpeed_knob0, CAM_Base_CAM_fn_vComputeSpeed_knob1;
 void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 {
 
@@ -686,8 +671,6 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 	}
 }
 
-void CAM_fn_vComputeCineinfoCurrentForAPosition(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stPosition);
-
 void CAM_fn_vConstraintMoveAfterVisFailure(CAM_tdstUpdateCamera *_p_stStruct)
 {
 
@@ -723,9 +706,6 @@ void CAM_fn_vConstraintMoveAfterVisFailure(CAM_tdstUpdateCamera *_p_stStruct)
 }
 
 char cJustBetterPos = 0;
-
-#include "AI/CAM_Vis.h"
-char CAM_fn_cIsWantedPosIncorrect(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stWantedPos, char _cMode);
 
 char CAM_fn_cConstraintMoveCutTestAngle(CAM_tdstUpdateCamera *_p_stStruct, MTH_tdxReal _xAngle)
 {
@@ -892,10 +872,8 @@ void CAM_fn_vTakeCareOfFather(CAM_tdstUpdateCamera *_p_stStruct)
 	hFather = CAM_fn_hGetFather(_p_stStruct->hCineinfoWork->hSuperObjectTargeted);
 }
 
-extern char AI_CAM_gs_cCanTestStatic;
-#define cCanTestStatic                          AI_CAM_gs_cCanTestStatic
-extern unsigned char GAM_g_ucIsEdInGhostMode;
-void CAM_fn_vCheckForABetterPos(CAM_tdstUpdateCamera *_p_stStruct);
+#include "AI/AI_globals.h"
+#include "GAM/GAM_globals.h"
 
 void CAM_fn_vUpdateGeneralCamera(CAM_tdstUpdateCamera *_p_stStruct)
 {
@@ -915,7 +893,7 @@ recom:
 
 		if(MTH_M_bLess(_p_stStruct->hCineinfo->xCounter4,CAM_C_xTickTimeFindBetterPosIfNoMove))
 		{
-			_p_stStruct->hCineinfo->xCounter4 = MTH_M_xAdd(_p_stStruct->hCineinfo->xCounter4,MTH_M_xLongToReal(GAM_g_ulUsefulDeltaTime));
+			_p_stStruct->hCineinfo->xCounter4 = MTH_M_xAdd(_p_stStruct->hCineinfo->xCounter4,MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime));
 		}
 	}
 	else
@@ -923,7 +901,7 @@ recom:
 		_p_stStruct->hCineinfo->xCounter4 = MTH_C_ZERO;
 	}
 
-	if (GAM_g_ucIsEdInGhostMode)
+	if (g_ucIsEdInGhostMode)
 	{
 		CAM_fn_vInitCompleteCineinfo(_p_stStruct->hCineinfo);
 		*_p_stStruct->hCineinfo->hWork = *_p_stStruct->hCineinfo->hCurrent;

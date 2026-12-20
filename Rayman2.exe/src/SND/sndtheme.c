@@ -1,7 +1,6 @@
 #include <stddef.h>
 #include <string.h>
 #include "SND/sndres.h"
-#include "SND/sndparam_pc.h"
 #include "SND/sndtheme.h"
 
 typedef struct active_theme_ active_theme;
@@ -32,7 +31,7 @@ struct active_theme_{
 	SND_tdxHandle		lParCallback;
 	SndBool		*pbValid;
 
-	struct SoundParam_	*pstParam;
+	struct _SoundParam	*pstParam;
 	long		lSizeParam;
 };
 
@@ -44,9 +43,8 @@ static SndBool		g_bWorkingTheme=FALSE;
 static active_theme	g_stTheme;
 
 #include "SND/sndplay.h"
-void raj_soundparam_theme(active_theme* theme, struct SoundParam_* par);
-extern long SND_pc_g_lSoundFixedValue;		/* 0x004B74A4 */
-extern unsigned long SND_PC_g_ulSoundFixedValueUsed;		/* 0x004A2438 */
+void raj_soundparam_theme(active_theme* theme, struct _SoundParam* par);
+#include "SND/SND_globals.h"
 
 #include "SND/sndldbin.h"
 
@@ -92,9 +90,8 @@ SndBool	raj_next_part(active_theme *theme)
 		}
 		else
 		{
-			hPart=SNDLST2_M_StaticGetFirstElement(&(pstBlock->uRes.stTheme));
+			theme->hNextPart=SNDLST2_M_StaticGetFirstElement(&(pstBlock->uRes.stTheme));
 			theme->lNextPartIndice=0;
-			theme->hNextPart=hPart;
 		}
 	}
 	else
@@ -224,7 +221,6 @@ SndBool change_theme(active_theme *theme,tduRefRes new_theme)
 void start_new_theme(active_theme *theme,tduRefRes theme_res)
 {
     tdstTypeThemeMem     *pstThemeRes;
-    hThemePart           hFirst;
 
     theme->uCurrentThemeRes=theme_res;
     theme->bTransiting=FALSE;
@@ -246,23 +242,22 @@ void start_new_theme(active_theme *theme,tduRefRes theme_res)
 
 	theme->pc_lNbThemeLoops=0;
 	theme->lCurrentPartIndice=0;
-	hFirst=SNDLST2_M_StaticGetFirstElement(pstThemeRes);
+	theme->hCurrentPart=SNDLST2_M_StaticGetFirstElement(pstThemeRes);
 	theme->lNextPartIndice=0;
-	theme->hCurrentPart=hFirst;
-	theme->hNextPart=hFirst;
-	theme->uNextRes=hFirst->uRes;
+	theme->hNextPart=theme->hCurrentPart;
+	theme->uNextRes=theme->hCurrentPart->uRes;
 
-	if (hFirst->bLoopStart)
+	if (theme->hCurrentPart->bLoopStart)
 	{
-		theme->hLoopingPart=hFirst;
-		theme->lLoopingPartIndice=0;
-		theme->lNbLoopLeft=hFirst->lNbLoops;
+		theme->hLoopingPart=theme->hCurrentPart;
+		theme->lLoopingPartIndice=theme->lCurrentPartIndice;
+		theme->lNbLoopLeft=theme->hLoopingPart->lNbLoops;
 	}
 
     raj_next_part(theme);
 }
 
-static void SND_CALL fn_Transition(SND_tdxHandle par)
+void SND_CALL fn_Transition(SND_tdxHandle par)
 {
 	active_theme *theme=(active_theme*)par;
 	tduRefRes	NextRes;
@@ -368,7 +363,7 @@ SndBool SND_fn_bLoadResBinaryTheme(tdstBlockResourceDisk *_pBRDisk,tdstBlockReso
     return TRUE;
 }
 
-void raj_soundparam_theme(active_theme* theme,struct SoundParam_* par)
+void raj_soundparam_theme(active_theme* theme,struct _SoundParam* par)
 {
 	int size;
 
@@ -401,12 +396,12 @@ void raj_soundparam_theme(active_theme* theme,struct SoundParam_* par)
 }
 
 /* 0x00459950 */
-SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct SoundParam_* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
+SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct _SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
 {
-	struct SoundParam_	*pstSoundPar;
+	struct _SoundParam	*pstSoundPar;
 	active_theme		*theme=&g_stTheme;
 	tduRefRes		FirstRes,NextRes;
-	struct SoundParam_	stSoundPar;
+	struct _SoundParam	stSoundPar;
 
 	raj_soundparam_theme(theme,par);
 
@@ -427,10 +422,10 @@ SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct SoundParam
 		if (change_theme(theme,theme_res))
 		{
 			NextRes=SND_fn_tduGetLowestResourceSnd(theme->uNextRes,theme->pstParam,TRUE);
-			if (!SND_PC_g_ulSoundFixedValueUsed)
+			if (!g_bFadeOutUsed)
 			{
-				SND_PC_g_ulSoundFixedValueUsed=1;
-				SND_fn_bDoTransitionWithFadeSnd2(theme->lVoice,NextRes,SND_pc_g_lSoundFixedValue);
+				g_bFadeOutUsed=1;
+				SND_fn_bDoTransitionWithFadeSnd2(theme->lVoice,NextRes,g_xFadeOutDuration);
 			}
 			else
 				SND_fn_bDoTransitionWithFadeSnd(theme->lVoice,NextRes);
@@ -479,11 +474,11 @@ L_return_theme:
 	return C_PLAY_FAILED;
 }
 
-SndBool SND_CALL SND_fn_bSetParamTheme(SND_tdxHandle canal,struct SoundParam_* par)
+SndBool SND_CALL SND_fn_bSetParamTheme(SND_tdxHandle canal,struct _SoundParam* par)
 {
-	struct SoundParam_ *pstSoundPar;
+	struct _SoundParam *pstSoundPar;
 	active_theme *pTheme;
-	struct SoundParam_ stSoundPar;
+	struct _SoundParam stSoundPar;
 
 	pTheme=(active_theme*)canal;
 

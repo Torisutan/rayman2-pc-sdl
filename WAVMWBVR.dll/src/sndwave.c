@@ -59,9 +59,9 @@ long			SND_pc_lEffectState;
 
 SND_pc_tdhDevice	SND_pc_hWaveOut = NULL;
 SND_pc_tdhThread	SND_pc_hThread = NULL;
-SND_pc_tdstWaveFormat	SND_pc_stWaveFormat = {0};
+SND_PC_tdstWaveFormat	SND_pc_stWaveFormat = {0};
 long			SND_pc_lNbStats = 0;
-SND_pc_tdhLock	SND_pc_hMutexDX = NULL;
+SND_PC_tdhLock	SND_pc_hMutexDX = NULL;
 double			SND_pc_dAvgInQueue = 0;
 unsigned int	SND_pc_uiMsgLibereDriver = 0;
 unsigned long	SND_pc_dwThreadId = 0;
@@ -76,7 +76,7 @@ char			*SND_pc_a_pBuffers[SND_pc_C_NbBuffers] = {0};
 SndBool			SND_pc_b8BitsOutput = FALSE;
 SND_pc_tdstBufferHeader	SND_pc_a_stWaveHdr[SND_pc_C_NbBuffers] = {0};
 SND_pc_tdstBufferClientList	SND_pc_stBufferClients = {0};
-SND_pc_tdhLock	SND_pc_hSampleMutex = NULL;
+SND_PC_tdhLock	SND_pc_hSampleMutex = NULL;
 unsigned int	SND_pc_uiMsgDesInitSnd = 0;
 unsigned int	SND_pc_uiMsgPrendDriver = 0;
 SndBool			SND_pc_bDebugStats = FALSE;
@@ -92,9 +92,9 @@ SndBool			SND_pc_bForceReleased = FALSE;
 long			SND_pc_l27C8C = 0;
 long			SND_pc_a27C90[13] = {0};
 
-extern SND_pc_tdhWindow	SND_pc_hMainWindow;
-extern SND_pc_tdhInstance SND_pc_hProcessInstance;
-extern SND_pc_tdhInstance SND_pc_hFirstProcessInstance;
+extern SND_PC_tdhWindow	SND_PC_hMainWindow;
+extern SND_PC_tdhInstance SND_pc_hProcessInstance;
+extern SND_PC_tdhInstance SND_pc_hFirstProcessInstance;
 
 SND_pc_tdstPerfCounter	SND_pc_stPerfFrequency_9785;
 SND_pc_tdstPerfCounter	SND_pc_stPerfCounter;
@@ -675,13 +675,13 @@ void FUN_10008b90(void)
 {
 }
 
-unsigned long SND_pc_fn_ulWaitObjectOrBreak(SND_pc_tdhWaitable hHandle,unsigned long dwMilliseconds)
+unsigned long SND_pc_fn_ulWaitObjectOrBreak(SND_PC_tdhWaitable hHandle,unsigned long dwMilliseconds)
 {
 	unsigned long dwResult;
 
-	dwResult = SND_pc_M_ulWaitLock(hHandle,50000);
+	dwResult = SND_PC_M_ulWaitLock(hHandle,50000);
 	if (dwResult == SND_pc_C_ulWaitTimedOut)
-		SND_pc_M_vBreak();
+		SND_PC_M_vBreak();
 	return dwResult;
 }
 
@@ -756,7 +756,7 @@ void SND_pc_fn_vMixAndWriteBuffer(long lBuffer)
 		SND_pc_lNbMix_5999 = 0;
 		SND_pc_dMixTotal_5463 = 0;
 	}
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 	if (SND_pc_hMutexDX)
 		SND_pc_M_ulLockOrBreak(SND_pc_hMutexDX);
 	mmr = SND_pc_M_ulWriteBuffer(SND_pc_hWaveOut,&SND_pc_a_stWaveHdr[lBuffer]);
@@ -766,7 +766,7 @@ void SND_pc_fn_vMixAndWriteBuffer(long lBuffer)
 		SND_pc_M_vErrorBox(szError,"erreur avec waveWrite");
 	}
 	if (SND_pc_hMutexDX)
-		SND_pc_M_bReleaseLock(SND_pc_hMutexDX);
+		SND_PC_M_bReleaseLock(SND_pc_hMutexDX);
 }
 
 void FUN_10008ed0(void)
@@ -855,7 +855,7 @@ void SND_pc_fn_vOpenWaveOut(void)
 	else
 		SND_pc_fn_lOpenMixerVolume(NULL);
 	if (SND_pc_hMutexDX)
-		SND_pc_M_bReleaseLock(SND_pc_hMutexDX);
+		SND_PC_M_bReleaseLock(SND_pc_hMutexDX);
 }
 
 void FUN_10009140(void)
@@ -874,7 +874,7 @@ void SND_pc_fn_vCloseWaveOut(void)
 		SND_pc_M_ulResetDevice(SND_pc_hWaveOut);
 		SND_pc_M_ulCloseDevice(SND_pc_hWaveOut);
 		if (SND_pc_hMutexDX)
-			SND_pc_M_bReleaseLock(SND_pc_hMutexDX);
+			SND_PC_M_bReleaseLock(SND_pc_hMutexDX);
 	}
 }
 
@@ -898,8 +898,8 @@ void SND_pc_fn_vDesInitWaveOut(void)
 		for (i = 0; i < SND_pc_C_NbVoices; i++)
 			SND_fn_vStopSample(i);
 		FUN_10008f40();
-		SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
-		SND_pc_M_bDeleteLock(SND_pc_hSampleMutex);
+		SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+		SND_PC_M_bDeleteLock(SND_pc_hSampleMutex);
 	}
 }
 
@@ -928,20 +928,20 @@ int SND_pc_fn_iInitWaveOut(SND_pc_tdstInitMessage *pMsg)
 		SND_pc_bRetryDriver = FALSE;
 		return C_INIT_FAILED;
 	}
-	SND_pc_hMainWindow = pMsg->pInitStruct->hMainWindow;
+	SND_PC_hMainWindow = pMsg->pInitStruct->hMainWindow;
 	SND_pc_hProcessInstance = pMsg->pInitStruct->hProcessInstance;
 	if (!SND_pc_hFirstProcessInstance)
 		SND_pc_hFirstProcessInstance = SND_pc_hProcessInstance;
 	SND_pc_hMutexDX = pMsg->pInitStruct->hMutexDX;
 	SND_pc_bDriverTaken = TRUE;
 	SND_pc_bRetryDriver = TRUE;
-	SND_pc_hSampleMutex = SND_pc_M_hCreateLock(TRUE);
+	SND_pc_hSampleMutex = SND_PC_M_hCreateLock(TRUE);
 	FUN_10008ed0();
 	FUN_10009140();
 	SND_pc_l27C74 = 0;
 	SND_pc_b8BitsOutput = (SND_pc_stWaveFormat.wBitsPerSample == 8);
 	SND_fn_vSetStereoSample(TRUE);
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 	atexit(FUN_10009250);
 	return SND_pc_bDriverTaken ? C_INIT_OK : C_INIT_FAILED;
 }
@@ -968,14 +968,14 @@ static void fn_vFeedSample(void)
 			lQueued += SND_pc_lBufferLength;
 		}
 	}
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 }
 #else
 DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
 {
 	MSG msg;
 	char szText[128];
-	SND_pc_tdhEvent hEvent;
+	SND_PC_tdhEvent hEvent;
 	LPARAM lParam;
 	long lBuffer;
 	long lNbDone;
@@ -991,13 +991,13 @@ DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
 	SND_fn_bManageMsgForRecord((long)&msg);
 #endif
 	SND_pc_M_bPeekMessage(&msg);
-	SND_pc_M_bSetEvent((SND_pc_tdhEvent)lpParameter);
+	SND_PC_M_bSetEvent((SND_PC_tdhEvent)lpParameter);
 	SND_pc_M_vRaiseThreadPriority();
 	while (1)
 	{
 		if (!SND_pc_M_bGetMessage(&msg))
 			break;
-		hEvent = (SND_pc_tdhEvent)msg.wParam;
+		hEvent = (SND_PC_tdhEvent)msg.wParam;
 		lParam = msg.lParam;
 #ifndef DISABLE_RECORD
 		if (SND_fn_bManageMsgForRecord((long)&msg))
@@ -1060,29 +1060,29 @@ DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
 		{
 			SND_pc_fn_iInitWaveOut((SND_pc_tdstInitMessage *)lParam);
 			((SND_pc_tdstInitMessage *)lParam)->iResult = C_INIT_OK;
-			SND_pc_M_bSetEvent(hEvent);
+			SND_PC_M_bSetEvent(hEvent);
 		}
 		else if (msg.message == SND_pc_uiMsgLibereDriver)
 		{
 			SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
 			SND_pc_lLastLockedOperation = 5;
 			SND_pc_fn_vCloseWaveOut();
-			SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
-			SND_pc_M_bSetEvent(hEvent);
+			SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+			SND_PC_M_bSetEvent(hEvent);
 		}
 		else if (msg.message == SND_pc_uiMsgPrendDriver)
 		{
 			SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
 			SND_pc_lLastLockedOperation = 7;
 			SND_pc_fn_vOpenWaveOut();
-			SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
-			SND_pc_M_bSetEvent(hEvent);
+			SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
+			SND_PC_M_bSetEvent(hEvent);
 		}
 		else if (msg.message == SND_pc_uiMsgDesInitSnd)
 			break;
 	}
 	SND_pc_fn_vDesInitWaveOut();
-	SND_pc_M_bSetEvent(hEvent);
+	SND_PC_M_bSetEvent(hEvent);
 	SND_pc_M_vExitThread();
 	return 0;
 }
@@ -1305,38 +1305,38 @@ long FUN_10009c10(void)
 
 void SND_pc_fn_vTakeWaveOut(void)
 {
-	SND_pc_tdhEvent hEvent;
+	SND_PC_tdhEvent hEvent;
 
-	if (SND_pc_M_ulGetCurrentThreadId() != SND_pc_dwThreadId)
+	if (SND_PC_M_ulGetCurrentThreadId() != SND_pc_dwThreadId)
 	{
 		hEvent = SND_pc_M_hCreateEvent();
 		if (!SND_pc_M_bPostMessage(SND_pc_dwThreadId,SND_pc_uiMsgPrendDriver,(SND_pc_tdulMessageParam)hEvent,0))
 			SND_M_DisplayError(0x1D,"Error on PostThreadMessage");
 		SND_pc_M_ulWaitEventOrBreak(hEvent);
-		SND_pc_M_bDeleteEvent(hEvent);
+		SND_PC_M_bDeleteEvent(hEvent);
 	}
 	else
 	{
 		SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
 		SND_pc_lLastLockedOperation = 6;
 		SND_pc_fn_vOpenWaveOut();
-		SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+		SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 	}
 }
 
 void SND_pc_fn_vReleaseWaveOut(void)
 {
-	SND_pc_tdhEvent hEvent;
+	SND_PC_tdhEvent hEvent;
 
 	if (SND_pc_bInitDone && SND_pc_bDriverTaken)
 	{
-		if (SND_pc_M_ulGetCurrentThreadId() != SND_pc_dwThreadId)
+		if (SND_PC_M_ulGetCurrentThreadId() != SND_pc_dwThreadId)
 		{
 			hEvent = SND_pc_M_hCreateEvent();
 			if (!SND_pc_M_bPostMessage(SND_pc_dwThreadId,SND_pc_uiMsgLibereDriver,(SND_pc_tdulMessageParam)hEvent,0))
 				SND_M_DisplayError(0x1D,"Error on PostThreadMessage");
 			SND_pc_M_ulWaitEventOrBreak(hEvent);
-			SND_pc_M_bDeleteEvent(hEvent);
+			SND_PC_M_bDeleteEvent(hEvent);
 			SND_pc_bDriverTaken = FALSE;
 		}
 		else
@@ -1344,7 +1344,7 @@ void SND_pc_fn_vReleaseWaveOut(void)
 			SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
 			SND_pc_lLastLockedOperation = 4;
 			SND_pc_fn_vCloseWaveOut();
-			SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+			SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 		}
 	}
 }
@@ -1361,7 +1361,7 @@ void SND_fn_vSetReverseSample(SndBool active)
 			SND_pc_a64_stVoice_9095[i].lPan = 0x7F - SND_pc_a64_stVoice_9095[i].lPan;
 	}
 	SND_pc_bReverse = active;
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 }
 
 SndBool SND_fn_bGetReverseSample(void)
@@ -1411,7 +1411,7 @@ void SND_fn_vStopSample(SND_tdxHandle voice)
 	SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
 	SND_pc_lLastLockedOperation = 1;
 	FUN_100099f0(voice);
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 }
 
 void SND_fn_vPauseSample(SND_tdxHandle voice)
@@ -1456,7 +1456,7 @@ int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 		SND_M_DisplayError(0x1E,"");
 		return C_INIT_FAILED;
 	}
-	SND_pc_dwThreadId = SND_pc_M_ulGetCurrentThreadId();
+	SND_pc_dwThreadId = SND_PC_M_ulGetCurrentThreadId();
 	stMsg.pInitStruct = pInitStruct;
 	SND_pc_fn_iInitWaveOut(&stMsg);
 	stMsg.iResult = C_INIT_OK;
@@ -1493,7 +1493,7 @@ int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 #else
 int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 {
-	SND_pc_tdhEvent hEvent;
+	SND_PC_tdhEvent hEvent;
 	SND_pc_tdstInitMessage *pMsg;
 	int iResult;
 
@@ -1503,14 +1503,14 @@ int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 	SND_pc_uiMsgPrendDriver = SND_pc_M_uiRegisterMessage("MSG_PrendDriver");
 
 	hEvent = SND_pc_M_hCreateEvent();
-	SND_pc_hThread = SND_pc_M_hCreateThread(SND_pc_fn_ulWaveOutThread,hEvent,&SND_pc_dwThreadId);
+	SND_pc_hThread = SND_PC_M_hCreateThread(SND_pc_fn_ulWaveOutThread,hEvent,&SND_pc_dwThreadId);
 	if (SND_pc_hThread == NULL)
 	{
 		SND_M_DisplayError(0x1E,"");
 		return C_INIT_FAILED;
 	}
 	SND_pc_M_ulWaitEventOrBreak(hEvent);
-	SND_pc_M_bDeleteEvent(hEvent);
+	SND_PC_M_bDeleteEvent(hEvent);
 
 	pMsg = (SND_pc_tdstInitMessage *)SND_fn_pvMallocSndEx(0,sizeof(SND_pc_tdstInitMessage));
 	pMsg->pInitStruct = pInitStruct;
@@ -1546,7 +1546,7 @@ int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 		SND_pc_fn_vTakeWaveOut();
 	}
 
-	SND_pc_M_bDeleteEvent(hEvent);
+	SND_PC_M_bDeleteEvent(hEvent);
 	iResult = pMsg->iResult;
 	SND_fn_vFreeSndEx(0,pMsg);
 	SND_pc_bInitDone = TRUE;
@@ -1572,7 +1572,7 @@ void SND_fn_vDesInitSample(void)
 #else
 void SND_fn_vDesInitSample(void)
 {
-	SND_pc_tdhEvent hEvent;
+	SND_PC_tdhEvent hEvent;
 
 	if (SND_pc_bInitDone)
 	{
@@ -1589,7 +1589,7 @@ void SND_fn_vDesInitSample(void)
 			return;
 		}
 		SND_pc_M_ulWaitEventOrBreak(hEvent);
-		SND_pc_M_bDeleteEvent(hEvent);
+		SND_PC_M_bDeleteEvent(hEvent);
 		SND_pc_M_ulJoinThreadOrBreak(SND_pc_hThread);
 		SND_pc_M_bDeleteThread(SND_pc_hThread);
 	}
@@ -1799,11 +1799,11 @@ SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	pBuffer->uCallback.stAsync.callback(user_id,0,pformat->uFormat.stPCM.ulNbSamples,pBuffer->stRes.uRes.stSample.uData.stMem.pvPtrFirst);
 	pBuffer->voice = FUN_10009a50(pBuffer->pRes,par,0,NULL,0,TRUE);
 
-	SND_pc_M_ulWaitLock(SND_pc_hSampleMutex,SND_pc_C_ulWaitForever);
+	SND_PC_M_ulWaitLock(SND_pc_hSampleMutex,SND_PC_C_ulWaitForever);
 	SND_pc_lLastLockedOperation = 11;
 	SNDLST2_M_DynamicIsolate(pBuffer);
 	SNDLST2_M_DynamicAddTail(&SND_pc_stBufferClients.pList,pBuffer);
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 
 	return (SND_tdxHandle)pBuffer;
 }
@@ -1847,11 +1847,11 @@ SND_tdxHandle FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	memset(pData,0,pBuffer->ulNbSamples << pBuffer->lShift);
 	pBuffer->voice = FUN_10009a50(pBuffer->pRes,par,0,NULL,0,TRUE);
 
-	SND_pc_M_ulWaitLock(SND_pc_hSampleMutex,SND_pc_C_ulWaitForever);
+	SND_PC_M_ulWaitLock(SND_pc_hSampleMutex,SND_PC_C_ulWaitForever);
 	SND_pc_lLastLockedOperation = 12;
 	SNDLST2_M_DynamicIsolate(pBuffer);
 	SNDLST2_M_DynamicAddTail(&SND_pc_stBufferClients.pList,pBuffer);
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 
 	return (SND_tdxHandle)pBuffer;
 }
@@ -1888,7 +1888,7 @@ void SND_fn_vDeleteBufferSample(SND_tdxHandle id_buffer)
 {
 	SND_pc_tdstBufferClient *pBuffer;
 
-	SND_pc_M_ulWaitLock(SND_pc_hSampleMutex,SND_pc_C_ulWaitForever);
+	SND_PC_M_ulWaitLock(SND_pc_hSampleMutex,SND_PC_C_ulWaitForever);
 	pBuffer = (SND_pc_tdstBufferClient *)id_buffer;
 	SND_pc_lLastLockedOperation = 13;
 	if (id_buffer != -1)
@@ -1899,7 +1899,7 @@ void SND_fn_vDeleteBufferSample(SND_tdxHandle id_buffer)
 		SNDLST2_M_DynamicIsolate(pBuffer);
 		SND_fn_vFreeSnd(pBuffer);
 	}
-	SND_pc_M_bReleaseLock(SND_pc_hSampleMutex);
+	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 }
 
 void SND_fn_vPauseBufferSample(SND_tdxHandle id_buffer)

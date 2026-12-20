@@ -2,7 +2,6 @@
 #define SND_SNDTHEME_H
 
 #include "SND/sndres.h"
-#include "SND/sndparam_pc.h"
 
 void SND_fn_vInitTheme(void);
 void SND_fn_vDesInitTheme(void);

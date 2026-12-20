@@ -1,7 +1,7 @@
 #include "GAM/GAM_types.h"
 #include <string.h>
-#include "GAM/GAM_pc.h"
-#include "GAM/cineinfo.h"
+#include "GAM/Specif/PC_WinMain.h"
+#include "GAM/Actions/cineinfo.h"
 
 #include "HIE/HIE_types.h"
 #include "POS/POS_types.h"
@@ -10,17 +10,16 @@
 #include "GLI/Camera.h"
 #include "GLI/Init_Gli_helpers.h"
 #include "GAM/GAM_globals.h"
-#include "GAM/GAM_PC_DrawLock.h"
+#include "GAM/Specif/PC_DrawLock.h"
 
 #include "GAM/ToolCam.h"
 
+#include "GAM/ZeMem.h"
 #define CAM_p_pGameMallocInHLM(sz)   fnp_vGameMallocInHLM((unsigned int)(sz))
 
 void CAM_fn_vLoadCameraConstants(void);
-#define CAM_p_vLoadCameraConstants   CAM_fn_vLoadCameraConstants
 
-#define CAM_g_hDrawSemaphore     (g_stEngineStructure.hDrawSem)   /* 0x5004CC */
-
+/* 0x5004CC */
 void *__cdecl CAM_fn_p_stGetViewPortManagement(long _lViewportNumber)
 {
 	if
@@ -42,7 +41,7 @@ HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber)
 }
 
 /* 0x0040B840 */
-void __cdecl CAM_fn_vAssignCameraToAViewport(long _lViewportNumber, void *_hCamera)
+void CAM_fn_vAssignCameraToAViewport(long _lViewportNumber, HIE_tdxHandleToSuperObject _hCamera)
 {
 	tdxHandleToViewportManagement	hViewport;
 
@@ -105,12 +104,12 @@ void __cdecl CAM_fn_vInitCameras(void)
 		GLI_xSetCameraAspectAndRatio(hViewport->p_stCamera, MTH_M_xConstFloatToReal(1.5f), MTH_M_xConstFloatToReal(0.75f));
 	}
 
-    CAM_p_vLoadCameraConstants();
+    CAM_fn_vLoadCameraConstants();
 }
 
 ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdstSuperObject *hSuperObj)
 {
-    if (hSuperObj->ulTypeOfLinkedObject != HIE_C_ulActor)
+    if(HIE_fn_ulGetSuperObjectType(hSuperObj) != HIE_C_ulActor)
         return FALSE;
 
     if ((struct tdstCineinfo_ *)M_GetMSHandle(hSuperObj,Cineinfo) != NULL)
@@ -141,7 +140,7 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
     POS_fn_vSetRotationMatrix( &stMatrix, &I, &K, &J );
     POS_fn_vInvertIsoMatrix( &stMatrix, &stMatrix );
 
-    GAM_PC_M_ulWaitDrawSemaphore(CAM_g_hDrawSemaphore);
+    GAM_PC_M_ulWaitDrawSemaphore(g_stEngineStructure.hDrawSem);
 
     p_Camera = hViewport->p_stCamera;
     GLI_xSetCameraMatrix(p_Camera, &stMatrix);
@@ -160,7 +159,7 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport)
     else
 		GLI_xSetViewportCamera(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, p_Camera);
 
-    GAM_PC_M_bReleaseDrawSemaphore(CAM_g_hDrawSemaphore);
+    GAM_PC_M_bReleaseDrawSemaphore(g_stEngineStructure.hDrawSem);
 }
 
 void __cdecl CAM_fn_vCameraManagement(void)

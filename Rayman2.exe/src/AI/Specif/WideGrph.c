@@ -98,7 +98,7 @@ static WP_tdHandleOfListOfArc fn_h_LoadListOfArc(SNA_tdxWideAddress _xList)
     lNbArcs = SNA_fn_lWideReadLong(_xList + C_ulListOfArcArc + C_ulAnchorNumberOfElements);
     for (lArc = 0; lArc < lNbArcs && lArc < C_lMaxElements && xArc != 0; lArc++)
     {
-        hArc = (WP_tdHandleOfArc)fn_p_vCreateElement(xArc, eWideKindArc, sizeof(struct WP_tdstWayArc_));
+        hArc = (WP_tdHandleOfArc)fn_p_vCreateElement(xArc, eWideKindArc, sizeof(struct WP_tdstArc_));
         if (hArc == NULL)
             break;
         LST2_M_DynamicAddTail(&hList->m_hArc, hArc);

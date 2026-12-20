@@ -11,7 +11,7 @@
 
 #include "MTH/MTH_def.h" /* target selection: NO_ASSEMBLY_IN_SNA */
 #include "MMG/SNA.h"
-#include "MMG/SNA_pc.h"
+#include "MMG/Specif/PC_SnaFile.h"
 #include "MMG/MMG_globals.h"
 
 #define SNA_g_ucErrorMode       SNA_g_lProtectionGate
@@ -106,7 +106,7 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
         MMG_PC_M_vFlushPool(hProcess);
         hFile = ((HANDLE (__stdcall *)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE))
                  p_ucStub)(_szPath, ulAccess, 0, NULL, ulCreation,
-                           0x80  , NULL);
+                           SNA_PC_C_ulAttributeNormal, NULL);
         for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++) {
             MMG_PC_M_vStepLcg();
             *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);
@@ -123,7 +123,7 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
 }
 
 /* 0x00450C40 */
-unsigned char __cdecl SNA_PC_bCloseFile(void *_p_stFile)
+unsigned char __cdecl SNA_fn_bFClose(void *_p_stFile)
 {
     SNA_PC_tdstStream *p_stStream = (SNA_PC_tdstStream *)_p_stFile;
     unsigned char *p_ucStub;
@@ -246,7 +246,7 @@ unsigned char __cdecl SNA_fn_bFileUseProtection(SNA_PC_tdstStream *_p_stFile)
 }
 
 /* 0x00450EE0 */
-unsigned long __cdecl SNA_PC_ulSeek(void *_p_stFile, long _lDistance, int _iOrigin)
+unsigned long __cdecl SNA_fn_bFseek(void *_p_stFile, long _lDistance, int _iOrigin)
 {
     SNA_PC_tdstStream *p_stStream = (SNA_PC_tdstStream *)_p_stFile;
     unsigned long  ulOrigin;
@@ -262,8 +262,8 @@ unsigned long __cdecl SNA_PC_ulSeek(void *_p_stFile, long _lDistance, int _iOrig
 
         if (lDistance > 0) {
             while (lCount--) {
-                p_stStream->uKey.a_ucByte[1] += p_stStream->uKey.a_ucByte[3];
                 p_stStream->uKey.a_ucByte[0] += p_stStream->uKey.a_ucByte[2];
+                p_stStream->uKey.a_ucByte[1] += p_stStream->uKey.a_ucByte[3];
             }
         } else {
             while (lCount--) {

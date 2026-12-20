@@ -7,19 +7,24 @@
 #include "GEO/GeoMem.h"
 #include "HIE/HIE_globals.h"
 #include "GLI/GLI_globals.h"
+#include "GLI/matstack.h"
 #include "GLD/GLD_Pub.h"
 #include "SPO/HieMtStk.h"
 #include "GLI/Vpt3D.h"
 
 #define HIE_g_a_hMatrixStack (HIE_g_a_hMatrixStack_backing + 1)
+/* 0x004B98D4 */
+GEO_tdxHandleToMatrix HIE_g_hCurrentMatrix;
+long HIE_g_lNbMatrixInStack = 0;
+long HIE_g_lNbMatrixInCameraStack;   /* 0x0051606C */
 
-void *GEO_fn_hCreateMatrix(void)
+GEO_tdxHandleToMatrix GEO_fn_hCreateMatrix(void)
 {
-    void *hMatrix;
+	GEO_tdxHandleToMatrix hReturn;
 
-    GEO_M_CPAMalloc(hMatrix, void *, sizeof(POS_tdstCompletePosition), E_uwGEONotEnoughtMemory);
-    POS_fn_vSetIdentityMatrix((POS_tdstCompletePosition *)hMatrix);
-    return hMatrix;
+	GEO_M_CPAMalloc(hReturn, GEO_tdxHandleToMatrix, sizeof(POS_tdstCompletePosition), E_uwGEONotEnoughtMemory);
+		POS_fn_vSetIdentityMatrix(hReturn);
+	return hReturn;
 }
 
 void HIE_fn_vCreateMatrixStack(void)
@@ -30,7 +35,7 @@ void HIE_fn_vCreateMatrixStack(void)
 
 #define HIE_M_vUpdateStack()\
 {\
-	GLI_g_p_stCurrentMatrix=HIE_g_hCurrentMatrix=HIE_g_a_hMatrixStack[HIE_g_lNbMatrixInStack-1];\
+	g_p_stCurrentMatrix=HIE_g_hCurrentMatrix=HIE_g_a_hMatrixStack[HIE_g_lNbMatrixInStack-1];\
 }
 
 void HIE_fn_vInitMatrixStack(void)
@@ -62,7 +67,7 @@ ACP_tdxBool HIE_fn_bPopMatrix(void)
 	return 1;
 }
 
-ACP_tdxBool HIE_fn_bStoreMatrix( void *_hMatrix )
+ACP_tdxBool HIE_fn_bStoreMatrix( GEO_tdxHandleToMatrix _hMatrix )
 {
 	if( HIE_g_lNbMatrixInStack == HIE_C_lMaxMatrixInStack )
 		return 0;

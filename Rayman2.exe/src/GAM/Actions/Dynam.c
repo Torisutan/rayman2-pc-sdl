@@ -18,13 +18,11 @@
 #define DNM_C_xCloneBaseBytes      0x154
 #define DNM_C_xCloneReportBytes    sizeof(DNM_tdstReport)
 
-#define DNM_fn_p_stDynamGetDynamics    fn_p_stDynamGetDynamics
-
 #include "DNM/DNM_types.h"
 #include "GMT/GMT_types.h"
-#include "TMP/TmpMem.h"
+#include "TMP/Tmp_Ext.h"
 
-void __cdecl DNM_fn_vDynamicsCopyClone ( DNM_tdstDynamics *_p_stDst, DNM_tdstDynamics *_p_stSrc );
+#include "MEC/dnmdynam.h"
 
 /* 0x00412BD0 */
 unsigned long __cdecl fn_ulDynamSizeOf(void)
@@ -33,12 +31,12 @@ unsigned long __cdecl fn_ulDynamSizeOf(void)
 }
 
 /* 0x00419B90 */
-struct DNM_tdstDynamics_ *fn_p_stDynamGetDynamics(MS_tdxHandleToDynam h_Dynam)
+struct DNM_stDynamics *fn_p_stDynamGetDynamics(MS_tdxHandleToDynam h_Dynam)
 {
 	return(h_Dynam->p_stDynamics);
 }
 
-void fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam,struct DNM_tdstDynamics_ *p_stDynam)
+void fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam,struct DNM_stDynamics *p_stDynam)
 {
 	h_Dynam->p_stDynamics = p_stDynam;
 }
@@ -287,30 +285,8 @@ DNM_tdstDynamics * __cdecl fn_p_stDynamGetDynamicsSO(HIE_tdstSuperObject *hSupOb
 
         h_Dynam = h_Object->h_Dynam;
         if (h_Dynam)
-            p_stDynamics = (DNM_tdstDynamics *)DNM_fn_p_stDynamGetDynamics(h_Dynam);
+            p_stDynamics = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics(h_Dynam);
     }
 
     return p_stDynamics;
-}
-
-void __cdecl DNM_fn_vDynamicsCopyClone ( DNM_tdstDynamics *_p_stDst, DNM_tdstDynamics *_p_stSrc )
-{
-	DNM_tdstReport* p_stReport=NULL;
-
-	if (DNM_M_bDynamicsIsCollisionReport(_p_stDst))
-	{
-
-		p_stReport = DNM_M_p_stDynamicsGetReport (_p_stDst);
-	}
-
-	if (DNM_M_bDynamicsIsComplexSize(_p_stSrc)) memcpy ( _p_stDst, _p_stSrc, DNM_C_xCloneComplexBytes );
-	else if (DNM_M_bDynamicsIsAdvancedSize(_p_stSrc)) memcpy ( _p_stDst, _p_stSrc, DNM_C_xCloneAdvancedBytes );
-	else memcpy ( _p_stDst, _p_stSrc, DNM_C_xCloneBaseBytes );
-
-	if (p_stReport)
-	{
-		DNM_M_p_stDynamicsGetReport(_p_stDst) = p_stReport;
-		if (DNM_M_bDynamicsIsCollisionReport(_p_stSrc))
-			memcpy ( p_stReport, DNM_M_p_stDynamicsGetReport(_p_stSrc), DNM_C_xCloneReportBytes );
-	}
 }

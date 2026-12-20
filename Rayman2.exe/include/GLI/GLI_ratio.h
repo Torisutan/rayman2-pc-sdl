@@ -7,6 +7,8 @@
  */
 #ifdef RAYMAN2_WIDESCREEN
 
+/* acp_base.h first: MTH_flt.h reaches MTH3dopt.h through it before defining its constants */
+#include "acp_base.h"
 #include "MTH/MTH_flt.h"
 
 /* Ratio of the screen to 4:3 (1 at 4:3 and taller), set by GLI_xAdjustCameraToViewport2 */

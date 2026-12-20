@@ -59,13 +59,27 @@ int  SND_CALL SND_fn_bTestIsPlayingSxd(SND_tdxHandle voice_sxd);
 int  SND_CALL SND_fn_bTestIsPlayingMidi(SND_tdxHandle voice_sxd);
 int  __stdcall SND_fn_bTestIsPlayingCD(SND_tdxHandle voice_sxd);
 
-struct SoundParam_;
-int  SND_CALL SND_fn_bSetParamSxd (SND_tdxHandle voice_sxd, struct SoundParam_ *par);
-int  SND_CALL SND_fn_bSetParamMidi(SND_tdxHandle voice_sxd, struct SoundParam_ *par);
-int  __stdcall SND_fn_bSetParamCD  (SND_tdxHandle voice_sxd, struct SoundParam_ *par);
+struct _SoundParam;
+int  SND_CALL SND_fn_bSetParamSxd (SND_tdxHandle voice_sxd, struct _SoundParam *par);
+int  SND_CALL SND_fn_bSetParamMidi(SND_tdxHandle voice_sxd, struct _SoundParam *par);
+int  __stdcall SND_fn_bSetParamCD  (SND_tdxHandle voice_sxd, struct _SoundParam *par);
 long SND_CALL SND_fn_rGetPosSxd   (SND_tdxHandle voice_sxd);
 long SND_CALL SND_fn_rGetPosMidi  (SND_tdxHandle voice_sxd);
 long __stdcall SND_fn_rGetPosCD    (SND_tdxHandle voice_sxd);
+
+int     __stdcall SND_fn_iInitCD(void *pInitStruct);
+void    __stdcall SND_fn_vDesInitCD(void);
+void    __stdcall SND_fn_vSynchroCD(void);
+SndBool __stdcall SND_fn_bLoadResBinaryCd(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
+SND_tdxHandle __stdcall SND_PC_fn_lPlayCD(tduRefRes res,struct _SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
+int     __stdcall SND_fn_iInitRecord(void *pInitStruct);
+void    __stdcall SND_fn_vDesInitRecord(void);
+SndBool __stdcall SND_fn_bSetResourceStaticVolumeSxd(SND_tdxHandle a, long b);
+SndBool __stdcall SND_fn_bSetResourceStaticVolumeMidi(long a, long b);
+SndBool __stdcall SND_fn_bSetResourceStaticVolumeCD(long a, long b);
+void    __stdcall SND_PC_fn_vNopStd4(long a);
+SndBool __stdcall SND_fn_bCanFreeDataMPEG(void);
+SndBool __stdcall SND_fn_bCanFreeDataADPCM(void);
 
 void SND_CALL SND_fn_vPauseSwitch(SND_tdxHandle voice);
 void SND_CALL SND_fn_vResumeSwitch(SND_tdxHandle voice);
@@ -77,8 +91,8 @@ void SND_CALL SND_fn_vResumeTheme(SND_tdxHandle canal);
 void SND_CALL SND_fn_vPauseSeq(SND_tdxHandle voice);
 void SND_CALL SND_fn_vResumeSeq(SND_tdxHandle voice);
 
-struct SoundParam_;
-int  SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie, struct SoundParam_ *par);
+struct _SoundParam;
+int  SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie, struct _SoundParam *par);
 int  __cdecl   SND_fn_bTestIsPlayingSnd(SND_tdxHandle voie);
 void SND_CALL SND_fn_vStopSnd(SND_tdxHandle voie);
 long SND_CALL SND_fn_rGetPosSnd(SND_tdxHandle voie);
@@ -94,36 +108,36 @@ long SND_CALL SND_fn_rGetPosRandom(SND_tdxHandle voice);
 
 int  SND_CALL SND_fn_bTestIsPlayingTheme(SND_tdxHandle canal);
 
-struct SoundParam_;
-int  SND_CALL SND_fn_bSetParamSwitch(SND_tdxHandle voice, struct SoundParam_ *par);
+struct _SoundParam;
+int  SND_CALL SND_fn_bSetParamSwitch(SND_tdxHandle voice, struct _SoundParam *par);
 
-void __cdecl SND_fn_vCopySoundParam(struct SoundParam_ *pDest,
-                                    struct SoundParam_ *pSrc);
+void __cdecl SND_fn_vCopySoundParam(struct _SoundParam *pDest,
+                                    struct _SoundParam *pSrc);
 
 long __cdecl fn_lGetVolumeForType(long type);
 long __cdecl fn_lGetVolumeForObject(SND_tdxHandle indice, long type);
 void __cdecl set_SwitchParam(SND_tdxHandle indice, long type,
-                             struct SoundParam_ *pstSoundParam);
+                             struct _SoundParam *pstSoundParam);
 
 /* 0x00451FB0 */
-long __cdecl SND_pc_fn_lCallTypeSubTableSlot6(long objectid, long lTypeSwitch, long objecttype);
+SndBool fn_bIsChannelActive(long key,long indice,long type);
 
 /* 0x00458210 */
 void __cdecl SND_fn_vSetMicroParamSnd(SND_tdxHandle sndId, MicroParam *par);
 
 /* 0x00452510 */
-void __cdecl get_param_objet2(SND_tdxHandle indice,long type,SND_tduRefEvt evt,struct SoundParam_* param,SndReal deTune,struct SoundParam_* pstPreFilledParam);
+void __cdecl get_param_objet2(SND_tdxHandle indice,long type,SND_tduRefEvt evt,struct _SoundParam* param,SndReal deTune,struct _SoundParam* pstPreFilledParam);
 
 /* 0x004520A0 */
-void __cdecl fill_pre_filled_param(long key,SND_tdxHandle indice,long type,struct SoundParam_* pstPreFilledParam);
+void __cdecl fill_pre_filled_param(long key,SND_tdxHandle indice,long type,struct _SoundParam* pstPreFilledParam);
 
 /* 0x00452780 */
-void __cdecl get_param_objet(long key,SND_tdxHandle indice,long type,SND_tduRefEvt evt,struct SoundParam_* param,SndReal deTune);
+void __cdecl get_param_objet(long key,SND_tdxHandle indice,long type,SND_tduRefEvt evt,struct _SoundParam* param,SndReal deTune);
 
-SndVector __cdecl SND_pc_fn_stAddAxisCombinationToBase(SndVector stBase, SndVector stCoef,
+SndVector __cdecl fn_vComputeRelToAbsCoord(SndVector stBase, SndVector stCoef,
     SndVector stAxisX, SndVector stAxisY, SndVector stAxisZ);
 void __cdecl get_RollOff(SND_tdxHandle indice, long type,
-                         struct SoundParam_ *pstSoundParam);
+                         struct _SoundParam *pstSoundParam);
 void __cdecl GetMicroParam(SND_tdxHandle id,MicroParam *par);
 
 #include "SND/sndreal.h"
@@ -160,33 +174,6 @@ int  SND_CALL SND_fn_iGetNumberOfBanks(void);
 void __cdecl fn_vResetVolumeForObject(SND_tdxHandle indice, long type);
 void __cdecl fn_vChangeVolumeForObject(SND_tdxHandle indice, long type, long lNewVolume);
 
-typedef SndReal (*td_pfn_rRetSoundCoord)(SND_tdxHandle obj);
-typedef unsigned char (*td_pfn_ucRetSoundMidi)(SND_tdxHandle obj);
-typedef void (*td_pfn_vRetSoundExtraCoef)(SND_tdxHandle obj,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol);
-typedef long (*td_pfn_lRetSoundLong)(SND_tdxHandle obj);
-typedef long   (*td_pfn_lRetSoundSwitch)(SND_tdxHandle obj,long type_switch);
-typedef SndBool (*td_pfn_bRetSoundLink)(SND_tdxHandle obj,SND_tdxHandle micro);
-typedef void (*td_pfn_vCopyString)(SND_tdxHandle obj,char* str,long size_str);
-typedef SndBool (*td_pfn_bRetRollOffFactor)(SND_tdxHandle obj,RollOffParam* rolloff);
-
-typedef void (*td_pc_pfn_vRetSoundAxis)(SND_tdxHandle obj,SndVector* axis);
-
-struct _tdstAllRetObjectSound{
-	td_pfn_rRetSoundCoord		X,Y,Z,VX,VY,VZ;
-	td_pfn_ucRetSoundMidi		REVERB;
-	td_pfn_vRetSoundExtraCoef	ExtraCoef;
-	td_pfn_lRetSoundSwitch		Switch;
-    td_pfn_bRetSoundLink        MicroLink;
-	td_pc_pfn_vRetSoundAxis		pc_AxisX,pc_AxisY,pc_AxisZ;
-};
-
-typedef struct _tdstAllRetMicroSound tdstAllRetMicroSound;
-struct _tdstAllRetMicroSound{
-	td_pfn_rRetSoundCoord		X,Y,Z,VX,VY,VZ;
-	td_pfn_rRetSoundCoord		DNX,DNY,DNZ,DTX,DTY,DTZ;
-	td_pfn_lRetSoundLong		Filtre;
-};
-
 void __cdecl SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOffFactor fct);
 /* 0x004535D0 */
 void __cdecl SND_fn_vSetInfoForTypeSound(long type,td_pfn_vCopyString fct);
@@ -202,29 +189,38 @@ void __cdecl fn_vUpdateTypeObjectSoundInfos(tdstAllRetObjectSound *ptrfct,
 void __stdcall SND_fn_vInitThreadSnd(void);                        /* 0x00454A00 */
 void __stdcall SND_fn_vDesInitThreadSnd(void);                     /* 0x00454A40 */
 void __stdcall SND_fn_vMouchardThreadsnd(char *szFile, long lLine);/* 0x00454A70 */
-void __stdcall SND_pc_fn_vMouchardErrorDisplay(char *szFile, long lLine); /* 0x00454AA0 */
+void __stdcall SND_PC_fn_vMouchardErrorDisplay(char *szFile, long lLine); /* 0x00454AA0 */
 void __stdcall SND_fn_vEnterCriticalSectionThreadSnd_(void);       /* 0x00454AD0 */
 int  __stdcall SND_fn_bTryToEnterCriticalSectionThreadSnd(void);   /* 0x00454B70 */
 int  __stdcall SND_fn_bEnterCriticalSectionForDriverThreadSnd(void); /* 0x00454D30 */
 void __stdcall SND_fn_vQuitCriticalSectionThreadSnd(void);         /* 0x00454C20 */
 void __stdcall SND_fn_vWaitForValueThreadSnd(unsigned long *p_ulValue,
                                              unsigned long ulExpected); /* 0x00454C40 */
-void __cdecl   SND_pc_fn_vInitErrorDisplayCs(void);                /* 0x00454C80 */
-void __cdecl   SND_pc_fn_vDesInitErrorDisplayCs(void);             /* 0x00454CA0 */
+void __cdecl   SND_PC_fn_vInitErrorDisplayCs(void);                /* 0x00454C80 */
+void __cdecl   SND_PC_fn_vDesInitErrorDisplayCs(void);             /* 0x00454CA0 */
 void __stdcall SND_fn_vEnterCriticalSectionForErrorDisplay(void);  /* 0x00454CE0 */
 void __stdcall SND_fn_vQuitCriticalSectionForErrorDisplay(void);   /* 0x00454D10 */
 
-SndBool __stdcall SND_pc_fn_bNop0(void);                       /* 0x00454F30 */
+SndBool __stdcall SND_PC_fn_bNop0(void);                       /* 0x00454F30 */
 #ifdef WIN32
-void __cdecl SND_pc_fn_vLoadCanFreeDataMPEG(HMODULE hModule);  /* 0x00455D80 */
-void __cdecl SND_pc_fn_vLoadSxdProcs(HMODULE hModule);         /* 0x00455DC0 */
-void __cdecl SND_pc_fn_vLoadRecordProcs(HMODULE hModule);      /* 0x00456700 */
-void __cdecl SND_pc_fn_vLoadMidiCdProcs(HMODULE hModule);      /* 0x004568C0 */
-void __cdecl SND_pc_fn_vLoadDbgProcs(HMODULE hModule);         /* 0x00457040 */
-void __cdecl SND_pc_fn_vLoadCanFreeDataADPCM(HMODULE hModule); /* 0x00457470 */
+void __cdecl SND_PC_fn_vLoadCanFreeDataMPEG(HMODULE hModule);  /* 0x00455D80 */
+void __cdecl SND_PC_fn_vLoadSxdProcs(HMODULE hModule);         /* 0x00455DC0 */
+void __cdecl SND_PC_fn_vLoadRecordProcs(HMODULE hModule);      /* 0x00456700 */
+void __cdecl SND_PC_fn_vLoadMidiCdProcs(HMODULE hModule);      /* 0x004568C0 */
+void __cdecl SND_PC_fn_vLoadDbgProcs(HMODULE hModule);         /* 0x00457040 */
+void __cdecl SND_PC_fn_vLoadCanFreeDataADPCM(HMODULE hModule); /* 0x00457470 */
+
+extern HMODULE SND_PC_hModuleSxd;      /* 0x004B88D8 */
+extern HMODULE SND_PC_hModuleCd;       /* 0x004B88DC */
+extern HMODULE SND_PC_hModuleMpeg;     /* 0x004B88E0 */
+extern HMODULE SND_PC_hModuleDbg;      /* 0x004B88E4 */
+extern HMODULE SND_PC_hModuleAdpcm;    /* 0x004B88E8 */
+extern HMODULE SND_PC_hModuleRecord;   /* 0x004B88EC */
 #endif
-void __cdecl SND_pc_fn_vLoadSxdDistances(RollOffParam *p_stRollOff);   /* 0x00458B60 */
-void __cdecl SND_pc_fn_vLoadDriversFromIni(long *plAppInfo);   /* 0x00458CB0 */
+void __cdecl SND_PC_fn_vLoadSxdDistances(RollOffParam *p_stRollOff);   /* 0x00458B60 */
+void __cdecl SND_PC_fn_vLoadDriversFromIni(long *plAppInfo);   /* 0x00458CB0 */
+void __cdecl SND_PC_fn_vFreeDriverDlls(void);                  /* 0x00459360 */
+SndBool __stdcall SND_fn_bTestSnd_Win32(void);                 /* 0x0045B5C0 */
 
 void __cdecl   SND_fn_vCheckMemory(void);   /* 0x403290 */
 

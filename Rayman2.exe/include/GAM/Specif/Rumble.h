@@ -28,8 +28,8 @@
 /* Goal: The script's vibration request (three integers: a, b, c): frequency from a, power */
 /*       from b, c = 1 stops; kept for the frame's send */
 /**********************************************************************************************/
-extern AI_tdstNodeInterpret *__cdecl fn_p_stRumbleProcedure(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                            AI_tdstNodeInterpret *p_stTree);
+extern tdstNodeInterpret *__cdecl fn_p_stRumbleProcedure(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                            tdstNodeInterpret *p_stTree);
 
 /**********************************************************************************************/
 /* Name: GAM_fn_vSendRumble */

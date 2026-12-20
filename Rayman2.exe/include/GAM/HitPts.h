@@ -5,9 +5,7 @@
 #pragma once
 #endif
 
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
+#include "GAM/Header.h"
 struct tdstEngineObject_;
 
 #if defined(__cplusplus)

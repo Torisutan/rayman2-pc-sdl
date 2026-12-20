@@ -15,4 +15,6 @@ typedef unsigned char ACP_tdxBool;
 #define ACP_PC_RETAIL_LAYOUT
 #endif
 
+#include "HDL/HDL.h"
+
 #endif

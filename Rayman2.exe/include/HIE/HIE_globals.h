@@ -8,19 +8,18 @@
 #define EXTERN
 #endif
 
-EXTERN long HIE_g_lNbMatrixInStack;
-EXTERN unsigned char HIE_g_ucRenderMode;
-EXTERN unsigned char HIE_g_ucShadowIdx;
-EXTERN unsigned char HIE_g_ucMirrorIdx;
-EXTERN float HIE_g_xMirrorBlend;
-EXTERN int g_lActiveLightCount;
+extern unsigned char HIE_g_ucRenderMode;
+extern unsigned char HIE_g_ucShadowIdx;
+extern unsigned char HIE_g_ucMirrorIdx;
+extern float HIE_g_xMirrorBlend;
+EXTERN long gs_CurrentNumberOfLightInViewport;   /* 0x00503D4C */
 #include "acp_base.h"
-/* 0x005115C9 */
-EXTERN ACP_tdxBool bViewingInMirror;
-EXTERN long HIE_g_lNbMatrixInCameraStack;
-EXTERN unsigned char HIE_g_ucContext;
-EXTERN short HIE_g_xFixIndex;
-EXTERN short HIE_g_xFixIndexSave;
+
+EXTERN ACP_tdxBool bViewingInMirror;	/* 0x005115C9 */
+extern long HIE_g_lNbMatrixInCameraStack;
+extern unsigned char g_ucContext;
+extern ACP_tdxIndex g_xFixIndex;
+extern ACP_tdxIndex g_xFixIndexSave;
 
 #endif
 
@@ -31,5 +30,6 @@ EXTERN short HIE_g_xFixIndexSave;
 #define EXTERN
 #endif
 
-EXTERN void * HIE_g_hCurrentMatrix;
-EXTERN void * HiePick_GeoHandle;
+EXTERN struct GEO_tdstGeometricObject_ * GeoHandle;
+/* 0x00514D60 */
+extern MTH_tdxReal VoidReal;

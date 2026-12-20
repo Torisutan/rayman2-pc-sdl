@@ -2,6 +2,13 @@
 
 #include "AI/AI_types.h"
 #include "MTH/MTH3D.h"
+#include "AI/ConvCst.h"
+#include "AI/GSParam.h"
+
+typedef struct tdstActionParam_
+{
+  AI_tduGetSetParam a_uParam[C_MAX_NB_PARAM];
+} tdstActionParam;
 
 /* 0x00487E60 */
 long __cdecl fn_lGetActionParamlValue(unsigned char ucN, HIE_tdstSuperObject *p_SuperObjPerso);

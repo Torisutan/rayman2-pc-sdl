@@ -12,7 +12,7 @@
 #include <string.h>
 
 #include "GAM/GAM_types.h"
-#include "GAM/MS_Micro.h"
+#include "GAM/Actions/MS_Micro.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstMicro, retail layout (0x08 bytes) */

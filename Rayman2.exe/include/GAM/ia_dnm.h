@@ -7,7 +7,7 @@
 
 #include "SPO/HieHand.h"
 #include "HDL/HDL.h"
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 
 struct DNM_stParsingDatas;
 
@@ -15,17 +15,12 @@ struct DNM_stParsingDatas;
 #define CPA_EXPORT
 #endif
 
-#undef EXTERN
-#if !defined(D_GAM_VariableDefine)
-#define EXTERN extern
-#else
-#define EXTERN
-#endif
+#include "GAM/Header.h"
 
 typedef
-	struct DNM_tdstDynamics_ *(* tdpfnDynamicFunction)
+	struct DNM_stDynamics *(* tdpfnDynamicFunction)
 	(
-		struct DNM_tdstDynamics_ *_p_stDynamics,
+		struct DNM_stDynamics *_p_stDynamics,
         HIE_tdxHandleToSuperObject _hSupObj,
         struct DNM_stParsingDatas *_p_stParsingDatas,
 		DNM_tdxHandleToMecIdentityCard _h_MecIdCard,
@@ -35,7 +30,7 @@ typedef
 #define C_NumberOfMechanics 2
 EXTERN tdpfnDynamicFunction g_a_pfnDynamicFunction[C_NumberOfMechanics];
 
-void InitArrayOfDynamicFunction(struct DNM_tdstDynamics_* (**)(struct DNM_tdstDynamics_*,HIE_tdxHandleToSuperObject,struct DNM_stParsingDatas *,DNM_tdxHandleToMecIdentityCard,MTH_tdxReal) );
+void InitArrayOfDynamicFunction(struct DNM_stDynamics* (**)(struct DNM_stDynamics*,HIE_tdxHandleToSuperObject,struct DNM_stParsingDatas *,DNM_tdxHandleToMecIdentityCard,MTH_tdxReal) );
 
 DNM_tdxHandleToMecIdentityCard  fn_h_GetCurrentDNMIdCard(HIE_tdxHandleToSuperObject p_SuperObjPerso);
 void fn_vTransferSpeedInformationPLA_DNM(HIE_tdxHandleToSuperObject p_stSuperObj,short sLastFrame);

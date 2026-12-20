@@ -26,7 +26,7 @@
 #include <string.h>
 
 #include "ALW/ALW.h"
-#include "ALW/ALW_globals.h"
+#include "GAM/Specif/PC_Session.h"
 #include "AI/AI_types.h"
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
@@ -46,7 +46,7 @@
 #define C_ulAlwaysActiveNextBrother     0x04
 #define C_lMaxAlwaysActive              0x10000
 
-/* tdstEngineObject and AI_tdstBrain, retail layout: the generated always's mind */
+/* tdstEngineObject and struct tdstBrain_, retail layout: the generated always's mind */
 #define C_ulSizeofCharacter             0x38
 #define C_ulCharacterBrain              0x0C
 #define C_ulBrainMind                   0x00
@@ -60,7 +60,7 @@ static unsigned long gs_ulAlwaysMindSize;     /* this level's size of a generate
 unsigned long fn_ulGetSizeOfMindWithoutAIModel(AI_tdxHandleToMind p_stMind)
 {
     unsigned long ulSize = 0;
-    AI_tdstIntelligence *p_stIntelligenceOrReflex;
+    tdstIntelligence *p_stIntelligenceOrReflex;
 
     if (p_stMind == NULL)
         return 0;
@@ -70,17 +70,17 @@ unsigned long fn_ulGetSizeOfMindWithoutAIModel(AI_tdxHandleToMind p_stMind)
     p_stIntelligenceOrReflex = AI_M_p_stGetIntelligence(p_stMind);
     if (p_stIntelligenceOrReflex != NULL)
     {
-        ulSize += sizeof(AI_tdstIntelligence);
-        ulSize += sizeof(AI_tdstActionTable);
-        ulSize += sizeof(AI_tdstActionTableEntry) * AI_M_ActionTableNbEntries(p_stIntelligenceOrReflex);
+        ulSize += sizeof(tdstIntelligence);
+        ulSize += sizeof(tdstActionTable);
+        ulSize += sizeof(tdstActionTableEntry) * M_ActionTableNbEntries(p_stIntelligenceOrReflex);
     }
     /* Reflex structure */
     p_stIntelligenceOrReflex = AI_M_p_stGetReflex(p_stMind);
     if (p_stIntelligenceOrReflex != NULL)
     {
-        ulSize += sizeof(AI_tdstIntelligence);
-        ulSize += sizeof(AI_tdstActionTable);
-        ulSize += sizeof(AI_tdstActionTableEntry) * AI_M_ActionTableNbEntries(p_stIntelligenceOrReflex);
+        ulSize += sizeof(tdstIntelligence);
+        ulSize += sizeof(tdstActionTable);
+        ulSize += sizeof(tdstActionTableEntry) * M_ActionTableNbEntries(p_stIntelligenceOrReflex);
     }
     /* DsgMem */
     if (p_stMind->p_stAIModel != NULL && AI_M_GetDsgVarModel(p_stMind) != NULL && M_GetDsgVarSize(p_stMind) != 0)
@@ -110,7 +110,7 @@ static void fn_vWideInitMindForAlways(SNA_tdxWideAddress _xEngineObjects, unsign
     {
         if (hModel->p_stAlwaysObject == NULL || hModel->p_stAlwaysObject->h_Brain == NULL)
             continue;
-        hMind = ((AI_tdstBrain *)hModel->p_stAlwaysObject->h_Brain)->p_stMind;
+        hMind = ((struct tdstBrain_ *)hModel->p_stAlwaysObject->h_Brain)->p_stMind;
         ulTmpSize = fn_ulGetSizeOfMindWithoutAIModel(hMind);
         if (ulTmpSize > gs_ulAlwaysMindSize)
             gs_ulAlwaysMindSize = ulTmpSize;

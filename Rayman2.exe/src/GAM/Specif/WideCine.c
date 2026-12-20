@@ -12,7 +12,7 @@
 #include <string.h>
 
 #include "GAM/GAM_types.h"
-#include "GAM/cineinfo.h"
+#include "GAM/Actions/cineinfo.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstCineinfo, retail layout (0x180 bytes) */

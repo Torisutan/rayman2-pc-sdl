@@ -4,13 +4,11 @@
 #include "LST/LstDef2.h"
 #include "HIE/HIE_types.h"
 #include "SND/sndtype.h"
+#include "SCT/SectHand.h"
 
-typedef struct SECT_tdstListOfSOCharacters_ *SECT_tdxHandleOfElementLstCharacter;
 LST2_M_DynamicUseListOf(SECT_tdxHandleOfElementLstCharacter);
 
-typedef struct SECT_tdstListOfStaticLights_ *SECT_tdxHandleOfElementLstStaticLights;
 LST2_M_StaticUseListOf(SECT_tdxHandleOfElementLstStaticLights);
-typedef struct SECT_tdstListOfDNMLights_ *SECT_tdxHandleOfElementLstDNMLights;
 LST2_M_DynamicUseListOf(SECT_tdxHandleOfElementLstDNMLights);
 
 struct SECT_tdstListOfSOCharacters_
@@ -30,13 +28,6 @@ struct SECT_tdstListOfDNMLights_
     struct GLI_tdstLight_ *hDNMLights;
     LST2_M_DynamicElementDeclaration(SECT_tdxHandleOfElementLstDNMLights)
 };
-
-typedef struct SECT_tdstSector_* SECT_tdxHandleOfSectorObject;
-typedef struct SECT_tdstListOfSOSectorsInGraphicInteraction_* SECT_tdxHandleOfElementLstGraphicInteraction;
-typedef struct SECT_tdstListOfSOSectorsInCollisionInteraction_* SECT_tdxHandleOfElementLstCollisionInteraction;
-typedef struct SECT_tdstListOfSOSectorsInActivityInteraction_* SECT_tdxHandleOfElementLstActivityInteraction;
-typedef struct SECT_tdstListOfSOSectorsInSoundInteraction_ * SECT_tdxHandleOfElementLstSoundInteraction;
-typedef struct SCT_tdstListOfSoundEvent_* SCT_tdxHandleOfLstSoundEvent;
 
 LST2_M_StaticUseListOf(SECT_tdxHandleOfElementLstSoundInteraction);
 LST2_M_StaticUseListOf(SECT_tdxHandleOfElementLstActivityInteraction);
@@ -133,12 +124,15 @@ void __cdecl SECT_fn_vIsolateCharListNode(void *_hNode);                        
 void __cdecl SECT_fn_vAddTailDNMLightsListNode(HIE_tdstSuperObject *, SECT_tdxHandleOfElementLstDNMLights);   /* 0x44c210 */
 
 /* 0x0044B410 */
-struct POS_tdstCompletePosition_;
+struct POS_stCompletePosition;
 struct MTH3D_tdstVector_;
-void __cdecl SCT_fn_vGetSymMatrixOfCameraInMirror(struct POS_tdstCompletePosition_ *_p_stSourceMatrix,
-                                            struct POS_tdstCompletePosition_ *_p_stMirrorMatrix,
+void __cdecl SCT_fn_vGetSymMatrixOfCameraInMirror(struct POS_stCompletePosition *_p_stSourceMatrix,
+                                            struct POS_stCompletePosition *_p_stMirrorMatrix,
                                             struct MTH3D_tdstVector_         *_p_stReflectedPoint,
                                             struct MTH3D_tdstVector_         *_p_stPlaneNormal,
                                             struct MTH3D_tdstVector_         *_p_stPlanePoint);
+
+/* 0x005040D4 */
+extern float SCT_PC_g_xMirrorHeightOffset;
 
 #endif

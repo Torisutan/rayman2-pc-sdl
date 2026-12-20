@@ -1,13 +1,13 @@
 #include <stddef.h>
 
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 #include "HIE/HIE_types.h"
 #include "POS/POS_types.h"
 #include "AI/AI_types.h"
 #include "AI/AI_globals.h"
 #include "AI/CAM_Base.h"
 #include "GAM/GAM_types.h"
-#include "GAM/cineinfo.h"
+#include "GAM/Actions/cineinfo.h"
 #include "GAM/TYPECAM.H"
 #include "GAM/Actions/SectInfo.h"
 #include "AI/StrIntel.h"
@@ -21,8 +21,7 @@ struct tdstCineinfo_;
 
 #include "AI/CAM_Tool.h"
 #include "AI/CAM_Vis.h"
-
-#define cCanTestStatic                    AI_CAM_gs_cCanTestStatic
+#include "GAM/Macros.h"
 
 extern char cRefAxisIsAlreadyComputed;   /* 0x004E92FD */
 
@@ -96,8 +95,8 @@ MTH3D_tdstVector *__cdecl CAM_fn_p_stGetAVectorParameter
 }
 
 /* 0x00488590 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdstSuperObject        *hCamera;
     MS_tdxHandleToCineinfo      hCineInfo;
@@ -151,12 +150,11 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
 }
 
 /* 0x004886A0 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdstSuperObject *hCamera;
     MS_tdxHandleToCineinfo hCineInfo;
-    AI_tdstNodeInterpret *p_stNext;
     long                 lCurrentValue;
     MTH_tdxReal         *p_xInitialValue = NULL;
     MTH_tdxReal         *p_xCurrentValue = NULL;
@@ -164,12 +162,11 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
     MTH_tdxReal         *p_xVisValue = NULL;
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hCamera);
 
     hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+	M_EvalNextParameter(p_stValue);
     lCurrentValue = M_GetSetParam_lValue(p_stValue);
 
     switch (eFuncId)
@@ -298,101 +295,117 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
         break;
     }
 
-    p_stValue->uParam.xValue = CAM_fn_xGetARealParameter(hCineInfo, p_xInitialValue,
-                                                         p_xCurrentValue, p_xWorkValue, p_xVisValue, lCurrentValue);
-    p_stValue->eType = 8;
-    return p_stNext;
+	M_Full_GetSetParam_Float
+	(
+		p_stValue,
+		CAM_fn_xGetARealParameter
+		(
+			hCineInfo,
+			p_xInitialValue,
+			p_xCurrentValue,
+			p_xWorkValue,
+			p_xVisValue,
+			lCurrentValue
+		)
+	);
+	return(p_stTree);
 }
 
 /* 0x004889C0 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetTargetedSuperObject(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stGetTargetedSuperObject(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    HIE_tdstSuperObject *hCamera;
-    MS_tdxHandleToCineinfo hCineInfo;
-    HIE_tdstSuperObject *hSuperObjectTargeted;
-    AI_tdstNodeInterpret *p_stNext;
-    long                 lCurrentValue;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
-    hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
+	HIE_tdstSuperObject	*hCamera;
+	MS_tdxHandleToCineinfo		hCineInfo;
+	HIE_tdstSuperObject	*hSuperObjectTargeted;
+	long						lCurrentValue;
+	enum tdeFuncId_				eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    lCurrentValue = M_GetSetParam_lValue(p_stValue);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hCamera);
 
-    if (lCurrentValue == 1)
-    {
-        if (hCineInfo->ucVolIAFlags & C_VolIAFlags_CurrentAlreadyCopiedInWork)
-            hSuperObjectTargeted = hCineInfo->hWork->hSuperObjectTargeted;
-        else
-            hSuperObjectTargeted = hCineInfo->hCurrent->hSuperObjectTargeted;
-    }
-    else if (lCurrentValue == -1)
-    {
-        hSuperObjectTargeted = hCineInfo->hInit->hSuperObjectTargeted;
-    }
-    else
-    {
-        if (hCineInfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
-            hSuperObjectTargeted = hCineInfo->hVisibility->hSuperObjectTargeted;
-        else
-            hSuperObjectTargeted = hCineInfo->hCurrent->hSuperObjectTargeted;
-    }
+	hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
 
-    p_stValue->uParam.p_stEngObjValue = (hSuperObjectTargeted == NULL) ? NULL :
-        ((hSuperObjectTargeted->ulTypeOfLinkedObject != AI_C_HIE_C_ulActor) ? NULL :
-         hSuperObjectTargeted->hLinkedObject.p_Void);
-    p_stValue->eType = 0x0b;
-    return p_stNext;
+	M_EvalNextParameter(p_stValue);
+	lCurrentValue = M_GetSetParam_lValue(p_stValue);
+
+	if (lCurrentValue == 1)
+	{
+		if (hCineInfo->ucVolIAFlags & C_VolIAFlags_CurrentAlreadyCopiedInWork)
+			hSuperObjectTargeted = hCineInfo->hWork->hSuperObjectTargeted;
+		else
+			hSuperObjectTargeted = hCineInfo->hCurrent->hSuperObjectTargeted;
+	}
+	else if(lCurrentValue == -1)
+	{
+		hSuperObjectTargeted = hCineInfo->hInit->hSuperObjectTargeted;
+	}
+	else
+	{
+		if (hCineInfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
+			hSuperObjectTargeted = hCineInfo->hVisibility->hSuperObjectTargeted;
+		else
+			hSuperObjectTargeted = hCineInfo->hCurrent->hSuperObjectTargeted;
+	}
+
+	M_Full_GetSetParam_Perso
+	(
+		p_stValue,
+		hSuperObjectTargeted
+	);
+
+	return(p_stTree);
 }
 
 /* 0x00488A80 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetTypeOfViewport(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stGetTypeOfViewport(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    HIE_tdstSuperObject *hCamera;
-    MS_tdxHandleToCineinfo hCineInfo;
-    AI_tdstNodeInterpret *p_stNext;
-    long                 lTypeOfViewport;
-    long                 lCurrentValue;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hCamera);
-    hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
+	HIE_tdstSuperObject	*hCamera;
+	MS_tdxHandleToCineinfo		hCineInfo;
+	long						lTypeOfViewport;
+	long						lCurrentValue;
+	enum tdeFuncId_				eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    lCurrentValue = M_GetSetParam_lValue(p_stValue);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hCamera);
 
-    if (lCurrentValue == 1)
-    {
-        if (hCineInfo->ucVolIAFlags & C_VolIAFlags_CurrentAlreadyCopiedInWork)
-            lTypeOfViewport = (long)(hCineInfo->hWork->eTypeOfViewport);
-        else
-            lTypeOfViewport = (long)(hCineInfo->hCurrent->eTypeOfViewport);
-    }
-    else if (lCurrentValue == -1)
-    {
-        lTypeOfViewport = (long)(hCineInfo->hInit->eTypeOfViewport);
-    }
-    else
-    {
-        if (hCineInfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
-            lTypeOfViewport = (long)(hCineInfo->hVisibility->eTypeOfViewport);
-        else
-            lTypeOfViewport = (long)(hCineInfo->hCurrent->eTypeOfViewport);
-    }
+	hCineInfo = M_GetMSHandle(hCamera, Cineinfo);
 
-    M_Full_GetSetParam_Integer(p_stValue, lTypeOfViewport);
-    return p_stNext;
+	M_EvalNextParameter(p_stValue);
+	lCurrentValue = M_GetSetParam_lValue(p_stValue);
+
+	if (lCurrentValue == 1)
+	{
+		if (hCineInfo->ucVolIAFlags & C_VolIAFlags_CurrentAlreadyCopiedInWork)
+			lTypeOfViewport = (long)(hCineInfo->hWork->eTypeOfViewport);
+		else
+			lTypeOfViewport = (long)(hCineInfo->hCurrent->eTypeOfViewport);
+	}
+	else if(lCurrentValue == -1)
+	{
+		lTypeOfViewport = (long)(hCineInfo->hInit->eTypeOfViewport);
+	}
+	else
+	{
+		if (hCineInfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
+			lTypeOfViewport = (long)(hCineInfo->hVisibility->eTypeOfViewport);
+		else
+			lTypeOfViewport = (long)(hCineInfo->hCurrent->eTypeOfViewport);
+	}
+
+	M_Full_GetSetParam_Integer
+	(
+		p_stValue,
+		lTypeOfViewport
+	);
+	return(p_stTree);
 }
 extern char cNoDynChangeTheta;           /* 0x004E92FC */
 
 /* 0x00488B50 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hCamera;
@@ -406,15 +419,18 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
     hCamCineinfo = M_GetMSHandle(hCamera, SectInfo);
     hCurrentSectorCamera = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(hCamCineinfo);
 
-    lType = (long)fn_cGetSectorCameraType(hCurrentSectorCamera);
-    p_stValue->uParam.lValue = lType;
-    p_stValue->eType = 6;
-    return p_stTree;
+	lType = (long) fn_cGetSectorCameraType(hCurrentSectorCamera);
+	M_Full_GetSetParam_Integer
+	(
+		p_stValue,
+		lType
+	);
+	return(p_stTree);
 }
 
 /* 0x00488BB0 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
@@ -439,8 +455,8 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
 }
 
 /* 0x00488CB0 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject *hCamera;
@@ -471,16 +487,13 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
 
     stStruct.hCineinfoWork->uwIAFlags = uwMemoFlags;
 
-    MTH3D_M_vCopyVector((MTH3D_tdstVector *)p_stValue->uParam.a_xVectorValue, &stStruct.stCptPos.stTarget);
-    p_stValue->eType = 0x15;
+    M_Full_GetSetParam_p_stVertex(p_stValue,&stStruct.stCptPos.stTarget);
     return p_stTree;
 }
-#define AI_CAM_c_RefAxisIsAlreadyComputed cRefAxisIsAlreadyComputed
-#define AI_CAM_c_NoDynChangeTheta         cNoDynChangeTheta
 
 /* 0x00488DC0 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeCurrentTarget(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stComputeCurrentTarget(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdstSuperObject    *hCamera;
     MS_tdxHandleToCineinfo  hCineInfo;
@@ -502,8 +515,8 @@ AI_tdstNodeInterpret *__cdecl CAM_fn_p_stComputeCurrentTarget(
 }
 
 /* 0x00488E20 */
-AI_tdstNodeInterpret *__cdecl CAM_fn_p_stGetBestPos(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl CAM_fn_p_stGetBestPos(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdstSuperObject    *hCamera;
     struct tdstCineinfo_   *hCineinfo;

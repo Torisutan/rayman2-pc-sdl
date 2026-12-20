@@ -81,6 +81,13 @@ __inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetNextActivityN
 
 extern CPA_EXPORT BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSectorObject _hSector);
 
+extern CPA_EXPORT void SCT_fn_vSendSectorWhereIAmToViewport(
+	MTH3D_tdstVector *_p_stAbsolutePositionOfCamera,
+  struct GLD_tdstViewportAttributes_ *_p_stVpt,
+  HIE_tdstSuperObject *   _hSprObjSector ,
+  long _lDrawMask
+);
+
 /* 0x0044B740 */
 extern CPA_EXPORT void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
 	MTH3D_tdstVector *_p_stAbsolutePositionOfCamera,
@@ -90,6 +97,20 @@ extern CPA_EXPORT void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
 	HIE_tdstSuperObject *_hSprObjSector ,
 	long _lDrawMask
 );
+
+extern void SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
+	struct GLD_tdstViewportAttributes_ *_p_stVpt,
+	HIE_tdstSuperObject *_hSprObjSector
+);
+
+extern CPA_EXPORT void SCT_fn_vTestChangeSectorWithHistory(
+                                                            MTH3D_tdstVector *_p_stBeforeAbsolutePosition,
+                                                            MTH3D_tdstVector *_p_stAfterAbsolutePosition,
+                                                            HIE_tdstSuperObject **_p_hSectorSOWhereIWas
+                                                          );
+
+/* 0x0044ADB0 */
+extern CPA_EXPORT void SCT_fn_vInitMaterialForGoThrough(void);
 
 /* 0x0044C2C0 */
 extern CPA_EXPORT ACP_tdxBool SECT_fn_bIsThisSectorVirtual (HIE_tdstSuperObject *_hSprObjSector);

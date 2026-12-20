@@ -29,8 +29,8 @@ extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;
 static MTH3D_tdstMatrix *POS_fn_p_stGetBlendRotation(POS_tdstCompletePosition *_hMatrix)
 {
     if (_hMatrix->ulType < POS_C_ulRotationMatrixFlag)
-        return &POS_g_p_stIdentityMatrix->stRotationMatrix;
-    return &_hMatrix->stRotationMatrix;
+        return &POS_g_p_stIdentityMatrix->stRotationMatrixPriv;
+    return &_hMatrix->stRotationMatrixPriv;
 }
 
 /*
@@ -42,7 +42,7 @@ static MTH3D_tdstMatrix *POS_fn_p_stGetBlendTransform(POS_tdstCompletePosition *
 {
     if (_hMatrix->ulType < POS_C_ulCompleteMatrixFlag)
         return POS_fn_p_stGetBlendRotation(_hMatrix);
-    return &_hMatrix->stTransformMatrix;
+    return &_hMatrix->stTransformMatrixPriv;
 }
 
 /*
@@ -75,7 +75,7 @@ unsigned char POS_fn_bIsBlendJump(POS_tdstCompletePosition *_hPrev,
 {
     MTH3D_tdstVector stMove;
 
-    MTH3D_M_vSubVector(&stMove, &_hNext->stTranslationVector, &_hPrev->stTranslationVector);
+    MTH3D_M_vSubVector(&stMove, &_hNext->stTranslationVectorPriv, &_hPrev->stTranslationVectorPriv);
     if (MTH_M_bGreater(MTH3D_M_xSqrVector(&stMove), _xMaxSqrMove))
         return 1;
     if (_hPrev->ulType < POS_C_ulRotationMatrixFlag && _hNext->ulType < POS_C_ulRotationMatrixFlag)
@@ -97,13 +97,13 @@ void POS_fn_vBlendPosition(POS_tdstCompletePosition *_hDest,
     MTH3D_tdstMatrix *p_stPrevRot, *p_stNextRot, *p_stPrevTrf, *p_stNextTrf;
     MTH_tdxReal xTrace;
 
-    MTH3D_M_vLinearInterpolVector(&_hDest->stTranslationVector,
-                                  &_hPrev->stTranslationVector, &_hNext->stTranslationVector, _xFactor);
+    MTH3D_M_vLinearInterpolVector(&_hDest->stTranslationVectorPriv,
+                                  &_hPrev->stTranslationVectorPriv, &_hNext->stTranslationVectorPriv, _xFactor);
 
     if (_hPrev->ulType < POS_C_ulRotationMatrixFlag && _hNext->ulType < POS_C_ulRotationMatrixFlag)
     {
-        _hDest->stRotationMatrix  = POS_g_p_stIdentityMatrix->stRotationMatrix;
-        _hDest->stTransformMatrix = POS_g_p_stIdentityMatrix->stTransformMatrix;
+        _hDest->stRotationMatrixPriv  = POS_g_p_stIdentityMatrix->stRotationMatrixPriv;
+        _hDest->stTransformMatrixPriv = POS_g_p_stIdentityMatrix->stTransformMatrixPriv;
         _hDest->ulType = POS_C_ulTranslationMatrixFlag;
         return;
     }
@@ -113,17 +113,17 @@ void POS_fn_vBlendPosition(POS_tdstCompletePosition *_hDest,
     xTrace = POS_fn_xGetBlendTrace(_hPrev, _hNext);
     if (MTH_M_bLess(xTrace, POS_C_xBlendMinTrace))
     {
-        _hDest->stRotationMatrix  = _hNext->stRotationMatrix;
-        _hDest->stTransformMatrix = _hNext->stTransformMatrix;
+        _hDest->stRotationMatrixPriv  = _hNext->stRotationMatrixPriv;
+        _hDest->stTransformMatrixPriv = _hNext->stTransformMatrixPriv;
         _hDest->ulType = _hNext->ulType;
         if (_hDest->ulType < POS_C_ulRotationMatrixFlag)
             _hDest->ulType = POS_C_ulTranslationMatrixFlag;
         return;
     }
 
-    MTH3D_M_vLinearInterpolVector(&_hDest->stRotationMatrix.stCol_0, &p_stPrevRot->stCol_0, &p_stNextRot->stCol_0, _xFactor);
-    MTH3D_M_vLinearInterpolVector(&_hDest->stRotationMatrix.stCol_1, &p_stPrevRot->stCol_1, &p_stNextRot->stCol_1, _xFactor);
-    MTH3D_M_vLinearInterpolVector(&_hDest->stRotationMatrix.stCol_2, &p_stPrevRot->stCol_2, &p_stNextRot->stCol_2, _xFactor);
+    MTH3D_M_vLinearInterpolVector(&_hDest->stRotationMatrixPriv.stCol_0, &p_stPrevRot->stCol_0, &p_stNextRot->stCol_0, _xFactor);
+    MTH3D_M_vLinearInterpolVector(&_hDest->stRotationMatrixPriv.stCol_1, &p_stPrevRot->stCol_1, &p_stNextRot->stCol_1, _xFactor);
+    MTH3D_M_vLinearInterpolVector(&_hDest->stRotationMatrixPriv.stCol_2, &p_stPrevRot->stCol_2, &p_stNextRot->stCol_2, _xFactor);
     _hDest->ulType = POS_C_ulRotationMatrixFlag;
     POS_fn_vNormalizeMatrix(_hDest);
 
@@ -131,9 +131,9 @@ void POS_fn_vBlendPosition(POS_tdstCompletePosition *_hDest,
     {
         p_stPrevTrf = POS_fn_p_stGetBlendTransform(_hPrev);
         p_stNextTrf = POS_fn_p_stGetBlendTransform(_hNext);
-        MTH3D_M_vLinearInterpolVector(&_hDest->stTransformMatrix.stCol_0, &p_stPrevTrf->stCol_0, &p_stNextTrf->stCol_0, _xFactor);
-        MTH3D_M_vLinearInterpolVector(&_hDest->stTransformMatrix.stCol_1, &p_stPrevTrf->stCol_1, &p_stNextTrf->stCol_1, _xFactor);
-        MTH3D_M_vLinearInterpolVector(&_hDest->stTransformMatrix.stCol_2, &p_stPrevTrf->stCol_2, &p_stNextTrf->stCol_2, _xFactor);
+        MTH3D_M_vLinearInterpolVector(&_hDest->stTransformMatrixPriv.stCol_0, &p_stPrevTrf->stCol_0, &p_stNextTrf->stCol_0, _xFactor);
+        MTH3D_M_vLinearInterpolVector(&_hDest->stTransformMatrixPriv.stCol_1, &p_stPrevTrf->stCol_1, &p_stNextTrf->stCol_1, _xFactor);
+        MTH3D_M_vLinearInterpolVector(&_hDest->stTransformMatrixPriv.stCol_2, &p_stPrevTrf->stCol_2, &p_stNextTrf->stCol_2, _xFactor);
         _hDest->ulType = POS_C_ulCompleteMatrixFlag;
     }
 }

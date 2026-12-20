@@ -1,13 +1,14 @@
 #ifndef __TEXTFRMT_H__
 #define __TEXTFRMT_H__
 
+#if _MSC_VER >= 1000
+#pragma once
+#endif
+
+#include "GAM/Header.h"
 #ifdef WIN32
 #include <windows.h>
 #endif
-#include "acp_base.h"
-#include "MTH/MTH_types.h"
-#include "SPO/HieHand.h"
-#include "GAM/GAMHandl.h"
 
 #if defined(__cplusplus)
 extern "C"

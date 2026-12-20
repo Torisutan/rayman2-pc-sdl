@@ -45,7 +45,7 @@ void SHW_fn_vSetShadowCaster(struct HIE_tdstSuperObject_ *hCharacter)
 void SHW_fn_vInitShadowView(void)
 {
 #if defined(USE_GLI_HW)
-    HIE_tdstSuperObject *hMainActor = GAM_PC_g_hMainCharacterSO;
+    HIE_tdstSuperObject *hMainActor = g_stEngineStructure.g_hMainActor;
     POS_tdstCompletePosition *p_stMatrix;
     GLI_tdstHwMatrix stShadow;
     float xHalf = SHW_C_xShadowViewHalfSize;
@@ -58,13 +58,13 @@ void SHW_fn_vInitShadowView(void)
         GLI_fn_vHwSetShadowView(NULL);
         return;
     }
-    xTop = p_stMatrix->stTranslationVector.xZ + SHW_C_xShadowViewAbove;
+    xTop = p_stMatrix->stTranslationVectorPriv.xZ + SHW_C_xShadowViewAbove;
     memset(&stShadow, 0, sizeof(stShadow));
     stShadow.a16_xValue[0] = 1.0f / xHalf;
     stShadow.a16_xValue[5] = 1.0f / xHalf;
     stShadow.a16_xValue[10] = -1.0f / xDepth;
-    stShadow.a16_xValue[12] = -p_stMatrix->stTranslationVector.xX / xHalf;
-    stShadow.a16_xValue[13] = -p_stMatrix->stTranslationVector.xY / xHalf;
+    stShadow.a16_xValue[12] = -p_stMatrix->stTranslationVectorPriv.xX / xHalf;
+    stShadow.a16_xValue[13] = -p_stMatrix->stTranslationVectorPriv.xY / xHalf;
     stShadow.a16_xValue[14] = xTop / xDepth;
     stShadow.a16_xValue[15] = 1.0f;
     GLI_fn_vHwSetShadowView(&stShadow);

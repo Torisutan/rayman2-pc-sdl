@@ -11,8 +11,6 @@
 #include "MTH/MTH_flt.h"
 #include "AI/AI_globals.h"
 
-#define cCanTestStatic                    AI_CAM_gs_cCanTestStatic
-
 #include "MEC/DNMMth.h"
 
 #include "SCT/SectExt.h"
@@ -27,30 +25,17 @@
 #include "GAM/Actions/SectInfo.h"
 #include "GAM/Actions/CollSet.h"
 
-char CAM_fn_cIsSectorInCollisionList(HIE_tdxHandleToSuperObject _hFirstSector, HIE_tdxHandleToSuperObject _hTestSector);
-char CAM_fn_cSendSegmentInDynamicWorld(MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stDest, HIE_tdxHandleToSuperObject _hSector, HIE_tdxHandleToSuperObject _hCamera);
-char CAM_fn_cSendSegment(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stDest);
-char CAM_fn_cSendMultiSegment(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stSourcePos, MTH3D_tdstVector *_p_stTargetPos, MTH_tdxReal _xRadiusCamera, MTH_tdxReal _xRadiusTarget, long _lNbRay);
-char CAM_fn_cCameraCantGo(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stSourcePos, MTH3D_tdstVector *_p_stTargetPos);
-char CAM_fn_cCameraCantSee(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stSourcePos, MTH3D_tdstVector *_p_stTargetPos);
-
 #include "AI/CAM_Vis.h"
-
-#pragma optimize("y", off)
-#pragma optimize("", on)
 
 #define CAM_C_xEpsilonLastMove  ((MTH_tdxReal)1.0e-4f)
 
 #include "AI/CAM_Tool.h"
 
-void CAM_fn_vComputeRefAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stRefAxis);
-
 /* 0x004E9280 */
 struct tdstInternalStructurCineinfo_		gst_Ideal;
 
-#undef MTH_M_xRealToLongRound
-#define MTH_M_xRealToLongRound(A)               \
- (long) ( (long)(A*2.0F)-(long)(A) )
+/* 0x004A544C */
+char	cCanTestStatic = 1;
 
 unsigned short		guw_NbVectorArrayCpt = 0;
 typedef struct
@@ -61,9 +46,6 @@ typedef struct
 tdst_PosPound gast_VectorArrayCpt[256];
 
 #include "MEC/DNMRepor.h"
-
-extern char cJustBetterPos;
-char CAM_fn_cFindNewGoodIdealPos(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stComputeVector, char _cMode);
 
 char CAM_fn_cIsSectorInCollisionList(HIE_tdxHandleToSuperObject	_hFirstSector, HIE_tdxHandleToSuperObject _hTestSector)
 {
@@ -418,7 +400,7 @@ char CAM_fn_cCameraCantGo
 	);
 }
 
-static char CAM_fn_cCameraCantGoFailure
+char CAM_fn_cCameraCantGoFailure
 (
 	CAM_tdstUpdateCamera	*_p_stStruct,
 	MTH3D_tdstVector		*_p_stSourcePos,
@@ -522,8 +504,6 @@ char CAM_fn_cFindCorrectPosWithDir
 		return 1;
 	}
 }
-
-void CAM_fn_vComputeCineinfoWorkForAPosition(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stPosition);
 
 MTH_tdxReal	CAM_fnx_ComputePosPound(CAM_tdstUpdateCamera *_pst_Struct, MTH3D_tdstVector *_pst_Dir)
 {
@@ -653,7 +633,7 @@ char CAM_fnc_IsDirectionCorrect
 	return 1;
 }
 
-static int CAM_fni_ComparePositions(const void *_pv_Elem1, const void *_pv_Elem2)
+int CAM_fni_ComparePositions(const void *_pv_Elem1, const void *_pv_Elem2)
 {
 
 	MTH_tdxReal		xPound1, xPound2;
@@ -882,8 +862,6 @@ void CAM_fn_vForceFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct)
 	MTH3D_M_vCopyVector(&_p_stStruct->hCineinfo->stLastFailedWanted, &stComputeVector);
 }
 
-void CAM_fn_vMakeAsNewIdealPosition(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stPosition);
-
 /* 0x00486F40 */
 void CAM_fn_vComputeFailureVisibility(CAM_tdstUpdateCamera *_p_stStruct)
 {
@@ -970,7 +948,7 @@ void CAM_fn_vTestBadVisibility(CAM_tdstUpdateCamera	*_p_stStruct)
 	)
 		return;
 
-	_p_stStruct->hCineinfo->xCounter2 = MTH_M_xAdd(_p_stStruct->hCineinfo->xCounter2,MTH_M_xLongToReal(GAM_g_ulUsefulDeltaTime));
+	_p_stStruct->hCineinfo->xCounter2 = MTH_M_xAdd(_p_stStruct->hCineinfo->xCounter2,MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime));
 
 	if(MTH_M_bLess(_p_stStruct->hCineinfo->xCounter2 , CAM_C_xTickTimeTestVisibility))
 		return;
@@ -980,7 +958,7 @@ void CAM_fn_vTestBadVisibility(CAM_tdstUpdateCamera	*_p_stStruct)
 	if(MTH_M_bIsNull(_p_stStruct->hCineinfo->xCounter3))
 	{
 
-		if(MTH_M_bGreater(_p_stStruct->hCineinfo->xCounter4 , MTH_M_xMul(MTH_M_xLongToReal(10000),GAM_g_xFrameLength)))
+		if(MTH_M_bGreater(_p_stStruct->hCineinfo->xCounter4 , MTH_M_xMul(MTH_M_xLongToReal(10000),g_stEngineStructure.stEngineTimer.xFrameLength)))
 
 				cCanTestStatic = 0;
 			else
@@ -1014,7 +992,7 @@ void CAM_fn_vTestBadVisibility(CAM_tdstUpdateCamera	*_p_stStruct)
 		return;
 	}
 
-	_p_stStruct->hCineinfo->xCounter3 = MTH_M_xAdd(_p_stStruct->hCineinfo->xCounter3,MTH_M_xLongToReal(GAM_g_ulUsefulDeltaTime));
+	_p_stStruct->hCineinfo->xCounter3 = MTH_M_xAdd(_p_stStruct->hCineinfo->xCounter3,MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime));
 
 	if(MTH_M_bGreater(_p_stStruct->hCineinfo->xCounter3 , CAM_C_xTickTimeFailureCantSee))
 	{
@@ -1199,7 +1177,7 @@ void CAM_fn_vCheckForABetterPos(CAM_tdstUpdateCamera *_p_stStruct)
 	MTH3D_tdstVector	stComputeVector;
 	char				cRes;
 
-	_p_stStruct->hCineinfo->xCounter1 = MTH_M_xAdd((_p_stStruct->hCineinfo->xCounter1),MTH_M_xLongToReal(GAM_g_ulUsefulDeltaTime));
+	_p_stStruct->hCineinfo->xCounter1 = MTH_M_xAdd((_p_stStruct->hCineinfo->xCounter1),MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime));
 
 	if(MTH_M_bGreaterEqual(_p_stStruct->hCineinfo->xCounter1 , CAM_C_xTickTimeFindBetterPos) && (!(CONSTANT_NOBETTERPOS)) && _p_stStruct->hCineinfo->bCanDoBestPos)
 	{

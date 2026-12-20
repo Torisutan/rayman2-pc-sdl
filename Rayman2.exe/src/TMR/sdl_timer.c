@@ -24,7 +24,7 @@
 #include <SDL3/SDL_timer.h>
 
 #include "GLI/cpu_timer.h"
-#include "TMR/TMR_types.h"
+#include "TMR/Timer.h"
 #include "TMR/sdl_timer.h"
 #include "TMR/Specif/counter.h"
 #include "app/regress.h"

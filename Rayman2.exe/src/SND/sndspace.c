@@ -24,7 +24,7 @@ void SND_CALL SND_fn_vSetDistanceForVolume(SndReal dist_satur, SndReal dist_back
     rBack = dist_back;
     if (rBack < dist_satur)
     {
-        rBack = 0x7fffffff;
+        rBack = C_ROLLOFFPARAM_INFINITE;
         g_rDistBackGround = rBack;
     }
     if (rBack >= rFade)

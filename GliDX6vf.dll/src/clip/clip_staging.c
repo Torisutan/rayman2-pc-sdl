@@ -17,15 +17,13 @@
 #define GLI_CTX_FLAGS1_NODE_FLAGS_MASK 0xf7ffffffu
 #define GLI_CTX_FLAGS2_LOWNIBBLE_MASK  0x0fu
 
-static void __cdecl GLI_InsertListNode(unsigned int param_1);
-void __cdecl GLI_PipelineTerminal(void);  /* 0x10006290 */
 static void __cdecl GLI_PipelineAdvanceCursor60(void);
 static void __cdecl GLI_PipelineListAppend(void);
 
 #define M_ZList ((GLI_tdstZListe *)GLI_g_GliBigGlobals->p_TheZListe)
 #define M_ZSel  (GLI_g_GliBigGlobals->ulCurrentZTable)
 
-static void __cdecl GLI_InsertListNode(unsigned int param_1)
+void __cdecl GLI_InsertListNode(unsigned int param_1)
 {
     long bucket;
 
@@ -49,12 +47,6 @@ static void __cdecl GLI_InsertListNode(unsigned int param_1)
     M_ZList->a_a_pBucket[M_ZSel][bucket] = M_ZList->p_stNodeCursor;
 
     M_ZList->p_stNodeCursor++;
-}
-
-/* 0x10002750 */
-void __cdecl GLI_PipelineTerminal(void)
-{
-
 }
 
 /* 0x100014e0 */
@@ -122,36 +114,6 @@ void __cdecl GLI_FlushStagedPrimitives(void)
     }
 }
 
-/* 0x100013f0 */
-void __cdecl GLI_DrawStagedLine(void)
-{
-    GLI_DRV_M_DrawPrimitive(GLI_D3DPT_LINELIST,
-        GLI_D3DFVF_TLVERTEX,
-        GLI_g_pStagingCursor,
-        2,
-        GLI_D3DDP_DONOTLIGHT);
-}
-
-/* 0x10001410 */
-void __cdecl GLI_CopyStagedBlock60(const void *src)
-{
-    memcpy(GLI_g_pStagingCursor, src, 0x60);
-    GLI_g_pStagingCursor += 0x60;
-}
-
-/* 0x10001440 */
-void __cdecl GLI_CopyStagedBlockC0(const void *src)
-{
-
-    memcpy(GLI_g_pStagingCursor, src, 0x80);
-
-    memcpy(GLI_g_pStagingCursor + 0x80, (const unsigned char *)src + 0x40, 0x20);
-
-    memcpy(GLI_g_pStagingCursor + 0xa0, src, 0x20);
-
-    GLI_g_pStagingCursor += 0xc0;
-}
-
 /* 0x10001340 */
 void __cdecl GLI_FinalizeSpriteStaging(void)
 {
@@ -192,6 +154,36 @@ void __cdecl GLI_FinalizeSpriteStaging(void)
     }
 }
 
+/* 0x100013f0 */
+void __cdecl GLI_DrawStagedLine(void)
+{
+    GLI_DRV_M_DrawPrimitive(GLI_D3DPT_LINELIST,
+        GLI_D3DFVF_TLVERTEX,
+        GLI_g_pStagingCursor,
+        2,
+        GLI_D3DDP_DONOTLIGHT);
+}
+
+/* 0x10001410 */
+void __cdecl GLI_CopyStagedBlock60(const void *src)
+{
+    memcpy(GLI_g_pStagingCursor, src, 0x60);
+    GLI_g_pStagingCursor += 0x60;
+}
+
+/* 0x10001440 */
+void __cdecl GLI_CopyStagedBlockC0(const void *src)
+{
+
+    memcpy(GLI_g_pStagingCursor, src, 0x80);
+
+    memcpy(GLI_g_pStagingCursor + 0x80, (const unsigned char *)src + 0x40, 0x20);
+
+    memcpy(GLI_g_pStagingCursor + 0xa0, src, 0x20);
+
+    GLI_g_pStagingCursor += 0xc0;
+}
+
 /* 0x100014a0 */
 void __cdecl GLI_AppendTrianglePipelineTerminal(void)
 {
@@ -205,14 +197,6 @@ void __cdecl GLI_AppendTrianglePipelineTerminal(void)
         GLI_g_PipelineLabels[count] = GLI_PipelineAdvanceCursor60;
     }
     GLI_g_PipelineCount = count + 1;
-}
-
-/* 0x10002760 */
-void __cdecl GLI_ResetClipPipeline(void)
-{
-    GLI_g_PipelineLabels[0] = GLI_PipelineTerminal;
-    GLI_g_PipelineBitmask   = 0;
-    GLI_g_PipelineCount     = 0;
 }
 
 /* 0x10001560 */

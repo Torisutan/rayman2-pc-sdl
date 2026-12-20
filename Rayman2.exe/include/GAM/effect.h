@@ -47,6 +47,8 @@ typedef struct tdstWaterStreakEffect_
 /* 0x0040C450 */
 void __cdecl fn_vWaterStreakEffect(void *_p_stViewportAttr, void *_hCharacter, long _lDrawMask);
 
+void fn_vInitWaterStreakEffect(void);
+
 /* 0x0040C3B0 */
 void __cdecl fn_vTreatWaterStreak(tdstWaterStreakEffect *_hWaterStreak, long _lElapsedTime);
 

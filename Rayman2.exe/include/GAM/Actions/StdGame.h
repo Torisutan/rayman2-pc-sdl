@@ -111,6 +111,24 @@ tdObjectType fn_otStandardGameGetFamilyType (MS_tdxHandleToStandardGame h_StdGam
     { return(h_StdGame->otObjectFamilyType); }
 
 INLINE
+void fn_vStandardGameSetFamilyType (MS_tdxHandleToStandardGame h_StdGame,tdObjectType otFamilyType)
+    { h_StdGame->otObjectFamilyType=otFamilyType; }
+
+#if !defined(U64) && !defined(NITRO)
+INLINE
+tdObjectType fn_otStandardGameGetModelType(MS_tdxHandleToStandardGame h_StdGame)
+    { return(h_StdGame->otObjectModelType); }
+
+INLINE
+void fn_vStandardGameSetModelType(MS_tdxHandleToStandardGame h_StdGame,tdObjectType otModelType)
+    { h_StdGame->otObjectModelType=otModelType; }
+#endif
+
+INLINE
+tdObjectType fn_otStandardGameGetPersonalType(MS_tdxHandleToStandardGame h_StdGame)
+    { return(h_StdGame->otObjectPersonalType); }
+
+INLINE
 void fn_vStandardGameSetPersonalType(MS_tdxHandleToStandardGame h_StdGame,tdObjectType otPersonalType)
     { h_StdGame->otObjectPersonalType=otPersonalType; }
 
@@ -194,12 +212,48 @@ enum tdeObjectinitInit_ fn_eStandardGameGetInitFlagWhenOutOfZone(MS_tdxHandleToS
     { return(h_StdGame->eInitFlagWhenOutOfZone); }
 
 INLINE
+void fn_vStandardGameSetInitFlagWhenOutOfZone(MS_tdxHandleToStandardGame h_StdGame,enum tdeObjectinitInit_ eInitFlagWhenOutOfZone)
+    { h_StdGame->eInitFlagWhenOutOfZone=eInitFlagWhenOutOfZone; }
+
+INLINE
 enum tdeObjectinitInit_ fn_eStandardGameGetInitFlagWhenDeadOrTaken(MS_tdxHandleToStandardGame h_StdGame)
     { return(h_StdGame->eInitFlagWhenDeadOrTaken); }
 
 INLINE
+void fn_vStandardGameSetInitFlagWhenDeadOrTaken(MS_tdxHandleToStandardGame h_StdGame,enum tdeObjectinitInit_ eInitFlagWhenDeadOrTaken)
+    { h_StdGame->eInitFlagWhenDeadOrTaken=eInitFlagWhenDeadOrTaken; }
+
+INLINE
 unsigned char fn_ucStandardGameGetPlatFormType(MS_tdxHandleToStandardGame h_StdGame)
     { return h_StdGame->ucPlatFormType; }
+
+INLINE
+void fn_ucStandardGameSetPlatFormType(MS_tdxHandleToStandardGame h_StdGame,unsigned char _ucPlatFormType)
+    { h_StdGame->ucPlatFormType = _ucPlatFormType; }
+
+INLINE
+void fn_vStandardGameSetCapabilities(MS_tdxHandleToStandardGame h_StdGame, unsigned long _ubf32Capabilities)
+    { h_StdGame->ubf32Capabilities = _ubf32Capabilities; }
+
+INLINE
+unsigned long fn_ulStandardGameGetCapabilities(MS_tdxHandleToStandardGame h_StdGame)
+    { return ( h_StdGame->ubf32Capabilities ); }
+
+INLINE
+void fn_vStandardGameAddCapabilities(MS_tdxHandleToStandardGame h_StdGame, unsigned long _ubf32Capabilities)
+    { h_StdGame->ubf32Capabilities |= _ubf32Capabilities; }
+
+INLINE
+void fn_vStandardGameSubCapabilities(MS_tdxHandleToStandardGame h_StdGame, unsigned long _ubf32Capabilities)
+    { h_StdGame->ubf32Capabilities -= (h_StdGame->ubf32Capabilities & _ubf32Capabilities); }
+
+INLINE
+void fn_vStandardGameSetTractionFactor(MS_tdxHandleToStandardGame h_StdGame,unsigned char _ucTractionFactor)
+    { h_StdGame->ucTractionFactor = _ucTractionFactor; }
+
+INLINE
+unsigned char fn_ucStandardGameGetTractionFactor(MS_tdxHandleToStandardGame h_StdGame)
+    { return ( h_StdGame->ucTractionFactor ); }
 
 INLINE
 unsigned char fn_bIsAllSecondPassDone(MS_tdxHandleToStandardGame h_StdGame)
@@ -247,8 +301,20 @@ extern CPA_EXPORT unsigned char fn_ucStandardGameGetTransparencyZoneMinSO(HIE_td
 extern CPA_EXPORT unsigned char fn_ucStandardGameGetTransparencyZoneMaxSO(HIE_tdxHandleToSuperObject hSupObj);
 
 INLINE
+void fn_vStandardGameSetAlwaysActive(MS_tdxHandleToStandardGame h_StdGame,ACP_tdxBool _bAlways)
+    { if(_bAlways) h_StdGame->ucMiscFlags |= GAM_C_AlwaysActive; else h_StdGame->ucMiscFlags &= ~GAM_C_AlwaysActive; }
+
+INLINE
 unsigned char fn_bStandardGameIsAlwaysActive(MS_tdxHandleToStandardGame h_StdGame)
 	{ return(unsigned char)(h_StdGame->ucMiscFlags & GAM_C_AlwaysActive ? TRUE : FALSE); }
+
+INLINE
+void fn_vStandardGameSetAlways(MS_tdxHandleToStandardGame h_StdGame,ACP_tdxBool _bAlways)
+    { if(_bAlways) h_StdGame->ucMiscFlags |= GAM_C_Always; else h_StdGame->ucMiscFlags &= ~GAM_C_Always; }
+
+INLINE
+unsigned char fn_bStandardGameIsAlways(MS_tdxHandleToStandardGame h_StdGame)
+	{ return(unsigned char)(h_StdGame->ucMiscFlags & GAM_C_Always ? TRUE : FALSE); }
 
 INLINE
 void fn_vStandardGameSetUselessCulling(MS_tdxHandleToStandardGame h_StdGame,ACP_tdxBool _bUseless)
@@ -283,5 +349,25 @@ extern CPA_EXPORT void fn_vSetHitPointsToInitValue(struct tdstEngineObject_ *_p_
 extern CPA_EXPORT void fn_vSetHitPointsMaxToInitValue(struct tdstEngineObject_ *_p_stObject);
 
 extern CPA_EXPORT void fn_vSetCustomBitsToInitValue(struct tdstEngineObject_ *_p_stObject);
+
+#if defined(ACTIVE_EDITOR)
+extern CPA_EXPORT unsigned char *fn_p_ucStdGameGetHitPointsInit(MS_tdxHandleToStandardGame h_StdGame);
+extern CPA_EXPORT unsigned char *fn_p_ucStdGameGetHitPointsMaxInit(MS_tdxHandleToStandardGame h_StdGame);
+extern CPA_EXPORT void fn_vStdGameSetLoadedInFix(MS_tdxHandleToStandardGame h_StdGame,unsigned char bValue);
+extern CPA_EXPORT unsigned char fn_bStdGameIsLoadedInFix(MS_tdxHandleToStandardGame h_StdGame);
+
+extern CPA_EXPORT void fn_vStdGameSetInAllSubMaps(MS_tdxHandleToStandardGame h_StdGame,unsigned char bValue);
+extern CPA_EXPORT unsigned char fn_bStdGameIsInAllSubMaps(MS_tdxHandleToStandardGame h_StdGame);
+
+extern CPA_EXPORT unsigned long *fn_p_ulStdGameGetCustomBitsInit(MS_tdxHandleToStandardGame _hStdGame);
+#endif
+
+#ifdef BIN_SaveBin
+extern CPA_EXPORT unsigned long StdGame_fn_ulWriteBinaryBloc(unsigned long _ulStructAddress, char* _p_cDestBuffer);
+#endif
+
+#ifdef BIN_LoadBin
+extern CPA_EXPORT void StdGame_fn_vReadBinaryBloc(unsigned long _ulStructAddress, char* _p_cDestBuffer);
+#endif
 
 #endif

@@ -8,8 +8,11 @@ struct GLD_stViewport;
 /* 0x420430 */
 struct GLD_stViewport * __cdecl GLD_pGetViewport(GLD_tdhDevice hDev, GLD_tdhViewport hOldVP);
 
+/* 0x004A7208 */
+extern unsigned long GLD_RenderingCounter;
+
 /* 0x420450 */
-struct GLD_stDevice * __cdecl GLD_PC_pGetDevice(GLD_tdhDevice hDev);
+struct GLD_stDevice * __cdecl GLD_pGetDevice(GLD_tdhDevice hDev);
 
 /* 0x004211C0 */
 long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, struct GLD_stDevice *p_stDev);
@@ -20,7 +23,7 @@ long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev);
 /* 0x00420d90 */
 void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
 
-long __cdecl GLD_PC_lComputeWaitFrameForSmoothSynchro(long lMode);
+long __cdecl GLD_fn_lComputeWaitFrameForSmoothSynchro(long lMode);
 void __cdecl GLD_vSimulateFlipSynchroWithoutVSync(long lFrameCount);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* The flip waits for the vertical blank (1, the original) or not (0: the display runs as fast as

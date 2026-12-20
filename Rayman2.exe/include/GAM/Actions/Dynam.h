@@ -5,16 +5,11 @@
 #pragma once
 #endif
 
+#include "GAM/Header.h"
+
 #include "acp_base.h"
 #include "GAM/InitEnum.h"
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
-struct tdstEngineObject_;
-struct DNM_tdstDynamics_;
-struct DNM_stParsingDatas;
-struct HIE_tdstSuperObject_;
-struct MTH3D_tdstVector_;
+#include "SPO/HieHand.h"
 
 #undef EXTERN
 #undef extern
@@ -38,7 +33,7 @@ extern "C"
 struct tdstDynam_
 {
 
-	struct DNM_tdstDynamics_ *p_stDynamics;
+	struct DNM_stDynamics *p_stDynamics;
 
 	struct DNM_stParsingDatas *p_stParsingDatas;
 
@@ -67,6 +62,10 @@ typedef struct tdstDynam_ * MS_tdxHandleToDynam;
 
 extern CPA_EXPORT void fn_vUpdateDynamicsMS(struct tdstEngineObject_ *p_stObject);
 
+#if !defined(U64) && !defined(NITRO)
+
+#endif
+
 extern CPA_EXPORT unsigned long fn_ulDynamSizeOf();
 extern CPA_EXPORT void fn_vDynamAlloc(struct tdstEngineObject_ *p_stObject);
 extern CPA_EXPORT MS_tdxHandleToDynam fn_h_DynamRealAlloc();                          /* 0x00412C70 */
@@ -78,7 +77,7 @@ extern CPA_EXPORT void fn_vDynamCopyClone(struct tdstEngineObject_ * _p_stObject
 extern CPA_EXPORT void fn_v_DynamicAlloc ( MS_tdxHandleToDynam h_Dynam, eDynamicSize eSize, ACP_tdxBool bCollision, ACP_tdxBool bAlways );
 extern CPA_EXPORT void fn_v_DynamicFree  ( MS_tdxHandleToDynam h_Dynam );
 
-extern CPA_EXPORT struct DNM_tdstDynamics_ *fn_p_stDynamGetDynamics(MS_tdxHandleToDynam h_Dynam);            /* 0x00419B90 */
+extern CPA_EXPORT struct DNM_stDynamics *fn_p_stDynamGetDynamics(MS_tdxHandleToDynam h_Dynam);            /* 0x00419B90 */
 extern CPA_EXPORT struct DNM_stParsingDatas *fn_p_stDynamGetParsingDatas(MS_tdxHandleToDynam h_Dynam);       /* 0x0042DE30 */
 extern CPA_EXPORT DNM_tdeMechanicsID fn_eDynamGetUsedMechanics(MS_tdxHandleToDynam h_Dynam);
 
@@ -87,7 +86,7 @@ extern CPA_EXPORT ACP_tdxBool fn_b_DynamGetIfIsAMobile(MS_tdxHandleToDynam h_Dyn
 extern CPA_EXPORT unsigned char fn_uc_DynamGetObjectType(MS_tdxHandleToDynam h_Dynam);
 extern CPA_EXPORT unsigned long fn_ulDynamGetMecEngDesc(MS_tdxHandleToDynam h_Dynam);
 
-extern CPA_EXPORT void fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam,struct DNM_tdstDynamics_ *p_stDynam);     /* 0x0042DB20 */
+extern CPA_EXPORT void fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam,struct DNM_stDynamics *p_stDynam);     /* 0x0042DB20 */
 extern CPA_EXPORT void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,struct DNM_stParsingDatas *p_stParsingDatas);
 extern CPA_EXPORT void fn_vDynamSetUsedMechanics(MS_tdxHandleToDynam h_Dynam,DNM_tdeMechanicsID eUsedMechanics);
 
@@ -114,8 +113,8 @@ extern CPA_EXPORT unsigned long Dynam_fn_ulWriteBinaryBloc(unsigned long _ulStru
 extern CPA_EXPORT void Dynam_fn_vReadBinaryBloc(unsigned long _ulStructAddress);
 #endif
 
-extern CPA_EXPORT struct DNM_tdstDynamics_* fn_p_stDynamGetDynamicsSO (struct HIE_tdstSuperObject_ *hSupObj);   /* 0x00413110 */
-ACP_tdxBool fn_bSetPositionWithoutCollideTest(struct HIE_tdstSuperObject_ *p_SuperObjPerso, struct MTH3D_tdstVector_ *p_stVertex);
+extern CPA_EXPORT struct DNM_stDynamics* fn_p_stDynamGetDynamicsSO (HIE_tdxHandleToSuperObject hSupObj);   /* 0x00413110 */
+ACP_tdxBool fn_bSetPositionWithoutCollideTest(HIE_tdxHandleToSuperObject p_SuperObjPerso, struct MTH3D_tdstVector_ *p_stVertex);
 
 #if defined(__cplusplus)
 }

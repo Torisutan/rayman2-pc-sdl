@@ -1,13 +1,13 @@
 #include "AI/AI_types.h"
 #include "AI/StrIntel.h"
-#include "GAM/MSMag.h"
+#include "GAM/Actions/MSMag.h"
 #include "GAM/GAM_types.h"
 
-extern void __cdecl MGT_fn_vAddObjectToMagnetList(HIE_tdstSuperObject *p_stObject);
+#include "MGT/MGTProto.h"
 
 /* 0x00488220 */
-AI_tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
     enum tdeProcedureId_ eProcedureId = M_eProcedureIdInterpret(p_stTree - 1);
 
@@ -20,8 +20,8 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet(
 #include "AI/AI_Erm.h"
 
 /* 0x00488260 */
-AI_tdstNodeInterpret *__cdecl MGT_fn_p_stDeactiveMagnet(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl MGT_fn_p_stDeactiveMagnet(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
 
     HIE_tdstSuperObject    *hNewSuperObjPerso;
@@ -41,8 +41,8 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stDeactiveMagnet(
 }
 
 /* 0x004882C0 */
-AI_tdstNodeInterpret *__cdecl MGT_fn_p_stSetParam(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl MGT_fn_p_stSetParam(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
 
     HIE_tdstSuperObject    *hNewSuperObjPerso;
@@ -50,7 +50,7 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stSetParam(
     MTH_tdxReal             xValue;
     unsigned long           ulDuration;
     enum tdeProcedureId_    eProcedureId = M_eProcedureIdInterpret(p_stTree-1);
-    AI_tdstGetSetParam      stValue;
+    tdstGetSetParam      stValue;
 
     fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcedureId), p_SuperObjPerso, &hNewSuperObjPerso);
 
@@ -87,51 +87,51 @@ AI_tdstNodeInterpret *__cdecl MGT_fn_p_stSetParam(
 }
 
 /* 0x004883B0 */
-AI_tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    MS_tdxHandleToMSMagnet hMagnet;
-    AI_tdstGetSetParam    stValue;
-    AI_tdstNodeInterpret *p_stNext;
+    HIE_tdstSuperObject    *hNewSuperObjPerso;
+    MS_tdxHandleToMSMagnet  hMagnet;
+    MTH_tdxReal             xNorm;
+    unsigned long           ulDuration;
+    enum tdeFuncId_         eFuncId=M_eFuncIdInterpret(p_stTree-1);
+    tdstGetSetParam      stValue;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
-    hMagnet = M_GetMSHandle(hNewSuperObjPerso,MSMagnet);
-    if (hMagnet == NULL)
-        return p_stTree;
+    hMagnet = M_GetMSHandle(hNewSuperObjPerso, MSMagnet);
 
-    p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue);
-    switch (eFuncId)
+    if(hMagnet==NULL) return (p_stTree);
+
+    M_EvalNextParameter(&stValue);
+    switch(eFuncId)
     {
-    case eFunc_GetMagnetStrength:
-        p_stValue->uParam.xValue = fn_xMSMagnetGetStrength(hMagnet);
-        p_stValue->eType         = 8;
-        break;
-    case eFunc_GetMagnetFar:
-        p_stValue->uParam.xValue = fn_xMSMagnetGetFar(hMagnet);
-        p_stValue->eType         = 8;
-        break;
-    case eFunc_GetMagnetNear:
-        p_stValue->uParam.xValue = fn_xMSMagnetGetNear(hMagnet);
-        p_stValue->eType         = 8;
-        break;
-    case eFunc_GetMagnetDuration:
-        p_stValue->uParam.ulValue = fn_ulMSMagnetGetDuration(hMagnet);
-        p_stValue->eType          = 7;
-
-    default:
-        M_AIFatalError(E_uwAIFatalNotValidFunction);
-        break;
+        case eFunc_GetMagnetStrength :
+            xNorm = fn_xMSMagnetGetStrength(hMagnet);
+            M_Full_GetSetParam_Float(p_stValue,xNorm);
+            break;
+        case eFunc_GetMagnetFar:
+            xNorm = fn_xMSMagnetGetFar(hMagnet);
+            M_Full_GetSetParam_Float(p_stValue,xNorm);
+            break;
+        case eFunc_GetMagnetNear:
+            xNorm = fn_xMSMagnetGetNear(hMagnet);
+            M_Full_GetSetParam_Float(p_stValue,xNorm);
+            break;
+        case eFunc_GetMagnetDuration:
+            ulDuration = fn_ulMSMagnetGetDuration(hMagnet);
+            M_Full_GetSetParam_Time(p_stValue,ulDuration);
+        default :
+            M_AIFatalError(E_uwAIFatalNotValidFunction);
+          break;
     }
-    return p_stNext;
+
+    return(p_stTree);
 }
 
 /* 0x00488480 */
-AI_tdstNodeInterpret *__cdecl fn_p_stMagnetActivated(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, long *p_lValue)
+tdstNodeInterpret *__cdecl fn_p_stMagnetActivated(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     HIE_tdstSuperObject *hNewSuperObjPerso;
     MS_tdxHandleToMSMagnet hMagnet;

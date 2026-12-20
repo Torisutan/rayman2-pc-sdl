@@ -1,11 +1,21 @@
 #include <stddef.h>
-#include "INT/Inters.h"
+#include "ACP/ACP_types.h"
+#include "MTH/MTH3D.h"
+/* 0x00491650 */
+ACP_tdxBool INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
+                                                         MTH3D_tdstVector *p_stVect12,
+                                                         MTH3D_tdstVector *p_stSphereCenter,
+                                                         MTH_tdxReal       xSphereRadius);
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH_xNeg.h"
-#include "MTH/MTH3D.h"
 #include "COL/Inters.h"
 #include "COL/Futil.h"
 #include "COL/Box.h"
+
+static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stMinPoint, MTH3D_tdstVector *p_stMaxPoint, MTH_tdxReal xT, char cFace);
+
+#define M_GetCoord(p_stVect,Num) \
+	*( ((MTH_tdxReal*)p_stVect) + Num)
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 #include <math.h>
@@ -15,11 +25,72 @@
     {   (p_stDest)->xX = (MTH_tdxReal)( (dScalar) * (p_stA)->xX );                           \
         (p_stDest)->xY = (MTH_tdxReal)( (dScalar) * (p_stA)->xY );                           \
         (p_stDest)->xZ = (MTH_tdxReal)( (dScalar) * (p_stA)->xZ ); }
-#define INT_M_vMulAddVectorLikeX87(p_stDest, xK, p_stA, p_stB)                               \
+#define MTH3D_M_vMulAddVector(p_stDest, xK, p_stA, p_stB)                               \
     {   (p_stDest)->xX = (MTH_tdxReal)( (double)(xK) * (p_stA)->xX + (p_stB)->xX );          \
         (p_stDest)->xY = (MTH_tdxReal)( (double)(xK) * (p_stA)->xY + (p_stB)->xY );          \
         (p_stDest)->xZ = (MTH_tdxReal)( (double)(xK) * (p_stA)->xZ + (p_stB)->xZ ); }
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
+/* 0x00490050 */
+ACP_tdxIndex
+INT_fn_xTrinomeResolution(MTH_tdxReal xA, MTH_tdxReal xB, MTH_tdxReal xC,
+                          MTH_tdxReal *p_xT1, MTH_tdxReal *p_xT2)
+{
+    MTH_tdxReal xDelta;
+    MTH_tdxReal xDeltaSqrt;
+    MTH_tdxReal xDiv;
+
+    if (MTH_M_bDifferentZero(xA))
+    {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail code rounds the discriminant at its store; the root and the inverse
+         * stay on the x87 stack up to the solutions (docs/DEVIATIONS.md 41) */
+        xDelta = (MTH_tdxReal)( (double)xB * xB - (double)xC * xA * 4.0 );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+        xDelta = MTH_M_xSub(MTH_M_xMul(xB, xB),
+                            MTH_M_xMul(MTH_M_xMul(xC, xA), MTH_C_4));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+        if (MTH_M_bGreaterZero(xDelta))
+        {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            double dDeltaSqrt = sqrt((double)xDelta);
+            double dDiv       = 1.0 / ((double)xA + xA);
+            *p_xT1 = (MTH_tdxReal)( (dDeltaSqrt - xB) * dDiv );
+            *p_xT2 = (MTH_tdxReal)( (-(double)xB - dDeltaSqrt) * dDiv );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+            xDeltaSqrt = MTH_M_xSqrt(xDelta);
+            xB         = MTH_M_xNeg(xB);
+            xDiv       = MTH_M_xDiv(MTH_C_ONE, MTH_M_xAdd(xA, xA));
+            *p_xT1 = MTH_M_xMul(MTH_M_xAdd(xDeltaSqrt, xB), xDiv);
+            *p_xT2 = MTH_M_xMul(MTH_M_xSub(xB, xDeltaSqrt), xDiv);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+            return INT_C_xTwoSolutions;
+        }
+        else if (MTH_M_bLessZero(xDelta))
+        {
+            return INT_C_xNoSolution;
+        }
+        else if (MTH_M_bEqualZero(xDelta))
+        {
+            *p_xT1 = MTH_M_xNeg(MTH_M_xDiv(xB, MTH_M_xAdd(xA, xA)));
+            return INT_C_xOneSolution;
+        }
+    }
+    else
+    {
+        if (MTH_M_bDifferentZero(xB))
+        {
+            *p_xT1 = MTH_M_xNeg(MTH_M_xDiv(xC, xB));
+            return INT_C_xOneSolution;
+        }
+        else
+        {
+            return INT_C_xNoSolution;
+        }
+    }
+
+    return INT_C_xNoSolution;
+}
 
 /* 0x00490160 */
 ACP_tdxBool
@@ -187,160 +258,6 @@ INT_fn_bGetInclusionPointInBox(MTH3D_tdstVector *p_stPoint,
 
     return TRUE;
 }
-
-/* 0x00491810 */
-ACP_tdxBool
-INT_fn_bIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
-                                   MTH3D_tdstVector *p_stVect12,
-                                   MTH3D_tdstVector *p_stSphereCenter,
-                                   MTH_tdxReal       xSphereRadius,
-                                   MTH_tdxReal      *p_xT,
-                                   MTH3D_tdstVector *p_stHit,
-                                   MTH3D_tdstVector *p_stNormal)
-{
-    MTH3D_tdstVector stVectS1;
-    MTH_tdxReal      xA, xB, xC, xT1, xT2, xT, xInvR;
-
-    if (!INT_fn_bFastRejectIntersectSegmentWithSphere(p_stVertex1, p_stVect12,
-                                                      p_stSphereCenter, xSphereRadius))
-        return FALSE;
-
-    MTH3D_M_vSubVector(&stVectS1, p_stVertex1, p_stSphereCenter);
-    xA = MTH3D_M_xSqrVector(p_stVect12);
-    xB = MTH3D_M_xDotProductVector(p_stVect12, &stVectS1);
-    xB = MTH_M_xAdd(xB, xB);
-    xC = MTH_M_xSub(MTH3D_M_xSqrVector(&stVectS1), MTH_M_xSqr(xSphereRadius));
-
-    switch (INT_fn_xTrinomeResolution(xA, xB, xC, &xT1, &xT2))
-    {
-    case INT_C_xTwoSolutions:
-        xT = MTH_M_xMin(xT1, xT2);
-        if (MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE))
-        {
-            *p_xT = xT;
-            MTH3D_M_vMulAddVector(p_stHit, xT, p_stVect12, p_stVertex1);
-            MTH3D_M_vSubVector(p_stNormal, p_stHit, p_stSphereCenter);
-            xInvR = MTH_M_xInv(xSphereRadius);
-            MTH3D_M_vMulScalarVector(p_stNormal, xInvR, p_stNormal);
-            return TRUE;
-        }
-        return FALSE;
-
-    case INT_C_xOneSolution:
-        if (MTH_M_bGreaterEqual(xT1, MTH_C_ZERO) && MTH_M_bLessEqual(xT1, MTH_C_ONE))
-        {
-            *p_xT = xT1;
-            MTH3D_M_vMulAddVector(p_stHit, xT1, p_stVect12, p_stVertex1);
-            MTH3D_M_vSubVector(p_stNormal, p_stHit, p_stSphereCenter);
-            xInvR = MTH_M_xInv(xSphereRadius);
-            MTH3D_M_vMulScalarVector(p_stNormal, xInvR, p_stNormal);
-            return TRUE;
-        }
-        break;
-
-    default:
-        break;
-    }
-
-    return FALSE;
-}
-
-static unsigned char ucPlaneCrossingdetect(MTH3D_tdstVector *p_stVertex1, MTH3D_tdstVector *p_stVect12, MTH3D_tdstVector *p_stMinPoint, MTH3D_tdstVector *p_stMaxPoint, MTH_tdxReal xT, char cFace);
-
-ACP_tdxBool
-INT_fn_bDetectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertexA,
-                                         MTH3D_tdstVector *p_stVectAB,
-                                         MTH3D_tdstVector *p_stSphereCenter,
-                                         MTH_tdxReal       xSphereRadius)
-{
-    MTH3D_tdstVector stVectCA;
-    MTH3D_tdstVector stVectCB;
-    MTH_tdxReal      xdist, xTemp;
-    MTH_tdxReal      xNegSphereRadius;
-    MTH_tdxReal      xSpecialRadius;
-    MTH_tdxReal      NormAB;
-
-    /* 0x00491A50 */
-    MTH3D_M_vSubVector(&stVectCA, p_stVertexA, p_stSphereCenter);
-    MTH3D_M_vAddVector(&stVectCB, &stVectCA, p_stVectAB);
-    xNegSphereRadius = MTH_M_xNeg(xSphereRadius);
-    xSpecialRadius   = MTH_M_xSqr(xSphereRadius);
-
-    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCB), xSpecialRadius))
-        return TRUE;
-
-    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCA), xSpecialRadius))
-        return TRUE;
-
-    if (MTH_M_bGreaterZero(p_stVectAB->xX)) {
-        if (MTH_M_bGreater(stVectCA.xX, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stVectCB.xX, xNegSphereRadius))    return FALSE;
-    } else {
-        if (MTH_M_bLess(stVectCA.xX, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stVectCB.xX, xSphereRadius))    return FALSE;
-    }
-    if (MTH_M_bGreaterZero(p_stVectAB->xY)) {
-        if (MTH_M_bGreater(stVectCA.xY, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stVectCB.xY, xNegSphereRadius))    return FALSE;
-    } else {
-        if (MTH_M_bLess(stVectCA.xY, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stVectCB.xY, xSphereRadius))    return FALSE;
-    }
-    if (MTH_M_bGreaterZero(p_stVectAB->xZ)) {
-        if (MTH_M_bGreater(stVectCA.xZ, xSphereRadius))    return FALSE;
-        if (MTH_M_bLess(stVectCB.xZ, xNegSphereRadius))    return FALSE;
-    } else {
-        if (MTH_M_bLess(stVectCA.xZ, xNegSphereRadius))    return FALSE;
-        if (MTH_M_bGreater(stVectCB.xZ, xSphereRadius))    return FALSE;
-    }
-
-    xTemp = MTH3D_M_xDotProductVector(&stVectCA, p_stVectAB);
-    if (MTH_M_bGreater(xTemp, MTH_C_ZERO))
-        return FALSE;
-
-    NormAB = MTH3D_M_xSqrVector(p_stVectAB);
-    if (MTH_M_bGreater(MTH_M_xNeg(xTemp), NormAB))
-        return FALSE;
-
-    xSpecialRadius = MTH_M_xMul(xSpecialRadius, NormAB);
-
-    xdist = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xY),
-                       MTH_M_xMul(stVectCA.xY, p_stVectAB->xX));
-    xdist = MTH_M_xSqr(xdist);
-    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
-        return FALSE;
-
-    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xZ),
-                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xX));
-    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
-    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
-        return FALSE;
-
-    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xY, p_stVectAB->xZ),
-                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xY));
-    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
-    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
-        return FALSE;
-
-    return TRUE;
-}
-
-typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0;
-
-typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0;
-
-typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0;
-
-/* 0x00491D50 */
-typedef int Inters_INT_fn_bIntersectSegmentWithCylinder_knob0,
-	Inters_INT_fn_bIntersectSegmentWithCylinder_knob1,
-	Inters_INT_fn_bIntersectSegmentWithCylinder_knob2,
-	Inters_INT_fn_bIntersectSegmentWithCylinder_knob3,
-	Inters_INT_fn_bIntersectSegmentWithCylinder_knob4,
-	Inters_INT_fn_bIntersectSegmentWithCylinder_knob5;
-
-#define M_GetCoord(p_stVect,Num) \
-	*( ((MTH_tdxReal*)p_stVect) + Num)
 
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
@@ -785,15 +702,76 @@ INT_fn_bFastRejectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
     return TRUE;
 }
 
-/* 0x00491380 */
-typedef int Inters_INT_fn_bIntersectSegmentWithTriangle2_knob0,
-	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob1,
-	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob2,
-	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob3,
-	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob4,
-	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob5,
-	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob6,
-	Inters_INT_fn_bIntersectSegmentWithTriangle2_knob7;
+#pragma optimize("y", off)
+
+ACP_tdxBool INT_fn_bIntersectSegmentWithTriangle ( MTH3D_tdstVector *p_stVertexA,
+                                                   MTH3D_tdstVector *p_stVectAB,
+                                                   MTH3D_tdstVector *p_stVertex1,
+                                                   MTH3D_tdstVector *p_stVertex2,
+                                                   MTH3D_tdstVector *p_stVertex3,
+                                                   MTH3D_tdstVector *p_stNormal,
+                                                   MTH_tdxReal xDPlan,
+                                                   MTH_tdxReal *p_xT,
+                                                   MTH3D_tdstVector *p_stHit )
+{
+	MTH_tdxReal xDotProdPara;
+	MTH_tdxReal xDivid;
+	MTH_tdxReal xT;
+
+#if 1
+	if ( !INT_fn_bFastRejectIntersectSegmentWithTriangle(p_stVertexA, p_stVectAB, p_stVertex1, p_stVertex2, p_stVertex3) )
+		return FALSE;
+#endif
+
+	xDotProdPara = MTH3D_M_xDotProductVector ( p_stNormal, p_stVectAB );
+
+	if ( MTH_M_bLessZero ( xDotProdPara ) )
+	{
+
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* the retail code keeps the dot product on the x87 stack and rounds the plane distance
+		 * once at its store; the hit point stays on the stack up to its store
+		 * (docs/DEVIATIONS.md 49) */
+		xDivid = (MTH_tdxReal)( (double)p_stVertexA->xY * p_stNormal->xY + (double)p_stNormal->xX * p_stVertexA->xX
+		                      + (double)p_stVertexA->xZ * p_stNormal->xZ + xDPlan );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+		xDivid = MTH_M_xAdd ( MTH3D_M_xDotProductVector ( p_stNormal, p_stVertexA ), xDPlan );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
+		/* 0x00491250 */
+		if ( ( MTH_M_bGreaterZero ( xDivid ) ) && ( MTH_M_bLess ( xDivid, MTH_M_xNeg ( xDotProdPara ) ) ) )
+		{
+
+			xT = MTH_M_xNeg ( MTH_M_xDiv ( xDivid, xDotProdPara ) );
+
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+			MTH3D_M_vMulAddVector ( p_stHit, xT, p_stVectAB, p_stVertexA );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+			MTH3D_M_vMulAddVector ( p_stHit, xT, p_stVectAB, p_stVertexA );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
+			if ( INT_fn_bGetPointInTriangle ( p_stHit, p_stVertex1, p_stVertex2, p_stVertex3, p_stNormal ) )
+			{
+				*p_xT = xT;
+				return TRUE;
+			}
+			else
+			{
+				return FALSE;
+			}
+		}
+		else
+		{
+
+			return FALSE;
+		}
+	}
+	else
+	{
+		return FALSE;
+	}
+}
+#pragma optimize("", on)
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
                                       MTH3D_tdstVector *p_stVectAB,
@@ -836,7 +814,7 @@ INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
     {
         xT = MTH_M_xNeg(MTH_M_xDiv(xDivid, xDotProduct));
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-        INT_M_vMulAddVectorLikeX87(p_stHit, xT, p_stVectAB, p_stVertexA);
+        MTH3D_M_vMulAddVector(p_stHit, xT, p_stVectAB, p_stVertexA);
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         MTH3D_M_vMulAddVector(p_stHit, xT, p_stVectAB, p_stVertexA);
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
@@ -848,6 +826,66 @@ INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
         return FALSE;
     }
     return FALSE;
+}
+
+ACP_tdxBool
+INT_fn_bDetectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
+                                           MTH3D_tdstVector *p_stVectAB,
+                                           MTH3D_tdstVector *p_stVertex1,
+                                           MTH3D_tdstVector *p_stVertex2,
+                                           MTH3D_tdstVector *p_stVertex3,
+                                           MTH3D_tdstVector *p_stNormal,
+                                           MTH_tdxReal       xDPlan)
+{
+    MTH_tdxReal      xDotProdPara;
+    MTH_tdxReal      xT;
+    MTH3D_tdstVector stHit;
+
+    if (!INT_fn_bFastRejectIntersectSegmentWithTriangle(
+            p_stVertexA, p_stVectAB, p_stVertex1, p_stVertex2, p_stVertex3))
+        return FALSE;
+
+    /* 0x004914D0 */
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail code rounds the dot product at its store; the plane distance and the quotient
+     * stay on the x87 stack up to the store of the parameter, the hit point up to its store
+     * (docs/DEVIATIONS.md 44) */
+    xDotProdPara = (MTH_tdxReal)( (double)p_stVectAB->xY * p_stNormal->xY
+                                + (double)p_stNormal->xX * p_stVectAB->xX
+                                + (double)p_stVectAB->xZ * p_stNormal->xZ );
+    if (!MTH_M_bLessZero(xDotProdPara))
+        return FALSE;
+
+    xT = MTH_M_xNeg( (MTH_tdxReal)( ( (double)p_stVertexA->xY * p_stNormal->xY
+                                    + (double)p_stNormal->xX * p_stVertexA->xX
+                                    + (double)p_stVertexA->xZ * p_stNormal->xZ
+                                    + xDPlan ) / xDotProdPara ) );
+
+    if (!(MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE)))
+        return FALSE;
+
+    MTH3D_M_vMulAddVector(&stHit, xT, p_stVectAB, p_stVertexA);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+    xDotProdPara = (p_stVectAB->xY * p_stNormal->xY)
+                 + (p_stNormal->xX * p_stVectAB->xX)
+                 + (p_stVectAB->xZ * p_stNormal->xZ);
+    if (!MTH_M_bLessZero(xDotProdPara))
+        return FALSE;
+
+    xT = MTH_M_xNeg(MTH_M_xDiv(
+              (p_stVertexA->xY * p_stNormal->xY)
+            + (p_stNormal->xX * p_stVertexA->xX)
+            + (p_stVertexA->xZ * p_stNormal->xZ)
+            + xDPlan,
+              xDotProdPara));
+
+    if (!(MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE)))
+        return FALSE;
+
+    MTH3D_M_vMulAddVector(&stHit, xT, p_stVectAB, p_stVertexA);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+    return INT_fn_bGetPointInTriangle(&stHit, p_stVertex1, p_stVertex2,
+                                      p_stVertex3, p_stNormal);
 }
 
 /* 0x004915E0 */
@@ -907,6 +945,155 @@ INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
         if (MTH_M_bLess(stM.xZ, xNegSphereRadius))    return FALSE;
         if (MTH_M_bGreater(stMP.xZ, xSphereRadius))   return FALSE;
     }
+
+    return TRUE;
+}
+
+/* 0x00491810 */
+ACP_tdxBool
+INT_fn_bIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
+                                   MTH3D_tdstVector *p_stVect12,
+                                   MTH3D_tdstVector *p_stSphereCenter,
+                                   MTH_tdxReal       xSphereRadius,
+                                   MTH_tdxReal      *p_xT,
+                                   MTH3D_tdstVector *p_stHit,
+                                   MTH3D_tdstVector *p_stNormal)
+{
+    MTH3D_tdstVector stVectS1;
+    MTH_tdxReal      xA;
+    MTH_tdxReal      xB;
+    MTH_tdxReal      xC;
+    MTH_tdxReal      xT1;
+    MTH_tdxReal      xT2;
+    MTH_tdxReal      xInvR;
+    MTH_tdxReal      xT;
+
+#if 1
+    if (!INT_fn_bFastRejectIntersectSegmentWithSphere(p_stVertex1, p_stVect12, p_stSphereCenter, xSphereRadius))
+    {
+        return FALSE;
+    }
+#endif
+
+    MTH3D_M_vSubVector(&stVectS1, p_stVertex1, p_stSphereCenter);
+    xA = MTH3D_M_xSqrVector(p_stVect12);
+
+    xB = MTH3D_M_xDotProductVector(p_stVect12, &stVectS1);
+    xB = MTH_M_xAdd(xB, xB);
+    xC = MTH_M_xSub(MTH3D_M_xSqrVector(&stVectS1), MTH_M_xSqr(xSphereRadius));
+
+    switch (INT_fn_xTrinomeResolution(xA, xB, xC, &xT1, &xT2))
+    {
+    case INT_C_xTwoSolutions:
+        xT = MTH_M_xMin(xT1, xT2);
+        if (MTH_M_bInUnitEqual(xT))
+        {
+            *p_xT = xT;
+            MTH3D_M_vMulAddVector(p_stHit, xT, p_stVect12, p_stVertex1);
+            MTH3D_M_vSubVector(p_stNormal, p_stHit, p_stSphereCenter);
+
+            xInvR = MTH_M_xInv(xSphereRadius);
+            MTH3D_M_vMulScalarVector(p_stNormal, xInvR, p_stNormal);
+            return TRUE;
+        }
+        else
+        {
+            return FALSE;
+        }
+    break;
+    case INT_C_xOneSolution:
+        if (MTH_M_bInUnitEqual(xT1))
+        {
+            *p_xT = xT1;
+            MTH3D_M_vMulAddVector(p_stHit, xT1, p_stVect12, p_stVertex1);
+            MTH3D_M_vSubVector(p_stNormal, p_stHit, p_stSphereCenter);
+
+            xInvR = MTH_M_xInv(xSphereRadius);
+            MTH3D_M_vMulScalarVector(p_stNormal, xInvR, p_stNormal);
+            return TRUE;
+        }
+    break;
+    default :
+    break;
+    }
+
+    return FALSE;
+}
+
+ACP_tdxBool
+INT_fn_bDetectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertexA,
+                                         MTH3D_tdstVector *p_stVectAB,
+                                         MTH3D_tdstVector *p_stSphereCenter,
+                                         MTH_tdxReal       xSphereRadius)
+{
+    MTH3D_tdstVector stVectCA;
+    MTH3D_tdstVector stVectCB;
+    MTH_tdxReal      xdist, xTemp;
+    MTH_tdxReal      xNegSphereRadius;
+    MTH_tdxReal      xSpecialRadius;
+    MTH_tdxReal      NormAB;
+
+    /* 0x00491A50 */
+    MTH3D_M_vSubVector(&stVectCA, p_stVertexA, p_stSphereCenter);
+    MTH3D_M_vAddVector(&stVectCB, &stVectCA, p_stVectAB);
+    xNegSphereRadius = MTH_M_xNeg(xSphereRadius);
+    xSpecialRadius   = MTH_M_xSqr(xSphereRadius);
+
+    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCB), xSpecialRadius))
+        return TRUE;
+
+    if (MTH_M_bLessEqual(MTH3D_M_xSqrVector(&stVectCA), xSpecialRadius))
+        return TRUE;
+
+    if (MTH_M_bGreaterZero(p_stVectAB->xX)) {
+        if (MTH_M_bGreater(stVectCA.xX, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stVectCB.xX, xNegSphereRadius))    return FALSE;
+    } else {
+        if (MTH_M_bLess(stVectCA.xX, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stVectCB.xX, xSphereRadius))    return FALSE;
+    }
+    if (MTH_M_bGreaterZero(p_stVectAB->xY)) {
+        if (MTH_M_bGreater(stVectCA.xY, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stVectCB.xY, xNegSphereRadius))    return FALSE;
+    } else {
+        if (MTH_M_bLess(stVectCA.xY, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stVectCB.xY, xSphereRadius))    return FALSE;
+    }
+    if (MTH_M_bGreaterZero(p_stVectAB->xZ)) {
+        if (MTH_M_bGreater(stVectCA.xZ, xSphereRadius))    return FALSE;
+        if (MTH_M_bLess(stVectCB.xZ, xNegSphereRadius))    return FALSE;
+    } else {
+        if (MTH_M_bLess(stVectCA.xZ, xNegSphereRadius))    return FALSE;
+        if (MTH_M_bGreater(stVectCB.xZ, xSphereRadius))    return FALSE;
+    }
+
+    xTemp = MTH3D_M_xDotProductVector(&stVectCA, p_stVectAB);
+    if (MTH_M_bGreater(xTemp, MTH_C_ZERO))
+        return FALSE;
+
+    NormAB = MTH3D_M_xSqrVector(p_stVectAB);
+    if (MTH_M_bGreater(MTH_M_xNeg(xTemp), NormAB))
+        return FALSE;
+
+    xSpecialRadius = MTH_M_xMul(xSpecialRadius, NormAB);
+
+    xdist = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xY),
+                       MTH_M_xMul(stVectCA.xY, p_stVectAB->xX));
+    xdist = MTH_M_xSqr(xdist);
+    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
+        return FALSE;
+
+    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xX, p_stVectAB->xZ),
+                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xX));
+    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
+    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
+        return FALSE;
+
+    xTemp = MTH_M_xSub(MTH_M_xMul(stVectCA.xY, p_stVectAB->xZ),
+                       MTH_M_xMul(stVectCA.xZ, p_stVectAB->xY));
+    xdist = MTH_M_xAdd(MTH_M_xSqr(xTemp), xdist);
+    if (MTH_M_bGreaterEqual(xdist, xSpecialRadius))
+        return FALSE;
 
     return TRUE;
 }
@@ -1046,7 +1233,7 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
         /* the hit points and the line parameter round once each (docs/DEVIATIONS.md 41) */
-        INT_M_vMulAddVectorLikeX87 ( p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1 );
+        MTH3D_M_vMulAddVector ( p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1 );
 
         xTLine = (MTH_tdxReal)( ( (double)xK * *p_xTSegment + xL ) * xM );
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
@@ -1059,7 +1246,7 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
         if ( MTH_M_bInUnitEqual ( xTLine ) )
         {
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-            INT_M_vMulAddVectorLikeX87 ( p_stHitLine, xTLine, p_stVectAB, p_stVertexA );
+            MTH3D_M_vMulAddVector ( p_stHitLine, xTLine, p_stVectAB, p_stVertexA );
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             MTH3D_M_vMulAddVector ( p_stHitLine, xTLine, p_stVectAB, p_stVertexA );
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
@@ -1076,78 +1263,6 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
         return FALSE;
     }
 }
-
-#pragma optimize("y", off)
-
-ACP_tdxBool INT_fn_bIntersectSegmentWithTriangle ( MTH3D_tdstVector *p_stVertexA,
-                                                   MTH3D_tdstVector *p_stVectAB,
-                                                   MTH3D_tdstVector *p_stVertex1,
-                                                   MTH3D_tdstVector *p_stVertex2,
-                                                   MTH3D_tdstVector *p_stVertex3,
-                                                   MTH3D_tdstVector *p_stNormal,
-                                                   MTH_tdxReal xDPlan,
-                                                   MTH_tdxReal *p_xT,
-                                                   MTH3D_tdstVector *p_stHit )
-{
-	MTH_tdxReal xDotProdPara;
-	MTH_tdxReal xDivid;
-	MTH_tdxReal xT;
-
-#if 1
-	if ( !INT_fn_bFastRejectIntersectSegmentWithTriangle(p_stVertexA, p_stVectAB, p_stVertex1, p_stVertex2, p_stVertex3) )
-		return FALSE;
-#endif
-
-	xDotProdPara = MTH3D_M_xDotProductVector ( p_stNormal, p_stVectAB );
-
-	if ( MTH_M_bLessZero ( xDotProdPara ) )
-	{
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-		/* the retail code keeps the dot product on the x87 stack and rounds the plane distance
-		 * once at its store; the hit point stays on the stack up to its store
-		 * (docs/DEVIATIONS.md 49) */
-		xDivid = (MTH_tdxReal)( (double)p_stVertexA->xY * p_stNormal->xY + (double)p_stNormal->xX * p_stVertexA->xX
-		                      + (double)p_stVertexA->xZ * p_stNormal->xZ + xDPlan );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-		xDivid = MTH_M_xAdd ( MTH3D_M_xDotProductVector ( p_stNormal, p_stVertexA ), xDPlan );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-		/* 0x00491250 */
-		if ( ( MTH_M_bGreaterZero ( xDivid ) ) && ( MTH_M_bLess ( xDivid, MTH_M_xNeg ( xDotProdPara ) ) ) )
-		{
-
-			xT = MTH_M_xNeg ( MTH_M_xDiv ( xDivid, xDotProdPara ) );
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-			INT_M_vMulAddVectorLikeX87 ( p_stHit, xT, p_stVectAB, p_stVertexA );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-			MTH3D_M_vMulAddVector ( p_stHit, xT, p_stVectAB, p_stVertexA );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-			if ( INT_fn_bGetPointInTriangle ( p_stHit, p_stVertex1, p_stVertex2, p_stVertex3, p_stNormal ) )
-			{
-				*p_xT = xT;
-				return TRUE;
-			}
-			else
-			{
-				return FALSE;
-			}
-		}
-		else
-		{
-
-			return FALSE;
-		}
-	}
-	else
-	{
-		return FALSE;
-	}
-}
-
-MTH_tdxReal INT_fn_xDistancePointToLine ( MTH3D_tdstVector *p_stPoint, MTH3D_tdstVector *p_stVertexA, MTH3D_tdstVector *p_stVectAB, MTH_tdxReal *p_xT, MTH3D_tdstVector *p_stHit );
 
 ACP_tdxBool INT_fn_bGetInclusionPointInCone ( MTH3D_tdstVector *p_stPoint,
                                               MTH3D_tdstVector *p_stTopPoint,
@@ -1193,129 +1308,4 @@ MTH_tdxReal INT_fn_xDistancePointToLine ( MTH3D_tdstVector *p_stPoint,
 
   return MTH3D_M_xVectorGap ( p_stHit, p_stPoint );
 
-}
-
-#pragma optimize("", on)
-
-#pragma optimize("y", off)
-ACP_tdxBool
-INT_fn_bDetectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
-                                           MTH3D_tdstVector *p_stVectAB,
-                                           MTH3D_tdstVector *p_stVertex1,
-                                           MTH3D_tdstVector *p_stVertex2,
-                                           MTH3D_tdstVector *p_stVertex3,
-                                           MTH3D_tdstVector *p_stNormal,
-                                           MTH_tdxReal       xDPlan)
-{
-    MTH_tdxReal      xDotProdPara;
-    MTH_tdxReal      xT;
-    MTH3D_tdstVector stHit;
-
-    if (!INT_fn_bFastRejectIntersectSegmentWithTriangle(
-            p_stVertexA, p_stVectAB, p_stVertex1, p_stVertex2, p_stVertex3))
-        return FALSE;
-
-    /* 0x004914D0 */
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-    /* the retail code rounds the dot product at its store; the plane distance and the quotient
-     * stay on the x87 stack up to the store of the parameter, the hit point up to its store
-     * (docs/DEVIATIONS.md 44) */
-    xDotProdPara = (MTH_tdxReal)( (double)p_stVectAB->xY * p_stNormal->xY
-                                + (double)p_stNormal->xX * p_stVectAB->xX
-                                + (double)p_stVectAB->xZ * p_stNormal->xZ );
-    if (!MTH_M_bLessZero(xDotProdPara))
-        return FALSE;
-
-    xT = MTH_M_xNeg( (MTH_tdxReal)( ( (double)p_stVertexA->xY * p_stNormal->xY
-                                    + (double)p_stNormal->xX * p_stVertexA->xX
-                                    + (double)p_stVertexA->xZ * p_stNormal->xZ
-                                    + xDPlan ) / xDotProdPara ) );
-
-    if (!(MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE)))
-        return FALSE;
-
-    INT_M_vMulAddVectorLikeX87(&stHit, xT, p_stVectAB, p_stVertexA);
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    xDotProdPara = (p_stVectAB->xY * p_stNormal->xY)
-                 + (p_stNormal->xX * p_stVectAB->xX)
-                 + (p_stVectAB->xZ * p_stNormal->xZ);
-    if (!MTH_M_bLessZero(xDotProdPara))
-        return FALSE;
-
-    xT = MTH_M_xNeg(MTH_M_xDiv(
-              (p_stVertexA->xY * p_stNormal->xY)
-            + (p_stNormal->xX * p_stVertexA->xX)
-            + (p_stVertexA->xZ * p_stNormal->xZ)
-            + xDPlan,
-              xDotProdPara));
-
-    if (!(MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE)))
-        return FALSE;
-
-    MTH3D_M_vMulAddVector(&stHit, xT, p_stVectAB, p_stVertexA);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    return INT_fn_bGetPointInTriangle(&stHit, p_stVertex1, p_stVertex2,
-                                      p_stVertex3, p_stNormal);
-}
-#pragma optimize("", on)
-
-/* 0x00490050 */
-ACP_tdxIndex
-INT_fn_xTrinomeResolution(MTH_tdxReal xA, MTH_tdxReal xB, MTH_tdxReal xC,
-                          MTH_tdxReal *p_xT1, MTH_tdxReal *p_xT2)
-{
-    MTH_tdxReal xDelta;
-    MTH_tdxReal xDeltaSqrt;
-    MTH_tdxReal xDiv;
-
-    if (MTH_M_bDifferentZero(xA))
-    {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-        /* the retail code rounds the discriminant at its store; the root and the inverse
-         * stay on the x87 stack up to the solutions (docs/DEVIATIONS.md 41) */
-        xDelta = (MTH_tdxReal)( (double)xB * xB - (double)xC * xA * 4.0 );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-        xDelta = MTH_M_xSub(MTH_M_xMul(xB, xB),
-                            MTH_M_xMul(MTH_M_xMul(xC, xA), MTH_C_4));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-        if (MTH_M_bGreaterZero(xDelta))
-        {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-            double dDeltaSqrt = sqrt((double)xDelta);
-            double dDiv       = 1.0 / ((double)xA + xA);
-            *p_xT1 = (MTH_tdxReal)( (dDeltaSqrt - xB) * dDiv );
-            *p_xT2 = (MTH_tdxReal)( (-(double)xB - dDeltaSqrt) * dDiv );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            xDeltaSqrt = MTH_M_xSqrt(xDelta);
-            xB         = MTH_M_xNeg(xB);
-            xDiv       = MTH_M_xDiv(MTH_C_ONE, MTH_M_xAdd(xA, xA));
-            *p_xT1 = MTH_M_xMul(MTH_M_xAdd(xDeltaSqrt, xB), xDiv);
-            *p_xT2 = MTH_M_xMul(MTH_M_xSub(xB, xDeltaSqrt), xDiv);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            return INT_C_xTwoSolutions;
-        }
-        else if (MTH_M_bLessZero(xDelta))
-        {
-            return INT_C_xNoSolution;
-        }
-        else if (MTH_M_bEqualZero(xDelta))
-        {
-            *p_xT1 = MTH_M_xNeg(MTH_M_xDiv(xB, MTH_M_xAdd(xA, xA)));
-            return INT_C_xOneSolution;
-        }
-    }
-    else
-    {
-        if (MTH_M_bDifferentZero(xB))
-        {
-            *p_xT1 = MTH_M_xNeg(MTH_M_xDiv(xC, xB));
-            return INT_C_xOneSolution;
-        }
-        else
-        {
-            return INT_C_xNoSolution;
-        }
-    }
-
-    return INT_C_xNoSolution;
 }

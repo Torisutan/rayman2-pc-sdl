@@ -19,7 +19,7 @@
 
 #ifndef FILE_MODE_C_WIN95
 
-#include "FIL/FIL_pc.h"
+#include "FIL/Specif/PC_Ini.h"
 
 unsigned long __cdecl FIL_fn_ulGetTempPath(unsigned long ulSize, char *szOut)
 {

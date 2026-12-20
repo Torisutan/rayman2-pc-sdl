@@ -68,13 +68,13 @@ static void fn_vVectorFromDwords(MTH3D_tdstVector *p_stVector, const unsigned lo
 void HIE_fn_vWideMatrixFromDwords(POS_tdstCompletePosition *_p_stMatrix, const unsigned long *_a_ulDword)
 {
     _p_stMatrix->ulType = _a_ulDword[0];
-    fn_vVectorFromDwords(&_p_stMatrix->stTranslationVector, _a_ulDword + 1);
-    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrix.stCol_0, _a_ulDword + 4);
-    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrix.stCol_1, _a_ulDword + 7);
-    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrix.stCol_2, _a_ulDword + 10);
-    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrix.stCol_0, _a_ulDword + 13);
-    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrix.stCol_1, _a_ulDword + 16);
-    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrix.stCol_2, _a_ulDword + 19);
+    fn_vVectorFromDwords(&_p_stMatrix->stTranslationVectorPriv, _a_ulDword + 1);
+    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrixPriv.stCol_0, _a_ulDword + 4);
+    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrixPriv.stCol_1, _a_ulDword + 7);
+    fn_vVectorFromDwords(&_p_stMatrix->stRotationMatrixPriv.stCol_2, _a_ulDword + 10);
+    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrixPriv.stCol_0, _a_ulDword + 13);
+    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrixPriv.stCol_1, _a_ulDword + 16);
+    fn_vVectorFromDwords(&_p_stMatrix->stTransformMatrixPriv.stCol_2, _a_ulDword + 19);
 }
 
 POS_tdstCompletePosition *fn_p_stLoadMatrix(SNA_tdxWideAddress _xMatrix)

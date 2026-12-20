@@ -21,6 +21,9 @@
    "src": "render/GLI_DRV_vSetClipWindow.c"
   },
   {
+   "src": "clip/GLI_InterpolatePackedColor.c"
+  },
+  {
    "src": "clip/GLI_DRV_xClearViewingList.c"
   },
   {
@@ -45,6 +48,18 @@
    "src": "clip/clip_send_triangles.c"
   },
   {
+   "src": "clip/GLI_ResetClipPipeline.c"
+  },
+  {
+   "src": "clip/clip_pipeline_labels.c"
+  },
+  {
+   "src": "clip/GLI_SendSpriteTrianglesViaClip.c"
+  },
+  {
+   "src": "clip/GLI_DRV_xSendSingleTriangleToClip_TRIANGLES.c"
+  },
+  {
    "src": "driver/GLI_DRV_lGetDllInfo.c"
   },
   {
@@ -57,10 +72,10 @@
    "src": "device/GLI_QueryAvailableVidMem.c"
   },
   {
-   "src": "device/GLI_ReadDirectDrawCaps.c"
+   "src": "device/GLI_vSortValuesAscending.c"
   },
   {
-   "src": "device/GLI_vSortValuesAscending.c"
+   "src": "device/GLI_ReadDirectDrawCaps.c"
   },
   {
    "src": "device/GLI_ReadDeviceCaps.c"
@@ -129,6 +144,9 @@
    "src": "render/GLI_DrawBlackPolygons.c"
   },
   {
+   "src": "render/GLI_UpdateFogParameters.c"
+  },
+  {
    "src": "render/GLI_DRV_vComputeFogEffect.c"
   },
   {
@@ -154,6 +172,9 @@
   },
   {
    "src": "render/GLI_DisableZWriteIfEnabled.c"
+  },
+  {
+   "src": "render/GLI_ApplyViewingListNodeRenderState.c"
   },
   {
    "src": "driver/GLI_DRV_vWrite16bBitmapToBackBuffer.c"
@@ -234,25 +255,13 @@
    "src": "driver/GLI_DRV_vGetStats.c"
   },
   {
-   "src": "driver/GLI_DRV_hChangeMode.c"
+   "src": "device/GLI_DestroyOrCleanupDevice.c"
   },
   {
-   "src": "clip/GLI_SendSpriteTrianglesViaClip.c"
-  },
-  {
-   "src": "clip/clip_pipeline_labels.c"
-  },
-  {
-   "src": "core/GLI_DiagLog.c"
-  },
-  {
-   "src": "core/GliDX6vf_State.c"
+   "src": "device/GLI_ReleaseDeviceObjects.c"
   },
   {
    "src": "device/GLI_CreateOrResetDevice.c"
-  },
-  {
-   "src": "device/GLI_DestroyOrCleanupDevice.c"
   },
   {
    "src": "device/GLI_EnumZBufferFormatsCallback.c"
@@ -261,10 +270,13 @@
    "src": "device/GLI_InitDirectDraw.c"
   },
   {
-   "src": "device/GLI_ReleaseDeviceObjects.c"
+   "src": "driver/GLI_DRV_hChangeMode.c"
   },
   {
-   "src": "render/GLI_UpdateFogParameters.c"
+   "src": "core/GLI_DiagLog.c"
+  },
+  {
+   "src": "core/GliDX6vf_State.c"
   }
  ]
 }

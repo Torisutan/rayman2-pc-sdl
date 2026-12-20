@@ -8,6 +8,7 @@
 #include "GAM/Actions/SectInfo.h"
 #include "SCT/SectExt.h"
 #include "ERM/CpaError.h"
+#include "GAM/ErrGame.h"
 #include "INT/IntersGO.h"
 #include "GAM/ObjsTbls.h"
 
@@ -22,55 +23,38 @@ ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;  /* 0x00501404 */
 #define D_ZdxStuff_StructureDefine
 #include "GAM/ZdxStuff.h"
 
-void *fn_p_stGetCurrentZoneSetOfType2(unsigned char ucZoneType, void *hSuperObj);
-
-extern ACP_tdxIndex GEO_xGetElementType(ACP_tdxHandleOfObject hObject, ACP_tdxIndex xElement);
-extern ACP_tdxIndex GEO_xGetGeometricObjectNumberOfElementsMax(ACP_tdxHandleOfObject hObject);
-extern ACP_tdxIndex GEO_lGetAlignedBoxNbBoxes(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement);
-extern ACP_tdxIndex GEO_lGetConeNbCones(ACP_tdxHandleOfObject hObject, ACP_tdxHandleOfElement hElement);
-
 #include "PO/POProto.h"
 #include "PCS/PCS_Prt.h"
-/* 0x00444790 */
-extern ACP_tdxHandleOfObject PCS_fn_hGetGeoObjOfPhysicalCollSet(unsigned char ucZoneType,
-                                                                void *_hPhyCollSet);
+#include "PCS/PCS_Fct.h"
 
-/* 0x0040DBD0 */
-typedef int ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob0,
-	ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob1, ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob2,
-	ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob3, ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob4,
-	ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob5, ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob6,
-	ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob7, ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob8,
-	ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob9, ZdxStuff_fn_hMakeOneObjectFromManyOthers_knob10;
-
-extern void *__cdecl fnp_vGameMallocInHLM(unsigned int ulSize);  /* 0x004077E0 */
+#include "GAM/ZeMem.h"
 
 ZDX_tdxHandleToZoneSetEncapsulation fn_p_stCreateZoneSetEncapsulation(void);
 
 /* 0x0040CFA0 */
-typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0;
-
 void fn_vGetAllObjectsInModuleZdd( HIE_tdstSuperObject *hSuperObj, unsigned char _ucChannelNumber, HIE_tdstSuperObject * * p_hSuperObjTable, long _lNumberMaxOfObjects, long * _p_lCurrentNumberOfObjects);
 
 void fn_vDetectAllObjectsInThisModule( HIE_tdstSuperObject *_hCharacter, ACP_tdxHandleOfObject _hModule, POS_tdstCompletePosition * _p_stMatrix, HIE_tdstSuperObject * * _p_hSuperObjTable, long _lMaxNumberOfObjects, long * _lCurrentNumberOfObjects);
 
-ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType, void *_hCharacter, ACP_tdxHandleOfObject _hTargetObject);
-
 void fn_vGetAllCharacterInContactWithThisGeoObj( HIE_tdstSuperObject *_hSuperObj, ACP_tdxHandleOfObject _hGeoObj, POS_tdstCompletePosition *_hMatrix, HIE_tdstSuperObject **_hSuperObjTable, GMT_tdxMask _wMaterialMask, long _lMaxNumberOfObjects, long *_p_lCurrentNumberOfObjects);
 
-ZDX_tdxHandleToZoneSetEncapsulation fn_p_stCreateZoneSetEncapsulation(void)
-{
-    ZDX_tdxHandleToZoneSetEncapsulation p_stZSE;
+#include "GAM/ChanList.h"
 
-    p_stZSE = (ZDX_tdxHandleToZoneSetEncapsulation)
-        fnp_vGameMallocInHLM((unsigned int)sizeof(tdstZoneSetEncapsulation));
-    p_stZSE->hNextBrotherSLk = NULL;
-    p_stZSE->p_stZoneSetList = NULL;
-    p_stZSE->uwIndex = 0;
-    return p_stZSE;
-}
+#define ZDX_M_hGetSuperObjectInChannel(hList, uwChannel)                                  \
+    ((hList) ? ((CHN_tdxHandleToChannelArray)(hList))[(unsigned int)(uwChannel)].hSupObject \
+             : (HIE_tdstSuperObject *)NULL)
 
-unsigned char fn_eGetPrivilegedActivationZoneOfCharacter(unsigned char ucZoneType, void *hCharacter, short xIndex);
+#pragma warning (disable : 4706)
+#pragma warning (default : 4706)
+
+#define ZDX_M_hGetZoomSuperObjectInChannel(hList, uwChannel)                              \
+    ((hList) ? ((CHN_tdxHandleToChannelArray)(hList))[(unsigned int)(uwChannel)].hZoomSupObject \
+             : (HIE_tdstSuperObject *)NULL)
+
+#include "GAM/Family.h"
+#include "GAM/Actions/3dData.h"
+
+void fn_vGetAllCharactersInContactWithThisModuleZde( HIE_tdstSuperObject *_hSuperObj, unsigned char _ucChannelNumber, HIE_tdstSuperObject **_hSuperObjTable, GMT_tdxMask _wMaterialMask, long _lMaxNumberOfObjects, long *_p_lCurrentNumberofObjects);
 
 /* 0x0040C700 */
 ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter,
@@ -78,7 +62,7 @@ ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter,
                                            unsigned char _ucZoneNumber)
 {
     tdstGeometricZdxList *p_stGeoZdxList;
-    unsigned char  ePrivilege;
+    tdeCollSetPrivilegedActivation ePrivilege;
     tdstZoneSetList *p_stZoneSet;
     tdstZdxList    *p_stZdxList = NULL;
     tdstZdxIndexList *p_stZdxIndex;
@@ -86,7 +70,7 @@ ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter,
     ACP_tdxIndex   xI;
 
     ePrivilege = fn_eGetPrivilegedActivationZoneOfCharacter(_ucZoneType, _hCharacter, _ucZoneNumber);
-    if (ePrivilege == 1)
+    if (ePrivilege == edmPriviligedActivated)
     {
         p_stZdxList    = (tdstZdxList *)CS_fn_hGetZdxList(_ucZoneType, _hCharacter);
         p_stGeoZdxList = LST2_M_StaticGetFirstElement(&p_stZdxList->hGeoZdxList);
@@ -94,7 +78,7 @@ ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter,
             p_stGeoZdxList = LST2_M_StaticGetNextElement(p_stGeoZdxList);
         return (ACP_tdxHandleOfObject)p_stGeoZdxList->hGeoObj;
     }
-    else if (ePrivilege == 0)
+    else if (ePrivilege == edmPriviligedDefault)
     {
 
         p_stZoneSet = (tdstZoneSetList *)fn_p_stGetCurrentZoneSetOfType2(_ucZoneType, _hCharacter);
@@ -120,12 +104,6 @@ ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter,
     }
     return NULL;
 }
-
-#include "GAM/ChanList.h"
-
-#define ZDX_M_hGetSuperObjectInChannel(hList, uwChannel)                                  \
-    ((hList) ? ((CHN_tdxHandleToChannelArray)(hList))[(unsigned int)(uwChannel)].hSupObject \
-             : (HIE_tdstSuperObject *)NULL)
 
 /* 0x0040C7C0 */
 GMT_tdxHandleToGameMaterial fn_hIsTypeExistsInGeoObj(ACP_tdxHandleOfObject _hGeoObj,GMT_tdxMask _wMaterialMask)
@@ -215,11 +193,73 @@ ACP_tdxBool fn_bIsCharacterInZdd(ACP_tdxHandleOfObject _hGeoObj,POS_tdstComplete
 }
 
 /* 0x0040C9D0 */
-void *fn_p_stGetCurrentZoneSetOfType2(unsigned char ucZoneType, void *hSuperObj)
+ZDX_tdxHandleToZoneSetList fn_p_stGetCurrentZoneSetOfType2(unsigned char ucZoneType,HIE_tdxHandleToSuperObject hSuperObj)
 {
    if( M_GetMSHandle(hSuperObj,CollSet) )
       return( fn_hGetCurrentZoneSetOfType(ucZoneType,M_GetMSHandle(hSuperObj,CollSet)) );
    return NULL;
+}
+
+void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *_hCharacter)
+{
+   ACP_tdxIndex xIndex,xI;
+   tdstZoneSetEncapsulation * p_stZSE;
+   ZDX_tdxHandleToCsaList hCsaList = NULL;
+   tdxHandleToState hStateTmp,hFirstState;
+   MS_tdxHandleToCollSet hCollSet;
+   LST2_M_StaticAnchorDeclaration(tdxHandleToState)* hAnchor;
+
+   hCollSet = M_GetMSHandle(_hCharacter,CollSet);
+   if( !hCollSet )
+      return;
+
+   hFirstState = fn_h3dDataGetCurrentState(M_GetMSHandle(_hCharacter,3dData));
+   hAnchor=& fn_h3dDataGetFamily(M_GetMSHandle(_hCharacter,3dData))->hForStateArray;
+   LST3_M_StaticWhatElementNumber(hFirstState,hAnchor,hStateTmp,xIndex);
+
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdd,_hCharacter);
+   if( hCsaList )
+   {
+      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
+   }
+   else
+   {
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
+   }
+
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZde,_hCharacter);
+   if( hCsaList )
+   {
+      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
+   }
+   else
+   {
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
+   }
+
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdr,_hCharacter);
+   if( hCsaList )
+   {
+      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
+   }
+   else
+   {
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
+   }
+
+   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdm,_hCharacter);
+   if( hCsaList )
+   {
+      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
+   }
+   else
+   {
+      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
+   }
 }
 
 /* 0x0040CB00 */
@@ -282,9 +322,8 @@ void fn_vCorrectActivationList(tdstCsaList *_p_stCsaList, long _lNumberOfState)
    }
    if (LST2_M_StaticGetNumberOfElements(&_p_stCsaList->hZoneSetEncapsulationList) > _lNumberOfState)
    {
-
-      Erm_fn_v_UpdateLastError(0x30, g_ucGameModuleId, 0, 0x40, -1, 0xff, 0xff, NULL);
-      Erm_M_ClearLastError(C_ucErmDefaultChannel);
+		M_GameWarningError(E_uwGameBadNumberOfStatesInActivationList);
+		Erm_M_ClearLastError(C_ucErmDefaultChannel);
    }
 }
 
@@ -309,44 +348,155 @@ ACP_tdxHandleOfObject fn_hGetGeometricZdxOfTypeAtIndex(
    LST2_M_StaticGetElementNumber(&p_stZdxList->hGeoZdxList,p_stGeoZdxList,uwIndex,uwI);
    return(p_stGeoZdxList->hGeoObj);
 }
-/* 0x004194C0 */
-extern ACP_tdxBool __cdecl fn_bObjectTableHasZde(tdxHandleToObjectsTablesList _hObjectTableList);
 
-typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob1,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob2,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob3;
+/* 0x0040CCA0 */
+void fn_vGetAllCharactersInContactWithThisZde(HIE_tdstSuperObject *_hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,HIE_tdstSuperObject **_hSuperObjTable,unsigned short *_p_uwNumber,GMT_tdxMask _wMaterialMask)
+{
+   ACP_tdxHandleOfObject hGeoObj;
+   long lMaxNumberOfObjects;
+   long lCurrentNumberOfObjects;
 
-ACP_tdxBool fn_bIsAllDefaultPrivilegedActivationZoneOfCharacter(unsigned char ucZoneType, void *hCharacter);
+   lMaxNumberOfObjects = (long)(*_p_uwNumber);
+   lCurrentNumberOfObjects = 0;
+   if( _ucModuleOrCharacter )
+   {
+      fn_vGetAllCharactersInContactWithThisModuleZde(_hSuperObj,_ucChannelNumber,_hSuperObjTable,_wMaterialMask,lMaxNumberOfObjects,&lCurrentNumberOfObjects);
+   }
+   else
+   {
+      hGeoObj = fn_hIsThisZoneActive(_hSuperObj,C_ucTypeZde,(unsigned char)(_ucChannelNumber-1));
+      if( hGeoObj )
+         fn_vGetAllCharacterInContactWithThisGeoObj(_hSuperObj,hGeoObj,HIE_fn_hGetSuperObjectGlobalMatrix(_hSuperObj),_hSuperObjTable,_wMaterialMask,lMaxNumberOfObjects,&lCurrentNumberOfObjects);
+   }
+   *_p_uwNumber = (unsigned short)lCurrentNumberOfObjects;
+}
 
-typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob1,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob2,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob3,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob4,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob5,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob6;
+ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _hGeoObj, POS_tdstCompletePosition *_hMatrix, HIE_tdstSuperObject *_hCharacter, GMT_tdxMask _wMaterialMask);
+void fn_vGetAllCharacterInContactWithThisGeoObj(
+   HIE_tdstSuperObject *_hSuperObj,
+   ACP_tdxHandleOfObject _hGeoObj,
+   POS_tdstCompletePosition *_hMatrix,
+   HIE_tdstSuperObject **_hSuperObjTable,
+   GMT_tdxMask _wMaterialMask,
+   long _lMaxNumberOfObjects,
+   long *_p_lCurrentNumberOfObjects)
+{
+    SECT_tdxHandleOfElementLstCharacter hCharacterList;
+    SECT_tdxHandleOfElementLstCollisionInteraction hCollisionList;
+    unsigned long ulI, ulJ;
+    HIE_tdstSuperObject *hCharInList;
 
-long fn_lGetZdxListNumberOfElements(unsigned char ucZoneType, void *hSuperObj);
+    int bThisActorIsAProjectile    = fn_ulStandardGameGetCustomBits(M_GetMSHandle(_hSuperObj,StandardGame)) & GAM_C_CustBitProjectile;
+    int bNoCollisionWithProjectile = fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(M_GetMSHandle(_hSuperObj,CollSet));
 
-typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob1,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob2,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob3,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob4,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob5,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob6,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob7,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob8,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob9,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob10,
-	ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob11;
+    SECT_M_ForEachCharListInSector(fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_hSuperObj,SectInfo)),hCharacterList,ulI)
+    {
+        if( *_p_lCurrentNumberOfObjects < _lMaxNumberOfObjects )
+        {
+            hCharInList = SECT_GetCharacterInList(hCharacterList);
+            if( _hSuperObj != hCharInList )
+            {
+                if( M_ObjectIsActive ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharInList)) )
+                {
+                    {
+
+                        MS_tdxHandleToCollSet hCollSet;
+                        if (bThisActorIsAProjectile && ((hCollSet = M_GetMSHandle(hCharInList,CollSet)) != 0) && fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(hCollSet))
+                            continue;
+
+                        if (bNoCollisionWithProjectile && (fn_ulStandardGameGetCustomBits(M_GetMSHandle(hCharInList,StandardGame)) & GAM_C_CustBitProjectile))
+                            continue;
+                    }
+
+                    if( fn_bIsThisZdeInClashWithCharacterZdeOfTypes(_hGeoObj,_hMatrix,hCharInList,_wMaterialMask) )
+                    {
+
+                        _hSuperObjTable[(*_p_lCurrentNumberOfObjects)++] = hCharInList;
+                    }
+                }
+            }
+        }
+        else
+        {
+            return;
+        }
+    }
+
+    if( (*_p_lCurrentNumberOfObjects < _lMaxNumberOfObjects) )
+    {
+
+        SECT_M_ForEachCollisionNodeInCollisionInteractionList(fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_hSuperObj,SectInfo)),hCollisionList,ulI)
+        {
+            SECT_M_ForEachCharListInSector(SECT_GetSectorInCollisionList(hCollisionList),hCharacterList,ulJ)
+            {
+                if( (*_p_lCurrentNumberOfObjects < _lMaxNumberOfObjects) )
+                {
+                    hCharInList = SECT_GetCharacterInList(hCharacterList);
+                    if( M_ObjectIsActive ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharInList)) )
+                    {
+                        {
+
+                            MS_tdxHandleToCollSet hCollSet;
+                            if (bThisActorIsAProjectile && ((hCollSet = M_GetMSHandle(hCharInList,CollSet)) != 0) && fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(hCollSet))
+                                continue;
+
+                            if (bNoCollisionWithProjectile && (fn_ulStandardGameGetCustomBits(M_GetMSHandle(hCharInList,StandardGame)) & GAM_C_CustBitProjectile))
+                                continue;
+                        }
+
+                        if( fn_bIsThisZdeInClashWithCharacterZdeOfTypes(_hGeoObj,_hMatrix,hCharInList,_wMaterialMask) )
+                        {
+
+                            _hSuperObjTable[(*_p_lCurrentNumberOfObjects)++] = hCharInList;
+                        }
+                    }
+                }
+                else
+                {
+                    return;
+                }
+            }
+        }
+    }
+}
+
+/* 0x0040CF00 */
+void fn_vGetAllCharactersInContactWithThisModuleZde(
+ HIE_tdstSuperObject *_hSuperObj,
+ unsigned char _ucChannelNumber,
+ HIE_tdstSuperObject **_hSuperObjTable,
+ GMT_tdxMask _wMaterialMask,
+ long _lMaxNumberOfObjects,
+ long *_p_lCurrentNumberofObjects)
+{
+    HIE_tdstSuperObject *hModule;
+    ACP_tdxHandleOfObject hGeoObj;
+    void *hPhysical;
+    void *hPhyCollSet;
+
+    hModule = ZDX_M_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(_hSuperObj,3dData)), _ucChannelNumber);
+    if( ! hModule || HIE_fn_ulGetSuperObjectType ( hModule ) != HIE_C_ulPO )
+    {
+        hModule = ZDX_M_hGetZoomSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(_hSuperObj,3dData)), (unsigned short)(_ucChannelNumber));
+        if ( !hModule || HIE_fn_ulGetSuperObjectType(hModule) != HIE_C_ulPO )
+            return;
+    }
+    hPhysical = HIE_fn_hGetSuperObjectObject(hModule);
+    hPhyCollSet = PO_fn_hGetCollideSet(hPhysical);
+    if( !hPhyCollSet )
+        return;
+    hGeoObj = PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(hPhyCollSet);
+    if( !hGeoObj )
+        return;
+
+    fn_vGetAllCharacterInContactWithThisGeoObj(_hSuperObj,hGeoObj,HIE_fn_hGetSuperObjectGlobalMatrix(hModule),_hSuperObjTable,_wMaterialMask,_lMaxNumberOfObjects,_p_lCurrentNumberofObjects);
+}
 ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _hGeoObj,
                                                         POS_tdstCompletePosition *_hMatrix,
                                                         HIE_tdstSuperObject *_hCharacter,
                                                         GMT_tdxMask _wMaterialMask)
 {
-    unsigned char ePrivilege;
+    tdeCollSetPrivilegedActivation ePrivilege;
     unsigned short uwCurrentIndexInActivation;
     ACP_tdxIndex xI;
     tdstZdxIndexList *p_stZdxIndex;
@@ -403,8 +553,8 @@ ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _h
         while (xI < fn_lGetZdxListNumberOfElements(C_ucTypeZde, _hCharacter))
         {
             ePrivilege = fn_eGetPrivilegedActivationZoneOfCharacter(C_ucTypeZde, _hCharacter, xI);
-            if ((ePrivilege == 1) ||
-                ((ePrivilege == 0) && (uwCurrentIndexInActivation == xI)))
+            if ((ePrivilege == edmPriviligedActivated) ||
+                ((ePrivilege == edmPriviligedDefault) && (uwCurrentIndexInActivation == xI)))
             {
                 hStaticGeoObj = fn_hGetGeometricZdxOfTypeAtIndex(C_ucTypeZde, xI, _hCharacter);
 
@@ -448,7 +598,7 @@ ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _h
         else
             hModule = hChannel->hSupObject;
 
-        lType = (long)hModule->ulTypeOfLinkedObject;
+        lType = HIE_fn_ulGetSuperObjectType(hModule);
         if (lType & (HIE_C_ulPO | HIE_C_ulPO_Mirror))
         {
             hPhysical = HIE_fn_hGetSuperObjectObject(hModule);
@@ -494,7 +644,7 @@ ACP_tdxHandleOfObject ZDX_fn_hGetGeoObjOfTypeAndMatrixFromZdxInfos(
             fn_h3dDataGetChannelSOList(M_GetMSHandle(_hCharacter, 3dData)), _ucChannelNumber);
         if (!hModule)
             return NULL;
-        lType = (long)hModule->ulTypeOfLinkedObject;
+        lType = HIE_fn_ulGetSuperObjectType(hModule);
         if ((lType & (HIE_C_ulPO | HIE_C_ulPO_Mirror)) == 0)
         {
             hModuleIfZoom = ZDX_M_hGetSuperObjectInChannel(
@@ -566,8 +716,6 @@ ACP_tdxBool fn_bThisZdeFromOneVsThisZdeFromTwo(
    else
       return FALSE;
 }
-
-ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo( HIE_tdstSuperObject *_hCharacterONE, GMT_tdxMask _wMaterialMaskOfONE, HIE_tdstSuperObject *_hCharacterTWO, GMT_tdxMask _wMaterialMaskOfTWO);
 
 /* 0x0040D410 */
 void fn_vThisTypeVsThisType(
@@ -644,16 +792,18 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
     void *hPhysical;
     void *hPhyCollSet;
     CHN_tdxHandleToChannel hChannel;
+    ACP_tdxIndex xIndex;
     long lType;
     HIE_tdstSuperObject *hModule;
 
-    unsigned char ePrivilege;
+    tdeCollSetPrivilegedActivation ePrivilege;
     unsigned short uwCurrentIndexInActivation;
 
     hGeoObj1 = NULL;
     hPhysical = NULL;
     hPhyCollSet = NULL;
     hChannel = NULL;
+    xIndex = 0;
     hModule = NULL;
     lType = 0;
     xI = 0;
@@ -677,12 +827,12 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
     else
     {
         p_stZdxIndex = (p_stZoneSet ? LST2_M_StaticGetFirstElement( &p_stZoneSet->hZdxIndexList ) : LST2_C_StaticInvalid);
-        uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
+        uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == LST2_C_StaticInvalid) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
         while (xI < fn_lGetZdxListNumberOfElements(C_ucTypeZde, _hCharacterONE))
         {
             ePrivilege = fn_eGetPrivilegedActivationZoneOfCharacter(C_ucTypeZde, _hCharacterONE, xI);
-            if ((ePrivilege == 1) ||
-                ((ePrivilege == 0) && (uwCurrentIndexInActivation == xI)))
+            if ((ePrivilege == edmPriviligedActivated) ||
+                ((ePrivilege == edmPriviligedDefault) && (uwCurrentIndexInActivation == xI)))
             {
                 hGeoObj1 = fn_hGetGeometricZdxOfTypeAtIndex(C_ucTypeZde, xI, _hCharacterONE);
                 if (hGeoObj1 && fn_hIsTypeExistsInGeoObj(hGeoObj1, _wMaterialMaskOfONE))
@@ -693,10 +843,10 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
             }
 
             xI++;
-            if ((p_stZdxIndex != NULL) && (uwCurrentIndexInActivation < xI))
+            if ((p_stZdxIndex != LST2_C_StaticInvalid) && (uwCurrentIndexInActivation < xI))
             {
                 p_stZdxIndex = LST2_M_StaticGetNextElement( p_stZdxIndex );
-                uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
+                uwCurrentIndexInActivation = (unsigned short)((p_stZdxIndex == LST2_C_StaticInvalid) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
             }
         }
     }
@@ -712,7 +862,7 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
         {
             hModule = hChannel->hSupObject;
         }
-        lType = (long)hModule->ulTypeOfLinkedObject;
+        lType = HIE_fn_ulGetSuperObjectType(hModule);
         if (lType & (HIE_C_ulPO | HIE_C_ulPO_Mirror))
         {
             hPhysical = HIE_fn_hGetSuperObjectObject(hModule);
@@ -746,23 +896,6 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
       return FALSE;
    return( fn_bIsCharacterInZdd(hGeoObj,p_stMatrix,_hCharacterTWO) );
 }
-
-/* 0x0040D7E0 */
-typedef int ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob0,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob1;
-
-typedef int ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob0,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob1,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob2,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob3,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob4,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob5,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob6,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob7,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob8,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob9,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob10,
-	ZdxStuff_fn_bIsCharacterTWODetectedByCharacterOne_knob11;
 ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
             HIE_tdstSuperObject *_hCharacterONE,
             HIE_tdstSuperObject *_hCharacterTWO)
@@ -774,27 +907,29 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
 	void *hPhysical;
 	void *hPhyCollSet;
 	CHN_tdxHandleToChannel hChannel;
+	ACP_tdxIndex xIndex;
 	HIE_tdstSuperObject *hModule;
 	long lType;
 
-	unsigned char ePrivilege;
+	tdeCollSetPrivilegedActivation ePrivilege;
 	unsigned short uwCurrentIndexInActivation;
 
 	hGeoObj1					= NULL;
 	hPhysical					= NULL;
 	hPhyCollSet					= NULL;
 	hChannel					= NULL;
+	xIndex						= 0;
 	hModule						= NULL;
 	lType						= 0;
 	xI							= 0;
 	p_stZoneSet					= fn_p_stGetCurrentZoneSetOfType2(C_ucTypeZdd,_hCharacterONE);
 	p_stZdxIndex				= (p_stZoneSet ? LST2_M_StaticGetFirstElement( &p_stZoneSet->hZdxIndexList ) : LST2_C_StaticInvalid);
-	uwCurrentIndexInActivation	= (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
+	uwCurrentIndexInActivation	= (unsigned short)((p_stZdxIndex == LST2_C_StaticInvalid) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
 	while( xI < fn_lGetZdxListNumberOfElements(C_ucTypeZdd,_hCharacterONE) )
 	{
 		ePrivilege = fn_eGetPrivilegedActivationZoneOfCharacter(C_ucTypeZdd,_hCharacterONE,xI);
-		if( (ePrivilege == 1) ||
-			((ePrivilege == 0) && (uwCurrentIndexInActivation == xI)) )
+		if( (ePrivilege == edmPriviligedActivated) ||
+			((ePrivilege == edmPriviligedDefault) && (uwCurrentIndexInActivation == xI)) )
 		{
 			hGeoObj1 = fn_hGetGeometricZdxOfTypeAtIndex(C_ucTypeZdd,xI,_hCharacterONE);
 			if( hGeoObj1 )
@@ -805,10 +940,10 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
 		}
 
 		xI++;
-		if( (p_stZdxIndex != NULL) && (uwCurrentIndexInActivation < xI) )
+		if( (p_stZdxIndex != LST2_C_StaticInvalid) && (uwCurrentIndexInActivation < xI) )
 		{
 			p_stZdxIndex = LST2_M_StaticGetNextElement( p_stZdxIndex );
-			uwCurrentIndexInActivation	= (unsigned short)((p_stZdxIndex == NULL) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
+			uwCurrentIndexInActivation	= (unsigned short)((p_stZdxIndex == LST2_C_StaticInvalid) ? -1 : fn_uwGetIndexFromZdxIndexList(p_stZdxIndex));
 		}
 	}
 
@@ -823,7 +958,7 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
 		{
 			hModule = hChannel->hSupObject;
 		}
-		lType = (long)hModule->ulTypeOfLinkedObject;
+		lType = HIE_fn_ulGetSuperObjectType(hModule);
 		if( lType & (HIE_C_ulPO | HIE_C_ulPO_Mirror ))
 		{
 			hPhysical = HIE_fn_hGetSuperObjectObject(hModule);
@@ -858,7 +993,7 @@ void fn_vGetAllObjectsInModuleZdd(
 
 	hModuleIfZoom = hModule = ZDX_M_hGetSuperObjectInChannel( fn_h3dDataGetChannelSOList(M_GetMSHandle(hSuperObj,3dData)),_ucChannelNumber);
 	if( !hModule ) return;
-	if( hModule->ulTypeOfLinkedObject != HIE_C_ulPO )
+	if( HIE_fn_ulGetSuperObjectType(hModule) != HIE_C_ulPO )
 	{
 		hModuleIfZoom = ZDX_M_hGetSuperObjectInChannel( fn_h3dDataGetChannelSOList(M_GetMSHandle(hSuperObj,3dData)),(unsigned short)(_ucChannelNumber+C_wMaskForZoom));
 		if( !hModuleIfZoom ) return;
@@ -980,7 +1115,7 @@ ACP_tdxHandleOfObject fn_hStaticMakeOneObjectFromManyZdx(unsigned char ucZoneTyp
     return fn_hMakeOneObjectFromManyOthers(ucZoneType, hCharacter, g_hStaticCollisionGeoObj);
 }
 ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType,
-                                                      void *_hCharacter,
+                                                      HIE_tdxHandleToSuperObject _hCharacter,
                                                       ACP_tdxHandleOfObject _hTargetObject)
 {
     ACP_tdxIndex          xIndex;
@@ -989,7 +1124,7 @@ ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType,
     short                 xI;
     tdstZdxIndexList     *p_stZdxIndex;
     tdstZoneSetList      *p_stZoneSet;
-    unsigned char         ePrivilege;
+    tdeCollSetPrivilegedActivation ePrivilege;
     unsigned short        uwCurrentIndexInActivation;
 
     xIndex      = 0;
@@ -1022,8 +1157,8 @@ ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyOthers(unsigned char _ucZoneType,
         while (xI < fn_lGetZdxListNumberOfElements(_ucZoneType, _hCharacter))
         {
             ePrivilege = fn_eGetPrivilegedActivationZoneOfCharacter(_ucZoneType, _hCharacter, xI);
-            if ((ePrivilege == 1) ||
-                ((ePrivilege == 0) && (uwCurrentIndexInActivation == xI)))
+            if ((ePrivilege == edmPriviligedActivated) ||
+                ((ePrivilege == edmPriviligedDefault) && (uwCurrentIndexInActivation == xI)))
             {
                 hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex(_ucZoneType, xI, _hCharacter);
                 if (hGeoObj)
@@ -1078,30 +1213,27 @@ void fn_vFirstTimeInitCollisionGeometricObject(void)
     GEO_vComputeObjectListOfPointsMaterial(g_hStaticCollisionGeoObj);
 }
 
-unsigned char fn_eGetPrivilegedActivationZoneOfCharacter(unsigned char ucZoneType,
-                                                         void *hCharacter, short xIndex)
+tdeCollSetPrivilegedActivation fn_eGetPrivilegedActivationZoneOfCharacter(unsigned char _ucZoneType,
+																		  HIE_tdxHandleToSuperObject _hCharacter,
+																		  ACP_tdxIndex _xIndex)
 {
-   register MS_tdxHandleToCollSet hCollSet = M_GetMSHandle(hCharacter,CollSet);
-
-   if( hCollSet )
-      return( CS_fn_eGetPrivilegedActivationZone(ucZoneType,hCollSet,xIndex) );
-
-   return 3;
+	register MS_tdxHandleToCollSet hCollSet = M_GetMSHandle(_hCharacter,CollSet);
+	if( hCollSet )
+		return( CS_fn_eGetPrivilegedActivationZone(_ucZoneType,hCollSet,_xIndex) );
+	return edmNumberOfPrivilegedActivation;
 }
 
-ACP_tdxBool fn_bIsAllDefaultPrivilegedActivationZoneOfCharacter(unsigned char ucZoneType,
-                                                                void *hCharacter)
+ACP_tdxBool fn_bIsAllDefaultPrivilegedActivationZoneOfCharacter(    unsigned char _ucZoneType,
+                                                                    HIE_tdxHandleToSuperObject _hCharacter)
 {
-   register MS_tdxHandleToCollSet hCollSet = M_GetMSHandle(hCharacter,CollSet);
-
-   if( hCollSet )
-      return((ACP_tdxBool)( CS_fn_ulGetPrivilegedActivationZoneInCollSet(ucZoneType,hCollSet) == 0 ));
-
-   return TRUE;
+	register MS_tdxHandleToCollSet hCollSet = M_GetMSHandle(_hCharacter,CollSet);
+	if( hCollSet )
+		return((ACP_tdxBool)( CS_fn_ulGetPrivilegedActivationZoneInCollSet(_ucZoneType,hCollSet) == 0 ));
+	return TRUE;
 }
 
 /* 0x0040DED0 */
-long fn_lGetZdxListNumberOfElements(unsigned char ucZoneType, void *hSuperObj)
+long fn_lGetZdxListNumberOfElements(unsigned char ucZoneType,HIE_tdxHandleToSuperObject hSuperObj)
 {
    ZDX_tdxHandleToZdxList hZdxList;
 
@@ -1113,238 +1245,14 @@ long fn_lGetZdxListNumberOfElements(unsigned char ucZoneType, void *hSuperObj)
    return 0;
 }
 
-typedef int ZdxStuff_fn_bIsThisZdeInClashWithCharacterZdeOfTypes_knob0;
-
-#pragma warning (disable : 4706)
-#pragma warning (default : 4706)
-
-#define ZDX_M_hGetZoomSuperObjectInChannel(hList, uwChannel)                              \
-    ((hList) ? ((CHN_tdxHandleToChannelArray)(hList))[(unsigned int)(uwChannel)].hZoomSupObject \
-             : (HIE_tdstSuperObject *)NULL)
-
-typedef int ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob0,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob1,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob2,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob3,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob4,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob5,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob6;
-
-/* 0x0040D570 */
-typedef int ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob0,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob1,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob2,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob3,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob4,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob5,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob6,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob7,
-	ZdxStuff_fn_bThisTypeFromOneVsThisTypeFromTwo_knob8;
-
-#include "GAM/Family.h"
-#include "GAM/Actions/3dData.h"
-
-void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *_hCharacter)
+ZDX_tdxHandleToZoneSetEncapsulation fn_p_stCreateZoneSetEncapsulation(void)
 {
-   ACP_tdxIndex xIndex,xI;
-   tdstZoneSetEncapsulation * p_stZSE;
-   ZDX_tdxHandleToCsaList hCsaList = NULL;
-   tdxHandleToState hStateTmp,hFirstState;
-   MS_tdxHandleToCollSet hCollSet;
-   LST2_M_StaticAnchorDeclaration(tdxHandleToState)* hAnchor;
+    ZDX_tdxHandleToZoneSetEncapsulation p_stZSE;
 
-   hCollSet = M_GetMSHandle(_hCharacter,CollSet);
-   if( !hCollSet )
-      return;
-
-   hFirstState = fn_h3dDataGetCurrentState(M_GetMSHandle(_hCharacter,3dData));
-   hAnchor=& fn_h3dDataGetFamily(M_GetMSHandle(_hCharacter,3dData))->hForStateArray;
-   LST3_M_StaticWhatElementNumber(hFirstState,hAnchor,hStateTmp,xIndex);
-
-   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdd,_hCharacter);
-   if( hCsaList )
-   {
-      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
-   }
-   else
-   {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdd,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
-   }
-
-   hCsaList=CS_fn_hGetActivationList(C_ucTypeZde,_hCharacter);
-   if( hCsaList )
-   {
-      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
-   }
-   else
-   {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZde,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
-   }
-
-   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdr,_hCharacter);
-   if( hCsaList )
-   {
-      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
-   }
-   else
-   {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdr,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
-   }
-
-   hCsaList=CS_fn_hGetActivationList(C_ucTypeZdm,_hCharacter);
-   if( hCsaList )
-   {
-      LST2_M_StaticGetElementNumber(&hCsaList->hZoneSetEncapsulationList,p_stZSE,xIndex,xI);
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(ZDX_tdxHandleToZoneSetList)p_stZSE->p_stZoneSetList);
-   }
-   else
-   {
-      fn_vSetCurrentZoneSetOfType(C_ucTypeZdm,hCollSet,(ZDX_tdxHandleToZoneSetList)NULL);
-   }
-}
-
-void fn_vGetAllCharactersInContactWithThisModuleZde( HIE_tdstSuperObject *_hSuperObj, unsigned char _ucChannelNumber, HIE_tdstSuperObject **_hSuperObjTable, GMT_tdxMask _wMaterialMask, long _lMaxNumberOfObjects, long *_p_lCurrentNumberofObjects);
-
-/* 0x0040CCA0 */
-void fn_vGetAllCharactersInContactWithThisZde(HIE_tdstSuperObject *_hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,HIE_tdstSuperObject **_hSuperObjTable,unsigned short *_p_uwNumber,GMT_tdxMask _wMaterialMask)
-{
-   ACP_tdxHandleOfObject hGeoObj;
-   long lMaxNumberOfObjects;
-   long lCurrentNumberOfObjects;
-
-   lMaxNumberOfObjects = (long)(*_p_uwNumber);
-   lCurrentNumberOfObjects = 0;
-   if( _ucModuleOrCharacter )
-   {
-      fn_vGetAllCharactersInContactWithThisModuleZde(_hSuperObj,_ucChannelNumber,_hSuperObjTable,_wMaterialMask,lMaxNumberOfObjects,&lCurrentNumberOfObjects);
-   }
-   else
-   {
-      hGeoObj = fn_hIsThisZoneActive(_hSuperObj,C_ucTypeZde,(unsigned char)(_ucChannelNumber-1));
-      if( hGeoObj )
-         fn_vGetAllCharacterInContactWithThisGeoObj(_hSuperObj,hGeoObj,HIE_fn_hGetSuperObjectGlobalMatrix(_hSuperObj),_hSuperObjTable,_wMaterialMask,lMaxNumberOfObjects,&lCurrentNumberOfObjects);
-   }
-   *_p_uwNumber = (unsigned short)lCurrentNumberOfObjects;
-}
-void fn_vGetAllCharacterInContactWithThisGeoObj(
-   HIE_tdstSuperObject *_hSuperObj,
-   ACP_tdxHandleOfObject _hGeoObj,
-   POS_tdstCompletePosition *_hMatrix,
-   HIE_tdstSuperObject **_hSuperObjTable,
-   GMT_tdxMask _wMaterialMask,
-   long _lMaxNumberOfObjects,
-   long *_p_lCurrentNumberOfObjects)
-{
-    SECT_tdxHandleOfElementLstCharacter hCharacterList;
-    SECT_tdxHandleOfElementLstCollisionInteraction hCollisionList;
-    unsigned long ulI, ulJ;
-    HIE_tdstSuperObject *hCharInList;
-
-    int bThisActorIsAProjectile    = fn_ulStandardGameGetCustomBits(M_GetMSHandle(_hSuperObj,StandardGame)) & GAM_C_CustBitProjectile;
-    int bNoCollisionWithProjectile = fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(M_GetMSHandle(_hSuperObj,CollSet));
-
-    SECT_M_ForEachCharListInSector(fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_hSuperObj,SectInfo)),hCharacterList,ulI)
-    {
-        if( *_p_lCurrentNumberOfObjects < _lMaxNumberOfObjects )
-        {
-            hCharInList = SECT_GetCharacterInList(hCharacterList);
-            if( _hSuperObj != hCharInList )
-            {
-                if( M_ObjectIsActive ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharInList)) )
-                {
-                    {
-
-                        MS_tdxHandleToCollSet hCollSet;
-                        if (bThisActorIsAProjectile && ((hCollSet = M_GetMSHandle(hCharInList,CollSet)) != 0) && fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(hCollSet))
-                            continue;
-
-                        if (bNoCollisionWithProjectile && (fn_ulStandardGameGetCustomBits(M_GetMSHandle(hCharInList,StandardGame)) & GAM_C_CustBitProjectile))
-                            continue;
-                    }
-
-                    if( fn_bIsThisZdeInClashWithCharacterZdeOfTypes(_hGeoObj,_hMatrix,hCharInList,_wMaterialMask) )
-                    {
-
-                        _hSuperObjTable[(*_p_lCurrentNumberOfObjects)++] = hCharInList;
-                    }
-                }
-            }
-        }
-        else
-        {
-            return;
-        }
-    }
-
-    if( (*_p_lCurrentNumberOfObjects < _lMaxNumberOfObjects) )
-    {
-
-        SECT_M_ForEachCollisionNodeInCollisionInteractionList(fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_hSuperObj,SectInfo)),hCollisionList,ulI)
-        {
-            SECT_M_ForEachCharListInSector(SECT_GetSectorInCollisionList(hCollisionList),hCharacterList,ulJ)
-            {
-                if( (*_p_lCurrentNumberOfObjects < _lMaxNumberOfObjects) )
-                {
-                    hCharInList = SECT_GetCharacterInList(hCharacterList);
-                    if( M_ObjectIsActive ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hCharInList)) )
-                    {
-                        {
-
-                            MS_tdxHandleToCollSet hCollSet;
-                            if (bThisActorIsAProjectile && ((hCollSet = M_GetMSHandle(hCharInList,CollSet)) != 0) && fn_bCollSetGetCharacterNoCollisionZdeWithProjectile(hCollSet))
-                                continue;
-
-                            if (bNoCollisionWithProjectile && (fn_ulStandardGameGetCustomBits(M_GetMSHandle(hCharInList,StandardGame)) & GAM_C_CustBitProjectile))
-                                continue;
-                        }
-
-                        if( fn_bIsThisZdeInClashWithCharacterZdeOfTypes(_hGeoObj,_hMatrix,hCharInList,_wMaterialMask) )
-                        {
-
-                            _hSuperObjTable[(*_p_lCurrentNumberOfObjects)++] = hCharInList;
-                        }
-                    }
-                }
-                else
-                {
-                    return;
-                }
-            }
-        }
-    }
-}
-
-/* 0x0040CF00 */
-void fn_vGetAllCharactersInContactWithThisModuleZde(
- HIE_tdstSuperObject *_hSuperObj,
- unsigned char _ucChannelNumber,
- HIE_tdstSuperObject **_hSuperObjTable,
- GMT_tdxMask _wMaterialMask,
- long _lMaxNumberOfObjects,
- long *_p_lCurrentNumberofObjects)
-{
-    HIE_tdstSuperObject *hModule;
-    ACP_tdxHandleOfObject hGeoObj;
-    void *hPhysical;
-    void *hPhyCollSet;
-
-    hModule = ZDX_M_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(_hSuperObj,3dData)), _ucChannelNumber);
-    if( ! hModule || (unsigned long)hModule->ulTypeOfLinkedObject != HIE_C_ulPO )
-    {
-        hModule = ZDX_M_hGetZoomSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(_hSuperObj,3dData)), (unsigned short)(_ucChannelNumber));
-        if ( !hModule || (unsigned long)hModule->ulTypeOfLinkedObject != HIE_C_ulPO )
-            return;
-    }
-    hPhysical = HIE_fn_hGetSuperObjectObject(hModule);
-    hPhyCollSet = PO_fn_hGetCollideSet(hPhysical);
-    if( !hPhyCollSet )
-        return;
-    hGeoObj = PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(hPhyCollSet);
-    if( !hGeoObj )
-        return;
-
-    fn_vGetAllCharacterInContactWithThisGeoObj(_hSuperObj,hGeoObj,HIE_fn_hGetSuperObjectGlobalMatrix(hModule),_hSuperObjTable,_wMaterialMask,_lMaxNumberOfObjects,_p_lCurrentNumberofObjects);
+    p_stZSE = (ZDX_tdxHandleToZoneSetEncapsulation)
+        fnp_vGameMallocInHLM((unsigned int)sizeof(tdstZoneSetEncapsulation));
+    p_stZSE->hNextBrotherSLk = NULL;
+    p_stZSE->p_stZoneSetList = NULL;
+    p_stZSE->uwIndex = 0;
+    return p_stZSE;
 }

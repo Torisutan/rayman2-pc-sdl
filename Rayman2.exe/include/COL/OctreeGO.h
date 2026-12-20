@@ -3,8 +3,45 @@
 
 #include "ACP/ACP_types.h"
 #include "MTH/MTH3D.h"
-#include "GEO/GEO_types.h"
-#include "COL/COL_types.h"
+
+#define COL_C_xMaxSelectedNodes 100
+
+#define COL_C_MaxIndex 0x0080
+#define COL_C_OverflowIndex 0x8000
+
+typedef unsigned char COL_tdxFaceIndex;
+typedef unsigned short COL_tdxFaceIndexDouble;
+
+typedef struct COL_tdstOctreeNode_
+{
+
+#if !defined(PRESS_DEMO)
+	MTH3D_tdstVector stMinPart;
+	MTH3D_tdstVector stMaxPart;
+#else
+	MTH3D_tdstVector stMaxPart;
+	MTH3D_tdstVector stMinPart;
+#endif
+
+	struct COL_tdstOctreeNode_ **p_pstChildList;
+
+	COL_tdxFaceIndex *d_xFaceIndexList;
+}
+COL_tdstOctreeNode, *COL_tdpstOctreeNode;
+
+typedef struct COL_tdstOctree_
+{
+
+	COL_tdpstOctreeNode p_stOctreeRoot;
+
+	ACP_tdxIndex xNbFaces;
+
+	COL_tdxFaceIndexDouble *d_xElementBasesTable;
+
+	MTH3D_tdstVector stMinBoundingBox;
+	MTH3D_tdstVector stMaxBoundingBox;
+}
+COL_tdstOctree, *COL_tdpstOctree;
 
 void __cdecl COL_fn_vExploreRecursiveOctreeWithBox(COL_tdpstOctreeNode  p_stNodeToBeExplored,
                                                    MTH3D_tdstVector    *p_stMinSituation,
@@ -17,5 +54,12 @@ void __cdecl COL_fn_vExploreOctreeWithBox(COL_tdpstOctree      p_stOctree,
                                           MTH3D_tdstVector    *p_stMaxPoint,
                                           COL_tdpstOctreeNode *d_pstSelectedNode,
                                           ACP_tdxIndex        *p_xNumberOfSelectedNodes);
+
+void COL_fn_vExploreOctreeWithSegment ( COL_tdpstOctree p_stOctree,
+                                        MTH3D_tdstVector *p_stVertexA,
+                                        MTH3D_tdstVector *p_stVectAB,
+                                        COL_tdpstOctreeNode *d_pstSelectedNode,
+                                        MTH_tdxReal *d_xSelectedT,
+                                        ACP_tdxIndex *p_xNumberOfSelectedNodes );
 
 #endif

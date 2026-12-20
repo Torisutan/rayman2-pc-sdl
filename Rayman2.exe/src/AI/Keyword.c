@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "AI/AI_types.h"
+#include "AI/ProtKey.h"
 #include "ERM/CpaError.h"
 #include "AI/AI_Erm.h"
 #include "AI/AIMacros.h"
@@ -9,49 +10,47 @@
 #include "AI/StrIntel.h"
 #include "AI/EnumKey.h"
 #include "AI/WP_Handl.h"
-#include "FON/FON_types.h"
+#include "FON/FonPub.h"
 
-#define AI_M_pc_GetEngineObject(p_stSuperObject) \
-    ((HIE_M_xGetSuperObjectMember(p_stSuperObject, ulTypeOfLinkedObject) != HIE_C_ulActor) ? NULL \
-     : ((struct tdstEngineObject_ *)HIE_M_xGetSuperObjectMember(p_stSuperObject, hLinkedObject.p_Void)))
+#include "GAM/Macros.h"
 
 /* 0x00488FF0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stNoActionKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stNoActionKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   M_Full_GetSetParam_Action(p_stValue, NULL);
   return(p_stTree);
 }
 
 /* 0x00489010 */
-AI_tdstNodeInterpret *__cdecl fn_p_stMeKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stMeKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-  M_GetSetParam_p_stEngineObjValue(p_stValue) = AI_M_pc_GetEngineObject(p_SuperObjPerso);
+  M_GetSetParam_p_stEngineObjValue(p_stValue) = M_GetEngineObject(p_SuperObjPerso);
   M_GetSetParam_Type(p_stValue) = E_vt_Perso;
   return(p_stTree);
 }
 
 /* 0x00489050 */
-AI_tdstNodeInterpret *__cdecl fn_p_stMainActorKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stMainActorKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-  M_GetSetParam_p_stEngineObjValue(p_stValue) = AI_M_pc_GetEngineObject(g_stEngineStructure.g_hMainActor);
+  M_GetSetParam_p_stEngineObjValue(p_stValue) = M_GetEngineObject(g_stEngineStructure.g_hMainActor);
   M_GetSetParam_Type(p_stValue) = E_vt_Perso;
   return(p_stTree);
 }
 
 /* 0x00489090 */
-AI_tdstNodeInterpret *__cdecl fn_p_stNoSuperObjectKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stNoSuperObjectKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   M_Full_GetSetParam_SuperObject(p_stValue, NULL);
   return(p_stTree);
 }
 
 /* 0x004890B0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stNobodyKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stNobodyKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   M_GetSetParam_p_stEngineObjValue(p_stValue) = NULL;
   M_GetSetParam_Type(p_stValue) = E_vt_Perso;
@@ -59,54 +58,54 @@ AI_tdstNodeInterpret *__cdecl fn_p_stNobodyKeyWord(
 }
 
 /* 0x004890D0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stNowhereKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stNowhereKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   M_Full_GetSetParam_WayPoint(p_stValue,WP_C_hWayPointInvalid);
   return(p_stTree);
 }
 
 /* 0x004890F0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stEmptyTextKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stEmptyTextKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   M_Full_GetSetParam_hText(p_stValue, FON_C_xInvalidTextHandle);
   return(p_stTree);
 }
 
 /* 0x00489110 */
-AI_tdstNodeInterpret *__cdecl fn_p_stCapsNullKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stCapsNullKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   M_Full_GetSetParam_Caps(p_stValue, 0);
   return(p_stTree);
 }
 
 /* 0x00489130 */
-AI_tdstNodeInterpret *__cdecl fn_p_stNoGraphKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stNoGraphKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   M_Full_GetSetParam_Graph(p_stValue, NULL);
   return(p_stTree);
 }
 
 /* 0x00489150 */
-AI_tdstNodeInterpret *__cdecl fn_p_stThenKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stThenKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   return fn_p_stIntelligenceEvalTreeEngine(p_SuperObjPerso, p_stTree, p_stValue);
 }
 
 /* 0x00489170 */
-AI_tdstNodeInterpret *__cdecl fn_p_stElseKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stElseKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	p_stTree--;
 	return fn_p_stSkipThenElseParameter(p_stTree, p_stTree);
 }
 
 /* 0x00489190 */
-AI_tdstNodeInterpret *__cdecl fn_p_stSkipThenElseParameter(AI_tdstNodeInterpret *p_stTree, AI_tdstNodeInterpret *p_stTreeInit)
+tdstNodeInterpret *__cdecl fn_p_stSkipThenElseParameter(tdstNodeInterpret *p_stTree, tdstNodeInterpret *p_stTreeInit)
 {
 	if(M_NodeToSkip(p_stTreeInit))
 	{
@@ -121,10 +120,12 @@ AI_tdstNodeInterpret *__cdecl fn_p_stSkipThenElseParameter(AI_tdstNodeInterpret 
 }
 
 char gcSimulateRelease = 1;   /* 0x004A66BC */
+/* 0x4B9C34 */
+char gcSimulateNotU64 = 0;
 
 /* 0x004891D0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stIfDebug(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stIfDebug(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeKeyWordId_	eKeyId=M_eKeyWordIdInterpret(p_stTree-1);
 	p_SuperObjPerso=p_SuperObjPerso;
@@ -138,8 +139,8 @@ AI_tdstNodeInterpret *__cdecl fn_p_stIfDebug(
 }
 
 /* 0x00489210 */
-AI_tdstNodeInterpret *__cdecl fn_p_stIfNotU64(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stIfNotU64(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeKeyWordId_	eKeyId=M_eKeyWordIdInterpret(p_stTree-1);
 	p_SuperObjPerso=p_SuperObjPerso;
@@ -153,10 +154,10 @@ AI_tdstNodeInterpret *__cdecl fn_p_stIfNotU64(
 }
 
 /* 0x00489250 */
-AI_tdstNodeInterpret *__cdecl fn_p_stIfKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stIfKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-	AI_tdstNodeInterpret	*p_stTreeInit=p_stTree-1;
+	tdstNodeInterpret	*p_stTreeInit=p_stTree-1;
 	char				cMax = 0;
 
 	if(M_eKeyWordIdInterpret(p_stTreeInit) == eKeyWord_If)
@@ -229,11 +230,11 @@ ComIf:
 #include "GAM/Macros.h"
 #include "AI/AI_Struc.h"
 
-AI_tdstNodeInterpret *__cdecl fn_p_stEngineGotoKeyWord(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree, AI_tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stEngineGotoKeyWord(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	char szForErrorString[200];
-	AI_tdstNodeInterpret *p_stTempTree;
+	tdstNodeInterpret *p_stTempTree;
 	long lValue;
 
 	M_EvalNextParameter(p_stValue);
@@ -249,7 +250,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stEngineGotoKeyWord(
 	else
 		if (lValue < 0)
 		{
-			AI_tdstNodeInterpret *p_stBeginTree = AI_M_GetNodeInterpret(AI_M_GetRuleN(g_p_stIntelligence, g_ucNRule));
+			tdstNodeInterpret *p_stBeginTree = AI_M_GetNodeInterpret(AI_M_GetRuleN(g_p_stIntelligence, g_ucNRule));
 			p_stTempTree = p_stTree+lValue;
 			if (p_stTempTree < p_stBeginTree)
 			{

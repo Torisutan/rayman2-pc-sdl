@@ -146,18 +146,16 @@
    "allmul"
   ],
   "0x0049C8F0": [
-   "$T24245"
+   "$T26244"
   ],
-  "0x0049F3EC": [
-   "GAM_PC_c_szGliLoadErrTitle"
+  "0x0049F3FC": [
+   "??_C"
   ],
   "0x0049F40C": [
    "??_C"
   ],
   "0x004A06C0": [
-   "GAM_PC_szPleaseInsertCD",
-   "GLI_CD_szInsertMsg",
-   "SNA_C_szInsertCd"
+   "??_C"
   ],
   "0x004A13D0": [
    "MMG_PC_g_a_stImport"
@@ -165,12 +163,14 @@
   "0x004A2090": [
    "SNA_PC_a_pszLevelFile"
   ],
+  "0x004A225C": [
+   "??_C"
+  ],
   "0x004A6AD8": [
    "g_cCDROM"
   ],
   "0x00510BF0": [
-   "MMG_g_ulLCGState",
-   "p_ulLCG"
+   "MMG_g_ulLCGState"
   ],
   "0x00510C04": [
    "SNA_PC_g_pOpenEmbeddedFrame2"

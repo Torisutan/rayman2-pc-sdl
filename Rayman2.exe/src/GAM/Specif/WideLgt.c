@@ -17,7 +17,7 @@
 
 #include "GAM/GAM_types.h"
 #include "MTH/MTH3D.h"
-#include "GAM/MSlight.h"
+#include "GAM/Actions/MSlight.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstMSLight, retail layout (0x40 bytes) */

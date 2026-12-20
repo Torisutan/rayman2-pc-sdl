@@ -3,7 +3,7 @@
   Name        : sdl_erm.c
   Description : Error manager message box through SDL (USE_SDL)
 
-  The SDL counterpart of Erm_fn_iMessageBox in ERM/CpaError.c (its Win32 body is the
+  The SDL counterpart of Erm_fn_iMessageBox in ERM/Specif/cpaer.c (its Win32 body is the
   #else of a USE_SDL fence there), as the original engine keeps one Erm_fn_iMessageBox
   per platform (its console builds print the title and the text and return 0).
 

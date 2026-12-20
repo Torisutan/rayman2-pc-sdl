@@ -2,15 +2,16 @@
 #define GAM_ACTIONS_COLLSET_H
 
 #include "acp_base.h"
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 #include "SPO/HieHand.h"
+#include "GAM/InitEnum.h"
+#include "GAM/Macros.h"
+struct tdstEngineObject_;
 
 #define C_wCollsetNbCollisionVectors 2
 #define C_wCollsetNbCollisionReals	2
 
-typedef struct tdstCsaList_ *                ZDX_tdxHandleToCsaList;
-typedef struct tdstZdxList_ *                ZDX_tdxHandleToZdxList;
-typedef struct tdstZoneSetList_ *            ZDX_tdxHandleToZoneSetList;
+#include "GAM/GAMHandl.h"
 
 typedef struct tdstCollSet_
 {
@@ -49,6 +50,13 @@ typedef struct tdstCollSet_
 
 } tdstCollSet;
 
+M_BeginDeclareEnumerate(tdeCollSetPrivilegedActivation)
+ edmPriviligedDefault		= 0x00,
+ edmPriviligedActivated		= 0x01,
+ edmPriviligedDisactivated	= 0x02,
+ edmNumberOfPrivilegedActivation
+M_EndDeclareEnumerate(tdeCollSetPrivilegedActivation,unsigned char)
+
 typedef struct tdstCollSet_ * MS_tdxHandleToCollSet;
 
 #define CS_M_GetZdxList(ZoneType,p_stCollSet)								((p_stCollSet)->h##ZoneType##List)
@@ -72,6 +80,14 @@ extern CPA_EXPORT void fn_vCollSetSetColliderReal(MS_tdxHandleToCollSet _hCollSe
 
 extern unsigned char CS_fn_ucGetCharacterPriority(MS_tdxHandleToCollSet _hCollSet);
 extern void CS_fn_vSetCharacterPriority(MS_tdxHandleToCollSet hCollSet,unsigned char _ucPriority);
+
+extern CPA_EXPORT unsigned long fn_ulCollSetSizeOf();
+extern CPA_EXPORT void fn_vCollSetAlloc(struct tdstEngineObject_ *p_stObject);
+extern CPA_EXPORT MS_tdxHandleToCollSet fn_h_CollSetRealAlloc();
+extern CPA_EXPORT void fn_vCollSetFree(struct tdstEngineObject_ *p_stObject);
+extern CPA_EXPORT void fn_vCollSetInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern CPA_EXPORT void fn_vCollSetDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern CPA_EXPORT void fn_vCollSetCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
 
 extern CPA_EXPORT unsigned char fn_ucCollSetGetCharacterCollisionFlag(MS_tdxHandleToCollSet _hCollSet);
 extern CPA_EXPORT void fn_vCollSetSetCharacterCollisionFlag(MS_tdxHandleToCollSet _hCollSet,unsigned char _ucCollisionFlag);

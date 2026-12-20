@@ -157,12 +157,12 @@ typedef struct DNM_stComplexDynamics
 	DNM_tdstDynamicsComplexBlock m_tdstDynamicsComplexBlock;
 } DNM_tdstComplexDynamics;
 
-struct DNM_tdstDynamics_
+typedef struct DNM_stDynamics
 {
 	DNM_tdstDynamicsBaseBlock m_tdstDynamicsBaseBlock;
 	DNM_tdstDynamicsAdvancedBlock m_tdstDynamicsAdvancedBlock;
 	DNM_tdstDynamicsComplexBlock m_tdstDynamicsComplexBlock;
-};
+} DNM_tdstDynamics;
 
 #define DNM_M_pstGetBaseBlock(_p_stDynamics) (&((_p_stDynamics)->m_tdstDynamicsBaseBlock))
 
@@ -421,5 +421,7 @@ void DNM_fn_vInitBaseMechanic (DNM_tdstDynamics *p_stDynamic);
 #include "HDL/HDL.h"
 
 void DNM_fn_vChangeIdCard (DNM_tdstDynamics *_p_stDynamics,DNM_tdxHandleToMecIdentityCard _hNewIdCard);
+
+void DNM_fn_vDynamicsCopyClone ( DNM_tdstDynamics *_p_stDst, DNM_tdstDynamics *_p_stSrc );
 
 #endif

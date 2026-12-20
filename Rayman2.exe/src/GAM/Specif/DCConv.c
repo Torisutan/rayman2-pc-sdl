@@ -63,7 +63,7 @@ typedef struct tdstConvKind_
     GAM_tdeDCVisit eArrayOf;
 } tdstConvKind;
 
-/* AI_tdstNodeInterpret: parameter, node to skip, depth, type; the Dreamcast node has a
+/* tdstNodeInterpret: parameter, node to skip, depth, type; the Dreamcast node has a
    dword after the parameter, the console's function field (filled at load for the nodes
    LEVEL.TMP lists: exactly the walked nodes). A condition's, function's or procedure's
    number becomes the PC's row */

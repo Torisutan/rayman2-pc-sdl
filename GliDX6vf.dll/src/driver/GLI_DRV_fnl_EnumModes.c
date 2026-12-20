@@ -34,7 +34,25 @@ static const GUID GLI_g_IID_IDirect3D3_ForEnumModes = {
 
 static unsigned char GLI_g_EnumModeFound;
 
-static BOOL CALLBACK GLI_EnumDriverCallback(
+HRESULT CALLBACK GLI_EnumDisplayModeCallback(void *surfaceDesc, void *context)
+{
+    DWORD *descWords;
+    DWORD width;
+    DWORD height;
+
+    (void)context;
+
+    descWords = (DWORD *)surfaceDesc;
+    if (descWords[GLI_DISPLAY_MODE_RGB_BIT_COUNT_OFFSET / sizeof(DWORD)] == 0x10) {
+
+        width  = descWords[0x0c / sizeof(DWORD)];
+        height = descWords[0x08 / sizeof(DWORD)];
+        GLI_g_AddDisplayMode(1, width, height, 16);
+    }
+    return 1;
+}
+
+BOOL CALLBACK GLI_EnumDriverCallback(
     GUID *driverGuid,
     char *driverDescription,
     char *driverName,
@@ -80,24 +98,6 @@ static HRESULT CALLBACK GLI_EnumDeviceCallback(
             memcpy(GLI_g_DeviceDesc, softwareDesc, sizeof(GLI_g_DeviceDesc));
         }
         return 0;
-    }
-    return 1;
-}
-
-static HRESULT CALLBACK GLI_EnumDisplayModeCallback(void *surfaceDesc, void *context)
-{
-    DWORD *descWords;
-    DWORD width;
-    DWORD height;
-
-    (void)context;
-
-    descWords = (DWORD *)surfaceDesc;
-    if (descWords[GLI_DISPLAY_MODE_RGB_BIT_COUNT_OFFSET / sizeof(DWORD)] == 0x10) {
-
-        width  = descWords[0x0c / sizeof(DWORD)];
-        height = descWords[0x08 / sizeof(DWORD)];
-        GLI_g_AddDisplayMode(1, width, height, 16);
     }
     return 1;
 }

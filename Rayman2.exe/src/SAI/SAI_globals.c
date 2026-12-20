@@ -2,6 +2,7 @@
 #include "SAI/SAI_globals.h"
 
 #include "SAI/SAI_types.h"
+#include "SAI/MmgSai.h"
 
 SAI_tdstInternalStructure SAI_g_stInternalStructure;
 

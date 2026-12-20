@@ -3,7 +3,6 @@
 
 #include <string.h>
 
-#include "MTH/MTH_types.h"
 #include "MTH/MTH3D.h"
 #include "SPO/HieHand.h"
 #include "GMT/GMT_types.h"

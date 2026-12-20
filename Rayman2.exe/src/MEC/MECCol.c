@@ -13,7 +13,7 @@
 
 #include "MEC/MECDef.h"
 
-MTH_tdxReal g_xZWater = MTH_C_ZERO;
+MTH_tdxReal g_xZWater = MTH_C_ZERO;	/* 0x004B72D4 */
 
 #include "GAM/Collisio.h"
 
@@ -531,8 +531,6 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 }
 
 typedef int MEC_tdxCtxKnob0, MEC_tdxCtxKnob1, MEC_tdxCtxKnob2, MEC_tdxCtxKnob3;
-
-typedef int MECCol_MEC_fn_vEdgeAnalysis_knob0;
 void __cdecl MEC_fn_vEdgeAnalysis ( DNM_tdstDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstMecObstacle *p_stGround )
 {
 	long lCounter;
@@ -651,11 +649,11 @@ void __cdecl MEC_fn_vEdgeAnalysis ( DNM_tdstDynamics *p_stDynamic, long lObstacl
 
 	if ( bNotGround )
 	{
-		MTH_tdxReal xDotProd2;
+		MTH_tdxReal xDotProd;
 		MTH3D_M_vNormalizeVector (&stEdgeVector,&stEdgeVector);
-		xDotProd2 = MTH3D_M_xDotProductVector (&stVector1,&stEdgeVector);
+		xDotProd = MTH3D_M_xDotProductVector (&stVector1,&stEdgeVector);
 
-		if ( MTH_M_bLessZero(xDotProd2) )
+		if ( MTH_M_bLessZero(xDotProd) )
 			return;
 	}
 

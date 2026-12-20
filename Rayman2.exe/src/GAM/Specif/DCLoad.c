@@ -21,7 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "MMG/SNA_pc.h"
+#include "MMG/Specif/PC_SnaFile.h"
 #include "MMG/MMG_alloc.h"
 #include "MMG/CpaMmg.h"
 #include "GAM/Specif/DCLoad.h"

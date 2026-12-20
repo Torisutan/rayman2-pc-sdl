@@ -6,8 +6,8 @@
 #include "GAM/PlayAnim/PlayAnim.h"
 
 /* 0x0048CCC0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stExecuteActionInit(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                       AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl fn_p_stExecuteActionInit(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                       tdstNodeInterpret *p_stTree)
 {
     struct tdstState_ *h_WantedState;
 
@@ -58,8 +58,8 @@ unsigned char __cdecl fn_ucWaitEndOfAnim(HIE_tdstSuperObject *p_SuperObjPerso)
 }
 
 /* 0x0048CDC0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stFrozenWaitInit(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                    AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl fn_p_stFrozenWaitInit(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                    tdstNodeInterpret *p_stTree)
 {
     long lTimer;
 

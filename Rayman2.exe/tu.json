@@ -11,12 +11,19 @@
  ],
  "link_order": [
   {
-   "src": "src/GAM/pc_winmain.c",
-   "flags": [],
+   "src": "src/GAM/GameITF.c",
+   "flags": [
+    "MD"
+   ],
    "toolchain": "vc5sp3"
   },
   {
    "src": "src/ERM/CpaError.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/ERM/Specif/cpaer.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -36,6 +43,11 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GAM/GameMain.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/GAM/Objinit.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -46,7 +58,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/fontext.c",
+   "src": "src/GAM/fonfont.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -72,6 +84,11 @@
   },
   {
    "src": "src/GAM/TextFrmt.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GAM/Clock.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -116,6 +133,11 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GAM/Actions/AllActs.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/GAM/Actions/MS_Micro.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -142,9 +164,7 @@
   },
   {
    "src": "src/GAM/Input.c",
-   "flags": [
-    "G6"
-   ],
+   "flags": [],
    "toolchain": "vc5sp3"
   },
   {
@@ -203,6 +223,11 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GAM/PlayAnim/a3x_cach.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/GAM/fonmem.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -243,7 +268,12 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/GAM_engine.c",
+   "src": "src/GAM/ToolMatr.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GEO/GeoBdVol.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -268,14 +298,12 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/DevVpt.c",
-   "flags": [
-    "G6"
-   ],
+   "src": "src/GEO/GeoObj2.c",
+   "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/Init_Gli_helpers.c",
+   "src": "src/GLI/DevVpt.c",
    "flags": [
     "G6"
    ],
@@ -289,6 +317,20 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GLI/Specif/PC_DllInterface.c",
+   "flags": [
+    "G6"
+   ],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GLI/Specif/PC_DisplayMode.c",
+   "flags": [
+    "G6"
+   ],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/GLI/Camera.c",
    "flags": [
     "G6"
@@ -296,14 +338,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/AdjustCamera.c",
-   "flags": [
-    "G6"
-   ],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GLI/misc_trivial.c",
+   "src": "src/GLI/TexGlob.c",
    "flags": [
     "G6"
    ],
@@ -317,7 +352,14 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/pc_magic_mirror.c",
+   "src": "src/GLI/Specif/PC_Fog.c",
+   "flags": [
+    "G6"
+   ],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GLI/Specif/PC_MenuBackground.c",
    "flags": [
     "G6"
    ],
@@ -338,28 +380,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/texture_lifecycle.c",
-   "flags": [
-    "G6"
-   ],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GLI/Light.c",
-   "flags": [
-    "G6"
-   ],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GLI/pc_light_pipeline.c",
-   "flags": [
-    "G6"
-   ],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GLI/Cache.c",
    "flags": [
     "G6"
    ],
@@ -387,7 +408,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/cluster3_texture_table.c",
+   "src": "src/GLI/PixFmt.c",
    "flags": [
     "G6"
    ],
@@ -396,6 +417,13 @@
   {
    "src": "src/GLI/MatrixStack.c",
    "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GLI/cluster3_texture_table.c",
+   "flags": [
+    "G6"
+   ],
    "toolchain": "vc5sp3"
   },
   {
@@ -413,28 +441,49 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GLI/Specif/PC_VertexColours.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GMT/GmtInit.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/GMT/cpagmt.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/IPT/IPT_Main.c",
+   "src": "src/GMT/GmtVFunc.c",
    "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/GMT/GmtZone.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/IPT/IPT_Main.c",
+   "flags": [
+    "MD"
+   ],
    "toolchain": "vc5sp3"
   },
   {
    "src": "src/IPT/IPT_Anal.c",
-   "flags": [],
+   "flags": [
+    "MD"
+   ],
    "toolchain": "vc5sp3"
   },
   {
    "src": "src/IPT/IPT_Save.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GAM/GAM_levelload.c",
-   "flags": [],
+   "flags": [
+    "MD"
+   ],
    "toolchain": "vc5sp3"
   },
   {
@@ -444,13 +493,11 @@
   },
   {
    "src": "src/IPT/IPT_Hist.c",
-   "flags": [
-    "G6"
-   ],
+   "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/HIE/HieDraw.c",
+   "src": "src/ISI/ISI_Func.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -461,6 +508,16 @@
   },
   {
    "src": "src/MEC/DNMCame.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/MEC/DNMDynam.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/MEC/hMecMatC.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -490,6 +547,16 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/MEC/DNMRepor.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/MEC/DNMMTH.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/MGT/MGT.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -511,6 +578,11 @@
   },
   {
    "src": "src/MTH/MTH_fopt.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/PCS/PhysColl.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -602,13 +674,20 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GAM/pc_external_ctrl.c",
+   "src": "src/MMG/Specif/PC_DscFile.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
    "src": "src/MMG/SNA.c",
    "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/SND/snderr.c",
+   "flags": [
+    "MD"
+   ],
    "toolchain": "vc5sp3"
   },
   {
@@ -666,7 +745,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/SND/pc_drivers.c",
+   "src": "src/SND/Specif/PC_Drivers.c",
    "flags": [
     "MD"
    ],
@@ -715,7 +794,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/SND/pc_cputest.c",
+   "src": "src/SND/Specif/PC_CpuTest.c",
    "flags": [
     "MD"
    ],
@@ -732,12 +811,22 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/HIE/HieDraw.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/HIE/HiePick.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/Memory.c",
+   "src": "src/TMP/TmpMain.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/TMP/TmpMem.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -747,22 +836,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/GLI/timer_sub2.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/TMR/U_timer.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GLI/ui_state.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/GLI/ui_reset_redraw.c",
+   "src": "src/VIG/Vignette.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -777,11 +851,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/MMG/pc_protect.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/AI/Procedur.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -792,22 +861,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/AI/FuncRay2.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/AI/Functio1.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/AI/Function.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/AI/pc_ReinitAITree.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -838,6 +892,11 @@
   },
   {
    "src": "src/AI/DsgMem.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/AI/ConvVar.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -882,7 +941,32 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/AI/WPWayPt.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/AI/WParc.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/AI/Getset.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/AI/ConvKey.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/AI/ConvCond.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/AI/ConvOper.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -897,6 +981,11 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/AI/procMorf.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/AI/MGT_Proc.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -907,12 +996,17 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/AI/Fields.c",
+   "src": "src/AI/ConvFild.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
    "src": "src/AI/Keyword.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/AI/CAM_Cond.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -932,7 +1026,27 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/AI/Fields.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/SAI/SAI_Codec.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/CMP/Specif/PC_Diff.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/CMP/Specif/PC_BitIO.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/CMP/Specif/PC_Lzss.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -949,12 +1063,12 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/INT/Inters.c",
+   "src": "src/COL/CollGOCo.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/COL/CollGOCo.c",
+   "src": "src/INT/Inters.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -965,6 +1079,16 @@
   },
   {
    "src": "src/FIL/File.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/FIL/Specif/PC_ConcatFile.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/FIL/Specif/PC_Directory.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -989,12 +1113,29 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GAM/fontext.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/INO/INO.c",
+   "flags": [
+    "MD"
+   ],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/MEC/MecMatCa.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
    "src": "src/PIC/Picking.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
+   "src": "src/RAY/RAY_Light.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -1026,17 +1167,7 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/AGO/AGO_globals.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/AI/AI_globals.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/ALW/ALW_globals.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -1046,12 +1177,12 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/DNM/DNM_globals.c",
+   "src": "src/FON/FON_globals.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/FON/FON_globals.c",
+   "src": "src/GAM/GAM_engine.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -1066,6 +1197,11 @@
    "toolchain": "vc5sp3"
   },
   {
+   "src": "src/GAM/GAM_levelload.c",
+   "flags": [],
+   "toolchain": "vc5sp3"
+  },
+  {
    "src": "src/GEO/GEO_globals.c",
    "flags": [],
    "toolchain": "vc5sp3"
@@ -1076,12 +1212,12 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/HIE/HIE_globals.c",
+   "src": "src/GLI/misc_trivial.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/INO/INO_globals.c",
+   "src": "src/HIE/HIE_globals.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
@@ -1111,22 +1247,12 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/MTH/MTH_globals.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
-   "src": "src/PCS/PhysColl.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/PO/PhObjs.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/RND/RND_globals.c",
+   "src": "src/SAI/MmgSai.c",
    "flags": [],
    "toolchain": "vc5sp3"
   },

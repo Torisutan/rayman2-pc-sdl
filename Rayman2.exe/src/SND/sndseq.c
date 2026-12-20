@@ -3,8 +3,6 @@
 
 #include "SND/sndmem.h"
 
-#include "SND/sndparam_pc.h"
-
 typedef struct _tdstActiveSequence tdstActiveSequence;
 struct _tdstActiveSequence {
 	SndBool		bActive;
@@ -57,8 +55,6 @@ void create_SoundParam_member(tdstActiveSequence *seq,SoundParam *new_par)
 	seq->pstSoundParam=SND_fn_pvMallocSndEx(E_ucSndBlockMain,get_SoundParam_member_size(new_par));
 	memcpy(seq->pstSoundParam,new_par,get_SoundParam_member_size(new_par));
 }
-
-void SND_CALL SND_fn_vFreeSndEx(unsigned char id_block, void *pvPtr);
 
 /* 0x0045AB10 */
 void free_SoundParam_member(tdstActiveSequence *seq)
@@ -164,23 +160,21 @@ void SND_fn_vDesInitSeq(void)
         }
 }
 
-typedef struct SND_pc_tdstSeqCallbackArg_ SND_pc_tdstSeqCallbackArg;
-struct SND_pc_tdstSeqCallbackArg_
+typedef struct SND_PC_tdstSeqCallbackArg_ SND_PC_tdstSeqCallbackArg;
+struct SND_PC_tdstSeqCallbackArg_
 {
     void (__stdcall *pfnCallback)(SND_tdxHandle);
     SND_tdxHandle lParCallback;
 };
 
-static void *SND_pc_g_hSeqCallbackThread;                     /* 0x00514D3C */
-static unsigned long SND_pc_g_dwSeqCallbackThreadId;          /* 0x00514D40 */
-static SND_pc_tdstSeqCallbackArg SND_pc_g_stSeqCallbackArg;   /* 0x00514D48 */
+void *SND_PC_g_hSeqCallbackThread;                     /* 0x00514D3C */
+unsigned long SND_PC_g_dwSeqCallbackThreadId;          /* 0x00514D40 */
+SND_PC_tdstSeqCallbackArg SND_PC_g_stSeqCallbackArg;   /* 0x00514D48 */
 
-void __stdcall SND_fn_vEnterCriticalSectionThreadSnd_(void);
-void __stdcall SND_fn_vQuitCriticalSectionThreadSnd(void);
-void __stdcall SND_fn_vMouchardThreadsnd(char *szFile, long lLine);
+#include "SND/SND.h"
 
 /* 0x0045AC90 */
-static unsigned long __stdcall SND_pc_fn_ulSeqCallbackThread(SND_pc_tdstSeqCallbackArg *pArg)
+unsigned long __stdcall SND_PC_fn_ulSeqCallbackThread(SND_PC_tdstSeqCallbackArg *pArg)
 {
     void (__stdcall *pfn)(SND_tdxHandle);
     SND_tdxHandle lPar;
@@ -206,7 +200,7 @@ void test_next_element(SND_tdxHandle voice,SoundParam* par,SndBool bSetParam)
 	if (stActiveSequence[voice].bValid)
 	{
 		if (bSetParam)
-			bRet=SND_fn_bSetParamSnd(stActiveSequence[voice].lCurrentTrackVoice ,(struct SoundParam_ *)par);
+			bRet=SND_fn_bSetParamSnd(stActiveSequence[voice].lCurrentTrackVoice ,(struct _SoundParam *)par);
 		else
 			bRet=SND_fn_bTestIsPlayingSnd(stActiveSequence[voice].lCurrentTrackVoice);
 	}
@@ -249,7 +243,7 @@ SND_tdxHandle SND_fn_lPlaySeq(tduRefRes res,SoundParam *par,long prio,SND_td_pfn
 			pstFirstRes=SNDLST2_M_StaticGetFirstElement(&(res.pstPtr->uRes.stSequence.stResList));
 			stActiveSequence[voice].pstRefCurrentRes=pstFirstRes;
 
-			result=SND_fn_lPlaySnd(pstFirstRes->uRes,(struct SoundParam_ *)par,prio,NULL,0,&(stActiveSequence[voice].bValid));
+			result=SND_fn_lPlaySnd(pstFirstRes->uRes,(struct _SoundParam *)par,prio,NULL,0,&(stActiveSequence[voice].bValid));
 
 			if (result!=C_PLAY_FAILED)
 			{
@@ -301,7 +295,7 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
         unsigned long ulEndingTrack;
         SndBool sequence_is_finished;
 		int i;
-		SND_pc_tdstThreadSecurity stSecurity;
+		SND_PC_tdstThreadSecurity stSecurity;
 
         stActiveSequence[voice].bManagingSequence=TRUE;
 
@@ -359,7 +353,7 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
                         if (!sequence_is_finished)
                         {
 
-                          result=SND_fn_lPlaySnd(pstNextRes->uRes,(struct SoundParam_ *)stActiveSequence[voice].pstSoundParam,stActiveSequence[voice].lPrio,NULL,0,&(stActiveSequence[voice].bValid));
+                          result=SND_fn_lPlaySnd(pstNextRes->uRes,(struct _SoundParam *)stActiveSequence[voice].pstSoundParam,stActiveSequence[voice].lPrio,NULL,0,&(stActiveSequence[voice].bValid));
 
 													if (result != C_PLAY_FAILED)
 													{
@@ -374,14 +368,14 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
   												if (stActiveSequence[voice].pfnSoundCallback)
 													{
 
-														SND_pc_M_vInitThreadSecurity(stSecurity);
+														SND_PC_M_vInitThreadSecurity(stSecurity);
 
-														SND_pc_g_stSeqCallbackArg.pfnCallback = stActiveSequence[voice].pfnSoundCallback;
-														SND_pc_g_stSeqCallbackArg.lParCallback = stActiveSequence[voice].lParSoundCallback;
-														SND_pc_g_hSeqCallbackThread = SND_pc_M_hCreateThread(&stSecurity,
-															(SND_pc_tdpfnThreadProc)SND_pc_fn_ulSeqCallbackThread,
-															&SND_pc_g_stSeqCallbackArg, &SND_pc_g_dwSeqCallbackThreadId);
-														if (SND_pc_g_hSeqCallbackThread == NULL)
+														SND_PC_g_stSeqCallbackArg.pfnCallback = stActiveSequence[voice].pfnSoundCallback;
+														SND_PC_g_stSeqCallbackArg.lParCallback = stActiveSequence[voice].lParSoundCallback;
+														SND_PC_g_hSeqCallbackThread = SND_PC_M_hCreateThread(&stSecurity,
+															(SND_PC_tdpfnThreadProc)SND_PC_fn_ulSeqCallbackThread,
+															&SND_PC_g_stSeqCallbackArg, &SND_PC_g_dwSeqCallbackThreadId);
+														if (SND_PC_g_hSeqCallbackThread == NULL)
 															SND_fn_vDisplayError(0x27, "");
 														stActiveSequence[voice].pfnSoundCallback = NULL;
 														stActiveSequence[voice].lParSoundCallback = 0;
@@ -401,7 +395,7 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
 /* 0x0045B0B0 */
 void SND_CALL SND_fn_vStopSeq(SND_tdxHandle voice)
 {
-		SND_pc_tdstThreadSecurity stSecurity;
+		SND_PC_tdstThreadSecurity stSecurity;
 
         if (stActiveSequence[voice].bActive)
         {
@@ -413,14 +407,14 @@ void SND_CALL SND_fn_vStopSeq(SND_tdxHandle voice)
   			if (stActiveSequence[voice].pfnSoundCallback)
 				{
 
-					SND_pc_M_vInitThreadSecurity(stSecurity);
+					SND_PC_M_vInitThreadSecurity(stSecurity);
 
-					SND_pc_g_stSeqCallbackArg.pfnCallback = stActiveSequence[voice].pfnSoundCallback;
-					SND_pc_g_stSeqCallbackArg.lParCallback = stActiveSequence[voice].lParSoundCallback;
-					SND_pc_g_hSeqCallbackThread = SND_pc_M_hCreateThread(&stSecurity,
-						(SND_pc_tdpfnThreadProc)SND_pc_fn_ulSeqCallbackThread,
-						&SND_pc_g_stSeqCallbackArg, &SND_pc_g_dwSeqCallbackThreadId);
-					if (SND_pc_g_hSeqCallbackThread == NULL)
+					SND_PC_g_stSeqCallbackArg.pfnCallback = stActiveSequence[voice].pfnSoundCallback;
+					SND_PC_g_stSeqCallbackArg.lParCallback = stActiveSequence[voice].lParSoundCallback;
+					SND_PC_g_hSeqCallbackThread = SND_PC_M_hCreateThread(&stSecurity,
+						(SND_PC_tdpfnThreadProc)SND_PC_fn_ulSeqCallbackThread,
+						&SND_PC_g_stSeqCallbackArg, &SND_PC_g_dwSeqCallbackThreadId);
+					if (SND_PC_g_hSeqCallbackThread == NULL)
 						SND_fn_vDisplayError(0x27, "");
 					stActiveSequence[voice].pfnSoundCallback = NULL;
 					stActiveSequence[voice].lParSoundCallback = 0;
@@ -484,4 +478,9 @@ SndBool SND_CALL SND_fn_bTestIsPlayingSeq(SND_tdxHandle voice)
 	test_next_element(voice,NULL,FALSE);
 
     return (stActiveSequence[voice].bActive);
+}
+
+SndReal SND_CALL SND_fn_rGetPosSeq(long voie)
+{
+	return SND_C_POS_UNKNOWN;
 }

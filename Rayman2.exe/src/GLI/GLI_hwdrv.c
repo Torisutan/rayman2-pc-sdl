@@ -17,7 +17,7 @@
 #if defined(WIN32)
 #include <windows.h>
 #endif /* WIN32 */
-#include "GLI/GLI_pc.h"
+#include "GLI/Specif/PC_DllInterface.h"
 #include "GLI/GLI_hwdrv.h"
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "GLI/GLI_BigGlobals.h"
@@ -567,11 +567,11 @@ static void GLI_fn_vHwMatrixOfPosition(GLI_tdstHwMatrix *p_stMatrix, POS_tdstCom
 }
 
 /* the PC light pipeline's light list (GLI/pc_light_pipeline.c) */
-extern unsigned char GLI_PC_g_aucActiveLightForChar[300];
-extern unsigned long GLI_PC_g_ulWaterDepthColorFlags;
-extern int g_lActiveLightCount;
+extern unsigned char g_ucTableOfActiveLightsForChar[300];
+extern unsigned long bWaterPlaneState;
+extern int gs_CurrentNumberOfLightInViewport;
 
-extern unsigned long __fastcall GLI_PC_fn_ulClassifyLightVsSphere(struct GLI_tdstLight_ *p_stLight,
+extern unsigned long __fastcall GLI_bIsObjectIntersectWithSphericalLight(struct GLI_tdstLight_ *p_stLight,
                                                                  GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals);
 
 /* the current object's lighting (GLI_fn_vHwSetObjectLighting) */
@@ -598,15 +598,15 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
     GLI_gs_d_stHwStartColors = d_stRLI;
     GLI_gs_lHwNbObjectLights = 0;
     GLI_gs_bHwLightsOnCPU = bSinusColors
-        || ((GLI_M_WaterDepthColorFlags & 1UL) != 0 && (GLI_M_WaterDepthColorFlags & GLI_C_lWaterPlaneNoFog) == 0);
+        || ((bWaterPlaneState & 1UL) != 0 && (bWaterPlaneState & GLI_C_lWaterPlaneNoFog) == 0);
     xMaxScale = POS_fn_xGetMaxScale(p_stMatrix);
-    for ( lLight = 0 ; lLight < g_lActiveLightCount ; lLight++ )
+    for ( lLight = 0 ; lLight < gs_CurrentNumberOfLightInViewport ; lLight++ )
     {
-        struct GLI_tdstLight_ *p_stLight = GLI_gs_aDEF_p_CurrentListOfLight[lLight];
+        struct GLI_tdstLight_ *p_stLight = gs_aDEF_p_CurrentListOfLight[lLight];
         GLI_tdstHwObjectLight *p_stHw;
         unsigned char ucIsAlpha;
 
-        if ( p_stLight == NULL || p_stLight->bValid == 0 || GLI_PC_g_aucActiveLightForChar[lLight] == 0 )
+        if ( p_stLight == NULL || p_stLight->bValid == 0 || g_ucTableOfActiveLightsForChar[lLight] == 0 )
             continue;
         /* the parallel light with limit lights no point of an object with a bounding sphere
            (GLI_vSendObjectToParallelLightOtherType: it returns when the object's sphere meets the
@@ -630,7 +630,7 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         if ( p_stLight->lTypeOfLight != GLI_C_lParallelLight && p_stLight->lTypeOfLight != GLI_C_lSphericalLight )
             continue;
         if ( p_stLight->lTypeOfLight == GLI_C_lSphericalLight
-             && GLI_PC_fn_ulClassifyLightVsSphere(p_stLight, p_stGlobals) == 0 )
+             && GLI_bIsObjectIntersectWithSphericalLight(p_stLight, p_stGlobals) == 0 )
             continue;
         if ( GLI_gs_lHwNbObjectLights == GLI_C_lHwMaxObjectLights )
         {
@@ -648,12 +648,12 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         ucIsAlpha = p_stLight->ucIsAlpha;
         if ( p_stLight->lTypeOfLight == GLI_C_lParallelLight )
         {
-            /* GLI_PC_fn_vOffsetVerticesByLightProjection: the light's z row through the
+            /* GLI_vSendObjectToParallelLight: the light's z row through the
                object's rotation */
-            MTH3D_tdstMatrix *p_stRotation = &p_stMatrix->stRotationMatrix;
-            MTH_tdxReal xL3C = p_stLight->stMatrix.stRotationMatrix.stCol_0.xZ;
-            MTH_tdxReal xL48 = p_stLight->stMatrix.stRotationMatrix.stCol_1.xZ;
-            MTH_tdxReal xL54 = p_stLight->stMatrix.stRotationMatrix.stCol_2.xZ;
+            MTH3D_tdstMatrix *p_stRotation = &p_stMatrix->stRotationMatrixPriv;
+            MTH_tdxReal xL3C = p_stLight->stMatrix.stRotationMatrixPriv.stCol_0.xZ;
+            MTH_tdxReal xL48 = p_stLight->stMatrix.stRotationMatrixPriv.stCol_1.xZ;
+            MTH_tdxReal xL54 = p_stLight->stMatrix.stRotationMatrixPriv.stCol_2.xZ;
 
             p_stHw->lKind = GLI_C_lHwLightParallel;
             p_stHw->lChannels = ucIsAlpha == 0 ? 0 : ucIsAlpha == 1 ? 1 : 2;
@@ -671,31 +671,31 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         POS_fn_vGetTranslationVector(&stCombined, &p_stHw->stCameraOrigin);
         if ( p_stLight->bIsPainting != 0 )
         {
-            /* GLI_PC_fn_vAccumulateLightAttenuatedColor */
+            /* GLI_vSendObjectToSphericalPaintingLight */
             p_stHw->lKind = GLI_C_lHwLightPainting;
             p_stHw->lChannels = ucIsAlpha == 0 ? 0 : ucIsAlpha == 1 ? 1 : 2;
             p_stHw->xSpan = p_stHw->xNear2 == p_stHw->xFar2 ? 1.0f : 1.0f / (p_stHw->xFar2 - p_stHw->xNear2);
             continue;
         }
-        /* GLI_PC_fn_vDispatchLightAccumulation: the light's position in object space */
+        /* GLI_vSendObjectToSphericalLightMain: the light's position in object space */
         p_stHw->lChannels = ucIsAlpha == 1 ? 1 : ucIsAlpha == 2 ? 2 : 0;
         if ( !bInverse )
         {
             POS_fn_vInvertMatrix(&stInverse, p_stMatrix);
             bInverse = 1;
         }
-        MTH3D_M_vMulMatrixVector(&p_stHw->stVector, &stInverse.stTransformMatrix,
-                                 &p_stLight->stMatrix.stTranslationVector);
-        MTH3D_M_vAddVector(&p_stHw->stVector, &stInverse.stTranslationVector, &p_stHw->stVector);
+        MTH3D_M_vMulMatrixVector(&p_stHw->stVector, &stInverse.stTransformMatrixPriv,
+                                 &p_stLight->stMatrix.stTranslationVectorPriv);
+        MTH3D_M_vAddVector(&p_stHw->stVector, &stInverse.stTranslationVectorPriv, &p_stHw->stVector);
         if ( MTH_M_xAbs(xMaxScale - 1.0f) < 0.05 )
         {
-            /* GLI_PC_fn_vAccumulateLightNormalGated */
+            /* GLI_vSendObjectToSphericalLightNoScale */
             p_stHw->lKind = GLI_C_lHwLightSpherical;
             p_stHw->xSpan = p_stHw->xNear2 != p_stHw->xFar2 ? 1.0f / (p_stHw->xFar2 - p_stHw->xNear2) : 1.0f;
         }
         else
         {
-            /* GLI_PC_fn_vAccumulateLightScaledNormalGated */
+            /* GLI_vSendObjectToSphericalLight */
             p_stHw->lKind = GLI_C_lHwLightSphericalScaled;
             p_stHw->xSpan = p_stHw->xNear2 != p_stHw->xFar2 ? xMaxScale / (p_stHw->xFar2 - p_stHw->xNear2) : xMaxScale;
         }
@@ -772,7 +772,7 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
     stObject.ulFlags = GLI_C_ulHwObjectVisible;
     if ( GLI_gs_bHwShadowCaster )
         stObject.ulFlags |= GLI_C_ulHwObjectCastsShadow;
-    GLI_fn_vHwMatrixOfPosition(&stObject.stMatrix, (POS_tdstCompletePosition *)GLI_g_p_stCurrentMatrix);
+    GLI_fn_vHwMatrixOfPosition(&stObject.stMatrix, (POS_tdstCompletePosition *)g_p_stCurrentMatrix);
     stObject.stPreviousMatrix = stObject.stMatrix;
 
     memset(&stDraw, 0, sizeof(stDraw));

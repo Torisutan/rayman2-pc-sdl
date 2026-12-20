@@ -55,7 +55,7 @@ int GLI_fn_bAddPvrTexture(struct GLI_tdstTexture_ *p_stTexture, const unsigned c
     p_stTexture->uwWidth = p_stTexture->uwRealWidth = (unsigned short)stInfo.lWidth;
     p_stTexture->uwHeight = p_stTexture->uwRealHeight = (unsigned short)stInfo.lHeight;
     /* mipmaps where the console has them; their count from the smaller side
-       (GLI_PC_fn_vSetLodOfAllTextures) */
+       (TEX_fn_vComputeLODForAllTextures) */
     p_stTexture->lNumberOfLod = (stInfo.lDataFormat == GLI_C_lPvrTwiddledMipmap
                                  || stInfo.lDataFormat == GLI_C_lPvrVQMipmap) ? 1 : 0;
     return 1;

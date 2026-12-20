@@ -8,8 +8,8 @@
 #include "AI/ConvCst.h"
 
 /* 0x00481120 */
-AI_tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                       AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                       tdstNodeInterpret *p_stTree)
 {
     char          *szTypeParam = NULL;
     unsigned char  ucNbParam = 0;
@@ -20,14 +20,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdstSuperObject *p_Su
 
     if (ucNbParam != 0)
     {
-        AI_tdstGetSetParam stParam;
+        tdstGetSetParam stParam;
         char               cType;
         unsigned char      ucParam = 0;
 
         for (ucParam = 0; ucParam < ucNbParam; ucParam++)
         {
 
-            p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+            M_EvalNextParameter(&stParam);
 
             cType = (char) toupper(szTypeParam[ucParam]);
 

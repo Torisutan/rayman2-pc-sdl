@@ -25,69 +25,74 @@
 extern CPA_EXPORT void GLI_fn_vOpenBigFileTextures(char *p_szFileName);
 extern CPA_EXPORT void GLI_fn_vCloseBigFileTextures(void);
 
-void __cdecl GLI_DivideBitmapSurfaceBy2(uint32_t *pSrc,
-                                        uint32_t *pDst,
+#include "TEX.H"
+/* 0x00426A00 */
+void __cdecl GLI_vDownLoadTexture(int bReload);
+
+/* 0x00425C90 */
+void __cdecl GLI_vDivideBitmapSurfaceBy2(unsigned long *p_ulSrc,
+                                        long *p_lDst,
                                         int lWidth,
                                         int lHeight);
 
-void __cdecl GLI_DivideBitmapSurfaceBy2NonZero(uint32_t *pSrc,
+void __cdecl GLI_vDivideBitmapSurfaceBy2NonZero(uint32_t *pSrc,
                                                uint32_t *pDst,
                                                int lWidth,
                                                int lHeight,
                                                uint32_t ulChroma);
 
 /* 0x00425b50 */
-void __cdecl GLI_PC_fn_vDownscalePairs32_ChromaH(uint32_t *pSrc,
+void __cdecl GLI_vDivideBitmapBy2InXNonZero(uint32_t *pSrc,
                               uint32_t *pDst,
                               int lWidth,
                               int lHeight,
                               uint32_t ulChroma);
 
 /* 0x00425be0 */
-void __cdecl GLI_PC_fn_vDownscaleRows32_ChromaV(uint32_t *pSrc,
+void __cdecl GLI_vDivideBitmapBy2InYNonZero(uint32_t *pSrc,
                               uint32_t *pDst,
                               int lWidth,
                               int lHeight,
                               uint32_t ulChroma);
 
 /* 0x00425f40 */
-void __cdecl GLI_PC_fn_vExpandPixelsBy2_32(uint32_t *pBuffer, int lHeight, int lWidth);
+void __cdecl TEX_vMirrorX(uint32_t *pBuffer, int lHeight, int lWidth);
 
 /* 0x00425fa0 */
-void __cdecl GLI_PC_fn_vExpandRows32A(uint32_t *pBuffer, int lHeight, int lWidth);
+void __cdecl TEX_vMirrorY_WithInversion(uint32_t *pBuffer, int lHeight, int lWidth);
 
 /* 0x00426000 */
-void __cdecl GLI_PC_fn_vExpandRows32B(uint32_t *pBuffer, int lHeight, int lWidth);
+void __cdecl TEX_vMirrorY(uint32_t *pBuffer, int lHeight, int lWidth);
 
 /* 0x004251c0 */
-void __cdecl GLI_PC_fn_vReplaceLowAlphaPixels(uint32_t *pPixels,
+void __cdecl GLI_vResetNZProperties(uint32_t *pPixels,
                               int lHeight,
                               int lWidth,
                               uint32_t ulReplacement);
 
 /* 0x00425200 */
-void __cdecl GLI_PC_fn_vApplyColorKeyAlpha(uint32_t *pPixels,
+void __cdecl GLI_vComputeAlphaChannelForNZ(uint32_t *pPixels,
                               int lHeight,
                               int lWidth,
                               uint32_t ulKey);
 
 /* 0x004254b0 */
-void __cdecl GLI_PC_fn_vColorKeyNeighborhoodPassA(uint32_t *pPixels,
+void __cdecl GLI_fn_vFilterNZForAlphaTest(uint32_t *pPixels,
                               uint32_t  ulWidth,
                               int       lHeight,
                               uint32_t  ulKey);
 
 /* 0x00425240 */
-void __cdecl GLI_PC_fn_vColorKeyNeighborhoodPassB(int hTexture, uint32_t ulBuffer);
+void __cdecl GLI_vComputeNZFiltering(struct GLI_tdstTexture_ *p_stTexture, uint32_t *p_ulBuffer);
 
 /* 0x00426050 */
 void __cdecl GLI_xLoadTextureBMP(void *p_stTexture, char *p_szFileName, uint32_t *pBuffer);
 
 /* 0x00426320 */
-void __cdecl GLI_PC_fn_vLoadTextureSourceB(void *p_stTexture, char *p_szFileName, uint32_t *pBuffer);
+void __cdecl GLI_xLoadTextureTGA(void *p_stTexture, char *p_szFileName, uint32_t *pBuffer);
 
 /* 0x00425d10 */
-void __cdecl GLI_vDivideBitmapSurfaceBy2NonZero(unsigned char *pIndexBuffer,
+void __cdecl GLI_vDivideBitmapSurfaceBy2Palette(unsigned char *pIndexBuffer,
                                                unsigned char *pPalette,
                                                int            lStride,
                                                int            lHeight);
@@ -100,24 +105,24 @@ void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(void     *hConcatF
 
 /* 0x0045f030 */
 struct GLI_PC_stProgressUi;
-void __cdecl GLI_BlendPixelIntoUiSurface(struct GLI_PC_stProgressUi *p_stUi,
+void __cdecl VIG_fn_vSetPointToMemoryBuffer(struct GLI_PC_stProgressUi *p_stUi,
                                          int x,
                                          int y,
                                          float *p_xBlendDesc);
 
 /* 0x0045f530 */
-void __cdecl GLI_FillProgressBarSpan(struct GLI_PC_stProgressUi *p_stUi,
+void __cdecl VIG_fn_vRefreshBarToVignette(struct GLI_PC_stProgressUi *p_stUi,
                                      unsigned int old_progress,
                                      unsigned int new_progress);
 
 /* 0x0045f420 */
-void __cdecl GLI_DrawProgressBarFrameAndFill(struct GLI_PC_stProgressUi *p_stUi);
+void __cdecl VIG_fn_vAddBarToVignette(struct GLI_PC_stProgressUi *p_stUi);
 
 /* 0x0045f7e0 */
-unsigned int __cdecl GLI_AddToProgressBar(int lIncrement);
+void __cdecl VIG_fn_vAddToProgressBar(long lIncrement);
 
 /* 0x0045eed0 */
-void __cdecl GLI_RefreshUiSurfaceIfVisible(struct GLI_PC_stProgressUi *p_stUi);
+void __cdecl VIG_fn_vDisplayBarToVignette(struct GLI_PC_stProgressUi *p_stUi);
 
 /* 0x0045efb0 */
 void __cdecl GLI_RefreshUiSurfaceUnsynchronized(struct GLI_PC_stProgressUi *p_stUi);

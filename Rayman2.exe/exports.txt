@@ -104,4 +104,7 @@ _dbgSND_fn_rGetDopplerFactor@0
 _dbgSND_fn_vGetInfoForObjectSound@16
 _dbgSND_fn_vSendRequestSound@4
 _snd_erreur_init@4
+g_a_stSndBlocksInfo
 g_ucSndModuleId
+gcSimulateNotU64
+gcSimulateRelease

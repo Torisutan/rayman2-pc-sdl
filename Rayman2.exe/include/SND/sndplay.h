@@ -1,7 +1,7 @@
 #ifndef SND_SNDPLAY_H
 #define SND_SNDPLAY_H
 
-#include "SND/sndparam_pc.h"
+#include "SND/sndres.h"
 
 SND_tdxHandle SND_fn_lPlaySnd(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* active);
 SndBool SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie,SoundParam* par);
@@ -43,5 +43,8 @@ SndBool SND_fn_bSetParamTransitionSnd(SND_tdxHandle voice,SoundParam *par);
 void SND_fn_vSynchroSnd();
 
 tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes,SoundParam* par,SndBool eval);
+
+/* 0x004585B0 */
+int __cdecl SND_PC_fn_iSetResourceVolumeByType(tdstBlockResourceMem *pRes, long lVolume);
 
 #endif

@@ -137,7 +137,7 @@
 "name": "GLI_DRV_vSendSpriteToClipWithUV",
 "src": "clip/GLI_DRV_vSendSpriteToClipWithUV.c",
 "len": 586,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x10002C30",
@@ -193,7 +193,7 @@
 "name": "GLI_PL_CopyUVOffset",
 "src": "clip/clip_pipeline_labels.c",
 "len": 135,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x10003670",

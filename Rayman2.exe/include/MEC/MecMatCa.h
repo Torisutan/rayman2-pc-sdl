@@ -2,7 +2,7 @@
 #define __MecMatCharacteristics_TYPES__
 
 #include "acp_base.h"
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 #include "MEC/hMecMatC.h"
 
 #ifdef __cplusplus

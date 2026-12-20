@@ -1,8 +1,5 @@
 #pragma once
 
-#include "RND/RND_types.h"
+#include "RND/RND_Str.h"
 
-extern RND_tdstRandom RND_g_stRandomStructure;
-
-/* 0x004A1F4C */
-extern unsigned char g_ucRNDModuleId;
+#include "RND/ErrRND.h"

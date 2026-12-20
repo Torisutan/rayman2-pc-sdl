@@ -42,6 +42,6 @@ tdstGliCaps;
 #define GLI_PC_C_ulDrvCapsRefreshRateDefaulted  0x40
 #define GLI_PC_C_ulDrvCapsReserveTextureMemory  0x80
 
-extern tdstGliCaps GLI_PC_g_stGliCaps;   /* 0x00503680 */
+extern tdstGliCaps GLI_g_stCaps;   /* 0x00503680 */
 
 #endif

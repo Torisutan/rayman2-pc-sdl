@@ -578,7 +578,7 @@ static tdstPage gs_stPadButtons = { gs_a_stPadEntries, GAM_C_lNbPadButtonLines, 
 
 /* the entry state constants of the copied setups (one per entry and copy) */
 #define C_lMaxStateNodes        (4 * (C_lMaxPatchedTrees + C_lMaxEntries) * C_lMaxEntries)
-static AI_tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
+static tdstNodeInterpret *gs_a_p_stStateNode[C_lMaxStateNodes];
 static const tdstPage *gs_a_p_stStatePage[C_lMaxStateNodes];
 static long gs_a_lStateEntry[C_lMaxStateNodes];
 static long gs_lNbStateNodes;
@@ -586,7 +586,7 @@ static long gs_lNbStateNodes;
 /*----------------------------------------------------------------------------------------*/
 char *GAM_fn_szGetAdvancedSettingsText(long hText)
 {
-    long lLanguage = (long)(GAM_g_ucCurrentLanguage & 0xFF);
+    long lLanguage = (long)(g_stEngineStructure.ucCurrentLanguage & 0xFF);
 
     if (lLanguage >= C_lNbLanguages)
         lLanguage = 0;
@@ -732,7 +732,7 @@ static void fn_vReadDreamcastLevels(void)
     char szValue[8];
 
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniDreamcastLevels, sizeof(szValue), szValue);
     gs_bDreamcastLevels = (ACP_tdxBool)(strcmp(szValue, "1") == 0);
 }
 
@@ -754,7 +754,7 @@ static void fn_vReadWidescreen(void)
     char szValue[8];
 
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniWidescreen, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniWidescreen, sizeof(szValue), szValue);
     fn_vSetWidescreen(strcmp(szValue, "0") != 0);
 }
 #endif /* RAYMAN2_WIDESCREEN */
@@ -765,7 +765,7 @@ static void fn_vReadRumble(void)
     char szValue[8];
 
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniRumble, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRumble, sizeof(szValue), szValue);
     GAM_fn_vSetRumble(strcmp(szValue, "0") != 0);
 }
 #endif /* RAYMAN2_RUMBLE */
@@ -778,43 +778,43 @@ static void fn_vReadQuality(void)
     long lValue;
 
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniAnisotropy, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniAnisotropy, sizeof(szValue), szValue);
     lValue = atol(szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityAnisotropy,
                        (lValue == 2 || lValue == 4 || lValue == 8 || lValue == 16) ? lValue : 1);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniRenderScale, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRenderScale, sizeof(szValue), szValue);
     lValue = atol(szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityRenderScale,
                        (lValue == 50 || lValue == 75 || lValue == 150 || lValue == 200) ? lValue : 100);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniAntiAliasing, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniAntiAliasing, sizeof(szValue), szValue);
     lValue = atol(szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityAntiAliasing, (lValue == 2 || lValue == 4 || lValue == 8) ? lValue : 1);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniToneMap, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniToneMap, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityToneMap, (atol(szValue) == 1) ? 1 : 0);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniPixelLighting, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniPixelLighting, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityPixelLighting, (atol(szValue) == 1) ? 1 : 0);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniShadows, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniShadows, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityShadows, (atol(szValue) == 1) ? 1 : 0);
     SHW_fn_vSetLevelOfQualityOfShadows((atol(szValue) == 1) ? SHW_C_xHighQualityShadow : SHW_C_xLowQualityShadow);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniAmbientOcclusion, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniAmbientOcclusion, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityAmbientOcclusion, (atol(szValue) == 1) ? 1 : 0);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniGlobalIllumination, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniGlobalIllumination, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityGlobalIllumination, (atol(szValue) == 1) ? 1 : 0);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniSceneryLights, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniSceneryLights, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualitySceneryLights, (atol(szValue) == 1) ? 1 : 0);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniMovingLights, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniMovingLights, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityMovingLights, (atol(szValue) == 1) ? 1 : 0);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniBloom, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniBloom, sizeof(szValue), szValue);
     GLD_PC_vSetQuality(GLD_PC_C_lQualityBloom, (atol(szValue) == 1) ? 1 : 0);
 }
 
@@ -910,17 +910,17 @@ static void fn_vReadVSync(void)
     char szValue[8];
 
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniHighFrameRate, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniHighFrameRate, sizeof(szValue), szValue);
     GLI_PC_fn_vSetHighFrameRate(strcmp(szValue, "0") != 0);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniInterpolation, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniInterpolation, sizeof(szValue), szValue);
     HIE_fn_vSetBlendOn((ACP_tdxBool)(strcmp(szValue, "0") != 0));
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniVSync, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniVSync, sizeof(szValue), szValue);
     GLD_PC_vSetVerticalSync((strcmp(szValue, "0") == 0) ? 0
                             : (atol(szValue) == GLD_PC_C_lVerticalSyncLowLatency) ? GLD_PC_C_lVerticalSyncLowLatency : 1);
     szValue[0] = '\0';
-    GLI_PC_fn_vReadIniString(C_szIniSection, GAM_C_szIniFrameLimit, sizeof(szValue), szValue);
+    GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniFrameLimit, sizeof(szValue), szValue);
     GLD_PC_vSetFrameLimit(atol(szValue));
 }
 
@@ -979,15 +979,15 @@ static void fn_vWriteEntryStates(void)
 
 /*----------------------------------------------------------------------------------------*/
 #ifdef WIN32
-extern AI_tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
+extern tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree);
 #endif /* WIN32 */
 
-AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-    AI_tdstGetSetParam    stParam;
-    AI_tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+    tdstGetSetParam    stParam;
+    tdstNodeInterpret *p_stNext = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
     char                 *szString = fn_szGetStringFromTextOrStringParam(&stParam);
 
     if (szString != NULL && (strcmp(szString, C_szActionGraphics) == 0 || strcmp(szString, C_szActionLighting) == 0))
@@ -1009,7 +1009,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
             lValue = 1;
         GLD_PC_vSetQuality(lQuality, lValue);
         sprintf(szValue, "%ld", lValue);
-        GLI_PC_fn_vWriteIniString(C_szIniSection, (lQuality == GLD_PC_C_lQualityAnisotropy) ? GAM_C_szIniAnisotropy
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, (lQuality == GLD_PC_C_lQualityAnisotropy) ? GAM_C_szIniAnisotropy
                                                                                             : GAM_C_szIniAntiAliasing,
                                   szValue);
         fn_vWriteEntryStates();
@@ -1024,7 +1024,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
         /* on and off; the driver takes it at its next frame */
         GLD_PC_vSetQuality(lQuality, lValue);
-        GLI_PC_fn_vWriteIniString(C_szIniSection, bToneMap ? GAM_C_szIniToneMap : GAM_C_szIniPixelLighting,
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, bToneMap ? GAM_C_szIniToneMap : GAM_C_szIniPixelLighting,
                                   lValue ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
@@ -1047,7 +1047,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
                 {
                     SHW_fn_vSetLevelOfQualityOfShadows(lValue ? SHW_C_xHighQualityShadow : SHW_C_xLowQualityShadow);
                 }
-                GLI_PC_fn_vWriteIniString(C_szIniSection, p_stSetting->szIniKey, lValue ? "1" : "0");
+                GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, p_stSetting->szIniKey, lValue ? "1" : "0");
                 fn_vWriteEntryStates();
                 return p_stNext;
             }
@@ -1059,7 +1059,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
         /* on and off; the sectors take it at their next draw (SCT/Specif/SectLgt.c) */
         GLD_PC_vSetQuality(GLD_PC_C_lQualitySceneryLights, lValue);
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniSceneryLights, lValue ? "1" : "0");
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniSceneryLights, lValue ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
@@ -1078,7 +1078,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         while (a_lScale[i] > GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityRenderScale));
         GLD_PC_vSetQuality(GLD_PC_C_lQualityRenderScale, a_lScale[i]);
         sprintf(szValue, "%ld", a_lScale[i]);
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniRenderScale, szValue);
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniRenderScale, szValue);
         fn_vWriteEntryStates();
         return p_stNext;
     }
@@ -1087,7 +1087,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         if (fn_bDreamcastDataPresent())
         {
             gs_bDreamcastLevels = (ACP_tdxBool)!gs_bDreamcastLevels;
-            GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniDreamcastLevels, gs_bDreamcastLevels ? "1" : "0");
+            GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniDreamcastLevels, gs_bDreamcastLevels ? "1" : "0");
         }
         fn_vWriteEntryStates();
         return p_stNext;
@@ -1096,7 +1096,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     if (szString != NULL && strcmp(szString, C_szActionWidescreen) == 0)
     {
         fn_vSetWidescreen(!GLI_fn_lGetWidescreen());
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniWidescreen, GLI_fn_lGetWidescreen() ? "1" : "0");
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniWidescreen, GLI_fn_lGetWidescreen() ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
@@ -1105,7 +1105,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     if (szString != NULL && strcmp(szString, C_szActionRumble) == 0)
     {
         GAM_fn_vSetRumble(!GAM_fn_lGetRumble());
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniRumble, GAM_fn_lGetRumble() ? "1" : "0");
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniRumble, GAM_fn_lGetRumble() ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
@@ -1115,14 +1115,14 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     {
         /* the frame length changes at once (GLI/Init_Gli.c) */
         GLI_PC_fn_vSetHighFrameRate(!GLI_PC_fn_lGetHighFrameRate());
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniHighFrameRate, GLI_PC_fn_lGetHighFrameRate() ? "1" : "0");
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniHighFrameRate, GLI_PC_fn_lGetHighFrameRate() ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
     if (szString != NULL && strcmp(szString, C_szActionInterpolation) == 0)
     {
         HIE_fn_vSetBlendOn((ACP_tdxBool)!HIE_fn_bIsBlendOn());
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniInterpolation, HIE_fn_bIsBlendOn() ? "1" : "0");
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniInterpolation, HIE_fn_bIsBlendOn() ? "1" : "0");
         fn_vWriteEntryStates();
         return p_stNext;
     }
@@ -1139,7 +1139,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         else
             GLD_PC_vSetVerticalSync(0);
         sprintf(szValue, "%ld", GLD_PC_lGetVerticalSync());
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniVSync, szValue);
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniVSync, szValue);
         fn_vWriteEntryStates();
         return p_stNext;
     }
@@ -1149,7 +1149,7 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
         GLD_PC_vSetFrameLimit(fn_lNextFrameLimit(GLD_PC_lGetFrameLimit()));
         sprintf(szValue, "%ld", GLD_PC_lGetFrameLimit());
-        GLI_PC_fn_vWriteIniString(C_szIniSection, GAM_C_szIniFrameLimit, szValue);
+        GAM_fn_vWriteStringInUbiIniFile(C_szIniSection, GAM_C_szIniFrameLimit, szValue);
         fn_vWriteEntryStates();
         return p_stNext;
     }
@@ -1183,16 +1183,16 @@ AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 /* Trees */
 
 /* four pages with their behaviours and camera rules, the trees they are entered from */
-static AI_tdstNodeInterpret *gs_a_p_stAllocated[4 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
+static tdstNodeInterpret *gs_a_p_stAllocated[4 * (C_lMaxPatchedTrees + C_lMaxPageRules + 1)];
 static long gs_lNbAllocated;
 
-static AI_tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
+static tdstNodeInterpret *fn_p_stNewTree(long lNbNodes)
 {
-    AI_tdstNodeInterpret *p_stTree;
+    tdstNodeInterpret *p_stTree;
 
     if (gs_lNbAllocated >= (long)(sizeof(gs_a_p_stAllocated) / sizeof(gs_a_p_stAllocated[0])))
         return NULL;
-    p_stTree = (AI_tdstNodeInterpret *)malloc((size_t)lNbNodes * sizeof(AI_tdstNodeInterpret));
+    p_stTree = (tdstNodeInterpret *)malloc((size_t)lNbNodes * sizeof(tdstNodeInterpret));
     if (p_stTree != NULL)
         gs_a_p_stAllocated[gs_lNbAllocated++] = p_stTree;
     return p_stTree;
@@ -1206,7 +1206,7 @@ static void fn_vFreeTrees(void)
 }
 
 /* Number of nodes, the end of tree included */
-static long fn_lTreeLength(AI_tdstNodeInterpret *p_stTree)
+static long fn_lTreeLength(tdstNodeInterpret *p_stTree)
 {
     long l = 0;
 
@@ -1216,7 +1216,7 @@ static long fn_lTreeLength(AI_tdstNodeInterpret *p_stTree)
 }
 
 /* Index of the first node at or after lFrom whose depth is not greater than ucDepth */
-static long fn_lEndOfArgument(AI_tdstNodeInterpret *p_stTree, long lFrom, unsigned char ucDepth)
+static long fn_lEndOfArgument(tdstNodeInterpret *p_stTree, long lFrom, unsigned char ucDepth)
 {
     while (!M_IsTheEndOfTree(p_stTree + lFrom) && p_stTree[lFrom].ucDepth > ucDepth)
         lFrom++;
@@ -1224,14 +1224,14 @@ static long fn_lEndOfArgument(AI_tdstNodeInterpret *p_stTree, long lFrom, unsign
 }
 
 /* The number a procedure or text node names */
-static unsigned long fn_ulNodeId(AI_tdstNodeInterpret *p_stNode)
+static unsigned long fn_ulNodeId(tdstNodeInterpret *p_stNode)
 {
     if (p_stNode->eType == E_ti_TextRef)
         return (unsigned long)p_stNode->uParam.hText;
     return (unsigned long)M_eProcedureIdInterpret(p_stNode);
 }
 
-static long fn_lFindNode(AI_tdstNodeInterpret *p_stTree, long lFrom, unsigned char eType, unsigned long ulId)
+static long fn_lFindNode(tdstNodeInterpret *p_stTree, long lFrom, unsigned char eType, unsigned long ulId)
 {
     for (; !M_IsTheEndOfTree(p_stTree + lFrom); lFrom++)
     {
@@ -1242,13 +1242,13 @@ static long fn_lFindNode(AI_tdstNodeInterpret *p_stTree, long lFrom, unsigned ch
 }
 
 /* The website call: procedure 0x171 whose only argument is a string node */
-static long fn_lFindWebsiteCall(AI_tdstNodeInterpret *p_stTree)
+static long fn_lFindWebsiteCall(tdstNodeInterpret *p_stTree)
 {
     long l = 0;
 
     while ((l = fn_lFindNode(p_stTree, l, E_ti_Procedure, C_ulProcShellExecute)) >= 0)
     {
-        AI_tdstNodeInterpret *p_stArg = p_stTree + l + 1;
+        tdstNodeInterpret *p_stArg = p_stTree + l + 1;
         if (p_stArg->eType == E_ti_String && p_stArg->ucDepth == p_stTree[l].ucDepth + 1
             && fn_lEndOfArgument(p_stTree, l + 2, p_stTree[l].ucDepth) == l + 2
             && p_stArg->uParam.szString != NULL && strncmp(p_stArg->uParam.szString, "http", 4) == 0)
@@ -1259,7 +1259,7 @@ static long fn_lFindWebsiteCall(AI_tdstNodeInterpret *p_stTree)
 }
 
 /* The statements of the Then block around node lNode: [*p_lBegin, *p_lEnd) */
-static ACP_tdxBool fn_bFindThenBlock(AI_tdstNodeInterpret *p_stTree, long lNode, long *p_lBegin, long *p_lEnd)
+static ACP_tdxBool fn_bFindThenBlock(tdstNodeInterpret *p_stTree, long lNode, long *p_lBegin, long *p_lEnd)
 {
     unsigned char ucMin = p_stTree[lNode].ucDepth;
     long l;
@@ -1281,7 +1281,7 @@ static ACP_tdxBool fn_bFindThenBlock(AI_tdstNodeInterpret *p_stTree, long lNode,
 }
 
 /* Copy of lNb nodes, depths moved by cShift */
-static void fn_vCopyNodes(AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p_stSrc, long lNb, int iShift)
+static void fn_vCopyNodes(tdstNodeInterpret *p_stDst, tdstNodeInterpret *p_stSrc, long lNb, int iShift)
 {
     long l;
 
@@ -1293,7 +1293,7 @@ static void fn_vCopyNodes(AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p
 }
 
 /* A copied statement "dsgvar := constant": the constant set to lNew when it is lOld */
-static void fn_vPatchAffectConstant(AI_tdstNodeInterpret *p_stNodes, long lNb, unsigned long ulDsg, long lOld, long lNew)
+static void fn_vPatchAffectConstant(tdstNodeInterpret *p_stNodes, long lNb, unsigned long ulDsg, long lOld, long lNew)
 {
     long l;
 
@@ -1308,9 +1308,9 @@ static void fn_vPatchAffectConstant(AI_tdstNodeInterpret *p_stNodes, long lNb, u
 }
 
 /* A statement "dsgvar [constant] := value" at lNode, the value one node */
-static ACP_tdxBool fn_bIsArrayAffect(AI_tdstNodeInterpret *p_stNodes, long lNode, long lNb)
+static ACP_tdxBool fn_bIsArrayAffect(tdstNodeInterpret *p_stNodes, long lNode, long lNb)
 {
-    AI_tdstNodeInterpret *p_stNode = p_stNodes + lNode;
+    tdstNodeInterpret *p_stNode = p_stNodes + lNode;
 
     return (ACP_tdxBool)(lNode + 4 < lNb
         && p_stNode->eType == E_ti_Operator && M_eOperatorIdInterpret(p_stNode) == C_ulOperatorAffect
@@ -1322,7 +1322,7 @@ static ACP_tdxBool fn_bIsArrayAffect(AI_tdstNodeInterpret *p_stNodes, long lNode
 /* The model's design variables, from the control page setup [lBegin, lEnd) in the options
    page's confirm rule: the selected entry from the setup's choice before it (If, Cond_Equal,
    dsgvar, constant, Then), the entry states from the statement "dsgvar [0] := 4" (the title) */
-static ACP_tdxBool fn_bReadPageLayout(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin, long lEnd)
+static ACP_tdxBool fn_bReadPageLayout(const tdstPage *p_stPage, tdstNodeInterpret *p_stConfirm, long lBegin, long lEnd)
 {
     long l;
 
@@ -1351,7 +1351,7 @@ static ACP_tdxBool fn_bReadPageLayout(const tdstPage *p_stPage, AI_tdstNodeInter
     gs_bDsgLastLine = FALSE;
     for (l = lBegin; l < lEnd; l++)
     {
-        AI_tdstNodeInterpret *p_stNode = p_stConfirm + l;
+        tdstNodeInterpret *p_stNode = p_stConfirm + l;
 
         if (fn_bIsArrayAffect(p_stConfirm, l, lEnd) && p_stNode[3].uParam.lValue == 1 && p_stNode[4].eType == E_ti_Constant
             && (unsigned long)M_lDsgVarIdInterpret(&p_stNode[2]) != gs_ulDsgEntryState && gs_lNbDsgLine < 2)
@@ -1393,7 +1393,7 @@ static ACP_tdxBool fn_bReadPageLayout(const tdstPage *p_stPage, AI_tdstNodeInter
 }
 
 /* The copied control page setup made the page's */
-static void fn_vPatchPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell)
+static void fn_vPatchPageSetup(tdstPage *p_stPage, tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell)
 {
     AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
     long l;
@@ -1403,7 +1403,7 @@ static void fn_vPatchPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNod
         return;
     for (l = 0; l < lNb; l++)
     {
-        AI_tdstNodeInterpret *p_stNode = p_stNodes + l;
+        tdstNodeInterpret *p_stNode = p_stNodes + l;
 
         if (p_stNode->eType == E_ti_TextRef && p_stNode->uParam.hText == C_hTextControl)
             p_stNode->uParam.hText = p_stPage->hTitle;
@@ -1417,7 +1417,7 @@ static void fn_vPatchPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNod
 
 /* The entry states "<entry states> [n] := constant" of a copied setup kept for
    fn_vWriteEntryStates (the nodes stay where they are until the trees are freed) */
-static void fn_vKeepEntryStates(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNodes, long lNb)
+static void fn_vKeepEntryStates(const tdstPage *p_stPage, tdstNodeInterpret *p_stNodes, long lNb)
 {
     long l;
 
@@ -1439,7 +1439,7 @@ static void fn_vKeepEntryStates(const tdstPage *p_stPage, AI_tdstNodeInterpret *
    entries 2 to n (room for M_lPageExtraNodes more nodes after the lNb): their texts, their
    lines, normal state; the number of lines and the cursor's last line as many more. Returns
    the new number of nodes. */
-static long fn_lAddEntries(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stNodes, long lNb)
+static long fn_lAddEntries(const tdstPage *p_stPage, tdstNodeInterpret *p_stNodes, long lNb)
 {
     long lNbEntries = p_stPage->lNbEntries;
     long l = 0, lAdded = 0, lMore = lNbEntries - 1, e;
@@ -1459,14 +1459,14 @@ static long fn_lAddEntries(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stN
             continue;
         }
         ulDsg = (unsigned long)M_lDsgVarIdInterpret(&p_stNodes[l + 2]);
-        memmove(p_stNodes + l + 5 + 5 * lMore, p_stNodes + l + 5, (size_t)(lNb - l - 5) * sizeof(AI_tdstNodeInterpret));
+        memmove(p_stNodes + l + 5 + 5 * lMore, p_stNodes + l + 5, (size_t)(lNb - l - 5) * sizeof(tdstNodeInterpret));
         if (ulDsg == gs_a_ulDsgLine[0] || ulDsg == gs_a_ulDsgLine[1])
             p_stNodes[l + 4].uParam.lValue = fn_lEntryLine(lNbEntries, 1);
         for (e = 2; e <= lNbEntries; e++)
         {
-            AI_tdstNodeInterpret *p_stCopy = p_stNodes + l + 5 * (e - 1);
+            tdstNodeInterpret *p_stCopy = p_stNodes + l + 5 * (e - 1);
 
-            memcpy(p_stCopy, p_stNodes + l, 5 * sizeof(AI_tdstNodeInterpret));
+            memcpy(p_stCopy, p_stNodes + l, 5 * sizeof(tdstNodeInterpret));
             p_stCopy[3].uParam.lValue = e;
             if (p_stCopy[4].eType == E_ti_TextRef)
                 p_stCopy[4].uParam.hText = p_stPage->a_stEntries[e - 1].hText;
@@ -1488,7 +1488,7 @@ static long fn_lAddEntries(const tdstPage *p_stPage, AI_tdstNodeInterpret *p_stN
 /* The control page setup copied to p_stDst (room for lSetup + M_lPageExtraNodes nodes), its
    first node at depth ucDepth, made the page's with the cursor on entry lSelected. Returns
    the number of nodes. */
-static long fn_lCopyPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stDst, AI_tdstNodeInterpret *p_stSetup,
+static long fn_lCopyPageSetup(tdstPage *p_stPage, tdstNodeInterpret *p_stDst, tdstNodeInterpret *p_stSetup,
                               long lSetup, unsigned char ucDepth, AI_tdstScriptAI *p_stIntell, long lSelected)
 {
     fn_vCopyNodes(p_stDst, p_stSetup, lSetup, (int)ucDepth - (int)p_stSetup[0].ucDepth);
@@ -1500,7 +1500,7 @@ static long fn_lCopyPageSetup(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stDst,
     return lSetup;
 }
 
-static void fn_vPatchTexts(AI_tdstNodeInterpret *p_stTree)
+static void fn_vPatchTexts(tdstNodeInterpret *p_stTree)
 {
     long l = 0;
 
@@ -1516,7 +1516,7 @@ static void fn_vPatchTexts(AI_tdstNodeInterpret *p_stTree)
    right after it. */
 
 /* The node of the behaviour tested by a condition IsInComport at lNode (its second argument) */
-static long fn_lTestedComport(AI_tdstNodeInterpret *p_stTree, long lNode)
+static long fn_lTestedComport(tdstNodeInterpret *p_stTree, long lNode)
 {
     long lArg = fn_lEndOfArgument(p_stTree, lNode + 2, (unsigned char)(p_stTree[lNode].ucDepth + 1));
 
@@ -1527,7 +1527,7 @@ static long fn_lTestedComport(AI_tdstNodeInterpret *p_stTree, long lNode)
 }
 
 /* The comport test of p_stOptions in the tree, -1 if none */
-static long fn_lFindComportTest(AI_tdstNodeInterpret *p_stTree, AI_tdstComport *p_stOptions)
+static long fn_lFindComportTest(tdstNodeInterpret *p_stTree, AI_tdstComport *p_stOptions)
 {
     long l, lArg;
 
@@ -1550,7 +1550,7 @@ static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject
     if (p_stSO->ulTypeOfLinkedObject == HIE_C_ulActor && p_stSO->hLinkedObject.p_Void != NULL)
     {
         tdstEngineObject *p_stObject = (tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
-        AI_tdstBrain *p_stBrain = (AI_tdstBrain *)p_stObject->h_Brain;
+        struct tdstBrain_ *p_stBrain = (struct tdstBrain_ *)p_stObject->h_Brain;
 
         if (p_stBrain != NULL && p_stBrain->p_stMind != NULL && p_stBrain->p_stMind->p_stAIModel != NULL
             && p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell != NULL)
@@ -1565,7 +1565,7 @@ static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject
 
                 for (r = 0; r < p_stComport->ucNbRules; r++)
                 {
-                    AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stCopy;
+                    tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stCopy;
                     long lArg = fn_lFindComportTest(p_stTree, p_stOptions), lNb;
 
                     if (lArg < 0)
@@ -1609,7 +1609,7 @@ static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport
         AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
-            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
+            tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
             long l = fn_lFindNode(p_stTree, 0, E_ti_TextRef, C_hTextCalibration);
             long lBegin, lEnd, k;
 
@@ -1628,12 +1628,12 @@ static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport
     return FALSE;
 }
 
-static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin,
-                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
+static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, tdstNodeInterpret *p_stConfirm, long lBegin,
+                                      tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
                                       char *szRefresh);
 
 /* The rule's frozen wait (meta action TIME_FrozenWait), -1 if none */
-static long fn_lFindFrozenWait(AI_tdstNodeInterpret *p_stTree)
+static long fn_lFindFrozenWait(tdstNodeInterpret *p_stTree)
 {
     long l;
 
@@ -1646,7 +1646,7 @@ static long fn_lFindFrozenWait(AI_tdstNodeInterpret *p_stTree)
 }
 
 /* Whether the statements before lCall in its block wait (frozen wait) */
-static ACP_tdxBool fn_bWaitsBefore(AI_tdstNodeInterpret *p_stTree, long lCall)
+static ACP_tdxBool fn_bWaitsBefore(tdstNodeInterpret *p_stTree, long lCall)
 {
     long l;
 
@@ -1663,11 +1663,11 @@ static ACP_tdxBool fn_bWaitsBefore(AI_tdstNodeInterpret *p_stTree, long lCall)
    If <back> Then { <its frozen wait>; <the setup of p_stTo, cursor on entry lSelected> }.
    The wait runs over the frames of the press, as in the original's way back, so the page gone
    back to does not take the same press. NULL without the expected nodes or memory. */
-static AI_tdstNodeInterpret *fn_p_stNewBackRule(AI_tdstNodeInterpret *p_stRule, tdstPage *p_stTo, long lSelected,
-                                                AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell)
+static tdstNodeInterpret *fn_p_stNewBackRule(tdstNodeInterpret *p_stRule, tdstPage *p_stTo, long lSelected,
+                                                tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell)
 {
     long lWait = fn_lFindFrozenWait(p_stRule), lWaitEnd, l;
-    AI_tdstNodeInterpret *p_stNew;
+    tdstNodeInterpret *p_stNew;
 
     if (lWait < 4 || p_stRule[0].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stRule[0]) != eKeyWord_If
         || p_stRule[3].eType != E_ti_KeyWord || M_eKeyWordIdInterpret(&p_stRule[3]) != eKeyWord_Then)
@@ -1686,7 +1686,7 @@ static AI_tdstNodeInterpret *fn_p_stNewBackRule(AI_tdstNodeInterpret *p_stRule, 
 /* A way out of page p_stFrom: a rule that waits (frozen wait) and changes to another
    behaviour of the actor (the options page has two, one per back key: to the main menu with
    its setup, and to the behaviour that leaves the options) */
-static ACP_tdxBool fn_bIsWayOut(AI_tdstNodeInterpret *p_stTree, AI_tdstComport *p_stFrom, AI_tdstScriptAI *p_stIntell)
+static ACP_tdxBool fn_bIsWayOut(tdstNodeInterpret *p_stTree, AI_tdstComport *p_stFrom, AI_tdstScriptAI *p_stIntell)
 {
     AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
     long l;
@@ -1710,10 +1710,10 @@ static ACP_tdxBool fn_bIsWayOut(AI_tdstNodeInterpret *p_stTree, AI_tdstComport *
    rule: without the expected nodes the page has no behaviour, and its entry keeps
    p_stParent (fn_bAddConfirmRule). */
 static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, AI_tdstScriptAI *p_stIntell,
-                             AI_tdstComport *p_stOptions, unsigned char ucConfirmRule, AI_tdstNodeInterpret *p_stConfirm,
-                             long lBegin, AI_tdstNodeInterpret *p_stSetup, long lSetup)
+                             AI_tdstComport *p_stOptions, unsigned char ucConfirmRule, tdstNodeInterpret *p_stConfirm,
+                             long lBegin, tdstNodeInterpret *p_stSetup, long lSetup)
 {
-    AI_tdstNodeInterpret *p_stNew;
+    tdstNodeInterpret *p_stNew;
     unsigned char r, ucNbRules = 0;
     long lEntry, lNb;
 
@@ -1729,7 +1729,7 @@ static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, AI_tdstSc
     p_stPage->stComport.p_stSchedule = NULL;
     for (r = 0; r < p_stOptions->ucNbRules; r++)
     {
-        AI_tdstNodeInterpret *p_stRule = p_stOptions->p_stRules[r].p_stNodeInterpret;
+        tdstNodeInterpret *p_stRule = p_stOptions->p_stRules[r].p_stNodeInterpret;
 
         if (r == ucConfirmRule)
             continue;
@@ -1769,7 +1769,7 @@ static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, AI_tdstSc
    page's confirm rule. */
 
 /* "If <selected entry> = lValue Then" with its Then at lThen */
-static ACP_tdxBool fn_bIsChoice(AI_tdstNodeInterpret *p_stTree, long lThen, long lValue)
+static ACP_tdxBool fn_bIsChoice(tdstNodeInterpret *p_stTree, long lThen, long lValue)
 {
     return (ACP_tdxBool)(lThen >= 4
         && p_stTree[lThen - 4].eType == E_ti_KeyWord && M_eKeyWordIdInterpret(&p_stTree[lThen - 4]) == eKeyWord_If
@@ -1794,7 +1794,7 @@ static ACP_tdxBool fn_bFindControlConfirm(AI_tdstScriptAI *p_stIntell, AI_tdstCo
 
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
-            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
+            tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
             long l = fn_lFindNode(p_stTree, 0, E_ti_TextRef, C_hTextCalibrationHelp);
             long lBegin, lEnd;
 
@@ -1822,7 +1822,7 @@ static long fn_lFindRuleTo(AI_tdstComport *p_stComport, AI_tdstComport *p_stTo)
 
     for (r = 0; r < p_stComport->ucNbRules; r++)
     {
-        AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
+        tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
 
         for (l = 0; !M_IsTheEndOfTree(p_stTree + l); l++)
         {
@@ -1846,7 +1846,7 @@ static void fn_vAddControlEntry(AI_tdstScriptAI *p_stIntell)
 
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
-            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stNew;
+            tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stNew;
             long l = fn_lFindNode(p_stTree, 0, E_ti_TextRef, C_hTextCalibration);
             long lBegin, lEnd, lNb, lNew, k;
 
@@ -1869,12 +1869,12 @@ static void fn_vAddControlEntry(AI_tdstScriptAI *p_stIntell)
 
 /* p_stConfirm, lBegin, p_stSetup, lSetup: the options page's confirm rule and its control
    setup, as fn_vPatchMenuModel found them */
-static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOptions, AI_tdstNodeInterpret *p_stConfirm,
-                             long lBegin, AI_tdstNodeInterpret *p_stSetup, long lSetup)
+static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOptions, tdstNodeInterpret *p_stConfirm,
+                             long lBegin, tdstNodeInterpret *p_stSetup, long lSetup)
 {
     tdstPage *p_stPage = &gs_stPadButtons;
     AI_tdstComport *p_stControl;
-    AI_tdstNodeInterpret *p_stControlConfirm, *p_stBranch, *p_stNew;
+    tdstNodeInterpret *p_stControlConfirm, *p_stBranch, *p_stNew;
     unsigned char ucConfirmRule, r;
     long lChoice, lBack, lNb, l;
 
@@ -1891,7 +1891,7 @@ static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOp
     p_stPage->stComport.ucNbRules = 0;
     for (r = 0; r < p_stControl->ucNbRules; r++)
     {
-        AI_tdstNodeInterpret *p_stRule = p_stControl->p_stRules[r].p_stNodeInterpret;
+        tdstNodeInterpret *p_stRule = p_stControl->p_stRules[r].p_stNodeInterpret;
 
         if (r == ucConfirmRule)
             continue;
@@ -1941,14 +1941,14 @@ static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOp
    original's pages do when they change, so the page opened does not take the same press. With szRefresh, the
    same without the button test (every frame), 0x171 called with szRefresh: the procedure
    skips the setup unless the page is to be drawn again */
-static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, AI_tdstNodeInterpret *p_stConfirm, long lBegin,
-                                      AI_tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
+static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, tdstNodeInterpret *p_stConfirm, long lBegin,
+                                      tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
                                       char *szRefresh)
 {
     long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
     long lExtra = M_lPageExtraNodes(p_stPage), lEntry;
     long lWait = fn_lFindFrozenWait(p_stConfirm), lNbWait = 0;
-    AI_tdstNodeInterpret *p_stRule;
+    tdstNodeInterpret *p_stRule;
     unsigned char ucStatement = (unsigned char)(szRefresh != NULL ? p_stConfirm[0].ucDepth : p_stConfirm[3].ucDepth + 1);
     long l = (szRefresh != NULL) ? 0 : 4;
 
@@ -2009,7 +2009,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
 {
     tdstPage *p_stPage = &gs_stPortOptions;
     AI_tdstComport *p_stOptions;
-    AI_tdstNodeInterpret *p_stConfirm, *p_stSetup;
+    tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
     long lBegin, lEnd, lSetup, lNb, lWait, lNbWait;
     unsigned long c;
@@ -2044,7 +2044,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     p_stPage->stComport.ucNbRules = 0;
     for (r = 0; r < p_stOptions->ucNbRules; r++)
     {
-        AI_tdstNodeInterpret *p_stRule = p_stOptions->p_stRules[r].p_stNodeInterpret, *p_stCopy;
+        tdstNodeInterpret *p_stRule = p_stOptions->p_stRules[r].p_stNodeInterpret, *p_stCopy;
 
         if (r == ucConfirmRule)
             continue;
@@ -2070,7 +2070,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
         AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
-            AI_tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stNew;
+            tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stNew;
             long lCall = fn_lFindWebsiteCall(p_stTree);
 
             if (lCall >= 0)
@@ -2110,7 +2110,7 @@ static AI_tdstScriptAI *fn_p_stFindMenuModel(HIE_tdstSuperObject *p_stSO)
     if (p_stSO->ulTypeOfLinkedObject == HIE_C_ulActor && p_stSO->hLinkedObject.p_Void != NULL)
     {
         tdstEngineObject *p_stObject = (tdstEngineObject *)p_stSO->hLinkedObject.p_Void;
-        AI_tdstBrain *p_stBrain = (AI_tdstBrain *)p_stObject->h_Brain;
+        struct tdstBrain_ *p_stBrain = (struct tdstBrain_ *)p_stObject->h_Brain;
 
         if (p_stBrain != NULL && p_stBrain->p_stMind != NULL && p_stBrain->p_stMind->p_stAIModel != NULL)
         {

@@ -105,17 +105,17 @@ typedef enum GAM_tdeWideKind_
     eWideKindCharacter,         /* tdstEngineObject (the perso) */
     eWideKindStandardGame,      /* tdstStandardGame */
     eWideKind3dData,            /* tdst3dData */
-    eWideKindBrain,             /* AI_tdstBrain */
+    eWideKindBrain,             /* struct tdstBrain_ */
     eWideKindMind,              /* AI_tdstMind */
     eWideKindAIModel,           /* AI_tdstAIModel */
     eWideKindScriptAI,          /* AI_tdstScriptAI */
     eWideKindComport,           /* AI_tdstComport: one element of a script AI's array */
     eWideKindTree,              /* AI_tdstTreeInterpret: a rule, a schedule, a macro's tree */
-    eWideKindNode,              /* AI_tdstNodeInterpret: one element of a tree's node list */
+    eWideKindNode,              /* tdstNodeInterpret: one element of a tree's node list */
     eWideKindMacro,             /* AI_tdstMacro */
-    eWideKindIntelligence,      /* AI_tdstIntelligence (intelligence or reflex) */
-    eWideKindActionTable,       /* AI_tdstActionTable */
-    eWideKindActionEntry,       /* AI_tdstActionTableEntry: one element of a table's array */
+    eWideKindIntelligence,      /* tdstIntelligence (intelligence or reflex) */
+    eWideKindActionTable,       /* tdstActionTable */
+    eWideKindActionEntry,       /* tdstActionTableEntry: one element of a table's array */
     eWideKindDsgVar,            /* AI_tdstDsgVar: a model's designer variables */
     eWideKindDsgMem,            /* AI_tdstDsgMem: a mind's designer variable memory */
     eWideKindDsgBuffer,         /* a designer variable buffer (default, initial, current): checked by its owner */
@@ -189,7 +189,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindAnimatedTextureNode, /* GLI_tdstAnimatedTextureNode: one element of a visual material's chain */
     eWideKindTexture,           /* GLI_tdstTexture */
     eWideKindEntryElement,      /* IPT_tdstEntryElement: one element of the input structure's array */
-    eWideKindLanguage,          /* FON_tdstLanguage: one element of the language array, or the common language */
+    eWideKindLanguage,          /* tdstLanguage: one element of the language array, or the common language */
     eWideKindObjectTypeElement, /* tdstObjectTypeElement: a family, model or personal type name */
     eWideKindAlwaysModel,       /* tdstAlwaysModelList: one element of the always models' list */
     eWideKindAlwaysMind,        /* a generated always's mind: a buffer until a creation fills it */
@@ -215,7 +215,7 @@ typedef enum GAM_tdeWideKind_
 } GAM_tdeWideKind;
 
 struct HIE_tdstSuperObject_;
-struct POS_tdstCompletePosition_;
+struct POS_stCompletePosition;
 struct tdstEngineObject_;
 struct tdstStandardGame_;
 struct tdst3dData_;
@@ -224,9 +224,9 @@ struct AI_tdstMind_;
 
 /* HIE/Specif/WideHie.c (the original's SPO/Specif/HieLoad.c) */
 extern struct HIE_tdstSuperObject_ *fn_h_LoadSuperObject(SNA_tdxWideAddress _xSuperObject);
-extern struct POS_tdstCompletePosition_ *fn_p_stLoadMatrix(SNA_tdxWideAddress _xMatrix);
+extern struct POS_stCompletePosition *fn_p_stLoadMatrix(SNA_tdxWideAddress _xMatrix);
 /* a matrix from its 0x58 retail bytes, given as 22 dwords */
-extern void HIE_fn_vWideMatrixFromDwords(struct POS_tdstCompletePosition_ *_p_stMatrix, const unsigned long *_a_ulDword);
+extern void HIE_fn_vWideMatrixFromDwords(struct POS_stCompletePosition *_p_stMatrix, const unsigned long *_a_ulDword);
 /* GAM/Specif/WideLvl.c (the original's GAM/Specif/LoadLvl.c) */
 extern struct tdstEngineObject_ *fn_p_stLoadCharacter(SNA_tdxWideAddress _xCharacter);
 extern struct tdst3dData_ *fn_h_Load3DData(SNA_tdxWideAddress _x3dData);
@@ -385,7 +385,7 @@ extern void GLI_fn_vWideLoadTextureArchive(void);
 typedef struct GAM_tdstWideMapLinkPos_
 {
     unsigned long                    ulKey;          /* entry + (sub-map << 16) */
-    struct POS_tdstCompletePosition_ *p_stPosition;
+    struct POS_stCompletePosition *p_stPosition;
     struct GAM_tdstWideMapLinkPos_   *p_stNext;
 } GAM_tdstWideMapLinkPos;
 extern GAM_tdstWideMapLinkPos *GAM_fn_p_stWideLoadMapLinkPosList(SNA_tdxWideAddress _xHead);

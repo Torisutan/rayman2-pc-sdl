@@ -47,14 +47,14 @@ void          __cdecl SNA_fn_vInitFile(unsigned char _ucFlags,
 unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
                                        unsigned char _ucFlags,
                                        void *_p_stFile);           /* 0x00450A80 */
-unsigned char __cdecl SNA_PC_bCloseFile(void *_p_stFile);         /* 0x00450C40 */
+unsigned char __cdecl SNA_fn_bFClose(void *_p_stFile);         /* 0x00450C40 */
 
 unsigned char __cdecl SNA_fn_bReadFromFile(void *_p_vBuffer, size_t _ulBytes,
                                            void *_p_stFile);       /* 0x004512C0 */
 unsigned char __cdecl SNA_fn_bReadAndDecryptFromFile(void *_p_vBuffer, size_t _ulBytes,
                                             void *_p_stFile);      /* 0x00451090 */
 
-unsigned long __cdecl SNA_PC_ulSeek(void *_p_stFile, long _lDistance,
+unsigned long __cdecl SNA_fn_bFseek(void *_p_stFile, long _lDistance,
                                     int _iOrigin);                /* 0x00450EE0 */
 
 #ifdef __cplusplus

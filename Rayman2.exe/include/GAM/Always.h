@@ -6,6 +6,7 @@
 #endif
 
 #include "SPO/HieHand.h"
+#include "GAM/GAMLst.h"
 #include "GAM/STRUCTUR/StdObjSt.h"
 #include "GAM/InitEnum.h"
 #include "POS/POS_types.h"
@@ -19,6 +20,25 @@ struct tdstEngineObject_;
 extern "C"
 {
 #endif
+
+typedef struct tdstAlwaysModelList_
+{
+	LST2_M_DynamicElementDeclaration(ALW_tdxHandleToModelList)
+	tdObjectType				otObjectModelType;
+	struct tdstEngineObject_	*p_stAlwaysObject;
+} tdstAlwaysModelList;
+
+typedef struct tdstAlways_
+{
+	unsigned long				ulMaxNumberOfAlways;
+	LST2_M_DynamicAnchorDeclaration(ALW_tdxHandleToModelList) ALW_h_LstAlwaysModel;
+ 	HIE_tdxHandleToSuperObject	d_stAlwaysSuperObject;
+	struct tdstEngineObject_	*d_stAlwaysEngineObjectInit;
+	HIE_tdxHandleToSuperObject	*d_hAlwaysGenerator;
+#if defined(ACTIVE_EDITOR)
+	ACP_tdxBool					*d_bIsReferencedInLevel;
+#endif
+} tdstAlways;
 
 void fn_vFirstInitAlwaysStructure();
 void fn_vLastDesinitAlwaysStructure();
@@ -50,6 +70,8 @@ extern CPA_EXPORT unsigned long fn_ulGetNumberOfAlwaysBelongingToMe(HIE_tdxHandl
 #if !defined(U64) && !defined(NITRO)
 void fn_vClearUnusedAlwaysInDemoMode();
 #endif
+
+extern tdstAlways g_stAlways;
 
 #if defined(__cplusplus)
 }

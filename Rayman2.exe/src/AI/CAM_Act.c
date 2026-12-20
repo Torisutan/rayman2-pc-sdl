@@ -2,6 +2,7 @@
 
 #include "AI/MetaAction.h"
 #include "AI/ActParam.h"
+#include "AI/Intell.h"
 #include "AI/CAM_Base.h"
 #include "AI/CAM_Tool.h"
 #include "GAM/GAM_types.h"
@@ -102,13 +103,13 @@ void fnv_TurnAWithB
 }
 
 /* 0x0048BEE0 */
-AI_tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObjPerso,
-                                                 AI_tdstNodeInterpret *p_stTree)
+tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObjPerso,
+                                                 tdstNodeInterpret *p_stTree)
 {
     MS_tdxHandleToCineinfo  hCineinfo;
     MTH3D_tdstVector        stTempVector;
     enum tdeMetaActionId_   eMetaActionId = (enum tdeMetaActionId_) AI_M_eMetaActionIdInterpret(p_stTree - 1);
-    AI_tdstGetSetParam      stParam;
+    tdstGetSetParam      stParam;
 
     hCineinfo = M_GetMSHandle(p_SuperObjPerso, Cineinfo);
 
@@ -121,15 +122,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObj
     case eMetaAction_CamCineMoveAToBTgtAC:
     case eMetaAction_CamCinePosAMoveTgtBToC:
 
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamp_stVertex(2, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamlValue(3, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
         fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
@@ -145,11 +146,11 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObj
         break;
 
     case eMetaAction_CamCinePosATgtB:
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamlValue(2, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
         fn_vSetActionParamlValue(3, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
@@ -162,15 +163,15 @@ AI_tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObj
     case eMetaAction_CamCinePosATgtBTurnPosV:
     case eMetaAction_CamCinePosATgtBTurnTgtV:
 
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
-        fn_vSetActionParamxValue(2, p_SuperObjPerso, stParam.uParam.xValue);
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
+        fn_vSetActionParamxValue(2, p_SuperObjPerso, M_GetSetParam_xValue(&stParam));
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamlValue(3, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stParam);
+        M_EvalNextParameter(&stParam);
         fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
         fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);

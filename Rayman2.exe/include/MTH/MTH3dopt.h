@@ -1,5 +1,6 @@
 #if !defined(MTH_ASM_H)
 #define MTH_ASM_H
+#include "acp_base.h"
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 	#if !defined(OPTIMIZED_FOR_PC_FLOATS)
@@ -834,7 +835,7 @@ static inline void MTH3D_M_vMulMatrixMatrixWithoutBufferU64ASM(struct MTH3D_tdst
 	" swc1 $f12,4(%0)				# f12 -> Dest[1] \n"
 	" add.s $f18,$f18,$f4		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] \n"
 	" swc1 $f18,8(%0)				# f18 -> Dest[2] \n"
-	" # Deuxième MulMatrixVertex \n"
+	" # Deuxiï¿½me MulMatrixVertex \n"
 	" lwc1 $f6,12(%2) \n"
 	" lwc1 $f8,16(%2) \n"
 	" lwc1 $f10,20(%2) \n"
@@ -865,7 +866,7 @@ static inline void MTH3D_M_vMulMatrixMatrixWithoutBufferU64ASM(struct MTH3D_tdst
 	" swc1 $f12,16(%0)			# f12 -> Dest[1] \n"
 	" add.s $f18,$f18,$f4		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] \n"
 	" swc1 $f18,20(%0)			# f18 -> Dest[2] \n"
-	" # Troisième MulMatrixVertex \n"
+	" # Troisiï¿½me MulMatrixVertex \n"
 	" lwc1 $f6,24(%2) \n"
 	" lwc1 $f8,28(%2) \n"
 	" lwc1 $f10,32(%2) \n"

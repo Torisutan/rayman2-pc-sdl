@@ -15,7 +15,7 @@ typedef char GAM_PC_ct_3dData_xSHWHeight[(offsetof(tdst3dData, xSHWHeight) == 0x
 typedef char GAM_PC_ct_3dData_sizeof[(sizeof(tdst3dData) == 0x118) ? 1 : -1];
 #endif
 #include <string.h>
-#include "TMP/TmpMem.h"
+#include "TMP/Tmp_Ext.h"
 #include "GAM/InitEnum.h"
 
 #include "ERM/CpaError.h"
@@ -26,34 +26,10 @@ typedef char GAM_PC_ct_3dData_sizeof[(sizeof(tdst3dData) == 0x118) ? 1 : -1];
 
 #define C3D_M_h3dData(p) ((MS_tdxHandleTo3dData)(p)->h_3dData)
 
-static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrix(MS_tdxHandleTo3dData h_3dData)
-    { return &(h_3dData->stGLIObjectMatrix); }
-static __inline POS_tdstCompletePosition *fn_p_st3dDataGetMatrixInit(MS_tdxHandleTo3dData h_3dData)
-    { return (POS_tdstCompletePosition *)SAI_fn_p_vGetTableValuePointerOf((void *)&h_3dData->stGLIObjectMatrix, M_3dData_SAIFlags); }
-static __inline POS_tdstCompletePosition *fn_p_st3dDataGetAbsoluteMatrix(MS_tdxHandleTo3dData _h_3dData)
-    { return _h_3dData->p_stGLIObjectAbsoluteMatrix; }
-static __inline void fn_v3dDataSetCurrentObjectsTable(MS_tdxHandleTo3dData h_3dData, tdxHandleToObjectsTablesList h_CurrentObjectsTable)
-    { h_3dData->h_CurrentObjectsTable = h_CurrentObjectsTable; }
-static __inline tdxHandleToObjectsTablesList fn_h3dDataGetInitialObjectsTable(MS_tdxHandleTo3dData h_3dData)
-    { return h_3dData->h_InitialObjectsTable; }
-static __inline void fn_v3dDataSetInitialObjectsTable(MS_tdxHandleTo3dData h_3dData, tdxHandleToObjectsTablesList h_InitialObjectsTable)
-    { h_3dData->h_InitialObjectsTable = h_InitialObjectsTable; }
-static __inline tdxHandleToState fn_h3dDataGetInitialState(MS_tdxHandleTo3dData h_3dData)
-    { return h_3dData->h_InitialState; }
-static __inline void fn_v3dDataSetShadowScaleX(MS_tdxHandleTo3dData _h3dData, MTH_tdxReal _xScaleX)
-    { _h3dData->xShadowScaleX = _xScaleX; }
-static __inline void fn_v3dDataSetShadowScaleY(MS_tdxHandleTo3dData _h3dData, MTH_tdxReal _xScaleY)
-    { _h3dData->xShadowScaleY = _xScaleY; }
-
-static __inline unsigned short fn_w3dDataGetSizeOfArrayOfElts3d(MS_tdxHandleTo3dData h_3dData)
-{
-    return(h_3dData->wSizeOfArrayOfElts3d);
-}
-
 /* 0x004194B0 */
-void *__cdecl GAM_PC_fn_pvGetInitObjectsTable(tdstObjectsTablesList *p_stList)
+tdxHandleToObjectsTableElement fn_d_hGetInitObjectsTable(tdxHandleToObjectsTablesList h_ObjectsTablesListElement)
 {
-    return p_stList->d_stInitObjectsTable;
+    return h_ObjectsTablesListElement->d_stInitObjectsTable;
 }
 
 /* 0x00403290 */
@@ -61,8 +37,8 @@ void __cdecl fn_v3dDataSavedValueSAI(MS_tdxHandleTo3dData h_3dData)
 {
 }
 
-extern void __cdecl fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList);
-extern long __cdecl PLA_fn_vInitNewState(HIE_tdstSuperObject *p_stSuperObject, tdxHandleToState h_State);
+#include "GAM/ChanList.h"
+#include "GAM/PlayAnim/PlayAnim.h"
 
 /* 0x004180F0 */
 void __cdecl fn_v3dDataAlloc(struct tdstEngineObject_ *p_stObject)
@@ -121,7 +97,7 @@ MS_tdxHandleTo3dData __cdecl fn_h_3dDataRealAlloc(void)
     h_3dData->stSHWDeformationVector.xX = 0;
     h_3dData->stSHWDeformationVector.xY = 0;
     h_3dData->stSHWDeformationVector.xZ = 0;
-    MTH_M_ulInterpretFloatAsLong(h_3dData->xSHWHeight) = 0x3E4CCCCDUL;
+    h_3dData->xSHWHeight = 0.2f;
 
     fn_v3dDataSetBrainComputationFrequency(h_3dData, 1);
     h_3dData->cBrainCounter = -1;
@@ -152,8 +128,6 @@ void __cdecl fn_v3dDataFree(struct tdstEngineObject_ *p_stObject)
 
     M_GameFreeInHLM(p_stObject->h_3dData);
 }
-
-void __cdecl GAM_PC_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList);
 
 /* 0x00418340 */
 void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
@@ -241,8 +215,8 @@ void __cdecl fn_v3dDataInit(struct tdstEngineObject_ *p_stObject, enum tdeObject
         fn_vInitMorphList((CHN_tdxHandleToMorphList *)&C3D_M_h3dData(p_stObject)->hMorphChannelList);
 
         hOTLE = fn_h3dDataGetInitialObjectsTable(C3D_M_h3dData(p_stObject));
-        if (hOTLE != NULL && GAM_PC_fn_pvGetInitObjectsTable(hOTLE) != NULL)
-            GAM_PC_fn_vCopyArrayOfElts20(hOTLE);
+        if (hOTLE != NULL && fn_d_hGetInitObjectsTable(hOTLE) != NULL)
+            fn_vReInitObjectTable(hOTLE);
 
         C3D_M_h3dData(p_stObject)->uwBrainMainCounter = (unsigned short)RND_fn_lGetLongRandomValue(0, 1, 0x11);
 
@@ -325,8 +299,8 @@ void __cdecl fn_v3dDataSetFrameRate(MS_tdxHandleTo3dData h_3dData, unsigned char
 
     if (ucFrameRate > 1)
     {
-        ulNbFrames = (GAM_g_ulAccumulatedTime - h_3dData->ulStartTime) * h_3dData->ucFrameRate;
-        h_3dData->ulStartTime = GAM_g_ulAccumulatedTime - ulNbFrames / ucFrameRate;
+        ulNbFrames = (g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - h_3dData->ulStartTime) * h_3dData->ucFrameRate;
+        h_3dData->ulStartTime = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - ulNbFrames / ucFrameRate;
     }
     h_3dData->ucFrameRate = ucFrameRate;
 }
@@ -340,8 +314,8 @@ void __cdecl fn_v3dDataFactorFrameRate(MS_tdxHandleTo3dData _h3dData, unsigned l
 
     if (ucFrameRate > 1)
     {
-        ulNbFrames = (GAM_g_ulAccumulatedTime - _h3dData->ulStartTime) * _h3dData->ucFrameRate;
-        _h3dData->ulStartTime = GAM_g_ulAccumulatedTime - ulNbFrames / ucFrameRate;
+        ulNbFrames = (g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - _h3dData->ulStartTime) * _h3dData->ucFrameRate;
+        _h3dData->ulStartTime = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - ulNbFrames / ucFrameRate;
         _h3dData->ucFrameRate = ucFrameRate;
     }
 }
@@ -454,11 +428,4 @@ void __cdecl fn_vFreeArrayOfElts3d(MS_tdxHandleTo3dData h_3dData)
 
     fn_p_st3dDataGetCurrentFrame(h_3dData)->p_stArrayOfElts3d = NULL;
     fn_v3dDataSetSizeOfArrayOfElts3d(h_3dData, 0);
-}
-
-/* 0x00419480 */
-void __cdecl GAM_PC_fn_vCopyArrayOfElts20(tdstObjectsTablesList *p_stList)
-{
-    memcpy(p_stList->d_stObjectsTable, p_stList->d_stInitObjectsTable,
-           (unsigned int)p_stList->wNumberOfElement * 20);
 }

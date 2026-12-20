@@ -48,7 +48,7 @@
  =======================================================================================
  */
 
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 #include "GEO/color.h"
 
 /* The interface version a driver answers in "Hardware" (a long); a driver answering

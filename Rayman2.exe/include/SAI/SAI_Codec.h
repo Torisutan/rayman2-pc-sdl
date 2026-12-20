@@ -11,25 +11,16 @@ typedef struct bit_file {
 } BIT_FILE;
 
 /* 0x004A6784 */
-extern unsigned char SAI_PC_g_ucCodecModuleId;
+extern unsigned char g_ucCMPModuleId;
 
 /* 0x0048D2A0 */
-void SAI_PC_fn_vInitCodecErrMsg(void);
+void CMP_fn_vFirstInit(void);
 
 /* 0x0048D2C0 */
 void SAI_PC_fn_vEncodeFile(char *src, char *dst, char mode);
 unsigned char SAI_PC_fn_bDecodeFile(char *src, char *dst, char mode);
 
-#define INDEX_BIT_COUNT      12
-#define LENGTH_BIT_COUNT     4
-#define WINDOW_SIZE          ( 1 << INDEX_BIT_COUNT )
-#define RAW_LOOK_AHEAD_SIZE  ( 1 << LENGTH_BIT_COUNT )
-#define BREAK_EVEN           1
-#define LOOK_AHEAD_SIZE      ( RAW_LOOK_AHEAD_SIZE + BREAK_EVEN )
-#define TREE_ROOT            WINDOW_SIZE
-#define END_OF_STREAM        0
-#define UNUSED               0
-#define MOD_WINDOW( a )      ( ( a ) & ( WINDOW_SIZE - 1 ) )
+#include "LDR/LZSS2.h"
 
 typedef struct SAI_tdstLZSSNode {
     int parent;

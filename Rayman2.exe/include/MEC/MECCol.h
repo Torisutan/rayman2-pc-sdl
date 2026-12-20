@@ -8,6 +8,8 @@
 #include "HIE/HIE_types.h"
 #include "POS/POS_types.h"
 
+extern DNM_tdstMecObstacle *g_a_stObstacle;
+
 ACP_tdxBool __cdecl MEC_fn_bCollision (long *p_lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic,
                                        HIE_tdstSuperObject *p_stSupObj, POS_tdstCompletePosition *p_stStartPosition,
                                        POS_tdstCompletePosition *p_stEndPosition, ACP_tdxBool bBackFace); /* 0x0043EEC0 */

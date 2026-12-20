@@ -5,6 +5,8 @@
 #pragma once
 #endif
 
+#include "GAM/Header.h"
+
 void fn_vFirstInitEngineClock();
 void fn_vLastDesinitEngineClock();
 void fn_vReinitEngineClock();

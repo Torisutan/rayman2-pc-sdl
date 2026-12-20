@@ -69,7 +69,7 @@ output of a scripted scene.
 
 ## v0.5: platform layer and renderer (PLAN Phase 5)
 - Backends behind the engine's existing seams: renderer (`GLI_DRV`), input (`INO`), files (`FIL`),
-  timers (`TMR`), plus window, events and threads (today in `GAM/pc_winmain.c`).
+  timers (`TMR`), plus window, events and threads (today in `GAM/GameITF.c`).
 - An in-tree OpenGL / GLES renderer; no retail DLL needed any more.
 - Backend library (decided 2026-11-24): SDL3 on Windows, Linux, macOS and PSP; SDL2 on Wii U.
 - First step done (2026-11-24): the decompiled Direct3D 6 renderer is linked into the exe and

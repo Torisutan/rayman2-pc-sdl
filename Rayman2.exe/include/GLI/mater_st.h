@@ -1,7 +1,7 @@
 #ifndef GLI_MATERIAL_ST_H
 #define GLI_MATERIAL_ST_H
 
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 #include "GEO/GEO_types.h"
 #include "PRT/PRT_types.h"
 #include "GLI/GLI_types.h"

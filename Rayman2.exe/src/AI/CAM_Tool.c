@@ -1,5 +1,5 @@
 #include "AI/CAM_Tool.h"
-#include "GAM/cineinfo.h"
+#include "GAM/Actions/cineinfo.h"
 #include "GAM/ChanList.h"
 #include "GAM/GAM_types.h"
 #include "HIE/HIE_types.h"
@@ -11,20 +11,11 @@
 #include "AI/CAM_Base.h"
 #include <string.h>
 #include "AI/AI_globals.h"
-MTH_tdxReal CAM_fn_xComputeHorizontalAngle(MTH3D_tdstVector *_p_stOrgVector, MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stAxisZ); /* 0x00433390 */
-MTH_tdxReal CAM_fn_xComputeVerticalAngle(MTH3D_tdstVector *_p_stOrgVector, MTH3D_tdstVector *_p_stDestVector, MTH3D_tdstVector *_p_stAxisZ);   /* 0x004335C0 */
 #include "AI/AITools.h"
-void CAM_fn_vComputeCameraSystemAxis(DNM_tdstDynamics *_p_stDynamics, HIE_tdstSuperObject *_h_SupObj,
-	MTH3D_tdstVector *_p_stNewPosition, MTH3D_tdstVector *_p_stNewTarget,
-	MTH3D_tdstVector *_p_stAxisX, MTH3D_tdstVector *_p_stAxisY, MTH3D_tdstVector *_p_stAxisZ);
-void fn_vGetPersoSightAxisSystem(MS_tdxHandleToCineinfo _hCineinfo, MTH3D_tdstVector *_p_stSightAxis,
-	MTH3D_tdstVector *_p_stFirstComplementaryAxis, MTH3D_tdstVector *_p_stSecondComplementaryAxis);
 
 #include "MEC/DNMRepor.h"
 
 #include "MEC/ParsData.h"
-
-typedef int CAM_tdxCtxKnob0, CAM_tdxCtxKnob1, CAM_tdxCtxKnob2;
 
 #include "GAM/Actions/SectInfo.h"
 
@@ -32,13 +23,9 @@ typedef int CAM_tdxCtxKnob0, CAM_tdxCtxKnob1, CAM_tdxCtxKnob2;
 
 #include "MEC/dnmdynam.h"
 
-/* 0x00414420 */
-void CAM_fn_vAverageSpeed(MS_tdxHandleToCineinfo _hCineinfo, MTH_tdxReal xTimeWindow, MTH3D_tdstVector *p_result);
-
 #include "MEC/DNMSurSt.h"
 
 #include "GAM/PlayAnim.h"
-#include "GAM/cineinfo.h"
 
 extern char cRefAxisIsAlreadyComputed;
 extern char cNoDynChangeTheta;
@@ -254,10 +241,6 @@ HIE_tdstSuperObject *CAM_fn_hGetFather(HIE_tdstSuperObject *_h_SuperObjPerso)
 
 	return DNM_M_hDynamicsGetPlatformSO(p_stDynamics);
 }
-
-typedef int CAM_Tool_CAM_fn_vComputeProjection_knob0,
-	CAM_Tool_CAM_fn_vComputeProjection_knob1,
-	CAM_Tool_CAM_fn_vComputeProjection_knob2;
 void CAM_fn_vComputeProjection(
 	MTH3D_tdstVector	*_p_sDestVector,
 	MTH3D_tdstVector	*_p_sSrcVector,
@@ -448,8 +431,6 @@ void CAM_fn_vGetPersoSightAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVect
 	MTH3D_tdstVector			stTmpVector1, stTmpVector2;
 	unsigned char						ucChannel;
 	HIE_tdstSuperObject			*hPerso;
-	MS_tdxHandleTo3dData		h3dData;
-	CHN_tdxHandleToChannelArray	hChannelList;
 
 	hPerso = _p_stStruct->hCineinfoWork->hSuperObjectTargeted;
 
@@ -463,10 +444,7 @@ void CAM_fn_vGetPersoSightAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVect
 
 	if ((ucChannel = _p_stStruct->hCineinfoWork->cChannel) != C_ucUnknownChannel)
 	{
-
-		h3dData = M_GetMSHandle(hPerso, 3dData);
-		hChannelList = h3dData->hArrayOfChannels;
-		hPerso = hChannelList ? hChannelList[(unsigned int)(short)ucChannel].hSupObject : NULL;
+		hPerso = fn_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(hPerso, 3dData)),(short) ucChannel);
 	}
 	p_stPersoGlobalMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(hPerso);
 
@@ -793,7 +771,7 @@ void CAM_fn_vForceBestPosition(HIE_tdstSuperObject *_hCamera)
 
     cRefAxisIsAlreadyComputed = stStruct.hCineinfoWork->uwIAFlags & C_IAFlags_RefAxisIsAlreadyComputed ? 1 : 0;
     cNoDynChangeTheta = stStruct.hCineinfoWork->uwIAFlags & C_IAFlags_NoDynChangeTheta ? 1 : 0;
-    AI_CAM_gs_cCanTestStatic = 1;
+    cCanTestStatic = 1;
 
     CAM_fn_vComputeReferencePoint(&stStruct);
     CAM_fn_vComputeTarget(&stStruct);

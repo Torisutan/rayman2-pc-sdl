@@ -11,9 +11,7 @@
 /* 0x00480FB0 */
 void __cdecl fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum, char *szMsg)
 {
-    Erm_fn_v_UpdateLastError(0x42, g_ucAIModuleId, 0, FatalErrorNum,
-                            C_lErmNoDebugData, C_ucErmOpenInfoWindow,
-                            C_ucAllowStopForDebug, szMsg);
+    Erm_M_UpdateLastError(AI, C_ucErmDefaultChannel, FatalErrorNum, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, szMsg);
 }
 
 void __cdecl fn_vErrorOnAIAlloc(void)
@@ -23,15 +21,15 @@ void __cdecl fn_vErrorOnAIAlloc(void)
 
 void __cdecl fn_vErrorOnAIFree(void)
 {
-    if (Erm_fn_uwCheckError(g_ucMmgModuleId, 0))
+    if (Erm_M_uwCheckError(Mmg, C_ucErmDefaultChannel))
     {
-        Erm_fn_ClearLastError(0);
-        Erm_fn_v_UpdateLastError(0x42, g_ucAIModuleId, 0, 0x43, -1, 0xff, 0xff, (char *)0);
+        Erm_M_ClearLastError(C_ucErmDefaultChannel);
+        Erm_M_UpdateLastError(AI, C_ucErmDefaultChannel, E_uwAIWarningCanNotFree, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
     }
 }
 
 /* 0x00481060 */
-void __cdecl fn_vReinitComport(AI_tdstIntelligence *p_stIntelligence)
+void __cdecl fn_vReinitComport(tdstIntelligence *p_stIntelligence)
 {
     (void)fn_ucChangeComportIntell(p_stIntelligence,
                                       (AI_tdstComport *)p_stIntelligence->ulNoComportInit);
@@ -41,7 +39,7 @@ void __cdecl fn_vReinitComport(AI_tdstIntelligence *p_stIntelligence)
 #include "AI/ActTable.h"
 
 unsigned char __cdecl fn_ucChangeComportIntell(
-    AI_tdstIntelligence *p_stIntelligence,
+    tdstIntelligence *p_stIntelligence,
     AI_tdstComport      *p_stComport)
 {
 
@@ -58,7 +56,7 @@ unsigned char __cdecl fn_ucChangeComportIntell(
 }
 
 /* 0x004810C0 */
-unsigned char __cdecl fn_ucGetTreeNbParam(AI_tdstNodeInterpret *p_stTree)
+unsigned char __cdecl fn_ucGetTreeNbParam(tdstNodeInterpret *p_stTree)
 {
     unsigned char ucNbParam = 0;
     unsigned char ucDepth   = M_DepthInterpret(p_stTree - 1);

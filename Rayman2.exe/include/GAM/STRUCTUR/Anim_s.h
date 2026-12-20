@@ -1,7 +1,7 @@
 #if !defined(__ANIM_S_H__)
 #define __ANIM_S_H__
 
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 #include "GAM/Macros.h"
 
 #define C_ucSOUND_EVENT			0

@@ -1,5 +1,5 @@
 #define D_MSMagnet_StructureDefine
-#include "GAM/MSMag.h"
+#include "GAM/Actions/MSMag.h"
 #include "SAI/SAI.h"
 #include "GAM/GAM_types.h"
 #include "GAM/GAM_globals.h"
@@ -15,19 +15,12 @@ unsigned long __cdecl fn_ulMSMagnetSizeOf(void)
 	return(sizeof(struct tdstMSMagnet_));
 }
 
-void __cdecl fn_vMSMagnetInitValueSAI(MS_tdxHandleToMSMagnet _h_MSMagnet);
-
-void __cdecl fn_vMSMagnetSavedValueSAI(void *_h_MSMagnet)
+void __cdecl fn_vMSMagnetSavedValueSAI(MS_tdxHandleToMSMagnet _h_MSMagnet)
 {
     (void)_h_MSMagnet;
 }
 
-#define OTI_MapLoaded       1
-#define OTI_ReinitTheMap    2
-#define OTI_LoadSavedGame   3
-#define OTI_PlayerDead      4
-
-void * __cdecl fn_h_MSMagnetRealAlloc(void);
+#include "GAM/InitEnum.h"
 
 void __cdecl fn_vMSMagnetAlloc(struct tdstEngineObject_ *p_stObject)
 {
@@ -46,10 +39,10 @@ void __cdecl fn_vMSMagnetAlloc(struct tdstEngineObject_ *p_stObject)
     fn_vMSMagnetInitValueSAI((MS_tdxHandleToMSMagnet)p_stObject->h_MSMagnet);
 }
 
-void * __cdecl fn_h_MSMagnetRealAlloc(void)
+MS_tdxHandleToMSMagnet __cdecl fn_h_MSMagnetRealAlloc(void)
 {
-    void *h_MSMagnet;
-    h_MSMagnet = (void *)M_p_GameMallocInHLM(fn_ulMSMagnetSizeOf());
+    MS_tdxHandleToMSMagnet h_MSMagnet;
+    h_MSMagnet = (MS_tdxHandleToMSMagnet)M_p_GameMallocInHLM(fn_ulMSMagnetSizeOf());
     return(h_MSMagnet);
 }
 
@@ -65,7 +58,7 @@ void __cdecl fn_vMSMagnetFree(struct tdstEngineObject_ *p_stObject)
     M_GameFreeInHLM(p_stObject->h_MSMagnet);
 }
 
-void __cdecl fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject==NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -94,7 +87,7 @@ void __cdecl fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject, int eObjectI
     }
 }
 
-void __cdecl fn_vMSMagnetDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vMSMagnetDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject==NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -160,7 +153,7 @@ void __cdecl fn_vMSMagnetSetStatus(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned c
 }
 
 /* 0x00415230 */
-void __cdecl fn_vMSMagnetAddMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, void *h_MagnetModif)
+void __cdecl fn_vMSMagnetAddMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, MGT_tdxHandleToMagnetModification h_MagnetModif)
 {
     ACP_tdxIndex xIndex;
     MGT_tdxHandleToMagnetModification *p_h_MagnetModif;
@@ -183,7 +176,7 @@ void __cdecl fn_vMSMagnetAddMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet
 }
 
 /* 0x00415270 */
-void __cdecl fn_vMSMagnetDeleteMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, void *h_MagnetModif)
+void __cdecl fn_vMSMagnetDeleteMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, MGT_tdxHandleToMagnetModification h_MagnetModif)
 {
     ACP_tdxIndex xIndex;
 

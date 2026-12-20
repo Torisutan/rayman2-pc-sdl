@@ -198,32 +198,32 @@
  * and the buffer header are its structs with the fields the shared code fills; the instance is only
  * passed on, and no message is posted (SND_pc_M_bPostMessage below), so a parameter is a pointer. */
 #include "sdl_sndwave.h"
-#define SND_pc_tdhLock					void *
-#define SND_pc_tdhEvent					void *
+#define SND_PC_tdhLock					void *
+#define SND_PC_tdhEvent					void *
 #define SND_pc_tdhThread				void *
-#define SND_pc_tdhWaitable				void *
-#define SND_pc_tdstCriticalSection		void *
+#define SND_PC_tdhWaitable				void *
+#define SND_PC_tdstCriticalSection		void *
 #define SND_pc_tdstPerfCounter			SND_tdstPerfCounter
 #define SND_pc_tdhDevice				void *
-#define SND_pc_tdhWindow				HWND
-#define SND_pc_tdhInstance				void *
-#define SND_pc_tdstWaveFormat			SND_tdstWaveFormat
+#define SND_PC_tdhWindow				HWND
+#define SND_PC_tdhInstance				void *
+#define SND_PC_tdstWaveFormat			SND_tdstWaveFormat
 #define SND_pc_tdstBufferHeader			SND_tdstBufferHeader
 #define SND_pc_tdulMessageParam			void *
 #define SND_pc_tdlMessageParam			void *
 #define SND_pc_tduiDeviceResult			unsigned int	/* 0 = done, else an SND_fn_ulGetDeviceErrorText number */
 #else /* original Win32 */
-#define SND_pc_tdhLock					HANDLE
-#define SND_pc_tdhEvent					HANDLE
+#define SND_PC_tdhLock					HANDLE
+#define SND_PC_tdhEvent					HANDLE
 #define SND_pc_tdhThread				HANDLE
-#define SND_pc_tdhWaitable				HANDLE
-#define SND_pc_tdstCriticalSection		CRITICAL_SECTION
+#define SND_PC_tdhWaitable				HANDLE
+#define SND_PC_tdstCriticalSection		CRITICAL_SECTION
 #define SND_pc_tdstPerfCounter			LARGE_INTEGER
 #define SND_pc_tdhDevice				HWAVEOUT
 #define SND_pc_tduiDeviceResult			MMRESULT
-#define SND_pc_tdhWindow				HWND
-#define SND_pc_tdhInstance				HINSTANCE
-#define SND_pc_tdstWaveFormat			WAVEFORMATEX
+#define SND_PC_tdhWindow				HWND
+#define SND_PC_tdhInstance				HINSTANCE
+#define SND_PC_tdstWaveFormat			WAVEFORMATEX
 #define SND_pc_tdstBufferHeader			WAVEHDR
 #define SND_pc_tdulMessageParam			WPARAM
 #define SND_pc_tdlMessageParam			LPARAM
@@ -233,9 +233,9 @@
 typedef struct _SND_tdstInitStruct
 {
 #if !defined(GAMECONSOLE) && !defined(GENERIC)
-        SND_pc_tdhInstance hProcessInstance;
-        SND_pc_tdhWindow hMainWindow;
-        SND_pc_tdhLock hMutexDX;
+        SND_PC_tdhInstance hProcessInstance;
+        SND_PC_tdhWindow hMainWindow;
+        SND_PC_tdhLock hMutexDX;
 #else
         int bidon;
 #endif
@@ -259,30 +259,30 @@ typedef struct _SND_tdstInitStruct
  * thread id), so taking and releasing the device always goes the direct way, under the sample lock, and
  * nothing is posted (the waveOut thread's messages have no receiver here).
  * APM's critical section is an SDL mutex. */
-#define SND_pc_C_ulWaitForever			SND_C_ulWaitForever
+#define SND_PC_C_ulWaitForever			SND_C_ulWaitForever
 #define SND_pc_C_ulWaitTimedOut			SND_C_ulWaitTimedOut
 
 #define SND_pc_C_uwFormatPcm			1		/* the format tag: integer PCM, the only one the SDL output opens */
 #define SND_pc_C_ulBufferDone			0x1UL	/* buffer header flag; no device reads it here */
 
-#define SND_pc_M_hCreateLock(bOwned)			SND_fn_hCreateLock(bOwned)
-#define SND_pc_M_ulWaitLock(hLock,ulMs)			SND_fn_ulWaitLock((hLock),(ulMs))
-#define SND_pc_M_bReleaseLock(hLock)			SND_fn_bReleaseLock(hLock)
-#define SND_pc_M_bDeleteLock(hLock)				SND_fn_bDeleteLock(hLock)
+#define SND_PC_M_hCreateLock(bOwned)			SND_fn_hCreateLock(bOwned)
+#define SND_PC_M_ulWaitLock(hLock,ulMs)			SND_fn_ulWaitLock((hLock),(ulMs))
+#define SND_PC_M_bReleaseLock(hLock)			SND_fn_bReleaseLock(hLock)
+#define SND_PC_M_bDeleteLock(hLock)				SND_fn_bDeleteLock(hLock)
 
-#define SND_pc_M_vInitCriticalSection(p_stCs)	SND_fn_vInitCriticalSection(p_stCs)
-#define SND_pc_M_vDeleteCriticalSection(p_stCs)	SND_fn_vDeleteCriticalSection(p_stCs)
-#define SND_pc_M_vEnterCriticalSection(p_stCs)	SND_fn_vEnterCriticalSection(p_stCs)
-#define SND_pc_M_vLeaveCriticalSection(p_stCs)	SND_fn_vLeaveCriticalSection(p_stCs)
+#define SND_PC_M_vInitCriticalSection(p_stCs)	SND_fn_vInitCriticalSection(p_stCs)
+#define SND_PC_M_vDeleteCriticalSection(p_stCs)	SND_fn_vDeleteCriticalSection(p_stCs)
+#define SND_PC_M_vEnterCriticalSection(p_stCs)	SND_fn_vEnterCriticalSection(p_stCs)
+#define SND_PC_M_vLeaveCriticalSection(p_stCs)	SND_fn_vLeaveCriticalSection(p_stCs)
 
 #define SND_pc_M_ulLockOrBreak(hLock)			SND_pc_fn_ulWaitObjectOrBreak((hLock),SND_C_ulWaitForever)
 #define SND_pc_M_ulWaitEventOrBreak(hEvent)		SND_fn_ulWaitEventOrBreak(hEvent)
 
 #define SND_pc_M_hCreateEvent()					SND_fn_hCreateEvent()
-#define SND_pc_M_bSetEvent(hEvent)				SND_fn_bSetEvent(hEvent)
-#define SND_pc_M_bDeleteEvent(hEvent)			SND_fn_bDeleteEvent(hEvent)
+#define SND_PC_M_bSetEvent(hEvent)				SND_fn_bSetEvent(hEvent)
+#define SND_PC_M_bDeleteEvent(hEvent)			SND_fn_bDeleteEvent(hEvent)
 
-#define SND_pc_M_ulGetCurrentThreadId()			SND_C_ulDriverThreadId
+#define SND_PC_M_ulGetCurrentThreadId()			SND_C_ulDriverThreadId
 #define SND_pc_M_bPostMessage(ulThreadId,uiMsg,wParam,lParam)	FALSE
 
 #define SND_pc_M_ulOpenDevice(p_hDevice,p_stFormat)	SND_fn_ulOpenDevice((p_hDevice),(p_stFormat)->nSamplesPerSec,(p_stFormat)->nChannels,(p_stFormat)->wBitsPerSample)
@@ -300,36 +300,36 @@ typedef struct _SND_tdstInitStruct
 #define SND_pc_M_vStartCallbackThread(pfnProc,pvParam)	SND_fn_vStartCallbackThread((pfnProc),(pvParam))
 
 #define SND_pc_M_vErrorBox(szText,szCaption)	SND_fn_vErrorBox((szText),(szCaption))
-#define SND_pc_M_vBreak()						SND_fn_vBreak()
+#define SND_PC_M_vBreak()						SND_fn_vBreak()
 #else /* original Win32 */
-#define SND_pc_C_ulWaitForever			INFINITE
+#define SND_PC_C_ulWaitForever			INFINITE
 #define SND_pc_C_ulWaitTimedOut			WAIT_TIMEOUT
 
 #define SND_pc_C_uwFormatPcm			WAVE_FORMAT_PCM
 #define SND_pc_C_ulBufferDone			WHDR_DONE
 
-#define SND_pc_M_hCreateLock(bOwned)			CreateMutexA(NULL,(bOwned),NULL)
-#define SND_pc_M_ulWaitLock(hLock,ulMs)			WaitForSingleObject((hLock),(ulMs))
-#define SND_pc_M_bReleaseLock(hLock)			ReleaseMutex(hLock)
-#define SND_pc_M_bDeleteLock(hLock)				CloseHandle(hLock)
+#define SND_PC_M_hCreateLock(bOwned)			CreateMutexA(NULL,(bOwned),NULL)
+#define SND_PC_M_ulWaitLock(hLock,ulMs)			WaitForSingleObject((hLock),(ulMs))
+#define SND_PC_M_bReleaseLock(hLock)			ReleaseMutex(hLock)
+#define SND_PC_M_bDeleteLock(hLock)				CloseHandle(hLock)
 
-#define SND_pc_M_vInitCriticalSection(p_stCs)	InitializeCriticalSection(p_stCs)
-#define SND_pc_M_vDeleteCriticalSection(p_stCs)	DeleteCriticalSection(p_stCs)
-#define SND_pc_M_vEnterCriticalSection(p_stCs)	EnterCriticalSection(p_stCs)
-#define SND_pc_M_vLeaveCriticalSection(p_stCs)	LeaveCriticalSection(p_stCs)
+#define SND_PC_M_vInitCriticalSection(p_stCs)	InitializeCriticalSection(p_stCs)
+#define SND_PC_M_vDeleteCriticalSection(p_stCs)	DeleteCriticalSection(p_stCs)
+#define SND_PC_M_vEnterCriticalSection(p_stCs)	EnterCriticalSection(p_stCs)
+#define SND_PC_M_vLeaveCriticalSection(p_stCs)	LeaveCriticalSection(p_stCs)
 
 #define SND_pc_M_ulLockOrBreak(hLock)			SND_pc_fn_ulWaitObjectOrBreak((hLock),INFINITE)
 #define SND_pc_M_ulWaitEventOrBreak(hEvent)		SND_pc_fn_ulWaitObjectOrBreak((hEvent),INFINITE)
 #define SND_pc_M_ulJoinThreadOrBreak(hThread)	SND_pc_fn_ulWaitObjectOrBreak((hThread),INFINITE)
 
 #define SND_pc_M_hCreateEvent()					CreateEventA(NULL,FALSE,FALSE,NULL)
-#define SND_pc_M_bSetEvent(hEvent)				SetEvent(hEvent)
-#define SND_pc_M_bDeleteEvent(hEvent)			CloseHandle(hEvent)
+#define SND_PC_M_bSetEvent(hEvent)				SetEvent(hEvent)
+#define SND_PC_M_bDeleteEvent(hEvent)			CloseHandle(hEvent)
 
-#define SND_pc_M_hCreateThread(pfnProc,pvParam,p_ulId)	CreateThread(NULL,0,(pfnProc),(pvParam),0,(p_ulId))
+#define SND_PC_M_hCreateThread(pfnProc,pvParam,p_ulId)	CreateThread(NULL,0,(pfnProc),(pvParam),0,(p_ulId))
 #define SND_pc_M_bThreadEnded(hThread)			(WaitForSingleObject((hThread),0) == WAIT_OBJECT_0)
 #define SND_pc_M_bDeleteThread(hThread)			CloseHandle(hThread)
-#define SND_pc_M_ulGetCurrentThreadId()			GetCurrentThreadId()
+#define SND_PC_M_ulGetCurrentThreadId()			GetCurrentThreadId()
 #define SND_pc_M_vRaiseThreadPriority()			SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_ABOVE_NORMAL)
 #define SND_pc_M_vExitThread()					ExitThread(0)
 #define SND_pc_M_uiRegisterMessage(szName)		RegisterWindowMessageA(szName)
@@ -352,7 +352,7 @@ typedef struct _SND_tdstInitStruct
 #define SND_pc_M_vStartCallbackThread(pfnProc,pvParam)	_beginthread((pfnProc),0,(pvParam))
 
 #define SND_pc_M_vErrorBox(szText,szCaption)	MessageBoxA(NULL,(szText),(szCaption),0)
-#define SND_pc_M_vBreak()						DebugBreak()
+#define SND_PC_M_vBreak()						DebugBreak()
 #endif /* USE_SDL */
 #endif
 

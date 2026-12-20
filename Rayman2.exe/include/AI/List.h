@@ -7,7 +7,7 @@
 struct HIE_tdstSuperObject_;
 struct AI_tdstAIModel_;
 struct tdstFamilyList_;
-struct AI_tdstNodeInterpret_;
+struct tdstNodeInterpret_;
 
 #define C_ucSizeOfMinimalList 2
 #define C_ucSizeOfMaximalList 30
@@ -81,7 +81,7 @@ void fn_vAffectTypeZdeWithTypeZdeInList(tdstList *, struct HIE_tdstSuperObject_ 
 unsigned char fn_ucAtLeastOnePersoInZdd(struct HIE_tdstSuperObject_ *p_stPerso, unsigned char ucModulOrCharact, ACP_tdxIndex xZoneId); /* 0x00483870 */
 unsigned char fn_ucAtLeastOnePersoInZde(struct HIE_tdstSuperObject_ *p_stPerso, unsigned char ucModulOrCharact, ACP_tdxIndex xZoneId, GMT_tdxMask xMask); /* 0x004838B0 */
 
-struct AI_tdstNodeInterpret_ * fn_p_stListSelect(tdstList * p_List, char b_cInverse, struct AI_tdstNodeInterpret_ *p_stTree );   /* 0x00483930 */
-struct AI_tdstNodeInterpret_ * fn_p_stListSort (tdstList * p_List, unsigned char ucWantedNbElt, char b_cIncrease, struct AI_tdstNodeInterpret_ *p_stTree ); /* 0x004839D0 */
+struct tdstNodeInterpret_ * fn_p_stListSelect(tdstList * p_List, char b_cInverse, struct tdstNodeInterpret_ *p_stTree );   /* 0x00483930 */
+struct tdstNodeInterpret_ * fn_p_stListSort (tdstList * p_List, unsigned char ucWantedNbElt, char b_cIncrease, struct tdstNodeInterpret_ *p_stTree ); /* 0x004839D0 */
 
 #endif

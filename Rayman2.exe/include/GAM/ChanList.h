@@ -3,6 +3,7 @@
 #include "ACP/ACP_types.h"
 #include "HIE/HIE_types.h"
 #include "LST/LstDef2.h"
+#include "GAM/GAMLst.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,13 +22,16 @@ typedef struct tdstAChannel_
     ACP_tdxBool           bActiveChannel;
 } tdstAChannel;
 
-typedef tdstAChannel *CHN_tdxHandleToChannel;
-typedef tdstAChannel *CHN_tdxHandleToChannelArray;
-
 static __inline CHN_tdxHandleToChannel fn_hGetCSOForChannel(
     CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannel)
 {
     return &hChannelArray[uwChannel];
+}
+
+static __inline
+HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
+{
+	return (hChannelArray) ? hChannelArray[uwChannelNumber].hSupObject : NULL;
 }
 
 /* 0x004194D0 */
@@ -46,10 +50,6 @@ void __cdecl fn_vTakeControlOfChannel(struct tdstEngineObject_ *_hActor, unsigne
 /* 0x004195A0 */
 void __cdecl fn_vActivateChannel(HIE_tdstSuperObject *_hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate);
 
-typedef struct tdstMorphChannelList_ *CHN_tdxHandleToMorphElement;
-LST2_M_DynamicUseListOf(CHN_tdxHandleToMorphElement);
-typedef LST2_M_DynamicAnchorDeclaration(CHN_tdxHandleToMorphElement) *CHN_tdxHandleToMorphList;
-
 typedef struct tdstMorphChannelList_
 {
     LST2_M_DynamicElementDeclaration(CHN_tdxHandleToMorphElement)
@@ -57,6 +57,7 @@ typedef struct tdstMorphChannelList_
     ACP_tdxIndex   MorphListIndex;
 } tdstMorphChannelList;
 
+extern CPA_EXPORT void fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList);
 /* 0x00419900 */
 ACP_tdxIndex __cdecl fn_hMorphListIndex(CHN_tdxHandleToMorphList hMorphList, unsigned short uwChannel);
 /* 0x00419710 */
@@ -65,6 +66,8 @@ void __cdecl fn_vPutMorphElementInChannel(CHN_tdxHandleToMorphList hMorphList, u
 void __cdecl fn_vRemoveChannelFromMorphList(CHN_tdxHandleToMorphList hMorphList, unsigned short uwChannel);
 /* 0x00419690 */
 void __cdecl fn_vFreeMorphList(CHN_tdxHandleToMorphList *p_hMorphList);
+/* 0x00419940 */
+void *fn_hGetMorphedObjectInChannel (CHN_tdxHandleToMorphList hMorphList,unsigned short uwChannel);
 
 #ifdef __cplusplus
 }

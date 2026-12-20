@@ -94,7 +94,7 @@
 #define C_ulSectInfoNodeInSector        0x04
 #define C_ulSectInfoPreviousPosition    0x08
 
-/* AI_tdstBrain, retail layout (0x0C bytes) */
+/* struct tdstBrain_, retail layout (0x0C bytes) */
 #define C_ulBrainMind                   0x00
 #define C_ulBrainWarnMechanicsFlag      0x08
 
@@ -189,16 +189,16 @@ tdst3dData *fn_h_Load3DData(SNA_tdxWideAddress _x3dData)
     return h_3dData;
 }
 
-AI_tdstBrain *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain)
+struct tdstBrain_ *GAM_fn_p_stWideLoadBrain(SNA_tdxWideAddress _xBrain)
 {
-    AI_tdstBrain *h_Brain;
+    struct tdstBrain_ *h_Brain;
 
     if (_xBrain == 0)
         return NULL;
-    h_Brain = (AI_tdstBrain *)SNA_fn_p_vWideFind(_xBrain, eWideKindBrain);
+    h_Brain = (struct tdstBrain_ *)SNA_fn_p_vWideFind(_xBrain, eWideKindBrain);
     if (h_Brain != NULL)
         return h_Brain;
-    h_Brain = (AI_tdstBrain *)SNA_fn_p_vWideAlloc(_xBrain, sizeof(AI_tdstBrain));
+    h_Brain = (struct tdstBrain_ *)SNA_fn_p_vWideAlloc(_xBrain, sizeof(struct tdstBrain_));
     if (h_Brain == NULL)
         return NULL;
     SNA_fn_bWideRemember(_xBrain, eWideKindBrain, h_Brain);
@@ -402,8 +402,8 @@ void GAM_fn_vWideCheck3dData(void *_p_vNative, void *_p_vEngine)
 
 void GAM_fn_vWideCheckBrain(void *_p_vNative, void *_p_vEngine)
 {
-    AI_tdstBrain *p_stN = (AI_tdstBrain *)_p_vNative;
-    AI_tdstBrain *p_stE = (AI_tdstBrain *)_p_vEngine;
+    struct tdstBrain_ *p_stN = (struct tdstBrain_ *)_p_vNative;
+    struct tdstBrain_ *p_stE = (struct tdstBrain_ *)_p_vEngine;
 
     /* a generated always's mind is a buffer (GAM/Specif/WideAlw.c) */
     if (p_stE->p_stMind != NULL && SNA_fn_p_vWideFind(SNA_fn_xWideSource(p_stE->p_stMind), eWideKindAlwaysMind) != NULL)

@@ -8,12 +8,28 @@
 #include "GAM/STRUCTUR/State.h"
 
 void fn_vInitAllEvents(struct HIE_tdstSuperObject_ * p_stSuperObject,unsigned short uwFirstFrame);
+
+void fn_vDesInitAllEvents(struct HIE_tdstSuperObject_ * p_stSuperObject,tdxHandleToState hNextState,int bStopEvents);
 void fn_vPlayEventsSinceLastOneNoLoop(struct HIE_tdstSuperObject_ * p_stSuperObject );
+
+void fn_vPlayLastEventsBeforeRestart(struct HIE_tdstSuperObject_ * p_stSuperObject );
+
+void fn_vPlayEvent( struct tdstEvent_ * p_stEvent, unsigned char ucMode ,struct HIE_tdstSuperObject_ * p_stSuperObject);
+
+unsigned short fn_uwGetNbEngineFrameSinceLastMechEvent(struct HIE_tdstSuperObject_ * p_stSuperObject);
 
 /* 0x0041B0D0 */
 unsigned char GAM_fn_ucGetTypeOfEvent(tdstEvent* _p_stEvent);
+
+tdstEvent *fn_p_GetEventsAddress(struct tdstAnim3d_ *_p_stAnim3d,
+								 unsigned long	_ulFrame,
+								 struct tdstObjectsTablesList_ * _h_ObjectsTablesListElement);
+
+void* GAM_fn_p_xGetEventOfEvent(tdstEvent* _p_stEvent);
 /* 0x0041B0F0 */
 unsigned char GAM_fn_ucGetFirstCallOfEvent(tdstEvent* _p_stEvent);
+
+unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent* _p_stEvent);
 
 /* 0x0041B110 */
 void __cdecl fn_vGetAndSaveSnapShotOfScreenAsBMP(void);

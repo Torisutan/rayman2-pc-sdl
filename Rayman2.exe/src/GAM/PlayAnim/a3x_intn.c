@@ -1,39 +1,33 @@
-#include "GAM/A3d.h"
+#include "GAM/PlayAnim/Interpol/a3x_mem.h"
 #include "POS/POS_types.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
 
 #include "GAM/PlayAnim/Interpol/a3x_int.h"
 
-void fn_v_RotDiaInvRot(tdxMatrix33 p_fDst, tdxMatrix33 p_fMat, tdxVector3 p_fVect);
-
-extern short GAM_PC_a_wSinTable[8192];
-
 static const unsigned long A3X_xInterpParamScale_bits = 0x39000000u;
 #define A3X_xInterpParamScale (*(const float *)&A3X_xInterpParamScale_bits)
 
-static const unsigned long xEps_bits = 0x33D6BF95u;   /* 0x0049FAC8 */
-#define A3X_xEps                (*(const float *)&xEps_bits)
+/* 0x0049FAC8 */
+extern SEB_xReal xEps;
 
 #define A3X_xScaleEqualEps      0.01
-#define A3X_FX_SinIdx(x)        (GAM_PC_a_wSinTable[(unsigned long)(x) & 0x1fffUL])
-#define A3X_P_VECT(idx)         ((float *)&p_stSpeedVectors[(idx)])
-#define A3X_P_QUAT(idx)         (&p_stAngularSpeedQuats[(idx) * 4])
+#define A3X_FX_SinIdx(x)        (ax_SinTab[(unsigned long)(x) & 0x1fffUL])
 
 /* 0x00419BD0 */
 void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_stKey2,
-                                      tdstA3dChannel *_p_stChannel, void *_p_stCompletePosition,
+                                      tdstChannel *_p_stChannel, void *_p_stCompletePosition,
                                       register unsigned short _uwInterpolated, register SEB_xReal _xT)
 {
     tdxMatrix33         a3a3_xMtxOri, a3a3_xMtxTra;
     tdxVector3          a3_xPosition;
 
-    static tdxQuater4   a4_xQuatI, a4_xQuatS1, a4_xQuatS2;
-    static tdxMatrix33  a3a3_xMtxOriSca, a3a3_xMtxSca;
-    static tdxVector3   a3_xVecSca;
+    static tdxQuater4   a4_xQuatI, a4_xQuatS1, a4_xQuatS2;   /* 0x004A7180 */
+    static tdxMatrix33  a3a3_xMtxOriSca, a3a3_xMtxSca;       /* 0x004A7110 */
+    static tdxVector3   a3_xVecSca;                          /* 0x004A7138 */
     SEB_xReal           xSinOmega;
     SEB_xReal           xCoef1, xCoef2;
-    float              *p_Vect1, *p_Vect2;
+    tdxVector3         *p_Vect1, *p_Vect2;
     short               swOmega, swCosOmega, swTbyOmega;
 
     POS_fn_vSetIdentityMatrix(_p_stCompletePosition);
@@ -46,7 +40,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
     {
         if ((_p_stKey1->uwMask & SEB_xMaskIdQuatOri) == 0x0000)
         {
-            fn_v_ExpandQuat(a4_xQuatI, A3X_P_QUAT(_p_stKey1->uwNumOfQuatOri));
+            fn_v_ExpandQuat(a4_xQuatI, p_a4_xQuaternions[_p_stKey1->uwNumOfQuatOri]);
             fn_v_QuatToMatrix(a3a3_xMtxOri, a4_xQuatI);
             POS_fn_vSetRotationMatrix(_p_stCompletePosition, (MTH3D_tdstVector *)a3a3_xMtxOri[0],
                                       (MTH3D_tdstVector *)a3a3_xMtxOri[1], (MTH3D_tdstVector *)a3a3_xMtxOri[2]);
@@ -54,8 +48,8 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
     }
     else
     {
-        fn_v_ExpandQuat(a4_xQuatS1, A3X_P_QUAT(_p_stKey1->uwNumOfQuatOri));
-        fn_v_ExpandQuat(a4_xQuatS2, A3X_P_QUAT(_p_stKey2->uwNumOfQuatOri));
+        fn_v_ExpandQuat(a4_xQuatS1, p_a4_xQuaternions[_p_stKey1->uwNumOfQuatOri]);
+        fn_v_ExpandQuat(a4_xQuatS2, p_a4_xQuaternions[_p_stKey2->uwNumOfQuatOri]);
         fn_v_InterpolQuatWithOmega(a4_xQuatI, a4_xQuatS1, a4_xQuatS2, _xT, _p_stKey1->uwAngQuatOri);
         fn_v_QuatToMatrix(a3a3_xMtxOri, a4_xQuatI);
         POS_fn_vSetRotationMatrix(_p_stCompletePosition, (MTH3D_tdstVector *)a3a3_xMtxOri[0],
@@ -70,8 +64,8 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
 
     else
     {
-        fn_v_InterpolVect(a3_xVecSca, A3X_P_VECT(_p_stKey1->uwNumOfScaleValues),
-                                     A3X_P_VECT(_p_stKey2->uwNumOfScaleValues), _xT);
+        fn_v_InterpolVect(a3_xVecSca, p_a3_xVectors[_p_stKey1->uwNumOfScaleValues],
+                                     p_a3_xVectors[_p_stKey2->uwNumOfScaleValues], _xT);
 
         if ((_xT == MTH_C_ZERO) || ((_p_stKey1->uwMask & SEB_xMaskQuatSca) != 0x0000))
         {
@@ -94,7 +88,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
             }
             else
             {
-                fn_v_ExpandQuat(a4_xQuatI, A3X_P_QUAT(_p_stKey1->uwNumOfQuatSca));
+                fn_v_ExpandQuat(a4_xQuatI, p_a4_xQuaternions[_p_stKey1->uwNumOfQuatSca]);
                 fn_v_QuatToMatrix(a3a3_xMtxOriSca, a4_xQuatI);
 
                 if (MTH_M_bEqualWithEpsilon(a3_xVecSca[0], a3_xVecSca[1], A3X_xScaleEqualEps) &&
@@ -116,8 +110,8 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
         }
         else
         {
-            fn_v_ExpandQuat(a4_xQuatS1, A3X_P_QUAT(_p_stKey1->uwNumOfQuatSca));
-            fn_v_ExpandQuat(a4_xQuatS2, A3X_P_QUAT(_p_stKey2->uwNumOfQuatSca));
+            fn_v_ExpandQuat(a4_xQuatS1, p_a4_xQuaternions[_p_stKey1->uwNumOfQuatSca]);
+            fn_v_ExpandQuat(a4_xQuatS2, p_a4_xQuaternions[_p_stKey2->uwNumOfQuatSca]);
             fn_v_InterpolQuatWithOmega(a4_xQuatI, a4_xQuatS1, a4_xQuatS2, _xT, _p_stKey1->uwAngQuatSca);
             fn_v_QuatToMatrix(a3a3_xMtxOriSca, a4_xQuatI);
 
@@ -143,11 +137,11 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
     {
         float r_xDistMaster;
 
-        p_Vect1 = A3X_P_VECT(_p_stKey1->uwNumOfPosition);
+        p_Vect1 = &p_a3_xVectors[_p_stKey1->uwNumOfPosition];
         r_xDistMaster = _p_stKey1->xDistMaster;
-        a3_xPosition[0] = MTH_M_xMul(p_Vect1[0], r_xDistMaster);
-        a3_xPosition[1] = MTH_M_xMul(p_Vect1[1], r_xDistMaster);
-        a3_xPosition[2] = MTH_M_xMul(p_Vect1[2], r_xDistMaster);
+        a3_xPosition[0] = MTH_M_xMul((*p_Vect1)[0], r_xDistMaster);
+        a3_xPosition[1] = MTH_M_xMul((*p_Vect1)[1], r_xDistMaster);
+        a3_xPosition[2] = MTH_M_xMul((*p_Vect1)[2], r_xDistMaster);
         POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
     }
     else
@@ -156,7 +150,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
         {
 
             fn_v_MatrixByVector(a3_xVecSca, a3a3_xMtxTra,
-                                                 A3X_P_VECT(_p_stChannel->uwNumOfLocalPivotPos));
+                                                 p_a3_xVectors[_p_stChannel->uwNumOfLocalPivotPos]);
 
             fn_v_InterpolVect(a3_xPosition, _p_stKey1->a3_xWorldPivotPosition,
                                          _p_stKey2->a3_xWorldPivotPosition, _xT);
@@ -169,9 +163,9 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
         else
         {
 
-            if (MTH_M_bGreater(_p_stKey1->xDistMaster, A3X_xEps) || MTH_M_bGreater(_p_stKey2->xDistMaster, A3X_xEps))
+            if (MTH_M_bGreater(_p_stKey1->xDistMaster, xEps) || MTH_M_bGreater(_p_stKey2->xDistMaster, xEps))
             {
-                p_Vect1 = A3X_P_VECT(_p_stKey1->uwNumOfPosition);
+                p_Vect1 = &p_a3_xVectors[_p_stKey1->uwNumOfPosition];
 
                 if ((_p_stKey1->uwMask & SEB_xMaskZeroAngCentre) != 0x0000)
                 {
@@ -181,21 +175,21 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                      * component is rounded once, at its store (docs/DEVIATIONS.md 65) */
                     double dDist = ((double)_p_stKey2->xDistMaster - _p_stKey1->xDistMaster) * _xT + _p_stKey1->xDistMaster;
 
-                    a3_xPosition[0] = (SEB_xReal)(dDist * p_Vect1[0]);
-                    a3_xPosition[1] = (SEB_xReal)(dDist * p_Vect1[1]);
-                    a3_xPosition[2] = (SEB_xReal)(dDist * p_Vect1[2]);
+                    a3_xPosition[0] = (SEB_xReal)(dDist * (*p_Vect1)[0]);
+                    a3_xPosition[1] = (SEB_xReal)(dDist * (*p_Vect1)[1]);
+                    a3_xPosition[2] = (SEB_xReal)(dDist * (*p_Vect1)[2]);
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     xCoef1 = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(_p_stKey2->xDistMaster, _p_stKey1->xDistMaster), _xT), _p_stKey1->xDistMaster);
 
-                    a3_xPosition[0] = MTH_M_xMul(xCoef1, p_Vect1[0]);
-                    a3_xPosition[1] = MTH_M_xMul(xCoef1, p_Vect1[1]);
-                    a3_xPosition[2] = MTH_M_xMul(xCoef1, p_Vect1[2]);
+                    a3_xPosition[0] = MTH_M_xMul(xCoef1, (*p_Vect1)[0]);
+                    a3_xPosition[1] = MTH_M_xMul(xCoef1, (*p_Vect1)[1]);
+                    a3_xPosition[2] = MTH_M_xMul(xCoef1, (*p_Vect1)[2]);
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
                 }
                 else
                 {
-                    p_Vect2 = A3X_P_VECT(_p_stKey2->uwNumOfPosition);
+                    p_Vect2 = &p_a3_xVectors[_p_stKey2->uwNumOfPosition];
                     swOmega = _p_stKey1->uwAngObjCentre;
 
                     swCosOmega = A3X_FX_SinIdx(swOmega & 0x0000FFFF);
@@ -225,9 +219,9 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                         dCoef1 = xCoef1 * dDist;
                         dCoef2 = dCoef2 * dDist;
 
-                        a3_xPosition[0] = (SEB_xReal)(dCoef1 * p_Vect1[0] + dCoef2 * p_Vect2[0]);
-                        a3_xPosition[1] = (SEB_xReal)(dCoef1 * p_Vect1[1] + dCoef2 * p_Vect2[1]);
-                        a3_xPosition[2] = (SEB_xReal)(dCoef1 * p_Vect1[2] + dCoef2 * p_Vect2[2]);
+                        a3_xPosition[0] = (SEB_xReal)(dCoef1 * (*p_Vect1)[0] + dCoef2 * (*p_Vect2)[0]);
+                        a3_xPosition[1] = (SEB_xReal)(dCoef1 * (*p_Vect1)[1] + dCoef2 * (*p_Vect2)[1]);
+                        a3_xPosition[2] = (SEB_xReal)(dCoef1 * (*p_Vect1)[2] + dCoef2 * (*p_Vect2)[2]);
                     }
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     if (swCosOmega != 0)
@@ -247,9 +241,9 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                     xCoef1 = MTH_M_xMul(xCoef1, xSinOmega);
                     xCoef2 = MTH_M_xMul(xCoef2, xSinOmega);
 
-                    a3_xPosition[0] = MTH_M_xMulAddMul(xCoef1, p_Vect1[0], xCoef2, p_Vect2[0]);
-                    a3_xPosition[1] = MTH_M_xMulAddMul(xCoef1, p_Vect1[1], xCoef2, p_Vect2[1]);
-                    a3_xPosition[2] = MTH_M_xMulAddMul(xCoef1, p_Vect1[2], xCoef2, p_Vect2[2]);
+                    a3_xPosition[0] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[0], xCoef2, (*p_Vect2)[0]);
+                    a3_xPosition[1] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[1], xCoef2, (*p_Vect2)[1]);
+                    a3_xPosition[2] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[2], xCoef2, (*p_Vect2)[2]);
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
                 }
@@ -259,15 +253,23 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
 }
 #include "GAM/PlayAnim.h"
 #include "GAM/PlayAnim/Interpol/a3x_cach.h"
-#include "TMP/TmpMem.h"
+#include "GAM/PlayAnim/Interpol/a3x_intn.h"
+#include "TMP/Tmp_Ext.h"
+#include "GAM/PlayAnim/PlayEvts.h"
+
+tdstEvent	*fn_p_GetEventsAddress(	tdstAnim3d		*_p_stAnim3d,
+									unsigned long	_ulFrame,
+									tdxHandleToObjectsTablesList _h_ObjectsTablesListElement)
+{
+	return	_p_stAnim3d->d_stAnimEvent;
+}
 
 /* 0x0041A400 */
-void __cdecl fn_vUpdateFrame(HIE_tdstSuperObject *_p_stSuperObject, tdstFrame3d *_p_stFrame,
-                             tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame)
+void fn_vUpdateFrame(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdstAnim3d * _p_stAnim3d,unsigned short _uwFrame)
 {
     tdstA3dGENERAL  *p_stCurrentA3dGENERAL;
     tdstOnlyFrame   *p_stCurrentOnlyFrame;
-    tdstA3dChannel  *p_stCurrentChannel;
+    tdstChannel  *p_stCurrentChannel;
     tdstElement3d   *p_stCurrentElement3d;
     unsigned short   uwT_NTTO;
     unsigned short   uwCnt1;
@@ -305,36 +307,36 @@ void __cdecl fn_vUpdateFrame(HIE_tdstSuperObject *_p_stSuperObject, tdstFrame3d 
     {
         float a4_xQuat[4];
         if (_p_stFrame->p_stAngularSpeedMatrix == NULL)
-            _p_stFrame->p_stAngularSpeedMatrix = TMP_M_p_Malloc(0x24);
+            _p_stFrame->p_stAngularSpeedMatrix = TMP_M_p_Malloc(sizeof(MTH3D_tdstMatrix));
         fn_v_ExpandQuat(a4_xQuat,
-            &p_stAngularSpeedQuats[p_stCurrentOnlyFrame->uwNumOfAngularSpeedQuat * 4]);
+            p_a4_xQuaternions[p_stCurrentOnlyFrame->uwNumOfAngularSpeedQuat]);
         fn_v_QuatToMatrix((float (*)[3])_p_stFrame->p_stAngularSpeedMatrix, a4_xQuat);
     }
 
     if (p_stCurrentOnlyFrame->uwNumOfSpeedVector == SEB_Invalid)
         _p_stFrame->p_stLinearSpeedVector = NULL;
     else
-        _p_stFrame->p_stLinearSpeedVector = &p_stSpeedVectors[p_stCurrentOnlyFrame->uwNumOfSpeedVector];
+        _p_stFrame->p_stLinearSpeedVector = (MTH3D_tdstVector *) &p_a3_xVectors[p_stCurrentOnlyFrame->uwNumOfSpeedVector];
 
-    if (p_stCurrentOnlyFrame->uwHierarchyNbCouples == 0)
-        _p_stFrame->stHierarchy.d_stCouples = NULL;
+    if (p_stCurrentOnlyFrame->uwHierarchyNbCouples)
+        _p_stFrame->stHierarchy.d_stCouples = (tdstCouple *)&p_stHierarchies[p_stCurrentOnlyFrame->uwNumOfFirstHierarchyCouple];
     else
-        _p_stFrame->stHierarchy.d_stCouples = &p_stHierarchies[p_stCurrentOnlyFrame->uwNumOfFirstHierarchyCouple];
+        _p_stFrame->stHierarchy.d_stCouples = NULL;
     _p_stFrame->stHierarchy.ulNbOfCouples = p_stCurrentOnlyFrame->uwHierarchyNbCouples;
 
     p_stCurrentElement3d = _p_stFrame->p_stArrayOfElts3d;
     for (uwCnt1 = 0; uwCnt1 < p_stCurrentA3dGENERAL->uwNumberOfChannels; uwCnt1++)
     {
-        tdstA3dFrame *p_stCurrentFrame = &p_stFrames[p_stCurrentChannel->uwNumOfFirstFrame + uwT_NTTO];
+        tdstFrame *p_stCurrentFrame = &p_stFrames[p_stCurrentChannel->uwNumOfFirstFrame + uwT_NTTO];
 
         if (p_stCurrentFrame->uwNumOfNTTO != (unsigned short)0xFFFF)
         {
-            tdstNTTO *p_stTheNTTO = &p_stNTTO[p_stCurrentFrame->uwNumOfNTTO];
-            p_stCurrentElement3d->wElement = p_stTheNTTO->ucNumberInTable;
-            p_stCurrentElement3d->ucChannelNumber = (unsigned char)p_stCurrentChannel->uwChannelNumber;
+            /* 0x41A576 */
+            p_stCurrentElement3d->wElement = p_stNTTO[p_stCurrentFrame->uwNumOfNTTO].ucNumberInTable;
+            p_stCurrentElement3d->ucChannelNumber = (unsigned char)(p_stCurrentChannel->uwChannelNumber);
             p_stCurrentElement3d->bf1ActiveStatus = TRUE;
-            p_stCurrentElement3d->eTypeOfElement = (unsigned char)(p_stTheNTTO->uwTypeOfObject & 0x00FF);
-            p_stCurrentElement3d->ucTransparency = p_stTheNTTO->ucTransparency;
+            p_stCurrentElement3d->eTypeOfElement = (tdeTypeOfElement)(p_stNTTO[p_stCurrentFrame->uwNumOfNTTO].uwTypeOfObject & 0x00FF);
+            p_stCurrentElement3d->ucTransparency = p_stNTTO[p_stCurrentFrame->uwNumOfNTTO].ucTransparency;
         }
         else
         {
@@ -352,14 +354,14 @@ void __cdecl fn_vUpdateFrame(HIE_tdstSuperObject *_p_stSuperObject, tdstFrame3d 
 }
 #define A3X_xInterpParamOne   (-1.0f)
 
-void __cdecl fn_vUpdateFrameMatrix(HIE_tdstSuperObject *_p_stSuperObject, tdstFrame3d *_p_stFrame,
-                                   tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame,
-                                   unsigned char ucForceUpdate, tdstAChannel *d_stChannelArray)
+void fn_vUpdateFrameMatrix(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdstAnim3d * _p_stAnim3d,
+						   unsigned short _uwFrame,unsigned char ucForceUpdate,tdstAChannel * d_stChannelArray)
 {
     tdstA3dGENERAL *p_stCurrentA3dGENERAL;
-    tdstA3dChannel *p_stCurrentChannel;
+    tdstChannel *p_stCurrentChannel;
+    unsigned short  uwT_NTTO;
     unsigned short  uwCnt1;
-    unsigned short  uwStartFrame;
+    unsigned short  uwCorrectedFrame;
 
     fn_vUpdateFrame(_p_stSuperObject, _p_stFrame, _p_stAnim3d, _uwFrame);
 
@@ -368,41 +370,49 @@ void __cdecl fn_vUpdateFrameMatrix(HIE_tdstSuperObject *_p_stSuperObject, tdstFr
     _p_stFrame->ucMatrixUpdated = TRUE;
 
     p_stCurrentA3dGENERAL = fn_p_GetA3dGENERAL(_p_stAnim3d->uwNumOfA3dGENERAL, _uwFrame);
-    uwStartFrame = p_stCurrentA3dGENERAL->uwStartFrame;
-    p_stCurrentChannel = &p_stChannels[p_stCurrentA3dGENERAL->uwNumOfFirstChannel];
+
+    uwCorrectedFrame = (unsigned short) (_uwFrame - p_stCurrentA3dGENERAL->uwStartFrame);
+
+    /* 0x41A66D */
+    p_stCurrentChannel = &p_stChannels [p_stCurrentA3dGENERAL->uwNumOfFirstChannel];
+    uwT_NTTO = p_stOnlyFrames[p_stCurrentA3dGENERAL->uwNumOfFirstOnlyFrame + uwCorrectedFrame].uwNumOfSavedFrame;
 
     for (uwCnt1 = 0; uwCnt1 < p_stCurrentA3dGENERAL->uwNumberOfChannels; uwCnt1++)
     {
-        if (p_stCurrentChannel->uwChannelNumber != SEB_Invalid &&
-            !d_stChannelArray[p_stCurrentChannel->uwChannelNumber].bControlledChannel)
+        if ((p_stCurrentChannel->uwChannelNumber != SEB_Invalid) &&
+            (!d_stChannelArray[p_stCurrentChannel->uwChannelNumber].bControlledChannel))
         {
-            tdstKeyFrame *p_stOldKeyFrame;
-            tdstKeyFrame *p_stCurrentKeyFrame;
+            tdstFrame    *p_stCurrentFrame;
+            tdstFrameKF  *p_stCurrentFrameKF;
+            tdstKeyFrame *p_stCurrentKeyFrame, *p_stOldKeyFrame;
             float         xDT;
 
-            p_stOldKeyFrame = &p_stKeyFrames[p_stFramesKF[
-                (unsigned short)(_uwFrame - uwStartFrame) + p_stCurrentChannel->ulNumOfFirstFrameKF]];
+            p_stCurrentFrame = &p_stFrames[p_stCurrentChannel->uwNumOfFirstFrame + uwT_NTTO];
+            p_stCurrentFrameKF = &p_stFramesKF[p_stCurrentChannel->ulNumOfFirstFrameKF + uwCorrectedFrame];
+            p_stOldKeyFrame = &p_stKeyFrames[p_stCurrentFrameKF->ulNumOfKeyFrame];
 
-            if ((p_stOldKeyFrame->uwMask & SEB_xMaskLastKey) == 0)
+            if ((p_stOldKeyFrame->uwMask & SEB_xMaskLastKey) != 0x0000)
             {
-                p_stCurrentKeyFrame = p_stOldKeyFrame + 1;
-                if (p_stCurrentKeyFrame->uwFrameNumber != p_stOldKeyFrame->uwFrameNumber)
-                    xDT = (float)(int)(_uwFrame - p_stOldKeyFrame->uwFrameNumber)
-                        / (float)(int)(p_stCurrentKeyFrame->uwFrameNumber - p_stOldKeyFrame->uwFrameNumber);
+                if ((p_stOldKeyFrame->uwMask & SEB_xTypeWrapLastKey) != 0x0000)
+                {
+                    p_stCurrentKeyFrame = &p_stKeyFrames[p_stFramesKF[p_stCurrentChannel->ulNumOfFirstFrameKF].ulNumOfKeyFrame];
+                    xDT = MTH_M_xDiv(MTH_M_xLongToReal(_uwFrame - p_stOldKeyFrame->uwFrameNumber),
+                        MTH_M_xLongToReal(p_stCurrentA3dGENERAL->uwNumberOfFrames + p_stCurrentKeyFrame->uwFrameNumber - p_stOldKeyFrame->uwFrameNumber));
+                }
                 else
+                {
+                    p_stCurrentKeyFrame = p_stOldKeyFrame;
                     xDT = MTH_C_ZERO;
-            }
-            else if ((p_stOldKeyFrame->uwMask & SEB_xTypeWrapLastKey) == 0)
-            {
-                xDT = MTH_C_ZERO;
-                p_stCurrentKeyFrame = p_stOldKeyFrame;
+                }
             }
             else
             {
-                p_stCurrentKeyFrame = &p_stKeyFrames[p_stFramesKF[p_stCurrentChannel->ulNumOfFirstFrameKF]];
-                xDT = (float)(int)(_uwFrame - p_stOldKeyFrame->uwFrameNumber)
-                    / (float)(int)(p_stCurrentA3dGENERAL->uwNumberOfFrames
-                                   + p_stCurrentKeyFrame->uwFrameNumber - p_stOldKeyFrame->uwFrameNumber);
+                p_stCurrentKeyFrame = p_stOldKeyFrame + 1;
+                if (p_stCurrentKeyFrame->uwFrameNumber == p_stOldKeyFrame->uwFrameNumber)
+                    xDT = MTH_C_ZERO;
+                else
+                    xDT = MTH_M_xDiv(MTH_M_xLongToReal(_uwFrame - p_stOldKeyFrame->uwFrameNumber),
+                        MTH_M_xLongToReal(p_stCurrentKeyFrame->uwFrameNumber - p_stOldKeyFrame->uwFrameNumber));
             }
 
             if (p_stOldKeyFrame->swInterpolationParameter != 0 && xDT != MTH_C_ZERO)
@@ -437,7 +447,7 @@ MTH3D_tdstVector *__cdecl fn_p_stGetLinearSpeedVector(tdstAnim3d *_p_stAnim3d, u
 
     if (p_stCurrentOnlyFrame->uwNumOfSpeedVector == SEB_Invalid)
         return NULL;
-    return &p_stSpeedVectors[p_stCurrentOnlyFrame->uwNumOfSpeedVector];
+    return (MTH3D_tdstVector *) &p_a3_xVectors[p_stCurrentOnlyFrame->uwNumOfSpeedVector];
 }
 
 MTH3D_tdstMatrix *__cdecl fn_p_stGetAngularSpeedMatrix(tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame,
@@ -465,7 +475,7 @@ MTH3D_tdstMatrix *__cdecl fn_p_stGetAngularSpeedMatrix(tdstAnim3d *_p_stAnim3d, 
     {
         float a4_xQuatOri[4];
 
-        fn_v_ExpandQuat(a4_xQuatOri, &p_stAngularSpeedQuats[p_stCurrentOnlyFrame->uwNumOfAngularSpeedQuat * 4]);
+        fn_v_ExpandQuat(a4_xQuatOri,p_a4_xQuaternions[p_stCurrentOnlyFrame->uwNumOfAngularSpeedQuat]);
 
         fn_v_QuatToMatrix((float (*)[3])(p_stMatrix), a4_xQuatOri);
 

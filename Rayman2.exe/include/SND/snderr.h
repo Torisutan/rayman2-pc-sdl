@@ -116,4 +116,6 @@ void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum,char * message,int 
 
 #define SND_M_DisplayError(err_num,message) SND_fn_vDisplayError(err_num,"")
 
+#define SND_M_DisplayErrorEx(err_num,message,flags) SND_fn_vDisplayErrorEx(err_num,"",flags)
+
 #endif

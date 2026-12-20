@@ -51,11 +51,9 @@ void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *_p_vValue, SAI_tdeFlags _eF
     eInternalFlags = SAI_fn_eVerifyFlags(_eFlags);
     if ((hListEntry = fn_hSearchAnElementInList(SAI_g_p_stInternalStructure, _p_vValue, eInternalFlags)) != NULL)
     {
-        switch (hListEntry->eFlags & SAI_C_TypesFlags)
+        switch (hListEntry->eFlags & C_TypesFlags)
         {
          case SAI_eType1:
-            p_vReturn = (void *)&hListEntry->uData.ucCharData;
-            break;
          case SAI_eType8:
             p_vReturn = (void *)&hListEntry->uData.ucCharData;
             break;

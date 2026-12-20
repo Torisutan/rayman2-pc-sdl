@@ -15,7 +15,7 @@
 
 #include "GAM/GAM_types.h"
 #include "SND/SND.h"
-#include "GAM/MSSound.h"
+#include "GAM/Actions/MSSound.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstMSSound, retail layout (0x08 bytes) */

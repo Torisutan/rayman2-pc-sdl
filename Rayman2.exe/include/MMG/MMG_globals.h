@@ -6,27 +6,6 @@ struct tdstBlockInfoPriv_;
 
 extern unsigned int *MMG_PC_g_p_ulMMGTable;   /* 0x00510BA4 */
 
-#define C_ucMmgInvalidGroup 0xff
-
-#define C_ucMmgDefaultGroup 0
-
-#define C_p_cBlockNotValidKey ((void *)(intptr_t)-1)
-
-/* 0x004A6AB4 */
-extern unsigned char g_ucErmNbOfModule;
-#define g_p_ucErmNbOfModule (&g_ucErmNbOfModule)
-
-typedef struct tdstBlockInfo_ {
-    void *p_cBeginBlock;
-    void *p_cEndBlock;
-    void *p_cFirstFree;
-    void *p_cMaxMem;
-} tdstBlockInfo;
-
-/* 0x00501530 */
-extern tdstBlockInfo MMG_g_stGmtPalBlockInfo;
-#define MMG_g_p_GmtPalBlockInfo (&MMG_g_stGmtPalBlockInfo)
-
 #undef EXTERN
 #if !defined(D_MMG_VariableDefine)
 #define EXTERN extern
@@ -34,15 +13,11 @@ extern tdstBlockInfo MMG_g_stGmtPalBlockInfo;
 #define EXTERN
 #endif
 
-EXTERN uint8_t *g_p_d_stCurrentModeInfo;
-
 EXTERN unsigned int g_ucMMGTableSize;
 EXTERN unsigned int g_ul113f0;
-EXTERN int SNA_g_bLoadListsSorted;
 EXTERN unsigned long SNA_g_ulGptHeaderScratch;
 
-/* 0x004A11C4 */
-extern unsigned char g_ucMmgModuleId;
+#include "MMG/ErrMmg.h"
 
 #undef EXTERN
 #if !defined(D_MMG_VariableDefine)
@@ -61,13 +36,18 @@ EXTERN void * SNA_g_pGptErrorFrame1;
 EXTERN void * SNA_g_pGptErrorFrame2;
 EXTERN void * SNA_g_pOpenErrorFrame1;
 EXTERN void * SNA_g_pOpenErrorFrame2;
-EXTERN struct SNA_PC_tdstRelocSlot_ * SNA_g_pRelocCursor;
-EXTERN struct SNA_PC_tdstRelocSlot_ * SNA_g_pRelocCursorEnd;
+EXTERN struct SNA_PC_tdstRelocSlot_ * g_p_stNextPtrRelocInfo;
+EXTERN struct SNA_PC_tdstRelocSlot_ * g_p_stAfterLastPtrRelocInfo;
 
 /* 0x00510BF0 */
 EXTERN unsigned int MMG_g_ulLCGState;
 /* 0x00448480 */
 unsigned int __cdecl MMG_PC_fn_ulStepLcgState(void);
+/* 0x004484D0 */
+long __stdcall MMG_PC_fn_bFlushInstructionCache(void *hProcess, const void *p_vBase, unsigned long ulSize);
+long __stdcall MMG_PC_fn_bCloseHandle(void *hObject);
+/* 0x00449360 */
+void __cdecl MMG_fn_vInit(int bInitMMG);
 
 /* 0x00510BF4 */
 EXTERN unsigned long MMG_PC_g_ulPsapiLoaded;
@@ -99,6 +79,9 @@ typedef struct MMG_PC_tdstImport_
 
 extern MMG_PC_tdstImport MMG_PC_g_a_stImport[MMG_PC_C_NbImport + 1];   /* 0x004A13D0 */
 
+unsigned long __cdecl MMG_PC_fn_ulCountExporters(MMG_PC_tdstImport *p_stImport);
+unsigned long __cdecl MMG_PC_fn_ulGetExeIatDelta(MMG_PC_tdstImport *p_stImport);
+
 #pragma pack(push, 1)
 typedef struct MMG_PC_tdstModule_
 {
@@ -113,7 +96,7 @@ extern char MMG_PC_g_a_szModule[MMG_PC_C_NbModule + 1][sizeof(MMG_PC_tdstModule)
 #define MMG_PC_M_p_stModule(i)  ((MMG_PC_tdstModule *)MMG_PC_g_a_szModule[i])
 
 #define MMG_PC_M_ulImportAddress(i)                                       \
-    (MMG_PC_g_a_stImport[i].ulKey                                         \
+    (*(volatile unsigned long *)&MMG_PC_g_a_stImport[i].ulKey             \
      ^ *(volatile unsigned long *)&MMG_PC_g_a_stImport[i].ulPtrXorKey)
 
 /* 0x00510EA0 */
@@ -127,13 +110,15 @@ extern MMG_PC_tduLcgPool MMG_PC_g_uLcgPool;   /* 0x00510EA0 */
 #define MMG_PC_C_PoolSlots      0x455
 #define MMG_PC_C_StubSize       15
 
-#define MMG_PC_M_vStepLcg()                                                                    \
+#define MMG_PC_M_vStepLcgSeed(ulSeed)                                                          \
     {                                                                                          \
-        unsigned int ulS_ = MMG_g_ulLCGState ^ 0x75bd924u;                                     \
-        MMG_g_ulLCGState = ulS_ * 0x41a7u + (unsigned int)((int)ulS_ / 0x1f31d * -0x7fffffff); \
-        if ((int)MMG_g_ulLCGState < 0)                                                         \
-            MMG_g_ulLCGState += 0x7fffffffu;                                                   \
+        unsigned int ulS_ = (ulSeed) ^ 0x75bd924u;                                             \
+        (ulSeed) = ulS_ * 0x41a7u + (unsigned int)((int)ulS_ / 0x1f31d * -0x7fffffff);         \
+        if ((int)(ulSeed) < 0)                                                                 \
+            (ulSeed) += 0x7fffffffu;                                                           \
     }
+
+#define MMG_PC_M_vStepLcg()     MMG_PC_M_vStepLcgSeed(MMG_g_ulLCGState)
 
 #define MMG_PC_M_vWriteStub(p, i, ucOp1, ucOp2)                                   \
     {                                                                             \

@@ -9,6 +9,8 @@
 #include "cpa_std.h"
 #endif
 
+#define __MULTI_THREAD_ERROR_MANAGEMENT__
+
 #define C_szErmVersion  "ERM V5.1.0"
 #define C_szErmFullName "Error Manager"
 #define C_szErmDate     "SEP 06 1997"
@@ -136,6 +138,8 @@ extern HWND g_hWndHdl4Request;   /* 0x004a6ac0 */
     if (g_uc##ModuleAbreviation##ModuleId == C_ucModuleNotInitialized) \
         g_uc##ModuleAbreviation##ModuleId = Erm_fn_ucInitErrMsg(); \
 }
+
+#define Erm_M_ucGiveModuleId(ModuleName) (g_uc##ModuleName##ModuleId)
 
 #define Erm_M_uwCheckError(ModuleName, ulChannelId) Erm_fn_uwCheckError(g_uc## ModuleName ##ModuleId, ulChannelId)
 

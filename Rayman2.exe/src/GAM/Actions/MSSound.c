@@ -1,9 +1,8 @@
+#define D_MSSound_StructureDefine
 #include "GAM/GAM_types.h"
 #include "SND/SND.h"
 #include "SND/sound3D.h"
-
-#define D_MSSound_StructureDefine
-#include "GAM/MSSound.h"
+#include "GAM/Actions/MSSound.h"
 
 /* 0x0042DB20 */
 void fn_vMSSoundSetSaturationDistance(MS_tdxHandleToMSSound h_MSSound,SndReal _xSaturationDistance)
@@ -27,11 +26,10 @@ SndReal fn_xMSSoundGetBackGroundDistance(MS_tdxHandleToMSSound h_MSSound)
     return h_MSSound->stRollOff.rDistBackGround;
 }
 
-/* 0x00411190 */
-extern unsigned long __cdecl GAM_PC_fn_ulGetHolderSize8(void);
+#include "GAM/Actions/MS_Micro.h"
 
-extern unsigned char __cdecl SAI_fn_bInsertLongInTable(void *_p_vValue, unsigned short _eFlags);
-extern unsigned char __cdecl SAI_fn_bRemoveValueFromTable(void *_p_vValue, unsigned short _eFlags);
+#include "SAI/SAI_Enum.h"
+#include "SAI/SAI_Pub.h"
 
 #define C_Sound_SAIInitFlags ((unsigned short)0x0032)
 
@@ -40,7 +38,6 @@ extern unsigned char __cdecl SAI_fn_bRemoveValueFromTable(void *_p_vValue, unsig
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"
 
-void *__cdecl fn_h_MSSoundRealAlloc(void);
 void __cdecl fn_vMSSoundInitValueSAI(MS_tdxHandleToMSSound h_MSSound);
 
 /* 0x004156E0 */
@@ -57,11 +54,11 @@ void __cdecl fn_vMSSoundAlloc(struct tdstEngineObject_ *p_stObject)
 }
 
 /* 0x00415760 */
-void *__cdecl fn_h_MSSoundRealAlloc(void)
+MS_tdxHandleToMSSound __cdecl fn_h_MSSoundRealAlloc(void)
 {
-    void *h_MSSound;
+    MS_tdxHandleToMSSound h_MSSound;
 
-    h_MSSound = M_p_GameMallocInHLM((unsigned int)GAM_PC_fn_ulGetHolderSize8());
+    h_MSSound = (MS_tdxHandleToMSSound)M_p_GameMallocInHLM((unsigned int)fn_ulMicroSizeOf());
 
     return(h_MSSound);
 }
@@ -82,16 +79,12 @@ void __cdecl fn_vMSSoundFree(struct tdstEngineObject_ *p_stObject)
     p_stObject->h_MSSound = NULL;
 }
 
-#define OTI_WhenGameStart   0
-#define OTI_MapLoaded       1
-#define OTI_ReinitTheMap    2
-#define OTI_LoadSavedGame   3
-#define OTI_PlayerDead      4
+#include "GAM/InitEnum.h"
 
 void __cdecl fn_vMSSoundSavedValueSAI(void *h_MSSound);
 
 /* 0x00415800 */
-void __cdecl fn_vMSSoundInit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vMSSoundInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     if (p_stObject == NULL)
         M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -119,7 +112,7 @@ void __cdecl fn_vMSSoundInit(struct tdstEngineObject_ *p_stObject, int eObjectIn
 }
 
 /* 0x00415890 */
-void __cdecl fn_vMSSoundDesinit(struct tdstEngineObject_ *p_stObject, int eObjectInit)
+void __cdecl fn_vMSSoundDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
     (void)eObjectInit;
     if (p_stObject == NULL)
@@ -134,7 +127,7 @@ void __cdecl fn_vMSSoundCopyClone(struct tdstEngineObject_ *p_stObjectDest, stru
 {
     memcpy(p_stObjectDest->h_MSSound,
            p_stObjectSrc->h_MSSound,
-           GAM_PC_fn_ulGetHolderSize8());
+           fn_ulMicroSizeOf());
 }
 
 /* 0x00415930 */

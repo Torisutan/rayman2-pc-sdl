@@ -4,11 +4,8 @@
 #include "MTH/MTH3D.h"
 #include "GAM/effect.h"
 
-#include "GAM/MSPrtSrc.h"
+#include "GAM/Actions/MSPrtSrc.h"
 #include "GAM/Actions/SectInfo.h"
-
-/* 0x0042DE30 */
-extern void *__cdecl fn_hMSPrtSrcGetWaterStreakGenerator(void *h_MSPrtSrc);
 
 extern ACP_tdxBool __cdecl fn_bIsCharacterCrossingASurfaceOfWater(HIE_tdstSuperObject *_hCharacter, MTH3D_tdstVector *_p_stVector);
 /* 0x0040C3F0 */
@@ -45,7 +42,7 @@ void __cdecl fn_vGenerateFoamInStreak(tdstWaterStreakEffect *_hWaterStreak, long
     unsigned long ulNow;
     tdstWaterFoam *p_stFoam;
 
-    ulNow = GAM_g_ulAccumulatedTime;
+    ulNow = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount;
     if ((_hWaterStreak->ulLastTimeOfShift - ulNow) <= (unsigned long)_hWaterStreak->lTimeBetweenTwoShifts)
         return;
     _hWaterStreak->ulLastTimeOfShift = ulNow;
@@ -79,11 +76,15 @@ void __cdecl fn_vWaterStreakEffect(void *_p_stViewportAttr, void *_hCharacter, l
         hWaterStreak = (tdstWaterStreakEffect *)fn_hMSPrtSrcGetWaterStreakGenerator(hMSPrtSrc);
         if (hWaterStreak == 0)
             return;
-        lElapsedTime = GAM_g_ulUsefulDeltaTime;
+        lElapsedTime = g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime;
         if (fn_bIsCharacterCrossingASurfaceOfWater((HIE_tdstSuperObject *)_hCharacter, &stV))
             fn_vGenerateFoamInStreak(hWaterStreak, lElapsedTime, &stV);
         fn_vTreatWaterStreak(hWaterStreak, lElapsedTime);
     }
+}
+
+void fn_vInitWaterStreakEffect(void)
+{
 }
 static ACP_tdxIndex     gs_a2a6_xUV[2][6] = { {0,1,3,1,2,3}, {1,0,2,0,3,2} }; /* 0x0049F868 */
 static ACP_tdxIndex     gs_a4a2_xChangeSign[4][2] = { { 0, 0}, { 1, 0}, { 0, 1}, { 1,0} }; /* 0x0049F880 */

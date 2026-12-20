@@ -8,10 +8,13 @@
 #define ACP_LevelMemoryChannel         2
 
 void fn_vFirstInitGameMemory(void);
+void fn_vLastDesinitGameMemory(void);
 
 void GAM_fn_vSetGameMemoryInFix(void);
 void GAM_fn_vSetGameMemoryInLevel(void);
 
+/* 0x004077E0 */
+void *fnp_vGameMallocInHLM(unsigned long ulSize);
 void __cdecl fn_vGameFreeInHLM(void *p_vPointer);
 
 void fn_vFreeLevelAllowedMemory(void);

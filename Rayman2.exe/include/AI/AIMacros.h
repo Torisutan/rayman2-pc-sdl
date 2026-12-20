@@ -5,6 +5,22 @@
 
 
 
+/* 0x00480FB0 */
+void fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum,char *szMsg);
+#define M_AIFatalErrorMsg(FatalErrorNum,szMsg) fn_vOnAIErm_M_UpdateLastError(FatalErrorNum,szMsg)
+#define M_AIFatalError(FatalErrorNum) M_AIFatalErrorMsg(FatalErrorNum,NULL)
+
+
+
+
+
+#define MODE_STATIC_MEM_FOR_AI
+#ifdef MODE_STATIC_MEM_FOR_AI
+  #define M_AIChooseMemoryBlock() Mmg_M_SetModeAlloc4Ch(AI,(unsigned char)AI_g_ucMemoryBlockUsed,C_ucMmgDefaultChannel)
+#else
+  #define M_AIChooseMemoryBlock() Mmg_M_SetModeAlloc4Ch(AI,E_ucDynamic,C_ucMmgDefaultChannel)
+#endif
+
 
 
 
@@ -21,6 +37,24 @@
 		Var = (cast)AI_fn_p_vTrueAlloc(ucSize);\
 		fn_vErrorOnAIAlloc(); \
 	}
+#endif
+
+
+#if !defined(U64) && !defined(NITRO)
+#define M_AIFree(p_cAdr) \
+{\
+ AI_fn_vMemoryLogFile(p_cAdr,AI_C_ActionFree,__FILE__,__LINE__); \
+		AI_fn_vTrueFree(p_cAdr);\
+		fn_vErrorOnAIFree(); \
+		p_cAdr=NULL; \
+	}
+#else
+	#define M_AIFree(p_cAdr) \
+	{\
+ AI_fn_vTrueFree(p_cAdr);\
+ fn_vErrorOnAIFree(); \
+ p_cAdr=NULL; \
+}
 #endif
 
 

@@ -15,7 +15,7 @@
 #include <string.h>
 
 #include "GEO/GEO_types.h"
-#include "PCS/PCSStruc.h"
+#include "PCS/PCS_Str.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstPhysicalCollSet, retail layout (0x10 bytes) */

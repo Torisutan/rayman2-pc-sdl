@@ -10,15 +10,7 @@
 
 #include "MEC/DNMSurSt.h"
 
-#ifndef HIE_fn_bIsSuperObjectValid
-#define HIE_fn_bIsSuperObjectValid(_hSO)  ((_hSO) != (HIE_tdstSuperObject *)0)
-#endif
-
 #include "GAM/Actions/StdGame.h"
-
-#ifndef HIE_fn_vInvalidateSuperObject
-#define HIE_fn_vInvalidateSuperObject(_pp)  (*(_pp) = (struct HIE_tdstSuperObject_ *)0)
-#endif
 
 #include "GAM/GameEng.h"
 

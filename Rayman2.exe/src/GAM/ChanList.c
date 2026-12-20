@@ -1,6 +1,6 @@
 #include "GAM/ChanList.h"
 #include "GAM/PlayAnim.h"
-#include "TMP/TmpMem.h"
+#include "TMP/Tmp_Ext.h"
 #include "MOR/MOR.h"
 
 /* 0x004194D0 */
@@ -69,13 +69,13 @@ void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *_hSOC
         {
 
             HIE_fn_SO_vSetFlags(_hSOChannel,
-                ulSpoFlags & ~(HIE_C_Flag_NotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe));
+                ulSpoFlags & ~(HIE_C_Flag_ulNotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe));
         }
         else
         {
 
             HIE_fn_SO_vSetFlags(_hSOChannel,
-                ulSpoFlags | HIE_C_Flag_NotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe);
+                ulSpoFlags | HIE_C_Flag_ulNotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe);
         }
     }
 }
@@ -129,9 +129,9 @@ tdstMorphChannelList *fn_p_stCreateMorphListElement(void)
 }
 
 /* 0x00419650 */
-void __cdecl GLI_PC_v_vTmpFree(void *pUser)
+void __cdecl GLI_fn_vTmpFree(void *pUser)
 {
-    GLI_PC_fn_vFree(&pUser);
+    TMP_fn_vFree(&pUser);
 }
 
 void __cdecl fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList)

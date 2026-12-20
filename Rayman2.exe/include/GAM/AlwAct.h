@@ -21,6 +21,8 @@ static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwa
 
 #endif
 
+extern CPA_EXPORT ACP_tdxBool fn_bGetIfCharacterIsInAlwaysActiveCharacterList(HIE_tdxHandleToSuperObject hCharacter);
+
 #define M_ForEachAlwaysActiveCharacterNode(_hCharNode,_i) \
 for														\
 (														\

@@ -1,11 +1,6 @@
 #include "GLI/GLI_globals.h"
 #include "GLI/watrplan.h"
-#include "GLI/ErrGLI.h"
-
-unsigned char g_ucGliModuleId = 0xFF;
-
-/* 0x004a7280 */
-void                                          *GLI_g_hConcatTexturesFile;
+#include "GLI/matstack.h"
 
 void                 *GLI_gs_p_ConvertBufferMipMapping;
 unsigned long         GLI_g_ulNumberOfLoadedTexture;
@@ -18,7 +13,7 @@ struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[1024];
 unsigned long           GLI_gs_aDEFTableOfTextureMemoryChannels[1024];
 
 /* 0x00506b00 */
-struct POS_tdstCompletePosition_              *GLI_g_p_stCurrentMatrix;
+POS_tdstCompletePosition *g_p_stCurrentMatrix;
 
 /* 0x005036ac */
 struct GLI_tdstInternalGlobalValuesFor3dEngine_ *GLI_BIG_GLOBALS;
@@ -103,45 +98,31 @@ char GLI_PC_g_aszDllFileName[0x104];
 char GLI_PC_g_aszEnumModesDriver[0x20];
 char GLI_PC_g_aszEnumModesDevice[0x20];
 
-/* 0x004A05C0 */
-char GLI_PC_g_aszTexArchiveFileName[0x100] = "BINARY_TEX_GLOBALS.BIN";
-
-/* 0x004A4024 */
-unsigned char GLI_PC_g_aucErrorChannelId = 0xff;
-unsigned char GLI_PC_g_aucRandomPickEnabled;
-
-const float GLI_K_xOne = 1.0f;   /* 0x0049C63C */
-
-const float GLI_K_xOneOver255 = (float)(1.0 / 255.0);   /* 0x0049C638 */
-const float GLI_PRJ_K_xHalf   = 0.5f;                    /* 0x0049C64C */
+/* 0x005166C0 */
+unsigned char VIG_g_bExtendedVignettesEnabled;
 
 unsigned long GLI_PC_g_ulRequestedWidth;
 unsigned long GLI_PC_g_ulRequestedHeight;
 unsigned long GLI_PC_g_ulRequestedBpp;
 
 #include "GLI/sprite.h"
-tdstLensFlareTab GLI_PC_g_stLensFlareTab;   /* 0x005036C0 */
+tdstLensFlareTab g_stLensFlare;   /* 0x005036C0 */
 
 #include "GLI/devinfo.h"
-tdstGliCaps GLI_PC_g_stGliCaps;   /* 0x00503680 */
+tdstGliCaps GLI_g_stCaps;   /* 0x00503680 */
 
-MTH_tdxReal   GLI_PC_g_a3_xWaterDepthColorCoef[3];
-unsigned long GLI_PC_g_ulWaterDepthColorFlags;
+GLI_tdstColor GLI_gsfWaterPlaneFogColor;
+long          bWaterPlaneState;
 
-MTH3D_tdstVector GLI_PC_stSinEffectAmp;
-float GLI_PC_a64_x2CosTable[64];
-long  GLI_PC_a3_lSinEffectFreq[3];
-long  GLI_PC_a3_lSinEffectBase[3];
+MTH3D_tdstVector stSinEffectAmp;
+float a64_fSinTable[64];
+long  a3_lSinEffectFreq[3];
+MTH_tdxReal a3_xSinEffectBase[3];
 MTH_tdxReal a3_lSinRLIAmp[3];
 MTH_tdxReal a3_lSinRLIBase[3];
 MTH_tdxReal GLI_fSinEffectBase;
 
-unsigned short GLI_PC_g_uwOverlayDevice;     /* 0x004B9AAC */
-unsigned short GLI_PC_g_uwOverlayViewport;   /* 0x004B9AB0 */
-void          *GLI_PC_g_hOverlaySemaphore;
-GLI_PC_tdstProgressUi GLI_PC_g_stProgressUi;   /* 0x005163E0 */
-unsigned char *GLI_PC_g_p_ucLoadingScreenBitmap;
-void          *GLI_PC_g_hCdFallbackFile;
+GLI_PC_tdstProgressUi VIG_g_stActualVignette;   /* 0x005163E0 */
 
 /* 0x0050409C */
 char g_cSinusEffectState;
@@ -154,9 +135,4 @@ void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFor3dEngi
 
 struct GLI_tdstMaterial_ *gs_hDefaultMaterial;
 
-unsigned long GLI_PC_g_ulCurrentTextureMemoryChannel;   /* 0x00503D54 */
-
-/* 0x004A7238 */
-unsigned long GLI_PC_g_ulNbDisplayModes;
-
-long GLI_PC_g_lTickBudget;   /* 0x004A7218 */
+unsigned long GLI_gsCurrentMemoryChannel;   /* 0x00503D54 */

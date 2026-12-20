@@ -21,11 +21,11 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
-#include "GAM/GAM_pc.h"
+#include "GAM/Specif/PC_WinMain.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/GAM_types.h"
 #include "GLI/misc_trivial.h"
-#include "GLI/GLI_pc.h"
+#include "GLI/Specif/PC_DllInterface.h"
 #include "ERM/CpaError.h"
 #include "SND/SND.h"
 #include "GLD/GLD_Pub.h"
@@ -37,7 +37,7 @@
 #include "GAM/GAM_userdir.h"
 #include "GAM/GAM_gamedir.h"
 #include "GAM/GAM_errlog.h"
-#include "FIL/FIL_pc.h"
+#include "FIL/Specif/PC_Ini.h"
 #include "PRF.h"
 
 #if defined(WIN32)
@@ -51,7 +51,7 @@ long __cdecl GLI_xIsGliInit(void);
 
 extern void          __cdecl SND_fn_vReleaseDriverSound(void);   /* 0x00453790 */
 extern void          __cdecl SND_fn_vRestoreDriverSound(void);   /* 0x004537A0 */
-extern void          __cdecl GLI_PC_fn_vShowProgressUiIfOverlay(void);
+extern void          __cdecl VIG_fn_vRefreshActualVignette(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeWidth(void);
 extern unsigned long __cdecl GLI_fn_lDisplayModeHeight(void);
 extern long          __cdecl GLI_PC_fn_bApplyDeferredMode(void);
@@ -125,7 +125,7 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int iFlag)
 
     if ( (char)GLI_fn_cWindowedModeIsOptimized() )
     {
-        GAM_PC_fn_vSetDisplaySize(0x140, 200);
+        MAIN_fn_vSetDeviceWidth(0x140, 200);
     }
 
     if ( GLD_bSetFullScreenModeForDevice(hDevice,
@@ -137,22 +137,22 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int iFlag)
         if ( GLD_bSwapDeviceMode(hDevice, iFlag) != 0 )
         {
             gs_ulPauseFlag = 0;
-            if ( (unsigned char)GAM_fn_ucGetEngineMode() != E_EM_ModeStoppingProgram )
+            if ( (unsigned char)fn_eGetEngineMode() != EM_ModeStoppingProgram )
             {
                 GAM_fn_vActualizeAllGameViewportSize();
             }
 
-            switch ( (unsigned char)GAM_fn_ucGetEngineMode() )
+            switch ( (unsigned char)fn_eGetEngineMode() )
             {
                 case 1: case 3: case 5:
-                    GLI_PC_fn_vShowProgressUiIfOverlay();
+                    VIG_fn_vRefreshActualVignette();
                     break;
             }
             return 1;
         }
     }
 
-    GAM_PC_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
+    MAIN_fn_vSetDeviceWidth(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
     return 0;
 }
 
@@ -165,7 +165,7 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int iFlag)
 {
     short hDevice = (short)fn_hGetGLDDevice(0);
 
-    GAM_PC_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
+    MAIN_fn_vSetDeviceWidth(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
 
     if ( GLD_bSetFullScreenModeForDevice(hDevice,
                                          GAM_PC_fn_ulGetDisplayWidth(),
@@ -175,13 +175,13 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int iFlag)
     {
         if ( GLD_bSwapToWindowedMode(hDevice, iFlag) != 0 )
         {
-            if ( (unsigned char)GAM_fn_ucGetEngineMode() != E_EM_ModeStoppingProgram )
+            if ( (unsigned char)fn_eGetEngineMode() != EM_ModeStoppingProgram )
             {
                 GAM_fn_vActualizeAllGameViewportSize();
             }
-            if ( (unsigned char)GAM_fn_ucGetEngineMode() != E_EM_ModePlaying )
+            if ( (unsigned char)fn_eGetEngineMode() != EM_ModePlaying )
             {
-                GLI_PC_fn_vShowProgressUiIfOverlay();
+                VIG_fn_vRefreshActualVignette();
             }
             gs_ulPauseFlag = 1;
             return 1;
@@ -197,7 +197,7 @@ unsigned long __cdecl GAM_PC_fn_vHandleActivateExitToWindowed(int iFlag)
                   out
  ----------------------------------------------------------------------------------------
  */
-unsigned long GAM_PC_fn_vDispatchWmActivate(void)
+unsigned long GAM_PC_fn_ulDispatchWmActivate(void)
 {
     if ( GLI_xIsGliInit() == 0 )
     {
@@ -267,7 +267,7 @@ unsigned long __cdecl GAM_PC_fn_vEnterPauseOnDeactivate(int iReDispatch)
 
     if ( iReDispatch != 0 && ulPauseFlag != 0 )
     {
-        GAM_PC_fn_vDispatchWmActivate();
+        GAM_PC_fn_ulDispatchWmActivate();
     }
 
     g_stEngineStructure.eInputMode = 1;
@@ -289,7 +289,7 @@ int GAM_PC_fn_vRestoreEngineOnActivate(void)
         gs_ulPausePending = 1;
         if ( gs_ulPauseFlagMirror != 0 && gs_ulPauseFlag == 0 )
         {
-            GAM_PC_fn_vDispatchWmActivate();
+            GAM_PC_fn_ulDispatchWmActivate();
         }
         g_stEngineStructure.eInputMode = 0;
         fn_vSetTitle(C_szWndClass);
@@ -315,7 +315,7 @@ void GAM_PC_fn_vResumeAfterFocusReturn(void)
     }
 
     GLI_PC_fn_bApplyDeferredMode();
-    GAM_PC_fn_vSetDisplaySize(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
+    MAIN_fn_vSetDeviceWidth(GLI_fn_lDisplayModeWidth(), GLI_fn_lDisplayModeHeight());
 }
 
 /*
@@ -476,7 +476,7 @@ int GAM_PC_fn_bExitEventOrEndOfGame(void)
     {
         return 1;
     }
-    return GAM_fn_bIsStoppingProgram() & 0xFF;
+    return fn_bEndOfGame() & 0xFF;
 }
 
 /*
@@ -488,10 +488,10 @@ int GAM_PC_fn_bExitEventOrEndOfOneStep(void)
 {
     if ( gs_bEventExit )
     {
-        fn_vChangeEngineMode(E_EM_ModeStoppingProgram);
+        fn_vChangeEngineMode(EM_ModeStoppingProgram);
         return 1;
     }
-    return GAM_fn_bIsDesInitMode() & 0xFF;
+    return fn_bEndOfOneStep() & 0xFF;
 }
 
 /*
@@ -520,7 +520,7 @@ static void fn_vDispatchEvent(const SDL_Event *p_stEvent)
             case 0x22:
                 if ( gs_ulPauseFlag == 0 && gs_ulPausePending != 0 )
                 {
-                    GAM_PC_fn_vDispatchWmActivate();
+                    GAM_PC_fn_ulDispatchWmActivate();
                 }
                 break;
             case 0x25:
@@ -937,7 +937,7 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
 
     MMG_fn_vInit(1);
 
-    fn_vInitEngineWhenInitApplication();
+    GAM_PC_fn_vInitModulesWhenInitApplication();
 
     if ( GAM_fn_bCreateMainWindow(hInstance, iShowCmd) != 0 )
     {

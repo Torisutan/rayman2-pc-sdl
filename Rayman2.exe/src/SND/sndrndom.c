@@ -1,12 +1,10 @@
 #include "SND/sndres.h"
-#include "SND/sndparam_pc.h"
 #include <string.h>
 
 #define C_NEVER_CHOOSEN -2
 #define C_NOTHING_CHOOSEN -1
 
 #include "SND/sndrnd.h"
-#define SND_RT_fn_rGetRandomSnd SND_fn_rGetRandomSnd
 
 tduRefRes SND_fn_tdGetEffectiveResourceRandom(tduRefRes res_random)
 {
@@ -20,8 +18,8 @@ tduRefRes SND_fn_tdGetEffectiveResourceRandom(tduRefRes res_random)
 	uRes = res_random;
 	pRandomList = &(uRes.pstPtr->uRes.stRandom);
 
-	lPreviousResChoosen = C_NEVER_CHOOSEN;
 	lPreviousElementChoosen = C_NEVER_CHOOSEN;
+	lPreviousResChoosen = C_NEVER_CHOOSEN;
 	if (pRandomList->lLastResChoosen >= 0)
 	{
 		SNDLST2_M_StaticGetElementNumber(pRandomList, pRandomElement, pRandomList->lLastResChoosen,i);
@@ -38,7 +36,7 @@ tduRefRes SND_fn_tdGetEffectiveResourceRandom(tduRefRes res_random)
 			 (!pRandomList->bNothingCanBeChosenTwice))
 		lPreviousElementChoosen = C_NOTHING_CHOOSEN;
 
-	rOffset = SND_RT_fn_rGetRandomSnd(C_SNDREAL_1);
+	rOffset = SND_fn_rGetRandomSnd(C_SNDREAL_1);
 
 	bFound = FALSE;
 	if ((rOffset >= pRandomList->rProbNothing) || (lPreviousElementChoosen == C_NOTHING_CHOOSEN))
@@ -115,7 +113,7 @@ struct random_voice_{
 #include "SND/sndmem.h"
 #include "SND/sndplay.h"
 
-SND_tdxHandle SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long prio,void *fn_callback,SND_tdxHandle par_callback)
+SND_tdxHandle SND_fn_lPlayRandom(tduRefRes num_res,struct _SoundParam *par,long prio,void *fn_callback,SND_tdxHandle par_callback)
 {
 	tduRefRes	low_res;
 	random_voice *pstRandomVoice;
@@ -145,7 +143,7 @@ SND_tdxHandle SND_fn_lPlayRandom(tduRefRes num_res,struct SoundParam_ *par,long 
 	return C_PLAY_FAILED;
 }
 
-SndBool SND_CALL SND_fn_bSetParamRandom(SND_tdxHandle voice,struct SoundParam_ *par)
+SndBool SND_CALL SND_fn_bSetParamRandom(SND_tdxHandle voice,struct _SoundParam *par)
 {
 	random_voice *pstRandomVoice = (random_voice *)voice;
 	SoundParam	stSoundParam;
@@ -260,7 +258,7 @@ SndBool SND_fn_bLoadResBinaryRandom(tdstBlockResourceDisk *_pBRDisk,tdstBlockRes
 	return TRUE;
 }
 
-tduRefRes SND_fn_tduGetLowestResourceRandom(tduRefRes uHighRes, struct SoundParam_ *par, SndBool eval)
+tduRefRes SND_fn_tduGetLowestResourceRandom(tduRefRes uHighRes, struct _SoundParam *par, SndBool eval)
 {
 	tduRefRes uResRandom;
 
@@ -273,7 +271,7 @@ tduRefRes SND_fn_tduGetLowestResourceRandom(tduRefRes uHighRes, struct SoundPara
 }
 
 /* 0x00457C80 */
-int __stdcall SND_pc_fn_iSetNodeByteStd(tdstBlockResourceMem *pRes, unsigned char ucVolume)
+int __stdcall SND_PC_fn_iSetNodeByteStd(tdstBlockResourceMem *pRes, unsigned char ucVolume)
 {
     pRes->ucVolume = ucVolume;
     return TRUE;

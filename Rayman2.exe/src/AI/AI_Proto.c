@@ -21,20 +21,19 @@
 #include <string.h>
 
 #include "AI/AI_types.h"
-#include "AI/Brain.h"
 #include "AI/AI_Struc.h"
 #include "AI/AI_Mmg.h"
 #include "AI/AIMacros.h"
 #include "AI/DsgMem.h"
 #include "AI/AI_Proto.h"
 #include "AI/ActConst.h"
+#include "AI/ActTable.h"
 #include "AI/StrIntel.h"
 #include "AI/DsgVarTable.h"
 #include "SAI/SAI.h"
 #include "MMG/MMG_alloc.h"
 #include "GAM/GAM_types.h"
 #include "ERM/CpaError.h"
-#include "MMG/MMG_module.h"
 #include "MMG/CpaMmg.h"
 
 /* 0x004E9728 */
@@ -168,88 +167,58 @@ void __cdecl fn_vInitAILevelMemory(unsigned long ulSize)
     Mmg_M_InitSpecificBlock(AI, E_ucAIBlockLevel, ulSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 }
 
-/* 0x00466800 */
-
-
-
-void __cdecl fn_vFreeAILevelMemory(void)
+void fn_vFreeAILevelMemory(void)
 {
-    Mmg_fn_vFreeBlock(1, g_ucAIModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucAIModuleId]);
-}
-
-/* 0x00466820 */
-
-
-
-void __cdecl fn_vDeleteAILevelMemory(void)
-{
-    Mmg_fn_vDeleteBlock(1, g_ucAIModuleId, g_a_p_stMmgModuleBlocksInfo[g_ucAIModuleId]);
-}
-
-/* 0x00466840 */
-
-
-
-void __cdecl AI_fn_vAIUseFixMemory(void)
-{
-    AI_g_ucMemoryBlockUsed = 0;
+#ifdef MODE_STATIC_MEM_FOR_AI
+	Mmg_M_FreeBlock(AI, E_ucAIBlockLevel);
+#endif
 }
 
 
 
 
-
-
-
-
-
-
-void __cdecl AI_fn_vAIUseLevelMemory(void)
+void fn_vDeleteAILevelMemory(void)
 {
-    AI_g_ucMemoryBlockUsed = 1;
+#ifdef MODE_STATIC_MEM_FOR_AI
+	Mmg_M_DeleteBlock(AI, E_ucAIBlockLevel);
+#endif
 }
 
 
 
 
-
-
-
-
-
-
-
-
-void *__cdecl AI_fn_p_vTrueAlloc(unsigned long ulSize)
+void AI_fn_vAIUseFixMemory(void)
 {
-    void *p_vPointer = NULL;
+ AI_g_ucMemoryBlockUsed = E_ucAIBlockFix;
+}
 
+void AI_fn_vAIUseLevelMemory(void)
+{
+ AI_g_ucMemoryBlockUsed = E_ucAIBlockLevel;
+}
 
+/* 0x4B9B4C */
+unsigned char AI_g_ucDynamicAlloc = FALSE;
 
-    Mmg_fn_v_SetModeAlloc(g_ucAIModuleId, AI_g_ucMemoryBlockUsed, C_ucMmgDefaultChannel);
+void *AI_fn_p_vTrueAlloc(unsigned long ulSize)
+{
+ void *p_vPointer = NULL;
 
-    if (AI_g_ucDynamicAlloc ||
-        (p_vPointer = fn_p_vGenAlloc(ulSize, C_ucMmgDefaultChannel)) == NULL)
-    {
+ M_AIChooseMemoryBlock();
 
-    }
-    memset(p_vPointer, 0, ulSize);
+ if (AI_g_ucDynamicAlloc||(p_vPointer = Mmg_fn_p_vAlloc4Ch(ulSize,C_ucMmgDefaultChannel))==NULL)
+ {
+ }
+ memset(p_vPointer,0,ulSize);
 
-    return p_vPointer;
+ return (p_vPointer);
 }
 
 
-
-
-
-
-
-void __cdecl AI_fn_vTrueFree(void *p_vPointer)
+void AI_fn_vTrueFree(void *p_vPointer)
 {
-
-
-    Mmg_fn_v_SetModeAlloc(g_ucAIModuleId, AI_g_ucMemoryBlockUsed, C_ucMmgDefaultChannel);
-    fn_vGenFree(p_vPointer, C_ucMmgDefaultChannel);
+ M_AIChooseMemoryBlock();
+ Mmg_fn_vFree4Ch(p_vPointer,C_ucMmgDefaultChannel);
 }
 
 
@@ -555,7 +524,7 @@ void __cdecl fn_vReinitAIComport(AI_tdstMind *p_stMind)
 
     if (p_stMind != NULL)
     {
-        AI_tdstIntelligence *p_stReflexOrIntelligence;
+        tdstIntelligence *p_stReflexOrIntelligence;
 
 
         if ((p_stReflexOrIntelligence = AI_M_p_stGetIntelligence(p_stMind)) != NULL)
@@ -657,15 +626,15 @@ AI_tdstDsgMem *__cdecl fn_p_stSimulateAllocDsgMem(
 
 
 
-AI_tdstActionTableEntry *__cdecl fn_p_stSimulateAllocActionTableEntry(
+tdstActionTableEntry *__cdecl fn_p_stSimulateAllocActionTableEntry(
     char **p_ptr,
     unsigned char ucActionTableNbEntry)
 {
-    AI_tdstActionTableEntry *p_stActionTableEntry = NULL;
-    p_stActionTableEntry = (AI_tdstActionTableEntry *)(*p_ptr);
+    tdstActionTableEntry *p_stActionTableEntry = NULL;
+    p_stActionTableEntry = (tdstActionTableEntry *)(*p_ptr);
     memset(*p_ptr, 0,
-           ucActionTableNbEntry * sizeof(AI_tdstActionTableEntry));
-    (*p_ptr) += (ucActionTableNbEntry * sizeof(AI_tdstActionTableEntry));
+           ucActionTableNbEntry * sizeof(tdstActionTableEntry));
+    (*p_ptr) += (ucActionTableNbEntry * sizeof(tdstActionTableEntry));
     return p_stActionTableEntry;
 }
 
@@ -675,19 +644,19 @@ AI_tdstActionTableEntry *__cdecl fn_p_stSimulateAllocActionTableEntry(
 
 
 
-AI_tdstActionTable *__cdecl fn_p_stSimulateAllocActionTable(
+tdstActionTable *__cdecl fn_p_stSimulateAllocActionTable(
     char **p_ptr,
     unsigned char ucActionTableNbEntry)
 {
-    AI_tdstActionTable      *p_stActionTable = NULL;
-    AI_tdstActionTableEntry *p_stEntry       = NULL;
+    tdstActionTable      *p_stActionTable = NULL;
+    tdstActionTableEntry *p_stEntry       = NULL;
     unsigned char            ucNEntry;
 
     if (ucActionTableNbEntry != 0)
     {
-        p_stActionTable = (AI_tdstActionTable *)(*p_ptr);
-        memset(*p_ptr, 0, sizeof(AI_tdstActionTable));
-        (*p_ptr) += sizeof(AI_tdstActionTable);
+        p_stActionTable = (tdstActionTable *)(*p_ptr);
+        memset(*p_ptr, 0, sizeof(tdstActionTable));
+        (*p_ptr) += sizeof(tdstActionTable);
     }
     else
     {
@@ -720,17 +689,17 @@ AI_tdstActionTable *__cdecl fn_p_stSimulateAllocActionTable(
 
 
 
-AI_tdstIntelligence *__cdecl fn_p_stSimulateAllocIntelligence(
+tdstIntelligence *__cdecl fn_p_stSimulateAllocIntelligence(
     char **p_ptr, AI_tdstScriptAI **p_p_stScriptAI,
     unsigned char ucActionTableNbEntry)
 {
-    AI_tdstIntelligence *p_stIntelligence = NULL;
+    tdstIntelligence *p_stIntelligence = NULL;
 
     if ((*p_p_stScriptAI)->ulNbComport != 0)
     {
-        p_stIntelligence = (AI_tdstIntelligence *)(*p_ptr);
-        memset(*p_ptr, 0, sizeof(AI_tdstIntelligence));
-        (*p_ptr) += sizeof(AI_tdstIntelligence);
+        p_stIntelligence = (tdstIntelligence *)(*p_ptr);
+        memset(*p_ptr, 0, sizeof(tdstIntelligence));
+        (*p_ptr) += sizeof(tdstIntelligence);
 
         p_stIntelligence->p_p_stScriptAI = p_p_stScriptAI;
 
@@ -752,7 +721,7 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
         AI_tdstAIModel      *p_stLoadedAIModel;
         AI_tdstMind         *p_stLoadedMind = p_stMindDst;
         AI_tdstScriptAI    **p_p_stScriptAI = NULL;
-        AI_tdstIntelligence *p_stIntelligenceOrReflex = NULL;
+        tdstIntelligence *p_stIntelligenceOrReflex = NULL;
 
         char *ptr = (char *)(p_stMindDst + 1);
 
@@ -764,10 +733,10 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
         p_p_stScriptAI = &AI_M_p_stGetIntelligenceScriptAIModel(p_stLoadedAIModel);
         if (*p_p_stScriptAI != NULL)
         {
-            p_stLoadedMind->p_stIntelligence = (struct AI_tdstIntelligence_ *)
+            p_stLoadedMind->p_stIntelligence = (struct tdstIntelligence_ *)
                 fn_p_stSimulateAllocIntelligence(&ptr, p_p_stScriptAI,
                                                     (*p_p_stScriptAI)->ucActionTableNbEntry);
-            p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stMindSrc->p_stIntelligence;
+            p_stIntelligenceOrReflex = (tdstIntelligence *)p_stMindSrc->p_stIntelligence;
             if (p_stIntelligenceOrReflex != NULL)
             {
                 p_stLoadedMind->p_stIntelligence->ulNoComportInit =
@@ -779,7 +748,7 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
             p_stLoadedMind->p_stIntelligence = NULL;
         }
 
-        p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stMindSrc->p_stIntelligence;
+        p_stIntelligenceOrReflex = (tdstIntelligence *)p_stMindSrc->p_stIntelligence;
         if (p_stIntelligenceOrReflex != NULL)
         {
             p_stLoadedMind->p_stIntelligence->ulNoComportInit =
@@ -790,11 +759,11 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
         p_p_stScriptAI = &AI_M_p_stGetReflexScriptAIModel(p_stLoadedAIModel);
         if (*p_p_stScriptAI != NULL)
         {
-            p_stLoadedMind->p_stReflex = (struct AI_tdstIntelligence_ *)
+            p_stLoadedMind->p_stReflex = (struct tdstIntelligence_ *)
                 fn_p_stSimulateAllocIntelligence(&ptr, p_p_stScriptAI,
                                                     (*p_p_stScriptAI)->ucActionTableNbEntry);
 
-            p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stMindSrc->p_stReflex;
+            p_stIntelligenceOrReflex = (tdstIntelligence *)p_stMindSrc->p_stReflex;
             if (p_stIntelligenceOrReflex != NULL)
             {
                 p_stLoadedMind->p_stReflex->ulNoComportInit =
@@ -832,13 +801,13 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
         }
 
 
-        p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stLoadedMind->p_stIntelligence;
+        p_stIntelligenceOrReflex = (tdstIntelligence *)p_stLoadedMind->p_stIntelligence;
         if (p_stIntelligenceOrReflex)
         {
             p_stIntelligenceOrReflex->p_stCurrentComport = (void *)p_stIntelligenceOrReflex->ulNoComportInit;
             p_stIntelligenceOrReflex->p_stPrevComport = p_stIntelligenceOrReflex->p_stCurrentComport;
         }
-        p_stIntelligenceOrReflex = (AI_tdstIntelligence *)p_stLoadedMind->p_stReflex;
+        p_stIntelligenceOrReflex = (tdstIntelligence *)p_stLoadedMind->p_stReflex;
         if (p_stIntelligenceOrReflex)
         {
             p_stIntelligenceOrReflex->p_stCurrentComport = (void *)p_stIntelligenceOrReflex->ulNoComportInit;

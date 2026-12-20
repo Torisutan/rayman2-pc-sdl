@@ -1,6 +1,10 @@
 #ifndef GLI_UTIL_H
 #define GLI_UTIL_H
 
+#include "MTH/MTH3D.h"
+
+typedef MTH_tdxReal  GLI_tdxValue ;
+
 #define GLI_M_FloatToValue(A)   MTH_M_xFloatToReal(A)
 
 #define GLI_M_LongToValue(A)    MTH_M_xLongToReal( A )

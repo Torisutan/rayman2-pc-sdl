@@ -3,17 +3,34 @@
 #endif
 #include <stdint.h>
 
-#include "MMG/MMG_globals.h"
-#include "MMG/MMG_module.h"
-#include "MMG/MMG_alloc.h"
 #include "ERM/CpaError.h"
+
+#define __DeclareGlobalVariableErrMmg_h__
+#include "MMG/ErrMmg.h"
+#undef __DeclareGlobalVariableErrMmg_h__
+
+#include "MMG/MMG_globals.h"
+#include "MMG/CpaMmg.h"
+#include "MMG/MMG_alloc.h"
 #include "MMG/PrivMmg.h"
 
-#define C_SizeOfOverflowCheckKey            4
+#if !defined(U64) && !defined(NITRO)
 
-#include "MMG/ErrMmg.h"
-#define Mmg_g_ucModuleId                    g_ucMmgModuleId
-#define g_ucMmgModuleId                     Mmg_g_ucModuleId
+#include "SND/snddef.h"
+#ifndef FILE_MODE_C_WIN95
+/* System memory of the MMG blocks from the C runtime (docs/PLAN.md Phase 5, step 3) */
+#include <stdlib.h>
+#define CPA_MALLOC(size)	malloc(size)
+#define CPA_FREE(ptr)		free(ptr)
+#else /* original Win32 */
+#include <crtdbg.h>
+#define CPA_MALLOC(size)	GlobalAlloc(GMEM_FIXED,size)
+#define CPA_FREE(ptr)		GlobalFree(ptr)
+#endif /* FILE_MODE_C_WIN95 */
+
+#endif
+
+#define C_SizeOfOverflowCheckKey            4
 
 #include <string.h>
 #include <stdint.h>
@@ -24,18 +41,11 @@
 #include "MMG/CpaMmg.h"
 #include "MMG/PrivMmg.h"
 
-/* 0x516148 */
-uint8_t MMG_g_ucActiveMode;
-uint8_t MMG_g_bAllocDisabled;
+#include "TMP/TmpMem.h"
+unsigned char TMP_g_ucMemoryBlock;
 TypeCriticalSection g_csMmg;   /* 0x50B0C0 */
 
-#define MMG_POOL_GUARD_DWORD 0xe123456eu
-
-#define MMG_g_ucErrorContext  g_ucMmgModuleId   /* 0x004A11C4 */
-
-#define MMG_g_pHeapRouteTable (g_p_d_stCurrentModeInfo)
-
-/* 0x516148 */
+/* 0x004a3fd4 */
 typedef struct MMG_tdstPoolMeta {
     uintptr_t ulConfig;
     uintptr_t ulEnd;
@@ -52,19 +62,13 @@ typedef struct MMG_tdstPoolMeta {
 #include "MMG/CpaMmg.h"
 #include "MMG/PrivMmg.h"
 
-#define Mmg_g_ucModuleId g_ucMmgModuleId
-
-#define g_d_stCurrentModeInfo ((tdstCurrentModeInfo *)g_p_d_stCurrentModeInfo)  /* 0x50b1e8 */
-
 #include <string.h>
 
 #include "MMG/MMG_globals.h"
-#include "MMG/MMG_module.h"
 #include "MMG/MMG_pubaccess.h"
 #include "MMG/MMG_alloc.h"
 #include "ERM/CpaError.h"
 #include "MMG/CpaMmg.h"
-#include "MMG/PrivMmg.h"
 
 void __cdecl Mmg_fn_vTestMallocIntegrityAt(void *p_vMemBlock)
 {
@@ -75,34 +79,31 @@ void __cdecl Mmg_fn_cCheckAlignmentValidity(void)
 {
 }
 
-/* 0x00404540 */
-void __cdecl Mmg_fn_vWriteOverflowCheckKey(void *pDst)
-{
-    char *p_cTarget = (char *)pDst;
-    char *p_cScan;
-    char *p_cSource;
-    unsigned long ulOverflowCheckKey = MMG_POOL_GUARD_DWORD;
+/* 0x4423B0 */
+void Mmg_fn_vWriteOverflowCheckKey (char * p_cTarget){
+		char * p_cScan;
+		char * p_cSource;
+		unsigned long ulOverflowCheckKey = C_ulOverflowCheckKey;
 
-    for (p_cScan = p_cTarget, p_cSource = (char *)(&ulOverflowCheckKey);
-         p_cScan < p_cTarget + sizeof(uint32_t);
-         p_cScan++, p_cSource++) {
-        *p_cScan = *p_cSource;
-    }
+		for (p_cScan = p_cTarget, p_cSource = (char*) (&ulOverflowCheckKey);
+				p_cScan < p_cTarget+sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree);
+				p_cScan++, p_cSource++){
+			*p_cScan = *p_cSource;
+		}
 }
 
-char __cdecl Mmg_fn_b_cIsItEqualToOverflowCheckKey(const void *pGuard)
-{
-    char *p_cTarget = (char *)pGuard;
-    char *p_cScan;
-    char *p_cSource;
-    unsigned long ulOverflowCheckKey = MMG_POOL_GUARD_DWORD;
+/* 0x4423E0 */
+char Mmg_fn_b_cIsItEqualToOverflowCheckKey (char * p_cTarget){
+		char * p_cScan;
+		char * p_cSource;
+		unsigned long ulOverflowCheckKey = C_ulOverflowCheckKey;
 
-    for (p_cScan = p_cTarget, p_cSource = (char *)(&ulOverflowCheckKey);
-         p_cScan < p_cTarget + sizeof(uint32_t);
-         p_cScan++, p_cSource++) {
-        if (*p_cScan != *p_cSource) break;
-    }
-    return (p_cScan == p_cTarget + sizeof(uint32_t));
+		for (p_cScan = p_cTarget, p_cSource = (char*) (&ulOverflowCheckKey);
+				p_cScan < p_cTarget+sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree);
+				p_cScan++, p_cSource++){
+			if (*p_cScan != *p_cSource) break;
+		}
+		return ((char) (p_cScan == p_cTarget+sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)));
 }
 
 /* 0x00442420 */
@@ -250,55 +251,51 @@ void Mmg_fn_vDeleteBlock (unsigned char ucBlockId, unsigned char ucModuleId, str
 {
     struct tdstBlockInfoPriv_ *p_stMyBlockInfo = p_stMyBlocksInfo+ucBlockId;
 
-    (void)ucModuleId;
-
     CPA_FREE(p_stMyBlockInfo->p_cBeginBlock);
-    p_stMyBlockInfo->p_cBeginBlock = (char *)C_p_cBlockNotValidKey;
+    p_stMyBlockInfo->p_cBeginBlock = C_p_cBlockNotValidKey;
 }
 
-void *__cdecl fn_p_vDynAlloc(uint32_t ulSize, unsigned char ucChannel)
-{
-    uint32_t ulDwordCount;
-    uint32_t *pAlloc;
-    uint32_t *pAligned;
+void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
+        unitAlloc *p_uaMalloc;
+        unsigned long ulMalloc;
 
-    if (ulSize == 0) {
-        return NULL;
-    }
+        if (ulSize == 0){
+                return NULL;
+        }
 
-    Mmg_MEnterCriticalSection();
+		Mmg_MEnterCriticalSection();
 
-    if ((ulSize & 3u) != 0) {
-        ulSize = (ulSize & 0xfffffffcu) + 4u;
-    }
+        Mmg_M_BigBoundSize (ulSize, C_uwAllocSize);
+        ulSize >>= C_uwShiftAllocSize;
+        ulSize += (C_ucMallocHeaderSize + C_ucMallocFooterSize);
 
-    ulDwordCount = (ulSize >> 2) + 1u;
-    pAlloc = (uint32_t *)CPA_MALLOC(ulDwordCount * 4u);
-    pAligned = pAlloc;
-    if (((uintptr_t)pAlloc & 3u) != 0) {
-        pAligned = (uint32_t *)((((uintptr_t)pAlloc) & ~(uintptr_t)3u) + 4u);
-    }
+        p_uaMalloc = (unitAlloc *) CPA_MALLOC (ulSize<<C_uwShiftAllocSize);
+        ulMalloc = (unsigned long) p_uaMalloc;
 
-    if (pAlloc != pAligned) {
-        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbDynAllacationAlignment, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
-    }
+        Mmg_M_BigBoundSize (ulMalloc, C_uwAllocSize);
+        if (p_uaMalloc != (unitAlloc *) ulMalloc){
+			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbDynAllacationAlignment, NULL, ucChannel);
+        }
 
-    if (pAlloc == NULL) {
-        Erm_M_UpdateLastError(Mmg, C_ucErmDefaultChannel, E_uwMmgPbDynAllacateMemory, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
-        Mmg_MLeaveCriticalSection();
-        return NULL;
-    }
+        if (p_uaMalloc == NULL){
+			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbDynAllacateMemory, NULL, ucChannel);
+				Mmg_MLeaveCriticalSection();
+                return (NULL);
+        }
 
-    *pAlloc = ulDwordCount;
-    Mmg_MLeaveCriticalSection();
-    return pAlloc + 1;
+        *p_uaMalloc = (unitAlloc)ulSize;
+
+		Mmg_MLeaveCriticalSection();
+        return ( (void *) (p_uaMalloc + C_ucMallocHeaderSize) );
 }
 
-void __cdecl fn_vDynFree(void *pUser, unsigned char ucChannel)
-{
-    Mmg_MEnterCriticalSection();
-    CPA_FREE((uint8_t *)pUser - 4);
-    Mmg_MLeaveCriticalSection();
+void fn_vDynFree (void *p_vMemBlock, unsigned char ucChannel){
+		Mmg_MEnterCriticalSection();
+		{
+
+			CPA_FREE (((unitAlloc *)p_vMemBlock) - C_ucMallocHeaderSize);
+		}
+		Mmg_MLeaveCriticalSection();
 }
 
 /* 0x00442770 */
@@ -367,7 +364,7 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
 /* 0x00442850 */
 void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
-        tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) ((tdstCurrentModeInfo *) g_p_d_stCurrentModeInfo)[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
+        tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
 
         if (ulSize == 0){
                 return NULL;
@@ -505,8 +502,8 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 }
 
 /* 0x00442A70 */
-void __cdecl fn_vStaFree (void *p_vMemBlock, uint32_t ulChannel){
-        tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) ((tdstCurrentModeInfo *) g_p_d_stCurrentModeInfo)[(unsigned char)ulChannel].p_vTdstBlockInfoOrTdstDynInfo;
+void __cdecl fn_vStaFree (void *p_vMemBlock, unsigned char ucChannel){
+        tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
         unitAlloc * p_uaNextFree;
         unitAlloc * p_uaSizeMalloc;
         unitAlloc *p_uaAfterFreeSpace;
@@ -1004,10 +1001,10 @@ void Mmg_fn_vWhereIs (void * p_vPtr, unsigned short *p_uwModuleBlockId, void ** 
 /* 0x00443280 */
 void *__cdecl Mmg_fn_p_vGiveTheBeginingAddress(unsigned short uwModuleBlockId)
 {
-	unsigned char ucModuleId = uwModuleBlockId>>8;
-	unsigned char ucBlockId = uwModuleBlockId & 0xFF;
+	unsigned char ucModuleId = (unsigned char)(uwModuleBlockId>>8);
+	unsigned char ucBlockId = (unsigned char)(uwModuleBlockId & 0xFF);
 
-	return (((tdstBlockInfo *)g_a_p_stMmgModuleBlocksInfo[ucModuleId])[ucBlockId].p_cBeginBlock);
+	return ((g_a_p_stMmgModuleBlocksInfo[ucModuleId])[ucBlockId].p_cBeginBlock);
 }
 
 /* 0x004432B0 */
@@ -1027,7 +1024,7 @@ unsigned char __cdecl Mmg_fn_ucGiveChannelId(unsigned long ulThreadId,
     {
         if ((p_stChannelInfo->ulThreadId == ulThreadId) &&
             (p_stChannelInfo->ucGroupId == ucGroupId)) {
-            bFound = 0xFF;
+            bFound = C_ucTrue;
         } else {
             ucI++;
             p_stChannelInfo++;
@@ -1046,9 +1043,11 @@ unsigned char __cdecl Mmg_fn_ucGiveChannelId(unsigned long ulThreadId,
     return ucI;
 }
 
-void __cdecl Mmg_fn_vReleaseChannelId(unsigned char ucChannelId)
-{
-    g_stGeneralChannelInfo.d_stTabChannelInfo[ucChannelId].ucGroupId = C_ucMmgInvalidGroup;
+void Mmg_fn_vReleaseChannelId(unsigned char ucChannelId) {
+
+	tdstChannelInfo * p_stChannelInfo = g_stGeneralChannelInfo.d_stTabChannelInfo+ucChannelId;
+
+	p_stChannelInfo->ucGroupId = C_ucMmgInvalidGroup;
 }
 
 /* 0x00443360 */
@@ -1056,11 +1055,10 @@ void __cdecl Mmg_fn_v_SetModeAlloc(uint8_t ucModuleId,
                               uint8_t ucNewMode,
                               unsigned char ucChannel)
 {
-    (((tdstCurrentModeInfo *)g_p_d_stCurrentModeInfo)[ucChannel]).ucMode = ucNewMode;
-    (((tdstCurrentModeInfo *)g_p_d_stCurrentModeInfo)[ucChannel]).ucModuleId = ucModuleId;
-    if (ucNewMode != 0xff) {
-        (((tdstCurrentModeInfo *)g_p_d_stCurrentModeInfo)[ucChannel]).p_vTdstBlockInfoOrTdstDynInfo =
-            (void *)(g_a_p_stMmgModuleBlocksInfo[ucModuleId] + ucNewMode);
+    (g_d_stCurrentModeInfo[ucChannel]).ucMode = (ucNewMode);
+    (g_d_stCurrentModeInfo[ucChannel]).ucModuleId = ucModuleId;
+    if ((ucNewMode) != E_ucDynamic){
+        (g_d_stCurrentModeInfo[ucChannel]).p_vTdstBlockInfoOrTdstDynInfo = (void *) (g_a_p_stMmgModuleBlocksInfo[ucModuleId]+ucNewMode);
     }
 }
 
@@ -1069,8 +1067,7 @@ void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel)
 {
     unsigned char ucI;
 
-    g_p_d_stCurrentModeInfo =
-        (uint8_t *)CPA_MALLOC((unsigned long)ucMaxNbChannel * 8);
+    g_d_stCurrentModeInfo = (struct tdstCurrentModeInfo_ *) CPA_MALLOC (ucMaxNbChannel * sizeof (struct tdstCurrentModeInfo_));
 
     g_stGeneralChannelInfo.d_stTabChannelInfo =
         (struct tdstChannelInfo_ *)CPA_MALLOC(ucMaxNbChannel * sizeof (struct tdstChannelInfo_ ));
@@ -1096,8 +1093,8 @@ void __cdecl Mmg_fn_vStopMmgModule(void)
 
     Mmg_MDeleteCriticalSection();
 
-    CPA_FREE(g_p_d_stCurrentModeInfo);
-    g_p_d_stCurrentModeInfo = NULL;
+    CPA_FREE(g_d_stCurrentModeInfo);
+    g_d_stCurrentModeInfo = NULL;
 
     CPA_FREE(g_stGeneralChannelInfo.d_stTabChannelInfo);
     g_stGeneralChannelInfo.d_stTabChannelInfo = NULL;

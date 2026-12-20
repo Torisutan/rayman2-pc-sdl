@@ -54,11 +54,11 @@ short __cdecl INO_PC_wReleaseDeviceSlot(INO_tdstDevice *pDevice);
 short __cdecl INO_PC_wRefreshDeviceCaps(INO_tdstDevice *pDevice);
 
 /**********************************************************************************************/
-/* Name: INO_PC_ulTranslateScanCodeToAscii */
+/* Name: INO_PC_wTranslateScanCodeToAscii */
 /* Goal: Character of a key code in the current keyboard layout, no modifier applied, */
 /*       0 for a key without one */
 /**********************************************************************************************/
-unsigned int __cdecl INO_PC_ulTranslateScanCodeToAscii(unsigned int uiKey, INO_tdstDevice *pDevice);
+unsigned int __cdecl INO_PC_wTranslateScanCodeToAscii(unsigned int uiKey, INO_tdstDevice *pDevice);
 
 /**********************************************************************************************/
 /* Name: INO_fn_wReadMouseSDL */

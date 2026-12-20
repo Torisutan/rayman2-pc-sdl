@@ -25,17 +25,14 @@
 #include "MEC/dnmdynam.h"
 #include "HIE/HieSpObj.h"
 
-/* 0x0040FF90 */
-MTH3D_tdstVector *__cdecl PLA_fn_stGetLinearSpeedVector(HIE_tdstSuperObject *p_stSuperObject, short sLastFrame);
-MTH3D_tdstMatrix *__cdecl PLA_fn_stGetAngularSpeedMatrix(HIE_tdstSuperObject *p_stSuperObject, short sLastFrame);
+#include "GAM/PlayAnim/PlayAnim.h"
 
 #include "GAM/ia_dnm.h"
 #include "MEC/MecBase.h"
 
 #include "GLI/Material.h"
 #include "INT/IntersGO.h"
-extern void GEO_vGetFaceSurfaceSpeed(ACP_tdxHandleOfObject hObject, ACP_tdxIndex xElement,
-                                     ACP_tdxIndex xFace, MTH3D_tdstVector *p_vSpeed);
+#include "GEO/GeoObj.h"
 
 /* 0x00411CF0 */
 void __cdecl fn_vGetScrollSpeedMatCollided(HIE_tdstSuperObject *p_stSuperObj, MTH3D_tdstVector *p_stVector,
@@ -116,7 +113,7 @@ void __cdecl fn_vGetScrollSpeedMatCollided(HIE_tdstSuperObject *p_stSuperObj, MT
 
         hVisualSet = PO_fn_hGetVisualSet(p_stPhysicalObject);
 
-        GLI_vGetVisualSetLOD(hVisualSet, 0, &xThreshold, (void **)&hObject);
+        GLI_vGetVisualSetLOD(hVisualSet, 0, &xThreshold, &hObject);
 
         {
             MTH3D_tdstVector vXYZSpeed, vGlobalSpeed;
@@ -198,7 +195,7 @@ HIE_tdstSuperObject *fn_hSuperObjectGetLastCollidedCharacter(HIE_tdstSuperObject
 
 	p_stObjectCollided=DNM_M_p_stObstacleGetObject(DNM_M_p_stReportGetCharacter(p_stDynamReport));
 
-	while (p_stObjectCollided && (p_stObjectCollided->ulTypeOfLinkedObject != HIE_C_ulActor)) {
+	while (p_stObjectCollided && (HIE_fn_ulGetSuperObjectType(p_stObjectCollided) != HIE_C_ulActor)) {
 
 		p_stObjectCollided = HIE_fn_hGetSuperObjectFather(p_stObjectCollided);
 	}
@@ -212,7 +209,7 @@ HIE_tdstSuperObject *fn_hSuperObjectGetLastCollidedCharacter(HIE_tdstSuperObject
 }
 
 /* 0x00412020 */
-void InitArrayOfDynamicFunction(struct DNM_tdstDynamics_* (**p_fnDynamicFunction)(struct DNM_tdstDynamics_*,HIE_tdxHandleToSuperObject,struct DNM_stParsingDatas *,DNM_tdxHandleToMecIdentityCard,MTH_tdxReal) )
+void InitArrayOfDynamicFunction(struct DNM_stDynamics* (**p_fnDynamicFunction)(struct DNM_stDynamics*,HIE_tdxHandleToSuperObject,struct DNM_stParsingDatas *,DNM_tdxHandleToMecIdentityCard,MTH_tdxReal) )
 {
 	p_fnDynamicFunction[DNM_eCamera] = DNM_p_stDynamicsCameraMechanics;
 	p_fnDynamicFunction[DNM_eBase] = MEC_p_stDynamicsBaseMechanics;
@@ -266,7 +263,7 @@ void __cdecl fn_vMakeCharacterThink(HIE_tdstSuperObject *p_stSuperObj)
         return;
     if ((h_Brain = M_GetMSHandle(p_stSuperObj, Brain)) == NULL)
         return;
-    if ((p_stMind = AI_M_pstGetMindOfBrain(h_Brain)) == NULL)
+    if ((p_stMind = M_pstGetMindOfBrain(h_Brain)) == NULL)
         return;
 
     fn_v3dDataUpdateMainBrainCounter(M_GetMSHandle(p_stSuperObj, 3dData));
@@ -276,7 +273,7 @@ void __cdecl fn_vMakeCharacterThink(HIE_tdstSuperObject *p_stSuperObj)
     {
 
         if ((h_Brain = M_GetMSHandle(p_stSuperObj, Brain)) != NULL)
-            if ((p_stMind = AI_M_pstGetMindOfBrain(h_Brain)) != NULL)
+            if ((p_stMind = M_pstGetMindOfBrain(h_Brain)) != NULL)
                 fn_bDoIntelligencePerso(p_stSuperObj);
     }
 }
@@ -313,6 +310,8 @@ void __cdecl fn_vMakeCharacterMechanicallyReact(HIE_tdstSuperObject *p_stSuperOb
         fn_vDynamSetUsedMechanics(h_Dynam, DNM_fn_eIdentityCardGetType(h_IdentityCard));
     }
 }
+
+char gcGlobAleat = 0;   /* 0x4A7070 */
 
 void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj)
 {

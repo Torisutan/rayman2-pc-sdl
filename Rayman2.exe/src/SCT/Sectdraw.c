@@ -1,5 +1,7 @@
 #include <malloc.h>
 #include "GLI/light.h"
+#include "GEO/Culling.h"
+#include "GEO/GeoBdVol.h"
 #include "MTH/MTH3D.h"
 #include "GAM/GAM_types.h"
 #include "GAM/Actions/StdGame.h"
@@ -16,6 +18,15 @@
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #define GEO_C_lCullingOut_PC 0x00
+
+/* 0x004A1FB4 */
+static BOOL bNotCreateDefaultMaterial = TRUE;
+
+/* 0x0044ADB0 */
+void SCT_fn_vInitMaterialForGoThrough(void)
+{
+	bNotCreateDefaultMaterial = TRUE;
+}
 
 /* 0x0044ADC0 */
 void SECT_fn_vSendDynamicLightsOfASector(
@@ -40,8 +51,8 @@ void SECT_fn_vSendDynamicLightsOfASector(
 }
 
 /* 0x0044ADF0 */
-void __cdecl SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
-	void	*_p_stVpt,
+void SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
+	struct GLD_tdstViewportAttributes_ *_p_stVpt,
 	HIE_tdstSuperObject *_hSprObjSector)
 {
 	SECT_tdxHandleOfSectorObject					hSectorObject;
@@ -228,13 +239,10 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 	return lCullingResult;
 }
 
-/* 0x0044B1B0 */
-extern unsigned char GAM_g_bInGameMenu;
+#include "GAM/GAM_globals.h"
 #include "GLI/light.h"
-extern void __cdecl GEO_vSetZFar(float xZ);
-extern void __cdecl GEO_vSetZFarTransparencyZone(float xZ);                        extern void __cdecl SHW_fn_vDrawShadow(void *p_stVpt, void *p_stSuperObject,
-                                                       void *p_stSectorSuperObject,
-                                                       unsigned long ulDrawMask);
+#include "GEO/Culling.h"
+#include "SHW/ShwFunct.h"
 
 #include "GLI/GLI_Defn.h"
 
@@ -249,7 +257,7 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(void *_p_stAbsolutePositionOfCa
 	long lDrawmaskOfCharacter;
 	unsigned long ulCustomBits ;
 
-	if (_lCullingResult == GEO_C_lCullingOut && !GAM_g_bInGameMenu) {
+	if (_lCullingResult == GEO_C_lCullingOut && !g_bInGameMenu) {
 
 		LST2_M_DynamicForEachElementOf(&(hSectorObject->stListOfCharacters), hCharacter, xI)
 		{
@@ -273,7 +281,7 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(void *_p_stAbsolutePositionOfCa
 		lDrawmaskOfCharacter = HIE_fn_lGetSuperObjectDrawMask(hCharacterSO);
 		ulCustomBits = fn_ulStandardGameGetCustomBitsSO(hCharacterSO) ;
 
-		if ((!GAM_g_bInGameMenu) || (ulCustomBits & GAM_C_CustBitUnfreezable))
+		if ((!g_bInGameMenu) || (ulCustomBits & GAM_C_CustBitUnfreezable))
 
 		if ( lDrawmaskOfCharacter & GLI_C_lDrawNothing )
 		{
@@ -308,8 +316,12 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(void *_p_stAbsolutePositionOfCa
 }
 
 /* 0x0044B2E0 */
-void SCT_fn_vSendSectorWhereIAmToViewport(void *_p_stAbsolutePositionOfCamera, void *_p_stVpt,
-                                          void *_hSprObjSector, long _lDrawMask)
+void SCT_fn_vSendSectorWhereIAmToViewport(
+	MTH3D_tdstVector *_p_stAbsolutePositionOfCamera,
+  struct GLD_tdstViewportAttributes_ *_p_stVpt,
+  HIE_tdstSuperObject *   _hSprObjSector ,
+  long _lDrawMask
+)
 {
 	ACP_tdxIndex									xI;
 	SECT_tdxHandleOfSectorObject					hSectorObject;
@@ -327,14 +339,14 @@ void SCT_fn_vSendSectorWhereIAmToViewport(void *_p_stAbsolutePositionOfCamera, v
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 	HIE_fn_bInitCameraMatrixStack(_p_stVpt);
 
-	if (!GAM_g_bInGameMenu)
+	if (!g_bInGameMenu)
 	{
 
 		a_lCullingResultArray[0] = SCT_fn_lSendSectorToViewportStatic(_p_stAbsolutePositionOfCamera,_p_stVpt,_hSprObjSector,_lDrawMask);
 
 	}
 
-	if (!GAM_g_bInGameMenu)
+	if (!g_bInGameMenu)
 	{
 
 	LST2_M_StaticForEachElementOf(&(hSectorObject->stListOfSectorsInGraphicInteraction),hGraphicInteractionChild,xI)
@@ -353,7 +365,7 @@ void SCT_fn_vSendSectorWhereIAmToViewport(void *_p_stAbsolutePositionOfCamera, v
 	LST2_M_StaticForEachElementOf(&(hSectorObject->stListOfSectorsInGraphicInteraction),hGraphicInteractionChild,xI)
 	{
 
-		if ((GAM_g_bInGameMenu) || ( !( (g_stEngineStructure.cCameraMode != C_CamModeLook) && (hGraphicInteractionChild->cDisplayMode == C_SECT_ModeLookOnly) ) ))
+		if ((g_bInGameMenu) || ( !( (g_stEngineStructure.cCameraMode != C_CamModeLook) && (hGraphicInteractionChild->cDisplayMode == C_SECT_ModeLookOnly) ) ))
 		{
 				SCT_fn_vSendSectorToViewportDynamic(_p_stAbsolutePositionOfCamera,
 													_p_stVpt,

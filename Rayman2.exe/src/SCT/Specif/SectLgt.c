@@ -34,7 +34,7 @@
 extern HIE_tdstSuperObject *SECT_hFatherSector;
 
 /* the viewport's light count (GLI/Light.c) */
-extern int g_lActiveLightCount;
+extern int gs_CurrentNumberOfLightInViewport;
 
 /* The sector's lights for the map sent to the viewport, each active for the objects drawn next
    (the character draw sets the table again: GLI_vResetTableOfActiveLightsForChar); the draw
@@ -61,7 +61,7 @@ short __cdecl SECT_fn_xSendStaticLightsToViewportForMap(void *_p_stVpt, HIE_tdst
 		GLI_xGetLightState(hStaticLight, &bOnOff);
 		if ((GLI_ucGetObjectLighted(hStaticLight) & GLI_C_LightMap) && bOnOff)
 		{
-			lIndex = g_lActiveLightCount;
+			lIndex = gs_CurrentNumberOfLightInViewport;
 			if (lIndex == C_lMaxLightInViewport)
 				break;
 			GLI_vAddLightToViewport((struct GLD_tdstViewportAttributes_ *)_p_stVpt, hStaticLight);

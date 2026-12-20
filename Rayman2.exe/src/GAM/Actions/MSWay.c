@@ -1,7 +1,7 @@
 #include <string.h>
 #include "AI/WPgraphe.h"
 #define D_MSWay_StructureDefine
-#include "GAM/MSWay.h"
+#include "GAM/Actions/MSWay.h"
 #include "GAM/GAM_globals.h"
 #include "ERM/CpaError.h"
 #include "GAM/GAM_types.h"
@@ -17,9 +17,6 @@ unsigned long __cdecl fn_ulMSWaySizeOf(void)
 #include "GAM/Macros.h"
 
 #include "GAM/ZeMem.h"
-
-extern MS_tdxHandleToMSWay fn_h_MSWayRealAlloc(void);       /* 0x00416E60 */
-extern unsigned long __cdecl fn_ulMSWaySizeOf(void);        /* 0x00412BD0 */
 
 /* 0x00416DF0 */
 void fn_vMSWayAlloc(struct tdstEngineObject_ *p_stObject)
@@ -63,7 +60,7 @@ void fn_vMSWayFree(struct tdstEngineObject_ *p_stObject)
 }
 
 /* 0x00416F10 */
-void fn_vMSWayInit(struct tdstEngineObject_ *p_stObject,int eObjectInit)
+void fn_vMSWayInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit)
 {
   MS_tdxHandleToMSWay hMSWay;
 
@@ -79,7 +76,7 @@ void fn_vMSWayInit(struct tdstEngineObject_ *p_stObject,int eObjectInit)
 }
 
 /* 0x00416F80 */
-void fn_vMSWayDesinit(struct tdstEngineObject_ *p_stObject,int eObjectInit)
+void fn_vMSWayDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit)
 {
   MS_tdxHandleToMSWay hMSWay;
 

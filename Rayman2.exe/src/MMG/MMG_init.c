@@ -19,8 +19,90 @@ MMG_PC_tduLcgPool MMG_PC_g_uLcgPool;   /* 0x00510EA0 */
 
 #define g_ucMMGChannelMax  SNA_g_lProtectionGate
 
-/* 0x00510BC0 */
-char MMG_PC_g_a_cModuleName[48];
+/* 0x004A1268 */
+char MMG_PC_g_a_szModule[MMG_PC_C_NbModule + 1][sizeof(MMG_PC_tdstModule)] = {
+    "KERNEL32.DLL", "USER32.DLL", "PSAPI.DLL", "ADVAPI32.DLL", "GDI32.DLL", "VERSION.DLL", "WINMM.DLL", ""
+};
+
+/* 0x004A13D0 */
+MMG_PC_tdstImport MMG_PC_g_a_stImport[MMG_PC_C_NbImport + 1] = {
+
+    { 0x522249B7UL, 16, "\xc5\xd7\x94\x8f\x3d\xe8\xc3\x90\x83\x4c\x27\xce\x94\x90\x33\x0b", 0, 0, { 0 } },
+
+    { 0x4A1C1056UL, 21, "\xac\xa8\x5f\x47\x16\xad\xa0\x7f\x4a\x2a\xef\xe7\xa2\x7d\x51\x02\x09\xcd\x75\x50\x43", 0, 0, { 0 } },
+
+    { 0x23FA8301UL, 17, "\xc5\xbe\xb2\x9e\x63\x23\x04\xf4\xc6\x95\x76\x35\x01\xdc\xb5\x8a\x61", 0, 0, { 4, 6 } },
+
+    { 0x5D2545ECUL, 25, "\x00\xe8\xd0\x89\x40\xeb\xe0\x91\x5f\x1e\xf3\xac\x68\x5d\x2a\xf4\x8f\x61\x30\x08\xcc\x78\x47\x02\xe8", 0, 0, { 0 } },
+
+    { 0x2E673CE2UL, 10, "\x55\x63\xad\xbf\x2f\x39\x81\xc3\xf2\x1c", 0, 0, { 4 } },
+
+    { 0x6B5FF7FBUL, 12, "\xaf\x6a\x61\x71\x4e\x41\x71\x26\x1d\x26\x02\xe1", 0, 0, { 6 } },
+
+    { 0x716B14DFUL, 10, "\x25\x2a\x3a\x22\x37\x02\x2d\x1a\x29\x1b", 0, 0, { 6 } },
+
+    { 0x7E23565BUL, 8, "\x60\x2f\xc7\x59\x1f\xb3\x51\x0c", 0, 0, { 6, 4 } },
+
+    { 0x5A151926UL, 11, "\x80\x3c\xf8\xab\x6f\x4d\x17\x9f\x53\x09\xd4", 0, 0, { 4, 6 } },
+
+    { 0x3124E9C7UL, 9, "\x85\x53\x31\x3b\x1f\x13\x05\xef\xfb", 0, 0, { 0 } },
+
+    { 0x5862A308UL, 8, "\xf9\x08\xfe\xfd\xd5\x24\x33\x24", 0, 0, { 4, 3 } },
+
+    { 0x36840F8BUL, 11, "\xd7\x38\xa7\xd9\x1d\x74\xd5\x0e\x86\xc8\x01", 0, 0, { 4, 6 } },
+
+    { 0x16A0AA98UL, 14, "\x91\xdd\x7a\x22\x83\x2c\xa3\x0c\xcd\x51\xc0\x60\xef\x72", 0, 0, { 6 } },
+
+    { 0x136B44DDUL, 15, "\xdf\x83\xd2\x2c\x81\xd9\x3e\x6f\xee\x4d\x82\xe9\x2f\xaa\xf3", 0, 0, { 0 } },
+
+    { 0x03D350CAUL, 23, "\xcb\xc3\xa3\x6e\x3b\xf8\xc3\xa6\x70\x39\x24\xf7\xc3\x9a\x6d\x3f\xbd\xb9\x93\x5a\x3e\x03\xcc", 0, 0, { 0 } },
+
+    { 0x20176A95UL, 13, "\xc2\x9b\xa1\x68\x89\x6b\x7b\x65\x8b\x57\x55\x41\x54", 0, 0, { 0 } },
+
+    { 0x6786BF52UL, 21, "\x4a\x1b\x57\x86\x9e\x9e\xd2\xf9\x14\x1f\x39\x5e\x96\xa8\xb2\xd5\x0d\x37\x50\x4e\x54", 0, 0, { 0 } },
+
+    { 0x6F8A89A6UL, 23, "\x74\xcd\xcd\xde\xf8\x2b\x2c\x5d\x56\x9c\xa5\xd0\xf2\x02\x30\x15\x53\x6a\x98\x8c\xc0\xcf\xd4", 0, 0, { 0 } },
+
+    { 0x3C064F6FUL, 11, "\x77\x63\x2e\xc6\xdd\xa4\x65\x39\xe5\xb6\x6d", 0, 0, { 4, 3, 6 } },
+
+    { 0x7D36345FUL, 24, "\xd6\x58\x16\xcb\x93\x2d\x19\xc9\x82\x3a\xf9\xa7\x63\x1a\x8c\x3e\x16\xe4\xca\x6c\x22\xea\xa0\x54", 0, 0, { 0 } },
+
+    { 0x47026508UL, 14, "\x3d\xe8\xa8\x67\xf4\xcd\x90\x7b\xc7\xbc\x5e\x1e\xea\x96", 0, 0, { 0 } },
+
+    { 0x43510DB5UL, 13, "\x12\x28\x53\x5d\x75\x79\x87\xbd\x54\xb4\xad\xc6\xc6", 0, 0, { 0 } },
+
+    { 0x23099E7DUL, 13, "\x50\x34\x0f\x0a\xe7\xd2\xf6\x5d\xb5\x7e\x65\x4c\x1f", 0, 0, { 0 } },
+
+    { 0x15CA36B0UL, 12, "\x2b\x9e\x48\x0e\xbe\x9c\xf3\x31\x90\x60\x04\xc7", 0, 0, { 0 } },
+
+    { 0x2B07E712UL, 13, "\xb4\x95\x68\x2c\xf1\x01\xc2\xba\xa4\x6a\x3e\x04\xfe", 0, 2, { 2, 2, 2, 2, 2 } },
+
+    { 0x5BF861FAUL, 18, "\x1e\xc4\x4c\x01\x77\x2c\xb6\x7f\x16\x99\x46\xa9\x64\xf6\xb8\x5c\xee\x91", 0, 2, { 2, 2, 2, 2, 2 } },
+
+    { 0x00BE2656UL, 12, "\xc0\x5d\x19\xd2\xb8\x5b\x0e\xdc\x8d\x58\x21\xe7", 0, 0, { 1, 6, 3, 4 } },
+
+    { 0x7770088EUL, 11, "\xdc\x0b\x01\xe6\xf6\xf0\xde\xd9\xaf\xc3\xc5", 0, 0, { 4, 3, 1, 6, 5 } },
+
+    { 0x0FF5A945UL, 17, "\x33\x17\xe2\xb6\xa5\x95\x6b\x4c\x40\x37\x31\xe9\xee\xc3\xc3\x8f\x6d", 0, 0, { 0 } },
+
+    { 0x7453F4BAUL, 18, "\x61\x1a\x08\xc9\xb3\xad\x75\x60\x32\x21\x06\xe4\xa4\x9e\x7c\x3c\x31\x26", 0, 0, { 0 } },
+
+    { 0x1DEB1B12UL, 18, "\x6e\x5a\x09\x07\xa4\x69\x40\x26\xe1\xa9\x8f\x5e\x2b\xe2\xb1\x82\x5a\xf6", 0, 0, { 6 } },
+
+    { 0x0E6AA5E6UL, 26, "\xc8\x26\x6f\xad\x42\x7f\xfe\x1a\xb1\xe5\x68\xc1\xfe\x82\xcf\x3a\x70\xed\x3d\x9a\x23\x42\xb9\xef\x6f\xa6", 0, 0, { 0 } },
+
+    { 0x5E8794BDUL, 12, "\x84\xdb\xef\x3d\x57\x78\x8e\xc2\xbe\x09\x27\x85", 0, 0, { 6 } },
+
+    { 0x287F1AA2UL, 11, "\xeb\x48\xbe\xf3\x71\xab\x0b\x81\xcd\x08\x67", 0, 0, { 0 } },
+
+    { 0x210E9F7BUL, 11, "\x53\x2e\x2c\xe9\xfd\xe9\xcf\xaf\xb9\x9e\x93", 0, 0, { 0 } },
+
+    { 0x4CD2296EUL, 16, "\xdc\x50\xc7\x25\xec\x4a\xf2\x8a\xe6\x89\x07\x93\x16\x8b\x1e\xaa", 0, 0, { 0 } },
+
+    { 0 }
+};
+
+char MMG_PC_g_a_cModuleName[48];	/* 0x00510BC0 */
 
 void *MMG_PC_g_pvFindIatResume;          /* 0x00510DF4 */
 void *MMG_PC_g_pvFindIatExit;            /* 0x00510C34 */
@@ -120,22 +202,14 @@ static __inline unsigned long MMG_PC_fn_ulFindExportRva(unsigned long hModule,
     return 0;
 }
 
-#pragma optimize("y", off)
-
 /* 0x004B72E0 */
-void *MMG_PC_g_pvKernel32Base;
+void *MMG_PC_g_pvKernel32Base = NULL;
 
 void *MMG_PC_g_pvFindKernel32Resume;     /* 0x00510DDC */
 void *MMG_PC_g_pvFindKernel32Exit;       /* 0x00510C1C */
 
-#pragma optimize("", on)
-
-#pragma optimize("y", off)
-
 void *MMG_PC_g_pvResolveModuleApiResume;    /* 0x00510DE0 */
 void *MMG_PC_g_pvResolveModuleApiExit;      /* 0x00510C20 */
-
-#pragma optimize("", on)
 
 void *MMG_PC_g_pvCheckToolhelpResume;    /* 0x00510DD8 */
 void *MMG_PC_g_pvCheckToolhelpExit;      /* 0x00510C18 */
@@ -145,9 +219,7 @@ void *MMG_PC_g_pvCheckToolhelpExit;      /* 0x00510C18 */
 #include "GLI/Init_Gli.h"
 
 #ifndef RAYMAN2_NO_PROTECTION   /* LCG, code pool, process enumeration, CD check */
-#pragma optimize("y", off)
-#pragma optimize("", on)
-
+/* 0x00448E30 */
 static __inline unsigned int lcg_next(unsigned int seed)
 {
     unsigned int s = seed ^ 0x75bd924u;
@@ -163,25 +235,14 @@ static __inline unsigned int lcg_next(unsigned int seed)
 void *MMG_PC_g_pvCountToolhelpResume;    /* 0x00510DD4 */
 void *MMG_PC_g_pvCountToolhelpExit;      /* 0x00510C14 */
 
-#pragma optimize("y", off)
-
 void *MMG_PC_g_pvCountPsapiResume;       /* 0x00510DD0 */
 void *MMG_PC_g_pvCountPsapiExit;         /* 0x00510C10 */
 
 void *MMG_PC_g_pvIatDeltaResume;         /* 0x00510DE4 */
 void *MMG_PC_g_pvIatDeltaExit;           /* 0x00510C24 */
 
-#pragma optimize("", on)
-
 void *MMG_PC_g_pvCountExportersResume;   /* 0x00510DCC */
 void *MMG_PC_g_pvCountExportersExit;     /* 0x00510C0C */
-
-#pragma optimize("y", off)
-
-#pragma optimize("", on)
-
-#pragma optimize("y", off)
-#pragma optimize("", on)
 
 /* 0x00511404 */
 void *MMG_PC_g_pvNopGateResume;
@@ -1025,9 +1086,6 @@ L_epi:;
 void GAM_PC_fn_vFreeMmgTableAndHelperDll(void)
 {
 #ifndef RAYMAN2_NO_PROTECTION   /* table and PSAPI handle of the protection's private imports */
-    /* 0x0049C080 */
-    typedef void (__stdcall *pfn_iat_t)(void *);
-
     unsigned int *p_ulMMGTable = MMG_PC_g_p_ulMMGTable;   /* 0x00510BA4 */
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#6) */

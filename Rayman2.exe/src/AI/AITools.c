@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "acp_base.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH_xNeg.h"
 
@@ -16,23 +17,23 @@
 #include "AI/WPWayPt.h"
 #undef _WP_D_WAYPOINT_FRIEND_
 
-#include "GAM/cineinfo.h"
+#include "GAM/Actions/cineinfo.h"
 
-char *__cdecl fn_szGetStringFromTextOrStringParam(AI_tdstGetSetParam *p_stValue)
+char *__cdecl fn_szGetStringFromTextOrStringParam(tdstGetSetParam *p_stValue)
 {
-    char *pszString = NULL;
+  char *pszString = NULL;
 
-    if (p_stValue->eType == E_vt_String)
-    {
-        pszString = p_stValue->uParam.szString;
-    }
-    else if (p_stValue->eType == E_vt_Text)
-    {
-        pszString = FON_fn_szGetTextPointerForHandle(
-            (FON_tdxHandleOfText)p_stValue->uParam.lValue);
-    }
+  if ( M_GetSetParam_Type(p_stValue) == E_vt_String )
+  {
+  	pszString = M_GetSetParam_szString(p_stValue);
+  }
+  else if ( M_GetSetParam_Type(p_stValue) == E_vt_Text )
+  {
 
-    return pszString;
+  	pszString = FON_fn_szGetTextPointerForHandle(M_GetSetParam_hText(p_stValue));
+
+  }
+  return pszString;
 }
 
 /* 0x00482A00 */
@@ -45,19 +46,19 @@ void __cdecl fn_vGetCenterOfBoundingVolume(HIE_tdstSuperObject *hPerso, MTH3D_td
     if (hBoundingSphere != NULL)
     {
 
-        MTH3D_M_vMulMatrixVector(p_stVertex, &HIE_fn_hGetSuperObjectGlobalMatrix(hPerso)->stRotationMatrix,
+        MTH3D_M_vMulMatrixVector(p_stVertex, &HIE_fn_hGetSuperObjectGlobalMatrix(hPerso)->stRotationMatrixPriv,
                                  &(hBoundingSphere->stCenterPoint));
-        MTH3D_M_vAddVector(p_stVertex, p_stVertex, &HIE_fn_hGetSuperObjectGlobalMatrix(hPerso)->stTranslationVector);
+        MTH3D_M_vAddVector(p_stVertex, p_stVertex, &HIE_fn_hGetSuperObjectGlobalMatrix(hPerso)->stTranslationVectorPriv);
     }
     else
     {
 
-        MTH3D_M_vCopyVector(p_stVertex, &HIE_fn_hGetSuperObjectGlobalMatrix(hPerso)->stTranslationVector);
+        MTH3D_M_vCopyVector(p_stVertex, &HIE_fn_hGetSuperObjectGlobalMatrix(hPerso)->stTranslationVectorPriv);
     }
 }
 
 /* 0x00482AD0 */
-MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperObjPerso, void *hWP)
+MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperObjPerso, WP_tdhWayPoint hWP)
 {
     MTH3D_tdstVector stVertex1, stVertex2;
 
@@ -218,8 +219,9 @@ DNM_tdstReport *fn_pstGetDNMReport(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 }
 
 /* 0x00482E50 */
-float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue)
+MTH_tdxReal fn_xRealModuloAround(MTH_tdxReal xFrom,MTH_tdxReal xModulus,MTH_tdxReal xValue)
 {
+
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the value on the x87 stack (53 bits) through every step and
      * returns it unrounded: the caller rounds it once, at its store (docs/DEVIATIONS.md 87) */
@@ -231,18 +233,26 @@ float __cdecl fn_xRealModuloAround(float xFrom, float xModulus, float xValue)
     dValue = dValue + xFrom;
     return (float)dValue;
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    xValue = xValue - xFrom;
-    while (xValue < 0.0f)
-        xValue = xValue + xModulus;
-    while (xValue >= xModulus)
-        xValue = xValue - xModulus;
-    xValue = xValue + xFrom;
-    return xValue;
+	xValue=MTH_M_xSub(xValue,xFrom);
+
+	while (MTH_M_bLess(xValue,MTH_C_ZERO))
+	{
+  		xValue=MTH_M_xAdd(xValue,xModulus);
+	}
+
+	while (MTH_M_bGreaterEqual(xValue,xModulus))
+	{
+		xValue=MTH_M_xSub(xValue,xModulus);
+	}
+
+	xValue=MTH_M_xAdd(xValue,xFrom);
+
+	return(xValue);
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x00482EA0 */
-unsigned char fn_ucIsThereFloatIfYesConvertItToInteger(AI_tdstGetSetParam *p_stParam)
+unsigned char fn_ucIsThereFloatIfYesConvertItToInteger(tdstGetSetParam *p_stParam)
 {
 	unsigned char ucIsThereFloat = (unsigned char) M_IsFloatType(p_stParam);
 
@@ -264,28 +274,32 @@ unsigned char fn_ucIsThereFloatIfYesConvertItToInteger(AI_tdstGetSetParam *p_stP
 }
 
 /* 0x00482F10 */
-unsigned char __cdecl fn_ucAreThereFloatIfYesConvertThem(AI_tdstGetSetParam *p_stParam1,
-                                                         AI_tdstGetSetParam *p_stParam2)
+unsigned char __cdecl fn_ucAreThereFloatIfYesConvertThem(tdstGetSetParam *p_stParam1,
+                                                         tdstGetSetParam *p_stParam2)
 {
-    unsigned char ucIsThereFloat = (unsigned char)(p_stParam1->eType == E_vt_Float);
-    if (ucIsThereFloat)
-    {
-        if (p_stParam2->eType != E_vt_Float)
-            p_stParam2->uParam.xValue = (float)(long)p_stParam2->uParam.lValue;
-    }
-    else
-    {
-        ucIsThereFloat = (unsigned char)(p_stParam2->eType == E_vt_Float);
-        if (ucIsThereFloat)
-            p_stParam1->uParam.xValue = (float)(long)p_stParam1->uParam.lValue;
-    }
-    return ucIsThereFloat;
+	unsigned char ucIsThereFloat = (unsigned char) M_IsFloatType(p_stParam1);
+	if (ucIsThereFloat)
+	{
+		if (!M_IsFloatType(p_stParam2))
+		{
+			M_GetSetParam_xValue(p_stParam2) = MTH_M_xLongToReal(M_GetSetParam_lValue(p_stParam2)) ;
+		}
+	}
+	else
+	{
+		ucIsThereFloat = (unsigned char) M_IsFloatType(p_stParam2);
+		if (ucIsThereFloat)
+		{
+			M_GetSetParam_xValue(p_stParam1) = MTH_M_xLongToReal(M_GetSetParam_lValue(p_stParam1));
+		}
+	}
+	return(ucIsThereFloat);
 }
 
 /* 0x00482F50 */
 unsigned char __cdecl fn_ucInternalTurn(HIE_tdstSuperObject *p_SuperObjPerso, MTH_tdxReal xAngle)
 {
-    DNM_tdstDynamics* pstDynamic;
+    struct DNM_stDynamics* pstDynamic;
     MS_tdxHandleToDynam h_Dynam;
 
     h_Dynam = M_GetMSHandle(p_SuperObjPerso,Dynam);
@@ -304,7 +318,7 @@ unsigned char __cdecl fn_ucInternalTurn(HIE_tdstSuperObject *p_SuperObjPerso, MT
 }
 
 /* 0x00482F80 */
-void fn_vConvertParamToColor(struct AI_tdstGetSetParam_ *p_stParam,struct GEO_tdstColor_ *p_stColor)
+void fn_vConvertParamToColor(struct tdstGetSetParam_ *p_stParam,struct GEO_tdstColor_ *p_stColor)
 {
 	MTH_tdxReal lValue, fValue, fFactor = MTH_M_xConstFloatToReal(0.01f);
 
@@ -346,44 +360,11 @@ void fn_vConvertParamToColor(struct AI_tdstGetSetParam_ *p_stParam,struct GEO_td
 }
 
 /* 0x004830C0 */
-void fn_vConvertColorToParam(struct GEO_tdstColor_ *p_stColor,struct AI_tdstGetSetParam_ *p_stParam)
+void fn_vConvertColorToParam(struct GEO_tdstColor_ *p_stColor,struct tdstGetSetParam_ *p_stParam)
 {
 	M_GetSetParam_RedValue(p_stParam)	=(unsigned char) (100*p_stColor->xR);
 	M_GetSetParam_GreenValue(p_stParam)	=(unsigned char) (100*p_stColor->xG);
 	M_GetSetParam_BlueValue(p_stParam)	=(unsigned char) (100*p_stColor->xB);
 	M_GetSetParam_AlphaValue(p_stParam)	=(unsigned char) (100*p_stColor->xA);
 	M_GetSetParam_Type(p_stParam)=E_vt_Color;
-}
-
-/* 0x00487830 */
-void WP_fnv_WayPoint_GetVertex
-(
- WP_tdhWayPoint _hWayPoint,
- MTH3D_tdstVector*_pstVector
-)
-{
- WP_M_vWayPointGetVertex(_hWayPoint,_pstVector);
-}
-
-/* 0x00487850 */
-MTH_tdxReal WP_fnx_WayPoint_GetRadius
-(WP_tdhWayPoint _hWayPoint)
-{
- return WP_M_xWayPointGetRadius(_hWayPoint);
-}
-
-/* 0x00487860 */
-void WP_fnv_WayPoint_ComputeLocation( WP_tdhWayPoint _hWayPoint, MTH3D_tdstVector*_p_stVertex)
-{
-	MTH3D_tdstVector stWPVertex;
-	POS_tdxHandleToPosition hGlobalMatrix;
-
-	if (WP_M_hWayPointGetSuperObject(_hWayPoint))
-	{
-		WP_M_vWayPointGetVertex(_hWayPoint,&stWPVertex);
-		hGlobalMatrix = HIE_fn_hGetSuperObjectGlobalMatrix (WP_M_hWayPointGetSuperObject(_hWayPoint));
-		POS_fn_vMulMatrixVertex( _p_stVertex, HIE_fn_hGetSuperObjectGlobalMatrix (WP_M_hWayPointGetSuperObject(_hWayPoint)), &stWPVertex );
-	}
-	else
-		WP_M_vWayPointGetVertex(_hWayPoint,_p_stVertex);
 }

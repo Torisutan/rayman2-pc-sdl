@@ -63,7 +63,7 @@ and MMG. It talks to the rest of the game through its exports and through
 ## 2. Boot path
 
 **Two threads.** `WinMain` in `src/main.c` only forwards to `GAM_pc_fn_WinMain`
-(`GAM/pc_winmain.c`, 0x00401D40). That thread owns the window and the message loop. The engine
+(`GAM/GameITF.c`, 0x00401D40). That thread owns the window and the message loop. The engine
 runs in a second thread.
 
 **`GAM_pc_fn_WinMain` in order:**
@@ -122,7 +122,7 @@ each change with its reason:
 | SNA file I/O (`SNA_pc_vInitStream`, `SNA_pc_bOpenFile`, `SNA_pc_ulSeek`, the raw readers, `SNA_pc_fn_bReadFile`, ...) | Every Win32 file call goes through a 15-byte stub written into an LCG-picked slot of a code pool, called, then overwritten with random bytes | Direct import calls |
 | `SNA_pc_vVerifyCdLevelsFile` (`MMG/SNA_reloc.c`) | Opens `<CD>:\<data>\LEVELS0.DAT` at fix load and stores six check values from its header | Path without the drive letter, direct calls |
 | `SNA_pc_bOpenEmbeddedSna`, `SNA_pc_fn_hOpenFileAtSinusOffset` | Find a level's relocation tables inside `LEVELS0.DAT` (section 4) | Direct calls |
-| `MMG_pc_fn_vFillTamperApiTable` (`MMG/pc_protect.c`) | Fills the API table used by the level-load tamper block | Points it at the crack's fake CD file system |
+| `MMG_pc_fn_vFillTamperApiTable` (`AI/Procedur.c`) | Fills the API table used by the level-load tamper block | Points it at the crack's fake CD file system |
 | `fn_p_stMiscProtectProcedure` (`AI/Procedure.c`), `fn_p_stComputeXor`, `AI_pc_fn_p_stComputeNotU` (`AI/Function.c`) | AI integrity probes that hash the running exe image into script variables | Read the crack's untouched copy of the image (`.extra`) instead |
 | `GAM_pc_fn_WinMain`, `FUN_00405a30`, `GLI_pc_fn_vReadIniString`, `GLI_pc_fn_vWriteIniString` | `ubi.ini` in the Windows directory | `.\Ubi.ini` (current directory) |
 | `GAM_fn_WndProc` | `WM_USER` → `GAM_pc_fn_vDispatchWmUser` | That call is NOPed |
@@ -132,7 +132,7 @@ A few crack runs that are not needed to boot are not translated yet; `tools/crac
 
 ## 3. Main loop
 
-**Thread loop.** `fn_uiEngineMainLoop` (`GAM/pc_winmain.c`, 0x00401210) is the body of the
+**Thread loop.** `fn_uiEngineMainLoop` (`GAM/GameITF.c`, 0x00401210) is the body of the
 engine thread:
 
 ```

@@ -2,9 +2,10 @@
 #include "POS/POS_types.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
-#include "GAM/A3d.h"
+#include "GAM/PlayAnim/Interpol/a3x_mem.h"
+#include "GAM/PlayAnim/Interpol/a3x_intn.h"
 #include "GAM/Actions/3dData.h"
-#include "TMP/TmpMem.h"
+#include "TMP/Tmp_Ext.h"
 #include "GEO/GeoMem.h"
 #include "GEO/GEO_types.h"
 #include "HIE/HIE_types.h"
@@ -12,12 +13,6 @@
 #include "GAM/GAM_globals.h"
 #include "MOR/MOR.h"
 
-#define fn_p_GetEventsAddress(p_stAnim, ulFrame, hTable) \
-    ((tdstEvent *(__cdecl *)(tdstAnim3d *, unsigned long, tdxHandleToObjectsTablesList)) \
-        fn_hGetNextAlwaysActiveCharNode)((p_stAnim), (ulFrame), (hTable))
-
-void __cdecl fn_vPlayLastEventsBeforeRestart(HIE_tdstSuperObject *);
-void __cdecl fn_vDesInitAllEvents(HIE_tdstSuperObject *, tdxHandleToState, int);
 #include "GAM/ZdxStuff.h"
 #include "GAM/PlayAnim/PlayEvts.h"
 #include "GAM/ia_dnm.h"
@@ -27,19 +22,13 @@ void __cdecl fn_vDesInitAllEvents(HIE_tdstSuperObject *, tdxHandleToState, int);
 /* 0x0040DFB0 */
 tdstMorphData *__cdecl GAM_fn_p_stGetMorphData(tdstAnim3d *_p_stAnim, unsigned long _ulChannelNumber, unsigned short _uwFrameNumber);
 
-void *__cdecl fn_hGetMorphedObjectInChannel(void *, unsigned short);
-
 /* 0x00419BD0 */
-void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *, tdstKeyFrame *, tdstA3dChannel *, void *, unsigned short, float);
-
 static const unsigned long A3X_xInterpParamScale_bits = 0x39000000u;
 #define A3X_xInterpParamScale (*(const float *)&A3X_xInterpParamScale_bits)
 #define A3X_xInterpParamOne   (-1.0f)
 
 /* 0x004A7060 */
 BOOL g_bAnimConstantSpeed=FALSE;
-
-#define g_ulCurrentTimerCount GAM_g_ulAccumulatedTime
 
 #include "GAM/PlayAnim/PlayAnim.h"
 #include "GAM/Actions/StdGame.h"
@@ -55,13 +44,7 @@ static POS_tdxHandleToPosition  PLA_g_d_stMatrixHeap;
 /* 0x004FB65C */
 unsigned short *p_uwLastA3dGENERAL;
 
-/* 0x0040DF10 */
-extern unsigned long GAM_g_ulSkipStackAlloc;
-
 #include "RND/RND_Main.h"
-
-#pragma optimize("y", off)
-#pragma optimize("", on)
 
 #define PLA_M_SuperObjectIsolate(hSO)                                               \
     do {                                                                            \
@@ -101,22 +84,9 @@ extern unsigned long GAM_g_ulSkipStackAlloc;
     (hElement)->hFatherDyn = NULL;                                                              \
 }
 
-#include "SPO/HieDef.h"
+#include "SPO/HieMacro.h"
 
-#define HIE_fn_vSetSuperObjectObjectAndType(_hSprObj, _hObj, _lType) \
-{\
-  HIE_M_vSetSuperObjectMember(_hSprObj, ulTypeOfLinkedObject, _hObj ? _lType : HIE_C_ulSuperObject);\
-	HIE_M_vSetSuperObjectMember(_hSprObj, hLinkedObject.p_Void, _hObj);\
-}
-
-static __inline int fn_b3dDataGetSkipCurrentFrame(MS_tdxHandleTo3dData h_3dData)
-    { return h_3dData->bSkipCurrentFrame; }
-static __inline void fn_v3dDataSetUserEventFlags(MS_tdxHandleTo3dData h_3dData, unsigned char ucValue)
-    { h_3dData->ucUserEventFlags = ucValue; }
-static __inline long fn_l3dDataGetLastComputeEngineFrame(MS_tdxHandleTo3dData h_3dData)
-    { return h_3dData->lLastComputeFrame; }
-static __inline void fn_v3dDataSetLastComputeEngineFrame(MS_tdxHandleTo3dData h_3dData, long lValue)
-    { h_3dData->lLastComputeFrame = lValue; }
+#include "GAM/Actions/3dData.h"
 
 #include "GAM/Family.h"
 #define PLA_M_pFamilyStateFirstOf3dData(_h3d) \
@@ -462,8 +432,6 @@ void __cdecl PLA_fn_vDoFrame(tdstAnim3d *p_stCurrentAnim, unsigned short uwCurre
     PLA_fn_vRefreshGlobalMatrixUnderCharacter(p_stSuperObject);
 }
 
-MTH3D_tdstVector *__cdecl fn_p_stGetLinearSpeedVector(tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame);
-
 /* 0x0040E800 */
 ACP_tdxBool __cdecl PLA_fn_bSkipCurrentFrame(HIE_tdstSuperObject *p_stSuperObject)
 {
@@ -494,8 +462,8 @@ ACP_tdxBool __cdecl PLA_fn_bSkipCurrentFrame(HIE_tdstSuperObject *p_stSuperObjec
     if (fn_l3dDataGetLastComputeEngineFrame(h_Current3dData) == 0)
     {
 
-        fn_v3dDataSetStartTime(h_Current3dData, g_ulCurrentTimerCount - GAM_g_ulPauseTimeAccumulated + fn_ul3dDataGetStartTime(h_Current3dData));
-        fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_ulCurrentTimerCount);
+        fn_v3dDataSetStartTime(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - g_stEngineStructure.stEngineTimer.ulPauseTime + fn_ul3dDataGetStartTime(h_Current3dData));
+        fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
     }
 
     fn_v3dDataSetLastComputeEngineFrame(h_Current3dData, HIE_gs_lCurrentFrame);
@@ -519,11 +487,11 @@ ACP_tdxBool __cdecl PLA_fn_bSkipCurrentFrame(HIE_tdstSuperObject *p_stSuperObjec
         if (g_bAnimConstantSpeed)
             ulNbFrames = fn_uw3dDataGetCurrentFrame(h_Current3dData) + 1;
         else
-            ulNbFrames = fn_uc3dDataGetFrameRate(h_Current3dData) * (g_ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData)) / 1000;
+            ulNbFrames = fn_uc3dDataGetFrameRate(h_Current3dData) * (g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData)) / 1000;
 
         if (ulNbFrames > p_stCurrentAnim->uwNumberOfFrames)
         {
-            fn_v3dDataSetTimeDelay(h_Current3dData, g_ulCurrentTimerCount - 1000 * p_stCurrentAnim->uwNumberOfFrames / fn_uc3dDataGetFrameRate(h_Current3dData) - fn_ul3dDataGetStartTime(h_Current3dData));
+            fn_v3dDataSetTimeDelay(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - 1000 * p_stCurrentAnim->uwNumberOfFrames / fn_uc3dDataGetFrameRate(h_Current3dData) - fn_ul3dDataGetStartTime(h_Current3dData));
             uwNbFrames = p_stCurrentAnim->uwNumberOfFrames;
         }
         else
@@ -605,7 +573,7 @@ ACP_tdxBool __cdecl PLA_fn_bDoAnimPlayerForCharacter(HIE_tdstSuperObject *p_stSu
 
             ulAddFrames %= p_stCurrentAnim->uwNumberOfFrames;
             fn_v3dDataSetStartTime(h_Current3dData,
-                g_ulCurrentTimerCount - (1000 * ulAddFrames) / fn_uc3dDataGetFrameRate(h_Current3dData));
+                g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - (1000 * ulAddFrames) / fn_uc3dDataGetFrameRate(h_Current3dData));
             fn_v3dDataSetCurrentFrame(h_Current3dData, (unsigned short)ulAddFrames);
             fn_v3dDataSetLastFrame(h_Current3dData, -1);
             fn_v3dDataDecRepeatAnimation(h_Current3dData);
@@ -752,7 +720,7 @@ void __cdecl PLA_fn_vComputeNextFrame(HIE_tdstSuperObject *p_stSuperObject)
         ulNextFrameNumber = fn_uw3dDataGetCurrentFrame(h_Current3dData) + 1;
     else
         ulNextFrameNumber = fn_uc3dDataGetFrameRate(h_Current3dData)
-            * (g_ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData)) / 1000;
+            * (g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData)) / 1000;
 
     if (ulNextFrameNumber > p_stCurrentAnim->uwNumberOfFrames)
     {
@@ -760,7 +728,7 @@ void __cdecl PLA_fn_vComputeNextFrame(HIE_tdstSuperObject *p_stSuperObject)
         {
 
             fn_v3dDataSetTimeDelay(h_Current3dData,
-                g_ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData)
+                g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData)
                 - (1000 * p_stCurrentAnim->uwNumberOfFrames) / fn_uc3dDataGetFrameRate(h_Current3dData));
             uwNextFrameInAnim = p_stCurrentAnim->uwNumberOfFrames;
         }
@@ -768,7 +736,7 @@ void __cdecl PLA_fn_vComputeNextFrame(HIE_tdstSuperObject *p_stSuperObject)
         {
             uwNextFrameInAnim = 0;
             fn_v3dDataSetTimeDelay(h_Current3dData, 0);
-            fn_v3dDataSetStartTime(h_Current3dData, g_ulCurrentTimerCount);
+            fn_v3dDataSetStartTime(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
         }
     }
     else
@@ -801,7 +769,7 @@ void __cdecl PLA_fn_vComputeNextFrame(HIE_tdstSuperObject *p_stSuperObject)
         fn_v3dDataSetFlagEndState(h_Current3dData, TRUE);
 
     fn_v3dDataSetStateJustModified(h_Current3dData, FALSE);
-    fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_ulCurrentTimerCount);
+    fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
 }
 
 /* 0x0040EF60 */
@@ -827,8 +795,7 @@ void __cdecl PLA_fn_vCreateMatrixHeap(void)
 /* 0x0040F090 */
 void __cdecl PLA_fn_vInitSupObjHeap(void)
 {
-
-    POS_tdstCompletePosition *p_stMatrix;
+    GEO_tdxHandleToMatrix p_stMatrix;
     HIE_tdstSuperObject       *p_stSO, *p_stSOStop;
 
     p_stMatrix = PLA_g_d_stMatrixHeap;
@@ -876,9 +843,9 @@ void __cdecl PLA_fn_vCreateAndInitHeaps(void)
 }
 
 /* 0x0040F140 */
-HIE_tdstSuperObject *__cdecl PLA_fn_hFindNextFreeSupObj(void)
+HIE_tdxHandleToSuperObject __cdecl PLA_fn_hFindNextFreeSupObj(void)
 {
-    HIE_tdstSuperObject *p_stSO_Child;
+    HIE_tdxHandleToSuperObject p_stSO_Child;
 
     PLA_g_ulNbAllocInSupObjHeap++;
 
@@ -913,7 +880,7 @@ HIE_tdstSuperObject *__cdecl PLA_fn_hFindNextFreeSupObj(void)
 }
 
 /* 0x0040F220 */
-void __cdecl PLA_fn_vReleaseSuperObjectInHeap(HIE_tdstSuperObject *_hSupObj)
+void __cdecl PLA_fn_vReleaseSuperObjectInHeap(HIE_tdxHandleToSuperObject _hSupObj)
 {
     long lPos;
 
@@ -932,8 +899,8 @@ void __cdecl PLA_fn_vUpdateTransparencyForModules(HIE_tdstSuperObject *p_stSuper
     MS_tdxHandleTo3dData  h_Current3dData;
     tdstAChannel         *p_stChannel;
     HIE_tdstSuperObject  *p_stTargetSO;
-    register ACP_tdxBool  bPersoTransparencyActive = (ACP_tdxBool)((HIE_fn_lGetSuperObjectDrawMask(p_stSuperObject) & GLI_C_lIsNotGrided) == GLI_C_lIsNotGrided);
     MTH_tdxReal           fTransparence = HIE_fn_fGetSuperObjectTransparenceLevel(p_stSuperObject);
+    register ACP_tdxBool  bPersoTransparencyActive = (ACP_tdxBool)((HIE_fn_lGetSuperObjectDrawMask(p_stSuperObject) & GLI_C_lIsNotGrided) == GLI_C_lIsNotGrided);
 
     h_Current3dData = M_GetMSHandle(p_stSuperObject, 3dData);
     p_stChannel = fn_h3dDataGetFirstActiveChannel(h_Current3dData);
@@ -1308,10 +1275,10 @@ ACP_tdxBool __cdecl PLA_fn_bSetNewState(HIE_tdstSuperObject *p_stSuperObject,
         if (ulForcedFrame >= h_ResultState->p_stAnim->uwNumberOfFrames)
             ulForcedFrame = h_ResultState->p_stAnim->uwNumberOfFrames - 1;
 
-        ulNewStartTime = g_ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData);
+        ulNewStartTime = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - fn_ul3dDataGetStartTime(h_Current3dData);
         ulNewStartTime *= h_ResultState->p_stAnim->uwNumberOfFrames;
         ulNewStartTime /= fn_h3dDataGetCurrentState(h_Current3dData)->p_stAnim->uwNumberOfFrames;
-        ulNewStartTime = g_ulCurrentTimerCount - ulNewStartTime;
+        ulNewStartTime = g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - ulNewStartTime;
         fn_v3dDataSetStartTime(h_Current3dData, ulNewStartTime);
 
         fn_v3dDataSetForcedFrame(h_Current3dData, (unsigned short)ulForcedFrame);
@@ -1326,7 +1293,7 @@ ACP_tdxBool __cdecl PLA_fn_bSetNewState(HIE_tdstSuperObject *p_stSuperObject,
     {
         fn_v3dDataSetTimeDelay(h_Current3dData, 0);
         fn_v3dDataSetCurrentFrame(h_Current3dData, 0);
-        fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_ulCurrentTimerCount);
+        fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
 
         fn_v3dDataSetSkipCurrentFrame(h_Current3dData, FALSE);
     }
@@ -1384,20 +1351,13 @@ ACP_tdxBool __cdecl PLA_fn_bSetNewStateWithRandom(HIE_tdstSuperObject *p_stSuper
     fn_v3dDataSetForcedFrame(h_Current3dData, uwFrameNumber);
     fn_v3dDataSetLastFrame(h_Current3dData, (short)(uwFrameNumber - 1));
     fn_v3dDataSetTimeDelay(h_Current3dData, 0);
-    fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_ulCurrentTimerCount);
+    fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
 
     PLA_fn_bDoAnimPlayerForCharacter(p_stSuperObject, FALSE, FALSE);
 
     return (TRUE);
 }
 
-typedef int PlayAnim_PLA_fn_vSetCurrFrame_knob0,
-	PlayAnim_PLA_fn_vSetCurrFrame_knob1,
-	PlayAnim_PLA_fn_vSetCurrFrame_knob2,
-	PlayAnim_PLA_fn_vSetCurrFrame_knob3,
-	PlayAnim_PLA_fn_vSetCurrFrame_knob4,
-	PlayAnim_PLA_fn_vSetCurrFrame_knob5,
-	PlayAnim_PLA_fn_vSetCurrFrame_knob6;
 void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _wFrame)
 {
     MS_tdxHandleTo3dData  h_Current3dData = M_GetMSHandle(p_stSuperObject, 3dData);
@@ -1439,9 +1399,9 @@ void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _w
     }
 
     fn_v3dDataSetStartTime(h_Current3dData,
-        g_ulCurrentTimerCount - (1000 * _wFrame) / ucFrameRate2);
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - (1000 * _wFrame) / ucFrameRate2);
     fn_v3dDataSetTimePreviousFrame(h_Current3dData,
-        g_ulCurrentTimerCount - 1000 / ucFrameRate2);
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount - 1000 / ucFrameRate2);
 
     PLA_fn_bDoAnimPlayerForCharacter(p_stSuperObject, FALSE, FALSE);
 
@@ -1576,8 +1536,6 @@ MTH3D_tdstVector *__cdecl PLA_fn_stGetLinearSpeedVector(HIE_tdstSuperObject *p_s
         return NULL;
 }
 
-MTH3D_tdstMatrix *__cdecl fn_p_stGetAngularSpeedMatrix(tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame, MTH3D_tdstMatrix *p_stMatrix);
-
 /* 0x004100E0 */
 MTH3D_tdstMatrix *__cdecl PLA_fn_stGetAngularSpeedMatrix(HIE_tdstSuperObject *p_stSuperObject, short sLastFrame)
 {
@@ -1631,13 +1589,3 @@ BOOL PLA_fn_bTestIfEndOfAnim(HIE_tdxHandleToSuperObject p_stSuperObject)
 
     return FALSE;
 }
-
-/* 0x004192E0 */
-tdstA3dGENERAL *__cdecl fn_p_GetA3dGENERAL(unsigned short uwNumOfA3dGENERAL, unsigned long ulFrameNumber)
-{
-    (void)ulFrameNumber;
-    return &p_stA3dGeneral[uwNumOfA3dGENERAL & 0xffff];
-}
-
-/* 0x0041A610 */
-typedef int PlayAnim_fn_vUpdateFrameMatrix_knob0, PlayAnim_fn_vUpdateFrameMatrix_knob1, PlayAnim_fn_vUpdateFrameMatrix_knob2, PlayAnim_fn_vUpdateFrameMatrix_knob3;

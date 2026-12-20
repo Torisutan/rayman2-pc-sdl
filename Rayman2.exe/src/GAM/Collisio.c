@@ -10,15 +10,10 @@
 #include "HIE/HieSpObj.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/CollSet.h"
+#include "GAM/Collisio.h"
 
 /* 0x004A6974 */
 long COL_g_lMaxNumberOfCollisions = COL_C_xMaxNumberOfCollisions;
-
-/* 0x494811 */
-typedef int           (__cdecl *tMakeOneObjFromManyZdx)(unsigned int ucType, void *hChar);
-typedef void          (__cdecl *tStaticCollTree)(void *hChar, void *hSector, int hZdm,
-                                                  void *pStart, void *pEnd);
-typedef char          (__cdecl *tIsSectorVirtual)(void *hSector);
 
 /* 0x00494420 */
 void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
@@ -38,22 +33,16 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
 
 #include "PO/POProto.h"
 
-#include "PCS/PCSStruc.h"
+#define PCS_MAIN
+#include "PCS/PCS_Str.h"
+#include "PCS/PCS_Hdl.h"
+#include "PCS/PCS_Mcr.h"
 #include "PCS/PCS_Prt.h"
+#include "PCS/PCS_Fct.h"
 
 #include "IPO/IPOProto.h"
 
 #include "PO/POStruc.h"
-
-static __inline ACP_tdxBool HIE_fn_SO_bHasABoxBoundingVolume( struct HIE_tdstSuperObject_ *_hSO )
-{
-    return (ACP_tdxBool)(_hSO->ulFlags & HIE_C_Flag_ulTypeOfBoundingVolume);
-}
-
-static __inline ACP_tdxBool HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tdstSuperObject_ *_hSO )
-{
-    return (ACP_tdxBool) (_hSO->ulFlags & HIE_C_Flag_ulNoTransformationMatrix);
-}
 
 #include "SCT/SectExt.h"
 
@@ -62,28 +51,94 @@ static __inline ACP_tdxBool HIE_fn_SO_bHasNoTransformationMatrix( struct HIE_tds
 #include "GAM/Always.h"
 
 /* 0x0042DE30 */
-void *PO_fn_hGetCollideSet(struct PO_tdstPhysicalObject_ *_hPhysicalObject)
+PCS_tdxHandleToPhysicalCollSet PO_fn_hGetCollideSet(PO_tdxHandleToPhysicalObject _hPhysicalObject)
 {
     return(_hPhysicalObject->_hCollideSet);
-}
-
-ACP_tdxHandleOfObject PCS_fn_hGetGeoObjOfPhysicalCollSet(unsigned char ucZoneType,
-                                                         tdstPhysicalCollSet *_hPhyCollSet)
-{
-    switch (ucZoneType)
-    {
-    case C_ucTypeZdd:  return (ACP_tdxHandleOfObject)((_hPhyCollSet)->hZdd);
-    case C_ucTypeZdm:  return (ACP_tdxHandleOfObject)((_hPhyCollSet)->hZdm);
-    case C_ucTypeZdr:  return (ACP_tdxHandleOfObject)((_hPhyCollSet)->hZdr);
-    case C_ucTypeZde:  return (ACP_tdxHandleOfObject)((_hPhyCollSet)->hZde);
-    default:           return NULL;
-    }
 }
 
 /* 0x00494270 */
 ACP_tdxBool fn_bIsGeometricObjectValidForCollision(ACP_tdxHandleOfObject _hGeoObj)
 {
     return (ACP_tdxBool)(GEO_xGetGeometricObjectNumberOfPoints(_hGeoObj) >= 1);
+}
+#define COL_PC_C_ucTypeZdm        1u
+#define COL_M_hGetMechanicsMaterial(_hGameMat) \
+    GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)(_hGameMat))
+extern COL_tdstCollisionCase *COL_g_stCollisionCaseReal;
+
+long __cdecl COL_lHaveITakeSThgIntoTheMug(DNM_tdstMecObstacle *_a_stResultObstacle,
+                                          HIE_tdstSuperObject *_p_stSupObj,
+                                          POS_tdstCompletePosition *_p_stStartPosition,
+                                          POS_tdstCompletePosition *_p_stEndPosition)
+{
+    static MTH_tdxReal xSlideCoef   = MTH_C_ZERO;
+    static MTH_tdxReal xReboundCoef = MTH_C_ZERO;
+
+    ACP_tdxIndex i;
+    long lResult = 0;
+    long lParameter2 = 0;
+
+    if (g_ucIsEdInGhostMode && CAM_fn_bSuperObjectIsACamera(_p_stSupObj))
+    {
+        DNM_M_eObstacleSetType(&_a_stResultObstacle[0], 0);
+        return 0;
+    }
+
+    if (M_GetMSHandle (_p_stSupObj , CollSet) && CS_fn_hGetZdxList (COL_PC_C_ucTypeZdm , _p_stSupObj))
+    {
+        DNM_tdstMecObstacle *p_stCurrentResultObstacle;
+
+        COL_g_stCollisionCaseReal = (COL_tdstCollisionCase *)_a_stResultObstacle;
+        COL_g_lNbElementsInTable  = 0;
+
+        COL_fn_vNewStaticCollisionForCharacter (_p_stSupObj, fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_p_stSupObj,SectInfo)), _p_stStartPosition, _p_stEndPosition);
+
+        for (i = 0, p_stCurrentResultObstacle = _a_stResultObstacle;
+             i < COL_g_lNbElementsInTable;
+             i++, p_stCurrentResultObstacle++)
+        {
+            lParameter2 = ((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->sParameter2;
+
+            if ((lParameter2 & 0x1) == COL_PC_C_wMobileObject)
+                DNM_M_eObstacleSetType(p_stCurrentResultObstacle, DNM_ObsType_Mobile);
+            else
+                DNM_M_eObstacleSetType(p_stCurrentResultObstacle, DNM_ObsType_Scenery);
+
+            if (lParameter2 & 0x2)
+                DNM_M_eObstacleSetType(p_stCurrentResultObstacle,
+                    DNM_M_eObstacleGetType(p_stCurrentResultObstacle) | DNM_ObsType_DoubleEdge);
+
+            if (((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->hStaticMaterial != NULL)
+            {
+                DNM_tdxHandleToMecMatCharacteristics hCollidedMechanicMaterial =
+                    COL_M_hGetMechanicsMaterial(
+                        (GMT_tdxHandleToGameMaterial)((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->hStaticMaterial);
+
+                if (DNM_fn_bIsMatCharacteristicsValid(hCollidedMechanicMaterial))
+                {
+                    DNM_tdstMecMatCharacteristics *p_stMechanicMaterial =
+                        DNM_fn_p_stMecMatCharacteristicsGiveBackSemantic(hCollidedMechanicMaterial);
+
+                    DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, DNM_M_xMatCharacteristicsGetSlide(p_stMechanicMaterial));
+                    DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, DNM_M_xMatCharacteristicsGetRebound(p_stMechanicMaterial));
+                }
+                else
+                {
+                    DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, xSlideCoef);
+                    DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, xReboundCoef);
+                }
+            }
+            else
+            {
+                DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, xSlideCoef);
+                DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, xReboundCoef);
+            }
+
+            lResult = i + 1;
+        }
+    }
+
+    return lResult;
 }
 
 /* 0x004943C0 */
@@ -94,12 +149,11 @@ void fn_vCollideStaticCharacterWithStaticPhysicals(
     POS_tdstCompletePosition *p_stStartMatrix,
     POS_tdstCompletePosition *p_stEndMatrix)
 {
-    void *hStaticCollSet = PO_fn_hGetCollideSet(HIE_fn_hGetSuperObjectObject(_hModule));
+	PCS_tdxHandleToPhysicalCollSet hStaticCollSet = PO_fn_hGetCollideSet ( ( PO_tdxHandleToPhysicalObject ) HIE_fn_hGetSuperObjectObject ( _hModule ) ) ;
 
     if (hStaticCollSet)
     {
-        ACP_tdxHandleOfObject p_stStaticGeoColl =
-            (ACP_tdxHandleOfObject)PCS_fn_hGetGeoObjOfPhysicalCollSet(C_ucTypeZdr, hStaticCollSet);
+		GEO_tdstGeometricObject * p_stStaticGeoColl = PCS_fn_hGetGeoObjOfPhysicalCollSet ( C_ucTypeZdr , hStaticCollSet ) ;
 
         if (p_stStaticGeoColl)
         {
@@ -148,7 +202,7 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
     }
 
     /* 0x00500578 */
-    hMainChar = GAM_PC_g_hMainCharacterSO;
+    hMainChar = g_stEngineStructure.g_hMainActor;
 
     if ( hDynamicCollSet )
     {
@@ -266,8 +320,6 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
         hChannel = hChannel -> p_stNextActiveChannel ;
     }
 }
-
-void __cdecl COL_fn_vStaticCollisionWithPartOfTreeForSector(HIE_tdstSuperObject *_p_stEngineObj, HIE_tdstSuperObject *_p_stSuperObj, ACP_tdxHandleOfObject _p_stDynamicGeoColl, POS_tdstCompletePosition *_p_stStartMatrix, POS_tdstCompletePosition *_p_stEndMatrix);
 
 void __cdecl COL_fn_vNewStaticCollisionForCharacter(HIE_tdstSuperObject *_hCharacter,
                                                    HIE_tdstSuperObject *_hSector,

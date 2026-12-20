@@ -25,7 +25,7 @@
 
 #ifndef FILE_MODE_C_WIN95
 
-#include "FIL/FIL_pc.h"
+#include "FIL/Specif/PC_Ini.h"
 
 /* What a line of an ini file is */
 #define C_lIniOther    0

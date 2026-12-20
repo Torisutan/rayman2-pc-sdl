@@ -31,13 +31,7 @@
 #include "GAM/Specif/WideLoad.h"
 
 /* the engine's fix objects: the persos the fix keeps from level to level (GAM/Initeng.c) */
-extern unsigned long GAM_PC_g_ulNbFixObject;
-#if defined(WIN64)
-/* the fix's objects' addresses: integers as wide as a pointer (docs/DEVIATIONS.md 76) */
-extern unsigned __int64 GAM_PC_g_a_ulFixObject[21];
-#else /* WIN64 */
-extern unsigned long GAM_PC_g_a_ulFixObject[21];
-#endif /* WIN64 */
+#include "MMG/SNA_reloc.h"
 
 /* retail sizes of what the engine reads from the .gpt streams */
 #define C_ulSizeofFixBlock          0xAC    /* GAM/Initeng.c: aucFixBlock5002C0 */
@@ -51,9 +45,9 @@ extern unsigned long GAM_PC_g_a_ulFixObject[21];
 #define C_ulSizeofObjectTypes       0x24    /* tdstObjectType: three anchors */
 #define C_ulSizeofObjectTypeAnchor  0x0C
 #define C_ulObjectTypeAnchorLast    0x04
-#define C_ulSizeofEngineStructure   0xC30   /* GAM_tdstEngineStructure */
+#define C_ulSizeofEngineStructure   0xC30   /* tdstEngineStructure */
 #define C_ulNbMatrixStack           50
-#define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... GAM_PC_g_p_ulFixInfo */
+#define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... SNA_g_stFixInfo */
 #define C_ulNbTextGeoObjects        10
 /* tdstStackInfos (ulPosAlloc, ulStackPos, ulMaxPos, ulResetPos), eStackNbMax of them */
 #define C_ulNbStacks                12
@@ -75,14 +69,14 @@ static const unsigned long gs_a_ulStackElementSize[C_ulNbStacks] =
 #define C_ulPerso3dData             0x00
 #define C_ul3dDataMatrix            0x18
 #define C_ulGeoObjectElements       0x14    /* GEO_tdstGeometricObject: d_stListOfElements */
-#define C_ulEngineFamilyListLast    0x1E4   /* GAM_tdstEngineStructure: hFamilyList.hLastElementDyn */
-#define C_ulEngineAlwaysActiveFirst 0x1EC   /* GAM_tdstEngineStructure: hAlwaysActiveCharactersList.hFirstElementDyn */
-#define C_ulEngineGameViewportCamera 0x148  /* GAM_tdstEngineStructure: p_stGameViewportCamera */
-#define C_ulEngineFixAttributesCamera 0x1C4 /* GAM_tdstEngineStructure: stFixAttributes3D's p_stCam */
-#define C_ulEngineFixCamera         0x1CC   /* GAM_tdstEngineStructure: p_stFixCamera */
-#define C_ulEngineViewportArray     0x1D0   /* GAM_tdstEngineStructure: a_hViewportArray */
-#define C_ulEngineLanguageTable     0x204   /* GAM_tdstEngineStructure: p_stLanguageTable */
-#define C_ulEngineNbLanguages       0xC29   /* GAM_tdstEngineStructure: ucNbLanguages */
+#define C_ulEngineFamilyListLast    0x1E4   /* tdstEngineStructure: hFamilyList.hLastElementDyn */
+#define C_ulEngineAlwaysActiveFirst 0x1EC   /* tdstEngineStructure: hAlwaysActiveCharactersList.hFirstElementDyn */
+#define C_ulEngineGameViewportCamera 0x148  /* tdstEngineStructure: p_stGameViewportCamera */
+#define C_ulEngineFixAttributesCamera 0x1C4 /* tdstEngineStructure: stFixAttributes3D's p_stCam */
+#define C_ulEngineFixCamera         0x1CC   /* tdstEngineStructure: p_stFixCamera */
+#define C_ulEngineViewportArray     0x1D0   /* tdstEngineStructure: a_hViewportArray */
+#define C_ulEngineLanguageTable     0x204   /* tdstEngineStructure: p_stLanguageTable */
+#define C_ulEngineNbLanguages       0xC29   /* tdstEngineStructure: ucNbLanguages */
 #define C_ulInputNbEntryElement     0x700   /* IPT_tdstInput: ulNumberOfEntryElement */
 
 /* What the level's .gpt patches into a fix object that has a super-object in the level
@@ -100,7 +94,7 @@ typedef struct tdstFixPatch_
     SNA_tdxWideAddress xFather;
 } tdstFixPatch;
 
-#define C_ulMaxFixObjects           21      /* GAM_PC_g_a_ulFixObject */
+#define C_ulMaxFixObjects           20      /* SNA_g_stFixInfo.a_ulFixObject */
 #define C_ulMiscFlagFirstLevel      0xF7    /* the engine clears bit 3 at the first level */
 #define C_lMaxDifferences           32
 
@@ -260,7 +254,7 @@ static void fn_vValue(GAM_tdeWideRoot eKind, unsigned long ulIndex, unsigned lon
     gs_ulNbValues++;
 }
 
-/* SNA_PC_ulReadAndRelocateLong: a root when the stream's table names it a pointer */
+/* SNA_fn_vReadPointerFromGlobalPointersFile: a root when the stream's table names it a pointer */
 static unsigned long fn_ulLong(GAM_tdeWideRoot eKind, unsigned long ulIndex)
 {
     unsigned char bPointer;
@@ -272,7 +266,7 @@ static unsigned long fn_ulLong(GAM_tdeWideRoot eKind, unsigned long ulIndex)
     return ulValue;
 }
 
-/* SNA_PC_vReadAndRelocateBlock: each dword a long; the bytes kept in a buffer when wanted */
+/* SNA_fn_vReadStructureFromGlobalPointersFile: each dword a long; the bytes kept in a buffer when wanted */
 static void fn_vBlock(GAM_tdeWideRoot eKind, unsigned long ulIndexBase, unsigned long ulBytes,
                       unsigned long *d_ulKeep)
 {
@@ -441,7 +435,7 @@ unsigned char GAM_fn_bWideLoadLevelRoots(char *_szGptFile)
         }
         else
         {
-            p_stFixObject = ulObject < GAM_PC_g_ulNbFixObject ? (tdstEngineObject *)GAM_PC_g_a_ulFixObject[ulObject] : NULL;
+            p_stFixObject = ulObject < SNA_g_stFixInfo.ulNbFixObject ? (tdstEngineObject *)SNA_g_stFixInfo.a_ulFixObject[ulObject] : NULL;
             if (p_stFixObject == NULL || fn_h_StandardGameGetSuperObject(p_stFixObject->h_StandardGame) == NULL)
                 continue;
         }

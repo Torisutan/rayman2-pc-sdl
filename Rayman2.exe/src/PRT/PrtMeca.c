@@ -1,17 +1,9 @@
 #include "PRT/PRT_types.h"
 
-void PRT_fn_vSourceGeneratePointParticle ( PRT_tdstParticlesSystem *_p_stParticlesSystem,
-                                           PRT_tdstParticlesSource *_p_stParticlesSource,
-                                           POS_tdstCompletePosition *_p_stSourceMatrix,
-                                           MTH_tdxReal _xTimeT );
-void PRT_fn_vSourceGenerateSegmentParticle ( PRT_tdstParticlesSystem *_p_stParticlesSystem,
-                                             PRT_tdstParticlesSource *_p_stParticlesSource,
-                                             POS_tdstCompletePosition *_p_stSourceMatrix,
-                                             MTH_tdxReal _xTimeT );
-void PRT_fn_vSourceGenerateSpriteParticle ( PRT_tdstParticlesSystem *_p_stParticlesSystem,
-                                            PRT_tdstParticlesSource *_p_stParticlesSource,
-                                            POS_tdstCompletePosition *_p_stSourceMatrix,
-                                            MTH_tdxReal _xTimeT );
+#include "PRT/PointPrt.h"
+#include "PRT/SegmtPrt.h"
+#include "PRT/SprtPrt.h"
+#include "PRT/PrtMeca.h"
 
 void PRT_fn_vSourceGenerateParticle
 	(

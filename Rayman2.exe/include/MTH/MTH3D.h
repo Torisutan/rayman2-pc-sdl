@@ -1,13 +1,21 @@
 #ifndef MTH3D_H
 #define MTH3D_H
 
-#include <math.h>
-#include "MTH/MTH_types.h"
-#include "MTH/MTH_flt.h"
+#include "MTH/MTH_Real.h"
 
-#ifndef INLINE
-#define INLINE __inline
-#endif
+typedef struct MTH3D_tdstVector_
+{
+    MTH_tdxReal xX;
+    MTH_tdxReal xY;
+    MTH_tdxReal xZ;
+}	MTH3D_tdstVector;
+
+typedef struct MTH3D_tdstMatrix_
+{
+    MTH3D_tdstVector stCol_0;
+    MTH3D_tdstVector stCol_1;
+    MTH3D_tdstVector stCol_2;
+}   MTH3D_tdstMatrix;
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)

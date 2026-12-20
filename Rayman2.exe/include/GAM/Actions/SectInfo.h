@@ -2,6 +2,7 @@
 #define RAYMAN2_GAM_ACTIONS_SECTINFO_H
 
 #include "cpa_expt.h"
+#include "GAM/InitEnum.h"
 
 #if defined(D_SectInfo_StructureDefine)
 typedef struct tdstSectInfo_
@@ -17,9 +18,14 @@ typedef struct tdstSectInfo_
 typedef struct tdstSectInfo_ * MS_tdxHandleToSectInfo;
 
 /* 0x004122B0 */
-extern CPA_EXPORT unsigned long fn_ulSectInfoSizeOf(void);
-/* 0x00412330 */
-extern CPA_EXPORT MS_tdxHandleToSectInfo fn_h_SectInfoRealAlloc(void);
+struct tdstEngineObject_;
+extern CPA_EXPORT unsigned long fn_ulSectInfoSizeOf();
+extern CPA_EXPORT void fn_vSectInfoAlloc(struct tdstEngineObject_ *p_stObject);
+extern CPA_EXPORT MS_tdxHandleToSectInfo fn_h_SectInfoRealAlloc();
+extern CPA_EXPORT void fn_vSectInfoFree(struct tdstEngineObject_ *p_stObject);
+extern CPA_EXPORT void fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern CPA_EXPORT void fn_vSectInfoDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit);
+extern CPA_EXPORT void fn_vSectInfoCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
 
 /* 0x00419B90 */
 extern CPA_EXPORT HIE_tdstSuperObject * fn_h_SectInfoGetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo);
@@ -33,5 +39,11 @@ extern CPA_EXPORT void fn_vInsertObjectInSectorList(HIE_tdstSuperObject * hSecto
 extern CPA_EXPORT void fn_vRemoveObjectInSectorList(HIE_tdstSuperObject * hCharacter);
 /* 0x00412670 */
 extern CPA_EXPORT void fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject * hCharacter,struct MTH3D_tdstVector_ * hPosition);
+/* 0x004128D0 */
+extern CPA_EXPORT void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject * _hCharacter);
+
+extern HIE_tdstSuperObject * g_hCharacterLauchingSoundEvents;
+
+void __cdecl fn_vSectInfoLaunchEventsFromS1ToS2(long lKey, void *p_pObject);
 
 #endif

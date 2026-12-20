@@ -33,3 +33,18 @@ typedef enum e_uwTmrErrNumber_{
 #endif
 	E_uwTmrErrNumber
 } e_uwTmrErrNumber;
+
+#include "cpa_expt.h"
+
+#undef __ERRTmr_EXTERN
+#ifndef __DeclareGlobalVariableErrTmr_h__
+#define __ERRTmr_EXTERN extern
+#else
+#define __ERRTmr_EXTERN
+#endif
+
+__ERRTmr_EXTERN CPA_EXPORT  unsigned char g_ucTmrModuleId
+#if defined(__DeclareGlobalVariableErrTmr_h__) && !defined(CPA_WANTS_IMPORT)
+= C_ucModuleNotInitialized
+#endif
+;

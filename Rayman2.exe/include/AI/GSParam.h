@@ -1,7 +1,7 @@
 #ifndef RAYMAN2_AI_GSPARAM_H
 #define RAYMAN2_AI_GSPARAM_H
 
-#include "MTH/MTH_types.h"
+#include "MTH/MTH3D.h"
 
 #define C_INVALID_GET 0
 #define C_VALID_GET   1
@@ -111,11 +111,11 @@ typedef union AI_tduGetSetParamForNode_
   struct AI_tdstMacro_        *p_stMacro;
 } AI_tduGetSetParamForNode;
 
-typedef struct AI_tdstGetSetParam_
+typedef struct tdstGetSetParam_
 {
     AI_tduGetSetParam uParam;
     enum tdeVariableType_ eType;
-} AI_tdstGetSetParam;
+} tdstGetSetParam;
 
 #define M_tduGetSetParam_Clear(n)              memset((void*)(n),0,sizeof(*(n)));
 

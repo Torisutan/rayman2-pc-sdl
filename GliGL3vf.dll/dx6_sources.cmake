@@ -11,10 +11,13 @@ set(R2_GLI_DX6_SHARED
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_vSendSpriteToClipWithUV.c
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_xClearViewingList.c
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_xSendListToViewport.c
+  ${R2_GLI_DX6_DIR}/render/GLI_ApplyViewingListNodeRenderState.c
   ${R2_GLI_DX6_DIR}/clip/GLI_SendSpriteTrianglesViaClip.c
   ${R2_GLI_DX6_DIR}/clip/clip_pipeline_labels.c
+  ${R2_GLI_DX6_DIR}/clip/GLI_InterpolatePackedColor.c
   ${R2_GLI_DX6_DIR}/clip/clip_send_triangles.c
   ${R2_GLI_DX6_DIR}/clip/clip_staging.c
+  ${R2_GLI_DX6_DIR}/clip/GLI_ResetClipPipeline.c
   ${R2_GLI_DX6_DIR}/device/GLI_DRV_bPrepareForGliWindowed.c
   ${R2_GLI_DX6_DIR}/device/GLI_DRV_bWindowedModeIsOptimized.c
   ${R2_GLI_DX6_DIR}/device/GLI_DRV_vClearZBufferRegion.c

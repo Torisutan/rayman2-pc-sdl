@@ -3,7 +3,7 @@
   Name        : SND_file.c
   Description : Sound files in C-ANSI file mode (FILE_MODE_C_WIN95 not set)
 
-  The file calls of SND/sndfile.c (SND_pc_M_* in SND/sndfile.h), on the C runtime's streams.
+  The file calls of SND/sndfile.c (SND_PC_M_* in SND/sndfile.h), on the C runtime's streams.
   A handle is the FILE pointer. The banks (sndldbin.c), the streams and transitions of the
   sample driver and APM's ADPCM streams reach the files only through sndfile.c's API, so a
   handle never leaves this module's functions. Each function gives what the Win32 call of

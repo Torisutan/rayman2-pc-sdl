@@ -91,8 +91,8 @@ extern char *GAM_fn_szGetAdvancedSettingsText(long hText);
 
 /* Procedure 0x171 (the website entry's procedure): the page's on/off action; any other
    string as the original (Windows: opened by the shell; other targets: nothing) */
-extern AI_tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
-    HIE_tdstSuperObject *p_SuperObjPerso, AI_tdstNodeInterpret *p_stTree);
+extern tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree);
 
 /* End of a level load: in the Menu level, the website entry becomes the page's entry */
 extern void GAM_fn_vAdvancedSettingsAfterLoad(void);

@@ -2,6 +2,7 @@
 #define MEC_DNMREPOR_H
 
 #include "DNM/DNM_types.h"
+#include "MEC/DNMMth.h"
 
 #define DNM_C_ReportCollision					0x00000001
 #define DNM_C_ReportWall						0x00000002

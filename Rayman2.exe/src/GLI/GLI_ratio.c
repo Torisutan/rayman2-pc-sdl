@@ -12,7 +12,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include "MTH/MTH_flt.h"
 #include "GLI/GLI_ratio.h"
 
 #define GLI_C_xRatio4_3     MTH_M_xConstFloatToReal(0.75f)

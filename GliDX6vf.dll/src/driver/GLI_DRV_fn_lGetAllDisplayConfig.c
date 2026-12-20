@@ -40,6 +40,31 @@ static const GUID GLI_IID_IDirectDraw4_DisplayConfig = {
 static const GUID GLI_IID_IDirect3D3_DisplayConfig = {
     0xbb223240, 0xe72b, 0x11d0, {0xa9, 0xb4, 0x00, 0xaa, 0x00, 0xc0, 0x99, 0x3e}};
 
+/* 0x100086f0 */
+static HRESULT CALLBACK GLI_DisplayConfigModeCallback(void *surfaceDesc, void *context)
+{
+    unsigned char *desc = (unsigned char *)surfaceDesc;
+    long modeNode;
+
+    (void)context;
+
+    if (*(DWORD *)(desc + GLI_DDSD_RGB_BITCOUNT_OFFSET) == 0x10) {
+#ifdef GLI_DX6_FIXES
+        ++s_modeEmitted;
+#endif
+
+        modeNode = GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "modeadd", 0);
+        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modefs", 1);
+        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modebpp",
+                              (long)*(DWORD *)(desc + GLI_DDSD_RGB_BITCOUNT_OFFSET));
+        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modew",
+                              (long)*(DWORD *)(desc + GLI_DDSD_WIDTH_OFFSET));
+        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modeh",
+                              (long)*(DWORD *)(desc + GLI_DDSD_HEIGHT_OFFSET));
+    }
+    return 1;
+}
+
 /* 0x100087a0 */
 static HRESULT CALLBACK GLI_DisplayConfigDeviceCallback(
     GUID *deviceGuid,
@@ -81,31 +106,6 @@ static HRESULT CALLBACK GLI_DisplayConfigDeviceCallback(
     return 1;
 }
 
-/* 0x100086f0 */
-static HRESULT CALLBACK GLI_DisplayConfigModeCallback(void *surfaceDesc, void *context)
-{
-    unsigned char *desc = (unsigned char *)surfaceDesc;
-    long modeNode;
-
-    (void)context;
-
-    if (*(DWORD *)(desc + GLI_DDSD_RGB_BITCOUNT_OFFSET) == 0x10) {
-#ifdef GLI_DX6_FIXES
-        ++s_modeEmitted;
-#endif
-
-        modeNode = GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, 0, "modeadd", 0);
-        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modefs", 1);
-        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modebpp",
-                              (long)*(DWORD *)(desc + GLI_DDSD_RGB_BITCOUNT_OFFSET));
-        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modew",
-                              (long)*(DWORD *)(desc + GLI_DDSD_WIDTH_OFFSET));
-        GLI_g_pAddDisplayInfo(GLI_g_DisplayConfigDisplayNode, 0, modeNode, "modeh",
-                              (long)*(DWORD *)(desc + GLI_DDSD_HEIGHT_OFFSET));
-    }
-    return 1;
-}
-
 #ifdef GLI_DX6_FIXES
 
 static HRESULT CALLBACK GLI_DisplayConfigModeCallbackCompat(void *surfaceDesc, void *context)
@@ -139,7 +139,7 @@ static HRESULT CALLBACK GLI_DisplayConfigModeCallbackCompat(void *surfaceDesc, v
 #endif
 
 /* 0x100085c0 */
-static BOOL CALLBACK GLI_DisplayConfigDriverCallback(
+BOOL CALLBACK GLI_DisplayConfigDriverCallback(
     GUID *driverGuid,
     char *driverDescription,
     char *driverName,

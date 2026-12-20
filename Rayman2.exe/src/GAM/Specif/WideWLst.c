@@ -15,7 +15,7 @@
 
 #include "GAM/GAM_types.h"
 #include "AI/WP_Handl.h"
-#include "GAM/MSWay.h"
+#include "GAM/Actions/MSWay.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstMSWay, retail layout (0x0C bytes) */
