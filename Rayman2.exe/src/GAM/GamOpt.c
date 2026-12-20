@@ -149,7 +149,11 @@ unsigned char __cdecl fn_bLoadGameOptions(char *pszFileName)
     long              lAvail;
     int               lSlotId;
     long              lChanged;
+#if defined(LINUX)
+    int               lValue;   /* the file's 4-byte fields are read into it: long has 8 bytes on x86_64 Linux */
+#else /* LINUX */
     long              lValue;
+#endif /* LINUX */
     GAM_tdstSaveSlot *p_stNode;
     GAM_tdstSaveSlot *p_stScan;
     GAM_tdstSaveSlot *p_stNext;
