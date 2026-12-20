@@ -42,7 +42,11 @@
 
 #if !defined(GAMECONSOLE) && !defined(GENERIC)
 
+#if defined(_DLL_COMPILATION_MODE)
+/* the supervisor is the debug driver DLL's: the linked drivers (64-bit, LINUX) have none
+   (docs/DEVIATIONS.md 101) */
 #define SUPERVISATER
+#endif /* _DLL_COMPILATION_MODE */
 
 #define NB_MICRO_MAX 2
 
