@@ -257,7 +257,12 @@ void Mmg_fn_vDeleteBlock (unsigned char ucBlockId, unsigned char ucModuleId, str
 
 void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
         unitAlloc *p_uaMalloc;
+#if defined(WIN64)
+        /* the address, whole (unsigned long has 4 bytes on Windows x64) */
+        unitAlloc ulMalloc;
+#else /* WIN64 */
         unsigned long ulMalloc;
+#endif /* WIN64 */
 
         if (ulSize == 0){
                 return NULL;
@@ -270,7 +275,11 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
         ulSize += (C_ucMallocHeaderSize + C_ucMallocFooterSize);
 
         p_uaMalloc = (unitAlloc *) CPA_MALLOC (ulSize<<C_uwShiftAllocSize);
+#if defined(WIN64)
+        ulMalloc = (unitAlloc) p_uaMalloc;
+#else /* WIN64 */
         ulMalloc = (unsigned long) p_uaMalloc;
+#endif /* WIN64 */
 
         Mmg_M_BigBoundSize (ulMalloc, C_uwAllocSize);
         if (p_uaMalloc != (unitAlloc *) ulMalloc){
