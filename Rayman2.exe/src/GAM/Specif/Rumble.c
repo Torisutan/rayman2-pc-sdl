@@ -21,6 +21,7 @@
 #include "AI/AI_Struc.h"
 #include "AI/GSParam.h"
 #include "AI/StrIntel.h"
+#include "AI/ActTable.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/GAM_types.h"
 #include "GAM/ObjType.h"

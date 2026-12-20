@@ -43,7 +43,6 @@
 #include "GLI/hwdrv_st.h"
 
 extern tdstObjectType g_stObjectTypes;
-extern int gs_CurrentNumberOfLightInViewport;
 
 #define C_lMaxMovingLights      16      /* the lights sent per frame, the nearest to the camera */
 #define C_lMaxFamilies          1024    /* the family types a level may have */

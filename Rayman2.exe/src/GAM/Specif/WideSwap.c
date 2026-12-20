@@ -28,7 +28,7 @@
 #include "GAM/GAM_types.h"
 #include "GLD/GLD_Pub.h"
 #include "GAM/ObjType.h"
-#include "ALW/ALW.h"
+#include "GAM/Always.h"
 #include "GAM/Specif/PC_Session.h"
 #include "FON/fonfont.h"
 #include "IPT/IPT_Str.h"
@@ -49,7 +49,7 @@ extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;
 extern void *HIE_g_a_hMatrixStack_backing[];
 extern ACP_tdxHandleOfObject g_hCollisionGeoObj;
 extern ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;
-extern IPT_tdstEntryElement *IPT_g_hEngineMonitoredEntry;
+#include "GAM/STRUCTUR/Input_s.h"
 #include "MMG/SNA_reloc.h"
 extern HIE_tdstSuperObject *gp_stDynamicWorld;
 extern HIE_tdstSuperObject *gp_stInactiveDynamicWorld;
@@ -67,10 +67,6 @@ extern void *GLI_gp_stMenuBackgroundElement;
 /* the PC's texture table (the texture archive file, GLI/misc_trivial.c) */
 extern struct GLI_tdstTexture_ *GLI_gs_aDEFTableOfTextureAlreadyRead[];
 extern long HIE_g_lNbMatrixInStack;
-extern unsigned int *SNA_g_stFixInfo;
-extern int GAM_PC_g_lFixInfoAnchor1;
-extern int GAM_PC_g_lFixInfoAnchor2;
-extern int GAM_PC_g_lFixInfoAnchor3;
 extern void *__stdcall SND_fn_pGetBinEvent(unsigned long ulBinId);
 
 /* the fix viewport's 3D attributes in the engine structure (as GAM/Initeng.c) */
@@ -408,10 +404,10 @@ static const tdstMember gs_a_stEngineMember[] =
     M_stMember(tdstEngineStructure, stEngineTimer.ulUsefulDeltaTime, 0x0B4, C_ucMemberULong, 1),
     M_stMember(tdstEngineStructure, stEngineTimer.ulPauseTime, 0x0B8, C_ucMemberULong, 1),
     M_stMember(tdstEngineStructure, stEngineTimer.xFrameLength, 0x0BC, C_ucMemberBytes, 4),
-    M_stMember(tdstEngineStructure, stEngineTimer.ulRealTimeCountLow, 0x0C0, C_ucMemberULong, 1),
-    M_stMember(tdstEngineStructure, stEngineTimer.ulRealTimeCountHigh, 0x0C4, C_ucMemberULong, 1),
-    M_stMember(tdstEngineStructure, stEngineTimer.ulPauseRealTimeLow, 0x0C8, C_ucMemberULong, 1),
-    M_stMember(tdstEngineStructure, stEngineTimer.ulPauseRealTimeHigh, 0x0CC, C_ucMemberULong, 1),
+    M_stMember(tdstEngineStructure, stEngineTimer.stRealTimeCount.m_ulLowPart, 0x0C0, C_ucMemberULong, 1),
+    M_stMember(tdstEngineStructure, stEngineTimer.stRealTimeCount.m_ulHighPart, 0x0C4, C_ucMemberULong, 1),
+    M_stMember(tdstEngineStructure, stEngineTimer.stPauseTime.m_ulLowPart, 0x0C8, C_ucMemberULong, 1),
+    M_stMember(tdstEngineStructure, stEngineTimer.stPauseTime.m_ulHighPart, 0x0CC, C_ucMemberULong, 1),
     M_stMember(tdstEngineStructure, stEngineTimer.ulTickPerMS, 0x0D0, C_ucMemberULong, 1),
     M_stMember(tdstEngineStructure, hGLDDevice, 0x0D4, C_ucMemberBytes, 2),
     M_stMember(tdstEngineStructure, hGLDViewport, 0x0D6, C_ucMemberBytes, 2),
@@ -588,7 +584,10 @@ void GAM_fn_vWideFillFix(void)
     HIE_g_lNbMatrixInStack = (long)fn_ulValue(eWideRootMatrixCount, 0);
     g_hCollisionGeoObj = (ACP_tdxHandleOfObject)fn_p_vRootNative(eWideRootCollisionGeoObj, 0);
     g_hStaticCollisionGeoObj = (ACP_tdxHandleOfObject)fn_p_vRootNative(eWideRootStaticCollisionGeoObj, 0);
-    IPT_g_hEngineMonitoredEntry = (IPT_tdstEntryElement *)fn_p_vRootNative(eWideRootFixBlock, 0);
+    /* the 0xAC block: the engine's entry actions, one handle per dword */
+    for (lIndex = 0; lIndex < (long)(sizeof(g_st_3DOS_EntryActions) / sizeof(IPT_tdxHandleToEntryElement)); lIndex++)
+        ((IPT_tdxHandleToEntryElement *)&g_st_3DOS_EntryActions)[lIndex] =
+            (IPT_tdxHandleToEntryElement)fn_p_vRootNative(eWideRootFixBlock, (unsigned long)lIndex);
 
     hSavedEventHistoric = IPT_g_hInputStructure.hEventHistoric;
     ucSavedKeyboardType = IPT_g_hInputStructure.ucKeyboardType;
@@ -612,7 +611,7 @@ void GAM_fn_vWideFillFix(void)
     GAM_fn_bWideLoadAnimStacks(a_xStack);
     /* the fix's .gpt's last pointer: the fix's always model the level's models are linked behind */
     xFixModel = (SNA_tdxWideAddress)fn_ulValue(eWideRootAnimStack, eStackNbMax);
-    SNA_g_stFixInfo = xFixModel != 0 ? (unsigned int *)fn_p_vNative(xFixModel) : NULL;
+    SNA_g_stFixInfo.p_ulFixInfo = xFixModel != 0 ? (unsigned int *)fn_p_vNative(xFixModel) : NULL;
 }
 
 /* a root's native, else (x86) the engine's object at its source */
@@ -680,7 +679,7 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     gp_stInactiveDynamicWorld = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootInactiveDynamicWorld, 0);
     SECT_hFatherSector = (HIE_tdstSuperObject *)fn_p_vRootObject(eWideRootFatherSector, 0);
     g_hLoadedSuperObjectRoot = SECT_hFatherSector;
-    GAM_PC_g_p_stMapLinkPosList = (GAM_PC_tdstMapLinkPos *)fn_p_vRootObject(eWideRootMapLinkPosList, 0);
+    gs_hFirstSubMapPosition = (GAM_PC_tdstMapLinkPos *)fn_p_vRootObject(eWideRootMapLinkPosList, 0);
 
     /* the always structure, its model list, the four fix links, the models' links */
     fn_vFillMembers(&g_stAlways, eWideRootAlways, gs_a_stAlwaysMember, M_ulNbMembers(gs_a_stAlwaysMember));
@@ -688,9 +687,9 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
     g_stAlways.ALW_h_LstAlwaysModel.hLastElementDyn = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootAlwaysModelLast, 0);
     /* the engine's dword writes, as the models' links: the level's first model behind the fix's */
     hModel = (ALW_tdxHandleToModelList)fn_p_vRootObject(eWideRootFixLink, 0);
-    if (SNA_g_stFixInfo != NULL)
+    if (SNA_g_stFixInfo.p_ulFixInfo != NULL)
     {
-        hFixModel = (ALW_tdxHandleToModelList)SNA_g_stFixInfo;
+        hFixModel = (ALW_tdxHandleToModelList)SNA_g_stFixInfo.p_ulFixInfo;
         hFixModel->hNextBrotherDyn = hModel;
         if (hModel != NULL)
             hModel->hPrevBrotherDyn = hFixModel;
@@ -702,9 +701,9 @@ void GAM_fn_vWideFillLevel(unsigned char _bFirstLevelDone)
         hModel->hFatherDyn = &g_stAlways.ALW_h_LstAlwaysModel;
         hPreviousModel = hModel;
     }
-    a_p_lFixLink[0] = &GAM_PC_g_lFixInfoAnchor1;
-    a_p_lFixLink[1] = &GAM_PC_g_lFixInfoAnchor2;
-    a_p_lFixLink[2] = &GAM_PC_g_lFixInfoAnchor3;
+    a_p_lFixLink[0] = &SNA_g_stFixInfo.lFixInfoAnchor1;
+    a_p_lFixLink[1] = &SNA_g_stFixInfo.lFixInfoAnchor2;
+    a_p_lFixLink[2] = &SNA_g_stFixInfo.lFixInfoAnchor3;
     for (lIndex = 0; lIndex < 3; lIndex++)
     {
         p_uiLink = (unsigned int *)fn_p_vRootObject(eWideRootFixLink, (unsigned long)lIndex + 1);
@@ -814,7 +813,8 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
         fn_vFill(&HIE_g_a_hMatrixStack_backing[lIndex], eWideRootMatrixStack, lIndex);
     fn_vFill(&g_hCollisionGeoObj, eWideRootCollisionGeoObj, 0);
     fn_vFill(&g_hStaticCollisionGeoObj, eWideRootStaticCollisionGeoObj, 0);
-    fn_vFill(&IPT_g_hEngineMonitoredEntry, eWideRootFixBlock, 0);
+    for (lIndex = 0; lIndex < (long)(sizeof(g_st_3DOS_EntryActions) / sizeof(IPT_tdxHandleToEntryElement)); lIndex++)
+        fn_vFill(&((IPT_tdxHandleToEntryElement *)&g_st_3DOS_EntryActions)[lIndex], eWideRootFixBlock, lIndex);
     fn_vFill(&IPT_gd_hKeyAndPadDefine, eWideRootKeyAndPadDefine, 0);
     fn_vFillBlock(&IPT_g_hInputStructure, sizeof(IPT_g_hInputStructure), eWideRootInputStructure,
                   gs_a_stInputOverride, M_ulNbOverrides(gs_a_stInputOverride));
@@ -828,7 +828,7 @@ void GAM_fn_vWideSwapLevel(const char *_szLevel)
     fn_vFill(&gp_stInactiveDynamicWorld, eWideRootInactiveDynamicWorld, 0);
     fn_vFill(&SECT_hFatherSector, eWideRootFatherSector, 0);
     fn_vFill(&g_hLoadedSuperObjectRoot, eWideRootFatherSector, 0);
-    fn_vFill(&GAM_PC_g_p_stMapLinkPosList, eWideRootMapLinkPosList, 0);
+    fn_vFill(&gs_hFirstSubMapPosition, eWideRootMapLinkPosList, 0);
     fn_vFillBlock(&g_stAlways, sizeof(g_stAlways), eWideRootAlways,
                   gs_a_stAlwaysOverride, M_ulNbOverrides(gs_a_stAlwaysOverride));
     fn_vFillBlock(&g_stObjectTypes, sizeof(g_stObjectTypes), eWideRootObjectTypes, NULL, 0);

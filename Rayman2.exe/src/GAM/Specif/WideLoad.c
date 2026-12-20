@@ -47,7 +47,7 @@
 #define C_ulObjectTypeAnchorLast    0x04
 #define C_ulSizeofEngineStructure   0xC30   /* tdstEngineStructure */
 #define C_ulNbMatrixStack           50
-#define C_ulNbAnimStacks            13      /* p_stA3dGeneral ... SNA_g_stFixInfo */
+#define C_ulNbAnimStacks            13      /* p_stA3dGENERAL ... SNA_g_stFixInfo */
 #define C_ulNbTextGeoObjects        10
 /* tdstStackInfos (ulPosAlloc, ulStackPos, ulMaxPos, ulResetPos), eStackNbMax of them */
 #define C_ulNbStacks                12

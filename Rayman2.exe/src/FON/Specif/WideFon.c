@@ -17,6 +17,7 @@
 #include <string.h>
 
 #include "FON/FonPub.h"
+#include "FON/fonfont.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstLanguage, retail layout (0x08 bytes, the stride of the language array) */

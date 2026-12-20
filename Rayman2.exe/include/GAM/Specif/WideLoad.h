@@ -27,7 +27,7 @@ typedef enum GAM_tdeWideRoot_
     eWideRootInputStructure,        /* index: dword */
     eWideRootEntryElementArray,
     eWideRootFontGeneral,           /* index: dword */
-    eWideRootAnimStack,             /* index: the order of the reads (p_stA3dGeneral first) */
+    eWideRootAnimStack,             /* index: the order of the reads (p_stA3dGENERAL first) */
     /* the level's .gpt */
     eWideRootFixObject,             /* index: element of the fix object table */
     eWideRootFixObjectSuperObject,  /* index: element */

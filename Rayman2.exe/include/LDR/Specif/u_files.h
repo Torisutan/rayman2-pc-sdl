@@ -31,8 +31,10 @@ extern int LDR_fn_iRemoveFile( const char *szName );
 
 /* message box styles of Erm_fn_iMessageBox, in the Windows encoding that its SDL body
  * decodes (ERM/sdl_erm.c) */
+#define MB_OK                       0x00000000
 #define MB_RETRYCANCEL              0x00000005
 #define MB_ICONERROR                0x00000010
+#define MB_ICONSTOP                 0x00000010
 #define MB_ICONEXCLAMATION          0x00000030
 #define MB_TOPMOST                  0x00040000
 

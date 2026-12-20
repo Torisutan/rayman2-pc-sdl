@@ -22,13 +22,14 @@
 #include "GLI/devinfo.h"
 
 #include <string.h>
-#ifdef USE_GLI_HW
-#include "GLI/GLI_hwdrv.h"
-#endif /* USE_GLI_HW */
 
 #include "SND/SND.h"
 
 #include "GLI/Specif/PC_DllInterface.h"
+/* after GLI_tdhDriver: the binder's prototype takes it */
+#ifdef USE_GLI_HW
+#include "GLI/GLI_hwdrv.h"
+#endif /* USE_GLI_HW */
 
 GLI_tdhDriver GLI_g_hDll;
 

@@ -19,6 +19,8 @@
 
 #define unitAlloc unsigned long long
 
+#define C_p_cBlockNotValidKey ((char *)(~(unitAlloc)0))
+
 #define Mmg_M_BigBoundSize(ulSize, ucAlignment) \
                 if ( (ulSize) & (unitAlloc)(ucAlignment-1)) {\
                 (ulSize) = ((ulSize) & (~((unitAlloc)(ucAlignment-1)))) + ucAlignment;\

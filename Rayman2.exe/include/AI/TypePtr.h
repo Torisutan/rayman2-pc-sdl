@@ -2,6 +2,7 @@
 #define __TYPEPTR_H__
 
 #include "SPO/HieHand.h"
+struct tdstGetSetParam_;   /* file scope: the prototypes below name it */
 
 typedef struct tdstNodeInterpret_ *(*tdp_fn_p_stConditionFunctionPtr)(HIE_tdxHandleToSuperObject, struct tdstNodeInterpret_ *, long *);
 typedef struct tdstNodeInterpret_ *(*tdp_fn_p_stOperatorFunctionPtr)(HIE_tdxHandleToSuperObject, struct tdstNodeInterpret_ *, struct tdstGetSetParam_ *);

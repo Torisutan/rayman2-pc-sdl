@@ -1,7 +1,9 @@
 #ifndef __FIL_SPECIF_PC_DIRECTORY_H__
 #define __FIL_SPECIF_PC_DIRECTORY_H__
 
+#ifdef WIN32
 #include <io.h>
+#endif /* WIN32 */
 
 /* 0x00493CC0 */
 unsigned char __cdecl FIL_PC_fn_bDestroyFileOrDirectory(char *szPath);

@@ -4,7 +4,7 @@
 #include "GLI/Init_Gli_helpers.h"
 #include "GLI/sprite.h"
 #include "GLI/light.h"
-#include "GLI/object.h"
+#include "GLI/Object.h"
 #include "GLI/Material.h"
 #include "GLI/matstack.h"
 #include "GLI/watrplan.h"

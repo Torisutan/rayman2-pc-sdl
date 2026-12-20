@@ -89,7 +89,7 @@ static const unsigned long gs_a_ulStackElement[eStackNbMax] =
 
 static void **const gs_a_p_vStack[eStackNbMax] =
 {
-    (void **)&p_stA3dGeneral, (void **)&p_stSpeedVectors, (void **)&p_stAngularSpeedQuats, (void **)&p_stHierarchies,
+    (void **)&p_stA3dGENERAL, (void **)&p_a3_xVectors, (void **)&p_a4_xQuaternions, (void **)&p_stHierarchies,
     (void **)&p_stNTTO, (void **)&p_stOnlyFrames, (void **)&p_stChannels, (void **)&p_stFrames, (void **)&p_stFramesKF,
     (void **)&p_stKeyFrames, (void **)&p_stEvents, (void **)&p_stMorphData
 };

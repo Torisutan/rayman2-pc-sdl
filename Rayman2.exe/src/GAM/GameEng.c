@@ -50,7 +50,9 @@ void fn_vDesinitInactivePerso();
 
 /* 0x0049F81C */
 char gc_EraseBackground=1;
+#ifdef WIN32
 #include <windows.h>
+#endif /* WIN32 */
 #include "GAM/Specif/PC_DrawLock.h"
 
 #include "SHW/ShwFunct.h"

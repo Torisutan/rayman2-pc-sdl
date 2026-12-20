@@ -27,6 +27,8 @@
 #define CPA_MAX_PATH                260
 /* the Windows path size, as the original's console branches define it here */
 #define MAX_PATH                    260
+/* the Microsoft C runtime's name of it (GAM/Initeng.c) */
+#define _MAX_PATH                   260
 
 /*----------------------------------------------------------------------------
  * names the C library has, same arguments and result
@@ -37,6 +39,11 @@
 #define _close( a )                 close( a )
 /* object-like: the shared code also declares it (extern void *_alloca(unsigned int)) */
 #define _alloca                     __builtin_alloca
+
+/* the Windows headers' macro (windef.h; IPT/IPT_Hist.c) */
+#ifndef min
+#define min( a, b )                  ( ( ( a ) < ( b ) ) ? ( a ) : ( b ) )
+#endif /* min */
 
 /*----------------------------------------------------------------------------
  * names the C library has with another behaviour than the Microsoft C
@@ -82,6 +89,8 @@ struct _stat
 extern int _stat( const char *szPath, struct _stat *p_stStat );
 
 extern char *_itoa( int iValue, char *szString, int iRadix );
+/* the Microsoft C runtime's old name of it (AI/Procedur.c) */
+#define itoa( a, b, c )             _itoa( a, b, c )
 extern char *_strupr( char *szString );
 extern int _mkdir( const char *szPath );
 extern int _snprintf( char *szBuffer, size_t ulCount, const char *szFormat, ... );

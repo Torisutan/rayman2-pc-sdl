@@ -9,6 +9,7 @@
 
 #include "acp_base.h"
 #include "GAM/InitEnum.h"
+struct tdstEngineObject_;   /* file scope: the prototypes below name it */
 #include "SPO/HieHand.h"
 
 #undef EXTERN

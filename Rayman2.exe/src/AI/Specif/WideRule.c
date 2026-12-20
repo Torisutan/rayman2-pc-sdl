@@ -18,6 +18,7 @@
 #include "AI/AI_Struc.h"
 #include "AI/EnumType.h"
 #include "AI/StrIntel.h"
+#include "AI/ActTable.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* AI_tdstMind, retail layout (0x14 bytes) */
@@ -85,6 +86,7 @@
 
 /* tdstActionTableEntry, retail layout (0x68 bytes) */
 #define C_ulActionEntryParam            0x00
+#define C_ulSizeofActionParam           0x0C    /* AI_tduGetSetParam, C_MAX_NB_PARAM of them */
 #define C_ulActionEntryNode             0x60
 #define C_ulActionEntryUsed             0x64
 #define C_ulActionEntryNumRule          0x65
@@ -474,6 +476,7 @@ static tdstActionTable *fn_p_stLoadActionTable(SNA_tdxWideAddress _xActionTable)
     SNA_tdxWideAddress xEntries;
     SNA_tdxWideAddress xEntry;
     unsigned long ulEntry;
+    unsigned long ulParam;
     unsigned long ulByte;
 
     if (_xActionTable == 0)
@@ -488,7 +491,6 @@ static tdstActionTable *fn_p_stLoadActionTable(SNA_tdxWideAddress _xActionTable)
     p_stActionTable->ucNbEntries = SNA_fn_ucWideReadByte(_xActionTable + C_ulActionTableNbEntries);
     p_stActionTable->ucNbEntriesUsed = SNA_fn_ucWideReadByte(_xActionTable + C_ulActionTableNbEntriesUsed);
     p_stActionTable->ucCurrentEntry = SNA_fn_ucWideReadByte(_xActionTable + C_ulActionTableCurrentEntry);
-    p_stActionTable->_ucPad = SNA_fn_ucWideReadByte(_xActionTable + C_ulActionTablePad);
     xEntries = SNA_fn_xWideReadPointer(_xActionTable + C_ulActionTableEntry);
     if (xEntries == 0 || p_stActionTable->ucNbEntries == 0)
         return p_stActionTable;
@@ -505,11 +507,17 @@ static tdstActionTable *fn_p_stLoadActionTable(SNA_tdxWideAddress _xActionTable)
             SNA_fn_bWideRemember(xEntry, eWideKindActionEntry, &d_stEntry[ulEntry]);
             /* the parameters are written by the actions at run time; a slot among them is
                counted (the report: no pointer is widened here) */
-            for (ulByte = 0; ulByte < sizeof(d_stEntry[ulEntry].a_ucActionParamBlob); ulByte++)
+            for (ulParam = 0; ulParam < C_MAX_NB_PARAM; ulParam++)
             {
-                d_stEntry[ulEntry].a_ucActionParamBlob[ulByte] = SNA_fn_ucWideReadByte(xEntry + C_ulActionEntryParam + ulByte);
-                if (ulByte % 4 == 0 && SNA_fn_bWideIsSlot(xEntry + C_ulActionEntryParam + ulByte))
-                    gs_ulActionSlots++;
+                unsigned char *p_ucParam = (unsigned char *)&d_stEntry[ulEntry].stActionParam.a_uParam[ulParam];
+                SNA_tdxWideAddress xParam = xEntry + C_ulActionEntryParam + C_ulSizeofActionParam * ulParam;
+
+                for (ulByte = 0; ulByte < C_ulSizeofActionParam; ulByte++)
+                {
+                    p_ucParam[ulByte] = SNA_fn_ucWideReadByte(xParam + ulByte);
+                    if (ulByte % 4 == 0 && SNA_fn_bWideIsSlot(xParam + ulByte))
+                        gs_ulActionSlots++;
+                }
             }
             SNA_fn_vWideLoadRef(&d_stEntry[ulEntry].p_stNode, sizeof(void *),
                                 SNA_fn_xWideReadPointer(xEntry + C_ulActionEntryNode), eWideKindNode);
@@ -723,7 +731,6 @@ void AI_fn_vWideCheckActionTable(void *_p_vNative, void *_p_vEngine)
     GAM_M_vWideCheckValue(p_stN, p_stE, ucNbEntries);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucNbEntriesUsed);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucCurrentEntry);
-    GAM_M_vWideCheckValue(p_stN, p_stE, _ucPad);
 }
 
 void AI_fn_vWideCheckActionEntry(void *_p_vNative, void *_p_vEngine)
@@ -731,7 +738,7 @@ void AI_fn_vWideCheckActionEntry(void *_p_vNative, void *_p_vEngine)
     tdstActionTableEntry *p_stN = (tdstActionTableEntry *)_p_vNative;
     tdstActionTableEntry *p_stE = (tdstActionTableEntry *)_p_vEngine;
 
-    GAM_M_vWideCheckValue(p_stN, p_stE, a_ucActionParamBlob);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stActionParam);
     GAM_M_vWideCheckPointer(p_stN, p_stE, p_stNode, eWideKindNode);
     GAM_M_vWideCheckValue(p_stN, p_stE, bUsed);
     GAM_M_vWideCheckValue(p_stN, p_stE, ucNumRule);

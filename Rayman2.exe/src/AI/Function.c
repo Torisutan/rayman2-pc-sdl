@@ -196,7 +196,7 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
 
 #include "DNM/DNM_types.h"
 /* 0x00479220 */
-extern unsigned short __cdecl fn_xMaskOfObstacle(void *_p_stObstacle);
+extern unsigned short __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle);
 
 #include "GMT/GMT_types.h"
 

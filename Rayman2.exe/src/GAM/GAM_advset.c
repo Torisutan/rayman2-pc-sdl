@@ -53,6 +53,9 @@
 #include "GLI/GLI_hwdrv.h"
 #include "HIE/HIE_types.h"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#include "GLI/GLI_hwdrv.h"
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 #if defined(RAYMAN2_WIDESCREEN)
 #include "GLI/GLI_ratio.h"
 #include "GAM/Basic.h"

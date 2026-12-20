@@ -1477,7 +1477,6 @@ void __cdecl SND_PC_fn_vLoadCanFreeDataADPCM(HMODULE hModule)
 #endif
 
 #if defined(_DLL_COMPILATION_MODE)
-#endif
 
 static t_SND_GetBoolFn g_pfn_SND_CanFreeDataMPEG_s = NULL;   /* 0x004B864C */
 t_SND_PlayDriverFn SND_g_pfnPlaySxdDriver = NULL;   /* 0x004B8650 */
@@ -1652,3 +1651,4 @@ static long SND_g_lMidiCdProcsLoaded = 0;   /* 0x004B88FC */
 static long SND_g_lDbgProcsLoaded = 0;   /* 0x004B8900 */
 static long SND_g_lCanFreeADPCMLoaded = 0;   /* 0x004B8904 */
 static long SND_g_lRecordProcsLoaded = 0;   /* 0x004B8908 */
+#endif /* _DLL_COMPILATION_MODE */

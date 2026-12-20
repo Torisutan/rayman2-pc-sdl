@@ -8,6 +8,7 @@ struct tdstMicro_
 };
 
 #include "LST/LstDef2.h"
+struct HIE_tdstSuperObject_;   /* file scope: the prototypes below name it */
 
 #undef EXTERN
 #undef extern

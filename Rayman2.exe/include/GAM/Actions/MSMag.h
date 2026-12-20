@@ -9,6 +9,7 @@
 #include "MTH/MTH3D.h"
 #include "ACP/ACP_types.h"
 #include "GAM/InitEnum.h"
+struct tdstEngineObject_;   /* file scope: the prototypes below name it */
 
 #undef EXTERN
 #undef extern

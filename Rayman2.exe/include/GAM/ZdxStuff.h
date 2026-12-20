@@ -6,6 +6,7 @@
 #include "cpa_expt.h"
 
 #include "GAM/GAMHandl.h"
+struct HIE_tdstSuperObject_;   /* file scope: the prototypes below name it */
 
 typedef struct tdstGeometricZdxList_ *       ZDX_tdxHandleToGeoZdxList;
 typedef struct tdstZdxIndexList_ *           ZDX_tdxHandleToZdxIndexList;

@@ -16,7 +16,7 @@
 #define AI_M_PR(f, u)  { (tdp_fn_p_stProcedureFunctionPtr)(f), (u) }
 
 #if defined(RAYMAN2_RUMBLE)            /* + the vibration request (GAM/Specif/Rumble.h) */
-AI_tdstProcedureEntry a_stProcedureTable[GAM_C_uwProcedureRumble + 1] =
+tdstProcedureEntry a_stProcedureTable[GAM_C_uwProcedureRumble + 1] =
 #elif defined(RAYMAN2_DREAMCAST_LEVELS) /* Dreamcast mode: + the console rows the PC lacks */
 tdstProcedureEntry a_stProcedureTable[eNbProcedure + 1] =
 #else

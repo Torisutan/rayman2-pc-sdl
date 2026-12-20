@@ -204,7 +204,8 @@ unsigned char __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdstSuperObject *_hSprObj)
 }
 
 /* 0x0042dd10 */
-static void GEO_fn_vDestroyMatrix(GEO_tdxHandleToMatrix hMatrix)
+/* extern, as SPO/HieMtStk.h declares it (C refuses static after an extern declaration) */
+void GEO_fn_vDestroyMatrix(GEO_tdxHandleToMatrix hMatrix)
 {
     /* 0x0042DD10 */
     GMT_fn_vDestroyFor3DOS((GMT_tdxHandleToGameMaterial)hMatrix);

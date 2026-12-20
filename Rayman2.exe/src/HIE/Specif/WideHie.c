@@ -310,9 +310,9 @@ void HIE_fn_vWideCheckMatrix(void *_p_vNative, void *_p_vEngine)
     POS_tdstCompletePosition *p_stE = (POS_tdstCompletePosition *)_p_vEngine;
 
     GAM_M_vWideCheckValue(p_stN, p_stE, ulType);
-    GAM_M_vWideCheckValue(p_stN, p_stE, stTranslationVector);
-    GAM_M_vWideCheckValue(p_stN, p_stE, stRotationMatrix);
-    GAM_M_vWideCheckValue(p_stN, p_stE, stTransformMatrix);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stTranslationVectorPriv);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stRotationMatrixPriv);
+    GAM_M_vWideCheckValue(p_stN, p_stE, stTransformMatrixPriv);
 }
 
 void HIE_fn_vWideCheckParallelBox(void *_p_vNative, void *_p_vEngine)

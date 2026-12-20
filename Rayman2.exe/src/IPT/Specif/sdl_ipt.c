@@ -36,6 +36,10 @@
 #include "IPT/Specif/sdl_ipt.h"
 #include "GLI/Init_Gli_helpers.h"
 
+/* the ubi.ini string calls (GAM/Basic.h, which needs the game's headers) */
+extern void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _ulSize, char *_szBuffer );
+extern void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer );
+
 /* Keyword ids: index in the PC's keyword table IPT_p_fn_bIsKeyWordValid, + 0xF000 */
 #define C_swKeyWordAnd                  ((short)0xf001)
 #define C_swKeyWordOr                   ((short)0xf002)

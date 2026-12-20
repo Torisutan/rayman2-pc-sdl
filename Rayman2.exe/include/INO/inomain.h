@@ -2,7 +2,11 @@
 #define   _INO_MAIN_H
 
 #include "cpa_std.h"
+#if defined(LINUX)
+/* no DirectInput: the SDL backend reads the devices (INO/sdl_ino.c) */
+#else /* LINUX */
 #include "INO/Specif/dinput.h"
+#endif /* LINUX */
 
 #ifndef CPA_EXPORT
 #if defined(CPA_WANTS_IMPORT)
@@ -65,7 +69,13 @@ typedef struct stAxisCaps
 struct stDevice;
 typedef struct stDevice INO_tdstDevice, *INO_tdhDevice;
 #endif
+#if defined(LINUX)
+/* the C branch names INO_tdstDevice before its typedef: an identifier list, which gcc refuses;
+   the same unprototyped pointer */
+typedef short (*INO_fn_wMethod)();
+#else /* LINUX */
 typedef short (*INO_fn_wMethod)(INO_tdstDevice);
+#endif /* LINUX */
 
 #ifndef __cplusplus
 typedef

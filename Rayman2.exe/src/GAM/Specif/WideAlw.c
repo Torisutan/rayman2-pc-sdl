@@ -25,10 +25,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "ALW/ALW.h"
+#include "GAM/Always.h"
 #include "GAM/Specif/PC_Session.h"
 #include "AI/AI_types.h"
 #include "AI/AI_Struc.h"
+#include "AI/ActTable.h"
 #include "AI/DsgMem.h"
 #define D_AlwAct_StructureDefine
 #include "GAM/AlwAct.h"

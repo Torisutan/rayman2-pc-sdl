@@ -2,7 +2,7 @@
 #include "MMG/MMG_alloc.h"
 
 #include "MMG/CpaMmg.h"
-#include "GAM/Structur/MemGame.h"
+#include "GAM/STRUCTUR/MemGame.h"
 
 /* 0x004077A0 */
 void __cdecl fn_vFirstInitGameMemory(void)

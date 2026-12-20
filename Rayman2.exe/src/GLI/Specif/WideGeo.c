@@ -508,7 +508,8 @@ ACP_tdxHandleOfObject fn_h_LoadGeometricObject(SNA_tdxWideAddress _xGeometricObj
         SNA_fn_xWideReadPointer(_xGeometricObject + C_ulGeometricObjectOctree), (long)ulNbElements);
 
     /* the edges */
-    hObject->d_stListOfEdges = GAM_fn_d_wWideLoadIndices(
+    /* two indices per edge (GEO_tdstDoubledIndex) */
+    hObject->d_stListOfEdges = (GEO_tdstDoubledIndex *)GAM_fn_d_wWideLoadIndices(
         SNA_fn_xWideReadPointer(_xGeometricObject + C_ulGeometricObjectEdges), C_ulNbIndicesPerEdge * ulNbEdges);
     hObject->d_hListOfEdgesMaterial = fn_d_hLoadGameMaterials(
         SNA_fn_xWideReadPointer(_xGeometricObject + C_ulGeometricObjectEdgesMaterial), ulNbEdges);

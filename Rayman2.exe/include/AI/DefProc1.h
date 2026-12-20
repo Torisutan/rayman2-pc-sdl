@@ -277,11 +277,12 @@
 	M_DEFINE_PROCEDURE(eProc_DrawSegment							,"DEBUG_DessineSegment"							,"DEBUG_DrawSegment"						 ,"Proc_DrawSegment"					,fn_p_stDummy,USE_VECTOR_PARAM USE_VECTOR_PARAM USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE   )
 #endif
 
-#if defined(WIN32)
+#if defined(WIN32) || defined(LINUX)
+/* LINUX runs the PC's procedure table (AI/ConvProc.c) */
 	M_DEFINE_PROCEDURE(eProc_UpdateChecksum							,"ACT_MetAJourChecksum"							,"ACT_UpdateChecksum"						,"Proc_UpdateChecksum"					,fn_p_stMiscProtectProcedure,	USE_VECTOR_PARAM USE_CONSTANT_PARAM, ULTRA_ABLE)
 #else
 	M_DEFINE_PROCEDURE(eProc_UpdateChecksum							,"ACT_MetAJourChecksum"							,"ACT_UpdateChecksum"						,"Proc_UpdateChecksum"					,fn_p_stDummy,	USE_VECTOR_PARAM USE_CONSTANT_PARAM, ULTRA_ABLE)
-#endif
+#endif /* WIN32 || LINUX */
 
 #if defined(WIN32)
 	M_DEFINE_PROCEDURE(eProc_ShellExecute							,"ShellExecute"									,"ShellExecute"								,"Proc_ShellExecute"					,fn_p_stShellExecuteProcedure,	USE_STRING_PARAM , NOT_ULTRA_ABLE)

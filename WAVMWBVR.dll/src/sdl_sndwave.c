@@ -29,7 +29,7 @@
 #define C_ulErrorWrite		2
 
 /* pc_mixervol.c's other globals, read by sndwave.c */
-SND_PC_tdhWindow	SND_pc_hMainWindow = NULL;
+SND_PC_tdhWindow	SND_PC_hMainWindow = NULL;
 SND_PC_tdhInstance	SND_pc_hFirstProcessInstance = NULL;
 SND_PC_tdhInstance	SND_pc_hProcessInstance = NULL;
 

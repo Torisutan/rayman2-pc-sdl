@@ -59,7 +59,7 @@ void fn_vDCFree(void *p_vMemory)
     if (p_vMemory == NULL)
         return;
     Mmg_M_SetModeAlloc4Ch(Game, E_ucDynamic, C_ucMmgDefaultChannel);
-    Mmg_fn_vFree(p_vMemory);
+    Mmg_fn_vFree4Ch(p_vMemory, C_ucMmgDefaultChannel);
 }
 
 unsigned char *fn_p_ucDCReadFile(const char *szPath, unsigned long ulMinSize, unsigned long *p_ulSize)

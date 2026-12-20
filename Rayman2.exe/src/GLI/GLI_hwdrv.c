@@ -35,6 +35,7 @@ extern unsigned long __cdecl SECT_fn_ulLightClassSlot(struct GLI_tdstLight_ *hLi
 #include "GLI/light.h"
 #include "GLI/misc_trivial.h"
 #include "POS/POS_types.h"
+#include "GLI/matstack.h"
 #endif /* RAYMAN2_WIDE_LEVELS */
 
 #include <stddef.h>
@@ -568,7 +569,6 @@ static void GLI_fn_vHwMatrixOfPosition(GLI_tdstHwMatrix *p_stMatrix, POS_tdstCom
 
 /* the PC light pipeline's light list (GLI/pc_light_pipeline.c) */
 extern unsigned char g_ucTableOfActiveLightsForChar[300];
-extern unsigned long bWaterPlaneState;
 extern int gs_CurrentNumberOfLightInViewport;
 
 extern unsigned long __fastcall GLI_bIsObjectIntersectWithSphericalLight(struct GLI_tdstLight_ *p_stLight,

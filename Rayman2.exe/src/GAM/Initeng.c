@@ -678,7 +678,7 @@ void fn_vInitLevelLoop(void)
 #endif /* RAYMAN2_WIDE_LEVELS */
         SNA_fn_bReadAllMemoryBlocks(szSnaFileName);
 #ifdef RAYMAN2_WIDE_LEVELS
-        SNA_fn_bWideLoadFile(szPath208, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
+        SNA_fn_bWideLoadFile(szSnaFileName, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
 #endif /* RAYMAN2_WIDE_LEVELS */
 
 #ifndef RAYMAN2_NO_PROTECTION
@@ -692,7 +692,7 @@ void fn_vInitLevelLoop(void)
         /* R2_WIDE_NATIVE=3: the level's globals from the native objects, without the relocated read */
         if (GAM_fn_ucWideNativeMode() == 3)
         {
-            GAM_fn_bWideLoadLevelRoots(szPath480);
+            GAM_fn_bWideLoadLevelRoots(szFileName);
             GAM_fn_vWideFillLevel(GAM_PC_g_ucFirstLevelLoadDone);
             GAM_PC_g_ucFirstLevelLoadDone = 1;
         }
@@ -928,7 +928,7 @@ void fn_vInitLevelLoop(void)
 #ifdef RAYMAN2_WIDE_LEVELS
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 1;
-        GAM_fn_bWideLoadLevelRoots(szPath480);
+        GAM_fn_bWideLoadLevelRoots(szFileName);
         }
         GAM_fn_vWideReport(fn_p_szGetLevelName());
 #endif /* RAYMAN2_WIDE_LEVELS */

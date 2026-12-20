@@ -163,7 +163,9 @@ unsigned long  SNA_PC_g_ulUnitDenominator;    /* 0x005117C0 */
 unsigned long  SNA_PC_g_ulOffsetMul;          /* 0x005117BC */
 long           SNA_PC_g_lOffsetBase;          /* 0x00511754 */
 
+#ifndef RAYMAN2_NO_PROTECTION   /* the code-pool stub calls, made only by the protection */
 BOOL __stdcall SNA_PC_fn_bReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD dwToRead, LPDWORD lpRead, LPOVERLAPPED lpOverlapped);
+#endif /* RAYMAN2_NO_PROTECTION */
 
 void *SNA_PC_g_pOpenEmbeddedFrame1;   /* 0x00510DC4 */
 void *SNA_PC_g_pOpenEmbeddedFrame2;   /* 0x00510C04 */
@@ -578,7 +580,7 @@ int __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile)
                 stBlockInfo.p_cMaxMem =
 #if defined(LINUX)
                     /* the file's 4-byte values (long has 8 bytes on x86_64 Linux) */
-                    (char *)(unsigned long)ulSavedMaxMem + g_a_ulOffset[iIdx];
+                    (char *)(unsigned long)ulSavedMaxMem + g_a_ulOffset[ucBlock + ucModule * 10];
                 if (ulSavedFirstFree != 0xFFFFFFFF) {
 #else /* LINUX */
                     p_cSavedMaxMem + g_a_ulOffset[ucBlock + ucModule * 10];
@@ -586,7 +588,7 @@ int __cdecl SNA_fn_bReadAllMemoryBlocks(char *_szFile)
 #endif /* LINUX */
                     stBlockInfo.p_cFirstFree =
 #if defined(LINUX)
-                        (char *)(unsigned long)ulSavedFirstFree + g_a_ulOffset[iIdx];
+                        (char *)(unsigned long)ulSavedFirstFree + g_a_ulOffset[ucBlock + ucModule * 10];
 #else /* LINUX */
                         p_cSavedFirstFree + g_a_ulOffset[ucBlock + ucModule * 10];
 #endif /* LINUX */
@@ -1139,10 +1141,10 @@ unsigned char __cdecl SNA_fn_bGetHandleToRelocationTableInBigFile(SNA_PC_tdstStr
         SNA_PC_M_vScrubStubCall(p_ucStub); \
     }
 
+#ifndef RAYMAN2_NO_PROTECTION
 HANDLE __stdcall SNA_PC_fn_hCreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile);
 DWORD __stdcall SNA_PC_fn_dwSetFilePointer(HANDLE hFile, LONG lDistanceToMove, PLONG lpDistanceToMoveHigh, DWORD dwMoveMethod);
 
-#ifndef RAYMAN2_NO_PROTECTION
 HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset)
 {
     char           a_cPath[MAX_PATH];

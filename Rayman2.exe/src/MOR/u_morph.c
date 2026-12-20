@@ -275,8 +275,8 @@ void __cdecl MOR_fn_vMorphTo(MOR_tdstMorphStruct *mp)
 
         GEO_vEndModifyObject2(geo3);
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
-        /* the hardware branch draws e3 from e1's and e2's GPU twins */
-        GLI_fn_vHwSetMorph(e3, e1, e2, xRatio);
+        /* the hardware branch draws geo3 from geo1's and geo2's GPU twins */
+        GLI_fn_vHwSetMorph(geo3, geo1, geo2, xRatio);
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
     }
 }

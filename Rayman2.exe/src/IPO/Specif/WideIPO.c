@@ -121,16 +121,16 @@ static ISI_tdstLODRLI *fn_d_stLoadLODRLI(SNA_tdxWideAddress xLODRLI, ACP_tdxInde
 }
 
 /* _hVisualSet: the visual set the RLI lights (NULL if unknown) */
-ACP_tdxHandleToRadiosity fn_h_LoadRLI(SNA_tdxWideAddress _xRLI, GEO_tdstVisualSet *_hVisualSet)
+ISI_tdstRLI *fn_h_LoadRLI(SNA_tdxWideAddress _xRLI, GEO_tdstVisualSet *_hVisualSet)
 {
-    ACP_tdxHandleToRadiosity hRLI;
+    ISI_tdstRLI *hRLI;
 
     if (_xRLI == 0)
         return NULL;
-    hRLI = (ACP_tdxHandleToRadiosity)SNA_fn_p_vWideFind(_xRLI, eWideKindRLI);
+    hRLI = (ISI_tdstRLI *)SNA_fn_p_vWideFind(_xRLI, eWideKindRLI);
     if (hRLI != NULL)
         return hRLI;
-    hRLI = (ACP_tdxHandleToRadiosity)SNA_fn_p_vWideAlloc(_xRLI, sizeof(ISI_tdstRLI));
+    hRLI = (ISI_tdstRLI *)SNA_fn_p_vWideAlloc(_xRLI, sizeof(ISI_tdstRLI));
     if (hRLI == NULL)
         return NULL;
     SNA_fn_bWideRemember(_xRLI, eWideKindRLI, hRLI);

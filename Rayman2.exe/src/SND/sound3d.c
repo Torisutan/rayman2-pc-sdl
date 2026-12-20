@@ -33,7 +33,7 @@ static char SND_C_szSound3DSrcFile[] = "..\\..\\..\\src\\sound3d.c";   /* 0x004A
 
 /* 0x004B749C */
 typedef SndReal (*SND_PC_td_pfn_rRetSoundCoordKey)(long key,SND_tdxHandle obj);
-typedef SndBool (*SND_PC_td_pfn_bRetSoundActiveKey)(long key,long obj);
+typedef SndBool (*SND_PC_td_pfn_bRetSoundActiveKey)(long key,SND_tdxHandle obj);
 typedef struct SND_PC_tdstAllRetObjectSoundKey_ SND_PC_tdstAllRetObjectSoundKey;
 struct SND_PC_tdstAllRetObjectSoundKey_ {
 	SND_PC_td_pfn_rRetSoundCoordKey	X,Y,Z,VX,VY,VZ;
@@ -90,16 +90,16 @@ static tdstAllRetMicroSound g_st_pfnRetMicroSound={NULL,NULL,NULL,NULL,NULL,NULL
 
 static SndBool g_bInitDoneSound=FALSE;   /* 0x004B74EC */
 
-SndReal fn_rRetObjectSoundSndRealDefault(long indice);
-static unsigned char fn_ucRetObjectSoundREVERBDefault(long indice);
-void fn_vRetObjectSoundExtraCoefDefault(long indice,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol);
-long fn_lRetObjectSoundSwitchDefault(long indice,long type_switch);
-SndBool fn_bRetObjectSoundMicroLinkDefault(long indice,long micro);
-void fn_vRetObjectSoundVectorIDefault(long indice,SndVector* axis);
-void fn_vRetObjectSoundVectorJDefault(long indice,SndVector* axis);
-void fn_vRetObjectSoundVectorKDefault(long indice,SndVector* axis);
-SndReal fn_rRetChannelSoundSndReal0Default(long indice,long key);
-SndBool fn_bRetChannelSoundActiveDefault(long indice,long key);
+SndReal fn_rRetObjectSoundSndRealDefault(SND_tdxHandle indice);
+static unsigned char fn_ucRetObjectSoundREVERBDefault(SND_tdxHandle indice);
+void fn_vRetObjectSoundExtraCoefDefault(SND_tdxHandle indice,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol);
+long fn_lRetObjectSoundSwitchDefault(SND_tdxHandle indice,long type_switch);
+SndBool fn_bRetObjectSoundMicroLinkDefault(SND_tdxHandle indice,SND_tdxHandle micro);
+void fn_vRetObjectSoundVectorIDefault(SND_tdxHandle indice,SndVector* axis);
+void fn_vRetObjectSoundVectorJDefault(SND_tdxHandle indice,SndVector* axis);
+void fn_vRetObjectSoundVectorKDefault(SND_tdxHandle indice,SndVector* axis);
+SndReal fn_rRetChannelSoundSndReal0Default(long indice,SND_tdxHandle key);
+SndBool fn_bRetChannelSoundActiveDefault(long indice,SND_tdxHandle key);
 
 /* 0x004A2438 */
 unsigned long g_bFadeOutUsed = 1;
@@ -871,12 +871,12 @@ SndReal __cdecl fn_rGetDeTune(SND_tduRefEvt evt)
                 return C_SNDREAL_1;
 }
 
-SndReal fn_rRetObjectSoundSndRealDefault(long indice)
+SndReal fn_rRetObjectSoundSndRealDefault(SND_tdxHandle indice)
 {
         return C_SNDREAL_0;
 }
 
-void fn_vRetObjectSoundExtraCoefDefault(long indice,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol)
+void fn_vRetObjectSoundExtraCoefDefault(SND_tdxHandle indice,SND_tduRefEvt evt,SndReal* pitch,SndReal* pan,SndReal* vol)
 {
         if (pitch!=NULL)
                 *pitch=C_SNDREAL_1;
@@ -887,18 +887,18 @@ void fn_vRetObjectSoundExtraCoefDefault(long indice,SND_tduRefEvt evt,SndReal* p
         return;
 }
 
-long fn_lRetObjectSoundSwitchDefault(long indice,long type_switch)
+long fn_lRetObjectSoundSwitchDefault(SND_tdxHandle indice,long type_switch)
 {
         return 0;
 }
 
-SndBool fn_bRetObjectSoundMicroLinkDefault(long indice,long micro)
+SndBool fn_bRetObjectSoundMicroLinkDefault(SND_tdxHandle indice,SND_tdxHandle micro)
 {
         return TRUE;
 }
 
 /* 0x00452850 */
-void fn_vRetObjectSoundVectorIDefault(long indice,SndVector* axis)
+void fn_vRetObjectSoundVectorIDefault(SND_tdxHandle indice,SndVector* axis)
 {
         if (axis!=NULL)
         {
@@ -908,7 +908,7 @@ void fn_vRetObjectSoundVectorIDefault(long indice,SndVector* axis)
         }
 }
 
-void fn_vRetObjectSoundVectorJDefault(long indice,SndVector* axis)
+void fn_vRetObjectSoundVectorJDefault(SND_tdxHandle indice,SndVector* axis)
 {
         if (axis!=NULL)
         {
@@ -918,7 +918,7 @@ void fn_vRetObjectSoundVectorJDefault(long indice,SndVector* axis)
         }
 }
 
-void fn_vRetObjectSoundVectorKDefault(long indice,SndVector* axis)
+void fn_vRetObjectSoundVectorKDefault(SND_tdxHandle indice,SndVector* axis)
 {
         if (axis!=NULL)
         {
@@ -934,12 +934,12 @@ long fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice)
     return C_SNDREAL_1;
 }
 
-SndReal fn_rRetChannelSoundSndReal0Default(long indice,long key)
+SndReal fn_rRetChannelSoundSndReal0Default(long indice,SND_tdxHandle key)
 {
         return C_SNDREAL_0;
 }
 
-SndBool fn_bRetChannelSoundActiveDefault(long indice,long key)
+SndBool fn_bRetChannelSoundActiveDefault(long indice,SND_tdxHandle key)
 {
         return TRUE;
 }

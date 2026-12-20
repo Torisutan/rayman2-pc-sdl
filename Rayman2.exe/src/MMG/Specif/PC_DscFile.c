@@ -6,7 +6,7 @@
 
 #include "GAM/GAM_types.h"
 #include "GAM/ZeMem.h"
-#include "GAM/Structur/MemGame.h"
+#include "GAM/STRUCTUR/MemGame.h"
 #include "GAM/GAM_globals.h"
 #include "GAM/Specif/PC_Session.h"
 #include "AI/AI_types.h"

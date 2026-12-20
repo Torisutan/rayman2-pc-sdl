@@ -32,6 +32,7 @@ long __cdecl MSWay_fn_lChangeCapsForNextWayPointOfPath(MS_tdxHandleToMSWay hWay,
 
 #include "cpa_expt.h"
 #include "GAM/InitEnum.h"
+struct WP_tdstGraph_;   /* file scope: the prototypes below name it */
 struct tdstEngineObject_;
 /* 0x00412BD0 */
 extern CPA_EXPORT unsigned long fn_ulMSWaySizeOf();

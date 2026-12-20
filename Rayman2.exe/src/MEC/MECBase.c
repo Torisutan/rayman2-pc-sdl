@@ -37,7 +37,8 @@ MTH_tdxReal MEC_g_xClimbSpeedLimit = 0.7f;
 
 #include "GAM/Actions/CollSet.h"
 
-static __inline void POS_fn_vForcedRotation(POS_tdxHandleToPosition _hPosition, MTH3D_tdstMatrix *pRotation)
+/* extern, as POS/PosProto.h declares it (C refuses static after an extern declaration) */
+__inline void POS_fn_vForcedRotation(POS_tdxHandleToPosition _hPosition, MTH3D_tdstMatrix *pRotation)
 {
 	MTH3D_M_vCopyMatrix(&_hPosition->stRotationMatrixPriv, pRotation);
 

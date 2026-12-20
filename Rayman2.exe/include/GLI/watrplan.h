@@ -2,6 +2,7 @@
 #define MATERPLANEH
 
 #include "MTH/MTH3D.h"
+struct GLI_tdstInternalGlobalValuesFor3dEngine_;   /* file scope: the prototypes below name it */
 
 #define GLI_C_l2DPlaneIsEnable 1
 #define GLI_C_lWaterPlaneHorizonIsNotInScreen 2

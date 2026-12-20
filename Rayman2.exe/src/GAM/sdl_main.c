@@ -26,6 +26,8 @@
 #include "GAM/GAM_types.h"
 #include "GLI/misc_trivial.h"
 #include "GLI/Specif/PC_DllInterface.h"
+#include "GLI/Init_Gli.h"
+#include "r2common.h"
 #include "ERM/CpaError.h"
 #include "SND/SND.h"
 #include "GLD/GLD_Pub.h"

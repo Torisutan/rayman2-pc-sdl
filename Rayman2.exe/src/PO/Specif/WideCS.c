@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include "GEO/GEO_types.h"
+#define PCS_MAIN
 #include "PCS/PCS_Str.h"
 #include "GAM/Specif/WideLoad.h"
 

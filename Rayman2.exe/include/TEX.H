@@ -2,7 +2,9 @@
 #define __GLI_TEX_H__
 
 #include "cpa_expt.h"
+#ifdef WIN32
 #include <windows.h>
+#endif /* WIN32 */
 #include "GLD/GLD_Pub.h"
 
 #ifdef __cplusplus

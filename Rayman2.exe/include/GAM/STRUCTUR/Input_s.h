@@ -70,11 +70,11 @@ IPT_tdxHandleToEntryElement hClearOptionsDisplayed;
  IPT_tdxHandleToEntryElement hSoftReset;
 #endif
 
-#ifdef WIN32
+#if defined(WIN32) || defined(LINUX)   /* LINUX reads the PC's levels: the PC's 0xAC block */
  IPT_tdxHandleToEntryElement hMemoryStackLog;
-#endif
+#endif /* WIN32 || LINUX */
 
-#ifdef WIN32
+#if defined(WIN32) || defined(LINUX)
  IPT_tdxHandleToEntryElement hDisplayTextOverScanLimit ;
  IPT_tdxHandleToEntryElement hAltDisplayTextOverScanLimit ;
 
@@ -87,7 +87,7 @@ IPT_tdxHandleToEntryElement hClearOptionsDisplayed;
 
  IPT_tdxHandleToEntryElement hStartStopStep ;
  IPT_tdxHandleToEntryElement hPulseStep ;
-#endif
+#endif /* WIN32 || LINUX */
 
 #endif
 
