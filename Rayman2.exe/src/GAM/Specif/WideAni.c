@@ -104,6 +104,7 @@ M_vWideAssertStackElement(tdstCouple, 0x04);
 M_vWideAssertStackElement(tdstNTTO, 0x06);
 M_vWideAssertStackElement(tdstOnlyFrame, 0x0A);
 M_vWideAssertStackElement(tdstFrame, 0x02);
+M_vWideAssertStackElement(tdstFrameKF, 0x04);
 M_vWideAssertStackElement(tdstKeyFrame, 0x24);
 M_vWideAssertStackElement(tdstMorphData, 0x08);
 

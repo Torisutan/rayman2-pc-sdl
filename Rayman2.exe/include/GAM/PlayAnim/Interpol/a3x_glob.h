@@ -176,7 +176,11 @@ typedef struct	tdstChannel_ {
 }	tdstChannel;
 
 typedef struct	tdstFrameKF_ {
+#if defined(LINUX)
+	unsigned int	ulNumOfKeyFrame;	/* the images' 4 bytes: long has 8 on x86_64 Linux */
+#else /* LINUX */
 	unsigned long	ulNumOfKeyFrame;
+#endif /* LINUX */
 }	tdstFrameKF;
 
 typedef struct	tdstFileFrame_ {
