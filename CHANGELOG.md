@@ -55,6 +55,10 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Linux 64-bit: music and voices play right** (issue #5): the `.apm` streams' header was read
   with 8-byte fields, so the music did not play and voices came out garbled. The 32-bit Linux
   build and Windows were not affected.
+- **64-bit builds: sounds in the levels play at their place**: the game and its sound driver
+  laid out a sound's parameters differently (position, listeners, fade distances), so the driver
+  read them from the wrong places and sounds could come out at the wrong loudness or side. The
+  32-bit builds were not affected.
 - OpenGL renderer, 64-bit builds: the levels' objects are moved and lit by the graphics card from
   geometry kept on it, as the Vulkan renderer does; faces cut by the screen's edges keep their
   exact shading (a few levels brighter than before).
