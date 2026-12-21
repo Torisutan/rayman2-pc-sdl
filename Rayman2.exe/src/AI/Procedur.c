@@ -5106,7 +5106,13 @@ tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
 
             if (a_lCheatCodeVariable[CHEAT_CODE_RANDOM_PAD]) (*a_p_fnCheatCodeFonction[CHEAT_CODE_RANDOM_PAD])();
             /* 0x46E8C9 */
+#ifdef RAYMAN2_FIX_BUGS
+            /* FIX(BUGS.md#22) */
+            /* the invert-pad cheat inverts the pad (retail ran the random-pad entry again) */
+            if (a_lCheatCodeVariable[CHEAT_CODE_INVERT_PAD]) (*a_p_fnCheatCodeFonction[CHEAT_CODE_INVERT_PAD])();
+#else
             if (a_lCheatCodeVariable[CHEAT_CODE_INVERT_PAD]) (*a_p_fnCheatCodeFonction[CHEAT_CODE_RANDOM_PAD])();
+#endif /* RAYMAN2_FIX_BUGS */
             if (AI_PAD_lCurXValue != iXValue) iXValue = AI_PAD_lCurXValue;
             if (AI_PAD_lCurYValue != iYValue) iYValue = AI_PAD_lCurYValue;
 
