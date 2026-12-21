@@ -245,7 +245,13 @@ void FUN_10007e60(SND_pc_tdstReverbParam *pParam,long lFreq)
 		dSum += fabs(pCoef[i]);
 	pParam->pwCoefs = (short *)SND_fn_pvMallocSnd(pParam->lNbTaps * sizeof(short));
 	for (i = 0; i < pParam->lNbTaps; i++)
+#if defined(LINUX)
+		/* the x86 conversion, to a whole integer and then its low 16 bits: out of the short range
+		   (up to 65535) a direct conversion saturates on aarch64 */
+		pParam->pwCoefs[i] = (short)(long)(pCoef[i] * 65535.0);
+#else /* LINUX */
 		pParam->pwCoefs[i] = (short)(pCoef[i] * 65535.0);
+#endif /* LINUX */
 	pParam->bReady = TRUE;
 	SND_fn_vFreeSnd(pCoef);
 }
