@@ -50,6 +50,11 @@ ISI_tdstColor *ISI_fn_hCreateISILOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex 
     ACP_tdxIndex   xVertex;
 
     ISI_M_p_stGetRLI(hRLI)->d_stLODRLI[xLOD].xNbVertices = xNbVertices;
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#28) */
+    /* with no vertex nothing is allocated: NULL (retail kept an unset value) */
+    d_stColor = NULL;
+#endif /* RAYMAN2_FIX_BUGS */
     GEO_M_CPAMalloc(d_stColor, ISI_tdstColor *, xNbVertices * sizeof(ISI_tdstColor), E_uwGEONotEnoughtMemory);
     ISI_M_p_stGetRLI(hRLI)->d_stLODRLI[xLOD].d_stVertexColor = d_stColor;
     for (xVertex = 0; xVertex < xNbVertices; xVertex++)
@@ -168,6 +173,11 @@ ACP_tdxHandleToRadiosity ISI_hComputeBlendRLI(ACP_tdxHandleToRadiosity hRLI1, AC
     hRLI = ISI_fn_hCreateISI(ISI_M_p_stGetRLI(hRLI1)->xNbLOD);
     xNbVertices = ISI_M_p_stGetRLI(hRLI1)->d_stLODRLI[xNumISILOD].xNbVertices;
     ISI_M_p_stGetRLI(hRLI)->d_stLODRLI[xNumISILOD].xNbVertices = xNbVertices;
+#ifdef RAYMAN2_FIX_BUGS
+    /* FIX(BUGS.md#28) */
+    /* with no vertex nothing is allocated: NULL (retail kept an unset value) */
+    d_stColor = NULL;
+#endif /* RAYMAN2_FIX_BUGS */
     GEO_M_CPAMalloc(d_stColor, ISI_tdstColor *, xNbVertices * sizeof(ISI_tdstColor), E_uwGEONotEnoughtMemory);
     ISI_M_p_stGetRLI(hRLI)->d_stLODRLI[xNumISILOD].d_stVertexColor = d_stColor;
     d_stColor1 = ISI_M_p_stGetRLI(hRLI1)->d_stLODRLI[xNumISILOD].d_stVertexColor;
