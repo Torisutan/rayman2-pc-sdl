@@ -937,9 +937,17 @@ void __cdecl GLI_xLoadTextureTGA(void *p_stTexture, char *p_szFileName, uint32_t
             p_vPalette = TMP_fnp_vMalloc(0x400);
             pTex->p_vColorTable = p_vPalette;
             memcpy(p_vPalette, stGF.p_ucBitMap, 0x400);
+#ifdef RAYMAN2_FIX_BUGS
+            /* FIX(BUGS.md#27) */
+            /* one byte per index (retail copied eight times as many) */
+            memcpy(pBuffer, stGF.p_ucBitMap + 0x400,
+                   (uint32_t)(pTex->uwWidth) *
+                   (uint32_t)(pTex->uwHeight));
+#else
             memcpy(pBuffer, stGF.p_ucBitMap + 0x400,
                    (uint32_t)(pTex->uwWidth) *
                    (uint32_t)(pTex->uwHeight) * 8);
+#endif /* RAYMAN2_FIX_BUGS */
         } else {
 
             Erm_M_UpdateLastError(GEO, C_ucErmDefaultChannel, E_uwGEOCanNotloadBitmap, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, p_szFileName);
