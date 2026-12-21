@@ -617,7 +617,14 @@ void __cdecl GLI_vDivideBitmapSurfaceBy2Palette(unsigned char *pIndexBuffer,
 
         p_ucEnd = pIndexBuffer + lHeight * lStride;
         p_ucDst = pIndexBuffer;
+#ifdef RAYMAN2_FIX_BUGS
+        /* FIX(BUGS.md#25) */
+        /* a first pixel with no palette entry near enough keeps its own index (retail: the low
+           byte of a pointer) */
+        uBestIdx = (unsigned int)pIndexBuffer[0];
+#else
         uBestIdx = ((unsigned int)(uintptr_t)p_ucEnd) & 0xff;
+#endif /* RAYMAN2_FIX_BUGS */
         while (pIndexBuffer < p_ucEnd) {
             p_ucNextRow = pIndexBuffer + lStride;
             p_ucRowEnd  = pIndexBuffer + lStride;
