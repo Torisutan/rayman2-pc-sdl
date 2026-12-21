@@ -279,6 +279,11 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( DNM_tdstDynamics *p_stDynamic, HIE_td
 	if ((!MEC_fn_bIsNullVector(&stResultantVector)) && (xResultantNorm != MTH_C_ZERO))
 		MTH3D_M_vMulScalarVector(&stNormalizeResultantVector,MTH_M_xInv(xResultantNorm),&stResultantVector);
 	/* 0x004389DB */
+#ifdef RAYMAN2_FIX_BUGS
+	/* FIX(BUGS.md#29) */
+	/* a null move gives a null vector, as the resultant one (retail left it unset) */
+	MTH3D_M_vNullVector (&stNormalizeIncidentVector);
+#endif /* RAYMAN2_FIX_BUGS */
 	if (!MEC_fn_bIsNullVector(&stIncidentVector))
 		MTH3D_M_vMulScalarVector(&stNormalizeIncidentVector,MTH_M_xInv(xNorm),&stIncidentVector);
 
