@@ -29,6 +29,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 **New since v0.6.3** (in the next release):
 
+- Fix: a crash with on-screen texts in the Fairy Glade
 - Bloom
 - Moving lights
 - Anisotropic texture filtering

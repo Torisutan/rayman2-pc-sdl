@@ -5,6 +5,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+- **Fix: a crash with on-screen texts in the Fairy Glade** (Learn_30): when the game had no room
+  left for another text, a script went on using the text it did not get and the game crashed (after
+  a long time in the level). The text is now left out.
 - **Bloom** (ubi.ini `Bloom=1`, with `HDR=1`, Vulkan and OpenGL; default off): what shines above white
   (the sun, lums, magic sparkles, beams) bleeds a soft glow into its surroundings.
 - **Moving lights** (ubi.ini `MovingLights=1`, default off): lums, fireballs, flames, lava
