@@ -53,12 +53,25 @@ void __cdecl fn_vMSSoundAlloc(struct tdstEngineObject_ *p_stObject)
     fn_vMSSoundInitValueSAI(p_stObject->h_MSSound);
 }
 
+#if defined(WIDE_POINTERS)
+/* The original engine's own size. The retail binary has a single body for it and fn_ulMicroSizeOf
+   (both structures take 8 bytes on x86); with 8-byte pointers tdstMicro is larger. */
+unsigned long fn_ulMSSoundSizeOf()
+{
+    return(sizeof(struct tdstMSSound_));
+}
+#endif /* WIDE_POINTERS */
+
 /* 0x00415760 */
 MS_tdxHandleToMSSound __cdecl fn_h_MSSoundRealAlloc(void)
 {
     MS_tdxHandleToMSSound h_MSSound;
 
+#if defined(WIDE_POINTERS)
+    h_MSSound = (MS_tdxHandleToMSSound)M_p_GameMallocInHLM((unsigned int)fn_ulMSSoundSizeOf());
+#else /* WIDE_POINTERS */
     h_MSSound = (MS_tdxHandleToMSSound)M_p_GameMallocInHLM((unsigned int)fn_ulMicroSizeOf());
+#endif /* WIDE_POINTERS */
 
     return(h_MSSound);
 }
@@ -125,9 +138,16 @@ void __cdecl fn_vMSSoundDesinit(struct tdstEngineObject_ *p_stObject, enum tdeOb
 /* 0x00415900 */
 void __cdecl fn_vMSSoundCopyClone(struct tdstEngineObject_ *p_stObjectDest, struct tdstEngineObject_ *p_stObjectSrc)
 {
+#if defined(WIDE_POINTERS)
+    /* the sound block's own size: the Micro size read past a wide-loaded block */
+    memcpy(p_stObjectDest->h_MSSound,
+           p_stObjectSrc->h_MSSound,
+           fn_ulMSSoundSizeOf());
+#else /* WIDE_POINTERS */
     memcpy(p_stObjectDest->h_MSSound,
            p_stObjectSrc->h_MSSound,
            fn_ulMicroSizeOf());
+#endif /* WIDE_POINTERS */
 }
 
 /* 0x00415930 */
