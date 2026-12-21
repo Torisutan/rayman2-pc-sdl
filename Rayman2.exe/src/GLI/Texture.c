@@ -826,6 +826,11 @@ void __cdecl GLI_xLoadTextureBMP(void *p_stTexture, char *p_szFileName, uint32_t
             }
 
             TMP_fn_vFree(&p_vPalToFree);
+#ifdef RAYMAN2_FIX_BUGS
+            /* FIX(BUGS.md#26) */
+            /* the texture no longer points at the freed palette */
+            pTex->p_vColorTable = NULL;
+#endif /* RAYMAN2_FIX_BUGS */
         } else {
 
             unsigned char *p_ucPal = (unsigned char *)stGF.p_ucPalette;
