@@ -3,9 +3,6 @@
 
 #include "SND/snddef.h"
 
-/* the original engine's packing, which the sound drivers' copy of this header keeps: on the
-   64-bit targets (8-byte SndReal on LINUX, 8-byte handles) the exe and the drivers then agree on
-   SoundParam's layout; no change where every member takes 4 bytes */
 #ifdef M_SET_ALIGNMENT
 #pragma pack(push)
 #pragma pack(M_SET_ALIGNMENT)
