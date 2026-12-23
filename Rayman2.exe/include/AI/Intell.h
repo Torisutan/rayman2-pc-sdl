@@ -4,6 +4,7 @@
 #include "acp_base.h"
 #include "Safe.h"
 #include "AI/TypePtr.h"
+#include "AI/Operator.h"
 
 struct tdstGetSetParam_;
 struct tdstIntelligence_;

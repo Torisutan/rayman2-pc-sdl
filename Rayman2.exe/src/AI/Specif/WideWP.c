@@ -15,7 +15,7 @@
 
 #define _WP_D_WAYPOINT_FRIEND_
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/WPWayPt.h"
 #include "GAM/Specif/WideLoad.h"
 

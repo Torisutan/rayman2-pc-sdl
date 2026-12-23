@@ -1,7 +1,7 @@
 #ifndef RAYMAN2_GAM_ZEMEM_H
 #define RAYMAN2_GAM_ZEMEM_H
 
-#include "GAM/GAM_globals.h"
+#include "GAM/Header.h"
 
 #define ACP_TextMemoryChannel          0
 #define ACP_FixMemoryChannel           1
@@ -31,5 +31,8 @@ void fn_vFreeLevelAllowedMemory(void);
  fn_vGameFreeInHLM((void*)p_vPointer); \
  p_vPointer = NULL; \
 }
+
+/* 0x00500FCC */
+EXTERN unsigned char GAM_g_ucHLMMemoryBlock;
 
 #endif

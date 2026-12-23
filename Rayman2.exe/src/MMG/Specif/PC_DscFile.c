@@ -4,27 +4,32 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GAM/ErrGame.h"
+#include "GAM/Specif/PC_GameITF.h"
 #include "GAM/ZeMem.h"
+#include "MMG/Specif/PC_DscFile.h"
 #include "GAM/STRUCTUR/MemGame.h"
-#include "GAM/GAM_globals.h"
+#include "acp_opfi.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "VIG/Specif/PC_Vignette.h"
 #include "GAM/Specif/PC_Session.h"
-#include "AI/AI_types.h"
-#include "SAI/SAI_types.h"
-#include "SAI/SAI_globals.h"
-#include "SAI/SAI_Codec.h"
+#include "AI.h"
+#include "SAI/Sai_main.h"
 #include "ERM/CpaError.h"
-#include "MMG/MMG_alloc.h"
-#include "MMG/MMG_globals.h"
-#include "GEO/GEO_globals.h"
-#include "MMG/SNA_reloc.h"
+#include "GEO/MMGGEO.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 #include "MMG/Specif/PC_SnaFile.h"
-#include "MMG/SNA.h"
+#include "MMG/Specif/PC_SNA.h"
 #include "FIL/Specif/PC_Ini.h"
-#include "FIL/File.h"
+#include "FIL/FIL_Pub.h"
+#include "FIL/Specif/PC_File.h"
 #include "IPT/IPT.h"
+#include "IPT/Specif/PC_Main.h"
+#include "IPT/Specif/PC_Anal.h"
 #define D_RND_Input_StructureDefine
-#include "RND/RND_globals.h"
+#include "RND/RND_Str.h"
+#include "RND/ErrRND.h"
 #include "RND/MemRND.h"
 #include "MMG/CpaMmg.h"
 #undef D_RND_Input_StructureDefine
@@ -34,14 +39,23 @@
 #endif
 
 #include "MMG/CpaMmg.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 
-#include "GLI/Init_Gli_helpers.h"
-#include "GLI/misc_trivial.h"
+#include "GLI/Specif/PC_DisplayMode.h"
+#include "GLI.h"
 
 /* 0x4B7464 */
 unsigned char g_ucMemDescSnapshot = 0;
 unsigned long SNA_g_eFileCurrentlyOpened = 0;
+
+SNA_PC_tdstStream g_stDscFile;       /* 0x005116C0 */
+unsigned char g_ucMemorySnapshot;    /* 0x005116EC */
 
 #include "GEO/GeoMem.h"
 #include "IPT/IPT_Main.h"
@@ -66,16 +80,12 @@ void __cdecl SNA_fn_vReadLevelDescLevelSoundBanks(void);
 
 #include "GAM/GamOpt.h"
 #include "GLD/GLD_Pu1.h"
-#include "GLI/CdFileLoader.h"
 #include "GLI/Texture.h"
 
 #include "INO/INO.h"
 
-#include "GLI/GLI_globals.h"
-
-#include "GLI/ui_state.h"
-#include "GLI/ui_reset_redraw.h"
 #include "SND/sound3D.h"
+#include "SND/Specif/PC_Snderr.h"
 
 #include "SND/SND.h"
 #include "SND/sndres.h"

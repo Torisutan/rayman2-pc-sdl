@@ -35,12 +35,10 @@ extern "C"
 extern CPA_EXPORT void IPT_fn_vFirstInitInput();                       /* 0x0042DE50 */
 extern CPA_EXPORT void IPT_fn_vInitMemory(unsigned long _ulMemSize);
 
+extern CPA_EXPORT void IPT_fn_vDesinitInputWhenLoadSnapshot();
 #if defined(WIN32) && defined(_WINDEF_)
 extern CPA_EXPORT void IPT_fn_vInitInputWhenLoadSnapshot( HINSTANCE hInstance, HWND hWindow );
-extern CPA_EXPORT void IPT_fn_vDesinitInputWhenLoadSnapshot();
 
-/* 0x0042DEC0 */
-void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstance, HWND hWindow, long lParam);
 #endif
 
 extern CPA_EXPORT void IPT_fn_vInitInput(short sHistoricSize);
@@ -48,12 +46,7 @@ extern CPA_EXPORT void IPT_fn_vInitInput(short sHistoricSize);
 extern CPA_EXPORT void IPT_fn_vDesinitInput(void);
 extern CPA_EXPORT void IPT_fn_vResetInputEntry(void);                  /* 0x0042E090 */
 
-/* 0x0042E040 */
-void __cdecl IPT_PC_fn_vCreateMouseDevice(long _lParam);
-
 extern CPA_EXPORT IPT_tdxHandleToEntryElement IPT_fn_hGetEntryActionHandleForOptions(char *_szKeyActionName);
-/* 0x0042E0C0 */
-IPT_tdxHandleToEntryElement __cdecl IPT_PC_fn_p_stFindEntryByName(char *szName);
 extern CPA_EXPORT char *IPT_fn_szGetEntryActionName(IPT_tdxHandleToEntryElement hKeyActionHandle);   /* 0x0042E110 */
 extern CPA_EXPORT unsigned char IPT_fn_bIsAValidEntryActionHandle(IPT_tdxHandleToEntryElement hKeyActionHandle);
 
@@ -61,8 +54,6 @@ extern CPA_EXPORT unsigned long IPT_fn_ulNumberOfEntryAction(void);
 extern CPA_EXPORT char *IPT_fn_szEntryActionNumber(unsigned long _ulEntryAction);
 
 extern CPA_EXPORT void IPT_fn_vActivateAllEntryElements ( void ) ;
-
-void __cdecl IPT_PC_fn_vDesactivateAllEntryElements(void);   /* 0x0042E150 */
 extern CPA_EXPORT void IPT_fn_vActivateEntryElement(IPT_tdxHandleToEntryElement _hEntryElement);     /* 0x0042E180 */
 extern CPA_EXPORT void IPT_fn_vDesactivateEntryElement(IPT_tdxHandleToEntryElement _hEntryElement);  /* 0x0042E1A0 */
 extern CPA_EXPORT unsigned char IPT_fn_bGetActivationFlagOfEntryElement(IPT_tdxHandleToEntryElement _hEntryElement);

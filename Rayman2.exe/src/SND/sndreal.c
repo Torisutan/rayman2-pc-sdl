@@ -1,6 +1,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "SND/SND.h"
+#include "SND/sndvect.h"
 
 SndReal SND_CALL SND_fn_rMulRealRealSnd(SndReal r1, SndReal r2)
 {
@@ -39,17 +40,12 @@ SndReal SND_CALL SND_fn_rMulRealRealQuickSnd(SndReal r1, SndReal r2)
 /* 0x00458760 */
 SndReal SND_CALL SND_fn_rSqrtRealSnd(SndReal r)
 {
-    static const double c_rFrom16_16 = 1.52587890625e-5;  /* 0x0049C980 */
-    static const double c_rTo16_16 = 65536.0;             /* 0x0049C988 */
-
-    return (SndReal)(sqrt((double)r * c_rFrom16_16) * c_rTo16_16);
+    return (SndReal)(sqrt((double)r / 65536.0) * 65536.0);
 }
 
 SndReal SND_CALL SND_fn_rDivRealRealSnd(SndReal r1, SndReal r2)
 {
-    static const float c_rTo16_16 = 65536.0f;   /* 0x0049C990 */
-
-    return (SndReal)((double)r1 / (double)r2 * c_rTo16_16);
+    return (SndReal)((float)r1 / (float)r2 * 65536.0f);
 }
 
 /* 0x004587A0 */

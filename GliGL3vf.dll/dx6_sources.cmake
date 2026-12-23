@@ -1,7 +1,7 @@
-# The Direct3D 6 driver files without device calls of their own, compiled into the renderer
+# The Direct3D 6 driver files without device calls of their own (GliShared/), compiled into the renderer
 # modules that supply that driver's device layer (GliGL3vf, GliVKvf): their device calls take
 # the GLI_DRV_M_* branch of GliDX6vf_State.h that names the module's GLI_fn_v* (USE_GLI_GL).
-set(R2_GLI_DX6_DIR ${CMAKE_SOURCE_DIR}/GliDX6vf.dll/src)
+set(R2_GLI_DX6_DIR ${CMAKE_SOURCE_DIR}/GliShared/src)
 set(R2_GLI_DX6_SHARED
   ${R2_GLI_DX6_DIR}/core/GliDX6vf_State.c
   ${R2_GLI_DX6_DIR}/core/GLI_DiagLog.c

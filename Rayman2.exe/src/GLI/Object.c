@@ -1,20 +1,21 @@
 #include "GLI/Camera.h"
 #include "GLI/Vpt3D.h"
 #include "GLI/Object.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLI/matstack.h"
 #include "GLI/watrplan.h"
 #include "GLI/Material.h"
 #include "GLI/mater_st.h"
 #include "GLI/Texture.h"
 #include "GLI/Proj.h"
-#include "POS/POS_types.h"
+#include "GLI/Specif/PC_Proj.h"
+#include "POS.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_fopt.h"
 #include "GLD/GLD_Pub.h"
 #include "SCT/Sector.h"
 #include "GLI/GLI_BigGlobals.h"
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GLI/light_st.h"
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
 #include "GLI/GLI_hwdrv.h"
@@ -23,29 +24,24 @@
 #include "GLI/GLI_ratio.h"
 #endif /* RAYMAN2_WIDESCREEN */
 
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
 #include "GEO/GeoObj.h"
 
 #include "GLI/light.h"
+#include "GLI/Specif/PC_VertexColours.h"
 #include "GLI/sprite.h"
 void __cdecl GLI_PC_fn_vDrawSpriteQuadsOfElement(
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, short sIndex);
 void __cdecl GLI_PC_fn_vSendTriangleElement(
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals, short sIndex);
 
-#include "GLI/Brightness.h"
-static const float GLI_OBJ_K_xHalf = 0.5f;    /* 0x49c64c */
+#include "GLI/Specif/PC_DisplayMode.h"
+#include "GLI/Init_Gli.h"
 
 /* 0x4A72B0 */
 ISI_tdstColor *GLI_PC_g_p_stListOfRLI = NULL;
 
-static const unsigned long GLI_OBJ_K_dOne_bits[2]   = { 0x00000000UL, 0x3FF00000UL }; /* 0x0049C650 */
-static const unsigned long GLI_OBJ_K_x255_bits      = 0x437F0000UL;   /* 0x0049C644 */
-static const unsigned long GLI_OBJ_K_xM49152_bits   = 0xC7400000UL;   /* 0x0049C658 */
-static const unsigned long GLI_OBJ_K_xMinus2_bits   = 0xC0000000UL;   /* 0x0049C660 */
-static const unsigned long GLI_OBJ_K_xMinusEps_bits = 0xB8D1B717UL;   /* 0x0049C664 */
-static const unsigned long GLI_OBJ_K_xM0_9_bits     = 0xBF666666UL;   /* 0x0049C668 */
-extern long __cdecl _ftol(void);
+struct GLI_tdstMaterial_ *gs_hDefaultMaterial;
 
 void __cdecl GLI_ComputeClippingMask(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stG); /* 0x0042A720 */
 
@@ -54,6 +50,8 @@ void __cdecl GLI_ComputeClippingMask(struct GLI_tdstInternalGlobalValuesFor3dEng
 #define GLI_SPRITE_MATERIAL_MASK   (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface - GLI_C_lIsNotGrided)
 
 #include "GLI/u_Draw.h"
+#include "GLI/Specif/PC_Object.h"
+#include "GLI/Object.h"
 
 void __cdecl GLI_vSetGlobalAlpha(float xAlpha)
 {
@@ -73,25 +71,22 @@ MTH_tdxReal GLI_vGetGlobalAlpha(void)
 
 void __cdecl fn_vComputeChromeEffect(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobals)
 {
-    float *p_xSrc;
-    float *p_xSrcEnd;
-    float *p_xDest;
+    MTH3D_tdstVector   *p_stNormal;
+    MTH3D_tdstVector   *p_stLastNormal;
+    GLI_tdst2DUVValues *p_stUV;
 
-    p_xSrc    = (float *)p_stGlobals->p_stObj->d_stListOfPointsNormals;
-    p_xSrcEnd = p_xSrc + p_stGlobals->p_stObj->xNbPoints * 3;
-    p_xDest   = &p_stGlobals->GLI_aDEF_stEnvUV[0].xU;
-    if (p_xSrc < p_xSrcEnd) {
-        do {
-            p_xSrc += 3;
-            p_xDest += 2;
-            p_xDest[-2] = ((p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_2.xX * p_xSrc[-1] +
-                            p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_1.xX * p_xSrc[-2] +
-                            p_xSrc[-3] * p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_0.xX) - (-1.0f)) * 0.5f;
-            p_xDest[-1] = (1.0f -
-                           (p_xSrc[-3] * p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_0.xY +
-                            p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_1.xY * p_xSrc[-2] +
-                            p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_2.xY * p_xSrc[-1])) * 0.5f;
-        } while (p_xSrc < p_xSrcEnd);
+    p_stLastNormal = p_stGlobals->p_stObj->d_stListOfPointsNormals + p_stGlobals->p_stObj->xNbPoints;
+    p_stUV = p_stGlobals->GLI_aDEF_stEnvUV;
+    for (p_stNormal = p_stGlobals->p_stObj->d_stListOfPointsNormals; p_stNormal < p_stLastNormal; p_stNormal++, p_stUV++)
+    {
+        p_stUV->xU = (MTH_M_xAdd(MTH_M_xAdd(
+                          MTH_M_xMul(p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_0.xX, p_stNormal->xX),
+                          MTH_M_xMul(p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_1.xX, p_stNormal->xY)),
+                          MTH_M_xMul(p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_2.xX, p_stNormal->xZ)) + 1.0f) * 0.5f;
+        p_stUV->xV = (1.0f - MTH_M_xAdd(MTH_M_xAdd(
+                          MTH_M_xMul(p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_0.xY, p_stNormal->xX),
+                          MTH_M_xMul(p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_1.xY, p_stNormal->xY)),
+                          MTH_M_xMul(p_stGlobals->gs_st_CurrentMatrixMultiplyedWithCameraMatrix.stRotationMatrixPriv.stCol_2.xY, p_stNormal->xZ))) * 0.5f;
     }
 }
 void __cdecl GLI_vDoMaterialSelection(
@@ -202,56 +197,34 @@ void __cdecl GLI_vDoMaterialSelection(
 
 void __cdecl GLI_ComputeClippingMask(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stG)
 {
-    struct GEO_tdstGeometricObject_ *p_stObj;
-    GLI_tdstCamera   *p_stCam;
     MTH3D_tdstVector  stCentre;
 
-    p_stObj = p_stG->p_stObj;
-    POS_fn_vMulMatrixVertex(&p_stG->stCenterOfCurrentBoundingSphere,
-                            p_stG->gs_st_CurrentMatrix,
-                            &p_stObj->xBoudingSphereCenter);
-    p_stObj = p_stG->p_stObj;
+    POS_fn_vMulMatrixVertex(&p_stG->stCenterOfCurrentBoundingSphere, p_stG->gs_st_CurrentMatrix,
+                            &p_stG->p_stObj->xBoudingSphereCenter);
     p_stG->stRadiusOfCurrentBoundingSphere =
-        p_stObj->xBoudingSphereRadius * POS_fn_xGetMaxScale(p_stG->gs_st_CurrentMatrix);
+        p_stG->p_stObj->xBoudingSphereRadius * POS_fn_xGetMaxScale(p_stG->gs_st_CurrentMatrix);
     p_stG->lClippingModeMask = 0;
-    if (p_stG->stRadiusOfCurrentBoundingSphere == 0.0f) {
+    if (p_stG->stRadiusOfCurrentBoundingSphere == 0.0f)
+    {
         p_stG->lClippingModeMask = 0x10f;
         return;
     }
-    POS_fn_vMulMatrixVertex(&stCentre,
-                            &p_stG->gs_st_CurrentMatrixMultiplyedWithCameraMatrix,
-                            &p_stObj->xBoudingSphereCenter);
-
-    if (stCentre.xZ - p_stG->stRadiusOfCurrentBoundingSphere
-        <= GLI_BIG_GLOBALS->p_stCurrentCamera->xNear) {
-        p_stG->lClippingModeMask |= 0x100UL;
-    }
-    p_stCam = p_stG->p_stCurrentCamera;
-    /* 0x42A7C0 */
-    if (p_stCam->stNormPlaneLeft.xY * stCentre.xY
-         + p_stCam->stNormPlaneLeft.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneLeft.xX * stCentre.xX
-        >= p_stCam->xDistPlaneLeft - p_stG->stRadiusOfCurrentBoundingSphere) {
-        p_stG->lClippingModeMask |= 2UL;
-    }
-    if (p_stCam->stNormPlaneRight.xY * stCentre.xY
-         + p_stCam->stNormPlaneRight.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneRight.xX * stCentre.xX
-        >= GLI_BIG_GLOBALS->p_stCurrentCamera->xDistPlaneRight - p_stG->stRadiusOfCurrentBoundingSphere) {
-        p_stG->lClippingModeMask |= 1UL;
-    }
-    if (p_stCam->stNormPlaneUp.xY * stCentre.xY
-         + p_stCam->stNormPlaneUp.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneUp.xX * stCentre.xX
-        >= GLI_BIG_GLOBALS->p_stCurrentCamera->xDistPlaneUp - p_stG->stRadiusOfCurrentBoundingSphere) {
-        p_stG->lClippingModeMask |= 4UL;
-    }
-    if (p_stCam->stNormPlaneDown.xY * stCentre.xY
-         + p_stCam->stNormPlaneDown.xZ * stCentre.xZ
-         + p_stCam->stNormPlaneDown.xX * stCentre.xX
-        >= p_stCam->xDistPlaneDown - p_stG->stRadiusOfCurrentBoundingSphere) {
-        p_stG->lClippingModeMask |= 8UL;
-    }
+    POS_fn_vMulMatrixVertex(&stCentre, &p_stG->gs_st_CurrentMatrixMultiplyedWithCameraMatrix,
+                            &p_stG->p_stObj->xBoudingSphereCenter);
+    if (MTH_M_xSub(stCentre.xZ, p_stG->stRadiusOfCurrentBoundingSphere) <= GLI_BIG_GLOBALS->p_stCurrentCamera->xNear)
+        p_stG->lClippingModeMask |= 0x100;
+    if (MTH3D_M_xDotProductVector(&p_stG->p_stCurrentCamera->stNormPlaneLeft, &stCentre)
+        >= p_stG->p_stCurrentCamera->xDistPlaneLeft - p_stG->stRadiusOfCurrentBoundingSphere)
+        p_stG->lClippingModeMask |= 2;
+    if (MTH3D_M_xDotProductVector(&p_stG->p_stCurrentCamera->stNormPlaneRight, &stCentre)
+        >= GLI_BIG_GLOBALS->p_stCurrentCamera->xDistPlaneRight - p_stG->stRadiusOfCurrentBoundingSphere)
+        p_stG->lClippingModeMask |= 1;
+    if (MTH3D_M_xDotProductVector(&p_stG->p_stCurrentCamera->stNormPlaneUp, &stCentre)
+        >= GLI_BIG_GLOBALS->p_stCurrentCamera->xDistPlaneUp - p_stG->stRadiusOfCurrentBoundingSphere)
+        p_stG->lClippingModeMask |= 4;
+    if (MTH3D_M_xDotProductVector(&p_stG->p_stCurrentCamera->stNormPlaneDown, &stCentre)
+        >= p_stG->p_stCurrentCamera->xDistPlaneDown - p_stG->stRadiusOfCurrentBoundingSphere)
+        p_stG->lClippingModeMask |= 8;
 }
 
 /* 0x0042A8C0 */
@@ -295,6 +268,7 @@ void __cdecl GLI_xSendObjectElement(
 
     short sIndex = 0;
 
+    /* 0x0042A990 */
     if (p_stSub->xNbElements <= sIndex) {
         return;
     }
@@ -312,6 +286,7 @@ void __cdecl GLI_xSendObjectElement(
 
         p_stSub = p_stGlobals->p_stObj;
         sIndex++;
+
     } while (sIndex < p_stSub->xNbElements);
 }
 
@@ -351,6 +326,7 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
                                             p_stElem->xNumberOfIndexsUsed,
                                             p_stElem->d_stListOfIndexUsedByThisElement);
         } else {
+            /* 0x0042AA30 */
             GLI_vSerialComputeVertexColor2NoAlpha(p_stGlobals,
                                             p_stSub->xNbPoints);
         }
@@ -360,6 +336,7 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
                                                p_stElem->xNumberOfIndexsUsed,
                                                p_stElem->d_stListOfIndexUsedByThisElement);
         } else {
+            /* 0x0042AA30 */
             GLI_vSerialComputeVertexColor2Alpha(p_stGlobals,
                                                p_stSub->xNbPoints);
         }
@@ -375,153 +352,129 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
         ((void **)p_stGlobals->p_stObj->d_stListOfElements)[sIndex],
         p_stGlobals);
 }
+
+extern MTH3D_tdstVector stSinEffectAmp;    /* 0x5040D0 */
+
+extern struct GLI_tdstLight_ *gs_aDEF_p_CurrentListOfLight[C_lMaxLightInViewport];
+
+extern long gs_CurrentNumberOfLightInViewport;   /* 0x00503D4C */
+
 /* 0x0042AAE0 */
 void __cdecl GLI_xSendObjectToViewportWithLights(
     GLD_tdstViewportAttributes        *p_stVpt,
     void                              *p_stObj,
     long                               lDrawModeMask)
 {
-    struct GEO_tdstGeometricObject_ *p_stGeo;
-    struct GLI_tdstCamera_          *p_stCam;
-    POS_tdstCompletePosition         stSavedMatrix;
-    unsigned long                    ulSavedRadius;
-    ISI_tdstColor                   *p_stListOfRLI;
-    long                             lMask;
-    long                             lCount;
-    long                             i;
+    GEO_tdstGeometricObject          *p_stGeo;
+    GLI_tdstSpecificAttributesFor3D  *p_stSpecific;
+    POS_tdstCompletePosition          stSavedMatrix;
+    MTH_tdxReal                       xSavedRadius;
+    float                            *p_xColor, *p_xEndColor;
+    GLI_tdstAligned2DVector          *p_stPoint, *p_stEndPoint;
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+    ISI_tdstColor                    *p_stHwRLI;
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 
-    p_stGeo = (struct GEO_tdstGeometricObject_ *)p_stObj;
+    p_stGeo = (GEO_tdstGeometricObject *)p_stObj;
     if ((short)p_stGeo->xNbPoints > 2500)
-    {
         return;
-    }
 
-    lMask = lDrawModeMask | GLI_C_lNotHideWhatIsUnderWater;
+    p_stSpecific = (GLI_tdstSpecificAttributesFor3D *)p_stVpt->p_vSpecificToXD;
+    lDrawModeMask |= GLI_C_lNotHideWhatIsUnderWater;
     GLI_BIG_GLOBALS->p_stVpt = (struct GLD_tdstViewportAttributes_ *)p_stVpt;
-    GLI_BIG_GLOBALS->lHierachDrawMask = lMask;
+    GLI_BIG_GLOBALS->lHierachDrawMask = lDrawModeMask;
     GLI_BIG_GLOBALS->lClippingModeMask = 0;
     GLI_BIG_GLOBALS->p_stObj = p_stGeo;
     GLI_BIG_GLOBALS->gs_st_CurrentMatrix = (POS_tdstCompletePosition *)g_p_stCurrentMatrix;
-    p_stCam = ((GLI_tdstSpecificAttributesFor3D *)p_stVpt->p_vSpecificToXD)->p_stCam;
-    GLI_BIG_GLOBALS->gs_st_CameraMatrix = &p_stCam->stMatrix;
-    GLI_BIG_GLOBALS->p_stCurrentCamera = p_stCam;
+    GLI_BIG_GLOBALS->gs_st_CameraMatrix = &p_stSpecific->p_stCam->stMatrix;
+    GLI_BIG_GLOBALS->p_stCurrentCamera = p_stSpecific->p_stCam;
     (*GLI_DRV_vSetZClip_PTR)(GLI_BIG_GLOBALS->p_stCurrentCamera->xNear, GLI_BIG_GLOBALS);
-    (*GLI_DRV_vSetClipWindow_PTR)(
-        (float)(__int64)p_stVpt->dwClipLeftInPix,
-        (float)(__int64)p_stVpt->dwClipRightInPix,
-        (float)(__int64)p_stVpt->dwClipTopInPix,
-        (float)(__int64)p_stVpt->dwClipBottomInPix,
-        GLI_BIG_GLOBALS);
+    (*GLI_DRV_vSetClipWindow_PTR)((float)p_stVpt->dwClipLeftInPix, (float)p_stVpt->dwClipRightInPix,
+                                  (float)p_stVpt->dwClipTopInPix, (float)p_stVpt->dwClipBottomInPix,
+                                  GLI_BIG_GLOBALS);
 
     if (GEO_bIsLookAt(p_stGeo))
     {
         stSavedMatrix = *g_p_stCurrentMatrix;
         GEO_vTurnLookAt(p_stGeo, p_stVpt, g_p_stCurrentMatrix);
         POS_fn_vMulMatrixMatrix(&GLI_BIG_GLOBALS->gs_st_CurrentMatrixMultiplyedWithCameraMatrix,
-                                &p_stCam->stMatrix,
+                                &p_stSpecific->p_stCam->stMatrix,
                                 GLI_BIG_GLOBALS->gs_st_CurrentMatrix);
     }
     else
-    {
-        GLI_BIG_GLOBALS->gs_st_CurrentMatrixMultiplyedWithCameraMatrix =
-            *g_p_stCurrentInCamCoordsMatrix;
-    }
+        GLI_BIG_GLOBALS->gs_st_CurrentMatrixMultiplyedWithCameraMatrix = *g_p_stCurrentInCamCoordsMatrix;
 
-    if ((g_cSinusEffectState == 1 && (lMask & GLI_C_lHasNotSinusEffect) == 0)
-        || (g_cSinusEffectState == 2 && (lMask & GLI_C_lHasNotSinusEffect) != 0)
+    if ((g_cSinusEffectState == 1 && !(lDrawModeMask & GLI_C_lHasNotSinusEffect))
+        || (g_cSinusEffectState == 2 && (lDrawModeMask & GLI_C_lHasNotSinusEffect))
         || g_cSinusEffectState == 3)
     {
-        ulSavedRadius = MTH_M_ulInterpretFloatAsLong(p_stGeo->xBoudingSphereRadius);
-        p_stGeo->xBoudingSphereRadius = p_stGeo->xBoudingSphereRadius
-            - (((stSinEffectAmp.xX + stSinEffectAmp.xY) + stSinEffectAmp.xZ)
-               * (*(const float *)&GLI_OBJ_K_xMinus2_bits));
+
+        xSavedRadius = GLI_BIG_GLOBALS->p_stObj->xBoudingSphereRadius;
+        GLI_BIG_GLOBALS->p_stObj->xBoudingSphereRadius += (stSinEffectAmp.xX + stSinEffectAmp.xY + stSinEffectAmp.xZ) * 2.0f;
         GLI_ComputeClippingMask(GLI_BIG_GLOBALS);
-        MTH_M_ulInterpretFloatAsLong(p_stGeo->xBoudingSphereRadius) = ulSavedRadius;
-        if ((GLI_BIG_GLOBALS->lClippingModeMask & 0x100) != 0)
-        {
+        GLI_BIG_GLOBALS->p_stObj->xBoudingSphereRadius = xSavedRadius;
+        if (GLI_BIG_GLOBALS->lClippingModeMask & 0x100)
             GLI_PC_fn_vTransformObjectVerticesSinusClipped(GLI_BIG_GLOBALS);
-        }
         else
-        {
             GLI_PC_fn_vTransformObjectVerticesSinus(GLI_BIG_GLOBALS);
-        }
     }
     else
     {
         GLI_ComputeClippingMask(GLI_BIG_GLOBALS);
-        if ((GLI_BIG_GLOBALS->lClippingModeMask & 0x100) != 0)
-        {
+        if (GLI_BIG_GLOBALS->lClippingModeMask & 0x100)
             GLI_xNewSerialLinearProjOpZClip(GLI_BIG_GLOBALS);
-        }
         else
-        {
             GLI_xNewSerialLinearProjOpNoZClip(GLI_BIG_GLOBALS);
-        }
     }
 
-    p_stListOfRLI = GLI_PC_g_p_stListOfRLI;
-    if (p_stListOfRLI != NULL && (lMask & GLI_C_lIsUseRLI) != 0)
+#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+    /* the list this object is lit with: the copy below resets it */
+    p_stHwRLI = (lDrawModeMask & GLI_C_lIsUseRLI) ? GLI_PC_g_p_stListOfRLI : NULL;
+#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+    if (GLI_PC_g_p_stListOfRLI && (lDrawModeMask & GLI_C_lIsUseRLI))
     {
-        lCount = (short)p_stGeo->xNbPoints;
-        GLI_vCopyRLI2ComputeBufferISI(GLI_BIG_GLOBALS, p_stListOfRLI, 0, lCount);
-        if ((lMask & GLI_C_lIsNotSinusEffectOnRLI) == 0 || g_cSinusEffectState == 3)
-        {
-            GLI_DoSinusEffetOnRLI(GLI_BIG_GLOBALS, 0, lCount);
-        }
+        GLI_vCopyRLI2ComputeBufferISI(GLI_BIG_GLOBALS, GLI_PC_g_p_stListOfRLI, 0, (short)GLI_BIG_GLOBALS->p_stObj->xNbPoints);
+        if (!(lDrawModeMask & GLI_C_lIsNotSinusEffectOnRLI) || g_cSinusEffectState == 3)
+            GLI_DoSinusEffetOnRLI(GLI_BIG_GLOBALS, 0, (short)GLI_BIG_GLOBALS->p_stObj->xNbPoints);
         GLI_PC_g_p_stListOfRLI = NULL;
     }
     else
     {
-        lCount = (short)p_stGeo->xNbPoints;
-        for (i = 0; i < lCount; i++)
-        {
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xR = 0.0f;
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xG = 0.0f;
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xB = 0.0f;
-            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID[i].xA = 0.0f;
-        }
+        p_xColor = (float *)GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID;
+        p_xEndColor = p_xColor + (short)GLI_BIG_GLOBALS->p_stObj->xNbPoints * 4;
+        for (; p_xColor < p_xEndColor; p_xColor++)
+            *p_xColor = 0.0f;
     }
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
-    GLI_fn_vHwSetObjectLighting(GLI_BIG_GLOBALS,
-        (p_stListOfRLI != NULL && (lMask & GLI_C_lIsUseRLI) != 0) ? p_stListOfRLI : NULL,
-        p_stListOfRLI != NULL && (lMask & GLI_C_lIsUseRLI) != 0
-        && ((lMask & GLI_C_lIsNotSinusEffectOnRLI) == 0 || g_cSinusEffectState == 3));
+    GLI_fn_vHwSetObjectLighting(GLI_BIG_GLOBALS, p_stHwRLI,
+        p_stHwRLI != NULL
+        && ((lDrawModeMask & GLI_C_lIsNotSinusEffectOnRLI) == 0 || g_cSinusEffectState == 3));
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 
-    GLI_vSendObjectToLights(gs_aDEF_p_CurrentListOfLight,
-                            p_stGeo,
-                            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID,
-                            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS,
-                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIA,
-                            gs_CurrentNumberOfLightInViewport,
+    GLI_vSendObjectToLights(gs_aDEF_p_CurrentListOfLight, GLI_BIG_GLOBALS->p_stObj,
+                            GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID, GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS,
+                            &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIA, gs_CurrentNumberOfLightInViewport,
                             GLI_BIG_GLOBALS);
     (*GLI_DRV_vComputeFogEffect_PTR)(GLI_BIG_GLOBALS);
 
-    if ((GLI_BIG_GLOBALS->lHierachDrawMask & GLI_C_lNotForceZSorting) == 0)
+    if (!(GLI_BIG_GLOBALS->lHierachDrawMask & GLI_C_lNotForceZSorting))
     {
-        lCount = (short)p_stGeo->xNbPoints;
-        for (i = 0; i < lCount; i++)
-        {
-            GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ = GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ
-                                                      - (*(const float *)&GLI_OBJ_K_xMinusEps_bits);
-        }
+        p_stPoint = GLI_BIG_GLOBALS->GLI_ScreenPoint;
+        p_stEndPoint = p_stPoint + (short)GLI_BIG_GLOBALS->p_stObj->xNbPoints;
+        for (; p_stPoint < p_stEndPoint; p_stPoint++)
+            p_stPoint->xOoZ += 0.0001f;
     }
-
-    if (GLI_BIG_GLOBALS->lDisplayMenuIsDetected != 0)
+    if (GLI_BIG_GLOBALS->lDisplayMenuIsDetected)
     {
-        lCount = (short)p_stGeo->xNbPoints;
-        for (i = 0; i < lCount; i++)
-        {
-            GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ = GLI_BIG_GLOBALS->GLI_ScreenPoint[i].xOoZ
-                                                      - (*(const float *)&GLI_OBJ_K_xM0_9_bits);
-        }
+        p_stPoint = GLI_BIG_GLOBALS->GLI_ScreenPoint;
+        p_stEndPoint = p_stPoint + (short)GLI_BIG_GLOBALS->p_stObj->xNbPoints;
+        for (; p_stPoint < p_stEndPoint; p_stPoint++)
+            p_stPoint->xOoZ += 0.9f;
     }
 
     GLI_xSendObjectElement(GLI_BIG_GLOBALS);
     if (GEO_bIsLookAt(p_stGeo))
-    {
         *g_p_stCurrentMatrix = stSavedMatrix;
-    }
 }
 
 void GLI_xComputeLightForObject(GEO_tdstGeometricObject *p_stObj, GEO_tdstColor *Tab_stColor)

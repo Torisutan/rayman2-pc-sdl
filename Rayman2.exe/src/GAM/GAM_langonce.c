@@ -18,12 +18,13 @@
 
 #include <string.h>
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GAM/Basic.h"
 #include "GAM/GAM_langonce.h"
-#include "GLI/Init_Gli_helpers.h"
+#include "GLI/Specif/PC_DisplayMode.h"
 
 /* ubi.ini section of the original's Language key */
 #define C_szIniSection              "RAYMAN2"
@@ -34,7 +35,7 @@
 #define C_ucLanguageChosenDsgVar    42
 #define C_ulLanguageChosenBit       1006
 
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 extern char *__cdecl fn_szFindPersonalTypeNameOfPersonalType(long otType);
 extern unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex,
                                             AI_tdstMind *p_stMind, tdstGetSetParam *p_stGetSetParam);
@@ -70,7 +71,7 @@ void GAM_fn_vLanguageOnceAfterLoad(void)
 {
     char szValue[8];
     AI_tdstMind *p_stMind;
-    AI_tdstDsgVar *p_stDsgVar;
+    tdstDsgVar *p_stDsgVar;
     tdstArray *p_stArray;
     unsigned long ulIndex = C_ulLanguageChosenBit - 1;
     tdstGetSetParam stParam;

@@ -1,12 +1,11 @@
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "MMG/Specif/PC_DscFile.h"
 #include "GAM/InitEnum.h"
 #include "GAM/Family.h"
-#include "GAM/GAM_globals.h"
 #include "GAM/Micros.h"
 #include "GAM/PlayAnim.h"
 #include "SND/SND.h"
 #include "ERM/CpaError.h"
-#include "MMG/MMG_alloc.h"
 #include "GLI/matstack.h"
 #include "SAI/SAI.h"
 #include <string.h>
@@ -29,12 +28,10 @@ void fn_vInitAllObjectsWhenNewGameStart(void)
 #define HIE_C_ulMaskSuperObjOrNoAction  0x101
 
 #include "SPO/HieExt.h"
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 
 #include "SPO/HieMtStk.h"
 #include "HIE/HieSpObj.h"
-
-#include "DNM/DNM_types.h"
 
 #include "SCT/Sector.h"
 
@@ -252,7 +249,7 @@ void __cdecl fn_vInitAllObjectsWhenMapJustLoaded(void)
 }
 
 /* 0x00406310 */
-void fn_vInitAllObjectsWorld(int eObjIniType)
+void fn_vInitAllObjectsWorld(enum tdeObjectTreeInit_ eObjIniType)
 {
     fn_vInitAllObjectTree(eObjIniType, gp_stDynamicWorld);
     fn_vInitAllObjectTree(eObjIniType, gp_stInactiveDynamicWorld);
@@ -530,8 +527,7 @@ void __cdecl fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType, HIE_tdst
     }
 }
 
-#include "GLI/texture_lifecycle.h"
+#include "TEX.H"
 #include "MMG/CpaMmg.h"
-#include "MMG/MMG_globals.h"
 #include "GEO/GeoMem.h"
 #include "AI/AI_Proto.h"

@@ -3,13 +3,12 @@
 #include <string.h>
 
 #include "AI/CAM_Base.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/CollSet.h"
 #include "GAM/Actions/StdGame.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
-#include "AI/AI_globals.h"
 
 #include "MEC/DNMMth.h"
 

@@ -1,4 +1,4 @@
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
 #include "GAM/InitEnum.h"

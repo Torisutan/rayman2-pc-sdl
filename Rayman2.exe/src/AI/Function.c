@@ -1,3 +1,7 @@
+#include "AI/ConvCst.h"
+#include "AI/ConvAct.h"
+#include "AI/ConvFild.h"
+
 #include <stddef.h>
 #include <string.h>
 #include "GAM/GameEng.h"
@@ -5,25 +9,30 @@
 #include <math.h>
 #include <stdlib.h>
 
-#include "ACP/ACP_types.h"
-#include "GAM/GAM_types.h"
-#include "DNM/DNM_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "GAM.h"
+#include "GAM/ZdxStuff.h"
+#include "MEC.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/CollSet.h"
 #include "GAM/Actions/MSSound.h"
 #include "MTH/MTH3D.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "HIE/HieSpObj.h"
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/Specif/PC_Function.h"
+#include "AI/Function.h"
+#include "AI/ProtFunc.h"
 #include "IPT/IPT_Main.h"
 #include "SCT/SectExt.h"
 #include "IPT/IPT_Hdl.h"
 #include "AI/EnumType.h"
 #include "FON/fontext.h"
-#include "GLI/Brightness.h"
-#include "AI/AI_globals.h"
+#include "GLI/Specif/PC_DisplayMode.h"
+#include "GLI/Init_Gli.h"
 #include "AI/DataRay2.h"
-#include "MTH/MTH_xNeg.h"
+#include "MTH/MTH_flt.h"
 #include "MEC/DNMSurSt.h"
 #include "GAM/Actions/StdGame.h"
 
@@ -45,20 +54,16 @@ char                 AI_PC_szSlotNameBuf[8];          /* 0x004E93F0 */
 #include "GAM/TextFrmt.h"
 
 #include <math.h>
-#include "GAM/GAM_types.h"
 #include "GAM/HitPts.h"
 #include "GAM/Caps.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "AI/AI_types.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GLI/Camera.h"
 #include "GAM/Actions/MSWay.h"
-#include "AI/AI_globals.h"
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GAM/PlayAnim.h"
-#include "HIE/HIE_types.h"
 
 #include "SPO/HieDef.h"
 
@@ -87,12 +92,8 @@ struct WP_tdstWayPoint_;
 
 #include <string.h>
 #include <math.h>
-#include "AI/AI_types.h"
-#include "GAM/GAM_types.h"
-#include "GMT/GMT_types.h"
-#include "AI/AI_globals.h"
-#include "MMG/MMG_globals.h"
-#include "GAM/GAM_globals.h"
+#include "acp_opfi.h"
+#include "MMG/Specif/PC_Stub.h"
 #include "AI/StrIntel.h"
 #include "AI/AITools.h"
 
@@ -101,10 +102,6 @@ unsigned long g_ulCollideTimeCounter=0;
 
 #include "RND/RND_Main.h"
 
-#include "AI/AI_types.h"
-#include "HIE/HIE_types.h"
-#include "GAM/GAM_types.h"
-#include "AI/AI_globals.h"
 #include "AI/AI_Proto.h"
 #include "SPO/HieExt.h"
 
@@ -194,11 +191,13 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
         (_acc).xZ += _p_stN->xZ;                                                         \
     } while (0)
 
-#include "DNM/DNM_types.h"
 /* 0x00479220 */
 extern unsigned short __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle);
 
-#include "GMT/GMT_types.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
 
 #define AI_C_xDegToRad_f1   0.017453292f
 
@@ -211,7 +210,6 @@ extern unsigned short __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle
 
 #include "IPT/IPT.h"
 
-#include "GLI/Init_Gli_helpers.h"
 #include "GAM/Specif/PC_SaveSlot.h"
 
 /* 0x004194B0 */
@@ -265,14 +263,13 @@ extern char		TEXT_gc_ViewportFixed;
 #define AI_TA_xHalf    (0.5f)           /* 0x49cc9c */
 
 #include "GAM/TextFrmt.h"
-#include "DNM/DNM_types.h"
 #include "GAM/Always.h"
 #include "GAM/Macros.h"
 #include "MEC/MecBase.h"
 
 void fn_vInternGetZDxCenter( HIE_tdstSuperObject *_hCharacter, GMT_tdxMask _xMask, unsigned char _ucZoneType, ACP_tdxBool _bInGlobalCoordinates, MTH3D_tdstVector *_p_stReturnVector );
 
-ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject hGeoObj, MTH3D_tdstVector *p_stZoneCenter);
+ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject _hGeoObj, MTH3D_tdstVector *_hZoneCenter);
 
 static void *AI_fr2_p_stGetMindOfSuperObj(HIE_tdstSuperObject *p_stPerso)
 {
@@ -298,7 +295,7 @@ static const MTH3D_tdstVector *AI_fn_p_xComputePersoGlobalCenter(HIE_tdstSuperOb
     GEO_tdxHandleToBoundingSphere hBoundingSphere;
 
     hGlobalMatrix   = HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObj);
-    hBoundingSphere = (GEO_tdxHandleToBoundingSphere)p_SuperObj->hBoundingVolume;
+    hBoundingSphere = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(p_SuperObj);
 
     if (hBoundingSphere == (GEO_tdxHandleToBoundingSphere)0)
         return &hGlobalMatrix->stTranslationVectorPriv;
@@ -334,7 +331,12 @@ tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdstSuperObject *p_SuperObjPers
 
 #include "GMT/GmtFunct.h"
 #include "GLI/Material.h"
-#include "PRT/PRT_types.h"
+#include "MTH/MTH2D.h"
+#include "PRT/PrtSrc.h"
+#include "PRT/PrtSyst.h"
+#include "PRT/PointPrt.h"
+#include "PRT/SegmtPrt.h"
+#include "PRT/SprtPrt.h"
 
 #include "GAM/Always.h"
 
@@ -347,33 +349,18 @@ tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdstSuperObject *p_SuperObjPers
 
 #include "GAM/GamOpt.h"
 
-#include "SAI/SAI_types.h"
+#include "SAI/SAI_Enum.h"
+#include "SAI/SAI_Pub.h"
 
 #define AI_GMT_C_ulInvalidHandle        ((unsigned long)0xCDCDCDCD)
 #define AI_GMT_C_InvalidCollideMaterial ((unsigned long)0xFFFFFFFF)
 #include "AI/GSParam.h"
-
-#include "DNM/DNM_types.h"
 
 #include "GAM/STRUCTUR/Engmode.h"
 
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 #include "AI/EnumType.h"
-
-#define AI_PRO_M_vCallModuleStub(ulModule)                                                     \
-    {                                                                                          \
-        MMG_PC_M_vStepLcg();                                                                   \
-        p_ucStub = &MMG_PC_g_uLcgPool.a_ucCode[(int)MMG_g_ulLCGState % MMG_PC_C_PoolSlots];   \
-        MMG_PC_M_vWriteStub(p_ucStub, MMG_PC_C_ImpGetModuleHandleA, 0xFF, 0xE0);              \
-        MMG_PC_M_vFlushPool(hProcess);                                                         \
-        (ulModule) = (unsigned long)((void *(__stdcall *)(const char *))(void *)p_ucStub)(NULL);     \
-        for (p_ucEnd = p_ucStub + MMG_PC_C_StubSize; p_ucStub < p_ucEnd; p_ucStub++)          \
-        {                                                                                      \
-            MMG_PC_M_vStepLcg();                                                               \
-            *p_ucStub = (unsigned char)((int)MMG_g_ulLCGState % 0xff);                         \
-        }                                                                                      \
-    }
 
 #ifdef RAYMAN2_NO_PROTECTION
 /* Copy protection removed. The AI functions of the original PC protection block
@@ -403,6 +390,8 @@ tdstNodeInterpret *__cdecl fn_p_stEvalRGBA( HIE_tdstSuperObject *p_SuperObjPerso
 tdstNodeInterpret *__cdecl fn_p_stEvalRed( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
 tdstNodeInterpret *__cdecl fn_p_stEvalGreen( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
 tdstNodeInterpret *__cdecl fn_p_stEvalBlue( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
+
+extern unsigned long g_ulSpoMask;
 
 /* 0x0047AC90 */
 void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
@@ -1096,6 +1085,10 @@ tdstNodeInterpret *__cdecl fn_p_stCode4VitesseHorizontaleDuPerso(
         return p_stTree;
     }
 }
+
+extern int		TEXT_gai_IntParameters[10];
+
+extern float	TEXT_gaf_FloatParameters[10];
 
 /* 0x00475680 */
 tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
@@ -1822,10 +1815,10 @@ void fn_vInternGetZDxCenter(
 }
 
 /* 0x00476880 */
-ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject hGeoObj, MTH3D_tdstVector *p_stZoneCenter)
+ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject _hGeoObj, MTH3D_tdstVector *_hZoneCenter)
 {
     ACP_tdxBool bZoneIsValid;
-    ACP_tdxIndex *p_xListOfTypes = hGeoObj->d_xListOfElementsTypes;
+    ACP_tdxIndex *p_xListOfTypes = _hGeoObj->d_xListOfElementsTypes;
 
     switch (*p_xListOfTypes)
     {
@@ -1834,8 +1827,8 @@ ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject hGeoObj, MTH3D_tdstV
         {
             ACP_tdxIndex xCenter;
 
-            xCenter = GEO_xGetCenterPointOfIndexedSphere(hGeoObj, 0, 0);
-            GEO_vGetPointOfObject(hGeoObj, p_stZoneCenter, xCenter);
+            xCenter = GEO_xGetCenterPointOfIndexedSphere(_hGeoObj, 0, 0);
+            GEO_vGetPointOfObject(_hGeoObj, _hZoneCenter, xCenter);
             bZoneIsValid = 1;
         }
         break;
@@ -1845,12 +1838,12 @@ ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject hGeoObj, MTH3D_tdstV
             ACP_tdxIndex xMin, xMax;
             MTH3D_tdstVector stMin, stMax;
 
-            GEO_vGetMinMaxPointOfIndexedAlignedBox(hGeoObj, 0, 0, &xMin, &xMax);
-            GEO_vGetPointOfObject(hGeoObj, &stMin, xMin);
-            GEO_vGetPointOfObject(hGeoObj, &stMax, xMax);
+            GEO_vGetMinMaxPointOfIndexedAlignedBox(_hGeoObj, 0, 0, &xMin, &xMax);
+            GEO_vGetPointOfObject(_hGeoObj, &stMin, xMin);
+            GEO_vGetPointOfObject(_hGeoObj, &stMax, xMax);
 
-            MTH3D_M_vAddVector(p_stZoneCenter, &stMin, &stMax);
-            MTH3D_M_vMulScalarVector(p_stZoneCenter, MTH_C_Inv2, p_stZoneCenter);
+            MTH3D_M_vAddVector(_hZoneCenter, &stMin, &stMax);
+            MTH3D_M_vMulScalarVector(_hZoneCenter, MTH_C_Inv2, _hZoneCenter);
             bZoneIsValid = 1;
         }
         break;
@@ -3555,7 +3548,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
 
     switch ( eFuncId )
     {
-    case AI_eFunc_GetInputEntryName:
+    case eFunc_GetInputEntryName:
         {
             IPT_tdxHandleToEntryElement IPT_xHandle;
 
@@ -3566,7 +3559,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
         return p_stTree;
         break;
 
-    case AI_eFunc_GetFormattedTextInfo:
+    case eFunc_GetFormattedTextInfo:
         {
             unsigned char ucArrayStartCharId, ucArrayEndCharId, ucArrayPosVectorId, ucMaxNbLines, ucCurrentLine;
             tdstTfmtStatus stStatus;
@@ -3609,7 +3602,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
         return p_stTree;
         break;
 
-    case AI_eFunc_GetSlotName:
+    case eFunc_GetSlotName:
         {
             long  lSlotId;
 
@@ -3625,7 +3618,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
         return p_stTree;
         break;
 
-    case AI_eFunc_GetSlotScore:
+    case eFunc_GetSlotScore:
         {
             long  lSlotId;
 
@@ -3641,7 +3634,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
         return p_stTree;
         break;
 
-    case AI_eFunc_GetSlotDate:
+    case eFunc_GetSlotDate:
         {
             long  lSlotId;
 
@@ -3657,7 +3650,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
         return p_stTree;
         break;
 
-    case AI_eFunc_GetStringCharAt:
+    case eFunc_GetStringCharAt:
         {
             register short wCpt = 0;
             short wIndexInString = 0;
@@ -4791,7 +4784,6 @@ tdstNodeInterpret *__cdecl fn_p_stGetButtonName(
 	M_Full_GetSetParam_String(p_stValue, IPT_fn_szGetStringOf(IPT_xHandle));
 	return(p_stTree);
 }
-
 /* 0x0047AAB0 */
 tdstNodeInterpret *__cdecl fn_p_stGetDriversAvailable(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
@@ -5038,7 +5030,8 @@ tdstNodeInterpret *__cdecl fn_p_stGetStdGameLimit(
     return p_stTree;
 }
 
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
+#include "AI/Specif/PC_Procedur.h"
 
 #ifndef RAYMAN2_NO_PROTECTION   /* PRO_ExecuteVariable: runs code held in a DsgVar array */
 #pragma optimize("", off)
@@ -5116,13 +5109,18 @@ tdstNodeInterpret *__cdecl fn_p_ExecuteVariable(
 #endif /* RAYMAN2_NO_PROTECTION */
 
 /* 0x0047B0E0 */
+static __inline unsigned long AI_PC_fn_ulProtectKey(unsigned long ulSeed)
+{
+    ulSeed ^= 0x075bd924u;
+    return ulSeed * 0xbc8fu + (ulSeed / 0xadc8u) * 0x80000001u;
+}
+
 tdstNodeInterpret *__cdecl fn_p_stComputeProtectKey(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
     HIE_tdstSuperObject  *hNewSuperObjPerso;
     unsigned long         ulKey = 0;
-    unsigned long         ulSeed;
     tdstGetSetParam    stParam;
 
     fn_vGetUltraOperatorPerso(
@@ -5134,10 +5132,7 @@ tdstNodeInterpret *__cdecl fn_p_stComputeProtectKey(
     M_EvalNextParameter(&stParam);
 
     if (eFuncId == eFunc_ComputeProtectKey)
-    {
-        ulSeed = (unsigned long)M_GetSetParam_lValue(&stParam) ^ 0x075bd924u;
-        ulKey  = ulSeed * 0xbc8fu + (ulSeed / 0xadc8u) * 0x80000001u;
-    }
+        ulKey = AI_PC_fn_ulProtectKey((unsigned long)M_GetSetParam_lValue(&stParam));
 
     M_Full_GetSetParam_Integer(p_stValue, ulKey);
     return p_stTree;
@@ -5147,18 +5142,14 @@ tdstNodeInterpret *__cdecl fn_p_stComputeProtectKey(
 tdstNodeInterpret *__cdecl fn_p_stComputeXor(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
+    tdstGetSetParam       stParam1, stParam2;
     enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
     unsigned long         ulResult = 0;
     unsigned long         ulModule;
     unsigned long         ulValue1;
-    unsigned char        *p_ucStub;
-    unsigned char        *p_ucEnd;
-    void                 *hProcess;
-    tdstGetSetParam    stParam1;
-    tdstGetSetParam    stParam2;
 
 #ifndef RAYMAN2_NO_PROTECTION
-    AI_PRO_M_vCallModuleStub(ulModule);
+    ulModule = (unsigned long)MMG_PC_fn_hGetModuleHandleA(NULL);
 #else
     AI_fn_vSetProtectionActor(p_SuperObjPerso);
 #endif /* RAYMAN2_NO_PROTECTION */
@@ -5196,13 +5187,10 @@ tdstNodeInterpret *__cdecl fn_p_stComputeNot(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     unsigned long         ulModule;
-    unsigned char        *p_ucStub;
-    unsigned char        *p_ucEnd;
-    void                 *hProcess;
     tdstGetSetParam    stParam;
 
 #ifndef RAYMAN2_NO_PROTECTION
-    AI_PRO_M_vCallModuleStub(ulModule);
+    ulModule = (unsigned long)MMG_PC_fn_hGetModuleHandleA(NULL);
 #else
     AI_fn_vSetProtectionActor(p_SuperObjPerso);
 #endif /* RAYMAN2_NO_PROTECTION */
@@ -5231,8 +5219,8 @@ tdstNodeInterpret *__cdecl fn_p_stDistanceToPersoCenter(
 	M_EvalNextParameter(p_stValue);
 	p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
 
-	hBoundingSphere1 = (GEO_tdxHandleToBoundingSphere)p_SuperObjTarget->hBoundingVolume;
-	hBoundingSphere2 = (GEO_tdxHandleToBoundingSphere)hNewSuperObjPerso->hBoundingVolume;
+	hBoundingSphere1 = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(p_SuperObjTarget);
+	hBoundingSphere2 = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(hNewSuperObjPerso);
 
 	if (hBoundingSphere1)
 	{
@@ -5267,6 +5255,7 @@ tdstNodeInterpret *__cdecl fn_p_stDistanceToPerso(
     enum tdeFuncId_       eFuncId=M_eFuncIdInterpret(p_stTree-1);
     MTH3D_tdstVector      stVect;
     HIE_tdstSuperObject  *p_SuperObjTarget;
+    MTH3D_tdstVector     *p_stTargetPos, *p_stPersoPos;
 
     HIE_tdstSuperObject  *hNewSuperObjPerso;
     fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
@@ -5282,9 +5271,9 @@ tdstNodeInterpret *__cdecl fn_p_stDistanceToPerso(
 
     p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
 
-    MTH3D_M_vSubVector(&stVect,
-        POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix),
-        POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
+    p_stTargetPos=POS_fn_vGetTranslationVectorReadOnly(p_SuperObjTarget->hGlobalMatrix);
+    p_stPersoPos=POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix);
+    MTH3D_M_vSubVector(&stVect, p_stTargetPos, p_stPersoPos);
     M_Full_GetSetParam_Float(p_stValue, MTH3D_M_xQuickNormVector(&stVect));
     return(p_stTree);
 }
@@ -6737,8 +6726,9 @@ tdstNodeInterpret *__cdecl fn_p_stSaveGameFunction(
 
             case AI_PC_C_bSaveCurrentGameOptions:
                 bReturn = GAM_PC_fn_ulEraseSaveSlotDir(lSlotId);
-                g_stGameOptions.ulCurrentSlot = lSlotId;
-                if (GAM_PC_g_ulSaveSlotCount2 == 0)
+                if (GAM_PC_g_ulSaveSlotCount2 != 0)
+                    g_stGameOptions.ulCurrentSlot = lSlotId;
+                else
                     g_stGameOptions.ulCurrentSlot = 1;
                 fn_bSaveCurrentGameOptions();
                 g_bReInitAllDynamicActors = 1;

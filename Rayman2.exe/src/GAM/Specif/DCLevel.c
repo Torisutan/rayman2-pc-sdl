@@ -19,27 +19,27 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/DsgMem.h"
 #include "GAM/Always.h"
 #include "GAM/Specif/PC_Session.h"
 #include "FON/fonfont.h"
 #include "GAM/PlayAnim/Interpol/a3x_mem.h"
 #include "GAM/Family.h"
-#include "GAM/GAM_globals.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GAM/Specif/PC_Init.h"
 #include "GAM/ObjType.h"
 #include "GAM/GAM_advset.h"
 #include "GAM/STRUCTUR/Engmode.h"
 #include "GLI/Cache.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLI/GLI_pvr.h"
 #include "GLI/GLI_pvrtex.h"
-#include "GLI/GLI_types.h"
-#include "GLI/Init_Gli_helpers.h"
+#include "GLI.h"
+#include "GLI/Specif/PC_DisplayMode.h"
 #include "GLI/mater_st.h"
 #include "GLI/texture_lifecycle.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "MMG/Specif/PC_SnaFile.h"
 #include "GAM/Specif/DCLoad.h"
 #include "GAM/Specif/DCWalk.h"
@@ -55,7 +55,7 @@
 #define C_szDCIniSection    "RAYMAN2"
 
 /* the PC reader's globals the Dreamcast level replaces (GAM/Initeng.c) */
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
 
 /* Dreamcast mode: chosen at start (the setting takes effect at the next start) */
@@ -232,12 +232,12 @@ static void fn_vDCDesignVariables(void)
     GAM_tdstDCVisit *d_stDsgMem;
     unsigned long ulNbDsgMem;
     unsigned long ulDsgMem;
-    AI_tdstDsgMem *p_stDsgMem;
+    tdstDsgMem *p_stDsgMem;
 
     ulNbDsgMem = fn_ulDCWalkVisits(eVisitDsgMem, &d_stDsgMem);
     for (ulDsgMem = 0; ulDsgMem < ulNbDsgMem; ulDsgMem++)
     {
-        p_stDsgMem = (AI_tdstDsgMem *)fn_p_ucDCAddress(d_stDsgMem[ulDsgMem].ulAddress);
+        p_stDsgMem = (tdstDsgMem *)fn_p_ucDCAddress(d_stDsgMem[ulDsgMem].ulAddress);
         if (p_stDsgMem->p_p_stDsgVar == NULL || *p_stDsgMem->p_p_stDsgVar == NULL
             || p_stDsgMem->p_cDsgMemBufferInit == NULL || p_stDsgMem->p_cDsgMemBuffer == NULL)
             continue;

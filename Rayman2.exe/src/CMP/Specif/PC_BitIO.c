@@ -2,7 +2,10 @@
 #include <stdlib.h>
 
 #include "ERM/CpaError.h"
-#include "SAI/SAI_Codec.h"
+#include "LDR/LZSS2.h"
+#include "CMP/Specif/PC_Codec.h"
+#include "CompU64/RAMBitIO.h"
+#include "CMP/Specif/PC_BitIO.h"
 
 /* 0x0048DA90 */
 BIT_FILE *OpenOutputBitFile(char *name)

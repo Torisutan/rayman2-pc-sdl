@@ -4,6 +4,14 @@
 #include "cpa_expt.h"
 #include "RND/RND_Main.h"
 
+#undef EXTERN
+#undef extern
+#if !defined(FON_MainFile)
+#define EXTERN extern
+#else
+#define EXTERN
+#endif
+
 #ifdef  __cplusplus
 extern "C" {
 #endif
@@ -31,7 +39,7 @@ typedef struct FON_tdstGeneral_
 #endif
 } FON_tdstGeneral;
 
-extern FON_tdstGeneral FON_g_stGeneral;
+EXTERN FON_tdstGeneral FON_g_stGeneral;
 
 #ifdef  __cplusplus
 }

@@ -1,9 +1,10 @@
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 #ifndef RAYMAN2_GAM_ACTIONS_STDGAME_H
 #define RAYMAN2_GAM_ACTIONS_STDGAME_H
 
 #include "cpa_expt.h"
+#include "GAM/InitEnum.h"
 
 #define	GAM_C_DesactivateAtAll		0x01
 #define GAM_C_Activable				0x02
@@ -99,6 +100,7 @@ typedef struct tdstStandardGame_ * MS_tdxHandleToStandardGame;
 #define C_ucPlatFormType_StandardPlatForm          1
 
 extern CPA_EXPORT unsigned long fn_ulStdGameSizeOf();
+struct tdstEngineObject_;
 extern CPA_EXPORT void fn_vStdGameAlloc(struct tdstEngineObject_ *p_stObject);
 extern CPA_EXPORT MS_tdxHandleToStandardGame fn_h_StdGameRealAlloc();
 extern CPA_EXPORT void fn_vStdGameFree(struct tdstEngineObject_ *p_stObject);

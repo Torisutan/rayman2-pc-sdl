@@ -1,3 +1,4 @@
+#include "acp_base.h"
 #include "GAM/Specif/PC_WinMain.h"
 #if defined(USE_SDL) || (defined(_MSC_VER) && _MSC_VER >= 1200)
 /* the power broadcast codes are in winuser.h after MSVC 5.0; the SDL builds have no
@@ -5,27 +6,30 @@
 #else /* USE_SDL || _MSC_VER >= 1200 */
 #include <pbt.h>
 #endif /* USE_SDL || _MSC_VER >= 1200 */
-#include "GAM/GAM_globals.h"
-#include "GAM/GAM_types.h"
+#include "GAM/Specif/PC_Globals.h"
+#include "GAM.h"
+#include "GAM/Specif/PC_GameITF.h"
 #include "GAM/Initeng.h"
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
 #include "GLI/Camera.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "MTH/MTH3D.h"
 #include "ERM/CpaError.h"
 #include "SND/SND.h"
 
+#include "SND/sndmem.h"
+
 #  define GAM_PC_SZ_WNDCLASS  "Rayman2"
 #  define GAM_PC_SZ_WNDTITLE  "Rayman II"
 
-#include "MMG/MMG_globals.h"
+#include "MMG/ErrMmg.h"
+#include "MMG/Specif/PC_Init.h"
 
 #include "GLI/Init_Gli.h"
 
 #include "GLI/GLD.h"
 
-#include "GLI/Init_Gli_helpers.h"
-
+#include "GLI/Specif/PC_DisplayMode.h"
 #include "r2common.h"
 
 #ifndef USE_SDL
@@ -55,6 +59,10 @@ HANDLE GAM_PC_g_hSemDraw, GAM_PC_g_hEventMsgBox, GAM_PC_g_hEventExeFrame,
 #define GAM_PC_SZ_PAUSE_TITLE    "Rayman2 - pause"
 
 #endif /* USE_SDL */
+
+/* 0x0049F080 */
+HANDLE g_hWnd_storage = (HANDLE)-1;
+
 /* 0x0049F084 */
 HANDLE GAM_PC_g_hEngineThread = INVALID_HANDLE_VALUE;
 
@@ -97,9 +105,10 @@ GLI_tdstSpecificAttributesFor3D g_Attributes3D;
 GLD_tdhViewport                 g_hViewport;
 GLD_tdhDevice                   g_hDeviceHandle;
 
-#ifndef USE_SDL
-#include "GLI/ui_state.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "VIG/Specif/PC_Vignette.h"
 
+#ifndef USE_SDL
 #include "SND/sound3D.h"
 #endif /* USE_SDL */
 
@@ -111,6 +120,7 @@ void *GAM_PC_g_a4_pfnEngineCallback[4];
 
 #include "IPT/IPT_Main.h"
 #endif /* USE_SDL */
+#include "IPT/Specif/PC_Main.h"
 
 #include "GLD/Specif/DevVpt.h"
 
@@ -121,6 +131,8 @@ void *GAM_PC_g_a4_pfnEngineCallback[4];
 #include "MMG/CpaMmg.h"
 /* 0x0049F01C */
 static unsigned char GAM_PC_gs_ucErmChannelIdB = 0xFF;
+
+char GAM_g_aszCmdLine[260];
 
 void GAM_PC_fn_vInitModulesWhenInitApplication(void)
 {
@@ -223,6 +235,13 @@ void GAM_PC_fn_vOneTrameWithPauseHandshake(void);
 #endif /* USE_SDL */
 
 #include "GAM/engine.h"
+
+/* 0x004013e0 */
+void *fn_hGetDrawSemaphore(void);
+
+GLD_tdhDevice fn_hGetGLDDevice(unsigned long _ulValue);
+
+GLD_tdhViewport fn_hGetGLDViewport(unsigned long _ulValue);
 
 #ifndef USE_SDL
 /* 0x00401310 */
@@ -334,17 +353,16 @@ void __cdecl GAM_PC_fn_vWaitForEitherEngineEvent(void)
 }
 #endif /* USE_SDL */
 
-/* 0x401340 */
-unsigned short __cdecl fn_hGetGLDDevice(int _unused)
+/* 0x00401340 */
+GLD_tdhDevice fn_hGetGLDDevice(unsigned long _ulValue)
 {
-    (void)_unused;
-    return g_hDeviceHandle;
+ return(g_hDeviceHandle);
 }
 
-unsigned short __cdecl fn_hGetGLDViewport(int _unused)
+/* 0x00401350 */
+GLD_tdhViewport fn_hGetGLDViewport(unsigned long _ulValue)
 {
-    (void)_unused;
-    return g_hViewport;
+ return(g_hViewport);
 }
 
 /* 0x00401360 */
@@ -395,7 +413,7 @@ void fn_vInitSoundStruct(unsigned long *p_aContext)
 #ifndef USE_SDL
 
 /* 0x004013e0 */
-HANDLE fn_hGetDrawSemaphore(void)
+void *fn_hGetDrawSemaphore(void)
 {
     return GAM_PC_g_hSemDraw;
 }
@@ -631,6 +649,14 @@ int GAM_PC_fn_vRestoreEngineOnActivate(void)
     }
     return 0;
 }
+
+unsigned long __cdecl GLI_fn_lIsFullScreenMode(void);
+
+unsigned long __cdecl GLI_fn_lDisplayModeWidth(void);
+
+unsigned long __cdecl GLI_fn_lDisplayModeHeight(void);
+
+long          __cdecl GLI_fn_lChooseDisplayMode(void);
 
 unsigned long __cdecl GAM_PC_fn_vHandleActivateEnterFullScreen(int bRebuildMode)
 {
@@ -1169,7 +1195,8 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 }
 #endif /* USE_SDL */
 
-int __cdecl fn_bCreateMainDisplayScreen(void)
+/* 0x00402150 */
+BOOL __cdecl fn_bCreateMainDisplayScreen(void)
 {
 
     GLD_tdstDeviceAttributes stDevAttrib;
@@ -1271,18 +1298,15 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
             break;
 
         case WM_ACTIVATEAPP:
-            if (GAM_PC_g_ulNoPauseThisTime != 0)  /* 0x004A6AAC */
+            if (GAM_PC_g_ulNoPauseThisTime == 0)
             {
-                iHandled = 1;
-            }
-            else if (wParam != 0)
-            {
-                iHandled = GAM_PC_fn_vRestoreEngineOnActivate();
+                if (wParam != 0)
+                    iHandled = GAM_PC_fn_vRestoreEngineOnActivate();
+                else
+                    iHandled = GAM_PC_fn_vEnterPauseOnDeactivate(1);
             }
             else
-            {
-                iHandled = GAM_PC_fn_vEnterPauseOnDeactivate(1);
-            }
+                iHandled = 1;
             break;
 
         case WM_GETMINMAXINFO:
@@ -1333,6 +1357,16 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
                         iHandled = 1;
                         lResult = 0;
                     }
+                    break;
+            }
+            break;
+
+        /* 0x402484 */
+        case WM_SYSKEYUP:
+            switch (wParam)
+            {
+                case VK_RETURN:
+                case VK_MENU:
                     break;
             }
             break;
@@ -1396,11 +1430,9 @@ LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
             break;
     }
 
-    if (iHandled != 0)
-    {
-        return lResult;
-    }
-    return DefWindowProcA(hWnd, uMsg, wParam, lParam);
+    if (iHandled == 0)
+        return DefWindowProcA(hWnd, uMsg, wParam, lParam);
+    return lResult;
 }
 
 /* 0x0049B1D0 */

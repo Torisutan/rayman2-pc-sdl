@@ -16,8 +16,8 @@
 
 #include <string.h>
 
-#include "GEO/GEO_types.h"
-#include "COL/COL_types.h"
+#include "GEO.h"
+#include "COL/COL.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* COL_tdstOctree, retail layout (0x24 bytes) */

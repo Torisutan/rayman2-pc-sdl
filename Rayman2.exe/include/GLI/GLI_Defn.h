@@ -48,4 +48,6 @@ typedef struct ISI_tdstColor_
   ISI_tdxColorComp xAlpha;
 }ISI_tdstColor;
 
+void          __cdecl GLI_xClearViewingList(void);                     /* 0x00504848 */
+
 #endif

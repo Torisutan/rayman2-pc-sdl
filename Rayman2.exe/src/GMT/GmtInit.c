@@ -1,6 +1,7 @@
 #include <stddef.h>
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "HDL/GmtHandl.h"
 
 #define __DeclareGlobalFunctionPointersVariableGmt_h__
@@ -8,7 +9,8 @@
 #undef __DeclareGlobalFunctionPointersVariableGmt_h__
 #include "GMT/GmtFunct.h"
 #include "GMT/GmtProto.h"
-#include "GMT/GMT_types.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtVProt.h"
 #include "ERM/CpaError.h"
 
 /* 0x0042DAA0 */

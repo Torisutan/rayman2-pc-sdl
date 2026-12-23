@@ -9,6 +9,7 @@
 unsigned char __cdecl FIL_PC_fn_bDestroyFileOrDirectory(char *szPath);
 
 /* 0x00494040 */
+struct _finddata_t;
 void __cdecl FIL_PC_fn_vAddMatchToFileNameList(FIL_tdxHandleToFileNameList hFileNameList, char *szBase,
                                                struct _finddata_t *p_stFindData, unsigned long ulAttribMask);
 

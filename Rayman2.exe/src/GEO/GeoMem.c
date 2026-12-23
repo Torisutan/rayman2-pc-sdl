@@ -10,12 +10,10 @@
 #undef __DeclareGlobalVariableMmgGEO_h__
 
 #include "GEO/GeoMem.h"
-#include "MMG/MMG_globals.h"
-#include "MMG/MMG_alloc.h"
 #include "MMG/CpaMmg.h"
 
 #include "GLI/Init_Gli.h"
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
 
 /* 0x0041BBE0 */
 void __cdecl GEO_xInitGEOError(void)

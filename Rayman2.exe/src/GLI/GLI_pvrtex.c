@@ -14,7 +14,7 @@
 
 #include <stddef.h>
 
-#include "GLI/GLI_types.h"
+#include "GLI.h"
 #include "GLI/GLI_pvr.h"
 #include "GLI/GLI_pvrtex.h"
 

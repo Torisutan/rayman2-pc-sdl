@@ -22,6 +22,10 @@ long __cdecl GLI_lLensFlareExist(void *p_vRef) ;          /* 0x00428ED0 */
 void __cdecl GLI_vInitLensFlare (void) ;                  /* 0x00428F00 */
 
 /* 0x004291E0 */
+struct GLD_tdstViewportAttributes_;
+struct GEO_tdstGeometricObject_;
+struct GEO_tdstIndexedSprite_;
+struct GLI_tdstInternalGlobalValuesFor3dEngine_;
 void
 GLI_vDrawIndexedSprite ( struct GLD_tdstViewportAttributes_ *p_stVpt ,
                          struct GEO_tdstGeometricObject_ *p_stObj ,

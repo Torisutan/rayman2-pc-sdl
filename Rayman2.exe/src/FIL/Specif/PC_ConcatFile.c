@@ -1,4 +1,5 @@
-#include "FIL/File.h"
+#include "FIL/Specif/PC_File.h"
+#include "FIL/Specif/PC_ConcatFile.h"
 #include "ERM/CpaError.h"
 #include "GLI/Memory.h"
 
@@ -84,6 +85,13 @@ typedef struct
     FIL_tdstPcBmpInfoHeader stInfoHeader;
 } FIL_tdstPcBmpHeader;
 #pragma pack(pop)
+
+/* 0x00492CBC */
+typedef struct
+{
+    FIL_tdstPcBmpHeader stHeader;
+    unsigned char      *p_ucPixels;
+} FIL_tdstPcBmp;
 #include "FIL/Specif/PC_Ini.h"
 
 void FIL_fn_vSaveBMPInFile(char *p_szFileName,unsigned char *p_ucSource,unsigned long ulWidth,unsigned long ulHeight,unsigned char ucNumberOfBytesInFile,unsigned char ucNumberOfBytesInSource)
@@ -92,51 +100,53 @@ void FIL_fn_vSaveBMPInFile(char *p_szFileName,unsigned char *p_ucSource,unsigned
     long                     lX;
     long                     lY;
     unsigned long            ulImageSize;
-    FIL_tdstPcBmpHeader      stHeader;
+    FIL_tdstPcBmp            stBmp;
 
     ulImageSize = ulHeight * ulWidth * ucNumberOfBytesInFile;
 
-    stHeader.stFileHeader.usType     = 0x4d42;
-    stHeader.stFileHeader.ulSize     = ulImageSize + sizeof(stHeader);
-    stHeader.stFileHeader.ulReserved = 0;
-    stHeader.stFileHeader.ulOffBits  = sizeof(stHeader);
+    stBmp.stHeader.stFileHeader.usType     = 0x4d42;
+    stBmp.stHeader.stFileHeader.ulSize     = ulImageSize + sizeof(stBmp.stHeader);
+    stBmp.stHeader.stFileHeader.ulReserved = 0;
+    stBmp.stHeader.stFileHeader.ulOffBits  = sizeof(stBmp.stHeader);
 
-    stHeader.stInfoHeader.ulSize          = sizeof(stHeader.stInfoHeader);
-    stHeader.stInfoHeader.lWidth          = ulWidth;
-    stHeader.stInfoHeader.lHeight         = ulHeight;
-    stHeader.stInfoHeader.usPlanes        = 1;
-    stHeader.stInfoHeader.usBitCount      = (unsigned short)(ucNumberOfBytesInFile << 3);
-    stHeader.stInfoHeader.ulCompression   = 0;
-    stHeader.stInfoHeader.ulSizeImage     = ulImageSize;
-    stHeader.stInfoHeader.ulXPelsPerMeter = 0;
-    stHeader.stInfoHeader.ulYPelsPerMeter = 0;
-    stHeader.stInfoHeader.ulClrUsed       = 0;
-    stHeader.stInfoHeader.ulClrImportant  = 0;
+    stBmp.stHeader.stInfoHeader.ulSize          = sizeof(stBmp.stHeader.stInfoHeader);
+    stBmp.stHeader.stInfoHeader.lWidth          = ulWidth;
+    stBmp.stHeader.stInfoHeader.lHeight         = ulHeight;
+    stBmp.stHeader.stInfoHeader.usPlanes        = 1;
+    stBmp.stHeader.stInfoHeader.usBitCount      = (unsigned short)(ucNumberOfBytesInFile << 3);
+    stBmp.stHeader.stInfoHeader.ulCompression   = 0;
+    stBmp.stHeader.stInfoHeader.ulSizeImage     = ulImageSize;
+    stBmp.stHeader.stInfoHeader.ulXPelsPerMeter = 0;
+    stBmp.stHeader.stInfoHeader.ulYPelsPerMeter = 0;
+    stBmp.stHeader.stInfoHeader.ulClrUsed       = 0;
+    stBmp.stHeader.stInfoHeader.ulClrImportant  = 0;
+    stBmp.p_ucPixels = p_ucSource;
 
     FIL_fn_bValidatePath(FIL_g_szSearchPathPrefix, p_szFileName);
 
     pFile = fopen(p_szFileName, "wb");
     if (pFile != NULL) {
-        fwrite(&stHeader.stFileHeader, sizeof(stHeader.stFileHeader), 1, pFile);
-        fwrite(&stHeader.stInfoHeader, sizeof(stHeader.stInfoHeader), 1, pFile);
+        fwrite(&stBmp.stHeader.stFileHeader, sizeof(stBmp.stHeader.stFileHeader), 1, pFile);
+        fwrite(&stBmp.stHeader.stInfoHeader, sizeof(stBmp.stHeader.stInfoHeader), 1, pFile);
         lY = (long)ulHeight;
         while (--lY >= 0)
         {
             for (lX = 0; lX < (long)ulWidth; lX++)
             {
-                fwrite(&p_ucSource[(lY * ulWidth + lX) * ucNumberOfBytesInSource], 1, ucNumberOfBytesInFile, pFile);
+                fwrite(&stBmp.p_ucPixels[(lY * ulWidth + lX) * ucNumberOfBytesInSource], 1, ucNumberOfBytesInFile, pFile);
             }
         }
         fclose(pFile);
     }
 }
 
-void __cdecl FIL_fn_vFreeBMP(void **ppUser)
+/* 0x00492D80 */
+void __cdecl FIL_fn_vFreeBMP(unsigned char **pp_ucMemory)
 {
-    if (*ppUser != NULL) {
-        TMP_fn_vFree(ppUser);
+    if (*pp_ucMemory != NULL) {
+        TMP_fn_vFree((void **)pp_ucMemory);
     }
-    *ppUser = NULL;
+    *pp_ucMemory = NULL;
 }
 
 FIL_tdxHandleToConcatFile __cdecl FIL_fn_hCreateConcatFileHandle(unsigned long ulNumberOfPath,
@@ -522,7 +532,7 @@ FIL_tdxHandleToFileInConcatFile __cdecl FIL_fn_hOpenFileInConcatFile(
 }
 
 /* 0x00493820 */
-void __cdecl FIL_vFillCacheFromFile(FIL_tdstFileInConcatFile *hHandleToFile)
+unsigned long __cdecl FIL_vFillCacheFromFile(FIL_tdstFileInConcatFile *hHandleToFile)
 {
     unsigned long ulBytesRead;
     unsigned long ulIdx;
@@ -555,6 +565,7 @@ void __cdecl FIL_vFillCacheFromFile(FIL_tdstFileInConcatFile *hHandleToFile)
 #endif /* LINUX */
         }
     }
+    return ulBytesRead;
 }
 
 /* 0x004938d0 */
@@ -686,7 +697,7 @@ static void FIL_fn_vDecodeGFPlanes(unsigned char *p_ucBitMap, unsigned long ulBp
 #endif /* RAYMAN2_PERFORMANCE */
 
 /* 0x00493a40 */
-void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(void       *hConcatFile,
+void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(FIL_tdxHandleToConcatFile hConcatFile,
                                          char       *p_szPath,
                                          char       *p_szFilename,
                                          FIL_tdstGF *pGF)
@@ -695,17 +706,18 @@ void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(void       *hConca
     FIL_tdstRealGFFileHeader hdr;
     unsigned long  uPlane, uPixel, k;
     unsigned char  ucByte, ucRepeatVal, ucRepeatCount;
+    FIL_tdstFileHeader *p_stHeader = &pGF->stFileHeader;
 
     /* 0x493a5a */
-    pGF->p_ucBitMap                      = (unsigned char *)0;
-    pGF->p_ucPalette                     = (unsigned char *)0;
-    pGF->stFileHeader.uwNbColorInPalette = 0;
-    pGF->stFileHeader.ulWidth            = 0;
-    pGF->stFileHeader.ulHeight           = 0;
-    pGF->stFileHeader.ucBpp              = 0;
-    pGF->stFileHeader.ucBpcInPalette     = 0;
-    pGF->stFileHeader.ulImageSize        = 0;
-    pGF->stFileHeader.ucFormat           = 0xff;
+    pGF->p_ucBitMap                = (unsigned char *)0;
+    pGF->p_ucPalette               = (unsigned char *)0;
+    p_stHeader->uwNbColorInPalette = 0;
+    p_stHeader->ulWidth            = 0;
+    p_stHeader->ulHeight           = 0;
+    p_stHeader->ucBpp              = 0;
+    p_stHeader->ucBpcInPalette     = 0;
+    p_stHeader->ulImageSize        = 0;
+    p_stHeader->ucFormat           = 0xff;
 
     hStream = (struct FIL_tdstFileInConcatFile_ *)
         FIL_fn_hOpenFileInConcatFile(hConcatFile, p_szPath, p_szFilename);
@@ -714,34 +726,34 @@ void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(void       *hConca
 
     FIL_fn_lReadFileInConcatFile(&hdr, sizeof(hdr), 1, hStream);
 
-    pGF->stFileHeader.ulWidth     = hdr.ulWidth;
-    pGF->stFileHeader.ulHeight    = hdr.ulHeight;
-    pGF->stFileHeader.ulImageSize = hdr.ulWidth * hdr.ulHeight;
-    pGF->stFileHeader.ucBpp       = hdr.ucBpp;
-    pGF->stFileHeader.ucRLECode   = hdr.ucRLECode;
-    pGF->stFileHeader.ucVersion   = 1;
+    p_stHeader->ulWidth     = hdr.ulWidth;
+    p_stHeader->ulHeight    = hdr.ulHeight;
+    p_stHeader->ulImageSize = hdr.ulWidth * hdr.ulHeight;
+    p_stHeader->ucBpp       = hdr.ucBpp;
+    p_stHeader->ucRLECode   = hdr.ucRLECode;
+    p_stHeader->ucVersion   = 1;
 
-    if (pGF->stFileHeader.ucBpp == 1) {
-        pGF->stFileHeader.uwNbColorInPalette = 0x100;
-        pGF->stFileHeader.ucBpcInPalette     = 4;
+    if (p_stHeader->ucBpp == 1) {
+        p_stHeader->uwNbColorInPalette = 0x100;
+        p_stHeader->ucBpcInPalette     = 4;
     }
 
-    if (pGF->stFileHeader.lChromakeyIndex == -1) {
-        pGF->stFileHeader.ucRed   = 0;
-        pGF->stFileHeader.ucGreen = 0;
-        pGF->stFileHeader.ucBlue  = 0;
+    if (p_stHeader->lChromakeyIndex == -1) {
+        p_stHeader->ucRed   = 0;
+        p_stHeader->ucGreen = 0;
+        p_stHeader->ucBlue  = 0;
     }
 
     pGF->p_ucBitMap = (unsigned char *)TMP_fnp_vMalloc(
-        pGF->stFileHeader.ucBpp * pGF->stFileHeader.ulImageSize);
+        p_stHeader->ucBpp * p_stHeader->ulImageSize);
 
-    if (pGF->stFileHeader.uwNbColorInPalette != 0 &&
-        pGF->stFileHeader.ucBpcInPalette     != 0) {
-        pGF->p_ucPalette = (unsigned char *)TMP_fnp_vMalloc(pGF->stFileHeader.uwNbColorInPalette * pGF->stFileHeader.ucBpcInPalette);
+    if (p_stHeader->uwNbColorInPalette != 0 &&
+        p_stHeader->ucBpcInPalette     != 0) {
+        pGF->p_ucPalette = (unsigned char *)TMP_fnp_vMalloc(p_stHeader->uwNbColorInPalette * p_stHeader->ucBpcInPalette);
         FIL_fn_lReadFileInConcatFile(
             pGF->p_ucPalette,
-            pGF->stFileHeader.ucBpcInPalette,
-            pGF->stFileHeader.uwNbColorInPalette,
+            p_stHeader->ucBpcInPalette,
+            p_stHeader->uwNbColorInPalette,
             hStream);
     }
 
@@ -752,23 +764,23 @@ void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(void       *hConca
     (void)uPlane; (void)uPixel; (void)k;
     (void)ucByte; (void)ucRepeatVal; (void)ucRepeatCount;
 #else
-    for (uPlane = 0; uPlane < pGF->stFileHeader.ucBpp; uPlane++)
+    for (uPlane = 0; uPlane < p_stHeader->ucBpp; uPlane++)
     {
         uPixel = 0;
-        while (uPixel < pGF->stFileHeader.ulImageSize)
+        while (uPixel < p_stHeader->ulImageSize)
         {
             FIL_fn_lReadFileInConcatFile(&ucByte, 1, 1, hStream);
-            if (ucByte == pGF->stFileHeader.ucRLECode)
+            if (ucByte == p_stHeader->ucRLECode)
             {
                 FIL_fn_lReadFileInConcatFile(&ucRepeatVal,   1, 1, hStream);
                 FIL_fn_lReadFileInConcatFile(&ucRepeatCount, 1, 1, hStream);
                 for (k = 0; k < ucRepeatCount; k++)
-                    pGF->p_ucBitMap[(uPixel + k) * pGF->stFileHeader.ucBpp + uPlane] = ucRepeatVal;
+                    pGF->p_ucBitMap[(uPixel + k) * p_stHeader->ucBpp + uPlane] = ucRepeatVal;
                 uPixel += ucRepeatCount;
             }
             else
             {
-                pGF->p_ucBitMap[uPixel * pGF->stFileHeader.ucBpp + uPlane] = ucByte;
+                pGF->p_ucBitMap[uPixel * p_stHeader->ucBpp + uPlane] = ucByte;
                 uPixel++;
             }
         }

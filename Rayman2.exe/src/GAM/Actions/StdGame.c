@@ -1,7 +1,6 @@
 #include <stddef.h>
 
-#include "GAM/GAM_types.h"
-#include "GAM/GAM_globals.h"
+#include "GAM.h"
 #include "ERM/CpaError.h"
 #include "SAI/SAI.h"
 #include "GAM/PlayAnim.h"

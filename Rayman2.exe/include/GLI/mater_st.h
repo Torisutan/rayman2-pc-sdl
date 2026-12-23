@@ -2,16 +2,23 @@
 #define GLI_MATERIAL_ST_H
 
 #include "MTH/MTH3D.h"
-#include "GEO/GEO_types.h"
-#include "PRT/PRT_types.h"
-#include "GLI/GLI_types.h"
-
-typedef struct GLI_tdstAnimatedTextureNode
-{
-    struct GLI_tdstTexture_ *p_stTexture;
-    MTH_tdxReal xDisplayTime;
-    struct GLI_tdstAnimatedTextureNode *p_stNextDisplayNode;
-} GLI_tdstAnimatedTextureNode;
+#include "GEO.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "MTH/MTH2D.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
+#include "POS.h"
+#include "PRT/PrtSrc.h"
+#include "PRT/PrtSyst.h"
+#include "PRT/PointPrt.h"
+#include "PRT/SegmtPrt.h"
+#include "PRT/SprtPrt.h"
+#include "GLI.h"
+#include "GLI/Specif/PC_Material.h"
 
 struct GLI_tdstMaterial_
 {

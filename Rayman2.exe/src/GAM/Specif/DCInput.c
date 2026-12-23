@@ -22,12 +22,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/AI_Struc.h"
-#include "GAM/GAM_globals.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/ObjType.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "IPT/IPT.h"
 #include "IPT/IPT_Str.h"
 #include "GAM/Specif/DCLoad.h"
@@ -36,7 +35,7 @@
 #include "GAM/Specif/DCInput.h"
 
 extern IPT_tdstInput IPT_g_hInputStructure;
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 
 #define C_lDCMaxModels      512
 #define C_lDCMaxPairs       1024
@@ -268,7 +267,7 @@ typedef struct tdstDCTree_
     unsigned char bButton;
 } tdstDCTree;
 
-static void fn_vDCAddTree(const AI_tdstTreeInterpret *p_stTree, tdstDCTree *a_stTree, long *p_lNbTrees, long lMax)
+static void fn_vDCAddTree(const tdstTreeInterpret *p_stTree, tdstDCTree *a_stTree, long *p_lNbTrees, long lMax)
 {
     const tdstNodeInterpret *p_stNodes = p_stTree != NULL ? p_stTree->p_stNodeInterpret : NULL;
     long lNode;
@@ -286,9 +285,9 @@ static void fn_vDCAddTree(const AI_tdstTreeInterpret *p_stTree, tdstDCTree *a_st
     (*p_lNbTrees)++;
 }
 
-static void fn_vDCScriptTrees(const AI_tdstScriptAI *p_stScript, tdstDCTree *a_stTree, long *p_lNbTrees, long lMax)
+static void fn_vDCScriptTrees(const tdstScriptAI *p_stScript, tdstDCTree *a_stTree, long *p_lNbTrees, long lMax)
 {
-    const AI_tdstComport *p_stComport;
+    const tdstComport *p_stComport;
     unsigned long ulComport;
     long lRule;
 
@@ -296,7 +295,7 @@ static void fn_vDCScriptTrees(const AI_tdstScriptAI *p_stScript, tdstDCTree *a_s
         return;
     for (ulComport = 0; ulComport < p_stScript->ulNbComport; ulComport++)
     {
-        p_stComport = (const AI_tdstComport *)p_stScript->p_stComport + ulComport;
+        p_stComport = (const tdstComport *)p_stScript->p_stComport + ulComport;
         for (lRule = 0; p_stComport->p_stRules != NULL && lRule < p_stComport->ucNbRules; lRule++)
             fn_vDCAddTree(&p_stComport->p_stRules[lRule], a_stTree, p_lNbTrees, lMax);
         fn_vDCAddTree(p_stComport->p_stSchedule, a_stTree, p_lNbTrees, lMax);

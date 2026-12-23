@@ -1,16 +1,23 @@
 #include <stddef.h>
 
-#include "AI/MetaAction.h"
+#include "AI.h"
+#include "AI/ActConst.h"
+#include "AI/CFast.h"
+#include "AI/ConvAct.h"
+#include "AI/Action.h"
+#include "AI/ProtAct.h"
 #include "AI/ActParam.h"
 #include "AI/Intell.h"
 #include "AI/CAM_Base.h"
 #include "AI/CAM_Tool.h"
-#include "GAM/GAM_types.h"
-#include "POS/POS_types.h"
-#include "HIE/HIE_types.h"
+#include "GAM.h"
+#include "POS.h"
+#include "SPO.h"
 #include "MTH/MTH3D.h"
 
 #include "MEC/DNMMth.h"
+
+unsigned long       fn_ulDetermineUsefulDT(void);
 
 void fnv_MoveAToB
 (
@@ -108,7 +115,7 @@ tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObjPer
 {
     MS_tdxHandleToCineinfo  hCineinfo;
     MTH3D_tdstVector        stTempVector;
-    enum tdeMetaActionId_   eMetaActionId = (enum tdeMetaActionId_) AI_M_eMetaActionIdInterpret(p_stTree - 1);
+    enum tdeMetaActionId_   eMetaActionId = (enum tdeMetaActionId_) M_eMetaActionIdInterpret(p_stTree - 1);
     tdstGetSetParam      stParam;
 
     hCineinfo = M_GetMSHandle(p_SuperObjPerso, Cineinfo);

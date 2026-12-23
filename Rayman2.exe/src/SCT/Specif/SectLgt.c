@@ -23,12 +23,12 @@
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 
 #include "GLI/light.h"
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
 #include "GLI/GLI_Defn.h"
 #include "GLI/GLD.h"
 #include "SCT/Sector.h"
 #include "SCT/SectExt.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "GLI/hwdrv_st.h"
 
 extern HIE_tdstSuperObject *SECT_hFatherSector;

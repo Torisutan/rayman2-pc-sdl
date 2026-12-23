@@ -4,13 +4,16 @@
 
 #include "SND/snddef.h"
 #include "SND/SND.h"
-#include "SND/SND_globals.h"
+#include "SND/Specif/PC_Snddll.h"
+#include "SNX/errSnd.h"
+#include "SND/Specif/PC_Sound3d.h"
 #include "SND/snderr.h"
 #include "SND/sndres.h"
 #include "SND/sndevent.h"
 #include "SND/sndhard.h"
 #include "SND/sndplay.h"
 #include "SND/sndldbin.h"
+#include "SND/Specif/PC_Sndldbin.h"
 #include "SND/sndmem.h"
 #include "SND/sndfile.h"
 #include "SND/sndmidi.h"
@@ -63,7 +66,7 @@ SND_PC_tdstBankDescElt;
 static int g_lCurrentSoundLevelBanksNb = 0;
 static int g_lTotalSoundLevelBanksNb = 1;
 
-#include "GLI/Texture.h"
+#include "GLI/Specif/PC_Texture.h"
 
 static int SND_PC_g_iBankEndFlag = 1;   /* 0x004A2528 */
 
@@ -139,6 +142,9 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
 {
     tdhSndFile hFile;
     tdstSndBankHead stHead;
+#if defined(RAYMAN2_WIDE_LEVELS)
+    unsigned char *p_ucRetail;
+#endif /* RAYMAN2_WIDE_LEVELS */
     char szPath[256];
     unsigned long ulSec0;
     unsigned long ulSzMpeg;
@@ -146,10 +152,9 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     unsigned long ulSzSample;
     unsigned long ulSzAdpcm;
     unsigned long ulAcc;
-    int iIdx;
-#if defined(RAYMAN2_WIDE_LEVELS)
-    unsigned char *p_ucRetail;
-#endif /* RAYMAN2_WIDE_LEVELS */
+    unsigned long ulOffset;
+    SND_tdstBlockEvent *pEvent;
+    tduBlockResource *pRes;
 
     pElt->eState = BANK_LOADING;
     SND_fn_vResolveFileName((char *)pElt->szFileName, szPath);
@@ -262,6 +267,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
     if (!SND_fn_bCanFreeDataADPCM())
     {
         pElt->pDataADPCM = (unsigned char *)pElt->p_stData + ulAcc;
+        ulAcc += ulSzAdpcm;
     }
     else if (ulSzAdpcm != 0)
     {
@@ -280,16 +286,20 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
 
 #if !defined(RAYMAN2_WIDE_LEVELS)
     /* (the wide read places the anchors as addresses) */
-    pElt->p_stData->stEventList.hFirstElementOpt =
-        (SND_tdstBlockEvent *)((char *)pElt->p_stData->stEventList.hFirstElementOpt + (long)pElt->p_stData);
-    pElt->p_stData->stResList.hFirstElementOpt =
-        (tduBlockResource *)((char *)pElt->p_stData->stResList.hFirstElementOpt + (long)pElt->p_stData);
+    ulOffset = (unsigned long)SNDLST2_M_StaticGetFirstElement(&pElt->p_stData->stEventList);
+    pEvent = (SND_tdstBlockEvent *)((unsigned long)(pElt->p_stData) + ulOffset);
+    SNDLST2_M_StaticSetFirstElement(&pElt->p_stData->stEventList, pEvent);
+
+    ulOffset = (unsigned long)SNDLST2_M_StaticGetFirstElement(&pElt->p_stData->stResList);
+    pRes = (tduBlockResource *)((unsigned long)(pElt->p_stData) + ulOffset);
+    SNDLST2_M_StaticSetFirstElement(&pElt->p_stData->stResList, pRes);
 #endif /* RAYMAN2_WIDE_LEVELS */
 
     pElt->pDataPrimary = pElt->p_stData->stResList.hFirstElementOpt + pElt->p_stData->stResList.lNumberOfElementsOpt;
     return 1;
 }
 
+/* 0x00453BF0 */
 int __cdecl SND_fn_bEndInitBank(SND_PC_tdstBankDescElt *pElt)
 {
     tdstSndBankHead *pBankHead;
@@ -298,12 +308,11 @@ int __cdecl SND_fn_bEndInitBank(SND_PC_tdstBankDescElt *pElt)
 	tduBlockResource        *pRes;
 	tdstBlockResourceDisk   stBRDisk;
 	int iPos2;
-    char *pDataBloc;
+    char *pDataBloc = NULL;
     int iRet;
     int bValid;
 
     pBankHead = pElt->p_stData;
-    pDataBloc = NULL;
     iRet = 1;
 
 	SNDLST2_M_StaticForEachElementOf( &pBankHead->stEventList, pEvent2, iPos2)

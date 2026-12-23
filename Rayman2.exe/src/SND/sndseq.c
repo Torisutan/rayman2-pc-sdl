@@ -1,5 +1,6 @@
 #include <string.h>
 #include "SND/sndres.h"
+#include "SND/Specif/PC_Win32.h"
 
 #include "SND/sndmem.h"
 
@@ -172,6 +173,8 @@ unsigned long SND_PC_g_dwSeqCallbackThreadId;          /* 0x00514D40 */
 SND_PC_tdstSeqCallbackArg SND_PC_g_stSeqCallbackArg;   /* 0x00514D48 */
 
 #include "SND/SND.h"
+#include "SND/Specif/PC_SndThrd.h"
+#include "SND/sndseq.h"
 
 /* 0x0045AC90 */
 unsigned long __stdcall SND_PC_fn_ulSeqCallbackThread(SND_PC_tdstSeqCallbackArg *pArg)

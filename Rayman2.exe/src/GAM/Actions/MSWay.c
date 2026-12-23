@@ -2,9 +2,8 @@
 #include "AI/WPgraphe.h"
 #define D_MSWay_StructureDefine
 #include "GAM/Actions/MSWay.h"
-#include "GAM/GAM_globals.h"
 #include "ERM/CpaError.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 /* 0x00412BD0 */
 unsigned long __cdecl fn_ulMSWaySizeOf(void)
@@ -193,7 +192,7 @@ long MSWay_fn_lSetCurrentIndexInPath (MS_tdxHandleToMSWay hWay, long _lIndex)
 }
 
 /* 0x00417170 */
-long MSWay_fn_lLookForWPInMSWay(MS_tdxHandleToMSWay _hWay, void *_hWayPoint)
+long MSWay_fn_lLookForWPInMSWay(MS_tdxHandleToMSWay _hWay, WP_tdhWayPoint _hWayPoint)
 {
   long lNbOfElts;
   int iIndex;
@@ -244,7 +243,7 @@ long MSWay_fn_lIncrementCurrentIndexInPath (MS_tdxHandleToMSWay hWay, int iStep)
 }
 
 /* 0x00417210 */
-void *MSWay_fn_hGetWayPointOfPath (MS_tdxHandleToMSWay hWay, int iIndex)
+WP_tdhWayPoint MSWay_fn_hGetWayPointOfPath (MS_tdxHandleToMSWay hWay, int iIndex)
 {
   WP_tdhGraphNode hElement ;
   int i, k ;

@@ -38,12 +38,13 @@ extern CPA_EXPORT void fn_vInsertObjectInSectorList(HIE_tdstSuperObject * hSecto
 /* 0x00412810 */
 extern CPA_EXPORT void fn_vRemoveObjectInSectorList(HIE_tdstSuperObject * hCharacter);
 /* 0x00412670 */
+struct MTH3D_tdstVector_;
 extern CPA_EXPORT void fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject * hCharacter,struct MTH3D_tdstVector_ * hPosition);
 /* 0x004128D0 */
 extern CPA_EXPORT void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject * _hCharacter);
 
 extern HIE_tdstSuperObject * g_hCharacterLauchingSoundEvents;
 
-void __cdecl fn_vSectInfoLaunchEventsFromS1ToS2(long lKey, void *p_pObject);
+void fn_vSectInfoLaunchEventsFromS1ToS2(HIE_tdxHandleToSuperObject _hSector1,HIE_tdxHandleToSuperObject _hSector2);
 
 #endif

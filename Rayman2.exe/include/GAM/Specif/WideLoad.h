@@ -108,16 +108,16 @@ typedef enum GAM_tdeWideKind_
     eWideKindBrain,             /* struct tdstBrain_ */
     eWideKindMind,              /* AI_tdstMind */
     eWideKindAIModel,           /* AI_tdstAIModel */
-    eWideKindScriptAI,          /* AI_tdstScriptAI */
-    eWideKindComport,           /* AI_tdstComport: one element of a script AI's array */
-    eWideKindTree,              /* AI_tdstTreeInterpret: a rule, a schedule, a macro's tree */
+    eWideKindScriptAI,          /* tdstScriptAI */
+    eWideKindComport,           /* tdstComport: one element of a script AI's array */
+    eWideKindTree,              /* tdstTreeInterpret: a rule, a schedule, a macro's tree */
     eWideKindNode,              /* tdstNodeInterpret: one element of a tree's node list */
-    eWideKindMacro,             /* AI_tdstMacro */
+    eWideKindMacro,             /* tdstMacro */
     eWideKindIntelligence,      /* tdstIntelligence (intelligence or reflex) */
     eWideKindActionTable,       /* tdstActionTable */
     eWideKindActionEntry,       /* tdstActionTableEntry: one element of a table's array */
-    eWideKindDsgVar,            /* AI_tdstDsgVar: a model's designer variables */
-    eWideKindDsgMem,            /* AI_tdstDsgMem: a mind's designer variable memory */
+    eWideKindDsgVar,            /* tdstDsgVar: a model's designer variables */
+    eWideKindDsgMem,            /* tdstDsgMem: a mind's designer variable memory */
     eWideKindDsgBuffer,         /* a designer variable buffer (default, initial, current): checked by its owner */
     eWideKindFamily,            /* tdstFamily */
     eWideKindState,             /* tdstState */
@@ -195,7 +195,7 @@ typedef enum GAM_tdeWideKind_
     eWideKindAlwaysMind,        /* a generated always's mind: a buffer until a creation fills it */
     eWideKindKeyAndPadDefine,   /* IPT_tdstKeyAndPadDefine: the key and pad name table, to its end record */
     eWideKindAlwaysActiveCharacter, /* tdstAlwaysActiveCharacter: one element of the engine structure's always-active list */
-    eWideKindListOfMacro,       /* AI_tdstListOfMacro: an AI model's macros (the macros an array of eWideKindMacro) */
+    eWideKindListOfMacro,       /* tdstListOfMacro: an AI model's macros (the macros an array of eWideKindMacro) */
     eWideKindCamera,            /* GLI_tdstCamera: the engine structure's and the viewport array's */
     eWideKindViewportArray,     /* tdstViewportManagement: the engine structure's array (CAM_Nb_Viewport) */
     eWideKindLanguageTable,     /* tdstLanguageStructure: the engine structure's table (copied) */
@@ -403,22 +403,22 @@ extern struct COL_tdstOctree_ *COL_fn_p_stWideLoadOctree(SNA_tdxWideAddress _xOc
 /* AI/Specif/WideRule.c (the original's AI/AIBase/Specif/u_RdRule.c): the mind, its model,
    scripts (behaviours, rules, schedules, node lists, macros), intelligence and reflex */
 struct AI_tdstAIModel_;
-struct AI_tdstMacro_;
+struct tdstMacro_;
 extern struct AI_tdstMind_ *fn_p_stLoadBrain(SNA_tdxWideAddress _xMind);
 extern struct AI_tdstAIModel_ *fn_pstLoadAIModel(SNA_tdxWideAddress _xAIModel);
-extern struct AI_tdstMacro_ *fn_p_stLoadMacro(SNA_tdxWideAddress _xMacro);
+extern struct tdstMacro_ *fn_p_stLoadMacro(SNA_tdxWideAddress _xMacro);
 /* the AI's own counts for the report: node parameters whose slot disagrees with the node
    type, action table parameter dwords that are slots */
 extern void AI_fn_vWideCounts(unsigned long *_p_ulNodeMismatches, unsigned long *_p_ulActionSlots);
 /* the model's field a designer variable memory's p_p_stDsgVar points at, from the field's
    source address (AI/Specif/WideRule.c) */
-struct AI_tdstDsgVar_;
-struct AI_tdstDsgMem_;
-extern struct AI_tdstDsgVar_ **AI_fn_p_p_stWideDsgVarField(SNA_tdxWideAddress _xField);
+struct tdstDsgVar_;
+struct tdstDsgMem_;
+extern struct tdstDsgVar_ **AI_fn_p_p_stWideDsgVarField(SNA_tdxWideAddress _xField);
 /* AI/Specif/WideDsg.c (the original's AI/AIBase/Specif/u_RdRule.c, u_DsgMem.c): a model's
    designer variables and a mind's memory at the native layout (docs/PLAN.md "64-bit data") */
-extern struct AI_tdstDsgVar_ *fn_pstLoadDsgVar(SNA_tdxWideAddress _xDsgVar);
-extern struct AI_tdstDsgMem_ *fn_p_stLoadDsgMem(SNA_tdxWideAddress _xDsgMem);
+extern struct tdstDsgVar_ *fn_pstLoadDsgVar(SNA_tdxWideAddress _xDsgVar);
+extern struct tdstDsgMem_ *fn_p_stLoadDsgMem(SNA_tdxWideAddress _xDsgMem);
 /* models whose zones met the 1-byte variables (none expected), since the last call */
 extern unsigned long AI_fn_ulWideDsgOverflows(void);
 

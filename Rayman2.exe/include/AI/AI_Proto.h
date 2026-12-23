@@ -1,7 +1,7 @@
 #if !defined(__AIPROTO_H__)
 #define __AIPROTO_H__
 
-#include "AI/AI_types.h"
+#include "AI.h"
 
 #if defined(__cplusplus)
 extern "C"
@@ -112,7 +112,6 @@ EXTERN_AI_DLL CPA_EXPORT void fn_vSetLinkTableForCRR ( SCR_tdst_Link_Value *p_st
 #endif
 
 void fn_vReinitAIComport(AI_tdxHandleToMind p_stMind);
-void ReinitDesignerVariables(AI_tdxHandleToMind p_stMind);
 /* 0x0047D9C0 */
 void __cdecl fn_vReInitAllDynamicActors(void);
 

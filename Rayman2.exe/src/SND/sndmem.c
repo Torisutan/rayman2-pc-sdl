@@ -2,7 +2,9 @@
 #include <string.h>
 
 #include "SND/SND.h"
-#include "SND/SND_globals.h"
+#include "SND/Specif/PC_Win32.h"
+#include "SND/Specif/PC_SndThrd.h"
+#include "SNX/errSnd.h"
 
 #include "SND/snderr.h"
 
@@ -13,9 +15,7 @@
 #include "SNX/mmgsnd.h"
 
 #include "ERM/CpaError.h"
-#include "MMG/MMG_alloc.h"
-#include "MMG/MMG_pubaccess.h"
-#include "MMG/MMG_globals.h"
+#include "MMG/ErrMmg.h"
 
 void __cdecl SND_fn_vCheckMemory(void)
 {

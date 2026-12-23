@@ -1,6 +1,6 @@
-#include "GLI/cluster3_texture_table.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLI/GLD.h"
+#include "GLD/Specif/DevVpt.h"
 #include "GLI/PixFmt.h"
 #include <string.h>
 #ifdef RAYMAN2_FIX_BUGS
@@ -32,9 +32,10 @@ static GLD_tdstPixelFormat GLD_g_aDEFstDefinedPixelFormats[GLI_PC_C_lMaxDefinedP
 };
 static short GLD_g_xNumberOfDefinedPixelFormats = 14;
 
-#include "GLI/GLI_types.h"
+#include "POS.h"
+#include "GLI.h"
 
-#include "GLI/devinfo.h"
+#include "GLI/Specif/PC_DevInfo.h"
 
 void __cdecl GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(GLD_tdpstPixelFormat p_stFmt, unsigned short *p_usSrc,
                                                 float *p_xDst, long lCount, float xScale)
@@ -86,106 +87,81 @@ void __cdecl GLD_vConvertFloatColors2ARGBColor(float *p_xSrc, unsigned char *p_u
     }
 }
 
-static const float GLI_PC_g_xBlendZero = 0.0f;   /* 0x0049C670 */
-static const float GLI_PC_g_xBlendOne  = 1.0f;   /* 0x0049C674 */
-
 void __cdecl GLD_vCompressLineAddToDestAA(float *p_xTable, float *p_xOut,
                                          unsigned long ulCountA, unsigned long ulCountB, float xWeight)
 {
-    float *p_xOutCur;
-    float *p_xSrc;
-    float *p_xPix;
-    unsigned long ulLoop;
-    unsigned long ulPrevIdx;
-    long lIdx;
+    float xStep;
     float xPos;
     float xPrevPos;
-    float xStep;
-    float xF;
-    float xG;
-    float xW;
-    float xF1;
-    float xF2;
-    float xF3;
-    float xC1;
-    float xC2;
-    float xC3;
+    float xFactor;
+    float xRed, xGreen, xBlue;
+    float xFrac;
+    float *p_xPixel;
+    unsigned long ulIndex;
+    unsigned long ulPrevIndex;
+    unsigned long ulLoop;
 
-    if (ulCountA == ulCountB) {
-
-        if (ulCountA != 0) {
-            p_xOutCur = p_xOut;
-            ulLoop = ulCountA;
-            do {
-                p_xTable[0] = xWeight;
-                p_xOutCur[1] = p_xTable[1] * xWeight + p_xOutCur[1];
-                p_xOutCur[2] = p_xTable[2] * xWeight + p_xOutCur[2];
-                p_xOutCur[3] = p_xTable[3] * xWeight + p_xOutCur[3];
-                p_xOutCur += 4;
-                p_xTable += 4;
-                ulLoop--;
-            } while (ulLoop != 0);
+    if (ulCountA == ulCountB)
+    {
+        for (ulIndex = 0; ulIndex < ulCountA; ulIndex++, p_xTable += 4, p_xOut += 4)
+        {
+            p_xTable[0] = xWeight;
+            p_xOut[1] += p_xTable[1] * xWeight;
+            p_xOut[2] += p_xTable[2] * xWeight;
+            p_xOut[3] += p_xTable[3] * xWeight;
         }
-    } else if (ulCountB < ulCountA) {
+    }
+    else if (ulCountA > ulCountB)
+    {
 
-        xStep = (float)ulCountB / ulCountA;
+        xStep = (float)ulCountB / (float)ulCountA;
         xPos = 0.0f;
-        xPrevPos = 0.0f;
-        ulPrevIdx = 0;
-        if (ulCountA != 0) {
-            p_xSrc = p_xTable + 2;
-            ulLoop = ulCountA;
-            do {
-                lIdx = (long)xPos;
-                xF1 = p_xSrc[-1];
-                xF2 = p_xSrc[0];
-                xF3 = p_xSrc[1];
-                p_xPix = p_xOut + lIdx * 4;
-                if ((unsigned long)lIdx == ulPrevIdx) {
-                    xF = xStep;
-                } else {
-                    xW = ((float)lIdx - xPrevPos) * xWeight;
-                    p_xPix[-4] = xW + p_xPix[-4];
-                    p_xPix[-3] = xF1 * xW + p_xPix[-3];
-                    p_xPix[-2] = xF2 * xW + p_xPix[-2];
-                    p_xPix[-1] = xF3 * xW + p_xPix[-1];
-                    xF = xPos - (float)lIdx;
-                }
-                xW = xF * xWeight;
-                p_xPix[0] = xW + p_xPix[0];
-                p_xPix[1] = xF1 * xW + p_xPix[1];
-                p_xPix[2] = xF2 * xW + p_xPix[2];
-                p_xPix[3] = xF3 * xW + p_xPix[3];
-                ulPrevIdx = (unsigned long)lIdx;
-                xPrevPos = xPos;
-                xPos = xPos + xStep;
-                p_xSrc += 4;
-                ulLoop--;
-            } while (ulLoop != 0);
+        ulIndex = 0;
+        ulPrevIndex = 0;
+        for (ulLoop = 0; ulLoop < ulCountA; ulLoop++, p_xTable += 4, xPos += xStep)
+        {
+            ulIndex = (long)xPos;
+            p_xPixel = p_xOut + ulIndex * 4;
+            xFrac = xPos - (float)ulIndex;
+            xRed = p_xTable[1];
+            xGreen = p_xTable[2];
+            xBlue = p_xTable[3];
+            if (ulPrevIndex != ulIndex)
+            {
+                xFactor = ((float)ulIndex - xPrevPos) * xWeight;
+                p_xPixel[-4] += xFactor;
+                p_xPixel[-3] += xRed * xFactor;
+                p_xPixel[-2] += xGreen * xFactor;
+                p_xPixel[-1] += xBlue * xFactor;
+                xFactor = (xPos - (float)ulIndex) * xWeight;
+            }
+            else
+                xFactor = xStep * xWeight;
+            ulPrevIndex = ulIndex;
+            xPrevPos = xPos;
+            p_xOut[ulIndex * 4] += xFactor;
+            p_xPixel[1] += xRed * xFactor;
+            p_xPixel[2] += xGreen * xFactor;
+            p_xPixel[3] += xBlue * xFactor;
         }
-    } else {
+    }
+    else
+    {
 
-        xStep = (float)ulCountA / ulCountB;
+        xStep = (float)ulCountA / (float)ulCountB;
         xPos = 0.0f;
-        if (ulCountB != 0) {
-            p_xOutCur = p_xOut;
-            ulLoop = ulCountB;
-            do {
-                lIdx = (long)xPos;
-                p_xSrc = p_xTable + lIdx * 4;
-                xF = xPos - (float)lIdx;
-                xG = GLI_PC_g_xBlendOne - xF;
-                xC1 = p_xSrc[1] * xG + p_xSrc[5] * xF;
-                xC2 = p_xSrc[2] * xG + p_xSrc[6] * xF;
-                xC3 = p_xSrc[3] * xG + p_xSrc[7] * xF;
-                p_xOutCur[0] = xWeight + p_xOutCur[0];
-                p_xOutCur[1] = xC1 * xWeight + p_xOutCur[1];
-                p_xOutCur[2] = xC2 * xWeight + p_xOutCur[2];
-                p_xOutCur[3] = xC3 * xWeight + p_xOutCur[3];
-                p_xOutCur += 4;
-                xPos = xPos + xStep;
-                ulLoop--;
-            } while (ulLoop != 0);
+        for (ulLoop = 0; ulLoop < ulCountB; ulLoop++, p_xOut += 4, xPos += xStep)
+        {
+            ulIndex = (long)xPos;
+            xFrac = xPos - (float)ulIndex;
+            p_xPixel = p_xTable + ulIndex * 4;
+            xRed = p_xPixel[1] * (1.0f - xFrac) + p_xPixel[5] * xFrac;
+            xGreen = p_xPixel[2] * (1.0f - xFrac) + p_xPixel[6] * xFrac;
+            xBlue = p_xPixel[3] * (1.0f - xFrac) + p_xPixel[7] * xFrac;
+            p_xOut[0] += (xFactor = xWeight);
+            p_xOut[1] += xRed * xFactor;
+            p_xOut[2] += xGreen * xFactor;
+            p_xOut[3] += xBlue * xFactor;
         }
     }
 }
@@ -234,27 +210,33 @@ void __cdecl GLD_vBitmapConvert16bPixelFormat(GLD_tdpstPixelFormat p_stDstPixelF
                                               GLD_tdpstPixelFormat p_stSrcPixelFormat,
                                               unsigned short *p_usBuffer, long lBufferSize)
 {
-    if (p_stDstPixelFormat->xFormatNumber != p_stSrcPixelFormat->xFormatNumber) {
-        long lSrcRedBits   = 8 - p_stSrcPixelFormat->lRedNbBits;
-        long lSrcGreenBits = 8 - p_stSrcPixelFormat->lGreenNbBits;
-        long lSrcBlueBits  = 8 - p_stSrcPixelFormat->lBlueNbBits;
-        long lDstRedBits   = 8 - p_stDstPixelFormat->lRedNbBits;
-        long lDstGreenBits = 8 - p_stDstPixelFormat->lGreenNbBits;
-        long lDstBlueBits  = 8 - p_stDstPixelFormat->lBlueNbBits;
-        unsigned short *p_usEnd = p_usBuffer + lBufferSize / 2;
+    unsigned short *p_usPixel;
+    unsigned short *p_usEnd;
+    unsigned short usRed, usGreen, usBlue;
+    long lSrcRed, lSrcGreen, lSrcBlue;
+    long lDstRed, lDstGreen, lDstBlue;
 
-        for (; p_usBuffer < p_usEnd; p_usBuffer++) {
-            unsigned short usPix = *p_usBuffer;
-            *p_usBuffer = (unsigned short)(
-                ((unsigned short)(((usPix & (unsigned short)p_stSrcPixelFormat->ulGreenMask)
-                    >> p_stSrcPixelFormat->lGreenShift) << lSrcGreenBits)
-                    >> lDstGreenBits) << p_stDstPixelFormat->lGreenShift
-              | ((unsigned short)(((usPix & (unsigned short)p_stSrcPixelFormat->ulBlueMask)
-                    >> p_stSrcPixelFormat->lBlueShift) << lSrcBlueBits)
-                    >> lDstBlueBits) << p_stDstPixelFormat->lBlueShift
-              | ((unsigned short)(((usPix & (unsigned short)p_stSrcPixelFormat->ulRedMask)
-                    >> p_stSrcPixelFormat->lRedShift) << lSrcRedBits)
-                    >> lDstRedBits) << p_stDstPixelFormat->lRedShift);
+    if (p_stDstPixelFormat->xFormatNumber != p_stSrcPixelFormat->xFormatNumber)
+    {
+        lSrcRed   = 8 - p_stSrcPixelFormat->lRedNbBits;
+        lSrcGreen = 8 - p_stSrcPixelFormat->lGreenNbBits;
+        lSrcBlue  = 8 - p_stSrcPixelFormat->lBlueNbBits;
+        lDstRed   = 8 - p_stDstPixelFormat->lRedNbBits;
+        lDstGreen = 8 - p_stDstPixelFormat->lGreenNbBits;
+        lDstBlue  = 8 - p_stDstPixelFormat->lBlueNbBits;
+        p_usEnd = p_usBuffer + lBufferSize / 2;
+        for (p_usPixel = p_usBuffer; p_usPixel < p_usEnd; p_usPixel++)
+        {
+            usRed = (unsigned short)((unsigned short)(*p_usPixel & p_stSrcPixelFormat->ulRedMask) >> p_stSrcPixelFormat->lRedShift);
+            usRed = (unsigned short)(usRed << lSrcRed);
+            usRed >>= lDstRed;
+            usGreen = (unsigned short)((unsigned short)(*p_usPixel & p_stSrcPixelFormat->ulGreenMask) >> p_stSrcPixelFormat->lGreenShift);
+            usGreen = (unsigned short)(usGreen << lSrcGreen);
+            usGreen >>= lDstGreen;
+            usBlue = (unsigned short)((unsigned short)(*p_usPixel & p_stSrcPixelFormat->ulBlueMask) >> p_stSrcPixelFormat->lBlueShift);
+            usBlue = (unsigned short)(usBlue << lSrcBlue);
+            usBlue >>= lDstBlue;
+            *p_usPixel = (unsigned short)((usRed << p_stDstPixelFormat->lRedShift) | (usGreen << p_stDstPixelFormat->lGreenShift) | (usBlue << p_stDstPixelFormat->lBlueShift));
         }
     }
 }
@@ -280,30 +262,19 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormat(unsigned short *p_usDstBuffer
                                                    unsigned char *p_ucSrcBuffer,
                                                    long lWidth, long lHeight)
 {
-    long lRowBytes = lWidth * 2;
+    long lX, lY;
+    unsigned long ulRed, ulGreen, ulBlue;
 
-    if (lHeight > 0) {
-        do {
-            unsigned short *p_usDst = p_usDstBuffer;
-            long lCount = lWidth;
-
-            if (lCount > 0) {
-                do {
-                    unsigned int ulB0 = (unsigned int)*p_ucSrcBuffer;
-                    unsigned int ulB1 = (unsigned int)p_ucSrcBuffer[1];
-                    unsigned int ulB2;
-                    p_ucSrcBuffer += 2;
-                    ulB2 = (unsigned int)p_ucSrcBuffer[0];
-                    p_ucSrcBuffer += 1;
-                    lCount--;
-                    *p_usDst = (unsigned short)((((ulB1 & 0xfffc) | ((ulB0 & 0xfff8) << 5)) << 3)
-                                                | (ulB2 >> 3));
-                    p_usDst++;
-                } while (lCount != 0);
-            }
-            p_usDstBuffer = (unsigned short *)((unsigned char *)p_usDstBuffer + lRowBytes);
-            lHeight--;
-        } while (lHeight != 0);
+    for (lY = 0; lY < lHeight; lY++)
+    {
+        for (lX = 0; lX < lWidth; lX++)
+        {
+            ulRed = *p_ucSrcBuffer;
+            ulGreen = *++p_ucSrcBuffer;
+            ulBlue = *++p_ucSrcBuffer;
+            p_ucSrcBuffer++;
+            p_usDstBuffer[lY * lWidth + lX] = (unsigned short)((((unsigned short)ulRed >> 3) << 11) | (((unsigned short)ulGreen >> 2) << 5) | (ulBlue >> 3));
+        }
     }
 }
 
@@ -312,75 +283,81 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
                                                             unsigned char *p_ucSrcBuffer,
                                                             long lWSrc, long lHSrc)
 {
-    float fXStep, fYStep, fYAcc, fXAcc, fFracX, fFracY;
-    float fR00, fG00, fB00, fR01, fG01, fB01, fR10, fG10, fB10, fR11, fG11, fB11;
-    float fTopR, fTopG, fTopB, fBotR, fBotG, fBotB;
-    long lYAcc, lXAcc, lRowY, lX, lY;
-    unsigned char *p;
-    unsigned short usR, usG, usB;
+    long lX, lY;
+    long lSrcX, lSrcY;
+    float xStepX, xStepY;
+    float xPosX, xPosY;
+    float xFracX, xFracY;
+    unsigned char *p_ucSrc;
+    float xBlue, xGreen, xRed;
+    float xBlue1, xGreen1, xRed1;
+    float xBlue2, xGreen2, xRed2;
+    float xBlue3, xGreen3, xRed3;
+    float xBlue4, xGreen4, xRed4;
+    float xBlueTop, xGreenTop, xRedTop;
+    float xBlueBottom, xGreenBottom, xRedBottom;
+
 #if defined(RAYMAN2_PERFORMANCE)
-    /* The source column lXAcc / lWDst is the same for every row: it is kept as a quotient and
-       a remainder that follow lXAcc, so a row needs no division per pixel. Same integers, the
+    /* The source column lX * lWSrc / lWDst is the same for every row: it is kept as a quotient and
+       a remainder that follow the product, so a row needs no division per pixel. Same integers, the
        float operations are unchanged (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance). */
     long lColQuot, lColRest;
 #endif /* RAYMAN2_PERFORMANCE */
-
     lWSrc--;
     lHSrc--;
-    fXStep = (float)lWSrc / (float)lWDst;
-    fYStep = (float)lHSrc / (float)lHDst;
-    fYAcc = 0.0f;
-    lYAcc = 0;
-    for (lY = lHDst; lY > 0; lY--) {
-        lRowY = lYAcc / lHDst;
-        fFracY = fYAcc - (float)lRowY;
-        fXAcc = 0.0f;
-        lXAcc = 0;
+    xStepX = MTH_M_xDiv((float)lWSrc, (float)lWDst);
+    xStepY = MTH_M_xDiv((float)lHSrc, (float)lHDst);
+    for (lY = 0, xPosY = 0.0f; lY < lHDst; lY++, xPosY += xStepY)
+    {
 #if defined(RAYMAN2_PERFORMANCE)
         lColQuot = 0;
         lColRest = 0;
 #endif /* RAYMAN2_PERFORMANCE */
-        for (lX = lWDst; lX > 0; lX--) {
+        for (lX = 0, xPosX = 0.0f; lX < lWDst; lX++, xPosX += xStepX)
+        {
 #if defined(RAYMAN2_PERFORMANCE)
-            long lColX = lColQuot;
-#else
-            long lColX = lXAcc / lWDst;
-#endif /* RAYMAN2_PERFORMANCE */
-            fFracX = fXAcc - (float)lColX;
-            /* 0x42BA52 */
-            p = p_ucSrcBuffer + (lColX + (lWSrc + 1) * lRowY) * 3;
-            fR00 = *p++; fG00 = *p++; fB00 = *p++;
-            fR01 = *p++; fG01 = *p++; fB01 = *p++;
-            p += lWSrc * 3 - 3;
-            fR10 = *p++; fG10 = *p++; fB10 = *p++;
-            fR11 = *p++; fG11 = *p++; fB11 = *p;
-            fTopB = (fB01 - fB00) * fFracX + fB00;
-            fTopG = (fG01 - fG00) * fFracX + fG00;
-            fTopR = (fR01 - fR00) * fFracX + fR00;
-            fBotB = (fB11 - fB10) * fFracX + fB10;
-            fBotG = (fG11 - fG10) * fFracX + fG10;
-            fBotR = (fR11 - fR10) * fFracX + fR10;
-            usR = (unsigned short)(long)((fBotR - fTopR) * fFracY + fTopR);
-            usG = (unsigned short)(long)((fBotG - fTopG) * fFracY + fTopG);
-            usB = (unsigned short)(long)((fBotB - fTopB) * fFracY + fTopB);
-            *p_usDstBuffer = (unsigned short)((((usR & 0xfff8) << 5 | (usG & 0xfffc)) << 3)
-                                              | (usB >> 3));
-            p_usDstBuffer++;
-            lXAcc += lWSrc;
-#if defined(RAYMAN2_PERFORMANCE)
+            lSrcX = lColQuot;
             for (lColRest += lWSrc; lColRest >= lWDst; lColRest -= lWDst)
                 lColQuot++;
+#else
+            lSrcX = lX * lWSrc / lWDst;
 #endif /* RAYMAN2_PERFORMANCE */
-            fXAcc += fXStep;
+            lSrcY = lY * lHSrc / lHDst;
+            xFracX = xPosX - (float)lSrcX;
+            xFracY = xPosY - (float)lSrcY;
+            p_ucSrc = p_ucSrcBuffer + ((lWSrc + 1) * lSrcY + lSrcX) * 3;
+            xRed1 = (float)*p_ucSrc;
+            xGreen1 = (float)*++p_ucSrc;
+            xBlue1 = (float)*++p_ucSrc;
+            xRed2 = (float)*++p_ucSrc;
+            xGreen2 = (float)*++p_ucSrc;
+            xBlue2 = (float)*++p_ucSrc;
+            p_ucSrc += lWSrc * 3 - 2;
+            xRed3 = (float)*p_ucSrc;
+            xGreen3 = (float)*++p_ucSrc;
+            xBlue3 = (float)*++p_ucSrc;
+            xRed4 = (float)*++p_ucSrc;
+            xGreen4 = (float)*++p_ucSrc;
+            xBlue4 = (float)*++p_ucSrc;
+            xBlueTop = (xBlue2 - xBlue1) * xFracX + xBlue1;
+            xGreenTop = (xGreen2 - xGreen1) * xFracX + xGreen1;
+            xRedTop = (xRed2 - xRed1) * xFracX + xRed1;
+            xBlueBottom = (xBlue4 - xBlue3) * xFracX + xBlue3;
+            xGreenBottom = (xGreen4 - xGreen3) * xFracX + xGreen3;
+            xRedBottom = (xRed4 - xRed3) * xFracX + xRed3;
+            xBlue = (xBlueBottom - xBlueTop) * xFracY + xBlueTop;
+            xGreen = (xGreenBottom - xGreenTop) * xFracY + xGreenTop;
+            xRed = (xRedBottom - xRedTop) * xFracY + xRedTop;
+            *p_usDstBuffer = (unsigned short)((((unsigned short)xRed >> 3) << 11) | (((unsigned short)xGreen >> 2) << 5) | ((unsigned long)xBlue >> 3));
+            p_usDstBuffer++;
         }
-        lYAcc += lHSrc;
-        fYAcc += fYStep;
     }
 }
 
 /* 0x0042BC20 */
 void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pusBufferDst, long lPitch, long lWSrc, long lHSrc, unsigned short *pusBufferSrc)
 {
+    unsigned short *pusDst = pusBufferDst;
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#12) */
     long           *alYMap;
@@ -410,8 +387,8 @@ void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pu
     for (lY = 0; lY < lHDst; lY++)
     {
         for (lX = 0; lX < lWDst; lX++)
-            *pusBufferDst++ = pusBufferSrc[alYMap[lY] + alXMap[lX]];
-        pusBufferDst += lPitch - lWDst;
+            *pusDst++ = pusBufferSrc[alYMap[lY] + alXMap[lX]];
+        pusDst += lPitch - lWDst;
     }
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#12) */
@@ -427,171 +404,130 @@ void __cdecl GLD_vGetFrontBufferIn24BitsAA(
     unsigned long lWidth, unsigned long lHeight,
     unsigned char *p_lBufferDst)
 {
-    GLD_tdstPixelFormat stFmt;
     GLD_tdstViewportAttributes stAttr;
-    GLD_tdpstViewportAttributes p_stAttr;
-    long lRequestOk;
-    BOOL lCanWrite;
-    long lPitchWords;
-    unsigned long ulWidth;
-    unsigned long ulRowBytes;
-    unsigned long ulCount;
-    unsigned long ulRows;
-    unsigned long ulPrevIdx;
-    unsigned long *p_ulZero;
+    GLD_tdstPixelFormat stFmt;
+    BOOL bCanWrite;
     unsigned short *p_usSrc;
-    long lIdx;
-    float xPos;
-    float xPrevPos;
+    long lPitch;
+    unsigned long ulSrcWidth, ulSrcHeight;
+    unsigned long ulY, ulLoop;
+    unsigned long ulMaxWidth;
+    unsigned long ulX;
+    unsigned long ulIndex, ulPrevIndex;
     float xStep;
-    float xW;
+    unsigned char *p_ucSrc;
 
-    p_stAttr = &stAttr;
     GLD_bGetPixelFormatOfDevice(&stFmt, hGLDDevice, hGLDViewport);
-    lRequestOk = GLD_bRequestWriteToViewport2D(hGLDDevice, hGLDViewport,
-                                               &stAttr, &lCanWrite);
-    if (lRequestOk != 0 && lCanWrite != 0) {
-        lPitchWords = p_stAttr->lPitch >> 1;
-        p_usSrc = (unsigned short *)p_stAttr->p_cVirtualScreen;
+    if (GLD_bRequestWriteToViewport2D(hGLDDevice, hGLDViewport, &stAttr, &bCanWrite) && bCanWrite)
+    {
+        lPitch = stAttr.lPitch >> 1;
+        ulSrcWidth = stAttr.dwWidth;
+        ulSrcHeight = stAttr.dwHeight;
+        if (stFmt.lPixelNbBits == 32)
+        {
 
-        if (stFmt.lPixelNbBits == 0x20) {
-
-            if (p_stAttr->dwHeight != lHeight) {
+            if (ulSrcHeight != lHeight)
                 return;
-            }
-            for (; lHeight != 0; lHeight--) {
-                for (ulWidth = lWidth; ulWidth != 0; ulWidth--) {
-                    p_lBufferDst[0] = (unsigned char)p_usSrc[0];
-                    p_lBufferDst[1] = (unsigned char)(p_usSrc[0] >> 8);
-                    p_lBufferDst[2] = (unsigned char)p_usSrc[1];
-                    p_lBufferDst += 3;
-                    p_usSrc += 2;
+            p_ucSrc = (unsigned char *)stAttr.p_cVirtualScreen;
+            for (ulY = 0; ulY < lHeight; ulY++)
+            {
+                for (ulX = 0; ulX < lWidth; ulX++)
+                {
+                    *p_lBufferDst++ = *p_ucSrc++;
+                    *p_lBufferDst++ = *p_ucSrc++;
+                    *p_lBufferDst++ = *p_ucSrc++;
+                    p_ucSrc++;
                 }
             }
-        } else if (stFmt.lPixelNbBits == 0x10) {
-
-            ulWidth = lWidth;
-            if (lWidth < p_stAttr->dwWidth) {
-                ulWidth = p_stAttr->dwWidth;
-            }
-            if (lHeight == p_stAttr->dwHeight) {
-                if (lHeight != 0) {
-                    ulRowBytes = ulWidth << 2;
-                    ulRows = lHeight;
-                    do {
-                        if (ulRowBytes != 0) {
-                            p_ulZero = (unsigned long *)GLD_PC_g_a_ucRgbScanline;
-                            for (ulCount = ulRowBytes & 0x3fffffff; ulCount != 0; ulCount--) {
-                                *p_ulZero++ = 0;
-                            }
-                            p_ulZero = (unsigned long *)GLD_PC_g_a_ucFloatRgbScanline;
-                            for (ulCount = ulRowBytes & 0x3fffffff; ulCount != 0; ulCount--) {
-                                *p_ulZero++ = 0;
-                            }
-                        }
-                        GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc,
-                            (float *)GLD_PC_g_a_ucFloatRgbScanline, (long)ulWidth, 1.0f);
-                        GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline,
-                            (float *)GLD_PC_g_a_ucRgbScanline, p_stAttr->dwWidth, lWidth, 1.0f);
-                        GLD_vConvertFloatColors2ARGBColor((float *)GLD_PC_g_a_ucRgbScanline,
-                            p_lBufferDst, lWidth);
-                        p_lBufferDst += lWidth * 3;
-                        p_usSrc += lPitchWords;
-                        ulRows--;
-                    } while (ulRows != 0);
+        }
+        else if (stFmt.lPixelNbBits == 16)
+        {
+            if (ulSrcWidth > lWidth)
+                ulMaxWidth = ulSrcWidth;
+            else
+                ulMaxWidth = lWidth;
+            p_usSrc = (unsigned short *)stAttr.p_cVirtualScreen;
+            if (ulSrcHeight == lHeight)
+            {
+                for (ulY = 0; ulY < lHeight; ulY++)
+                {
+                    for (ulLoop = 0; ulLoop < ulMaxWidth * 4; ulLoop++)
+                    {
+                        ((float *)GLD_PC_g_a_ucFloatRgbScanline)[ulLoop] = 0.0f;
+                        ((float *)GLD_PC_g_a_ucRgbScanline)[ulLoop] = 0.0f;
+                    }
+                    GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc, (float *)GLD_PC_g_a_ucFloatRgbScanline, ulMaxWidth, 1.0f);
+                    GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline, (float *)GLD_PC_g_a_ucRgbScanline, ulSrcWidth, lWidth, 1.0f);
+                    GLD_vConvertFloatColors2ARGBColor((float *)GLD_PC_g_a_ucRgbScanline, p_lBufferDst, lWidth);
+                    p_lBufferDst += lWidth * 3;
+                    p_usSrc += lPitch;
                 }
-            } else if (p_stAttr->dwHeight < lHeight) {
+            }
+            else if (lHeight > ulSrcHeight)
+            {
 
+                float xPos;
+                long lIndex;
+
+                xStep = (float)ulSrcHeight / (float)lHeight;
+                xPos = 0.0f;
+                ulPrevIndex = 0;
+                for (ulY = 0; ulY < lHeight; ulY++)
+                {
+                    lIndex = (long)xPos;
+                    if (lIndex != ulPrevIndex)
+                    {
+                        p_usSrc += lPitch;
+                        ulPrevIndex = lIndex;
+                    }
+                    for (ulLoop = 0; ulLoop < ulMaxWidth * 4; ulLoop++)
+                        ((float *)GLD_PC_g_a_ucRgbScanline)[ulLoop] = 0.0f;
+                    GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc, (float *)GLD_PC_g_a_ucFloatRgbScanline, ulMaxWidth, 1.0f);
+                    GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline, (float *)GLD_PC_g_a_ucRgbScanline, ulSrcWidth, lWidth, 1.0f - (xPos - (float)lIndex));
+                    GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc + lPitch, (float *)GLD_PC_g_a_ucFloatRgbScanline, ulMaxWidth, 1.0f);
+                    GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline, (float *)GLD_PC_g_a_ucRgbScanline, ulSrcWidth, lWidth, xPos - (float)lIndex);
+                    GLD_vConvertFloatColors2ARGBColor((float *)GLD_PC_g_a_ucRgbScanline, p_lBufferDst, lWidth);
+                    p_lBufferDst += lWidth * 3;
+                    xPos += xStep;
+                }
+            }
+            else if (lHeight < ulSrcHeight)
+            {
+
+                float xPos, xPrevPos, xFactor;
+
+                ulPrevIndex = 0;
+                xStep = (float)lHeight / (float)ulSrcHeight;
                 xPos = 0.0f;
                 xPrevPos = 0.0f;
-                ulPrevIdx = 0;
-                xStep = (float)p_stAttr->dwHeight / (float)(long)lHeight;
-                if (lHeight != 0) {
-                    ulRows = lHeight;
-                    do {
-                        lIdx = (long)xPos;
-                        if ((unsigned long)lIdx != ulPrevIdx) {
-                            p_usSrc += lPitchWords;
-                        }
-                        ulRowBytes = ulWidth * 4;
-                        if (ulRowBytes != 0) {
-                            p_ulZero = (unsigned long *)GLD_PC_g_a_ucRgbScanline;
-                            for (ulCount = ulRowBytes; ulCount != 0; ulCount--) {
-                                *p_ulZero++ = 0;
-                            }
-                        }
-                        GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc,
-                            (float *)GLD_PC_g_a_ucFloatRgbScanline, (long)ulWidth, 1.0f);
-                        xW = xPos - (float)lIdx;
-                        GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline,
-                            (float *)GLD_PC_g_a_ucRgbScanline, p_stAttr->dwWidth, lWidth,
-                            GLI_PC_g_xBlendOne - xW);
-                        GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc + lPitchWords,
-                            (float *)GLD_PC_g_a_ucFloatRgbScanline, (long)ulWidth, 1.0f);
-                        GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline,
-                            (float *)GLD_PC_g_a_ucRgbScanline, p_stAttr->dwWidth, lWidth, xW);
-                        GLD_vConvertFloatColors2ARGBColor((float *)GLD_PC_g_a_ucRgbScanline,
-                            p_lBufferDst, lWidth);
-                        xPos = xPos + xStep;
+                for (ulLoop = 0; ulLoop < ulMaxWidth * 4; ulLoop++)
+                {
+                    ((float *)GLD_PC_g_a_ucFloatRgbScanline)[ulLoop] = 0.0f;
+                    ((float *)GLD_PC_g_a_ucRgbScanline)[ulLoop] = 0.0f;
+                }
+                for (ulY = 0; ulY < ulSrcHeight; ulY++)
+                {
+                    ulIndex = (long)xPos;
+                    if (ulIndex != ulPrevIndex)
+                    {
+                        GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline, (float *)GLD_PC_g_a_ucRgbScanline, ulSrcWidth, lWidth, (float)ulIndex - xPrevPos);
+                        GLD_vConvertFloatColors2ARGBColor((float *)GLD_PC_g_a_ucRgbScanline, p_lBufferDst, lWidth);
+                        for (ulLoop = 0; ulLoop < ulMaxWidth * 4; ulLoop++)
+                            ((float *)GLD_PC_g_a_ucRgbScanline)[ulLoop] = 0.0f;
                         p_lBufferDst += lWidth * 3;
-                        ulPrevIdx = (unsigned long)lIdx;
-                        ulRows--;
-                    } while (ulRows != 0);
-                }
-            } else if (lHeight < p_stAttr->dwHeight) {
-
-                xPos = 0.0f;
-                xPrevPos = 0.0f;
-                ulPrevIdx = 0;
-                ulRowBytes = ulWidth * 4;
-                if (ulRowBytes != 0) {
-                    p_ulZero = (unsigned long *)GLD_PC_g_a_ucRgbScanline;
-                    for (ulCount = (ulWidth & 0xfffffff) << 2; ulCount != 0; ulCount--) {
-                        *p_ulZero++ = 0;
+                        xFactor = xPos - (float)ulIndex;
                     }
-                    p_ulZero = (unsigned long *)GLD_PC_g_a_ucFloatRgbScanline;
-                    for (ulCount = (ulWidth & 0xfffffff) << 2; ulCount != 0; ulCount--) {
-                        *p_ulZero++ = 0;
-                    }
-                }
-                if (p_stAttr->dwHeight != 0) {
-                    ulRows = p_stAttr->dwHeight;
-                    do {
-                        lIdx = (long)xPos;
-                        xStep = (float)lHeight / (float)(long)p_stAttr->dwHeight;
-                        xW = xStep;
-                        if ((unsigned long)lIdx != ulPrevIdx) {
-                            GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline,
-                                (float *)GLD_PC_g_a_ucRgbScanline, p_stAttr->dwWidth, lWidth,
-                                (float)lIdx - xPrevPos);
-                            GLD_vConvertFloatColors2ARGBColor((float *)GLD_PC_g_a_ucRgbScanline,
-                                p_lBufferDst, lWidth);
-                            if (ulRowBytes != 0) {
-                                p_ulZero = (unsigned long *)GLD_PC_g_a_ucRgbScanline;
-                                for (ulCount = ulRowBytes; ulCount != 0; ulCount--) {
-                                    *p_ulZero++ = 0;
-                                }
-                            }
-                            p_lBufferDst += lWidth * 3;
-                            xW = xPos - (float)lIdx;
-                        }
-                        xPrevPos = xPos;
-                        GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc,
-                            (float *)GLD_PC_g_a_ucFloatRgbScanline, (long)ulWidth, 1.0f);
-                        GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline,
-                            (float *)GLD_PC_g_a_ucRgbScanline, p_stAttr->dwWidth, lWidth, xW);
-                        xPos = xPos + xStep;
-                        p_usSrc += lPitchWords;
-                        ulRows--;
-                        ulPrevIdx = (unsigned long)lIdx;
-                    } while (ulRows != 0);
+                    else
+                        xFactor = xStep;
+                    ulPrevIndex = ulIndex;
+                    xPrevPos = xPos;
+                    GLD_vConvert16bColors2FloatColorMultipliedByFactorAndAddToDest(&stFmt, p_usSrc, (float *)GLD_PC_g_a_ucFloatRgbScanline, ulMaxWidth, 1.0f);
+                    GLD_vCompressLineAddToDestAA((float *)GLD_PC_g_a_ucFloatRgbScanline, (float *)GLD_PC_g_a_ucRgbScanline, ulSrcWidth, lWidth, xFactor);
+                    p_usSrc += lPitch;
+                    xPos += xStep;
                 }
             }
         }
         GLD_bWriteToViewportFinished2D(hGLDDevice, hGLDViewport);
     }
 }
-#define GLI_PC_M_ulPack4444Texel(x) \
-    ((((x) & 0xf000ul) + ((x) & 0xf0ul) * 0x1000ul) * 0x100ul + ((x) & 0xf0000000ul) + (((x) >> 4) & 0xf0000ul))
-#define GLI_PC_M_ulPack1555Texel(x) \
-    ((((x) & 0xf800ul) + ((x) & 0xf8ul) * 0x2000ul) * 0x400ul + ((x) & 0x80000000ul) + (((x) >> 3) & 0x1f0000ul))

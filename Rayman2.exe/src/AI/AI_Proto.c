@@ -20,7 +20,8 @@
 
 #include <string.h>
 
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/Action.h"
 #include "AI/AI_Struc.h"
 #include "AI/AI_Mmg.h"
 #include "AI/AIMacros.h"
@@ -29,10 +30,9 @@
 #include "AI/ActConst.h"
 #include "AI/ActTable.h"
 #include "AI/StrIntel.h"
-#include "AI/DsgVarTable.h"
+#include "AI/ConvVar.h"
 #include "SAI/SAI.h"
-#include "MMG/MMG_alloc.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "ERM/CpaError.h"
 #include "MMG/CpaMmg.h"
 
@@ -433,7 +433,7 @@ void __cdecl ReinitDesignerVariables(AI_tdstMind *p_stMind)
 
 
 void __cdecl fn_vInsertDsgvarOneDsgVarInSAI(char *p_MyVarAddr,
-                                            unsigned long eDsgVarType,
+                                            enum tdeDsgVarTypeId_ eDsgVarType,
                                             SAI_tdeFlags eFlags)
 {
     switch (eDsgVarType)
@@ -605,13 +605,13 @@ char *__cdecl fn_p_cSimulateAllocDsgMemBuffer(char **p_ptr,
 
 
 
-AI_tdstDsgMem *__cdecl fn_p_stSimulateAllocDsgMem(
-    char **p_ptr, AI_tdstDsgVar **p_p_stDsgVar, unsigned long ulSize)
+tdstDsgMem *__cdecl fn_p_stSimulateAllocDsgMem(
+    char **p_ptr, tdstDsgVar **p_p_stDsgVar, unsigned long ulSize)
 {
-    AI_tdstDsgMem *p_stDsgMem = NULL;
-    p_stDsgMem = (AI_tdstDsgMem *)(*p_ptr);
-    memset(*p_ptr, 0, sizeof(AI_tdstDsgMem));
-    (*p_ptr) += sizeof(AI_tdstDsgMem);
+    tdstDsgMem *p_stDsgMem = NULL;
+    p_stDsgMem = (tdstDsgMem *)(*p_ptr);
+    memset(*p_ptr, 0, sizeof(tdstDsgMem));
+    (*p_ptr) += sizeof(tdstDsgMem);
 
     p_stDsgMem->p_p_stDsgVar = p_p_stDsgVar;
     p_stDsgMem->p_cDsgMemBufferInit = NULL;
@@ -690,7 +690,7 @@ tdstActionTable *__cdecl fn_p_stSimulateAllocActionTable(
 
 
 tdstIntelligence *__cdecl fn_p_stSimulateAllocIntelligence(
-    char **p_ptr, AI_tdstScriptAI **p_p_stScriptAI,
+    char **p_ptr, tdstScriptAI **p_p_stScriptAI,
     unsigned char ucActionTableNbEntry)
 {
     tdstIntelligence *p_stIntelligence = NULL;
@@ -720,7 +720,7 @@ void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
     {
         AI_tdstAIModel      *p_stLoadedAIModel;
         AI_tdstMind         *p_stLoadedMind = p_stMindDst;
-        AI_tdstScriptAI    **p_p_stScriptAI = NULL;
+        tdstScriptAI    **p_p_stScriptAI = NULL;
         tdstIntelligence *p_stIntelligenceOrReflex = NULL;
 
         char *ptr = (char *)(p_stMindDst + 1);

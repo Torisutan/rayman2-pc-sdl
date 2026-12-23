@@ -116,7 +116,7 @@ static const tdstScriptRow gs_a_stProcedureRow[] =
 #define C_ucTypeCondition   1
 #define C_ucTypeFunction    3
 #define C_ucTypeProcedure   4
-/* AI_tdstComport: rules, schedule, rule count; the Dreamcast behaviour has a dword before
+/* tdstComport: rules, schedule, rule count; the Dreamcast behaviour has a dword before
    the count */
 static const tdstMove gs_a_stMoveComport[] =
 {

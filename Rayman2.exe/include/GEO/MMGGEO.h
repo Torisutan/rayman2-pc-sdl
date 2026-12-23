@@ -3,7 +3,6 @@
 
 #include <string.h>
 #include "ERM/CpaError.h"
-#include "MMG/MMG_alloc.h"
 #include "MMG/CpaMmg.h"
 #include "GEO/ErrGEO.h"
 

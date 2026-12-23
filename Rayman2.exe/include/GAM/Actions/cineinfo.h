@@ -3,7 +3,8 @@
 
 #include "MTH/MTH3D.h"
 #include "MEC/DNMMth.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "GAM/GAMLst.h"
 
 struct HIE_tdstSuperObject_;
@@ -23,7 +24,6 @@ typedef struct CAM_tdstCameraConstants_ {
     float xBaseCutAngle, xCutAngleFactorPos, xCutAngleFactorTgt;
     short wFlags, wAlign;
 } CAM_tdstCameraConstants;
-typedef char CAM_ct_assert_constants_size[(sizeof(CAM_tdstCameraConstants) == 0x80) ? 1 : -1];
 
 extern CAM_tdstCameraConstants CAM_g_stCameraConstants;       /* 0x004FF660 */
 extern CAM_tdstCameraConstants CAM_g_stCopyCameraConstants;   /* 0x004FF6E0 */
@@ -199,12 +199,6 @@ void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *hCineinfo);     
 void __cdecl CAM_fn_vSetCineinfoWorkFromCurrent(struct tdstCineinfo_ *hCineinfo); /* 0x004140A0 */
 void __cdecl CAM_fn_vSetCineinfoCurrentFromVisibility(struct tdstCineinfo_ *hCineinfo); /* 0x00414100 */
 void __cdecl CAM_fn_vSetCineinfoWorkFromVisibility(struct tdstCineinfo_ *hCineinfo);    /* 0x00414120 */
-
-void fn_vInitAveragePositionDatasIfNecessary(struct tdstCineinfo_ * _hCineinfo);
-
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
 #include "GAM/InitEnum.h"
 struct tdstEngineObject_;
 

@@ -1,7 +1,8 @@
 #ifndef RAYMAN2_PRT_PRTSRC_H
 #define RAYMAN2_PRT_PRTSRC_H
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 
 #define PRT_C_ucNoGeneration           0

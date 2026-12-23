@@ -1,30 +1,8 @@
-#include <stddef.h>
-
-#include "MEC/MEC.h"
-#include "MEC/MECTools.h"
-#include "DNM/DNM.h"
-#include "HIE/HIE_types.h"
-#include "MTH/MTH_flt.h"
-#include "MTH/MTH_fx19.h"
-#include "MTH/MTH_xNeg.h"
-#include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
-#include "GMT/GMT_types.h"
-
-#include "MEC/MECCol.h"
-#include "GAM/Collisio.h"
-
+#include <stdio.h>
+#include <math.h>
 #include "MEC/DNMMth.h"
-#include "GAM/GAM_types.h"
-
-#include "MEC/dnmcame.h"
-
-#include "MEC/DNMSurSt.h"
-
-#include "MEC/macdpid.h"
-#include "MEC/ParsData.h"
-#include "MEC/DNMRepor.h"
-#include "MEC/dnmdynam.h"
+#include "MTH/MTH_flt.h"
+#include "MTH/MTH3D.h"
 
 void __cdecl MTH_fn_vVectorPlaneProjection (MTH3D_tdstVector *_p_stResult, MTH3D_tdstVector *_p_stSource, MTH3D_tdstVector *_p_stPlaneNorm, MTH3D_tdstVector *_p_stProjDirection)
 {

@@ -2,11 +2,11 @@
 
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
-#include "GAM/GAM_globals.h"
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/ProtProc.h"
 #include "AI/StrIntel.h"
 #include "AI/GSParam.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "AI/CAM_Base.h"
 #include "AI/CAM_Tool.h"
 #include "AI/WPWayPt.h"
@@ -1146,6 +1146,8 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stChangeConstants(HIE_tdstSuperObject *p_Sup
 	return p_stTree;
 }
 
+void CAM_memcpy(void *dest, void *src, long size);   /* 0x00473360 */
+
 /* 0x0047EBD0 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stConstants(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
@@ -1265,6 +1267,9 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stReset(
     return p_stTree;
 }
 #include "AI/CAM_Vis.h"
+
+/* 0x004A544C */
+extern char cCanTestStatic;
 
 /* 0x0047EDD0 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stForceBestPos(

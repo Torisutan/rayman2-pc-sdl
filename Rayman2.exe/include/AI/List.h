@@ -2,7 +2,12 @@
 #define RAYMAN2_AI_LIST_H
 
 #include "acp_base.h"
-#include "GMT/GMT_types.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 
 struct HIE_tdstSuperObject_;
 struct AI_tdstAIModel_;

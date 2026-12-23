@@ -14,7 +14,7 @@
 
 #if defined(RAYMAN2_RUMBLE)
 
-#include "AI/AI_types.h"
+#include "AI.h"
 
 /* The procedure row of the vibration request */
 #if defined(RAYMAN2_DREAMCAST_LEVELS)

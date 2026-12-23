@@ -113,7 +113,6 @@ extern CPA_EXPORT void GAM_fn_vTreatExeParameters(void);
 extern CPA_EXPORT void GAM_fn_vReadUbiIniFileForGame(void);
 /* 0x00405930 */
 extern void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _ulSize, char *_szBuffer );
-extern void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer );
 
 extern CPA_EXPORT void fn_vSetEngineInPaused(void);
 extern CPA_EXPORT void fn_vResetEngineFromPaused(void);
@@ -126,13 +125,10 @@ extern void GAM_fn_vTestDemoTimer();
 extern void GAM_fn_vReturnToMenuLevel();
 extern void GAM_fn_vLaunchDemoMode();
 
-extern void *GAM_PC_g_pvGliLoadResume;   /* 0x00511414 */
-extern void *GAM_PC_g_pvGliLoadExit;     /* 0x00511334 */
-extern long GAM_PC_g_lSoundOnHD;         /* 0x004A6ADC */
-extern long GAM_PC_g_lComplete;          /* 0x004A6AE0 */
-
 #if defined(__cplusplus)
 }
 #endif
 
 #endif
+
+void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer );

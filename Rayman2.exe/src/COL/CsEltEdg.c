@@ -1,9 +1,10 @@
+#include "GLI.h"
 #include <stddef.h>
 #include "COL/CsEltEdg.h"
 #include "COL/CsSphElt.h"
 #include "COL/Inters.h"
-#include "POS/POS_types.h"
-#include "GEO/GEO_types.h"
+#include "POS.h"
+#include "GEO.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
 

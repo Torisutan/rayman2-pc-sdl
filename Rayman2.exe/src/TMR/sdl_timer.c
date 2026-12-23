@@ -23,7 +23,7 @@
 
 #include <SDL3/SDL_timer.h>
 
-#include "GLI/cpu_timer.h"
+#include "TMR/TimerPrv.h"
 #include "TMR/Timer.h"
 #include "TMR/sdl_timer.h"
 #include "TMR/Specif/counter.h"

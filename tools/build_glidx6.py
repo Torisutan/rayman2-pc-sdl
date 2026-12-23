@@ -4,7 +4,9 @@
 Toolchain: MSVC 5.0 SP3 cl /O2 /Gy /MD, LINK 5.10 /DLL at 0x10000000, against VC5's msvcrt.lib,
 kernel32.lib, user32.lib and the DirectX 6 SDK ddraw.lib. That ddraw.lib is rebuilt here from the
 VC6 DDRAW.LIB (the same library one DirectX release earlier) plus the two DirectX 6 imports it lacks,
-DirectDrawEnumerateExA/ExW, whose hints (10, 11) are the gap the VC6 lib leaves.
+DirectDrawEnumerateExA/ExW, whose hints (10, 11) are the gap the VC6 lib leaves. The headers d3d.h and
+ddraw.h are the DirectX 6 SDK's too (VC5 and VC6 ship older ones). A TU with `flags` in tu.json is
+compiled with those (the clip file without /Gy, so LINK does not fold its identical functions).
 
 Every TU in GliDX6vf.dll/tu.json is compiled in link order (the order decides the DLL layout).
 GLI_DX6_FIXES stays undefined: that is the original driver. Code under #ifdef GLI_DX6_FIXES holds
@@ -13,13 +15,14 @@ fixes (Windows 10 window handling, NULL guards, diagnostics) for builds that do 
 Paths (given once, then remembered in local.json):
   --vc5 DIR     MSVC 5.0 SP3 (bin/, include/, lib/, redist/)
   --vc6 DIR     Visual C++ 6.0 (VC98/Lib/DDRAW.LIB)
+  --dx6 DIR     the DirectX 6 SDK's header directory (d3d.h, ddraw.h)
   --gli DLL     your game's GliDX6vf.dll (GOG install: DLL/GliDX6vf.dll), for --check
 
 Output: build/GliDX6vf/GliDX6vf.dll and .map.
 --check: every function of GliDX6vf.dll/status.json at its link address against the original DLL,
 relocation sites (from the TU's .obj) masked. Exit 1 if an EXACT row regressed.
 
-Usage: python tools/build_glidx6.py [--vc5 DIR] [--vc6 DIR] [--gli DLL] [--check] [--out DIR]
+Usage: python tools/build_glidx6.py [--vc5 DIR] [--vc6 DIR] [--dx6 DIR] [--gli DLL] [--check] [--out DIR]
 """
 import argparse
 import concurrent.futures as cf
@@ -94,14 +97,14 @@ def ddraw_lib(vc6_lib, out):
                 b"".join(mem(h, dd) for (h, dd), _ in entries))
 
 
-def load_tus():
-    """-> (link order, base flags); sets INC to tu.json's `include` (header dirs from the repository root,
-    in search order: the DLL's own, then the exe's shared GLI declarations) when it has one."""
+def load_tus(a):
+    """-> (link order, {src: cl flags}); sets INC to tu.json's `include` (header dirs from the repository
+    root, in search order: the DLL's own, the exe's shared GLI declarations, "{dx6}" = --dx6)."""
     global INC
     cfg = json.load(open(os.path.join(DLL_DIR, "tu.json")))
-    if "include" in cfg:
-        INC = ";".join(os.path.join(build.ROOT, d) for d in cfg["include"])
-    return [t["src"] for t in cfg["link_order"]], cfg["base_flags"]
+    INC = ";".join(a.dx6 if d == "{dx6}" else os.path.join(build.ROOT, d) for d in cfg["include"])
+    return [t["src"] for t in cfg["link_order"]], \
+        {t["src"]: t.get("flags", cfg["base_flags"]) for t in cfg["link_order"]}
 
 
 def obj_path(out, src):
@@ -174,15 +177,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--vc5")
     ap.add_argument("--vc6")
+    ap.add_argument("--dx6", help="DirectX 6 SDK header directory")
     ap.add_argument("--gli", help="your game's GliDX6vf.dll (for --check)")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--jobs", type=int, default=6)
-    a = build.resolve_paths(ap.parse_args(), need=("vc5", "vc6") + (("gli",) if "--check" in sys.argv else ()))
+    a = build.resolve_paths(ap.parse_args(), need=("vc5", "vc6", "dx6") + (("gli",) if "--check" in sys.argv else ()))
     out = os.path.abspath(a.out)
-    tus, base = load_tus()
+    tus, flags = load_tus(a)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        fails = [r for r in ex.map(lambda s: compile_one(a, base, s, out), tus) if r[1]]
+        fails = [r for r in ex.map(lambda s: compile_one(a, flags[s], s, out), tus) if r[1]]
     print("compile: %d/%d OK" % (len(tus) - len(fails), len(tus)))
     for src, err in fails:
         print("  FAIL %s: %s" % (src, err))
@@ -196,7 +200,7 @@ def main():
         f.write("\n".join('"%s"' % obj_path(out, s) for s in tus) + "\n")
     cmd = [os.path.join(a.vc5, "bin", "link.exe"), "/NOLOGO", "/DLL", "/MACHINE:IX86", "/SUBSYSTEM:WINDOWS",
            "/BASE:0x10000000", "/MAP:" + os.path.join(out, "GliDX6vf.map"), "/OUT:" + dll, "@" + rsp,
-           "msvcrt.lib", "kernel32.lib", "user32.lib", lib]
+           "kernel32.lib", "user32.lib", lib]      # the original's import order; msvcrt.lib comes from /MD
     p = subprocess.run(cmd, cwd=out, env=vc5_env(a), capture_output=True, text=True, errors="replace")
     if p.returncode or not os.path.exists(dll):
         print("LINK FAILED")

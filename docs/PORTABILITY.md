@@ -34,7 +34,7 @@ State: 26.11.2026, `main` at ff1a53e, upstream 27c4e53. Rerun the measurement af
 
 The level files are memory images (architecture.md section 4 "Relocation"): `.sna` blocks are
 copied into MMG blocks as they are, and the relocation tables name the 4-byte slots that hold
-pointers, to which the block's shift is added (`MMG/SNA_reloc.c` `SNA_fn_bReadAllMemoryBlocks`).
+pointers, to which the block's shift is added (`MMG/Specif/PC_SNAReloc.c` `SNA_fn_bReadAllMemoryBlocks`).
 `.gpt` is read dword by dword into engine globals (`SNA_fn_vReadPointerFromGlobalPointersFile`, 20 calls: 19 in
 `GAM/GAM_engine.c`, 1 in `GAM/GAM_levelload.c`).
 
@@ -119,7 +119,7 @@ All data files are little-endian and read straight into memory, no swapping anyw
 
 | Reader | Files |
 |---|---|
-| `MMG/SNA.c` `SNA_fn_ulFRead` (23 calls: 17 in `MMG/SNA_reloc.c`, 6 in `GAM/GAM_init.c`) | `.sna`, `.gpt`, `.snd`, `.ptx`, relocation tables, `LEVELS0.DAT` |
+| `MMG/Specif/PC_SNA.c` `SNA_fn_ulFRead` (23 calls: 17 in `MMG/Specif/PC_SNAReloc.c`, 6 in `GAM/Initeng.c`) | `.sna`, `.gpt`, `.snd`, `.ptx`, relocation tables, `LEVELS0.DAT` |
 | `GLI/misc_trivial.c` (`fread`, 12), `GLI/Texture.c` `FIL_fn_lReadFileInConcatFile` | texture tables, `.gf` |
 | `FIL/File.c`, `FIL/FIL_ini.c` | `.gf`/`.bmp` headers, ini files (text, neutral) |
 | `SND/sndldbin.c` `SND_fn_dwReadFileSnd` (6) | `.bnm` sound banks |

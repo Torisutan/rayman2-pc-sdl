@@ -1,6 +1,11 @@
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GEO/Element.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
 #include "GMT/GmtFunct.h"
 #include "GEO/GeoMem.h"
 
@@ -445,8 +450,8 @@ GMT_tdxHandleToGameMaterial GEO_vGetGameMaterialOfIndexedCone(
     ACP_tdxHandleOfElement hElement,
     ACP_tdxIndex           xNumberOfCone)
 {
-    GEO_tdstElementCones *p = (GEO_tdstElementCones *)hObject->d_stListOfElements[hElement];
-    return p->d_stListOfCones[xNumberOfCone].hMaterial;
+  return( (( GEO_tdstElementCones *)hObject->d_stListOfElements[ hElement ])
+            ->d_stListOfCones[xNumberOfCone].hMaterial );
 }
 
 ACP_tdxIndex GEO_lGetAlignedBoxNbBoxes(

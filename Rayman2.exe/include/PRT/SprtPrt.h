@@ -57,6 +57,7 @@ extern CPA_EXPORT void PRT_fn_vCreateSpriteParticles( PRT_tdstParticlesSystem *_
 extern CPA_EXPORT void PRT_fn_vDestructSpriteParticles( PRT_tdstParticlesSystem *_p_stParticlesSystem );
 extern CPA_EXPORT void PRT_fn_vSetGameMaterialSpriteParticles ( PRT_tdstParticlesSystem *_p_stParticlesSystem, GMT_tdxHandleToGameMaterial _hGameMaterial );
 
+struct POS_stCompletePosition;
 extern CPA_EXPORT void PRT_fn_vGenerateSpriteParticle
 						(
 							MTH3D_tdstVector *_p_stParticlePosition,

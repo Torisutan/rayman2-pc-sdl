@@ -30,7 +30,6 @@ typedef union RGBAStruct_
 #define RGBA_Green(n) (RGBA_Component(n).Green)
 #define RGBA_Blue(n)  (RGBA_Component(n).Blue)
 #define RGBA_Alpha(n) (RGBA_Component(n).Alpha)
-
 #if defined(WIN64)
 /* the union's integers also carry addresses (an entry's button, a list): as wide as a pointer
    on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md) */
@@ -41,7 +40,8 @@ typedef union RGBAStruct_
 #define AI_tdxULongValue  unsigned long
 #endif /* WIN64 */
 
-typedef union AI_tduGetSetParam_
+
+typedef union tduGetSetParam_
 {
   float          xValue;
   AI_tdxLongValue  lValue;
@@ -68,7 +68,7 @@ typedef union AI_tduGetSetParam_
   struct tdstObjectsTablesList_ *hObjectTable;
   struct tdstFamilyList_      *hFamily;
   struct _SND_tdstBlockEvent  *pSoundEvent;
-  struct AI_tdstComport_      *pComport;
+  struct tdstComport_      *pComport;
   long                         hText;
   struct tdstParticleGenerator_ *hParticleGenerator;
   struct GMT_tdstGameMaterial_ *hGameMaterial;
@@ -76,11 +76,11 @@ typedef union AI_tduGetSetParam_
   MTH3D_tdstVector             stVectorValue;
   struct GLI_tdstLight_       *p_stLight;
   struct WP_tdstGraph_        *hGraph;
-  struct AI_tdstMacro_        *p_stMacro;
+  struct tdstMacro_        *p_stMacro;
   float                        a_xVectorValue[3];
-} AI_tduGetSetParam;
+} tduGetSetParam;
 
-typedef union AI_tduGetSetParamForNode_
+typedef union tduGetSetParamForNode_
 {
   float          xValue;
   AI_tdxLongValue  lValue;
@@ -100,7 +100,7 @@ typedef union AI_tduGetSetParamForNode_
   struct tdstObjectsTablesList_ *hObjectTable;
   struct tdstFamilyList_      *hFamily;
   struct _SND_tdstBlockEvent  *pSoundEvent;
-  struct AI_tdstComport_      *pComport;
+  struct tdstComport_      *pComport;
   long                         hText;
   struct tdstParticleGenerator_ *hParticleGenerator;
   struct GMT_tdstGameMaterial_ *hGameMaterial;
@@ -108,12 +108,12 @@ typedef union AI_tduGetSetParamForNode_
   MTH3D_tdstVector            *p_stVectorValue;
   struct GLI_tdstLight_       *p_stLight;
   struct WP_tdstGraph_        *hGraph;
-  struct AI_tdstMacro_        *p_stMacro;
-} AI_tduGetSetParamForNode;
+  struct tdstMacro_        *p_stMacro;
+} tduGetSetParamForNode;
 
 typedef struct tdstGetSetParam_
 {
-    AI_tduGetSetParam uParam;
+    tduGetSetParam uParam;
     enum tdeVariableType_ eType;
 } tdstGetSetParam;
 

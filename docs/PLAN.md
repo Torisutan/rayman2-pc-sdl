@@ -211,7 +211,7 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
 - `ubi.ini` is read from the working directory (`RAYMAN2_LOCAL_UBIINI`, DEVIATIONS 1), as the
   current installs ship it. The per-user location is planned in "User folder" (below).
 - **Unreferenced leftovers excluded (2026-11-23):** the resolver, code pool, kernel32 search and
-  process enumeration in `MMG/MMG_init.c` (all but `MMG_fn_vInit`), `MMG_PC_fn_vNopGate`, the
+  process enumeration in `MMG/Specif/PC_Init.c` (all but `MMG_fn_vInit`), `MMG_PC_fn_vNopGate`, the
   import tables in `MMG/pc_protect.c`, and the `SNA_g_lProtectionGate` gates of live functions
   (`MMG_fn_vInit`, `FUN_00405850`, `SNA_fn_ulFRead`, `SNA_fn_bGetHandleToRelocationTable`,
   `SNA_fn_pLoadRelocationTable`). The gate variable is never written, so every gate was dead. Link
@@ -1206,7 +1206,7 @@ nothing left is large:
     (paired tests) or unreachable (mouse keywords: measured under cdb, never evaluated; the game
     has no mouse input). No code change, regression not affected.
   - **Protection leftovers:** unused variables whose only uses are fenced by
-    `RAYMAN2_NO_PROTECTION` (most of C4101/C4189 in `MMG/SNA.c`, `MMG/MMG_init.c`, `AI/Function.c`,
+    `RAYMAN2_NO_PROTECTION` (most of C4101/C4189 in `MMG/Specif/PC_SNA.c`, `MMG/Specif/PC_Init.c`, `AI/Function.c`,
     `AI/Procedure.c`, `GAM/GAM_engine.c`). They stay with the excluded code (Phase 2, decided 26.11.2026).
   - **Not changed** (style of the original code or of a matching decompilation; changing them
     would rewrite upstream files, rule 2): unused parameters (C4100, 155), narrowing assignments
@@ -1273,10 +1273,10 @@ nothing left is large:
   a non-x86 target needs a branch there (**open:** which condition; the original only knows "PC"
   = not `U64`/`NITRO`); local copies of MTH asm (`AI/Function.c` `AI_FUNC_fn_fSquareRootOpt`,
   `GLI/pc_light_pipeline.c` `GLI_pc_xFastSqrt`, `GAM/effect.c` `FP_M_vAddVectorASM`) and
-  `GLI/Texture.c` `gli_ftol_truncate` (asked of the decomp: use the MTH forms);
+  `GLI/Tex.c` `gli_ftol_truncate` (asked of the decomp: use the MTH forms);
   `AI/FuncRay2.c` `fn_p_stGetCPUCounter` (`rdtsc`, a debug AI function: needs a timer branch),
   `SND/SND.c` `SND_PC_fn_vProbeCpu` (CPUID/MMX, chooses the sound driver: sound task),
-  `MMG/SNA.c` `SNA_fn_bFOpen` `__asm int 3` (bad open mode: needs a branch per target).
+  `MMG/Specif/PC_SNA.c` `SNA_fn_bFOpen` `__asm int 3` (bad open mode: needs a branch per target).
   **Done (26.11.2026):** the decomp added `MTH_def.h` in the original's form (upstream b102d4d,
   with the `CAM_Tool.c` copy removed and the MTH copies in `Function.c`, `pc_light_pipeline.c`,
   `effect.c` replaced by the MTH forms). The fork adds `MTH_C_DEV` beside `MTH_PC_DEV` (targets
@@ -1473,7 +1473,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `GLI_tdstInternalGlobalValuesFor3dEngine` typed (`GLI_g_GliBigGlobals`, the sprite and list
    sends, the clip files); one declaration for exe and driver, byte-neutral in the exe (the
    driver: one 2-byte register-order flip in `GLI_PL_CulledVertexCheck`). A header split
-   (`POS/PosPubSt.h`, `GEO/color.h`) was measured and dropped: any new file in `POS/POS_types.h`'s
+   (`POS/PosPubSt.h`, `GEO/color.h`) was measured and dropped: any new file in `POS.h`'s
    include set changes VC5 code generation in its includers. Still named offsets, with no type in
    the driver: camera `xNear` (`GLI_CAMERA_XNEAR_OFFSET` +0x6c; including `GLI/Camera.h` flips three
    driver functions), GEO object vertex count (`GLI_GEOOBJ_NB_POINTS_OFFSET` +0x2c), the Z-list
@@ -1606,8 +1606,8 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    - MSVC syntax reaching the compiler: `__cdecl` 5077 lines in 371 files, `__stdcall` 579 in 49
      (SND, the GliDX6vf headers, `dinput_dx6.h`), `__declspec` 79 in 37 (GliDX6vf exports),
      `__fastcall` 8 (`MTH_fopt.h`, `pc_light_pipeline.c`), `__int64`/`i64` 24 in 10; `__asm`: the MTH
-     asm (C branch under `LINUX`) plus four unfenced blocks, `AI/FuncRay2.c:474`, `GLI/Texture.c:39`
-     (FPU control word), `MMG/SNA.c:173` (`int 3`), `SND/SND.c:2486`; C runtime names `_stricmp` 30,
+     asm (C branch under `LINUX`) plus four unfenced blocks, `AI/FuncRay2.c:474`, `GLI/Tex.c:39`
+     (FPU control word), `MMG/Specif/PC_SNA.c:173` (`int 3`), `SND/SND.c:2486`; C runtime names `_stricmp` 30,
      `_chdir` 6, `_access` 4, `_itoa`, `_strupr`, `_mkdir`, `_getcwd`, `_snprintf`, `_strnicmp`.
      `windows.h` is included by 35 compiled files.
    Order, one per session: gcc `-m32` compile-only pass; calling-convention form and the per-target
@@ -1632,9 +1632,9 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
      `GAM_pc.h` 23). Besides them: **`MTH/MTH_fopt.h` (via `MTH_flt.h`, every TU)**: its 14 asm
      helpers are fenced only by `U64 || NITRO`, so under `LINUX` they reach gcc and swallow the rest
      of each file (needs the `MTH_C_DEV` fence; skipped by its guard for this measurement); the
-     unfenced asm `AI/FuncRay2.c:474`, `GLI/Texture.c:39`, `MMG/SNA.c:173` (`SND/SND.c:2486` is
-     fenced now); `ui64` literals (`GLI/Texture.c` 13, `app/regress.c` 4, `RasterDefaults.c`,
-     `Procedure.c`); MSVC CRT forms `struct _stat` (`FIL/File.c`), `_findfirst`/`_A_SUBDIR`/
+     unfenced asm `AI/FuncRay2.c:474`, `GLI/Tex.c:39`, `MMG/Specif/PC_SNA.c:173` (`SND/SND.c:2486` is
+     fenced now); `ui64` literals (`GLI/Tex.c` 13, `app/regress.c` 4, `RasterDefaults.c`,
+     `Procedure.c`); MSVC CRT forms `struct _stat` (`FIL/Specif/PC_File.c`), `_findfirst`/`_A_SUBDIR`/
      `_A_RDONLY`/`_S_IREAD`/`_S_IWRITE` (`GAM_save_slot.c`); `tlhelp32.h` (`MMG_init.c`),
      `intrin.h` (`SNA.c`). Implicit (undeclared) calls: the inventory's Win32 list and CRT names
      (`_stricmp` 10 files, `_access`, `_chdir`, `_itoa`, `_mkdir`, `_getcwd`, `_snprintf`,
@@ -1743,14 +1743,14 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
      non-static inline function); a call not inlined would not link. Needs the target's `INLINE`
      form (or `-fgnu89-inline`), decided with the CMake branch.
    **Unfenced asm and `ui64`, 28.11.2026.** `AI/FuncRay2.c` `fn_p_stGetCPUCounter` (`rdtsc`) and
-   `MMG/SNA.c` `SNA_fn_bFOpen`'s `__asm int 3` take a branch beside the asm on the targets
+   `MMG/Specif/PC_SNA.c` `SNA_fn_bFOpen`'s `__asm int 3` take a branch beside the asm on the targets
    without x86 inline assembly (fence `WIN64 || LINUX || OSX || PSP || WIIU`, as
    `SND_PC_fn_vProbeCpu`): the counter in the original's form, `TMR_fn_ulFastGetInternalCounter`
    (new `TMR/Specif/counter.h`; defined in `TMR/sdl_timer.c`, and in `GLI/timer_sub2.c` for a
    non-SDL build of those targets), no debugger stop (the original's `Erm_M_StopForDebug` without
    the error window). `app/regress.c` builds its FNV constants from 32-bit halves. No
    all-inputs check applies (a clock read, a trap). The `ui64` literals of the upstream files
-   (`GLI/Texture.c`, `AI/Procedur.c`, `GLI/RasterDefaults.c`) and the unused `GLI/Texture.c`
+   (`GLI/Tex.c`, `AI/Procedur.c`, `GLI/RasterDefaults.c`) and the unused `GLI/Tex.c`
    `gli_ftol_truncate` (a copy of the CRT `_ftol`, the last asm in that file) are ordered from the
    decomp (M41, byte-neutral). Measured: suite identical to `base_modern` and `base_noasm` (which
    compiles the new branches); Linux pass 1 43 -> 37 sites, pass 2 28 -> 26 files, 232 -> 220
@@ -1794,8 +1794,8 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    suites = `base_modern` (SDL) and `base_vc5`, 5/5 each (Windows objects unchanged: `LINUX` is
    unset there; the hash text is the same); Linux pass 1 exe 52 -> 25 of 222 files fail, 153 -> 81
    sites (left fatal: the M46 headers); pass 2 unchanged (23 files, 100 sites).
-   M46 result (R34, private 00907de2, merged 0fed194): `io.h`/`direct.h` (`FIL/File.c`,
-   `GAM/GamOpt.c`), `tlhelp32.h` (`MMG/MMG_init.c`), and the unused `intrin.h` (`MMG/SNA.c`) and
+   M46 result (R34, private 00907de2, merged 0fed194): `io.h`/`direct.h` (`FIL/Specif/PC_File.c`,
+   `GAM/GamOpt.c`), `tlhelp32.h` (`MMG/Specif/PC_Init.c`), and the unused `intrin.h` (`MMG/Specif/PC_SNA.c`) and
    `io.h` (`GAM/pc_winmain.c`) under `#ifdef WIN32` (dropping those two changes VC5's objects);
    the `snd_pc.h` forward declaration. Not byte-neutral, so fork side: the CRT names (`stricmp`
    & co. move the import thunks in the link) and the drivers' `SND\` backslash includes (the
@@ -1814,7 +1814,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    there (`u_script.h`: `_strupr`) and implemented in the Linux-only `LDR/Specif/U_script.c`:
    `_itoa` (sign only in base 10), `_strupr`, `_mkdir`, `_snprintf` (-1 on truncation, as the
    Microsoft runtime; the cut text keeps its terminator). Left for step 4 (module seams):
-   `_open`/`_close`/`_filelength`/`_stat`/`_chmod` and `_findfirst` & co (`FIL/File.c`,
+   `_open`/`_close`/`_filelength`/`_stat`/`_chmod` and `_findfirst` & co (`FIL/Specif/PC_File.c`,
    `GAM/GamOpt.c`, with their `_S_*`/`_A_*` constants). The backslash includes
    (`SND\snddef.h`, `SND\sndhandl.h`) get forwarders the Linux build generates (no such file name
    on Windows, so not committed; `linux_check.py` pass 1 writes them, the CMake Linux branch will).
@@ -1848,7 +1848,7 @@ consoles' one-file-many-branches rule. Consoles: open decision "Console renderer
    `(HGLOBAL)` as the original; `main.c` a `LINUX` `main` beside `WinMain` (the original's
    per-platform entry, as `NitroMain`). Fork (f1a9b69): `SNA_reloc.c`'s three Win32 file wrappers,
    called only by the protection, under `RAYMAN2_NO_PROTECTION`; `LDR/Specif/u_script.h` maps
-   `_stat` (structure and call, object-like) for `FIL/File.c`; `app/regress.c` sizes its
+   `_stat` (structure and call, object-like) for `FIL/Specif/PC_File.c`; `app/regress.c` sizes its
    environment buffer with its own `REGRESS_C_lMaxPath` instead of `MAX_PATH`. Measured: suites =
    `base_modern` (SDL and `--gl3`), `base_vc5`, `base_clang` (5/5 each; `build-clang` builds again);
    Linux pass 1 exe 18 -> 2 of 223 files fail, 92 -> 29 sites; left: saves (`GamOpt.c` 25),
@@ -1990,7 +1990,7 @@ its condition.
 | `OPTIMIZED_FOR_PC_FLOATS` | feature | MTH C branch: every other target (Phase 2) |
 | `MTH_C_DEV` | MTH target | set in `MTH/MTH_def.h` beside the original's `MTH_PC_DEV`/`MTH_U64_DEV`/`MTH_NITRO_DEV` when `WIN64`, `LINUX`, `OSX`, `PSP` or `WIIU` is defined: `OPTIMIZED_FOR_PC_FLOATS` without `..._WITH_ASM` (Phase 4 "MTH target selection") |
 | `OPTIMIZED_FOR_PC_FLOATS_LIKE_X87` | MTH precision | set in `MTH/MTH_def.h` for `MTH_PC_DEV` and `MTH_C_DEV` on every compiler but the retail ones (`_MSC_VER` above 1200 or not MSVC): shared forms whose retail code keeps every intermediate on the x87 stack compute them in `double` (Phase 2 "modern build regression reference", amendment) |
-| `NO_ASSEMBLY_IN_AI`, `NO_ASSEMBLY_IN_SNA`, `NO_ASSEMBLY_IN_SND` | feature | set by `MTH_C_DEV` in `MTH/MTH_def.h` beside the original's `NO_ASSEMBLY_IN_GLI` (which its non-PC targets set and `GLI` tests): the module's C form instead of its x86 inline assembly (`AI/FuncRay2.c` CPU counter, `MMG/SNA.c` debugger stop, `SND/pc_cputest.c` CPU probe; `GLI/timer_sub2.c` defines the counter AI's C form reads under `NO_ASSEMBLY_IN_AI`); the PC asm stays the `#else` |
+| `NO_ASSEMBLY_IN_AI`, `NO_ASSEMBLY_IN_SNA`, `NO_ASSEMBLY_IN_SND` | feature | set by `MTH_C_DEV` in `MTH/MTH_def.h` beside the original's `NO_ASSEMBLY_IN_GLI` (which its non-PC targets set and `GLI` tests): the module's C form instead of its x86 inline assembly (`AI/FuncRay2.c` CPU counter, `MMG/Specif/PC_SNA.c` debugger stop, `SND/pc_cputest.c` CPU probe; `GLI/timer_sub2.c` defines the counter AI's C form reads under `NO_ASSEMBLY_IN_AI`); the PC asm stays the `#else` |
 | `OPTIMIZED_FOR_MMX_WITH_ASM` | feature | the linked sound drivers' MMX asm objects (`WAVMWBVR.dll/src/mixer/mix*.asm`, `APMmxBVR.dll/src/mmx/mmx*.asm`), set only on request (CMake `R2_SND_MMX_ASM`, 32-bit x86 MSVC / clang-cl, for comparison); by default and on every other target their C branches `src/mixer/sndmix_pc.c`, `src/mmx/sndadpcm_mmx_pc.c` |
 | `FILE_MODE_C_WIN95` | feature | Win32 API for level data files, ini files and MMG memory; set in `SND/snddef.h` unless `GAMECONSOLE`, `USE_SDL` or `RAYMAN2_C_RUNTIME`; C runtime otherwise |
 | `RAYMAN2_C_RUNTIME` | fork | takes the C runtime branches on Windows too, to check them against the regression run (CMake `R2_C_RUNTIME`) |

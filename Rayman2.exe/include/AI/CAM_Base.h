@@ -2,8 +2,8 @@
 #define RAYMAN2_AI_CAM_BASE_H
 
 #include "MTH/MTH3D.h"
-#include "HIE/HIE_types.h"
-#include "DNM/DNM_types.h"
+#include "SPO.h"
+#include "MEC.h"
 #include "GAM/Actions/cineinfo.h"
 
 extern char cJustBetterPos;

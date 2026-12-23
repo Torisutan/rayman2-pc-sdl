@@ -3,7 +3,7 @@
 
 #include "GAM/InitEnum.h"
 
-#define C_TypeOfComport			struct AI_tdstComport_ *
+#define C_TypeOfComport			struct tdstComport_ *
 #define C_SizeOfComport			(sizeof(C_TypeOfComport))
 
 #define C_TypeOfAction			struct tdstState_ *
@@ -67,23 +67,28 @@
 
 #include "AI/EnumVar.h"
 
-typedef struct AI_tdstDsgVarInfo_
+typedef struct tdstDsgVarInfo_
 {
     unsigned long ulOffsetInDsgMem;
     tdeDsgVarTypeId eDsgVarTypeId;
     unsigned long eSaveType;
     tdeObjectTreeInit eInitType;
-} AI_tdstDsgVarInfo;
+} tdstDsgVarInfo;
 
-struct AI_tdstDsgVar_
+typedef struct tdstDsgVar_
 {
-    char              *p_cDsgMemDefaultInit;
-    AI_tdstDsgVarInfo *p_stDsgVarInfo;
-    unsigned long      ulSize;
-    unsigned char      ucNbDsgVar;
-};
+  char *p_cDsgMemDefaultInit;
+  tdstDsgVarInfo *p_stDsgVarInfo;
+  unsigned long ulSize;
+  unsigned char ucNbDsgVar;
+} tdstDsgVar;
 
-#define AI_M_GetDsgVarModel(p_stMind)           ((p_stMind)->p_stAIModel->p_stDsgVar)
+typedef struct tdstDsgMem_
+{
+  tdstDsgVar **p_p_stDsgVar;
+  char *p_cDsgMemBufferInit;
+  char *p_cDsgMemBuffer;
+} tdstDsgMem;
 
 #define M_GetDsgMem(p_stMind)              (AI_M_p_stGetDsgMem(p_stMind))
 #define M_GetDsgMemBuffer(p_stMind)        (AI_M_p_stGetDsgMem(p_stMind)->p_cDsgMemBuffer)
@@ -107,6 +112,7 @@ struct AI_tdstDsgVar_
 #define M_GetDsgVarAddrDefault(p_stMind,ucId)  (M_GetDsgMemDefaultInit(p_stMind)+M_GetDsgVarOffset(p_stMind,ucId))
 
 #include "AI/Array.h"
+#include "AI/Specif/PC_DsgMem.h"
 
 struct AI_tdstMind_;
 struct tdstGetSetParam_;
@@ -118,5 +124,8 @@ unsigned long fn_ulSizeOfDsgVar(enum tdeDsgVarTypeId_ eDsgVarTypeId, unsigned ch
 unsigned char fn_ucGetDsgVarValue(void *pMyVarAddr,unsigned char ucIndex,enum tdeDsgVarTypeId_ eDsgVarTypeId,struct tdstGetSetParam_ *p_stGetSetParam);
 /* 0x004815F0 */
 unsigned char fn_ucGetDsgVar(unsigned char ucId,unsigned char ucIndex,struct AI_tdstMind_ *p_stPerso,struct tdstGetSetParam_ *p_stGetSetParam);
+
+unsigned char __cdecl fn_ucSetDsgVar(unsigned char ucId, unsigned char ucIndex,
+                                     AI_tdstMind *p_stMind, tdstGetSetParam *p_stGetSetParam);
 
 #endif

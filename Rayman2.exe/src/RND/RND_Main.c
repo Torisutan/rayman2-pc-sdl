@@ -12,7 +12,6 @@
 #undef D_RND_Input_StructureDefine
 #undef D_RND_Input_VariableDefine
 #include "MTH/MTH_flt.h"
-#include "MMG/MMG_alloc.h"
 #include "app/regress.h"
 #include "TMR/sdl_timer.h"   /* USE_SDL: GetTickCount from the SDL timer */
 
@@ -20,7 +19,8 @@
 
 #include "RND/MemRND.h"
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "MMG/Specif/PC_DscFile.h"
 
 /* 0x00449A50 */
 void __cdecl RND_fn_vFirstInitRandom(void)

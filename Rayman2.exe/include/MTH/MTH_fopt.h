@@ -9,9 +9,6 @@
 #endif
 
 #include "cpa_expt.h"
-#ifndef MTH_CALL
-#define MTH_CALL
-#endif
 
 #define MTH_M_xQuickDiv MTH_M_xDivLow
 

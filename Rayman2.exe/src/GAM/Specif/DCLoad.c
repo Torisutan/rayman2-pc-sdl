@@ -22,7 +22,7 @@
 #include <string.h>
 
 #include "MMG/Specif/PC_SnaFile.h"
-#include "MMG/MMG_alloc.h"
+#include "MMG/Specif/PC_CpaMmg.h"
 #include "MMG/CpaMmg.h"
 #include "GAM/Specif/DCLoad.h"
 

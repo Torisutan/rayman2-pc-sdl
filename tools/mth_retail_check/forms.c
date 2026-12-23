@@ -1,7 +1,7 @@
 /* The position functions of POS/Position.c behind wrappers that take and give words (float bits).
  * Built with the engine's flags and target prefix, as Position.c; see check.c. */
 #include <string.h>
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "check.h"
 
 void POS_fn_vRotatePositionAroundAxisNoTranslation(POS_tdxHandleToPosition _hPos,

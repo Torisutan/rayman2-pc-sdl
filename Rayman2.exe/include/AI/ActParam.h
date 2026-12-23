@@ -1,13 +1,13 @@
 #pragma once
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "MTH/MTH3D.h"
 #include "AI/ConvCst.h"
 #include "AI/GSParam.h"
 
 typedef struct tdstActionParam_
 {
-  AI_tduGetSetParam a_uParam[C_MAX_NB_PARAM];
+  tduGetSetParam a_uParam[C_MAX_NB_PARAM];
 } tdstActionParam;
 
 /* 0x00487E60 */
@@ -29,6 +29,7 @@ void __cdecl fn_vSetActionParamp_stVertex(unsigned char ucN, HIE_tdstSuperObject
 /* 0x00487E10 */
 MTH_tdxReal __cdecl fn_xGetActionParamxValue(unsigned char ucN, HIE_tdstSuperObject *p_SuperObjPerso);
 
+struct tdstState_;
 void __cdecl fn_vSetActionParamStateValue(unsigned char ucN, HIE_tdstSuperObject *p_SuperObjPerso,
                                           struct tdstState_ *hState);
 

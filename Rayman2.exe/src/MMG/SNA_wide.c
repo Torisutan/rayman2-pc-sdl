@@ -27,14 +27,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "MMG/SNA.h"
+#include "MMG/Specif/PC_SNA.h"
 #include "MMG/Specif/PC_SnaFile.h"
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 #include "MMG/SNA_wide.h"
 #ifdef USE_GLI_HW
 #include "GLI/GLI_hwdrv.h"
 #endif /* USE_GLI_HW */
-#include "MMG/MMG_globals.h"
+#include "MMG/Specif/PC_Init.h"
 #include "SND/snddef.h"
 #include "SND/SND.h"
 #include "SND/sndres.h"

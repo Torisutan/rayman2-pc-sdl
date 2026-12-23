@@ -1,19 +1,21 @@
 #include <stddef.h>
 
-#include "ACP/ACP_types.h"
-#include "GAM/GAM_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "GAM.h"
+#include "SPO/HieExt.h"
 #include "GAM/STRUCTUR/Engmode.h"
-#include "MEC/MEC.h"
+#include "MEC/MecBase.h"
 #include "MEC/MECTools.h"
 #include "MEC/MECOpt.h"
 #include "MEC/MECBhv.h"
+#include "MEC/MECCol.h"
 #include "MEC/MECPfm.h"
-#include "DNM/DNM.h"
-#include "DNM/DNM_types.h"
-#include "HIE/HIE_types.h"
+#include "MEC.h"
+#include "SPO.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 
 #include "MEC/MECDef.h"
 #include "MEC/DNMSurSt.h"
@@ -815,7 +817,7 @@ void __cdecl MEC_vTurnAroundZAxis(DNM_tdstDynamics *p_stDynamic,
         xCos = MTH_M_xCos(xAngle);
         xSin = MTH_M_xSin(xAngle);
 
-        MTH3D_M_vCopyVector(&stMove, POS_fn_p_stGetTranslationVector(hCurrentMatrix));
+        MTH3D_M_vCopyVector(&stMove, &hCurrentMatrix->stTranslationVectorPriv);
 
         POS_fn_vCopyMatrix(hMatrix, POS_g_p_stIdentityMatrix);
         MTH3D_M_vSetVectorElements(&stI, xCos, xSin, MTH_C_ZERO);
@@ -825,14 +827,14 @@ void __cdecl MEC_vTurnAroundZAxis(DNM_tdstDynamics *p_stDynamic,
         POS_fn_vSetRotationMatrix(hMatrix, &stI, &stJ, &stK);
         POS_fn_vMulMatrixMatrix(hCurrentMatrix, hMatrix, hCurrentMatrix);
 
-        MTH3D_M_vCopyVector(POS_fn_p_stGetTranslationVector(hCurrentMatrix), &stMove);
+        MTH3D_M_vCopyVector(&hCurrentMatrix->stTranslationVectorPriv, &stMove);
         return;
     }
 
-    MTH3D_M_vCopyVector(&stMove, POS_fn_p_stGetTranslationVector(hCurrentMatrix));
+    MTH3D_M_vCopyVector(&stMove, &hCurrentMatrix->stTranslationVectorPriv);
     MTH3D_M_vSetVectorElements(&stVectorZ, MTH_C_ZERO, MTH_C_ZERO, MTH_C_MinusONE);
     POS_fn_vRotatePositionAroundAxis(hCurrentMatrix, &stVectorZ, xAngle);
-    MTH3D_M_vCopyVector(POS_fn_p_stGetTranslationVector(hCurrentMatrix), &stMove);
+    MTH3D_M_vCopyVector(&hCurrentMatrix->stTranslationVectorPriv, &stMove);
 }
 
 /* 0x00433020 */

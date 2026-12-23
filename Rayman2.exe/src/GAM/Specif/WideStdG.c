@@ -10,7 +10,7 @@
 
 #include <string.h>
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstStandardGame, retail layout (0x34 bytes) */

@@ -18,7 +18,7 @@
 
 #include <string.h>
 
-#include "GLI/GLI_types.h"
+#include "GLI.h"
 #include "GLI/mater_st.h"
 #include "GAM/Specif/WideLoad.h"
 

@@ -1,9 +1,10 @@
 #pragma once
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "GAM/GAMLst.h"
 #include "GAM/ObjsTbls.h"
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 
 typedef struct tdstFamilyList_
 {
@@ -28,9 +29,6 @@ typedef struct tdstFamilyList_
 } tdstFamily;
 
 #include "GAM/STRUCTUR/StdObjSt.h"
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
 
 extern CPA_EXPORT void fn_vLastDesinitFamilyStructure();
 extern CPA_EXPORT void fn_vDesinitFamilyStructureForPriority(unsigned char ucPriority);

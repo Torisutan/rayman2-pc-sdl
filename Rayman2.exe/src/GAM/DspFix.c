@@ -1,23 +1,29 @@
-#include "GAM/GAM_globals.h"
-#include "GLI/ui_reset_redraw.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "VIG/Specif/PC_Vignette.h"
 
 /* 0x005010E8 */
 GLI_PC_tdstProgressUi g_stDisplayVignetteDuringPlaying;
+
+unsigned char GAM_g_ucRefreshUi;
 #include "GLI/Texture.h"
-#include "GLI/misc_trivial.h"
-#include "GAM/GAM_types.h"
+#include "GLI.h"
+#include "GLI/send.h"
+#include "GLI/ZBuffer.h"
+#include "GAM.h"
+#include "GAM/DspFix.h"
 #include "GAM/Actions/StdGame.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/ErrGame.h"
 #include "GEO/Culling.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
+#include "SPO/HieDraw.h"
 #include "AGO/AGO.h"
 #include "GLI/GLD.h"
 #include "ERM/CpaError.h"
 #include "MOR/MOR.h"
 #include "GAM/AlwAct.h"
 
+/* 0x00419A30 */
 void fn_vDisplayFix(void)
 {
 

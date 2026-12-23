@@ -26,6 +26,7 @@ extern CPA_EXPORT long   GLI_lGetVisualSetNumbertOfLOD ( GEO_tdxHandleToVisualSe
 
 extern CPA_EXPORT void   GLI_p_stRecursiveReinitGameMaterialOfVisualsets ( GEO_tdxHandleToVisualSet p_stVisualSet );
 
+struct GLD_tdstViewportAttributes_;
 extern CPA_EXPORT void   GLI_lSendVisualSetToViewport( struct GLD_tdstViewportAttributes_ *p_stVpt, struct GEO_tdstVisualSet_ *p_stVisualSet, MTH_tdxReal xDistance, long lDrawModeMask );
 extern CPA_EXPORT void   GLI_lSendVisualSetToViewport2( struct GLD_tdstViewportAttributes_ *p_stVpt, struct GEO_tdstVisualSet_ *p_stVisualSet, MTH3D_tdstVector *p_xCenter, long lDrawModeMask );
 

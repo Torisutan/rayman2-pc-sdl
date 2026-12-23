@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "IPT/IPT.h"
+#include "IPT/Specif/PC_Main.h"
 #include "IPT/IPT_Main.h"
 #include "IPT/IPT_Save.h"
 

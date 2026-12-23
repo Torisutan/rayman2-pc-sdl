@@ -1,12 +1,13 @@
-#include "GEO/GEO_types.h"
+#include "GEO.h"
+#include "GEO/Specif/PC_GeoBdVol.h"
 #include "GEO/GeoObj.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
-#include "HIE/HIE_types.h"
-#include "MMG/MMG_alloc.h"
+#include "POS.h"
+#include "SPO.h"
+#include "MMG/CpaMmg.h"
 #include "GEO/GeoMem.h"
-#include "GEO/GEO_globals.h"
+#include "GEO/MMGGEO.h"
 #include "GLD/GLD_Pub.h"
 #include "GEO/Culling.h"
 #include "GEO/GeoBdVol.h"
@@ -30,15 +31,11 @@ void __cdecl GEO_fn_vAddObjectToBox(GEO_tdstGeometricObject *p_stObj, POS_tdstCo
 
     MTH3D_tdstVector      *p_stPoint;
     MTH3D_tdstVector       stVertex;
-    MTH3D_tdstVector       stCenter;
-    GEO_tdstElementSprite *p_stElementSprite;
-    MTH2D_tdstVector      *p_stSize;
-    MTH_tdxReal            xRadius;
     long                   lIndex;
     long                   lElement;
 
     p_stPoint = p_stObj->d_stListOfPoints;
-    for (lIndex = 0; lIndex < p_stObj->xNbPoints; lIndex++)
+    for (lIndex = 0; lIndex < p_stObj->xNbPoints; lIndex++, p_stPoint++)
     {
         MTH3D_M_vMulMatrixVector(&stVertex, &p_stMatrix->stTransformMatrixPriv, p_stPoint);
         /* 0x41B588 */
@@ -48,17 +45,23 @@ void __cdecl GEO_fn_vAddObjectToBox(GEO_tdstGeometricObject *p_stObj, POS_tdstCo
         if (p_stMax->xY < stVertex.xY) p_stMax->xY = stVertex.xY;
         if (p_stMin->xZ > stVertex.xZ) p_stMin->xZ = stVertex.xZ;
         if (p_stMax->xZ < stVertex.xZ) p_stMax->xZ = stVertex.xZ;
-        p_stPoint++;
     }
 
     for (lElement = 0; lElement < p_stObj->xNbElements; lElement++)
     {
         if (p_stObj->d_xListOfElementsTypes[lElement] == GEO_C_xElementSprites)
         {
+            GEO_tdstElementSprite *p_stElementSprite;
+
             p_stElementSprite = (GEO_tdstElementSprite *)p_stObj->d_stListOfElements[lElement];
             for (lIndex = 0; lIndex < p_stElementSprite->xNbSprites; lIndex++)
             {
-                p_stSize = p_stElementSprite->d_stListOfSprites[lIndex].hSprite->d_xSizeOfSprite;
+
+                MTH_tdxReal       xRadius;
+                MTH2D_tdstVector *p_stSize;
+                MTH3D_tdstVector  stCenter;
+
+                p_stSize =p_stElementSprite->d_stListOfSprites[lIndex].hSprite->d_xSizeOfSprite;
                 xRadius = MTH_M_xMul(MTH_M_xSqrt(MTH_M_xSqr(p_stSize->xX) + MTH_M_xSqr(p_stSize->xY)), MTH_C_Inv2);
                 xRadius = MTH_M_xMul(POS_fn_xGetMaxScale(p_stMatrix), xRadius);
                 MTH3D_M_vMulMatrixVector(&stCenter, &p_stMatrix->stTransformMatrixPriv,

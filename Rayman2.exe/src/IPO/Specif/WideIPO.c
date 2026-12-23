@@ -16,11 +16,12 @@
 
 #include <string.h>
 
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GLI/VisuS_st.h"
 #include "PO/POStruc.h"
 #include "IPO/IPOStruc.h"
 #include "GAM/Specif/WideLoad.h"
+#include "ISI/Specif/PC_Func.h"
 
 /* IPO_tdstInstanciatedPhysicalObject, retail layout (0x08 bytes) */
 #define C_ulInstanciatedPhysicalObjectPhysicalObject   0x00

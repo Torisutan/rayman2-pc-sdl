@@ -1,14 +1,14 @@
 #include <stddef.h>
+#include "MEC.h"
 #include "COL/CsSphElt.h"
 #include "COL/CsEltEdg.h"
 #include "COL/OctreeGO.h"
 #include "GEO/GeoObj.h"
 #include "COL/Inters.h"
-#include "POS/POS_types.h"
-#include "GEO/GEO_types.h"
+#include "POS.h"
+#include "GEO.h"
 #include "COL/Box.h"
 #include "MTH/MTH_flt.h"
-#include "MTH/MTH_xNeg.h"
 #include "MTH/MTH3D.h"
 
 #define COL_M_vSetBitOfLong(lValue, lBitNumber) ((lValue) |= (1 << (lBitNumber)))
@@ -164,10 +164,6 @@ ACP_tdxBool __cdecl
 COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_stGV,
                                                      ACP_tdxBool bFaceMapInsteadOfIndexedTriangle)
 {
-    GEO_tdstElementIndexedTriangles *p_stTri = p_stGV->p_stStaticElementIndexedTriangles;
-    GEO_tdstTripledIndex            *p_stFace =
-        p_stTri->d_stListOfFacesTripled + p_stGV->xStaticIndexedTriangleIndex;
-
     MTH3D_tdstVector *p_stVertex1;
     MTH3D_tdstVector *p_stVertex2;
     MTH3D_tdstVector *p_stVertex3;
@@ -177,10 +173,10 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
     MTH3D_tdstVector  stSegmentStartPoint;
     MTH3D_tdstVector  stSegmentVector;
 
-    p_stVertex1 = p_stGV->p_stStaticGeomObj->d_stListOfPoints + p_stFace->a3_xIndex[0];
-    p_stVertex2 = p_stGV->p_stStaticGeomObj->d_stListOfPoints + p_stFace->a3_xIndex[1];
-    p_stVertex3 = p_stGV->p_stStaticGeomObj->d_stListOfPoints + p_stFace->a3_xIndex[2];
-    p_stNormal  = &p_stTri->d_stListOfFacesNormals[p_stGV->xStaticIndexedTriangleIndex];
+    p_stVertex1 = p_stGV->p_stStaticGeomObj->d_stListOfPoints + (p_stGV->p_stStaticElementIndexedTriangles->d_stListOfFacesTripled + p_stGV->xStaticIndexedTriangleIndex)->a3_xIndex[0];
+    p_stVertex2 = p_stGV->p_stStaticGeomObj->d_stListOfPoints + (p_stGV->p_stStaticElementIndexedTriangles->d_stListOfFacesTripled + p_stGV->xStaticIndexedTriangleIndex)->a3_xIndex[1];
+    p_stVertex3 = p_stGV->p_stStaticGeomObj->d_stListOfPoints + (p_stGV->p_stStaticElementIndexedTriangles->d_stListOfFacesTripled + p_stGV->xStaticIndexedTriangleIndex)->a3_xIndex[2];
+    p_stNormal = &p_stGV->p_stStaticElementIndexedTriangles->d_stListOfFacesNormals[p_stGV->xStaticIndexedTriangleIndex];
 
     xDPlan = MTH_M_xNeg(MTH3D_M_xDotProductVector(p_stNormal, p_stVertex1));
 
@@ -212,7 +208,7 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
             MTH_tdxReal      xDistance;
             MTH3D_tdstVector stTempDistance;
             MTH3D_tdstVector stTempHit;
-            MTH3D_tdstVector stTempNormalOut;
+            MTH3D_tdstVector stTempNormal;
             MTH3D_tdstVector stEndPosition;
 
             MTH3D_M_vSubVector(&stT0AVector, p_stVertex1, &p_stGV->stDinST0Point);
@@ -233,11 +229,11 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
                 return FALSE;
 
             POS_fn_vMulMatrixVertex(&stTempHit, p_stGV->p_stStaticGeomObjMatrix, &stTempHit);
-            MTH3D_M_vMulMatrixVector(&stTempNormalOut, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
+            MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
             POS_fn_vMulMatrixVector(&stMovementVector, p_stGV->p_stStaticGeomObjMatrix, &stMovementVector);
             POS_fn_vMulMatrixVertex(&stEndPosition, p_stGV->p_stStaticGeomObjMatrix, &p_stGV->stDinST0Point);
 
-            COL_fn_vAddInStaticCollisionTable(MTH_C_MinusONE, &stTempDistance, &stTempHit, &stTempNormalOut,
+            COL_fn_vAddInStaticCollisionTable(MTH_C_MinusONE, &stTempDistance, &stTempHit, &stTempNormal,
                                               p_stGV->hDynamicMaterial, p_stGV->hStaticMaterial,
                                               COL_C_xSphereEntity, COL_C_xTriangleEntity,
                                               p_stGV->p_vParameter1, p_stGV->sParameter2,
@@ -259,17 +255,17 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
                                                       p_stNormal, xDPlan, xDotProduct, &xT, &stHit))
             {
                 MTH3D_tdstVector stTempHit;
-                MTH3D_tdstVector stTempNormalOut;
+                MTH3D_tdstVector stTempNormal;
                 MTH3D_tdstVector stTempDistance;
                 MTH3D_tdstVector stEndPosition;
 
                 POS_fn_vMulMatrixVertex(&stTempHit, p_stGV->p_stStaticGeomObjMatrix, &stHit);
-                MTH3D_M_vMulMatrixVector(&stTempNormalOut, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
+                MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
                 MTH3D_M_vNullVector(&stTempDistance);
                 POS_fn_vMulMatrixVector(&stMovementVector, p_stGV->p_stStaticGeomObjMatrix, &stMovementVector);
                 POS_fn_vMulMatrixVertex(&stEndPosition, p_stGV->p_stStaticGeomObjMatrix, &p_stGV->stDinST0Point);
 
-                COL_fn_vAddInStaticCollisionTable(xT, &stTempDistance, &stTempHit, &stTempNormalOut,
+                COL_fn_vAddInStaticCollisionTable(xT, &stTempDistance, &stTempHit, &stTempNormal,
                                                   p_stGV->hDynamicMaterial, p_stGV->hStaticMaterial,
                                                   COL_C_xSphereEntity, COL_C_xTriangleEntity,
                                                   p_stGV->p_vParameter1, p_stGV->sParameter2,
@@ -279,7 +275,10 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
         }
         return TRUE;
     }
-    return FALSE;
+    else
+    {
+        return FALSE;
+    }
 }
 
 /* 0x00499A80 */

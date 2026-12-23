@@ -6,7 +6,8 @@
 #endif
 
 #include "GAM/Header.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 
 #if defined(__cplusplus)
 extern "C"
@@ -23,18 +24,11 @@ extern CPA_EXPORT unsigned char fn_bLevelSaveGameItSelf(char *_szFileName);	/* 0
 extern CPA_EXPORT unsigned char fn_bLoadPlayerSaveGameAfterLoadLevel(void);
 extern CPA_EXPORT unsigned char fn_bLoadLevelSaveGameAfterLoadLevel(void);
 
-/* 0x004104A0 */
-unsigned char __cdecl GAM_PC_fn_bDeleteSaveSlot(unsigned int uSlot);
-
 extern CPA_EXPORT unsigned char fn_bDestroySavedGame(unsigned long _ulSlotId);
 extern CPA_EXPORT ACP_tdxBool fn_bRenameSaveGameSlot(char *_szOldName, char *_szNewName);
 extern CPA_EXPORT ACP_tdxBool fn_bSaveGameInSlot(unsigned long _ulSlotId);	/* 0x00410870 */
 extern CPA_EXPORT ACP_tdxBool fn_bLoadGameFromSlot(unsigned long _ulSlotId);	/* 0x00410F20 */
 extern CPA_EXPORT ACP_tdxBool fn_bEraseGameInSlot(unsigned long _ulSlotId);
-/* 0x00410FF0 */
-unsigned char __cdecl GAM_PC_fn_ucErasePrepSaveSlot(unsigned long ulSlotId);
-unsigned long __cdecl GAM_PC_fn_ulEraseSaveSlotDir(long lSlotIndex);
-unsigned char __cdecl GAM_PC_fn_ucSortSaveSlotsByDate(void);
 extern CPA_EXPORT ACP_tdxBool fn_bCopyGameInSlotFromSlot(unsigned long _ulDstSlotId, unsigned long _ulSrcSlotId);
 extern CPA_EXPORT ACP_tdxBool fb_bAreSlotsCorrupted();
 extern CPA_EXPORT ACP_tdxBool fn_b_RepairCorruptSlot();
@@ -49,5 +43,10 @@ extern void GAM_fn_vLoadHiddenSlot( unsigned char *p_ucDemoSlot);
 #if defined(__cplusplus)
 }
 #endif
+
+char *__cdecl fn_szRecupSlotName(long lSlotId);
+
+/* 0x004083B0 */
+char *__cdecl fn_szRecupSlotName(long lSlotId);
 
 #endif

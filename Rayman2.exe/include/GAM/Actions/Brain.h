@@ -4,9 +4,6 @@
 #include "acp_base.h"
 #include "HDL/GmtHandl.h"
 #include "GAM/InitEnum.h"
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
 struct tdstEngineObject_;
 
 struct tdstBrain_

@@ -58,9 +58,6 @@ extern CPA_EXPORT void fn_vChangeDetailsValue(unsigned long _ulValue);
 extern CPA_EXPORT void fn_vChangeMusicVolumeValue(unsigned long _ulValue);
 extern CPA_EXPORT void fn_vChangeFxVolumeValue(unsigned long _ulValue);
 
-/* 0x004083D0 */
-unsigned long __cdecl GAM_PC_fn_ulRemoveSaveSlotNode(long lSlotIndex);
-
 /* 0x00408580 */
 unsigned long __cdecl fn_ulGetTrameNumber(void);
 

@@ -3378,7 +3378,7 @@
 "name": "FUN_10006910",
 "src": "Win95/pc_sndtrans.c",
 "len": 774,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x10006C20",
@@ -3658,7 +3658,7 @@
 "name": "FUN_10007e60",
 "src": "sndwave.c",
 "len": 1084,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x100082A0",
@@ -3861,7 +3861,7 @@
 "name": "SND_pc_fn_ulWaveOutThread",
 "src": "sndwave.c",
 "len": 982,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x100097A0",
@@ -4134,14 +4134,14 @@
 "name": "FUN_1000a4f0",
 "src": "sndwave.c",
 "len": 548,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x1000A720",
 "name": "FUN_1000a720",
 "src": "sndwave.c",
 "len": 605,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x1000A980",

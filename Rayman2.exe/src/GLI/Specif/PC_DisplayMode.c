@@ -1,25 +1,25 @@
 #include "GLI/Cache.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "GLI/Specif/PC_DisplayMode.h"
 #include "GLI/Init_Gli.h"
-#include "GLI/Init_Gli_helpers.h"
+#include "GLI/Specif/InitRast.h"
 #include "GLI/sprite.h"
 #include "GLI/Material.h"
 #include "GLI/matstack.h"
 #include "GLI/watrplan.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GLI/Specif/PC_DevVpt.h"
 #include "GAM/Specif/PC_WinMain.h"
 #include "TMP/Tmp_Ext.h"
 
 #include "GLI/Object.h"
 #include "GLI/Proj.h"
 #include "GLI/Texture.h"
-#include "GLI/cluster3_texture_table.h"
-#include "GLI/cpu_timer.h"
+#include "GLI/PixFmt.h"
+#include "TMR/TimerPrv.h"
 #include "ERM/CpaError.h"
 #include "GLI/GLD.h"
 #include "GLI/Memory.h"
-#include "GLI/texture_lifecycle.h"
-#include "GLI/devinfo.h"
 
 #include <string.h>
 
@@ -30,8 +30,6 @@
 
 #include "GLI/GLI_BigGlobals.h"
 
-#include "GLI/Brightness.h"
-
 /* 0x004A0484 */
 static long GLI_gs_lRequestedDisplayMode = -1;
 
@@ -40,12 +38,8 @@ static const unsigned long GLI_K_xOneOver100_bits = 0x3C23D70Au;
 #define GLI_K_xOneOver100  (*(const float *)&GLI_K_xOneOver100_bits)
 #define GLI_K_x100         (100.0f)
 
-#include "GLI/Init_Gli_helpers.h"
 #include "GAM/Basic.h"
-#include "GLI/GLI_globals.h"
-#include "GAM/GAM_types.h"
 #include "GAM/Specif/PC_WinMain.h"
-#include "GLI/cpu_timer.h"
 #include "GLI/GLD.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Camera.h"
@@ -75,8 +69,15 @@ typedef struct GLI_PC_tdstDisplayMode_
     unsigned long ulBpp;
 } GLI_PC_tdstDisplayMode;
 
-unsigned long GLI_gs_lNumberOfDisplayModes = 0;
+unsigned long GLI_gs_lNumberOfDisplayModes = 0;   /* 0x004A7238 */
 long          GLI_gs_lCurrentDisplayMode;         /* 0x00504318 */
+
+char          GLI_PC_g_aszEnumModesDriver[0x20];
+char          GLI_PC_g_aszEnumModesDevice[0x20];
+
+unsigned long GLI_PC_g_ulRequestedWidth;          /* 0x005047FC */
+unsigned long GLI_PC_g_ulRequestedHeight;         /* 0x00504800 */
+unsigned long GLI_PC_g_ulRequestedBpp;            /* 0x00504808 */
 GLI_PC_tdstStandardDisplayMode a3_xThreeModesArray[3];   /* 0x00504300 */
 
 #ifdef RAYMAN2_FIX_BUGS
@@ -87,7 +88,8 @@ GLI_PC_tdstStandardDisplayMode a3_xThreeModesArray[3];   /* 0x00504300 */
 #endif /* RAYMAN2_FIX_BUGS */
 GLI_PC_tdstDisplayMode GLI_gs_a_stDisplayMode[GLI_C_lMaxDisplayModes];   /* 0x00504320 */
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "GLI/VisuS_st.h"
 
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
@@ -95,10 +97,10 @@ GLI_PC_tdstDisplayMode GLI_gs_a_stDisplayMode[GLI_C_lMaxDisplayModes];   /* 0x00
 #include "ERM/CpaError.h"
 
 #include "GLI/Init_Gli.h"
-#include "GLI/texture_lifecycle.h"
+#include "TEX.H"
 #include "GLD/GLD_Pub.h"
-#include "MMG/SNA_reloc.h"
-#include "GLI/misc_trivial.h"
+#include "MMG/Specif/PC_SNAReloc.h"
+#include "GLI.h"
 
 /* 0x00422060 */
 unsigned long __cdecl GLI_fn_lIsFullScreenMode(void)
@@ -252,6 +254,8 @@ long __cdecl GLI_PC_fn_bApplyDeferredMode(void)
     GLI_gs_lRequestedDisplayMode = -1;                 /* 0x004a0484 */
     return 1;
 }
+
+extern void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer );
 
 /* 0x00422360 */
 long __cdecl GLI_fn_iSaveCurrentDisplayMode(void)

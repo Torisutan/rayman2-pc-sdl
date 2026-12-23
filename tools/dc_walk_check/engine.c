@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 #include "SND/snddef.h"     /* the platform's headers, as in the engine */
-#include "MMG/MMG_alloc.h"
+#include "MMG/Specif/PC_CpaMmg.h"
 
 unsigned char g_ucGameModuleId;
 

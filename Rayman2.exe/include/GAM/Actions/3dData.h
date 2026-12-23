@@ -21,11 +21,17 @@ typedef struct tdst3dData_ * MS_tdxHandleTo3dData;
 #include <windows.h>
 #endif
 #include "SPO/HieHand.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/STRUCTUR/State.h"
 #include "GAM/ChanList.h"
 #include "GAM/ObjsTbls.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #undef EXTERN
 #undef extern
 #if !defined(D_3dData_VariableDefine)
@@ -244,7 +250,8 @@ extern CPA_EXPORT void TdData_fn_vReadBinaryBloc(unsigned long _ulStructAddress,
 
 #include "GAM/STRUCTUR/Objects.h"
 
-#include "SAI/SAI_types.h"
+#include "SAI/SAI_Enum.h"
+#include "SAI/SAI_Pub.h"
 #include "TMP/Tmp_Ext.h"
 
 #undef M_3dData_SAIFlags

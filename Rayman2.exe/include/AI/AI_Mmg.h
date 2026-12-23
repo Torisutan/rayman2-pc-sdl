@@ -10,6 +10,7 @@
 
 #ifndef __MmgAI_H__
 #define __MmgAI_H__
+#include "cpa_expt.h"
 
 enum e_ucAIStaticBlocks
 {

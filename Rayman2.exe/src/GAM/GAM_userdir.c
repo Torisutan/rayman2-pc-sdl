@@ -38,7 +38,7 @@
 #endif /* WIN32 / LINUX */
 
 #include "GAM/GAM_userdir.h"
-#include "FIL/File.h"
+#include "FIL/Specif/PC_File.h"
 #include "FIL/Specif/PC_Ini.h"
 
 /* the engine's path buffers hold 260 characters: a user folder leaves room for the

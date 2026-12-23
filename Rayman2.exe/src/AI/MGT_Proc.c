@@ -1,7 +1,9 @@
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/ProtProc.h"
+#include "AI/ProtFunc.h"
 #include "AI/StrIntel.h"
 #include "GAM/Actions/MSMag.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 #include "MGT/MGTProto.h"
 

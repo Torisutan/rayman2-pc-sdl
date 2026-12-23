@@ -33,8 +33,9 @@
 #include "IPT/IPT_KDef.h"
 #include "IPT/IPT_Def.h"
 #include "INO/INO.h"
+#include "INO/Specif/PC_INO.h"
 #include "IPT/Specif/sdl_ipt.h"
-#include "GLI/Init_Gli_helpers.h"
+#include "GLI/Specif/PC_DisplayMode.h"
 
 /* the ubi.ini string calls (GAM/Basic.h, which needs the game's headers) */
 extern void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _ulSize, char *_szBuffer );

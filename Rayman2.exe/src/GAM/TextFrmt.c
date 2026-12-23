@@ -1,15 +1,15 @@
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "HIE/HieSpObj.h"
 #include "GAM/TextFrmt.h"
 #include <string.h>
 #include <stdlib.h>
-#include "GAM/GAM_globals.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "RND/RND.h"
 #include "GAM/ObjsTbls.h"
 #include "GAM/Family.h"
 #include "GAM/PlayAnim.h"
 #include "SPO/HieDef.h"
-#include "MTH/MTH_xNeg.h"
+#include "MTH/MTH_flt.h"
 
 HIE_tdxHandleToSuperObject   gp_SuperObjPersoGenerated[MAX_TEXTAFFICHE];
 BOOL g_bFreeTextAfficheBlocs[MAX_TEXTAFFICHE];
@@ -114,7 +114,7 @@ char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
                                           HIE_tdstSuperObject *_hSuperObjPerso,
                                           char *_pszCurrentChar,
                                           unsigned char *_p_ucReturnedChar,
-                                          char *_p_bLineBreak)
+                                          ACP_tdxBool *_p_bLineBreak)
 {
     unsigned char ucChar ;
 
@@ -245,7 +245,7 @@ unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(tdstTfmtStatus *_p_stStatus
     tdstTfmtStatus stTfmtStatusSave = *_p_stStatus;
     unsigned char ucCurrentChar;
     short wCharIndex = 0;
-    char bLineBreak;
+    ACP_tdxBool bLineBreak;
     MTH_tdxReal xCurrentWidth = MTH_C_ZERO, xScreenWidth = _p_stStatus->xScreenWidth;
 
     if ( MTH_M_bLessZero(xScreenWidth) )
@@ -317,7 +317,7 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
         while ( (wNbCharsInCurrentLine --) && (_pszText < pszEndText) )
         {
             unsigned char ucChar;
-            char bLineBreak;
+            ACP_tdxBool bLineBreak;
             short wSourceObject, wNbObjectsInSourceTable;
 
             _pszText = TFMT_pszReadNextChar ( _p_stStatus , _hSuperObjPerso , _pszText , & ucChar , & bLineBreak ) ;
@@ -386,7 +386,7 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
         {
             if ( *_pszText == '/' )
             {
-                char bLineBreak;
+                ACP_tdxBool bLineBreak;
                 do
                 {
                     unsigned char ucChar;
@@ -746,6 +746,9 @@ void __cdecl fn_vImplementFirstTimeChannelCreation(MS_tdxHandleTo3dData h_Curren
     fn_v3dDataSetFirstActiveChannel(h_Current3dData, hChannelArray);
 }
 
+/* 0x0040F140 */
+HIE_tdxHandleToSuperObject __cdecl PLA_fn_hFindNextFreeSupObj(void);
+
 /* 0x00409500 */
 void __cdecl fn_vImplementChannelUpdate(HIE_tdstSuperObject *p_stSO, short wChannelIndex,
                                              short wSourceObject, MTH_tdxReal xBaseCharX,
@@ -758,7 +761,6 @@ void __cdecl fn_vImplementChannelUpdate(HIE_tdstSuperObject *p_stSO, short wChan
     HIE_tdstSuperObject           *p_stSO_Child;
     POS_tdstCompletePosition      *hChannelLocalMatrix;
     struct tdstObjectsTableElement_ *d_stCurrentObjectsTable;
-    MTH_tdxReal                   xHalfCharWidth;
 
     h_Current3dData         = M_GetMSHandle(p_stSO, 3dData);
     /* 0x409507 */
@@ -794,7 +796,7 @@ void __cdecl fn_vImplementChannelUpdate(HIE_tdstSuperObject *p_stSO, short wChan
 
     p_stChannel = &hChannelArray[wChannelIndex];
     p_stChannel->bControlledChannel = TRUE;
-    POS_fn_vSetIdentityMatrix(p_stSO_Child->hLocalMatrix);
+    POS_fn_vSetIdentityMatrix(HIE_fn_hGetSuperObjectMatrix(p_stSO_Child));
     p_stChannel->hSupObject = p_stSO_Child;
 
     HIE_M_vSetSuperObjectMember(p_stSO_Child, ulTypeOfLinkedObject, (d_stCurrentObjectsTable + wSourceObject)->h_Target ? HIE_C_ulPO : HIE_C_ulSuperObject);
@@ -812,9 +814,9 @@ void __cdecl fn_vImplementChannelUpdate(HIE_tdstSuperObject *p_stSO, short wChan
 
         hChannelLocalMatrix = HIE_fn_hGetSuperObjectMatrix(p_stSO_Child);
 
-        xHalfCharWidth = xCurCharWidth * 0.5f;
         MTH3D_M_vSetVectorElements(&stV1,
-                                   (xHalfCharWidth + RND_fn_xGetRealRandomValue(gs_hRandomHandleForTFMT, MTH_M_xNeg(xRandomPosRadius), xRandomPosRadius)) + xBaseCharX,
+                                   MTH_M_xAdd(MTH_M_xAdd(xBaseCharX, RND_fn_xGetRealRandomValue(gs_hRandomHandleForTFMT, MTH_M_xNeg(xRandomPosRadius), xRandomPosRadius)),
+                                              MTH_M_xMul(xCurCharWidth, MTH_M_xConstFloatToReal(0.5f))),
                                    MTH_C_ZERO,
                                    MTH_M_xAdd(xBaseCharZ, RND_fn_xGetRealRandomValue(gs_hRandomHandleForTFMT, MTH_M_xNeg(xRandomPosRadius), xRandomPosRadius)));
         POS_fn_vSetTranslationVector(hChannelLocalMatrix, &stV1);

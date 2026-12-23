@@ -2,7 +2,13 @@
 #define GAM_ZDXSTUFF_MIRROR_H
 
 #include "LST/LstDef2.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #include "cpa_expt.h"
 
 #include "GAM/GAMHandl.h"
@@ -70,6 +76,8 @@ unsigned short fn_uwGetIndexFromZdxIndexList(struct tdstZdxIndexList_ * p_stZdxI
 
 extern CPA_EXPORT ZDX_tdxHandleToZoneSetList fn_p_stGetCurrentZoneSetOfType2(unsigned char ucZoneType,struct HIE_tdstSuperObject_ * hSuperObj);
 
+extern CPA_EXPORT ACP_tdxHandleOfObject fn_hGetGeometricZdxOfTypeAtIndex(unsigned char ucZoneType,unsigned short uwIndex,struct HIE_tdstSuperObject_ * hSuperObj);
+
 struct HIE_tdstSuperObject_;
 void fn_vGetAllCharactersInContactWithThisZde(struct HIE_tdstSuperObject_ * _hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,struct HIE_tdstSuperObject_ * * _hSuperObjTable,unsigned short * _p_wNumber,GMT_tdxMask _wMaterialMask);
 
@@ -112,6 +120,13 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
 ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
             struct HIE_tdstSuperObject_ * _hCharacterONE,
             struct HIE_tdstSuperObject_ * _hCharacterTWO);
+
+void                fn_vFirstTimeInitCollisionGeometricObject(void); /* 0x0040dd40 */
+
+/* 0x0040DBB0 */
+ACP_tdxHandleOfObject fn_hStaticMakeOneObjectFromManyZdx(
+            unsigned char _ucZoneType,
+            struct HIE_tdstSuperObject_ * _hCharacter);
 
 /* 0x0040DB90 */
 ACP_tdxHandleOfObject fn_hMakeOneObjectFromManyZdx(

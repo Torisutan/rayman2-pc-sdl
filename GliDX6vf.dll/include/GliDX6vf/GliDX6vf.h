@@ -1,9 +1,7 @@
 #pragma once
 
 #if defined(WIN32)
-#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <objbase.h>
 
 #if defined(_MSC_VER) && _MSC_VER < 1200
 typedef HANDLE HMONITOR;
@@ -72,48 +70,13 @@ int __cdecl GLI_CreateOrResetDevice(HWND hwnd, BOOL fullscreen, LONG width, LONG
 int __cdecl GLI_DestroyOrCleanupDevice(void);
 int __cdecl GLI_ReleaseDeviceObjects(int releaseDirectDraw);
 void __cdecl GLI_DrawBlackPolygons(void);
-void __cdecl GLI_UpdateFogParameters(float *fogParams);
-void __cdecl GLI_EnsureZFuncGreaterequal(void);
-void __cdecl GLI_EnsureZFuncAlways(void);
-void __cdecl GLI_SetBeginSceneOpaqueTextureState(void);
+void __cdecl GLI_vSetFogParams(struct tdstFogParams_ *p_stFog);
+void __cdecl GLI_DRV_vEnableDepthTest(void);
+void __cdecl GLI_DRV_vDisableDepthTest(void);
+void __cdecl GLI_fn_vSetRenderParametersBeforeOpaqueFace(void);
 void __cdecl GLI_EnsureZWriteEnabled(void);
 void __cdecl GLI_DisableZWriteIfEnabled(void);
-
-#if defined(WIN32)
-HRESULT __cdecl GLI_QueryAvailableVidMem(void *directDraw4, DWORD caps, DWORD *total, DWORD *freeBytes); /* 0x10007360 */
-#endif
-void __cdecl GLI_vSortValuesAscending(unsigned int *values, int count);                                 /* 0x100073a0 */
-#if defined(WIN32)
-HRESULT __cdecl GLI_ReadDirectDrawCaps(void *gliCaps, DWORD capsSelector, void *directDraw4);            /* 0x100073e0 */
-HRESULT __cdecl GLI_ReadDeviceCaps(void *gliCaps, void *directDraw4, void *deviceDesc);                  /* 0x10007630 */
-#endif
-unsigned int __cdecl GLI_lDeviceUsesVideoMemory(void);                                                   /* 0x10008590 */
-unsigned int __cdecl GLI_ulGetDeviceDescFlags(void);                                                     /* 0x100085a0 */
-void *__cdecl GLI_pGetDeviceDesc(void);                                                                  /* 0x100085b0 */
-
-int __cdecl GLI_EnumTextureFormats(void);                                  /* 0x10007e10 */
-void __cdecl GLI_vGetSelectedTextureFormat(char formatIndex, void *pixelFormat); /* 0x10007fa0 */
-void __cdecl GLI_vSelectTextureFormats(void);                              /* 0x10007ff0 */
-
-long __cdecl GLI_lFindFirstSetBit(unsigned int mask);                      /* 0x10007750 */
-int __cdecl GLI_lMakeBitMask(int bitCount);                                /* 0x100078d0 */
-unsigned int __cdecl GLI_lBitRunLength(unsigned int mask);                 /* 0x10007a40 */
-int __cdecl GLI_lPixelFormatMasksMatch3(void *derivedRecord, void *sourceRecord); /* 0x10007be0 */
-int __cdecl GLI_lPixelFormatMasksMatch4(void *derivedRecord, void *sourceRecord); /* 0x10007c20 */
-void __cdecl GLI_vDerivePixelFormatRecord(void *derivedRecord, void *pixelFormat); /* 0x10007c60 */
-int __cdecl GLI_lFindDefinedPixelFormat(void *pixelFormat);                /* 0x10007d50 */
-unsigned char __cdecl GLI_lGetOrAddDefinedPixelFormat(void *pixelFormat);  /* 0x10007dc0 */
-unsigned long __cdecl GLI_ulGetTextureMemoryCost(char formatClass, char plane, unsigned int height, unsigned int width); /* 0x100082a0 */
-
-int __cdecl GLI_lConvertTexturePixels(unsigned int *sourcePixels, void *surface, void *textureRecord); /* 0x10009810 */
-void __cdecl GLI_vTextureLoadError(void *textureRecord, unsigned int hr, char const *errorString);     /* 0x10009f10 */
-void __cdecl GLI_vAnalyzeColorMask(unsigned int mask, int *shiftOut, int *adjustOut);                  /* 0x10009d10 */
-void __cdecl GLI_vSelectPixelFormatForTexture(unsigned int textureFlags, void *pixelFormat);           /* 0x10009d60 */
-unsigned long __cdecl GLI_ulGetTextureSurfaceCaps(void *texture, int textureMode, int allowNonLocal);  /* 0x10009e10 */
-int __cdecl GLI_lApplyTextureColorKey(void *texture, void *surface);                                   /* 0x10009fc0 */
-#if defined(WIN32)
-HRESULT CALLBACK GLI_EnumZBufferFormatsCallback(void *pixelFormat, void *context);
-#endif
+void __cdecl GLI_vSortValuesAscending(unsigned int *values, int count);
 
 /* 0x1000d3f8 */
 typedef struct GLI_tdstDllInfo_

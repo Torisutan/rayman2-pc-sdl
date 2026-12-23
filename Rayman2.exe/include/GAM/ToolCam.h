@@ -21,6 +21,12 @@ typedef struct tdstNodeCamera_
 	LST2_M_DynamicElementDeclaration(tdxHandleToNodeCamera)
 } tdstNodeCamera;
 
+/* 0x40BAD0 */
+void __cdecl CAM_fn_vCameraManagement(void);
+
+/* 0x40B950 */
+void __cdecl CAM_fn_vActualizeAViewport(long _lViewport);
+
 /* 0x0040B840 */
 void		CAM_fn_vAssignCameraToAViewport(long, HIE_tdxHandleToSuperObject);
 
@@ -28,6 +34,14 @@ void		CAM_fn_vAssignCameraToAViewport(long, HIE_tdxHandleToSuperObject);
 void		CAM_vDisplayInfo(void);
 #endif
 
+ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdstSuperObject *hSuperObj); /* 0x40b930 */
+
+/* 0x40B8D0 */
+void __cdecl CAM_fn_vInitCameras(void);
+
 void		CAM_fn_vReInitCameras(void);
+
+/* 0x40B830 */
+HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
 
 #endif

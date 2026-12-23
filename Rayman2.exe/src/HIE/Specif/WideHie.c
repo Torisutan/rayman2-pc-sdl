@@ -14,8 +14,8 @@
 
 #include <string.h>
 
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
+#include "SPO.h"
+#include "POS.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* HIE_tdstSuperObject, retail layout (0x48 bytes) */

@@ -1,16 +1,16 @@
 #include <string.h>
 #include "acp_base.h"
 #include "MTH/MTH_flt.h"
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/ConvFild.h"
 #include "AI/Getset.h"
 #include "AI/AITools.h"
 #include "AI/ProtFild.h"
 
 /* 0x00487C60 */
-void __cdecl fn_vSetFieldTypeInteger(tdstGetSetParam *p_stValue)
+void __cdecl fn_vSetFieldTypeInteger(tdstGetSetParam *p_stGetSetParam)
 {
-    (void)fn_ucIsThereFloatIfYesConvertItToInteger(p_stValue);
+    (void)fn_ucIsThereFloatIfYesConvertItToInteger(p_stGetSetParam);
 }
 
 /* 0x00487C70 */

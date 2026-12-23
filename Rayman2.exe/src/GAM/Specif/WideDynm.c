@@ -15,9 +15,9 @@
 
 #include <string.h>
 
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 #include "MEC/dnmdynam.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* MS_tdstDynam, retail layout (0x0C bytes) */

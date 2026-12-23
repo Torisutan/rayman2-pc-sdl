@@ -1,7 +1,7 @@
 #if !defined(__MecCamIdCard_TYPES__)
 #define __MecCamIdCard_TYPES__
 
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 #include "MTH/MTH_flt.h"
 
 #if !defined(ONLY_TYPES)

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 
 struct GLD_tdstViewportAttributes_;
@@ -30,10 +31,11 @@ void GLI_vDisplayFrame(struct MTH3D_tdstVector_ *pPosition,
                        float Transparency,
                        struct GLD_tdstViewportAttributes_ *_p_stViewport);
 
-extern MTH_tdxReal GLI_g_fZValueForSprite;
-
-/* 0x0042A1E0 */
-void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *p_stViewport,
-                               float c[3][3],
-                               float uvs[3][2],
-                               void *pVisualMaterial);
+/* 0x00429890 */
+int __cdecl GLI_vDrawWorldSprite(
+    MTH3D_tdstVector                  *pPosition,
+    void                              *pVisualMaterial,
+    MTH_tdxReal                        fscaleX,
+    MTH_tdxReal                        fscaleY,
+    GLD_tdstViewportAttributes        *_p_stViewport,
+    unsigned long                      AnimTime);

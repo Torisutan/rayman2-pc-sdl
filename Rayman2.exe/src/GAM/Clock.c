@@ -1,10 +1,9 @@
 #define D_SectInfo_StructureDefine
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "SCT/Sector.h"
 #include "GAM/Actions/SectInfo.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "HIE/HieSpObj.h"
-#include "GAM/GAM_globals.h"
 #include "GAM/Specif/PC_SaveSlot.h"
 
 #ifndef CHEAT_CODE_DELTA_TIME
@@ -36,28 +35,27 @@
 
 #include "GAM/PlayAnim.h"
 
-#include "AI/AI_globals.h"
 #include "AI/AI_Proto.h"
 #include "GAM/Objinit.h"
 #include "MEC/MecBase.h"
 #include "GAM/Actions/cineinfo.h"
 #include "SAI/SAI.h"
-#include "FIL/File.h"
-#include "MMG/SNA_reloc.h"
-#include "GLI/GLI_globals.h"
+#include "FIL/FIL_Pub.h"
+#include "MMG/Specif/PC_SNAReloc.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "GLI/Specif/PC_DevVpt.h"
 #include "GLD/Specif/DevVpt.h"
 #include "GLI/GLD.h"
 #include "GLD/GLD_Pub.h"
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
 #include "GEO/GeoMem.h"
 #include "GAM/ZeMem.h"
 #include "SAI/Sai_main.h"
-#include "MMG/MMG_globals.h"
+#include "MMG/CpaMmg.h"
 #include "GLI/Init_Gli.h"
 #include "GAM/Basic.h"
 #include "FIL/Specif/PC_Ini.h"
 #include "FIL/Specif/PC_Ini.h"
-#include "GAM/Actions/MSPrtSrc.h"
 void fn_vFirstInitEngineClock(void)
 {
 
@@ -68,7 +66,6 @@ void fn_vFirstInitEngineClock(void)
     ulTimerFreq        = fn_ulTimerTickPerSecond(1); /* 0x0045E8A0 */
     g_stEngineStructure.stEngineTimer.ulTickPerMS = ulTimerFreq / 1000;
 }
-#include "GLI/GLI_globals.h"
 
 /* 0x00409c80 */
 void __cdecl fn_vInitFrameLenght(void)

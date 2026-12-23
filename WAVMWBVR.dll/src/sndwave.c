@@ -28,7 +28,7 @@ typedef struct _SND_pc_tdstBufferClient {
 	tdstBlockResourceMem	*pRes;
 	tdstBlockResourceMem	stRes;
 	unsigned long			ulNbSamples;
-	long					lShift;
+	unsigned long			lShift;
 	union {
 		struct {
 			unsigned long				ulLastPos;
@@ -189,14 +189,14 @@ void FUN_10007e60(SND_pc_tdstReverbParam *pParam,long lFreq)
 			pCoef[lHalf - i] = pCoef[lHalf + i] = sin(i * fHigh * 3.1415) / ((float)i * 3.1415);
 		pCoef[0] = sin(lHalf * fHigh * 3.1415) / ((float)lHalf * 3.1415);
 		break;
-	case 2:
+	case 3:
 		pCoef[lHalf] = 1.0f - fLow;
 		for (i = 1; i < lHalf; i++)
 			pCoef[lHalf - i] = pCoef[lHalf + i] = -(sin(i * fLow * 3.1415) / ((float)i * 3.1415));
 		pCoef[0] = -(sin(lHalf * fLow * 3.1415) / ((float)lHalf * 3.1415));
 		break;
-	case 3:
-		pCoef[lHalf] = fHigh - fLow;
+	case 2:
+		pCoef[lHalf] = (fHigh - fLow);
 		for (i = 1; i < lHalf; i++)
 			pCoef[lHalf + i] = pCoef[lHalf - i] = (sin(i * fHigh * 3.1415) - sin(i * fLow * 3.1415)) / ((float)i * 3.1415);
 		pCoef[0] = (sin(lHalf * fHigh * 3.1415) - sin(lHalf * fLow * 3.1415)) / ((float)lHalf * 3.1415);
@@ -222,7 +222,7 @@ void FUN_10007e60(SND_pc_tdstReverbParam *pParam,long lFreq)
 				if ((j - i) % 2)
 				{
 					if (j != 0)
-						dSum += ((sin(j * fHigh * 3.1415) - sin(j * fLow * 3.1415)) / ((float)j * 3.1415)) * (-4.0 / ((j - i) * 3.1415));
+						dSum += (((sin(j * fHigh * 3.1415) - sin(j * fLow * 3.1415)) / ((float)j * 3.1415))) * (-4.0 / ((j - i) * 3.1415));
 					else
 						dSum += (fHigh - fLow) * (-4.0 / ((j - i) * 3.1415));
 				}
@@ -986,11 +986,9 @@ DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
 	long lBuffer;
 	long lNbDone;
 	long lNbInQueue;
-	DWORD *pdwFlags;
 	DWORD dwFlags;
 	long i;
 	long lNext;
-	long lNbQueued;
 
 	memset(&msg,0,sizeof(msg));
 #ifndef DISABLE_RECORD
@@ -999,10 +997,8 @@ DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
 	SND_pc_M_bPeekMessage(&msg);
 	SND_PC_M_bSetEvent((SND_PC_tdhEvent)lpParameter);
 	SND_pc_M_vRaiseThreadPriority();
-	while (1)
+	while (SND_pc_M_bGetMessage(&msg))
 	{
-		if (!SND_pc_M_bGetMessage(&msg))
-			break;
 		hEvent = (SND_PC_tdhEvent)msg.wParam;
 		lParam = msg.lParam;
 #ifndef DISABLE_RECORD
@@ -1017,9 +1013,9 @@ DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
 			{
 				lNbDone = 0;
 				lNbInQueue = 0;
-				for (i = 0, pdwFlags = &SND_pc_a_stWaveHdr[0].dwFlags; i < SND_pc_lNbBuffers; i++, pdwFlags += sizeof(WAVEHDR) / sizeof(DWORD))
+				for (i = 0; i < SND_pc_lNbBuffers; i++)
 				{
-					dwFlags = *pdwFlags;
+					dwFlags = SND_pc_a_stWaveHdr[i].dwFlags;
 					if (dwFlags & WHDR_DONE)
 						lNbDone++;
 					if ((dwFlags & WHDR_INQUEUE) && !(dwFlags & WHDR_DONE))
@@ -1035,14 +1031,14 @@ DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
 				SND_pc_lNbStats++;
 				for (i = lBuffer + 1; i < lBuffer + SND_pc_lNbBuffers; i++)
 				{
+
 					if (!(SND_pc_a_stWaveHdr[i % SND_pc_lNbBuffers].dwFlags & WHDR_INQUEUE) || (SND_pc_a_stWaveHdr[i].dwFlags & WHDR_DONE))
 						break;
 				}
-				lNbQueued = i - lBuffer - 1;
-				SND_pc_dAvgQueued = (SND_pc_dAvgQueued * (SND_pc_lNbStats - 1) + lNbQueued) / SND_pc_lNbStats;
+				SND_pc_dAvgQueued = (SND_pc_dAvgQueued * (SND_pc_lNbStats - 1) + (i - lBuffer - 1)) / SND_pc_lNbStats;
 				SND_pc_dAvgDone = (SND_pc_dAvgDone * (SND_pc_lNbStats - 1) + lNbDone) / SND_pc_lNbStats;
 				SND_pc_dAvgInQueue = (SND_pc_dAvgInQueue * (SND_pc_lNbStats - 1) + lNbInQueue) / SND_pc_lNbStats;
-				if (!lNbQueued)
+				if (!(i - lBuffer - 1))
 					SND_pc_lNbUnderrun++;
 			}
 			if (SND_pc_bDriverTaken)
@@ -1767,6 +1763,7 @@ void FUN_1000a4d0(void)
 SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,SND_tdxHandle user_id)
 {
 	SND_pc_tdstBufferClient *pBuffer;
+	tdstTypeSampleMem *pSample;
 	void *pData;
 
 	if (pformat->uFormat.stPCM.uwResolution != 16 || !SND_pc_bDriverTaken)
@@ -1787,22 +1784,23 @@ SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	pBuffer->stRes.eStorage = 0;
 	pBuffer->stRes.ucVolume = 0x7F;
 	pBuffer->stRes.bIsLoaded = TRUE;
-	pBuffer->stRes.uRes.stSample.bPitchable = TRUE;
-	pBuffer->stRes.uRes.stSample.bVolable = TRUE;
-	pBuffer->stRes.uRes.stSample.bPanable = TRUE;
-	pBuffer->stRes.uRes.stSample.bSpacable = TRUE;
-	pBuffer->stRes.uRes.stSample.bReverbable = TRUE;
-	pBuffer->stRes.uRes.stSample.bStream = FALSE;
-	pBuffer->stRes.uRes.stSample.bLoop = TRUE;
-	pBuffer->stRes.uRes.stSample.uData.stMem.pvPtrFirst = pData = SND_fn_pvMallocSnd(pBuffer->ulNbSamples << pBuffer->lShift);
-	pBuffer->stRes.uRes.stSample.uData.stMem.ulNbEchLoop = 0;
-	pBuffer->stRes.uRes.stSample.uData.stMem.ulNbEch = pformat->uFormat.stPCM.ulNbSamples;
-	pBuffer->stRes.uRes.stSample.ulInc0 = (pformat->uFormat.stPCM.ulFreq << 8) / SND_pc_stWaveFormat.nSamplesPerSec;
-	pBuffer->stRes.uRes.stSample.ulFreq = pformat->uFormat.stPCM.ulFreq;
-	pBuffer->stRes.uRes.stSample.uwResolution = pformat->uFormat.stPCM.uwResolution;
-	pBuffer->stRes.uRes.stSample.uwNbChannels = pformat->uFormat.stPCM.uwNbChannels;
+	pSample = &pBuffer->stRes.uRes.stSample;
+	pSample->bPitchable = TRUE;
+	pSample->bVolable = TRUE;
+	pSample->bPanable = TRUE;
+	pSample->bSpacable = TRUE;
+	pSample->bReverbable = TRUE;
+	pSample->bStream = FALSE;
+	pSample->bLoop = TRUE;
+	pSample->uData.stMem.pvPtrFirst = pData = SND_fn_pvMallocSnd(pBuffer->ulNbSamples << pBuffer->lShift);
+	pSample->uData.stMem.ulNbEchLoop = 0;
+	pSample->uData.stMem.ulNbEch = pformat->uFormat.stPCM.ulNbSamples;
+	pSample->ulInc0 = (pformat->uFormat.stPCM.ulFreq << 8) / SND_pc_stWaveFormat.nSamplesPerSec;
+	pSample->ulFreq = pformat->uFormat.stPCM.ulFreq;
+	pSample->uwResolution = pformat->uFormat.stPCM.uwResolution;
+	pSample->uwNbChannels = pformat->uFormat.stPCM.uwNbChannels;
 	memset(pData,0,pBuffer->ulNbSamples << pBuffer->lShift);
-	pBuffer->uCallback.stAsync.callback(user_id,0,pformat->uFormat.stPCM.ulNbSamples,pBuffer->stRes.uRes.stSample.uData.stMem.pvPtrFirst);
+	pBuffer->uCallback.stAsync.callback(user_id,0,pformat->uFormat.stPCM.ulNbSamples,pSample->uData.stMem.pvPtrFirst);
 	pBuffer->voice = FUN_10009a50(pBuffer->pRes,par,0,NULL,0,TRUE);
 
 	SND_PC_M_ulWaitLock(SND_pc_hSampleMutex,SND_PC_C_ulWaitForever);
@@ -1817,6 +1815,7 @@ SND_tdxHandle FUN_1000a4f0(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 SND_tdxHandle FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,SampleParam* par,SND_tdxHandle user_id)
 {
 	SND_pc_tdstBufferClient *pBuffer;
+	tdstTypeSampleMem *pSample;
 	void *pData;
 
 	if (pformat->uFormat.stPCM.uwResolution != 16 || !SND_pc_bDriverTaken)
@@ -1836,20 +1835,21 @@ SND_tdxHandle FUN_1000a720(SND_tdstFormat* pformat,SND_tdstCallback* pCallback,S
 	pBuffer->stRes.eStorage = 0;
 	pBuffer->stRes.ucVolume = 0x7F;
 	pBuffer->stRes.bIsLoaded = TRUE;
-	pBuffer->stRes.uRes.stSample.bPitchable = TRUE;
-	pBuffer->stRes.uRes.stSample.bVolable = TRUE;
-	pBuffer->stRes.uRes.stSample.bPanable = TRUE;
-	pBuffer->stRes.uRes.stSample.bSpacable = TRUE;
-	pBuffer->stRes.uRes.stSample.bReverbable = TRUE;
-	pBuffer->stRes.uRes.stSample.bStream = FALSE;
-	pBuffer->stRes.uRes.stSample.bLoop = TRUE;
-	pBuffer->stRes.uRes.stSample.uData.stMem.pvPtrFirst = pData = SND_fn_pvMallocSnd(pBuffer->ulNbSamples << pBuffer->lShift);
-	pBuffer->stRes.uRes.stSample.uData.stMem.ulNbEchLoop = 0;
-	pBuffer->stRes.uRes.stSample.uData.stMem.ulNbEch = pBuffer->ulNbSamples;
-	pBuffer->stRes.uRes.stSample.ulInc0 = (pformat->uFormat.stPCM.ulFreq << 8) / SND_pc_stWaveFormat.nSamplesPerSec;
-	pBuffer->stRes.uRes.stSample.ulFreq = pformat->uFormat.stPCM.ulFreq;
-	pBuffer->stRes.uRes.stSample.uwResolution = pformat->uFormat.stPCM.uwResolution;
-	pBuffer->stRes.uRes.stSample.uwNbChannels = pformat->uFormat.stPCM.uwNbChannels;
+	pSample = &pBuffer->stRes.uRes.stSample;
+	pSample->bPitchable = TRUE;
+	pSample->bVolable = TRUE;
+	pSample->bPanable = TRUE;
+	pSample->bSpacable = TRUE;
+	pSample->bReverbable = TRUE;
+	pSample->bStream = FALSE;
+	pSample->bLoop = TRUE;
+	pSample->uData.stMem.pvPtrFirst = pData = SND_fn_pvMallocSnd(pBuffer->ulNbSamples << pBuffer->lShift);
+	pSample->uData.stMem.ulNbEchLoop = 0;
+	pSample->uData.stMem.ulNbEch = pBuffer->ulNbSamples;
+	pSample->ulInc0 = (pformat->uFormat.stPCM.ulFreq << 8) / SND_pc_stWaveFormat.nSamplesPerSec;
+	pSample->ulFreq = pformat->uFormat.stPCM.ulFreq;
+	pSample->uwResolution = pformat->uFormat.stPCM.uwResolution;
+	pSample->uwNbChannels = pformat->uFormat.stPCM.uwNbChannels;
 	memset(pData,0,pBuffer->ulNbSamples << pBuffer->lShift);
 	pBuffer->voice = FUN_10009a50(pBuffer->pRes,par,0,NULL,0,TRUE);
 

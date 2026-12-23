@@ -43,8 +43,6 @@ extern tdstCouple* fn_p_stGetOldHieCouples(tdstAnim3d *p_stOldAnim,
 #endif
 
 #include "GAM/PlayAnim/Interpol/a3x_glob.h"
-void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_stKey2,
-                                      tdstChannel *_p_stChannel, void *_p_stCompletePosition,
-                                      unsigned short _uwInterpolated, SEB_xReal _xT);
+#include "POS.h"
 
 #endif

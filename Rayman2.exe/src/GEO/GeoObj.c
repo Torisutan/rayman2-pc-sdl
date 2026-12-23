@@ -1,4 +1,5 @@
-#include "GEO/GEO_types.h"
+#include "MEC.h"
+#include "GEO.h"
 #include "GEO/GeoObj.h"
 #include "GEO/Element.h"
 #include "GEO/GeoMem.h"
@@ -758,25 +759,25 @@ GEO_tdxHandleToParallelBox GEO_hGetParallelBox(
 
 ACP_tdxIndex GEO_xGetParallelBoxIndexOfElement(
     ACP_tdxHandleOfObject hObject,
-    ACP_tdxIndex          xIndexOfElement)
+    ACP_tdxIndex          xIndexElement)
 {
-    switch (hObject->d_xListOfElementsTypes[xIndexOfElement]) {
+    switch (hObject->d_xListOfElementsTypes[xIndexElement]) {
     case GEO_C_xElementIndexedTriangles:
-        return ((GEO_tdstElementIndexedTriangles *)(hObject->d_stListOfElements[xIndexOfElement]))->xIndexOfParallelBox;
+        return ((GEO_tdstElementIndexedTriangles *)(hObject->d_stListOfElements[xIndexElement]))->xIndexOfParallelBox;
     case GEO_C_xElementFaceMapDescriptors:
-        return ((GEO_tdstElementFaceMapDescriptors *)(hObject->d_stListOfElements[xIndexOfElement]))->xIndexOfParallelBox;
+        return ((GEO_tdstElementFaceMapDescriptors *)(hObject->d_stListOfElements[xIndexElement]))->xIndexOfParallelBox;
     case GEO_C_xElementTMeshes:
-        return ((GEO_tdstElementTMeshes *)(hObject->d_stListOfElements[xIndexOfElement]))->xIndexOfParallelBox;
+        return ((GEO_tdstElementTMeshes *)(hObject->d_stListOfElements[xIndexElement]))->xIndexOfParallelBox;
     case GEO_C_xElementPoints:
-        return ((GEO_tdstElementPoints *)(hObject->d_stListOfElements[xIndexOfElement]))->xIndexOfParallelBox;
+        return ((GEO_tdstElementPoints *)(hObject->d_stListOfElements[xIndexElement]))->xIndexOfParallelBox;
     case GEO_C_xElementLines:
-        return ((GEO_tdstElementLines *)(hObject->d_stListOfElements[xIndexOfElement]))->xIndexOfParallelBox;
+        return ((GEO_tdstElementLines *)(hObject->d_stListOfElements[xIndexElement]))->xIndexOfParallelBox;
     case GEO_C_xElementSprites:
     case GEO_C_xElementSpheres:
     case GEO_C_xElementAlignedBoxes:
     case GEO_C_xElementCones:
 
-        return ((GEO_tdstElementSpheres *)(hObject->d_stListOfElements[xIndexOfElement]))->xIndexOfParallelBox;
+        return ((GEO_tdstElementSpheres *)(hObject->d_stListOfElements[xIndexElement]))->xIndexOfParallelBox;
     case 10:
         return GEO_C_xNoParallelBox;
     case 11:
@@ -806,7 +807,9 @@ void GEO_vTurnLookAt ( GEO_tdstGeometricObject *p_stObj,
         &((GLI_tdstSpecificAttributesFor3D *) p_stVptAttrib->p_vSpecificToXD)->p_stCam->stMatrix);
 
     /* 0x41DAF3 */
-    MTH3D_M_vSubVectorORG(&stDir, &stCamInv.stTranslationVectorPriv, &p_stCurrentMatrix->stTranslationVectorPriv);
+    stDir.xX = stCamInv.stTranslationVectorPriv.xX - p_stCurrentMatrix->stTranslationVectorPriv.xX;
+    stDir.xY = stCamInv.stTranslationVectorPriv.xY - p_stCurrentMatrix->stTranslationVectorPriv.xY;
+    stDir.xZ = stCamInv.stTranslationVectorPriv.xZ - p_stCurrentMatrix->stTranslationVectorPriv.xZ;
     MTH3D_M_vNormalizeVector(&stDir, &stDir);
 
     if (p_stObj->ulType & GEO_C_SemiLookAt) {

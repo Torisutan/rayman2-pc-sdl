@@ -1,16 +1,16 @@
 #include <string.h>
 #include "acp_base.h"
 #include "MTH/MTH_flt.h"
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/AI_Struc.h"
 #include "GAM/PlayAnim.h"
 #include "AI/ConvFild.h"
 #include "AI/Getset.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 
 #include "AI/AITools.h"
 
-#include "DNM/DNM.h"
+#include "MEC.h"
 
 #include "MTH/MTH3D.h"
 #include "AI/Procedur.h"
@@ -35,9 +35,9 @@ unsigned char __cdecl fn_ucSetFieldDefaultFunction(HIE_tdxHandleToSuperObject hS
 unsigned char __cdecl fn_ucGetFieldPrevComportIntell(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                      tdstGetSetParam *p_stGetSetParam)
 {
-    AI_tdstComport *p_stComport;
+    tdstComport *p_stComport;
 
-    p_stComport = AI_M_GetPrevComport(AI_M_p_stGetIntelligence(M_pstGetMindOfBrain(M_GetMSHandle(hSuperObjPerso, Brain))));
+    p_stComport = M_GetPrevComport(AI_M_p_stGetIntelligence(M_pstGetMindOfBrain(M_GetMSHandle(hSuperObjPerso, Brain))));
     M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
     return(C_VALID_GET);
 }
@@ -46,9 +46,9 @@ unsigned char __cdecl fn_ucGetFieldPrevComportIntell(HIE_tdxHandleToSuperObject 
 unsigned char __cdecl fn_ucGetFieldPrevComportReflex(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                      tdstGetSetParam *p_stGetSetParam)
 {
-    AI_tdstComport *p_stComport;
+    tdstComport *p_stComport;
 
-    p_stComport = AI_M_GetPrevComport(AI_M_p_stGetReflex(M_pstGetMindOfBrain(M_GetMSHandle(hSuperObjPerso, Brain))));
+    p_stComport = M_GetPrevComport(AI_M_p_stGetReflex(M_pstGetMindOfBrain(M_GetMSHandle(hSuperObjPerso, Brain))));
     M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
     return(C_VALID_GET);
 }

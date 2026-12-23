@@ -262,9 +262,6 @@ extern CPA_EXPORT void POS_fn_vForcedRotation(POS_tdxHandleToPosition _hPosition
 #define POS_fn_vLoadRestOfPosition(_p_xFile, _hPos, _uwType)
 #define POS_fn_vLoadRestOfPositionFromBuffer(_p_cBuffer, _hPos, _uwType)
 
-/* 0x00510BA0 */
-extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;
-
 #ifdef  __cplusplus
 }
 #endif

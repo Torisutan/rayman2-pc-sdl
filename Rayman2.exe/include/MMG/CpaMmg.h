@@ -47,6 +47,14 @@
 
 #define ModifMmgV5_1_0
 
+#if defined(U64) || defined(NITRO)
+	#ifndef FINAL_VERSION
+		#define __DYNAMIC_MALLOC_ALLOWED__
+	#endif
+#else
+	#define __DYNAMIC_MALLOC_ALLOWED__
+#endif
+
 #define C_ulDefaultMaxNbDynamicMalloc (100000)
 
 #define E_ucDynamic (0xFF)
@@ -134,12 +142,21 @@ typedef struct tdstBlockInfo_{
 }tdstBlockInfo;
 
 #include "ERM/CpaError.h"
-extern CPA_EXPORT  struct tdstBlockInfoPriv_ *g_a_p_stMmgModuleBlocksInfo[C_ucNbOfMaxModule];
-extern CPA_EXPORT  unsigned char g_a_ucBlocksNbInModule[C_ucNbOfMaxModule];
-/* 0x0050B1E8 */
-extern CPA_EXPORT  struct tdstCurrentModeInfo_ * g_d_stCurrentModeInfo;
-/* 0x0050B1E0 */
-extern CPA_EXPORT tdstGeneralChannelInfo g_stGeneralChannelInfo;
+#include "MMG/Specif/PC_CpaMmg.h"
+
+#undef __CPAMMG_EXTERN
+#ifdef __DeclareGlobalVariableInCpaMmg_h__
+#define __CPAMMG_EXTERN
+#else
+#define __CPAMMG_EXTERN extern
+#endif
+
+__CPAMMG_EXTERN CPA_EXPORT  struct tdstBlockInfoPriv_ *g_a_p_stMmgModuleBlocksInfo[C_ucNbOfMaxModule];   /* 0x0050ACC0 */
+__CPAMMG_EXTERN CPA_EXPORT  unsigned char g_a_ucBlocksNbInModule[C_ucNbOfMaxModule];   /* 0x0050B0E0 */
+
+__CPAMMG_EXTERN CPA_EXPORT  struct tdstCurrentModeInfo_ * g_d_stCurrentModeInfo;   /* 0x0050B1E8 */
+
+__CPAMMG_EXTERN CPA_EXPORT tdstGeneralChannelInfo g_stGeneralChannelInfo;   /* 0x0050B1E0 */
 
 /* 0x00403290 */
 extern CPA_EXPORT void Mmg_fn_cCheckAlignmentValidity (void);

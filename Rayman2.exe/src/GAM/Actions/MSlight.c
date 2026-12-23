@@ -1,16 +1,15 @@
 #define D_MSLight_StructureDefine
 #include <string.h>
-#include "GAM/GAM_types.h"
-#include "GAM/GAM_globals.h"
+#include "GAM.h"
 #include "HIE/HieSpObj.h"
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
+#include "SPO.h"
+#include "POS.h"
 #include "GAM/ToolMatr.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
 #include "GEO/GeoObj.h"
 #include "GLI/light.h"
-#include "DNM/DNM.h"
+#include "MEC.h"
 #include "SAI/SAI.h"
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
@@ -592,7 +591,7 @@ unsigned char fn_ucGetNumberOfRLI (MS_tdxHandleToMSLight hMSLight,
 unsigned char fn_ucGetNumberOfRLIFromCharacter (HIE_tdstSuperObject *hSprObj, unsigned char *p_ucIndex1, unsigned char *p_ucIndex2, MTH_tdxReal *p_xPercent) {
     unsigned char ucNbRLIUse=0 ;
 
-    if ( hSprObj->ulTypeOfLinkedObject == HIE_C_ulActor ) {
+    if ( HIE_fn_ulGetSuperObjectType(hSprObj) == HIE_C_ulActor ) {
         ucNbRLIUse = fn_ucGetNumberOfRLI (M_GetMSHandle(hSprObj, MSLight), p_ucIndex1, p_ucIndex2, p_xPercent) ;
     }
     return (ucNbRLIUse) ;
@@ -614,7 +613,7 @@ void __cdecl fn_vMSLightSetRLIParameter(MS_tdxHandleToMSLight hMSLight, long lNb
 /* 0x00416DB0 */
 struct GLI_tdstLight_ *HIE_fn_hGetSuperObjectLight(HIE_tdstSuperObject *_hSprObj)
 {
-    if (_hSprObj->ulTypeOfLinkedObject == HIE_C_ulActor)
+    if (HIE_fn_ulGetSuperObjectType(_hSprObj) == HIE_C_ulActor)
     {
         void *hMSLight;
 

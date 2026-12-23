@@ -11,10 +11,6 @@
 
 struct DNM_stParsingDatas;
 
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
-
 #include "GAM/Header.h"
 
 typedef

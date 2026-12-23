@@ -3,9 +3,6 @@
 /* 0x004081D0 */
 long  __cdecl GAM_PC_fn_lGetSaveSlotId(long lSlotId);
 
-/* 0x004083B0 */
-char *__cdecl fn_szRecupSlotName(long lSlotId);
-
 /* 0x004082E0 */
 int   __cdecl GAM_PC_fn_lEnsureDefaultSaveSlot(void);
 
@@ -13,6 +10,9 @@ int   __cdecl GAM_PC_fn_lEnsureDefaultSaveSlot(void);
 char *__cdecl GAM_PC_fn_szFormatSaveSlotDate(long lSlotId);
 
 #include "GAM/GamOpt.h"
+#include "GAM/Specif/PC_GamOpt.h"
+#include "GAM/GamSave.h"
+#include "GAM/Specif/PC_GamSave.h"
 
 /* 0x00410980 */
 unsigned char __cdecl GAM_PC_fn_bBuildSaveSlotPath(char *pszOut, long lSlotId);

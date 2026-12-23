@@ -9,13 +9,12 @@
 #include <stdint.h>
 
 #include "GAM/Specif/PC_SaveSlot.h"
-#include "GAM/GAM_globals.h"
 #include "GAM/GamOpt.h"
-#include "SAI/SAI_Codec.h"
 #include "GLI/Memory.h"
-#include "GLI/Brightness.h"
 #include "IPT/IPT_Save.h"
-#include "FIL/File.h"
+#include "FIL/FIL_Pub.h"
+#include "FIL/Specif/PC_File.h"
+#include "FIL/Specif/PC_Ini.h"
 
 /* 0x4A7068 */
 long              GAM_PC_g_lNbSaveSlots = 0;
@@ -26,6 +25,8 @@ GAM_tdstSaveSlot *GAM_PC_g_p_stSaveSlotHead = NULL;
 char *GAM_PC_g_a_szSlotDirName[4] = { "HiddenSlot", "Slot1", "Slot2", "Slot3" };
 char GAM_g_szSlotNameWork[4] = "\\";
 unsigned char GAM_g_ucSaveGameBeforeChangeLevel = 1;
+
+unsigned char __cdecl GAM_PC_fn_ucSortSaveSlotsByDate(void);
 
 #define GAM_SS_pszEmptyPrefix  ("")
 
@@ -41,7 +42,7 @@ unsigned char fn_bPlayerSaveGameAll(void)
     return fn_bPlayerSaveGameGeneral(szPath);
 }
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 unsigned char fn_bLevelSaveGameAll(void)
 {
@@ -292,9 +293,9 @@ unsigned char __cdecl GAM_PC_fn_ucSortSaveSlotsByDate(void)
             sprintf(szPathB, "%s\\%s%i", FIL_PC_fn_szGetDirectoryOfSaveGame(), "Slot", (int)p_stNodeB->lSlotId);
             if (GAM_PC_fn_lCompareSaveSlotDates(szPathA, szPathB) != 0)
             {
+                bSwapped = 1;
                 lSlotId = p_stNodeA->lSlotId;
                 strcpy(szTmpName, p_stNodeA->szNameScore);
-                bSwapped = 1;   /* 0x410B72 */
                 strcpy(szTmpScore, p_stNodeA->szScoreTail);
                 p_stNodeA->lSlotId = p_stNodeB->lSlotId;
                 strcpy(p_stNodeA->szNameScore, p_stNodeB->szNameScore);
@@ -373,11 +374,16 @@ char *__cdecl GAM_PC_fn_szFormatSaveSlotDate(long lSlotId)
         hFind = _findfirst(szDir, &stFind);
         if (hFind == -1)
             return NULL;
+        if ((stFind.attrib & _A_RDONLY) == _A_RDONLY)
+            _chmod(szDir, _S_IREAD | _S_IWRITE);
+        p_stTime = localtime(&stFind.time_write);
     }
-    if ((stFind.attrib & _A_RDONLY) == _A_RDONLY)
-        _chmod(szDir, _S_IREAD | _S_IWRITE);
+    else {
+        if ((stFind.attrib & _A_RDONLY) == _A_RDONLY)
+            _chmod(szDir, _S_IREAD | _S_IWRITE);
+        p_stTime = localtime(&stFind.time_write);
+    }
 
-    p_stTime = localtime(&stFind.time_write);
     sprintf(szDir, "%02i;%02i %i=%02i",
             p_stTime->tm_mday, p_stTime->tm_mon + 1,
             p_stTime->tm_hour, p_stTime->tm_min);

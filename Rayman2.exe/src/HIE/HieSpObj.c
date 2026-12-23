@@ -1,13 +1,14 @@
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
+#include "SPO.h"
+#include "GMT/GmtVProt.h"
+#include "SPO/HieExt.h"
+#include "HIE/Specif/PC_HieSpObj.h"
+#include "POS.h"
 
 #include <stdlib.h>
 #include <string.h>
-#include "HIE/HIE_globals.h"
 
-#include "MMG/MMG_alloc.h"
 #include "GEO/GeoMem.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 
 /* 0x00514EE0 */
 POS_tdstCompletePosition HIE_g_a_stCameraMatrixStack[HIE_C_lMaxMatrixInStack + 1];
@@ -26,13 +27,10 @@ void *HIE_g_a_hMatrixStack_backing[1 + HIE_C_lMaxMatrixInStack];
 unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject_ *_h_SprObj);
 
 #include "SPO/Specif/HieFunc.h"
-#include "HIE/HIE_types.h"
 
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
-#include "GLI/GLI_types.h"
-#include "MMG/MMG_alloc.h"
-#include "MMG/MMG_pubaccess.h"
+#include "GLI.h"
+#include "MMG/CpaMmg.h"
+#include "MMG/ErrMmg.h"
 #include "ERM/CpaError.h"
 
 #include "GEO/GeoMem.h"
@@ -60,6 +58,8 @@ void HIE_fn_vSetSuperObjectObjectAndType(HIE_tdstSuperObject *_hSprObj,
     HIE_M_vSetSuperObjectMember(_hSprObj, ulTypeOfLinkedObject, _ulType);
     HIE_M_vSetSuperObjectMember(_hSprObj, hLinkedObject.p_Void, _hObj);
 }
+
+extern ACP_tdxIndex g_xFixIndexSave;
 
 void SPO_ReinitSuperimposedArray(void)
 {

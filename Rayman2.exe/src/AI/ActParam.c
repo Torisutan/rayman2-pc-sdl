@@ -1,5 +1,5 @@
 #include "AI/ActParam.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "AI/AI_Struc.h"
 #include "AI/ActTable.h"
 

@@ -1,11 +1,10 @@
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/cineinfo.h"
 #include "GAM/ToolCam.h"
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
+#include "SPO.h"
+#include "POS.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH_fx19.h"
-#include "GAM/GAM_globals.h"
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
@@ -530,3 +529,8 @@ void CAM_fn_vAveragePosition(MS_tdxHandleToCineinfo _hCineinfo,MTH_tdxReal xTime
 	if(xCurrentTime)
         MTH3D_M_vDivScalarVector( p_result, p_result, xCurrentTime);
 }
+
+#include "acp_base.h"
+#ifdef ACP_PC_RETAIL_LAYOUT
+typedef char CAM_ct_assert_constants_size[(sizeof(CAM_tdstCameraConstants) == 0x80) ? 1 : -1];
+#endif

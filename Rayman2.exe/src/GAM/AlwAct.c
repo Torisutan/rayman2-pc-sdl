@@ -1,6 +1,6 @@
 #define D_AlwAct_StructureDefine
-#include "GAM/GAM_types.h"
-#include "HIE/HIE_types.h"
+#include "GAM.h"
+#include "SPO.h"
 #include "GAM/AlwAct.h"
 
 HIE_tdstSuperObject * fn_hGetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode)

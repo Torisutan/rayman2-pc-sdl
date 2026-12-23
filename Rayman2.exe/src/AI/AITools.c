@@ -1,17 +1,29 @@
 #include <stddef.h>
 #include "acp_base.h"
 #include "MTH/MTH_flt.h"
-#include "MTH/MTH_xNeg.h"
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "FON/fontext.h"
-#include "GAM/GAM_types.h"
-#include "DNM/DNM_types.h"
-#include "DNM/DNM.h"
-#include "MEC/MEC.h"
+#include "GAM.h"
+#include "MEC.h"
+#include "MEC/MecBase.h"
 
 #include "AI/AITools.h"
-#include "PRT/PRT_types.h"
+#include "HDL/HDL.h"
+#include "MTH/MTH3D.h"
+#include "MTH/MTH2D.h"
+#include "GEO.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
+#include "POS.h"
+#include "PRT/PrtSrc.h"
+#include "PRT/PrtSyst.h"
+#include "PRT/PointPrt.h"
+#include "PRT/SegmtPrt.h"
+#include "PRT/SprtPrt.h"
 
 #define _WP_D_WAYPOINT_FRIEND_
 #include "AI/WPWayPt.h"
@@ -41,7 +53,7 @@ void __cdecl fn_vGetCenterOfBoundingVolume(HIE_tdstSuperObject *hPerso, MTH3D_td
 {
     GEO_tdxHandleToBoundingSphere hBoundingSphere;
 
-    hBoundingSphere = (GEO_tdxHandleToBoundingSphere)hPerso->hBoundingVolume;
+    hBoundingSphere = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(hPerso);
 
     if (hBoundingSphere != NULL)
     {
@@ -73,7 +85,6 @@ MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperOb
 MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucFlags)
 {
     MTH_tdxReal xX, xY, xZ;
-    MTH3D_tdstVector stVec = *p_stVector;
 
     xX = MTH3D_M_xGetXofVector(p_stVector);
     xY = MTH3D_M_xGetYofVector(p_stVector);
@@ -89,20 +100,28 @@ MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucF
         case C_DISTANCE_Z:
             return (xZ);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail code keeps the sum of squares and its square root on the x87 stack (53 bits):
+         * one rounding, at the return (MTH/MTH_def.h; docs/DEVIATIONS.md 45) */
         case C_DISTANCE_XY:
-            stVec.xZ = MTH_C_ZERO;
-            return MTH3D_M_xNormVector(&stVec);
+            return (MTH_tdxReal)sqrt( (double)xX * xX + (double)xY * xY );
         case C_DISTANCE_XZ:
-            stVec.xY = MTH_C_ZERO;
-            return MTH3D_M_xNormVector(&stVec);
+            return (MTH_tdxReal)sqrt( (double)xX * xX + (double)xZ * xZ );
         case C_DISTANCE_YZ:
-            stVec.xX = MTH_C_ZERO;
-            return MTH3D_M_xNormVector(&stVec);
+            return (MTH_tdxReal)sqrt( (double)xY * xY + (double)xZ * xZ );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+        case C_DISTANCE_XY:
+            return MTH_M_xSqrt(MTH_M_xAdd(MTH_M_xSqr(xX), MTH_M_xSqr(xY)));
+        case C_DISTANCE_XZ:
+            return MTH_M_xSqrt(MTH_M_xAdd(MTH_M_xSqr(xX), MTH_M_xSqr(xZ)));
+        case C_DISTANCE_YZ:
+            return MTH_M_xSqrt(MTH_M_xAdd(MTH_M_xSqr(xY), MTH_M_xSqr(xZ)));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+        case C_DISTANCE_XYZ:
+            return (MTH3D_M_xNormVector(p_stVector));
         default:
             return 0;
             break;
-        case C_DISTANCE_XYZ:
-            return (MTH3D_M_xNormVector(p_stVector));
     }
 }
 

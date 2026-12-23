@@ -40,18 +40,19 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/AITools.h"
 #include "AI/AI_Struc.h"
 #include "AI/EnumType.h"
 #include "AI/EnumKey.h"
 #include "AI/StrIntel.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/GAM_advset.h"
-#include "GLI/Init_Gli_helpers.h"
+#include "GLI/Specif/PC_DisplayMode.h"
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 #include "GLI/GLD.h"
 #include "GLI/GLI_hwdrv.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
 #include "GLI/GLI_hwdrv.h"
@@ -483,9 +484,9 @@ struct tdstPage_
     long                 lNbEntries;
     long                 hTitle;
     ACP_tdxBool          bOwnBehaviour;
-    AI_tdstComport       stComport;
-    AI_tdstTreeInterpret a_stRules[C_lMaxPageRules];
-    AI_tdstTreeInterpret a_stCameraRules[C_lMaxCameraRules];
+    tdstComport       stComport;
+    tdstTreeInterpret a_stRules[C_lMaxPageRules];
+    tdstTreeInterpret a_stCameraRules[C_lMaxCameraRules];
 };
 
 static ACP_tdxBool fn_bDreamcastDataPresent(void);
@@ -1396,9 +1397,9 @@ static ACP_tdxBool fn_bReadPageLayout(const tdstPage *p_stPage, tdstNodeInterpre
 }
 
 /* The copied control page setup made the page's */
-static void fn_vPatchPageSetup(tdstPage *p_stPage, tdstNodeInterpret *p_stNodes, long lNb, AI_tdstScriptAI *p_stIntell)
+static void fn_vPatchPageSetup(tdstPage *p_stPage, tdstNodeInterpret *p_stNodes, long lNb, tdstScriptAI *p_stIntell)
 {
-    AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
+    tdstComport *p_stFirst = (tdstComport *)p_stIntell->p_stComport;
     long l;
 
     /* the control page itself keeps its texts and behaviour */
@@ -1492,7 +1493,7 @@ static long fn_lAddEntries(const tdstPage *p_stPage, tdstNodeInterpret *p_stNode
    first node at depth ucDepth, made the page's with the cursor on entry lSelected. Returns
    the number of nodes. */
 static long fn_lCopyPageSetup(tdstPage *p_stPage, tdstNodeInterpret *p_stDst, tdstNodeInterpret *p_stSetup,
-                              long lSetup, unsigned char ucDepth, AI_tdstScriptAI *p_stIntell, long lSelected)
+                              long lSetup, unsigned char ucDepth, tdstScriptAI *p_stIntell, long lSelected)
 {
     fn_vCopyNodes(p_stDst, p_stSetup, lSetup, (int)ucDepth - (int)p_stSetup[0].ucDepth);
     fn_vPatchPageSetup(p_stPage, p_stDst, lSetup, p_stIntell);
@@ -1530,7 +1531,7 @@ static long fn_lTestedComport(tdstNodeInterpret *p_stTree, long lNode)
 }
 
 /* The comport test of p_stOptions in the tree, -1 if none */
-static long fn_lFindComportTest(tdstNodeInterpret *p_stTree, AI_tdstComport *p_stOptions)
+static long fn_lFindComportTest(tdstNodeInterpret *p_stTree, tdstComport *p_stOptions)
 {
     long l, lArg;
 
@@ -1544,7 +1545,7 @@ static long fn_lFindComportTest(tdstNodeInterpret *p_stTree, AI_tdstComport *p_s
 }
 
 /* TRUE once the rule is in the behaviour of the actor that tests p_stOptions */
-static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject *p_stSO, AI_tdstComport *p_stOptions)
+static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject *p_stSO, tdstComport *p_stOptions)
 {
     HIE_tdstSuperObject *p_stChild;
 
@@ -1558,13 +1559,13 @@ static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject
         if (p_stBrain != NULL && p_stBrain->p_stMind != NULL && p_stBrain->p_stMind->p_stAIModel != NULL
             && p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell != NULL)
         {
-            AI_tdstScriptAI *p_stIntell = p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell;
+            tdstScriptAI *p_stIntell = p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell;
             unsigned long c;
             unsigned char r;
 
             for (c = 0; c < p_stIntell->ulNbComport; c++)
             {
-                AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+                tdstComport *p_stComport = (tdstComport *)p_stIntell->p_stComport + c;
 
                 for (r = 0; r < p_stComport->ucNbRules; r++)
                 {
@@ -1580,10 +1581,10 @@ static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject
                         return TRUE;
                     fn_vCopyNodes(p_stCopy, p_stTree, lNb, 0);
                     p_stCopy[lArg].uParam.pComport = &p_stPage->stComport;
-                    memcpy(p_stPage->a_stCameraRules, p_stComport->p_stRules, (size_t)(r + 1) * sizeof(AI_tdstTreeInterpret));
+                    memcpy(p_stPage->a_stCameraRules, p_stComport->p_stRules, (size_t)(r + 1) * sizeof(tdstTreeInterpret));
                     p_stPage->a_stCameraRules[r + 1].p_stNodeInterpret = p_stCopy;
                     memcpy(p_stPage->a_stCameraRules + r + 2, p_stComport->p_stRules + r + 1,
-                           (size_t)(p_stComport->ucNbRules - r - 1) * sizeof(AI_tdstTreeInterpret));
+                           (size_t)(p_stComport->ucNbRules - r - 1) * sizeof(tdstTreeInterpret));
                     p_stComport->p_stRules = p_stPage->a_stCameraRules;
                     p_stComport->ucNbRules++;
                     return TRUE;
@@ -1601,7 +1602,7 @@ static ACP_tdxBool fn_bPatchCameraTarget(tdstPage *p_stPage, HIE_tdstSuperObject
 
 /*----------------------------------------------------------------------------------------*/
 /* The control page setup: the Then block holding texts 0x175 and 0x176 */
-static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport **p_p_stComport, unsigned char *p_ucRule,
+static ACP_tdxBool fn_bFindPageSetup(tdstScriptAI *p_stIntell, tdstComport **p_p_stComport, unsigned char *p_ucRule,
                                      long *p_lBegin, long *p_lEnd)
 {
     unsigned long c;
@@ -1609,7 +1610,7 @@ static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport
 
     for (c = 0; c < p_stIntell->ulNbComport; c++)
     {
-        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+        tdstComport *p_stComport = (tdstComport *)p_stIntell->p_stComport + c;
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
             tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret;
@@ -1632,7 +1633,7 @@ static ACP_tdxBool fn_bFindPageSetup(AI_tdstScriptAI *p_stIntell, AI_tdstComport
 }
 
 static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, tdstNodeInterpret *p_stConfirm, long lBegin,
-                                      tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
+                                      tdstNodeInterpret *p_stSetup, long lSetup, tdstScriptAI *p_stIntell,
                                       char *szRefresh);
 
 /* The rule's frozen wait (meta action TIME_FrozenWait), -1 if none */
@@ -1667,7 +1668,7 @@ static ACP_tdxBool fn_bWaitsBefore(tdstNodeInterpret *p_stTree, long lCall)
    The wait runs over the frames of the press, as in the original's way back, so the page gone
    back to does not take the same press. NULL without the expected nodes or memory. */
 static tdstNodeInterpret *fn_p_stNewBackRule(tdstNodeInterpret *p_stRule, tdstPage *p_stTo, long lSelected,
-                                                tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell)
+                                                tdstNodeInterpret *p_stSetup, long lSetup, tdstScriptAI *p_stIntell)
 {
     long lWait = fn_lFindFrozenWait(p_stRule), lWaitEnd, l;
     tdstNodeInterpret *p_stNew;
@@ -1689,9 +1690,9 @@ static tdstNodeInterpret *fn_p_stNewBackRule(tdstNodeInterpret *p_stRule, tdstPa
 /* A way out of page p_stFrom: a rule that waits (frozen wait) and changes to another
    behaviour of the actor (the options page has two, one per back key: to the main menu with
    its setup, and to the behaviour that leaves the options) */
-static ACP_tdxBool fn_bIsWayOut(tdstNodeInterpret *p_stTree, AI_tdstComport *p_stFrom, AI_tdstScriptAI *p_stIntell)
+static ACP_tdxBool fn_bIsWayOut(tdstNodeInterpret *p_stTree, tdstComport *p_stFrom, tdstScriptAI *p_stIntell)
 {
-    AI_tdstComport *p_stFirst = (AI_tdstComport *)p_stIntell->p_stComport;
+    tdstComport *p_stFirst = (tdstComport *)p_stIntell->p_stComport;
     long l;
 
     if (fn_lFindFrozenWait(p_stTree) < 0)
@@ -1712,8 +1713,8 @@ static ACP_tdxBool fn_bIsWayOut(tdstNodeInterpret *p_stTree, AI_tdstComport *p_s
    cursor on the page's entry, and the page's confirm rule. Made before p_stParent's confirm
    rule: without the expected nodes the page has no behaviour, and its entry keeps
    p_stParent (fn_bAddConfirmRule). */
-static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, AI_tdstScriptAI *p_stIntell,
-                             AI_tdstComport *p_stOptions, unsigned char ucConfirmRule, tdstNodeInterpret *p_stConfirm,
+static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, tdstScriptAI *p_stIntell,
+                             tdstComport *p_stOptions, unsigned char ucConfirmRule, tdstNodeInterpret *p_stConfirm,
                              long lBegin, tdstNodeInterpret *p_stSetup, long lSetup)
 {
     tdstNodeInterpret *p_stNew;
@@ -1785,7 +1786,7 @@ static ACP_tdxBool fn_bIsChoice(tdstNodeInterpret *p_stTree, long lThen, long lV
 
 /* The control page's confirm rule: the rule with the calibration screen's text in a block
    "If <selected entry> = 1 Then"; *p_lChoice its If */
-static ACP_tdxBool fn_bFindControlConfirm(AI_tdstScriptAI *p_stIntell, AI_tdstComport **p_p_stControl,
+static ACP_tdxBool fn_bFindControlConfirm(tdstScriptAI *p_stIntell, tdstComport **p_p_stControl,
                                           unsigned char *p_ucRule, long *p_lChoice)
 {
     unsigned long c;
@@ -1793,7 +1794,7 @@ static ACP_tdxBool fn_bFindControlConfirm(AI_tdstScriptAI *p_stIntell, AI_tdstCo
 
     for (c = 0; c < p_stIntell->ulNbComport; c++)
     {
-        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+        tdstComport *p_stComport = (tdstComport *)p_stIntell->p_stComport + c;
 
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
@@ -1818,7 +1819,7 @@ static ACP_tdxBool fn_bFindControlConfirm(AI_tdstScriptAI *p_stIntell, AI_tdstCo
 }
 
 /* The rule of the comport whose tree changes to behaviour p_stTo, -1 if none */
-static long fn_lFindRuleTo(AI_tdstComport *p_stComport, AI_tdstComport *p_stTo)
+static long fn_lFindRuleTo(tdstComport *p_stComport, tdstComport *p_stTo)
 {
     unsigned char r;
     long l;
@@ -1838,14 +1839,14 @@ static long fn_lFindRuleTo(AI_tdstComport *p_stComport, AI_tdstComport *p_stTo)
 
 /* Every control page setup (a Then block with texts 0x175 and 0x176) gets the pad page's
    entry */
-static void fn_vAddControlEntry(AI_tdstScriptAI *p_stIntell)
+static void fn_vAddControlEntry(tdstScriptAI *p_stIntell)
 {
     unsigned long c;
     unsigned char r;
 
     for (c = 0; c < p_stIntell->ulNbComport; c++)
     {
-        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+        tdstComport *p_stComport = (tdstComport *)p_stIntell->p_stComport + c;
 
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
@@ -1872,11 +1873,11 @@ static void fn_vAddControlEntry(AI_tdstScriptAI *p_stIntell)
 
 /* p_stConfirm, lBegin, p_stSetup, lSetup: the options page's confirm rule and its control
    setup, as fn_vPatchMenuModel found them */
-static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOptions, tdstNodeInterpret *p_stConfirm,
+static void fn_vPatchPadPage(tdstScriptAI *p_stIntell, tdstComport *p_stOptions, tdstNodeInterpret *p_stConfirm,
                              long lBegin, tdstNodeInterpret *p_stSetup, long lSetup)
 {
     tdstPage *p_stPage = &gs_stPadButtons;
-    AI_tdstComport *p_stControl;
+    tdstComport *p_stControl;
     tdstNodeInterpret *p_stControlConfirm, *p_stBranch, *p_stNew;
     unsigned char ucConfirmRule, r;
     long lChoice, lBack, lNb, l;
@@ -1945,7 +1946,7 @@ static void fn_vPatchPadPage(AI_tdstScriptAI *p_stIntell, AI_tdstComport *p_stOp
    same without the button test (every frame), 0x171 called with szRefresh: the procedure
    skips the setup unless the page is to be drawn again */
 static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, tdstNodeInterpret *p_stConfirm, long lBegin,
-                                      tdstNodeInterpret *p_stSetup, long lSetup, AI_tdstScriptAI *p_stIntell,
+                                      tdstNodeInterpret *p_stSetup, long lSetup, tdstScriptAI *p_stIntell,
                                       char *szRefresh)
 {
     long lChoice = (p_stPage->lNbEntries > 1) ? 5 : 0;
@@ -2008,10 +2009,10 @@ static ACP_tdxBool fn_bAddConfirmRule(tdstPage *p_stPage, tdstNodeInterpret *p_s
     return TRUE;
 }
 
-static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
+static void fn_vPatchMenuModel(tdstScriptAI *p_stIntell)
 {
     tdstPage *p_stPage = &gs_stPortOptions;
-    AI_tdstComport *p_stOptions;
+    tdstComport *p_stOptions;
     tdstNodeInterpret *p_stConfirm, *p_stSetup;
     unsigned char ucConfirmRule, r;
     long lBegin, lEnd, lSetup, lNb, lWait, lNbWait;
@@ -2070,7 +2071,7 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
     lNbWait = (lWait >= 4 && lWait < lBegin) ? fn_lEndOfArgument(p_stConfirm, lWait + 1, p_stConfirm[lWait].ucDepth) - lWait : 0;
     for (c = 0; c < p_stIntell->ulNbComport; c++)
     {
-        AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+        tdstComport *p_stComport = (tdstComport *)p_stIntell->p_stComport + c;
         for (r = 0; r < p_stComport->ucNbRules; r++)
         {
             tdstNodeInterpret *p_stTree = p_stComport->p_stRules[r].p_stNodeInterpret, *p_stNew;
@@ -2103,10 +2104,10 @@ static void fn_vPatchMenuModel(AI_tdstScriptAI *p_stIntell)
 
 /*----------------------------------------------------------------------------------------*/
 /* The menu actor: the one whose behaviours call procedure 0x171 with a web address */
-static AI_tdstScriptAI *fn_p_stFindMenuModel(HIE_tdstSuperObject *p_stSO)
+static tdstScriptAI *fn_p_stFindMenuModel(HIE_tdstSuperObject *p_stSO)
 {
     HIE_tdstSuperObject *p_stChild;
-    AI_tdstScriptAI *p_stFound;
+    tdstScriptAI *p_stFound;
 
     if (p_stSO == NULL)
         return NULL;
@@ -2117,13 +2118,13 @@ static AI_tdstScriptAI *fn_p_stFindMenuModel(HIE_tdstSuperObject *p_stSO)
 
         if (p_stBrain != NULL && p_stBrain->p_stMind != NULL && p_stBrain->p_stMind->p_stAIModel != NULL)
         {
-            AI_tdstScriptAI *p_stIntell = p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell;
+            tdstScriptAI *p_stIntell = p_stBrain->p_stMind->p_stAIModel->p_stScriptAIIntell;
             unsigned long c;
             unsigned char r;
 
             for (c = 0; p_stIntell != NULL && c < p_stIntell->ulNbComport; c++)
             {
-                AI_tdstComport *p_stComport = (AI_tdstComport *)p_stIntell->p_stComport + c;
+                tdstComport *p_stComport = (tdstComport *)p_stIntell->p_stComport + c;
                 for (r = 0; r < p_stComport->ucNbRules; r++)
                 {
                     if (fn_lFindWebsiteCall(p_stComport->p_stRules[r].p_stNodeInterpret) >= 0)
@@ -2142,7 +2143,7 @@ static AI_tdstScriptAI *fn_p_stFindMenuModel(HIE_tdstSuperObject *p_stSO)
 
 void GAM_fn_vAdvancedSettingsAfterLoad(void)
 {
-    AI_tdstScriptAI *p_stIntell;
+    tdstScriptAI *p_stIntell;
 
     fn_vReadDreamcastLevels();
 #if defined(RAYMAN2_WIDESCREEN)

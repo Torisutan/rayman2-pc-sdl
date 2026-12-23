@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GliDX6vf/GliDX6vf_State.h"
+#include "GliDX6vf/GliDX6vf_Com.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,14 +33,16 @@ typedef struct GLI_tdstZListe_
     unsigned char *p_ucAllocBase;
 } GLI_tdstZListe;
 
+#define M_ZList ((GLI_tdstZListe *)GLI_g_GliBigGlobals->p_TheZListe)
+
 /* 0x100011b0 */
-void __cdecl GLI_InsertListNode(unsigned int param_1);
+void __cdecl GLI_InsertListNode(unsigned long ulKey);
 
 /* 0x100012f0 */
-void __cdecl GLI_ResetStagingCursor(void);
+void __cdecl GLI_BeforeDraw(void);
 
 /* 0x10001300 */
-void __cdecl GLI_FlushStagedPrimitives(void);
+void __cdecl GLI_AfterDraw(void);
 
 /* 0x100013f0 */
 void __cdecl GLI_DrawStagedLine(void);
@@ -52,7 +54,7 @@ void __cdecl GLI_CopyStagedBlock60(const void *src);
 void __cdecl GLI_CopyStagedBlockC0(const void *src);
 
 /* 0x10001340 */
-void __cdecl GLI_FinalizeSpriteStaging(void);
+void __cdecl GLI_DrawQuad(void);
 
 /* 0x100014a0 */
 void __cdecl GLI_AppendTrianglePipelineTerminal(void);
@@ -61,20 +63,18 @@ void __cdecl GLI_AppendTrianglePipelineTerminal(void);
 void __cdecl GLI_ResetClipPipeline(void);
 
 /* 0x10001560 */
-void __cdecl GLI_SnapshotClipWindow(void);
+void __cdecl GLI_ReComputeClippingMask(void);
 
 void __cdecl GLI_PipelineTerminal(void);
 
 /* 0x10006290 */
-void __cdecl GLI_SendSpriteTrianglesViaClip(unsigned int *param_1, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals);
+void __cdecl GLI_DRV_xSendSpriteToClip_TRIANGLES(unsigned int *param_1, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals);
 
-/* 0x100092c0 */ void GLI_ApplyViewingListInitialRenderState(void);
-/* 0x10009300 */ void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3dEngine *ctx);
+/* 0x100092c0 */ void GLI_fn_vSetRenderParametersBeforeTransparencyFace(void);
+/* 0x10009300 */ void GLI_vDoTransparentTextureSelection(GLI_tdstInternalGlobalValuesFor3dEngine *ctx);
 
 /* 0x10001050 */
-unsigned int __cdecl GLI_InterpolatePackedColor(unsigned int param_1,
-                                                 unsigned int param_2,
-                                                 float param_3);
+unsigned long __cdecl GLI_InterpolatePackedColor(unsigned long ulColor1, unsigned long ulColor2, float xT);
 
 /* 0x10002a90 */ void __cdecl GLI_PL_BackfaceCull(void);
 /* 0x10002c50 */ void __cdecl GLI_PL_XYGate(void);

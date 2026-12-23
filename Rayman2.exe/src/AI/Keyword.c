@@ -1,11 +1,11 @@
 #include <stdio.h>
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/CFast.h"
 #include "AI/ProtKey.h"
 #include "ERM/CpaError.h"
 #include "AI/AI_Erm.h"
 #include "AI/AIMacros.h"
-#include "AI/AI_globals.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "AI/ActConst.h"
 #include "AI/StrIntel.h"
 #include "AI/EnumKey.h"
@@ -95,6 +95,9 @@ tdstNodeInterpret *__cdecl fn_p_stThenKeyWord(
 {
   return fn_p_stIntelligenceEvalTreeEngine(p_SuperObjPerso, p_stTree, p_stValue);
 }
+
+tdstNodeInterpret *__cdecl fn_p_stSkipThenElseParameter(
+    tdstNodeInterpret *p_stTree, tdstNodeInterpret *p_stTreeInit);
 
 /* 0x00489170 */
 tdstNodeInterpret *__cdecl fn_p_stElseKeyWord(
@@ -250,7 +253,7 @@ tdstNodeInterpret *__cdecl fn_p_stEngineGotoKeyWord(
 	else
 		if (lValue < 0)
 		{
-			tdstNodeInterpret *p_stBeginTree = AI_M_GetNodeInterpret(AI_M_GetRuleN(g_p_stIntelligence, g_ucNRule));
+			tdstNodeInterpret *p_stBeginTree = M_GetNodeInterpret(M_GetRuleN(g_p_stIntelligence, g_ucNRule));
 			p_stTempTree = p_stTree+lValue;
 			if (p_stTempTree < p_stBeginTree)
 			{

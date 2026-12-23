@@ -2,12 +2,16 @@
 #include <string.h>
 #include <stddef.h>
 #include "COL/CollGOCo.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
-#include "DNM/DNM_types.h"
-#include "GAM/GAM_types.h"
-#include "GAM/GAM_globals.h"
+#include "MEC.h"
+#include "GAM.h"
 #include "MEC/MECTools.h"
 #include "GMT/GmtFunct.h"
 

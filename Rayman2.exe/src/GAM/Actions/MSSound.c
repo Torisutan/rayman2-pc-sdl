@@ -1,5 +1,5 @@
 #define D_MSSound_StructureDefine
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "SND/SND.h"
 #include "SND/sound3D.h"
 #include "GAM/Actions/MSSound.h"
@@ -94,7 +94,7 @@ void __cdecl fn_vMSSoundFree(struct tdstEngineObject_ *p_stObject)
 
 #include "GAM/InitEnum.h"
 
-void __cdecl fn_vMSSoundSavedValueSAI(void *h_MSSound);
+void __cdecl fn_vMSSoundSavedValueSAI(MS_tdxHandleToMSSound h_MSSound);
 
 /* 0x00415800 */
 void __cdecl fn_vMSSoundInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
@@ -180,7 +180,7 @@ void __cdecl fn_vMSSoundFreeInitValueSAI(MS_tdxHandleToMSSound h_MSSound)
     SAI_fn_bRemoveValueFromTable((void *)&h_MSSound->stRollOff.rDistBackGround, C_Sound_SAIInitFlags);
 }
 
-void __cdecl fn_vMSSoundSavedValueSAI(void *h_MSSound)
+void __cdecl fn_vMSSoundSavedValueSAI(MS_tdxHandleToMSSound h_MSSound)
 {
     (void)h_MSSound;
 }

@@ -1,15 +1,14 @@
 #define D_Micro_StructureDefine
 #define D_Micro_VariableDefine
 
+#include "GAM/STRUCTUR/MemGame.h"
 #include <string.h>
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "SND/SND.h"
-#include "GAM/GAM_globals.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
-#include "DNM/DNM_types.h"
-#include "DNM/DNM.h"
+#include "MEC.h"
 #include "MEC/DNMRepor.h"
 #include "SND/sndreal.h"
 

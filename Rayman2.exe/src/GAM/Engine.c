@@ -1,29 +1,34 @@
 #include <stdio.h>
 #include <string.h>
-#include "AI/AI_globals.h"
-#include "MMG/SNA_reloc.h"
-#include "MMG/MMG_globals.h"
-#include "AI/AI_types.h"
-#include "GAM/GAM_globals.h"
+#include "MMG/Specif/PC_SNAReloc.h"
+#include "MMG/Specif/PC_Init.h"
+#include "AI.h"
 #include "GAM/GamOpt.h"
 #include "GAM/ZeMem.h"
 #include "GAM/ObjType.h"
 #include "GAM/GameEng.h"
 #include "GAM/Specif/PC_Session.h"
-#include "MGT/MGT_globals.h"
-#include "GAM/GAM_types.h"
+#include "MGT/Specif/PC_MGT.h"
+#include "GAM.h"
 
+#include "MMG/Specif/PC_DscFile.h"
 #include "GAM/TextFrmt.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "ERM/CpaError.h"
 
 #include "GAM/Specif/PC_WinMain.h"
 
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GAM/PlayAnim.h"
 #include "SAI/SAI.h"
 #include "GLI/Init_Gli.h"
@@ -36,7 +41,7 @@
 #include "FON/fonfont.h"
 
 #include "AGO/AGO_pub.h"
-#include "FIL/File.h"
+#include "FIL/FIL_Pub.h"
 #include "GAM/Always.h"
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"
@@ -47,10 +52,10 @@
 #include "GAM/PlayAnim/Interpol/a3x_mem.h"
 #include "IPT/IPT_Str.h"
 
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
 
 #include "MTH/MTH_fopt.h"
-#include "GLI/ui_state.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "SND/sound3D.h"
 #include "SND/sndldbin.h"
 
@@ -67,11 +72,10 @@
 
 #include "GEO/GeoMem.h"
 
-#include "IPT/IPT_globals.h"
+#include "IPT/IPT_Str.h"
 
 #include "INO/INO.h"
 
-#include "GLI/CdFileLoader.h"
 #include "GAM/Family.h"
 #include "FON/FonPub.h"
 
@@ -130,30 +134,30 @@ void fn_vChooseTheGoodInit(void)
         int           lRNGCount = g_stEngineStructure.ucNumberOfLevels;
         int           lSeed;
 
-        /* 0x404739 */
         if (lRNGCount != 0)
         {
             lSeed = MMG_g_ulLCGState;
             MMG_PC_M_vStepLcgSeed(lSeed);
-            SNA_g_ucNextRelocationTableToLoad = (unsigned char)(lSeed % lRNGCount);
+            lRNGCount = lSeed % lRNGCount;
         }
         else
         {
             lSeed = MMG_g_ulLCGState;
-            SNA_g_ucNextRelocationTableToLoad = 0;
+            lRNGCount = 0;
         }
+        SNA_g_ucNextRelocationTableToLoad = (unsigned char)lRNGCount;
         MMG_PC_M_vStepLcgSeed(lSeed);
         SNA_PC_g_ucNextRelocationTableKind = (unsigned char)(lSeed % 3);
-        MMG_PC_M_vStepLcgSeed(lSeed);
         MMG_g_ulLCGState = lSeed;
-        SNA_g_ulTableIndex = 0;
-        GAM_PC_g_ucAlwaysSpawnCounter = (unsigned char)(lSeed % 0x14);
+        MMG_PC_M_vStepLcg();
+        SNA_g_dwNumberOfRelocationTableLoaded = 0;
+        GAM_PC_g_ucAlwaysSpawnCounter = (unsigned char)((int)MMG_g_ulLCGState % 20);
 #else
         /* Copy protection removed: every relocation table is read from its first copy in
            LEVELS0.DAT (load key byte 2 = 0); bytes 0 and 1 are set before each load. */
         SNA_g_ucNextRelocationTableToLoad = 0;
         SNA_PC_g_ucNextRelocationTableKind = 0;
-        SNA_g_ulTableIndex = 0;
+        SNA_g_dwNumberOfRelocationTableLoaded = 0;
         GAM_PC_g_ucAlwaysSpawnCounter = 0;
 #endif /* RAYMAN2_NO_PROTECTION */
 
@@ -228,6 +232,13 @@ void fn_vChooseTheGoodDesInit(void)
         return;
     }
 }
+
+/* 0x004013e0 */
+void *fn_hGetDrawSemaphore(void);
+
+GLD_tdhDevice fn_hGetGLDDevice(unsigned long _ulValue);
+
+GLD_tdhViewport fn_hGetGLDViewport(unsigned long _ulValue);
 
 #if defined(RAYMAN2_HIGH_FRAMERATE) && defined(RAYMAN2_REGRESS)
 #include "app/regress.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "cpa_expt.h"
 
 #define COL_C_xXMinYMinZMin 0

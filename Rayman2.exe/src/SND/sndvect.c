@@ -1,4 +1,5 @@
 #include "SND/SND.h"
+#include "SND/sndvect.h"
 
 /* 0x0045B290 */
 SndReal SND_CALL SND_fn_rNormeVectorSnd(SndVector *v)
@@ -57,5 +58,7 @@ void SND_CALL SND_fn_vProduitVectorSnd(SndVector *v1, SndVector *v2, SndVector *
     v->x = SND_fn_rMulRealRealSnd(v1->y, v2->z) - lA;
     lA = SND_fn_rMulRealRealSnd(v1->x, v2->z);
     v->y = SND_fn_rMulRealRealSnd(v1->z, v2->x) - lA;
-    v->z = SND_fn_rMulRealRealSnd(v1->x, v2->y) - SND_fn_rMulRealRealSnd(v1->y, v2->x);
+    lA = SND_fn_rMulRealRealSnd(v1->x, v2->y);
+    lA -= SND_fn_rMulRealRealSnd(v1->y, v2->x);
+    v->z = lA;
 }

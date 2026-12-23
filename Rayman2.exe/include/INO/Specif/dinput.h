@@ -5,8 +5,7 @@
 #define DIRECTINPUT_VERSION         0x0500
 #endif
 
-/* 0x0049CEB0 */
-DEFINE_GUID(IID_IDirectInputDevice2A,0x5944E682,0xC92E,0x11CF,0xBF,0xC7,0x44,0x45,0x53,0x54,0x00,0x00);
+DEFINE_GUID(IID_IDirectInputDevice2A,0x5944E682,0xC92E,0x11CF,0xBF,0xC7,0x44,0x45,0x53,0x54,0x00,0x00);	/* 0x0049CEB0 */
 
 typedef struct DIENVELOPE {
     DWORD dwSize;
@@ -118,9 +117,9 @@ typedef struct _DIDATAFORMAT {
 } DIDATAFORMAT, *LPDIDATAFORMAT;
 typedef const DIDATAFORMAT *LPCDIDATAFORMAT;
 
-extern const DIDATAFORMAT c_dfDIMouse;
-extern const DIDATAFORMAT c_dfDIKeyboard;
-extern const DIDATAFORMAT c_dfDIJoystick;
+extern const DIDATAFORMAT c_dfDIMouse;		/* 0x00497AB0 */
+extern const DIDATAFORMAT c_dfDIKeyboard;	/* 0x00498AD0 */
+extern const DIDATAFORMAT c_dfDIJoystick;	/* 0x00498DB0 */
 
 typedef struct DIDEVICEOBJECTINSTANCEA {
     DWORD   dwSize;

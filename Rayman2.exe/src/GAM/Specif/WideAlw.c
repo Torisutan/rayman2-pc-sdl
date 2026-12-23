@@ -27,7 +27,7 @@
 
 #include "GAM/Always.h"
 #include "GAM/Specif/PC_Session.h"
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/AI_Struc.h"
 #include "AI/ActTable.h"
 #include "AI/DsgMem.h"
@@ -86,7 +86,7 @@ unsigned long fn_ulGetSizeOfMindWithoutAIModel(AI_tdxHandleToMind p_stMind)
     /* DsgMem */
     if (p_stMind->p_stAIModel != NULL && AI_M_GetDsgVarModel(p_stMind) != NULL && M_GetDsgVarSize(p_stMind) != 0)
     {
-        ulSize += sizeof(AI_tdstDsgMem);
+        ulSize += sizeof(tdstDsgMem);
         ulSize += M_GetDsgVarSize(p_stMind);
         if (M_GetDsgMem(p_stMind) != NULL && M_GetDsgMemBufferInit(p_stMind) != NULL)
             ulSize += M_GetDsgVarSize(p_stMind);

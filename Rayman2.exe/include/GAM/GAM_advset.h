@@ -10,7 +10,7 @@
 
 #ifdef RAYMAN2_ADVANCED_SETTINGS
 
-#include "AI/AI_types.h"
+#include "AI.h"
 
 /* The fork's texts: handles in the language range (below FON_C_HandleOffsetForCommonLanguage)
    that no language table reaches (each holds at most 1090) */

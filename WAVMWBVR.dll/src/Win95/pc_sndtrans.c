@@ -9,6 +9,7 @@
 #include "sndres.h"
 #define DLLWAV_MODULE
 #include "sndxd.h"
+#include "snd_pc.h"
 
 typedef struct _SND_pc_tdstTransBlock *SND_pc_p_tdstTransBlock;
 

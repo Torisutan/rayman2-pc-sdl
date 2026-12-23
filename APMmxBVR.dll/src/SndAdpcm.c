@@ -24,38 +24,45 @@
 
 #include "sndres.h"
 #include "sndhard.h"
+#include "sndxd.h"
+#include "sndwave.h"
+#include "sndxdwav.h"
 #include "sndadpcm_pc.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#if defined(WIN32)
+#include <process.h>
+#endif /* WIN32 */
 
 #line 25 "SndAdpcm.c"
 
 
-static SND_PC_tdstCriticalSection	SND_pc_s_stCriticalSectionADPCM;						/* 0x100163D0 */
-static char						SND_pc_s_a_cStreamBuffer[SND_pc_C_lStreamBufferSize];	/* 0x100163E8 */
-static SND_pc_tdstVoiceADPCM	*SND_pc_s_a_pstHandle[SND_pc_C_lNbVoicesADPCM];		/* 0x10024E48 */
-static unsigned long			SND_pc_s_ulNbThemeVoices;								/* 0x10024EC0 */
-static unsigned long			SND_pc_s_ulNbVoices;									/* 0x10024EC4 */
-static SND_tdxHandle			SND_pc_s_lBufferStream;									/* 0x10024EC8 */
-static unsigned long			SND_pc_s_ulNbSamplesStream;								/* 0x10024ECC */
-static unsigned long			SND_pc_s_ulTimeStream;									/* 0x10024ED0 */
-static long						SND_pc_s_a_lMixBuffer[2 * SND_pc_C_lMixBufferSamples];	/* 0x10024ED8 */
-static char						SND_pc_s_szError[256];									/* 0x1002AC98 */
-static SndBool					SND_pc_s_bInCallbackStream;								/* 0x1002AD98 */
-static long						SND_pc_s_a_lDecodeBuffer[2 * SND_pc_C_lMixBufferSamples * 32];	/* 0x1002ADA0 */
-static SND_pc_tdstVoiceADPCM	SND_pc_s_stFadeVoice;									/* 0x100E65A0 */
-static SND_pc_tdstHeaderADPCM	SND_pc_s_stStreamHeader;								/* 0x100E6688 */
-static SndBool					SND_pc_s_bInMix;										/* 0x100E66EC */
-static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stThemeVoice[SND_pc_C_lNbThemeVoicesADPCM];	/* 0x100E66F0 */
-static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stVoice[SND_pc_C_lNbVoicesADPCM];			/* 0x100E67D8 */
-static SndBool					SND_pc_s_bPausedADPCM;									/* 0x100E8290 */
-static SND_tdxHandle			SND_pc_s_lBufferMemory;									/* 0x100E8298 */
-static unsigned long			SND_pc_s_ulNbSamplesMemory;								/* 0x100E829C */
-static unsigned long			SND_pc_s_ulTimeMemory;									/* 0x100E82A0 */
-static SndBool					SND_pc_s_bReverseStereoADPCM;							/* 0x100E82A4 */
-static SndBool					SND_pc_s_bInitADPCM;									/* 0x100E82A8 */
-static SndBool					SND_pc_s_bInCallbackMemory;								/* 0x100E82AC */
+static SND_PC_tdstCriticalSection	SND_pc_s_stCriticalSectionADPCM = {0};					/* 0x100163D0 */
+static char						SND_pc_s_a_cStreamBuffer[SND_pc_C_lStreamBufferSize] = {0};	/* 0x100163E8 */
+static SND_pc_tdstVoiceADPCM	*SND_pc_s_a_pstHandle[SND_pc_C_lNbVoicesADPCM] = {0};	/* 0x10024E48 */
+static unsigned long			SND_pc_s_ulNbThemeVoices = 0;							/* 0x10024EC0 */
+static unsigned long			SND_pc_s_ulNbVoices = 0;								/* 0x10024EC4 */
+static SND_tdxHandle			SND_pc_s_lBufferStream = 0;								/* 0x10024EC8 */
+static unsigned long			SND_pc_s_ulNbSamplesStream = 0;							/* 0x10024ECC */
+static unsigned long			SND_pc_s_ulTimeStream = 0;								/* 0x10024ED0 */
+static long						SND_pc_s_a_lMixBuffer[2 * SND_pc_C_lMixBufferSamples] = {0};	/* 0x10024ED8 */
+static char						SND_pc_s_szError[256] = {0};							/* 0x1002AC98 */
+static SndBool					SND_pc_s_bInCallbackStream = FALSE;						/* 0x1002AD98 */
+static long						SND_pc_s_a_lDecodeBuffer[2 * SND_pc_C_lMixBufferSamples * 32] = {0};	/* 0x1002ADA0 */
+static SND_pc_tdstVoiceADPCM	SND_pc_s_stFadeVoice = {0};								/* 0x100E65A0 */
+static SND_pc_tdstHeaderADPCM	SND_pc_s_stStreamHeader = {0};							/* 0x100E6688 */
+static SndBool					SND_pc_s_bInMix = FALSE;								/* 0x100E66EC */
+static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stThemeVoice[SND_pc_C_lNbThemeVoicesADPCM] = {0};	/* 0x100E66F0 */
+static SND_pc_tdstVoiceADPCM	SND_pc_s_a_stVoice[SND_pc_C_lNbVoicesADPCM] = {0};		/* 0x100E67D8 */
+static SndBool					SND_pc_s_bPausedADPCM = FALSE;							/* 0x100E8290 */
+static long						SND_pc_s_lE8294 = 0;									/* 0x100E8294 */
+static SND_tdxHandle			SND_pc_s_lBufferMemory = 0;								/* 0x100E8298 */
+static unsigned long			SND_pc_s_ulNbSamplesMemory = 0;							/* 0x100E829C */
+static unsigned long			SND_pc_s_ulTimeMemory = 0;								/* 0x100E82A0 */
+static SndBool					SND_pc_s_bReverseStereoADPCM = FALSE;					/* 0x100E82A4 */
+static SndBool					SND_pc_s_bInitADPCM = FALSE;							/* 0x100E82A8 */
+static SndBool					SND_pc_s_bInCallbackMemory = FALSE;						/* 0x100E82AC */
 
 /* 0x10011030 */
 long SND_pc_g_lSizeOfVoicesADPCM = sizeof(SND_pc_s_a_stVoice);
@@ -214,9 +221,8 @@ long FUN_100013a0(tdstBlockResourceMem *p_stRes,SampleParam *par,SND_td_pfn_vSou
 {
 	SND_pc_tdstVoiceADPCM	**pp_stHandle;
 	SND_pc_tdstVoiceADPCM	*p_stVoice;
-	SND_pc_tdstVoiceADPCM	*p_stLast;
+	tdstBlockResourceMem	*p_stCurRes;
 	SndBool					bFound;
-	SndBool					bReuse;
 	unsigned long			i;
 	SND_pc_tdstVoiceADPCM	*p_stNextVoice;
 	SND_pc_tdstHeaderADPCM	*p_stHeader;
@@ -238,43 +244,43 @@ long FUN_100013a0(tdstBlockResourceMem *p_stRes,SampleParam *par,SND_td_pfn_vSou
 		if (lErr)
 			return lErr;
 	}
+	p_stVoice = SND_pc_s_a_stVoice;
 	bFound = FALSE;
-	bReuse = FALSE;
-	p_stLast = &SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices];
-	for (p_stVoice = SND_pc_s_a_stVoice; !bFound && p_stVoice < p_stLast; p_stVoice++)
+	while (!bFound && p_stVoice < &SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices])
 	{
 		if (!p_stVoice->bActive)
 		{
 			if (p_stNextRes && p_stVoice->bTheme)
-				bReuse = bFound = TRUE;
+				bFound = TRUE;
 			if (!p_stNextRes && !p_stVoice->bTheme)
-				bReuse = bFound = TRUE;
+				bFound = TRUE;
 		}
-		if (bFound)
-			break;
+		if (!bFound)
+			p_stVoice++;
 	}
-	if (bFound)
-		pp_stHandle = p_stVoice->pp_stHandle;
-	else
+	if (!bFound)
 	{
 		pp_stHandle = SND_pc_s_a_pstHandle;
 		while (*pp_stHandle)
 			pp_stHandle++;
-		p_stVoice = p_stLast;
+		p_stVoice = &SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices];
 	}
+	else
+		pp_stHandle = p_stVoice->pp_stHandle;
 	*pp_stHandle = p_stVoice;
 	i = 0;
+	p_stCurRes = p_stRes;
 	do
 	{
 		memset(p_stVoice,0,sizeof(SND_pc_tdstVoiceADPCM));
 		if (p_stNextRes)
 			p_stVoice->bTheme = TRUE;
-		lErr = FUN_10001fc0(p_stVoice,pp_stHandle,p_stRes,fn_callback,par_callback);
+		lErr = FUN_10001fc0(p_stVoice,pp_stHandle,p_stCurRes,fn_callback,par_callback);
 		if (lErr)
 			goto fail;
 		if (i == 0)
 		{
-			lErr = FUN_10001cb0(p_stVoice,p_stRes,&p_stHeader);
+			lErr = FUN_10001cb0(p_stVoice,p_stCurRes,&p_stHeader);
 			if (lErr)
 				goto fail;
 			p_stVoice->ulTime = ulTime;
@@ -290,14 +296,14 @@ long FUN_100013a0(tdstBlockResourceMem *p_stRes,SampleParam *par,SND_td_pfn_vSou
 				if (lErr)
 					goto fail;
 				p_stVoice->p_stNext = p_stNextVoice;
-				p_stHeader = (SND_pc_tdstHeaderADPCM *)p_stNextRes->uRes.stSample.uData.stMem.pvPtrFirst;
-				p_stRes = p_stNextRes;
+				p_stCurRes = p_stNextRes;
 				p_stVoice = p_stNextVoice;
+				p_stHeader = (SND_pc_tdstHeaderADPCM *)p_stCurRes->uRes.stSample.uData.stMem.pvPtrFirst;
 			}
 		}
 	} while (p_stNextRes && i < 2);
 	*ppp_stHandle = pp_stHandle;
-	if (!bReuse)
+	if (!bFound)
 		SND_pc_s_ulNbVoices++;
 	return 0;
 
@@ -336,15 +342,13 @@ long SND_pc_fn_lStopVoiceADPCM(SND_pc_tdstVoiceADPCM **pp_stHandle)
 		pp_stSlot++;
 	} while (pp_stSlot < &SND_pc_s_a_pstHandle[SND_pc_C_lNbVoicesADPCM]);
 	if (p_stVoice == &SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices - 1])
-	{
 		memset(p_stVoice,0,sizeof(SND_pc_tdstVoiceADPCM));
-		SND_pc_s_ulNbVoices--;
-		return 0;
+	else
+	{
+		memmove(p_stVoice,p_stVoice + 1,(char *)&SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices - 1] - (char *)p_stVoice);
+		memset(&SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices - 1],0,sizeof(SND_pc_tdstVoiceADPCM));
 	}
-	memmove(p_stVoice,p_stVoice + 1,(char *)&SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices - 1] - (char *)p_stVoice);
-	p_stVoice = &SND_pc_s_a_stVoice[SND_pc_s_ulNbVoices - 1];
 	SND_pc_s_ulNbVoices--;
-	memset(p_stVoice,0,sizeof(SND_pc_tdstVoiceADPCM));
 	return 0;
 }
 
@@ -653,14 +657,14 @@ long FUN_10001dc0(SND_pc_tdstVoiceADPCM *p_stVoice,SampleParam *par)
 	float	fRatio;
 	long	lPan;
 
-	if (p_stVoice->uwFreq == 22050)
-		fRatio = 1.0f;
-	else
+	if (p_stVoice->uwFreq != 22050)
 	{
 		fRatio = p_stVoice->uwFreq * (1.0f / 22050.0f);
 		if (fRatio == 0.0f)
 			fRatio = 1.0f;
 	}
+	else
+		fRatio = 1.0f;
 	if (p_stVoice->bPitchable)
 		p_stVoice->ulStep = (unsigned long)((unsigned long)(par->Freq >> 7) * fRatio);
 	else
@@ -1026,10 +1030,7 @@ long FUN_100025a0(SND_pc_tdstHeaderADPCM *p_stHeader,void *p_vDest)
 				SND_pc_fn_vDecodeMonoADPCM(p_stHeader->ulNbSamples,&p_cSrc,&p_lOut,&stState);
 			}
 			else
-			{
-				p_lEnd = p_lOut;
 				lErr = 0x11;
-			}
 		}
 		else
 		{
@@ -1042,10 +1043,7 @@ long FUN_100025a0(SND_pc_tdstHeaderADPCM *p_stHeader,void *p_vDest)
 				SND_pc_fn_vDecodeStereoADPCM(p_stHeader->ulNbSamples,&p_cSrc,&p_lOut,&stState);
 			}
 			else
-			{
-				p_lEnd = p_lOut;
 				lErr = 0x11;
-			}
 		}
 		if (lErr != 0x11)
 		{

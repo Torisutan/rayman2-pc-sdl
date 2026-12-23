@@ -11,7 +11,7 @@
 
 #include <string.h>
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/cineinfo.h"
 #include "GAM/Specif/WideLoad.h"
 

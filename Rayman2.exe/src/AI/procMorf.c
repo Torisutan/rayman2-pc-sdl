@@ -1,8 +1,12 @@
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/ProtProc.h"
 #include "GAM/GameEng.h"
 #include "AI/StrIntel.h"
 #include "AI/EnumType.h"
-#include "GMT/GMT_types.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
 #include "GAM/Actions/CollSet.h"
 #include "ERM/CpaError.h"
 #include <ctype.h>
@@ -10,17 +14,16 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "MMG/MMG_globals.h"
-#include "AI/AI_globals.h"
+#include "MMG/CpaMmg.h"
 #include "AI/GSParam.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/StdGame.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/cineinfo.h"
 #include "GAM/ToolCam.h"
 #include "AI/CAM_Tool.h"
 #include "GAM/TYPECAM.H"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "GAM/Actions/MSMag.h"
 #include "GAM/Actions/MSWay.h"
 #include "GAM/Actions/MSPrtSrc.h"
@@ -32,20 +35,18 @@
 #include "GAM/Caps.h"
 #include "GLI/Proj.h"
 #include "GLI/light.h"
-#include "GLI/GLI_globals.h"
-#include "GAM/GAM_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GAM/Micros.h"
 #include "MEC/MECPfm.h"
 #include "AI/WPgraphe.h"
 #include "GAM/Actions/MSlight.h"
 #include "AI/CAM_Tool.h"
 #include "GEO/GeoObj.h"
-#include "MEC/MEC.h"
 #include "MEC/DNMSurSt.h"
 #include "MEC/MECTools.h"
 #include "GMT/GmtFunct.h"
 #include "SCT/Sector.h"
-#include "MTH/MTH_xNeg.h"
+#include "MTH/MTH_flt.h"
 #if defined(RAYMAN2_LANGUAGE_ONCE)
 #include "GAM/GAM_langonce.h"
 #endif
@@ -70,7 +71,17 @@
 #include "GAM/Actions/3dData.h"
 
 #include "AI/AITools.h"
-#include "PRT/PRT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "MTH/MTH3D.h"
+#include "MTH/MTH2D.h"
+#include "GEO.h"
+#include "POS.h"
+#include "PRT/PrtSrc.h"
+#include "PRT/PrtSyst.h"
+#include "PRT/PointPrt.h"
+#include "PRT/SegmtPrt.h"
+#include "PRT/SprtPrt.h"
 
 #include "AI/CFast.h"
 #define AI_M_ucGetProcedureUltra(eProcedureId)   (a_stProcedureTable[eProcedureId].bUltraProcedureFlag)
@@ -88,7 +99,7 @@
 #define AI_C_ACTION_CHANGE_COMPORT            8
 
 #include "GAM/PlayAnim/PlayAnim.h"
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 
 #include "GAM/Objinit.h"
 
@@ -143,8 +154,6 @@
 #include "GAM/Micros.h"
 
 #include "SND/sndldbin.h"
-
-#include "GLI/Brightness.h"
 
 #define C_Pad_DefaultXMinCalibration -50
 #define C_Pad_DefaultXMaxCalibration 50
@@ -260,5 +269,5 @@ tdstNodeInterpret *__cdecl fn_p_stMorphing(
 }
 
 #include "IPO/IPOHandl.h"
-#include "IPO/IPOProto.h"
+#include "IPO/IPOFunct.h"
 #include "PO/POProto.h"

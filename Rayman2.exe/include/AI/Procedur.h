@@ -7,10 +7,6 @@
 void fn_vInitProcedureEntries(void);
 #endif
 
-extern signed char g_cJoystickXmin;
-extern signed char g_cJoystickXmax;
-extern signed char g_cJoystickYmin;
-extern signed char g_cJoystickYmax;
 extern signed char g_cJoystickXcenter;
 extern signed char g_cJoystickYcenter;
 

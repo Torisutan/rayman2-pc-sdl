@@ -1,16 +1,17 @@
+#include "COL/COL.h"
+#include "PO/POProto.h"
+#include "SND/SND.h"
 #include "AI/CAM_Tool.h"
 #include "GAM/Actions/cineinfo.h"
 #include "GAM/ChanList.h"
-#include "GAM/GAM_types.h"
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
-#include "DNM/DNM_types.h"
+#include "GAM.h"
+#include "SPO.h"
+#include "POS.h"
+#include "MEC.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
-#include "MTH/MTH_xNeg.h"
 #include "AI/CAM_Base.h"
 #include <string.h>
-#include "AI/AI_globals.h"
 #include "AI/AITools.h"
 
 #include "MEC/DNMRepor.h"
@@ -759,6 +760,9 @@ void CAM_fn_vSendParametersToParsing(CAM_tdstUpdateCamera *_p_stStruct)
 		M_xMACDPIDGetCutAngleFactorPos(p_stMACDPID) = M_xMACDPIDGetCutAngleFactorTgt(p_stMACDPID) = MTH_C_ONE;
 	}
 }
+
+/* 0x004A544C */
+extern char cCanTestStatic;
 
 void CAM_fn_vForceBestPosition(HIE_tdstSuperObject *_hCamera)
 {

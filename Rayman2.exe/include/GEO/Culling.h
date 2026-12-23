@@ -7,7 +7,7 @@ extern "C" {
 
 #include "cpa_expt.h"
 #include "GLD/GLD_Pub.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 
 #define GEO_C_lCullingOut				0x00
 #define GEO_C_lCullingLeft			0x01
@@ -18,6 +18,8 @@ extern "C" {
 #define GEO_C_lCullingFar				0x20
 #define GEO_C_lCullingIntersect	0x40
 #define GEO_C_lCullingIn				0x7f
+
+extern float GEO_g_xZFarTransparencyLevel;
 
 extern CPA_EXPORT MTH_tdxReal GEO_xGetZFar( void );
 extern CPA_EXPORT void        GEO_vSetZFar( MTH_tdxReal _xZ );

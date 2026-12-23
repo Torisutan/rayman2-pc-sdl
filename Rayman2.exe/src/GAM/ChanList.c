@@ -2,6 +2,7 @@
 #include "GAM/PlayAnim.h"
 #include "TMP/Tmp_Ext.h"
 #include "MOR/MOR.h"
+#include "GAM/Specif/PC_ChanList.h"
 
 /* 0x004194D0 */
 void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray, unsigned long ulNumberOfChannels)
@@ -248,7 +249,7 @@ ACP_tdxIndex __cdecl fn_hMorphListIndex(CHN_tdxHandleToMorphList hMorphList, uns
     return -1;
 }
 
-void *__cdecl fn_hGetMorphedObjectInChannel(CHN_tdxHandleToMorphList hMorphList, unsigned short uwChannel)
+PO_tdxHandleToPhysicalObject __cdecl fn_hGetMorphedObjectInChannel(CHN_tdxHandleToMorphList hMorphList, unsigned short uwChannel)
 {
     ACP_tdxIndex xIndex = fn_hMorphListIndex(hMorphList, uwChannel);
     return xIndex != -1 ? MOR_fn_hGetMorphedObject(xIndex) : NULL;

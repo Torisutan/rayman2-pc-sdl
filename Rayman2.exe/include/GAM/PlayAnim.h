@@ -1,8 +1,9 @@
 #pragma once
 
 #include <stddef.h>
-#include "ACP/ACP_types.h"
-#include "GAM/GAM_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "GAM.h"
 #include "GAM/STRUCTUR/State.h"
 #include "GAM/ChanList.h"
 #include "GAM/ObjsTbls.h"
@@ -45,10 +46,6 @@ void __cdecl PLA_fn_vRefreshGlobalMatrixUnderCharacter(HIE_tdstSuperObject *_hSp
 void __cdecl PLA_fn_vDoFrame(tdstAnim3d *p_stCurrentAnim, unsigned short uwCurrentFrame,
                              HIE_tdstSuperObject *p_stSuperObject);
 
-/* 0x0040F140 */
-HIE_tdxHandleToSuperObject __cdecl PLA_fn_hFindNextFreeSupObj(void);
-void __cdecl PLA_fn_vReleaseSuperObjectInHeap(HIE_tdxHandleToSuperObject _hSupObj);
-
 void __cdecl PLA_fn_vInitMatrixHeap(void);      /* 0x0040EF60 */
 void __cdecl PLA_fn_vCreateMatrixHeap(void);    /* 0x0040EF80 */
 void __cdecl PLA_fn_vInitSupObjHeap(void);      /* 0x0040F090 */
@@ -65,6 +62,7 @@ void PLA_fn_vBlendAnimations(HIE_tdstSuperObject *_hDynamicWorld, MTH_tdxReal _x
 #endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* 0x0040F840 */
+struct tdstEngineObject_;
 void __cdecl PLA_fn_vDesInitAllChildOfCharacter(HIE_tdstSuperObject *p_stSuperObject,
                                                 struct tdstEngineObject_ *p_stObject);
 

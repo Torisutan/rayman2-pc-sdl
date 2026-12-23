@@ -21,10 +21,9 @@
 
 #include <stddef.h>
 #include <string.h>
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "HIE/HieSpObj.h"
-#include "POS/POS_types.h"
-#include "HIE/HIE_globals.h"
+#include "POS.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Vpt3D.h"
 #include "GAM/Actions/StdGame.h"

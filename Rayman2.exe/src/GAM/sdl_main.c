@@ -22,9 +22,8 @@
 #include <SDL3/SDL_main.h>
 
 #include "GAM/Specif/PC_WinMain.h"
-#include "GAM/GAM_globals.h"
-#include "GAM/GAM_types.h"
-#include "GLI/misc_trivial.h"
+#include "GAM.h"
+#include "GLI.h"
 #include "GLI/Specif/PC_DllInterface.h"
 #include "GLI/Init_Gli.h"
 #include "r2common.h"
@@ -39,6 +38,8 @@
 #include "GAM/GAM_userdir.h"
 #include "GAM/GAM_gamedir.h"
 #include "GAM/GAM_errlog.h"
+#include "GAM/Specif/PC_GameITF.h"
+#include "GAM/Specif/PC_Globals.h"
 #include "FIL/Specif/PC_Ini.h"
 #include "PRF.h"
 

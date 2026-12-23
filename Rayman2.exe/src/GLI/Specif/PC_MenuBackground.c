@@ -3,11 +3,14 @@
 #include "GLD/GLD_Pub.h"
 #include "GLI/GLI_BigGlobals.h"
 #include "GLI/mater_st.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 
 #include "GLI/Object.h"
 
-static float GLI_PC_g_afColourGridParams[11];   /* 0x004A0730 */
+float ga_fColor1_PC[3] = { 8.0f, 23.0f, 34.0f };   /* 0x004A0730 */
+float ga_fColor2_PC[3] = { 5.0f, 5.0f, 5.0f };     /* 0x004A0740 */
+float ga_fColor3_PC[3] = { 94.0f, 17.0f, 9.0f };   /* 0x004A0750 */
+
 struct GEO_tdstGeometricObject_ *GLI_g_hMenuBackgroundObject = NULL;   /* 0x004A724C */
 void                            *GLI_gp_stMenuBackgroundElement = NULL;   /* 0x004A7250 */
 static float GLI_PC_g_afColourGridAngle[5] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f};   /* 0x004A7254 */
@@ -20,7 +23,7 @@ void __cdecl GLI_fn_vComputeColorsForMenuBackground(void)
 {
     signed char   a_cColumnSample[6];
     signed char   a_cRowSample[5];
-    MTH_tdxReal   xA, xB, xC, xD, xE, xS;
+    MTH_tdxReal   xA, xB, xC, xD, xE;
     long          lSum;
     GLI_tdstAligned2DVector *pstCell;
     int           i, j;
@@ -30,10 +33,10 @@ void __cdecl GLI_fn_vComputeColorsForMenuBackground(void)
     xC = GLI_PC_g_afColourGridAngle[2];
     for (i = 0; i < 6; i++)
     {
-        /* 0x49C530 */
-        a_cColumnSample[i] = (signed char)(long)(MTH_M_xSin(xB) * 8.0f
-                                           - MTH_M_xSin(xA) * (-14.0f)
-                                           - MTH_M_xSin(xC) * (-6.0f));
+
+        a_cColumnSample[i] = (signed char)(long)(MTH_M_xSin(xA) * 14.0f
+                                           + MTH_M_xSin(xB) * 8.0f
+                                           + MTH_M_xSin(xC) * 6.0f);
         xA = xA + 1.0471976f;
         xB = xB + 1.5707964f;
         xC = xC + 2.0943952f;
@@ -43,8 +46,8 @@ void __cdecl GLI_fn_vComputeColorsForMenuBackground(void)
     xE = GLI_PC_g_afColourGridAngle[4];
     for (i = 0; i < 5; i++)
     {
-        a_cRowSample[i] = (signed char)(long)(MTH_M_xSin(xE) * 10.0f
-                                            - MTH_M_xSin(xD) * (-12.0f));
+        a_cRowSample[i] = (signed char)(long)(MTH_M_xSin(xD) * 12.0f
+                                            + MTH_M_xSin(xE) * 10.0f);
         xD = xD + 1.5707964f;
         xE = xE + 0.9424778f;
     }
@@ -63,24 +66,23 @@ void __cdecl GLI_fn_vComputeColorsForMenuBackground(void)
 
             pstCell->ulPackedColor = 0xff000000UL;
             lSum = (long)a_cRowSample[i] + (long)a_cColumnSample[j];
-            xS = MTH_M_xLongToReal(lSum);
             if (lSum >= 0)
             {
-                pstCell->ulPackedColor |= (unsigned long)(long)(GLI_PC_g_afColourGridParams[4]
-                             - ((GLI_PC_g_afColourGridParams[8] - GLI_PC_g_afColourGridParams[4]) * xS) * (-0.01923077f)) << 16;
-                pstCell->ulPackedColor |= (unsigned long)(long)(GLI_PC_g_afColourGridParams[5]
-                             - ((GLI_PC_g_afColourGridParams[9] - GLI_PC_g_afColourGridParams[5]) * xS) * (-0.01923077f)) << 8;
-                pstCell->ulPackedColor |= (unsigned long)(long)(GLI_PC_g_afColourGridParams[6]
-                             - ((GLI_PC_g_afColourGridParams[10] - GLI_PC_g_afColourGridParams[6]) * xS) * (-0.01923077f));
+                pstCell->ulPackedColor |= (unsigned long)(ga_fColor2_PC[0]
+                             + ((ga_fColor3_PC[0] - ga_fColor2_PC[0]) * MTH_M_xLongToReal(lSum)) / 52.0f) << 16;
+                pstCell->ulPackedColor |= (unsigned long)(ga_fColor2_PC[1]
+                             + ((ga_fColor3_PC[1] - ga_fColor2_PC[1]) * MTH_M_xLongToReal(lSum)) / 52.0f) << 8;
+                pstCell->ulPackedColor |= (unsigned long)(ga_fColor2_PC[2]
+                             + ((ga_fColor3_PC[2] - ga_fColor2_PC[2]) * MTH_M_xLongToReal(lSum)) / 52.0f);
             }
-            else
+            else if (lSum < 0)
             {
-                pstCell->ulPackedColor |= (unsigned long)(long)(GLI_PC_g_afColourGridParams[4]
-                             - ((GLI_PC_g_afColourGridParams[4] - GLI_PC_g_afColourGridParams[0]) * xS) * (-0.01923077f)) << 16;
-                pstCell->ulPackedColor |= (unsigned long)(long)(GLI_PC_g_afColourGridParams[5]
-                             - ((GLI_PC_g_afColourGridParams[5] - GLI_PC_g_afColourGridParams[1]) * xS) * (-0.01923077f)) << 8;
-                pstCell->ulPackedColor |= (unsigned long)(long)(GLI_PC_g_afColourGridParams[6]
-                             - ((GLI_PC_g_afColourGridParams[6] - GLI_PC_g_afColourGridParams[2]) * xS) * (-0.01923077f));
+                pstCell->ulPackedColor |= (unsigned long)(ga_fColor2_PC[0]
+                             + ((ga_fColor2_PC[0] - ga_fColor1_PC[0]) * MTH_M_xLongToReal(lSum)) / 52.0f) << 16;
+                pstCell->ulPackedColor |= (unsigned long)(ga_fColor2_PC[1]
+                             + ((ga_fColor2_PC[1] - ga_fColor1_PC[1]) * MTH_M_xLongToReal(lSum)) / 52.0f) << 8;
+                pstCell->ulPackedColor |= (unsigned long)(ga_fColor2_PC[2]
+                             + ((ga_fColor2_PC[2] - ga_fColor1_PC[2]) * MTH_M_xLongToReal(lSum)) / 52.0f);
             }
             pstCell++;
         }
@@ -96,10 +98,8 @@ void __cdecl GLI_fn_vComputeColorsForMenuBackground(void)
     pstCell[1].ulPackedColor = 0xff050505UL;
 }
 
-static float GLI_PC_g_afColourGridParams[11] =   /* 0x004A0730 */
-{
-    8.0f, 23.0f, 34.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 94.0f, 17.0f, 9.0f
-};
+/* 0x005036B0 */
+extern struct GLI_tdstMaterial_ *gs_hDefaultMaterial;
 
 void __cdecl GLI_fn_vDisplayMenuBackground(void *pvParam)
 {

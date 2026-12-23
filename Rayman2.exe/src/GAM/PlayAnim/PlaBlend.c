@@ -19,14 +19,14 @@
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 
 #include "GAM/PlayAnim.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
 #include "GAM/PlayAnim/Interpol/a3x_mem.h"
 #include "GAM/Actions/3dData.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "HIE/HieSpObj.h"
-#include "GAM/GAM_globals.h"
+#include "GAM.h"
 #include "GAM/ChanList.h"
 #include "GAM/Actions/StdGame.h"
 #include "GAM/PlayAnim/Interpol/a3x_cach.h"

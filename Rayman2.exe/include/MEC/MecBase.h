@@ -3,7 +3,7 @@
 
 #include "acp_base.h"
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "HDL/HDL.h"
 
 struct DNM_stParsingDatas;
@@ -12,9 +12,6 @@ struct DNM_stDynamics;
 struct HIE_tdstSuperObject_;
 
 extern MTH_tdxReal MEC_g_xClimbSpeedLimit;   /* 0x004A10D4 */
-
-extern MTH_tdxReal MEC_g_xBaseCoeff;   /* 0x004B72C4 */
-extern MTH_tdxReal MEC_g_xWalkCoeff;   /* 0x004B72C8 */
 
 struct DNM_stDynamics *MEC_p_stDynamicsBaseMechanics   /* 0x00431AD0 */
 (

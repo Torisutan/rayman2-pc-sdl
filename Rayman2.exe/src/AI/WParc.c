@@ -18,7 +18,7 @@
 
 
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/AI_Proto.h"
 #include "AI/StrIntel.h"
 #include "AI/WParc.h"

@@ -14,7 +14,7 @@
 #include "AI/WP_Handl.h"
 #define D_MSWay_StructureDefine
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/MSWay.h"
 #include "GAM/Specif/WideLoad.h"
 

@@ -3,6 +3,7 @@
 
 #include "TMR/Struct.h"
 #include "TMR/Specif/counter.h"
+#include "cpa_expt.h"
 
 typedef void (td_fn_vTimerEventCallback)();
 typedef td_fn_vTimerEventCallback* td_p_fn_vTimerEventCallback;

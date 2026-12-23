@@ -1,7 +1,8 @@
 #ifndef __PCS_PROTO_H__
 #define __PCS_PROTO_H__
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "PCS/PCS_Hdl.h"
 
 #ifdef  __cplusplus

@@ -9,6 +9,7 @@
 #endif
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
+struct MTH3D_tdstVector_;
 INLINE void MTH3D_M_vAddVectorASM(struct MTH3D_tdstVector_ *VectDest,struct MTH3D_tdstVector_ *VectA, struct MTH3D_tdstVector_ *VectB)
 {
 	__asm
@@ -621,6 +622,7 @@ INLINE void MTH3D_M_vCrossProductVectorWithoutBufferASM(struct MTH3D_tdstVector_
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 
+struct MTH3D_tdstMatrix_;
 INLINE void MTH3D_M_vMulMatrixMatrixWithoutBufferASM(struct MTH3D_tdstMatrix_ *MatDest,struct MTH3D_tdstMatrix_ *MatA,struct MTH3D_tdstMatrix_ *MatB)
 {
 	__asm
@@ -1152,7 +1154,7 @@ static inline void MTH3D_M_vMulMatrixVectorWithoutBufferU64ASM( struct MTH3D_tds
 #pragma warning(disable:4725)
 INLINE void MTH3D_M_vInverMatrixASM(struct MTH3D_tdstMatrix_ *MatDest, struct MTH3D_tdstMatrix_ *MatA)
 {
-	static MTH_tdxReal ONE=MTH_C_ONE;
+	static MTH_tdxReal ONE=MTH_C_ONE;	/* 0x004A1210 */
 		__asm
 	{
 		mov eax,MatA

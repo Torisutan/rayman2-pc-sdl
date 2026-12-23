@@ -113,9 +113,9 @@ SND_tdxHandle SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND
 	low_res=SND_fn_tdGetEffectiveResourceSwitch(num_res,par,&ucScale);
 
 	pstSwitchVoice->res_hi=num_res;
-	pstSwitchVoice->prio=prio;
 	pstSwitchVoice->ucCachedScale=ucScale;
 	pstSwitchVoice->res_low=low_res;
+	pstSwitchVoice->prio=prio;
 	pstSwitchVoice->fn_callback=fn_callback;
 	pstSwitchVoice->par_callback=par_callback;
 

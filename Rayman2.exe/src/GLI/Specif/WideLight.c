@@ -16,7 +16,7 @@
 
 #include <string.h>
 
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GLI/light_st.h"
 #include "GAM/Specif/WideLoad.h"
 

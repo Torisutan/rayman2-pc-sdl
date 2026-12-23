@@ -1,11 +1,11 @@
 #include <string.h>
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/AI_Struc.h"
 #include "AI/AI_Erm.h"
 #include "AI/List.h"
 #include "ERM/CpaError.h"
 #include "MTH/MTH_flt.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/Actions/3dData.h"
 #include "GAM/PhysiCol.h"

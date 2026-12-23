@@ -1,12 +1,12 @@
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
+#include "SPO.h"
+#include "HIE/Specif/PC_HieSpObj.h"
+#include "POS.h"
 #include <string.h>
 
-#include "MMG/MMG_alloc.h"
+#include "MMG/CpaMmg.h"
 
 #include "GEO/GeoMem.h"
-#include "HIE/HIE_globals.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLI/matstack.h"
 #include "GLD/GLD_Pub.h"
 #include "SPO/HieMtStk.h"
@@ -80,6 +80,8 @@ ACP_tdxBool HIE_fn_bStoreMatrix( GEO_tdxHandleToMatrix _hMatrix )
 }
 
 extern POS_tdstCompletePosition  *g_p_stCurrentInCamCoordsMatrix;   /* 0x00514D64 */
+
+extern POS_tdstCompletePosition HIE_g_a_stCameraMatrixStack[HIE_C_lMaxMatrixInStack + 1];
 
 #define HIE_M_vUpdateCameraMatrixStack()	\
 {\

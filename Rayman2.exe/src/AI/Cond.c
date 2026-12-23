@@ -1,14 +1,20 @@
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/DsgMem.h"
 #include "AI/ProtCond.h"
 #include "AI/StrIntel.h"
 #include "AI/AI_Struc.h"
 #include "AI/EnumType.h"
-#include "AI/AI_globals.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/CollSet.h"
 #include "GAM/Actions/cineinfo.h"
 #include "GAM/Caps.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #include "AI/List.h"
 #include "GAM/GameEng.h"
 #include "GAM/Always.h"
@@ -54,7 +60,7 @@ ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_td
 
 #include "SCT/SectExt.h"
 
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 
 #define AI_MTH_C_EpsilonPlus  1.0e-5f
 
@@ -93,12 +99,11 @@ ACP_tdxBool __cdecl fn_bTestTypeOfGameMaterial(GMT_tdxHandleToGameMaterial hGame
 /* 0x00489800 */
 ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_tdxMask xTestMask)
 {
-    DNM_tdstReport *p_stDynamReport;
+	DNM_tdstReport *p_stDynamReport;
 
-    p_stDynamReport = fn_pstGetDNMReport(p_SuperObjPerso);
-    if (p_stDynamReport == NULL)
-        return FALSE;
-    return fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport)), xTestMask);
+	if ((p_stDynamReport = fn_pstGetDNMReport(p_SuperObjPerso)) == NULL)
+		return FALSE;
+	return fn_bTestTypeOfGameMaterial(DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport)), xTestMask);
 }
 
 /* 0x00489830 */
@@ -134,6 +139,7 @@ tdstNodeInterpret *__cdecl fn_p_stComparisonCondition(
                 break;
 
             default:
+                /* 0x00489830 */
                 *p_lValue=(long) FALSE;
                 break;
             }
@@ -227,165 +233,212 @@ tdstNodeInterpret *__cdecl fn_p_stComparisonCondition(
 tdstNodeInterpret *__cdecl fn_p_stBooleanCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    tdstGetSetParam stValue;
-    enum tdeCondId_    eCondId = M_eCondIdInterpret(p_stTree - 1);
+	tdstGetSetParam stValue;
+	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 
-    M_EvalNextParameter(&stValue);
-    *p_lValue = M_GetSetParam_lValue(&stValue);
+	M_EvalNextParameter(&stValue);
+	*p_lValue=M_GetSetParam_lValue(&stValue);
 
-    switch (eCondId)
-    {
-    case eCond_Et:
-        if (*p_lValue == FALSE)
+	switch (eCondId)
+	{
+	case eCond_Et :
+        if (*p_lValue==FALSE)
         {
-
-            if (AI_M_NodeToSkip(p_stTree))
-            {
-                p_stTree += AI_M_NodeToSkip(p_stTree);
-            }
-            else
-            {
-                tdstNodeInterpret *p_stTreeInit = p_stTree;
-                p_stTree = fn_p_stSwapNextParameter(p_stTree);
-                AI_M_NodeToSkip(p_stTreeInit) = (unsigned short)(p_stTree - p_stTreeInit);
-            }
+#if defined(OPTIMIZE_SWAP_PARAMETER)
+			if(M_NodeToSkip(p_stTree))
+			{
+				p_stTree+=M_NodeToSkip(p_stTree);
+			}
+			else
+			{
+				tdstNodeInterpret *p_stTreeInit=p_stTree;
+				p_stTree = fn_p_stSwapNextParameter(p_stTree);
+				M_NodeToSkip(p_stTreeInit)=(unsigned short) (p_stTree-p_stTreeInit);
+			}
+#else
+            p_stTree = fn_p_stSwapNextParameter(p_stTree);
+#endif
         }
         else
         {
 
-            M_EvalNextParameter(&stValue);
-            *p_lValue = M_GetSetParam_lValue(&stValue);
+			M_EvalNextParameter(&stValue);
+            *p_lValue= M_GetSetParam_lValue(&stValue);
         }
-        return p_stTree;
+        return(p_stTree);
+		break;
 
-    case eCond_Ou:
-        if (*p_lValue != FALSE)
+    case eCond_Ou :
+        if (*p_lValue!=FALSE)
         {
-            if (AI_M_NodeToSkip(p_stTree))
-            {
-                p_stTree += AI_M_NodeToSkip(p_stTree);
-            }
-            else
-            {
-                tdstNodeInterpret *p_stTreeInit = p_stTree;
-                p_stTree = fn_p_stSwapNextParameter(p_stTree);
-                AI_M_NodeToSkip(p_stTreeInit) = (unsigned short)(p_stTree - p_stTreeInit);
-            }
+
+#if defined(OPTIMIZE_SWAP_PARAMETER)
+			if(M_NodeToSkip(p_stTree))
+			{
+				p_stTree+=M_NodeToSkip(p_stTree);
+			}
+			else
+			{
+				tdstNodeInterpret *p_stTreeInit=p_stTree;
+				p_stTree = fn_p_stSwapNextParameter(p_stTree);
+				M_NodeToSkip(p_stTreeInit)=(unsigned short) (p_stTree-p_stTreeInit);
+			}
+#else
+            p_stTree = fn_p_stSwapNextParameter(p_stTree);
+#endif
         }
         else
         {
-            M_EvalNextParameter(&stValue);
-            *p_lValue = M_GetSetParam_lValue(&stValue);
+
+			M_EvalNextParameter(&stValue);
+            *p_lValue= M_GetSetParam_lValue(&stValue);
         }
-        return p_stTree;
+        return(p_stTree);
+		break;
 
-    case eCond_Not:
-        *p_lValue = (long)((*p_lValue == FALSE) ? TRUE : FALSE);
-        return p_stTree;
+    case eCond_Not :
+        *p_lValue = (long) ((*p_lValue==FALSE) ? TRUE : FALSE);
+        return(p_stTree);
+		break;
 
-    case eCond_XOr:
-        {
-            long l1 = *p_lValue;
-            M_EvalNextParameter(&stValue);
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
+	case eCond_XOr:
+		{
+			long l1 = *p_lValue;
+			M_EvalNextParameter(&stValue);
+			*p_lValue = (l1 ^ *p_lValue) ? TRUE : FALSE;
+			return(p_stTree);
+		}
+		break;
+#endif
 
-            *p_lValue = (l1 ^ *p_lValue) ? TRUE : FALSE;
-            return p_stTree;
-        }
+	default:
+		break;
 
-    default:
-        break;
-    }
+	}
 
-    *p_lValue = (long)FALSE;
-    return p_stTree;
+	*p_lValue=(long) FALSE;
+	return(p_stTree);
 }
 
 /* 0x00489C80 */
 tdstNodeInterpret *__cdecl fn_p_stButtonCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    tdstGetSetParam            stValue;
-    enum tdeCondId_               eCondId = M_eCondIdInterpret(p_stTree - 1);
-    struct IPT_tdstEntryElement_ *hHandle;
+	tdstGetSetParam stValue;
+	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
+	IPT_tdxHandleToEntryElement IPT_xHandle;
 
-    M_EvalNextParameter(&stValue);
-    hHandle  = (struct IPT_tdstEntryElement_ *)M_GetSetParam_lValue(&stValue);
+	M_EvalNextParameter(&stValue);
+	IPT_xHandle=(IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(&stValue);
 
-    switch (eCondId)
-    {
-    case eCond_PressedBut:      *p_lValue = (long)IPT_fn_bIsValidated(hHandle);       return p_stTree;
-    case eCond_JustPressedBut:  *p_lValue = (long)IPT_fn_bIsJustValidated(hHandle);   return p_stTree;
-    case eCond_ReleasedBut:     *p_lValue = (long)IPT_fn_bIsInvalidated(hHandle);     return p_stTree;
-    case eCond_JustReleasedBut: *p_lValue = (long)IPT_fn_bIsJustInvalidated(hHandle); return p_stTree;
-    default:                    break;
-    }
-    *p_lValue = (long)FALSE;
-    return p_stTree;
+	switch (eCondId)
+	{
+
+    case eCond_PressedBut:
+        *p_lValue = (long) (IPT_fn_bIsValidated(IPT_xHandle));
+        return(p_stTree);
+		break;
+
+    case eCond_JustPressedBut:
+        *p_lValue = (long) (IPT_fn_bIsJustValidated(IPT_xHandle));
+        return(p_stTree);
+		break;
+
+    case eCond_ReleasedBut:
+        *p_lValue = (long) (IPT_fn_bIsInvalidated(IPT_xHandle));
+        return(p_stTree);
+		break;
+
+    case eCond_JustReleasedBut:
+        *p_lValue = (long) (IPT_fn_bIsJustInvalidated(IPT_xHandle));
+        return(p_stTree);
+		break;
+
+	default:
+		break;
+	}
+
+	*p_lValue=(long) FALSE;
+	return(p_stTree);
 }
 
 /* 0x00489D60 */
 tdstNodeInterpret *__cdecl fn_p_stZDDCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    tdstGetSetParam   stParam;
-    enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hCharacter1;
-    HIE_tdstSuperObject *hCharacter2;
+	tdstGetSetParam stParam;
+	HIE_tdstSuperObject *hCharacter1 = NULL;
+	HIE_tdstSuperObject *hCharacter2 = NULL;
+	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 
-    M_EvalNextParameter(&stParam);
-    hCharacter1 = M_GetSetParam_p_stSupObjValue(&stParam);
+	M_EvalNextParameter(&stParam);
+	hCharacter1=M_GetSetParam_p_stSupObjValue(&stParam);
 
-    M_EvalNextParameter(&stParam);
+	M_EvalNextParameter(&stParam);
 
-    switch (eCondId)
-    {
-    case eCond_CollidePersoZDDNoWithPerso:
-    case eCond_CollideModuleZDDNoWithPerso:
-        {
-            unsigned char ucModuleOrCharacter =
-                (eCondId != eCond_CollidePersoZDDNoWithPerso) ? AI_ZDX_MODULE : AI_ZDX_CHARACTER;
-            unsigned char ucChannelNumber = (unsigned char)M_GetSetParam_lValue(&stParam);
+	switch (eCondId)
+	{
+	case eCond_CollidePersoZDDNoWithPerso:
 
-            M_EvalNextParameter(&stParam);
-            hCharacter2 = M_GetSetParam_p_stSupObjValue(&stParam);
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
+	case eCond_CollideModuleZDDNoWithPerso:
 
-            if (hCharacter1)
-                *p_lValue = (long)fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
-                                       hCharacter1, ucModuleOrCharacter, ucChannelNumber, hCharacter2);
-            else
-                *p_lValue = (long)FALSE;
+#endif
+		{
+			unsigned char ucModuleOrCharacter=(eCondId==eCond_CollidePersoZDDNoWithPerso)?AI_ZDX_CHARACTER:AI_ZDX_MODULE;
+			unsigned char ucChannelNumber=(unsigned char) M_GetSetParam_lModuleValue(&stParam);
+
+			M_EvalNextParameter(&stParam);
+			hCharacter2=M_GetSetParam_p_stSupObjValue(&stParam);
+
+			if (hCharacter1)
+				*p_lValue=(long) fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(hCharacter1,ucModuleOrCharacter,ucChannelNumber,hCharacter2);
+			else
+				*p_lValue=(long) FALSE;
+		};
+		return(p_stTree);
+		break;
+
+	case eCond_CollidePersoAllZDDWithPerso:
+
+		{
+			hCharacter2=M_GetSetParam_p_stSupObjValue(&stParam);
+			if( hCharacter1 && hCharacter2)
+				*p_lValue=(long) fn_bIsCharacterTWODetectedByCharacterOne(hCharacter1,hCharacter2);
+			else
+				*p_lValue=(long) FALSE;
         }
-        return p_stTree;
+		return(p_stTree);
+		break;
 
-    case eCond_CollidePersoAllZDDWithPerso:
-        hCharacter2 = M_GetSetParam_p_stSupObjValue(&stParam);
-        if (hCharacter1 && hCharacter2)
-            *p_lValue = (long)fn_bIsCharacterTWODetectedByCharacterOne(
-                                   hCharacter1, hCharacter2);
-        else
-            *p_lValue = (long)FALSE;
-        return p_stTree;
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
 
-    case eCond_CollidePersoZDDWithAnyPerso:
-    case eCond_CollideModuleZDDWithAnyPerso:
-        {
-            unsigned char ucModuleOrCharacter =
-                (eCondId != eCond_CollidePersoZDDWithAnyPerso) ? AI_ZDX_MODULE : AI_ZDX_CHARACTER;
-            unsigned char ucChannelNumber = (unsigned char)M_GetSetParam_lValue(&stParam);
+	case eCond_CollidePersoZDDWithAnyPerso:
 
-            if (hCharacter1)
-                *p_lValue = (long)fn_ucAtLeastOnePersoInZdd(
-                                       hCharacter1, ucModuleOrCharacter, ucChannelNumber);
-            else
-                *p_lValue = (long)FALSE;
-        }
-        return p_stTree;
+	case eCond_CollideModuleZDDWithAnyPerso:
+		{
+			unsigned char ucChannelNumber=0;
+			unsigned char ucModuleOrCharacter=(eCondId==eCond_CollidePersoZDDWithAnyPerso)?AI_ZDX_CHARACTER:AI_ZDX_MODULE;
 
-    default:
-        break;
-    }
-    *p_lValue = (long)FALSE;
-    return p_stTree;
+			ucChannelNumber=(unsigned char) M_GetSetParam_lModuleValue(&stParam);
+
+			if (hCharacter1)
+				*p_lValue=(long) fn_ucAtLeastOnePersoInZdd(hCharacter1, ucModuleOrCharacter, ucChannelNumber);
+			else
+				*p_lValue=(long) FALSE;
+		}
+		return(p_stTree);
+		break;
+#endif
+
+	default:
+		break;
+
+	}
+
+	*p_lValue=(long) FALSE;
+	return(p_stTree);
 }
 
 /* 0x00489EE0 */
@@ -562,30 +615,59 @@ tdstNodeInterpret *__cdecl fn_p_stZDECondition(
 tdstNodeInterpret *__cdecl fn_p_stReportOnSurfaceCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    DNM_tdstReport      *p_stDynamReport;
-    unsigned long        ulSurfState;
+	DNM_tdstReport *p_stDynamReport;
+	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
+	HIE_tdstSuperObject *hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso(fn_ucGetConditionUltraOperator(eCondId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso);
-    if (p_stDynamReport == NULL) { *p_lValue = (long)FALSE; return p_stTree; }
+	if ((p_stDynamReport=fn_pstGetDNMReport(hNewSuperObjPerso))==NULL)
+	{
+		*p_lValue = (long)FALSE;
+		return p_stTree;
+	}
+	else
+	{
+		unsigned long ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
+		switch (eCondId)
+		{
+		case eCond_CollideWithGround:
+			*p_lValue = (long)((ulSurfState & C_WOT_ulGround) == C_WOT_ulGround);
+			return p_stTree;
+			break;
 
-    ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
-    switch (eCondId)
-    {
-    case eCond_CollideWithGround:  *p_lValue = (long)((ulSurfState & C_WOT_ulGround)  == C_WOT_ulGround);  return p_stTree;
-    case eCond_CollideWithWall:    *p_lValue = (long)((ulSurfState & C_WOT_ulWall)    == C_WOT_ulWall);    return p_stTree;
-    case eCond_CollideWithNothing: *p_lValue = (long)(ulSurfState == C_WOT_ulNoObstacle);                  return p_stTree;
-    case eCond_CollideWithCeiling: *p_lValue = (long)((ulSurfState & C_WOT_ulCeiling) == C_WOT_ulCeiling); return p_stTree;
-    case eCond_CollideWithPerso:   *p_lValue = (long)((ulSurfState & C_WOT_ulMobile)  == C_WOT_ulMobile);  return p_stTree;
-    case eCond_CollideWithWater:   *p_lValue = (long)((ulSurfState & C_WOT_ulWater)   == C_WOT_ulWater);   return p_stTree;
-    default:                       break;
-    }
-    *p_lValue = (long)FALSE;
-    return p_stTree;
+		case eCond_CollideWithWall:
+			*p_lValue = (long)((ulSurfState & C_WOT_ulWall) == C_WOT_ulWall);
+			return p_stTree;
+			break;
+
+		case eCond_CollideWithNothing:
+			*p_lValue = (long)(ulSurfState == C_WOT_ulNoObstacle);
+			return p_stTree;
+			break;
+
+		case eCond_CollideWithCeiling:
+			*p_lValue = (long)((ulSurfState & C_WOT_ulCeiling) == C_WOT_ulCeiling);
+			return p_stTree;
+			break;
+
+		case eCond_CollideWithPerso:
+			*p_lValue = (long)((ulSurfState & C_WOT_ulMobile) == C_WOT_ulMobile);
+			return p_stTree;
+			break;
+
+		case eCond_CollideWithWater:
+			*p_lValue = (long)((ulSurfState & C_WOT_ulWater) == C_WOT_ulWater);
+			return p_stTree;
+			break;
+
+		default:
+			break;
+		}
+	}
+
+	*p_lValue = (long)FALSE;
+	return p_stTree;
 }
 
 /* 0x0048A430 */
@@ -828,114 +910,144 @@ tdstNodeInterpret *__cdecl fn_p_stValidityCondition(
 tdstNodeInterpret *__cdecl fn_p_stMiscCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    tdstGetSetParam stParam;
-    enum tdeCondId_    eCondId = M_eCondIdInterpret(p_stTree - 1);
+	tdstGetSetParam stParam;
+	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 
-    switch (eCondId)
-    {
-    case eCond_EngineReinitRequested:
+	switch ( eCondId )
+	{
+	case eCond_EngineReinitRequested :
 
-        *p_lValue = (long) ( g_stEngineStructure . eEngineMode != EM_ModePlaying ) ;
-        return p_stTree;
+		*p_lValue = (long) ( g_stEngineStructure . eEngineMode != EM_ModePlaying ) ;
+		return p_stTree;
+		break;
 
-    case eCond_CmtIdentifierContainsMask:
-        {
-            AI_GMT_tdxMask xTestedMask, xBits;
-            M_EvalNextParameter(&stParam);
-            xTestedMask = M_GetSetParam_xMaskValue(&stParam);
-            M_EvalNextParameter(&stParam);
-            xBits       = M_GetSetParam_xMaskValue(&stParam);
-            *p_lValue   = (long)((xTestedMask & xBits) != 0);
-        }
-        return p_stTree;
+	case eCond_CmtIdentifierContainsMask:
+		{
+			GMT_tdxMask xTestedMask, xBits;
 
-    case eCond_HitByCollider:
-        {
+			M_EvalNextParameter(&stParam);
+			xTestedMask = (GMT_tdxMask) M_GetSetParam_xMaskValue(&stParam);
 
-            void *hCollSet = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_SuperObjPerso)))->h_CollSet;
-            *p_lValue = (long)((hCollSet && fn_ucCollSetGetColliderPriority(hCollSet)) ? TRUE : FALSE);
-            if (*p_lValue)
+			M_EvalNextParameter(&stParam);
+			xBits = (GMT_tdxMask) M_GetSetParam_xMaskValue(&stParam);
 
-                fn_vCollSetSetColliderPriority(hCollSet, 0);
-        }
-        return p_stTree;
+#ifndef FUDGEFUDGE
 
-    case eCond_IsTypeOfGMTCollide:
-        {
-            DNM_tdstReport *p_stDynamReport;
-            unsigned long   ulSurfState;
+#endif
+			*p_lValue = (long) (( xTestedMask & xBits ) ? TRUE : FALSE);
 
-            M_EvalNextParameter(&stParam);
-            p_stDynamReport = fn_pstGetDNMReport(p_SuperObjPerso);
-            if (p_stDynamReport == (DNM_tdstReport *)0) { *p_lValue = (long)FALSE; return p_stTree; }
+#ifndef FUDGEFUDGE
 
-            ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
-            if (ulSurfState != C_WOT_ulNoObstacle)
-                *p_lValue = (long)fn_bIsTypeOfGMT(
-                                       p_SuperObjPerso, M_GetSetParam_xMaskValue(&stParam));
-            else
-                *p_lValue = (long)FALSE;
-        }
-        return p_stTree;
+#endif
 
-    case eCond_IsInComport:
-    case eCond_IsInReflexComport:
-        {
-            HIE_tdstSuperObject *hTempPerso;
-            void                *p_stIntelligence;
+		}
+		return p_stTree;
+		break;
 
-            M_EvalNextParameter(&stParam);
-            hTempPerso = M_GetSetParam_p_stSupObjValue(&stParam);
+	case eCond_HitByCollider:
+		{
+			MS_tdxHandleToCollSet hCollSet = M_GetMSHandle(p_SuperObjPerso,CollSet);
+			if ( (*p_lValue = ((hCollSet && fn_ucCollSetGetColliderPriority(hCollSet)) ? TRUE : FALSE)) )
 
-            M_EvalNextParameter(&stParam);
+				fn_vCollSetSetColliderPriority(hCollSet, 0);
+		}
+		return p_stTree;
+		break;
 
-            p_stIntelligence = (eCondId == eCond_IsInComport)
-                                 ? AI_M_p_stGetIntelligence(AI_M_stGetMindOfSuperObj(hTempPerso))
-                                 : AI_M_p_stGetReflex(AI_M_stGetMindOfSuperObj(hTempPerso));
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
+	case eCond_IsTypeOfGMTCollide:
+		{
+			GMT_tdxMask xTestMask;
+			unsigned long ulSurfState;
+			DNM_tdstReport *p_stDynamReport;
 
-            if (p_stIntelligence != (void *)0)
+			M_EvalNextParameter(&stParam);
 
-                *p_lValue = (long)((void *)AI_M_GetCurrentComport((tdstIntelligence *)p_stIntelligence)
-                                   == (void *)M_GetSetParam_lValue(&stParam));
-            else
-                *p_lValue = (long)FALSE;
-        }
-        return p_stTree;
+			if ((p_stDynamReport=fn_pstGetDNMReport(p_SuperObjPerso))==NULL)
+			{
+				*p_lValue = (long)FALSE;
+				return p_stTree;
+				break;
+			}
 
-    case eCond_ChangeActionEnable:
-        M_EvalNextParameter(&stParam);
-        *p_lValue = (unsigned long)PLA_fn_bTestNewState(p_SuperObjPerso, M_GetSetParam_ActionValue(&stParam));
-        return p_stTree;
+			ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
+			if (ulSurfState != C_WOT_ulNoObstacle)
+			{
+				xTestMask = (GMT_tdxMask) M_GetSetParam_xMaskValue(&stParam);
 
-    case eCond_IsThereMechEvent:
-        {
-            unsigned char  ucVarId = M_ucVarIdInterpret(p_stTree);
-            unsigned short uwNbFrame;
+				*p_lValue = fn_bIsTypeOfGMT(p_SuperObjPerso, xTestMask);
+			}
+			else
+				*p_lValue = FALSE;
+		}
+		return(p_stTree);
+		break;
+#endif
 
-            p_stTree++;
-            uwNbFrame = fn_uwGetNbEngineFrameSinceLastMechEvent(p_SuperObjPerso);
-            if (uwNbFrame != AI_LME_INVALID)
-            {
+	case eCond_IsInReflexComport:
+	case eCond_IsInComport:
+		{
+			HIE_tdstSuperObject *hTempPerso;
+			tdstIntelligence *p_stIntelligence;
 
+			M_EvalNextParameter(&stParam);
+			hTempPerso=M_GetSetParam_p_stSupObjValue(&stParam);
+
+			SAF_M_AssertWithMsg(hTempPerso, "l'acteur spécifié est nul");
+
+			M_EvalNextParameter(&stParam);
+			p_stIntelligence = (eCondId == eCond_IsInComport) ? AI_M_p_stGetIntelligence(AI_M_stGetMindOfSuperObj(hTempPerso))
+															  : AI_M_p_stGetReflex(AI_M_stGetMindOfSuperObj(hTempPerso));
+
+			if (p_stIntelligence!=NULL)
+				*p_lValue = (long) (M_GetCurrentComport(p_stIntelligence) == M_GetSetParam_pComport(&stParam) );
+			else
+				*p_lValue =(long) FALSE;
+		}
+		return(p_stTree);
+		break;
+
+	case eCond_ChangeActionEnable:
+		M_EvalNextParameter(&stParam);
+		*p_lValue = (unsigned long)PLA_fn_bTestNewState(p_SuperObjPerso, M_GetSetParam_ActionValue(&stParam));
+		return(p_stTree);
+		break;
+
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
+	case eCond_IsThereMechEvent:
+		{
+			unsigned char ucVarId;
+			unsigned short uwNbFrame;
+#if defined(__DEBUG_AI__)
+			M_AI_DEBUG_ASSERT((M_GetTypeInterpret(p_stTree) == E_ti_DsgVarRef), E_uwAIBadLeftInAffectation);
+#endif
+			ucVarId = (unsigned char) M_ucVarIdInterpret(p_stTree);
+			p_stTree++;
+			uwNbFrame = fn_uwGetNbEngineFrameSinceLastMechEvent(p_SuperObjPerso);
+			if (uwNbFrame != LME_INVALID)
+			{
 				M_Full_GetSetParam_Integer(&stParam, uwNbFrame);
-                if (fn_ucSetDsgVar(ucVarId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam) == C_INVALID_SET)
-                {
+				if (fn_ucSetDsgVar(ucVarId, 0,AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam) == C_INVALID_SET)
+				{
 
-                    *p_lValue = (long)FALSE;
-                }
-                else
-                    *p_lValue = (long)TRUE;
-            }
-            else
-                *p_lValue = (long)FALSE;
-        }
-        return p_stTree;
+					*p_lValue = (long) FALSE;
+				}
+				else
+					*p_lValue = (long) TRUE;
+			}
+			else
+				*p_lValue = (long) FALSE;
+		}
+		return(p_stTree);
+		break;
+#endif
 
-    default:
-        break;
-    }
-    *p_lValue = (long)FALSE;
-    return p_stTree;
+	default:
+		break;
+  }
+
+  *p_lValue=(long) FALSE;
+  return(p_stTree);
 }
 
 unsigned char fn_bPerso1Point1IntersectPerso2Point2(
@@ -981,33 +1093,39 @@ unsigned char fn_bPerso1Point1IntersectPerso2Point2(
 tdstNodeInterpret *__cdecl fn_p_stSectorCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
+	tdstGetSetParam stParam;
+	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
+
     HIE_tdstSuperObject *hNewSuperObjPerso;
-    tdstGetSetParam   stParam;
+	fn_vGetUltraOperatorPerso(fn_ucGetConditionUltraOperator(eCondId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
+	switch (eCondId)
+	{
+	case eCond_SeePerso:
+		{
+			HIE_tdstSuperObject *pPerso1=hNewSuperObjPerso;
+			HIE_tdstSuperObject *pPerso2;
+			MTH3D_tdstVector stVertex1,stVertex2;
 
-    if (eCondId != eCond_SeePerso)
-    {
-        *p_lValue = (long)FALSE;
-        return p_stTree;
-    }
-    {
-        HIE_tdstSuperObject *pPerso1 = hNewSuperObjPerso;
-        HIE_tdstSuperObject *pPerso2;
-        MTH3D_tdstVector     stVertex1, stVertex2;
+			M_EvalNextParameter(&stParam);
+			pPerso2=M_GetSetParam_p_stSupObjValue(&stParam);
 
-        M_EvalNextParameter(&stParam);
-        pPerso2  = M_GetSetParam_p_stSupObjValue(&stParam);
+			SAF_M_AssertWithMsg(pPerso2, "l'acteur spécifié est nul");
 
-        fn_vGetCenterOfBoundingVolume(pPerso1, &stVertex1);
-        fn_vGetCenterOfBoundingVolume(pPerso2, &stVertex2);
+			fn_vGetCenterOfBoundingVolume(pPerso1,&stVertex1);
+			fn_vGetCenterOfBoundingVolume(pPerso2,&stVertex2);
 
-        *p_lValue = (long)((unsigned char)fn_bPerso1Point1IntersectPerso2Point2(
-                               pPerso1, &stVertex1, pPerso2, &stVertex2) == 0);
-        return p_stTree;
-    }
+			*p_lValue = (long) (!fn_bPerso1Point1IntersectPerso2Point2(pPerso1,&stVertex1,pPerso2,&stVertex2));
+			return(p_stTree);
+			break;
+		}
+
+	default:
+		break;
+	}
+	*p_lValue = (long) FALSE;
+
+	return p_stTree;
 }
 
 /* 0x0048AD90 */
@@ -1062,17 +1180,21 @@ tdstNodeInterpret *__cdecl fn_p_st_ActivationCondition(
 tdstNodeInterpret *__cdecl fn_p_st_HandledCondition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    tdstGetSetParam stParam;
+	tdstGetSetParam		stParam;
 
-    M_EvalNextParameter( &stParam );
+	M_EvalNextParameter( &stParam );
 
-    *p_lValue = (long) M_ObjectIsAlreadyTreated(M_GetSetParam_p_stEngineObjValue(&stParam));
-    return (p_stTree);
+	SAF_M_AssertWithMsg(M_GetSetParam_p_stEngineObjValue(&stParam), "l'acteur spécifié est nul");
+	SAF_M_AssertWithMsg(M_GetSetParam_p_stEngineObjValue(&stParam) != HIE_fn_hGetSuperObjectObject(p_SuperObjPerso), "cette condition ne doit pas être appelée sur soi-même");
+	SAF_M_AssertWithMsg(M_GetSetParam_p_stEngineObjValue(&stParam)->h_StandardGame, "l'acteur spécifié n'existe plus (always détruit ?)");
+
+	*p_lValue = (long) M_ObjectIsAlreadyTreated(M_GetSetParam_p_stEngineObjValue(&stParam));
+	return (p_stTree);
 }
 
 /* 0x0048AEA0 */
 tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *_p_lValue)
 {
     tdstGetSetParam  stParam;
     unsigned char       ucEventIndex;
@@ -1100,18 +1222,18 @@ tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
     if (ucEventIndex <= 7)
     {
         MTH3D_tdstVector stPosition;
-        *p_lValue = fn_b3dDataGetUserEventFlag( M_GetMSHandle( p_SuperObjPerso, 3dData), ucEventIndex, &stPosition );
+        *_p_lValue = fn_b3dDataGetUserEventFlag( M_GetMSHandle( p_SuperObjPerso, 3dData), ucEventIndex, &stPosition );
 
-        if (*p_lValue != 0 && eCondId == eCond_UserEvent_IsSet2)
+        if (*_p_lValue != 0 && eCondId == eCond_UserEvent_IsSet2)
         {
 
             M_Full_GetSetParam_p_stVertex(&stParam, &stPosition);
             if (fn_ucSetDsgVar(ucVarId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam) == C_INVALID_SET)
-                *p_lValue = (long)FALSE;
+                *_p_lValue = (long)FALSE;
         }
     }
     else
-        *p_lValue = (long)FALSE;
+        *_p_lValue = (long)FALSE;
 
     return p_stTree;
 }
@@ -1399,44 +1521,44 @@ tdstNodeInterpret *__cdecl fn_p_stCheckAnimEnd(
 tdstNodeInterpret *__cdecl fn_p_stHierarchySon(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    tdstGetSetParam   stParam;
-    HIE_tdstSuperObject *hFather;
-    HIE_tdstSuperObject *hChild;
-    int                  i;
-    DNM_tdstDynamics    *pstDynamic;
-    void                *h_Dynam;
+	tdstGetSetParam stParam;
+	HIE_tdstSuperObject *hNewSuperObjPerso;
+	HIE_tdstSuperObject *hFather;
+	HIE_tdstSuperObject *hChild;
+	int i;
+	DNM_tdstDynamics *pstDynamic;
+	MS_tdxHandleToDynam h_Dynam;
+	enum tdeCondId_ eCondId = M_eCondIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
-    *p_lValue = (long)FALSE;
+	fn_vGetUltraOperatorPerso(fn_ucGetConditionUltraOperator(eCondId),p_SuperObjPerso,&hNewSuperObjPerso);
+	*p_lValue = FALSE;
 
-    M_EvalNextParameter(&stParam);
-    hFather  = (HIE_tdstSuperObject *)M_GetSetParam_p_stSupObjValue(&stParam);
+	M_EvalNextParameter( &stParam );
+	hFather = (HIE_tdstSuperObject *) M_GetSetParam_p_stSupObjValue( &stParam );
 
-    h_Dynam = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hNewSuperObjPerso)))->h_Dynam;
-    if (h_Dynam != (void *)0)
-    {
-        pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
-        if (DNM_M_bDynamicsIsComplexSize(pstDynamic))
-        {
-            if (DNM_M_hDynamicsGetPlatformSO(pstDynamic) == hFather)
-                *p_lValue = (long)TRUE;
-            return p_stTree;
-        }
-    }
+	SAF_M_AssertWithMsg(hFather, "l'acteur spécifié est nul");
 
-    HIE_M_ForEachChildOf(hFather, hChild, i)
-    {
-        if (hChild == hNewSuperObjPerso)
-        {
-            *p_lValue = (long)TRUE;
-            return p_stTree;
-        }
-    }
+	h_Dynam = M_GetMSHandle(hNewSuperObjPerso,Dynam);
+	if (h_Dynam)
+	{
+		pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+		if (DNM_M_bDynamicsIsComplexSize(pstDynamic))
+		{
+			if (DNM_M_hDynamicsGetPlatformSO(pstDynamic)==hFather)  *p_lValue = TRUE;
+			return p_stTree;
+		}
+	}
 
-    return p_stTree;
+	HIE_M_ForEachChildOf (hFather,hChild,i)
+	{
+		if (hChild==hNewSuperObjPerso)
+		{
+			*p_lValue = TRUE;
+			return p_stTree;
+		}
+	}
+
+	return(p_stTree);
 }
 
 /* 0x0048B7A0 */
@@ -1621,14 +1743,18 @@ tdstNodeInterpret *__cdecl fn_p_stIsOf(
 	return(p_stTree);
 }
 
-/* 0x0048BB10 */
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
 tdstNodeInterpret *__cdecl fn_p_stAJoypadIsConnected(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    (void)p_SuperObjPerso;
-    *p_lValue = (long)IPT_fn_bAJoypadConnected();
-    return p_stTree;
+#ifdef USE_IPT_DX5
+	*p_lValue= IPT_fn_bIsJoystickControlAvailable();
+#else
+	*p_lValue= IPT_fn_bAJoypadConnected();
+#endif
+	return(p_stTree);
 }
+#endif
 
 /* 0x0048BB30 */
 tdstNodeInterpret *__cdecl fn_p_stAKeyJustPressed(

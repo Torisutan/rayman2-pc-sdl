@@ -1,10 +1,13 @@
+#include "SND/SND.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
 
 #include "COL/COL.h"
 #include "COL/CollGO.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GAM/ToolCam.h"
+#include "GAM/ZdxStuff.h"
 #include "GEO/GeoObj.h"
 #include "ERM/CpaError.h"
 #include "HIE/HieSpObj.h"
@@ -40,7 +43,7 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
 #include "PCS/PCS_Prt.h"
 #include "PCS/PCS_Fct.h"
 
-#include "IPO/IPOProto.h"
+#include "IPO/IPOFunct.h"
 
 #include "PO/POStruc.h"
 

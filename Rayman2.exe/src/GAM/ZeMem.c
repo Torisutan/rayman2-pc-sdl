@@ -1,8 +1,9 @@
-#include "GAM/GAM_types.h"
-#include "MMG/MMG_alloc.h"
+#include "GAM.h"
+#include "MMG/Specif/PC_DscFile.h"
 
 #include "MMG/CpaMmg.h"
 #include "GAM/STRUCTUR/MemGame.h"
+#include "GAM/ErrGame.h"
 
 /* 0x004077A0 */
 void __cdecl fn_vFirstInitGameMemory(void)
@@ -14,9 +15,8 @@ void __cdecl fn_vFirstInitGameMemory(void)
 void fn_vLastDesinitGameMemory(void)
 {
 }
-#include "GAM/GAM_globals.h"
 
-#include "GAM/GAM_globals.h"
+#include "GAM/ZeMem.h"
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
@@ -68,12 +68,11 @@ void __cdecl fn_vGameFreeInHLM(void *p_vPointer)
 	Mmg_M_SetModeAlloc4Ch(Game,(unsigned char)GAM_g_ucHLMMemoryBlock,C_ucMmgDefaultChannel);
 	Mmg_fn_vFree4Ch(p_vPointer,C_ucMmgDefaultChannel);
 }
-#include "GLI/texture_lifecycle.h"
+#include "TEX.H"
 #include "GEO/GeoMem.h"
 #include "AI/AI_Proto.h"
 #include "SAI/Sai_main.h"
 #include "GAM/STRUCTUR/MemGame.h"
-#include "GAM/ZeMem.h"
 
 /* 0x00407920 */
 void fn_vFreeLevelAllowedMemory(void)

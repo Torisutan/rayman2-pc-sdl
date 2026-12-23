@@ -1,24 +1,24 @@
 #include "GAM/Caps.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 #define CAPS_M_hStandardGame(o)   (((struct tdstEngineObject_ *)(o))->h_StandardGame)
 
 #define CAPS_M_ulCapabilities(o)  (CAPS_M_hStandardGame(o)->ubf32Capabilities)
 
 /* 0x00494B50 */
-void __cdecl fn_vSetCapabilities(void *p_stObject, unsigned long ubf32Capabilities)
+void __cdecl fn_vSetCapabilities(struct tdstEngineObject_ *p_stObject, unsigned long ubf32Capabilities)
 {
     CAPS_M_ulCapabilities(p_stObject) = ubf32Capabilities;
 }
 
 /* 0x00494B60 */
-unsigned long __cdecl fn_ulGetCapabilities(void *p_stObject)
+unsigned long __cdecl fn_ulGetCapabilities(struct tdstEngineObject_ *p_stObject)
 {
     return CAPS_M_ulCapabilities(p_stObject);
 }
 
 /* 0x00494B70 */
-void __cdecl fn_vAddCapabilities(void *p_stObject, unsigned long ubf32Capabilities)
+void __cdecl fn_vAddCapabilities(struct tdstEngineObject_ *p_stObject, unsigned long ubf32Capabilities)
 {
     CAPS_M_ulCapabilities(p_stObject) |= ubf32Capabilities;
 }
@@ -30,7 +30,7 @@ void __cdecl fn_vSubCapabilities(struct tdstEngineObject_ *_p_stObject, unsigned
 }
 
 /* 0x00494BA0 */
-void __cdecl fn_vChangeCapabilities(void *p_stObject, unsigned long ubf32Capabilities, long lValue)
+void __cdecl fn_vChangeCapabilities(struct tdstEngineObject_ *p_stObject, unsigned long ubf32Capabilities, long lValue)
 {
     switch (lValue)
     {

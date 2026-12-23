@@ -1,5 +1,5 @@
 #include "FON/fonfont.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "FON/fontext.h"
 #include "RND/RND.h"
 #if defined(RAYMAN2_ADVANCED_SETTINGS)

@@ -7,6 +7,11 @@
 ACP_tdxIndex COL_g_xDepth;
 ACP_tdxIndex COL_g_xSelectedDepth;
 
+long COL_g_lFacesTagCounter;
+
+/* 0x004faabc */
+long *COL_g_d_lTaggedFacesTable;
+
 void __cdecl
 COL_fn_vExploreRecursiveOctreeWithBox(COL_tdpstOctreeNode  p_stNodeToBeExplored,
                                       MTH3D_tdstVector    *p_stMinSituation,

@@ -1,3 +1,7 @@
+#include "IPT/IPT.h"
+#include "MEC.h"
+#include "COL/COL.h"
+#include "GAM/STRUCTUR/Anim_s.h"
 #include "acp_base.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
@@ -55,18 +59,16 @@ void	fn_v_MatrixByVector(	tdxVector3	_a3_xVecD,
     _a3_xVecD[1] = (float)((double)_a3_xVecS[0] * _a3a3_xMtxS[0][1] + ((double)_a3a3_xMtxS[1][1] * _a3_xVecS[1] + (double)_a3a3_xMtxS[2][1] * _a3_xVecS[2]));
     _a3_xVecD[2] = (float)((double)_a3a3_xMtxS[0][2] * _a3_xVecS[0] + ((double)_a3a3_xMtxS[1][2] * _a3_xVecS[1] + (double)_a3a3_xMtxS[2][2] * _a3_xVecS[2]));
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	_a3_xVecD[0]=	MTH_M_xMulAddMulAddMul(
-					_a3a3_xMtxS[0][0], _a3_xVecS[0],
-					_a3a3_xMtxS[1][0], _a3_xVecS[1],
-					_a3a3_xMtxS[2][0], _a3_xVecS[2]);
-	_a3_xVecD[1]=	MTH_M_xMulAddMulAddMul(
-					_a3a3_xMtxS[0][1], _a3_xVecS[0],
-					_a3a3_xMtxS[1][1], _a3_xVecS[1],
-					_a3a3_xMtxS[2][1], _a3_xVecS[2]);
-	_a3_xVecD[2]=	MTH_M_xMulAddMulAddMul(
-					_a3a3_xMtxS[0][2], _a3_xVecS[0],
-					_a3a3_xMtxS[1][2], _a3_xVecS[1],
-					_a3a3_xMtxS[2][2], _a3_xVecS[2]);
+	/* 0x418BD0 */
+	_a3_xVecD[0]=	_a3a3_xMtxS[0][0] * _a3_xVecS[0] +
+					_a3a3_xMtxS[1][0] * _a3_xVecS[1] +
+					_a3a3_xMtxS[2][0] * _a3_xVecS[2];
+	_a3_xVecD[1]=	_a3a3_xMtxS[0][1] * _a3_xVecS[0] +
+					_a3a3_xMtxS[1][1] * _a3_xVecS[1] +
+					_a3a3_xMtxS[2][1] * _a3_xVecS[2];
+	_a3_xVecD[2]=	_a3a3_xMtxS[0][2] * _a3_xVecS[0] +
+					_a3a3_xMtxS[1][2] * _a3_xVecS[1] +
+					_a3a3_xMtxS[2][2] * _a3_xVecS[2];
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
@@ -252,7 +254,7 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 {	register SEB_xReal		xSinOmega;
 	register SEB_xReal		xCoef1, xCoef2;
 	register signed short	swCosOmega, swTbyOmega;
-	static tdxQuater4		a4_xQuatTmp;
+	static tdxQuater4		a4_xQuatTmp;	/* 0x004A70E0 */
 
 	fn_v_CopyQuat( a4_xQuatTmp, _a4_xQuatS2 );
 

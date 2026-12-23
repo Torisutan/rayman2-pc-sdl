@@ -1,4 +1,7 @@
 #include "SND/SND.h"
+#include "SND/sndvect.h"
+#include "SND/sndspace.h"
+#include "SND/Specif/PC_Sndspace.h"
 #include "SND/sndreal.h"
 #include "SND/snderr.h"
 

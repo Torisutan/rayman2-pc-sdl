@@ -1,15 +1,14 @@
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/ProtOper.h"
 #include "AI/EnumType.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
-#include "AI/DsgVarTable.h"
+#include "AI/ConvVar.h"
 
 #include "AI/Getset.h"
 
 #include <math.h>
-#include "AI/AI_types.h"
 
 static const unsigned long AI_OPER_xDivEpsilon_bits = 0x00800005u;
 static const unsigned long AI_OPER_xOne_bits        = 0x3F800000u;
@@ -46,9 +45,6 @@ static const unsigned long AI_OPER_xZero_bits = 0x00000000u;
 #define AI_OPER_xZero        (*(const float *)&AI_OPER_xZero_bits)
 
 #include <stddef.h>
-
-#include "AI/AI_types.h"
-#include "GAM/GAM_types.h"
 
 #include <stddef.h>
 #include "MTH/MTH_flt.h"

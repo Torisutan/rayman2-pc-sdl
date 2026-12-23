@@ -15,6 +15,8 @@
 #ifndef _PRF_H__
 #define _PRF_H__
 
+#include "acp_base.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -76,6 +78,9 @@ extern "C" {
 #define PRF_C_ulFctBlendAnim        46  /* animations between two frames (PlaBlend) */
 #define PRF_C_ulFctLastFork         47
 
+/* a counter shown beside the chronos: animations not played this frame */
+#define PRF_C_ulIdpNbSkippedAnims   0
+
 /* Data for functions */
 #define M_DATA_FOR_FUNCTIONS(a,b)   ((void*)((a+1)*256+(b)))
 
@@ -108,6 +113,13 @@ void PRF_fn_vComputeAllChrono(void);
 void PRF_fn_vSetIndependantVariableName(unsigned long i, char *_szName);
 void PRF_fn_vSetIndependantVariable(unsigned long i, long lValue);
 
+/* not carried by the external profiler */
+#define PRF_fn_lGetIndependantVariable(Var)     0
+#define PRF_fn_lIncIndependantVariable(Var,Inc)
+#define PRF_fn_vIncreaseVariable(Var,Data,Inc)
+#define PRF_fn_vReinitAllChrono()
+#define PRF_fn_vUpdateMonitorFrequency(_ulFrequency)
+
 #else /* USE_PROFILER */
 
 #define PRF_fn_vInitProfileModule()
@@ -117,6 +129,11 @@ void PRF_fn_vSetIndependantVariable(unsigned long i, long lValue);
 #define PRF_fn_vComputeAllChrono()
 #define PRF_fn_vSetIndependantVariableName(Var,Name)
 #define PRF_fn_vSetIndependantVariable(Var,Inc)
+#define PRF_fn_lGetIndependantVariable(Var)     0
+#define PRF_fn_lIncIndependantVariable(Var,Inc)
+#define PRF_fn_vIncreaseVariable(Var,Data,Inc)
+#define PRF_fn_vReinitAllChrono()
+#define PRF_fn_vUpdateMonitorFrequency(_ulFrequency)
 
 #endif /* USE_PROFILER */
 

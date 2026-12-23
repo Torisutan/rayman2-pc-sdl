@@ -6,6 +6,7 @@
 #endif
 
 #include "IPT/IPT_Hdl.h"
+#include "cpa_expt.h"
 
 #if !defined(CPA_EXPORT)
 #if defined(CPA_WANTS_IMPORT)
@@ -36,8 +37,6 @@ unsigned char IPT_fn_bIsKeyWordValid_PadReleased(IPT_tdxHandleToKeyWordElement _
 unsigned char IPT_fn_bIsKeyWordValid_JoystickAxeValue(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 
 unsigned char IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
-unsigned char IPT_fn_bIsKeyWordValid_JoystickTrueNormValue(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
-unsigned char IPT_fn_bIsKeyWordValid_JoystickCorrectedNormValue(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_JoystickJustPressed(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_JoystickJustReleased(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_JoystickPressed(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
@@ -48,10 +47,6 @@ unsigned char IPT_fn_bIsKeyWordValid_JoystickOrPadPressed(IPT_tdxHandleToKeyWord
 unsigned char IPT_fn_bIsKeyWordValid_JoystickOrPadReleased(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 
 unsigned char IPT_fn_bIsKeyWordValid_MouseAxeValue(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
-unsigned char IPT_fn_bIsKeyWordValid_MouseAxePosition(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
-unsigned char IPT_fn_bIsKeyWordValid_MouseJustPressed(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
-unsigned char IPT_fn_bIsKeyWordValid_MouseJustReleased(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
-unsigned char IPT_fn_bIsKeyWordValid_MousePressed(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_ActionJustValidated(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_ActionValidated(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_ActionJustInvalidated(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
@@ -61,6 +56,9 @@ unsigned char IPT_fn_bIsKeyWordValid_SequenceKey(IPT_tdxHandleToKeyWordElement _
 unsigned char IPT_fn_bIsKeyWordValid_SequenceKeyEnd(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_SequencePad(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 unsigned char IPT_fn_bIsKeyWordValid_SequencePadEnd(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
+
+/* 0x005002C0 */
+unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *hKeyWordElement);
 
 extern float IPT_KW_a_xCorrectionTable[46];	/* 0x004A0FE0 */
 

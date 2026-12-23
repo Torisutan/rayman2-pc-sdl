@@ -3,7 +3,10 @@
 #include "MTH/MTH_def.h" /* target selection: NO_ASSEMBLY_IN_SND */
 
 #include "SND/SND.h"
-#include "SND/SND_globals.h"
+#include "SND/sndres.h"
+#include "SND/Specif/PC_Win32.h"
+#include "SND/Specif/PC_CpuTest.h"
+#include "SNX/errSnd.h"
 
 /* 0x0045B430 */
 void SND_PC_fn_vProbeCpu(long *p_lHasCpuid, long *p_lHasMMX)

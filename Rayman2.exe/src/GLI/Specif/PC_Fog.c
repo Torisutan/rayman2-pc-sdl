@@ -1,8 +1,9 @@
 #include <string.h>
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GLI/light.h"
+#include "GLI/Specif/PC_Fog.h"
 #include "GLI/light_st.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLI/GLI_BigGlobals.h"
 
 tdstFogParams GLI_ga_stFogTable[ GLI_C_lMaxFog ];   /* 0x00503DC0 */

@@ -2,7 +2,8 @@
 #define COL_INTERS_H
 
 #include "cpa_expt.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 
 #define INT_C_xNoSolution   0

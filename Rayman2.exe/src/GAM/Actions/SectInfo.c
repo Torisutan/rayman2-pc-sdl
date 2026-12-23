@@ -1,8 +1,10 @@
 #define D_SectInfo_StructureDefine
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "MMG/Specif/PC_DscFile.h"
+#include "HIE/HieSpObj.h"
 #include "SCT/Sector.h"
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GAM/Always.h"
 #include "GAM/InitEnum.h"
 #include "ERM/CpaError.h"
@@ -12,6 +14,10 @@
 
 /* 0x004FF764 */
 HIE_tdstSuperObject *g_hCharacterLauchingSoundEvents;
+
+#include "GAM/Specif/PC_Init.h"
+/* 0x004FF760 */
+GAM_PC_tdstMapLinkPos *gs_hFirstSubMapPosition;
 
 #include "GAM/GameEng.h"
 #include "SPO/HieExt.h"
@@ -33,7 +39,7 @@ void __cdecl SECT_fn_vSetHandleOfLightsInDNMLightsList(
   hDNMLightsElement->hDNMLights= hDNMLights;
 }
 
-void __cdecl fn_vSectInfoSavedValueSAI(void *hSectInfo)
+void __cdecl fn_vSectInfoSavedValueSAI(MS_tdxHandleToSectInfo hSectInfo)
 {
     (void)hSectInfo;
 }
@@ -57,8 +63,9 @@ void __cdecl fn_vSectInfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest, st
 
 #include "GAM/Actions/3dData.h"
 #include "GAM/ZeMem.h"
+#include "GAM/Actions/Specif/PC_SectInfo.h"
 #include "GAM/Objinit.h"
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 
 void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
 
@@ -77,7 +84,6 @@ void __cdecl fn_vSectInfoAlloc(struct tdstEngineObject_ *p_stObject)
 
 	p_stObject->h_SectInfo = fn_h_SectInfoRealAlloc();
 }
-#include "GAM/GAM_globals.h"
 
 /* 0x00412330 */
 MS_tdxHandleToSectInfo __cdecl fn_h_SectInfoRealAlloc(void)
@@ -261,7 +267,7 @@ void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstS
             hCharacter->ulFlags &= ~HIE_C_Flag_ExcluLight;
         return;
     }
-    SECT_fn_vIsolateCharListNode(fn_hMSLightGetLightNodeInSector(hMSLight));
+    SECT_fn_vIsolateDNMLightsListNode(fn_hMSLightGetLightNodeInSector(hMSLight));
     SECT_fn_vAddTailDNMLightsListNode(hSector, fn_hMSLightGetLightNodeInSector(hMSLight));
 }
 
@@ -270,14 +276,14 @@ void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter)
     SECT_fn_vIsolateCharListNode(M_GetMSHandle(hCharacter,SectInfo)->hNodeInSector);
     if( M_GetMSHandle(hCharacter,MSLight) )
     {
-        SECT_fn_vIsolateCharListNode(fn_hMSLightGetLightNodeInSector(M_GetMSHandle(hCharacter,MSLight)));
+        SECT_fn_vIsolateDNMLightsListNode(fn_hMSLightGetLightNodeInSector(M_GetMSHandle(hCharacter,MSLight)));
     }
 }
 
 /* 0x00412850 */
 HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter)
 {
-    if (_hCharacter->ulTypeOfLinkedObject != HIE_C_ulActor)
+    if (HIE_fn_ulGetSuperObjectType(_hCharacter) != HIE_C_ulActor)
         return NULL;
     if (!((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter))->h_SectInfo)
         return NULL;
@@ -288,21 +294,22 @@ HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCha
 #include "GAM/Micros.h"
 #include "HIE/HieSpObj.h"
 
-void __cdecl fn_vSectInfoLaunchEventsFromS1ToS2(long lKey, void *p_pObject)
+void fn_vSectInfoLaunchEventsFromS1ToS2(HIE_tdxHandleToSuperObject _hSector1,HIE_tdxHandleToSuperObject _hSector2)
 {
-    SECT_tdxHandleOfSectorObject pStruct;
-    SCT_tdxHandleOfLstSoundEvent plNode;
-    unsigned long ulCount;
+	unsigned long  ulI;
+	SCT_tdxHandleOfLstSoundEvent hSoundEventList;
+	SND_tduRefEvt stEvent;
 
-    pStruct = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject((HIE_tdstSuperObject *)p_pObject);
-    ulCount = LST2_M_StaticGetNumberOfElements(&pStruct->stListOfSoundEvent);
-    plNode = LST2_M_StaticGetFirstElement(&pStruct->stListOfSoundEvent);
-    for (; ulCount > 0; ulCount--)
-    {
-        if ((long)plNode->hPointerOfSectorSO == lKey || plNode->hPointerOfSectorSO == NULL)
-            SND_fn_lSendRequestSound(SND_C_OBJET_FANTOME, g_lSoundObjectTypeMusic, plNode->uSoundEvent, 0, NULL);
-        plNode = LST2_M_StaticGetNextElement(plNode);
-    }
+	SCT_M_ForEachSoundEventNodeInSoundEventList(_hSector2,hSoundEventList,ulI)
+	{
+		if( SCT_fn_hGetSectorInSoundEventList(hSoundEventList) == _hSector1 ||
+			SCT_fn_hGetSectorInSoundEventList(hSoundEventList) == NULL)
+		{
+
+			stEvent.pstPtr = SCT_fn_uGetSoundEventInSoundEventList(hSoundEventList);
+			SND_fn_lSendRequestSound( SND_C_OBJET_FANTOME,g_lSoundObjectTypeMusic,stEvent,0,NULL);
+		}
+	}
 }
 
 void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharacter)
@@ -336,7 +343,7 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 		ACP_tdxBool bOnInactivedSector;
 
 		if( _hCharacter == g_hCharacterLauchingSoundEvents)
-			fn_vSectInfoLaunchEventsFromS1ToS2((long)p_stSectInfo->hCurrentSector,hSector);
+			fn_vSectInfoLaunchEventsFromS1ToS2(p_stSectInfo->hCurrentSector,hSector);
 		p_stSectInfo->hCurrentSector = hSector;
 
 		if( !fn_ucIsAnAlwaysObject((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter)) &&

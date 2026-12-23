@@ -12,6 +12,10 @@ void SND_CALL SND_fn_vResumeSnd(SND_tdxHandle voie);
 
 SndReal SND_CALL SND_fn_rGetPosSnd(SND_tdxHandle voice);
 
+void __cdecl SND_fn_vPauseAllSnd(void);
+
+void __cdecl SND_fn_vResumeAllSnd(void);
+
 void SND_fn_vSetStereoSnd(SndBool active);
 SndBool SND_fn_bGetStereoSnd(void);
 SndBool	SND_fn_bIsMusicPlayingSnd(void);
@@ -22,7 +26,12 @@ int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct);
 
 void SND_fn_vDesInitSnd(void);
 
+void __cdecl SND_fn_vSetEffectSnd(int iIdEffect);
+
 SND_tdxHandle SND_fn_lCreateMicroSnd(MicroParam* par);
+
+/* 0x00458210 */
+void __cdecl SND_fn_vSetMicroParamSnd(SND_tdxHandle sndId, MicroParam *par);
 
 void SND_fn_vDestroyMicroSnd(SND_tdxHandle sndId);
 
@@ -30,6 +39,12 @@ SndBool SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk *disk,tdstBlockResourceMe
 
 void SND_fn_vUnLoadResSnd(tdstBlockResourceMem* mem);
 void SND_fn_vStopBeforeUnLoadResSnd(tdstBlockResourceMem* mem);
+
+struct _SoundParam;
+void __cdecl SND_fn_vCopySoundParam(struct _SoundParam *pDest,
+                                    struct _SoundParam *pSrc);
+
+void __cdecl   invalidate_ptrvalid_snd(SND_tdxHandle voice);
 
 SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par);
 SndBool SND_fn_bSetNextTransitionSnd(SND_tdxHandle voice,tduRefRes new_res);
@@ -42,9 +57,10 @@ SndBool SND_fn_bSetParamTransitionSnd(SND_tdxHandle voice,SoundParam *par);
 
 void SND_fn_vSynchroSnd();
 
-tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes,SoundParam* par,SndBool eval);
+void __cdecl SND_fn_vReleaseDriverSnd(void);
 
-/* 0x004585B0 */
-int __cdecl SND_PC_fn_iSetResourceVolumeByType(tdstBlockResourceMem *pRes, long lVolume);
+void __cdecl SND_fn_vRestoreDriverSnd(void);
+
+tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes,SoundParam* par,SndBool eval);
 
 #endif

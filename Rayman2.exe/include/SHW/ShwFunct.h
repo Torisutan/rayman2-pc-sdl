@@ -8,7 +8,8 @@ extern "C" {
 #include "cpa_expt.h"
 #include "SPO/HieHand.h"
 #include "GLD/GLD_Pub.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 
 /* 0x0044C570 */

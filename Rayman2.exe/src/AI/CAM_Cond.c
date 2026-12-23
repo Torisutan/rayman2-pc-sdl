@@ -1,14 +1,19 @@
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/ProtCond.h"
 #include "AI/StrIntel.h"
 #include "AI/AI_Struc.h"
 #include "AI/EnumType.h"
-#include "AI/AI_globals.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/CollSet.h"
 #include "GAM/Actions/cineinfo.h"
 #include "GAM/Caps.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #include "AI/List.h"
 #include "GAM/GameEng.h"
 #include "GAM/Always.h"
@@ -49,7 +54,7 @@ typedef unsigned short AI_GMT_tdxMask;
 
 #include "SCT/SectExt.h"
 
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 
 #define AI_MTH_C_EpsilonPlus  1.0e-5f
 

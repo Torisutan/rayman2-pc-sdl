@@ -1,16 +1,20 @@
 #include <stddef.h>
 
-#include "GMT/GMT_types.h"
+#include "HDL/GmtHandl.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtVProt.h"
 #include "GMT/GmtFunct.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "ERM/CpaError.h"
 
 #include "GLI/Material.h"
 
-#include "MMG/MMG_alloc.h"
-#include "GEO/GEO_globals.h"
+#include "MMG/CpaMmg.h"
+#include "GEO/MMGGEO.h"
 #include "GEO/GeoMem.h"
-#include "MMG/MMG_globals.h"
+#include "MMG/ErrMmg.h"
 
 #include "MEC/hMecMatC.h"
 

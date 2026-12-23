@@ -25,19 +25,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GLD/GLD_Pub.h"
 #include "GAM/ObjType.h"
 #include "GAM/Always.h"
 #include "GAM/Specif/PC_Session.h"
+#include "GAM/Specif/PC_Init.h"
 #include "FON/fonfont.h"
 #include "IPT/IPT_Str.h"
-#include "IPT/IPT_globals.h"
-#include "COL/COL_globals.h"
-#include "GEO/GEO_types.h"
+#include "COL/COL.h"
+#include "GEO.h"
 #include "GAM/PlayAnim/Interpol/a3x_mem.h"
 #include "GAM/Family.h"
-#include "GAM/GAM_globals.h"
 #include "SHW/ShwConst.h"
 #include "GAM/Actions/Dynam.h"
 #include "GLD/GLD_Pub.h"
@@ -50,7 +49,7 @@ extern void *HIE_g_a_hMatrixStack_backing[];
 extern ACP_tdxHandleOfObject g_hCollisionGeoObj;
 extern ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;
 #include "GAM/STRUCTUR/Input_s.h"
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 extern HIE_tdstSuperObject *gp_stDynamicWorld;
 extern HIE_tdstSuperObject *gp_stInactiveDynamicWorld;
 extern HIE_tdstSuperObject *SECT_hFatherSector;

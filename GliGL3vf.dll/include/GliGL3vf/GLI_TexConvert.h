@@ -13,8 +13,8 @@
 
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
-#include "GLI/devinfo.h"
-#include "GLI/GLI_types.h"
+#include "GLI/Specif/PC_DevInfo.h"
+#include "GLI.h"
 
 #ifdef __cplusplus
 extern "C" {

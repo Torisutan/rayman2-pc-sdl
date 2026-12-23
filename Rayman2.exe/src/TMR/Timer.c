@@ -1,6 +1,4 @@
 #include "MTH/MTH_def.h" /* target selection: NO_ASSEMBLY_IN_AI */
-#include "GLI/int64_arithmetic.h"
-
 #include "acp_base.h"
 #include "ERM/CpaError.h"
 
@@ -8,15 +6,15 @@
 #include "TMR/errTmr.h"
 #undef __DeclareGlobalVariableErrTmr_h__
 #include "TMR/TMR.h"
-#include "GLI/int64_arithmetic.h"
+#include "TMR/Specif/PC_Timer.h"
 
 #ifdef ACP_PC_RETAIL_LAYOUT
 typedef int _tmr_size_check[(sizeof(tdstTimer) == 0x24) ? 1 : -1];
 #endif
 
-#include "GLI/cpu_timer.h"
+#include "TMR/TimerPrv.h"
 
-#include "TMR/TMR_globals.h"
+#include "TMR/Timer.h"
 
 unsigned long a3_ulTimerFrequency[3];
 unsigned long a3_ulEventFrequency[3];
@@ -29,10 +27,11 @@ short       TMR_g_wErmOK = 0;
 /* 0x004B9AA8 */
 unsigned short TMR_PC_g_bTimerPeriodSet = 0;
 
-#include "GLI/cpu_timer.h"
-#include "TMR/TMR_globals.h"
-#include "GLI/timer_sub2.h"
-#include "GLI/int64_arithmetic.h"
+unsigned long  TMR_PC_g_ulTimerPeriod;
+
+unsigned char TMR_PC_g_aucCpuVendor[16];
+
+long TMR_PC_g_ulCpuSignature;   /* 0x00516160 */
 
 #include <string.h>
 #include "ERM/CpaError.h"
@@ -42,9 +41,6 @@ unsigned short TMR_PC_g_bTimerPeriodSet = 0;
 #ifndef USE_SDL   /* the SDL counterpart of the PC timer functions: TMR/sdl_timer.c */
 #include <mmsystem.h>
 #endif /* USE_SDL */
-
-#include "GLI/timer_sub2.h"
-#include "TMR/TMR_globals.h"
 
 #ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -516,9 +512,9 @@ void __cdecl TMR_PC_fn_vSetupTimerPeriod(void)
     }
 }
 
-unsigned long __cdecl fn_ulTimerTickPerSecond(short sChannel)
+unsigned long __cdecl fn_ulTimerTickPerSecond(short wTimerType)
 {
-    int iCh = (int)sChannel;
+    int iCh = (int)wTimerType;
     LARGE_INTEGER liFreq;
     BOOL bOk;
 
@@ -559,14 +555,14 @@ unsigned long __cdecl fn_ulTimerEventTickPerSecond(short channel)
     return ulFreq;
 }
 
-void __cdecl fn_vTimerGetCounter(short channel, void *p_vTarget)
+void __cdecl fn_vTimerGetCounter(short i_TypeOfCount, void *p_vTarget)
 {
 #ifdef RAYMAN2_REGRESS
-    if (REGRESS_fn_bGetCounter(channel, p_vTarget))
+    if (REGRESS_fn_bGetCounter(i_TypeOfCount, p_vTarget))
         return;
 #endif /* RAYMAN2_REGRESS */
 
-    switch (channel) {
+    switch (i_TypeOfCount) {
     case 0:
         {
             stTimerCount *pCount = (stTimerCount *)p_vTarget;
@@ -658,6 +654,7 @@ unsigned long __cdecl TMR_PC_fn_ulReadCpuVendorString(void)
 int __cdecl TMR_PC_fn_bIsTscUsableForVendor(void)
 {
     int bResult = 0;
+    long lCpuType;
 
     if (TMR_PC_fn_bHasCPUID())
     {
@@ -669,11 +666,14 @@ int __cdecl TMR_PC_fn_bIsTscUsableForVendor(void)
             switch ((TMR_PC_g_ulCpuSignature >> 8) & 0xf)
             {
             case 4:
+                lCpuType = 486;
                 break;
             case 5:
+                lCpuType = 586;
                 bResult = 1;
                 break;
             case 6:
+                lCpuType = 686;
                 bResult = 1;
                 break;
             }
@@ -683,7 +683,10 @@ int __cdecl TMR_PC_fn_bIsTscUsableForVendor(void)
             switch (TMR_PC_g_ulCpuSignature & 0xff0)
             {
             case 0x500:
+                lCpuType = 486;
+                break;
             case 0x510:
+                lCpuType = 586;
                 break;
             case 0x520:
             case 0x530:
@@ -691,6 +694,7 @@ int __cdecl TMR_PC_fn_bIsTscUsableForVendor(void)
             case 0x570:
             case 0x580:
             case 0x590:
+                lCpuType = 586;
                 bResult = 1;
                 break;
             }
@@ -700,10 +704,13 @@ int __cdecl TMR_PC_fn_bIsTscUsableForVendor(void)
             switch ((TMR_PC_g_ulCpuSignature >> 8) & 0xf)
             {
             case 4:
+                lCpuType = 486;
                 break;
             case 5:
+                lCpuType = 586;
                 break;
             case 6:
+                lCpuType = 686;
                 bResult = 1;
                 break;
             }

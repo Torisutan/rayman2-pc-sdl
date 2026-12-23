@@ -4,7 +4,6 @@
 
 #include "TMP/Tmp_Ext.h"
 #include "TMP/ErmTmp.h"
-#include "MMG/MMG_alloc.h"
 #include "MMG/CpaMmg.h"
 
 #undef D_TMP_VariableDefine

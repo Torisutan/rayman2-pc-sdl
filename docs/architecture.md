@@ -20,7 +20,7 @@ with a `pc_` infix are code that exists only in the PC build (window, threads, c
 | SND | Sound system and the ~110 entry points exported to the sound DLLs | `SND_fn_iInitSound`, `SND_fn_vSynchroSound` | 557 |
 | GLI | Graphics interface: renderer DLL loading, device and viewport layer (`GLD.c`), cameras, materials, textures, matrix stack, lights, CD file loader | `GLI_xInitGli`, `GLD_bFlipDeviceWithSynchro`, `GLI_xSendListToViewport` | 347 |
 | MEC | Mechanics: base, camera, collision and platform mechanics | `MEC_p_stDynamicsBaseMechanics` | 118 |
-| MMG | Memory manager (channels, blocks, pools), SNA file reader and relocation (`SNA.c`, `SNA_reloc.c`), PC copy protection (`MMG_init.c`, `pc_protect.c`) | `MMG_fn_vInit`, `Mmg_fn_vFirstInitMmgModule`, `SNA_pc_vLoadAndRelocate` | 91 |
+| MMG | Memory manager (channels, blocks, pools), SNA file reader and relocation (`PC_SNA.c`, `PC_SNAReloc.c`), PC copy protection (`PC_Init.c`, `pc_protect.c`) | `MMG_fn_vInit`, `Mmg_fn_vFirstInitMmgModule`, `SNA_pc_vLoadAndRelocate` | 91 |
 | IPT | Input: entry elements, keyword analysis, history, save | `IPT_fn_vReadInput`, `fn_vEngineReadInput` | 86 |
 | GEO | Geometric objects and elements | `GEO_fn_vMorphAddInMainLoop` | 81 |
 | SAI | Save-and-init: registers values and restores them at fixed moments (new game, level loaded, save loaded) | `SAI_fn_vFirstInit`, `SAI_fn_bInitAllWhen` | 69 |
@@ -117,10 +117,10 @@ each change with its reason:
 
 | Where | What the original does | What the crack changes |
 |---|---|---|
-| `MMG_pc_fn_vResolveModuleApi`, `MMG_pc_fn_vInitProcessEnumeration`, `MMG_pc_fn_vResolveAllImports`, `MMG_pc_fn_vLoadAllModuleHandles` (`MMG/MMG_init.c`) | Resolve private imports by walking module export tables (PSAPI or Toolhelp) | Entry becomes `ret` |
-| `FUN_00448e30` (`MMG/MMG_init.c`) | CD check | Stores `'.'` in `g_cCDROM` (CD drive = current directory) and returns |
+| `MMG_pc_fn_vResolveModuleApi`, `MMG_pc_fn_vInitProcessEnumeration`, `MMG_pc_fn_vResolveAllImports`, `MMG_pc_fn_vLoadAllModuleHandles` (`MMG/Specif/PC_Init.c`) | Resolve private imports by walking module export tables (PSAPI or Toolhelp) | Entry becomes `ret` |
+| `FUN_00448e30` (`MMG/Specif/PC_Init.c`) | CD check | Stores `'.'` in `g_cCDROM` (CD drive = current directory) and returns |
 | SNA file I/O (`SNA_pc_vInitStream`, `SNA_pc_bOpenFile`, `SNA_pc_ulSeek`, the raw readers, `SNA_pc_fn_bReadFile`, ...) | Every Win32 file call goes through a 15-byte stub written into an LCG-picked slot of a code pool, called, then overwritten with random bytes | Direct import calls |
-| `SNA_pc_vVerifyCdLevelsFile` (`MMG/SNA_reloc.c`) | Opens `<CD>:\<data>\LEVELS0.DAT` at fix load and stores six check values from its header | Path without the drive letter, direct calls |
+| `SNA_pc_vVerifyCdLevelsFile` (`MMG/Specif/PC_SNAReloc.c`) | Opens `<CD>:\<data>\LEVELS0.DAT` at fix load and stores six check values from its header | Path without the drive letter, direct calls |
 | `SNA_pc_bOpenEmbeddedSna`, `SNA_pc_fn_hOpenFileAtSinusOffset` | Find a level's relocation tables inside `LEVELS0.DAT` (section 4) | Direct calls |
 | `MMG_pc_fn_vFillTamperApiTable` (`AI/Procedur.c`) | Fills the API table used by the level-load tamper block | Points it at the crack's fake CD file system |
 | `fn_p_stMiscProtectProcedure` (`AI/Procedure.c`), `fn_p_stComputeXor`, `AI_pc_fn_p_stComputeNotU` (`AI/Function.c`) | AI integrity probes that hash the running exe image into script variables | Read the crack's untouched copy of the image (`.extra`) instead |
@@ -195,7 +195,7 @@ viewport overlay (`fn_vDisplayFix`), release of the draw semaphore, `GLI_pc_fn_v
 **`fn_vEngineReadInput`** (`IPT/IPT_Anal.c`): in normal input mode, `IPT_fn_vReadInput` (reads
 all devices through INO), then `fn_vAnalyse3DOSSpecialInputActions`.
 
-**Engine modes** (`GAM_g_stEngineStructure.eEngineMode`, enum in `GAM_types.h`). The
+**Engine modes** (`GAM_g_stEngineStructure.eEngineMode`, `GAM/STRUCTUR/Engmode.h`). The
 init/de-init pair around each run of frames moves between them:
 
 | Mode | Init (`fn_vChooseTheGoodInit`) | De-init (`fn_vChooseTheGoodDesInit`) |
@@ -227,14 +227,14 @@ is not a mode. It is the event handshake above, together with `fn_bIsEngineInPau
 | `.rtb` `.rtp` `.rts` `.rtt` `.rtl` | Relocation tables for the `.sna`, `.gpt`, `.snd` and `.ptx` loads (table kinds 0-3) and kind 4 | `SNA_pc_pReadGptTable` |
 | `LEVELS0.DAT` | The levels' relocation tables, and the CD check header | `SNA_pc_bOpenEmbeddedSna`, `SNA_pc_vVerifyCdLevelsFile` |
 
-**SNA stream.** `SNA_fn_ulFRead` (`MMG/SNA.c`, 0x00450D90) reads every one of these files.
+**SNA stream.** `SNA_fn_ulFRead` (`MMG/Specif/PC_SNA.c`, 0x00450D90) reads every one of these files.
 Encoded streams are XORed with a Park-Miller keystream (multiplier 16807, modulus 2^31-1). For a
 `.sna` file the 4-byte header is the seed, `0x6AB5CC79`. The reader keeps a running checksum of
 the data.
 
 **Relocation.** A snapshot file stores memory blocks with the pointers they held when the file
 was written.
-- `SNA_pc_vLoadAndRelocate` (`MMG/SNA_reloc.c`) reads each block that the static load lists
+- `SNA_pc_vLoadAndRelocate` (`MMG/Specif/PC_SNAReloc.c`) reads each block that the static load lists
   select into the MMG block with the same module and block number. It records the shift between
   the block's old base (stored in the file) and its new one. Blocks the lists do not select are
   skipped.

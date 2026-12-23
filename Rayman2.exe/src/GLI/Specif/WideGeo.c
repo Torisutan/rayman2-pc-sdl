@@ -22,9 +22,9 @@
 
 #include <string.h>
 
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GEO/GeoSprit.h"
-#include "COL/COL_types.h"
+#include "COL/COL.h"
 #include "GAM/Specif/WideLoad.h"
 #ifdef USE_GLI_HW
 #include "GLI/GLI_hwdrv.h"

@@ -1,11 +1,14 @@
 #define D_SectInfo_StructureDefine
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GAM/Specif/PC_Init.h"
+#include "GAM/Specif/PC_Basic.h"
+#include "SPO/HieExt.h"
 #include "GAM/Basic.h"
 #include "SCT/Sector.h"
 #include "GAM/Actions/SectInfo.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "HIE/HieSpObj.h"
-#include "GAM/GAM_globals.h"
+#include "GAM/Actions/Specif/PC_SectInfo.h"
 #include "GAM/Specif/PC_SaveSlot.h"
 #if defined(RAYMAN2_USER_FOLDER)
 #include "GAM/GAM_userdir.h"
@@ -33,13 +36,14 @@ void fn_vReinitEngineClock(void)
 
 #include "GAM/PlayAnim.h"
 
-#include "AI/AI_globals.h"
+#include "AI/Specif/PC_Function.h"
 #include "AI/AI_Proto.h"
 #include "GAM/Objinit.h"
 #include "MEC/MecBase.h"
 #include "GAM/Actions/cineinfo.h"
 #include "SAI/SAI.h"
-#include "FIL/File.h"
+#include "FIL/FIL_Pub.h"
+#include "FIL/Specif/PC_File.h"
 #if defined(RAYMAN2_RUMBLE)
 #include "GAM/Specif/Rumble.h"
 #endif /* RAYMAN2_RUMBLE */
@@ -90,7 +94,7 @@ void GAM_fn_vCreateListOfLevel(void)
 
     g_stEngineStructure.lSubMapNumber = GAM_M_MakeSubMapNumber(0xFF,0xFF);
 }
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 
 /* 0x00404ba0 */
 void GAM_fn_vGetDataDirectoryInStartPrgIni(void)
@@ -241,7 +245,7 @@ unsigned char GAM_fn_bIsSlotValid(short _wSlotdId)
 
     return(ucReturn);
 }
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLD/Specif/DevVpt.h"
 #include "GLI/GLD.h"
 
@@ -371,7 +375,8 @@ void GAM_fn_vDestroyGameDeviceAndViewPorts(void)
     fn_vDestroyFixViewPort((short)g_stEngineStructure.hGLDDevice);
 }
 #include "GLD/GLD_Pub.h"
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
+#include "GLI/Specif/PC_Texture.h"
 
 void __cdecl fn_vCreateFixViewPort(short _hDevice)
 {
@@ -456,6 +461,8 @@ void fn_vCreateGameViewPortCamera(void)
 
 unsigned char g_bChangeMapRequested=0;
 
+void fn_vInitAveragePositionDatasIfNecessary(struct tdstCineinfo_ * _hCineinfo);
+
 /* 0x004054D0 */
 void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskForAutosave)
 {
@@ -505,9 +512,10 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
             {
                 /* 0x405598 */
                 p_stSO = g_stEngineStructure.g_hMainActor;
+                /* 0x4055AA */
                 p_szSepEntry = strchr(p_szSep + 1, '$');
-                lEntry = 0;
-                if (p_szSepEntry != NULL)
+                lEntry = (long)p_szSepEntry;
+                if (lEntry != 0)
                     lEntry = fn_lAToI(p_szSepEntry + 1);
                 p_stPosition = GAM_fn_hGetSubMapPosition(lSubMap, lEntry);
                 if (p_stPosition != NULL)
@@ -552,7 +560,7 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                     {
                         fn_vInitObjectsWhenPlayerChangeSector(p_stSO, h_NewSector, h_OldSector);
                         if (p_stSO == g_hCharacterLauchingSoundEvents)
-                            fn_vSectInfoLaunchEventsFromS1ToS2((long)h_OldSector, h_NewSector);
+                            fn_vSectInfoLaunchEventsFromS1ToS2(h_OldSector, h_NewSector);
                     }
                     fn_vSetLevelName(szNewLevelName);
                 }
@@ -587,20 +595,21 @@ void __cdecl GAM_fn_vSetEngineInLevelMode(void)
     AI_fn_vAIUseLevelMemory();
     SAI_fn_vSAIUseLevelMemory();
 }
-#include "MMG/MMG_globals.h"
+#include "MMG/CpaMmg.h"
 #  define GLILOAD_ERR_MSG    "Graphics Dll not found, run install"  /* 0x0049f3c8 */
 #  define GLILOAD_ERR_TITLE  "Setup problem"                        /* 0x0049f3ec */
 #define GAM_PC_M_vNop8 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
     __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
 void GAM_fn_vGetDataDirectoryInStartPrgIni(void);
-#ifndef RAYMAN2_NO_PROTECTION   /* protection gate of FUN_00405850 */
 #include "GLI/Init_Gli.h"
-#endif /* RAYMAN2_NO_PROTECTION */
+#include "GAM/Specif/PC_GameITF.h"
 
 static char GAM_PC_c_szGliLoadErrMsg[]   = GLILOAD_ERR_MSG;     /* 0x0049F3C8 */
 
 static char GAM_PC_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F3EC */
+
+long __cdecl GLI_fnl_InitDll(void);
 
 #ifdef RAYMAN2_NO_PROTECTION
 /* Only the protection gate needs the naked body below (label addresses, room for a decrypted
@@ -611,12 +620,15 @@ void __cdecl GAM_fn_vTreatExeParameters(void)
     SNA_fn_vSetLoadDscType(0);
     if ( !GLI_fnl_InitDll() )
     {
-        Erm_fn_iMessageBox((char *)GAM_PC_c_szGliLoadErrMsg, (char *)GAM_PC_c_szGliLoadErrTitle, 0x40010);
+        Erm_fn_iMessageBox((char *)GAM_PC_c_szGliLoadErrMsg, (char *)GAM_PC_c_szGliLoadErrTitle, MB_ICONERROR|MB_TOPMOST);
         GLI_FatalExitOrSleep();
     }
     GAM_fn_vGetDataDirectoryInStartPrgIni();
 }
 #else
+void *GAM_PC_g_pvGliLoadResume;   /* 0x00511414 */
+void *GAM_PC_g_pvGliLoadExit;     /* 0x00511334 */
+
 __declspec(naked) void __cdecl GAM_fn_vTreatExeParameters(void)
 {
     __asm {
@@ -721,7 +733,9 @@ extern void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName);
 extern void GLI_fnv_SetDriverName( char *);
 extern void GLI_fnv_SetDeviceName( char *);
 extern void GLI_fnv_SetModeByString( char *);
-#include "GAM/Actions/MSPrtSrc.h"
+#include "GAM/Actions/Specif/PC_MSPrtSrc.h"
+
+void          __cdecl GLI_fnv_SetDllName(const char *name); /* 0x00504564 */
 
 #ifdef RAYMAN2_FIX_BUGS
 /* FIX(BUGS.md#13) */
@@ -802,4 +816,3 @@ unsigned char fn_bIsEngineInPause(void)
 {
     return g_stEngineStructure.bEngineIsInPaused;
 }
-#include "GLI/GLI_globals.h"

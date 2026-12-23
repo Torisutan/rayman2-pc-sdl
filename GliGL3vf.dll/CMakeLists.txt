@@ -1,7 +1,7 @@
 # OpenGL 3.3 renderer driver module (docs/PLAN.md "OpenGL driver"): DLL/GliGL3vf.dll beside the
 # exe, chosen by ubi.ini (GLI_DllFile=GliGL3, GLI_Dll=OpenGL3) as the retail game chooses its
 # driver DLL. Its own files (src/) are the device layer; the Direct3D 6 driver's
-# device-independent files are compiled in from GliDX6vf.dll/ (their device calls take the
+# device-independent files are compiled in from GliShared/ (their device calls take the
 # USE_GLI_GL branch of GliDX6vf_State.h). SDL3 must be a shared library: the exe and the
 # driver use the same SDL (its window, its GL context).
 
@@ -54,7 +54,7 @@ set_target_properties(GliGL3vf PROPERTIES
 target_include_directories(GliGL3vf PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
   ${CMAKE_CURRENT_BINARY_DIR}/gen
-  ${CMAKE_SOURCE_DIR}/GliDX6vf.dll/include
+  ${CMAKE_SOURCE_DIR}/GliShared/include
   ${CMAKE_SOURCE_DIR}/Rayman2.exe/include)
 target_compile_definitions(GliGL3vf PRIVATE USE_GLI_GL USE_SDL inline=__inline)
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)

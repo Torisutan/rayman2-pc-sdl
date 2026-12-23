@@ -100,6 +100,10 @@ typedef enum e_uwSndErrNumber_{
 	E_uwSndErrNumber
 } e_uwSndErrNumber;
 
+void SND_fn_vUpdateLastError(unsigned long ulChannelId, unsigned short uwErrNum,
+                             long lDebugData, unsigned char ucOpenInfoWindow,
+                             unsigned char ucStopForDebug, char *message);     /* 0x00451540 */
+
 #define SND_M_UpdateLastError(ulChannelId,uwErrNum,lDebugData,ucOpenInfoWindow,ucStopForDebug,message)	\
 	SND_fn_vUpdateLastError(ulChannelId, uwErrNum, lDebugData, ucOpenInfoWindow, ucStopForDebug, message)
 

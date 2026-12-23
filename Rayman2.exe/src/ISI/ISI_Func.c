@@ -1,21 +1,21 @@
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "HIE/HieSpObj.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "POS/PosProto.h"
 #include "MTH/MTH_flt.h"
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GEO/GeoBdVol.h"
 #include "GLI/light.h"
-#include "GLI/misc_trivial.h"
+#include "GLI.h"
 #include "GLI/sprite.h"
 #include "GLI/watrplan.h"
 #include "GLI/Object.h"
-#include "HIE/HIE_globals.h"
 #include "PO/POProto.h"
-#include "IPO/IPOProto.h"
+#include "ISI/Specif/PC_Func.h"
+#include "SPO/HieDraw.h"
+#include "IPO/IPOFunct.h"
 #include "GLI/VisuSet.h"
-#include "GEO/GEO_globals.h"
-#include "MMG/MMG_alloc.h"
+#include "MMG/CpaMmg.h"
 #include "ERM/CpaError.h"
 #include "GEO/ErrGEO.h"
 #include "GLD/GLD_Pub.h"
@@ -31,7 +31,7 @@
 #include "SPO/HieExt.h"
 
 #include "GEO/MMGGEO.h"
-#include "MMG/MMG_globals.h"
+#include "MMG/ErrMmg.h"
 
 #include "ISI/ISI_Ext.h"
 #include "ISI/ISI_Func.h"
@@ -40,7 +40,7 @@
 
 #include "GLI/VisuS_st.h"
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "SPO/HieMtStk.h"
 
 /* 0x00430E30 */
@@ -48,15 +48,16 @@ ISI_tdstColor *ISI_fn_hCreateISILOD(ACP_tdxHandleToRadiosity hRLI, ACP_tdxIndex 
 {
     ISI_tdstColor *d_stColor;
     ACP_tdxIndex   xVertex;
+    ISI_tdstRLI   *p_stRLI = ISI_M_p_stGetRLI(hRLI);
 
-    ISI_M_p_stGetRLI(hRLI)->d_stLODRLI[xLOD].xNbVertices = xNbVertices;
+    p_stRLI->d_stLODRLI[xLOD].xNbVertices = xNbVertices;
 #ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#28) */
     /* with no vertex nothing is allocated: NULL (retail kept an unset value) */
     d_stColor = NULL;
 #endif /* RAYMAN2_FIX_BUGS */
     GEO_M_CPAMalloc(d_stColor, ISI_tdstColor *, xNbVertices * sizeof(ISI_tdstColor), E_uwGEONotEnoughtMemory);
-    ISI_M_p_stGetRLI(hRLI)->d_stLODRLI[xLOD].d_stVertexColor = d_stColor;
+    p_stRLI->d_stLODRLI[xLOD].d_stVertexColor = d_stColor;
     for (xVertex = 0; xVertex < xNbVertices; xVertex++)
     {
         d_stColor[xVertex].xRed = 0;

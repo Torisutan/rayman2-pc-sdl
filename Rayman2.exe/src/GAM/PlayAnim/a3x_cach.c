@@ -1,5 +1,5 @@
 #include "GAM/PlayAnim.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
 #include "GAM/PlayAnim/Interpol/a3x_mem.h"
@@ -7,10 +7,10 @@
 #include "GAM/Actions/3dData.h"
 #include "TMP/Tmp_Ext.h"
 #include "GEO/GeoMem.h"
-#include "GEO/GEO_types.h"
-#include "HIE/HIE_types.h"
+#include "GEO.h"
+#include "SPO.h"
 #include "HIE/HieSpObj.h"
-#include "GAM/GAM_globals.h"
+#include "GAM/GameEng.h"
 #include "MOR/MOR.h"
 
 #include "GAM/ZdxStuff.h"
@@ -18,14 +18,12 @@
 #include "GAM/ia_dnm.h"
 
 #include "GAM/PlayAnim/Interpol/a3x_cach.h"
-#define A3X_xInterpParamScale (*(const float *)&A3X_xInterpParamScale_bits)
-#define A3X_xInterpParamOne   (-1.0f)
 
 #include "GAM/PlayAnim/PlayAnim.h"
 #include "GAM/Actions/StdGame.h"
 
 /* 0x0040DF10 */
-unsigned long GAM_g_ulSkipStackAlloc = 0;
+int g_bRealTimeAnimationLoad = 0;
 
 #include "RND/RND_Main.h"
 

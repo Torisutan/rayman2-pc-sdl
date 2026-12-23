@@ -9,10 +9,7 @@
 #include "SPO/HieHand.h"
 #include "GAM/STRUCTUR/StdObjSt.h"
 #include "GAM/InitEnum.h"
-
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
+#include "cpa_expt.h"
 struct tdstEngineObject_;
 
 #if defined(__cplusplus)

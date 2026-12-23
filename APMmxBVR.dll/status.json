@@ -88,14 +88,14 @@
 "name": "FUN_100013a0",
 "src": "SndAdpcm.c",
 "len": 548,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x100015D0",
 "name": "SND_pc_fn_lStopVoiceADPCM",
 "src": "SndAdpcm.c",
 "len": 289,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x10001700",
@@ -109,7 +109,7 @@
 "name": "FUN_10001740",
 "src": "SndAdpcm.c",
 "len": 386,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x100018D0",
@@ -137,7 +137,7 @@
 "name": "FUN_10001cb0",
 "src": "SndAdpcm.c",
 "len": 270,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x10001DC0",
@@ -249,7 +249,7 @@
 "name": "FUN_100025a0",
 "src": "SndAdpcm.c",
 "len": 221,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x10002680",

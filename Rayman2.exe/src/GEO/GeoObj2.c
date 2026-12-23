@@ -1,4 +1,4 @@
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GEO/GeoObj.h"
 #include "GEO/Element.h"
 #include "GEO/GeoMem.h"

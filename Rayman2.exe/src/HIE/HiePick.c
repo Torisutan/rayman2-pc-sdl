@@ -1,15 +1,17 @@
-#include "HIE/HIE_types.h"
+#include "SND/SND.h"
+#include "SPO.h"
+#include "HIE/Specif/PC_HiePick.h"
 #include "MTH/MTH_flt.h"
-#include "HIE/HIE_globals.h"
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "COL/Inters.h"
 #include "INT/IntersGO.h"
 #include "PO/POProto.h"
-#include "IPO/IPOProto.h"
+#include "IPO/IPOFunct.h"
 #include "PCS/PCS_Prt.h"
 #include "GLI/VisuSet.h"
 
 MTH_tdxReal VoidReal;
+ACP_tdxHandleOfObject GeoHandle;
 
 /* 0x004B9A94 */
 unsigned long g_ulSpoMask = 0;
@@ -19,6 +21,7 @@ unsigned long g_ulSpoMask = 0;
 #include "GAM/ZdxStuff.h"
 
 #include "GAM/Actions/StdGame.h"
+#include "GAM/ToolCam.h"
 
 #include "SPO/HieExt.h"
 
@@ -26,9 +29,10 @@ unsigned long g_ulSpoMask = 0;
 
 #include "GEO/GeoObj.h"
 #include "GEO/GeoBdVol.h"
+#include "SCT/SectExt.h"
 
 #include "SCT/Sector.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/SectInfo.h"
 
 #define M_hGetRepositionZoneFromPo(Po) \
@@ -46,7 +50,7 @@ static short fn_xIntersectSegmentWithRepositioningSuperObject( MTH3D_tdstVector 
 
 ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject( MTH3D_tdstVector *_p_stVertexA, MTH3D_tdstVector *_p_stVectAB, HIE_tdstSuperObject *hSprObj, MTH3D_tdstVector *_p_stHit, MTH3D_tdstVector *_p_stNormal, HIE_tdstSuperObject **_p_hSprObjHit);
 
-#pragma optimize("y", off)
+/* 0x0045d150 */
 ACP_tdxBool HIE_fn_bIsSegmentIntersectedInCameraSector(POS_tdstCompletePosition *p_stMatA,
                                                              POS_tdstCompletePosition *p_stMatB)
 {
@@ -77,14 +81,13 @@ ACP_tdxBool HIE_fn_bIsSegmentIntersectedInCameraSector(POS_tdstCompletePosition 
     p_stNode = LST2_M_StaticGetFirstElement(&hSectStruct->stListOfSectorsInGraphicInteraction);
     while (p_stNode != NULL) {
         MTH3D_M_vCopyVector(&stT2, &stAB);
-        if (HIE_bIntersectSegmentWithFirstSuperObject(&stT1, &stT2, p_stNode->hPointerOfSectorSO,
+        if (HIE_bIntersectSegmentWithFirstSuperObject(&stT1, &stT2, SECT_GetSectorInGraphicList(p_stNode),
                                                       &stHit, &stNormal, &hHitSO))
             return 1;
         p_stNode = LST2_M_StaticGetNextElement(p_stNode);
     }
     return 0;
 }
-#pragma optimize("", on)
 
 ACP_tdxBool fn_bDetectIntersectSegmentWithBoundingSphere(
     POS_tdstCompletePosition    *_p_stCurrentMatrix,
@@ -99,7 +102,8 @@ ACP_tdxBool fn_bDetectIntersectSegmentWithBoundingSphere(
 	MTH3D_M_vMulMatrixVector(&stGlobalSphereCenter, &_p_stCurrentMatrix->stRotationMatrixPriv, GEO_fn_pGetCenterPointOfBoundingSphere(_hBoundingSphere));
 	MTH3D_M_vAddVector(&stGlobalSphereCenter, POS_fn_vGetTranslationVectorReadOnly(_p_stCurrentMatrix), &stGlobalSphereCenter);
 
-	xScaledRadius = MTH_M_xMul(_hBoundingSphere->xRadius, POS_fn_xGetMaxScale(_p_stCurrentMatrix));
+	/* 0x45D32F */
+	xScaledRadius = GEO_fn_xGetRadiusOfBoundingSphere(_hBoundingSphere) * POS_fn_xGetMaxScale(_p_stCurrentMatrix);
 
 	return INT_fn_bDetectIntersectSegmentWithSphere (_p_stVertexA, _p_stVectAB, &stGlobalSphereCenter, xScaledRadius);
 }

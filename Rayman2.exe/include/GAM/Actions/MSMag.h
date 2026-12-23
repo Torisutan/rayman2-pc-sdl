@@ -7,7 +7,8 @@
 
 #include "GAM/Header.h"
 #include "MTH/MTH3D.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "GAM/InitEnum.h"
 struct tdstEngineObject_;   /* file scope: the prototypes below name it */
 

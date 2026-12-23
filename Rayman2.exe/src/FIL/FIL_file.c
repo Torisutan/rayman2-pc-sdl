@@ -18,7 +18,7 @@
 
 #ifndef FILE_MODE_C_WIN95
 
-#include "FIL/File.h"
+#include "FIL/Specif/PC_File.h"
 #if defined(WIN32)
 #include <sys/utime.h>
 #define FIL_M_bSetFileTimes(szPath, p_stTimes)  ( _utime( (szPath), (p_stTimes) ) == 0 )

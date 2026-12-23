@@ -1,10 +1,11 @@
-#include "ACP/ACP_types.h"
-#include "DNM/DNM_types.h"
-#include "POS/POS_types.h"
+#include "acp_base.h"
+#include "MEC.h"
+#include "POS.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
-#include "MEC/MEC.h"
+#include "MEC/MecBase.h"
 #include "MEC/MECTools.h"
+#include "MEC/Specif/PC_MECTools.h"
 #include "GMT/GmtFunct.h"
 
 #define MEC_M_hGetMechanicsMaterial(_hGameMat) \
@@ -55,8 +56,6 @@ ACP_tdxBool __cdecl MEC_fn_bCeilObstacle (DNM_tdstDynamics *p_stDynamic, DNM_tds
 	else
 		return (ACP_tdxBool)0;
 }
-
-#include "GAM/GAM_types.h"
 
 #include "GAM/Actions/StdGame.h"
 
@@ -239,7 +238,6 @@ void __cdecl MEC_fn_vDeleteWallEdge ( long lObstacle, DNM_tdstMecObstacle *p_stO
 	}
 }
 
-#pragma optimize("y", off)
 void __cdecl MEC_fn_vDeleteUnderGroundWall ( long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stGroundObstacle )
 {
 	long lCounter;
@@ -288,7 +286,6 @@ void __cdecl MEC_fn_vDeleteUnderGroundWall ( long lObstacle, DNM_tdstMecObstacle
 		}
 	}
 }
-#pragma optimize("", on)
 
 DNM_tdstMecObstacle * __cdecl MEC_fn_pSelectGround (
 	DNM_tdstDynamics    *p_stDynamic,
@@ -616,6 +613,10 @@ void __cdecl MEC_fn_vRoundVector (MTH3D_tdstVector *p_stVector, MTH_tdxReal xEps
 	MTH3D_M_vSetZofVector ( p_stVector, MEC_fn_vRoundReal ( MTH3D_M_xGetZofVector(p_stVector), xEpsilon ) );
 }
 
+#include "GAM.h"
+#include "GAM/PlayAnim.h"
+
+/* 0x004370A0 */
 MTH_tdxReal MEC_fn_xConvertScale ( MTH_tdxReal xValue, ACP_tdxBool _bFrameComp )
 {
 
@@ -822,7 +823,6 @@ void __cdecl MEC_fn_vDeleteNoCollidedGroundFace ( long lObstacle, DNM_tdstMecObs
 	}
 }
 
-#pragma optimize("y", off)
 void __cdecl MEC_fn_vDeleteHangingObstacle ( long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic )
 {
 	long lCounter;
@@ -874,7 +874,26 @@ void __cdecl MEC_fn_vDeleteHangingObstacle ( long lObstacle, DNM_tdstMecObstacle
 		}
 	}
 }
-#pragma optimize("", on)
+
+void MEC_fn_vDeleteObstacleBehind ( long lObstacle, DNM_tdstMecObstacle *a_stObstacle, DNM_tdstMecObstacle *p_stObstacle )
+{
+	long lCounter;
+	MTH3D_tdstVector  stVector;
+	DNM_tdstMecObstacle *p_stTmpObstacle;
+	MTH_tdxReal xDotProd;
+
+	for (lCounter=0; lCounter<lObstacle; lCounter++)
+	{
+		p_stTmpObstacle = a_stObstacle + lCounter;
+		if (MEC_fn_bIsObstacleValid(p_stTmpObstacle)&&(p_stTmpObstacle!=p_stObstacle))
+		{
+			MTH3D_M_vSubVector ( &stVector, DNM_M_p_stObstacleGetContact(p_stTmpObstacle), DNM_M_p_stObstacleGetContact(p_stObstacle) );
+			xDotProd = MTH3D_M_xDotProductVector ( DNM_M_p_stObstacleGetNorm(p_stObstacle), &stVector );
+			if (MTH_M_bLess(xDotProd, MTH_C_EpsilonMinus))
+				MEC_fn_vInvalidateObstacle(p_stTmpObstacle);
+		}
+	}
+}
 
 void __cdecl MEC_fn_vDeleteNullTranslationObstacle ( long lObstacle, DNM_tdstMecObstacle *a_stObstacle )
 {
@@ -893,7 +912,7 @@ HIE_tdstSuperObject *__cdecl MEC_fn_hGetFatherActor (HIE_tdstSuperObject *hSupOb
 {
 	HIE_tdstSuperObject *hActor = hSupObj;
 
-	while (hActor->ulTypeOfLinkedObject != HIE_C_ulActor)
+	while (HIE_fn_ulGetSuperObjectType(hActor) != HIE_C_ulActor)
 	{
 		hActor = HIE_fn_hGetSuperObjectFather (hActor);
 		if (hActor == NULL)

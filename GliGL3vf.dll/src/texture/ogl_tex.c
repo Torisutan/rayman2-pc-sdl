@@ -6,7 +6,7 @@
  */
 #include "GliGL3vf/GliGL3vf.h"
 #include "PRF.h"
-#include "GLI/GLI_types.h"
+#include "GLI.h"
 #include "GliGL3vf/GLI_TexConvert.h"
 
 #include <stdlib.h>

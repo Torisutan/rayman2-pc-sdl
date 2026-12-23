@@ -11,7 +11,7 @@
  */
 #ifdef RAYMAN2_WIDE_LEVELS
 
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GLI/Camera.h"
 #include "GAM/Specif/WideLoad.h"
 

@@ -38,6 +38,7 @@ extern CPA_EXPORT void PRT_fn_vMecaParticlesSystem
 							MTH_tdxReal _xDeltaT
 						);
 
+struct POS_stCompletePosition;
 extern CPA_EXPORT void PRT_fn_vSourceGenerateParticle
 						(
 							PRT_tdstParticlesSystem *_p_stParticlesSystem,

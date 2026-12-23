@@ -1,22 +1,18 @@
 #include "GAM/PlayAnim/Interpol/a3x_mem.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH_flt.h"
 
 #include "GAM/PlayAnim/Interpol/a3x_int.h"
 
-static const unsigned long A3X_xInterpParamScale_bits = 0x39000000u;
-#define A3X_xInterpParamScale (*(const float *)&A3X_xInterpParamScale_bits)
-
 /* 0x0049FAC8 */
 extern SEB_xReal xEps;
 
 #define A3X_xScaleEqualEps      0.01
-#define A3X_FX_SinIdx(x)        (ax_SinTab[(unsigned long)(x) & 0x1fffUL])
 
 /* 0x00419BD0 */
 void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_stKey2,
-                                      tdstChannel *_p_stChannel, void *_p_stCompletePosition,
+                                      tdstChannel *_p_stChannel, POS_tdxHandleToPosition _p_stCompletePosition,
                                       register unsigned short _uwInterpolated, register SEB_xReal _xT)
 {
     tdxMatrix33         a3a3_xMtxOri, a3a3_xMtxTra;
@@ -139,9 +135,9 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
 
         p_Vect1 = &p_a3_xVectors[_p_stKey1->uwNumOfPosition];
         r_xDistMaster = _p_stKey1->xDistMaster;
-        a3_xPosition[0] = MTH_M_xMul((*p_Vect1)[0], r_xDistMaster);
-        a3_xPosition[1] = MTH_M_xMul((*p_Vect1)[1], r_xDistMaster);
-        a3_xPosition[2] = MTH_M_xMul((*p_Vect1)[2], r_xDistMaster);
+        a3_xPosition[0] = (*p_Vect1)[0] * r_xDistMaster;
+        a3_xPosition[1] = (*p_Vect1)[1] * r_xDistMaster;
+        a3_xPosition[2] = (*p_Vect1)[2] * r_xDistMaster;
         POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
     }
     else
@@ -155,9 +151,9 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
             fn_v_InterpolVect(a3_xPosition, _p_stKey1->a3_xWorldPivotPosition,
                                          _p_stKey2->a3_xWorldPivotPosition, _xT);
 
-            a3_xPosition[0] = MTH_M_xSub(a3_xPosition[0], a3_xVecSca[0]);
-            a3_xPosition[1] = MTH_M_xSub(a3_xPosition[1], a3_xVecSca[1]);
-            a3_xPosition[2] = MTH_M_xSub(a3_xPosition[2], a3_xVecSca[2]);
+            a3_xPosition[0] -= a3_xVecSca[0];
+            a3_xPosition[1] -= a3_xVecSca[1];
+            a3_xPosition[2] -= a3_xVecSca[2];
             POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
         }
         else
@@ -179,11 +175,11 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                     a3_xPosition[1] = (SEB_xReal)(dDist * (*p_Vect1)[1]);
                     a3_xPosition[2] = (SEB_xReal)(dDist * (*p_Vect1)[2]);
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                    xCoef1 = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(_p_stKey2->xDistMaster, _p_stKey1->xDistMaster), _xT), _p_stKey1->xDistMaster);
+                    xSinOmega = (_p_stKey2->xDistMaster - _p_stKey1->xDistMaster) * _xT + _p_stKey1->xDistMaster;
 
-                    a3_xPosition[0] = MTH_M_xMul(xCoef1, (*p_Vect1)[0]);
-                    a3_xPosition[1] = MTH_M_xMul(xCoef1, (*p_Vect1)[1]);
-                    a3_xPosition[2] = MTH_M_xMul(xCoef1, (*p_Vect1)[2]);
+                    a3_xPosition[0] = (*p_Vect1)[0] * xSinOmega;
+                    a3_xPosition[1] = (*p_Vect1)[1] * xSinOmega;
+                    a3_xPosition[2] = (*p_Vect1)[2] * xSinOmega;
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
                 }
@@ -192,7 +188,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                     p_Vect2 = &p_a3_xVectors[_p_stKey2->uwNumOfPosition];
                     swOmega = _p_stKey1->uwAngObjCentre;
 
-                    swCosOmega = A3X_FX_SinIdx(swOmega & 0x0000FFFF);
+                    swCosOmega = ax_SinTab[swOmega];
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                     /* the retail compiler keeps the inverse, the second coefficient and the
                      * distance on the x87 stack (53 bits) and truncates the unrounded product
@@ -206,8 +202,8 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                         {
                             dInv = 1.0 / (double)swCosOmega;
                             swTbyOmega = (short)((double)_xT * swOmega);
-                            xCoef1 = (SEB_xReal)(A3X_FX_SinIdx(MTH_M_xSub(swOmega, swTbyOmega) & 0x0000FFFF) * dInv);
-                            dCoef2 = A3X_FX_SinIdx(swTbyOmega & 0x0000FFFF) * dInv;
+                            xCoef1 = (SEB_xReal)(ax_SinTab[swOmega - swTbyOmega] * dInv);
+                            dCoef2 = ax_SinTab[swTbyOmega] * dInv;
                         }
                         else
                         {
@@ -226,24 +222,24 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     if (swCosOmega != 0)
                     {
-                        xSinOmega = MTH_M_xInv(swCosOmega);
-                        swTbyOmega = (short)MTH_M_xMul(_xT, swOmega);
-                        xCoef1 = MTH_M_xMul(A3X_FX_SinIdx(MTH_M_xSub(swOmega, swTbyOmega) & 0x0000FFFF), xSinOmega);
-                        xCoef2 = MTH_M_xMul(A3X_FX_SinIdx(swTbyOmega & 0x0000FFFF), xSinOmega);
+                        xSinOmega = MTH_C_ONE / swCosOmega;
+                        swTbyOmega = (short)(swOmega * _xT);
+                        xCoef1 = ax_SinTab[swOmega - swTbyOmega] * xSinOmega;
+                        xCoef2 = ax_SinTab[swTbyOmega] * xSinOmega;
                     }
                     else
                     {
-                        xCoef1 = MTH_M_xSub(MTH_C_ONE, _xT);
+                        xCoef1 = MTH_C_ONE - _xT;
                         xCoef2 = _xT;
                     }
 
-                    xSinOmega = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(_p_stKey2->xDistMaster, _p_stKey1->xDistMaster), _xT), _p_stKey1->xDistMaster);
-                    xCoef1 = MTH_M_xMul(xCoef1, xSinOmega);
-                    xCoef2 = MTH_M_xMul(xCoef2, xSinOmega);
+                    xSinOmega = (_p_stKey2->xDistMaster - _p_stKey1->xDistMaster) * _xT + _p_stKey1->xDistMaster;
+                    xCoef1 *= xSinOmega;
+                    xCoef2 *= xSinOmega;
 
-                    a3_xPosition[0] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[0], xCoef2, (*p_Vect2)[0]);
-                    a3_xPosition[1] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[1], xCoef2, (*p_Vect2)[1]);
-                    a3_xPosition[2] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[2], xCoef2, (*p_Vect2)[2]);
+                    a3_xPosition[0] = xCoef1 * (*p_Vect1)[0] + xCoef2 * (*p_Vect2)[0];
+                    a3_xPosition[1] = xCoef1 * (*p_Vect1)[1] + xCoef2 * (*p_Vect2)[1];
+                    a3_xPosition[2] = xCoef1 * (*p_Vect1)[2] + xCoef2 * (*p_Vect2)[2];
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
                 }
@@ -256,6 +252,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
 #include "GAM/PlayAnim/Interpol/a3x_intn.h"
 #include "TMP/Tmp_Ext.h"
 #include "GAM/PlayAnim/PlayEvts.h"
+#include "GAM/ZeMem.h"
 
 tdstEvent	*fn_p_GetEventsAddress(	tdstAnim3d		*_p_stAnim3d,
 									unsigned long	_ulFrame,
@@ -352,7 +349,6 @@ void fn_vUpdateFrame(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdstAnim3d
         p_stCurrentElement3d++;
     }
 }
-#define A3X_xInterpParamOne   (-1.0f)
 
 void fn_vUpdateFrameMatrix(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdstAnim3d * _p_stAnim3d,
 						   unsigned short _uwFrame,unsigned char ucForceUpdate,tdstAChannel * d_stChannelArray)
@@ -360,8 +356,9 @@ void fn_vUpdateFrameMatrix(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdst
     tdstA3dGENERAL *p_stCurrentA3dGENERAL;
     tdstChannel *p_stCurrentChannel;
     unsigned short  uwT_NTTO;
-    unsigned short  uwCnt1;
+    unsigned short  uwCnt1, uwNumOfA3dGENERAL;
     unsigned short  uwCorrectedFrame;
+    ACP_tdxBool     bHierarchized;
 
     fn_vUpdateFrame(_p_stSuperObject, _p_stFrame, _p_stAnim3d, _uwFrame);
 
@@ -369,23 +366,24 @@ void fn_vUpdateFrameMatrix(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdst
         return;
     _p_stFrame->ucMatrixUpdated = TRUE;
 
-    p_stCurrentA3dGENERAL = fn_p_GetA3dGENERAL(_p_stAnim3d->uwNumOfA3dGENERAL, _uwFrame);
+    uwNumOfA3dGENERAL = _p_stAnim3d->uwNumOfA3dGENERAL;
+    p_stCurrentA3dGENERAL = fn_p_GetA3dGENERAL(uwNumOfA3dGENERAL, _uwFrame);
 
     uwCorrectedFrame = (unsigned short) (_uwFrame - p_stCurrentA3dGENERAL->uwStartFrame);
 
-    /* 0x41A66D */
     p_stCurrentChannel = &p_stChannels [p_stCurrentA3dGENERAL->uwNumOfFirstChannel];
     uwT_NTTO = p_stOnlyFrames[p_stCurrentA3dGENERAL->uwNumOfFirstOnlyFrame + uwCorrectedFrame].uwNumOfSavedFrame;
 
     for (uwCnt1 = 0; uwCnt1 < p_stCurrentA3dGENERAL->uwNumberOfChannels; uwCnt1++)
     {
+        tdstFrame    *p_stCurrentFrame;
+        tdstFrameKF  *p_stCurrentFrameKF;
+        tdstKeyFrame *p_stCurrentKeyFrame, *p_stOldKeyFrame;
+        register SEB_xReal xDT = xZero;
+
         if ((p_stCurrentChannel->uwChannelNumber != SEB_Invalid) &&
             (!d_stChannelArray[p_stCurrentChannel->uwChannelNumber].bControlledChannel))
         {
-            tdstFrame    *p_stCurrentFrame;
-            tdstFrameKF  *p_stCurrentFrameKF;
-            tdstKeyFrame *p_stCurrentKeyFrame, *p_stOldKeyFrame;
-            float         xDT;
 
             p_stCurrentFrame = &p_stFrames[p_stCurrentChannel->uwNumOfFirstFrame + uwT_NTTO];
             p_stCurrentFrameKF = &p_stFramesKF[p_stCurrentChannel->ulNumOfFirstFrameKF + uwCorrectedFrame];
@@ -417,12 +415,19 @@ void fn_vUpdateFrameMatrix(void * _p_stSuperObject,tdstFrame3d * _p_stFrame,tdst
 
             if (p_stOldKeyFrame->swInterpolationParameter != 0 && xDT != MTH_C_ZERO)
             {
-                float fTmp = (float)(int)p_stCurrentKeyFrame->swInterpolationParameter * A3X_xInterpParamScale;
-                xDT = ((fTmp * xDT - A3X_xInterpParamOne) - fTmp) * xDT;
+                register SEB_xReal xTmp;
+
+                xTmp = MTH_M_xMul(p_stCurrentKeyFrame->swInterpolationParameter, 1.0f / 8192.0f);
+                xDT = (xDT * xTmp + xOne - xTmp) * xDT;
             }
 
+            if (p_stNTTO[p_stCurrentFrame->uwNumOfNTTO].uwTypeOfObject != (unsigned short)0xFFFF)
+                bHierarchized = (ACP_tdxBool)(p_stNTTO[p_stCurrentFrame->uwNumOfNTTO].uwTypeOfObject & SEB_xTypeHierarchized);
+            else
+                bHierarchized = FALSE;
+
             fn_v_InterpolBetweenKeys(p_stOldKeyFrame, p_stCurrentKeyFrame, p_stCurrentChannel,
-                d_stChannelArray[p_stCurrentChannel->uwChannelNumber].hSupObject->hLocalMatrix, 0, xDT);
+                d_stChannelArray[p_stCurrentChannel->uwChannelNumber].hSupObject->hLocalMatrix, bHierarchized, xDT);
         }
 
         p_stCurrentChannel++;

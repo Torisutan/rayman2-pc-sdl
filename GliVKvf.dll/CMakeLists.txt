@@ -122,7 +122,7 @@ target_include_directories(GliVKvf PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
   ${CMAKE_CURRENT_BINARY_DIR}/gen
   ${CMAKE_SOURCE_DIR}/GliGL3vf.dll/include
-  ${CMAKE_SOURCE_DIR}/GliDX6vf.dll/include
+  ${CMAKE_SOURCE_DIR}/GliShared/include
   ${CMAKE_SOURCE_DIR}/Rayman2.exe/include
   ${R2_VULKAN_INCLUDE_DIR})
 # USE_GLI_GL: the shared files' device calls go to the module's GLI_fn_v* (GliDX6vf_State.h)

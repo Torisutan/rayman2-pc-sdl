@@ -63,7 +63,7 @@ void GLI_fn_vHwSetShadowView(const struct GLI_tdstHwMatrix_ *p_stShadow);
 void GLI_fn_vHwSetPointShadows(long lNbLights, const MTH_tdxReal *a_xLights, const MTH_tdxReal *a_xNear);
 
 #ifdef RAYMAN2_WIDE_LEVELS
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "MMG/SNA_wide.h"
 
 /**********************************************************************************************/

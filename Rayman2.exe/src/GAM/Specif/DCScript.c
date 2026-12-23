@@ -13,7 +13,7 @@
  */
 #ifdef RAYMAN2_DREAMCAST_LEVELS
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/GSParam.h"
 #include "GAM/Specif/DCScript.h"
 

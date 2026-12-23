@@ -14,7 +14,7 @@
 
 #define D_ZdxStuff_StructureDefine
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "MTH/MTH3D.h"
 #include "GAM/ZdxStuff.h"
 #include "GAM/Actions/CollSet.h"

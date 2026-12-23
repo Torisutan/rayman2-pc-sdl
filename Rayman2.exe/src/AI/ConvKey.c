@@ -1,4 +1,4 @@
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/EnumKey.h"
 #include "AI/ProtKey.h"
 #include "AI/CFast.h"

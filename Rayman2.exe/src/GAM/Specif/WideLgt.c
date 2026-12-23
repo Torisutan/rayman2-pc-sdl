@@ -15,7 +15,7 @@
 
 #define D_MSLight_StructureDefine
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "MTH/MTH3D.h"
 #include "GAM/Actions/MSlight.h"
 #include "GAM/Specif/WideLoad.h"

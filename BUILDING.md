@@ -44,10 +44,12 @@ layout. It reads every byte it copies from your GOG exe at run time.
 The Direct3D 6 renderer (`DLL/GliDX6vf.dll` in the game folder) is built on its own, with the same
 MSVC 5.0 SP3 compiler and LINK 5.10 (`/O2 /Gy /MD`, `/DLL`, base `0x10000000`). Its `ddraw.lib` comes
 from the DirectX 6 SDK; `tools/build_glidx6.py` rebuilds that library from VC6's `DDRAW.LIB`, so it
-needs `--vc6` too.
+needs `--vc6` too. The sources include the **DirectX 6 SDK**'s `d3d.h` and `ddraw.h` (not included here;
+VC5 and VC6 ship older ones): give their directory with `--dx6`. The clip file is compiled with its own
+flags (`/Ox /MD`, no `/Gy`; `tu.json`), because the original keeps its identical functions apart.
 
 ```
-python tools/build_glidx6.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --gli <game>/DLL/GliDX6vf.dll --check
+python tools/build_glidx6.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --dx6 <DirectX 6 SDK include dir> --gli <game>/DLL/GliDX6vf.dll --check
 ```
 
 | Output | Contents |
@@ -110,16 +112,17 @@ sections to 16 bytes. A later `ml.exe` assembles the same sources, but adds itse
 ## GliVd1vf.dll
 
 The 3dfx renderer (`DLL/GliVd1vf.dll`) builds with the same compiler (`/O2 /Gy /MD`) and LINK 5.10
-`/DLL /OPT:NOICF` (the original keeps byte-identical functions apart), base `0x10000000`. It needs the
+`/DLL`, base `0x10000000`; the clip file has its own flags, as in `GliDX6vf.dll`. It needs the
 **Glide 2.x SDK** headers: give the root of the 3dfx Glide source release with `--glide2x` (its
 `sst1/glide/src`, `sst1/init` and `swlibs/fxmisc` are searched after the repository's headers). The
 import library of `glide2x.dll` is made from `GliVd1vf.dll/glide2x.def` with Visual C++ 6.0's
 `lib.exe` (`--vc6`): VC5's `lib.exe` drops the leading `_` of the import names, while `glide2x.dll`
-exports them with it (`_grDrawTriangle@12`). Some sources are `GliDX6vf.dll/src` files (one source,
-two drivers).
+exports them with it (`_grDrawTriangle@12`). One source is a `GliDX6vf.dll/src` file (one source,
+two drivers). `--dx5` is optional: with the **DirectX 5 SDK** (its `lib/ddraw.lib`) the import hint of
+`DirectDrawCreate` is the original's 5; VC5's own library gives 6, which makes no difference at run time.
 
 ```
-python tools/build_glivd1.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --glide2x <Glide 2.x source root> --glv <game>/DLL/GliVd1vf.dll --check
+python tools/build_glivd1.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --glide2x <Glide 2.x source root> --dx5 <DirectX 5 SDK dir> --glv <game>/DLL/GliVd1vf.dll --check
 ```
 
 | Output | Contents |

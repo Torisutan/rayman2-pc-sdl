@@ -40,6 +40,7 @@ extern CPA_EXPORT void PRT_fn_vDestructPointParticles ( PRT_tdstParticlesSystem 
 extern CPA_EXPORT void PRT_fn_vSetGameMaterialPointParticles ( PRT_tdstParticlesSystem *_p_stParticlesSystem,
                                              GMT_tdxHandleToGameMaterial _hGameMaterial );
 
+struct POS_stCompletePosition;
 extern CPA_EXPORT void PRT_fn_vGeneratePointParticle ( MTH3D_tdstVector *_p_stParticlePosition,
                                      MTH3D_tdstVector *_p_stParticleSpeed,
                                      PRT_tdstPointParticle *_p_stPointParticle,

@@ -28,16 +28,9 @@
 
 
 
-#include <string.h>
 
-#include "SAI/SAI.h"
-#include "ERM/CpaError.h"
-#include "SAI/ErmSai.h"
-#include "MMG/MMG_pubaccess.h"
-#include "MMG/MMG_globals.h"
-#include "MMG/CpaMmg.h"
+#include "SAI/SaiCPA.h"
 #include "SAI/MmgSai.h"
-
 /* a saved pointer as an address in an integer, as the original does with long: as wide as a
    pointer on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md 81) */
 #if defined(WIN64)
@@ -46,8 +39,11 @@
 #define SAI_tdxAddress long
 #endif /* WIN64 */
 
-
-
+#include "SAI/ErmSai.h"
+#include "SAI/SAI_Enum.h"
+#include "SAI/SAI_Pub.h"
+#include "SAI/Sai_str.h"
+#include "SAI/Sai_Priv.h"
 
 
 

@@ -22,11 +22,14 @@ typedef struct {
 #include "SND/sndmem.h"
 #include "SND/sndspace.h"
 #include "SND/sndplay.h"
+#include "SND/Specif/PC_Sndplay.h"
 
 #include "SND/sndldbin.h"
 struct _SoundParam;
 SND_tdxHandle __cdecl pre_associe_snd(void);
 #include "SND/SND.h"
+#include "SND/Specif/PC_Sound3d.h"
+#include "SND/Specif/PC_Snddll.h"
 #include "SND/sndseq.h"
 #include "SND/sndswtch.h"
 #include "SND/sndrndom.h"
@@ -90,10 +93,10 @@ static SndBool g_iInitCD;
 
 #define SND_C_NB_ZONE_MAX		10
 
-void __cdecl SND_fn_vCopySoundParam(struct _SoundParam *pDest,
-                                    struct _SoundParam *pSrc)
+void __cdecl SND_fn_vCopySoundParam(struct _SoundParam *_pDest,
+                                    struct _SoundParam *_pSrc)
 {
-    memcpy(pDest, pSrc, SND_M_lGetSizeOfSoundParam(pSrc));
+    memcpy(_pDest, _pSrc, SND_M_lGetSizeOfSoundParam(_pSrc));
 }
 
 SND_tdxHandle __cdecl pre_associe_snd(void)
@@ -307,8 +310,8 @@ int __cdecl SND_PC_fn_lMatchIndexedZones(SND_tdstIndexedRequest *pReq, struct _S
 	if ((pReq==(SND_tdstIndexedRequest *)-1) || (pReq->lState!=0))
 		return 0;
 
-	iNbZones=SNDLST2_M_StaticGetNumberOfElements(&pReq->pstSplitRes->uRes.stSplit.stRangeList);
 	pZone=SNDLST2_M_StaticGetFirstElement(&pReq->pstSplitRes->uRes.stSplit.stRangeList);
+	iNbZones=SNDLST2_M_StaticGetNumberOfElements(&pReq->pstSplitRes->uRes.stSplit.stRangeList);
 
 	for (i=0;i<iNbZones;i++)
 	{
@@ -676,17 +679,16 @@ SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,struct _SoundParam* par,long prio,SN
 	return associe_snd(pre_voice_snd, voice_sxd, res, prio, valid, FALSE);
 }
 
-SndBool SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie, struct _SoundParam *par)
+SndBool SND_CALL SND_fn_bSetParamSnd(SND_tdxHandle voie,SoundParam* par)
 {
-    voice_description *p = (voice_description *)voie;
-    SndBool ret;
+	SndBool ret;
 
-    ret = a_fnFunc[p->res.pstPtr->eType].pfnSetParam(p->voice_sxd, par);
+	ret = (*a_fnFunc[((voice_description*)voie)->res.pstPtr->eType].pfnSetParam)(((voice_description*)voie)->voice_sxd,par);
 
-    if (ret == 0)
-        desassocie_snd(voie);
+	if (ret == FALSE)
+		desassocie_snd(voie);
 
-    return ret;
+	return ret;
 }
 
 SndBool SND_fn_bTestIsPlayingSnd(SND_tdxHandle voie)
@@ -703,24 +705,23 @@ SndBool SND_fn_bTestIsPlayingSnd(SND_tdxHandle voie)
 
 void SND_CALL SND_fn_vStopSnd(SND_tdxHandle voie)
 {
-    voice_description *p = (voice_description *)voie;
 
-    if (!p->bFree)
-        a_fnFunc[p->res.pstPtr->eType].pfnStop(p->voice_sxd);
+	if (!((voice_description*)voie)->bFree)
+		(*a_fnFunc[((voice_description*)voie)->res.pstPtr->eType].pfnStop)(((voice_description*)voie)->voice_sxd);
 
-    desassocie_snd(voie);
+	desassocie_snd(voie);
 }
 
 void SND_CALL SND_fn_vPauseSnd(SND_tdxHandle voie)
 {
-    voice_description *p = (voice_description *)voie;
-    a_fnFunc[p->res.pstPtr->eType].pfnPause(p->voice_sxd);
+
+	(*a_fnFunc[((voice_description*)voie)->res.pstPtr->eType].pfnPause)(((voice_description*)voie)->voice_sxd);
 }
 
 void SND_CALL SND_fn_vResumeSnd(SND_tdxHandle voie)
 {
-    voice_description *p = (voice_description *)voie;
-    a_fnFunc[p->res.pstPtr->eType].pfnResume(p->voice_sxd);
+
+	(*a_fnFunc[((voice_description*)voie)->res.pstPtr->eType].pfnResume)(((voice_description*)voie)->voice_sxd);
 }
 
 void __cdecl SND_fn_vPauseAllSnd(void)
@@ -809,9 +810,9 @@ void __cdecl SND_fn_vDesInitSnd(void)
 }
 
 /* 0x004581E0 */
-void __cdecl SND_fn_vSetEffectSnd(int iIdEffect)
+void __cdecl SND_fn_vSetEffectSnd(int id)
 {
-    SND_fn_vSetEffectSxd(iIdEffect);
+    SND_fn_vSetEffectSxd(id);
 }
 
 SND_tdxHandle __cdecl SND_fn_lCreateMicroSnd(MicroParam *par)
@@ -981,18 +982,16 @@ SndBool SND_fn_bDoTransitionWithFadeSnd2(SND_tdxHandle voice,tduRefRes new_res,S
 
 void __cdecl SND_fn_vStopTransitionSnd(SND_tdxHandle voice)
 {
-    voice_description *p = (voice_description *)voice;
-
-    if (!p->bFree)
+    if (!((voice_description*)voice)->bFree)
     {
-        switch (p->res.pstPtr->eType)
+        switch (((voice_description*)voice)->res.pstPtr->eType)
         {
             case TYPE_SAMPLE:
-                SND_fn_vStopTransitionSxd(p->voice_sxd);
+                SND_fn_vStopTransitionSxd(((voice_description*)voice)->voice_sxd);
                 break;
             case TYPE_MIDI:
 #ifndef DISABLE_MIDI
-                SND_fn_vStopTransitionMidi(p->voice_sxd);
+                SND_fn_vStopTransitionMidi(((voice_description*)voice)->voice_sxd);
 #endif
                 break;
             default:
@@ -1005,16 +1004,15 @@ void __cdecl SND_fn_vStopTransitionSnd(SND_tdxHandle voice)
 
 void __cdecl SND_fn_vResumeTransitionSnd(SND_tdxHandle voice)
 {
-    voice_description *p = (voice_description *)voice;
-    switch (p->res.pstPtr->eType)
+    switch (((voice_description*)voice)->res.pstPtr->eType)
     {
 
         case TYPE_SAMPLE:
-            SND_fn_vResumeTransitionSxd(p->voice_sxd);
+            SND_fn_vResumeTransitionSxd(((voice_description*)voice)->voice_sxd);
             break;
         case TYPE_MIDI:
 #ifndef DISABLE_MIDI
-            SND_fn_vResumeTransitionMidi(p->voice_sxd);
+            SND_fn_vResumeTransitionMidi(((voice_description*)voice)->voice_sxd);
 #endif
             break;
         default:
@@ -1025,16 +1023,15 @@ void __cdecl SND_fn_vResumeTransitionSnd(SND_tdxHandle voice)
 
 void __cdecl SND_fn_vPauseTransitionSnd(SND_tdxHandle voice)
 {
-    voice_description *p = (voice_description *)voice;
-    switch (p->res.pstPtr->eType)
+    switch (((voice_description*)voice)->res.pstPtr->eType)
     {
 
         case TYPE_SAMPLE:
-            SND_fn_vPauseTransitionSxd(p->voice_sxd);
+            SND_fn_vPauseTransitionSxd(((voice_description*)voice)->voice_sxd);
             break;
         case TYPE_MIDI:
 #ifndef DISABLE_MIDI
-            SND_fn_vPauseTransitionMidi(p->voice_sxd);
+            SND_fn_vPauseTransitionMidi(((voice_description*)voice)->voice_sxd);
 #endif
             break;
         default:
@@ -1067,12 +1064,10 @@ void __cdecl SND_fn_vRestoreDriverSnd(void)
 
 SndReal SND_CALL SND_fn_rGetPosSnd(SND_tdxHandle voie)
 {
-    voice_description *p = (voice_description *)voie;
-
-    if (p->bValid)
-        return a_fnFunc[p->res.pstPtr->eType].pfnGetPos(p->voice_sxd);
-    else
-        return -2;
+	if (((voice_description*)voie)->bValid)
+		return (*a_fnFunc[((voice_description*)voie)->res.pstPtr->eType].pfnGetPos)(((voice_description*)voie)->voice_sxd);
+	else
+		return SND_C_POS_ENDED;
 }
 
 /* 0x00458520 */

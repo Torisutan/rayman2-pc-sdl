@@ -36,6 +36,8 @@
 #include <SDL3/SDL.h>
 
 #include "INO/INO.h"
+#include "INO/Keyboard.h"
+#include "INO/Specif/PC_INO.h"
 #include "IPT/IPT.h"
 #include "INO/Joystick.h"
 #include "INO/sdl_ino.h"

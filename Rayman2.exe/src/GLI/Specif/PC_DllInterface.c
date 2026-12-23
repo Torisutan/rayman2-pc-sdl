@@ -1,25 +1,28 @@
 #include "GLI/Cache.h"
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLI/Init_Gli.h"
-#include "GLI/Init_Gli_helpers.h"
+#include "GLI/Specif/PC_InitGli.h"
+#include "GLI/Specif/PC_DisplayMode.h"
 #include "GLI/sprite.h"
 #include "GLI/Material.h"
 #include "GLI/matstack.h"
 #include "GLI/watrplan.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GLD/Specif/DevVpt.h"
 #include "GAM/Specif/PC_WinMain.h"
 #include "TMP/Tmp_Ext.h"
 
 #include "GLI/Object.h"
 #include "GLI/Proj.h"
 #include "GLI/Texture.h"
-#include "GLI/cluster3_texture_table.h"
-#include "GLI/cpu_timer.h"
+#include "GLI/Specif/PC_Texture.h"
+#include "GLI/Specif/PC_TextureFormat.h"
+#include "TMR/TimerPrv.h"
 #include "ERM/CpaError.h"
 #include "GLI/GLD.h"
 #include "GLI/Memory.h"
-#include "GLI/texture_lifecycle.h"
-#include "GLI/devinfo.h"
+#include "GAM/Specif/PC_ChanList.h"
+#include "GLI/Specif/PC_DevInfo.h"
 
 #include <string.h>
 
@@ -33,6 +36,65 @@
 
 GLI_tdhDriver GLI_g_hDll;
 
+tdstGliCaps GLI_g_stCaps;   /* 0x00503680 */
+
+char GLI_PC_g_aszConfiguredDllName[0x40];
+char GLI_PC_g_aszDllInfoScratch[0x100];
+char GLI_PC_g_aszDllVersion[0x10];
+char GLI_PC_g_aszDllCode[0x4];
+char GLI_PC_g_aszDllFileName[0x104];
+
+void (*GLI_DRV_g_vSendSpriteToClipWithUV)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal *, MTH_tdxReal,
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504524 */
+void (*GLI_DRV_g_vSendSpriteToClip)(struct GLI_tdstAligned2DVector_ *, MTH_tdxReal,
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504530 */
+#if defined(LINUX)
+/* 4-byte colours (long has 8 bytes on x86_64 Linux) */
+void (*GLI_DRV_g_vSendSpriteToClipWithColors)(struct GLI_tdstAligned2DVector_ *, unsigned int *, MTH_tdxReal,
+#else /* LINUX */
+void (*GLI_DRV_g_vSendSpriteToClipWithColors)(struct GLI_tdstAligned2DVector_ *, unsigned long *, MTH_tdxReal,
+#endif /* LINUX */
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504838 */
+void (*GLI_DRV_g_vFlipDeviceWithSyncro)(void);                    /* 0x00504538 */
+void (*GLI_DRV_g_vFlipDevice)(void);                              /* 0x00504818 */
+void (*GLI_DRV_g_vSendSingleTrianglesToClip)(struct GLI_tdstAligned2DVector_ *, struct GLI_tdst2DUVValues_ *,
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504828 */
+void (*GLI_DRV_g_vSendSingleLineToClip)(struct GLD_tdstViewportAttributes_ *,
+    struct GLI_tdstAligned3DVector_ *, struct GLI_tdstAligned2DVector_ *,
+    struct GLI_tdstAligned3DVector_ *, struct GLI_tdstAligned2DVector_ *,
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *, long, struct GEO_tdstColor *);   /* 0x00504834 */
+int  (*GLI_DRV_g_bEndScene)(void);                                /* 0x00504844 */
+void (*GLI_DRV_g_xSendListToViewport)(struct GLD_tdstViewportAttributes_ *);   /* 0x00504870 */
+void (*GLI_DRV_g_vReadaptDisplay)(void);                          /* 0x00504878 */
+void (*GLI_DRV_g_vWrite16bBitmapToBackBuffer)(void *, long, long, long, long, long, long); /* 0x00504540 */
+void (*GLI_DRV_g_vAddBlackPolygon)(long, long, long, long);       /* 0x0050483C */
+void (*GLI_DRV_g_vNoBlackPolygon)(void);                          /* 0x00504880 */
+int  (*GLI_DRV_g_bBeginScene)(void);                              /* 0x0050486C */
+void (*GLI_DRV_g_vDownLoadTextures)(long, long, int);             /* 0x0050481C */
+void (*GLI_DRV_g_vUnLoadTextures)(void);                          /* 0x0050480C */
+long (*GLI_DRV_g_lGetSizeOfTexture)(struct GLI_tdstTexture_ *);   /* 0x00504824 */
+void (*GLI_DRV_g_vClearDevice)(int, int, unsigned long);          /* 0x00504520 */
+void (*GLI_DRV_g_vCloseDriver)(void);                             /* 0x00504868 */
+void (*GLI_DRV_g_vClearZBufferRegion)(long, long, long, long);    /* 0x0050485C */
+long (*GLI_DRV_g_fnl_EnumModes)(char *, char *);                  /* 0x00504850 */
+long (*GLI_DRV_g_hChangeMode)(int, long, long, long);             /* 0x00504820 */
+int  (*GLI_DRV_g_bLockDevice)(void **, long *);                   /* 0x00504860 */
+int  (*GLI_DRV_g_bUnlockDevice)(void);                            /* 0x0050453C */
+int  (*GLI_DRV_g_bPrepareForGliWindowed)(void *);                 /* 0x00504874 */
+void (*GLI_DRV_g_vPrepareForGliFullScreen)(void *);               /* 0x0050484C */
+void (*GLI_DRV_g_vActivateGli)(void *, int);                      /* 0x00504814 */
+int  (*GLI_DRV_g_bWindowedModeIsOptimized)(void);                 /* 0x00504810 */
+void (*GLI_DRV_g_vOptimizedWindowedMode)(void);                   /* 0x0050487C */
+void (*GLI_DRV_g_vNonOptimizedWindowedMode)(void);                /* 0x00504864 */
+void (*GLI_DRV_g_xClearViewingList)(void);                        /* 0x00504848 */
+void (*GLI_DRV_g_xSendElementTIToClip_TRIANGLES)(void *, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *); /* 0x00504854 */
+void *GLI_DRV_g_lRequest;                                         /* 0x0050452C */
+void (*GLI_DRV_g_vDoOpaqueTextureSelection)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *); /* 0x00504528 */
+void (*GLI_DRV_g_vSetZClip)(MTH_tdxReal, struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);    /* 0x0050482C */
+void (*GLI_DRV_g_vSetClipWindow)(MTH_tdxReal, MTH_tdxReal, MTH_tdxReal, MTH_tdxReal,
+    struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);           /* 0x00504534 */
+void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *);         /* 0x00504830 */
+
 typedef long (__cdecl *pfn_SetCommonData_t)(char const *, void *);
 
 #include "GLI/PixFmt.h"
@@ -45,19 +107,13 @@ typedef long (__cdecl *pfn_SetCommonFct_t)(char const *, void *);
 
 #include "GLI/GLI_BigGlobals.h"
 
-#include "GLI/Brightness.h"
 #define GLI_K_xOneOver100  (*(const float *)&GLI_K_xOneOver100_bits)
 #define GLI_K_x100         (100.0f)
 
 void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
 
-#include "GLI/Init_Gli_helpers.h"
 #include "GAM/Basic.h"
-#include "GLI/GLI_ratio.h"
-#include "GLI/GLI_globals.h"
-#include "GAM/GAM_types.h"
 #include "GAM/Specif/PC_WinMain.h"
-#include "GLI/cpu_timer.h"
 #include "GLI/GLD.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Camera.h"
@@ -72,7 +128,8 @@ void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
 
 #include "GLI/sprite.h"
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "GLI/VisuS_st.h"
 
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
@@ -80,10 +137,16 @@ void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
 #include "ERM/CpaError.h"
 
 #include "GLI/Init_Gli.h"
-#include "GLI/texture_lifecycle.h"
+#include "TEX.H"
 #include "GLD/GLD_Pub.h"
-#include "MMG/SNA_reloc.h"
-#include "GLI/misc_trivial.h"
+#include "MMG/Specif/PC_SNAReloc.h"
+#include "GLI.h"
+#include "GLI/GLI_ratio.h"
+
+extern void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer );
+
+/* 0x004013e0 */
+void *fn_hGetDrawSemaphore(void);
 
 long __cdecl GLI_fnl_InitDll(void)
 {

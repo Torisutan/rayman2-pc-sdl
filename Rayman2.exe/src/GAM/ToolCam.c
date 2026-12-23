@@ -1,15 +1,14 @@
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include <string.h>
 #include "GAM/Specif/PC_WinMain.h"
 #include "GAM/Actions/cineinfo.h"
 
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
+#include "SPO.h"
+#include "POS.h"
 
 #include "MTH/MTH_flt.h"
 #include "GLI/Camera.h"
-#include "GLI/Init_Gli_helpers.h"
-#include "GAM/GAM_globals.h"
+#include "GLI/Specif/PC_DisplayMode.h"
 #include "GAM/Specif/PC_DrawLock.h"
 
 #include "GAM/ToolCam.h"
@@ -20,7 +19,7 @@
 void CAM_fn_vLoadCameraConstants(void);
 
 /* 0x5004CC */
-void *__cdecl CAM_fn_p_stGetViewPortManagement(long _lViewportNumber)
+tdxHandleToViewportManagement CAM_fn_p_stGetViewPortManagement(long _lViewportNumber)
 {
 	if
 	(

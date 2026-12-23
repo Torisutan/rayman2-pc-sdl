@@ -13,7 +13,7 @@
 
 #define D_MSSound_StructureDefine
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "SND/SND.h"
 #include "GAM/Actions/MSSound.h"
 #include "GAM/Specif/WideLoad.h"

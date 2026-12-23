@@ -1,6 +1,13 @@
+#define D_GameGlobals
+
 #include "ERM/CpaError.h"
-#include "GAM/GAM_globals.h"
+#include "GAM.h"
+#include "GAM/ZeMem.h"
+#include "GAM/ObjType.h"
+#include "GAM/STRUCTUR/Input_s.h"
+#include "GAM/GameEng.h"
 #include "GAM/Actions/3dData.h"
+#include "GAM/ErrGame.h"
 #include "GAM/Actions/Dynam.h"
 #include "GAM/Actions/Brain.h"
 #include "GAM/Actions/cineinfo.h"
@@ -13,6 +20,8 @@
 #include "GAM/Actions/MSSound.h"
 #include "GAM/Actions/AnimFx.h"
 #include "GAM/Actions/MSMag.h"
+
+#undef D_GameGlobals
 
 tdstStructureHandleFunction g_a_stStructureHandleFunction[]   /* 0x0049F4C8 */
 =
@@ -65,3 +74,8 @@ tdstAlways g_stAlways
 HIE_tdxHandleToSuperObject g_p_stLoadedEngineSuperObject
 = NULL
 ;
+
+#include "acp_base.h"
+#ifdef ACP_PC_RETAIL_LAYOUT
+typedef int _ErrGame_check[(E_uwGameMiniStructObjectNull == 0x0E && E_uwGameStartOfWarning == 0x30) ? 1 : -1];
+#endif

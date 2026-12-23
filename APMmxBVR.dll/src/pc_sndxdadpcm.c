@@ -121,6 +121,11 @@ SND_M_ADPCM_EXPORT void SND_CALL SND_fn_vSetEffectSxdADPCM(long num)
 	SND_pc_fn_vSetEffectADPCM(num);
 }
 
+/* 0x10005270 */
+SND_M_ADPCM_EXPORT void SND_CALL SND_fn_vSetDefaultRollOffSxdADPCM(RollOffParam* rolloff)
+{
+}
+
 SND_M_ADPCM_EXPORT void SND_CALL SND_fn_vCreateMicroSxdADPCM(long lParam1,long lParam2)
 {
 }
@@ -304,10 +309,6 @@ SND_M_ADPCM_EXPORT long SND_CALL SND_fn_lGetPosBufferExSxdADPCM(SND_tdxHandle id
 SND_M_ADPCM_EXPORT long SND_CALL SND_fn_lPushBufferExSxdADPCM(SND_tdxHandle id_buffer,SND_tdstStackBuffer* pStack)
 {
 	return SND_pc_fn_lPushBufferExADPCM(id_buffer,pStack);
-}
-
-SND_M_ADPCM_EXPORT void SND_CALL SND_fn_vSetDefaultRollOffSxdADPCM(RollOffParam* rolloff)
-{
 }
 
 SND_M_ADPCM_EXPORT SndBool SND_CALL SND_fn_bCheckVersionResourceSxdADPCM(tdstBlockResourceDisk* disk)

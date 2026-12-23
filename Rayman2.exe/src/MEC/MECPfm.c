@@ -1,11 +1,13 @@
-#include "ACP/ACP_types.h"
-#include "DNM/DNM_types.h"
-#include "POS/POS_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "MEC.h"
+#include "POS.h"
 #include "MTH/MTH3D.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
+#include "SPO/HieExt.h"
 #include "HIE/HieSpObj.h"
 #include "MEC/MECTools.h"
-#include "MEC/MEC.h"
+#include "MEC/MecBase.h"
 #include "MEC/MECPfm.h"
 
 #include "MEC/DNMSurSt.h"
@@ -25,7 +27,7 @@ void __cdecl MEC_fn_vUpdatePlatform (DNM_tdstDynamics *p_stDynamic, HIE_tdstSupe
 	{
 		DNM_tdstDynamics* p_stChildDynamic;
 
-		if (hChild->ulTypeOfLinkedObject == HIE_C_ulActor)
+		if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
 		{
 
 			p_stChildDynamic = fn_p_stDynamGetDynamicsSO (hChild);

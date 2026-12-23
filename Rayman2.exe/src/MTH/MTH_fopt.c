@@ -27,11 +27,14 @@ void MTH_PC_vBuildSquareRootTable(void)
 /* 0x00444660 */
 void MTH_PC_vBuildInverseTable(void)
 {
-    float xTmp;
-    int   i;
+    long  i;
+    float xValue;
+    float xInverse;
+
     for (i = 0; i < 1024; i++) {
-        xTmp = 1.0f / (i * (1.0f / 1024.0f) - -1.0f);
-        MTH_g_a1024_fInverse[i] = MTH_M_ulInterpretFloatAsLong(xTmp) & 0x7FFFFF;
+        xValue = i / 1024.0f;
+        xInverse = 1.0f / (xValue + 1.0f);
+        MTH_g_a1024_fInverse[i] = MTH_M_ulInterpretFloatAsLong(xInverse) & 0x7FFFFF;
     }
     MTH_g_a1024_fInverse[0] = 0x800000;
 }

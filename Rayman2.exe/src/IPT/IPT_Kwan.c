@@ -1,11 +1,19 @@
 #include <math.h>
 #include <stddef.h>
 #include "IPT/IPT.h"
+#include "IPT/Specif/PC_Kwan.h"
+#include "IPT/Specif/PC_Main.h"
+#include "IPT/IPT_Anal.h"
+#include "IPT/Specif/PC_Anal.h"
+#include "IPT/ErrIPT.h"
 #include "IPT/IPT_KDef.h"
 #include "INO/INO.h"
+#include "INO/Specif/PC_INO.h"
 
 #define IPT_PC_M_pKbState(hDev)       ((INO_tdstKeyboardState *)(hDev)->m_p_stState)
 #define IPT_PC_M_wKbTab(hDev)         (IPT_PC_M_pKbState(hDev)->wCurrentTab)
+
+extern IPT_tdstKeyWordElement *IPT_g_hNextParameter;
 #define IPT_PC_M_ucKbKey(hDev, wTab)  \
     (IPT_PC_M_pKbState(hDev)->a_ucTabKey[wTab][IPT_g_hNextParameter->u_ElementUnion.swKey])
 #define IPT_PC_M_ucKbKeyNow(hDev)     IPT_PC_M_ucKbKey(hDev, IPT_PC_M_wKbTab(hDev))
@@ -62,6 +70,10 @@ float IPT_KW_a_xCorrectionTable[46] = {
     1.227061f, 1.240072f, 1.253341f, 1.266862f, 1.280625f, 1.294623f, 1.308849f, 1.323296f,
     1.337955f, 1.352821f, 1.367886f, 1.383144f, 1.398588f, 1.414214f
 };
+unsigned long IPT_g_ulSequenceAnalyseNumber;
+
+/* 0x509E60 */
+unsigned long IPT_g_ulAnyDeviceInputFlag;
 
 #define IPT_C_KeyWordElementSize 8
 
@@ -437,10 +449,10 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdstKeyWor
     lMinValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
     IPT_g_hNextParameter++;
     lMaxValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
-    IPT_g_hNextParameter++;
 
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {
+
         switch (ulActionNumberX)
         {
             case IPT_E_JoyXValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 0) / IPT_PC_M_lJoyRange(hDev, 0); break;
@@ -449,7 +461,6 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdstKeyWor
             case IPT_E_JoyRValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
             case IPT_E_JoyUValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
             case IPT_E_JoyVValue: fAxisA = (float)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
-            default: fAxisA = (float)lMinValue; break;
         }
         switch (ulActionNumberY)
         {
@@ -459,26 +470,20 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdstKeyWor
             case IPT_E_JoyRValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 3) / IPT_PC_M_lJoyRange(hDev, 3); break;
             case IPT_E_JoyUValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 4) / IPT_PC_M_lJoyRange(hDev, 4); break;
             case IPT_E_JoyVValue: fAxisB = (float)IPT_PC_M_lJoyPos(hDev, 5) / IPT_PC_M_lJoyRange(hDev, 5); break;
-            default: fAxisB = (float)lMinValue; break;
         }
 
-        if (!((fAxisB > -0.001 && fAxisB < 0.001)
-              && (fAxisA > -0.001 && fAxisA < 0.001)))
+        if (fAxisB > -0.001 && fAxisB < 0.001 && fAxisA > -0.001 && fAxisA < 0.001)
+            fAngle = MTH_C_ZERO;
+        else
         {
             fAngle = atan2(fAxisB, fAxisA);
             fAngle *= MTH_C_180ByPi;
         }
-        else
-        {
-            fAngle = MTH_C_ZERO;
-        }
 
         lAngle = (long)fAngle;
-        if (lAngle >= lMinValue && lAngle <= lMaxValue)
-        {
+        ucReturn = (lAngle >= lMinValue && lAngle <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
+        if (ucReturn == IPT_C_TRUE)
             IPT_g_h_ActualEntryInput->xAnalogicValue = fAngle;
-            ucReturn = IPT_C_TRUE;
-        }
     }
 
     IPT_g_hNextParameter++;
@@ -604,11 +609,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickCorrectedNormValue(IPT_tdst
         lIndex = (long)(xAngle * -MTH_C_180ByPi);
         xValue = xNorm / IPT_KW_a_xCorrectionTable[-lIndex];
 
-        xValue = (MTH_C_ZERO > xValue) ? MTH_C_ZERO : xValue;
-        if (100.0f < xValue)
-            xValue = 100.0f;
-        else if (MTH_C_ZERO > xValue)
-            xValue = MTH_C_ZERO;
+        xValue = min(100.0f, max(MTH_C_ZERO, xValue));
 
         lValue = (long)xValue;
         ucReturn = (lValue >= lMinValue && lValue <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;

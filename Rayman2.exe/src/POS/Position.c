@@ -1,6 +1,7 @@
-#include "POS/POS_types.h"
+#include "cpa_std.h"
+#include "MMG/CpaMmg.h"
+#include "POS.h"
 #include "MTH/MTH_flt.h"
-#include "MTH/MTH_xNeg.h"
 
 #include "POS/PosProto.h"
 
@@ -46,6 +47,9 @@ static void POS_vBuildScaleMatrix(MTH3D_tdstMatrix *p_stDest,
     p_stDest->stCol_2.xY = POS_xDotProduct(&p_stRotation->stCol_1, &p_stTransform->stCol_2);
     p_stDest->stCol_2.xZ = POS_xDotProduct(&p_stRotation->stCol_2, &p_stTransform->stCol_2);
 }
+
+/* 0x00510BA0 */
+extern POS_tdstCompletePosition *POS_g_p_stIdentityMatrix;
 
 static __inline void fn_vSetMatrixAsIdentity(MTH3D_tdstMatrix *_hMatrix)
 {

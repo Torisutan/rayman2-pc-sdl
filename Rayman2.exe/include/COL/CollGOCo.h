@@ -1,11 +1,12 @@
 #ifndef _COL_COLLGOCO_H_
 #define _COL_COLLGOCO_H_
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
-#include "GEO/GEO_types.h"
-#include "COL/COL_types.h"
+#include "POS.h"
+#include "GEO.h"
+#include "COL/OctreeGO.h"
 
 #define COL_C_xMaxStaticPoints  500
 #define COL_C_xMaxStaticEdges   500

@@ -8,7 +8,8 @@ extern "C" {
 #endif
 
 #include "cpa_expt.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 
 #ifdef PRT_GLOBALS

@@ -3,6 +3,8 @@
 
 #define  fn_wTimerReleaseEvents()
 
+extern unsigned long a3_ulTimerFrequency[3];
+
 unsigned long   fn_ulTimerCpuClock( void );
 unsigned long   fn_ulTimerFrameLength( void );
 unsigned long   fn_ulTimerVerticalRefreshRate( unsigned long );

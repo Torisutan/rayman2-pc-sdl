@@ -11,6 +11,7 @@
 #endif
 
 #include "ERM/CpaError.h"
+#include "cpa_expt.h"
 
 #define D_CheckSystemForBlockWithoutFree
 

@@ -4,7 +4,7 @@
 #include <glide.h>
 #include "GliDX6vf/GliDX6vf.h"
 #include <ddraw.h>
-#include "GliDX6vf/GliDX6vf_State.h"
+#include "GliDX6vf/GliDX6vf_Com.h"
 #include "GliDX6vf/clip_staging.h"
 
 extern GrHwConfiguration GLI_g_stHwConfig;      /* 0x1000b760 */
@@ -23,14 +23,7 @@ extern GLI_tdstGlideResolution GLI_g_a_stGlideResolution[GLI_C_lNbGlideResolutio
 
 #define GLI_C_lGlideZListeDataSize 0x5A000
 
-#define GLI_TEXIsUnallocated 0xC0DE0005
 #define GLI_C_lNBMaxOfTextures 1024
-#define GLI_C_lPaletteTexture 0x00000080
-#define GLI_C_lAlphaTexture             0x00000008
-#define GLI_C_lNZFilteredTexture        0x00000010
-#define GLI_C_lAddTransparencyTexture   0x00000020
-#define GLI_C_lNZTexture                0x00000002
-#define GLI_C_lAlphaTest                0x00000100
 
 #define GLI_C_ucNoTexture       0
 #define GLI_C_ucAddTransparency 1
@@ -55,7 +48,6 @@ extern unsigned char GLI_g_a_ucTextureBuffer[GLI_C_lTextureBufferSize];   /* 0x1
 
 #define GLI_C_lNbStagingVertices 4
 extern GrVertex GLI_g_a_stStagingVertex[GLI_C_lNbStagingVertices];  /* 0x1020bf00 */
-void GLI_InsertListNode(unsigned long ulKey);     /* 0x100011b0 */
 void GLI_vAppendTriangleTerminals(void);          /* 0x100018e0 */
 void GLI_PL_Next(void);                           /* 0x10003b50 */
 
@@ -64,12 +56,12 @@ void GLI_vDrawTriangle(GrVertex *p_stVertex);     /* 0x10001890 */
 void GLI_vDrawQuad(GrVertex *p_stVertex);         /* 0x100018b0 */
 
 typedef void (*GLI_tdfn_vStaging)(void);
-#define GLI_ResetStagingCursor    ((GLI_tdfn_vStaging)GLI_DRV_vComputeFogEffect)
-#define GLI_FlushStagedPrimitives ((GLI_tdfn_vStaging)GLI_DRV_vComputeFogEffect)
+#define GLI_BeforeDraw    ((GLI_tdfn_vStaging)GLI_DRV_vComputeFogEffect)
+#define GLI_AfterDraw ((GLI_tdfn_vStaging)GLI_DRV_vComputeFogEffect)
 
 #define GLI_C_xBlackPolygonOow 0.8f
 #define GLI_C_lMaxBlackPolygonVertices 16          /* 0x1020b940 */
-extern GrVertex GLI_g_a_stBlackPolygonVertices[GLI_C_lMaxBlackPolygonVertices];  /* 0x1020b940 */
+extern GrVertex g_stBlackTriangle[GLI_C_lMaxBlackPolygonVertices];  /* 0x1020b940 */
 
 extern float GLI_g_a_xFogTableW[GR_FOG_TABLE_SIZE];  /* 0x1020b800 */
 extern GrFog_t GLI_g_a_ucFogTable[GR_FOG_TABLE_SIZE]; /* 0x1020b900 */
@@ -89,8 +81,6 @@ extern long GLI_g_bWindowedMode;                /* 0x1000b5c0 */
 extern long GLI_g_bWindowedObjectsFree;         /* 0x1000b5c4 */
 extern long GLI_g_bWindowedModeIsOptimized;     /* 0x1000b730 */
 
-extern long GLI_g_ZFuncLessState;               /* 0x1000b710 */
-
 extern GrChipID_t GLI_g_xCurrentTMU;            /* 0x1000b704 */
 extern GrChipID_t GLI_g_xCombineTMU;            /* 0x1000b328 */
 extern unsigned char GLI_g_a_ucTMUClampMode[2]; /* 0x1000b32c */
@@ -98,17 +88,8 @@ extern unsigned char GLI_g_a_ucTMUClampMode[2]; /* 0x1000b32c */
 void GLI_vComputeWindowedSize(void);                /* 0x10008e30 */
 void GLI_vReleaseWindowedObjects(void);             /* 0x10008ec0 */
 void GLI_vCopyBackBufferToWindow(void);             /* 0x100091b0 */
-void GLI_EnsureZFuncLess(void);                     /* 0x10007cd0 */
-void GLI_EnsureZFuncAlways(void);                   /* 0x10007cf0 */
-void GLI_vInitRenderStateCache(void);               /* 0x10007d10 */
-void GLI_SetBeginSceneOpaqueTextureState(void);     /* 0x10007d40 */
-void GLI_EnsureZWriteEnabled(void);                 /* 0x10007d80 */
-void GLI_DisableZWriteIfEnabled(void);              /* 0x10008170 */
-void GLI_vSetNoAlphaTestNoZWrite(void);             /* 0x10008190 */
-void GLI_ApplyViewingListNodeRenderState(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals); /* 0x100081a0 */
-struct tdstFogParams_;
-void GLI_vComputeFogTable(struct tdstFogParams_ *p_stFog);  /* 0x10007ba0 */
-long GLI_lGetTextureMemory(void);                   /* 0x10008560 */
+void GLI_fn_vInitRenderParameters(void);            /* 0x10007d10 */
+long GLI_fn_lGetTotalTextureMemorySize(void);       /* 0x10008560 */
 long GLI_lOpenGlideWindow(HWND hwnd, BOOL bFullScreen, long lWidth, long lHeight, long lBpp);  /* 0x100095a0 */
 long GLI_bTestGlideResolution(GrScreenResolution_t xResolution);                   /* 0x10009940 */
 struct tdstGliCaps;

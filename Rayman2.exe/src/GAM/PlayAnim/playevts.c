@@ -1,8 +1,7 @@
 #include "GAM/PlayAnim.h"
 #include "GAM/STRUCTUR/State.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/StdGame.h"
-#include "GAM/GAM_globals.h"
 #include "GAM/Micros.h"
 #include "GAM/ObjsTbls.h"
 #include "TMP/Tmp_Ext.h"
@@ -10,6 +9,7 @@
 #include "GAM/Actions/3dData.h"
 
 #include "GAM/PlayAnim/PlayEvts.h"
+#include "GAM/PlayAnim/Specif/PC_Playevts.h"
 
 #include "GAM/STRUCTUR/Anim_s.h"
 
@@ -54,7 +54,7 @@ void fn_vInitAllEvents(HIE_tdstSuperObject *p_stSuperObject, unsigned short uwFi
     }
 }
 
-void fn_vDesInitAllEvents(HIE_tdstSuperObject *p_stSuperObject,tdxHandleToState hNextState,int bStopEvents)
+void fn_vDesInitAllEvents(HIE_tdstSuperObject *p_stSuperObject,tdxHandleToState hNextState,BOOL bStopEvents)
 {
 	MS_tdxHandleTo3dData h_3dData;
 	tdxHandleToState h_State;
@@ -115,7 +115,7 @@ void fn_vDesInitAllEvents(HIE_tdstSuperObject *p_stSuperObject,tdxHandleToState 
 										if (GAM_fn_ucGetFirstCallOfEvent(p_stNextEvent) == C_ucNeverPlay)
 										{
 
-											if (GAM_fn_p_xGetEventOfEvent(p_stNextEvent) == GAM_fn_p_xGetEventOfEvent(p_stEvent))
+											if (GAM_fn_p_xGetEventOfEvent(p_stEvent) == GAM_fn_p_xGetEventOfEvent(p_stNextEvent))
 											{
 												bNeverPlayFound = TRUE;
 												break;
@@ -180,7 +180,7 @@ void fn_vPlayEventsSinceLastOneNoLoop( HIE_tdstSuperObject *p_stSuperObject )
 	if ( h_State == NULL ) return;
 	p_stAnim = fn_p_stGetAnimInState(h_State);
 
-	p_stEvent=	fn_p_GetEventsAddress( p_stAnim, h_3dData->uwCurrentFrame,fn_h3dDataGetCurrentObjectsTable(h_3dData) );
+	p_stEvent=	fn_p_GetEventsAddress( p_stAnim, fn_uw3dDataGetCurrentFrame(h_3dData),fn_h3dDataGetCurrentObjectsTable(h_3dData) );
 
 	if ( p_stEvent != NULL )
 	{
@@ -298,8 +298,6 @@ void fn_vPlayLastEventsBeforeRestart( HIE_tdstSuperObject *p_stSuperObject )
 	}
 }
 
-static __inline HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber);
-
 void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tdstSuperObject *p_stSuperObject)
 {
     SND_tduRefEvt SoundEvt;
@@ -383,8 +381,7 @@ unsigned char GAM_fn_ucGetPeriodOfEvent(tdstEvent *_p_stEvent)
 {
     return _p_stEvent->p_stfEventInTBL->ucPeriod;
 }
-#include "GLI/GLD.h"
-#include "FIL/File.h"
+#include "GLI/PixFmt.h"
 #include "FIL/FIL_Pub.h"
 
 /* 0x004A71A0 */

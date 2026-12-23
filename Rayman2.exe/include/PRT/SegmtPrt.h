@@ -51,6 +51,7 @@ extern CPA_EXPORT void PRT_fn_vSetPointColorSegmentParticles ( PRT_tdstParticles
 extern CPA_EXPORT void PRT_fn_vSetLastPointColorSegmentParticles ( PRT_tdstParticlesSystem *_p_stParticlesSystem,
                                                  GEO_tdstColor *_p_stColor );
 
+struct POS_stCompletePosition;
 extern CPA_EXPORT void PRT_fn_vGenerateSegmentParticle ( MTH3D_tdstVector *_p_stParticlePosition,
                                        MTH3D_tdstVector *_p_stParticleSpeed,
                                        PRT_tdstSegmentParticle *_p_stSegmentParticle,

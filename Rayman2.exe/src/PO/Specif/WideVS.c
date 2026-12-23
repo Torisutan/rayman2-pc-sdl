@@ -14,7 +14,7 @@
 
 #include <string.h>
 
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GLI/VisuS_st.h"
 #include "GAM/Specif/WideLoad.h"
 

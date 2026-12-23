@@ -1,49 +1,50 @@
 ; glide2x.dll imports of retail GliVd1vf.dll (IAT order), written as LIB wants them (LIB prefixes '_'
 ; for the public symbol); build.py "@glide2x" -> name_import_lib sets the import name to that
-; symbol, "_grDrawTriangle@12", as glide2x.dll exports it.
-LIBRARY GLIDE2X.DLL
+; symbol, "_grDrawTriangle@12", as glide2x.dll exports it. Library name as retail spells it (LINK
+; sorts the import address tables by it). "hint": the export position in retail's import table.
+LIBRARY glide2x.dll
 EXPORTS
-    grTexDownloadTable@12
-    grTexSource@16
-    grTexCombineFunction@8
-    grTexClampMode@12
-    grChromakeyValue@4
-    grChromakeyMode@4
-    grDepthMask@4
-    guAlphaSource@4
-    grLfbUnlock@8
-    grLfbLock@24
-    grTexMinAddress@4
-    grTexMaxAddress@4
-    grTexDownloadMipMap@16
-    grTexTextureMemRequired@8
-    grFogTable@4
-    grAlphaTestReferenceValue@4
-    grAlphaTestFunction@4
-    grSstWinOpen@28
-    guFogTableIndexToW@4
-    grTexLodBiasValue@8
-    grDepthBufferFunction@4
-    grDepthBufferMode@4
-    grSstSelect@4
-    grSstQueryHardware@4
-    grGlideInit@0
-    grGlideShutdown@0
-    grBufferClear@12
-    grColorMask@8
-    grSstIdle@0
-    grSstVRetraceOn@0
-    grSstResetPerfStats@0
-    grSstPerfStats@4
-    grSstWinClose@0
-    grBufferSwap@4
-    grTexFilterMode@12
-    grFogColorValue@4
-    grAlphaCombine@20
-    grAlphaBlendFunction@16
-    guColorCombineFunction@4
-    grFogMode@4
-    grDrawLine@8
-    grDrawTriangle@12
-    grTexMipMapMode@12
-    grSstControl@4
+    grTexDownloadTable@12           ; hint 85
+    grTexSource@16                  ; hint 95
+    grTexCombineFunction@8          ; hint 80
+    grTexClampMode@12               ; hint 78
+    grChromakeyValue@4              ; hint 16
+    grChromakeyMode@4               ; hint 15
+    grDepthMask@4                   ; hint 26
+    guAlphaSource@4                 ; hint 101
+    grLfbUnlock@8                   ; hint 52
+    grLfbLock@24                    ; hint 50
+    grTexMinAddress@4               ; hint 90
+    grTexMaxAddress@4               ; hint 89
+    grTexDownloadMipMap@16          ; hint 82
+    grTexTextureMemRequired@8       ; hint 96
+    grFogTable@4                    ; hint 39
+    grAlphaTestReferenceValue@4     ; hint 10
+    grAlphaTestFunction@4           ; hint 9
+    grSstWinOpen@28                 ; hint 76
+    guFogTableIndexToW@4            ; hint 111
+    grTexLodBiasValue@8             ; hint 88
+    grDepthBufferFunction@4         ; hint 24
+    grDepthBufferMode@4             ; hint 25
+    grSstSelect@4                   ; hint 70
+    grSstQueryHardware@4            ; hint 66
+    grGlideInit@0                   ; hint 43
+    grGlideShutdown@0               ; hint 46
+    grBufferClear@12                ; hint 11
+    grColorMask@8                   ; hint 19
+    grSstIdle@0                     ; hint 61
+    grSstVRetraceOn@0               ; hint 72
+    grSstResetPerfStats@0           ; hint 67
+    grSstPerfStats@4                ; hint 64
+    grSstWinClose@0                 ; hint 75
+    grBufferSwap@4                  ; hint 13
+    grTexFilterMode@12              ; hint 87
+    grFogColorValue@4               ; hint 37
+    grAlphaCombine@20               ; hint 7
+    grAlphaBlendFunction@16         ; hint 6
+    guColorCombineFunction@4        ; hint 102
+    grFogMode@4                     ; hint 38
+    grDrawLine@8                    ; hint 29
+    grDrawTriangle@12               ; hint 35
+    grTexMipMapMode@12              ; hint 91
+    grSstControl@4                  ; hint 60

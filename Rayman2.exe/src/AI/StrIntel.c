@@ -1,10 +1,11 @@
 #include <stddef.h>
 
-#include "ACP/ACP_types.h"
-#include "AI/AI_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "AI.h"
 #include "AI/StrIntel.h"
 #include "ERM/CpaError.h"
-#include "MMG/MMG_globals.h"
+#include "MMG/ErrMmg.h"
 #include "AI/AI_Erm.h"
 #include "AI/AIMacros.h"
 
@@ -31,26 +32,25 @@ void __cdecl fn_vErrorOnAIFree(void)
 /* 0x00481060 */
 void __cdecl fn_vReinitComport(tdstIntelligence *p_stIntelligence)
 {
-    (void)fn_ucChangeComportIntell(p_stIntelligence,
-                                      (AI_tdstComport *)p_stIntelligence->ulNoComportInit);
-    AI_M_GetPrevComport(p_stIntelligence) = AI_M_GetCurrentComport(p_stIntelligence);
+    (void) fn_ucChangeComportIntell(p_stIntelligence, (tdstComport *)M_GetNoComportInit(p_stIntelligence));
+    M_GetPrevComport(p_stIntelligence) = M_GetCurrentComport(p_stIntelligence);
 }
 
 #include "AI/ActTable.h"
 
 unsigned char __cdecl fn_ucChangeComportIntell(
     tdstIntelligence *p_stIntelligence,
-    AI_tdstComport      *p_stComport)
+    tdstComport      *p_stComport)
 {
 
-    AI_M_GetPrevComport(p_stIntelligence) = AI_M_GetCurrentComport(p_stIntelligence);
-    AI_M_GetCurrentComport(p_stIntelligence) = p_stComport;
+    M_GetPrevComport(p_stIntelligence) = M_GetCurrentComport(p_stIntelligence);
+    M_GetCurrentComport(p_stIntelligence) = p_stComport;
     fn_vInitActionTable(p_stIntelligence);
 
-    if (AI_M_GetComportSchedule(p_stComport) == NULL)
-        AI_M_GetCurrentSchedule(p_stIntelligence) = NULL;
+    if (M_GetComportSchedule(p_stComport) == NULL)
+        M_GetCurrentSchedule(p_stIntelligence) = NULL;
     else
-        AI_M_GetCurrentSchedule(p_stIntelligence) = AI_M_GetTreeComportSchedule(p_stComport);
+        M_GetCurrentSchedule(p_stIntelligence) = M_GetTreeComportSchedule(p_stComport);
 
     return TRUE;
 }

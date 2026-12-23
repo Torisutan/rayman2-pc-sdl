@@ -23,6 +23,8 @@ typedef struct tdstInformationHeaderOfBolckWithoutFree_{
         unsigned char ucMode;
 }tdstInformationHeaderOfBolckWithoutFree;
 
+typedef void tdstMallocInfo;
+
 typedef struct tdstBlockInfoPriv_{
         char * p_cBeginBlock;
         char * p_cEndBlock;

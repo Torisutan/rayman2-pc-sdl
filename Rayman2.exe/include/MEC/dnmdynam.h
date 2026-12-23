@@ -2,8 +2,8 @@
 #define __DNMDYNAM_H__
 
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
-#include "DNM/DNM_types.h"
+#include "POS.h"
+#include "MEC.h"
 #include "MEC/macdpid.h"
 
 #define DNM_C_lObjectType_Solid       0x00000001

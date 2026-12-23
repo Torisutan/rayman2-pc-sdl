@@ -4,6 +4,7 @@
 #define PLA_C_wRandomFrame	 -32768
 
 #define __PLA_NB_MAX_SUPOBJ__		512L
+#define __PLA_LIM_SUPOBJ_ALLOC__	512L
 
 #include "cpa_expt.h"
 #include "acp_base.h"

@@ -1,5 +1,6 @@
 #ifndef _ANIM_H_
 #define _ANIM_H_
+#include "cpa_expt.h"
 
 #if _MSC_VER >= 1000
 #pragma once

@@ -1,6 +1,10 @@
 #define IPT_ANAL_DEFINES_PREDICATES
 #include "IPT/IPT.h"
-#include "GAM/GAM_types.h"
+#include "IPT/Specif/PC_Kwan.h"
+#include "IPT/IPT_Anal.h"
+#include "IPT/Specif/PC_Anal.h"
+#include "IPT/IPT_Hist.h"
+#include "GAM.h"
 #include "ERM/CpaError.h"
 
 IPT_tdstEntryElement   *IPT_g_h_ActualEntryInput;     /* 0x00509E34 */
@@ -13,7 +17,7 @@ IPT_tdstKeyWordElement *IPT_g_hNextParameter;         /* 0x00509E38 */
 #include <stdio.h>
 #include <stdlib.h>
 #include "GLI/GLD.h"
-#include "FIL/File.h"
+#include "FIL/FIL_Pub.h"
 
 long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement);
 
@@ -25,6 +29,8 @@ long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement);
 
 long __cdecl IPT_fn_bIsValidated(IPT_tdstEntryElement *_hEntryElement);
 long __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement);
+
+unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryElement);
 
 void __cdecl IPT_fn_vReadInput(void)
 {

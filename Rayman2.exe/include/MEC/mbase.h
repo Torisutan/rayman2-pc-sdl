@@ -2,7 +2,7 @@
 #define __MecBaseIdCard_TYPES__
 
 #include <string.h>
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 #include "MTH/MTH3D.h"
 
 #if !defined(ONLY_TYPES)

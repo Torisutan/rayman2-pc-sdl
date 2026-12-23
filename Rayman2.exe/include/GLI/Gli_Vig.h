@@ -1,5 +1,6 @@
 #if !defined(__GLI_Vig_h__)
 #define __GLI_Vig_h__
+#include "cpa_expt.h"
 
 typedef enum GLI_tdeVignetteFormat_
 {

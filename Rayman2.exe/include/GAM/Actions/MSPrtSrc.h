@@ -9,7 +9,8 @@
 
 struct tdstEngineObject_;
 #include "GAM/Header.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 #include "SPO/HieHand.h"
 #include "PRT/PrtSrc.h"
@@ -18,6 +19,7 @@ struct tdstEngineObject_;
 #include "GAM/GAMHandl.h"
 
 #include "GAM/InitEnum.h"
+#include "cpa_expt.h"
 #undef EXTERN
 #undef extern
 #if !defined(D_MSPrtSrc_VariableDefine)
@@ -229,9 +231,6 @@ extern CPA_EXPORT void fn_vMSPrtSrcFreeInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSP
 #ifdef BIN_SaveBin
 extern CPA_EXPORT unsigned long MSPtrSrc_fn_ulWriteBinaryBloc(unsigned long _ulStructAddress, char* _p_cDestBuffer);
 #endif
-
-/* 0x00414E70 */
-void __cdecl GAM_PC_fn_vMSPrtSrcSetParticuleRate(float xRate);
 
 #if defined(__cplusplus)
 }

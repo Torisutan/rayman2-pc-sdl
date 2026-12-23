@@ -1,7 +1,7 @@
 #ifndef __GMTPROTO_H__
 #define __GMTPROTO_H__
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
 #include "HDL/HDL.h"
 #include "HDL/GmtHandl.h"
 #include "MEC/hMecMatC.h"

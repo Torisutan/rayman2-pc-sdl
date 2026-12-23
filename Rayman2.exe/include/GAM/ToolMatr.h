@@ -5,7 +5,7 @@
 #pragma once
 #endif
 
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GLI/util.h"
 
 void	fn_vSetRotationMatrixX ( POS_tdstCompletePosition *p_stMatrix, GLI_tdxValue xAngle );

@@ -4,6 +4,7 @@
 #include "AI/Specif/AIOption.h"
 #include "AI/EnumFild.h"
 #include "AI/TypePtr.h"
+#include "cpa_expt.h"
 
 #if !defined(CPA_EXPORT)
 #if defined(CPA_WANTS_IMPORT)

@@ -4,7 +4,7 @@
 #include "GAM/PlayAnim/Interpol/a3x_glob.h"
 #include <stdio.h>
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GAM/STRUCTUR/Anim_s.h"
 #include "GAM/STRUCTUR/Specif/Elem_3d.h"
 
@@ -77,9 +77,6 @@ extern void fn_vSetStackSize(unsigned short uwNumStack,unsigned long ulSize);
 
 extern void fn_vAnimStackLog(FILE * fLogFile);
 #endif
-
-/* 0x004A7104 */
-extern unsigned long GAM_g_ulSkipStackAlloc;
 
 #endif
 

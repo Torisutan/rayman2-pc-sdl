@@ -9,11 +9,7 @@
 #include "GAM/GAMLst.h"
 #include "GAM/STRUCTUR/StdObjSt.h"
 #include "GAM/InitEnum.h"
-#include "POS/POS_types.h"
-
-#if !defined(CPA_EXPORT)
-#define CPA_EXPORT
-#endif
+#include "POS.h"
 struct tdstEngineObject_;
 
 #if defined(__cplusplus)

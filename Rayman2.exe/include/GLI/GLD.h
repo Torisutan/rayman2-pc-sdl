@@ -5,26 +5,9 @@
 struct GLD_stDevice;
 struct GLD_stViewport;
 
-/* 0x420430 */
-struct GLD_stViewport * __cdecl GLD_pGetViewport(GLD_tdhDevice hDev, GLD_tdhViewport hOldVP);
-
 /* 0x004A7208 */
 extern unsigned long GLD_RenderingCounter;
 
-/* 0x420450 */
-struct GLD_stDevice * __cdecl GLD_pGetDevice(GLD_tdhDevice hDev);
-
-/* 0x004211C0 */
-long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, struct GLD_stDevice *p_stDev);
-
-/* 0x00420630 */
-long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev);
-
-/* 0x00420d90 */
-void __cdecl GLD_PC_fn_vRestartFrameTimer(void);
-
-long __cdecl GLD_fn_lComputeWaitFrameForSmoothSynchro(long lMode);
-void __cdecl GLD_vSimulateFlipSynchroWithoutVSync(long lFrameCount);
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 /* The flip waits for the vertical blank (1, the original) or not (0: the display runs as fast as
    it can; the logic keeps its fixed step). 2 (GLD_PC_C_lVerticalSyncLowLatency): waits, and a
@@ -70,23 +53,3 @@ long __cdecl GLD_PC_lGetQuality(long lQuality);
 void __cdecl GLD_PC_vSetQualityLimit(long lQuality, long lLimit);
 long __cdecl GLD_PC_lGetQualityLimit(long lQuality);
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
-
-/* 0x00420360 */
-long __cdecl GLD_fn_bInitGLD(void);
-
-void __cdecl GLD_vGetFrontBufferIn24BitsAA(short hGLDDevice,
-                                            short hGLDViewport,
-                                            unsigned long lWidth,
-                                            unsigned long lHeight,
-                                            unsigned char *p_lBufferDst);
-
-void __cdecl fn_vChangeViewPortPercent(unsigned long _ulMode,
-                                            unsigned long _ulWhat,
-                                            unsigned long _ulWidth,
-                                            unsigned long _ulHeight,
-                                            unsigned long _ulClipTop,
-                                            unsigned long _ulClipLeft,
-                                            unsigned long _ulClipBottom,
-                                            unsigned long _ulClipRight,
-                                            int           _iPosX,
-                                            int           _iPosY);

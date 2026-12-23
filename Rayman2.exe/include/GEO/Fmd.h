@@ -20,10 +20,14 @@ extern "C" {
  #define __GEO_EXTERN
 #endif
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
 #include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
-#include "GMT/GMT_types.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #include "GEO/ErrGEO.h"
 #include "GEO/MMGGEO.h"
 

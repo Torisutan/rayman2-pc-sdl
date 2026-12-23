@@ -13,12 +13,12 @@
 
 #define D_SectInfo_StructureDefine
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "SCT/Sector.h"
 #include "GAM/Actions/SectInfo.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/Family.h"
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstEngineObject, retail layout (0x38 bytes) */

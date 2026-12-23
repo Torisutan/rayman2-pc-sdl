@@ -1,6 +1,7 @@
 #include <string.h>
 
-#include "AI/AI_types.h"
+#include "AI.h"
+#include "AI/Action.h"
 #include "AI/ActTable.h"
 
 /* 0x004827B0 */

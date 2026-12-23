@@ -2,7 +2,9 @@
 #include <stdlib.h>
 
 #include "ERM/CpaError.h"
-#include "SAI/SAI_Codec.h"
+#include "LDR/LZSS2.h"
+#include "CMP/Specif/PC_Lzss.h"
+#include "CompU64/RAMBitIO.h"
 
 /* 0x004A67CC */
 char *CompressionName = "LZSS method";

@@ -5,7 +5,7 @@
 #include "acp_base.h"
 #include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "LST/LstDef2.h"
 #include "SPO/HieHand.h"
 #include "SPO/HieDef.h"
@@ -209,4 +209,4 @@ static __inline void HIE_fn_vSetSuperObjectTransparenceLevel(struct HIE_tdstSupe
 
 #endif
 
-#include "HIE/HIE_types.h"
+#include "SPO.h"

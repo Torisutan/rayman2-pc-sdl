@@ -21,7 +21,7 @@
 
 #define D_ZdxStuff_StructureDefine
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/Family.h"
 #include "GAM/ZdxStuff.h"

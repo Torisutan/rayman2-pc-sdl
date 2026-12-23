@@ -20,6 +20,7 @@ extern "C" {
 
 #ifndef NO_ACP_MEMORY
 #include "ERM/CpaError.h"
+#include "cpa_expt.h"
 #else
 #ifndef _MMG_H
 #define C_ucErmOpenInfoWindow (0xFF)

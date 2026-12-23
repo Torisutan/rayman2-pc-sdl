@@ -4,10 +4,11 @@
 #include "GAM/Macros.h"
 
 #include "GAM/InitEnum.h"
-#include "MMG/MMG_globals.h"
+#include "MMG/Specif/PC_Init.h"
 #include "GAM/PlayAnim.h"
+#include "GAM/TextFrmt.h"
 #include "GAM/Specif/PC_Session.h"
-#include "GLI/GLI_types.h"
+#include "GLI.h"
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include <stddef.h>
@@ -16,7 +17,7 @@
 
 #include "GAM/Actions/3dData.h"
 
-#include "AI/AI_types.h"
+#include "AI.h"
 
 #include "GAM/Family.h"
 
@@ -25,11 +26,10 @@
 #include "GAM/PlayAnim.h"
 #include "GAM/ChanList.h"
 #include "ERM/CpaError.h"
-#include "GAM/GAM_globals.h"
 #include "GAM/Micros.h"
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/PlayAnim/PlayAnim.h"
 #include "GAM/Actions/StdGame.h"
 #include "HIE/HieSpObj.h"
@@ -124,7 +124,7 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
     unsigned long               i, j;
     ALW_tdxHandleToModelList    h_AlwaysModelChild;
     struct tdstEngineObject_   *p_stEngineObject = NULL;
-    MTH3D_tdstVector           *p_stTempVector = NULL;
+    MTH3D_tdstVector           *p_stTempVector;   /* 0x40BDDA */
 
     (void)uwAction;
 

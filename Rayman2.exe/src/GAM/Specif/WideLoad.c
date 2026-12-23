@@ -25,13 +25,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/PlayAnim.h"
-#include "HIE/HIE_types.h"
+#include "SPO.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* the engine's fix objects: the persos the fix keeps from level to level (GAM/Initeng.c) */
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 
 /* retail sizes of what the engine reads from the .gpt streams */
 #define C_ulSizeofFixBlock          0xAC    /* GAM/Initeng.c: aucFixBlock5002C0 */

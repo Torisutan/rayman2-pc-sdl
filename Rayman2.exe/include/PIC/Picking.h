@@ -22,6 +22,7 @@ extern CPA_EXPORT BOOL PIC_bIntersectSegmentWithGeometricObject(MTH3D_tdstVector
                                               GEO_tdstGeometricObject *p_stObject ,
                                               PIC_tdstPickedObject *p_stPickedObject);
 
+struct GEO_tdstGeometricObject_;
 extern CPA_EXPORT BOOL PIC_bIntersectSemiAxeWithGeometricObject(PIC_tdeModePicking xModePicking,
                                               MTH3D_tdstVector *p_stCameraPos,
                                               MTH3D_tdstVector *p_stVertex12,

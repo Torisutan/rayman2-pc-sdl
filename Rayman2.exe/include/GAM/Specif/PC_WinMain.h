@@ -13,15 +13,8 @@ extern HANDLE GAM_PC_g_hEngineEventExit;      /* 0x004e0ecc */
 extern HANDLE GAM_PC_g_hEngineEventIsDead;    /* 0x004e0ed0 */
 extern HANDLE GAM_PC_g_hEngineEventIsPaused;  /* 0x004e0ed4 */
 
-/* 0x004013c0 */
-void fn_vInitSoundStruct(unsigned long *p_aContext);
-
 /* 0x004013f0 */
 HINSTANCE GAM_PC_fn_hGetAppInstance(void);
-
-/* 0x00401370 */
-void __cdecl MAIN_fn_vSetDeviceWidth(unsigned long ulWidth,
-                                     unsigned long ulHeight);
 
 /* 0x00401390 */
 unsigned long GAM_PC_fn_ulGetDisplayWidth(void);
@@ -75,9 +68,6 @@ int GAM_PC_fn_vDispatchWmUser(WPARAM wParam, LPARAM lParam);
 int GAM_PC_fn_vHandleWmPowerBroadcast(WPARAM wParam, LPARAM lParam,
                                       LRESULT *p_lResult);
 
-/* 0x004013e0 */
-HANDLE fn_hGetDrawSemaphore(void);
-
 /* 0x00401420 */
 void GAM_PC_fn_vCreateSyncObjects(void);
 
@@ -94,9 +84,7 @@ void GAM_PC_fn_vEngineThreadExit(void);
 int GAM_PC_fn_bExitEventOrEndOfGame(void);
 int GAM_PC_fn_bExitEventOrEndOfOneStep(void);
 
-/* 0x00401340 */
-unsigned short __cdecl fn_hGetGLDDevice(int);
-unsigned short __cdecl fn_hGetGLDViewport(int);
+#include "GLD/GLD_Pub.h"
 void           __cdecl GAM_PC_fn_vWaitForEitherEngineEvent(void);
 
 #include "GAM/engine.h"

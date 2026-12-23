@@ -3,7 +3,7 @@
 
 #include "AI/Specif/AIOption.h"
 
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/TypePtr.h"
 #include "AI/ConvCst.h"
 

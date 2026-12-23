@@ -15,7 +15,7 @@
 
 #include <string.h>
 
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 #include "MEC/mbase.h"
 #include "MEC/MCAMIC.h"
 #include "GAM/Specif/WideLoad.h"

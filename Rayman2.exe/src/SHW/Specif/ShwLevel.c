@@ -10,8 +10,8 @@
 #include "SHW/ShwLevel.h"
 #if defined(USE_GLI_HW)
 #include <string.h>
-#include "GAM/GAM_types.h"
-#include "POS/POS_types.h"
+#include "GAM.h"
+#include "POS.h"
 #include "GLI/hwdrv_st.h"
 #include "GLI/GLI_hwdrv.h"
 #endif /* USE_GLI_HW */

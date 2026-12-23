@@ -1,7 +1,8 @@
 #ifndef RAYMAN2_AI_CAM_TOOL_H
 #define RAYMAN2_AI_CAM_TOOL_H
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 #include "cpa_expt.h"
 
@@ -9,8 +10,6 @@ struct tdstCineinfo_;
 struct CAM_tdstUpdateCamera_;
 struct HIE_tdstSuperObject_;
 struct tdstInternalStructurCineinfo_;
-
-void CAM_memcpy(void *dest, void *src, long size);   /* 0x00473360 */
 void CAM_fn_vSetResetInternalFlag(struct tdstCineinfo_ *_hCineInfo, unsigned short *_p_uwCurrentValue, unsigned short *_p_uwVisibilityValue, unsigned short *_p_uwWorkValue, long _lTypeOfChange, long _lChangingMode, unsigned short _uwFlag); /* 0x004733A0 */
 /* 0x00473420 */
 extern void			CAM_fn_vForceCameraPos(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *);

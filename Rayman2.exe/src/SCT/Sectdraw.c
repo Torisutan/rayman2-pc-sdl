@@ -1,20 +1,30 @@
+#include "SPO/HieExt.h"
 #include <malloc.h>
 #include "GLI/light.h"
+#include "GLI/Specif/PC_Light.h"
 #include "GEO/Culling.h"
 #include "GEO/GeoBdVol.h"
 #include "MTH/MTH3D.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Actions/StdGame.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #include "SCT/Sector.h"
 #include "SCT/SectExt.h"
 #include "GAM/STRUCTUR/Engmode.h"
 #include "HIE/HieSpObj.h"
+#include "SPO/HieDraw.h"
 #include "PRF.h"
 #include "GLI/Object.h"
 #include "SPO/HieMtStk.h"
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "SHW/ShwLevel.h"
+#include "PRF.h"
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #define GEO_C_lCullingOut_PC 0x00
@@ -30,7 +40,7 @@ void SCT_fn_vInitMaterialForGoThrough(void)
 
 /* 0x0044ADC0 */
 void SECT_fn_vSendDynamicLightsOfASector(
-	void	*_p_stVpt,
+	struct GLD_tdstViewportAttributes_	*_p_stVpt,
 	SECT_tdxHandleOfSectorObject _hSectorObject,
 	long _lCullingResult)
 {
@@ -73,7 +83,7 @@ void SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
 
 /* 0x0044AE30 */
 short __cdecl SECT_fn_xSendStaticLightsToViewportForChar(
-	void	*_p_stVpt, HIE_tdstSuperObject *_hSprObjSector,
+	struct GLD_tdstViewportAttributes_	*_p_stVpt, HIE_tdstSuperObject *_hSprObjSector,
 	long _lCullingResult)
 {
 	ACP_tdxIndex							xI, xNotAdd = 0;
@@ -98,7 +108,7 @@ short __cdecl SECT_fn_xSendStaticLightsToViewportForChar(
 
 /* 0x0044AE80 */
 void __cdecl SECT_fn_vSendFogToViewport(
-		void *_p_stVpt,
+		struct GLD_tdstViewportAttributes_ *_p_stVpt,
 		HIE_tdstSuperObject *_hSprObjSector)
 {
 	if (GLI_cGlobalFogIsOn)
@@ -140,7 +150,7 @@ void __cdecl SECT_fn_vSendFogToViewport(
 #define SCT_PC_C_xBorderEpsilon 0.01f
 
 /* 0x0044AF30 */
-long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, void *_p_stVpt,
+long SCT_fn_lSendSectorToViewportStatic(MTH3D_tdstVector *_p_stAbsolutePositionOfCamera, struct GLD_tdstViewportAttributes_ *_p_stVpt,
                                         HIE_tdstSuperObject *_hSprObjSector, long _lDrawMask)
 {
 	SECT_tdxHandleOfSectorObject			hSectorObject;
@@ -150,9 +160,8 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 	MTH3D_tdstVector						*p_stBorderMaxPoint;
 	long									lCullingResult = GEO_C_lCullingOut;
 	MTH3D_tdstVector						stDeltaMin, stDeltaMax;
-	MTH_tdxReal								xNorm1;
 
-	hSectorObject = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector);
+	hSectorObject =(SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector);
 
 	SECT_fn_vSendFogToViewport(_p_stVpt, _hSprObjSector);
 
@@ -194,7 +203,7 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 			MTH3D_M_vSubVector(&stDeltaMin, p_stBorderMinPoint, p_stBdvMinPoint);
 			MTH3D_M_vSubVector(&stDeltaMax, p_stBorderMaxPoint, p_stBdvMaxPoint);
 
-			if (!(MTH_M_bIsNullWithEpsilon((xNorm1 = (MTH_M_xAbs(stDeltaMin.xX) + MTH_M_xAbs(stDeltaMin.xY)) + MTH_M_xAbs(stDeltaMin.xZ)), SCT_PC_C_xBorderEpsilon) &&
+			if (!(MTH_M_bIsNullWithEpsilon(MTH3D_M_xNorm1Vector(&stDeltaMin), SCT_PC_C_xBorderEpsilon) &&
 				  MTH_M_bIsNullWithEpsilon(MTH3D_M_xNorm1Vector(&stDeltaMax), SCT_PC_C_xBorderEpsilon)))
 			{
 				long lMinInOut, lMaxInOut;
@@ -239,14 +248,15 @@ long SCT_fn_lSendSectorToViewportStatic(void *_p_stAbsolutePositionOfCamera, voi
 	return lCullingResult;
 }
 
-#include "GAM/GAM_globals.h"
 #include "GLI/light.h"
 #include "GEO/Culling.h"
 #include "SHW/ShwFunct.h"
 
 #include "GLI/GLI_Defn.h"
 
-void __cdecl SCT_fn_vSendSectorToViewportDynamic(void *_p_stAbsolutePositionOfCamera, void *_p_stVpt,
+extern ACP_tdxBool g_bInGameMenu;
+
+void __cdecl SCT_fn_vSendSectorToViewportDynamic(MTH3D_tdstVector *_p_stAbsolutePositionOfCamera, struct GLD_tdstViewportAttributes_ *_p_stVpt,
                                                  HIE_tdstSuperObject *_hSprObjSector, long _lDrawMask,
                                                  long _lCullingResult)
 {

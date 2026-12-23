@@ -15,7 +15,8 @@
 
 #include <string.h>
 
-#include "GMT/GMT_types.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* GMT_tdstGameMaterial, retail layout (0x10 bytes) */

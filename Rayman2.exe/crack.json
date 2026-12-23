@@ -140,13 +140,32 @@
    "msvcrt.dll!floor"
   ],
   "0x0045FF52": [
+   "modf",
    "msvcrt.dll!modf"
   ],
   "0x004979D0": [
    "allmul"
   ],
-  "0x0049C8F0": [
-   "$T26244"
+  "0x0049C938": [
+   "$T29072"
+  ],
+  "0x0049C940": [
+   "$T27997"
+  ],
+  "0x0049C948": [
+   "$T27998"
+  ],
+  "0x0049C950": [
+   "$T27999"
+  ],
+  "0x0049C958": [
+   "$T28000"
+  ],
+  "0x0049C960": [
+   "$T28001"
+  ],
+  "0x0049C968": [
+   "$T28002"
   ],
   "0x0049F3FC": [
    "??_C"
@@ -163,7 +182,10 @@
   "0x004A2090": [
    "SNA_PC_a_pszLevelFile"
   ],
-  "0x004A225C": [
+  "0x004A2264": [
+   "??_C"
+  ],
+  "0x004A2270": [
    "??_C"
   ],
   "0x004A6AD8": [
@@ -200,7 +222,7 @@
    "SNA_PC_g_uLoadKey"
   ],
   "0x00511700": [
-   "SNA_PC_g_a_ulTableState"
+   "SNA_g_a_dwProtectKeyRelocationTableLoaded"
   ],
   "0x00511750": [
    "SNA_PC_g_ulSelectorModulus"
@@ -212,8 +234,7 @@
    "SNA_PC_g_a_ulTableKey"
   ],
   "0x005117B0": [
-   "SNA_PC_g_ulUnitNumerator",
-   "i64Ival"
+   "SNA_PC_g_ulUnitNumerator"
   ],
   "0x005117B4": [
    "SNA_PC_g_ulCountModulus"
@@ -225,7 +246,7 @@
    "SNA_PC_g_ulUnitDenominator"
   ],
   "0x005117C4": [
-   "SNA_g_ulTableIndex"
+   "SNA_g_dwNumberOfRelocationTableLoaded"
   ]
  }
 }

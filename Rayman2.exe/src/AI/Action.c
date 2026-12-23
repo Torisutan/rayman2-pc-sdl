@@ -1,9 +1,14 @@
 #include <ctype.h>
 #include <string.h>
 
-#include "AI/MetaAction.h"
+#include "AI.h"
+#include "AI/ActConst.h"
+#include "AI/CFast.h"
+#include "AI/ConvAct.h"
+#include "AI/Action.h"
+#include "AI/ProtAct.h"
 #include "AI/ActParam.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 #include "AI/ConvCst.h"
 
@@ -13,7 +18,7 @@ tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdstSuperObject *p_Super
 {
     char          *szTypeParam = NULL;
     unsigned char  ucNbParam = 0;
-    enum tdeMetaActionId_ eMetaActionId = (enum tdeMetaActionId_) AI_M_eMetaActionIdInterpret(p_stTree - 1);
+    enum tdeMetaActionId_ eMetaActionId = (enum tdeMetaActionId_) M_eMetaActionIdInterpret(p_stTree - 1);
 
     szTypeParam = szGetMetaActionTypeInParamFromId(eMetaActionId);
     ucNbParam = (unsigned char) strlen(szTypeParam);

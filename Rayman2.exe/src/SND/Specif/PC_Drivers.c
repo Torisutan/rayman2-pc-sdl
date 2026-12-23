@@ -2,16 +2,16 @@
 #include <string.h>
 
 #include "SND/SND.h"
-#include "SND/SND_globals.h"
+#include "SND/Specif/PC_Snddll.h"
+#include "SND/Specif/PC_Drivers.h"
+#include "SND/Specif/PC_CpuTest.h"
+#include "SNX/errSnd.h"
 
 #include "SND/snderr.h"
 #include "FIL/Specif/PC_Ini.h"
 #include "SND/sndfile.h"
 #include "ERM/CpaError.h"
-#include "MMG/MMG_alloc.h"
-#include "MMG/MMG_pubaccess.h"
 #include "MMG/CpaMmg.h"
-#include "MMG/MMG_globals.h"
 #include "SND/sndspace.h"
 #if defined(_DLL_COMPILATION_MODE)
 #include "SND/snddbg.h"

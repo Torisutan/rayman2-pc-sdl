@@ -18,9 +18,8 @@
 #include <SDL3/SDL_mutex.h>
 #include <SDL3/SDL_thread.h>
 
-#include "MMG/MMG_alloc.h"
+#include "MMG/Specif/PC_CpaMmg.h"
 #include "MMG/CpaMmg.h"
-#include "MMG/MMG_pubaccess.h"
 
 /*
  ----------------------------------------------------------------------------------------

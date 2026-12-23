@@ -18,10 +18,10 @@
 
 #include <string.h>
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/Family.h"
 #include "GAM/STRUCTUR/State.h"
-#include "GEO/GEO_types.h"
+#include "GEO.h"
 #include "GAM/Specif/WideLoad.h"
 
 /* tdstFamily, retail layout (0x38 bytes) */

@@ -1,12 +1,11 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "DNM/DNM.h"
-#include "HIE/HIE_types.h"
+#include "MEC.h"
+#include "SPO.h"
 #include "MTH/MTH_flt.h"
-#include "MTH/MTH_xNeg.h"
 #include "MTH/MTH3D.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
@@ -18,8 +17,13 @@
 #define DNM_C_xCloneBaseBytes      0x154
 #define DNM_C_xCloneReportBytes    sizeof(DNM_tdstReport)
 
-#include "DNM/DNM_types.h"
-#include "GMT/GMT_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
 #include "TMP/Tmp_Ext.h"
 
 #include "MEC/dnmdynam.h"
@@ -51,7 +55,7 @@ void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,struct DNM_stParsingDa
 	h_Dynam->p_stParsingDatas = p_stParsingDatas;
 }
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "MEC/dnmdynam.h"
 
 /* 0x00412BE0 */

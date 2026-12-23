@@ -1,6 +1,6 @@
 #pragma once
 
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GLI/vertex.h"
 #include "GLD/GLD_Pub.h"
 
@@ -36,6 +36,7 @@ GLI_tdstCamera;
 #define GLI_C_lPersCamWithDistorsion    102
 #define GLI_C_lPersCamWithoutDistorsion 103
 
+struct POS_stCompletePosition;
 void __cdecl GLI_xGetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_stCompletePosition *p_stMatrix);
 void __cdecl GLI_xSetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_stCompletePosition *p_stMatrix);
 void __cdecl GLI_xSetCameraAspectAndRatio(struct GLI_tdstCamera_ *p_stCam, float xAlphaX, float xRatio);

@@ -21,6 +21,12 @@ void fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum,char *szMsg);
   #define M_AIChooseMemoryBlock() Mmg_M_SetModeAlloc4Ch(AI,E_ucDynamic,C_ucMmgDefaultChannel)
 #endif
 
+/* 0x00480FE0 */
+void __cdecl fn_vErrorOnAIAlloc(void);
+
+/* 0x00481010 */
+void __cdecl fn_vErrorOnAIFree(void);
+
 
 
 

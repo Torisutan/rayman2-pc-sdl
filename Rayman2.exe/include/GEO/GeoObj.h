@@ -3,7 +3,7 @@
 #include "GEO/color.h"
 #include "GEO/Fmd.h"
 #include "GEO/Element.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 
 #include "HDL/HDL.h"
 
@@ -79,7 +79,7 @@ GEO_tdxHandleToParallelBox GEO_hGetParallelBox(
 
 ACP_tdxIndex GEO_xGetParallelBoxIndexOfElement(
     ACP_tdxHandleOfObject hObject,
-    ACP_tdxIndex          xIndexOfElement);
+    ACP_tdxIndex          xIndexElement);
 
 void GEO_vComputeObjectParallelBox(
     ACP_tdxHandleOfObject hObject,
@@ -153,19 +153,6 @@ void GEO_xComputeNormalWeightedBySurf(
 void GEO_xComputeObjectNormals(GEO_tdstGeometricObject *p_stObj);   /* 0x41bdd0 */
 void GEO_xComputeObjectNormals2(GEO_tdstGeometricObject *p_stObj);  /* 0x41c3f0 */
 
-void GEO_xGrowSphereWithPoint(                                      /* 0x41b8f0 */
-    MTH3D_tdstVector *p_stOutCenter, MTH_tdxReal *p_xOutRadius,
-    MTH3D_tdstVector *p_stInCenter,  MTH_tdxReal  xInRadius,
-    MTH3D_tdstVector *p_stPoint);
-
-void GEO_xMergeSpheres(                                             /* 0x41b7c0 */
-    MTH3D_tdstVector *p_stOutCenter, MTH_tdxReal *p_xOutRadius,
-    MTH3D_tdstVector *p_stCenterA,   MTH_tdxReal  xRadiusA,
-    MTH3D_tdstVector *p_stCenterB,   MTH_tdxReal  xRadiusB);
-
-void GEO_xComputeSpriteRadius(GEO_tdstIndexedSprite *p_stSprite,    /* 0x41b9e0 */
-    MTH_tdxReal *p_xOutRadius);
-
 void GEO_xComputeObjectSphereBox(                                  /* 0x41ba30 */
     GEO_tdstGeometricObject *p_stObj,
     MTH3D_tdstVector        *p_stCenter,
@@ -192,6 +179,7 @@ GEO_vComputeObjectListOfParallelBox
 );
 
 /* 0x0041DAD0 */
+struct POS_stCompletePosition;
 extern CPA_EXPORT void GEO_vTurnLookAt ( GEO_tdstGeometricObject *p_stObj,
                                          GLD_tdxHandleToViewportAttributes hVpt,
                                          struct POS_stCompletePosition * p_stCurrentMatrix) ;

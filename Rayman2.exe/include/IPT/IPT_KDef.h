@@ -159,6 +159,11 @@ enum IPT_E_HistoricSate_
  IPT_E_InProgress
 };
 
+/* 0x0042EAF0 */
+typedef unsigned char (IPT_tdfn_bIsKeyWordValid)(IPT_tdxHandleToKeyWordElement);
+
+extern IPT_tdfn_bIsKeyWordValid *IPT_p_fn_bIsKeyWordValid[38]; /* 0x004A0F18 */
+
 typedef struct IPT_tdstScriptValue_ * IPT_tdxHandleToScriptValue;
 
 struct IPT_tdstScriptValue_

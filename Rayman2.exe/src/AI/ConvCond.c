@@ -1,4 +1,4 @@
-#include "AI/AI_types.h"
+#include "AI.h"
 #include "AI/EnumCond.h"
 #include "AI/ConvCst.h"
 #include "AI/ProtCond.h"

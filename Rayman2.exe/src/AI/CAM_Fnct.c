@@ -1,12 +1,13 @@
 #include <stddef.h>
 
 #include "MTH/MTH3D.h"
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
-#include "AI/AI_types.h"
-#include "AI/AI_globals.h"
+#include "SPO.h"
+#include "POS.h"
+#include "AI.h"
+#include "AI/ProtFunc.h"
 #include "AI/CAM_Base.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
+#include "GAM/ToolCam.h"
 #include "GAM/Actions/cineinfo.h"
 #include "GAM/TYPECAM.H"
 #include "GAM/Actions/SectInfo.h"
@@ -17,7 +18,7 @@
 struct tdstCineinfo_;
 
 #include "SCT/SectExt.h"
-#include "DNM/DNM_types.h"
+#include "MEC.h"
 
 #include "AI/CAM_Tool.h"
 #include "AI/CAM_Vis.h"
@@ -513,6 +514,9 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stComputeCurrentTarget(
 
     return (p_stTree);
 }
+
+/* 0x004A544C */
+extern char cCanTestStatic;
 
 /* 0x00488E20 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetBestPos(

@@ -1,7 +1,8 @@
 #ifndef _COL_OCTREEGO_H_
 #define _COL_OCTREEGO_H_
 
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 
 #define COL_C_xMaxSelectedNodes 100
@@ -42,6 +43,11 @@ typedef struct COL_tdstOctree_
 	MTH3D_tdstVector stMaxBoundingBox;
 }
 COL_tdstOctree, *COL_tdpstOctree;
+
+extern long COL_g_lFacesTagCounter;
+
+/* 0x004faabc */
+extern long *COL_g_d_lTaggedFacesTable;
 
 void __cdecl COL_fn_vExploreRecursiveOctreeWithBox(COL_tdpstOctreeNode  p_stNodeToBeExplored,
                                                    MTH3D_tdstVector    *p_stMinSituation,

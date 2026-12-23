@@ -2,6 +2,8 @@
 #include <string.h>
 
 #include "SND/SND.h"
+#include "SND/Specif/PC_Win32.h"
+#include "SND/Specif/PC_SndThrd.h"
 #include "SND/sound3D.h"
 #include "SND/sndres.h"
 #include "ERM/CpaError.h"
@@ -31,9 +33,12 @@ typedef const char * (*tdpfnResNameCallback)(unsigned long);
 static tdpfnResNameCallback SND_PC_g_pfnResNameCallback;
 
 #include "SND/sndldbin.h"
+#include "SND/Specif/PC_Sndldbin.h"
 #include "SND/sndplay.h"
+#include "SND/Specif/PC_Sndplay.h"
 
 #include "SND/sndspace.h"
+#include "SND/Specif/PC_Sndspace.h"
 
 void __stdcall SND_fn_vInitThreadSnd(void)
 {

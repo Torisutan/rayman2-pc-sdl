@@ -1,9 +1,9 @@
-#include "ACP/ACP_types.h"
-#include "DNM/DNM_types.h"
-#include "POS/POS_types.h"
+#include "acp_base.h"
+#include "MEC.h"
+#include "POS.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
-#include "MEC/MEC.h"
+#include "MEC/MecBase.h"
 #include "MEC/MECTools.h"
 #include "GMT/GmtFunct.h"
 
@@ -12,7 +12,7 @@
 
 #include "MEC/MECDef.h"
 #include "HIE/HieSpObj.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 #include "GAM/Actions/StdGame.h"
 
@@ -30,3 +30,9 @@ DNM_tdstReport *__cdecl DNM_p_stReportDefaultInit(DNM_tdstReport *_p_stReport)
 #include "MEC/dnmdynam.h"
 
 #include "HDL/HDL.h"
+
+#include "acp_base.h"
+#include "MEC/DNMRepor.h"
+#ifdef ACP_PC_RETAIL_LAYOUT
+typedef char DNM_ct_assert_report_size[(sizeof(DNM_tdstReport) == 0x16C) ? 1 : -1];
+#endif

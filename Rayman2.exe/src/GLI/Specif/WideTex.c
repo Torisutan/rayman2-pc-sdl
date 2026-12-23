@@ -17,12 +17,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "GLI/GLI_globals.h"
+#include "GLI/Specif/PC_Globals.h"
 #include "GLI/Cache.h"
-#include "GLI/texture_lifecycle.h"
-#include "GLI/misc_trivial.h"
+#include "GLI/Texture.h"
+#include "GLI/Specif/PC_TexSna.h"
+#include "GLI.h"
 #include "GLI/Init_Gli.h"
-#include "MMG/SNA_reloc.h"
+#include "MMG/Specif/PC_SNAReloc.h"
 #include "MMG/SNA_wide.h"
 #include "GAM/Specif/WideLoad.h"
 

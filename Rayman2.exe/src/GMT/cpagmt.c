@@ -1,8 +1,11 @@
 #include <stddef.h>
 
-#include "GMT/GMT_types.h"
+#include "HDL/GmtHandl.h"
+#include "GMT/GmtProto.h"
+#include "GMT/ErmGmt.h"
 #include "GMT/GmtFunct.h"
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "ERM/CpaError.h"
 
 #include "GMT/GmtStruc.h"

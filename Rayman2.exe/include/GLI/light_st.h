@@ -1,20 +1,23 @@
 #ifndef GLI_LIGHT_ST_H
 #define GLI_LIGHT_ST_H
 
-#include "PRT/PRT_types.h"
-#include "GEO/GEO_types.h"
-
-typedef struct GLI_tdstZBufferForLight_
-{
-	long lSizeX;
-	long lSizeY;
-
-	MTH_tdxReal xCoefX;
-	MTH_tdxReal xCoefY;
-	MTH_tdxReal *p_xZBufferMap;
-	MTH_tdxReal *p_xMiddleZBufferMap;
-}
-GLI_tdstZBufferForLight;
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "MTH/MTH3D.h"
+#include "MTH/MTH2D.h"
+#include "HDL/GmtHandl.h"
+#include "MEC/hMecMatC.h"
+#include "GMT/GmtProto.h"
+#include "GMT/GmtStruc.h"
+#include "GMT/GmtFunct.h"
+#include "POS.h"
+#include "PRT/PrtSrc.h"
+#include "PRT/PrtSyst.h"
+#include "PRT/PointPrt.h"
+#include "PRT/SegmtPrt.h"
+#include "PRT/SprtPrt.h"
+#include "GEO.h"
+#include "GLI/Specif/PC_Light.h"
 
 struct GLI_tdstLight_
 {

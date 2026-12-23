@@ -11,7 +11,7 @@
 
 #include <string.h>
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/ObjsTbls.h"
 #include "GAM/STRUCTUR/State.h"
 #include "GAM/Specif/WideLoad.h"

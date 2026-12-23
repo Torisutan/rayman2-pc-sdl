@@ -1,6 +1,5 @@
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "MTH/MTH_flt.h"
-#include "MTH/MTH_xNeg.h"
 
 #include "POS/PosProto.h"
 #include "GAM/ToolMatr.h"

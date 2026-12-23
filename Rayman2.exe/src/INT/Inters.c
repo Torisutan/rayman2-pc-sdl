@@ -1,5 +1,9 @@
+#include "COL/COL.h"
+#include "TMR/errTmr.h"
+#include "TMR/TMR.h"
 #include <stddef.h>
-#include "ACP/ACP_types.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 /* 0x00491650 */
 ACP_tdxBool INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stVertex1,
@@ -7,7 +11,6 @@ ACP_tdxBool INT_fn_bFastRejectIntersectSegmentWithSphere(MTH3D_tdstVector *p_stV
                                                          MTH3D_tdstVector *p_stSphereCenter,
                                                          MTH_tdxReal       xSphereRadius);
 #include "MTH/MTH_flt.h"
-#include "MTH/MTH_xNeg.h"
 #include "COL/Inters.h"
 #include "COL/Futil.h"
 #include "COL/Box.h"
@@ -702,8 +705,6 @@ INT_fn_bFastRejectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
     return TRUE;
 }
 
-#pragma optimize("y", off)
-
 ACP_tdxBool INT_fn_bIntersectSegmentWithTriangle ( MTH3D_tdstVector *p_stVertexA,
                                                    MTH3D_tdstVector *p_stVectAB,
                                                    MTH3D_tdstVector *p_stVertex1,
@@ -771,7 +772,7 @@ ACP_tdxBool INT_fn_bIntersectSegmentWithTriangle ( MTH3D_tdstVector *p_stVertexA
 		return FALSE;
 	}
 }
-#pragma optimize("", on)
+
 ACP_tdxBool
 INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
                                       MTH3D_tdstVector *p_stVectAB,
@@ -845,7 +846,6 @@ INT_fn_bDetectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
             p_stVertexA, p_stVectAB, p_stVertex1, p_stVertex2, p_stVertex3))
         return FALSE;
 
-    /* 0x004914D0 */
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail code rounds the dot product at its store; the plane distance and the quotient
      * stay on the x87 stack up to the store of the parameter, the hit point up to its store
@@ -866,17 +866,12 @@ INT_fn_bDetectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
 
     MTH3D_M_vMulAddVector(&stHit, xT, p_stVectAB, p_stVertexA);
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    xDotProdPara = (p_stVectAB->xY * p_stNormal->xY)
-                 + (p_stNormal->xX * p_stVectAB->xX)
-                 + (p_stVectAB->xZ * p_stNormal->xZ);
+    xDotProdPara = MTH3D_M_xDotProductVector(p_stVectAB, p_stNormal);
     if (!MTH_M_bLessZero(xDotProdPara))
         return FALSE;
 
     xT = MTH_M_xNeg(MTH_M_xDiv(
-              (p_stVertexA->xY * p_stNormal->xY)
-            + (p_stNormal->xX * p_stVertexA->xX)
-            + (p_stVertexA->xZ * p_stNormal->xZ)
-            + xDPlan,
+              MTH3D_M_xDotProductVector(p_stVertexA, p_stNormal) + xDPlan,
               xDotProdPara));
 
     if (!(MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE)))
@@ -1239,8 +1234,7 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         MTH3D_M_vMulAddVector ( p_stHitSegment, *p_xTSegment, p_stVect12, p_stVertex1 );
 
-        xTLine = MTH_M_xAdd ( MTH_M_xMul ( xK, *p_xTSegment ), xL );
-        xTLine = MTH_M_xMul ( xTLine, xM );
+        xTLine = MTH_M_xMul ( MTH_M_xAdd ( MTH_M_xMul ( xK, *p_xTSegment ), xL ), xM );
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
         if ( MTH_M_bInUnitEqual ( xTLine ) )

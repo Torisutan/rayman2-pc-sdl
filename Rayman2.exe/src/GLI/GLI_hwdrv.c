@@ -22,8 +22,8 @@
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "GLI/GLI_BigGlobals.h"
 #include "GLI/GLI_Defn.h"
-#include "GLI/GLI_globals.h"
-#include "GLI/GLI_types.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "GLI.h"
 #include "GLI/Camera.h"
 #include "GLI/watrplan.h"
 #include "GLI/light_st.h"
@@ -33,8 +33,7 @@
 extern unsigned long __cdecl SECT_fn_ulLightClassSlot(struct GLI_tdstLight_ *hLight);
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 #include "GLI/light.h"
-#include "GLI/misc_trivial.h"
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "GLI/matstack.h"
 #endif /* RAYMAN2_WIDE_LEVELS */
 
@@ -569,7 +568,7 @@ static void GLI_fn_vHwMatrixOfPosition(GLI_tdstHwMatrix *p_stMatrix, POS_tdstCom
 
 /* the PC light pipeline's light list (GLI/pc_light_pipeline.c) */
 extern unsigned char g_ucTableOfActiveLightsForChar[300];
-extern int gs_CurrentNumberOfLightInViewport;
+extern long gs_CurrentNumberOfLightInViewport;
 
 extern unsigned long __fastcall GLI_bIsObjectIntersectWithSphericalLight(struct GLI_tdstLight_ *p_stLight,
                                                                  GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals);

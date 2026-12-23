@@ -7,6 +7,7 @@
 #else /* LINUX */
 #include "INO/Specif/dinput.h"
 #endif /* LINUX */
+#include "cpa_expt.h"
 
 #ifndef CPA_EXPORT
 #if defined(CPA_WANTS_IMPORT)

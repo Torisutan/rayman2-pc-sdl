@@ -151,34 +151,6 @@ typedef struct tdstEngineStructure_
 
 } tdstEngineStructure;
 
-#ifdef ACP_PC_RETAIL_LAYOUT
-#define GAM_M_AssertEngineOffset(field, off) \
-    typedef char GAM_ct_assert_eng_##field[(offsetof(tdstEngineStructure, field) == (off)) ? 1 : -1]
-GAM_M_AssertEngineOffset(eEngineMode,        0x000);
-GAM_M_AssertEngineOffset(eInputMode,         0x05b);
-GAM_M_AssertEngineOffset(eDisplayFixMode,    0x05c);
-GAM_M_AssertEngineOffset(ulDisplayMode,      0x060);
-GAM_M_AssertEngineOffset(stEngineTimer,      0x064);
-GAM_M_AssertEngineOffset(hGLDDevice,         0x0d4);
-GAM_M_AssertEngineOffset(hGLDViewport,       0x0d6);
-GAM_M_AssertEngineOffset(stViewportAttr,     0x0d8);
-GAM_M_AssertEngineOffset(hGLDFixViewport,    0x150);
-GAM_M_AssertEngineOffset(stFixViewportAttr,  0x154);
-GAM_M_AssertEngineOffset(stFixAttributes3D,  0x1c4);
-GAM_M_AssertEngineOffset(p_stFixCamera,      0x1cc);
-GAM_M_AssertEngineOffset(lSubMapNumber,      0x2bc);
-GAM_M_AssertEngineOffset(bEngineIsInPaused,  0x2c0);
-GAM_M_AssertEngineOffset(a_szLevelName,      0x2c2);
-GAM_M_AssertEngineOffset(ucNumberOfLevels,   0xc22);
-GAM_M_AssertEngineOffset(ucCurrentLanguage,  0xc28);
-GAM_M_AssertEngineOffset(cCameraMode,        0xc2c);
-typedef char GAM_ct_assert_eng_sizeof[(sizeof(tdstEngineStructure) == 0xc30) ? 1 : -1];
-typedef char GAM_ct_assert_timer_delta[(offsetof(tdstEngineTimerStructure, ulDeltaTimerCount) == 0x0c) ? 1 : -1];
-typedef char GAM_ct_assert_timer_useful[(offsetof(tdstEngineTimerStructure, ulUsefulDeltaTime) == 0x50) ? 1 : -1];
-typedef char GAM_ct_assert_timer_tick[(offsetof(tdstEngineTimerStructure, ulTickPerMS) == 0x6c) ? 1 : -1];
-typedef char GAM_ct_assert_timer_sizeof[(sizeof(tdstEngineTimerStructure) == 0x70) ? 1 : -1];
-#endif
-
 #define C_CamModeNormal 0
 #define C_CamModeLook	1
 

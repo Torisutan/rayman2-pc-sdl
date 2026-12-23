@@ -3,13 +3,15 @@
 #endif
 
 #include "ERM/CpaError.h"
+#include "ERM/PrivErm.h"
 #include "GLI/Init_Gli.h"
+#include "GAM/Specif/PC_GameITF.h"
 
 /* 0x004fb620 */
-ERM_tdstLastErrorInfo g_stErmTheLastErrorInfo[C_ucErmNbOfErrorChannel];
+tdstLastErrorInfo g_stErmTheLastErrorInfo[C_ucErmNbOfErrorChannel];
 
 unsigned char g_ucErmNbOfModule = 0;
-ERM_fn_ExitCallback_t p_fn_ExitAppliCallBack = NULL;
+void (*p_fn_ExitAppliCallBack)() = NULL;
 
 unsigned char g_ucErmModuleId = 0xFF;
 
@@ -111,7 +113,7 @@ unsigned short Erm_fn_uwCheckError(unsigned char ucModuleId, unsigned long ulCha
     #endif
 }
 
-ERM_tdstLastErrorInfo *Erm_fn_p_stFindstMyLastErrorInfo(unsigned long ulChannelId)
+tdstLastErrorInfo *Erm_fn_p_stFindstMyLastErrorInfo(unsigned long ulChannelId)
 {
     unsigned char ucI;
     for (ucI = 0;

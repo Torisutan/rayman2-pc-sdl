@@ -49,17 +49,19 @@
 #include <string.h>
 
 #include "app/regress.h"
-#include "GAM/GAM_types.h"
+#include "GAM/GamSave.h"
+#include "GAM.h"
 #include "GAM/GamOpt.h"
-#include "HIE/HIE_types.h"
-#include "POS/POS_types.h"
-#include "MMG/MMG_globals.h"
+#include "SPO.h"
+#include "POS.h"
+#include "MMG/Specif/PC_Init.h"
 #define D_RND_Input_StructureDefine   /* the table and indices are read, as MMG/Specif/PC_DscFile.c */
-#include "RND/RND_globals.h"
-#include "TMR/TMR_globals.h"
+#include "RND/RND.h"
+#include "TMR/TimerPrv.h"
+#include "TMR/Timer.h"
 #include "INO/INO.h"
-#include "GLI/GLI_globals.h"
-#include "AI/AI_types.h"
+#include "GLI/Specif/PC_Globals.h"
+#include "AI.h"
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 

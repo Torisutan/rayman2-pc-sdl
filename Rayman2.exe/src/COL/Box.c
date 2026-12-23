@@ -1,3 +1,5 @@
+#include "GLI.h"
+#include "MEC.h"
 #include "COL/Box.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"

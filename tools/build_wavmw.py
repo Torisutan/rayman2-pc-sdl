@@ -92,7 +92,7 @@ def build_one(a, cfg, entry, out):
         os.remove(obj)
     path = src_path(entry)
     if src.endswith(".c"):
-        cmd = [os.path.join(a.vc5, "bin", "cl.exe")] + cfg["base_flags"] + ["/Fo" + obj, path]
+        cmd = [os.path.join(a.vc5, "bin", "cl.exe")] + entry.get("flags", cfg["base_flags"]) + ["/Fo" + obj, path]
     elif src.endswith(".asm"):
         cmd = [getattr(a, ML), "/nologo", "/c", "/Cp"] + cfg["asm_flags"] + ["/Fo" + obj, path]
     elif src.endswith(".rc"):

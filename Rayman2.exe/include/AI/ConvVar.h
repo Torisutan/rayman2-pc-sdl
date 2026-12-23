@@ -6,6 +6,7 @@
 #include "AI/EnumVar.h"
 #include "SAI/SAI_Enum.h"
 #include "GAM/InitEnum.h"
+#include "cpa_expt.h"
 
 #if !defined(CPA_EXPORT)
 #if defined(CPA_WANTS_IMPORT)

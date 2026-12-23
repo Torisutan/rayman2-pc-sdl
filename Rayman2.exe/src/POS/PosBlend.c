@@ -12,7 +12,7 @@
  */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 
-#include "POS/POS_types.h"
+#include "POS.h"
 #include "MTH/MTH_flt.h"
 
 /* Turns of more than 120 degrees in one step are taken whole (trace of the relative rotation

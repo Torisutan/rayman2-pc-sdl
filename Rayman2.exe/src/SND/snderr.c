@@ -6,7 +6,9 @@
 #include "SNX/errSnd.h"
 
 #include "SND/SND.h"
-#include "SND/SND_globals.h"
+#include "SND/Specif/PC_Win32.h"
+#include "SND/Specif/PC_Snderr.h"
+#include "SND/Specif/PC_SndThrd.h"
 #include "SND/snderr.h"
 #include "ERM/CpaError.h"
 

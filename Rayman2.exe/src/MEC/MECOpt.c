@@ -1,76 +1,83 @@
-#include "ACP/ACP_types.h"
-#include "DNM/DNM_types.h"
-#include "POS/POS_types.h"
+#include "GAM/PlayAnim.h"
+#include "COL/Inters.h"
+#include "acp_base.h"
+#include "HDL/HDL.h"
+#include "MEC.h"
+#include "POS.h"
 #include <math.h>
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 
 #include "MEC/MECTools.h"
 #include "MEC/MECOpt.h"
-
-#define MEC_C_xInertiaC0      0.0071428571f         /* 0x0049C7E0 */
-#define MEC_C_xInertiaSmall   1.0e-6f               /* 0x0049C7DC */
-#define MEC_C_xInertiaBig     1.0e-4f               /* 0x0049C7E8 */
-#define MEC_C_xFpsLo          60.0f                 /* 0x0049C7D8 */
-#define MEC_C_xFpsHi          200.0f                /* 0x0049C7E4 */
 
 /* 0x0043DDA0 */
 void MEC_fn_vInertiaCoeff(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 	MTH_tdxReal xInertiaX, MTH_tdxReal xInertiaY, MTH_tdxReal xInertiaZ,
 	POS_tdxHandleToPosition hMatrix, POS_tdxHandleToPosition hInvMatrix)
 {
-	POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix;
+	MTH3D_tdstVector stTranslation, stPreviousTranslation, stMove;
+	POS_tdxHandleToPosition hPreviousMatrix, hCurrentMatrix;
 	MTH3D_tdstVector *p_stCurrentPosition, *p_stPreviousPosition;
 	MTH3D_tdstVector *p_stSpeed;
-	MTH3D_tdstVector stMove, stSpeedMove, stBlend;
-	MTH_tdxReal xFps, xEpsilon;
 
-	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix(p_stDynamic);
-	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix(p_stDynamic);
-	p_stCurrentPosition = POS_fn_p_stGetTranslationVector(hCurrentMatrix);
-	p_stPreviousPosition = POS_fn_p_stGetTranslationVector(hPreviousMatrix);
+	MTH_tdxReal Ux, Uy, Uz;
+	MTH_tdxReal Vx, Vy, Vz;
+	MTH_tdxReal xEpsilon, xFps;
 
-	MTH3D_M_vSubVector(&stMove, p_stCurrentPosition, p_stPreviousPosition);
+	hPreviousMatrix = DNM_M_p_stDynamicsGetPreviousMatrix (p_stDynamic);
+	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
 
-	MEC_fn_vInvertMatrix(p_stDynamic, hInvMatrix, hMatrix);
+	p_stCurrentPosition = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
+	p_stPreviousPosition = POS_fn_p_stGetTranslationVector ( hPreviousMatrix );
 
-	p_stSpeed = DNM_M_pDynamicsGetPreviousSpeed(p_stDynamic);
-	MTH3D_M_vMulScalarVector(&stSpeedMove, xDT, p_stSpeed);
+	MTH3D_M_vSubVector (&stTranslation, p_stCurrentPosition, p_stPreviousPosition);
+
+	MEC_fn_vInvertMatrix (p_stDynamic, hInvMatrix, hMatrix);
+
+	p_stSpeed = DNM_M_pDynamicsGetPreviousSpeed ( p_stDynamic );
+	MTH3D_M_vMulScalarVector (&stPreviousTranslation, xDT, p_stSpeed);
+
 	if (!DNM_M_bDynamicsIsMechanicChange(p_stDynamic))
-		MTH3D_M_vSubVector(&stSpeedMove, &stSpeedMove, DNM_M_pDynamicsGetInertiaTranslation(p_stDynamic));
+		MTH3D_M_vSubVector (&stPreviousTranslation, &stPreviousTranslation, DNM_M_pDynamicsGetInertiaTranslation(p_stDynamic));
 
-	POS_fn_vRotateVector(&stMove, hInvMatrix, &stMove);
-	POS_fn_vRotateVector(&stSpeedMove, hInvMatrix, &stSpeedMove);
+	POS_fn_vRotateVector ( &stTranslation, hInvMatrix, &stTranslation );
+	POS_fn_vRotateVector ( &stPreviousTranslation, hInvMatrix, &stPreviousTranslation );
+
+	MTH3D_M_vGetVectorElements ( &Ux, &Uy, &Uz, &stTranslation );
+	MTH3D_M_vGetVectorElements ( &Vx, &Vy, &Vz, &stPreviousTranslation );
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps each blend on the x87 stack (53 bits) and rounds at its store
 	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 38) */
-	MTH3D_M_vSetXofVector(&stBlend, (MTH_tdxReal)( ((double)MTH3D_M_xGetXofVector(&stSpeedMove) - MTH3D_M_xGetXofVector(&stMove)) * xInertiaX + MTH3D_M_xGetXofVector(&stMove) ));
-	MTH3D_M_vSetYofVector(&stBlend, (MTH_tdxReal)( ((double)MTH3D_M_xGetYofVector(&stSpeedMove) - MTH3D_M_xGetYofVector(&stMove)) * xInertiaY + MTH3D_M_xGetYofVector(&stMove) ));
-	MTH3D_M_vSetZofVector(&stBlend, (MTH_tdxReal)( ((double)MTH3D_M_xGetZofVector(&stSpeedMove) - MTH3D_M_xGetZofVector(&stMove)) * xInertiaZ + MTH3D_M_xGetZofVector(&stMove) ));
+	Vx = (MTH_tdxReal)( ((double)Vx - Ux) * xInertiaX + Ux );
+	Vy = (MTH_tdxReal)( ((double)Vy - Uy) * xInertiaY + Uy );
+	Vz = (MTH_tdxReal)( ((double)Vz - Uz) * xInertiaZ + Uz );
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	MTH3D_M_vSetXofVector(&stBlend, MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(MTH3D_M_xGetXofVector(&stSpeedMove), MTH3D_M_xGetXofVector(&stMove)), xInertiaX), MTH3D_M_xGetXofVector(&stMove)));
-	MTH3D_M_vSetYofVector(&stBlend, MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(MTH3D_M_xGetYofVector(&stSpeedMove), MTH3D_M_xGetYofVector(&stMove)), xInertiaY), MTH3D_M_xGetYofVector(&stMove)));
-	MTH3D_M_vSetZofVector(&stBlend, MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(MTH3D_M_xGetZofVector(&stSpeedMove), MTH3D_M_xGetZofVector(&stMove)), xInertiaZ), MTH3D_M_xGetZofVector(&stMove)));
+	Vx = MTH_M_xAdd ( MTH_M_xMul(xInertiaX, MTH_M_xSub(Vx, Ux)), Ux);
+	Vy = MTH_M_xAdd ( MTH_M_xMul(xInertiaY, MTH_M_xSub(Vy, Uy)), Uy);
+	Vz = MTH_M_xAdd ( MTH_M_xMul(xInertiaZ, MTH_M_xSub(Vz, Uz)), Uz);
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-	xFps = MTH_M_xDiv(MTH_C_ONE, xDT);
+	MTH3D_M_vSetVectorElements ( &stMove, Vx, Vy, Vz );
 
-	POS_fn_vRotateVector(&stBlend, hMatrix, &stBlend);
-
+	/* 0x43DECD */
+	xFps = MTH_M_xDiv ( MTH_C_ONE, xDT );
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-	xEpsilon = (MTH_tdxReal)(
-		((double)xFps - MEC_C_xFpsLo) * MEC_C_xInertiaSmall * MEC_C_xInertiaC0
-		+ ((double)MEC_C_xFpsHi - xFps) * MEC_C_xInertiaBig * MEC_C_xInertiaC0 );
+	/* the retail compiler divides by 140 with its rounded inverse */
+	xEpsilon = (MTH_tdxReal)( ((double)xFps - 60.0f) * 0.000001f * 0.0071428571f
+							  + ((double)200.0f - xFps) * 0.0001f * 0.0071428571f );
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	xEpsilon = MTH_M_xAdd(
-		MTH_M_xMul(MTH_M_xMul(MTH_M_xSub(xFps, MEC_C_xFpsLo), MEC_C_xInertiaSmall), MEC_C_xInertiaC0),
-		MTH_M_xMul(MTH_M_xMul(MTH_M_xSub(MEC_C_xFpsHi, xFps), MEC_C_xInertiaBig), MEC_C_xInertiaC0));
+	xEpsilon = MTH_M_xAdd ( MTH_M_xDiv(MTH_M_xMul(MTH_M_xSub(xFps, 60.0f), 0.000001f), 140.0f),
+							MTH_M_xDiv(MTH_M_xMul(MTH_M_xSub(200.0f, xFps), 0.0001f), 140.0f) );
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	MEC_fn_vRoundVector(&stBlend, xEpsilon);
 
-	MTH3D_M_vAddVector(p_stCurrentPosition, p_stPreviousPosition, &stBlend);
+	POS_fn_vRotateVector ( &stMove, hMatrix, &stMove );
+
+	MEC_fn_vRoundVector (&stMove, xEpsilon);
+
+	MTH3D_M_vAddVector ( p_stCurrentPosition, p_stPreviousPosition, &stMove );
 }
 
 void __cdecl MEC_fn_vGravitySpeed(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT)

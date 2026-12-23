@@ -2,7 +2,10 @@
 #include <string.h>
 
 #include "SND/SND.h"
-#include "SND/SND_globals.h"
+#include "SND/Specif/PC_Sound3d.h"
+#include "SND/Specif/PC_SndThrd.h"
+#include "SND/Specif/PC_Drivers.h"
+#include "SNX/errSnd.h"
 
 static char SND_C_szSound3DSrcFile[] = "..\\..\\..\\src\\sound3d.c";   /* 0x004A24E0 */
 
@@ -20,14 +23,12 @@ static char SND_C_szSound3DSrcFile[] = "..\\..\\..\\src\\sound3d.c";   /* 0x004A
 #include "FIL/Specif/PC_Ini.h"
 #include "SND/sndfile.h"
 #include "ERM/CpaError.h"
-#include "MMG/MMG_alloc.h"
-#include "MMG/MMG_pubaccess.h"
 #include "MMG/CpaMmg.h"
-#include "MMG/MMG_globals.h"
 #include <stdio.h>
 #include "SND/sndxd.h"
 #if defined(_DLL_COMPILATION_MODE)
 #include "SND/snddbg.h"
+#include "SND/Specif/PC_Snddll.h"
 #endif
 #include "SND/sndmem.h"
 
@@ -103,6 +104,8 @@ SndBool fn_bRetChannelSoundActiveDefault(long indice,SND_tdxHandle key);
 
 /* 0x004A2438 */
 unsigned long g_bFadeOutUsed = 1;
+/* 0x004B74A4 */
+long g_xFadeOutDuration = 0;
 
 /* 0x004A2480 */
 static tdstAllRetObjectSound g_astTypeObjectSoundInfosDefault={
@@ -444,6 +447,7 @@ void __cdecl erase_association(pASSOCIATION_DESCRIPTION asso)
         SND_fn_vFreeSndEx(E_ucSndBlockMain,asso);
 }
 
+/* 0x00451B60 */
 void __cdecl associe_sound(pASSOCIATION_DESCRIPTION asso, long lPcExtra,
                            SND_tdxHandle indice, long type, long prio, SND_tdxHandle voice,
                            SND_tduRefEvt evt, tduRefRes res_hi, SndReal rDeTune, long lHandle)
@@ -616,24 +620,25 @@ SndBool fn_bIsChannelActive(long key,long indice,long type)
 SndVector __cdecl fn_vComputeRelToAbsCoord(SndVector stBase, SndVector stCoef,
                                                    SndVector stAxisX, SndVector stAxisY, SndVector stAxisZ)
 {
-    SndReal rX, rY, rZ;
+    SndVector stRes;
 
-    rX = SND_fn_rMulRealRealSnd(stCoef.z, stAxisZ.x);
-    rX += SND_fn_rMulRealRealSnd(stCoef.y, stAxisY.x);
-    rX += SND_fn_rMulRealRealSnd(stCoef.x, stAxisX.x);
-    rY = SND_fn_rMulRealRealSnd(stCoef.z, stAxisZ.y);
-    rY += SND_fn_rMulRealRealSnd(stCoef.y, stAxisY.y);
-    rY += SND_fn_rMulRealRealSnd(stCoef.x, stAxisX.y);
-    rZ = SND_fn_rMulRealRealSnd(stCoef.z, stAxisZ.z);
-    rZ += SND_fn_rMulRealRealSnd(stCoef.y, stAxisY.z);
-    rZ += SND_fn_rMulRealRealSnd(stCoef.x, stAxisX.z);
+    stRes.x = SND_fn_rMulRealRealSnd(stCoef.z, stAxisZ.x);
+    stRes.x += SND_fn_rMulRealRealSnd(stCoef.y, stAxisY.x);
+    stRes.x += SND_fn_rMulRealRealSnd(stCoef.x, stAxisX.x);
+    stRes.y = SND_fn_rMulRealRealSnd(stCoef.z, stAxisZ.y);
+    stRes.y += SND_fn_rMulRealRealSnd(stCoef.y, stAxisY.y);
+    stRes.y += SND_fn_rMulRealRealSnd(stCoef.x, stAxisX.y);
+    stRes.z = SND_fn_rMulRealRealSnd(stCoef.z, stAxisZ.z);
+    stRes.z += SND_fn_rMulRealRealSnd(stCoef.y, stAxisY.z);
+    stRes.z += SND_fn_rMulRealRealSnd(stCoef.x, stAxisX.z);
 
-    stBase.x += rX;
-    stBase.y += rY;
-    stBase.z += rZ;
-    return stBase;
+    stRes.x += stBase.x;
+    stRes.y += stBase.y;
+    stRes.z += stBase.z;
+    return stRes;
 }
 
+/* 0x004520A0 */
 void __cdecl fill_pre_filled_param(long key,SND_tdxHandle indice,long type,SoundParam* pstPreFilledParam)
 {
         int                     i;
@@ -832,6 +837,7 @@ void get_param_objet2(SND_tdxHandle indice,long type,SND_tduRefEvt evt,SoundPara
         }
 }
 
+/* 0x00452780 */
 void __cdecl get_param_objet(long key,SND_tdxHandle indice,long type,SND_tduRefEvt evt,SoundParam* param,SndReal deTune)
 {
     SoundParam *pstPreFilledParam;

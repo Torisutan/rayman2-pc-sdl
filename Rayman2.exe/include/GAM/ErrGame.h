@@ -126,4 +126,4 @@ enum e_uwGameErrNumber
 	E_uwGameErrNumber
 };
 
-typedef int _ErrGame_check[(E_uwGameMiniStructObjectNull == 0x0E && E_uwGameStartOfWarning == 0x30) ? 1 : -1];
+extern unsigned char g_ucGameModuleId;

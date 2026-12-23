@@ -7,8 +7,8 @@
 
 #include "GAM/Header.h"
 #include "MEC/DNMObsta.h"
-#include "POS/POS_types.h"
-#include "GEO/GEO_types.h"
+#include "POS.h"
+#include "GEO.h"
 #include "MTH/MTH3D.h"
 
 #if defined(__cplusplus)

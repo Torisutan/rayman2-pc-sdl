@@ -161,6 +161,12 @@ long FIL_fn_lReadFileInConcatFile(void *p_vBuffer,long lSize,long lNumber,FIL_td
 /* 0x00492C30 */
 void FIL_fn_vSaveBMPInFile(char *p_szFileName,unsigned char *p_ucSource,unsigned long ulWidth,unsigned long ulHeight,unsigned char ucNumberOfBytesInFile,unsigned char ucNumberOfBytesInSource);
 
+/* 0x00492D80 */
+void __cdecl FIL_fn_vFreeBMP(unsigned char **pp_ucMemory);
+
+/* 0x00493a40 */
+void FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(FIL_tdxHandleToConcatFile hConcatFile, char *p_szPath, char *p_szFileName, FIL_tdstGF *_p_stGF);
+
 /* 0x00493C20 */
 void FIL_fn_vInitGlobalHandleToFileInConcatFile(void);
 void FIL_fn_vFreeGlobalHandleToFileInConcatFile(void);

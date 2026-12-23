@@ -19,7 +19,7 @@
 
 #define D_ZdxStuff_StructureDefine
 
-#include "GAM/GAM_types.h"
+#include "GAM.h"
 #include "GAM/ZdxStuff.h"
 #include "GAM/Specif/WideLoad.h"
 
