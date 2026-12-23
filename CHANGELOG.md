@@ -5,6 +5,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 
 ## Unreleased
 
+- **Fix: particle bursts and spirals look as in the original game again**: some sprite bursts (seen
+  in Learn_40, Vulca_10 and Whale_00) used their random numbers in the wrong order and slightly wrong
+  axes, so the sprites flew to other places than in the original.
 - **Fix: a crash with on-screen texts in the Fairy Glade** (Learn_30): when the game had no room
   left for another text, a script went on using the text it did not get and the game crashed (after
   a long time in the level). The text is now left out.

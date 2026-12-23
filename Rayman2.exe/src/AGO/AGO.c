@@ -319,20 +319,25 @@ void __cdecl AGO_vInit(void)
     AGO_vTrianglesInit();
 }
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+/* the retail AGO_fGetTimeInSeconds multiplies by the rounded inverse of 1000 and returns the product
+ * on the x87 stack (53 bits): its double twin (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+static double AGO_dGetTimeInSeconds(void)
+{
+    return (double)g_stEngineStructure.stEngineTimer.ulCurrentTimerCount * (MTH_C_ONE / MTH_M_xLongToReal(1000));
+}
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
 /* 0x0045FFF0 */
 MTH_tdxReal AGO_fGetTimeInSeconds(void)
 {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	return ((MTH_tdxReal)AGO_dGetTimeInSeconds());
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	return (MTH_M_xDiv(MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulCurrentTimerCount), MTH_M_xLongToReal(1000)));
-}
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-/* the retail AGO_fGetTimeInSeconds returns the quotient on the x87 stack (53 bits): its double twin */
-static double AGO_dGetTimeInSeconds(void)
-{
-    return (double)g_stEngineStructure.stEngineTimer.ulCurrentTimerCount / 1000.0;
-}
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+}
 
 /* 0x00460020 */
 long AGO_ulGetElderOne(void)
@@ -467,7 +472,14 @@ AGO_Part *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPosition
 
 		p->LimitParam.fTimeLimit = MTH_C_ZERO;
 		for (j = 0 ; j < 3 ; j++)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+			/* the retail code multiplies the unrounded difference (x87 stack, 53 bits) by the
+			 * rounded inverse of the step count; one rounding at the store
+			 * (MTH/MTH_def.h; docs/DEVIATIONS.md 89) */
+			(&p->vInitialPosition.xX)[j] = (MTH_tdxReal)( ((double)(&p->vDirection.xX)[j] - (&p->vPosition.xX)[j]) * (MTH_C_ONE / AGO_GOTO_STEP) );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 			(&p->vInitialPosition.xX)[j] = ((&p->vDirection.xX)[j] - (&p->vPosition.xX)[j]) / AGO_GOTO_STEP;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 
 	if ((parm_ulType & AGO_TYPEMASK) == AGO_2DSPIRALE)
@@ -2788,12 +2800,34 @@ void AGO_vAddParticleContd(unsigned long PartType,
             int j;
             MTH_tdxReal fNorm1 = MTH_C_ZERO;
             MTH3D_tdstVector V1, V2, V3, V4;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            double dNorm = 0.0;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             if (parameter == MTH_C_ZERO)
                 return;
 
             parameter = parameter * MTH_C_Inv2;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            /* the retail code keeps the differences, the sum of their squares and the inverse norm
+             * on the x87 stack (53 bits); each component is rounded at its stores
+             * (MTH/MTH_def.h; docs/DEVIATIONS.md 71) */
+            for (i = 0 ; i < 3 ; i++)
+            {
+                double dDiff = (double)(&Direction.xX)[i] - (&Pos.xX)[i];
+
+                (&V4.xX)[i] = (&Direction.xX)[i];
+                (&Direction.xX)[i] = (MTH_tdxReal)dDiff;
+                dNorm += dDiff * dDiff;
+            }
+
+            if (dNorm != 0.0)
+            {
+                dNorm = 1.0 / sqrt(dNorm);
+                for (i = 0 ; i < 3 ; i++)
+                    (&Direction.xX)[i] = (MTH_tdxReal)( (&Direction.xX)[i] * dNorm );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             /* 0x00465304 */
             for (i = 0 ; i < 3 ; i++)
             {
@@ -2808,6 +2842,7 @@ void AGO_vAddParticleContd(unsigned long PartType,
                 fNorm1 = MTH_C_ONE / MTH_M_xSqrt(fNorm1);
                 for (i = 0 ; i < 3 ; i++)
                     (&Direction.xX)[i] = (&Direction.xX)[i] * fNorm1;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
                 AGO_Define_OrthogonalVectors(&Direction, &V2, &V1);
 
@@ -2816,31 +2851,26 @@ void AGO_vAddParticleContd(unsigned long PartType,
                     fNorm1 = MTH_C_ZERO;
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-                    /* the retail code draws the random number of the second product first and
-                     * rounds that product at its store (the next random number is a call), then
-                     * keeps the first product and the sum on the x87 stack (53 bits) until the
-                     * component's store; the norm of the rounded components stays unrounded,
-                     * the inverse norm times the parameter is rounded, each new component is
-                     * rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 71) */
+                    /* the retail code rounds the first product at its store (the next random number
+                     * is a call), keeps the second product and the sum on the x87 stack (53 bits)
+                     * until the component's store and adds the square of the unrounded sum to the
+                     * norm, which is rounded at each step; the inverse norm times the parameter
+                     * stays unrounded, each new component is rounded once, at its store
+                     * (MTH/MTH_def.h; docs/DEVIATIONS.md 71) */
+                    for (i = 0 ; i < 3 ; i++)
                     {
-                        MTH_tdxReal xTerm;
-                        double dNorm;
+                        MTH_tdxReal xTerm = (MTH_tdxReal)( (&V1.xX)[i] * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
+                        double dSum = (&V2.xX)[i] * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm;
 
-                        xTerm = (MTH_tdxReal)( V2.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
-                        V3.xX = (MTH_tdxReal)( V1.xX * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
-                        xTerm = (MTH_tdxReal)( V2.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
-                        V3.xY = (MTH_tdxReal)( V1.xY * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
-                        xTerm = (MTH_tdxReal)( V2.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) );
-                        V3.xZ = (MTH_tdxReal)( V1.xZ * FLOAT_RANGED_RANDOM(-MTH_M_xLongToReal(8), MTH_M_xLongToReal(8)) + xTerm );
-                        dNorm = (double)V3.xX * V3.xX + (double)V3.xY * V3.xY + (double)V3.xZ * V3.xZ;
+                        fNorm1 = (MTH_tdxReal)( dSum * dSum + fNorm1 );
+                        (&V3.xX)[i] = (MTH_tdxReal)dSum;
+                    }
 
-                        if (dNorm != 0.0)
-                        {
-                            fNorm1 = (MTH_tdxReal)( 1.0 / sqrt(dNorm) * parameter );
-                            V3.xX = (MTH_tdxReal)( (double)V3.xX * fNorm1 + V4.xX );
-                            V3.xY = (MTH_tdxReal)( (double)V3.xY * fNorm1 + V4.xY );
-                            V3.xZ = (MTH_tdxReal)( (double)V3.xZ * fNorm1 + V4.xZ );
-                        }
+                    if (fNorm1 != MTH_C_ZERO)
+                    {
+                        dNorm = 1.0 / sqrt((double)fNorm1) * parameter;
+                        for (i = 0 ; i < 3 ; i++)
+                            (&V3.xX)[i] = (MTH_tdxReal)( dNorm * (&V3.xX)[i] + (&V4.xX)[i] );
                     }
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     /* 0x00465389 */
@@ -2933,18 +2963,19 @@ void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVec
 	stV2.xX = (-(p_stDirection->xZ)); stV2.xY = MTH_C_ZERO; stV2.xZ = p_stDirection->xX;
 	stV3.xX = MTH_C_ZERO; stV3.xY = (-(p_stDirection->xZ)); stV3.xZ = p_stDirection->xY;
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-	/* the retail code keeps the squared norms on the x87 stack (53 bits): the first compare
-	 * takes the third norm unrounded against the stored first one, the second compare takes
-	 * stored norms; the inverse norm scales the second component unrounded and the others
-	 * after its store, and the scaled first component enters the cross product unrounded;
-	 * each result is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 90) */
+	/* the retail code keeps the norms on the x87 stack (53 bits): the first compare takes the
+	 * third norm unrounded against the stored first one, the second compare takes stored norms;
+	 * the inverse norm scales the second component unrounded and the others after its store;
+	 * in the cross product each scaled component enters its first use unrounded and the later
+	 * ones after its store (MTH/MTH_def.h; docs/DEVIATIONS.md 90). The third component counts
+	 * twice instead of squared in the norms, as in retail (docs/BUGS.md) */
 	{
-		double dNorm3, dInv, dV1X;
+		double dNorm3, dInv, dV1X, dV1Y, dV1Z;
 		MTH_tdxReal xInv;
 
-		xNorm1 = (MTH_tdxReal)( (double)stV1.xX * stV1.xX + (double)stV1.xY * stV1.xY );
-		xNorm2 = (MTH_tdxReal)( (double)stV2.xX * stV2.xX + (double)stV2.xZ * stV2.xZ );
-		dNorm3 = (double)stV3.xY * stV3.xY + (double)stV3.xZ * stV3.xZ;
+		xNorm1 = (MTH_tdxReal)( (double)stV1.xX * stV1.xX + (double)stV1.xY * stV1.xY + stV1.xZ + stV1.xZ );
+		xNorm2 = (MTH_tdxReal)( (double)stV2.xX * stV2.xX + (double)stV2.xY * stV2.xY + stV2.xZ + stV2.xZ );
+		dNorm3 = (double)stV3.xX * stV3.xX + (double)stV3.xY * stV3.xY + stV3.xZ + stV3.xZ;
 		xNorm3 = (MTH_tdxReal)dNorm3;
 
 		if (dNorm3 > xNorm1)
@@ -2965,14 +2996,17 @@ void AGO_Define_OrthogonalVectors(MTH3D_tdstVector *p_stDirection, MTH3D_tdstVec
 		dInv = 1.0 / sqrt((double)xNorm1);
 		xInv = (MTH_tdxReal)dInv;
 		dV1X = (double)xInv * stV1.xX;
-		stV1.xY = (MTH_tdxReal)( dInv * stV1.xY );
-		stV1.xZ = (MTH_tdxReal)( (double)xInv * stV1.xZ );
+		dV1Y = dInv * stV1.xY;
+		dV1Z = (double)xInv * stV1.xZ;
+		stV1.xX = (MTH_tdxReal)dV1X;
+		stV1.xY = (MTH_tdxReal)dV1Y;
+		stV1.xZ = (MTH_tdxReal)dV1Z;
 
-		p_stV2->xX = (MTH_tdxReal)( (double)p_stDirection->xY * stV1.xZ - (double)p_stDirection->xZ * stV1.xY );
+		p_stV2->xX = (MTH_tdxReal)( p_stDirection->xY * dV1Z - p_stDirection->xZ * dV1Y );
 		p_stV2->xY = (MTH_tdxReal)( p_stDirection->xZ * dV1X - (double)p_stDirection->xX * stV1.xZ );
-		p_stV2->xZ = (MTH_tdxReal)( (double)p_stDirection->xX * stV1.xY - p_stDirection->xY * dV1X );
+		p_stV2->xZ = (MTH_tdxReal)( (double)p_stDirection->xX * stV1.xY - (double)p_stDirection->xY * stV1.xX );
 
-		p_stV1->xX = (MTH_tdxReal)dV1X;
+		p_stV1->xX = stV1.xX;
 		p_stV1->xY = stV1.xY;
 		p_stV1->xZ = stV1.xZ;
 	}

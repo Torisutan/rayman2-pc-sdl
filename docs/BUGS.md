@@ -71,6 +71,7 @@ decompilation and reach this fork through upstream merges.
 | `INO_fn_hCreateDevice` (`INO/INO.c`), 0x00494D90 | Leaks the device on an unknown device type; only the three known types are ever created. |
 | `MGT_fn_vDeleteObjectFromMagnetList` (`MGT/MGTInit.c`), 0x00440C00 | The last magnet leaves the count at 1 with its slot NULL; every user of the list skips NULL slots. Well defined; the iOS build does the same. |
 | `PC_DscFile.c` (`MMG/Specif`), 0x0044F530 | Mode 0 would open a path from an unset buffer; no caller passes 0. |
+| `AGO_Define_OrthogonalVectors` (`AGO/AGO.c`), 0x004656E0 | The three norms are `x * x + y * y + z + z` where a squared norm is meant, so the two vectors are not of length 1 for most directions, and the longest candidate is not always chosen. Defined: the norm taken is never negative, since the first candidate's z is 0. It only shapes particle bursts and spirals; changing it would move them from retail, so it is kept on every build. |
 
 ## Open
 
