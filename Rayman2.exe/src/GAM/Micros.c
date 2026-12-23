@@ -73,6 +73,8 @@ long RetObjetSonoreSwitchMusic(SND_tdxHandle indice,long toto)
 #define SIF_C_NB_INFO_TYPES   2
 #include "MEC/DNMSurSt.h"
 
+#define ENGassert(param)
+
 #include "GMT/GmtFunct.h"
 
 /* 0x00409F50 */
@@ -430,11 +432,13 @@ void __cdecl fn_lInitSoundForAnim(void)
 /* 0x0040A5A0 */
 void GAM_fn_lSaveBlockEventSlotMemory(SND_tdstBlockEvent *_p_stBlockEvent,unsigned long _ulIndex)
 {
+	ENGassert(_ulIndex < GAM_C_NBLOCKEVENTSLOTNUMBER);
 	ga_pstBlockEventSlotMemory [_ulIndex] = _p_stBlockEvent;
 }
 
 /* 0x0040A5B0 */
 SND_tdstBlockEvent *GAM_p_stGetBlockEventSlotMemory(unsigned long _ulIndex)
 {
+	ENGassert(_ulIndex < GAM_C_NBLOCKEVENTSLOTNUMBER);
 	return ga_pstBlockEventSlotMemory [_ulIndex];
 }

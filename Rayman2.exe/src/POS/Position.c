@@ -235,6 +235,7 @@ void POS_fn_vNormalizeMatrix(POS_tdstCompletePosition *_hMatrix)
 		POS_fn_vGetRotationVector( _hMatrix , &p_stI , &p_stJ , &p_stK ) ;
 
 		MTH3D_M_vCrossProductVectorWithoutBuffer( p_stJ , p_stK , p_stI ) ;
+
 		MTH3D_M_vNormalizeVector( p_stI,p_stI ) ;
 		MTH3D_M_vNormalizeVector( p_stJ,p_stJ ) ;
 		MTH3D_M_vCrossProductVectorWithoutBuffer( p_stK , p_stI , p_stJ ) ;

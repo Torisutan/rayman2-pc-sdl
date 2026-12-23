@@ -4,6 +4,8 @@
 #include "MOR/MOR.h"
 #include "GAM/Specif/PC_ChanList.h"
 
+#define ENGassert(param)
+
 /* 0x004194D0 */
 void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray, unsigned long ulNumberOfChannels)
 {
@@ -34,32 +36,33 @@ void __cdecl fn_vFreeCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray)
 void __cdecl fn_vTakeControlOfChannel(struct tdstEngineObject_ *_hActor, unsigned short _uwChannel, ACP_tdxBool _bControlled)
 {
 
-    unsigned long ulNbChannels ;
-    MS_tdxHandleTo3dData hCurrent3dData = _hActor->h_3dData;
-    CHN_tdxHandleToChannelArray hChannelArray = fn_h3dDataGetChannelSOList(hCurrent3dData);
+	unsigned long ulNbChannels ;
+	MS_tdxHandleTo3dData hCurrent3dData = _hActor->h_3dData;
+	CHN_tdxHandleToChannelArray hChannelArray = fn_h3dDataGetChannelSOList(hCurrent3dData);
 
-    if (hChannelArray == NULL)
-    {
-        return;
-    }
+	if (hChannelArray == NULL)
+	{
+		return;
+	}
 
-    ulNbChannels = fn_ul3dDataGetNumberOfChannels(hCurrent3dData) ;
+	ulNbChannels = fn_ul3dDataGetNumberOfChannels(hCurrent3dData) ;
 
-    if (_uwChannel != 0xffff)
-    {
+	if (_uwChannel != 0xffff)
+	{
+		ENGassert(_uwChannel >= 0 && _uwChannel < ulNbChannels );
 
-        hChannelArray[_uwChannel].bControlledChannel = _bControlled;
-    }
-    else
-    {
+		hChannelArray[_uwChannel].bControlledChannel = _bControlled;
+	}
+	else
+	{
 
-        tdstAChannel *p_stChannel ;
-        unsigned long ulI ;
-        for ( ulI = 0 , p_stChannel = hChannelArray ; ulI < ulNbChannels ; ulI ++ , p_stChannel ++ )
-        {
-            p_stChannel->bControlledChannel = _bControlled;
-        }
-    }
+		tdstAChannel *p_stChannel ;
+		unsigned long ulI ;
+		for ( ulI = 0 , p_stChannel = hChannelArray ; ulI < ulNbChannels ; ulI ++ , p_stChannel ++ )
+		{
+			p_stChannel->bControlledChannel = _bControlled;
+		}
+	}
 }
 
 /* 0x00419580 */
@@ -84,40 +87,41 @@ void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *_hSOC
 
 void __cdecl fn_vActivateChannel(HIE_tdstSuperObject *_hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate)
 {
-    MS_tdxHandleTo3dData h_3dData = M_GetMSHandle(_hPerso, 3dData);
-    tdstAChannel *p_stChannel;
-    HIE_tdxHandleToSuperObject hModule ;
+	MS_tdxHandleTo3dData h_3dData = M_GetMSHandle(_hPerso,3dData);
+	tdstAChannel *p_stChannel ;
+	HIE_tdxHandleToSuperObject hModule ;
 
-    unsigned long ulNbChannels;
-    CHN_tdxHandleToChannelArray hChannelArray = fn_h3dDataGetChannelSOList(h_3dData);
+	unsigned long ulNbChannels ;
+	CHN_tdxHandleToChannelArray hChannelArray = fn_h3dDataGetChannelSOList(h_3dData);
 
-    if (hChannelArray == NULL)
-    {
-        return;
-    }
+	if (hChannelArray == NULL)
+	{
+		return;
+	}
 
-    ulNbChannels = fn_ul3dDataGetNumberOfChannels(h_3dData);
+	ulNbChannels = fn_ul3dDataGetNumberOfChannels(h_3dData) ;
 
-    if (_uwChannel != 0xffff)
-    {
+	if (_uwChannel != 0xffff)
+	{
+		ENGassert(_uwChannel >= 0 && _uwChannel < ulNbChannels );
 
-        p_stChannel = &hChannelArray[_uwChannel];
-        p_stChannel->bActiveChannel = _bActivate;
-        hModule = p_stChannel->hZoomSupObject ? p_stChannel->hZoomSupObject : p_stChannel->hSupObject;
-        fn_vUpdateSPOFlagsOfChannelForActivation(hModule, _bActivate);
-    }
-    else
-    {
+		p_stChannel = & hChannelArray [ _uwChannel ] ;
+		p_stChannel -> bActiveChannel = _bActivate ;
+		hModule = p_stChannel -> hZoomSupObject ? p_stChannel -> hZoomSupObject : p_stChannel -> hSupObject ;
+		fn_vUpdateSPOFlagsOfChannelForActivation ( hModule , _bActivate ) ;
+	}
+	else
+	{
 
-        unsigned long ulI;
-        for (ulI = 0, p_stChannel = hChannelArray; ulI < ulNbChannels; ulI++, p_stChannel++)
-        {
-            p_stChannel = &hChannelArray[ulI];
-            p_stChannel->bActiveChannel = _bActivate;
-            hModule = p_stChannel->hZoomSupObject ? p_stChannel->hZoomSupObject : p_stChannel->hSupObject;
-            fn_vUpdateSPOFlagsOfChannelForActivation(hModule, _bActivate);
-        }
-    }
+		unsigned long ulI ;
+		for ( ulI = 0 , p_stChannel = hChannelArray ; ulI < ulNbChannels ; ulI ++ , p_stChannel ++ )
+		{
+		p_stChannel = & hChannelArray [ ulI ] ;
+		p_stChannel -> bActiveChannel = _bActivate ;
+		hModule = p_stChannel -> hZoomSupObject ? p_stChannel -> hZoomSupObject : p_stChannel -> hSupObject ;
+		fn_vUpdateSPOFlagsOfChannelForActivation ( hModule , _bActivate ) ;
+		}
+	}
 }
 
 tdstMorphChannelList *fn_p_stCreateMorphListElement(void)

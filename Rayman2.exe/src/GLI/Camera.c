@@ -39,9 +39,9 @@ void __cdecl GLI_xSetCameraMatrix(GLI_tdstCamera *p_stCam, POS_tdstCompletePosit
 
 void __cdecl GLI_xSetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, float xAlphaX, float xRatio)
 {
-    p_stCam->xAlphaX = xAlphaX;
-    p_stCam->xRatio  = xRatio;
-    p_stCam->xAlphaY = MTH_M_xMul(xAlphaX, xRatio);
+    p_stCam->xAlphaX = xAlphaX ;
+    p_stCam->xRatio  = xRatio ;
+    p_stCam->xAlphaY = GLI_M_Mul ( xAlphaX , xRatio ) ;
 }
 
 void __cdecl GLI_xGetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, float *p_xAlphaX, float *p_xRatio)
@@ -52,8 +52,8 @@ void __cdecl GLI_xGetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, float *p_xAlp
 
 void __cdecl GLI_xSetCameraRatio(GLI_tdstCamera *p_stCam, float xRatio)
 {
-    p_stCam->xRatio  = xRatio ;
-    p_stCam->xAlphaY = MTH_M_xMul ( p_stCam->xAlphaX , xRatio ) ;
+    p_stCam->xRatio = xRatio ;
+    p_stCam->xAlphaY = GLI_M_Mul ( p_stCam->xAlphaX , xRatio ) ;
 }
 
 #include "GLD/GLD_Pub.h"

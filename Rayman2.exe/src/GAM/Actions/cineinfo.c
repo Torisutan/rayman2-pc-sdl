@@ -306,10 +306,12 @@ unsigned char __cdecl CAM_fn_cCineInfoGetChannel(MS_tdxHandleToInternalCineinfo 
 	return (_hIntCineinfo -> cChannel);
 }
 
+#define CAM_memcpy memcpy
+
 /* 0x00414080 */
 void CAM_fn_vSetCineinfoCurrentFromInit(MS_tdxHandleToCineinfo _hCineinfo)
 {
-	*_hCineinfo->hCurrent = *_hCineinfo->hInit;
+	CAM_memcpy(_hCineinfo->hCurrent, _hCineinfo->hInit, sizeof(struct tdstInternalStructurCineinfo_));
 	_hCineinfo->ucVolIAFlags |= C_VolIAFlags_InitJustCopiedInCurrent;
 }
 
@@ -319,7 +321,7 @@ void CAM_fn_vSetCineinfoWorkFromCurrent(MS_tdxHandleToCineinfo _hCineinfo)
 	if (!(_hCineinfo->ucVolIAFlags & C_VolIAFlags_CurrentAlreadyCopiedInWork))
 	{
 		_hCineinfo->ucVolIAFlags |= C_VolIAFlags_CurrentAlreadyCopiedInWork;
-		*_hCineinfo->hWork = *_hCineinfo->hCurrent;
+		CAM_memcpy(_hCineinfo->hWork, _hCineinfo->hCurrent, sizeof(struct tdstInternalStructurCineinfo_));
 	}
 }
 
@@ -327,7 +329,7 @@ void CAM_fn_vSetCineinfoVisibilityFromCurrent(MS_tdxHandleToCineinfo _hCineinfo)
 {
 	if(!(_hCineinfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied))
 	{
-		*_hCineinfo->hVisibility = *_hCineinfo->hCurrent;
+		CAM_memcpy(_hCineinfo->hVisibility, _hCineinfo->hCurrent, sizeof(struct tdstInternalStructurCineinfo_));
 		_hCineinfo->ucPerIAFlags |= C_PerIAFlags_VisibilityCopied;
 	}
 }
@@ -335,7 +337,7 @@ void CAM_fn_vSetCineinfoVisibilityFromCurrent(MS_tdxHandleToCineinfo _hCineinfo)
 /* 0x00414100 */
 void CAM_fn_vSetCineinfoCurrentFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 {
-	*_hCineinfo->hCurrent = *_hCineinfo->hVisibility;
+	CAM_memcpy(_hCineinfo->hCurrent, _hCineinfo->hVisibility, sizeof(struct tdstInternalStructurCineinfo_));
 	_hCineinfo->ucPerIAFlags &= ~C_PerIAFlags_VisibilityCopied;
 }
 

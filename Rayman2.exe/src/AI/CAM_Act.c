@@ -204,15 +204,13 @@ unsigned char __cdecl fn_ucCamCineMoveAToBTgtC(HIE_tdstSuperObject *p_SuperObjPe
 {
     MS_tdxHandleToCineinfo  hCineinfo;
     MTH3D_tdstVector        stTempVector, stCurrentCameraPos;
-    unsigned long           ulEndTimer;
 
     hCineinfo = M_GetMSHandle(p_SuperObjPerso, Cineinfo);
 
-    ulEndTimer = (unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso);
-    ulEndTimer += (unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso);
     if
     (
-        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >=
+        ((unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso)+(unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso))
     )
     {
         CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso));
@@ -251,15 +249,13 @@ unsigned char __cdecl fn_ucCamCineMoveAToBTgtAC(HIE_tdstSuperObject *p_SuperObjP
 {
     MS_tdxHandleToCineinfo  hCineinfo;
     MTH3D_tdstVector        stTempVector, stTempVector1, stCurrentCameraPos;
-    unsigned long           ulEndTimer;
 
     hCineinfo = M_GetMSHandle(p_SuperObjPerso, Cineinfo);
 
-    ulEndTimer = (unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso);
-    ulEndTimer += (unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso);
     if
     (
-        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >=
+        ((unsigned long) fn_lGetActionParamlValue(5, p_SuperObjPerso)+(unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso))
     )
     {
         CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso));
@@ -302,15 +298,13 @@ unsigned char __cdecl fn_ucCamCineMoveAToBTgtAC(HIE_tdstSuperObject *p_SuperObjP
 unsigned char __cdecl fn_ucCamCinePosATgtB(HIE_tdstSuperObject *p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo  hCineinfo;
-    unsigned long           ulEndTimer;
 
     hCineinfo = M_GetMSHandle(p_SuperObjPerso, Cineinfo);
 
-    ulEndTimer = (unsigned long) fn_lGetActionParamlValue(2, p_SuperObjPerso);
-    ulEndTimer += (unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso);
     if
     (
-        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >= ulEndTimer
+        g_stEngineStructure.stEngineTimer.ulCurrentTimerCount >=
+        ((unsigned long) fn_lGetActionParamlValue(3, p_SuperObjPerso)+(unsigned long) fn_lGetActionParamlValue(2, p_SuperObjPerso))
     )
     {
 

@@ -9,6 +9,8 @@ SndBool SND_CALL SND_fn_bStartLoadBanks(void);
 SndBool SND_CALL SND_fn_bInitBank(int _iBankNum);
 SndBool SND_CALL SND_fn_bEndLoadBanks(void);
 
+#define BANK_ALL_LEVEL -1
+
 struct _SND_tdstBlockEvent;
 struct _tdstBlockResourceMem;
 SndBool SND_CALL SND_fn_bStartLoadBanks2(int level);

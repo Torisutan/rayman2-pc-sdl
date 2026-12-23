@@ -40,6 +40,9 @@
 #include "SCT/SectExt.h"
 
 #include "GAM/Always.h"
+
+#define ENGassert(param)
+
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 
 /* 0x0040BB50 */
@@ -222,6 +225,7 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
             {
                 tdstAnim3d        *p_stCurrentAnim;
                 tdxHandleToState   hState;
+                ENGassert(fn_h3dDataGetCurrentState(p_stEngineObject->h_3dData) != NULL);
 
                 if (fn_h3dDataGetCurrentState(p_stEngineObject->h_3dData))
                 {
@@ -304,6 +308,7 @@ void __cdecl fn_vKillAlwaysByPersonalType(tdObjectType otPersonalType)
     {
         HIE_M_ForEachMovingChildOf(h_SuperObject,h_Child,h_NextChild,i)
         {
+            ENGassert(HIE_fn_ulGetSuperObjectType(h_Child) == HIE_C_ulActor);
 
             if (HIE_fn_ulGetSuperObjectType(h_Child)==HIE_C_ulActor)
                 fn_vReputCharacterSuperObjectAtTheWorld(h_Child);

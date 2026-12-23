@@ -28,6 +28,10 @@ void __cdecl fn_vErrorOnAIAlloc(void);
 void __cdecl fn_vErrorOnAIFree(void);
 
 
+#define M_AI_DEBUG_ASSERT(bCond,ErrorRaised)
+#define M_AI_DEBUG_ASSERT_WARNING(bCond,ErrorRaised)
+
+
 
 
 #if !defined(U64) && !defined(NITRO)

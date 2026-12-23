@@ -31,6 +31,8 @@
 
 #include "GAM/Actions/cineinfo.h"
 
+#define WP_M_vWayPointAssert(_Expr,_Error) M_AI_DEBUG_ASSERT(_Expr,_Error)
+
 /* 0x00487830 */
 void WP_fnv_WayPoint_GetVertex
 (
@@ -45,6 +47,8 @@ void WP_fnv_WayPoint_GetVertex
 MTH_tdxReal WP_fnx_WayPoint_GetRadius
 (WP_tdhWayPoint _hWayPoint)
 {
+ WP_M_vWayPointAssert(_hWayPoint!=WP_C_hWayPointInvalid,E_uwAIFatalInvalidParameter);
+
  return WP_M_xWayPointGetRadius(_hWayPoint);
 }
 
@@ -53,6 +57,8 @@ void WP_fnv_WayPoint_ComputeLocation( WP_tdhWayPoint _hWayPoint, MTH3D_tdstVecto
 {
 	MTH3D_tdstVector stWPVertex;
 	POS_tdxHandleToPosition hGlobalMatrix;
+
+	WP_M_vWayPointAssert ( (_hWayPoint!=WP_C_hWayPointInvalid) && (_p_stVertex), E_uwAIFatalInvalidParameter );
 
 	if (WP_M_hWayPointGetSuperObject(_hWayPoint))
 	{

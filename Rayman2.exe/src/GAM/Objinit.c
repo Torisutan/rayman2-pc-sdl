@@ -16,6 +16,8 @@
 
 #include "GAM/Always.h"
 #include "GAM/ZeMem.h"
+
+#define ENGassert(param)
 #include "GAM/Actions/SectInfo.h"
 
 /* 0x00403290 */
@@ -175,6 +177,7 @@ void __cdecl fn_vForceActiveAnObject(struct tdstEngineObject_ *p_stObject)
     {
         tdstAnim3d *p_stCurrentAnim;
 
+        ENGassert(fn_h3dDataGetCurrentState(p_stObject->h_3dData) != NULL);
         if (fn_h3dDataGetCurrentState(p_stObject->h_3dData))
         {
             p_stCurrentAnim = fn_h3dDataGetCurrentState(p_stObject->h_3dData)->p_stAnim;

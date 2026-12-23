@@ -16,6 +16,7 @@ unsigned long __cdecl fn_ulMSWaySizeOf(void)
 #include "GAM/Macros.h"
 
 #include "GAM/ZeMem.h"
+#include "Safe.h"
 
 /* 0x00416DF0 */
 void fn_vMSWayAlloc(struct tdstEngineObject_ *p_stObject)
@@ -215,9 +216,12 @@ long MSWay_fn_lLookForWPInMSWay(MS_tdxHandleToMSWay _hWay, WP_tdhWayPoint _hWayP
 long MSWay_fn_lIncrementCurrentIndexInPath (MS_tdxHandleToMSWay hWay, int iStep)
 {
   long lNbOfElts;
+ SAF_M_AssertWithMsg((hWay != NULL),"MsWay non alloue")
 
   if (hWay == NULL)
     return (-1);
+
+ SAF_M_AssertWithMsg((hWay->m_hPath != NULL),"MsWay non initialise")
 
   if ( hWay->m_hPath )
   {

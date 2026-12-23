@@ -7362,7 +7362,7 @@ tdstNodeInterpret *__cdecl fn_p_stActiveJoystickAnal(
 tdstNodeInterpret *__cdecl fn_p_stSetZDxSize(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-	tdstGetSetParam			stParam;
+	tdstGetSetParam				stParam;
 	long						lZoneNumber;
 	ACP_tdxHandleOfObject		hGeoObj;
 	enum tdeProcedureId_		eProcedureId=M_eProcedureIdInterpret(p_stTree-1);
@@ -7381,78 +7381,80 @@ tdstNodeInterpret *__cdecl fn_p_stSetZDxSize(
 
 	case eProc_SetZDDSizeCone:
 		hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1),hNewSuperObjPerso);
-        break;
+		break;
 
-    default:
+	default:
 
-        M_AIFatalError(E_uwAIFatalNotValidProcedure);
-        return(p_stTree);
-        break;
-    }
+		M_AIFatalError(E_uwAIFatalNotValidProcedure);
+		return(p_stTree);
+		break;
+	}
 
-    if (hGeoObj)
-    {
-        switch (eProcedureId)
-        {
+	if( hGeoObj )
+	{
+		switch(eProcedureId)
+		{
 
-        case eProc_SetZDMSizeSphere:
-            if (*hGeoObj->d_xListOfElementsTypes == GEO_C_xElementSpheres)
-            {
-                MTH_tdxReal xRadius;
+		case eProc_SetZDMSizeSphere:
+			if (*hGeoObj->d_xListOfElementsTypes == GEO_C_xElementSpheres)
+			{
+				MTH_tdxReal xRadius;
 
-                M_EvalNextParameter( &stParam );
-                xRadius=M_GetSetParam_xValue(&stParam);
+				M_EvalNextParameter( &stParam );
+				xRadius=M_GetSetParam_xValue(&stParam);
+				M_AI_DEBUG_ASSERT(MTH_M_bGreater(xRadius,MTH_C_ZERO),E_uwAIFatalInvalidParameter);
 
-                GEO_vSetRadiusOfIndexedSphere(hGeoObj, 0, 0, xRadius);
-            }
-            return p_stTree;
-        break;
+				GEO_vSetRadiusOfIndexedSphere (hGeoObj,0,0,xRadius);
+			}
+			return p_stTree;
+			break;
 
-        case eProc_SetZDDSizeCone:
-            if (*hGeoObj->d_xListOfElementsTypes == GEO_C_xElementCones)
-            {
-                MTH_tdxReal xAngle,xHeight,xRadius;
-                MTH3D_tdstVector stBasePoint,stTopPoint,stVector;
-                ACP_tdxIndex xBasePoint,xTopPoint;
+		case eProc_SetZDDSizeCone:
+			if (*hGeoObj->d_xListOfElementsTypes == GEO_C_xElementCones)
+			{
+				MTH_tdxReal xAngle,xHeight,xRadius;
+				MTH3D_tdstVector stBasePoint,stTopPoint,stVector;
+				ACP_tdxIndex xBasePoint,xTopPoint;
 
-                M_EvalNextParameter( &stParam );
-                xAngle=M_GetSetParam_xValue(&stParam);
+				M_EvalNextParameter( &stParam );
+				xAngle=M_GetSetParam_xValue(&stParam);
+				M_AI_DEBUG_ASSERT(MTH_M_bGreater(xAngle,MTH_C_ZERO)&&MTH_M_bLess(xAngle,MTH_M_xConstFloatToReal(90.0f)),E_uwAIFatalInvalidParameter);
 
-                M_EvalNextParameter( &stParam );
-                xHeight=M_GetSetParam_xValue(&stParam);
+				M_EvalNextParameter( &stParam );
+				xHeight=M_GetSetParam_xValue(&stParam);
+				M_AI_DEBUG_ASSERT(!MTH_M_bIsNull(xHeight),E_uwAIFatalInvalidParameter);
 
-                GEO_vGetPointsOfIndexedCone(hGeoObj, 0, 0, &xBasePoint, &xTopPoint);
-                GEO_vGetPointOfObject(hGeoObj, &stBasePoint, xBasePoint);
-                GEO_vGetPointOfObject(hGeoObj, &stTopPoint, xTopPoint);
+				GEO_vGetPointsOfIndexedCone(hGeoObj,0,0,&xBasePoint,&xTopPoint);
+				GEO_vGetPointOfObject(hGeoObj,&stBasePoint,xBasePoint);
+				GEO_vGetPointOfObject(hGeoObj,&stTopPoint,xTopPoint);
 
-                MTH3D_M_vSubVector(&stVector, &stBasePoint, &stTopPoint);
-                MTH3D_M_vNormalizeVector(&stVector, &stVector);
-                MTH3D_M_vMulScalarVector(&stVector, xHeight, &stVector);
+				MTH3D_M_vSubVector(&stVector,&stBasePoint,&stTopPoint);
+				MTH3D_M_vNormalizeVector(&stVector,&stVector);
+				MTH3D_M_vMulScalarVector(&stVector,xHeight,&stVector);
 
-                if (MTH_M_bGreater(xHeight, MTH_C_ZERO))
-                {
-                    MTH3D_M_vAddVector(&stBasePoint, &stTopPoint, &stVector);
-                    GEO_vSetPointOfObject(hGeoObj, &stBasePoint, xBasePoint);
-                }
+				if (MTH_M_bGreater(xHeight,MTH_C_ZERO))
+				{
+					MTH3D_M_vAddVector(&stBasePoint,&stTopPoint,&stVector);
+					GEO_vSetPointOfObject(hGeoObj,&stBasePoint,xBasePoint);
+				}
 
-                else
-                {
-                    MTH3D_M_vAddVector(&stTopPoint, &stBasePoint, &stVector);
-                    GEO_vSetPointOfObject(hGeoObj, &stTopPoint, xTopPoint);
-                }
+				else
+				{
+					MTH3D_M_vAddVector(&stTopPoint,&stBasePoint,&stVector);
+					GEO_vSetPointOfObject(hGeoObj,&stTopPoint,xTopPoint );
+				}
 
-                xRadius = MTH_M_xMul(MTH_M_xAbs(xHeight), MTH_M_xTan(MTH_M_xDegToRad(xAngle)));
-                GEO_vSetRadiusOfIndexedCone(hGeoObj, 0, 0, xRadius);
-            }
-            return p_stTree;
-        break;
+				xRadius=MTH_M_xMul(MTH_M_xAbs(xHeight),MTH_M_xTan(MTH_M_xDegToRad(xAngle)));
+				GEO_vSetRadiusOfIndexedCone(hGeoObj,0,0,xRadius);
+			}
+			return p_stTree;
+			break;
+		default:
+			break;
+		}
+	}
 
-        default:
-            break;
-        }
-    }
-
-    return(p_stTree);
+	return(p_stTree);
 }
 
 tdstNodeInterpret *__cdecl fn_p_stSetSoundVolume(
@@ -7474,6 +7476,8 @@ tdstNodeInterpret *__cdecl fn_p_stSetSoundVolume(
 			M_EvalNextParameter(&stParam);
 			lVolume = M_GetSetParam_lValue(&stParam);
 
+			M_AI_DEBUG_ASSERT((lVolume>=0) && (lVolume<128),E_uwAIFatalInvalidParameter);
+
 			SND_fn_vChangeVolumeSound((SND_tdxHandle)hNewSuperObjPerso,g_lSoundObjectTypeAnim,lVolume);
 		}
 		return(p_stTree);
@@ -7484,6 +7488,8 @@ tdstNodeInterpret *__cdecl fn_p_stSetSoundVolume(
 		M_EvalNextParameter(&stParam);
 		lVolume = M_GetSetParam_lValue(&stParam);
 
+		M_AI_DEBUG_ASSERT((lVolume>=0) && (lVolume<128),E_uwAIFatalInvalidParameter);
+
 		SND_fn_vChangeVolumeSound((long)SND_C_OBJET_FANTOME,g_lSoundObjectTypeMusic,lVolume);
 		return(p_stTree);
 		break;
@@ -7492,6 +7498,8 @@ tdstNodeInterpret *__cdecl fn_p_stSetSoundVolume(
 
 		M_EvalNextParameter(&stParam);
 		lVolume = M_GetSetParam_lValue(&stParam);
+
+		M_AI_DEBUG_ASSERT((lVolume>=0) && (lVolume<128),E_uwAIFatalInvalidParameter);
 
 		SND_fn_vChangeVolumeSound((long)SND_C_OBJET_FANTOME,g_lSoundObjectTypeAnim,lVolume);
 
