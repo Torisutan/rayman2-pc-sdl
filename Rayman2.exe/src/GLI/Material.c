@@ -204,11 +204,9 @@ void __cdecl GLI_xGetMaterialTextureScrollingCoef( ACP_tdxHandleOfMaterial hMate
 /* 0x00424B10 */
 void __cdecl GLI_xSetMaterialTextureScrollingOnOff( ACP_tdxHandleOfMaterial hMaterial,long bSwitch)
 {
-    if (bSwitch
-        && MTH_M_bEqual(hMaterial->fConstantAddU, MTH_C_ZERO)
-        && MTH_M_bEqual(hMaterial->fConstantAddV, MTH_C_ZERO))
-        return;
-    hMaterial->lIncrementIsEnable = bSwitch;
+	if( bSwitch && (MTH_M_bEqual(hMaterial->fConstantAddU, MTH_C_ZERO)) && (MTH_M_bEqual(hMaterial->fConstantAddV, MTH_C_ZERO)) )
+		return;
+	hMaterial->lIncrementIsEnable = bSwitch ;
 }
 
 /* 0x00424b40 */
@@ -262,11 +260,11 @@ void __cdecl GLI_vUnLockAnimatedTexture(ACP_tdxHandleOfMaterial _hMaterial)
     _hMaterial->xIsLocked=FALSE;
 }
 
-void __cdecl GLI_vRefreshAllCyclingTextures(MTH_tdxReal fCoef)
+void __cdecl GLI_vRefreshAllCyclingTextures(MTH_tdxReal fCoefOfMultiplication)
 {
-    gs_fCoefOfMultiplicationForScolledTextures  = fCoef;
-    gs_fCoefOfMultiplicationForAnimatedTexture  = gs_fCoefOfMultiplicationForAnimatedTexture + fCoef;
-    gs_lActualRefreshNumberForScolledTextures = gs_lActualRefreshNumberForScolledTextures + 1;
+	gs_fCoefOfMultiplicationForScolledTextures = fCoefOfMultiplication;
+	gs_fCoefOfMultiplicationForAnimatedTexture = MTH_M_xAdd(gs_fCoefOfMultiplicationForAnimatedTexture, fCoefOfMultiplication);
+	gs_lActualRefreshNumberForScolledTextures++;
 }
 
 void __cdecl GLI_xRefreshAnimatedTexture( ACP_tdxHandleOfMaterial hMaterial )

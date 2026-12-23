@@ -200,7 +200,7 @@ void SHW_fn_vDrawShadow (	struct GLD_tdstViewportAttributes_ *_p_stVpt,
 		SECT_tdxHandleOfElementLstCollisionInteraction	hCollisionElement;
 		SECT_tdxHandleOfElementLstActivityInteraction	hInteractionElement;
 		long											i,j;
-		int												bFound = FALSE;
+		BOOL											bFound = FALSE;
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 		POS_tdstCompletePosition						stBlendedMatrix;
 
@@ -274,7 +274,7 @@ void SHW_fn_vDrawShadow (	struct GLD_tdstViewportAttributes_ *_p_stVpt,
 
 				SECT_fn_vGetMinPointInBorder(hSectorObject, &stMin);
 				SECT_fn_vGetMaxPointInBorder(hSectorObject, &stMax);
-				if (INT_fn_bDetectIntersectSegmentWithBox (&stStartPicking, &stVertexAB, &stMin, &stMax, 0))
+				if (INT_fn_bDetectIntersectSegmentWithBox (&stStartPicking, &stVertexAB, &stMin, &stMax, NULL))
 				{
 
 					SECT_M_ForEachCharListInSector(hSector,hCharacterList,j)

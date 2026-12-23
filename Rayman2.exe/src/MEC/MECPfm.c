@@ -19,21 +19,23 @@
 void __cdecl MEC_fn_vUpdatePlatform (DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *hSupObj, POS_tdxHandleToPosition hPreviousReferenceMatrix, POS_tdxHandleToPosition hInvPreviousReferenceMatrix )
 {
 	POS_tdxHandleToPosition hCurrentMatrix;
-	HIE_tdstSuperObject *hChild;
+	HIE_tdxHandleToSuperObject hChild;
+	DNM_tdxHandleToMecIdentityCard hIdCard;
+	ACP_tdxIndex i;
 
 	hCurrentMatrix = DNM_M_p_stDynamicsGetCurrentMatrix (p_stDynamic);
 
-	for (hChild = hSupObj->hFirstElementDyn; hChild != (HIE_tdstSuperObject *)0; hChild = hChild->hNextBrotherDyn)
+	HIE_M_ForEachChildOf (hSupObj,hChild,i)
 	{
 		DNM_tdstDynamics* p_stChildDynamic;
 
-		if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
+		if (HIE_fn_ulGetSuperObjectType(hChild)==HIE_C_ulActor)
 		{
 
 			p_stChildDynamic = fn_p_stDynamGetDynamicsSO (hChild);
 			if (p_stChildDynamic)
 			{
-				void *hIdCard = DNM_M_pDynamicsGetCurrentIdCard (p_stChildDynamic);
+				hIdCard = DNM_M_pDynamicsGetCurrentIdCard (p_stChildDynamic);
 
 				if (hIdCard)
 				{
@@ -48,8 +50,8 @@ void __cdecl MEC_fn_vUpdatePlatform (DNM_tdstDynamics *p_stDynamic, HIE_tdstSupe
 ACP_tdxBool __cdecl MEC_fn_vBasePlatformManagement ( DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *hSupObj )
 {
 	DNM_tdstMecObstacle* p_stObstacle;
-	HIE_tdstSuperObject *hGeomSuperObject;
-	HIE_tdstSuperObject *hObstacleSuperObject;
+	HIE_tdxHandleToSuperObject hGeomSuperObject;
+	HIE_tdxHandleToSuperObject hObstacleSuperObject;
 
 	if (!MEC_fn_bIsBaseMechanic(p_stDynamic)) return FALSE;
 
@@ -78,7 +80,7 @@ ACP_tdxBool __cdecl MEC_fn_vBasePlatformManagement ( DNM_tdstDynamics *p_stDynam
 			{
 				if (fn_bStandardGameIsAPlatform(hObstacleSuperObject))
 				{
-					if (fn_bStandardGameIsAPlatform(hSupObj)) return FALSE;
+					if (fn_bStandardGameIsAPlatform(hSupObj)   ) return FALSE;
 					if (MEC_fn_bIsPlatform(p_stDynamic))
 					{
 						if (DNM_M_hDynamicsGetPlatformSO(p_stDynamic)==hObstacleSuperObject) return FALSE;

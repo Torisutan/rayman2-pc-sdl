@@ -432,9 +432,9 @@ void fn_vValidateAllOption(void)
     fn_vChangeFxVolumeValue(g_stGameOptions.ulFxVolume);
 }
 
-void __cdecl fn_vChangeDetailsValue(unsigned long ulValue)
+void __cdecl fn_vChangeDetailsValue(unsigned long _ulValue)
 {
-    g_stGameOptions.ulDetails = ulValue;
+ g_stGameOptions.ulDetails = _ulValue;
 }
 #include "SND/sound3D.h"
 
@@ -443,15 +443,15 @@ void __cdecl fn_vChangeMusicVolumeValue(unsigned long ulValue)
     if (ulValue > 127)
         ulValue = 127;
     g_stGameOptions.ulMusicVolume = ulValue;
-    SND_fn_vSetVolumeLineSound(g_lSoundVolumeLineMusic, ulValue);
+    SND_fn_vSetVolumeLineSound(g_lSoundVolumeLineMusic,g_stGameOptions.ulMusicVolume);
 }
 
 /* 0x00408550 */
-void __cdecl fn_vChangeFxVolumeValue(unsigned long ulValue)
+void __cdecl fn_vChangeFxVolumeValue(unsigned long _ulValue)
 {
-    ulValue = max(0,min(127,ulValue));
-    g_stGameOptions.ulFxVolume = ulValue;
-    SND_fn_vSetVolumeLineSound(g_lSoundVolumeLineSound, ulValue);
+    _ulValue = max(0,min(127,_ulValue));
+    g_stGameOptions.ulFxVolume = _ulValue;
+    SND_fn_vSetVolumeLineSound(g_lSoundVolumeLineSound, _ulValue);
 }
 #include "GAM.h"
 

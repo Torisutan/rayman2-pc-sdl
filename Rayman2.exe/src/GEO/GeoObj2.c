@@ -23,32 +23,32 @@ void GEO_fn_vUpdateMinMaxBoxWithPoint(
     MTH3D_tdstVector *p_stMaxPoint,
     MTH3D_tdstVector *p_stPoint)
 {
-    MTH3D_tdstVector *p_stPointToTest = p_stPoint;
+	MTH3D_tdstVector *p_stPointToTest = p_stPoint;
 
-    if( p_stPointToTest->xX < p_stMinPoint->xX )
-    {
-        p_stMinPoint->xX = p_stPointToTest->xX;
-    }
-    else if( p_stPointToTest->xX > p_stMaxPoint->xX )
-    {
-        p_stMaxPoint->xX = p_stPointToTest->xX;
-    }
-    if( MTH3D_M_xGetYofVector( p_stPointToTest ) < MTH3D_M_xGetYofVector( p_stMinPoint ) )
-    {
-        MTH3D_M_vSetYofVector( p_stMinPoint,  MTH3D_M_xGetYofVector( p_stPointToTest ) );
-    }
-    else if( MTH3D_M_xGetYofVector( p_stPointToTest ) > MTH3D_M_xGetYofVector( p_stMaxPoint ) )
-    {
-        MTH3D_M_vSetYofVector( p_stMaxPoint,  MTH3D_M_xGetYofVector( p_stPointToTest ) );
-    }
-    if( MTH3D_M_xGetZofVector( p_stPointToTest ) < MTH3D_M_xGetZofVector( p_stMinPoint ) )
-    {
-        MTH3D_M_vSetZofVector( p_stMinPoint,  MTH3D_M_xGetZofVector( p_stPointToTest ) );
-    }
-    else if( MTH3D_M_xGetZofVector( p_stPointToTest ) > MTH3D_M_xGetZofVector( p_stMaxPoint ) )
-    {
-        MTH3D_M_vSetZofVector( p_stMaxPoint,  MTH3D_M_xGetZofVector( p_stPointToTest ) );
-    }
+		if( MTH3D_M_xGetXofVector( p_stPointToTest ) < MTH3D_M_xGetXofVector( p_stMinPoint ) )
+	{
+		MTH3D_M_vSetXofVector( p_stMinPoint,  MTH3D_M_xGetXofVector( p_stPointToTest ) );
+	}
+	else if( MTH3D_M_xGetXofVector( p_stPointToTest ) > MTH3D_M_xGetXofVector( p_stMaxPoint ) )
+	{
+		MTH3D_M_vSetXofVector( p_stMaxPoint,  MTH3D_M_xGetXofVector( p_stPointToTest ) );
+	}
+	if( MTH3D_M_xGetYofVector( p_stPointToTest ) < MTH3D_M_xGetYofVector( p_stMinPoint ) )
+	{
+		MTH3D_M_vSetYofVector( p_stMinPoint,  MTH3D_M_xGetYofVector( p_stPointToTest ) );
+	}
+	else if( MTH3D_M_xGetYofVector( p_stPointToTest ) > MTH3D_M_xGetYofVector( p_stMaxPoint ) )
+	{
+		MTH3D_M_vSetYofVector( p_stMaxPoint,  MTH3D_M_xGetYofVector( p_stPointToTest ) );
+	}
+	if( MTH3D_M_xGetZofVector( p_stPointToTest ) < MTH3D_M_xGetZofVector( p_stMinPoint ) )
+	{
+		MTH3D_M_vSetZofVector( p_stMinPoint,  MTH3D_M_xGetZofVector( p_stPointToTest ) );
+	}
+	else if( MTH3D_M_xGetZofVector( p_stPointToTest ) > MTH3D_M_xGetZofVector( p_stMaxPoint ) )
+	{
+		MTH3D_M_vSetZofVector( p_stMaxPoint,  MTH3D_M_xGetZofVector( p_stPointToTest ) );
+	}
 }
 
 void GEO_vComputeObjectParallelBox(

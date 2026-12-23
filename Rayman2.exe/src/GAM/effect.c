@@ -66,22 +66,26 @@ void __cdecl fn_vGenerateFoamInStreak(tdstWaterStreakEffect *_hWaterStreak, long
 /* 0x0040C450 */
 void __cdecl fn_vWaterStreakEffect(GLD_tdstViewportAttributes *_p_stViewportAttr, HIE_tdxHandleToSuperObject _hCharacter, long _lDrawMask)
 {
-    void *hMSPrtSrc;
-    tdstWaterStreakEffect *hWaterStreak;
-    long lElapsedTime;
-    MTH3D_tdstVector stV;
+   GAM_tdxHandleToWaterStreakEffect hWaterStreak;
+   long lElapsedTime;
+   MTH3D_tdstVector stV;
 
-    hMSPrtSrc = M_GetMSHandle((HIE_tdstSuperObject *)_hCharacter, MSPrtSrc);
-    if (hMSPrtSrc != 0)
-    {
-        hWaterStreak = (tdstWaterStreakEffect *)fn_hMSPrtSrcGetWaterStreakGenerator(hMSPrtSrc);
-        if (hWaterStreak == 0)
-            return;
-        lElapsedTime = g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime;
-        if (fn_bIsCharacterCrossingASurfaceOfWater((HIE_tdstSuperObject *)_hCharacter, &stV))
-            fn_vGenerateFoamInStreak(hWaterStreak, lElapsedTime, &stV);
-        fn_vTreatWaterStreak(hWaterStreak, lElapsedTime);
-    }
+   if( M_GetMSHandle(_hCharacter,MSPrtSrc) )
+   {
+      hWaterStreak = fn_hMSPrtSrcGetWaterStreakGenerator( M_GetMSHandle(_hCharacter,MSPrtSrc) );
+      if( !hWaterStreak )
+         return;
+
+      lElapsedTime = g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime;
+
+      if( fn_bIsCharacterCrossingASurfaceOfWater(_hCharacter,&stV) )
+      {
+
+         fn_vGenerateFoamInStreak(hWaterStreak,lElapsedTime,&stV);
+      }
+
+      fn_vTreatWaterStreak(hWaterStreak,lElapsedTime);
+   }
 }
 
 void fn_vInitWaterStreakEffect(void)

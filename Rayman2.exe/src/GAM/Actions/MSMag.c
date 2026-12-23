@@ -23,19 +23,19 @@ void __cdecl fn_vMSMagnetSavedValueSAI(MS_tdxHandleToMSMagnet _h_MSMagnet)
 
 void __cdecl fn_vMSMagnetAlloc(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject==NULL)
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSMagnet!=NULL)
-        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
+	if (p_stObject->h_MSMagnet!=NULL)
+		M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
-    p_stObject->h_MSMagnet = fn_h_MSMagnetRealAlloc();
-    ((MS_tdxHandleToMSMagnet)p_stObject->h_MSMagnet)->ulDuration = 0;
-    ((MS_tdxHandleToMSMagnet)p_stObject->h_MSMagnet)->status = MAGNETOFF;
-    ((MS_tdxHandleToMSMagnet)p_stObject->h_MSMagnet)->xMaxIndexOfMagnetModification = 0;
+	p_stObject->h_MSMagnet									= fn_h_MSMagnetRealAlloc();
+	p_stObject->h_MSMagnet->ulDuration						= 0;
+	p_stObject->h_MSMagnet->status							= MAGNETOFF;
+	p_stObject->h_MSMagnet->xMaxIndexOfMagnetModification	= 0;
 
-    ((MS_tdxHandleToMSMagnet)p_stObject->h_MSMagnet)->ucModifiedFlags = 0;
-    fn_vMSMagnetInitValueSAI((MS_tdxHandleToMSMagnet)p_stObject->h_MSMagnet);
+	p_stObject->h_MSMagnet->ucModifiedFlags					= 0;
+	fn_vMSMagnetInitValueSAI(p_stObject->h_MSMagnet);
 }
 
 MS_tdxHandleToMSMagnet __cdecl fn_h_MSMagnetRealAlloc(void)
@@ -88,11 +88,23 @@ void __cdecl fn_vMSMagnetInit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 
 void __cdecl fn_vMSMagnetDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (p_stObject==NULL)
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSMagnet==NULL)
-        M_GameFatalError(E_uwGameMiniStructNull);
+	if (p_stObject->h_MSMagnet==NULL)
+		M_GameFatalError(E_uwGameMiniStructNull);
+
+	switch(eObjectInit)
+	{
+	case OTI_ReinitTheMap:
+		break;
+	case OTI_MapLoaded:
+		break;
+	case OTI_PlayerDead:
+		break;
+	default:
+	 break;
+	}
 }
 
 void __cdecl fn_vMSMagnetCopyClone(struct tdstEngineObject_ *_p_stObjectDest, struct tdstEngineObject_ *_p_stObjectSrc)

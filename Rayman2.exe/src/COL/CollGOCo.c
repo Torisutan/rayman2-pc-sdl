@@ -18,9 +18,6 @@
 #define COL_M_hGetMechanicsMaterial(_hGameMat) \
     GMT_fn_hGetMechanicsMaterial((GMT_tdxHandleToGameMaterial)(_hGameMat))
 
-#define COL_PC_C_ucTypeZdm        1u
-#define COL_PC_C_wMobileObject    1
-
 COL_tdstCollisionCase COL_g_stCollisionCase[COL_C_xMaxNumberOfCollisions + 1]; /* 0x004F8C40 */
 COL_tdstCollisionCase *COL_g_stCollisionCaseReal = COL_g_stCollisionCase;
 

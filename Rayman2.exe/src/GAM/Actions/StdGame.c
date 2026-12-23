@@ -183,24 +183,24 @@ void __cdecl fn_vStdGameInit(struct tdstEngineObject_ *p_stObject, enum tdeObjec
 /* 0x00413520 */
 void __cdecl fn_vStdGameDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (p_stObject==NULL)
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
+ if (p_stObject==NULL)
+  M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_StandardGame==NULL)
-        M_GameFatalError(E_uwGameMiniStructNull);
+ if (p_stObject->h_StandardGame==NULL)
+  M_GameFatalError(E_uwGameMiniStructNull);
 
-    switch (eObjectInit)
-    {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        p_stObject->h_StandardGame->ucMiscFlags &= (unsigned char)~GAM_C_Activable;
-        break;
-    default:
-        break;
-    }
+ switch(eObjectInit)
+ {
+	case OTI_AlwaysCreated:
+  case OTI_ReinitTheMap:
+  case OTI_MapLoaded:
+  case OTI_PlayerDead:
+  case OTI_LoadSavedGame:
+   fn_vStandardGameSetIsActivable(p_stObject->h_StandardGame,0);
+   break;
+	default:
+	 break;
+ }
 }
 
 /* 0x004135A0 */

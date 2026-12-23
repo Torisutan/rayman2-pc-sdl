@@ -58,14 +58,17 @@ unsigned char __cdecl fn_ucChangeComportIntell(
 /* 0x004810C0 */
 unsigned char __cdecl fn_ucGetTreeNbParam(tdstNodeInterpret *p_stTree)
 {
-    unsigned char ucNbParam = 0;
-    unsigned char ucDepth   = M_DepthInterpret(p_stTree - 1);
+    unsigned char ucNbParam=0;
+    unsigned char ucDepth  = M_DepthInterpret(p_stTree-1);
 
-    while ((M_DepthInterpret(p_stTree) > ucDepth) && (!M_IsTheEndOfTree(p_stTree)))
+    while (    (M_DepthInterpret(p_stTree) > ucDepth)
+        && (!M_IsTheEndOfTree(p_stTree)))
     {
-        if (M_DepthInterpret(p_stTree) == ucDepth + 1)
+        if (M_DepthInterpret(p_stTree)==ucDepth+1)
+        {
             ucNbParam++;
+        }
         p_stTree++;
     }
-    return (ucNbParam);
+    return(ucNbParam);
 }

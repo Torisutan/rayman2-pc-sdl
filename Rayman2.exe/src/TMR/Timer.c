@@ -50,7 +50,7 @@ long TMR_PC_g_ulCpuSignature;   /* 0x00516160 */
 
 void __cdecl fn_vAddTimerValues(stTimerCount* stOp1, stTimerCount* stOp2)
 {
-    unsigned long ulTmpValue;
+    u_long ulTmpValue;
 
     ulTmpValue = stOp1->m_ulLowPart + stOp2->m_ulLowPart;
     if ( ulTmpValue < stOp1->m_ulLowPart )

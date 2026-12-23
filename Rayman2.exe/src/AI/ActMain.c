@@ -14,7 +14,7 @@
 tdstNodeInterpret *__cdecl fn_p_stExecuteActionInit(HIE_tdstSuperObject *p_SuperObjPerso,
                                                        tdstNodeInterpret *p_stTree)
 {
-    struct tdstState_ *h_WantedState;
+    tdxHandleToState	h_WantedState;
 
     p_stTree = fn_p_stDefaultActionInit(p_SuperObjPerso, p_stTree);
     h_WantedState = fn_xGetActionParamStateValue(0, p_SuperObjPerso);
@@ -32,18 +32,19 @@ tdstNodeInterpret *__cdecl fn_p_stExecuteActionInit(HIE_tdstSuperObject *p_Super
 /* 0x0048CD30 */
 unsigned char __cdecl fn_ucExecuteAction(HIE_tdstSuperObject *p_SuperObjPerso)
 {
-    struct tdstState_ *h_WantedState = fn_xGetActionParamStateValue(1, p_SuperObjPerso);
+	tdxHandleToState h_WantedState = fn_xGetActionParamStateValue(1, p_SuperObjPerso);
 
-    if (fn_lGetActionParamlValue(0, p_SuperObjPerso) == 0)
-        return C_DefaultMetaActionFinished;
+	if (fn_lGetActionParamlValue(0, p_SuperObjPerso) == 0)
+		return C_DefaultMetaActionFinished;
 
-    if (!PLA_fn_bTestCurrentAction(p_SuperObjPerso, h_WantedState))
-        return C_DefaultMetaActionFinished;
+	if (!PLA_fn_bTestCurrentAction(p_SuperObjPerso, h_WantedState))
+	{
+		return C_DefaultMetaActionFinished;
+	}
 
-    if (PLA_fn_bTestIfEndOfAction(p_SuperObjPerso))
-        return C_DefaultMetaActionFinished;
-
-    return C_DefaultMetaActionNotFinished;
+	if (PLA_fn_bTestIfEndOfAction(p_SuperObjPerso))
+		return C_DefaultMetaActionFinished;
+	return C_DefaultMetaActionNotFinished;
 }
 
 /* 0x0048CD80 */
@@ -78,12 +79,10 @@ tdstNodeInterpret *__cdecl fn_p_stFrozenWaitInit(HIE_tdstSuperObject *p_SuperObj
 /* 0x0048CE00 */
 unsigned char __cdecl fn_ucFrozenWait(HIE_tdstSuperObject *p_SuperObjPerso)
 {
-    unsigned char ucReturn;
+	tducActionReturn ucReturn ;
 
-    ucReturn = (g_stEngineStructure.stEngineTimer.ulCurrentTimerCount
-                < (unsigned long) fn_lGetActionParamlValue(0, p_SuperObjPerso))
-        ? C_DefaultMetaActionNotFinished
-        : C_DefaultMetaActionFinished;
-
-    return ucReturn;
+	ucReturn = (g_stEngineStructure.stEngineTimer.ulCurrentTimerCount < (unsigned long) fn_lGetActionParamlValue(0, p_SuperObjPerso))
+		? C_DefaultMetaActionNotFinished
+		: C_DefaultMetaActionFinished ;
+	return 	ucReturn ;
 }

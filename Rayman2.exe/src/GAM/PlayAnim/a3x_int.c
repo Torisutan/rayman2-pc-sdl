@@ -251,8 +251,8 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 									tdxQuater4				_a4_xQuatS2,
 									register SEB_xReal		_xT,
 									register signed short	_swOmega )
-{	register SEB_xReal		xSinOmega;
-	register SEB_xReal		xCoef1, xCoef2;
+{	SEB_xReal		xSinOmega;
+	SEB_xReal		xCoef1, xCoef2;
 	register signed short	swCosOmega, swTbyOmega;
 	static tdxQuater4		a4_xQuatTmp;	/* 0x004A70E0 */
 
@@ -307,7 +307,7 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 	if	( swCosOmega > -lOneSubEps )
 	{	swCosOmega=	ax_SinTab[ _swOmega & lMaskNbSin ];
 		if	( swCosOmega != 0 )
-		{	xSinOmega=	xOne / swCosOmega;
+		{	xSinOmega = MTH_M_xInv(swCosOmega);
 			swTbyOmega=	(signed short) (_xT * _swOmega);
 			xCoef1=		ax_SinTab[ (_swOmega - swTbyOmega) & lMaskNbSin ] * xSinOmega;
 			xCoef2=		ax_SinTab[ swTbyOmega & lMaskNbSin ] * xSinOmega;
@@ -316,17 +316,17 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 		{	xCoef1=		xOne - _xT;
 			xCoef2=		_xT;
 		}
-		_a4_xQuatD[eQX]= xCoef1 * _a4_xQuatS1[eQX] + xCoef2 * a4_xQuatTmp[eQX];
-		_a4_xQuatD[eQY]= xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * a4_xQuatTmp[eQY];
-		_a4_xQuatD[eQZ]= xCoef1 * _a4_xQuatS1[eQZ] + xCoef2 * a4_xQuatTmp[eQZ];
-		_a4_xQuatD[eQW]= xCoef1 * _a4_xQuatS1[eQW] + xCoef2 * a4_xQuatTmp[eQW];
+		_a4_xQuatD[eQX] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQX], xCoef2, a4_xQuatTmp[eQX]);
+		_a4_xQuatD[eQY] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQY], xCoef2, a4_xQuatTmp[eQY]);
+		_a4_xQuatD[eQZ] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQZ], xCoef2, a4_xQuatTmp[eQZ]);
+		_a4_xQuatD[eQW] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQW], xCoef2, a4_xQuatTmp[eQW]);
 	}
 	else
 	{	swTbyOmega=	(signed short) (_xT * lNbSinDiv4);
 		xCoef1=		ax_SinTab[ (lNbSinDiv4 - swTbyOmega) & lMaskNbSin ];
 		xCoef2=		ax_SinTab[ swTbyOmega & lMaskNbSin ];
-		_a4_xQuatD[eQX]= xCoef1 * _a4_xQuatS1[eQX] - xCoef2 * a4_xQuatTmp[eQY];
-		_a4_xQuatD[eQY]= xCoef1 * _a4_xQuatS1[eQY] + xCoef2 * a4_xQuatTmp[eQX];
+		_a4_xQuatD[eQX] = MTH_M_xMulSubMul(xCoef1, _a4_xQuatS1[eQX], xCoef2, a4_xQuatTmp[eQY]);
+		_a4_xQuatD[eQY] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQY], xCoef2, a4_xQuatTmp[eQX]);
 		_a4_xQuatD[eQZ]= xCoef1 * _a4_xQuatS1[eQZ] - xCoef2 * a4_xQuatTmp[eQW];
 		_a4_xQuatD[eQW]= a4_xQuatTmp[eQZ];
 	}

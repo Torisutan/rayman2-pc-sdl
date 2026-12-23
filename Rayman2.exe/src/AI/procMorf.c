@@ -173,38 +173,39 @@
 tdstNodeInterpret *__cdecl fn_p_stPrepareMorph(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-    ACP_tdxIndex    xStartIndexInObjectTable;
-    ACP_tdxIndex    xEndIndexInObjectTable;
-    int             iNbMillisecond;
-    unsigned char   ucMorphType;
-    ACP_tdxIndex    xChannelIndex;
-    tdstGetSetParam	stValue [5];
+	ACP_tdxIndex    xStartIndexInObjectTable;
+	ACP_tdxIndex    xEndIndexInObjectTable;
+	int             iNbMillisecond;
+	unsigned char   ucMorphType;
+	ACP_tdxIndex    xChannelIndex;
+	tdstGetSetParam	stValue [5];
 
-    enum tdeProcedureId_ eProcId=M_eProcedureIdInterpret(p_stTree-1);
+	enum tdeProcedureId_			eProcId=M_eProcedureIdInterpret(p_stTree-1);
 
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    fn_vGetUltraOperatorPerso (fn_ucGetProcedureUltraOperator(eProcId),p_SuperObjPerso,&hNewSuperObjPerso);
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso (fn_ucGetProcedureUltraOperator(eProcId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    M_EvalNextParameter(&stValue[0]);
-    M_EvalNextParameter(&stValue[1]);
-    M_EvalNextParameter(&stValue[2]);
-    M_EvalNextParameter(&stValue[3]);
-    M_EvalNextParameter(&stValue[4]);
+	M_EvalNextParameter(&stValue[0]);
+	M_EvalNextParameter(&stValue[1]);
+	M_EvalNextParameter(&stValue[2]);
+	M_EvalNextParameter(&stValue[3]);
+	M_EvalNextParameter(&stValue[4]);
 
-    xStartIndexInObjectTable = M_GetSetParam_lValue(&stValue[0]);
-    xEndIndexInObjectTable   = M_GetSetParam_lValue(&stValue[1]);
-    iNbMillisecond           = M_GetSetParam_lValue(&stValue[2]);
-    ucMorphType              = M_GetSetParam_lValue(&stValue[3]);
-    xChannelIndex            = M_GetSetParam_lModuleValue(&stValue[4]);
+	xStartIndexInObjectTable = M_GetSetParam_lValue(&stValue[0]);
+	xEndIndexInObjectTable   = M_GetSetParam_lValue(&stValue[1]);
+	iNbMillisecond           = M_GetSetParam_lValue(&stValue[2]);
+	ucMorphType              = M_GetSetParam_lValue(&stValue[3]);
+	xChannelIndex            = M_GetSetParam_lModuleValue(&stValue[4]);
 
-    if (MOR_fn_xPrepareMorph (p_SuperObjPerso, xStartIndexInObjectTable, xEndIndexInObjectTable,
-                              iNbMillisecond, 0, iNbMillisecond, ucMorphType, xChannelIndex) == -1)
-    {
-        M_AIWarningErrorAndNeverStopForDebug(E_uwAIWarningScriptError, C_ucErmOpenInfoWindow,
-                                             "Morphing requires two objects with the same number of points");
-    }
+	if (MOR_fn_xPrepareMorph (p_SuperObjPerso, xStartIndexInObjectTable, xEndIndexInObjectTable,
+							  iNbMillisecond, 0, iNbMillisecond, ucMorphType, xChannelIndex) == -1)
+	{
 
-    return (p_stTree);
+				M_AIWarningErrorAndNeverStopForDebug(E_uwAIWarningScriptError, C_ucErmOpenInfoWindow, "Morphing requires two objects with the same number of points")
+
+	}
+
+	return (p_stTree);
 }
 
 /* 0x004880B0 */
@@ -218,54 +219,62 @@ tdstNodeInterpret *__cdecl fn_p_stStopMorph(
     fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcId), p_SuperObjPerso, &hNewSuperObjPerso);
     M_EvalNextParameter(&stParam);
     MOR_fn_xStopMorph(p_SuperObjPerso, (ACP_tdxIndex)M_GetSetParam_lModuleValue(&stParam));
-    return p_stTree;
+    return	(p_stTree);
 }
 
 /* 0x00488100 */
 tdstNodeInterpret *__cdecl fn_p_stIsMorphing(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
-    enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    tdstGetSetParam   stValue;
+	tdstGetSetParam					stValue;
+	ACP_tdxIndex	                xChannelIndex;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
+	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 
-    M_EvalNextParameter(&stValue);
-    *p_lValue = (long)MOR_fn_bIsChannelMorphed(
-                           p_SuperObjPerso, M_GetSetParam_lValue(&stValue));
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso (fn_ucGetConditionUltraOperator(eCondId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    return p_stTree;
+	M_EvalNextParameter (& stValue);
+	xChannelIndex = M_GetSetParam_lModuleValue (& stValue);
+
+	* p_lValue = MOR_fn_bIsChannelMorphed (p_SuperObjPerso, xChannelIndex);
+
+	return(p_stTree);
 }
 
 /* 0x00488160 */
 tdstNodeInterpret *__cdecl fn_p_stMorphing(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-    enum tdeProcedureId_  eProcId = M_eProcedureIdInterpret(p_stTree-1);
-    tdstGetSetParam    stValue[4];
-    tdstNodeInterpret *p_stNode;
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    ACP_tdxIndex          xStartIndexInObjectTable, xEndIndexInObjectTable, xRatio, xChannelIndex;
+	ACP_tdxIndex    xStartIndexInObjectTable;
+	ACP_tdxIndex    xEndIndexInObjectTable;
+	ACP_tdxIndex    xRatio;
+	ACP_tdxIndex    xChannelIndex;
+	tdstGetSetParam	stValue [4];
 
-    fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcId), p_SuperObjPerso, &hNewSuperObjPerso);
+	enum tdeProcedureId_			eProcId=M_eProcedureIdInterpret(p_stTree-1);
 
-    p_stNode = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, &stValue[0]);
-    p_stNode = fn_p_stEvalTree(p_SuperObjPerso, p_stNode, &stValue[1]);
-    p_stNode = fn_p_stEvalTree(p_SuperObjPerso, p_stNode, &stValue[2]);
-    p_stNode = fn_p_stEvalTree(p_SuperObjPerso, p_stNode, &stValue[3]);
-    xStartIndexInObjectTable = M_GetSetParam_lValue(&stValue[0]);
-    xEndIndexInObjectTable   = M_GetSetParam_lValue(&stValue[1]);
-    xRatio                   = M_GetSetParam_lValue(&stValue[2]);
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso (fn_ucGetProcedureUltraOperator(eProcId),p_SuperObjPerso,&hNewSuperObjPerso);
+
+	M_EvalNextParameter(&stValue[0]);
+	M_EvalNextParameter(&stValue[1]);
+	M_EvalNextParameter(&stValue[2]);
+	M_EvalNextParameter(&stValue[3]);
+
+	xStartIndexInObjectTable = M_GetSetParam_lValue(&stValue[0]);
+	xEndIndexInObjectTable   = M_GetSetParam_lValue(&stValue[1]);
+	xRatio                   = M_GetSetParam_lValue(&stValue[2]);
 	xChannelIndex            = M_GetSetParam_lModuleValue(&stValue[3]);
 
-    if (MOR_fn_xMorphing(p_SuperObjPerso, (ACP_tdxIndex)(xStartIndexInObjectTable - 1),
-                         (ACP_tdxIndex)(xEndIndexInObjectTable - 1), xRatio, xChannelIndex) == -1) {
-        M_AIWarningErrorAndNeverStopForDebug(E_uwAIWarningScriptError, C_ucErmOpenInfoWindow,
-                                             "Morphing requires two objects with the same number of points");
-    }
-    return p_stNode;
+	if (MOR_fn_xMorphing (p_SuperObjPerso, (ACP_tdxIndex)(xStartIndexInObjectTable-1), (ACP_tdxIndex)(xEndIndexInObjectTable-1), xRatio, xChannelIndex) == -1)
+	{
+
+				M_AIWarningErrorAndNeverStopForDebug(E_uwAIWarningScriptError, C_ucErmOpenInfoWindow, "Morphing requires two objects with the same number of points")
+
+	}
+
+	return (p_stTree);
 }
 
 #include "IPO/IPOHandl.h"

@@ -22,9 +22,7 @@ void __cdecl GLI_xSetCameraNearFar(GLI_tdstCamera *p_stCam, float xNear_unused, 
 
     if (xFar == 0.0f) {
         p_stCam->xFar = 100000.0f;
-    } else {
-        p_stCam->xFar = xFar;
-    }
+    } else p_stCam -> xFar = xFar;
 }
 
 void __cdecl GLI_xGetCameraMatrix(GLI_tdstCamera *p_stCam, POS_tdstCompletePosition *p_stMatrix)
@@ -80,7 +78,7 @@ void __cdecl GLI_xSetViewportCamera ( GLD_tdhDevice hDevice, GLD_tdhViewport hVi
 
 void __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, struct GLI_tdstCamera_ **p_stCam)
 {
-    struct GLD_tdstViewportAttributes_ stViewAttrib;
+    GLD_tdstViewportAttributes      stViewAttrib;
     GLI_tdstSpecificAttributesFor3D *p_stSpecAttrib3D;
 
     if ( !GLD_bGetViewportAttributes( hDevice, hViewport, &stViewAttrib ) )

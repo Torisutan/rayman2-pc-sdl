@@ -54,12 +54,14 @@ ACP_tdxIndex __cdecl MOR_fn_xPrepareMorph(HIE_tdstSuperObject *_hActorSuperObjec
     {
         if (MorphList[j].bInUse == FALSE)
         {
-            xFreePosition = (ACP_tdxIndex)j;
+            xFreePosition = j;
             break;
         }
     }
-    if (xFreePosition == -1)
+    if(xFreePosition == -1)
+    {
         return -1;
+    }
 
     pStartPhysicalObject = (PO_tdxHandleToPhysicalObject) _hActorSuperObject->hLinkedObject.p_stCharacter->h_3dData->h_CurrentObjectsTable->d_stObjectsTable[_xStartIndexInObjectTable].h_Target;
     pEndPhysicalObject   = (PO_tdxHandleToPhysicalObject) _hActorSuperObject->hLinkedObject.p_stCharacter->h_3dData->h_CurrentObjectsTable->d_stObjectsTable[_xEndIndexInObjectTable].h_Target;
@@ -124,7 +126,7 @@ ACP_tdxIndex __cdecl MOR_fn_xStopMorph(HIE_tdstSuperObject *_hActorSuperObject,
     short                 j;
     MOR_tdstMorphStruct * mp = NULL;
 
-    xMorphListIndex = fn_hMorphListIndex(fn_h3dDataGetMorphList(M_GetMSHandle(_hActorSuperObject, 3dData)), _xChannelIndex);
+    xMorphListIndex = fn_hMorphListIndex (_hActorSuperObject->hLinkedObject.p_stCharacter->h_3dData->hMorphChannelList, _xChannelIndex);
     if (xMorphListIndex == -1 || MorphList[xMorphListIndex].bInUse == FALSE)
         return -1;
 
@@ -357,9 +359,6 @@ void __cdecl GEO_fn_vMorphAddInMainLoop(void)
             }
             MOR_fn_vMorphTo(mp);
             break;
-
-        default:
-            break;
         }
     }
 }
@@ -404,10 +403,10 @@ ACP_tdxBool __cdecl MOR_fn_bIsChannelMorphed(HIE_tdstSuperObject *_hActorSuperOb
 }
 void __cdecl MOR_fn_vRemoveAllMorphedObjects(void)
 {
-    short i;
-    MOR_tdstMorphStruct *mp;
+    ACP_tdxIndex            i;
+    MOR_tdstMorphStruct   * mp;
 
-    for (i = 0; (int)i <= MaxMorphTask; i++) {
+    for (i = 0 ; i <= MaxMorphTask ; i ++) {
         mp = MorphList + i;
         if (mp->bInUse != 0) {
             MOR_fn_bRemoveMorphedObjectFromHierarchy(mp->hActorSuperObject,
@@ -415,9 +414,7 @@ void __cdecl MOR_fn_vRemoveAllMorphedObjects(void)
                                                      mp->hOriginalPhysicalObject);
 
             if (mp->hActorSuperObject->hLinkedObject.p_stCharacter->h_StandardGame) {
-                fn_vRemoveChannelFromMorphList(
-                    ((MS_tdxHandleTo3dData)mp->hActorSuperObject->hLinkedObject.p_stCharacter->h_3dData)->hMorphChannelList,
-                    (unsigned short)mp->xChannelIndex);
+                fn_vRemoveChannelFromMorphList   (mp -> hActorSuperObject -> hLinkedObject . p_stCharacter -> h_3dData -> hMorphChannelList, mp -> xChannelIndex);
             }
             MOR_fn_vDeletePhysicalObject(mp->p_stMorphPO);
             MOR_fn_vCleanMorph(mp);

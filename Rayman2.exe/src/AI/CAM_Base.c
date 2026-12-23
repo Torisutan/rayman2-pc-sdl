@@ -141,32 +141,30 @@ void CAM_fn_vComputeTarget(CAM_tdstUpdateCamera *_p_stStruct)
 {
 
 	MTH3D_tdstVector			stTempLook;
-    HIE_tdstSuperObject		   *h_Perso;
-	unsigned char				ucChannel;
+    HIE_tdxHandleToSuperObject	h_Perso;
+    unsigned char				ucChannel;
 
-	if(_p_stStruct->hCineinfoWork->uwIAFlags & C_IAFlags_TargetIsAlreadyComputed)
-	{
-		MTH3D_M_vCopyVector(&_p_stStruct->stCptPos.stTarget, &_p_stStruct->hCineinfo->stForceTarget);
-	}
+    if(_p_stStruct->hCineinfoWork->uwIAFlags & C_IAFlags_TargetIsAlreadyComputed)
+    {
+        MTH3D_M_vCopyVector(&_p_stStruct->stCptPos.stTarget, &_p_stStruct->hCineinfo->stForceTarget);
+    }
 
-	else if (_p_stStruct->hCineinfoWork->hSuperObjectTargeted == NULL)
-	{
-		MTH3D_M_vNullVector(&_p_stStruct->stCptPos.stTarget);
-	}
+    else if (_p_stStruct->hCineinfoWork->hSuperObjectTargeted == NULL)
+    {
+        MTH3D_M_vNullVector(&_p_stStruct->stCptPos.stTarget);
+    }
 
-	else if(_p_stStruct->hCineinfoWork->hSecondSuperObjectTargeted)
-	{
-		MTH3D_M_vCopyVector(&_p_stStruct->stCptPos.stTarget, &_p_stStruct->stTargetedPersoPos);
-	}
+    else if(_p_stStruct->hCineinfoWork->hSecondSuperObjectTargeted)
+    {
+        MTH3D_M_vCopyVector(&_p_stStruct->stCptPos.stTarget, &_p_stStruct->stTargetedPersoPos);
+    }
 
-	else
-	{
+    else
+    {
 
-		h_Perso = _p_stStruct->hCineinfoWork->hSuperObjectTargeted;
-		if ((ucChannel = CAM_fn_cCineInfoGetChannel(_p_stStruct->hCineinfoWork)) != C_ucUnknownChannel)
-		{
-			h_Perso = fn_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(h_Perso, 3dData)), (short) ucChannel);
-		}
+        h_Perso = _p_stStruct->hCineinfoWork->hSuperObjectTargeted;
+        if ((ucChannel = CAM_fn_cCineInfoGetChannel(_p_stStruct->hCineinfoWork)) != C_ucUnknownChannel)
+            h_Perso = fn_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(h_Perso, 3dData)), (short) ucChannel);
 
 		MTH3D_M_vCopyVector(&stTempLook, &_p_stStruct->hCineinfoWork->stShiftTarget);
 
@@ -201,7 +199,7 @@ void CAM_fn_vBoundAngleWithTolerance
 	MTH_tdxReal	xAngleMax;
 	MTH_tdxReal	xDelta;
 	MTH_tdxReal	xNewAngle;
-	int			bInTolerance;
+	BOOL		bInTolerance;
 
 	if (MTH_M_bGreaterEqual(_xTolerance, MTH_C_Pi))
 	{
@@ -323,24 +321,25 @@ void CAM_fn_vRotateCameraAxis(MTH3D_tdstVector *_p_stCameraAxis, MTH_tdxReal _xH
 
 void CAM_fn_vComputeRealWantedPos(CAM_tdstUpdateCamera *_p_stStruct)
 {
-    CAM_tdstUpdateCamera    stTempStruct;
 
-    stTempStruct = *_p_stStruct;
+	CAM_tdstUpdateCamera	stTempStruct;
 
-    if(_p_stStruct->hCineinfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
-    {
-        gst_Ideal = *_p_stStruct->hCineinfoVisibility;
+	memcpy(&stTempStruct, _p_stStruct, sizeof(CAM_tdstUpdateCamera));
 
-        gst_Ideal.xDistMin = _p_stStruct->hCineinfoWork->xDistMin;
-        gst_Ideal.xDistMax = _p_stStruct->hCineinfoWork->xDistMax;
-    }
-    else
-        gst_Ideal = *_p_stStruct->hCineinfoWork;
+	if(_p_stStruct->hCineinfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
+	{
+		memcpy(&gst_Ideal, _p_stStruct->hCineinfoVisibility, sizeof(struct tdstInternalStructurCineinfo_));
 
-    gst_Ideal.uwIAFlags |= C_IAFlags_NoShiftUntilPosReached;
-    stTempStruct.hCineinfoWork = &gst_Ideal;
-    CAM_fn_vComputeMovePosWithDynTheta(&stTempStruct);
-    MTH3D_M_vCopyVector(&_p_stStruct->stRealWantedCameraPos, &stTempStruct.stWantedCameraPos);
+		gst_Ideal.xDistMin = _p_stStruct->hCineinfoWork->xDistMin;
+		gst_Ideal.xDistMax = _p_stStruct->hCineinfoWork->xDistMax;
+	}
+	else
+		memcpy(&gst_Ideal, _p_stStruct->hCineinfoWork, sizeof(struct tdstInternalStructurCineinfo_));
+
+	gst_Ideal.uwIAFlags |= C_IAFlags_NoShiftUntilPosReached;
+	stTempStruct.hCineinfoWork = &gst_Ideal;
+	CAM_fn_vComputeMovePosWithDynTheta(&stTempStruct);
+	MTH3D_M_vCopyVector(&_p_stStruct->stRealWantedCameraPos, &stTempStruct.stWantedCameraPos);
 }
 
 char CAM_fn_cDynChangeTheta(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stTestedPos)
@@ -644,7 +643,7 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 		MTH3D_M_vNullVector(&stMoveTgt);
 		if(!(_p_stStruct->hCineinfoWork->uwDNMFlags & DNM_CAM_C_NoTargetParsing))
 		{
-			MTH3D_M_vCopyVector(&stTempVector, DNM_M_p_stCPDGetTarget((DNM_tdstParsingDatas *)fn_p_stDynamGetParsingDatas(M_GetMSHandle(_p_stStruct->hSuperObjCamera, Dynam))));
+			MTH3D_M_vCopyVector(&stTempVector, DNM_M_p_stCPDGetTarget(fn_p_stDynamGetParsingDatas(M_GetMSHandle(_p_stStruct->hSuperObjCamera, Dynam))));
 			MTH3D_M_vSubVector(&stTempVector, &_p_stStruct->stCptPos.stTarget, &stTempVector);
 			xNorm = MTH3D_M_xNormVector(&stTempVector);
 			MTH3D_M_vCopyVector(&stMoveTgt, &stTempVector);
@@ -716,7 +715,7 @@ char CAM_fn_cConstraintMoveCutTestAngle(CAM_tdstUpdateCamera *_p_stStruct, MTH_t
 	char									cMode;
 	MTH3D_tdstVector						stTempVector, stTempVector1;
 
-	stTemp = *_p_stStruct->hCineinfoWork;
+	memcpy(&stTemp, _p_stStruct->hCineinfoWork, sizeof(struct tdstInternalStructurCineinfo_));
 	stTemp.xAngleAlpha = _xAngle;
 	CAM_fn_vInitCameraStructure(_p_stStruct->hSuperObjCamera, &stStruct);
 	stStruct.hCineinfoWork = &stTemp;
@@ -868,9 +867,11 @@ void CAM_fn_vConstraintMove(CAM_tdstUpdateCamera *_p_stStruct)
 
 void CAM_fn_vTakeCareOfFather(CAM_tdstUpdateCamera *_p_stStruct)
 {
-	HIE_tdstSuperObject			*hFather;
+
+	HIE_tdxHandleToSuperObject	hFather;
 
 	hFather = CAM_fn_hGetFather(_p_stStruct->hCineinfoWork->hSuperObjectTargeted);
+
 }
 
 /* 0x004A544C */
@@ -899,13 +900,14 @@ recom:
 	}
 	else
 	{
+
 		_p_stStruct->hCineinfo->xCounter4 = MTH_C_ZERO;
 	}
 
 	if (g_ucIsEdInGhostMode)
 	{
 		CAM_fn_vInitCompleteCineinfo(_p_stStruct->hCineinfo);
-		*_p_stStruct->hCineinfo->hWork = *_p_stStruct->hCineinfo->hCurrent;
+		memcpy(_p_stStruct->hCineinfo->hWork, _p_stStruct->hCineinfo->hCurrent, sizeof(struct tdstInternalStructurCineinfo_));
 		_p_stStruct->hCineinfoWork->xDistMin = MTH_C_2;
 		_p_stStruct->hCineinfoWork->xDistMax = MTH_C_2;
 		_p_stStruct->hCineinfoWork->xAngleAlpha = MTH_C_ZERO;
@@ -985,6 +987,7 @@ recom:
 
 	switch(_p_stStruct->hCineinfo->eState)
 	{
+
 		case CAM_e_State_GoToOptimal:
 		case CAM_e_State_GoToComputedOptimal:
 
@@ -998,6 +1001,7 @@ recom:
 
 	switch(_p_stStruct->hCineinfo->eState)
 	{
+
 		case CAM_e_State_GoToOptimal:
 
 			CAM_fn_vConstraintMove(_p_stStruct);

@@ -128,13 +128,13 @@ void __cdecl MEC_fn_vInertia(DNM_tdstDynamics *p_stDynamic, MTH_tdxReal xDT,
 		MEC_fn_vInertiaCoeff(p_stDynamic, xDT, xInertiaX, xInertiaY, xInertiaZ, hMatrix, hInvMatrix);
 	}
 
-	if (DNM_M_bDynamicsIsOnGround(p_stDynamic) && DNM_M_bDynamicsIsSlidingGround(p_stDynamic))
+	if ((DNM_M_bDynamicsIsOnGround (p_stDynamic)) && (DNM_M_bDynamicsIsSlidingGround(p_stDynamic)))
 	{
 		MTH_tdxReal xSlide = MEC_fn_xConvertScale(DNM_M_xDynamicsGetPreviousSlide(p_stDynamic), 1);
-		MTH_tdxReal xSlideFactorX = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorX(p_stDynamic), 0), xSlide);
-		MTH_tdxReal xSlideFactorY = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorY(p_stDynamic), 0), xSlide);
-		MTH_tdxReal xSlideFactorZ = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorZ(p_stDynamic), 0), xSlide);
-		MEC_fn_vInertiaCoeff(p_stDynamic, xDT, xSlideFactorX, xSlideFactorY, xSlideFactorZ, hMatrix, hInvMatrix);
+		MTH_tdxReal xSildeFactorX = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorX(p_stDynamic), 0), xSlide);
+		MTH_tdxReal xSildeFactorY = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorY(p_stDynamic), 0), xSlide);
+		MTH_tdxReal xSildeFactorZ = MTH_M_xMul(MEC_fn_xConvertScale(DNM_M_xDynamicsGetSlideFactorZ(p_stDynamic), 0), xSlide);
+		MEC_fn_vInertiaCoeff(p_stDynamic, xDT, xSildeFactorX, xSildeFactorY, xSildeFactorZ, hMatrix, hInvMatrix);
 	}
 }
 
@@ -146,6 +146,7 @@ void __cdecl MEC_fn_vAddTiltSpeed ( DNM_tdstDynamics *p_stDynamic, MTH_tdxReal x
 	MTH3D_tdstVector stInitialTranslation, stVector;
 	MTH3D_tdstVector stOriginTranslation;
 	MTH3D_tdstVector *p_stCurrentTranslation;
+	MTH3D_tdstVector *p_stPreviousTranslation;
 	MTH_tdxReal xDotProd, xAngle;
 	MTH_tdxReal xTiltAngle, xInitTiltAngle;
 	MTH_tdxReal xInertia;
@@ -180,6 +181,7 @@ void __cdecl MEC_fn_vAddTiltSpeed ( DNM_tdstDynamics *p_stDynamic, MTH_tdxReal x
 		MTH3D_M_vMulScalarVector ( &stOriginTranslation, DNM_M_xDynamicsGetTiltOrigin(p_stDynamic), p_stCurrentK );
 
 		p_stCurrentTranslation = POS_fn_p_stGetTranslationVector (hCurrentMatrix);
+		p_stPreviousTranslation = POS_fn_p_stGetTranslationVector (hPreviousMatrix);
 		MTH3D_M_vCopyVector (&stInitialTranslation,p_stCurrentTranslation);
 
 		MTH3D_M_vCopyVector (p_stCurrentTranslation,&stOriginTranslation);
@@ -351,7 +353,6 @@ void __cdecl MEC_fn_vAddStream (
 
 	p_stCurrentPosition = POS_fn_p_stGetTranslationVector ( hCurrentMatrix );
 	MTH3D_M_vAddVector ( p_stCurrentPosition, p_stCurrentPosition, &stTranslation );
-	(void)hPreviousMatrix;
 }
 
 void __cdecl MEC_fn_vImposeRotation	( DNM_tdstDynamics *p_stDynamic )
@@ -504,17 +505,17 @@ void __cdecl MEC_fn_vAdjustScaleData
 	if (!DNM_M_bDynamicsIsRelativeImposeSpeed(p_stDynamic)) POS_fn_vRotateVector ( &stTranslation, hInvMatrix, &stTranslation );
 	MEC_fn_vAdjustScaleVector ( p_stDynamic, &stTranslation );
 	if (!DNM_M_bDynamicsIsRelativeImposeSpeed(p_stDynamic)) POS_fn_vRotateVector ( &stTranslation, hMatrix, &stTranslation );
-	DNM_M_vDynamicsSetImposeSpeed (p_stDynamic,&stTranslation);
+	DNM_M_vDynamicsSetImposeSpeed (p_stDynamic,&stTranslation)
 
 	MTH3D_M_vCopyVector ( &stTranslation, DNM_M_pDynamicsGetProposeSpeed(p_stDynamic) );
 	if (!DNM_M_bDynamicsIsRelativeProposeSpeed(p_stDynamic)) POS_fn_vRotateVector ( &stTranslation, hInvMatrix, &stTranslation );
 	MEC_fn_vAdjustScaleVector ( p_stDynamic, &stTranslation );
 	if (!DNM_M_bDynamicsIsRelativeImposeSpeed(p_stDynamic)) POS_fn_vRotateVector ( &stTranslation, hMatrix, &stTranslation );
-	DNM_M_vDynamicsSetProposeSpeed (p_stDynamic,&stTranslation);
+	DNM_M_vDynamicsSetProposeSpeed (p_stDynamic,&stTranslation)
 
 	MTH3D_M_vCopyVector ( &stTranslation, DNM_M_pDynamicsGetAddSpeed(p_stDynamic) );
 	if (!DNM_M_bDynamicsIsRelativeAddSpeed(p_stDynamic)) POS_fn_vRotateVector ( &stTranslation, hInvMatrix, &stTranslation );
 	MEC_fn_vAdjustScaleVector ( p_stDynamic, &stTranslation );
 	if (!DNM_M_bDynamicsIsRelativeImposeSpeed(p_stDynamic)) POS_fn_vRotateVector ( &stTranslation, hMatrix, &stTranslation );
-	DNM_M_vDynamicsSetAddSpeed (p_stDynamic,&stTranslation);
+	DNM_M_vDynamicsSetAddSpeed (p_stDynamic,&stTranslation)
 }

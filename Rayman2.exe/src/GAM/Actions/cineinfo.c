@@ -83,38 +83,38 @@ void CAM_fn_vCineinfoAlloc(struct tdstEngineObject_ *_p_stObject)
 	if (_p_stObject->h_Cineinfo!=NULL)
 		M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
 
-	_p_stObject->h_Cineinfo = CAM_fn_hCineinfoRealAlloc();
-	_p_stObject->h_Cineinfo->hInit = CAM_fn_hCineinfoInternalRealAlloc();
-	_p_stObject->h_Cineinfo->hCurrent = CAM_fn_hCineinfoInternalRealAlloc();
-	_p_stObject->h_Cineinfo->hVisibility = CAM_fn_hCineinfoInternalRealAlloc();
-	_p_stObject->h_Cineinfo->hWork = CAM_fn_hCineinfoInternalRealAlloc();
+	 _p_stObject->h_Cineinfo = CAM_fn_hCineinfoRealAlloc();
+	 _p_stObject->h_Cineinfo->hInit = CAM_fn_hCineinfoInternalRealAlloc();
+	 _p_stObject->h_Cineinfo->hCurrent = CAM_fn_hCineinfoInternalRealAlloc();
+	 _p_stObject->h_Cineinfo->hVisibility = CAM_fn_hCineinfoInternalRealAlloc();
+	 _p_stObject->h_Cineinfo->hWork = CAM_fn_hCineinfoInternalRealAlloc();
 
 	MTH3D_M_vNullVector(&_p_stObject->h_Cineinfo->hInit->stShiftTarget);
 	MTH3D_M_vNullVector(&_p_stObject->h_Cineinfo->hInit->stShiftPos);
 
-	_p_stObject->h_Cineinfo->hInit->xDistMin = (MTH_tdxReal)6.0f;
-	_p_stObject->h_Cineinfo->hInit->xDistMax = (MTH_tdxReal)6.0f;
-	_p_stObject->h_Cineinfo->hInit->xBoundDistMin = (MTH_tdxReal)2.0f;
-	_p_stObject->h_Cineinfo->hInit->xBoundDistMax = (MTH_tdxReal)10.0f;
+	_p_stObject->h_Cineinfo->hInit->xDistMin = MTH_M_xConstFloatToReal(6.0f);
+	_p_stObject->h_Cineinfo->hInit->xDistMax = MTH_M_xConstFloatToReal(6.0f);
+	_p_stObject->h_Cineinfo->hInit->xBoundDistMin = MTH_M_xConstFloatToReal(2.0f);
+	_p_stObject->h_Cineinfo->hInit->xBoundDistMax = MTH_M_xConstFloatToReal(10.0f);
 
 	_p_stObject->h_Cineinfo->hInit->xAngleAlpha = MTH_C_ZERO;
 	_p_stObject->h_Cineinfo->hInit->xAngleShiftAlpha = MTH_C_ZERO;
 	_p_stObject->h_Cineinfo->hInit->xAngleTheta = MTH_C_ZERO;
 	_p_stObject->h_Cineinfo->hInit->xAngleShiftTheta = MTH_C_ZERO;
 
-	_p_stObject->h_Cineinfo->hInit->xLinearSpeed = (MTH_tdxReal)200.0f;
-	_p_stObject->h_Cineinfo->hInit->xLinearIncreaseSpeed = (MTH_tdxReal)1.0f;
+	_p_stObject->h_Cineinfo->hInit->xLinearSpeed = MTH_M_xConstFloatToReal(200.0f);
+	_p_stObject->h_Cineinfo->hInit->xLinearIncreaseSpeed = MTH_M_xConstFloatToReal(1.0f);
 	_p_stObject->h_Cineinfo->hInit->xLinearDecreaseSpeed = MTH_C_ZERO;
 
-	_p_stObject->h_Cineinfo->hInit->xAngularSpeed = (MTH_tdxReal)3.14f;
-	_p_stObject->h_Cineinfo->hInit->xAngularIncreaseSpeed = (MTH_tdxReal)1.0f;
+	_p_stObject->h_Cineinfo->hInit->xAngularSpeed = MTH_M_xConstFloatToReal(3.14f);
+	_p_stObject->h_Cineinfo->hInit->xAngularIncreaseSpeed = MTH_M_xConstFloatToReal(1.0f);
 	_p_stObject->h_Cineinfo->hInit->xAngularDecreaseSpeed = MTH_C_ZERO;
 
-	_p_stObject->h_Cineinfo->hInit->xTargetSpeed = (MTH_tdxReal)200.0f;
-	_p_stObject->h_Cineinfo->hInit->xTargetIncreaseSpeed = (MTH_tdxReal)1.0f;
+	_p_stObject->h_Cineinfo->hInit->xTargetSpeed = MTH_M_xConstFloatToReal(200.0f);
+	_p_stObject->h_Cineinfo->hInit->xTargetIncreaseSpeed = MTH_M_xConstFloatToReal(1.0f);
 	_p_stObject->h_Cineinfo->hInit->xTargetDecreaseSpeed = MTH_C_ZERO;
 
-	_p_stObject->h_Cineinfo->hInit->xFocal = (MTH_tdxReal)1.5f;
+	_p_stObject->h_Cineinfo->hInit->xFocal = MTH_M_xConstFloatToReal(1.5f);
 
 	_p_stObject->h_Cineinfo->hInit->xZMin = MTH_C_InfinitMinus;
 	_p_stObject->h_Cineinfo->hInit->xZMax = MTH_C_InfinitPlus;
@@ -127,7 +127,7 @@ void CAM_fn_vCineinfoAlloc(struct tdstEngineObject_ *_p_stObject)
 
 	_p_stObject->h_Cineinfo->hInit->eTypeOfViewport = CAM_e_NoViewport;
 	_p_stObject->h_Cineinfo->hInit->cChannel = -1;
-	_p_stObject->h_Cineinfo->hInit->bIsActive = 0;
+	_p_stObject->h_Cineinfo->hInit->bIsActive = FALSE;
 }
 
 MS_tdxHandleToCineinfo CAM_fn_hCineinfoRealAlloc( void )
@@ -172,70 +172,70 @@ void CAM_fn_vCineinfoFree(struct tdstEngineObject_ *_p_stObject)
 }
 
 /* 0x00413DB0 */
-void __cdecl CAM_fn_vInitCompleteCineinfo(struct tdstCineinfo_ *hCineinfo)
+void __cdecl CAM_fn_vInitCompleteCineinfo(struct tdstCineinfo_ *_hCineinfo)
 {
 
-    MTH3D_M_vNullVector(&hCineinfo->stLastFailedOrigin);
-    MTH3D_M_vNullVector(&hCineinfo->stLastFailedWanted);
+    MTH3D_M_vNullVector(&_hCineinfo->stLastFailedOrigin);
+    MTH3D_M_vNullVector(&_hCineinfo->stLastFailedWanted);
 
-    MTH3D_M_vNullVector(&hCineinfo->stForceTarget);
-    MTH3D_M_vNullVector(&hCineinfo->stForcePosition);
-    MTH3D_M_vNullVector(&hCineinfo->stForceRefAxisY);
-    MTH3D_M_vNullVector(&hCineinfo->stForceRefAxisZ);
+    MTH3D_M_vNullVector(&_hCineinfo->stForceTarget);
+    MTH3D_M_vNullVector(&_hCineinfo->stForcePosition);
+    MTH3D_M_vNullVector(&_hCineinfo->stForceRefAxisY);
+    MTH3D_M_vNullVector(&_hCineinfo->stForceRefAxisZ);
 
-    hCineinfo->xApexRatio = MTH_C_ZERO;
-    hCineinfo->xLastDeltaCut = MTH_C_ZERO;
+    _hCineinfo->xApexRatio = MTH_C_ZERO;
+    _hCineinfo->xLastDeltaCut = MTH_C_ZERO;
 
-    hCineinfo->eState = CAM_e_State_GoToOptimal;
+    _hCineinfo->eState = CAM_e_State_GoToOptimal;
 
-    hCineinfo->xCounter1 = MTH_C_ZERO;
-    hCineinfo->xCounter2 = MTH_C_ZERO;
-    hCineinfo->xCounter3 = MTH_C_ZERO;
-    hCineinfo->xCounter4 = MTH_C_ZERO;
+    _hCineinfo->xCounter1 = MTH_C_ZERO;
+    _hCineinfo->xCounter2 = MTH_C_ZERO;
+    _hCineinfo->xCounter3 = MTH_C_ZERO;
+    _hCineinfo->xCounter4 = MTH_C_ZERO;
 
-    hCineinfo->ucVolIAFlags = 0;
-    hCineinfo->ucPerIAFlags = 0;
+    _hCineinfo->ucVolIAFlags = 0;
+    _hCineinfo->ucPerIAFlags = 0;
 
-    hCineinfo->cLastCutAngleSens = 0;
+    _hCineinfo->cLastCutAngleSens = 0;
 
-    hCineinfo->bCanDoBestPos = TRUE;
+    _hCineinfo->bCanDoBestPos = TRUE;
 
-    CAM_fn_vUpdateTargetPosition(hCineinfo);
+    CAM_fn_vUpdateTargetPosition(_hCineinfo);
     g_hOldTargetedPerso = NULL;
 
-    CAM_fn_vSetCineinfoCurrentFromInit(hCineinfo);
+    CAM_fn_vSetCineinfoCurrentFromInit(_hCineinfo);
 }
 
 /* 0x00413E30 */
-void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *hCineinfo)
+void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *_hCineinfo)
 {
-    struct HIE_tdstSuperObject_ *hSuperObj;
+    HIE_tdxHandleToSuperObject hSuperObj;
     MTH3D_tdstVector Axis;
 
-    hSuperObj = hCineinfo->hWork->hSuperObjectTargeted;
+    hSuperObj = _hCineinfo->hWork->hSuperObjectTargeted;
     if (hSuperObj != NULL)
     {
 
-        memset( hCineinfo->AveragePosition.a_CheckedSpeed , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH3D_tdstVector) );
-        memset( hCineinfo->AveragePosition.a_CheckedPos   , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH3D_tdstVector) );
-        memset( hCineinfo->AveragePosition.a_CheckedTime  , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH_tdxReal) );
+        memset( _hCineinfo->AveragePosition.a_CheckedSpeed , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH3D_tdstVector) );
+        memset( _hCineinfo->AveragePosition.a_CheckedPos   , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH3D_tdstVector) );
+        memset( _hCineinfo->AveragePosition.a_CheckedTime  , 0 , C_ucNbOfCheckedSpeeds * sizeof(MTH_tdxReal) );
 
         MTH3D_M_vSetVectorElements( &Axis, MTH_C_ZERO, MTH_C_MinusONE, MTH_C_ZERO);
-        fn_vCineinfoSetSightAxis(hCineinfo,&Axis);
+        fn_vCineinfoSetSightAxis(_hCineinfo,&Axis);
         MTH3D_M_vSetVectorElements( &Axis, MTH_C_MinusONE, MTH_C_ZERO, MTH_C_ZERO);
-        fn_vCineinfoSetFirstComplementaryAxis(hCineinfo,&Axis);
+        fn_vCineinfoSetFirstComplementaryAxis(_hCineinfo,&Axis);
         MTH3D_M_vSetVectorElements( &Axis, MTH_C_ZERO,MTH_C_ZERO,MTH_C_MinusONE);
-        fn_vCineinfoSetSecondComplementaryAxis(hCineinfo,&Axis);
+        fn_vCineinfoSetSecondComplementaryAxis(_hCineinfo,&Axis);
     }
 }
 
 void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject_ *_hSupObjectCamera);
 
-void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, enum tdeObjectTreeInit_ _eObjectInit)
+void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
 	MS_tdxHandleToCineinfo	hCineinfo;
-	struct HIE_tdstSuperObject_ *hTarget;
-	struct HIE_tdstSuperObject_ *hSupObjectCamera;
+	HIE_tdxHandleToSuperObject	hTarget;
+	HIE_tdxHandleToSuperObject	hSupObjectCamera;
 
 	if (_p_stObject == NULL)
 		M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -245,7 +245,7 @@ void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, enum tdeObjectT
 	if (_p_stObject->h_Cineinfo == NULL)
 		M_GameFatalError(E_uwGameMiniStructNull);
 
-	switch(_eObjectInit)
+	switch(eObjectInit)
 	{
 		case OTI_AlwaysCreated:
 		case OTI_PlayerDead:
@@ -297,7 +297,7 @@ void __cdecl CAM_fn_vCineinfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest
 struct HIE_tdstSuperObject_ *__cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
     struct tdstInternalStructurCineinfo_ *_hIntCineinfo)
 {
-    return _hIntCineinfo->hSuperObjectTargeted;
+	return(_hIntCineinfo->hSuperObjectTargeted);
 }
 
 /* 0x00414070 */
@@ -404,25 +404,25 @@ void fn_vGetPersoSightAxisSystem
 void fn_vInitAveragePositionDatasIfNecessary(MS_tdxHandleToCineinfo	_hCineinfo)
 {
 	unsigned long			ulIndex;
-    MTH_tdxReal             xBaseTime;
-    MTH3D_tdstVector        *p_stVectorPos;
+	MTH_tdxReal             xBaseTime;
+	MTH3D_tdstVector        *p_stVectorPos;
 
 	for ( ulIndex = 0; ulIndex < C_ucNbOfCheckedSpeeds; ulIndex ++ )
-        if(_hCineinfo ->AveragePosition.a_CheckedTime[ulIndex])
-            break;
+		if(_hCineinfo ->AveragePosition.a_CheckedTime[ulIndex])
+			break;
 
-    if(ulIndex < C_ucNbOfCheckedSpeeds)
+	if(ulIndex < C_ucNbOfCheckedSpeeds)
 		return;
 
-    p_stVectorPos = POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(_hCineinfo->hWork->hSuperObjectTargeted));
-    xBaseTime     = (MTH_tdxReal)0.03f;
+	p_stVectorPos = POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(_hCineinfo->hWork->hSuperObjectTargeted));
+	xBaseTime     = MTH_M_xConstFloatToReal(0.03f);
 
 	for ( ulIndex = 0; ulIndex < C_ucNbOfCheckedSpeeds; ulIndex ++ )
-    {
+	{
 		_hCineinfo->AveragePosition.a_CheckedTime[ulIndex] = xBaseTime;
-        MTH3D_M_vNullVector(&(_hCineinfo ->AveragePosition.a_CheckedSpeed[ulIndex]));
-        MTH3D_M_vCopyVector(&(_hCineinfo ->AveragePosition.a_CheckedPos[ulIndex]),p_stVectorPos);
-    }
+		MTH3D_M_vNullVector(&(_hCineinfo ->AveragePosition.a_CheckedSpeed[ulIndex]));
+		MTH3D_M_vCopyVector(&(_hCineinfo ->AveragePosition.a_CheckedPos[ulIndex]),p_stVectorPos);
+	}
 }
 
 /* 0x00414370 */

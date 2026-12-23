@@ -24,7 +24,6 @@
 #include "SPO/HieMtStk.h"
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "SHW/ShwLevel.h"
-#include "PRF.h"
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #define GEO_C_lCullingOut_PC 0x00
@@ -89,7 +88,7 @@ short __cdecl SECT_fn_xSendStaticLightsToViewportForChar(
 	ACP_tdxIndex							xI, xNotAdd = 0;
 	SECT_tdxHandleOfSectorObject			hSectorObject;
 	SECT_tdxHandleOfElementLstStaticLights	hStaticLightsElement;
-	void									*hStaticLight;
+	struct GLI_tdstLight_					*hStaticLight;
 
 	hSectorObject = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector);
 
@@ -121,8 +120,8 @@ void __cdecl SECT_fn_vSendFogToViewport(
 		ACP_tdxIndex							xI;
 		SECT_tdxHandleOfSectorObject			hSectorObject = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector);
 		SECT_tdxHandleOfElementLstStaticLights	hStaticLightsElement;
-		GEO_tdstColor stColor;
-		void *hStaticLight;
+		struct GEO_tdstColor_ stColor;
+		struct GLI_tdstLight_ *hStaticLight;
 
 		LST2_M_StaticForEachElementOf(&hSectorObject->stListOfStaticLights, hStaticLightsElement, xI)
 		{
@@ -163,10 +162,22 @@ long SCT_fn_lSendSectorToViewportStatic(MTH3D_tdstVector *_p_stAbsolutePositionO
 
 	hSectorObject =(SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector);
 
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplay , PRF_C_pvMisc);
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplaySpecific , PRF_C_pvMisc);
+
 	SECT_fn_vSendFogToViewport(_p_stVpt, _hSprObjSector);
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplaySpecific , PRF_C_pvMisc);
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplay , PRF_C_pvMisc);
+
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
 
 	{
 		GEO_tdxHandleToParallelBox hParallelBox = (GEO_tdxHandleToParallelBox) HIE_fn_hGetSuperObjectBoundingVolume(_hSprObjSector);
+
+		PRF_fn_vSetIndependantVariable( PRF_C_ulIdpDynOrSta, PRF_C_ulStatic );
+		PRF_fn_vSetIndependantVariable( PRF_C_ulIdpDisplayedObjects, 0 );
 
 		p_stBorderMinPoint = SECT_fn_p_stGetMinPointInBorder(hSectorObject);
 		p_stBorderMaxPoint = SECT_fn_p_stGetMaxPointInBorder(hSectorObject);
@@ -338,6 +349,11 @@ void SCT_fn_vSendSectorWhereIAmToViewport(
 	SECT_tdxHandleOfElementLstGraphicInteraction	hGraphicInteractionChild;
 	long											*a_lCullingResultArray;
 
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplay, PRF_C_pvDisplaySendSector );
+
 	hSectorObject = (SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector);
 
 	a_lCullingResultArray = alloca(sizeof(long) * (LST2_M_StaticGetNumberOfElements(&(hSectorObject->stListOfSectorsInGraphicInteraction)) +1 ));
@@ -347,6 +363,7 @@ void SCT_fn_vSendSectorWhereIAmToViewport(
 	/* the luminous actors' lights (SCT/Specif/SectMov.c) */
 	SECT_fn_vSendMovingLightsToViewport(_p_stVpt, (MTH3D_tdstVector *)_p_stAbsolutePositionOfCamera, _hSprObjSector);
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
 	HIE_fn_bInitCameraMatrixStack(_p_stVpt);
 
 	if (!g_bInGameMenu)
@@ -385,5 +402,13 @@ void SCT_fn_vSendSectorWhereIAmToViewport(
 		}
 	}
 
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+
 	GLI_vClearListOfLightInViewport (_p_stVpt);
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
+
+  PRF_fn_vStopChrono( PRF_C_ulFctDisplay, PRF_C_pvDisplaySendSector );
 }

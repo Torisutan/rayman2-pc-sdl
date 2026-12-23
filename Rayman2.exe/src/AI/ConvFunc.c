@@ -129,9 +129,9 @@ typedef char AI_PC_ac_CheckNbFunc[(eNbFunc == 314) ? 1 : -1];
 /* 0x00487810 */
 unsigned char __cdecl fn_ucGetFunctionUltraOperator(enum tdeFuncId_ eFuncId)
 {
-    return a_stFunctionTable[eFuncId].bUltraFunctionFlag;
+  return(a_stFunctionTable[eFuncId].bUltraFunctionFlag);
 }
 tdp_fn_p_stFunctionFunctionPtr __cdecl fn_p_fn_pGetFunctionFunctionPtr(enum tdeFuncId_ eFuncId)
 {
-    return a_stFunctionTable[eFuncId].p_fn_p_stFunctionFunction;
+  return(a_stFunctionTable[eFuncId].p_fn_p_stFunctionFunction);
 }

@@ -52,7 +52,11 @@ MTH_tdstRotation * __cdecl MTH_p_stRotationComputeRotationWith2Vectors (MTH_tdst
 		    MTH_M_bEqualWithEpsilon(MTH3D_M_xGetZofVector(_p_stSrcUnitVector), MTH3D_M_xGetZofVector(_p_stImaUnitVector), xEpsilon))
 			{ MTH_M_RotationSetNull(_p_stResult); }
 		else
-			MTH_M_xRotationSetAngle(_p_stResult, MTH_C_Pi);
+			{
+
+				MTH_M_xRotationSetAngle(_p_stResult, MTH_C_Pi);
+
+			}
 	}
 	else
 	{
@@ -60,11 +64,15 @@ MTH_tdstRotation * __cdecl MTH_p_stRotationComputeRotationWith2Vectors (MTH_tdst
 
 		xCos = MTH3D_M_xDotProductVector(_p_stSrcUnitVector, _p_stImaUnitVector);
 		if (MTH_M_bLessEqual(xCos, MTH_C_MinusONE))
-			MTH_M_xRotationSetAngle(_p_stResult, MTH_C_Pi);
+			{
+				MTH_M_xRotationSetAngle(_p_stResult,MTH_C_Pi);
+			}
 		else if (MTH_M_bGreaterEqual(xCos, MTH_C_ONE))
 			{ MTH_M_RotationSetNull(_p_stResult); }
 		else
-			MTH_M_xRotationSetAngle(_p_stResult, MTH_M_xACos(xCos));
+			{
+				MTH_M_xRotationSetAngle(_p_stResult,MTH_M_xACos(xCos));
+			}
 	}
 
 	return _p_stResult;

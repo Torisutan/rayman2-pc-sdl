@@ -63,121 +63,108 @@ extern ACP_tdxIndex g_xFixIndexSave;
 
 void SPO_ReinitSuperimposedArray(void)
 {
-    short xIndex;
-
-    for (xIndex = 0; xIndex < g_xFixIndex; xIndex++)
-    {
-        gd_hFixSPO[xIndex]->ulFlags &= ~(HIE_C_Flag_ulSuperimposed | HIE_C_Flag_ulNotPickable);
-    }
-
-    g_xFixIndex = 0;
-    g_ucContext = 0;
-    g_xFixIndexSave = 0;
+  ACP_tdxIndex xIndex ;
+  for ( xIndex = 0 ; xIndex < g_xFixIndex ; xIndex ++ ) {
+    gd_hFixSPO[xIndex]->ulFlags &= ~(HIE_C_Flag_ulSuperimposed | HIE_C_Flag_ulNotPickable );
+  }
+  g_xFixIndex = 0 ;
+  g_ucContext = 0 ;
+  g_xFixIndexSave = 0 ;
 }
 
 HIE_tdstSuperObject * HIE_fn_hGetElementFormFixViewport(short xIndex)
 {
-    if (xIndex < g_xFixIndex)
-    {
-        return gd_hFixSPO[xIndex];
-    }
-
-    return NULL;
+  if ( xIndex < g_xFixIndex ) {
+    return ( gd_hFixSPO[xIndex] ) ;
+  }
+  else
+    return NULL ;
 }
 
 void HIE_fn_SO_vSetSuperimposedFlag(HIE_tdstSuperObject *_hSO)
 {
-    if ((_hSO->ulFlags & HIE_C_Flag_ulSuperimposed) == HIE_C_Flag_ulSuperimposed)
-    {
-        return;
-    }
+	if ( (_hSO->ulFlags & HIE_C_Flag_ulSuperimposed ) == HIE_C_Flag_ulSuperimposed )
+		return ;
 
-    _hSO->ulFlags |= (HIE_C_Flag_ulSuperimposed | HIE_C_Flag_ulNotPickable);
+	_hSO->ulFlags |= (HIE_C_Flag_ulSuperimposed | HIE_C_Flag_ulNotPickable );
 
-    if (g_xFixIndex < HIE_C_MaxNumberOfSPOInTheFix)
-    {
-        gd_hFixSPO[g_xFixIndex] = _hSO;
-        g_xFixIndex++;
-    }
+	if ( g_xFixIndex < HIE_C_MaxNumberOfSPOInTheFix ) {
+		gd_hFixSPO[g_xFixIndex] = _hSO ;
+		g_xFixIndex ++ ;
+	}
+
 }
 
 void HIE_fn_SO_vClearSuperimposedFlag(HIE_tdstSuperObject *_hSO)
 {
-    short xIndex;
+	ACP_tdxIndex xIndex;
 
-    if ((_hSO->ulFlags & HIE_C_Flag_ulSuperimposed) != HIE_C_Flag_ulSuperimposed)
-    {
-        return;
-    }
+	if ( (_hSO->ulFlags & HIE_C_Flag_ulSuperimposed ) != HIE_C_Flag_ulSuperimposed )
+		return ;
 
-    _hSO->ulFlags &= ~(HIE_C_Flag_ulSuperimposed | HIE_C_Flag_ulNotPickable);
+	_hSO->ulFlags &= ~(HIE_C_Flag_ulSuperimposed | HIE_C_Flag_ulNotPickable );
 
-    if (g_xFixIndex == 0)
-    {
-        return;
-    }
+	if (g_xFixIndex == 0)
+		return;
 
-    for (xIndex = 0; xIndex < HIE_C_MaxNumberOfSPOInTheFix; xIndex++)
-    {
-        if (gd_hFixSPO[xIndex] == _hSO)
-        {
-            g_xFixIndex--;
-            if (g_xFixIndex != 0)
-            {
-                gd_hFixSPO[xIndex] = gd_hFixSPO[g_xFixIndex];
-            }
-            gd_hFixSPO[g_xFixIndex] = NULL;
-            break;
-        }
-    }
+	for ( xIndex = 0; xIndex < HIE_C_MaxNumberOfSPOInTheFix; xIndex ++ )
+	{
+		if ( gd_hFixSPO[xIndex] == _hSO )
+		{
+
+			g_xFixIndex --;
+			if (g_xFixIndex != 0)
+				gd_hFixSPO[xIndex] = gd_hFixSPO[g_xFixIndex];
+			gd_hFixSPO[g_xFixIndex] = NULL;
+			break;
+		}
+	}
 }
 
 void HIE_fn_SO_SwitchSuperImposedTab(long lParam)
 {
-    int i;
+	int i ;
 
-    if (lParam != 0)
-    {
-        if (g_xFixIndex != 0)
-        {
-            for (i = 0; i < g_xFixIndex; i++)
-            {
-                gd_hFixSPOSave[g_xFixIndexSave++] = gd_hFixSPO[i];
-                gd_ucContextOfSPOSave[i] = g_ucContext;
-            }
-            g_xFixIndex = 0;
-        }
-        g_ucContext++;
-        return;
-    }
+	if ( lParam )
+	{
 
-    g_ucContext--;
-    if (g_xFixIndexSave != 0)
-    {
-        g_xFixIndex = 0;
-        for (; (g_xFixIndexSave > 0) &&
-               (gd_ucContextOfSPOSave[g_xFixIndexSave - 1] == g_ucContext);
-             g_xFixIndexSave--)
-        {
-            if (fn_ucStdGameCheckValidity((struct HIE_tdstSuperObject_ *)gd_hFixSPOSave[g_xFixIndexSave - 1]) != 0)
-            {
-                gd_hFixSPO[g_xFixIndex++] = gd_hFixSPOSave[g_xFixIndexSave - 1];
-            }
-        }
-    }
+		if ( g_xFixIndex )
+		{
+			for ( i=0 ; i<g_xFixIndex ; i++ )
+			{
+				gd_hFixSPOSave[g_xFixIndexSave++] = gd_hFixSPO[i] ;
+				gd_ucContextOfSPOSave[i] = g_ucContext ;
+			}
+			g_xFixIndex = 0 ;
+		}
+		g_ucContext ++ ;
+	}
+	else
+	{
+
+		unsigned char fn_ucStdGameCheckValidity(HIE_tdxHandleToSuperObject _h_SprObj) ;
+		g_ucContext -- ;
+		if ( g_xFixIndexSave )
+		{
+			g_xFixIndex = 0 ;
+			for ( ; (g_xFixIndexSave>0) && (gd_ucContextOfSPOSave[g_xFixIndexSave-1] == g_ucContext) ; g_xFixIndexSave-- )
+			{
+				if ( fn_ucStdGameCheckValidity(gd_hFixSPOSave[g_xFixIndexSave-1]))
+				{
+					gd_hFixSPO[g_xFixIndex++] = gd_hFixSPOSave[g_xFixIndexSave-1] ;
+				}
+			}
+		}
+	}
 }
 
 void HIE_fn_vSetSuperObjectExcluLight(HIE_tdstSuperObject *_hSprObj,
                                       unsigned char _bExcluLight)
 {
-    if (_bExcluLight != 0)
-    {
-        _hSprObj->ulFlags |= HIE_C_Flag_ExcluLight;
-    }
-    else
-    {
-        _hSprObj->ulFlags &= ~HIE_C_Flag_ExcluLight;
-    }
+	if( _bExcluLight )
+		_hSprObj->ulFlags |= HIE_C_Flag_ExcluLight;
+	else
+		_hSprObj->ulFlags &= ~HIE_C_Flag_ExcluLight;
 }
 
 void HIE_fn_vIsolate(HIE_tdstSuperObject *_hSprObj)
@@ -188,14 +175,13 @@ void HIE_fn_vIsolate(HIE_tdstSuperObject *_hSprObj)
 
 void HIE_fn_vPseudoIsolate(HIE_tdstSuperObject *_hSprObj)
 {
+	HIE_tdxHandleToSuperObject hNext;
 
-    HIE_tdstSuperObject *hNext;
+	hNext = LST2_M_DynamicGetNextElement(_hSprObj);
 
-    hNext = LST2_M_DynamicGetNextElement(_hSprObj);
+	HIE_M_vIsolate(_hSprObj);
 
-    HIE_M_vIsolate(_hSprObj);
-
-    LST2_M_DynamicSetNextElement(_hSprObj, hNext);
+	LST2_M_DynamicSetNextElement(_hSprObj,hNext);
 }
 
 unsigned char __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdstSuperObject *_hSprObj)
@@ -254,55 +240,53 @@ HIE_tdstSuperObject *HIE_fn_p_stCreateSuperObjectTab(long _lSize)
 
 HIE_tdstSuperObject * HIE_fn_hForceGetSuperObjectNextBrother(HIE_tdstSuperObject *_hSprObj)
 {
-    if (HIE_fn_bIsSuperObjectValid(_hSprObj))
-        return _hSprObj->hNextBrotherDyn;
-    else
-        return _hSprObj;
+	if(HIE_fn_bIsSuperObjectValid(_hSprObj))
+		return HIE_M_hNextChild(_hSprObj);
+	else
+		return _hSprObj;
 }
 
 HIE_tdstSuperObject * HIE_fn_hForceGetSuperObjectPrevBrother(HIE_tdstSuperObject *_hSprObj)
 {
-    if (HIE_fn_bIsSuperObjectValid(_hSprObj))
-        return _hSprObj->hPrevBrotherDyn;
-    else
-        return _hSprObj;
+	if(HIE_fn_bIsSuperObjectValid(_hSprObj))
+		return HIE_M_hPrevChild(_hSprObj);
+	else
+		return _hSprObj;
 }
 
 /* 0x0045BEF0 */
 HIE_tdstSuperObject *HIE_fn_hGetChildNumber(HIE_tdstSuperObject *_hParent, long _lNumber)
 {
-    HIE_tdstSuperObject *hChild;
-    ACP_tdxIndex i;
+	HIE_tdxHandleToSuperObject hChild;
+	ACP_tdxIndex i;
 
-    LST2_M_DynamicGetElementNumber(_hParent, hChild, _lNumber, i);
-    return hChild;
+	LST2_M_DynamicGetElementNumber(_hParent, hChild, _lNumber, i);
+	return hChild;
 }
 
 void HIE_fn_vInvalidateAllGlobalMatrices(void)
 {
-    HIE_gs_lCurrentFrame++;
-
-    if (HIE_gs_lCurrentFrame == -1)
-    {
-        HIE_gs_lCurrentFrame = 0;
-    }
+	HIE_gs_lCurrentFrame++;
+	if(HIE_gs_lCurrentFrame==HIE_C_lCounterNotValid) HIE_gs_lCurrentFrame++;
 }
 
 void HIE_fn_vInvalidateOneGlobalMatrix(HIE_tdstSuperObject *_hSprObj)
 {
-    if (_hSprObj->lLastComputeFrame == HIE_C_lCounterNotValid)
-    {
-        return;
-    }
 
-    if (HIE_gs_lCurrentFrame != 0)
-    {
-        _hSprObj->lLastComputeFrame = HIE_gs_lCurrentFrame - 1;
-    }
-    else
-    {
-        _hSprObj->lLastComputeFrame = -2;
-    }
+	if (HIE_M_xGetSuperObjectMember(_hSprObj,lLastComputeFrame) == HIE_C_lCounterNotValid)
+	{
+
+		return;
+	}
+
+	if(HIE_gs_lCurrentFrame!=HIE_C_lCounterNotValid+1)
+	{
+		HIE_M_vSetSuperObjectMember(_hSprObj,lLastComputeFrame, HIE_gs_lCurrentFrame-1);
+	}
+	else
+	{
+		HIE_M_vSetSuperObjectMember(_hSprObj,lLastComputeFrame, HIE_gs_lCurrentFrame-2);
+	}
 }
 
 void HIE_fn_vInitGlobalMatrixFrameCounter(long lValue)
@@ -342,7 +326,7 @@ void HIE_fn_vPushOnCameraMatrixStack(HIE_tdstSuperObject *_hSprObj)
     if (HIE_fn_bPushOnBlendedCameraMatrixStack(_hSprObj))
         return;
 #endif /* RAYMAN2_HIGH_FRAMERATE */
-    HIE_fn_bPushOnCameraMatrixStack(_hSprObj->hLocalMatrix);
+	HIE_fn_bPushOnCameraMatrixStack (HIE_M_xGetSuperObjectMember(_hSprObj,hLocalMatrix));
 }
 
 /* 0x0045C020 */
@@ -370,27 +354,29 @@ void HIE_fn_vChangeFather(HIE_tdstSuperObject *_hSprObj,
                           HIE_tdstSuperObject *_hNewFather,
                           unsigned char _bAtHead)
 {
-
-    HIE_M_vIsolate(_hSprObj);
-    if (_bAtHead)
-    {
-        HIE_M_vAddHead(_hNewFather, _hSprObj);
-    }
-    else
-    {
-        HIE_M_vAddTail(_hNewFather, _hSprObj);
-    }
-    HIE_fn_vComputeNewRelativeScaleMatrix(_hSprObj);
+	HIE_M_vIsolate(_hSprObj);
+  if ( _bAtHead )
+  {
+	HIE_fn_vSuperObjectAddHead(_hNewFather, _hSprObj);
+  }
+  else
+  {
+	HIE_fn_vSuperObjectAddTail(_hNewFather, _hSprObj);
+  }
+	HIE_fn_vComputeNewRelativeScaleMatrix(_hSprObj);
 }
 
 void HIE_fn_vRefreshHierarchy(HIE_tdstSuperObject *_hSprObj)
 {
-    HIE_tdstSuperObject *hChild;
+	ACP_tdxIndex i;
+	HIE_tdxHandleToSuperObject hChild;
 
-    HIE_fn_vPushMatrix(_hSprObj);
-    for (hChild = _hSprObj->hFirstElementDyn; hChild != NULL; hChild = hChild->hNextBrotherDyn)
-        HIE_fn_vRefreshHierarchy(hChild);
-    HIE_fn_vPopMatrix();
+	HIE_fn_vPushMatrix (_hSprObj);
+
+	HIE_M_ForEachChildOf(_hSprObj, hChild, i)
+		HIE_fn_vRefreshHierarchy(hChild);
+
+	HIE_fn_vPopMatrix ();
 }
 
 void HIE_fn_vInvalidateHierarchy(HIE_tdstSuperObject *_hSprObj)

@@ -48,8 +48,7 @@ void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum, char *message)
 void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum, char *message,
                                       int flags)
 {
-    (void)flags;
-    SND_fn_vDisplayError(uwErrNum, message);
+	SND_fn_vDisplayError(uwErrNum,message);
 }
 
 void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct)

@@ -20,12 +20,15 @@ void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray, unsig
 /* 0x00419510 */
 void __cdecl fn_vFreeCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray)
 {
-    CHN_tdxHandleToChannelArray hArray = *p_hChannelArray;
 
-    if (hArray == NULL)
-        return;
+	CHN_tdxHandleToChannelArray hArray;
 
-    TMP_M_Free(hArray);
+	hArray = *p_hChannelArray;
+	if (hArray == NULL)
+		return;
+
+	TMP_M_Free(hArray);
+	hArray = NULL;
 }
 
 void __cdecl fn_vTakeControlOfChannel(struct tdstEngineObject_ *_hActor, unsigned short _uwChannel, ACP_tdxBool _bControlled)
@@ -62,30 +65,28 @@ void __cdecl fn_vTakeControlOfChannel(struct tdstEngineObject_ *_hActor, unsigne
 /* 0x00419580 */
 void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *_hSOChannel, ACP_tdxBool _bActivate)
 {
-    unsigned long ulSpoFlags;
-    if (_hSOChannel)
-    {
-        ulSpoFlags = HIE_fn_SO_ulGetFlags(_hSOChannel);
-        if (_bActivate)
-        {
+	unsigned long ulSpoFlags ;
+	if ( _hSOChannel )
+	{
+		ulSpoFlags = HIE_M_xGetSuperObjectMember(_hSOChannel , ulFlags);
+		if ( _bActivate )
+		{
 
-            HIE_fn_SO_vSetFlags(_hSOChannel,
-                ulSpoFlags & ~(HIE_C_Flag_ulNotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe));
-        }
-        else
-        {
+			HIE_M_vSetSuperObjectMember(_hSOChannel , ulFlags, ulSpoFlags & ~ ( HIE_C_Flag_ulNotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe ) ) ;
+		}
+		else
+		{
 
-            HIE_fn_SO_vSetFlags(_hSOChannel,
-                ulSpoFlags | HIE_C_Flag_ulNotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe);
-        }
-    }
+			HIE_M_vSetSuperObjectMember(_hSOChannel , ulFlags, ulSpoFlags | HIE_C_Flag_ulNotPickable | HIE_C_Flag_ulHidden | HIE_C_Flag_ulNoShadowOnMe ) ;
+		}
+	}
 }
 
 void __cdecl fn_vActivateChannel(HIE_tdstSuperObject *_hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate)
 {
     MS_tdxHandleTo3dData h_3dData = M_GetMSHandle(_hPerso, 3dData);
     tdstAChannel *p_stChannel;
-    HIE_tdstSuperObject *hModule;
+    HIE_tdxHandleToSuperObject hModule ;
 
     unsigned long ulNbChannels;
     CHN_tdxHandleToChannelArray hChannelArray = fn_h3dDataGetChannelSOList(h_3dData);
@@ -137,13 +138,11 @@ void __cdecl GLI_fn_vTmpFree(void *pUser)
 
 void __cdecl fn_vInitMorphList(CHN_tdxHandleToMorphList *p_hMorphList)
 {
-    if (*p_hMorphList != NULL)
-    {
-        return;
-    }
+	if( *p_hMorphList != NULL )
+		return;
 
-    *p_hMorphList = (CHN_tdxHandleToMorphList)TMP_M_p_Malloc(sizeof(LST2_M_DynamicAnchorDeclaration(CHN_tdxHandleToMorphElement)));
-    LST2_M_DynamicInitAnchor(*p_hMorphList);
+	* p_hMorphList = (CHN_tdxHandleToMorphList) TMP_M_p_Malloc (sizeof (LST2_M_DynamicAnchorDeclaration(CHN_tdxHandleToMorphElement)));
+	LST2_M_DynamicInitAnchor(*p_hMorphList);
 }
 
 static void fn_vFreeMorphListElement(tdstMorphChannelList *p_stMorphList);
@@ -167,45 +166,43 @@ void __cdecl fn_vFreeMorphList(CHN_tdxHandleToMorphList *p_hMorphList)
 
 void __cdecl fn_vPutMorphElementInChannel(CHN_tdxHandleToMorphList hMorphList, unsigned short uwChannel, ACP_tdxIndex IndexOfMorphList)
 {
-    tdstMorphChannelList *p_stMorph, *p_stMorph2;
-    unsigned short uwIndex, uwNumOfElts;
+	tdstMorphChannelList *p_stMorph,*p_stMorph2;
+	unsigned short uwIndex,uwNumOfElts;
 
-    if (!hMorphList) return;
+	if (!hMorphList) return;
 
-    uwNumOfElts = (unsigned short)LST2_M_DynamicGetNumberOfElements(hMorphList);
-    LST2_M_DynamicForEachElementOf(hMorphList, p_stMorph2, uwIndex)
-    {
-        if (p_stMorph2->uwChannelNumber == uwChannel)
+	uwNumOfElts=(unsigned short)LST2_M_DynamicGetNumberOfElements(hMorphList);
+	LST2_M_DynamicForEachElementOf(hMorphList,p_stMorph2,uwIndex)
+	{
+		if (p_stMorph2->uwChannelNumber==uwChannel)
 
-        {	p_stMorph2->MorphListIndex = IndexOfMorphList;
-        break;
-        }
-        if (p_stMorph2->uwChannelNumber > uwChannel)
+		{	p_stMorph2->MorphListIndex=IndexOfMorphList;
+		break;
+		}
+		if (p_stMorph2->uwChannelNumber>uwChannel)
 
-        {	break;
-        }
-    }
-    if (!p_stMorph2)
+		{	break;
+		}
+	}
+	if (!p_stMorph2)
 
-    {
-        p_stMorph = fn_p_stCreateMorphListElement();
-        p_stMorph->uwChannelNumber = uwChannel;
-        p_stMorph->MorphListIndex = IndexOfMorphList;
-        LST2_M_DynamicAddTail(hMorphList, p_stMorph);
-    }
-    else
-    {
-        if (p_stMorph2->uwChannelNumber != uwChannel)
+	{
+		p_stMorph=fn_p_stCreateMorphListElement();
+		p_stMorph->uwChannelNumber=uwChannel;
+		p_stMorph->MorphListIndex=IndexOfMorphList;
+		LST2_M_DynamicAddTail(hMorphList,p_stMorph);
+	}
+	else
+	{
+		if (p_stMorph2->uwChannelNumber!=uwChannel)
 
-        {
-            p_stMorph = fn_p_stCreateMorphListElement();
-            p_stMorph->uwChannelNumber = uwChannel;
-            p_stMorph->MorphListIndex = IndexOfMorphList;
-            LST2_M_DynamicInsertBetween(p_stMorph, LST2_M_DynamicGetPrevElement(p_stMorph2), p_stMorph2);
-        }
-    }
-
-    (void)uwNumOfElts;
+		{
+			p_stMorph=fn_p_stCreateMorphListElement();
+			p_stMorph->uwChannelNumber=uwChannel;
+			p_stMorph->MorphListIndex=IndexOfMorphList;
+			LST2_M_DynamicInsertBetween(p_stMorph,LST2_M_DynamicGetPrevElement(p_stMorph2),p_stMorph2);
+		}
+	}
 }
 
 void __cdecl fn_vRemoveChannelFromMorphList(CHN_tdxHandleToMorphList hMorphList, unsigned short uwChannel)

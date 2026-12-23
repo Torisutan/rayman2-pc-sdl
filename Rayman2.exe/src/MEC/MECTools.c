@@ -22,9 +22,9 @@ ACP_tdxBool __cdecl MEC_fn_bWallNormal (DNM_tdstDynamics *p_stDynamic, MTH3D_tds
 	MTH3D_M_vSetVectorElements (&stVerticalVector, MTH_C_ZERO, MTH_C_ZERO, MTH_C_ONE);
 	xDotProduct = MTH3D_M_xDotProductVector ( p_stNormal, &stVerticalVector );
 	if ( (xDotProduct > MEC_fn_xWallLimit(p_stDynamic)) && (xDotProduct < MEC_fn_xGroundLimit(p_stDynamic)) )
-		return (ACP_tdxBool)1;
+		return TRUE;
 	else
-		return (ACP_tdxBool)0;
+		return FALSE;
 }
 
 ACP_tdxBool __cdecl MEC_fn_bGroundNormal (DNM_tdstDynamics *p_stDynamic, MTH3D_tdstVector *p_stNormal)
@@ -35,9 +35,9 @@ ACP_tdxBool __cdecl MEC_fn_bGroundNormal (DNM_tdstDynamics *p_stDynamic, MTH3D_t
 	MTH3D_M_vSetVectorElements (&stVerticalVector, MTH_C_ZERO, MTH_C_ZERO, MTH_C_ONE);
 	xDotProduct = MTH3D_M_xDotProductVector ( p_stNormal, &stVerticalVector );
 	if (xDotProduct >= MEC_fn_xGroundLimit(p_stDynamic))
-		return (ACP_tdxBool)1;
+		return TRUE;
 	else
-		return (ACP_tdxBool)0;
+		return FALSE;
 }
 
 ACP_tdxBool __cdecl MEC_fn_bCeilObstacle (DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stObstacle)
@@ -54,20 +54,20 @@ ACP_tdxBool __cdecl MEC_fn_bCeilObstacle (DNM_tdstDynamics *p_stDynamic, DNM_tds
 	if (xDotProduct < MEC_fn_xWallLimit(p_stDynamic))
 		return (ACP_tdxBool)1;
 	else
-		return (ACP_tdxBool)0;
+		return FALSE;
 }
 
 #include "GAM/Actions/StdGame.h"
 
 ACP_tdxBool __cdecl MEC_fn_bCanCrashActor (DNM_tdstMecObstacle *p_stCollideObstacle)
 {
-	HIE_tdstSuperObject *hSupObj;
+	HIE_tdxHandleToSuperObject hSupObj;
 
-	hSupObj = (HIE_tdstSuperObject *)DNM_M_p_stObstacleGetObject (p_stCollideObstacle);
+	hSupObj = DNM_M_p_stObstacleGetObject (p_stCollideObstacle);
 	if (!HIE_fn_bIsSuperObjectValid(hSupObj))
 		return FALSE;
 	hSupObj = MEC_fn_hGetFatherActor (hSupObj);
-	return (ACP_tdxBool)((fn_ulStandardGameGetCustomBitsSO(hSupObj) & C_ulDNM_NO_CRASH_CUSTOM_BIT) != C_ulDNM_NO_CRASH_CUSTOM_BIT);
+	return (fn_ulStandardGameGetCustomBitsSO(hSupObj) & C_ulDNM_NO_CRASH_CUSTOM_BIT) != C_ulDNM_NO_CRASH_CUSTOM_BIT;
 }
 
 ACP_tdxBool __cdecl MEC_fn_bDynamicsNeedCollide (DNM_tdstDynamics *p_stDynamic)
@@ -94,18 +94,17 @@ ACP_tdxBool __cdecl MEC_fn_bDynamicsNeedCollide (DNM_tdstDynamics *p_stDynamic)
 MTH_tdxReal __cdecl MEC_fn_xGetSlide (DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stObstacle)
 {
 	MTH_tdxReal xSlide;
-	GMT_tdxHandleToGameMaterial          hGameMaterial;
+	GMT_tdxHandleToGameMaterial			 hGameMaterial;
 	DNM_tdxHandleToMecMatCharacteristics hMatCharacteristics;
 
-	hGameMaterial = NULL;
-	hMatCharacteristics = NULL;
+	hGameMaterial = hMatCharacteristics = NULL;
 
 	if (p_stObstacle == NULL)
 		return MTH_C_ZERO;
 
 	hGameMaterial = DNM_M_hObstacleGetCollidedMaterial (p_stObstacle);
-	if (hGameMaterial != NULL)
-		hMatCharacteristics = MEC_M_hGetMechanicsMaterial(hGameMaterial);
+	if (hGameMaterial !=NULL)
+		hMatCharacteristics = GMT_fn_hGetMechanicsMaterial(hGameMaterial);
 
 	xSlide = MTH_C_ZERO;
 
@@ -134,7 +133,7 @@ MTH_tdxReal __cdecl MEC_fn_xGetRebound (DNM_tdstDynamics *p_stDynamic, DNM_tdstM
 
 	hGameMaterial = DNM_M_hObstacleGetCollidedMaterial (p_stObstacle);
 	if (hGameMaterial != NULL)
-		hMatCharacteristics = MEC_M_hGetMechanicsMaterial(hGameMaterial);
+		hMatCharacteristics = GMT_fn_hGetMechanicsMaterial(hGameMaterial);
 
 	xRebound = MTH_C_ZERO;
 
@@ -816,7 +815,7 @@ void __cdecl MEC_fn_vDeleteNoCollidedGroundFace ( long lObstacle, DNM_tdstMecObs
 		{
 			if (MEC_fn_bGroundObstacle(p_stDynamic, p_stCurrentObstacle))
 			{
-				if (MEC_fn_bTypeOfGameMaterial((GMT_tdxHandleToGameMaterial)DNM_M_hObstacleGetMyMaterial(p_stCurrentObstacle), C_xDNM_NO_COLLISION_WITH_GROUND))
+				if (MEC_fn_bTypeOfGameMaterial (DNM_M_hObstacleGetMyMaterial(p_stCurrentObstacle), C_xDNM_NO_COLLISION_WITH_GROUND))
 					MEC_fn_vInvalidateObstacle(p_stCurrentObstacle);
 			}
 		}
@@ -910,12 +909,12 @@ void __cdecl MEC_fn_vDeleteNullTranslationObstacle ( long lObstacle, DNM_tdstMec
 
 HIE_tdstSuperObject *__cdecl MEC_fn_hGetFatherActor (HIE_tdstSuperObject *hSupObj)
 {
-	HIE_tdstSuperObject *hActor = hSupObj;
+	HIE_tdxHandleToSuperObject hActor = hSupObj;
 
 	while (HIE_fn_ulGetSuperObjectType(hActor) != HIE_C_ulActor)
 	{
 		hActor = HIE_fn_hGetSuperObjectFather (hActor);
-		if (hActor == NULL)
+		if (!HIE_fn_bIsSuperObjectValid (hActor))
 			return hActor;
 	}
 	return hActor;
@@ -968,7 +967,7 @@ void __cdecl MEC_fn_vComputeInertiaTranslation ( DNM_tdstDynamics *p_stDynamic, 
 ACP_tdxBool __cdecl MEC_fn_bMainActor (HIE_tdstSuperObject *hSupObj)
 {
 
-	return (ACP_tdxBool)((fn_ulStandardGameGetCustomBitsSO(hSupObj) & C_ulDNM_RAYMAN_CUSTOM_BIT) == C_ulDNM_RAYMAN_CUSTOM_BIT);
+	return (fn_ulStandardGameGetCustomBitsSO(hSupObj) & C_ulDNM_RAYMAN_CUSTOM_BIT) == C_ulDNM_RAYMAN_CUSTOM_BIT;
 }
 
 ACP_tdxBool __cdecl MEC_fn_bNoMove (DNM_tdstDynamics *p_stDynamic)

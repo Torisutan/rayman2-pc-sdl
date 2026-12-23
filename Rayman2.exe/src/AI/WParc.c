@@ -38,9 +38,7 @@ WP_tdHandleOfListOfArc __cdecl WPARCLST_fn_hInit(void)
 #line 61 ".\\AIBase\\WParc.c"
     M_AIAlloc(hList, WP_tdHandleOfListOfArc, sizeof(WP_tdstListOfArc));
 
-    if (hList) {
-        LST2_M_DynamicInitAnchor(&hList->m_hArc);
-    }
+    if (hList) LST2_M_DynamicInitAnchor(&hList->m_hArc) ;
     return (hList);
 }
 

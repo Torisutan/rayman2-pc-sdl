@@ -396,9 +396,8 @@ extern unsigned long g_ulSpoMask;
 /* 0x0047AC90 */
 void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
 {
-    HIE_tdstSuperObject *hSuperObjectHit;
-    HIE_tdstSuperObject *hSaveSO;
-    HIE_tdstSuperObject *hCurrentPerso;
+    HIE_tdxHandleToSuperObject						hSuperObjectHit,hSaveSO;
+    HIE_tdxHandleToSuperObject						hCurrentPerso;
     SECT_tdxHandleOfElementLstCharacter            hCharacterList;
     HIE_tdstSuperObject *hSector1;
     HIE_tdstSuperObject *hSector;
@@ -461,12 +460,12 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
 
         if (hCurrentPerso != hSender)
         {
-            if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & GAM_C_CustBitRayHit) != 0 &&
-                (fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso,StandardGame))))
+            if ( (fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & GAM_C_CustBitRayHit) &&
+                (fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso,StandardGame))) )
             {
-                if (HIE_bIntersectSegmentWithFirstSuperObject(&g_stCollideParameterPoint, &g_stCollideParameterVector, hCurrentPerso, &g_stCollideResultPoint, &g_stCollideResultVector, &hSuperObjectHit))
+                if (HIE_bIntersectSegmentWithFirstSuperObject (&g_stCollideParameterPoint, &g_stCollideParameterVector,hCurrentPerso,&g_stCollideResultPoint, &g_stCollideResultVector, &hSuperObjectHit))
                 {
-                    bDynamCollide = 1;
+                    bDynamCollide = TRUE;
 
                     while (HIE_fn_bIsSuperObjectValid (hSuperObjectHit) && HIE_fn_ulGetSuperObjectType(hSuperObjectHit)!=HIE_C_ulActor)
                     {
@@ -474,7 +473,7 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
                         hSuperObjectHit = HIE_fn_hGetSuperObjectFather(hSuperObjectHit);
                     }
 
-                    if (hSuperObjectHit != NULL)
+                    if (HIE_fn_bIsSuperObjectValid (hSuperObjectHit))
                         g_hSuperObjectHit = hSuperObjectHit;
                 }
             }
@@ -499,10 +498,10 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
                 hCurrentPerso = SECT_GetCharacterInList(hCharacterList);
                 if (hCurrentPerso != hSender)
                 {
-                    if ((fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & GAM_C_CustBitRayHit) != 0 &&
-                        (fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso,StandardGame))))
+                    if ( (fn_ulStandardGameGetCustomBitsSO(hCurrentPerso) & GAM_C_CustBitRayHit) &&
+                        (fn_bf1StandardGameGetIsActive(M_GetMSHandle(hCurrentPerso,StandardGame))) )
                     {
-                        if (HIE_bIntersectSegmentWithFirstSuperObject(&g_stCollideParameterPoint, &g_stCollideParameterVector, hCurrentPerso, &g_stCollideResultPoint, &g_stCollideResultVector, &hSuperObjectHit))
+                        if (HIE_bIntersectSegmentWithFirstSuperObject (&g_stCollideParameterPoint, &g_stCollideParameterVector,hCurrentPerso,&g_stCollideResultPoint, &g_stCollideResultVector, &hSuperObjectHit))
                         {
 
                             while (HIE_fn_bIsSuperObjectValid (hSuperObjectHit) && HIE_fn_ulGetSuperObjectType(hSuperObjectHit)!=HIE_C_ulActor)
@@ -511,7 +510,7 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
                                 hSuperObjectHit = HIE_fn_hGetSuperObjectFather(hSuperObjectHit);
                             }
 
-                            if (hSuperObjectHit != NULL)
+                            if (HIE_fn_bIsSuperObjectValid (hSuperObjectHit))
                                 g_hSuperObjectHit = hSuperObjectHit;
                         }
                     }
@@ -525,133 +524,139 @@ void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
 tdstNodeInterpret *__cdecl fn_p_stCode4VitessePadAnalogique(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
+  enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree - 1);
+  switch(eFuncId)
+  {
+	case eFunc_VitessePadAnalogique:
+	  {
+		long				lSpeedFromIA;
+		MTH_tdxReal			xXvalue,
+							xYvalue,
+							xSpeedX,
+							xSpeedY;
+		MTH3D_tdstVector	stSpeedVector;
 
-    switch (eFuncId)
-    {
-    case eFunc_VitessePadAnalogique:
-        {
-            long                  lSpeedFromIA;
-            MTH_tdxReal           xXvalue, xYvalue, xSpeedX, xSpeedY;
-            MTH3D_tdstVector      stSpeedVector;
+		M_EvalNextParameter(p_stValue);
+		xYvalue = MTH_M_xNeg( M_ReturnParam_xValue(p_stValue) );
 
-            M_EvalNextParameter(p_stValue);
-            xYvalue = MTH_M_xNeg( M_ReturnParam_xValue(p_stValue) );
+		M_EvalNextParameter(p_stValue);
+		xXvalue = MTH_M_xNeg( M_ReturnParam_xValue(p_stValue) );
 
-            M_EvalNextParameter(p_stValue);
-            xXvalue = MTH_M_xNeg( M_ReturnParam_xValue(p_stValue) );
+		M_EvalNextParameter(p_stValue);
+		lSpeedFromIA = M_ReturnParam_lValue(p_stValue);
 
-            M_EvalNextParameter(p_stValue);
-            lSpeedFromIA = M_ReturnParam_lValue(p_stValue);
+		xSpeedX = MTH_M_xMul( lSpeedFromIA, MTH_M_xDiv( xXvalue, 100 ) );
 
-            xSpeedX = MTH_M_xMul( lSpeedFromIA, MTH_M_xDiv( xXvalue, 100 ) );
+		xSpeedY = MTH_M_xMul( lSpeedFromIA, MTH_M_xDiv( xYvalue, 100 ) );
 
-            xSpeedY = MTH_M_xMul( lSpeedFromIA, MTH_M_xDiv( xYvalue, 100 ) );
+		MTH3D_M_vNullVector( &stSpeedVector );
+		MTH3D_M_vSetXofVector( &stSpeedVector, xSpeedX );
+		MTH3D_M_vSetZofVector( &stSpeedVector, xSpeedY );
+		MTH3D_M_vNormalizeVector( &stSpeedVector, &stSpeedVector )
+		MTH3D_M_vMulScalarVector( &stSpeedVector, lSpeedFromIA, &stSpeedVector );
 
-            MTH3D_M_vNullVector( &stSpeedVector );
-            MTH3D_M_vSetXofVector( &stSpeedVector, xSpeedX );
-            MTH3D_M_vSetZofVector( &stSpeedVector, xSpeedY );
-            MTH3D_M_vNormalizeVector( &stSpeedVector, &stSpeedVector );
-            MTH3D_M_vMulScalarVector( &stSpeedVector, lSpeedFromIA, &stSpeedVector );
+		M_Full_GetSetParam_p_stVertex( p_stValue, &stSpeedVector );
+	  }
+	  return p_stTree;
+	  break;
 
-            M_Full_GetSetParam_p_stVertex( p_stValue, &stSpeedVector );
-        }
-        return p_stTree;
+	default:
+		break;
 
-    default:
-        break;
-    }
-    return(p_stTree);
+  }
+
+  return(p_stTree);
+
 }
 
 /* 0x00474B60 */
 tdstNodeInterpret *__cdecl fn_p_stCode4LitCentreZDx(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hPerso;
-    ACP_tdxHandleOfObject hGeoObj;
-    long                  lZoneNumber;
-    MTH3D_tdstVector      stVectorMin,
-                          stVectorMax;
-    ACP_tdxIndex          xMaxPoint,
-                          xMinPoint;
+  tdstGetSetParam				stParam;
+  HIE_tdxHandleToSuperObject	hPerso;
+  ACP_tdxHandleOfObject			hGeoObj;
+  long							lZoneNumber;
+  MTH3D_tdstVector				stVectorMin,
+								stVectorMax;
+  ACP_tdxIndex					xMaxPoint,
+								xMinPoint;
 
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
+  enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hPerso);
+   fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hPerso);
 
-    M_EvalNextParameter( &stParam );
-    lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
+  M_EvalNextParameter( &stParam );
+  lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
 
-    switch( eFuncId )
-    {
-    case eFunc_LitCentreZDM:
+  switch( eFuncId )
+  {
+	case eFunc_LitCentreZDM:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitCentreZDE:
+	case eFunc_LitCentreZDE:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitCentreZDD:
+	case eFunc_LitCentreZDD:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    default:
+	default:
 
-          M_AIFatalError(E_uwAIFatalNotValidFunction);
-          return(p_stTree);
-          break;
-    }
+		  M_AIFatalError(E_uwAIFatalNotValidFunction);
+		  return(p_stTree);
+		  break;
+  }
 
-    if( hGeoObj )
-    {
-        switch( *hGeoObj->d_xListOfElementsTypes )
-        {
-          case GEO_C_xElementPoints:
-          case GEO_C_xElementSpheres:
-              {
+  if( hGeoObj )
+  {
+	switch( *hGeoObj->d_xListOfElementsTypes )
+	{
+	  case GEO_C_xElementPoints:
+	  case GEO_C_xElementSpheres:
+		  {
 
-                M_Full_GetSetParam_p_stVertex( p_stValue, &hGeoObj->d_stListOfPoints[0] );
-              }
-              break;
+			M_Full_GetSetParam_p_stVertex( p_stValue, &hGeoObj->d_stListOfPoints[0] );
+		  }
+		  break;
 
-          case GEO_C_xElementAlignedBoxes:
-              {
+	  case GEO_C_xElementAlignedBoxes:
+		  {
 
-                GEO_vGetMinMaxPointOfIndexedAlignedBox( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
+			GEO_vGetMinMaxPointOfIndexedAlignedBox( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
 
-                GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
-                GEO_vGetPointOfObject( hGeoObj, &stVectorMax, xMaxPoint );
+			GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
+			GEO_vGetPointOfObject( hGeoObj, &stVectorMax, xMaxPoint );
 
-                MTH3D_M_vMiddleVector( &stVectorMin, &stVectorMin, &stVectorMax );
+			MTH3D_M_vMiddleVector( &stVectorMin, &stVectorMin, &stVectorMax );
 
-                M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
-              }
-              break;
+			M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
+		  }
+		  break;
 
-          default:
-              {
+	  default:
+		  {
 
-                MTH3D_M_vNullVector( &stVectorMin );
-                M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
-              }
-              break;
-        }
-    }
-    else
-    {
+			MTH3D_M_vNullVector( &stVectorMin );
+			M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
+		  }
+		  break;
+	}
+  }
+  else
+  {
 
-        MTH3D_M_vNullVector( &stVectorMin );
-        M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
-    }
+	  MTH3D_M_vNullVector( &stVectorMin );
+	  M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
+  }
 
-    return(p_stTree);
+  return(p_stTree);
 
 }
 
@@ -659,90 +664,90 @@ tdstNodeInterpret *__cdecl fn_p_stCode4LitCentreZDx(
 tdstNodeInterpret *__cdecl fn_p_stCode4LitDimensionZDx(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hPerso;
-    ACP_tdxHandleOfObject hGeoObj;
-    long                  lZoneNumber;
-    MTH3D_tdstVector      stVectorMin,
-                          stVectorMax;
-    ACP_tdxIndex          xMaxPoint,
-                          xMinPoint;
+  tdstGetSetParam				stParam;
+  HIE_tdxHandleToSuperObject	hPerso;
+  ACP_tdxHandleOfObject			hGeoObj;
+  long							lZoneNumber;
+  MTH3D_tdstVector				stVectorMin,
+								stVectorMax;
+  ACP_tdxIndex					xMaxPoint,
+								xMinPoint;
 
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
+  enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hPerso);
+   fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hPerso);
 
-    M_EvalNextParameter( &stParam );
-    lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
+  M_EvalNextParameter( &stParam );
+  lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
 
-    switch( eFuncId )
-    {
-    case eFunc_LitDimensionZDM:
+  switch( eFuncId )
+  {
+	case eFunc_LitDimensionZDM:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitDimensionZDE:
+	case eFunc_LitDimensionZDE:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitDimensionZDD:
+	case eFunc_LitDimensionZDD:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    default:
-        {
+	default:
+		{
 
-          M_AIFatalError(E_uwAIFatalNotValidFunction);
-          return(p_stTree);
-          break;
-        }
-    }
+		  M_AIFatalError(E_uwAIFatalNotValidFunction);
+		  return(p_stTree);
+		  break;
+		}
+  }
 
-    if( hGeoObj )
-    {
-        switch( *hGeoObj->d_xListOfElementsTypes )
-        {
-          case GEO_C_xElementSpheres:
-              {
-                MTH_tdxReal xRadius;
-                xRadius = GEO_xGetRadiusOfIndexedSphere(hGeoObj, 0, 0);
-                MTH3D_M_vSetVectorElements(&stVectorMin, xRadius, xRadius, xRadius);
-              }
-              break;
+  if( hGeoObj )
+  {
+	switch( *hGeoObj->d_xListOfElementsTypes )
+	{
+	  case GEO_C_xElementSpheres:
+		  {
+			MTH_tdxReal xRadius;
+			xRadius = GEO_xGetRadiusOfIndexedSphere(hGeoObj, 0, 0);
+			MTH3D_M_vSetVectorElements(&stVectorMin, xRadius, xRadius, xRadius);
+		  }
+		  break;
 
-          case GEO_C_xElementAlignedBoxes:
-              {
+	  case GEO_C_xElementAlignedBoxes:
+		  {
 
-                GEO_vGetMinMaxPointOfIndexedAlignedBox( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
+			GEO_vGetMinMaxPointOfIndexedAlignedBox( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
 
-                GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
-                GEO_vGetPointOfObject( hGeoObj, &stVectorMax, xMaxPoint );
+			GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
+			GEO_vGetPointOfObject( hGeoObj, &stVectorMax, xMaxPoint );
 
-                MTH3D_M_vSetVectorElements(&stVectorMin,
-                                            MTH_M_xAbs(MTH_M_xSub(stVectorMin.xX,stVectorMax.xX)),
-                                            MTH_M_xAbs(MTH_M_xSub(stVectorMin.xY,stVectorMax.xY)),
-                                            MTH_M_xAbs(MTH_M_xSub(stVectorMin.xZ,stVectorMax.xZ)));
-              }
-              break;
+			MTH3D_M_vSetVectorElements(&stVectorMin,
+										MTH_M_xAbs(MTH_M_xSub(stVectorMin.xX,stVectorMax.xX)),
+										MTH_M_xAbs(MTH_M_xSub(stVectorMin.xY,stVectorMax.xY)),
+										MTH_M_xAbs(MTH_M_xSub(stVectorMin.xZ,stVectorMax.xZ)));
+		  }
+		  break;
 
-          default:
-              {
+	  default:
+		  {
 
-                MTH3D_M_vNullVector( &stVectorMin );
-              }
-              break;
-        }
-    }
-    else
-    {
-        MTH3D_M_vNullVector( &stVectorMin );
-    }
+			MTH3D_M_vNullVector( &stVectorMin );
+		  }
+		  break;
+	}
+  }
+  else
+  {
+	  MTH3D_M_vNullVector( &stVectorMin );
+  }
 
-    M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
-    return(p_stTree);
+  M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
+  return(p_stTree);
 
 }
 
@@ -750,123 +755,124 @@ tdstNodeInterpret *__cdecl fn_p_stCode4LitDimensionZDx(
 tdstNodeInterpret *__cdecl fn_p_stCode4LitAxeZDx(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hPerso;
-    ACP_tdxHandleOfObject hGeoObj;
-    long                  lZoneNumber,
-                          lLocalGlobal;
-    MTH_tdxReal           fMinX,
-                          fMinY,
-                          fMinZ,
-                          fMaxX,
-                          fMaxY,
-                          fMaxZ;
-    MTH3D_tdstVector      stVectorMin,
-                          stVectorMax,
-                          stAxisVector;
-    ACP_tdxIndex          xMaxPoint,
-                          xMinPoint;
+  tdstGetSetParam				stParam;
+  HIE_tdxHandleToSuperObject	hPerso;
+  ACP_tdxHandleOfObject			hGeoObj;
+  long							lZoneNumber,
+								lLocalGlobal;
+  MTH_tdxReal					fMinX,
+								fMinY,
+								fMinZ,
+								fMaxX,
+								fMaxY,
+								fMaxZ;
+  MTH3D_tdstVector				stVectorMin,
+								stVectorMax,
+								stAxisVector;
+  ACP_tdxIndex					xMaxPoint,
+								xMinPoint;
 
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
+  enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hPerso);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hPerso);
 
-    M_EvalNextParameter( &stParam );
-    lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
+  M_EvalNextParameter( &stParam );
+  lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
 
-    M_EvalNextParameter(p_stValue);
-    lLocalGlobal = M_GetSetParam_lValue(p_stValue);
+  M_EvalNextParameter(p_stValue);
+  lLocalGlobal = M_GetSetParam_lValue(p_stValue);
 
-    switch( eFuncId )
-    {
-    case eFunc_LitAxeZDM:
+  switch( eFuncId )
+  {
+	case eFunc_LitAxeZDM:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitAxeZDE:
+	case eFunc_LitAxeZDE:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitAxeZDD:
+	case eFunc_LitAxeZDD:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    default:
-        {
+	default:
+		{
 
-          M_AIFatalError(E_uwAIFatalNotValidFunction);
-          return(p_stTree);
-          break;
-        }
-    }
+		  M_AIFatalError(E_uwAIFatalNotValidFunction);
+		  return(p_stTree);
+		  break;
+		}
+  }
 
-    MTH3D_M_vNullVector( &stAxisVector );
+  MTH3D_M_vNullVector( &stAxisVector );
 
-    if( hGeoObj )
-    {
-        switch( *hGeoObj->d_xListOfElementsTypes )
-        {
-          case GEO_C_xElementAlignedBoxes:
-              {
+  if( hGeoObj )
+  {
+	switch( *hGeoObj->d_xListOfElementsTypes )
+	{
+	  case GEO_C_xElementAlignedBoxes:
+		  {
 
-                GEO_vGetMinMaxPointOfIndexedAlignedBox( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
+			GEO_vGetMinMaxPointOfIndexedAlignedBox( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
 
-                GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
-                GEO_vGetPointOfObject( hGeoObj, &stVectorMax, xMaxPoint );
+			GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
+			GEO_vGetPointOfObject( hGeoObj, &stVectorMax, xMaxPoint );
 
-                MTH3D_M_vGetVectorElements(&fMinX,&fMinY,&fMinZ,&stVectorMin);
-                MTH3D_M_vGetVectorElements(&fMaxX,&fMaxY,&fMaxZ,&stVectorMax);
+			MTH3D_M_vGetVectorElements(&fMinX,&fMinY,&fMinZ,&stVectorMin);
+			MTH3D_M_vGetVectorElements(&fMaxX,&fMaxY,&fMaxZ,&stVectorMax);
 
-                fMaxX -= fMinX;
-                fMaxY -= fMinY;
-                fMaxZ -= fMinZ;
+			fMaxX -= fMinX;
+			fMaxY -= fMinY;
+			fMaxZ -= fMinZ;
 
-                if ( fMaxX>fMaxY && fMaxX>fMaxZ )
-                {
-                    MTH3D_M_vSetXofVector( &stAxisVector, MTH_C_ONE );
-                }
+			if ( fMaxX>fMaxY && fMaxX>fMaxZ )
+			{
+				MTH3D_M_vSetXofVector( &stAxisVector, MTH_C_ONE );
+			}
 
-                if ( fMaxY>fMaxX && fMaxY>fMaxZ )
-                {
-                    MTH3D_M_vSetYofVector( &stAxisVector, MTH_C_ONE );
-                }
+			if ( fMaxY>fMaxX && fMaxY>fMaxZ )
+			{
+				MTH3D_M_vSetYofVector( &stAxisVector, MTH_C_ONE );
+			}
 
-                if ( fMaxZ>fMaxX && fMaxZ>fMaxY )
-                {
-                    MTH3D_M_vSetZofVector( &stAxisVector, MTH_C_ONE );
-                }
-              }
-              break;
+			if ( fMaxZ>fMaxX && fMaxZ>fMaxY )
+			{
+				MTH3D_M_vSetZofVector( &stAxisVector, MTH_C_ONE );
+			}
+		  }
+		  break;
 
-          default:
-              {
+	  default:
+		  {
 
-                MTH3D_M_vNullVector( &stVectorMin );
-              }
-              break;
-        }
-    }
-    else
-    {
+			MTH3D_M_vNullVector( &stVectorMin );
+		  }
+		  break;
+	}
+  }
+  else
+  {
 
-      MTH3D_M_vNullVector( &stVectorMin );
-    }
+	MTH3D_M_vNullVector( &stVectorMin );
+  }
 
-    if ( lLocalGlobal == TRUE )
-    {
-      GEO_tdxHandleToMatrix hMatrix;
+  if ( lLocalGlobal == TRUE )
+  {
+	GEO_tdxHandleToMatrix hMatrix;
 
-      hMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObjPerso);
+	hMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObjPerso);
 
-      POS_fn_vRotateVector(&stAxisVector,hMatrix, &stAxisVector);
-    }
+	POS_fn_vRotateVector(&stAxisVector,hMatrix, &stAxisVector);
+  }
 
-    M_Full_GetSetParam_p_stVertex( p_stValue, &stAxisVector );
+  M_Full_GetSetParam_p_stVertex( p_stValue, &stAxisVector );
 
-    return(p_stTree);
+  return(p_stTree);
+
 }
 
 /* 0x004750F0 */
@@ -987,71 +993,71 @@ tdstNodeInterpret *__cdecl fn_p_stCode4VecteurPointAxe(
 tdstNodeInterpret *__cdecl fn_p_stCode4LitPositionZDx(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hPerso;
-    ACP_tdxHandleOfObject hGeoObj;
-    long                  lZoneNumber;
-    MTH3D_tdstVector      stVectorMin;
-    ACP_tdxIndex          xMaxPoint,
-                          xMinPoint;
+  tdstGetSetParam				stParam;
+  HIE_tdxHandleToSuperObject	hPerso;
+  ACP_tdxHandleOfObject			hGeoObj;
+  long							lZoneNumber;
+  MTH3D_tdstVector				stVectorMin;
+  ACP_tdxIndex					xMaxPoint,
+								xMinPoint;
 
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
+  enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hPerso);
+  fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hPerso);
 
-    M_EvalNextParameter( &stParam );
-    lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
+  M_EvalNextParameter( &stParam );
+  lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
 
-    switch( eFuncId )
-    {
-    case eFunc_LitPositionZDM:
+  switch( eFuncId )
+  {
+	case eFunc_LitPositionZDM:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdm, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitPositionZDE:
+	case eFunc_LitPositionZDE:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZde, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    case eFunc_LitPositionZDD:
+	case eFunc_LitPositionZDD:
 
-          hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
-          break;
+		  hGeoObj = fn_hGetGeometricZdxOfTypeAtIndex( C_ucTypeZdd, (unsigned short)(lZoneNumber-1), hPerso );
+		  break;
 
-    default:
-        {
+	default:
+		{
 
-          M_AIFatalError(E_uwAIFatalNotValidFunction);
-          return(p_stTree);
-          break;
-        }
-    }
+		  M_AIFatalError(E_uwAIFatalNotValidFunction);
+		  return(p_stTree);
+		  break;
+		}
+  }
 
-    if( hGeoObj )
-    {
-        switch( *hGeoObj->d_xListOfElementsTypes )
-        {
-        case GEO_C_xElementPoints:
-        case GEO_C_xElementSpheres:
-            M_Full_GetSetParam_p_stVertex( p_stValue, &hGeoObj->d_stListOfPoints[0] );
-            return(p_stTree);
-            break;
+	if( hGeoObj )
+	{
+		switch( *hGeoObj->d_xListOfElementsTypes )
+		{
+		case GEO_C_xElementPoints:
+		case GEO_C_xElementSpheres:
+			M_Full_GetSetParam_p_stVertex( p_stValue, &hGeoObj->d_stListOfPoints[0] );
+			return(p_stTree);
+			break;
 
-        case GEO_C_xElementAlignedBoxes:
-        case GEO_C_xElementCones:
+		case GEO_C_xElementAlignedBoxes:
+		case GEO_C_xElementCones:
 
-            GEO_vGetMinMaxPointOfIndexedAlignedBox ( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
+			GEO_vGetMinMaxPointOfIndexedAlignedBox ( hGeoObj, 0, 0, &xMinPoint, &xMaxPoint );
 
-            GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
+			GEO_vGetPointOfObject( hGeoObj, &stVectorMin, xMinPoint );
 
-            M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
-            return(p_stTree);
-            break;
-        }
-    }
+			M_Full_GetSetParam_p_stVertex( p_stValue, &stVectorMin );
+			return(p_stTree);
+			break;
+		}
+	}
 
-    return(p_stTree);
+	return(p_stTree);
 
 }
 
@@ -1059,31 +1065,45 @@ tdstNodeInterpret *__cdecl fn_p_stCode4LitPositionZDx(
 tdstNodeInterpret *__cdecl fn_p_stCode4VitesseHorizontaleDuPerso(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    DNM_tdstReport      *p_stDynamReport;
-    MTH_tdxReal          xValue = 0;
+  DNM_tdstReport *p_stDynamReport;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+  MTH_tdxReal xValue = 0;
 
-    if ((p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso)) == NULL)
-        return p_stTree;
+  enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    switch (eFuncId)
-    {
-    case eFunc_VitesseHorizontaleDuPerso:
-        M_Full_GetSetParam_Float(p_stValue, xValue);
-        return p_stTree;
+  HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+  fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    case eFunc_VitesseVerticaleDuPerso:
-        M_Full_GetSetParam_Float(p_stValue, xValue);
-        return p_stTree;
+  if ( (p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso)) == NULL )
+  {
+	return p_stTree;
+  }
 
-    default:
-        M_AIFatalError(E_uwAIFatalNotValidFunction);
-        return p_stTree;
-    }
+  switch(eFuncId)
+  {
+	case eFunc_VitesseHorizontaleDuPerso:
+		{
+
+		  M_Full_GetSetParam_Float(p_stValue, xValue );
+		  return(p_stTree);
+		  break;
+		}
+
+	case eFunc_VitesseVerticaleDuPerso:
+		{
+
+		  M_Full_GetSetParam_Float(p_stValue, xValue );
+		  return(p_stTree);
+		  break;
+		}
+
+	default:
+		break;
+  }
+
+  M_AIFatalError(E_uwAIFatalNotValidFunction);
+
+  return(p_stTree);
 }
 
 extern int		TEXT_gai_IntParameters[10];
@@ -1096,9 +1116,10 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
 {
     tdstGetSetParam    stParam;
     long                  lEvent = 0;
-    struct tdstEngineObject_ *p_stEngineObject = NULL;
-    HIE_tdstSuperObject  *p_SuperObjPersoGenerated = NULL, *p_SuperObjPersoTreated = NULL;
-    void                 *h_Dynam = NULL;
+    tdstEngineObject              *p_stEngineObject        = NULL ;
+    HIE_tdxHandleToSuperObject    p_SuperObjPersoGenerated = NULL ,
+    p_SuperObjPersoTreated   = NULL;
+    MS_tdxHandleToDynam           h_Dynam                  = NULL ;
     POS_tdstCompletePosition *hPersoGlobalMatrix = NULL;
     tdstTfmtStatus        stStatus;
     MTH3D_tdstVector      stVertex, stTextPosition;
@@ -1112,11 +1133,11 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
     char                  asz_Num[20];
     unsigned char         ucPersoId, ucNumberOfCurrentTextAffiche = 0, ucDelayId;
     short                 wPositionInString = 0;
-    unsigned char         bFirstTime = TRUE;
+    ACP_tdxBool bFirstTime  = TRUE ;
 
     ucPersoId = (unsigned char) M_ucVarIdInterpret(p_stTree);
     M_EvalNextParameter(&stParam);
-    p_SuperObjPersoTreated = M_GetSetParam_p_stEngineObjValue(&stParam) ? (HIE_tdstSuperObject *)M_GetSetParam_p_stSupObjValue(&stParam) : NULL;
+    p_SuperObjPersoTreated = M_GetSetParam_p_stEngineObjValue(&stParam) ? M_GetSetParam_p_stSupObjValue(&stParam) : NULL;
 
     M_EvalNextParameter(&stParam);
     p_stEngineObject = M_GetSetParam_p_stEngineObjValue(&stParam);
@@ -1156,6 +1177,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
         M_Full_GetSetParam_Integer(p_stValue, lEvent );
         return fn_p_stSkipThisArgument(p_stTree) ;
     }
+    SAF_M_AssertWithMsg(strlen(p_szString) < sizeof(szCopy),  "Erreur Interne: la fonction ne peut traiter une chaine aussi longue");
 
     strcpy(szCopy, p_szString);
 
@@ -1267,7 +1289,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                     {
                         wPositionInString = -1;
                         lEvent = TFMT_wPositionModulesAccordingToText2(&stStatus, p_SuperObjPersoGenerated, p_szString, lStart, lEnd, &bFirstTime, &wPositionInString, &ulDelay);
-                        wPositionInString = (short)strlen(p_szString);
+                        wPositionInString = strlen(p_szString);
                     }
                     else
                     {
@@ -1277,16 +1299,16 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                     if( ulDelay != ulTmpDelay )
                     {
                         if((int) ulDelay < 0)
-                            ulDelay = (unsigned long)(-((int)ulDelay));
+                            ulDelay = -((int)ulDelay);
                         else
-                            g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay = ulDelay;
+                            g_stInfoTextAffiche[ ucNumberOfCurrentTextAffiche ].ulCurrentDelay = ulDelay;
                     }
 
-                    TEXT_vComputeLengthOgString(p_szString, &stStatus);
+                    TEXT_vComputeLengthOgString(p_szString,&stStatus);
 
-                    h_Dynam = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_SuperObjPersoGenerated)))->h_Dynam;
+                    h_Dynam = M_GetMSHandle(p_SuperObjPersoGenerated,Dynam);
 
-                    hPersoGlobalMatrix = (POS_tdstCompletePosition *)HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObjPersoGenerated);
+                    hPersoGlobalMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(p_SuperObjPersoGenerated);
 
                     if(TEXT_gc_ViewportFixed)
                     {
@@ -1341,7 +1363,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                     POS_fn_vSetTranslationVector(hPersoGlobalMatrix, &stVertex);
                     if ( h_Dynam )
                     {
-                        struct DNM_stDynamics *p_stDynamics = fn_p_stDynamGetDynamics(h_Dynam);   /* 0x419B90 */
+                        DNM_tdstDynamics *p_stDynamics = fn_p_stDynamGetDynamics(h_Dynam);   /* 0x419B90 */
                         MEC_vInitTranslation( p_stDynamics, p_SuperObjPersoGenerated, &stVertex );
                     }
 
@@ -1383,7 +1405,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
             if( ulDelay != ulTmpDelay )
             {
                 if((int) ulDelay < 0)
-                    ulDelay = (unsigned long)(-((int)ulDelay));
+                    ulDelay = -((int)ulDelay);
                 else
                     g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay = ulDelay;
             }
@@ -1400,7 +1422,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                 if( ulCptDelay != ulTmpDelay )
                 {
                     if((int) ulCptDelay < 0)
-                        ulCptDelay = (unsigned long)(-((int)ulCptDelay));
+                        ulCptDelay = -((int)ulCptDelay);
                     else
                         g_stInfoTextAffiche[ucNumberOfCurrentTextAffiche].ulCurrentDelay = ulCptDelay;
                     ulDelay = ulCptDelay;
@@ -1432,55 +1454,59 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PointsDair(
 	tdstGetSetParam stParam;
 	enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
-    switch (eFuncId)
-    {
-    case eFunc_LitPointsDair:
-        xValue = stExtendDatas4Ray.xAirPoints4Ray;
-        break;
+	switch(eFuncId)
+	{
+		case eFunc_LitPointsDair:
 
-    case eFunc_LitPointsDairMax:
-        xValue = stExtendDatas4Ray.xAirPointsMax4Ray;
-        break;
+			xValue = stExtendDatas4Ray.xAirPoints4Ray;
+			break;
 
-    case eFunc_EnleveEtLitPointsDair:
-        xSign = MTH_C_MinusONE;
+		case eFunc_LitPointsDairMax:
 
-    case eFunc_AjouteEtLitPointsDair:
-        {
+			xValue = stExtendDatas4Ray.xAirPointsMax4Ray;
+			break;
 
-            M_EvalNextParameter( &stParam );
-            xNumberOfAirPoints = MTH_M_xMul(xSign, M_ReturnParam_xValue( &stParam ));
+		case eFunc_EnleveEtLitPointsDair:
+			xSign = MTH_C_MinusONE;
 
-            xValue = MTH_M_xAdd(stExtendDatas4Ray.xAirPoints4Ray, xNumberOfAirPoints);
+		case eFunc_AjouteEtLitPointsDair:
+			{
 
-            if (MTH_M_bGreater(xValue, stExtendDatas4Ray.xAirPointsMax4Ray))
-                xValue = stExtendDatas4Ray.xAirPointsMax4Ray;
-            else if (MTH_M_bLessZero(xValue))
-                xValue = MTH_C_ZERO;
+				M_EvalNextParameter( &stParam );
+				SAF_M_AssertWithMsg(MTH_M_bGreaterEqual(M_ReturnParam_xValue( &stParam ), MTH_C_ZERO), "On ne peut manipuler que des points d'air positifs!");
+				xNumberOfAirPoints = MTH_M_xMul(xSign, M_ReturnParam_xValue( &stParam ));
 
-            stExtendDatas4Ray.xAirPoints4Ray = xValue;
-        }
-        break;
+				xValue = MTH_M_xAdd(stExtendDatas4Ray.xAirPoints4Ray, xNumberOfAirPoints);
 
-    case eFunc_EnleveEtLitPointsDairMax:
-        xSign = MTH_C_MinusONE;
+				if ( MTH_M_bGreater(xValue, stExtendDatas4Ray.xAirPointsMax4Ray) )
+					xValue = stExtendDatas4Ray.xAirPointsMax4Ray;
+				else if ( MTH_M_bLessZero(xValue) )
+					xValue = MTH_C_ZERO;
 
-    case eFunc_AjouteEtLitPointsDairMax:
-        {
+				stExtendDatas4Ray.xAirPoints4Ray = xValue;
+			}
+			break;
 
-            M_EvalNextParameter( &stParam );
-            xNumberOfAirPoints = MTH_M_xMul(xSign, M_ReturnParam_xValue( &stParam ));
+		case eFunc_EnleveEtLitPointsDairMax:
+			xSign = MTH_C_MinusONE;
 
-            xValue = MTH_M_xAdd(stExtendDatas4Ray.xAirPointsMax4Ray, xNumberOfAirPoints);
+		case eFunc_AjouteEtLitPointsDairMax:
+			{
 
-            if (MTH_M_bLessZero(xValue))
-                xValue = MTH_C_ZERO;
-            if (MTH_M_bLess(xValue, stExtendDatas4Ray.xAirPoints4Ray))
-                stExtendDatas4Ray.xAirPoints4Ray = xValue;
+				M_EvalNextParameter( &stParam );
+				SAF_M_AssertWithMsg(MTH_M_bGreaterEqual(M_ReturnParam_xValue( &stParam ), MTH_C_ZERO), "On ne peut manipuler que des points d'air positifs!");
+				xNumberOfAirPoints = MTH_M_xMul(xSign, M_ReturnParam_xValue( &stParam ));
 
-            stExtendDatas4Ray.xAirPointsMax4Ray = xValue;
-        }
-        break;
+				xValue = MTH_M_xAdd(stExtendDatas4Ray.xAirPointsMax4Ray, xNumberOfAirPoints);
+
+				if ( MTH_M_bLessZero(xValue) )
+					xValue = MTH_C_ZERO;
+				if ( MTH_M_bLess(xValue, stExtendDatas4Ray.xAirPoints4Ray) )
+					stExtendDatas4Ray.xAirPoints4Ray = xValue;
+
+				stExtendDatas4Ray.xAirPointsMax4Ray = xValue;
+			}
+			break;
 
 		default:
 			  return(p_stTree);
@@ -1500,66 +1526,82 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PointsDeMagie(
   tdstGetSetParam stParam		;
   enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    switch (eFuncId)
-    {
-    case eFunc_LitPointsDeMagie:
-        lValue = stExtendDatas4Ray.iMagicPoints4Ray;
-        break;
+  switch(eFuncId)
+  {
+	case eFunc_LitPointsDeMagie:
 
-    case eFunc_LitPointsDeMagieMax:
-        lValue = stExtendDatas4Ray.iMagicPointsMax4Ray;
-        break;
+	  lValue = stExtendDatas4Ray.iMagicPoints4Ray;
+	  break;
 
-    case eFunc_AjouteEtLitPointsDeMagie:
-        {
+	case eFunc_LitPointsDeMagieMax:
 
-            M_EvalNextParameter( &stParam );
+	  lValue = stExtendDatas4Ray.iMagicPointsMax4Ray;
+	  break;
 
-            lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
+	case eFunc_AjouteEtLitPointsDeMagie:
+		{
 
-            stExtendDatas4Ray.iMagicPoints4Ray += lNumberOfMagicPoints;
+		  M_EvalNextParameter( &stParam );
 
-            if (stExtendDatas4Ray.iMagicPoints4Ray > stExtendDatas4Ray.iMagicPointsMax4Ray)
-                stExtendDatas4Ray.iMagicPoints4Ray = stExtendDatas4Ray.iMagicPointsMax4Ray;
+		  lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
+		  SAF_M_AssertWithMsg(lNumberOfMagicPoints >= 0, "On ne peut manipuler que des points de magie positifs!");
 
-            lValue = stExtendDatas4Ray.iMagicPoints4Ray;
-        }
-        break;
+		  stExtendDatas4Ray.iMagicPoints4Ray += lNumberOfMagicPoints;
 
-    case eFunc_AjouteEtLitPointsDeMagieMax:
-        {
-            M_EvalNextParameter( &stParam );
-            lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
-            stExtendDatas4Ray.iMagicPointsMax4Ray += lNumberOfMagicPoints;
+		  if ( stExtendDatas4Ray.iMagicPoints4Ray > stExtendDatas4Ray.iMagicPointsMax4Ray )
+			  stExtendDatas4Ray.iMagicPoints4Ray = stExtendDatas4Ray.iMagicPointsMax4Ray;
 
-            lValue = stExtendDatas4Ray.iMagicPointsMax4Ray;
-        }
-        break;
+		  lValue = stExtendDatas4Ray.iMagicPoints4Ray;
+		}
+		break;
 
-    case eFunc_EnleveEtLitPointsDeMagie:
-        {
-            M_EvalNextParameter( &stParam );
-            lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
+	case eFunc_AjouteEtLitPointsDeMagieMax:
+		{
 
-            stExtendDatas4Ray.iMagicPoints4Ray -= lNumberOfMagicPoints;
+		  M_EvalNextParameter( &stParam );
 
-            if (stExtendDatas4Ray.iMagicPoints4Ray < 0)
-                stExtendDatas4Ray.iMagicPoints4Ray = 0;
-            lValue = stExtendDatas4Ray.iMagicPoints4Ray;
-        }
-        break;
+		  lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
+		  SAF_M_AssertWithMsg(lNumberOfMagicPoints >= 0, "On ne peut manipuler que des points de magie positifs!");
 
-    case eFunc_EnleveEtLitPointsDeMagieMax:
-        {
-            M_EvalNextParameter( &stParam );
-            lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
-            stExtendDatas4Ray.iMagicPointsMax4Ray -= lNumberOfMagicPoints;
+		  stExtendDatas4Ray.iMagicPointsMax4Ray += lNumberOfMagicPoints;
 
-            if (stExtendDatas4Ray.iMagicPointsMax4Ray < 0)
-                stExtendDatas4Ray.iMagicPointsMax4Ray = 0;
-            lValue = stExtendDatas4Ray.iMagicPointsMax4Ray;
-        }
-        break;
+		  lValue = stExtendDatas4Ray.iMagicPointsMax4Ray;
+		}
+		break;
+
+	case eFunc_EnleveEtLitPointsDeMagie:
+		{
+
+		  M_EvalNextParameter( &stParam );
+
+		  lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
+		  SAF_M_AssertWithMsg(lNumberOfMagicPoints >= 0, "On ne peut manipuler que des points de magie positifs!");
+
+		  stExtendDatas4Ray.iMagicPoints4Ray -= lNumberOfMagicPoints;
+
+		  if ( stExtendDatas4Ray.iMagicPoints4Ray < 0 )
+			stExtendDatas4Ray.iMagicPoints4Ray = 0;
+
+		  lValue = stExtendDatas4Ray.iMagicPoints4Ray;
+		}
+		break;
+
+	case eFunc_EnleveEtLitPointsDeMagieMax:
+		{
+
+		  M_EvalNextParameter( &stParam );
+
+		  lNumberOfMagicPoints = M_ReturnParam_lValue( &stParam );
+		  SAF_M_AssertWithMsg(lNumberOfMagicPoints >= 0, "On ne peut manipuler que des points de magie positifs!");
+
+		  stExtendDatas4Ray.iMagicPointsMax4Ray -= lNumberOfMagicPoints;
+
+		  if ( stExtendDatas4Ray.iMagicPointsMax4Ray < 0 )
+			stExtendDatas4Ray.iMagicPointsMax4Ray = 0;
+
+		  lValue = stExtendDatas4Ray.iMagicPointsMax4Ray;
+		}
+		break;
 
 		default:
 			  return(p_stTree);
@@ -1756,7 +1798,7 @@ void fn_vInternGetZDxCenter(
 		PCS_tdxHandleToPhysicalCollSet hPhysicalCollideSet;
         CHN_tdxHandleToChannel hChannel;
 
-        HIE_tdstSuperObject *hModule;
+        HIE_tdxHandleToSuperObject hModule;
 
         hChannel = fn_h3dDataGetFirstActiveChannel(M_GetMSHandle(_hCharacter,3dData));
         while (hChannel)
@@ -1820,7 +1862,7 @@ ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject _hGeoObj, MTH3D_tdst
     ACP_tdxBool bZoneIsValid;
     ACP_tdxIndex *p_xListOfTypes = _hGeoObj->d_xListOfElementsTypes;
 
-    switch (*p_xListOfTypes)
+    switch ( *_hGeoObj->d_xListOfElementsTypes )
     {
 
     case GEO_C_xElementSpheres:
@@ -2002,207 +2044,228 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
 tdstNodeInterpret *__cdecl fn_p_stGraphFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    WP_tdHandleOfGraph    hGraph;
-    long                  lValue;
-    long                  lWeight;
-    unsigned long         ulNewCaps;
-    WP_tdhWayPoint        hWayPoint1, hWayPoint2;
+  enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+  WP_tdHandleOfGraph hGraph ;
+  long lValue;
+  long lWeight;
+  unsigned long ulNewCaps;
 
-    p_stTree   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    hGraph     = M_GetSetParam_GraphValue(p_stValue);
-    p_stTree   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    hWayPoint1 = M_GetSetParam_WayPointValue(p_stValue);
-    p_stTree   = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    hWayPoint2 = M_GetSetParam_WayPointValue(p_stValue);
+  WP_tdhWayPoint hWayPoint1, hWayPoint2 ;
 
-    if (hGraph == NULL)
-    {
-        if (eFuncId == eFunc_ReseauLitCapaciteLiaisonDansGraph)
-        {
-            M_Full_GetSetParam_Caps(p_stValue, (unsigned long)0);
-        }
-        else
-        {
-            M_Full_GetSetParam_Integer(p_stValue, -1);
-        }
-        return(p_stTree);
-    }
+  M_EvalNextParameter( p_stValue );
+  hGraph = M_GetSetParam_GraphValue(p_stValue) ;
+  M_EvalNextParameter( p_stValue );
+  hWayPoint1 = M_GetSetParam_WayPointValue(p_stValue) ;
+  M_EvalNextParameter( p_stValue );
+  hWayPoint2 = M_GetSetParam_WayPointValue(p_stValue) ;
 
-    switch (eFuncId)
-    {
-    case eFunc_ReseauLitCapaciteLiaisonDansGraph:
-        if (WPG_fn_lGetLinkCapabilities(hGraph, hWayPoint1, hWayPoint2, &ulNewCaps) == -1)
-        {
-            M_Full_GetSetParam_Caps(p_stValue, (unsigned long)0);
-        }
-        else
-        {
-            M_Full_GetSetParam_Caps(p_stValue, ulNewCaps);
-        }
-        return(p_stTree);
+  if (hGraph == NULL)
+  {
+	if (eFuncId == eFunc_ReseauLitCapaciteLiaisonDansGraph)
+	{
+	  M_Full_GetSetParam_Caps(p_stValue, (unsigned long)0);
+	}
+	else
+	{
+	  M_Full_GetSetParam_Integer(p_stValue, -1);
+	}
+	return(p_stTree);
+  }
 
-    case eFunc_ReseauChangeCapaciteLiaisonDansGraph:
-        p_stTree  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        ulNewCaps = M_GetSetParam_CapsValue(p_stValue);
-        p_stTree  = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        lValue    = M_GetSetParam_lValue(p_stValue);
-        lValue    = WPG_fn_lChangeLinkCapabilities(hGraph, hWayPoint1, hWayPoint2, ulNewCaps, lValue);
-        M_Full_GetSetParam_Integer(p_stValue, lValue);
-        return(p_stTree);
+  switch(eFuncId)
+  {
+	case eFunc_ReseauLitCapaciteLiaisonDansGraph :
+	{
+	  if(WPG_fn_lGetLinkCapabilities (hGraph, hWayPoint1, hWayPoint2, &ulNewCaps ) == -1) {
+		M_Full_GetSetParam_Caps(p_stValue, (unsigned long)0);
+	  } else {
+		M_Full_GetSetParam_Caps(p_stValue, ulNewCaps);
+	  }
+	  return(p_stTree);
+	  break;
+	}
 
-    case eFunc_ReseauLitPoidsLiaisonDansGraph:
-        if (WPG_fn_lGetLinkWeight(hGraph, hWayPoint1, hWayPoint2, &lWeight) == -1)
-        {
-            M_Full_GetSetParam_Integer(p_stValue, -1);
-        }
-        else
-        {
-            M_Full_GetSetParam_Integer(p_stValue, lWeight);
-        }
-        return(p_stTree);
+	case eFunc_ReseauChangeCapaciteLiaisonDansGraph :
+	{
+	  M_EvalNextParameter( p_stValue );
+	  ulNewCaps = M_GetSetParam_CapsValue( p_stValue);
+	  M_EvalNextParameter( p_stValue );
+	  lValue = M_GetSetParam_lValue(p_stValue) ;
 
-    case eFunc_ReseauChangePoidsLiaisonDansGraph:
-        p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-        lWeight  = M_GetSetParam_lValue(p_stValue);
-        lValue   = WPG_fn_lChangeLinkWeight(hGraph, hWayPoint1, hWayPoint2, lWeight);
-        M_Full_GetSetParam_Integer(p_stValue, lValue);
-        return(p_stTree);
+	  lValue = WPG_fn_lChangeLinkCapabilities (hGraph, hWayPoint1, hWayPoint2, ulNewCaps, lValue ) ;
 
-    default:
-        break;
-    }
+	  M_Full_GetSetParam_Integer(p_stValue, lValue);
+	  return(p_stTree);
+	  break;
+	}
 
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return p_stTree;
+	case eFunc_ReseauLitPoidsLiaisonDansGraph :
+	{
+	  if(WPG_fn_lGetLinkWeight(hGraph, hWayPoint1, hWayPoint2, &lWeight ) == -1) {
+		M_Full_GetSetParam_Integer(p_stValue, -1);
+	  } else {
+		M_Full_GetSetParam_Integer(p_stValue, lWeight);
+	  }
+	  return(p_stTree);
+	  break;
+	}
+
+	case eFunc_ReseauChangePoidsLiaisonDansGraph :
+	{
+	  M_EvalNextParameter( p_stValue );
+	  lWeight = M_GetSetParam_lValue(p_stValue) ;
+
+	  lValue = WPG_fn_lChangeLinkWeight(hGraph, hWayPoint1, hWayPoint2, lWeight) ;
+
+	  M_Full_GetSetParam_Integer(p_stValue, lValue);
+	  return(p_stTree);
+	  break;
+	}
+
+		default:
+break;
+  }
+
+  M_AIFatalError(E_uwAIFatalNotValidFunction);
+
+  return(p_stTree);
 }
 
 /* 0x004770F0 */
 tdstNodeInterpret *__cdecl fn_p_stGraphToWayFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_           eFuncId;
-    void                     *h_MSWay;
-    WP_tdHandleOfGraph        hGraph;
-    long                      lValue;
-    struct tdstEngineObject_ *hEngineObj;
-    char                      bIsCircular;
-    WP_tdHandleOfGraph        hPath;
-    WP_tdhWayPoint            hWayPoint1, hWayPoint2;
-    WP_tdhGraphNode           hCurrentNode;
-    unsigned long             ulPersoCapability;
-    HIE_tdstSuperObject      *hNewSuperObjPerso;
-    int                       i;
+  enum tdeFuncId_ eFuncId;
+  MS_tdxHandleToMSWay h_MSWay;
+  WP_tdHandleOfGraph hGraph ;
+  long lValue ;
+  struct tdstEngineObject_ * hEngineObj;
+  char bIsCircular;
+  WP_tdHandleOfGraph hPath ;
+  WP_tdhWayPoint hWayPoint1, hWayPoint2 ;
+  WP_tdhGraphNode hCurrentNode ;
+  unsigned long ulPersoCapability ;
+  int i;
 
-    eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
-    h_MSWay = M_GetMSHandle(hNewSuperObjPerso, MSWay);
+  HIE_tdxHandleToSuperObject hNewSuperObjPerso;
 
-    M_EvalNextParameter(p_stValue);
-    hGraph = M_GetSetParam_GraphValue(p_stValue);
+  eFuncId=M_eFuncIdInterpret(p_stTree-1);
+  fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    lValue = 0;
+  h_MSWay = M_GetMSHandle(hNewSuperObjPerso, MSWay);
+ SAF_M_AssertWithMsg((h_MSWay != NULL),"MsWay non allou")
 
-    bIsCircular = 0;
+  M_EvalNextParameter( p_stValue );
+  hGraph = M_GetSetParam_GraphValue(p_stValue) ;
 
-    switch (eFuncId)
-    {
-    case eFunc_ReseauCheminLePlusCourt:
-        M_EvalNextParameter(p_stValue);
-        hWayPoint1 = M_GetSetParam_WayPointValue(p_stValue);
-        M_EvalNextParameter(p_stValue);
-        hWayPoint2 = M_GetSetParam_WayPointValue(p_stValue);
+  lValue = 0;
 
-        if (h_MSWay == NULL || hGraph == NULL)
-        {
-            M_Full_GetSetParam_Integer(p_stValue, 0L);
-            return(p_stTree);
-        }
+  bIsCircular=0;
 
-        hEngineObj        = M_GetEngineObject(hNewSuperObjPerso);
-        ulPersoCapability = fn_ulGetCapabilities(hEngineObj);
-        hPath             = WPG_fn_lShortestPath(hGraph, hWayPoint1, hWayPoint2, ulPersoCapability);
+  switch(eFuncId)
+  {
+	case eFunc_ReseauCheminLePlusCourt :
+	  {
 
-        if (hPath != NULL)
-        {
-            MSWay_fn_vSetPath(h_MSWay, hPath, 0);
-            lValue = WPG_fn_lNumberOfWaypointOfGraph(hPath);
-        }
-        else
-        {
-            MSWay_fn_vDesinitPath(h_MSWay);
-            lValue = 0;
-        }
+		M_EvalNextParameter( p_stValue );
+		hWayPoint1 = M_GetSetParam_WayPointValue(p_stValue) ;
+		M_EvalNextParameter( p_stValue );
+		hWayPoint2 = M_GetSetParam_WayPointValue(p_stValue) ;
 
-        M_Full_GetSetParam_Integer(p_stValue, lValue);
-        return(p_stTree);
+		if ( ( h_MSWay == NULL) || (hGraph == NULL) )
+		{
+		  M_Full_GetSetParam_Integer(p_stValue, 0L);
+		  return(p_stTree);
+		  break;
+		}
 
-    case eFunc_NetworkBuildOrderedPathCircular:
-        bIsCircular = 1;
-    case eFunc_NetworkBuildOrderedPath:
-        {
-            M_EvalNextParameter(p_stValue);
-            hWayPoint1 = M_GetSetParam_WayPointValue(p_stValue);
+		hEngineObj = M_GetEngineObject(hNewSuperObjPerso);
+		ulPersoCapability = fn_ulGetCapabilities(hEngineObj);
 
-            if (h_MSWay == NULL || hGraph == NULL)
-            {
-                M_Full_GetSetParam_Integer(p_stValue, 0L);
-                return(p_stTree);
-            }
+		hPath = WPG_fn_lShortestPath (hGraph, hWayPoint1, hWayPoint2, ulPersoCapability ) ;
 
-            hPath = WPG_fn_lBuildOrderedPath(hGraph, hWayPoint1);
+		if ( hPath ) {
+		  MSWay_fn_vSetPath(h_MSWay, hPath, 0);
+		  lValue = WPG_fn_lNumberOfWaypointOfGraph (hPath) ;
+		}
+		else {
+		  MSWay_fn_vDesinitPath(h_MSWay) ;
+		  lValue = 0 ;
+		}
 
-            if (hPath != NULL)
-            {
-                MSWay_fn_vSetPath(h_MSWay, hPath, bIsCircular);
-                lValue = WPG_fn_lNumberOfWaypointOfGraph(hPath);
-            }
-            else
-            {
-                MSWay_fn_vDesinitPath(h_MSWay);
-                lValue = 0;
-            }
+		M_Full_GetSetParam_Integer(p_stValue, lValue );
+		return(p_stTree);
+		break;
+	  }
 
-            M_Full_GetSetParam_Integer(p_stValue, lValue);
-            return(p_stTree);
-        }
+	case eFunc_NetworkBuildOrderedPathCircular:
+	  bIsCircular = 1;
+	case eFunc_NetworkBuildOrderedPath :
+	  {
 
-    case eFunc_NetworkAllocateGraphToMSWayCircular:
-        bIsCircular = 1;
-    case eFunc_NetworkAllocateGraphToMSWay:
-        {
-            if (h_MSWay == NULL || hGraph == NULL)
-            {
-                M_Full_GetSetParam_Integer(p_stValue, 0);
-                return(p_stTree);
-            }
+		M_EvalNextParameter( p_stValue );
+		hWayPoint1 = M_GetSetParam_WayPointValue(p_stValue);
 
-            LST2_M_DynamicGetElementNumber(&hGraph->m_hListOfNode, hCurrentNode, 0, i);
+		if ( ( h_MSWay == NULL) || (hGraph == NULL) )
+		{
+		  M_Full_GetSetParam_Integer(p_stValue, 0L);
+		  return(p_stTree);
+		  break;
+		}
 
-            hPath = WPG_fn_lBuildOrderedPath(hGraph, hCurrentNode->m_hWayPoint);
+		hPath = WPG_fn_lBuildOrderedPath(hGraph, hWayPoint1 );
 
-            if (hPath != NULL)
-            {
-                MSWay_fn_vSetPath(h_MSWay, hPath, bIsCircular);
-                lValue = WPG_fn_lNumberOfWaypointOfGraph(hPath);
-            }
-            else
-            {
-                MSWay_fn_vDesinitPath(h_MSWay);
-                lValue = 0;
-            }
+		if ( hPath ) {
+		  MSWay_fn_vSetPath(h_MSWay, hPath, bIsCircular);
+		  lValue = WPG_fn_lNumberOfWaypointOfGraph (hPath);
+		}
+		else {
+		  MSWay_fn_vDesinitPath(h_MSWay) ;
+		  lValue = 0 ;
+		}
 
-            M_Full_GetSetParam_Integer(p_stValue, lValue);
-            return(p_stTree);
-        }
+		M_Full_GetSetParam_Integer(p_stValue, lValue );
+		return(p_stTree);
+		break;
+	  }
 
-    default:
-        break;
-    }
+	case eFunc_NetworkAllocateGraphToMSWayCircular:
+	  bIsCircular = 1;
+	case eFunc_NetworkAllocateGraphToMSWay:
+	  {
 
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return(p_stTree);
+		if ( ( h_MSWay == NULL) || (hGraph == NULL) )
+		{
+		  M_Full_GetSetParam_Integer(p_stValue, 0);
+		  return(p_stTree);
+		  break;
+		}
+
+		LST2_M_DynamicGetElementNumber(&hGraph->m_hListOfNode, hCurrentNode, 0, i);
+
+		hPath = WPG_fn_lBuildOrderedPath(hGraph, hCurrentNode->m_hWayPoint );
+
+		if ( hPath ) {
+		  MSWay_fn_vSetPath(h_MSWay, hPath, bIsCircular);
+		  lValue = WPG_fn_lNumberOfWaypointOfGraph (hPath);
+		}
+		else {
+		  MSWay_fn_vDesinitPath(h_MSWay) ;
+		  lValue = 0 ;
+		}
+
+		M_Full_GetSetParam_Integer(p_stValue, lValue );
+		return(p_stTree);
+		break;
+	  }
+
+	default:
+		break;
+  }
+
+  M_AIFatalError(E_uwAIFatalNotValidFunction);
+
+  return(p_stTree);
 }
 
 /* 0x00477300 */
@@ -2220,7 +2283,8 @@ tdstNodeInterpret *__cdecl fn_p_stWayFunction(
 
   h_MSWay = M_GetMSHandle(hNewSuperObjPerso, MSWay);
 
-  if ( h_MSWay == NULL) {
+  SAF_M_AssertWithMsg((h_MSWay != NULL),"MsWay non allou")
+   if ( h_MSWay == NULL) {
     switch(eFuncId)
     {
       case eFunc_ReseauLitWPAIndex :
@@ -2399,7 +2463,7 @@ tdstNodeInterpret *__cdecl fn_p_stWayFunction(
   }
 
   M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return p_stTree;
+    return(p_stTree);
 }
 
 /* 0x00477630 */
@@ -2413,9 +2477,9 @@ tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdstSuperObject *p_SuperOb
 	MTH_tdxReal			           xBestDist = MTH_C_MinusONE;
 	MTH_tdxReal                xTmp;
 	MTH3D_tdstVector	         stCurrentWPVector, stPosPerso, stTempVector;
-	HIE_tdstSuperObject       *hCurrentSectorPerso;
+	HIE_tdxHandleToSuperObject hCurrentSectorPerso;
 
-	HIE_tdstSuperObject       *hNewSuperObjPerso;
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
 	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
 	M_EvalNextParameter(p_stValue);
@@ -2604,145 +2668,150 @@ tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdstSuperObject *p_SuperOb
 tdstNodeInterpret *__cdecl fn_p_stTravelOnAGraph(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_            eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    long                       lIndex, lTypeOfWP;
-    unsigned long              ulCapaToTest;
-    WP_tdHandleOfGraph         hGraph;
-    WP_tdhWayPoint             hWayPoint, hWayPoint2;
-    WP_tdhGraphNode            hCurrentNode;
-    WP_tdHandleOfListOfArc     hListOfArc = NULL;
-    long                       lValue = 0;
+	enum tdeFuncId_		         eFuncId = M_eFuncIdInterpret(p_stTree-1);
+	long                       lIndex, lTypeOfWP;
+	unsigned long ulCapaToTest;
+	WP_tdHandleOfGraph         hGraph;
+	WP_tdhWayPoint		         hWayPoint, hWayPoint2;
+	WP_tdhGraphNode				hCurrentNode;
+	WP_tdHandleOfListOfArc		hListOfArc = NULL;
+	long lValue = 0;
 
-    M_EvalNextParameter(p_stValue);
-    hGraph = M_GetSetParam_GraphValue(p_stValue);
+	M_EvalNextParameter(p_stValue);
+	hGraph = M_GetSetParam_GraphValue(p_stValue) ;
 
-    lTypeOfWP = 0L;
-    if ((eFuncId == eFunc_NetworkAffectTypeOfConnectedWP) || (eFuncId == eFunc_NetworkAffectTypeOfConnectedWPWithCapa))
-    {
+	lTypeOfWP = 0L;
+	if ( (eFuncId == eFunc_NetworkAffectTypeOfConnectedWP) || (eFuncId == eFunc_NetworkAffectTypeOfConnectedWPWithCapa) ) {
 
-        M_EvalNextParameter(p_stValue);
-        lTypeOfWP = (long)M_GetSetParam_CapsValue(p_stValue);
-    }
+		M_EvalNextParameter( p_stValue );
+		lTypeOfWP = (long)M_GetSetParam_CapsValue(p_stValue);
+	}
 
-    M_EvalNextParameter(p_stValue);
-    hWayPoint = M_GetSetParam_WayPointValue(p_stValue);
+	M_EvalNextParameter( p_stValue );
+	hWayPoint = M_GetSetParam_WayPointValue(p_stValue) ;
 
-    ulCapaToTest = (unsigned long)0;
-    if ((eFuncId == eFunc_NetworkNextWPWithCapa) || (eFuncId == eFunc_NetworkAffectTypeOfConnectedWPWithCapa))
-    {
+	ulCapaToTest = (unsigned long)0;
 
-        M_EvalNextParameter(p_stValue);
-        ulCapaToTest = (unsigned long)M_GetSetParam_CapsValue(p_stValue);
-    }
+	if(
+			(eFuncId == eFunc_NetworkNextWPWithCapa)
 
-    if ((eFuncId == eFunc_NetworkAffectTypeOfConnectedWP) || (eFuncId == eFunc_NetworkAffectTypeOfConnectedWPWithCapa))
-    {
-        M_EvalNextParameter(p_stValue);
-        lValue = (unsigned char)M_GetSetParam_lValue(p_stValue);
-    }
+			||
+			(eFuncId == eFunc_NetworkAffectTypeOfConnectedWPWithCapa)
 
-    lIndex = -1;
-    hWayPoint2 = (WP_tdhWayPoint)NULL;
+		)
+	{
 
-    LST2_M_DynamicForEachElementOf(&hGraph->m_hListOfNode, hCurrentNode, lIndex) {
-        if (hCurrentNode->m_hWayPoint == hWayPoint) {
-            hWayPoint2 = hWayPoint;
-            break;
-        }
-    }
+		M_EvalNextParameter( p_stValue );
+		ulCapaToTest = (unsigned long)M_GetSetParam_CapsValue(p_stValue);
+	}
 
-    if (hWayPoint2) {
-        hListOfArc = WPG_fn_hGetArcList(hCurrentNode);
-    }
+	if ( (eFuncId == eFunc_NetworkAffectTypeOfConnectedWP) || (eFuncId == eFunc_NetworkAffectTypeOfConnectedWPWithCapa) ) {
+		M_EvalNextParameter(p_stValue);
+		lValue = (unsigned char) M_GetSetParam_lValue(p_stValue);
+	}
 
-    switch (eFuncId)
-    {
-    case eFunc_NetworkNextWPWithCapa:
-        {
-            hWayPoint2 = (WP_tdhWayPoint)NULL;
-            if (hListOfArc) {
+	lIndex = -1;
+	hWayPoint2 = (WP_tdhWayPoint)NULL;
+
+	LST2_M_DynamicForEachElementOf(&hGraph->m_hListOfNode, hCurrentNode, lIndex) {
+		if ( hCurrentNode->m_hWayPoint == hWayPoint ) {
+			hWayPoint2 = hWayPoint;
+			break ;
+		}
+	}
+
+	if ( hWayPoint2 ) {
+		hListOfArc = WPG_fn_hGetArcList(hCurrentNode);
+	}
+
+	switch(eFuncId)
+	{
+	case eFunc_NetworkNextWPWithCapa:
+		{
+			hWayPoint2 = (WP_tdhWayPoint) NULL;
+			if ( hListOfArc ) {
+
 #if defined(LINUX)
-                /* the 4-byte maximum (long has 8 bytes on x86_64 Linux: the cast below is negative there) */
-                long lBestWeight = 0x7fffffffL;
+				/* the 4-byte maximum (long has 8 bytes on x86_64 Linux: the cast below is negative there) */
+				long lBestWeight = 0x7fffffffL;
 #else /* LINUX */
-
-                long lBestWeight = (long)(((unsigned long)(1 << 31)) - 1);
+				long lBestWeight = (long) ( ((unsigned long) (1 << 31)) - 1 );
 #endif /* LINUX */
-                WP_tdHandleOfArc hElement;
-                LST2_M_DynamicForEachElementOf(&hListOfArc->m_hArc, hElement, lIndex) {
+				WP_tdHandleOfArc hElement;
+				LST2_M_DynamicForEachElementOf(&hListOfArc->m_hArc, hElement, lIndex) {
 
-                    hWayPoint = hElement->m_hNode->m_hWayPoint;
+					hWayPoint = hElement->m_hNode->m_hWayPoint;
 
-                    if ((hElement->m_ulCapability & ulCapaToTest) && (hElement->m_lWeight < lBestWeight)) {
-                        lBestWeight = hElement->m_lWeight;
-                        hWayPoint2 = hWayPoint;
-                    }
-                }
-            }
-            M_Full_GetSetParam_WayPoint(p_stValue, hWayPoint2);
-        }
-        break;
+					if ( (hElement->m_ulCapability & ulCapaToTest) && (hElement->m_lWeight < lBestWeight) ) {
+						lBestWeight = hElement->m_lWeight;
+						hWayPoint2 = hWayPoint;
+					}
+				}
+			}
+			M_Full_GetSetParam_WayPoint(p_stValue, hWayPoint2);
+		}
+		break;
 
-    case eFunc_NetworkAffectTypeOfConnectedWP:
-    case eFunc_NetworkAffectTypeOfConnectedWPWithCapa:
-        {
-            long lNbOfConnectedWP = 0;
+	case eFunc_NetworkAffectTypeOfConnectedWP:
+	case eFunc_NetworkAffectTypeOfConnectedWPWithCapa:
+		{
+			long lNbOfConnectedWP = 0;
 
-            if (lValue == 2)
-            {
-                LST2_M_DynamicForEachElementOf(&hGraph->m_hListOfNode, hCurrentNode, lIndex) {
-                    hCurrentNode->m_lTypeOfWP &= ~lTypeOfWP;
-                }
-            }
-            if (lValue == 3)
-            {
-                LST2_M_DynamicForEachElementOf(&hGraph->m_hListOfNode, hCurrentNode, lIndex) {
-                    hCurrentNode->m_lTypeOfWP = 0;
-                }
-            }
+			if (lValue == 2)
+			{
+				LST2_M_DynamicForEachElementOf(&hGraph->m_hListOfNode, hCurrentNode, lIndex) {
+					hCurrentNode->m_lTypeOfWP &= ~lTypeOfWP;
+				}
+			}
+			if (lValue == 3)
+			{
+				LST2_M_DynamicForEachElementOf(&hGraph->m_hListOfNode, hCurrentNode, lIndex) {
+					hCurrentNode->m_lTypeOfWP = 0;
+				}
+			}
 
-            if (hListOfArc) {
+			if ( hListOfArc ) {
 
-                WP_tdHandleOfArc hElement;
-                LST2_M_DynamicForEachElementOf(&hListOfArc->m_hArc, hElement, lIndex) {
+				WP_tdHandleOfArc hElement;
+				LST2_M_DynamicForEachElementOf(&hListOfArc->m_hArc, hElement, lIndex) {
 
-                    if ((eFuncId != eFunc_NetworkAffectTypeOfConnectedWPWithCapa)
-                        || (hElement->m_ulCapability & ulCapaToTest)) {
-                        lNbOfConnectedWP++;
+					if ( (eFuncId != eFunc_NetworkAffectTypeOfConnectedWPWithCapa)
+						|| (hElement->m_ulCapability & ulCapaToTest) ) {
+						lNbOfConnectedWP++;
 
-                        switch (lValue)
-                        {
-                        case 0:
-                        case 2:
-                            hElement->m_hNode->m_lTypeOfWP |= lTypeOfWP;
-                            break;
-                        case 1:
-                        case 3:
-                            hElement->m_hNode->m_lTypeOfWP = lTypeOfWP;
-                            break;
-                        case 4:
-                            hElement->m_hNode->m_lTypeOfWP &= ~lTypeOfWP;
-                            break;
-                        case 5:
-                            hElement->m_hNode->m_lTypeOfWP = 0;
-                            break;
-                        }
+						switch (lValue)
+						{
+						case 0:
+						case 2:
+							hElement->m_hNode->m_lTypeOfWP |= lTypeOfWP;
+							break;
+						case 1:
+						case 3:
+							hElement->m_hNode->m_lTypeOfWP = lTypeOfWP;
+							break;
+						case 4:
+							hElement->m_hNode->m_lTypeOfWP &= ~lTypeOfWP;;
+							break;
+						case 5:
+							hElement->m_hNode->m_lTypeOfWP = 0;
+							break;
+						}
 
-                    }
-                }
-            }
-            M_Full_GetSetParam_Integer(p_stValue, lNbOfConnectedWP);
+					}
+				}
+			}
+			M_Full_GetSetParam_Integer(p_stValue, lNbOfConnectedWP );
 
-        }
-        break;
+		}
+		break;
 
-    default:
+	default:
 
-        M_AIFatalError(E_uwAIFatalNotValidFunction);
-        break;
-    }
+		M_AIFatalError(E_uwAIFatalNotValidFunction);
+		break;
+	}
 
-    return(p_stTree);
+	return(p_stTree);
 }
 
 /* 0x00477CC0 */
@@ -2755,17 +2824,17 @@ tdstNodeInterpret *__cdecl fn_p_stMiscFuncOnTypeOfWP(
 	WP_tdhGraphNode            hCurrentNode, hTheNode;
 
 	M_EvalNextParameter(p_stValue);
-  hGraph = (WP_tdHandleOfGraph)M_GetSetParam_GraphValue(p_stValue) ;
+  hGraph = M_GetSetParam_GraphValue(p_stValue) ;
 
 	M_EvalNextParameter( p_stValue );
-	hWayPoint = (WP_tdhWayPoint)M_GetSetParam_WayPointValue(p_stValue) ;
+	hWayPoint = M_GetSetParam_WayPointValue(p_stValue) ;
 
 	lIndex = -1;
 	hTheNode = (WP_tdhGraphNode)NULL;
 
 	LST2_M_DynamicForEachElementOf(&hGraph->m_hListOfNode, hCurrentNode, lIndex) {
 		if ( hCurrentNode->m_hWayPoint == hWayPoint ) {
-      hTheNode = hCurrentNode;
+	  hTheNode = hCurrentNode;
 			break ;
 		}
 	}
@@ -2905,24 +2974,25 @@ tdstNodeInterpret *__cdecl fn_p_stCapabilityFunction(
 tdstNodeInterpret *__cdecl fn_p_stGetScrollSpeed(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_    eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    tdstGetSetParam stParam;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	tdstGetSetParam stParam		;
 
-    if (eFuncId == eFunc_GetScrollSpeed)
-    {
-        MTH3D_tdstVector stVector;
-        unsigned long    ulObstacleType;
+	if (eFuncId==eFunc_GetScrollSpeed)
+	{
+		MTH3D_tdstVector stVector;
+		unsigned long ulObstacleType;
 
-        M_EvalNextParameter(&stParam);
-        ulObstacleType = M_GetSetParam_ulValue(&stParam);
-        fn_vGetScrollSpeedMatCollided(p_SuperObjPerso, &stVector, ulObstacleType);
+		M_EvalNextParameter(&stParam);
+		ulObstacleType = M_GetSetParam_ulValue(&stParam);
 
-        M_Full_GetSetParam_p_stVertex(p_stValue, &stVector);
-        return p_stTree;
-    }
+		fn_vGetScrollSpeedMatCollided(p_SuperObjPerso,&stVector,ulObstacleType);
 
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return p_stTree;
+		M_Full_GetSetParam_p_stVertex(p_stValue,&stVector);
+		return (p_stTree);
+	}
+
+	M_AIFatalError(E_uwAIFatalNotValidFunction);
+	return(p_stTree);
 }
 
 /* 0x00477F90 */
@@ -2994,29 +3064,28 @@ tdstNodeInterpret *__cdecl fn_p_stVectorOperations(HIE_tdstSuperObject *p_SuperO
 tdstNodeInterpret *__cdecl fn_p_stGetSPOCoordinates(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hSpo;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	tdstGetSetParam stParam		;
+	HIE_tdxHandleToSuperObject hSpo;
 
-    M_EvalNextParameter(&stParam);
-    hSpo = M_GetSetParam_SuperObjectValue(&stParam);
+	M_EvalNextParameter(&stParam);
+	hSpo=M_GetSetParam_SuperObjectValue(&stParam);
 
-    if (eFuncId == eFunc_GetSPOCoordinates)
-    {
-        MTH3D_tdstVector stCoordinates;
+	if (eFuncId == eFunc_GetSPOCoordinates) {
+		MTH3D_tdstVector stCoordinates;
 
-        if (HIE_fn_bIsSuperObjectValid(hSpo))
-            POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectMatrix(hSpo), &stCoordinates);
-        else
-            MTH3D_M_vNullVector(&stCoordinates);
+		if (HIE_fn_bIsSuperObjectValid(hSpo))
+			POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectMatrix(hSpo),&stCoordinates);
+		else
+			MTH3D_M_vNullVector(&stCoordinates);
 
-        M_Full_GetSetParam_p_stVertex(p_stValue, &stCoordinates);
+		M_Full_GetSetParam_p_stVertex(p_stValue,&stCoordinates);
 
-        return (p_stTree);
-    }
+		return (p_stTree);
+	}
 
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return(p_stTree);
+	M_AIFatalError(E_uwAIFatalNotValidFunction);
+	return(p_stTree);
 }
 
 /* 0x00478220 */
@@ -3076,6 +3145,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetZDxCenter(
 
 	M_EvalNextParameter(p_stValue);
 	hCharacter=M_GetSetParam_p_stSupObjValue(p_stValue);
+	SAF_M_AssertWithMsg(hCharacter, "le perso specifie est invalide!");
 
 	M_EvalNextParameter(p_stValue);
 	xMask=(GMT_tdxMask) M_GetSetParam_xMaskValue(p_stValue);
@@ -3107,6 +3177,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetZDxCenter(
 
 	M_GetSetParam_Type(p_stValue) = E_vt_Vector;
 	fn_vInternGetZDxCenter(hCharacter, xMask, ucZoneType, FALSE, p_stCenter);
+
 	return(p_stTree);
 }
 
@@ -3118,9 +3189,9 @@ HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
 )
 {
 	SECT_tdxHandleOfElementLstCharacter hCharacterElement;
-	HIE_tdstSuperObject			*hCharacterSO=NULL;
-	HIE_tdstSuperObject			*hCloserSO=NULL;
-	MTH_tdxReal							xBestDist= 3.4028220466e38f;
+	HIE_tdxHandleToSuperObject			hCharacterSO=NULL;
+	HIE_tdxHandleToSuperObject			hCloserSO=NULL;
+	MTH_tdxReal							xBestDist= MTH_C_InfinitPlus;
 	int									i;
 	MTH_tdxReal							xTmp;
 	MTH3D_tdstVector					stMyPosition,stActorsPosition;
@@ -3155,30 +3226,30 @@ HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
 tdstNodeInterpret *__cdecl fn_p_stGetNearestActorInCurrentSector(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    tdstGetSetParam    stParam;
-    unsigned long         ulCustomBitValue;
-    HIE_tdstSuperObject  *hCurrentSectorPerso;
-    HIE_tdstSuperObject  *hCloserSO = NULL;
+	tdstGetSetParam								stParam;
+	HIE_tdxHandleToSuperObject					hCurrentSectorPerso,hCloserSO = NULL;
+	unsigned long								ulCustomBitValue;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    M_EvalNextParameter( &stParam );
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
-    ulCustomBitValue = M_ReturnParam_lValue(&stParam);
+	M_EvalNextParameter( &stParam );
 
-    hCurrentSectorPerso = fn_h_SectInfoGetCurrentSector( M_GetMSHandle( hNewSuperObjPerso, SectInfo ) );
+	ulCustomBitValue = M_ReturnParam_lValue(&stParam);
 
-    hCloserSO = fn_hGetNearestActorInSectorWithAnyCustombit(
-                hNewSuperObjPerso,
-                hCurrentSectorPerso,
-                ulCustomBitValue
-                );
+	hCurrentSectorPerso = fn_h_SectInfoGetCurrentSector( M_GetMSHandle( hNewSuperObjPerso, SectInfo ) );
 
-    M_Full_GetSetParam_Perso(p_stValue, hCloserSO);
-    return(p_stTree);
+	hCloserSO = fn_hGetNearestActorInSectorWithAnyCustombit(
+				hNewSuperObjPerso,
+				hCurrentSectorPerso,
+				ulCustomBitValue
+			);
+
+	M_Full_GetSetParam_Perso(p_stValue, hCloserSO);
+	return(p_stTree);
+
 }
 
 /* 0x004784F0 */
@@ -3227,108 +3298,110 @@ tdstNodeInterpret *__cdecl fn_p_stGetDTFunction(
 tdstNodeInterpret *__cdecl fn_p_stGetNormalCollideVector(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    MTH3D_tdstVector     stNormalVector;
-    DNM_tdstReport      *p_stDynamReport;
-    DNM_tdstObstacle    *p_stObstacle = NULL;
-    HIE_tdstSuperObject *hNewSuperObjPerso;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	MTH3D_tdstVector stNormalVector;
+	DNM_tdstReport *p_stDynamReport;
+	DNM_tdstObstacle* p_stObstacle = NULL;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
-    MTH3D_M_vNullVector(&stNormalVector);
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso);
+	MTH3D_M_vNullVector(&stNormalVector);
 
-    switch ( eFuncId )
-    {
-    case eFunc_GetNormalCollideVector2:
-        {
-            long lWhichObstacle;
-            M_EvalNextParameter(p_stValue);
-            lWhichObstacle = M_GetSetParam_lValue(p_stValue);
-            switch ( lWhichObstacle )
-            {
-            default:
-                M_Full_GetSetParam_p_stVertex(p_stValue, &stNormalVector);
-                return p_stTree;
-                break;
+	SAF_M_AssertWithMsg(DNM_M_bDynamicsIsCollisionReport(fn_p_stDynamGetDynamics(M_GetMSHandle(hNewSuperObjPerso,Dynam))), "la mecanique a besoin du rapport de collisions pour cet appel");
+	p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso);
 
-            case 0:
-                p_stObstacle = DNM_M_p_stReportGetObstacle(p_stDynamReport);
-                break;
+	switch ( eFuncId )
+	{
+	case eFunc_GetNormalCollideVector2:
+		{
+			long lWhichObstacle;
+			M_EvalNextParameter(p_stValue);
+			lWhichObstacle = M_GetSetParam_lValue(p_stValue);
+			switch ( lWhichObstacle )
+			{
+			default:
+				SAF_M_AssertWithMsg(FALSE, "l'obstacle specifie n'est pas valide");
+				M_Full_GetSetParam_p_stVertex(p_stValue, &stNormalVector);
+				return p_stTree;
+				break;
 
-            case 1:
-                p_stObstacle = DNM_M_p_stReportGetGround(p_stDynamReport);
-                break;
+			case 0:
+				p_stObstacle = DNM_M_p_stReportGetObstacle(p_stDynamReport);
+				break;
 
-            case 2:
-                p_stObstacle = DNM_M_p_stReportGetWall(p_stDynamReport);
-                break;
+			case 1:
+				p_stObstacle = DNM_M_p_stReportGetGround(p_stDynamReport);
+				break;
 
-            case 3:
-                p_stObstacle = DNM_M_p_stReportGetCharacter(p_stDynamReport);
-                break;
+			case 2:
+				p_stObstacle = DNM_M_p_stReportGetWall(p_stDynamReport);
+				break;
 
-            case 4:
-                p_stObstacle = DNM_M_p_stReportGetWater(p_stDynamReport);
-                break;
+			case 3:
+				p_stObstacle = DNM_M_p_stReportGetCharacter(p_stDynamReport);
+				break;
 
-            case 5:
-                p_stObstacle = DNM_M_p_stReportGetCeil(p_stDynamReport);
-                break;
-            }
-            M_Full_GetSetParam_p_stVertex(p_stValue, DNM_M_p_stObstacleGetNorm(p_stObstacle));
-        }
-        return p_stTree;
-        break;
+			case 4:
+				p_stObstacle = DNM_M_p_stReportGetWater(p_stDynamReport);
+				break;
 
-    case eFunc_GetNormalCollideVector:
-        {
-            unsigned long ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
-            if ( (ulSurfState & AI_C_WOT_ulMobile) == AI_C_WOT_ulMobile )
-            {
-                p_stObstacle = DNM_M_p_stReportGetCharacter(p_stDynamReport);
-                MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
-            }
-            if ( (ulSurfState & AI_C_WOT_ulGround) == AI_C_WOT_ulGround )
-            {
-                p_stObstacle = DNM_M_p_stReportGetGround(p_stDynamReport);
-                MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
-            }
-            if ( (ulSurfState & AI_C_WOT_ulWall) == AI_C_WOT_ulWall )
-            {
-                p_stObstacle = DNM_M_p_stReportGetWall(p_stDynamReport);
-                MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
-            }
-            if ( (ulSurfState & AI_C_WOT_ulWater) == AI_C_WOT_ulWater )
-            {
-                p_stObstacle = DNM_M_p_stReportGetWater(p_stDynamReport);
-                MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
-            }
-            if ( (ulSurfState & AI_C_WOT_ulCeiling) == AI_C_WOT_ulCeiling )
-            {
-                p_stObstacle = DNM_M_p_stReportGetCeil(p_stDynamReport);
-                MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
-            }
-            if ( ulSurfState == AI_C_WOT_ulNoObstacle )
-            {
-                p_stObstacle = DNM_M_p_stReportGetObstacle(p_stDynamReport);
-                MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
-            }
-            if ( !MTH3D_M_bIsNullVector(&stNormalVector) )
-            {
-                MTH3D_M_vNormalizeVector(&stNormalVector, &stNormalVector);
-            }
-            M_Full_GetSetParam_p_stVertex(p_stValue, &stNormalVector);
-        }
-        return p_stTree;
-        break;
+			case 5:
+				p_stObstacle = DNM_M_p_stReportGetCeil(p_stDynamReport);
+				break;
+			}
+			M_Full_GetSetParam_p_stVertex(p_stValue, DNM_M_p_stObstacleGetNorm(p_stObstacle));
+		}
+		return p_stTree;
+		break;
 
-    default:
-        break;
-    }
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return(p_stTree);
+	case eFunc_GetNormalCollideVector:
+		{
+			unsigned long ulSurfState = DNM_M_ulReportGetSurfaceState(p_stDynamReport);
+			if ( (ulSurfState & C_WOT_ulMobile) == C_WOT_ulMobile )
+			{
+				p_stObstacle = DNM_M_p_stReportGetCharacter(p_stDynamReport);
+				MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
+			}
+			if ( (ulSurfState & C_WOT_ulGround) == C_WOT_ulGround )
+			{
+				p_stObstacle = DNM_M_p_stReportGetGround(p_stDynamReport);
+				MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
+			}
+			if ( (ulSurfState & C_WOT_ulWall) == C_WOT_ulWall )
+			{
+				p_stObstacle = DNM_M_p_stReportGetWall(p_stDynamReport);
+				MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
+			}
+			if ( (ulSurfState & C_WOT_ulWater) == C_WOT_ulWater )
+			{
+				p_stObstacle = DNM_M_p_stReportGetWater(p_stDynamReport);
+				MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
+			}
+			if ( (ulSurfState & C_WOT_ulCeiling) == C_WOT_ulCeiling )
+			{
+				p_stObstacle = DNM_M_p_stReportGetCeil(p_stDynamReport);
+				MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
+			}
+			if ( ulSurfState == C_WOT_ulNoObstacle )
+			{
+				p_stObstacle = DNM_M_p_stReportGetObstacle(p_stDynamReport);
+				MTH3D_M_vAddVector(&stNormalVector, &stNormalVector, DNM_M_p_stObstacleGetNorm(p_stObstacle));
+			}
+			if ( !MTH3D_M_bIsNullVector(&stNormalVector) )
+			{
+				MTH3D_M_vNormalizeVector(&stNormalVector, &stNormalVector);
+			}
+			M_Full_GetSetParam_p_stVertex(p_stValue,&stNormalVector);
+		}
+		return p_stTree;
+		break;
+
+	default:
+		break;
+	}
+	M_AIFatalError(E_uwAIFatalNotValidFunction);
+	return(p_stTree);
 }
 
 /* 0x004788E0 */
@@ -3339,7 +3412,7 @@ tdstNodeInterpret *__cdecl fn_p_stCollideCommunicationFunc(
 	short wIndex = 0;
 	MS_tdxHandleToCollSet _hCollSet;
 
-	HIE_tdstSuperObject *hNewSuperObjPerso;
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
 	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
 	_hCollSet = M_GetMSHandle(hNewSuperObjPerso,CollSet);
@@ -3360,6 +3433,7 @@ tdstNodeInterpret *__cdecl fn_p_stCollideCommunicationFunc(
 			M_EvalNextParameter(p_stValue);
 			wIndex = M_GetSetParam_wValue(p_stValue);
 
+			SAF_M_AssertWithMsg((wIndex >= 0) && (wIndex < C_wCollsetNbCollisionVectors), "L'index du vecteur specifie n'existe pas!");
 			if ( _hCollSet )
 				*p_stDstVect = fn_stCollSetGetColliderVector(_hCollSet, wIndex);
 			else
@@ -3372,6 +3446,7 @@ tdstNodeInterpret *__cdecl fn_p_stCollideCommunicationFunc(
 		{
 			M_EvalNextParameter(p_stValue);
 			wIndex = M_GetSetParam_wValue(p_stValue);
+			SAF_M_AssertWithMsg((wIndex >= 0) && (wIndex < C_wCollsetNbCollisionReals), "L'index du reel specifie n'existe pas!");
 			M_Full_GetSetParam_Float(p_stValue, _hCollSet ? fn_xCollSetGetColliderReal(_hCollSet, wIndex) : MTH_C_ZERO );
 		}
 		break;
@@ -3389,7 +3464,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetPersoSighting(
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     MTH3D_tdstVector    *p_stTmpV0, *p_stTmpV1, *p_stTmpV2;
     MTH3D_tdstVector    *p_stResultVector = &M_GetSetParam_stVertexValue(p_stValue);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
+    HIE_tdxHandleToSuperObject hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
         fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
@@ -3412,7 +3487,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DFunc(
   MTH3D_tdstVector stDstVector;
   POS_tdstCompletePosition *hObjectMatrix;
 
-  HIE_tdstSuperObject *hNewSuperObjPerso;
+  HIE_tdxHandleToSuperObject hNewSuperObjPerso;
   fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
   MTH3D_M_vNullVector(&stDstVector);
@@ -3432,7 +3507,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DFunc(
 	case eFunc_GetModuleAbsolutePosition:
 	case eFunc_GetModuleSighting:
 		{
-		  HIE_tdstSuperObject *hChannelSuperObject;
+		  HIE_tdxHandleToSuperObject hChannelSuperObject;
 
 			M_EvalNextParameter(p_stValue);
 			ucChannel = M_GetSetParam_lValue(p_stValue);
@@ -3479,19 +3554,19 @@ tdstNodeInterpret *__cdecl fn_p_st3DFunc(
 		{
 			MTH3D_tdstVector stV1, stV2;
 
-            DNM_tdstDynamics *      p_stDynamic;
-            MS_tdxHandleToDynam     h_Dynam;
+			struct DNM_stDynamics * p_stDynamic;
+			MS_tdxHandleToDynam     h_Dynam;
 
 			h_Dynam = M_GetMSHandle (hNewSuperObjPerso,Dynam);
-            if ( h_Dynam != 0 )
-            {
-            	p_stDynamic = fn_p_stDynamGetDynamics (h_Dynam);
-                if (( p_stDynamic != 0 ) && DNM_M_bDynamicsIsTilt (p_stDynamic))
-                {
-                    MTH3D_M_vSetVectorElements (& stDstVector , MTH_C_ZERO , MTH_C_ZERO , MTH_C_ONE);
-                    break;
-                }
-            }
+			if ( h_Dynam != 0 )
+			{
+				p_stDynamic = fn_p_stDynamGetDynamics (h_Dynam);
+				if (( p_stDynamic != 0 ) && DNM_M_bDynamicsIsTilt (p_stDynamic))
+				{
+					MTH3D_M_vSetVectorElements (& stDstVector , MTH_C_ZERO , MTH_C_ZERO , MTH_C_ONE);
+					break;
+				}
+			}
 
 			POS_fn_vGetRotationMatrix(hObjectMatrix, &stV1, &stV2, &stDstVector);
 		}
@@ -3511,6 +3586,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DFunc(
 			POS_fn_vGetRotationMatrix(hObjectMatrix, &stV1, &stDstVector, &stV3);
 
 			MTH3D_M_vNegVector(&stDstVector, &stDstVector);
+
 		}
 		break;
 
@@ -3528,7 +3604,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DFunc(
   case eFunc_GetModuleRelativePosition:
   case eFunc_GetModuleAbsolutePosition:
 
-    POS_fn_vGetTranslationVector(hObjectMatrix, &stDstVector);
+	POS_fn_vGetTranslationVector(hObjectMatrix, &stDstVector);
 		break;
 	default:
 break;
@@ -3554,6 +3630,8 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
 
             M_EvalNextParameter(p_stValue);
             IPT_xHandle = (IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(p_stValue);
+            SAF_M_AssertWithMsg(IPT_fn_szGetEntryActionName(IPT_xHandle), "Input handle n'a pas de nom");
+
             M_Full_GetSetParam_String(p_stValue, IPT_fn_szGetEntryActionName(IPT_xHandle));
         }
         return p_stTree;
@@ -3580,7 +3658,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
             M_EvalNextParameter(p_stValue);
             ucMaxNbLines = M_ReturnParam_lValue(p_stValue);
 
-            d_stLineResults = (tdstTfmtLineResults *) _alloca(sizeof(tdstTfmtLineResults) * ucMaxNbLines);
+            d_stLineResults = (tdstTfmtLineResults *) alloca(sizeof(tdstTfmtLineResults) * ucMaxNbLines);
 
             ucMaxNbLines = ucCurrentLine = TFMT_wPositionModulesAccordingToText(&stStatus, p_SuperObjPerso, pszString, 0, -1, xScreenWidth, d_stLineResults, ucMaxNbLines);
 
@@ -3688,17 +3766,17 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
 }
 unsigned short __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle)
 {
-    if (_p_stObstacle != (void *)0)
-    {
-        GMT_tdxHandleToGameMaterial hGameMaterial = DNM_M_hObstacleGetCollidedMaterial(_p_stObstacle);
-        if (GMT_fn_b_ulIsValid(hGameMaterial))
-        {
-            GMT_tdxHandleToCollideMaterial hMaterialCollide = GMT_fn_hGetCollideMaterial(hGameMaterial);
-            if (hMaterialCollide != 0 && hMaterialCollide != (GMT_tdxHandleToCollideMaterial)-1)
-                return GMT_fn_hGetCollideMaterialIdentifier(hMaterialCollide);
-        }
-    }
-    return 0;
+	if ( _p_stObstacle )
+	{
+		GMT_tdxHandleToGameMaterial	hGameMaterial = DNM_M_hObstacleGetCollidedMaterial(_p_stObstacle);
+		if ( GMT_fn_b_ulIsValid(hGameMaterial) )
+		{
+			GMT_tdxHandleToCollideMaterial hMaterialCollide = GMT_fn_hGetCollideMaterial(hGameMaterial);
+			if (hMaterialCollide && ( hMaterialCollide != GMT_C_InvalidCollideMaterial ))
+				return GMT_fn_hGetCollideMaterialIdentifier(hMaterialCollide);
+		}
+	}
+	return (GMT_tdxMask) 0;
 }
 
 /* 0x00479260 */
@@ -3710,8 +3788,10 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
     DNM_tdstObstacle     *p_stObstacle = NULL;
     GMT_tdxMask           xMask = (GMT_tdxMask) 0;
 
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+    HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
+
+    SAF_M_AssertWithMsg(DNM_M_bDynamicsIsCollisionReport(fn_p_stDynamGetDynamics(M_GetMSHandle(hNewSuperObjPerso,Dynam))), "la mecanique a besoin du rapport de collisions pour cet appel");
 
     p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso);
 
@@ -3766,6 +3846,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
             switch ( lWhichObstacle )
             {
             default:
+                SAF_M_AssertWithMsg(FALSE, "l'obstacle specifie n'est pas valide");
                 M_Full_GetSetParam_Mask(p_stValue, (GMT_tdxMask) 0);
                 return p_stTree;
                 break;
@@ -3808,6 +3889,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
             switch ( lWhichObstacle )
             {
             default:
+                SAF_M_AssertWithMsg(FALSE, "l'obstacle specifie n'est pas valide");
                 M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
                 return p_stTree;
                 break;
@@ -3876,6 +3958,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
             switch ( lWhichObstacle )
             {
             default:
+                SAF_M_AssertWithMsg(FALSE, "l'obstacle specifie n'est pas valide");
                 M_Full_GetSetParam_Float(p_stValue, MTH_C_ZERO);
                 return p_stTree;
                 break;
@@ -3932,25 +4015,27 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
 tdstNodeInterpret *__cdecl fn_p_stGetLastCollisionActor(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *p_SuperObjPersoTreated = NULL;
-    HIE_tdstSuperObject *p_SuperObjCollidedActor = NULL;
-    tdstGetSetParam   stParam;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	HIE_tdxHandleToSuperObject p_SuperObjPersoTreated = NULL;
+	HIE_tdxHandleToSuperObject p_SuperObjCollidedActor = NULL;
+	tdstGetSetParam stParam		;
 
-    if (eFuncId == eFunc_GetLastCollisionActor)
-    {
+	if (eFuncId==eFunc_GetLastCollisionActor)
+	{
 
-        M_EvalNextParameter(&stParam);
-        p_SuperObjPersoTreated = M_GetSetParam_p_stSupObjValue(&stParam);
+		M_EvalNextParameter(&stParam);
+		p_SuperObjPersoTreated=M_GetSetParam_p_stSupObjValue(&stParam);
 
-        p_SuperObjCollidedActor = fn_hSuperObjectGetLastCollidedCharacter(p_SuperObjPersoTreated);
+		SAF_M_AssertWithMsg(p_SuperObjPersoTreated, "l'acteur specifie est nul");
 
-        M_Full_GetSetParam_Perso(p_stValue,p_SuperObjCollidedActor);
+		p_SuperObjCollidedActor = fn_hSuperObjectGetLastCollidedCharacter(p_SuperObjPersoTreated);
 
-        return (p_stTree);
-    }
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return(p_stTree);
+		M_Full_GetSetParam_Perso(p_stValue,p_SuperObjCollidedActor);
+
+		return (p_stTree);
+	}
+	M_AIFatalError(E_uwAIFatalNotValidFunction);
+	return(p_stTree);
 }
 
 /* 0x00479720 */
@@ -3961,7 +4046,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollision(
 	MTH3D_tdstVector *p_stPoint;
 	MTH3D_tdstVector *p_stVector,stVectorSave;
 	unsigned long ulMode;
-	int	bCompute = FALSE;
+	BOOL	bCompute = FALSE;
 
 	M_EvalNextParameter(p_stValue);
 	p_stPoint=&M_GetSetParam_stVectorValue(p_stValue);
@@ -4004,6 +4089,10 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollision(
 
 		case eFunc_GetCollisionVector:
 		M_Full_GetSetParam_p_stVertex(p_stValue,&g_stCollideResultVector);
+		SAF_M_AssertWithMsg(
+			MTH3D_M_bIsNullVector(&g_stCollideResultVector) || MTH_M_bEqualWithEpsilon(MTH3D_M_xNormVector(&g_stCollideResultVector), MTH_C_ONE, MTH_C_EpsilonPlus),
+			"erreur interne du moteur: la normale calculee n'est pas normee!"
+		);
 		break;
 
 		case eFunc_GetCollisionPerso:
@@ -4023,12 +4112,11 @@ break;
 tdstNodeInterpret *__cdecl fn_p_stGetCollisionWithCollideMaterial(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-
 	MTH3D_tdstVector *p_stPoint;
 	MTH3D_tdstVector *p_stVector,stVectorSave;
 	unsigned long ulMode;
 	unsigned long xTestedMask;
-	int	bCompute = FALSE;
+	BOOL	bCompute = FALSE;
 
 	M_EvalNextParameter(p_stValue);
 	p_stPoint=&M_GetSetParam_stVectorValue(p_stValue);
@@ -4049,7 +4137,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollisionWithCollideMaterial(
 	M_EvalNextParameter(p_stValue);
 	ulMode=M_GetSetParam_ulValue (p_stValue);
 
-    M_EvalNextParameter(p_stValue);
+	M_EvalNextParameter(p_stValue);
 	 xTestedMask = (unsigned long) M_GetSetParam_xMaskValue(p_stValue);
 
 	if (bCompute ||
@@ -4083,13 +4171,14 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
     MTH_tdxReal      xReactionNorm;
     MTH3D_tdstVector stReactionVector;
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+    M_EvalNextParameter(p_stValue);
     stInitVector = M_GetSetParam_stVectorValue(p_stValue);
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+    M_EvalNextParameter(p_stValue);
     stNormalVector = M_GetSetParam_stVectorValue(p_stValue);
+    SAF_M_AssertWithMsg(MTH_M_bEqualWithEpsilon(MTH3D_M_xNormVector(&stNormalVector), MTH_C_ONE, MTH_C_EpsilonPlus), "la normale n'est pas normee!");
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+    M_EvalNextParameter(p_stValue);
     xCoefAbsorption = M_ReturnParam_xValue(p_stValue);
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the dot product and the reaction norm on the x87 stack (53 bits):
@@ -4106,7 +4195,7 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
     }
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-    xReactionNorm = MTH_M_xMul(-2.0f, MTH3D_M_xDotProductVector(&stInitVector, &stNormalVector));
+    xReactionNorm = MTH_M_xMul(MTH_M_xConstFloatToReal(-2.0f),MTH3D_M_xDotProductVector(&stInitVector,&stNormalVector));
 
     MTH3D_M_vMulScalarVector(&stReactionVector, xReactionNorm, &stNormalVector);
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
@@ -4117,7 +4206,7 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
 
     M_GetSetParam_Type(p_stValue) = E_vt_Vector;
     M_GetSetParam_stVectorValue(p_stValue) = stReactionVector;
-    return p_stTree;
+    return (p_stTree);
 }
 
 /* 0x00479BE0 */
@@ -4271,274 +4360,273 @@ tdstNodeInterpret *__cdecl fn_p_stVectorAndAngle(
 tdstNodeInterpret *__cdecl fn_p_GetMechanicParameter(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    DNM_tdstDynamics     *pstDynamic;
-    MS_tdxHandleToDynam   h_Dynam;
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    MTH_tdxReal           xNulValue = MTH_C_ZERO;
+	struct DNM_stDynamics* pstDynamic;
+	MS_tdxHandleToDynam h_Dynam;
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	MTH_tdxReal xNulValue = MTH_C_ZERO;
 
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    h_Dynam = M_GetMSHandle(hNewSuperObjPerso,Dynam);
-    if (!h_Dynam)
-    {
-        M_Full_GetSetParam_Float ( p_stValue, xNulValue );
-        return (p_stTree);
-    }
+	h_Dynam = M_GetMSHandle(hNewSuperObjPerso,Dynam);
+	if (!h_Dynam)
+	{
+		M_Full_GetSetParam_Float ( p_stValue, xNulValue );
+		return (p_stTree);
+	}
 
-    pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+	pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
 
-    switch (eFuncId)
-    {
-    case eFunc_GetMechanicGravityFactor:
-        {
-            MTH_tdxReal xGravity = DNM_M_xDynamicsGetGravityFactor (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xGravity );
-        }
-        return (p_stTree);
-        break;
+	switch (eFuncId)
+	{
+	case eFunc_GetMechanicGravityFactor :
+		{
+			MTH_tdxReal xGravity = DNM_M_xDynamicsGetGravityFactor (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xGravity );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicSlide:
-        {
-            MTH_tdxReal xSlide = DNM_M_xDynamicsGetSlide (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xSlide );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicSlide	:
+		{
+			MTH_tdxReal xSlide = DNM_M_xDynamicsGetSlide (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xSlide );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicRebound:
-        {
-            MTH_tdxReal xRebound = DNM_M_xDynamicsGetRebound (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xRebound );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicRebound	:
+		{
+			MTH_tdxReal xRebound = DNM_M_xDynamicsGetRebound (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xRebound );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicSlopeLimit:
-        {
-            MTH_tdxReal xSlopeLimit = MTH_M_xTan (MTH_M_xDegToRad (DNM_M_xDynamicsGetSlopeLimit (pstDynamic)));
-            M_Full_GetSetParam_Float ( p_stValue, xSlopeLimit );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicSlopeLimit	:
+		{
+			MTH_tdxReal xSlopeLimit = MTH_M_xTan (MTH_M_xDegToRad (DNM_M_xDynamicsGetSlopeLimit (pstDynamic)));
+			M_Full_GetSetParam_Float ( p_stValue, xSlopeLimit );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicInertiaX:
-        {
-            MTH_tdxReal xInertiaX = DNM_M_xDynamicsGetInertiaFactorX (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xInertiaX );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicInertiaX	:
+		{
+			MTH_tdxReal xInertiaX = DNM_M_xDynamicsGetInertiaFactorX (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xInertiaX );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicInertiaY:
-        {
-            MTH_tdxReal xInertiaY = DNM_M_xDynamicsGetInertiaFactorY (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xInertiaY );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicInertiaY	:
+		{
+			MTH_tdxReal xInertiaY = DNM_M_xDynamicsGetInertiaFactorY (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xInertiaY );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicInertiaZ:
-        {
-            MTH_tdxReal xInertiaZ = DNM_M_xDynamicsGetInertiaFactorZ (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xInertiaZ );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicInertiaZ	:
+		{
+			MTH_tdxReal xInertiaZ = DNM_M_xDynamicsGetInertiaFactorZ (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xInertiaZ );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicTiltIntensity:
-        {
-            MTH_tdxReal xTiltIntensity = DNM_M_xDynamicsGetTiltIntensity (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xTiltIntensity );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicTiltIntensity	:
+		{
+			MTH_tdxReal xTiltIntensity = DNM_M_xDynamicsGetTiltIntensity (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xTiltIntensity );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicTiltInertia:
-        {
-            MTH_tdxReal xTiltInertia = DNM_M_xDynamicsGetTiltInertia (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xTiltInertia );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicTiltInertia	:
+		{
+			MTH_tdxReal xTiltInertia = DNM_M_xDynamicsGetTiltInertia (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xTiltInertia );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicTiltOrigin:
-        {
-            MTH_tdxReal xTiltOrigin = DNM_M_xDynamicsGetTiltOrigin (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xTiltOrigin );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicTiltOrigin	:
+		{
+			MTH_tdxReal xTiltOrigin = DNM_M_xDynamicsGetTiltOrigin (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xTiltOrigin );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicMaxSpeed:
-        {
-            MTH3D_tdstVector stSpeedLimit;
-            MTH3D_M_vCopyVector ( &stSpeedLimit, DNM_M_pDynamicsGetMaxSpeed (pstDynamic) );
-            M_Full_GetSetParam_p_stVertex (p_stValue,&stSpeedLimit);
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicMaxSpeed :
+		{
+			MTH3D_tdstVector stSpeedLimit;
+			MTH3D_M_vCopyVector ( &stSpeedLimit, DNM_M_pDynamicsGetMaxSpeed (pstDynamic) );
+			M_Full_GetSetParam_p_stVertex (p_stValue,&stSpeedLimit);
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicStreamPriority:
-        {
-            MTH_tdxReal xStreamPriority = DNM_M_xDynamicsGetStreamPriority (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xStreamPriority );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicStreamPriority	:
+		{
+			MTH_tdxReal xStreamPriority = DNM_M_xDynamicsGetStreamPriority (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xStreamPriority );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicStreamSpeed:
-        {
-            MTH3D_tdstVector stStreamSpeed;
-            MTH3D_M_vCopyVector ( &stStreamSpeed, DNM_M_pDynamicsGetStreamSpeed (pstDynamic) );
-            M_Full_GetSetParam_p_stVertex (p_stValue,&stStreamSpeed);
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicStreamSpeed :
+		{
+			MTH3D_tdstVector stStreamSpeed;
+			MTH3D_M_vCopyVector ( &stStreamSpeed, DNM_M_pDynamicsGetStreamSpeed (pstDynamic) );
+			M_Full_GetSetParam_p_stVertex (p_stValue,&stStreamSpeed);
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetMechanicStreamFactor:
-        {
-            MTH_tdxReal xStreamFactor = DNM_M_xDynamicsGetStreamFactor (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xStreamFactor );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetMechanicStreamFactor	:
+		{
+			MTH_tdxReal xStreamFactor = DNM_M_xDynamicsGetStreamFactor (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xStreamFactor );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetSlideFactorX:
-        {
-            MTH_tdxReal xSlideFactorX = DNM_M_xDynamicsGetSlideFactorX (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xSlideFactorX );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetSlideFactorX :
+		{
+			MTH_tdxReal xSlideFactorX = DNM_M_xDynamicsGetSlideFactorX (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xSlideFactorX );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetSlideFactorY:
-        {
-            MTH_tdxReal xSlideFactorY = DNM_M_xDynamicsGetSlideFactorY (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xSlideFactorY );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetSlideFactorY :
+		{
+			MTH_tdxReal xSlideFactorY = DNM_M_xDynamicsGetSlideFactorY (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xSlideFactorY );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetSlideFactorZ:
-        {
-            MTH_tdxReal xSlideFactorZ = DNM_M_xDynamicsGetSlideFactorZ (pstDynamic);
-            M_Full_GetSetParam_Float ( p_stValue, xSlideFactorZ );
-        }
-        return (p_stTree);
-        break;
+	case eFunc_GetSlideFactorZ :
+		{
+			MTH_tdxReal xSlideFactorZ = DNM_M_xDynamicsGetSlideFactorZ (pstDynamic);
+			M_Full_GetSetParam_Float ( p_stValue, xSlideFactorZ );
+		}
+		return (p_stTree);
+		break;
 
-    case eFunc_GetSpeedAnim:
-        M_Full_GetSetParam_p_stVertex (p_stValue,DNM_M_p_stDynamicsGetSpeedAnim (pstDynamic));
-        return (p_stTree);
-        break;
+	case eFunc_GetSpeedAnim :
+		M_Full_GetSetParam_p_stVertex (p_stValue,DNM_M_p_stDynamicsGetSpeedAnim (pstDynamic));
+		return (p_stTree);
+		break;
 
-    default:
-        break;
-    }
+	default:
+		break;
+	}
 
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return(p_stTree);
+	M_AIFatalError(E_uwAIFatalNotValidFunction);
+	return(p_stTree);
 }
 
 /* 0x0047A3E0 */
 tdstNodeInterpret *__cdecl fn_p_GetHierarchyLink(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    DNM_tdstDynamics     *pstDynamic;
-    MS_tdxHandleToDynam   h_Dynam;
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    HIE_tdstSuperObject  *hFather;
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
+	struct DNM_stDynamics* pstDynamic;
+	MS_tdxHandleToDynam h_Dynam;
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	HIE_tdxHandleToSuperObject hFather;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    h_Dynam = M_GetMSHandle(hNewSuperObjPerso,Dynam);
+	h_Dynam = M_GetMSHandle(hNewSuperObjPerso,Dynam);
 
-    if (!h_Dynam)
-    {
-        return (p_stTree);
-    }
+	if (!h_Dynam)
+	{
+		return (p_stTree);
+	}
 
-    pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+	pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
 
-    switch (eFuncId)
-    {
-    case eFunc_HierGetFather:
+	switch (eFuncId)
+	{
+	case eFunc_HierGetFather :
 
-        hFather = hNewSuperObjPerso;
-        do
-        {
-            hFather = HIE_fn_hGetSuperObjectFather (hFather);
-        }
-        while (HIE_fn_bIsSuperObjectValid (hFather) && HIE_fn_ulGetSuperObjectType(hFather)!=HIE_C_ulActor);
+	hFather = hNewSuperObjPerso;
+		do
+		{
+			hFather = HIE_fn_hGetSuperObjectFather (hFather);
+		}
+		while (HIE_fn_bIsSuperObjectValid (hFather) && HIE_fn_ulGetSuperObjectType(hFather)!=HIE_C_ulActor);
 
-        M_Full_GetSetParam_Perso(p_stValue,hFather);
-        return (p_stTree);
-        break;
+		M_Full_GetSetParam_Perso(p_stValue,hFather);
+		return (p_stTree);
+		break;
 
-    default:
-        break;
-    }
+	default:
+		break;
+	}
 
-    M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return(p_stTree);
+	M_AIFatalError(E_uwAIFatalNotValidFunction);
+	return(p_stTree);
 }
 
 /* 0x0047A490 */
 tdstNodeInterpret *__cdecl fn_p_GetPriviligedActivationZdx(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    tdstGetSetParam    stParam;
-    long                  lZoneNumber;
-    unsigned char         ePrivilege;
-    MS_tdxHandleToCollSet hCollSet;
+	tdstGetSetParam					stParam;
+	HIE_tdxHandleToSuperObject		hPerso;
+	long							lZoneNumber;
+	tdeCollSetPrivilegedActivation	ePrivilege;
+	enum tdeFuncId_					eFuncId = M_eFuncIdInterpret(p_stTree-1);
+	MS_tdxHandleToCollSet hCollSet;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+  fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hPerso);
 
-    hCollSet = M_GetMSHandle(hNewSuperObjPerso, CollSet);
+	hCollSet = M_GetMSHandle(hPerso,CollSet);
 
-    M_EvalNextParameter(&stParam);
-    lZoneNumber = (long)M_GetSetParam_lZDMIdValue(&stParam);
-    lZoneNumber--;
+	M_EvalNextParameter( &stParam );
+	lZoneNumber = (long) M_GetSetParam_lZDMIdValue( &stParam );
+	lZoneNumber--;
 
-    switch (eFuncId)
-    {
-    case eFunc_GetActivationZDD:
-        ePrivilege = CS_fn_eGetPrivilegedActivationZone(C_ucTypeZdd, hCollSet, (unsigned short)lZoneNumber);
-        M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
-        break;
+	switch( eFuncId )
+	{
+	case eFunc_GetActivationZDD:
+		ePrivilege = CS_fn_eGetPrivilegedActivationZone( C_ucTypeZdd, hCollSet, (unsigned short)lZoneNumber );
+		M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
+		break;
 
-    case eFunc_GetActivationZDM:
-        ePrivilege = CS_fn_eGetPrivilegedActivationZone(C_ucTypeZdm, hCollSet, (unsigned short)lZoneNumber);
-        M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
-        break;
+	case eFunc_GetActivationZDM:
+		ePrivilege = CS_fn_eGetPrivilegedActivationZone( C_ucTypeZdm, hCollSet, (unsigned short)lZoneNumber );
+		M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
+		break;
+	case eFunc_GetActivationZDE:
+		ePrivilege = CS_fn_eGetPrivilegedActivationZone( C_ucTypeZde, hCollSet, (unsigned short)lZoneNumber );
+		M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
+		break;
+	case eFunc_GetActivationZDR:
+		ePrivilege = CS_fn_eGetPrivilegedActivationZone( C_ucTypeZdr, hCollSet, (unsigned short)lZoneNumber );
+		M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
+		break;
 
-    case eFunc_GetActivationZDE:
-        ePrivilege = CS_fn_eGetPrivilegedActivationZone(C_ucTypeZde, hCollSet, (unsigned short)lZoneNumber);
-        M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
-        break;
+	default:
 
-    case eFunc_GetActivationZDR:
-        ePrivilege = CS_fn_eGetPrivilegedActivationZone(C_ucTypeZdr, hCollSet, (unsigned short)lZoneNumber);
-        M_Full_GetSetParam_Integer(p_stValue, (unsigned short)ePrivilege);
-        break;
+		M_AIFatalError(E_uwAIFatalNotValidFunction);
+		return(p_stTree);
+		break;
+	}
 
-    default:
-        M_AIFatalError(E_uwAIFatalNotValidFunction);
-        break;
-    }
-
-    return p_stTree;
+	return(p_stTree);
 }
 
 tdstNodeInterpret *__cdecl fn_p_GetComputationFrequency(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    HIE_tdstSuperObject *hPerso;
+    HIE_tdxHandleToSuperObject		hPerso;
     unsigned char        ucFrequency;
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree - 1);
 
@@ -4577,69 +4665,68 @@ tdstNodeInterpret *__cdecl fn_p_GetComputationFrequency(
 tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    HIE_tdstSuperObject  *hPerso;
-    tdstGetSetParam    stParam;
-    MTH3D_tdstVector      stStartPosition;
-    MTH3D_tdstVector      stEndPosition;
-    MTH3D_tdstVector      stImpulsion;
-    MTH3D_tdstVector      stNullVector;
-    MTH_tdxReal           xDeltaZ;
-    MTH_tdxReal           xZmax;
-    MTH_tdxReal           xG;
-    MTH_tdxReal           xDelta;
-    MTH_tdxReal           xt;
-    MTH_tdxReal           xa, xb, xc;
-    DNM_tdstDynamics     *p_stDynamic;
-    void                 *h_Dynam;
+	tdstGetSetParam					stParam;
+	HIE_tdxHandleToSuperObject		hPerso;
+	enum tdeFuncId_					eFuncId = M_eFuncIdInterpret(p_stTree-1);
+	MTH3D_tdstVector				stStartPosition;
+	MTH3D_tdstVector				stEndPosition;
+	MTH3D_tdstVector				stImpulsion;
+	MTH3D_tdstVector				stNullVector;
+	MTH_tdxReal						xDeltaZ;
+	MTH_tdxReal						xZmax;
+	MTH_tdxReal						xG;
+	MTH_tdxReal						xDelta;
+	MTH_tdxReal						xt;
+	MTH_tdxReal						xa, xb, xc;
+	struct DNM_stDynamics			*p_stDynamic;
+	MS_tdxHandleToDynam				h_Dynam;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hPerso);
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hPerso);
 
-    MTH3D_M_vNullVector(&stNullVector);
+	MTH3D_M_vNullVector(&stNullVector);
 
-    M_EvalNextParameter(&stParam);
-    stStartPosition = M_GetSetParam_stVectorValue(&stParam);
+	M_EvalNextParameter(&stParam);
+	stStartPosition=M_GetSetParam_stVectorValue(&stParam);
 
-    M_EvalNextParameter(&stParam);
-    stEndPosition = M_GetSetParam_stVectorValue(&stParam);
+	M_EvalNextParameter(&stParam);
+	stEndPosition=M_GetSetParam_stVectorValue(&stParam);
 
-    M_EvalNextParameter(&stParam);
-    xDeltaZ = M_ReturnParam_xValue(&stParam);
+	M_EvalNextParameter(&stParam);
+	xDeltaZ = M_ReturnParam_xValue(&stParam);
 
-    if (MTH_M_bLess(xDeltaZ, MTH_C_ZERO))
-    {
-        M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
-        return (p_stTree);
-    }
+	if (MTH_M_bLess ( xDeltaZ, MTH_C_ZERO ))
+	{
+		M_Full_GetSetParam_p_stVertex(p_stValue,&stNullVector);
+		return(p_stTree);
+	}
 
-    xZmax = MTH_M_xAdd(xDeltaZ, MTH3D_M_xGetZofVector(&stEndPosition));
-    if (MTH_M_bLess(xZmax, MTH3D_M_xGetZofVector(&stStartPosition)))
-        xZmax = MTH_M_xAdd(xDeltaZ, MTH3D_M_xGetZofVector(&stStartPosition));
+	xZmax = MTH_M_xAdd ( xDeltaZ, MTH3D_M_xGetZofVector(&stEndPosition) );
+	if (MTH_M_bLess(xZmax,MTH3D_M_xGetZofVector(&stStartPosition)))
+		xZmax = MTH_M_xAdd ( xDeltaZ, MTH3D_M_xGetZofVector(&stStartPosition) );
 
-    MTH3D_M_vNullVector(&stImpulsion);
-    MTH3D_M_vNullVector(&stNullVector);
-    M_Full_GetSetParam_p_stVertex(p_stValue, &stImpulsion);
+	MTH3D_M_vNullVector (&stImpulsion);
+	MTH3D_M_vNullVector (&stNullVector);
+	M_Full_GetSetParam_p_stVertex(p_stValue,&stImpulsion);
 
-    h_Dynam = ((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(hPerso)))->h_Dynam;
-    if (!h_Dynam)
-    {
-        M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
-        return (p_stTree);
-    }
-    p_stDynamic = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics(h_Dynam);
-    if (!p_stDynamic)
-    {
-        M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
-        return (p_stTree);
-    }
+	h_Dynam = M_GetMSHandle(hPerso,Dynam);
+	if (!h_Dynam)
+	{
+		M_Full_GetSetParam_p_stVertex(p_stValue,&stNullVector);
+		return(p_stTree);
+	}
+	p_stDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+	if (!p_stDynamic)
+	{
+		M_Full_GetSetParam_p_stVertex(p_stValue,&stNullVector);
+		return (p_stTree);
+	}
 
-    xG = DNM_M_xDynamicsGetGravityFactor(p_stDynamic);
-    if (MTH_M_bIsNull(xG))
-    {
-        M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
-        return (p_stTree);
-    }
+	xG = DNM_M_xDynamicsGetGravityFactor (p_stDynamic);
+	if (MTH_M_bIsNull(xG))
+	{
+		M_Full_GetSetParam_p_stVertex(p_stValue,&stNullVector);
+		return (p_stTree);
+	}
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the product under the root, the discriminant, the time and the two
@@ -4667,108 +4754,108 @@ tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
         MTH3D_M_vSetYofVector(&stImpulsion, (MTH_tdxReal)(((double)MTH3D_M_xGetYofVector(&stEndPosition) - MTH3D_M_xGetYofVector(&stStartPosition)) / dTime));
     }
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    MTH3D_M_vSetZofVector(&stImpulsion, MTH_M_xSqrt(MTH_M_xMul(MTH_M_xMul(MTH_M_xSub(xZmax, MTH3D_M_xGetZofVector(&stStartPosition)), MTH_C_2), xG)));
+	MTH3D_M_vSetZofVector (&stImpulsion,MTH_M_xSqrt(MTH_M_xMul(MTH_M_xMul(MTH_M_xSub(xZmax,MTH3D_M_xGetZofVector(&stStartPosition)),MTH_C_2),xG)));
 
-    xa = MTH_M_xMul(xG, MTH_C_MinusInv2);
-    xb = MTH3D_M_xGetZofVector(&stImpulsion);
-    xc = MTH_M_xSub(MTH3D_M_xGetZofVector(&stStartPosition), MTH3D_M_xGetZofVector(&stEndPosition));
-    xDelta = MTH_M_xTrinomeDelta(xa, xb, xc);
-    if (MTH_M_bLess(xDelta, MTH_C_ZERO))
-    {
-        M_Full_GetSetParam_p_stVertex(p_stValue, &stNullVector);
-        return (p_stTree);
-    }
+	xa = MTH_M_xMul (xG,MTH_C_MinusInv2);
+	xb = MTH3D_M_xGetZofVector(&stImpulsion);
+	xc = MTH_M_xSub ( MTH3D_M_xGetZofVector(&stStartPosition), MTH3D_M_xGetZofVector(&stEndPosition) );
+	xDelta = MTH_M_xTrinomeDelta( xa, xb, xc);
+	if (MTH_M_bLess(xDelta,MTH_C_ZERO))
+	{
+		M_Full_GetSetParam_p_stVertex(p_stValue,&stNullVector);
+		return(p_stTree);
+	}
 
-    xt = MTH_M_xDiv(MTH_M_xSub(MTH_M_xNeg(xb), MTH_M_xSqrt(xDelta)), MTH_M_xMul(MTH_C_2, xa));
+	xt = MTH_M_xDiv ( MTH_M_xSub(MTH_M_xNeg(xb),MTH_M_xSqrt(xDelta)), MTH_M_xMul(MTH_C_2,xa) );
 
-    MTH3D_M_vSetXofVector(&stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetXofVector(&stEndPosition), MTH3D_M_xGetXofVector(&stStartPosition)), xt));
+	MTH3D_M_vSetXofVector ( &stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetXofVector(&stEndPosition),MTH3D_M_xGetXofVector(&stStartPosition)),xt) );
 
-    MTH3D_M_vSetYofVector(&stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetYofVector(&stEndPosition), MTH3D_M_xGetYofVector(&stStartPosition)), xt));
+	MTH3D_M_vSetYofVector ( &stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetYofVector(&stEndPosition),MTH3D_M_xGetYofVector(&stStartPosition)),xt) );
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-    M_Full_GetSetParam_p_stVertex(p_stValue, &stImpulsion);
-    return (p_stTree);
+	M_Full_GetSetParam_p_stVertex(p_stValue,&stImpulsion);
+	return(p_stTree);
 }
 
 /* 0x0047A8E0 */
 tdstNodeInterpret *__cdecl fn_p_GetBooleanInArray(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_             eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    AI_tdstMind *               p_stMind;
-    unsigned char               ucArrayId;
-    unsigned long               ulFirstIndex;
-    unsigned long               ulIndexFirstLong;
-    unsigned long               ulIndexFirstBit;
+	enum tdeFuncId_             eFuncId = M_eFuncIdInterpret(p_stTree-1);
+	AI_tdstMind *               p_stMind;
+	unsigned char               ucArrayId;
+	unsigned long               ulFirstIndex;
+	unsigned long               ulIndexFirstLong;
+	unsigned long               ulIndexFirstBit;
 
-    M_vEvalNextVarId(p_stMind, ucArrayId);
+	M_vEvalNextVarId(p_stMind, ucArrayId);
 
-    M_EvalNextParameter(p_stValue);
-    ulFirstIndex = M_GetSetParam_lValue(p_stValue);
+	M_EvalNextParameter(p_stValue);
+	ulFirstIndex = M_GetSetParam_lValue(p_stValue);
+	SAF_M_AssertWithMsg(ulFirstIndex, "L'index doit etre > 0")
 
-    ulFirstIndex--;
+	ulFirstIndex--;
 
-    ulIndexFirstLong = (ulFirstIndex >> 5);
-    ulIndexFirstBit	 = (ulFirstIndex & 31);
+	ulIndexFirstLong = (ulFirstIndex >> 5);
+	ulIndexFirstBit	 = (ulFirstIndex & 31);
 
-    M_Full_GetSetParam_Integer(p_stValue, 0);
+	M_Full_GetSetParam_Integer(p_stValue , 0);
 
-    switch (eFuncId)
-    {
-    case eFunc_GetBooleanInArray:
-        {
-            if (fn_ucGetDsgVar(ucArrayId, (unsigned char)ulIndexFirstLong, p_stMind, p_stValue)
-                == AI_GBA_C_VALID_GET)
-            {
-                unsigned long ulValue = M_GetSetParam_lValue(p_stValue);
+	switch(eFuncId)
+	{
+	case eFunc_GetBooleanInArray:
+		{
+			if (fn_ucGetDsgVar(ucArrayId , (unsigned char) ulIndexFirstLong , p_stMind , p_stValue) == C_VALID_GET)
+			{
+				unsigned long ulValue = M_GetSetParam_lValue(p_stValue);
 
-                M_Full_GetSetParam_Integer(p_stValue, (ulValue & (1 << ulIndexFirstBit)) ? 1 : 0);
-            }
-            break;
-        }
-    case eFunc_GetNumberOfBooleanInArray:
-        {
-            unsigned long ulLastIndex;
-            unsigned long ulIndexLastLong;
-            unsigned long ulIndexLastBit;
-            unsigned long ulNumberOfBits;
-            unsigned long ulIndexLong;
+				M_Full_GetSetParam_Integer(p_stValue , (ulValue & (1 << ulIndexFirstBit)) ? TRUE : FALSE);
+			}
+			break;
+		}
+	case eFunc_GetNumberOfBooleanInArray:
+		{
+			unsigned long ulLastIndex;
+			unsigned long ulIndexLastLong;
+			unsigned long ulIndexLastBit;
+			unsigned long ulNumberOfBits;
+			unsigned long ulIndexLong;
 
-            M_EvalNextParameter(p_stValue);
-            ulLastIndex = M_GetSetParam_lValue(p_stValue);
-            ulLastIndex--;
+			M_EvalNextParameter(p_stValue);
+			ulLastIndex = M_GetSetParam_lValue(p_stValue);
+			SAF_M_AssertWithMsg((ulLastIndex >= ulFirstIndex), "Le second index doit etre > au premier")
+			ulLastIndex--;
 
-            ulIndexLastLong = (ulLastIndex >> 5);
-            ulIndexLastBit  = (ulLastIndex & 31);
+			ulIndexLastLong = (ulLastIndex >> 5);
+			ulIndexLastBit  = (ulLastIndex & 31);
 
-            ulNumberOfBits = 0;
-            for (ulIndexLong = ulIndexFirstLong; ulIndexLong <= ulIndexLastLong; ulIndexLong++)
-            {
-                if (fn_ucGetDsgVar(ucArrayId, (unsigned char)ulIndexLong, p_stMind, p_stValue)
-                    == AI_GBA_C_VALID_GET)
-                {
-                    unsigned long ulValue     = M_GetSetParam_lValue(p_stValue);
-                    unsigned long ulFirstBit  = (ulIndexLong == ulIndexFirstLong ? ulIndexFirstBit : 0);
-                    unsigned long ulLastBit   = (ulIndexLong == ulIndexLastLong  ? ulIndexLastBit  : 31);
-                    unsigned long ulIndexBit;
+			ulNumberOfBits = 0;
+			for (ulIndexLong = ulIndexFirstLong ; ulIndexLong <= ulIndexLastLong ; ulIndexLong++)
+			{
+				if (fn_ucGetDsgVar(ucArrayId , (unsigned char) ulIndexLong , p_stMind , p_stValue) == C_VALID_GET)
+				{
+					unsigned long ulValue		= M_GetSetParam_lValue(p_stValue);
+					unsigned long ulFirstBit	= (ulIndexLong == ulIndexFirstLong ? ulIndexFirstBit :  0);
+					unsigned long ulLastBit		= (ulIndexLong == ulIndexLastLong  ? ulIndexLastBit	 : 31);
+					unsigned long ulIndexBit;
 
-                    for (ulIndexBit = ulFirstBit; ulIndexBit <= ulLastBit; ulIndexBit++)
-                    {
-                        if (ulValue & (1 << ulIndexBit))      ulNumberOfBits++;
-                    }
-                }
-            }
-            M_Full_GetSetParam_Integer(p_stValue, ulNumberOfBits);
-            break;
-        }
+					for (ulIndexBit = ulFirstBit ; ulIndexBit <= ulLastBit ; ulIndexBit++)
+					{
+						if (ulValue & (1<<ulIndexBit))      ulNumberOfBits++;
+					}
+				}
+			}
+			M_Full_GetSetParam_Integer(p_stValue , ulNumberOfBits);
+			break;
+		}
 
-    default:
+	default:
 
-        M_AIFatalError(E_uwAIFatalNotValidFunction);
-        return (p_stTree);
-        break;
-    }
-    return (p_stTree);
+		M_AIFatalError(E_uwAIFatalNotValidFunction);
+		return(p_stTree);
+		break;
+	}
+	return(p_stTree);
 }
 
 /* 0x0047AA70 */
@@ -4814,12 +4901,11 @@ tdstNodeInterpret *__cdecl fn_p_stGetNbLanguages(
 tdstNodeInterpret *__cdecl fn_p_stGetLanguageText(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    tdstGetSetParam stParam;
+	tdstGetSetParam stParam;
+	M_EvalNextParameter(&stParam);
 
-    M_EvalNextParameter(&stParam);
-
-    M_Full_GetSetParam_String(p_stValue,((tdstLanguageStructure *)g_stEngineStructure.p_stLanguageTable)[M_GetSetParam_lValue(&stParam)].szLanguageText);
-    return(p_stTree);
+	M_Full_GetSetParam_String(p_stValue,g_stEngineStructure.p_stLanguageTable[M_GetSetParam_lValue(&stParam)].szLanguageText);
+	return(p_stTree);
 }
 
 /* 0x0047AB50 */
@@ -4963,11 +5049,11 @@ tdstNodeInterpret *__cdecl fn_p_stGetVideoOptions(
 tdstNodeInterpret *__cdecl fn_p_stGetMSSoundValues(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    HIE_tdstSuperObject  *hPerso;
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    MS_tdxHandleToMSSound hMSSound;
-    unsigned long         ulValue = 0;
-    long                  xSndValue;
+    HIE_tdxHandleToSuperObject	hPerso;
+    enum tdeFuncId_				eFuncId = M_eFuncIdInterpret(p_stTree-1);
+    MS_tdxHandleToMSSound		hMSSound;
+    unsigned long				ulValue = 0;
+    SndReal						xSndValue;
 
     fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hPerso);
 
@@ -4999,35 +5085,37 @@ tdstNodeInterpret *__cdecl fn_p_stGetMSSoundValues(
 tdstNodeInterpret *__cdecl fn_p_stGetStdGameLimit(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
-    MS_tdxHandleToStandardGame hStdGame;
-    unsigned long        ulValue = 0;
+	HIE_tdxHandleToSuperObject	hPerso;
+	enum tdeFuncId_				eFuncId = M_eFuncIdInterpret(p_stTree-1);
+	MS_tdxHandleToStandardGame	hStdGame;
+	unsigned long				ulValue = 0;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+   fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hPerso);
 
-    hStdGame = M_GetMSHandle(hNewSuperObjPerso, StandardGame);
-    if (hStdGame)
-    {
-        switch (eFuncId)
-        {
-        case eFunc_GetTooFarLimit:
-            ulValue = fn_ucStandardGameGetTooFarLimit(hStdGame);
-            break;
-        case eFunc_GetTransparencyZoneMin:
-            ulValue = fn_ucStandardGameGetTransparencyZoneMin(hStdGame);
-            break;
-        case eFunc_GetTransparencyZoneMax:
-            ulValue = fn_ucStandardGameGetTransparencyZoneMax(hStdGame);
-            break;
-        default:
-            M_AIFatalError(E_uwAIFatalNotValidFunction);
-            break;
-        }
-    }
-    M_Full_GetSetParam_Integer(p_stValue, ulValue);
-    return p_stTree;
+	hStdGame = M_GetMSHandle(hPerso,StandardGame);
+
+	if(hStdGame)
+	{
+		switch (eFuncId)
+		{
+		case eFunc_GetTooFarLimit:
+			ulValue = fn_ucStandardGameGetTooFarLimit(hStdGame);
+			break;
+		case eFunc_GetTransparencyZoneMin:
+			ulValue = fn_ucStandardGameGetTransparencyZoneMin(hStdGame);
+			break;
+		case eFunc_GetTransparencyZoneMax:
+			ulValue = fn_ucStandardGameGetTransparencyZoneMax(hStdGame);
+			break;
+		default:
+			M_AIFatalError(E_uwAIFatalNotValidFunction);
+			break;
+		}
+	}
+
+	M_Full_GetSetParam_Integer(p_stValue,ulValue);
+
+	return(p_stTree);
 }
 
 #include "MMG/Specif/PC_SNAReloc.h"
@@ -5210,14 +5298,16 @@ tdstNodeInterpret *__cdecl fn_p_stDistanceToPersoCenter(
 	MTH3D_tdstVector				stCenter1, *p_stCenter1;
 	MTH3D_tdstVector				stCenter2, *p_stCenter2;
 	MTH3D_tdstVector				stVect;
-	HIE_tdstSuperObject				*p_SuperObjTarget;
+	HIE_tdxHandleToSuperObject		p_SuperObjTarget;
 	MTH3D_tdstVector				stGlobalCenter1,stGlobalCenter2;
 
-    HIE_tdstSuperObject *hNewSuperObjPerso;
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
 	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
 	M_EvalNextParameter(p_stValue);
 	p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
+
+	SAF_M_AssertWithMsg(p_SuperObjTarget, "l'acteur specifie est nul");
 
 	hBoundingSphere1 = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(p_SuperObjTarget);
 	hBoundingSphere2 = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(hNewSuperObjPerso);
@@ -5244,7 +5334,7 @@ tdstNodeInterpret *__cdecl fn_p_stDistanceToPersoCenter(
 
 	MTH3D_M_vSubVector(&stVect,p_stCenter1,p_stCenter2);
 
-	M_Full_GetSetParam_Float(p_stValue, MTH_fn_fSquareRootOpt(MTH3D_M_xSqrVector(&stVect)));
+	M_Full_GetSetParam_Float(p_stValue, MTH3D_M_xQuickNormVector(&stVect));
 	return(p_stTree);
 }
 
@@ -5282,14 +5372,13 @@ tdstNodeInterpret *__cdecl fn_p_stDistanceToPerso(
 tdstNodeInterpret *__cdecl fn_p_stGetPersoAbsolutePosition(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    HIE_tdstSuperObject *hNewSuperObjPerso;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+	enum tdeFuncId_					eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    M_Full_GetSetParam_p_stVertex(p_stValue, POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
-    return(p_stTree);
+	M_Full_GetSetParam_p_stVertex(p_stValue,POS_fn_vGetTranslationVectorReadOnly(hNewSuperObjPerso->hGlobalMatrix));
+	return(p_stTree);
 }
 
 /* 0x0047B830 */
@@ -5307,8 +5396,10 @@ tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
 {
 	WP_tdhWayPoint		hWP;
 
-	p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+	M_EvalNextParameter(p_stValue);
 	hWP = M_GetSetParam_WayPointValue(p_stValue);
+
+  SAF_M_AssertWithMsg(hWP != WP_C_hWayPointInvalid, "Waypoint non valide specifie ");
 
 	if ( hWP != WP_C_hWayPointInvalid )
 	{
@@ -5337,97 +5428,98 @@ tdstNodeInterpret *__cdecl fn_p_stGetWpAbsolutePosition(
 tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    unsigned char         ucFlags;
-    MTH_tdxReal           xReal = 0.0f;
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	unsigned char	ucFlags;
+	MTH_tdxReal		xReal = MTH_C_ZERO;
 
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    switch (eFuncId)
-    {
-    case eFunc_GetPersoAbsolutePosition:
-        {
-            MTH3D_tdstVector stVector;
+	switch (eFuncId)
+	{
 
-            POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso), &stVector);
-            M_Full_GetSetParam_p_stVertex(p_stValue,&stVector);
-            return (p_stTree);
-            break;
-        }
+	case eFunc_GetPersoAbsolutePosition:
+		{
+			MTH3D_tdstVector stVector;
 
-    case eFunc_GetAngleAroundZToPerso:
-        {
-            MTH3D_tdstVector     stVector1, stVector2;
-            MTH_tdxReal          xAngleEnd, xAngleStart, xDeltaAngle;
-            HIE_tdstSuperObject *hAimedPerso;
+			POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso), &stVector);
+			M_Full_GetSetParam_p_stVertex(p_stValue,&stVector);
+			return(p_stTree);
+			break;
+		}
 
-            p_stTree    = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-            hAimedPerso = M_GetSetParam_p_stSupObjValue(p_stValue);
+	case eFunc_GetAngleAroundZToPerso:
+		{
+			MTH3D_tdstVector stVector1,stVector2;
+			MTH_tdxReal xAngleEnd,xAngleStart,xDeltaAngle;
+			HIE_tdxHandleToSuperObject  hAimedPerso;
 
-            MTH3D_M_vSetVectorElements(&stVector1, 0.0f, -1.0f, 0.0f);
+			M_EvalNextParameter(p_stValue);
+			hAimedPerso=M_GetSetParam_p_stSupObjValue(p_stValue);
 
-            POS_fn_vMulMatrixVector(&stVector1, HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso), &stVector1);
-            xAngleStart = fn_xComputeDirectionAngle(&stVector1);
-            xAngleStart = fn_xRealModuloAround(MTH_C_ZERO, MTH_C_2Pi, xAngleStart);
+			SAF_M_AssertWithMsg(hAimedPerso, "l'acteur specifie est nul");
 
-            POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso), &stVector1);
-            POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hAimedPerso), &stVector2);
-            MTH3D_M_vSubVector(&stVector2, &stVector2, &stVector1);
-            xAngleEnd = fn_xComputeDirectionAngle(&stVector2);
-            xAngleEnd = fn_xRealModuloAround(MTH_C_ZERO, MTH_C_2Pi, xAngleEnd);
+			MTH3D_M_vSetVectorElements(&stVector1,MTH_C_ZERO,MTH_C_MinusONE,MTH_C_ZERO);
+
+			POS_fn_vMulMatrixVector(&stVector1,HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso),&stVector1);
+			xAngleStart=fn_xComputeDirectionAngle(&stVector1);
+			xAngleStart=fn_xRealModuloAround(MTH_C_ZERO,MTH_C_2Pi,xAngleStart);
+
+			POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso),&stVector1);
+			POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hAimedPerso),&stVector2);
+			MTH3D_M_vSubVector(&stVector2, &stVector2, &stVector1);
+			xAngleEnd=fn_xComputeDirectionAngle(&stVector2);
+			xAngleEnd=fn_xRealModuloAround(MTH_C_ZERO,MTH_C_2Pi,xAngleEnd);
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-            /* the retail compiler multiplies the unrounded difference (x87 stack, 53 bits) and
-             * rounds the angle once, at its store (0x47BAE1; docs/DEVIATIONS.md 87) */
-            xDeltaAngle = MTH_M_xRadToDeg(fn_dComputeBestEcartDirectionAngle(xAngleStart, xAngleEnd));
+			/* the retail compiler multiplies the unrounded difference (x87 stack, 53 bits) and
+			 * rounds the angle once, at its store (0x47BAE1; docs/DEVIATIONS.md 87) */
+			xDeltaAngle=MTH_M_xRadToDeg(fn_dComputeBestEcartDirectionAngle(xAngleStart,xAngleEnd));
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            xDeltaAngle = MTH_M_xRadToDeg(fn_xComputeBestEcartDirectionAngle(xAngleStart, xAngleEnd));
+			xDeltaAngle=MTH_M_xRadToDeg(fn_xComputeBestEcartDirectionAngle(xAngleStart,xAngleEnd));
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-            M_Full_GetSetParam_Float(p_stValue, xDeltaAngle);
-            return (p_stTree);
-            break;
-        }
+			M_Full_GetSetParam_Float(p_stValue, xDeltaAngle);
+			return(p_stTree);
+			break;
+		}
+	case eFunc_DistanceToWP:
+		{
+			M_EvalNextParameter(p_stValue);
+			xReal=fn_xDistanceBetweenPersoAndWP(hNewSuperObjPerso, M_GetSetParam_WayPointValue(p_stValue));
+			M_Full_GetSetParam_Float(p_stValue, xReal);
+			return(p_stTree);
+			break;
+		}
+	default :
+		{
+			HIE_tdxHandleToSuperObject	p_SuperObjTarget;
+			M_EvalNextParameter(p_stValue);
+			p_SuperObjTarget=M_GetSetParam_p_stSupObjValue(p_stValue);
+			SAF_M_AssertWithMsg(p_SuperObjTarget, "l'acteur specifie est nul");
+			switch (eFuncId)
+			{
 
-    case eFunc_DistanceToWP:
-        {
-            p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-            xReal = fn_xDistanceBetweenPersoAndWP(hNewSuperObjPerso, M_GetSetParam_WayPointValue(p_stValue));
-            M_Full_GetSetParam_Float(p_stValue, xReal);
-            return (p_stTree);
-            break;
-        }
-
-    default:
-        {
-            HIE_tdstSuperObject *p_SuperObjTarget;
-
-            p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-            p_SuperObjTarget = M_GetSetParam_p_stSupObjValue(p_stValue);
-            switch (eFuncId)
-            {
-            case eFunc_DistanceXToPerso:        ucFlags = C_DISTANCE_X  | DISTANCE_TO_ORIGIN; break;
-            case eFunc_DistanceYToPerso:        ucFlags = C_DISTANCE_Y  | DISTANCE_TO_ORIGIN; break;
-            case eFunc_DistanceZToPerso:        ucFlags = C_DISTANCE_Z  | DISTANCE_TO_ORIGIN; break;
-            case eFunc_DistanceXYToPerso:       ucFlags = C_DISTANCE_XY | DISTANCE_TO_ORIGIN; break;
-            case eFunc_DistanceXZToPerso:       ucFlags = C_DISTANCE_XZ | DISTANCE_TO_ORIGIN; break;
-            case eFunc_DistanceYZToPerso:       ucFlags = C_DISTANCE_YZ | DISTANCE_TO_ORIGIN; break;
-            case eFunc_DistanceXToPersoCenter:  ucFlags = C_DISTANCE_X  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
-            case eFunc_DistanceYToPersoCenter:  ucFlags = C_DISTANCE_Y  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
-            case eFunc_DistanceZToPersoCenter:  ucFlags = C_DISTANCE_Z  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
-            case eFunc_DistanceXYToPersoCenter: ucFlags = C_DISTANCE_XY | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
-            case eFunc_DistanceXZToPersoCenter: ucFlags = C_DISTANCE_XZ | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
-            case eFunc_DistanceYZToPersoCenter: ucFlags = C_DISTANCE_YZ | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
-            default:   ucFlags = 0; break;
-            }
-            xReal = fn_xExtendedDistanceBetweenPerso(hNewSuperObjPerso, p_SuperObjTarget, ucFlags);
-            M_Full_GetSetParam_Float(p_stValue, xReal);
-            return (p_stTree);
-            break;
-        }
-    }
+			case eFunc_DistanceXToPerso			: ucFlags=C_DISTANCE_X	 | DISTANCE_TO_ORIGIN; break;
+			case eFunc_DistanceYToPerso			: ucFlags=C_DISTANCE_Y   | DISTANCE_TO_ORIGIN; break;
+			case eFunc_DistanceZToPerso			: ucFlags=C_DISTANCE_Z   | DISTANCE_TO_ORIGIN; break;
+			case eFunc_DistanceXYToPerso		: ucFlags=C_DISTANCE_XY  | DISTANCE_TO_ORIGIN; break;
+			case eFunc_DistanceXZToPerso		: ucFlags=C_DISTANCE_XZ  | DISTANCE_TO_ORIGIN; break;
+			case eFunc_DistanceYZToPerso		: ucFlags=C_DISTANCE_YZ  | DISTANCE_TO_ORIGIN; break;
+			case eFunc_DistanceXToPersoCenter   : ucFlags=C_DISTANCE_X   | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+			case eFunc_DistanceYToPersoCenter   : ucFlags=C_DISTANCE_Y   | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+			case eFunc_DistanceZToPersoCenter   : ucFlags=C_DISTANCE_Z   | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+			case eFunc_DistanceXYToPersoCenter  : ucFlags=C_DISTANCE_XY  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+			case eFunc_DistanceXZToPersoCenter  : ucFlags=C_DISTANCE_XZ  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+			case eFunc_DistanceYZToPersoCenter  : ucFlags=C_DISTANCE_YZ  | DISTANCE_TO_CENTER_OF_BOUNDING_VOLUME; break;
+			default								: ucFlags = 0; break;
+			}
+			xReal=fn_xExtendedDistanceBetweenPerso(hNewSuperObjPerso,p_SuperObjTarget,ucFlags);
+			M_Full_GetSetParam_Float(p_stValue, xReal);
+			return(p_stTree);
+			break;
+		}
+	}
 }
 
 /* 0x0047BB70 */
@@ -5536,12 +5628,14 @@ tdstNodeInterpret *__cdecl fn_p_stMathFunctionInt(
 tdstNodeInterpret *__cdecl fn_p_stMathAbsoluteValue(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    MTH_tdxReal xAbs;
+	MTH_tdxReal xAbs;
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
-    xAbs = M_ReturnParam_xValue(p_stValue);
-    M_Full_GetSetParam_Float(p_stValue, MTH_M_xAbs(xAbs));
-    return p_stTree;
+	M_EvalNextParameter(p_stValue);
+
+  xAbs = M_ReturnParam_xValue(p_stValue);
+
+	M_Full_GetSetParam_Float(p_stValue,MTH_M_xAbs(xAbs));
+	return(p_stTree);
 }
 
 /* 0x0047BDC0 */
@@ -5698,8 +5792,8 @@ tdstNodeInterpret *__cdecl fn_p_stLocalToGlobal(
 {
 
     enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    MTH3D_tdstVector     *p_stVector = &M_GetSetParam_stVectorValue(p_stValue);
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
+    MTH3D_tdstVector *p_stVector = &M_GetSetParam_stVertexValue(p_stValue);
+    HIE_tdxHandleToSuperObject hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
         fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
@@ -5716,8 +5810,8 @@ tdstNodeInterpret *__cdecl fn_p_stGlobalToLocal(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    MTH3D_tdstVector     *p_stVector = &M_GetSetParam_stVectorValue(p_stValue);
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
+    MTH3D_tdstVector *p_stVector = &M_GetSetParam_stVertexValue(p_stValue);
+    HIE_tdxHandleToSuperObject hNewSuperObjPerso;
     MTH3D_tdstMatrix      stTransposedMatrix;
 
     fn_vGetUltraOperatorPerso(
@@ -5754,6 +5848,7 @@ tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdstSuperObject *p_SuperObj
             {
 
                 M_EvalNextParameter(p_stValue);
+                SAF_M_AssertWithMsg(!MTH3D_M_bIsNullVector(p_stVector), "l'axe de rotation ne peut etre indetermine!");
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                 /* the retail compiler keeps the angle in radians and its sine on the x87 stack
                  * (53 bits); each component of the scaled axis and the cosine are rounded at
@@ -5992,6 +6087,8 @@ tdstNodeInterpret *__cdecl fn_p_stRealFunction(
 	M_EvalNextParameter(p_stValue);
 	xValue2 = M_ReturnParam_xValue (p_stValue);
 
+	SAF_M_AssertWithMsg(MTH_M_bGreaterEqualZero(xCoeff) && MTH_M_bLessEqual(xCoeff, MTH_C_ONE), "the scalar value must be between 0 and 1 inclusive");
+
 	iNbFrames = MTH_M_xRealToLong(
 		MTH_M_xAdd(
 			MTH_M_xDiv(
@@ -6063,51 +6160,51 @@ tdstNodeInterpret *__cdecl fn_p_stRealFunction(
 tdstNodeInterpret *__cdecl fn_p_stHitPointsAndHitPointsMaxFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    void *p_stObject;
-    long lValue = 0;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	tdstEngineObject *p_stObject;
+	long lValue=0;
 
-    M_EvalNextParameter(p_stValue);
-    p_stObject = M_GetSetParam_p_stEngineObjValue(p_stValue);
+	M_EvalNextParameter(p_stValue);
+	p_stObject= M_GetSetParam_p_stEngineObjValue(p_stValue);
 
-    switch (eFuncId)
-    {
-    case eFunc_GetHitPoints:
-        lValue = (long)fn_ucGetHitPoints(p_stObject);
-        break;
+	switch(eFuncId)
+	{
+	case eFunc_GetHitPoints:
+		lValue=(long) fn_ucGetHitPoints(p_stObject);
+		break;
 
-    case eFunc_AddAndGetHitPoints:
-        M_EvalNextParameter(p_stValue);
-        fn_vAddHitPoints(p_stObject, (unsigned char)M_ReturnParam_lValue(p_stValue));
-        lValue = (long)fn_ucGetHitPoints(p_stObject);
-        break;
+	case eFunc_AddAndGetHitPoints:
+		M_EvalNextParameter(p_stValue);
+		fn_vAddHitPoints(p_stObject, (unsigned char) M_ReturnParam_lValue(p_stValue));
+		lValue=(long) fn_ucGetHitPoints(p_stObject);
+		break;
 
-    case eFunc_SubAndGetHitPoints:
-        M_EvalNextParameter(p_stValue);
-        lValue = (long)fn_ucSubHitPoints(p_stObject, (unsigned char)M_ReturnParam_lValue(p_stValue));
-        break;
+	case eFunc_SubAndGetHitPoints:
+		M_EvalNextParameter(p_stValue);
+		lValue=(long) fn_ucSubHitPoints(p_stObject, (unsigned char) M_ReturnParam_lValue(p_stValue));
+		break;
 
-    case eFunc_GetHitPointsMax:
-        lValue = (long)fn_ucGetHitPointsMax(p_stObject);
-        break;
+	case eFunc_GetHitPointsMax:
+		lValue=(long) fn_ucGetHitPointsMax(p_stObject);
+		break;
 
-    case eFunc_AddAndGetHitPointsMax:
-        M_EvalNextParameter(p_stValue);
-        fn_vAddHitPointsMax(p_stObject, (unsigned char)M_ReturnParam_lValue(p_stValue));
-        lValue = (long)fn_ucGetHitPointsMax(p_stObject);
-        break;
+	case eFunc_AddAndGetHitPointsMax:
+		M_EvalNextParameter(p_stValue);
+		fn_vAddHitPointsMax(p_stObject, (unsigned char) M_ReturnParam_lValue(p_stValue));
+		lValue=(long) fn_ucGetHitPointsMax(p_stObject);
+		break;
 
-    case eFunc_SubAndGetHitPointsMax:
-        M_EvalNextParameter(p_stValue);
-        lValue = (long)fn_ucSubHitPointsMax(p_stObject, (unsigned char)M_ReturnParam_lValue(p_stValue));
-        break;
+	case eFunc_SubAndGetHitPointsMax:
+		M_EvalNextParameter(p_stValue);
+		lValue=(long) fn_ucSubHitPointsMax(p_stObject, (unsigned char) M_ReturnParam_lValue(p_stValue));
+		break;
 
-    default:
-        lValue = 0;
-        break;
-    }
-    M_Full_GetSetParam_Integer(p_stValue, lValue);
-    return (p_stTree);
+	default:
+		lValue=0;
+		break;
+	}
+	M_Full_GetSetParam_Integer(p_stValue, lValue );
+	return(p_stTree);
 }
 
 /* 0x0047CAF0 */
@@ -6149,36 +6246,38 @@ tdstNodeInterpret *__cdecl fn_p_stTimeFunction(
 tdstNodeInterpret *__cdecl fn_p_stListFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    tdstList *p_stList;
-    enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
+	tdstList *p_stList;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
-    M_EvalNextParameter(p_stValue);
-    p_stList = (tdstList *) M_GetSetParam_Dsg_List(p_stValue);
+	M_EvalNextParameter(p_stValue);
+	p_stList=(tdstList *) M_GetSetParam_Dsg_List(p_stValue);
 
-    switch (eFuncId)
-    {
-    case eFunc_GivePersoInList:
-        M_EvalNextParameter(p_stValue);
-        M_Full_GetSetParam_Perso(p_stValue, fn_p_stGetPersoInList(p_stList, (unsigned char) M_GetSetParam_lValue(p_stValue)));
-        return(p_stTree);
+	switch(eFuncId)
+	{
+	case eFunc_GivePersoInList :
+		M_EvalNextParameter(p_stValue);
+		M_Full_GetSetParam_Perso(p_stValue, fn_p_stGetPersoInList(p_stList, (unsigned char) M_GetSetParam_lValue(p_stValue)) );
+		return(p_stTree);
+		break;
 
-    case eFunc_ListSize:
-        M_Full_GetSetParam_Integer(p_stValue, (long)M_ucNbEltInList(p_stList));
-        return(p_stTree);
+	case eFunc_ListSize :
+		M_Full_GetSetParam_Integer(p_stValue, (long)M_ucNbEltInList(p_stList) );
+		return(p_stTree);
+		break;
 
-    default:
-        break;
-    }
-    return(p_stTree);
+	default:
+		break;
+	}
+	return(p_stTree);
 }
 
 /* 0x0047CBF0 */
 tdstNodeInterpret *__cdecl fn_p_stInputFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    M_EvalNextParameter(p_stValue);
-    M_Full_GetSetParam_Integer(p_stValue,(IPT_fn_lGetAnalogicValue((struct IPT_tdstEntryElement_ *) M_GetSetParam_lValue(p_stValue))));
-    return(p_stTree);
+	M_EvalNextParameter(p_stValue);
+	M_Full_GetSetParam_Integer(p_stValue,(IPT_fn_lGetAnalogicValue((IPT_tdxHandleToEntryElement) M_GetSetParam_lValue(p_stValue))));
+	return(p_stTree);
 }
 tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
@@ -6219,8 +6318,8 @@ tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
 
 	case eFunc_GenerateObject:
 		{
-			struct tdstEngineObject_ *p_stEngineObject=NULL;
-			HIE_tdstSuperObject *p_SuperObjPersoGenerated=NULL;
+			tdstEngineObject *p_stEngineObject=NULL;
+			HIE_tdxHandleToSuperObject p_SuperObjPersoGenerated=NULL;
 			MTH3D_tdstVector *p_stVertex;
 
 			M_EvalNextParameter(p_stValue);
@@ -6255,138 +6354,140 @@ tdstNodeInterpret *__cdecl fn_p_stMiscFunction(
 tdstNodeInterpret *__cdecl fn_p_stGameMaterialFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree-1);
-    GMT_tdxHandleToGameMaterial hGameMaterial = (GMT_tdxHandleToGameMaterial)AI_GMT_C_ulInvalidHandle;
-    DNM_tdstReport       *p_stDynamReport;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	GMT_tdxHandleToGameMaterial	hGameMaterial=GMT_C_ulInvalidHandle;
+	DNM_tdstReport *p_stDynamReport;
 
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
-    fn_vGetUltraOperatorPerso(
-        fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso(fn_ucGetFunctionUltraOperator(eFuncId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    switch (eFuncId)
-    {
-    case eFunc_GetLastTraversedMaterialType:
-    case eFunc_GetLastTraversedMaterial:
-        {
-            MS_tdxHandleToBrain hBrain;
-            if ((hBrain = M_GetMSHandle(hNewSuperObjPerso,Brain)) != 0)
-            {
+	switch ( eFuncId )
+	{
+	case eFunc_GetLastTraversedMaterialType:
+	case eFunc_GetLastTraversedMaterial:
+		{
+			MS_tdxHandleToBrain hBrain;
 
-                hGameMaterial = (GMT_tdxHandleToGameMaterial)hBrain->hLastCollidedGoThroughMaterial;
-                if (GMT_fn_b_ulIsValid(hGameMaterial))
-                {
+			if( (hBrain = M_GetMSHandle(hNewSuperObjPerso,Brain)) != 0 )
+			{
 
-                    if (eFuncId == eFunc_GetLastTraversedMaterialType)
-                    {
-                        GMT_tdxHandleToCollideMaterial hMaterialCollide = GMT_fn_hGetCollideMaterial(hGameMaterial);
-                        GMT_tdxMask xMask = (GMT_tdxMask)0;
-                        if (hMaterialCollide != (GMT_tdxHandleToCollideMaterial)AI_GMT_C_InvalidCollideMaterial)
-                            xMask = GMT_fn_hGetCollideMaterialIdentifier(hMaterialCollide);
+				hGameMaterial = M_hGetLastCollidedGoThroughMaterialOfBrain(hBrain);
+				if ( GMT_fn_b_ulIsValid(hGameMaterial) )
+				{
 
-                        M_Full_GetSetParam_Mask(p_stValue,xMask);
-                    }
-                }
-                else
-                    M_Full_GetSetParam_Mask(p_stValue,0);
-            }
-        }
-        return p_stTree;
-        break;
+					if ( eFuncId == eFunc_GetLastTraversedMaterialType )
+					{
 
-    case eFunc_GetCurrentCollidedGMT:
-        if ((p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso)) != NULL)
-            hGameMaterial = DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport));
-        break;
-    default:
-        break;
-    }
+						GMT_tdxHandleToCollideMaterial hMaterialCollide = GMT_fn_hGetCollideMaterial(hGameMaterial);
+						GMT_tdxMask xMask = (GMT_tdxMask) 0;
+						if ( hMaterialCollide != GMT_C_InvalidCollideMaterial )
+							xMask = GMT_fn_hGetCollideMaterialIdentifier(hMaterialCollide);
 
-    M_Full_GetSetParam_hGameMaterial(p_stValue, hGameMaterial);
-    return (p_stTree);
+						M_Full_GetSetParam_Mask(p_stValue,xMask);
+					}
+				}
+				else
+					M_Full_GetSetParam_Mask(p_stValue,0);
+			}
+		}
+		return p_stTree;
+		break;
+
+	case eFunc_GetCurrentCollidedGMT:
+		if ((p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso)) != NULL)
+			hGameMaterial=DNM_M_hObstacleGetCollidedMaterial(DNM_M_p_stReportGetGround(p_stDynamReport));
+		break;
+	default:
+		break;
+	}
+
+	M_Full_GetSetParam_hGameMaterial(p_stValue,hGameMaterial);
+	return(p_stTree);
 }
 
 /* 0x0047CF90 */
 tdstNodeInterpret *__cdecl fn_p_stVisualGameMaterialFunction(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    enum tdeFuncId_         eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    void                   *hGameMaterial;
-    void                   *hVisualMaterial = NULL;
-    float                   xValue = 0.0f;
-    GEO_tdstColor           stColor;
-    long                    lValue;
-    float                   fU, fV;
+	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
+	GMT_tdxHandleToGameMaterial		hGameMaterial;
+	ACP_tdxHandleOfMaterial			hVisualMaterial=NULL;
+	MTH_tdxReal xValue=MTH_C_ZERO;
+	GEO_tdstColor stColor;
+	long lValue;
+	MTH_tdxReal fU,fV;
 
-    M_EvalNextParameter(p_stValue);
-    hGameMaterial = M_GetSetParam_p_stEngineObjValue(p_stValue);
-    if (GMT_fn_b_ulIsValid(hGameMaterial))
-    {
-        hVisualMaterial = GMT_fn_hGetVisualMaterial(hGameMaterial);
-        if (hVisualMaterial != NULL)
-        {
-            switch (eFuncId)
-            {
-            case eFunc_GetVisualGMTColor:
-                GLI_xGetMaterialColor(hVisualMaterial, &stColor);
-                fn_vConvertColorToParam(&stColor, p_stValue);
-                return (p_stTree);
-                break;
+	M_EvalNextParameter(p_stValue);
+	hGameMaterial=M_GetSetParam_hGameMaterial(p_stValue);
+	if (GMT_fn_b_ulIsValid(hGameMaterial))
+	{
+		hVisualMaterial=GMT_fn_hGetVisualMaterial(hGameMaterial);
+		if (hVisualMaterial!=NULL)
+		{
+			switch(eFuncId)
+			{
+			case eFunc_GetVisualGMTColor:
+				GLI_xGetMaterialColor(hVisualMaterial,&stColor);
+				fn_vConvertColorToParam(&stColor,p_stValue);
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTSpecularCoef:
-                GLI_xGetMaterialSpecularCoef(hVisualMaterial, &lValue, &stColor);
-                fn_vConvertColorToParam(&stColor, p_stValue);
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTSpecularCoef:
+				GLI_xGetMaterialSpecularCoef(hVisualMaterial,&lValue,&stColor);
+				fn_vConvertColorToParam(&stColor,p_stValue);
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTSpecularExponent:
-                GLI_xGetMaterialSpecularCoef(hVisualMaterial, &lValue, &stColor);
-                M_Full_GetSetParam_Integer(p_stValue, lValue);
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTSpecularExponent:
+				GLI_xGetMaterialSpecularCoef(hVisualMaterial,&lValue,&stColor);
+				M_Full_GetSetParam_Integer(p_stValue,lValue);
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTDiffuseCoef:
-                GLI_xGetMaterialDiffuseCoef(hVisualMaterial, &stColor);
-                fn_vConvertColorToParam(&stColor, p_stValue);
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTDiffuseCoef:
+					GLI_xGetMaterialDiffuseCoef(hVisualMaterial,&stColor);
+				fn_vConvertColorToParam(&stColor,p_stValue);
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTAmbientCoef:
-                GLI_xGetMaterialAmbientCoef(hVisualMaterial, &stColor);
-                fn_vConvertColorToParam(&stColor, p_stValue);
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTAmbientCoef:
+					GLI_xGetMaterialAmbientCoef(hVisualMaterial,&stColor);
+				fn_vConvertColorToParam(&stColor,p_stValue);
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTTextureScrollingCoefU:
-                GLI_xGetMaterialTextureScrollingCoef(hVisualMaterial,   0, &lValue, &fU, &fV);
-                xValue = fU;
-                M_Full_GetSetParam_Float(p_stValue, xValue);
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTTextureScrollingCoefU:
+				GLI_xGetMaterialTextureScrollingCoef(hVisualMaterial,  0,&lValue,&fU,&fV);
+				xValue=MTH_M_xFloatToReal(fU);
+				M_Full_GetSetParam_Float(p_stValue,xValue);
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTTextureScrollingCoefV:
-                GLI_xGetMaterialTextureScrollingCoef(hVisualMaterial,   0, &lValue, &fU, &fV);
-                xValue = fV;
-                M_Full_GetSetParam_Float(p_stValue, xValue);
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTTextureScrollingCoefV:
+				GLI_xGetMaterialTextureScrollingCoef(hVisualMaterial,  0,&lValue,&fU,&fV);
+				xValue=MTH_M_xFloatToReal(fV);
+				M_Full_GetSetParam_Float(p_stValue,xValue);
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTFrame:
-                M_Full_GetSetParam_Integer(p_stValue, GLI_lGetCurrentAnimatedTextureNumber(hVisualMaterial));
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTFrame:
+				M_Full_GetSetParam_Integer(p_stValue,GLI_lGetCurrentAnimatedTextureNumber(hVisualMaterial));
+				return(p_stTree);
+				break;
 
-            case eFunc_GetVisualGMTNumberOfFrames:
-                M_Full_GetSetParam_Integer(p_stValue, GLI_lGetMaterialNumberOfAnimatedTexture(hVisualMaterial));
-                return (p_stTree);
-                break;
+			case eFunc_GetVisualGMTNumberOfFrames:
+				M_Full_GetSetParam_Integer(p_stValue,GLI_lGetMaterialNumberOfAnimatedTexture(hVisualMaterial));
+				return(p_stTree);
+				break;
 
-            default:
-                break;
-            }
-        }
-    }
-    M_Full_GetSetParam_Integer(p_stValue, 0);
-    return (p_stTree);
+			default:
+				break;
+
+			}
+		}
+	}
+	M_Full_GetSetParam_Integer(p_stValue,0);
+	return(p_stTree);
 }
 
 /* 0x0047D190 */
@@ -6484,82 +6585,76 @@ tdstNodeInterpret *__cdecl fn_p_stColorFunction(
 tdstNodeInterpret *__cdecl fn_p_stEvalRGB(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    M_GetSetParam_AlphaValue(p_stValue)=0;
+	M_GetSetParam_AlphaValue(p_stValue)=0;
 
-    p_stTree = fn_p_stEvalRed(p_SuperObjPerso, p_stTree, p_stValue);
-    p_stTree = fn_p_stEvalGreen(p_SuperObjPerso, p_stTree, p_stValue);
-    p_stTree = fn_p_stEvalBlue(p_SuperObjPerso, p_stTree, p_stValue);
+	p_stTree=fn_p_stEvalRed(p_SuperObjPerso,p_stTree,p_stValue);
+	p_stTree=fn_p_stEvalGreen(p_SuperObjPerso,p_stTree,p_stValue);
+	p_stTree=fn_p_stEvalBlue(p_SuperObjPerso,p_stTree,p_stValue);
 
-    M_GetSetParam_Type(p_stValue)=E_vt_Color;
-    return p_stTree;
+	M_GetSetParam_Type(p_stValue)=E_vt_Color;
+	return(p_stTree);
 }
 
 /* 0x0047D480 */
 tdstNodeInterpret *__cdecl fn_p_stEvalRed(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    long lValue;
-
-    p_stTree = fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso, p_stTree, &lValue);
-    M_GetSetParam_RedValue(p_stValue)=lValue;
-    return p_stTree;
+	long lValue;
+	p_stTree=fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso,p_stTree,&lValue);
+	M_GetSetParam_RedValue(p_stValue)=lValue;
+	return(p_stTree);
 }
 
 /* 0x0047D4B0 */
 tdstNodeInterpret *__cdecl fn_p_stEvalRedOrGreenOrBlueOrAlpha(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *lValue)
 {
-    tdstGetSetParam stParam;
+	tdstGetSetParam stParam;
 
-    M_EvalNextParameter(&stParam);
-    *lValue  = M_ReturnParam_lValue(&stParam);
-    if (*lValue > 100)
-        *lValue = 100;
-    else if (*lValue < 0)
-        *lValue = 0;
-    return p_stTree;
+	M_EvalNextParameter(&stParam);
+	*lValue=M_ReturnParam_lValue(&stParam);
+	if (*lValue>100) *lValue=100;
+	else if (*lValue<0) *lValue=0;
+	return(p_stTree);
 }
 
 /* 0x0047D510 */
 tdstNodeInterpret *__cdecl fn_p_stEvalGreen(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    long lValue;
-
-    p_stTree = fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso, p_stTree, &lValue);
-    M_GetSetParam_GreenValue(p_stValue)=lValue;
-    return p_stTree;
+	long lValue;
+	p_stTree=fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso,p_stTree,&lValue);
+	M_GetSetParam_GreenValue(p_stValue)=lValue;
+	return(p_stTree);
 }
 
 /* 0x0047D540 */
 tdstNodeInterpret *__cdecl fn_p_stEvalBlue(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    long lValue;
-
-    p_stTree = fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso, p_stTree, &lValue);
-    M_GetSetParam_BlueValue(p_stValue)=lValue;
-    return p_stTree;
+	long lValue;
+	p_stTree=fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso,p_stTree,&lValue);
+	M_GetSetParam_BlueValue(p_stValue)=lValue;
+	return(p_stTree);
 }
 
 /* 0x0047D570 */
 tdstNodeInterpret *__cdecl fn_p_stEvalRGBA(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    p_stTree = fn_p_stEvalRGB(p_SuperObjPerso, p_stTree, p_stValue);
-    p_stTree = fn_p_stEvalAlpha(p_SuperObjPerso, p_stTree, p_stValue);
-    return p_stTree;
+	p_stTree=fn_p_stEvalRGB(p_SuperObjPerso, p_stTree,p_stValue);
+	p_stTree=fn_p_stEvalAlpha(p_SuperObjPerso,p_stTree,p_stValue);
+	return(p_stTree);
 }
 
 /* 0x0047D5A0 */
 tdstNodeInterpret *__cdecl fn_p_stEvalAlpha(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    long lValue;
-
-    p_stTree = fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso, p_stTree, &lValue);
-    M_GetSetParam_AlphaValue(p_stValue)=lValue;
-    return p_stTree;
+	long lValue;
+	p_stTree=fn_p_stEvalRedOrGreenOrBlueOrAlpha(p_SuperObjPerso,p_stTree,&lValue);
+	M_GetSetParam_AlphaValue(p_stValue)=lValue;
+	return(p_stTree);
 }
 
 /* 0x0047D5D0 */
@@ -6595,23 +6690,23 @@ long __cdecl fn_lAddColor(long color1, long color2)
 tdstNodeInterpret *__cdecl fn_p_st_SPO_GetDrawFlag(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hSpo;
-    long                  lBit;
-    long                  lReturn = -1;
+	tdstGetSetParam				stParam;
+	HIE_tdxHandleToSuperObject	hSpo;
+	long						lBit;
+	long						lReturn = -1;
 
-    M_EvalNextParameter(&stParam);
-    hSpo=M_GetSetParam_SuperObjectValue(&stParam);
-    M_EvalNextParameter(&stParam);
-    lBit = M_GetSetParam_lValue(&stParam);
+	M_EvalNextParameter(&stParam);
+	hSpo=M_GetSetParam_SuperObjectValue(&stParam);
+	M_EvalNextParameter(&stParam);
+	lBit = M_GetSetParam_lValue(&stParam);
 
-    if ( (hSpo != NULL) && (lBit >= 0) && (lBit <= 31 ) )
-    {
-        lReturn = (HIE_fn_lGetSuperObjectDrawMask( hSpo ) & (1 << lBit) ) ? 1 : 0;
-    }
+	if ( (hSpo != NULL) && (lBit >= 0) && (lBit <= 31 ) )
+	{
+		lReturn = (HIE_fn_lGetSuperObjectDrawMask( hSpo ) & (1 << lBit) ) ? 1 : 0;
+	}
 
-    M_Full_GetSetParam_Integer(p_stValue,lReturn );
-    return(p_stTree);
+	M_Full_GetSetParam_Integer(p_stValue,lReturn );
+	return(p_stTree);
 }
 
 /* 0x0047D710 */
@@ -6642,6 +6737,7 @@ tdstNodeInterpret * __cdecl fn_p_stIsAValidSlotName(HIE_tdstSuperObject *p_Super
     lIndex = M_GetSetParam_lValue(&stParam) - 1;
 
     M_EvalNextParameter(&stParam);
+    lNumberOfSlots = M_GetSetParam_lValue(&stParam);
 
     while( *pszString++ == '/')
     {

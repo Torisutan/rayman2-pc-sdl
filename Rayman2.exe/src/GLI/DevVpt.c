@@ -376,7 +376,7 @@ BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
     if (!pstView) {
         *p_hVP = -1;
         memset(pstViewAttrib, 0xCC, sizeof(GLD_tdstViewportAttributes));
-        return 0;
+        return FALSE;
     }
 
     memset(pstView, 0, sizeof(GLD_tdstViewport));
@@ -396,7 +396,7 @@ BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
     g_pstGLDDevices[hDev]->pstViewports[hOldVP] = pstView;
 
     *p_hVP = M_GLD_NewViewportHandleFromOld(hDev, hOldVP);
-    return 1;
+    return TRUE;
 }
 
 /* 0x00420a40 */
@@ -412,12 +412,12 @@ static BOOL fn_bGetVPHandle( GLD_tdhDevice hDev, GLD_tdhViewport *phVP )
         if ( !(pstDevice->pstViewports)[ hVP ] )
         {
             *phVP = hVP;
-            return 1;
+            return TRUE;
         }
     }
 
     *phVP = -1;
-    return 0;
+    return FALSE;
 }
 
 BOOL GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD_tdpstViewportAttributes pstViewAttrib)
@@ -458,8 +458,8 @@ BOOL GLD_bRequestWriteToViewport(GLD_tdhDevice hNotUsed,
                                           GLD_tdpstViewportAttributes pstViewAttrib,
                                           BOOL *pbCanWrite)
 {
-    GLD_tdhDevice       hDev;
-    GLD_tdhViewport     hOldVP;
+    GLD_tdhDevice       hDev    = -1;
+    GLD_tdhViewport     hOldVP  = -1;
     GLD_tdpstDevice     p_stDev;
     GLD_tdpstViewport   pstView;
 
@@ -695,8 +695,8 @@ BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, enum Synchro eSynchro
 
 BOOL GLD_bSetViewportPosition(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD_tdpstViewportAttributes pstViewAttrib)
 {
-    GLD_tdhDevice     hDev;
-    GLD_tdhViewport   hOldVP;
+    GLD_tdhDevice   hDev    = -1;
+    GLD_tdhViewport hOldVP  = -1;
     GLD_tdpstDevice   p_stDev;
     GLD_tdpstViewport pstView;
 
@@ -715,7 +715,7 @@ BOOL GLD_bSetViewportPosition(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD_t
     pstView->stViewAttrib.lPitch = -1;
     memcpy(pstViewAttrib, &pstView->stViewAttrib, sizeof(GLD_tdstViewportAttributes));
     g_bGLDBlockSwaping = 0;
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bDeleteViewport(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP)
@@ -932,8 +932,8 @@ BOOL GLD_bGiveSpecificAttributesToViewport(GLD_tdhDevice hNotUsed,
                                                     GLD_tdhViewport hVP,
                                                     void          *p_vSpecAttrib)
 {
-    GLD_tdhDevice   hDev;
-    GLD_tdhViewport hOldVP;
+    GLD_tdhDevice   hDev    = -1;
+    GLD_tdhViewport hOldVP  = -1;
     GLD_tdpstViewport pstView;
 
     hDev = M_GLD_ParentDeviceHandle(hVP);
@@ -944,7 +944,7 @@ BOOL GLD_bGiveSpecificAttributesToViewport(GLD_tdhDevice hNotUsed,
     pstView = (GLD_tdpstViewport)GLD_pGetViewport(hDev, hOldVP);
     pstView->stViewAttrib.p_vSpecificToXD = p_vSpecAttrib;
 
-    return 1;
+    return TRUE;
 }
 
 /* 0x00421620 */

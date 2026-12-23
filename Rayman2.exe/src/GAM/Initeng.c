@@ -92,6 +92,7 @@
 #include "GAM/Actions/MS_Micro.h"
 #include "MGT/MGTProto.h"
 #include "GLI/Object.h"
+#include "PRF.h"
 
 HIE_tdxHandleToSuperObject g_hLoadedSuperObjectRoot = NULL;
 
@@ -329,24 +330,20 @@ void fn_vInitGameLoop(void)
 
     /* 0x00449e80 */
     tdeEngineMode eCallingMode = g_stEngineStructure.eEngineMode;
-    char *p_szName;
-
     GAM_fn_vSetEngineInLevelMode();
+
     fn_bSaveCurrentGameOptions();
+
     fn_vReinitEngineClock();
     HIE_fn_vInitGlobalMatrixFrameCounter(0);
 
     if (fn_bIsNextLevelNameValid())
     {
-        p_szName = fn_p_szGetNextLevelName();
-        fn_vSetLevelName(p_szName);
+        fn_vSetLevelName(fn_p_szGetNextLevelName());
         fn_vFreeNextLevelName();
     }
     else
-    {
-        p_szName = fn_p_szGetFirstLevelName();
-        fn_vSetLevelName(p_szName);
-    }
+        fn_vSetLevelName(fn_p_szGetFirstLevelName());
 
     fn_vInitAllObjectsWhenNewGameStart();
     SAI_fn_bInitAllWhen(SAI_eInitWhenNewGameStart);   /* 0x449e80 */
@@ -369,14 +366,14 @@ void fn_vInitDeadLoop(void)
     g_stEngineStructure.bEngineFrozen = 0;
     g_stEngineStructure.cCameraMode = C_CamModeNormal;
     fn_vStartEngineClock();
-    fn_vReinitTheStaticHierarchie((HIE_tdstSuperObject *)SECT_hFatherSector);
-    CAM_fn_vActualizeAViewport(1);   /* 0x0040b950 */
+    fn_vReinitTheStaticHierarchie(SECT_hFatherSector);
+    CAM_fn_vActualizeAViewport(CAM_e_MainViewport);   /* 0x0040b950 */
 
     if (g_stEngineStructure.eEngineMode != EM_ModeEnterLevel && g_stEngineStructure.eEngineMode != EM_ModeEnterGame)
     {
         HIE_tdstSuperObject *hMaincharacter = g_stEngineStructure.g_hMainActor;
 
-        if (M_GetMSHandle(hMaincharacter, StandardGame)->ucHitPoints > 0)
+        if ( fn_ucStandardGameGetHitPoints ( M_GetMSHandle(hMaincharacter, StandardGame) ) > 0 )
         {
             SAI_fn_bInitAllWhen(SAI_eInitWhenPlayerDead);   /* 0x449e80 */
             fn_vInitAllObjectsWhenPlayerDead();
@@ -386,21 +383,24 @@ void fn_vInitDeadLoop(void)
         {
             fn_vReinitTheMap();
         }
-        if (g_stEngineStructure.bResurection != 0)
+        if(g_stEngineStructure.bResurection)
         {
-            if (hMaincharacter != NULL)
-            {
 
-                pvDst = SAI_fn_p_vGetTableValuePointerOf((void *)&M_GetMSHandle(hMaincharacter, 3dData)->stGLIObjectMatrix, M_3dData_SAIFlags);
-                memcpy(pvDst, &g_stEngineStructure.stMainCharacterPosition, sizeof(POS_tdstCompletePosition));
+            if(hMaincharacter)
+            {
+                POS_fn_vCopyMatrix
+                (
+                    fn_p_st3dDataGetMatrixInit(M_GetMSHandle(hMaincharacter,3dData)),
+                    &g_stEngineStructure.stMainCharacterPosition
+                );
             }
-            if (g_stEngineStructure.h_StdCamCaracter != NULL)
+            if(g_stEngineStructure.h_StdCamCaracter)
             {
                 pvDst = SAI_fn_p_vGetTableValuePointerOf((void *)&M_GetMSHandle(g_stEngineStructure.h_StdCamCaracter, 3dData)->stGLIObjectMatrix, M_3dData_SAIFlags);
                 memcpy(pvDst, &g_stEngineStructure.stMainCameraPosition, sizeof(POS_tdstCompletePosition));
             }
         }
-        g_stEngineStructure.bResurection = 0;
+        g_stEngineStructure.bResurection = FALSE;
         g_hSOCurrentMainSector = NULL;
         GLI_cGlobalFogIsOn = 0;
         GLI_vInitWaterplaneModule();
@@ -442,13 +442,13 @@ void fn_vReinitTheMap(void)
     SND_fn_vKillAllObjectTypeSound(g_lSoundObjectTypeAnim);
     POS_fn_vSetIdentityMatrix(&g_stEngineStructure.stMainCharacterPosition);
     POS_fn_vSetIdentityMatrix(&g_stEngineStructure.stMainCameraPosition);
-    g_stEngineStructure.bResurection = 0;
+    g_stEngineStructure.bResurection = FALSE;
     fn_vKillAllAlways();
     fn_vDestructAllFatherSonLinks();  /* 0x0040b0e0 */
     SAI_fn_bInitAllWhen(SAI_eInitWhenReinitTheMap);   /* 0x449e80 */
     fn_vForceReinitAllObjects();
-    fn_vReinitTheStaticHierarchie((HIE_tdstSuperObject *)SECT_hFatherSector);
-    CAM_fn_vActualizeAViewport(1);
+    fn_vReinitTheStaticHierarchie(SECT_hFatherSector);
+    CAM_fn_vActualizeAViewport(CAM_e_MainViewport);
     GLI_vInitWaterplaneModule();
     if (g_bBeginMapSoundEventFlag)
         GAM_fn_lSaveBlockEventSlotMemory(g_stBeginMapSoundEvent.pstPtr, 0);
@@ -456,6 +456,7 @@ void fn_vReinitTheMap(void)
     MGT_fn_vLastDesInitMagnet();
     GLI_cGlobalFogIsOn = 0;
     SPO_ReinitSuperimposedArray();
+    PRF_fn_vReinitAllChrono ();
     g_hSOCurrentMainSector = NULL;
     iNumLoop = 0;
     IPT_fn_vActivateAllEntryElements();
@@ -466,13 +467,15 @@ void fn_vReinitTheMap(void)
 }
 void fn_vReinitTheStaticHierarchie(HIE_tdstSuperObject *hSuperObject)
 {
-    HIE_tdstSuperObject *hChild;
+	HIE_tdxHandleToSuperObject hChild;
+	unsigned long i;
 
-    HIE_fn_vSetSuperObjectDrawMask(hSuperObject, HIE_fn_lGetSuperObjectDrawMask(hSuperObject) | ~GLI_C_lHasNoMirror);
-    for (hChild = hSuperObject->hFirstElementDyn; hChild != NULL; hChild = hChild->hNextBrotherDyn)
-    {
-        fn_vReinitTheStaticHierarchie(hChild);
-    }
+	HIE_fn_vSetSuperObjectDrawMask(hSuperObject,HIE_fn_lGetSuperObjectDrawMask(hSuperObject) |  ~GLI_C_lHasNoMirror );
+	HIE_M_ForEachChildOf(hSuperObject,hChild,i)
+	{
+		fn_vReinitTheStaticHierarchie(hChild);
+	}
+
 }
 
 void fn_vVerifySomeProgramVariables()

@@ -10,6 +10,7 @@
 #include "COL/Box.h"
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
+#include "PRF.h"
 
 #define COL_M_vSetBitOfLong(lValue, lBitNumber) ((lValue) |= (1 << (lBitNumber)))
 
@@ -259,7 +260,7 @@ COL_fn_bCollideStaticSphereWithStaticIndexedTriangle(COL_tdstGVForCollision *p_s
                 MTH3D_tdstVector stTempDistance;
                 MTH3D_tdstVector stEndPosition;
 
-                POS_fn_vMulMatrixVertex(&stTempHit, p_stGV->p_stStaticGeomObjMatrix, &stHit);
+                POS_fn_vMulMatrixVertex ( &stTempHit, p_stGV->p_stStaticGeomObjMatrix, &(stHit) );
                 MTH3D_M_vMulMatrixVector(&stTempNormal, &p_stGV->p_stStaticGeomObjMatrix->stRotationMatrixPriv, p_stNormal);
                 MTH3D_M_vNullVector(&stTempDistance);
                 POS_fn_vMulMatrixVector(&stMovementVector, p_stGV->p_stStaticGeomObjMatrix, &stMovementVector);
@@ -582,63 +583,56 @@ ACP_tdxBool COL_fn_bCollideStaticElementSpheresWithStaticBoundingVolumes( COL_td
 void __cdecl
 COL_fn_vCollideStaticElementSpheresWithStaticElements(COL_tdstGVForCollision *p_stGV)
 {
-    long         a_DEF_lBitsFieldOfCollisionsWithBoundingBox[COL_C_xMaxStaticBoundingBoxes];
-    ACP_tdxIndex xIndexBox;
+	long			     		 a_DEF_lBitsFieldOfCollisionsWithBoundingBox[COL_C_xMaxStaticBoundingBoxes];
+	ACP_tdxIndex				 xIndexBox;
 
-    if (p_stGV->p_stStaticGeomObj->xNbParallelBoxes &&
-        !COL_fn_bCollideStaticElementSpheresWithStaticBoundingVolumes(
-            p_stGV, a_DEF_lBitsFieldOfCollisionsWithBoundingBox,
-            (ACP_tdxBool)(p_stGV->p_stOctree != NULL)))
-        return;
+	if (p_stGV->p_stStaticGeomObj->xNbParallelBoxes &&
+		! COL_fn_bCollideStaticElementSpheresWithStaticBoundingVolumes( p_stGV, a_DEF_lBitsFieldOfCollisionsWithBoundingBox ,
+		(ACP_tdxBool) (p_stGV-> p_stOctree != NULL) ) )
+		return;
 
-    if (p_stGV->p_stOctree == NULL)
-    {
-        for (p_stGV->xStaticElementIndex = 0;
-             p_stGV->xStaticElementIndex < p_stGV->p_stStaticGeomObj->xNbElements;
-             p_stGV->xStaticElementIndex++)
-        {
-            if (p_stGV->p_stStaticGeomObj->xNbParallelBoxes)
-            {
-                xIndexBox = GEO_xGetParallelBoxIndexOfElement(p_stGV->p_stStaticGeomObj, p_stGV->xStaticElementIndex);
-                p_stGV->lBitsFieldOfIndexedSpheresInCollision =
-                    (xIndexBox == GEO_C_xNoParallelBox) ? COL_C_lUsesAllElements
-                                                        : a_DEF_lBitsFieldOfCollisionsWithBoundingBox[xIndexBox];
-                if (p_stGV->lBitsFieldOfIndexedSpheresInCollision == 0)
-                    continue;
-            }
-            else
-            {
-                p_stGV->lBitsFieldOfIndexedSpheresInCollision = COL_C_lUsesAllElements;
-            }
+	PRF_fn_vSetIndependantVariable( PRF_C_ulIdpCollComputed, 1 );
 
-            switch (p_stGV->p_stStaticGeomObj->d_xListOfElementsTypes[p_stGV->xStaticElementIndex])
-            {
-            case GEO_C_xElementIndexedTriangles:
-                if (p_stGV->ulSelectedCollisionCases & COL_C_ulDynamicSphWithStaticITr)
-                {
-                    p_stGV->p_stStaticElementIndexedTriangles =
-                        (GEO_tdstElementIndexedTriangles *)(p_stGV->p_stStaticGeomObj->d_stListOfElements[p_stGV->xStaticElementIndex]);
-                    COL_fn_vCollideStaticElementSpheresWithStaticElementIndexedTriangles(p_stGV);
-                }
-                break;
-            case GEO_C_xElementSpheres:
-                if (p_stGV->ulSelectedCollisionCases & COL_C_ulDynamicSphWithStaticSph)
-                {
-                    p_stGV->p_stStaticElementSpheres =
-                        (GEO_tdstElementSpheres *)(p_stGV->p_stStaticGeomObj->d_stListOfElements[p_stGV->xStaticElementIndex]);
-                    COL_fn_vCollideStaticElementSpheresWithStaticElementSpheres(p_stGV);
-                }
-                break;
-            }
-        }
-    }
-    else
-    {
-        if (p_stGV->ulSelectedCollisionCases & COL_C_ulDynamicSphWithStaticElt)
-        {
-            COL_fn_vCollideStaticElementSpheresWithStaticOctree(p_stGV);
-        }
-    }
+	if ( p_stGV->p_stOctree == NULL )
+	{
+
+		for ( p_stGV->xStaticElementIndex = 0 ; p_stGV->xStaticElementIndex < p_stGV->p_stStaticGeomObj->xNbElements ; p_stGV->xStaticElementIndex++ )
+		{
+			if (p_stGV->p_stStaticGeomObj->xNbParallelBoxes)
+			{
+				xIndexBox = GEO_xGetParallelBoxIndexOfElement( p_stGV->p_stStaticGeomObj, p_stGV->xStaticElementIndex );
+				p_stGV->lBitsFieldOfIndexedSpheresInCollision = (xIndexBox == GEO_C_xNoParallelBox) ? COL_C_lUsesAllElements
+					: a_DEF_lBitsFieldOfCollisionsWithBoundingBox[ xIndexBox ];
+				if (p_stGV->lBitsFieldOfIndexedSpheresInCollision == 0)  continue;
+			}
+			else p_stGV->lBitsFieldOfIndexedSpheresInCollision = COL_C_lUsesAllElements;
+
+			switch ( p_stGV->p_stStaticGeomObj->d_xListOfElementsTypes[p_stGV->xStaticElementIndex] )
+			{
+			case GEO_C_xElementIndexedTriangles :
+				if ( p_stGV->ulSelectedCollisionCases & COL_C_ulDynamicSphWithStaticITr )
+				{
+					p_stGV->p_stStaticElementIndexedTriangles = (GEO_tdstElementIndexedTriangles *)(p_stGV->p_stStaticGeomObj->d_stListOfElements[p_stGV->xStaticElementIndex]);
+					COL_fn_vCollideStaticElementSpheresWithStaticElementIndexedTriangles ( p_stGV );
+				}
+				break;
+			case GEO_C_xElementSpheres :
+				if ( p_stGV->ulSelectedCollisionCases & COL_C_ulDynamicSphWithStaticSph )
+				{
+					p_stGV->p_stStaticElementSpheres = (GEO_tdstElementSpheres *)(p_stGV->p_stStaticGeomObj->d_stListOfElements[p_stGV->xStaticElementIndex]);
+					COL_fn_vCollideStaticElementSpheresWithStaticElementSpheres ( p_stGV );
+				}
+				break;
+			}
+		}
+	}
+	else
+	{
+		if ( p_stGV->ulSelectedCollisionCases & COL_C_ulDynamicSphWithStaticElt )
+		{
+			COL_fn_vCollideStaticElementSpheresWithStaticOctree ( p_stGV );
+		}
+	}
 }
 
 /* 0x0049A7D0 */

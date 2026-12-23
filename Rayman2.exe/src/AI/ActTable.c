@@ -15,23 +15,28 @@ unsigned char g_ucNewActionReturn;
 unsigned char __cdecl fn_ucIsRuleInActionTable(tdstIntelligence *p_stIntelligence,
                                                unsigned char ucNumRule)
 {
-    unsigned char ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
 
-    if (M_IsActionTableUsed(p_stIntelligence))
-    {
-        unsigned char            ucCurrentEntry;
-        tdstActionTableEntry *p_stEntry = &M_ActionTableEntryN(p_stIntelligence, 0);
+	unsigned char ucNbEntries;
+	ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
 
-        for (ucCurrentEntry = 0; ucCurrentEntry < ucNbEntries; ucCurrentEntry++, p_stEntry++)
-        {
-            if (p_stEntry->bUsed)
-            {
-                if (p_stEntry->ucNumRule == ucNumRule)
-                    return ucCurrentEntry;
-            }
-        }
-    }
-    return ucNbEntries;
+	if (M_IsActionTableUsed(p_stIntelligence))
+	{
+		unsigned char ucCurrentEntry;
+		struct tdstActionTableEntry_ *p_stEntry;
+
+		p_stEntry = &(M_ActionTableEntryN(p_stIntelligence, 0));
+		for (ucCurrentEntry=0;ucCurrentEntry<ucNbEntries;ucCurrentEntry++, p_stEntry++)
+		{
+			if (p_stEntry->bUsed)
+			{
+				if (p_stEntry->ucNumRule==ucNumRule)
+				{
+					return(ucCurrentEntry);
+				}
+			}
+		}
+	}
+	return (ucNbEntries);
 }
 
 /* 0x004826E0 */
@@ -39,45 +44,64 @@ unsigned char __cdecl fn_ucIsRuleAndNodeInActionTable(tdstIntelligence *p_stInte
                                                       unsigned char ucNumRule,
                                                       tdstNodeInterpret *p_stNode)
 {
-    unsigned char ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
 
-    if (M_IsActionTableUsed(p_stIntelligence))
-    {
-        unsigned char            ucCurrentEntry;
-        tdstActionTableEntry *p_stEntry = &M_ActionTableEntryN(p_stIntelligence, 0);
+	unsigned char ucNbEntries;
 
-        for (ucCurrentEntry = 0; ucCurrentEntry < ucNbEntries; ucCurrentEntry++, p_stEntry++)
-        {
-            if (p_stEntry->bUsed)
-            {
-                if (p_stEntry->ucNumRule == ucNumRule)
-                {
-                    if (p_stEntry->p_stNode == p_stNode)
-                        return ucCurrentEntry;
-                }
-            }
-        }
-    }
-    return ucNbEntries;
+	ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
+	if (M_IsActionTableUsed(p_stIntelligence))
+	{
+		unsigned char ucCurrentEntry;
+		struct tdstActionTableEntry_ *p_stEntry;
+
+		p_stEntry = &(M_ActionTableEntryN(p_stIntelligence, 0));
+
+		for (ucCurrentEntry=0;ucCurrentEntry<ucNbEntries;ucCurrentEntry++, p_stEntry++)
+		{
+
+			if (p_stEntry->bUsed)
+			{
+
+				if (p_stEntry->ucNumRule==ucNumRule)
+				{
+
+					if (p_stEntry->p_stNode ==p_stNode)
+					{
+						return(ucCurrentEntry);
+					}
+				}
+			}
+		}
+	}
+
+	return (ucNbEntries);
 }
 
 /* 0x00482730 */
 unsigned char __cdecl fn_ucFindPlaceInActionTable(tdstIntelligence *p_stIntelligence)
 {
-    unsigned char ucCurrentEntry;
-    unsigned char ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
 
-    if (M_ActionTableNbEntriesUsed(p_stIntelligence) < ucNbEntries)
-    {
-        tdstActionTableEntry *p_stEntry = &M_ActionTableEntryN(p_stIntelligence, 0);
+	unsigned char ucCurrentEntry;
+	unsigned char ucNbEntries;
 
-        for (ucCurrentEntry = 0; ucCurrentEntry < ucNbEntries; ucCurrentEntry++, p_stEntry++)
-        {
-            if (!p_stEntry->bUsed)
-                return ucCurrentEntry;
-        }
-    }
-    return ucNbEntries;
+	ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
+
+	if (M_ActionTableNbEntriesUsed(p_stIntelligence)<ucNbEntries)
+	{
+		struct tdstActionTableEntry_ *p_stEntry;
+
+		p_stEntry = &(M_ActionTableEntryN(p_stIntelligence, 0));
+
+		for (ucCurrentEntry=0;ucCurrentEntry<ucNbEntries;ucCurrentEntry++,p_stEntry++)
+		{
+
+			if (!p_stEntry->bUsed)
+			{
+				return(ucCurrentEntry);
+			}
+		}
+	}
+
+	return (ucNbEntries);
 }
 
 /* 0x00482760 */
@@ -120,12 +144,16 @@ void __cdecl fn_vUnuseCurrentActionTableEntry(tdstIntelligence *p_stIntelligence
 void __cdecl fn_vUnuseAllRulesWhichHaveGreaterNumRule(tdstIntelligence *p_stIntelligence,
                                                       unsigned char ucNumRule)
 {
-    unsigned char ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
+    unsigned char ucNbEntries;
+
+    ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
 
     if (M_IsActionTableUsed(p_stIntelligence))
     {
-        unsigned char            ucCurrentEntry;
-        tdstActionTableEntry *p_stEntry = &M_ActionTableEntryN(p_stIntelligence, 0);
+        unsigned char					ucCurrentEntry;
+        struct tdstActionTableEntry_	*p_stEntry;
+
+        p_stEntry = &(M_ActionTableEntryN(p_stIntelligence, 0));
 
         for (ucCurrentEntry = 0; ucCurrentEntry < ucNbEntries; ucCurrentEntry++, p_stEntry++)
         {
@@ -149,10 +177,10 @@ void __cdecl fn_vUnuseAllRulesFromSchedule(tdstIntelligence *p_stIntelligence)
     if (M_IsActionTableUsed(p_stIntelligence))
     {
         unsigned char            ucCurrentEntry;
-        tdstActionTableEntry *p_stEntry;
+        struct tdstActionTableEntry_	*p_stEntry;
 
         ucNbEntries = M_ActionTableNbEntries(p_stIntelligence);
-        p_stEntry   = &M_ActionTableEntryN(p_stIntelligence, 0);
+        p_stEntry = &(M_ActionTableEntryN(p_stIntelligence, 0));
 
         for (ucCurrentEntry = 0; ucCurrentEntry < ucNbEntries; ucCurrentEntry++, p_stEntry++)
         {

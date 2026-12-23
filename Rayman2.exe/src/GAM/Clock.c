@@ -115,8 +115,8 @@ void fn_vStartEngineClock(void)
     gs_bStepDueAfterStart = 1;
     HIE_fn_vRestartBlend();
 #endif /* RAYMAN2_HIGH_FRAMERATE */
-    TMR_fn_wResetTimer(g_stEngineStructure.stEngineTimer.sTimerHandle);
-    TMR_fn_wStartTimer(g_stEngineStructure.stEngineTimer.sTimerHandle);
+    fn_wTimerReset(g_stEngineStructure.stEngineTimer.sTimerHandle);
+    fn_wTimerStart(g_stEngineStructure.stEngineTimer.sTimerHandle);
     TMR_fn_wReadTimer(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrent);
 
     g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulLowPart  = stCurrent.m_ulLowPart;
@@ -132,7 +132,8 @@ void fn_vStartEngineClock(void)
 
 void fn_vStopEngineClock(void)
 {
-    TMR_fn_wStopTimer(g_stEngineStructure.stEngineTimer.sTimerHandle);
+
+ fn_wTimerStop(g_stEngineStructure.stEngineTimer.sTimerHandle);
 }
 
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -364,5 +365,5 @@ void fn_vLoadEngineClock(void)
 
     TMR_fn_wSetTimerValue(g_stEngineStructure.stEngineTimer.sTimerHandle,
                           &g_stEngineStructure.stEngineTimer.stRealTimeCount);
-    TMR_fn_wStartTimer(g_stEngineStructure.stEngineTimer.sTimerHandle);
+    fn_wTimerStart(g_stEngineStructure.stEngineTimer.sTimerHandle);
 }

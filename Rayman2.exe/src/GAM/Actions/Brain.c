@@ -64,10 +64,10 @@ void __cdecl fn_vBrainFree(struct tdstEngineObject_ *p_stObject)
 
 void __cdecl fn_vFirstInitBrain(MS_tdxHandleToBrain h_Brain)
 {
-    AI_tdstMind *p_stMind = fn_pstAllocMind();
-    h_Brain->p_stMind = p_stMind;
-    h_Brain->hLastCollidedGoThroughMaterial = GMT_C_ulInvalidHandle;
-    h_Brain->bWarnMechanicsFlag = 0;
+	AI_tdstMind *p_stMind =	fn_pstAllocMind();
+	M_SetMindOfBrain(h_Brain, p_stMind);
+	M_vSetLastCollidedGoThroughMaterialOfBrain(h_Brain, GMT_C_ulInvalidHandle);
+	M_vSetWarnMechanicsFlagOfBrain(h_Brain, 0);
 }
 
 void fn_vBrainInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit)
@@ -105,19 +105,32 @@ void fn_vBrainInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ 
 
 void __cdecl fn_vBrainDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (p_stObject == NULL)
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_Brain == NULL)
-        M_GameFatalError(E_uwGameMiniStructNull);
+	if (p_stObject->h_Brain==NULL)
+		M_GameFatalError(E_uwGameMiniStructNull);
 
+	switch(eObjectInit)
+	{
+	case OTI_ReinitTheMap:
+		break;
+	case OTI_MapLoaded:
+		break;
+	case OTI_AlwaysCreated:
+	case OTI_PlayerDead:
+		break;
+	default:
+		break;
+	}
 }
 
-void __cdecl fn_vBrainCopyClone(struct tdstEngineObject_ *p_stObjectDest,
-                                   struct tdstEngineObject_ *p_stObjectSrc)
+void __cdecl fn_vBrainCopyClone(struct tdstEngineObject_ *_p_stObjectDest,
+                                   struct tdstEngineObject_ *_p_stObjectSrc)
 {
-    AI_tdstMind *hMindSrc, *hMindDest;
-    hMindSrc  = M_pstGetMindOfBrain(p_stObjectSrc->h_Brain);
-    hMindDest = M_pstGetMindOfBrain(p_stObjectDest->h_Brain);
-    fn_vSimulateMindAllocationFromAnotherMind(hMindSrc, hMindDest);
+	AI_tdxHandleToMind hMindSrc,hMindDest;
+	hMindSrc = M_pstGetMindOfBrain(_p_stObjectSrc->h_Brain);
+	hMindDest = M_pstGetMindOfBrain(_p_stObjectDest->h_Brain);
+	fn_vSimulateMindAllocationFromAnotherMind(
+		hMindSrc,hMindDest);
 }

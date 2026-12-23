@@ -114,13 +114,21 @@ short HIE_bIntersectSegmentWithSuperObject(
     HIE_tdstSuperObject *hSprObj,
     HIE_tdstPickInfo    *p_stPickInfo)
 {
-    short xNbPickInfo = 0, xReturnValue;
+	ACP_tdxIndex xNbPickInfo = 0, xReturnValue;
 
-    HIE_fn_bLoadIdentity();
-    xReturnValue = fn_xIntersectSegmentWithRepositioningSuperObject(
-        p_stVertexA, p_stVectAB, hSprObj, p_stPickInfo, &xNbPickInfo);
-    HIE_fn_bPopMatrix();
-    return xReturnValue;
+	HIE_fn_bLoadIdentity();
+	xReturnValue = fn_xIntersectSegmentWithRepositioningSuperObject
+	(
+		p_stVertexA,
+		p_stVectAB,
+		hSprObj,
+		p_stPickInfo,
+		&xNbPickInfo
+	);
+
+	HIE_fn_bPopMatrix();
+
+	return xReturnValue;
 }
 
 static short fn_xIntersectSegmentWithRepositioningSuperObject(
@@ -132,22 +140,24 @@ static short fn_xIntersectSegmentWithRepositioningSuperObject(
 {
     static GEO_tdxHandleToBoundingSphere hBoundingSphere;   /* 0x004B9964 */
     static GEO_tdxHandleToParallelBox    hParallelBox;      /* 0x004B99F4 */
-    static void                         *hSentObject;       /* 0x004B99E0 */
+    static ACP_tdxHandleOfObject			hSentObject;       /* 0x004B99E0 */
     static MTH3D_tdstVector              stMinPoint;        /* 0x004B99C0 */
     static MTH3D_tdstVector              stMaxPoint;        /* 0x004B9958 */
     static ACP_tdxBool                   bBoxBoundingVolume, bIntersect;   /* 0x004B99D4 */
-    short                                i;
+    ACP_tdxIndex							i;
     static long                          lType;             /* 0x004B99D8 */
-    HIE_tdstSuperObject                 *hChild;
+    HIE_tdxHandleToSuperObject				hChild;
     static MTH3D_tdstVector              stVertexALocal, stVectAB;         /* 0x004B99F8 */
     static POS_tdstCompletePosition      stInvMatrix;       /* 0x004B9968 */
     static GLI_tdstPickedObject          stPickedObject;    /* 0x004B98F8 */
     register unsigned long               ulSpoFlags;
 
-    ulSpoFlags = _hSprObj->ulFlags;
+    ulSpoFlags = HIE_M_xGetSuperObjectMember(_hSprObj,ulFlags);
 
     if (ulSpoFlags & HIE_C_Flag_ulNotPickable)
+    {
         return *p_xNbPickInfo;
+    }
 
     lType = HIE_fn_ulGetSuperObjectType(_hSprObj);
 
@@ -192,23 +202,33 @@ static short fn_xIntersectSegmentWithRepositioningSuperObject(
     }
 
     if (!hBoundingSphere && !hParallelBox)
-        bIntersect = TRUE;
+        {
+
+            bIntersect = TRUE;
+        }
     else if (!bBoxBoundingVolume)
-        bIntersect = fn_bDetectIntersectSegmentWithBoundingSphere(
-            HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj), p_stVertexA, p_stVectAB, hBoundingSphere);
+        {
+
+            bIntersect = fn_bDetectIntersectSegmentWithBoundingSphere(HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj), p_stVertexA, p_stVectAB, hBoundingSphere);
+        }
     else
-        bIntersect = INT_fn_bDetectIntersectSegmentWithBox(p_stVertexA, p_stVectAB, &stMinPoint, &stMaxPoint, NULL);
+        {
+
+            bIntersect = INT_fn_bDetectIntersectSegmentWithBox(p_stVertexA, p_stVectAB, &stMinPoint, &stMaxPoint,NULL);
+        }
 
     if (bIntersect) {
 
         if (lType & (HIE_C_ulMirror | HIE_C_ulEDT_Geometric)) {
             hSentObject = HIE_fn_hGetSuperObjectObject(_hSprObj);
         } else if (lType & (HIE_C_ulPO | HIE_C_ulPO_Mirror)) {
-            void *hCollSet = PO_fn_hGetCollideSet(HIE_fn_hGetSuperObjectObject(_hSprObj));
-            hSentObject = hCollSet ? PCS_fn_hGetZdrGeoObjOfPhysicalCollSet(hCollSet) : NULL;
-        } else if (lType & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror)) {
-            void *hCollSet = PO_fn_hGetCollideSet(
-                IPO_fn_hGetPhysicalObject(HIE_fn_hGetSuperObjectObject(_hSprObj)));
+            PCS_tdxHandleToPhysicalCollSet hCollSet = PO_fn_hGetCollideSet((PO_tdxHandleToPhysicalObject) HIE_fn_hGetSuperObjectObject (_hSprObj));
+            hSentObject = hCollSet ? PCS_fn_hGetZdrGeoObjOfPhysicalCollSet (hCollSet) : NULL;
+        }
+        else if( lType & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror))
+        {
+            PCS_tdxHandleToPhysicalCollSet hCollSet = PO_fn_hGetCollideSet (IPO_fn_hGetPhysicalObject
+                ((IPO_tdxHandleToInstanciatedPhysicalObject) HIE_fn_hGetSuperObjectObject (_hSprObj)));
             hSentObject = hCollSet ? PCS_fn_hGetZdrGeoObjOfPhysicalCollSet(hCollSet) : NULL;
         } else if (lType == HIE_C_ulActor) {
             hSentObject = fn_hMakeOneObjectFromManyZdx(C_ucTypeZdr, _hSprObj);
@@ -225,30 +245,38 @@ static short fn_xIntersectSegmentWithRepositioningSuperObject(
 
                 MTH3D_M_vCopyVector(&stVectAB,p_stVectAB);
             } else {
-                POS_fn_vInvertMatrix(&stInvMatrix, HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj));
-                POS_fn_vMulMatrixVertex(&stVertexALocal, &stInvMatrix, p_stVertexA);
+                POS_fn_vInvertMatrix(&stInvMatrix,_hSprObj->hGlobalMatrix);
+
+                POS_fn_vMulMatrixVertex(&stVertexALocal,&stInvMatrix, p_stVertexA);
+
                 POS_fn_vMulMatrixVector(&stVectAB, &stInvMatrix, p_stVectAB);
+
             }
 
-            if (PIC_bIntersectSegmentWithGeometricObject(&stVertexALocal, &stVectAB,
-                                                          hSentObject, &stPickedObject)) {
-                if (*p_xNbPickInfo == 0) {
+            if (PIC_bIntersectSegmentWithGeometricObject (&stVertexALocal,&stVectAB,hSentObject,&stPickedObject))
+            {
+
+                if (*p_xNbPickInfo == 0)
+                {
+
                     p_stPickInfo[0].stPickedObject = stPickedObject;
-                    p_stPickInfo[0].hSprObject     = _hSprObj;
-                    p_stPickInfo[0].hGeoObject      = hSentObject;
+                    p_stPickInfo[0].hSprObject = _hSprObj;
+                    p_stPickInfo[0].hGeoObject = hSentObject;
                     *p_xNbPickInfo = 1;
-                    MTH3D_M_vSubVector(p_stVectAB,
-                                       &stPickedObject.aDEF_stDataOfElement[0].stHit,
-                                       p_stVertexA);
-                } else {
-                    if (stPickedObject.aDEF_stDataOfElement[0].xDistance <
-                        p_stPickInfo[0].stPickedObject.aDEF_stDataOfElement[0].xDistance) {
+
+                    MTH3D_M_vSubVector(p_stVectAB, &(stPickedObject.aDEF_stDataOfElement[0].stHit),p_stVertexA);
+                }
+                else
+                {
+
+                    if (stPickedObject.aDEF_stDataOfElement[0].xDistance < p_stPickInfo[0].stPickedObject.aDEF_stDataOfElement[0].xDistance)
+                    {
+
                         p_stPickInfo[0].stPickedObject = stPickedObject;
-                        p_stPickInfo[0].hSprObject     = _hSprObj;
-                        p_stPickInfo[0].hGeoObject      = hSentObject;
-                        MTH3D_M_vSubVector(p_stVectAB,
-                                           &stPickedObject.aDEF_stDataOfElement[0].stHit,
-                                           p_stVertexA);
+                        p_stPickInfo[0].hSprObject = _hSprObj;
+                        p_stPickInfo[0].hGeoObject = hSentObject;
+
+                        MTH3D_M_vSubVector(p_stVectAB, &(stPickedObject.aDEF_stDataOfElement[0].stHit),p_stVertexA);
                     }
                 }
             }
@@ -257,8 +285,17 @@ static short fn_xIntersectSegmentWithRepositioningSuperObject(
 
     if (bIntersect || HIE_fn_SO_bCheckChildren(_hSprObj)) {
         HIE_M_ForEachChildOf(_hSprObj, hChild, i)
-            fn_xIntersectSegmentWithRepositioningSuperObject(
-                p_stVertexA, p_stVectAB, hChild, p_stPickInfo, p_xNbPickInfo);
+        {
+
+            fn_xIntersectSegmentWithRepositioningSuperObject
+                (
+                p_stVertexA,
+                p_stVectAB,
+                hChild,
+                p_stPickInfo,
+                p_xNbPickInfo
+                );
+        }
     }
 
     HIE_fn_vPopMatrix();
@@ -273,50 +310,57 @@ ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(
     MTH3D_tdstVector     *_p_stNormal,
     HIE_tdstSuperObject **_p_hSprObjHit)
 {
-    HIE_aDEF_stTabOfPickInfo aDEF_stIntersInfo;
-    GEO_tdstGeometricObject  *p_stGeomObj;
-    GLI_tdstDataOfElement    *p_stDataOfElement;
-    MTH3D_tdstVector          stNormal;
-    long                      lType;
+	HIE_aDEF_stTabOfPickInfo	aDEF_stIntersInfo;
+	GEO_tdstGeometricObject		*p_stGeomObj;
+	GLI_tdstDataOfElement		*p_stDataOfElement;
+	MTH3D_tdstVector			stNormal;
+	long                        lType;
 
-    if (HIE_bIntersectSegmentWithSuperObject(_p_stVertexA, _p_stVectAB, hSprObj, aDEF_stIntersInfo) > 0) {
-        p_stGeomObj       = (GEO_tdstGeometricObject *)aDEF_stIntersInfo[0].hGeoObject;
-        p_stDataOfElement = &aDEF_stIntersInfo[0].stPickedObject.aDEF_stDataOfElement[0];
+	if( HIE_bIntersectSegmentWithSuperObject(_p_stVertexA,_p_stVectAB,hSprObj,aDEF_stIntersInfo) > 0)
+	{
 
-        lType = HIE_fn_ulGetSuperObjectType(aDEF_stIntersInfo[0].hSprObject);
+		p_stGeomObj = aDEF_stIntersInfo[0].hGeoObject;
+		p_stDataOfElement = &(aDEF_stIntersInfo[0].stPickedObject.aDEF_stDataOfElement[0]);
 
-        if (lType & (HIE_C_ulEDT_Geometric | HIE_C_ulPO | HIE_C_ulMirror | HIE_C_ulPO_Mirror |
-                     HIE_C_ulActor | HIE_C_ulIPO | HIE_C_ulIPO_Mirror))
-            *_p_hSprObjHit = aDEF_stIntersInfo[0].hSprObject;
-        else
-            *_p_hSprObjHit = NULL;
+		lType = HIE_fn_ulGetSuperObjectType(aDEF_stIntersInfo[0].hSprObject);
 
-        MTH3D_M_vCopyVector(_p_stHit, &p_stDataOfElement->stHit);
+		if(lType & (HIE_C_ulEDT_Geometric | HIE_C_ulPO | HIE_C_ulMirror | HIE_C_ulPO_Mirror | HIE_C_ulActor | HIE_C_ulIPO | HIE_C_ulIPO_Mirror))
+		{
+			*_p_hSprObjHit = aDEF_stIntersInfo[0].hSprObject;
+		}
+		else
+		{
+			*_p_hSprObjHit = NULL;
+		}
 
-        if (_p_hSprObjHit &&
-            p_stGeomObj->d_xListOfElementsTypes[p_stDataOfElement->xElements] == GEO_C_xElementSpheres) {
-            MTH3D_tdstVector        stSphereCenter;
-            GEO_tdstElementSpheres *p_stElementSpheres =
-                (GEO_tdstElementSpheres *)p_stGeomObj->d_stListOfElements[p_stDataOfElement->xElements];
-            POS_fn_vMulMatrixVertex(
-                &stSphereCenter,
-                HIE_fn_hGetSuperObjectGlobalMatrix(*_p_hSprObjHit),
-                &p_stGeomObj->d_stListOfPoints[
-                    p_stElementSpheres->d_stListOfSpheres[p_stDataOfElement->xIndexOfFace].xCenterPoint]);
-            MTH3D_M_vSubVector(_p_stNormal, _p_stHit, &stSphereCenter);
-            MTH3D_M_vNormalizeVector(_p_stNormal, _p_stNormal);
-        } else {
-            GEO_vGetNormalOfGeometricObjectElement(p_stGeomObj, p_stDataOfElement->xElements,
-                                                   p_stDataOfElement->xIndexOfFace, &stNormal);
-            POS_fn_vMulMatrixVector(_p_stNormal,
-                                    HIE_fn_hGetSuperObjectGlobalMatrix(*_p_hSprObjHit), &stNormal);
-            MTH3D_M_vNormalizeVector(_p_stNormal, _p_stNormal);
-        }
+		MTH3D_M_vCopyVector( _p_stHit, &(p_stDataOfElement->stHit));
 
-        return 1;
-    } else {
-        return 0;
-    }
+		if (_p_hSprObjHit && p_stGeomObj->d_xListOfElementsTypes[p_stDataOfElement->xElements] == GEO_C_xElementSpheres)
+		{
+			MTH3D_tdstVector         stSphereCenter;
+
+			GEO_tdstElementSpheres * p_stElementSpheres = (GEO_tdstElementSpheres *) p_stGeomObj->d_stListOfElements[p_stDataOfElement->xElements];
+
+			POS_fn_vMulMatrixVertex (& stSphereCenter,
+									 HIE_fn_hGetSuperObjectGlobalMatrix(* _p_hSprObjHit),
+									 & p_stGeomObj->d_stListOfPoints[p_stElementSpheres->d_stListOfSpheres[p_stDataOfElement->xIndexOfFace].xCenterPoint]);
+			MTH3D_M_vSubVector       (_p_stNormal, _p_stHit, & stSphereCenter);
+			MTH3D_M_vNormalizeVector (_p_stNormal, _p_stNormal);
+		}
+		else
+		{
+			GEO_vGetNormalOfGeometricObjectElement(p_stGeomObj,p_stDataOfElement->xElements,p_stDataOfElement->xIndexOfFace,&stNormal);
+			POS_fn_vMulMatrixVector(_p_stNormal, HIE_fn_hGetSuperObjectGlobalMatrix(* _p_hSprObjHit), &stNormal);
+
+			MTH3D_M_vNormalizeVector (_p_stNormal, _p_stNormal);
+		}
+
+		return TRUE;
+	}
+	else
+	{
+		return FALSE;
+	}
 }
 
 ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
@@ -330,7 +374,7 @@ ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
     static MTH3D_tdstVector              stMaxPoint;
     static MTH3D_tdstVector             *p_stTranslation;
     static ACP_tdxBool                   bBoxBoundingVolume, bIntersect;
-    static void                         *hSentObject;
+    static ACP_tdxHandleOfObject			hSentObject;
     HIE_tdstSuperObject                 *hChild;
     static long                          lType;
     static MTH3D_tdstVector              stVertexALocal, stVectAB;
@@ -361,12 +405,20 @@ ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
     }
 
     if (!hBoundingSphere && !hParallelBox)
-        bIntersect = TRUE;
+        {
+
+            bIntersect = TRUE;
+        }
     else if (!bBoxBoundingVolume)
-        bIntersect = fn_bDetectIntersectSegmentWithBoundingSphere(
-            HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj), p_stVertexA, p_stVectAB, hBoundingSphere);
+        {
+
+            bIntersect = fn_bDetectIntersectSegmentWithBoundingSphere(HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj), p_stVertexA, p_stVectAB, hBoundingSphere);
+        }
     else
-        bIntersect = INT_fn_bDetectIntersectSegmentWithBox(p_stVertexA, p_stVectAB, &stMinPoint, &stMaxPoint, NULL);
+        {
+
+            bIntersect = INT_fn_bDetectIntersectSegmentWithBox(p_stVertexA, p_stVectAB, &stMinPoint, &stMaxPoint,NULL);
+        }
 
     if (bIntersect) {
         lType = HIE_fn_ulGetSuperObjectType(_hSprObj);
@@ -374,11 +426,11 @@ ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
         if (lType & (HIE_C_ulMirror | HIE_C_ulEDT_Geometric)) {
             hSentObject = HIE_fn_hGetSuperObjectObject(_hSprObj);
         } else if (lType & (HIE_C_ulPO | HIE_C_ulPO_Mirror)) {
-            hSentObject = M_hGetRepositionZoneFromPo(
-                (void *)HIE_fn_hGetSuperObjectObject(_hSprObj));
-        } else if (lType & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror)) {
-            hSentObject = M_hGetRepositionZoneFromPo(
-                IPO_fn_hGetPhysicalObject(HIE_fn_hGetSuperObjectObject(_hSprObj)));
+            hSentObject = M_hGetRepositionZoneFromPo((PO_tdxHandleToPhysicalObject)HIE_fn_hGetSuperObjectObject(_hSprObj));
+        }
+        else if( lType & (HIE_C_ulIPO | HIE_C_ulIPO_Mirror))
+        {
+            hSentObject = M_hGetRepositionZoneFromPo(IPO_fn_hGetPhysicalObject((IPO_tdxHandleToInstanciatedPhysicalObject)HIE_fn_hGetSuperObjectObject(_hSprObj)));
         } else if (lType == HIE_C_ulActor) {
             hSentObject = fn_hMakeOneObjectFromManyZdx(C_ucTypeZdr, _hSprObj);
         }
@@ -388,26 +440,29 @@ ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
                 MTH3D_M_vSubVector(&stVertexALocal, p_stVertexA, p_stTranslation);
                 MTH3D_M_vCopyVector(&stVectAB, p_stVectAB);
             } else {
-                POS_fn_vInvertMatrix(&stInvMatrix, HIE_fn_hGetSuperObjectGlobalMatrix(_hSprObj));
+                POS_fn_vInvertMatrix(&stInvMatrix,_hSprObj->hGlobalMatrix);
 
-                POS_fn_vMulMatrixVertex(&stVertexALocal, &stInvMatrix, p_stVertexA);
+                POS_fn_vMulMatrixVertex(&stVertexALocal,&stInvMatrix, p_stVertexA);
 
                 POS_fn_vMulMatrixVector(&stVectAB, &stInvMatrix, p_stVectAB);
             }
 
-            if (INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject(
-                    &stVertexALocal, &stVectAB, hSentObject))
+            if( INT_fn_bDetectIntersectSegmentWithFaceOfGeometricObject(&stVertexALocal, &stVectAB, hSentObject))
+            {
                 return TRUE;
+            }
         }
     }
 
     if (bIntersect || HIE_fn_SO_bCheckChildren(_hSprObj)) {
         for (hChild = _hSprObj->hFirstElementDyn; hChild; hChild = hChild->hNextBrotherDyn) {
-            if (HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor &&
-                HIE_bDetectIntersectSegmentWithSuperObject(p_stVertexA, p_stVectAB, hChild))
-                return 1;
+            if( (HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor) &&
+                 (HIE_bDetectIntersectSegmentWithSuperObject(p_stVertexA,p_stVectAB,hChild))
+              )
+            {
+                return TRUE;
+            }
         }
     }
-
-    return 0;
+    return FALSE;
 }

@@ -363,8 +363,9 @@ ACP_tdxBool __cdecl CAM_fn_bEqualVectorWithEpsilon(MTH3D_tdstVector *_p_stVector
     xDist = MTH3D_M_xSqrVector(&stDiffVector);
 
     if (MTH_M_bGreater(xDist, MTH_M_xSqr(_xEpsilon)))
-        return 0;
-    return 1;
+        return FALSE;
+    else
+        return TRUE;
 }
 
 void CAM_fn_vCheckValidityOfComputedAngles(
@@ -426,12 +427,14 @@ MTH_tdxReal CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal _xAngle)
 }
 void CAM_fn_vGetPersoSightAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector *_p_stAxis,  MTH3D_tdstVector *_p_stAxisZ)
 {
+
 	MTH3D_tdstVector			stFirstComplementaryAxis;
 	MTH3D_tdstVector			stSecondComplementaryAxis;
 	POS_tdstCompletePosition	*p_stPersoGlobalMatrix;
 	MTH3D_tdstVector			stTmpVector1, stTmpVector2;
+
 	unsigned char						ucChannel;
-	HIE_tdstSuperObject			*hPerso;
+	HIE_tdxHandleToSuperObject	hPerso;
 
 	hPerso = _p_stStruct->hCineinfoWork->hSuperObjectTargeted;
 
@@ -445,6 +448,7 @@ void CAM_fn_vGetPersoSightAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVect
 
 	if ((ucChannel = _p_stStruct->hCineinfoWork->cChannel) != C_ucUnknownChannel)
 	{
+
 		hPerso = fn_hGetSuperObjectInChannel(fn_h3dDataGetChannelSOList(M_GetMSHandle(hPerso, 3dData)),(short) ucChannel);
 	}
 	p_stPersoGlobalMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(hPerso);

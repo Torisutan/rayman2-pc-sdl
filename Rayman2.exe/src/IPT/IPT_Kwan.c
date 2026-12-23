@@ -88,7 +88,7 @@ unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryEl
     IPT_g_h_ActualEntryInput = _hEntryElement;
     _hEntryElement->xAnalogicValue = 0.0f;
 
-    IPT_g_hNextParameter = _hEntryElement->d_stKeyWordElementArray;
+    IPT_g_hNextParameter = &_hEntryElement->d_stKeyWordElementArray[0];
 
     if (IPT_g_hNextParameter != NULL)
         ucIsValid = IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter);
@@ -96,14 +96,14 @@ unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryEl
 }
 #include "ERM/CpaError.h"
 
-unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *hKeyWordElement)
+unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
 
     unsigned char ucReturn = IPT_C_FALSE;
-    IPT_tdfn_bIsKeyWordValid *p_fn_bFunction;
+    unsigned char (* p_fn_bFunction) (IPT_tdxHandleToKeyWordElement);
 
-    if ((p_fn_bFunction = IPT_p_fn_bIsKeyWordValid[(hKeyWordElement->u_ElementUnion.swKeyWord)&0x00ff]) != NULL)
-        ucReturn = p_fn_bFunction(hKeyWordElement);
+    if ((p_fn_bFunction = IPT_p_fn_bIsKeyWordValid[(_hKeyWordElement->u_ElementUnion.swKeyWord)&0x00ff]) != NULL)
+        ucReturn = p_fn_bFunction(_hKeyWordElement);
     else
     {
 
@@ -118,31 +118,31 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *hKeyWordEle
 /* 0x0042EAF0 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_And(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn;
+ unsigned char ucReturn = IPT_C_FALSE;
 
-    IPT_g_hNextParameter = _hKeyWordElement + 1;
-    ucReturn = ((IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter) == IPT_C_TRUE)
-              & (IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter) == IPT_C_TRUE))
-             ? IPT_C_TRUE : IPT_C_FALSE;
+	IPT_g_hNextParameter = _hKeyWordElement+1;
+	ucReturn = ( (IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter)==IPT_C_TRUE)
+			 &(IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter)==IPT_C_TRUE))
+			?IPT_C_TRUE:IPT_C_FALSE;
 
-    return (ucReturn);
+ return(ucReturn);
 }
 
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_Or(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn;
+ unsigned char ucReturn = IPT_C_FALSE;
 
-    IPT_g_hNextParameter = _hKeyWordElement + 1;
-    ucReturn = ((IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter) == IPT_C_TRUE)
-              | (IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter) == IPT_C_TRUE))
-             ? IPT_C_TRUE : IPT_C_FALSE;
+	IPT_g_hNextParameter = _hKeyWordElement+1;
+	ucReturn = ( (IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter)==IPT_C_TRUE)
+			 |(IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter)==IPT_C_TRUE))
+			?IPT_C_TRUE:IPT_C_FALSE;
 
-    return (ucReturn);
+ return(ucReturn);
 }
 
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_Not(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn;
+    unsigned char ucReturn = IPT_C_FALSE;
 
     IPT_g_hNextParameter = _hKeyWordElement + 1;
     ucReturn = (IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter) == IPT_C_FALSE) ? IPT_C_TRUE : IPT_C_FALSE;
@@ -389,7 +389,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAxeValue(IPT_tdstKeyWordEle
     unsigned long  ulJoyNumber;
     unsigned long  ulActionNumber;
     long           lMinValue, lMaxValue;
-    float          dfPosition, dfTest;
+    MTH_tdxReal dfPosition, dfTest;
     INO_tdstDevice *hDev;
 
     IPT_g_hNextParameter = _hKeyWordElement + 1;
@@ -852,69 +852,69 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickOrPadReleased(IPT_tdstKeyWo
 
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_ActionJustValidated(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn;
+ unsigned char ucReturn = IPT_C_FALSE;
 
-    IPT_g_hNextParameter = _hKeyWordElement + 1;
-    ucReturn = (IPT_fn_bIsJustValidated(
-                    IPT_g_hNextParameter->u_ElementUnion.hEntryElement)
-                == IPT_C_TRUE) ? IPT_C_TRUE : IPT_C_FALSE;
-    IPT_g_hNextParameter++;
+ IPT_g_hNextParameter = _hKeyWordElement+1;
+ ucReturn = (IPT_fn_bIsJustValidated(IPT_g_hNextParameter->u_ElementUnion.hEntryElement)==IPT_C_TRUE)?IPT_C_TRUE:IPT_C_FALSE;
+ IPT_g_hNextParameter ++;
 
-    return (ucReturn);
+ return(ucReturn);
 }
 
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_ActionValidated(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn;
+ unsigned char ucReturn = IPT_C_FALSE;
 
-    IPT_g_hNextParameter = _hKeyWordElement + 1;
-    ucReturn = (IPT_fn_bIsValidated(
-                    IPT_g_hNextParameter->u_ElementUnion.hEntryElement)
-                == IPT_C_TRUE) ? IPT_C_TRUE : IPT_C_FALSE;
-    IPT_g_hNextParameter++;
+ IPT_g_hNextParameter = _hKeyWordElement+1;
+ ucReturn = (IPT_fn_bIsValidated(IPT_g_hNextParameter->u_ElementUnion.hEntryElement)==IPT_C_TRUE)?IPT_C_TRUE:IPT_C_FALSE;
 
-    return (ucReturn);
+ IPT_g_hNextParameter ++;
+
+ return(ucReturn);
 }
 
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_ActionJustInvalidated(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn;
+ unsigned char ucReturn = IPT_C_FALSE;
 
-    IPT_g_hNextParameter = _hKeyWordElement + 1;
-    ucReturn = (IPT_fn_bIsJustInvalidated(
-                    IPT_g_hNextParameter->u_ElementUnion.hEntryElement)
-                == IPT_C_TRUE) ? IPT_C_TRUE : IPT_C_FALSE;
-    IPT_g_hNextParameter++;
+ IPT_g_hNextParameter = _hKeyWordElement+1;
+ ucReturn = (IPT_fn_bIsJustInvalidated(IPT_g_hNextParameter->u_ElementUnion.hEntryElement)==IPT_C_TRUE)?IPT_C_TRUE:IPT_C_FALSE;
 
-    return (ucReturn);
+ IPT_g_hNextParameter ++;
+
+ return(ucReturn);
 }
 
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_ActionInvalidated(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn;
+ unsigned char ucReturn = IPT_C_FALSE;
 
-    IPT_g_hNextParameter = _hKeyWordElement + 1;
-    ucReturn = (IPT_fn_bIsInvalidated(
-                    IPT_g_hNextParameter->u_ElementUnion.hEntryElement)
-                == IPT_C_TRUE) ? IPT_C_TRUE : IPT_C_FALSE;
-    IPT_g_hNextParameter++;
+ IPT_g_hNextParameter = _hKeyWordElement+1;
+ ucReturn = (IPT_fn_bIsInvalidated(IPT_g_hNextParameter->u_ElementUnion.hEntryElement)==IPT_C_TRUE)?IPT_C_TRUE:IPT_C_FALSE;
 
-    return (ucReturn);
+ IPT_g_hNextParameter ++;
+
+ return(ucReturn);
 }
 
 /* 0x4301F0 */
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_Sequence(IPT_tdstKeyWordElement *_hKeyWordElement)
 {
-    unsigned char ucReturn = IPT_C_TRUE;
-    unsigned long i;
+ unsigned char ucReturn = IPT_C_FALSE;
+ unsigned long i;
 
-    IPT_g_ulSequenceAnalyseNumber = 0;
-    IPT_g_hNextParameter = _hKeyWordElement + 2;
-    for (i = 0; ucReturn && i < _hKeyWordElement[1].u_ElementUnion.ulNumberOfSequence; i++)
-        ucReturn = (unsigned char)(ucReturn &
-                   ((IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter) == IPT_C_TRUE) ? IPT_C_TRUE : IPT_C_FALSE));
+ IPT_g_ulSequenceAnalyseNumber = 0;
+ ucReturn = IPT_C_TRUE;
 
-    return (ucReturn);
+ IPT_g_hNextParameter = _hKeyWordElement+2;
+
+ for (i=0;ucReturn&&i<(_hKeyWordElement+1)->u_ElementUnion.ulNumberOfSequence;i++)
+ {
+  ucReturn &= (IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter)==IPT_C_TRUE)
+              ?IPT_C_TRUE:IPT_C_FALSE;
+ }
+
+ return(ucReturn);
 }
 
 unsigned char __cdecl IPT_fn_bIsKeyWordValid_SequenceKey(IPT_tdstKeyWordElement *_hKeyWordElement)

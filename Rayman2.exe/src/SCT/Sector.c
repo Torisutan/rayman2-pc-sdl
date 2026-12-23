@@ -82,77 +82,77 @@ BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSe
 HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector,
                                                               MTH3D_tdstVector *p_stAbsolutePosition)
 {
-    SECT_tdxHandleOfSectorObject hSectorObject;
-    HIE_tdstSuperObject *hSectorWhereIAm;
-    HIE_tdstSuperObject *hVirtualSectorWhereIAm;
-    HIE_tdstSuperObject *hCurrentSector;
-    HIE_tdstSuperObject *hLastSector = NULL;
-    MTH3D_tdstVector stDistance;
-    ACP_tdxIndex xInd;
-    MTH_tdxReal xNearDistance;
-    MTH_tdxReal xCurrentDistance;
-    MTH_tdxReal xVirtualDistance;
-    char cCurrentPriority;
-    char cVirtualPriority;
+	SECT_tdxHandleOfSectorObject	hSectorObject;
+	HIE_tdxHandleToSuperObject		hSectorWhereIAm;
+	HIE_tdxHandleToSuperObject		hVirtualSectorWhereIAm;
+	HIE_tdxHandleToSuperObject		hCurrentSector;
+	HIE_tdxHandleToSuperObject		hLastSector=NULL;
+	MTH3D_tdstVector				stDistance;
+	ACP_tdxIndex					xInd;
+	MTH_tdxReal						xNearDistance;
+	MTH_tdxReal						xCurrentDistance;
+	MTH_tdxReal						xVirtualDistance;
+	char							cCurrentPriority;
+	char							cVirtualPriority;
 
-    cCurrentPriority = C_SectorMinPriority;
-    cVirtualPriority = C_SectorMinPriority;
-    xCurrentDistance = MTH_C_InfinitPlus;
-    xVirtualDistance = MTH_C_InfinitPlus;
-    xNearDistance = MTH_C_InfinitPlus;
-    hSectorWhereIAm = NULL;
-    hVirtualSectorWhereIAm = NULL;
+	cCurrentPriority		= C_SectorMinPriority;
+	cVirtualPriority		= C_SectorMinPriority;
+	xCurrentDistance		= MTH_C_InfinitPlus;
+	xVirtualDistance		= MTH_C_InfinitPlus;
+	xNearDistance			= MTH_C_InfinitPlus;
+	hSectorWhereIAm			= NULL;
+	hVirtualSectorWhereIAm	= NULL;
 
-    HIE_M_ForEachChildOf(SECT_hFatherSector,hCurrentSector,xInd)
-    {
+	HIE_M_ForEachChildOf(SECT_hFatherSector,hCurrentSector,xInd)
+	{
 
-        hSectorObject = (SECT_tdxHandleOfSectorObject) HIE_fn_hGetSuperObjectObject(hCurrentSector);
+		hSectorObject = (SECT_tdxHandleOfSectorObject) HIE_fn_hGetSuperObjectObject(hCurrentSector);
 
-        hLastSector = hCurrentSector;
+		hLastSector = hCurrentSector;
 
-        if (SECT_fn_bIsInBorderBox(p_stAbsolutePosition, hSectorObject))
-        {
-            SECT_fn_vGetCenterOfBorder(hSectorObject, &stDistance);
-            MTH3D_M_vSubVector(&stDistance, &stDistance, p_stAbsolutePosition);
-            xNearDistance = MTH3D_M_xNormVector(&stDistance);
-            if (!hSectorObject->xVirtual)
-            {
-                if (hSectorObject->cPriority > cCurrentPriority)
-                {
-                    hSectorWhereIAm = hCurrentSector;
-                    xCurrentDistance = xNearDistance;
-                    cCurrentPriority = hSectorObject->cPriority;
-                }
-                else if ((hSectorObject->cPriority == cCurrentPriority) && (xNearDistance < xCurrentDistance))
-                {
-                    hSectorWhereIAm = hCurrentSector;
-                    xCurrentDistance = xNearDistance;
-                }
-            }
-            else
-            {
-                if (hSectorObject->cPriority > cVirtualPriority)
-                {
-                    hVirtualSectorWhereIAm = hCurrentSector;
-                    xVirtualDistance = xNearDistance;
-                    cVirtualPriority = hSectorObject->cPriority;
-                }
-                else if ((hSectorObject->cPriority == cVirtualPriority) && (xNearDistance < xVirtualDistance))
-                {
-                    hVirtualSectorWhereIAm = hCurrentSector;
-                    xVirtualDistance = xNearDistance;
-                }
-            }
-        }
-    }
+		if (SECT_fn_bIsInBorderBox(p_stAbsolutePosition, hSectorObject))
+		{
+			SECT_fn_vGetCenterOfBorder(hSectorObject, &stDistance);
+			MTH3D_M_vSubVector(&stDistance, &stDistance, p_stAbsolutePosition);
+			xNearDistance = MTH3D_M_xNormVector(&stDistance);
+			if (!hSectorObject->xVirtual)
+			{
+				if (hSectorObject->cPriority > cCurrentPriority)
+				{
+					hSectorWhereIAm = hCurrentSector;
+					xCurrentDistance = xNearDistance;
+					cCurrentPriority = hSectorObject->cPriority;
+				}
+				else if ((hSectorObject->cPriority == cCurrentPriority) && (xNearDistance < xCurrentDistance))
+				{
+					hSectorWhereIAm = hCurrentSector;
+					xCurrentDistance = xNearDistance;
+				}
+			}
+			else
+			{
+				if (hSectorObject->cPriority > cVirtualPriority)
+				{
+					hVirtualSectorWhereIAm = hCurrentSector;
+					xVirtualDistance = xNearDistance;
+					cVirtualPriority = hSectorObject->cPriority;
+				}
+				else if ((hSectorObject->cPriority == cVirtualPriority) && (xNearDistance < xVirtualDistance))
+				{
+					hVirtualSectorWhereIAm = hCurrentSector;
+					xVirtualDistance = xNearDistance;
+				}
+			}
+		}
+	}
 
-    if (hSectorWhereIAm == NULL)
-        hSectorWhereIAm = hVirtualSectorWhereIAm;
+	if (hSectorWhereIAm == NULL)
+		hSectorWhereIAm = hVirtualSectorWhereIAm;
 
-    if (hSectorWhereIAm == NULL)
-        hSectorWhereIAm = hLastSector;
+	if (hSectorWhereIAm == NULL)
+		hSectorWhereIAm = hLastSector;
 
-    return hSectorWhereIAm;
+	return hSectorWhereIAm;
 }
 
 void SCT_fn_vTestChangeSectorWithHistory (MTH3D_tdstVector			 *_p_stBeforeAbsolutePosition,
@@ -162,10 +162,10 @@ void SCT_fn_vTestChangeSectorWithHistory (MTH3D_tdstVector			 *_p_stBeforeAbsolu
 	SECT_tdxHandleOfElementLstCollisionInteraction	hCollisionNode;
 	SECT_tdxHandleOfSectorObject					hSectorObject;
 	SECT_tdxHandleOfSectorObject					hCurrentSectorObject;
-	HIE_tdstSuperObject								*hCurrentSector, *hCollideSector;
+	HIE_tdxHandleToSuperObject						hCurrentSector, hCollideSector;
 	long											iInd;
 
-    hCurrentSector = *_p_hSectorSOWhereIWas;
+	hCurrentSector = *_p_hSectorSOWhereIWas;
 	hCurrentSectorObject = (SECT_tdxHandleOfSectorObject) HIE_fn_hGetSuperObjectObject(hCurrentSector);
 
 	if (SECT_fn_bIsInBorderBox(_p_stAfterAbsolutePosition, hCurrentSectorObject) && !hCurrentSectorObject->xVirtual)
@@ -219,14 +219,14 @@ void SECT_fn_vIsolateCharListNode(
 void __cdecl SECT_fn_vAddTailCharListNode(HIE_tdstSuperObject *hSector,
                                           SECT_tdxHandleOfElementLstCharacter hNode)
 {
-    LST2_M_DynamicAddTail(&((SECT_tdstSector *)HIE_fn_hGetSuperObjectObject(hSector))->stListOfCharacters, hNode);
+  LST2_M_DynamicAddTail( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfCharacters,hNode);
 }
 
 /* 0x0044c170 */
 void __cdecl SECT_fn_vAddHeadCharListNode(HIE_tdstSuperObject *hSector,
                                           SECT_tdxHandleOfElementLstCharacter hNode)
 {
-    LST2_M_DynamicAddHead(&((SECT_tdstSector *)HIE_fn_hGetSuperObjectObject(hSector))->stListOfCharacters, hNode);
+  LST2_M_DynamicAddHead( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfCharacters,hNode);
 }
 
 void SECT_fn_vIsolateDNMLightsListNode(
@@ -239,7 +239,7 @@ void SECT_fn_vIsolateDNMLightsListNode(
 void __cdecl SECT_fn_vAddTailDNMLightsListNode(HIE_tdstSuperObject *hSector,
                                                SECT_tdxHandleOfElementLstDNMLights hNode)
 {
-    LST2_M_DynamicAddTail(&((SECT_tdstSector *)HIE_fn_hGetSuperObjectObject(hSector))->stListOfDNMLights, hNode);
+  LST2_M_DynamicAddTail( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfDNMLights, hNode);
 }
 
 /* 0x0044C2C0 */
@@ -249,9 +249,9 @@ ACP_tdxBool SECT_fn_bIsThisSectorVirtual(HIE_tdstSuperObject *_hSprObjSector)
 }
 
 /* 0x0044C2D0 */
-char fn_cGetSectorCameraType(HIE_tdstSuperObject *_hSector)
+char fn_cGetSectorCameraType(HIE_tdstSuperObject *_hSprObjSector)
 {
-    return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->cCameraType;
+    return ((SECT_tdxHandleOfSectorObject) HIE_fn_hGetSuperObjectObject (_hSprObjSector)) -> cCameraType;
 }
 
 /* 0x0044C2E0 */

@@ -284,10 +284,9 @@ unsigned char fn_ucGetDsgVarArray(void *pMyVarAddr,unsigned char ucIndex,tdstGet
 
 /* 0x004815F0 */
 unsigned char __cdecl fn_ucGetDsgVar(unsigned char ucId, unsigned char ucIndex,
-                                     AI_tdstMind *p_stMind, tdstGetSetParam *p_stGetSetParam)
+                                     AI_tdstMind *p_stPerso, tdstGetSetParam *p_stGetSetParam)
 {
-    return (fn_ucGetDsgVarValue((void *)M_GetDsgVarAddr(p_stMind, ucId), ucIndex,
-                                M_GetDsgVarType(p_stMind, ucId), p_stGetSetParam));
+  return(fn_ucGetDsgVarValue((void*) M_GetDsgVarAddr(p_stPerso,ucId),ucIndex,M_GetDsgVarType(p_stPerso,ucId),p_stGetSetParam));
 }
 
 /* 0x00481630 */
@@ -308,7 +307,7 @@ unsigned char fn_ucSetDsgVarFloat(void *pMyVarAddr,unsigned char ucIndex,tdstGet
 /* 0x00481680 */
 unsigned char fn_ucSetDsgVarPerso(void *pMyVarAddr,unsigned char ucIndex,tdstGetSetParam *p_stGetSetParam)
 {
-   struct tdstEngineObject_ *p_stObject=M_GetSetParam_p_stEngineObjValue(p_stGetSetParam);
+   tdstEngineObject *p_stObject=M_GetSetParam_p_stEngineObjValue(p_stGetSetParam);
    ucIndex=ucIndex;
    if (p_stObject!=NULL)
    {
@@ -320,7 +319,7 @@ unsigned char fn_ucSetDsgVarPerso(void *pMyVarAddr,unsigned char ucIndex,tdstGet
 	  *((C_TypeOfPerso *)pMyVarAddr) = NULL;
 
    }
-      return(C_VALID_SET);
+	  return(C_VALID_SET);
 }
 
 unsigned char fn_ucSetDsgVarAction(void *pMyVarAddr,unsigned char ucIndex,tdstGetSetParam *p_stGetSetParam)

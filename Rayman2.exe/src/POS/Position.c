@@ -69,12 +69,14 @@ void POS_fn_vMulMatrixVertex(MTH3D_tdstVector *_p_stDest,
     switch (_hMatrix->ulType) {
     case POS_C_ulIdentityMatrixFlag:
         if (_p_stDest != _p_stSource) {
-            *_p_stDest = *_p_stSource;
+            MTH3D_M_vCopyVector(_p_stDest, _p_stSource);
         }
         break;
 
     case POS_C_ulTranslationMatrixFlag:
-        MTH3D_M_vAddVector(_p_stDest, &_hMatrix->stTranslationVectorPriv, _p_stSource);
+        {
+            MTH3D_M_vAddVector(_p_stDest, &_hMatrix->stTranslationVectorPriv, _p_stSource);
+        }
         break;
 
     case POS_C_ulRotationMatrixFlag:
@@ -89,7 +91,7 @@ void POS_fn_vMulMatrixVertex(MTH3D_tdstVector *_p_stDest,
         break;
 
     default:
-        *(volatile long *)0 = 5;
+        * (long *) 0x00000000 = 5;
         break;
     }
 }
@@ -98,11 +100,18 @@ void POS_fn_vMulMatrixVector(MTH3D_tdstVector *_p_stDest,
                              POS_tdstCompletePosition *_hMatrix,
                              MTH3D_tdstVector *_p_stSource)
 {
-    switch (_hMatrix->ulType) {
+    M_CheckPointer(_p_stDest);
+    M_CheckPointer(_hMatrix);
+    M_CheckPointer(_p_stSource);
+
+    switch ( _hMatrix->ulType )
+    {
     case POS_C_ulIdentityMatrixFlag:
     case POS_C_ulTranslationMatrixFlag:
-        if (_p_stDest != _p_stSource) {
-            *_p_stDest = *_p_stSource;
+
+        if ( _p_stDest != _p_stSource )
+        {
+            MTH3D_M_vCopyVector(_p_stDest, _p_stSource);
         }
         break;
 
@@ -115,7 +124,7 @@ void POS_fn_vMulMatrixVector(MTH3D_tdstVector *_p_stDest,
         break;
 
     default:
-        *(volatile long *)0 = 5;
+        * (long *) 0x00000000 = 5;
         break;
     }
 }
@@ -128,7 +137,7 @@ void POS_fn_vRotateVector(MTH3D_tdstVector *_p_stDest,
     case POS_C_ulIdentityMatrixFlag:
     case POS_C_ulTranslationMatrixFlag:
         if (_p_stDest != _p_stSource) {
-            *_p_stDest = *_p_stSource;
+            MTH3D_M_vCopyVector(_p_stDest,_p_stSource);
         }
         break;
 
@@ -138,7 +147,7 @@ void POS_fn_vRotateVector(MTH3D_tdstVector *_p_stDest,
         break;
 
     default:
-        *(volatile long *)0 = 5;
+        * (long *) 0x00000000 = 5;
         break;
     }
 }
@@ -242,6 +251,9 @@ void POS_fn_vMulMatrixMatrix(POS_tdstCompletePosition *_hDest,
 
 	POS_tdstCompletePosition stTempMatrix , *p_stResult;
 	unsigned long ulResultType;
+	M_CheckPointer(_hDest);
+	M_CheckPointer(_hA);
+	M_CheckPointer(_hB);
 
 	if (_hA->ulType == POS_C_ulIdentityMatrixFlag )
 	{
@@ -302,7 +314,9 @@ void POS_fn_vRotatePositionAroundAxis(POS_tdxHandleToPosition _hPos,
     if (_hPos->ulType <= POS_C_ulTranslationMatrixFlag)
     {   MTH3D_M_vCopyMatrix(&_hPos->stRotationMatrixPriv, &stMatrix);   }
     else
-        MTH3D_M_vMulMatrixMatrix(&_hPos->stRotationMatrixPriv, &_hPos->stRotationMatrixPriv, &stMatrix);
+        {
+            MTH3D_M_vMulMatrixMatrix(&_hPos->stRotationMatrixPriv, &_hPos->stRotationMatrixPriv, &stMatrix);
+        }
 
     if (_hPos->ulType <= POS_C_ulRotationMatrixFlag)
     {   MTH3D_M_vCopyMatrix(&_hPos->stTransformMatrixPriv, &_hPos->stRotationMatrixPriv);   }
@@ -318,29 +332,38 @@ void POS_fn_vRotatePositionAroundAxisNoTranslation(POS_tdxHandleToPosition _hPos
                                                     MTH3D_tdstVector *_p_stAxisVector,
                                                     MTH_tdxReal _xAngle)
 {
-    MTH3D_tdstMatrix stMatrix;
-    MTH3D_tdstVector stAxis;
-    MTH_tdxReal xSinAngle;
+	MTH3D_tdstMatrix stMatrix;
+	MTH3D_tdstVector stAxis ;
+	MTH_tdxReal xSinAngle;
 
-    _xAngle   = MTH_M_xMul(_xAngle, MTH_C_Inv2);
-    xSinAngle = MTH_M_xSin(_xAngle);
-    _xAngle   = MTH_M_xCos(_xAngle);
+	_xAngle		= MTH_M_xMul(_xAngle,MTH_C_Inv2);
+	xSinAngle	= MTH_M_xSin(_xAngle);
+	_xAngle		= MTH_M_xCos(_xAngle);
 
-    MTH3D_M_vMulScalarVector(&stAxis, xSinAngle, _p_stAxisVector);
+	MTH3D_M_vMulScalarVector ( & stAxis , xSinAngle , _p_stAxisVector ) ;
 
-    POS_fn_vQuatToMat(&stMatrix, stAxis.xX, stAxis.xY, stAxis.xZ, _xAngle);
+	POS_fn_vQuatToMat ( & stMatrix , stAxis . xX , stAxis . xY , stAxis . xZ , _xAngle ) ;
 
-    if (_hPos->ulType <= POS_C_ulTranslationMatrixFlag)
-    {   MTH3D_M_vCopyMatrix(&_hPos->stRotationMatrixPriv, &stMatrix);   }
-    else
-        MTH3D_M_vMulMatrixMatrix(&_hPos->stRotationMatrixPriv, &_hPos->stRotationMatrixPriv, &stMatrix);
+	if ( _hPos->ulType <= POS_C_ulTranslationMatrixFlag )
+	{
 
-    if (_hPos->ulType <= POS_C_ulRotationMatrixFlag)
-    {   MTH3D_M_vCopyMatrix(&_hPos->stTransformMatrixPriv, &_hPos->stRotationMatrixPriv);   }
-    else
-        MTH3D_M_vMulMatrixMatrix(&_hPos->stTransformMatrixPriv, &_hPos->stTransformMatrixPriv, &stMatrix);
+		MTH3D_M_vCopyMatrix(&_hPos->stRotationMatrixPriv, &stMatrix);
+	}
+	else
+	{
+		MTH3D_M_vMulMatrixMatrix(&_hPos->stRotationMatrixPriv, &_hPos->stRotationMatrixPriv, &stMatrix);
+	}
 
-    _hPos->ulType = (_hPos->ulType > POS_C_ulRotationMatrixFlag) ? _hPos->ulType : POS_C_ulRotationMatrixFlag;
+	if ( _hPos->ulType <= POS_C_ulRotationMatrixFlag )
+	{
+		MTH3D_M_vCopyMatrix(&_hPos->stTransformMatrixPriv, &_hPos->stRotationMatrixPriv);
+	}
+	else
+	{
+		MTH3D_M_vMulMatrixMatrix(&_hPos->stTransformMatrixPriv, &_hPos->stTransformMatrixPriv, &stMatrix);
+	}
+
+	_hPos->ulType = (_hPos->ulType > POS_C_ulRotationMatrixFlag) ? _hPos->ulType : POS_C_ulRotationMatrixFlag;
 }
 
 /* 0x00445BE0 */

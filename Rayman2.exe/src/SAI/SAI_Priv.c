@@ -80,31 +80,29 @@ SAI_tdxHandleToListEntry __cdecl SAI_fn_hCreateAListEntry(void)
 void __cdecl SAI_fn_vIsolateAllListEntryByMemoryLevel(
     SAI_tdstInternalStructure *p_stInternalStructure, unsigned char ucMemoryLevel)
 {
-    SAI_tdstListEntry *p_stPreviousListEntry = NULL;
-    SAI_tdstListEntry *p_stListEntry         = p_stInternalStructure->p_stFirstEntry;
+ SAI_tdstListEntry * p_stPreviousListEntry = NULL;
+ SAI_tdstListEntry * p_stListEntry         = p_stInternalStructure -> p_stFirstEntry;
 
-    while (p_stListEntry)
+ while (p_stListEntry)
+ {
+    if (p_stListEntry -> ucMemoryLevel == ucMemoryLevel)
     {
-        if (p_stListEntry->ucMemoryLevel == ucMemoryLevel)
-        {
 
-            if (p_stPreviousListEntry)
-                p_stPreviousListEntry->p_stNextEntry = p_stListEntry->p_stNextEntry;
-            else
-                p_stInternalStructure->p_stFirstEntry = p_stListEntry->p_stNextEntry;
+        if (p_stPreviousListEntry)  p_stPreviousListEntry -> p_stNextEntry  = p_stListEntry -> p_stNextEntry;
+                              else  p_stInternalStructure -> p_stFirstEntry = p_stListEntry -> p_stNextEntry;
 
-            if (p_stListEntry->p_stNextEntry == NULL)
-                p_stInternalStructure->p_stLastEntry = p_stPreviousListEntry;
-        }
-        else
-            p_stPreviousListEntry = p_stListEntry;
+        if( p_stListEntry -> p_stNextEntry == NULL )
+          p_stInternalStructure->p_stLastEntry = p_stPreviousListEntry;
 
-        p_stListEntry = p_stListEntry->p_stNextEntry;
+
     }
+    else p_stPreviousListEntry = p_stListEntry;
 
 
-    Mmg_fn_vFreeBlock(ucMemoryLevel, g_ucSAIModuleId,
-                      g_a_p_stMmgModuleBlocksInfo[g_ucSAIModuleId]);
+    p_stListEntry = p_stListEntry -> p_stNextEntry;
+ }
+
+ Mmg_M_FreeBlock( SAI, ucMemoryLevel );
 }
 
 
@@ -118,29 +116,30 @@ void __cdecl SAI_fn_vIsolateAllListEntryByMemoryLevel(
 SAI_tdeFlags __cdecl SAI_fn_eVerifyFlags(SAI_tdeFlags eFlags)
 {
 
-    eFlags &= C_UserFlags;
+ eFlags&=C_UserFlags;
 
-    if ((eFlags & SAI_ePlayerSaveTableValue && eFlags & SAI_ePlayerSaveCurrentValue)
-     || (eFlags & SAI_eLevelSaveTableValue  && eFlags & SAI_eLevelSaveCurrentValue))
-    {
-        M_SAIFatalError(E_uwSAI_SaveTableAndCurrentValue);
-    }
+ if (  (eFlags&SAI_ePlayerSaveTableValue&&eFlags&SAI_ePlayerSaveCurrentValue)
+     ||(eFlags&SAI_eLevelSaveTableValue&&eFlags&SAI_eLevelSaveCurrentValue)
+    )
+  {
+    M_SAIFatalError(E_uwSAI_SaveTableAndCurrentValue);
+  }
 
-    if (eFlags & SAI_ePlayerSaveTableValue || eFlags & SAI_ePlayerSaveCurrentValue)
-        eFlags |= SAI_eInitWhenPlayerGameSavedLoaded;
+ if (eFlags&SAI_ePlayerSaveTableValue||eFlags&SAI_ePlayerSaveCurrentValue)
 
-    if (eFlags & SAI_eLevelSaveTableValue || eFlags & SAI_eLevelSaveCurrentValue)
-        eFlags |= SAI_eInitWhenLevelGameSavedLoaded;
+  eFlags|=SAI_eInitWhenPlayerGameSavedLoaded;
 
-    if (eFlags & SAI_ePlayerSaveCurrentValue || eFlags & SAI_eLevelSaveCurrentValue)
-    {
-        if (eFlags & (SAI_eInitWhenMapLoaded | SAI_eInitWhenReinitTheMap | SAI_eInitWhenPlayerDead))
-        {
-            M_SAIWarningError(E_uwSAI_SaveCurrentAndInitOther);
-        }
-    }
+ if (eFlags&SAI_eLevelSaveTableValue||eFlags&SAI_eLevelSaveCurrentValue)
 
-    return eFlags;
+  eFlags|=SAI_eInitWhenLevelGameSavedLoaded;
+
+ if (eFlags&SAI_ePlayerSaveCurrentValue||eFlags&SAI_eLevelSaveCurrentValue)
+ {
+  if (eFlags&(SAI_eInitWhenMapLoaded|SAI_eInitWhenReinitTheMap|SAI_eInitWhenPlayerDead))
+   M_SAIWarningError(E_uwSAI_SaveCurrentAndInitOther);
+ }
+
+ return(eFlags);
 }
 
 
@@ -152,18 +151,17 @@ SAI_tdxHandleToListEntry __cdecl fn_hSearchAnElementInList(
     SAI_tdstInternalStructure *p_stInternalStructure,
     void *p_vData, SAI_tdeFlags eUserFlags)
 {
-    SAI_tdxHandleToListEntry hListEntry = p_stInternalStructure->p_stFirstEntry;
+ SAI_tdxHandleToListEntry hListEntry = p_stInternalStructure -> p_stFirstEntry;;
 
-    while (hListEntry)
-    {
-        if (hListEntry->p_vDataPointer == p_vData &&
-            (hListEntry->eFlags & C_UserFlags) == eUserFlags)
-            return hListEntry;
+ while (hListEntry)
+ {
+  if (hListEntry->p_vDataPointer==p_vData&&(hListEntry->eFlags&C_UserFlags)==eUserFlags)
+   return(hListEntry);
 
-        hListEntry = hListEntry->p_stNextEntry;
-    }
+  hListEntry = hListEntry -> p_stNextEntry;
+ }
 
-    return NULL;
+ return(NULL);
 }
 
 
@@ -176,38 +174,47 @@ SAI_tdxHandleToListEntry __cdecl fn_hSearchAnElementInList(
 unsigned char __cdecl SAI_fn_bFreeAnElementFromList(
     SAI_tdstInternalStructure *p_stInternalStructure, void *p_stData, SAI_tdeFlags eUserFlags)
 {
-    SAI_tdstListEntry *p_stPreviousListEntry = NULL;
-    SAI_tdstListEntry *p_stListEntry         = p_stInternalStructure->p_stFirstEntry;
-    unsigned char      bFound                = SAI_FALSE;
+ SAI_tdstListEntry * p_stPreviousListEntry = NULL;
+ SAI_tdstListEntry * p_stListEntry         = p_stInternalStructure -> p_stFirstEntry;
+ unsigned char       bFound                = FALSE;
 
-    eUserFlags = SAI_fn_eVerifyFlags(eUserFlags);
+ eUserFlags = SAI_fn_eVerifyFlags(eUserFlags);
 
-    while (p_stListEntry)
+ while (p_stListEntry)
+ {
+    if (p_stListEntry -> p_vDataPointer == p_stData && (p_stListEntry -> eFlags & C_UserFlags) == eUserFlags)
     {
-        if (p_stListEntry->p_vDataPointer == p_stData &&
-            (p_stListEntry->eFlags & C_UserFlags) == eUserFlags)
-        {
-            bFound = SAI_TRUE;
-            break;
-        }
-
-        p_stPreviousListEntry = p_stListEntry;
-        p_stListEntry         = p_stListEntry->p_stNextEntry;
+        bFound = TRUE;
+        break;
     }
 
-    if (bFound)
-    {
+    p_stPreviousListEntry = p_stListEntry;
+    p_stListEntry         = p_stListEntry -> p_stNextEntry;
+ }
 
-        if (p_stPreviousListEntry)
-            p_stPreviousListEntry->p_stNextEntry = p_stListEntry->p_stNextEntry;
-        else
-            p_stInternalStructure->p_stFirstEntry = p_stListEntry->p_stNextEntry;
+ if (bFound)
+ {
 
-        if (p_stListEntry->p_stNextEntry == NULL)
-            p_stInternalStructure->p_stLastEntry = p_stPreviousListEntry;
-    }
 
-    return bFound;
+
+
+
+
+
+
+    if (p_stPreviousListEntry)  p_stPreviousListEntry -> p_stNextEntry  = p_stListEntry -> p_stNextEntry;
+                          else  p_stInternalStructure -> p_stFirstEntry = p_stListEntry -> p_stNextEntry;
+
+
+    if( p_stListEntry -> p_stNextEntry == NULL )
+      p_stInternalStructure->p_stLastEntry = p_stPreviousListEntry;
+
+
+
+
+ }
+
+ return bFound;
 }
 
 
@@ -377,7 +384,7 @@ unsigned char __cdecl SAI_fn_bRestoreAnElementFromList(SAI_tdxHandleToListEntry 
         break;
     }
 
-    return bReturn;
+    return(bReturn);
 }
 
 

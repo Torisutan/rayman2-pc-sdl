@@ -142,20 +142,22 @@ void __cdecl fn_vForceActiveAnObject(struct tdstEngineObject_ *p_stObject)
 {
     struct MTH3D_tdstVector_  hPosition;
     POS_tdstCompletePosition *hMatrix;
-    HIE_tdstSuperObject      *hFather;
+    HIE_tdxHandleToSuperObject hFather;
 
-    hFather = HIE_fn_hGetSuperObjectFather(M_GetSuperObject(p_stObject));
-    if (hFather == gp_stInactiveDynamicWorld)
+    hFather = HIE_fn_hGetSuperObjectFather( M_GetSuperObject(p_stObject) );
+    if( hFather == gp_stInactiveDynamicWorld )
     {
-        if (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(M_GetSuperObject(p_stObject), StandardGame)) != 0)
+        if( fn_ucStandardGameGetPlatFormType(M_GetMSHandle(M_GetSuperObject(p_stObject),StandardGame))!=0 )
         {
-            HIE_fn_vSuperObjectAddHead(gp_stDynamicWorld, M_GetSuperObject(p_stObject));
+            HIE_fn_vSuperObjectAddHead(gp_stDynamicWorld,M_GetSuperObject(p_stObject));
         }
         else
         {
-            HIE_fn_vSuperObjectAddTail(gp_stDynamicWorld, M_GetSuperObject(p_stObject));
+            HIE_fn_vSuperObjectAddTail(gp_stDynamicWorld,M_GetSuperObject(p_stObject));
         }
     }
+
+    M_CheckPointer(HIE_fn_hGetSuperObjectFather(M_GetSuperObject(p_stObject)));
 
     hMatrix = HIE_fn_hGetSuperObjectGlobalMatrix(HIE_fn_hGetSuperObjectFather(M_GetSuperObject(p_stObject)));
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectMatrix(M_GetSuperObject(p_stObject)), &hPosition);
@@ -266,8 +268,8 @@ void __cdecl fn_vInitAllObjectsWhenSavedGameJustLoaded(void)
 void __cdecl fn_vReInitActorsWhenSectorBecomesActive(HIE_tdstSuperObject *_hSector)
 {
 	SECT_tdxHandleOfElementLstCharacter hCharacterList,hNextCharacterList;
-	HIE_tdstSuperObject *hTreatCharacter;
-	struct tdstEngineObject_ *p_stTreatObject;
+	HIE_tdxHandleToSuperObject hTreatCharacter;
+	tdstEngineObject *p_stTreatObject;
 	long j;
 
 	for
@@ -279,7 +281,7 @@ void __cdecl fn_vReInitActorsWhenSectorBecomesActive(HIE_tdstSuperObject *_hSect
 	)
 	{
 		hTreatCharacter = SECT_GetCharacterInList(hCharacterList);
-		p_stTreatObject = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(hTreatCharacter);
+		p_stTreatObject = (tdstEngineObject *)HIE_fn_hGetSuperObjectObject(hTreatCharacter);
 		if(
 			(fn_bf1StandardGameGetIsDesactivateAtAll(p_stTreatObject->h_StandardGame)
 			 && ((fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stTreatObject->h_StandardGame) == OI_WhenPlayerGoOutOfActionZone)
@@ -305,8 +307,8 @@ void __cdecl fn_vInitObjectsWhenPlayerChangeSector(HIE_tdstSuperObject *hCharact
                                            HIE_tdstSuperObject *hPreviousSector)
 {
 	long i,j;
-	HIE_tdstSuperObject *hListInActiveSector;
-	HIE_tdstSuperObject *hListInPreviousSector;
+	HIE_tdxHandleToSuperObject hListInActiveSector;
+	HIE_tdxHandleToSuperObject hListInPreviousSector;
 	SECT_tdxHandleOfElementLstActivityInteraction hActivityListInActiveSector;
 	SECT_tdxHandleOfElementLstActivityInteraction hActivityListInPreviousSector;
 	unsigned char bSectorWasAndIsActive;
@@ -425,106 +427,112 @@ void __cdecl fn_vInitAllObjectsWhenPlayerDead(void)
 
 void __cdecl fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType, HIE_tdstSuperObject *p_stSupObject)
 {
-    HIE_tdstSuperObject *p_stChild;
-    long i;
+	HIE_tdxHandleToSuperObject p_stChild;
+	long i;
 
-    tdstEngineObject *p_stObject;
-    unsigned long ulSuperObjectType;
-    tdxHandleToFamilyList hFamily;
-    struct tdst3dData_ *h3dData;
+	tdstEngineObject *p_stObject;
+	unsigned long ulSuperObjectType;
+	tdxHandleToFamilyList hFamily;
+	MS_tdxHandleTo3dData h3dData;
 
-    HIE_fn_vPushMatrix(p_stSupObject);
-    GEO_M_vCopyMatrix((POS_tdxHandleToPosition)HIE_fn_hGetSuperObjectGlobalMatrix(p_stSupObject),
-                      (POS_tdxHandleToPosition)g_p_stCurrentMatrix);
-    HIE_fn_vInvalidateOneGlobalMatrix(p_stSupObject);
+	HIE_fn_vPushMatrix(p_stSupObject);
+	GEO_M_vCopyMatrix(HIE_fn_hGetSuperObjectGlobalMatrix(p_stSupObject),g_p_stCurrentMatrix);
+	HIE_fn_vInvalidateOneGlobalMatrix(p_stSupObject);
 
-    HIE_M_ForEachChildOf(p_stSupObject,p_stChild,i)
-        fn_vInitAllObjectTree(eObjIniType,p_stChild);
+	HIE_M_ForEachChildOf(p_stSupObject,p_stChild,i)
+		fn_vInitAllObjectTree(eObjIniType,p_stChild);
 
-    HIE_fn_vPopMatrix();
+	HIE_fn_vPopMatrix();
 
-    p_stObject = (tdstEngineObject *)HIE_fn_hGetSuperObjectObject(p_stSupObject);
-    ulSuperObjectType = HIE_fn_ulGetSuperObjectType(p_stSupObject);
+	p_stObject = (tdstEngineObject *)HIE_fn_hGetSuperObjectObject(p_stSupObject);
+	ulSuperObjectType = HIE_fn_ulGetSuperObjectType(p_stSupObject);
 
-    if (p_stObject == NULL && (ulSuperObjectType & (HIE_C_ulSuperObject | HIE_C_ulNoAction)) == 0)
-    {
-        M_GameFatalError(E_uwGameInitAllObjectTreeNullPointer);
-    }
+	if (p_stObject==NULL && (ulSuperObjectType & (HIE_C_ulSuperObject | HIE_C_ulNoAction)) == 0)
+	{
+		M_GameFatalError(E_uwGameInitAllObjectTreeNullPointer);
+	}
 
-    if (ulSuperObjectType == HIE_C_ulActor)
-    {
-        switch (eObjIniType)
-        {
-        case OTI_ReinitTheMap:
-            fn_vInitOneObject(p_stObject, eObjIniType);
-            break;
-        case OTI_MapLoaded:
-        case OTI_LoadSavedGame:
-            if (
-                (   fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerGoOutOfActionZone
-                 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_Always
-                 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerIsDead
-                 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenMapJustLoaded
-                 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenSavedGameJustLoaded
-                )
-                ||
-                (     fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_NeverBackWhenTaken
-                  && !fn_bf1StandardGameGetIsDesactivateAtAll(p_stObject->h_StandardGame)
-                )
-               )
-            {
-                if (eObjIniType==OTI_LoadSavedGame&&fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenSavedGameJustLoaded)
-                    fn_vInitOneObject(p_stObject,OTI_ReinitTheMap);
-                else
-                    fn_vInitOneObject(p_stObject,eObjIniType);
-            }
-            else
-            {
-                fn_vDesinitOneObject(p_stObject,eObjIniType);
-            }
+	if (ulSuperObjectType == HIE_C_ulActor)
+	{
+		switch (eObjIniType)
+		{
+
+		case OTI_ReinitTheMap:
+			fn_vInitOneObject(p_stObject,eObjIniType);
+			break;
+
+		case OTI_MapLoaded:
+		case OTI_LoadSavedGame:
+
+			if (
+				(   fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerGoOutOfActionZone
+				 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_Always
+				 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerIsDead
+				 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenMapJustLoaded
+				 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenSavedGameJustLoaded
+				)
+				||
+				(     fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_NeverBackWhenTaken
+				  && !fn_bf1StandardGameGetIsDesactivateAtAll(p_stObject->h_StandardGame)
+				)
+			   )
+			{
+
+				if (eObjIniType==OTI_LoadSavedGame&&fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenSavedGameJustLoaded)
+					fn_vInitOneObject(p_stObject,OTI_ReinitTheMap);
+				else
+					fn_vInitOneObject(p_stObject,eObjIniType);
+			}
+			else
+
+			{
+				fn_vDesinitOneObject(p_stObject,eObjIniType);
+			}
 
 			h3dData=M_GetMSHandle(p_stSupObject,3dData);
 			hFamily=fn_h3dDataGetFamily(h3dData);
 			HIE_fn_vSetSuperObjectBoundingVolume(p_stSupObject,(void *)(hFamily->hBoundingSphere));
 
-            break;
-        case OTI_AlwaysCreated:
-        case OTI_PlayerDead:
-            if (
-                (   fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerGoOutOfActionZone
-                 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_Always
-                 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerIsDead
-                )
-                ||
-                (	fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_NeverBackWhenTaken
-                 && !fn_bf1StandardGameGetIsDesactivateAtAll(p_stObject->h_StandardGame)
-                )
-                ||
-                (   fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenMapJustLoaded
-                 && !fn_bf1StandardGameGetIsDesactivateAtAll(p_stObject->h_StandardGame)
-                )
-               )
-            {
-                fn_vInitOneObject(p_stObject,eObjIniType);
-            }
-            else
-            {
-                fn_vDesinitOneObject(p_stObject,eObjIniType);
-            }
-            break;
-        default:
-            M_GameFatalError(E_uwGameInitAllObjectTreeBadInitType);
-            break;
-        }
+			break;
+		case OTI_AlwaysCreated:
+		case OTI_PlayerDead:
+			if (
+				(   fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerGoOutOfActionZone
+				 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_Always
+				 || fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenPlayerIsDead
+				)
+				||
+				(	fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_NeverBackWhenTaken
+				 && !fn_bf1StandardGameGetIsDesactivateAtAll(p_stObject->h_StandardGame)
+				)
+				||
+				(   fn_eStandardGameGetInitFlagWhenDeadOrTaken(p_stObject->h_StandardGame) == OI_WhenMapJustLoaded
+				 && !fn_bf1StandardGameGetIsDesactivateAtAll(p_stObject->h_StandardGame)
+				)
+			   )
 
-        HIE_fn_vPushMatrix(p_stSupObject);
-        HIE_fn_vPopMatrix();
+			{
+				fn_vInitOneObject(p_stObject,eObjIniType);
+			}
+			else
 
-        if (((struct tdstEngineObject_ *)(HIE_fn_hGetSuperObjectObject(p_stSupObject)))->h_Dynam!=NULL)
-        {
-            fn_vDynamInit(p_stObject,eObjIniType);
-        }
-    }
+			{
+				fn_vDesinitOneObject(p_stObject,eObjIniType);
+			}
+			break;
+		default :
+			M_GameFatalError(E_uwGameInitAllObjectTreeBadInitType);
+			break;
+		}
+
+		HIE_fn_vPushMatrix(p_stSupObject);
+		HIE_fn_vPopMatrix();
+
+		if(M_GetMSHandle(p_stSupObject,Dynam)!=NULL)
+		{
+			fn_vDynamInit(p_stObject,eObjIniType);
+		}
+	}
 }
 
 #include "TEX.H"

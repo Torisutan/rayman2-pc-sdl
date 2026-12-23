@@ -35,22 +35,22 @@ unsigned char __cdecl fn_ucSetFieldDefaultFunction(HIE_tdxHandleToSuperObject hS
 unsigned char __cdecl fn_ucGetFieldPrevComportIntell(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                      tdstGetSetParam *p_stGetSetParam)
 {
-    tdstComport *p_stComport;
+	tdstComport *p_stComport;
 
-    p_stComport = M_GetPrevComport(AI_M_p_stGetIntelligence(M_pstGetMindOfBrain(M_GetMSHandle(hSuperObjPerso, Brain))));
-    M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
-    return(C_VALID_GET);
+	p_stComport = M_GetPrevComport(AI_M_p_stGetIntelligence(AI_M_stGetMindOfSuperObj(hSuperObjPerso)));
+	M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
+	return(C_VALID_GET);
 }
 
 /* 0x0048CE50 */
 unsigned char __cdecl fn_ucGetFieldPrevComportReflex(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                      tdstGetSetParam *p_stGetSetParam)
 {
-    tdstComport *p_stComport;
+	tdstComport *p_stComport;
 
-    p_stComport = M_GetPrevComport(AI_M_p_stGetReflex(M_pstGetMindOfBrain(M_GetMSHandle(hSuperObjPerso, Brain))));
-    M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
-    return(C_VALID_GET);
+	p_stComport = M_GetPrevComport(AI_M_p_stGetReflex(AI_M_stGetMindOfSuperObj(hSuperObjPerso)));
+	M_Full_GetSetParam_pComport(p_stGetSetParam, p_stComport);
+	return(C_VALID_GET);
 }
 
 #include "GAM/Actions/3dData.h"
@@ -132,15 +132,18 @@ unsigned char __cdecl fn_ucGetFieldSpeed(HIE_tdstSuperObject *hSuperObjPerso,
 	M_GetSetParam_Type(p_stGetSetParam) = E_vt_Vector;
 	if ( h_Dynam )
 	{
-		DNM_tdstDynamics *p_stDynamic;
-		p_stDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+		struct DNM_stDynamics *p_stDynamic;
+	  p_stDynamic = fn_p_stDynamGetDynamics(h_Dynam);
 		if ( p_stDynamic )
 		{
+
 			*p_stDest = *DNM_M_pDynamicsGetPreviousSpeed (p_stDynamic);
+
 			return(C_VALID_GET);
 		}
 	}
 	MTH3D_M_vNullVector(p_stDest);
+
 	return(C_VALID_GET);
 }
 
@@ -156,8 +159,8 @@ unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdstSuperObject *hSuperObjPerso
 
 	if (h_Dynam!=NULL)
 	{
-		DNM_tdstDynamics* pstDynamic;
-		pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
+		struct DNM_stDynamics* pstDynamic;
+	  pstDynamic = fn_p_stDynamGetDynamics(h_Dynam);
 		if ( pstDynamic )
 		{
 			MTH3D_tdstVector *p_stCurrSpeed = DNM_M_pDynamicsGetPreviousSpeed (pstDynamic);
@@ -167,6 +170,7 @@ unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdstSuperObject *hSuperObjPerso
 	}
 
 	M_GetSetParam_xValue(p_stGetSetParam) = MTH_C_ZERO;
+
 	return(C_VALID_GET);
 }
 

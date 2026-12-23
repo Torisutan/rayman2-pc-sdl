@@ -128,17 +128,27 @@ INT_fn_bIntersectSphereWithBox(MTH3D_tdstVector *p_stCenter,
     xDist = MTH_C_ZERO;
 
     if (p_stCenter->xX < p_stMinPoint->xX)
-        xDist = MTH_M_xAdd(xDist, MTH_M_xSqr(MTH_M_xSub(p_stCenter->xX, p_stMinPoint->xX)));
+        {
+            xDist = MTH_M_xAdd ( xDist, MTH_M_xSqr ( MTH_M_xSub ( p_stCenter->xX, p_stMinPoint->xX ) ) );
+        }
     else if (p_stCenter->xX > p_stMaxPoint->xX)
-        xDist = MTH_M_xAdd(xDist, MTH_M_xSqr(MTH_M_xSub(p_stCenter->xX, p_stMaxPoint->xX)));
+        {
+            xDist = MTH_M_xAdd ( xDist, MTH_M_xSqr ( MTH_M_xSub ( p_stCenter->xX, p_stMaxPoint->xX ) ) );
+        }
 
     if (p_stCenter->xY < p_stMinPoint->xY)
-        xDist = MTH_M_xAdd(xDist, MTH_M_xSqr(MTH_M_xSub(p_stCenter->xY, p_stMinPoint->xY)));
+        {
+            xDist = MTH_M_xAdd ( xDist, MTH_M_xSqr ( MTH_M_xSub ( p_stCenter->xY, p_stMinPoint->xY ) ) );
+        }
     else if (p_stCenter->xY > p_stMaxPoint->xY)
-        xDist = MTH_M_xAdd(xDist, MTH_M_xSqr(MTH_M_xSub(p_stCenter->xY, p_stMaxPoint->xY)));
+        {
+            xDist = MTH_M_xAdd ( xDist, MTH_M_xSqr ( MTH_M_xSub ( p_stCenter->xY, p_stMaxPoint->xY ) ) );
+        }
 
     if (p_stCenter->xZ < p_stMinPoint->xZ)
-        xDist = MTH_M_xAdd(xDist, MTH_M_xSqr(MTH_M_xSub(p_stCenter->xZ, p_stMinPoint->xZ)));
+        {
+            xDist = MTH_M_xAdd ( xDist, MTH_M_xSqr ( MTH_M_xSub ( p_stCenter->xZ, p_stMinPoint->xZ ) ) );
+        }
     else if (p_stCenter->xZ > p_stMaxPoint->xZ)
         xDist = MTH_M_xAdd(xDist, MTH_M_xSqr(MTH_M_xSub(p_stCenter->xZ, p_stMaxPoint->xZ)));
 
@@ -161,30 +171,24 @@ INT_fn_ulGetPositionPointWithBox(MTH3D_tdstVector *p_stPoint,
                                  MTH3D_tdstVector *p_stMinPoint,
                                  MTH3D_tdstVector *p_stMaxPoint)
 {
-    unsigned long ulOutCode = COL_C_ulNullMask;
+	unsigned long ulOutCode;
 
-    if (MTH_M_bLess(p_stPoint->xX,
-                    p_stMinPoint->xX))
-        ulOutCode |= COL_C_ulXMinMask;
-    else if (MTH_M_bGreater(p_stPoint->xX,
-                            p_stMaxPoint->xX))
-        ulOutCode |= COL_C_ulXMaxMask;
+	ulOutCode = COL_C_ulNullMask;
 
-    if (MTH_M_bLess(MTH3D_M_xGetYofVector(p_stPoint),
-                    MTH3D_M_xGetYofVector(p_stMinPoint)))
-        ulOutCode |= COL_C_ulYMinMask;
-    else if (MTH_M_bGreater(MTH3D_M_xGetYofVector(p_stPoint),
-                            MTH3D_M_xGetYofVector(p_stMaxPoint)))
-        ulOutCode |= COL_C_ulYMaxMask;
+	if ( MTH_M_bLess ( MTH3D_M_xGetXofVector ( p_stPoint ), MTH3D_M_xGetXofVector ( p_stMinPoint ) ) )
+		ulOutCode |= COL_C_ulXMinMask;
+	else if ( MTH_M_bGreater ( MTH3D_M_xGetXofVector ( p_stPoint ), MTH3D_M_xGetXofVector ( p_stMaxPoint ) ) )
+		ulOutCode |= COL_C_ulXMaxMask;
+	if ( MTH_M_bLess ( MTH3D_M_xGetYofVector ( p_stPoint ), MTH3D_M_xGetYofVector ( p_stMinPoint ) ) )
+		ulOutCode |= COL_C_ulYMinMask;
+	else if ( MTH_M_bGreater ( MTH3D_M_xGetYofVector ( p_stPoint ), MTH3D_M_xGetYofVector ( p_stMaxPoint ) ) )
+		ulOutCode |= COL_C_ulYMaxMask;
+	if ( MTH_M_bLess ( MTH3D_M_xGetZofVector ( p_stPoint ), MTH3D_M_xGetZofVector ( p_stMinPoint ) ) )
+		ulOutCode |= COL_C_ulZMinMask;
+	else if ( MTH_M_bGreater ( MTH3D_M_xGetZofVector ( p_stPoint ), MTH3D_M_xGetZofVector ( p_stMaxPoint ) ) )
+		ulOutCode |= COL_C_ulZMaxMask;
 
-    if (MTH_M_bLess(MTH3D_M_xGetZofVector(p_stPoint),
-                    MTH3D_M_xGetZofVector(p_stMinPoint)))
-        ulOutCode |= COL_C_ulZMinMask;
-    else if (MTH_M_bGreater(MTH3D_M_xGetZofVector(p_stPoint),
-                            MTH3D_M_xGetZofVector(p_stMaxPoint)))
-        ulOutCode |= COL_C_ulZMaxMask;
-
-    return ulOutCode;
+	return ulOutCode;
 }
 
 /* 0x004903F0 */
@@ -370,65 +374,86 @@ INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
     unsigned long      ulVertex1Test;
     unsigned long      ulVertex2Test;
     unsigned long      ulExploredPlan;
-    MTH_tdxReal        xT;
-    MTH_tdxReal       *p_xT;
+    MTH_tdxReal xT,*p_xT;
     MTH3D_tdstVector   stVertex2;
-    ACP_tdxBool        bResult;
-    ACP_tdxBool        bWithxT;
+    ACP_tdxBool bResult,bWithxT;
 
-    if (_p_xT == NULL) {
+    if (_p_xT == NULL)
+    {
         bWithxT = FALSE;
-        p_xT    = &xT;
-    } else {
-        p_xT    = _p_xT;
+        p_xT = &xT;
+    }
+    else
+    {
+        p_xT = _p_xT;
         bWithxT = TRUE;
     }
 
-    ulVertex1Test = INT_fn_ulGetPositionPointWithBox(p_stVertex1, p_stMinPoint, p_stMaxPoint);
-    if (ulVertex1Test == COL_C_ulNullMask) {
+    ulVertex1Test = INT_fn_ulGetPositionPointWithBox ( p_stVertex1, p_stMinPoint, p_stMaxPoint );
+    if ( ulVertex1Test == COL_C_ulNullMask )
+    {
+
         *p_xT = MTH_C_ZERO;
         return TRUE;
     }
 
-    MTH3D_M_vAddVector(&stVertex2, p_stVertex1, p_stVect12);
+    MTH3D_M_vAddVector(&stVertex2,p_stVertex1,p_stVect12);
 
-    ulVertex2Test = INT_fn_ulGetPositionPointWithBox(&stVertex2, p_stMinPoint, p_stMaxPoint);
-    if (ulVertex2Test == COL_C_ulNullMask) {
+    ulVertex2Test = INT_fn_ulGetPositionPointWithBox ( &stVertex2, p_stMinPoint, p_stMaxPoint );
+    if ( ulVertex2Test == COL_C_ulNullMask )
+    {
+
         *p_xT = 1;
         return TRUE;
     }
 
-    if (ulVertex1Test & ulVertex2Test) {
+    if (ulVertex1Test & ulVertex2Test)
+    {
 
         return FALSE;
     }
 
     ulExploredPlan = ulVertex1Test | ulVertex2Test;
+    if (!(ulExploredPlan & (COL_C_ulXMinMask | COL_C_ulXMaxMask | COL_C_ulYMinMask | COL_C_ulYMaxMask)))
+    {
 
-    if (!(ulExploredPlan & (COL_C_ulXMinMask | COL_C_ulXMaxMask | COL_C_ulYMinMask | COL_C_ulYMaxMask))) {
-        if (!bWithxT) return TRUE;
-        if (ulVertex1Test & COL_C_ulZMinMask)
-            *p_xT = MTH_M_xSub(p_stMinPoint->xZ, p_stVertex1->xZ);
+        if (!bWithxT)
+            return TRUE;
+
+        if ( ulVertex1Test & COL_C_ulZMinMask )
+        {
+            *p_xT = MTH_M_xSub ( p_stMinPoint->xZ, p_stVertex1->xZ );
+        }
         else
-            *p_xT = MTH_M_xSub(p_stMaxPoint->xZ, p_stVertex1->xZ);
+            {
+                *p_xT = MTH_M_xSub ( p_stMaxPoint->xZ, p_stVertex1->xZ );
+            }
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xZ);
         return TRUE;
     }
     if (!(ulExploredPlan & (COL_C_ulXMinMask | COL_C_ulXMaxMask | COL_C_ulZMinMask | COL_C_ulZMaxMask))) {
         if (!bWithxT) return TRUE;
         if (ulVertex1Test & COL_C_ulYMinMask)
-            *p_xT = MTH_M_xSub(p_stMinPoint->xY, p_stVertex1->xY);
+            {
+                *p_xT = MTH_M_xSub ( p_stMinPoint->xY, p_stVertex1->xY );
+            }
         else
-            *p_xT = MTH_M_xSub(p_stMaxPoint->xY, p_stVertex1->xY);
+            {
+                *p_xT = MTH_M_xSub ( p_stMaxPoint->xY, p_stVertex1->xY );
+            }
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xY);
         return TRUE;
     }
     if (!(ulExploredPlan & (COL_C_ulZMinMask | COL_C_ulZMaxMask | COL_C_ulYMinMask | COL_C_ulYMaxMask))) {
         if (!bWithxT) return TRUE;
         if (ulVertex1Test & COL_C_ulXMinMask)
-            *p_xT = MTH_M_xSub(p_stMinPoint->xX, p_stVertex1->xX);
+            {
+                *p_xT = MTH_M_xSub ( p_stMinPoint->xX, p_stVertex1->xX );
+            }
         else
-            *p_xT = MTH_M_xSub(p_stMaxPoint->xX, p_stVertex1->xX);
+            {
+                *p_xT = MTH_M_xSub ( p_stMaxPoint->xX, p_stVertex1->xX );
+            }
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xX);
         return TRUE;
     }
@@ -439,37 +464,49 @@ INT_fn_bDetectIntersectSegmentWithBox(MTH3D_tdstVector *p_stVertex1,
         *p_xT = MTH_M_xSub(p_stMinPoint->xX, p_stVertex1->xX);
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xX);
         if ((bResult = ucPlaneCrossingdetect(p_stVertex1, p_stVect12, p_stMinPoint, p_stMaxPoint, *p_xT, 'X')) < 2)
-            return bResult;
+            {
+                return bResult;
+            }
     }
     if (ulExploredPlan & COL_C_ulXMaxMask) {
         *p_xT = MTH_M_xSub(p_stMaxPoint->xX, p_stVertex1->xX);
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xX);
         if ((bResult = ucPlaneCrossingdetect(p_stVertex1, p_stVect12, p_stMinPoint, p_stMaxPoint, *p_xT, 'X')) < 2)
-            return bResult;
+            {
+                return bResult;
+            }
     }
     if (ulExploredPlan & COL_C_ulYMinMask) {
         *p_xT = MTH_M_xSub(p_stMinPoint->xY, p_stVertex1->xY);
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xY);
         if ((bResult = ucPlaneCrossingdetect(p_stVertex1, p_stVect12, p_stMinPoint, p_stMaxPoint, *p_xT, 'Y')) < 2)
-            return bResult;
+            {
+                return bResult;
+            }
     }
     if (ulExploredPlan & COL_C_ulYMaxMask) {
         *p_xT = MTH_M_xSub(p_stMaxPoint->xY, p_stVertex1->xY);
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xY);
         if ((bResult = ucPlaneCrossingdetect(p_stVertex1, p_stVect12, p_stMinPoint, p_stMaxPoint, *p_xT, 'Y')) < 2)
-            return bResult;
+            {
+                return bResult;
+            }
     }
     if (ulExploredPlan & COL_C_ulZMinMask) {
         *p_xT = MTH_M_xSub(p_stMinPoint->xZ, p_stVertex1->xZ);
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xZ);
         if ((bResult = ucPlaneCrossingdetect(p_stVertex1, p_stVect12, p_stMinPoint, p_stMaxPoint, *p_xT, 'Z')) < 2)
-            return bResult;
+            {
+                return bResult;
+            }
     }
     if (ulExploredPlan & COL_C_ulZMaxMask) {
         *p_xT = MTH_M_xSub(p_stMaxPoint->xZ, p_stVertex1->xZ);
         *p_xT = MTH_M_xDiv(*p_xT, p_stVect12->xZ);
         if ((bResult = ucPlaneCrossingdetect(p_stVertex1, p_stVect12, p_stMinPoint, p_stMaxPoint, *p_xT, 'Z')) < 2)
-            return bResult;
+            {
+                return bResult;
+            }
     }
     return FALSE;
 }
@@ -671,38 +708,74 @@ INT_fn_bFastRejectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
                                                MTH3D_tdstVector *p_stVertex2,
                                                MTH3D_tdstVector *p_stVertex3)
 {
-    MTH_tdxReal      xMin;
-    MTH_tdxReal      xMax;
-    MTH3D_tdstVector stVertexB;
-    ACP_tdxBool      bGreaterZero;
+	MTH_tdxReal xMin;
+	MTH_tdxReal xMax;
+	MTH3D_tdstVector stVertexB;
+	ACP_tdxBool bGreaterZero;
 
-    MTH3D_M_vAddVector(&stVertexB, p_stVertexA, p_stVectAB);
+	MTH3D_M_vAddVector(&stVertexB, p_stVertexA, p_stVectAB);
 
-    bGreaterZero = MTH_M_bGreaterZero(p_stVectAB->xX);
-    xMin = bGreaterZero ? p_stVertexA->xX : stVertexB.xX;
-    xMax = FUT_M_xMaxValue3(p_stVertex1->xX, p_stVertex2->xX, p_stVertex3->xX);
-    if (MTH_M_bLess(xMax, xMin)) return FALSE;
-    xMax = bGreaterZero ? stVertexB.xX : p_stVertexA->xX;
-    xMin = FUT_M_xMinValue3(p_stVertex1->xX, p_stVertex2->xX, p_stVertex3->xX);
-    if (MTH_M_bLess(xMax, xMin)) return FALSE;
+	bGreaterZero = MTH_M_bGreaterZero ( p_stVectAB->xX );
 
-    bGreaterZero = MTH_M_bGreaterZero(p_stVectAB->xY);
-    xMin = bGreaterZero ? p_stVertexA->xY : stVertexB.xY;
-    xMax = FUT_M_xMaxValue3(p_stVertex1->xY, p_stVertex2->xY, p_stVertex3->xY);
-    if (MTH_M_bLess(xMax, xMin)) return FALSE;
-    xMax = bGreaterZero ? stVertexB.xY : p_stVertexA->xY;
-    xMin = FUT_M_xMinValue3(p_stVertex1->xY, p_stVertex2->xY, p_stVertex3->xY);
-    if (MTH_M_bLess(xMax, xMin)) return FALSE;
+	xMin = bGreaterZero ? p_stVertexA->xX : stVertexB.xX;
 
-    bGreaterZero = MTH_M_bGreaterZero(p_stVectAB->xZ);
-    xMin = bGreaterZero ? p_stVertexA->xZ : stVertexB.xZ;
-    xMax = FUT_M_xMaxValue3(p_stVertex1->xZ, p_stVertex2->xZ, p_stVertex3->xZ);
-    if (MTH_M_bLess(xMax, xMin)) return FALSE;
-    xMax = bGreaterZero ? stVertexB.xZ : p_stVertexA->xZ;
-    xMin = FUT_M_xMinValue3(p_stVertex1->xZ, p_stVertex2->xZ, p_stVertex3->xZ);
-    if (MTH_M_bLess(xMax, xMin)) return FALSE;
+	xMax = FUT_M_xMaxValue3 ( p_stVertex1->xX, p_stVertex2->xX, p_stVertex3->xX );
 
-    return TRUE;
+	if ( MTH_M_bLess ( xMax, xMin ) )
+	{
+		return FALSE;
+	}
+
+	xMax = bGreaterZero ? stVertexB.xX : p_stVertexA->xX;
+
+	xMin = FUT_M_xMinValue3 ( p_stVertex1->xX, p_stVertex2->xX, p_stVertex3->xX );
+
+	if ( MTH_M_bLess ( xMax, xMin ) )
+	{
+		return FALSE;
+	}
+
+	bGreaterZero = MTH_M_bGreaterZero ( p_stVectAB->xY );
+
+	xMin = bGreaterZero ? p_stVertexA->xY : stVertexB.xY;
+
+	xMax = FUT_M_xMaxValue3 ( p_stVertex1->xY, p_stVertex2->xY, p_stVertex3->xY );
+
+	if ( MTH_M_bLess ( xMax, xMin ) )
+	{
+		return FALSE;
+	}
+
+	xMax = bGreaterZero ? stVertexB.xY : p_stVertexA->xY;
+
+	xMin = FUT_M_xMinValue3 ( p_stVertex1->xY, p_stVertex2->xY, p_stVertex3->xY );
+
+	if ( MTH_M_bLess ( xMax, xMin ) )
+	{
+		return FALSE;
+	}
+
+	bGreaterZero = MTH_M_bGreaterZero ( p_stVectAB->xZ );
+
+	xMin = bGreaterZero ? p_stVertexA->xZ : stVertexB.xZ;
+
+	xMax = FUT_M_xMaxValue3 ( p_stVertex1->xZ, p_stVertex2->xZ, p_stVertex3->xZ );
+
+	if ( MTH_M_bLess ( xMax, xMin ) )
+	{
+		return FALSE;
+	}
+
+	xMax = bGreaterZero ? stVertexB.xZ : p_stVertexA->xZ;
+
+	xMin = FUT_M_xMinValue3 ( p_stVertex1->xZ, p_stVertex2->xZ, p_stVertex3->xZ );
+
+	if ( MTH_M_bLess ( xMax, xMin ) )
+	{
+		return FALSE;
+	}
+
+	return TRUE;
 }
 
 ACP_tdxBool INT_fn_bIntersectSegmentWithTriangle ( MTH3D_tdstVector *p_stVertexA,
@@ -811,7 +884,7 @@ INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
         return TRUE;
     }
 
-    if (MTH_M_bGreaterEqualZero(xDivid) && MTH_M_bLess(xDivid, MTH_M_xNeg(xDotProduct)))
+    if ( ( MTH_M_bGreaterEqualZero ( xDivid ) ) && ( MTH_M_bLess ( xDivid, MTH_M_xNeg ( xDotProduct ) ) ) )
     {
         xT = MTH_M_xNeg(MTH_M_xDiv(xDivid, xDotProduct));
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
@@ -866,7 +939,7 @@ INT_fn_bDetectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
 
     MTH3D_M_vMulAddVector(&stHit, xT, p_stVectAB, p_stVertexA);
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    xDotProdPara = MTH3D_M_xDotProductVector(p_stVectAB, p_stNormal);
+    xDotProdPara = MTH3D_M_xDotProductVector ( p_stNormal, p_stVectAB );
     if (!MTH_M_bLessZero(xDotProdPara))
         return FALSE;
 
@@ -1130,28 +1203,40 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xX);
     xMin = bGreaterZero1 ? p_stVertex1->xX : stVectP.xX;
     xMax = bGreaterZero2 ? stVectA1.xX : p_stVertexA->xX;
-    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
+    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) {
+        return FALSE;
+    }
     xMax = bGreaterZero1 ? stVectP.xX : p_stVertex1->xX;
     xMin = bGreaterZero2 ? p_stVertexA->xX : stVectA1.xX;
-    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
+    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) {
+        return FALSE;
+    }
 
     bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xY);
     bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xY);
     xMin = bGreaterZero1 ? p_stVertex1->xY : stVectP.xY;
     xMax = bGreaterZero2 ? stVectA1.xY : p_stVertexA->xY;
-    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
+    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) {
+        return FALSE;
+    }
     xMax = bGreaterZero1 ? stVectP.xY : p_stVertex1->xY;
     xMin = bGreaterZero2 ? p_stVertexA->xY : stVectA1.xY;
-    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
+    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) {
+        return FALSE;
+    }
 
     bGreaterZero1 = MTH_M_bGreaterZero(p_stVect12->xZ);
     bGreaterZero2 = MTH_M_bGreaterZero(p_stVectAB->xZ);
     xMin = bGreaterZero1 ? p_stVertex1->xZ : stVectP.xZ;
     xMax = bGreaterZero2 ? stVectA1.xZ : p_stVertexA->xZ;
-    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) return FALSE;
+    if (MTH_M_bLess(MTH_M_xAdd(xMax, xCylinderRadius), xMin)) {
+        return FALSE;
+    }
     xMax = bGreaterZero1 ? stVectP.xZ : p_stVertex1->xZ;
     xMin = bGreaterZero2 ? p_stVertexA->xZ : stVectA1.xZ;
-    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) return FALSE;
+    if (MTH_M_bLess(xMax, MTH_M_xSub(xMin, xCylinderRadius))) {
+        return FALSE;
+    }
 
     MTH3D_M_vSubVector ( &stVectA1, p_stVertex1, p_stVertexA );
 
@@ -1256,6 +1341,7 @@ INT_fn_bIntersectSegmentWithCylinder(MTH3D_tdstVector *p_stVertex1,
     {
         return FALSE;
     }
+    return FALSE;
 }
 
 ACP_tdxBool INT_fn_bGetInclusionPointInCone ( MTH3D_tdstVector *p_stPoint,

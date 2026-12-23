@@ -11,17 +11,17 @@ unsigned char __cdecl SAI_fn_bInsertBoolInTable(void *_p_vValue, unsigned char u
 
 unsigned char __cdecl SAI_fn_bInsertCharInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
-    return SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure, _p_vValue, 1, SAI_eType8, _eFlags);
+ return(SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure,_p_vValue,1,SAI_eType8,_eFlags));
 }
 
 unsigned char __cdecl SAI_fn_bInsertLongInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
-    return SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure, _p_vValue, 4, SAI_eType32, _eFlags);
+ return(SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure,_p_vValue,4,SAI_eType32,_eFlags));
 }
 
 unsigned char __cdecl SAI_fn_bInsertPointerInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
-    return SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure, _p_vValue, 8, SAI_eTypePointer, _eFlags);
+ return(SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure,_p_vValue,8,SAI_eTypePointer,_eFlags));
 }
 
 /* 0x00449d60 */
@@ -39,7 +39,7 @@ unsigned char __cdecl SAI_fn_bInsertMTHVectorInTable(void *_p_vValue, SAI_tdeFla
 /* 0x00449da0 */
 unsigned char __cdecl SAI_fn_bRemoveValueFromTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
-    return SAI_fn_bFreeAnElementFromList(&SAI_g_stInternalStructure, _p_vValue, _eFlags);
+ return(SAI_fn_bFreeAnElementFromList(&SAI_g_stInternalStructure,_p_vValue,_eFlags));
 }
 
 /* 0x00449dc0 */
@@ -47,10 +47,10 @@ void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *_p_vValue, SAI_tdeFlags _eF
 {
     void *p_vReturn = NULL;
     SAI_tdxHandleToListEntry hListEntry;
-    SAI_tdeFlags eInternalFlags;
+    SAI_tdeFlags eIntarnalFlags;
 
-    eInternalFlags = SAI_fn_eVerifyFlags(_eFlags);
-    if ((hListEntry = fn_hSearchAnElementInList(&SAI_g_stInternalStructure, _p_vValue, eInternalFlags)) != NULL)
+    eIntarnalFlags = SAI_fn_eVerifyFlags(_eFlags);
+    if ((hListEntry = fn_hSearchAnElementInList(&SAI_g_stInternalStructure, _p_vValue, eIntarnalFlags)) != NULL)
     {
         switch (hListEntry->eFlags & C_TypesFlags)
         {
@@ -78,25 +78,24 @@ void *__cdecl SAI_fn_p_vGetTableValuePointerOf(void *_p_vValue, SAI_tdeFlags _eF
             break;
         }
     }
-    return p_vReturn;
+    return(p_vReturn);
 }
 
 unsigned char __cdecl SAI_fn_bInsertArrayInTable(void *_p_vValue, unsigned long _ulSize, SAI_tdeFlags _eFlags)
 {
-    return SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure, _p_vValue, _ulSize, SAI_eTypeXX, _eFlags);
+ return(SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure,_p_vValue,_ulSize,SAI_eTypeXX,_eFlags));
 }
 
 /* 0x00449e80 */
 unsigned char __cdecl SAI_fn_bInitAllWhen(SAI_tdeFlags _eUserFlags)
 {
-    return SAI_fn_bInitAllTableWhen(&SAI_g_stInternalStructure, _eUserFlags);
+ return(SAI_fn_bInitAllTableWhen(&SAI_g_stInternalStructure,_eUserFlags));
 }
 
 /* 0x00449ea0 */
 unsigned char __cdecl SAI_fn_ucPlayerSaveValues(char *_szFileName)
 {
-    return SAI_fn_ucSaveAllGameTableValues(&SAI_g_stInternalStructure, _szFileName,
-                                           SAI_ePlayerSaveTableValue | SAI_ePlayerSaveCurrentValue);
+ return(SAI_fn_ucSaveAllGameTableValues(&SAI_g_stInternalStructure,_szFileName,SAI_ePlayerSaveTableValue|SAI_ePlayerSaveCurrentValue));
 }
 
 /* 0x00449ec0 */

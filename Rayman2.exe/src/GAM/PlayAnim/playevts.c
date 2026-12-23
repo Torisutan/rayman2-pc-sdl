@@ -180,7 +180,7 @@ void fn_vPlayEventsSinceLastOneNoLoop( HIE_tdstSuperObject *p_stSuperObject )
 	if ( h_State == NULL ) return;
 	p_stAnim = fn_p_stGetAnimInState(h_State);
 
-	p_stEvent=	fn_p_GetEventsAddress( p_stAnim, fn_uw3dDataGetCurrentFrame(h_3dData),fn_h3dDataGetCurrentObjectsTable(h_3dData) );
+	p_stEvent=	fn_p_GetEventsAddress( p_stAnim, h_3dData->uwCurrentFrame,fn_h3dDataGetCurrentObjectsTable(h_3dData) );
 
 	if ( p_stEvent != NULL )
 	{
@@ -300,12 +300,12 @@ void fn_vPlayLastEventsBeforeRestart( HIE_tdstSuperObject *p_stSuperObject )
 
 void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tdstSuperObject *p_stSuperObject)
 {
-    SND_tduRefEvt SoundEvt;
+	SND_tduRefEvt SoundEvt;
 
 	switch( GAM_fn_ucGetTypeOfEvent(p_stEvent) )
 	{
 	case C_ucSOUND_EVENT :
-		SoundEvt.pstPtr=GAM_fn_p_xGetEventOfEvent(p_stEvent);
+		SoundEvt.pstPtr=(SND_tdstBlockEvent*)GAM_fn_p_xGetEventOfEvent(p_stEvent);
 		SND_fn_lSendRequestSound((SND_tdxHandle)p_stSuperObject,g_lSoundObjectTypeAnim,SoundEvt,0,NULL);
 		break;
 
@@ -316,12 +316,14 @@ void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tds
 		{
 			long lEvent;
 			unsigned char ucTypeOfEvent;
-			HIE_tdstSuperObject *hSupObjTakenObject;
+
+			HIE_tdxHandleToSuperObject hSupObjTakenObject;
 
 			lEvent=(long)GAM_fn_p_xGetEventOfEvent(p_stEvent);
 			ucTypeOfEvent=(unsigned char)(lEvent&0xff);
 
 			if ( (ucTypeOfEvent >= C_ucEvent_User0) && (ucTypeOfEvent <= C_ucEvent_User7) )
+
 			{
 				MTH3D_tdstVector stPosition;
 
@@ -352,11 +354,12 @@ void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tds
 	default :
 		break;
 	}
+
 }
 
 unsigned short __cdecl fn_uwGetNbEngineFrameSinceLastMechEvent(HIE_tdstSuperObject *p_stSuperObject)
 {
-    return M_GetMSHandle(p_stSuperObject, 3dData)->uwNbEngineFrameSinceLastMechEvent;
+	return fn_uw3dDataGetNbEngineFrameSinceLastMechEvent(M_GetMSHandle(p_stSuperObject,3dData));
 }
 
 unsigned char GAM_fn_ucGetTypeOfEvent(tdstEvent *_p_stEvent)

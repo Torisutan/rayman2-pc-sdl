@@ -123,7 +123,7 @@ ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
 void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
 	MTH3D_tdstVector *p_stV;
-	HIE_tdstSuperObject *h_SO;
+	HIE_tdxHandleToSuperObject	h_SO;
 	MS_tdxHandleToMSLight hLight;
 
 	if (p_stObject==NULL)
@@ -204,7 +204,7 @@ void fn_vSectInfoDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTree
 
 void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition)
 {
-    HIE_tdstSuperObject *testSO;
+    HIE_tdxHandleToSuperObject testSO;
     MS_tdxHandleToSectInfo hSectInfo;
     MS_tdxHandleToMSLight hLight;
 
@@ -218,7 +218,7 @@ void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter,
 
     hSectInfo = M_GetMSHandle(hCharacter,SectInfo);
 
-    testSO = SECT_fn_hResearchInWhatSectorIAm(SECT_hFatherSector, hPosition);
+    testSO = (HIE_tdxHandleToSuperObject)SECT_fn_hResearchInWhatSectorIAm(SECT_hFatherSector,hPosition);
     hSectInfo->hCurrentSector = testSO ? testSO
         : HIE_fn_hGetChildNumber(SECT_hFatherSector, SECT_hFatherSector->lNumberOfElementsDyn - 1);
 
@@ -283,11 +283,11 @@ void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter)
 /* 0x00412850 */
 HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter)
 {
-    if (HIE_fn_ulGetSuperObjectType(_hCharacter) != HIE_C_ulActor)
-        return NULL;
-    if (!((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter))->h_SectInfo)
-        return NULL;
-    return fn_h_SectInfoGetCurrentSector(((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter))->h_SectInfo);
+	if( HIE_fn_ulGetSuperObjectType(_hCharacter) != HIE_C_ulActor )
+		return NULL;
+	if( !M_GetMSHandle(_hCharacter,SectInfo) )
+		return NULL;
+	return fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_hCharacter,SectInfo));
 }
 #include "SND/SND.h"
 #include "SND/sound3D.h"
@@ -316,7 +316,7 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 {
 	tdstSectInfo * p_stSectInfo;
 	MTH3D_tdstVector stCurrentPosition;
-	HIE_tdstSuperObject *hSector,*hPreviousSector;
+	HIE_tdxHandleToSuperObject hSector,hPreviousSector;
 
 	MTH3D_tdstVector stCurrentRaisedPosition,stPreviousRaisedPosition;
 	MTH3D_tdstVector stAdding;
@@ -326,7 +326,7 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 	POS_fn_vGetRotationMatrix(HIE_fn_hGetSuperObjectGlobalMatrix(_hCharacter),a2_stColons,a2_stColons+1,&stAdding);
 	MTH3D_M_vMulScalarVector(&stAdding,C_xCorrectionVector,&stAdding);
 
-	p_stSectInfo = (tdstSectInfo *)M_GetMSHandle(_hCharacter,SectInfo);
+	p_stSectInfo = M_GetMSHandle(_hCharacter,SectInfo);
 	POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(_hCharacter),&stCurrentPosition);
 	hSector = p_stSectInfo->hCurrentSector;
 	hPreviousSector = p_stSectInfo->hCurrentSector;
@@ -346,14 +346,14 @@ void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharact
 			fn_vSectInfoLaunchEventsFromS1ToS2(p_stSectInfo->hCurrentSector,hSector);
 		p_stSectInfo->hCurrentSector = hSector;
 
-		if( !fn_ucIsAnAlwaysObject((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter)) &&
-		    !fn_bGetIfCharacterIsInAlwaysActiveCharacterList(_hCharacter) )
+		if( !fn_ucIsAnAlwaysObject((tdstEngineObject *)HIE_fn_hGetSuperObjectObject(_hCharacter)) &&
+			!fn_bGetIfCharacterIsInAlwaysActiveCharacterList(_hCharacter) )
 		{
 			bOnInactivedSector = (ACP_tdxBool) (p_stSectInfo->hCurrentSector != g_hSOCurrentMainSector);
 			if( bOnInactivedSector )
 			{
 				SECT_tdxHandleOfElementLstActivityInteraction hActivityList;
-				HIE_tdstSuperObject *hChildSector;
+				HIE_tdxHandleToSuperObject hChildSector;
 				long i;
 
 				SECT_M_ForEachActivityNodeInActivityInteractionList(g_hSOCurrentMainSector,hActivityList,i)

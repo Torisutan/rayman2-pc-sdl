@@ -52,8 +52,6 @@ ACP_tdxBool __cdecl COL_fn_bDetectCollisionStaticGeomObjWithStaticGeomObj(
     MTH_tdxReal xRadiusSum;
     MTH_tdxReal xRadiusDinG;
 
-    (void)_bDynamicGeomObjHasZoomInsteadOfScale;
-
     POS_fn_vMulMatrixVertex(&stDinGPoint, _p_stDynamicGeometricObjectMatrix,
                             GEO_fn_pGetCenterPointOfBoundingSphere(_hDynamicGeometricObject));
 
@@ -72,15 +70,13 @@ ACP_tdxBool __cdecl COL_fn_bDetectCollisionStaticGeomObjWithStaticGeomObj(
                 GEO_fn_pGetCenterPointOfBoundingSphere((GEO_tdxHandleToBoundingSphere)_hStaticGeometricObject));
         }
 
-        xRadiusSum = MTH_M_xAdd(
+        xRadiusSum = MTH_M_xAdd (
 
-            MTH_M_xMul(GEO_fn_xGetRadiusOfBoundingSphere(_hDynamicGeometricObject),
-                       POS_fn_xGetMaxScale(_p_stDynamicGeometricObjectMatrix)),
+            MTH_M_xMul ((GEO_fn_xGetRadiusOfBoundingSphere(_hDynamicGeometricObject)), POS_fn_xGetMaxScale ( _p_stDynamicGeometricObjectMatrix )),
 
-            _bStaticGeomObjHasNoTransformationMatrix
-                ? GEO_fn_xGetRadiusOfBoundingSphere((GEO_tdxHandleToBoundingSphere)_hStaticGeometricObject)
-                : MTH_M_xMul(GEO_fn_xGetRadiusOfBoundingSphere((GEO_tdxHandleToBoundingSphere)_hStaticGeometricObject),
-                             POS_fn_xGetMaxScale(_p_stStaticGeometricObjectMatrix)));
+            _bStaticGeomObjHasNoTransformationMatrix ?
+                GEO_fn_xGetRadiusOfBoundingSphere((GEO_tdxHandleToBoundingSphere)_hStaticGeometricObject)
+                : MTH_M_xMul ( GEO_fn_xGetRadiusOfBoundingSphere((GEO_tdxHandleToBoundingSphere)_hStaticGeometricObject), POS_fn_xGetMaxScale ( _p_stStaticGeometricObjectMatrix )) );
 
         return MTH_M_bLessEqual(MTH3D_M_xVectorGapSqr(&stDinGPoint, &stSinGPoint),
                                 MTH_M_xSqr(xRadiusSum));
@@ -96,8 +92,7 @@ ACP_tdxBool __cdecl COL_fn_bDetectCollisionStaticGeomObjWithStaticGeomObj(
         MTH3D_M_vAddVector(&stMinSinGPoint,
             POS_fn_vGetTranslationVectorReadOnly(_p_stStaticGeometricObjectMatrix), p_stSMinBoxPoint);
 
-        xRadiusDinG = MTH_M_xMul(GEO_fn_xGetRadiusOfBoundingSphere(_hDynamicGeometricObject),
-                                 POS_fn_xGetMaxScale(_p_stDynamicGeometricObjectMatrix));
+        xRadiusDinG = MTH_M_xMul ((GEO_fn_xGetRadiusOfBoundingSphere(_hDynamicGeometricObject)), POS_fn_xGetMaxScale ( _p_stDynamicGeometricObjectMatrix ));
         COL_fn_vComputeBoundingBoxOfSphere(&stMinDinGPoint, &stMaxDinGPoint, &stDinGPoint, xRadiusDinG);
 
         return COL_fn_bDetectCollisionBetweenTwoParallelBoxes(&stMaxSinGPoint, &stMinSinGPoint,
@@ -108,43 +103,46 @@ ACP_tdxBool __cdecl COL_fn_bDetectCollisionStaticGeomObjWithStaticGeomObj(
 void __cdecl COL_fn_vInitCollideStaticGeomObjWithStaticGeomObj(COL_tdstGVForCollision *p_stGV)
 {
 
-    POS_fn_vSetIdentityMatrix(&p_stGV->stInvMatrix);
-    POS_fn_vSetIdentityMatrix(&p_stGV->stD2ST0TransformMatrix);
-    POS_fn_vSetIdentityMatrix(&p_stGV->stD2ST1TransformMatrix);
-    POS_fn_vSetIdentityMatrix(&p_stGV->stS2DT0TransformMatrix);
-    POS_fn_vSetIdentityMatrix(&p_stGV->stS2DT1TransformMatrix);
+	POS_fn_vSetIdentityMatrix ( &p_stGV->stInvMatrix );
+	POS_fn_vSetIdentityMatrix ( &p_stGV->stD2ST0TransformMatrix );
+	POS_fn_vSetIdentityMatrix ( &p_stGV->stD2ST1TransformMatrix );
+	POS_fn_vSetIdentityMatrix ( &p_stGV->stS2DT0TransformMatrix );
+	POS_fn_vSetIdentityMatrix ( &p_stGV->stS2DT1TransformMatrix );
 
-    POS_fn_vInvertMatrix(&p_stGV->stInvMatrix, p_stGV->p_stStaticGeomObjMatrix);
-    POS_fn_vMulMatrixMatrix(&p_stGV->stD2ST0TransformMatrix, &p_stGV->stInvMatrix, p_stGV->p_stT0DynamicGeomObjMatrix);
-    POS_fn_vMulMatrixMatrix(&p_stGV->stD2ST1TransformMatrix, &p_stGV->stInvMatrix, p_stGV->p_stT1DynamicGeomObjMatrix);
+		POS_fn_vInvertMatrix( &p_stGV->stInvMatrix, p_stGV->p_stStaticGeomObjMatrix );
 
-    p_stGV->bSurfacicDynamicElement = COL_fn_bGetSurfaceInGeometricObject(p_stGV->p_stDynamicGeomObj);
-    if (!p_stGV->bSurfacicDynamicElement)
-    {
-        p_stGV->ulSelectedCollisionCases &= ~COL_C_ulDynamicEltWithStaticPts;
-        p_stGV->ulSelectedCollisionCases &= ~COL_C_ulDynamicEdgWithStaticEdg;
-        p_stGV->ulSelectedCollisionCases &= ~COL_C_ulDynamicEdgWithStaticElt;
-        p_stGV->ulSelectedCollisionCases &= ~COL_C_ulDynamicEltWithStaticEdg;
-        p_stGV->ulSelectedCollisionCases &= ~COL_C_ulDynamicEltWithStaticElt;
-    }
+	POS_fn_vMulMatrixMatrix( &p_stGV->stD2ST0TransformMatrix, &p_stGV->stInvMatrix, p_stGV->p_stT0DynamicGeomObjMatrix );
 
-    p_stGV->bDynamicSphereAndPointOnly = COL_fn_bGetSphereAndPointOnlyInGeometricObject(p_stGV->p_stDynamicGeomObj);
+	POS_fn_vMulMatrixMatrix( &p_stGV->stD2ST1TransformMatrix, &p_stGV->stInvMatrix, p_stGV->p_stT1DynamicGeomObjMatrix );
 
-    p_stGV->p_stOctree = p_stGV->p_stStaticGeomObj->p_stOctree;
-    if (p_stGV->p_stOctree != NULL)
-    {
-        p_stGV->xNbStaticPoints = 0;
-        p_stGV->xNbStaticEdges  = 0;
-    }
+	p_stGV->bSurfacicDynamicElement = COL_fn_bGetSurfaceInGeometricObject ( p_stGV->p_stDynamicGeomObj );
 
-    if (p_stGV->bStaticGeomObjHasNoTransformationMatrix)
-    {
-        p_stGV->xStaticScale = MTH_C_ONE;
-    }
-    else
-    {
-        p_stGV->xStaticScale = POS_fn_xGetMaxScale(p_stGV->p_stStaticGeomObjMatrix);
-    }
+	if ( !p_stGV->bSurfacicDynamicElement )
+	{
+		p_stGV->ulSelectedCollisionCases = p_stGV->ulSelectedCollisionCases & ( ~COL_C_ulDynamicEltWithStaticPts );
+		p_stGV->ulSelectedCollisionCases = p_stGV->ulSelectedCollisionCases & ( ~COL_C_ulDynamicEdgWithStaticEdg );
+		p_stGV->ulSelectedCollisionCases = p_stGV->ulSelectedCollisionCases & ( ~COL_C_ulDynamicEdgWithStaticElt );
+		p_stGV->ulSelectedCollisionCases = p_stGV->ulSelectedCollisionCases & ( ~COL_C_ulDynamicEltWithStaticEdg );
+		p_stGV->ulSelectedCollisionCases = p_stGV->ulSelectedCollisionCases & ( ~COL_C_ulDynamicEltWithStaticElt );
+	}
+
+	p_stGV->bDynamicSphereAndPointOnly = COL_fn_bGetSphereAndPointOnlyInGeometricObject ( p_stGV->p_stDynamicGeomObj );
+
+	p_stGV->p_stOctree = p_stGV->p_stStaticGeomObj->p_stOctree;
+	if ( p_stGV->p_stOctree != NULL )
+	{
+		p_stGV->xNbStaticPoints = 0;
+		p_stGV->xNbStaticEdges = 0;
+	}
+
+	if (p_stGV->bStaticGeomObjHasNoTransformationMatrix)
+	{
+		p_stGV->xStaticScale = MTH_C_ONE;
+	}
+	else
+	{
+		p_stGV->xStaticScale = POS_fn_xGetMaxScale ( p_stGV->p_stStaticGeomObjMatrix );
+	}
 }
 
 void __cdecl COL_fn_vComputeCollisionStaticGeomObjWithStaticGeomObj(COL_tdstGVForCollision *p_stGV)

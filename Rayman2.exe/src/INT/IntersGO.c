@@ -45,7 +45,7 @@ void INT_fn_vViewAndAddFaceElementInList ( ACP_tdxIndex xNbMaxElements,
       if ( xFaceIndex < xNbMaxElements )
       {
 
-        memcpy ( &(d_stDataOfElement[xFaceIndex]), &(d_stDataOfElement[xFaceIndex-1]), sizeof ( GLI_tdstDataOfElement ) );
+        memcpy ( &(d_stDataOfElement[xFaceIndex]), &(d_stDataOfElement[xFaceIndex-1]), sizeof ( struct GLI_tdstDataOfElement_ ) );
       }
       xFaceIndex--;
     }

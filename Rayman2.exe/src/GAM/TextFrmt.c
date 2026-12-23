@@ -90,22 +90,26 @@ void __cdecl TFMT_vInitFormatterStatus(tdstTfmtStatus *_p_stStatus,
                                        HIE_tdstSuperObject *_hSuperObjPerso,
                                        MTH_tdxReal _xScreenWidth)
 {
-    OffsetObjectTable = 0;
+	OffsetObjectTable = 0;
 
 	if ( gs_hRandomHandleForTFMT == -1 )
 		gs_hRandomHandleForTFMT = RND_fn_hReserveANewHandleIndex();
 
-    _p_stStatus->xScreenWidth = _xScreenWidth;
-    _p_stStatus->xBaseCharX = _p_stStatus->xBaseCharZ = TFMT_C_xZero;
-    _p_stStatus->xBaseToAddX = TFMT_C_xZero;
+  _p_stStatus->xScreenWidth = _xScreenWidth;
+  _p_stStatus->xBaseCharX = _p_stStatus->xBaseCharZ = MTH_C_ZERO;
+  _p_stStatus->xBaseToAddX = MTH_C_ZERO;
+
 	_p_stStatus->xCharWidth = g_stDefaultValuesForCharacter.m_xCharWidth;
 	_p_stStatus->xLineHeight = g_stDefaultValuesForCharacter.m_xLineHeight;
 	_p_stStatus->xCharZoom = g_stDefaultValuesForCharacter.m_xCharZoom;
-    _p_stStatus->xCurCharZoom = TFMT_C_xZero;
-    _p_stStatus->cJustificationMode = 'l';
-    _p_stStatus->hSourceObjectTable = fn_hGetObjectsTableOfFamilyByIndex(
-        fn_h3dDataGetFamily(M_GetMSHandle(_hSuperObjPerso,3dData)), 0);
-    _p_stStatus->xRandomPosRadius = TFMT_C_xZero;
+  _p_stStatus->xCurCharZoom = MTH_C_ZERO ;
+
+  _p_stStatus->cJustificationMode = 'l';
+  _p_stStatus->hSourceObjectTable = fn_hGetObjectsTableOfFamilyByIndex(
+	fn_h3dDataGetFamily(M_GetMSHandle(_hSuperObjPerso,3dData)),
+	0
+  );
+  _p_stStatus->xRandomPosRadius = MTH_C_ZERO;
 }
 
 /* 0x00408660 */
@@ -342,7 +346,7 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
                 else
                 {
                     POS_tdstCompletePosition *hChannelLocalMatrix;
-                    HIE_tdstSuperObject *hChannelSuperObject;
+                    HIE_tdxHandleToSuperObject hChannelSuperObject;
 
                     fn_vCopyObjectFromObjectTabletoAnother(hTargetObjectTable, _p_stStatus->hSourceObjectTable, wCurrentChar, wSourceObject);
 
@@ -377,9 +381,12 @@ short __cdecl TFMT_wPositionModulesAccordingToText(
         if ( _d_stLineResults && (_wNbLines >= 0) )
         {
             _d_stLineResults[wCurrentLine].wEndChar = (short) (_pszText - pszInitText);
-            _d_stLineResults[wCurrentLine].stLineOrigin.xX = xJustificationShift;
-            _d_stLineResults[wCurrentLine].stLineOrigin.xY = MTH_C_ZERO;
-            _d_stLineResults[wCurrentLine].stLineOrigin.xZ =(_p_stStatus->xBaseCharZ)  ;
+            MTH3D_M_vSetVectorElements(
+                &_d_stLineResults[wCurrentLine].stLineOrigin,
+                xJustificationShift,
+                MTH_C_ZERO,
+                _p_stStatus->xBaseCharZ
+            );
         }
 
         if ( _pszText < pszEndText )
@@ -484,8 +491,7 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, tdstTfmtStatus *p_stS
         if (*p_szString == '/')
         {
 
-            ++p_szString;
-            p_szString += TFMT_lProcessFormater(p_stStatus, p_szString, &bLineBreak, &bStartLine);
+            p_szString += TFMT_lProcessFormater ( p_stStatus , ++ p_szString , & bLineBreak , & bStartLine ) ;
             if (bLineBreak)
             {
                 xMaxScreenWidth = MTH_M_xMax(xMaxScreenWidth, p_stStatus->xScreenWidth);
@@ -905,6 +911,7 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
 
             if (wSourceObject < 0 || wSourceObject >= wNbObjectsInSourceTable)
             {
+                wSourceObject = 0 ;
                 *pwCurrentChar = wCurrentChar;
                 return ulEvent;
             }
@@ -971,8 +978,7 @@ void TFMT_vChangeLetter
 
 		p_stChannel = &hChannelArray[ucPosLetter];
 
-		HIE_M_vSetSuperObjectMember(p_stChannel->hSupObject, ulTypeOfLinkedObject, (d_stCurrentObjectsTable+wSourceObject)->h_Target ? HIE_C_ulPO : HIE_C_ulSuperObject);
-		HIE_M_vSetSuperObjectMember(p_stChannel->hSupObject, hLinkedObject.p_Void, (d_stCurrentObjectsTable+wSourceObject)->h_Target);
+		HIE_fn_vSetSuperObjectObjectAndType( p_stChannel->hSupObject,(d_stCurrentObjectsTable+wSourceObject)->h_Target,HIE_C_ulPO);
 	}
 }
 
@@ -981,14 +987,14 @@ void __cdecl TFMT_vInitTextAfficheStructure(void)
 {
     register int iCpt = 0;
     register int iSizeOfStructure = sizeof(tdstInfoTextAffiche);
-
-    for (; iCpt < MAX_TEXTAFFICHE; iCpt++)
+    for(;iCpt<MAX_TEXTAFFICHE;iCpt++)
     {
         memset( &g_stInfoTextAffiche[iCpt], 0x00, iSizeOfStructure );
-        g_stInfoTextAffiche[iCpt].bFirstInit = 1;
-        g_bFreeTextAfficheBlocs[iCpt] = 1;
-        gp_SuperObjPersoGenerated[iCpt] = NULL;
+        g_stInfoTextAffiche[iCpt].bFirstInit = TRUE;
+        g_bFreeTextAfficheBlocs[iCpt]        = TRUE;
+        gp_SuperObjPersoGenerated[iCpt]      = NULL;
     }
+
 }
 
 /* 0x00409A20 */
@@ -1025,28 +1031,29 @@ unsigned char __cdecl TFMT_ucSetNumber4CurrentTextAffiche(void)
 /* 0x00409A90 */
 void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_SuperObjPersoTreated)
 {
-    unsigned char i;
+	register unsigned char i;
 
-    for (i = 0; i < MAX_TEXTAFFICHE; i++)
-    {
-        if (p_SuperObjPersoTreated == gp_SuperObjPersoGenerated[i])
-        {
-            g_bFreeTextAfficheBlocs[i] = 1  ;
-            gp_SuperObjPersoGenerated[i] = NULL;
-            memset( &g_stInfoTextAffiche[i], 0x00, sizeof(tdstInfoTextAffiche) );
-            g_stInfoTextAffiche[i].bFirstInit = 1  ;
-            break;
-        }
-    }
+	for(i=0;i<MAX_TEXTAFFICHE;i++)
+	{
+		if( p_SuperObjPersoTreated == gp_SuperObjPersoGenerated[i] )
+		{
+			g_bFreeTextAfficheBlocs[i] = TRUE;
+			gp_SuperObjPersoGenerated[i] = NULL ;
+			memset( &g_stInfoTextAffiche[i], 0x00, sizeof(tdstInfoTextAffiche) );
+			g_stInfoTextAffiche[i].bFirstInit = TRUE;
+			break;
+		}
+	}
 }
 
 /* 0x00409B00 */
-void __cdecl TFMT_vInitScapingTable(MTH_tdxReal _xValue)
+void __cdecl TFMT_vInitScapingTable(MTH_tdxReal xValue)
 {
-    long i;
+  long i ;
 
-    for (i = 0; i < TFMT_MAX_WIDTHTABLEELMENT; i++)
-        TFMT_ga_fLetterSpacing[i] = _xValue;
+  for (i=0 ; i<TFMT_MAX_WIDTHTABLEELMENT ; i++ ) {
+    TFMT_ga_fLetterSpacing[i] = xValue ;
+  }
 }
 
 /* 0x00409B20 */

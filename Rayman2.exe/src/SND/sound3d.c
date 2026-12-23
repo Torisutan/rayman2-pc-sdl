@@ -396,27 +396,30 @@ long fn_lGetVolumeForObject(SND_tdxHandle indice,long type)
 /* 0x004519D0 */
 void GetMicroParam(SND_tdxHandle id,MicroParam *par)
 {
-                par->pos.x=g_st_pfnRetMicroSound.X(id);
-                par->pos.y=g_st_pfnRetMicroSound.Y(id);
-                par->pos.z=g_st_pfnRetMicroSound.Z(id);
-                par->vit.x=g_st_pfnRetMicroSound.VX(id);
-                par->vit.y=g_st_pfnRetMicroSound.VY(id);
-                par->vit.z=g_st_pfnRetMicroSound.VZ(id);
-                par->dirnor.x=g_st_pfnRetMicroSound.DNX(id);
-                par->dirnor.y=g_st_pfnRetMicroSound.DNY(id);
-                par->dirnor.z=g_st_pfnRetMicroSound.DNZ(id);
-                par->dirtan.x=g_st_pfnRetMicroSound.DTX(id);
-                par->dirtan.y=g_st_pfnRetMicroSound.DTY(id);
-                par->dirtan.z=g_st_pfnRetMicroSound.DTZ(id);
+				par->pos.x=g_st_pfnRetMicroSound.X(id);
+				par->pos.y=g_st_pfnRetMicroSound.Y(id);
+				par->pos.z=g_st_pfnRetMicroSound.Z(id);
+				par->vit.x=g_st_pfnRetMicroSound.VX(id);
+				par->vit.y=g_st_pfnRetMicroSound.VY(id);
+				par->vit.z=g_st_pfnRetMicroSound.VZ(id);
+				par->dirnor.x=g_st_pfnRetMicroSound.DNX(id);
+				par->dirnor.y=g_st_pfnRetMicroSound.DNY(id);
+				par->dirnor.z=g_st_pfnRetMicroSound.DNZ(id);
+				par->dirtan.x=g_st_pfnRetMicroSound.DTX(id);
+				par->dirtan.y=g_st_pfnRetMicroSound.DTY(id);
+				par->dirtan.z=g_st_pfnRetMicroSound.DTZ(id);
 
-                                if ((par->dirnor.x==0)&&(par->dirnor.y==0)&&(par->dirnor.z==0))
-                                {
-                                        par->dirnor.x=C_SNDREAL_1;
-                                }
-                if ((par->dirtan.x==0)&&(par->dirtan.y==0)&&(par->dirtan.z==0))
-                                {
-                                        par->dirtan.y=C_SNDREAL_1;
-                                }
+				snd_assert((par->dirnor.x!=0)||(par->dirnor.y!=0)||(par->dirnor.z!=0));
+				snd_assert((par->dirtan.x!=0)||(par->dirtan.y!=0)||(par->dirtan.z!=0));
+								if ((par->dirnor.x==0)&&(par->dirnor.y==0)&&(par->dirnor.z==0))
+								{
+										par->dirnor.x=C_SNDREAL_1;
+								}
+				if ((par->dirtan.x==0)&&(par->dirtan.y==0)&&(par->dirtan.z==0))
+								{
+										par->dirtan.y=C_SNDREAL_1;
+								}
+
 }
 
 /* 0x00451AB0 */
@@ -739,102 +742,104 @@ void __cdecl fill_pre_filled_param(long key,SND_tdxHandle indice,long type,Sound
 /* 0x4B74A8 */
 void get_param_objet2(SND_tdxHandle indice,long type,SND_tduRefEvt evt,SoundParam* param,SndReal deTune,SoundParam* pstPreFilledParam)
 {
-        SndReal                 extra_par;
-        long                    extra_res;
+		SndReal                 extra_par;
+		long                    extra_res;
 		SndReal                 rCoefA,rCoefB;
 		long					lVolumeType,lVolumeObject;
 
 		SND_fn_vCopySoundParam(param,pstPreFilledParam);
 
-        if (g_d_pstTypeObjectSoundInfos[type].pstVolumeLine!=NULL)
-        {
-                param->ucVol=(unsigned char)g_d_pstTypeObjectSoundInfos[type].pstVolumeLine->lVol;
-                param->iFlags|=C_SOUNDPARAM_COEF_VOL;
-        }
+		if (g_d_pstTypeObjectSoundInfos[type].pstVolumeLine!=NULL)
+		{
+				param->ucVol=(unsigned char)g_d_pstTypeObjectSoundInfos[type].pstVolumeLine->lVol;
+				param->iFlags|=C_SOUNDPARAM_COEF_VOL;
+		}
 		else
 			param->ucVol=C_SOUNDVOL_MAXI;
 
 		lVolumeType=fn_lGetVolumeForType(type);
 		lVolumeObject=fn_lGetVolumeForObject(indice,type);
 		if ((lVolumeType!=C_SOUNDVOL_MAXI) || (lVolumeObject!=C_SOUNDVOL_MAXI))
-        {
+		{
 			param->ucVol=(unsigned char)((param->ucVol*lVolumeType*lVolumeObject)>>14);
 			param->iFlags|=C_SOUNDPARAM_COEF_VOL;
-        }
+		}
 
 		param->Freq=deTune;
 
-        if ((evt.pstPtr->eType==EVT_SON_PITCH)
-                || ((evt.pstPtr->eType==EVT_SON_EXTRA) && (evt.pstPtr->uParams.stExtraAll.rtCoefPitch)))
-        {
-            if (evt.pstPtr->eType==EVT_SON_PITCH)
-            {
-                    rCoefA=evt.pstPtr->uParams.stExtraParam.CoefA;
-                    rCoefB=evt.pstPtr->uParams.stExtraParam.CoefB;
-            }
-            else
-                    SND_fn_vSndRealTwinToSndReal(evt.pstPtr->uParams.stExtraAll.rtCoefPitch,&rCoefA,&rCoefB);
+		if ((evt.pstPtr->eType==EVT_SON_PITCH)
+				|| ((evt.pstPtr->eType==EVT_SON_EXTRA) && (evt.pstPtr->uParams.stExtraAll.rtCoefPitch)))
+		{
+			if (evt.pstPtr->eType==EVT_SON_PITCH)
+			{
+					rCoefA=evt.pstPtr->uParams.stExtraParam.CoefA;
+					rCoefB=evt.pstPtr->uParams.stExtraParam.CoefB;
+			}
+			else
+					SND_fn_vSndRealTwinToSndReal(evt.pstPtr->uParams.stExtraAll.rtCoefPitch,&rCoefA,&rCoefB);
 
-            (g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.ExtraCoef)(indice,evt,&extra_par,NULL,NULL);
+			(g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.ExtraCoef)(indice,evt,&extra_par,NULL,NULL);
 			extra_par=SND_fn_rMulRealRealSnd(extra_par,rCoefA)+rCoefB;
 			param->Freq=SND_fn_rMulRealRealSnd(extra_par,param->Freq);
-        }
 
-        if ((evt.pstPtr->eType==EVT_SON_VOLUME)
-                || ((evt.pstPtr->eType==EVT_SON_EXTRA) && (evt.pstPtr->uParams.stExtraAll.rtCoefVol)))
-        {
-            if (evt.pstPtr->eType==EVT_SON_VOLUME)
-            {
-                    rCoefA=evt.pstPtr->uParams.stExtraParam.CoefA;
-                    rCoefB=evt.pstPtr->uParams.stExtraParam.CoefB;
-            }
-            else
-                    SND_fn_vSndRealTwinToSndReal(evt.pstPtr->uParams.stExtraAll.rtCoefVol,&rCoefA,&rCoefB);
+			snd_assert(param->Freq>0);
+		}
 
-            (g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.ExtraCoef)(indice,evt,NULL,NULL,&extra_par);
-            extra_res=M_RealToIntSnd(SND_fn_rMulRealRealSnd(extra_par,rCoefA)+rCoefB);
-            if (extra_res<0)
+		if ((evt.pstPtr->eType==EVT_SON_VOLUME)
+				|| ((evt.pstPtr->eType==EVT_SON_EXTRA) && (evt.pstPtr->uParams.stExtraAll.rtCoefVol)))
+		{
+			if (evt.pstPtr->eType==EVT_SON_VOLUME)
+			{
+					rCoefA=evt.pstPtr->uParams.stExtraParam.CoefA;
+					rCoefB=evt.pstPtr->uParams.stExtraParam.CoefB;
+			}
+			else
+					SND_fn_vSndRealTwinToSndReal(evt.pstPtr->uParams.stExtraAll.rtCoefVol,&rCoefA,&rCoefB);
+
+			(g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.ExtraCoef)(indice,evt,NULL,NULL,&extra_par);
+			extra_res=M_RealToIntSnd(SND_fn_rMulRealRealSnd(extra_par,rCoefA)+rCoefB);
+			if (extra_res<0)
 				param->ucVol=0;
-            else
-            {
-                if (extra_res<=127)
-                {
-                    if (param->iFlags & C_SOUNDPARAM_COEF_VOL)
-                        param->ucVol=(unsigned char)((extra_res*param->ucVol)>>7);
-                    else
-                        param->ucVol=(unsigned char)extra_res;
-                }
-                else
-                {
-                    if (!(param->iFlags & C_SOUNDPARAM_COEF_VOL))
-                        param->ucVol=C_SOUNDVOL_MAXI;
-                }
-            }
-            param->iFlags|=C_SOUNDPARAM_COEF_VOL;
-        }
+			else
+			{
+				if (extra_res<=127)
+				{
+					if (param->iFlags & C_SOUNDPARAM_COEF_VOL)
+						param->ucVol=(unsigned char)((extra_res*param->ucVol)>>7);
+					else
+						param->ucVol=(unsigned char)extra_res;
+				}
+				else
+				{
+					if (!(param->iFlags & C_SOUNDPARAM_COEF_VOL))
+						param->ucVol=C_SOUNDVOL_MAXI;
+				}
+			}
+			param->iFlags|=C_SOUNDPARAM_COEF_VOL;
+		}
 
-        if ((evt.pstPtr->eType==EVT_SON_PAN)
-                || ((evt.pstPtr->eType==EVT_SON_EXTRA) && (evt.pstPtr->uParams.stExtraAll.rtCoefPan)))
-        {
-            if (evt.pstPtr->eType==EVT_SON_PAN)
-            {
-                    rCoefA=evt.pstPtr->uParams.stExtraParam.CoefA;
-                    rCoefB=evt.pstPtr->uParams.stExtraParam.CoefB;
-            }
-            else
-                    SND_fn_vSndRealTwinToSndReal(evt.pstPtr->uParams.stExtraAll.rtCoefPan,&rCoefA,&rCoefB);
+		if ((evt.pstPtr->eType==EVT_SON_PAN)
+				|| ((evt.pstPtr->eType==EVT_SON_EXTRA) && (evt.pstPtr->uParams.stExtraAll.rtCoefPan)))
+		{
+			if (evt.pstPtr->eType==EVT_SON_PAN)
+			{
+					rCoefA=evt.pstPtr->uParams.stExtraParam.CoefA;
+					rCoefB=evt.pstPtr->uParams.stExtraParam.CoefB;
+			}
+			else
+					SND_fn_vSndRealTwinToSndReal(evt.pstPtr->uParams.stExtraAll.rtCoefPan,&rCoefA,&rCoefB);
 
-            (g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.ExtraCoef)(indice,evt,NULL,&extra_par,NULL);
-            extra_res=M_RealToIntSnd(SND_fn_rMulRealRealSnd(extra_par,rCoefA)+rCoefB);
-            if (extra_res<0)
+			(g_d_pstTypeObjectSoundInfos[type].pfnRetObjectSound.ExtraCoef)(indice,evt,NULL,&extra_par,NULL);
+			extra_res=M_RealToIntSnd(SND_fn_rMulRealRealSnd(extra_par,rCoefA)+rCoefB);
+			if (extra_res<0)
 				param->ucPan=0;
-            else
-            {
-                    if (extra_res>127) param->ucPan=127;
-                    else param->ucPan=(unsigned char)extra_res;
-            }
-            param->iFlags|=C_SOUNDPARAM_NO_POSITION;
-        }
+			else
+			{
+					if (extra_res>127) param->ucPan=127;
+					else param->ucPan=(unsigned char)extra_res;
+			}
+			param->iFlags|=C_SOUNDPARAM_NO_POSITION;
+		}
 }
 
 /* 0x00452780 */
@@ -1021,7 +1026,7 @@ int SND_fn_iInitSound(SND_tdstInitStruct *pInitStruct)
     SND_fn_vLaunchSupervisater(pInitStruct);
 #endif
 
-    g_bInitDoneSound = 1;
+    g_bInitDoneSound=TRUE;
 
     return iRet;
 }
@@ -1450,19 +1455,29 @@ SND_tdxHandle SND_fn_lAddVolumeLineSound(void)
 void __cdecl fn_vUpdateTypeObjectSoundInfos(tdstAllRetObjectSound *ptrfct,
                                             tdstAllRetObjectSound *new_ptrfct)
 {
-    memcpy(ptrfct, SND_M_g_astTypeObjectSoundInfosDefault,
-           sizeof(tdstAllRetObjectSound));
 
-    if (new_ptrfct->X         != NULL) ptrfct->X         = new_ptrfct->X;
-    if (new_ptrfct->Y         != NULL) ptrfct->Y         = new_ptrfct->Y;
-    if (new_ptrfct->Z         != NULL) ptrfct->Z         = new_ptrfct->Z;
-    if (new_ptrfct->VX        != NULL) ptrfct->VX        = new_ptrfct->VX;
-    if (new_ptrfct->VY        != NULL) ptrfct->VY        = new_ptrfct->VY;
-    if (new_ptrfct->VZ        != NULL) ptrfct->VZ        = new_ptrfct->VZ;
-    if (new_ptrfct->REVERB    != NULL) ptrfct->REVERB    = new_ptrfct->REVERB;
-    if (new_ptrfct->ExtraCoef != NULL) ptrfct->ExtraCoef = new_ptrfct->ExtraCoef;
-    if (new_ptrfct->Switch    != NULL) ptrfct->Switch    = new_ptrfct->Switch;
-    if (new_ptrfct->MicroLink != NULL) ptrfct->MicroLink = new_ptrfct->MicroLink;
+	memcpy(ptrfct,&g_astTypeObjectSoundInfosDefault,sizeof(tdstAllRetObjectSound));
+
+	if (new_ptrfct->X!=NULL)
+		ptrfct->X=new_ptrfct->X;
+	if (new_ptrfct->Y!=NULL)
+		ptrfct->Y=new_ptrfct->Y;
+	if (new_ptrfct->Z!=NULL)
+		ptrfct->Z=new_ptrfct->Z;
+	if (new_ptrfct->VX!=NULL)
+		ptrfct->VX=new_ptrfct->VX;
+	if (new_ptrfct->VY!=NULL)
+		ptrfct->VY=new_ptrfct->VY;
+	if (new_ptrfct->VZ!=NULL)
+		ptrfct->VZ=new_ptrfct->VZ;
+	if (new_ptrfct->REVERB!=NULL)
+		ptrfct->REVERB=new_ptrfct->REVERB;
+	if (new_ptrfct->ExtraCoef!=NULL)
+		ptrfct->ExtraCoef=new_ptrfct->ExtraCoef;
+	if (new_ptrfct->Switch!=NULL)
+		ptrfct->Switch=new_ptrfct->Switch;
+	if (new_ptrfct->MicroLink!=NULL)
+		ptrfct->MicroLink=new_ptrfct->MicroLink;
 }
 
 void __cdecl fn_vSetDefaultRetChannelSound(long lTypeId)
@@ -1473,7 +1488,7 @@ void __cdecl fn_vSetDefaultRetChannelSound(long lTypeId)
 
 long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,SND_tdxHandle lLine)
 {
-        long id_type;
+        int id_type;
         ptdstVolumeLine pLine;
 
     SND_fn_vEnterCriticalSectionThreadSnd_();
@@ -1506,7 +1521,7 @@ long SND_fn_lAddObjectTypeSound2(tdstAllRetObjectSound *ptrfct,SND_tdxHandle lLi
 
 		nb_object_type++;
 
-		fn_vUpdateTypeObjectSoundInfos(&g_d_pstTypeObjectSoundInfos[id_type].pfnRetObjectSound,(tdstAllRetObjectSound *)ptrfct);
+		fn_vUpdateTypeObjectSoundInfos(&g_d_pstTypeObjectSoundInfos[id_type].pfnRetObjectSound,ptrfct);
 
     fn_vSetDefaultRetChannelSound(id_type);
 
@@ -1538,8 +1553,10 @@ void __cdecl SND_fn_vGetInfoForObjectSound(long id, long type, char *str, long s
 
 void __cdecl SND_fn_vSetRollOffFunctionForTypeSound(long type,td_pfn_bRetRollOffFactor fct)
 {
-	if ((type>=0) && (type<nb_object_type))
-		g_d_pstTypeObjectSoundInfos[type].pfnRollOff=fct;
+	if (type >= 0 && type < nb_object_type)
+	{
+		g_d_pstTypeObjectSoundInfos[type].pfnRollOff = fct;
+	}
 }
 
 long SND_fn_lGetVolumeLineSound(SND_tdxHandle lLine)
@@ -1656,7 +1673,7 @@ SndBool __cdecl SND_fn_bIsMusicPlayingSound(void)
 /* 0x004537E0 */
 long __cdecl SND_fn_lGetSwitchIndice(long objecttype,SND_tdxHandle objectid,tduRefRes uRes)
 {
-        return g_d_pstTypeObjectSoundInfos[objecttype].pfnRetObjectSound.Switch(objectid,uRes.pstPtr->uRes.stSwitch.lTypeSwitch);
+        return (g_d_pstTypeObjectSoundInfos[objecttype].pfnRetObjectSound.Switch)(objectid,uRes.pstPtr->uRes.stSwitch.lTypeSwitch);
 }
 
 void __cdecl SND_fn_vChangeVolumeSound(SND_tdxHandle indice, long type, long lNewVolume)

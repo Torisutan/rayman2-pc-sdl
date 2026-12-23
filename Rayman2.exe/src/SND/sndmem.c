@@ -73,8 +73,8 @@ void *SND_CALL SND_fn_pvMallocSnd(unsigned long nb_octets)
 
 void *SND_CALL SND_fn_pvMallocSndEx(unsigned char id_block, unsigned long ulNbBytes)
 {
-    unsigned char  ucChannel;
-    void          *ptr_temp;
+    void* ptr_temp;
+    unsigned char ucChannel;
 
     SND_fn_vCheckMemory();             /* 0x403290 */
     ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);
@@ -121,8 +121,8 @@ void *SND_CALL SND_fn_pvReAllocSnd(void *pvPtr, unsigned long ulNbBytes)
 void *SND_CALL SND_fn_pvReAllocSndEx(unsigned char id_block, void *pvPtr,
                                       unsigned long ulNbBytes)
 {
-    unsigned char  ucChannel;
-    void          *p_vPtr;
+    void * p_vPtr;
+    unsigned char ucChannel;
 
     SND_fn_vCheckMemory();             /* 0x403290 */
     ucChannel = Mmg_fn_ucGiveChannelId(SND_PC_M_ulGetCurrentThreadId(), 0);

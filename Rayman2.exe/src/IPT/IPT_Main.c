@@ -287,15 +287,13 @@ char *__cdecl IPT_fn_szGetEntryActionName(IPT_tdstEntryElement *_hEntryElement)
 /* 0x0042E120 */
 void __cdecl IPT_fn_vActivateAllEntryElements(void)
 {
-    IPT_tdstEntryElement *hEntryElement;
-    unsigned long         ulI;
+	IPT_tdxHandleToEntryElement hEntryElement ;
+	unsigned long ulI ;
 
-    for (ulI = 0, hEntryElement = IPT_g_hInputStructure.d_stEntryElementArray;
-         ulI < IPT_g_hInputStructure.ulNumberOfEntryElement;
-         ulI++, hEntryElement++)
-    {
-        IPT_fn_vActivateEntryElement(hEntryElement);
-    }
+	for ( ulI = 0 , hEntryElement = IPT_g_hInputStructure.d_stEntryElementArray ; ulI < IPT_g_hInputStructure.ulNumberOfEntryElement ; ulI++ , hEntryElement++ )
+	{
+		IPT_fn_vActivateEntryElement ( hEntryElement ) ;
+	}
 }
 
 /* 0x0042E150 */
@@ -382,43 +380,43 @@ void IPT_fn_vActiveJoystickControl(void)
 /* 0x0042E260 */
 IPT_tdxHandleToEntryElement __cdecl IPT_fn_hSearchElementInOptionWithKeyWord(signed short _swEntryType, signed short swPadNumber, signed short _swKeyValue)
 {
-    unsigned long i;
-    IPT_tdxHandleToEntryElement hEntryElement;
-    IPT_tdxHandleToEntryElement hAction = NULL;
-    IPT_tdxHandleToKeyWordElement hNextElement;
+	unsigned long i;
+	IPT_tdxHandleToEntryElement hEntryElement;
+	IPT_tdxHandleToEntryElement hAction = NULL;
+	IPT_tdxHandleToKeyWordElement hNextElement;
 
-    for (i = 0; i < IPT_g_hInputStructure.ulNumberOfEntryElement; i++)
-    {
-        hEntryElement = &IPT_g_hInputStructure.d_stEntryElementArray[i];
-        if (hEntryElement->p_szEntryName != NULL)
-        {
-            if (_swEntryType == IPT_E_KeyWord_KeyPressed)
-            {
-                hNextElement = &hEntryElement->d_stKeyWordElementArray[0];
-                if (hNextElement->u_ElementUnion.swKeyWord == IPT_E_KeyWord_KeyPressed)
-                {
-                    hNextElement = &hEntryElement->d_stKeyWordElementArray[1];
-                    if (hNextElement->u_ElementUnion.swKey == _swKeyValue)
-                        hAction = hEntryElement;
-                }
-            }
-            else if (_swEntryType == IPT_E_KeyWord_JoystickOrPadPressed)
-            {
-                hNextElement = &hEntryElement->d_stKeyWordElementArray[0];
-                if (hNextElement->u_ElementUnion.swKeyWord == IPT_E_KeyWord_JoystickOrPadPressed)
-                {
-                    hNextElement = &hEntryElement->d_stKeyWordElementArray[1];
-                    if (hNextElement->u_ElementUnion.swPadNumber == swPadNumber)
-                    {
-                        hNextElement = &hEntryElement->d_stKeyWordElementArray[2];
-                        if (hNextElement->u_ElementUnion.swKey == _swKeyValue)
-                            hAction = hEntryElement;
-                    }
-                }
-            }
-        }
-    }
-    return hAction;
+	for (i=0;i<IPT_g_hInputStructure.ulNumberOfEntryElement;i++)
+	{
+		hEntryElement = &IPT_g_hInputStructure.d_stEntryElementArray[i];
+		if (hEntryElement->p_szEntryName!=NULL)
+		{
+			if (_swEntryType==IPT_E_KeyWord_KeyPressed)
+			{
+				hNextElement = &hEntryElement->d_stKeyWordElementArray[0];
+				if (hNextElement->u_ElementUnion.swKeyWord==IPT_E_KeyWord_KeyPressed)
+				{
+					hNextElement = &hEntryElement->d_stKeyWordElementArray[1];
+					if (hNextElement->u_ElementUnion.swKey==_swKeyValue)
+						hAction = hEntryElement;
+				}
+			}
+			else if (_swEntryType==IPT_E_KeyWord_JoystickOrPadPressed)
+			{
+				hNextElement = &hEntryElement->d_stKeyWordElementArray[0];
+				if (hNextElement->u_ElementUnion.swKeyWord==IPT_E_KeyWord_JoystickOrPadPressed)
+				{
+					hNextElement = &hEntryElement->d_stKeyWordElementArray[1];
+					if (hNextElement->u_ElementUnion.swPadNumber==swPadNumber)
+					{
+						hNextElement = &hEntryElement->d_stKeyWordElementArray[2];
+						if (hNextElement->u_ElementUnion.swKey==_swKeyValue)
+							hAction = hEntryElement;
+					}
+				}
+			}
+		}
+	}
+	return(hAction);
 }
 
 /* 0x0042E2D0 */

@@ -207,15 +207,15 @@ void __cdecl GLI_fn_SinusEffect_vSetAmplitude(MTH3D_tdstVector *_p_stAmpVector)
 }
 
 /* 0x00423c90 */
-void __cdecl GLI_vUpdateEffectData(unsigned long ulDeltaTime)
+void __cdecl GLI_vUpdateEffectData(unsigned long _ulDeltaT)
 {
+	MTH_tdxReal xFactor;
 
-    MTH_tdxReal xFactor;
+	gs_xFactor = xFactor = MTH_M_xMul( (float)_ulDeltaT, 0.0128f );
 
-    gs_xFactor = xFactor = MTH_M_xMul( (float)ulDeltaTime, 0.0128f );
-    a3_xSinEffectBase[0] += a3_lSinEffectFreq[0] * xFactor;
-    a3_xSinEffectBase[1] += a3_lSinEffectFreq[1] * xFactor;
-    a3_xSinEffectBase[2] += a3_lSinEffectFreq[2] * xFactor;
+	a3_xSinEffectBase[0] += a3_lSinEffectFreq[0] * xFactor;
+	a3_xSinEffectBase[1] += a3_lSinEffectFreq[1] * xFactor;
+	a3_xSinEffectBase[2] += a3_lSinEffectFreq[2] * xFactor;
 }
 #include "GLI/Object.h"
 #include "GEO/GeoObj.h"

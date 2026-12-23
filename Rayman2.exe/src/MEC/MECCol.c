@@ -212,14 +212,14 @@ ACP_tdxBool __cdecl MEC_fn_bCollision ( long* p_lObstacle, DNM_tdstMecObstacle *
 
 void __cdecl MEC_fn_vReportCollideActor (HIE_tdstSuperObject *hCollideSupObj, DNM_tdstMecObstacle *p_stCollideObstacle)
 {
-	DNM_tdstDynamics* p_stDynamic;
+	struct DNM_stDynamics* p_stDynamic;
 	DNM_tdstObstacle* p_stObstacle;
 	MTH3D_tdstVector stVector;
-	HIE_tdstSuperObject *hSupObj;
+	HIE_tdxHandleToSuperObject hSupObj;
 
-	hSupObj = (HIE_tdstSuperObject *)DNM_M_p_stObstacleGetObject (p_stCollideObstacle);
+	hSupObj = DNM_M_p_stObstacleGetObject (p_stCollideObstacle);
 
-	if (hSupObj == NULL) return;
+	if (!HIE_fn_bIsSuperObjectValid(hSupObj)) return;
 	hSupObj = MEC_fn_hGetFatherActor (hSupObj);
 
 	p_stDynamic= fn_p_stDynamGetDynamicsSO (hSupObj);
@@ -464,12 +464,12 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
                                                  long lObstacle, DNM_tdstMecObstacle *p_stObstacle, long lObstacleMin)
 {
 	long lCounter;
-	long xObstacleType;
-	ACP_tdxBool bAdjustVector = (ACP_tdxBool)0;
+	DNM_tdeObstacleType xObstacleType;
+	ACP_tdxBool bAdjustVector = FALSE;
 	ACP_tdxBool bContinue;
-	ACP_tdxBool bConflict = (ACP_tdxBool)0;
+	ACP_tdxBool bConflict = FALSE;
 
-	DNM_tdstMecObstacle *p_stTmpObstacle, *p_stWaterObstacle;
+	DNM_tdstMecObstacle* p_stTmpObstacle, *p_stWaterObstacle;
 	MTH_tdxReal xDotProd;
 	MTH3D_tdstVector stNormalAdjustVector, stTangentAdjustVector, stVector;
 	MTH3D_tdstVector stAdjustAxis;
@@ -484,9 +484,9 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 			p_stWaterObstacle = p_stTmpObstacle;
 	}
 
-	for (xObstacleType=DNM_ObsType_Scenery; xObstacleType<=DNM_ObsType_Mobile; xObstacleType++)
+	for (xObstacleType=DNM_ObsType_Scenery; xObstacleType<=DNM_ObsType_Mobile;  xObstacleType++)
 	{
-		bContinue = (ACP_tdxBool)1;
+		bContinue=TRUE;
 
 		for (lCounter=0; lCounter<lObstacle && bContinue; lCounter++)
 		{
@@ -521,7 +521,7 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 							}
 							else
 							{
-								bConflict = (ACP_tdxBool)1;
+								bConflict = TRUE;
 								if (xObstacleType==DNM_ObsType_Scenery)
 								{
 									MTH3D_M_vMulScalarVector (&stNormalAdjustVector,xDotProd,&stAdjustAxis);
@@ -533,12 +533,12 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 						else
 						{
 							MTH3D_M_vCopyVector (p_stAdjustVector,DNM_M_xObstacleGetTranslation(p_stTmpObstacle));
-							bAdjustVector = (ACP_tdxBool)1;
+							bAdjustVector = TRUE;
 						}
 					}
 				}
 				else
-					bContinue = (ACP_tdxBool)0;
+					bContinue = FALSE;
 			}
 		}
 	}
@@ -552,7 +552,7 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 		MTH3D_M_vAddVector (p_stAdjustVector,p_stAdjustVector,DNM_M_xObstacleGetTranslation(p_stWaterObstacle));
 	}
 
-	return (ACP_tdxBool)(!bConflict);
+	return !bConflict;
 }
 
 void __cdecl MEC_fn_vEdgeAnalysis ( DNM_tdstDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstMecObstacle *p_stGround )

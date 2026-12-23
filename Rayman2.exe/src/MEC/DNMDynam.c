@@ -19,47 +19,47 @@
 #include <string.h>
 
 #include "MEC/dnmdynam.h"
-void __cdecl DNM_fn_vDynamicsInitDefault(DNM_tdstDynamics *_p_stDynamic)
+void __cdecl DNM_fn_vDynamicsInitDefault(DNM_tdstDynamics *p_stDynamic)
 {
-    DNM_tdstReport *p_stReport = NULL;
-    unsigned long   ulEndFlags = 0;
 
-    memset(&g_stReport, 0, sizeof(DNM_tdstMecReport));
+	DNM_tdstReport* p_stReport = NULL;
+	unsigned long ulEndFlags = 0;
 
-    _p_stDynamic->m_tdstDynamicsBaseBlock.ulFlags = 0;
-    _p_stDynamic->m_tdstDynamicsBaseBlock.ulEndFlags &= (DNM_C_CollisionReport|DNM_C_Always|0xF);
-    ulEndFlags = _p_stDynamic->m_tdstDynamicsBaseBlock.ulEndFlags;
+	memset ( &g_stReport, 0, sizeof(DNM_tdstMecReport) );
 
-    if (DNM_M_bDynamicsIsCollisionReport(_p_stDynamic))
-    {
-        p_stReport = DNM_M_p_stDynamicsGetReport(_p_stDynamic);
-        DNM_p_stReportDefaultInit(p_stReport);
-    }
+	p_stDynamic->m_tdstDynamicsBaseBlock.ulFlags = 0;
+	p_stDynamic->m_tdstDynamicsBaseBlock.ulEndFlags &= (DNM_C_CollisionReport|DNM_C_Always|0xF);
+	ulEndFlags = p_stDynamic->m_tdstDynamicsBaseBlock.ulEndFlags;
 
-    if (DNM_M_bDynamicsIsComplexSize(_p_stDynamic)) memset ( _p_stDynamic, 0, sizeof(DNM_tdstComplexDynamics) );
-    else if (DNM_M_bDynamicsIsAdvancedSize(_p_stDynamic)) memset ( _p_stDynamic, 0, sizeof(DNM_tdstAdvancedDynamics) );
-    else memset ( _p_stDynamic, 0, sizeof(DNM_tdstBaseDynamics) );
+	if (DNM_M_bDynamicsIsCollisionReport(p_stDynamic))
+	{
+		p_stReport = DNM_M_p_stDynamicsGetReport (p_stDynamic);
+		DNM_p_stReportDefaultInit (p_stReport);
+	}
 
-    _p_stDynamic->m_tdstDynamicsBaseBlock.ulEndFlags = ulEndFlags;
-    if (p_stReport)
-        DNM_M_p_stDynamicsGetReport(_p_stDynamic) = p_stReport;
+	if (DNM_M_bDynamicsIsComplexSize(p_stDynamic)) memset ( p_stDynamic, 0, sizeof(DNM_tdstComplexDynamics) );
+	else if (DNM_M_bDynamicsIsAdvancedSize(p_stDynamic)) memset ( p_stDynamic, 0, sizeof(DNM_tdstAdvancedDynamics) );
+	else memset ( p_stDynamic, 0, sizeof(DNM_tdstBaseDynamics) );
 
-    DNM_M_vDynamicsSetInit(_p_stDynamic, TRUE);
+	p_stDynamic->m_tdstDynamicsBaseBlock.ulEndFlags = ulEndFlags;
+	if (p_stReport)
+		DNM_M_DynamicsSetReport(p_stDynamic,p_stReport);
 
-    DNM_M_vDynamicsSetNbFrame(_p_stDynamic, 1);
+	DNM_M_vDynamicsSetInit (p_stDynamic,TRUE);
 
-    if (DNM_M_bDynamicsIsAdvancedSize(_p_stDynamic))
-    {
-        DNM_M_vDynamicsSetStreamFactor(_p_stDynamic, MTH_C_ONE);
-    }
+	DNM_M_vDynamicsSetNbFrame(p_stDynamic,1);
 
-    if (DNM_M_bDynamicsIsComplexSize(_p_stDynamic))
-    {
+	if (DNM_M_bDynamicsIsAdvancedSize(p_stDynamic))
+	{
+		DNM_M_vDynamicsSetStreamFactor (p_stDynamic,MTH_C_ONE);
+	}
 
-        DNM_M_vDynamicsSetPlatformSO(_p_stDynamic, (void *)0);
-    }
+	if (DNM_M_bDynamicsIsComplexSize(p_stDynamic))
+	{
+		HIE_fn_vInvalidateSuperObject (&DNM_M_hDynamicsGetPlatformSO(p_stDynamic));
+	}
 
-    memset(&g_stReport, 0, sizeof(DNM_tdstMecReport));
+	memset(&g_stReport,0,sizeof(DNM_tdstMecReport));
 }
 
 /* 0x00435B70 */
@@ -145,14 +145,14 @@ void __cdecl DNM_fn_vDynamicsCopyClone ( DNM_tdstDynamics *_p_stDst, DNM_tdstDyn
 		p_stReport = DNM_M_p_stDynamicsGetReport (_p_stDst);
 	}
 
-	if (DNM_M_bDynamicsIsComplexSize(_p_stSrc)) memcpy ( _p_stDst, _p_stSrc, DNM_C_xCloneComplexBytes );
-	else if (DNM_M_bDynamicsIsAdvancedSize(_p_stSrc)) memcpy ( _p_stDst, _p_stSrc, DNM_C_xCloneAdvancedBytes );
-	else memcpy ( _p_stDst, _p_stSrc, DNM_C_xCloneBaseBytes );
+	if (DNM_M_bDynamicsIsComplexSize(_p_stSrc)) memcpy ( _p_stDst, _p_stSrc, sizeof(DNM_tdstComplexDynamics) );
+	else if (DNM_M_bDynamicsIsAdvancedSize(_p_stSrc)) memcpy ( _p_stDst, _p_stSrc, sizeof(DNM_tdstAdvancedDynamics) );
+	else memcpy ( _p_stDst, _p_stSrc, sizeof(DNM_tdstBaseDynamics) );
 
 	if (p_stReport)
 	{
-		DNM_M_p_stDynamicsGetReport(_p_stDst) = p_stReport;
+		DNM_M_DynamicsSetReport ( _p_stDst, p_stReport );
 		if (DNM_M_bDynamicsIsCollisionReport(_p_stSrc))
-			memcpy ( p_stReport, DNM_M_p_stDynamicsGetReport(_p_stSrc), DNM_C_xCloneReportBytes );
+			memcpy ( p_stReport, DNM_M_p_stDynamicsGetReport(_p_stSrc), sizeof(DNM_tdstReport) );
 	}
 }

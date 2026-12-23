@@ -18,7 +18,7 @@ tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdstSuperObject *p_Super
 {
     char          *szTypeParam = NULL;
     unsigned char  ucNbParam = 0;
-    enum tdeMetaActionId_ eMetaActionId = (enum tdeMetaActionId_) M_eMetaActionIdInterpret(p_stTree - 1);
+    enum tdeMetaActionId_ eMetaActionId=M_eMetaActionIdInterpret(p_stTree-1);
 
     szTypeParam = szGetMetaActionTypeInParamFromId(eMetaActionId);
     ucNbParam = (unsigned char) strlen(szTypeParam);

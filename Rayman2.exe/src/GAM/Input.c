@@ -30,7 +30,7 @@ void fnIncDeltaTime(void)
 	stTimerCount stRealTimeCountTmp;
 	unsigned long ulDeltaTime;
 
-		TMR_fn_wReadTimer(g_stEngineStructure.stEngineTimer.sTimerHandle,&stRealTimeCountTmp);
+		fn_wTimerRead(g_stEngineStructure.stEngineTimer.sTimerHandle,&stRealTimeCountTmp);
 
 		if ( stRealTimeCountTmp.m_ulHighPart == g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulHighPart )
 		{

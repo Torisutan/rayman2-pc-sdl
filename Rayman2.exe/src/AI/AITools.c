@@ -85,6 +85,7 @@ MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperOb
 MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucFlags)
 {
     MTH_tdxReal xX, xY, xZ;
+    MTH3D_tdstVector stVec = *p_stVector;
 
     xX = MTH3D_M_xGetXofVector(p_stVector);
     xY = MTH3D_M_xGetYofVector(p_stVector);
@@ -227,14 +228,14 @@ MTH_tdxReal __cdecl fn_xComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowe
 /* 0x00482E20 */
 DNM_tdstReport *fn_pstGetDNMReport(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
-    MS_tdxHandleToDynam h_Dynam;
-    DNM_tdstDynamics   *p_stDynamics;
+	MS_tdxHandleToDynam h_Dynam;
+	DNM_tdstDynamics *p_stDynamics;
 
-    if ((h_Dynam = M_GetMSHandle(p_SuperObjPerso, Dynam)) == NULL)
-        return NULL;
-    if ((p_stDynamics = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics(h_Dynam)) == NULL)
-        return NULL;
-    return DNM_M_p_stDynamicsGetReport(p_stDynamics);
+	if((h_Dynam = M_GetMSHandle(p_SuperObjPerso,Dynam)) == NULL )
+		return NULL;
+	if((p_stDynamics = fn_p_stDynamGetDynamics(h_Dynam)) == NULL)
+		return NULL;
+	return DNM_M_p_stDynamicsGetReport(p_stDynamics);
 }
 
 /* 0x00482E50 */

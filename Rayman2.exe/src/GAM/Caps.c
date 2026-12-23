@@ -26,7 +26,7 @@ void __cdecl fn_vAddCapabilities(struct tdstEngineObject_ *p_stObject, unsigned 
 /* 0x00494B80 */
 void __cdecl fn_vSubCapabilities(struct tdstEngineObject_ *_p_stObject, unsigned long _ubf32Capabilities)
 {
-    _p_stObject->h_StandardGame->ubf32Capabilities -= (_p_stObject->h_StandardGame->ubf32Capabilities & _ubf32Capabilities);
+  fn_vStandardGameSubCapabilities(_p_stObject->h_StandardGame, _ubf32Capabilities);
 }
 
 /* 0x00494BA0 */

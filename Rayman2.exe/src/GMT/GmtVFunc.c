@@ -40,15 +40,16 @@ GMT_tdxHandleToGameMaterial __cdecl GMT_fn_hCreateFor3DOS(void)
 void __cdecl GMT_fn_vCopyFor3DOS(GMT_tdxHandleToGameMaterial _hDst,
                                   GMT_tdxHandleToGameMaterial _hSrc)
 {
-    ACP_tdxHandleOfMaterial hVisual;
-    ACP_tdxHandleOfMaterial hCopyOfVisual;
+	ACP_tdxHandleOfMaterial hVisual,hCopyOfVisual;
 
-    hVisual = GMT_fn_hGetVisualMaterial(_hSrc);
-    GLI_xDuplicateMaterial (&hCopyOfVisual,hVisual);
-    GMT_M_vSetVisualMaterial(_hDst, hCopyOfVisual);
-    GMT_M_vSetSoundMaterial(_hDst, GMT_M_hGetSoundMaterial(_hSrc));
-    GMT_M_vSetCollideMaterial(_hDst, GMT_M_hGetCollideMaterial(_hSrc));
-    GMT_M_vSetMechanicsMaterial(_hDst, GMT_M_hGetMechanicsMaterial(_hSrc));
+	hVisual=GMT_fn_hGetVisualMaterial(_hSrc);
+	GLI_xDuplicateMaterial (&hCopyOfVisual,hVisual);
+	GMT_M_vSetVisualMaterial(_hDst,hCopyOfVisual);
+
+	GMT_M_vSetSoundMaterial(_hDst,GMT_M_hGetSoundMaterial(_hSrc));
+	GMT_M_vSetCollideMaterial(_hDst,GMT_M_hGetCollideMaterial(_hSrc));
+	GMT_M_vSetMechanicsMaterial(_hDst,GMT_M_hGetMechanicsMaterial(_hSrc));
+
 }
 
 /* 0x0042DD10 */

@@ -80,9 +80,9 @@ ACP_tdxBool __cdecl GMT_fn_xMultipleTestCollideIdentifierFromGameMaterial(GMT_td
 
 /* 0x0042DE40 */
 void __cdecl GMT_fn_vSetMechanicsMaterial(GMT_tdxHandleToGameMaterial _hGameMat,
-                                          DNM_tdxHandleToMecMatCharacteristics _hMechMat)
+                                          DNM_tdxHandleToMecMatCharacteristics _hMechanicsMat)
 {
-    GMT_M_vSetMechanicsMaterial(_hGameMat, _hMechMat);
+    GMT_M_vSetMechanicsMaterial(_hGameMat,_hMechanicsMat);
 }
 
 /* 0x0042DE30 */

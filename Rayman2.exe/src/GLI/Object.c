@@ -237,12 +237,12 @@ void __cdecl GLI_xSendObjectToViewport(
     struct GLI_tdstLight_ stAmbientLight;
     float         xSavedAlpha;
 
-    stAmbientLight.lTypeOfLight = 4;
+    stAmbientLight.lTypeOfLight = GLI_C_lAmbientLight;
     stAmbientLight.b_lOnOff = 1;
     stAmbientLight.bValid = 1;
-    stAmbientLight.stColor.xR = 0.0f;
-    stAmbientLight.stColor.xG = 0.0f;
-    stAmbientLight.stColor.xB = 0.02f;
+    stAmbientLight.stColor.xR = MTH_C_ZERO;
+    stAmbientLight.stColor.xG = MTH_C_ZERO;
+    stAmbientLight.stColor.xB = MTH_M_xConstFloatToReal(0.02f);
 
     xSavedAlpha = GLI_vGetGlobalAlpha();
     GLI_vSetGlobalAlpha(255.0f);

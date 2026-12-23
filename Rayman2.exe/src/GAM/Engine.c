@@ -46,6 +46,7 @@
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"
 #include "GAM/Clock.h"
+#include "PRF.h"
 
 #include "SND/SND.h"
 
@@ -94,12 +95,12 @@ void (*p_fn_vDisplayAll)() = fn_vEmptyFunction;
 /* 0x4046C0 */
 unsigned char fn_bEndOfGame(void)
 {
-    unsigned char ucReturn = 0;
+	unsigned char ucReturn = 0;
 
-    if (g_stEngineStructure.eEngineMode == EM_ModeStoppingProgram)
-        ucReturn = 1;
+	if (g_stEngineStructure.eEngineMode == EM_ModeStoppingProgram)
+		ucReturn = 1;
 
-    return ucReturn;
+	return(ucReturn);
 }
 
 /* 0x005116ec */
@@ -107,13 +108,17 @@ unsigned char fn_bEndOfOneStep(void)
 {
     unsigned char ucReturn = 0;
 
+    PRF_fn_vStartChrono( PRF_C_ulFctMainMisc, NULL );
+
     if (g_stEngineStructure.eEngineMode == EM_ModeStoppingProgram ||
         g_stEngineStructure.eEngineMode == EM_ModeChangeLevel ||
         g_stEngineStructure.eEngineMode == EM_ModePlayerDead ||
         SNA_fn_ucGetLoadType() == 2)
         ucReturn = 1;
 
-    return ucReturn;
+    PRF_fn_vStopChrono( PRF_C_ulFctMainMisc, NULL );
+
+    return(ucReturn);
 }
 
 void fn_vChooseTheGoodInit(void)

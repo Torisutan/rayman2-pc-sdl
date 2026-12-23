@@ -2294,21 +2294,19 @@ void __cdecl Mmg_fn_v_SetModeAlloc(unsigned char ucModuleId,
 /* 0x004433C0 */
 void __cdecl Mmg_fn_vFirstInitMmgModule(unsigned char ucMaxNbChannel)
 {
-    unsigned char ucI;
+	unsigned char ucI;
 
-    g_d_stCurrentModeInfo = (struct tdstCurrentModeInfo_ *) CPA_MALLOC (ucMaxNbChannel * sizeof (struct tdstCurrentModeInfo_));
+	g_d_stCurrentModeInfo = (struct tdstCurrentModeInfo_ *) CPA_MALLOC (ucMaxNbChannel * sizeof (struct tdstCurrentModeInfo_));
 
-    g_stGeneralChannelInfo.d_stTabChannelInfo =
-        (struct tdstChannelInfo_ *)CPA_MALLOC(ucMaxNbChannel * sizeof (struct tdstChannelInfo_ ));
+	g_stGeneralChannelInfo.d_stTabChannelInfo = (struct tdstChannelInfo_ *) CPA_MALLOC (ucMaxNbChannel * sizeof (struct tdstChannelInfo_ ));
 
-    for (ucI = 0; ucI < C_ucNbOfMaxModule; ucI++) {
-        g_a_p_stMmgModuleBlocksInfo[ucI] = NULL;
-    }
+	g_stGeneralChannelInfo.ucMAxNbChannel = ucMaxNbChannel;
+	g_stGeneralChannelInfo.ucNbchannelUsed = 1;
 
-    g_stGeneralChannelInfo.ucMAxNbChannel = ucMaxNbChannel;
-    g_stGeneralChannelInfo.ucNbchannelUsed = 1;
-
-    Mmg_MCreateCriticalSection();
+	for (ucI=0; ucI<C_ucNbOfMaxModule; ucI++) {
+			g_a_p_stMmgModuleBlocksInfo[ucI] = NULL;
+	}
+	Mmg_MCreateCriticalSection();
 }
 
 /* 0x00443420 */

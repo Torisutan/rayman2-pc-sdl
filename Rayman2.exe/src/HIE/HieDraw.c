@@ -28,6 +28,7 @@
 #include "SPO/HieDrw.h"
 #include "SPO/HieDraw.h"
 #include "GLI/GLI_Defn.h"
+#include "PRF.h"
 
 POS_tdstCompletePosition *g_p_stCurrentInCamCoordsMatrix;   /* 0x00514D64 */
 
@@ -81,7 +82,7 @@ void HIE_fn_vSendStaticWorldToViewport(GLD_tdxHandleToViewportAttributes _hVpt,
                                         long _lCullingResult)
 {
     ACP_tdxIndex i;
-    HIE_tdstSuperObject *hChild;
+    HIE_tdxHandleToSuperObject	hChild;
     long lCullingResult;
     GEO_tdxHandleToParallelBox hParallelBox;
     MTH3D_tdstVector *p_stBdvMinPoint, *p_stBdvMaxPoint;
@@ -89,8 +90,14 @@ void HIE_fn_vSendStaticWorldToViewport(GLD_tdxHandleToViewportAttributes _hVpt,
 
     _DrawMask &= HIE_fn_lGetSuperObjectDrawMask(_hSprObj);
 
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+
     HIE_fn_vPushMatrix(_hSprObj);
     HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
+
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 
     if (_lCullingResult != GEO_C_lCullingOut)
     {
@@ -137,8 +144,14 @@ void HIE_fn_vSendStaticWorldToViewport(GLD_tdxHandleToViewportAttributes _hVpt,
         }
     }
 
-    HIE_fn_vPopMatrix();
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+
+    HIE_fn_vPopMatrix ();
     HIE_fn_vPopOnCameraMatrixStack();
+
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 }
 
 void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _hVpt,
@@ -149,7 +162,12 @@ void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _h
     GLI_tdxHandleToLight hLight;
 
     if (HIE_fn_SO_bIsSuperimposed(_hSprObj))
-        return;
+        {
+            return ;
+        }
+
+        PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+        PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
     HIE_fn_vPushMatrix(_hSprObj);
     HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
@@ -179,6 +197,8 @@ void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _h
 
     HIE_fn_vPopMatrix();
     HIE_fn_vPopOnCameraMatrixStack();
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 }
 
 void HIE_vSetCharactereRLI ( unsigned char ucNbRLI, unsigned char ucIndex1, unsigned char ucIndex2, MTH_tdxReal xPercent);
@@ -215,8 +235,8 @@ void HIE_fn_vSendCharacterToViewport
 )
 {
     ACP_tdxIndex                        i;
-    HIE_tdstSuperObject                 *hChild;
-    void                                *hLight;
+    HIE_tdxHandleToSuperObject			hChild;
+    GLI_tdxHandleToLight				hLight;
     GEO_tdxHandleToBoundingSphere       hBoundingSphere = NULL;
     ACP_tdxBool                         bCanComputeLight , bDisplayed , bOnPlatform;
     MTH_tdxReal                         xTransparencyZoneLevel,xTransparencyZoneMax,xMaxZone,xMinZone;
@@ -246,6 +266,8 @@ void HIE_fn_vSendCharacterToViewport
         fn_vStandardGameSetUselessCulling(hStdGame,FALSE);
         return;
     }
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
     bOnPlatform = FALSE;
 
@@ -263,6 +285,8 @@ void HIE_fn_vSendCharacterToViewport
     HIE_fn_vPushMatrix (_hSprObj);
 #endif
     HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 
     hBoundingSphere = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(_hSprObj);
     if (hBoundingSphere)
@@ -324,8 +348,11 @@ void HIE_fn_vSendCharacterToViewport
 
     fn_vStandardGameSetCustomBits(M_GetMSHandle(_hSprObj,StandardGame), ulCustomBit);
 
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+
     if( bDisplayed && (HIE_M_lGetNumberOfChildren(_hSprObj) > 0) )
     {
+        PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
 
         ucNbRLIUse = fn_ucGetNumberOfRLIFromCharacter (_hSprObj, &ucIndex1, &ucIndex2, &xPercent) ;
         HIE_vSetCharactereRLI ( ucNbRLIUse, ucIndex1, ucIndex2, xPercent ) ;
@@ -358,10 +385,15 @@ void HIE_fn_vSendCharacterToViewport
             GLI_vResetTableOfActiveLightsForChar((char)(bCanComputeLight != 0));
         }
 
+        PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
+        PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+
         HIE_M_ForEachChildOf(_hSprObj, hChild, i)
         if (HIE_fn_ulGetSuperObjectType(hChild)!=HIE_C_ulActor)
             HIE_fn_vSendCharacterModulesToViewPort(_hVpt, hChild, _DrawMask );
 
+        PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+        PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
         if ( ucNbRLIUse > 0 )
         {
             GLI_xSetViewportLightsOnOff(1);
@@ -373,6 +405,7 @@ void HIE_fn_vSendCharacterToViewport
 
         HIE_vSetCharactereRLI ( 0, 0, 0, 0 ) ;
 
+        PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
     }
 
     if( ulCustomBit & GAM_C_CustBitUsesTransparencyZone )
@@ -382,6 +415,8 @@ void HIE_fn_vSendCharacterToViewport
         HIE_fn_SO_vSetFlags(_hSprObj, ulFlags);
         HIE_fn_vSetSuperObjectDrawMask(_hSprObj , ulDrawMask );
     }
+
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
 #if !defined(U64_NO_PUSH_MATRIX)
     HIE_fn_vPopMatrix();
@@ -395,7 +430,8 @@ void HIE_fn_vSendCharacterToViewport
 #endif
         HIE_fn_vPopOnCameraMatrixStack();
     }
-
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 }
 
 void HIE_fn_hFindAllMirrorsInHierarchy(GLD_tdxHandleToViewportAttributes hVpt, HIE_tdstSuperObject *hSprObj,
@@ -494,7 +530,7 @@ void HIE_fn_vSendSPOToFixViewport
 )
 {
     ACP_tdxIndex                        i;
-    HIE_tdstSuperObject                 *hChild;
+    HIE_tdxHandleToSuperObject          hChild;
     GLI_tdxHandleToLight                hLight;
     GEO_tdxHandleToBoundingSphere       hBoundingSphere = NULL;
     ACP_tdxBool                         bDisplayed;
@@ -504,15 +540,20 @@ void HIE_fn_vSendSPOToFixViewport
     unsigned char                       ucIndex1, ucIndex2, ucNbRLIUse ;
     MTH_tdxReal                         xPercent ;
 
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+
     HIE_fn_vPushMatrix (_hSprObj);
 
     HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
+
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
 
     if ( HIE_fn_ulGetSuperObjectType(_hSprObj) == HIE_C_ulActor )
     {
         if( HIE_M_lGetNumberOfChildren(_hSprObj) > 0)
         {
-
             MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(_hSprObj,StandardGame);
 
             hBoundingSphere = (GEO_tdxHandleToBoundingSphere)HIE_fn_hGetSuperObjectBoundingVolume(_hSprObj);
@@ -536,7 +577,7 @@ void HIE_fn_vSendSPOToFixViewport
                 ulCustomBit &= ~GAM_C_CustBitOutOfVisibility;
                 bDisplayed = TRUE;
 
-                fn_vStandardGameSetUselessCulling(hStdGame,TRUE);
+                fn_vStandardGameSetUselessCulling(hStdGame, TRUE);
 
             }
             else
@@ -545,18 +586,24 @@ void HIE_fn_vSendSPOToFixViewport
                 ulCustomBit |= GAM_C_CustBitOutOfVisibility;
                 bDisplayed = FALSE;
 
-                fn_vStandardGameSetUselessCulling(hStdGame,FALSE);
+                fn_vStandardGameSetUselessCulling(hStdGame, FALSE);
 
             }
 
-            fn_vStandardGameSetCustomBits(hStdGame,ulCustomBit);
+            fn_vStandardGameSetCustomBits(hStdGame, ulCustomBit);
+
+            PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
 
             if(bDisplayed)
             {
+                PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
 
                 SPO_M_UpdateLightsBeforeSending(_hSprObj , hLight , _hVpt);
                 ucNbRLIUse = fn_ucGetNumberOfRLIFromCharacter (_hSprObj, &ucIndex1, &ucIndex2, &xPercent) ;
                 HIE_vSetCharactereRLI ( ucNbRLIUse, ucIndex1, ucIndex2, xPercent ) ;
+
+                PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
+                PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
 
                 HIE_M_ForEachChildOf(_hSprObj, hChild, i)
                 if (HIE_fn_ulGetSuperObjectType(hChild)!=HIE_C_ulActor)
@@ -565,32 +612,41 @@ void HIE_fn_vSendSPOToFixViewport
                     HIE_fn_vSendSPOToFixViewport(_hVpt, hChild, _DrawMask , _lCullingResult);
                 }
 
+                PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
+                PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
+
                 SPO_M_UpdateLightsAfterSending(_hSprObj , hLight , _hVpt);
                 HIE_vSetCharactereRLI(0, 0, 0, 0) ;
-
+                PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
             }
         }
         else
         {
-
+            PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
         }
     }
     else
     {
+        PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
+        PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
 
         _DrawMask &= HIE_fn_lGetSuperObjectDrawMask(_hSprObj);
         if ( HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden( _hSprObj ) )
-            fn_vSendOneModuleToViewPort(_hVpt ,_hSprObj, _DrawMask);
+            fn_vSendOneModuleToViewPort(_hVpt ,_hSprObj , _DrawMask);
 
         HIE_M_ForEachChildOf(_hSprObj, hChild, i)
         if ( HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor )
             HIE_fn_vSendSPOToFixViewport(_hVpt, hChild, _DrawMask, _lCullingResult);
 
+        PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
     }
+
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
     HIE_fn_vPopMatrix ();
     HIE_fn_vPopOnCameraMatrixStack();
-
+    PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+    PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendFix );
 }
 
 extern HIE_tdxHandleToSuperObject	gd_hFixSPO[HIE_C_MaxNumberOfSPOInTheFix] ;

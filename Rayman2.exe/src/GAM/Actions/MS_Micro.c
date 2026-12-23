@@ -61,7 +61,7 @@ void fn_vMicroAlloc(struct tdstEngineObject_ *p_stObject)
 
 		MTH3D_M_vSetVectorElements(&stI, MTH_C_ZERO, MTH_C_ONE, MTH_C_ZERO);
 	}
-	POS_fn_vSetRotationMatrix(((MS_tdxHandleToMicro)p_stObject->h_Micro)->hMicroMatrix, &stI, &stJ, &stK);
+	POS_fn_vSetRotationMatrix(p_stObject->h_Micro->hMicroMatrix, &stI, &stJ, &stK);
 
 }
 
@@ -162,7 +162,7 @@ long __cdecl RetMicroSonoreX(SND_tdxHandle indice)
     struct tdstEngineObject_ *p_Object = fn_hReturnHandleMicroFromIndex(indice);
     struct HIE_tdstSuperObject_ *hSuperObj = M_GetSuperObject(p_Object);
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
-    return (long)(stVertex.xX * 65536.0f);
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xX));
 }
 long __cdecl RetMicroSonoreY(SND_tdxHandle indice)
 {
@@ -170,7 +170,7 @@ long __cdecl RetMicroSonoreY(SND_tdxHandle indice)
     struct tdstEngineObject_ *p_Object = fn_hReturnHandleMicroFromIndex(indice);
     struct HIE_tdstSuperObject_ *hSuperObj = M_GetSuperObject(p_Object);
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
-    return (long)(stVertex.xY * 65536.0f);
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xY));
 }
 long __cdecl RetMicroSonoreZ(SND_tdxHandle indice)
 {
@@ -178,14 +178,14 @@ long __cdecl RetMicroSonoreZ(SND_tdxHandle indice)
     struct tdstEngineObject_ *p_Object = fn_hReturnHandleMicroFromIndex(indice);
     struct HIE_tdstSuperObject_ *hSuperObj = M_GetSuperObject(p_Object);
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObj), &stVertex);
-    return (long)(stVertex.xZ * 65536.0f);
+    return (long)M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(stVertex.xZ));
 }
 
 /* 0x00411530 */
 long __cdecl RetMicroSonoreVX(SND_tdxHandle indice)
 {
 	struct tdstEngineObject_	*p_Object;
-	struct HIE_tdstSuperObject_	*hSuperObj;
+	HIE_tdxHandleToSuperObject	hSuperObj;
 	DNM_tdstDynamics			*p_stDynamics;
 	MTH_tdxReal					xResult = MTH_C_ZERO;
 
@@ -223,7 +223,7 @@ long __cdecl RetMicroSonoreVX(SND_tdxHandle indice)
 long __cdecl RetMicroSonoreVY(SND_tdxHandle indice)
 {
 	struct tdstEngineObject_	*p_Object;
-	struct HIE_tdstSuperObject_	*hSuperObj;
+	HIE_tdxHandleToSuperObject	hSuperObj;
 	DNM_tdstDynamics			*p_stDynamics;
 	MTH_tdxReal					xResult = MTH_C_ZERO;
 
@@ -261,7 +261,7 @@ long __cdecl RetMicroSonoreVY(SND_tdxHandle indice)
 long __cdecl RetMicroSonoreVZ(SND_tdxHandle indice)
 {
 	struct tdstEngineObject_	*p_Object;
-	struct HIE_tdstSuperObject_	*hSuperObj;
+	HIE_tdxHandleToSuperObject	hSuperObj;
 	DNM_tdstDynamics			*p_stDynamics;
 	MTH_tdxReal					xResult = MTH_C_ZERO;
 

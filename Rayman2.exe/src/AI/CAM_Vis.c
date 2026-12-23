@@ -650,7 +650,7 @@ void CAM_fn_vFillVectorArray(CAM_tdstUpdateCamera *_p_stStruct, char _cMode)
 	unsigned long							ulCounter, ulMax, ulAngle;
 	struct tdstInternalStructurCineinfo_	stTemp;
 	CAM_tdstUpdateCamera					stStruct;
-	int										eState;
+	enum e_ucCameraStates_					eState;
 
 	CAM_fn_vInitCameraStructure(_p_stStruct->hSuperObjCamera, &stStruct);
 	stStruct.hCineinfoWork = &stTemp;

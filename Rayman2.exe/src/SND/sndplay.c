@@ -124,14 +124,14 @@ SND_tdxHandle __cdecl pre_associe_snd(void)
 
 void __cdecl desassocie_snd(SND_tdxHandle voice)
 {
-    voice_description *pDesc = (voice_description *)voice;
+	voice_description *pDesc = (voice_description *)voice;
 
-    if (pDesc->pbValid != NULL)
-    {
-        *(pDesc->pbValid) = 0;
-        pDesc->pbValid = NULL;
-    }
-    pDesc->bFree = 1;
+	if (pDesc->pbValid != NULL)
+	{
+		*(pDesc->pbValid) = FALSE;
+		pDesc->pbValid = NULL;
+	}
+	pDesc->bFree = TRUE;
 }
 
 void __cdecl invalidate_ptrvalid_snd(SND_tdxHandle voice)
@@ -410,7 +410,7 @@ SndBool __cdecl SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk* disk,tdstBlockRe
 	        return(SND_fn_bLoadResBinaryRandom(disk,mem,pDataBloc));
 	        break;
 	default:
-	        SND_fn_vDisplayError(E_uwSndInvalidTypeOfResource, "");
+	        SND_M_DisplayError(E_uwSndInvalidTypeOfResource,"");
 	        return FALSE;
 	        break;
 	}
@@ -580,7 +580,7 @@ void pre_initSnd(void)
 
     for (i = 0; i < NB_VOICE_MAX; i++)
     {
-        voice_snd[i].bFree = 1;
+        voice_snd[i].bFree = TRUE;
     }
     for (i = 0; i < SND_C_NB_INDEXED_REQUESTS; i++)
     {
@@ -658,7 +658,7 @@ SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,struct _SoundParam* par,long prio,SN
 		voice_sxd = (SND_tdxHandle)SND_PC_fn_lPlaySplit(res, par, prio, (void *)fn_callback, par_callback, &((voice_description*)pre_voice_snd)->bValid);
 		break;
 	case TYPE_THEME:
-		voice_sxd = SND_fn_lPlayTheme(C_PLAY_FAILED, res, par, prio, (void *)fn_callback, par_callback, &((voice_description*)pre_voice_snd)->bValid);
+		voice_sxd = SND_fn_lPlayTheme(C_PLAY_FAILED, res, par, prio, fn_callback, par_callback, &((voice_description*)pre_voice_snd)->bValid);
 		break;
 	case TYPE_RANDOM:
 		voice_sxd = SND_fn_lPlayRandom(res, par, prio, (void *)fn_callback, par_callback);
@@ -666,12 +666,10 @@ SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,struct _SoundParam* par,long prio,SN
 	case TYPE_SWITCH:
 		voice_sxd = SND_fn_lPlaySwitch(res, par, prio, (void *)fn_callback, par_callback);
 		break;
-	case TYPE_INVALID:
-	case TYPE_SWITCH_OLD:
 	case TYPE_THEME_OLD:
-	case TYPE_THEME_OLD2:
+	case TYPE_SWITCH_OLD:
 	default:
-		SND_M_DisplayError(E_uwSndInvalidTypeOfResource, "");
+		SND_M_DisplayError(E_uwSndInvalidTypeOfResource, "Unhandled resource type");
 		voice_sxd = C_PLAY_FAILED;
 		break;
 	}
@@ -804,9 +802,7 @@ void __cdecl SND_fn_vDesInitSnd(void)
     }
 #endif
     if (g_iInitSxd == C_INIT_OK)
-    {
-        SND_fn_vDesInitSxd();
-    }
+    SND_fn_vDesInitSxd();
 }
 
 /* 0x004581E0 */
@@ -1000,6 +996,7 @@ void __cdecl SND_fn_vStopTransitionSnd(SND_tdxHandle voice)
         }
     }
     desassocie_snd(voice);
+    return;
 }
 
 void __cdecl SND_fn_vResumeTransitionSnd(SND_tdxHandle voice)

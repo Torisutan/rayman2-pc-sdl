@@ -123,7 +123,7 @@ SND_tdxHandle SND_fn_lPlayRandom(tduRefRes num_res,struct _SoundParam *par,long 
 	random_voice *pstRandomVoice;
 	SoundParam	stSoundParam;
 
-	pstRandomVoice=(random_voice *)SND_fn_pvMallocSndEx(E_ucSndBlockMain,sizeof(random_voice));
+	pstRandomVoice = SND_fn_pvMallocSndEx(E_ucSndBlockMain,sizeof(random_voice));
 	pstRandomVoice->bValid=TRUE;
 	pstRandomVoice->res=num_res;
 

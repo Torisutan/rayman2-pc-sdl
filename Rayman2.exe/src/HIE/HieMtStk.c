@@ -54,7 +54,7 @@ ACP_tdxBool HIE_fn_bLoadIdentity(void)
 	HIE_g_a_hMatrixStack[HIE_g_lNbMatrixInStack] = HIE_g_a_hMatrixStack[0];
 	HIE_g_lNbMatrixInStack++;
 	HIE_M_vUpdateStack();
-	return 1;
+	return OK;
 }
 
 ACP_tdxBool HIE_fn_bPopMatrix(void)
@@ -64,7 +64,7 @@ ACP_tdxBool HIE_fn_bPopMatrix(void)
 
 	HIE_g_lNbMatrixInStack--;
 	HIE_M_vUpdateStack();
-	return 1;
+	return OK;
 }
 
 ACP_tdxBool HIE_fn_bStoreMatrix( GEO_tdxHandleToMatrix _hMatrix )
@@ -76,7 +76,7 @@ ACP_tdxBool HIE_fn_bStoreMatrix( GEO_tdxHandleToMatrix _hMatrix )
 
 	HIE_g_lNbMatrixInStack++;
 	HIE_M_vUpdateStack();
-	return 1;
+	return OK;
 }
 
 extern POS_tdstCompletePosition  *g_p_stCurrentInCamCoordsMatrix;   /* 0x00514D64 */
@@ -106,11 +106,11 @@ ACP_tdxBool HIE_fn_bPushOnCameraMatrixStack( GEO_tdxHandleToMatrix _hMatrix )
 		return 0;
 
 	POS_fn_vMulMatrixMatrix( &HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack] , &HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack-1]
-																					    ,  (POS_tdstCompletePosition *)_hMatrix );
+																						,  _hMatrix );
 	HIE_g_lNbMatrixInCameraStack++;
 	HIE_M_vUpdateCameraMatrixStack();
 
-	return 1;
+	return OK;
 }
 
 ACP_tdxBool HIE_fn_bPopOnCameraMatrixStack(void)
@@ -121,5 +121,5 @@ ACP_tdxBool HIE_fn_bPopOnCameraMatrixStack(void)
 	HIE_g_lNbMatrixInCameraStack--;
 	HIE_M_vUpdateCameraMatrixStack();
 
-	return 1;
+	return OK;
 }

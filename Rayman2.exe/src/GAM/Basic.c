@@ -133,12 +133,11 @@ tdeEngineMode fn_eGetEngineMode(void)
 /* 0x00404C70 */
 long __cdecl fn_lAToI(char *szString)
 {
-
-    if ((szString[0]<'0'&&szString[0]>'9')&&szString[0]!='+'&&szString[0]!='-')
-    {
-        M_GameFatalError(E_uwGameAToIBadEntry);
-    }
-    return atoi(szString);
+	if ((szString[0]<'0'&&szString[0]>'9')&&szString[0]!='+'&&szString[0]!='-')
+	{
+		M_GameFatalError(E_uwGameAToIBadEntry);
+	}
+	return (atoi(szString));
 }
 
 void fn_vInitAndRegisterAllScriptSections(void)
@@ -152,7 +151,7 @@ void fn_vSetFirstLevelName(char *_szName)
 
 char *fn_p_szGetFirstLevelName(void)
 {
-    return g_stEngineStructure.szFirstLevelName;
+	return(g_stEngineStructure.szFirstLevelName);
 }
 
 void fn_vSetLevelName(char *_szName)
@@ -161,7 +160,7 @@ void fn_vSetLevelName(char *_szName)
 
     strcpy(g_stEngineStructure.szLevelName, _szName);
     p_cDelimiter = strchr(g_stEngineStructure.szLevelName, '$');
-    if (p_cDelimiter == NULL)
+    if(p_cDelimiter==0)
     {
         g_stEngineStructure.lSubMapNumber = 0;
     }
@@ -177,7 +176,7 @@ void fn_vSetLevelName(char *_szName)
             lSubMap = fn_lAToI(p_cDelimiter);
 
         p_cDelimiter = strchr(p_cDelimiter, '$');
-        if (p_cDelimiter == NULL)
+        if(p_cDelimiter==0)
             lEntry = 0;
         else
             lEntry = fn_lAToI(++p_cDelimiter);
@@ -188,12 +187,12 @@ void fn_vSetLevelName(char *_szName)
 
 char *fn_p_szGetLevelName(void)
 {
-    return g_stEngineStructure.szLevelName;
+	return(g_stEngineStructure.szLevelName);
 }
 
 long fn_lGetSubMapNumber(void)
 {
-    return g_stEngineStructure.lSubMapNumber;
+	return(g_stEngineStructure.lSubMapNumber);
 }
 
 void fn_vSetNextLevelName(char *_szName)
@@ -203,7 +202,7 @@ void fn_vSetNextLevelName(char *_szName)
 
 char *fn_p_szGetNextLevelName(void)
 {
-    return g_stEngineStructure.szNextLevelName;
+	return(g_stEngineStructure.szNextLevelName);
 }
 
 void fn_vFreeNextLevelName(void)
@@ -213,10 +212,10 @@ void fn_vFreeNextLevelName(void)
 
 unsigned char fn_bIsNextLevelNameValid(void)
 {
-    if (g_stEngineStructure.szNextLevelName[0] == 0)
-        return 0;
-    else
-        return 1;
+	if (g_stEngineStructure.szNextLevelName[0]==0)
+		return(FALSE);
+	else
+		return(TRUE);
 }
 
 unsigned char GAM_fn_bIsSlotValid(short _wSlotdId)
@@ -390,14 +389,9 @@ void __cdecl fn_vCreateFixViewPort(short _hDevice)
 	g_stEngineStructure.stFixViewportAttr.iOffsetPosX = 0;
 	g_stEngineStructure.stFixViewportAttr.iOffsetPosY = 0;
 
-	if (!GLD_bCreateViewport(_hDevice,&g_stEngineStructure.stFixViewportAttr,&g_stEngineStructure.hGLDFixViewport)) {
-		Erm_M_ClearLastError(C_ucErmDefaultChannel);
-		Erm_M_UpdateLastError(Game, C_ucErmDefaultChannel, E_uwGameCantCreateFixViewPort, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
-	}
-	if (!GLD_bGiveSpecificAttributesToViewport(_hDevice,g_stEngineStructure.hGLDFixViewport,&g_stEngineStructure.stFixAttributes3D)) {
-		Erm_M_ClearLastError(C_ucErmDefaultChannel);
-		Erm_M_UpdateLastError(Game, C_ucErmDefaultChannel, E_uwGameCantCreateFixViewPort, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
-	}
+	if (!GLD_bCreateViewport(_hDevice,&g_stEngineStructure.stFixViewportAttr,&g_stEngineStructure.hGLDFixViewport)) M_GameFatalError(E_uwGameCantCreateFixViewPort);
+	  if (!GLD_bGiveSpecificAttributesToViewport(_hDevice,g_stEngineStructure.hGLDFixViewport,&g_stEngineStructure.stFixAttributes3D))
+		  M_GameFatalError(E_uwGameCantCreateFixViewPort);
 
 	GLD_bGetViewportAttributes(_hDevice,g_stEngineStructure.hGLDFixViewport,&g_stEngineStructure.stFixViewportAttr);
 
@@ -454,7 +448,7 @@ void fn_vReputGameViewportCamera(void)
 /* 0x00405480 */
 void fn_vCreateGameViewPortCamera(void)
 {
-	GLI_xCreateCamera ((GLI_tdstCamera **)&g_stEngineStructure.p_stGameViewportCamera,GLI_C_lPersCamWithoutDistorsion);
+	GLI_xCreateCamera (&g_stEngineStructure.p_stGameViewportCamera,GLI_C_lPersCamWithoutDistorsion);
 	GLI_xSetCameraAspectAndRatio (g_stEngineStructure.p_stGameViewportCamera, MTH_M_xConstFloatToReal(1.5f), MTH_M_xConstFloatToReal(0.75f));
 	GLI_xSetViewportCamera( g_stEngineStructure.hGLDDevice,g_stEngineStructure.hGLDViewport,g_stEngineStructure.p_stGameViewportCamera);
 }
@@ -580,7 +574,7 @@ LAB_SetNextLevel:
 /* 0x00405810 */
 void GAM_fn_vSetEngineInFixMode(void)
 {
-    GEO_xSelectMemoryChannel(1);
+    GEO_xSelectMemoryChannel(ACP_FixMemoryChannel);
     GAM_fn_vSetGameMemoryInFix();
     AI_fn_vAIUseFixMemory();
     SAI_fn_vSAIUseFixMemory();
@@ -590,7 +584,7 @@ void GAM_fn_vSetEngineInFixMode(void)
 void __cdecl GAM_fn_vSetEngineInLevelMode(void)
 {
 
-    GEO_xSelectMemoryChannel(2);
+    GEO_xSelectMemoryChannel(ACP_LevelMemoryChannel);
     GAM_fn_vSetGameMemoryInLevel();
     AI_fn_vAIUseLevelMemory();
     SAI_fn_vSAIUseLevelMemory();
@@ -806,7 +800,7 @@ void fn_vSetEngineInPaused(void)
 
 void fn_vResetEngineFromPaused(void)
 {
-    g_stEngineStructure.bEngineIsInPaused = 0;
+    g_stEngineStructure.bEngineIsInPaused=FALSE;
     HIE_gs_lCurrentFrame = g_lCurrentFrameSave;
 
     fn_vLoadEngineClock();
@@ -814,5 +808,5 @@ void fn_vResetEngineFromPaused(void)
 
 unsigned char fn_bIsEngineInPause(void)
 {
-    return g_stEngineStructure.bEngineIsInPaused;
+	return(g_stEngineStructure.bEngineIsInPaused);
 }

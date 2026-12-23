@@ -204,7 +204,9 @@ ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI (GEO_tdxHandleToVisualSet hVisualS
 																							 unsigned char ucIndex2,
 																							 ACP_tdxIndex xNumISILOD,
 																							 MTH_tdxReal xPercent) {
-	ACP_tdxHandleToRadiosity hRLI1, hRLI2 ;
+	ACP_tdxHandleToRadiosity hRad, hRLI1, hRLI2 ;
+
+	hRad = NULL ;
 
 	if ( ucIndex1 < hVisualSet->lNumberOfRLI && ucIndex2 < hVisualSet->lNumberOfRLI ) {
 		hRLI1 = hVisualSet->d_hRLI[ucIndex1] ;
@@ -212,5 +214,5 @@ ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI (GEO_tdxHandleToVisualSet hVisualS
 
 		return ISI_hComputeBlendRLI ( hRLI1, hRLI2, xNumISILOD, xPercent ) ;
 	}
-	return NULL ;
+	return (hRad) ;
 }

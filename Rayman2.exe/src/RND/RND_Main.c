@@ -81,12 +81,10 @@ void __cdecl RND_fn_vRemapRandomTable(void)
             RND_g_stRandomStructure.ulMaxValueInTable = RND_g_stRandomStructure.p_ulTable[i];
     }
 
-    RND_g_stRandomStructure.ulMaxValueInTable += 1;
-    RND_g_stRandomStructure.xInverseMaxValueInTable =
-        1.0f / (float)RND_g_stRandomStructure.ulMaxValueInTable;
+    RND_g_stRandomStructure.ulMaxValueInTable ++;
+    RND_g_stRandomStructure.xInverseMaxValueInTable = MTH_M_xDiv(MTH_C_ONE * MTH_C_ONE, MTH_M_xLongToReal(RND_g_stRandomStructure.ulMaxValueInTable));
 
-    memset(&RND_g_stRandomStructure.a_ulIndex[0], 0,
-           RND_C_MaxIndex * sizeof(unsigned long));
+       memset( RND_g_stRandomStructure.a_ulIndex, 0, RND_C_MaxIndex*sizeof(unsigned long) );
 }
 
 /* 0x00449BE0 */

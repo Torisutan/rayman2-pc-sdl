@@ -154,63 +154,64 @@ unsigned char RetObjetSonoreREVERBAnim(long indice)
 /* 0x0040A0A0 */
 void __cdecl RetObjetSonoreExtraCoefAnim(SND_tdxHandle indice, SND_tduRefEvt evt, long *pitch, long *pan, long *vol)
 {
-    DNM_tdstDynamics *p_stDynamics;
-    MTH3D_tdstVector stVertex;
-    long rTmpPitch, rTmpVol, rTmpPan;
+	DNM_tdstDynamics *p_stDynamics;
 
-    rTmpPitch = C_SNDREAL_0;
-    for (; pitch && rTmpPitch == C_SNDREAL_0;)
-    {
-        if (!M_GetMSHandle((HIE_tdstSuperObject *)indice, Dynam))
-        {
-            *pitch = C_SNDREAL_0;
-            break;
-        }
-        if ((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdstSuperObject *)indice, Dynam))) == NULL)
-        {
-            *pitch = C_SNDREAL_0;
-            break;
-        }
+	MTH3D_tdstVector stVertex;
+	SndReal rTmpPitch, rTmpVol, rTmpPan;
 
-        MTH3D_M_vCopyVector(&stVertex, DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));
+	rTmpPitch = C_SNDREAL_0;
+	for (; pitch && rTmpPitch == C_SNDREAL_0;)
+	{
+		if( !M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam) )
+		{
+			*pitch = C_SNDREAL_0;
+			break;
+		}
+		if((p_stDynamics = fn_p_stDynamGetDynamics(M_GetMSHandle((HIE_tdxHandleToSuperObject)indice,Dynam))) == NULL)
+		{
+			*pitch = C_SNDREAL_0;
+			break;
+		}
 
-        rTmpPitch = M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(MTH3D_M_xNormVector(&stVertex)));
+		MTH3D_M_vCopyVector(&stVertex,DNM_M_pDynamicsGetPreviousSpeed(p_stDynamics));
 
-        if (rTmpPitch > M_DoubleToRealSnd(200.0))
-            rTmpPitch = M_DoubleToRealSnd(200.0);
-        else
-            if (rTmpPitch < M_DoubleToRealSnd(0.1))
-                rTmpPitch = M_DoubleToRealSnd(0.1);
-        *pitch = rTmpPitch >> 7;
-    }
+		rTmpPitch = M_Fixed1616ToRealSnd(MTH_M_xRealToFixed16_16(MTH3D_M_xNormVector(&stVertex)));
 
-    rTmpVol = C_SNDREAL_0;
-    for (; vol && rTmpVol ==  C_SNDREAL_0;)
-    {
+		if (rTmpPitch > M_DoubleToRealSnd(200.0))
+			rTmpPitch = M_DoubleToRealSnd(200.0);
+		else
+			if (rTmpPitch < M_DoubleToRealSnd(0.1))
+				rTmpPitch = M_DoubleToRealSnd(0.1);
+		*pitch = rTmpPitch >> 7;
+	}
 
-        rTmpVol = C_SNDREAL_1;
+	rTmpVol = C_SNDREAL_0;
+	for (; vol && rTmpVol ==  C_SNDREAL_0;)
+	{
 
-        if (rTmpVol > M_DoubleToRealSnd(127.0))
-            rTmpVol = M_DoubleToRealSnd(127.0);
-        else
-            if (rTmpVol < C_SNDREAL_0)
-                break;
-        *vol = rTmpVol;
-    }
+		rTmpVol = C_SNDREAL_1;
 
-    rTmpPan = C_SNDREAL_0;
-    for (; pan && rTmpPan ==  C_SNDREAL_0;)
-    {
+		if (rTmpVol > M_DoubleToRealSnd(127.0))
+			rTmpVol = M_DoubleToRealSnd(127.0);
+		else
+			if (rTmpVol < C_SNDREAL_0)
+				break;
+		*vol = rTmpVol;
+	}
 
-        rTmpPan = C_SNDREAL_1;
+	rTmpPan = C_SNDREAL_0;
+	for (; pan && rTmpPan ==  C_SNDREAL_0;)
+	{
 
-        if (rTmpPan > M_DoubleToRealSnd(127.0))
-            rTmpPan = M_DoubleToRealSnd(127.0);
-        else
-            if (rTmpPan < C_SNDREAL_0)
-                break;
-        *pan = rTmpPan;
-    }
+		rTmpPan = C_SNDREAL_1;
+
+		if (rTmpPan > M_DoubleToRealSnd(127.0))
+			rTmpPan = M_DoubleToRealSnd(127.0);
+		else
+			if (rTmpPan < C_SNDREAL_0)
+				break;
+		*pan = rTmpPan;
+	}
 }
 
 /* 0x0040A180 */
@@ -219,22 +220,22 @@ long __cdecl RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto)
     long eTypeId = toto;
     HIE_tdstSuperObject *hCharacter;
 
-    hCharacter = (HIE_tdstSuperObject *)indice;
+    hCharacter = (HIE_tdxHandleToSuperObject)indice;
     switch (eTypeId)
     {
 
     case SIF_C_MATERIAL_INFO:
         {
             DNM_tdstReport   *p_stReport;
-            DNM_tdstDynamics *p_stDynamics;
-            unsigned long     ulSurfState;
-            DNM_tdstObstacle *p_stObstacle;
+            struct DNM_stDynamics * p_stDynamics;
+            unsigned long ulSurfState;
+            DNM_tdstObstacle * p_stObstacle;
             GMT_tdxHandleToGameMaterial hGMT;
 
-            if (M_GetMSHandle(hCharacter, Dynam))
+            if( M_GetMSHandle(hCharacter,Dynam) )
             {
-                p_stDynamics = (DNM_tdstDynamics *)fn_p_stDynamGetDynamics(
-                    M_GetMSHandle(hCharacter, Dynam));
+               p_stDynamics = fn_p_stDynamGetDynamics(
+                  M_GetMSHandle(hCharacter,Dynam));
                 if (!p_stDynamics)
                     return 0;
                 p_stReport = DNM_M_p_stDynamicsGetReport(p_stDynamics);
@@ -289,30 +290,27 @@ long __cdecl RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto)
 /* 0x0040A1F0 */
 int __cdecl RetObjetSonoreLinkAnim(SND_tdxHandle objet, SND_tdxHandle micro)
 {
-    HIE_tdstSuperObject *hObjectSector;
-    HIE_tdstSuperObject *hSuperObj;
-    HIE_tdstSuperObject *hMicroSector;
-    SECT_tdxHandleOfElementLstSoundInteraction hSoundList;
+    HIE_tdxHandleToSuperObject hObjectSector,hMicroSector,hSuperObj;
     unsigned long ulI;
+    SECT_tdxHandleOfElementLstSoundInteraction hSoundList;
 
-    hObjectSector = fn_h_SectInfoGetCurrentSector(
-        M_GetMSHandle((HIE_tdstSuperObject *)objet, SectInfo));
+    hObjectSector=fn_h_SectInfoGetCurrentSector( M_GetMSHandle(((HIE_tdxHandleToSuperObject)objet),SectInfo) );
     hSuperObj = M_GetSuperObject(fn_hReturnHandleMicroFromIndex(micro));
 
     if ((void *)objet == g_stEngineStructure.g_hMainActor)
-        return 1;
+        return TRUE;
 
     hMicroSector = fn_h_SectInfoGetCurrentSector(
         M_GetMSHandle(hSuperObj, SectInfo));
     if (hObjectSector == hMicroSector)
-        return 1;
+        return TRUE;
+     SECT_M_ForEachSoundNodeInSoundInteractionList(hMicroSector,hSoundList,ulI)
+     {
 
-    SECT_M_ForEachSoundNodeInSoundInteractionList(hMicroSector, hSoundList, ulI)
-    {
-        if (SECT_GetSectorInSoundList(hSoundList) == hObjectSector)
-            return (SCT_fn_lGetVolumeInSoundList(hSoundList) != C_MSMicro_MinVolume);
-    }
-    return 1;
+        if( SECT_GetSectorInSoundList(hSoundList)==hObjectSector )
+           return (SCT_fn_lGetVolumeInSoundList(hSoundList)!=C_MSMicro_MinVolume);
+     }
+     return TRUE;
 }
 /* 0x0040A280 */
 void __cdecl RetObjetInfoAnim(HIE_tdstSuperObject *hObj, char *pszBuffer, int iSize)
@@ -426,6 +424,7 @@ void __cdecl fn_lInitSoundForAnim(void)
     SND_fn_vSetRollOffFunctionForTypeSound(g_lSoundObjectTypeAnim,fn_bRetRollOffFactor);
 
 	memset (ga_pstBlockEventSlotMemory , 0 ,GAM_C_NBLOCKEVENTSLOTNUMBER * sizeof(SND_tdstBlockEvent*));
+	return;
 }
 
 /* 0x0040A5A0 */

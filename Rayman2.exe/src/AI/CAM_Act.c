@@ -113,89 +113,90 @@ void fnv_TurnAWithB
 tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObjPerso,
                                                  tdstNodeInterpret *p_stTree)
 {
-    MS_tdxHandleToCineinfo  hCineinfo;
-    MTH3D_tdstVector        stTempVector;
-    enum tdeMetaActionId_   eMetaActionId = (enum tdeMetaActionId_) M_eMetaActionIdInterpret(p_stTree - 1);
-    tdstGetSetParam      stParam;
 
-    hCineinfo = M_GetMSHandle(p_SuperObjPerso, Cineinfo);
+	MS_tdxHandleToCineinfo	hCineinfo;
+	MTH3D_tdstVector		stTempVector;
+	enum tdeMetaActionId_	eMetaActionId = M_eMetaActionIdInterpret(p_stTree-1);
+	tdstGetSetParam			stParam;
 
-    M_GetMSHandle(p_SuperObjPerso, StandardGame)->ulCustomBits |= 0x8000;
+	hCineinfo = M_GetMSHandle(p_SuperObjPerso, Cineinfo);
 
-    MTH3D_M_vSetVectorElements(&stTempVector, MTH_C_ZERO, MTH_C_ZERO, MTH_C_ONE);
-    switch(eMetaActionId)
-    {
-    case eMetaAction_CamCineMoveAToBTgtC:
-    case eMetaAction_CamCineMoveAToBTgtAC:
-    case eMetaAction_CamCinePosAMoveTgtBToC:
+	M_GetMSHandle(p_SuperObjPerso, StandardGame)->ulCustomBits |= 0x8000;
 
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamp_stVertex(2, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamlValue(3, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
+	MTH3D_M_vSetVectorElements(&stTempVector, MTH_C_ZERO, MTH_C_ZERO, MTH_C_ONE);
+	switch(eMetaActionId)
+	{
+	case eMetaAction_CamCineMoveAToBTgtC:
+	case eMetaAction_CamCineMoveAToBTgtAC:
+	case eMetaAction_CamCinePosAMoveTgtBToC:
 
-        fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
-        CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0, p_SuperObjPerso));
-        if(eMetaActionId == eMetaAction_CamCinePosAMoveTgtBToC)
-        {
-            CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso), &stTempVector);
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamp_stVertex(2, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamlValue(3, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
-            fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso));
-        }
-        else
-            CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(2, p_SuperObjPerso), &stTempVector);
-        break;
+		fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+		CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0,p_SuperObjPerso));
+		if(eMetaActionId == eMetaAction_CamCinePosAMoveTgtBToC)
+		{
+			CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1,p_SuperObjPerso), &stTempVector);
 
-    case eMetaAction_CamCinePosATgtB:
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamlValue(2, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
+			fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1,p_SuperObjPerso));
+		}
+		else
+			CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(2,p_SuperObjPerso), &stTempVector);
+		break;
 
-        fn_vSetActionParamlValue(3, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
-        CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0, p_SuperObjPerso));
-        CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso), &stTempVector);
-        break;
+	case eMetaAction_CamCinePosATgtB:
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamlValue(2, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
-    case eMetaAction_CamCinePosATgtBTurnPosH:
-    case eMetaAction_CamCinePosATgtBTurnTgtH:
-    case eMetaAction_CamCinePosATgtBTurnPosV:
-    case eMetaAction_CamCinePosATgtBTurnTgtV:
+		fn_vSetActionParamlValue(3, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+		CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0,p_SuperObjPerso));
+		CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1,p_SuperObjPerso), &stTempVector);
+		break;
 
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamxValue(2, p_SuperObjPerso, M_GetSetParam_xValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamlValue(3, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
-        M_EvalNextParameter(&stParam);
-        fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
+	case eMetaAction_CamCinePosATgtBTurnPosH:
+	case eMetaAction_CamCinePosATgtBTurnTgtH:
+	case eMetaAction_CamCinePosATgtBTurnPosV:
+	case eMetaAction_CamCinePosATgtBTurnTgtV:
 
-        fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
-        CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0, p_SuperObjPerso));
-        CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso), &stTempVector);
-        if((eMetaActionId == eMetaAction_CamCinePosATgtBTurnTgtH) || (eMetaActionId == eMetaAction_CamCinePosATgtBTurnTgtV))
-        {
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamp_stVertex(1, p_SuperObjPerso, &M_GetSetParam_stVertexValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamxValue(2, p_SuperObjPerso, M_GetSetParam_xValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamlValue(3, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
+		M_EvalNextParameter(&stParam);
+		fn_vSetActionParamlValue(4, p_SuperObjPerso, M_ReturnParam_lValue(&stParam));
 
-            fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1, p_SuperObjPerso));
-        }
-        break;
+		fn_vSetActionParamlValue(5, p_SuperObjPerso, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
+		CAM_fn_vForceCameraPos(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(0,p_SuperObjPerso));
+		CAM_fn_vForceCameraTgt(p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1,p_SuperObjPerso), &stTempVector);
+		if((eMetaActionId == eMetaAction_CamCinePosATgtBTurnTgtH) || (eMetaActionId == eMetaAction_CamCinePosATgtBTurnTgtV))
+		{
 
-    default:
-        break;
-    }
+			fn_vSetActionParamp_stVertex(0, p_SuperObjPerso, fn_p_stGetActionParamp_stVertex(1,p_SuperObjPerso));
+		}
+		break;
 
-    return p_stTree;
+	default:
+		break;
+	}
+
+	return p_stTree;
 }
 
 /* 0x0048C280 */

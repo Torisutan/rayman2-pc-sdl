@@ -61,51 +61,48 @@ unsigned long __cdecl fn_ulLightSizeOf(void)
 /* 0x004159B0 */
 void __cdecl fn_vLightAlloc(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
-    }
-    if (p_stObject->h_MSLight != NULL)
-    {
-        M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
-    }
-    p_stObject->h_MSLight = fn_h_LightRealAlloc();
-    fn_vLightInitValueSAI(p_stObject->h_MSLight);
+ if (p_stObject==NULL)
+  M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+ if (p_stObject->h_MSLight!=NULL)
+  M_GameFatalError(E_uwGameMiniStructAllocAlreadyAlloc);
+
+ p_stObject->h_MSLight = fn_h_LightRealAlloc();
+ fn_vLightInitValueSAI(p_stObject->h_MSLight);
 }
 
 MS_tdxHandleToMSLight __cdecl fn_h_LightRealAlloc(void)
 {
-    MS_tdxHandleToMSLight h_MSLight;
+	MS_tdxHandleToMSLight h_MSLight;
 
-    h_MSLight = fnp_vGameMallocInHLM(fn_ulLightSizeOf());
-    fn_vMSLightSetGiroAngle(h_MSLight, 0.0f);
-    fn_vMSLightSetOffset(h_MSLight, 0.0f, 0.0f, 0.0f);
-    fn_vMSCreateLightWithType(h_MSLight, 1);
-    h_MSLight->hLightInSector = SECT_fn_hCreateElementLstDNMLights();
-    return h_MSLight;
+	h_MSLight = (MS_tdxHandleToMSLight)M_p_GameMallocInHLM(fn_ulLightSizeOf());
+
+	fn_vMSLightSetGiroAngle(h_MSLight,0);
+	fn_vMSLightSetOffset(h_MSLight,0,0,0);
+	fn_vMSCreateLightWithType(h_MSLight,1);
+
+	h_MSLight->hLightInSector = SECT_fn_hCreateElementLstDNMLights();
+	return(h_MSLight);
 }
 
 /* 0x00415A80 */
 void __cdecl fn_vLightFree(struct tdstEngineObject_ *p_stObject)
 {
-    if (p_stObject == NULL)
-    {
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
-    }
-    if (p_stObject->h_MSLight == NULL)
-    {
-        M_GameFatalError(E_uwGameMiniStructNull);
-    }
-    fn_vLightFreeInitValueSAI(p_stObject->h_MSLight);
-    fn_vGameFreeInHLM(p_stObject->h_MSLight);
-    p_stObject->h_MSLight = NULL;
+ if (p_stObject==NULL)
+  M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+ if (p_stObject->h_MSLight==NULL)
+  M_GameFatalError(E_uwGameMiniStructNull);
+
+ fn_vLightFreeInitValueSAI(p_stObject->h_MSLight);
+ M_GameFreeInHLM(p_stObject->h_MSLight);
 }
 
 /* 0x00415B10 */
 void __cdecl fn_vLightInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
 	POS_tdstCompletePosition *p_stMatrix,stMatrix2;
-	HIE_tdstSuperObject *  hSuperObjFather;
+	HIE_tdxHandleToSuperObject  hSuperObjFather;
 
 	if (p_stObject==NULL)
 		M_GameFatalError(E_uwGameMiniStructObjectNull);
@@ -149,7 +146,7 @@ void __cdecl fn_vLightInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectT
 /* 0x00415CA0 */
 void __cdecl fn_vLightInitValueSAI(MS_tdxHandleToMSLight _h_MSLight)
 {
-    GLI_vStoreLightForInit(_h_MSLight->p_stLight, C_Light_SAIInitFlags);
+    GLI_vStoreLightForInit(_h_MSLight->p_stLight,SAI_eInitWhenPlayerDead|SAI_eInitWhenReinitTheMap|SAI_eInitWhenMapLoaded);
     SAI_fn_bInsertMTHVectorInTable((void *)&_h_MSLight->stOffsetVect, C_Light_SAIInitFlags);
     SAI_fn_bInsertMTHVectorInTable((void *)&_h_MSLight->stAngle, C_Light_SAIInitFlags);
     SAI_fn_bInsertCharInTable((void *)&_h_MSLight->bPulsing, C_Light_SAIInitFlags);
@@ -160,10 +157,10 @@ void __cdecl fn_vLightInitValueSAI(MS_tdxHandleToMSLight _h_MSLight)
     SAI_fn_bInsertCharInTable((void *)&_h_MSLight->bGiroPhare, C_Light_SAIInitFlags);
     SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->xStepGiro, C_Light_SAIInitFlags);
     SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->xGiroAngle, C_Light_SAIInitFlags);
-    SAI_fn_bInsertArrayInTable((void *)&_h_MSLight->p_stLight->xInter_Min_Pos, sizeof(MTH3D_tdstVector), C_Light_SAIInitFlags);
-    SAI_fn_bInsertArrayInTable((void *)&_h_MSLight->p_stLight->xInter_Max_Pos, sizeof(MTH3D_tdstVector), C_Light_SAIInitFlags);
-    SAI_fn_bInsertArrayInTable((void *)&_h_MSLight->p_stLight->xExter_Min_Pos, sizeof(MTH3D_tdstVector), C_Light_SAIInitFlags);
-    SAI_fn_bInsertArrayInTable((void *)&_h_MSLight->p_stLight->xExter_Max_Pos, sizeof(MTH3D_tdstVector), C_Light_SAIInitFlags);
+    SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xInter_Min_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
+    SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xInter_Max_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
+    SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xExter_Min_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
+    SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xExter_Max_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
     SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->p_stLight->xIntensity_Min, C_Light_SAIInitFlags);
     SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->p_stLight->xIntensity_Max, C_Light_SAIInitFlags);
 }
@@ -193,14 +190,24 @@ void __cdecl fn_vLightFreeInitValueSAI(MS_tdxHandleToMSLight _h_MSLight)
 /* 0x00415EE0 */
 void __cdecl fn_vLightDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    if (p_stObject == NULL)
-    {
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
-    }
-    if (p_stObject->h_MSLight == NULL)
-    {
-        M_GameFatalError(E_uwGameMiniStructNull);
-    }
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
+
+	if (p_stObject->h_MSLight==NULL)
+		M_GameFatalError(E_uwGameMiniStructNull);
+
+	switch(eObjectInit)
+	{
+	case OTI_ReinitTheMap:
+		break;
+	case OTI_MapLoaded:
+		break;
+	case OTI_AlwaysCreated:
+	case OTI_PlayerDead:
+		break;
+	default:
+		break;
+	}
 }
 
 /* 0x00415F50 */
@@ -353,34 +360,33 @@ void __cdecl fn_vMSLightGetDirection(MS_tdxHandleToMSLight h_MSLight, MTH_tdxRea
     *p_xZ=MTH3D_M_xGetZofVector(&h_MSLight->stAngle);
 }
 
-MTH_tdxReal __cdecl fn_xComputeAngleOfPerso(HIE_tdstSuperObject *pSuperObjPerso)
+MTH_tdxReal __cdecl fn_xComputeAngleOfPerso(HIE_tdstSuperObject *p_SuperObjPerso)
 {
-    MTH_tdxReal xCos, xSin, xAngle;
-    MTH3D_tdstVector p_stI, p_stJ, p_stK;
+   GLI_tdxValue xCos,xSin,xAngle;
 
-    POS_fn_vGetRotationMatrix(HIE_fn_hGetSuperObjectMatrix(pSuperObjPerso),
-                              &p_stI, &p_stJ, &p_stK);
-    xCos = MTH3D_M_xGetXofVector(&p_stI);
-    xSin = MTH3D_M_xGetYofVector(&p_stI);
+   MTH3D_tdstVector p_stI,p_stJ,p_stK;
+   POS_fn_vGetRotationMatrix(HIE_fn_hGetSuperObjectMatrix(p_SuperObjPerso),&p_stI,&p_stJ,&p_stK);
+   xCos=MTH3D_M_xGetXofVector(&p_stI);
+   xSin=MTH3D_M_xGetYofVector(&p_stI);
 
-    if (xCos != MTH_C_ZERO)
-    {
-        xAngle = MTH_M_xATan(xSin / xCos);
-        if (xCos < MTH_C_ZERO)
-            xAngle = MTH_M_xAdd(xAngle, MTH_C_Pi);
-        if (xAngle < MTH_C_ZERO)
-            xAngle = MTH_M_xAdd(xAngle, MTH_C_2Pi);
-        else if (xAngle >= MTH_C_2Pi)
-            xAngle = MTH_M_xSub(xAngle, MTH_C_2Pi);
-    }
-    else
-    {
-        if (xSin >= MTH_C_ZERO)
-            xAngle = (MTH_tdxReal)MTH_C_PiBy2;
-        else
-            xAngle = MTH_M_xNeg(MTH_C_PiBy2);
-    }
-    return xAngle;
+   if(xCos!=0)
+   {
+      xAngle=MTH_M_xATan(GLI_M_Div(xSin,xCos));
+      if(xCos<0)
+         xAngle=MTH_M_xAdd(xAngle,MTH_C_Pi);
+      if(xAngle<0)
+         xAngle=MTH_M_xAdd(xAngle,MTH_C_2Pi);
+      else if(xAngle>=MTH_C_2Pi)
+         xAngle=MTH_M_xSub(xAngle,MTH_C_2Pi);
+   }
+   else
+   {
+      if(xSin>=0)
+         xAngle=(MTH_tdxReal)MTH_C_PiBy2;
+      else
+         xAngle=MTH_M_xNeg(MTH_C_PiBy2);
+   }
+   return (xAngle);
 }
 /* 0x500374 */
 void __cdecl fn_vUpdateLight(HIE_tdstSuperObject *hSupObject)
@@ -393,11 +399,11 @@ void __cdecl fn_vUpdateLight(HIE_tdstSuperObject *hSupObject)
       MTH3D_tdstVector stTransVect,stOffsetVect;
       static MTH_tdxReal x=0,y=0,z=0;   /* 0x4A7094 */
       static MTH_tdxReal step=MTH_C_Inv5;
-      MTH_tdxReal xAnglePerso;
+      GLI_tdxValue xAnglePerso;
 
 	 xAnglePerso=fn_xComputeAngleOfPerso(hSupObject);
 	 p_stMatrix=HIE_fn_hGetSuperObjectGlobalMatrix(hSupObject);
-	 POS_fn_vCopyMatrix(&stMatrix2,p_stMatrix);
+	 GEO_M_vCopyMatrix(&stMatrix2,p_stMatrix);
 
 	 {
 		 memcpy(&stOffsetVect,fn_p_stMSLightGetOffset(M_GetEngineObject(hSupObject)->h_MSLight),sizeof(MTH3D_tdstVector));
@@ -476,101 +482,115 @@ void __cdecl fn_vUpdateLight(HIE_tdstSuperObject *hSupObject)
 /* 0x00416940 */
 GEO_tdstGeometricObject *__cdecl fn_pCreateSphere(MTH_tdxReal x, MTH_tdxReal y, MTH_tdxReal z, MTH_tdxReal xRadius)
 {
-    GEO_tdstGeometricObject *p_stSphere;
-    MTH3D_tdstVector         stCenter;
-    short                    hElement;
-    ACP_tdxHandleOfMaterial  hMaterial;
-    GEO_tdstColor            stColor;
-    GMT_tdxHandleToGameMaterial hGameMaterial;
+	GEO_tdstGeometricObject		*p_stSphere;
+	MTH3D_tdstVector			stCenter;
+	ACP_tdxHandleOfElement		hElement;
+	ACP_tdxHandleOfMaterial		hMaterial;
 
-    GEO_vCreateGeometricObject(&p_stSphere, 1, 1);
-    MTH3D_M_vSetVectorElements(&stCenter, x, y, z);
-    GEO_vSetPointOfObject(p_stSphere, &stCenter, 0);
+	GEO_tdstColor				stColor;
+	GMT_tdxHandleToGameMaterial hGameMaterial;
 
-    GEO_vCreateElementSpheres(p_stSphere, &hElement, 1);
-    GEO_vSetCenterPointOfIndexedSphere(p_stSphere, hElement, 0, 0);
-    GEO_vSetRadiusOfIndexedSphere(p_stSphere, hElement, 0, xRadius);
+	GEO_vCreateGeometricObject(&p_stSphere,1,1);
+	MTH3D_M_vSetVectorElements(&stCenter,x,y,z);
+	GEO_vSetPointOfObject(p_stSphere,&stCenter,0);
 
-    hGameMaterial = GMT_fn_hCreateGameMaterial();
-    GLI_xCreateMaterial(&hMaterial);
-    GMT_fn_vSetVisualMaterial(hGameMaterial, hMaterial);
+	GEO_vCreateElementSpheres(p_stSphere,&hElement,1);
+	GEO_vSetCenterPointOfIndexedSphere(p_stSphere,hElement,0,0);
+	GEO_vSetRadiusOfIndexedSphere(p_stSphere,hElement,0,xRadius);
 
-    stColor.xR = (float)0.100000;
-    stColor.xG = (float)0.100000;
-    stColor.xB = (float)0.100000;
-    stColor.xA = (float)0;
-    GLI_xSetMaterialAmbientCoef(hMaterial, &stColor);
-    stColor.xR = (float)0.700000;
-    stColor.xG = (float)0.700000;
-    stColor.xB = (float)0.700000;
-    stColor.xA = (float)0;
-    GLI_xSetMaterialDiffuseCoef(hMaterial, &stColor);
-    stColor.xR = (float)0.7;
-    stColor.xG = (float)0.7;
-    stColor.xB = (float)0.7;
-    stColor.xA = (float)0;
-    GLI_xSetMaterialSpecularCoef(hMaterial, 0, &stColor);
-    stColor.xR = (float)0.8;
-    stColor.xG = (float)0.8;
-    stColor.xB = (float)0.8;
-    stColor.xA = (float)-4e+8;
-    GLI_xSetMaterialColor(hMaterial, &stColor);
+	hGameMaterial = GMT_fn_hCreateGameMaterial();
+	GLI_xCreateMaterial(&hMaterial);
+	GMT_fn_vSetVisualMaterial(hGameMaterial, hMaterial);
 
-    GLI_xSetMaterialType(hMaterial, 2042);
-    GEO_vSetGameMaterialOfIndexedSphere(p_stSphere, hElement, 0, hGameMaterial);
-    GEO_vSetMaterialOfIndexedSphere(p_stSphere, hElement, 0, hMaterial);
-    GEO_vEndModifyObject(p_stSphere);
-    return p_stSphere;
+	stColor.xR=(GEO_tdxColorValue)0.100000;
+	stColor.xG=(GEO_tdxColorValue)0.100000;
+	stColor.xB=(GEO_tdxColorValue)0.100000;
+	stColor.xA=(GEO_tdxColorValue)0;
+	GLI_xSetMaterialAmbientCoef(hMaterial,&stColor);
+
+	stColor.xR=(GEO_tdxColorValue)0.700000;
+	stColor.xG=(GEO_tdxColorValue)0.700000;
+	stColor.xB=(GEO_tdxColorValue)0.700000;
+	stColor.xA=(GEO_tdxColorValue)0;
+	GLI_xSetMaterialDiffuseCoef(hMaterial,&stColor);
+
+	stColor.xR=(GEO_tdxColorValue)0.7;
+	stColor.xG=(GEO_tdxColorValue)0.7;
+	stColor.xB=(GEO_tdxColorValue)0.7;
+	stColor.xA=(GEO_tdxColorValue)0;
+	GLI_xSetMaterialSpecularCoef(hMaterial,0,&stColor);
+
+	stColor.xR=(GEO_tdxColorValue)0.8;
+	stColor.xG=(GEO_tdxColorValue)0.8;
+	stColor.xB=(GEO_tdxColorValue)0.8;
+	stColor.xA=(GEO_tdxColorValue)-4e+8;
+	GLI_xSetMaterialColor(hMaterial,&stColor);
+
+	GLI_xSetMaterialType(hMaterial,2042);
+
+	GEO_vSetGameMaterialOfIndexedSphere (p_stSphere,hElement,0,hGameMaterial);
+	GEO_vSetMaterialOfIndexedSphere (p_stSphere,hElement,0,hMaterial);
+	GEO_vEndModifyObject(p_stSphere);
+
+	return p_stSphere;
 }
 
 /* 0x00416B10 */
 GEO_tdstGeometricObject *__cdecl fn_pCreateCone(MTH_tdxReal xS, MTH_tdxReal yS, MTH_tdxReal zS, MTH_tdxReal xRadius)
 {
-    GEO_tdstGeometricObject *p_stSphere;
-    MTH3D_tdstVector         stCenter;
-    short                    hElement;
-    ACP_tdxHandleOfMaterial  hMaterial;
-    GEO_tdstColor            stColor;
-    GMT_tdxHandleToGameMaterial hGameMaterial;
+	GEO_tdstGeometricObject		*p_stSphere;
+	MTH3D_tdstVector			stCenter;
+	ACP_tdxHandleOfElement		hElement;
+	ACP_tdxHandleOfMaterial		hMaterial;
 
-    GEO_vCreateGeometricObject(&p_stSphere, 2, 1);
-    MTH3D_M_vSetVectorElements(&stCenter, xS, yS, zS);
-    GEO_vSetPointOfObject(p_stSphere, &stCenter, 0);
-    MTH3D_M_vSetVectorElements(&stCenter,xS-MTH_M_xConstFloatToReal(0.1f),yS,zS);
-    GEO_vSetPointOfObject(p_stSphere, &stCenter, 1);
-    GEO_vCreateElementCones(p_stSphere, &hElement, 1);
-    GEO_vSetPointsOfIndexedCone(p_stSphere, hElement, 0, 1, 0);
-    GEO_vSetRadiusOfIndexedCone(p_stSphere, hElement, 0, xRadius);
-    hGameMaterial = GMT_fn_hCreateGameMaterial();
-    GLI_xCreateMaterial(&hMaterial);
-    GMT_fn_vSetVisualMaterial(hGameMaterial, hMaterial);
+	GEO_tdstColor				stColor;
+	GMT_tdxHandleToGameMaterial hGameMaterial;
 
-    stColor.xR = (float)0;
-    stColor.xG = (float)0;
-    stColor.xB = (float)0;
-    stColor.xA = (float)0;
-    GLI_xSetMaterialAmbientCoef(hMaterial, &stColor);
-    stColor.xR = (float)0;
-    stColor.xG = (float)0;
-    stColor.xB = (float)0;
-    stColor.xA = (float)0;
-    GLI_xSetMaterialDiffuseCoef(hMaterial, &stColor);
-    stColor.xR = (float)0;
-    stColor.xG = (float)0;
-    stColor.xB = (float)0;
-    stColor.xA = (float)0;
-    GLI_xSetMaterialSpecularCoef(hMaterial, 0, &stColor);
-    stColor.xR = (float)0;
-    stColor.xG = (float)0;
-    stColor.xB = (float)0;
-    stColor.xA = (float)0;
-    GLI_xSetMaterialColor(hMaterial, &stColor);
+	GEO_vCreateGeometricObject(&p_stSphere,2,1);
+	MTH3D_M_vSetVectorElements(&stCenter,xS,yS,zS);
+	GEO_vSetPointOfObject(p_stSphere,&stCenter,0);
+	MTH3D_M_vSetVectorElements(&stCenter,xS-MTH_M_xConstFloatToReal(0.1f),yS,zS);
 
-    GLI_xSetMaterialType(hMaterial, 2042);
-    GEO_vSetGameMaterialOfIndexedCone(p_stSphere, hElement, 0, hGameMaterial);
-    GEO_vSetMaterialOfIndexedCone(p_stSphere, hElement, 0, hMaterial);
-    GEO_vEndModifyObject(p_stSphere);
-    return p_stSphere;
+	GEO_vSetPointOfObject(p_stSphere,&stCenter,1);
+
+	GEO_vCreateElementCones(p_stSphere,&hElement,1);
+	GEO_vSetPointsOfIndexedCone(p_stSphere,hElement,0,1,0);
+	GEO_vSetRadiusOfIndexedCone(p_stSphere,hElement,0,xRadius);
+	hGameMaterial=GMT_fn_hCreateGameMaterial();
+	GLI_xCreateMaterial(&hMaterial);
+	GMT_fn_vSetVisualMaterial(hGameMaterial,hMaterial);
+
+	stColor.xR=(GEO_tdxColorValue)0;
+	stColor.xG=(GEO_tdxColorValue)0;
+	stColor.xB=(GEO_tdxColorValue)0;
+	stColor.xA=(GEO_tdxColorValue)0;
+	GLI_xSetMaterialAmbientCoef(hMaterial,&stColor);
+
+	stColor.xR=(GEO_tdxColorValue)0;
+	stColor.xG=(GEO_tdxColorValue)0;
+	stColor.xB=(GEO_tdxColorValue)0;
+	stColor.xA=(GEO_tdxColorValue)0;
+	GLI_xSetMaterialDiffuseCoef(hMaterial,&stColor);
+
+	stColor.xR=(GEO_tdxColorValue)0;
+	stColor.xG=(GEO_tdxColorValue)0;
+	stColor.xB=(GEO_tdxColorValue)0;
+	stColor.xA=(GEO_tdxColorValue)0;
+	GLI_xSetMaterialSpecularCoef(hMaterial,0,&stColor);
+
+	stColor.xR=(GEO_tdxColorValue)0;
+	stColor.xG=(GEO_tdxColorValue)0;
+	stColor.xB=(GEO_tdxColorValue)0;
+	stColor.xA=(GEO_tdxColorValue)0;
+	GLI_xSetMaterialColor(hMaterial,&stColor);
+	GLI_xSetMaterialType(hMaterial,2042);
+
+	GEO_vSetGameMaterialOfIndexedCone(p_stSphere,hElement,0,hGameMaterial);
+	GEO_vSetMaterialOfIndexedCone (p_stSphere,hElement,0,hMaterial);
+
+	GEO_vEndModifyObject(p_stSphere);
+
+	return p_stSphere;
 }
 
 /* 0x00416D10 */
@@ -578,14 +598,14 @@ unsigned char fn_ucGetNumberOfRLI (MS_tdxHandleToMSLight hMSLight,
                                    unsigned char *ucIndex1,
                                    unsigned char *ucIndex2,
                                    MTH_tdxReal *xPercent ) {
-    if ( hMSLight ) {
-        *ucIndex1 = hMSLight->ucFirstRLI ;
-        *ucIndex2 = hMSLight->ucSecondRLI ;
-        *xPercent = hMSLight->ucBlendPercent * 0.01f ;
-        return (hMSLight->ucNbRLIUse) ;
-    }
-    return (0) ;
-}
+                                       if ( hMSLight ) {
+                                           *ucIndex1 = hMSLight->ucFirstRLI ;
+                                           *ucIndex2 = hMSLight->ucSecondRLI ;
+                                           *xPercent = MTH_M_xDiv(MTH_M_xLongToReal(hMSLight->ucBlendPercent), MTH_M_xLongToReal(100)) ;
+                                           return (hMSLight->ucNbRLIUse) ;
+                                       }
+                                       return (0) ;
+                                   }
 
 /* 0x00416D40 */
 unsigned char fn_ucGetNumberOfRLIFromCharacter (HIE_tdstSuperObject *hSprObj, unsigned char *p_ucIndex1, unsigned char *p_ucIndex2, MTH_tdxReal *p_xPercent) {
@@ -611,15 +631,15 @@ void __cdecl fn_vMSLightSetRLIParameter(MS_tdxHandleToMSLight hMSLight, long lNb
 }
 
 /* 0x00416DB0 */
-struct GLI_tdstLight_ *HIE_fn_hGetSuperObjectLight(HIE_tdstSuperObject *_hSprObj)
+struct GLI_tdstLight_ *HIE_fn_hGetSuperObjectLight(HIE_tdstSuperObject *p_SuperObjPerso)
 {
-    if (HIE_fn_ulGetSuperObjectType(_hSprObj) == HIE_C_ulActor)
-    {
-        void *hMSLight;
+	if ( HIE_fn_ulGetSuperObjectType(p_SuperObjPerso) == HIE_C_ulActor )
+	{
+		MS_tdxHandleToMSLight hMSLight;
 
-        hMSLight = ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hSprObj))->h_MSLight;
+		hMSLight = M_GetEngineObject(p_SuperObjPerso)->h_MSLight;
 
-        return (hMSLight && fn_bMSLightGetLocalLight(hMSLight) ? fn_p_stMSLightGetLight(hMSLight) : NULL);
-    }
-    return NULL;
+		return ( hMSLight && fn_bMSLightGetLocalLight(hMSLight) ? fn_p_stMSLightGetLight(hMSLight) : NULL);
+	}
+	return NULL;
 }
