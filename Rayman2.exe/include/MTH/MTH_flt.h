@@ -178,6 +178,26 @@ float MTH_M_xSqrOpt( MTH_tdxReal xA )
 	#endif
 #endif
 
+/* =========== values kept on the x87 stack =============== */
+/* The retail compiler keeps some intermediates and locals on the x87 stack (53 bits) up to the store
+ * of the result. These names mark them in a text shared by every compiler: a double with
+ * OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 (MTH/MTH_def.h), the plain real otherwise.
+ * MTH_M_xStack takes a single term: brackets of its own would change the order in which the retail
+ * compiler evaluates the expression. */
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+#define MTH_tdxStackReal        MTH_tdxDouble
+#define MTH_M_xStack( A )       ( (MTH_tdxDouble)(A) )
+#define MTH_M_xStackSqrt( A )   ( sqrt( (double)(A) ) )
+#define MTH_M_xStackSin( A )    ( sin( (double)(A) ) )
+#define MTH_M_xStackCos( A )    ( cos( (double)(A) ) )
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+#define MTH_tdxStackReal        MTH_tdxReal
+#define MTH_M_xStack( A )       A
+#define MTH_M_xStackSqrt( A )   MTH_M_xSqrt( A )
+#define MTH_M_xStackSin( A )    MTH_M_xSin( A )
+#define MTH_M_xStackCos( A )    MTH_M_xCos( A )
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+
 #ifdef MTH_OPTIMIZE
 #define MTH_M_xInvSqrt MTH_M_xInvSqrtOpt
 #else

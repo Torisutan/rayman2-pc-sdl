@@ -495,11 +495,24 @@ AGO_Part *AGO_vCreatePart(unsigned long parm_ulType, MTH3D_tdstVector *pPosition
 
 		*(MTH_tdxReal *)&p->AnimTime = FLOAT_RANGED_RANDOM(MTH_C_Inv2, MTH_C_ONE);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* the retail code keeps both products on the x87 stack for the first coordinate only
+		 * (docs/DEVIATIONS.md 89) */
+		{
+			MTH_tdxStackReal xSin = MTH_M_xStackSin(Angle) * TimeLimit;
+			MTH_tdxStackReal xCos = MTH_M_xStackCos(Angle) * TimeLimit;
+
+			Sin1 = (MTH_tdxReal)xSin;
+			Cos1 = (MTH_tdxReal)xCos;
+			p->vPosition.xX = (MTH_tdxReal)( xSin * V1.xX + xCos * V2.xX + pPosition->xX );
+		}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		Sin1 = SINUS(Angle) * TimeLimit;
 		Cos1 = COSINUS(Angle) * TimeLimit;
 		p->vPosition.xX = pPosition->xX + V1.xX * Sin1 + V2.xX * Cos1;
-		p->vPosition.xY = pPosition->xY + V1.xY * Sin1 + V2.xY * Cos1;
-		p->vPosition.xZ = pPosition->xZ + V1.xZ * Sin1 + V2.xZ * Cos1;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+		p->vPosition.xY = pPosition->xY + MTH_M_xStack(V1.xY) * Sin1 + MTH_M_xStack(V2.xY) * Cos1;
+		p->vPosition.xZ = pPosition->xZ + MTH_M_xStack(V1.xZ) * Sin1 + MTH_M_xStack(V2.xZ) * Cos1;
 	}
 
 	return p;
@@ -869,19 +882,48 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
         case AGO_MOVINGSINXYUP:
         case AGO_MOVINGSINXY:
             {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                /* the retail code keeps the angle, the sine, the cosine and the sum on the x87 stack
+                 * (docs/DEVIATIONS.md 89) */
+                MTH_tdxStackReal timet = (MTH_M_xStack(g_ffFrameTime) - p->fCreationTime) * p->vInitialPosition.xZ;
+                MTH_tdxStackReal xCos = MTH_M_xStackCos(timet) * p->vInitialPosition.xX;
+
+                AddX = (MTH_tdxReal)( MTH_M_xStackSin(timet) * p->vInitialPosition.xX );
+                AddY = (MTH_tdxReal)xCos;
+                p->vPosition.xX += AddX;
+                p->vPosition.xY += AddY;
+                p->vPosition.xZ = (MTH_tdxReal)( xCos + AddX + p->vPosition.xZ );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                 MTH_tdxReal timet = MTH_M_xMul(p->vInitialPosition.xZ, g_ffFrameTime-p->fCreationTime);
                 AddX = p->vInitialPosition.xX * SINUS(timet);
                 AddY = p->vInitialPosition.xX * COSINUS(timet);
                 p->vPosition.xX += AddX;
                 p->vPosition.xY += AddY;
                 p->vPosition.xZ += AddX + AddY;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             }
             break;
 
         case AGO_SPIRALE:
             {
-                MTH_tdxReal timet = MTH_M_xMul(p->vInitialPosition.xZ, g_ffFrameTime-p->fCreationTime) + p->vDirection.xZ;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                /* the retail code rounds the sine and the cosine, adds the offsets from the x87 stack
+                 * and stores them rounded for the way back (docs/DEVIATIONS.md 89) */
+                MTH_tdxStackReal timet = (MTH_M_xStack(g_ffFrameTime) - p->fCreationTime) * p->vInitialPosition.xZ + p->vDirection.xZ;
+                MTH_tdxReal xSin = SINUS(timet);
+                MTH_tdxReal xCos = COSINUS(timet);
+                MTH_tdxStackReal xX = MTH_M_xStack(p->vInitialPosition.xX) * xSin + MTH_M_xStack(p->vInitialPosition.xY) * xCos;
+                MTH_tdxStackReal xY = MTH_M_xStack(p->vInitialPosition.xX) * xCos;
+                MTH_tdxStackReal xZ = MTH_M_xStack(p->vInitialPosition.xY) * xSin;
 
+                AddX = (MTH_tdxReal)xX;
+                AddY = (MTH_tdxReal)xY;
+                AddZ = (MTH_tdxReal)xZ;
+                p->vPosition.xX = (MTH_tdxReal)( xX + p->vPosition.xX );
+                p->vPosition.xY = (MTH_tdxReal)( xY + p->vPosition.xY );
+                p->vPosition.xZ = (MTH_tdxReal)( xZ + p->vPosition.xZ );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+                MTH_tdxReal timet = MTH_M_xMul(p->vInitialPosition.xZ, g_ffFrameTime-p->fCreationTime) + p->vDirection.xZ;
                 AddX = p->vInitialPosition.xX * SINUS(timet);
                 AddY = p->vInitialPosition.xX * COSINUS(timet);
                 AddX += p->vInitialPosition.xY * COSINUS(timet);
@@ -889,6 +931,7 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
                 p->vPosition.xX += AddX;
                 p->vPosition.xY += AddY;
                 p->vPosition.xZ += AddZ;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             }
             break;
 
@@ -920,12 +963,12 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
         else if ((p->ulType & AGO_GEOMETRY_TYPE_MASK) == AGO_ORIENTEDXYPLAN)
         {
             MTH3D_tdstVector stV1, stV2;
-            MTH_tdxReal fNorm;
+            MTH_tdxStackReal fNorm;
 
             stV2.xX = -(p->vDirection.xX);
             stV2.xY = -(p->vDirection.xY);
             stV2.xZ = MTH_C_ZERO;
-            fNorm = MTH_M_xSqrt(MTH_M_xSqrAddSqr(stV2.xX, stV2.xY));
+            fNorm = MTH_M_xStackSqrt(MTH_M_xSqrAddSqr(MTH_M_xStack(stV2.xX), MTH_M_xStack(stV2.xY)));
             if (fNorm >= MTH_M_xConstFloatToReal(0.01f))
             {
                 fNorm = MTH_C_ONE / fNorm;
@@ -950,7 +993,7 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
                  ((p->ulType & AGO_GEOMETRY_TYPE_MASK) == AGO_REMANANCE3))
         {
             MTH3D_tdstVector stV1, stV2, stV3;
-            MTH_tdxReal Val1, Val2;
+            MTH_tdxStackReal Val1, Val2;
             MTH3D_tdstVector TempPos;
 
             /* 0x00460D88 */
@@ -972,22 +1015,33 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
             if ((p->ulType & AGO_GEOMETRY_TYPE_MASK) == AGO_REMANANCE3)
                 stV2.xY = stV1.xX;
 
-            Val1 = MTH_M_xSqrAddSqr(stV1.xX, stV1.xY);
+            Val1 = MTH_M_xSqrAddSqr(MTH_M_xStack(stV1.xX), MTH_M_xStack(stV1.xY));
 
             if (Val1 >= MTH_M_xConstFloatToReal(0.05f))
             {
-                Val2 = stV1.xZ * stV1.xZ + Val1;
-
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                /* the retail code scales the first coordinates with the unrounded inverses and the
+                 * others with the rounded ones (docs/DEVIATIONS.md 89) */
+                Val2 = MTH_M_xStack(stV1.xZ) * stV1.xZ + Val1;
                 p->fScale[0] = MTH_M_xMul(MTH_M_xSqrt(Val2), MTH_C_Inv2);
-
+                Val1 = MTH_C_ONE / MTH_M_xStackSqrt(Val1);
+                Val2 = MTH_C_ONE / MTH_M_xStack(MTH_M_xSqrt(Val2));
+                stV2.xX = (MTH_tdxReal)( stV2.xX * Val1 );
+                stV2.xY = stV2.xY * (MTH_tdxReal)Val1;
+                stV1.xX = (MTH_tdxReal)( stV1.xX * Val2 );
+                stV1.xY = stV1.xY * (MTH_tdxReal)Val2;
+                stV1.xZ = stV1.xZ * (MTH_tdxReal)Val2;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+                Val2 = stV1.xZ * stV1.xZ + Val1;
+                p->fScale[0] = MTH_M_xMul(MTH_M_xSqrt(Val2), MTH_C_Inv2);
                 Val1 = MTH_M_xInvSqrt(Val1);
                 Val2 = MTH_M_xInvSqrt(Val2);
-
                 stV2.xX = stV2.xX * Val1;
                 stV2.xY = stV2.xY * Val1;
                 stV1.xX = stV1.xX * Val2;
                 stV1.xY = stV1.xY * Val2;
                 stV1.xZ = stV1.xZ * Val2;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
                 if ((p->ulType & AGO_GEOMETRY_TYPE_MASK) == AGO_REMANANCE3)
                 {
@@ -999,9 +1053,9 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
                 {
                     GLI_vDrawWorldOrthoPlanarSprite(&TempPos,(void *)p->VisualMaterial,MTH_M_xConstFloatToReal(0.3f),p->fScale[0],_p_stViewport,p->AnimTime,&stV2, &stV1,0);
 
-                    stV3.xX = stV1.xY * stV2.xZ - stV1.xZ * stV2.xY;
-                    stV3.xY = stV1.xZ * stV2.xX - stV1.xX * stV2.xZ;
-                    stV3.xZ = stV1.xX * stV2.xY - stV1.xY * stV2.xX;
+                    stV3.xX = MTH_M_xStack(stV1.xY) * stV2.xZ - MTH_M_xStack(stV1.xZ) * stV2.xY;
+                    stV3.xY = MTH_M_xStack(stV1.xZ) * stV2.xX - MTH_M_xStack(stV1.xX) * stV2.xZ;
+                    stV3.xZ = MTH_M_xStack(stV1.xX) * stV2.xY - MTH_M_xStack(stV1.xY) * stV2.xX;
 
                     GLI_vDrawWorldOrthoPlanarSprite(&TempPos,(void *)p->VisualMaterial,MTH_M_xConstFloatToReal(0.3f),p->fScale[0],_p_stViewport,p->AnimTime,&stV3, &stV1,0);
                 }
@@ -1011,9 +1065,9 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
                 else
                 {
 
-                    stV3.xX = stV1.xY * stV2.xZ - stV1.xZ * stV2.xY;
-                    stV3.xY = stV1.xZ * stV2.xX - stV1.xX * stV2.xZ;
-                    stV3.xZ = stV1.xX * stV2.xY - stV1.xY * stV2.xX;
+                    stV3.xX = MTH_M_xStack(stV1.xY) * stV2.xZ - MTH_M_xStack(stV1.xZ) * stV2.xY;
+                    stV3.xY = MTH_M_xStack(stV1.xZ) * stV2.xX - MTH_M_xStack(stV1.xX) * stV2.xZ;
+                    stV3.xZ = MTH_M_xStack(stV1.xX) * stV2.xY - MTH_M_xStack(stV1.xY) * stV2.xX;
 
                     GLI_vDrawWorldOrthoPlanarSprite(&TempPos,(void *)p->VisualMaterial,MTH_M_xConstFloatToReal(0.1f), p->fScale[0],_p_stViewport,p->AnimTime,&stV3, &stV1,0);
                 }
@@ -1073,7 +1127,7 @@ void AGO_vDisplayPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *_p
         {
             p->vPosition.xX -= AddX;
             p->vPosition.xY -= AddY;
-            p->vPosition.xZ -= AddY + AddX;
+            p->vPosition.xZ = p->vPosition.xZ - (MTH_M_xStack(AddY) + AddX);
         }
 
         if ((p->ulType & AGO_TYPEMASK) == AGO_SPIRALE)
@@ -1106,7 +1160,7 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
 {
     AGO_Part *p;
     unsigned long ulTemp;
-    MTH_tdxReal TempValue;
+    MTH_tdxStackReal TempValue;
 
     p = &g_AGO[ulPartNumber];
 
@@ -1151,14 +1205,19 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
 
         case AGO_FASEGOINGTO:
             {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                MTH_tdxStackReal Val1;
+                MTH_tdxReal Val2;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                 MTH_tdxReal Val1, Val2;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                 int Finished = 0;
                 int i;
 
                 /* 0x004611A4 */
                 for (i = 0 ; i < 3 ; i++)
                 {
-                    Val1 = (&p->vDirection.xX)[i] - (&p->vPosition.xX)[i];
+                    Val1 = MTH_M_xStack((&p->vDirection.xX)[i]) - (&p->vPosition.xX)[i];
                     if (MTH_M_xAbs(Val1) <= MTH_M_xConstFloatToReal(0.1f))
                         Finished++;
                     else
@@ -1181,13 +1240,18 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
 
         case AGO_GOINGTO:
             {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+                MTH_tdxStackReal Val1;
+                MTH_tdxReal Val2;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                 MTH_tdxReal Val1, Val2;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                 int Finished = 0;
                 int i;
 
                 for (i = 0 ; i < 3 ; i++)
                 {
-                    Val1 = (&p->vDirection.xX)[i] - (&p->vPosition.xX)[i];
+                    Val1 = MTH_M_xStack((&p->vDirection.xX)[i]) - (&p->vPosition.xX)[i];
                     if (MTH_M_xAbs(Val1) <= MTH_M_xConstFloatToReal(0.1f))
                         Finished++;
                     else
@@ -1227,7 +1291,7 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
                 MTH_tdxReal *pp = &p->vDirection.xX;
                 MTH_tdxReal *pp2 = &p->vPosition.xX;
 
-                TempValue = MTH_M_xConstFloatToReal(-1.6f) * g_fTimeDifference; /* 0x00461330 */
+                TempValue = MTH_M_xStack(MTH_M_xConstFloatToReal(-1.6f)) * g_fTimeDifference; /* 0x00461330 */
                 pp[0] += TempValue;
                 pp[1] += TempValue;
                 pp[2] += TempValue;
@@ -1274,9 +1338,9 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
             MTH3D_tdstVector V1, V2;
             MTH_tdxReal Sin1, Cos1, Angle;
 
-            p->fAnimTimeScale += g_fTimeDifference * MTH_M_xConstFloatToReal(6.5f) * (*((MTH_tdxReal *)(&p->AnimTime)));
+            p->fAnimTimeScale += MTH_M_xStack(g_fTimeDifference) * MTH_M_xConstFloatToReal(6.5f) * (*((MTH_tdxReal *)(&p->AnimTime)));
 
-            (*((MTH_tdxReal *)(&p->AnimTime))) += g_fTimeDifference * MTH_M_xConstFloatToReal(0.20f);
+            (*((MTH_tdxReal *)(&p->AnimTime))) += MTH_M_xStack(g_fTimeDifference) * MTH_M_xConstFloatToReal(0.20f);
             p->LimitParam.fTimeLimit -= g_fTimeDifference;
             if (p->LimitParam.fTimeLimit <= MTH_M_xConstFloatToReal(0.01f))
             {
@@ -1284,18 +1348,43 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
             }
 
             Angle = p->fAnimTimeScale;
-            Sin1 = SINUS(Angle) * p->LimitParam.fTimeLimit;
-            Cos1 = COSINUS(Angle) * p->LimitParam.fTimeLimit;
+            Sin1 = MTH_M_xStackSin(Angle) * p->LimitParam.fTimeLimit;
+            Cos1 = MTH_M_xStackCos(Angle) * p->LimitParam.fTimeLimit;
 
             AGO_Define_OrthogonalVectors(&p->vDirection, &V1, &V2);
-            p->vPosition.xX = p->vInitialPosition.xX + V1.xX * Sin1 + V2.xX * Cos1;
-            p->vPosition.xY = p->vInitialPosition.xY + V1.xY * Sin1 + V2.xY * Cos1;
-            p->vPosition.xZ = p->vInitialPosition.xZ + V1.xZ * Sin1 + V2.xZ * Cos1;
+            p->vPosition.xX = p->vInitialPosition.xX + MTH_M_xStack(V1.xX) * Sin1 + MTH_M_xStack(V2.xX) * Cos1;
+            p->vPosition.xY = p->vInitialPosition.xY + MTH_M_xStack(V1.xY) * Sin1 + MTH_M_xStack(V2.xY) * Cos1;
+            p->vPosition.xZ = p->vInitialPosition.xZ + MTH_M_xStack(V1.xZ) * Sin1 + MTH_M_xStack(V2.xZ) * Cos1;
         }
         break;
 
         case AGO_ROTATING_SLOW:
         {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            /* the retail code keeps the angles, one cosine of X and one of Z and every sum on the x87
+             * stack; the other sines and cosines are rounded at their stores (docs/DEVIATIONS.md 89) */
+            MTH_tdxStackReal pos0 = MTH_M_xStack(p->vInitialPosition.xX) * g_ffFrameTime;
+            MTH_tdxStackReal pos1 = MTH_M_xStack(p->vInitialPosition.xY) * g_ffFrameTime;
+            MTH_tdxStackReal pos2 = MTH_M_xStack(p->vInitialPosition.xZ) * g_ffFrameTime;
+            MTH_tdxStackReal cosx = MTH_M_xStackCos(pos0);
+            MTH_tdxReal sinx = SINUS((MTH_tdxReal)pos0);
+            MTH_tdxStackReal cosy = COSINUS((MTH_tdxReal)pos1);
+            MTH_tdxStackReal siny = SINUS(pos1);
+            MTH_tdxStackReal xCosz = MTH_M_xStackCos(pos2), xSinz = MTH_M_xStackSin(pos2);
+            MTH_tdxStackReal cosz = (MTH_tdxReal)xCosz, sinz = (MTH_tdxReal)xSinz;
+            MTH_tdxStackReal xSinyCosz = xCosz * siny * cosx;
+            MTH_tdxReal xSinzSiny = (MTH_tdxReal)( xSinz * siny );
+            MTH_tdxReal X = MTH_M_xConstFloatToReal(0.707f);
+
+            p->vPosition.xX = (MTH_tdxReal)( ( cosz * cosy * X
+                + ( ( -xSinyCosz - sinz * cosx ) + ( sinz * sinx - (MTH_tdxReal)xSinyCosz ) ) * MTH_C_Inv2 )
+                * p->LimitParam.fTimeLimit + p->vDirection.xX );
+            p->vPosition.xY = (MTH_tdxReal)( ( sinz * cosy * X
+                + ( ( cosz * cosx - MTH_M_xStack(sinx) * xSinzSiny ) + ( -( cosx * xSinzSiny ) - cosz * sinx ) ) * MTH_C_Inv2 )
+                * p->LimitParam.fTimeLimit + p->vDirection.xY );
+            p->vPosition.xZ = (MTH_tdxReal)( ( siny * X + ( siny * sinx + cosy * cosx ) * MTH_C_Inv2 )
+                * p->LimitParam.fTimeLimit + p->vDirection.xZ );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             MTH_tdxReal cosx, sinx, cosy,siny,cosz, sinz;
             MTH_tdxReal X,Y,Z;
             MTH_tdxReal pos0,pos1,pos2;
@@ -1332,8 +1421,9 @@ void AGO_vProcessPart(unsigned long ulPartNumber, GLD_tdstViewportAttributes *p_
                 (sinx * siny) * Y +
                 (cosx * cosy) * Z
                 ));
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-            p->LimitParam.fTimeLimit -= MTH_M_xConstFloatToReal(4.5f) * g_fTimeDifference;
+            p->LimitParam.fTimeLimit -= MTH_M_xStack(MTH_M_xConstFloatToReal(4.5f)) * g_fTimeDifference;
             if (p->LimitParam.fTimeLimit <= MTH_M_xConstFloatToReal(0.01f))
                 p->ulType |= AGO_MUSTDIE;
         }
@@ -1626,7 +1716,7 @@ void CreateType8AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirect
 	MTH3D_tdstVector Pos;
 	MTH3D_tdstVector Direction;
 	MTH3D_tdstVector Pos2;
-	MTH_tdxReal fNorm;
+	MTH_tdxStackReal fNorm;
 	MTH_tdxReal vx,vy;
 
 	AGO_PC_M_vCopyVector(&Pos, p_stPosition);
@@ -1638,7 +1728,7 @@ void CreateType8AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirect
 	vx = -(Direction.xY);
 	vy = Direction.xX;
 
-	fNorm = MTH_M_xSqrt(MTH_M_xSqrAddSqr(vx, vy));
+	fNorm = MTH_M_xStackSqrt(MTH_M_xSqrAddSqr(MTH_M_xStack(vx), MTH_M_xStack(vy)));
 
 	if (fNorm >= 0.01f)
 	{
@@ -1648,12 +1738,12 @@ void CreateType8AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirect
 
 		fNorm = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.9f), MTH_M_xConstFloatToReal(0.0f));
 
- 		Pos.xX = Pos.xX + -(vx) + fNorm * Direction.xX;
- 		Pos.xY = Pos.xY + -(vy) + fNorm * Direction.xY;
+ 		Pos.xX = Pos.xX + -MTH_M_xStack(vx) + fNorm * Direction.xX;
+ 		Pos.xY = Pos.xY + -MTH_M_xStack(vy) + fNorm * Direction.xY;
 
 		fNorm = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.9f), MTH_M_xConstFloatToReal(0.0f));
-		Pos2.xX = Pos2.xX + vx + fNorm * Direction.xX;
-		Pos2.xY = Pos2.xY + vy + fNorm * Direction.xY;
+		Pos2.xX = Pos2.xX + MTH_M_xStack(vx) + fNorm * Direction.xX;
+		Pos2.xY = Pos2.xY + MTH_M_xStack(vy) + fNorm * Direction.xY;
 
 		AGO_vCreatePart( AGO_RAYMAN_PLOUF_SKI ,  &Pos,   &Direction, MTH_M_xLongToReal(200), MTH_M_xConstFloatToReal(0.2f), MTH_M_xConstFloatToReal(0.8f), hVisualMaterial );
 		AGO_vCreatePart( AGO_RAYMAN_PLOUF_SKI ,  &Pos2,  &Direction, MTH_M_xLongToReal(200), MTH_M_xConstFloatToReal(0.2f), MTH_M_xConstFloatToReal(0.8f), hVisualMaterial );
@@ -1667,14 +1757,19 @@ void CreateType16AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	MTH3D_tdstVector Direction;
 	MTH3D_tdstVector Pos2;
 	MTH3D_tdstVector stSide;
-	MTH_tdxReal fNorm;
+	MTH_tdxStackReal fNorm;
 	MTH_tdxReal scale;
 	MTH_tdxReal fRight;
 
 	AGO_PC_M_vCopyVector(&Direction, p_stDirection);
 	Direction.xX = Direction.xX - g_AGO355_OldPosition.xX;
 	Direction.xY = Direction.xY - g_AGO355_OldPosition.xY;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code keeps the way since the last call on the x87 stack (docs/DEVIATIONS.md 89) */
+	fNorm = MTH_M_xSqrAddSqr(MTH_M_xStack(p_stDirection->xX) - g_AGO355_OldPosition.xX, MTH_M_xStack(p_stDirection->xY) - g_AGO355_OldPosition.xY);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	fNorm = Direction.xX * Direction.xX + Direction.xY * Direction.xY;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	g_AGO355_OldPosition.xX = p_stDirection->xX;
 	g_AGO355_OldPosition.xY = p_stDirection->xY;
 	if (fNorm < MTH_M_xConstFloatToReal(0.0004f))
@@ -1693,7 +1788,7 @@ void CreateType16AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	stSide.xX = -Direction.xY;
 	stSide.xY = Direction.xX;
 
-	fNorm = MTH_M_xSqrt(stSide.xX * stSide.xX + stSide.xY * stSide.xY);
+	fNorm = MTH_M_xStackSqrt(MTH_M_xStack(stSide.xX) * stSide.xX + MTH_M_xStack(stSide.xY) * stSide.xY);
 
 	if (fNorm >= MTH_M_xConstFloatToReal(0.01f))
 	{
@@ -1705,17 +1800,26 @@ void CreateType16AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 		Pos.xY = Pos.xY + fNorm * Direction.xY + -(stSide.xY) * MTH_M_xConstFloatToReal(0.4f);
 
 		fNorm = FLOAT_RANGED_RANDOM(MTH_C_ZERO, MTH_M_xConstFloatToReal(1.3f));
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+		/* the retail code adds both side steps of the second part on the x87 stack
+		 * (docs/DEVIATIONS.md 89) */
+		Pos2.xX = (MTH_tdxReal)( fNorm * Direction.xX + stSide.xX * MTH_M_xConstFloatToReal(0.4f) + Pos2.xX + stSide.xX * MTH_M_xConstFloatToReal(0.4f) );
+		Pos2.xY = (MTH_tdxReal)( fNorm * Direction.xY + stSide.xY * MTH_M_xConstFloatToReal(0.4f) + Pos2.xY + stSide.xY * MTH_M_xConstFloatToReal(0.4f) );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		Pos2.xX = Pos2.xX + fNorm * Direction.xX + stSide.xX * MTH_M_xConstFloatToReal(0.4f);
 		Pos2.xY = Pos2.xY + fNorm * Direction.xY + stSide.xY * MTH_M_xConstFloatToReal(0.4f);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 		Pos.xX = Pos.xX - stSide.xX * MTH_M_xConstFloatToReal(0.4f);
 		Pos.xY = Pos.xY - stSide.xY * MTH_M_xConstFloatToReal(0.4f);
+#if !defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 		Pos2.xX = Pos2.xX + stSide.xX * MTH_M_xConstFloatToReal(0.4f);
 		Pos2.xY = Pos2.xY + stSide.xY * MTH_M_xConstFloatToReal(0.4f);
+#endif /* !OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 		Direction.xX = p_stDirection->xY * MTH_M_xConstFloatToReal(-0.6f);
 		Direction.xY = p_stDirection->xX * MTH_M_xConstFloatToReal(0.6f);
-		Direction.xZ = stSide.xX * p_stDirection->xY - stSide.xY * p_stDirection->xX;
+		Direction.xZ = MTH_M_xStack(stSide.xX) * p_stDirection->xY - MTH_M_xStack(stSide.xY) * p_stDirection->xX;
 
 		if (fRight != MTH_C_ZERO)
 		{
@@ -1740,11 +1844,11 @@ void CreateType72AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 
     for (i = 0 ; i < 3 ; i++)
     {
-        MTH_tdxReal x = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(0.05f), MTH_M_xConstFloatToReal(0.95f));
+        MTH_tdxStackReal x = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(0.05f), MTH_M_xConstFloatToReal(0.95f));
 
-        Pos.xX = p_stPosition->xX + x * (p_stDirection->xX - p_stPosition->xX);
-        Pos.xY = p_stPosition->xY + x * (p_stDirection->xY - p_stPosition->xY);
-        Pos.xZ = p_stPosition->xZ + x * (p_stDirection->xZ - p_stPosition->xZ);
+        Pos.xX = p_stPosition->xX + x * (MTH_M_xStack(p_stDirection->xX) - p_stPosition->xX);
+        Pos.xY = p_stPosition->xY + x * (MTH_M_xStack(p_stDirection->xY) - p_stPosition->xY);
+        Pos.xZ = p_stPosition->xZ + x * (MTH_M_xStack(p_stDirection->xZ) - p_stPosition->xZ);
         scale = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(0.2f), MTH_M_xConstFloatToReal(1.0f));
         AGO_vCreatePart(AGO_STILL | AGO_SHADE_MEGAFAST | AGO_SCALING_FASTEST, &Pos, &Direction, parameter, scale, scale, hVisualMaterial);
     }
@@ -1839,9 +1943,23 @@ void CreateType35AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	MTH3D_tdstVector Pos;
 	MTH3D_tdstVector Direction;
 	MTH3D_tdstVector stV1,stV2,stV3;
-	MTH_tdxReal Mul1,Mul2;
-	MTH_tdxReal cos1,sin1;
+	MTH_tdxStackReal Mul1,Mul2;
+	MTH_tdxStackReal cos1,sin1;
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code keeps the difference and its inverse length on the x87 stack
+	 * (docs/DEVIATIONS.md 89) */
+	{
+		MTH_tdxStackReal xX = MTH_M_xStack(p_stPosition->xX) - p_stDirection->xX;
+		MTH_tdxStackReal xY = MTH_M_xStack(p_stPosition->xY) - p_stDirection->xY;
+		MTH_tdxStackReal xZ = MTH_M_xStack(p_stPosition->xZ) - p_stDirection->xZ;
+
+		Mul1 = MTH_C_ONE / MTH_M_xStackSqrt(xX * xX + xY * xY + xZ * xZ);
+		stV3.xX = (MTH_tdxReal)( Mul1 * xX );
+		stV3.xY = (MTH_tdxReal)( Mul1 * xY );
+		stV3.xZ = (MTH_tdxReal)( Mul1 * xZ );
+	}
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	stV3.xX = p_stPosition->xX - p_stDirection->xX;
 	stV3.xY = p_stPosition->xY - p_stDirection->xY;
 	stV3.xZ = p_stPosition->xZ - p_stDirection->xZ;
@@ -1849,19 +1967,26 @@ void CreateType35AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	stV3.xX = stV3.xX * Mul1;
 	stV3.xY = stV3.xY * Mul1;
 	stV3.xZ = stV3.xZ * Mul1;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	AGO_Define_OrthogonalVectors(&stV3, &stV1, &stV2);
 
 	Mul1 = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-6.28f), MTH_M_xConstFloatToReal(6.28f));
 
-	cos1 = COSINUS(Mul1);
-	sin1 = SINUS(Mul1);
+	cos1 = MTH_M_xStackCos(Mul1);
+	sin1 = MTH_M_xStackSin(Mul1);
 
 	stV3.xX = cos1 * stV1.xX + sin1 * stV2.xX;
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code rounds the sine for these two (docs/DEVIATIONS.md 89) */
+	stV3.xY = cos1 * stV1.xY + MTH_M_xStack((MTH_tdxReal)sin1) * stV2.xY;
+	stV3.xZ = cos1 * stV1.xZ + MTH_M_xStack((MTH_tdxReal)sin1) * stV2.xZ;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	stV3.xY = cos1 * stV1.xY + sin1 * stV2.xY;
 	stV3.xZ = cos1 * stV1.xZ + sin1 * stV2.xZ;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-	Mul2 = stV3.xX * stV3.xX + stV3.xY * stV3.xY + stV3.xZ * stV3.xZ;
+	Mul2 = MTH_M_xStack(stV3.xX) * stV3.xX + MTH_M_xStack(stV3.xY) * stV3.xY + MTH_M_xStack(stV3.xZ) * stV3.xZ;
 
 	if ((Mul2 < MTH_C_ONE) && (AGO_g_OddFrame))
 	{
@@ -1869,7 +1994,7 @@ void CreateType35AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	}
 	else
 	{
-		Mul2 = MTH_C_ONE / MTH_M_xSqrt(Mul2) * parameter;
+		Mul2 = MTH_C_ONE / MTH_M_xStackSqrt(Mul2) * parameter;
 	}
 	Pos.xX = Mul2 * stV3.xX + p_stDirection->xX;
 	Pos.xY = Mul2 * stV3.xY + p_stDirection->xY;
@@ -1903,7 +2028,7 @@ void CreateType15AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 		for (j = 0 ; j < 3 ; j++)
 		{
 			(&Direction.xX)[j] = (&p_stDirection->xX)[j] * offset2;
-			(&Pos.xX)[j] = (&p_stPosition->xX)[j] + offset * (&p_stDirection->xX)[j];
+			(&Pos.xX)[j] = (&p_stPosition->xX)[j] + MTH_M_xStack(offset) * (&p_stDirection->xX)[j];
 		}
 
 		AGO_vCreatePart( AGO_MOVING_AND_SLOWING | AGO_SHADE_FAST,  &Pos,  &Direction,  offset2 , scale, scale, hVisualMaterial );
@@ -1929,7 +2054,7 @@ void CreateType158AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDire
 		/* 0x00462980 */
 		for (j = 0 ; j < 3 ; j++)
 		{
-			(&Direction.xX)[j] = (&p_stDirection->xX)[j] * offset2 + (&p_stDirection->xX)[j] * FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-1.5f), MTH_M_xConstFloatToReal(1.5f));
+			(&Direction.xX)[j] = MTH_M_xStack((&p_stDirection->xX)[j]) * offset2 + (&p_stDirection->xX)[j] * FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-1.5f), MTH_M_xConstFloatToReal(1.5f));
 			(&Pos.xX)[j] = (&p_stPosition->xX)[j] + FLOAT_RANGED_RANDOM(MTH_C_ZERO, MTH_M_xConstFloatToReal(0.3f)) * (&p_stDirection->xX)[j];
 		}
 
@@ -1945,28 +2070,36 @@ void CreateType21AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	int i;
 	int j;
 	static MTH_tdxReal Offset = MTH_C_ZERO;   /* 0x4B9B18 */
-	MTH_tdxReal xTemp;
+	MTH_tdxStackReal xTemp;
 
-	xTemp = MTH_C_ONE / parameter;
+	xTemp = MTH_C_ONE / MTH_M_xStack(parameter);
 
 	/* 0x00462A90 */
 	for (j = 0 ; j < 3 ; j++)
-		(&Direction.xX)[j] = ((&p_stDirection->xX)[j] - (&p_stPosition->xX)[j]) * xTemp;
+		(&Direction.xX)[j] = (MTH_M_xStack((&p_stDirection->xX)[j]) - (&p_stPosition->xX)[j]) * xTemp;
 
 	for (i = 0 ; MTH_M_xLongToReal(i) < parameter ; i++)
 	{
 		AGO_Part *p;
 
 		for (j = 0 ; j < 3 ; j++)
-			(&Pos.xX)[j] = (&p_stPosition->xX)[j] + (MTH_M_xLongToReal(i) + Offset) * (&Direction.xX)[j];
+			(&Pos.xX)[j] = (&p_stPosition->xX)[j] + (MTH_M_xStack(MTH_M_xLongToReal(i)) + Offset) * (&Direction.xX)[j];
 
 		p = AGO_vCreatePart( AGO_STILL |  AGO_SHADE_TWOFRAMES,  &Pos,  NULL,  MTH_C_2 , MTH_M_xConstFloatToReal(0.7f), MTH_M_xConstFloatToReal(0.7f), hVisualMaterial);
 		if (p)
 			p->Transparency = MTH_M_xLongToReal(400);
 	}
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	/* the retail code keeps the offset on the x87 stack through the loop (docs/DEVIATIONS.md 89) */
+	xTemp = Offset + MTH_M_xStack(MTH_M_xConstFloatToReal(6.123456f)) * g_fTimeDifference;
+	while (xTemp >= MTH_C_ONE)
+		xTemp -= MTH_C_ONE;
+	Offset = (MTH_tdxReal)xTemp;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	Offset = Offset + MTH_M_xConstFloatToReal(6.123456f) * g_fTimeDifference;
 	while (Offset >= MTH_C_ONE)
 		Offset -= MTH_C_ONE;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x00462BB0 */
@@ -2035,9 +2168,15 @@ void CreateType83AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
     MTH_tdxReal scale;
 
     LIMIT_AGO_TO_EVERY(MTH_M_xConstFloatToReal(0.05f));
-    Pos.xX = p_stPosition->xX + MTH_C_5 * p_stDirection->xX + MTH_C_2 * FLOAT_RANGED_RANDOM(-MTH_C_2, MTH_C_2);
+    Pos.xX = p_stPosition->xX + MTH_M_xStack(MTH_C_5) * p_stDirection->xX + MTH_C_2 * FLOAT_RANGED_RANDOM(-MTH_C_2, MTH_C_2);
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+    /* the retail code rounds the first sum here (docs/DEVIATIONS.md 89) */
+    Pos.xY = (MTH_tdxReal)( p_stPosition->xY + MTH_M_xStack(MTH_C_5) * p_stDirection->xY );
+    Pos.xY = Pos.xY + MTH_C_2 * FLOAT_RANGED_RANDOM(-MTH_C_2, MTH_C_2);
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     Pos.xY = p_stPosition->xY + MTH_C_5 * p_stDirection->xY + MTH_C_2 * FLOAT_RANGED_RANDOM(-MTH_C_2, MTH_C_2);
-    Pos.xZ = p_stPosition->xZ + MTH_C_5 * p_stDirection->xZ - MTH_M_xLongToReal(4);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+    Pos.xZ = p_stPosition->xZ + MTH_M_xStack(MTH_C_5) * p_stDirection->xZ - MTH_M_xLongToReal(4);
     scale = FLOAT_RANGED_RANDOM(MTH_M_xMul(parameter, MTH_M_xConstFloatToReal(0.20f)), MTH_M_xMul(parameter, MTH_M_xConstFloatToReal(0.25f)));
     Direction.xX = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.2f), MTH_M_xConstFloatToReal(0.2f));
     Direction.xY = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(-0.2f), MTH_M_xConstFloatToReal(0.2f));
@@ -2081,16 +2220,16 @@ int __cdecl AGO_CompareVector(MTH3D_tdstVector *v1, MTH3D_tdstVector *v2)
 void AGO_vTransformHandVector(MTH_tdxReal *Position, MTH_tdxReal *Direction)
 {
 	MTH_tdxReal other[3];
-	Position[0] = Position[0] + Direction[0] * MTH_M_xConstFloatToReal(0.13f);
-	Position[1] = Position[1] + Direction[1] * MTH_M_xConstFloatToReal(0.13f);
-	Position[2] = Position[2] + Direction[2] * MTH_M_xConstFloatToReal(0.1f) + MTH_M_xConstFloatToReal(0.2f);
+	Position[0] = Position[0] + MTH_M_xStack(Direction[0]) * MTH_M_xConstFloatToReal(0.13f);
+	Position[1] = Position[1] + MTH_M_xStack(Direction[1]) * MTH_M_xConstFloatToReal(0.13f);
+	Position[2] = Position[2] + MTH_M_xStack(Direction[2]) * MTH_M_xConstFloatToReal(0.1f) + MTH_M_xConstFloatToReal(0.2f);
 
 	other[0] = Direction[1];
 	other[1] = -Direction[0];
 	other[2] = MTH_C_ZERO;
 
-	Position[0] = Position[0] + other[0] * MTH_M_xConstFloatToReal(0.3f);
-	Position[1] = Position[1] + other[1] * MTH_M_xConstFloatToReal(0.3f);
+	Position[0] = Position[0] + MTH_M_xStack(other[0]) * MTH_M_xConstFloatToReal(0.3f);
+	Position[1] = Position[1] + MTH_M_xStack(other[1]) * MTH_M_xConstFloatToReal(0.3f);
 }
 
 void AGO_vAddParticle(unsigned long PartType,
@@ -2216,13 +2355,13 @@ void AGO_vAddParticle(unsigned long PartType,
 
 		case 19:
 		{
-			MTH_tdxReal fNorm;
+			MTH_tdxStackReal fNorm;
 
-			fNorm = p_stDirection->xX * p_stDirection->xX + p_stDirection->xY * p_stDirection->xY + p_stDirection->xZ * p_stDirection->xZ;
+			fNorm = MTH_M_xStack(p_stDirection->xX) * p_stDirection->xX + MTH_M_xStack(p_stDirection->xY) * p_stDirection->xY + MTH_M_xStack(p_stDirection->xZ) * p_stDirection->xZ;
 			if (fNorm <= MTH_M_xConstFloatToReal(0.001f))
 				return;
 
-			fNorm = MTH_C_ONE / MTH_M_xSqrt(fNorm);
+			fNorm = MTH_C_ONE / MTH_M_xStackSqrt(fNorm);
 			p_stDirection->xX = p_stDirection->xX * fNorm;
 			p_stDirection->xY = p_stDirection->xY * fNorm;
 			p_stDirection->xZ = p_stDirection->xZ * fNorm;
@@ -2235,13 +2374,13 @@ void AGO_vAddParticle(unsigned long PartType,
 
 		case 20:
 		{
-			MTH_tdxReal fNorm;
+			MTH_tdxStackReal fNorm;
 
-			fNorm = p_stDirection->xX * p_stDirection->xX + p_stDirection->xY * p_stDirection->xY + p_stDirection->xZ * p_stDirection->xZ;
+			fNorm = MTH_M_xStack(p_stDirection->xX) * p_stDirection->xX + MTH_M_xStack(p_stDirection->xY) * p_stDirection->xY + MTH_M_xStack(p_stDirection->xZ) * p_stDirection->xZ;
 			if (fNorm <= MTH_M_xConstFloatToReal(0.001f))
 				return;
 
-			fNorm = MTH_C_ONE / MTH_M_xSqrt(fNorm);
+			fNorm = MTH_C_ONE / MTH_M_xStackSqrt(fNorm);
 			p_stDirection->xX = p_stDirection->xX * fNorm;
 			p_stDirection->xY = p_stDirection->xY * fNorm;
 			p_stDirection->xZ = p_stDirection->xZ * fNorm;
@@ -2333,7 +2472,7 @@ void AGO_vAddParticle(unsigned long PartType,
 				/* 0x00463E04 */
 				for (i = 0 ; i < 3 ; i++)
 				{
-					(&Pos.xX)[i] = (&p_stPosition->xX)[i] + MTH_M_xLongToReal(8) * (&p_stDirection->xX)[i] + FLOAT_RANGED_RANDOM(-MTH_C_4, MTH_C_4);
+					(&Pos.xX)[i] = (&p_stPosition->xX)[i] + MTH_M_xStack(MTH_M_xLongToReal(8)) * (&p_stDirection->xX)[i] + FLOAT_RANGED_RANDOM(-MTH_C_4, MTH_C_4);
 					(&Direction.xX)[i] = FLOAT_RANGED_RANDOM(-MTH_C_Inv2, MTH_C_Inv2);
 				}
 
@@ -2680,21 +2819,45 @@ void AGO_vAddParticleContd(unsigned long PartType,
 #define VECT_132_VALUE MTH_M_xConstFloatToReal(0.5773502691896f)
             MTH_tdxReal Norm;
 
-            scale = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(0.6f) * parameter, MTH_M_xConstFloatToReal(0.8f) * parameter);
+            scale = FLOAT_RANGED_RANDOM(MTH_M_xConstFloatToReal(0.6f) * parameter, MTH_M_xStack(MTH_M_xConstFloatToReal(0.8f)) * parameter);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            /* the retail code keeps the direction on the x87 stack up to the norm
+             * (docs/DEVIATIONS.md 89) */
+            {
+            	MTH_tdxStackReal xCosX = MTH_M_xStackCos(XAngle), xSinX = MTH_M_xStackSin(XAngle);
+            	MTH_tdxReal xCosY = COSINUS(YAngle);
+            	MTH_tdxReal xSideY = (MTH_tdxReal)( MTH_M_xStackCos(YAngle) * VECT_132_VALUE );
+            	MTH_tdxStackReal xX = MTH_M_xStack((MTH_tdxReal)xCosX) * VECT_132_VALUE - MTH_M_xStackSin(YAngle) * VECT_132_VALUE;
+            	MTH_tdxStackReal xY = ( MTH_M_xStackCos(ZAngle) + xCosY + (MTH_tdxReal)xSinX ) * VECT_132_VALUE - xSinX * VECT_132_VALUE;
+            	MTH_tdxStackReal xZ = MTH_M_xStackSin(ZAngle) * VECT_132_VALUE - ( xSideY - xCosX * VECT_132_VALUE ) - xSideY;
+
+            	Direction.xX = (MTH_tdxReal)xX;
+            	Direction.xY = (MTH_tdxReal)xY;
+            	Direction.xZ = (MTH_tdxReal)xZ;
+            	Norm = (MTH_tdxReal)sqrt( xX * Direction.xX + xY * Direction.xY + xZ * Direction.xZ );
+            }
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             Direction.xX = VECT_132_VALUE * COSINUS(XAngle) - VECT_132_VALUE * SINUS(YAngle);
             Direction.xY = VECT_132_VALUE * SINUS(XAngle) + VECT_132_VALUE * COSINUS(YAngle) + VECT_132_VALUE * COSINUS(ZAngle) - VECT_132_VALUE * SINUS(XAngle);
             Direction.xZ = VECT_132_VALUE * COSINUS(XAngle) - VECT_132_VALUE * COSINUS(YAngle) + VECT_132_VALUE * SINUS(ZAngle) - VECT_132_VALUE * COSINUS(YAngle);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             XAngle += g_fTimeDifference;
-            YAngle += g_fTimeDifference * MTH_M_xConstFloatToReal(6.9f);
-            ZAngle += g_fTimeDifference * MTH_M_xConstFloatToReal(3.1564f);
+            YAngle += MTH_M_xStack(g_fTimeDifference) * MTH_M_xConstFloatToReal(6.9f);
+            ZAngle += MTH_M_xStack(g_fTimeDifference) * MTH_M_xConstFloatToReal(3.1564f);
 
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+            Direction.xX = (MTH_tdxReal)( Direction.xX * ( MTH_C_ONE / MTH_M_xStack(Norm) ) );
+            Direction.xY = (MTH_tdxReal)( Direction.xY * ( MTH_C_ONE / MTH_M_xStack(Norm) ) );
+            Direction.xZ = (MTH_tdxReal)( Direction.xZ * ( MTH_C_ONE / MTH_M_xStack(Norm) ) );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             Norm = MTH_M_xSqrt(Direction.xX * Direction.xX + Direction.xY * Direction.xY + Direction.xZ * Direction.xZ);
             Norm = MTH_C_ONE / Norm;
             Direction.xX = Direction.xX * Norm;
             Direction.xY = Direction.xY * Norm;
             Direction.xZ = Direction.xZ * Norm;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             AGO_vCreatePart(AGO_ORTHOPLAN | AGO_STILL | AGO_SHADE_FASTEST,  &Pos,  &Direction,  MTH_M_xConstFloatToReal(0.1f) , scale, scale, hVisualMaterial );
 

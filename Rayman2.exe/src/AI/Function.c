@@ -5605,7 +5605,12 @@ tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
         break;
 
     case eFunc_Cube:
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+        /* the retail code keeps the square on the x87 stack (docs/DEVIATIONS.md 59) */
+        xFirstReal = (MTH_tdxReal)( (double)xFirstReal * xFirstReal * xFirstReal );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         xFirstReal = MTH_M_xMul(MTH_M_xSqr(xFirstReal), xFirstReal);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         break;
 
     case eFunc_Modulo:
