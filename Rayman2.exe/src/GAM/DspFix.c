@@ -26,8 +26,6 @@ unsigned char GAM_g_ucRefreshUi;
 /* 0x00419A30 */
 void fn_vDisplayFix(void)
 {
-
-    /* 0x00460670 */
     int bEnabledWrite;
 
     if (GAM_g_ucRefreshUi)

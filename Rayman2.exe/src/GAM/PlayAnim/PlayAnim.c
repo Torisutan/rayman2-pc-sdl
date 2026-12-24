@@ -572,7 +572,6 @@ void __cdecl PLA_fn_vDoFrame(tdstAnim3d *p_stCurrentAnim, unsigned short uwCurre
 
 
 
-
 ACP_tdxBool __cdecl PLA_fn_bSkipCurrentFrame(HIE_tdstSuperObject *p_stSuperObject)
 {
     MS_tdxHandleTo3dData h_Current3dData;
@@ -1791,7 +1790,6 @@ ACP_tdxBool __cdecl PLA_fn_bSetNewState(HIE_tdstSuperObject *p_stSuperObject,
 
 
 /* 0x0040FC50 */
-
 
 
 

@@ -38,7 +38,6 @@
 #include "MMG/CpaMmg.h"
 
 /* 0x004E9728 */
-
 unsigned char AI_g_ucMemoryBlockUsed;
 
 
