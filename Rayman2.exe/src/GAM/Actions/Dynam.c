@@ -184,8 +184,8 @@ void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, tdeObjectTreeIn
 
     if (eObjIniType >= 0 && eObjIniType <= 4)
     {
-        DNM_fn_vInitBaseMechanic(((MS_tdxHandleToDynam)p_stObject->h_Dynam)->p_stDynamics);
-        memset(((MS_tdxHandleToDynam)p_stObject->h_Dynam)->p_stParsingDatas, 0, 7 * 4);
+        DNM_fn_vInitBaseMechanic (p_stObject->h_Dynam->p_stDynamics);
+        memset(p_stObject->h_Dynam->p_stParsingDatas,0,sizeof(struct DNM_stParsingDatas));
     }
 }
 

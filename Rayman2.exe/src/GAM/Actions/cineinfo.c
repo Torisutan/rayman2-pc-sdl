@@ -344,7 +344,7 @@ void CAM_fn_vSetCineinfoCurrentFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 /* 0x00414120 */
 void CAM_fn_vSetCineinfoWorkFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 {
-	*_hCineinfo->hWork = *_hCineinfo->hVisibility;
+	CAM_memcpy(_hCineinfo->hWork, _hCineinfo->hVisibility, sizeof(struct tdstInternalStructurCineinfo_));
 }
 
 void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject_ *_hSupObjectCamera)

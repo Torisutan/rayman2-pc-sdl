@@ -140,9 +140,7 @@ void GLI_vPopLightsInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt , unsi
 
     gs_CurrentNumberOfLightInViewport -= lNbLightsToPop;
     if (gs_CurrentNumberOfLightInViewport < 0)
-    {
         gs_CurrentNumberOfLightInViewport = 0;
-    }
 }
 
 void __cdecl GLI_vClearListOfLightInViewport(struct GLD_tdstViewportAttributes_ *p_stVpt)

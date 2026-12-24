@@ -287,12 +287,29 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(MTH3D_tdstVector *_p_stAbsolute
 	}
 
 	GLI_vResetTableOfActiveLightsForChar(1);
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
 	xNbLights = 0;
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplay , PRF_C_pvMisc);
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplaySpecific , PRF_C_pvMisc);
+
 	SECT_fn_vSendFogToViewport(_p_stVpt, _hSprObjSector);
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplaySpecific , PRF_C_pvMisc);
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplay , PRF_C_pvMisc);
+
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+
 	if ((_lDrawMask & GLI_C_lIsUseStaticLights) && (HIE_fn_lGetSuperObjectDrawMask(_hSprObjSector) & GLI_C_lIsUseStaticLights))
 	{
 		xNbLights=SECT_fn_xSendStaticLightsToViewportForChar(_p_stVpt, _hSprObjSector, _lCullingResult);
 	}
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
 	GEO_vSetZFar( fn_xGetSectorZFar( _hSprObjSector ) );
 	GEO_vSetZFarTransparencyZone( MTH_C_ZERO );
 
@@ -323,17 +340,28 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(MTH3D_tdstVector *_p_stAbsolute
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 			PRF_fn_vStopChrono(PRF_C_ulFctCharacters, hCharacterSO);
 
+			PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
+			PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvShadow );
+
 			if ( ulCustomBits & GAM_C_CustBitActorHasShadow )
 			{
 				PRF_fn_vStartChrono(PRF_C_ulFctShadow, hCharacterSO);
 				SHW_fn_vDrawShadow(_p_stVpt,hCharacterSO,_hSprObjSector,_lDrawMask);
 				PRF_fn_vStopChrono(PRF_C_ulFctShadow, hCharacterSO);
 			}
+			PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvShadow );
+			PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
 		}
 	}
 
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+
 	if(xNbLights)
 		GLI_vPopLightsInViewport(_p_stVpt,(unsigned long) xNbLights);
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
 }
 
 /* 0x0044B2E0 */

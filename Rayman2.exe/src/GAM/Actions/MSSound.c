@@ -117,12 +117,25 @@ void __cdecl fn_vMSSoundInit(struct tdstEngineObject_ *p_stObject, enum tdeObjec
 /* 0x00415890 */
 void __cdecl fn_vMSSoundDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {
-    (void)eObjectInit;
-    if (p_stObject == NULL)
-        M_GameFatalError(E_uwGameMiniStructObjectNull);
+	if (p_stObject==NULL)
+		M_GameFatalError(E_uwGameMiniStructObjectNull);
 
-    if (p_stObject->h_MSSound == NULL)
-        M_GameFatalError(E_uwGameMiniStructNull);
+	if (p_stObject->h_MSSound==NULL)
+		M_GameFatalError(E_uwGameMiniStructNull);
+
+	switch(eObjectInit)
+	{
+	case OTI_WhenGameStart:
+		break;
+	case OTI_ReinitTheMap:
+		break;
+	case OTI_MapLoaded:
+		break;
+	case OTI_PlayerDead:
+		break;
+	default:
+	 break;
+	}
 }
 
 /* 0x00415900 */

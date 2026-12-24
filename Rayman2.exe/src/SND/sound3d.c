@@ -951,8 +951,7 @@ void fn_vRetObjectSoundVectorKDefault(SND_tdxHandle indice,SndVector* axis)
 
 long fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice)
 {
-    (void)indice;
-    return C_SNDREAL_1;
+        return 0x10000;
 }
 
 SndReal fn_rRetChannelSoundSndReal0Default(long indice,SND_tdxHandle key)
@@ -1068,8 +1067,18 @@ void __cdecl SND_fn_vDesInitSound(void)
 
 void SND_fn_vSetDopplerFactorSound(SndReal factor)
 {
-    g_bDopplerActive = (factor != SND_C_NO_DOPPLER);
-    SND_fn_vSetDopplerFactorSnd(factor);
+        if (factor==SND_C_NO_DOPPLER)
+        {
+                g_bDopplerActive=FALSE;
+        }
+        else
+        {
+                snd_assert(factor>0);
+
+                g_bDopplerActive=TRUE;
+        }
+
+        SND_fn_vSetDopplerFactorSnd(factor);
 }
 
 void __cdecl fn_vRajAllVolumeForLine(ptdstVolumeLine pVolumeLine)
@@ -1641,7 +1650,7 @@ void SND_fn_vSetVolumeLineSound(SND_tdxHandle lLine,long lNewVolume)
 /* 0x004B8C98 */
 void __cdecl SND_fn_vPauseSound(void)
 {
-    if (g_bInitDoneSound != 0)
+    if (g_bInitDoneSound)
     {
         SND_fn_vEnterCriticalSectionThreadSnd_();
         SND_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0xB00);
@@ -1652,7 +1661,7 @@ void __cdecl SND_fn_vPauseSound(void)
 
 void __cdecl SND_fn_vResumeSound(void)
 {
-    if (g_bInitDoneSound != 0)
+    if (g_bInitDoneSound)
     {
         SND_fn_vEnterCriticalSectionThreadSnd_();
         SND_fn_vMouchardThreadsnd(SND_C_szSound3DSrcFile, 0xB0E);

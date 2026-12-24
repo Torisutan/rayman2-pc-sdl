@@ -617,7 +617,7 @@ void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt)
                 /* HUD (engine not frozen): the icon's group may go to a screen edge */
                 GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyIcone(i));
 #endif /* RAYMAN2_WIDESCREEN */
-                GLI_vSetGlobalAlpha((float)g_TheIcones[i].Transparency);
+                GLI_vSetGlobalAlpha(g_TheIcones[i].Transparency);
                 GLI_vDraw2DSpriteWithPercent(p_stVpt,
                     g_TheIcones[i].Coords[0], g_TheIcones[i].Coords[1],
                     g_TheIcones[i].Coords[2], g_TheIcones[i].Coords[3],
@@ -658,7 +658,7 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 			if (MTH_M_bGreater(diffx, diffy))
 			{
 				position = pG->Coords[0] + MTH_M_xDiv(pG->Position * diffx, MTH_M_xLongToReal(100));
-				GLI_vSetGlobalAlpha(MTH_M_xLongToReal(pG->Transparency));
+				GLI_vSetGlobalAlpha(pG->Transparency);
 
 				GLI_vDraw2DSpriteWithPercent(	p_stVpt,
 									pG->Coords[0],
@@ -681,7 +681,7 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 			else
 			{
 				position = pG->Coords[3] - MTH_M_xDiv(pG->Position * diffy, MTH_M_xLongToReal(100));
-				GLI_vSetGlobalAlpha(MTH_M_xLongToReal(pG->Transparency));
+				GLI_vSetGlobalAlpha(pG->Transparency);
 
 				GLI_vDraw2DSpriteWithPercent(	p_stVpt,
 									pG->Coords[0],
@@ -1979,12 +1979,13 @@ void CreateType35AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 	cos1 = MTH_M_xStackCos(Mul1);
 	sin1 = MTH_M_xStackSin(Mul1);
 
-	stV3.xX = cos1 * stV1.xX + sin1 * stV2.xX;
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+	stV3.xX = cos1 * stV1.xX + sin1 * stV2.xX;
 	/* the retail code rounds the sine for these two (docs/DEVIATIONS.md 89) */
 	stV3.xY = cos1 * stV1.xY + MTH_M_xStack((MTH_tdxReal)sin1) * stV2.xY;
 	stV3.xZ = cos1 * stV1.xZ + MTH_M_xStack((MTH_tdxReal)sin1) * stV2.xZ;
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+	stV3.xX = MTH_M_xMulAddMul(cos1, stV1.xX, sin1, stV2.xX);
 	stV3.xY = cos1 * stV1.xY + sin1 * stV2.xY;
 	stV3.xZ = cos1 * stV1.xZ + sin1 * stV2.xZ;
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
@@ -1993,11 +1994,15 @@ void CreateType35AGO(MTH3D_tdstVector *p_stPosition, MTH3D_tdstVector *p_stDirec
 
 	if ((Mul2 < MTH_C_ONE) && (AGO_g_OddFrame))
 	{
-		Mul2 = Mul2 * parameter;
+		Mul2 = MTH_M_xMul(Mul2, parameter);
 	}
 	else
 	{
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 		Mul2 = MTH_C_ONE / MTH_M_xStackSqrt(Mul2) * parameter;
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+		Mul2 = MTH_M_xMul(MTH_M_xInvSqrt(Mul2), parameter);
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 	Pos.xX = Mul2 * stV3.xX + p_stDirection->xX;
 	Pos.xY = Mul2 * stV3.xY + p_stDirection->xY;

@@ -651,34 +651,55 @@ void HIE_fn_vSendSPOToFixViewport
 
 extern HIE_tdxHandleToSuperObject	gd_hFixSPO[HIE_C_MaxNumberOfSPOInTheFix] ;
 
-ACP_tdxBool HIE_fn_bSendSPOToFixViewport(struct GLD_tdstViewportAttributes_ *_hVpt, long _lDrawMask)
+#define HIE_fn_vUpdateRasterForSuperObject(_hSuperObject,_ulRasterObject,_ulRasterFace,_ulRasterElement)
+
+ACP_tdxBool HIE_fn_bSendSPOToFixViewport(struct GLD_tdstViewportAttributes_ *p_stFixViewportAttr, long _lDrawMask)
 {
-    char cSaveFog;
-    unsigned char ucSinusState;
-    short xI;
-    HIE_tdstSuperObject **ppSPO;
+	ACP_tdxIndex				xI;
+	HIE_tdxHandleToSuperObject	*hSPO;
+	char						cSaveSinusEffectState;
+	char						cSaveGlobalFog = GLI_cGlobalFogIsOn;
 
-    cSaveFog = GLI_cGlobalFogIsOn;
-    GLI_cGlobalFogIsOn = 0;
-    GLI_vFogOff();
-    ucSinusState = GLI_fn_SinusEffect_vGetState();
-    if (!GLI_fn_SinusEffect_cIsSecondViewportAffected())
-        GLI_fn_SinusEffect_vSetState(0);
+	GLI_cGlobalFogIsOn = 0;
+	GLI_vFogOff();
+	cSaveSinusEffectState = GLI_fn_SinusEffect_vGetState();
+	if ( !GLI_fn_SinusEffect_cIsSecondViewportAffected() )
+		GLI_fn_SinusEffect_vSetState( 0 );
 
-    HIE_fn_bInitCameraMatrixStack(_hVpt);
+	PRF_fn_vSetIndependantVariable( PRF_C_ulIdpDynOrSta, PRF_C_ulFix );
 
-    ppSPO = (HIE_tdstSuperObject **)gd_hFixSPO;
-    for (xI = 0; xI < g_xFixIndex; xI++, ppSPO++) {
-        HIE_fn_vSendSPOToFixViewport(_hVpt, *ppSPO,
-            (long)((unsigned long)(*ppSPO)->lDrawModeMask & (unsigned long)_lDrawMask), 0);
-    }
+	HIE_fn_bInitCameraMatrixStack(p_stFixViewportAttr);
 
-    GLI_fn_SinusEffect_vSetState(ucSinusState);
-    GLI_cGlobalFogIsOn = cSaveFog;
-    if (cSaveFog)
-        GLI_vFogOn();
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplaySpecific, PRF_C_pvSendToList );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplay, PRF_C_pvMisc );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendFix );
 
-    return 1;
+	for (xI=0, hSPO = gd_hFixSPO ; xI<g_xFixIndex; xI++, hSPO++)
+	{
+		PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendFix );
+		PRF_fn_vStopChrono ( PRF_C_ulFctDisplay, PRF_C_pvMisc );
+		PRF_fn_vStartChrono( PRF_C_ulFctMainMisc, NULL );
+
+		HIE_fn_vUpdateRasterForSuperObject( *hSPO, PRF_C_ulVarFixObjects, PRF_C_ulVarFixFaces, PRF_C_ulVarFixElements );
+
+		PRF_fn_vStopChrono ( PRF_C_ulFctMainMisc, NULL );
+		PRF_fn_vStartChrono( PRF_C_ulFctDisplay, PRF_C_pvMisc );
+		PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendFix );
+
+		HIE_fn_vSendSPOToFixViewport(p_stFixViewportAttr, *hSPO,
+		                             HIE_fn_lGetSuperObjectDrawMask(*hSPO)&_lDrawMask , GEO_C_lCullingOut);
+	}
+
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendFix );
+	PRF_fn_vStopChrono( PRF_C_ulFctDisplay, PRF_C_pvMisc );
+	PRF_fn_vStartChrono( PRF_C_ulFctDisplaySpecific, PRF_C_pvSendToList );
+
+	GLI_fn_SinusEffect_vSetState( cSaveSinusEffectState );
+	GLI_cGlobalFogIsOn = cSaveGlobalFog;
+	if(cSaveGlobalFog)
+		GLI_vFogOn();
+
+  return TRUE;
 }
 
 /* 0x0045CD30 */

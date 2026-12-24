@@ -40,6 +40,13 @@ void WP_fnv_WayPoint_GetVertex
  MTH3D_tdstVector*_pstVector
 )
 {
+ WP_M_vWayPointAssert
+ (
+    (_hWayPoint!=WP_C_hWayPointInvalid)
+  &&(_pstVector),
+  E_uwAIFatalInvalidParameter
+ );
+
  WP_M_vWayPointGetVertex(_hWayPoint,_pstVector);
 }
 

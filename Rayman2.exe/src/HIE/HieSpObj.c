@@ -184,9 +184,9 @@ void HIE_fn_vPseudoIsolate(HIE_tdstSuperObject *_hSprObj)
 	LST2_M_DynamicSetNextElement(_hSprObj,hNext);
 }
 
-unsigned char __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdstSuperObject *_hSprObj)
+unsigned char __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdxHandleToSuperObject hSuperObject)
 {
-    return (unsigned char)(_hSprObj != (HIE_tdstSuperObject *)0);
+	return (hSuperObject)!=HIE_C_InvalidSuperObject;
 }
 
 /* 0x0042dd10 */
@@ -204,38 +204,30 @@ void HIE_fn_vDestroySuperObject(HIE_tdstSuperObject *hOldSuperObject)
     GEO_M_CPAFree(hOldSuperObject);
 }
 
-HIE_tdstSuperObject *HIE_fn_p_stCreateSuperObjectTab(long _lSize)
+HIE_tdstSuperObject *HIE_fn_p_stCreateSuperObjectTab(long lSize)
 {
+	struct HIE_tdstSuperObject_* hNewSuperObjectTab;
+	struct HIE_tdstSuperObject_* hNewSuperObject;
+	long lIndex;
 
-    HIE_tdstSuperObject *p_stNewSuperObjectTab;
-    HIE_tdstSuperObject *p_stNewSuperObject;
-    long lIndex;
+	GEO_M_CPAMalloc(hNewSuperObjectTab, HIE_tdxHandleToSuperObject, sizeof(struct HIE_tdstSuperObject_)*lSize, E_uwGEONotEnoughtMemory);
+	for(hNewSuperObject=hNewSuperObjectTab,lIndex=0;lIndex<lSize;hNewSuperObject++,lIndex++)
+	{
+		LST2_M_DynamicInitAnchor(hNewSuperObject);
+		LST2_M_DynamicInitElement(hNewSuperObject);
+		HIE_fn_vSetSuperObjectObjectAndType(hNewSuperObject,NULL,0);
+		HIE_fn_vSetSuperObjectBoundingVolume(hNewSuperObject, NULL);
+		HIE_fn_vSetSuperObjectDrawMask(hNewSuperObject, GLI_C_lAllIsEnable);
 
-    GEO_M_CPAMalloc(p_stNewSuperObjectTab, HIE_tdstSuperObject *,
-                    sizeof(HIE_tdstSuperObject) * _lSize, E_uwGEONotEnoughtMemory);
+		HIE_M_vSetSuperObjectMember(hNewSuperObject,hGlobalMatrix,GEO_fn_hCreateMatrix());
+		POS_fn_vSetIdentityMatrix(HIE_M_xGetSuperObjectMember(hNewSuperObject,hGlobalMatrix));
 
-    for (p_stNewSuperObject = p_stNewSuperObjectTab, lIndex = 0;
-         lIndex < _lSize;
-         p_stNewSuperObject++, lIndex++)
-    {
+		HIE_fn_vInvalidateOneGlobalMatrix(hNewSuperObject);
+		HIE_M_vSetSuperObjectMember( hNewSuperObject,fTransparenceLevel, MTH_M_xLongToReal(255));
 
-        p_stNewSuperObject->hFirstElementDyn = NULL;
-        p_stNewSuperObject->hLastElementDyn = NULL;
-        p_stNewSuperObject->lNumberOfElementsDyn = 0;
-        p_stNewSuperObject->hNextBrotherDyn = NULL;
-        p_stNewSuperObject->hPrevBrotherDyn = NULL;
-        p_stNewSuperObject->hFatherDyn = NULL;
-        HIE_fn_vSetSuperObjectObjectAndType(p_stNewSuperObject, NULL, 0);
-        p_stNewSuperObject->hBoundingVolume = NULL;
-        p_stNewSuperObject->lDrawModeMask = GLI_C_lAllIsEnable;
-        p_stNewSuperObject->hGlobalMatrix = GEO_fn_hCreateMatrix();
-        POS_fn_vSetIdentityMatrix((POS_tdstCompletePosition *)p_stNewSuperObject->hGlobalMatrix);
-        HIE_fn_vInvalidateOneGlobalMatrix(p_stNewSuperObject);
-        p_stNewSuperObject->fTransparenceLevel = 255.0f;
-        HIE_fn_vSetSuperObjectExcluLight(p_stNewSuperObject, 0);
-    }
-
-    return p_stNewSuperObjectTab;
+		HIE_fn_vSetSuperObjectExcluLight( hNewSuperObject,0);
+	}
+	return hNewSuperObjectTab;
 }
 
 HIE_tdstSuperObject * HIE_fn_hForceGetSuperObjectNextBrother(HIE_tdstSuperObject *_hSprObj)
@@ -337,12 +329,10 @@ void HIE_fn_vPopOnCameraMatrixStack(void)
 
 void HIE_fn_vComputeNewRelativeMatrix(HIE_tdstSuperObject *_hSprObj)
 {
-    POS_tdstCompletePosition stTemp;
+    POS_tdstCompletePosition stLocalMatrix;
 
-    POS_fn_vInvertMatrix(&stTemp, (POS_tdstCompletePosition *)_hSprObj->hFatherDyn->hGlobalMatrix);
-    POS_fn_vMulMatrixMatrix((POS_tdstCompletePosition *)_hSprObj->hLocalMatrix,
-                            &stTemp,
-                            (POS_tdstCompletePosition *)_hSprObj->hGlobalMatrix);
+    POS_fn_vInvertMatrix(&stLocalMatrix, HIE_M_xGetSuperObjectMember(HIE_M_hGetSuperObjectFather(_hSprObj),hGlobalMatrix));
+    POS_fn_vMulMatrixMatrix(HIE_M_xGetSuperObjectMember(_hSprObj, hLocalMatrix), &stLocalMatrix, HIE_M_xGetSuperObjectMember(_hSprObj, hGlobalMatrix));
 }
 
 void HIE_fn_vComputeNewRelativeScaleMatrix(HIE_tdstSuperObject *_hSprObj)
@@ -381,16 +371,13 @@ void HIE_fn_vRefreshHierarchy(HIE_tdstSuperObject *_hSprObj)
 
 void HIE_fn_vInvalidateHierarchy(HIE_tdstSuperObject *_hSprObj)
 {
-    HIE_tdstSuperObject *hChild;
+	ACP_tdxIndex i;
+	HIE_tdxHandleToSuperObject hChild;
 
-    HIE_fn_vInvalidateOneGlobalMatrix(_hSprObj);
+	HIE_fn_vInvalidateOneGlobalMatrix(_hSprObj);
 
-    for (hChild = _hSprObj->hFirstElementDyn;
-         hChild != NULL;
-         hChild = hChild->hNextBrotherDyn)
-    {
-        HIE_fn_vInvalidateHierarchy(hChild);
-    }
+	HIE_M_ForEachChildOf(_hSprObj, hChild, i)
+		HIE_fn_vInvalidateHierarchy(hChild);
 }
 
 void HIE_fn_vSetMagnetModification(HIE_tdstSuperObject *_hSprObj, unsigned char _xModified)

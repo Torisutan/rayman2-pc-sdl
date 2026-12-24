@@ -110,6 +110,7 @@ tdstNodeInterpret *__cdecl fn_p_stElseKeyWord(
 /* 0x00489190 */
 tdstNodeInterpret *__cdecl fn_p_stSkipThenElseParameter(tdstNodeInterpret *p_stTree, tdstNodeInterpret *p_stTreeInit)
 {
+#if defined(OPTIMIZE_SWAP_PARAMETER)
 	if(M_NodeToSkip(p_stTreeInit))
 	{
 		return (p_stTreeInit+M_NodeToSkip(p_stTreeInit));
@@ -119,6 +120,10 @@ tdstNodeInterpret *__cdecl fn_p_stSkipThenElseParameter(tdstNodeInterpret *p_stT
 		p_stTree = fn_p_stSwapNextParameter(p_stTree + 1);
 		M_NodeToSkip(p_stTreeInit)=(unsigned short) (p_stTree-p_stTreeInit);
 	}
+#else
+	p_stTree++;
+	p_stTree = fn_p_stSwapNextParameter(p_stTree);
+#endif
 	return p_stTree;
 }
 

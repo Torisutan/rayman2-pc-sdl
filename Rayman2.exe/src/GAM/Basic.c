@@ -412,18 +412,20 @@ void fn_vDestroyFixViewPort(short _hDevice)
 /* 0x004052c0 */
 void __cdecl fn_vCreateFixCamera(void)
 {
-    POS_tdstCompletePosition stCamMatrix;
+    POS_tdstCompletePosition stCameraMatrix;
     POS_tdstCompletePosition stRotMatrix;
-    MTH3D_tdstVector         stTrans;
+    MTH3D_tdstVector         stTranslationVector;
 
-    GLI_xCreateCamera((GLI_tdstCamera **)&g_stEngineStructure.p_stFixCamera, GLI_C_lPersCamWithoutDistorsion);
-    GLI_xSetCameraAspectAndRatio(g_stEngineStructure.p_stFixCamera, 1.5f, 0.75f);
-    GLI_xSetCameraNearFar(g_stEngineStructure.p_stFixCamera, 0.1f, 1000.0f);
-    GLI_xGetCameraMatrix(g_stEngineStructure.p_stFixCamera, &stCamMatrix);
+    GLI_xCreateCamera ( &g_stEngineStructure.p_stFixCamera, GLI_C_lPersCamWithoutDistorsion );
 
-    MTH3D_M_vSetVectorElements(&stTrans, 0.0f, 0.0f, 5.0f);
-    POS_fn_vSetTranslationVector(&stCamMatrix, &stTrans);
-    POS_fn_vRotateX(&stCamMatrix, 1.5707964f);
+    GLI_xSetCameraAspectAndRatio ( g_stEngineStructure.p_stFixCamera, MTH_M_xConstFloatToReal(1.5f), MTH_M_xConstFloatToReal(0.75f) );
+    GLI_xSetCameraNearFar ( g_stEngineStructure.p_stFixCamera, MTH_M_xConstFloatToReal(0.1f), MTH_M_xConstFloatToReal(1000.0f) );
+
+    GLI_xGetCameraMatrix ( g_stEngineStructure.p_stFixCamera, &stCameraMatrix );
+
+    MTH3D_M_vSetVectorElements(&stTranslationVector,MTH_C_ZERO,MTH_C_ZERO,MTH_M_xConstFloatToReal(5.0f));
+    POS_fn_vSetTranslationVector(&stCameraMatrix, &stTranslationVector);
+    POS_fn_vRotateX(&stCameraMatrix,MTH_C_PiBy2);
 
     MTH3D_M_vSetVectorElements(&stRotMatrix.stTranslationVectorPriv, 0.0f, 0.0f, 0.0f);
     MTH3D_M_vSetVectorElements(&stRotMatrix.stRotationMatrixPriv.stCol_0, 1.0f, 0.0f, 0.0f);
@@ -433,11 +435,11 @@ void __cdecl fn_vCreateFixCamera(void)
     MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrixPriv.stCol_1, 0.0f, 1.0f, 0.0f);
     MTH3D_M_vSetVectorElements(&stRotMatrix.stTransformMatrixPriv.stCol_2, 0.0f, 0.0f, 1.0f);
     stRotMatrix.ulType = POS_C_ulIdentityMatrixFlag;
-    POS_fn_vRotateZ(&stRotMatrix, 3.1415927f);
+    POS_fn_vRotateZ(&stRotMatrix,MTH_C_Pi);
 
-    POS_fn_vMulMatrixMatrix(&stCamMatrix, &stRotMatrix, &stCamMatrix);
-    POS_fn_vNormalizeMatrix(&stCamMatrix);
-    GLI_xSetCameraMatrix(g_stEngineStructure.p_stFixCamera, &stCamMatrix);
+    POS_fn_vMulMatrixMatrix(&stCameraMatrix, &stRotMatrix, &stCameraMatrix);
+    POS_fn_vNormalizeMatrix(&stCameraMatrix);
+    GLI_xSetCameraMatrix(g_stEngineStructure.p_stFixCamera, &stCameraMatrix);
 }
 
 void fn_vReputGameViewportCamera(void)

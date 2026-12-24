@@ -848,18 +848,10 @@ void __cdecl MEC_vTurnAbsolute(DNM_tdstDynamics *p_stDynamic,
 void __cdecl DNM_fn_vSetHangingLimit(DNM_tdstDynamics *p_stDynamic,
                                      MTH_tdxReal xValue)
 {
-    if (MEC_fn_bIsPlatform(p_stDynamic))
-    {
-        HIE_tdstSuperObject *hPlatformSO = DNM_M_hDynamicsGetPlatformSO(p_stDynamic);
-        POS_tdxHandleToPosition hGlobal = HIE_fn_hGetSuperObjectGlobalMatrix(hPlatformSO);
-        MTH_tdxReal xPlatformZ = MTH3D_M_xGetZofVector(
-            POS_fn_p_stGetTranslationVector(hGlobal));
-        DNM_M_vDynamicsSetHangingLimit(p_stDynamic, MTH_M_xSub(xValue, xPlatformZ));
-    }
-    else
-    {
-        DNM_M_vDynamicsSetHangingLimit(p_stDynamic, xValue);
-    }
+	if (MEC_fn_bIsPlatform(p_stDynamic))
+		DNM_M_vDynamicsSetHangingLimit (p_stDynamic,MTH_M_xSub ( xValue, MTH3D_M_xGetZofVector(POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(DNM_M_hDynamicsGetPlatformSO(p_stDynamic)))) ) );
+	else
+		DNM_M_vDynamicsSetHangingLimit (p_stDynamic,xValue);
 }
 
 /* 0x00433210 */

@@ -45,16 +45,12 @@ void fn_vInitAllObjectsWhenNewGameStart(void)
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
 {
-    HIE_tdstSuperObject *p_stChild;
-    HIE_tdstSuperObject *p_stNextChild;
+    HIE_tdxHandleToSuperObject p_stChild,p_stNextChild;
+    long i;
 
-    p_stChild     = HIE_M_hFirstChild(p_stSuperObject);
-    p_stNextChild = HIE_fn_hForceGetSuperObjectNextBrother(p_stChild);
-    while (p_stChild != NULL)
+    HIE_M_ForEachMovingChildOf(p_stSuperObject,p_stChild,p_stNextChild,i)
     {
         fn_vDestroyAllHierarchy(p_stChild);
-        p_stChild     = p_stNextChild;
-        p_stNextChild = HIE_fn_hForceGetSuperObjectNextBrother(p_stNextChild);
     }
 
     HIE_fn_vIsolate(p_stSuperObject);
@@ -228,21 +224,17 @@ void __cdecl fn_vKillEngineObjectNotAlways(struct tdstEngineObject_ *p_stObject)
     SND_fn_vKillObjectSound2((SND_tdxHandle)M_GetSuperObject(p_stObject), g_lSoundObjectTypeAnim);
 }
 
-void fn_vKillEngineObjectOrAlwaysByPointer(struct tdstEngineObject_ *p_stEngObj)
+void fn_vKillEngineObjectOrAlwaysByPointer(struct tdstEngineObject_ *p_stObject)
 {
-    MS_tdxHandleToStandardGame hStdGame = p_stEngObj->h_StandardGame;
-
-    if (hStdGame->otObjectFamilyType != C_InvalidObjectType)
-    {
-        if (hStdGame->otObjectPersonalType >= C_AlwaysObjectType)
-            fn_vKillAlwaysByPersonalType(hStdGame->otObjectPersonalType);
-        else
-            fn_vKillEngineObjectNotAlways(p_stEngObj);   /* 0x406220 */
-    }
-    else
-    {
-        Erm_M_UpdateLastError(Game, C_ucErmDefaultChannel, E_uwGameKillOneEngineObjectInvalid, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
-    }
+	if (M_ObjectGetFamilyType(p_stObject)!=C_InvalidObjectType)
+	{
+		if (M_ObjectGetPersonalType(p_stObject)>=C_AlwaysObjectType)
+			fn_vKillAlwaysByPersonalType(M_ObjectGetPersonalType(p_stObject));
+		else
+			fn_vKillEngineObjectNotAlways(p_stObject);
+	}
+	else
+		M_GameWarningError(E_uwGameKillOneEngineObjectInvalid);
 }
 
 /* 0x004062F0 */

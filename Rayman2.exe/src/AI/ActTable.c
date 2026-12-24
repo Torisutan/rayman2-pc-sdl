@@ -104,16 +104,40 @@ unsigned char __cdecl fn_ucFindPlaceInActionTable(tdstIntelligence *p_stIntellig
 	return (ucNbEntries);
 }
 
-/* 0x00482760 */
-void __cdecl fn_vUseCurrentActionTableEntry(tdstIntelligence *p_stIntelligence, unsigned char ucNRule,
-                                            tdstNodeInterpret *p_stNode)
+#if !defined(OPTIMIZE_ACTION_TABLE)
+
+void fn_vUpdateActionTable(tdstIntelligence *p_stIntelligence)
 {
-    unsigned char ucCurrentEntry = M_ActionTableCurrentEntry(p_stIntelligence);
-    if (!M_ActionTableUseFlag(p_stIntelligence, ucCurrentEntry))
+    unsigned char ucCurrentEntry;
+
+    M_ActionTableNbEntriesUsed(p_stIntelligence)=0;
+    for (ucCurrentEntry=0;ucCurrentEntry<M_ActionTableNbEntries(p_stIntelligence);ucCurrentEntry++)
     {
-        fn_vInitActionTableEntry(p_stIntelligence, ucCurrentEntry, ucNRule, p_stNode, 1);
+        if (M_ActionTableUseFlag(p_stIntelligence,ucCurrentEntry))
+        {
+
+            M_ActionTableNbEntriesUsed(p_stIntelligence)+=1;
+        }
+    }
+}
+#endif
+
+/* 0x00482760 */
+void fn_vUseCurrentActionTableEntry(tdstIntelligence *p_stIntelligence,unsigned char ucNRule,tdstNodeInterpret *p_stNode)
+{
+#if defined(OPTIMIZE_ACTION_TABLE)
+    unsigned char ucCurrentEntry=M_ActionTableCurrentEntry(p_stIntelligence);
+    if (!M_ActionTableUseFlag(p_stIntelligence,ucCurrentEntry))
+    {
+        fn_vInitActionTableEntry(p_stIntelligence,ucCurrentEntry,ucNRule,p_stNode,1);
         M_ActionTableNbEntriesUsed(p_stIntelligence)++;
     }
+#else
+
+    fn_vInitActionTableEntry(p_stIntelligence,M_ActionTableCurrentEntry(p_stIntelligence),ucNRule,p_stNode,1);
+
+    fn_vUpdateActionTable(p_stIntelligence);
+#endif
 }
 
 /* 0x004827B0 */
@@ -130,14 +154,22 @@ void __cdecl fn_vInitActionTableEntry(tdstIntelligence *p_stIntelligence, unsign
 }
 
 /* 0x00482820 */
-void __cdecl fn_vUnuseCurrentActionTableEntry(tdstIntelligence *p_stIntelligence)
+void fn_vUnuseCurrentActionTableEntry(tdstIntelligence *p_stIntelligence)
 {
-    unsigned char ucCurrentEntry = M_ActionTableCurrentEntry(p_stIntelligence);
-    if (M_ActionTableUseFlag(p_stIntelligence, ucCurrentEntry))
+
+#if defined(OPTIMIZE_ACTION_TABLE)
+    unsigned char ucCurrentEntry=M_ActionTableCurrentEntry(p_stIntelligence);
+    if (M_ActionTableUseFlag(p_stIntelligence,ucCurrentEntry))
     {
-        fn_vInitActionTableEntry(p_stIntelligence, ucCurrentEntry, 0, NULL, 0);
+        fn_vInitActionTableEntry(p_stIntelligence,ucCurrentEntry,0,NULL,0);
         M_ActionTableNbEntriesUsed(p_stIntelligence)--;
     }
+#else
+
+    fn_vInitActionTableEntry(p_stIntelligence,M_ActionTableCurrentEntry(p_stIntelligence),0,NULL,0);
+
+    fn_vUpdateActionTable(p_stIntelligence);
+#endif
 }
 
 /* 0x00482870 */

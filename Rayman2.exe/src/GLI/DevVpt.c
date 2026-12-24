@@ -422,8 +422,8 @@ static BOOL fn_bGetVPHandle( GLD_tdhDevice hDev, GLD_tdhViewport *phVP )
 
 BOOL GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD_tdpstViewportAttributes pstViewAttrib)
 {
-    GLD_tdhDevice hDev;
-    GLD_tdhViewport hOldVP;
+    GLD_tdhDevice       hDev    = -1;
+    GLD_tdhViewport     hOldVP  = -1;
     GLD_tdpstViewport pstView;
 
     g_bGLDBlockSwaping = 1;

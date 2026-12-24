@@ -31,9 +31,19 @@ unsigned char __cdecl SAI_fn_bInsertFloatInTable(void *_p_vValue, SAI_tdeFlags _
 }
 
 /* 0x00449d80 */
-unsigned char __cdecl SAI_fn_bInsertMTHVectorInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
+unsigned char SAI_fn_bInsertMTHVectorInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
-    return SAI_fn_bInsertArrayInTable(_p_vValue, 3 * 4, _eFlags);
+ #if defined(MTH_RealIsFloat)
+ return(SAI_fn_bInsertArrayInTable(_p_vValue,3*4,_eFlags));
+ #elif defined(MTH_RealIsDouble)
+ return(SAI_fn_bInsertArrayInTable(_p_vValue,3*8,_eFlags));
+ #elif defined(MTH_RealIsFixed16_16)
+ return(SAI_fn_bInsertArrayInTable(_p_vValue,3*4,_eFlags));
+ #elif defined(MTH_RealIsFixed19_12)
+ return(SAI_fn_bInsertArrayInTable(_p_vValue,3*4,_eFlags));
+ #else
+ #error Unknown MTH_tdxReal define
+ #endif
 }
 
 /* 0x00449da0 */
