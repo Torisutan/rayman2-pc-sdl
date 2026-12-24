@@ -43,7 +43,7 @@ struct tdstEngineObject_ *g_AlphabetCharacterPointer = NULL;
 void __cdecl GLI_xCreateMaterial( ACP_tdxHandleOfMaterial *hMaterial )
 {
 
-	GEO_M_CPAMalloc( *hMaterial, struct GLI_tdstMaterial_ *, sizeof(struct GLI_tdstMaterial_), E_uwGEONotEnoughtMemory );
+	GEO_M_CPAMalloc( *hMaterial, GLI_tdstMaterial*, sizeof(GLI_tdstMaterial), E_uwGEONotEnoughtMemory );
 
     (*hMaterial)->stAmbient.xR = MTH_C_ZERO;
     (*hMaterial)->stAmbient.xG = MTH_M_xConstFloatToReal(0.1f);

@@ -1,6 +1,7 @@
 #include "GLI/Camera.h"
 #include "GLI/Vpt3D.h"
 #include "GLI/VisuSet.h"
+#include "PO/POStruc.h"
 #include "GLI/Object.h"
 #include "GLI/Specif/PC_Globals.h"
 #include "GLI/matstack.h"

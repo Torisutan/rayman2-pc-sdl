@@ -12,8 +12,6 @@
 
 #define IPT_PC_M_pKbState(hDev)       ((INO_tdstKeyboardState *)(hDev)->m_p_stState)
 #define IPT_PC_M_wKbTab(hDev)         (IPT_PC_M_pKbState(hDev)->wCurrentTab)
-
-extern IPT_tdstKeyWordElement *IPT_g_hNextParameter;
 #define IPT_PC_M_ucKbKey(hDev, wTab)  \
     (IPT_PC_M_pKbState(hDev)->a_ucTabKey[wTab][IPT_g_hNextParameter->u_ElementUnion.swKey])
 #define IPT_PC_M_ucKbKeyNow(hDev)     IPT_PC_M_ucKbKey(hDev, IPT_PC_M_wKbTab(hDev))
@@ -70,6 +68,9 @@ float IPT_KW_a_xCorrectionTable[46] = {
     1.227061f, 1.240072f, 1.253341f, 1.266862f, 1.280625f, 1.294623f, 1.308849f, 1.323296f,
     1.337955f, 1.352821f, 1.367886f, 1.383144f, 1.398588f, 1.414214f
 };
+
+IPT_tdxHandleToEntryElement g_h_ActualEntryInput;		/* 0x00509E34 */
+IPT_tdxHandleToKeyWordElement IPT_g_hNextParameter;		/* 0x00509E38 */
 unsigned long IPT_g_ulSequenceAnalyseNumber;
 
 /* 0x509E60 */
@@ -83,16 +84,15 @@ enum { IPT_C_lAxisCapsRangeOffset = offsetof(INO_PC_tdstAxisDeviceCaps, a_stAxis
 /* 0x0042EAC0 */
 unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryElement)
 {
-    unsigned char ucIsValid = IPT_C_FALSE;
+	unsigned char ucIsValid = IPT_C_FALSE;
 
-    IPT_g_h_ActualEntryInput = _hEntryElement;
-    _hEntryElement->xAnalogicValue = 0.0f;
+	g_h_ActualEntryInput = _hEntryElement;
+	g_h_ActualEntryInput->xAnalogicValue = MTH_C_ZERO;
 
-    IPT_g_hNextParameter = &_hEntryElement->d_stKeyWordElementArray[0];
-
-    if (IPT_g_hNextParameter != NULL)
-        ucIsValid = IPT_fn_bIsKeyWordValid(IPT_g_hNextParameter);
-    return ucIsValid;
+	IPT_g_hNextParameter = &_hEntryElement->d_stKeyWordElementArray[0];
+	if (IPT_g_hNextParameter != NULL)
+		ucIsValid = IPT_fn_bIsKeyWordValid( IPT_g_hNextParameter );
+	return (ucIsValid);
 }
 #include "ERM/CpaError.h"
 
@@ -418,7 +418,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAxeValue(IPT_tdstKeyWordEle
         dfTest = dfPosition * IPT_KW_xJoyAxisScale;
         ucReturn = ((long)dfTest >= lMinValue && (long)dfTest <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
         if (ucReturn == IPT_C_TRUE)
-            IPT_g_h_ActualEntryInput->xAnalogicValue = dfTest;
+            g_h_ActualEntryInput->xAnalogicValue = dfTest;
     }
 
     IPT_g_hNextParameter++;
@@ -484,7 +484,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdstKeyWor
         lAngle = (long)fAngle;
         ucReturn = (lAngle >= lMinValue && lAngle <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
         if (ucReturn == IPT_C_TRUE)
-            IPT_g_h_ActualEntryInput->xAnalogicValue = fAngle;
+            g_h_ActualEntryInput->xAnalogicValue = fAngle;
     }
 
     IPT_g_hNextParameter++;
@@ -543,7 +543,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickTrueNormValue(IPT_tdstKeyWo
         lNorm = (long)dNorm;
         ucReturn = (lNorm >= lMinValue && lNorm <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
         if (ucReturn == IPT_C_TRUE)
-            IPT_g_h_ActualEntryInput->xAnalogicValue = (float)dNorm;
+            g_h_ActualEntryInput->xAnalogicValue = (float)dNorm;
     }
 
     IPT_g_hNextParameter++;
@@ -615,7 +615,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickCorrectedNormValue(IPT_tdst
         lValue = (long)xValue;
         ucReturn = (lValue >= lMinValue && lValue <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
         if (ucReturn == IPT_C_TRUE)
-            IPT_g_h_ActualEntryInput->xAnalogicValue = xValue;
+            g_h_ActualEntryInput->xAnalogicValue = xValue;
     }
 
     IPT_g_hNextParameter++;
@@ -1055,7 +1055,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_MouseAxeValue(IPT_tdstKeyWordElemen
     ucReturn = (lTest >= lMinValue && lTest <= lMaxValue) ? IPT_C_TRUE : IPT_C_FALSE;
 
     if (ucReturn == IPT_C_TRUE)
-        IPT_g_h_ActualEntryInput->xAnalogicValue = dfTest;
+        g_h_ActualEntryInput->xAnalogicValue = dfTest;
 
     IPT_g_hNextParameter++;
 
@@ -1104,7 +1104,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_MouseAxePosition(IPT_tdstKeyWordEle
         }
     }
 
-    IPT_g_h_ActualEntryInput->xAnalogicValue = dfPosition * IPT_KW_xJoyAxisScale;
+    g_h_ActualEntryInput->xAnalogicValue = dfPosition * IPT_KW_xJoyAxisScale;
 
     IPT_g_hNextParameter++;
 

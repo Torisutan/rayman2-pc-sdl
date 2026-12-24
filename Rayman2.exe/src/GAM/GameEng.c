@@ -290,80 +290,77 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
 }
 void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
 {
-    HIE_tdxHandleToSuperObject hChild,hNextChild;
-    HIE_tdstSuperObject        *hMainChar;
-    MS_tdxHandleToStandardGame  hStdGame;
-    tdstEngineObject * p_stObj;
-    unsigned long               ulCustomBits;
-    MTH3D_tdstVector            stDist, *p_stMainCharTranslation;
+	HIE_tdxHandleToSuperObject hChild,hNextChild;
+	MS_tdxHandleToStandardGame hStdGame;
+	tdstEngineObject * p_stObj;
+	long lI;
+	HIE_tdxHandleToSuperObject hMainChar;
+	unsigned long ulCustomBits;
+	MTH3D_tdstVector stDist , *p_stMainCharTranslation;
 
-    hMainChar = g_stEngineStructure.g_hMainActor;
-    p_stMainCharTranslation = POS_fn_p_stGetTranslationVector(
-        HIE_fn_hGetSuperObjectGlobalMatrix(hMainChar));
+	hMainChar				= g_stEngineStructure.g_hMainActor;
+	p_stMainCharTranslation = POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hMainChar));
 
-    HIE_fn_vPushMatrix(hSuperObj);
-    hChild     = hSuperObj->hFirstElementDyn;
-    hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-    while (hChild != NULL)
-    {
-        if (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
-        {
-            hStdGame = M_GetMSHandle(hChild, StandardGame);
-            p_stObj  = (tdstEngineObject *) HIE_fn_hGetSuperObjectObject(hChild);
+	HIE_fn_vPushMatrix(hSuperObj);
 
-            if (!hStdGame
-                || !M_ObjectIsActive(p_stObj)
-                || (g_stEngineStructure.bEngineFrozen
-                    && (fn_ulStandardGameGetCustomBits(hStdGame) ^ GAM_C_CustBitUnfreezable)))
-            {
+	HIE_M_ForEachMovingChildOf(hSuperObj,hChild,hNextChild,lI)
+	{
 
-            }
-            else if (fn_ucStandardGameGetPlatFormType(hStdGame) != 0)
-            {
-                if (!M_ObjectIsAlreadyTreated(p_stObj))
-                {
+		if ( HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor )
+		{
+			hStdGame = M_GetMSHandle(hChild, StandardGame);
+			p_stObj  = (tdstEngineObject *) HIE_fn_hGetSuperObjectObject(hChild);
+			if(
+				!hStdGame
+				|| !M_ObjectIsActive(p_stObj)
+				|| (g_stEngineStructure.bEngineFrozen && (fn_ulStandardGameGetCustomBits(hStdGame) ^ GAM_C_CustBitUnfreezable))
+			  )
+			{
 
-                    if (hChild == hMainChar)
-                    {
-                        fn_vStandardGameSetTooFar(hStdGame, FALSE);
-                    }
-                    else
-                    {
-                        ulCustomBits = fn_ulStandardGameGetCustomBits(hStdGame);
-                        if (ulCustomBits & (GAM_C_CustBitNoAnimPlayerWhenTooFar
-                                            | GAM_C_CustBitNoAIWhenTooFar
-                                            | GAM_C_CustBitNoMecaWhenTooFar))
-                        {
-                            MTH3D_M_vSubVector(&stDist,
-                                POS_fn_p_stGetTranslationVector(
-                                    HIE_fn_hGetSuperObjectGlobalMatrix(hChild)),
-                                p_stMainCharTranslation);
+				continue;
+			}
 
-                            if (MTH_M_bLess(MTH3D_M_xNorm1Vector(&stDist),
-                                            MTH_M_xLongToReal(fn_ucStandardGameGetTooFarLimit(hStdGame))))
-                                {
-                                    fn_vStandardGameSetTooFar(hStdGame,FALSE);
-                                }
-                            else
-                                {
-                                    fn_vStandardGameSetTooFar(hStdGame,TRUE);
-                                }
-                        }
-                    }
-                    HIE_fn_vPushMatrix(hChild);
-                    fn_vTreatCharactersInSector(hChild);
-                    HIE_fn_bPopMatrix();
-                }
-            }
-            else
-            {
-                break;
-            }
-        }
-        hChild     = hNextChild;
-        hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-    }
-    HIE_fn_bPopMatrix();
+			if ( fn_ucStandardGameGetPlatFormType(hStdGame) != 0 )
+			{
+				if ( !M_ObjectIsAlreadyTreated(p_stObj) )
+				{
+
+					if ( hChild == hMainChar )
+					{
+						fn_vStandardGameSetTooFar(hStdGame,FALSE);
+					}
+					else
+					{
+						ulCustomBits = fn_ulStandardGameGetCustomBits(hStdGame);
+						if ( ulCustomBits & (GAM_C_CustBitNoAnimPlayerWhenTooFar|GAM_C_CustBitNoAIWhenTooFar|GAM_C_CustBitNoMecaWhenTooFar) )
+						{
+							MTH3D_M_vSubVector( &stDist,
+												POS_fn_p_stGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hChild)),
+												p_stMainCharTranslation);
+
+							if( MTH_M_bLess(MTH3D_M_xNorm1Vector(&stDist) , MTH_M_xLongToReal(fn_ucStandardGameGetTooFarLimit(hStdGame))) )
+							{
+								fn_vStandardGameSetTooFar(hStdGame,FALSE);
+							}
+							else
+							{
+								fn_vStandardGameSetTooFar(hStdGame,TRUE);
+							}
+						}
+					}
+
+					HIE_fn_vPushMatrix( hChild );
+					fn_vTreatCharactersInSector( hChild );
+					HIE_fn_bPopMatrix();
+				}
+			}
+			else
+			{
+				break;
+			}
+		}
+	}
+	HIE_fn_bPopMatrix();
 }
 void __cdecl fn_vTreatCameraHierarchy(HIE_tdstSuperObject *hSuperObj,
                                       ACP_tdxBool bForcedActivity)
@@ -970,26 +967,18 @@ void fn_vFillDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector, ACP_tdxBoo
 
 void fn_vUpdateDynamicHierarchy(void)
 {
-    HIE_tdstSuperObject *hActualSector;
-    HIE_tdstSuperObject *hOldSector;
-    ACP_tdxBool          bInit;
+	HIE_tdxHandleToSuperObject hActualSector;
 
-    /* 0x00419B90 */
-    hActualSector = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(
-        ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(g_stEngineStructure.g_hMainActor))->h_SectInfo);
+	hActualSector = fn_h_SectInfoGetCurrentSector(M_GetMSHandle(g_stEngineStructure.g_hMainActor,SectInfo));
+	if( hActualSector != g_hSOCurrentMainSector )
+	{
+		ACP_tdxBool		bInit;
 
-    if (hActualSector != g_hSOCurrentMainSector)
-    {
-        bInit = (ACP_tdxBool)(g_hSOCurrentMainSector == NULL);
-
-        hOldSector              = g_hSOCurrentMainSector;
-        g_hSOPreviousMainSector = g_hSOCurrentMainSector;
-        g_hSOCurrentMainSector  = hActualSector;
-
-        fn_vClearDynamicHierarchy(g_hSOPreviousMainSector);
-
-        fn_vFillDynamicHierarchy(g_hSOCurrentMainSector, bInit);
-
-        fn_vDesinitInactivePerso();
-    }
+		bInit = (ACP_tdxBool)(g_hSOCurrentMainSector == NULL);
+		g_hSOPreviousMainSector = g_hSOCurrentMainSector;
+		g_hSOCurrentMainSector = hActualSector;
+		fn_vClearDynamicHierarchy(g_hSOPreviousMainSector);
+		fn_vFillDynamicHierarchy(g_hSOCurrentMainSector,bInit);
+		fn_vDesinitInactivePerso();
+	}
 }

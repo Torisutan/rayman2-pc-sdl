@@ -7,9 +7,6 @@
 #include "GAM.h"
 #include "ERM/CpaError.h"
 
-IPT_tdstEntryElement   *IPT_g_h_ActualEntryInput;     /* 0x00509E34 */
-IPT_tdstKeyWordElement *IPT_g_hNextParameter;         /* 0x00509E38 */
-
 #include "INO/INO.h"
 
 #define IPT_PC_wPollDevice(hDevice) INO_M_wReadDevice((INO_tdstDevice *)(hDevice))

@@ -20,7 +20,7 @@
 #include "GLI.h"
 #include "GLI/Specif/PC_Material.h"
 
-struct GLI_tdstMaterial_
+typedef struct GLI_tdstMaterial_
 {
     unsigned long xMaterialType;
     GEO_tdstColor stAmbient;
@@ -40,6 +40,6 @@ struct GLI_tdstMaterial_
     long lNumberOfDisplayNode;
     MTH_tdxReal xActualDisplayTimeSinceStartOfLastTexture;
     ACP_tdxBool xIsLocked;
-};
+} GLI_tdstMaterial;
 
 #endif
