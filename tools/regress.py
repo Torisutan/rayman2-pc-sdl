@@ -48,6 +48,7 @@ The display mode is part of the keys; --mode, given too, replaces it.
 
 On Linux (python3 there; EXE is build-linux/Release/Rayman2) the GL3 keys are always set: the
 module is the only renderer there. The sandbox is tools/run.py's (the user's cache folder).
+If Xvfb is installed, every game gets an invisible X server of its own (--window: the user's display).
 
 Exit code 0 = run complete / files identical.
 """
@@ -106,6 +107,7 @@ def launch(a, out, env_add, timeout):
     env = dict(os.environ, R2_REGRESS_OUT=out, R2_REGRESS_PRESENT=str(a.present), TMP=temp, TEMP=temp, **env_add)
     if run.WINDOWS and not a.window:
         return launch_on_desktop(exe, run.BOX, env, timeout)
+    server = None if run.WINDOWS or a.window else private_display(env)
     p = subprocess.Popen([exe], cwd=run.BOX, env=env)
     try:
         return p.wait(timeout)
@@ -113,6 +115,31 @@ def launch(a, out, env_add, timeout):
         p.kill()
         p.wait()
         return None
+    finally:
+        if server:
+            server.terminate()
+            server.wait()
+
+
+def private_display(env):
+    """Linux: an invisible X server (Xvfb) of its own for this game, set in env; None if Xvfb is not
+    installed (the game then runs on the user's display). One per game: fullscreen games on one
+    server take the screen mode from each other, and all but one wait forever at the start."""
+    if not shutil.which("Xvfb"):
+        return None
+    r, w = os.pipe()
+    server = subprocess.Popen(["Xvfb", "-displayfd", str(w), "-screen", "0", "1920x1080x24", "-nolisten", "tcp",
+                               "-noreset"], pass_fds=(w,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.close(w)
+    with os.fdopen(r) as f:
+        number = f.readline().strip()           # written once the server accepts connections
+    if not number:
+        server.wait()
+        raise RuntimeError("Xvfb did not start: exit %s" % server.returncode)
+    env.update(DISPLAY=":" + number, SDL_VIDEODRIVER="x11")
+    env.pop("WAYLAND_DISPLAY", None)
+    env.pop("XAUTHORITY", None)
+    return server
 
 
 def sound_off():
