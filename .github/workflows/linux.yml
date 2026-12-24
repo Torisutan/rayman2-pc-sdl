@@ -30,7 +30,7 @@ jobs:
             pkgconfig: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
           - arch: x86_64
             deb: amd64
-            cmake: -DR2_WIDE_LEVELS=ON -DCMAKE_C_FLAGS=-ffp-contract=off
+            cmake: -DCMAKE_C_FLAGS=-ffp-contract=off
             pkgconfig: /usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig
           - kind: deb
             image: debian:trixie

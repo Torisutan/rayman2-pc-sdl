@@ -176,7 +176,7 @@ CMake options (default in brackets):
 | `R2_REGRESS` | on | Compile in the regression harness (inactive unless R2_REGRESS_OUT is set) |
 | `R2_GLI_HW` | on | GLI hardware transform-and-lighting branch, bound from a driver that offers it |
 | `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast levels (work in progress) |
-| `R2_WIDE_LEVELS` | off | Level data read at the retail layout for wide pointers (work in progress) |
+| `R2_WIDE_LEVELS` | off | 32-bit x86: level data built by the loaders of the 64-bit builds, which always use them |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 | `R2_C_RUNTIME` | off | C runtime instead of the Win32 API for files, ini files and memory |
 | `R2_GLI_DX6` | on | Link the Direct3D 6 renderer driver into the exe |

@@ -40,10 +40,6 @@ if(WIN32)
   enable_language(RC)
 endif()
 
-# 64-bit targets need the level data built at native size (R2_WIDE_LEVELS, docs/PLAN.md "64-bit data")
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT R2_WIDE_LEVELS)
-  message(FATAL_ERROR "Rayman2 builds as 32-bit x86 only, or 64-bit with -DR2_WIDE_LEVELS=ON: configure with -A Win32 (Linux: --toolchain tools/linux-i686.cmake)")
-endif()
 # Compiler forms used below: MSVC's optimisation flags or gcc/clang's; the warning policy of the
 # compilers that make these C89-era forms errors (clang, clang-cl, gcc 14 and later).
 if(MSVC)
@@ -220,12 +216,11 @@ if(R2_DREAMCAST_LEVELS)
   list(APPEND R2_FORK_DEFINES RAYMAN2_DREAMCAST_LEVELS)
 endif()
 # Level data for targets with wide pointers (RAYMAN2_WIDE_LEVELS, docs/PLAN.md "64-bit data"): the
-# 32-bit images of the level blocks and their pointer slots kept beside the PC's relocated copy
-# (MMG/SNA_wide.c), the .gpt streams read again as the roots of the per-module loaders
-# (GAM/Specif/WideLoad.c). Work in progress: on x86 a check beside the PC's load (coverage report
-# to the file named by R2_WIDE_REPORT); the only load path of 64-bit targets once the loaders exist.
-option(R2_WIDE_LEVELS "Level data read at the retail layout for wide pointers (RAYMAN2_WIDE_LEVELS, docs/PLAN.md 64-bit data; work in progress)" OFF)
-if(R2_WIDE_LEVELS)
+# 32-bit images of the level blocks and their pointer slots (MMG/SNA_wide.c), the .gpt streams read
+# as the roots of the per-module loaders (GAM/Specif/WideLoad.c). The only load path of 64-bit
+# targets, always on there; on 32-bit x86 an option, which also gives the hardware branch its elements
+option(R2_WIDE_LEVELS "32-bit x86: level data built by the loaders of the 64-bit builds, which always use them (RAYMAN2_WIDE_LEVELS, docs/PLAN.md 64-bit data)" OFF)
+if(R2_WIDE_LEVELS OR CMAKE_SIZEOF_VOID_P EQUAL 8)
   list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/SNA_wide.c
                          ${R2_DIR}/src/GAM/Specif/WideLoad.c
                          ${R2_DIR}/src/GAM/Specif/WideLvl.c
@@ -245,10 +240,10 @@ if(R2_WIDE_LEVELS)
                          ${R2_DIR}/src/GAM/Specif/WideSnd.c
                          ${R2_DIR}/src/SND/Specif/WideBnk.c
                          ${R2_DIR}/src/GAM/Specif/WideLgt.c
-${R2_DIR}/src/GAM/Specif/WideSwap.c
-${R2_DIR}/src/GAM/Specif/WideEng.c
-${R2_DIR}/src/GLI/Specif/WideCam.c
-${R2_DIR}/src/GLI/Specif/WideTex.c
+                         ${R2_DIR}/src/GAM/Specif/WideSwap.c
+                         ${R2_DIR}/src/GAM/Specif/WideEng.c
+                         ${R2_DIR}/src/GLI/Specif/WideCam.c
+                         ${R2_DIR}/src/GLI/Specif/WideTex.c
                          ${R2_DIR}/src/SCT/Specif/WideSct.c
                          ${R2_DIR}/src/HIE/Specif/WideHie.c
                          ${R2_DIR}/src/PO/Specif/WidePO.c
