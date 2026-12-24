@@ -3,7 +3,7 @@
   Name        : sdl_erm.c
   Description : Error manager message box through SDL
 
-  Erm_fn_iMessageBox of ERM/Specif/cpaer.c, of which the original engine keeps one per
+  Erm_fn_iMessageBox, of which the original engine keeps one per
   platform (its console builds print the title and the text and return 0).
 
   The style and the result keep the Win32 message box encoding on every target: the

@@ -45,17 +45,6 @@
 #define C_ucErmFullNameAccessId     1
 #define C_ucErmDateAccessId         2
 
-#define WM_MESSAGEBOX               WM_USER
-#define C_uiWinCm_RequestMessageBox 0x0024
-#define C_hNoWindowTreatment        0
-
-typedef struct tdstMsgBox_ {
-    char        *szText;
-    char        *szTitle;
-    unsigned int uiStyle;
-    int          iResult;
-} tdstMsgBox;
-
 typedef struct tdstLastErrorInfo_{
         unsigned short uwLastErr;
         unsigned char ucLastFailedModuleId;
@@ -161,8 +150,6 @@ int Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle);
 
 /* A fatal error goes to the log file, with the last warning before it (docs/DEVIATIONS.md 107) */
 void Erm_fn_vLogError(unsigned char ucModuleId, unsigned short uwErrNum, int bFatal);
-
-void Erm_fn_vSetWndHdl4Request(HWND hWin);
 
 void Erm_fn_v_PrintErrMsg(char *p_cTxt1, char *p_cTxt2);
 void Erm_fn_v_PrintErrMsgWithPersonalMsg(char *p_cTxt1, char *p_cTxt2, char *p_cTxt3);

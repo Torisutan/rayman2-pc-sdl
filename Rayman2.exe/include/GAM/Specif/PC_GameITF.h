@@ -3,14 +3,9 @@
 
 #include "GLD/GLD_Pub.h"
 
-/* 0x0049F084 */
-extern void *GAM_PC_g_hEngineThread;
-
 extern unsigned long GAM_g_ulQuitFlag;
 
 void                GAM_PC_fn_vInitModulesWhenInitApplication(void);  /* 0x00401000 */
-
-unsigned long       GAM_PC_fn_ulGetQuitFlag(void);
 
 void *GAM_fn_hGetWindowHandle(void);
 

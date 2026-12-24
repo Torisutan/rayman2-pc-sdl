@@ -14,16 +14,12 @@ INO_tdhDevice INO_PC_g_a_hDevices[INO_C_wNbMaxDevice];   /* 0x00509DE0 */
 #include <string.h>
 #include <time.h>
 
-HWND      INO_PC_g_hWnd;
-HINSTANCE INO_PC_g_hInstance;
-
 short __cdecl INO_PC_wRefreshDeviceCaps(INO_tdstDevice *pDevice);   /* 0x004957C0 */
 short __cdecl INO_PC_ReadMouse(INO_tdstDevice *pDevice);
 short __cdecl INO_PC_ReadKeyboard(INO_tdstDevice *pDevice);
 short __cdecl INO_PC_ReadJoystick(INO_tdstDevice *pDevice);
 short __cdecl INO_PC_wReadMouseDemo(INO_tdstDevice *pDevice);
 short __cdecl INO_PC_wReadJoystickDemo(INO_tdstDevice *pDevice);
-short __cdecl INO_PC_wReadJoystickDI(INO_tdstDevice *pDevice);
 
 #define INO_PC_C_wMaxActiveKey    0x80
 
@@ -40,23 +36,17 @@ float __cdecl INO_PC_xGetMouseAxis(INO_tdstDevice *pDevice);
 /* 0x00494F90 */
 short __cdecl INO_PC_wReleaseDeviceSlot(INO_tdstDevice *pDevice);
 
-#define INO_PC_M_lClampMouseAxis(pDevice, lAxis) \
-    max(-0xff, min(0xff, (long)(INO_PC_xGetMouseAxis(pDevice) * (lAxis))))
-
 int __cdecl INO_PC_lGetStoredValue(void);
 
 #include "IPT/IPT.h"
 #include "IPT/Specif/PC_Anal.h"
 
 short INO_PC_g_bInited;
-int INO_PC_g_lDInputVersion;
 unsigned short INO_PC_g_uwActiveKeyCount;
 
 short INO_PC_g_wDeviceCount = 0;
 int INO_PC_g_lStoredValue = 0;
 int INO_PC_g_bInputProduced = 0;
-struct IDirectInputA *INO_PC_g_pDirectInput = NULL;
-short INO_PC_g_wEnumDeviceCount = 0;
 int IPT_PC_g_bMouseEnabled = 0;
 
 /* 0x00494CB0 */
@@ -101,8 +91,6 @@ short __cdecl INO_fn_wInit(HINSTANCE hInstance, HWND hWindow)
     }
     return 1;
 }
-
-void __cdecl INO_PC_fn_vReleaseDirectInput(void);
 
 /* 0x00494D50 */
 void __cdecl INO_fn_vRelease(void)
@@ -295,10 +283,6 @@ short __cdecl INO_fn_wDeactivateDevice(INO_tdhDevice hDev)
     }
     return 0;
 }
-
-short __cdecl INO_PC_wSetupMouseDI(INO_tdstDevice *pDevice);
-short __cdecl INO_PC_wSetupKeyboardDI(INO_tdstDevice *pDevice);
-short __cdecl INO_PC_wSetupJoystickDI(INO_tdstDevice *pDevice);
 
 /* 0x00495870 */
 INO_tdhDevice __cdecl INO_PC_hCreateMouseDevice(unsigned short uwHistoricSize)

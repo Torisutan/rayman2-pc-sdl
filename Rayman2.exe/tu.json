@@ -23,11 +23,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/ERM/Specif/cpaer.c",
-   "flags": [],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/GAM/Initeng.c",
    "flags": [],
    "toolchain": "vc5sp3"

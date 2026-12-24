@@ -1,13 +1,8 @@
 #ifndef INO_SPECIF_PC_INO_H
 #define INO_SPECIF_PC_INO_H
 
-short __cdecl INO_PC_bInitDirectInput(HINSTANCE hInstance, HWND hWindow);
-
 /* 0x004953A0 */
 short __cdecl INO_PC_wAssignDeviceSlot(INO_tdstDevice *pDevice);
-
-/* 0x00495C60 */
-short __cdecl INO_PC_wReadMouseDI(INO_tdstDevice *hDevice);
 
 /* 0x004960E0 */
 unsigned long __cdecl INO_PC_ulGetHistoricRecordFirstDword(INO_tdstDevice *pDevice, short wHistoryNum);

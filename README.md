@@ -162,7 +162,7 @@ Linux: gcc with 32-bit support, CMake, Ninja, 32-bit SDL3 (Debian/Ubuntu `gcc-mu
 
 ```
 cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
-      -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+      -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON
 cmake --build build-linux
 tools/linux/package.sh VERSION build-linux OUT deb appimage   # optional packages
 ```
@@ -178,7 +178,6 @@ CMake options (default in brackets):
 | `R2_WIDE_LEVELS` | off | 32-bit x86: level data built by the loaders of the 64-bit builds, which always use them |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 | `R2_C_RUNTIME` | off | C runtime instead of the Win32 API for files, ini files and memory |
-| `R2_GLI_DX6` | on | Link the Direct3D 6 renderer driver into the exe |
 | `R2_SND_LINKED` | off | Link the sound drivers into the exe |
 | `R2_SND_MMX_ASM` | off | Sound drivers' MMX asm instead of their C branches (32-bit x86 MSVC only) |
 | `R2_GLI_GL3` | off | Build the OpenGL 3.3 renderer driver module (DLL/GliGL3vf.dll) |

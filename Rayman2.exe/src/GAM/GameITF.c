@@ -13,9 +13,6 @@
 
 #include "SND/sndmem.h"
 
-#  define GAM_PC_SZ_WNDCLASS  "Rayman2"
-#  define GAM_PC_SZ_WNDTITLE  "Rayman II"
-
 #include "MMG/ErrMmg.h"
 #include "MMG/Specif/PC_Init.h"
 
@@ -41,24 +38,9 @@ HINSTANCE GAM_PC_g_hInstance = (HINSTANCE)-1;
 /* 0x0049F080 */
 HANDLE g_hWnd_storage = (HANDLE)-1;
 
-/* 0x0049F084 */
-HANDLE GAM_PC_g_hEngineThread = INVALID_HANDLE_VALUE;
-
-/* 0x004e0ec8 */
-HANDLE GAM_PC_g_hEngineEventExeFrame, GAM_PC_g_hEngineEventExit,
-       GAM_PC_g_hEngineEventIsDead, GAM_PC_g_hEngineEventIsPaused;
-
 unsigned long g_ulDeviceWidth,g_ulDeviceHeight;
 
 unsigned long GAM_g_ulQuitFlag = 0;
-
-unsigned long GAM_PC_g_ulMainThreadId = 0;    /* 0x004A6A94 */
-
-/* 0x004A6A98 */
-static int GAM_PC_g_bDesktopNot16Bpp = 0;
-
-/* 0x004A6AA8 */
-static unsigned long GAM_PC_g_ulHwndGoneFlag = 0;
 
 unsigned long GAM_PC_g_bDisplayFullScreen;   /* 0x004E0EA8 */
 
@@ -165,11 +147,6 @@ unsigned int fn_uiEngineMainLoop(void)
 
 }
 
-unsigned long GAM_PC_fn_ulGetQuitFlag(void)
-{
-    return GAM_g_ulQuitFlag;
-}
-
 /* 0x00401340 */
 GLD_tdhDevice fn_hGetGLDDevice(unsigned long _ulValue)
 {
@@ -261,7 +238,7 @@ BOOL __cdecl fn_bCreateMainDisplayScreen(void)
 
     GAM_PC_fn_vSetDisplayFullScreen(GLI_fn_lIsFullScreenMode());
 
-    stDevAttrib.bFullScreen         = (GAM_PC_g_ulHwndGoneFlag == 0);
+    stDevAttrib.bFullScreen         = TRUE;
     stDevAttrib.dwFullScreenModeX   = GAM_PC_fn_ulGetDisplayWidth();
     stDevAttrib.dwFullScreenModeY   = GAM_PC_fn_ulGetDisplayHeight();
     stDevAttrib.hFullScreenModeWnd  = (HWND)*g_hWnd;

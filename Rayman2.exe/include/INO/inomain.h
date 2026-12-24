@@ -2,11 +2,6 @@
 #define   _INO_MAIN_H
 
 #include "cpa_std.h"
-#if defined(LINUX)
-/* no DirectInput: the SDL backend reads the devices (INO/sdl_ino.c) */
-#else /* LINUX */
-#include "INO/Specif/dinput.h"
-#endif /* LINUX */
 #include "cpa_expt.h"
 
 #ifndef CPA_EXPORT

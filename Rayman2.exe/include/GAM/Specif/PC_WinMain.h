@@ -8,11 +8,6 @@
 /* 0x0049f07c */
 extern HINSTANCE GAM_PC_g_hInstance;
 
-extern HANDLE GAM_PC_g_hEngineEventExeFrame;  /* 0x004e0ec8 */
-extern HANDLE GAM_PC_g_hEngineEventExit;      /* 0x004e0ecc */
-extern HANDLE GAM_PC_g_hEngineEventIsDead;    /* 0x004e0ed0 */
-extern HANDLE GAM_PC_g_hEngineEventIsPaused;  /* 0x004e0ed4 */
-
 /* 0x004013f0 */
 HINSTANCE GAM_PC_fn_hGetAppInstance(void);
 
@@ -61,13 +56,6 @@ void GAM_PC_fn_vSignalEngineAndPostQuit(void);
 /* 0x00401790 */
 int GAM_PC_fn_vRestoreEngineOnActivate(void);
 
-/* 0x00401b50 */
-int GAM_PC_fn_vDispatchWmUser(WPARAM wParam, LPARAM lParam);
-
-/* 0x00401c50 */
-int GAM_PC_fn_vHandleWmPowerBroadcast(WPARAM wParam, LPARAM lParam,
-                                      LRESULT *p_lResult);
-
 /* 0x00401420 */
 void GAM_PC_fn_vCreateSyncObjects(void);
 
@@ -91,12 +79,6 @@ void           __cdecl GAM_PC_fn_vWaitForEitherEngineEvent(void);
 
 /* 0x004010B0 */
 void GAM_PC_fn_vChooseTheGoodInit(void);
-
-/* 0x00401510 */
-void GAM_PC_fn_vCreateEngineThread(void);
-
-/* 0x00401590 */
-void GAM_PC_fn_vKillEngineThreadAfterExit(void);
 
 /* 0x00401b20 */
 unsigned long GAM_PC_fn_ulStopEngineAndReleaseDisplay(void);

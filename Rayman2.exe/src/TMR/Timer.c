@@ -6,7 +6,6 @@
 #include "TMR/errTmr.h"
 #undef __DeclareGlobalVariableErrTmr_h__
 #include "TMR/TMR.h"
-#include "TMR/Specif/PC_Timer.h"
 
 #ifdef ACP_PC_RETAIL_LAYOUT
 typedef int _tmr_size_check[(sizeof(tdstTimer) == 0x24) ? 1 : -1];
@@ -23,15 +22,6 @@ tdstTimer   a_stTimerTab[C_uwTimerMaxCount];
 short       wTimerCount = 0;
 short       TimerLibOk = 0;
 short       TMR_g_wErmOK = 0;
-
-/* 0x004B9AA8 */
-unsigned short TMR_PC_g_bTimerPeriodSet = 0;
-
-unsigned long  TMR_PC_g_ulTimerPeriod;
-
-unsigned char TMR_PC_g_aucCpuVendor[16];
-
-long TMR_PC_g_ulCpuSignature;   /* 0x00516160 */
 
 #include <string.h>
 #include "app/regress.h"
