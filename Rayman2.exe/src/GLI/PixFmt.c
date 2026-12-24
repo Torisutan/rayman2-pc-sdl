@@ -201,10 +201,10 @@ ACP_tdxBool __cdecl GLD_bGetPixelFormatOfDevice(GLD_tdpstPixelFormat p_stDstPixe
 {
     (void)hVP;
     if (GLD_pGetDevice(hDev) == NULL) {
-        return 0;
+        return FALSE;
     }
     GLD_vSetDefinedPixelFormat(p_stDstPixelFormat, (ACP_tdxIndex)GLI_g_stCaps.ucPrimarySurfacePixelFormat);
-    return 1;
+    return TRUE;
 }
 void __cdecl GLD_vBitmapConvert16bPixelFormat(GLD_tdpstPixelFormat p_stDstPixelFormat,
                                               GLD_tdpstPixelFormat p_stSrcPixelFormat,

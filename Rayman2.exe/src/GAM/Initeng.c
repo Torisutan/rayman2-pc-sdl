@@ -457,7 +457,7 @@ void fn_vReinitTheMap(void)
     IPT_fn_vActivateAllEntryElements();
     TFMT_vInitTextAfficheStructure();
     AGO_vInit();   /* 0x0045ffa0 */
-    GLD_bClearViewportWithChoice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, 1);
+    GLD_bClearViewportWithChoice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, TRUE);
     fn_vStartEngineClock();
 }
 void fn_vReinitTheStaticHierarchie(HIE_tdxHandleToSuperObject hSuperObject)

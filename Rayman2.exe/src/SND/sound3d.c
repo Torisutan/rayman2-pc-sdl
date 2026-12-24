@@ -286,7 +286,7 @@ int __cdecl SND_PC_fn_iSetThemeNodeByte(tdstBlockResourceMem *pRes, unsigned cha
 static unsigned char fn_ucRetObjectSoundREVERBDefault(SND_tdxHandle indice)
 {
     (void)indice;
-    return 0;
+    return NO_REVERB;
 }
 
 void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct);

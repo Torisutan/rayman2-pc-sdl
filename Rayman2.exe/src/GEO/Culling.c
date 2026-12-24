@@ -94,7 +94,7 @@ long GEO_lMainCullingSphere
 
 	if ( !(_lCullingResult & GEO_C_lCullingNear) )
 	{
-		if ( stCenter.xZ + xRadius < hCamera->xNear )
+		if (MTH_M_bLess(MTH_M_xAdd(stCenter.xZ, xRadius), hCamera->xNear ))
 		{
 			return GEO_C_lCullingOut;
 		}
@@ -144,7 +144,7 @@ long GEO_lMainCullingSphere
 	{
 		xDotProduct = MTH3D_M_xDotProductVector(&stCenter, &hCamera->stNormPlaneRight);
 		/* 0x41EFC9 */
-		if (xDotProduct > xRadius + hCamera->xDistPlaneLeft)
+		if (MTH_M_bGreater(xDotProduct, MTH_M_xAdd(xRadius, hCamera->xDistPlaneLeft)))
 		{
 			return GEO_C_lCullingOut;
 		}
@@ -157,7 +157,7 @@ long GEO_lMainCullingSphere
 	if ( !(_lCullingResult & GEO_C_lCullingRight) )
 	{
 		xDotProduct = MTH3D_M_xDotProductVector(&stCenter, &hCamera->stNormPlaneLeft);
-		if (xDotProduct > xRadius + hCamera->xDistPlaneRight)
+		if (MTH_M_bGreater(xDotProduct, MTH_M_xAdd(xRadius, hCamera->xDistPlaneRight)))
 		{
 			return GEO_C_lCullingOut;
 		}
@@ -170,7 +170,7 @@ long GEO_lMainCullingSphere
 	if ( !(_lCullingResult & GEO_C_lCullingUp) )
 	{
 		xDotProduct = MTH3D_M_xDotProductVector(&stCenter, &hCamera->stNormPlaneUp);
-		if (xDotProduct > xRadius + hCamera->xDistPlaneUp)
+		if (MTH_M_bGreater(xDotProduct, MTH_M_xAdd(xRadius, hCamera->xDistPlaneUp)))
 		{
 			return GEO_C_lCullingOut;
 		}
@@ -183,7 +183,7 @@ long GEO_lMainCullingSphere
 	if ( !(_lCullingResult & GEO_C_lCullingDown) )
 	{
 		xDotProduct = MTH3D_M_xDotProductVector(&stCenter, &hCamera->stNormPlaneDown);
-		if (xDotProduct > xRadius + hCamera->xDistPlaneDown)
+		if (MTH_M_bGreater(xDotProduct, MTH_M_xAdd(xRadius, hCamera->xDistPlaneDown)))
 		{
 			return GEO_C_lCullingOut;
 		}
@@ -363,13 +363,13 @@ long GEO_lCullingBox(
 
 		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
 		/* 0x41F72A */
-		if ( xCompute > hCamera->xDistPlaneLeft )
+		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneLeft ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
 		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
-		if (xCompute < hCamera->xDistPlaneLeft)
+		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneLeft ))
 		{
 			_lCullingResult |= GEO_C_lCullingLeft;
 		}
@@ -385,13 +385,13 @@ long GEO_lCullingBox(
 		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneRight.xZ);
 
 		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
-		if (xCompute > hCamera->xDistPlaneRight)
+		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneRight ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
 		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
-		if (xCompute < hCamera->xDistPlaneRight)
+		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneRight ))
 		{
 			_lCullingResult |= GEO_C_lCullingRight;
 		}
@@ -407,13 +407,13 @@ long GEO_lCullingBox(
 		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneUp.xZ);
 
 		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
-		if (xCompute > hCamera->xDistPlaneUp)
+		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneUp ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
 		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
-		if (xCompute < hCamera->xDistPlaneUp)
+		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneUp ))
 		{
 			_lCullingResult |= GEO_C_lCullingUp;
 		}
@@ -429,13 +429,13 @@ long GEO_lCullingBox(
 		xValue5 = MTH_M_xMul(stMaxWithCamera.xZ, gs_stGlobalNormPlaneDown.xZ);
 
 		xCompute = MTH_M_xMin(xValue0, xValue3) + MTH_M_xMin(xValue1, xValue4) + MTH_M_xMin(xValue2, xValue5);
-		if (xCompute > hCamera->xDistPlaneDown)
+		if (MTH_M_bGreater(xCompute, hCamera->xDistPlaneDown ))
 		{
 			return GEO_C_lCullingOut;
 		}
 
 		xCompute = MTH_M_xMax(xValue0, xValue3) + MTH_M_xMax(xValue1, xValue4) + MTH_M_xMax(xValue2, xValue5);
-		if (xCompute < hCamera->xDistPlaneDown)
+		if (MTH_M_bLess(xCompute, hCamera->xDistPlaneDown ))
 		{
 			_lCullingResult |= GEO_C_lCullingDown;
 		}

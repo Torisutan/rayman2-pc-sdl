@@ -5736,7 +5736,7 @@ tdstNodeInterpret *__cdecl fn_p_stLocalToGlobal(
     fn_vGetUltraOperatorPerso(
         fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+    M_EvalNextParameter(p_stValue);
     MTH3D_M_vMulMatrixVector(p_stVector,
         &HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso)->stRotationMatrixPriv,
         p_stVector);
@@ -5755,7 +5755,7 @@ tdstNodeInterpret *__cdecl fn_p_stGlobalToLocal(
     fn_vGetUltraOperatorPerso(
         fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
 
-    p_stTree = fn_p_stEvalTree(p_SuperObjPerso, p_stTree, p_stValue);
+    M_EvalNextParameter(p_stValue);
 
     MTH3D_M_vTranspMatrixWithoutBuffer(&stTransposedMatrix,
         &HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso)->stRotationMatrixPriv);

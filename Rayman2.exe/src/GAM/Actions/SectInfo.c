@@ -115,8 +115,8 @@ ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject)
 #else /* WIN64 */
         if (SNA_g_stFixInfo.a_ulFixObject[ucIndex] == (unsigned long)p_stObject)
 #endif /* WIN64 */
-            return 1;
-    return 0;
+            return TRUE;
+    return FALSE;
 }
 
 void __cdecl fn_vSectInfoInit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)

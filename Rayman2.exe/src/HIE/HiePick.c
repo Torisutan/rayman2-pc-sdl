@@ -75,7 +75,7 @@ ACP_tdxBool HIE_fn_bIsSegmentIntersectedInCameraSector(POS_tdstCompletePosition 
     MTH3D_M_vCopyVector(&stT2, &stAB);
     if (HIE_bIntersectSegmentWithFirstSuperObject(&stT1, &stT2, hSector,
                                                   &stHit, &stNormal, &hHitSO))
-        return 1;
+        return TRUE;
 
     hSectStruct = (SECT_tdstSector *)hSector->hLinkedObject.p_Void;
     p_stNode = LST2_M_StaticGetFirstElement(&hSectStruct->stListOfSectorsInGraphicInteraction);
@@ -83,10 +83,10 @@ ACP_tdxBool HIE_fn_bIsSegmentIntersectedInCameraSector(POS_tdstCompletePosition 
         MTH3D_M_vCopyVector(&stT2, &stAB);
         if (HIE_bIntersectSegmentWithFirstSuperObject(&stT1, &stT2, SECT_GetSectorInGraphicList(p_stNode),
                                                       &stHit, &stNormal, &hHitSO))
-            return 1;
+            return TRUE;
         p_stNode = LST2_M_StaticGetNextElement(p_stNode);
     }
-    return 0;
+    return FALSE;
 }
 
 ACP_tdxBool fn_bDetectIntersectSegmentWithBoundingSphere(
@@ -103,7 +103,7 @@ ACP_tdxBool fn_bDetectIntersectSegmentWithBoundingSphere(
 	MTH3D_M_vAddVector(&stGlobalSphereCenter, POS_fn_vGetTranslationVectorReadOnly(_p_stCurrentMatrix), &stGlobalSphereCenter);
 
 	/* 0x45D32F */
-	xScaledRadius = GEO_fn_xGetRadiusOfBoundingSphere(_hBoundingSphere) * POS_fn_xGetMaxScale(_p_stCurrentMatrix);
+	xScaledRadius = MTH_M_xMul(GEO_fn_xGetRadiusOfBoundingSphere(_hBoundingSphere), POS_fn_xGetMaxScale(_p_stCurrentMatrix));
 
 	return INT_fn_bDetectIntersectSegmentWithSphere (_p_stVertexA, _p_stVectAB, &stGlobalSphereCenter, xScaledRadius);
 }

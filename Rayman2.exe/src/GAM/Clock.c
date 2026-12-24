@@ -60,7 +60,7 @@ void fn_vFirstInitEngineClock(void)
     unsigned long ulTimerFreq;
 
     TMR_fn_wInitLibrary();                  /* 0x0045DDC0 */
-    g_stEngineStructure.stEngineTimer.sTimerHandle = TMR_fn_wCreateTimer(1);     /* 0x0045DE70 */
+    g_stEngineStructure.stEngineTimer.sTimerHandle = fn_wTimerCreate(C_wTimerFrequencyMedium);     /* 0x0045DE70 */
     ulTimerFreq        = fn_ulTimerTickPerSecond(1); /* 0x0045E8A0 */
     g_stEngineStructure.stEngineTimer.ulTickPerMS = ulTimerFreq / 1000;
 }
@@ -115,7 +115,7 @@ void fn_vStartEngineClock(void)
 #endif /* RAYMAN2_HIGH_FRAMERATE */
     fn_wTimerReset(g_stEngineStructure.stEngineTimer.sTimerHandle);
     fn_wTimerStart(g_stEngineStructure.stEngineTimer.sTimerHandle);
-    TMR_fn_wReadTimer(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrent);
+    fn_wTimerRead(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrent);
 
     g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulLowPart  = stCurrent.m_ulLowPart;
     g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulHighPart = stCurrent.m_ulHighPart;
@@ -153,7 +153,7 @@ void fn_vActualizeEngineClock(void)
         (*a_p_fnCheatCodeFonction[CHEAT_CODE_DELTA_TIME])();
     }
 
-    TMR_fn_wReadTimer(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrentTimerCount);
+    fn_wTimerRead(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrentTimerCount);
 
     if ( stCurrentTimerCount.m_ulHighPart == g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulHighPart )
     {
@@ -227,7 +227,7 @@ static __int64       gs_llStepLag = 0;
  */
 void GAM_fn_vSampleFrameTime(void)
 {
-    TMR_fn_wReadTimer(g_stEngineStructure.stEngineTimer.sTimerHandle, &gs_stFlipTimerCount);
+    fn_wTimerRead(g_stEngineStructure.stEngineTimer.sTimerHandle, &gs_stFlipTimerCount);
     gs_bFlipSampled = 1;
 }
 
@@ -335,7 +335,7 @@ void fn_vSaveEngineClock(void)
     stTimerCount stCurrent;
     unsigned long ulDelta;
 
-    TMR_fn_wReadTimer(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrent);
+    fn_wTimerRead(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrent);
 
     if ( stCurrent.m_ulHighPart == g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulHighPart )
     {

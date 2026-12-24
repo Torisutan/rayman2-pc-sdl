@@ -186,7 +186,7 @@ ACP_tdxBool __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId)
     unsigned long     i = 1;
 
     if (ulSlotId < 1 || ulSlotId > (unsigned long)GAM_PC_g_lNbSaveSlots)
-        return 0;
+        return FALSE;
 
     sprintf(szHiddenPath, "%s\\%s", FIL_PC_fn_szGetDirectoryOfSaveGame(), GAM_PC_g_a_szSlotDirName[0]);
     /* 0x4108CB */
@@ -204,19 +204,19 @@ ACP_tdxBool __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId)
         lSlotId = p_stSlot->lSlotId;
 
         if (!GAM_PC_fn_bBuildSaveSlotPath(szSlotPath, lSlotId))
-            return 0;
+            return FALSE;
         if (!GAM_PC_fn_bDeleteDirectoryTree(szSlotPath))
-            return 0;
+            return FALSE;
         if (!FIL_fn_bValidatePath(szSlotPath, GAM_SS_pszEmptyPrefix))
-            return 0;
+            return FALSE;
         if (!GAM_PC_fn_bCopyDirectoryTree(szHiddenPath, szSlotPath))
-            return 0;
+            return FALSE;
         if (!GAM_PC_fn_ucUpdateSaveSlotList(szSlotPath, lSlotId))
-            return 0;
+            return FALSE;
         if (!fn_bSaveCurrentGameOptions())
-            return 0;
+            return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 
 /* 0x00410980 */

@@ -401,12 +401,12 @@ HIE_tdxHandleToSuperObject HIE_fn_hCreateSuperObject(void)
     memset(hNewSuperObject, 0, sizeof(HIE_tdstSuperObject));
 
     HIE_fn_vSetSuperObjectObjectAndType(hNewSuperObject, NULL, HIE_C_ulSuperObject);
-    hNewSuperObject->hBoundingVolume  = NULL;
-    hNewSuperObject->lDrawModeMask    = GLI_C_lAllIsEnable;
-    hNewSuperObject->hGlobalMatrix    = GEO_fn_hCreateMatrix();
-    POS_fn_vSetIdentityMatrix((POS_tdstCompletePosition *)hNewSuperObject->hGlobalMatrix);
+    HIE_fn_vSetSuperObjectBoundingVolume(hNewSuperObject, NULL);
+    HIE_fn_vSetSuperObjectDrawMask(hNewSuperObject, GLI_C_lAllIsEnable );
+    HIE_M_vSetSuperObjectMember(hNewSuperObject,hGlobalMatrix,GEO_fn_hCreateMatrix());
+    POS_fn_vSetIdentityMatrix(HIE_M_xGetSuperObjectMember(hNewSuperObject,hGlobalMatrix));
     HIE_fn_vInvalidateOneGlobalMatrix(hNewSuperObject);
-    hNewSuperObject->fTransparenceLevel = 255.0f;
+    HIE_M_vSetSuperObjectMember( hNewSuperObject,fTransparenceLevel, MTH_M_xLongToReal(255));
     HIE_fn_vSetSuperObjectExcluLight(hNewSuperObject, 0);
 
     return hNewSuperObject;

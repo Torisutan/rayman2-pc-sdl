@@ -1231,7 +1231,7 @@ BOOL __cdecl fn_bCreateMainDisplayScreen(void)
     stDevAttrib.uiTypeDriver        = 10;
 
     if (GLD_bCreateDevice(&stDevAttrib, &g_hDeviceHandle) == 0)
-        return 0;
+        return FALSE;
 
     stVpAttrib.dwClipRightInPerMille  = 1000;
     stVpAttrib.dwClipBottomInPerMille = 1000;
@@ -1244,12 +1244,12 @@ BOOL __cdecl fn_bCreateMainDisplayScreen(void)
 
     if (GLD_bCreateViewport(g_hDeviceHandle, &stVpAttrib, &g_hViewport) == 0
         || GLD_bGiveSpecificAttributesToViewport(g_hDeviceHandle, g_hViewport, (void *)&g_Attributes3D) == 0)
-        return 0;
+        return FALSE;
 
     if (g_Attributes3D.p_stCam != NULL)
         GLI_xAdjustCameraToViewport(g_hDeviceHandle, g_hViewport, g_Attributes3D.p_stCam);
 
-    return 1;
+    return TRUE;
 }
 #ifndef USE_SDL
 

@@ -92,7 +92,7 @@ void fn_vBrainInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ 
         break;
     case OTI_MapLoaded:
     case OTI_WhenGameStart:
-        if ((p_stObject->h_StandardGame->ucMiscFlags & GAM_C_AllSecondPassDone) == 0
+        if (!fn_bIsAllSecondPassDone(p_stObject->h_StandardGame)
             && SNA_fn_ucGetLoadType() != 1 && SNA_fn_ucGetLoadType() != 4)
             fn_vSecondPassOfMindLoading(M_pstGetMindOfBrain(p_stObject->h_Brain),
                                         fn_bIsInFix(p_stObject), eObjectInit);

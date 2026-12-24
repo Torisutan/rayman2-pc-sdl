@@ -52,7 +52,7 @@ ACP_tdxBool __cdecl MEC_fn_bCeilObstacle (struct DNM_stDynamics *p_stDynamic, DN
 	xDotProduct = MTH3D_M_xDotProductVector ( p_stNormalVector, &stVerticalVector );
 	/* 0x435F10 */
 	if (xDotProduct < MEC_fn_xWallLimit(p_stDynamic))
-		return (ACP_tdxBool)1;
+		return TRUE;
 	else
 		return FALSE;
 }

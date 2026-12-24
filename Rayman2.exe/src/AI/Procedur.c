@@ -8165,7 +8165,7 @@ tdstNodeInterpret *__cdecl fn_p_st_SinusEffect_SetAmplitude(
     MTH3D_tdstVector      p_stAmp;
 
     M_EvalNextParameter(&stParam);
-    p_stAmp = M_GetSetParam_stVectorValue(&stParam);
+    p_stAmp = M_GetSetParam_stVertexValue(&stParam);
     p_stAmp.xX = MTH_M_xMul(p_stAmp.xX, MTH_M_xConstFloatToReal(0.1f));
     p_stAmp.xY = MTH_M_xMul(p_stAmp.xY, MTH_M_xConstFloatToReal(0.1f));
     p_stAmp.xZ = MTH_M_xMul(p_stAmp.xZ, MTH_M_xConstFloatToReal(0.1f));

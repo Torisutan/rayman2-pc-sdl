@@ -62,7 +62,7 @@ ACP_tdxBool __cdecl fn_bIsGeneratorPointInCorrectEnvironment(HIE_tdxHandleToSupe
     (void)_p_stAbsolutePoint;
     (void)_lEnvironmentMask;
     (void)_p_xDepthCorrection;
-    return 0;
+    return FALSE;
 }
 
 #include "PRT/PrtMeca.h"

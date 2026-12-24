@@ -242,5 +242,5 @@ void __cdecl fn_v_FootPath_Compute(HIE_tdstSuperObject *_hCharacter, ACP_tdxInde
 /* 0x00455060 */
 ACP_tdxBool __cdecl fn_bIsCharacterCrossingASurfaceOfWater(HIE_tdstSuperObject *_hCharacter, MTH3D_tdstVector *_p_stVector)
 {
-    return 0;
+    return FALSE;
 }

@@ -220,7 +220,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     if (swCosOmega != 0)
                     {
-                        xSinOmega = MTH_C_ONE / swCosOmega;
+                        xSinOmega= MTH_M_xInv(swCosOmega);
                         swTbyOmega=	(signed short) MTH_M_xMul(_xT, swOmega);
                         xCoef1 = ax_SinTab[swOmega - swTbyOmega] * xSinOmega;
                         xCoef2 = ax_SinTab[swTbyOmega] * xSinOmega;
@@ -231,7 +231,7 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                         xCoef2 = _xT;
                     }
 
-                    xSinOmega = (_p_stKey2->xDistMaster - _p_stKey1->xDistMaster) * _xT + _p_stKey1->xDistMaster;
+                    xSinOmega = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(_p_stKey2->xDistMaster, _p_stKey1->xDistMaster), _xT), _p_stKey1->xDistMaster);
                     xCoef1 *= xSinOmega;
                     xCoef2 *= xSinOmega;
 

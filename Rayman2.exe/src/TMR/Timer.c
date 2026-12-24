@@ -516,15 +516,15 @@ unsigned long __cdecl fn_ulTimerTickPerSecond(short wTimerType)
     BOOL bOk;
 
     switch (iCh) {
-    case 2:
+    case C_wTimerFrequencyHigh:
         if (TMR_PC_fn_bIsTscUsableForVendor() != 0) {
             return TMR_PC_fn_ulCalibrateTscFreq();
         }
         return 0ul;
-    case 1:
+    case C_wTimerFrequencyMedium:
         bOk = QueryPerformanceFrequency(&liFreq);
         return (bOk == 1) ? (unsigned long)liFreq.LowPart : 0ul;
-    case 0:
+    case C_wTimerFrequencyLow:
         TMR_PC_fn_vSetupTimerPeriod();
         return 1000ul;
     default:
@@ -536,13 +536,13 @@ unsigned long __cdecl fn_ulTimerEventTickPerSecond(short channel)
 {
     unsigned long ulFreq;
     switch (channel) {
-    case 0:
+    case C_wTimerFrequencyLow:
         TMR_PC_fn_vSetupTimerPeriod();
         return 1000ul;
-    case 1:
+    case C_wTimerFrequencyMedium:
         ulFreq = 0;
         break;
-    case 2:
+    case C_wTimerFrequencyHigh:
         ulFreq = 0;
         break;
     default:
@@ -560,17 +560,17 @@ void __cdecl fn_vTimerGetCounter(short i_TypeOfCount, void *p_vTarget)
 #endif /* RAYMAN2_REGRESS */
 
     switch (i_TypeOfCount) {
-    case 0:
+    case C_wTimerFrequencyLow:
         {
             stTimerCount *pCount = (stTimerCount *)p_vTarget;
             pCount->m_ulLowPart  = timeGetTime();
             pCount->m_ulHighPart = 0;
         }
         break;
-    case 1:
+    case C_wTimerFrequencyMedium:
         QueryPerformanceCounter((LARGE_INTEGER *)p_vTarget);
         break;
-    case 2:
+    case C_wTimerFrequencyHigh:
         TMR_PC_fn_vReadTSC((unsigned __int64 *)p_vTarget);
         break;
     }

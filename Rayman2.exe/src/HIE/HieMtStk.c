@@ -49,7 +49,7 @@ void HIE_fn_vInitMatrixStack(void)
 ACP_tdxBool HIE_fn_bLoadIdentity(void)
 {
 	if( HIE_g_lNbMatrixInStack == HIE_C_lMaxMatrixInStack )
-		return 0;
+		return FALSE;
 
 	HIE_g_a_hMatrixStack[HIE_g_lNbMatrixInStack] = HIE_g_a_hMatrixStack[0];
 	HIE_g_lNbMatrixInStack++;
@@ -60,7 +60,7 @@ ACP_tdxBool HIE_fn_bLoadIdentity(void)
 ACP_tdxBool HIE_fn_bPopMatrix(void)
 {
 	if( HIE_g_lNbMatrixInStack == 0 )
-		return 0;
+		return FALSE;
 
 	HIE_g_lNbMatrixInStack--;
 	HIE_M_vUpdateStack();
@@ -70,7 +70,7 @@ ACP_tdxBool HIE_fn_bPopMatrix(void)
 ACP_tdxBool HIE_fn_bStoreMatrix( GEO_tdxHandleToMatrix _hMatrix )
 {
 	if( HIE_g_lNbMatrixInStack == HIE_C_lMaxMatrixInStack )
-		return 0;
+		return FALSE;
 
 	HIE_g_a_hMatrixStack[HIE_g_lNbMatrixInStack] = _hMatrix;
 
@@ -103,7 +103,7 @@ ACP_tdxBool HIE_fn_bInitCameraMatrixStack(GLD_tdxHandleToViewportAttributes _hVp
 ACP_tdxBool HIE_fn_bPushOnCameraMatrixStack( GEO_tdxHandleToMatrix _hMatrix )
 {
 	if( !HIE_g_lNbMatrixInCameraStack || HIE_g_lNbMatrixInCameraStack == HIE_C_lMaxMatrixInStack )
-		return 0;
+		return FALSE;
 
 	POS_fn_vMulMatrixMatrix( &HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack] , &HIE_g_a_stCameraMatrixStack[HIE_g_lNbMatrixInCameraStack-1]
 																						,  _hMatrix );
@@ -116,7 +116,7 @@ ACP_tdxBool HIE_fn_bPushOnCameraMatrixStack( GEO_tdxHandleToMatrix _hMatrix )
 ACP_tdxBool HIE_fn_bPopOnCameraMatrixStack(void)
 {
 	if( HIE_g_lNbMatrixInCameraStack == 0 )
-		return 0;
+		return FALSE;
 
 	HIE_g_lNbMatrixInCameraStack--;
 	HIE_M_vUpdateCameraMatrixStack();

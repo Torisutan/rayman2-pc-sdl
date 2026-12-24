@@ -284,7 +284,7 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 			dCoef2=		ax_SinTab[ swTbyOmega & lMaskNbSin ] * dInv;
 		}
 		else
-		{	xCoef1=		xOne - _xT;
+		{	xCoef1 = MTH_M_xSub(xOne, _xT);
 			dCoef2=		_xT;
 		}
 		_a4_xQuatD[eQX]= (SEB_xReal) ((double)xCoef1 * _a4_xQuatS1[eQX] + dCoef2 * a4_xQuatTmp[eQX]);
@@ -313,7 +313,7 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 			xCoef2=		ax_SinTab[ swTbyOmega & lMaskNbSin ] * xSinOmega;
 		}
 		else
-		{	xCoef1=		xOne - _xT;
+		{	xCoef1 = MTH_M_xSub(xOne, _xT);
 			xCoef2=		_xT;
 		}
 		_a4_xQuatD[eQX] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQX], xCoef2, a4_xQuatTmp[eQX]);
@@ -327,7 +327,7 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 		xCoef2=		ax_SinTab[ swTbyOmega & lMaskNbSin ];
 		_a4_xQuatD[eQX] = MTH_M_xMulSubMul(xCoef1, _a4_xQuatS1[eQX], xCoef2, a4_xQuatTmp[eQY]);
 		_a4_xQuatD[eQY] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQY], xCoef2, a4_xQuatTmp[eQX]);
-		_a4_xQuatD[eQZ]= xCoef1 * _a4_xQuatS1[eQZ] - xCoef2 * a4_xQuatTmp[eQW];
+		_a4_xQuatD[eQZ] = MTH_M_xMulSubMul(xCoef1, _a4_xQuatS1[eQZ], xCoef2, a4_xQuatTmp[eQW]);
 		_a4_xQuatD[eQW]= a4_xQuatTmp[eQZ];
 	}
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */

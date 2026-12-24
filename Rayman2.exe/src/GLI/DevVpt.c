@@ -126,7 +126,7 @@ BOOL GLD_bClearDeviceWithChoice(short hDev_unused, short choice)
     }
     g_bGLDBlockSwaping = 0;
     (void)hDev_unused;
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
@@ -137,7 +137,7 @@ BOOL GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
         (int)(choice & 2), (int)(choice & 1), (int)GLD_PC_s_ulBackgroundColor);
     (void)hDev_unused;
     (void)hViewport_unused;
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
@@ -148,13 +148,13 @@ BOOL GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
 {
     GLD_tdpstDevice p_stDevice = GLD_pGetDevice((short)hDev);
     if (!p_stDevice) {
-        return 0;
+        return FALSE;
     }
     p_stDevice->stDevAttrib.dwFullScreenModeX = ulWidth;
     p_stDevice->stDevAttrib.dwFullScreenModeY = ulHeight;
     p_stDevice->stDevAttrib.dwFullScreenModeBpp = ulBpp;
     p_stDevice->stDevAttrib.hFullScreenModeWnd = hWnd;
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bCreateDevice(GLD_tdpstDeviceAttributes pstDevAttrib, GLD_tdhDevice *p_hDev)
@@ -208,7 +208,7 @@ BOOL GLD_bCreateDevice(GLD_tdpstDeviceAttributes pstDevAttrib, GLD_tdhDevice *p_
     pDevice->lWriteInProgress   = 0;
     pDevice->a7_dwPCReserved[6] = 0;
 
-    return 1;
+    return TRUE;
 }
 
 long __cdecl GLD_PC_lFindFreeDeviceHandle(short *p_hDev)
@@ -344,11 +344,11 @@ BOOL GLD_bGetDeviceAttributes(GLD_tdhDevice hDev, GLD_tdpstDeviceAttributes pstD
     }
     p_stDev = GLD_pGetDevice(hDev);
     if (p_stDev == NULL) {
-        return 0;
+        return FALSE;
     }
     memcpy(pstDevAttrib, &p_stDev->stDevAttrib, sizeof(GLD_tdstDeviceAttributes));
     g_bGLDBlockSwaping = 0;
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
@@ -365,7 +365,7 @@ BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
         *phVP = -1;
         memset(pstViewAttrib, 0xCC, sizeof(GLD_tdstViewportAttributes));
         Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CRV_MaxNumberReached, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, _szPersonalMsg_);   /* 0x49FC54 */
-        return 0;
+        return FALSE;
     }
 
     Mmg_fn_v_SetModeAlloc(g_ucGLDModuleId, E_ucDynamic,Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
@@ -436,7 +436,7 @@ BOOL GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD
     pstView->stViewAttrib.p_cVirtualScreen = NULL;
     memcpy(pstViewAttrib, &pstView->stViewAttrib, sizeof(GLD_tdstViewportAttributes));
     g_bGLDBlockSwaping = 0;
-    return 1;
+    return TRUE;
 }
 
 /* 0x00420b00 */
@@ -578,7 +578,7 @@ void __cdecl GLD_PC_fn_vRestartFrameTimer(void)
     if (GLD_gs_wTimerForSmoothSyncro == 0xBEEFu) {
         unsigned long ulFrequency;
 
-        GLD_gs_wTimerForSmoothSyncro = TMR_fn_wCreateTimer(1);
+        GLD_gs_wTimerForSmoothSyncro = fn_wTimerCreate(C_wTimerFrequencyMedium);
         TMR_fn_wGetTimerFrequency(GLD_gs_wTimerForSmoothSyncro, &ulFrequency);
 
         GLD_g_fTimerRatio = 1000.0f / (float)ulFrequency;
@@ -595,7 +595,7 @@ long __cdecl GLD_fn_lComputeWaitFrameForSmoothSynchro(long lMode)
     stTimerCount  stCount;
     unsigned long ulNbFrames;
 
-    TMR_fn_wReadTimer(GLD_gs_wTimerForSmoothSyncro, &stCount);
+    fn_wTimerRead(GLD_gs_wTimerForSmoothSyncro, &stCount);
     if (stCount.m_ulHighPart == 0)
     {
         if ((unsigned char)lMode != 0)
@@ -631,14 +631,14 @@ void __cdecl GLD_vSimulateFlipSynchroWithoutVSync(long lFrameCount)
         return;
 #endif /* RAYMAN2_REGRESS */
 
-    TMR_fn_wReadTimer(GLD_gs_wTimerForSmoothSyncro, &stCount);
+    fn_wTimerRead(GLD_gs_wTimerForSmoothSyncro, &stCount);
     ulTarget = GLI_g_ulFrameLength * lFrameCount - stCount.m_ulLowPart % GLI_g_ulFrameLength;
     if ((stCount.m_ulHighPart == 0) && (stCount.m_ulLowPart > 0) && ((float)ulTarget * GLD_g_fTimerRatio < 500.0f))
     {
         ulTarget += stCount.m_ulLowPart;
         do
         {
-            TMR_fn_wReadTimer(GLD_gs_wTimerForSmoothSyncro, &stCount);
+            fn_wTimerRead(GLD_gs_wTimerForSmoothSyncro, &stCount);
         }
         while ((stCount.m_ulLowPart < ulTarget) && (stCount.m_ulHighPart == 0));
     }
@@ -688,7 +688,7 @@ BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, enum Synchro eSynchro
     TMR_fn_wResetTimer((short)GLD_gs_wTimerForSmoothSyncro);
     TMR_fn_wStartTimer((short)GLD_gs_wTimerForSmoothSyncro);
 
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bSetViewportPosition(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD_tdpstViewportAttributes pstViewAttrib)
@@ -766,7 +766,7 @@ BOOL GLD_bDeleteDevice(short hDev)
     fn_vGenFree(pDevice, Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
 
     g_pstGLDDevices[hDev] = NULL;
-    return 1;
+    return TRUE;
 }
 
 long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, GLD_tdpstDevice p_stDev)
@@ -819,7 +819,7 @@ BOOL GLD_bSwapDeviceMode(short hDev, BOOL bRebuildMode)
         GLD_tdpstDevice p_stDev = GLD_pGetDevice((short)hDev);
         if (!p_stDev) {
             g_bGLDSwapInProgress = 0;
-            return 0;
+            return FALSE;
         }
         p_stDev->stDevAttrib.bFullScreen = 0;
 
@@ -829,7 +829,7 @@ BOOL GLD_bSwapDeviceMode(short hDev, BOOL bRebuildMode)
         } else {
             if (!(*GLI_DRV_bPrepareForGliWindowed)(p_stDev->stDevAttrib.hNormalModeWnd)) {
                 g_bGLDSwapInProgress = 0;
-                return 0;
+                return FALSE;
             }
             lResult = GLD_PC_bRecreateDevice(hDev, p_stDev);
         }
@@ -851,7 +851,7 @@ BOOL GLD_bSwapToWindowedMode(short hDev, BOOL bRebuildMode)
         GLD_tdpstDevice p_stDev = GLD_pGetDevice((short)hDev);
         if (!p_stDev) {
             g_bGLDSwapInProgress = 0;
-            return 0;
+            return FALSE;
         }
         p_stDev->stDevAttrib.bFullScreen = 1;
 
@@ -884,11 +884,11 @@ BOOL __cdecl GLD_fn_bChangeDeviceDisplayMode(GLD_tdhDevice hDev)
 
     p_stDev = GLD_pGetDevice(hDev);
     if (GLI_fn_lIsFullScreenMode() == 0 && p_stDev->stDevAttrib.bFullScreen == 0)
-        return 1;
+        return TRUE;
     if (GLI_fn_lIsFullScreenMode() != 0 && p_stDev->stDevAttrib.bFullScreen != 0 &&
         GLI_fn_lDisplayModeWidth() == p_stDev->stDevAttrib.dwFullScreenModeX &&
         GLI_fn_lDisplayModeHeight() == p_stDev->stDevAttrib.dwFullScreenModeY)
-        return 1;
+        return TRUE;
 
     stDevAttrib = p_stDev->stDevAttrib;
     memcpy(a_pstViewports, p_stDev->pstViewports, sizeof(a_pstViewports));
@@ -905,13 +905,13 @@ BOOL __cdecl GLD_fn_bChangeDeviceDisplayMode(GLD_tdhDevice hDev)
         Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_SDM_DeleteDeviceFailed, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, _szPersonalMsg_);
         GLD_PC_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
                                "GLD_bDeleteDevice failed");
-        return 0;
+        return FALSE;
     }
     if (GLD_bCreateDevice(&stDevAttrib, &hDev) == 0) {
         g_bGLDSwapInProgress = 0;
         GLD_PC_fn_vDebugReport("GLD - DevVpt", " GLD_fn_bChangeDeviceDisplayMode",
                                "GLD_bCreateDevice failed");
-        return 0;
+        return FALSE;
     }
 
     p_stDev = GLD_pGetDevice(hDev);
@@ -923,7 +923,7 @@ BOOL __cdecl GLD_fn_bChangeDeviceDisplayMode(GLD_tdhDevice hDev)
     }
     p_stDev->a7_dwPCReserved[6] = dwSavedReserved;
     g_bGLDSwapInProgress = 0;
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bGiveSpecificAttributesToViewport(GLD_tdhDevice hNotUsed,
@@ -951,7 +951,7 @@ BOOL GLD_bSetBackgroundColorForDevice(GLD_tdhDevice hDev,
 {
     (void)hDev;
     GLD_PC_s_ulBackgroundColor = crRGBA;
-    return 1;
+    return TRUE;
 }
 
 BOOL GLD_bReleaseViewportAndDevice(short hDev, short hVP)
@@ -973,5 +973,5 @@ BOOL GLD_bReleaseViewportAndDevice(short hDev, short hVP)
     }
 
     GLD_bDeleteDevice((short)hDev);
-    return 1;
+    return TRUE;
 }

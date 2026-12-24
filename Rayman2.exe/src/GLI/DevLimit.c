@@ -55,7 +55,7 @@ void __cdecl GLD_PC_vWaitFrameLimit(void)
 #endif /* RAYMAN2_REGRESS */
     if (!GLD_PC_s_bLimitTimer)
     {
-        GLD_PC_s_wLimitTimer = TMR_fn_wCreateTimer(1);
+        GLD_PC_s_wLimitTimer = fn_wTimerCreate(C_wTimerFrequencyMedium);
         TMR_fn_wGetTimerFrequency(GLD_PC_s_wLimitTimer, &GLD_PC_s_ulLimitFrequency);
         GLD_PC_s_bLimitTimer = 1;
         GLD_PC_s_ulLimitCarry = 0;
@@ -66,7 +66,7 @@ void __cdecl GLD_PC_vWaitFrameLimit(void)
     ulPeriod = GLD_PC_s_ulLimitFrequency / (unsigned long)GLD_PC_s_lFrameLimit;
     for (;;)
     {
-        TMR_fn_wReadTimer(GLD_PC_s_wLimitTimer, &stCount);
+        fn_wTimerRead(GLD_PC_s_wLimitTimer, &stCount);
         if (stCount.m_ulHighPart != 0)
         {
             ulElapsed = 2 * ulPeriod;   /* far too late: start again */

@@ -70,7 +70,7 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdxHandleToSuperObject hCharacter)
     ACP_tdxBool      bSectorChange = TRUE;
     unsigned long    ulTrameNow = g_stEngineStructure.stEngineTimer.ulTrameNumber;
 
-    M_GetMSHandle(hCharacter, StandardGame)->ulLastTrame = ulTrameNow;
+    fn_vStandardGameSetLastTrame(M_GetMSHandle(hCharacter,StandardGame), ulTrameNow);
     POS_fn_vGetTranslationVector(HIE_fn_hGetSuperObjectGlobalMatrix(hCharacter), &stOldV);
 
     if ((hCharacter != g_stEngineStructure.g_hMainActor) || !g_ucIsEdInGhostMode)
@@ -754,8 +754,7 @@ long __cdecl GAM_fn_lGetNbPersoActive(void)
     SECT_tdxHandleOfElementLstActivityInteraction hActivityList;
     int                  i;
 
-    hActiveSector = (HIE_tdstSuperObject *)fn_h_SectInfoGetCurrentSector(
-        ((struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(g_stEngineStructure.g_hMainActor))->h_SectInfo);
+    hActiveSector = fn_h_SectInfoGetCurrentSector(M_GetMSHandle(g_stEngineStructure.g_hMainActor,SectInfo));
 
     lNbPerso = GAM_fn_lGetNbPersoActivableInSector(hActiveSector);
 
