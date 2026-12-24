@@ -5,7 +5,7 @@ The sandbox (build/run) borrows the game data of your install (the folder of the
 local.json) without ever writing into it: DLL/, Data/World/Sound and every Data/World/Levels/<map>
 are junctions, the other data files hardlinks (the game only reads them), and Data/Options,
 Data/SaveGame and ubi.ini are fresh copies before every run. portable.txt in the sandbox keeps
-ubi.ini, options and saves there (builds with RAYMAN2_USER_FOLDER use the user's folders without it). The exe is copied into the sandbox
+ubi.ini, options and saves there (SDL builds use the user's folders without it). The exe is copied into the sandbox
 and started there (it expects the game folder as its own folder and working directory).
 
   python tools/run.py EXE                       alive + visible window after --seconds?
