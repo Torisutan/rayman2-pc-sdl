@@ -99,7 +99,7 @@ cmake --build build-cmake --config Release
 SDL3 build with the OpenGL 3.3 renderer (SDL3 from Visual Studio's vcpkg, manifest mode):
 
 ```
-cmake -S . -B build-gl -A Win32 -DR2_USE_SDL=ON -DR2_GLI_GL3=ON -DVCPKG_TARGET_TRIPLET=x86-windows ^
+cmake -S . -B build-gl -A Win32 -DR2_GLI_GL3=ON -DVCPKG_TARGET_TRIPLET=x86-windows ^
       -DCMAKE_TOOLCHAIN_FILE="%VCINSTALLDIR%vcpkg\scripts\buildsystems\vcpkg.cmake"
 cmake --build build-gl --config Release
 ```
@@ -112,7 +112,7 @@ Linux: gcc with 32-bit support, CMake, Ninja, 32-bit SDL3 (Debian/Ubuntu `gcc-mu
 
 ```
 cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
-      -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+      -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
 cmake --build build-linux
 tools/linux/package.sh VERSION build-linux OUT deb appimage   # optional packages
 ```

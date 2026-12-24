@@ -73,8 +73,7 @@
 
 #define Mmg_M_UpdateLastErrorWithCurrentModeInfo(uwMyErr, szPersonalTxt, ucChannel) Erm_M_UpdateLastError (Mmg, C_ucErmDefaultChannel, uwMyErr, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, szPersonalTxt);
 
-#if defined(USE_SDL)
-/* The MMG lock with USE_SDL: an SDL mutex in g_csMmg (MMG/sdl_mmg.c) */
+/* The MMG lock: an SDL mutex in g_csMmg (MMG/sdl_mmg.c) */
 void __cdecl MMG_fn_vCreateCriticalSection(void);
 void __cdecl MMG_fn_vEnterCriticalSection(void);
 void __cdecl MMG_fn_vLeaveCriticalSection(void);
@@ -83,12 +82,6 @@ void __cdecl MMG_fn_vDeleteCriticalSection(void);
 #define Mmg_MEnterCriticalSection() MMG_fn_vEnterCriticalSection()
 #define Mmg_MLeaveCriticalSection() MMG_fn_vLeaveCriticalSection()
 #define Mmg_MDeleteCriticalSection() MMG_fn_vDeleteCriticalSection()
-#else /* original Win32 */
-#define Mmg_MCreateCriticalSection() InitializeCriticalSection (&g_csMmg)
-#define Mmg_MEnterCriticalSection() EnterCriticalSection (&g_csMmg)
-#define Mmg_MLeaveCriticalSection() LeaveCriticalSection (&g_csMmg)
-#define Mmg_MDeleteCriticalSection() DeleteCriticalSection (&g_csMmg)
-#endif /* USE_SDL */
 
 #ifdef ModifMmgV5_1_0
 #define Mmg_M_InitMmg(ModuleName) Mmg_M_InitMmgV5_1_0(ModuleName, C_ulDefaultMaxNbDynamicMalloc)

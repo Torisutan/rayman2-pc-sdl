@@ -233,7 +233,7 @@ def build_gcc():
     exe = os.path.join(OUT, "dc_walk_check")
     # the C runtime's file calls (MMG/SNA_file.c), as the Linux build
     run(["gcc", "-m32", "-O2", "-Wall", "-I" + build.INC, "-DRAYMAN2_DREAMCAST_LEVELS", "-DLINUX",
-         "-DUSE_SDL", "-D__cdecl=__attribute__((cdecl))", "-o", exe,
+         "-D__cdecl=__attribute__((cdecl))", "-o", exe,
          os.path.join(SRC, "check.c"), os.path.join(SRC, "engine.c"),
          os.path.join(build.EXE_DIR, "src", "MMG", "SNA_file.c")] + GAM_C)
     return exe

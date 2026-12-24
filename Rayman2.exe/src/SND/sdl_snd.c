@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : sdl_snd.c
-  Description : The system calls of the exe's sound module through SDL (USE_SDL)
+  Description : The system calls of the exe's sound module through SDL
 
   The SDL side of the SND_PC_M_* macros of SND/snddef.h (SND/sdl_snd.h).
   - Locks and events: SndThrd.c waits for the sound mutex or the error-display event in one
@@ -18,7 +18,6 @@
     sound initialisation goes the way it goes on the PC.
  =======================================================================================
  */
-#if defined(USE_SDL)
 
 #include <errno.h>
 #include <SDL3/SDL.h>
@@ -281,5 +280,3 @@ unsigned long SND_fn_ulGetDeviceCapsSnd(SND_tdstDeviceCapsSnd *p_stCaps)
 	p_stCaps->dwFormats = C_ulAllPcmFormats;
 	return 0;
 }
-
-#endif /* USE_SDL */

@@ -1,9 +1,9 @@
 /*
  =======================================================================================
   Name        : sdl_mmg.c
-  Description : The MMG lock and the calling thread's id through SDL (USE_SDL)
+  Description : The MMG lock and the calling thread's id through SDL
 
-  The SDL counterpart of the critical section the PC build takes in Mmg_MCreateCriticalSection,
+  What the PC's critical section does in Mmg_MCreateCriticalSection,
   Mmg_MEnterCriticalSection, Mmg_MLeaveCriticalSection and Mmg_MDeleteCriticalSection
   (MMG/CpaMmg.h): an SDL mutex in g_csMmg (TypeCriticalSection, MMG/MMG_alloc.h). Like the
   critical section, it may be taken again by the thread that holds it.
@@ -13,7 +13,6 @@
   channel with GetCurrentThreadId; both give the same id, so the same channel).
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include <SDL3/SDL_mutex.h>
 #include <SDL3/SDL_thread.h>
@@ -71,5 +70,3 @@ unsigned long __cdecl MMG_fn_ulGetCurrentThreadId(void)
 {
     return (unsigned long)SDL_GetCurrentThreadID();
 }
-
-#endif /* USE_SDL */

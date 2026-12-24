@@ -10,8 +10,6 @@
 #ifndef __GAM_ERRLOG_H__
 #define __GAM_ERRLOG_H__
 
-#ifdef USE_SDL
-
 #define GAM_C_lExitGameFolder       10  /* no game folder (GAM/GAM_gamedir.c) */
 #define GAM_C_lExitSecondGame       11  /* another game is running (Windows) */
 #define GAM_C_lExitSDLVideo         12  /* SDL video does not start */
@@ -40,7 +38,5 @@ extern void GAM_fn_vSetReport(int bOn, const char *szRenderer);
 /* When the previous run crashed, asks whether to report it on GitHub (a start that fails
    is asked about as the game ends) */
 extern void GAM_fn_vOfferCrashReport(void);
-
-#endif /* USE_SDL */
 
 #endif /* __GAM_ERRLOG_H__ */

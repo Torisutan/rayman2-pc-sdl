@@ -16,9 +16,7 @@
 	extern	BOOL a_lCheatCodeVariable[PRF_C_lMaxNbCheatCodeVariable];
 	extern	void (*a_p_fnCheatCodeFonction[PRF_C_lMaxNbCheatCodeVariable])(void);
 
-#if defined(USE_SDL)
 #include "GAM/GAM_userdir.h"
-#endif
 #include "ERM/CpaError.h"
 #include "TMR/TMR.h"
 #include "GLI/Camera.h"

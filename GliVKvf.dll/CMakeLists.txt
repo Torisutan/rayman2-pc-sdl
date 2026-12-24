@@ -126,7 +126,7 @@ target_include_directories(GliVKvf PRIVATE
   ${CMAKE_SOURCE_DIR}/Rayman2.exe/include
   ${R2_VULKAN_INCLUDE_DIR})
 # USE_GLI_GL: the shared files' device calls go to the module's GLI_fn_v* (GliDX6vf_State.h)
-target_compile_definitions(GliVKvf PRIVATE USE_GLI_GL USE_SDL inline=__inline)
+target_compile_definitions(GliVKvf PRIVATE USE_GLI_GL inline=__inline)
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
   # WIDE_POINTERS: group macro of the 64-bit targets (docs/PLAN.md "Platform macros")
   target_compile_definitions(GliVKvf PRIVATE WIDE_POINTERS)

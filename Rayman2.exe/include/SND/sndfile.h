@@ -26,7 +26,6 @@ extern "C" {
 	#define SEEKFILESND_BEGIN		FILE_BEGIN
 	#define SEEKFILESND_CURRENT		FILE_CURRENT
 #else
-	#if defined(USE_SDL) || defined(RAYMAN2_C_RUNTIME)
 		/* C-ANSI file mode (SND/SND_file.c): a handle is the C runtime's stream. The values keep the Win32
 		 * numbers of the other branch: the drivers test a failed open against INVALID_HANDLE_VALUE and seek
 		 * with 0 and 1 (sndldbin.c tests the open against -1 as well). The last error is SND/snddef.h's. */
@@ -35,21 +34,6 @@ extern "C" {
 		#define OPENFILESND_FAILED		((tdhSndFile)(long)-1)
 		#define SEEKFILESND_BEGIN		0
 		#define SEEKFILESND_CURRENT		1
-	#else
-		#ifdef FILE_MODE_C_STANDARD
-			#define OPENFILESND_READ		_O_RD|_O_BINARY
-			#define OPENFILESND_WRITE		_O_CREAT|_O_RDWR|_O_BINARY
-			#define OPENFILESND_FAILED		-1
-			#define SEEKFILESND_BEGIN		FILE_BEGIN
-			#define SEEKFILESND_CURRENT		FILE_CURRENT
-		#else
-			#define OPENFILESND_READ		1
-			#define OPENFILESND_WRITE		2
-			#define OPENFILESND_FAILED		3
-			#define SEEKFILESND_BEGIN		4
-			#define SEEKFILESND_CURRENT		5
-		#endif
-	#endif
 #endif
 
 typedef struct {

@@ -8,8 +8,6 @@
 #ifndef __GAM_USERDIR_H__
 #define __GAM_USERDIR_H__
 
-#ifdef USE_SDL
-
 /* What a folder holds: ubi.ini, Game.dsb's options folder, Game.dsb's save folder, the
    log files (GAM/GAM_errlog.c; created by the log, a missing one keeps the others used) */
 #define GAM_C_lUserIni          0
@@ -27,7 +25,5 @@ extern char *GAM_fn_szGetUserFolder(long lKind);
    In the folder $RAYMAN2_USER_DIR names, a ubi.ini it has gets the game folder's keys
    it lacks. */
 extern void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath);
-
-#endif /* USE_SDL */
 
 #endif /* __GAM_USERDIR_H__ */

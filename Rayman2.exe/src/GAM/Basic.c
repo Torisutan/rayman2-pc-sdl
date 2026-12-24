@@ -10,9 +10,7 @@
 #include "HIE/HieSpObj.h"
 #include "GAM/Actions/Specif/PC_SectInfo.h"
 #include "GAM/Specif/PC_SaveSlot.h"
-#if defined(USE_SDL)
 #include "GAM/GAM_userdir.h"
-#endif
 #include "ERM/CpaError.h"
 #include "TMR/TMR.h"
 #include "GLI/Camera.h"
@@ -614,11 +612,7 @@ void __cdecl GAM_fn_vTreatExeParameters(void)
 void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _ulSize, char *_szBuffer )
 {
     char acPath[260];
-#if defined(USE_SDL)
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#else
-    strcpy(acPath, ".");
-#endif
     strcat(acPath, GLI_PC_UBIINI_NAME);
     FIL_PC_M_ulGetProfileString(_szKey, _szID, _szBuffer, _szBuffer, _ulSize, acPath);
 }
@@ -626,11 +620,7 @@ void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _u
 void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer )
 {
     char acPath[260];
-#if defined(USE_SDL)
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#else
-    strcpy(acPath, ".");
-#endif
     strcat(acPath, GLI_PC_UBIINI_NAME);
     FIL_PC_M_bWriteProfileString(_szKey, _szID, _szBuffer, acPath);
 }
@@ -673,11 +663,7 @@ void GAM_fn_vReadUbiIniFileForGame(void)
     char szValue[256];
     char szIniPath[260];
 
-#if defined(USE_SDL)
     strcpy(szIniPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#else
-    strcpy(szIniPath, ".");
-#endif
     strcat(szIniPath, UBIINI_FILE);                              /* 0x0049f40c */
 
     /* 0x4a6abc */

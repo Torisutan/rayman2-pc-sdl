@@ -1,11 +1,10 @@
 /*
  =======================================================================================
   Name        : sdl_erm.c
-  Description : Error manager message box through SDL (USE_SDL)
+  Description : Error manager message box through SDL
 
-  The SDL counterpart of Erm_fn_iMessageBox in ERM/Specif/cpaer.c (its Win32 body is the
-  #else of a USE_SDL fence there), as the original engine keeps one Erm_fn_iMessageBox
-  per platform (its console builds print the title and the text and return 0).
+  Erm_fn_iMessageBox of ERM/Specif/cpaer.c, of which the original engine keeps one per
+  platform (its console builds print the title and the text and return 0).
 
   The style and the result keep the Win32 message box encoding on every target: the
   callers pass the MB_* styles (declared per target, LDR/Specif/u_files.h on Linux, as
@@ -13,11 +12,10 @@
   values are decoded here as ERM_C_*.
 
   No request window: SDL shows the box from the calling thread, which is the engine's
-  only thread with USE_SDL. Should SDL fail to show it, the title and the text go to
+  only thread. Should SDL fail to show it, the title and the text go to
   stderr and the result is 0, as on the original's consoles.
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include <stdio.h>
 #include <SDL3/SDL.h>
@@ -181,5 +179,3 @@ int Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle)
     }
     return iResult;
 }
-
-#endif /* USE_SDL */

@@ -1,20 +1,18 @@
 /*
  =======================================================================================
   Name        : sdl_snd.h
-  Description : The system calls of the exe's sound module through SDL (USE_SDL)
+  Description : The system calls of the exe's sound module through SDL
 
   The SDL side of the SND_PC_M_* macros of SND/snddef.h: the sound mutex, the error-display
   lock and event (SndThrd.c), the sequence callback threads (sndseq.c), the assert box, the
   debugger break and the driver tests (SND.c). The sample driver has its own (sdl_sndwave.c):
   in the DLL build the exe does not contain it.
-  Waits answer as the Win32 waits of the other branch: 0..n-1 = the object that ended the
+  Waits answer as the Win32 waits do: 0..n-1 = the object that ended the
   wait, SND_C_ulWaitTimedOutSnd after ulMs milliseconds (SND_C_ulWaitForeverSnd: no limit).
  =======================================================================================
  */
 #ifndef SND_SDL_SND_H
 #define SND_SDL_SND_H
-
-#if defined(USE_SDL)
 
 #define SND_C_ulWaitForeverSnd		0xFFFFFFFFUL
 #define SND_C_ulWaitTimedOutSnd		0x102UL
@@ -81,7 +79,5 @@ void			SND_fn_vAssertBoxSnd(const char *szText,const char *szCaption);
 void			SND_fn_vBreakSnd(void);
 int				SND_fn_bGetOsVersionSnd(SND_tdstOsVersionSnd *p_stVersion);
 unsigned long	SND_fn_ulGetDeviceCapsSnd(SND_tdstDeviceCapsSnd *p_stCaps);
-
-#endif /* USE_SDL */
 
 #endif /* SND_SDL_SND_H */

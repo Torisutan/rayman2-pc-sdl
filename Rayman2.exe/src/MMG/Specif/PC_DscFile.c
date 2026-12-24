@@ -34,9 +34,7 @@
 #include "MMG/CpaMmg.h"
 #undef D_RND_Input_StructureDefine
 #include "TMP/ErmTmp.h"
-#if defined(USE_SDL)
 #include "GAM/GAM_userdir.h"
-#endif
 
 #include "acp_base.h"
 #include "HDL/HDL.h"
@@ -351,12 +349,7 @@ void __cdecl SNA_fn_vReadDirectoriesDescFromFile(void)
             break;
         case 0x2e:
             SNA_fn_vReadStringFromFile(szName);
-#if defined(USE_SDL)
             GAM_fn_vGetUserPath(GAM_C_lUserSave, szName, szPath0);
-#else
-            strcpy(szPath0, fn_szGetGameDataPath());
-            strcat(szPath0, szName);
-#endif
             fn_vSetSaveGameDataPath(szPath0);
             break;
         case 0x30:
@@ -367,12 +360,7 @@ void __cdecl SNA_fn_vReadDirectoriesDescFromFile(void)
             break;
         case 0x31:
             SNA_fn_vReadStringFromFile(szName);
-#if defined(USE_SDL)
             GAM_fn_vGetUserPath(GAM_C_lUserOptions, szName, szPath0);
-#else
-            strcpy(szPath0, fn_szGetGameDataPath());
-            strcat(szPath0, szName);
-#endif
             fn_vSetOptionsDataPath(szPath0);
             break;
         default:

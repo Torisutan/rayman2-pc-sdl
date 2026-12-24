@@ -1,10 +1,9 @@
 /*
  =======================================================================================
   Name        : sdl_timer.c
-  Description : Timer counters through SDL (USE_SDL)
+  Description : Timer counters through SDL
 
-  The SDL counterpart of the PC timer functions in GLI/cpu_timer.c and GLI/timer_sub2.c
-  (fenced #ifndef USE_SDL there), as the original engine's console targets give them:
+  The timer functions of the platform, as the original engine's console targets give them:
   fn_vTimerGetCounter, fn_ulTimerTickPerSecond, fn_ulTimerEventTickPerSecond,
   TMR_fn_ulFastGetInternalCounter, and GetTickCount where the system gives none (not on WIN32; TMR/sdl_timer.h).
   TMR_fn_wInitLibrary stays common.
@@ -19,7 +18,6 @@
   The system timer period (timeBeginPeriod on PC) is SDL's: 1 ms by default.
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include <SDL3/SDL_timer.h>
 
@@ -123,5 +121,3 @@ unsigned long GetTickCount(void)
     return (unsigned long)SDL_GetTicks();
 }
 #endif /* WIN32 */
-
-#endif /* USE_SDL */

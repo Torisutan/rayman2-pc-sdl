@@ -1,12 +1,10 @@
 /*
- * sdl_sndwave.h: the sample driver's output through SDL (USE_SDL), beside the waveOut output of
- * sndwave.c. The device functions answer the SND_pc_M_*Device macros of SND/snddef.h; results
+ * sdl_sndwave.h: the sample driver's output through SDL.
+ * The device functions answer the SND_pc_M_*Device macros of SND/snddef.h; results
  * as waveOut's: 0 = done, anything else an error number for SND_fn_ulGetDeviceErrorText.
  */
 #ifndef _SDL_SNDWAVE_H_
 #define _SDL_SNDWAVE_H_
-
-#if defined(USE_SDL)
 
 /* output device */
 unsigned long	SND_fn_ulOpenDevice(void **p_hDevice,unsigned long ulFreq,unsigned short uwNbChannels,unsigned short uwResolution);
@@ -76,7 +74,5 @@ int				SND_fn_bGetPerfFrequency(SND_tdstPerfCounter *p_stFrequency);
 void			SND_fn_vStartCallbackThread(void (*pfnProc)(void *),void *pvParam);
 void			SND_fn_vErrorBox(const char *szText,const char *szCaption);
 void			SND_fn_vBreak(void);
-
-#endif /* USE_SDL */
 
 #endif /* _SDL_SNDWAVE_H_ */

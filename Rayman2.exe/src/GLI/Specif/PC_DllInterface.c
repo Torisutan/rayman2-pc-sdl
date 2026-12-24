@@ -119,9 +119,7 @@ void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
 #include <ctype.h>
 #include <stdio.h>
 #include "FIL/Specif/PC_Ini.h"
-#if defined(USE_SDL)
 #include "GAM/GAM_userdir.h"
-#endif
 
 #include "acp_base.h"
 #include "HDL/HDL.h"

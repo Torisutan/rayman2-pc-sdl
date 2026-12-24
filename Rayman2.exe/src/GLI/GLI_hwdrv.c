@@ -38,9 +38,7 @@ extern unsigned long __cdecl SECT_fn_ulLightClassSlot(struct GLI_tdstLight_ *hLi
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef USE_SDL
 #include <SDL3/SDL_log.h>
-#endif /* USE_SDL */
 
 GLI_tdxHandleToHwElement (__cdecl *GLI_DRV_g_xLoadElementIndexedTriangles)(const GLI_tdstHwElementDesc *p_stElement);
 void (__cdecl *GLI_DRV_g_vFreeElement)(GLI_tdxHandleToHwElement hElement);
@@ -135,9 +133,7 @@ void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver)
 
         if ( p_vProc == NULL )
         {
-#ifdef USE_SDL
             SDL_Log("GLI: the driver announces the hardware branch without %s: not bound", GLI_gs_a_stHwProcs[lProc].szName);
-#endif /* USE_SDL */
             GLI_fn_vUnbindHardwareDriver();
             return;
         }
@@ -146,9 +142,7 @@ void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver)
     for ( lProc = 0 ; lProc < GLI_C_lNbHwOptionalProcs ; lProc++ )
         *GLI_gs_a_stHwOptionalProcs[lProc].pp_vSlot = (void *)GLI_PC_M_pfnGetDriverProc(hDriver, GLI_gs_a_stHwOptionalProcs[lProc].szName);
     GLI_gs_lHardwareDriver = 1;
-#ifdef USE_SDL
     SDL_Log("GLI: hardware branch bound (version %ld)", lVersion);
-#endif /* USE_SDL */
 }
 
 void GLI_fn_vHwSetShadowCaster(long bCaster)

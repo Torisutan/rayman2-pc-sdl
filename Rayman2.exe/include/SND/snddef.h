@@ -43,15 +43,6 @@
 #endif
 #endif
 
-/* Win32 API for files, ini files and memory (CreateFile, profile strings, GlobalAlloc), unless
-   the SDL backend or RAYMAN2_C_RUNTIME asks for the C runtime */
-#if !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
-#define FILE_MODE_C_WIN95
-#if defined(_MSC_VER) && !defined(VISUAL)
-#pragma message("Macros definitions are not homogenious")
-#endif
-#endif
-
 #define M_SET_ALIGNMENT 4
 
 #ifdef NO_ACP_ERROR
@@ -65,7 +56,7 @@
 typedef struct _SND_tdstInitStruct
 {
 #if defined(LINUX)
-        /* no Win32 instance or mutex on LINUX (module types of the USE_SDL branch below) */
+        /* no Win32 instance or mutex on LINUX */
         void *hProcessInstance;
         HWND hMainWindow;
         void *hMutexDX;

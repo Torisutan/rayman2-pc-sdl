@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : sdl_ipt.c
-  Description : Default gamepad layout of the entry actions (USE_SDL)
+  Description : Default gamepad layout of the entry actions
 
   The fix's entry actions bind the pad as the PC data has it (B jump, A shoot, back and
   start turn the camera, both together look, left shoulder strafes; no pad operand for
@@ -25,7 +25,6 @@
   entries get that button instead of the default one (docs/PLAN.md "Pad customisation").
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include <string.h>
 
@@ -758,5 +757,3 @@ void IPT_fn_vInitPadMapping(void)
         }
     }
     fn_vReadPadBind();}
-
-#endif /* USE_SDL */

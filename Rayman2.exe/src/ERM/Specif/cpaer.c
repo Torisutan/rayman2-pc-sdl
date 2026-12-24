@@ -6,29 +6,7 @@
 
 HWND g_hWndHdl4Request = C_hNoWindowTreatment;
 
-#ifdef USE_SDL
 /* Erm_fn_iMessageBox: ERM/sdl_erm.c */
-#else
-int Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle)
-{
-
-	if (g_hWndHdl4Request != C_hNoWindowTreatment)
-	{
-		tdstMsgBox stMsgBox;
-
-		stMsgBox.szText	 = _szText;
-		stMsgBox.szTitle = _szTitle;
-		stMsgBox.uiStyle = _uiStyle;
-
-		SendMessage(g_hWndHdl4Request,WM_MESSAGEBOX,C_uiWinCm_RequestMessageBox, (LPARAM)&stMsgBox);
-
-		return stMsgBox.iResult;
-	}
-
-	else
-		return MessageBox(NULL,_szText,_szTitle,_uiStyle);
-}
-#endif /* USE_SDL */
 
 void Erm_fn_vSetWndHdl4Request(HWND hWin)
 {

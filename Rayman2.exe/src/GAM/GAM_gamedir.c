@@ -21,7 +21,6 @@
   the case apart).
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include <SDL3/SDL.h>
 
@@ -303,5 +302,3 @@ int GAM_fn_bSetGameFolder(void)
         return 1;
     return fn_bPickGameFolder(bRecord ? szRecord : NULL);
 }
-
-#endif /* USE_SDL */

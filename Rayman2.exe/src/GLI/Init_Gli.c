@@ -63,9 +63,7 @@ static void  GLI_PC_fn_vComputeFrameLength(void);
 #include <ctype.h>
 #include <stdio.h>
 #include "FIL/Specif/PC_Ini.h"
-#if defined(USE_SDL)
 #include "GAM/GAM_userdir.h"
-#endif
 
 #include "acp_base.h"
 #include "HDL/HDL.h"

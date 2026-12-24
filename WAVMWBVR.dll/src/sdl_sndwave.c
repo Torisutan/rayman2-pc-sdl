@@ -1,6 +1,5 @@
 /*
- * sdl_sndwave.c: the sample driver's output through SDL (USE_SDL), beside the waveOut output of
- * sndwave.c and the system mixer volume of pc_mixervol.c, which this file replaces in the SDL build.
+ * sdl_sndwave.c: the sample driver's output through SDL.
  *
  * - Device: one SDL audio stream on the default playback device, in the format sndwave.c opens
  *   (22,050 Hz, stereo, 16 bit). sndwave.c writes its mixed buffers into it as it writes them to
@@ -12,8 +11,6 @@
  *   where the PC driver sets the system mixer's wave line.
  */
 #include "SNDinc.h"
-
-#if defined(USE_SDL)
 
 #include "sndmixvol_pc.h"
 #include "sdl_sndwave.h"
@@ -423,5 +420,3 @@ void SND_fn_vBreak(void)
 {
 	SDL_TriggerBreakpoint();
 }
-
-#endif /* USE_SDL */

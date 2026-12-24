@@ -12,16 +12,11 @@
 #ifndef __INO_RUMBLE_H__
 #define __INO_RUMBLE_H__
 
-#if defined(USE_SDL)
 /**********************************************************************************************/
 /* Name: INO_fn_vRumble */
 /* Goal: Low- and high-frequency motors of every pad port's gamepad (0 to 0xFFFF each) for */
 /*       ulDuration milliseconds, or until the next call; 0 and 0 stop them */
 /**********************************************************************************************/
 void INO_fn_vRumble(unsigned short uwLow, unsigned short uwHigh, unsigned long ulDuration);
-#else /* WIN32 */
-/* the DirectInput build drives no force feedback (its effect interface is never created) */
-#define INO_fn_vRumble(uwLow, uwHigh, ulDuration)
-#endif /* USE_SDL */
 
 #endif /* __INO_RUMBLE_H__ */

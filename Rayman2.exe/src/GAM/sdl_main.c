@@ -1,21 +1,19 @@
 /*
  =======================================================================================
   Name        : sdl_main.c
-  Description : Application window, events and engine loop through SDL (USE_SDL)
+  Description : Application window, events and engine loop through SDL
 
-  The SDL counterpart of the Win32 parts of GAM/pc_winmain.c (the blocks fenced
-  #ifndef USE_SDL there), with the same GAM_pc.h functions. The engine loop runs on the
+  The window side of GAM/GameITF.c, with the PC's function names. The engine loop runs on the
   main thread, as on the original console targets: no engine thread, the five engine
   events are flags, and the window events are pumped where the engine thread waited for
   them, before every frame (GAM_PC_fn_vOneTrameWithPauseHandshake). Requests the engine posted to the window
   thread (display mode change, activation) become SDL user events, served there too.
 
-  On Windows the window's HWND goes to the renderer driver, DirectInput and the sound
-  driver as before. With one thread there is no draw lock (GAM/GAM_PC_DrawLock.h): the
+  On Windows the window's HWND goes to the renderer driver and the sound driver as
+  on the PC. With one thread there is no draw lock (GAM/GAM_PC_DrawLock.h): the
   draw semaphore is 0, as in the original engine's console build.
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL.h>
@@ -948,5 +946,3 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     SDL_Quit();
     return iResult;
 }
-
-#endif /* USE_SDL */

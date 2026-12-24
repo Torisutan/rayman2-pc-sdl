@@ -2,7 +2,7 @@
 
   python tools/win/package.py VERSION BUILD_DIR [--out dist] [--config Release]
 
-BUILD_DIR is a Windows SDL build with the OpenGL 3.3 module (R2_USE_SDL, R2_GLI_GL3), x86
+BUILD_DIR is a Windows build with the OpenGL 3.3 module (R2_GLI_GL3), x86
 (-A Win32) or x64 (-A x64); the exe's PE header tells which. Writes
 OUT/rayman2-pc-sdl-vVERSION-win32.zip or -win64.zip with Rayman2.exe, SDL3.dll,
 DLL/GliGL3vf.dll, recomplauncher.json (RecompLauncher reads it at the top) and README.txt

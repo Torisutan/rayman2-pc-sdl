@@ -15,7 +15,7 @@
 #ifdef WIN32
 #include <windows.h>
 #endif /* WIN32 */
-#include "TMR/sdl_timer.h"   /* USE_SDL: GetTickCount from the SDL timer */
+#include "TMR/sdl_timer.h"   /* GetTickCount from the SDL timer */
 #include "VIG/Specif/PC_Vignette.h"
 #include "GLI/Texture.h"
 #include "GLI/GLI_fastload.h"

@@ -2,13 +2,11 @@
 /*
  =======================================================================================
   Name        : sdl_ino.h
-  Description : Input device backend through SDL (USE_SDL)
+  Description : Input device backend through SDL
 
   INO/INO.c keeps the device layer (devices, historic records, key frames, demo
-  readers); its DirectInput parts are fenced #ifndef USE_SDL. With USE_SDL this header,
-  included by INO/INO.c, sends the calls of the common code to INO/sdl_ino.c, so the
-  call sites stay. The functions of the DirectInput part whose names name no DirectInput
-  (INO_fn_wGetNbDevices, INO_fn_wReadKeyboard, INO_PC_wAssignDeviceSlot, ...) keep their
+  readers); this header, included by INO/INO.c, sends the device calls of the common code
+  to INO/sdl_ino.c. The functions whose names name no DirectInput (INO_fn_wGetNbDevices, INO_fn_wReadKeyboard, INO_PC_wAssignDeviceSlot, ...) keep their
   names in INO/sdl_ino.c.
 
   Key codes stay DirectInput key codes (DIK_, the PC set-1 scan codes, extended keys
@@ -16,7 +14,6 @@
   index the keyboard state with them (IPT).
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include "INO/INO.h"
 
@@ -77,5 +74,3 @@ short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice);
 #define INO_PC_M_vReleaseInput()                   INO_fn_vReleaseSDLInput()
 #define INO_PC_M_wReadMouse(pDevice)               INO_fn_wReadMouseSDL(pDevice)
 #define INO_PC_M_wReadJoystick(pDevice)            INO_fn_wReadJoystickSDL(pDevice)
-
-#endif /* USE_SDL */

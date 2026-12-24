@@ -58,9 +58,7 @@
 #include "GAM/Basic.h"
 #include "GAM/Specif/Rumble.h"
 #include "SHW/ShwLevel.h"
-#if defined(USE_SDL)
 #include "IPT/Specif/sdl_ipt.h"
-#endif /* USE_SDL */
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
 #endif /* RAYMAN2_REGRESS */
@@ -397,7 +395,6 @@ static char *const gs_a_szUnlimited[] =
 static const long gs_a_lFrameLimits[] = { 0, 30, 60, 90, 120, 144 };
 #define C_lNbFrameLimits ((long)(sizeof(gs_a_lFrameLimits) / sizeof(gs_a_lFrameLimits[0])))
 static char gs_szFrameLimitText[64];
-#if defined(USE_SDL)
 static char *const gs_a_szPadButtonsTitle[] =
 {
     "/C:GAMEPAD BUTTONS",
@@ -441,7 +438,6 @@ static char gs_a_szActionPadButton[GAM_C_lNbPadButtonLines][16] =
 /* the page's rule without condition (each frame): drawn again when a wait is over */
 #define C_szActionPadRefresh    "R2:PadRefresh"
 static long gs_lPadBindWaitSeen = -1;
-#endif /* USE_SDL */
 
 typedef struct tdstPage_ tdstPage;
 
@@ -527,7 +523,6 @@ static const tdstPageEntry gs_a_stEntries[] =
 
 static tdstPage gs_stPortOptions = { gs_a_stEntries, C_lNbEntries, GAM_C_hAdvancedSettingsTitle, TRUE };
 
-#if defined(USE_SDL)
 /* The control page itself: Calibration, then the pad page's entry */
 static const tdstPageEntry gs_a_stControlEntries[] =
 {
@@ -548,7 +543,6 @@ static const tdstPageEntry gs_a_stPadEntries[GAM_C_lNbPadButtonLines] =
     { GAM_C_hFirstPadButton + 6, gs_a_szActionPadButton[6], NULL }
 };
 static tdstPage gs_stPadButtons = { gs_a_stPadEntries, GAM_C_lNbPadButtonLines, GAM_C_hPadButtonsTitle, TRUE };
-#endif /* USE_SDL */
 
 /* nodes added to a copied setup: one "dsgvar [n] := value" per entry array (six) and entry */
 #define M_lPageExtraNodes(p_stPage)     (5 * 6 * ((p_stPage)->lNbEntries - 1))
@@ -648,7 +642,6 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         sprintf(gs_szRenderScaleText, gs_a_szRenderScale[lLanguage], szValue);
         return gs_szRenderScaleText;
     }
-#if defined(USE_SDL)
     if (hText == GAM_C_hPadButtonsTitle)
         return gs_a_szPadButtonsTitle[lLanguage];
     if (hText >= GAM_C_hFirstPadButton && hText < GAM_C_hFirstPadButton + GAM_C_lNbPadButtonLines)
@@ -660,7 +653,6 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         sprintf(gs_a_szPadButtonText[lLine], gs_a_a_szPadAction[lLine][lLanguage], IPT_fn_szGetPadBindName(lLine));
         return gs_a_szPadButtonText[lLine];
     }
-#endif /* USE_SDL */
     if (hText == GAM_C_hAdvancedSettingsHighFps)
         return GLI_PC_fn_lGetHighFrameRate() ? gs_a_szHighFpsOn[lLanguage] : gs_a_szHighFpsOff[lLanguage];
     if (hText == GAM_C_hAdvancedSettingsInterpolation)
@@ -1113,7 +1105,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-#if defined(USE_SDL)
     if (szString != NULL && strcmp(szString, C_szActionPadRefresh) == 0)
     {
         long lWas = gs_lPadBindWaitSeen;
@@ -1130,7 +1121,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         IPT_fn_bStartPadBindWait(atol(szString + sizeof(C_szActionPadButton) - 1));
         return p_stNext;
     }
-#endif /* USE_SDL */
 #ifdef WIN32
     return fn_p_stShellExecuteProcedure(p_SuperObjPerso, p_stTree);
 #else
@@ -1716,7 +1706,6 @@ static void fn_vPatchSubPage(tdstPage *p_stPage, tdstPage *p_stParent, tdstScrip
     fn_bPatchCameraTarget(p_stPage, gp_stDynamicWorld, p_stOptions);
 }
 
-#if defined(USE_SDL)
 /*----------------------------------------------------------------------------------------*/
 /* The pad page (docs/PLAN.md "Pad customisation"). The control page's behaviour (the menu
    actor's behaviour the options page's control setup changes to) chooses in its confirm
@@ -1890,7 +1879,6 @@ static void fn_vPatchPadPage(tdstScriptAI *p_stIntell, tdstComport *p_stOptions,
     p_stBranch[l] = p_stControlConfirm[lNb - 1];   /* end of tree */
     p_stControl->p_stRules[ucConfirmRule].p_stNodeInterpret = p_stNew;
 }
-#endif /* USE_SDL */
 
 /* The page's confirm rule, made from the options page's p_stConfirm (its first nodes: If,
    the button condition and its button, Then; the control page setup's choice at lBegin - 5):
@@ -2051,9 +2039,7 @@ static void fn_vPatchMenuModel(tdstScriptAI *p_stIntell)
         if (p_stComport->p_stSchedule != NULL)
             fn_vPatchTexts(p_stComport->p_stSchedule->p_stNodeInterpret);
     }
-#if defined(USE_SDL)
     fn_vPatchPadPage(p_stIntell, p_stOptions, p_stConfirm, lBegin, p_stSetup, lSetup);
-#endif /* USE_SDL */
     fn_vWriteEntryStates();
 }
 

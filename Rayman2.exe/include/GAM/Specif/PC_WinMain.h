@@ -92,10 +92,6 @@ void           __cdecl GAM_PC_fn_vWaitForEitherEngineEvent(void);
 /* 0x004010B0 */
 void GAM_PC_fn_vChooseTheGoodInit(void);
 
-#ifndef USE_SDL
-DWORD WINAPI GAM_PC_fn_ulEngineThreadProc(LPVOID lpParameter);
-#endif
-
 /* 0x00401510 */
 void GAM_PC_fn_vCreateEngineThread(void);
 
@@ -105,20 +101,11 @@ void GAM_PC_fn_vKillEngineThreadAfterExit(void);
 /* 0x00401b20 */
 unsigned long GAM_PC_fn_ulStopEngineAndReleaseDisplay(void);
 
-#ifndef USE_SDL
-int GAM_PC_fn_lDispatchAppMessage(MSG *p_msg);
-#endif
-
 /* 0x00401050 */
 void GAM_PC_fn_vClearAndFlipDevice(void);
 
 /* 0x00402020 */
 int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd);
-
-#ifndef USE_SDL
-LRESULT CALLBACK GAM_fn_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
-                                LPARAM lParam);
-#endif
 
 /* 0x00401d40 */
 int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,

@@ -17,9 +17,7 @@
 
 #include "GAM/STRUCTUR/Engmode.h"
 #include <limits.h>
-#if defined(USE_SDL)
 #include "IPT/Specif/sdl_ipt.h"
-#endif /* USE_SDL */
 
 unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdxHandleToEntryElement _hEntryElement);
 
@@ -90,9 +88,7 @@ void __cdecl IPT_fn_vReadInput(void)
             }
         }
     }
-#if defined(USE_SDL)
     IPT_fn_vPollPadBindWait();
-#endif /* USE_SDL */
 }
 
 /* 0x0042E850 */

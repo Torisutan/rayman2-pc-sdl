@@ -22,7 +22,6 @@
   the game folder's are used.
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_log.h>
@@ -367,5 +366,3 @@ void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath)
     }
     fn_vCopyTree(fn_szSystemPath(szGame, szSystemFrom), szTo);
 }
-
-#endif /* USE_SDL */

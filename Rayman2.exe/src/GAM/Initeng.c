@@ -45,9 +45,7 @@
 #if defined(RAYMAN2_WIDE_LEVELS)
 #include "GAM/Specif/WideLoad.h"
 #endif
-#if defined(USE_SDL)
 #include "IPT/Specif/sdl_ipt.h"
-#endif
 #include "SPO.h"
 
 #include "POS.h"
@@ -269,9 +267,7 @@ void __cdecl fn_vLoadFix(void)
 #ifdef RAYMAN2_DREAMCAST_LEVELS
     fn_vDCLoadFix();
 #endif
-#ifdef USE_SDL
     IPT_fn_vInitPadMapping();
-#endif /* USE_SDL */
 }
 
 /* 0x0042E010 */
@@ -1023,9 +1019,7 @@ void fn_vInitLevelLoop(void)
     GLI_cGlobalFogIsOn = 0;
     GLI_vInitWaterplaneModule();
     IPT_fn_vActivateAllEntryElements();
-#if defined(USE_SDL)
     IPT_fn_vSetPadMenuLevel((unsigned char)(_stricmp(fn_p_szGetLevelName(), "Menu") == 0));
-#endif /* USE_SDL */
     IPT_fn_vReadInput();
     IPT_fn_vReadInput();
     g_hSOCurrentMainSector = NULL;

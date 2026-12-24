@@ -56,7 +56,7 @@ target_include_directories(GliGL3vf PRIVATE
   ${CMAKE_CURRENT_BINARY_DIR}/gen
   ${CMAKE_SOURCE_DIR}/GliShared/include
   ${CMAKE_SOURCE_DIR}/Rayman2.exe/include)
-target_compile_definitions(GliGL3vf PRIVATE USE_GLI_GL USE_SDL inline=__inline)
+target_compile_definitions(GliGL3vf PRIVATE USE_GLI_GL inline=__inline)
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
   # WIDE_POINTERS: group macro of the 64-bit targets (docs/PLAN.md "Platform macros")
   target_compile_definitions(GliGL3vf PRIVATE WIDE_POINTERS)

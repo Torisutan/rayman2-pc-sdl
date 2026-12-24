@@ -14,25 +14,18 @@
 #   vc6  Visual C++ 6.0, for DINPUT.LIB (DirectInputCreateA and the c_dfDI* data formats; current
 #        SDKs ship only the DirectInput 8 library)
 #
-# SDL3 platform backend (R2_USE_SDL, off by default; docs/PLAN.md Phase 5): SDL3 comes from vcpkg
-# in manifest mode (vcpkg.json, feature "sdl"), linked statically:
-#   cmake -S . -B build-sdl -A Win32 -DR2_USE_SDL=ON -DVCPKG_TARGET_TRIPLET=x86-windows-static-md
-#         -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
+# SDL3 (window, events, input, timers, sound output) comes from vcpkg in manifest mode (vcpkg.json):
+#   -DVCPKG_TARGET_TRIPLET=x86-windows -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 #
 # Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): the SDL backend, the sound drivers linked in and
 # the OpenGL 3.3 renderer module; SDL3 from the system (libsdl3-dev:i386):
 #   cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
-#         -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+#         -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
 #   cmake --build build-linux
 cmake_minimum_required(VERSION 3.20)
-option(R2_USE_SDL "Window, events and timers through SDL3 (USE_SDL; needs the vcpkg toolchain)" OFF)
-if(R2_USE_SDL)
-  # Read by the vcpkg toolchain at project(): installs the manifest's "sdl" feature.
-  list(APPEND VCPKG_MANIFEST_FEATURES sdl)
-endif()
 option(R2_GLI_VK "Build the Vulkan renderer driver module (DLL/GliVKvf.dll)" OFF)
 if(R2_GLI_VK)
-  # SDL3 with its Vulkan surfaces (manifest feature "vulkan")
+  # Read by the vcpkg toolchain at project(): SDL3 with its Vulkan surfaces (manifest feature "vulkan")
   list(APPEND VCPKG_MANIFEST_FEATURES vulkan)
 endif()
 project(Rayman2 C)
@@ -152,8 +145,8 @@ endforeach()
 # both driver kinds), as the console projects of the original engine structure include theirs.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # (checked here, before the options below get their Windows defaults)
-  if(NOT R2_USE_SDL OR NOT R2_SND_LINKED OR NOT DEFINED R2_GLI_DX6 OR R2_GLI_DX6 OR NOT R2_GLI_GL3)
-    message(FATAL_ERROR "Linux builds with -DR2_USE_SDL=ON -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON")
+  if(NOT R2_SND_LINKED OR NOT DEFINED R2_GLI_DX6 OR R2_GLI_DX6 OR NOT R2_GLI_GL3)
+    message(FATAL_ERROR "Linux builds with -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON")
   endif()
   set(R2_TARGET_PREFIX -include ${R2_DIR}/include/Linux_Precomp.h)
   # The Linux target's C runtime names and Windows paths (LDR/Specif/u_script.h, u_files.h) and the
@@ -180,9 +173,7 @@ list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_ratio.c ${R2_DIR}/src/GLI/GLI_fastl
 # ubi.ini, options and saves in the user's folders unless the game folder has portable.txt
 # (Windows: Documents\UbiSoft\Rayman 2; Linux: the XDG config and data folders); the folders come
 # from SDL (docs/PLAN.md User folder).
-if(R2_USE_SDL)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_userdir.c)
-endif()
+list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_userdir.c)
 # the language screen only until a language was chosen; the Port Options page with its renderer
 # quality, sector light and shadow settings (docs/PLAN.md Advanced settings)
 list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_langonce.c
@@ -366,7 +357,7 @@ if(R2_SND_LINKED)
     set(srcs)
     foreach(i RANGE ${last})
       string(JSON src GET ${json} link_order ${i} src)
-      if(NOT src MATCHES "(^|/)snddll\.c$|\.rc$" AND NOT (R2_USE_SDL AND src STREQUAL "pc_mixervol.c")
+      if(NOT src MATCHES "(^|/)snddll\.c$|\.rc$" AND NOT src STREQUAL "pc_mixervol.c"
          AND NOT (src MATCHES "^(mixer|mmx)/.*\.asm$" AND NOT R2_SND_MMX_ASM))
         list(APPEND srcs ${dir}/src/${src})
       endif()
@@ -376,7 +367,7 @@ if(R2_SND_LINKED)
     else()
       list(APPEND srcs ${dir}/src/mmx/sndadpcm_mmx_pc.c)
     endif()
-    if(R2_USE_SDL AND drv STREQUAL "WAVMWBVR")
+    if(drv STREQUAL "WAVMWBVR")
       # Output and volume through SDL instead of waveOut and the system mixer (pc_mixervol.c).
       list(APPEND srcs ${dir}/src/sdl_sndwave.c)
     endif()
@@ -384,7 +375,7 @@ if(R2_SND_LINKED)
     set_target_properties(${drv} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
     target_include_directories(${drv} PRIVATE ${dir}/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include)
     target_compile_definitions(${drv} PRIVATE VISUAL ${R2_SND_DISABLE} _CRT_SECURE_NO_WARNINGS
-      $<$<BOOL:${R2_USE_SDL}>:USE_SDL> $<$<BOOL:${R2_C_RUNTIME}>:RAYMAN2_C_RUNTIME>
+      $<$<BOOL:${R2_C_RUNTIME}>:RAYMAN2_C_RUNTIME>
       $<$<BOOL:${R2_SND_MMX_ASM}>:OPTIMIZED_FOR_MMX_WITH_ASM>)
     target_compile_options(${drv} PRIVATE $<$<AND:$<COMPILE_LANGUAGE:C>,$<NOT:$<CONFIG:Debug>>>:${R2_OPT_FLAGS}>
       $<$<COMPILE_LANGUAGE:C>:${R2_LAX_FLAGS}>)
@@ -395,36 +386,30 @@ if(R2_SND_LINKED)
 else()
   list(APPEND R2_FORK_DEFINES _DLL_COMPILATION_MODE)
 endif()
-# USE_SDL also leaves FILE_MODE_C_WIN95 unset (SND/snddef.h): the C runtime branches come with it.
-if(R2_USE_SDL)
-  find_package(SDL3 CONFIG REQUIRED)
-  # Window, events and engine loop on the main thread, beside GAM/pc_winmain.c's Win32 parts;
-  # timer counters beside the PC ones (GLI/cpu_timer.c, GLI/timer_sub2.c); input devices beside
-  # INO/INO.c's DirectInput parts; the error manager's message box beside ERM/CpaError.c's; the sound
-  # module's locks, threads and driver tests beside SND/snddef.h's Win32 calls.
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/sdl_main.c)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_gamedir.c)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_errlog.c)
-  # the version the log and the GitHub report name (R2_GIT_VERSION, resources section above);
-  # _GNU_SOURCE for the Linux crash line (dladdr, the signal context's registers): the target
-  # prefix includes the system headers before the file's first line
-  set_source_files_properties(${R2_DIR}/src/GAM/GAM_errlog.c PROPERTIES
-                              COMPILE_DEFINITIONS "RAYMAN2_VERSION=\"${R2_GIT_VERSION}\";$<$<PLATFORM_ID:Linux>:_GNU_SOURCE>")
-  list(APPEND R2_SOURCES ${R2_DIR}/src/TMR/sdl_timer.c)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/INO/sdl_ino.c)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/IPT/Specif/sdl_ipt.c)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/sdl_mmg.c)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/ERM/sdl_erm.c)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/SND/sdl_snd.c)
-  list(APPEND R2_FORK_DEFINES USE_SDL)
-endif()
+find_package(SDL3 CONFIG REQUIRED)
+# Window, events and engine loop on the main thread; timer counters; input devices; the error
+# manager's message box; the sound module's locks, threads and driver tests.
+list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/sdl_main.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_gamedir.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_errlog.c)
+# the version the log and the GitHub report name (R2_GIT_VERSION, resources section above);
+# _GNU_SOURCE for the Linux crash line (dladdr, the signal context's registers): the target
+# prefix includes the system headers before the file's first line
+set_source_files_properties(${R2_DIR}/src/GAM/GAM_errlog.c PROPERTIES
+                            COMPILE_DEFINITIONS "RAYMAN2_VERSION=\"${R2_GIT_VERSION}\";$<$<PLATFORM_ID:Linux>:_GNU_SOURCE>")
+list(APPEND R2_SOURCES ${R2_DIR}/src/TMR/sdl_timer.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/INO/sdl_ino.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/IPT/Specif/sdl_ipt.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/sdl_mmg.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/ERM/sdl_erm.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/SND/sdl_snd.c)
 # OpenGL 3.3 renderer driver module (GliGL3vf.dll/, docs/PLAN.md "OpenGL driver"): built into
-# DLL/ beside the exe; ubi.ini GLI_DllFile=GliGL3 selects it. Needs the SDL backend with SDL3 as
+# DLL/ beside the exe; ubi.ini GLI_DllFile=GliGL3 selects it. Needs SDL3 as
 # a shared library (triplet x86-windows), which the exe and the driver share.
 option(R2_GLI_GL3 "Build the OpenGL 3.3 renderer driver module (DLL/GliGL3vf.dll)" OFF)
 if(R2_GLI_GL3)
-  if(NOT R2_USE_SDL OR NOT TARGET SDL3::SDL3-shared)
-    message(FATAL_ERROR "R2_GLI_GL3 needs R2_USE_SDL with SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
+  if(NOT TARGET SDL3::SDL3-shared)
+    message(FATAL_ERROR "R2_GLI_GL3 needs SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
   endif()
   add_subdirectory(GliGL3vf.dll)
 endif()
@@ -432,8 +417,8 @@ endif()
 # Vulkan 1.3, ubi.ini GLI_DllFile=GliVK. Same needs as the OpenGL module, plus the Vulkan headers
 # and glslc (the Vulkan SDK, or the system's packages).
 if(R2_GLI_VK)
-  if(NOT R2_USE_SDL OR NOT TARGET SDL3::SDL3-shared)
-    message(FATAL_ERROR "R2_GLI_VK needs R2_USE_SDL with SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
+  if(NOT TARGET SDL3::SDL3-shared)
+    message(FATAL_ERROR "R2_GLI_VK needs SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
   endif()
   add_subdirectory(GliVKvf.dll)
 endif()
@@ -526,17 +511,15 @@ endif()
 if(R2_PROFILER)
   target_link_libraries(Rayman2 PRIVATE TracyClient)
 endif()
-if(R2_USE_SDL)
-  target_link_libraries(Rayman2 PRIVATE SDL3::SDL3)
-  if(TARGET WAVMWBVR)
-    target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
-    if(R2_PROFILER)
-      # the output thread's feed step is a PRF chrono (Rayman2.exe/include/PRF.h); only that file
-      # sees it, through a folder holding PRF.h alone: the exe's other headers share names with
-      # the sound module's own (SND/sndtype.h), and gcc would take the exe's
-      configure_file(${CMAKE_SOURCE_DIR}/Rayman2.exe/include/PRF.h ${CMAKE_BINARY_DIR}/prf_include/PRF.h COPYONLY)
-      set_source_files_properties(${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/src/sdl_sndwave.c PROPERTIES
-        INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/prf_include COMPILE_DEFINITIONS USE_PROFILER)
-    endif()
+target_link_libraries(Rayman2 PRIVATE SDL3::SDL3)
+if(TARGET WAVMWBVR)
+  target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
+  if(R2_PROFILER)
+    # the output thread's feed step is a PRF chrono (Rayman2.exe/include/PRF.h); only that file
+    # sees it, through a folder holding PRF.h alone: the exe's other headers share names with
+    # the sound module's own (SND/sndtype.h), and gcc would take the exe's
+    configure_file(${CMAKE_SOURCE_DIR}/Rayman2.exe/include/PRF.h ${CMAKE_BINARY_DIR}/prf_include/PRF.h COPYONLY)
+    set_source_files_properties(${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/src/sdl_sndwave.c PROPERTIES
+      INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/prf_include COMPILE_DEFINITIONS USE_PROFILER)
   endif()
 endif()

@@ -21,7 +21,6 @@
   The player reviews and sends it from their own account; nothing is sent by the game.
  =======================================================================================
  */
-#ifdef USE_SDL
 
 #include <SDL3/SDL.h>
 
@@ -880,5 +879,3 @@ void GAM_fn_vOpenLog(void)
     fn_vWriteLog(gs_a_cEarly, gs_ulEarlyLength);
     gs_ulEarlyLength = 0;
 }
-
-#endif /* USE_SDL */

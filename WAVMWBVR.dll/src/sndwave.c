@@ -951,7 +951,6 @@ int SND_pc_fn_iInitWaveOut(SND_pc_tdstInitMessage *pMsg)
 	return SND_pc_bDriverTaken ? C_INIT_OK : C_INIT_FAILED;
 }
 
-#if defined(USE_SDL)
 /* SDL: no message thread. The output thread of sdl_sndwave.c calls this every few milliseconds; it
  * keeps SND_pc_l21E04 buffers queued ahead, as the waveOut thread keeps them in waveOut's queue
  * (one voice selection, then one mix per missing buffer). */
@@ -975,119 +974,6 @@ static void fn_vFeedSample(void)
 	}
 	SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
 }
-#else
-DWORD WINAPI SND_pc_fn_ulWaveOutThread(LPVOID lpParameter)
-{
-	MSG msg;
-	char szText[128];
-	SND_PC_tdhEvent hEvent;
-	LPARAM lParam;
-	long lBuffer;
-	long lNbDone;
-	long lNbInQueue;
-	DWORD dwFlags;
-	long i;
-	long lNext;
-
-	memset(&msg,0,sizeof(msg));
-#ifndef DISABLE_RECORD
-	SND_fn_bManageMsgForRecord((long)&msg);
-#endif
-	SND_pc_M_bPeekMessage(&msg);
-	SND_PC_M_bSetEvent((SND_PC_tdhEvent)lpParameter);
-	SND_pc_M_vRaiseThreadPriority();
-	while (SND_pc_M_bGetMessage(&msg))
-	{
-		hEvent = (SND_PC_tdhEvent)msg.wParam;
-		lParam = msg.lParam;
-#ifndef DISABLE_RECORD
-		if (SND_fn_bManageMsgForRecord((long)&msg))
-			continue;
-#endif
-		if (msg.message == MM_WOM_DONE)
-		{
-			lBuffer = ((WAVEHDR *)lParam)->dwUser;
-			SND_pc_a_lBufferState[lBuffer % SND_pc_lNbBuffers] = 1;
-			if (SND_pc_bDebugStats)
-			{
-				lNbDone = 0;
-				lNbInQueue = 0;
-				for (i = 0; i < SND_pc_lNbBuffers; i++)
-				{
-					dwFlags = SND_pc_a_stWaveHdr[i].dwFlags;
-					if (dwFlags & WHDR_DONE)
-						lNbDone++;
-					if ((dwFlags & WHDR_INQUEUE) && !(dwFlags & WHDR_DONE))
-						lNbInQueue++;
-					if (SND_pc_lNbStats == 4)
-					{
-						if (i == lBuffer % SND_pc_lNbBuffers)
-							strcat(SND_pc_szDebugStats,"recu:");
-						sprintf(szText,"%d:%x\n",i,dwFlags);
-						strcat(SND_pc_szDebugStats,szText);
-					}
-				}
-				SND_pc_lNbStats++;
-				for (i = lBuffer + 1; i < lBuffer + SND_pc_lNbBuffers; i++)
-				{
-
-					if (!(SND_pc_a_stWaveHdr[i % SND_pc_lNbBuffers].dwFlags & WHDR_INQUEUE) || (SND_pc_a_stWaveHdr[i].dwFlags & WHDR_DONE))
-						break;
-				}
-				SND_pc_dAvgQueued = (SND_pc_dAvgQueued * (SND_pc_lNbStats - 1) + (i - lBuffer - 1)) / SND_pc_lNbStats;
-				SND_pc_dAvgDone = (SND_pc_dAvgDone * (SND_pc_lNbStats - 1) + lNbDone) / SND_pc_lNbStats;
-				SND_pc_dAvgInQueue = (SND_pc_dAvgInQueue * (SND_pc_lNbStats - 1) + lNbInQueue) / SND_pc_lNbStats;
-				if (!(i - lBuffer - 1))
-					SND_pc_lNbUnderrun++;
-			}
-			if (SND_pc_bDriverTaken)
-			{
-				lNext = SND_pc_lNextBuffer % SND_pc_lNbBuffers;
-				SND_pc_fn_vSelectAudibleVoices();
-				while (lNext != lBuffer)
-				{
-					if ((lNext - lBuffer + SND_pc_lNbBuffers) % SND_pc_lNbBuffers >= SND_pc_l21E04)
-						break;
-					if (!SND_pc_a_lBufferState[(lNext + SND_pc_lNbBuffers - SND_pc_l21E04 + 1) % SND_pc_lNbBuffers])
-						break;
-					SND_pc_fn_vMixAndWriteBuffer(lNext);
-					SND_pc_a_lBufferState[lNext] = 0;
-					lNext = (lNext + 1) % SND_pc_lNbBuffers;
-				}
-				SND_pc_lNextBuffer = lNext % SND_pc_lNbBuffers;
-			}
-		}
-		else if (msg.message == SND_pc_uiMsgInitSnd)
-		{
-			SND_pc_fn_iInitWaveOut((SND_pc_tdstInitMessage *)lParam);
-			((SND_pc_tdstInitMessage *)lParam)->iResult = C_INIT_OK;
-			SND_PC_M_bSetEvent(hEvent);
-		}
-		else if (msg.message == SND_pc_uiMsgLibereDriver)
-		{
-			SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-			SND_pc_lLastLockedOperation = 5;
-			SND_pc_fn_vCloseWaveOut();
-			SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
-			SND_PC_M_bSetEvent(hEvent);
-		}
-		else if (msg.message == SND_pc_uiMsgPrendDriver)
-		{
-			SND_pc_M_ulLockOrBreak(SND_pc_hSampleMutex);
-			SND_pc_lLastLockedOperation = 7;
-			SND_pc_fn_vOpenWaveOut();
-			SND_PC_M_bReleaseLock(SND_pc_hSampleMutex);
-			SND_PC_M_bSetEvent(hEvent);
-		}
-		else if (msg.message == SND_pc_uiMsgDesInitSnd)
-			break;
-	}
-	SND_pc_fn_vDesInitWaveOut();
-	SND_PC_M_bSetEvent(hEvent);
-	SND_pc_M_vExitThread();
-	return 0;
-}
-#endif /* USE_SDL */
 
 void SND_pc_fn_vSelectAudibleVoices(void)
 {
@@ -1445,7 +1331,6 @@ SndBool SND_fn_bGetStereoSample(void)
 	return SND_pc_bStereo;
 }
 
-#if defined(USE_SDL)
 /* SDL: the thread-side init (SND_pc_fn_iInitWaveOut) runs on the calling thread; the output thread
  * starts first, as the waveOut thread does, and feeds once the init is done. */
 int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
@@ -1491,76 +1376,12 @@ int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
 	SND_pc_bInitDone = TRUE;
 	return stMsg.iResult;
 }
-#else
-int SND_fn_iInitSample(SND_tdstInitStruct *pInitStruct)
-{
-	SND_PC_tdhEvent hEvent;
-	SND_pc_tdstInitMessage *pMsg;
-	int iResult;
-
-	SND_pc_uiMsgInitSnd = SND_pc_M_uiRegisterMessage("MSG_InitSnd");
-	SND_pc_uiMsgDesInitSnd = SND_pc_M_uiRegisterMessage("MSG_DesInitSnd");
-	SND_pc_uiMsgLibereDriver = SND_pc_M_uiRegisterMessage("MSG_LibereDriver");
-	SND_pc_uiMsgPrendDriver = SND_pc_M_uiRegisterMessage("MSG_PrendDriver");
-
-	hEvent = SND_pc_M_hCreateEvent();
-	SND_pc_hThread = SND_PC_M_hCreateThread(SND_pc_fn_ulWaveOutThread,hEvent,&SND_pc_dwThreadId);
-	if (SND_pc_hThread == NULL)
-	{
-		SND_M_DisplayError(0x1E,"");
-		return C_INIT_FAILED;
-	}
-	SND_pc_M_ulWaitEventOrBreak(hEvent);
-	SND_PC_M_bDeleteEvent(hEvent);
-
-	pMsg = (SND_pc_tdstInitMessage *)SND_fn_pvMallocSndEx(0,sizeof(SND_pc_tdstInitMessage));
-	pMsg->pInitStruct = pInitStruct;
-	pMsg->iResult = C_INIT_FAILED;
-	hEvent = SND_pc_M_hCreateEvent();
-	if (!SND_pc_M_bPostMessage(SND_pc_dwThreadId,SND_pc_uiMsgInitSnd,(SND_pc_tdulMessageParam)hEvent,(SND_pc_tdlMessageParam)pMsg))
-		SND_M_DisplayError(0x1D,"Error on PostThreadMessage");
-	SND_pc_M_ulWaitEventOrBreak(hEvent);
-
-	SND_pc_M_bGetPerfFrequency(&SND_pc_stPerfFrequency_9785);
-	SND_pc_M_bGetPerfCounter(&SND_pc_stPerfCounter);
-
-	while (1)	/* 0x1000acb0 */
-	{
-		if (SND_pc_bDriverTaken)
-			break;
-		switch (snd_erreur_init(0x1F))
-		{
-		case 2:
-			break;
-		default:
-			SND_M_DisplayError(0x11,"");
-		case 3:
-			SND_pc_bRetryDriver = FALSE;
-			break;
-		case 4:
-			SND_pc_bRetryDriver = FALSE;
-			exit(0);
-			break;
-		}
-		if (SND_pc_bDriverTaken || !SND_pc_bRetryDriver)
-			break;
-		SND_pc_fn_vTakeWaveOut();
-	}
-
-	SND_PC_M_bDeleteEvent(hEvent);
-	iResult = pMsg->iResult;
-	SND_fn_vFreeSndEx(0,pMsg);
-	SND_pc_bInitDone = TRUE;
-	return iResult;
-}
-#endif /* USE_SDL */
 
 SndBool SND_fn_bTestInitSample(void)
 {
 	return SND_pc_bInitDone != FALSE;
 }
 
-#if defined(USE_SDL)
 /* SDL: the output thread stops first, then the device closes (the waveOut thread's last steps). */
 void SND_fn_vDesInitSample(void)
 {
@@ -1570,32 +1391,6 @@ void SND_fn_vDesInitSample(void)
 		SND_pc_fn_vDesInitWaveOut();
 	}
 }
-#else
-void SND_fn_vDesInitSample(void)
-{
-	SND_PC_tdhEvent hEvent;
-
-	if (SND_pc_bInitDone)
-	{
-		if (SND_pc_M_bThreadEnded(SND_pc_hThread))
-		{
-			SND_pc_fn_vDesInitWaveOut();
-			return;
-		}
-		hEvent = SND_pc_M_hCreateEvent();
-		if (!SND_pc_M_bPostMessage(SND_pc_dwThreadId,SND_pc_uiMsgDesInitSnd,(SND_pc_tdulMessageParam)hEvent,0))
-		{
-			GetLastError();
-			SND_pc_fn_vDesInitWaveOut();
-			return;
-		}
-		SND_pc_M_ulWaitEventOrBreak(hEvent);
-		SND_PC_M_bDeleteEvent(hEvent);
-		SND_pc_M_ulJoinThreadOrBreak(SND_pc_hThread);
-		SND_pc_M_bDeleteThread(SND_pc_hThread);
-	}
-}
-#endif /* USE_SDL */
 
 int SND_fn_iInitBnkSample(long num)
 {

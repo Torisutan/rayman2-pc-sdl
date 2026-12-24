@@ -224,12 +224,9 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
         *strchr(_p_szFileName, '/') = '\\';
     }
 
-#if defined(USE_SDL)
-
     if ((_p_szFileName[0] == '\\') || ((_p_szFileName[0] != '\0') && (_p_szFileName[1] == ':'))) {
         strcpy(szFullPath, _p_szFileName);
     } else
-#endif
     if ((_p_szStartPath[strlen(_p_szStartPath) - 1] == '\\') || (_p_szStartPath[0] == '\0')) {
         sprintf(szFullPath, "%s%s", _p_szStartPath, _p_szFileName);
     } else {
@@ -271,11 +268,9 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
         } else {
 
             _chdir("\\");
-#if defined(USE_SDL)
 
             *pcVar = '\\';
             pcPath = pcVar + 1;
-#endif
         }
     }
 

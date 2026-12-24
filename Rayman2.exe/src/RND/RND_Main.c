@@ -13,7 +13,7 @@
 #undef D_RND_Input_VariableDefine
 #include "MTH/MTH_flt.h"
 #include "app/regress.h"
-#include "TMR/sdl_timer.h"   /* USE_SDL: GetTickCount from the SDL timer */
+#include "TMR/sdl_timer.h"   /* GetTickCount from the SDL timer */
 
 #include "MMG/CpaMmg.h"
 
