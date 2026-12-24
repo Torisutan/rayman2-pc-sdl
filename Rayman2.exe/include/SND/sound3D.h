@@ -76,7 +76,7 @@ int __cdecl SND_PC_fn_iSetSequenceNodeByte(tdstBlockResourceMem *pRes, unsigned 
 void __cdecl SND_fn_vSetMusicFadeOut(double dValue);
 
 /* 0x00451FB0 */
-SndBool fn_bIsChannelActive(long key,long indice,long type);
+SndBool fn_bIsChannelActive(long key,SND_tdxHandle indice,long type);
 
 SndVector __cdecl fn_vComputeRelToAbsCoord(SndVector stBase, SndVector stCoef,
     SndVector stAxisX, SndVector stAxisY, SndVector stAxisZ);

@@ -508,7 +508,7 @@ SndBool __stdcall SND_PC_fn_bSetParamSplit(SND_tdxHandle voie, struct _SoundPara
 	return (SndBool)pReq;
 }
 
-SndBool __stdcall SND_PC_fn_bTestIsPlayingSplit(long voie)
+SndBool __stdcall SND_PC_fn_bTestIsPlayingSplit(SND_tdxHandle voie)
 {
     SND_tdstIndexedRequest *pReq=(SND_tdstIndexedRequest *)voie;
     int iCount;
@@ -522,7 +522,7 @@ SndBool __stdcall SND_PC_fn_bTestIsPlayingSplit(long voie)
     return TRUE;
 }
 
-void __stdcall SND_PC_fn_vStopSplit(long voie)
+void __stdcall SND_PC_fn_vStopSplit(SND_tdxHandle voie)
 {
     SND_tdstIndexedRequest *pOwner=(SND_tdstIndexedRequest *)voie;
     SND_tdstIndexedInstance *pNode;

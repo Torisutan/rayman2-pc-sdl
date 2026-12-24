@@ -613,7 +613,7 @@ void __cdecl set_SwitchParam(SND_tdxHandle indice,long type,SoundParam* pstSound
 }
 
 /* 0x00451FB0 */
-SndBool fn_bIsChannelActive(long key,long indice,long type)
+SndBool fn_bIsChannelActive(long key,SND_tdxHandle indice,long type)
 {
         return g_d_pstTypeObjectSoundInfos[type].pc_stRetObjectSoundKey.Active(key,indice);
 }
