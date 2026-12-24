@@ -738,6 +738,15 @@ void __cdecl FIL_fn_vLoadGFFromConcatFileWithoutInvertPicture(FIL_tdxHandleToCon
         p_stHeader->ucBpcInPalette     = 4;
     }
 
+    if (p_stHeader->ucVersion != 1) {
+        char szError[60];
+
+        sprintf(szError, "File is Version: %d, Expected version: %d", p_stHeader->ucVersion, 1);
+        Erm_fn_ClearLastError(0);
+        Erm_fn_v_UpdateLastError(6, g_ucFILModuleId, 0, 1,
+                                (long)-1, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, NULL);
+    }
+
     if (p_stHeader->lChromakeyIndex == -1) {
         p_stHeader->ucRed   = 0;
         p_stHeader->ucGreen = 0;
