@@ -20,7 +20,7 @@ change when measurements say so. Latest release: v0.6.3 (2026-12-11).
 | later | Language screen only at the first start | **done** (2026-11-29) | v0.3.0 |
 | later | Gamepad hotplug | **done** (2026-12-09) | v0.6.0 |
 | later | Gamepad rumble | **done** (2026-12-09) | v0.6.0 |
-| later | Homebrew ports (PSP, Wii U) | open | |
+| later | Homebrew ports (PSP, Wii U, the first Xbox) | open | |
 | later | Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing | first step done (Vulkan driver module, 2026-12-09); GPU transform and lighting done (2026-12-11); rest planned (2026-12-07; physics 2026-12-09) | v0.6.0 (build option) |
 | later | Reading the Dreamcast level files | inventory done (2026-11-29), loading open | |
 
@@ -147,8 +147,8 @@ format (container, relocation, textures, sound banks), and whether each differen
 load time or converted offline. Nothing about the format is assumed until measured.
 
 ## Later: homebrew ports
-PSP (memory budget to measure first) and Wii U (big-endian data: swap at load time or convert
-offline).
+PSP and the first Xbox (memory budget to measure first), and Wii U (big-endian data: swap at load
+time or convert offline).
 
 ## Open decisions
 - Big-endian data: swap at load time or convert offline.

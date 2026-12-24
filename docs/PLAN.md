@@ -50,7 +50,8 @@ programs byte-identical; the others must leave the full run unchanged. Packages,
    always there (the user's folders with `USE_SDL`). The sections below keep the names as history;
    the retail branches are in the tag `pre-cleanup`. The original's switches that nothing defines
    (debug checks, product variants, other compilers) went with them. 64-bit builds take the wide
-   level loaders without an option; `RAYMAN2_WIDE_LEVELS` stays one on 32-bit x86.
+   level loaders without an option; `RAYMAN2_WIDE_LEVELS` stays one on 32-bit
+   targets.
 4. DirectX 6 and the Win32 backends retire; the renderers are linked in and switchable.
 5. SDL called directly, one sound backend, strict warnings as errors on every target.
 
@@ -3046,6 +3047,12 @@ vcpkg in manifest mode (`vcpkg.json`, triplet `x86-windows`).
 - **Big-endian targets (Wii U):** the data files are little-endian. The choices are byte-swapping
   at load time, which needs type information for every relocated block, or an offline data
   converter. Decide it when Phase 4's portability list exists.
+- **Two level loaders stay (24.12.2026).** The relocated load uses the level data in place: it needs
+  32-bit pointers and little-endian. The wide loaders (`RAYMAN2_WIDE_LEVELS`) build the objects
+  natively and read each value byte by byte, so they are the base for a big-endian target, but keep
+  the images beside the objects. 64-bit targets: wide, always. Wii U (32-bit, big-endian): wide,
+  untested on such a machine; textures, sound and saves need their own answer. PSP and the first
+  Xbox (32-bit, little-endian, little memory): relocated; measure the memory per level first.
 - **Key codes (decided 2026-11-24): DirectInput key codes on every target.** Checked: the
   original engine's key constants are `DIK_` codes (`C_ucKey_1 = DIK_1`, ...) and its script key table (key name -> value, compiled into the level data)
   uses them, with an AZERTY/QWERTY swap table beside it. In the exe IPT indexes the 256-byte
