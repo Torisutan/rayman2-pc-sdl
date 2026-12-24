@@ -8,7 +8,6 @@
   widens by it (Hor+) and the 2D elements are drawn in the centred 4:3 band it defines.
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDESCREEN
 
 #include <stdlib.h>
 #include <string.h>
@@ -258,5 +257,3 @@ void *GLI_fn_p_vSqueezeBitmapToSafeArea(void *p_vBuffer, long lWidth, long lHeig
 
     return gs_p_uwBandBuffer;
 }
-
-#endif /* RAYMAN2_WIDESCREEN */

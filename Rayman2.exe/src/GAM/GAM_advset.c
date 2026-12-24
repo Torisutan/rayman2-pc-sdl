@@ -57,10 +57,8 @@
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
 #include "GLI/GLI_hwdrv.h"
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
-#if defined(RAYMAN2_WIDESCREEN)
 #include "GLI/GLI_ratio.h"
 #include "GAM/Basic.h"
-#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_RUMBLE)
 #include "GAM/Specif/Rumble.h"
 #endif /* RAYMAN2_RUMBLE */
@@ -78,9 +76,7 @@
 #define C_szDreamcastFix        "DCDATA/FIX.DAT"
 /* the page's action, the string parameter of procedure 0x171 in the page's confirm rule */
 #define C_szActionDreamcast     "R2:AdvancedSettings:DreamcastLevels"
-#if defined(RAYMAN2_WIDESCREEN)
 #define C_szActionWidescreen    "R2:AdvancedSettings:Widescreen"
-#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_RUMBLE)
 #define C_szActionRumble        "R2:AdvancedSettings:Rumble"
 #endif /* RAYMAN2_RUMBLE */
@@ -171,7 +167,6 @@ static unsigned long gs_ulDsgLastLine;      /* the cursor's last line (first mod
 static ACP_tdxBool gs_bDsgLastLine;
 
 static char gs_szActionDreamcast[] = C_szActionDreamcast;
-#if defined(RAYMAN2_WIDESCREEN)
 static char gs_szActionWidescreen[] = C_szActionWidescreen;
 static char *const gs_a_szWidescreenOn[] =
 {
@@ -189,7 +184,6 @@ static char *const gs_a_szWidescreenOff[] =
     "/C:WIDESCREEN - NO",
     "/C:BREITBILD - AUS"
 };
-#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_RUMBLE)
 static char gs_szActionRumble[] = C_szActionRumble;
 static char *const gs_a_szRumbleOn[] =
@@ -523,9 +517,7 @@ static tdstPage gs_stLighting = { gs_a_stLightingEntries, C_lNbLightingEntries, 
    the picture's settings; the renderer's own inactive while the bound driver cannot do them */
 static const tdstPageEntry gs_a_stGraphicsEntries[] =
 {
-#if defined(RAYMAN2_WIDESCREEN)
     { GAM_C_hAdvancedSettingsWidescreen, gs_szActionWidescreen, NULL, NULL },
-#endif /* RAYMAN2_WIDESCREEN */
     { GAM_C_hGraphicsAnisotropy, gs_szActionAnisotropy, fn_bAnisotropy, NULL },
     { GAM_C_hGraphicsRenderScale, gs_szActionRenderScale, fn_bRenderScale, NULL },
     { GAM_C_hGraphicsAntiAliasing, gs_szActionAntiAliasing, fn_bAntiAliasing, NULL },
@@ -594,10 +586,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
 
     if (lLanguage >= C_lNbLanguages)
         lLanguage = 0;
-#if defined(RAYMAN2_WIDESCREEN)
     if (hText == GAM_C_hAdvancedSettingsWidescreen)
         return GLI_fn_lGetWidescreen() ? gs_a_szWidescreenOn[lLanguage] : gs_a_szWidescreenOff[lLanguage];
-#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_RUMBLE)
     if (hText == GAM_C_hAdvancedSettingsRumble)
         return GAM_fn_lGetRumble() ? gs_a_szRumbleOn[lLanguage] : gs_a_szRumbleOff[lLanguage];
@@ -740,7 +730,6 @@ static void fn_vReadDreamcastLevels(void)
     gs_bDreamcastLevels = (ACP_tdxBool)(strcmp(szValue, "1") == 0);
 }
 
-#if defined(RAYMAN2_WIDESCREEN)
 /* The ratio is taken when a viewport's camera is adjusted: every frame for the cameras the
    camera management drives, only at their creation for the main and fix viewports of a level
    without them (the Menu). A change adjusts those two again, as a change of the viewport size
@@ -761,7 +750,6 @@ static void fn_vReadWidescreen(void)
     GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniWidescreen, sizeof(szValue), szValue);
     fn_vSetWidescreen(strcmp(szValue, "0") != 0);
 }
-#endif /* RAYMAN2_WIDESCREEN */
 
 #if defined(RAYMAN2_RUMBLE)
 static void fn_vReadRumble(void)
@@ -1096,7 +1084,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-#if defined(RAYMAN2_WIDESCREEN)
     if (szString != NULL && strcmp(szString, C_szActionWidescreen) == 0)
     {
         fn_vSetWidescreen(!GLI_fn_lGetWidescreen());
@@ -1104,7 +1091,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_RUMBLE)
     if (szString != NULL && strcmp(szString, C_szActionRumble) == 0)
     {
@@ -2146,9 +2132,7 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
     tdstScriptAI *p_stIntell;
 
     fn_vReadDreamcastLevels();
-#if defined(RAYMAN2_WIDESCREEN)
     fn_vReadWidescreen();
-#endif /* RAYMAN2_WIDESCREEN */
 #if defined(RAYMAN2_RUMBLE)
     fn_vReadRumble();
 #endif /* RAYMAN2_RUMBLE */

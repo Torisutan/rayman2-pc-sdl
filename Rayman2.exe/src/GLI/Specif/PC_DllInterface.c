@@ -353,11 +353,9 @@ void __cdecl GLI_ClearZBufferRegion(long lXStart,long lXEnd,long lYStart,long lY
 void __cdecl GLI_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch, long lHeight,
                                                    long lArg4, long lArg5, long lArg6, long lArg7)
 {
-#ifdef RAYMAN2_WIDESCREEN
     /* the bitmap (vignette, 4:3) is squeezed into its 4:3 band; size and rect unchanged */
     if ( GLI_g_xSafeAreaRatio < MTH_C_ONE )
         p_vBuffer = GLI_fn_p_vSqueezeBitmapToSafeArea(p_vBuffer, lPitch, lHeight);
-#endif /* RAYMAN2_WIDESCREEN */
     (*GLI_DRV_vWrite16bBitmapToBackBuffer)(p_vBuffer, lPitch, lHeight, lArg4, lArg5, lArg6, lArg7);
 }
 

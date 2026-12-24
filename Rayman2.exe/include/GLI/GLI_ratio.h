@@ -5,7 +5,6 @@
   Description : Screen ratio and 4:3 safe area (wide display modes)
  =======================================================================================
  */
-#ifdef RAYMAN2_WIDESCREEN
 
 /* acp_base.h first: MTH_flt.h reaches MTH3dopt.h through it before defining its constants */
 #include "acp_base.h"
@@ -85,5 +84,3 @@ double GLI_fn_dToSafeArea(MTH_tdxReal xX, MTH_tdxReal xFull);
 /* Goal: A 16 bit 4:3 bitmap squeezed into the 4:3 band of a same-size one, black sides */
 /**********************************************************************************************/
 void *GLI_fn_p_vSqueezeBitmapToSafeArea(void *p_vBuffer, long lWidth, long lHeight);
-
-#endif /* RAYMAN2_WIDESCREEN */

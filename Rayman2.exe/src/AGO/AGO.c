@@ -6,14 +6,12 @@
 #include "GLI/u_Draw.h"
 #include "GLI/Specif/PC_UDraw.h"
 #include "GLI/Object.h"
-#ifdef RAYMAN2_WIDESCREEN
 #include "GLI/GLI_ratio.h"
 /* Safe area box keys of the HUD tables' elements */
 #define AGO_M_lSafeAreaKeyGauge(i)  (i)
 #define AGO_M_lSafeAreaKeyIcone(i)  (MAX_GAUGES + (i))
 #define AGO_M_lSafeAreaKeyText(i)   (MAX_GAUGES + MAX_ICONES + (i))
 static void fn_vComputeSafeAreaAnchors(void);
-#endif /* RAYMAN2_WIDESCREEN */
 
 #define AGO_MAX_NUMBER_OF_AGOS		150
 
@@ -613,18 +611,14 @@ void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt)
         if ((!g_stEngineStructure.bEngineFrozen) || ((i > 14) && (i < 25)))
             if (g_TheIcones[i].Transparency > 0)
             {
-#ifdef RAYMAN2_WIDESCREEN
                 /* HUD (engine not frozen): the icon's group may go to a screen edge */
                 GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyIcone(i));
-#endif /* RAYMAN2_WIDESCREEN */
                 GLI_vSetGlobalAlpha(g_TheIcones[i].Transparency);
                 GLI_vDraw2DSpriteWithPercent(p_stVpt,
                     g_TheIcones[i].Coords[0], g_TheIcones[i].Coords[1],
                     g_TheIcones[i].Coords[2], g_TheIcones[i].Coords[3],
                     g_TheIcones[i].Material);
-#ifdef RAYMAN2_WIDESCREEN
                 GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
-#endif /* RAYMAN2_WIDESCREEN */
             }
     }
 }
@@ -633,10 +627,7 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 {
 	int i;
 	AGO_Gauge *pG;
-#ifdef RAYMAN2_WIDESCREEN
 	fn_vComputeSafeAreaAnchors();
-#endif /* RAYMAN2_WIDESCREEN */
-
 
 	/* 0x00460670 */
 	for(i=0;i<MAX_GAUGES;i++)
@@ -651,10 +642,8 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 			diffx = MTH_M_xSub(pG->Coords[2], pG->Coords[0]);
 			diffy = MTH_M_xSub(pG->Coords[3], pG->Coords[1]);
 
-#ifdef RAYMAN2_WIDESCREEN
 			/* HUD (engine not frozen): the gauge's group may go to a screen edge */
 			GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyGauge(i));
-#endif /* RAYMAN2_WIDESCREEN */
 			if (MTH_M_bGreater(diffx, diffy))
 			{
 				position = MTH_M_xAdd(pG->Coords[0], MTH_M_xDiv(MTH_M_xMul(pG->Position, diffx), MTH_M_xLongToReal(100)));
@@ -700,9 +689,7 @@ void AGO_vDisplayGAUGES(GLD_tdstViewportAttributes *p_stVpt)
 										pG->EmptyMaterial);
 				}
 			}
-#ifdef RAYMAN2_WIDESCREEN
 			GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
-#endif /* RAYMAN2_WIDESCREEN */
 		}
 	}
 
@@ -3422,10 +3409,8 @@ void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
                     }
                     p->ucTransparency = (unsigned char)trsp;
                 }
-#ifdef RAYMAN2_WIDESCREEN
                 /* HUD (engine not frozen): the string's group may go to a screen edge */
                 GLI_fn_vSetSafeAreaAnchorOfBox(AGO_M_lSafeAreaKeyText(i));
-#endif /* RAYMAN2_WIDESCREEN */
 
                 if (p->bOther & JFFTXT_AUTOFRAME)
                 {
@@ -3438,9 +3423,7 @@ void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
                         p_stVpt);
                 }
                 JFFTXT_vDrawString(p_stVpt, p);
-#ifdef RAYMAN2_WIDESCREEN
                 GLI_g_eSafeAreaAnchor = GLI_C_eSafeAreaCentre;
-#endif /* RAYMAN2_WIDESCREEN */
             }
         }
     }
@@ -3831,7 +3814,6 @@ void __cdecl JFFTXT_vDrawString(GLD_tdstViewportAttributes *p_stVpt, tdst_JFFTXT
         c = JFFTXT_toupper(pt[++i]);
     }
 }
-#ifdef RAYMAN2_WIDESCREEN
 /*
  ----------------------------------------------------------------------------------------
   Description   : Edge anchors of this frame's HUD (wide display modes): the boxes of
@@ -3868,7 +3850,6 @@ static void fn_vComputeSafeAreaAnchors(void)
 
     GLI_fn_vComputeSafeAreaAnchors(MTH_M_xConstFloatToReal(100.0f));
 }
-#endif /* RAYMAN2_WIDESCREEN */
 
 unsigned long   g_NbAGO_Triangles=0;
 unsigned long g_AGO_NbEngineFramesSinceStart=0;

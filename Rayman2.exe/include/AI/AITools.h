@@ -54,14 +54,10 @@ void fn_vConvertColorToParam(struct GEO_tdstColor_ *p_stColor,struct tdstGetSetP
 char *__cdecl fn_szGetStringFromTextOrStringParam(struct tdstGetSetParam_ *p_stValue);
 
 /* the width that superimposed objects are scaled to (width / 640) */
-#ifdef RAYMAN2_WIDESCREEN
 /* that of the 4:3 band */
 #include "GLI/GLI_ratio.h"
 #define AI_TA_dwScreenWidth \
     ((unsigned long)MTH_M_xRealToLong(MTH_M_xMul(GLI_g_xSafeAreaRatio, MTH_M_xLongToReal( \
         g_stEngineStructure.stFixViewportAttr.dwWidth))))
-#else /* RAYMAN2_WIDESCREEN */
-#define AI_TA_dwScreenWidth (g_stEngineStructure.stFixViewportAttr.dwWidth)
-#endif /* RAYMAN2_WIDESCREEN */
 
 #endif

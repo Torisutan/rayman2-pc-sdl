@@ -42,9 +42,7 @@ unsigned char g_GLI_ForcedAAAColor[3];	/* 0x00503748 */
 #include "GLI/mater_st.h"
 #include "GLI/u_Draw.h"
 #include "GLD/GLD_Pub.h"
-#ifdef RAYMAN2_WIDESCREEN
 #include "GLI/GLI_ratio.h"
-#endif /* RAYMAN2_WIDESCREEN */
 
 #include "GLI/Material.h"
 #include "GEO/color.h"
@@ -333,7 +331,6 @@ void GLI_vDraw2DSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
     stLocalColor.xG = stLocalColor.xB = stLocalColor.xR = MTH_C_ZERO;
     GLI_xSetMaterialSpecularCoef(hMaterial, 0, &stLocalColor);
 
-#ifdef RAYMAN2_WIDESCREEN
     /* in the 4:3 band, except full-width sprites */
     {
         MTH_tdxReal xWidth = MTH_M_xLongToReal(p_stVpt->dwWidth);
@@ -344,7 +341,6 @@ void GLI_vDraw2DSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
             xXPointB = GLI_fn_xToSafeArea(xXPointB, xWidth);
         }
     }
-#endif /* RAYMAN2_WIDESCREEN */
 
     a4_st2DVertex[0].xX = (float)(long)xXPointA;
     a4_st2DVertex[0].xY = (float)(long)xYPointA;
@@ -394,7 +390,6 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
     xTop = MTH_M_xMul(MTH_M_xMul(YMin, 0.01f), MTH_M_xLongToReal(p_stViewport->dwHeight));
     xBottom = MTH_M_xMul(MTH_M_xMul(YMax, 0.01f), MTH_M_xLongToReal(p_stViewport->dwHeight));
 
-#ifdef RAYMAN2_WIDESCREEN
     /* in the 4:3 band, except full-width sprites (backgrounds, fades) */
     if ( GLI_g_xSafeAreaRatio < MTH_C_ONE
       && !( XMin <= MTH_C_ZERO && XMax >= MTH_M_xConstFloatToReal(100.0f) ) )
@@ -402,7 +397,6 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
         xLeft = GLI_fn_xToSafeArea(xLeft, MTH_M_xLongToReal(p_stViewport->dwWidth));
         xRight = GLI_fn_xToSafeArea(xRight, MTH_M_xLongToReal(p_stViewport->dwWidth));
     }
-#endif /* RAYMAN2_WIDESCREEN */
 
     a4_st2DVertex[0].xX = xRight;
     a4_st2DVertex[0].xY = xTop;

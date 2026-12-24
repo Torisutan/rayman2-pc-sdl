@@ -23,9 +23,7 @@
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
 #include "GLI/GLI_hwdrv.h"
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
-#ifdef RAYMAN2_WIDESCREEN
 #include "GLI/GLI_ratio.h"
-#endif /* RAYMAN2_WIDESCREEN */
 
 #include "GLI.h"
 #include "GEO/GeoObj.h"

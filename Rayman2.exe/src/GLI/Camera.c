@@ -1,7 +1,5 @@
 #include "GLI/Camera.h"
-#ifdef RAYMAN2_WIDESCREEN
 #include "GLI/GLI_ratio.h"
-#endif /* RAYMAN2_WIDESCREEN */
 #include "GLI/util.h"
 #include "MTH/MTH_flt.h"
 #include "GEO/GeoMem.h"
@@ -153,11 +151,10 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 	MTH_tdxReal							xScreen;
 	MTH3D_tdstVector					stTemp ;
 	POS_tdstCompletePosition			stMatrix, stInvMatrix ;
-#if defined(RAYMAN2_WIDESCREEN) && defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	double								dRatioX;
-#endif /* RAYMAN2_WIDESCREEN && OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-#ifdef RAYMAN2_WIDESCREEN
 	/* screen positions of superimposed objects are in the 4:3 band */
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the MSVC 5.0 build keeps the mapped ratio on the x87 stack (53 bits) for the product
@@ -171,9 +168,6 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 		xRatioX = GLI_fn_xToSafeArea(xRatioX, MTH_C_ONE);
 	stPos2D.xX = MTH_M_xLongToReal(p_stVpt->dwWidth) * xRatioX;
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-#else /* RAYMAN2_WIDESCREEN */
-	stPos2D.xX = MTH_M_xLongToReal(p_stVpt->dwWidth) * xRatioX;
-#endif /* RAYMAN2_WIDESCREEN */
 	stPos2D.xY = MTH_M_xLongToReal(p_stVpt->dwHeight) * xRatioY;
 
 	p_stSpecAttrib3D = (GLI_tdstSpecificAttributesFor3D *)p_stVpt->p_vSpecificToXD;
@@ -241,9 +235,7 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
     MTH_tdxReal xVptWidthInPix, xVptHeightInPix;
     MTH_tdxReal xVptWidthInMeters, xVptHeightInMeters;
     MTH_tdxReal xVptRatio, xOOScale;
-#ifdef RAYMAN2_WIDESCREEN
     MTH_tdxReal xSafeAreaRatio;
-#endif /* RAYMAN2_WIDESCREEN */
     GLI_tdstSpecificAttributesFor3D *p_stSpecAttrib3D;
 
     p_stSpecAttrib3D = (GLI_tdstSpecificAttributesFor3D *)p_stVpt->p_vSpecificToXD;
@@ -253,12 +245,10 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
     xVptHeightInPix = MTH_M_xLongToReal(p_stVpt->dwHeight);
     xVptHeightInMeters = MTH_M_xMul(xVptHeightInPix, p_stDev->xInvPixelDimensionY);
 
-#ifdef RAYMAN2_WIDESCREEN
     /* screen ratio for the 2D safe area */
     GLI_g_xSafeAreaRatio = GLI_fn_xComputeSafeAreaRatio(
         MTH_M_xMul( p_stDev->xInvPixelDimensionX, MTH_M_xLongToReal(p_stDev->dwWidth) ),
         MTH_M_xMul( p_stDev->xInvPixelDimensionY, MTH_M_xLongToReal(p_stDev->dwHeight) ) );
-#endif /* RAYMAN2_WIDESCREEN */
 
     xVptRatio = MTH_M_xDiv(xVptHeightInMeters, xVptWidthInMeters);
     p_stCam->stTrans.xX = p_stVpt->iOffsetPosX + MTH_M_xMul(xVptWidthInPix, MTH_C_Inv2);
@@ -333,12 +323,10 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
                 MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(p_stVpt->dwWidth), p_stDev->xInvPixelDimensionX), MTH_C_Inv2),
                 MTH_M_xCoTan(MTH_M_xMul(p_stCam->xAlphaX, MTH_C_Inv2)));
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-#ifdef RAYMAN2_WIDESCREEN
             /* Hor+ : the camera keeps its 4:3 angles, a wider viewport sees more on the sides */
             xSafeAreaRatio = GLI_fn_xComputeSafeAreaRatio(xVptWidthInMeters, xVptHeightInMeters);
             if ( xSafeAreaRatio < MTH_C_ONE )
                 p_stCam->xScreen = MTH_M_xMul(p_stCam->xScreen, xSafeAreaRatio);
-#endif /* RAYMAN2_WIDESCREEN */
             p_stCam->stScale.xX = MTH_M_xMul(MTH_M_xNeg(MTH_M_xInv(p_stDev->xInvPixelDimensionX)),
                 (MTH_M_xDiv(xVptWidthInPix, MTH_M_xLongToReal(p_stVpt->dwWidth))));
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
@@ -360,10 +348,8 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             xDist = MTH_M_xDiv(MTH_M_xLongToReal(p_stVpt->dwWidth / 2), MTH_M_xTan(MTH_M_xMul(p_stCam->xAlphaX, MTH_C_Inv2)));
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-#ifdef RAYMAN2_WIDESCREEN
             if ( xSafeAreaRatio < MTH_C_ONE )
                 xDist = MTH_M_xMul(xDist, xSafeAreaRatio);
-#endif /* RAYMAN2_WIDESCREEN */
             xNorm = MTH_M_xSqrAddSqr(MTH_M_xStack(xPos), xDist);
             xNorm = MTH_C_ONE / MTH_M_xStackSqrt(xNorm);
             p_stCam->stNormPlaneLeft.xX = -xDist * xNorm;
