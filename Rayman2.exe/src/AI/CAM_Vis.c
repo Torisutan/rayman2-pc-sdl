@@ -91,7 +91,7 @@ char CAM_fn_cSendSegmentInDynamicWorld
 
 			{
 
-				if(HIE_M_lGetNumberOfChildren(hTreatCharacter))
+				if(HIE_fn_lGetNumberOfChildren(hTreatCharacter))
 				{
 					if
 					(

@@ -11,11 +11,11 @@ LST2_M_DynamicUseListOf(SECT_tdxHandleOfElementLstCharacter);
 LST2_M_StaticUseListOf(SECT_tdxHandleOfElementLstStaticLights);
 LST2_M_DynamicUseListOf(SECT_tdxHandleOfElementLstDNMLights);
 
-struct SECT_tdstListOfSOCharacters_
+typedef struct SECT_tdstListOfSOCharacters_
 {
-    HIE_tdstSuperObject *hPointerOfCharacter;
-    LST2_M_DynamicElementDeclaration(SECT_tdxHandleOfElementLstCharacter)
-};
+	HIE_tdxHandleToSuperObject		hPointerOfCharacter;
+	LST2_M_DynamicElementDeclaration(SECT_tdxHandleOfElementLstCharacter)
+} SECT_tdstListOfSOCharacters;
 
 struct SECT_tdstListOfStaticLights_
 {
@@ -163,6 +163,12 @@ __inline char SECT_cGetCounterInSector(HIE_tdxHandleToSuperObject _hSector)
 #ifndef CODEWARRIOR
 static
 #endif
+__inline void SECT_vSetCounterInSector(HIE_tdxHandleToSuperObject _hSector, char _cCounter)
+	{ ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->cCounter = _cCounter; }
+
+#ifndef CODEWARRIOR
+static
+#endif
 __inline SECT_tdxHandleOfElementLstCharacter SECT_fn_hGetFirstCharListInSector(HIE_tdxHandleToSuperObject _hSector)
     { return(LST2_M_DynamicGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfCharacters)); }
 
@@ -171,6 +177,12 @@ static
 #endif
 __inline SECT_tdxHandleOfElementLstCharacter SECT_fn_hGetNextCharListInSector(SECT_tdxHandleOfElementLstCharacter _hCharList)
     { return(LST2_M_DynamicGetNextElement( _hCharList)); }
+
+#ifndef CODEWARRIOR
+static
+#endif
+__inline long  SECT_fn_lGetNbCharListInSector(HIE_tdxHandleToSuperObject _hSector)
+    { return(LST2_M_DynamicGetNumberOfElements( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfCharacters)); }
 
 #ifndef CODEWARRIOR
 static

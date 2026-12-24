@@ -127,6 +127,15 @@ for														\
 	_i++,_hCharList=SECT_fn_hGetNextCharListInSector(_hCharList)			\
 )
 
+#define SECT_M_ForEachXMovingCharListInSector(_hSector,_hCharList,_hNextCharList,_i) \
+for														\
+(														\
+	_i=SECT_fn_lGetNbCharListInSector(_hSector),(_hCharList)=SECT_fn_hGetFirstCharListInSector(_hSector),\
+	(_hNextCharList)=(_hCharList)?SECT_fn_hGetNextCharListInSector(_hCharList):NULL;		\
+	_hCharList&&_i;									\
+	_i--,_hCharList=_hNextCharList,_hNextCharList?_hNextCharList=SECT_fn_hGetNextCharListInSector(_hNextCharList):NULL		\
+)
+
 #define SECT_M_ForEachCollisionNodeInCollisionInteractionList(_hSector,_hCollList,_i) \
 for														\
 (														\

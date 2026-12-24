@@ -608,7 +608,7 @@ ACP_tdxBool __cdecl PLA_fn_bSkipCurrentFrame(HIE_tdxHandleToSuperObject p_stSupe
         fn_v3dDataSetTimePreviousFrame(h_Current3dData, g_stEngineStructure.stEngineTimer.ulCurrentTimerCount);
     }
 
-    fn_v3dDataSetLastComputeEngineFrame(h_Current3dData, HIE_gs_lCurrentFrame);
+    fn_v3dDataSetLastComputeEngineFrame(h_Current3dData, HIE_fn_lGetGlobalMatrixFrameCounter());
 
 
     NbFramesSLME = fn_uw3dDataGetNbEngineFrameSinceLastMechEvent(h_Current3dData);

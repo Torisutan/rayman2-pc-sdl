@@ -186,7 +186,7 @@ void fn_vTreatDynamicHierarchy(HIE_tdxHandleToSuperObject hSuperObj,
                                    HIE_tdxHandleToSuperObject hMainChar,
                                    MTH3D_tdstVector *p_stMainCharTranslation)
 {
-    HIE_tdstSuperObject      *hChild, *hNextChild;
+    HIE_tdxHandleToSuperObject hChild,hNextChild,hPrevChild;
     tdstEngineObject * p_stObj;
 	long i;
     unsigned long             ulCustomBits;
@@ -257,15 +257,11 @@ void fn_vTreatDynamicHierarchy(HIE_tdxHandleToSuperObject hSuperObj,
         else
         {
 
-            hChild     = hSuperObj->hLastElementDyn;
-            hNextChild = HIE_fn_hForceGetSuperObjectPrevBrother(hChild);
-            while (hChild != NULL)
+            HIE_M_InvForEachMovingChildOf(hSuperObj,hChild,hPrevChild,i)
             {
                 if ((HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
                     && !CAM_fn_bSuperObjectIsACamera(hSuperObj))
                     fn_vTreatDynamicHierarchy(hChild, hMainChar, p_stMainCharTranslation);
-                hChild     = hNextChild;
-                hNextChild = HIE_fn_hForceGetSuperObjectPrevBrother(hChild);
             }
         }
     }
@@ -809,12 +805,12 @@ void fn_vClearDynamicHierarchy(HIE_tdxHandleToSuperObject _hSOCurrentSector)
     {
         cCounter = (char)g_stEngineStructure.stEngineTimer.ulTrameNumber;
 
-        ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSOCurrentSector))->cCounter = cCounter;
+        SECT_vSetCounterInSector( _hSOCurrentSector , cCounter );
 
 		SECT_M_ForEachActivityNodeInActivityInteractionList(_hSOCurrentSector,hActivityList,i)
 		{
 			hChildSector = SECT_GetSectorInActivityList(hActivityList);
-			((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hChildSector))->cCounter = cCounter;
+			SECT_vSetCounterInSector( hChildSector , cCounter );
 		}
     }
 }
@@ -947,7 +943,7 @@ void fn_vFillDynamicHierarchy(HIE_tdxHandleToSuperObject _hSOCurrentSector, ACP_
         }
     }
 
-    xIndexMax = g_xFixIndex;
+    xIndexMax = HIE_fn_xGetNumberOfElementInFixViewport () ;
     for ( xIndex=0 ; xIndex<xIndexMax ; xIndex++)
     {
         HIE_tdxHandleToSuperObject hFixSPO ;

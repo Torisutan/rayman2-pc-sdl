@@ -219,7 +219,7 @@ void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdxHandleToSuperObject hChar
 
     testSO = (HIE_tdxHandleToSuperObject)SECT_fn_hResearchInWhatSectorIAm(SECT_hFatherSector,hPosition);
     hSectInfo->hCurrentSector = testSO ? testSO
-        : HIE_fn_hGetChildNumber(SECT_hFatherSector, SECT_hFatherSector->lNumberOfElementsDyn - 1);
+        : HIE_fn_hGetChildNumber(SECT_hFatherSector, HIE_fn_lGetNumberOfChildren(SECT_hFatherSector) - 1);
 
     SECT_fn_vSetCharacterPointerInCharacterList(hSectInfo->hNodeInSector, hCharacter);
 

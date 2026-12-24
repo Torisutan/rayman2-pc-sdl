@@ -72,6 +72,11 @@ static __inline long HIE_fn_hGetIndexFromSuperObjectTabAndElement(struct HIE_tds
 	return _hElement-_hTab;
 }
 
+static __inline ACP_tdxIndex HIE_fn_xGetNumberOfElementInFixViewport ()
+{
+	return (g_xFixIndex) ;
+}
+
 static __inline struct HIE_tdstSuperObject_ *HIE_fn_hGetSuperObjectFather(struct HIE_tdstSuperObject_ *_hSprObj)
 {
 	return HIE_M_hGetSuperObjectFather(_hSprObj);
@@ -95,6 +100,11 @@ static __inline void HIE_fn_vSuperObjectAddTail(struct HIE_tdstSuperObject_ *_hN
 static __inline void HIE_fn_vSuperObjectAddHead(struct HIE_tdstSuperObject_ *_hNewFather, struct HIE_tdstSuperObject_ *_hSprObj)
 {
 	HIE_M_vAddHead(_hNewFather, _hSprObj);
+}
+
+static __inline long HIE_fn_lGetNumberOfChildren(struct HIE_tdstSuperObject_ *_hSprObj)
+{
+	return HIE_M_lGetNumberOfChildren(_hSprObj);
 }
 
 static __inline unsigned long HIE_fn_ulGetSuperObjectType(struct HIE_tdstSuperObject_ *_hSprObj)
@@ -193,6 +203,11 @@ static __inline ACP_tdxBool HIE_fn_bIsGlobalMatrixValid(struct HIE_tdstSuperObje
 static __inline void HIE_fn_vValidateGlobalMatrix(struct HIE_tdstSuperObject_ *_hSprObj)
 {
 	HIE_M_vSetSuperObjectMember(_hSprObj, lLastComputeFrame, HIE_gs_lCurrentFrame);
+}
+
+static __inline long HIE_fn_lGetGlobalMatrixFrameCounter(void)
+{
+	return HIE_gs_lCurrentFrame;
 }
 
 static __inline MTH_tdxReal HIE_fn_fGetSuperObjectTransparenceLevel(struct HIE_tdstSuperObject_ *_hSuperObj)

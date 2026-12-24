@@ -40,7 +40,7 @@ SECT_tdxHandleOfElementLstCharacter __cdecl SECT_fn_hCreateElementLstCharacter(v
 {
   SECT_tdxHandleOfElementLstCharacter hCharacterElement;
 
-  GEO_M_CPAMalloc( hCharacterElement, SECT_tdxHandleOfElementLstCharacter, sizeof(struct SECT_tdstListOfSOCharacters_), E_uwGEONotEnoughtMemory);
+  GEO_M_CPAMalloc( hCharacterElement, SECT_tdxHandleOfElementLstCharacter, sizeof(SECT_tdstListOfSOCharacters), E_uwGEONotEnoughtMemory);
 
   LST2_M_DynamicInitElement(hCharacterElement);
   return hCharacterElement;
