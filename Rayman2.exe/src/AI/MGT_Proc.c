@@ -11,12 +11,12 @@
 tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
+    HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
     enum tdeProcedureId_ eProcedureId = M_eProcedureIdInterpret(p_stTree - 1);
 
-    fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcedureId), p_SuperObjPerso,
-                                 &p_SuperObjPerso);
+    fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcedureId),p_SuperObjPerso,&hNewSuperObjPerso);
 
-    MGT_fn_vAddObjectToMagnetList(p_SuperObjPerso);
+    MGT_fn_vAddObjectToMagnetList(hNewSuperObjPerso);
     return (p_stTree);
 }
 #include "AI/AI_Erm.h"

@@ -375,7 +375,8 @@ ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
     static MTH3D_tdstVector             *p_stTranslation;
     static ACP_tdxBool                   bBoxBoundingVolume, bIntersect;
     static ACP_tdxHandleOfObject			hSentObject;
-    HIE_tdstSuperObject                 *hChild;
+    ACP_tdxIndex							i;
+    HIE_tdxHandleToSuperObject				hChild;
     static long                          lType;
     static MTH3D_tdstVector              stVertexALocal, stVectAB;
     static POS_tdstCompletePosition      stInvMatrix;
@@ -455,7 +456,7 @@ ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
     }
 
     if (bIntersect || HIE_fn_SO_bCheckChildren(_hSprObj)) {
-        for (hChild = _hSprObj->hFirstElementDyn; hChild; hChild = hChild->hNextBrotherDyn) {
+        HIE_M_ForEachChildOf(_hSprObj, hChild, i) {
             if( (HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor) &&
                  (HIE_bDetectIntersectSegmentWithSuperObject(p_stVertexA,p_stVectAB,hChild))
               )

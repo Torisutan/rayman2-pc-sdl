@@ -224,6 +224,8 @@ SND_tdxHandle SND_fn_lPlaySeq(tduRefRes res,SoundParam *par,long prio,SND_td_pfn
 	SND_tdxHandle voice;
 	tdstInfoTrackMem * pstFirstRes;
 	SND_tdxHandle result;
+	SND_td_pfn_vSoundCallback temp_pfnSoundCallback;
+	long temp_lParSoundCallback;
 
 	if (valid!=NULL)
 		*valid=FALSE;
@@ -245,6 +247,8 @@ SND_tdxHandle SND_fn_lPlaySeq(tduRefRes res,SoundParam *par,long prio,SND_td_pfn
 		{
 			pstFirstRes=SNDLST2_M_StaticGetFirstElement(&(res.pstPtr->uRes.stSequence.stResList));
 			stActiveSequence[voice].pstRefCurrentRes=pstFirstRes;
+			temp_pfnSoundCallback=SND_fn_vNextElement;
+			temp_lParSoundCallback=voice;
 
 			result = SND_fn_lPlaySnd(pstFirstRes->uRes,par,prio,NULL,0,&(stActiveSequence[voice].bValid));
 
@@ -296,6 +300,8 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
         SND_tdxHandle result;
         unsigned long ulEndLoopingTrack;
         unsigned long ulEndingTrack;
+        SND_td_pfn_vSoundCallback temp_pfnSoundCallback;
+        long temp_lParSoundCallback;
         SndBool sequence_is_finished;
 		int i;
 		SND_PC_tdstThreadSecurity stSecurity;
@@ -355,6 +361,8 @@ void SND_CALL SND_fn_vNextElement(SND_tdxHandle voice)
 
                         if (!sequence_is_finished)
                         {
+                          temp_pfnSoundCallback=SND_fn_vNextElement;
+                          temp_lParSoundCallback=voice;
 
                           result=SND_fn_lPlaySnd(pstNextRes->uRes,stActiveSequence[voice].pstSoundParam,stActiveSequence[voice].lPrio,NULL,0,&(stActiveSequence[voice].bValid));
 

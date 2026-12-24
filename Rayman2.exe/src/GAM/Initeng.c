@@ -359,7 +359,6 @@ void fn_vInitDeadLoop(void)
 {
 
     /* 0x00423ab0 */
-    void *pvDst;
     SND_tduRefEvt uSoundEvent;
 
     g_stEngineStructure.stEngineTimer.ulTrameNumber = 0;
@@ -396,8 +395,11 @@ void fn_vInitDeadLoop(void)
             }
             if(g_stEngineStructure.h_StdCamCaracter)
             {
-                pvDst = SAI_fn_p_vGetTableValuePointerOf((void *)&M_GetMSHandle(g_stEngineStructure.h_StdCamCaracter, 3dData)->stGLIObjectMatrix, M_3dData_SAIFlags);
-                memcpy(pvDst, &g_stEngineStructure.stMainCameraPosition, sizeof(POS_tdstCompletePosition));
+                POS_fn_vCopyMatrix
+                (
+                    fn_p_st3dDataGetMatrixInit(M_GetMSHandle(g_stEngineStructure.h_StdCamCaracter,3dData)),
+                    &g_stEngineStructure.stMainCameraPosition
+                );
             }
         }
         g_stEngineStructure.bResurection = FALSE;
