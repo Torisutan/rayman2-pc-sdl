@@ -10,7 +10,7 @@
 	 #define	CHEAT_CODE_DELTA_TIME	1
 #endif
 #ifndef PRF_C_lMaxNbCheatCodeVariable
-	 #define	PRF_C_lMaxNbCheatCodeVariable 3
+	 #define	PRF_C_lMaxNbCheatCodeVariable 4
 #endif
 
 	extern	BOOL a_lCheatCodeVariable[PRF_C_lMaxNbCheatCodeVariable];

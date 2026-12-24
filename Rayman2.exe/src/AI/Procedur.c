@@ -455,7 +455,7 @@ unsigned char g_bCancelKeyboardInertia = 0;
 	 #define	CHEAT_CODE_DELTA_TIME	1
 #endif
 #ifndef PRF_C_lMaxNbCheatCodeVariable
-	 #define	PRF_C_lMaxNbCheatCodeVariable 3
+	 #define	PRF_C_lMaxNbCheatCodeVariable 4
 #endif
 #ifndef CHEAT_CODE_INVERT_PAD
 	 #define	CHEAT_CODE_INVERT_PAD	2
