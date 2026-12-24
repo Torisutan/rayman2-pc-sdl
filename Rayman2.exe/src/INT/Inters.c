@@ -899,7 +899,10 @@ INT_fn_bIntersectSegmentWithTriangle2(MTH3D_tdstVector *p_stVertexA,
             *p_xT = xT;
             return TRUE;
         }
-        return FALSE;
+        else
+        {
+            return FALSE;
+        }
     }
     return FALSE;
 }
@@ -913,49 +916,59 @@ INT_fn_bDetectIntersectSegmentWithTriangle(MTH3D_tdstVector *p_stVertexA,
                                            MTH3D_tdstVector *p_stNormal,
                                            MTH_tdxReal       xDPlan)
 {
-    MTH_tdxReal      xDotProdPara;
-    MTH_tdxReal      xT;
-    MTH3D_tdstVector stHit;
+  MTH_tdxReal xDotProdPara;
+#if !defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+  MTH_tdxReal xDivid;
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+  MTH_tdxReal xT;
+  MTH3D_tdstVector stHit;
 
-    if (!INT_fn_bFastRejectIntersectSegmentWithTriangle(
-            p_stVertexA, p_stVectAB, p_stVertex1, p_stVertex2, p_stVertex3))
-        return FALSE;
+#if 1
+	if ( !INT_fn_bFastRejectIntersectSegmentWithTriangle(p_stVertexA, p_stVectAB, p_stVertex1, p_stVertex2, p_stVertex3) )
+		return FALSE;
+#endif
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
-    /* the retail code rounds the dot product at its store; the plane distance and the quotient
-     * stay on the x87 stack up to the store of the parameter, the hit point up to its store
-     * (docs/DEVIATIONS.md 44) */
-    xDotProdPara = (MTH_tdxReal)( (double)p_stVectAB->xY * p_stNormal->xY
-                                + (double)p_stNormal->xX * p_stVectAB->xX
-                                + (double)p_stVectAB->xZ * p_stNormal->xZ );
-    if (!MTH_M_bLessZero(xDotProdPara))
-        return FALSE;
+  /* the retail code rounds the dot product at its store; the plane distance and the quotient
+   * stay on the x87 stack up to the store of the parameter, the hit point up to its store
+   * (docs/DEVIATIONS.md 44) */
+  xDotProdPara = (MTH_tdxReal)( (double)p_stVectAB->xY * p_stNormal->xY
+                              + (double)p_stNormal->xX * p_stVectAB->xX
+                              + (double)p_stVectAB->xZ * p_stNormal->xZ );
+#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
+  xDotProdPara = MTH3D_M_xDotProductVector ( p_stNormal, p_stVectAB );
+#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
+  if ( MTH_M_bLessZero ( xDotProdPara ) )
+  {
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     xT = MTH_M_xNeg( (MTH_tdxReal)( ( (double)p_stVertexA->xY * p_stNormal->xY
                                     + (double)p_stNormal->xX * p_stVertexA->xX
                                     + (double)p_stVertexA->xZ * p_stNormal->xZ
                                     + xDPlan ) / xDotProdPara ) );
-
-    if (!(MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE)))
-        return FALSE;
-
-    MTH3D_M_vMulAddVector(&stHit, xT, p_stVectAB, p_stVertexA);
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    xDotProdPara = MTH3D_M_xDotProductVector ( p_stNormal, p_stVectAB );
-    if (!MTH_M_bLessZero(xDotProdPara))
-        return FALSE;
+    xDivid = MTH_M_xAdd ( MTH3D_M_xDotProductVector ( p_stNormal, p_stVertexA ), xDPlan );
 
-    xT = MTH_M_xNeg(MTH_M_xDiv(
-              MTH3D_M_xDotProductVector(p_stVertexA, p_stNormal) + xDPlan,
-              xDotProdPara));
-
-    if (!(MTH_M_bGreaterEqual(xT, MTH_C_ZERO) && MTH_M_bLessEqual(xT, MTH_C_ONE)))
-        return FALSE;
-
-    MTH3D_M_vMulAddVector(&stHit, xT, p_stVectAB, p_stVertexA);
+    xT = MTH_M_xNeg ( MTH_M_xDiv ( xDivid, xDotProdPara ) );
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    return INT_fn_bGetPointInTriangle(&stHit, p_stVertex1, p_stVertex2,
-                                      p_stVertex3, p_stNormal);
+
+    if ( MTH_M_bInUnitEqual ( xT ) )
+    {
+
+      MTH3D_M_vMulAddVector ( &stHit, xT, p_stVectAB, p_stVertexA );
+
+      return INT_fn_bGetPointInTriangle ( &stHit, p_stVertex1, p_stVertex2, p_stVertex3, p_stNormal );
+    }
+    else
+    {
+
+      return FALSE;
+    }
+  }
+  else
+  {
+    return FALSE;
+  }
 }
 
 /* 0x004915E0 */

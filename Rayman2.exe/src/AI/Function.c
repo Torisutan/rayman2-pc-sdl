@@ -388,29 +388,28 @@ tdstNodeInterpret *__cdecl fn_p_stEvalBlue( HIE_tdstSuperObject *p_SuperObjPerso
 extern unsigned long g_ulSpoMask;
 
 /* 0x0047AC90 */
-void __cdecl fn_vComputeCollideResult(HIE_tdstSuperObject *hSender)
+void fn_vComputeCollideResult (HIE_tdxHandleToSuperObject hSender)
 {
-    HIE_tdxHandleToSuperObject						hSuperObjectHit,hSaveSO;
-    HIE_tdxHandleToSuperObject						hCurrentPerso;
-    SECT_tdxHandleOfElementLstCharacter            hCharacterList;
-    HIE_tdstSuperObject *hSector1;
-    HIE_tdstSuperObject *hSector;
-    SECT_tdxHandleOfElementLstGraphicInteraction   hList;
-    SECT_tdxHandleOfElementLstActivityInteraction  hInterList;
-    long                 i, j;
-    ACP_tdxBool          bDynamCollide = 0;
+	HIE_tdxHandleToSuperObject						hSuperObjectHit,hSaveSO;
+	HIE_tdxHandleToSuperObject						hCurrentPerso;
+	SECT_tdxHandleOfElementLstCharacter				hCharacterList;
+	MTH3D_tdstVector								stCollidepoint;
+	MTH3D_tdstVector								stCollideVector;
+	HIE_tdxHandleToSuperObject						hSector1,hSector ;
+	SECT_tdxHandleOfElementLstGraphicInteraction	hList;
+	SECT_tdxHandleOfElementLstActivityInteraction	hInterList;
+	long											i,j;
+	BOOL											bDynamCollide = FALSE;
 
-    g_stCollideResultPoint.xX  = 0;
-    g_stCollideResultPoint.xY  = 0;
-    g_stCollideResultPoint.xZ  = 0;
-    g_stCollideResultVector.xX = 0;
-    g_stCollideResultVector.xY = 0;
-    g_stCollideResultVector.xZ = 0;
-    g_hSuperObjectHit = NULL;
-    hSaveSO = NULL;
-    hSuperObjectHit = NULL;
+	MTH3D_M_vNullVector (&stCollideVector);
+	MTH3D_M_vNullVector (&g_stCollideResultPoint);
+	MTH3D_M_vNullVector (&g_stCollideResultVector);
+	g_hSuperObjectHit = NULL;
+	hSaveSO = NULL;
+	hSuperObjectHit = NULL;
 
-    hSector1 = SECT_fn_hResearchInWhatSectorIAm(SECT_hFatherSector, &g_stCollideParameterPoint);
+	hSector1 = SECT_fn_hResearchInWhatSectorIAm(SECT_hFatherSector,&g_stCollideParameterPoint);
+	MTH3D_M_vNullVector (&stCollidepoint);
 
     if (g_ulMode != 1)
     {
