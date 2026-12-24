@@ -22,7 +22,7 @@
 #define GAM_C_hAdvancedSettingsHighFps      19004   /* "High FPS" with its value */
 #define GAM_C_hAdvancedSettingsInterpolation 19005  /* "Interpolation" with its value */
 #define GAM_C_hAdvancedSettingsWidescreen   19006   /* "Widescreen" with its value */
-#define GAM_C_hAdvancedSettingsRumble       19007   /* "Rumble" with its value (RAYMAN2_RUMBLE) */
+#define GAM_C_hAdvancedSettingsRumble       19007   /* "Rumble" with its value */
 #define GAM_C_hPadButtonsTitle              19008   /* control page entry and page title (USE_SDL) */
 #define GAM_C_hFirstPadButton               19009   /* the pad page's actions with their buttons, */
 #define GAM_C_lNbPadButtonLines             7       /* bindable actions 0 to 6 (USE_SDL) */
@@ -43,10 +43,8 @@
 #define GAM_C_szIniDreamcastLevels          "DreamcastLevels"
 /* ubi.ini key in the same section: 1 (default) Hor+ view and 4:3 2D at wide modes, 0 not */
 #define GAM_C_szIniWidescreen               "Widescreen"
-#if defined(RAYMAN2_RUMBLE)
 /* ubi.ini key in the same section: 1 (default) gamepad rumble, 0 none */
 #define GAM_C_szIniRumble                   "Rumble"
-#endif /* RAYMAN2_RUMBLE */
 /* ubi.ini key in the same section: 1 (default) the flip waits for the vertical blank, 0 not */
 #define GAM_C_szIniVSync                    "VSync"
 /* ubi.ini key in the same section: frames per second, 0 (default) no limit */

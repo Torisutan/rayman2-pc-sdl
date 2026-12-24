@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : Rumble.h
-  Description : Gamepad rumble: the Dreamcast's vibration request (RAYMAN2_RUMBLE,
+  Description : Gamepad rumble: the Dreamcast's vibration request (
                 GAM/Specif/Rumble.c)
 
   The Dreamcast's script table has a vibration procedure the PC's lacks (console row 527).
@@ -11,8 +11,6 @@
  */
 #ifndef __RUMBLE_H__
 #define __RUMBLE_H__
-
-#if defined(RAYMAN2_RUMBLE)
 
 #include "AI.h"
 
@@ -57,7 +55,5 @@ extern void GAM_fn_vRumbleAfterLoad(void);
 /* Goal: Motors stopped and a pending request dropped (pause) */
 /**********************************************************************************************/
 extern void GAM_fn_vStopRumble(void);
-
-#endif /* RAYMAN2_RUMBLE */
 
 #endif /* __RUMBLE_H__ */

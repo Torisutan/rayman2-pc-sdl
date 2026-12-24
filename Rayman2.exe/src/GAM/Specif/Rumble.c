@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : Rumble.c
-  Description : Gamepad rumble: the Dreamcast's vibration request (RAYMAN2_RUMBLE,
+  Description : Gamepad rumble: the Dreamcast's vibration request (
                 GAM/Specif/Rumble.h)
 
   The Dreamcast's procedure keeps a request (frequency, power) and raises a flag; once per
@@ -13,7 +13,6 @@
   duration of each request.
  =======================================================================================
  */
-#if defined(RAYMAN2_RUMBLE)
 
 #include <stdlib.h>
 #include <string.h>
@@ -547,5 +546,3 @@ void GAM_fn_vRumbleAfterLoad(void)
     fn_vRumbleWalk(gp_stDynamicWorld);
     fn_vRumbleWalk(gp_stInactiveDynamicWorld);
 }
-
-#endif /* RAYMAN2_RUMBLE */

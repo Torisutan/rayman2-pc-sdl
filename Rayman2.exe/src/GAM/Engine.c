@@ -34,9 +34,7 @@
 #include "GLI/Init_Gli.h"
 #include "GLI/watrplan.h"
 #include "GLI/light.h"
-#if defined(RAYMAN2_RUMBLE)
 #include "GAM/Specif/Rumble.h"
-#endif /* RAYMAN2_RUMBLE */
 #include "GLI/Camera.h"
 #include "FON/fonfont.h"
 
@@ -312,7 +310,5 @@ void fn_vOneTrame(void)
     PRF_fn_vStopChrono(PRF_C_ulFctMainLoop, PRF_C_pvMisc);
     PRF_fn_vComputeAllChrono();
     GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDraw;
-#if defined(RAYMAN2_RUMBLE)
     GAM_fn_vSendRumble();   /* once per frame, as the Dreamcast's engine loop */
-#endif /* RAYMAN2_RUMBLE */
 }

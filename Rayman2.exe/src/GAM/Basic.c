@@ -43,9 +43,7 @@ void fn_vReinitEngineClock(void)
 #include "SAI/SAI.h"
 #include "FIL/FIL_Pub.h"
 #include "FIL/Specif/PC_File.h"
-#if defined(RAYMAN2_RUMBLE)
 #include "GAM/Specif/Rumble.h"
-#endif /* RAYMAN2_RUMBLE */
 
 /* 0x0049F394 */
 char g_cCDROM = 0;
@@ -480,9 +478,7 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
         fn_vReInitAllDynamicActors();
         g_bReInitAllDynamicActors = 0;
     }
-#if defined(RAYMAN2_RUMBLE)
     GAM_fn_vStopRumble();   /* the Dreamcast stops its pack at each level change request */
-#endif /* RAYMAN2_RUMBLE */
 
     strcpy(szLevelPart, szNewLevelName);
     p_szSep = strchr(szLevelPart, '$');
@@ -728,9 +724,7 @@ void fn_vSetEngineInPaused(void)
     g_stEngineStructure.bEngineIsInPaused = 1;
     g_lCurrentFrameSave = HIE_gs_lCurrentFrame;
     fn_vSaveEngineClock();
-#if defined(RAYMAN2_RUMBLE)
     GAM_fn_vStopRumble();   /* the Dreamcast stops its pack at the pause */
-#endif /* RAYMAN2_RUMBLE */
 }
 
 void fn_vResetEngineFromPaused(void)

@@ -57,9 +57,7 @@
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
 #include "GLI/GLI_ratio.h"
 #include "GAM/Basic.h"
-#if defined(RAYMAN2_RUMBLE)
 #include "GAM/Specif/Rumble.h"
-#endif /* RAYMAN2_RUMBLE */
 #include "SHW/ShwLevel.h"
 #if defined(USE_SDL)
 #include "IPT/Specif/sdl_ipt.h"
@@ -75,9 +73,7 @@
 /* the page's action, the string parameter of procedure 0x171 in the page's confirm rule */
 #define C_szActionDreamcast     "R2:AdvancedSettings:DreamcastLevels"
 #define C_szActionWidescreen    "R2:AdvancedSettings:Widescreen"
-#if defined(RAYMAN2_RUMBLE)
 #define C_szActionRumble        "R2:AdvancedSettings:Rumble"
-#endif /* RAYMAN2_RUMBLE */
 #define C_szActionVSync         "R2:AdvancedSettings:VSync"
 #define C_szActionFrameLimit    "R2:AdvancedSettings:FrameLimit"
 #define C_szActionHighFps       "R2:AdvancedSettings:HighFps"
@@ -180,7 +176,6 @@ static char *const gs_a_szWidescreenOff[] =
     "/C:WIDESCREEN - NO",
     "/C:BREITBILD - AUS"
 };
-#if defined(RAYMAN2_RUMBLE)
 static char gs_szActionRumble[] = C_szActionRumble;
 static char *const gs_a_szRumbleOn[] =
 {
@@ -198,7 +193,6 @@ static char *const gs_a_szRumbleOff[] =
     "/C:VIBRAZIONE - NO",
     "/C:VIBRATION - AUS"
 };
-#endif /* RAYMAN2_RUMBLE */
 /* the Graphics page: its entry on the Port Options page and its title, the renderer's quality
    settings (GLI/DevQual.c) */
 static char gs_szActionGraphics[] = C_szActionGraphics;
@@ -527,9 +521,7 @@ static const tdstPageEntry gs_a_stEntries[] =
     { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, fn_bHighFrameRate },
     { GAM_C_hAdvancedSettingsInterpolation, gs_szActionInterpolation, fn_bHighFrameRate },
     { GAM_C_hGraphicsTitle, gs_szActionGraphics, NULL, &gs_stGraphics },
-#if defined(RAYMAN2_RUMBLE)
     { GAM_C_hAdvancedSettingsRumble, gs_szActionRumble, NULL },
-#endif /* RAYMAN2_RUMBLE */
     { GAM_C_hAdvancedSettingsDreamcast, gs_szActionDreamcast, fn_bDreamcastDataPresent }
 };
 #define C_lNbEntries    ((long)(sizeof(gs_a_stEntries) / sizeof(gs_a_stEntries[0])))
@@ -578,10 +570,8 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         lLanguage = 0;
     if (hText == GAM_C_hAdvancedSettingsWidescreen)
         return GLI_fn_lGetWidescreen() ? gs_a_szWidescreenOn[lLanguage] : gs_a_szWidescreenOff[lLanguage];
-#if defined(RAYMAN2_RUMBLE)
     if (hText == GAM_C_hAdvancedSettingsRumble)
         return GAM_fn_lGetRumble() ? gs_a_szRumbleOn[lLanguage] : gs_a_szRumbleOff[lLanguage];
-#endif /* RAYMAN2_RUMBLE */
     if (hText == GAM_C_hAdvancedSettingsDreamcast)
         return gs_bDreamcastLevels ? gs_a_szDreamcastOn[lLanguage] : gs_a_szDreamcastOff[lLanguage];
     if (hText == GAM_C_hGraphicsTitle)
@@ -739,7 +729,6 @@ static void fn_vReadWidescreen(void)
     fn_vSetWidescreen(strcmp(szValue, "0") != 0);
 }
 
-#if defined(RAYMAN2_RUMBLE)
 static void fn_vReadRumble(void)
 {
     char szValue[8];
@@ -748,7 +737,6 @@ static void fn_vReadRumble(void)
     GAM_fn_vReadStringInUbiIniFile(C_szIniSection, GAM_C_szIniRumble, sizeof(szValue), szValue);
     GAM_fn_vSetRumble(strcmp(szValue, "0") != 0);
 }
-#endif /* RAYMAN2_RUMBLE */
 
 /* The renderer's quality settings (GLI/DevQual.c): a value the key does not hold keeps the
    original's */
@@ -1077,7 +1065,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-#if defined(RAYMAN2_RUMBLE)
     if (szString != NULL && strcmp(szString, C_szActionRumble) == 0)
     {
         GAM_fn_vSetRumble(!GAM_fn_lGetRumble());
@@ -1085,7 +1072,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-#endif /* RAYMAN2_RUMBLE */
     if (szString != NULL && strcmp(szString, C_szActionHighFps) == 0)
     {
         /* the frame length changes at once (GLI/Init_Gli.c) */
@@ -2117,9 +2103,7 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
 
     fn_vReadDreamcastLevels();
     fn_vReadWidescreen();
-#if defined(RAYMAN2_RUMBLE)
     fn_vReadRumble();
-#endif /* RAYMAN2_RUMBLE */
     fn_vReadVSync();
     fn_vReadQuality();
     /* the trees of the previous Menu level went with its memory */

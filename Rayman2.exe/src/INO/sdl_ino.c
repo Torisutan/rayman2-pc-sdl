@@ -791,7 +791,6 @@ short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice)
     return 1;
 }
 
-#if defined(RAYMAN2_RUMBLE)
 /*
  ----------------------------------------------------------------------------------------
   Description   : Motors of every pad port's gamepad (IPT reads every pad port)
@@ -809,6 +808,5 @@ void INO_fn_vRumble(unsigned short uwLow, unsigned short uwHigh, unsigned long u
         }
     }
 }
-#endif /* RAYMAN2_RUMBLE */
 
 #endif /* USE_SDL */
