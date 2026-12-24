@@ -229,7 +229,7 @@ void __cdecl CAM_fn_vUpdateTargetPosition(MS_tdxHandleToCineinfo _hCineinfo)
     }
 }
 
-void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject_ *_hSupObjectCamera);
+void CAM_fn_vSetCameraInList(HIE_tdxHandleToSuperObject _hSupObjectCamera);
 
 void CAM_fn_vCineinfoInit(struct tdstEngineObject_ *_p_stObject, enum tdeObjectTreeInit_ eObjectInit)
 {

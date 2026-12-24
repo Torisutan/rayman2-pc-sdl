@@ -9,14 +9,14 @@
 struct DNM_stParsingDatas;
 
 struct DNM_stDynamics;
-struct HIE_tdstSuperObject_;
+#include "SPO/HieHand.h"
 
 extern MTH_tdxReal MEC_g_xClimbSpeedLimit;   /* 0x004A10D4 */
 
 struct DNM_stDynamics *MEC_p_stDynamicsBaseMechanics   /* 0x00431AD0 */
 (
 	struct DNM_stDynamics *p_stDynamic,
-    struct HIE_tdstSuperObject_ *hSupObj,
+    HIE_tdxHandleToSuperObject hSupObj,
     struct DNM_stParsingDatas *p_stParsingDatas,
     DNM_tdxHandleToMecIdentityCard h_MecIdCard,
     MTH_tdxReal _xDT
@@ -51,13 +51,13 @@ void MEC_vImposeTranslation
 void MEC_vInitTranslation
 (
 	struct DNM_stDynamics *p_stDynamic,
-	struct HIE_tdstSuperObject_ *hSupObj,
+	HIE_tdxHandleToSuperObject hSupObj,
 	MTH3D_tdstVector* p_stVector
 );
 
 void MEC_fn_vImposeActorMatrix
 (
-	struct HIE_tdstSuperObject_ *hSupObj
+	HIE_tdxHandleToSuperObject hSupObj
 );
 
 void MEC_vTurnAroundZAxis
@@ -78,7 +78,7 @@ void DNM_fn_vSetHangingLimit
 	MTH_tdxReal xValue
 );
 
-void MEC_fn_vUpdateSpeed (struct HIE_tdstSuperObject_ *hSupObj);
+void MEC_fn_vUpdateSpeed (HIE_tdxHandleToSuperObject hSupObj);
 
 INLINE
 void MEC_fn_vSetClimbSpeedLimit ( MTH_tdxReal xSpeedLimit )

@@ -398,17 +398,11 @@ void __cdecl GAM_PC_fn_vSetDisplayFullScreen(unsigned long bFullScreen)
 /* 0x004013c0 */
 void fn_vInitSoundStruct(void *SndInit)
 {
-#if defined(WIDE_POINTERS)
-    /* the context is the sound init struct (SND_tdstInitStruct): instance, window and mutex take
-     * a pointer each, wider than unsigned long on WIN64 */
-    ((void **)SndInit)[0] = (void *)(GAM_PC_g_hInstance);
-    ((void **)SndInit)[1] = (void *)(*g_hWnd);
-    ((void **)SndInit)[2] = NULL;
-#else /* WIDE_POINTERS */
-    ((unsigned long *)SndInit)[0] = (unsigned long)(GAM_PC_g_hInstance);
-    ((unsigned long *)SndInit)[1] = (unsigned long)(*g_hWnd);
-    ((unsigned long *)SndInit)[2] = 0;
-#endif /* WIDE_POINTERS */
+    SND_tdstInitStruct *pInitStruct = SndInit;
+
+    pInitStruct->hProcessInstance = GAM_PC_g_hInstance;
+    pInitStruct->hMainWindow = *g_hWnd;
+    pInitStruct->hMutexDX = NULL;
 }
 #ifndef USE_SDL
 

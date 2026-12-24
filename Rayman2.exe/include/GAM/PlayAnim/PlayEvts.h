@@ -8,17 +8,17 @@
 #include "GAM/STRUCTUR/State.h"
 
 struct HIE_tdstSuperObject_;
-void fn_vInitAllEvents(struct HIE_tdstSuperObject_ * p_stSuperObject,unsigned short uwFirstFrame);
+void fn_vInitAllEvents(HIE_tdxHandleToSuperObject p_stSuperObject,unsigned short uwFirstFrame);
 
-void fn_vDesInitAllEvents(struct HIE_tdstSuperObject_ * p_stSuperObject,tdxHandleToState hNextState,int bStopEvents);
-void fn_vPlayEventsSinceLastOneNoLoop(struct HIE_tdstSuperObject_ * p_stSuperObject );
+void fn_vDesInitAllEvents(HIE_tdxHandleToSuperObject p_stSuperObject,tdxHandleToState hNextState,int bStopEvents);
+void fn_vPlayEventsSinceLastOneNoLoop(HIE_tdxHandleToSuperObject p_stSuperObject );
 
-void fn_vPlayLastEventsBeforeRestart(struct HIE_tdstSuperObject_ * p_stSuperObject );
+void fn_vPlayLastEventsBeforeRestart(HIE_tdxHandleToSuperObject p_stSuperObject );
 
 struct tdstEvent_;
-void fn_vPlayEvent( struct tdstEvent_ * p_stEvent, unsigned char ucMode ,struct HIE_tdstSuperObject_ * p_stSuperObject);
+void fn_vPlayEvent( struct tdstEvent_ * p_stEvent, unsigned char ucMode ,HIE_tdxHandleToSuperObject p_stSuperObject);
 
-unsigned short fn_uwGetNbEngineFrameSinceLastMechEvent(struct HIE_tdstSuperObject_ * p_stSuperObject);
+unsigned short fn_uwGetNbEngineFrameSinceLastMechEvent(HIE_tdxHandleToSuperObject p_stSuperObject);
 
 /* 0x0041B0D0 */
 unsigned char GAM_fn_ucGetTypeOfEvent(tdstEvent* _p_stEvent);

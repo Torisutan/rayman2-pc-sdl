@@ -25,9 +25,9 @@
 long COL_g_lMaxNumberOfCollisions = COL_C_xMaxNumberOfCollisions;
 
 /* 0x00494420 */
-void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
+void fn_vNewTestStaticCollideFor2Characters(HIE_tdxHandleToSuperObject hCharacter,
                                                    ACP_tdxHandleOfObject _hDynamicZdm,
-                                                   HIE_tdstSuperObject *hStaticCharacter,
+                                                   HIE_tdxHandleToSuperObject hStaticCharacter,
                                                    POS_tdstCompletePosition *p_stStartMatrix,
                                                    POS_tdstCompletePosition *p_stEndMatrix);
 

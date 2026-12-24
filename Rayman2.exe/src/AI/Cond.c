@@ -42,7 +42,7 @@ ACP_tdxBool __cdecl fn_bTestTypeOfGameMaterial(GMT_tdxHandleToGameMaterial hGame
 typedef unsigned short AI_GMT_tdxMask;
 
 /* 0x00500380 */
-ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_tdxMask xTestMask);
+ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdxHandleToSuperObject p_SuperObjPerso, GMT_tdxMask xTestMask);
 
 #include "GAM/PlayAnim/PlayAnim.h"
 #include "GAM/PlayAnim/PlayEvts.h"

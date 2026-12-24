@@ -21,22 +21,22 @@ static const unsigned long AI_OPER_xOne_bits        = 0x3F800000u;
 
 /* 0x00481CB0 */
 extern void __cdecl fn_vOperatorGetDsgVar(unsigned char ucVarId, unsigned char ucIndex,
-                                          HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stValue);
+                                          HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stValue);
 #include "AI/EnumFild.h"
 /* 0x00481D70 */
 extern void __cdecl fn_vOperatorGetField(enum tdeFieldId_ eFieldId, HIE_tdxHandleToSuperObject hSuperObjPerso,tdstGetSetParam *p_stValue);
 
 /* 0x00482450 */
-extern void __cdecl fn_vGetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,
+extern void __cdecl fn_vGetFieldOrDsgVarForAffectOperator(HIE_tdxHandleToSuperObject hSuperObjPerso,
         tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, tdeFieldId eFieldId,
         tdstGetSetParam *p_stValue);
 /* 0x004824A0 */
-extern void __cdecl fn_vSetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,
+extern void __cdecl fn_vSetFieldOrDsgVarForAffectOperator(HIE_tdxHandleToSuperObject hSuperObjPerso,
         tdeTypeInterpret eTypeInterpret, unsigned char ucVarId, unsigned char ucIndex, tdeFieldId eFieldId,
         tdstGetSetParam *p_stValue);
 /* 0x00482420 */
 extern void __cdecl fn_vOperatorSetDsgVar(unsigned char ucVarId, unsigned char ucIndex,
-                                          HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stValue);
+                                          HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stValue);
 /* 0x00482520 */
 extern void __cdecl fn_vSetVectorComponentForAffectOperator(unsigned char ucXYZflag, MTH3D_tdstVector *p_stVector, MTH_tdxReal xReal);
 extern void __cdecl fn_vBuildVectorForAffectOperator(unsigned char ucXYZflag, tdstGetSetParam *p_stParam, MTH_tdxReal xReal);
@@ -92,12 +92,12 @@ else \
     ); \
 }
 
-void fn_vOperatorSetDsgVar(unsigned char ucVarId,unsigned char ucIndex,HIE_tdstSuperObject *hSuperObjPerso,tdstGetSetParam *p_stValue);
-void fn_vGetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,tdeTypeInterpret eTypeInterpret,unsigned char ucVarId,unsigned char ucIndex,tdeFieldId eFieldId,tdstGetSetParam *p_stValue);
-void fn_vSetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,tdeTypeInterpret eTypeInterpret,unsigned char ucVarId,unsigned char ucIndex,tdeFieldId eFieldId,tdstGetSetParam *p_stValue);
+void fn_vOperatorSetDsgVar(unsigned char ucVarId,unsigned char ucIndex,HIE_tdxHandleToSuperObject hSuperObjPerso,tdstGetSetParam *p_stValue);
+void fn_vGetFieldOrDsgVarForAffectOperator(HIE_tdxHandleToSuperObject hSuperObjPerso,tdeTypeInterpret eTypeInterpret,unsigned char ucVarId,unsigned char ucIndex,tdeFieldId eFieldId,tdstGetSetParam *p_stValue);
+void fn_vSetFieldOrDsgVarForAffectOperator(HIE_tdxHandleToSuperObject hSuperObjPerso,tdeTypeInterpret eTypeInterpret,unsigned char ucVarId,unsigned char ucIndex,tdeFieldId eFieldId,tdstGetSetParam *p_stValue);
 void fn_vSetVectorComponentForAffectOperator(unsigned char ucXYZflag,MTH3D_tdstVector *p_stVector,MTH_tdxReal xReal);
 void fn_vBuildVectorForAffectOperator(unsigned char ucXYZflag,tdstGetSetParam *p_stParam,MTH_tdxReal xReal);
-void __cdecl fn_vOperatorSetField(enum tdeFieldId_ eFieldId,HIE_tdstSuperObject *hSuperObjPerso,tdstGetSetParam *p_stValue);
+void __cdecl fn_vOperatorSetField(enum tdeFieldId_ eFieldId,HIE_tdxHandleToSuperObject hSuperObjPerso,tdstGetSetParam *p_stValue);
 
 tdstNodeInterpret *__cdecl fn_p_stScalarOperator(
     HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)

@@ -21,7 +21,7 @@
 #include "IPT/Specif/sdl_ipt.h"
 #endif /* USE_SDL */
 
-unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdstEntryElement *_hEntryElement);
+unsigned char __cdecl IPT_fn_bIsEntryActionValid(IPT_tdxHandleToEntryElement _hEntryElement);
 
 void __cdecl IPT_fn_vReadInput(void)
 {

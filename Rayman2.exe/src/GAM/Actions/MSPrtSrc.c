@@ -261,7 +261,7 @@ void __cdecl fn_vMSPrtSrcInitMinMaxPoints(MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
     }
 }
 
-unsigned char __cdecl fn_bIsGeneratorActiveInThisEnvironment(HIE_tdstSuperObject *_hCharacterSource, tdstParticleGenerator *_p_stGenerator);
+ACP_tdxBool __cdecl fn_bIsGeneratorActiveInThisEnvironment(HIE_tdxHandleToSuperObject _hCharacterSource, tdstParticleGenerator *_p_stGenerator);
 
 /* 0x00414A70 */
 void __cdecl fn_vMSPrtSrcUpdateLinkedEnvironment(HIE_tdxHandleToSuperObject _hCharacter, MS_tdxHandleToMSPrtSrc h_MSPrtSrc)

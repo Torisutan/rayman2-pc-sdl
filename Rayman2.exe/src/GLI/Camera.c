@@ -140,7 +140,7 @@ void GLI_xAdjustCameraToViewport( GLD_tdhDevice hDevice, GLD_tdhViewport hViewpo
 }
 
 void __cdecl GLI_vGet3DVertexFromScreenPos(
-			struct GLD_tdstViewportAttributes_	*p_stVpt,
+			GLD_tdstViewportAttributes	*p_stVpt,
 			MTH3D_tdstVector			*p_stPos3D,
 			MTH_tdxReal					xRatioX,
 			MTH_tdxReal					xRatioY,

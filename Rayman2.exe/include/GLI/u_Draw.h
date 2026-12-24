@@ -9,27 +9,27 @@ struct GLD_tdstViewportAttributes_;
 /* 0x0042CA40 */
 struct MTH3D_tdstVector_;
 
-int GLI_vDrawWorldPlanarSprite(struct MTH3D_tdstVector_ *pPosition,
+int GLI_vDrawWorldPlanarSprite(MTH3D_tdstVector *pPosition,
                                void *pVisualMaterial,
-                               float fscaleX,
-                               float fscaleY,
-                               struct GLD_tdstViewportAttributes_ *_p_stViewport,
+                               MTH_tdxReal fscaleX,
+                               MTH_tdxReal fscaleY,
+                               GLD_tdstViewportAttributes *_p_stViewport,
                                unsigned long AnimTime);
-int GLI_vDrawWorldOrthoPlanarSprite(struct MTH3D_tdstVector_ *pPosition,
+int GLI_vDrawWorldOrthoPlanarSprite(MTH3D_tdstVector *pPosition,
                                     void *pVisualMaterial,
-                                    float fscaleX,
-                                    float fscaleY,
-                                    struct GLD_tdstViewportAttributes_ *_p_stViewport,
+                                    MTH_tdxReal fscaleX,
+                                    MTH_tdxReal fscaleY,
+                                    GLD_tdstViewportAttributes *_p_stViewport,
                                     unsigned long AnimTime,
-                                    struct MTH3D_tdstVector_ *p_stV1,
-                                    struct MTH3D_tdstVector_ *p_stV2,
+                                    MTH3D_tdstVector *p_stV1,
+                                    MTH3D_tdstVector *p_stV2,
                                     int FollowZ);
 
 /* 0x00429820 */
-void GLI_vDisplayFrame(struct MTH3D_tdstVector_ *pPosition,
-                       struct MTH3D_tdstVector_ *pDirection,
-                       float Transparency,
-                       struct GLD_tdstViewportAttributes_ *_p_stViewport);
+void GLI_vDisplayFrame(MTH3D_tdstVector *pPosition,
+                       MTH3D_tdstVector *pDirection,
+                       MTH_tdxReal Transparency,
+                       GLD_tdstViewportAttributes *_p_stViewport);
 
 /* 0x00429890 */
 int __cdecl GLI_vDrawWorldSprite(

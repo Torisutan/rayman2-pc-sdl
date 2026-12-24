@@ -3932,7 +3932,7 @@ void AGO_vCreateTriangle(float c1[3], float c2[3], float c3[3], void *VisualMat,
 }
 
 /* 0x0042A1E0 */
-void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *_p_stViewport,
+void GLI_vDisplayWorldTriangle(GLD_tdstViewportAttributes *_p_stViewport,
                                float c[3][3],
                                float uvs[3][2],
                                void *pVisualMaterial);

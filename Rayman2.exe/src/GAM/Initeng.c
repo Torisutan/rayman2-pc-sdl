@@ -347,7 +347,7 @@ void fn_vInitGameLoop(void)
     TFMT_vInitTextAfficheStructure();
 }
 
-void fn_vReinitTheStaticHierarchie(HIE_tdstSuperObject *hSuperObject);
+void fn_vReinitTheStaticHierarchie(HIE_tdxHandleToSuperObject hSuperObject);
 void fn_vInitDeadLoop(void)
 {
 

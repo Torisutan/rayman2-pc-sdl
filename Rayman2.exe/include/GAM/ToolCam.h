@@ -34,7 +34,7 @@ void		CAM_fn_vAssignCameraToAViewport(long, HIE_tdxHandleToSuperObject);
 void		CAM_vDisplayInfo(void);
 #endif
 
-ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdstSuperObject *hSuperObj); /* 0x40b930 */
+ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdxHandleToSuperObject hSuperObj); /* 0x40b930 */
 
 /* 0x40B8D0 */
 void __cdecl CAM_fn_vInitCameras(void);
@@ -42,6 +42,6 @@ void __cdecl CAM_fn_vInitCameras(void);
 void		CAM_fn_vReInitCameras(void);
 
 /* 0x40B830 */
-HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
+HIE_tdxHandleToSuperObject __cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber);
 
 #endif

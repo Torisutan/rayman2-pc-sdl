@@ -31,20 +31,20 @@ static __inline CHN_tdxHandleToChannel fn_hGetCSOForChannel(
 }
 
 static __inline
-void fn_vPutSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray,unsigned short uwChannelNumber,HIE_tdstSuperObject *hSO)
+void fn_vPutSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray,unsigned short uwChannelNumber,HIE_tdxHandleToSuperObject hSO)
 {
 
 	hChannelArray[uwChannelNumber].hSupObject = hSO;
 }
 
 static __inline
-HIE_tdstSuperObject *fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
+HIE_tdxHandleToSuperObject fn_hGetSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
 {
 	return (hChannelArray) ? hChannelArray[uwChannelNumber].hSupObject : NULL;
 }
 
 static __inline
-HIE_tdstSuperObject *fn_hGetZoomSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
+HIE_tdxHandleToSuperObject fn_hGetZoomSuperObjectInChannel(CHN_tdxHandleToChannelArray hChannelArray, unsigned short uwChannelNumber)
 {
 	return (hChannelArray) ? hChannelArray[uwChannelNumber].hZoomSupObject : NULL;
 }
@@ -56,14 +56,14 @@ void __cdecl fn_vInitCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray, unsig
 void __cdecl fn_vFreeCSOList(CHN_tdxHandleToChannelArray *p_hChannelArray);
 
 /* 0x00419580 */
-void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *_hSOChannel, ACP_tdxBool _bActivate);
+void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdxHandleToSuperObject _hSOChannel, ACP_tdxBool _bActivate);
 
 /* 0x00419530 */
 struct tdstEngineObject_;
 void __cdecl fn_vTakeControlOfChannel(struct tdstEngineObject_ *_hActor, unsigned short _uwChannel, ACP_tdxBool _bControlled);
 
 /* 0x004195A0 */
-void __cdecl fn_vActivateChannel(HIE_tdstSuperObject *_hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate);
+void __cdecl fn_vActivateChannel(HIE_tdxHandleToSuperObject _hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate);
 
 typedef struct tdstMorphChannelList_
 {

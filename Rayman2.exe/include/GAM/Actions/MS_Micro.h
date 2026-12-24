@@ -65,8 +65,9 @@ extern CPA_EXPORT ACP_tdxBool fn_bMicroGetActivationFlag(MS_tdxHandleToMicro);
 void                fn_vInitMicrosFunction(void); /* 0x00411c20 */
 /* 0x00411B80 */
 extern CPA_EXPORT void fn_vRemoveAllMicros();
-/* 0x00411CD0 */
-extern CPA_EXPORT void GAM_fn_vChangeCharacterForMicro(struct HIE_tdstSuperObject_ *);
+
+#include "SPO/HieHand.h"
+extern CPA_EXPORT void GAM_fn_vChangeCharacterForMicro(HIE_tdxHandleToSuperObject );
 /* 0x00411CC0 */
 extern CPA_EXPORT struct tdstEngineObject_ * fn_p_stGetFirstEngineObjectInMicroList(void);
 /* 0x00411450 */

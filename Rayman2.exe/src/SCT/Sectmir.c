@@ -3,7 +3,7 @@
 #include "SPO.h"
 #include "HIE/HieSpObj.h"
 
-extern void  __cdecl SECT_fn_vSendFogToViewport(void *_p_stVpt, HIE_tdstSuperObject *_hSprObjSector);
+extern void  __cdecl SECT_fn_vSendFogToViewport(void *_p_stVpt, HIE_tdxHandleToSuperObject _hSprObjSector);
 #include "GLI.h"
 #include "GLI/send.h"
 #include "GLI/watrplan.h"

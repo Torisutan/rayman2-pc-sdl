@@ -57,7 +57,7 @@ typedef struct tdstState_
 
 } tdstState;
 
-void            *__cdecl fn_hGetStateMechanicsIdCard(tdxHandleToState h_State);      /* 0x00419990 */
+DNM_tdxHandleToMecIdentityCard __cdecl fn_hGetStateMechanicsIdCard(tdxHandleToState h_State);      /* 0x00419990 */
 unsigned char    __cdecl fn_ucGetStateCustomBits(tdxHandleToState h_State);          /* 0x004199A0 */
 signed char      __cdecl fn_scGetSpeedInState(tdxHandleToState h_State);            /* 0x00419980 */
 tdxHandleToState __cdecl fn_hGetStateToGoInTransition(tdxHandleToTransition h_Transition); /* 0x004194B0 */

@@ -8,21 +8,21 @@
 
 struct tdstCineinfo_;
 struct CAM_tdstUpdateCamera_;
-struct HIE_tdstSuperObject_;
+#include "SPO/HieHand.h"
 struct tdstInternalStructurCineinfo_;
 void CAM_fn_vSetResetInternalFlag(struct tdstCineinfo_ *_hCineInfo, unsigned short *_p_uwCurrentValue, unsigned short *_p_uwVisibilityValue, unsigned short *_p_uwWorkValue, long _lTypeOfChange, long _lChangingMode, unsigned short _uwFlag); /* 0x004733A0 */
 /* 0x00473420 */
-extern void			CAM_fn_vForceCameraPos(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *);
+extern void			CAM_fn_vForceCameraPos(HIE_tdxHandleToSuperObject , MTH3D_tdstVector *);
 /* 0x00473480 */
-extern void			CAM_fn_vForceCameraTgt(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *, MTH3D_tdstVector *);
+extern void			CAM_fn_vForceCameraTgt(HIE_tdxHandleToSuperObject , MTH3D_tdstVector *, MTH3D_tdstVector *);
 /* 0x00473570 */
 extern ACP_tdxBool					CAM_fn_bPersoIsMoving(struct CAM_tdstUpdateCamera_ *, MTH3D_tdstVector *);
 /* 0x00473600 */
-extern ACP_tdxBool					CAM_fn_bPersoIsTurning(struct HIE_tdstSuperObject_ *, MTH_tdxReal *);
+extern ACP_tdxBool					CAM_fn_bPersoIsTurning(HIE_tdxHandleToSuperObject , MTH_tdxReal *);
 /* 0x00473660 */
-extern ACP_tdxBool					CAM_fn_bPersoOnFace(struct HIE_tdstSuperObject_ *, MTH3D_tdstVector *);
+extern ACP_tdxBool					CAM_fn_bPersoOnFace(HIE_tdxHandleToSuperObject , MTH3D_tdstVector *);
 /* 0x004736B0 */
-extern CPA_EXPORT struct HIE_tdstSuperObject_ *	CAM_fn_hGetFather(struct HIE_tdstSuperObject_ *);
+extern CPA_EXPORT HIE_tdxHandleToSuperObject CAM_fn_hGetFather(HIE_tdxHandleToSuperObject );
 /* 0x004736F0 */
 extern void			CAM_fn_vComputeProjection(MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *);
 /* 0x00473790 */
@@ -41,7 +41,7 @@ extern MTH_tdxReal	CAM_fn_xSetAngleInInterval02Pi(MTH_tdxReal);
 
 extern void			CAM_fn_vGetPersoSightAxis(struct CAM_tdstUpdateCamera_ *, MTH3D_tdstVector *, MTH3D_tdstVector *);
 /* 0x00474270 */
-extern void			CAM_fn_vInitCameraStructure(struct HIE_tdstSuperObject_ *, struct CAM_tdstUpdateCamera_ *);
+extern void			CAM_fn_vInitCameraStructure(HIE_tdxHandleToSuperObject , struct CAM_tdstUpdateCamera_ *);
 
 extern void			CAM_fn_vSendParametersToParsing(struct CAM_tdstUpdateCamera_ *);
 /* 0x00473E20 */
@@ -49,6 +49,6 @@ extern void			Cam_fn_vComputeMovingOnRail(struct CAM_tdstUpdateCamera_ *, MTH3D_
 /* 0x00473C60 */
 extern MTH_tdxReal  Cam_fn_xComputeProjectionRail(MTH3D_tdstVector *,MTH3D_tdstVector *,MTH3D_tdstVector *);
 /* 0x004746C0 */
-extern void CAM_fn_vForceBestPosition(struct HIE_tdstSuperObject_ *_hCamera);
+extern void CAM_fn_vForceBestPosition(HIE_tdxHandleToSuperObject _hCamera);
 
 #endif

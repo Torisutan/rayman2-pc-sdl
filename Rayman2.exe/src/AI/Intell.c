@@ -570,7 +570,7 @@ tdstNodeInterpret *__cdecl fn_p_stSkipThisArgument(tdstNodeInterpret *p_stTree)
   return(p_stTree);
 }
 
-static unsigned char fn_ucComputeActionNextPerso(HIE_tdstSuperObject *p_SuperObjPerso, enum tdeMetaActionId_ eMetaActionId);
+static unsigned char fn_ucComputeActionNextPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso, enum tdeMetaActionId_ eMetaActionId);
 
 /* 0x004809E0 */
 tdstNodeInterpret *fn_p_stComputeActionStartPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso,
@@ -661,9 +661,9 @@ unsigned char __cdecl fn_ucIsThereAnotherCommand(tdstNodeInterpret *p_stTree, un
 	return (M_DepthInterpret(p_stTree) == ucDepth);
 }
 
-unsigned char __cdecl fn_ucIntelligenceRulesEngine(HIE_tdstSuperObject *p_SuperObjPerso, tdstIntelligence *p_stIntelligence);
+unsigned char __cdecl fn_ucIntelligenceRulesEngine(HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstIntelligence *p_stIntelligence);
 
-unsigned char __cdecl fn_ucIntelligenceScheduleEngine(HIE_tdstSuperObject *p_SuperObjPerso, tdstIntelligence *p_stIntelligence);
+unsigned char __cdecl fn_ucIntelligenceScheduleEngine(HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstIntelligence *p_stIntelligence);
 
 void          __cdecl fn_vComputeScheduleInterrupt(tdstIntelligence *p_stIntelligence);
 

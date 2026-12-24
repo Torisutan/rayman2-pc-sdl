@@ -41,8 +41,8 @@ GLI_tdstCamera;
 struct POS_stCompletePosition;
 void __cdecl GLI_xGetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_stCompletePosition *p_stMatrix);
 void __cdecl GLI_xSetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_stCompletePosition *p_stMatrix);
-void __cdecl GLI_xSetCameraAspectAndRatio(struct GLI_tdstCamera_ *p_stCam, float xAlphaX, float xRatio);
-void __cdecl GLI_xGetCameraAspectAndRatio(struct GLI_tdstCamera_ *p_stCam, float *p_xAlphaX, float *p_xRatio);
+void __cdecl GLI_xSetCameraAspectAndRatio(struct GLI_tdstCamera_ *p_stCam, MTH_tdxReal xAlphaX, float xRatio);
+void __cdecl GLI_xGetCameraAspectAndRatio(struct GLI_tdstCamera_ *p_stCam, MTH_tdxReal *p_xAlphaX, float *p_xRatio);
 void __cdecl GLI_xSetCameraRatio(struct GLI_tdstCamera_ *p_stCam, float xRatio);
 void __cdecl GLI_xSetCameraNearFar(struct GLI_tdstCamera_ *p_stCam, float xNear_unused, float xFar);
 

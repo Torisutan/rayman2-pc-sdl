@@ -64,9 +64,9 @@ char                 AI_PC_szSlotNameBuf[8];          /* 0x004E93F0 */
 #include "SPO/HieDef.h"
 
 /* 0x00478380 */
-HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
-    HIE_tdstSuperObject *_hMe,
-    HIE_tdstSuperObject *_hSector,
+HIE_tdxHandleToSuperObject fn_hGetNearestActorInSectorWithAnyCustombit(
+    HIE_tdxHandleToSuperObject _hMe,
+    HIE_tdxHandleToSuperObject _hSector,
     unsigned long _ulFilterCustomBits);
 
 /* 0x00487830 */
@@ -233,7 +233,7 @@ extern char		TEXT_gc_ViewportFixed;
 #include "GAM/Macros.h"
 #include "MEC/MecBase.h"
 
-void fn_vInternGetZDxCenter( HIE_tdstSuperObject *_hCharacter, GMT_tdxMask _xMask, unsigned char _ucZoneType, ACP_tdxBool _bInGlobalCoordinates, MTH3D_tdstVector *_p_stReturnVector );
+void fn_vInternGetZDxCenter( HIE_tdxHandleToSuperObject _hCharacter, GMT_tdxMask _xMask, unsigned char _ucZoneType, ACP_tdxBool _bInGlobalCoordinates, MTH3D_tdstVector *_p_stReturnVector );
 
 ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject _hGeoObj, MTH3D_tdstVector *_hZoneCenter);
 
@@ -257,11 +257,11 @@ static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
 long __cdecl fn_lAddColor(long color1, long color2);
 
 /* 0x47D190 */
-tdstNodeInterpret *__cdecl fn_p_stEvalRedOrGreenOrBlueOrAlpha( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *lValue);
+tdstNodeInterpret *__cdecl fn_p_stEvalRedOrGreenOrBlueOrAlpha( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *lValue);
 
-tdstNodeInterpret *__cdecl fn_p_stEvalRGB( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
+tdstNodeInterpret *__cdecl fn_p_stEvalRGB( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
 
-tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
+tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
 
 #include "GMT/GmtFunct.h"
 #include "GLI/Material.h"
@@ -308,11 +308,11 @@ typedef unsigned long (__cdecl *AI_tdpfnPcExecVar)(unsigned char *p_ucData, unsi
 unsigned long AI_PC_g_pvExecVarResume;   /* 0x00510E18 */
 unsigned long AI_PC_g_pvExecVarExit;     /* 0x00510C58 */
 
-tdstNodeInterpret *__cdecl fn_p_stEvalRGBA( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
+tdstNodeInterpret *__cdecl fn_p_stEvalRGBA( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
 
-tdstNodeInterpret *__cdecl fn_p_stEvalRed( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
-tdstNodeInterpret *__cdecl fn_p_stEvalGreen( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
-tdstNodeInterpret *__cdecl fn_p_stEvalBlue( HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
+tdstNodeInterpret *__cdecl fn_p_stEvalRed( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
+tdstNodeInterpret *__cdecl fn_p_stEvalGreen( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
+tdstNodeInterpret *__cdecl fn_p_stEvalBlue( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
 
 extern unsigned long g_ulSpoMask;
 

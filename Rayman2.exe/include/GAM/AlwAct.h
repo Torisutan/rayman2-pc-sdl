@@ -11,7 +11,7 @@ typedef struct tdstAlwaysActiveCharacter_
  LST2_M_DynamicElementDeclaration(tdxHandleToAlwaysActiveCharacterNode)
 } tdstAlwaysActiveCharacter;
 
-static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode,struct HIE_tdstSuperObject_ *hCharacter)
+static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode,HIE_tdxHandleToSuperObject hCharacter)
 {
 	tdstAlwaysActiveCharacter *p_stCharNode;
 
@@ -21,7 +21,7 @@ static __inline void fn_vSetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwa
 
 #endif
 
-HIE_tdstSuperObject *fn_hGetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode);
+HIE_tdxHandleToSuperObject fn_hGetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode);
 
 extern CPA_EXPORT ACP_tdxBool fn_bGetIfCharacterIsInAlwaysActiveCharacterList(HIE_tdxHandleToSuperObject hCharacter);
 

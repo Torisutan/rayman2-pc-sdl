@@ -10,7 +10,7 @@
 struct GLD_tdstViewportAttributes_;
 
 /* 0x0044BE50 */
-extern CPA_EXPORT HIE_tdstSuperObject *SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *_SECT_hFatherSector,
+extern CPA_EXPORT HIE_tdxHandleToSuperObject SECT_fn_hResearchInWhatSectorIAm(HIE_tdxHandleToSuperObject _SECT_hFatherSector,
 																   MTH3D_tdstVector *_p_stAbsolutePosition);
 
 extern CPA_EXPORT BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSectorObject _hSector);
@@ -18,7 +18,7 @@ extern CPA_EXPORT BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, 
 extern CPA_EXPORT void SCT_fn_vSendSectorWhereIAmToViewport(
 	MTH3D_tdstVector *_p_stAbsolutePositionOfCamera,
   struct GLD_tdstViewportAttributes_ *_p_stVpt,
-  HIE_tdstSuperObject *   _hSprObjSector ,
+  HIE_tdxHandleToSuperObject _hSprObjSector ,
   long _lDrawMask
 );
 
@@ -34,20 +34,20 @@ extern CPA_EXPORT void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
 
 extern void SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
 	struct GLD_tdstViewportAttributes_ *_p_stVpt,
-	HIE_tdstSuperObject *_hSprObjSector
+	HIE_tdxHandleToSuperObject _hSprObjSector
 );
 
 extern CPA_EXPORT void SCT_fn_vTestChangeSectorWithHistory(
                                                             MTH3D_tdstVector *_p_stBeforeAbsolutePosition,
                                                             MTH3D_tdstVector *_p_stAfterAbsolutePosition,
-                                                            HIE_tdstSuperObject **_p_hSectorSOWhereIWas
+                                                            HIE_tdxHandleToSuperObject *_p_hSectorSOWhereIWas
                                                           );
 
 /* 0x0044ADB0 */
 extern CPA_EXPORT void SCT_fn_vInitMaterialForGoThrough(void);
 
 /* 0x0044C2C0 */
-extern CPA_EXPORT ACP_tdxBool SECT_fn_bIsThisSectorVirtual (HIE_tdstSuperObject *_hSprObjSector);
+extern CPA_EXPORT ACP_tdxBool SECT_fn_bIsThisSectorVirtual (HIE_tdxHandleToSuperObject _hSprObjSector);
 
 extern CPA_EXPORT void SECT_fn_vIsolateCharListNode(SECT_tdxHandleOfElementLstCharacter);
 extern CPA_EXPORT void SECT_fn_vAddTailCharListNode(HIE_tdxHandleToSuperObject,SECT_tdxHandleOfElementLstCharacter);
@@ -74,10 +74,10 @@ extern CPA_EXPORT void SECT_fn_vGetCenterOfBorder (SECT_tdxHandleOfSectorObject 
 												   MTH3D_tdstVector			   *_p_stCenter);
 
 /* 0x0044C2D0 */
-extern CPA_EXPORT char fn_cGetSectorCameraType(HIE_tdstSuperObject *_hSector);
+extern CPA_EXPORT char fn_cGetSectorCameraType(HIE_tdxHandleToSuperObject _hSector);
 
 /* 0x0044C2E0 */
-extern CPA_EXPORT MTH_tdxReal fn_xGetSectorZFar(HIE_tdstSuperObject *_hSprObjSector);
+extern CPA_EXPORT MTH_tdxReal fn_xGetSectorZFar(HIE_tdxHandleToSuperObject _hSprObjSector);
 
 #ifndef CODEWARRIOR
 static
@@ -90,7 +90,7 @@ __inline int SECT_fn_iGetNumberOfNodesInCollisionList(HIE_tdxHandleToSuperObject
 #ifndef CODEWARRIOR
 static
 #endif
-__inline int SECT_fn_iGetNumberOfNodesInActivityInteractionList(HIE_tdstSuperObject *hSector)
+__inline int SECT_fn_iGetNumberOfNodesInActivityInteractionList(HIE_tdxHandleToSuperObject hSector)
 {
 	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInActivityInteraction);
 }
@@ -98,7 +98,7 @@ __inline int SECT_fn_iGetNumberOfNodesInActivityInteractionList(HIE_tdstSuperObj
 #ifndef CODEWARRIOR
 static
 #endif
-__inline int SECT_fn_iGetNumberOfNodesInGraphicInteractionList(HIE_tdstSuperObject *hSector)
+__inline int SECT_fn_iGetNumberOfNodesInGraphicInteractionList(HIE_tdxHandleToSuperObject hSector)
 {
 	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInGraphicInteraction);
 }
@@ -106,7 +106,7 @@ __inline int SECT_fn_iGetNumberOfNodesInGraphicInteractionList(HIE_tdstSuperObje
 #ifndef CODEWARRIOR
 static
 #endif
-__inline int SECT_fn_iGetNumberOfNodesInSoundInteractionList(HIE_tdstSuperObject *hSector)
+__inline int SECT_fn_iGetNumberOfNodesInSoundInteractionList(HIE_tdxHandleToSuperObject hSector)
 {
 	return LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfSectorsInSoundInteraction);
 }

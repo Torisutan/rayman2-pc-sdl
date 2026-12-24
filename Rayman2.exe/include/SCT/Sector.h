@@ -101,7 +101,7 @@ typedef struct SECT_tdstSector_
 #ifndef CODEWARRIOR
 static
 #endif
-__inline HIE_tdstSuperObject *SECT_GetCharacterInList(SECT_tdxHandleOfElementLstCharacter hCharacterList)
+__inline HIE_tdxHandleToSuperObject SECT_GetCharacterInList(SECT_tdxHandleOfElementLstCharacter hCharacterList)
     { return(hCharacterList->hPointerOfCharacter); }
 
 #define C_SectorMinPriority 0
@@ -115,13 +115,13 @@ __inline HIE_tdxHandleToSuperObject SECT_GetSectorInCollisionList(SECT_tdxHandle
 #ifndef CODEWARRIOR
 static
 #endif
-__inline HIE_tdstSuperObject *SECT_GetSectorInActivityList(SECT_tdxHandleOfElementLstActivityInteraction hActivityList)
+__inline HIE_tdxHandleToSuperObject SECT_GetSectorInActivityList(SECT_tdxHandleOfElementLstActivityInteraction hActivityList)
     { return(hActivityList->hPointerOfSectorSO); }
 
 #ifndef CODEWARRIOR
 static
 #endif
-__inline HIE_tdstSuperObject *SECT_GetSectorInGraphicList(SECT_tdxHandleOfElementLstGraphicInteraction hGraphicList)
+__inline HIE_tdxHandleToSuperObject SECT_GetSectorInGraphicList(SECT_tdxHandleOfElementLstGraphicInteraction hGraphicList)
     { return(hGraphicList->hPointerOfSectorSO); }
 
 #ifndef CODEWARRIOR
@@ -133,7 +133,7 @@ __inline char SCT_fn_wGetModeInGraphicList(SECT_tdxHandleOfElementLstGraphicInte
 #ifndef CODEWARRIOR
 static
 #endif
-__inline HIE_tdstSuperObject *SECT_GetSectorInSoundList(SECT_tdxHandleOfElementLstSoundInteraction hSoundList)
+__inline HIE_tdxHandleToSuperObject SECT_GetSectorInSoundList(SECT_tdxHandleOfElementLstSoundInteraction hSoundList)
     { return(hSoundList->hPointerOfSectorSO); }
 
 #ifndef CODEWARRIOR
@@ -157,13 +157,13 @@ __inline SND_tdxHandleToSoundEvent SCT_fn_uGetSoundEventInSoundEventList(SCT_tdx
 #ifndef CODEWARRIOR
 static
 #endif
-__inline char SECT_cGetCounterInSector(HIE_tdstSuperObject *_hSector)
+__inline char SECT_cGetCounterInSector(HIE_tdxHandleToSuperObject _hSector)
 	{ return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->cCounter; }
 
 #ifndef CODEWARRIOR
 static
 #endif
-__inline SECT_tdxHandleOfElementLstCharacter SECT_fn_hGetFirstCharListInSector(HIE_tdstSuperObject *_hSector)
+__inline SECT_tdxHandleOfElementLstCharacter SECT_fn_hGetFirstCharListInSector(HIE_tdxHandleToSuperObject _hSector)
     { return(LST2_M_DynamicGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfCharacters)); }
 
 #ifndef CODEWARRIOR
@@ -187,7 +187,7 @@ __inline SECT_tdxHandleOfElementLstCollisionInteraction SECT_fn_hGetNextCollisio
 #ifndef CODEWARRIOR
 static
 #endif
-__inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetFirstActivityNodeInActivityList(HIE_tdstSuperObject *_hSector)
+__inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetFirstActivityNodeInActivityList(HIE_tdxHandleToSuperObject _hSector)
     { return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInActivityInteraction)); }
 
 #ifndef CODEWARRIOR
@@ -196,7 +196,7 @@ static
 __inline SECT_tdxHandleOfElementLstActivityInteraction SECT_fn_hGetNextActivityNodeInActivityList(SECT_tdxHandleOfElementLstActivityInteraction _hActNode)
     { return(LST2_M_StaticGetNextElement( _hActNode)); }
 
-static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetFirstGraphicNodeInGraphicList(HIE_tdstSuperObject *_hSector)
+static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetFirstGraphicNodeInGraphicList(HIE_tdxHandleToSuperObject _hSector)
 {
   return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInGraphicInteraction));
 }
@@ -206,7 +206,7 @@ static __inline SECT_tdxHandleOfElementLstGraphicInteraction SECT_fn_hGetNextGra
   return(LST2_M_StaticGetNextElement( _GraphicNode));
 }
 
-static __inline SECT_tdxHandleOfElementLstSoundInteraction SECT_fn_hGetFirstSoundNodeInSoundList(HIE_tdstSuperObject *_hSector)
+static __inline SECT_tdxHandleOfElementLstSoundInteraction SECT_fn_hGetFirstSoundNodeInSoundList(HIE_tdxHandleToSuperObject _hSector)
 {
   return(LST2_M_StaticGetFirstElement( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSector))->stListOfSectorsInSoundInteraction));
 }

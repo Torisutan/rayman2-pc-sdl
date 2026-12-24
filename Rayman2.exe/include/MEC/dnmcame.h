@@ -29,9 +29,9 @@ void CAM_fn_vComputeCameraSystemAxis
 
 DNM_tdstDynamics * __cdecl DNM_p_stDynamicsCameraMechanics(
     DNM_tdstDynamics *_p_stDynamics,
-    HIE_tdstSuperObject *_hSupObj,
+    HIE_tdxHandleToSuperObject _hSupObj,
     DNM_tdstParsingDatas *_p_stParsingDatas,
-    void *_h_MecIdCard,
+    DNM_tdxHandleToMecIdentityCard _h_MecIdCard,
     MTH_tdxReal _xDT);
 
 /* 0x00433390 */

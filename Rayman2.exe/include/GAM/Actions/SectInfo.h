@@ -28,20 +28,20 @@ extern CPA_EXPORT void fn_vSectInfoDesinit(struct tdstEngineObject_ *p_stObject,
 extern CPA_EXPORT void fn_vSectInfoCopyClone(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
 
 /* 0x00419B90 */
-extern CPA_EXPORT HIE_tdstSuperObject * fn_h_SectInfoGetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo);
+extern CPA_EXPORT HIE_tdxHandleToSuperObject fn_h_SectInfoGetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo);
 
-void __cdecl fn_vSectInfoSetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo,HIE_tdstSuperObject *hCurrentSector);
+void __cdecl fn_vSectInfoSetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo,HIE_tdxHandleToSuperObject hCurrentSector);
 
-extern CPA_EXPORT HIE_tdstSuperObject * GAM_fn_hGetCurrentSector(HIE_tdstSuperObject * _hCharacter);
+extern CPA_EXPORT HIE_tdxHandleToSuperObject GAM_fn_hGetCurrentSector(HIE_tdxHandleToSuperObject _hCharacter);
 
-extern CPA_EXPORT void fn_vInsertObjectInSectorList(HIE_tdstSuperObject * hSector,HIE_tdstSuperObject * hCharacter);
+extern CPA_EXPORT void fn_vInsertObjectInSectorList(HIE_tdxHandleToSuperObject hSector,HIE_tdxHandleToSuperObject hCharacter);
 /* 0x00412810 */
-extern CPA_EXPORT void fn_vRemoveObjectInSectorList(HIE_tdstSuperObject * hCharacter);
+extern CPA_EXPORT void fn_vRemoveObjectInSectorList(HIE_tdxHandleToSuperObject hCharacter);
 /* 0x00412670 */
 struct MTH3D_tdstVector_;
-extern CPA_EXPORT void fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject * hCharacter,struct MTH3D_tdstVector_ * hPosition);
+extern CPA_EXPORT void fn_vSectInfoInitForSingleCharacter(HIE_tdxHandleToSuperObject hCharacter,struct MTH3D_tdstVector_ * hPosition);
 /* 0x004128D0 */
-extern CPA_EXPORT void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject * _hCharacter);
+extern CPA_EXPORT void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdxHandleToSuperObject _hCharacter);
 
 extern HIE_tdstSuperObject * g_hCharacterLauchingSoundEvents;
 

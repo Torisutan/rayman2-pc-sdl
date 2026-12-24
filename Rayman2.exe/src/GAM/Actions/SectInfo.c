@@ -66,7 +66,7 @@ void __cdecl fn_vSectInfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest, st
 #include "GAM/Objinit.h"
 #include "MMG/Specif/PC_SNAReloc.h"
 
-void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter);
+void __cdecl fn_vInsertLightInSectorList(HIE_tdxHandleToSuperObject hSector, HIE_tdxHandleToSuperObject hCharacter);
 
 unsigned long __cdecl fn_ulSectInfoSizeOf(void)
 {

@@ -42,7 +42,7 @@ static SndBool		g_bWorkingTheme=FALSE;
 static active_theme	g_stTheme;
 
 #include "SND/sndplay.h"
-void raj_soundparam_theme(active_theme* theme, struct _SoundParam* par);
+void raj_soundparam_theme(active_theme* theme, SoundParam* par);
 #include "SNX/errSnd.h"
 #include "SND/Specif/PC_Sound3d.h"
 

@@ -456,7 +456,7 @@ void fn_vCreateGameViewPortCamera(void)
 
 unsigned char g_bChangeMapRequested=0;
 
-void fn_vInitAveragePositionDatasIfNecessary(struct tdstCineinfo_ * _hCineinfo);
+void fn_vInitAveragePositionDatasIfNecessary(MS_tdxHandleToCineinfo _hCineinfo);
 
 /* 0x004054D0 */
 void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskForAutosave)

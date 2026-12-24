@@ -36,7 +36,7 @@ struct GLD_tdstViewportAttributes_;
 extern CPA_EXPORT ACP_tdxBool HIE_fn_bSendSPOToFixViewport ( struct GLD_tdstViewportAttributes_ *p_stFixViewportAttr, long _lDrawMask ) ;
 
 /* 0x0045CD30 */
-extern CPA_EXPORT struct GEO_tdstGeometricObject_ *HIE_fn_p_stGetGeometricObjectFromSuperObject( HIE_tdxHandleToSuperObject  h_SuperObject );
+extern CPA_EXPORT GEO_tdstGeometricObject *HIE_fn_p_stGetGeometricObjectFromSuperObject( HIE_tdxHandleToSuperObject  h_SuperObject );
 
 POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void);
 

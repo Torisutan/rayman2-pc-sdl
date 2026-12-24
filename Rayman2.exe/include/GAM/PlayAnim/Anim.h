@@ -27,8 +27,8 @@ extern "C"
 {
 #endif
 
-extern CPA_EXPORT void ANI_fn_vFreeze(struct HIE_tdstSuperObject_ *hSuperObjPerso);     /* 0x00494C10 */
-extern CPA_EXPORT void ANI_fn_vUnFreeze(struct HIE_tdstSuperObject_ *hSuperObjPerso);   /* 0x00494C30 */
+extern CPA_EXPORT void ANI_fn_vFreeze(HIE_tdxHandleToSuperObject hSuperObjPerso);     /* 0x00494C10 */
+extern CPA_EXPORT void ANI_fn_vUnFreeze(HIE_tdxHandleToSuperObject hSuperObjPerso);   /* 0x00494C30 */
 
 extern CPA_EXPORT tdstAnim3d * fn_p_stLoadAnimationFile(char * szFileName,struct tdstFamilyList_ *p_stFamily);
 
