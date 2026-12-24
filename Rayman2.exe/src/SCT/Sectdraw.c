@@ -146,11 +146,18 @@ void __cdecl SECT_fn_vSendFogToViewport(
 	GLI_vFogOff();
 }
 
+#if defined(_DEBUG)
+unsigned char g_ucWhatDoIDisplay = 0;
+#endif
+
 #define SCT_PC_C_xBorderEpsilon 0.01f
 
 /* 0x0044AF30 */
-long SCT_fn_lSendSectorToViewportStatic(MTH3D_tdstVector *_p_stAbsolutePositionOfCamera, struct GLD_tdstViewportAttributes_ *_p_stVpt,
-                                        HIE_tdstSuperObject *_hSprObjSector, long _lDrawMask)
+long SCT_fn_lSendSectorToViewportStatic(
+		MTH3D_tdstVector					*_p_stAbsolutePositionOfCamera,
+		struct GLD_tdstViewportAttributes_	*_p_stVpt,
+		HIE_tdxHandleToSuperObject			_hSprObjSector ,
+		long								_lDrawMask)
 {
 	SECT_tdxHandleOfSectorObject			hSectorObject;
 	MTH3D_tdstVector						*p_stBdvMinPoint;
@@ -173,6 +180,9 @@ long SCT_fn_lSendSectorToViewportStatic(MTH3D_tdstVector *_p_stAbsolutePositionO
 
 	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
 
+#if defined(_DEBUG)
+	if( (g_ucWhatDoIDisplay == 0) || (g_ucWhatDoIDisplay == 1) )
+#endif
 	{
 		GEO_tdxHandleToParallelBox hParallelBox = (GEO_tdxHandleToParallelBox) HIE_fn_hGetSuperObjectBoundingVolume(_hSprObjSector);
 
