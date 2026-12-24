@@ -36,10 +36,10 @@ is done.
   Exclusion done (2026-11-23); deletion still to do.
 - clang-cl builds every file (inline asm it rejects, prototype mismatches).
   Done (2026-11-23): 225 of 225; the clang-cl exe runs the regression (PLAN Phase 1).
-- Original engine bugs catalogued in `docs/BUGS.md` and fixed one per commit (`RAYMAN2_FIX_BUGS`).
+- Original engine bugs catalogued in `docs/BUGS.md` and fixed one per commit.
   First pass done (2026-11-23): 6 fixed, the uninitialised-read leads settled; open leads listed there.
 - Faster loading: the loading screen waited for a synchronised screen flip at every progress step.
-  Done (2026-11-23, `RAYMAN2_FAST_LOADING`): level loads 0.8-1.4 s -> 0.4 s.
+  Done (2026-11-23): level loads 0.8-1.4 s -> 0.4 s.
 - Widescreen: test the windowed/fullscreen switch, window resizing and 21:9.
 - Own icon and manifest for the modern build, so it no longer takes its resources from the GOG
   exe (the VC5 reference build keeps them, they are part of the byte match).
@@ -86,7 +86,7 @@ output of a scripted scene.
 - 64-bit x86 build.
 
 ## v0.6: frame rate decoupled from game logic
-**Done (2026-12-09), on by default (`R2_HIGH_FRAMERATE`).** The logic runs at a fixed 60 Hz step;
+**Done (2026-12-09).** The logic runs at a fixed 60 Hz step;
 the display draws between steps with actor, camera and animation positions blended, at any refresh
 rate. Port Options: vertical sync on or off, frame limit (30, 60, 90, 120, 144, unlimited).
 Particles and effects are processed once per step and not blended. The regression runs are

@@ -2,8 +2,8 @@
 
 Bugs that the retail executable itself has: uninitialised reads, NULL reads and writes, dangling
 pointers and overruns. The decompilation keeps them, so it matches retail byte for byte. This fork
-fixes them under `RAYMAN2_FIX_BUGS` (CMake `R2_FIX_BUGS`). The original code stays in the `#else`
-branch, and each site is marked `/* FIX(BUGS.md#n) */`. Scope: crashes and undefined behaviour,
+fixes them; the original code is in the tag `pre-cleanup` (there the `#else` branch of
+`RAYMAN2_FIX_BUGS`), and each site is marked `/* FIX(BUGS.md#n) */`. Scope: crashes and undefined behaviour,
 and display bugs of a retail driver that the game's other retail driver does not have (since
 10.12.2026, #17). Gameplay quirks are not touched (docs/PLAN.md, Phase 3).
 

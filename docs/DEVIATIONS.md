@@ -8,6 +8,9 @@ and its calls in `GAM/GameITF.c`, `GLI/DevVpt.c`, `MMG/Specif/PC_Init.c`, `RND/R
 `TMR/Timer.c`). They record and replay a run for the regression check (`tools/regress.py`),
 change nothing while no scenario is set, and belong to test builds only.
 
+Rows written before 24.12.2026 may name a `RAYMAN2_*` switch that no longer exists: what it switched on is
+always compiled in now (docs/PLAN.md, Cleanup).
+
 | # | Where | Change | Why |
 |---|---|---|---|
 | 1 | `GAM/Actions/MSPrtSrc.c` (`GAM_PC_fn_vMSPrtSrcSetParticuleRate`), `GAM/GameITF.c` (`GAM_PC_fn_WinMain`), `GAM/Basic.c` (`GAM_fn_vRead/WriteStringInUbiIniFile`); `RAYMAN2_LOCAL_UBIINI` | `ubi.ini` is read and written in the working directory (the game folder) instead of the Windows directory (`<windir>\Ubi.ini`, `<windir>\UbiSoft\ubi.ini`). | Current installs ship `ubi.ini` beside the exe and the Windows directory is not writable; without it the graphics DLL is not found. SDL builds use the user's folder instead unless the game folder has `portable.txt` (row 21). |

@@ -42,8 +42,15 @@ programs byte-identical; the others must leave the full run unchanged. Packages,
 
 1. Baselines of the full runs, the sound and the compiler warnings (done 24.12.2026). The warnings
    that can hide a bug were read first: BUGS.md 33 and 34.
-2. Branches of dead platforms and of the original editor.
-3. Options that every build turns on become plain code.
+2. Branches of dead platforms and of the original editor (done 24.12.2026).
+3. Options that every build turns on become plain code (done 24.12.2026): the switches below named
+   `RAYMAN2_NO_PROTECTION`, `_FIX_BUGS`, `_WIDESCREEN`, `_HIGH_RESOLUTION`, `_HIGH_FRAMERATE`,
+   `_FAST_LOADING`, `_LOCAL_UBIINI`, `_USER_FOLDER`, `_LANGUAGE_ONCE`, `_ADVANCED_SETTINGS`, `_RUMBLE`
+   and `_PERFORMANCE`, and their CMake options `R2_*`, no longer exist: what they switched on is
+   always there (the user's folders with `USE_SDL`). The sections below keep the names as history;
+   the retail branches are in the tag `pre-cleanup`. The original's switches that nothing defines
+   (debug checks, product variants, other compilers) went with them. 64-bit builds take the wide
+   level loaders without an option; `RAYMAN2_WIDE_LEVELS` stays one on 32-bit x86.
 4. DirectX 6 and the Win32 backends retire; the renderers are linked in and switchable.
 5. SDL called directly, one sound backend, strict warnings as errors on every target.
 
@@ -260,7 +267,7 @@ Each removed mechanism has a row in [DEVIATIONS.md](DEVIATIONS.md) (2-6).
     commit (the previous one is kept).
 
 ### Display: widescreen with 4:3 UI (`RAYMAN2_WIDESCREEN`)
-CMake option `R2_WIDESCREEN` (on); VC5 reference: `tools/build_ref.py --define RAYMAN2_WIDESCREEN`.
+Always compiled in since 24.12.2026.
 - **Goal.** At a mode wider than 4:3 the 3D view widens (Hor+) and every UI element keeps its 4:3
   proportions inside a centred 4:3 band. At 4:3, and taller (5:4), nothing changes (k = 1).
 - **Ratio.** Computed from the resolution, never configured: k = (height / width) / 0.75 in
@@ -358,7 +365,7 @@ directories, the game folder's files are copied once, Windows moves too (29.11.2
   sandbox not written. Portable mode: suites unchanged (Phase 5, "Levels play on Linux").
 
 ### Display: high resolutions (`RAYMAN2_HIGH_RESOLUTION`; started 29.11.2026)
-CMake option `R2_HIGH_RESOLUTION` (on); VC5 reference: `tools/build_ref.py --define RAYMAN2_HIGH_RESOLUTION`.
+Always compiled in since 24.12.2026.
 - **Goal.** The game starts in the ini's mode up to 3840 x 2160 (4K), with the ini's `x 32` or
   `x 16`.
 - **Step 1 (done 29.11.2026).** The renderers list 16-bit modes only; `GLI_fn_lChooseDisplayMode`
@@ -373,7 +380,7 @@ CMake option `R2_HIGH_RESOLUTION` (on); VC5 reference: `tools/build_ref.py --def
   band/HUD.
 
 ### Loading screen: bounded refresh rate (`RAYMAN2_FAST_LOADING`)
-CMake option `R2_FAST_LOADING` (on); VC5 reference: `tools/build_ref.py --define RAYMAN2_FAST_LOADING`.
+Always compiled in since 24.12.2026.
 - **Cause.** `VIG_fn_vAddToProgressBar` redraws the loading screen whenever the bar moves by more than
   1/50 of its width: `VIG_fn_vDisplayBarToVignette` copies the vignette to the back buffer and
   waits for a synchronised flip (`GLD_bFlipDeviceWithSynchro`), up to ~50 times per load.
@@ -2007,7 +2014,7 @@ its condition.
 | `OPTIMIZED_FOR_MMX_WITH_ASM` | feature | the linked sound drivers' MMX asm objects (`WAVMWBVR.dll/src/mixer/mix*.asm`, `APMmxBVR.dll/src/mmx/mmx*.asm`), set only on request (CMake `R2_SND_MMX_ASM`, 32-bit x86 MSVC / clang-cl, for comparison); by default and on every other target their C branches `src/mixer/sndmix_pc.c`, `src/mmx/sndadpcm_mmx_pc.c` |
 | `FILE_MODE_C_WIN95` | feature | Win32 API for level data files, ini files and MMG memory; set in `SND/snddef.h` unless `GAMECONSOLE`, `USE_SDL` or `RAYMAN2_C_RUNTIME`; C runtime otherwise |
 | `RAYMAN2_C_RUNTIME` | fork | takes the C runtime branches on Windows too, to check them against the regression run (CMake `R2_C_RUNTIME`) |
-| `RAYMAN2_WIDE_LEVELS` | fork | level data read at the retail layout for wide pointers ("64-bit data"): on x86 a check beside the PC's relocated load, on `WIN64` and x86_64 `LINUX` the only load path once the loaders exist (CMake `R2_WIDE_LEVELS`) |
+| `RAYMAN2_WIDE_LEVELS` | fork | level data read at the retail layout for wide pointers ("64-bit data"): always on for the 64-bit targets, their only load path; on 32-bit x86 the CMake option `R2_WIDE_LEVELS` (off) |
 | `_DLL_COMPILATION_MODE` | feature (original) | sound drivers as DLLs bound by name (`snddll.c`), the retail PC form; set by default. CMake `R2_SND_LINKED` leaves it unset and links `WAVMWBVR` and `APMmxBVR` in (Sound, item 11) |
 | `DISABLE_MPEG`, `DISABLE_MIDI`, `DISABLE_CD`, `DISABLE_RECORD` | feature (original) | sound modules without a driver; set with `R2_SND_LINKED` (retail binds none of them either) |
 
@@ -2093,7 +2100,7 @@ that adds an unrelated `WaitForSingleObject` would silently reach the SDL semaph
 on include order.
 - No linked-in driver takes the name `GliOGL`: GOG ships a `GliOGLvf.dll`, which a linked-in
   driver of that name would shadow.
-- The fork's own options keep the `RAYMAN2_` prefix (`RAYMAN2_WIDESCREEN`, `RAYMAN2_FIX_BUGS`, ...),
+- The fork's own options keep the `RAYMAN2_` prefix (`RAYMAN2_REGRESS`, `RAYMAN2_DREAMCAST_LEVELS`, ...),
   so a fork option and a platform choice are told apart by name.
 
 **Backend library (decided 2026-11-24): SDL3 for the PCs** (Windows, Linux, later macOS) and
