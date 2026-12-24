@@ -24,6 +24,9 @@
  *     draws t of the way from the previous step (default 1, REGRESS_fn_bGetBlendFactor);
  *     R2_REGRESS_STEPS=N runs N steps in every display frame (as a display slower than the
  *     step), which must leave every line unchanged as well;
+ *   - R2_REGRESS_MODE="FRAME:SLOT[,FRAME:SLOT...]" asks for the display mode SLOT (0: 640 x 480,
+ *     1: 800 x 600, 2: 1024 x 768) at that frame of every level, as the options menu's script does
+ *     (GLI_fn_lRequestNewDisplayMode): the driver is closed and opened again;
  *
  * Output (R2_REGRESS_OUT): one line per frame, "frame hash field=value ...", the state the previous
  * frame left: engine structure fields (no pointers, handles or real-time counts), main actor
@@ -61,6 +64,7 @@
 #include "TMR/Timer.h"
 #include "INO/INO.h"
 #include "GLI/Specif/PC_Globals.h"
+#include "GLI/Specif/InitRast.h"
 #include "AI.h"
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
@@ -79,6 +83,7 @@ extern long __cdecl GAM_PC_fn_lGetSaveSlotId(long lSlotId);           /* GAM/Gam
 #define REGRESS_C_lMaxPath         260   /* a path from the environment (MAX_PATH on Windows) */
 #define REGRESS_C_lMaxLevels       128   /* names in a sweep's R2_REGRESS_LEVEL */
 #define REGRESS_C_lMaxLevelList    (REGRESS_C_lMaxLevels * _MAX_NAME_LEVEL)
+#define REGRESS_C_lMaxModes        16    /* display modes in R2_REGRESS_MODE */
 #define REGRESS_C_lStartTimeout    3600  /* frames from a request to the level's first frame */
 
 typedef struct REGRESS_tdstScriptLine_
@@ -110,6 +115,8 @@ static int            gs_bRequested;
 static long           gs_lLevelStart = -1;        /* gs_ulFrame of the level's first frame */
 static REGRESS_tdstScriptLine gs_a_stScript[REGRESS_C_ulMaxScriptLines];
 static int            gs_iNbScript;
+static struct { long lFrame; long lSlot; } gs_a_stMode[REGRESS_C_lMaxModes];   /* R2_REGRESS_MODE */
+static int            gs_iNbMode;
 static INO_fn_wMethod gs_a_pfnRealRead[INO_C_wNbMaxDevice];
 
 static const struct { const char *szName; unsigned char ucCode; } s_a_stKeyName[] = {
@@ -208,6 +215,22 @@ static void fn_vReadLevels(void)
     }
 }
 
+/* R2_REGRESS_MODE: FRAME:SLOT pairs separated by commas. */
+static void fn_vReadModes(void)
+{
+    char  szList[REGRESS_C_lMaxPath];
+    char *szTok;
+    if (!fn_bEnv("R2_REGRESS_MODE", szList, sizeof(szList))) {
+        return;
+    }
+    for (szTok = strtok(szList, ","); szTok != NULL && gs_iNbMode < REGRESS_C_lMaxModes; szTok = strtok(NULL, ",")) {
+        if (sscanf(szTok, "%ld:%ld", &gs_a_stMode[gs_iNbMode].lFrame, &gs_a_stMode[gs_iNbMode].lSlot) == 2
+            && gs_a_stMode[gs_iNbMode].lSlot >= 0 && gs_a_stMode[gs_iNbMode].lSlot <= 2) {
+            gs_iNbMode++;
+        }
+    }
+}
+
 int __cdecl REGRESS_fn_bActive(void)
 {
     char szBuf[REGRESS_C_lMaxPath];
@@ -223,6 +246,7 @@ int __cdecl REGRESS_fn_bActive(void)
         return 0;
     }
     fn_vReadLevels();
+    fn_vReadModes();
     if (fn_bEnv("R2_REGRESS_SLOT", szBuf, sizeof(szBuf))) {
         gs_ulSlot = (unsigned long)atol(szBuf);
     }
@@ -864,6 +888,17 @@ static void fn_vScenario(void)
     }
 }
 
+/* The display modes of R2_REGRESS_MODE due at this frame of the level */
+static void fn_vRequestMode(void)
+{
+    int i;
+    for (i = 0; gs_lLevelStart >= 0 && i < gs_iNbMode; i++) {
+        if ((long)gs_ulFrame - gs_lLevelStart == gs_a_stMode[i].lFrame) {
+            GLI_fn_lRequestNewDisplayMode(gs_a_stMode[i].lSlot);
+        }
+    }
+}
+
 void __cdecl REGRESS_fn_vBeforeFrame(void)
 {
     if (!REGRESS_fn_bActive()) {
@@ -883,6 +918,7 @@ void __cdecl REGRESS_fn_vBeforeFrame(void)
         }
     }
     fn_vScenario();
+    fn_vRequestMode();
     fn_vHookDevices();
     fn_vHookDriver();
     gs_ulFrame++;
