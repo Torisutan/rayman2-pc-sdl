@@ -1,7 +1,5 @@
 #include "SNDinc.h"
 
-#ifndef NO_ACP_SOUND
-
 #if defined(_DLL_COMPILATION_MODE)
 #include "snddll.h"
 #endif
@@ -542,5 +540,3 @@ void FUN_10007e50(SND_tdhVirtualModule hModule,long lNbVoices)
 {
 	hModule->lNbVoices = lNbVoices;
 }
-
-#endif

@@ -3,68 +3,6 @@
 
 #define MTH_OPTIMIZE
 
-#ifdef MTH_NO_OPTIMIZE
-#pragma message ("*** MTH : Warning MTH_OPTMIZE has been removed!")
-#undef MTH_OPTIMIZE
-#endif
-
-#ifdef MTH_LOW
-
-#ifdef MTH_MEDIUM
-#pragma message ("*** MTH : Precision conflict ! MTH_MEDIUM Disable")
-#undef MTH_MEDIUM
-#endif
-
-#ifdef MTH_HIGH
-#pragma message ("*** MTH : Precision conflict ! MTH_HIGH Disable")
-#undef MTH_HIGH
-#endif
-
-#pragma message ("*** MTH : Precision set to MTH_LOW")
-#define MTH_PrecisionFound
-
-#endif
-
-#ifdef MTH_MEDIUM
-
-#ifdef MTH_LOW
-#pragma message ("*** MTH : Precision conflict ! MTH_LOW Disable")
-#undef MTH_LOW
-#endif
-
-#ifdef MTH_HIGH
-#pragma message ("*** MTH : Precision conflict ! MTH_HIGH Disable")
-#undef MTH_HIGH
-#endif
-
-#pragma message ("*** MTH : Precision set to MTH_MEDIUM")
-#define MTH_PrecisionFound
-
-#endif
-
-#ifdef MTH_HIGH
-
-#ifdef MTH_LOW
-#pragma message ("*** MTH : Precision conflict ! MTH_LOW Disable")
-#undef MTH_LOW
-#endif
-
-#ifdef MTH_MEDIUM
-#pragma message ("*** MTH : Precision conflict ! MTH_MEDIUM Disable")
-#undef MTH_MEDIUM
-#endif
-
-#pragma message ("*** MTH : Precision set to MTH_HIGH")
-#define MTH_PrecisionFound
-
-#endif
-
-#ifndef  MTH_PrecisionFound
-
-#define MTH_MEDIUM
-
-#endif
-
 #define MTH_UNKOWN_DEV
 
 #ifdef _MSC_VER
@@ -74,10 +12,6 @@
 #endif
 
 #ifdef VISUAL
-#undef MTH_UNKOWN_DEV
-#define MTH_PC_DEV
-#endif
-#ifdef WATCOM
 #undef MTH_UNKOWN_DEV
 #define MTH_PC_DEV
 #endif
@@ -93,7 +27,7 @@
 
 #ifdef MTH_UNKOWN_DEV
 #pragma message ("*** MTH : !! ALERT !! Alien Target Machine Found (Unkown Target) !")
-#pragma message ("***  VISUAL NOR WATCOM is defined ! Check your makefile please !")
+#pragma message ("***  VISUAL is not defined ! Check your makefile please !")
 #define MTH_RealIsFloat
 #define NO_ASSEMBLY_IN_GLI
 #endif
@@ -142,10 +76,6 @@
 #define MTH_M_lInterpretFloatAsLong(a)  (*((long*)&(a)))
 #define MTH_M_ulInterpretFloatAsLong(a) (*((unsigned long*)&(a)))
 #endif /* LINUX */
-
-#ifdef MTH_PC_FINAL
-#define MTH_RealIsFloat
-#endif
 
 #define MTH_CALL
 

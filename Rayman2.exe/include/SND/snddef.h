@@ -11,8 +11,6 @@
 #include <string.h>
 #include <memory.h>
 
-#if !defined(GENERIC)
-
 #if defined(_DLL_COMPILATION_MODE)
 /* the supervisor is the debug driver DLL's: the linked drivers (64-bit, LINUX) have none
    (docs/DEVIATIONS.md 101) */
@@ -20,20 +18,6 @@
 #endif /* _DLL_COMPILATION_MODE */
 
 #define NB_MICRO_MAX 2
-
-#endif
-
-#ifdef GENERIC
-
-#define SND_BINARY_VERSION
-#define DISABLE_ADPCM
-#define DISABLE_MPEG
-#define DISABLE_SEQUENCE
-#define DISABLE_CD
-#define DISABLE_SNDSTRM
-#define SND_DISPLAY_ERROR_MESSAGE
-
-#endif
 
 #if !defined(SND_SCRIPT_VERSION) && !defined(SND_HYBRID_VERSION) && !defined(SND_BINARY_VERSION)
 #define SND_HYBRID_VERSION
@@ -63,32 +47,12 @@
    the SDL backend or RAYMAN2_C_RUNTIME asks for the C runtime */
 #if !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
 #define FILE_MODE_C_WIN95
-#if (defined(_MSC_VER) && !defined(VISUAL))     || (defined(__WACTOMC__) && !defined(WATCOM))
+#if defined(_MSC_VER) && !defined(VISUAL)
 #pragma message("Macros definitions are not homogenious")
 #endif
 #endif
 
 #define M_SET_ALIGNMENT 4
-
-#ifdef NO_ACP
-#undef NO_ACP_SCRIPT
-#define NO_ACP_SCRIPT
-#undef NO_ACP_MEMORY
-#define NO_ACP_MEMORY
-#undef NO_ACP_ERROR
-#define NO_ACP_ERROR
-#endif
-
-#ifdef NO_ACP_SOUND
-#define NO_ACP_SCRIPT
-#define NO_ACP_MEMORY
-#define NO_ACP_ERROR
-#define NO_ACP_LDBIN
-#define DISABLE_MPEG
-#define DISABLE_MIDI
-#define DISABLE_CD
-#define DISABLE_WAVE
-#endif
 
 #ifdef NO_ACP_ERROR
 #undef NO_ACP_MEMORY
@@ -105,12 +69,10 @@ typedef struct _SND_tdstInitStruct
         void *hProcessInstance;
         HWND hMainWindow;
         void *hMutexDX;
-#elif !defined(GENERIC)
+#else
         HINSTANCE hProcessInstance;
         HWND hMainWindow;
         HANDLE hMutexDX;
-#else
-        int bidon;
 #endif
 
 } SND_tdstInitStruct;

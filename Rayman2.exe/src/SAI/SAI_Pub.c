@@ -35,8 +35,6 @@ unsigned char SAI_fn_bInsertMTHRealInTable(void *_p_vValue, SAI_tdeFlags _eFlags
 {
  #if defined(MTH_RealIsFloat)
  return(SAI_fn_bInsertFloatInTable(_p_vValue,_eFlags));
- #elif defined(MTH_RealIsDouble)
- return(SAI_fn_bInsertDoubleInTable(_p_vValue,_eFlags));
  #else
  #error Unknown MTH_tdxReal define
  #endif
@@ -47,8 +45,6 @@ unsigned char SAI_fn_bInsertMTHVectorInTable(void *_p_vValue, SAI_tdeFlags _eFla
 {
  #if defined(MTH_RealIsFloat)
  return(SAI_fn_bInsertArrayInTable(_p_vValue,3*4,_eFlags));
- #elif defined(MTH_RealIsDouble)
- return(SAI_fn_bInsertArrayInTable(_p_vValue,3*8,_eFlags));
  #else
  #error Unknown MTH_tdxReal define
  #endif

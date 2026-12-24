@@ -1,7 +1,5 @@
 #include "SNDinc.h"
 
-#ifndef NO_ACP_SOUND
-
 #if defined(_DLL_COMPILATION_MODE)
 #include "snddll.h"
 #endif
@@ -129,5 +127,3 @@ long SND_pc_fn_lCloseMixerVolume(void)
 	}
 	return 0;
 }
-
-#endif

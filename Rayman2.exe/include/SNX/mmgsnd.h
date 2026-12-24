@@ -14,11 +14,6 @@
 extern "C" {
 #endif
 
-#ifdef MEM_USE_ACP
-#include "MMG.h"
-#include "cpa_expt.h"
-#endif
-
 #undef __MEMSND_EXTERN
 #ifdef __DeclareGlobalVariableMmgSnd_h__
 #define __MEMSND_EXTERN

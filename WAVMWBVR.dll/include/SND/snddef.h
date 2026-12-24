@@ -11,28 +11,12 @@
 #include <string.h>
 #include <memory.h>
 
-#if !defined(GENERIC)
-
 #if defined(_DLL_COMPILATION_MODE)
 #define SUPERVISATER
 #endif
 
 #define SND_DISPLAY_ERROR_MESSAGE
 #define NB_MICRO_MAX 2
-
-#endif
-
-#ifdef GENERIC
-
-#define SND_BINARY_VERSION
-#define DISABLE_ADPCM
-#define DISABLE_MPEG
-#define DISABLE_SEQUENCE
-#define DISABLE_CD
-#define DISABLE_SNDSTRM
-#define SND_DISPLAY_ERROR_MESSAGE
-
-#endif
 
 #if !defined(SND_SCRIPT_VERSION) && !defined(SND_HYBRID_VERSION) && !defined(SND_BINARY_VERSION)
 #define SND_HYBRID_VERSION
@@ -62,32 +46,12 @@
    the same condition as the exe's SND/snddef.h, so a sound file handle means the same in both */
 #if !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
 #define FILE_MODE_C_WIN95
-#if (defined(_MSC_VER) && !defined(VISUAL))     || (defined(__WACTOMC__) && !defined(WATCOM))
+#if defined(_MSC_VER) && !defined(VISUAL)
 #pragma message("Macros definitions are not homogenious")
 #endif
 #endif
 
 #define M_SET_ALIGNMENT 4
-
-#ifdef NO_ACP
-#undef NO_ACP_SCRIPT
-#define NO_ACP_SCRIPT
-#undef NO_ACP_MEMORY
-#define NO_ACP_MEMORY
-#undef NO_ACP_ERROR
-#define NO_ACP_ERROR
-#endif
-
-#ifdef NO_ACP_SOUND
-#define NO_ACP_SCRIPT
-#define NO_ACP_MEMORY
-#define NO_ACP_ERROR
-#define NO_ACP_LDBIN
-#define DISABLE_MPEG
-#define DISABLE_MIDI
-#define DISABLE_CD
-#define DISABLE_WAVE
-#endif
 
 #ifdef NO_ACP_ERROR
 #undef NO_ACP_MEMORY
@@ -96,8 +60,6 @@
 
 #define SND_C_RES_FANTOME_PTR NULL
 #define SND_C_RES_FANTOME_ID -1
-
-#if !defined(GENERIC)
 
 #if defined(USE_SDL)
 /* SDL backend (sdl_sndwave.c): locks, events and the output device are its objects; the PCM format
@@ -134,17 +96,12 @@
 #define SND_pc_tdulMessageParam			WPARAM
 #define SND_pc_tdlMessageParam			LPARAM
 #endif /* USE_SDL */
-#endif
 
 typedef struct _SND_tdstInitStruct
 {
-#if !defined(GENERIC)
         SND_PC_tdhInstance hProcessInstance;
         SND_PC_tdhWindow hMainWindow;
         SND_PC_tdhLock hMutexDX;
-#else
-        int bidon;
-#endif
 
 } SND_tdstInitStruct;
 
@@ -154,8 +111,6 @@ typedef struct _SND_tdstInitStruct
 
 #define SND_CALL WINAPI
 #endif
-
-#if !defined(GENERIC)
 
 #if defined(USE_SDL)
 /* SDL backend (sdl_sndwave.c): output device, locks, events, the voice-end callback thread, timing and
@@ -258,7 +213,6 @@ typedef struct _SND_tdstInitStruct
 #define SND_pc_M_vErrorBox(szText,szCaption)	MessageBoxA(NULL,(szText),(szCaption),0)
 #define SND_PC_M_vBreak()						DebugBreak()
 #endif /* USE_SDL */
-#endif
 
 typedef unsigned long tdxId;
 

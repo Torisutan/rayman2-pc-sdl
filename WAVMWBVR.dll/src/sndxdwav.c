@@ -12,7 +12,6 @@
 
 #include "SNDinc.h"
 
-#ifndef NO_ACP_SOUND
 #if defined(_DLL_COMPILATION_MODE)
 #include "snddll.h"
 #else
@@ -380,5 +379,3 @@ SndBool SND_fn_bSetResourceStaticVolumeSxdWave(tduRefRes res,unsigned char ucVol
 {
 	return FUN_1000aef0(res,ucVolume);
 }
-
-#endif

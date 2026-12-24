@@ -1,6 +1,5 @@
 #include "SNDinc.h"
 
-#ifndef NO_ACP_SOUND
 #if defined(_DLL_COMPILATION_MODE)
 #include "snddll.h"
 #else
@@ -2173,5 +2172,3 @@ unsigned char	SND_pc_a45E10_849[8];
 unsigned char	SND_pc_a4DE40_7192[0x200];
 unsigned char	SND_pc_a4E060[0x20];
 unsigned char	SND_pc_a81038_0[8];
-
-#endif

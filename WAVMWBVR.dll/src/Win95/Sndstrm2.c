@@ -12,7 +12,6 @@
 
 #include "SNDinc.h"
 
-#ifndef NO_ACP_SOUND
 #if defined(_DLL_COMPILATION_MODE)
 #include "snddll.h"
 #else
@@ -407,5 +406,3 @@ SndBool FUN_10006840(tduRefRes res,unsigned char ucVolume)
 	res.pstPtr->ucVolume = ucVolume;
 	return TRUE;
 }
-
-#endif

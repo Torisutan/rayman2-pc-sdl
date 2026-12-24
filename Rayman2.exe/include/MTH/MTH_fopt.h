@@ -12,71 +12,23 @@
 
 #define MTH_M_xQuickDiv MTH_M_xDivLow
 
-#ifdef MTH_LOW
-#define MTH_M_xDivOpt MTH_M_xDivLow
-#endif
-#ifdef MTH_MEDIUM
 #define MTH_M_xDivOpt MTH_M_xDivMedium
-#endif
-#ifdef MTH_HIGH
-#define MTH_M_xDivOpt MTH_M_xDivHigh
-#endif
 
 #define MTH_M_xQuickSqrt MTH_M_xSqrtLow
 
-#ifdef MTH_LOW
-#define MTH_M_xSqrtOpt MTH_M_xSqrtLow
-#endif
-#ifdef MTH_MEDIUM
 #define MTH_M_xSqrtOpt MTH_M_xSqrtMedium
-#endif
-#ifdef MTH_HIGH
-#define MTH_M_xSqrtOpt MTH_M_xSqrtHigh
-#endif
 
 #define MTH_M_xQuickInvSqrt MTH_M_xInvSqrtLow
 
-#ifdef MTH_LOW
-#define MTH_M_xInvSqrtOpt MTH_M_xInvSqrtLow
-#endif
-#ifdef MTH_MEDIUM
 #define MTH_M_xInvSqrtOpt MTH_M_xInvSqrtMedium
-#endif
-#ifdef MTH_HIGH
-#define MTH_M_xInvSqrtOpt MTH_M_xInvSqrtHigh
-#endif
 
 #define MTH_M_xQuickInv MTH_M_xInvLow
 
-#ifdef MTH_LOW
-#define MTH_M_xInvOpt MTH_M_xInvLow
-#endif
-#ifdef MTH_MEDIUM
 #define MTH_M_xInvOpt MTH_M_xInvMedium
-#endif
-#ifdef MTH_HIGH
-#define MTH_M_xInvOpt MTH_M_xInvHigh
-#endif
 
-#ifdef MTH_LOW
-#define MTH_M_xRealToLongRoundOpt MTH_M_xRealToLongRoundLow
-#endif
-#ifdef MTH_MEDIUM
 #define MTH_M_xRealToLongRoundOpt MTH_M_xRealToLongRoundMedium
-#endif
-#ifdef MTH_HIGH
-#define MTH_M_xRealToLongRoundOpt MTH_M_xRealToLongRoundHigh
-#endif
 
-#ifdef MTH_LOW
-#define MTH_M_xRealToLongOpt MTH_M_xRealToLongLow
-#endif
-#ifdef MTH_MEDIUM
 #define MTH_M_xRealToLongOpt MTH_M_xRealToLongMedium
-#endif
-#ifdef MTH_HIGH
-#define MTH_M_xRealToLongOpt MTH_M_xRealToLongHigh
-#endif
 
 #define MTH_M_xRealToLongRoundLow       MTH_fn_fFloat2LongRoundOpt
 
@@ -126,25 +78,9 @@
 #define MTH_M_xInvSqrtHigh( A )         \
                 ( MTH_C_ONE / (float) sqrt((double) (A)) )
 
-#ifdef MTH_LOW
 #define MTH_M_vInit()                   \
  {   MTH_fn_vInit();                    \
   }
-#endif
-
-#ifdef MTH_MEDIUM
-#define MTH_M_vInit()                   \
- {   MTH_fn_vInit();                    \
-  }
-
-#endif
-
-#ifdef MTH_HIGH
-#define MTH_M_vInit()                   \
- {   MTH_fn_vInit();                    \
-  }
-
-#endif
 
 /* The x87 inline assembly is the PC branch; MTH_C_DEV targets take the C forms (docs/PLAN.md) */
 #ifndef MTH_C_DEV

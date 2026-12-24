@@ -1,7 +1,7 @@
 #ifndef _SNDTYPE_H_
 #define _SNDTYPE_H_
 
-#if (defined(__cplusplus)&& !defined(CPA_ForceCplusplus))
+#if defined(__cplusplus)
 extern "C" {
 #endif
 
@@ -305,7 +305,7 @@ typedef const char * (*tdpfnResNameCallback)(unsigned long);
 #pragma pack(pop)
 #endif
 
-#if (defined(__cplusplus)&& !defined(CPA_ForceCplusplus))
+#if defined(__cplusplus)
 }
 #endif
 

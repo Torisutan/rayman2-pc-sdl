@@ -1,7 +1,5 @@
 #include "SNDinc.h"
 
-#ifndef NO_ACP_SOUND
-
 #if defined(_DLL_COMPILATION_MODE)
 #include "snddll.h"
 #endif
@@ -358,5 +356,3 @@ int SND_pc_fn_iCreateTransitionLock(SND_tdstInitStruct *pInitStruct)
 	SND_pc_hTransMutex = SND_PC_M_hCreateLock(FALSE);
 	return SND_pc_hTransMutex ? C_INIT_OK : C_INIT_FAILED;
 }
-
-#endif
