@@ -1,7 +1,6 @@
 #ifndef __MMG_SPECIF_PC_SNAFILE_H__
 #define __MMG_SPECIF_PC_SNAFILE_H__
 
-#include "MMG/Specif/PC_Stub.h"
 #include "SND/snddef.h"
 #ifndef FILE_MODE_C_WIN95
 /* Level data files on the C runtime's streams (MMG/SNA_file.c). The values keep the Win32

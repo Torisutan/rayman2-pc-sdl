@@ -14,12 +14,6 @@
 #include "MMG/Specif/PC_SnaFile.h"
 #include "MMG/Specif/PC_Init.h"
 
-#define SNA_g_ucErrorMode       SNA_g_lProtectionGate
-
-void * SNA_g_pErrorFrame1; /* 0x00510E1C */
-
-void * SNA_g_pErrorFrame2; /* 0x00510C5C */
-
 /* 0x00450A00 */
 void __cdecl SNA_fn_vInitFile(unsigned char _ucFlags, void *_p_stFile)
 {
@@ -93,7 +87,7 @@ unsigned char __cdecl SNA_fn_bFClose(void *_p_stFile)
     long bOk;
 
     p_stStream->ucCarryUsed = 0;
-        bOk = SNA_PC_M_bCloseFile(p_stStream->hFile);
+    bOk = SNA_PC_M_bCloseFile(p_stStream->hFile);
     p_stStream->hFile = SNA_PC_C_hInvalidFile;
     return (unsigned char)(bOk == 0);
 }
@@ -156,12 +150,6 @@ unsigned char __cdecl SNA_fn_bFileUseChecksum(SNA_PC_tdstStream *_p_stFile)
 unsigned char __cdecl SNA_fn_bFileUseEncryption(SNA_PC_tdstStream *_p_stFile)
 {
     return (unsigned char)((_p_stFile->ucFlags >> 1) & 1u);
-}
-
-/* 0x00450ED0 */
-unsigned char __cdecl SNA_fn_bFileUseProtection(SNA_PC_tdstStream *_p_stFile)
-{
-    return (unsigned char)((_p_stFile->ucFlags & 4u) >> 2);
 }
 
 /* 0x00450EE0 */

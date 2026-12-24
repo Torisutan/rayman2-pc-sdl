@@ -934,7 +934,6 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
         SDL_ShowCursor();
 
         GAM_PC_fn_ulStopEngineAndReleaseDisplay();
-        GAM_PC_fn_vFreeMmgTableAndHelperDll();
         iResult = 0;
     }
     else

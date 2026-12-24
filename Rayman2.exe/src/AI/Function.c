@@ -85,7 +85,6 @@ struct WP_tdstWayPoint_;
 #include "AI/WPgraphe.h"
 
 #include "acp_opfi.h"
-#include "MMG/Specif/PC_Stub.h"
 #include "AI/AITools.h"
 
 /* 0x4B9C0C */
@@ -299,12 +298,6 @@ void __cdecl AI_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso)
             fn_ulStandardGameGetCustomBits(hStdGame) | GAM_C_CustBitProtection);
     }
 }
-
-/* 0x0047AEB0 */
-typedef unsigned long (__cdecl *AI_tdpfnPcExecVar)(unsigned char *p_ucData, unsigned long *p_ulTable);
-
-unsigned long AI_PC_g_pvExecVarResume;   /* 0x00510E18 */
-unsigned long AI_PC_g_pvExecVarExit;     /* 0x00510C58 */
 
 tdstNodeInterpret *__cdecl fn_p_stEvalRGBA( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue);
 

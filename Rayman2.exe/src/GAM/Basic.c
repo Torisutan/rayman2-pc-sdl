@@ -587,9 +587,6 @@ void __cdecl GAM_fn_vSetEngineInLevelMode(void)
 #include "MMG/CpaMmg.h"
 #  define GLILOAD_ERR_MSG    "Graphics Dll not found, run install"  /* 0x0049f3c8 */
 #  define GLILOAD_ERR_TITLE  "Setup problem"                        /* 0x0049f3ec */
-#define GAM_PC_M_vNop8 \
-    __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 \
-    __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90 __asm _emit 0x90
 void GAM_fn_vGetDataDirectoryInStartPrgIni(void);
 #include "GLI/Init_Gli.h"
 #include "GAM/Specif/PC_GameITF.h"
@@ -600,8 +597,6 @@ static char GAM_PC_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F3EC */
 
 long __cdecl GLI_fnl_InitDll(void);
 
-/* Only the protection gate needs the naked body below (label addresses, room for a decrypted
-   body); without it the function is plain C. */
 void __cdecl GAM_fn_vTreatExeParameters(void)
 {
     g_cIsLevelOk = 0;

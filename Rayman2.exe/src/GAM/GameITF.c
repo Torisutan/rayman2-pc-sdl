@@ -1125,7 +1125,6 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE,
                           bScreensaverWasActive, (PVOID)0, 0);
     GAM_PC_fn_ulStopEngineAndReleaseDisplay();
-    GAM_PC_fn_vFreeMmgTableAndHelperDll();
     return 0;
 }
 #endif /* USE_SDL */

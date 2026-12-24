@@ -30,8 +30,6 @@ typedef struct SNA_PC_tdstStream_
 
 #define SNA_PC_C_ulStreamSeed   0x6AB5CC79UL   /* 0x00450A1F */
 
-#define SNA_PC_C_ulSinusReadSize 0x200          /* 0x0044EB40 */
-
 unsigned long __cdecl SNA_fn_bFseek(void *_p_stFile, long _lDistance,
                                     int _iOrigin);                /* 0x00450EE0 */
 
@@ -49,8 +47,6 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
 
 void          __cdecl SNA_fn_vInitFile(unsigned char _ucFlags,
                                          void *_p_stFile);         /* 0x00450A00 */
-
-unsigned char __cdecl SNA_fn_bFileUseProtection(SNA_PC_tdstStream *_p_stFile);  /* 0x00450ED0 */
 
 unsigned char __cdecl SNA_fn_bFileUseEncryption(SNA_PC_tdstStream *_p_stFile);  /* 0x00450EC0 */
 

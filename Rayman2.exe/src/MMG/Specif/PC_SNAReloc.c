@@ -71,8 +71,6 @@ SNA_PC_tdstGptTable *SNA_g_PTCRelocationTable = NULL;   /* 0x004B7358 */
 unsigned char  g_bSaveLoadFix;
 SNA_PC_tduLoadKey SNA_PC_g_uLoadKey;      /* 0x005116F0 */
 unsigned long  SNA_g_dwNumberOfRelocationTableLoaded;         /* 0x005117C4 */
-unsigned long  SNA_g_a_dwProtectKeyRelocationTableLoaded[SNA_C_lMaxLoadedTables];   /* 0x00511700 */
-unsigned long  SNA_PC_g_a_ulTableKey[SNA_C_lMaxLoadedTables];     /* 0x00511760 */
 unsigned char g_a_bIsBlocRelocated[SNA_C_lRelocTableSize];    /* 0x005117E0 */
 int           g_a_ulOffset[SNA_C_lRelocTableSize];    /* 0x005121E0 */
 
@@ -86,8 +84,6 @@ static const char SNA_C_szModeRb[] = "rb";   /* 0x0049F75C */
 FILE  *SNA_g_pSndFile;   /* 0x005149B8 */
 #define SNA_p_pGetBinEvent(ulId) ((int)SND_fn_pGetBinEvent((unsigned long)(ulId)))
 
-#define SNA_PC_szFmtCdLevels "%c\\\\%s\\%s"
-
 extern char *SNA_PC_a_pszLevelFile[24];   /* 0x004A2090 */
 char *SNA_PC_a_pszLevelFile[24] = {
     "LEVELS0.DAT", "MAP0.DAT", "TEXTURES0.DAT", "ANIMS0.DAT", "SOUNDS0.DAT", "MUSIC0.DAT",
@@ -95,11 +91,6 @@ char *SNA_PC_a_pszLevelFile[24] = {
     "SOUNDS1.DAT", "MUSIC1.DAT", "GRAPHICS1.DAT", "MENU1.DAT", "LEVELS2.DAT", "MAP2.DAT",
     "TEXTURES2.DAT", "ANIMS2.DAT", "SOUNDS2.DAT", "MUSIC2.DAT", "GRAPHICS2.DAT", "MENU2.DAT"
 };
-
-void *SNA_PC_g_pCdCheckErrorFrame1;     /* 0x00510DEC */
-void *SNA_PC_g_pCdCheckErrorFrame2;     /* 0x00510C2C */
-void *SNA_PC_g_pOpenFileErrorFrame1;    /* 0x00510DF0 */
-void *SNA_PC_g_pOpenFileErrorFrame2;    /* 0x00510C30 */
 
 unsigned long  SNA_PC_g_ulSelectorModulus;    /* 0x00511750 */
 unsigned long  SNA_PC_g_ulCountModulus;       /* 0x005117B4 */
@@ -111,24 +102,9 @@ long           SNA_PC_g_lOffsetBase;          /* 0x00511754 */
 struct SNA_PC_tdstRelocSlot_ * g_p_stNextPtrRelocInfo;
 struct SNA_PC_tdstRelocSlot_ * g_p_stAfterLastPtrRelocInfo;
 
-void *SNA_PC_g_pOpenEmbeddedFrame1;   /* 0x00510DC4 */
-void *SNA_PC_g_pOpenEmbeddedFrame2;   /* 0x00510C04 */
-
 unsigned long g_ulChecksum;
 
-void * SNA_g_pGptErrorFrame1;
-
-void * SNA_g_pGptErrorFrame2;
-
-void * SNA_g_pOpenErrorFrame1;
-
-void * SNA_g_pOpenErrorFrame2;
-
 HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset);
-
-HANDLE __cdecl SNA_fn_hGetOffSetInBigFileWithSinusHeader(DWORD *p_ulOffset);
-
-#define SNA_PC_szCdromNotFound "CDROM not found!"
 
 /* 0x00492770 */
 unsigned char __cdecl SNA_fn_bBigFileUsed(void)

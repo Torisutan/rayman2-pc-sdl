@@ -112,9 +112,6 @@ int GAM_PC_fn_lDispatchAppMessage(MSG *p_msg);
 /* 0x00401050 */
 void GAM_PC_fn_vClearAndFlipDevice(void);
 
-/* 0x004494b0 */
-void __cdecl GAM_PC_fn_vFreeMmgTableAndHelperDll(void);
-
 /* 0x00402020 */
 int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd);
 

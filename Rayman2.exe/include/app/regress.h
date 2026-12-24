@@ -24,6 +24,5 @@ int  __cdecl REGRESS_fn_bGetCounter(short channel, void *p_vTarget);
 int  __cdecl REGRESS_fn_bGetTickPerSecond(short channel, unsigned long *p_ulTicks);
 
 /* Fixed seeds while a run is active. */
-#define REGRESS_C_ulLcgSeed   0x12345678u
 #define REGRESS_C_ulRandSeed  0xDEADBEEFu
 #endif /* RAYMAN2_REGRESS */

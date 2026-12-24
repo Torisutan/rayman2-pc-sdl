@@ -1,6 +1,5 @@
 #include "COL/COL.h"
 #include <string.h>
-#include "MMG/Specif/PC_Stub.h"
 #include "MMG/Specif/PC_SNAReloc.h"
 #include "AI.h"
 #include "AI/Specif/PC_Procedur.h"
@@ -5841,9 +5840,6 @@ tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
 
     if (fn_ucGetDsgVar(ucVarId, 0, p_stMind, &stParam) == 1)
     {
-        MTH3D_tdstVector stVector = M_GetSetParam_stVectorValue(&stParam);
-        unsigned long    ulValue;
-
         M_EvalNextParameter(&stParam);
     }
     return p_stTree;
