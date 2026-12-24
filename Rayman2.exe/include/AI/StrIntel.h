@@ -57,9 +57,6 @@ typedef struct tdstNodeInterpret_
     union tduIdInterpret_           uId;
 	union tduGetSetParamForNode_ uParam;
   }
-#if defined(U64) || defined(NITRO)
-  uDummy
-#endif
   ;
 
 #if defined(__DEBUG_AI__)

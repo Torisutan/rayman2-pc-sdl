@@ -1,8 +1,6 @@
 #ifndef __LSTDEF2_H__
 #define __LSTDEF2_H__
 
-#if !defined(U64) && !defined(NITRO)
-
 #if defined(_DEBUG)
 
 	#undef LST2_StaticIsOptimised
@@ -13,19 +11,6 @@
 	#undef LST2_StaticIsOptimised
 	#undef LST2_StaticIsSemiOptimised
 	#define LST2_StaticIsSingleLink
-#endif
-
-#else
-
-#ifndef LST2_StaticIsOptimised
-	#undef LST2_StaticIsSemiOptimised
-	#define LST2_StaticIsSingleLink
-	#pragma message( "Warning ! LST2_StaticIsOptimised isn't defined" )
-#else
-	#undef LST2_StaticIsSemiOptimised
-	#undef LST2_StaticIsSingleLink
-#endif
-
 #endif
 
 #define LST2_C_DynamicInvalid									        LST2_C_DoubleLinkInvalid

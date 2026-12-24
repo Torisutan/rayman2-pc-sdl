@@ -4,21 +4,7 @@
 #define	A3X_CUT
 #define	MaxRAMSizeOfAnim	10240
 
-#if defined(NITRO)
-#define	A3X_NITRO
-#endif
-
-#if defined(NITRO)
-#define	SEB_xReal	signed long
-#elif defined(U64)
-#ifdef A3X_BINARISATION
-#define	SEB_xReal	double
-#else
 #define	SEB_xReal	float
-#endif
-#else
-#define	SEB_xReal	float
-#endif
 
 #define	A3X_CacheIsUsed
 

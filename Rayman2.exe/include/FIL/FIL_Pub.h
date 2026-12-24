@@ -102,9 +102,7 @@ typedef struct FIL_tdstFileHeader_
     unsigned char	ucVersion;
 } FIL_tdstFileHeader;
 
-#if !defined(U64) && !defined(NITRO)
 	#pragma pack(push,1)
-#endif
 
 typedef struct FIL_tdstRealGFFileHeader_
 {
@@ -129,9 +127,7 @@ typedef struct FIL_tdstGF_
  unsigned char					*p_ucPalette;
 } FIL_tdstGF;
 
-#if !defined(U64) && !defined(NITRO)
 	#pragma pack(pop)
-#endif
 
 /* 0x004928D0 */
 void FIL_fn_vFirstInit(void);

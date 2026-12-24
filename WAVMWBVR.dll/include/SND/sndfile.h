@@ -34,7 +34,6 @@ extern "C" {
 	#define SEEKFILESND_BEGIN		FILE_BEGIN
 	#define SEEKFILESND_CURRENT		FILE_CURRENT
 #else
-	#if !defined(GAMECONSOLE)
 		/* PC in C-ANSI file mode: the exe's SND/sndfile.h values (its handle is a C runtime
 		   stream, the numbers stay the Win32 ones) */
 		#define OPENFILESND_READ		0x80000000UL
@@ -42,27 +41,6 @@ extern "C" {
 		#define OPENFILESND_FAILED		((tdhSndFile)(long)-1)
 		#define SEEKFILESND_BEGIN		0
 		#define SEEKFILESND_CURRENT		1
-	#elif defined(DREAMCAST)
-		#define OPENFILESND_READ		0
-		#define OPENFILESND_WRITE		0
-		#define OPENFILESND_FAILED		NULL
-		#define SEEKFILESND_BEGIN		FILE_SEEK_SET
-		#define SEEKFILESND_CURRENT		FILE_SEEK_CUR
-	#else
-		#ifdef FILE_MODE_C_STANDARD
-			#define OPENFILESND_READ		_O_RD|_O_BINARY
-			#define OPENFILESND_WRITE		_O_CREAT|_O_RDWR|_O_BINARY
-			#define OPENFILESND_FAILED		-1
-			#define SEEKFILESND_BEGIN		FILE_BEGIN
-			#define SEEKFILESND_CURRENT		FILE_CURRENT
-		#else
-			#define OPENFILESND_READ		1
-			#define OPENFILESND_WRITE		2
-			#define OPENFILESND_FAILED		3
-			#define SEEKFILESND_BEGIN		4
-			#define SEEKFILESND_CURRENT		5
-		#endif
-	#endif
 #endif
 
 typedef struct {

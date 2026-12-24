@@ -82,18 +82,6 @@
 #define MTH_PC_DEV
 #endif
 
-#if defined(U64)
-#undef MTH_UNKOWN_DEV
-#undef  MTH_PC_DEV
-#define MTH_U64_DEV
-#endif
-
-#if defined(NITRO)
-#undef MTH_UNKOWN_DEV
-#undef MTH_PC_DEV
-#define MTH_NITRO_DEV
-#endif
-
 /* Detect the fork's targets without x86 inline assembly (docs/PLAN.md, platform macros);
  * MTH_C_DEV from the makefile selects the C branch on x86 too */
 #if defined(MTH_C_DEV) || defined(WIN64) || defined(LINUX) || defined(OSX) || defined(PSP) || defined(WIIU)
@@ -105,27 +93,9 @@
 
 #ifdef MTH_UNKOWN_DEV
 #pragma message ("*** MTH : !! ALERT !! Alien Target Machine Found (Unkown Target) !")
-#pragma message ("***  VISUAL NOR WATCOM NOR U64 is defined ! Check your makefile please !")
+#pragma message ("***  VISUAL NOR WATCOM is defined ! Check your makefile please !")
 #define MTH_RealIsFloat
 #define NO_ASSEMBLY_IN_GLI
-#endif
-
-#ifdef MTH_NITRO_DEV
-#undef MTH_RealIsFloat
-#define MTH_RealIsFixed19_12
-#define NO_ASSEMBLY_IN_GLI
-#endif
-
-#ifdef MTH_U64_DEV
-#define MTH_RealIsFloat
-#define NO_ASSEMBLY_IN_GLI
-#if defined(MTH_RealIsFloat) && !defined(ACTIVE_EDITOR)
-	#define OPTIMIZED_FOR_PC_FLOATS
-#ifndef CODEWARRIOR_GCC
-	#define OPTIMIZED_FOR_U64_ASM
-#endif
-#endif
-
 #endif
 
 #ifdef MTH_PC_DEV

@@ -41,10 +41,6 @@ extern CPA_EXPORT ACP_tdxHandleToRadiosity GLI_hComputeBlendRLI (GEO_tdxHandleTo
 extern CPA_EXPORT void GLI_vVisualSetSetRLITable (GEO_tdxHandleToVisualSet hVisualSet, ACP_tdxHandleToRadiosity *d_hRLI, long lNumberOfTable) ;
 extern CPA_EXPORT ACP_tdxHandleToRadiosity *GLI_vVisualSetLoadRLI (char *szSection, long *lNumberOfTable) ;
 
-#if !defined(U64) && !defined(NITRO)
-
-#endif
-
 #ifdef __cplusplus
 }
 #endif

@@ -24,8 +24,6 @@ M_BeginDeclareEnumerate(tdeEngineDisplayMode)
  edmNumberOfDisplayMode
 M_EndDeclareEnumerate(tdeEngineDisplayMode,unsigned long)
 
-#if !defined(U64) && !defined(NITRO)
-
 typedef struct tdstPreferences_
 {
 	char cAsk;
@@ -36,7 +34,6 @@ typedef struct tdstPreferences_
     char cBinaryDsc;
 } tdstPreferences;
 extern CPA_EXPORT void GAM_fn_vSavePreferences(void);
-#endif
 
 void fn_vChangeEngineMode(tdeEngineMode eNewMode);
 tdeEngineMode fn_eGetEngineMode();

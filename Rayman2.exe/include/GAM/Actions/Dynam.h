@@ -63,10 +63,6 @@ typedef struct tdstDynam_ * MS_tdxHandleToDynam;
 
 extern CPA_EXPORT void fn_vUpdateDynamicsMS(struct tdstEngineObject_ *p_stObject);
 
-#if !defined(U64) && !defined(NITRO)
-
-#endif
-
 extern CPA_EXPORT unsigned long fn_ulDynamSizeOf();
 extern CPA_EXPORT void fn_vDynamAlloc(struct tdstEngineObject_ *p_stObject);
 extern CPA_EXPORT MS_tdxHandleToDynam fn_h_DynamRealAlloc();                          /* 0x00412C70 */

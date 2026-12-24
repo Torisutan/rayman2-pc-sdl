@@ -19,13 +19,8 @@
 #endif
 #endif
 
-#if !defined(U64) && !defined(NITRO)
 #define  INO_C_wNbMaxDevice          20
 #define  INO_C_wNbMaxAxis            6
-#else
-#define  INO_C_wNbMaxDevice          4
-#define  INO_C_wNbMaxAxis            2
-#endif
 
 #define  INO_C_uwUnknown             0
 #define  INO_C_uwMouse		         (1 << 2)

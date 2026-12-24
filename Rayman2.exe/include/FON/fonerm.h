@@ -54,21 +54,17 @@ EXTERN unsigned char g_ucFONModuleId
  #endif
 ;
 
-#ifndef _FIRE_DEADCODE_U64_
 EXTERN CPA_EXPORT  char * g_a_szFONInformationModule []
 #if defined(FON_MainFile) && !defined(CPA_WANTS_IMPORT)
 = {C_szFONVersion, C_szFONFullName, C_szFONDate}
 #endif
 ;
-#endif
 
-#ifndef _FIRE_DEADCODE_U64_
 EXTERN char * g_szFONModuleName
  #ifdef FON_MainFile
  = "Module FON"
  #endif
 ;
-#endif
 
 #if defined(__ERROR_STRINGS__)
 EXTERN tdstErrorMsg g_a_stFONTabErr []

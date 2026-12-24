@@ -116,7 +116,6 @@ INLINE
 void fn_vStandardGameSetFamilyType (MS_tdxHandleToStandardGame h_StdGame,tdObjectType otFamilyType)
     { h_StdGame->otObjectFamilyType=otFamilyType; }
 
-#if !defined(U64) && !defined(NITRO)
 INLINE
 tdObjectType fn_otStandardGameGetModelType(MS_tdxHandleToStandardGame h_StdGame)
     { return(h_StdGame->otObjectModelType); }
@@ -124,7 +123,6 @@ tdObjectType fn_otStandardGameGetModelType(MS_tdxHandleToStandardGame h_StdGame)
 INLINE
 void fn_vStandardGameSetModelType(MS_tdxHandleToStandardGame h_StdGame,tdObjectType otModelType)
     { h_StdGame->otObjectModelType=otModelType; }
-#endif
 
 INLINE
 tdObjectType fn_otStandardGameGetPersonalType(MS_tdxHandleToStandardGame h_StdGame)

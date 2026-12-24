@@ -219,15 +219,10 @@ INLINE void MTH3D_M_vScaleVectorASM(MTH3D_tdstVector *VectDest,MTH3D_tdstVector 
 #define MTH3D_M_vScaleVectorC			MTH3D_M_vScaleVectorORG
 #endif
 
-#if defined(NITRO)
-extern void MTH3D_M_vScaleVectorORG(MTH3D_tdstVector *VectDest, MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB);
-#else
-
 #define MTH3D_M_vScaleVectorORG( VectDest, VectA, VectB )               \
         {       (VectDest)->xX = MTH_M_xMul( (VectA)->xX, (VectB)->xX); \
                 (VectDest)->xY = MTH_M_xMul( (VectA)->xY, (VectB)->xY); \
                 (VectDest)->xZ = MTH_M_xMul( (VectA)->xZ, (VectB)->xZ); }
-#endif
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 
@@ -528,25 +523,6 @@ MTH_tdxReal MTH3D_M_xDotProductVectorASM(struct MTH3D_tdstVector_ *VectA,struct 
 #define MTH3D_M_xDotProductVectorC	MTH3D_M_xDotProductVectorORG
 #endif
 
-#if defined(NITRO)
-inline asm MTH_tdxReal MTH3D_M_xDotProductVectorInl(MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB)
-{
-	stmfd sp!,{r4-r7}
-	ldmia r0,{r2,r3,r4}
-	ldmia r1,{r5,r6,r7}
-	smull r0,r1,r2,r5
-	smlal r0,r1,r3,r6
-	smlal r0,r1,r4,r7
-	adds r0,r0,#0x0800
-	adc r1,r1,#0
-	mov r0,r0,lsr #12
-	add r0,r0,r1,lsl #20
-	ldmfd sp!,{r4-r7}
-	mov pc,lr
-}
-
-#else
-
 #define MTH3D_M_xDotProductVectorORG( VectA, VectB)                             \
 	      MTH_M_xAdd(                                                     \
                  MTH_M_xAdd(                                                    \
@@ -554,7 +530,6 @@ inline asm MTH_tdxReal MTH3D_M_xDotProductVectorInl(MTH3D_tdstVector *VectA, MTH
             MTH_M_xMul((VectA)->xY, (VectB)->xY)                                \
                            ),                                                   \
 			MTH_M_xMul((VectA)->xZ, (VectB)->xZ) )
-#endif
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 
@@ -799,112 +774,6 @@ extern void MTH3D_M_fn_vMulMatrixMatrixWithoutBufferORG(MTH3D_tdstMatrix *MatDes
       }
 #endif
 
-#if defined(OPTIMIZED_FOR_U64_ASM)
-static inline void MTH3D_M_vMulMatrixMatrixWithoutBufferU64ASM(struct MTH3D_tdstMatrix_ *MatDest,struct MTH3D_tdstMatrix_ *MatA,struct MTH3D_tdstMatrix_ *MatB)
-{
-
-	asm(" .set noreorder ");
-	asm(" # Begin MulMatrixMatrixWithoutBufferU64ASM ");
-	asm(
-	" # Premier MulMatrixVertex \n"
-	" lwc1 $f6,0(%2) \n"
-	" lwc1 $f8,4(%2) \n"
-	" lwc1 $f10,8(%2) \n"
-	" lwc1 $f0,0(%1)				# f0  <- Mat[0,0] \n"
-	" lwc1 $f2,12(%1)				# f2  <- Mat[0,1] \n"
-	" mul.s $f0,$f0,$f6			# f0  <- Mat[0,0] x Vect[0] \n"
-	" lwc1 $f4,24(%1)				# f4  <- Mat[0,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[0,1] x Vect[1] \n"
-	" lwc1 $f12,4(%1)				# f12 <- Mat[1,0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[0,2] x Vect[2] \n"
-	" lwc1 $f14,16(%1)			# f14 <- Mat[1,1] \n"
-	" mul.s $f12,$f12,$f6		# f12 <- Mat[1,0] x Vect[0] \n"
-	" add.s $f0,$f0,$f2			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] \n"
-	" lwc1 $f16,28(%1)			# f16 <- Mat[1,2] \n"
-	" mul.s $f14,$f14,$f8		# f14 <- Mat[1,1] x Vect[1] \n"
-	" add.s $f0,$f0,$f4			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] + Mat[0,2] x Vect[2] \n"
-	" lwc1 $f18,8(%1)				# f18 <- Mat[2,0] \n"
-	" mul.s $f16,$f16,$f10	# f16 <- Mat[1,2] x Vect[2] \n"
-	" add.s $f12,$f12,$f14	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] \n"
-	" lwc1 $f2,20(%1)				# f2  <- Mat[2,1] \n"
-	" mul.s $f18,$f18,$f6		# f18 <- Mat[2,0] x Vect[0] \n"
-	" add.s $f12,$f12,$f16	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] + Mat[1,2] x Vect[2] \n"
-	" lwc1 $f4,32(%1)				# f4  <- Mat[2,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[2,1] x Vect[1] \n"
-	" swc1 $f0,0(%0)				# f0  -> Dest[0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[2,2] x Vect[2] \n"
-	" add.s $f18,$f18,$f2		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] \n"
-	" swc1 $f12,4(%0)				# f12 -> Dest[1] \n"
-	" add.s $f18,$f18,$f4		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] \n"
-	" swc1 $f18,8(%0)				# f18 -> Dest[2] \n"
-	" # Deuxi�me MulMatrixVertex \n"
-	" lwc1 $f6,12(%2) \n"
-	" lwc1 $f8,16(%2) \n"
-	" lwc1 $f10,20(%2) \n"
-	" lwc1 $f0,0(%1)				# f0  <- Mat[0,0] \n"
-	" lwc1 $f2,12(%1)				# f2  <- Mat[0,1] \n"
-	" mul.s $f0,$f0,$f6			# f0  <- Mat[0,0] x Vect[0] \n"
-	" lwc1 $f4,24(%1)				# f4  <- Mat[0,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[0,1] x Vect[1] \n"
-	" lwc1 $f12,4(%1)				# f12 <- Mat[1,0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[0,2] x Vect[2] \n"
-	" lwc1 $f14,16(%1)			# f14 <- Mat[1,1] \n"
-	" mul.s $f12,$f12,$f6		# f12 <- Mat[1,0] x Vect[0] \n"
-	" add.s $f0,$f0,$f2			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] \n"
-	" lwc1 $f16,28(%1)			# f16 <- Mat[1,2] \n"
-	" mul.s $f14,$f14,$f8		# f14 <- Mat[1,1] x Vect[1] \n"
-	" add.s $f0,$f0,$f4			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] + Mat[0,2] x Vect[2] \n"
-	" lwc1 $f18,8(%1)				# f18 <- Mat[2,0] \n"
-	" mul.s $f16,$f16,$f10	# f16 <- Mat[1,2] x Vect[2] \n"
-	" add.s $f12,$f12,$f14	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] \n"
-	" lwc1 $f2,20(%1)				# f2  <- Mat[2,1] \n"
-	" mul.s $f18,$f18,$f6		# f18 <- Mat[2,0] x Vect[0] \n"
-	" add.s $f12,$f12,$f16	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] + Mat[1,2] x Vect[2] \n"
-	" lwc1 $f4,32(%1)				# f4  <- Mat[2,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[2,1] x Vect[1] \n"
-	" swc1 $f0,12(%0)				# f0  -> Dest[0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[2,2] x Vect[2] \n"
-	" add.s $f18,$f18,$f2		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] \n"
-	" swc1 $f12,16(%0)			# f12 -> Dest[1] \n"
-	" add.s $f18,$f18,$f4		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] \n"
-	" swc1 $f18,20(%0)			# f18 -> Dest[2] \n"
-	" # Troisi�me MulMatrixVertex \n"
-	" lwc1 $f6,24(%2) \n"
-	" lwc1 $f8,28(%2) \n"
-	" lwc1 $f10,32(%2) \n"
-	" lwc1 $f0,0(%1)				# f0  <- Mat[0,0] \n"
-	" lwc1 $f2,12(%1)				# f2  <- Mat[0,1] \n"
-	" mul.s $f0,$f0,$f6			# f0  <- Mat[0,0] x Vect[0] \n"
-	" lwc1 $f4,24(%1)				# f4  <- Mat[0,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[0,1] x Vect[1] \n"
-	" lwc1 $f12,4(%1)				# f12 <- Mat[1,0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[0,2] x Vect[2] \n"
-	" lwc1 $f14,16(%1)			# f14 <- Mat[1,1] \n"
-	" mul.s $f12,$f12,$f6		# f12 <- Mat[1,0] x Vect[0] \n"
-	" add.s $f0,$f0,$f2			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] \n"
-	" lwc1 $f16,28(%1)			# f16 <- Mat[1,2] \n"
-	" mul.s $f14,$f14,$f8		# f14 <- Mat[1,1] x Vect[1] \n"
-	" add.s $f0,$f0,$f4			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] + Mat[0,2] x Vect[2] \n"
-	" lwc1 $f18,8(%1)				# f18 <- Mat[2,0] \n"
-	" mul.s $f16,$f16,$f10	# f16 <- Mat[1,2] x Vect[2] \n"
-	" add.s $f12,$f12,$f14	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] \n"
-	" lwc1 $f2,20(%1)				# f2  <- Mat[2,1] \n"
-	" mul.s $f18,$f18,$f6		# f18 <- Mat[2,0] x Vect[0] \n"
-	" add.s $f12,$f12,$f16	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] + Mat[1,2] x Vect[2] \n"
-	" lwc1 $f4,32(%1)				# f4  <- Mat[2,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[2,1] x Vect[1] \n"
-	" swc1 $f0,24(%0)				# f0  -> Dest[0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[2,2] x Vect[2] \n"
-	" add.s $f18,$f18,$f2		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] \n"
-	" swc1 $f12,28(%0)			# f12 -> Dest[1] \n"
-	" add.s $f18,$f18,$f4		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] \n"
-	" swc1 $f18,32(%0)			# f18 -> Dest[2] \n"
-	: : "r" (MatDest), "r" (MatA), "r" (MatB) : "$f0","$f2","$f4","$f6","$f8","$f10","$f12","$f14","$f16","$f18" );
-	asm(" # EndOf MulMatrixMatrixWithoutBufferU64ASM ");\
-	asm(" .set reorder ");
-}
-#endif
-
 #if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 #define MTH3D_M_vMulMatrixMatrixASM(Mat_Dest, Mat_A, Mat_B)             \
 	{       if (Mat_Dest==Mat_A)										\
@@ -1079,60 +948,12 @@ INLINE void MTH3D_M_vMulMatrixVectorWithoutBufferASM( struct MTH3D_tdstVector_ *
                         MTH_M_xMul( (MatA)->stCol_1.xZ, (VectA)->xY),           \
                         MTH_M_xMul( (MatA)->stCol_2.xZ, (VectA)->xZ)); }
 
-#if defined(OPTIMIZED_FOR_U64_ASM)
-
-static inline void MTH3D_M_vMulMatrixVectorWithoutBufferU64ASM( struct MTH3D_tdstVector_ *VectDest, struct MTH3D_tdstMatrix_ *MatA, struct MTH3D_tdstVector_ *VectA)
-{
-
-	asm(" .set noreorder ");
-	asm(" # Begin MulMatrixVectorWithoutBufferU64ASM " );
-	asm(
-	" lwc1 $f6,0(%2) \n"
-	" lwc1 $f8,4(%2) \n"
-	" lwc1 $f10,8(%2) \n"
-	" lwc1 $f0,0(%1)				# f0  <- Mat[0,0] \n"
-	" lwc1 $f2,12(%1)				# f2  <- Mat[0,1] \n"
-	" mul.s $f0,$f0,$f6			# f0  <- Mat[0,0] x Vect[0] \n"
-	" lwc1 $f4,24(%1)				# f4  <- Mat[0,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[0,1] x Vect[1] \n"
-	" lwc1 $f12,4(%1)				# f12 <- Mat[1,0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[0,2] x Vect[2] \n"
-	" lwc1 $f14,16(%1)			# f14 <- Mat[1,1] \n"
-	" mul.s $f12,$f12,$f6		# f12 <- Mat[1,0] x Vect[0] \n"
-	" add.s $f0,$f0,$f2			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] \n"
-	" lwc1 $f16,28(%1)			# f16 <- Mat[1,2] \n"
-	" mul.s $f14,$f14,$f8		# f14 <- Mat[1,1] x Vect[1] \n"
-	" add.s $f0,$f0,$f4			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] + Mat[0,2] x Vect[2] \n"
-	" lwc1 $f18,8(%1)				# f18 <- Mat[2,0] \n"
-	" mul.s $f16,$f16,$f10	# f16 <- Mat[1,2] x Vect[2] \n"
-	" add.s $f12,$f12,$f14	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] \n"
-	" lwc1 $f2,20(%1)				# f2  <- Mat[2,1] \n"
-	" mul.s $f18,$f18,$f6		# f18 <- Mat[2,0] x Vect[0] \n"
-	" add.s $f12,$f12,$f16	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] + Mat[1,2] x Vect[2] \n"
-	" lwc1 $f4,32(%1)				# f4  <- Mat[2,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[2,1] x Vect[1] \n"
-	" swc1 $f0,0(%0)				# f0  -> Dest[0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[2,2] x Vect[2] \n"
-	" add.s $f18,$f18,$f2		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] \n"
-	" swc1 $f12,4(%0)				# f12 -> Dest[1] \n"
-	" add.s $f18,$f18,$f4		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] \n"
-	" swc1 $f18,8(%0)				# f18 -> Dest[2] \n"
-	: : "r" (VectDest), "r" (MatA), "r" (VectA) : "$f0","$f2","$f4","$f6","$f8","$f10","$f12","$f14","$f16","$f18" );
-	asm(" # EndOf MulMatrixVectorWithoutBufferU64ASM ");
-	asm(" .set reorder ");
-}
-#endif
-
 #if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 #define MTH3D_M_vMulMatrixVectorASM                        MTH3D_M_vMulMatrixVectorWithoutBufferASM
 #endif
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 #define MTH3D_M_vMulMatrixVectorC                          MTH3D_M_vMulMatrixVectorORG
-#endif
-
-#if defined(OPTIMIZED_FOR_U64_ASM)
-#define MTH3D_M_vMulMatrixVectorU64ASM                     MTH3D_M_vMulMatrixVectorWithoutBufferU64ASM
 #endif
 
 #define MTH3D_M_vMulMatrixVectorORG( VectDest, MatA, VectA)                     \
@@ -1393,83 +1214,5 @@ INLINE void MTH3D_M_vTransformVectorWithoutBufferASM(MTH3D_tdstVector *VectDest,
 	{	MTH3D_M_vMulMatrixVectorWithoutBuffer(VectDest, MatA, VectA);			\
 		MTH3D_M_vAddVector(VectDest,VectDest,VectB);							\
 	}
-
-#ifdef NITRO
-
-inline asm MTH_tdxReal MTH3D_M_xMaxAbsCoordinate(MTH3D_tdstVector *pVec)
-{
-	mov		r1,#0
-	ldr		r2,[r0]
-	cmp		r2,r1
-	sublt	r2,r1,r2
-	ldr		r3,[r0,#4]
-	cmp		r3,r1
-	sublt	r3,r1,r3
-	cmp		r2,r3
-	movlt	r2,r3
-	ldr		r3,[r0,#8]
-	cmp		r3,r1
-	sublt	r3,r1,r3
-	cmp		r2,r3
-	movlt	r2,r3
-	mov		r0,r2
-	mov		pc,lr
-}
-
-extern void CrossProduct20(MTH3D_tdstVector *VectDest, MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB);
-extern void MulScalarVector20(MTH3D_tdstVector *VectDest, MTH_tdxReal xScale, MTH3D_tdstVector *VectA);
-extern MTH_tdxReal DotProduct20(MTH3D_tdstVector *VectA, MTH3D_tdstVector *VectB);
-
-#endif
-
-#if defined(OPTIMIZED_FOR_U64_ASM)
-
-static inline void MTH3D_M_vTransformVectorWithoutBufferU64ASM( struct MTH3D_tdstVector_ *VectDest, struct MTH3D_tdstMatrix_ *MatA, struct MTH3D_tdstVector_ *VectA, struct MTH3D_tdstVector_ *VectB)
-{
-
-	asm(" .set noreorder ");
-	asm(" # Begin TransformVectorWithoutBufferU64ASM ");
-	asm(
-	" lwc1 $f6,0(%2) \n"
-	" lwc1 $f8,4(%2) \n"
-	" lwc1 $f10,8(%2) \n"
-	" lwc1 $f0,0(%1)				# f0  <- Mat[0,0] \n"
-	" lwc1 $f2,12(%1)				# f2  <- Mat[0,1] \n"
-	" mul.s $f0,$f0,$f6			# f0  <- Mat[0,0] x Vect[0] \n"
-	" lwc1 $f4,24(%1)				# f4  <- Mat[0,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[0,1] x Vect[1] \n"
-	" lwc1 $f12,4(%1)				# f12 <- Mat[1,0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[0,2] x Vect[2] \n"
-	" lwc1 $f14,16(%1)			# f14 <- Mat[1,1] \n"
-	" mul.s $f12,$f12,$f6		# f12 <- Mat[1,0] x Vect[0] \n"
-	" add.s $f0,$f0,$f2			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] \n"
-	" lwc1 $f16,28(%1)			# f16 <- Mat[1,2] \n"
-	" mul.s $f14,$f14,$f8		# f14 <- Mat[1,1] x Vect[1] \n"
-	" add.s $f0,$f0,$f4			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] + Mat[0,2] x Vect[2] \n"
-	" lwc1 $f18,8(%1)				# f18 <- Mat[2,0] \n"
-	" mul.s $f16,$f16,$f10	# f16 <- Mat[1,2] x Vect[2] \n"
-	" add.s $f12,$f12,$f14	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] \n"
-	" lwc1 $f2,20(%1)				# f2  <- Mat[2,1] \n"
-	" mul.s $f18,$f18,$f6		# f18 <- Mat[2,0] x Vect[0] \n"
-	" add.s $f12,$f12,$f16	# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] + Mat[1,2] x Vect[2] \n"
-	" lwc1 $f4,32(%1)				# f4  <- Mat[2,2] \n"
-	" mul.s $f2,$f2,$f8			# f2  <- Mat[2,1] x Vect[1] \n"
-	" lwc1 $f6,0(%3)				# f6  <- VctB[0] \n"
-	" mul.s $f4,$f4,$f10		# f4  <- Mat[2,2] x Vect[2] \n"
-	" add.s $f18,$f18,$f2		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] \n"
-	" lwc1 $f8,4(%3)				# f8  <- VctB[1] \n"
-	" add.s $f18,$f18,$f4		# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] \n"
-	" lwc1 $f10,8(%3)				# f10 <- VctB[2] \n"
-	" add.s $f0,$f0,$f6			# f0  <- Mat[0,0] x Vect[0] + Mat[0,1] x Vect[1] + Mat[0,2] x Vect[2] + VctB[0] \n"
-	" add.s $f12,$f12,$f8		# f12 <- Mat[1,0] x Vect[0] + Mat[1,1] x Vect[1] + Mat[1,2] x Vect[2] + VctB[1] \n"
-	" swc1 $f0,0(%0)				# f0  -> Dest[0] \n"
-	" add.s $f18,$f18,$f10	# f18 <- Mat[2,0] x Vect[0] + Mat[2,1] x Vect[1] + Mat[2,2] x Vect[2] + VctB[1] \n"
-	" swc1 $f12,4(%0)				# f12 -> Dest[1] \n"
-	" swc1 $f18,8(%0)				# f18 -> Dest[2] \n"
-	: : "r" (VectDest), "r" (MatA), "r" (VectA) , "r" (VectB) : "$f0","$f2","$f4","$f6","$f8","$f10","$f12","$f14","$f16","$f18" );
-	asm(" # EndOf TransformVectorWithoutBufferU64ASM ");
-	asm(" .set reorder ");
-}
-#endif
 
 #endif

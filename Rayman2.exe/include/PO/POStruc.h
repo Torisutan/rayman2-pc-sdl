@@ -17,9 +17,7 @@ typedef struct PO_tdstPhysicalObject_
   ACP_tdxHandleOfObject _hGeometricObject;
 #endif
   PCS_tdxHandleToPhysicalCollSet      _hCollideSet;
-#if !defined(U64) && !defined(NITRO)
   GEO_tdxHandleToBoundingSphere		_hBoundingVolume;
-#endif
 } PO_tdstPhysicalObject;
 
 #ifdef  __cplusplus

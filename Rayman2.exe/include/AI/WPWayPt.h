@@ -150,11 +150,7 @@ CPA_EXPORT ACP_tdxBool WP_fnb_WayPoint_IsInvalid(WP_tdhWayPoint);
 CPA_EXPORT ACP_tdxBool WP_fnb_WayPoint_IsDynamic(WP_tdhWayPoint);
 CPA_EXPORT ACP_tdxBool WP_fnb_WayPoint_IsStatic(WP_tdhWayPoint);
 
-#if !defined(U64) && !defined(NITRO)
-
 CPA_EXPORT void WP_fn_vReloadWPGraph(char* szNameOfGraph);
-
-#endif
 
 CPA_EXPORT struct SCR_tdst_Link_Table_ *WP_fnp_WayPoint_GetLinkTable (void);
 

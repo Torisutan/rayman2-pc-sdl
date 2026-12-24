@@ -20,7 +20,7 @@
 
 enum tdeCondId_;
 
-#if defined(__DEBUG_AI__) || defined (U64_AIDEBUG)
+#if defined(__DEBUG_AI__)
 	EXTERN_AI_DLL CPA_EXPORT char *szGetConditionTypeInParamFromId(enum tdeCondId_ eCondId);
 #endif
 

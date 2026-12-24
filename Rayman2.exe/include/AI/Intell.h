@@ -17,12 +17,7 @@ struct tdstNodeInterpret_;
   #endif
 #endif
 
-#ifdef U64_AIDEBUG
-struct AI_tdstMind_ *fn_p_stGetCurrentMind();
-void fn_v_SetCurrentMind(struct AI_tdstMind_ *p_stMind);
-#endif
-
-#if ( (defined(ACTIVE_EXEC_CHECKING) && defined(ACTIVE_EDITOR)) || defined(ACTIVE_AIDEBUG) ) && !defined(U64_AIDEBUG)
+#if ( (defined(ACTIVE_EXEC_CHECKING) && defined(ACTIVE_EDITOR)) || defined(ACTIVE_AIDEBUG) )
 
 void fn_vSetStopAIEngineFlag();
 

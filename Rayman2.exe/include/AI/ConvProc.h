@@ -20,7 +20,7 @@
 
 enum tdeProcedureId_;
 
-#if defined(__DEBUG_AI__) || defined(ACTIVE_EDITOR) || defined (U64_AIDEBUG)
+#if defined(__DEBUG_AI__) || defined(ACTIVE_EDITOR)
 	EXTERN_AI_DLL CPA_EXPORT char *szGetProcedureTypeInParamFromId(enum tdeProcedureId_ eProcedureId);
 #endif
 

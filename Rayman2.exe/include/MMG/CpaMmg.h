@@ -13,7 +13,7 @@
 
 #if defined(WIDE_POINTERS)
 /* alignment 64 bits: the allocation unit holds a pointer of the 64-bit targets, as the
-   original's U64 branch takes 8 bytes */
+   original's 64-bit console branch takes 8 bytes */
 #define C_uwAllocSize (8)
 #define C_uwShiftAllocSize (3)
 
@@ -47,13 +47,7 @@
 
 #define ModifMmgV5_1_0
 
-#if defined(U64) || defined(NITRO)
-	#ifndef FINAL_VERSION
-		#define __DYNAMIC_MALLOC_ALLOWED__
-	#endif
-#else
 	#define __DYNAMIC_MALLOC_ALLOWED__
-#endif
 
 #define C_ulDefaultMaxNbDynamicMalloc (100000)
 

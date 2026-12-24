@@ -16,8 +16,6 @@
 
 #include "MMG/PrivMmg.h"
 
-#if !defined(U64) && !defined(NITRO)
-
 #include "SND/snddef.h"
 #ifndef FILE_MODE_C_WIN95
 /* System memory of the MMG blocks from the C runtime (docs/PLAN.md Phase 5, step 3) */
@@ -29,8 +27,6 @@
 #define CPA_MALLOC(size)	GlobalAlloc(GMEM_FIXED,size)
 #define CPA_FREE(ptr)		GlobalFree(ptr)
 #endif /* FILE_MODE_C_WIN95 */
-
-#endif
 
 void * fn_p_vDynAlloc			(unsigned long ulSize, unsigned char ucChannel);
 void fn_vDynFree				(void *p_vMemBlock, unsigned char ucChannel);
@@ -89,11 +85,6 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
                                 unsigned long _ulMaxNbStaticMalloc, unsigned char _ucAlignment,
                                 unsigned char _ucMode)
 {
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	return;
-#else
 
         char * p_cBegin;
         unitAlloc ulI; /* an address: the allocation unit's size (pointer-sized on the 64-bit targets) */
@@ -112,9 +103,6 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 			ucAlignment = C_uwAllocSize;
 		}
 		else {
-#if defined(U64) || defined(NITRO)
-			M_PrintfN64(("initBlock align = %d\n", _ucAlignment));
-#endif
 			ucAlignment = _ucAlignment;
 #ifdef D_CheckSystemForBlockWithoutFree
 			Mmg_M_BigBoundSize (_ulSize, ucAlignment);
@@ -281,18 +269,10 @@ void Mmg_fn_vInitSpecificBlock (unsigned char _ucBlockId, unsigned char _ucModul
 		}
 #endif
 
-#endif
-
 }
 
 /* 0x004425d0 */
 void Mmg_fn_vFreeBlock (unsigned char ucBlockId, unsigned char ucModuleId, struct tdstBlockInfoPriv_ *p_stMyBlocksInfo){
-
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	return;
-#else
 
         char * p_cBegin;
         unitAlloc * p_uaPtr;
@@ -368,18 +348,10 @@ void Mmg_fn_vFreeBlock (unsigned char ucBlockId, unsigned char ucModuleId, struc
 #endif
 		}
 
-#endif
-
 }
 
 /* 0x00442650 */
 void Mmg_fn_vDeleteBlock (unsigned char ucBlockId, unsigned char ucModuleId, struct tdstBlockInfoPriv_ *p_stMyBlocksInfo){
-
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	return;
-#else
 
 		struct tdstBlockInfoPriv_ *p_stMyBlockInfo = p_stMyBlocksInfo+ucBlockId;
 
@@ -407,17 +379,9 @@ void Mmg_fn_vDeleteBlock (unsigned char ucBlockId, unsigned char ucModuleId, str
 
 		p_stMyBlockInfo->p_cBeginBlock = C_p_cBlockNotValidKey;
 
-#endif
-
 }
 
 void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
-
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	return OS_Alloc(ulSize);
-#else
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
         unitAlloc *p_uaMalloc;
@@ -438,9 +402,6 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
         unsigned long ulMalloc;
 #endif /* WIN64 */
 
-#if defined(U64) || defined(NITRO)
-	M_PrintfStopErrorN64(("Dynamic Allocation not allowed\n"));
-#endif
 #ifdef _DEBUG
 #ifdef __FATAL_ERR_MMG__
 		if (g_ucBLockedAllocation == C_ucTrue){
@@ -516,17 +477,9 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
         return ( (void *) (p_uaMalloc + C_ucMallocHeaderSize) );
 #endif
 
-#endif
-
 }
 
 void fn_vDynFree (void *p_vMemBlock, unsigned char ucChannel){
-
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	OS_Free(p_vMemBlock);
-#else
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
 #ifdef __DEBUG_MALLOC_MODE__
@@ -535,9 +488,6 @@ void fn_vDynFree (void *p_vMemBlock, unsigned char ucChannel){
 	tdstDynInfo *p_stMyDynInfo = (tdstDynInfo *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
 #endif
 
-#if defined(U64) || defined(NITRO)
-	M_PrintfStopErrorN64(("Dynamic DeAllocation not allowed\n"));
-#endif
 #ifdef _DEBUG
 #ifdef __FATAL_ERR_MMG__
 		if (g_ucBLockedAllocation == C_ucTrue){
@@ -595,8 +545,6 @@ void fn_vDynFree (void *p_vMemBlock, unsigned char ucChannel){
 	}
 #endif
 		Mmg_MLeaveCriticalSection();
-#endif
-
 #endif
 
 }
@@ -739,12 +687,6 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
 /* 0x00442850 */
 void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	return OS_Alloc(ulSize);
-#else
-
 		tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
 
 #ifdef __DEBUG_MALLOC_MODE__
@@ -833,9 +775,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 #endif
 
 					Mmg_MLeaveCriticalSection();
-#if defined(NITRO)
-					Mmg_fn_vDumpMemoryError(ulSize);
-#endif
 					return (NULL);
 				}
 #endif
@@ -956,9 +895,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 #endif
 #endif
 				Mmg_MLeaveCriticalSection();
-#if defined(NITRO)
-			Mmg_fn_vDumpMemoryError(ulSize);
-#endif
 				return (NULL);
 			}
 
@@ -983,9 +919,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 #endif
 #endif
 				Mmg_MLeaveCriticalSection();
-#if defined(NITRO)
-				Mmg_fn_vDumpMemoryError(ulSize);
-#endif
 				return (NULL);
 			}
 
@@ -994,9 +927,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 			if ((p_stInfoHeaderBolck->ucMode & C_Check_OverflowFlag) &&
 				(ulI >= sizeof (C_TypeOfOverflowCheckKeyForBlockWithoutFree)) &&
 				(!Mmg_fn_b_cIsItEqualToOverflowCheckKey(p_stMyBlockInfo->p_cMaxMem+1)) ) {
-#if defined(U64) || defined(NITRO)
-				M_PrintfN64(("E_uwMmgPbOverFlowBeforeOnTheRemainTag: p_cMaxMem+1=0X%X\n", p_stMyBlockInfo->p_cMaxMem+1));
-#endif
 #ifdef __ERROR_STRINGS__
 				sprintf(szErrTxt, "The key expexted should be 0X%X, but we have 0X%X\n",C_ulOverflowCheckKey, (*(C_TypeOfOverflowCheckKeyForBlockWithoutFree *)(p_stMyBlockInfo->p_cMaxMem+1)));
 				Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbOverFlowBeforeOnTheRemainTag, szErrTxt, ucChannel);
@@ -1020,9 +950,6 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 				Mmg_M_BigBoundSize (ulSize, p_stInfoHeaderBolck->ucAlignment);
 
 				if (ulI != ulSize) {
-#if defined(U64) || defined(NITRO)
-					M_PrintfN64(("E_uwMmgPbAlignmentAllocationRequested: %d [%d]--> %d\n", ulI, p_stInfoHeaderBolck->ucAlignment, ulSize));
-#endif
 #ifdef __ERROR_STRINGS__
 					sprintf(szErrTxt, "the size requested (%d) is not a multiple of the alignment(%d)\n", ulI, p_stInfoHeaderBolck->ucAlignment);
 					Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAlignmentAllocationRequested, szErrTxt, ucChannel);
@@ -1048,17 +975,10 @@ void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 		}
 
-#endif
-
 }
 
 /* 0x00442A70 */
 void __cdecl fn_vStaFree (void *p_vMemBlock, unsigned char ucChannel){
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	OS_Free(p_vMemBlock);
-#else
 
 #ifdef __DEBUG_MALLOC_MODE__
         unsigned char b_ucFound = C_ucFalse;
@@ -1219,8 +1139,6 @@ void __cdecl fn_vStaFree (void *p_vMemBlock, unsigned char ucChannel){
 		}
 #endif
 		Mmg_MLeaveCriticalSection();
-
-#endif
 
 }
 
@@ -2010,23 +1928,8 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
 
 void * fn_p_vGenAlloc (unsigned long ulSize, unsigned char ucChannel){
 
-#if defined(NITRO) && defined(NITRO_USE_SINGLE_HEAP)
-#pragma message("TBD")
-
-	return OS_Alloc(ulSize);
-#else
-
 #ifdef 	USE_PROFILER
-#if !defined(U64) && !defined(NITRO)
         MMG_fn_vRegisterMemoryAllocation  (ucChannel , ulSize);
-#endif
-#endif
-#if (defined(U64) || defined(NITRO)) && !defined(RETAIL)
-	if(ulSize<=0)
-	{
-		DEBUG_PRINT("Try to alloc %ld bytes!!\n",ulSize);
-		ASM_BREAK;
-	}
 #endif
         if (Mmg_M_ucIsStaticMode(ucChannel))
 				{
@@ -2099,8 +2002,6 @@ void * fn_p_vGenAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 				return (fn_p_vDynAlloc (ulSize, ucChannel));
 				}
-
-#endif
 
 }
 

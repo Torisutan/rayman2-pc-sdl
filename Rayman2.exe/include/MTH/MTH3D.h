@@ -113,8 +113,6 @@ typedef struct MTH3D_tdstMatrix_
 	#else
 		#define MTH3D_M_xDotProductVector( VectA, VectB)         MTH3D_M_xDotProductVectorC( VectA, VectB)
 	#endif
-#elif defined(NITRO)
-	#define MTH3D_M_xDotProductVector( VectA, VectB)             MTH3D_M_xDotProductVectorInl( VectA, VectB)
 #else
 	#define MTH3D_M_xDotProductVector( VectA, VectB)             MTH3D_M_xDotProductVectorORG( VectA, VectB)
 #endif
@@ -141,10 +139,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 	#define MTH3D_M_vCrossProductVector(VectDest, VectA, VectB)                    MTH3D_M_vCrossProductVectorORG(VectDest, VectA, VectB)
 #endif
 
-#if defined(NITRO)
-extern MTH_tdxReal MTH3D_M_xSqrVector(MTH3D_tdstVector *pVect);
-#else
-
 #define MTH3D_M_xSqrVector( VectA)                                              \
                 MTH_M_xAdd(                                                     \
                  MTH_M_xAdd(                                                    \
@@ -153,11 +147,7 @@ extern MTH_tdxReal MTH3D_M_xSqrVector(MTH3D_tdstVector *pVect);
                            ),                                                   \
                 MTH_M_xSqr((VectA)->xZ) )
 
-#endif
-
-#if defined(NITRO)
-extern MTH_tdxReal MTH3D_M_xNormVector(MTH3D_tdstVector *VectA);
-#elif defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
+#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail code's precision: the sum of squares and its square root stay on the x87 stack
 	 * (53 bits) and are rounded at the store, or used unrounded by the enclosing expression
 	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 45) */
@@ -225,35 +215,19 @@ extern MTH_tdxReal MTH3D_M_xNormVector(MTH3D_tdstVector *VectA);
 			(VectDest)->xY = (MTH_tdxReal)( (VectA)->xY * inv_norm );              \
 			(VectDest)->xZ = (MTH_tdxReal)( (VectA)->xZ * inv_norm );              \
          }
-#elif defined(NITRO)
-extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVector *VectA);
-#elif !defined(U64)
+#else
 #define MTH3D_M_vNormalizeVector(VectDest, VectA)                                  \
          {																		   \
 			register MTH_tdxReal inv_norm= MTH3D_M_xInvNormVector( VectA);         \
 			MTH3D_M_vMulScalarVector(VectDest, (inv_norm), VectA );                \
          }
-#else
-#define MTH3D_M_vNormalizeVector(VectDest, VectA)								\
-	{																															\
-		register MTH_tdxReal xNorm= MTH3D_M_xNormVector( VectA);		\
-		if( MTH_M_bDifferentZero(xNorm) )														\
-		{																														\
-			xNorm = MTH_M_xInv(xNorm);																\
-			MTH3D_M_vMulScalarVector(VectDest, xNorm, VectA );				\
-		}																														\
-	}
 #endif
 
-#if !defined(U64) && !defined(NITRO)
 #define MTH3D_M_vQuickNormalizeVector(VectDest, VectA)                                  \
          {																		   \
 			register MTH_tdxReal inv_norm= MTH3D_M_xQuickInvNormVector( VectA);         \
 			MTH3D_M_vMulScalarVector(VectDest, (inv_norm), VectA );                \
          }
-#else
-#define MTH3D_M_vQuickNormalizeVector(VectDest, VectA)	MTH3D_M_vNormalizeVector(VectDest,VectA)
-#endif
 
 #define MTH3D_M_vGetVectorElements( Vx, Vy, Vz, VectA)                  \
         {   *Vx = (VectA)->xX;                                          \
@@ -439,8 +413,6 @@ extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVecto
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 		#define MTH3D_M_vMulMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixWithoutBufferASM(MatDest, MatA, MatB)
-	#elif defined(OPTIMIZED_FOR_U64_ASM)
-		#define MTH3D_M_vMulMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixWithoutBufferU64ASM(MatDest, MatA, MatB)
 	#else
 		#define MTH3D_M_vMulMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixWithoutBufferC(MatDest, MatA, MatB)
 	#endif
@@ -816,8 +788,6 @@ extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVecto
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 		#define MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorWithoutBufferASM(VectDest, MatA, VectA)
-	#elif defined(OPTIMIZED_FOR_U64_ASM)
-		#define MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorWithoutBufferU64ASM(VectDest, MatA, VectA)
 	#else
 		#define MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorWithoutBufferC(VectDest, MatA, VectA)
 	#endif
@@ -828,8 +798,6 @@ extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVecto
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 		#define MTH3D_M_vMulMatrixVector( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorASM(VectDest, MatA, VectA)
-	#elif defined(OPTIMIZED_FOR_U64_ASM)
-		#define MTH3D_M_vMulMatrixVector( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorU64ASM(VectDest, MatA, VectA)
 	#else
 		#define MTH3D_M_vMulMatrixVector( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorC(VectDest, MatA, VectA)
 	#endif
@@ -960,8 +928,6 @@ extern void MTH3D_M_vNormalizeVector(MTH3D_tdstVector *VectDest, MTH3D_tdstVecto
 #if defined(OPTIMIZED_FOR_PC_FLOATS)
 	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 		#define MTH3D_M_vTransformVectorWithoutBuffer( VectDest, MatA, VectA, VectB)	MTH3D_M_vTransformVectorWithoutBufferASM(VectDest, MatA, VectA, VectB)
-	#elif defined(OPTIMIZED_FOR_U64_ASM)
-		#define MTH3D_M_vTransformVectorWithoutBuffer( VectDest, MatA, VectA, VectB)	MTH3D_M_vTransformVectorWithoutBufferU64ASM(VectDest, MatA, VectA, VectB)
 	#else
 		#define MTH3D_M_vTransformVectorWithoutBuffer( VectDest, MatA, VectA, VectB)	MTH3D_M_vTransformVectorWithoutBufferC(VectDest, MatA, VectA, VectB)
 	#endif

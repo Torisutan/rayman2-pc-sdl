@@ -1,8 +1,6 @@
 #ifndef SAF_H
 #define SAF_H
 
-#if !defined(U64) && !defined(NITRO)
-
 #define SAF_CallMax 16
 
 #if defined(ACTIVE_EDITOR)
@@ -107,36 +105,6 @@ if (SAF_fn_cGetCompt()) longjmp(*SAF_fn_pbufGetJmpBufDec(),-1); }
   #define SAF_M_Assert(X)
 
   #define SAF_M_AssertWithMsg(X,Y)
-
-#endif
-
-#else
-
-  #define SAF_M_Try \
-  {
-
-  #define SAF_M_Catch \
-  } \
-  if (0) {
-
-  #define SAF_M_CatchWithMsg(X) \
-  } \
-  if (0) {
-
-  #define SAF_M_EndCatch \
-  }
-
-#if !defined(RETAIL) || defined(USE_MONITOR)
-
-  #define SAF_M_Assert(X)							if(!(X))	{ ASM_BREAK; }
-  #define SAF_M_AssertWithMsg(X,Y)		if(!(X))	{ M_PrintfStopErrorN64((Y)); }
-
-#else
-
-  #define SAF_M_Assert(X)
-  #define SAF_M_AssertWithMsg(X,Y)
-
-#endif
 
 #endif
 

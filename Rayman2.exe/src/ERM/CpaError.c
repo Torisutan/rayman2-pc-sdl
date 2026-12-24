@@ -338,7 +338,6 @@ void Erm_fn_v_ClearLogFile(void)
 
 void Erm_fn_v_Printsz(char *szTxt)
 {
-#if !defined(U64) && !defined(NITRO)
     #ifdef __LOG_FILE_ERROR__
     FILE *hpErmLogFile;
 
@@ -349,9 +348,6 @@ void Erm_fn_v_Printsz(char *szTxt)
         fclose(hpErmLogFile);
     }
     #endif
-#else
-    M_PrintfN64((szTxt));
-#endif
 }
 
 void Erm_fn_v_PrintErrMsg(char *p_cTxt1, char *p_cTxt2)

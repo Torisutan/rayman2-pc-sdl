@@ -90,19 +90,6 @@
 
 #define MTH_M_xRealToLongHigh(X)        (long) ( X )
 
-#if defined(U64) || defined(NITRO)
-
-#define MTH_M_xSqrtLow( A )             \
- ( sqrtf( A ) )
-
-#define MTH_M_xSqrtMedium( A )          \
- ( sqrtf( A ) )
-
-#define MTH_M_xSqrtHigh( A )            \
- ( sqrtf( A ) )
-
-#else
-
 #define MTH_M_xSqrtLow( A )             \
  ( MTH_fn_fSquareRootOpt( A ) )
 
@@ -119,21 +106,6 @@
 #define MTH_M_xSqrtHigh( A )            \
                 ( (float) sqrt((double) (A)) )
 #endif
-
-#endif
-
-#if defined(U64) || defined(NITRO)
-
-#define MTH_M_xInvLow( A )              \
-                (  MTH_C_ONE / (A) )
-
-#define MTH_M_xInvMedium( A )           \
-                (  MTH_C_ONE / (A) )
-
-#define MTH_M_xInvHigh( A )             \
-                (  MTH_C_ONE / (A) )
-
-#else
 
 #define MTH_M_xInvLow( A )              \
  ( MTH_fn_fInverseOpt( A ) )
@@ -152,21 +124,6 @@
                 (  MTH_C_ONE / (A) )
 #endif
 
-#endif
-
-#if defined(U64) || defined(NITRO)
-
-#define MTH_M_xDivLow( A, B)                    \
-                ((A) / (B))
-
-#define MTH_M_xDivMedium( A, B)                 \
-                ((A) / (B))
-
-#define MTH_M_xDivHigh( A, B)                   \
-                ((A) / (B))
-
-#else
-
 #define MTH_M_xDivLow( A, B )           \
  ( MTH_M_xMul( (A), ( MTH_fn_fInverseOpt( B ) ) ) )
 
@@ -184,21 +141,6 @@
                 ((A) / (B))
 #endif
 
-#endif
-
-#if defined(U64) || defined(NITRO)
-
-#define MTH_M_xInvSqrtLow( A )          \
- (  MTH_C_ONE / sqrtf( A ) )
-
-#define MTH_M_xInvSqrtMedium( A )               \
- (  MTH_C_ONE / sqrtf( A ) )
-
-#define MTH_M_xInvSqrtHigh( A )         \
- (  MTH_C_ONE / sqrtf( A ) )
-
-#else
-
 #define MTH_M_xInvSqrtLow( A )          \
  ( MTH_fn_fInvSquareRootOpt( A ) )
 
@@ -215,13 +157,6 @@
 #define MTH_M_xInvSqrtHigh( A )         \
                 ( MTH_C_ONE / (float) sqrt((double) (A)) )
 #endif
-
-#endif
-
-#if defined(U64) || defined(NITRO)
-#define MTH_M_vInit()                   \
-{}
-#else
 
 #ifdef MTH_LOW
 #define MTH_M_vInit()                   \
@@ -242,10 +177,6 @@
   }
 
 #endif
-
-#endif
-
-#if !defined(U64) && !defined(NITRO)
 
 /* The x87 inline assembly is the PC branch; MTH_C_DEV targets take the C forms (docs/PLAN.md) */
 #ifndef MTH_C_DEV
@@ -644,8 +575,6 @@ static __inline unsigned char __fastcall MTH_M_bGreaterEqualZeroAsm( float A)
 		}
 	}
 #endif /* MTH_C_DEV */
-
-#endif
 
 #if defined(__cplusplus)
     }

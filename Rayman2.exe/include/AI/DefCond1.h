@@ -84,8 +84,4 @@
     M_DEFINE_CONDITION(eCond_IsInStereoMode							,"SOUND_IsInStereoMode"			,"SOUND_IsInStereoMode"			,"Cond_IsInStereoMode"		,fn_p_stIsInStereoMode,			  USE_NO_PARAM,  NOT_ULTRA_ABLE)
     M_DEFINE_CONDITION(eCond_IsMusicPlaying							,"SOUND_IsMusicPlaying"			,"SOUND_IsMusicPlaying"			,"Cond_IsMusicPlaying"		,fn_p_stIsMusicPlaying,			  USE_NO_PARAM,  NOT_ULTRA_ABLE)
 
-#if defined(U64) || defined(NITRO)
-   M_DEFINE_CONDITION(eCond_IsShapnessMax							,"VID_IsShapnessMax"			,"VID_IsShapnessMax"			,"Cond_IsShapnessMax"		,fn_p_stIsIsShapnessMax,			  USE_NO_PARAM,  NOT_ULTRA_ABLE)
-#else
    M_DEFINE_CONDITION(eCond_IsShapnessMax							,"VID_IsShapnessMax"			,"VID_IsShapnessMax"			,"Cond_IsShapnessMax"		,fn_p_stIsIsShapnessMax,			  USE_NO_PARAM,  NOT_ULTRA_ABLE) /* 0x0048BBB0 */
-#endif

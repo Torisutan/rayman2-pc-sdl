@@ -5,7 +5,7 @@
 #endif
 #include <stdlib.h>
 
-#if defined(U64) || defined(NITRO) || defined(LINUX)
+#if defined(LINUX)
 #include "cpa_std.h"
 #include "ERM/PrivErm.h"
 #endif

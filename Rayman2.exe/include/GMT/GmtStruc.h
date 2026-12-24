@@ -64,13 +64,11 @@ __GMTFUNCTIONPOINTERS_EXTERN GMT_tdxHandleToGameMaterial (* GMT_p_fn_hVirtualCre
 #endif
 ;
 
-#if !defined(U64) && !defined(NITRO)
 __GMTFUNCTIONPOINTERS_EXTERN void (* GMT_p_fn_vVirtualDestroy)(GMT_tdxHandleToGameMaterial _hOld)
 #ifdef __DeclareGlobalFunctionPointersVariableGmt_h__
 =NULL
 #endif
 ;
-#endif
 
 __GMTFUNCTIONPOINTERS_EXTERN void (* GMT_p_fn_vVirtualCopy)(GMT_tdxHandleToGameMaterial _hDst,
 															GMT_tdxHandleToGameMaterial _hSrc)

@@ -23,9 +23,7 @@ enum e_ucGameStaticBlocks{
 
 #define C_ucTMPFirstBlockMemory E_ucTMPMemory
 
-#ifndef _FIRE_DEADCODE_U64_
 EXTERN tdstBlockInfo g_a_stTMPBlocksInfo[E_ucTMPMaxBlocksNb];
-#endif
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
 #ifdef __DEBUG_MALLOC_MODE__

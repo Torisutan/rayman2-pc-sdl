@@ -63,9 +63,7 @@ void fn_vKillAllAlwaysInNonActiveSectors(void);
 extern CPA_EXPORT unsigned char fn_ucIsAlwaysGeneratedByMe( HIE_tdxHandleToSuperObject _hAlways, HIE_tdxHandleToSuperObject _hGenerator );
 extern CPA_EXPORT unsigned long fn_ulGetNumberOfAlwaysBelongingToMe(HIE_tdxHandleToSuperObject	_hGenerator);
 
-#if !defined(U64) && !defined(NITRO)
 void fn_vClearUnusedAlwaysInDemoMode();
-#endif
 
 extern tdstAlways g_stAlways;
 

@@ -228,11 +228,7 @@
 #if 0
 	M_DEFINE_PROCEDURE(eProc_SetPadReadingDsgvars                   ,"PAD_FixeVariablesDeLecture"			        ,"PAD_SetPadReadingDsgvars"                 ,"Proc_SetPadReadingDsgvars"            ,fn_p_stSetAnalogJoystickAxes, USE_ADDR_VECTOR_PARAM USE_ADDR_LONG_PARAM USE_ADDR_LONG_PARAM USE_ADDR_REAL_PARAM USE_ADDR_REAL_PARAM USE_ADDR_REAL_PARAM USE_ADDR_LONG_PARAM,  NOT_ULTRA_ABLE   )
 #endif
-#if !defined(U64) && !defined(NITRO)
 	NU_M_DEFINE_PROCEDURE(eProc_CancelKeyboardInertia			        ,"PAD_AnnuleInertieClavier"						,"PAD_CancelKeyboardInertia"                 ,"Proc_CancelKeyboardInertia"			,fn_p_stSetAnalogJoystickAxes, USE_NO_PARAM	,  NOT_ULTRA_ABLE   )
-#else
-	NU_M_DEFINE_PROCEDURE(eProc_CancelKeyboardInertia			        ,"PAD_AnnuleInertieClavier"						,"PAD_CancelKeyboardInertia"                 ,"Proc_CancelKeyboardInertia"			,fn_p_stDummy, USE_NO_PARAM	,  NOT_ULTRA_ABLE   )
-#endif
 	NU_M_DEFINE_PROCEDURE(eProc_GetPadCalibration						,"PAD_LitCalibration"							,"PAD_GetPadCalibration"					,"Proc_GetPadCalibration"				,fn_p_stSetAnalogJoystickAxes, USE_ADDR_LONG_PARAM USE_ADDR_LONG_PARAM,  NOT_ULTRA_ABLE   )
 	M_DEFINE_PROCEDURE(eProc_SetPadCalibration						,"PAD_ChangeCalibration"						,"PAD_SetPadCalibration"					,"Proc_SetPadCalibration"				,fn_p_stSetAnalogJoystickAxes, USE_CONSTANT_PARAM USE_CONSTANT_PARAM,  NOT_ULTRA_ABLE   )
 
@@ -240,19 +236,10 @@
 
 	M_DEFINE_PROCEDURE(eProc_SetDefaultFormatCharacter		        ,"TEXT_SetDefaultFormatCharacter"		        ,"TEXT_SetDefaultFormatCharacter"           ,"TEXT_SetDefaultFormatCharacter"       ,fn_p_stSetDefaultFormatCharacter,	USE_3_REALS_PARAM	,  NOT_ULTRA_ABLE   )
 
-#if !defined(U64) && !defined(NITRO)
 	NU_M_DEFINE_PROCEDURE(eProc_SelectDriver					        ,"VID_SelectDriver"						        ,"VID_SelectDriver"                         ,"VID_SelectDriver"						,fn_p_stSelectDriver,		USE_CONSTANT_PARAM	,  NOT_ULTRA_ABLE   )
-#else
-	NU_M_DEFINE_PROCEDURE(eProc_SelectDriver							,"VID_SelectDriver"								,"VID_SelectDriver"							,"VID_SelectDriver"						,fn_p_stDummy,				USE_CONSTANT_PARAM	,  NOT_ULTRA_ABLE   )
-#endif
 
-#if defined(U64) || defined(NITRO)
-	M_DEFINE_PROCEDURE(eProc_SelectShapnessMax					    ,"VID_SelectShapnessMax"						 ,"VID_SelectShapnessMax"					,"Proc_SelectShapnessMax"				,Proc_SelectShapnessMax,	USE_BOOLEAN_PARAM	,  NOT_ULTRA_ABLE   )
-	M_DEFINE_PROCEDURE(eProc_CenterScreen					        ,"VID_CenterScreen"								 ,"VID_CenterScreen"						,"Proc_CenterScreen"					,fn_p_stCenterScreen,		USE_NO_PARAM	,  NOT_ULTRA_ABLE   )
-#else
 	M_DEFINE_PROCEDURE(eProc_SelectShapnessMax					    ,"VID_SelectShapnessMax"						 ,"VID_SelectShapnessMax"                   ,"Proc_SelectShapnessMax"				,fn_p_stDummy,				USE_BOOLEAN_PARAM	,  NOT_ULTRA_ABLE   )
 	M_DEFINE_PROCEDURE(eProc_CenterScreen					        ,"VID_CenterScreen"								 ,"VID_CenterScreen"						,"Proc_CenterScreen"					,fn_p_stDummy,				USE_NO_PARAM	,  NOT_ULTRA_ABLE   )
-#endif
 
 	M_DEFINE_PROCEDURE(eProc_SelectResolution				        ,"VID_SelectResolution"					        ,"VID_SelectResolution"                     ,"VID_SelectResolution"					,fn_p_stSelectResolution,	USE_CONSTANT_PARAM	,  NOT_ULTRA_ABLE   )
 

@@ -1,112 +1,22 @@
 #ifndef _SNDDEF_H_
 #define _SNDDEF_H_
 
-#if  defined(U64) || defined(NITRO) || defined(PSX) || defined(DREAMCAST)
-#define GAMECONSOLE
-#endif
-
 #if defined(LINUX)
 /* not a console, no Win32: the types come from LDR/Specif/u_types.h (cpa_std.h) */
-#elif (!defined(GAMECONSOLE))  || defined(WIN32) || defined(WIN95)
+#else
 #include <windows.h>
 #endif /* LINUX */
 
-#if !defined(GAMECONSOLE)
 #include <stdio.h>
 #include <string.h>
 #include <memory.h>
-#else
 
-#if defined(U64) || defined(NITRO)
-#include "Ultra.h"
-#endif
-
-#if (defined(DREAMCAST))
-#include <stdio.h>
-#include <string.h>
-#include "dreaminc.h"
-#endif
-
-#if (defined(PSX))
-#include <stdio.h>
-#include <string.h>
-#include <memory.h>
-#endif
-
-#endif
-
-#if !defined(GAMECONSOLE) && !defined(GENERIC)
+#if !defined(GENERIC)
 
 #if defined(_DLL_COMPILATION_MODE)
 #define SUPERVISATER
 #endif
 
-#define SND_DISPLAY_ERROR_MESSAGE
-#define NB_MICRO_MAX 2
-
-#endif
-
-#if defined(U64) || defined(NITRO)
-
-#define SND_BINARY_VERSION
-
-#define DISABLE_ADPCM
-#define DISABLE_MPEG
-
-#define DISABLE_CD
-
-#define DISABLE_THEME_WAVE
-#define DISABLE_BUFFER_CLIENT
-
-#define DISABLE_SNDSTRM
-#define DISABLE_MULTIWAVFORMAT
-#ifndef RETAIL
-#define SND_PROFILE
-#endif
-#define RUN_TIME_LOADING
-#define DISABLE_RECORD
-
-#define NB_MICRO_MAX 2
-
-#endif
-
-#ifdef PSX
-
-#define SND_BINARY_VERSION
-#define DISABLE_MULTIWAVFORMAT
-
-#define DISABLE_ADPCM
-#define DISABLE_MPEG
-#define DISABLE_MIDI
-
-#define DISABLE_SEQUENCE
-
-#define DISABLE_THEME_WAVE
-
-#define DISABLE_WAVE
-#define DISABLE_THEME_MIDI
-
-#define SUPERVISATER
-#define DISABLE_RECORD
-
-#define NB_MICRO_MAX 2
-
-#endif
-
-#ifdef DREAMCAST
-
-#define DISABLE_MPEG
-#define DISABLE_MIDI
-
-#define DISABLE_THEME_WAVE
-#define DISABLE_BUFFER_CLIENT
-#define DISABLE_THEME_MIDI
-#define DISABLE_SEQUENCE
-#define DISABLE_ADPCM
-#define DISABLE_SPLIT
-#define DISABLE_MULTIWAVFORMAT
-
-#define DISABLE_RECORD
 #define SND_DISPLAY_ERROR_MESSAGE
 #define NB_MICRO_MAX 2
 
@@ -150,18 +60,14 @@
 
 /* Win32 file API (CreateFile), unless the SDL backend or RAYMAN2_C_RUNTIME asks for the C runtime:
    the same condition as the exe's SND/snddef.h, so a sound file handle means the same in both */
-#if (!defined(GAMECONSOLE)  || defined(GENERIC)) && !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
+#if !defined(USE_SDL) && !defined(RAYMAN2_C_RUNTIME)
 #define FILE_MODE_C_WIN95
 #if (defined(_MSC_VER) && !defined(VISUAL))     || (defined(__WACTOMC__) && !defined(WATCOM))
 #pragma message("Macros definitions are not homogenious")
 #endif
 #endif
 
-#if defined(GAMECONSOLE)
-#undef M_SET_ALIGNMENT
-#else
 #define M_SET_ALIGNMENT 4
-#endif
 
 #ifdef NO_ACP
 #undef NO_ACP_SCRIPT
@@ -191,7 +97,7 @@
 #define SND_C_RES_FANTOME_PTR NULL
 #define SND_C_RES_FANTOME_ID -1
 
-#if !defined(GAMECONSOLE) && !defined(GENERIC)
+#if !defined(GENERIC)
 
 #if defined(USE_SDL)
 /* SDL backend (sdl_sndwave.c): locks, events and the output device are its objects; the PCM format
@@ -232,7 +138,7 @@
 
 typedef struct _SND_tdstInitStruct
 {
-#if !defined(GAMECONSOLE) && !defined(GENERIC)
+#if !defined(GENERIC)
         SND_PC_tdhInstance hProcessInstance;
         SND_PC_tdhWindow hMainWindow;
         SND_PC_tdhLock hMutexDX;
@@ -244,14 +150,12 @@ typedef struct _SND_tdstInitStruct
 
 #if defined(LINUX)
 #define SND_CALL
-#elif !defined(GAMECONSOLE) || defined(WIN95) || defined(WIN32)
+#else
 
 #define SND_CALL WINAPI
-#else
-#define SND_CALL
 #endif
 
-#if !defined(GAMECONSOLE) && !defined(GENERIC)
+#if !defined(GENERIC)
 
 #if defined(USE_SDL)
 /* SDL backend (sdl_sndwave.c): output device, locks, events, the voice-end callback thread, timing and
@@ -372,13 +276,6 @@ typedef void (SND_CALL *SND_td_pfn_vSoundCallback)(SND_tdxHandle par);
 
 #define UNINITIALIZED_VALUE 0x12345678
 
-#ifdef PSX
-#define SndBool_field_decl(x) SndBool x:1
-#define TRUE  1
-#define FALSE 0
-#define PSX_EDITOR_TRUE 1
-typedef int SndBool;
-#else
 #define SndBool_field_decl(x) SndBool x
 
 #ifndef TRUE
@@ -387,8 +284,6 @@ typedef int SndBool;
 #endif
 
 typedef int SndBool;
-
-#endif
 
 #define SND_ENUM_ALIGNEMENT (long)0x13245678
 

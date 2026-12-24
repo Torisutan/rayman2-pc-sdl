@@ -43,9 +43,7 @@ typedef struct HIE_tdstSuperObject_
 
 	MTH_tdxReal									fTransparenceLevel;
 
-#if !defined(U64) && !defined(NITRO)
 	MTH3D_tdstVector							stSemiLookAtVector ;
-#endif
 
 #ifdef ACTIVE_EDITOR
 	long										llastComputeFrameForModule;

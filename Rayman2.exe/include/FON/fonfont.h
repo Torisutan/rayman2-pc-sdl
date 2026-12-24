@@ -34,9 +34,6 @@ typedef struct FON_tdstGeneral_
   tdstLanguage *d_sLanguageArray;
   tdstLanguage *p_stCommonLanguage ;
 
-#if defined(U64) || defined(NITRO)
-  unsigned long ulIndexOfFirstControllerPakText;
-#endif
 } FON_tdstGeneral;
 
 EXTERN FON_tdstGeneral FON_g_stGeneral;

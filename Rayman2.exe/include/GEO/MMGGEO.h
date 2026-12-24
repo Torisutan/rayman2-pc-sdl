@@ -41,13 +41,9 @@ __MMGGEO_EXTERN CPA_EXPORT  unsigned char g_ucGEOMMemMallocMode
 
 __MMGGEO_EXTERN CPA_EXPORT unsigned char GEO_g_bDynamicAllocation;
 
-#ifndef _FIRE_DEADCODE_U64_
 __MMGGEO_EXTERN CPA_EXPORT struct tdstBlockInfo_ GEO_g_stMyBlockInfo;
-#endif
 
-#ifndef _FIRE_DEADCODE_U64_
 __MMGGEO_EXTERN CPA_EXPORT struct tdstBlockInfo_ g_a_stGEOBlocksInfo[E_ucGEOMaxBlocksNb];
-#endif
 
 #define GEO_C_ActionMalloc  0
 #define GEO_C_ActionRealloc 1
@@ -58,8 +54,6 @@ __MMGGEO_EXTERN CPA_EXPORT struct tdstBlockInfo_ g_a_stGEOBlocksInfo[E_ucGEOMaxB
 #define GEO_C_UseDynamic       2
 
 #define M_GEOInitMem() Mmg_M_SetModeAlloc4Ch( GEO , g_ucGEOMMemMallocMode ,C_ucMmgDefaultChannel)
-
-#if !defined(U64) && !defined(NITRO)
 
 #define GEO_M_CPAMalloc( Var, cast, ulSize, error) \
 {\
@@ -108,8 +102,6 @@ __MMGGEO_EXTERN CPA_EXPORT struct tdstBlockInfo_ g_a_stGEOBlocksInfo[E_ucGEOMaxB
   }\
   (Var) = NULL;\
 }
-
-#endif
 
 #define GEO_M_ucGetMemMallocMode() (g_ucGEOMMemMallocMode)
 

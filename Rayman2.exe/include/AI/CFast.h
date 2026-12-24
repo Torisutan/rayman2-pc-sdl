@@ -34,11 +34,6 @@ typedef struct CFast_tdst_ArrayFunctions_
 {
 
 	void						(*mfnv_Function)(HIE_tdxHandleToSuperObject);
-#if defined(U64) || defined(NITRO)
-
-	long						ml_SizeOfTree;
-	struct tdstNodeInterpret_	*mp_stPseudoTree;
-#endif
 } CFast_tdst_ArrayFunctions;
 
 typedef void (*CFast_EvalFunc)(void);
@@ -62,7 +57,7 @@ typedef struct tdstFunctionEntry_
 
     tdp_fn_p_stFunctionFunctionPtr p_fn_p_stFunctionFunction;
 #endif
-#if defined (AI_USE_SCRIPT) || defined (U64_AIDEBUG)
+#if defined (AI_USE_SCRIPT)
 
 	char szFunctionTypeInParam[C_MAX_FUNCTION_NB_IN_PARAM+1];
 
@@ -101,7 +96,7 @@ typedef struct tdstKeyWordEntry_
 
     tdp_fn_p_stKeyWordFunctionPtr p_fn_p_stKeyWordFunction;
 #endif
-#if defined (AI_USE_SCRIPT) || defined (U64_AIDEBUG)
+#if defined (AI_USE_SCRIPT)
 
 	char szKeyWordTypeInParam[C_MAX_KEYWORD_NB_IN_PARAM+1];
 
@@ -132,7 +127,7 @@ typedef struct tdstConditionEntry_
 
     tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunction;
 #endif
-#if defined (AI_USE_SCRIPT) || defined (U64_AIDEBUG)
+#if defined (AI_USE_SCRIPT)
 
 	char szConditionTypeInParam[C_MAX_CONDITION_NB_PARAM+1];
 #endif
@@ -195,7 +190,7 @@ typedef struct tdstProcedureEntry_
 
     tdp_fn_p_stProcedureFunctionPtr p_fn_p_stProcedureFunction;
 #endif
-#if defined (AI_USE_SCRIPT) || defined (U64_AIDEBUG)
+#if defined (AI_USE_SCRIPT)
 
 	char szProcedureTypeParam[C_MAX_PROCEDURE_NB_PARAM+1];
 #endif

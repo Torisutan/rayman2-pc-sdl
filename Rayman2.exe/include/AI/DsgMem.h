@@ -42,10 +42,8 @@
 #define C_TypeOfPerso			struct HIE_tdstSuperObject_ *
 #define C_SizeOfPerso			(sizeof (C_TypeOfPerso))
 
-#if !defined(U64) && !defined(NITRO)
 #define C_TypeOfSuperObject		struct HIE_tdstSuperObject_ *
 #define C_SizeOfSuperObject		(sizeof (C_TypeOfPerso))
-#endif
 
 #define C_TypeOfPersoInList		struct HIE_tdstSuperObject_ *
 #define C_SizeOfPersoInList		(sizeof (C_TypeOfPersoInList))

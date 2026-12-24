@@ -324,7 +324,7 @@ void __cdecl IPT_fn_vDesactivateEntryElement(IPT_tdxHandleToEntryElement _hEntry
     }
 }
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_) && !defined(_FIRE_DEADCODE_U64_)
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
 /* 0x0042E1C0 */
 ACP_tdxBool __cdecl IPT_fn_bAJoypadConnected(void)
 {
@@ -428,7 +428,7 @@ unsigned char __cdecl IPT_fn_bModifyIPTAction(IPT_tdxHandleToEntryElement _hElem
     return IPT_C_FALSE;
 }
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_) && !defined(_FIRE_DEADCODE_U64_)
+#if !defined(_AI_EXCLUDE_NEVER_USED_)
 /* 0x0042E310 */
 unsigned char __cdecl IPT_fn_bChangeIPTValue(IPT_tdxHandleToEntryElement _hElement, unsigned char ucWhichTest)
 {

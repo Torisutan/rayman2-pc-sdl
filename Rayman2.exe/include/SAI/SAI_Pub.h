@@ -12,9 +12,7 @@ extern "C"
 {
 #endif
 
-#if !defined(U64) && !defined(NITRO)
 extern CPA_EXPORT	unsigned char SAI_fn_bInsertBoolInTable(void *_p_vValue, unsigned char ucMask, SAI_tdeFlags _eFlags);
-#endif
 
 extern CPA_EXPORT	unsigned char SAI_fn_bInsertCharInTable(void *_p_vValue, SAI_tdeFlags _eFlags);
 extern CPA_EXPORT	unsigned char SAI_fn_bInsertShortInTable(void *_p_vValue, SAI_tdeFlags _eFlags);

@@ -12,11 +12,6 @@ extern "C" {
 #pragma pack(M_SET_ALIGNMENT)
 #endif
 
-#if (defined(U64) || defined(NITRO)) && !defined(ALBankFile)
-#include "libaudio.h"
-
-#endif
-
 #include "SND\sndhandl.h"
 
 typedef long SndReal;
@@ -96,18 +91,8 @@ typedef struct _tdstSndBankHead tdstSndBankHead;
 #ifdef FILE_MODE_C_WIN95
 	typedef HANDLE tdhSndFile;
 #else
-	#if !defined(GAMECONSOLE)
 		/* PC in C-ANSI file mode: the exe's C runtime stream (SND/sndfile.h) */
 		typedef void * tdhSndFile;
-	#elif defined(DREAMCAST)
-		typedef GDFS tdhSndFile;
-	#else
-		#ifdef FILE_MODE_C_STANDARD
-			typedef int tdhSndFile;
-		#else
-			typedef long tdhSndFile;
-		#endif
-	#endif
 #endif
 
 typedef long tdhSndFileAsync;

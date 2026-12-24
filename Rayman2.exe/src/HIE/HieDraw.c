@@ -186,9 +186,7 @@ void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _h
         PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
         PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
-#if !defined(U64_NO_PUSH_MATRIX)
 	HIE_fn_vPushMatrix (_hSprObj);
-#endif
 	HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
 
   PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
@@ -215,9 +213,7 @@ void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _h
   PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
   PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
-#if !defined(U64_NO_PUSH_MATRIX)
 	HIE_fn_vPopMatrix ();
-#endif
 	HIE_fn_vPopOnCameraMatrixStack();
 
     PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
@@ -279,15 +275,11 @@ void HIE_fn_vSendCharacterToViewport
     if( hFather && (HIE_fn_ulGetSuperObjectType(hFather) == HIE_C_ulActor) && (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hFather, StandardGame)) != 0) )
     {
         bOnPlatform = TRUE;
-#if !defined(U64_NO_PUSH_MATRIX)
         HIE_fn_vPushMatrix (hFather);
-#endif
         HIE_fn_vPushOnCameraMatrixStack(hFather);
     }
 
-#if !defined(U64_NO_PUSH_MATRIX)
     HIE_fn_vPushMatrix (_hSprObj);
-#endif
     HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
     PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
     PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
@@ -422,16 +414,12 @@ void HIE_fn_vSendCharacterToViewport
 
     PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
-#if !defined(U64_NO_PUSH_MATRIX)
     HIE_fn_vPopMatrix();
-#endif
     HIE_fn_vPopOnCameraMatrixStack();
 
     if( bOnPlatform )
     {
-#if !defined(U64_NO_PUSH_MATRIX)
         HIE_fn_vPopMatrix ();
-#endif
         HIE_fn_vPopOnCameraMatrixStack();
     }
     PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );

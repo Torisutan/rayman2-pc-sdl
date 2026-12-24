@@ -27,8 +27,4 @@
 	#define D_CHECK_AI_FPCO
 #endif
 
-#if defined(U64_AIDEBUG)
-	#define ACTIVE_AIDEBUG
-#endif
-
 #endif

@@ -11,11 +11,7 @@ extern "C" {
 #include "GEO.h"
 #include "POS.h"
 
-#if defined(U64) || defined(NITRO)
-	#define HIE_C_lMaxMatrixInStack	20
-#else
 	#define HIE_C_lMaxMatrixInStack	50
-#endif
 
 #define HIE_C_lStackFull 200
 #define HIE_C_lStackEmpty 201

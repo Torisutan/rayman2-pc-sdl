@@ -35,12 +35,6 @@ extern "C" {
 		#define OPENFILESND_FAILED		((tdhSndFile)(long)-1)
 		#define SEEKFILESND_BEGIN		0
 		#define SEEKFILESND_CURRENT		1
-	#elif defined(DREAMCAST)
-		#define OPENFILESND_READ		0
-		#define OPENFILESND_WRITE		0
-		#define OPENFILESND_FAILED		NULL
-		#define SEEKFILESND_BEGIN		FILE_SEEK_SET
-		#define SEEKFILESND_CURRENT		FILE_SEEK_CUR
 	#else
 		#ifdef FILE_MODE_C_STANDARD
 			#define OPENFILESND_READ		_O_RD|_O_BINARY

@@ -20,7 +20,7 @@
 
 enum tdeKeyWordId_;
 
-#if defined(ACTIVE_EDITOR) || defined (U64_AIDEBUG)
+#if defined(ACTIVE_EDITOR)
 	EXTERN_AI_DLL CPA_EXPORT char *szGetKeyWordTypeInParamFromId(enum tdeKeyWordId_ eKeyWordId);
 	EXTERN_AI_DLL CPA_EXPORT char *szGetKeyWordTypeOutParamFromId(enum tdeKeyWordId_ eKeyWordId);
 #endif

@@ -20,9 +20,7 @@ M_DEFINE_KEYWORD(eKeyWord_MainActor    ,"ActeurPrincipal"  ,"MainActor"       ,"
 
 M_DEFINE_KEYWORD(eKeyWord_Nobody       ,"Personne"         ,"Nobody"          ,"Nobody"          ,fn_p_stNobodyKeyWord,USE_NO_PARAM,USE_PERSO_PARAM)
 
-#if	!defined(U64) && !defined(NITRO)
 M_DEFINE_KEYWORD(eKeyWord_NoSuperObject,"SansSuperObjet"   ,"NoSuperObject"   ,"NoSuperObject"   ,fn_p_stNoSuperObjectKeyWord,USE_NO_PARAM,USE_SUPEROBJECT_PARAM)
-#endif
 
 M_DEFINE_KEYWORD(eKeyWord_Nowhere      ,"Nullepart"        ,"Nowhere"         ,"Nowhere"         ,fn_p_stNowhereKeyWord,USE_NO_PARAM,USE_WAYPOINT_PARAM)
 M_DEFINE_KEYWORD(eKeyWord_EmptyText    ,"TexteVide"        ,"EmptyText"       ,"EmptyText"       ,fn_p_stEmptyTextKeyWord,USE_NO_PARAM,USE_TEXT_PARAM)

@@ -71,27 +71,15 @@ typedef struct	tdstCuttedAnim_ {
 }	tdstCuttedAnim;
 
 typedef struct	tdstFileNTTO_ {
-#if !defined(U64) && !defined(NITRO)
 	unsigned short	uwTypeOfObject;
 	unsigned short	ucNumberInTable;
 	unsigned char	ucTransparency;
-#else
-	unsigned short	uwTypeOfObject;
-	unsigned char	ucNumberInTable;
-	unsigned char	ucTransparency;
-#endif
 }	tdstFileNTTO;
 
 typedef struct	tdstNTTO_ {
-#if !defined(U64) && !defined(NITRO)
 	unsigned short	uwTypeOfObject;
 	unsigned short	ucNumberInTable;
 	unsigned char	ucTransparency;
-#else
-	unsigned short	uwTypeOfObject;
-	unsigned char	ucNumberInTable;
-	unsigned char	ucTransparency;
-#endif
 }	tdstNTTO;
 
 typedef struct	tdstFileHierarchy_ {

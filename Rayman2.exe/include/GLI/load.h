@@ -18,7 +18,6 @@ extern "C" {
 #define EXTERN_GLI extern
 #endif
 
-#if !defined(U64) && !defined(NITRO)
 #define GLI_C_SectionTexture "Texture"
 #define GLI_C_SectionVisualMaterial "Material"
 #define GLI_C_SectionGeometric "Geometric"
@@ -55,7 +54,6 @@ extern CPA_EXPORT ACP_tdxHandleOfObject GLI_pLoadBinGeometricInFile(char *szGeom
 #endif
 
 extern CPA_EXPORT void GLI_vLoadMODFile(char *szPathName, char *szFileName, GLI_tdstGeometricInfo **h_xGeometricInFile, ACP_tdxIndex *p_xNbGeometric);
-#endif
 
 extern CPA_EXPORT void GLI_vInitLoad();
 extern CPA_EXPORT double GLI_dGetFileVersion(char *szGeometricFile);

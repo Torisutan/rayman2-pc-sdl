@@ -52,10 +52,6 @@ extern MTH_tdxReal g_AGO_AnimTimeScale;
 
 extern MTH_tdxReal	AGO_fGetTimeInSeconds(void);
 
-#if defined(U64) || defined(NITRO)
-void	GLI_vPrepareViewPort(void);
-#endif
-
 void AGO_vInit(void);
 void AGO_vDestroyPart(unsigned long ulPartNumber);
 

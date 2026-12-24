@@ -26,9 +26,7 @@ extern "C" {
 #define __MEMSND_EXTERN extern
 #endif
 
-#ifndef _FIRE_DEADCODE_U64_
 __MEMSND_EXTERN CPA_EXPORT  struct tdstBlockInfo_ g_a_stSndBlocksInfo[E_ucSndMaxBlocksNb];
-#endif
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
 #ifdef __DEBUG_MALLOC_MODE__

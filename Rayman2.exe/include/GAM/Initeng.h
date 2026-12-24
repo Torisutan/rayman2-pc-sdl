@@ -13,10 +13,6 @@ extern "C"
 {
 #endif
 
-#ifndef _FIRE_DEADCODE_U64_
-
-#endif
-
 extern SND_tduRefEvt g_stBeginMapSoundEvent;
 
 extern ACP_tdxBool g_bBeginMapSoundEventFlag;

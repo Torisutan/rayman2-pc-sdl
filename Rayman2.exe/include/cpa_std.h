@@ -1,11 +1,7 @@
 #ifndef __CPA_STD_H__
 #define __CPA_STD_H__
 
-#if defined(U64) || defined(NITRO)
-
-#include "ultra.h"
-
-#elif defined(LINUX)
+#if defined(LINUX)
 
 #include "TMR/Specif/u_define.h"
 #include "LDR/Specif/u_types.h"

@@ -55,9 +55,7 @@ void fn_vUnuseCurrentActionTableEntry(struct tdstIntelligence_ *p_stIntelligence
 void fn_vUnuseAllRulesWhichHaveGreaterNumRule(struct tdstIntelligence_ *p_stIntelligence,unsigned char ucNumRule);
 void fn_vUnuseAllRulesFromSchedule(struct tdstIntelligence_ *p_stIntelligence);
 
-#ifndef _FIRE_DEADCODE_U64_
 struct tdstNodeInterpret_ *fn_p_stGetScheduleFromActionTableAndClearIt(struct tdstIntelligence_ *p_stIntelligence);
-#endif
 
 struct tdstNodeInterpret_ *fn_p_stGetTableAction(struct tdstIntelligence_ *p_stIntelligence, unsigned char ucNEntry);
 

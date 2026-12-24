@@ -88,9 +88,7 @@ typedef struct IPT_tdstKeyAndPadDefine_
 #define EXTERN
 #endif
 
-#ifndef _FIRE_DEADCODE_U64_
 EXTERN struct IPT_tdstKeyAndPadDefine_ *IPT_gd_hKeyAndPadDefine;
-#endif
 EXTERN struct IPT_tdstInput_ IPT_g_hInputStructure;   /* 0x00509E60 */
 
 #undef EXTERN

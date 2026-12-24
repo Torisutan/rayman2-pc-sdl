@@ -19,9 +19,7 @@ enum e_ucRNDStaticBlocks
 #define EXTERN
 #endif
 
-#ifndef _FIRE_DEADCODE_U64_
 EXTERN tdstBlockInfo g_a_stRNDBlocksInfo[E_ucRNDMaxBlocksNb];
-#endif
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
 #ifdef __DEBUG_MALLOC_MODE__

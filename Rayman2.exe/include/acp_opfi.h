@@ -1,7 +1,6 @@
 #ifndef __ACP_OPENFILE_H
 #define __ACP_OPENFILE_H
 
-#if !defined(U64) && !defined(NITRO)
   extern char g_cCDROM;
   extern char g_sLanguage[255];
 
@@ -58,18 +57,5 @@
 	  strcpy(pathFileName,szTemp);\
 	}\
 }
-
-#else
-
-#define ACP_M_OPENFILE(fonction,returnValue,error,filename,paramList)\
-{\
-	returnValue = ##fonction##paramList;\
-}
-
-#define ACP_M_OPENLANGFILE(fonction,returnValue,error,filename,paramList)\
-{\
-	returnValue = ##fonction##paramList;\
-}
-#endif
 
 #endif

@@ -97,9 +97,7 @@ extern CPA_EXPORT void GMT_fn_vSetEntireMask(GMT_tdxMask* _p_xMask);
 
 extern CPA_EXPORT void GMT_fn_vResetEntireMask(GMT_tdxMask* _p_xMask);
 
-#if !defined(U64) && !defined(NITRO)
 char * GMT_fn_p_szZdmMaskToName(GMT_tdxMask _xMask);
-#endif
 
 unsigned long GMT_fn_ulGetStructureSize();
 

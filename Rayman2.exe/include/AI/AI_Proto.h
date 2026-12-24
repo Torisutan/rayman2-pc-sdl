@@ -18,10 +18,6 @@ extern "C"
 extern void fn_vForceEditor();
 #endif
 
-#if !defined(U64) && !defined(NITRO)
-
-#endif
-
 void fn_vTestUnusedComport();
 
 void fn_vReinitComportMind(AI_tdxHandleToMind p_stMind);
@@ -66,13 +62,11 @@ unsigned long fn_ulGetSizeOfMindWithAIModel(AI_tdxHandleToMind p_stMind);
 void AI_fn_vInsertDsgVarInSAI(AI_tdxHandleToMind p_stMind);
 
 #if !defined(PRESS_DEMO)
-#if !defined(U64) && !defined(NITRO)
 void fn_vInitDesignerVariablesWithProtectKeyInModel(AI_tdxHandleToMind p_stMind);
 void fn_vInitDesignerVariablesWithComputedDatas(AI_tdxHandleToMind p_stMind);
 #ifdef PTC_SYSTEM_ACTIVED
 	void fn_vInitDesignerVariablesWithChecksumInModel(struct tdstEngineObject_ *p_stObject, AI_tdxHandleToMind p_stMind);
 	void fn_vInitDesignerVariablesWithCode(struct tdstEngineObject_ *p_stObject, AI_tdxHandleToMind p_stMind);
-#endif
 #endif
 #endif
 

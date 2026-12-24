@@ -253,14 +253,8 @@ M_DEFINE_PROCEDURE(eProc_JffTxt_Affiche				,"JFFTXT_Affiche"					,"JFFTXT_Affich
 M_DEFINE_PROCEDURE(eProc_JffTxt_Extend				,"JFFTXT_Extend"					,"JFFTXT_Extend",                    "Proc_JffTxt_Extend"						,fn_p_stJFFTXTProcedure, USE_CONSTANT_PARAM USE_CONSTANT_PARAM USE_REAL_PARAM,   NOT_ULTRA_ABLE  )
 M_DEFINE_PROCEDURE(eProc_JffTxt_Modify				,"JFFTXT_Modify"					,"JFFTXT_Modify",                    "Proc_JffTxt_Modify"						,fn_p_stJFFTXTProcedure, USE_CONSTANT_PARAM USE_CONSTANT_PARAM USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE  )
 
-#if defined(U64) || defined(NITRO)
-
-NU_M_DEFINE_PROCEDURE(eProc_FadeIn							    ,"FadeIn"                               ,"FADE_FadeIn"                              ,"Proc_FadeIn"							,fn_p_stFadeProcedure				,USE_NO_PARAM								 ,  ULTRA_ABLE   )
-NU_M_DEFINE_PROCEDURE(eProc_FadeOut						    ,"FadeOut"                              ,"FADE_FadeOut"                             ,"Proc_FadeOut"							,fn_p_stFadeProcedure				,USE_NO_PARAM								 ,  ULTRA_ABLE   )
-#else
 NU_M_DEFINE_PROCEDURE(eProc_FadeIn							    ,"FadeIn"                               ,"FADE_FadeIn"                              ,"Proc_FadeIn"							,fn_p_stDummy,	USE_NO_PARAM								 ,  ULTRA_ABLE   )
 NU_M_DEFINE_PROCEDURE(eProc_FadeOut						    ,"FadeOut"                              ,"FADE_FadeOut"                             ,"Proc_FadeOut"							,fn_p_stDummy,	USE_NO_PARAM								 ,  ULTRA_ABLE   )
-#endif U64
 
 M_DEFINE_PROCEDURE(AI_PC_C_SetActualizeClockHookGate ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )
 M_DEFINE_PROCEDURE(AI_PC_C_SetCheat2Enable ,"" ,"" ,"" ,AI_fn_p_stSetPcEngineFlags ,USE_CONSTANT_PARAM ,  NOT_ULTRA_ABLE   )

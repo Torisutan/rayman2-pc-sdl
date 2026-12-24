@@ -8,9 +8,7 @@ typedef struct AI_tdstAIModel_
     struct tdstScriptAI_    *p_stScriptAIIntell;
     struct tdstScriptAI_    *p_stScriptAIReflex;
     struct tdstDsgVar_      *p_stDsgVar;
-#if !defined(U64) && !defined(NITRO)
     struct tdstListOfMacro_ *p_stListOfMacro;
-#endif
     unsigned char               ucSecondPassDone;
 
 #ifndef D_THROW_CFAST_AI
@@ -33,11 +31,8 @@ typedef struct AI_tdstAIModel_
 #define AI_M_p_stGetDsgVarAIModel(p_stModel)                        ((p_stModel)->p_stDsgVar)
 #define AI_M_SetDsgVarAIModel(p_stModel,p_stDsgVar)                 (AI_M_p_stGetDsgVarAIModel(p_stModel) = p_stDsgVar)
 
-#if !defined(U64) && !defined(NITRO)
-
 #define AI_M_p_stGetListOfMacroAIModel(p_stModel)                   ((p_stModel)->p_stListOfMacro)
 #define AI_M_SetListOfMacroAIModel(p_stModel, p_ListOfMacro)        (AI_M_p_stGetListOfMacroAIModel(p_stModel) = p_ListOfMacro)
-#endif
 
 #define AI_M_ucGetSecondPassDone(p_stModel)                         ((p_stModel)->ucSecondPassDone)
 #define AI_M_SetSecondPassDone(p_stModel, ucDone)                   (AI_M_ucGetSecondPassDone(p_stModel) = ucDone)

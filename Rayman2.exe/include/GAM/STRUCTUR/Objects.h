@@ -76,10 +76,6 @@ typedef struct tdstEngineObject_
 
 } tdstEngineObject;
 
-#if !defined(U64) && !defined(NITRO)
-
-#endif
-
 typedef void (tdfn_vCopyCloneMSFunction)(struct tdstEngineObject_ * _p_stObjectDest,struct tdstEngineObject_ * _p_stObjectSrc);
 
 typedef unsigned long (tdfn_ulSizeofHandleFunction)();

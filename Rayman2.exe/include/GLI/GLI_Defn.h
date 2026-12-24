@@ -1,13 +1,7 @@
 #ifndef __GLI_DEFN_MIRROR_H__
 #define __GLI_DEFN_MIRROR_H__
 
-#if !defined(U64) && !defined(NITRO)
-
 	#define C_lMaxLightInViewport   300
-
-#else
-	#define C_lMaxLightInViewport		20
-#endif
 
 #define GLI_C_lIsNotWired							4
 #define GLI_C_lIsNotGrided							8

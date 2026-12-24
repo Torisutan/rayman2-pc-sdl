@@ -31,26 +31,13 @@ void __cdecl fn_vErrorOnAIFree(void);
 #define M_AI_DEBUG_ASSERT(bCond,ErrorRaised)
 #define M_AI_DEBUG_ASSERT_WARNING(bCond,ErrorRaised)
 
-
-
-
-#if !defined(U64) && !defined(NITRO)
 #define M_AIAlloc(Var, cast, ucSize)\
 {\
  Var = (cast)AI_fn_p_vTrueAlloc(ucSize);\
  AI_fn_vMemoryLogFile(Var,AI_C_ActionMalloc,__FILE__,__LINE__); \
 	fn_vErrorOnAIAlloc(); \
 }
-#else
-	#define M_AIAlloc(Var, cast, ucSize)\
-	{\
-		Var = (cast)AI_fn_p_vTrueAlloc(ucSize);\
-		fn_vErrorOnAIAlloc(); \
-	}
-#endif
 
-
-#if !defined(U64) && !defined(NITRO)
 #define M_AIFree(p_cAdr) \
 {\
  AI_fn_vMemoryLogFile(p_cAdr,AI_C_ActionFree,__FILE__,__LINE__); \
@@ -58,15 +45,6 @@ void __cdecl fn_vErrorOnAIFree(void);
 		fn_vErrorOnAIFree(); \
 		p_cAdr=NULL; \
 	}
-#else
-	#define M_AIFree(p_cAdr) \
-	{\
- AI_fn_vTrueFree(p_cAdr);\
- fn_vErrorOnAIFree(); \
- p_cAdr=NULL; \
-}
-#endif
-
 
 #define M_AIWarningErrorAndNeverStopForDebug(ErrorNum, ucOpenInfoWindow, szMytxt)\
  \

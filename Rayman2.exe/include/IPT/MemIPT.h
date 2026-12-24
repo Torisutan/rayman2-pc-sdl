@@ -19,9 +19,7 @@ enum e_ucIPTStaticBlocks
 #define EXTERN
 #endif
 
-#ifndef _FIRE_DEADCODE_U64_
 EXTERN tdstBlockInfo g_a_stIPTBlocksInfo[E_ucIPTMaxBlocksNb];
-#endif
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
 #ifdef __DEBUG_MALLOC_MODE__

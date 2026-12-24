@@ -50,10 +50,6 @@ extern	tdstPLA_Hierarchy			*p_stHierarchy;
 extern	tdstElement3d				*p_stElement3d;
 extern	POS_tdstCompletePosition	*p_stPosMatrix;
 
-#if defined(U64) || defined(NITRO)
-extern	tdstCuttedAnim				*p_stCuttedAnim;
-#endif
-
 #ifndef A3X_MEM_C
 
 extern	unsigned long	fn_ul_GetStackAlloc(	unsigned short	_uwNumStack );

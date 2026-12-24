@@ -117,9 +117,6 @@ extern    CPA_EXPORT BOOL GLD_bAdjustDeviceToWindow( GLD_tdhDevice );
 extern BOOL GLD_bBeginWriteToDevice( GLD_tdhDevice hNotUsed );
 extern BOOL GLD_bEndWriteToDevice( GLD_tdhDevice hNotUsed );
 extern CPA_EXPORT BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev,enum Synchro eSynchro);
-#if defined(U64) || defined(NITRO)
-extern BOOL GLD_bFlipDevice( GLD_tdhDevice hDev );
-#endif
 
 extern    CPA_EXPORT BOOL GLD_bDeleteDevice( GLD_tdhDevice );
 extern    CPA_EXPORT BOOL GLD_bSwapDeviceMode( GLD_tdhDevice, BOOL );
@@ -160,9 +157,6 @@ extern CPA_EXPORT void GLD_PrintUsedStaticMemory();
 extern CPA_EXPORT void GLD_vSetUpperBrightness(BOOL bVisible, int iRate);
 extern CPA_EXPORT void GLD_vForceUpperBrightness(BOOL bVisible);
 extern CPA_EXPORT void GLD_vWaitForBrightnessChange();
-#ifdef NITRO
-extern CPA_EXPORT GXOamAttr *GLD_pGetObjAttrTable();
-#endif
 extern CPA_EXPORT void GLD_vUpdateObjAttrInVBL(BOOL bEnable);
 extern CPA_EXPORT void GLD_vClearObjAttrTable();
 extern CPA_EXPORT void GLD_vUploadObjAttrTable();
