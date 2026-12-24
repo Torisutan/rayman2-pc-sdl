@@ -10,7 +10,7 @@
 #include "HIE/HieSpObj.h"
 #include "GAM/Actions/Specif/PC_SectInfo.h"
 #include "GAM/Specif/PC_SaveSlot.h"
-#if defined(RAYMAN2_USER_FOLDER)
+#if defined(USE_SDL)
 #include "GAM/GAM_userdir.h"
 #endif
 #include "ERM/CpaError.h"
@@ -619,7 +619,7 @@ void __cdecl GAM_fn_vTreatExeParameters(void)
 void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _ulSize, char *_szBuffer )
 {
     char acPath[260];
-#if defined(RAYMAN2_USER_FOLDER)
+#if defined(USE_SDL)
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
 #else
     strcpy(acPath, ".");
@@ -631,7 +631,7 @@ void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _u
 void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer )
 {
     char acPath[260];
-#if defined(RAYMAN2_USER_FOLDER)
+#if defined(USE_SDL)
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
 #else
     strcpy(acPath, ".");
@@ -678,7 +678,7 @@ void GAM_fn_vReadUbiIniFileForGame(void)
     char szValue[256];
     char szIniPath[260];
 
-#if defined(RAYMAN2_USER_FOLDER)
+#if defined(USE_SDL)
     strcpy(szIniPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
 #else
     strcpy(szIniPath, ".");

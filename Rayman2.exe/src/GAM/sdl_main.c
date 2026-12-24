@@ -864,15 +864,9 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
     }
     GAM_fn_vOpenLog();
 
-#if defined(RAYMAN2_USER_FOLDER)
     /* the user's ubi.ini (GAM/GAM_userdir.c): on the first start a copy of the game
        folder's, which holds the renderer the installer chose */
     GAM_fn_vGetUserPath(GAM_C_lUserIni, "\\ubi.ini", szIniPath);
-#else
-    /* ubi.ini in the working directory (the game folder) */
-    strcpy(szIniPath, ".");
-    strcat(szIniPath, "\\ubi.ini");
-#endif /* RAYMAN2_USER_FOLDER */
     if ( GAM_M_iAccess(szIniPath, 0) != 0 )
     {
         p_stFile = fopen(szIniPath, "wt");

@@ -2,13 +2,13 @@
  =======================================================================================
   Name        : GAM_userdir.h
   Description : The user's folders for ubi.ini, the options and the saves
-                and the log files (RAYMAN2_USER_FOLDER, GAM/GAM_userdir.c)
+                and the log files (GAM/GAM_userdir.c)
  =======================================================================================
  */
 #ifndef __GAM_USERDIR_H__
 #define __GAM_USERDIR_H__
 
-#ifdef RAYMAN2_USER_FOLDER
+#ifdef USE_SDL
 
 /* What a folder holds: ubi.ini, Game.dsb's options folder, Game.dsb's save folder, the
    log files (GAM/GAM_errlog.c; created by the log, a missing one keeps the others used) */
@@ -28,6 +28,6 @@ extern char *GAM_fn_szGetUserFolder(long lKind);
    it lacks. */
 extern void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath);
 
-#endif /* RAYMAN2_USER_FOLDER */
+#endif /* USE_SDL */
 
 #endif /* __GAM_USERDIR_H__ */

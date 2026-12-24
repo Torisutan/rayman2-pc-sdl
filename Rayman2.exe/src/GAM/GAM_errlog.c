@@ -40,9 +40,7 @@
 #endif /* WIN32 / LINUX */
 
 #include "GAM/GAM_errlog.h"
-#if defined(RAYMAN2_USER_FOLDER)
 #include "GAM/GAM_userdir.h"
-#endif /* RAYMAN2_USER_FOLDER */
 
 #define C_lNbKeptLogs       5       /* user, 10.12.2026 */
 #define C_lEarlySize        8192
@@ -841,11 +839,7 @@ void GAM_fn_vOpenLog(void)
 
     if ( gs_bLogOpenTried )
         return;
-#if defined(RAYMAN2_USER_FOLDER)
     SDL_strlcpy(szFolder, GAM_fn_szGetUserFolder(GAM_C_lUserLog), sizeof(szFolder));
-#else
-    SDL_snprintf(szFolder, sizeof(szFolder), "./%s", C_szLogFolder);
-#endif /* RAYMAN2_USER_FOLDER */
     xNow = time(NULL);
     p_stNow = localtime(&xNow);
     if ( SDL_CreateDirectory(szFolder) && p_stNow != NULL )

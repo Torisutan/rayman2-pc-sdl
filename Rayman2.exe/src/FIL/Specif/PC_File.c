@@ -224,7 +224,7 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
         *strchr(_p_szFileName, '/') = '\\';
     }
 
-#if defined(RAYMAN2_USER_FOLDER)
+#if defined(USE_SDL)
 
     if ((_p_szFileName[0] == '\\') || ((_p_szFileName[0] != '\0') && (_p_szFileName[1] == ':'))) {
         strcpy(szFullPath, _p_szFileName);
@@ -271,7 +271,7 @@ unsigned char __cdecl FIL_fn_bValidatePath(char *_p_szStartPath, char *_p_szFile
         } else {
 
             _chdir("\\");
-#if defined(RAYMAN2_USER_FOLDER)
+#if defined(USE_SDL)
 
             *pcVar = '\\';
             pcPath = pcVar + 1;

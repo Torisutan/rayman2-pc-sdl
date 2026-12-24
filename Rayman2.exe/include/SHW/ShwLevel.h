@@ -1,8 +1,8 @@
 /*
  =======================================================================================
   Name        : ShwLevel.h
-  Description : the shadows' general level of quality (
-                docs/PLAN.md "Lights and shadows" S1)
+  Description : the shadows' general level of quality (docs/PLAN.md
+                "Lights and shadows" S1)
 
   The original engine caps every character's shadow quality (its 3dData's) by a general
   level, SHW_fn_vSetLevelOfQualityOfShadows: 0 no shadow, 1 the blob, 2 the complex shadow.

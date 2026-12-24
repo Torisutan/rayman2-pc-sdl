@@ -645,8 +645,8 @@ long __cdecl FIL_fn_lReadFileInConcatFile(void *p_vBuffer, long lSize, long lNum
    them, and the write steps by the bytes per pixel instead of a product per byte. A byte comes
    straight from the cache while it holds one, otherwise through the read, which refills the
    cache and answers the end of the file (the byte then keeps its value, as with the read alone).
-   Same bytes written in the same order, same reads and seeks (
-   docs/PLAN.md Performance). */
+   Same bytes written in the same order, same reads and seeks (docs/PLAN.md
+   Performance). */
 #define M_FIL_vReadByteOfDecode(_ucByte) \
     if (ulCacheSeek < ulCacheSize) { \
         (_ucByte) = p_ucCache[ulCacheSeek++]; \

@@ -45,7 +45,7 @@ static const unsigned long GLI_K_xOneOver100_bits = 0x3C23D70Au;
 #include <ctype.h>
 #include <stdio.h>
 #include "FIL/Specif/PC_Ini.h"
-#if defined(RAYMAN2_USER_FOLDER)
+#if defined(USE_SDL)
 #include "GAM/GAM_userdir.h"
 #endif
 

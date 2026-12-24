@@ -2,7 +2,7 @@
  =======================================================================================
   Name        : GAM_userdir.c
   Description : The user's folders for ubi.ini, the options and the saves
-                (RAYMAN2_USER_FOLDER, docs/PLAN.md "User folder")
+                (docs/PLAN.md "User folder")
 
   Without portable.txt in the game folder (the working directory), ubi.ini and Game.dsb's
   options and save folders live in the user's folders:
@@ -19,10 +19,10 @@
   A folder is created when missing. A file or folder the user's folder does not have yet
   is copied once from the game folder; nothing is overwritten and the game folder is
   never written. With portable.txt, or when the system gives no usable folder (logged),
-  the game folder's are used, as without RAYMAN2_USER_FOLDER.
+  the game folder's are used.
  =======================================================================================
  */
-#ifdef RAYMAN2_USER_FOLDER
+#ifdef USE_SDL
 
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_log.h>
@@ -368,4 +368,4 @@ void GAM_fn_vGetUserPath(long lKind, const char *szName, char *szPath)
     fn_vCopyTree(fn_szSystemPath(szGame, szSystemFrom), szTo);
 }
 
-#endif /* RAYMAN2_USER_FOLDER */
+#endif /* USE_SDL */

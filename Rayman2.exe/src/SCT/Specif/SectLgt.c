@@ -1,8 +1,8 @@
 /*
  =======================================================================================
   Name        : SectLgt.c
-  Description : the scenery lit by its sector's lights (
-                docs/PLAN.md "VKL" L1)
+  Description : the scenery lit by its sector's lights (docs/PLAN.md
+                "VKL" L1)
 
   A level's received light intensities (the scenery's RLI) are the sum of its sector's static
   lights flagged for the map (GLI_C_LightMap), unshadowed, by the PC light pipeline's formulas
