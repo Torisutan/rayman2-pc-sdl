@@ -19,6 +19,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire** (issue #10): the list
   of values to reset in a level ran out of memory in the sanctuary's last part, as its entries are
   larger in 64-bit builds; it now has twice the room.
+- **The log says why the game closed by itself**: when the engine gives up on an error of its own,
+  the log now names the error and where it happened, and the next start offers to report it, as
+  after a crash. Before, the game just closed.
 - **Bloom** (ubi.ini `Bloom=1`, with `HDR=1`, Vulkan and OpenGL; default off): what shines above white
   (the sun, lums, magic sparkles, beams) bleeds a soft glow into its surroundings.
 - **Moving lights** (ubi.ini `MovingLights=1`, default off): lums, fireballs, flames, lava

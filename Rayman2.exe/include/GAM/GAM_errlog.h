@@ -29,6 +29,10 @@ extern void GAM_fn_vInitLog(void);
    then on a crash writes its fault and address to it before the game ends */
 extern void GAM_fn_vOpenLog(void);
 
+/* The engine ends the game on an error of its own: a crash line and the call stack in the
+   log, so the next start offers the report as after a crash */
+extern void GAM_fn_vLogFatalError(const char *szError);
+
 /* The GitHub report's settings from ubi.ini: CrashReport (on by default) and the renderer
    named in the report */
 extern void GAM_fn_vSetReport(int bOn, const char *szRenderer);

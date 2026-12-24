@@ -202,6 +202,9 @@ void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
         Erm_fn_v_PrintErrMsg("Error in the Erm:", "There is no more Channel error to raise the new error.\nPerhaps the constant C_ucErmNbOfErrorChannel is too low.");
         Erm_M_PrintInfoWindow("Error in the Erm:", "There is no more Channel error to raise the new error.\nPerhaps the constant C_ucErmNbOfErrorChannel is too low.");
 
+#ifdef USE_SDL
+        Erm_fn_vLogError(ucModuleId, uwErrNum, 1);
+#endif /* USE_SDL */
         if (p_fn_ExitAppliCallBack)
             p_fn_ExitAppliCallBack();
         GLI_FatalExitOrSleep();     /* 0x4011c0 */
@@ -216,6 +219,9 @@ void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
         }
 
         Erm_M_AffectLastErrorInfo((*p_stMyLastErrorInfo), ModuleName, uwErrNum, ulChannelId, lDebugData, ucModuleId, p_cFileName, uwLineNumber);
+#ifdef USE_SDL
+        Erm_fn_vLogError(ucModuleId, uwErrNum, uwErrNum < uwStartOfWarningsId);
+#endif /* USE_SDL */
         if ((*p_stMyLastErrorInfo).uwLastErr < uwStartOfWarningsId)
         {
 

@@ -13,7 +13,8 @@
   A crash (a fatal signal on Linux, an unhandled exception on Windows) writes a line
   starting with C_szCrashMarker, the fault and its address, to the log and to stderr
   before the game ends as it would have: the launcher still sees the crash. Below it the
-  call stack, one "    at Module+0x..." line per frame (Linux, Windows x64).
+  call stack, one "    at Module+0x..." line per frame (Linux, Windows x64). A fatal error
+  of the engine (ERM/sdl_erm.c), which ends the game itself, writes the same.
   Report (ubi.ini CrashReport, on by default): after a crash the next start, and a start
   that failed right away, ask whether to open a GitHub issue with the details filled in
   (version, system, renderer, the failure, the log's last lines, the home folder as ~).
@@ -741,6 +742,43 @@ static void fn_vReportAtExit(void)
         fn_vOfferReport("Rayman 2 did not start.", gs_szStartupFailure, gs_szLogPath);
     }
 }
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : A fatal error of the engine, before it ends the game: the crash line and
+                  the call stack from the caller up (GAM_errlog.h)
+ ----------------------------------------------------------------------------------------
+ */
+#if defined(GAM_M_NO_CRASH_HANDLER) || !(defined(WIN32) || defined(LINUX))
+void GAM_fn_vLogFatalError(const char *szError)
+{
+    char szLine[256];
+
+    SDL_snprintf(szLine, sizeof(szLine), C_szCrashMarker "%s\n", szError);
+    fn_vWriteLog(szLine, strlen(szLine));
+    fputs(szLine, stderr);
+}
+#else /* GAM_M_NO_CRASH_HANDLER */
+void GAM_fn_vLogFatalError(const char *szError)
+{
+    char    szLine[256];
+    size_t  ulLength;
+#if defined(WIN32) && defined(_M_X64)
+    CONTEXT stContext;
+#endif /* WIN32 && _M_X64 */
+
+    ulLength = fn_ulAppendText(szLine, 0, C_szCrashMarker);
+    ulLength = fn_ulAppendText(szLine, ulLength, szError);
+    ulLength = fn_ulAppendText(szLine, ulLength, "\n");
+    fn_vWriteCrashLine(szLine, ulLength);
+#if defined(LINUX)
+    fn_vWriteCrashStack((unsigned long)__builtin_return_address(0));
+#elif defined(_M_X64)
+    RtlCaptureContext(&stContext);
+    fn_vWriteCrashStack(&stContext);
+#endif /* LINUX / _M_X64 */
+}
+#endif /* GAM_M_NO_CRASH_HANDLER */
 
 /*
  ----------------------------------------------------------------------------------------

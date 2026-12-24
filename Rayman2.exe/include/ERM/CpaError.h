@@ -159,6 +159,11 @@ void Erm_fn_v_PrintModuleList(void);
 
 int Erm_fn_iMessageBox(char *_szText, char *_szTitle, unsigned int _uiStyle);
 
+#ifdef USE_SDL
+/* A fatal error goes to the log file, with the last warning before it (docs/DEVIATIONS.md 107) */
+void Erm_fn_vLogError(unsigned char ucModuleId, unsigned short uwErrNum, int bFatal);
+#endif /* USE_SDL */
+
 void Erm_fn_vSetWndHdl4Request(HWND hWin);
 
 void Erm_fn_v_PrintErrMsg(char *p_cTxt1, char *p_cTxt2);
