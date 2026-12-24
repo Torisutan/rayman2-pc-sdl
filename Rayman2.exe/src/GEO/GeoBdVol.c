@@ -78,7 +78,7 @@ void __cdecl GEO_fn_vAddObjectToBox(GEO_tdstGeometricObject *p_stObj, POS_tdstCo
 }
 
 /* 0x0041b7c0 */
-void GEO_xMergeSpheres(
+void GEO_fn_vComputeBoundingSphereOfTwoSpheres(
     MTH3D_tdstVector *p_stOutCenter, MTH_tdxReal *p_xOutRadius,
     MTH3D_tdstVector *p_stCenterA,   MTH_tdxReal  xRadiusA,
     MTH3D_tdstVector *p_stCenterB,   MTH_tdxReal  xRadiusB)
@@ -106,7 +106,7 @@ void GEO_xMergeSpheres(
 }
 
 /* 0x0041b8f0 */
-void GEO_xGrowSphereWithPoint(
+void GEO_fn_vComputeBoundingSphereOfOneSphereAndOnePoint(
     MTH3D_tdstVector *p_stOutCenter, MTH_tdxReal *p_xOutRadius,
     MTH3D_tdstVector *p_stInCenter,  MTH_tdxReal  xInRadius,
     MTH3D_tdstVector *p_stPoint)
@@ -129,17 +129,16 @@ void GEO_xGrowSphereWithPoint(
 }
 
 /* 0x0041b9e0 */
-void GEO_xComputeSpriteRadius(GEO_tdstIndexedSprite *p_stSprite, MTH_tdxReal *p_xOutRadius)
+void GEO_fn_vComputeBoundingSphereOfSprite(GEO_tdstIndexedSprite *p_stSprite, MTH_tdxReal *p_xOutRadius)
 {
-    MTH2D_tdstVector *p_xDimA = p_stSprite->hSprite->d_xSizeOfSprite;
-    MTH2D_tdstVector *p_xDimB = p_stSprite->hSprite->d_xDisplacementOfSprite;
-    MTH_tdxReal xW = (p_xDimA->xX + p_xDimB->xX) * p_stSprite->stSize.xX;
-    MTH_tdxReal xH = (p_xDimB->xY + p_xDimA->xY) * p_stSprite->stSize.xY;
+
+    MTH_tdxReal xW = p_stSprite->stSize.xX * (p_stSprite->hSprite->d_xSizeOfSprite->xX + p_stSprite->hSprite->d_xDisplacementOfSprite->xX);
+    MTH_tdxReal xH = p_stSprite->stSize.xY * (p_stSprite->hSprite->d_xSizeOfSprite->xY + p_stSprite->hSprite->d_xDisplacementOfSprite->xY);
 
     *p_xOutRadius = MTH_M_xSqrt(xW * xW + xH * xH);
 }
 
-void GEO_xComputeObjectSphereBox(
+void GEO_fn_vAddObjectToSphere(
     GEO_tdstGeometricObject *p_stObj,
     MTH3D_tdstVector        *p_stCenter,
     MTH_tdxReal             *p_xRadius)
@@ -151,7 +150,7 @@ void GEO_xComputeObjectSphereBox(
 
     p_stPoint = p_stObj->d_stListOfPoints;
     for (lPoint = 0; lPoint < p_stObj->xNbPoints; lPoint++, p_stPoint++)
-        GEO_xGrowSphereWithPoint(p_stCenter, p_xRadius, p_stCenter, *p_xRadius, p_stPoint);
+        GEO_fn_vComputeBoundingSphereOfOneSphereAndOnePoint(p_stCenter, p_xRadius, p_stCenter, *p_xRadius, p_stPoint);
 
     for (lElement = 0; lElement < p_stObj->xNbElements; lElement++)
     {
@@ -162,9 +161,9 @@ void GEO_xComputeObjectSphereBox(
                 GEO_tdstElementSprite *p_stEl = (GEO_tdstElementSprite *)p_stObj->d_stListOfElements[lElement];
                 for (lSub = 0; lSub < p_stEl->xNbSprites; lSub++)
                 {
-                    GEO_xComputeSpriteRadius(&p_stEl->d_stListOfSprites[lSub], &xElRadius);
+                    GEO_fn_vComputeBoundingSphereOfSprite(&p_stEl->d_stListOfSprites[lSub], &xElRadius);
                     stElCenter = p_stObj->d_stListOfPoints[p_stEl->d_stListOfSprites[lSub].xCenterPoint];
-                    GEO_xMergeSpheres(p_stCenter, p_xRadius, p_stCenter, *p_xRadius, &stElCenter, xElRadius);
+                    GEO_fn_vComputeBoundingSphereOfTwoSpheres(p_stCenter, p_xRadius, p_stCenter, *p_xRadius, &stElCenter, xElRadius);
                 }
             }
             break;
@@ -175,7 +174,7 @@ void GEO_xComputeObjectSphereBox(
                 {
                     stElCenter = p_stObj->d_stListOfPoints[p_stEl->d_stListOfSpheres[lSub].xCenterPoint];
                     xElRadius  = p_stEl->d_stListOfSpheres[lSub].xRadius;
-                    GEO_xMergeSpheres(p_stCenter, p_xRadius, p_stCenter, *p_xRadius, &stElCenter, xElRadius);
+                    GEO_fn_vComputeBoundingSphereOfTwoSpheres(p_stCenter, p_xRadius, p_stCenter, *p_xRadius, &stElCenter, xElRadius);
                 }
             }
             break;

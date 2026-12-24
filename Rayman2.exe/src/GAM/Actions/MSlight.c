@@ -150,19 +150,19 @@ void __cdecl fn_vLightInitValueSAI(MS_tdxHandleToMSLight _h_MSLight)
     SAI_fn_bInsertMTHVectorInTable((void *)&_h_MSLight->stOffsetVect, C_Light_SAIInitFlags);
     SAI_fn_bInsertMTHVectorInTable((void *)&_h_MSLight->stAngle, C_Light_SAIInitFlags);
     SAI_fn_bInsertCharInTable((void *)&_h_MSLight->bPulsing, C_Light_SAIInitFlags);
-    SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->xStepPulse, C_Light_SAIInitFlags);
-    SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->xMaxRangePulse, C_Light_SAIInitFlags);
+    SAI_fn_bInsertMTHRealInTable((void *)&_h_MSLight->xStepPulse, C_Light_SAIInitFlags);
+    SAI_fn_bInsertMTHRealInTable((void *)&_h_MSLight->xMaxRangePulse, C_Light_SAIInitFlags);
     SAI_fn_bInsertCharInTable((void *)&_h_MSLight->bLocalLight, C_Light_SAIInitFlags);
     SAI_fn_bInsertCharInTable((void *)&_h_MSLight->bOnlyLocalLight, C_Light_SAIInitFlags);
     SAI_fn_bInsertCharInTable((void *)&_h_MSLight->bGiroPhare, C_Light_SAIInitFlags);
-    SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->xStepGiro, C_Light_SAIInitFlags);
-    SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->xGiroAngle, C_Light_SAIInitFlags);
+    SAI_fn_bInsertMTHRealInTable((void *)&_h_MSLight->xStepGiro, C_Light_SAIInitFlags);
+    SAI_fn_bInsertMTHRealInTable((void *)&_h_MSLight->xGiroAngle, C_Light_SAIInitFlags);
     SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xInter_Min_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
     SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xInter_Max_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
     SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xExter_Min_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
     SAI_fn_bInsertArrayInTable (& _h_MSLight -> p_stLight -> xExter_Max_Pos , sizeof (MTH3D_tdstVector) , C_Light_SAIInitFlags);
-    SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->p_stLight->xIntensity_Min, C_Light_SAIInitFlags);
-    SAI_fn_bInsertFloatInTable((void *)&_h_MSLight->p_stLight->xIntensity_Max, C_Light_SAIInitFlags);
+    SAI_fn_bInsertMTHRealInTable((void *)&_h_MSLight->p_stLight->xIntensity_Min, C_Light_SAIInitFlags);
+    SAI_fn_bInsertMTHRealInTable((void *)&_h_MSLight->p_stLight->xIntensity_Max, C_Light_SAIInitFlags);
 }
 
 /* 0x00415DC0 */

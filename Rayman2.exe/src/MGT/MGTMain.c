@@ -385,7 +385,7 @@ void __cdecl MGT_fn_vRecurUpdateBoundingVolumeInHierarchy(struct HIE_tdstSuperOb
                 MTH3D_M_vCopyVector(&stCenter, GEO_fn_pGetCenterPointOfBoundingSphere(hSphere));
                 xRadius = GEO_fn_xGetRadiusOfBoundingSphere(hSphere);
                 if (p_stGeo != NULL)
-                    GEO_xComputeObjectSphereBox(p_stGeo, &stCenter, &xRadius);
+                    GEO_fn_vAddObjectToSphere(p_stGeo, &stCenter, &xRadius);
                 else {
                     MTH3D_M_vNullVector(&stCenter);
                     xRadius = MTH_C_ZERO;

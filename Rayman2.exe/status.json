@@ -5363,28 +5363,28 @@
 },
 {
 "addr": "0x0041B7C0",
-"name": "GEO_xMergeSpheres",
+"name": "GEO_fn_vComputeBoundingSphereOfTwoSpheres",
 "src": "src/GEO/GeoBdVol.c",
 "len": 289,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0041B8F0",
-"name": "GEO_xGrowSphereWithPoint",
+"name": "GEO_fn_vComputeBoundingSphereOfOneSphereAndOnePoint",
 "src": "src/GEO/GeoBdVol.c",
 "len": 229,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0041B9E0",
-"name": "GEO_xComputeSpriteRadius",
+"name": "GEO_fn_vComputeBoundingSphereOfSprite",
 "src": "src/GEO/GeoBdVol.c",
 "len": 65,
 "verdict": "EXACT"
 },
 {
 "addr": "0x0041BA30",
-"name": "GEO_xComputeObjectSphereBox",
+"name": "GEO_fn_vAddObjectToSphere",
 "src": "src/GEO/GeoBdVol.c",
 "len": 426,
 "verdict": "EXACT"
@@ -10696,6 +10696,13 @@
 "verdict": "EXACT"
 },
 {
+"addr": "0x00449D20",
+"name": "SAI_fn_bInsertFloatInTable",
+"src": "src/SAI/SAI_Pub.c",
+"len": 31,
+"verdict": "EXACT"
+},
+{
 "addr": "0x00449D40",
 "name": "SAI_fn_bInsertPointerInTable",
 "src": "src/SAI/SAI_Pub.c",
@@ -10704,7 +10711,7 @@
 },
 {
 "addr": "0x00449D60",
-"name": "SAI_fn_bInsertFloatInTable",
+"name": "SAI_fn_bInsertMTHRealInTable",
 "src": "src/SAI/SAI_Pub.c",
 "len": 19,
 "verdict": "EXACT"
@@ -10973,7 +10980,7 @@
 "name": "SCT_fn_lSendSectorToViewportStatic",
 "src": "src/SCT/Sectdraw.c",
 "len": 640,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0044B1B0",
@@ -22198,7 +22205,7 @@
 },
 {
 "addr": "0x00493820",
-"name": "FIL_vFillCacheFromFile",
+"name": "FIL_fn_ulReadFromFileToCacheinConcatFile",
 "src": "src/FIL/Specif/PC_ConcatFile.c",
 "len": 168,
 "verdict": "EXACT"
@@ -22254,7 +22261,7 @@
 },
 {
 "addr": "0x004941D0",
-"name": "FIL_PC_fn_vSearchOneDirectory",
+"name": "FIL_fn_vSearchInFile",
 "src": "src/FIL/Specif/PC_Directory.c",
 "len": 145,
 "verdict": "EXACT"
@@ -22499,7 +22506,7 @@
 },
 {
 "addr": "0x00495070",
-"name": "INO_PC_wCheckInitReturnZero",
+"name": "INO_fn_wInvalidateHandle",
 "src": "src/INO/INO.c",
 "len": 9,
 "verdict": "EXACT"

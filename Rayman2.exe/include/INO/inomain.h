@@ -130,7 +130,7 @@ INO_EXTERN CPA_EXPORT void  INO_fn_vResetDevice(INO_tdhDevice hDevice);
 INO_EXTERN CPA_EXPORT short INO_fn_wGetNbDevices(unsigned short uwType);                              /* 0x004955B0 */
 
 INO_EXTERN CPA_EXPORT short INO_fn_wIsHandleValid(INO_tdhDevice hDev);                                /* 0x00495030 */
-INO_EXTERN CPA_EXPORT short INO_fn_wInvalidateHandle(INO_tdhDevice *hDev);
+INO_EXTERN CPA_EXPORT short INO_fn_wInvalidateHandle(INO_tdhDevice *hDev);                           /* 0x00495070 */
 
 INO_EXTERN CPA_EXPORT short INO_fn_wIsConnected(INO_tdhDevice hDev);
 

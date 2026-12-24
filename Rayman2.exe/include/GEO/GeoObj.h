@@ -153,7 +153,8 @@ void GEO_xComputeNormalWeightedBySurf(
 void GEO_xComputeObjectNormals(GEO_tdstGeometricObject *p_stObj);   /* 0x41bdd0 */
 void GEO_xComputeObjectNormals2(GEO_tdstGeometricObject *p_stObj);  /* 0x41c3f0 */
 
-void GEO_xComputeObjectSphereBox(                                  /* 0x41ba30 */
+/* 0x41ba30 */
+void GEO_fn_vAddObjectToSphere(
     GEO_tdstGeometricObject *p_stObj,
     MTH3D_tdstVector        *p_stCenter,
     MTH_tdxReal             *p_xRadius);

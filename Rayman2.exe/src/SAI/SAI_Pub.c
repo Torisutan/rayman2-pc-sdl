@@ -19,15 +19,31 @@ unsigned char __cdecl SAI_fn_bInsertLongInTable(void *_p_vValue, SAI_tdeFlags _e
  return(SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure,_p_vValue,4,SAI_eType32,_eFlags));
 }
 
+/* 0x00449d20 */
+unsigned char SAI_fn_bInsertFloatInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
+{
+ return(SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure,_p_vValue,4,SAI_eType32,_eFlags));
+}
+
 unsigned char __cdecl SAI_fn_bInsertPointerInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
  return(SAI_fn_bInsertAnElementInList(&SAI_g_stInternalStructure,_p_vValue,8,SAI_eTypePointer,_eFlags));
 }
 
 /* 0x00449d60 */
-unsigned char __cdecl SAI_fn_bInsertFloatInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
+unsigned char SAI_fn_bInsertMTHRealInTable(void *_p_vValue, SAI_tdeFlags _eFlags)
 {
-    return SAI_fn_bInsertLongInTable(_p_vValue, _eFlags);
+ #if defined(MTH_RealIsFloat)
+ return(SAI_fn_bInsertFloatInTable(_p_vValue,_eFlags));
+ #elif defined(MTH_RealIsDouble)
+ return(SAI_fn_bInsertDoubleInTable(_p_vValue,_eFlags));
+ #elif defined(MTH_RealIsFixed16_16)
+ return(SAI_fn_bInsertLongInTable(_p_vValue,_eFlags));
+ #elif defined(MTH_RealIsFixed19_12)
+ return(SAI_fn_bInsertLongInTable(_p_vValue,_eFlags));
+ #else
+ #error Unknown MTH_tdxReal define
+ #endif
 }
 
 /* 0x00449d80 */

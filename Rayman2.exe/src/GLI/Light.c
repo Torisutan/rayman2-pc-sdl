@@ -189,16 +189,16 @@ void __cdecl GLI_vStoreLightForInit(struct GLI_tdstLight_ *p_stLight, SAI_tdeFla
 {
     SAI_fn_bInsertLongInTable((char *)&p_stLight->b_lOnOff, eUserFlags);
     SAI_fn_bInsertLongInTable((char *)&p_stLight->lTypeOfLight, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->xFar, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->xNear, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->xLittleAlpha, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->xBigAlpha, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->xLittleTangent, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->xBigTangent, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->stColor.xR, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->stColor.xG, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->stColor.xB, eUserFlags);
-    SAI_fn_bInsertFloatInTable((char *)&p_stLight->stColor.xA, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->xFar, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->xNear, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->xLittleAlpha, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->xBigAlpha, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->xLittleTangent, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->xBigTangent, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->stColor.xR, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->stColor.xG, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->stColor.xB, eUserFlags);
+    SAI_fn_bInsertMTHRealInTable((char *)&p_stLight->stColor.xA, eUserFlags);
     SAI_fn_bInsertCharInTable((char *)&p_stLight->ucObjectLighted, eUserFlags);
 }
 

@@ -452,7 +452,7 @@ void GEO_vEndModifyObject(ACP_tdxHandleOfObject hObject)
 
     hObject->xBoudingSphereCenter = hObject->d_stListOfPoints[0];
     hObject->xBoudingSphereRadius = 0.0f;
-    GEO_xComputeObjectSphereBox(                   /* 0x0041ba30 */
+    GEO_fn_vAddObjectToSphere(                   /* 0x0041ba30 */
         hObject, &hObject->xBoudingSphereCenter, &hObject->xBoudingSphereRadius);
 }
 
@@ -464,7 +464,7 @@ void GEO_vEndModifyObject2(ACP_tdxHandleOfObject hObject)
 
     hObject->xBoudingSphereCenter = hObject->d_stListOfPoints[0];
     hObject->xBoudingSphereRadius = 0.0f;
-    GEO_xComputeObjectSphereBox(                   /* 0x0041ba30 */
+    GEO_fn_vAddObjectToSphere(                   /* 0x0041ba30 */
         hObject, &hObject->xBoudingSphereCenter, &hObject->xBoudingSphereRadius);
 }
 

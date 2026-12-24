@@ -14,7 +14,7 @@ void __cdecl FIL_PC_fn_vAddMatchToFileNameList(FIL_tdxHandleToFileNameList hFile
                                                struct _finddata_t *p_stFindData, unsigned long ulAttribMask);
 
 /* 0x004941D0 */
-void __cdecl FIL_PC_fn_vSearchOneDirectory(FIL_tdxHandleToFileNameList hFileNameList, char *szPattern,
+void __cdecl FIL_fn_vSearchInFile(FIL_tdxHandleToFileNameList hFileNameList, char *szPattern,
                                            unsigned long ulAttrib);
 
 #endif

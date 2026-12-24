@@ -208,25 +208,19 @@ void __cdecl IPT_PC_fn_vInitInputDevices(short sHistoricSize, HINSTANCE hInstanc
 /* 0x0042E010 */
 void IPT_fn_vDesinitInput(void)
 {
-    struct stDevice **ppDevice;
+    long i;
 
-    ppDevice = IPT_g_hInputStructure.a_hINODevice;
-    do {
-        INO_PC_wCheckInitReturnZero((void *)ppDevice);
-        ppDevice = ppDevice + 1;
-    } while ((intptr_t)ppDevice < (intptr_t)&IPT_g_hInputStructure.a_hINODevice[IPT_E_NumberOfDeviceEvent]);
+    for (i = 0; i < IPT_E_NumberOfDeviceEvent; i++)
+        INO_fn_wInvalidateHandle(&IPT_g_hInputStructure.a_hINODevice[i]);
     INO_fn_vRelease();
 }
 
 void IPT_fn_vDesinitInputWhenLoadSnapshot()
 {
-    struct stDevice **ppDevice;
+    long i;
 
-    ppDevice = IPT_g_hInputStructure.a_hINODevice;
-    do {
-        INO_PC_wCheckInitReturnZero((void *)ppDevice);
-        ppDevice = ppDevice + 1;
-    } while ((intptr_t)ppDevice < (intptr_t)&IPT_g_hInputStructure.a_hINODevice[IPT_E_NumberOfDeviceEvent]);
+    for (i = 0; i < IPT_E_NumberOfDeviceEvent; i++)
+        INO_fn_wInvalidateHandle(&IPT_g_hInputStructure.a_hINODevice[i]);
     INO_fn_vRelease();
 }
 

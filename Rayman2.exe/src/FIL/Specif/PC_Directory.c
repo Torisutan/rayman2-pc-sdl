@@ -100,7 +100,7 @@ void __cdecl FIL_PC_fn_vAddMatchToFileNameList(FIL_tdxHandleToFileNameList hFile
 }
 
 /* 0x004941d0 */
-void __cdecl FIL_PC_fn_vSearchOneDirectory(FIL_tdxHandleToFileNameList hFileNameList,
+void __cdecl FIL_fn_vSearchInFile(FIL_tdxHandleToFileNameList hFileNameList,
                                             char *szPattern,
                                             unsigned long ulAttrib)
 {

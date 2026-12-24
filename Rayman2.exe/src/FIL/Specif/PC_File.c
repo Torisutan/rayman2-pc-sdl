@@ -173,7 +173,7 @@ FIL_tdxHandleToFileNameList __cdecl FIL_fn_hSearchFile(char *_szFileName, unsign
     hFileNameList = (FIL_tdxHandleToFileNameList)TMP_fnp_vMalloc(sizeof(struct FIL_tdstFileNameList_));
     LST2_M_DynamicInitAnchor(&hFileNameList->hFileNameListAnchor);
 
-    FIL_PC_fn_vSearchOneDirectory(hFileNameList, _szFileName, ulAttrib);
+    FIL_fn_vSearchInFile(hFileNameList, _szFileName, ulAttrib);
     return hFileNameList;
 }
 

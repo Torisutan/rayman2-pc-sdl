@@ -280,7 +280,7 @@ short __cdecl INO_fn_wIsHandleValid(INO_tdhDevice hDev)
 }
 
 /* 0x00495070 */
-short __cdecl INO_PC_wCheckInitReturnZero(void *_pvIgnored)
+short INO_fn_wInvalidateHandle(INO_tdhDevice *hDev)
 {
     INO_PC_bIsInited();
     return 0;

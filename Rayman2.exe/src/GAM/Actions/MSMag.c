@@ -279,9 +279,9 @@ ACP_tdxBool fn_bMSMagnetIsPositionModified(MS_tdxHandleToMSMagnet h_MSMagnet)
 void __cdecl fn_vMSMagnetInitValueSAI(MS_tdxHandleToMSMagnet _h_MSMagnet)
 {
 
-	SAI_fn_bInsertFloatInTable((void*)&_h_MSMagnet->xFar, C_Magnet_SAIInitFlags);
-	SAI_fn_bInsertFloatInTable((void*)&_h_MSMagnet->xNear, C_Magnet_SAIInitFlags);
-	SAI_fn_bInsertFloatInTable((void*)&_h_MSMagnet->xStrength, C_Magnet_SAIInitFlags);
+	SAI_fn_bInsertMTHRealInTable((void*)&_h_MSMagnet->xFar, C_Magnet_SAIInitFlags);
+	SAI_fn_bInsertMTHRealInTable((void*)&_h_MSMagnet->xNear, C_Magnet_SAIInitFlags);
+	SAI_fn_bInsertMTHRealInTable((void*)&_h_MSMagnet->xStrength, C_Magnet_SAIInitFlags);
 	SAI_fn_bInsertLongInTable((void*)&_h_MSMagnet->ulDuration, C_Magnet_SAIInitFlags);
 }
 
