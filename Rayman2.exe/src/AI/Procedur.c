@@ -727,9 +727,6 @@ tdstNodeInterpret *__cdecl fn_p_stHitPointsMaxProcedure(HIE_tdxHandleToSuperObje
     enum tdeProcedureId_ eProcedureId=M_eProcedureIdInterpret(p_stTree-1);
 
 	M_EvalNextParameter(&stParam);
-#if defined(__DEBUG_AI__)
-	M_VerifyTypeOfParamAction(&stParam, E_vt_Perso);
-#endif
 
 	switch(eProcedureId)
 	{

@@ -52,19 +52,7 @@ unsigned char Erm_fn_ucInitErrMsg (void)
         #else
         g_stErmTheLastErrorInfo.uwLastErr = C_uwErmNoErr;
         #endif
-        #ifdef __LOG_FILE_ERROR__
-        Erm_fn_v_ClearLogFile();
-        #endif
     }
-    #ifdef __LOG_FILE_ERROR__
-    {
-        char szTxt[C_ucSizeOfErrTxt];
-        sprintf (szTxt,"\t\\->\tThe module : [");
-        Erm_M_GetModuleInformation(szTxt+strlen(szTxt), g_ucErmNbOfModule);
-        sprintf (szTxt+strlen(szTxt), "] is initialized with the id #%d", g_ucErmNbOfModule);
-        Erm_fn_v_PrintErrMsg("Just for information\n", szTxt);
-    }
-    #endif
     return (g_ucErmNbOfModule++);
 }
 
@@ -281,121 +269,24 @@ void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
 
 void Erm_fn_vAnErrorWasRaised(void)
 {
-    #ifdef __STOP_ON_ERROR_RAISED__
-    #if defined(_DEBUG)
-    #ifdef  __ENABLE_DISPLAY_ERROR_WINDOW__
-    if (Erm_fn_iMessageBox("Do you want to Debug ?", "Erm Information Window", MB_TOPMOST| MB_ICONEXCLAMATION |MB_YESNO)==IDYES)
-    #endif
-    {
-        #ifndef WATCOM
-        __asm
-        {
-            int 3h
-        }
-        #else
-
-        Watcom_Interupt3h();
-        #endif
-    }
-    #endif
-    #endif
 }
 
 void Erm_fn_v_ClearLogFile(void)
 {
-    #ifdef __LOG_FILE_ERROR__
-    FILE *hpErmLogFile;
-#ifdef _DEBUG
-    DWORD dwError;
-#endif
-
-    remove (C_szErrorLogFileName);
-    hpErmLogFile = fopen( C_szErrorLogFileName, "w" );
-    #ifdef _DEBUG
-    dwError = GetLastError();
-    if ( dwError && dwError != ERROR_ALREADY_EXISTS)
-    {
-        LPVOID lpMsgBuf;
-        FormatMessage(
-            FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
-            NULL,
-            GetLastError(),
-            MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-            (LPTSTR) &lpMsgBuf,
-            0,
-            NULL
-          );
-
-        Erm_fn_iMessageBox(lpMsgBuf, C_szErrorLogFileName, MB_OK|MB_ICONINFORMATION );
-
-        LocalFree( lpMsgBuf );
-    }
-    #endif
-    if (hpErmLogFile)
-        fclose(hpErmLogFile);
-    #endif
 }
 
 void Erm_fn_v_Printsz(char *szTxt)
 {
-    #ifdef __LOG_FILE_ERROR__
-    FILE *hpErmLogFile;
-
-    hpErmLogFile = fopen( C_szErrorLogFileName, "a" );
-    if (hpErmLogFile)
-    {
-        fprintf (hpErmLogFile, szTxt);
-        fclose(hpErmLogFile);
-    }
-    #endif
 }
 
 void Erm_fn_v_PrintErrMsg(char *p_cTxt1, char *p_cTxt2)
 {
-    #ifdef __LOG_FILE_ERROR__
-    FILE *hpErmLogFile;
-
-    hpErmLogFile = fopen( C_szErrorLogFileName, "a" );
-    if (hpErmLogFile)
-    {
-        fprintf (hpErmLogFile, "%s%s\n\n", p_cTxt1, p_cTxt2);
-        fclose(hpErmLogFile);
-    }
-    #endif
 }
 
 void Erm_fn_v_PrintErrMsgWithPersonalMsg(char *p_cTxt1, char *p_cTxt2, char *p_cTxt3)
 {
-    #ifdef __LOG_FILE_ERROR__
-    FILE *hpErmLogFile;
-
-    hpErmLogFile = fopen( C_szErrorLogFileName, "a" );
-    if (hpErmLogFile)
-    {
-        fprintf (hpErmLogFile, "%s%s\n%s\n\n", p_cTxt1, p_cTxt2, p_cTxt3);
-        fclose(hpErmLogFile);
-    }
-    #endif
 }
 
 void Erm_fn_vPrintNameOfAllModules(char *szFileName)
 {
-    #ifdef __LOG_FILE_ERROR__
-    unsigned char ucI;
-    char szModuleInfo[C_ucSizeOfModuleInformation];
-    FILE *hpErmLogFile;
-
-    hpErmLogFile = fopen( szFileName, "a" );
-    if (hpErmLogFile)
-    {
-        fprintf (hpErmLogFile, "\nList of all initialized modules:\n");
-        for (ucI=0; ucI<g_ucErmNbOfModule; ucI++)
-        {
-            Erm_M_GetModuleInformation (szModuleInfo, ucI);
-            fprintf (hpErmLogFile, "\t\\->%d\t:%s\n", ucI, szModuleInfo);
-        }
-        fprintf (hpErmLogFile, "\n");
-        fclose(hpErmLogFile);
-    }
-    #endif
 }

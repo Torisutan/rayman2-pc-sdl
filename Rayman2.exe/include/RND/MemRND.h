@@ -22,9 +22,6 @@ enum e_ucRNDStaticBlocks
 EXTERN tdstBlockInfo g_a_stRNDBlocksInfo[E_ucRNDMaxBlocksNb];
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
-#ifdef __DEBUG_MALLOC_MODE__
-EXTERN tdstDynInfo g_stRNDDynInfo;
-#endif
 #endif
 
 #undef EXTERN

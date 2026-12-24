@@ -141,19 +141,7 @@ tdstNodeInterpret *__cdecl fn_p_stEvalDsgVarRef(
 
   if (fn_ucGetDsgVar(ucId,0,AI_M_stGetMindOfSuperObj(p_SuperObjPerso),p_stValue) == C_INVALID_GET)
   {
-#if defined(__DEBUG_AI__)
-	fn_vTestGetDsgVarOrField(0,ucId,0,(tdeFieldId) 0,p_SuperObjPerso ,p_stValue);
-#endif
   }
-
-#if defined(ACTIVE_AIDEBUG)
-  AIDebug_M_SetDsgVar
-	  (
-	   AI_M_stGetMindOfSuperObj(p_SuperObjPerso),
-	   p_stValue,
-	   p_stTree
-	  );
-#endif
 
   return(++p_stTree);
 }

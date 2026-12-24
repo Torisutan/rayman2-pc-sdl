@@ -7,24 +7,15 @@
 /* 0x00403290 */
 void fn_vSetFieldTypeVector(struct tdstGetSetParam_ *p_stGetSetParam)
 {
-#if defined(__DEBUG_AI__)
-	M_VerifyTypeOfParamAction(p_stGetSetParam,E_vt_Vector);
-#endif
 	p_stGetSetParam=p_stGetSetParam;
 }
 
 void fn_vGetFieldTypeComport(struct tdstGetSetParam_ *p_stGetSetParam)
 {
-#if defined(__DEBUG_AI__)
-	M_VerifyTypeOfParamAction(p_stGetSetParam,E_vt_Comport);
-#endif
 }
 
 void fn_vSetFieldTypeComport(struct tdstGetSetParam_ *p_stGetSetParam)
 {
-#if defined(__DEBUG_AI__)
-	M_VerifyTypeOfParamAction(p_stGetSetParam,E_vt_Comport);
-#endif
 }
 
 typedef struct tdstFieldEntry_

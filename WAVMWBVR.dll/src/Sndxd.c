@@ -8,9 +8,6 @@
 #else
 #include "sndvect.h"
 #include "sndspace.h"
-#ifdef USE_DBG_MODULE
-#include "snddbg.h"
-#endif
 #endif
 
 #include "sndres.h"

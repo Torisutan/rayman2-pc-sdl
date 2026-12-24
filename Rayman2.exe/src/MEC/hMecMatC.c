@@ -4,10 +4,6 @@
 /* 0x00435E80 */
 void DNM_fn_vInvalidateMatCharacteristics(DNM_tdxHandleToMecMatCharacteristics *_p_hMatCharacteristics)
 {
-#ifdef DNM_DEBUG
-    if(_p_hMatCharacteristics == NULL)
-        return ;
-#endif
 
     *_p_hMatCharacteristics = NULL;
 }

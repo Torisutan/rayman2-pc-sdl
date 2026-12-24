@@ -247,11 +247,6 @@ void fn_vInitAI(ACP_tdxBool _bLoadSnapShot)
 	fn_vInitKeyWordEntries();
 #endif
 
-#ifdef ACTIVE_AIDEBUG
-	AIDebug_fnv_InitMain();
-#endif
-
-
 	g_ucNewActionReturn = C_ACTION_ENGINE_NOTDEFINED;
 	g_ucUseDefaultActionReturn = TRUE;
 

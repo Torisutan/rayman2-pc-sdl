@@ -12,29 +12,9 @@
 #include "IPT/IPT_Hdl.h"
 #include "AI/GSParam.h"
 
-#if defined(__DEBUG_AI__)
-#define M_VerifyNbParamAction(p_stTree, NParam) \
-	if (fn_ucGetTreeNbParam((p_stTree)) != NParam) \
-    { \
-		M_AIFatalError(E_uwAIFatalWrongParamAction); \
-	}
-
-#define M_VerifyTypeOfParamAction(p_stParam, eType) \
-	if (M_GetSetParam_Type(p_stParam) != eType) \
-    { \
-		M_AIFatalError(E_uwAIFatalWrongTypeParamAction); \
-	}
-
-#define M_Verify2TypesOfParamAction(p_stParam, eType1, eType2) \
-	if ( (M_GetSetParam_Type(p_stParam) != eType1) && (M_GetSetParam_Type(p_stParam) != eType2) ) \
-    { \
-		M_AIFatalError(E_uwAIFatalWrongTypeParamAction); \
-	}
-#else
 #define M_VerifyNbParamAction(p_stTree, NParam)
 #define M_VerifyTypeOfParamAction(p_stParam, eType)
 #define M_Verify2TypesOfParamAction(p_stParam, eType1, eType2)
-#endif
 
 #include "AI/EnumType.h"
 
@@ -59,19 +39,11 @@ typedef struct tdstNodeInterpret_
   }
   ;
 
-#if defined(__DEBUG_AI__)
-  enum tdeTypeInterpret_     eType;
-#endif
 #if defined(OPTIMIZE_SWAP_PARAMETER)
   unsigned short             uwNodeToSkip;
 #endif
   unsigned char              ucDepth;
-#if !defined(__DEBUG_AI__)
   unsigned char eType;
-#endif
-#if defined(ACTIVE_AIDEBUG)
-	ACP_tdxBool              bBreakPoint;
-#endif
 
 } tdstNodeInterpret;
 
@@ -122,13 +94,8 @@ typedef struct tdstNodeInterpret_
 
 #define M_DepthInterpret(p_Tree)           ((p_Tree)->ucDepth)
 
-#if defined(__DEBUG_AI__)
-#define M_GetTypeInterpret(p_Tree)         ((p_Tree)->eType)
-#define M_SetTypeInterpret(p_Tree,n)       ((p_Tree)->eType)=(enum tdeTypeInterpret_) (n)
-#else
 #define M_GetTypeInterpret(p_Tree)         (enum tdeTypeInterpret_) ((p_Tree)->eType)
 #define M_SetTypeInterpret(p_Tree,n)       ((p_Tree)->eType)=(unsigned char) (n)
-#endif
 
 #define M_NodeToSkip(p_Tree)               ((p_Tree)->uwNodeToSkip)
 
@@ -184,9 +151,6 @@ typedef struct tdstTreeInterpret_
 
 typedef struct tdstMacro_
 {
-#if defined(__DEBUG_AI__)
-	char					  szName[256];
-#endif
 	struct tdstTreeInterpret_ *p_stInitTree;
 	struct tdstTreeInterpret_ *p_stCurrentTree;
 } tdstMacro;
@@ -199,9 +163,6 @@ typedef struct tdstListOfMacro_
 
 typedef struct tdstComport_
 {
-#if defined(__DEBUG_AI__)
-	char					  szName[256];
-#endif
     struct tdstTreeInterpret_ *p_stRules;
 
 	struct tdstTreeInterpret_ *p_stSchedule;

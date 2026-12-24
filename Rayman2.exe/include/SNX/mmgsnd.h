@@ -29,9 +29,6 @@ extern "C" {
 __MEMSND_EXTERN CPA_EXPORT  struct tdstBlockInfo_ g_a_stSndBlocksInfo[E_ucSndMaxBlocksNb];
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
-#ifdef __DEBUG_MALLOC_MODE__
-__MEMSND_EXTERN CPA_EXPORT  struct tdstDynInfo_ g_stSndDynInfo;
-#endif
 #endif
 
 #ifdef __cplusplus

@@ -1034,9 +1034,6 @@ tdstNodeInterpret *__cdecl fn_p_stMiscCondition(
 		{
 			unsigned char ucVarId;
 			unsigned short uwNbFrame;
-#if defined(__DEBUG_AI__)
-			M_AI_DEBUG_ASSERT((M_GetTypeInterpret(p_stTree) == E_ti_DsgVarRef), E_uwAIBadLeftInAffectation);
-#endif
 			ucVarId = (unsigned char) M_ucVarIdInterpret(p_stTree);
 			p_stTree++;
 			uwNbFrame = fn_uwGetNbEngineFrameSinceLastMechEvent(p_SuperObjPerso);

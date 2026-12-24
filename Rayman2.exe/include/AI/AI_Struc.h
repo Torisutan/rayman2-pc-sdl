@@ -50,15 +50,7 @@ typedef struct AI_tdstMind_
     struct tdstIntelligence_ *p_stReflex;
 #endif
 
-#if defined(__DEBUG_AI__)
-    char                     *szPersoName;
-#endif
 	ACP_tdxBool              bDoingIntel;
-
-#if defined(ACTIVE_AIDEBUG)
-	struct AIDebug_tdstTrace_ *p_stTrace;
-    unsigned char            ucErrorFlag;
-#endif
 
 #ifndef D_THROW_CFAST_AI
 

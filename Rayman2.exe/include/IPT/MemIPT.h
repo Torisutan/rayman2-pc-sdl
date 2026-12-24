@@ -22,9 +22,6 @@ enum e_ucIPTStaticBlocks
 EXTERN tdstBlockInfo g_a_stIPTBlocksInfo[E_ucIPTMaxBlocksNb];
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
-#ifdef __DEBUG_MALLOC_MODE__
-EXTERN tdstDynInfo g_stIPTDynInfo;
-#endif
 #endif
 
 #undef EXTERN

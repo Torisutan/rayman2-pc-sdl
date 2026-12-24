@@ -60,11 +60,6 @@ typedef struct tdstFunctionEntry_
 #endif
 	unsigned char bUltraFunctionFlag;
 
-#ifdef PROFILE_IA
-	unsigned long ulCallCtr;
-	unsigned long ulTimeCtr;
-	unsigned long ulOwnTimeCtr;
-#endif
 } tdstFunctionEntry;
 extern tdstFunctionEntry a_stFunctionTable[] ;
 
@@ -119,11 +114,6 @@ typedef struct tdstConditionEntry_
 
 	unsigned char bUltraCondtionFlag;
 
-#ifdef PROFILE_IA
-	unsigned long ulCallCtr;
-	unsigned long ulTimeCtr;
-	unsigned long ulOwnTimeCtr;
-#endif
 } tdstConditionEntry;
 
 extern tdstConditionEntry a_stConditionTable[] ;
@@ -171,11 +161,6 @@ typedef struct tdstProcedureEntry_
 #endif
 	unsigned char bUltraProcedureFlag;
 
-#ifdef PROFILE_IA
-	unsigned long ulCallCtr;
-	unsigned long ulTimeCtr;
-	unsigned long ulOwnTimeCtr;
-#endif
 } tdstProcedureEntry;
 
 extern tdstProcedureEntry a_stProcedureTable[] ;

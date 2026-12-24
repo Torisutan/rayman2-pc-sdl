@@ -9,11 +9,7 @@
 
 #include "MTH/MTH_def.h"
 
-#ifdef MTH_CHECK
-#include "MTH/MTH_fchk.h"
-#else
 #define MTH_M_vCHK(X) {}
-#endif
 
 #include "MTH/MTH_fopt.h"
 
@@ -84,50 +80,25 @@
 #ifdef MTH_OPTIMIZE
 #define MTH_M_xRealToLongRound MTH_M_xRealToLongRoundOpt
 #else
-#ifdef MTH_CHECK
-#define MTH_M_xRealToLongRound(A) MTH_fn_xRealToLongRoundCHK(A)
-#else
 #define MTH_M_xRealToLongRound(A)               \
  (long) ( (long)(A*2.0F)-(long)(A) )
 #endif
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xAdd( A, B)        MTH_fn_xAddCHK( A, B)
-#else
 #define MTH_M_xAdd( A, B)                       \
                 ((A) + (B))
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xSub( A, B)        MTH_fn_xSubCHK( A, B)
-#else
 #define MTH_M_xSub( A, B)                       \
                 ((A) - (B))
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xMul( A, B)       MTH_fn_xMulCHK( A, B)
-#else
 #define MTH_M_xMul( A, B)                       \
                 ((A) * (B))
-#endif
 
 #ifdef MTH_OPTIMIZE
 #define MTH_M_xDiv MTH_M_xDivOpt
 #else
-#ifdef MTH_CHECK
-#define MTH_M_xDiv( A, B)        MTH_fn_xDivCHK( A, B)
-#else
 #define MTH_M_xDiv( A, B)                       \
                 ((A) / (B))
 #endif
-#endif
-
-#ifdef MTH_CHECK
-	#define MTH_M_xNeg( A )         MTH_fn_xNegCHK( A )
-
-#else
 
 INLINE
 float MTH_M_xNegOpt( MTH_tdxReal xA )
@@ -148,11 +119,7 @@ float MTH_M_xNegOpt( MTH_tdxReal xA )
 	}
 
 	#define MTH_M_xNeg(a) (MTH_M_xNegOpt(a))
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xSqr( A )         MTH_fn_xSqrCHK( A )
-#else
 INLINE
 float MTH_M_xSqrOpt( MTH_tdxReal xA )
 	{
@@ -161,16 +128,10 @@ float MTH_M_xSqrOpt( MTH_tdxReal xA )
 	}
 	#define MTH_M_xSqr(a) (MTH_M_xSqrOpt(a))
 
-#endif
-
 #ifdef MTH_OPTIMIZE
 	#define MTH_M_xSqrt MTH_M_xSqrtOpt
 #else
-		#ifdef MTH_CHECK
-			#define MTH_M_xSqrt(A)          MTH_fn_xSqrtCHK(A)
-		#else
 			#define MTH_M_xSqrt(A) ( (float) sqrt((double) (A)) )
-		#endif
 #endif
 
 /* =========== values kept on the x87 stack =============== */
@@ -196,21 +157,13 @@ float MTH_M_xSqrOpt( MTH_tdxReal xA )
 #ifdef MTH_OPTIMIZE
 #define MTH_M_xInvSqrt MTH_M_xInvSqrtOpt
 #else
-#ifdef MTH_CHECK
-#define MTH_M_xInvSqrt( A )     MTH_fn_xInvSqrtCHK( A )
-#else
 #define MTH_M_xInvSqrt( A ) (  MTH_C_ONE / MTH_M_xSqrt( A ) )
-#endif
 #endif
 
 #ifdef MTH_OPTIMIZE
 #define MTH_M_xInv MTH_M_xInvOpt
 #else
-#ifdef MTH_CHECK
-#define MTH_M_xInv(A)            MTH_fn_xInvCHK(A)
-#else
 #define MTH_M_xInv(A) (  MTH_C_ONE / (A) )
-#endif
 #endif
 
 INLINE

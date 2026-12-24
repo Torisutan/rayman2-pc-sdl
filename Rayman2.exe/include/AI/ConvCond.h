@@ -20,10 +20,6 @@
 
 enum tdeCondId_;
 
-#if defined(__DEBUG_AI__)
-	EXTERN_AI_DLL CPA_EXPORT char *szGetConditionTypeInParamFromId(enum tdeCondId_ eCondId);
-#endif
-
 EXTERN_AI_DLL CPA_EXPORT char *szFindConditionScriptNameFromId(enum tdeCondId_ eCondId);
 EXTERN_AI_DLL CPA_EXPORT enum tdeCondId_ fn_eFindConditionIdFromScriptName(char *szCondition);
 EXTERN_AI_DLL CPA_EXPORT enum tdeCondId_ fn_eGetNbCond();
@@ -40,10 +36,6 @@ EXTERN_AI_DLL CPA_EXPORT unsigned char fn_ucGetConditionUltraOperator(enum tdeCo
 		void fn_vDefineConditionEntry(enum tdeCondId_ eCondId,char *szConditionScriptName,tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunction,char *szConditionTypeInParam);
 	#endif
 
-	#if defined(__DEBUG_AI__)
-		void fn_vInitConditionTable(tdp_fn_p_stConditionFunctionPtr p_fn_p_stDefaultConditionFunctionPointer);
-		void fn_vCheckConditionTable(tdp_fn_p_stConditionFunctionPtr p_fn_p_stDefaultConditionFunctionPointer);
-	#endif
 #endif
 
 #undef EXTERN_AI_DLL

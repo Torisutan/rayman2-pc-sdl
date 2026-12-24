@@ -46,25 +46,12 @@ typedef enum e_ucSndStaticBlocks_{
 
 	CPA_EXPORT void SND_PrintUsedStaticMemory(void);
 
-#ifdef MEMORY_ACCES_MANAGEMENT_MODE
-#define MEMORY_ACCES_MANAGEMENT_FLAG 0x80
-#define MEMORY_ACCES_MANAGEMENT_BLOCK(i) (0x80+(i<<4))
-#define SND_fn_vLockMemoryWriteSnd(a) SND_fn_vLockMemoryWriteSnd_(a)
-#define SND_fn_vLockMemoryReadSnd(a) SND_fn_vLockMemoryReadSnd_(a)
-#define SND_fn_vUnLockMemoryWriteSnd(a) SND_fn_vUnLockMemoryWriteSnd_(a)
-#define SND_fn_vUnLockMemoryReadSnd(a) SND_fn_vUnLockMemoryReadSnd_(a)
-    DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vLockMemoryWriteSnd_(void* ptr);
-    DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vLockMemoryReadSnd_(void* ptr);
-    DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vUnLockMemoryWriteSnd_(void* ptr);
-    DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vUnLockMemoryReadSnd_(void* ptr);
-#else
 #define MEMORY_ACCES_MANAGEMENT_FLAG 0
 #define MEMORY_ACCES_MANAGEMENT_BLOCK(i) 0
 #define SND_fn_vLockMemoryWriteSnd(a)
 #define SND_fn_vLockMemoryReadSnd(a)
 #define SND_fn_vUnLockMemoryWriteSnd(a)
 #define SND_fn_vUnLockMemoryReadSnd(a)
-#endif
 #endif
 
 #ifdef __cplusplus

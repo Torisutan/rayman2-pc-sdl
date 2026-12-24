@@ -26,9 +26,6 @@ enum e_ucGameStaticBlocks{
 EXTERN tdstBlockInfo g_a_stTMPBlocksInfo[E_ucTMPMaxBlocksNb];
 
 #ifdef __DYNAMIC_MALLOC_ALLOWED__
-#ifdef __DEBUG_MALLOC_MODE__
-EXTERN tdstDynInfo g_stTMPDynInfo;
-#endif
 #endif
 
 #endif

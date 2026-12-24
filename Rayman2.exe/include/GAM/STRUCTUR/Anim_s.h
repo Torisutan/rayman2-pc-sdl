@@ -95,9 +95,6 @@ typedef struct stMorphData
 
 typedef struct tdstAnim3d_
 {
-  #ifdef _DEBUG_STRING_FOR_PLA_
-    char szAnimName[LEN_DEBUG_STRING];
-  #endif
 
 	unsigned short		uwNumberOfFrames;
 	unsigned char		ucFrameRate;

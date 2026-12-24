@@ -93,70 +93,38 @@
 #define MTH_M_xSqrtLow( A )             \
  ( MTH_fn_fSquareRootOpt( A ) )
 
-#ifdef MTH_CHECK
-#define MTH_M_xSqrtMedium( A )  MTH_fn_xSqrtCHK( A )
-#else
 #define MTH_M_xSqrtMedium( A )          \
                 ( (float) sqrt((double) (A)) )
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xSqrtHigh( A )    MTH_fn_xSqrtCHK( A )
-#else
 #define MTH_M_xSqrtHigh( A )            \
                 ( (float) sqrt((double) (A)) )
-#endif
 
 #define MTH_M_xInvLow( A )              \
  ( MTH_fn_fInverseOpt( A ) )
 
-#ifdef MTH_CHECK
-#define MTH_M_xInvMedium( A )    MTH_fn_xInvCHK( A )
-#else
 #define MTH_M_xInvMedium( A )           \
                 (  MTH_C_ONE / (A) )
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xInvHigh( A )     MTH_fn_xInvCHK( A )
-#else
 #define MTH_M_xInvHigh( A )             \
                 (  MTH_C_ONE / (A) )
-#endif
 
 #define MTH_M_xDivLow( A, B )           \
  ( MTH_M_xMul( (A), ( MTH_fn_fInverseOpt( B ) ) ) )
 
-#ifdef MTH_CHECK
-#define MTH_M_xDivMedium( A, B)         MTH_fn_xDivCHK( A, B)
-#else
 #define MTH_M_xDivMedium( A, B)                 \
                 ((A) / (B))
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xDivHigh( A, B)            MTH_fn_xDivCHK( A, B)
-#else
 #define MTH_M_xDivHigh( A, B)                   \
                 ((A) / (B))
-#endif
 
 #define MTH_M_xInvSqrtLow( A )          \
  ( MTH_fn_fInvSquareRootOpt( A ) )
 
-#ifdef MTH_CHECK
-#define MTH_M_xInvSqrtMedium( A )        MTH_fn_xInvSqrtCHK( A )
-#else
 #define MTH_M_xInvSqrtMedium( A )               \
                 ( MTH_C_ONE / (float) sqrt((double) (A)) )
-#endif
 
-#ifdef MTH_CHECK
-#define MTH_M_xInvSqrtHigh( A )         MTH_fn_xInvSqrtCHK( A )
-#else
 #define MTH_M_xInvSqrtHigh( A )         \
                 ( MTH_C_ONE / (float) sqrt((double) (A)) )
-#endif
 
 #ifdef MTH_LOW
 #define MTH_M_vInit()                   \
@@ -185,9 +153,6 @@ INLINE void MTH_CALL  MTH_fn_vSet24bitFPU(void)
   long memvar;
 
   _asm{
-#ifdef MTH_PARANOID
-      push eax
-#endif
 
       finit
       fwait
@@ -199,9 +164,6 @@ INLINE void MTH_CALL  MTH_fn_vSet24bitFPU(void)
       fldcw [memvar]
       fwait
 
-#ifdef MTH_PARANOID
-      pop eax
-#endif
       }
 }
 
@@ -210,9 +172,6 @@ INLINE void MTH_CALL MTH_fn_vSet53bitFPU(void)
   long memvar;
 
   _asm{
-#ifdef MTH_PARANOID
-      push eax
-#endif
       finit
       fwait
       fstcw [memvar]
@@ -223,9 +182,6 @@ INLINE void MTH_CALL MTH_fn_vSet53bitFPU(void)
       fldcw [memvar]
       fwait
 
-#ifdef MTH_PARANOID
-      pop eax
-#endif
       }
 }
 
@@ -234,9 +190,6 @@ INLINE void MTH_CALL MTH_fn_vSet64bitFPU(void)
   long memvar;
 
   _asm{
-#ifdef MTH_PARANOID
-      push eax
-#endif
 
       finit
       fwait
@@ -247,9 +200,6 @@ INLINE void MTH_CALL MTH_fn_vSet64bitFPU(void)
       mov [memvar], eax
       fldcw [memvar]
       fwait
-#ifdef MTH_PARANOID
-      pop eax
-#endif
       }
 }
 #endif /* MTH_C_DEV */
@@ -372,10 +322,6 @@ INLINE float MTH_CALL MTH_fn_fSquareRootOpt(float f)
   }
 #else /* MTH_C_DEV */
   _asm{
-#ifdef MTH_PARANOID
-        push ebx
-        push eax
-#endif
 
         mov  ebx,f
         mov  eax,f
@@ -392,10 +338,6 @@ INLINE float MTH_CALL MTH_fn_fSquareRootOpt(float f)
         add  ebx,dword ptr[MTH_g_a2048_fSquareRootTable+eax]
         mov  dword ptr[res_sqrt],ebx
 
-#ifdef MTH_PARANOID
-        pop eax
-        pop ebx
-#endif
       }
 #endif /* MTH_C_DEV */
 
@@ -421,11 +363,6 @@ INLINE float MTH_CALL MTH_fn_fInverseOpt(float f)
   }
 #else /* MTH_C_DEV */
   _asm{
-#ifdef MTH_PARANOID
-      push ecx
-      push ebx
-      push eax
-#endif
 
       mov  ebx,f
       mov  ecx,0x7E800000
@@ -437,11 +374,6 @@ INLINE float MTH_CALL MTH_fn_fInverseOpt(float f)
       add  ecx,dword ptr[MTH_g_a1024_fInverse + eax]
       mov  dword ptr[res_inv],ecx
 
-#ifdef MTH_PARANOID
-      pop eax
-      pop ebx
-      pop ecx
-#endif
       }
 #endif /* MTH_C_DEV */
 
@@ -467,11 +399,6 @@ INLINE float MTH_CALL MTH_fn_fInvSquareRootOpt(float f)
   }
 #else /* MTH_C_DEV */
   _asm{
-#ifdef MTH_PARANOID
-      push ecx
-      push ebx
-      push eax
-#endif
 
       mov  ecx,f
       mov  eax,f
@@ -488,11 +415,6 @@ INLINE float MTH_CALL MTH_fn_fInvSquareRootOpt(float f)
       and  ebx,0x7F800000
       add  ebx,dword ptr[MTH_g_a2048_fInvSquareRootTable + eax]
       mov  dword ptr[res_invsqrt],ebx
-#ifdef MTH_PARANOID
-      pop eax
-      pop ebx
-      pop ecx
-#endif
   }
 #endif /* MTH_C_DEV */
 
