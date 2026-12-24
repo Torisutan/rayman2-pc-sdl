@@ -53,7 +53,7 @@ GAM_tdxHandleToWaterStreakEffect fn_hMSPrtSrcGetWaterStreakGenerator(MS_tdxHandl
 #include "GAM/ZeMem.h"
 #include "GAM/InitEnum.h"
 
-unsigned char __cdecl fn_bIsGeneratorPointInCorrectEnvironment(HIE_tdxHandleToSuperObject _hActiveSector,
+ACP_tdxBool __cdecl fn_bIsGeneratorPointInCorrectEnvironment(HIE_tdxHandleToSuperObject _hActiveSector,
                                                                MTH3D_tdstVector *_p_stAbsolutePoint,
                                                                long _lEnvironmentMask,
                                                                MTH_tdxReal *_p_xDepthCorrection)
@@ -325,7 +325,7 @@ void __cdecl fn_vMSPrtSrcUpdateLinkedEnvironment(HIE_tdxHandleToSuperObject _hCh
 }
 
 /* 0x00414C20 */
-unsigned char __cdecl fn_bIsGeneratorActiveInThisEnvironment(HIE_tdxHandleToSuperObject _hCharacterSource, tdstParticleGenerator *_p_stGenerator)
+ACP_tdxBool __cdecl fn_bIsGeneratorActiveInThisEnvironment(HIE_tdxHandleToSuperObject _hCharacterSource, tdstParticleGenerator *_p_stGenerator)
 {
 	POS_tdxHandleToPosition hSourceMatrix;
 	HIE_tdxHandleToSuperObject hActiveSector;

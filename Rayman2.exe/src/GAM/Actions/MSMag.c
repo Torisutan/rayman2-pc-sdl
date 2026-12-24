@@ -231,7 +231,7 @@ void __cdecl fn_vMSMagnetSetDuration(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned
 }
 
 /* 0x00415320 */
-void __cdecl fn_vMSMagnetSetNearFarModification(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned char _bModified)
+void __cdecl fn_vMSMagnetSetNearFarModification(MS_tdxHandleToMSMagnet h_MSMagnet, ACP_tdxBool _bModified)
 {
 
     if( _bModified )
@@ -248,7 +248,7 @@ ACP_tdxBool fn_bMSMagnetIsNearFarModified(MS_tdxHandleToMSMagnet h_MSMagnet)
 }
 
 /* 0x00415350 */
-void __cdecl fn_vMSMagnetSetStrengthModification(MS_tdxHandleToMSMagnet h_MSMagnet, unsigned char _bModified)
+void __cdecl fn_vMSMagnetSetStrengthModification(MS_tdxHandleToMSMagnet h_MSMagnet, ACP_tdxBool _bModified)
 {
 
     if( _bModified )

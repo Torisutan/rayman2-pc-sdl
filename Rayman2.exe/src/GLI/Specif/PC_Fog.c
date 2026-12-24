@@ -1,5 +1,6 @@
 #include <string.h>
 #include "POS.h"
+#include "GLI/util.h"
 #include "GLI/light.h"
 #include "GLI/Specif/PC_Fog.h"
 #include "GLI/light_st.h"
@@ -12,8 +13,8 @@ tdstFogParams *GLI_gp_stLastFog    = GLI_ga_stFogTable + GLI_C_lMaxFog;   /* 0x0
 
 char			GLI_cGlobalFogIsOn = 0;
 
-void __cdecl GLI_vSetFog2(MTH_tdxReal xBlendStart, MTH_tdxReal xDepthStart, MTH_tdxReal xBlendEnd,
-                          MTH_tdxReal xDepthEnd, MTH_tdxReal xInfinite, GEO_tdstColor *p_stFogColor)
+void __cdecl GLI_vSetFog2(GLI_tdxValue xBlendStart, GLI_tdxValue xDepthStart, GLI_tdxValue xBlendEnd,
+                          GLI_tdxValue xDepthEnd, GLI_tdxValue xInfinite, GEO_tdstColor *p_stFogColor)
 {
     struct tdstFogParams_ *p_stSlot;
 

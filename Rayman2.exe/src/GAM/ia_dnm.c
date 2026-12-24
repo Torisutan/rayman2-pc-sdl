@@ -219,7 +219,7 @@ void InitArrayOfDynamicFunction(struct DNM_stDynamics* (**p_fnDynamicFunction)(s
 }
 
 /* 0x00412040 */
-void *__cdecl fn_h_GetCurrentDNMIdCard(HIE_tdxHandleToSuperObject p_SuperObjPerso)
+DNM_tdxHandleToMecIdentityCard __cdecl fn_h_GetCurrentDNMIdCard(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     tdxHandleToState hCurrentState =
         fn_h3dDataGetCurrentState(M_GetMSHandle(p_SuperObjPerso, 3dData));

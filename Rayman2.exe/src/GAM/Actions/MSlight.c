@@ -361,7 +361,7 @@ void __cdecl fn_vMSLightGetDirection(MS_tdxHandleToMSLight h_MSLight, MTH_tdxRea
     *p_xZ=MTH3D_M_xGetZofVector(&h_MSLight->stAngle);
 }
 
-MTH_tdxReal __cdecl fn_xComputeAngleOfPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso)
+GLI_tdxValue __cdecl fn_xComputeAngleOfPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
    GLI_tdxValue xCos,xSin,xAngle;
 

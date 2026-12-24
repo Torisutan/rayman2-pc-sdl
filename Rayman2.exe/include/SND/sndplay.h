@@ -26,7 +26,7 @@ int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct);
 
 void SND_fn_vDesInitSnd(void);
 
-void __cdecl SND_fn_vSetEffectSnd(int iIdEffect);
+void __cdecl SND_fn_vSetEffectSnd(long id);
 
 SND_tdxHandle SND_fn_lCreateMicroSnd(MicroParam* par);
 

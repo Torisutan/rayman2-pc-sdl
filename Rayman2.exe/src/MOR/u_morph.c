@@ -421,7 +421,7 @@ void __cdecl MOR_fn_vRemoveAllMorphedObjects(void)
     MaxMorphTask = -1;
 }
 
-unsigned char __cdecl MOR_fn_bRemoveMorphedObjectFromHierarchy(
+ACP_tdxBool __cdecl MOR_fn_bRemoveMorphedObjectFromHierarchy(
     HIE_tdxHandleToSuperObject hSuperObject, PO_tdstPhysicalObject *p_stPhysicalObjectToRemove,
     PO_tdstPhysicalObject *p_stPhysicalObjectToPut)
 {

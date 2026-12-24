@@ -157,7 +157,7 @@ BOOL GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
     return 1;
 }
 
-BOOL GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_hDev)
+BOOL GLD_bCreateDevice(GLD_tdpstDeviceAttributes pstDevAttrib, GLD_tdhDevice *p_hDev)
 {
     short          sScan;
     GLD_tdpstDevice pDevice;

@@ -231,7 +231,7 @@ void __cdecl fn_vCineinfoSetFirstComplementaryAxis(struct tdstCineinfo_ *hCinein
 void __cdecl fn_vCineinfoSetSecondComplementaryAxis(struct tdstCineinfo_ *hCineinfo, MTH3D_tdstVector *p_stVector);/* 0x00414230 */
 
 /* 0x00414070 */
-unsigned char __cdecl CAM_fn_cCineInfoGetChannel(MS_tdxHandleToInternalCineinfo _hIntCineinfo);
+char __cdecl CAM_fn_cCineInfoGetChannel(MS_tdxHandleToInternalCineinfo _hIntCineinfo);
 
 struct HIE_tdstSuperObject_ *__cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
     struct tdstInternalStructurCineinfo_ *_hIntCineinfo);                                         /* 0x00414060 */

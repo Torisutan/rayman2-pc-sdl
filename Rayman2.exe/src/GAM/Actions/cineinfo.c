@@ -301,7 +301,7 @@ HIE_tdxHandleToSuperObject __cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
 }
 
 /* 0x00414070 */
-unsigned char __cdecl CAM_fn_cCineInfoGetChannel(MS_tdxHandleToInternalCineinfo _hIntCineinfo)
+char __cdecl CAM_fn_cCineInfoGetChannel(MS_tdxHandleToInternalCineinfo _hIntCineinfo)
 {
 	return (_hIntCineinfo -> cChannel);
 }

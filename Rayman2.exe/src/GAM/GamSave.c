@@ -177,7 +177,7 @@ int __cdecl GAM_PC_fn_bDeleteDirectoryTree(char *pszDir)
 
 unsigned char __cdecl GAM_PC_fn_ucUpdateSaveSlotList(void *unused, unsigned long lSlotId);
 
-unsigned char __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId)
+ACP_tdxBool __cdecl fn_bSaveGameInSlot(unsigned long ulSlotId)
 {
     char              szSlotPath[0x104];
     char              szHiddenPath[0x104];
@@ -406,7 +406,7 @@ unsigned char __cdecl GAM_PC_fn_ucIsSaveSlotPathValid(unsigned long ulSlotId)
 }
 
 /* 0x00410F20 */
-unsigned char __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId)
+ACP_tdxBool __cdecl fn_bLoadGameFromSlot(unsigned long ulSlotId)
 {
     char szHiddenPath[260];
     char szSlotPath[260];

@@ -36,20 +36,20 @@ void __cdecl GLI_xSetCameraMatrix(GLI_tdstCamera *p_stCam, POS_tdstCompletePosit
     p_stCam -> stMatrix = *p_stMatrix ;
 }
 
-void __cdecl GLI_xSetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, MTH_tdxReal xAlphaX, float xRatio)
+void __cdecl GLI_xSetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, MTH_tdxReal xAlphaX, GLI_tdxValue xRatio)
 {
     p_stCam->xAlphaX = xAlphaX ;
     p_stCam->xRatio  = xRatio ;
     p_stCam->xAlphaY = GLI_M_Mul ( xAlphaX , xRatio ) ;
 }
 
-void __cdecl GLI_xGetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, MTH_tdxReal *p_xAlphaX, float *p_xRatio)
+void __cdecl GLI_xGetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, MTH_tdxReal *p_xAlphaX, GLI_tdxValue *p_xRatio)
 {
     *p_xAlphaX = p_stCam -> xAlphaX ;
     *p_xRatio  = p_stCam -> xRatio ;
 }
 
-void __cdecl GLI_xSetCameraRatio(GLI_tdstCamera *p_stCam, float xRatio)
+void __cdecl GLI_xSetCameraRatio(GLI_tdstCamera *p_stCam, GLI_tdxValue xRatio)
 {
     p_stCam->xRatio = xRatio ;
     p_stCam->xAlphaY = GLI_M_Mul ( p_stCam->xAlphaX , xRatio ) ;
@@ -75,7 +75,7 @@ void __cdecl GLI_xSetViewportCamera ( GLD_tdhDevice hDevice, GLD_tdhViewport hVi
     }
 }
 
-void __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, GLI_tdstCamera **p_stCam)
+void __cdecl GLI_xGetViewportCamera(GLD_tdhDevice hDevice, GLD_tdhViewport hViewport, GLI_tdstCamera **p_stCam)
 {
     GLD_tdstViewportAttributes      stViewAttrib;
     GLI_tdstSpecificAttributesFor3D *p_stSpecAttrib3D;

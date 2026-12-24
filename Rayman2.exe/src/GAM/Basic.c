@@ -376,7 +376,7 @@ void GAM_fn_vDestroyGameDeviceAndViewPorts(void)
 #include "GLI.h"
 #include "GLI/Specif/PC_Texture.h"
 
-void __cdecl fn_vCreateFixViewPort(short _hDevice)
+void __cdecl fn_vCreateFixViewPort(GLD_tdhDevice _hDevice)
 {
 
 	g_stEngineStructure.stFixViewportAttr.dwWidthInPercent	= 100;

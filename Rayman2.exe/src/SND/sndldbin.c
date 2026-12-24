@@ -300,7 +300,7 @@ int __cdecl fn_bLoadDataBankWithoutResolve(SND_PC_tdstBankDescElt *pElt)
 }
 
 /* 0x00453BF0 */
-int __cdecl SND_fn_bEndInitBank(SND_PC_tdstBankDescElt *pElt)
+SndBool __cdecl SND_fn_bEndInitBank(SND_PC_tdstBankDescElt *pElt)
 {
     tdstSndBankHead *pBankHead;
     SND_tdstBlockEvent *pEvent2;

@@ -806,7 +806,7 @@ void __cdecl SND_fn_vDesInitSnd(void)
 }
 
 /* 0x004581E0 */
-void __cdecl SND_fn_vSetEffectSnd(int id)
+void __cdecl SND_fn_vSetEffectSnd(long id)
 {
     SND_fn_vSetEffectSxd(id);
 }

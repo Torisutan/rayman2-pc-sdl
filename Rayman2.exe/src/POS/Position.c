@@ -544,7 +544,7 @@ void POS_fn_vSetZoomMatrix(POS_tdxHandleToPosition _hMatrix, MTH_tdxReal _xZoom)
     _hMatrix->ulType = POS_C_ulCompleteMatrixFlag;
 }
 
-void POS_fn_vGetTransformMatrix(POS_tdstCompletePosition *_hMatrix,
+void POS_fn_vGetTransformMatrix(POS_tdxHandleToPosition _hMatrix,
                                 MTH3D_tdstVector *_p_stI,
                                 MTH3D_tdstVector *_p_stJ,
                                 MTH3D_tdstVector *_p_stK)

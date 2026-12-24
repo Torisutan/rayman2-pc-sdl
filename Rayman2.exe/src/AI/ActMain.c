@@ -30,7 +30,7 @@ tdstNodeInterpret *__cdecl fn_p_stExecuteActionInit(HIE_tdxHandleToSuperObject p
 }
 
 /* 0x0048CD30 */
-unsigned char __cdecl fn_ucExecuteAction(HIE_tdxHandleToSuperObject p_SuperObjPerso)
+tducActionReturn __cdecl fn_ucExecuteAction(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
 	tdxHandleToState h_WantedState = fn_xGetActionParamStateValue(1, p_SuperObjPerso);
 
@@ -48,7 +48,7 @@ unsigned char __cdecl fn_ucExecuteAction(HIE_tdxHandleToSuperObject p_SuperObjPe
 }
 
 /* 0x0048CD80 */
-unsigned char __cdecl fn_ucWaitEndOfAction(HIE_tdxHandleToSuperObject p_SuperObjPerso)
+tducActionReturn __cdecl fn_ucWaitEndOfAction(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     if (PLA_fn_bTestIfEndOfAction(p_SuperObjPerso))
         return C_DefaultMetaActionFinished;
@@ -56,7 +56,7 @@ unsigned char __cdecl fn_ucWaitEndOfAction(HIE_tdxHandleToSuperObject p_SuperObj
 }
 
 /* 0x0048CDA0 */
-unsigned char __cdecl fn_ucWaitEndOfAnim(HIE_tdxHandleToSuperObject p_SuperObjPerso)
+tducActionReturn __cdecl fn_ucWaitEndOfAnim(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     if (PLA_fn_bTestIfEndOfAnim(p_SuperObjPerso))
         return C_DefaultMetaActionFinished;
@@ -77,7 +77,7 @@ tdstNodeInterpret *__cdecl fn_p_stFrozenWaitInit(HIE_tdxHandleToSuperObject p_Su
 }
 
 /* 0x0048CE00 */
-unsigned char __cdecl fn_ucFrozenWait(HIE_tdxHandleToSuperObject p_SuperObjPerso)
+tducActionReturn __cdecl fn_ucFrozenWait(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
 	tducActionReturn ucReturn ;
 

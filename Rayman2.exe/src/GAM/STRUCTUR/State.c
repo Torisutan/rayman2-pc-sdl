@@ -29,7 +29,7 @@ signed char __cdecl fn_scGetSpeedInState(tdxHandleToState h_State)
 }
 
 /* 0x00419990 */
-void *__cdecl fn_hGetStateMechanicsIdCard(tdxHandleToState h_State)
+DNM_tdxHandleToMecIdentityCard __cdecl fn_hGetStateMechanicsIdCard(tdxHandleToState h_State)
 {
  return(h_State->h_LinkedMechanicsIdCard);
 }

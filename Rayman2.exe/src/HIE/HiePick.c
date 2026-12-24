@@ -90,7 +90,7 @@ ACP_tdxBool HIE_fn_bIsSegmentIntersectedInCameraSector(POS_tdstCompletePosition 
 }
 
 ACP_tdxBool fn_bDetectIntersectSegmentWithBoundingSphere(
-    POS_tdstCompletePosition    *_p_stCurrentMatrix,
+    GEO_tdxHandleToMatrix _p_stCurrentMatrix,
     MTH3D_tdstVector            *_p_stVertexA,
     MTH3D_tdstVector            *_p_stVectAB,
     GEO_tdxHandleToBoundingSphere _hBoundingSphere)

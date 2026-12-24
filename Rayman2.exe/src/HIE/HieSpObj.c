@@ -45,7 +45,7 @@ unsigned char __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdstSuperObject *_hSprObj);
 
 #undef HIE_fn_vSetSuperObjectObjectAndType
 void HIE_fn_vSetSuperObjectObjectAndType(HIE_tdxHandleToSuperObject _hSprObj,
-                                         void *_hObj,
+                                         HIE_tdxHandleToVoid _hObj,
                                          unsigned long _ulType)
 {
 
@@ -181,7 +181,7 @@ void HIE_fn_vPseudoIsolate(HIE_tdxHandleToSuperObject _hSprObj)
 	LST2_M_DynamicSetNextElement(_hSprObj,hNext);
 }
 
-unsigned char __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdxHandleToSuperObject hSuperObject)
+ACP_tdxBool __cdecl HIE_fn_bIsSuperObjectValid(HIE_tdxHandleToSuperObject hSuperObject)
 {
 	return (hSuperObject)!=HIE_C_InvalidSuperObject;
 }
@@ -201,7 +201,7 @@ void HIE_fn_vDestroySuperObject(HIE_tdstSuperObject *hOldSuperObject)
     GEO_M_CPAFree(hOldSuperObject);
 }
 
-HIE_tdstSuperObject *HIE_fn_p_stCreateSuperObjectTab(long lSize)
+HIE_tdxHandleToSuperObjectTab HIE_fn_p_stCreateSuperObjectTab(long lSize)
 {
 	struct HIE_tdstSuperObject_* hNewSuperObjectTab;
 	struct HIE_tdstSuperObject_* hNewSuperObject;
@@ -339,7 +339,7 @@ void HIE_fn_vComputeNewRelativeScaleMatrix(HIE_tdxHandleToSuperObject _hSprObj)
 
 void HIE_fn_vChangeFather(HIE_tdxHandleToSuperObject _hSprObj,
                           HIE_tdxHandleToSuperObject _hNewFather,
-                          unsigned char _bAtHead)
+                          ACP_tdxBool _bAtHead)
 {
 	HIE_M_vIsolate(_hSprObj);
   if ( _bAtHead )

@@ -585,7 +585,7 @@ tdstNodeInterpret *fn_p_stComputeActionStartPerso(HIE_tdxHandleToSuperObject p_S
     return p_stTree;
 }
 
-static unsigned char fn_ucComputeActionNextPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso,
+static tducActionReturn fn_ucComputeActionNextPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso,
                                                  enum tdeMetaActionId_ eMetaActionId)
 {
     tdp_fn_ucMetaActionFunctionPtr p_fn_ucMetaActionFunctionPtr = fn_p_fn_pGetMetaActionFunctionPtr(eMetaActionId);

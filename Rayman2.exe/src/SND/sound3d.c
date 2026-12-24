@@ -948,7 +948,7 @@ void fn_vRetObjectSoundVectorKDefault(SND_tdxHandle indice,SndVector* axis)
         }
 }
 
-long fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice)
+SndReal fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice)
 {
         return 0x10000;
 }

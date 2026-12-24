@@ -326,7 +326,7 @@ void __cdecl IPT_fn_vDesactivateEntryElement(IPT_tdxHandleToEntryElement _hEntry
 
 #if !defined(_AI_EXCLUDE_NEVER_USED_) && !defined(_FIRE_DEADCODE_U64_)
 /* 0x0042E1C0 */
-unsigned char __cdecl IPT_fn_bAJoypadConnected(void)
+ACP_tdxBool __cdecl IPT_fn_bAJoypadConnected(void)
 {
     const unsigned char *a_ucValideAndActiveDevice = IPT_g_hInputStructure.p_ucValideAndActiveDevice;
     unsigned char        ucConnected = 0;
@@ -577,7 +577,7 @@ unsigned char __cdecl IPT_fn_bAKeyJustPressed(void)
 }
 
 /* 0x0042E690 */
-unsigned char __cdecl IPT_fn_bAButtonPadJustPressed(void)
+ACP_tdxBool __cdecl IPT_fn_bAButtonPadJustPressed(void)
 {
     long            i;
     long            j;
