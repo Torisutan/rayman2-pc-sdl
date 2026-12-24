@@ -174,21 +174,9 @@ CMake options (default in brackets):
 | `R2_USE_SDL` | off | Window, events and timers through SDL3 (needs the vcpkg toolchain) |
 | `R2_GLI_VK` | off | Build the Vulkan renderer driver module (DLL/GliVKvf.dll) |
 | `R2_REGRESS` | on | Compile in the regression harness (inactive unless R2_REGRESS_OUT is set) |
-| `R2_NO_PROTECTION` | on | Exclude the copy protection |
-| `R2_WIDESCREEN` | on | Hor+ 3D view and 4:3 UI at wide modes |
-| `R2_HIGH_RESOLUTION` | on | Display modes beyond the original's: a 32-bit ubi.ini mode takes its size at 16 bits |
-| `R2_FAST_LOADING` | on | Refresh the loading screen progress bar at a bounded rate |
-| `R2_LOCAL_UBIINI` | on | Read ubi.ini from the working directory, not the Windows directory |
-| `R2_USER_FOLDER` | on | ubi.ini, options and saves in the user's folders |
-| `R2_LANGUAGE_ONCE` | on | Language screen only until a language was chosen |
-| `R2_ADVANCED_SETTINGS` | on | Port Options page in place of the website entry |
-| `R2_RUMBLE` | on | Gamepad rumble from the Dreamcast's vibration calls |
 | `R2_GLI_HW` | on | GLI hardware transform-and-lighting branch, bound from a driver that offers it |
 | `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast levels (work in progress) |
 | `R2_WIDE_LEVELS` | off | Level data read at the retail layout for wide pointers (work in progress) |
-| `R2_HIGH_FRAMERATE` | on | Game logic at a fixed 60 Hz step on every display |
-| `R2_FIX_BUGS` | on | Fix the original engine's crashes and undefined behaviour ([docs/BUGS.md](docs/BUGS.md)) |
-| `R2_PERFORMANCE` | on | Less work per frame for slow machines, same picture and game |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 | `R2_C_RUNTIME` | off | C runtime instead of the Win32 API for files, ini files and memory |
 | `R2_GLI_DX6` | on | Link the Direct3D 6 renderer driver into the exe |

@@ -179,54 +179,22 @@ if(R2_REGRESS)
   list(APPEND R2_SOURCES ${R2_DIR}/src/app/regress.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_REGRESS)
 endif()
-option(R2_NO_PROTECTION "Exclude the copy protection (RAYMAN2_NO_PROTECTION, docs/PLAN.md Phase 2)" ON)
-if(R2_NO_PROTECTION)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_NO_PROTECTION)
-endif()
-option(R2_WIDESCREEN "Hor+ 3D view and 4:3 UI at wide modes (RAYMAN2_WIDESCREEN, docs/PLAN.md Display)" ON)
-if(R2_WIDESCREEN)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_ratio.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_WIDESCREEN)
-endif()
-option(R2_HIGH_RESOLUTION "Display modes beyond the original's: a 32-bit ubi.ini mode takes its size at 16 bits (RAYMAN2_HIGH_RESOLUTION, docs/PLAN.md Display)" ON)
-if(R2_HIGH_RESOLUTION)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_HIGH_RESOLUTION)
-endif()
-option(R2_FAST_LOADING "Refresh the loading screen progress bar at a bounded rate (RAYMAN2_FAST_LOADING)" ON)
-if(R2_FAST_LOADING)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_fastload.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_FAST_LOADING)
-endif()
-option(R2_LOCAL_UBIINI "Read ubi.ini from the working directory, not the Windows directory (RAYMAN2_LOCAL_UBIINI)" ON)
-if(R2_LOCAL_UBIINI)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_LOCAL_UBIINI)
-endif()
+# widescreen (GLI_ratio.c), the loading bar's bounded rate (GLI_fastload.c)
+list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_ratio.c ${R2_DIR}/src/GLI/GLI_fastload.c)
 # ubi.ini, options and saves in the user's folders unless the game folder has portable.txt
 # (Windows: Documents\UbiSoft\Rayman 2; Linux: the XDG config and data folders); the folders come
-# from SDL, so only with R2_USE_SDL (docs/PLAN.md User folder).
-option(R2_USER_FOLDER "ubi.ini, options and saves in the user's folders (RAYMAN2_USER_FOLDER, docs/PLAN.md User folder)" ON)
-if(R2_USER_FOLDER AND R2_USE_SDL)
+# from SDL (docs/PLAN.md User folder).
+if(R2_USE_SDL)
   list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_userdir.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_USER_FOLDER)
 endif()
-option(R2_LANGUAGE_ONCE "Language screen only until a language was chosen (RAYMAN2_LANGUAGE_ONCE, docs/PLAN.md Advanced settings)" ON)
-if(R2_LANGUAGE_ONCE)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_langonce.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_LANGUAGE_ONCE)
-endif()
-option(R2_ADVANCED_SETTINGS "Port Options page in place of the website entry (RAYMAN2_ADVANCED_SETTINGS, docs/PLAN.md Advanced settings)" ON)
-if(R2_ADVANCED_SETTINGS)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_advset.c ${R2_DIR}/src/GLI/DevQual.c
-                         ${R2_DIR}/src/SCT/Specif/SectLgt.c ${R2_DIR}/src/SCT/Specif/SectMov.c ${R2_DIR}/src/SHW/Specif/ShwLevel.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_ADVANCED_SETTINGS)
-endif()
+# the language screen only until a language was chosen; the Port Options page with its renderer
+# quality, sector light and shadow settings (docs/PLAN.md Advanced settings)
+list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_langonce.c
+                       ${R2_DIR}/src/GAM/GAM_advset.c ${R2_DIR}/src/GLI/DevQual.c
+                       ${R2_DIR}/src/SCT/Specif/SectLgt.c ${R2_DIR}/src/SCT/Specif/SectMov.c ${R2_DIR}/src/SHW/Specif/ShwLevel.c)
 # Gamepad rumble: the Dreamcast's vibration request as a script procedure (GAM/Specif/Rumble.c),
 # sent to the SDL gamepads (INO/INO_rumble.h); docs/PLAN.md "Gamepad rumble".
-option(R2_RUMBLE "Gamepad rumble from the Dreamcast's vibration calls (RAYMAN2_RUMBLE, docs/PLAN.md Gamepad rumble)" ON)
-if(R2_RUMBLE)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/Rumble.c)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_RUMBLE)
-endif()
+list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/Rumble.c)
 # The hardware transform-and-lighting branch of GLI (GLI/GLI_hwdrv.c): the entry points beside the
 # 42 bound when the driver offers them (the Vulkan module); DX6 and GL3 bind none. docs/PLAN.md
 # "Vulkan renderer".
@@ -301,22 +269,9 @@ ${R2_DIR}/src/GLI/Specif/WideTex.c
                          ${R2_DIR}/src/GMT/Specif/WideGmt.c)
   list(APPEND R2_FORK_DEFINES RAYMAN2_WIDE_LEVELS)
 endif()
-option(R2_HIGH_FRAMERATE "Game logic at a fixed 60 Hz step on every display (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display)" ON)
-if(R2_HIGH_FRAMERATE)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_HIGH_FRAMERATE)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/HIE/HieBlend.c ${R2_DIR}/src/POS/PosBlend.c ${R2_DIR}/src/GLI/DevLimit.c
-                          ${R2_DIR}/src/GAM/PlayAnim/PlaBlend.c)
-endif()
-option(R2_FIX_BUGS "Fix the original engine's crashes and undefined behaviour (RAYMAN2_FIX_BUGS, docs/BUGS.md)" ON)
-if(R2_FIX_BUGS)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_FIX_BUGS)
-endif()
-# Fewer calls per frame on slow machines (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance): the same
-# picture and the same game, with less driver and engine work per frame.
-option(R2_PERFORMANCE "Less work per frame for slow machines, same picture and game (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance)" ON)
-if(R2_PERFORMANCE)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_PERFORMANCE)
-endif()
+# the fixed 60 Hz logic step: the display between two steps, the frame limiter (docs/PLAN.md Display)
+list(APPEND R2_SOURCES ${R2_DIR}/src/HIE/HieBlend.c ${R2_DIR}/src/POS/PosBlend.c ${R2_DIR}/src/GLI/DevLimit.c
+                       ${R2_DIR}/src/GAM/PlayAnim/PlaBlend.c)
 # Profiler chronos (USE_PROFILER: the PRF module, src/PRF/Profile.c; docs/PLAN.md Performance),
 # sent to the Tracy profiler through its client library, built here as TracyClient (shared: the exe
 # and the renderer module send to one client). R2_TRACY_DIR: the Tracy source tree; its version must
@@ -381,10 +336,6 @@ if(R2_GLI_DX6)
   target_include_directories(GliDX6vf INTERFACE ${R2_GLI_DIR}/include)
   # inline=__inline: as tu.json's base_flags and the Rayman2 target (the engine headers write inline).
   target_compile_definitions(GliDX6vf PRIVATE inline=__inline)
-  if(R2_FIX_BUGS)
-    # the driver's fixes (docs/BUGS.md)
-    target_compile_definitions(GliDX6vf PRIVATE RAYMAN2_FIX_BUGS)
-  endif()
   target_compile_options(GliDX6vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS})
   list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_linkdrv.c)
   list(APPEND R2_FORK_DEFINES USE_GLI_DX6)

@@ -45,7 +45,6 @@
 #define C_lNbKeptLogs       5       /* user, 10.12.2026 */
 #define C_lEarlySize        8192
 #define C_lMaxLogPath       320
-#define C_szLogFolder       "logs"
 #define C_szLogPattern      "rayman2-*.log"
 #define C_szCrashMarker     "CRASH: "
 #define C_szStartupMarker   "startup: "
