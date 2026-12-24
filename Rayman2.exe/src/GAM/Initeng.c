@@ -36,9 +36,7 @@
 #include "GAM/ErrGame.h"
 #include "GAM/Specif/PC_WinMain.h"
 
-#if defined(RAYMAN2_LANGUAGE_ONCE)
 #include "GAM/GAM_langonce.h"
-#endif
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GAM/GAM_advset.h"
 #endif
@@ -1038,9 +1036,7 @@ void fn_vInitLevelLoop(void)
     g_hSOCurrentMainSector = NULL;
     g_hSOPreviousMainSector = NULL;
     AGO_vInit();
-#ifdef RAYMAN2_LANGUAGE_ONCE
     GAM_fn_vLanguageOnceAfterLoad();
-#endif
 #ifdef RAYMAN2_ADVANCED_SETTINGS
     GAM_fn_vAdvancedSettingsAfterLoad();
 #endif

@@ -46,9 +46,7 @@
 #include "GMT/GmtFunct.h"
 #include "SCT/Sector.h"
 #include "MTH/MTH_flt.h"
-#if defined(RAYMAN2_LANGUAGE_ONCE)
 #include "GAM/GAM_langonce.h"
-#endif
 
 #include "AI/ActTable.h"
 #include "AI/Intell.h"

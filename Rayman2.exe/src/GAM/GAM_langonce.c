@@ -2,7 +2,7 @@
  =======================================================================================
   Name        : GAM_langonce.c
   Description : Language screen only until a language was chosen
-                (RAYMAN2_LANGUAGE_ONCE, docs/PLAN.md "Advanced settings and Dreamcast
+                (docs/PLAN.md "Advanced settings and Dreamcast
                 levels")
 
   The Menu level shows the language screen at its first arrival unless bit 1006 of the
@@ -14,7 +14,6 @@
   without such an actor or variable nothing is changed.
  =======================================================================================
  */
-#ifdef RAYMAN2_LANGUAGE_ONCE
 
 #include <string.h>
 
@@ -100,5 +99,3 @@ void GAM_fn_vLanguageOnceAfterLoad(void)
         fn_ucSetDsgVar(C_ucLanguageChosenDsgVar, (unsigned char)(ulIndex >> 5), p_stMind, &stParam);
     }
 }
-
-#endif /* RAYMAN2_LANGUAGE_ONCE */

@@ -60,9 +60,7 @@
 #include "SCT/Sector.h"
 #include "SCT/SectExt.h"
 #include "MTH/MTH_flt.h"
-#if defined(RAYMAN2_LANGUAGE_ONCE)
 #include "GAM/GAM_langonce.h"
-#endif
 
 #include "AI/ActTable.h"
 #include "AI/Intell.h"
@@ -2037,9 +2035,7 @@ tdstNodeInterpret *__cdecl fn_p_stStringProc(
         GAM_fn_vWriteStringInUbiIniFile(
             "RAYMAN2", "Language",
             ((tdstLanguageStructure *)g_stEngineStructure.p_stLanguageTable)[M_GetSetParam_ucValue(&stParam)].szLanguageCode);
-#ifdef RAYMAN2_LANGUAGE_ONCE
         GAM_fn_vLanguageChosen();
-#endif
         break;
 
     case eProc_StringAddChar:
