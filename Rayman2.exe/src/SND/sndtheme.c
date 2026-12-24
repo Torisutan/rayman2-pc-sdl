@@ -230,8 +230,7 @@ void start_new_theme(active_theme *theme,tduRefRes theme_res)
     theme->pc_bOutro=FALSE;
     theme->bTransAsked=FALSE;
 
-	pstThemeRes=&(theme_res.pstPtr->uRes.stTheme);
-	if (!pstThemeRes->ulNbParts)
+	if (!theme_res.pstPtr->uRes.stTheme.ulNbParts)
 	{
 		theme->hCurrentPart=NULL;
         g_bWorkingTheme=FALSE;
