@@ -221,12 +221,10 @@ void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight);
 void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor);
 void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom);
-#if defined(RAYMAN2_PERFORMANCE)
 /* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */
 long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
                                     long lFirstRow, long lNbRows,
                                     long lLeft, long lTop, long lRight, long lBottom);
-#endif /* RAYMAN2_PERFORMANCE */
 /* the frame recorded so far, to the GPU and finished, the frame staying open (before the
    textures it draws with are freed) */
 void __cdecl GLI_fn_vFinishRecordedWork(void);

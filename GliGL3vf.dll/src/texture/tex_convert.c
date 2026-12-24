@@ -86,35 +86,6 @@ void __cdecl GLI_fn_vInitTextureFormats(void)
 #define M_Term(Src, Off, Adj, Sh, Mk) \
     ((((long)(*((signed char *)(Src) + (Off)) >> (Adj))) << (Sh)) & (Mk))
 
-#if !defined(RAYMAN2_PERFORMANCE)
-/* 8-bit value of a channel packed under ulMask */
-static unsigned long fn_ulWiden(unsigned long ulPacked, unsigned long ulMask)
-{
-    unsigned long ulShift = 0, ulBits = 0, ulValue;
-
-    if ( ulMask == 0 )
-    {
-        return 0xff;
-    }
-    while ( ((ulMask >> ulShift) & 1) == 0 )
-    {
-        ulShift++;
-    }
-    while ( ((ulMask >> (ulShift + ulBits)) & 1) != 0 )
-    {
-        ulBits++;
-    }
-    ulValue = (ulPacked & ulMask) >> ulShift;
-    if ( ulBits >= 8 )
-    {
-        return (ulValue >> (ulBits - 8)) & 0xff;
-    }
-    /* bit replication, as the hardware widens 16-bit texels */
-    ulValue <<= (8 - ulBits);
-    return (ulValue | (ulValue >> ulBits) | (ulValue >> (2 * ulBits))) & 0xff;
-}
-
-#else /* RAYMAN2_PERFORMANCE */
 /* the 8-bit value of a channel packed under a mask, for every value the channel takes (the
    widening of the branch above, bit replication included): the texel masked and shifted
    right by lShift (to its 8 high bits at most) indexes a_ucValue. A source byte of the
@@ -223,7 +194,6 @@ static const tdstWidenTable *fn_p_stGetWidenTables(const tdstPixelFormat *p_stFo
     fn_vInitWidenTable(&a_stLocal[3], p_stFormat->ulAMask, 3);
     return a_stLocal;
 }
-#endif /* RAYMAN2_PERFORMANCE */
 
 /*
  ----------------------------------------------------------------------------------------
@@ -242,11 +212,9 @@ void __cdecl GLI_fn_vConvertTextureLevel(const unsigned int *p_ulSource, unsigne
     unsigned long ulKey = 0, ulPacked;
     long bKey;
     long i;
-#if defined(RAYMAN2_PERFORMANCE)
     tdstWidenTable a_stLocal[4];
     const tdstWidenTable *p_stWiden = fn_p_stGetWidenTables(p_stFormat, a_stLocal);
     long bApart;
-#endif /* RAYMAN2_PERFORMANCE */
 
     GLI_vAnalyzeColorMask(p_stFormat->ulRMask, &lRShift, &lRAdjust);
     GLI_vAnalyzeColorMask(p_stFormat->ulGMask, &lGShift, &lGAdjust);
@@ -261,7 +229,6 @@ void __cdecl GLI_fn_vConvertTextureLevel(const unsigned int *p_ulSource, unsigne
                 M_Term(p_ucTexture, C_lTexChromaKey + 1, lGAdjust, lGShift, p_stFormat->ulGMask);
     }
 
-#if defined(RAYMAN2_PERFORMANCE)
     /* the masks apart (and in 16 bits for a 16-bit format): each channel of the widened texel comes
        from its own source byte alone */
     bApart = (p_stFormat->ulRMask & p_stFormat->ulGMask) == 0 && (p_stFormat->ulRMask & p_stFormat->ulBMask) == 0
@@ -270,13 +237,11 @@ void __cdecl GLI_fn_vConvertTextureLevel(const unsigned int *p_ulSource, unsigne
           && (p_stFormat->ulBitCount != 16
               || ((p_stFormat->ulRMask | p_stFormat->ulGMask | p_stFormat->ulBMask | p_stFormat->ulAMask)
                   & ~0xfffful) == 0);
-#endif /* RAYMAN2_PERFORMANCE */
 
     for ( i = 0 ; i < lWidth * lHeight ; i++ )
     {
         long bIsKey = 0;
 
-#if defined(RAYMAN2_PERFORMANCE)
         if ( bApart )
         {
             const unsigned char *p_ucSource = (const unsigned char *)p_ulSource;
@@ -296,7 +261,6 @@ void __cdecl GLI_fn_vConvertTextureLevel(const unsigned int *p_ulSource, unsigne
             }
         }
         else
-#endif /* RAYMAN2_PERFORMANCE */
         {
             ulPacked = M_Term(p_ulSource, 0, lRAdjust, lRShift, p_stFormat->ulRMask) |
                        M_Term(p_ulSource, 1, lGAdjust, lGShift, p_stFormat->ulGMask) |
@@ -319,17 +283,10 @@ void __cdecl GLI_fn_vConvertTextureLevel(const unsigned int *p_ulSource, unsigne
                 }
             }
         }
-#if defined(RAYMAN2_PERFORMANCE)
         p_ulDest[i] = M_Widen(p_stWiden[0], ulPacked) |
                       (M_Widen(p_stWiden[1], ulPacked) << 8) |
                       (M_Widen(p_stWiden[2], ulPacked) << 16) |
                       ((bIsKey ? 0ul : M_Widen(p_stWiden[3], ulPacked)) << 24);
-#else /* RAYMAN2_PERFORMANCE */
-        p_ulDest[i] = fn_ulWiden(ulPacked, p_stFormat->ulRMask) |
-                      (fn_ulWiden(ulPacked, p_stFormat->ulGMask) << 8) |
-                      (fn_ulWiden(ulPacked, p_stFormat->ulBMask) << 16) |
-                      ((bIsKey ? 0ul : fn_ulWiden(ulPacked, p_stFormat->ulAMask)) << 24);
-#endif /* RAYMAN2_PERFORMANCE */
         p_ulSource++;
     }
 }

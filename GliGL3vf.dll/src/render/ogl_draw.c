@@ -61,11 +61,9 @@ static GLuint gs_uiProgram = 0;         /* the PC branch's (gs_stTLProgram's), 0
 static GLuint gs_uiVertexArray = 0;
 static GLuint gs_uiVertexBuffer = 0;
 static GLuint gs_uiBitmapTexture = 0;
-#if defined(RAYMAN2_PERFORMANCE)
 /* the size of the bitmap the bitmap texture holds (0: none) */
 static long gs_lBitmapWidth = 0;
 static long gs_lBitmapHeight = 0;
-#endif /* RAYMAN2_PERFORMANCE */
 
 /* a shader program and its uniforms' locations (the fragment shader's are the same names in
    both programs) */
@@ -243,8 +241,7 @@ void GLI_fn_vProfileFrame(void)
 }
 #endif /* USE_PROFILER */
 
-#if defined(RAYMAN2_PERFORMANCE)
-/* Fewer GL calls per frame (RAYMAN2_PERFORMANCE). The device layer above sends a few dozen
+/* Fewer GL calls per frame. The device layer above sends a few dozen
    small lists per frame, each with the full state set again; drawing each as it comes costs a
    buffer store and a dozen state calls per list. Here:
    - the lists are kept back: their vertices go into one array, each with the device states
@@ -301,14 +298,11 @@ typedef struct GLI_tdstGLStateCache_
 static GLI_tdstGLStateCache gs_stCache;
 
 static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw);
-#endif /* RAYMAN2_PERFORMANCE */
 
 /* an element draw kept back (GLI_fn_bDrawHwElement), drawn by fn_vFlushHwDraws */
 typedef struct GLI_tdstGLHwDraw_
 {
-#if defined(RAYMAN2_PERFORMANCE)
     GLI_tdstGLDraw     stStates;            /* the device states it is drawn under */
-#endif /* RAYMAN2_PERFORMANCE */
     GLI_tdstGLProgram *p_stProgram;
     GLuint             uiBuffer;            /* the element's vertices and indices */
     GLintptr           ulVertexOffset;
@@ -324,9 +318,7 @@ typedef struct GLI_tdstGLHwDraw_
     float              a4_xSphere[4];       /* its bounding sphere, object space */
     GLuint             uiCutTexture;        /* a cut-out's texture (0: it casts whole) */
     float              xCutAlphaRef;        /* the alpha its texels cast from */
-#if defined(RAYMAN2_PERFORMANCE)
     long               lFrameDraw;          /* the PC branch's draws kept back before it */
-#endif /* RAYMAN2_PERFORMANCE */
 } GLI_tdstGLHwDraw;
 
 #define C_lNbHwDraws        0x400           /* element draws kept back */
@@ -353,9 +345,6 @@ static void fn_vDrawIntoShadow(const struct GLI_tdstGLHwDraw_ *p_stHwDraw, GLuin
 static void fn_vSetShadowed(long bShadowed, const float *a16_xShadow);
 static void fn_vUploadHwDraws(void);
 static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound *p_stBound);
-#if !defined(RAYMAN2_PERFORMANCE)
-static void fn_vFlushHwDraws(void);
-#endif /* RAYMAN2_PERFORMANCE */
 
 /* the program the next draw takes, with its vertex array; the PC branch's turns the element
    draws' own states off */
@@ -381,12 +370,8 @@ static void fn_vSelectProgram(GLI_tdstGLProgram *p_stProgram)
         M_GL(BindBuffer)(GL_ARRAY_BUFFER, gs_uiVertexBuffer);
     }
     gs_p_stProgram = p_stProgram;
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;          /* the uniforms are the program's own */
-#endif /* RAYMAN2_PERFORMANCE */
 }
-
-#if defined(RAYMAN2_PERFORMANCE)
 
 /*
  ----------------------------------------------------------------------------------------
@@ -452,7 +437,6 @@ void __cdecl GLI_fn_vFlushDraws(long bInvalidate)
         gs_stCache.bValid = 0;
     }
 }
-#endif /* RAYMAN2_PERFORMANCE */
 
 /* The shaders (GliGL3vf.dll/shaders, shared by the GL drivers): gs_szTLVertexShader,
    gs_szTLFragmentShader, without #version: this driver passes its own first */
@@ -889,10 +873,8 @@ void __cdecl GLI_fn_vToneMap(void)
     M_GL(DrawArrays)(GL_TRIANGLES, 0, 3);
     gs_p_stProgram = &gs_stToneMapProgram;  /* the next draw's program is selected anew */
     M_GL(Viewport)(0, 0, gs_lDrawableWidth, gs_lDrawableHeight);
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;
     gs_bStatesChanged = 1;
-#endif /* RAYMAN2_PERFORMANCE */
 }
 
 /*
@@ -924,12 +906,10 @@ long __cdecl GLI_fn_bInitRenderer(void)
     M_GL(BindVertexArray)(gs_uiVertexArray);
     M_GL(GenBuffers)(1, &gs_uiVertexBuffer);
     M_GL(BindBuffer)(GL_ARRAY_BUFFER, gs_uiVertexBuffer);
-#if defined(RAYMAN2_PERFORMANCE)
     gs_lNbFrameVertices = 0;
     gs_lNbFrameDraws = 0;
     gs_bStatesChanged = 1;
     gs_stCache.bValid = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     M_GL(VertexAttribPointer)(C_lAttribPosition, 4, GL_FLOAT, GL_FALSE, sizeof(GLI_tdstTLVertex),
                               (const void *)offsetof(GLI_tdstTLVertex, sx));
     M_GL(VertexAttribPointer)(C_lAttribColor, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(GLI_tdstTLVertex),
@@ -944,10 +924,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
     M_GL(EnableVertexAttribArray)(C_lAttribUV);
 
     M_GL(GenTextures)(1, &gs_uiBitmapTexture);
-#if defined(RAYMAN2_PERFORMANCE)
     gs_lBitmapWidth = 0;
     gs_lBitmapHeight = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     M_GL(PixelStorei)(GL_UNPACK_ALIGNMENT, 1);
     M_GL(Disable)(GL_CULL_FACE);
     M_GL(Disable)(GL_DITHER);
@@ -998,10 +976,8 @@ long __cdecl GLI_fn_bInitRenderer(void)
 
 void __cdecl GLI_fn_vCloseRenderer(void)
 {
-#if defined(RAYMAN2_PERFORMANCE)
     gs_lNbFrameVertices = 0;
     gs_lNbFrameDraws = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     if ( gs_uiProgram != 0 )
     {
         fn_vCloseHwRenderer();
@@ -1034,10 +1010,8 @@ void __cdecl GLI_fn_vCloseRenderer(void)
     gs_uiVertexBuffer = 0;
     gs_uiVertexArray = 0;
     gs_uiBitmapTexture = 0;
-#if defined(RAYMAN2_PERFORMANCE)
     gs_lBitmapWidth = 0;
     gs_lBitmapHeight = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     gs_p_stTexture = NULL;
 }
 
@@ -1049,9 +1023,7 @@ void __cdecl GLI_fn_vCloseRenderer(void)
  */
 void __cdecl GLI_fn_vResetRenderStates(void)
 {
-#if defined(RAYMAN2_PERFORMANCE)
     GLI_fn_vFlushDraws(1);
-#endif /* RAYMAN2_PERFORMANCE */
     memset(gs_a_ulRenderState, 0, sizeof(gs_a_ulRenderState));
     memset(gs_a_ulStageState, 0, sizeof(gs_a_ulStageState));
     gs_a_ulRenderState[GLI_D3DRS_ZWRITEENABLE] = 1;
@@ -1081,9 +1053,7 @@ void __cdecl GLI_fn_vResetRenderStates(void)
 
 void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDrawableWidth, long lDrawableHeight)
 {
-#if defined(RAYMAN2_PERFORMANCE)
     GLI_fn_vFlushDraws(0);
-#endif /* RAYMAN2_PERFORMANCE */
     fn_vSelectProgram(&gs_stTLProgram);
     gs_xScreenWidth = (float)(lScreenWidth > 0 ? lScreenWidth : 1);
     gs_xScreenHeight = (float)(lScreenHeight > 0 ? lScreenHeight : 1);
@@ -1103,10 +1073,8 @@ void __cdecl GLI_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
 {
     if ( ulState < C_lNbRenderStates )
     {
-#if defined(RAYMAN2_PERFORMANCE)
         if ( gs_a_ulRenderState[ulState] != ulValue )
             gs_bStatesChanged = 1;
-#endif /* RAYMAN2_PERFORMANCE */
         gs_a_ulRenderState[ulState] = ulValue;
     }
 }
@@ -1115,10 +1083,8 @@ void __cdecl GLI_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulV
 {
     if ( ulStage == 0 && ulType < C_lNbStageStates )
     {
-#if defined(RAYMAN2_PERFORMANCE)
         if ( gs_a_ulStageState[ulType] != ulValue )
             gs_bStatesChanged = 1;
-#endif /* RAYMAN2_PERFORMANCE */
         gs_a_ulStageState[ulType] = ulValue;
     }
 }
@@ -1127,10 +1093,8 @@ void __cdecl GLI_fn_vSetTexture(DWORD ulStage, void *p_vTexture)
 {
     if ( ulStage == 0 )
     {
-#if defined(RAYMAN2_PERFORMANCE)
         if ( gs_p_stTexture != (GLI_tdstGLTexture *)p_vTexture )
             gs_bStatesChanged = 1;
-#endif /* RAYMAN2_PERFORMANCE */
         gs_p_stTexture = (GLI_tdstGLTexture *)p_vTexture;
     }
 }
@@ -1168,7 +1132,6 @@ static GLint fn_iWrapMode(DWORD ulD3DAddress)
     return ulD3DAddress == GLI_D3DTADDRESS_CLAMP ? GL_CLAMP_TO_EDGE : GL_REPEAT;
 }
 
-#if defined(RAYMAN2_PERFORMANCE)
 /* a GL state or uniform set only when its value differs from the one applied last */
 #define M_CacheSet(Field, Value, Call)                                  \
     if ( !gs_stCache.bValid || gs_stCache.Field != (Value) )            \
@@ -1270,68 +1233,6 @@ static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw)
     }
     gs_stCache.bValid = 1;
 }
-#else
-/* GL state and uniforms from the device states, before a draw */
-static void fn_vApplyStates(void)
-{
-    DWORD ulFog;
-
-    if ( gs_a_ulRenderState[GLI_D3DRS_ZENABLE] )
-    {
-        M_GL(Enable)(GL_DEPTH_TEST);
-        M_GL(DepthFunc)(fn_eCompareFunc(gs_a_ulRenderState[GLI_D3DRS_ZFUNC]));
-    }
-    else
-    {
-        M_GL(Disable)(GL_DEPTH_TEST);
-    }
-    M_GL(DepthMask)(gs_a_ulRenderState[GLI_D3DRS_ZWRITEENABLE] ? GL_TRUE : GL_FALSE);
-
-    if ( gs_a_ulRenderState[GLI_D3DRS_ALPHABLENDENABLE] )
-    {
-        M_GL(Enable)(GL_BLEND);
-        M_GL(BlendFunc)(fn_eBlendFactor(gs_a_ulRenderState[GLI_D3DRS_SRCBLEND]),
-                        fn_eBlendFactor(gs_a_ulRenderState[GLI_D3DRS_DESTBLEND]));
-    }
-    else
-    {
-        M_GL(Disable)(GL_BLEND);
-    }
-
-    M_GL(Uniform1i)(gs_p_stProgram->iUAlphaTest, gs_a_ulRenderState[GLI_D3DRS_ALPHATESTENABLE] != 0 &&
-                                    gs_a_ulRenderState[GLI_D3DRS_ALPHAFUNC] == GLI_D3DCMP_GREATEREQUAL);
-    M_GL(Uniform1f)(gs_p_stProgram->iUAlphaRef, (float)(gs_a_ulRenderState[GLI_D3DRS_ALPHAREF] & 0xff) / 255.0f);
-    M_GL(Uniform1i)(gs_p_stProgram->iUColorOp, (GLint)gs_a_ulStageState[GLI_D3DTSS_COLOROP]);
-    M_GL(Uniform1i)(gs_p_stProgram->iUAlphaOp, (GLint)gs_a_ulStageState[GLI_D3DTSS_ALPHAOP]);
-
-    M_GL(Uniform1i)(gs_p_stProgram->iUFog, gs_a_ulRenderState[GLI_D3DRS_FOGENABLE] != 0);
-    ulFog = gs_a_ulRenderState[GLI_D3DRS_FOGCOLOR];
-    M_GL(Uniform4f)(gs_p_stProgram->iUFogColor, (float)((ulFog >> 16) & 0xff) / 255.0f,
-                    (float)((ulFog >> 8) & 0xff) / 255.0f, (float)(ulFog & 0xff) / 255.0f, 1.0f);
-
-    if ( gs_p_stTexture != NULL )
-    {
-        long lAddress;
-
-        M_GL(BindTexture)(GL_TEXTURE_2D, gs_p_stTexture->uiName);
-        lAddress = (long)((gs_a_ulStageState[GLI_D3DTSS_ADDRESSU] << 8) | gs_a_ulStageState[GLI_D3DTSS_ADDRESSV]);
-        if ( gs_p_stTexture->lAddressMode != lAddress )
-        {
-            M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, fn_iWrapMode(gs_a_ulStageState[GLI_D3DTSS_ADDRESSU]));
-            M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, fn_iWrapMode(gs_a_ulStageState[GLI_D3DTSS_ADDRESSV]));
-            gs_p_stTexture->lAddressMode = lAddress;
-        }
-        M_GL(Uniform1i)(gs_p_stProgram->iUHasTexture, 1);
-        M_GL(Uniform1i)(gs_p_stProgram->iUAlphaFormat, gs_p_stTexture->bAlphaFormat != 0);
-        M_GL(Uniform1i)(gs_p_stProgram->iUColorKey, gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE] != 0);
-    }
-    else
-    {
-        M_GL(Uniform1i)(gs_p_stProgram->iUHasTexture, 0);
-        M_GL(Uniform1i)(gs_p_stProgram->iUColorKey, 0);
-    }
-}
-#endif /* RAYMAN2_PERFORMANCE */
 
 void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags)
 {
@@ -1342,7 +1243,6 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     {
         return;
     }
-#if defined(RAYMAN2_PERFORMANCE)
     /* kept back with the states it is drawn under; a full array is drawn first. A list holds at
        most 3,000 vertices (the device layer's staging buffer, GLI_STAGING_BUFFER_SIZE), so it
        always fits an empty array; the bound below only keeps the copy inside it. */
@@ -1369,25 +1269,6 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
     memcpy(gs_a_stFrameVertex + gs_lNbFrameVertices, p_vVertices, (size_t)ulCount * sizeof(GLI_tdstTLVertex));
     gs_lNbFrameVertices += (long)ulCount;
     gs_a_stFrameDraw[gs_lNbFrameDraws - 1].lCount += (long)ulCount;
-#else
-#if defined(USE_PROFILER)
-    gs_lNbDraws++;
-    gs_lNbVertices += (long)ulCount;
-#endif /* USE_PROFILER */
-    PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
-    fn_vSelectProgram(&gs_stTLProgram);
-    fn_vApplyStates();
-    M_GL(BufferData)(GL_ARRAY_BUFFER, (GLsizeiptr)(ulCount * sizeof(GLI_tdstTLVertex)), p_vVertices, GL_STREAM_DRAW);
-    if ( ulType == GLI_D3DPT_LINELIST )
-    {
-        M_GL(DrawArrays)(GL_LINES, 0, (GLsizei)ulCount);
-    }
-    else
-    {
-        M_GL(DrawArrays)(GL_TRIANGLES, 0, (GLsizei)ulCount);
-    }
-    PRF_fn_vStopChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
-#endif /* RAYMAN2_PERFORMANCE */
 }
 
 /*
@@ -1438,11 +1319,7 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     ulOffset = (gs_ulHwRingUsed + gs_iHwRingAlign - 1) / gs_iHwRingAlign * gs_iHwRingAlign;
     if ( ulOffset + ulBytes > gs_ulHwRingSize || gs_lNbHwDraws == C_lNbHwDraws )
     {
-#if defined(RAYMAN2_PERFORMANCE)
         GLI_fn_vFlushDraws(0);
-#else
-        fn_vFlushHwDraws();
-#endif /* RAYMAN2_PERFORMANCE */
         if ( ulOffset + ulBytes > gs_ulHwRingSize )
         {
             /* a new store for the ring (the driver keeps the old one for the GPU) */
@@ -1460,11 +1337,9 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     memcpy((unsigned char *)gs_a_ulHwStage + ulOffset, p_ulData, (size_t)ulBytes);
 
     p_stHwDraw = &gs_a_stHwDraw[gs_lNbHwDraws++];
-#if defined(RAYMAN2_PERFORMANCE)
     fn_vCaptureStates(&p_stHwDraw->stStates);
     p_stHwDraw->lFrameDraw = gs_lNbFrameDraws;
     gs_bStatesChanged = 1;      /* the PC branch's next draw comes after it, not in the one before */
-#endif /* RAYMAN2_PERFORMANCE */
     p_stHwDraw->p_stProgram = &gs_stHwProgram;
     if ( gs_stHwPixelProgram.uiProgram != 0 && GLI_g_GetQuality != NULL
          && GLI_g_GetQuality(C_lGLQualityPixelLighting) == 1 )
@@ -1501,9 +1376,6 @@ long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLi
     p_stHwDraw->a4_iScissor[1] = (GLint)(gs_lDrawableHeight - lBottom);
     p_stHwDraw->a4_iScissor[2] = (GLint)(lRight - lLeft);
     p_stHwDraw->a4_iScissor[3] = (GLint)(lBottom - lTop);
-#if !defined(RAYMAN2_PERFORMANCE)
-    fn_vFlushHwDraws();         /* without the PC branch's batches, drawn at once */
-#endif /* RAYMAN2_PERFORMANCE */
     return 1;
 }
 
@@ -1597,9 +1469,7 @@ static void fn_vSetPointShadowed(long bShadowed, const float *a_xLights)
     M_GL(Uniform4fv)(M_GL(GetUniformLocation)(gs_stHwPixelProgram.uiProgram, "u_PointShadow"),
                      GLI_C_lHwNbPointShadows, bShadowed ? a_xLights : a_xNone);
     gs_p_stProgram = &gs_stHwShadowProgram;     /* the next draw selects its own */
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     gs_bPointShadowed = bShadowed;
 }
 
@@ -1688,9 +1558,7 @@ static void fn_vDrawPointShadows(void)
     M_GL(ColorMask)(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiTargetFramebuffer);
     M_GL(Viewport)(0, 0, gs_lDrawableWidth, gs_lDrawableHeight);
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     fn_vSetPointShadowed(1, &a_a4_xLight[0][0]);
 }
 
@@ -1725,9 +1593,7 @@ static void fn_vSetShadowed(long bShadowed, const float *a16_xShadow)
         }
     }
     gs_p_stProgram = &gs_stHwShadowProgram;     /* the next draw selects its own */
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     gs_bShadowed = bShadowed;
 }
 
@@ -1753,9 +1619,7 @@ static long fn_bMakeShadowMap(void)
     M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
     M_GL(BindTexture)(GL_TEXTURE_2D, 0);
     gs_p_stTexture = NULL;
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     M_GL(GenFramebuffers)(1, &gs_uiShadowFramebuffer);
     M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiShadowFramebuffer);
     M_GL(FramebufferTexture2D)(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, gs_uiShadowMap, 0);
@@ -1889,9 +1753,7 @@ static void fn_vDrawShadowMap(void)
     M_GL(Disable)(GL_POLYGON_OFFSET_FILL);
     M_GL(BindFramebuffer)(GL_FRAMEBUFFER, gs_uiTargetFramebuffer);
     M_GL(Viewport)(0, 0, gs_lDrawableWidth, gs_lDrawableHeight);
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     fn_vSetShadowed(1, a16_xShadow);
 }
 
@@ -1919,11 +1781,7 @@ static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound
         fn_vSelectProgram(p_stBound->p_stProgram);
         M_GL(Uniform2f)(p_stBound->p_stProgram->iUScreenSize, gs_xScreenWidth, gs_xScreenHeight);
     }
-#if defined(RAYMAN2_PERFORMANCE)
     fn_vApplyStates(&p_stHwDraw->stStates);
-#else
-    fn_vApplyStates();
-#endif /* RAYMAN2_PERFORMANCE */
     if ( p_stHwDraw->lCull != p_stBound->lCull )
     {
         p_stBound->lCull = p_stHwDraw->lCull;
@@ -1993,29 +1851,6 @@ static void fn_vDrawHwDraw(const GLI_tdstGLHwDraw *p_stHwDraw, GLI_tdstGLHwBound
     gs_lNbVertices += p_stHwDraw->lNbIndices;
 #endif /* USE_PROFILER */
 }
-
-#if !defined(RAYMAN2_PERFORMANCE)
-/* without the PC branch's batches: the element draw drawn at once */
-static void fn_vFlushHwDraws(void)
-{
-    GLI_tdstGLHwBound stBound;
-    long i;
-
-    if ( gs_lNbHwDraws == 0 )
-    {
-        return;
-    }
-    PRF_fn_vStartChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
-    fn_vUploadHwDraws();
-    fn_vResetHwBound(&stBound);
-    for ( i = 0 ; i < gs_lNbHwDraws ; i++ )
-    {
-        fn_vDrawHwDraw(&gs_a_stHwDraw[i], &stBound);
-    }
-    gs_lNbHwDraws = 0;
-    PRF_fn_vStopChrono(PRF_C_ulFctDrvDraw, PRF_C_pvMisc);
-}
-#endif /* RAYMAN2_PERFORMANCE */
 
 static void fn_vCloseHwRenderer(void)
 {
@@ -2092,16 +1927,12 @@ void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulCo
     {
         return;
     }
-#if defined(RAYMAN2_PERFORMANCE)
     GLI_fn_vFlushDraws(0);
-#endif /* RAYMAN2_PERFORMANCE */
     fn_vSelectProgram(&gs_stTLProgram);     /* no scissor on the clear */
-#if defined(RAYMAN2_PERFORMANCE)
     if ( bZBuffer )
     {
         gs_stCache.bDepthMask = GL_TRUE;    /* opened below for the Z clear; the cache follows */
     }
-#endif /* RAYMAN2_PERFORMANCE */
     if ( bColor )
     {
         M_GL(ClearColor)((float)(ulColor & 0xff) / 255.0f, (float)((ulColor >> 8) & 0xff) / 255.0f,
@@ -2155,9 +1986,7 @@ static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
     M_GL(Uniform1i)(gs_p_stProgram->iUFog, 0);
     M_GL(BufferData)(GL_ARRAY_BUFFER, sizeof(a_stQuad), a_stQuad, GL_STREAM_DRAW);
     M_GL(DrawArrays)(GL_TRIANGLES, 0, 6);
-#if defined(RAYMAN2_PERFORMANCE)
     gs_stCache.bValid = 0;
-#endif /* RAYMAN2_PERFORMANCE */
     /* the device states are applied again before the next draw (fn_vApplyStates) */
     if ( gs_p_stTexture != NULL )
     {
@@ -2179,9 +2008,7 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long 
     {
         return;
     }
-#if defined(RAYMAN2_PERFORMANCE)
     GLI_fn_vFlushDraws(1);
-#endif /* RAYMAN2_PERFORMANCE */
     M_GL(BindTexture)(GL_TEXTURE_2D, gs_uiBitmapTexture);
     M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -2189,14 +2016,11 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long 
     M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     M_GL(TexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
     M_GL(TexImage2D)(GL_TEXTURE_2D, 0, GL_RGBA8, lWidth, lHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, p_ulRGBA);
-#if defined(RAYMAN2_PERFORMANCE)
     gs_lBitmapWidth = lWidth;
     gs_lBitmapHeight = lHeight;
-#endif /* RAYMAN2_PERFORMANCE */
     fn_vDrawBitmapQuad(lLeft, lTop, lRight, lBottom);
 }
 
-#if defined(RAYMAN2_PERFORMANCE)
 /*
  ----------------------------------------------------------------------------------------
   Description : the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with the rows
@@ -2225,4 +2049,3 @@ long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, l
     fn_vDrawBitmapQuad(lLeft, lTop, lRight, lBottom);
     return 1;
 }
-#endif /* RAYMAN2_PERFORMANCE */

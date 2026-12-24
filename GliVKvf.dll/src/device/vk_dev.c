@@ -692,13 +692,9 @@ long __cdecl GLI_fn_bCreateVKBuffer(VkDeviceSize ulSize, VkBufferUsageFlags ulUs
     return 1;
 }
 
-#if defined(RAYMAN2_PERFORMANCE)
 /* Adaptive synchro: a frame ready before the vertical blank waits for it, a late one is shown
    at once (FIFO relaxed present, where the device has it), as the OpenGL driver's late swap */
 #define C_iSynchroInterval  (-1)
-#else
-#define C_iSynchroInterval  1
-#endif /* RAYMAN2_PERFORMANCE */
 
 void __cdecl GLI_fn_vSwapBuffers(long bSynchro)
 {

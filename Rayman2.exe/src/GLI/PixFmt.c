@@ -295,31 +295,23 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
     float xBlueTop, xGreenTop, xRedTop;
     float xBlueBottom, xGreenBottom, xRedBottom;
 
-#if defined(RAYMAN2_PERFORMANCE)
     /* The source column lX * lWSrc / lWDst is the same for every row: it is kept as a quotient and
        a remainder that follow the product, so a row needs no division per pixel. Same integers, the
-       float operations are unchanged (RAYMAN2_PERFORMANCE, docs/PLAN.md Performance). */
+       float operations are unchanged (docs/PLAN.md Performance). */
     long lColQuot, lColRest;
-#endif /* RAYMAN2_PERFORMANCE */
     lWSrc--;
     lHSrc--;
     xStepX = MTH_M_xDiv((float)lWSrc, (float)lWDst);
     xStepY = MTH_M_xDiv((float)lHSrc, (float)lHDst);
     for (lY = 0, xPosY = 0.0f; lY < lHDst; lY++, xPosY += xStepY)
     {
-#if defined(RAYMAN2_PERFORMANCE)
         lColQuot = 0;
         lColRest = 0;
-#endif /* RAYMAN2_PERFORMANCE */
         for (lX = 0, xPosX = 0.0f; lX < lWDst; lX++, xPosX += xStepX)
         {
-#if defined(RAYMAN2_PERFORMANCE)
             lSrcX = lColQuot;
             for (lColRest += lWSrc; lColRest >= lWDst; lColRest -= lWDst)
                 lColQuot++;
-#else
-            lSrcX = lX * lWSrc / lWDst;
-#endif /* RAYMAN2_PERFORMANCE */
             lSrcY = lY * lHSrc / lHDst;
             xFracX = xPosX - (float)lSrcX;
             xFracY = xPosY - (float)lSrcY;

@@ -317,7 +317,6 @@ static void fn_vWiden565(const unsigned short *p_usSrc, unsigned int *p_ulDst, l
     }
 }
 
-#if defined(RAYMAN2_PERFORMANCE)
 /* The 16-bit bitmap blit redraws a whole loading screen for every progress bar refresh, where
    only the bar's rows change: as the OpenGL driver, the last two stretched bitmaps are kept and
    only the rows that differ are sent to the bitmap texture (same texels as a whole upload). */
@@ -414,7 +413,6 @@ static long fn_bWrite16bChangedRows(void *pSrc, long lW, long lH, long lDW, long
     gs_lStretchHeight = lDH;
     return 1;
 }
-#endif /* RAYMAN2_PERFORMANCE */
 
 /*
  ----------------------------------------------------------------------------------------
@@ -449,9 +447,7 @@ GLI_DRV_vWrite16bBitmapToBackBuffer(void *pSrc, LONG lW, LONG lH,
         }
         GLI_fn_vDrawBitmap(d_ulRGBA, lW, lH, 0, 0, lW - 1, lH - 1);
         free(d_ulRGBA);
-#if defined(RAYMAN2_PERFORMANCE)
         gs_lStretchWidth = 0;   /* the bitmap texture holds this bitmap now */
-#endif /* RAYMAN2_PERFORMANCE */
         return;
     }
 
@@ -461,12 +457,10 @@ GLI_DRV_vWrite16bBitmapToBackBuffer(void *pSrc, LONG lW, LONG lH,
     {
         return;
     }
-#if defined(RAYMAN2_PERFORMANCE)
     if ( fn_bWrite16bChangedRows(pSrc, lW, lH, lDW, lDH, lDestLeft, lDestTop, lDestRight, lDestBottom) )
     {
         return;
     }
-#endif /* RAYMAN2_PERFORMANCE */
     d_ulRGBA = (unsigned int *)malloc((size_t)lDW * (size_t)lDH * 4);
     if ( d_ulRGBA == NULL )
     {

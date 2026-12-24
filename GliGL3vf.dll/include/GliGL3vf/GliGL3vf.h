@@ -274,7 +274,6 @@ void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow);
    GLI_C_lHwNbPointShadows of world position and far radius, far 0: none; their near radius) */
 void __cdecl GLI_fn_vSetPointShadows(const float *a_xLights, const float *a_xNear);
 
-#if defined(RAYMAN2_PERFORMANCE)
 /* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */
 long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
                                     long lFirstRow, long lNbRows,
@@ -282,7 +281,6 @@ long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, l
 /* the draws kept back for one batch, to GL now; then the GL states are known again only after
    the next full apply (bInvalidate: something outside the device states changed GL state) */
 void __cdecl GLI_fn_vFlushDraws(long bInvalidate);
-#endif /* RAYMAN2_PERFORMANCE */
 
 #ifdef __cplusplus
 }

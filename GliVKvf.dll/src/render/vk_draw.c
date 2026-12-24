@@ -3896,7 +3896,6 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long 
     }
 }
 
-#if defined(RAYMAN2_PERFORMANCE)
 /*
  ----------------------------------------------------------------------------------------
   Description : the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with the rows
@@ -3921,4 +3920,3 @@ long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, l
     fn_vDrawBitmapQuad(lLeft, lTop, lRight, lBottom);
     return 1;
 }
-#endif /* RAYMAN2_PERFORMANCE */
