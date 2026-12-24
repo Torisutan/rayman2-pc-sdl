@@ -203,7 +203,7 @@ static LISTE_MICRO micros_sound;   /* 0x004B7490 */
 #include "SND/sndtheme.h"
 
 /* 0x00457A10 */
-long fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice);
+SndReal fn_rRetMicroSoundSndReal1Default(SND_tdxHandle indice);
 
 /* 0x00457DE0 */
 void init_micro_fct(void);

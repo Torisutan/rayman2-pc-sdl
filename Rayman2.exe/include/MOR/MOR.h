@@ -45,10 +45,9 @@ void MOR_fn_vDoMorph(ACP_tdxIndex _xIndex);
 PO_tdxHandleToPhysicalObject __cdecl MOR_fn_hGetMorphedObject(ACP_tdxIndex _xIndex);
 
 /* 0x00444030 */
-struct PO_tdstPhysicalObject_;
 ACP_tdxBool __cdecl MOR_fn_bRemoveMorphedObjectFromHierarchy(
-    HIE_tdxHandleToSuperObject hSuperObject, struct PO_tdstPhysicalObject_ *p_stPhysicalObjectToRemove,
-    struct PO_tdstPhysicalObject_ *p_stPhysicalObjectToPut);
+    HIE_tdxHandleToSuperObject hSuperObject, PO_tdxHandleToPhysicalObject p_stPhysicalObjectToRemove,
+    PO_tdxHandleToPhysicalObject p_stPhysicalObjectToPut);
 
 /* 0x004440d0 */
 struct GEO_tdstGeometricObject_;

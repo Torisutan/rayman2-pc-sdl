@@ -34,7 +34,7 @@ void HIE_fn_vIsolate(HIE_tdxHandleToSuperObject _hSprObj);
 
 void HIE_fn_vPseudoIsolate(HIE_tdxHandleToSuperObject _hSprObj);
 
-HIE_tdstSuperObject *HIE_fn_p_stCreateSuperObjectTab(long _lSize);
+HIE_tdxHandleToSuperObjectTab HIE_fn_p_stCreateSuperObjectTab(long _lSize);
 
 extern CPA_EXPORT HIE_tdxHandleToSuperObject HIE_fn_hGetChildNumber(HIE_tdxHandleToSuperObject _hParent, long _lNumber);
 
