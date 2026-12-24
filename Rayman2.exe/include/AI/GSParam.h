@@ -32,7 +32,8 @@ typedef union RGBAStruct_
 #define RGBA_Alpha(n) (RGBA_Component(n).Alpha)
 #if defined(WIN64)
 /* the union's integers also carry addresses (an entry's button, a list): as wide as a pointer
-   on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md) */
+   on Windows x64, where long keeps 4 bytes (docs/DEVIATIONS.md); hText as wide, since a
+   comparison writes hText and reads lValue */
 #define AI_tdxLongValue   __int64
 #define AI_tdxULongValue  unsigned __int64
 #else /* WIN64 */
@@ -69,7 +70,7 @@ typedef union tduGetSetParam_
   struct tdstFamilyList_      *hFamily;
   struct _SND_tdstBlockEvent  *pSoundEvent;
   struct tdstComport_      *pComport;
-  long                         hText;
+  AI_tdxLongValue              hText;
   struct tdstParticleGenerator_ *hParticleGenerator;
   struct GMT_tdstGameMaterial_ *hGameMaterial;
   struct AI_tdstAIModel_      *p_stModel;

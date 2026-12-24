@@ -19,6 +19,8 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
 - **Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire** (issue #10): the list
   of values to reset in a level ran out of memory in the sanctuary's last part, as its entries are
   larger in 64-bit builds; it now has twice the room.
+- **Fix: checkpoints could keep showing "Go, Rayman!"** (64-bit Windows builds): a checkpoint picks
+  another of its messages after this one, but the comparison of the two texts could fail.
 - **The log says why the game closed by itself**: when the engine gives up on an error of its own,
   the log now names the error and where it happened, and the next start offers to report it, as
   after a crash. Before, the game just closed.

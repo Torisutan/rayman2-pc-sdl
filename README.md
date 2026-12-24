@@ -34,6 +34,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Fix: a crash with on-screen texts in the Fairy Glade
 - Fix: a crash in the sound code
 - Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire
+- Fix: checkpoints could keep showing "Go, Rayman!"
 - The log says why the game closed by itself
 - Bloom
 - Moving lights
