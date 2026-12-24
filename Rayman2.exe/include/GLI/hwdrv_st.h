@@ -85,7 +85,7 @@ typedef struct GLI_tdstHwElementDesc_
    (animated textures and scrolling UVs set the entry again when they change) */
 typedef struct GLI_tdstHwMaterial_
 {
-    unsigned long           ulMaterialType; /* GLI_tdstMaterial's ulMaterialType */
+    unsigned long           ulMaterialType; /* GLI_tdstMaterial's xMaterialType */
     GEO_tdstColor           stAmbient;
     GEO_tdstColor           stDiffuse;
     GEO_tdstColor           stSpecular;

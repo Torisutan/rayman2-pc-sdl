@@ -22,7 +22,7 @@
 
 struct GLI_tdstMaterial_
 {
-    unsigned long ulMaterialType;
+    unsigned long xMaterialType;
     GEO_tdstColor stAmbient;
     GEO_tdstColor stDiffuse;
     GEO_tdstColor stSpecular;

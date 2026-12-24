@@ -1,21 +1,13 @@
 #include "acp_base.h"
-#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
-#include "MTH/MTH2D.h"
-#include "GEO.h"
-#include "HDL/GmtHandl.h"
-#include "MEC/hMecMatC.h"
-#include "GMT/GmtProto.h"
-#include "GMT/GmtStruc.h"
-#include "GMT/GmtFunct.h"
-#include "POS.h"
-#include "PRT/PrtSyst.h"
-#include "PRT/PointPrt.h"
-#include "PRT/SegmtPrt.h"
-#include "PRT/SprtPrt.h"
 #include "RND/RND.h"
-#include "MTH/MTH_flt.h"
-#include "PRT/PrtSrc.h"
+#include "MEC/MecBase.h"
+#include "GMT/GmtProto.h"
+#include "GEO.h"
+#include "GLI.h"
+#include "COL/COL.h"
+
+#include "PRT/SegmtPrt.h"
 
 /* 0x00446C40 */
 void PRT_fn_vGenerateSegmentParticle ( MTH3D_tdstVector *_p_stParticlePosition,

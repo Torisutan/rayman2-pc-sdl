@@ -242,7 +242,7 @@
 "name": "GLI_PL_CulledVertexCheck",
 "src": "clip/Drv_Clip.c",
 "len": 75,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x100038B0",

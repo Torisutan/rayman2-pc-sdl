@@ -438,11 +438,10 @@ void __cdecl fn_vChangeDetailsValue(unsigned long _ulValue)
 }
 #include "SND/sound3D.h"
 
-void __cdecl fn_vChangeMusicVolumeValue(unsigned long ulValue)
+void __cdecl fn_vChangeMusicVolumeValue(unsigned long _ulValue)
 {
-    if (ulValue > 127)
-        ulValue = 127;
-    g_stGameOptions.ulMusicVolume = ulValue;
+    _ulValue = max(0,min(127,_ulValue));
+    g_stGameOptions.ulMusicVolume = _ulValue;
     SND_fn_vSetVolumeLineSound(g_lSoundVolumeLineMusic,g_stGameOptions.ulMusicVolume);
 }
 

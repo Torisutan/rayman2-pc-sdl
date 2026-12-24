@@ -17,12 +17,12 @@ unsigned long  gs_lActualRefreshNumberForScolledTextures = 0;
 /* 0x00424bd0 */
 void __cdecl GLI_xSetMaterialType( ACP_tdxHandleOfMaterial hMaterial, unsigned long xMType )
 {
-    hMaterial->ulMaterialType = xMType;
+    hMaterial->xMaterialType = xMType;
 }
 
 void __cdecl GLI_xGetMaterialType( ACP_tdxHandleOfMaterial hMaterial, unsigned long *xMType )
 {
-    *xMType = hMaterial->ulMaterialType;
+    *xMType = hMaterial->xMaterialType;
 }
 
 #include "GLI/Specif/PC_DevInfo.h"
@@ -58,7 +58,7 @@ void __cdecl GLI_xCreateMaterial( ACP_tdxHandleOfMaterial *hMaterial )
     (*hMaterial)->stColor.xB = MTH_C_ONE;
 
     (*hMaterial)->p_stTexture = NULL;
-    (*hMaterial)->ulMaterialType = 0xFFFFFFFF;
+    (*hMaterial)->xMaterialType = 0xFFFFFFFF;
     (*hMaterial)->lIncrementIsEnable = 0;
 
     (*hMaterial)->p_stFistAnimatedTExtureNode = NULL;
@@ -146,9 +146,9 @@ void __cdecl GLI_xGetMaterialSpecularCoef( ACP_tdxHandleOfMaterial hMaterial, lo
 void __cdecl GLI_vSetMaterialAsChromed ( ACP_tdxHandleOfMaterial hMaterial , long bChromed )
 {
     if (bChromed != 0) {
-        hMaterial->ulMaterialType &= (GLI_C_lAllIsEnable - GLI_C_lIsNotChromed);
+        hMaterial->xMaterialType &= (GLI_C_lAllIsEnable - GLI_C_lIsNotChromed);
     } else {
-        hMaterial->ulMaterialType |= GLI_C_lIsNotChromed;
+        hMaterial->xMaterialType |= GLI_C_lIsNotChromed;
     }
 }
 
@@ -158,14 +158,14 @@ void __cdecl GLI_xSetMaterialTexture( ACP_tdxHandleOfMaterial hMaterial, struct 
     if (p_stTexture != NULL) {
 
         if (*(unsigned char *)&p_stTexture->ulTextureCaps & GLI_C_lAlphaTexture)
-            hMaterial->ulMaterialType &= ~GLI_C_lIsTestingBackface;
+            hMaterial->xMaterialType &= ~GLI_C_lIsTestingBackface;
         if (*(unsigned char *)&p_stTexture->ulTextureCaps & GLI_C_lNoZBufferWriteTexture)
-            hMaterial->ulMaterialType &= ~GLI_C_lIsWriteZBuffer;
+            hMaterial->xMaterialType &= ~GLI_C_lIsWriteZBuffer;
         else
-            hMaterial->ulMaterialType |= GLI_C_lIsWriteZBuffer;
+            hMaterial->xMaterialType |= GLI_C_lIsWriteZBuffer;
     }
     else
-        hMaterial->ulMaterialType |= GLI_C_lIsWriteZBuffer;
+        hMaterial->xMaterialType |= GLI_C_lIsWriteZBuffer;
 }
 
 /* 0x00424a40 */

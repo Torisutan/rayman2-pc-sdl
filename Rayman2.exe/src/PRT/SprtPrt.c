@@ -1,24 +1,15 @@
-#include "COL/COL.h"
-#include "MEC.h"
 #include "acp_base.h"
-#include "HDL/HDL.h"
 #include "MTH/MTH3D.h"
 #include "MTH/MTH2D.h"
-#include "GEO.h"
-#include "HDL/GmtHandl.h"
-#include "MEC/hMecMatC.h"
-#include "GMT/GmtProto.h"
+#include "MTH/MTH_flt.h"
+#include "RND/RND_Main.h"
+#include "MEC.h"
 #include "GMT/GmtStruc.h"
 #include "GMT/GmtFunct.h"
-#include "POS.h"
-#include "PRT/PrtSyst.h"
-#include "PRT/PointPrt.h"
-#include "PRT/SegmtPrt.h"
-#include "PRT/SprtPrt.h"
-#include "RND/RND.h"
-#include "MTH/MTH_flt.h"
 #include "GEO/Element.h"
-#include "PRT/PrtSrc.h"
+#include "COL/COL.h"
+
+#include "PRT/SprtPrt.h"
 
 /* 0x00447040 */
 void PRT_fn_vGenerateSpriteParticle
@@ -108,8 +99,8 @@ void PRT_fn_vGenerateSpriteParticle
 		static int iRotation = 0;   /* 0x004B72DC */
 		if (iRotation)
 		{
-			_p_stSpriteParticle->a2_cRotateSpeed[0] = (char) (RND_fn_lGetLongRandomValue( 0, 0, 9) - 4 );
-			_p_stSpriteParticle->a2_cRotateSpeed[1] = (char) (RND_fn_lGetLongRandomValue( 0, 0, 9) - 4 );
+			_p_stSpriteParticle->a2_cRotateSpeed[0] = (char) (RND_fn_ulGetUnsignedLongRandomValue( 0, 0, 9) - 4 );
+			_p_stSpriteParticle->a2_cRotateSpeed[1] = (char) (RND_fn_ulGetUnsignedLongRandomValue( 0, 0, 9) - 4 );
 		}
 	}
 }
@@ -168,7 +159,7 @@ void PRT_fn_vSourceGenerateSpriteParticle
 
 				if ( (p_stSprData = p_stSpriteCommonData->d_stSpriteData) != NULL )
 				{
-					cProba = (char) RND_fn_lGetLongRandomValue( 0, 0, 100);
+					cProba = (char) RND_fn_ulGetUnsignedLongRandomValue( 0, 0, 100 );
 					while (p_stSprData->cProba <= cProba )
 						p_stSprData++;
 

@@ -128,7 +128,7 @@ void __cdecl SECT_fn_vSendFogToViewport(
 			hStaticLight = hStaticLightsElement->hStaticLights;
 			if ( GLI_lGetLightType(hStaticLight) == GLI_C_lFogLight )
 			{
-				GLI_vFogGetColor(hStaticLight, &stColor);
+				GLI_xGetLightColor(hStaticLight, &stColor);
 
 				GLI_vSetFog2(
 					GLI_fn_xFogGetBlendNear(hStaticLight),

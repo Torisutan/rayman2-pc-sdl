@@ -14,15 +14,14 @@ void __cdecl GLI_vCopyCamera ( struct GLI_tdstCamera_ *p_stCamDest ,struct GLI_t
     memcpy(p_stCamDest, p_stCamSource, sizeof(struct GLI_tdstCamera_));
 }
 
-void __cdecl GLI_xSetCameraNearFar(GLI_tdstCamera *p_stCam, float xNear_unused, float xFar)
+void __cdecl GLI_xSetCameraNearFar( GLI_tdstCamera *p_stCam, GLI_tdxValue xNear , GLI_tdxValue xFar )
 {
-    (void)xNear_unused;
+    p_stCam->xNear = GLI_C_xZClippingNear;
 
-    p_stCam->xNear = 0.25f;
-
-    if (xFar == 0.0f) {
-        p_stCam->xFar = 100000.0f;
-    } else p_stCam -> xFar = xFar;
+    if ( xFar == GLI_M_FloatToValue( 0.0f ) )
+        p_stCam -> xFar = GLI_M_FloatToValue( 100000.0 );
+    else
+        p_stCam -> xFar = xFar;
 }
 
 void __cdecl GLI_xGetCameraMatrix(GLI_tdstCamera *p_stCam, POS_tdstCompletePosition *p_stMatrix)
@@ -111,7 +110,7 @@ void __cdecl GLI_xCreateCamera(GLI_tdstCamera **h_stCam, long lCameraMode)
             break;
         }
 
-        (*h_stCam)->xNear = 0.25f;
+        (*h_stCam)->xNear = GLI_C_xZClippingNear;
 
         (*h_stCam)->xFar = 10000.0f;
         (*h_stCam)->xRatio = GLI_M_Div((*h_stCam)->xAlphaY , (*h_stCam)->xAlphaX );

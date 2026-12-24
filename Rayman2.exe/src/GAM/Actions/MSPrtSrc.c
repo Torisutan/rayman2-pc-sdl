@@ -34,9 +34,9 @@ extern ACP_tdxBool  fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 #define C_PrtSrc_SAIInitFlags (SAI_eInitWhenPlayerDead|SAI_eInitWhenReinitTheMap|SAI_eInitWhenMapLoaded)
 
 /* 0x0042DB20 */
-void __cdecl fn_p_stMSPrtSrcSetGenerator(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, tdxHandleToParticleGenerator _hPrtGenerator)
+void fn_p_stMSPrtSrcSetGenerator(MS_tdxHandleToMSPrtSrc h_MSPrtSrc,tdxHandleToParticleGenerator _p_stPrtGenerator)
 {
-    h_MSPrtSrc->p_stParticleGenerator = _hPrtGenerator;
+	h_MSPrtSrc->p_stParticleGenerator = (tdstParticleGenerator*)_p_stPrtGenerator;
 }
 
 /* 0x0042DB30 */

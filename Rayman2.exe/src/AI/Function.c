@@ -100,7 +100,7 @@ struct WP_tdstWayPoint_;
 /* 0x4B9C0C */
 unsigned long g_ulCollideTimeCounter=0;
 
-#include "RND/RND_Main.h"
+#include "RND/RND.h"
 
 #include "AI/AI_Proto.h"
 #include "SPO/HieExt.h"

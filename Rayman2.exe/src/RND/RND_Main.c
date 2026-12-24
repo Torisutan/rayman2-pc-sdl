@@ -19,6 +19,16 @@
 
 #include "RND/MemRND.h"
 
+#define RND_M_vIncIndex(_lIndexNumber) \
+{\
+ RND_g_stRandomStructure.a_ulIndex[_lIndexNumber]++;\
+ if (RND_g_stRandomStructure.a_ulIndex[_lIndexNumber]>=RND_g_stRandomStructure.ulSizeOfTable)\
+  RND_g_stRandomStructure.a_ulIndex[_lIndexNumber] = 0;\
+}
+
+#define RND_M_ulGetRandomValue(_lIndexNumber)\
+ (RND_g_stRandomStructure.p_ulTable[RND_g_stRandomStructure.a_ulIndex[_lIndexNumber]])
+
 #include "GAM.h"
 #include "MMG/Specif/PC_DscFile.h"
 
@@ -100,20 +110,23 @@ void RDN_fn_vSetRandomSeed(RND_tdxHandleToRandomIndex _lIndexNumber, long _lNewS
 }
 
 /* 0x00449C10 */
-long __cdecl RND_fn_lGetLongRandomValue(RND_tdxHandleToRandomIndex _lIndexNumber,
-                                        long _lMin, long _lMax)
+unsigned long RND_fn_ulGetUnsignedLongRandomValue(RND_tdxHandleToRandomIndex _lIndexNumber,unsigned long _ulMin,unsigned long _ulMax)
 {
-    long lValue;
+ unsigned long ulValue;
 
-    lValue = (_lMin + ((_lMax + 1 - _lMin) *
-              (long)RND_g_stRandomStructure.p_ulTable[RND_g_stRandomStructure.a_ulIndex[_lIndexNumber]]) /
-              (RND_g_stRandomStructure.ulMaxValueInTable + 1));
+ ulValue = (_ulMin + ((1+_ulMax-_ulMin)*RND_M_ulGetRandomValue(_lIndexNumber))/(RND_g_stRandomStructure.ulMaxValueInTable+1));
 
-    RND_g_stRandomStructure.a_ulIndex[_lIndexNumber]++;
-    if (RND_g_stRandomStructure.a_ulIndex[_lIndexNumber] >= RND_g_stRandomStructure.ulSizeOfTable)
-        RND_g_stRandomStructure.a_ulIndex[_lIndexNumber] = 0;
+ RND_M_vIncIndex(_lIndexNumber);
+ return (ulValue);
+}
 
-    return (lValue);
+long RND_fn_lGetLongRandomValue(RND_tdxHandleToRandomIndex _lIndexNumber,long _lMin,long _lMax)
+{
+ long lValue;
+ lValue = (_lMin + ((_lMax+1-_lMin)*(long)RND_M_ulGetRandomValue(_lIndexNumber))/(RND_g_stRandomStructure.ulMaxValueInTable+1));
+
+ RND_M_vIncIndex(_lIndexNumber);
+ return (lValue);
 }
 
 /* 0x00449C70 */

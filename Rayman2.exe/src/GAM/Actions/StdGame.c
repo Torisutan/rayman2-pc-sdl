@@ -13,6 +13,7 @@
 #include "GAM/Actions/StdGame.h"
 #include "GAM/Actions/SectInfo.h"
 #include <string.h>
+#include "Safe.h"
 
 #include "GAM/Actions/3dData.h"
 
@@ -270,7 +271,8 @@ void __cdecl fn_vStdGameCopyClone(struct tdstEngineObject_ *_p_stObjectDest,
 struct HIE_tdstSuperObject_ *__cdecl fn_h_StandardGameGetSuperObject(
     MS_tdxHandleToStandardGame h_StdGame)
 {
-    return h_StdGame ? h_StdGame->h_SuperObject : NULL;
+  SAF_M_AssertWithMsg((h_StdGame != NULL),"StdGame est NULL")
+  return h_StdGame ? h_StdGame->h_SuperObject : NULL;
 }
 
 /* 0x004136E0 */

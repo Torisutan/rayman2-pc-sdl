@@ -11,7 +11,6 @@
 #include "MGT/MGT.h"
 #include "GAM/PlayAnim.h"
 #include "GAM/ChanList.h"
-#include "GLI/Material.h"
 #include "GLI/Texture.h"
 #include "GLI.h"
 #include "GLI/send.h"

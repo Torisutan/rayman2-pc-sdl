@@ -36,6 +36,8 @@ GLI_tdstCamera;
 #define GLI_C_lPersCamWithDistorsion    102
 #define GLI_C_lPersCamWithoutDistorsion 103
 
+#define GLI_C_xZClippingNear GLI_M_FloatToValue ( 0.25f )
+
 struct POS_stCompletePosition;
 void __cdecl GLI_xGetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_stCompletePosition *p_stMatrix);
 void __cdecl GLI_xSetCameraMatrix(struct GLI_tdstCamera_ *p_stCam, struct POS_stCompletePosition *p_stMatrix);

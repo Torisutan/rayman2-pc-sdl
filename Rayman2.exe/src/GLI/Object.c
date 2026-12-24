@@ -106,7 +106,7 @@ void __cdecl GLI_vDoMaterialSelection(
     {
         p_stGlobals->hCurrentMaterial = gs_hDefaultMaterial;
     }
-    p_stGlobals->lCurrentDrawMask = p_stGlobals->lHierachDrawMask & (long)p_stGlobals->hCurrentMaterial->ulMaterialType;
+    p_stGlobals->lCurrentDrawMask = p_stGlobals->lHierachDrawMask & (long)p_stGlobals->hCurrentMaterial->xMaterialType;
     GLI_xRefreshAnimatedTexture(p_stGlobals->hCurrentMaterial);
     p_stGlobals->p_stCurrentTexture = p_stGlobals->hCurrentMaterial->p_stTexture;
     (*GLI_DRV_vDoOpaqueTextureSelection_PTR)(p_stGlobals);

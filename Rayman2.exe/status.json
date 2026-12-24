@@ -1684,7 +1684,7 @@
 "name": "fn_vSendBackGroundColor",
 "src": "src/GAM/GameEng.c",
 "len": 151,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040ADA0",
@@ -2202,7 +2202,7 @@
 "name": "PLA_fn_bDoAnimPlayerForCharacter",
 "src": "src/GAM/PlayAnim/PlayAnim.c",
 "len": 1037,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0040EDF0",
@@ -7281,7 +7281,7 @@
 },
 {
 "addr": "0x00426F90",
-"name": "GLI_vFogGetColor",
+"name": "GLI_xGetLightColor",
 "src": "src/GLI/Light.c",
 "len": 36,
 "verdict": "EXACT"
@@ -10649,6 +10649,13 @@
 {
 "addr": "0x00449C10",
 "name": "RND_fn_lGetLongRandomValue",
+"src": "src/RND/RND_Main.c",
+"len": 84,
+"verdict": "EXACT"
+},
+{
+"addr": "0x00449C10",
+"name": "RND_fn_ulGetUnsignedLongRandomValue",
 "src": "src/RND/RND_Main.c",
 "len": 84,
 "verdict": "EXACT"
@@ -18449,7 +18456,7 @@
 "name": "fn_p_stVectorFunction",
 "src": "src/AI/Function.c",
 "len": 1208,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0047C810",
@@ -18568,7 +18575,7 @@
 "name": "fn_lAddColor",
 "src": "src/AI/Function.c",
 "len": 200,
-"verdict": "EXACT"
+"verdict": "MISMATCH"
 },
 {
 "addr": "0x0047D6A0",

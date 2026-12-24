@@ -108,9 +108,6 @@ unsigned short *p_uwLastA3dGENERAL;
 
 
 
-
-
-
 #include "RND/RND_Main.h"
 
 
@@ -184,7 +181,6 @@ unsigned short *p_uwLastA3dGENERAL;
 
 
 #include "GAM/Actions/3dData.h"
-
 
 
 
@@ -1808,7 +1804,6 @@ ACP_tdxBool __cdecl PLA_fn_bSetNewState(HIE_tdstSuperObject *p_stSuperObject,
 
 
 
-
 ACP_tdxBool __cdecl PLA_fn_bSetNewStateWithRandom(HIE_tdstSuperObject *p_stSuperObject,
                                                   tdxHandleToState h_WantedState)
 {
@@ -1842,8 +1837,7 @@ ACP_tdxBool __cdecl PLA_fn_bSetNewStateWithRandom(HIE_tdstSuperObject *p_stSuper
     fn_v3dDataSetFlagModifState(h_Current3dData, TRUE);
 
     p_stNextAnim = fn_h3dDataGetWantedState(h_Current3dData)->p_stAnim;
-    uwFrameNumber = (unsigned char)RND_fn_lGetLongRandomValue((long)g_Randomhandle, 0,
-                                                              p_stNextAnim->uwNumberOfFrames - 1);
+    uwFrameNumber = (unsigned char)RND_fn_ulGetUnsignedLongRandomValue(g_Randomhandle,0,p_stNextAnim->uwNumberOfFrames-1);
     fn_v3dDataSetForcedFrame(h_Current3dData, uwFrameNumber);
     fn_v3dDataSetLastFrame(h_Current3dData, (short)(uwFrameNumber - 1));
     fn_v3dDataSetTimeDelay(h_Current3dData, 0);
@@ -1864,7 +1858,7 @@ void __cdecl PLA_fn_vSetCurrFrame(HIE_tdstSuperObject *p_stSuperObject, short _w
 
     if (_wFrame == PLA_C_wRandomFrame)
     {
-        _wFrame = (short)RND_fn_lGetLongRandomValue((long)g_Randomhandle, 0, uwMaxFrame - 1);
+        _wFrame=(short) RND_fn_ulGetUnsignedLongRandomValue(g_Randomhandle,0,uwMaxFrame-1);
     }
 
     else

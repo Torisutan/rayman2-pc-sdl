@@ -53,6 +53,7 @@ void			GLI_xGetLightState ( struct GLI_tdstLight_ *p_stLight , long *pb_lOnOff )
 
 struct GEO_tdstColor_;
 void			GLI_xSetLightColor ( struct GLI_tdstLight_ *p_stLight , struct GEO_tdstColor_ *p_stColor ) ;	/* 0x00426F60 */
+void			GLI_xGetLightColor ( struct GLI_tdstLight_ *p_stLight , struct GEO_tdstColor_ *p_stColor ) ;	/* 0x00426F90 */
 
 struct POS_stCompletePosition;
 void			GLI_xSetLightMatrix ( struct GLI_tdstLight_ *p_stLight , struct POS_stCompletePosition *p_stMatrix ) ;	/* 0x00426FC0 */

@@ -58,9 +58,9 @@ struct GEO_tdstGeometricObject_ *__cdecl GLI_hGetVisualSetGeometricForADistance(
 }
 
 /* 0x0042af60 */
-long GLI_lGetVisualSetNumbertOfLOD(GEO_tdxHandleToVisualSet hVisualSet)
+long GLI_lGetVisualSetNumbertOfLOD( GEO_tdstVisualSet *p_stVisualSet )
 {
-    return (long)hVisualSet->xNbLodDefinitions;
+  return( p_stVisualSet->xNbLodDefinitions );
 }
 #include "GLI/Vpt3D.h"
 #include "GLI/matstack.h"

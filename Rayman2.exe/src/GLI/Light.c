@@ -240,10 +240,10 @@ void __cdecl GLI_xSetLightColor(struct GLI_tdstLight_ *p_stLight, struct GEO_tds
     p_stLight->stColor = *p_stColor;
 }
 
-void __cdecl GLI_vFogGetColor(struct GLI_tdstLight_ *p_stLight, struct GEO_tdstColor_ *p_stOutColor)
+void __cdecl GLI_xGetLightColor(struct GLI_tdstLight_ *p_stLight, struct GEO_tdstColor_ *p_stColor)
 {
 
-    *p_stOutColor = p_stLight->stColor;
+    *p_stColor = p_stLight->stColor;
 }
 
 void __cdecl GLI_xSetLightMatrix(struct GLI_tdstLight_ *p_stLight, POS_tdstCompletePosition *p_stMatrix) /* 0x00426FC0 */

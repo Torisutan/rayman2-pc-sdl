@@ -365,7 +365,7 @@ void GLI_vDraw2DSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
     a4_st2DVertex[3].xOoZ = MTH_C_ONE;
 
     GLI_BIG_GLOBALS->hCurrentMaterial = hMaterial;
-    GLI_BIG_GLOBALS->hCurrentMaterial->ulMaterialType = GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface;
+    GLI_BIG_GLOBALS->hCurrentMaterial->xMaterialType = GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface;
     GLI_BIG_GLOBALS->lCurrentDrawMask = GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface;
     GLI_BIG_GLOBALS->lHierachDrawMask = GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface;
 
@@ -423,7 +423,7 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
     a4_st2DVertex[3].xOoZ = MTH_C_ONE;
 
     GLI_BIG_GLOBALS->hCurrentMaterial = hMaterial;
-    GLI_BIG_GLOBALS->hCurrentMaterial->ulMaterialType = GLI_SPRITE_MATERIAL_MASK;
+    GLI_BIG_GLOBALS->hCurrentMaterial->xMaterialType = GLI_SPRITE_MATERIAL_MASK;
     GLI_BIG_GLOBALS->lHierachDrawMask = GLI_SPRITE_MATERIAL_MASK;
     GLI_BIG_GLOBALS->lCurrentDrawMask = GLI_SPRITE_MATERIAL_MASK;
 
@@ -734,7 +734,7 @@ unsigned char __cdecl fn_bDisplaySky(void *hCamSector, void *hCamera, void *p_st
     GLI_vSetGlobalAlpha(255.0f);
 
     GLI_BIG_GLOBALS->hCurrentMaterial = hSectorObject->pSkyVisualMaterial;
-    GLI_BIG_GLOBALS->hCurrentMaterial->ulMaterialType = (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface);
+    GLI_BIG_GLOBALS->hCurrentMaterial->xMaterialType = (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface);
     GLI_BIG_GLOBALS->lHierachDrawMask = (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface);
     GLI_BIG_GLOBALS->lCurrentDrawMask = (GLI_C_lAllIsEnable - GLI_C_lIsTestingBackface);
     ulSavedMode = (unsigned long)GLI_BIG_GLOBALS->xFogIsOn;
