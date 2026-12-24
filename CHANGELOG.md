@@ -16,6 +16,9 @@ through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayma
   a long time in the level). The text is now left out.
 - **Fix: a crash in the sound code**: when a sound with several random variants could not start the
   first time it was needed (no free voice), the game read a wrong place in memory and could crash.
+- **Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire** (issue #10): the list
+  of values to reset in a level ran out of memory in the sanctuary's last part, as its entries are
+  larger in 64-bit builds; it now has twice the room.
 - **Bloom** (ubi.ini `Bloom=1`, with `HDR=1`, Vulkan and OpenGL; default off): what shines above white
   (the sun, lums, magic sparkles, beams) bleeds a soft glow into its surroundings.
 - **Moving lights** (ubi.ini `MovingLights=1`, default off): lums, fireballs, flames, lava

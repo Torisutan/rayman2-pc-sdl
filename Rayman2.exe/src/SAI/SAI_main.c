@@ -6,6 +6,14 @@
 #include "SAI/ErmSai.h"
 #include "SAI/MmgSai.h"
 
+/* the sizes in the description files are for 4-byte pointers: a list entry takes 24 bytes there, 36
+   with wide pointers (docs/DEVIATIONS.md 106) */
+#if defined(WIDE_POINTERS)
+#define SAI_M_ulMemSize(_ulMemSize) (2 * (_ulMemSize))
+#else /* WIDE_POINTERS */
+#define SAI_M_ulMemSize(_ulMemSize) (_ulMemSize)
+#endif /* WIDE_POINTERS */
+
 /* 0x00449f00 */
 void __cdecl SAI_fn_vFirstInit(void)
 {
@@ -25,9 +33,9 @@ void __cdecl SAI_fn_vFirstInit(void)
 void __cdecl SAI_fn_vInitFixMemory(unsigned long _ulMemSize)
 {
 #ifdef CHECK_MEMORY
-    Mmg_M_InitSpecificBlock(SAI,E_ucSAIFixMemory, _ulMemSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
+    Mmg_M_InitSpecificBlock(SAI,E_ucSAIFixMemory, SAI_M_ulMemSize(_ulMemSize), C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 #else
-    Mmg_M_InitSpecificBlock(SAI,E_ucSAIFixMemory, _ulMemSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithoutFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
+    Mmg_M_InitSpecificBlock(SAI,E_ucSAIFixMemory, SAI_M_ulMemSize(_ulMemSize), C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithoutFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 #endif
 
 }
@@ -36,9 +44,9 @@ void __cdecl SAI_fn_vInitFixMemory(unsigned long _ulMemSize)
 void __cdecl SAI_fn_vInitLevelMemory(unsigned long _ulMemSize)
 {
 #ifdef CHECK_MEMORY
-    Mmg_M_InitSpecificBlock(SAI,E_ucSAILevelMemory, _ulMemSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
+    Mmg_M_InitSpecificBlock(SAI,E_ucSAILevelMemory, SAI_M_ulMemSize(_ulMemSize), C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 #else
-    Mmg_M_InitSpecificBlock(SAI,E_ucSAILevelMemory, _ulMemSize, C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithoutFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
+    Mmg_M_InitSpecificBlock(SAI,E_ucSAILevelMemory, SAI_M_ulMemSize(_ulMemSize), C_ulDefaultMaxNbStaticMalloc, 4, C_BlockWithoutFreeFlag | C_Check_AlignementFlag | C_Check_OverflowFlag);
 #endif
 }
 

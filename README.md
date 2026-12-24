@@ -33,6 +33,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Fix: particles and cameras round their numbers as in the original
 - Fix: a crash with on-screen texts in the Fairy Glade
 - Fix: a crash in the sound code
+- Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire
 - Bloom
 - Moving lights
 - Anisotropic texture filtering
