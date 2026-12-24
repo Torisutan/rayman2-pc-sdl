@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : DevQual.c
-  Description : The renderer's quality settings (RAYMAN2_ADVANCED_SETTINGS, docs/PLAN.md
+  Description : The renderer's quality settings (docs/PLAN.md
                 "Vulkan renderer" VK3): the engine keeps each setting and the most the bound
                 driver can do; the driver reads a setting through the common function
                 "GetQuality" and gives its limit through "SetQualityLimit" (GLI/Init_Gli.c).
@@ -10,7 +10,6 @@
   draws as the original whatever the setting says.
  =======================================================================================
  */
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 
 #include "GLI/GLD.h"
 
@@ -42,5 +41,3 @@ long __cdecl GLD_PC_lGetQualityLimit(long lQuality)
         return 0;
     return GLD_PC_s_a_lQualityLimit[lQuality];
 }
-
-#endif /* RAYMAN2_ADVANCED_SETTINGS */

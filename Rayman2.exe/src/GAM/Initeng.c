@@ -37,9 +37,7 @@
 #include "GAM/Specif/PC_WinMain.h"
 
 #include "GAM/GAM_langonce.h"
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GAM/GAM_advset.h"
-#endif
 #include "GAM/Specif/Rumble.h"
 #if defined(RAYMAN2_DREAMCAST_LEVELS)
 #include "GAM/Specif/DCLoad.h"
@@ -1035,9 +1033,7 @@ void fn_vInitLevelLoop(void)
     g_hSOPreviousMainSector = NULL;
     AGO_vInit();
     GAM_fn_vLanguageOnceAfterLoad();
-#ifdef RAYMAN2_ADVANCED_SETTINGS
     GAM_fn_vAdvancedSettingsAfterLoad();
-#endif
     GAM_fn_vRumbleAfterLoad();
 
     szSaveFirstName[0] = '\0';

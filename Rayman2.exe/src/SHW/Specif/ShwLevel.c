@@ -1,11 +1,10 @@
 /*
  =======================================================================================
   Name        : ShwLevel.c
-  Description : the shadows' general level of quality (RAYMAN2_ADVANCED_SETTINGS,
+  Description : the shadows' general level of quality (
                 SHW/ShwLevel.h)
  =======================================================================================
  */
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 
 #include "SHW/ShwLevel.h"
 #if defined(USE_GLI_HW)
@@ -70,5 +69,3 @@ void SHW_fn_vInitShadowView(void)
     GLI_fn_vHwSetShadowView(&stShadow);
 #endif /* USE_GLI_HW */
 }
-
-#endif /* RAYMAN2_ADVANCED_SETTINGS */

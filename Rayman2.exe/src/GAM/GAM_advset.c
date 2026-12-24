@@ -3,7 +3,7 @@
   Name        : GAM_advset.c
   Description : "Port Options" page (the fork's settings; first named "Advanced Settings")
                 in place of the main menu's website entry
-                (RAYMAN2_ADVANCED_SETTINGS, docs/PLAN.md "Advanced settings and Dreamcast
+                (docs/PLAN.md "Advanced settings and Dreamcast
                 levels")
 
   The front end is the Menu level's menu actor: its behaviours fill the page arrays of its
@@ -34,7 +34,6 @@
   stays the website.
  =======================================================================================
  */
-#ifdef RAYMAN2_ADVANCED_SETTINGS
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -2116,5 +2115,3 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
     if ((p_stIntell = fn_p_stFindMenuModel(gp_stDynamicWorld)) != NULL)
         fn_vPatchMenuModel(p_stIntell);
 }
-
-#endif /* RAYMAN2_ADVANCED_SETTINGS */

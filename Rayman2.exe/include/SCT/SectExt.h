@@ -161,7 +161,6 @@ for														\
 	_i>0; 									\
 	_i--,(_hSoundList)=SECT_fn_hGetNextSoundNodeInSoundList(_hSoundList)			\
 )
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 /* SCT/Specif/SectLgt.c: the sector's lights for the map sent for its scenery's draw, in place of
    the RLI (docs/PLAN.md "VKL" L1); 0 lights and the mask unchanged with the setting off */
 struct HIE_tdstSuperObject_;
@@ -176,8 +175,6 @@ struct GLI_tdstLight_;
 long __cdecl SECT_fn_lMovingLightIndex(struct GLI_tdstLight_ *hLight);
 void __cdecl SECT_fn_vMarkMovingLightTexture(void);
 void __cdecl SECT_fn_vNoteMovingLightTexture(struct HIE_tdstSuperObject_ *_hActor);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
-
 
 #define SCT_M_ForEachSoundEventNodeInSoundEventList(_hSector,_hSoundEventList,_i) \
 for														\

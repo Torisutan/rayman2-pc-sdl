@@ -22,9 +22,7 @@
 #include "PRF.h"
 #include "GLI/Object.h"
 #include "SPO/HieMtStk.h"
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "SHW/ShwLevel.h"
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #define GEO_C_lCullingOut_PC 0x00
 
@@ -203,7 +201,6 @@ long SCT_fn_lSendSectorToViewportStatic(
 			{
 
 				PRF_fn_vStartChrono(PRF_C_ulFctStaticWorld, _hSprObjSector);
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 				{
 				/* the scenery lit by its lights in place of its RLI (SCT/Specif/SectLgt.c) */
 				long lDrawMask = _lDrawMask;
@@ -215,9 +212,6 @@ long SCT_fn_lSendSectorToViewportStatic(
 				if (xNbMapLights)
 					GLI_vPopLightsInViewport(_p_stVpt, (unsigned long)xNbMapLights);
 				}
-#else
-				HIE_fn_vSendStaticWorldToViewport(_p_stVpt, _hSprObjSector, _lDrawMask, lCullingResult);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 				PRF_fn_vStopChrono(PRF_C_ulFctStaticWorld, _hSprObjSector);
 			}
 
@@ -332,20 +326,16 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(MTH3D_tdstVector *_p_stAbsolute
 		if ( lDrawmaskOfCharacter & GLI_C_lDrawNothing )
 		{
 			PRF_fn_vStartChrono(PRF_C_ulFctCharacters, hCharacterSO);
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 			SHW_fn_vSetShadowCaster(hCharacterSO);	/* the drawn actors' shadow (SHW/ShwLevel.h) */
 			SECT_fn_vMarkMovingLightTexture();		/* the colour of its light (SCT/Specif/SectMov.c) */
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 			HIE_fn_vSendCharacterToViewport(
 				_p_stVpt,
 				hCharacterSO,
 				lDrawmaskOfCharacter & _lDrawMask,
 				_lCullingResult
 				);
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 			SHW_fn_vSetShadowCaster(NULL);
 			SECT_fn_vNoteMovingLightTexture(hCharacterSO);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 			PRF_fn_vStopChrono(PRF_C_ulFctCharacters, hCharacterSO);
 
 			PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
@@ -395,10 +385,8 @@ void SCT_fn_vSendSectorWhereIAmToViewport(
 	a_lCullingResultArray = alloca(sizeof(long) * (LST2_M_StaticGetNumberOfElements(&(hSectorObject->stListOfSectorsInGraphicInteraction)) +1 ));
 
 	SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(_p_stVpt, _hSprObjSector);
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 	/* the luminous actors' lights (SCT/Specif/SectMov.c) */
 	SECT_fn_vSendMovingLightsToViewport(_p_stVpt, (MTH3D_tdstVector *)_p_stAbsolutePositionOfCamera, _hSprObjSector);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
 	HIE_fn_bInitCameraMatrixStack(_p_stVpt);
 

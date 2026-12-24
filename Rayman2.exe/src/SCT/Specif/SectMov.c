@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : SectMov.c
-  Description : the moving lights (RAYMAN2_ADVANCED_SETTINGS, docs/PLAN.md "Lights" L1)
+  Description : the moving lights (docs/PLAN.md "Lights" L1)
 
   What the player sees as a light source (the lums, fireballs, flames, the fairy, the shots)
   carries no light of its own in the levels' data (PLAN L0): the few actors that carry one
@@ -19,7 +19,6 @@
   the textures' average colours, measured), kept per actor for the frames after.
  =======================================================================================
  */
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 
 #include <string.h>
 #include "GLI/light.h"
@@ -334,5 +333,3 @@ void __cdecl SECT_fn_vNoteMovingLightTexture(HIE_tdstSuperObject *_hActor)
 		}
 	}
 }
-
-#endif /* RAYMAN2_ADVANCED_SETTINGS */

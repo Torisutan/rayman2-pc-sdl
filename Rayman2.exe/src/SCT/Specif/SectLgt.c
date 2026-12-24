@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : SectLgt.c
-  Description : the scenery lit by its sector's lights (RAYMAN2_ADVANCED_SETTINGS,
+  Description : the scenery lit by its sector's lights (
                 docs/PLAN.md "VKL" L1)
 
   A level's received light intensities (the scenery's RLI) are the sum of its sector's static
@@ -20,7 +20,6 @@
   world stops, and leaves a light whose rays are mostly stopped unshadowed (a fill light).
  =======================================================================================
  */
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 
 #include "GLI/light.h"
 #include "GLI.h"
@@ -109,5 +108,3 @@ unsigned long __cdecl SECT_fn_ulLightClassSlot(struct GLI_tdstLight_ *hLight)
 	SECT_g_a_stLightClassSlot[SECT_g_lNbLightClassSlots].hLight = hLight;
 	return GLI_M_ulHwClassSlot(SECT_g_lLightClassLevel, SECT_g_lNbLightClassSlots++);
 }
-
-#endif /* RAYMAN2_ADVANCED_SETTINGS */

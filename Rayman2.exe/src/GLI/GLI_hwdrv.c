@@ -27,11 +27,9 @@
 #include "GLI/Camera.h"
 #include "GLI/watrplan.h"
 #include "GLI/light_st.h"
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GLI/GLD.h"
 /* the light's slot for the shadow class (SCT/Specif/SectLgt.c) */
 extern unsigned long __cdecl SECT_fn_ulLightClassSlot(struct GLI_tdstLight_ *hLight);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 #include "GLI/light.h"
 #include "POS.h"
 #include "GLI/matstack.h"
@@ -614,9 +612,7 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
            as the RLI holds it */
         if ( p_stLight->lTypeOfLight == GLI_C_lParallelLight_With_Limit
              && (MTH_M_ulInterpretFloatAsLong(p_stGlobals->stRadiusOfCurrentBoundingSphere) & 0x7FFFFFFFUL) != 0
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
              && GLD_PC_lGetQuality(GLD_PC_C_lQualitySceneryLights) != 1
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
              )
             continue;
         if ( p_stLight->lTypeOfLight == GLI_C_lHotSpotLight || p_stLight->lTypeOfLight == GLI_C_lParallelLight_With_Limit )
@@ -639,10 +635,8 @@ void GLI_fn_vHwSetObjectLighting(struct GLI_tdstInternalGlobalValuesFor3dEngine_
         p_stHw = &GLI_gs_a_stHwObjectLight[GLI_gs_lHwNbObjectLights++];
         memset(p_stHw, 0, sizeof(*p_stHw));
         p_stHw->stColor = p_stLight->stColor;
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
         if ( GLD_PC_lGetQuality(GLD_PC_C_lQualityShadows) == 1 )
             p_stHw->ulClassSlot = SECT_fn_ulLightClassSlot(p_stLight);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
         p_stHw->xMaxScale = xMaxScale;
         ucIsAlpha = p_stLight->ucIsAlpha;
         if ( p_stLight->lTypeOfLight == GLI_C_lParallelLight )

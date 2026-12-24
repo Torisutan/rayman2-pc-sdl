@@ -47,10 +47,6 @@
 #include "GAM/Specif/DCConv.h"
 #include "GAM/Specif/DCInput.h"
 
-#ifndef RAYMAN2_ADVANCED_SETTINGS
-#error "the Dreamcast levels are switched on the Advanced Settings page (RAYMAN2_ADVANCED_SETTINGS)"
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
-
 /* the data folder in the game folder, as on the disc; the ubi.ini section of the setting */
 #define C_szDCFolder        "DCDATA"
 #define C_szDCIniSection    "RAYMAN2"

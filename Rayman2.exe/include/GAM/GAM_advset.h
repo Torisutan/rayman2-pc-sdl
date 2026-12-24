@@ -2,13 +2,11 @@
  =======================================================================================
   Name        : GAM_advset.h
   Description : "Advanced Settings" page in place of the main menu's website entry
-                (RAYMAN2_ADVANCED_SETTINGS, GAM/GAM_advset.c)
+                (GAM/GAM_advset.c)
  =======================================================================================
  */
 #ifndef __GAM_ADVSET_H__
 #define __GAM_ADVSET_H__
-
-#ifdef RAYMAN2_ADVANCED_SETTINGS
 
 #include "AI.h"
 
@@ -90,7 +88,5 @@ extern tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
 
 /* End of a level load: in the Menu level, the website entry becomes the page's entry */
 extern void GAM_fn_vAdvancedSettingsAfterLoad(void);
-
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #endif /* __GAM_ADVSET_H__ */

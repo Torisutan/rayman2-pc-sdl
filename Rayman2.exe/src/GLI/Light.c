@@ -13,9 +13,7 @@ ACP_tdxBool	GLI_g_bSaveFog;   /* 0x00503D68 */
 tdstFogParams	GLI_g_stSaveFog;   /* 0x00503D80 */
 
 #include "GLI/light_st.h"
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
 #include "GLI/GLD.h"
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #include <math.h>
 #include "GLI.h"
@@ -951,12 +949,10 @@ void __cdecl GLI_vSendObjectToParallelLightOtherType(struct GLI_tdstLight_ *p_st
     xSqrRadius = MTH_M_xSqr(p_stLight->xRadius);
 
     if (MTH_M_bDifferentZero(p_stEngine->stRadiusOfCurrentBoundingSphere)
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
         /* the scenery lit by its lights (SCT/Specif/SectLgt.c, the only way a map light gets
            here): the box light as the level's RLI holds it, per point without this test (the
            test returns when the object meets the light, so it lights no point of an object) */
         && GLD_PC_lGetQuality(GLD_PC_C_lQualitySceneryLights) != 1
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
         ) {
         MTH3D_M_vSubVector(&stDiff, &stLightCenter, &stObjCenter);
         xDist = MTH3D_M_xQuickNormVector(&stDiff);

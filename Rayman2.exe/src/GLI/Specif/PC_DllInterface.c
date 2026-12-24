@@ -204,10 +204,8 @@ long __cdecl GLI_fnl_InitDll(void)
     pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", (void *)&GLD_fn_lComputeWaitFrameForSmoothSynchro);
     pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  (void *)&GLD_vSimulateFlipSynchroWithoutVSync);
     pfn_SetCommonFct("GetVerticalSync",                  (void *)&GLD_PC_lGetVerticalSyncInEffect);
-#if defined(RAYMAN2_ADVANCED_SETTINGS)
     pfn_SetCommonFct("GetQuality",                       (void *)&GLD_PC_lGetQuality);
     pfn_SetCommonFct("SetQualityLimit",                  (void *)&GLD_PC_vSetQualityLimit);
-#endif /* RAYMAN2_ADVANCED_SETTINGS */
     pfn_SetCommonFct("ReadIniString",                    (void *)&GAM_fn_vReadStringInUbiIniFile);
     pfn_SetCommonFct("WriteIniString",                   (void *)&GAM_fn_vWriteStringInUbiIniFile);
     pfn_SetCommonFct("TimerGetCounter",                  (void *)&fn_vTimerGetCounter);
