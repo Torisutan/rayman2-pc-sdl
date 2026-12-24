@@ -32,6 +32,7 @@ You need your own copy of the game. This repository contains no game data and no
 - The Direct3D 6 renderer is gone
 - The renderer is part of the exe
 - Fix: objects with wrong shapes after a change of the resolution
+- Fix: a transparency left to chance in the 64-bit game
 - Fix: particle bursts and spirals look as in the original game again
 - Fix: particles and cameras round their numbers as in the original
 - Fix: a crash with on-screen texts in the Fairy Glade

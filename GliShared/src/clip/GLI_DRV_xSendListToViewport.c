@@ -4,10 +4,11 @@
 #include "GliDX6vf/GLI_DiagLog.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
 #include "GLI.h"
+#include "GLI/Object.h"
 
 #define ZNODE_DRAWMASK_DIRECT_BIT   0x2u
 
-#define GLI_VIEWINGLIST_ALPHA_RESET 0x43000000
+#define GLI_VIEWINGLIST_ALPHA_RESET 128.0f
 
 #define GLI_CTXP GLI_g_GliBigGlobals
 
@@ -29,7 +30,8 @@ void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVp
 
     GLI_CTXP->lCurrentDrawMask   = -1;
     GLI_CTXP->p_stCurrentTexture = NULL;
-    GLI_g_SetGlobalAlpha(GLI_VIEWINGLIST_ALPHA_RESET);
+    /* FIX(BUGS.md#37) */
+    GLI_vSetGlobalAlpha(GLI_VIEWINGLIST_ALPHA_RESET);
     GLI_ResetStagingCursor();
     GLI_ApplyViewingListInitialRenderState();
 

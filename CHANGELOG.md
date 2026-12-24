@@ -14,6 +14,8 @@ not listed here.
 - **Fix: objects with wrong shapes after a change of the resolution**: after changing the resolution
   in a level, the game drew most objects the slow way, and in the next level some could take
   another object's shape (OpenGL and Vulkan).
+- **Fix: a transparency left to chance in the 64-bit game**: the value objects are drawn with when
+  nothing else sets it was read from the wrong place; it is now the 32-bit game's.
 - **Fix: particle bursts and spirals look as in the original game again**: some sprite bursts (seen
   in Learn_40, Vulca_10 and Whale_00) used their random numbers in the wrong order and slightly wrong
   axes, so the sprites flew to other places than in the original.
