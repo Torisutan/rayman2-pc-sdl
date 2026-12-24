@@ -35,6 +35,18 @@ homebrew targets such as PSP and Wii U. You need your own copy of the game data.
    `_strupr`). Those headers are the only place for such names; code of a non-Win32 branch uses
    the module's own types where it has them (`SNA_PC_tdhFile`).
 
+## Cleanup (21.12.2026)
+
+No new features in this phase; one concern per commit. Mechanical steps must leave the built
+programs byte-identical; the others must leave the full run unchanged. Packages, in order:
+
+1. Baselines of the full runs, the sound and the compiler warnings (done 24.12.2026). The warnings
+   that can hide a bug were read first: BUGS.md 33 and 34.
+2. Branches of dead platforms and of the original editor.
+3. Options that every build turns on become plain code.
+4. DirectX 6 and the Win32 backends retire; the renderers are linked in and switchable.
+5. SDL called directly, one sound backend, strict warnings as errors on every target.
+
 ## Phases
 
 ### Phase 1: modern toolchain, no behaviour change

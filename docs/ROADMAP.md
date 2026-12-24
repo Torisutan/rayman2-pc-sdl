@@ -14,6 +14,7 @@ change when measurements say so. Latest release: v0.6.3 (2026-12-11).
 | v0.5 | Platform layer and own renderer (no retail DLLs at all) | mostly done: SDL backends, OpenGL 3.3 renderer (standard since v0.4.0), Linux, 64-bit | v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit) |
 | v0.6 | Frame rate decoupled from game logic | **done** (2026-12-09) | v0.6.0 |
 | v1.0 | Windows (32- and 64-bit) and Linux | builds released; per-target baselines open | v0.5.0 |
+| cleanup | Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends, strict compiler warnings | in progress (since 2026-12-21) | |
 | later | macOS | in scope, postponed | |
 | later | Advanced settings menu (now "Port Options"; replaces the website entry) | **done** (2026-11-29; its Dreamcast switch waits for the reading below) | v0.3.0 |
 | later | Language screen only at the first start | **done** (2026-11-29) | v0.3.0 |
