@@ -24,12 +24,6 @@ enum tdeCondId_;
 	EXTERN_AI_DLL CPA_EXPORT char *szGetConditionTypeInParamFromId(enum tdeCondId_ eCondId);
 #endif
 
-#if defined(ACTIVE_EDITOR)
-	EXTERN_AI_DLL CPA_EXPORT char *szGetConditionTypeOutParamFromId(enum tdeCondId_ eCondId);
-	EXTERN_AI_DLL CPA_EXPORT enum tdeCondId_ fn_eFindConditionIdFromEditorName(char *szCondition);
-	EXTERN_AI_DLL CPA_EXPORT char *szFindConditionEditorNameFromId(enum tdeCondId_ eCondId);
-#endif
-
 EXTERN_AI_DLL CPA_EXPORT char *szFindConditionScriptNameFromId(enum tdeCondId_ eCondId);
 EXTERN_AI_DLL CPA_EXPORT enum tdeCondId_ fn_eFindConditionIdFromScriptName(char *szCondition);
 EXTERN_AI_DLL CPA_EXPORT enum tdeCondId_ fn_eGetNbCond();
@@ -41,10 +35,7 @@ EXTERN_AI_DLL CPA_EXPORT unsigned char fn_ucGetConditionUltraOperator(enum tdeCo
 #if !defined(OPTIMIZED_COMMAND)
 	void fn_vSetConditionUltraOperator(enum tdeCondId_ eCondId,unsigned char bFlag);
 
-	#if defined(ACTIVE_EDITOR)
-		#define M_CONDITION_ENTRY(a,b,g,c,d,e) a,b,g,c,d,e
-		void fn_vDefineConditionEntry(enum tdeCondId_ eCondId,char *szConditionEditorName,char *szConditionEditorName_En,char *szConditionScriptName,tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunction,char *szConditionTypeInParam);
-	#elif defined(_AI_LIB_)
+	#if defined(_AI_LIB_)
 		#define M_CONDITION_ENTRY(a,b,g,c,d,e) a,c,d,e
 		void fn_vDefineConditionEntry(enum tdeCondId_ eCondId,char *szConditionScriptName,tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunction,char *szConditionTypeInParam);
 	#endif

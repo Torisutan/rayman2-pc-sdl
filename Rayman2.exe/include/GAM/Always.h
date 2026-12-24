@@ -31,9 +31,6 @@ typedef struct tdstAlways_
  	HIE_tdxHandleToSuperObject	d_stAlwaysSuperObject;
 	struct tdstEngineObject_	*d_stAlwaysEngineObjectInit;
 	HIE_tdxHandleToSuperObject	*d_hAlwaysGenerator;
-#if defined(ACTIVE_EDITOR)
-	ACP_tdxBool					*d_bIsReferencedInLevel;
-#endif
 } tdstAlways;
 
 void fn_vFirstInitAlwaysStructure();

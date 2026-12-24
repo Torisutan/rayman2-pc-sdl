@@ -20,14 +20,6 @@
 
 enum tdeOperatorId_;
 
-#if defined(ACTIVE_EDITOR)
-	EXTERN_AI_DLL CPA_EXPORT char *szGetOperatorTypeInParamFromId(enum tdeOperatorId_ eOperatorId);
-	EXTERN_AI_DLL CPA_EXPORT char *szGetOperatorTypeOutParamFromId(enum tdeOperatorId_ eOperatorId);
-	EXTERN_AI_DLL CPA_EXPORT enum tdeOperatorId_ fn_eFindOperatorIdFromEditorName(char *szOperator);
-	EXTERN_AI_DLL CPA_EXPORT char *szFindOperatorEditorNameFromId(enum tdeOperatorId_ eOperatorId);
-	EXTERN_AI_DLL CPA_EXPORT char *szFindOperatorScriptNameFromId(enum tdeOperatorId_ eOperatorId);
-#endif
-
 EXTERN_AI_DLL CPA_EXPORT enum tdeOperatorId_ fn_eFindOperatorIdFromScriptName(char *szOperator);
 EXTERN_AI_DLL CPA_EXPORT enum tdeOperatorId_ fn_eGetNbOperator();
 #define M_IsOperatorIdValid(eOperatorId) ((eOperatorId)<fn_eGetNbOperator())
@@ -36,10 +28,7 @@ EXTERN_AI_DLL CPA_EXPORT enum tdeOperatorId_ fn_eGetNbOperator();
 
 #if !defined(OPTIMIZED_COMMAND)
 
-	#if defined(ACTIVE_EDITOR)
-		#define M_OPERATOR_ENTRY(a,b,c,d,e,f) a,b,c,d,e,f
-		void fn_vDefineOperatorEntry(enum tdeOperatorId_ eOperatorId,char *szOperatorEditorName,char *szOperatorScriptName,tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunction,char *szOperatorTypeInParam,char *szOperatorTypeOutParam);
-	#elif defined(_AI_LIB_)
+	#if defined(_AI_LIB_)
 		#define M_OPERATOR_ENTRY(a,b,c,d,e,f) a,c,d,e,f
 		void fn_vDefineOperatorEntry(enum tdeOperatorId_ eOperatorId,char *szOperatorScriptName,tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunction,char *szOperatorTypeInParam,char *szOperatorTypeOutParam);
 	#endif

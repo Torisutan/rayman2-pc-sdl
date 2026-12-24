@@ -9,15 +9,8 @@
 struct tdstGetSetParam_;
 struct tdstIntelligence_;
 struct tdstNodeInterpret_;
-#if defined(ACTIVE_EDITOR)
 
-  #define ACTIVE_EXEC_CHECKING
-  #if defined(ACTIVE_EXEC_CHECKING)
-
-  #endif
-#endif
-
-#if ( (defined(ACTIVE_EXEC_CHECKING) && defined(ACTIVE_EDITOR)) || defined(ACTIVE_AIDEBUG) )
+#if defined(ACTIVE_AIDEBUG)
 
 void fn_vSetStopAIEngineFlag();
 

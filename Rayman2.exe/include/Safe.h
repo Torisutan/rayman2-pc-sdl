@@ -3,10 +3,6 @@
 
 #define SAF_CallMax 16
 
-#if defined(ACTIVE_EDITOR)
-  #define SAF_SAFE
-#endif
-
 #if defined SAF_SAFE
 
 #include "setjmp.h"

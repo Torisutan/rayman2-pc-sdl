@@ -104,13 +104,6 @@ extern CPA_EXPORT void fn_vMSMagnetInitValueSAI(MS_tdxHandleToMSMagnet h_MSMagne
 extern CPA_EXPORT void fn_vMSMagnetSavedValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
 extern CPA_EXPORT void fn_vMSMagnetFreeInitValueSAI(MS_tdxHandleToMSMagnet h_MSMagnet);
 
-#if defined(ACTIVE_EDITOR)
-extern CPA_EXPORT MTH_tdxReal	*fn_p_xMSMagnetGetFarInit		(MS_tdxHandleToMSMagnet _hMSMagnet);
-extern CPA_EXPORT MTH_tdxReal	*fn_p_xMSMagnetGetNearInit		(MS_tdxHandleToMSMagnet _hMSMagnet);
-extern CPA_EXPORT MTH_tdxReal	*fn_p_xMSMagnetGetStrengthInit	(MS_tdxHandleToMSMagnet _hMSMagnet);
-extern CPA_EXPORT unsigned long *fn_p_ulMSMagnetGetDurationInit	(MS_tdxHandleToMSMagnet _hMSMagnet);
-#endif
-
 #if defined(__cplusplus)
 }
 #endif

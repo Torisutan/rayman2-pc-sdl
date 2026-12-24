@@ -23,9 +23,6 @@ typedef long FON_tdxHandleOfText;
 
 extern CPA_EXPORT void FON_fn_vInitLoad(void);
 extern CPA_EXPORT void FON_fn_vInitFonts(void);
-#ifdef ACTIVE_EDITOR
-extern CPA_EXPORT void FON_fn_vReInitFonts(void);
-#endif
 extern CPA_EXPORT void FON_fn_vDesInitFonts(void);
 
 extern CPA_EXPORT void FON_fn_vFirstInitFONMemory(unsigned long _ulFontTextMemorySize);

@@ -46,11 +46,6 @@ extern CPA_EXPORT unsigned char GAM_fn_bIsCharacterActive(HIE_tdxHandleToSuperOb
 extern void GAM_fn_vShowRasters();
 #endif
 
-#if defined(ACTIVE_EDITOR)
-extern CPA_EXPORT void GAM_fn_vFillHierarchyBeforeEditor(void);
-extern CPA_EXPORT void GAM_fn_vFillHierarchyAfterEditor(void);
-#endif
-
 #if defined(__cplusplus)
 }
 #endif

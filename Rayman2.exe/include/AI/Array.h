@@ -10,9 +10,7 @@
 #define M_ARRAY_TYPE(array)			((array)->eType)
 #define M_ARRAY_SIZE(array)			((array)->ucMaxSize)
 
-#ifndef ACTIVE_EDITOR
 #define OPTIMIZED_ARRAY
-#endif
 
 #if defined(OPTIMIZED_ARRAY)
   #define ARRAY_FACTOR 3

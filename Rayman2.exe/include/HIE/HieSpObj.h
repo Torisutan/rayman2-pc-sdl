@@ -45,10 +45,6 @@ typedef struct HIE_tdstSuperObject_
 
 	MTH3D_tdstVector							stSemiLookAtVector ;
 
-#ifdef ACTIVE_EDITOR
-	long										llastComputeFrameForModule;
-#endif
-
 } HIE_tdstSuperObject;
 
 #undef __HIE_EXTERN

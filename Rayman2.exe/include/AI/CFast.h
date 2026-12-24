@@ -44,11 +44,6 @@ typedef void (*CFast_EvalFunc)(void);
 #define C_MAX_FUNCTION_NB_OUT_PARAM 1
 typedef struct tdstFunctionEntry_
 {
-#if defined(ACTIVE_EDITOR)
-
-    char szFunctionEditorName[C_MAX_SIZE_FUNCTION_EDITOR_NAME+1];
-    char szFunctionEditorName_En[C_MAX_SIZE_FUNCTION_EDITOR_NAME+1];
-#endif
 #if defined (AI_USE_SCRIPT)
 
     char szFunctionScriptName[C_MAX_SIZE_FUNCTION_SCRIPT_NAME+1];
@@ -78,16 +73,11 @@ extern tdstFunctionEntry a_stFunctionTable[] ;
 #define C_MAX_KEYWORD_NB_IN_PARAM  3
 #define C_MAX_KEYWORD_NB_OUT_PARAM 1
 
-#if defined(ACTIVE_EDITOR) || defined(AI_USE_SCRIPT) || defined(_AI_LIB_)
+#if defined(AI_USE_SCRIPT) || defined(_AI_LIB_)
 
 typedef struct tdstKeyWordEntry_
 {
 
-#if defined(ACTIVE_EDITOR)
-
-    char szKeyWordEditorName[C_MAX_SIZE_KEYWORD_EDITOR_NAME+1];
-    char szKeyWordEditorName_En[C_MAX_SIZE_KEYWORD_EDITOR_NAME+1];
-#endif
 #if defined (AI_USE_SCRIPT)
 
     char szKeyWordScriptName[C_MAX_SIZE_KEYWORD_SCRIPT_NAME+1];
@@ -114,11 +104,6 @@ extern tdstKeyWordEntry a_stKeyWordTable[] ;
 
 typedef struct tdstConditionEntry_
 {
-#if defined(ACTIVE_EDITOR)
-
-    char szConditionEditorName[C_MAX_SIZE_CONDITION_EDITOR_NAME+1];
-    char szConditionEditorName_En[C_MAX_SIZE_CONDITION_EDITOR_NAME+1];
-#endif
 #if defined (AI_USE_SCRIPT)
 
     char szConditionScriptName[C_MAX_SIZE_CONDITION_SCRIPT_NAME+1];
@@ -149,11 +134,6 @@ extern tdstConditionEntry a_stConditionTable[] ;
 
 typedef struct tdstMetaActionEntry_
 {
-#if defined(ACTIVE_EDITOR)
-
-    char szMetaActionEditorName[C_MAX_SIZE_META_ACTION_EDITOR_NAME+1];
-    char szMetaActionEditorName_En[C_MAX_SIZE_META_ACTION_EDITOR_NAME+1];
-#endif
 #if defined (AI_USE_SCRIPT)
 
     char szMetaActionScriptName[C_MAX_SIZE_META_ACTION_SCRIPT_NAME+1];
@@ -177,11 +157,6 @@ extern tdstMetaActionEntry a_stMetaActionTable[] ;
 
 typedef struct tdstProcedureEntry_
 {
-#if defined(ACTIVE_EDITOR)
-
-    char szProcedureEditorName[C_MAX_SIZE_PROCEDURE_EDITOR_NAME+1];
-    char szProcedureEditorName_En[C_MAX_SIZE_PROCEDURE_EDITOR_NAME+1];
-#endif
 #if defined (AI_USE_SCRIPT)
 
     char szProcedureScriptName[C_MAX_SIZE_PROCEDURE_SCRIPT_NAME+1];
@@ -210,14 +185,10 @@ extern tdstProcedureEntry a_stProcedureTable[] ;
 #define C_MAX_OPERATOR_NB_IN_PARAM 2
 #define C_MAX_OPERATOR_NB_OUT_PARAM 1
 
-#if defined(ACTIVE_EDITOR) || defined(AI_USE_SCRIPT) || defined(_AI_LIB_)
+#if defined(AI_USE_SCRIPT) || defined(_AI_LIB_)
 
 typedef struct tdstOperatorEntry_
 {
-#if defined(ACTIVE_EDITOR)
-
-    char szOperatorEditorName[C_MAX_SIZE_OPERATOR_EDITOR_NAME+1];
-#endif
 #if defined (AI_USE_SCRIPT)
 
     char szOperatorScriptName[C_MAX_SIZE_OPERATOR_SCRIPT_NAME+1];
@@ -225,12 +196,6 @@ typedef struct tdstOperatorEntry_
 #if defined(_AI_LIB_)
 
     tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunction;
-#endif
-#if defined(ACTIVE_EDITOR)
-
-	char szOperatorTypeInParam[C_MAX_OPERATOR_NB_IN_PARAM+1];
-
-	char szOperatorTypeOutParam[C_MAX_OPERATOR_NB_OUT_PARAM+1];
 #endif
 } tdstOperatorEntry;
 
