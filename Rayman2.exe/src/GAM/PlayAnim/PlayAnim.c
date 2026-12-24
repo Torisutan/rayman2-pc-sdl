@@ -10,9 +10,6 @@
 
 
 
-
-
-
 #include "GAM/PlayAnim.h"
 #include "SPO/HieExt.h"
 #include "POS.h"
@@ -28,8 +25,6 @@
 #include "HIE/HieSpObj.h"
 #include "GAM/GameEng.h"
 #include "MOR/MOR.h"
-
-
 
 
 
@@ -691,7 +686,6 @@ ACP_tdxBool __cdecl PLA_fn_bSkipCurrentFrame(HIE_tdstSuperObject *p_stSuperObjec
 
 
 
-
 ACP_tdxBool __cdecl PLA_fn_bDoAnimPlayerForCharacter(HIE_tdstSuperObject *p_stSuperObject,
                                                      ACP_tdxBool bNoDisplay,
                                                      ACP_tdxBool _bHandleSkippedEventsIfRelevant)
@@ -1333,7 +1327,6 @@ void __cdecl PLA_fn_vUpdateTransparencyForModules(HIE_tdstSuperObject *p_stSuper
 }
 
 /* 0x0040F2C0 */
-
 
 
 

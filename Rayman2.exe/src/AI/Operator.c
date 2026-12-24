@@ -10,6 +10,7 @@
 
 #include <math.h>
 
+/* 0x0049CD04 */
 static const unsigned long AI_OPER_xDivEpsilon_bits = 0x00800005u;
 static const unsigned long AI_OPER_xOne_bits        = 0x3F800000u;
 #define AI_OPER_xDivEpsilon  (*(const float *)&AI_OPER_xDivEpsilon_bits)
