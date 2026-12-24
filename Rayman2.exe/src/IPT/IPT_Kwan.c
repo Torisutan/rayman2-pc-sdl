@@ -398,9 +398,10 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAxeValue(IPT_tdstKeyWordEle
     hDev = IPT_g_hInputStructure.a_hINODevice[IPT_E_Pad00DeviceEvent+ulJoyNumber];
     ulActionNumber = IPT_g_hNextParameter->u_ElementUnion.swJoyAction;
     IPT_g_hNextParameter++;
-    lMinValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin;
-    IPT_g_hNextParameter++;
-    lMaxValue = IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax;
+    lMinValue = MTH_M_xLongToReal(IPT_g_hNextParameter->u_ElementUnion.swJoyValueMin);
+
+    IPT_g_hNextParameter ++;
+    lMaxValue = MTH_M_xLongToReal(IPT_g_hNextParameter->u_ElementUnion.swJoyValueMax);
 
     if (IPT_g_hInputStructure.p_ucValideAndActiveDevice[IPT_E_Pad00DeviceEvent+ulJoyNumber] == IPT_C_ActivateJoystickDevice)
     {

@@ -497,21 +497,23 @@ void __cdecl fn_vInsertDsgvarOneDsgVarInSAI(char *p_MyVarAddr,
 
 void __cdecl AI_fn_vInsertDsgVarInSAI(AI_tdstMind *p_stMind)
 {
+
+
   if (p_stMind!=NULL)
   {
 
-    if ( (AI_M_p_stGetDsgMem(p_stMind) != NULL) && (AI_M_p_stGetDsgVar(p_stMind)!=NULL) )
-    {
+	if ( (AI_M_p_stGetDsgMem(p_stMind) != NULL) && (AI_M_p_stGetDsgVar(p_stMind)!=NULL) )
+	{
 	  unsigned char ucVarId;
 
-      for (ucVarId=0;ucVarId<M_GetNbDsgVar(p_stMind);ucVarId++)
+	  for (ucVarId=0;ucVarId<M_GetNbDsgVar(p_stMind);ucVarId++)
 	  {
-        SAI_tdeFlags eFlags=(SAI_tdeFlags)M_GetDsgVarSaveType(p_stMind,ucVarId);
+		SAI_tdeFlags eFlags=M_GetDsgVarSaveType(p_stMind,ucVarId);
 
 		if (eFlags!=(SAI_tdeFlags) 0)
 		{
 
-          char *p_MyVarAddr=(char*) M_GetDsgVarAddr(p_stMind,ucVarId);
+		  char *p_MyVarAddr=(char*) M_GetDsgVarAddr(p_stMind,ucVarId);
 		  tdeDsgVarTypeId eDsgVarType=M_GetDsgVarType(p_stMind,ucVarId);
 
 
@@ -535,6 +537,9 @@ void __cdecl AI_fn_vInsertDsgVarInSAI(AI_tdstMind *p_stMind)
 	  }
 	}
   }
+
+
+
 }
 
 

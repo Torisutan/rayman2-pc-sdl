@@ -19,7 +19,7 @@
 #include "GEO.h"
 #include "GLI/Specif/PC_Light.h"
 
-struct GLI_tdstLight_
+typedef struct GLI_tdstLight_
 {
     long b_lOnOff;
     long bThisLightIsZBuffered;
@@ -46,6 +46,7 @@ struct GLI_tdstLight_
     MTH_tdxReal xIntensity_Min;
     MTH_tdxReal xIntensity_Max;
     GEO_tdstColor stBackgroundColor;
-};
+}
+GLI_tdstLight;
 
 #endif

@@ -213,8 +213,8 @@ void __cdecl fn_vLightDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObje
 /* 0x00415F50 */
 void __cdecl fn_vLightCopyClone(struct tdstEngineObject_ *_p_stObjectDest, struct tdstEngineObject_ *_p_stObjectSrc)
 {
-    void *p_stLight;
-    void *hLightInSector;
+    GLI_tdstLight *p_stLight;
+    SECT_tdxHandleOfElementLstDNMLights hLightInSector;
 
     p_stLight      = fn_p_stMSLightGetLight(_p_stObjectDest->h_MSLight);
     hLightInSector = fn_hMSLightGetLightNodeInSector(_p_stObjectDest->h_MSLight);

@@ -1138,9 +1138,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
 
     M_EvalNextParameter(&stParam);
     stTextPosition = M_GetSetParam_stVectorValue(&stParam);
-    lPosX = (long)stTextPosition.xX;
-    lPosY = (long)stTextPosition.xY;
-    lPosZ = (long)stTextPosition.xZ;
+    MTH3D_M_vGetVectorElements( &lPosX, &lPosY, &lPosZ, &stTextPosition);
     MTH3D_M_vGetVectorElements( &xxPosX, &xxPosY, &xxPosZ, &stTextPosition);
 
     M_EvalNextParameter(&stParam);

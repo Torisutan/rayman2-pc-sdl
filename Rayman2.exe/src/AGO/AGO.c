@@ -583,7 +583,7 @@ void AddGauge(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num,
 	g_TheGauges[i].EmptyMaterial = EmptyMat;
 	g_TheGauges[i].FullMaterial = FullMat;
 	g_TheGauges[i].Position = V1[2];
-	g_TheGauges[i].Transparency = (long)V2[2];
+	g_TheGauges[i].Transparency = V2[2];
 }
 
 /* 0x004605A0 */
@@ -596,7 +596,7 @@ void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat)
 	g_TheIcones[i].Coords[2] = V2[0];
 	g_TheIcones[i].Coords[3] = V2[1];
 	g_TheIcones[i].Material = Mat;
-	g_TheIcones[i].Transparency = (long)V2[2];
+	g_TheIcones[i].Transparency = V2[2];
 }
 #if defined(RAYMAN2_HIGH_FRAMERATE)
 static void AGO_vRedisplayAllParts(GLD_tdstViewportAttributes *p_stVpt);
@@ -3273,7 +3273,7 @@ void __cdecl JFFTXT_vInit(void)
         g_JFFTXT[i].bFrozenDisplay   = 0;
         g_JFFTXT[i].bWaveEffect      = 0;
         g_JFFTXT[i].bOther           = 0;
-        g_JFFTXT[i].xEffectParameter = 0;
+        g_JFFTXT[i].xEffectParameter=MTH_C_ZERO;
     }
 }
 
@@ -3401,7 +3401,7 @@ void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
                     trsp = MTH_M_xRealToLong(MTH_M_xLongToReal(p->ucTransparency) + g_fTimeDifference * MTH_M_xLongToReal(200));
                     if (trsp >= 255)
                     {
-                        trsp = 255;
+                        trsp = MTH_M_xLongToReal(255);
                         p->bOther &= ~JFFTXT_FADEIN;
                     }
                     p->ucTransparency = (unsigned char)trsp;
@@ -3412,7 +3412,7 @@ void __cdecl JFFTXT_vAffiche(GLD_tdstViewportAttributes *p_stVpt)
                     trsp = MTH_M_xRealToLong(MTH_M_xLongToReal(p->ucTransparency) - g_fTimeDifference * MTH_M_xLongToReal(200));
                     if (trsp <= 0)
                     {
-                        trsp = 0;
+                        trsp = MTH_C_ZERO;
                         p->bOther &= ~JFFTXT_FADEOUT;
                     }
                     p->ucTransparency = (unsigned char)trsp;

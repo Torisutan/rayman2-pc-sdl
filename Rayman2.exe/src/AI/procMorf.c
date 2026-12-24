@@ -212,14 +212,20 @@ tdstNodeInterpret *__cdecl fn_p_stPrepareMorph(
 tdstNodeInterpret *__cdecl fn_p_stStopMorph(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-    enum tdeProcedureId_  eProcId = M_eProcedureIdInterpret(p_stTree-1);
-    tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
+	tdstGetSetParam					stValue;
+	ACP_tdxIndex	                xChannelIndex;
 
-    fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcId), p_SuperObjPerso, &hNewSuperObjPerso);
-    M_EvalNextParameter(&stParam);
-    MOR_fn_xStopMorph(p_SuperObjPerso, (ACP_tdxIndex)M_GetSetParam_lModuleValue(&stParam));
-    return	(p_stTree);
+	enum tdeProcedureId_			eProcId=M_eProcedureIdInterpret(p_stTree-1);
+
+	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
+	fn_vGetUltraOperatorPerso (fn_ucGetProcedureUltraOperator(eProcId),p_SuperObjPerso,&hNewSuperObjPerso);
+
+	M_EvalNextParameter (& stValue);
+	xChannelIndex = M_GetSetParam_lModuleValue (& stValue);
+
+	MOR_fn_xStopMorph(p_SuperObjPerso , xChannelIndex);
+
+	return	(p_stTree);
 }
 
 /* 0x00488100 */

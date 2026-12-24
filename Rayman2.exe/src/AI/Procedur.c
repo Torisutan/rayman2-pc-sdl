@@ -2261,7 +2261,7 @@ tdstNodeInterpret *__cdecl fn_p_stStringProc(
 
         M_EvalNextParameter(&stParam);
     }
-    wAffectedPos = M_GetSetParam_wValue(&stParam);
+    wAffectedPos = M_GetSetParam_lValue(&stParam);
 
     switch (eProcedureId)
     {
@@ -2283,7 +2283,7 @@ tdstNodeInterpret *__cdecl fn_p_stStringProc(
             short wNewCharacter;
 
             M_EvalNextParameter(&stParam);
-            wNewCharacter = M_GetSetParam_wValue(&stParam);
+            wNewCharacter =  M_GetSetParam_lValue(&stParam);
             pszString += wAffectedPos;
             if (eProcedureId == eProc_StringAddChar)
                 memmove(pszString + 1, pszString,
@@ -2797,7 +2797,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 	switch ( eProcedureId )
 	{
 	case eProc_RotateModuleAroundVectorWithOffset:
-		ucChannel = (unsigned char)M_GetSetParam_lModuleValue(&stParam);
+		ucChannel = M_GetSetParam_lModuleValue(&stParam);
 		if ( ucChannel == C_ucUnknownChannel )
 		{
 			return fn_p_stSwapNextParameter(p_stTree);
@@ -2824,7 +2824,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 		break;
 
 	case eProc_RotateModuleAroundVector:
-		ucChannel = (unsigned char)M_GetSetParam_lModuleValue(&stParam);
+		ucChannel = M_GetSetParam_lModuleValue(&stParam);
 		if ( ucChannel == C_ucUnknownChannel )
 		{
 			return fn_p_stSwapNextParameter(p_stTree);
@@ -2859,7 +2859,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 			}
 
 			M_EvalNextParameter(&stParam);
-			ucChannel = (unsigned char)M_GetSetParam_lModuleValue(&stParam);
+			ucChannel = M_GetSetParam_lModuleValue(&stParam);
 			if ( ucChannel == C_ucUnknownChannel )
 			{
 				return fn_p_stSwapNextParameter(p_stTree);
@@ -2884,7 +2884,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 
 	case eProc_ZoomModule:
 
-		ucChannel = (unsigned char)M_GetSetParam_lModuleValue(&stParam);
+		ucChannel = M_GetSetParam_lModuleValue(&stParam);
 		if ( ucChannel == C_ucUnknownChannel )
 		{
 			return fn_p_stSwapNextParameter(p_stTree);
@@ -2906,7 +2906,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 	case eProc_RotateModuleAroundYwithOffset:
 	case eProc_RotateModuleAroundZwithOffset:
 
-		ucChannel = (unsigned char)M_GetSetParam_lModuleValue(&stParam);
+		ucChannel = M_GetSetParam_lModuleValue(&stParam);
 		if ( ucChannel == C_ucUnknownChannel )
 		{
 			return fn_p_stSwapNextParameter(p_stTree);
@@ -2937,7 +2937,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 	case eProc_RotateModuleAroundY:
 	case eProc_RotateModuleAroundZ:
 
-		ucChannel = (unsigned char)M_GetSetParam_lModuleValue(&stParam);
+		ucChannel = M_GetSetParam_lModuleValue(&stParam);
 		if ( ucChannel == C_ucUnknownChannel )
 		{
 			return fn_p_stSwapNextParameter(p_stTree);
@@ -2983,7 +2983,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 		stPositionToReach = M_GetSetParam_stVectorValue(&stParam);
 
 		M_EvalNextParameter(&stParam);
-		bGlobalAxis = (ACP_tdxBool)M_GetSetParam_lValue(&stParam);
+		bGlobalAxis = M_GetSetParam_lValue(&stParam);
 		bTranslationChanged = 1;
 		break;
 
@@ -2996,7 +2996,7 @@ tdstNodeInterpret *__cdecl fn_p_st3DProc(
 			stPositionToReach = M_GetSetParam_stVectorValue(&stParam);
 
 			M_EvalNextParameter(&stParam);
-			ucChannel = (unsigned char)M_GetSetParam_lModuleValue(&stParam);
+			ucChannel = M_GetSetParam_lModuleValue(&stParam);
 			if ( ucChannel == C_ucUnknownChannel )
 			{
 				return fn_p_stSwapNextParameter(p_stTree);
@@ -3338,61 +3338,60 @@ label_UpdateRelativeMatrix:
 tdstNodeInterpret *__cdecl fn_p_stWorldMapProc(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
-    tdstGetSetParam stParam;
-    enum tdeProcedureId_ eProcedureId = M_eProcedureIdInterpret(p_stTree - 1);
+	tdstGetSetParam stParam;
+	enum tdeProcedureId_ eProcedureId = M_eProcedureIdInterpret(p_stTree - 1);
+	switch ( eProcedureId )
+	{
+  case eProc_SetGlobalCounter:
+		M_EvalNextParameter(&stParam);
+		g_stEngineStructure.ucLevelGlobalCounter = M_GetSetParam_ucValue(&stParam);
+	break;
 
-    switch (eProcedureId)
-    {
-    case eProc_SetGlobalCounter:
-        M_EvalNextParameter(&stParam);
-        g_stEngineStructure.ucLevelGlobalCounter = M_GetSetParam_ucValue(&stParam);
-        break;
+	case eProc_GetUsedExitIdentifier:
+		{
 
-    case eProc_GetUsedExitIdentifier:
-    {
-        unsigned char ucVarId;
+			unsigned char ucVarId = M_ucVarIdInterpret(p_stTree);
+			p_stTree ++;
 
-        ucVarId  = (unsigned char)M_ucVarIdInterpret(p_stTree);
-        p_stTree ++;
+			if(g_stEngineStructure.xDemoMode)
+			{
+				g_stEngineStructure.ucPreviousLevel=0;
+				M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucPreviousLevel);
+			}
+			else
 
-        if(g_stEngineStructure.xDemoMode)
-        {
-            g_stEngineStructure.ucPreviousLevel = 0;
-            M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucPreviousLevel);
-        }
-        else
-            M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucPreviousLevel);
+			M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucPreviousLevel);
 
-        ucVarId = fn_ucSetDsgVar(ucVarId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam);
+			ucVarId = fn_ucSetDsgVar(ucVarId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam);
+			ucVarId = M_ucVarIdInterpret(p_stTree);
+			p_stTree ++;
 
-        ucVarId  = (unsigned char)M_ucVarIdInterpret(p_stTree);
-        p_stTree ++;
-        if(g_stEngineStructure.xDemoMode)
-        {
-            g_stEngineStructure.ucExitIdToQuitPrevLevel=0;
-            M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucExitIdToQuitPrevLevel);
-        }
-        else
-        M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucExitIdToQuitPrevLevel);
+			if(g_stEngineStructure.xDemoMode)
+			{
+				g_stEngineStructure.ucExitIdToQuitPrevLevel=0;
+				M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucExitIdToQuitPrevLevel);
+			}
+			else
+			M_Full_GetSetParam_Integer(&stParam, g_stEngineStructure.ucExitIdToQuitPrevLevel);
 
-        ucVarId = fn_ucSetDsgVar(ucVarId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam);
-    }
-    break;
+			ucVarId = fn_ucSetDsgVar(ucVarId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), &stParam);
+		}
+		break;
 
-    case eProc_SetUsedExitIdentifier:
-        M_EvalNextParameter(&stParam);
-        if(!g_stEngineStructure.xDemoMode)
-            g_stEngineStructure.ucPreviousLevel = M_GetSetParam_ucValue(&stParam);
+	case eProc_SetUsedExitIdentifier:
+		M_EvalNextParameter(&stParam);
+		if(!g_stEngineStructure.xDemoMode)
+			g_stEngineStructure.ucPreviousLevel = M_GetSetParam_ucValue(&stParam);
 
-        M_EvalNextParameter(&stParam);
-        if(!g_stEngineStructure.xDemoMode)
-            g_stEngineStructure.ucExitIdToQuitPrevLevel = M_GetSetParam_ucValue(&stParam);
-        break;
+		M_EvalNextParameter(&stParam);
+		if(!g_stEngineStructure.xDemoMode)
+			g_stEngineStructure.ucExitIdToQuitPrevLevel = M_GetSetParam_ucValue(&stParam);
+		break;
 
-    default:
-        break;
-    }
-    return p_stTree;
+	default:
+		break;
+	}
+	return p_stTree;
 }
 
 /* 0x0046BC60 */
@@ -5088,7 +5087,7 @@ tdstNodeInterpret *__cdecl fn_p_stSetComputationFrequency(
     fn_vGetUltraOperatorPerso(fn_ucGetProcedureUltraOperator(eProcedureId), p_SuperObjPerso, &hPerso);
 
     M_EvalNextParameter(&stParam);
-    ucFrequency = M_GetSetParam_ucValue(&stParam);
+    ucFrequency = M_GetSetParam_lValue( &stParam );
 
     switch (eProcedureId)
     {
