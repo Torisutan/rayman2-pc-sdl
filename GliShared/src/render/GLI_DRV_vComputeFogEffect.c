@@ -3,7 +3,7 @@
 #include "GEO.h"
 
 /* 0x10008c50 */
-__declspec(dllexport) void __cdecl GLI_DRV_vComputeFogEffect(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
+void __cdecl GLI_DRV_vComputeFogEffect(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
 {
     GLI_tdstAligned3DVector *vertex;
     GLI_tdstAligned3DVector *end;

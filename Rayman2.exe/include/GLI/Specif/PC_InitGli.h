@@ -4,6 +4,5 @@
 /* 0x00421810 */
 extern long g_lGliInit;
 
-extern long (__cdecl *GLI_g_pfn_SetCommonData)(char const *, void *);
 
 #endif

@@ -1,9 +1,9 @@
 /*
  ----------------------------------------------------------------------------------------
-  GLI_HwShared.h : what the hardware branches of the renderer modules without Direct3D share
+  GLI_HwShared.h : what the hardware branches of the renderer drivers share
   (hw_shared.c): the vertices of a resident element as the shaders read them, and the free
   ranges of a buffer holding many elements. Device-independent: the OpenGL and Vulkan
-  drivers compile the same file, so both make the same vertices.
+  drivers use the same code, so both make the same vertices.
  ----------------------------------------------------------------------------------------
  */
 #ifndef GLI_HWSHARED_H

@@ -282,7 +282,6 @@ long __cdecl SECT_fn_lMovingLightIndex(struct GLI_tdstLight_ *hLight)
    camera: the nearest the camera, with shadows on (GLI_fn_vHwSetPointShadows) */
 static void SECT_fn_vSendPointShadows(long _lNbLights)
 {
-#if defined(USE_GLI_HW)
 	MTH_tdxReal	a_a4_xLight[GLI_C_lHwNbPointShadows][4], a_xNear[GLI_C_lHwNbPointShadows];
 	long		lLight;
 
@@ -299,9 +298,6 @@ static void SECT_fn_vSendPointShadows(long _lNbLights)
 		a_xNear[lLight] = gs_a_stMovingLight[lLight].xNear;
 	}
 	GLI_fn_vHwSetPointShadows(_lNbLights, &a_a4_xLight[0][0], a_xNear);
-#else /* USE_GLI_HW */
-	(void)_lNbLights;
-#endif /* USE_GLI_HW */
 }
 
 /* Before an actor's send: the texture selected so far */

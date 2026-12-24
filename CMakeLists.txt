@@ -14,13 +14,13 @@
 # SDL3 (window, events, input, timers, sound output) comes from vcpkg in manifest mode (vcpkg.json):
 #   -DVCPKG_TARGET_TRIPLET=x86-windows -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 #
-# Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): the SDL backend, the sound drivers linked in and
-# the OpenGL 3.3 renderer module; SDL3 from the system (libsdl3-dev:i386):
+# Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): the sound drivers linked in; SDL3 from the system
+# (libsdl3-dev:i386):
 #   cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
-#         -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON
+#         -DR2_SND_LINKED=ON
 #   cmake --build build-linux
 cmake_minimum_required(VERSION 3.20)
-option(R2_GLI_VK "Build the Vulkan renderer driver module (DLL/GliVKvf.dll)" OFF)
+option(R2_GLI_VK "Vulkan renderer beside the OpenGL one (USE_GLI_VK; ubi.ini GLI_DllFile=GliVK)" OFF)
 if(R2_GLI_VK)
   # Read by the vcpkg toolchain at project(): SDL3 with its Vulkan surfaces (manifest feature "vulkan")
   list(APPEND VCPKG_MANIFEST_FEATURES vulkan)
@@ -125,19 +125,16 @@ endforeach()
 
 # ---- Linux: the configuration it builds, and its files ------------------------------------------
 # One configuration (docs/PLAN.md Phase 5 step 8): window, input, timers and sound output through
-# SDL; the sound drivers linked in (no driver DLLs); the OpenGL 3.3 renderer module, the only
-# renderer without Direct3D. The target prefix Linux_Precomp.h comes first in every file (exe and
-# both driver kinds), as the console projects of the original engine structure include theirs.
+# SDL; the sound drivers linked in (no driver DLLs). The target prefix Linux_Precomp.h comes first
+# in every file (exe and both driver kinds), as the console projects of the original engine structure include theirs.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # (checked here, before the options below get their Windows defaults)
-  if(NOT R2_SND_LINKED OR NOT R2_GLI_GL3)
-    message(FATAL_ERROR "Linux builds with -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON")
+  if(NOT R2_SND_LINKED)
+    message(FATAL_ERROR "Linux builds with -DR2_SND_LINKED=ON")
   endif()
   set(R2_TARGET_PREFIX -include ${R2_DIR}/include/Linux_Precomp.h)
-  # The Linux target's C runtime names and Windows paths (LDR/Specif/u_script.h, u_files.h) and the
-  # renderer module loader (GLI/GLI_linkdrv.c, SDL_LoadObject).
-  list(APPEND R2_SOURCES ${R2_DIR}/src/LDR/Specif/U_script.c ${R2_DIR}/src/LDR/Specif/U_files.c
-    ${R2_DIR}/src/GLI/GLI_linkdrv.c)
+  # The Linux target's C runtime names and Windows paths (LDR/Specif/u_script.h, u_files.h).
+  list(APPEND R2_SOURCES ${R2_DIR}/src/LDR/Specif/U_script.c ${R2_DIR}/src/LDR/Specif/U_files.c)
   # The sound drivers spell some includes with a backslash (SND\snddef.h, the original's form): a
   # forwarder per name, generated (no such file name on Windows).
   set(R2_FWD_DIR ${CMAKE_BINARY_DIR}/linux_fwd)
@@ -167,13 +164,12 @@ list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/GAM_langonce.c
 # Gamepad rumble: the Dreamcast's vibration request as a script procedure (GAM/Specif/Rumble.c),
 # sent to the SDL gamepads (INO/INO_rumble.h); docs/PLAN.md "Gamepad rumble".
 list(APPEND R2_SOURCES ${R2_DIR}/src/GAM/Specif/Rumble.c)
-# The hardware transform-and-lighting branch of GLI (GLI/GLI_hwdrv.c): the entry points beside the
-# 42 bound when the driver offers them (the Vulkan module); DX6 and GL3 bind none. docs/PLAN.md
-# "Vulkan renderer".
-option(R2_GLI_HW "GLI hardware transform-and-lighting branch, bound from a driver that offers it (USE_GLI_HW, docs/PLAN.md Vulkan renderer)" ON)
-if(R2_GLI_HW)
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_hwdrv.c)
-  list(APPEND R2_FORK_DEFINES USE_GLI_HW)
+# The renderer drivers' list (GLI/Specif/GLI_Drivers.c) and the hardware transform-and-lighting
+# branch of GLI, taken when the bound driver offers it (GLI/GLI_hwdrv.c); docs/PLAN.md "Vulkan
+# renderer".
+list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/Specif/GLI_Drivers.c ${R2_DIR}/src/GLI/GLI_hwdrv.c)
+if(R2_GLI_VK)
+  list(APPEND R2_FORK_DEFINES USE_GLI_VK)
 endif()
 # Reading the Dreamcast data (DCDATA/ from the player's own disc): work in progress, so far the
 # texture decoder (GLI/GLI_pvr.c, checked by tools/dc_tex_check.py) and the walk that finds the
@@ -356,29 +352,44 @@ list(APPEND R2_SOURCES ${R2_DIR}/src/IPT/Specif/sdl_ipt.c)
 list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/sdl_mmg.c)
 list(APPEND R2_SOURCES ${R2_DIR}/src/ERM/sdl_erm.c)
 list(APPEND R2_SOURCES ${R2_DIR}/src/SND/sdl_snd.c)
-# OpenGL 3.3 renderer driver module (GliGL3vf.dll/, docs/PLAN.md "OpenGL driver"): built into
-# DLL/ beside the exe; ubi.ini GLI_DllFile=GliGL3 selects it. Needs SDL3 as
-# a shared library (triplet x86-windows), which the exe and the driver share.
-option(R2_GLI_GL3 "Build the OpenGL 3.3 renderer driver module (DLL/GliGL3vf.dll)" OFF)
-if(R2_GLI_GL3)
-  if(NOT TARGET SDL3::SDL3-shared)
-    message(FATAL_ERROR "R2_GLI_GL3 needs SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
+# The renderer drivers, static libraries linked into the exe (docs/PLAN.md "OpenGL driver",
+# "Vulkan renderer"): GliShared, OpenGL 3.3, and Vulkan 1.3 when asked for. All compile with the
+# exe's forms and target macros.
+function(r2_renderer_library name)
+  set_target_properties(${name} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+  target_include_directories(${name} PUBLIC ${CMAKE_SOURCE_DIR}/GliShared/include)
+  target_include_directories(${name} PRIVATE ${R2_DIR}/include)
+  target_compile_definitions(${name} PRIVATE inline=__inline)
+  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    # WIDE_POINTERS: group macro of the 64-bit targets (docs/PLAN.md "Platform macros")
+    target_compile_definitions(${name} PRIVATE WIDE_POINTERS)
   endif()
-  add_subdirectory(GliGL3vf.dll)
-endif()
-# Vulkan renderer driver module (GliVKvf.dll/, docs/PLAN.md "Vulkan renderer"): GL3's form on
-# Vulkan 1.3, ubi.ini GLI_DllFile=GliVK. Same needs as the OpenGL module, plus the Vulkan headers
-# and glslc (the Vulkan SDK, or the system's packages).
+  if(WIN32)
+    target_compile_definitions(${name} PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+      # WIN64: the Windows x64 target macro beside WIN32 (docs/PLAN.md "Platform macros")
+      target_compile_definitions(${name} PRIVATE WIN64)
+    endif()
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_compile_definitions(${name} PRIVATE LINUX)
+  endif()
+  target_compile_options(${name} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS}
+    ${R2_TARGET_PREFIX})
+  target_link_libraries(${name} PUBLIC SDL3::SDL3)
+  if(R2_PROFILER)
+    # the PRF chronos of the device layer (Rayman2.exe/include/PRF.h)
+    target_compile_definitions(${name} PRIVATE USE_PROFILER)
+    target_link_libraries(${name} PRIVATE TracyClient)
+  endif()
+endfunction()
+add_subdirectory(GliShared)
+add_subdirectory(GliGL3vf.dll)
 if(R2_GLI_VK)
-  if(NOT TARGET SDL3::SDL3-shared)
-    message(FATAL_ERROR "R2_GLI_VK needs SDL3 as a shared library (-DVCPKG_TARGET_TRIPLET=x86-windows)")
-  endif()
   add_subdirectory(GliVKvf.dll)
 endif()
 
 add_executable(Rayman2 WIN32 ${R2_SOURCES} ${R2_RC} ${R2_ICO})
-# <build>/<configuration>/ on every generator (Visual Studio's default; Ninja's is <build>/), with the
-# driver modules' DLL/ beside it
+# <build>/<configuration>/ on every generator (Visual Studio's default; Ninja's is <build>/)
 set_target_properties(Rayman2 PROPERTIES OUTPUT_NAME Rayman2 MSVC_RUNTIME_LIBRARY MultiThreadedDLL
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/$<CONFIG>)
 target_include_directories(Rayman2 PRIVATE ${R2_DIR}/include
@@ -452,7 +463,10 @@ endif()
 if(R2_PROFILER)
   target_link_libraries(Rayman2 PRIVATE TracyClient)
 endif()
-target_link_libraries(Rayman2 PRIVATE SDL3::SDL3)
+target_link_libraries(Rayman2 PRIVATE GliGL3vf SDL3::SDL3)
+if(R2_GLI_VK)
+  target_link_libraries(Rayman2 PRIVATE GliVKvf)
+endif()
 if(TARGET WAVMWBVR)
   target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
   if(R2_PROFILER)

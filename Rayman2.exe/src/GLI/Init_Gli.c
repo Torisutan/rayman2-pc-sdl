@@ -28,16 +28,10 @@
 #include <string.h>
 
 #include "GLI/Specif/PC_DllInterface.h"
-#ifdef USE_GLI_HW
-#include "GLI/GLI_hwdrv.h"
-#endif /* USE_GLI_HW */
+#include "GLI/Specif/GLI_Drivers.h"
 /* 0x00504840 */
 void (*GLI_DRV_g_xInitDriver)(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth,
     unsigned long ulHeight, unsigned long ulBpp);   /* 0x00504840 */
-
-typedef long (__cdecl *pfn_SetCommonData_t)(char const *, void *);
-
-pfn_SetCommonData_t GLI_g_pfn_SetCommonData;
 
 struct GLI_tdstInternalGlobalValuesFor3dEngine_ *GLI_BIG_GLOBALS;   /* 0x005036AC */
 
@@ -103,7 +97,7 @@ void __cdecl GLI_xInitGli(void)
         GLI_BIG_GLOBALS->lDisplayMenuIsDetected = 0;
         GLI_BIG_GLOBALS->xGlobalAlpha           = 0.0f;
 
-        GLI_g_pfn_SetCommonData("GliBigGlobals", GLI_BIG_GLOBALS);
+        GLI_DRV_lSetCommonData("GliBigGlobals", GLI_BIG_GLOBALS);
 
         GLI_xCreateMaterial( &gs_hDefaultMaterial );
         GLI_vIniTextRead();

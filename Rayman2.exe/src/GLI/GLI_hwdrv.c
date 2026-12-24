@@ -1,23 +1,23 @@
 /*
  =======================================================================================
   Name        : GLI_hwdrv.c
-  Description : The hardware transform-and-lighting branch of GLI (USE_GLI_HW): binding
+  Description : The hardware transform-and-lighting branch of GLI: binding
                 the entry points of a driver that offers it (GLI/hwdrv_st.h)
 
   The original engine structure draws objects in one of two forms chosen at compile time:
   the PC branch transforms and lights every vertex on the CPU and hands screen vertices to
   the driver; the console branch sends matrices, lights and materials to the graphics chip
   and draws elements converted at load. Here both forms are in the exe and the bound
-  driver chooses: DX6 offers only the PC branch's 42 entry points, the GL3 and Vulkan
-  drivers also the hardware ones (docs/PLAN.md "Vulkan renderer").
+  driver chooses: its table (GLI/Specif/GLI_Drivers.h) has the hardware entry points or not
+  (docs/PLAN.md "Vulkan renderer").
  =======================================================================================
  */
-#ifdef USE_GLI_HW
 
 #if defined(WIN32)
 #include <windows.h>
 #endif /* WIN32 */
 #include "GLI/Specif/PC_DllInterface.h"
+#include "GLI/Specif/GLI_Drivers.h"
 #include "GLI/GLI_hwdrv.h"
 #ifdef RAYMAN2_WIDE_LEVELS
 #include "GLI/GLI_BigGlobals.h"
@@ -50,7 +50,7 @@ void (__cdecl *GLI_DRV_g_vSetObjectMatrix)(const GLI_tdstHwObject *p_stObject);
 void (__cdecl *GLI_DRV_g_vSetObjectLights)(long lNbLights, const GLI_tdstHwObjectLight *d_stLight);
 long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwElement hElement, long lMaterial,
                                                      const GLI_tdstHwDraw *p_stDraw);
-/* optional (hwdrv_st.h): NULL when the driver does not export it */
+/* optional (hwdrv_st.h): NULL when the driver does not have it */
 long (__cdecl *GLI_DRV_g_xSendElementMorphTriangles)(GLI_tdxHandleToHwElement hStart, GLI_tdxHandleToHwElement hEnd,
                                                    MTH_tdxReal xRatio, long lMaterial, const GLI_tdstHwDraw *p_stDraw);
 
@@ -63,86 +63,25 @@ static MTH_tdxReal GLI_gs_a_xHwPointShadowNear[GLI_C_lHwNbPointShadows];
 static void GLI_fn_vForgetTwins(void);
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-/* One hardware entry point: its exported name and the engine's slot */
-typedef struct GLI_tdstHwProc_
+void GLI_fn_vBindHardwareDriver(const struct GLI_tdstDriver_ *p_stDriver)
 {
-    const char  *szName;
-    void        **pp_vSlot;
-} GLI_tdstHwProc;
-
-#define GLI_M_HwProc(Name)  { "GLI_DRV_" #Name, (void **)&GLI_DRV_g_##Name }
-
-static const GLI_tdstHwProc GLI_gs_a_stHwProcs[] =
-{
-    GLI_M_HwProc(xLoadElementIndexedTriangles),
-    GLI_M_HwProc(vFreeElement),
-    GLI_M_HwProc(vSetMaterial),
-    GLI_M_HwProc(vFreeMaterials),
-    GLI_M_HwProc(vSetCamera),
-    GLI_M_HwProc(vSetLights),
-    GLI_M_HwProc(vSetObjectMatrix),
-    GLI_M_HwProc(vSetObjectLights),
-    GLI_M_HwProc(xSendElementIndexedTriangles)
-};
-
-/* the optional ones, bound when exported */
-static const GLI_tdstHwProc GLI_gs_a_stHwOptionalProcs[] =
-{
-    GLI_M_HwProc(xSendElementMorphTriangles)
-};
-
-#undef GLI_M_HwProc
-
-#define GLI_C_lNbHwProcs    ((long)(sizeof(GLI_gs_a_stHwProcs) / sizeof(GLI_gs_a_stHwProcs[0])))
-#define GLI_C_lNbHwOptionalProcs ((long)(sizeof(GLI_gs_a_stHwOptionalProcs) / sizeof(GLI_gs_a_stHwOptionalProcs[0])))
-
-static void GLI_fn_vUnbindHardwareDriver(void)
-{
-    long lProc;
-
-    for ( lProc = 0 ; lProc < GLI_C_lNbHwProcs ; lProc++ )
-        *GLI_gs_a_stHwProcs[lProc].pp_vSlot = NULL;
-    for ( lProc = 0 ; lProc < GLI_C_lNbHwOptionalProcs ; lProc++ )
-        *GLI_gs_a_stHwOptionalProcs[lProc].pp_vSlot = NULL;
-    GLI_gs_lHardwareDriver = 0;
 #ifdef RAYMAN2_WIDE_LEVELS
     /* the twins were the previous driver's */
     GLI_fn_vForgetTwins();
 #endif /* RAYMAN2_WIDE_LEVELS */
-}
-
-void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver)
-{
-    long (__cdecl *p_fn_lGetDllInfo)(char const *, void *);
-    long lVersion;
-    long lProc;
-
-    GLI_fn_vUnbindHardwareDriver();
-    if ( hDriver == NULL )
-        return;
-
-    /* the announcement: a driver that does not know the name answers 0 and writes nothing */
-    p_fn_lGetDllInfo = (long (__cdecl *)(char const *, void *))GLI_PC_M_pfnGetDriverProc(hDriver, "GLI_DRV_lGetDllInfo");
-    lVersion = 0;
-    if ( p_fn_lGetDllInfo == NULL || !p_fn_lGetDllInfo("Hardware", &lVersion) || lVersion != GLI_C_lHardwareVersion )
-        return;
-
-    for ( lProc = 0 ; lProc < GLI_C_lNbHwProcs ; lProc++ )
-    {
-        void *p_vProc = (void *)GLI_PC_M_pfnGetDriverProc(hDriver, GLI_gs_a_stHwProcs[lProc].szName);
-
-        if ( p_vProc == NULL )
-        {
-            SDL_Log("GLI: the driver announces the hardware branch without %s: not bound", GLI_gs_a_stHwProcs[lProc].szName);
-            GLI_fn_vUnbindHardwareDriver();
-            return;
-        }
-        *GLI_gs_a_stHwProcs[lProc].pp_vSlot = p_vProc;
-    }
-    for ( lProc = 0 ; lProc < GLI_C_lNbHwOptionalProcs ; lProc++ )
-        *GLI_gs_a_stHwOptionalProcs[lProc].pp_vSlot = (void *)GLI_PC_M_pfnGetDriverProc(hDriver, GLI_gs_a_stHwOptionalProcs[lProc].szName);
-    GLI_gs_lHardwareDriver = 1;
-    SDL_Log("GLI: hardware branch bound (version %ld)", lVersion);
+    GLI_DRV_g_xLoadElementIndexedTriangles = p_stDriver->xLoadElementIndexedTriangles;
+    GLI_DRV_g_vFreeElement = p_stDriver->vFreeElement;
+    GLI_DRV_g_vSetMaterial = p_stDriver->vSetMaterial;
+    GLI_DRV_g_vFreeMaterials = p_stDriver->vFreeMaterials;
+    GLI_DRV_g_vSetCamera = p_stDriver->vSetCamera;
+    GLI_DRV_g_vSetLights = p_stDriver->vSetLights;
+    GLI_DRV_g_vSetObjectMatrix = p_stDriver->vSetObjectMatrix;
+    GLI_DRV_g_vSetObjectLights = p_stDriver->vSetObjectLights;
+    GLI_DRV_g_xSendElementIndexedTriangles = p_stDriver->xSendElementIndexedTriangles;
+    GLI_DRV_g_xSendElementMorphTriangles = p_stDriver->xSendElementMorphTriangles;
+    GLI_gs_lHardwareDriver = (p_stDriver->xSendElementIndexedTriangles != NULL);
+    if ( GLI_gs_lHardwareDriver )
+        SDL_Log("GLI: hardware branch bound");
 }
 
 void GLI_fn_vHwSetShadowCaster(long bCaster)
@@ -815,4 +754,3 @@ long GLI_fn_bHwSendElement(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_st
 }
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-#endif /* USE_GLI_HW */

@@ -2,13 +2,12 @@
 /*
  =======================================================================================
   Name        : GLI_hwdrv.h
-  Description : The hardware transform-and-lighting branch of GLI (USE_GLI_HW): the
+  Description : The hardware transform-and-lighting branch of GLI: the
                 entry points of the bound driver when it offers them (GLI/hwdrv_st.h).
                 The engine's side: GLI_fnl_InitDll binds them, the draws ask
                 GLI_fn_lIsHardwareDriver before taking the branch.
  =======================================================================================
  */
-#ifdef USE_GLI_HW
 
 #include "GLI/hwdrv_st.h"
 
@@ -25,13 +24,11 @@ extern long (__cdecl *GLI_DRV_g_xSendElementIndexedTriangles)(GLI_tdxHandleToHwE
 
 /**********************************************************************************************/
 /* Name: GLI_fn_vBindHardwareDriver */
-/* Goal: Bind the hardware entry points of the driver GLI_fnl_InitDll loaded: all of them when */
-/*       it answers "Hardware" with GLI_C_lHardwareVersion and exports each, else none */
+/* Goal: Bind the hardware entry points of the driver's table (GLI/Specif/GLI_Drivers.h); none */
+/*       when the table has none */
 /**********************************************************************************************/
-#ifdef GLI_tdhDriver
-/* (where GLI/Specif/PC_DllInterface.h names the driver type: the binding code) */
-void GLI_fn_vBindHardwareDriver(GLI_tdhDriver hDriver);
-#endif /* GLI_tdhDriver */
+struct GLI_tdstDriver_;
+void GLI_fn_vBindHardwareDriver(const struct GLI_tdstDriver_ *p_stDriver);
 
 /**********************************************************************************************/
 /* Name: GLI_fn_lIsHardwareDriver */
@@ -112,4 +109,3 @@ void GLI_fn_vHwSetMorph(GEO_tdstGeometricObject *p_stMorph, GEO_tdstGeometricObj
                         GEO_tdstGeometricObject *p_stEnd, MTH_tdxReal xRatio);
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-#endif /* USE_GLI_HW */

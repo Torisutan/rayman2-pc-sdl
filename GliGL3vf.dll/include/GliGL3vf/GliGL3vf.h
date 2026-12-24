@@ -2,11 +2,11 @@
  ----------------------------------------------------------------------------------------
   GliGL3vf.h : the OpenGL 3.3 (core profile) renderer driver.
 
-  A driver module beside the Direct3D 6 one, with the same entry points (GLI_DRV_*, bound
-  by name by GLI_fnl_InitDll). It compiles the Direct3D 6 driver's device-independent files
-  (clip pipeline, render states, texture formats and costs, common functions and data) and
-  supplies the device layer they call: device creation and reset, flips, clears, texture
-  download and the four device calls of GliDX6vf_State.h (GLI_DRV_M_*, USE_GLI_GL branch).
+  Linked into the exe; its entry points are in the table GLI_g_stDriverGL3
+  (GLI/Specif/GLI_Drivers.h). GliShared/ has what the drivers share (clip pipeline, render
+  states, texture formats and costs, common functions and data); this folder is the device
+  layer: device creation and reset, flips, clears, texture download and the device calls of
+  GliDX6vf_State.h (GLI_DRV_M_*).
   The window and the GL context come from SDL, on the window GAM/sdl_main.c owns.
  ----------------------------------------------------------------------------------------
  */
@@ -19,6 +19,7 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 #include "GLI/Specif/PC_DevInfo.h"
+#include "GLI/hwdrv_st.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -232,24 +233,24 @@ typedef struct GLI_tdstGLTexture_
 } GLI_tdstGLTexture;
 
 /* ---- Device (ogl_dev.c) ------------------------------------------------------------- */
-extern void *GLI_g_p_stSDLWindow;       /* the SDL window the context renders to */
+extern void *GLI_GL3_g_p_stSDLWindow;       /* the SDL window the context renders to */
 extern void *GLI_g_hGLContext;          /* the GL context */
 extern long  GLI_g_lDrawableWidth;      /* size of the drawable, in pixels */
 extern long  GLI_g_lDrawableHeight;
 
 long __cdecl GLI_fn_bCreateGLContext(HWND hWnd);
-long __cdecl GLI_fn_bSetFullscreenMode(long lWidth, long lHeight);
-void __cdecl GLI_fn_vPrepareFullscreenShow(long lWidth, long lHeight);
+long __cdecl GLI_GL3_fn_bSetFullscreenMode(long lWidth, long lHeight);
+void __cdecl GLI_GL3_fn_vPrepareFullscreenShow(long lWidth, long lHeight);
 void __cdecl GLI_fn_vDestroyGLContext(void);
-void __cdecl GLI_fn_vSwapBuffers(long bSynchro);
+void __cdecl GLI_GL3_fn_vSwapBuffers(long bSynchro);
 
 /* ---- Rendering (ogl_draw.c) ---------------------------------------------------------- */
-long __cdecl GLI_fn_bInitRenderer(void);
-void __cdecl GLI_fn_vCloseRenderer(void);
-void __cdecl GLI_fn_vResetRenderStates(void);
-void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDrawableWidth, long lDrawableHeight);
-void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor);
-void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
+long __cdecl GLI_GL3_fn_bInitRenderer(void);
+void __cdecl GLI_GL3_fn_vCloseRenderer(void);
+void __cdecl GLI_GL3_fn_vResetRenderStates(void);
+void __cdecl GLI_GL3_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDrawableWidth, long lDrawableHeight);
+void __cdecl GLI_GL3_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor);
+void __cdecl GLI_GL3_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom);
 /* the frame's target: the window, or with the tone map a floating-point picture (made or
    dropped as the engine asks), bound for the frame's draws */
@@ -259,28 +260,62 @@ void __cdecl GLI_fn_vBindFrameTarget(void);
 void __cdecl GLI_fn_vToneMap(void);
 /* ---- Hardware branch (ogl_hw.c) ----------------------------------------------------- */
 /* the elements made since the last report, in the log (at the frame's beginning) */
-void __cdecl GLI_fn_vReportHwElements(void);
+void __cdecl GLI_GL3_fn_vReportHwElements(void);
 /* the context goes: the elements' buffers with it */
-void __cdecl GLI_fn_vCloseHwElements(void);
+void __cdecl GLI_GL3_fn_vCloseHwElements(void);
 /* a resident element's draw under the PC branch's states (ogl_draw.c), kept back with the PC
    branch's draws (GLI_fn_vFlushDraws draws both); 0: not drawn */
-long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
+long __cdecl GLI_GL3_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
                                    GLuint uiEndBuffer, GLintptr ulEndVertexOffset, uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
                                    const float *a4_xClipWindow, const float *a4_xSphere, long bCaster);
 /* the frame's view of the drawn actors' shadow map (the engine's, with the camera: world to
    x, y in [-1, 1] and depth in [0, 1]; a16_xShadow[15] 0: no map) */
-void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow);
+void __cdecl GLI_GL3_fn_vSetShadowView(const float *a16_xShadow);
 /* the moving lights that cast shadows by a map of their own (the engine's, with the camera:
    GLI_C_lHwNbPointShadows of world position and far radius, far 0: none; their near radius) */
-void __cdecl GLI_fn_vSetPointShadows(const float *a_xLights, const float *a_xNear);
+void __cdecl GLI_GL3_fn_vSetPointShadows(const float *a_xLights, const float *a_xNear);
 
-/* the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with some of its rows replaced */
-long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
+/* the bitmap last drawn by GLI_GL3_fn_vDrawBitmap drawn again with some of its rows replaced */
+long __cdecl GLI_GL3_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
                                     long lFirstRow, long lNbRows,
                                     long lLeft, long lTop, long lRight, long lBottom);
 /* the draws kept back for one batch, to GL now; then the GL states are known again only after
    the next full apply (bInvalidate: something outside the device states changed GL state) */
 void __cdecl GLI_fn_vFlushDraws(long bInvalidate);
+
+/* ---- Entry points (GLI_g_stDriverGL3, ogl_drv.c) and what the shared files call ---- */
+void __cdecl GLI_GL3_DRV_xInitDriver(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth, unsigned long ulHeight, unsigned long ulBpp);
+long __cdecl GLI_GL3_DRV_fnl_EnumModes(char *szDriverName, char *szDeviceName);
+int __cdecl GLI_GL3_DRV_bLockDevice(void **pp_vVirtualScreen, long *p_lPitch);
+int __cdecl GLI_GL3_DRV_bUnlockDevice(void);
+void __cdecl GLI_GL3_DRV_vPrepareForGliFullScreen(void *hWnd);
+void __cdecl GLI_GL3_DRV_vReadaptDisplay(void);
+int __cdecl GLI_GL3_DRV_bBeginScene(void);
+int __cdecl GLI_GL3_DRV_bEndScene(void);
+void __cdecl GLI_GL3_DRV_vFlipDevice(void);
+void __cdecl GLI_GL3_DRV_vFlipDeviceWithSyncro(void);
+void __cdecl GLI_GL3_DRV_vClearDevice(int bZBuffer, int bColorBuffer, unsigned long ulColor);
+void __cdecl GLI_GL3_DRV_vWrite16bBitmapToBackBuffer(void *p_vSourceBuffer, long lWidth, long lHeight, long lLeft, long lTop, long lRight, long lBottom);
+void __cdecl GLI_GL3_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading);
+void __cdecl GLI_GL3_DRV_vUnLoadTextures(void);
+GLI_tdxHandleToHwElement __cdecl GLI_GL3_DRV_xLoadElementIndexedTriangles(const GLI_tdstHwElementDesc *p_stElement);
+void __cdecl GLI_GL3_DRV_vFreeElement(GLI_tdxHandleToHwElement hElement);
+void __cdecl GLI_GL3_DRV_vSetMaterial(long lIndex, const GLI_tdstHwMaterial *p_stMaterial);
+void __cdecl GLI_GL3_DRV_vFreeMaterials(void);
+void __cdecl GLI_GL3_DRV_vSetCamera(const GLI_tdstHwCamera *p_stCamera);
+void __cdecl GLI_GL3_DRV_vSetLights(long lNbLights, const GLI_tdstHwLight *d_stLight);
+void __cdecl GLI_GL3_DRV_vSetObjectMatrix(const GLI_tdstHwObject *p_stObject);
+void __cdecl GLI_GL3_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObjectLight *d_stLight);
+long __cdecl GLI_GL3_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial, const GLI_tdstHwDraw *p_stDraw);
+long __cdecl GLI_GL3_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart, GLI_tdxHandleToHwElement hEnd,
+                                                    float xRatio, long lMaterial, const GLI_tdstHwDraw *p_stDraw);
+int __cdecl GLI_GL3_CreateOrResetDevice(HWND hwnd, BOOL fullscreen, LONG width, LONG height, LONG bpp);
+int __cdecl GLI_GL3_ReleaseDeviceObjects(int releaseDirectDraw);
+int __cdecl GLI_GL3_DestroyOrCleanupDevice(void);
+void __cdecl GLI_GL3_fn_vSetRenderState(DWORD ulState, DWORD ulValue);
+void __cdecl GLI_GL3_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue);
+void __cdecl GLI_GL3_fn_vSetTexture(DWORD ulStage, void *p_vTexture);
+void __cdecl GLI_GL3_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags);
 
 #ifdef __cplusplus
 }

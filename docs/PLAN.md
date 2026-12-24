@@ -52,7 +52,10 @@ programs byte-identical; the others must leave the full run unchanged. Packages,
    (debug checks, product variants, other compilers) went with them. 64-bit builds take the wide
    level loaders without an option; `RAYMAN2_WIDE_LEVELS` stays one on 32-bit
    targets.
-4. DirectX 6 and the Win32 backends retire; the renderers are linked in and switchable.
+4. DirectX 6 and the Win32 backends retire (done 24.12.2026); the renderers are linked into the exe,
+   each a table of entry points in `GLI/Specif/GLI_Drivers.c` (done 24.12.2026; `USE_GLI_DX6`,
+   `USE_GLI_GL`, `USE_GLI_HW`, `GLI_linkdrv` and the driver modules below are history), then
+   switchable while the game runs.
 5. SDL called directly, one sound backend, strict warnings as errors on every target.
 
 ## Phases
@@ -2002,9 +2005,7 @@ its condition.
 | `WIIU` | target | Wii U |
 | `GAMECONSOLE` | group | any console: `snddef.h`'s list plus `PSP` and `WIIU`. Not `LINUX`/`OSX`: no console, no Win32; they get their own branch before the original's `!GAMECONSOLE \|\| WIN32` tests (Phase 5 step 8, "SND fences") |
 | `USE_SDL` | backend | window, events, input, audio output and timers through SDL (SDL3; SDL2 on `WIIU`), on any target that takes it (Windows too, to compare against the Win32 path) |
-| `USE_GLI_DX6` | renderer | Direct3D 6 driver linked in (`GLI_DllFile=GliDX6`; CMake `R2_GLI_DX6`) |
-| `USE_GLI_GL` | renderer | the OpenGL and Vulkan drivers: set when compiling them (the shared Direct3D 6 files take the branch of `GLI_DRV_M_*` that calls the module's `GLI_fn_v*`); in the exe only on a target without driver modules, where it is linked in (desktops load `GliGL3`, ... as modules) |
-| `USE_GLI_HW` | renderer | the GLI hardware transform-and-lighting branch (`GLI/GLI_hwdrv.c`): its entry points bound from a driver that answers "Hardware" and exports them all (CMake `R2_GLI_HW`, on); added 10.12.2026 |
+| `USE_GLI_VK` | renderer | the Vulkan driver linked in beside the OpenGL one (`GLI_DllFile=GliVK`; CMake `R2_GLI_VK`); OpenGL is always there |
 | `USE_GLI_GX2` | renderer | Wii U driver linked in (`GliGX2`) |
 | `USE_GLI_GU` | renderer | PSP driver linked in (`GliGU`) |
 | `OPTIMIZED_FOR_PC_FLOATS_WITH_ASM` | feature | MTH asm branch: 32-bit x86 MSVC / clang-cl only, not with `WIN64` |
@@ -2034,9 +2035,7 @@ its condition.
   `ReleaseSemaphore` declaration fenced where upstream has it), the MMG lock (`CpaMmg.h`,
   `MMG_alloc.h`), `Erm_fn_iMessageBox` (`ERM/CpaError.c` -> `ERM/sdl_erm.c`). Fork files: the Win32 calls of `sdl_main.c` fenced `WIN32` (single-instance
   mutex, `SetErrorMode`, the Windows-folder `ubi.ini`; other targets take the game folder until
-  "User folder"); `GLI_linkdrv.[ch]` serve `USE_GLI_DX6` and `LINUX` (28.11.2026): the
-  DLL fallback per platform (`WIN32` / `LINUX` SDL) and the handle names `GLI_tdhDriver` /
-  `GLI_tdpfnDriverProc`; Direct3D 6 stays Win32. Fork `#endif`s name their condition. Header macros carry the module prefix
+  "User folder"). Fork `#endif`s name their condition. Header macros carry the module prefix
   (`<MOD>_M_*`); file-local macros may (`SNA_M_bIsNoFile`, `GLI_M_LinkedProc`, d0703c0, f02ea3e)
   or may not: the original's `.c` files define 189 `M_*` against 62 `<MOD>_M_*` (counted
   30.11.2026), so `M_GL`, `M_TexUL` in the GL3 driver stay.
@@ -2083,7 +2082,7 @@ the game's binaries; sound left to Sound, below):
 | FIL ini | **done** (cf740d7, 6d31e2b): C runtime branch in `FIL/FIL_pc.h` without `FILE_MODE_C_WIN95` -> `FIL/FIL_ini.c` (`FIL_fn_*`) | `GAM_init.c`, `GLI/Init_Gli_helpers.c`, `SND/SND.c` | `FIL_PC_M_ulGetProfileString`, `FIL_PC_M_bWriteProfileString` | fork |
 | GAM draw lock | **done** (f12d3b2): empty `USE_SDL` branch in `GAM/GAM_PC_DrawLock.h` and in `GAM_GameEng.c`'s copy (an include there changes a function's bytes); the driver gets NULL | `GLD.c`, `Basic.c`, `GAM_GameEng.c`, `ToolCam.c`, `Texture.c`, `ui_state.c` | `GAM_PC_M_ulWaitDrawSemaphore`, `GAM_PC_M_bReleaseDrawSemaphore`; **empty** with one engine thread: the original's console build has no draw lock (`fn_hGetDrawSemaphore` returns 0) | fork |
 | TMR tick count | **done** (edf95ba): `GetTickCount` declared and defined in `TMR/sdl_timer.[ch]` only `#ifndef WIN32` | `RND.c`, `GLI_fastload.c` | **none**: the original's console timer code declares its own `GetTickCount(void)`; on Windows the system's serves | original engine |
-| GLI driver binding | **done** (109cdcf; `LINUX` 28.11.2026): `USE_GLI_DX6 \|\| LINUX` branch in `GLI/Specif/PC_DllInterface.h` (was `GLI/GLI_pc.h`) -> `GLI/GLI_linkdrv.c` (`GLI_fn_*`; linked-in drivers, module fallback `LoadLibraryA` / `SDL_LoadObject`; types `GLI_tdhDriver`, `GLI_tdpfnDriverProc`), Win32 `#else` | `GLI_fnl_InitDll` | `GLI_PC_M_hLoadDriver`, `GLI_PC_M_pfnGetDriverProc` | fork |
+| GLI driver binding | **done**, one form for every target (24.12.2026): `GLI/Specif/GLI_Drivers.c` lists the linked-in drivers' tables (`GLI_tdstDriver`), `GLI_fnl_InitDll` copies the chosen one; a target's own renderer is one more table | `GLI_fnl_InitDll` | `GLI_g_stDriver*` | fork |
 | GLI window handle | **done** (7cc0a2a, e4d0867): `HWND` on every target, GLD's window fields `HWND` | `GLD.c`, `Init_Gli.c`, `pc_winmain.c`, `sdl_main.c` | `HWND`, declared by a non-Windows target's types header | original engine (console types headers) |
 | GLI fatal exit | **done** (8225e50): the engine-thread path is the `#else` of a `USE_SDL` fence (no engine thread there), only `GLI_RT_exit(-2)` left | `GLI_FatalExitOrSleep`, path taken only with an engine thread | none | original engine (consoles: no engine thread) |
 | GLD thread id | **done** (5f1b3da): `MMG_PC_M_ulGetCurrentThreadId()` at the 8 `GLD.c` sites (from the decomp); `USE_SDL` branch in `MMG/MMG_pubaccess.h` -> `MMG_fn_ulGetCurrentThreadId` (`MMG/sdl_mmg.c`, `SDL_GetCurrentThreadID`), Win32 `#else`. The real id, not channel 0 as on the original's consoles: the sound code still asks with `GetCurrentThreadId` and must get the same channel | MMG channel of the calling thread (`Mmg_fn_ucGiveChannelId`) | `MMG_PC_M_ulGetCurrentThreadId` | decomp, original engine style |

@@ -7,7 +7,7 @@
  */
 #include "GliVKvf/GliVKvf.h"
 #include "PRF.h"
-#include "GliGL3vf/GLI_TexConvert.h"
+#include "GliDX6vf/GLI_TexConvert.h"
 
 #include <SDL3/SDL.h>
 #include <stdlib.h>
@@ -332,8 +332,8 @@ void __cdecl GLI_fn_vCloseTextureUploads(void)
                 device)
  ----------------------------------------------------------------------------------------
  */
-__declspec(dllexport) void __cdecl
-GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
+void __cdecl
+GLI_VK_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading)
 {
     tdstGliCaps *p_stCaps = (tdstGliCaps *)GLI_g_GliCaps;
     unsigned long ulProgressStep = *(unsigned long *)GLI_g_NumberOfTextureToCreate / 10;
@@ -459,11 +459,11 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
     PRF_fn_vStopChrono(PRF_C_ulFctDrvTexture, PRF_C_pvMisc);
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vUnLoadTextures(void)
+void __cdecl GLI_VK_DRV_vUnLoadTextures(void)
 {
     long lSlot;
 
-    GLI_fn_vSetTexture(0, NULL);
+    GLI_VK_fn_vSetTexture(0, NULL);
     if ( GLI_g_TextureMemoryChannels == NULL || GLI_g_TextureAlreadyRead == NULL )
     {
         return;

@@ -4,7 +4,7 @@
 #include "GliDX6vf/GLI_DiagLog.h"
 #include "GLI.h"
 
-__declspec(dllexport) void __cdecl
+void __cdecl
 GLI_DRV_vSendSpriteToClipWithUV(float *param_1, float *param_2,
                                   float param_3, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {

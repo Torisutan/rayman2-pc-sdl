@@ -32,10 +32,9 @@ Latest release: **[v{{version}}](https://github.com/Torisutan/rayman2-pc-sdl/rel
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
 - **Windows:** back up the game folder's `Rayman2.exe`, then copy the zip's contents
-  (`Rayman2.exe`, `SDL3.dll`, `DLL/GliGL3vf.dll`) into the game folder. Needs the Visual C++
-  2015-2022 redistributable (x64 for `win64`, x86 for `win32`). The OpenGL 3.3 renderer is used
-  while `DLL/GliGL3vf.dll` is there; in the 32-bit build delete it to go back to the install's
-  renderer (the 64-bit build has no other).
+  (`Rayman2.exe`, `SDL3.dll`; up to v0.6.3 also `DLL/GliGL3vf.dll`) into the game folder. Needs the Visual C++
+  2015-2022 redistributable (x64 for `win64`, x86 for `win32`). The OpenGL 3.3 renderer is
+  part of the exe.
 - **Linux:** the AppImage (any distribution; make it executable), the tarball (the AppImage's
   folder, start its `AppRun`) or the `.deb`; Arch: `tools/linux/PKGBUILD` (the release) or
   `tools/linux/git/PKGBUILD` (the newest commit, `rayman2-pc-sdl-git`). The `i686` builds need
@@ -84,35 +83,27 @@ Gamepad (SDL builds; Xbox layout, other pads by position):
 | RT | strafe | |
 | Start | menu | back (main menu) |
 
-The Windows build without SDL uses DirectInput and the original game's pad bindings.
-
 ## Building
 
-Windows: Visual Studio 2022+ with the C++ x86 tools, CMake 3.20+, Python 3, and Visual C++ 6.0
-for `DINPUT.LIB` only. Create `local.json` in the repository root: `{ "vc6": "C:\\path\\to\\VC6" }`.
+Windows: Visual Studio 2022+ with the C++ x86 tools, CMake 3.20+ and Python 3; SDL3 comes from
+Visual Studio's vcpkg (manifest mode).
 
 ```
-cmake -S . -B build-cmake -A Win32
-cmake --build build-cmake --config Release
-```
-
-SDL3 build with the OpenGL 3.3 renderer (SDL3 from Visual Studio's vcpkg, manifest mode):
-
-```
-cmake -S . -B build-gl -A Win32 -DR2_GLI_GL3=ON -DVCPKG_TARGET_TRIPLET=x86-windows ^
+cmake -S . -B build-gl -A Win32 -DVCPKG_TARGET_TRIPLET=x86-windows ^
       -DCMAKE_TOOLCHAIN_FILE="%VCINSTALLDIR%vcpkg\scripts\buildsystems\vcpkg.cmake"
 cmake --build build-gl --config Release
 ```
 
-Copy the exe (and, for the SDL build, `SDL3.dll` and `DLL/GliGL3vf.dll`) into the game folder;
-`GLI_DllFile=GliGL3` in `ubi.ini` selects the OpenGL renderer.
+Copy the exe and `SDL3.dll` into the game folder. The renderers are linked into the exe: OpenGL 3.3,
+and Vulkan 1.3 with `-DR2_GLI_VK=ON` (needs the Vulkan SDK); `GLI_DllFile=GliGL3` or `GliVK` in
+`ubi.ini` chooses.
 
 Linux: gcc with 32-bit support, CMake, Ninja, 32-bit SDL3 (Debian/Ubuntu `gcc-multilib`
 `libsdl3-dev:i386`; Arch `lib32-sdl3`).
 
 ```
 cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
-      -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON
+      -DR2_SND_LINKED=ON
 cmake --build build-linux
 tools/linux/package.sh VERSION build-linux OUT deb appimage   # optional packages
 ```

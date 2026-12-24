@@ -10,11 +10,10 @@
   The counterpart of the original engine structure's console branch, where the GLI draw
   sends matrices, lights and materials to the graphics chip and each indexed-triangle
   element is converted at load into a platform element. Here the branch is chosen at run
-  time: a driver offers it by answering the driver information "Hardware" with
-  GLI_C_lHardwareVersion and exporting every entry point below; GLI_fnl_InitDll then binds
-  them all, or none (GLI/GLI_hwdrv.c). Shared by the engine and the driver modules.
+  time: a driver offers it by naming every entry point below in its table
+  (GLI/Specif/GLI_Drivers.h). Shared by the engine and the drivers.
 
-  Entry points (each __cdecl, exported under its own name):
+  Entry points (each __cdecl, the table's member of that name):
     GLI_tdxHandleToHwElement GLI_DRV_xLoadElementIndexedTriangles(const GLI_tdstHwElementDesc *)
         a resident element (vertex and index buffers) from level load to level free;
         NULL when the driver cannot make it (the PC branch draws it)
@@ -36,7 +35,7 @@
         the device states the PC branch's material selection set) and what the CPU computed for
         it (NULL: nothing); 0 when the driver does not draw it (the PC branch draws it)
 
-  Optional entry points (bound when the driver exports them; without one the PC branch draws
+  Optional entry points (NULL in the table of a driver without them; then the PC branch draws
   what it would have drawn):
     long GLI_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart,
                                             GLI_tdxHandleToHwElement hEnd, MTH_tdxReal xRatio,
@@ -50,10 +49,6 @@
 
 #include "MTH/MTH3D.h"
 #include "GEO/color.h"
-
-/* The interface version a driver answers in "Hardware" (a long); a driver answering
-   another one is bound without the hardware branch */
-#define GLI_C_lHardwareVersion      7
 
 /* A resident element of the driver (GLI_DRV_xLoadElementIndexedTriangles); NULL: none */
 typedef struct GLI_tdstHwElement_ *GLI_tdxHandleToHwElement;

@@ -30,6 +30,7 @@ You need your own copy of the game. This repository contains no game data and no
 **New since v0.6.3** (in the next release):
 
 - The Direct3D 6 renderer is gone
+- The renderer is part of the exe
 - Fix: particle bursts and spirals look as in the original game again
 - Fix: particles and cameras round their numbers as in the original
 - Fix: a crash with on-screen texts in the Fairy Glade
@@ -83,10 +84,9 @@ Latest release: **[v0.6.3](https://github.com/Torisutan/rayman2-pc-sdl/releases/
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
 - **Windows:** back up the game folder's `Rayman2.exe`, then copy the zip's contents
-  (`Rayman2.exe`, `SDL3.dll`, `DLL/GliGL3vf.dll`) into the game folder. Needs the Visual C++
-  2015-2022 redistributable (x64 for `win64`, x86 for `win32`). The OpenGL 3.3 renderer is used
-  while `DLL/GliGL3vf.dll` is there; in the 32-bit build delete it to go back to the install's
-  renderer (the 64-bit build has no other).
+  (`Rayman2.exe`, `SDL3.dll`; up to v0.6.3 also `DLL/GliGL3vf.dll`) into the game folder. Needs the Visual C++
+  2015-2022 redistributable (x64 for `win64`, x86 for `win32`). The OpenGL 3.3 renderer is
+  part of the exe.
 - **Linux:** the AppImage (any distribution; make it executable), the tarball (the AppImage's
   folder, start its `AppRun`) or the `.deb`; Arch: `tools/linux/PKGBUILD` (the release) or
   `tools/linux/git/PKGBUILD` (the newest commit, `rayman2-pc-sdl-git`). The `i686` builds need
@@ -135,35 +135,27 @@ Gamepad (SDL builds; Xbox layout, other pads by position):
 | RT | strafe | |
 | Start | menu | back (main menu) |
 
-The Windows build without SDL uses DirectInput and the original game's pad bindings.
-
 ## Building
 
-Windows: Visual Studio 2022+ with the C++ x86 tools, CMake 3.20+, Python 3, and Visual C++ 6.0
-for `DINPUT.LIB` only. Create `local.json` in the repository root: `{ "vc6": "C:\\path\\to\\VC6" }`.
+Windows: Visual Studio 2022+ with the C++ x86 tools, CMake 3.20+ and Python 3; SDL3 comes from
+Visual Studio's vcpkg (manifest mode).
 
 ```
-cmake -S . -B build-cmake -A Win32
-cmake --build build-cmake --config Release
-```
-
-SDL3 build with the OpenGL 3.3 renderer (SDL3 from Visual Studio's vcpkg, manifest mode):
-
-```
-cmake -S . -B build-gl -A Win32 -DR2_GLI_GL3=ON -DVCPKG_TARGET_TRIPLET=x86-windows ^
+cmake -S . -B build-gl -A Win32 -DVCPKG_TARGET_TRIPLET=x86-windows ^
       -DCMAKE_TOOLCHAIN_FILE="%VCINSTALLDIR%vcpkg\scripts\buildsystems\vcpkg.cmake"
 cmake --build build-gl --config Release
 ```
 
-Copy the exe (and, for the SDL build, `SDL3.dll` and `DLL/GliGL3vf.dll`) into the game folder;
-`GLI_DllFile=GliGL3` in `ubi.ini` selects the OpenGL renderer.
+Copy the exe and `SDL3.dll` into the game folder. The renderers are linked into the exe: OpenGL 3.3,
+and Vulkan 1.3 with `-DR2_GLI_VK=ON` (needs the Vulkan SDK); `GLI_DllFile=GliGL3` or `GliVK` in
+`ubi.ini` chooses.
 
 Linux: gcc with 32-bit support, CMake, Ninja, 32-bit SDL3 (Debian/Ubuntu `gcc-multilib`
 `libsdl3-dev:i386`; Arch `lib32-sdl3`).
 
 ```
 cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
-      -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON
+      -DR2_SND_LINKED=ON
 cmake --build build-linux
 tools/linux/package.sh VERSION build-linux OUT deb appimage   # optional packages
 ```
@@ -172,16 +164,14 @@ CMake options (default in brackets):
 
 | Option | Default | Effect |
 |---|---|---|
-| `R2_GLI_VK` | off | Build the Vulkan renderer driver module (DLL/GliVKvf.dll) |
+| `R2_GLI_VK` | off | Vulkan renderer beside the OpenGL one (ubi.ini GLI_DllFile=GliVK) |
 | `R2_REGRESS` | on | Compile in the regression harness (inactive unless R2_REGRESS_OUT is set) |
-| `R2_GLI_HW` | on | GLI hardware transform-and-lighting branch, bound from a driver that offers it |
 | `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast levels (work in progress) |
 | `R2_WIDE_LEVELS` | off | 32-bit x86: level data built by the loaders of the 64-bit builds, which always use them |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 | `R2_C_RUNTIME` | off | C runtime instead of the Win32 API for files, ini files and memory |
 | `R2_SND_LINKED` | off | Link the sound drivers into the exe |
 | `R2_SND_MMX_ASM` | off | Sound drivers' MMX asm instead of their C branches (32-bit x86 MSVC only) |
-| `R2_GLI_GL3` | off | Build the OpenGL 3.3 renderer driver module (DLL/GliGL3vf.dll) |
 
 The original-toolchain build (byte matching) is upstream's: [BUILDING.md](BUILDING.md).
 

@@ -5,7 +5,7 @@
 #include "GEO.h"
 #include "GLI.h"
 
-__declspec(dllexport) void __cdecl
+void __cdecl
 GLI_DRV_xSendElementTIToClip_TRIANGLES(void *element, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
 {
     GLI_tdstInternalGlobalValuesFor3dEngine *ctx;

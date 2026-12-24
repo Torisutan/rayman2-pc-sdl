@@ -1,14 +1,14 @@
 /*
  ----------------------------------------------------------------------------------------
-  hw_shared.c : what the hardware branches of the renderer modules without Direct3D share
-  (GliGL3vf/GLI_HwShared.h): the vertices of a resident element and the free ranges of the
+  hw_shared.c : what the hardware branches of the renderer drivers share
+  (GliDX6vf/GLI_HwShared.h): the vertices of a resident element and the free ranges of the
   buffers that hold the elements, a draw's data as the element shaders read it, and what
   the drawn actors' shadow map takes on the CPU. Device-independent: the OpenGL and Vulkan drivers compile the same file.
  ----------------------------------------------------------------------------------------
  */
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
-#include "GliGL3vf/GLI_HwShared.h"
+#include "GliDX6vf/GLI_HwShared.h"
 
 #include <math.h>
 #include <stdlib.h>

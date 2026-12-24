@@ -20,9 +20,9 @@
 #include "GLI/GLI_BigGlobals.h"
 #include "GEO.h"
 #include "GLI/light_st.h"
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
 #include "GLI/GLI_hwdrv.h"
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
 #include "GLI/GLI_ratio.h"
 
 #include "GLI.h"
@@ -341,12 +341,12 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
                                                p_stSub->xNbPoints);
         }
     }
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
     /* the hardware branch: the element's GPU twin, when the driver draws it */
     if (GLI_fn_bHwSendElement(p_stGlobals, sIndex)) {
         return;
     }
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
 
     (*GLI_DRV_xSendElementTIToClip_TRIANGLES)(
         ((void **)p_stGlobals->p_stObj->d_stListOfElements)[sIndex],
@@ -371,9 +371,9 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
     MTH_tdxReal                       xSavedRadius;
     float                            *p_xColor, *p_xEndColor;
     GLI_tdstAligned2DVector          *p_stPoint, *p_stEndPoint;
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
     ISI_tdstColor                    *p_stHwRLI;
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
 
     p_stGeo = (GEO_tdstGeometricObject *)p_stObj;
     if ((short)p_stGeo->xNbPoints > 2500)
@@ -427,10 +427,10 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
             GLI_xNewSerialLinearProjOpNoZClip(GLI_BIG_GLOBALS);
     }
 
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
     /* the list this object is lit with: the copy below resets it */
     p_stHwRLI = (lDrawModeMask & GLI_C_lIsUseRLI) ? GLI_PC_g_p_stListOfRLI : NULL;
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
     if (GLI_PC_g_p_stListOfRLI && (lDrawModeMask & GLI_C_lIsUseRLI))
     {
         GLI_vCopyRLI2ComputeBufferISI(GLI_BIG_GLOBALS, GLI_PC_g_p_stListOfRLI, 0, (short)GLI_BIG_GLOBALS->p_stObj->xNbPoints);
@@ -445,11 +445,11 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
         for (; p_xColor < p_xEndColor; p_xColor++)
             *p_xColor = 0.0f;
     }
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
     GLI_fn_vHwSetObjectLighting(GLI_BIG_GLOBALS, p_stHwRLI,
         p_stHwRLI != NULL
         && ((lDrawModeMask & GLI_C_lIsNotSinusEffectOnRLI) == 0 || g_cSinusEffectState == 3));
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
 
     GLI_vSendObjectToLights(gs_aDEF_p_CurrentListOfLight, GLI_BIG_GLOBALS->p_stObj,
                             GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID, GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS,

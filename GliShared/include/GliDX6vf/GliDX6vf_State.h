@@ -336,9 +336,6 @@ extern GLI_CommonFunction GLI_g_TimerGetCounter;
 extern GLI_CommonFunction GLI_g_TimerTickPerSecond;
 extern GLI_CommonFunction GLI_g_AddToProgressBar;
 
-extern long (__cdecl *GLI_g_pAddDisplayInfo)(long, long, long, const char *, long);
-extern long GLI_g_DisplayConfigDisplayNode;
-extern long GLI_g_DisplayConfigDeviceNode;
 
 #define GLI_STAGING_BUFFER_SIZE  0x17710
 #define GLI_PIPELINE_LABEL_MAX   64
@@ -387,29 +384,31 @@ typedef void (__cdecl *GLI_ProjCallback)(struct GLI_tdstCamera_ *p_stCamera, lon
                                          float *xy_in, void *xyzrhw_out);
 #define GLI_ProjNearPlaneCallback ((GLI_ProjCallback)GLI_g_SerialProjection)
 
-#if defined(USE_GLI_GL)
-void __cdecl GLI_fn_vSetRenderState(DWORD ulState, DWORD ulValue);
-void __cdecl GLI_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue);
-void __cdecl GLI_fn_vSetTexture(DWORD ulStage, void *p_vTexture);
-void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags);
+/* The device layer the shared files call: each driver's own functions (GliGL3vf, GliVKvf), those of
+   the bound driver in GLI_g_p_stDevice (GLI_DRV_vSetDevice, from the driver's table). */
+typedef struct GLI_tdstDriverDevice_
+{
+    int  (__cdecl *CreateOrResetDevice)(HWND hwnd, BOOL fullscreen, LONG width, LONG height, LONG bpp);
+    int  (__cdecl *ReleaseDeviceObjects)(int releaseDirectDraw);
+    int  (__cdecl *DestroyOrCleanupDevice)(void);
+    void (__cdecl *vClearDevice)(int clearZBuffer, int clearColor, unsigned long color);
+    void (__cdecl *vPrepareForGliFullScreen)(void *hwnd);
+    void (__cdecl *vSetRenderState)(DWORD ulState, DWORD ulValue);
+    void (__cdecl *vSetTextureStageState)(DWORD ulStage, DWORD ulType, DWORD ulValue);
+    void (__cdecl *vSetTexture)(DWORD ulStage, void *p_vTexture);
+    void (__cdecl *vDrawPrimitive)(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags);
+} GLI_tdstDriverDevice;
+
+extern const GLI_tdstDriverDevice *GLI_g_p_stDevice;
+
 #define GLI_DRV_M_SetRenderState(State, Value) \
-    GLI_fn_vSetRenderState((DWORD)(State), (DWORD)(Value))
+    GLI_g_p_stDevice->vSetRenderState((DWORD)(State), (DWORD)(Value))
 #define GLI_DRV_M_SetTextureStageState(Stage, Type, Value) \
-    GLI_fn_vSetTextureStageState((DWORD)(Stage), (DWORD)(Type), (DWORD)(Value))
+    GLI_g_p_stDevice->vSetTextureStageState((DWORD)(Stage), (DWORD)(Type), (DWORD)(Value))
 #define GLI_DRV_M_SetTexture(Stage, Texture) \
-    GLI_fn_vSetTexture((DWORD)(Stage), (void *)(Texture))
+    GLI_g_p_stDevice->vSetTexture((DWORD)(Stage), (void *)(Texture))
 #define GLI_DRV_M_DrawPrimitive(Type, VertexType, Vertices, Count, Flags) \
-    GLI_fn_vDrawPrimitive((DWORD)(Type), (DWORD)(VertexType), (void *)(Vertices), (DWORD)(Count), (DWORD)(Flags))
-#else
-#define GLI_DRV_M_SetRenderState(State, Value) \
-    GLI_g_pDirect3DDevice3->lpVtbl->SetRenderState(GLI_g_pDirect3DDevice3, State, Value)
-#define GLI_DRV_M_SetTextureStageState(Stage, Type, Value) \
-    GLI_g_pDirect3DDevice3->lpVtbl->SetTextureStageState(GLI_g_pDirect3DDevice3, Stage, Type, Value)
-#define GLI_DRV_M_SetTexture(Stage, Texture) \
-    GLI_g_pDirect3DDevice3->lpVtbl->SetTexture(GLI_g_pDirect3DDevice3, Stage, Texture)
-#define GLI_DRV_M_DrawPrimitive(Type, VertexType, Vertices, Count, Flags) \
-    GLI_g_pDirect3DDevice3->lpVtbl->DrawPrimitive(GLI_g_pDirect3DDevice3, Type, VertexType, Vertices, Count, Flags)
-#endif
+    GLI_g_p_stDevice->vDrawPrimitive((DWORD)(Type), (DWORD)(VertexType), (void *)(Vertices), (DWORD)(Count), (DWORD)(Flags))
 
 #ifdef __cplusplus
 }

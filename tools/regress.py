@@ -40,13 +40,11 @@ Runs are as fast as the machine allows: the clock is virtual, and the driver's f
 the display's refresh) is skipped (--present N: every Nth frame; harness R2_REGRESS_PRESENT).
 Sound is off (sandbox Snd_Cpa.ini; --sound keeps it): it plays in real time, and at more than 60 fps
 the sprite effects that follow it would differ from run to run.
---gl3: the OpenGL 3.3 driver module (GliGL3vf.dll, built into DLL/ beside the exe): the default.
---vk: the Vulkan driver module (GliVKvf.dll, built into DLL/ beside the exe), same mode; its
-device is the first discrete GPU (GLI_Device names none of them).
+--gl3: the OpenGL 3.3 renderer: the default.
+--vk: the Vulkan renderer (CMake R2_GLI_VK), same mode; its device is the first discrete GPU (GLI_Device names none of them).
 The display mode is part of the keys; --mode, given too, replaces it.
 
-On Linux (python3 there; EXE is build-linux/Release/Rayman2) the GL3 keys are always set: the
-module is the only renderer there. The sandbox is tools/run.py's (the user's cache folder).
+On Linux (python3 there; EXE is build-linux/Release/Rayman2) the sandbox is tools/run.py's (the user's cache folder).
 If Xvfb is installed, every game gets an invisible X server of its own (--window: the user's display).
 
 Exit code 0 = run complete / files identical.
@@ -148,7 +146,10 @@ def sound_off():
     box = os.path.join(run.BOX, "DLL")
     if os.path.isjunction(box) or os.path.islink(box):
         target = os.path.realpath(box)
-        os.rmdir(box)                           # the link only
+        if os.path.islink(box):
+            os.remove(box)                      # Linux symlink: unlinked, as rmdir refuses it
+        else:
+            os.rmdir(box)                       # the link only
         run.mirror(box, target)
     ini = os.path.join(box, "Snd_Cpa.ini")
     data = open(ini, "rb").read()
@@ -552,8 +553,8 @@ def main():
     def launch_args(p, timeout):
         p.add_argument("--timeout", type=float, default=timeout)
         p.add_argument("--mode", help="display mode WxH (default: the install's ubi.ini, 1920x1080)")
-        p.add_argument("--gl3", action="store_true", help="the OpenGL 3.3 driver module (DLL/GliGL3vf.dll beside the exe)")
-        p.add_argument("--vk", action="store_true", help="the Vulkan driver module (DLL/GliVKvf.dll beside the exe)")
+        p.add_argument("--gl3", action="store_true", help="the OpenGL 3.3 renderer (default)")
+        p.add_argument("--vk", action="store_true", help="the Vulkan renderer (R2_GLI_VK builds)")
         p.add_argument("--window", action="store_true", help="run on the user's desktop (runs are headless by default)")
         p.add_argument("--sound", action="store_true",
                        help="keep sound on (off by default: it plays in real time, see sound_off)")

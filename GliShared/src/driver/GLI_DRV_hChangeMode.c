@@ -1,7 +1,7 @@
 #include "GliDX6vf/GliDX6vf.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 
-long __cdecl GLI_DRV_hChangeMode(BOOL fullscreen, LONG width, LONG height, LONG bpp)
+long __cdecl GLI_DRV_hChangeMode(int fullscreen, long width, long height, long bpp)
 {
     int result;
 
@@ -10,10 +10,10 @@ long __cdecl GLI_DRV_hChangeMode(BOOL fullscreen, LONG width, LONG height, LONG 
         return 0;
     }
 
-    GLI_ReleaseDeviceObjects(0);
-    result = GLI_CreateOrResetDevice(GLI_g_WindowHandle, fullscreen, width, height, bpp);
+    GLI_g_p_stDevice->ReleaseDeviceObjects(0);
+    result = GLI_g_p_stDevice->CreateOrResetDevice(GLI_g_WindowHandle, fullscreen, width, height, bpp);
     if (result == 0) {
-        GLI_DestroyOrCleanupDevice();
+        GLI_g_p_stDevice->DestroyOrCleanupDevice();
     }
     return result;
 }

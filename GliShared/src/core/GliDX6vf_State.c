@@ -91,9 +91,6 @@ GLI_CommonFunction GLI_g_TimerGetCounter = NULL;
 GLI_CommonFunction GLI_g_TimerTickPerSecond = NULL;
 GLI_CommonFunction GLI_g_AddToProgressBar = NULL;
 
-long (__cdecl *GLI_g_pAddDisplayInfo)(long, long, long, const char *, long) = NULL;
-long GLI_g_DisplayConfigDisplayNode = 0;
-long GLI_g_DisplayConfigDeviceNode = 0;
 
 unsigned char GLI_g_StagingBuffer[GLI_STAGING_BUFFER_SIZE];
 unsigned char *GLI_g_pStagingCursor = GLI_g_StagingBuffer;   /* 0x1000D020 */
@@ -116,3 +113,10 @@ void  *GLI_g_pElementBlock  = NULL;
 float  GLI_g_VertexStride         = 0.0f;
 float  GLI_g_UVScrollU         = 0.0f;
 float  GLI_g_UVScrollV         = 0.0f;
+
+const GLI_tdstDriverDevice *GLI_g_p_stDevice = NULL;
+
+void __cdecl GLI_DRV_vSetDevice(const GLI_tdstDriverDevice *p_stDevice)
+{
+    GLI_g_p_stDevice = p_stDevice;
+}

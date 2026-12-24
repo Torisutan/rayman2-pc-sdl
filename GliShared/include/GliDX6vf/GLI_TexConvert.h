@@ -1,9 +1,9 @@
 /*
  ----------------------------------------------------------------------------------------
-  GLI_TexConvert.h : the engine's textures as the renderer modules without Direct3D read
+  GLI_TexConvert.h : the engine's textures as the renderer drivers read
   them, and their texels packed into the selected pixel format as the Direct3D 6 driver
   packs them, then widened to bytes R, G, B, A (tex_convert.c). Device-independent: the
-  OpenGL and Vulkan drivers compile the same file.
+  OpenGL and Vulkan drivers use the same code.
  ----------------------------------------------------------------------------------------
  */
 #ifndef GLI_TEXCONVERT_H

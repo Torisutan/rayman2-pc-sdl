@@ -32,7 +32,7 @@ static __inline void GLI_SetModulatedAlphaState(void)
 #define M_Big GLI_g_GliBigGlobals
 #define M_Texture (elem->p_stCurrentTexture)
 
-__declspec(dllexport) void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
+void __cdecl GLI_DRV_vDoOpaqueTextureSelection(GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobaleMT)
 {
     GLI_tdstInternalGlobalValuesFor3dEngine *elem;
     int hasTexture;

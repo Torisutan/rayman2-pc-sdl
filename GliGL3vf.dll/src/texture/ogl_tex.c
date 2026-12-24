@@ -7,7 +7,7 @@
 #include "GliGL3vf/GliGL3vf.h"
 #include "PRF.h"
 #include "GLI.h"
-#include "GliGL3vf/GLI_TexConvert.h"
+#include "GliDX6vf/GLI_TexConvert.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -18,8 +18,8 @@
                 texture in the selected format, its mip levels, then Load into the device)
  ----------------------------------------------------------------------------------------
  */
-__declspec(dllexport) void __cdecl
-GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
+void __cdecl
+GLI_GL3_DRV_vDownLoadTextures(long bRestore, long lTextureMode, int bReloading)
 {
     tdstGliCaps *p_stCaps = (tdstGliCaps *)GLI_g_GliCaps;
     unsigned long ulProgressStep = *(unsigned long *)GLI_g_NumberOfTextureToCreate / 10;
@@ -129,12 +129,12 @@ GLI_DRV_vDownLoadTextures(LONG bRestore, LONG lTextureMode, LONG bReloading)
     PRF_fn_vStopChrono(PRF_C_ulFctDrvTexture, PRF_C_pvMisc);
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vUnLoadTextures(void)
+void __cdecl GLI_GL3_DRV_vUnLoadTextures(void)
 {
     long lSlot;
 
     GLI_fn_vFlushDraws(1);
-    GLI_fn_vSetTexture(0, NULL);
+    GLI_GL3_fn_vSetTexture(0, NULL);
     if ( GLI_g_TextureMemoryChannels == NULL || GLI_g_TextureAlreadyRead == NULL )
     {
         return;

@@ -1,6 +1,7 @@
 #include "GliDX6vf/GliDX6vf.h"
+#include "GliDX6vf/GliDX6vf_State.h"
 
-__declspec(dllexport) void __cdecl GLI_DRV_vCloseDriver(void)
+void __cdecl GLI_DRV_vCloseDriver(void)
 {
-    GLI_ReleaseDeviceObjects(1);
+    GLI_g_p_stDevice->ReleaseDeviceObjects(1);
 }

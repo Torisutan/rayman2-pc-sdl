@@ -1,7 +1,7 @@
 /*
  ----------------------------------------------------------------------------------------
-  tex_convert.c : texture formats and texel conversion of the renderer modules without
-  Direct3D (OpenGL, Vulkan).
+  tex_convert.c : texture formats and texel conversion of the renderer drivers
+  (OpenGL, Vulkan).
 
   The engine chooses a texture's pixel format among six the driver selects
   (GLI_g_SelectedTextureFormats, used by GLI_vSelectPixelFormatForTexture of the Direct3D 6
@@ -13,7 +13,7 @@
   the colour key is on (Direct3D 6: SetColorKey on the surface, COLORKEYENABLE).
  ----------------------------------------------------------------------------------------
  */
-#include "GliGL3vf/GLI_TexConvert.h"
+#include "GliDX6vf/GLI_TexConvert.h"
 
 #include <string.h>
 

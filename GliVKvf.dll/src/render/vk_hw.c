@@ -31,7 +31,7 @@
  */
 #include "GliVKvf/GliVKvf.h"
 #include "GLI/hwdrv_st.h"
-#include "GliGL3vf/GLI_HwShared.h"
+#include "GliDX6vf/GLI_HwShared.h"
 #include "GliDX6vf/GliDX6vf_State.h"
 
 #include <SDL3/SDL.h>
@@ -40,10 +40,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* a vertex of a resident element (GliGL3vf/GLI_HwShared.h) */
+/* a vertex of a resident element (GliDX6vf/GLI_HwShared.h) */
 #define C_ulHwVertexBytes       ((VkDeviceSize)GLI_C_ulHwVertexBytes)
 
-/* the per-draw data: GliGL3vf/GLI_HwShared.h (GLI_tdstHwDrawData) */
+/* the per-draw data: GliDX6vf/GLI_HwShared.h (GLI_tdstHwDrawData) */
 /* the short rays' length (ambient occlusion, bounce), in world units */
 #define C_xHwAmbientRayLength   3.0f
 
@@ -65,7 +65,7 @@ typedef struct GLI_tdstHwChunk_
     VkDeviceMemory  hMemory;
     VkDeviceSize    ulSize;
     VkDeviceAddress ulAddress;      /* its device address (the 64-bit targets), else 0 */
-    GLI_tdstHwRanges stFree;        /* its free ranges (GliGL3vf/GLI_HwShared.h) */
+    GLI_tdstHwRanges stFree;        /* its free ranges (GliDX6vf/GLI_HwShared.h) */
 } GLI_tdstHwChunk;
 
 /* a resident element: one range of a chunk, the vertices then the indices */
@@ -187,7 +187,7 @@ typedef struct GLI_tdstHwLightClass_
 static GLI_tdstHwLightClass gs_a_stLightClass[C_lHwClassPairs];
 static long                 gs_lNbClassPairs;
 static long                 gs_a_lNbClass[3];       /* the pairs held, by lClass */
-static long                 gs_a_lNbClassReported[3];   /* as GLI_fn_vReportHwElements last gave them */
+static long                 gs_a_lNbClassReported[3];   /* as GLI_VK_fn_vReportHwElements last gave them */
 static unsigned long        gs_ulClassLevel;
 static unsigned long        gs_ulClassFrame = 1;
 
@@ -1051,7 +1051,7 @@ end:
 
 /* ---- entry points ------------------------------------------------------------------ */
 
-__declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndexedTriangles(const GLI_tdstHwElementDesc *p_stElement)
+GLI_tdxHandleToHwElement __cdecl GLI_VK_DRV_xLoadElementIndexedTriangles(const GLI_tdstHwElementDesc *p_stElement)
 {
     struct GLI_tdstHwElement_ *p_stHw;
     VkDeviceSize ulVertexBytes, ulIndexBytes;
@@ -1139,7 +1139,7 @@ __declspec(dllexport) GLI_tdxHandleToHwElement __cdecl GLI_DRV_xLoadElementIndex
     return p_stHw;
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vFreeElement(GLI_tdxHandleToHwElement hElement)
+void __cdecl GLI_VK_DRV_vFreeElement(GLI_tdxHandleToHwElement hElement)
 {
     if ( hElement == NULL )
     {
@@ -1181,7 +1181,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vFreeElement(GLI_tdxHandleToHwElement
     free(hElement);
 }
 
-void __cdecl GLI_fn_vReportHwElements(void)
+void __cdecl GLI_VK_fn_vReportHwElements(void)
 {
     /* the light classes, when they changed: not every submission's */
     if ( memcmp(gs_a_lNbClass, gs_a_lNbClassReported, sizeof(gs_a_lNbClass)) != 0 )
@@ -1241,7 +1241,7 @@ void __cdecl GLI_fn_vReportHwElements(void)
     gs_lNewRefused = 0;
 }
 
-void __cdecl GLI_fn_vCloseHwElements(void)
+void __cdecl GLI_VK_fn_vCloseHwElements(void)
 {
     long lChunk;
 #if defined(WIDE_POINTERS)
@@ -1309,33 +1309,33 @@ void __cdecl GLI_fn_vCloseHwElements(void)
 
 /* ---- interface only so far (V1d, V1e) ----------------------------------------------- */
 
-__declspec(dllexport) void __cdecl GLI_DRV_vSetMaterial(long lIndex, const GLI_tdstHwMaterial *p_stMaterial)
+void __cdecl GLI_VK_DRV_vSetMaterial(long lIndex, const GLI_tdstHwMaterial *p_stMaterial)
 {
     (void)lIndex;
     (void)p_stMaterial;
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vFreeMaterials(void)
+void __cdecl GLI_VK_DRV_vFreeMaterials(void)
 {
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vSetCamera(const GLI_tdstHwCamera *p_stCamera)
+void __cdecl GLI_VK_DRV_vSetCamera(const GLI_tdstHwCamera *p_stCamera)
 {
     if ( p_stCamera != NULL )
     {
         gs_stCamera = *p_stCamera;
-        GLI_fn_vSetShadowView(gs_stCamera.stShadow.a16_xValue);
-        GLI_fn_vSetPointShadows(&gs_stCamera.a_a4_xPointShadow[0][0], gs_stCamera.a_xPointShadowNear);
+        GLI_VK_fn_vSetShadowView(gs_stCamera.stShadow.a16_xValue);
+        GLI_VK_fn_vSetPointShadows(&gs_stCamera.a_a4_xPointShadow[0][0], gs_stCamera.a_xPointShadowNear);
     }
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vSetLights(long lNbLights, const GLI_tdstHwLight *d_stLight)
+void __cdecl GLI_VK_DRV_vSetLights(long lNbLights, const GLI_tdstHwLight *d_stLight)
 {
     (void)lNbLights;
     (void)d_stLight;
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vSetObjectMatrix(const GLI_tdstHwObject *p_stObject)
+void __cdecl GLI_VK_DRV_vSetObjectMatrix(const GLI_tdstHwObject *p_stObject)
 {
     if ( p_stObject != NULL )
     {
@@ -1343,7 +1343,7 @@ __declspec(dllexport) void __cdecl GLI_DRV_vSetObjectMatrix(const GLI_tdstHwObje
     }
 }
 
-__declspec(dllexport) void __cdecl GLI_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObjectLight *d_stLight)
+void __cdecl GLI_VK_DRV_vSetObjectLights(long lNbLights, const GLI_tdstHwObjectLight *d_stLight)
 {
     if ( lNbLights < 0 || d_stLight == NULL )
     {
@@ -1410,7 +1410,7 @@ static long fn_bSendElement(GLI_tdxHandleToHwElement hElement, GLI_tdxHandleToHw
                            ? gs_a_stObjectLight[lLight].ulClassSlot : 0,
                            &p_stOut->a4_ulKind[2], &p_stOut->a4_ulKind[3]);
     }
-    lDrawn = GLI_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
+    lDrawn = GLI_VK_fn_bDrawHwElement(gs_a_stChunk[hElement->lChunk].hBuffer, hElement->ulOffset, hElement->ulIndexOffset,
                                    hEndBuffer, ulEndVertexOffset, (uint32_t)hElement->lNbIndices, ulOffset, p_stDraw->lCull, gs_stCamera.a4_xClipWindow);
     if ( !lDrawn )
     {
@@ -1436,14 +1436,14 @@ static long fn_bSendElement(GLI_tdxHandleToHwElement hElement, GLI_tdxHandleToHw
     return lDrawn;
 }
 
-__declspec(dllexport) long __cdecl GLI_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
+long __cdecl GLI_VK_DRV_xSendElementIndexedTriangles(GLI_tdxHandleToHwElement hElement, long lMaterial,
                                                                          const GLI_tdstHwDraw *p_stDraw)
 {
     return fn_bSendElement(hElement, NULL, 0.0f, lMaterial, p_stDraw);
 }
 
 /* a morph's element: hStart's points and normals moved towards hEnd's by xRatio (hwdrv_st.h) */
-__declspec(dllexport) long __cdecl GLI_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart,
+long __cdecl GLI_VK_DRV_xSendElementMorphTriangles(GLI_tdxHandleToHwElement hStart,
                                                                        GLI_tdxHandleToHwElement hEnd, MTH_tdxReal xRatio,
                                                                        long lMaterial, const GLI_tdstHwDraw *p_stDraw)
 {

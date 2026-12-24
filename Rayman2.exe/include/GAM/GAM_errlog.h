@@ -16,7 +16,7 @@
 #define GAM_C_lExitDisplayProbe     13  /* the desktop display mode cannot be read */
 #define GAM_C_lExitWindow           14  /* the game window or its handle */
 #define GAM_C_lExitDisplayDevice    15  /* display modes or the display device */
-#define GAM_C_lExitRenderer         16  /* the renderer module gets no OpenGL 3.3 context or Vulkan 1.3 device */
+#define GAM_C_lExitRenderer         16  /* the renderer gets no OpenGL 3.3 context or Vulkan 1.3 device */
 #define GAM_C_lExitErmFatal         17  /* a fatal engine error (ERM message box) */
 
 /* SDL's log messages also go to the log file; until it opens they wait in memory */

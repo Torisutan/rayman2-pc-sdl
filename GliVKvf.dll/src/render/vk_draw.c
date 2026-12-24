@@ -39,7 +39,7 @@
  ----------------------------------------------------------------------------------------
  */
 #include "GliVKvf/GliVKvf.h"
-#include "GliGL3vf/GLI_HwShared.h"
+#include "GliDX6vf/GLI_HwShared.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
 #include "GLI/hwdrv_st.h"
 
@@ -1392,7 +1392,7 @@ static void fn_vCreateHwData(void)
     }
 }
 
-long __cdecl GLI_fn_bInitRenderer(void)
+long __cdecl GLI_VK_fn_bInitRenderer(void)
 {
     VkDescriptorSetLayoutBinding stBinding;
     VkDescriptorSetLayoutBinding a_stHwBinding[8];
@@ -1671,7 +1671,7 @@ long __cdecl GLI_fn_bInitRenderer(void)
     GLI_fn_vFlushTextureUploads();
     GLI_fn_hGetTextureSet(&gs_stWhite, 0);
 
-    GLI_fn_vResetRenderStates();
+    GLI_VK_fn_vResetRenderStates();
     return 1;
 }
 
@@ -1687,7 +1687,7 @@ static void fn_vDestroySwapchainImages(void)
     fn_vDestroyTarget();
 }
 
-void __cdecl GLI_fn_vCloseRenderer(void)
+void __cdecl GLI_VK_fn_vCloseRenderer(void)
 {
     long i, j;
 
@@ -2078,13 +2078,13 @@ static void fn_vCloseShadowMap(GLI_tdstVKFrame *p_stFrame, VkCommandBufferSubmit
     }
 }
 
-void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow)
+void __cdecl GLI_VK_fn_vSetShadowView(const float *a16_xShadow)
 {
     memcpy(gs_a16_xShadow, a16_xShadow, sizeof(gs_a16_xShadow));
 }
 
 /* the lights whose far radius is above the cube's near plane have a cube */
-void __cdecl GLI_fn_vSetPointShadows(const float *a_xLights, const float *a_xNear)
+void __cdecl GLI_VK_fn_vSetPointShadows(const float *a_xLights, const float *a_xNear)
 {
     long lLight;
 
@@ -2229,7 +2229,7 @@ static void fn_vSubmit(long bPresent)
 
     /* the elements made since the last submission (vk_hw.c): their copies sent and done
        before the frame that may draw them */
-    GLI_fn_vReportHwElements();
+    GLI_VK_fn_vReportHwElements();
 #if defined(WIDE_POINTERS)
     {
         /* the top-level structure of this submission's hardware draws, built before them */
@@ -2774,7 +2774,7 @@ long __cdecl GLI_fn_bCreateSwapchain(void)
     stExtent = stCaps.currentExtent;
     if ( stExtent.width == 0xffffffffu )
     {
-        SDL_GetWindowSizeInPixels((SDL_Window *)GLI_g_p_stSDLWindow, &iW, &iH);
+        SDL_GetWindowSizeInPixels((SDL_Window *)GLI_VK_g_p_stSDLWindow, &iW, &iH);
         stExtent.width = (uint32_t)iW;
         stExtent.height = (uint32_t)iH;
         if ( stExtent.width < stCaps.minImageExtent.width ) stExtent.width = stCaps.minImageExtent.width;
@@ -3352,10 +3352,10 @@ void __cdecl GLI_fn_vPresentFrame(int iInterval, long bLowLatency)
 /*
  ----------------------------------------------------------------------------------------
   Description : the states a new Direct3D 6 device starts with, then the ones the driver
-                sets on it after creating it (GLI_CreateOrResetDevice of that driver)
+                sets on it after creating it (GLI_VK_CreateOrResetDevice of that driver)
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vResetRenderStates(void)
+void __cdecl GLI_VK_fn_vResetRenderStates(void)
 {
     memset(gs_a_ulRenderState, 0, sizeof(gs_a_ulRenderState));
     memset(gs_a_ulStageState, 0, sizeof(gs_a_ulStageState));
@@ -3385,7 +3385,7 @@ void __cdecl GLI_fn_vResetRenderStates(void)
     gs_bStatesChanged = 1;
 }
 
-void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight)
+void __cdecl GLI_VK_fn_vSetViewport(long lScreenWidth, long lScreenHeight)
 {
     gs_xScreenWidth = (float)(lScreenWidth > 0 ? lScreenWidth : 1);
     gs_xScreenHeight = (float)(lScreenHeight > 0 ? lScreenHeight : 1);
@@ -3397,7 +3397,7 @@ void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight)
   Description : the four device calls of the shared files (GLI_DRV_M_*)
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
+void __cdecl GLI_VK_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
 {
     if ( ulState < C_lNbRenderStates )
     {
@@ -3407,7 +3407,7 @@ void __cdecl GLI_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
     }
 }
 
-void __cdecl GLI_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue)
+void __cdecl GLI_VK_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue)
 {
     if ( ulStage == 0 && ulType < C_lNbStageStates )
     {
@@ -3417,7 +3417,7 @@ void __cdecl GLI_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulV
     }
 }
 
-void __cdecl GLI_fn_vSetTexture(DWORD ulStage, void *p_vTexture)
+void __cdecl GLI_VK_fn_vSetTexture(DWORD ulStage, void *p_vTexture)
 {
     if ( ulStage == 0 )
     {
@@ -3560,7 +3560,7 @@ static void fn_vApplyStates(DWORD ulType, unsigned long ulKey)
              fn_eCompareOp(gs_a_ulRenderState[GLI_D3DRS_ZFUNC]), hSet, &stPush);
 }
 
-void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags)
+void __cdecl GLI_VK_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags)
 {
     VkDeviceSize ulBytes = (VkDeviceSize)ulCount * C_ulVertexSize;
     VkDeviceSize ulOffset;
@@ -3666,7 +3666,7 @@ long __cdecl GLI_fn_bHwStatesOpaque(void)
            && !gs_a_ulRenderState[GLI_D3DRS_COLORKEYENABLE];
 }
 
-long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
+long __cdecl GLI_VK_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset, VkDeviceSize ulIndexOffset,
                                    VkBuffer hEndBuffer, VkDeviceSize ulEndVertexOffset,
                                    uint32_t ulNbIndices, uint32_t ulDataOffset, long lCull, const float *a4_xClipWindow)
 {
@@ -3746,7 +3746,7 @@ long __cdecl GLI_fn_bDrawHwElement(VkBuffer hBuffer, VkDeviceSize ulVertexOffset
                 rect). The colour comes as 0x00BBGGRR; Z clears to 0 (GEQUAL test).
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor)
+void __cdecl GLI_VK_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor)
 {
     VkClearAttachment a_stClear[2];
     VkClearRect stRect;
@@ -3872,7 +3872,7 @@ static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
                 driver writes such bitmaps into the back buffer directly)
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
+void __cdecl GLI_VK_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom)
 {
     if ( !fn_bBeginFrame() )
@@ -3898,14 +3898,14 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long 
 
 /*
  ----------------------------------------------------------------------------------------
-  Description : the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with the rows
+  Description : the bitmap last drawn by GLI_VK_fn_vDrawBitmap drawn again with the rows
                 lFirstRow to lFirstRow + lNbRows - 1 replaced (p_ulRows: those rows, as
-                GLI_fn_vDrawBitmap takes them; no row: the same bitmap). Returns 0 and
+                GLI_VK_fn_vDrawBitmap takes them; no row: the same bitmap). Returns 0 and
                 draws nothing when the bitmap texture does not hold a bitmap of that size:
-                then the whole bitmap goes through GLI_fn_vDrawBitmap.
+                then the whole bitmap goes through GLI_VK_fn_vDrawBitmap.
  ----------------------------------------------------------------------------------------
  */
-long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
+long __cdecl GLI_VK_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
                                     long lFirstRow, long lNbRows,
                                     long lLeft, long lTop, long lRight, long lBottom)
 {

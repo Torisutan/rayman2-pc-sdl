@@ -158,18 +158,10 @@ extern void (*GLI_DRV_g_xClearViewingList)(void);                             /*
 extern void (*GLI_DRV_g_xSendElementTIToClip_TRIANGLES)(void *p_stLocalElementIndexedTriangle,
     struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stGlobaleMT);          /* 0x00504854 */
 
-extern void *GLI_DRV_g_lRequest;                      /* 0x0050452C */
-
 /* 0x00503d54 */
 extern unsigned long GLI_gsCurrentMemoryChannel;
 
 extern char GLI_PC_g_aszConfiguredDllName[0x40];
-
-extern char GLI_PC_g_aszDllInfoScratch[0x100];
-
-extern char GLI_PC_g_aszDllVersion[0x10];
-
-extern char GLI_PC_g_aszDllCode[0x4];
 
 extern char GLI_PC_g_aszDllFileName[0x104];
 
@@ -265,15 +257,7 @@ extern void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFo
 
 #define GLI_DRV_xSendElementTIToClip_TRIANGLES   (&GLI_DRV_g_xSendElementTIToClip_TRIANGLES)
 
-#define GLI_DRV_lRequest                         (&GLI_DRV_g_lRequest)
-
 #define GLI_PC_g_szConfiguredDllName (GLI_PC_g_aszConfiguredDllName)
-
-#define GLI_PC_g_szDllInfoScratch    (GLI_PC_g_aszDllInfoScratch)
-
-#define GLI_PC_g_szDllVersion        (GLI_PC_g_aszDllVersion)
-
-#define GLI_PC_g_szDllCode           (GLI_PC_g_aszDllCode)
 
 #define GLI_PC_g_szDllFileName       (GLI_PC_g_aszDllFileName)
 

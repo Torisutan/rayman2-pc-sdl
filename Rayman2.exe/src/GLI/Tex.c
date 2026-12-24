@@ -12,6 +12,7 @@
 #include "ERM/CpaError.h"
 #include "GLI/Init_Gli.h"
 #include "GLI/Specif/PC_InitGli.h"
+#include "GLI/Specif/GLI_Drivers.h"
 #include "GAM/Specif/PC_GameITF.h"
 
 long g_lTextureMode = 6;   /* 0x004a077c */
@@ -941,7 +942,7 @@ void __cdecl GLI_vAllocLoadingBloc(void)
     GLI_gs_lConvertBufferMipMappingSizeInBytes = GLI_lGetBigestSizeOfTexture();
     if (GLI_gs_lConvertBufferMipMappingSizeInBytes != 0) {
         GLI_gs_p_ConvertBufferMipMapping = TMP_fnp_vMalloc(GLI_gs_lConvertBufferMipMappingSizeInBytes);
-        (*GLI_g_pfn_SetCommonData)("ConvertBufferMipMapping", GLI_gs_p_ConvertBufferMipMapping);
+        GLI_DRV_lSetCommonData("ConvertBufferMipMapping", GLI_gs_p_ConvertBufferMipMapping);
     }
 }
 

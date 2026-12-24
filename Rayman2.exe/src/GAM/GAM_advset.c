@@ -51,9 +51,9 @@
 #include "GLI/GLD.h"
 #include "GLI/GLI_hwdrv.h"
 #include "SPO.h"
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
 #include "GLI/GLI_hwdrv.h"
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
 #include "GLI/GLI_ratio.h"
 #include "GAM/Basic.h"
 #include "GAM/Specif/Rumble.h"
@@ -819,11 +819,11 @@ static ACP_tdxBool fn_bToneMap(void)
    (GLI/GLI_hwdrv.c: built with the wide level loader, bound from a driver that offers it) */
 static ACP_tdxBool fn_bPixelLighting(void)
 {
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityPixelLighting) >= 1 && GLI_fn_lIsHardwareDriver());
-#else /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#else /* RAYMAN2_WIDE_LEVELS */
     return FALSE;
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
 }
 
 /* A ray-traced setting's entry (gs_a_stRayTraced): active while the bound driver lights per
@@ -838,11 +838,11 @@ static ACP_tdxBool fn_bRayTraced(long lQuality)
    as what it can draw changes: the Vulkan driver's ray-traced shadows need per-pixel lighting) */
 static ACP_tdxBool fn_bShadows(void)
 {
-#if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
+#ifdef RAYMAN2_WIDE_LEVELS
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityShadows) >= 1 && GLI_fn_lIsHardwareDriver());
-#else /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#else /* RAYMAN2_WIDE_LEVELS */
     return FALSE;
-#endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
+#endif /* RAYMAN2_WIDE_LEVELS */
 }
 
 /* The ambient occlusion entry */

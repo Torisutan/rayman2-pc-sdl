@@ -33,7 +33,7 @@
  */
 #include "GliGL3vf/GliGL3vf.h"
 #include "GliDX6vf/GLI_DX6Constants.h"
-#include "GliGL3vf/GLI_HwShared.h"
+#include "GliDX6vf/GLI_HwShared.h"
 
 #include <SDL3/SDL.h>
 #include "PRF.h"
@@ -94,7 +94,7 @@ static GLI_tdstGLProgram *gs_p_stProgram = &gs_stTLProgram;     /* the one in us
 #define C_lAttribHwUV       2
 #define C_lAttribHwTangent  3
 #define C_lAttribHwPoint    4
-#define C_lAttribHwEndPosition  5   /* a morph's end element (GLI_DRV_xSendElementMorphTriangles) */
+#define C_lAttribHwEndPosition  5   /* a morph's end element (GLI_GL3_DRV_xSendElementMorphTriangles) */
 #define C_lAttribHwEndNormal    6
 #define C_lHwPointsUnit     1           /* the texture unit of the points (the texture's is 0) */
 #define C_lHwPoints4Unit    2           /* the same words four at a time */
@@ -126,8 +126,8 @@ static GLint gs_iUShadowAlphaRef = -1;  /* its u_AlphaRef (GLI_HwShadow.frag) */
 static GLuint gs_uiShadowFramebuffer = 0;
 static GLuint gs_uiShadowMap = 0;       /* the depth texture */
 static long gs_bShadowMapFailed = 0;    /* the target could not be made: no map */
-static float gs_a16_xShadow[16];        /* GLI_fn_vSetShadowView */
-/* the moving lights' shadow maps (GLI_fn_vSetPointShadows): a depth cube each, the distance
+static float gs_a16_xShadow[16];        /* GLI_GL3_fn_vSetShadowView */
+/* the moving lights' shadow maps (GLI_GL3_fn_vSetPointShadows): a depth cube each, the distance
    over the far radius, read per pixel (GLI_HwLight.glsl, GLI_HW_POINT_SHADOW) */
 #define C_lPointShadowSize  256         /* a face's texels */
 #define C_lPointShadowUnit  4           /* the first's texture unit, the next one's beside */
@@ -177,7 +177,7 @@ static long gs_lBloomHeight = 0;
 static long gs_bBloomFailed = 0;
 
 #if defined(USE_PROFILER)
-/* draws and vertices of the frame, plotted at each flip (GLI_fn_vSwapBuffers) */
+/* draws and vertices of the frame, plotted at each flip (GLI_GL3_fn_vSwapBuffers) */
 static long gs_lNbDraws = 0;
 static long gs_lNbVertices = 0;
 
@@ -299,7 +299,7 @@ static GLI_tdstGLStateCache gs_stCache;
 
 static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw);
 
-/* an element draw kept back (GLI_fn_bDrawHwElement), drawn by fn_vFlushHwDraws */
+/* an element draw kept back (GLI_GL3_fn_bDrawHwElement), drawn by fn_vFlushHwDraws */
 typedef struct GLI_tdstGLHwDraw_
 {
     GLI_tdstGLDraw     stStates;            /* the device states it is drawn under */
@@ -882,7 +882,7 @@ void __cdecl GLI_fn_vToneMap(void)
   Description : GL functions, shader program, vertex buffer; with the context current
  ----------------------------------------------------------------------------------------
  */
-long __cdecl GLI_fn_bInitRenderer(void)
+long __cdecl GLI_GL3_fn_bInitRenderer(void)
 {
     /* at their index: C_lAttribPosition .. C_lAttribUV */
     static const char *const a_szAttribute[4] = { "a_Position", "a_Color", "a_Specular", "a_UV" };
@@ -970,11 +970,11 @@ long __cdecl GLI_fn_bInitRenderer(void)
     gs_bTargetFailed = 0;
     gs_bBloomFailed = 0;
     M_GL(UseProgram)(gs_uiProgram);
-    GLI_fn_vResetRenderStates();
+    GLI_GL3_fn_vResetRenderStates();
     return 1;
 }
 
-void __cdecl GLI_fn_vCloseRenderer(void)
+void __cdecl GLI_GL3_fn_vCloseRenderer(void)
 {
     gs_lNbFrameVertices = 0;
     gs_lNbFrameDraws = 0;
@@ -1018,10 +1018,10 @@ void __cdecl GLI_fn_vCloseRenderer(void)
 /*
  ----------------------------------------------------------------------------------------
   Description : the states a new Direct3D 6 device starts with, then the ones the driver
-                sets on it after creating it (GLI_CreateOrResetDevice of that driver)
+                sets on it after creating it (GLI_GL3_CreateOrResetDevice of that driver)
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vResetRenderStates(void)
+void __cdecl GLI_GL3_fn_vResetRenderStates(void)
 {
     GLI_fn_vFlushDraws(1);
     memset(gs_a_ulRenderState, 0, sizeof(gs_a_ulRenderState));
@@ -1051,7 +1051,7 @@ void __cdecl GLI_fn_vResetRenderStates(void)
     gs_p_stTexture = NULL;
 }
 
-void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDrawableWidth, long lDrawableHeight)
+void __cdecl GLI_GL3_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDrawableWidth, long lDrawableHeight)
 {
     GLI_fn_vFlushDraws(0);
     fn_vSelectProgram(&gs_stTLProgram);
@@ -1066,10 +1066,10 @@ void __cdecl GLI_fn_vSetViewport(long lScreenWidth, long lScreenHeight, long lDr
 
 /*
  ----------------------------------------------------------------------------------------
-  Description : the four device calls of the shared files (GLI_DRV_M_*, USE_GLI_GL)
+  Description : the four device calls of the shared files (GLI_DRV_M_*)
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
+void __cdecl GLI_GL3_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
 {
     if ( ulState < C_lNbRenderStates )
     {
@@ -1079,7 +1079,7 @@ void __cdecl GLI_fn_vSetRenderState(DWORD ulState, DWORD ulValue)
     }
 }
 
-void __cdecl GLI_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue)
+void __cdecl GLI_GL3_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulValue)
 {
     if ( ulStage == 0 && ulType < C_lNbStageStates )
     {
@@ -1089,7 +1089,7 @@ void __cdecl GLI_fn_vSetTextureStageState(DWORD ulStage, DWORD ulType, DWORD ulV
     }
 }
 
-void __cdecl GLI_fn_vSetTexture(DWORD ulStage, void *p_vTexture)
+void __cdecl GLI_GL3_fn_vSetTexture(DWORD ulStage, void *p_vTexture)
 {
     if ( ulStage == 0 )
     {
@@ -1234,7 +1234,7 @@ static void fn_vApplyStates(const GLI_tdstGLDraw *p_stDraw)
     gs_stCache.bValid = 1;
 }
 
-void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags)
+void __cdecl GLI_GL3_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVertices, DWORD ulCount, DWORD ulFlags)
 {
     (void)ulVertexType;     /* always D3DFVF_TLVERTEX */
     (void)ulFlags;          /* clip / light flags: the vertices are transformed and lit */
@@ -1285,7 +1285,7 @@ void __cdecl GLI_fn_vDrawPrimitive(DWORD ulType, DWORD ulVertexType, void *p_vVe
                 draws it.
  ----------------------------------------------------------------------------------------
  */
-long __cdecl GLI_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
+long __cdecl GLI_GL3_fn_bDrawHwElement(GLuint uiBuffer, GLintptr ulVertexOffset, GLintptr ulIndexOffset, long lNbIndices,
                                    GLuint uiEndBuffer, GLintptr ulEndVertexOffset,
                                    uint32_t *p_ulData, GLsizeiptr ulBytes, GLsizeiptr ulHeaderBytes, long lCull,
                                    const float *a4_xClipWindow, const float *a4_xSphere, long bCaster)
@@ -1390,12 +1390,12 @@ static void fn_vResetHwBound(GLI_tdstGLHwBound *p_stBound)
     p_stBound->bMorph = 1;      /* unknown: the next draw that is not a morph turns them off */
 }
 
-void __cdecl GLI_fn_vSetShadowView(const float *a16_xShadow)
+void __cdecl GLI_GL3_fn_vSetShadowView(const float *a16_xShadow)
 {
     memcpy(gs_a16_xShadow, a16_xShadow, sizeof(gs_a16_xShadow));
 }
 
-void __cdecl GLI_fn_vSetPointShadows(const float *a_xLights, const float *a_xNear)
+void __cdecl GLI_GL3_fn_vSetPointShadows(const float *a_xLights, const float *a_xNear)
 {
     memcpy(gs_a_a4_xPointShadow, a_xLights, sizeof(gs_a_a4_xPointShadow));
     memcpy(gs_a_xPointShadowNear, a_xNear, sizeof(gs_a_xPointShadowNear));
@@ -1919,7 +1919,7 @@ static void fn_vCloseHwRenderer(void)
                 GL clears respect the depth mask: it is opened for the clear.
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor)
+void __cdecl GLI_GL3_fn_vClearBuffers(long bZBuffer, long bColor, unsigned long ulColor)
 {
     GLbitfield ulMask = 0;
 
@@ -2001,7 +2001,7 @@ static void fn_vDrawBitmapQuad(long lLeft, long lTop, long lRight, long lBottom)
                 driver writes such bitmaps into the back buffer directly)
  ----------------------------------------------------------------------------------------
  */
-void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
+void __cdecl GLI_GL3_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long lHeight,
                                 long lLeft, long lTop, long lRight, long lBottom)
 {
     if ( gs_uiProgram == 0 )
@@ -2023,15 +2023,15 @@ void __cdecl GLI_fn_vDrawBitmap(const unsigned int *p_ulRGBA, long lWidth, long 
 
 /*
  ----------------------------------------------------------------------------------------
-  Description : the bitmap last drawn by GLI_fn_vDrawBitmap drawn again with the rows
+  Description : the bitmap last drawn by GLI_GL3_fn_vDrawBitmap drawn again with the rows
                 lFirstRow to lFirstRow + lNbRows - 1 replaced (p_ulRows: those rows, as
-                GLI_fn_vDrawBitmap takes them; no row: the same bitmap). Returns 0 and
+                GLI_GL3_fn_vDrawBitmap takes them; no row: the same bitmap). Returns 0 and
                 draws nothing when the bitmap texture does not hold a bitmap of that size
                 (none drawn yet, or the renderer was opened again): then the whole bitmap
-                goes through GLI_fn_vDrawBitmap.
+                goes through GLI_GL3_fn_vDrawBitmap.
  ----------------------------------------------------------------------------------------
  */
-long __cdecl GLI_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
+long __cdecl GLI_GL3_fn_bDrawBitmapRows(const unsigned int *p_ulRows, long lWidth, long lHeight,
                                     long lFirstRow, long lNbRows,
                                     long lLeft, long lTop, long lRight, long lBottom)
 {

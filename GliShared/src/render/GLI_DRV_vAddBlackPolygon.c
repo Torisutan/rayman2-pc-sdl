@@ -4,7 +4,7 @@
 #include "GliDX6vf/GliDX6vf_State.h"
 
 /* 0x10008940 */
-__declspec(dllexport) void __cdecl
+void __cdecl
 GLI_DRV_vAddBlackPolygon(long lLeft, long lTop, long lRight, long lBottom)
 {
     GLI_tdstTLVertex *p_stVertex;

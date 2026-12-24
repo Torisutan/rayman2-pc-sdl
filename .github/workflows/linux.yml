@@ -108,7 +108,7 @@ jobs:
       - name: Build
         run: |
           cmake -S . -B build-linux -G Ninja ${{ matrix.cmake }} ${SDL3_PREFIX:-} -DCMAKE_BUILD_TYPE=Release \
-            -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON
+            -DR2_SND_LINKED=ON
           cmake --build build-linux
 
       - name: AppImage tools

@@ -11,7 +11,7 @@
 
 #define GLI_CTXP GLI_g_GliBigGlobals
 
-__declspec(dllexport) void __cdecl GLI_DRV_xSendListToViewport(void *pVpt)
+void __cdecl GLI_DRV_xSendListToViewport(struct GLD_tdstViewportAttributes_ *pVpt)
 {
     long           lSelector;
 #ifdef GLI_DX6_FIXES

@@ -8,14 +8,14 @@ original engine crashes fixed, gamepad support with rumble, OpenGL 3.3 renderer.
 
 Install
 1. Back up the Rayman2.exe in your game folder.
-2. Copy Rayman2.exe, SDL3.dll and the DLL folder (GliGL3vf.dll) into the game folder.
+2. Copy Rayman2.exe and SDL3.dll into the game folder.
 3. Start it. If Windows reports VCRUNTIME140.dll missing, install the Microsoft Visual C++
    Redistributable for Visual Studio 2015-2022, {redist} version.
 Started outside a game folder, it asks for the installed game folder once (a folder dialog) and
 remembers it. RecompLauncher installs it from the repository and passes the folder itself.
 
-Renderer: while DLL\GliGL3vf.dll is in the game folder (or beside the exe), the game uses
-OpenGL 3.3 (it sets GLI_DllFile=GliGL3 in ubi.ini at start). {renderer}
+Renderer: OpenGL 3.3, built into the exe (it sets GLI_DllFile=GliGL3 in ubi.ini at start).
+{renderer} A DLL\GliGL3vf.dll of an earlier version is not used any more and can be deleted.
 The display mode comes from GLI_Mode.
 
 Settings and saves: Documents\UbiSoft\Rayman 2. The first start copies the game folder's ubi.ini,

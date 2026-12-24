@@ -3,7 +3,7 @@
 #include "GliDX6vf/clip_staging.h"
 #include "GliDX6vf/GLI_DiagLog.h"
 
-__declspec(dllexport) void __cdecl
+void __cdecl
 GLI_DRV_vSendSpriteToClip(float *param_1, float param_2, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {
     float u_right, u_left, v_top, v_bot;

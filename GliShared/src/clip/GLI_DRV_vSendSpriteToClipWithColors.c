@@ -3,7 +3,7 @@
 #include "GliDX6vf/clip_staging.h"
 #include "GliDX6vf/GLI_DiagLog.h"
 
-__declspec(dllexport) void __cdecl
+void __cdecl
 GLI_DRV_vSendSpriteToClipWithColors(float *param_1, unsigned int *param_2,
                                      float param_3, GLI_tdstInternalGlobalValuesFor3dEngine *p_stGlobals)
 {

@@ -23,6 +23,7 @@
 #include "GAM.h"
 #include "GLI.h"
 #include "GLI/Specif/PC_DllInterface.h"
+#include "GLI/Specif/GLI_Drivers.h"
 #include "GLI/Init_Gli.h"
 #include "r2common.h"
 #include "ERM/CpaError.h"
@@ -648,41 +649,15 @@ void GAM_PC_fn_vChooseTheGoodInit(void)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : Window flags the renderer driver asks for. GLI_fnl_InitDll has bound the
-                  driver before the window exists (fn_vInitEngineWhenInitApplication); an
-                  OpenGL driver module answers the driver information "Window" with
-                  "OpenGL": SDL creates GL contexts only on windows made for OpenGL; the
-                  Vulkan module answers "Vulkan" (surfaces need a Vulkan window). Other
-                  drivers (Direct3D 6) do not know the name; their window stays as it was.
+  Description   : Window flags of the renderer driver. GLI_fnl_InitDll has bound the driver
+                  before the window exists (fn_vInitEngineWhenInitApplication): SDL creates
+                  GL contexts only on windows made for OpenGL, Vulkan surfaces only on
+                  windows made for Vulkan.
  ----------------------------------------------------------------------------------------
  */
-extern GLI_tdhDriver GLI_g_hDll;   /* GLI/Init_Gli.c: the bound renderer driver */
-
 static SDL_WindowFlags fn_ulDriverWindowFlags(void)
 {
-    long (__cdecl *p_fn_lGetDllInfo)(char const *, void *);
-    char szWindow[64];
-
-    if ( GLI_g_hDll == NULL )
-    {
-        return 0;
-    }
-    p_fn_lGetDllInfo = (long (__cdecl *)(char const *, void *))
-                       GLI_PC_M_pfnGetDriverProc(GLI_g_hDll, "GLI_DRV_lGetDllInfo");
-    szWindow[0] = 0;
-    if ( p_fn_lGetDllInfo == NULL || !p_fn_lGetDllInfo("Window", szWindow) )
-    {
-        return 0;
-    }
-    if ( strcmp(szWindow, "OpenGL") == 0 )
-    {
-        return SDL_WINDOW_OPENGL;
-    }
-    if ( strcmp(szWindow, "Vulkan") == 0 )
-    {
-        return SDL_WINDOW_VULKAN;
-    }
-    return 0;
+    return GLI_g_p_stDriver->eWindow == GLI_E_DriverWindow_Vulkan ? SDL_WINDOW_VULKAN : SDL_WINDOW_OPENGL;
 }
 
 /*
@@ -756,7 +731,7 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
         return 0;
     }
 
-    /* the renderer module says why it failed (GL version asked for, driver's reason) */
+    /* the renderer driver says why it failed (GL version asked for, driver's reason) */
     SDL_ClearError();
     if ( !fn_bCreateMainDisplayScreen() )
     {
@@ -769,40 +744,24 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 
 /*
  ----------------------------------------------------------------------------------------
-  Description   : The OpenGL 3.3 module is the standard renderer: an ubi.ini that names
-                  another (the installer's, or a new one without keys) gets its keys; the
-                  display mode stays as written. An ubi.ini that names the Vulkan module
-                  (GliVK) keeps it. Linux has no other renderer; on Windows only while the
-                  module is installed (DLL\GliGL3vf.dll), so removing it gives back the
-                  install's renderer
+  Description   : An ubi.ini that names no renderer of this exe (the installer's, or a new
+                  one without keys) gets the standard renderer's keys; the display mode
+                  stays as written. One that names a renderer keeps it.
  ----------------------------------------------------------------------------------------
  */
 static void fn_vSetDefaultRenderer(const char *szIniPath)
 {
-    char szValue[64];
+    char szDllFile[64];
+    const GLI_tdstDriver *p_stDriver;
 
-#if defined(WIN32)
-    {
-        /* in the game folder, or beside the exe when it runs from another folder
-           (RAYMAN2_GAME_DIR): LoadLibraryA's search tries the exe's folder first */
-        const char *szBasePath = SDL_GetBasePath();
-        char szBesideExe[260];
-
-        szBesideExe[0] = 0;
-        if ( szBasePath != NULL )
-            snprintf(szBesideExe, sizeof(szBesideExe), "%sDLL\\GliGL3vf.dll", szBasePath);
-        if ( GAM_M_iAccess("DLL\\GliGL3vf.dll", 0) != 0
-          && (szBesideExe[0] == 0 || GAM_M_iAccess(szBesideExe, 0) != 0) )
-            return;
-    }
-#endif /* WIN32 */
-    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szValue, sizeof(szValue), szIniPath);
-    if ( _stricmp(szValue, "GliGL3") == 0 || _stricmp(szValue, "GliVK") == 0 )
-        return;
-    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_DllFile", "GliGL3", szIniPath);
-    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Dll", "OpenGL3", szIniPath);
+    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szDllFile, sizeof(szDllFile), szIniPath);
+    if ( _stricmp(szDllFile, "GliGL3") == 0 || _stricmp(szDllFile, "GliVK") == 0 )
+        return;     /* (GliVK also in an exe without the Vulkan renderer: the choice stays) */
+    p_stDriver = GLI_fn_p_stFindDriver("", "");
+    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_DllFile", (char *)p_stDriver->szDllFile, szIniPath);
+    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Dll", (char *)p_stDriver->szName, szIniPath);
     FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Driver", "display", szIniPath);
-    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Device", "OpenGL 3.3", szIniPath);
+    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Device", (char *)p_stDriver->szDevice, szIniPath);
 }
 
 /*
