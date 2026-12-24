@@ -19,9 +19,6 @@
 #define GAM_C_NBLOCKEVENTSLOTNUMBER		10
 
 EXTERN long g_lSoundObjectTypeAnim,
-#ifdef D_USE_LIPSYNC
-			g_lSoundObjectTypeLipsSynchro,
-#endif
 			g_lSoundObjectTypeMenu,
 			g_lSoundObjectTypeMusic;
 
@@ -31,9 +28,6 @@ EXTERN SND_tdxHandle
 #else /* WIN64 */
 EXTERN long
 #endif /* WIN64 */
-#ifdef D_USE_LIPSYNC
-			g_lSoundVolumeLineVoices,
-#endif
 			g_lSoundVolumeLineSound,
 			g_lSoundVolumeLineMusic;
 

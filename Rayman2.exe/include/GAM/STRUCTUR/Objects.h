@@ -58,21 +58,14 @@ typedef struct tdstEngineObject_
  MS_tdxHandleToSectInfo h_SectInfo;
 
  MS_tdxHandleToMicro h_Micro;
-#ifndef D_THROW_PRT
 
  MS_tdxHandleToMSPrtSrc h_MSPrtSrc;
-#endif
 
  MS_tdxHandleToMSSound h_MSSound;
-#ifndef D_THROW_ANIM_EFFECT
 
  MS_tdxHandleToAnimEffect h_AnimEffect;
-#endif
-
-#ifndef D_THROW_MGT
 
  MS_tdxHandleToMSMagnet h_MSMagnet;
-#endif
 
 } tdstEngineObject;
 

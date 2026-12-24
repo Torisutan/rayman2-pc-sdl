@@ -57,14 +57,8 @@ unsigned long fn_ulGetSizeOfMindWithAIModel(AI_tdxHandleToMind p_stMind);
 
 void AI_fn_vInsertDsgVarInSAI(AI_tdxHandleToMind p_stMind);
 
-#if !defined(PRESS_DEMO)
 void fn_vInitDesignerVariablesWithProtectKeyInModel(AI_tdxHandleToMind p_stMind);
 void fn_vInitDesignerVariablesWithComputedDatas(AI_tdxHandleToMind p_stMind);
-#ifdef PTC_SYSTEM_ACTIVED
-	void fn_vInitDesignerVariablesWithChecksumInModel(struct tdstEngineObject_ *p_stObject, AI_tdxHandleToMind p_stMind);
-	void fn_vInitDesignerVariablesWithCode(struct tdstEngineObject_ *p_stObject, AI_tdxHandleToMind p_stMind);
-#endif
-#endif
 
 void fn_vReinitAIComport(AI_tdxHandleToMind p_stMind);
 /* 0x0047D9C0 */

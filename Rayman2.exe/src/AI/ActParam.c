@@ -3,15 +3,7 @@
 #include "AI/AI_Struc.h"
 #include "AI/ActTable.h"
 
-#ifndef D_THROW_COMPLEX_ACTION_TABLE
-
 #define M_ActionParam(n) M_ActionTableParam((n),M_ActionTableCurrentEntry(n))
-
-#else
-
-#define M_ActionParam(n) M_ActionTableParam0((n))
-
-#endif
 
 #define M_InternalSetActionParam(p_SuperObjPerso, ucN, Value, AccesMacro) \
   tdstIntelligence *p_stIntellOrReflex = M_GetIntellOrReflex(AI_M_stGetMindOfSuperObj((p_SuperObjPerso))); \

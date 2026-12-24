@@ -16,13 +16,8 @@ typedef unsigned short COL_tdxFaceIndexDouble;
 typedef struct COL_tdstOctreeNode_
 {
 
-#if !defined(PRESS_DEMO)
 	MTH3D_tdstVector stMinPart;
 	MTH3D_tdstVector stMaxPart;
-#else
-	MTH3D_tdstVector stMaxPart;
-	MTH3D_tdstVector stMinPart;
-#endif
 
 	struct COL_tdstOctreeNode_ **p_pstChildList;
 

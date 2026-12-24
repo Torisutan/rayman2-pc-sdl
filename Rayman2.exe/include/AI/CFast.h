@@ -44,19 +44,9 @@ typedef void (*CFast_EvalFunc)(void);
 #define C_MAX_FUNCTION_NB_OUT_PARAM 1
 typedef struct tdstFunctionEntry_
 {
-#if defined (AI_USE_SCRIPT)
-
-    char szFunctionScriptName[C_MAX_SIZE_FUNCTION_SCRIPT_NAME+1];
-#endif
 #if defined(_AI_LIB_)
 
     tdp_fn_p_stFunctionFunctionPtr p_fn_p_stFunctionFunction;
-#endif
-#if defined (AI_USE_SCRIPT)
-
-	char szFunctionTypeInParam[C_MAX_FUNCTION_NB_IN_PARAM+1];
-
-	char szFunctionTypeOutParam[C_MAX_FUNCTION_NB_OUT_PARAM+1];
 #endif
 	unsigned char bUltraFunctionFlag;
 
@@ -68,24 +58,14 @@ extern tdstFunctionEntry a_stFunctionTable[] ;
 #define C_MAX_KEYWORD_NB_IN_PARAM  3
 #define C_MAX_KEYWORD_NB_OUT_PARAM 1
 
-#if defined(AI_USE_SCRIPT) || defined(_AI_LIB_)
+#if defined(_AI_LIB_)
 
 typedef struct tdstKeyWordEntry_
 {
 
-#if defined (AI_USE_SCRIPT)
-
-    char szKeyWordScriptName[C_MAX_SIZE_KEYWORD_SCRIPT_NAME+1];
-#endif
 #if defined(_AI_LIB_)
 
     tdp_fn_p_stKeyWordFunctionPtr p_fn_p_stKeyWordFunction;
-#endif
-#if defined (AI_USE_SCRIPT)
-
-	char szKeyWordTypeInParam[C_MAX_KEYWORD_NB_IN_PARAM+1];
-
-	char szKeyWordTypeOutParam[C_MAX_KEYWORD_NB_OUT_PARAM+1];
 #endif
 } tdstKeyWordEntry;
 
@@ -99,17 +79,9 @@ extern tdstKeyWordEntry a_stKeyWordTable[] ;
 
 typedef struct tdstConditionEntry_
 {
-#if defined (AI_USE_SCRIPT)
-
-    char szConditionScriptName[C_MAX_SIZE_CONDITION_SCRIPT_NAME+1];
-#endif
 #if defined(_AI_LIB_)
 
     tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunction;
-#endif
-#if defined (AI_USE_SCRIPT)
-
-	char szConditionTypeInParam[C_MAX_CONDITION_NB_PARAM+1];
 #endif
 
 	unsigned char bUltraCondtionFlag;
@@ -124,10 +96,6 @@ extern tdstConditionEntry a_stConditionTable[] ;
 
 typedef struct tdstMetaActionEntry_
 {
-#if defined (AI_USE_SCRIPT)
-
-    char szMetaActionScriptName[C_MAX_SIZE_META_ACTION_SCRIPT_NAME+1];
-#endif
 #if defined(_AI_LIB_)
 
     tdp_fn_p_stMetaActionInitFunctionPtr p_fn_p_stMetaActionInitFunction;
@@ -147,17 +115,9 @@ extern tdstMetaActionEntry a_stMetaActionTable[] ;
 
 typedef struct tdstProcedureEntry_
 {
-#if defined (AI_USE_SCRIPT)
-
-    char szProcedureScriptName[C_MAX_SIZE_PROCEDURE_SCRIPT_NAME+1];
-#endif
 #if defined(_AI_LIB_)
 
     tdp_fn_p_stProcedureFunctionPtr p_fn_p_stProcedureFunction;
-#endif
-#if defined (AI_USE_SCRIPT)
-
-	char szProcedureTypeParam[C_MAX_PROCEDURE_NB_PARAM+1];
 #endif
 	unsigned char bUltraProcedureFlag;
 
@@ -170,14 +130,10 @@ extern tdstProcedureEntry a_stProcedureTable[] ;
 #define C_MAX_OPERATOR_NB_IN_PARAM 2
 #define C_MAX_OPERATOR_NB_OUT_PARAM 1
 
-#if defined(AI_USE_SCRIPT) || defined(_AI_LIB_)
+#if defined(_AI_LIB_)
 
 typedef struct tdstOperatorEntry_
 {
-#if defined (AI_USE_SCRIPT)
-
-    char szOperatorScriptName[C_MAX_SIZE_OPERATOR_SCRIPT_NAME+1];
-#endif
 #if defined(_AI_LIB_)
 
     tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunction;

@@ -69,10 +69,7 @@ extern void fn_v_InitInterpol( void );	/* 0x00406820 */
 
 extern void fn_vSetStackSize(unsigned short uwNumStack,unsigned long ulSize);
 
-#ifndef RETAIL
-
 extern void fn_vAnimStackLog(FILE * fLogFile);
-#endif
 
 #endif
 

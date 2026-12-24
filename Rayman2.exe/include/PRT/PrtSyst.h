@@ -1,4 +1,3 @@
-#ifndef D_THROW_PRT
 
 #ifndef PRT_PRTSYST_H
 #define PRT_PRTSYST_H
@@ -55,5 +54,4 @@ extern CPA_EXPORT void PRT_fn_vSetObjectParticlesSystem ( PRT_tdstParticlesSyste
 };
 #endif
 
-#endif
 #endif

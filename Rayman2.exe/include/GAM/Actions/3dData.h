@@ -53,13 +53,8 @@ typedef struct GLI_tdstTexture_ GLI_tdstTexture ;
 typedef struct tdst3dData_
 {
 
-#if !defined(PRESS_DEMO)
     tdxHandleToState            h_InitialState;
     tdxHandleToState            h_CurrentState;
-#else
-    tdxHandleToState            h_CurrentState;
-    tdxHandleToState            h_InitialState;
-#endif
 
     tdxHandleToState            h_FirstStateOfAction;
 
@@ -69,13 +64,8 @@ typedef struct tdst3dData_
 
     tdxHandleToFamilyList       h_Family;
 
-#if !defined(PRESS_DEMO)
     POS_tdstCompletePosition stGLIObjectMatrix ;
     POS_tdstCompletePosition *p_stGLIObjectAbsoluteMatrix;
-#else
-    POS_tdstCompletePosition *p_stGLIObjectAbsoluteMatrix;
-    POS_tdstCompletePosition stGLIObjectMatrix ;
-#endif
 
     unsigned short              uwCurrentFrame;
     unsigned char               ucRepeatAnimation;
@@ -125,13 +115,6 @@ typedef struct tdst3dData_
 
 	long lDrawMaskInit;
 	long lDrawMask;
-
-#ifdef D_USE_LIPSYNC
-
-	tdxHandleOfLipsSynchroTable hLipsTable;
-    unsigned short              uwStartSynchroFrame;
-    unsigned short              uwCurrentSynchroFrame;
-#endif
 
 	long lLastComputeFrame;
 
@@ -204,14 +187,6 @@ extern CPA_EXPORT void fn_vSetCharacterVisible(HIE_tdxHandleToSuperObject _hChar
 
 extern CPA_EXPORT void fn_vAllocArrayOfElts3d(MS_tdxHandleTo3dData h_3dData,unsigned short _wNumberOfElts3d);
 extern CPA_EXPORT void fn_vFreeArrayOfElts3d(MS_tdxHandleTo3dData h_3dData);
-
-#ifdef BIN_SaveBin
-extern CPA_EXPORT unsigned long TdData_fn_ulWriteBinaryBloc(unsigned long _ulStructAddress, char* _p_cDestBuffer);
-#endif
-
-#ifdef BIN_LoadBin
-extern CPA_EXPORT void TdData_fn_vReadBinaryBloc(unsigned long _ulStructAddress, char* _p_cDestBuffer);
-#endif
 
 #include "GAM/STRUCTUR/Objects.h"
 
@@ -800,44 +775,6 @@ unsigned char fn_uc3dDataGetLightComputationFrequencySO(HIE_tdxHandleToSuperObje
 {
 	return(unsigned char)(_hCharacter ? fn_uc3dDataGetLightComputationFrequency( M_GetMSHandle(_hCharacter,3dData) ) : 1);
 }
-
-#ifdef D_USE_LIPSYNC
-static __inline
-void fn_v3dDataSetLipsTable(MS_tdxHandleTo3dData h_3dData,tdxHandleOfLipsSynchroTable hLipsTable)
-{
-	h_3dData->hLipsTable=hLipsTable;
-}
-
-static __inline
-tdxHandleOfLipsSynchroTable fn_x3dDataGetLipsTable(MS_tdxHandleTo3dData h_3dData)
-{
-	return h_3dData->hLipsTable;
-}
-
-static __inline
-void fn_v3dDataSetStartSynchroFrame(MS_tdxHandleTo3dData h_3dData,unsigned short uwStartSynchroframe)
-{
-	h_3dData->uwStartSynchroFrame=uwStartSynchroframe;
-}
-
-static __inline
-unsigned short fn_uw3dDataGetStartSynchroFrame(MS_tdxHandleTo3dData h_3dData)
-{
-	return h_3dData->uwStartSynchroFrame;
-}
-
-static __inline
-void fn_v3dDataSetCurrentSynchroFrame(MS_tdxHandleTo3dData h_3dData,unsigned short uwCurrentSynchroframe)
-{
-	h_3dData->uwCurrentSynchroFrame=uwCurrentSynchroframe;
-}
-
-static __inline
-unsigned short fn_uw3dDataGetCurrentSynchroFrame(MS_tdxHandleTo3dData h_3dData)
-{
-	return h_3dData->uwCurrentSynchroFrame;
-}
-#endif
 
 static __inline
 void fn_vInitBubbleEffect()

@@ -30,9 +30,7 @@ void __cdecl CAM_fn_vActualizeAViewport(long _lViewport);
 /* 0x0040B840 */
 void		CAM_fn_vAssignCameraToAViewport(long, HIE_tdxHandleToSuperObject);
 
-#if !defined(PRESS_DEMO)
 void		CAM_vDisplayInfo(void);
-#endif
 
 ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdxHandleToSuperObject hSuperObj); /* 0x40b930 */
 

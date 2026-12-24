@@ -32,10 +32,6 @@ extern "C" {
 #define GLI_C_SectionElementAlignedBoxes "ElementAlignedBoxes"
 #define GLI_C_SectionElementPoints "ElementPoints"
 #define GLI_C_SectionElementCones "ElementCones"
-#ifdef USE_ALTIMAPS
-
-#define GLI_C_SectionElementAltimap "ElementAltimap"
-#endif
 #define GLI_C_SectionFaceMapDescriptor "FaceMapDescriptor"
 #define GLI_C_SectionSprite "Sprite"
 
@@ -48,10 +44,6 @@ typedef struct GLI_tdstGeometricInfo_
 
 extern CPA_EXPORT ACP_tdxHandleOfObject GLI_pLoadGeometricInFile(char *szGeometricName);
 extern CPA_EXPORT ACP_tdxHandleOfObject GLI_pLoadBinGeometricInFile(char *szGeometricName);
-
-#ifdef USE_ALTIMAPS
-
-#endif
 
 extern CPA_EXPORT void GLI_vLoadMODFile(char *szPathName, char *szFileName, GLI_tdstGeometricInfo **h_xGeometricInFile, ACP_tdxIndex *p_xNbGeometric);
 

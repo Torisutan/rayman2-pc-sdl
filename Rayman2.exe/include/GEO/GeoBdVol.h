@@ -110,15 +110,6 @@ extern CPA_EXPORT void GEO_fn_vAddObjectToBox
 								MTH3D_tdstVector*				_p_stMin
 							);
 
-#ifdef USE_ALTIMAPS
-extern CPA_EXPORT void GEO_fn_vAddAltimapToSphere
-							(
-								ACP_tdxHandleOfObject	 _hGeometricObject,
-								MTH3D_tdstVector		*_p_stSphereCenter,
-								MTH_tdxReal				*_p_xSphereRadius
-							);
-#endif
-
 extern CPA_EXPORT void GEO_fn_vAddObjectToSphere
 							(
 								ACP_tdxHandleOfObject	_hGeometricObject,

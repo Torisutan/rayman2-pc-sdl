@@ -28,21 +28,7 @@ CPA_EXPORT void WP_fnv_WayPoint_Release(WP_tdhWayPoint);
 
 CPA_EXPORT MTH_tdxReal WP_fnx_WayPoint_GetRadius(WP_tdhWayPoint);
 
-#if defined(AI_USE_SCRIPT)
-CPA_EXPORT SCR_tde_Anl_ReturnValue WP_fne_WayPoint_ScriptCallBackLoad(SCR_tdst_File_Description *,char *,char **, SCR_tde_Anl_Action);
-CPA_EXPORT SCR_tde_Anl_ReturnValue WP_fne_WayPoint_ScriptSubSectionCallBackLoad(SCR_tdst_File_Description *,char *,char **, SCR_tde_Anl_Action);
-CPA_EXPORT SCR_tdst_Link_Value* WP_fnh_WayPoint_GetLoaded(char*);
-#endif
-
 CPA_EXPORT void WP_fnv_WayPoint_ComputeLocation(WP_tdhWayPoint,MTH3D_tdstVector*);
-
-#if defined(AI_USE_SCRIPT)
-CPA_EXPORT void WP_fnv_WayPoint_InitLinkTable(void);
-CPA_EXPORT void WP_fnv_WayPoint_CloseLinkTable(void);
-
-CPA_EXPORT SCR_tdst_Link_Table* WP_fnp_WayPoint_GetLinkTable (void);
-CPA_EXPORT WP_tdhWayPoint WP_fnh_WayPoint_GetHandleFromLinkTable(SCR_tdst_Link_Value*);
-#endif
 
 #endif
 

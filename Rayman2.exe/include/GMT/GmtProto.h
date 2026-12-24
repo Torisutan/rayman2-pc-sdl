@@ -32,9 +32,6 @@ typedef struct GMT_tdstGameMaterial_
 	SND_tdxHandleToSoundMaterial			hSoundMaterial;
 	GMT_tdxHandleToCollideMaterial			hCollideMaterial ;
 
-#ifdef SECTOR_IN_GMT
-	HIE_tdxHandleToSuperObject				hSectorMaterial ;
-#endif
 } GMT_tdstGameMaterial ;
 
 #define GMT_C_InvalidSoundMaterial ((SND_tdxHandleToSoundMaterial)(-1))

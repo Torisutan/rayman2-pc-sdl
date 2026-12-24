@@ -114,21 +114,9 @@ typedef enum e_uwSndErrNumber_{
 	E_uwSndErrNumber
 } e_uwSndErrNumber;
 
-
-
-
-
-
-
-
-#ifndef RETAIL
-
 	#if defined(DEBUG) || !defined(NDEBUG)
 		#define DEBUG_SON
 	#endif
-
-#endif
-
 
 void SND_fn_vUpdateLastError(unsigned long ulChannelId,
 							 unsigned short uwErrNum,

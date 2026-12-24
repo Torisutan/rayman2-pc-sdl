@@ -734,7 +734,6 @@ tdstNodeInterpret *__cdecl fn_p_stHitPointsMaxProcedure(HIE_tdxHandleToSuperObje
 		return(fn_p_stSetHitPointsMax(p_SuperObjPerso, p_stTree, M_GetSetParam_p_stEngineObjValue(&stParam)));
 		break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
 	case eProc_SetHitPointsMaxToInitValue :
 		fn_vSetHitPointsMaxToInitValue(M_GetSetParam_p_stEngineObjValue(&stParam));
 		return p_stTree;
@@ -744,17 +743,14 @@ tdstNodeInterpret *__cdecl fn_p_stHitPointsMaxProcedure(HIE_tdxHandleToSuperObje
 		fn_vSetHitPointsMaxToMaxValue(M_GetSetParam_p_stEngineObjValue(&stParam));
 		return p_stTree;
 		break;
-#endif
 
 	case eProc_AddHitPointsMax :
 		return(fn_p_stAddHitPointsMax(p_SuperObjPerso, p_stTree, M_GetSetParam_p_stEngineObjValue(&stParam)));
 		break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
 	case eProc_SubHitPointsMax :
 		return(fn_p_stSubHitPointsMax(p_SuperObjPerso, p_stTree, M_GetSetParam_p_stEngineObjValue(&stParam)));
 		break;
-#endif
 
 	default:
 		break;
@@ -898,7 +894,6 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdxHandleToSuperObject p_Sup
 
     switch(eProcedureId)
     {
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
     case eProc_AddPersoInList:
         M_EvalNextParameter(&stParam1);
         SAF_M_AssertWithMsg(M_GetSetParam_p_stSupObjValue(&stParam1), "l'acteur specifie est nul");
@@ -912,14 +907,12 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdxHandleToSuperObject p_Sup
         fn_vInsertPersoAtPositionInList(p_stList,M_GetSetParam_p_stSupObjValue(&stParam1),(unsigned char) M_GetSetParam_lValue(&stParam2));
         return(p_stTree);
         break;
-#endif
     case eProc_DeletePersoAtInList:
         M_EvalNextParameter(&stParam1);
         fn_vDeletePersoAtPositionInList(p_stList,(unsigned char)M_GetSetParam_lValue(&stParam1));
         return(p_stTree);
         break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
     case eProc_FindPersoAndDeleteInList:
         M_EvalNextParameter(&stParam1);
         SAF_M_AssertWithMsg(M_GetSetParam_p_stSupObjValue(&stParam1), "l'acteur specifie est nul");
@@ -934,7 +927,6 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdxHandleToSuperObject p_Sup
     case eProc_ListUnSelect:
         return(fn_p_stListSelect(p_stList,1, p_stTree));
         break;
-#endif
 
     case eProc_ListSort:
         M_EvalNextTwoParameter();
@@ -953,7 +945,6 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdxHandleToSuperObject p_Sup
         return p_stTree;
         break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
     case eProc_FillListWithAllPersoOfAFamily:
         {
             HIE_tdxHandleToSuperObject hChild, hBrother;
@@ -1021,7 +1012,6 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdxHandleToSuperObject p_Sup
         }
         return(p_stTree);
         break;
-#endif
 
     case eProc_DeleteFamilyInList:
         {
@@ -1524,7 +1514,6 @@ tdstNodeInterpret *__cdecl fn_p_stPersoLightProcedure(
             return(p_stTree);
             break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
         case eProc_SetPersoLightLittleBigAlpha:
             {
                 MTH_tdxReal xAlpha;
@@ -1579,14 +1568,12 @@ tdstNodeInterpret *__cdecl fn_p_stPersoLightProcedure(
             fn_vMSLightSetTypeOfLight(h_MSLight,1);
             return(p_stTree);
             break;
-#endif
 
         case eProc_SetPersoLightSphericalType:
             fn_vMSLightSetTypeOfLight(h_MSLight,2);
             return(p_stTree);
             break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
         case eProc_SetPersoLightHotSpotType:
             fn_vMSLightSetTypeOfLight(h_MSLight,3);
             return(p_stTree);
@@ -1596,7 +1583,6 @@ tdstNodeInterpret *__cdecl fn_p_stPersoLightProcedure(
             fn_vMSLightSetTypeOfLight(h_MSLight,4);
             return(p_stTree);
             break;
-#endif
 
         default:
             break;
@@ -3202,12 +3188,6 @@ tdstNodeInterpret *__cdecl fn_p_stOptionChangerProc(
         fn_vChangeFxVolumeValue(M_GetSetParam_lValue(&stParam));
         break;
 
-#ifdef D_USE_LIPSYNC
-    case eProc_OptionChangeVoiceVolume:
-        fn_vChangeVoiceVolumeValue(M_GetSetParam_lValue(&stParam));
-        break;
-#endif
-
     default:
         break;
     }
@@ -4681,7 +4661,6 @@ tdstNodeInterpret *__cdecl fn_p_stShadow(
 			fn_vStandardGameSetCustomBits(hStdGame,lCustomBits);
 			break;
 		}
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
 
 	case eProc_ChangeShadowHeight:
 		M_EvalNextParameter(&stValue);
@@ -4691,7 +4670,6 @@ tdstNodeInterpret *__cdecl fn_p_stShadow(
 		M_EvalNextParameter(&stValue);
 		MTH3D_M_vCopyVector(fn_p_st3dDataGetSHWDeformationVectorFromSO(hNewSuperObjPerso), &M_GetSetParam_stVectorValue(&stValue));
 		break;
-#endif
 
 	default :
 		{

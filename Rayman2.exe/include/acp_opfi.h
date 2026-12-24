@@ -4,28 +4,6 @@
   extern char g_cCDROM;
   extern char g_sLanguage[255];
 
-#ifdef RETAIL
-#define ACP_M_OPENFILE(fonction,returnValue,error,filename,paramList)\
-{\
-	char szTemp[255];\
-	returnValue = ##fonction####paramList##;\
-	if (returnValue == error)\
-	{\
-		strcpy( szTemp, filename);\
-		sprintf(filename,"%c:\\%s",g_cCDROM,szTemp);\
-		returnValue = ##fonction####paramList##;\
-		while (returnValue == error)\
-		{\
-			if (MessageBox(NULL, "Inserez le CD dans le lecteur", "CDROM non trouvé!", MB_RETRYCANCEL) == IDCANCEL)\
-			{\
-				abort(0);\
-			}\
- 			returnValue = ##fonction####paramList##;\
-		}\
-		strcpy(filename,szTemp);\
-	}\
-}
-#else
 #define ACP_M_OPENFILE(fonction,returnValue,error,filename,paramList)\
 {\
 	char szTemp[255];\
@@ -38,7 +16,6 @@
 		strcpy(filename,szTemp);\
 	}\
 }
-#endif
 
 #define ACP_M_OPENLANGFILE(fonction,returnValue,error,pathFileName,paramList)\
 {\

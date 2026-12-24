@@ -27,7 +27,6 @@ typedef struct tdstActionTableEntry_
   unsigned char ucNewActionReturn;
 } tdstActionTableEntry;
 
-#ifndef D_THROW_COMPLEX_ACTION_TABLE
 typedef struct tdstActionTable_
 {
   struct tdstActionTableEntry_ *p_stEntry;
@@ -38,12 +37,6 @@ typedef struct tdstActionTable_
 
   unsigned char ucCurrentEntry;
 } tdstActionTable;
-#else
-typedef struct tdstActionTable_
-{
-  struct tdstActionTableEntry_ stEntry;
-} tdstActionTable;
-#endif
 
 unsigned char fn_ucIsRuleInActionTable(struct tdstIntelligence_ *p_stIntelligence,unsigned char ucNumRule);
 unsigned char fn_ucIsRuleAndNodeInActionTable(struct tdstIntelligence_ *p_stIntelligence,unsigned char ucNumRule,struct tdstNodeInterpret_ *p_stNode);
@@ -61,18 +54,12 @@ struct tdstNodeInterpret_ *fn_p_stGetTableAction(struct tdstIntelligence_ *p_stI
 
 #define M_ActionTable(p_stInt)                ((p_stInt)->p_stActionTable)
 
-#ifndef D_THROW_COMPLEX_ACTION_TABLE
 #define M_ActionTableCurrentEntry(p_stInt)    (M_ActionTable(p_stInt)->ucCurrentEntry)
 #define M_ActionTableNbEntriesUsed(p_stInt)   (M_ActionTable(p_stInt)->ucNbEntriesUsed)
 #define M_TableNbEntries(p_stTable)           ((p_stTable)->ucNbEntries)
 #define M_ActionTableNbEntries(p_stInt)       (M_TableNbEntries(M_ActionTable(p_stInt)))
 #define M_IsActionTableUsed(p_stInt)          ((M_ActionTableNbEntriesUsed(p_stInt)!=0)?TRUE:FALSE)
-#else
 
-#define M_ActionTableNbEntries(p_stInt)       1
-#endif
-
-#ifndef D_THROW_COMPLEX_ACTION_TABLE
 #define M_TableEntry(p_stTable)               ((p_stTable)->p_stEntry)
 #define M_ActionTableEntry(p_stInt)           (M_TableEntry(M_ActionTable(p_stInt)))
 #define M_ActionTableEntryN(p_stInt, N)       (M_TableEntry(M_ActionTable(p_stInt))[(N)])
@@ -82,15 +69,6 @@ struct tdstNodeInterpret_ *fn_p_stGetTableAction(struct tdstIntelligence_ *p_stI
 #define M_ActionTableParam(p_stInt, N)        (M_ActionTableEntryN(p_stInt, N).stActionParam)
 #define M_ActionTableUseActionReturn(p_stInt, N) (M_ActionTableEntryN(p_stInt, N).bUseDefaultActionReturn)
 #define M_ActionTableNewActionReturn(p_stInt, N) (M_ActionTableEntryN(p_stInt, N).ucNewActionReturn)
-#else
-#define M_ActionTableEntry0(p_stInt)           (M_ActionTable(p_stInt)->stEntry)
-#define M_ActionTableNumRule0(p_stInt)         (M_ActionTableEntry0(p_stInt).ucNumRule)
-#define M_ActionTableNumNode0(p_stInt)         (M_ActionTableEntry0(p_stInt).p_stNode)
-#define M_ActionTableUseFlag0(p_stInt)         (M_ActionTableEntry0(p_stInt).bUsed)
-#define M_ActionTableParam0(p_stInt)           (M_ActionTableEntry0(p_stInt).stActionParam)
-#define M_ActionTableUseActionReturn0(p_stInt) (M_ActionTableEntry0(p_stInt).bUseDefaultActionReturn)
-#define M_ActionTableNewActionReturn0(p_stInt) (M_ActionTableEntry0(p_stInt).ucNewActionReturn)
-#endif
 
 #undef extern
 #define EXTERN_AI_DLL extern

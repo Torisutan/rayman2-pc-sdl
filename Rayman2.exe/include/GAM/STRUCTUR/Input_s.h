@@ -12,8 +12,6 @@ struct tdst_EntryActions_
 {
  IPT_tdxHandleToEntryElement hScreenSnapShot;
 
-#if !defined(PRESS_DEMO)
-
  IPT_tdxHandleToEntryElement hDisplayModeToggle;
 
  IPT_tdxHandleToEntryElement hDisplayRaster;
@@ -73,8 +71,6 @@ IPT_tdxHandleToEntryElement hClearOptionsDisplayed;
  IPT_tdxHandleToEntryElement hStartStopStep ;
  IPT_tdxHandleToEntryElement hPulseStep ;
 #endif /* WIN32 || LINUX */
-
-#endif
 
 };
 

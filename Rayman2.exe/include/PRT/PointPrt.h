@@ -1,4 +1,3 @@
-#ifndef D_THROW_PRT
 
 #ifndef PRT_POINTPRT_H
 #define PRT_POINTPRT_H
@@ -65,5 +64,4 @@ extern CPA_EXPORT void PRT_fn_vPreDrawPointParticlesSystem ( PRT_tdstParticlesSy
 };
 #endif
 
-#endif
 #endif

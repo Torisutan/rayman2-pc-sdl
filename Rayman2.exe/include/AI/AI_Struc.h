@@ -42,13 +42,8 @@ typedef struct AI_tdstMind_
 	struct AI_tdstAIModel_   *p_stAIModel;
     struct tdstIntelligence_ *p_stIntelligence;
 
-#if !defined(PRESS_DEMO)
     struct tdstIntelligence_ *p_stReflex;
 	struct tdstDsgMem_       *p_stDsgMem;
-#else
-	struct tdstDsgMem_       *p_stDsgMem;
-    struct tdstIntelligence_ *p_stReflex;
-#endif
 
 	ACP_tdxBool              bDoingIntel;
 

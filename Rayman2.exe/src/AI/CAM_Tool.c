@@ -284,28 +284,6 @@ MTH_tdxReal CAM_fn_xComputeRotation(
 	MTH3D_tdstVector	*_p_stSrcVector,
 	MTH3D_tdstVector	*_p_stAxisVector)
 {
-#if defined(USE_20_BIT_FRACTIONS)
-
-    MTH_tdxReal			xCos;
-
-	if( MTH3D_M_bIsNullVector(_p_stSrcVector) || MTH3D_M_bIsNullVector(_p_stDestVector) )
-		return MTH_C_ZERO;
-
-	if(_p_stAxisVector)
-	{
-		MTH3D_M_vCrossProductVector(_p_stAxisVector, _p_stSrcVector, _p_stDestVector);
-		if (!MTH3D_M_bIsNullVector(_p_stAxisVector))
-		{
-			MTH3D_M_vNormalizeVector(_p_stAxisVector, _p_stAxisVector);
-		}
-	}
-
-	xCos = (_p_stSrcVector->xX * _p_stDestVector->xX + _p_stSrcVector->xY * _p_stDestVector->xY +
-			_p_stSrcVector->xZ * _p_stDestVector->xZ + 8) >> 4;
-	xCos = (MTH_M_xACos20(xCos) + 128) >> 8;
-
-	return xCos;
-#else
 
     MTH_tdxReal			xCos;
 	MTH_tdxReal			xDenom, xNumer;
@@ -348,7 +326,6 @@ MTH_tdxReal CAM_fn_xComputeRotation(
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	return (MTH_M_xACos(xCos));
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-#endif
 }
 
 /* 0x004739D0 */

@@ -29,16 +29,6 @@ extern "C" {
 #define	GMT_M_vSetCollideMaterial(_hGameMat,_hCollideMat) \
 { (_hGameMat)->hCollideMaterial=(_hCollideMat); }
 
-#ifdef SECTOR_IN_GMT
-
-#define GMT_M_hGetSectorMaterial(_handle) \
-((_handle)->hSectorMaterial)
-
-#define	GMT_M_vSetSectorMaterial(_hGameMat,_hSectorMat) \
-{ (_hGameMat)->hSectorMaterial=(_hSectorMat); }
-
-#endif
-
 #define GMT_M_wGetTypeOfCollideMaterial(_handle) \
 ((_handle)->wTypeOfZone)
 

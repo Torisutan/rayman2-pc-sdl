@@ -35,10 +35,8 @@ extern CPA_EXPORT void HIE_fn_vGetParallelBoxFromBoundingVolume(MTH3D_tdstVector
 																MTH3D_tdstVector * _p_stMinBoxpoint,
 																ACP_tdxHandleOfObject _hBoundingVolume);
 
-#ifndef D_THROW_MGT
 extern CPA_EXPORT void HIE_fn_vSetMagnetModification(HIE_tdxHandleToSuperObject _hSprObj, ACP_tdxBool xModified);
 extern CPA_EXPORT ACP_tdxBool HIE_fn_bGetMagnetModification(HIE_tdxHandleToSuperObject _hSprObj);
-#endif
 
 extern CPA_EXPORT void HIE_fn_SO_vSetVisible( HIE_tdxHandleToSuperObject _hSO );
 extern CPA_EXPORT void HIE_fn_SO_vSetInvisible( HIE_tdxHandleToSuperObject _hSO );

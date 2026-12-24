@@ -11,11 +11,7 @@ extern "C" {
 
 typedef struct PO_tdstPhysicalObject_
 {
-#ifndef D_THROW_VISUAL_SET
   GEO_tdxHandleToVisualSet        _hVisualSet;
-#else
-  ACP_tdxHandleOfObject _hGeometricObject;
-#endif
   PCS_tdxHandleToPhysicalCollSet      _hCollideSet;
   GEO_tdxHandleToBoundingSphere		_hBoundingVolume;
 } PO_tdstPhysicalObject;

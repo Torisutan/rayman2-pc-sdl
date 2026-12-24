@@ -1544,9 +1544,7 @@ HIE_tdxHandleToSuperObject fn_hGetClosestPersoInSector(
 	SECT_tdxHandleOfElementLstCharacter hCharacterElement;
 	HIE_tdstSuperObject *hCharacterSO;
 	int j;
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
   MTH_tdxReal xTmp;
-#endif
   MTH3D_tdstVector stVector;
   MS_tdxHandleToStandardGame hStdGame;
 
@@ -1567,8 +1565,6 @@ HIE_tdxHandleToSuperObject fn_hGetClosestPersoInSector(
 				POS_fn_vGetTranslationVector( HIE_fn_hGetSuperObjectGlobalMatrix( hCharacterSO ), &stVector );
 				if ( _xMask )
 					fn_vInternGetZDxCenter(hCharacterSO, _xMask, C_ucTypeZde, TRUE, &stVector);
-
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
 
 				if ( _eFuncId == eFunc_PersoLePlusProche )
 		        {
@@ -1597,7 +1593,6 @@ HIE_tdxHandleToSuperObject fn_hGetClosestPersoInSector(
 					}
 				}
 				else
-#endif
 
 				{
 					MTH3D_tdstVector stTargetPosition;
@@ -1739,7 +1734,6 @@ void fn_vInternGetZDxCenter(
                     hGeoObj = PCS_fn_hGetZdeGeoObjOfPhysicalCollSet(hPhysicalCollideSet);
                     break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
                 case C_ucTypeZdd:
                     hGeoObj = PCS_fn_hGetZddGeoObjOfPhysicalCollSet(hPhysicalCollideSet);
                     break;
@@ -1751,7 +1745,6 @@ void fn_vInternGetZDxCenter(
                 case C_ucTypeZdm:
                     hGeoObj = PCS_fn_hGetZdmGeoObjOfPhysicalCollSet(hPhysicalCollideSet);
                     break;
-#endif
 
                 default:
                     hGeoObj = NULL;
@@ -2507,7 +2500,6 @@ tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdxHandleToSuperObject p_S
 		}
 		break;
 
-#if !defined(_AI_EXCLUDE_NEVER_USED_)
 	case eFunc_ReseauWPLePlusDansLAxe2:
 		M_EvalNextParameter( p_stValue );
 		lTypeOfWPToTest = (long)M_GetSetParam_CapsValue(p_stValue);
@@ -2588,8 +2580,6 @@ tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdxHandleToSuperObject p_S
 			return(p_stTree);
 		}
 		break;
-
-#endif
 
 	default:
 		break;
@@ -3745,9 +3735,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
             {
                 p_stObstacle = DNM_M_p_stReportGetGround(p_stDynamReport);
                 xMask |= fn_xMaskOfObstacle(p_stObstacle);
-#ifndef FUDGEFUDGE
 
-#endif
             }
             if ( (ulSurfState & C_WOT_ulWall) == C_WOT_ulWall )
             {
@@ -3928,7 +3916,6 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
         return p_stTree;
         break;
 
-#ifndef _AI_EXCLUDE_NEVER_USED_
     case eFunc_GetCollideRate:
         {
             DNM_tdstObstacle *p_stObstacle = DNM_M_p_stReportGetObstacle(p_stDynamReport);
@@ -3937,7 +3924,6 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
         }
         return (p_stTree);
         break;
-#endif
 
     default:
         break;

@@ -1,4 +1,3 @@
-#ifndef D_THROW_PRT
 
 #ifndef PRT_PRTMECA_H
 #define PRT_PRTMECA_H
@@ -53,5 +52,4 @@ extern CPA_EXPORT void PRT_fn_vPreDrawParticlesSystem ( tdstParticleGenerator *_
 };
 #endif
 
-#endif
 #endif

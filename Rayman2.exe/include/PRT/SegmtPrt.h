@@ -1,4 +1,3 @@
-#ifndef D_THROW_PRT
 
 #ifndef PRT_SEGMTPRT_H
 #define PRT_SEGMTPRT_H
@@ -76,5 +75,4 @@ extern CPA_EXPORT void PRT_fn_vPreDrawSegmentParticlesSystem ( PRT_tdstParticles
 };
 #endif
 
-#endif
 #endif

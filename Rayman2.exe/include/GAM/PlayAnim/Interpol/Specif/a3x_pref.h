@@ -15,8 +15,6 @@
 #define A3X_REAL_TIME_LOAD
 #define FORCE_REAL_TIME_LOAD
 
-#ifndef RETAIL
 #define ANIM_DEBUG
-#endif
 
 #endif

@@ -1,4 +1,3 @@
-#ifndef D_THROW_PRT
 
 #if !defined(__MSPrtSrc_H__)
 #define __MSPrtSrc_H__
@@ -225,14 +224,8 @@ extern CPA_EXPORT void fn_vMSPrtSrcInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSr
 extern CPA_EXPORT void fn_vMSPrtSrcSavedValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 extern CPA_EXPORT void fn_vMSPrtSrcFreeInitValueSAI(MS_tdxHandleToMSPrtSrc h_MSPrtSrc);
 
-#ifdef BIN_SaveBin
-extern CPA_EXPORT unsigned long MSPtrSrc_fn_ulWriteBinaryBloc(unsigned long _ulStructAddress, char* _p_cDestBuffer);
-#endif
-
 #if defined(__cplusplus)
 }
-#endif
-
 #endif
 
 #endif

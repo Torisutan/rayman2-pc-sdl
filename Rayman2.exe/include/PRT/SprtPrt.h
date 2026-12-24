@@ -1,4 +1,3 @@
-#ifndef D_THROW_PRT
 
 #ifndef PRT_SPRTPRT_H
 #define PRT_SPRTPRT_H
@@ -89,5 +88,4 @@ extern CPA_EXPORT void PRT_fn_vAddSprite( PRT_tdstParticlesSystem *_p_stPrtSys, 
 };
 #endif
 
-#endif
 #endif

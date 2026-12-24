@@ -60,11 +60,7 @@
 	NU_M_DEFINE_CONDITION(eCond_PersoHasOneOfTheCapabilities		,"Caps_PersoAUneDesCapacites"		,"CAPS_PersoHasOneOfTheCapabilities","Cond_PersoHasOneOfTheCapabilities",fn_p_stCheckCapabilities, USE_CAPS_PARAM,                    ULTRA_ABLE)
 	NU_M_DEFINE_CONDITION(eCond_PersoHasTheCapabilityNumber			,"Caps_PersoALaCapaciteNumero"		,"CAPS_PersoHasTheCapabilityNumber" ,"Cond_PersoHasTheCapabilityNumber"	,fn_p_stCheckCapabilities, USE_CONSTANT_PARAM,                ULTRA_ABLE)
 
-#ifndef D_THROW_MGT
 	NU_M_DEFINE_CONDITION(eCond_MagnetIsActivated					,"Magnet_EstActif"					,"MAGNET_IsMagnetActivated"       ,"Cond_IsMagnetActivated"			,fn_p_stMagnetActivated,   USE_NO_PARAM,                    ULTRA_ABLE)
-#else
-	NU_M_DEFINE_CONDITION(eCond_MagnetIsActivated					,"Magnet_EstActif"					,"MAGNET_IsMagnetActivated"       ,"Cond_IsMagnetActivated"			,fn_p_stDummyCondition,				USE_NO_PARAM,                    ULTRA_ABLE)
-#endif
 
     NU_M_DEFINE_CONDITION(eCond_NEstPasEnCollisionAvecMap                  ,"ACT_NEstPasEnCollisionAvecMap"                 ,"ACT_IsNotInCollWithMap"          ,"Cond_IsNotInCollWithMap"          ,fn_p_stIsCollisionFlag,  USE_NO_PARAM,  ULTRA_ABLE)
     NU_M_DEFINE_CONDITION(eCond_NEstPasEnCollisionAvecProjectile           ,"ACT_NEstPasEnCollisionAvecProjectiles"         ,"ACT_IsNotInCollWithProj"         ,"Cond_IsNotInCollWithProj"         ,fn_p_stIsCollisionFlag,  USE_NO_PARAM,  ULTRA_ABLE)
