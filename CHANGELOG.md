@@ -1,7 +1,8 @@
 # Changelog
 
-All notable changes of this fork. Upstream's decompilation progress is not listed here; it arrives
-through regular merges of [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp).
+All notable changes of this fork. The decompilation it is built from,
+[rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp), is finished; its progress is
+not listed here.
 
 ## Unreleased
 

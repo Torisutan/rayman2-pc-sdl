@@ -1,6 +1,6 @@
 # rayman2-pc-sdl: plan
 
-This fork turns the byte-matching decompilation (upstream:
+This fork turns the finished byte-matching decompilation (upstream:
 [rayman2-pc-decomp](https://github.com/Torisutan/rayman2-pc-decomp)) into a portable,
 maintainable game engine. The long-term goal is multiplatform: PC (Windows, Linux, macOS) and
 homebrew targets such as PSP and Wii U. You need your own copy of the game data. None is included.
@@ -11,8 +11,9 @@ homebrew targets such as PSP and Wii U. You need your own copy of the game data.
    the function and global names, the file layout and the data structures. Deviate only when
    there is no other way. Each deviation gets a comment saying why, and an entry in
    [DEVIATIONS.md](DEVIATIONS.md).
-2. **Stay mergeable with upstream.** Fetch upstream with `git fetch upstream && git merge
-   upstream/main`. Keep changes inside upstream files small and local. New code goes in new files.
+2. **The fork goes its own way.** Since 24.12.2026 the decompilation is finished and no longer
+   merged; the last common state is the tag `pre-cleanup`. All files are the fork's own now and
+   need not match the retail bytes. (Older sections below still speak of upstream files.)
 3. **One concern per commit.** Bug fixes, protection removal and portability changes are separate
    commits, so each one can be reviewed and reverted on its own.
 4. **Measure before and after.** Every phase ends with the regression run (below) unchanged, except
