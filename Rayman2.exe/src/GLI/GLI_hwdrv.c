@@ -39,6 +39,7 @@ extern unsigned long __cdecl SECT_fn_ulLightClassSlot(struct GLI_tdstLight_ *hLi
 #include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_timer.h>
 
 GLI_tdxHandleToHwElement (__cdecl *GLI_DRV_g_xLoadElementIndexedTriangles)(const GLI_tdstHwElementDesc *p_stElement);
 void (__cdecl *GLI_DRV_g_vFreeElement)(GLI_tdxHandleToHwElement hElement);
@@ -129,8 +130,9 @@ long GLI_fn_lIsHardwareDriver(void)
 typedef struct GLI_tdstHwTwin_
 {
     void                     *p_vElement;   /* NULL: free slot; GLI_C_p_vHwTwinRemoved: removed */
+    GEO_tdstGeometricObject  *p_stObject;   /* the element's object, to make the twin again */
     SNA_tdxWideAddress       xSource;
-    GLI_tdxHandleToHwElement hHwElement;
+    GLI_tdxHandleToHwElement hHwElement;    /* NULL between a release and the reload */
 } GLI_tdstHwTwin;
 
 #define GLI_C_p_vHwTwinRemoved  ((void *)&GLI_gs_ulTwinCount)
@@ -436,6 +438,7 @@ void GLI_fn_vHwLoadGeometricObject(GEO_tdstGeometricObject *p_stObject, SNA_tdxW
         if ( p_stSlot->p_vElement == NULL )
             GLI_gs_ulTwinUsed++;
         p_stSlot->p_vElement = p_vElement;
+        p_stSlot->p_stObject = p_stObject;
         p_stSlot->xSource = SNA_fn_xWideReadPointer(xElementList + 4 * (SNA_tdxWideAddress)lElement);
         p_stSlot->hHwElement = hHwElement;
         GLI_gs_ulTwinCount++;
@@ -461,6 +464,55 @@ void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize)
         }
     }
 }
+
+/* FIX(BUGS.md#36) */
+/* A driver's elements live in its device: before the device closes they are given back, else
+   their handles would name places in the next device's buffers. The twins stay in the table and
+   are made again, from their objects, once a device is open. */
+void GLI_fn_vHwReleaseTwins(void)
+{
+    unsigned long ulSlot;
+
+    for ( ulSlot = 0 ; ulSlot < GLI_gs_ulTwinSize ; ulSlot++ )
+    {
+        GLI_tdstHwTwin *p_stSlot = &GLI_gs_d_stTwin[ulSlot];
+
+        if ( p_stSlot->hHwElement != NULL )
+        {
+            GLI_DRV_g_vFreeElement(p_stSlot->hHwElement);
+            p_stSlot->hHwElement = NULL;
+        }
+    }
+}
+
+void GLI_fn_vHwReloadTwins(void)
+{
+    unsigned long ulSlot;
+    unsigned long ulNbReloaded = 0;
+    Uint64 ulStart = SDL_GetTicks();
+
+    if ( !GLI_gs_lHardwareDriver )
+        return;
+    for ( ulSlot = 0 ; ulSlot < GLI_gs_ulTwinSize ; ulSlot++ )
+    {
+        GLI_tdstHwTwin *p_stSlot = &GLI_gs_d_stTwin[ulSlot];
+
+        if ( p_stSlot->p_vElement == NULL || p_stSlot->p_vElement == GLI_C_p_vHwTwinRemoved || p_stSlot->hHwElement != NULL )
+            continue;
+        p_stSlot->hHwElement = GLI_fn_hLoadHwElement(p_stSlot->p_stObject,
+                                                     (GEO_tdstElementIndexedTriangles *)p_stSlot->p_vElement);
+        if ( p_stSlot->hHwElement == NULL )
+        {
+            /* the PC branch draws it, as an element the driver refused at load */
+            p_stSlot->p_vElement = GLI_C_p_vHwTwinRemoved;
+            GLI_gs_ulTwinCount--;
+        }
+        else
+            ulNbReloaded++;
+    }
+    SDL_Log("GLI: %lu elements' twins made again in %lu ms", ulNbReloaded, (unsigned long)(SDL_GetTicks() - ulStart));
+}
+
 /*----------------------------------------------------------------------------------------*/
 /* The draw of an element through its twin                                                 */
 /*----------------------------------------------------------------------------------------*/

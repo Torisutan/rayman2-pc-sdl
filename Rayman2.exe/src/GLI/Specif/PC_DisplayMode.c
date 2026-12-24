@@ -29,6 +29,7 @@
 #define GLI_K_xRefreshRateMax  (210.0f)
 
 #include "GLI/GLI_BigGlobals.h"
+#include "GLI/GLI_hwdrv.h"
 
 /* 0x004A0484 */
 static long GLI_gs_lRequestedDisplayMode = -1;
@@ -230,9 +231,15 @@ long __cdecl GLI_PC_fn_bApplyDeferredMode(void)
     if (a3_xThreeModesArray[idx].ucEnabled == 0)
         return 0;
     GLI_gs_lCurrentDisplayMode = a3_xThreeModesArray[idx].lModeIndex;
+#ifdef RAYMAN2_WIDE_LEVELS
+    GLI_fn_vHwReleaseTwins();
+#endif /* RAYMAN2_WIDE_LEVELS */
     GLI_vCloseGli();
     GLI_xInitGli();
     GLI_vComputeTextures();
+#ifdef RAYMAN2_WIDE_LEVELS
+    GLI_fn_vHwReloadTwins();
+#endif /* RAYMAN2_WIDE_LEVELS */
     GLD_fn_bChangeDeviceDisplayMode(0);
     GAM_fn_vActualizeAllGameViewportSize();
     GLI_gs_lRequestedDisplayMode = -1;                 /* 0x004a0484 */

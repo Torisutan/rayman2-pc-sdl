@@ -11,6 +11,9 @@ not listed here.
   Windows build needs no Visual C++ 6.0 library any more.
 - **The renderer is part of the exe**: `DLL/GliGL3vf.dll` (Linux: `DLL/GliGL3vf.so`) is no longer
   needed. One left in the game folder by an earlier version is not used and can be deleted.
+- **Fix: objects with wrong shapes after a change of the resolution**: after changing the resolution
+  in a level, the game drew most objects the slow way, and in the next level some could take
+  another object's shape (OpenGL and Vulkan).
 - **Fix: particle bursts and spirals look as in the original game again**: some sprite bursts (seen
   in Learn_40, Vulca_10 and Whale_00) used their random numbers in the wrong order and slightly wrong
   axes, so the sprites flew to other places than in the original.

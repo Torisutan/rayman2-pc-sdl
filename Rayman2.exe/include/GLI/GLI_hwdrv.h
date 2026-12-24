@@ -78,6 +78,14 @@ void GLI_fn_vHwLoadGeometricObject(GEO_tdstGeometricObject *p_stObject, SNA_tdxW
 /**********************************************************************************************/
 void GLI_fn_vHwForgetRange(SNA_tdxWideAddress xBase, unsigned long ulSize);
 
+/**********************************************************************************************/
+/* Name: GLI_fn_vHwReleaseTwins, GLI_fn_vHwReloadTwins */
+/* Goal: Give the GPU twins back to the driver before its device closes, and make them again */
+/*       in the device opened after it (a display mode change) */
+/**********************************************************************************************/
+void GLI_fn_vHwReleaseTwins(void);
+void GLI_fn_vHwReloadTwins(void);
+
 struct GLI_tdstInternalGlobalValuesFor3dEngine_;
 struct ISI_tdstColor_;
 /**********************************************************************************************/
