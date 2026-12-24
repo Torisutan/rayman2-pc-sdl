@@ -15,6 +15,8 @@ not listed here.
 - **Fix: a crash with on-screen texts in the Fairy Glade** (Learn_30): when the game had no room
   left for another text, a script went on using the text it did not get and the game crashed (after
   a long time in the level). The text is now left out.
+- **Fix: with more than ten lens flares at once, one of them lost its fade**: the game wrote the
+  eleventh one's values over the tenth one's.
 - **Fix: a crash in the sound code**: when a sound with several random variants could not start the
   first time it was needed (no free voice), the game read a wrong place in memory and could crash.
 - **Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire** (issue #10): the list

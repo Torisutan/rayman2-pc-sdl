@@ -32,6 +32,7 @@ You need your own copy of the game. This repository contains no game data and no
 - Fix: particle bursts and spirals look as in the original game again
 - Fix: particles and cameras round their numbers as in the original
 - Fix: a crash with on-screen texts in the Fairy Glade
+- Fix: with more than ten lens flares at once, one of them lost its fade
 - Fix: a crash in the sound code
 - Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire
 - Fix: checkpoints could keep showing "Go, Rayman!"
