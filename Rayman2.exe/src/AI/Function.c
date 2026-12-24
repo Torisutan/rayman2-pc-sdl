@@ -1902,21 +1902,27 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     tdstGetSetParam    stParam;
-    HIE_tdstSuperObject  *hCurrentSectorPerso, *hGraphicSectorSO, *hCloserSO = NULL;
-    SECT_tdxHandleOfElementLstGraphicInteraction hGraphicElement;
-    MTH3D_tdstVector      stMyVector;
-    POS_tdstCompletePosition stGlobToPerso;
-    float                 xBestDist   = AI_FR2_xInfinitPlus;
+    HIE_tdxHandleToSuperObject						hCurrentSectorPerso,hGraphicSectorSO, hCloserSO = NULL;
+
+    SECT_tdxHandleOfElementLstGraphicInteraction	hGraphicElement;
+
+    MTH3D_tdstVector								stMyVector ;
+    struct POS_stCompletePosition					stGlobToPerso;
+    MTH_tdxReal										 xBestDist = MTH_C_InfinitPlus;
     unsigned long         ulCustomBitValue;
-    float                 xXWeight = 0.0f, x2DWeight = 0.0f, x3DWeight = 0.0f;
+    MTH_tdxReal										xXWeight = MTH_C_ZERO, x2DWeight = MTH_C_ZERO, x3DWeight = MTH_C_ZERO;
     float                 xPrevWeight = AI_FR2_xInfinitMinus;
     MTH3D_tdstVector     *p_stActorSighting, stDirection;
     MTH3D_tdstVector     *p_stTmpVector1, *p_stTmpVector2;
-    unsigned long         xMask = 0;
-    float                 xCosXoY = 0.8944f, xSinYoZ = 0.4473f;
-    tdeFuncId             eFuncId = M_eFuncIdInterpret(p_stTree - 1);
-    int                   i;
-    HIE_tdstSuperObject  *hNewSuperObjPerso;
+    GMT_tdxMask										xMask = (GMT_tdxMask) 0;
+
+    MTH_tdxReal										xCosXoY = MTH_M_xConstFloatToReal(0.8944f), xSinYoZ = MTH_M_xConstFloatToReal(0.4473f);
+
+    tdeFuncId eFuncId=M_eFuncIdInterpret(p_stTree-1);
+
+    int i ;
+
+    HIE_tdxHandleToSuperObject hNewSuperObjPerso;
 
     fn_vGetUltraOperatorPerso(
         fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
@@ -1940,24 +1946,36 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
         M_EvalNextParameter(&stParam);
         xXWeight = M_ReturnParam_xValue(&stParam);
 
-        M_EvalNextParameter(&stParam);
-        x2DWeight = M_ReturnParam_xValue(&stParam);
+        SAF_M_AssertWithMsg(MTH_M_bGreaterEqual(xXWeight, MTH_C_ZERO), "Les poids doivent etre positifs ou nuls!");
 
-        M_EvalNextParameter(&stParam);
+        M_EvalNextParameter( &stParam );
+        x2DWeight = M_ReturnParam_xValue(&stParam);
+        SAF_M_AssertWithMsg(MTH_M_bGreaterEqual(x2DWeight, MTH_C_ZERO), "Les poids doivent etre positifs ou nuls!");
+
+        M_EvalNextParameter( &stParam );
         x3DWeight = M_ReturnParam_xValue(&stParam);
+        SAF_M_AssertWithMsg(MTH_M_bGreaterEqual(x3DWeight, MTH_C_ZERO), "Les poids doivent etre positifs ou nuls!");
 
         M_EvalNextParameter(&stParam);
         stDirection = M_GetSetParam_stVectorValue(&stParam);
-        xMask = (unsigned long) 0x0001;
+        xMask = (GMT_tdxMask) 0x0001;
 
         if (eFunc_CibleLaPlusProcheAvecAngles == eFuncId)
         {
-            M_EvalNextParameter(&stParam);
+            M_EvalNextParameter( &stParam );
             xCosXoY = M_ReturnParam_xValue(&stParam);
+            SAF_M_AssertWithMsg(
+                MTH_M_bGreaterZero(xCosXoY) && MTH_M_bLessEqual(xCosXoY, MTH_M_xConstFloatToReal(180.0f)),
+                "L'angle horizontal doit etre compris entre 0? exclus et 180? inclus !"
+            );
             xCosXoY = MTH_M_xCos(MTH_M_xDegToRad(xCosXoY));
 
-            M_EvalNextParameter(&stParam);
+            M_EvalNextParameter( &stParam );
             xSinYoZ = M_ReturnParam_xValue(&stParam);
+            SAF_M_AssertWithMsg(
+                MTH_M_bGreaterZero(xSinYoZ) && MTH_M_bLessEqual(xSinYoZ, MTH_M_xConstFloatToReal(90.0f)),
+                "L'angle vertical doit etre compris entre 0? exclus et 90? inclus !"
+            );
             xSinYoZ = MTH_M_xSin(MTH_M_xDegToRad(xSinYoZ));
         }
 
@@ -1983,7 +2001,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
             else
             {
                 MTH3D_tdstVector vI,vJ,vK;
-                POS_tdstCompletePosition stGlobPerso;
+                struct POS_stCompletePosition stGlobPerso;
 
                 POS_fn_vCopyMatrix(&stGlobPerso, HIE_fn_hGetSuperObjectGlobalMatrix(hNewSuperObjPerso));
 
@@ -2031,13 +2049,14 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
 
         M_Full_GetSetParam_Perso(p_stValue, hCloserSO);
         return(p_stTree);
+    break;
 
     default:
         break;
     }
 
     M_AIFatalError(E_uwAIFatalNotValidFunction);
-    return(p_stTree);
+    return p_stTree;
 }
 
 /* 0x00476F20 */
@@ -4204,8 +4223,7 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
 
     MTH3D_M_vMulScalarVector(&stReactionVector, xCoefAbsorption, &stReactionVector);
 
-    M_GetSetParam_Type(p_stValue) = E_vt_Vector;
-    M_GetSetParam_stVectorValue(p_stValue) = stReactionVector;
+    M_Full_GetSetParam_p_stVertex(p_stValue,&stReactionVector);
     return (p_stTree);
 }
 

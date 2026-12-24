@@ -1140,12 +1140,14 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdstSuperObject *p_SuperObjP
 #if !defined(_AI_EXCLUDE_NEVER_USED_)
     case eProc_AddPersoInList:
         M_EvalNextParameter(&stParam1);
+        SAF_M_AssertWithMsg(M_GetSetParam_p_stSupObjValue(&stParam1), "l'acteur specifie est nul");
         fn_vPutInList(p_stList, M_GetSetParam_p_stSupObjValue(&stParam1));
         return(p_stTree);
         break;
 
-    case eProc_AddPersoInListAt:
+    case eProc_AddPersoInListAt :
         M_EvalNextTwoParameter();
+        SAF_M_AssertWithMsg(M_GetSetParam_p_stSupObjValue(&stParam1), "l'acteur specifie est nul");
         fn_vInsertPersoAtPositionInList(p_stList,M_GetSetParam_p_stSupObjValue(&stParam1),(unsigned char) M_GetSetParam_lValue(&stParam2));
         return(p_stTree);
         break;
@@ -1159,6 +1161,7 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdstSuperObject *p_SuperObjP
 #if !defined(_AI_EXCLUDE_NEVER_USED_)
     case eProc_FindPersoAndDeleteInList:
         M_EvalNextParameter(&stParam1);
+        SAF_M_AssertWithMsg(M_GetSetParam_p_stSupObjValue(&stParam1), "l'acteur specifie est nul");
         (void)fn_bFindPersoAndDeleteInList(p_stList,M_GetSetParam_p_stSupObjValue(&stParam1));
         return(p_stTree);
         break;
@@ -1192,8 +1195,8 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdstSuperObject *p_SuperObjP
 #if !defined(_AI_EXCLUDE_NEVER_USED_)
     case eProc_FillListWithAllPersoOfAFamily:
         {
-            HIE_tdstSuperObject *hChild, *hBrother;
-            void                *hFamily;
+            HIE_tdxHandleToSuperObject hChild, hBrother;
+            tdxHandleToFamilyList hFamily;
 
             M_ClearList(p_stList);
 
@@ -1225,7 +1228,7 @@ tdstNodeInterpret *__cdecl fn_p_stListProcedure(HIE_tdstSuperObject *p_SuperObjP
 
     case eProc_FillListWithAllPersoOfAModel:
         {
-            HIE_tdstSuperObject *hChild, *hBrother;
+            HIE_tdxHandleToSuperObject	hChild, hBrother;
             AI_tdstAIModel      *p_stModel;
 
             M_ClearList(p_stList);
@@ -3440,8 +3443,11 @@ tdstNodeInterpret *__cdecl fn_p_stOptionChangerProc(
         fn_vChangeFxVolumeValue(M_GetSetParam_lValue(&stParam));
         break;
 
+#ifdef D_USE_LIPSYNC
     case eProc_OptionChangeVoiceVolume:
+        fn_vChangeVoiceVolumeValue(M_GetSetParam_lValue(&stParam));
         break;
+#endif
 
     default:
         break;
@@ -6485,14 +6491,21 @@ tdstNodeInterpret *__cdecl fn_p_stCode4MagicPointsProcedures(
 
     switch (eProcedureId)
     {
-    case eProc_FixePointsDeMagie:
     case eProc_InitPointsDeMagie:
-        stExtendDatas4Ray.iMagicPoints4Ray = iMagicPoints;
-        return(p_stTree);
-    case eProc_FixePointsDeMagieMax:
+    case eProc_FixePointsDeMagie:
+        {
+          stExtendDatas4Ray.iMagicPoints4Ray = iMagicPoints;
+          return(p_stTree);
+          break;
+        }
+
     case eProc_InitPointsDeMagieMax:
-        stExtendDatas4Ray.iMagicPointsMax4Ray = iMagicPoints;
-        return(p_stTree);
+    case eProc_FixePointsDeMagieMax:
+        {
+          stExtendDatas4Ray.iMagicPointsMax4Ray = iMagicPoints;
+          return(p_stTree);
+          break;
+        }
     case eProc_AjoutePointsDeMagie:
         {
           stExtendDatas4Ray.iMagicPoints4Ray += iMagicPoints;

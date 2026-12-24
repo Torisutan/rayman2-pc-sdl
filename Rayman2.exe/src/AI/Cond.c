@@ -740,7 +740,7 @@ tdstNodeInterpret *__cdecl fn_p_stReportOnZDMSurfaceCondition(
     GMT_tdxMask          xTestMask;
     enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
 
-    HIE_tdstSuperObject *hNewSuperObjPerso;
+    HIE_tdxHandleToSuperObject hNewSuperObjPerso;
     fn_vGetUltraOperatorPerso(fn_ucGetConditionUltraOperator(eCondId), p_SuperObjPerso, &hNewSuperObjPerso);
 
     if ((p_stDynamReport = fn_pstGetDNMReport(hNewSuperObjPerso)) == NULL)

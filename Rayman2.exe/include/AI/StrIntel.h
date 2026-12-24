@@ -12,6 +12,30 @@
 #include "IPT/IPT_Hdl.h"
 #include "AI/GSParam.h"
 
+#if defined(__DEBUG_AI__)
+#define M_VerifyNbParamAction(p_stTree, NParam) \
+	if (fn_ucGetTreeNbParam((p_stTree)) != NParam) \
+    { \
+		M_AIFatalError(E_uwAIFatalWrongParamAction); \
+	}
+
+#define M_VerifyTypeOfParamAction(p_stParam, eType) \
+	if (M_GetSetParam_Type(p_stParam) != eType) \
+    { \
+		M_AIFatalError(E_uwAIFatalWrongTypeParamAction); \
+	}
+
+#define M_Verify2TypesOfParamAction(p_stParam, eType1, eType2) \
+	if ( (M_GetSetParam_Type(p_stParam) != eType1) && (M_GetSetParam_Type(p_stParam) != eType2) ) \
+    { \
+		M_AIFatalError(E_uwAIFatalWrongTypeParamAction); \
+	}
+#else
+#define M_VerifyNbParamAction(p_stTree, NParam)
+#define M_VerifyTypeOfParamAction(p_stParam, eType)
+#define M_Verify2TypesOfParamAction(p_stParam, eType1, eType2)
+#endif
+
 #include "AI/EnumType.h"
 
 typedef union tduIdInterpret_
