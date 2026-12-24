@@ -99,7 +99,11 @@ def launch(a, out, env_add, timeout):
         run.set_mode(os.path.join(run.BOX, "ubi.ini"), a.mode)
     if os.path.exists(out):
         os.remove(out)
-    env = dict(os.environ, R2_REGRESS_OUT=out, R2_REGRESS_PRESENT=str(a.present), **env_add)
+    # the options and saves go through one TT.tmp in the temp folder: parallel workers sharing it read
+    # each other's half-written file (fn_bLoadGameOptions sizes a stack buffer by a field of it)
+    temp = os.path.join(run.BOX, "Temp")
+    os.makedirs(temp, exist_ok=True)
+    env = dict(os.environ, R2_REGRESS_OUT=out, R2_REGRESS_PRESENT=str(a.present), TMP=temp, TEMP=temp, **env_add)
     if run.WINDOWS and not a.window:
         return launch_on_desktop(exe, run.BOX, env, timeout)
     p = subprocess.Popen([exe], cwd=run.BOX, env=env)
