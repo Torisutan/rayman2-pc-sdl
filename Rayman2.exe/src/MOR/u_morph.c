@@ -503,12 +503,8 @@ ACP_tdxHandleOfObject __cdecl MOR_fn_xCopyGeometricObjectForMorph(GEO_tdstGeomet
             break;
         case GEO_C_xElementCones:
 
-#ifdef RAYMAN2_FIX_BUGS
             /* FIX(BUGS.md#31) */
             MOR_M_CopyElement(GEO_tdstElementCones);
-#else
-            MOR_M_CopyElement(GEO_tdstIndexedCone);
-#endif /* RAYMAN2_FIX_BUGS */
             break;
         case GEO_C_xElementTMeshes:
             MOR_M_CopyElement(GEO_tdstElementTMeshes);

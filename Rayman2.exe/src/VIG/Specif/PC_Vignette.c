@@ -28,10 +28,8 @@
 #include "GLI/Init_Gli.h"
 #include "GAM/Specif/PC_GameITF.h"
 
-#ifdef RAYMAN2_FIX_BUGS
 /* FIX(BUGS.md#11) */
 static unsigned long gs_ulOverlayBufferCapacity = 0;
-#endif /* RAYMAN2_FIX_BUGS */
 
 /* 0x004A4024 */
 unsigned char g_ucVIGModuleId = C_ucModuleNotInitialized;
@@ -69,7 +67,6 @@ void __cdecl VIG_fn_vInitVignette(void)
                                &stViewAttrib);
 
     ulSize = stViewAttrib.dwWidth * stViewAttrib.dwHeight * 2;
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#11) */
     /* The GLI memory block cannot hold the buffer above about 2 M pixels: take it from the C
        heap. Kept while it is large enough, since UI objects copy the pointer; a smaller one is
@@ -87,10 +84,6 @@ void __cdecl VIG_fn_vInitVignette(void)
         stViewAttrib.dwWidth = 0;
     }
     VIG_g_stActualVignette.lBufferSize = (long)ulSize;
-#else
-    VIG_g_stActualVignette.lBufferSize = (long)ulSize;
-    VIG_g_stActualVignette.p_vBuffer   = TMP_fnp_vMalloc(ulSize);
-#endif /* RAYMAN2_FIX_BUGS */
     VIG_g_stActualVignette.lBufferDimC = (long)stViewAttrib.dwWidth;
     VIG_g_stActualVignette.lBufferDim8 = (long)stViewAttrib.dwHeight;
 

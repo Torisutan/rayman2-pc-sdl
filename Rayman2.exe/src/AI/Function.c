@@ -1850,11 +1850,9 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
 
     ulCustomBitValue = M_ReturnParam_lValue(&stParam);
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#23) */
     /* as the original engine structure: PersoLePlusProche passed it unset */
     p_stActorSighting = NULL;
-#endif /* RAYMAN2_FIX_BUGS */
 
     /* 0x00476960 */
     switch (eFuncId)

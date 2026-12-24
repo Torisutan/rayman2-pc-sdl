@@ -512,12 +512,10 @@ unsigned char __cdecl MGT_fn_bMorphMagnetModif(MGT_tdstMagnetModification *p_stM
 
     if (MGT_g_aDEF_hActivatedMagnets[p_stMod->xIndexOfActivatedMagnet] == NULL)
     {
-#ifdef RAYMAN2_FIX_BUGS
         /* FIX(BUGS.md#3) */
         /* only set when a point is blended; start them as the active-magnet path does */
         bModified = FALSE;
         bRemoved = FALSE;
-#endif /* RAYMAN2_FIX_BUGS */
         for (xPoint = 0, p_ulDuration = p_stMod->d_ulCurrentDuration, p_stOriginal = p_stObj->d_stOriginalPosition, p_stPoint = p_stGeo->d_stListOfPoints;
              xPoint < p_stGeo->xNbPoints;
              xPoint++, p_ulDuration++, p_stOriginal++, p_stPoint++)

@@ -70,13 +70,9 @@ void fn_v_InitInterpol(void)
     unsigned char  ucSavedMode;
     unsigned short uwNumStack;
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#14) */
     /* room for the whole message and any stack number */
     char szMsg[sizeof("To Load Animation All stacks must be sized, correct Game.dsc for stack %d") + 12];
-#else
-    char szMsg[50];
-#endif /* RAYMAN2_FIX_BUGS */
 
     if (!g_bRealTimeAnimationLoad && SNA_fn_ucGetLoadType() != 1)
     {

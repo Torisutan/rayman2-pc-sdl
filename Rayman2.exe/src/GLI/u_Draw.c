@@ -187,12 +187,10 @@ void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
     else
     {
         cIndex = GLI_cRegisterLensFlare(gp_vLensFlareRef);
-#ifdef RAYMAN2_FIX_BUGS
         /* FIX(BUGS.md#33) */
         /* the table is full: no entry to write, the flare keeps its full size (as retail draws it) */
         if (cIndex >= 0)
         {
-#endif /* RAYMAN2_FIX_BUGS */
 #if defined(RAYMAN2_HIGH_FRAMERATE)
         /* the fade in counts engine frames, as the fade out: not the draws between two steps */
         bNewTrame = (g_stLensFlare.lApparitionTrame[cIndex] != (long)ulTrame);
@@ -206,9 +204,7 @@ void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
 #endif /* RAYMAN2_HIGH_FRAMERATE */
             g_stLensFlare.lCounter[cIndex]++;
         }
-#ifdef RAYMAN2_FIX_BUGS
         }
-#endif /* RAYMAN2_FIX_BUGS */
     }
 
     xX0 = p_stISpr->hSprite->d_xSizeOfSprite->xX;

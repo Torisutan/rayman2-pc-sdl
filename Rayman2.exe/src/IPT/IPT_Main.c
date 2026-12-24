@@ -591,14 +591,10 @@ ACP_tdxBool __cdecl IPT_fn_bAButtonPadJustPressed(void)
             for (j = IPT_E_PadFirstButton; j <= IPT_E_PadLastButton; j++)
             {
 
-#ifdef RAYMAN2_FIX_BUGS
                 /* FIX(BUGS.md#15) */
                 /* the button counter selects the flag, as in the original engine; the device slot
                    indexed up to 8 entries before the table */
                 if (INO_PC_M_bJoystickButtonJustPressed(pDevice, IPT_g_ulPadAndJoyButtonFlag[j - IPT_E_PadFirstButton]))
-#else
-                if (INO_PC_M_bJoystickButtonJustPressed(pDevice, IPT_g_ulPadAndJoyButtonFlag[i - IPT_E_PadFirstButton]))
-#endif /* RAYMAN2_FIX_BUGS */
                     return IPT_C_TRUE;
             }
         }

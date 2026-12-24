@@ -486,14 +486,10 @@ void fn_vEngine(void)
     /* 0x00429F70 */
     GLD_tdhDevice mhDisplayDevice3D = g_stEngineStructure.hGLDDevice;
     GLD_tdhViewport mhDisplayViewport3D = g_stEngineStructure.hGLDViewport;
-#if defined(RAYMAN2_FIX_BUGS) || defined(RAYMAN2_HIGH_FRAMERATE)
     /* FIX(BUGS.md#1) */
     /* read by the magnet test below before GLD_bRequestWriteToViewport sets it; on PC that call
        only ever stores 1. A step without a draw never calls it. */
     int bEnabledWrite = 1;
-#else
-    BOOL bEnabledWrite ;
-#endif /* RAYMAN2_FIX_BUGS || RAYMAN2_HIGH_FRAMERATE */
 
     PRF_fn_vStartChrono(PRF_C_ulFctSound, PRF_C_pvMisc);
     M_IfCanDoFullStep()

@@ -431,13 +431,9 @@ void fn_vInitAveragePositionDatasIfNecessary(MS_tdxHandleToCineinfo	_hCineinfo)
 void CAM_fn_vRemindSpeed(MS_tdxHandleToCineinfo	_hCineinfo,MTH_tdstMove *_p_Speed)
 {
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#9) */
     /* shift down by one element: source and destination overlap */
     memmove (_hCineinfo->AveragePosition.a_CheckedSpeed, &_hCineinfo -> AveragePosition.a_CheckedSpeed[1], (C_ucNbOfCheckedSpeeds - 1) * sizeof (MTH3D_tdstVector) );
-#else
-    memcpy (_hCineinfo->AveragePosition.a_CheckedSpeed, &_hCineinfo -> AveragePosition.a_CheckedSpeed[1], (C_ucNbOfCheckedSpeeds - 1) * sizeof (MTH3D_tdstVector) );
-#endif /* RAYMAN2_FIX_BUGS */
 
     MTH3D_M_vCopyVector (&_hCineinfo->AveragePosition.a_CheckedSpeed[C_ucNbOfCheckedSpeeds - 1], MTH_M_p_stMoveGetLinear(_p_Speed));
 }
@@ -446,13 +442,9 @@ void CAM_fn_vRemindSpeed(MS_tdxHandleToCineinfo	_hCineinfo,MTH_tdstMove *_p_Spee
 void CAM_fn_vRemindPos(MS_tdxHandleToCineinfo _hCineinfo,MTH_tdstMove *_p_Pos)
 {
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#9) */
     /* shift down by one element: source and destination overlap */
     memmove (_hCineinfo->AveragePosition.a_CheckedPos, &_hCineinfo->AveragePosition.a_CheckedPos[1], (C_ucNbOfCheckedSpeeds - 1) * sizeof (MTH3D_tdstVector) );
-#else
-    memcpy (_hCineinfo->AveragePosition.a_CheckedPos, &_hCineinfo->AveragePosition.a_CheckedPos[1], (C_ucNbOfCheckedSpeeds - 1) * sizeof (MTH3D_tdstVector) );
-#endif /* RAYMAN2_FIX_BUGS */
 
     MTH3D_M_vCopyVector (&_hCineinfo->AveragePosition.a_CheckedPos[C_ucNbOfCheckedSpeeds - 1], MTH_M_p_stMoveGetLinear (_p_Pos));
 }
@@ -461,13 +453,9 @@ void CAM_fn_vRemindPos(MS_tdxHandleToCineinfo _hCineinfo,MTH_tdstMove *_p_Pos)
 void CAM_fn_vRemindTime(MS_tdxHandleToCineinfo _hCineinfo,MTH_tdxReal _dt)
 {
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#9) */
     /* shift down by one element: source and destination overlap */
     memmove (_hCineinfo->AveragePosition.a_CheckedTime, &_hCineinfo->AveragePosition.a_CheckedTime[1] , (C_ucNbOfCheckedSpeeds - 1) * sizeof (MTH_tdxReal));
-#else
-    memcpy (_hCineinfo->AveragePosition.a_CheckedTime, &_hCineinfo->AveragePosition.a_CheckedTime[1] , (C_ucNbOfCheckedSpeeds - 1) * sizeof (MTH_tdxReal));
-#endif /* RAYMAN2_FIX_BUGS */
 
     _hCineinfo->AveragePosition.a_CheckedTime[C_ucNbOfCheckedSpeeds - 1] = _dt;
 }

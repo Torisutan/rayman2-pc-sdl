@@ -676,13 +676,9 @@ extern void GLI_fnv_SetModeByString( char *);
 
 void          __cdecl GLI_fnv_SetDllName(const char *name); /* 0x00504564 */
 
-#ifdef RAYMAN2_FIX_BUGS
 /* FIX(BUGS.md#13) */
 /* the RAYMAN2 section values are read into the 256-byte szValue: pass its size */
 #  define UBIINI_C_GameValueSize   (sizeof(szValue) - 1)
-#else
-#  define UBIINI_C_GameValueSize   MAX_PATH
-#endif /* RAYMAN2_FIX_BUGS */
 /* 0x00405a30 */
 void GAM_fn_vReadUbiIniFileForGame(void)
 {

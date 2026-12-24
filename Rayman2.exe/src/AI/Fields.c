@@ -179,14 +179,10 @@ unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(HIE_tdxHandleToSuperObject hSup
                                                  tdstGetSetParam *p_stGetSetParam)
 {
 	POS_tdstCompletePosition *p_stAbsolutePosition = NULL;
-#ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#4) */
 	/* the axes were fetched through NULL (crash) */
 	MTH3D_tdstVector stI, stJ, stK;
 	MTH3D_tdstVector *p_stI = &stI,*p_stJ = &stJ,*p_stK = &stK;
-#else
-	MTH3D_tdstVector *p_stI = NULL,*p_stJ = NULL,*p_stK = NULL;
-#endif /* RAYMAN2_FIX_BUGS */
 
 	p_stAbsolutePosition  =  HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObjPerso);
 	POS_fn_vGetRotationMatrix(p_stAbsolutePosition ,p_stI,p_stJ,p_stK);
@@ -298,24 +294,16 @@ unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(HIE_tdxHandleToSuperObject hSup
                                                  tdstGetSetParam *p_stGetSetParam)
 {
 	POS_tdstCompletePosition *p_stAbsolutePosition = NULL;
-#ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#4) */
 	/* the axes were fetched through NULL (crash) */
 	MTH3D_tdstVector stI, stJ, stK;
 	MTH3D_tdstVector *p_stI = &stI,*p_stJ = &stJ,*p_stK = &stK;
-#else
-	MTH3D_tdstVector *p_stI = NULL,*p_stJ = NULL,*p_stK = NULL;
-#endif /* RAYMAN2_FIX_BUGS */
 
 	p_stAbsolutePosition  =  HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObjPerso);
 	POS_fn_vGetRotationMatrix(p_stAbsolutePosition ,p_stI,p_stJ,p_stK);
-#ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#4) */
 	/* the Y and Z getters returned the X axis */
 	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,p_stJ);
-#else
-	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,p_stI);
-#endif /* RAYMAN2_FIX_BUGS */
 
     return(C_VALID_GET);
 }
@@ -324,24 +312,16 @@ unsigned char __cdecl fn_ucGetFieldAbsoluteAxisZ(HIE_tdxHandleToSuperObject hSup
                                                  tdstGetSetParam *p_stGetSetParam)
 {
 	POS_tdstCompletePosition *p_stAbsolutePosition = NULL;
-#ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#4) */
 	/* the axes were fetched through NULL (crash) */
 	MTH3D_tdstVector stI, stJ, stK;
 	MTH3D_tdstVector *p_stI = &stI,*p_stJ = &stJ,*p_stK = &stK;
-#else
-	MTH3D_tdstVector *p_stI = NULL,*p_stJ = NULL,*p_stK = NULL;
-#endif /* RAYMAN2_FIX_BUGS */
 
 	p_stAbsolutePosition  =  HIE_fn_hGetSuperObjectGlobalMatrix(hSuperObjPerso);
 	POS_fn_vGetRotationMatrix(p_stAbsolutePosition ,p_stI,p_stJ,p_stK);
-#ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#4) */
 	/* the Y and Z getters returned the X axis */
 	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,p_stK);
-#else
-	M_Full_GetSetParam_p_stVertex(p_stGetSetParam,p_stI);
-#endif /* RAYMAN2_FIX_BUGS */
 
     return(C_VALID_GET);
 }

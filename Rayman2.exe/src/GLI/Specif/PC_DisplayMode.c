@@ -76,12 +76,8 @@ unsigned long GLI_PC_g_ulRequestedHeight;         /* 0x00504800 */
 unsigned long GLI_PC_g_ulRequestedBpp;            /* 0x00504808 */
 GLI_PC_tdstStandardDisplayMode a3_xThreeModesArray[3];   /* 0x00504300 */
 
-#ifdef RAYMAN2_FIX_BUGS
 /* FIX(BUGS.md#10) */
 #define GLI_C_lMaxDisplayModes      128
-#else
-#define GLI_C_lMaxDisplayModes      36
-#endif /* RAYMAN2_FIX_BUGS */
 GLI_PC_tdstDisplayMode GLI_gs_a_stDisplayMode[GLI_C_lMaxDisplayModes];   /* 0x00504320 */
 
 #include "acp_base.h"
@@ -119,11 +115,9 @@ long __cdecl GLI_fn_lAddDisplayMode(long lModeId, long lWidth, long lHeight, lon
 {
     long lIndex;
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#10) */
     if ((long)GLI_gs_lNumberOfDisplayModes >= GLI_C_lMaxDisplayModes)
         return 0;
-#endif /* RAYMAN2_FIX_BUGS */
     for (lIndex = 0;
          lIndex < (long)GLI_gs_lNumberOfDisplayModes
          && (lWidth > (long)GLI_gs_a_stDisplayMode[lIndex].ulWidth

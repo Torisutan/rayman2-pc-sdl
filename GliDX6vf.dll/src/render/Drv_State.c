@@ -418,16 +418,11 @@ void GLI_vDoTransparentTextureSelection(GLI_tdstInternalGlobalValuesFor3dEngine 
                 GLI_DRV_M_SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
                 GLI_DRV_M_SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
                 GLI_DRV_M_SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-#ifdef RAYMAN2_FIX_BUGS
                 /* FIX(BUGS.md#17): the source alpha is the texture's times the vertex's, as the
                    Glide driver combines it, so a fading or dimmed additive texture shows */
                 GLI_DRV_M_SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
                 GLI_DRV_M_SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
                 GLI_DRV_M_SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-#else
-                GLI_DRV_M_SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-                GLI_DRV_M_SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-#endif /* RAYMAN2_FIX_BUGS */
                 GLI_g_TextureStageColorOp = 1;
             }
             if (GLI_g_FogEnableState != 0) {

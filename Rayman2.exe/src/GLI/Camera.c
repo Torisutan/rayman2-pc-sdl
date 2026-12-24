@@ -534,13 +534,9 @@ ACP_tdxBool GLI_vAdjustCameraToMirror(
         xMinX = xClipRight;
         xMaxX = xClipLeft;
         xMinY = xClipBottom;
-#ifdef RAYMAN2_FIX_BUGS
         /* FIX(BUGS.md#24) */
         /* the y maximum starts from the top edge (retail: the left edge) */
         xMaxY = xClipTop;
-#else
-        xMaxY = xClipLeft;
-#endif /* RAYMAN2_FIX_BUGS */
         for ( i = 0 ; i < 4 ; i++ )
         {
             if ( MTH_M_bLess(a5_stProjPoint[i].xX, xMinX) )    xMinX = a5_stProjPoint[i].xX;
@@ -607,13 +603,9 @@ ACP_tdxBool GLI_vAdjustCameraToMirror(
         xMinX = xClipRight;
         xMaxX = xClipLeft;
         xMinY = xClipBottom;
-#ifdef RAYMAN2_FIX_BUGS
         /* FIX(BUGS.md#24) */
         /* the y maximum starts from the top edge (retail: the left edge) */
         xMaxY = xClipTop;
-#else
-        xMaxY = xClipLeft;
-#endif /* RAYMAN2_FIX_BUGS */
         for ( i = 0 ; i < xNbPoints ; i++ )
         {
             if ( MTH_M_bLess(a5_stProjPoint[i].xX, xMinX) )    xMinX = a5_stProjPoint[i].xX;

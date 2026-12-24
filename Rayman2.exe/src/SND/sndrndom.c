@@ -91,10 +91,8 @@ tduRefRes SND_fn_tdGetResourceChoosenRandom(tduRefRes res_random)
 	int i;
 
 	if ((res_random.pstPtr->uRes.stRandom.lLastElementChoosen == C_NOTHING_CHOOSEN)
-#ifdef RAYMAN2_FIX_BUGS
 		/* FIX(BUGS.md#32) */
 		|| (res_random.pstPtr->uRes.stRandom.lLastElementChoosen == C_NEVER_CHOOSEN)
-#endif /* RAYMAN2_FIX_BUGS */
 		|| (res_random.pstPtr->uRes.stRandom.lLastElementChoosen >= SNDLST2_M_StaticGetNumberOfElements(&res_random.pstPtr->uRes.stRandom)))
 
 		return SND_RES_FANTOME;

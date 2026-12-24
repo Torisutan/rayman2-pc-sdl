@@ -3,9 +3,7 @@
 #include "GLD/Specif/DevVpt.h"
 #include "GLI/PixFmt.h"
 #include <string.h>
-#ifdef RAYMAN2_FIX_BUGS
 #include <stdlib.h>
-#endif /* RAYMAN2_FIX_BUGS */
 
 #ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -358,18 +356,12 @@ void __cdecl GLD_vBitmapConvert24bTo16bPixelFormatAndFiltre(unsigned short *p_us
 void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pusBufferDst, long lPitch, long lWSrc, long lHSrc, unsigned short *pusBufferSrc)
 {
     unsigned short *pusDst = pusBufferDst;
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#12) */
     long           *alYMap;
     long           *alXMap;
-#else
-    long            alYMap[0x800];
-    long            alXMap[0x800];
-#endif /* RAYMAN2_FIX_BUGS */
     long            lX;
     long            lY;
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#12) */
     /* One table entry per destination column and row, instead of 2048 of each on the stack. */
     if (lHDst <= 0)
@@ -378,7 +370,6 @@ void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pu
     if (alYMap == NULL)
         return;
     alXMap = alYMap + lHDst;
-#endif /* RAYMAN2_FIX_BUGS */
     for (lX = 0; lX < lWDst; lX++)
         alXMap[lX] = (lX * lWSrc) / lWDst;
     for (lY = 0; lY < lHDst; lY++)
@@ -390,10 +381,8 @@ void __cdecl GLD_fn_vBlitStretched16b(long lWDst, long lHDst, unsigned short *pu
             *pusDst++ = pusBufferSrc[alYMap[lY] + alXMap[lX]];
         pusDst += lPitch - lWDst;
     }
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#12) */
     free(alYMap);
-#endif /* RAYMAN2_FIX_BUGS */
 }
 
 unsigned char GLD_PC_g_a_ucRgbScanline[0x8000] = { 0 };        /* 0x004A72B8 */

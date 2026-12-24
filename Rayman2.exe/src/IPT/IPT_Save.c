@@ -46,7 +46,6 @@ unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile)
     char                   szName[256];
     IPT_tdstEntryElement  *hEntryElement;
 
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#7) */
     /* A damaged file: an unknown entry name dereferenced NULL, a short read repeated the last
        length forever, a name without its terminator was read past its end and a key code
@@ -84,28 +83,5 @@ unsigned char __cdecl IPT_fn_bLoadOptionsFromFile(FILE *p_stFile)
         if (fread(&ucLength, 1, 1, p_stFile) != 1)
             break;
     }
-#else
-    fread(&ucLength, 1, 1, p_stFile);
-    while (ucLength != 0xff)
-    {
-        fread(szName, 1, ucLength, p_stFile);
-        hEntryElement = IPT_PC_fn_p_stFindEntryByName(szName);
-        if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swKeyWord
-            == IPT_E_KeyWord_KeyPressed)
-        {
-            fread(&hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swKey,
-                  2, 1, p_stFile);
-        }
-        else if (hEntryElement->d_stKeyWordElementArray[0].u_ElementUnion.swKeyWord
-                 == IPT_E_KeyWord_JoystickOrPadPressed)
-        {
-            fread(&hEntryElement->d_stKeyWordElementArray[1].u_ElementUnion.swPadNumber,
-                  2, 1, p_stFile);
-            fread(&hEntryElement->d_stKeyWordElementArray[2].u_ElementUnion.swKey,
-                  2, 1, p_stFile);
-        }
-        fread(&ucLength, 1, 1, p_stFile);
-    }
-#endif /* RAYMAN2_FIX_BUGS */
     return IPT_C_TRUE;
 }

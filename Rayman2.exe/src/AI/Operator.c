@@ -233,13 +233,9 @@ tdstNodeInterpret *__cdecl fn_p_stOperatorGetPerso(HIE_tdxHandleToSuperObject p_
   tdstGetSetParam stValue;
 	M_EvalNextParameter(&stValue);
 
-#ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#21) */
 	/* no perso (Nobody): NULL, as the original's debug build reads it, instead of a read through NULL */
   hSuperObjPerso = M_GetSetParam_p_stEngineObjValue(&stValue) ? M_GetSetParam_p_stSupObjValue(&stValue) : NULL;
-#else
-  hSuperObjPerso = M_GetSetParam_p_stSupObjValue(&stValue);
-#endif /* RAYMAN2_FIX_BUGS */
 
 	*hSuperObjPersoFound=hSuperObjPerso;
 
@@ -795,7 +791,6 @@ tdstNodeInterpret *__cdecl fn_p_stUltraOperator(HIE_tdxHandleToSuperObject hCurr
 
 	p_stTree=fn_p_stOperatorGetPerso(hCurrentSuperObjPerso,p_stTree,&hNewCurrentSuperObjPerso);
 
-#ifdef RAYMAN2_FIX_BUGS
 	/* FIX(BUGS.md#21) */
 	/* an operator on no perso does nothing: its argument is skipped and gives 0 */
 	if (hNewCurrentSuperObjPerso == NULL)
@@ -803,7 +798,6 @@ tdstNodeInterpret *__cdecl fn_p_stUltraOperator(HIE_tdxHandleToSuperObject hCurr
 		M_Full_GetSetParam_Integer(p_stValue, 0);
 		return fn_p_stSkipThisArgument(p_stTree);
 	}
-#endif /* RAYMAN2_FIX_BUGS */
 	fn_vSetUltraOperatorPerso(hCurrentSuperObjPerso,hNewCurrentSuperObjPerso);
 	M_EvalOneParameter(hCurrentSuperObjPerso,p_stTree,p_stTree,p_stValue);
 	return(p_stTree);

@@ -97,13 +97,9 @@ void __stdcall SND_fn_vEnterCriticalSectionThreadSnd_(void)
             SND_fn_vDisplayError(E_uwSndThreadDeadLockError, szBuffer);
         }
     } else {
-#ifdef RAYMAN2_FIX_BUGS
         /* FIX(BUGS.md#30) */
         /* an empty text (retail passed the unset buffer) */
         SND_fn_vDisplayError(E_uwSndThreadMultiThreadDetectedError, "");
-#else
-        SND_fn_vDisplayError(E_uwSndThreadMultiThreadDetectedError, szBuffer);
-#endif /* RAYMAN2_FIX_BUGS */
     }
 }
 
@@ -132,12 +128,8 @@ int __stdcall SND_fn_bTryToEnterCriticalSectionThreadSnd(void)
                                                  "Program will continue although");
         return 0;
     }
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#30) */
     SND_fn_vDisplayError(E_uwSndThreadMultiThreadDetectedError, "");
-#else
-    SND_fn_vDisplayError(E_uwSndThreadMultiThreadDetectedError, szBuffer);
-#endif /* RAYMAN2_FIX_BUGS */
     return 0;
 }
 

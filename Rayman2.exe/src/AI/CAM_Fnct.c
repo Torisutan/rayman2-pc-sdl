@@ -501,14 +501,10 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
     if (stStruct.hCineinfoCurrent->hSuperObjectTargeted == NULL)
     {
 
-#ifdef RAYMAN2_FIX_BUGS
         /* FIX(BUGS.md#34) */
         /* no target: the null vector (retail copies from address 0) */
         MTH3D_M_vNullVector(&M_GetSetParam_stVertexValue(p_stValue));
         M_GetSetParam_Type(p_stValue) = E_vt_Vector;
-#else
-        M_Full_GetSetParam_p_stVertex(p_stValue, NULL);
-#endif /* RAYMAN2_FIX_BUGS */
         return (p_stTree);
     }
 

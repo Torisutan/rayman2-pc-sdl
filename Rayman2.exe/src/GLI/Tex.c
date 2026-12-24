@@ -523,12 +523,10 @@ void __cdecl GLI_vDivideBitmapSurfaceBy2Palette(unsigned char *pIndexBuffer,
     p_ucNext = pIndexBuffer + lStride;
     p_ucDst = pIndexBuffer;
     p_ucEnd = pIndexBuffer + lHeight * lStride;
-#ifdef RAYMAN2_FIX_BUGS
     /* FIX(BUGS.md#25) */
     /* a first pixel with no palette entry near enough keeps its own index (retail: a register's
        leftover) */
     ulBest = *pIndexBuffer;
-#endif /* RAYMAN2_FIX_BUGS */
     while (p_ucCur < p_ucEnd)
     {
         p_ucEndRow = p_ucCur + lStride;
@@ -707,11 +705,9 @@ void __cdecl GLI_xLoadTextureTGA(struct GLI_tdstTexture_ *p_stTexture, char *p_s
                     pBuffer[i] = ((uint32_t *)p_vPalette)[*p_ucSrc++];
 
                 TMP_fn_vFree(&p_vPalette);
-#ifdef RAYMAN2_FIX_BUGS
                 /* FIX(BUGS.md#26) */
                 /* the texture no longer points at the freed palette */
                 p_stTexture->p_vColorTable = NULL;
-#endif /* RAYMAN2_FIX_BUGS */
             }
         }
         else
@@ -769,13 +765,9 @@ void __cdecl GLI_xLoadTextureBMP(struct GLI_tdstTexture_ *p_stTexture, char *p_s
             p_stTexture->p_vColorTable = TMP_fnp_vMalloc(256 * 4);
             memcpy(p_stTexture->p_vColorTable, p_ucBitMap, 256 * 4);
 
-#ifdef RAYMAN2_FIX_BUGS
             /* FIX(BUGS.md#27) */
             /* one byte per index (retail copied eight times as many) */
             memcpy(pBuffer, p_ucBitMap + 256 * 4, p_stTexture->uwWidth * p_stTexture->uwHeight);
-#else
-            memcpy(pBuffer, p_ucBitMap + 256 * 4, p_stTexture->uwWidth * p_stTexture->uwHeight * ucBpp);
-#endif /* RAYMAN2_FIX_BUGS */
         }
         else
         {
