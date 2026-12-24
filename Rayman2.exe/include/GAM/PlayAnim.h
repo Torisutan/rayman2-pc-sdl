@@ -55,11 +55,9 @@ void __cdecl PLA_fn_vCreateAndInitHeaps(void);  /* 0x0040F110 */
 /* 0x0040FE50 */
 unsigned short __cdecl PLA_fn_uwGetNbFrameInCurrAnim(HIE_tdxHandleToSuperObject p_stSuperObject);
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /* PlaBlend.c: the animations drawn between two frames */
 void PLA_fn_vKeepStepTime(void);
 void PLA_fn_vBlendAnimations(HIE_tdstSuperObject *_hDynamicWorld, MTH_tdxReal _xFactor);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* 0x0040F840 */
 struct tdstEngineObject_;

@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : PosBlend.c
-  Description : A position between two others (fixed logic step, RAYMAN2_HIGH_FRAMERATE)
+  Description : A position between two others (fixed logic step)
 
   The display draws between the last two logic steps: each drawn position is taken
   between the one of the previous step and the one of the current step. Translation
@@ -10,7 +10,6 @@
   turns of one step. A larger turn is no motion to show: the next rotation is taken.
  =======================================================================================
  */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 
 #include "POS.h"
 #include "MTH/MTH_flt.h"
@@ -137,5 +136,3 @@ void POS_fn_vBlendPosition(POS_tdstCompletePosition *_hDest,
         _hDest->ulType = POS_C_ulCompleteMatrixFlag;
     }
 }
-
-#endif /* RAYMAN2_HIGH_FRAMERATE */

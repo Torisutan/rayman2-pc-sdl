@@ -135,9 +135,7 @@ void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
     long lSavedDrawMode;
     char cIndex;
     ACP_tdxBool bIntersect;
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     ACP_tdxBool bNewTrame;
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     cIndex = (char)GLI_lLensFlareExist(gp_vLensFlareRef);
     ulTrame = fn_ulGetTrameNumber();
@@ -189,17 +187,13 @@ void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
         /* the table is full: no entry to write, the flare keeps its full size (as retail draws it) */
         if (cIndex >= 0)
         {
-#if defined(RAYMAN2_HIGH_FRAMERATE)
         /* the fade in counts engine frames, as the fade out: not the draws between two steps */
         bNewTrame = (g_stLensFlare.lApparitionTrame[cIndex] != (long)ulTrame);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
         g_stLensFlare.lApparitionTrame[cIndex] = ulTrame;
         if (g_stLensFlare.lCounter[cIndex] < 4)
         {
             xScale = (float)g_stLensFlare.lCounter[cIndex] / 8.0f;
-#if defined(RAYMAN2_HIGH_FRAMERATE)
             if (bNewTrame)
-#endif /* RAYMAN2_HIGH_FRAMERATE */
             g_stLensFlare.lCounter[cIndex]++;
         }
         }

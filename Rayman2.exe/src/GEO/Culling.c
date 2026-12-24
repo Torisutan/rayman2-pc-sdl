@@ -200,12 +200,10 @@ void GEO_fn_vComputeCameraParametersForCulling(GLD_tdstViewportAttributes *p_stV
 
     hCamera = ((GLI_tdstSpecificAttributesFor3D *) p_stVpt->p_vSpecificToXD)->p_stCam;
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     /* the culling sees the step's camera, not the blended one drawn (HIE/HieBlend.c) */
     if (HIE_fn_p_stGetStepViewCameraMatrix() != NULL)
         POS_fn_vInvertIsoMatrix(&stMatrixInverse, HIE_fn_p_stGetStepViewCameraMatrix());
     else
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     POS_fn_vInvertIsoMatrix(&stMatrixInverse, &hCamera->stMatrix);
     p_stMatrix = &stMatrixInverse.stTransformMatrixPriv;
 
@@ -233,12 +231,10 @@ long GEO_lCullingSphere(
     long                     _lCullingresult)
 {
     POS_tdstCompletePosition stCombined;
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     /* the culling sees the step's camera, not the blended one drawn (HIE/HieBlend.c) */
     if (HIE_fn_p_stGetStepViewCameraMatrix() != NULL)
         POS_fn_vMulMatrixMatrix(&stCombined, HIE_fn_p_stGetStepViewCameraMatrix(), p_stMatrix);
     else
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     POS_fn_vMulMatrixMatrix(
         &stCombined,
         &((GLI_tdstSpecificAttributesFor3D *) p_stVpt->p_vSpecificToXD)->p_stCam->stMatrix,

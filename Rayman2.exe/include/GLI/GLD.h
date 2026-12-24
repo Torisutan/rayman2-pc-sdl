@@ -8,7 +8,6 @@ struct GLD_stViewport;
 /* 0x004A7208 */
 extern unsigned long GLD_RenderingCounter;
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /* The flip waits for the vertical blank (1, the original) or not (0: the display runs as fast as
    it can; the logic keeps its fixed step). 2 (GLD_PC_C_lVerticalSyncLowLatency): waits, and a
    driver that can also waits until the frame is shown, so no frames queue up before the screen
@@ -29,7 +28,6 @@ long __cdecl GLI_PC_fn_lGetHighFrameRate(void);
 /* The vertical sync the flip uses: always with the fixed step off. Given to the driver as
    "GetVerticalSync". */
 long __cdecl GLD_PC_lGetVerticalSyncInEffect(void);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
 /* The renderer's quality settings (GLI/DevQual.c, docs/PLAN.md "Vulkan renderer" VK3): the
    engine keeps them (ubi.ini, Port Options); a driver reads them through "GetQuality" and gives

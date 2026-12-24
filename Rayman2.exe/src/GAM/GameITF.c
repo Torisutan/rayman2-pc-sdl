@@ -260,9 +260,6 @@ void GAM_PC_fn_vOneTrameWithPauseHandshake(void)
         fn_vResetEngineFromPaused();
         ResetEvent(GAM_PC_g_hEngineEventIsPaused);
     }
-#if defined(RAYMAN2_REGRESS) && !defined(RAYMAN2_HIGH_FRAMERATE)
-    REGRESS_fn_vBeforeFrame();   /* with the fixed step: before each step (fn_vOneTrame) */
-#endif /* RAYMAN2_REGRESS && !RAYMAN2_HIGH_FRAMERATE */
     fn_vOneTrame();             /* 0x004049E0 */
 }
 #endif /* USE_SDL */

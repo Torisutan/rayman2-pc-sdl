@@ -201,13 +201,11 @@ void SHW_fn_vDrawShadow (	struct GLD_tdstViewportAttributes_ *_p_stVpt,
 		SECT_tdxHandleOfElementLstActivityInteraction	hInteractionElement;
 		long											i,j;
 		BOOL											bFound = FALSE;
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 		POS_tdstCompletePosition						stBlendedMatrix;
 
 		/* under the body drawn, between two steps (HIE/HieBlend.c) */
 		hGlobalMatrixOfCharacter=HIE_fn_p_stGetBlendedCharacterMatrix(_hHandleOfCharacter, &stBlendedMatrix);
 		if (hGlobalMatrixOfCharacter == NULL)
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 		hGlobalMatrixOfCharacter=HIE_fn_hGetSuperObjectGlobalMatrix(_hHandleOfCharacter);
 		POS_fn_vGetTranslationVector(hGlobalMatrixOfCharacter, &stStartPicking ) ;
 		hHandleOfGeometricShadowObject = p_hHandleOfGeometricShadowObject[g_xIndexOfShadow];

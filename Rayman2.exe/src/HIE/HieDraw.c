@@ -81,13 +81,11 @@ ACP_tdxBool bViewingInMirror;   /* 0x005115C9 */
 
 POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void)
 {
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     /* the culling reads the step's matrix, not the blended one drawn */
     POS_tdstCompletePosition *p_stStepMatrix = HIE_fn_p_stGetStepCameraMatrix();
 
     if (p_stStepMatrix != NULL)
         return p_stStepMatrix;
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     return g_p_stCurrentInCamCoordsMatrix;
 }
 

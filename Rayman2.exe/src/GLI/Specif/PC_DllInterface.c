@@ -203,9 +203,7 @@ long __cdecl GLI_fnl_InitDll(void)
     pfn_SetCommonFct("AddDefinedPixelFormat",            (void *)&GLD_fn_lAddDefinedPixelFormat);
     pfn_SetCommonFct("ComputeWaitFrameForSmoothSynchro", (void *)&GLD_fn_lComputeWaitFrameForSmoothSynchro);
     pfn_SetCommonFct("SimulateFlipSynchroWithoutVSync",  (void *)&GLD_vSimulateFlipSynchroWithoutVSync);
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     pfn_SetCommonFct("GetVerticalSync",                  (void *)&GLD_PC_lGetVerticalSyncInEffect);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(RAYMAN2_ADVANCED_SETTINGS)
     pfn_SetCommonFct("GetQuality",                       (void *)&GLD_PC_lGetQuality);
     pfn_SetCommonFct("SetQualityLimit",                  (void *)&GLD_PC_vSetQualityLimit);

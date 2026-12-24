@@ -596,10 +596,7 @@ void AddIcone(MTH_tdxReal *V1, MTH_tdxReal *V2, MTH_tdxReal Num, void *Mat)
 	g_TheIcones[i].Material = Mat;
 	g_TheIcones[i].Transparency = V2[2];
 }
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 static void AGO_vRedisplayAllParts(GLD_tdstViewportAttributes *p_stVpt);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
-
 
 /* 0x00460600 */
 void AGO_vDisplayIcones(GLD_tdstViewportAttributes *p_stVpt)
@@ -720,7 +717,6 @@ void AGO_vProcessAllParts(GLD_tdstViewportAttributes *_p_stViewport)
     MTH_tdxReal AlphaTemp;
     static int LastFrozen = 0;   /* 0x4B9B14 */
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     /* A draw without a logic step (fn_vOneTrame): the parts and triangles are drawn as the last
        step left them; nothing moves, fades, dies or counts frames */
     if ( !( GAM_g_ucEnginePass & GAM_C_ucEnginePassStep ) )
@@ -728,7 +724,6 @@ void AGO_vProcessAllParts(GLD_tdstViewportAttributes *_p_stViewport)
         AGO_vRedisplayAllParts(_p_stViewport);
         return;
     }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail code subtracts the last frame time from the unrounded time; the frame times
@@ -3972,7 +3967,6 @@ void AGO_vDisplayTriangles(GLD_tdstViewportAttributes *p_stVpt)
     }
 }
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /*
  ----------------------------------------------------------------------------------------
   Description   : The display half of AGO_vProcessAllParts, for a draw without a logic
@@ -4009,4 +4003,3 @@ static void AGO_vRedisplayAllParts(GLD_tdstViewportAttributes *p_stVpt)
     if (g_ulNumberOfAgos != 0)
         GLI_vSetGlobalAlpha(fAlphaTemp);
 }
-#endif /* RAYMAN2_HIGH_FRAMERATE */

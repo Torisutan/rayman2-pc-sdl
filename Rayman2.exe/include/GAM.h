@@ -24,7 +24,6 @@
 #include "GAM/engine.h"
 #include "GAM/ia_dnm.h"
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /* Fixed logic step (docs/PLAN.md "Display: frame rate decoupled from game logic"): fn_vOneTrame
    runs the steps the real time asks for (GAM_fn_ulComputeStepsToDo), then one draw. A pass of
    fn_vEngine does the step, the draw or both (both = the original frame). */
@@ -40,6 +39,5 @@ void                GAM_fn_vSampleFrameTime(void);
 MTH_tdxReal         GAM_fn_xGetBlendFactor(void);
 /* The fixed step was switched on again (GLI_PC_fn_vSetHighFrameRate): it counts from now */
 void                GAM_fn_vRestartSteps(void);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 #endif

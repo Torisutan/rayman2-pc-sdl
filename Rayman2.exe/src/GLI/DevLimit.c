@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : DevLimit.c
-  Description : Frame limiter (RAYMAN2_HIGH_FRAMERATE, docs/PLAN.md Display): the flip waits
+  Description : Frame limiter (docs/PLAN.md Display): the flip waits
                 until 1/N second after the previous one, with or without the vertical sync.
                 The logic keeps its fixed step; only the display rate is bounded.
 
@@ -12,7 +12,6 @@
   (GLD_vSimulateFlipSynchroWithoutVSync).
  =======================================================================================
  */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 
 #include "GLI/GLD.h"
 #include "TMR/TMR.h"
@@ -86,5 +85,3 @@ void __cdecl GLD_PC_vWaitFrameLimit(void)
     TMR_fn_wResetTimer(GLD_PC_s_wLimitTimer);
     TMR_fn_wStartTimer(GLD_PC_s_wLimitTimer);
 }
-
-#endif /* RAYMAN2_HIGH_FRAMERATE */

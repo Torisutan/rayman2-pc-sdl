@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : HieBlend.c
-  Description : The display between two logic steps (RAYMAN2_HIGH_FRAMERATE)
+  Description : The display between two logic steps
 
   The logic runs at a fixed step and the display at its own rate, one step behind: each
   draw shows the world between the previous step and the current one. At the start of
@@ -17,7 +17,6 @@
   matrix, and the camera is the step's again when the send ends.
  =======================================================================================
  */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 
 #include <stddef.h>
 #include <string.h>
@@ -421,5 +420,3 @@ POS_tdstCompletePosition *HIE_fn_p_stGetBlendedCharacterMatrix(HIE_tdstSuperObje
         POS_fn_vCopyMatrix(_p_stBuffer, p_stCharacter);
     return _p_stBuffer;
 }
-
-#endif /* RAYMAN2_HIGH_FRAMERATE */

@@ -98,21 +98,17 @@ unsigned long fn_ulDetermineUsefulDT(void)
     return (unsigned long)(long)((float)lFrames * xFM);
 }
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /* Set when the clock starts (level start, dead loop, map reinit): the next display frame steps
    before it draws, as the original's first frame does (GAM_fn_ulComputeStepsToDo) */
 static unsigned char gs_bStepDueAfterStart = 0;
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 void fn_vStartEngineClock(void)
 {
     stTimerCount stCurrent;
     unsigned long i;
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     gs_bStepDueAfterStart = 1;
     HIE_fn_vRestartBlend();
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     fn_wTimerReset(g_stEngineStructure.stEngineTimer.sTimerHandle);
     fn_wTimerStart(g_stEngineStructure.stEngineTimer.sTimerHandle);
     fn_wTimerRead(g_stEngineStructure.stEngineTimer.sTimerHandle, &stCurrent);
@@ -134,11 +130,9 @@ void fn_vStopEngineClock(void)
  fn_wTimerStop(g_stEngineStructure.stEngineTimer.sTimerHandle);
 }
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /* The engine timer as the last step read it: the clock was set elsewhere when it differs */
 static unsigned long gs_ulStepTimerCountLow  = 0;
 static unsigned long gs_ulStepTimerCountHigh = 0;
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 void fn_vActualizeEngineClock(void)
 {
@@ -170,7 +164,6 @@ void fn_vActualizeEngineClock(void)
     }
     g_stEngineStructure.stEngineTimer.ulDeltaTimerCount = ulDeltaTime / g_stEngineStructure.stEngineTimer.ulTickPerMS;
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     /* A logic step lasts one 60 Hz frame, as the retail game's frame on a 60 Hz display (the same
        ticks-to-ms truncation), however many steps this display frame runs. Right after the clock
        was set elsewhere (fn_vStartEngineClock, fn_vLoadEngineClock: level start, pause, freeze)
@@ -184,7 +177,6 @@ void fn_vActualizeEngineClock(void)
     }
     gs_ulStepTimerCountLow  = stCurrentTimerCount.m_ulLowPart;
     gs_ulStepTimerCountHigh = stCurrentTimerCount.m_ulHighPart;
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulLowPart  = stCurrentTimerCount.m_ulLowPart;
     g_stEngineStructure.stEngineTimer.stRealTimeCount.m_ulHighPart = stCurrentTimerCount.m_ulHighPart;
@@ -202,7 +194,6 @@ void fn_vActualizeEngineClock(void)
     }
 }
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 #ifdef RAYMAN2_REGRESS
 #include "app/regress.h"
 #endif /* RAYMAN2_REGRESS */
@@ -328,7 +319,6 @@ MTH_tdxReal GAM_fn_xGetBlendFactor(void)
         return MTH_C_ONE;
     return (MTH_tdxReal)gs_llStepLag / (MTH_tdxReal)llBudget;
 }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 void fn_vSaveEngineClock(void)
 {

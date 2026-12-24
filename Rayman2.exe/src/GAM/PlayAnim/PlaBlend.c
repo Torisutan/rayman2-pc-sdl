@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : PlaBlend.c
-  Description : The animations between two frames (RAYMAN2_HIGH_FRAMERATE)
+  Description : The animations between two frames
 
   The anim player shows an animation frame by time, at whole frames: the state's frames
   per second (25 or 30 for most) times the time since the state started, rounded down.
@@ -16,7 +16,6 @@
   matrices.
  =======================================================================================
  */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 
 #include "GAM/PlayAnim.h"
 #include "POS.h"
@@ -221,5 +220,3 @@ void PLA_fn_vBlendAnimations(HIE_tdstSuperObject *_hDynamicWorld, MTH_tdxReal _x
         return;     /* the last step ran no logic, or the clock went back */
     PLA_fn_vBlendChildrenAnimations(_hDynamicWorld, _xFactor);
 }
-
-#endif /* RAYMAN2_HIGH_FRAMERATE */

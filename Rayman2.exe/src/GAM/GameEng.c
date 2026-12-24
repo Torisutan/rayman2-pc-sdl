@@ -462,7 +462,6 @@ void fn_vUpdateDynamicHierarchy(void);
 void __cdecl GEO_fn_vMorphAddInMainLoop(void);
 
 extern ACP_tdxBool g_bInGameMenu;
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /* What this pass of the engine does (GAM_types.h; fn_vOneTrame sets it). As the original engine
    structure's step mode (M_IfCanDoFullStep: a pass that draws without stepping), with a pass that
    steps without drawing beside it. The step: sound, logic, clock, the effects and morphs that
@@ -474,11 +473,6 @@ unsigned char GAM_g_ucEnginePass = GAM_C_ucEnginePassStep | GAM_C_ucEnginePassDr
 /* The flip shows what the last draw made: not after a hidden draw (GAM_C_ucEnginePassHidden) */
 static unsigned char GAM_gs_bLastDrawShown = 1;
 #define M_IfCanShowLastDraw()   if ( GAM_gs_bLastDrawShown )
-#else
-#define M_IfCanDoFullStep()     if ( 1 )
-#define M_IfCanDoDraw()         if ( 1 )
-#define M_IfCannotDoDraw()      if ( 0 )
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 void fn_vEngine(void)
 {
@@ -498,14 +492,12 @@ void fn_vEngine(void)
     M_IfCanDoDraw()           /* counts per draw (SCT/Sector.c) */
     SHW_fn_vInitShadowCounter();
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     if (GLI_PC_fn_lGetHighFrameRate() && HIE_fn_bIsBlendOn())
     M_IfCanDoFullStep()       /* the positions the draws after this step blend from */
     {
         HIE_fn_vSnapshotLocalMatrices(gp_stDynamicWorld, &g_stEngineStructure.stViewportAttr);
         PLA_fn_vKeepStepTime();
     }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     M_IfCanDoFullStep()
     if (!fn_bIsEngineInPause())
@@ -548,23 +540,17 @@ void fn_vEngine(void)
     M_IfCanDoDraw()
     GAM_PC_M_ulWaitDrawSemaphore(g_stEngineStructure.hDrawSem);
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     M_IfCanDoDraw()
     M_IfCanShowLastDraw()
-#else
-    M_IfCanDoDraw()
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     if (!GLD_bFlipDeviceWithSynchro(g_stEngineStructure.hGLDDevice, C_DefaultSynchro))
         M_GameFatalError(E_uwGameCantFlipDevice);
     PRF_fn_vStopChrono(PRF_C_ulFctFlip, PRF_C_pvMisc);
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     M_IfCanDoDraw()
     {
         M_IfCanShowLastDraw()     /* the display's time, right after the synchro */
         GAM_fn_vSampleFrameTime();
         GAM_gs_bLastDrawShown = (unsigned char)!(GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden);
     }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
     M_IfCanDoFullStep()
     fn_vActualizeEngineClock();
@@ -611,7 +597,6 @@ void fn_vEngine(void)
         fn_vSendBackGroundColor(hCamCurrentSector);
 
         PRF_fn_vStartChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
-#if defined(RAYMAN2_HIGH_FRAMERATE)
         /* the main view is drawn between the last two steps, the animations between two frames */
         {
             MTH_tdxReal xBlendFactor = (GAM_g_ucEnginePass & GAM_C_ucEnginePassHidden) ? MTH_C_ONE : GAM_fn_xGetBlendFactor();
@@ -624,13 +609,10 @@ void fn_vEngine(void)
                 PRF_fn_vStopChrono(PRF_C_ulFctBlendAnim, PRF_C_pvMisc);
             }
         }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
         SCT_fn_vSendSectorWhereIAmToViewportWithMirror(
             &stAbsolutePositionOfCamera, g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, &g_stEngineStructure.stViewportAttr,
             hCamCurrentSector, g_stEngineStructure.ulDisplayMode);
-#if defined(RAYMAN2_HIGH_FRAMERATE)
         HIE_fn_vEndBlend();
-#endif /* RAYMAN2_HIGH_FRAMERATE */
         PRF_fn_vStopChrono(PRF_C_ulFctSendSector, PRF_C_pvSendSector);
 
         if (g_bInGameMenu)

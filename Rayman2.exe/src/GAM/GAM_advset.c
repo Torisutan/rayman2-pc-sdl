@@ -49,11 +49,9 @@
 #include "GAM.h"
 #include "GAM/GAM_advset.h"
 #include "GLI/Specif/PC_DisplayMode.h"
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 #include "GLI/GLD.h"
 #include "GLI/GLI_hwdrv.h"
 #include "SPO.h"
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(USE_GLI_HW) && defined(RAYMAN2_WIDE_LEVELS)
 #include "GLI/GLI_hwdrv.h"
 #endif /* USE_GLI_HW && RAYMAN2_WIDE_LEVELS */
@@ -80,12 +78,10 @@
 #if defined(RAYMAN2_RUMBLE)
 #define C_szActionRumble        "R2:AdvancedSettings:Rumble"
 #endif /* RAYMAN2_RUMBLE */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 #define C_szActionVSync         "R2:AdvancedSettings:VSync"
 #define C_szActionFrameLimit    "R2:AdvancedSettings:FrameLimit"
 #define C_szActionHighFps       "R2:AdvancedSettings:HighFps"
 #define C_szActionInterpolation "R2:AdvancedSettings:Interpolation"
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 #define C_szActionGraphics      "R2:AdvancedSettings:Graphics"
 #define C_szActionLighting      "R2:AdvancedSettings:Lighting"
 #define C_szActionAnisotropy    "R2:AdvancedSettings:Anisotropy"
@@ -328,7 +324,6 @@ static char *const gs_a_szLightingTitle[] =
     "/C:ILLUMINAZIONE",
     "/C:BELEUCHTUNG"
 };
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 static char gs_szActionHighFps[] = C_szActionHighFps;
 static char *const gs_a_szHighFpsOn[] =
 {
@@ -409,7 +404,6 @@ static char *const gs_a_szUnlimited[] =
 static const long gs_a_lFrameLimits[] = { 0, 30, 60, 90, 120, 144 };
 #define C_lNbFrameLimits ((long)(sizeof(gs_a_lFrameLimits) / sizeof(gs_a_lFrameLimits[0])))
 static char gs_szFrameLimitText[64];
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(USE_SDL)
 static char *const gs_a_szPadButtonsTitle[] =
 {
@@ -495,9 +489,7 @@ static ACP_tdxBool fn_bRayTraced(long lQuality);
 static long fn_lFactorInEffect(long lQuality);
 static ACP_tdxBool fn_bRenderScale(void);
 static long fn_lRenderScaleInEffect(void);
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 static ACP_tdxBool fn_bHighFrameRate(void);
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* The Lighting page (docs/PLAN.md "Vulkan renderer" V4d, VKL), opened from the Graphics
    page: the scenery lit by its lights (every driver), the hardware branch's lighting and its
@@ -530,12 +522,10 @@ static tdstPage gs_stGraphics = { gs_a_stGraphicsEntries, C_lNbGraphicsEntries, 
 /* Children right after their parent; the Dreamcast levels last (inactive without DCDATA/) */
 static const tdstPageEntry gs_a_stEntries[] =
 {
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     { GAM_C_hAdvancedSettingsHighFps, gs_szActionHighFps, NULL },
     { GAM_C_hAdvancedSettingsVSync, gs_szActionVSync, fn_bHighFrameRate },
     { GAM_C_hAdvancedSettingsFrameLimit, gs_szActionFrameLimit, fn_bHighFrameRate },
     { GAM_C_hAdvancedSettingsInterpolation, gs_szActionInterpolation, fn_bHighFrameRate },
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     { GAM_C_hGraphicsTitle, gs_szActionGraphics, NULL, &gs_stGraphics },
 #if defined(RAYMAN2_RUMBLE)
     { GAM_C_hAdvancedSettingsRumble, gs_szActionRumble, NULL },
@@ -682,7 +672,6 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         return gs_a_szPadButtonText[lLine];
     }
 #endif /* USE_SDL */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     if (hText == GAM_C_hAdvancedSettingsHighFps)
         return GLI_PC_fn_lGetHighFrameRate() ? gs_a_szHighFpsOn[lLanguage] : gs_a_szHighFpsOff[lLanguage];
     if (hText == GAM_C_hAdvancedSettingsInterpolation)
@@ -706,7 +695,6 @@ char *GAM_fn_szGetAdvancedSettingsText(long hText)
         }
         return gs_szFrameLimitText;
     }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     return gs_a_szTitle[lLanguage];
 }
 
@@ -896,7 +884,6 @@ static ACP_tdxBool fn_bAntiAliasing(void)
     return (ACP_tdxBool)(GLD_PC_lGetQualityLimit(GLD_PC_C_lQualityAntiAliasing) > 1);
 }
 
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 static void fn_vReadVSync(void)
 {
     char szValue[8];
@@ -935,7 +922,6 @@ static long fn_lNextFrameLimit(long lCurrent)
     }
     return 0;
 }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 /* Entry lEntry's line (1 the first) on a page of lNbEntries */
 static long fn_lEntryLine(long lNbEntries, long lEntry)
@@ -1100,7 +1086,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         return p_stNext;
     }
 #endif /* RAYMAN2_RUMBLE */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     if (szString != NULL && strcmp(szString, C_szActionHighFps) == 0)
     {
         /* the frame length changes at once (GLI/Init_Gli.c) */
@@ -1143,7 +1128,6 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         fn_vWriteEntryStates();
         return p_stNext;
     }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 #if defined(USE_SDL)
     if (szString != NULL && strcmp(szString, C_szActionPadRefresh) == 0)
     {
@@ -2136,9 +2120,7 @@ void GAM_fn_vAdvancedSettingsAfterLoad(void)
 #if defined(RAYMAN2_RUMBLE)
     fn_vReadRumble();
 #endif /* RAYMAN2_RUMBLE */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
     fn_vReadVSync();
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     fn_vReadQuality();
     /* the trees of the previous Menu level went with its memory */
     fn_vFreeTrees();

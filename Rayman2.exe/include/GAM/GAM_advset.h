@@ -17,10 +17,10 @@
 #define GAM_C_hFirstAdvancedSettingsText    19000
 #define GAM_C_hAdvancedSettingsTitle        19000   /* main menu entry and page title */
 #define GAM_C_hAdvancedSettingsDreamcast    19001   /* "Use Dreamcast levels" with its value */
-#define GAM_C_hAdvancedSettingsVSync        19002   /* "VSync" with its value (RAYMAN2_HIGH_FRAMERATE) */
-#define GAM_C_hAdvancedSettingsFrameLimit   19003   /* "FPS limit" with its value (RAYMAN2_HIGH_FRAMERATE) */
-#define GAM_C_hAdvancedSettingsHighFps      19004   /* "High FPS" with its value (RAYMAN2_HIGH_FRAMERATE) */
-#define GAM_C_hAdvancedSettingsInterpolation 19005  /* "Interpolation" with its value (RAYMAN2_HIGH_FRAMERATE) */
+#define GAM_C_hAdvancedSettingsVSync        19002   /* "VSync" with its value */
+#define GAM_C_hAdvancedSettingsFrameLimit   19003   /* "FPS limit" with its value */
+#define GAM_C_hAdvancedSettingsHighFps      19004   /* "High FPS" with its value */
+#define GAM_C_hAdvancedSettingsInterpolation 19005  /* "Interpolation" with its value */
 #define GAM_C_hAdvancedSettingsWidescreen   19006   /* "Widescreen" with its value */
 #define GAM_C_hAdvancedSettingsRumble       19007   /* "Rumble" with its value (RAYMAN2_RUMBLE) */
 #define GAM_C_hPadButtonsTitle              19008   /* control page entry and page title (USE_SDL) */
@@ -47,7 +47,6 @@
 /* ubi.ini key in the same section: 1 (default) gamepad rumble, 0 none */
 #define GAM_C_szIniRumble                   "Rumble"
 #endif /* RAYMAN2_RUMBLE */
-#if defined(RAYMAN2_HIGH_FRAMERATE)
 /* ubi.ini key in the same section: 1 (default) the flip waits for the vertical blank, 0 not */
 #define GAM_C_szIniVSync                    "VSync"
 /* ubi.ini key in the same section: frames per second, 0 (default) no limit */
@@ -56,7 +55,6 @@
 #define GAM_C_szIniHighFrameRate            "HighFrameRate"
 /* ubi.ini key in the same section: 1 (default) draws between two steps blended, 0 not */
 #define GAM_C_szIniInterpolation            "Interpolation"
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 /* ubi.ini key in the same section: the texture filter's anisotropy, 1 (default, the
    original's), 2, 4, 8 or 16; the bound driver clamps it to what the device can (GLI/DevQual.c) */
 #define GAM_C_szIniAnisotropy               "Anisotropy"

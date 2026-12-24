@@ -19,7 +19,7 @@
  *     before the frames that follow; tools/regress.py skips '#' lines;
  *   - R2_REGRESS_PRESENT=N: the driver presents every Nth frame only (0: never), so the run is
  *     not held to the display's refresh (fn_vFlip);
- *   - with RAYMAN2_HIGH_FRAMERATE a frame is one logic step; R2_REGRESS_DRAWS=N draws N times per
+ *   - a frame is one logic step; R2_REGRESS_DRAWS=N draws N times per
  *     step (REGRESS_fn_lStepsToDo), which must leave every line unchanged; R2_REGRESS_BLEND=t
  *     draws t of the way from the previous step (default 1, REGRESS_fn_bGetBlendFactor);
  *     R2_REGRESS_STEPS=N runs N steps in every display frame (as a display slower than the
@@ -98,12 +98,10 @@ static int            gs_iNbLevel;
 static int            gs_iLevel;                  /* index of gs_szLevel in gs_a_szLevel */
 static unsigned long  gs_ulRequestFrame;          /* gs_ulFrame of the last request */
 static unsigned long  gs_ulPresentEvery = 1;      /* R2_REGRESS_PRESENT (fn_vFlip) */
-#ifdef RAYMAN2_HIGH_FRAMERATE
 static unsigned long  gs_ulDrawsPerStep = 1;      /* R2_REGRESS_DRAWS (REGRESS_fn_lStepsToDo) */
 static unsigned long  gs_ulStepsPerDraw = 1;      /* R2_REGRESS_STEPS (REGRESS_fn_lStepsToDo) */
 static float          gs_xBlendFactor = 1.0f;     /* R2_REGRESS_BLEND (REGRESS_fn_bGetBlendFactor) */
 static unsigned long  gs_ulDraw;                  /* display frames started so far */
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 static unsigned long  gs_ulSlot;   /* R2_REGRESS_SLOT: save folder loaded before the level (0 = none) */
 static long           gs_lFrames = 1800;
 static unsigned long  gs_ulFrame;                 /* frames started so far (virtual clock) */
@@ -234,7 +232,6 @@ int __cdecl REGRESS_fn_bActive(void)
     if (fn_bEnv("R2_REGRESS_PRESENT", szBuf, sizeof(szBuf))) {
         gs_ulPresentEvery = (unsigned long)atol(szBuf);
     }
-#ifdef RAYMAN2_HIGH_FRAMERATE
     if (fn_bEnv("R2_REGRESS_DRAWS", szBuf, sizeof(szBuf)) && atol(szBuf) > 0) {
         gs_ulDrawsPerStep = (unsigned long)atol(szBuf);
     }
@@ -244,7 +241,6 @@ int __cdecl REGRESS_fn_bActive(void)
     if (fn_bEnv("R2_REGRESS_BLEND", szBuf, sizeof(szBuf))) {
         gs_xBlendFactor = (float)atof(szBuf);
     }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
     if (fn_bEnv("R2_REGRESS_RECORD", szBuf, sizeof(szBuf))) {
         gs_p_stRecord = fopen(szBuf, "wt");
     } else if (fn_bEnv("R2_REGRESS_INPUT", szBuf, sizeof(szBuf))) {
@@ -893,7 +889,6 @@ void __cdecl REGRESS_fn_vBeforeFrame(void)
     gs_ulCountSend = 1;
 }
 
-#ifdef RAYMAN2_HIGH_FRAMERATE
 /* With the fixed step a frame of the run is a logic step: the virtual clock, the hash line and the
  * input script advance per step (REGRESS_fn_vBeforeFrame before each one). R2_REGRESS_DRAWS=N
  * draws N times per step (default 1): one display frame with the step, N-1 without. The draw path
@@ -930,6 +925,5 @@ int __cdecl REGRESS_fn_bGetBlendFactor(float *p_xFactor)
     *p_xFactor = gs_xBlendFactor;
     return 1;
 }
-#endif /* RAYMAN2_HIGH_FRAMERATE */
 
 #endif /* RAYMAN2_REGRESS */
