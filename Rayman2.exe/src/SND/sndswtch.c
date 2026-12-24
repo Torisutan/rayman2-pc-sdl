@@ -306,7 +306,9 @@ SndBool SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlock
 /* 0x0045AA00 */
 tduRefRes SND_fn_tduGetLowestResourceSwitch(tduRefRes uHighRes, struct _SoundParam *par, SndBool eval)
 {
-	return SND_fn_tduGetLowestResourceSnd(SND_fn_tdGetEffectiveResourceSwitch(uHighRes,par,(unsigned char *)&eval),par,eval);
+	unsigned char	ucScale;
+
+	return SND_fn_tduGetLowestResourceSnd(SND_fn_tdGetEffectiveResourceSwitch(uHighRes,par,&ucScale),par,eval);
 }
 
 SndBool SND_fn_bIsResourceSwitch(tduRefRes res)

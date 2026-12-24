@@ -237,11 +237,12 @@ void fn_vMSLightSetLightNodeInSector(MS_tdxHandleToMSLight _hMSLight,SECT_tdxHan
    _hMSLight->hLightInSector = _hLightNode;
 }
 void __cdecl fn_vMSLightSetTypeOfLight(MS_tdxHandleToMSLight h_MSLight, long lTypeOfLight)     { GLI_vSetLightType(fn_p_stMSLightGetLight(h_MSLight), lTypeOfLight); }  /* 0x00416000 */
-unsigned char fn_ucMSLightGetOnOff(MS_tdxHandleToMSLight h)                                                                         /* 0x00416020 */
+unsigned char fn_ucMSLightGetOnOff(MS_tdxHandleToMSLight h_MSLight)                                                                 /* 0x00416020 */
 {
-    /* 0x416020 */
-    GLI_xGetLightState(fn_p_stMSLightGetLight(h), (long *)(void *)&h);
-    return (unsigned char)(unsigned long)h;
+ long lOnOff;
+
+ GLI_xGetLightState(fn_p_stMSLightGetLight(h_MSLight),&lOnOff);
+ return ((unsigned char)lOnOff);
 }
 
 void __cdecl fn_vMSLightSetOnOff(MS_tdxHandleToMSLight h_MSLight, unsigned char ucOnOff)        { GLI_xSetLightState(fn_p_stMSLightGetLight(h_MSLight), ucOnOff); }   /* 0x00416040 */

@@ -355,7 +355,7 @@ BOOL GLD_bGetDeviceAttributes(GLD_tdhDevice hDev, GLD_tdpstDeviceAttributes pstD
 
 BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
                                   GLD_tdpstViewportAttributes pstViewAttrib,
-                                  GLD_tdhViewport *p_hVP)
+                                  GLD_tdhViewport *phVP)
 {
 
     GLD_tdpstDevice  p_stDev;
@@ -364,7 +364,7 @@ BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
 
     p_stDev = GLD_pGetDevice((short)hDev);
     if (!fn_bGetVPHandle(hDev, &hOldVP)) {
-        *p_hVP = -1;
+        *phVP = -1;
         memset(pstViewAttrib, 0xCC, sizeof(GLD_tdstViewportAttributes));
         Erm_M_UpdateLastError(GLD, C_ucErmDefaultChannel, E_uwGLD_CRV_MaxNumberReached, C_lErmNoDebugData, C_ucErmOpenInfoWindow, C_ucAllowStopForDebug, _szPersonalMsg_);   /* 0x49FC54 */
         return 0;
@@ -374,7 +374,7 @@ BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
     pstView = (GLD_tdpstViewport)fn_p_vGenAlloc(
                   sizeof(GLD_tdstViewport), Mmg_fn_ucGiveChannelId(MMG_PC_M_ulGetCurrentThreadId(), 0));
     if (!pstView) {
-        *p_hVP = -1;
+        *phVP = -1;
         memset(pstViewAttrib, 0xCC, sizeof(GLD_tdstViewportAttributes));
         return FALSE;
     }
@@ -395,7 +395,7 @@ BOOL GLD_bCreateViewport(GLD_tdhDevice  hDev,
 
     g_pstGLDDevices[hDev]->pstViewports[hOldVP] = pstView;
 
-    *p_hVP = M_GLD_NewViewportHandleFromOld(hDev, hOldVP);
+    *phVP = M_GLD_NewViewportHandleFromOld(hDev, hOldVP);
     return TRUE;
 }
 

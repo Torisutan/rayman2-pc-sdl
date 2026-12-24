@@ -142,6 +142,7 @@ void __cdecl fn_v_DynamicAlloc(MS_tdxHandleToDynam h_Dynam, eDynamicSize eSize,
     DNM_M_vDynamicsSetCollisionReport ( p_stDynamic, bCollision );
 }
 
+/* 0x00412DF0 */
 void __cdecl fn_v_DynamicFree(MS_tdxHandleToDynam h_Dynam)
 {
 	DNM_tdstDynamics* p_stDynamic;
