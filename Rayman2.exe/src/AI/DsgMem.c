@@ -18,6 +18,9 @@
 
 #include "AI/AITools.h"
 
+#define M_INIT_TRUNCATED()
+#define M_WARNING_TRUNCATED(ucId,p_stPerso)
+#define M_TRUNCATED_RETURN_OR_BREAK(n) return(n)
 #define M_TEST_TRUNCATED(p_stGetSetParam,expression,a,b) (void) fn_ucIsThereFloatIfYesConvertItToInteger(p_stGetSetParam)
 
 #define fn_ucSetDsgVarSuperObject       fn_ucSetDsgVarPerso
@@ -490,7 +493,9 @@ unsigned char __cdecl fn_ucSetDsgVar(unsigned char ucId, unsigned char ucIndex,
 {
 	tdeDsgVarTypeId eDsgVarTypeId=M_GetDsgVarType(p_stPerso,ucId);
 	tdp_fn_ucSetDsgVarFunctionPtr p_fn_ucSetDsgVar=fn_p_fn_pGetDsgVarSetFunctionPtr(eDsgVarTypeId);
-    void *pMyVarAddr=(void*) M_GetDsgVarAddr(p_stPerso,ucId);
+	void *pMyVarAddr=(void*) M_GetDsgVarAddr(p_stPerso,ucId);
 
-	return(p_fn_ucSetDsgVar(pMyVarAddr,ucIndex,p_stGetSetParam));
+	M_INIT_TRUNCATED();
+	M_TRUNCATED_RETURN_OR_BREAK(p_fn_ucSetDsgVar(pMyVarAddr,ucIndex,p_stGetSetParam));
+	M_WARNING_TRUNCATED(ucId,p_stPerso);
 }

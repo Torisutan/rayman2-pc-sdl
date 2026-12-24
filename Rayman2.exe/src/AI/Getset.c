@@ -7,6 +7,10 @@
 #include "AI/AITools.h"
 #include "AI/ProtFild.h"
 
+#define M_INIT_TRUNCATED_FIELD()
+#define M_TEST_TRUNCATED_FIELD(p_stGetSetParam,expression,a,b) (void) fn_ucIsThereFloatIfYesConvertItToInteger(p_stGetSetParam);
+#define M_CHECK_TRUNCATED_FIELD(eFieldId,p_stPerso)
+
 /* 0x00487C60 */
 void __cdecl fn_vSetFieldTypeInteger(tdstGetSetParam *p_stGetSetParam)
 {
@@ -16,13 +20,17 @@ void __cdecl fn_vSetFieldTypeInteger(tdstGetSetParam *p_stGetSetParam)
 /* 0x00487C70 */
 unsigned char fn_ucSetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdstSuperObject *hSuperObjPerso, struct tdstGetSetParam_ *p_stGetSetParam)
 {
-    enum tdeFieldTypeId_ eFieldType=fn_eGetEngineFieldType(eFieldId);
+	enum tdeFieldTypeId_ eFieldType=fn_eGetEngineFieldType(eFieldId);
 	tdp_fn_cSetFunctionPtr p_fn_cSetFieldFunction=fn_p_fn_pGetFieldSetFunctionPtr(eFieldId);
-    tdp_fn_vSetTypeFunctionPtr p_fn_vSetFieldTypeFunction=fn_p_fn_pGetFieldTypeSetFunctionPtr(eFieldType);
+	tdp_fn_vSetTypeFunctionPtr p_fn_vSetFieldTypeFunction=fn_p_fn_pGetFieldTypeSetFunctionPtr(eFieldType);
 
-    p_fn_vSetFieldTypeFunction(p_stGetSetParam);
+	M_INIT_TRUNCATED_FIELD();
 
-    return(p_fn_cSetFieldFunction(hSuperObjPerso,p_stGetSetParam));
+	p_fn_vSetFieldTypeFunction(p_stGetSetParam);
+
+	M_CHECK_TRUNCATED_FIELD(eFieldId,hSuperObjPerso);
+
+	return(p_fn_cSetFieldFunction(hSuperObjPerso,p_stGetSetParam));
 }
 
 /* 0x00487CB0 */
