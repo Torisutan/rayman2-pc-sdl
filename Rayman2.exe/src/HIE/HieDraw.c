@@ -93,7 +93,7 @@ POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void)
 
 /* 0x00426B80 */
 void HIE_fn_vSendStaticWorldToViewport(GLD_tdxHandleToViewportAttributes _hVpt,
-                                        HIE_tdstSuperObject *_hSprObj,
+                                        HIE_tdxHandleToSuperObject _hSprObj,
                                         long _DrawMask,
                                         long _lCullingResult)
 {
@@ -171,7 +171,7 @@ void HIE_fn_vSendStaticWorldToViewport(GLD_tdxHandleToViewportAttributes _hVpt,
 }
 
 void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _hVpt,
-                                             HIE_tdstSuperObject *_hSprObj,
+                                             HIE_tdxHandleToSuperObject _hSprObj,
                                              long _DrawMask)
 {
 	ACP_tdxIndex						i;
@@ -233,7 +233,7 @@ extern long gs_CurrentNumberOfLightInViewport;   /* 0x00503D4C */
 void HIE_fn_vSendCharacterToViewport
 (
     GLD_tdxHandleToViewportAttributes    _hVpt,
-    HIE_tdstSuperObject                 *_hSprObj,
+    HIE_tdxHandleToSuperObject _hSprObj,
     long                                _DrawMask,
     long                                _lCullingResult
 )
@@ -528,7 +528,7 @@ void HIE_fn_hFindAllMirrorsInHierarchy(GLD_tdxHandleToViewportAttributes hVpt, H
 void HIE_fn_vSendSPOToFixViewport
 (
     GLD_tdxHandleToViewportAttributes   _hVpt,
-    HIE_tdstSuperObject                 *_hSprObj,
+    HIE_tdxHandleToSuperObject _hSprObj,
     long                                _DrawMask,
     long                                _lCullingResult
 )

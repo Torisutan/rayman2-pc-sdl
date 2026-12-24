@@ -348,7 +348,7 @@ void fn_vKillAllAlways(void)
 }
 
 /* 0x0040C2A0 */
-unsigned long __cdecl fn_ulGetNumberOfAlwaysBelongingToMe(HIE_tdstSuperObject *_hGenerator)
+unsigned long __cdecl fn_ulGetNumberOfAlwaysBelongingToMe(HIE_tdxHandleToSuperObject _hGenerator)
 {
 
 	unsigned long i;
@@ -414,7 +414,7 @@ void fn_vKillAllAlwaysInNonActiveSectors(void)
 }
 
 /* 0x0040C370 */
-unsigned char fn_ucIsAlwaysGeneratedByMe(HIE_tdstSuperObject *_hAlways, HIE_tdstSuperObject *_hGenerator)
+unsigned char fn_ucIsAlwaysGeneratedByMe(HIE_tdxHandleToSuperObject _hAlways, HIE_tdxHandleToSuperObject _hGenerator)
 {
 
 	tdstEngineObject			*p_stEngineObject;

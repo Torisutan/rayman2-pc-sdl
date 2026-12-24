@@ -476,7 +476,7 @@ struct tdstEngineObject_ * fn_p_stGetFirstEngineObjectInMicroList(void)
 }
 
 /* 0x00411CD0 */
-void GAM_fn_vChangeCharacterForMicro(struct HIE_tdstSuperObject_ *_hCharacter)
+void GAM_fn_vChangeCharacterForMicro(HIE_tdxHandleToSuperObject _hCharacter)
 {
    LST2_M_DynamicGetFirstElement(&g_stIndexMicrosList.hMicrosList)->hMicroObj = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter);
 }

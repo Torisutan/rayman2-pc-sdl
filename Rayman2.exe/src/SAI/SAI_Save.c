@@ -21,7 +21,7 @@ static unsigned char __cdecl fn_ucSaveGameTableValue(SAI_tdxHandleToListEntry hL
 
 /* 0x0044a650 */
 unsigned char __cdecl SAI_fn_ucSaveAllGameTableValues(
-    SAI_tdstInternalStructure *p_stInternalStructure, char *_p_cBuffer, SAI_tdeFlags _eFlags)
+    struct SAI_tdstInternalStructure_ *p_stInternalStructure, char *_p_cBuffer, SAI_tdeFlags _eFlags)
 {
     SAI_tdxHandleToListEntry hListEntry = p_stInternalStructure->p_stFirstEntry;
     unsigned char            bReturn    = SAI_TRUE;
@@ -191,7 +191,7 @@ unsigned char __cdecl fn_ucLoadGameTableValue(SAI_tdxHandleToListEntry hListEntr
 
 /* 0x0044ac10 */
 unsigned char __cdecl SAI_fn_ucLoadAllGameTableValues(
-    SAI_tdstInternalStructure *p_stInternalStructure, char *_p_cBuffer, SAI_tdeFlags _eFlags)
+    struct SAI_tdstInternalStructure_ *p_stInternalStructure, char *_p_cBuffer, SAI_tdeFlags _eFlags)
 {
     SAI_tdxHandleToListEntry hListEntry = p_stInternalStructure->p_stFirstEntry;
     unsigned char            bReturn    = SAI_FALSE;

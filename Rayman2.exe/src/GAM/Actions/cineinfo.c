@@ -172,7 +172,7 @@ void CAM_fn_vCineinfoFree(struct tdstEngineObject_ *_p_stObject)
 }
 
 /* 0x00413DB0 */
-void __cdecl CAM_fn_vInitCompleteCineinfo(struct tdstCineinfo_ *_hCineinfo)
+void __cdecl CAM_fn_vInitCompleteCineinfo(MS_tdxHandleToCineinfo _hCineinfo)
 {
 
     MTH3D_M_vNullVector(&_hCineinfo->stLastFailedOrigin);
@@ -207,7 +207,7 @@ void __cdecl CAM_fn_vInitCompleteCineinfo(struct tdstCineinfo_ *_hCineinfo)
 }
 
 /* 0x00413E30 */
-void __cdecl CAM_fn_vUpdateTargetPosition(struct tdstCineinfo_ *_hCineinfo)
+void __cdecl CAM_fn_vUpdateTargetPosition(MS_tdxHandleToCineinfo _hCineinfo)
 {
     HIE_tdxHandleToSuperObject hSuperObj;
     MTH3D_tdstVector Axis;
@@ -294,8 +294,8 @@ void __cdecl CAM_fn_vCineinfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest
 }
 
 /* 0x00414060 */
-struct HIE_tdstSuperObject_ *__cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
-    struct tdstInternalStructurCineinfo_ *_hIntCineinfo)
+HIE_tdxHandleToSuperObject __cdecl CAM_fn_hCineInfoGetSuperObjectTargeted(
+    MS_tdxHandleToInternalCineinfo _hIntCineinfo)
 {
 	return(_hIntCineinfo->hSuperObjectTargeted);
 }
@@ -347,7 +347,7 @@ void CAM_fn_vSetCineinfoWorkFromVisibility(MS_tdxHandleToCineinfo _hCineinfo)
 	CAM_memcpy(_hCineinfo->hWork, _hCineinfo->hVisibility, sizeof(struct tdstInternalStructurCineinfo_));
 }
 
-void CAM_fn_vSetCameraInList(struct HIE_tdstSuperObject_ *_hSupObjectCamera)
+void CAM_fn_vSetCameraInList(HIE_tdxHandleToSuperObject _hSupObjectCamera)
 {
 	tdstNodeCamera	*p_stTempNodeCamera;
 

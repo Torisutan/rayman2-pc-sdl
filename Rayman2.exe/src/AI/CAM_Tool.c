@@ -90,7 +90,7 @@ void CAM_fn_vSetResetInternalFlag(
 }
 
 void CAM_fn_vForceCameraPos(
-	HIE_tdstSuperObject			*_hSuperObjCamera,
+	HIE_tdxHandleToSuperObject _hSuperObjCamera,
 	MTH3D_tdstVector			*_p_stPosition)
 {
 	DNM_tdstReport			*p_stReport;
@@ -106,7 +106,7 @@ void CAM_fn_vForceCameraPos(
 }
 
 void CAM_fn_vForceCameraTgt(
-	HIE_tdstSuperObject			*_hSuperObjCamera,
+	HIE_tdxHandleToSuperObject _hSuperObjCamera,
 	MTH3D_tdstVector			*_p_stPosition,
 	MTH3D_tdstVector			*_p_stRefAxisZ)
 {
@@ -165,7 +165,7 @@ ACP_tdxBool CAM_fn_bPersoIsMoving(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstV
 	return FALSE;
 }
 
-ACP_tdxBool CAM_fn_bPersoIsTurning(HIE_tdstSuperObject *_h_SuperObjPerso, MTH_tdxReal *_p_xAngularSpeed)
+ACP_tdxBool CAM_fn_bPersoIsTurning(HIE_tdxHandleToSuperObject _h_SuperObjPerso, MTH_tdxReal *_p_xAngularSpeed)
 {
 
 	MS_tdxHandleToDynam		h_Dynam;
@@ -199,7 +199,7 @@ ACP_tdxBool CAM_fn_bPersoIsTurning(HIE_tdstSuperObject *_h_SuperObjPerso, MTH_td
 	return FALSE;
 }
 
-ACP_tdxBool CAM_fn_bPersoOnFace(HIE_tdstSuperObject *_h_SuperObjPerso, MTH3D_tdstVector *_p_stNormal)
+ACP_tdxBool CAM_fn_bPersoOnFace(HIE_tdxHandleToSuperObject _h_SuperObjPerso, MTH3D_tdstVector *_p_stNormal)
 {
 
 	MS_tdxHandleToDynam		h_Dynam;
@@ -223,7 +223,7 @@ ACP_tdxBool CAM_fn_bPersoOnFace(HIE_tdstSuperObject *_h_SuperObjPerso, MTH3D_tds
 	return TRUE;
 }
 
-HIE_tdstSuperObject *CAM_fn_hGetFather(HIE_tdstSuperObject *_h_SuperObjPerso)
+HIE_tdxHandleToSuperObject CAM_fn_hGetFather(HIE_tdxHandleToSuperObject _h_SuperObjPerso)
 {
 	MS_tdxHandleToDynam			h_Dynam;
 	DNM_tdstDynamics			*p_stDynamics;
@@ -609,7 +609,7 @@ void Cam_fn_vComputeMovingOnRail
 	}
 }
 
-void CAM_fn_vInitCameraStructure(HIE_tdstSuperObject *_hSuperObjPerso, CAM_tdstUpdateCamera *_p_stStruct)
+void CAM_fn_vInitCameraStructure(HIE_tdxHandleToSuperObject _hSuperObjPerso, CAM_tdstUpdateCamera *_p_stStruct)
 {
 
 	MS_tdxHandleToDynam			hDynam;
@@ -768,7 +768,7 @@ void CAM_fn_vSendParametersToParsing(CAM_tdstUpdateCamera *_p_stStruct)
 /* 0x004A544C */
 extern char cCanTestStatic;
 
-void CAM_fn_vForceBestPosition(HIE_tdstSuperObject *_hCamera)
+void CAM_fn_vForceBestPosition(HIE_tdxHandleToSuperObject _hCamera)
 {
     MS_tdxHandleToCineinfo hCineinfo;
     CAM_tdstUpdateCamera stStruct;

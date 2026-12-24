@@ -50,7 +50,7 @@ void fn_vGetAllCharacterInContactWithThisGeoObj( HIE_tdstSuperObject *_hSuperObj
 void fn_vGetAllCharactersInContactWithThisModuleZde( HIE_tdstSuperObject *_hSuperObj, unsigned char _ucChannelNumber, HIE_tdstSuperObject **_hSuperObjTable, GMT_tdxMask _wMaterialMask, long _lMaxNumberOfObjects, long *_p_lCurrentNumberofObjects);
 
 /* 0x0040C700 */
-ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdstSuperObject *_hCharacter,
+ACP_tdxHandleOfObject fn_hIsThisZoneActive(HIE_tdxHandleToSuperObject _hCharacter,
                                            unsigned char _ucZoneType,
                                            unsigned char _ucZoneNumber)
 {
@@ -167,7 +167,7 @@ GMT_tdxHandleToGameMaterial fn_hIsTypeExistsInGeoObj(ACP_tdxHandleOfObject _hGeo
     return NULL;
 }
 
-ACP_tdxBool fn_bIsCharacterInZdd(ACP_tdxHandleOfObject _hGeoObj,POS_tdstCompletePosition * _p_stMatrix,HIE_tdstSuperObject *_hCharacter)
+ACP_tdxBool fn_bIsCharacterInZdd(ACP_tdxHandleOfObject _hGeoObj,POS_tdstCompletePosition * _p_stMatrix,HIE_tdxHandleToSuperObject _hCharacter)
 {
    POS_tdstCompletePosition stMatrix;
    MTH3D_tdstVector stPosition;
@@ -189,7 +189,7 @@ ZDX_tdxHandleToZoneSetList fn_p_stGetCurrentZoneSetOfType2(unsigned char ucZoneT
    return NULL;
 }
 
-void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdstSuperObject *_hCharacter)
+void __cdecl fn_vUpdateCurrentActivationForCharacter(HIE_tdxHandleToSuperObject _hCharacter)
 {
    ACP_tdxIndex xIndex,xI;
    tdstZoneSetEncapsulation * p_stZSE;
@@ -340,7 +340,7 @@ ACP_tdxHandleOfObject fn_hGetGeometricZdxOfTypeAtIndex(
 }
 
 /* 0x0040CCA0 */
-void fn_vGetAllCharactersInContactWithThisZde(HIE_tdstSuperObject *_hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,HIE_tdstSuperObject **_hSuperObjTable,unsigned short *_p_uwNumber,GMT_tdxMask _wMaterialMask)
+void fn_vGetAllCharactersInContactWithThisZde(HIE_tdxHandleToSuperObject _hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,HIE_tdxHandleToSuperObject *_hSuperObjTable,unsigned short *_p_uwNumber,GMT_tdxMask _wMaterialMask)
 {
    ACP_tdxHandleOfObject hGeoObj;
    long lMaxNumberOfObjects;
@@ -363,10 +363,10 @@ void fn_vGetAllCharactersInContactWithThisZde(HIE_tdstSuperObject *_hSuperObj,un
 
 ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _hGeoObj, POS_tdstCompletePosition *_hMatrix, HIE_tdstSuperObject *_hCharacter, GMT_tdxMask _wMaterialMask);
 void fn_vGetAllCharacterInContactWithThisGeoObj(
-   HIE_tdstSuperObject *_hSuperObj,
+   HIE_tdxHandleToSuperObject _hSuperObj,
    ACP_tdxHandleOfObject _hGeoObj,
    POS_tdstCompletePosition *_hMatrix,
-   HIE_tdstSuperObject **_hSuperObjTable,
+   HIE_tdxHandleToSuperObject *_hSuperObjTable,
    GMT_tdxMask _wMaterialMask,
    long _lMaxNumberOfObjects,
    long *_p_lCurrentNumberOfObjects)
@@ -452,9 +452,9 @@ void fn_vGetAllCharacterInContactWithThisGeoObj(
 
 /* 0x0040CF00 */
 void fn_vGetAllCharactersInContactWithThisModuleZde(
- HIE_tdstSuperObject *_hSuperObj,
+ HIE_tdxHandleToSuperObject _hSuperObj,
  unsigned char _ucChannelNumber,
- HIE_tdstSuperObject **_hSuperObjTable,
+ HIE_tdxHandleToSuperObject *_hSuperObjTable,
  GMT_tdxMask _wMaterialMask,
  long _lMaxNumberOfObjects,
  long *_p_lCurrentNumberofObjects)
@@ -484,7 +484,7 @@ void fn_vGetAllCharactersInContactWithThisModuleZde(
 	}
 ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _hGeoObj,
                                                         POS_tdstCompletePosition *_hMatrix,
-                                                        HIE_tdstSuperObject *_hCharacter,
+                                                        HIE_tdxHandleToSuperObject _hCharacter,
                                                         GMT_tdxMask _wMaterialMask)
 {
 	ACP_tdxIndex					xI;
@@ -620,7 +620,7 @@ ACP_tdxBool fn_bIsThisZdeInClashWithCharacterZdeOfTypes(ACP_tdxHandleOfObject _h
 
 /* 0x0040D290 */
 ACP_tdxHandleOfObject ZDX_fn_hGetGeoObjOfTypeAndMatrixFromZdxInfos(
-            HIE_tdstSuperObject *_hCharacter,
+            HIE_tdxHandleToSuperObject _hCharacter,
             unsigned char _ucZoneType,
             unsigned char _ucModuleOrCharacter,
             unsigned char _ucChannelNumber,
@@ -673,10 +673,10 @@ ACP_tdxHandleOfObject ZDX_fn_hGetGeoObjOfTypeAndMatrixFromZdxInfos(
 
 /* 0x0040D350 */
 ACP_tdxBool fn_bThisZdeFromOneVsAllZdeFromTwo(
-            HIE_tdstSuperObject *_hCharacterONE,
+            HIE_tdxHandleToSuperObject _hCharacterONE,
             unsigned char _ucModuleOrCharacter,
             unsigned char _ucChannelNumber,
-            HIE_tdstSuperObject *_hCharacterTWO,
+            HIE_tdxHandleToSuperObject _hCharacterTWO,
             GMT_tdxMask _wMaterialMask)
 {
    POS_tdstCompletePosition *p_stMatrix;
@@ -690,10 +690,10 @@ ACP_tdxBool fn_bThisZdeFromOneVsAllZdeFromTwo(
 
 /* 0x0040D390 */
 ACP_tdxBool fn_bThisZdeFromOneVsThisZdeFromTwo(
-            HIE_tdstSuperObject *_hCharacterONE,
+            HIE_tdxHandleToSuperObject _hCharacterONE,
             unsigned char _ucModuleOrCharacterForONE,
             unsigned char _ucChannelNumberForONE,
-            HIE_tdstSuperObject *_hCharacterTWO,
+            HIE_tdxHandleToSuperObject _hCharacterTWO,
             unsigned char _ucModuleOrCharacterForTWO,
             unsigned char _ucChannelNumberForTWO)
 {
@@ -713,10 +713,10 @@ ACP_tdxBool fn_bThisZdeFromOneVsThisZdeFromTwo(
 
 /* 0x0040D410 */
 void fn_vThisTypeVsThisType(
-   HIE_tdstSuperObject *_hCharacter,
+   HIE_tdxHandleToSuperObject _hCharacter,
    GMT_tdxMask _wCharacterMask,
    GMT_tdxMask _wOthersMask,
-   HIE_tdstSuperObject **_p_hObjectTable,
+   HIE_tdxHandleToSuperObject *_p_hObjectTable,
    unsigned short *_p_uwNumber)
 {
    SECT_tdxHandleOfElementLstCharacter hCharacterList;
@@ -776,9 +776,9 @@ void fn_vThisTypeVsThisType(
    *_p_uwNumber = uwCurrentNumber;
 }
 ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
-            HIE_tdstSuperObject *_hCharacterONE,
+            HIE_tdxHandleToSuperObject _hCharacterONE,
             GMT_tdxMask _wMaterialMaskOfONE,
-            HIE_tdstSuperObject *_hCharacterTWO,
+            HIE_tdxHandleToSuperObject _hCharacterTWO,
             GMT_tdxMask _wMaterialMaskOfTWO)
 {
 	ACP_tdxIndex xI;
@@ -879,10 +879,10 @@ ACP_tdxBool fn_bThisTypeFromOneVsThisTypeFromTwo(
 }
 
 ACP_tdxBool fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
-            HIE_tdstSuperObject *_hCharacterONE,
+            HIE_tdxHandleToSuperObject _hCharacterONE,
             unsigned char _ucModuleOrCharacter,
             unsigned char _ucChannelNumber,
-            HIE_tdstSuperObject *_hCharacterTWO)
+            HIE_tdxHandleToSuperObject _hCharacterTWO)
 {
    POS_tdstCompletePosition * p_stMatrix;
    ACP_tdxHandleOfObject hGeoObj;
@@ -893,8 +893,8 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByThisZddOfCharacterOne(
    return( fn_bIsCharacterInZdd(hGeoObj,p_stMatrix,_hCharacterTWO) );
 }
 ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
-            HIE_tdstSuperObject *_hCharacterONE,
-            HIE_tdstSuperObject *_hCharacterTWO)
+            HIE_tdxHandleToSuperObject _hCharacterONE,
+            HIE_tdxHandleToSuperObject _hCharacterTWO)
 {
 	ACP_tdxIndex xI;
 	tdstZdxIndexList * p_stZdxIndex;
@@ -976,9 +976,9 @@ ACP_tdxBool fn_bIsCharacterTWODetectedByCharacterOne(
 
 /* 0x0040D940 */
 void fn_vGetAllObjectsInModuleZdd(
-   HIE_tdstSuperObject *hSuperObj,
+   HIE_tdxHandleToSuperObject hSuperObj,
    unsigned char _ucChannelNumber,
-   HIE_tdstSuperObject * * p_hSuperObjTable,
+   HIE_tdxHandleToSuperObject * p_hSuperObjTable,
    long _lNumberMaxOfObjects,
    long * _p_lCurrentNumberOfObjects)
 {
@@ -1007,10 +1007,10 @@ void fn_vGetAllObjectsInModuleZdd(
 
 /* 0x0040D9D0 */
 void fn_vDetectAllObjectsInThisModule(
-   HIE_tdstSuperObject *_hCharacter,
+   HIE_tdxHandleToSuperObject _hCharacter,
    ACP_tdxHandleOfObject _hModule,
    POS_tdstCompletePosition * _p_stMatrix,
-   HIE_tdstSuperObject * * _p_hSuperObjTable,
+   HIE_tdxHandleToSuperObject * _p_hSuperObjTable,
    long _lMaxNumberOfObjects,
    long * _lCurrentNumberOfObjects)
 {
@@ -1070,10 +1070,10 @@ void fn_vDetectAllObjectsInThisModule(
 }
 
 /* 0x0040DB00 */
-void fn_vGetAllObjectsInZdd(HIE_tdstSuperObject *_hSuperObj,
+void fn_vGetAllObjectsInZdd(HIE_tdxHandleToSuperObject _hSuperObj,
 							unsigned char _ucModuleOrCharacter,
 							unsigned char _ucChannelNumber,
-							HIE_tdstSuperObject * * _p_hSuperObjTable,
+							HIE_tdxHandleToSuperObject * _p_hSuperObjTable,
 							unsigned short * _p_uwNumber)
 {
    ACP_tdxHandleOfObject hGeoObj;

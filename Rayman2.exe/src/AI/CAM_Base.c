@@ -64,7 +64,7 @@ void CAM_fn_vComputeRefAxis(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector	
 #include "GAM/PlayAnim.h"
 void CAM_fn_vComputeTargetedPersoPos(
 	CAM_tdstUpdateCamera		*_p_stStruct,
-	HIE_tdstSuperObject			*_hPerso,
+	HIE_tdxHandleToSuperObject _hPerso,
 	MTH3D_tdstVector			*_p_stTargetedPersoPos,
 	MTH3D_tdstVector			*_p_stTargetedPersoRealPos)
 {

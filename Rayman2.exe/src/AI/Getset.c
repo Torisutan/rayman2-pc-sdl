@@ -12,13 +12,13 @@
 #define M_CHECK_TRUNCATED_FIELD(eFieldId,p_stPerso)
 
 /* 0x00487C60 */
-void __cdecl fn_vSetFieldTypeInteger(tdstGetSetParam *p_stGetSetParam)
+void __cdecl fn_vSetFieldTypeInteger(struct tdstGetSetParam_ *p_stGetSetParam)
 {
   fn_ucIsThereFloatIfYesConvertItToInteger(p_stGetSetParam);
 }
 
 /* 0x00487C70 */
-unsigned char fn_ucSetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdstSuperObject *hSuperObjPerso, struct tdstGetSetParam_ *p_stGetSetParam)
+unsigned char fn_ucSetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdxHandleToSuperObject hSuperObjPerso, struct tdstGetSetParam_ *p_stGetSetParam)
 {
 	enum tdeFieldTypeId_ eFieldType=fn_eGetEngineFieldType(eFieldId);
 	tdp_fn_cSetFunctionPtr p_fn_cSetFieldFunction=fn_p_fn_pGetFieldSetFunctionPtr(eFieldId);
@@ -34,7 +34,7 @@ unsigned char fn_ucSetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdstSuperObject 
 }
 
 /* 0x00487CB0 */
-void __cdecl fn_vGetFieldTypeFloat(tdstGetSetParam *p_stGetSetParam)
+void __cdecl fn_vGetFieldTypeFloat(struct tdstGetSetParam_ *p_stGetSetParam)
 {
   if (!M_IsFloatType(p_stGetSetParam))
   {
@@ -43,7 +43,7 @@ void __cdecl fn_vGetFieldTypeFloat(tdstGetSetParam *p_stGetSetParam)
 }
 
 /* 0x00487CD0 */
-void __cdecl fn_vGetFieldTypeInteger(tdstGetSetParam *p_stGetSetParam)
+void __cdecl fn_vGetFieldTypeInteger(struct tdstGetSetParam_ *p_stGetSetParam)
 {
   if (M_IsFloatType(p_stGetSetParam))
   {
@@ -52,7 +52,7 @@ void __cdecl fn_vGetFieldTypeInteger(tdstGetSetParam *p_stGetSetParam)
 }
 
 /* 0x00487CF0 */
-unsigned char fn_ucGetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdstSuperObject *hSuperObjPerso, struct tdstGetSetParam_ *p_stGetSetParam)
+unsigned char fn_ucGetFieldValue(enum tdeFieldId_ eFieldId, HIE_tdxHandleToSuperObject hSuperObjPerso, struct tdstGetSetParam_ *p_stGetSetParam)
 {
     enum tdeFieldTypeId_ eFieldType=fn_eGetEngineFieldType(eFieldId);
 	tdp_fn_cGetFunctionPtr p_fn_cGetFieldFunction=fn_p_fn_pGetFieldGetFunctionPtr(eFieldId);

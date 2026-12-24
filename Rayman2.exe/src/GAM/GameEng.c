@@ -62,7 +62,7 @@ char gc_EraseBackground=1;
 #include "GAM/DspFix.h"
 #include "GLI/Specif/PC_UDraw.h"
 
-void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
+void __cdecl fn_vTreatCharactersInSector(HIE_tdxHandleToSuperObject hCharacter)
 {
     MTH3D_tdstVector stOldV;
     MS_tdxHandleToDynam h_Dynam;
@@ -182,8 +182,8 @@ void __cdecl fn_vTreatCharactersInSector(HIE_tdstSuperObject *hCharacter)
     }
     PRF_fn_vStopChrono( PRF_C_ulFctIADNMPLAMisc, NULL );
 }
-void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
-                                   HIE_tdstSuperObject *hMainChar,
+void fn_vTreatDynamicHierarchy(HIE_tdxHandleToSuperObject hSuperObj,
+                                   HIE_tdxHandleToSuperObject hMainChar,
                                    MTH3D_tdstVector *p_stMainCharTranslation)
 {
     HIE_tdstSuperObject      *hChild, *hNextChild;
@@ -280,7 +280,7 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
     }
     HIE_fn_bPopMatrix();
 }
-void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
+void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdxHandleToSuperObject hSuperObj)
 {
 	HIE_tdxHandleToSuperObject hChild,hNextChild;
 	MS_tdxHandleToStandardGame hStdGame;
@@ -354,7 +354,7 @@ void fn_vTreatDynamicHierarchyOfPlatForms(HIE_tdstSuperObject *hSuperObj)
 	}
 	HIE_fn_bPopMatrix();
 }
-void __cdecl fn_vTreatCameraHierarchy(HIE_tdstSuperObject *hSuperObj,
+void __cdecl fn_vTreatCameraHierarchy(HIE_tdxHandleToSuperObject hSuperObj,
                                       ACP_tdxBool bForcedActivity)
 {
     HIE_tdxHandleToSuperObject hChild;
@@ -430,7 +430,7 @@ void __cdecl fn_vTreatCameraHierarchy(HIE_tdstSuperObject *hSuperObj,
 }
 
 GLD_tdhDevice fn_hGetGLDDevice(unsigned long _ulValue);
-void __cdecl fn_vSendBackGroundColor(HIE_tdstSuperObject *_hSprObjSector)
+void __cdecl fn_vSendBackGroundColor(HIE_tdxHandleToSuperObject _hSprObjSector)
 {
 	ACP_tdxIndex							xI;
 	SECT_tdxHandleOfSectorObject			hSectorObject;
@@ -653,7 +653,7 @@ void fn_vReputCharacterSuperObjectAtTheWorld(HIE_tdxHandleToSuperObject h_SupObj
 	HIE_fn_vChangeFather(h_SupObject,gp_stDynamicWorld, fn_ucStandardGameGetPlatFormType(M_GetMSHandle(h_SupObject,StandardGame)));
 }
 
-void fn_vRecurseDestructChildLink(HIE_tdstSuperObject *_hSuperObjRoot)
+void fn_vRecurseDestructChildLink(HIE_tdxHandleToSuperObject _hSuperObjRoot)
 {
 	HIE_tdxHandleToSuperObject hChild,hNextChild,hPlatformChild,hPlatformNextChild;
 	long xI, xJ;
@@ -737,7 +737,7 @@ void fn_vDisplayAll(void)
     PRF_fn_vStopChrono( PRF_C_ulFctDisplaySpecific, PRF_C_pvSendToList );
 }
 
-long GAM_fn_lGetNbPersoActivableInSector(HIE_tdstSuperObject *hSector)
+long GAM_fn_lGetNbPersoActivableInSector(HIE_tdxHandleToSuperObject hSector)
 {
 	long lNbPerso=0;
 	SECT_tdxHandleOfElementLstCharacter hCharacterList;
@@ -770,7 +770,7 @@ long __cdecl GAM_fn_lGetNbPersoActive(void)
     return lNbPerso;
 }
 
-unsigned char __cdecl GAM_fn_bIsCharacterActive(HIE_tdstSuperObject *hSuperObj)
+unsigned char __cdecl GAM_fn_bIsCharacterActive(HIE_tdxHandleToSuperObject hSuperObj)
 {
 
 	return (unsigned char)
@@ -780,7 +780,7 @@ unsigned char __cdecl GAM_fn_bIsCharacterActive(HIE_tdstSuperObject *hSuperObj)
 		   );
 }
 
-void fn_vClearDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector)
+void fn_vClearDynamicHierarchy(HIE_tdxHandleToSuperObject _hSOCurrentSector)
 {
     HIE_tdxHandleToSuperObject						hCharacter,hNextCharacter;
     HIE_tdxHandleToSuperObject						hChildSector;
@@ -846,7 +846,7 @@ void fn_vDesinitInactivePerso()
 	}
 }
 
-void fn_vInsertActorInDynamicHierarchy(HIE_tdstSuperObject *_hCharacter, ACP_tdxBool _bNewInsert)
+void fn_vInsertActorInDynamicHierarchy(HIE_tdxHandleToSuperObject _hCharacter, ACP_tdxBool _bNewInsert)
 {
     struct tdstEngineObject_ *p_stObject;
     p_stObject = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(_hCharacter);
@@ -889,7 +889,7 @@ void fn_vInsertActorInDynamicHierarchy(HIE_tdstSuperObject *_hCharacter, ACP_tdx
     }
 }
 
-void fn_vFillDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector, ACP_tdxBool _bInit)
+void fn_vFillDynamicHierarchy(HIE_tdxHandleToSuperObject _hSOCurrentSector, ACP_tdxBool _bInit)
 {
     long                                            i,j;
     SECT_tdxHandleOfElementLstCharacter             hCharacterList;

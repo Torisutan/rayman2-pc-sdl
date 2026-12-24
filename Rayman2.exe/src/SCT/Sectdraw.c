@@ -62,7 +62,7 @@ void SECT_fn_vSendDynamicLightsOfASector(
 /* 0x0044ADF0 */
 void SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
 	struct GLD_tdstViewportAttributes_ *_p_stVpt,
-	HIE_tdstSuperObject *_hSprObjSector)
+	HIE_tdxHandleToSuperObject _hSprObjSector)
 {
 	SECT_tdxHandleOfSectorObject					hSectorObject;
 	SECT_tdxHandleOfElementLstGraphicInteraction	hGraphicInteractionChild;
@@ -81,8 +81,8 @@ void SECT_fn_vSendDynamicLightsFromWhereIAmToViewport(
 }
 
 /* 0x0044AE30 */
-short __cdecl SECT_fn_xSendStaticLightsToViewportForChar(
-	struct GLD_tdstViewportAttributes_	*_p_stVpt, HIE_tdstSuperObject *_hSprObjSector,
+ACP_tdxIndex __cdecl SECT_fn_xSendStaticLightsToViewportForChar(
+	struct GLD_tdstViewportAttributes_	*_p_stVpt, HIE_tdxHandleToSuperObject _hSprObjSector,
 	long _lCullingResult)
 {
 	ACP_tdxIndex							xI, xNotAdd = 0;
@@ -108,7 +108,7 @@ short __cdecl SECT_fn_xSendStaticLightsToViewportForChar(
 /* 0x0044AE80 */
 void __cdecl SECT_fn_vSendFogToViewport(
 		struct GLD_tdstViewportAttributes_ *_p_stVpt,
-		HIE_tdstSuperObject *_hSprObjSector)
+		HIE_tdxHandleToSuperObject _hSprObjSector)
 {
 	if (GLI_cGlobalFogIsOn)
 	{
@@ -276,7 +276,7 @@ long SCT_fn_lSendSectorToViewportStatic(
 extern ACP_tdxBool g_bInGameMenu;
 
 void __cdecl SCT_fn_vSendSectorToViewportDynamic(MTH3D_tdstVector *_p_stAbsolutePositionOfCamera, struct GLD_tdstViewportAttributes_ *_p_stVpt,
-                                                 HIE_tdstSuperObject *_hSprObjSector, long _lDrawMask,
+                                                 HIE_tdxHandleToSuperObject _hSprObjSector, long _lDrawMask,
                                                  long _lCullingResult)
 {
 	ACP_tdxIndex xI, xNbLights;
@@ -376,7 +376,7 @@ void __cdecl SCT_fn_vSendSectorToViewportDynamic(MTH3D_tdstVector *_p_stAbsolute
 void SCT_fn_vSendSectorWhereIAmToViewport(
 	MTH3D_tdstVector *_p_stAbsolutePositionOfCamera,
   struct GLD_tdstViewportAttributes_ *_p_stVpt,
-  HIE_tdstSuperObject *   _hSprObjSector ,
+  HIE_tdxHandleToSuperObject _hSprObjSector ,
   long _lDrawMask
 )
 {

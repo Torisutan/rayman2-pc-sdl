@@ -288,22 +288,22 @@ void __cdecl GLI_vSetObjectLighted(struct GLI_tdstLight_ *p_stLight, unsigned ch
     p_stLight->ucObjectLighted = ucObjectLighted;
 }
 
-float __cdecl GLI_fn_xFogGetNear(GLI_tdstLight *p_stLight)       /* 0x004270E0 */
+MTH_tdxReal __cdecl GLI_fn_xFogGetNear(GLI_tdstLight *p_stLight)       /* 0x004270E0 */
 {
     return p_stLight->xNear;
 }
 
-float __cdecl GLI_fn_xFogGetInfinite(GLI_tdstLight *p_stLight)   /* 0x004270F0 */
+MTH_tdxReal __cdecl GLI_fn_xFogGetInfinite(GLI_tdstLight *p_stLight)   /* 0x004270F0 */
 {
     return p_stLight->xLittleAlpha;
 }
 
-float __cdecl GLI_fn_xFogGetBlendNear(GLI_tdstLight *p_stLight)  /* 0x00427100 */
+MTH_tdxReal __cdecl GLI_fn_xFogGetBlendNear(GLI_tdstLight *p_stLight)  /* 0x00427100 */
 {
     return p_stLight->xBigAlpha;
 }
 
-float __cdecl GLI_fn_xFogGetBlendFar(GLI_tdstLight *p_stLight)   /* 0x00427110 */
+MTH_tdxReal __cdecl GLI_fn_xFogGetBlendFar(GLI_tdstLight *p_stLight)   /* 0x00427110 */
 {
     return p_stLight->xIntensity_Min;
 }

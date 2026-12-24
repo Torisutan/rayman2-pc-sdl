@@ -25,7 +25,7 @@ ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 
 void __cdecl SECT_fn_vSetCharacterPointerInCharacterList(
                                                  SECT_tdxHandleOfElementLstCharacter hCharacterElement,
-                                                 HIE_tdstSuperObject *hSectorSuperObject
+                                                 HIE_tdxHandleToSuperObject hSectorSuperObject
                                                  )
 {
   hCharacterElement->hPointerOfCharacter= hSectorSuperObject;
@@ -201,7 +201,7 @@ void fn_vSectInfoDesinit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTree
     }
 }
 
-void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter, MTH3D_tdstVector *hPosition)
+void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdxHandleToSuperObject hCharacter, struct MTH3D_tdstVector_ *hPosition)
 {
     HIE_tdxHandleToSuperObject testSO;
     MS_tdxHandleToSectInfo hSectInfo;
@@ -233,7 +233,7 @@ void __cdecl fn_vSectInfoInitForSingleCharacter(HIE_tdstSuperObject *hCharacter,
 }
 
 /* 0x00412740 */
-void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter)
+void __cdecl fn_vInsertObjectInSectorList(HIE_tdxHandleToSuperObject hSector, HIE_tdxHandleToSuperObject hCharacter)
 {
 
     tdstSectInfo * p_stSectInfo;
@@ -251,7 +251,7 @@ void __cdecl fn_vInsertObjectInSectorList(HIE_tdstSuperObject *hSector, HIE_tdst
 }
 
 /* 0x004127a0 */
-void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstSuperObject *hCharacter)
+void __cdecl fn_vInsertLightInSectorList(HIE_tdxHandleToSuperObject hSector, HIE_tdxHandleToSuperObject hCharacter)
 {
     MS_tdxHandleToMSLight hMSLight;
 
@@ -270,7 +270,7 @@ void __cdecl fn_vInsertLightInSectorList(HIE_tdstSuperObject *hSector, HIE_tdstS
     SECT_fn_vAddTailDNMLightsListNode(hSector, fn_hMSLightGetLightNodeInSector(hMSLight));
 }
 
-void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter)
+void __cdecl fn_vRemoveObjectInSectorList(HIE_tdxHandleToSuperObject hCharacter)
 {
     SECT_fn_vIsolateCharListNode(M_GetMSHandle(hCharacter,SectInfo)->hNodeInSector);
     if( M_GetMSHandle(hCharacter,MSLight) )
@@ -280,7 +280,7 @@ void __cdecl fn_vRemoveObjectInSectorList(HIE_tdstSuperObject *hCharacter)
 }
 
 /* 0x00412850 */
-HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCharacter)
+HIE_tdxHandleToSuperObject __cdecl GAM_fn_hGetCurrentSector(HIE_tdxHandleToSuperObject _hCharacter)
 {
 	if( HIE_fn_ulGetSuperObjectType(_hCharacter) != HIE_C_ulActor )
 		return NULL;
@@ -310,7 +310,7 @@ void fn_vSectInfoLaunchEventsFromS1ToS2(HIE_tdxHandleToSuperObject _hSector1,HIE
 	}
 }
 
-void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdstSuperObject *_hCharacter)
+void GAM_fn_vSectInfoTestChangeSectorForCharacter(HIE_tdxHandleToSuperObject _hCharacter)
 {
 	tdstSectInfo * p_stSectInfo;
 	MTH3D_tdstVector stCurrentPosition;
@@ -403,12 +403,12 @@ POS_tdstCompletePosition *__cdecl GAM_fn_hGetSubMapPosition(long lSubMap, long l
 }
 
 /* 0x00419B90 */
-HIE_tdstSuperObject *__cdecl fn_h_SectInfoGetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo)
+HIE_tdxHandleToSuperObject __cdecl fn_h_SectInfoGetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo)
 {
 	return(h_SectInfo->hCurrentSector);
 }
 
-void __cdecl fn_vSectInfoSetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo,HIE_tdstSuperObject *hCurrentSector)
+void __cdecl fn_vSectInfoSetCurrentSector(MS_tdxHandleToSectInfo h_SectInfo,HIE_tdxHandleToSuperObject hCurrentSector)
 {
 	h_SectInfo->hCurrentSector = hCurrentSector;
 }

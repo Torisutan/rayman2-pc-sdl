@@ -64,7 +64,7 @@ typedef unsigned short AI_GMT_tdxMask;
 #include "MEC/dnmcame.h"
 
 tdstNodeInterpret *__cdecl CAM_fn_p_stIs(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 
 	HIE_tdxHandleToSuperObject		hCamera;

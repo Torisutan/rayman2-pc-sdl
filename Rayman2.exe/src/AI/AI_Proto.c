@@ -263,7 +263,7 @@ void fn_vInitAI(ACP_tdxBool _bLoadSnapShot)
 
 
 
-ACP_tdxBool __cdecl fn_bDoIntelligencePerso(HIE_tdstSuperObject *p_SuperObjPerso)
+ACP_tdxBool __cdecl fn_bDoIntelligencePerso(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
 	AI_tdstMind *p_stPerso = AI_M_stGetMindOfSuperObj(p_SuperObjPerso);
 	AI_M_SetDoingIntel(p_stPerso, 1);
@@ -282,7 +282,7 @@ ACP_tdxBool __cdecl fn_bDoIntelligencePerso(HIE_tdstSuperObject *p_SuperObjPerso
 
 
 
-ACP_tdxBool __cdecl fn_bDoReflexPerso(HIE_tdstSuperObject *p_SuperObjPerso)
+ACP_tdxBool __cdecl fn_bDoReflexPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
 	AI_tdstMind *p_stPerso = AI_M_stGetMindOfSuperObj(p_SuperObjPerso);
 
@@ -304,7 +304,7 @@ ACP_tdxBool __cdecl fn_bDoReflexPerso(HIE_tdstSuperObject *p_SuperObjPerso)
 
 
 
-void __cdecl fn_vReinitDesignerVariablesWithFlags(AI_tdstMind *p_stMind, tdeObjectTreeInit eObjIniType)
+void __cdecl fn_vReinitDesignerVariablesWithFlags(AI_tdxHandleToMind p_stMind, tdeObjectTreeInit eObjIniType)
 {
     if (p_stMind != NULL)
     {
@@ -378,7 +378,7 @@ void __cdecl fn_vReinitDesignerVariablesWithFlags(AI_tdstMind *p_stMind, tdeObje
 
 
 
-void __cdecl ReinitDesignerVariables(AI_tdstMind *p_stMind)
+void __cdecl ReinitDesignerVariables(AI_tdxHandleToMind p_stMind)
 {
 
 
@@ -546,7 +546,7 @@ void __cdecl AI_fn_vInsertDsgVarInSAI(AI_tdstMind *p_stMind)
 
 
 
-void __cdecl fn_vReinitAIComport(AI_tdstMind *p_stMind)
+void __cdecl fn_vReinitAIComport(AI_tdxHandleToMind p_stMind)
 {
 
     fn_vSetUltraOperatorPerso(NULL, NULL);
@@ -575,7 +575,7 @@ void __cdecl fn_vReinitAIComport(AI_tdstMind *p_stMind)
 
 
 
-void __cdecl fn_vReinitAI(AI_tdstMind *p_stMind)
+void __cdecl fn_vReinitAI(AI_tdxHandleToMind p_stMind)
 {
     if (p_stMind != NULL)
     {
@@ -589,7 +589,7 @@ void __cdecl fn_vReinitAI(AI_tdstMind *p_stMind)
 
 
 
-void __cdecl fn_vReinitAIComportWithFlags(AI_tdstMind *p_stMind, tdeObjectTreeInit eObjIniType)
+void __cdecl fn_vReinitAIComportWithFlags(AI_tdxHandleToMind p_stMind, tdeObjectTreeInit eObjIniType)
 {
     eObjIniType = eObjIniType;
     fn_vReinitAIComport(p_stMind);
@@ -599,7 +599,7 @@ void __cdecl fn_vReinitAIComportWithFlags(AI_tdstMind *p_stMind, tdeObjectTreeIn
 
 
 
-void __cdecl fn_vReinitAIWithFlags(AI_tdstMind *p_stMind, tdeObjectTreeInit eObjIniType)
+void __cdecl fn_vReinitAIWithFlags(AI_tdxHandleToMind p_stMind, tdeObjectTreeInit eObjIniType)
 {
     if (p_stMind != NULL)
     {
@@ -752,8 +752,8 @@ tdstIntelligence *__cdecl fn_p_stSimulateAllocIntelligence(
    return(p_stIntelligence);
 }
 
-void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdstMind *p_stMindSrc,
-                                                       AI_tdstMind *p_stMindDst)
+void __cdecl fn_vSimulateMindAllocationFromAnotherMind(AI_tdxHandleToMind p_stMindSrc,
+                                                       AI_tdxHandleToMind p_stMindDst)
 {
     if ((p_stMindSrc != NULL) && (p_stMindDst != NULL))
     {

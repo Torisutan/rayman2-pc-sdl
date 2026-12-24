@@ -219,7 +219,7 @@ void InitArrayOfDynamicFunction(struct DNM_stDynamics* (**p_fnDynamicFunction)(s
 }
 
 /* 0x00412040 */
-void *__cdecl fn_h_GetCurrentDNMIdCard(HIE_tdstSuperObject *p_SuperObjPerso)
+void *__cdecl fn_h_GetCurrentDNMIdCard(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     tdxHandleToState hCurrentState =
         fn_h3dDataGetCurrentState(M_GetMSHandle(p_SuperObjPerso, 3dData));
@@ -230,7 +230,7 @@ void *__cdecl fn_h_GetCurrentDNMIdCard(HIE_tdstSuperObject *p_SuperObjPerso)
 }
 
 /* 0x00412060 */
-void __cdecl fn_vTransferSpeedInformationPLA_DNM(HIE_tdstSuperObject *p_SuperObjPerso, short sLastFrame)
+void __cdecl fn_vTransferSpeedInformationPLA_DNM(HIE_tdxHandleToSuperObject p_SuperObjPerso, short sLastFrame)
 {
     MS_tdxHandleToDynam h_Dynam;
     DNM_tdstDynamics *p_stDynamics;
@@ -255,7 +255,7 @@ void __cdecl fn_vTransferSpeedInformationPLA_DNM(HIE_tdstSuperObject *p_SuperObj
         MEC_vImposeRelativeRotation(p_stDynamics, p_MthRotationMatrix);
 }
 
-void __cdecl fn_vMakeCharacterThink(HIE_tdstSuperObject *p_stSuperObj)
+void __cdecl fn_vMakeCharacterThink(HIE_tdxHandleToSuperObject p_stSuperObj)
 {
     AI_tdstMind         *p_stMind;
     MS_tdxHandleToBrain  h_Brain;
@@ -288,7 +288,7 @@ void __cdecl fn_vMakeCharacterThink(HIE_tdstSuperObject *p_stSuperObj)
 }
 
 /* 0x00412150 */
-void __cdecl fn_vMakeCharacterMechanicallyReact(HIE_tdstSuperObject *p_stSuperObj)
+void __cdecl fn_vMakeCharacterMechanicallyReact(HIE_tdxHandleToSuperObject p_stSuperObj)
 {
 	MS_tdxHandleToDynam h_Dynam;
 	DNM_tdstDynamics *p_stDynamics;
@@ -326,7 +326,7 @@ void __cdecl fn_vMakeCharacterMechanicallyReact(HIE_tdstSuperObject *p_stSuperOb
 
 char gcGlobAleat = 0;   /* 0x4A7070 */
 
-void __cdecl fn_vMakeCharacterReact(HIE_tdstSuperObject *p_stSuperObj)
+void __cdecl fn_vMakeCharacterReact(HIE_tdxHandleToSuperObject p_stSuperObj)
 {
 	unsigned long ulCurrentBits;
 	MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(p_stSuperObj,StandardGame);

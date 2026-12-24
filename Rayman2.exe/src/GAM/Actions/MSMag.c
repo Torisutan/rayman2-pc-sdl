@@ -113,39 +113,39 @@ void __cdecl fn_vMSMagnetCopyClone(struct tdstEngineObject_ *_p_stObjectDest, st
 }
 
 /* 0x00415160 */
-float __cdecl fn_xMSMagnetGetFar(MS_tdxHandleToMSMagnet h_MSMagnet)
+MTH_tdxReal __cdecl fn_xMSMagnetGetFar(MS_tdxHandleToMSMagnet h_MSMagnet)
 {
     return((h_MSMagnet->xFar > h_MSMagnet->xNear)?h_MSMagnet->xFar:h_MSMagnet->xNear);
 }
 
 /* 0x00415180 */
-void __cdecl fn_vMSMagnetSetFar(MS_tdxHandleToMSMagnet h_MSMagnet, float xValue)
+void __cdecl fn_vMSMagnetSetFar(MS_tdxHandleToMSMagnet h_MSMagnet, MTH_tdxReal xValue)
 {
     h_MSMagnet->xFar = xValue;
     fn_vMSMagnetSetNearFarModification(h_MSMagnet,TRUE);
 }
 
 /* 0x004151A0 */
-float __cdecl fn_xMSMagnetGetNear(MS_tdxHandleToMSMagnet h_MSMagnet)
+MTH_tdxReal __cdecl fn_xMSMagnetGetNear(MS_tdxHandleToMSMagnet h_MSMagnet)
 {
     return((h_MSMagnet->xFar < h_MSMagnet->xNear)?h_MSMagnet->xFar:h_MSMagnet->xNear);
 }
 
 /* 0x004151C0 */
-void __cdecl fn_vMSMagnetSetNear(MS_tdxHandleToMSMagnet h_MSMagnet, float xValue)
+void __cdecl fn_vMSMagnetSetNear(MS_tdxHandleToMSMagnet h_MSMagnet, MTH_tdxReal xValue)
 {
     h_MSMagnet->xNear = xValue;
     fn_vMSMagnetSetNearFarModification(h_MSMagnet,TRUE);
 }
 
 /* 0x004151E0 */
-float __cdecl fn_xMSMagnetGetStrength(MS_tdxHandleToMSMagnet h_MSMagnet)
+MTH_tdxReal __cdecl fn_xMSMagnetGetStrength(MS_tdxHandleToMSMagnet h_MSMagnet)
 {
     return(h_MSMagnet->xStrength);
 }
 
 /* 0x004151F0 */
-void __cdecl fn_vMSMagnetSetStrength(MS_tdxHandleToMSMagnet h_MSMagnet, float xValue)
+void __cdecl fn_vMSMagnetSetStrength(MS_tdxHandleToMSMagnet h_MSMagnet, MTH_tdxReal xValue)
 {
     h_MSMagnet->xStrength = xValue;
     fn_vMSMagnetSetStrengthModification(h_MSMagnet,TRUE);
@@ -203,7 +203,7 @@ void __cdecl fn_vMSMagnetDeleteMagnetModification(MS_tdxHandleToMSMagnet h_MSMag
     }
 }
 /* 0x004152C0 */
-MGT_tdstMagnetModification *fn_hMSMagnetGetMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, ACP_tdxIndex xIndex )
+MGT_tdxHandleToMagnetModification fn_hMSMagnetGetMagnetModification(MS_tdxHandleToMSMagnet h_MSMagnet, ACP_tdxIndex xIndex )
 {
 	return h_MSMagnet -> d_hMagnetModification[ xIndex ];
 }

@@ -26,7 +26,7 @@ int MaxMorphTask = -1;                                /* 0x004a11d4 */
 #include "GAM/PlayAnim.h"
 
 /* 0x004435E0 */
-ACP_tdxIndex __cdecl MOR_fn_xPrepareMorph(HIE_tdstSuperObject *_hActorSuperObject,
+ACP_tdxIndex __cdecl MOR_fn_xPrepareMorph(HIE_tdxHandleToSuperObject _hActorSuperObject,
                                           ACP_tdxIndex _xStartIndexInObjectTable,
                                           ACP_tdxIndex _xEndIndexInObjectTable,
                                           int _iNbMillisecond, int _iStart, int _iEnd,
@@ -117,7 +117,7 @@ ACP_tdxIndex __cdecl MOR_fn_xPrepareMorph(HIE_tdstSuperObject *_hActorSuperObjec
 }
 
 /* 0x00443890 */
-ACP_tdxIndex __cdecl MOR_fn_xStopMorph(HIE_tdstSuperObject *_hActorSuperObject,
+ACP_tdxIndex __cdecl MOR_fn_xStopMorph(HIE_tdxHandleToSuperObject _hActorSuperObject,
                                        unsigned short _xChannelIndex)
 {
     ACP_tdxIndex          xMorphListIndex;
@@ -156,7 +156,7 @@ ACP_tdxIndex __cdecl MOR_fn_xStopMorph(HIE_tdstSuperObject *_hActorSuperObject,
     return 0;
 }
 
-ACP_tdxIndex __cdecl MOR_fn_xMorphing(HIE_tdstSuperObject *_hActorSuperObject,
+ACP_tdxIndex __cdecl MOR_fn_xMorphing(HIE_tdxHandleToSuperObject _hActorSuperObject,
                                       ACP_tdxIndex _xStartIndexInObjectTable,
                                       ACP_tdxIndex _xEndIndexInObjectTable,
                                       int _iRatio,
@@ -375,7 +375,7 @@ void  fn_vLastDeinitMorphTaskList()
 }
 
 /* 0x00443F30 */
-ACP_tdxBool __cdecl MOR_fn_bIsChannelMorphed(HIE_tdstSuperObject *_hActorSuperObject,
+ACP_tdxBool __cdecl MOR_fn_bIsChannelMorphed(HIE_tdxHandleToSuperObject _hActorSuperObject,
                                              unsigned short _xChannelIndex)
 {
     short                 i;
@@ -422,7 +422,7 @@ void __cdecl MOR_fn_vRemoveAllMorphedObjects(void)
 }
 
 unsigned char __cdecl MOR_fn_bRemoveMorphedObjectFromHierarchy(
-    HIE_tdstSuperObject *hSuperObject, PO_tdstPhysicalObject *p_stPhysicalObjectToRemove,
+    HIE_tdxHandleToSuperObject hSuperObject, PO_tdstPhysicalObject *p_stPhysicalObjectToRemove,
     PO_tdstPhysicalObject *p_stPhysicalObjectToPut)
 {
     HIE_tdxHandleToSuperObject hChildSuperObject;
@@ -444,7 +444,7 @@ unsigned char __cdecl MOR_fn_bRemoveMorphedObjectFromHierarchy(
     return FALSE;
 }
 
-PO_tdxHandleToPhysicalObject __cdecl MOR_fn_hGetMorphedObject(short _xIndex)
+PO_tdxHandleToPhysicalObject __cdecl MOR_fn_hGetMorphedObject(ACP_tdxIndex _xIndex)
 {
     return MorphList[_xIndex].p_stMorphPO;
 }

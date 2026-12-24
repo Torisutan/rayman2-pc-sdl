@@ -361,7 +361,7 @@ void __cdecl fn_vMSLightGetDirection(MS_tdxHandleToMSLight h_MSLight, MTH_tdxRea
     *p_xZ=MTH3D_M_xGetZofVector(&h_MSLight->stAngle);
 }
 
-MTH_tdxReal __cdecl fn_xComputeAngleOfPerso(HIE_tdstSuperObject *p_SuperObjPerso)
+MTH_tdxReal __cdecl fn_xComputeAngleOfPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
    GLI_tdxValue xCos,xSin,xAngle;
 
@@ -390,7 +390,7 @@ MTH_tdxReal __cdecl fn_xComputeAngleOfPerso(HIE_tdstSuperObject *p_SuperObjPerso
    return (xAngle);
 }
 /* 0x500374 */
-void __cdecl fn_vUpdateLight(HIE_tdstSuperObject *hSupObject)
+void __cdecl fn_vUpdateLight(HIE_tdxHandleToSuperObject hSupObject)
 {
     if ((M_GetEngineObject(hSupObject)->h_MSLight)&&(fn_ucMSLightGetOnOff(M_GetEngineObject(hSupObject)->h_MSLight)))
     {
@@ -609,7 +609,7 @@ unsigned char fn_ucGetNumberOfRLI (MS_tdxHandleToMSLight hMSLight,
                                    }
 
 /* 0x00416D40 */
-unsigned char fn_ucGetNumberOfRLIFromCharacter (HIE_tdstSuperObject *hSprObj, unsigned char *p_ucIndex1, unsigned char *p_ucIndex2, MTH_tdxReal *p_xPercent) {
+unsigned char fn_ucGetNumberOfRLIFromCharacter (HIE_tdxHandleToSuperObject hSprObj, unsigned char *p_ucIndex1, unsigned char *p_ucIndex2, MTH_tdxReal *p_xPercent) {
     unsigned char ucNbRLIUse=0 ;
 
     if ( HIE_fn_ulGetSuperObjectType(hSprObj) == HIE_C_ulActor ) {
@@ -632,7 +632,7 @@ void __cdecl fn_vMSLightSetRLIParameter(MS_tdxHandleToMSLight hMSLight, long lNb
 }
 
 /* 0x00416DB0 */
-GLI_tdstLight *HIE_fn_hGetSuperObjectLight(HIE_tdstSuperObject *p_SuperObjPerso)
+GLI_tdstLight *HIE_fn_hGetSuperObjectLight(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
 	if ( HIE_fn_ulGetSuperObjectType(p_SuperObjPerso) == HIE_C_ulActor )
 	{

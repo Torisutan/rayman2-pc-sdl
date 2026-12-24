@@ -31,7 +31,7 @@ tdxHandleToViewportManagement CAM_fn_p_stGetViewPortManagement(long _lViewportNu
 		return(&g_stEngineStructure.a_hViewportArray[_lViewportNumber - 1]);
 }
 
-HIE_tdstSuperObject *__cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber)
+HIE_tdxHandleToSuperObject __cdecl CAM_fn_hGetActiveCamera(long _lViewportNumber)
 {
 	tdxHandleToViewportManagement	hViewport;
 
@@ -113,7 +113,7 @@ void __cdecl CAM_fn_vInitCameras(void)
 	CAM_fn_vLoadCameraConstants();
 }
 
-ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdstSuperObject *_h_SprObj)
+ACP_tdxBool __cdecl CAM_fn_bSuperObjectIsACamera(HIE_tdxHandleToSuperObject _h_SprObj)
 {
 
 	MS_tdxHandleToCineinfo	h_Cineinfo;

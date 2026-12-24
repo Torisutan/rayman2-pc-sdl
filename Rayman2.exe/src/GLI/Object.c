@@ -55,7 +55,7 @@ void __cdecl GLI_ComputeClippingMask(struct GLI_tdstInternalGlobalValuesFor3dEng
 #include "GLI/u_Draw.h"
 #include "GLI/Specif/PC_Object.h"
 
-void __cdecl GLI_vSetGlobalAlpha(float xAlpha)
+void __cdecl GLI_vSetGlobalAlpha(MTH_tdxReal xAlpha)
 {
     GLI_BIG_GLOBALS->xGlobalAlpha = xAlpha * (1.0f / 255.0f);
     if (GLI_BIG_GLOBALS->xGlobalAlpha > 1.0f) {

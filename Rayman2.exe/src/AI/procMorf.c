@@ -158,7 +158,7 @@
 
 /* 0x00487FD0 */
 tdstNodeInterpret *__cdecl fn_p_stPrepareMorph(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
 	ACP_tdxIndex    xStartIndexInObjectTable;
 	ACP_tdxIndex    xEndIndexInObjectTable;
@@ -197,7 +197,7 @@ tdstNodeInterpret *__cdecl fn_p_stPrepareMorph(
 
 /* 0x004880B0 */
 tdstNodeInterpret *__cdecl fn_p_stStopMorph(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
 	tdstGetSetParam					stValue;
 	ACP_tdxIndex	                xChannelIndex;
@@ -217,7 +217,7 @@ tdstNodeInterpret *__cdecl fn_p_stStopMorph(
 
 /* 0x00488100 */
 tdstNodeInterpret *__cdecl fn_p_stIsMorphing(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam					stValue;
 	ACP_tdxIndex	                xChannelIndex;
@@ -237,7 +237,7 @@ tdstNodeInterpret *__cdecl fn_p_stIsMorphing(
 
 /* 0x00488160 */
 tdstNodeInterpret *__cdecl fn_p_stMorphing(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
 	ACP_tdxIndex    xStartIndexInObjectTable;
 	ACP_tdxIndex    xEndIndexInObjectTable;

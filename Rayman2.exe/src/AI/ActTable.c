@@ -173,7 +173,7 @@ void fn_vUnuseCurrentActionTableEntry(tdstIntelligence *p_stIntelligence)
 }
 
 /* 0x00482870 */
-void __cdecl fn_vUnuseAllRulesWhichHaveGreaterNumRule(tdstIntelligence *p_stIntelligence,
+void __cdecl fn_vUnuseAllRulesWhichHaveGreaterNumRule(struct tdstIntelligence_ *p_stIntelligence,
                                                       unsigned char ucNumRule)
 {
     unsigned char ucNbEntries;
@@ -202,7 +202,7 @@ void __cdecl fn_vUnuseAllRulesWhichHaveGreaterNumRule(tdstIntelligence *p_stInte
 }
 
 /* 0x004828E0 */
-void __cdecl fn_vUnuseAllRulesFromSchedule(tdstIntelligence *p_stIntelligence)
+void __cdecl fn_vUnuseAllRulesFromSchedule(struct tdstIntelligence_ *p_stIntelligence)
 {
     unsigned char ucNbEntries;
 

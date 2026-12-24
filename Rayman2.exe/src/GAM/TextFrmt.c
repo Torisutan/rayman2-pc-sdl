@@ -88,7 +88,7 @@ void __cdecl TFMT_vSetDefaultValuesCharacter(
 
 /* 0x004085E0 */
 void __cdecl TFMT_vInitFormatterStatus(tdstTfmtStatus *_p_stStatus,
-                                       HIE_tdstSuperObject *_hSuperObjPerso,
+                                       HIE_tdxHandleToSuperObject _hSuperObjPerso,
                                        MTH_tdxReal _xScreenWidth)
 {
 	OffsetObjectTable = 0;
@@ -116,7 +116,7 @@ void __cdecl TFMT_vInitFormatterStatus(tdstTfmtStatus *_p_stStatus,
 /* 0x00408660 */
 static __inline MTH_tdxReal GetLetterSpacing(unsigned char ucChar);
 char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
-                                          HIE_tdstSuperObject *_hSuperObjPerso,
+                                          HIE_tdxHandleToSuperObject _hSuperObjPerso,
                                           char *_pszCurrentChar,
                                           unsigned char *_p_ucReturnedChar,
                                           ACP_tdxBool *_p_bLineBreak)
@@ -244,8 +244,8 @@ char *__cdecl TFMT_pszReadNextChar(tdstTfmtStatus *_p_stStatus,
 
 /* 0x00408960 */
 unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(tdstTfmtStatus *_p_stStatus,
-                                                   HIE_tdstSuperObject *_hSuperObjPerso,
-                                                   char *_pszText, float *_p_xActualWidth)
+                                                   HIE_tdxHandleToSuperObject _hSuperObjPerso,
+                                                   char *_pszText, MTH_tdxReal *_p_xActualWidth)
 {
     tdstTfmtStatus stTfmtStatusSave = *_p_stStatus;
     unsigned char ucCurrentChar;
@@ -282,7 +282,7 @@ unsigned short __cdecl TFMT_uwGetNbCharsFillingALine(tdstTfmtStatus *_p_stStatus
 
 /* 0x00408A00 */
 short __cdecl TFMT_wPositionModulesAccordingToText(
-    tdstTfmtStatus *_p_stStatus, HIE_tdstSuperObject *_hSuperObjPerso,
+    tdstTfmtStatus *_p_stStatus, HIE_tdxHandleToSuperObject _hSuperObjPerso,
     char *_pszText, long _lStart, long _lEnd, MTH_tdxReal _xScreenWidth,
     tdstTfmtLineResults *_d_stLineResults, short _wNbLines)
 {
@@ -543,7 +543,7 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, tdstTfmtStatus *p_stS
 /* 0x00409060 */
 char *TFMT_pszReadNextChar2(
                              tdstTfmtStatus            *_p_stStatus,
-                             HIE_tdstSuperObject        *_hSuperObjPerso,
+                             HIE_tdxHandleToSuperObject _hSuperObjPerso,
                              char                       *_pszCurrentChar,
                              unsigned char              *_p_ucReturnedChar,
                              ACP_tdxBool                *_p_bLineBreak,
@@ -841,7 +841,7 @@ void __cdecl fn_vImplementChannelUpdate(HIE_tdstSuperObject *p_stSO, short wChan
 /* 0x00409720 */
 unsigned long TFMT_wPositionModulesAccordingToText2(
                                                      tdstTfmtStatus            *_p_stStatus,
-                                                     HIE_tdstSuperObject        *_hSuperObjPerso,
+                                                     HIE_tdxHandleToSuperObject _hSuperObjPerso,
                                                      char                       *_pszText,
                                                      long                       _lStart,
                                                      long                       _lEnd,
@@ -942,7 +942,7 @@ unsigned long TFMT_wPositionModulesAccordingToText2(
 /* 0x00409910 */
 void TFMT_vChangeLetter
 (
-	HIE_tdstSuperObject *hSuperObjPerso ,
+	HIE_tdxHandleToSuperObject hSuperObjPerso ,
 	unsigned char ucPosLetter ,
 	unsigned char ucLetter
 )
@@ -999,7 +999,7 @@ void __cdecl TFMT_vInitTextAfficheStructure(void)
 }
 
 /* 0x00409A20 */
-unsigned char TFMT_ucNumberOfCurrentTextAffiche( HIE_tdstSuperObject *p_SuperObjPersoTreated )
+unsigned char TFMT_ucNumberOfCurrentTextAffiche( HIE_tdxHandleToSuperObject p_SuperObjPersoTreated )
 {
     register unsigned char i;
     for (i = 0; i < MAX_TEXTAFFICHE; i++)
@@ -1031,7 +1031,7 @@ unsigned char __cdecl TFMT_ucSetNumber4CurrentTextAffiche(void)
 }
 
 /* 0x00409A90 */
-void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdstSuperObject *p_SuperObjPersoTreated)
+void __cdecl TFMT_ucClearNumberOfCurrentTextAffiche(HIE_tdxHandleToSuperObject p_SuperObjPersoTreated)
 {
 	register unsigned char i;
 

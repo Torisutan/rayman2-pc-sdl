@@ -9,7 +9,7 @@
 
 /* 0x00488220 */
 tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
     HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
     enum tdeProcedureId_ eProcedureId = M_eProcedureIdInterpret(p_stTree - 1);
@@ -23,7 +23,7 @@ tdstNodeInterpret *__cdecl MGT_fn_p_stActiveMagnet(
 
 /* 0x00488260 */
 tdstNodeInterpret *__cdecl MGT_fn_p_stDeactiveMagnet(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
 
     HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
@@ -47,7 +47,7 @@ tdstNodeInterpret *__cdecl MGT_fn_p_stDeactiveMagnet(
 
 /* 0x004882C0 */
 tdstNodeInterpret *__cdecl MGT_fn_p_stSetParam(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
 	HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
 	MS_tdxHandleToMSMagnet		hMagnet;
@@ -92,7 +92,7 @@ tdstNodeInterpret *__cdecl MGT_fn_p_stSetParam(
 
 /* 0x004883B0 */
 tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
 	MS_tdxHandleToMSMagnet		hMagnet;
@@ -135,7 +135,7 @@ tdstNodeInterpret *__cdecl MGT_fn_p_stGetInfo(
 
 /* 0x00488480 */
 tdstNodeInterpret *__cdecl fn_p_stMagnetActivated(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
     MS_tdxHandleToMSMagnet hMagnet;

@@ -17,7 +17,7 @@
 
 #include "AI/ProtFild.h"
 
-void __cdecl fn_vGetFieldTypeVector(tdstGetSetParam *p_stGetSetParam)
+void __cdecl fn_vGetFieldTypeVector(struct tdstGetSetParam_ *p_stGetSetParam)
 {
 	p_stGetSetParam=p_stGetSetParam;
 }
@@ -56,7 +56,7 @@ unsigned char __cdecl fn_ucGetFieldPrevComportReflex(HIE_tdxHandleToSuperObject 
 #include "GAM/Actions/3dData.h"
 
 /* 0x0048CE80 */
-unsigned char fn_ucGetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
+unsigned char fn_ucGetFieldShadowScaleX(HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
 {
 	M_Full_GetSetParam_Float(p_stGetSetParam, fn_x3dDataGetShadowScaleXFromSO(hSuperObjPerso));
 
@@ -64,7 +64,7 @@ unsigned char fn_ucGetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, tds
 }
 
 /* 0x0048CEA0 */
-unsigned char fn_ucSetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
+unsigned char fn_ucSetFieldShadowScaleX(HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
 {
 	fn_v3dDataSetShadowScaleXInSO(hSuperObjPerso, M_GetSetParam_xValue(p_stGetSetParam));
 
@@ -72,7 +72,7 @@ unsigned char fn_ucSetFieldShadowScaleX(HIE_tdstSuperObject *hSuperObjPerso, tds
 }
 
 /* 0x0048CEC0 */
-unsigned char fn_ucGetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
+unsigned char fn_ucGetFieldShadowScaleY(HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
 {
 	M_Full_GetSetParam_Float(p_stGetSetParam, fn_x3dDataGetShadowScaleYFromSO(hSuperObjPerso));
 
@@ -80,7 +80,7 @@ unsigned char fn_ucGetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, tds
 }
 
 /* 0x0048CEE0 */
-unsigned char fn_ucSetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
+unsigned char fn_ucSetFieldShadowScaleY(HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
 {
 	fn_v3dDataSetShadowScaleYInSO(hSuperObjPerso, M_GetSetParam_xValue(p_stGetSetParam));
 
@@ -88,7 +88,7 @@ unsigned char fn_ucSetFieldShadowScaleY(HIE_tdstSuperObject *hSuperObjPerso, tds
 }
 
 /* 0x0048CF00 */
-unsigned char __cdecl fn_ucGetFieldPosition(HIE_tdstSuperObject *hSuperObjPerso,
+unsigned char __cdecl fn_ucGetFieldPosition(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                             tdstGetSetParam *p_stGetSetParam)
 {
 
@@ -103,7 +103,7 @@ unsigned char fn_ucSetFieldOrientation(HIE_tdxHandleToSuperObject hSuperObjPerso
     return(C_INVALID_SET);
 }
 
-unsigned char __cdecl fn_ucGetFieldOrientation(HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
+unsigned char __cdecl fn_ucGetFieldOrientation(HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stGetSetParam)
 {
 
 	MTH3D_tdstVector stVertexDirection, stVertex;
@@ -121,7 +121,7 @@ unsigned char __cdecl fn_ucGetFieldOrientation(HIE_tdstSuperObject *hSuperObjPer
 }
 
 /* 0x0048D000 */
-unsigned char __cdecl fn_ucGetFieldSpeed(HIE_tdstSuperObject *hSuperObjPerso,
+unsigned char __cdecl fn_ucGetFieldSpeed(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                          tdstGetSetParam *p_stGetSetParam)
 {
 	MS_tdxHandleToDynam h_Dynam;
@@ -148,7 +148,7 @@ unsigned char __cdecl fn_ucGetFieldSpeed(HIE_tdstSuperObject *hSuperObjPerso,
 }
 
 /* 0x0048D060 */
-unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdstSuperObject *hSuperObjPerso,
+unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                              tdstGetSetParam *p_stGetSetParam)
 {
 	MS_tdxHandleToDynam h_Dynam;
@@ -175,7 +175,7 @@ unsigned char __cdecl fn_ucGetFieldNormSpeed(HIE_tdstSuperObject *hSuperObjPerso
 }
 
 /* 0x0048D0D0 */
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(HIE_tdstSuperObject *hSuperObjPerso,
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisX(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                  tdstGetSetParam *p_stGetSetParam)
 {
 	POS_tdstCompletePosition *p_stAbsolutePosition = NULL;
@@ -294,7 +294,7 @@ unsigned char fn_ucSetFieldPadSector(HIE_tdxHandleToSuperObject hSuperObject, st
     return C_VALID_SET;
 }
 
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(HIE_tdstSuperObject *hSuperObjPerso,
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                  tdstGetSetParam *p_stGetSetParam)
 {
 	POS_tdstCompletePosition *p_stAbsolutePosition = NULL;
@@ -320,7 +320,7 @@ unsigned char __cdecl fn_ucGetFieldAbsoluteAxisY(HIE_tdstSuperObject *hSuperObjP
     return(C_VALID_GET);
 }
 
-unsigned char __cdecl fn_ucGetFieldAbsoluteAxisZ(HIE_tdstSuperObject *hSuperObjPerso,
+unsigned char __cdecl fn_ucGetFieldAbsoluteAxisZ(HIE_tdxHandleToSuperObject hSuperObjPerso,
                                                  tdstGetSetParam *p_stGetSetParam)
 {
 	POS_tdstCompletePosition *p_stAbsolutePosition = NULL;

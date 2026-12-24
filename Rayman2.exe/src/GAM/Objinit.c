@@ -42,7 +42,7 @@ void fn_vInitAllObjectsWhenNewGameStart(void)
 
 /* 0x00453080 */
 ACP_tdxBool __cdecl fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
-void __cdecl fn_vDestroyAllHierarchy(HIE_tdstSuperObject *p_stSuperObject)
+void __cdecl fn_vDestroyAllHierarchy(HIE_tdxHandleToSuperObject p_stSuperObject)
 {
     HIE_tdxHandleToSuperObject p_stChild,p_stNextChild;
     long i;
@@ -259,7 +259,7 @@ void __cdecl fn_vInitAllObjectsWhenSavedGameJustLoaded(void)
     fn_vInitAlwaysModel(OTI_LoadSavedGame);
 }
 
-void __cdecl fn_vReInitActorsWhenSectorBecomesActive(HIE_tdstSuperObject *_hSector)
+void __cdecl fn_vReInitActorsWhenSectorBecomesActive(HIE_tdxHandleToSuperObject _hSector)
 {
 	SECT_tdxHandleOfElementLstCharacter hCharacterList,hNextCharacterList;
 	HIE_tdxHandleToSuperObject hTreatCharacter;
@@ -296,9 +296,9 @@ void __cdecl fn_vReInitActorsWhenSectorBecomesActive(HIE_tdstSuperObject *_hSect
 	}
 }
 
-void __cdecl fn_vInitObjectsWhenPlayerChangeSector(HIE_tdstSuperObject *hCharacter,
-                                           HIE_tdstSuperObject *hCurrentSector,
-                                           HIE_tdstSuperObject *hPreviousSector)
+void __cdecl fn_vInitObjectsWhenPlayerChangeSector(HIE_tdxHandleToSuperObject hCharacter,
+                                           HIE_tdxHandleToSuperObject hCurrentSector,
+                                           HIE_tdxHandleToSuperObject hPreviousSector)
 {
 	long i,j;
 	HIE_tdxHandleToSuperObject hListInActiveSector;
@@ -419,7 +419,7 @@ void __cdecl fn_vInitAllObjectsWhenPlayerDead(void)
     fn_vInitAlwaysModel(OTI_PlayerDead);
 }
 
-void __cdecl fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType, HIE_tdstSuperObject *p_stSupObject)
+void __cdecl fn_vInitAllObjectTree(enum tdeObjectTreeInit_ eObjIniType, HIE_tdxHandleToSuperObject p_stSupObject)
 {
 	HIE_tdxHandleToSuperObject p_stChild;
 	long i;

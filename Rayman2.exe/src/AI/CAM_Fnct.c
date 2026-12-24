@@ -29,7 +29,7 @@ extern char cRefAxisIsAlreadyComputed;   /* 0x004E92FD */
 /* 0x00488500 */
 MTH_tdxReal __cdecl CAM_fn_xGetARealParameter
 (
-    struct tdstCineinfo_       *_hCineInfo,
+    MS_tdxHandleToCineinfo _hCineInfo,
     MTH_tdxReal                *_p_xInitialValue,
     MTH_tdxReal                *_p_xCurrentValue,
     MTH_tdxReal                *_p_xWorkValue,
@@ -63,7 +63,7 @@ MTH_tdxReal __cdecl CAM_fn_xGetARealParameter
 
 MTH3D_tdstVector *__cdecl CAM_fn_p_stGetAVectorParameter
 (
-    struct tdstCineinfo_       *_hCineInfo,
+    MS_tdxHandleToCineinfo _hCineInfo,
     MTH3D_tdstVector           *_p_stInitialValue,
     MTH3D_tdstVector           *_p_stCurrentValue,
     MTH3D_tdstVector           *_p_stWorkValue,
@@ -97,7 +97,7 @@ MTH3D_tdstVector *__cdecl CAM_fn_p_stGetAVectorParameter
 
 /* 0x00488590 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	HIE_tdxHandleToSuperObject	hCamera;
@@ -156,7 +156,7 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stGetVectorParameter(
 
 /* 0x004886A0 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	HIE_tdxHandleToSuperObject	hCamera;
@@ -340,7 +340,7 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stGetRealParameter(
 
 /* 0x004889C0 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetTargetedSuperObject(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	HIE_tdxHandleToSuperObject	hCamera;
@@ -386,7 +386,7 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stGetTargetedSuperObject(
 
 /* 0x00488A80 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetTypeOfViewport(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	HIE_tdxHandleToSuperObject	hCamera;
@@ -432,7 +432,7 @@ extern char cNoDynChangeTheta;           /* 0x004E92FC */
 
 /* 0x00488B50 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	HIE_tdxHandleToSuperObject	hCamera;
@@ -457,7 +457,7 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stGetSectorCameraType(
 
 /* 0x00488BB0 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree-1);
 
@@ -483,7 +483,7 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stGetCameraOfViewport(
 
 /* 0x00488CB0 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdxHandleToSuperObject	hCamera;
     MS_tdxHandleToCineinfo		hCineInfo;
@@ -524,7 +524,7 @@ tdstNodeInterpret *__cdecl CAM_fn_p_stComputeTargetWithTgtPerso(
 
 /* 0x00488DC0 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stComputeCurrentTarget(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	HIE_tdxHandleToSuperObject	hCamera;
@@ -556,7 +556,7 @@ extern char cCanTestStatic;
 
 /* 0x00488E20 */
 tdstNodeInterpret *__cdecl CAM_fn_p_stGetBestPos(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdxHandleToSuperObject	hCamera;
     MS_tdxHandleToCineinfo		hCineinfo;

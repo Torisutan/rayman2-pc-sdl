@@ -108,10 +108,10 @@ ACP_tdxBool fn_bDetectIntersectSegmentWithBoundingSphere(
 	return INT_fn_bDetectIntersectSegmentWithSphere (_p_stVertexA, _p_stVectAB, &stGlobalSphereCenter, xScaledRadius);
 }
 
-short HIE_bIntersectSegmentWithSuperObject(
+ACP_tdxIndex HIE_bIntersectSegmentWithSuperObject(
     MTH3D_tdstVector    *p_stVertexA,
     MTH3D_tdstVector    *p_stVectAB,
-    HIE_tdstSuperObject *hSprObj,
+    HIE_tdxHandleToSuperObject hSprObj,
     HIE_tdstPickInfo    *p_stPickInfo)
 {
 	ACP_tdxIndex xNbPickInfo = 0, xReturnValue;
@@ -131,12 +131,12 @@ short HIE_bIntersectSegmentWithSuperObject(
 	return xReturnValue;
 }
 
-static short fn_xIntersectSegmentWithRepositioningSuperObject(
+static ACP_tdxIndex fn_xIntersectSegmentWithRepositioningSuperObject(
     MTH3D_tdstVector    *p_stVertexA,
     MTH3D_tdstVector    *p_stVectAB,
-    HIE_tdstSuperObject *_hSprObj,
+    HIE_tdxHandleToSuperObject _hSprObj,
     HIE_tdstPickInfo    *p_stPickInfo,
-    short               *p_xNbPickInfo)
+    ACP_tdxIndex               *p_xNbPickInfo)
 {
     static GEO_tdxHandleToBoundingSphere hBoundingSphere;   /* 0x004B9964 */
     static GEO_tdxHandleToParallelBox    hParallelBox;      /* 0x004B99F4 */
@@ -305,10 +305,10 @@ static short fn_xIntersectSegmentWithRepositioningSuperObject(
 ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(
     MTH3D_tdstVector     *_p_stVertexA,
     MTH3D_tdstVector     *_p_stVectAB,
-    HIE_tdstSuperObject  *hSprObj,
+    HIE_tdxHandleToSuperObject hSprObj,
     MTH3D_tdstVector     *_p_stHit,
     MTH3D_tdstVector     *_p_stNormal,
-    HIE_tdstSuperObject **_p_hSprObjHit)
+    HIE_tdxHandleToSuperObject *_p_hSprObjHit)
 {
 	HIE_aDEF_stTabOfPickInfo	aDEF_stIntersInfo;
 	GEO_tdstGeometricObject		*p_stGeomObj;
@@ -366,7 +366,7 @@ ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject(
 ACP_tdxBool HIE_bDetectIntersectSegmentWithSuperObject(
     MTH3D_tdstVector    *p_stVertexA,
     MTH3D_tdstVector    *p_stVectAB,
-    HIE_tdstSuperObject *_hSprObj)
+    HIE_tdxHandleToSuperObject _hSprObj)
 {
     static GEO_tdxHandleToBoundingSphere hBoundingSphere;
     static GEO_tdxHandleToParallelBox    hParallelBox;

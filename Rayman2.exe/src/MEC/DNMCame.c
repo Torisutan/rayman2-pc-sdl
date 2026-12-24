@@ -504,7 +504,7 @@ DNM_tdstDynamics * __cdecl DNM_p_stDynamicsCameraParsing (
 }
 long CAM_lHaveITakeSThgIntoTheMug(
 	DNM_tdstMecObstacle			*_p_stResultObstacle,
-	HIE_tdstSuperObject *_p_stSupObj,
+	HIE_tdxHandleToSuperObject _p_stSupObj,
 	POS_tdstCompletePosition	*_p_stStartPosition,
 	POS_tdstCompletePosition	*_p_stEndPosition)
 {
@@ -609,11 +609,11 @@ char __cdecl CAM_fn_cNormalHere (MTH3D_tdstVector *_p_stArray, MTH3D_tdstVector 
 	}
 	return 0;
 }
-DNM_tdstMecObstacle * __cdecl DNM_p_stObstacleCameraObstacle (
-	DNM_tdstMecObstacle *_p_stObstacle,
-	DNM_tdstDynamics *_p_stDynamics,
+struct DNM_stMecObstacle * __cdecl DNM_p_stObstacleCameraObstacle (
+	struct DNM_stMecObstacle *_p_stObstacle,
+	struct DNM_stDynamics *_p_stDynamics,
 	DNM_tdstParsingDatas *_p_stExternData,
-	HIE_tdstSuperObject *_hSupObj,
+	HIE_tdxHandleToSuperObject _hSupObj,
 	MTH3D_tdstVector *_p_stWantedPosition,
 	MTH3D_tdstVector *_p_stNewPosition,
 	MTH_tdxReal _xDT)
@@ -867,7 +867,7 @@ DNM_tdstMecObstacle * __cdecl DNM_p_stObstacleCameraObstacle (
 	return _p_stObstacle;
 }
 
-void __cdecl CAM_fn_vComputeCameraSystemAxis (DNM_tdstDynamics *_p_stDynamics, HIE_tdxHandleToSuperObject _h_SupObj, MTH3D_tdstVector *_p_stNewPosition, MTH3D_tdstVector *_p_stNewTarget, MTH3D_tdstVector *_p_stAxisX, MTH3D_tdstVector *_p_stAxisY, MTH3D_tdstVector *_p_stAxisZ)
+void __cdecl CAM_fn_vComputeCameraSystemAxis (struct DNM_stDynamics *_p_stDynamics, HIE_tdxHandleToSuperObject _h_SupObj, MTH3D_tdstVector *_p_stNewPosition, MTH3D_tdstVector *_p_stNewTarget, MTH3D_tdstVector *_p_stAxisX, MTH3D_tdstVector *_p_stAxisY, MTH3D_tdstVector *_p_stAxisZ)
 {
 	MTH3D_tdstVector stXVector, stYVector;
 
@@ -896,11 +896,11 @@ void __cdecl CAM_fn_vComputeCameraSystemAxis (DNM_tdstDynamics *_p_stDynamics, H
 	MTH3D_M_vNormalizeVector(_p_stAxisZ, _p_stAxisZ);
 }
 
-DNM_tdstDynamics * __cdecl DNM_p_stDynamicsCameraUpdate (
-	DNM_tdstDynamics *_p_stDynamics,
+struct DNM_stDynamics * __cdecl DNM_p_stDynamicsCameraUpdate (
+	struct DNM_stDynamics *_p_stDynamics,
 	DNM_tdstParsingDatas *_p_stExternData,
-	HIE_tdstSuperObject *_h_SupObj,
-	DNM_tdstMecObstacle *_p_stObstacle,
+	HIE_tdxHandleToSuperObject _h_SupObj,
+	struct DNM_stMecObstacle *_p_stObstacle,
 	MTH3D_tdstVector *_p_stNewPosition,
 	MTH3D_tdstVector *_p_stNewTarget)
 {
@@ -942,7 +942,7 @@ DNM_tdstDynamics * __cdecl DNM_p_stDynamicsCameraUpdate (
 
 DNM_tdstDynamics * __cdecl DNM_p_stDynamicsCameraMechanics(
     DNM_tdstDynamics *_p_stDynamics,
-    HIE_tdstSuperObject *_hSupObj,
+    HIE_tdxHandleToSuperObject _hSupObj,
     DNM_tdstParsingDatas *_p_stParsingDatas,
     void *_h_MecIdCard,
     MTH_tdxReal _xDT)

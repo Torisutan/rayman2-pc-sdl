@@ -49,7 +49,7 @@ char *__cdecl fn_szGetStringFromTextOrStringParam(tdstGetSetParam *p_stValue)
 }
 
 /* 0x00482A00 */
-void __cdecl fn_vGetCenterOfBoundingVolume(HIE_tdstSuperObject *hPerso, MTH3D_tdstVector *p_stVertex)
+void __cdecl fn_vGetCenterOfBoundingVolume(HIE_tdxHandleToSuperObject hPerso, struct MTH3D_tdstVector_ *p_stVertex)
 {
     GEO_tdxHandleToBoundingSphere hBoundingSphere;
 
@@ -70,7 +70,7 @@ void __cdecl fn_vGetCenterOfBoundingVolume(HIE_tdstSuperObject *hPerso, MTH3D_td
 }
 
 /* 0x00482AD0 */
-MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdstSuperObject *p_SuperObjPerso, WP_tdhWayPoint hWP)
+MTH_tdxReal __cdecl fn_xDistanceBetweenPersoAndWP(HIE_tdxHandleToSuperObject p_SuperObjPerso, WP_tdhWayPoint hWP)
 {
     MTH3D_tdstVector stVertex1, stVertex2;
 
@@ -127,7 +127,7 @@ MTH_tdxReal fn_xInternalDistance(MTH3D_tdstVector *p_stVector, unsigned char ucF
 }
 
 /* 0x00482C50 */
-MTH_tdxReal __cdecl fn_xExtendedDistanceBetweenPerso(HIE_tdstSuperObject *p_SuperObjPerso1, HIE_tdstSuperObject *p_SuperObjPerso2, unsigned char ucFlags)
+MTH_tdxReal __cdecl fn_xExtendedDistanceBetweenPerso(HIE_tdxHandleToSuperObject p_SuperObjPerso1, HIE_tdxHandleToSuperObject p_SuperObjPerso2, unsigned char ucFlags)
 {
     MTH3D_tdstVector stVertex1, stVertex2;
     POS_tdstCompletePosition stMatrix;
@@ -317,7 +317,7 @@ unsigned char __cdecl fn_ucAreThereFloatIfYesConvertThem(tdstGetSetParam *p_stPa
 }
 
 /* 0x00482F50 */
-unsigned char __cdecl fn_ucInternalTurn(HIE_tdstSuperObject *p_SuperObjPerso, MTH_tdxReal xAngle)
+unsigned char __cdecl fn_ucInternalTurn(HIE_tdxHandleToSuperObject p_SuperObjPerso, MTH_tdxReal xAngle)
 {
     struct DNM_stDynamics* pstDynamic;
     MS_tdxHandleToDynam h_Dynam;

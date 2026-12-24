@@ -64,7 +64,7 @@ ACP_tdxBool fn_bIsGeometricObjectValidForCollision(ACP_tdxHandleOfObject _hGeoOb
 extern COL_tdstCollisionCase *COL_g_stCollisionCaseReal;
 
 long __cdecl COL_lHaveITakeSThgIntoTheMug(DNM_tdstMecObstacle *_a_stResultObstacle,
-                                          HIE_tdstSuperObject *_p_stSupObj,
+                                          HIE_tdxHandleToSuperObject _p_stSupObj,
                                           POS_tdstCompletePosition *_p_stStartPosition,
                                           POS_tdstCompletePosition *_p_stEndPosition)
 {
@@ -159,9 +159,9 @@ long __cdecl COL_lHaveITakeSThgIntoTheMug(DNM_tdstMecObstacle *_a_stResultObstac
 
 /* 0x004943C0 */
 void fn_vCollideStaticCharacterWithStaticPhysicals(
-    HIE_tdstSuperObject      *_hDynamicCharacter,
+    HIE_tdxHandleToSuperObject _hDynamicCharacter,
     ACP_tdxHandleOfObject     _hDynamicGeoCol,
-    HIE_tdstSuperObject      *_hModule,
+    HIE_tdxHandleToSuperObject _hModule,
     POS_tdstCompletePosition *p_stStartMatrix,
     POS_tdstCompletePosition *p_stEndMatrix)
 {
@@ -184,9 +184,9 @@ void fn_vCollideStaticCharacterWithStaticPhysicals(
 }
 
 /* 0x00494420 */
-void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
+void fn_vNewTestStaticCollideFor2Characters(HIE_tdxHandleToSuperObject hCharacter,
                                                    ACP_tdxHandleOfObject _hDynamicZdm,
-                                                   HIE_tdstSuperObject *hStaticCharacter,
+                                                   HIE_tdxHandleToSuperObject hStaticCharacter,
                                                    POS_tdstCompletePosition *p_stStartMatrix,
                                                    POS_tdstCompletePosition *p_stEndMatrix)
 {
@@ -337,8 +337,8 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
     }
 }
 
-void __cdecl COL_fn_vNewStaticCollisionForCharacter(HIE_tdstSuperObject *_hCharacter,
-                                                   HIE_tdstSuperObject *_hSector,
+void __cdecl COL_fn_vNewStaticCollisionForCharacter(HIE_tdxHandleToSuperObject _hCharacter,
+                                                   HIE_tdxHandleToSuperObject _hSector,
                                                    POS_tdstCompletePosition *_p_stStartMatrix,
                                                    POS_tdstCompletePosition *_p_stEndMatrix)
 {
@@ -463,8 +463,8 @@ void __cdecl COL_fn_vNewStaticCollisionForCharacter(HIE_tdstSuperObject *_hChara
 }
 
 /* 0x004948A0 */
-void __cdecl COL_fn_vStaticCollisionWithPartOfTreeForSector(HIE_tdstSuperObject *_p_stEngineObj,
-                                                            HIE_tdstSuperObject *_p_stSuperObj,
+void __cdecl COL_fn_vStaticCollisionWithPartOfTreeForSector(HIE_tdxHandleToSuperObject _p_stEngineObj,
+                                                            HIE_tdxHandleToSuperObject _p_stSuperObj,
                                                             ACP_tdxHandleOfObject _p_stDynamicGeoColl,
                                                             POS_tdstCompletePosition *_p_stStartMatrix,
                                                             POS_tdstCompletePosition *_p_stEndMatrix)

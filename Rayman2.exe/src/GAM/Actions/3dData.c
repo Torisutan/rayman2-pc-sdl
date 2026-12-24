@@ -327,7 +327,7 @@ void __cdecl fn_v3dDataSetBrainComputationFrequency(MS_tdxHandleTo3dData h_3dDat
 }
 
 /* 0x00418880 */
-void __cdecl fn_v3dDataUpdateBrainCounter(HIE_tdstSuperObject *_hCharacter)
+void __cdecl fn_v3dDataUpdateBrainCounter(HIE_tdxHandleToSuperObject _hCharacter)
 {
     if (_hCharacter && M_GetMSHandle(_hCharacter, 3dData))
     {
@@ -339,7 +339,7 @@ void __cdecl fn_v3dDataUpdateBrainCounter(HIE_tdstSuperObject *_hCharacter)
     }
 }
 
-ACP_tdxBool __cdecl fn_b3dDataCanComputeBrain(HIE_tdstSuperObject *_hCharacter)
+ACP_tdxBool __cdecl fn_b3dDataCanComputeBrain(HIE_tdxHandleToSuperObject _hCharacter)
 {
     if (_hCharacter && M_GetMSHandle(_hCharacter, 3dData))
     {

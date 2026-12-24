@@ -271,7 +271,7 @@ IPT_tdstEntryElement *__cdecl IPT_PC_fn_p_stFindEntryByName(char *szName)
 }
 
 /* 0x0042E110 */
-char *__cdecl IPT_fn_szGetEntryActionName(IPT_tdstEntryElement *_hEntryElement)
+char *__cdecl IPT_fn_szGetEntryActionName(IPT_tdxHandleToEntryElement _hEntryElement)
 {
     if (_hEntryElement != (IPT_tdstEntryElement *)0)
         return _hEntryElement->p_szEntryName;
@@ -414,8 +414,8 @@ IPT_tdxHandleToEntryElement __cdecl IPT_fn_hSearchElementInOptionWithKeyWord(sig
 }
 
 /* 0x0042E2D0 */
-unsigned char __cdecl IPT_fn_bModifyIPTAction(IPT_tdstEntryElement *_hElementToChange,
-                                              IPT_tdstEntryElement *_hReplacingElement)
+unsigned char __cdecl IPT_fn_bModifyIPTAction(IPT_tdxHandleToEntryElement _hElementToChange,
+                                              IPT_tdxHandleToEntryElement _hReplacingElement)
 {
     long lI;
 

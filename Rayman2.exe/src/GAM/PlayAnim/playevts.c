@@ -16,7 +16,7 @@
 #include "SND/SND.h"
 #include "SND/sound3D.h"
 
-void fn_vInitAllEvents(HIE_tdstSuperObject *p_stSuperObject, unsigned short uwFirstFrame)
+void fn_vInitAllEvents(HIE_tdxHandleToSuperObject p_stSuperObject, unsigned short uwFirstFrame)
 {
     MS_tdxHandleTo3dData h_3dData;
     tdxHandleToState h_State;
@@ -54,7 +54,7 @@ void fn_vInitAllEvents(HIE_tdstSuperObject *p_stSuperObject, unsigned short uwFi
     }
 }
 
-void fn_vDesInitAllEvents(HIE_tdstSuperObject *p_stSuperObject,tdxHandleToState hNextState,BOOL bStopEvents)
+void fn_vDesInitAllEvents(HIE_tdxHandleToSuperObject p_stSuperObject,tdxHandleToState hNextState,BOOL bStopEvents)
 {
 	MS_tdxHandleTo3dData h_3dData;
 	tdxHandleToState h_State;
@@ -168,7 +168,7 @@ void fn_vDesInitAllEvents(HIE_tdstSuperObject *p_stSuperObject,tdxHandleToState 
 	fn_v3dDataFreeEventActivation(h_3dData);
 }
 
-void fn_vPlayEventsSinceLastOneNoLoop( HIE_tdstSuperObject *p_stSuperObject )
+void fn_vPlayEventsSinceLastOneNoLoop( HIE_tdxHandleToSuperObject p_stSuperObject )
 {
 	MS_tdxHandleTo3dData h_3dData;
 	tdxHandleToState h_State;
@@ -232,7 +232,7 @@ void fn_vPlayEventsSinceLastOneNoLoop( HIE_tdstSuperObject *p_stSuperObject )
 	}
 }
 
-void fn_vPlayLastEventsBeforeRestart( HIE_tdstSuperObject *p_stSuperObject )
+void fn_vPlayLastEventsBeforeRestart( HIE_tdxHandleToSuperObject p_stSuperObject )
 {
 	MS_tdxHandleTo3dData h_3dData;
 	tdxHandleToState h_State;
@@ -298,7 +298,7 @@ void fn_vPlayLastEventsBeforeRestart( HIE_tdstSuperObject *p_stSuperObject )
 	}
 }
 
-void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tdstSuperObject *p_stSuperObject)
+void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tdxHandleToSuperObject p_stSuperObject)
 {
 	SND_tduRefEvt SoundEvt;
 
@@ -357,7 +357,7 @@ void __cdecl fn_vPlayEvent( tdstEvent * p_stEvent, unsigned char ucMode ,HIE_tds
 
 }
 
-unsigned short __cdecl fn_uwGetNbEngineFrameSinceLastMechEvent(HIE_tdstSuperObject *p_stSuperObject)
+unsigned short __cdecl fn_uwGetNbEngineFrameSinceLastMechEvent(HIE_tdxHandleToSuperObject p_stSuperObject)
 {
 	return fn_uw3dDataGetNbEngineFrameSinceLastMechEvent(M_GetMSHandle(p_stSuperObject,3dData));
 }

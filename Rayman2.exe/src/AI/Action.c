@@ -13,7 +13,7 @@
 #include "AI/ConvCst.h"
 
 /* 0x00481120 */
-tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdstSuperObject *p_SuperObjPerso,
+tdstNodeInterpret *__cdecl fn_p_stDefaultActionInit(HIE_tdxHandleToSuperObject p_SuperObjPerso,
                                                        tdstNodeInterpret *p_stTree)
 {
   char *szTypeParam=NULL;

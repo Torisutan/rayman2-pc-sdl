@@ -3,7 +3,7 @@
 #include "SPO.h"
 #include "GAM/AlwAct.h"
 
-HIE_tdstSuperObject * fn_hGetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode)
+HIE_tdxHandleToSuperObject fn_hGetCharacterInAlwaysActiveCharacterNode(tdxHandleToAlwaysActiveCharacterNode hCharNode)
 {
 	tdstAlwaysActiveCharacter *p_stCharNode;
 

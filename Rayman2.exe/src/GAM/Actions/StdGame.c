@@ -267,7 +267,7 @@ void __cdecl fn_vStdGameCopyClone(struct tdstEngineObject_ *_p_stObjectDest,
 }
 
 /* 0x004136D0 */
-struct HIE_tdstSuperObject_ *__cdecl fn_h_StandardGameGetSuperObject(
+HIE_tdxHandleToSuperObject __cdecl fn_h_StandardGameGetSuperObject(
     MS_tdxHandleToStandardGame h_StdGame)
 {
   SAF_M_AssertWithMsg((h_StdGame != NULL),"StdGame est NULL")
@@ -277,7 +277,7 @@ struct HIE_tdstSuperObject_ *__cdecl fn_h_StandardGameGetSuperObject(
 /* 0x004136E0 */
 void __cdecl fn_vStandardGameSetSuperObject(
     MS_tdxHandleToStandardGame h_StdGame,
-    struct HIE_tdstSuperObject_ *h_SuperObject)
+    HIE_tdxHandleToSuperObject h_SuperObject)
 {
     h_StdGame->h_SuperObject=h_SuperObject;
 
@@ -290,39 +290,39 @@ void __cdecl fn_vStandardGameSetSuperObject(
 }
 
 /* 0x00413700 */
-unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(struct HIE_tdstSuperObject_ *hSupObj)
+unsigned long __cdecl fn_ulStandardGameGetCustomBitsSO(HIE_tdxHandleToSuperObject hSupObj)
 {
     return fn_ulStandardGameGetCustomBits(M_GetMSHandle(hSupObj,StandardGame));
 }
 
 /* 0x00413710 */
-void __cdecl fn_vStandardGameSetCustomBitsSO(struct HIE_tdstSuperObject_ *hSupObj, unsigned long ulCustomBits)
+void __cdecl fn_vStandardGameSetCustomBitsSO(HIE_tdxHandleToSuperObject hSupObj, unsigned long ulCustomBits)
 {
     fn_vStandardGameSetCustomBits(M_GetMSHandle(hSupObj,StandardGame),ulCustomBits);
 }
 
 /* 0x00413730 */
-ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(struct HIE_tdstSuperObject_ *hSupObj)
+ACP_tdxBool __cdecl fn_bStandardGameIsAPlatform(HIE_tdxHandleToSuperObject hSupObj)
 {
     return (ACP_tdxBool) (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hSupObj,StandardGame))==C_ucPlatFormType_StandardPlatForm);
 }
 
 /* 0x00413750 */
-unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMinSO(struct HIE_tdstSuperObject_ *hSupObj)
+unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMinSO(HIE_tdxHandleToSuperObject hSupObj)
 {
     register MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(hSupObj,StandardGame);
     return (unsigned char)(hStdGame ? fn_ucStandardGameGetTransparencyZoneMin(hStdGame) : C_TRANSPARENCY_ZONE_MIN);
 }
 
 /* 0x00413770 */
-unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMaxSO(struct HIE_tdstSuperObject_ *hSupObj)
+unsigned char __cdecl fn_ucStandardGameGetTransparencyZoneMaxSO(HIE_tdxHandleToSuperObject hSupObj)
 {
     register MS_tdxHandleToStandardGame hStdGame = M_GetMSHandle(hSupObj,StandardGame);
     return (unsigned char)(hStdGame ? fn_ucStandardGameGetTransparencyZoneMax(hStdGame) : C_TRANSPARENCY_ZONE_MAX);
 }
 
 /* 0x00413790 */
-unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject_ *_h_SprObj)
+unsigned char __cdecl fn_ucStdGameCheckValidity(HIE_tdxHandleToSuperObject _h_SprObj)
 {
     if (M_GetMSHandle(_h_SprObj, StandardGame))
         return (TRUE);

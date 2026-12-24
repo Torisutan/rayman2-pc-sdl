@@ -92,7 +92,7 @@ ACP_tdxBool __cdecl fn_bTestTypeOfGameMaterial(GMT_tdxHandleToGameMaterial hGame
 }
 
 /* 0x00489800 */
-ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_tdxMask xTestMask)
+ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdxHandleToSuperObject p_SuperObjPerso, GMT_tdxMask xTestMask)
 {
 	DNM_tdstReport *p_stDynamReport;
 
@@ -103,7 +103,7 @@ ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_td
 
 /* 0x00489830 */
 tdstNodeInterpret *__cdecl fn_p_stComparisonCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     tdstGetSetParam stParam1, stParam2;
     enum tdeCondId_    eCondId = M_eCondIdInterpret(p_stTree - 1);
@@ -226,7 +226,7 @@ tdstNodeInterpret *__cdecl fn_p_stComparisonCondition(
 
 /* 0x00489B40 */
 tdstNodeInterpret *__cdecl fn_p_stBooleanCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stValue;
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
@@ -318,7 +318,7 @@ tdstNodeInterpret *__cdecl fn_p_stBooleanCondition(
 
 /* 0x00489C80 */
 tdstNodeInterpret *__cdecl fn_p_stButtonCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stValue;
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
@@ -360,7 +360,7 @@ tdstNodeInterpret *__cdecl fn_p_stButtonCondition(
 
 /* 0x00489D60 */
 tdstNodeInterpret *__cdecl fn_p_stZDDCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	HIE_tdxHandleToSuperObject hCharacter1=NULL;
@@ -438,7 +438,7 @@ tdstNodeInterpret *__cdecl fn_p_stZDDCondition(
 
 /* 0x00489EE0 */
 tdstNodeInterpret *__cdecl fn_p_stZDECondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	HIE_tdxHandleToSuperObject hCharacter1=NULL;
@@ -629,7 +629,7 @@ tdstNodeInterpret *__cdecl fn_p_stZDECondition(
 
 /* 0x0048A330 */
 tdstNodeInterpret *__cdecl fn_p_stReportOnSurfaceCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	DNM_tdstReport *p_stDynamReport;
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
@@ -688,7 +688,7 @@ tdstNodeInterpret *__cdecl fn_p_stReportOnSurfaceCondition(
 
 /* 0x0048A430 */
 tdstNodeInterpret *__cdecl fn_p_stReportThisPerso(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	DNM_tdstReport *p_stDynamReport;
 	tdstGetSetParam stParam;
@@ -727,7 +727,7 @@ tdstNodeInterpret *__cdecl fn_p_stReportThisPerso(
 
 /* 0x0048A4F0 */
 tdstNodeInterpret *__cdecl fn_p_stReportOnZDMSurfaceCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     tdstGetSetParam   stParam;
     DNM_tdstReport      *p_stDynamReport;
@@ -804,7 +804,7 @@ tdstNodeInterpret *__cdecl fn_p_stReportOnZDMSurfaceCondition(
 
 /* 0x0048A6F0 */
 tdstNodeInterpret *__cdecl fn_p_stListCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam1, stParam2;
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
@@ -845,7 +845,7 @@ tdstNodeInterpret *__cdecl fn_p_stListCondition(
 
 /* 0x0048A840 */
 tdstNodeInterpret *__cdecl fn_p_stTimeCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	unsigned long ulSavedTime,ulDeltaTime,ulLimitDeltaTime;
@@ -874,7 +874,7 @@ tdstNodeInterpret *__cdecl fn_p_stTimeCondition(
 
 /* 0x0048A8A0 */
 tdstNodeInterpret *__cdecl fn_p_stValidityCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
@@ -924,7 +924,7 @@ tdstNodeInterpret *__cdecl fn_p_stValidityCondition(
 
 /* 0x0048A950 */
 tdstNodeInterpret *__cdecl fn_p_stMiscCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
@@ -1067,8 +1067,8 @@ tdstNodeInterpret *__cdecl fn_p_stMiscCondition(
 }
 
 unsigned char fn_bPerso1Point1IntersectPerso2Point2(
-    HIE_tdstSuperObject *hPerso1, MTH3D_tdstVector *p_stVertex1,
-    HIE_tdstSuperObject *hPerso2, MTH3D_tdstVector *p_stVertex2)
+    HIE_tdxHandleToSuperObject hPerso1, MTH3D_tdstVector *p_stVertex1,
+    HIE_tdxHandleToSuperObject hPerso2, MTH3D_tdstVector *p_stVertex2)
 {
 	MTH3D_tdstVector		stTempVector;
 	HIE_tdxHandleToSuperObject hSector1,hSector2,hSector;
@@ -1107,7 +1107,7 @@ unsigned char fn_bPerso1Point1IntersectPerso2Point2(
 
 /* 0x0048ACE0 */
 tdstNodeInterpret *__cdecl fn_p_stSectorCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
@@ -1146,7 +1146,7 @@ tdstNodeInterpret *__cdecl fn_p_stSectorCondition(
 
 /* 0x0048AD90 */
 tdstNodeInterpret *__cdecl fn_p_stLightCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 	MS_tdxHandleToMSLight h_MSLight;
@@ -1180,7 +1180,7 @@ tdstNodeInterpret *__cdecl fn_p_stLightCondition(
 
 /* 0x0048AE10 */
 tdstNodeInterpret *__cdecl fn_p_st_ActivationCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 
@@ -1193,7 +1193,7 @@ tdstNodeInterpret *__cdecl fn_p_st_ActivationCondition(
 
 /* 0x0048AE60 */
 tdstNodeInterpret *__cdecl fn_p_st_HandledCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam		stParam;
 
@@ -1209,7 +1209,7 @@ tdstNodeInterpret *__cdecl fn_p_st_HandledCondition(
 
 /* 0x0048AEA0 */
 tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *_p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *_p_lValue)
 {
 
 	tdstGetSetParam		stParam;
@@ -1254,7 +1254,7 @@ tdstNodeInterpret *__cdecl fn_p_st_UserEvent_IsSet(
 
 /* 0x0048AF80 */
 tdstNodeInterpret *__cdecl fn_p_stAlw_IsMine(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 
 	tdstGetSetParam				stParam;

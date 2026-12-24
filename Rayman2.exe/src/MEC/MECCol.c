@@ -48,7 +48,7 @@ MTH_tdxReal g_xZWater = MTH_C_ZERO;	/* 0x004B72D4 */
 
 #include "MEC/DNMSurSt.h"
 
-ACP_tdxBool __cdecl MEC_fn_bCollision ( long* p_lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *p_stSupObj, POS_tdstCompletePosition *p_stStartPosition, POS_tdstCompletePosition *p_stEndPosition, ACP_tdxBool bBackFace )
+ACP_tdxBool __cdecl MEC_fn_bCollision ( long* p_lObstacle, DNM_tdstMecObstacle *p_stObstacle, struct DNM_stDynamics *p_stDynamic, HIE_tdxHandleToSuperObject p_stSupObj, POS_tdstCompletePosition *p_stStartPosition, POS_tdstCompletePosition *p_stEndPosition, ACP_tdxBool bBackFace )
 {
 	long lCounter;
 	DNM_tdstMecObstacle *p_stTmpObstacle;
@@ -210,7 +210,7 @@ ACP_tdxBool __cdecl MEC_fn_bCollision ( long* p_lObstacle, DNM_tdstMecObstacle *
 	return bObstacleOk;
 }
 
-void __cdecl MEC_fn_vReportCollideActor (HIE_tdstSuperObject *hCollideSupObj, DNM_tdstMecObstacle *p_stCollideObstacle)
+void __cdecl MEC_fn_vReportCollideActor (HIE_tdxHandleToSuperObject hCollideSupObj, DNM_tdstMecObstacle *p_stCollideObstacle)
 {
 	struct DNM_stDynamics* p_stDynamic;
 	DNM_tdstObstacle* p_stObstacle;
@@ -239,7 +239,7 @@ void __cdecl MEC_fn_vReportCollideActor (HIE_tdstSuperObject *hCollideSupObj, DN
 	DNM_M_vObstacleSetMyMaterial (p_stObstacle,DNM_M_hObstacleGetCollidedMaterial(p_stCollideObstacle));
 }
 
-void __cdecl MEC_fn_vReportCollision (DNM_tdstDynamics *p_stDynamic, HIE_tdstSuperObject *hSupObj,
+void __cdecl MEC_fn_vReportCollision (struct DNM_stDynamics *p_stDynamic, HIE_tdxHandleToSuperObject hSupObj,
                                       long lNbObstacle, DNM_tdstMecObstacle *a_stObstacle, long lObstacle)
 {
 	MTH_tdxReal xDotProduct;
@@ -417,7 +417,7 @@ void __cdecl MEC_fn_vReportCollision (DNM_tdstDynamics *p_stDynamic, HIE_tdstSup
 #include "MEC/DNMRepor.h"
 #include "MEC/DNMObsta.h"
 
-void __cdecl MEC_fn_vFillCollisionReport (DNM_tdstDynamics *p_stDynamic)
+void __cdecl MEC_fn_vFillCollisionReport (struct DNM_stDynamics *p_stDynamic)
 {
 	DNM_tdstReport *p_stReport;
 
@@ -460,7 +460,7 @@ void __cdecl MEC_fn_vFillCollisionReport (DNM_tdstDynamics *p_stDynamic)
 
 }
 
-ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVector, DNM_tdstDynamics *p_stDynamic,
+ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVector, struct DNM_stDynamics *p_stDynamic,
                                                  long lObstacle, DNM_tdstMecObstacle *p_stObstacle, long lObstacleMin)
 {
 	long lCounter;
@@ -555,7 +555,7 @@ ACP_tdxBool __cdecl MEC_fn_vComputeAdjustVector (MTH3D_tdstVector *p_stAdjustVec
 	return !bConflict;
 }
 
-void __cdecl MEC_fn_vEdgeAnalysis ( DNM_tdstDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstMecObstacle *p_stGround )
+void __cdecl MEC_fn_vEdgeAnalysis ( struct DNM_stDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstMecObstacle *p_stGround )
 {
 	long lCounter;
 	MTH3D_tdstVector stContact, stVector, stEdgeVector, stVector1;
@@ -695,7 +695,7 @@ void __cdecl MEC_fn_vEdgeAnalysis ( DNM_tdstDynamics *p_stDynamic, long lObstacl
 	}
 }
 
-void __cdecl MEC_fn_vCrashAnalysis (DNM_tdstDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle)
+void __cdecl MEC_fn_vCrashAnalysis (struct DNM_stDynamics *p_stDynamic, long lObstacle, DNM_tdstMecObstacle *p_stObstacle)
 {
 	long lCounter;
 	DNM_tdstMecObstacle *p_stTmpObstacle;

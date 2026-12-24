@@ -282,7 +282,7 @@ void __cdecl fn_vDynamSetUsedMechanics(MS_tdxHandleToDynam h_Dynam, DNM_tdeMecha
     h_Dynam->eUsedMechanics = eUsedMechanics;
 }
 
-DNM_tdstDynamics * __cdecl fn_p_stDynamGetDynamicsSO(HIE_tdstSuperObject *hSupObj)
+struct DNM_stDynamics * __cdecl fn_p_stDynamGetDynamicsSO(HIE_tdxHandleToSuperObject hSupObj)
 {
     MS_tdxHandleToDynam h_Dynam;
     HIE_tdxHandleToVoid h_Object;

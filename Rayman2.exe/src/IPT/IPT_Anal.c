@@ -101,28 +101,28 @@ void __cdecl IPT_fn_vReadInput(void)
 #endif /* USE_SDL */
 }
 
-long __cdecl IPT_fn_bIsJustValidated(IPT_tdstEntryElement *_hEntryElement)
+long __cdecl IPT_fn_bIsJustValidated(IPT_tdxHandleToEntryElement _hEntryElement)
 {
     if (_hEntryElement != NULL && _hEntryElement->lState == 1)
         return IPT_C_TRUE;
     return IPT_C_FALSE;
 }
 
-long __cdecl IPT_fn_bIsValidated(IPT_tdstEntryElement *_hEntryElement)
+long __cdecl IPT_fn_bIsValidated(IPT_tdxHandleToEntryElement _hEntryElement)
 {
     if (_hEntryElement != NULL && _hEntryElement->lState > 0)
         return IPT_C_TRUE;
     return IPT_C_FALSE;
 }
 
-long __cdecl IPT_fn_bIsJustInvalidated(IPT_tdstEntryElement *_hEntryElement)
+long __cdecl IPT_fn_bIsJustInvalidated(IPT_tdxHandleToEntryElement _hEntryElement)
 {
     if (_hEntryElement != NULL && _hEntryElement->lState == -1)
         return IPT_C_TRUE;
     return IPT_C_FALSE;
 }
 
-long __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement)
+long __cdecl IPT_fn_bIsInvalidated(IPT_tdxHandleToEntryElement _hEntryElement)
 {
 
     if (_hEntryElement != NULL && _hEntryElement->lState >= 0)
@@ -130,7 +130,7 @@ long __cdecl IPT_fn_bIsInvalidated(IPT_tdstEntryElement *_hEntryElement)
     return IPT_C_TRUE;
 }
 
-float __cdecl IPT_fn_lGetAnalogicValue(IPT_tdstEntryElement *_hEntryElement)
+float __cdecl IPT_fn_lGetAnalogicValue(IPT_tdxHandleToEntryElement _hEntryElement)
 {
 
     if (_hEntryElement != NULL)

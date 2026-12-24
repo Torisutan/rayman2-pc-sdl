@@ -79,7 +79,7 @@ BOOL SECT_fn_bIsInBorderBox (MTH3D_tdstVector *_p_stPosition, SECT_tdxHandleOfSe
 }
 
 /* 0x0044BE50 */
-HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObject *SECT_hFatherSector,
+HIE_tdxHandleToSuperObject __cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdxHandleToSuperObject SECT_hFatherSector,
                                                               MTH3D_tdstVector *p_stAbsolutePosition)
 {
 	SECT_tdxHandleOfSectorObject	hSectorObject;
@@ -157,7 +157,7 @@ HIE_tdstSuperObject *__cdecl SECT_fn_hResearchInWhatSectorIAm(HIE_tdstSuperObjec
 
 void SCT_fn_vTestChangeSectorWithHistory (MTH3D_tdstVector			 *_p_stBeforeAbsolutePosition,
                                           MTH3D_tdstVector			 *_p_stAfterAbsolutePosition,
-                                          HIE_tdstSuperObject		**_p_hSectorSOWhereIWas)
+                                          HIE_tdxHandleToSuperObject *_p_hSectorSOWhereIWas)
 {
 	SECT_tdxHandleOfElementLstCollisionInteraction	hCollisionNode;
 	SECT_tdxHandleOfSectorObject					hSectorObject;
@@ -216,14 +216,14 @@ void SECT_fn_vIsolateCharListNode(
 }
 
 /* 0x0044c0d0 */
-void __cdecl SECT_fn_vAddTailCharListNode(HIE_tdstSuperObject *hSector,
+void __cdecl SECT_fn_vAddTailCharListNode(HIE_tdxHandleToSuperObject hSector,
                                           SECT_tdxHandleOfElementLstCharacter hNode)
 {
   LST2_M_DynamicAddTail( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfCharacters,hNode);
 }
 
 /* 0x0044c170 */
-void __cdecl SECT_fn_vAddHeadCharListNode(HIE_tdstSuperObject *hSector,
+void __cdecl SECT_fn_vAddHeadCharListNode(HIE_tdxHandleToSuperObject hSector,
                                           SECT_tdxHandleOfElementLstCharacter hNode)
 {
   LST2_M_DynamicAddHead( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfCharacters,hNode);
@@ -236,26 +236,26 @@ void SECT_fn_vIsolateDNMLightsListNode(
 }
 
 /* 0x0044c210 */
-void __cdecl SECT_fn_vAddTailDNMLightsListNode(HIE_tdstSuperObject *hSector,
+void __cdecl SECT_fn_vAddTailDNMLightsListNode(HIE_tdxHandleToSuperObject hSector,
                                                SECT_tdxHandleOfElementLstDNMLights hNode)
 {
   LST2_M_DynamicAddTail( &((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hSector))->stListOfDNMLights, hNode);
 }
 
 /* 0x0044C2C0 */
-ACP_tdxBool SECT_fn_bIsThisSectorVirtual(HIE_tdstSuperObject *_hSprObjSector)
+ACP_tdxBool SECT_fn_bIsThisSectorVirtual(HIE_tdxHandleToSuperObject _hSprObjSector)
 {
     return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector))->xVirtual;
 }
 
 /* 0x0044C2D0 */
-char fn_cGetSectorCameraType(HIE_tdstSuperObject *_hSprObjSector)
+char fn_cGetSectorCameraType(HIE_tdxHandleToSuperObject _hSprObjSector)
 {
     return ((SECT_tdxHandleOfSectorObject) HIE_fn_hGetSuperObjectObject (_hSprObjSector)) -> cCameraType;
 }
 
 /* 0x0044C2E0 */
-MTH_tdxReal fn_xGetSectorZFar(HIE_tdstSuperObject *_hSprObjSector)
+MTH_tdxReal fn_xGetSectorZFar(HIE_tdxHandleToSuperObject _hSprObjSector)
 {
     return ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSprObjSector))->xZFar;
 }

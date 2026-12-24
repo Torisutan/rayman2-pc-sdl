@@ -66,7 +66,7 @@ void __cdecl fn_vTakeControlOfChannel(struct tdstEngineObject_ *_hActor, unsigne
 }
 
 /* 0x00419580 */
-void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *_hSOChannel, ACP_tdxBool _bActivate)
+void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdxHandleToSuperObject _hSOChannel, ACP_tdxBool _bActivate)
 {
 	unsigned long ulSpoFlags ;
 	if ( _hSOChannel )
@@ -85,7 +85,7 @@ void __cdecl fn_vUpdateSPOFlagsOfChannelForActivation(HIE_tdstSuperObject *_hSOC
 	}
 }
 
-void __cdecl fn_vActivateChannel(HIE_tdstSuperObject *_hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate)
+void __cdecl fn_vActivateChannel(HIE_tdxHandleToSuperObject _hPerso, unsigned short _uwChannel, ACP_tdxBool _bActivate)
 {
 	MS_tdxHandleTo3dData h_3dData = M_GetMSHandle(_hPerso,3dData);
 	tdstAChannel *p_stChannel ;

@@ -36,14 +36,14 @@ void __cdecl GLI_xSetCameraMatrix(GLI_tdstCamera *p_stCam, POS_tdstCompletePosit
     p_stCam -> stMatrix = *p_stMatrix ;
 }
 
-void __cdecl GLI_xSetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, float xAlphaX, float xRatio)
+void __cdecl GLI_xSetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, MTH_tdxReal xAlphaX, float xRatio)
 {
     p_stCam->xAlphaX = xAlphaX ;
     p_stCam->xRatio  = xRatio ;
     p_stCam->xAlphaY = GLI_M_Mul ( xAlphaX , xRatio ) ;
 }
 
-void __cdecl GLI_xGetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, float *p_xAlphaX, float *p_xRatio)
+void __cdecl GLI_xGetCameraAspectAndRatio(GLI_tdstCamera *p_stCam, MTH_tdxReal *p_xAlphaX, float *p_xRatio)
 {
     *p_xAlphaX = p_stCam -> xAlphaX ;
     *p_xRatio  = p_stCam -> xRatio ;

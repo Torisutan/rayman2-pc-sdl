@@ -21,7 +21,7 @@ unsigned long       fn_ulDetermineUsefulDT(void);
 
 void fnv_MoveAToB
 (
-    HIE_tdstSuperObject *p_SuperObjPerso,
+    HIE_tdxHandleToSuperObject p_SuperObjPerso,
     MTH3D_tdstVector    *_p_stSource,
     MTH3D_tdstVector    *_p_stDest,
     MTH3D_tdstVector    *_p_stCurrent,
@@ -64,7 +64,7 @@ void fnv_MoveAToB
 
 void fnv_TurnAWithB
 (
-    HIE_tdstSuperObject *p_SuperObjPerso,
+    HIE_tdxHandleToSuperObject p_SuperObjPerso,
     MTH3D_tdstVector    *_p_stSource,
     MTH3D_tdstVector    *_p_stPointAxis,
     MTH3D_tdstVector    *_p_stAxis,
@@ -110,7 +110,7 @@ void fnv_TurnAWithB
 }
 
 /* 0x0048BEE0 */
-tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObjPerso,
+tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdxHandleToSuperObject p_SuperObjPerso,
                                                  tdstNodeInterpret *p_stTree)
 {
 
@@ -200,7 +200,7 @@ tdstNodeInterpret *__cdecl fn_p_stCamCineInit(HIE_tdstSuperObject *p_SuperObjPer
 }
 
 /* 0x0048C280 */
-unsigned char __cdecl fn_ucCamCineMoveAToBTgtC(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCineMoveAToBTgtC(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo  hCineinfo;
     MTH3D_tdstVector        stTempVector, stCurrentCameraPos;
@@ -245,7 +245,7 @@ unsigned char __cdecl fn_ucCamCineMoveAToBTgtC(HIE_tdstSuperObject *p_SuperObjPe
 }
 
 /* 0x0048C3D0 */
-unsigned char __cdecl fn_ucCamCineMoveAToBTgtAC(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCineMoveAToBTgtAC(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo  hCineinfo;
     MTH3D_tdstVector        stTempVector, stTempVector1, stCurrentCameraPos;
@@ -295,7 +295,7 @@ unsigned char __cdecl fn_ucCamCineMoveAToBTgtAC(HIE_tdstSuperObject *p_SuperObjP
 }
 
 /* 0x0048C610 */
-unsigned char __cdecl fn_ucCamCinePosATgtB(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCinePosATgtB(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo  hCineinfo;
 
@@ -316,7 +316,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtB(HIE_tdstSuperObject *p_SuperObjPerso)
 }
 
 /* 0x0048C660 */
-unsigned char __cdecl fn_ucCamCinePosAMoveTgtBToC(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCinePosAMoveTgtBToC(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo  hCineinfo;
     MTH3D_tdstVector        stTempVector, stTempVector1, stCurrentTarget;
@@ -359,7 +359,7 @@ unsigned char __cdecl fn_ucCamCinePosAMoveTgtBToC(HIE_tdstSuperObject *p_SuperOb
 }
 
 /* 0x0048C7C0 */
-unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosH(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosH(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo      hCineinfo;
     MTH3D_tdstVector            stTempVector, stCurrentCameraPos, stAxis;
@@ -409,7 +409,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosH(HIE_tdstSuperObject *p_SuperO
 }
 
 /* 0x0048C900 */
-unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosV(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosV(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo      hCineinfo;
     MTH3D_tdstVector            stTempVector, stCurrentCameraPos, stAxis;
@@ -457,7 +457,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtBTurnPosV(HIE_tdstSuperObject *p_SuperO
 }
 
 /* 0x0048CA40 */
-unsigned char __cdecl fn_ucCamCinePosATgtBTurnTgtH(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCinePosATgtBTurnTgtH(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo      hCineinfo;
     MTH3D_tdstVector            stCurrentCameraPos, stTempVector, stTempVector1, stAxis;
@@ -506,7 +506,7 @@ unsigned char __cdecl fn_ucCamCinePosATgtBTurnTgtH(HIE_tdstSuperObject *p_SuperO
 }
 
 /* 0x0048CB80 */
-unsigned char __cdecl fn_ucCamCinePosATgtBTurnTgtV(HIE_tdstSuperObject *p_SuperObjPerso)
+unsigned char __cdecl fn_ucCamCinePosATgtBTurnTgtV(HIE_tdxHandleToSuperObject p_SuperObjPerso)
 {
     MS_tdxHandleToCineinfo      hCineinfo;
     MTH3D_tdstVector            stCurrentCameraPos, stTempVector, stTempVector1, stAxis;

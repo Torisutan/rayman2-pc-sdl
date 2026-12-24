@@ -25,7 +25,7 @@ unsigned long g_xMask = 0;
 
 void INT_fn_vViewAndAddFaceElementInList ( ACP_tdxIndex xNbMaxElements,
                                            ACP_tdxIndex *p_xNbElements,
-                                           GLI_tdstDataOfElement *d_stDataOfElement,
+                                           struct GLI_tdstDataOfElement_ *d_stDataOfElement,
                                            MTH3D_tdstVector *p_stVertexA,
                                            ACP_tdxBool bBack,
                                            MTH3D_tdstVector *p_stHit,
@@ -69,7 +69,7 @@ ACP_tdxBool INT_fn_bIntersectSegmentWithFaceOfGeometricObject ( MTH3D_tdstVector
                                                                 GEO_tdstGeometricObject *p_stGeomObj,
                                                                 ACP_tdxIndex xNbMaxElements,
                                                                 ACP_tdxIndex *p_xNbElements,
-                                                                GLI_tdstDataOfElement *d_stDataOfElement )
+                                                                struct GLI_tdstDataOfElement_ *d_stDataOfElement )
 {
 	ACP_tdxIndex                      xElementIndex;
 	COL_tdxFaceIndex                  * p_xListIndex;

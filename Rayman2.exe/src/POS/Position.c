@@ -56,14 +56,14 @@ static __inline void fn_vSetMatrixAsIdentity(MTH3D_tdstMatrix *_hMatrix)
 	*_hMatrix = POS_g_p_stIdentityMatrix->stRotationMatrixPriv;
 }
 
-void POS_fn_vSetIdentityMatrix(POS_tdstCompletePosition *_hMatrix)
+void POS_fn_vSetIdentityMatrix(POS_tdxHandleToPosition _hMatrix)
 {
 
 	POS_fn_vCopyMatrix(_hMatrix, (POS_tdstCompletePosition *) POS_g_p_stIdentityMatrix);
 }
 
 void POS_fn_vMulMatrixVertex(MTH3D_tdstVector *_p_stDest,
-                             POS_tdstCompletePosition *_hMatrix,
+                             POS_tdxHandleToPosition _hMatrix,
                              MTH3D_tdstVector *_p_stSource)
 {
     switch (_hMatrix->ulType) {
@@ -97,7 +97,7 @@ void POS_fn_vMulMatrixVertex(MTH3D_tdstVector *_p_stDest,
 }
 
 void POS_fn_vMulMatrixVector(MTH3D_tdstVector *_p_stDest,
-                             POS_tdstCompletePosition *_hMatrix,
+                             POS_tdxHandleToPosition _hMatrix,
                              MTH3D_tdstVector *_p_stSource)
 {
     M_CheckPointer(_p_stDest);
@@ -130,7 +130,7 @@ void POS_fn_vMulMatrixVector(MTH3D_tdstVector *_p_stDest,
 }
 
 void POS_fn_vRotateVector(MTH3D_tdstVector *_p_stDest,
-                          POS_tdstCompletePosition *_hMatrix,
+                          POS_tdxHandleToPosition _hMatrix,
                           MTH3D_tdstVector *_p_stSource)
 {
     switch (_hMatrix->ulType) {
@@ -151,7 +151,7 @@ void POS_fn_vRotateVector(MTH3D_tdstVector *_p_stDest,
         break;
     }
 }
-void POS_fn_vInvertIsoMatrix(POS_tdstCompletePosition *_hDest, POS_tdstCompletePosition *_hSource)
+void POS_fn_vInvertIsoMatrix(POS_tdxHandleToPosition _hDest, POS_tdxHandleToPosition _hSource)
 {
 	switch ( _hSource->ulType )
 	{
@@ -198,7 +198,7 @@ void POS_fn_vInvertIsoMatrix(POS_tdstCompletePosition *_hDest, POS_tdstCompleteP
 	}
 }
 
-void POS_fn_vInvertMatrix(POS_tdstCompletePosition *_hDest, POS_tdstCompletePosition *_hSource)
+void POS_fn_vInvertMatrix(POS_tdxHandleToPosition _hDest, POS_tdxHandleToPosition _hSource)
 {
 	if(_hSource->ulType <= POS_C_ulRotationMatrixFlag )
 	{
@@ -226,7 +226,7 @@ void POS_fn_vInvertMatrix(POS_tdstCompletePosition *_hDest, POS_tdstCompletePosi
 	}
 }
 
-void POS_fn_vNormalizeMatrix(POS_tdstCompletePosition *_hMatrix)
+void POS_fn_vNormalizeMatrix(POS_tdxHandleToPosition _hMatrix)
 {
 	if ( _hMatrix->ulType >= POS_C_ulRotationMatrixFlag )
 	{
@@ -245,9 +245,9 @@ void POS_fn_vNormalizeMatrix(POS_tdstCompletePosition *_hMatrix)
 	}
 }
 
-void POS_fn_vMulMatrixMatrix(POS_tdstCompletePosition *_hDest,
-                             POS_tdstCompletePosition *_hA,
-                             POS_tdstCompletePosition *_hB)
+void POS_fn_vMulMatrixMatrix(POS_tdxHandleToPosition _hDest,
+                             POS_tdxHandleToPosition _hA,
+                             POS_tdxHandleToPosition _hB)
 {
 
 	POS_tdstCompletePosition stTempMatrix , *p_stResult;
@@ -368,7 +368,7 @@ void POS_fn_vRotatePositionAroundAxisNoTranslation(POS_tdxHandleToPosition _hPos
 }
 
 /* 0x00445BE0 */
-void POS_fn_vRotateX(POS_tdstCompletePosition *hMatrix, MTH_tdxReal xXAngle)
+void POS_fn_vRotateX(POS_tdxHandleToPosition hMatrix, MTH_tdxReal xXAngle)
 {
     MTH3D_tdstVector stI;
     MTH3D_tdstVector stJ;
@@ -384,7 +384,7 @@ void POS_fn_vRotateX(POS_tdstCompletePosition *hMatrix, MTH_tdxReal xXAngle)
 }
 
 /* 0x00445C70 */
-void POS_fn_vRotateZ(POS_tdstCompletePosition *hMatrix, MTH_tdxReal xZAngle)
+void POS_fn_vRotateZ(POS_tdxHandleToPosition hMatrix, MTH_tdxReal xZAngle)
 {
     MTH3D_tdstVector stI;
     MTH3D_tdstVector stJ;
@@ -399,7 +399,7 @@ void POS_fn_vRotateZ(POS_tdstCompletePosition *hMatrix, MTH_tdxReal xZAngle)
     POS_fn_vSetRotationMatrix(hMatrix, &stI, &stJ, &stK);
 }
 
-void POS_fn_vSetRotationMatrix(POS_tdstCompletePosition *_hMatrix,
+void POS_fn_vSetRotationMatrix(POS_tdxHandleToPosition _hMatrix,
                                MTH3D_tdstVector *_p_stI,
                                MTH3D_tdstVector *_p_stJ,
                                MTH3D_tdstVector *_p_stK)
@@ -429,13 +429,13 @@ void POS_fn_vSetRotationMatrix(POS_tdstCompletePosition *_hMatrix,
 	}
 }
 
-void POS_fn_vGetRotationMatrixCol2(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stCol2)
+void POS_fn_vGetRotationMatrixCol2(POS_tdxHandleToPosition _hMatrix, MTH3D_tdstVector *_p_stCol2)
 {
     MTH3D_M_vGetColumnInMatrix(_p_stCol2, &_hMatrix->stRotationMatrixPriv, 2);
 }
 
 /* 0x00445F20 */
-void POS_fn_vGetRotationMatrix(POS_tdstCompletePosition *_hMatrix,
+void POS_fn_vGetRotationMatrix(POS_tdxHandleToPosition _hMatrix,
                                MTH3D_tdstVector *_p_stI,
                                MTH3D_tdstVector *_p_stJ,
                                MTH3D_tdstVector *_p_stK)
@@ -444,7 +444,7 @@ void POS_fn_vGetRotationMatrix(POS_tdstCompletePosition *_hMatrix,
     MTH3D_M_vGetVectorsInMatrix( _p_stI, _p_stJ, _p_stK, &_hMatrix->stRotationMatrixPriv );
 }
 
-void POS_fn_vGetRotationVector(POS_tdstCompletePosition *_hMatrix,
+void POS_fn_vGetRotationVector(POS_tdxHandleToPosition _hMatrix,
                                MTH3D_tdstVector **_p_p_stI,
                                MTH3D_tdstVector **_p_p_stJ,
                                MTH3D_tdstVector **_p_p_stK)
@@ -454,7 +454,7 @@ void POS_fn_vGetRotationVector(POS_tdstCompletePosition *_hMatrix,
     *_p_p_stK = &_hMatrix->stRotationMatrixPriv.stCol_2;
 }
 
-void POS_fn_vSetScaleMatrix(POS_tdstCompletePosition *_hMatrix,
+void POS_fn_vSetScaleMatrix(POS_tdxHandleToPosition _hMatrix,
                             MTH3D_tdstVector *_p_stI,
                             MTH3D_tdstVector *_p_stJ,
                             MTH3D_tdstVector *_p_stK)
@@ -518,7 +518,7 @@ MTH_tdxReal POS_fn_xGetYScale(POS_tdstCompletePosition *_hMatrix)
     return xResult;
 }
 
-void POS_fn_vGetScaleMatrix(POS_tdstCompletePosition *_hMatrix,
+void POS_fn_vGetScaleMatrix(POS_tdxHandleToPosition _hMatrix,
                             MTH3D_tdstVector *_p_stI,
                             MTH3D_tdstVector *_p_stJ,
                             MTH3D_tdstVector *_p_stK)
@@ -537,7 +537,7 @@ void POS_fn_vGetScaleMatrix(POS_tdstCompletePosition *_hMatrix,
 	}
 }
 
-void POS_fn_vSetZoomMatrix(POS_tdstCompletePosition *_hMatrix, MTH_tdxReal _xZoom)
+void POS_fn_vSetZoomMatrix(POS_tdxHandleToPosition _hMatrix, MTH_tdxReal _xZoom)
 {
 
     MTH3D_M_vMulScalarMatrix(&_hMatrix->stTransformMatrixPriv, _xZoom, &_hMatrix->stRotationMatrixPriv);
@@ -561,7 +561,7 @@ void POS_fn_vGetTransformMatrix(POS_tdstCompletePosition *_hMatrix,
     _p_stK->xZ = _hMatrix->stTransformMatrixPriv.stCol_2.xZ;
 }
 
-void POS_fn_vSetTransformMatrix(POS_tdstCompletePosition *_hMatrix,
+void POS_fn_vSetTransformMatrix(POS_tdxHandleToPosition _hMatrix,
                                 MTH3D_tdstVector *_p_stI,
                                 MTH3D_tdstVector *_p_stJ,
                                 MTH3D_tdstVector *_p_stK)
@@ -571,7 +571,7 @@ void POS_fn_vSetTransformMatrix(POS_tdstCompletePosition *_hMatrix,
     _hMatrix->ulType = POS_C_ulCompleteMatrixFlag;
 }
 
-void POS_fn_vSetTranslationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stTrs)
+void POS_fn_vSetTranslationVector(POS_tdxHandleToPosition _hMatrix, MTH3D_tdstVector *_p_stTrs)
 {
 
     MTH3D_M_vCopyVector( &_hMatrix->stTranslationVectorPriv, _p_stTrs );
@@ -579,13 +579,13 @@ void POS_fn_vSetTranslationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdst
         _hMatrix->ulType = POS_C_ulTranslationMatrixFlag;
 }
 
-void POS_fn_vGetTranslationVector(POS_tdstCompletePosition *_hMatrix, MTH3D_tdstVector *_p_stTrs)
+void POS_fn_vGetTranslationVector(POS_tdxHandleToPosition _hMatrix, MTH3D_tdstVector *_p_stTrs)
 {
 
     MTH3D_M_vCopyVector( _p_stTrs, &_hMatrix->stTranslationVectorPriv );
 }
 
-MTH_tdxReal POS_fn_xGetMaxScale(POS_tdstCompletePosition *_hMatrix)
+MTH_tdxReal POS_fn_xGetMaxScale(POS_tdxHandleToPosition _hMatrix)
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 /* The retail code's precision (MTH/MTH_def.h; docs/DEVIATIONS.md 82): the retail compiler keeps
  * the first column's square length on the x87 stack (53 bits) and stores the two others to float

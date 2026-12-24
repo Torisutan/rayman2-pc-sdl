@@ -56,7 +56,7 @@ GAM_tdxHandleToWaterStreakEffect fn_hMSPrtSrcGetWaterStreakGenerator(MS_tdxHandl
 unsigned char __cdecl fn_bIsGeneratorPointInCorrectEnvironment(HIE_tdxHandleToSuperObject _hActiveSector,
                                                                MTH3D_tdstVector *_p_stAbsolutePoint,
                                                                long _lEnvironmentMask,
-                                                               float *_p_xDepthCorrection)
+                                                               MTH_tdxReal *_p_xDepthCorrection)
 {
     (void)_hActiveSector;
     (void)_p_stAbsolutePoint;
@@ -205,7 +205,7 @@ void __cdecl fn_vMSPrtSrcSetGeneratorActivation(MS_tdxHandleToMSPrtSrc h_MSPrtSr
 }
 
 /* 0x004149A0 */
-void __cdecl fn_vMSPrtSrcSourceGenerateParticles( HIE_tdstSuperObject *_hCharacter)
+void __cdecl fn_vMSPrtSrcSourceGenerateParticles( HIE_tdxHandleToSuperObject _hCharacter)
 {
 	MS_tdxHandleToMSPrtSrc hMSPrtSrc;
 
@@ -264,7 +264,7 @@ void __cdecl fn_vMSPrtSrcInitMinMaxPoints(MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
 unsigned char __cdecl fn_bIsGeneratorActiveInThisEnvironment(HIE_tdstSuperObject *_hCharacterSource, tdstParticleGenerator *_p_stGenerator);
 
 /* 0x00414A70 */
-void __cdecl fn_vMSPrtSrcUpdateLinkedEnvironment(HIE_tdstSuperObject *_hCharacter, MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
+void __cdecl fn_vMSPrtSrcUpdateLinkedEnvironment(HIE_tdxHandleToSuperObject _hCharacter, MS_tdxHandleToMSPrtSrc h_MSPrtSrc)
 {
 	MTH3D_tdstVector stMinPoint,stMaxPoint;
 	tdstParticleGenerator * p_stPrtGen;
@@ -325,7 +325,7 @@ void __cdecl fn_vMSPrtSrcUpdateLinkedEnvironment(HIE_tdstSuperObject *_hCharacte
 }
 
 /* 0x00414C20 */
-unsigned char __cdecl fn_bIsGeneratorActiveInThisEnvironment(HIE_tdstSuperObject *_hCharacterSource, tdstParticleGenerator *_p_stGenerator)
+unsigned char __cdecl fn_bIsGeneratorActiveInThisEnvironment(HIE_tdxHandleToSuperObject _hCharacterSource, tdstParticleGenerator *_p_stGenerator)
 {
 	POS_tdxHandleToPosition hSourceMatrix;
 	HIE_tdxHandleToSuperObject hActiveSector;
@@ -377,7 +377,7 @@ void __cdecl fn_vMSPrtSrcSetGenerationModeContinuous(MS_tdxHandleToMSPrtSrc h_MS
 }
 
 /* 0x00414D40 */
-void __cdecl fn_vMSPrtSrcSetGenerationModeCrenel(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, short _xNb1, short _xNb2)
+void __cdecl fn_vMSPrtSrcSetGenerationModeCrenel(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, ACP_tdxIndex _xNb1, ACP_tdxIndex _xNb2)
 {
 	if( !h_MSPrtSrc )
 		return;
@@ -398,7 +398,7 @@ void __cdecl fn_vMSPrtSrcSetGenerationModeCrenel(MS_tdxHandleToMSPrtSrc h_MSPrtS
 }
 
 /* 0x00414D80 */
-void __cdecl fn_vMSPrtSrcSetGenerationModeProbability(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, float _xProbability)
+void __cdecl fn_vMSPrtSrcSetGenerationModeProbability(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, MTH_tdxReal _xProbability)
 {
 	if( !h_MSPrtSrc )
 		return;
@@ -417,7 +417,7 @@ void __cdecl fn_vMSPrtSrcSetGenerationModeProbability(MS_tdxHandleToMSPrtSrc h_M
 }
 
 /* 0x00414DA0 */
-void __cdecl fn_vMSPrtSrcSetGenerationNumberConstant(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, short _xNumber)
+void __cdecl fn_vMSPrtSrcSetGenerationNumberConstant(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, ACP_tdxIndex _xNumber)
 {
 	if( !h_MSPrtSrc )
 		return;
@@ -436,7 +436,7 @@ void __cdecl fn_vMSPrtSrcSetGenerationNumberConstant(MS_tdxHandleToMSPrtSrc h_MS
 }
 
 /* 0x00414DD0 */
-void __cdecl fn_vMSPrtSrcSetGenerationNumberProbabilist(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, short _xMin, short _xMax)
+void __cdecl fn_vMSPrtSrcSetGenerationNumberProbabilist(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, ACP_tdxIndex _xMin, ACP_tdxIndex _xMax)
 {
 	if( !h_MSPrtSrc )
 		return;
@@ -469,7 +469,7 @@ void __cdecl fn_vMSPrtSrcSetParticlesInfiniteLifeTime(MS_tdxHandleToMSPrtSrc h_M
 }
 
 /* 0x00414E20 */
-void __cdecl fn_vMSPrtSrcSetParticlesConstantLifeTime(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, float _xLifeTime)
+void __cdecl fn_vMSPrtSrcSetParticlesConstantLifeTime(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, MTH_tdxReal _xLifeTime)
 {
 	if( !h_MSPrtSrc )
 		return;
@@ -489,7 +489,7 @@ void __cdecl fn_vMSPrtSrcSetParticlesConstantLifeTime(MS_tdxHandleToMSPrtSrc h_M
 }
 
 /* 0x00414E40 */
-void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, float _xMinTime, float _xMaxTime)
+void __cdecl fn_vMSPrtSrcSetParticlesProbabilistLifeTime(MS_tdxHandleToMSPrtSrc h_MSPrtSrc, MTH_tdxReal _xMinTime, MTH_tdxReal _xMaxTime)
 {
 	if( !h_MSPrtSrc )
 		return;

@@ -460,7 +460,7 @@ void fn_vReinitTheMap(void)
     GLD_bClearViewportWithChoice(g_stEngineStructure.hGLDDevice, g_stEngineStructure.hGLDViewport, 1);
     fn_vStartEngineClock();
 }
-void fn_vReinitTheStaticHierarchie(HIE_tdstSuperObject *hSuperObject)
+void fn_vReinitTheStaticHierarchie(HIE_tdxHandleToSuperObject hSuperObject)
 {
 	HIE_tdxHandleToSuperObject hChild;
 	unsigned long i;
