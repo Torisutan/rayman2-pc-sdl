@@ -94,6 +94,7 @@ SndBool	raj_next_part(active_theme *theme)
 			theme->hNextPart=SNDLST2_M_StaticGetFirstElement(&(pstBlock->uRes.stTheme));
 			theme->lNextPartIndice=0;
 		}
+		theme->uNextRes=theme->hNextPart->uRes;
 	}
 	else
 	{
@@ -148,13 +149,13 @@ SndBool	raj_next_part(active_theme *theme)
 						break;
 				}
 			}
-			goto check_loop_start;
 		}
-		theme->hNextPart=SNDLST2_M_StaticGetNextElement(theme->hNextPart);
+		else
+		{
+			theme->hNextPart=SNDLST2_M_StaticGetNextElement(theme->hNextPart);
+			theme->uNextRes=theme->hNextPart->uRes;
+		}
 	}
-	theme->uNextRes=theme->hNextPart->uRes;
-
-check_loop_start:
 
 	if (theme->hNextPart->bLoopStart && !theme->hLoopingPart)
 	{
@@ -409,12 +410,11 @@ SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct _SoundPara
 
 	raj_soundparam_theme(theme,par);
 
-	if ((theme->bActive) && (theme_res.pstPtr==theme->uCurrentThemeRes.pstPtr) && !theme->bTransiting)
+	if (((theme->bActive) && (theme_res.pstPtr==theme->uCurrentThemeRes.pstPtr) && !theme->bTransiting)
+	    || (theme->bTransiting && (theme->uGoingToThemeRes.pstPtr!=NULL)))
 	{
-		goto L_return_theme;	/* 0x00459B3A */
+		return (SND_tdxHandle)theme;
 	}
-	if (theme->bTransiting && (theme->uGoingToThemeRes.pstPtr!=NULL))
-		goto L_return_theme;
 
 	g_bWorkingTheme=TRUE;
 
@@ -480,11 +480,9 @@ SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct _SoundPara
 	g_bWorkingTheme=FALSE;
 
 	if (theme->bActive)
-	{
-L_return_theme:
 		return (SND_tdxHandle)theme;
-	}
-	return C_PLAY_FAILED;
+	else
+		return C_PLAY_FAILED;
 }
 
 SndBool SND_CALL SND_fn_bSetParamTheme(SND_tdxHandle canal,struct _SoundParam* par)

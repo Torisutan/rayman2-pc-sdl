@@ -161,9 +161,7 @@ BOOL GLD_bCreateDevice(GLD_tdstDeviceAttributes *pstDevAttrib, short *p_hDev)
 {
     short          sScan;
     GLD_tdpstDevice pDevice;
-    DWORD          ulTid;
-    unsigned char  ucChannel;
-    static  BOOL   bFirstTime = TRUE;   /* 0x0049FC44 */
+    static  BOOL  bFirstTime = TRUE;   /* 0x0049FC44 */
 
     if (pstDevAttrib->hNormalModeWnd == 0) { pstDevAttrib->hNormalModeWnd = pstDevAttrib->hFullScreenModeWnd; }
     if (pstDevAttrib->hFullScreenModeWnd == 0) { pstDevAttrib->hFullScreenModeWnd = pstDevAttrib->hNormalModeWnd; }

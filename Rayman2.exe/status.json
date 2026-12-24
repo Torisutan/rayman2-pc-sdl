@@ -18463,7 +18463,7 @@
 "name": "fn_p_stVectorFunction",
 "src": "src/AI/Function.c",
 "len": 1208,
-"verdict": "MISMATCH"
+"verdict": "EXACT"
 },
 {
 "addr": "0x0047C810",

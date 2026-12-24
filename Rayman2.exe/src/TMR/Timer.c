@@ -654,6 +654,7 @@ unsigned long __cdecl TMR_PC_fn_ulReadCpuVendorString(void)
 int __cdecl TMR_PC_fn_bIsTscUsableForVendor(void)
 {
     int bResult = 0;
+
     long lCpuType;
 
     if (TMR_PC_fn_bHasCPUID())

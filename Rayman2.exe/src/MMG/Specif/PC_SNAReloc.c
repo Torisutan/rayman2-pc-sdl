@@ -782,11 +782,11 @@ void __cdecl SNA_PC_vVerifyCdLevelsFile(void)
     if (SNA_g_lProtectionGate != 0) {
         __asm { mov dword ptr [SNA_PC_g_pCdCheckErrorFrame1], offset L_body }
         __asm { mov dword ptr [SNA_PC_g_pCdCheckErrorFrame2], offset L_epi }
-        goto L_epi;
+        return;
     }
 L_body:
     if (SNA_fn_bBigFileUsed() == 0) {
-        goto L_epi;
+        return;
     }
     sprintf(a_cPath, SNA_PC_szFmtCdLevels, g_cCDROM, fn_szGetLevelsDataPath(),
             SNA_PC_a_pszLevelFile[0]);

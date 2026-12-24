@@ -489,18 +489,21 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
     p_szSep = strchr(szLevelPart, '$');
     if (p_szSep == NULL)
     {
-
         GAM_g_ucSaveGameBeforeChangeLevel = _bAskForAutosave;
-        goto LAB_SetNextLevel;
+        fn_vSetNextLevelName(szNewLevelName);
+        fn_vChangeEngineMode(EM_ModeChangeLevel);
     }
+    else
+    {
 
-    *p_szSep++ = '\0';
-    if (_stricmp(szLevelPart, fn_p_szGetLevelName()) != 0)
-    {
-        GAM_g_ucSaveGameBeforeChangeLevel = _bAskForAutosave;
-        goto LAB_SetNextLevel;
-    }
-    {
+        *p_szSep++ = '\0';
+        if (_stricmp(szLevelPart, fn_p_szGetLevelName()) != 0)
+        {
+            GAM_g_ucSaveGameBeforeChangeLevel = _bAskForAutosave;
+            fn_vSetNextLevelName(szNewLevelName);
+            fn_vChangeEngineMode(EM_ModeChangeLevel);
+        }
+        else
         {
 
             lSubMap = fn_lAToI(p_szSep);
@@ -561,13 +564,8 @@ void __cdecl GAM_fn_vAskToChangeLevel(char *szNewLevelName, ACP_tdxBool _bAskFor
                     fn_vSetLevelName(szNewLevelName);
                 }
             }
-            return;
         }
     }
-
-LAB_SetNextLevel:
-    fn_vSetNextLevelName(szNewLevelName);
-    fn_vChangeEngineMode(EM_ModeChangeLevel);
 }
 #include "GEO/GeoMem.h"
 #include "GAM/ZeMem.h"

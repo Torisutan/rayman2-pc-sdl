@@ -135,7 +135,6 @@ char *__cdecl FIL_PC_fn_szGetDirectoryOfOptions(void)          { return FIL_PATH
 void fn_vComputeTempDataPath(void)
 {
     char  *szTemp = FIL_PATH_BUFFER(10);   /* 0x004fb508 */
-    size_t ulLen;
 
     FIL_PC_M_ulGetTempPath(FIL_PATH_BUFFER_SIZE, szTemp);
 

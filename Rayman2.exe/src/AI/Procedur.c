@@ -271,25 +271,25 @@ void __cdecl MMG_PC_fn_vRunTamperCodeBlock(AI_tdstMind *p_stMind)
 {
 
     tdstGetSetParam a;
-    volatile unsigned long b;
-    volatile long c;
-    volatile unsigned long d;
-    volatile unsigned long e;
-    volatile unsigned long f;
-    volatile unsigned long g;
+    unsigned long b;
+    long c;
+    unsigned long d;
+    unsigned long e;
+    unsigned long f;
+    unsigned long g;
     unsigned long h[16];
-    volatile unsigned long i;
-    volatile unsigned long j;
-    volatile long k;
-    volatile unsigned long l;
-    volatile unsigned long m;
-    volatile unsigned long n;
-    volatile unsigned long o;
+    unsigned long i;
+    unsigned long j;
+    long k;
+    unsigned long l;
+    unsigned long m;
+    unsigned long n;
+    unsigned long o;
 
     if (SNA_g_lProtectionGate != 0) {
         __asm { mov dword ptr [MMG_PC_g_pvTamperResumeC], offset L_PC_body3 }
         __asm { mov dword ptr [MMG_PC_g_pvTamperExitC], offset L_PC_epi3 }
-        goto L_PC_epi3;
+        return;
     }
 L_PC_body3:
     if (p_stMind != NULL) {
