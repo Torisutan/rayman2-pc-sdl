@@ -193,70 +193,6 @@ extern void (*GLI_DRV_g_vSetClipWindow)(MTH_tdxReal fXMin, MTH_tdxReal fXMax, MT
 
 extern void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFor3dEngine_ *p_stBG); /* 0x00504830 */
 
-#define GLI_DRV_vSendSpriteToClipWithUV_ (&GLI_DRV_g_vSendSpriteToClipWithUV)
-
-#define GLI_DRV_vSendSpriteToClip_ (&GLI_DRV_g_vSendSpriteToClip)
-
-#define GLI_DRV_vSendSpriteToClipWithColors_ (&GLI_DRV_g_vSendSpriteToClipWithColors)
-
-#define GLI_DRV_vFlipDeviceWithSyncro_ (&GLI_DRV_g_vFlipDeviceWithSyncro)
-
-#define GLI_DRV_vFlipDevice (&GLI_DRV_g_vFlipDevice)
-
-#define GLI_DRV_vSendSingleTrianglesToClip_ (&GLI_DRV_g_vSendSingleTrianglesToClip)
-
-#define GLI_DRV_vSendSingleLineToClip_ (&GLI_DRV_g_vSendSingleLineToClip)
-
-#define GLI_DRV_bEndScene_ (&GLI_DRV_g_bEndScene)
-
-#define GLI_DRV_xSendListToViewport_ (&GLI_DRV_g_xSendListToViewport)
-
-#define GLI_DRV_vReadaptDisplay_ (&GLI_DRV_g_vReadaptDisplay)
-
-#define GLI_DRV_vWrite16bBitmapToBackBuffer      (&GLI_DRV_g_vWrite16bBitmapToBackBuffer)
-
-#define GLI_DRV_vAddBlackPolygon                 (&GLI_DRV_g_vAddBlackPolygon)
-
-#define GLI_DRV_vNoBlackPolygon                  (&GLI_DRV_g_vNoBlackPolygon)
-
-#define GLI_DRV_bBeginScene                      (&GLI_DRV_g_bBeginScene)
-
-#define GLI_DRV_vDownLoadTextures                (&GLI_DRV_g_vDownLoadTextures)
-
-#define GLI_DRV_vUnLoadTextures                  (&GLI_DRV_g_vUnLoadTextures)
-
-#define GLI_DRV_lGetSizeOfTexture                (&GLI_DRV_g_lGetSizeOfTexture)
-
-#define GLI_DRV_vClearDevice                     (&GLI_DRV_g_vClearDevice)
-
-#define GLI_DRV_vCloseDriver                     (&GLI_DRV_g_vCloseDriver)
-
-#define GLI_DRV_vClearZBufferRegion              (&GLI_DRV_g_vClearZBufferRegion)
-
-#define GLI_DRV_fnl_EnumModes                    (&GLI_DRV_g_fnl_EnumModes)
-
-#define GLI_DRV_hChangeMode                      (&GLI_DRV_g_hChangeMode)
-
-#define GLI_DRV_bLockDevice                      (&GLI_DRV_g_bLockDevice)
-
-#define GLI_DRV_bUnlockDevice                    (&GLI_DRV_g_bUnlockDevice)
-
-#define GLI_DRV_bPrepareForGliWindowed           (&GLI_DRV_g_bPrepareForGliWindowed)
-
-#define GLI_DRV_vPrepareForGliFullScreen         (&GLI_DRV_g_vPrepareForGliFullScreen)
-
-#define GLI_DRV_vActivateGli                     (&GLI_DRV_g_vActivateGli)
-
-#define GLI_DRV_bWindowedModeIsOptimized         (&GLI_DRV_g_bWindowedModeIsOptimized)
-
-#define GLI_DRV_vOptimizedWindowedMode           (&GLI_DRV_g_vOptimizedWindowedMode)
-
-#define GLI_DRV_vNonOptimizedWindowedMode        (&GLI_DRV_g_vNonOptimizedWindowedMode)
-
-#define GLI_DRV_xClearViewingList                (&GLI_DRV_g_xClearViewingList)
-
-#define GLI_DRV_xSendElementTIToClip_TRIANGLES   (&GLI_DRV_g_xSendElementTIToClip_TRIANGLES)
-
 #define GLI_PC_g_szConfiguredDllName (GLI_PC_g_aszConfiguredDllName)
 
 #define GLI_PC_g_szDllFileName       (GLI_PC_g_aszDllFileName)
@@ -274,14 +210,6 @@ extern void (*GLI_DRV_g_vComputeFogEffect)(struct GLI_tdstInternalGlobalValuesFo
 #define GLI_AA_hOverlaySemaphore  OFFSET GLI_PC_g_hOverlaySemaphore
 
 #define GLI_AA_cSinusEffectState  OFFSET g_cSinusEffectState
-
-#define GLI_DRV_vDoOpaqueTextureSelection_PTR (&GLI_DRV_g_vDoOpaqueTextureSelection)
-
-#define GLI_DRV_vSetZClip_PTR                 (&GLI_DRV_g_vSetZClip)
-
-#define GLI_DRV_vSetClipWindow_PTR            (&GLI_DRV_g_vSetClipWindow)
-
-#define GLI_DRV_vComputeFogEffect_PTR         (&GLI_DRV_g_vComputeFogEffect)
 
 #define GLI_AA_DrvDoOpaqueTextureSelection    OFFSET GLI_DRV_g_vDoOpaqueTextureSelection
 

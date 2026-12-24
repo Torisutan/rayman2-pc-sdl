@@ -109,7 +109,7 @@ void __cdecl GLI_vDoMaterialSelection(
     p_stGlobals->lCurrentDrawMask = p_stGlobals->lHierachDrawMask & (long)p_stGlobals->hCurrentMaterial->xMaterialType;
     GLI_xRefreshAnimatedTexture(p_stGlobals->hCurrentMaterial);
     p_stGlobals->p_stCurrentTexture = p_stGlobals->hCurrentMaterial->p_stTexture;
-    (*GLI_DRV_vDoOpaqueTextureSelection_PTR)(p_stGlobals);
+    GLI_DRV_g_vDoOpaqueTextureSelection(p_stGlobals);
     if ((p_stGlobals->lCurrentDrawMask & GLI_C_lIsNotChromed) == 0)
     {
         fn_vComputeChromeEffect(p_stGlobals);
@@ -348,7 +348,7 @@ void __cdecl GLI_PC_fn_vSendTriangleElement(
     }
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-    (*GLI_DRV_xSendElementTIToClip_TRIANGLES)(
+    GLI_DRV_g_xSendElementTIToClip_TRIANGLES(
         ((void **)p_stGlobals->p_stObj->d_stListOfElements)[sIndex],
         p_stGlobals);
 }
@@ -388,8 +388,8 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
     GLI_BIG_GLOBALS->gs_st_CurrentMatrix = (POS_tdstCompletePosition *)g_p_stCurrentMatrix;
     GLI_BIG_GLOBALS->gs_st_CameraMatrix = &p_stSpecific->p_stCam->stMatrix;
     GLI_BIG_GLOBALS->p_stCurrentCamera = p_stSpecific->p_stCam;
-    (*GLI_DRV_vSetZClip_PTR)(GLI_BIG_GLOBALS->p_stCurrentCamera->xNear, GLI_BIG_GLOBALS);
-    (*GLI_DRV_vSetClipWindow_PTR)((float)p_stVpt->dwClipLeftInPix, (float)p_stVpt->dwClipRightInPix,
+    GLI_DRV_g_vSetZClip(GLI_BIG_GLOBALS->p_stCurrentCamera->xNear, GLI_BIG_GLOBALS);
+    GLI_DRV_g_vSetClipWindow((float)p_stVpt->dwClipLeftInPix, (float)p_stVpt->dwClipRightInPix,
                                   (float)p_stVpt->dwClipTopInPix, (float)p_stVpt->dwClipBottomInPix,
                                   GLI_BIG_GLOBALS);
 
@@ -455,7 +455,7 @@ void __cdecl GLI_xSendObjectToViewportWithLights(
                             GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLID, GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIS,
                             &GLI_BIG_GLOBALS->GLI_aDEF_stColorsRLIA, gs_CurrentNumberOfLightInViewport,
                             GLI_BIG_GLOBALS);
-    (*GLI_DRV_vComputeFogEffect_PTR)(GLI_BIG_GLOBALS);
+    GLI_DRV_g_vComputeFogEffect(GLI_BIG_GLOBALS);
 
     if (!(GLI_BIG_GLOBALS->lHierachDrawMask & GLI_C_lNotForceZSorting))
     {

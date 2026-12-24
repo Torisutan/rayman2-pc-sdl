@@ -231,7 +231,7 @@ void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
     p_stGlobaleMT->lHierachDrawMask = lSavedDrawMode & ~GLI_C_lIsTestingBackface;
     p_stGlobaleMT->ulSpecularColorForSprite = ((unsigned long *)p_stGlobaleMT->GLI_aDEF_stColorsRLIS)[p_stISpr->xCenterPoint];
     GLI_vDoMaterialSelection(p_stGlobaleMT);
-    (*GLI_DRV_vSendSpriteToClip_)(a4_st2DVertex, 1.0f, p_stGlobaleMT);
+    GLI_DRV_g_vSendSpriteToClip(a4_st2DVertex, 1.0f, p_stGlobaleMT);
     gp_vLensFlareRef = NULL;
     p_stGlobaleMT->lHierachDrawMask = lSavedDrawMode;
 }
@@ -303,7 +303,7 @@ void GLI_vDrawIndexedSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
         p_stGlobaleMT->lHierachDrawMask = lSavedDrawMode & ~GLI_C_lIsTestingBackface;
         p_stGlobaleMT->ulSpecularColorForSprite = ((unsigned long *)p_stGlobaleMT->GLI_aDEF_stColorsRLIS)[p_stISpr->xCenterPoint];
         GLI_vDoMaterialSelection(p_stGlobaleMT);
-        (*GLI_DRV_vSendSpriteToClip_)(a4_st2DVertex, p_stGlobaleMT->GLI_ScreenPoint[p_stISpr->xCenterPoint].xOoZ, p_stGlobaleMT);
+        GLI_DRV_g_vSendSpriteToClip(a4_st2DVertex, p_stGlobaleMT->GLI_ScreenPoint[p_stISpr->xCenterPoint].xOoZ, p_stGlobaleMT);
         p_stGlobaleMT->lHierachDrawMask = lSavedDrawMode;
     }
 }
@@ -419,10 +419,10 @@ void __cdecl GLI_vDraw2DSpriteWithPercent(
         ulColor = ulAlpha | (g_GLI_ForcedAAAColor[0] << 16) | (g_GLI_ForcedAAAColor[1] << 8) | g_GLI_ForcedAAAColor[2];
         a4_ulColor[0] = a4_ulColor[1] = ulAlpha | 0x00ffffff;
         a4_ulColor[2] = a4_ulColor[3] = ulColor;
-        (*GLI_DRV_vSendSpriteToClipWithColors_)(a4_st2DVertex, a4_ulColor, GLI_g_fZValueForSprite, GLI_BIG_GLOBALS);
+        GLI_DRV_g_vSendSpriteToClipWithColors(a4_st2DVertex, a4_ulColor, GLI_g_fZValueForSprite, GLI_BIG_GLOBALS);
     }
     else
-        (*GLI_DRV_vSendSpriteToClip_)(a4_st2DVertex, GLI_g_fZValueForSprite, GLI_BIG_GLOBALS);
+        GLI_DRV_g_vSendSpriteToClip(a4_st2DVertex, GLI_g_fZValueForSprite, GLI_BIG_GLOBALS);
 }
 
 #include "GAM/Actions/3dData.h"
@@ -518,7 +518,7 @@ int __cdecl GLI_vDrawWorldSprite(
     GLI_BIG_GLOBALS->xTextureDontAcceptFog = 1;
     GLI_BIG_GLOBALS->xWaterPlaneDistance = 0;
     if ((st2DDest.xOoZ > 0.0f) && (st2DDest.xOoZ <= 4.0f))
-        (*GLI_DRV_vSendSpriteToClip_)(a4_st2DVertex, st2DDest.xOoZ, GLI_BIG_GLOBALS);
+        GLI_DRV_g_vSendSpriteToClip(a4_st2DVertex, st2DDest.xOoZ, GLI_BIG_GLOBALS);
     GLI_BIG_GLOBALS->lHierachDrawMask = lSavedDrawMode;
 
     g_bTakeCareOfAnimationCoordination = 0;
@@ -729,14 +729,14 @@ unsigned char __cdecl fn_bDisplaySky(void *hCamSector, void *hCamera, void *p_st
         (GLI_BIG_GLOBALS->ulColorInitForSprite & 0xffffffUL)
         | ((unsigned long)hSectorObject->FogIntensity << 24);
 
-    (*GLI_DRV_vSetClipWindow_PTR)(
+    GLI_DRV_g_vSetClipWindow(
         (float)p_stVptAttr->dwClipLeftInPix,
         (float)p_stVptAttr->dwClipRightInPix,
         (float)p_stVptAttr->dwClipTopInPix,
         (float)p_stVptAttr->dwClipBottomInPix,
         GLI_BIG_GLOBALS);
 
-    (*GLI_DRV_vSendSpriteToClipWithUV_)(
+    GLI_DRV_g_vSendSpriteToClipWithUV(
         a4_st2DVertex,
         (MTH_tdxReal *)a4_stUV,
         0.00006103515625f,

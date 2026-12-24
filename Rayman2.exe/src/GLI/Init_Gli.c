@@ -174,7 +174,7 @@ long __cdecl GLI_PC_fn_lGetHighFrameRate(void)
 void __cdecl GLI_vCloseGli(void)
 {
     g_lGliInit = 0;
-    (*GLI_DRV_vCloseDriver)();
+    GLI_DRV_g_vCloseDriver();
 }
 
 long __cdecl GLI_xIsGliInit(void)

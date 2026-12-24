@@ -121,7 +121,7 @@ BOOL GLD_bClearDeviceWithChoice(short hDev_unused, short choice)
         }
     }
     {
-        (*GLI_DRV_vClearDevice)(
+        GLI_DRV_g_vClearDevice(
             (int)(choice & 2), (int)(choice & 1), 0);
     }
     g_bGLDBlockSwaping = 0;
@@ -133,7 +133,7 @@ BOOL GLD_bClearViewportWithChoice(GLD_tdhDevice hDev_unused,
                                           GLD_tdhViewport hViewport_unused,
                                           short choice)
 {
-    (*GLI_DRV_vClearDevice)(
+    GLI_DRV_g_vClearDevice(
         (int)(choice & 2), (int)(choice & 1), (int)GLD_PC_s_ulBackgroundColor);
     (void)hDev_unused;
     (void)hViewport_unused;
@@ -324,22 +324,22 @@ void fn_vUpdateViewportSizesInPixels( GLD_tdstDevice *p_stDev, GLD_tdstViewport 
     p_stVP->stViewAttrib.dwRightInPix  = p_stVP->stViewAttrib.dwWidth;
     p_stVP->stViewAttrib.dwBottomInPix = p_stVP->stViewAttrib.dwHeight;
 
-    (*GLI_DRV_vNoBlackPolygon)();
+    GLI_DRV_g_vNoBlackPolygon();
     if (p_stVP->stViewAttrib.dwClipTopInPix > 0) {
-        (*GLI_DRV_vAddBlackPolygon)(
+        GLI_DRV_g_vAddBlackPolygon(
             0, 0, (int)p_stVP->stViewAttrib.dwWidth, (int)p_stVP->stViewAttrib.dwClipTopInPix);
     }
     if (p_stVP->stViewAttrib.dwClipBottomInPix < p_stVP->stViewAttrib.dwHeight) {
-        (*GLI_DRV_vAddBlackPolygon)(
+        GLI_DRV_g_vAddBlackPolygon(
             0, (int)p_stVP->stViewAttrib.dwClipBottomInPix,
             (int)p_stVP->stViewAttrib.dwWidth, (int)p_stVP->stViewAttrib.dwHeight);
     }
     if (p_stVP->stViewAttrib.dwClipLeftInPix > 0) {
-        (*GLI_DRV_vAddBlackPolygon)(
+        GLI_DRV_g_vAddBlackPolygon(
             0, 0, (int)p_stVP->stViewAttrib.dwClipLeftInPix, (int)p_stVP->stViewAttrib.dwHeight);
     }
     if (p_stVP->stViewAttrib.dwClipRightInPix < p_stVP->stViewAttrib.dwWidth) {
-        (*GLI_DRV_vAddBlackPolygon)(
+        GLI_DRV_g_vAddBlackPolygon(
             (int)p_stVP->stViewAttrib.dwClipRightInPix, 0,
             (int)p_stVP->stViewAttrib.dwWidth, (int)p_stVP->stViewAttrib.dwHeight);
     }
@@ -453,13 +453,13 @@ BOOL GLD_bGetViewportAttributes(GLD_tdhDevice hNotUsed, GLD_tdhViewport hVP, GLD
 /* 0x00420b00 */
 void __cdecl GLI_PC_fn_vBeginScene(unsigned short hDevice)
 {
-    (*GLI_DRV_bBeginScene)();
+    GLI_DRV_g_bBeginScene();
 }
 
 /* 0x00420b10 */
 void __cdecl GLI_PC_fn_vEndScene(unsigned short hDevice)
 {
-    (*(void (__cdecl **)(void))GLI_DRV_bEndScene_)();
+    GLI_DRV_g_bEndScene();
 }
 
 BOOL GLD_bRequestWriteToViewport(GLD_tdhDevice hNotUsed,
@@ -527,7 +527,7 @@ BOOL GLD_bRequestWriteToViewport2D(GLD_tdhDevice hNotUsed,
     pstView = GLD_pGetViewport(hDev, hOldVP);
     memcpy(pstViewAttrib, &pstView->stViewAttrib, sizeof(GLD_tdstViewportAttributes));
 
-    *pbCanWrite = (*GLI_DRV_bLockDevice)((void **)&pstView->stViewAttrib.p_cVirtualScreen,
+    *pbCanWrite = GLI_DRV_g_bLockDevice((void **)&pstView->stViewAttrib.p_cVirtualScreen,
                                          &pstView->stViewAttrib.lPitch);
 
     if (*pbCanWrite == TRUE) {
@@ -555,7 +555,7 @@ BOOL GLD_bWriteToViewportFinished2D(GLD_tdhDevice hNotUsed,
     hOldVP = M_GLD_OldViewportHandle( hVP );
     pstView = GLD_pGetViewport(hDev, hOldVP);
 
-    (*GLI_DRV_bUnlockDevice)();
+    GLI_DRV_g_bUnlockDevice();
 
     pstView->bIsLocked = FALSE;
     p_stDev->lWriteInProgress = 0;
@@ -686,7 +686,7 @@ BOOL GLD_bFlipDeviceWithSynchro(GLD_tdhDevice hDev_unused, enum Synchro eSynchro
         GLD_PC_vWaitFrameLimit();
     {
         void (__cdecl *pfnDrvFlip)(void) =
-            (void (__cdecl *)(void))*GLI_DRV_vFlipDeviceWithSyncro_;
+            (void (__cdecl *)(void))GLI_DRV_g_vFlipDeviceWithSyncro;
         pfnDrvFlip();
     }
 
@@ -810,7 +810,7 @@ long __cdecl GLD_PC_bRecreateDevice(GLD_tdhDevice hDev, GLD_tdpstDevice p_stDev)
         }
     }
     p_stNewDev->a7_dwPCReserved[6] = dwSavedReserved;
-    (*GLI_DRV_hChangeMode)(0, 0, 0, 0);
+    GLI_DRV_g_hChangeMode(0, 0, 0, 0);
     return 1;
 }
 
@@ -831,10 +831,10 @@ BOOL GLD_bSwapDeviceMode(short hDev, BOOL bRebuildMode)
         p_stDev->stDevAttrib.bFullScreen = 0;
 
         if (bRebuildMode == 0) {
-            (*GLI_DRV_vActivateGli)(p_stDev->stDevAttrib.hNormalModeWnd, 0);
+            GLI_DRV_g_vActivateGli(p_stDev->stDevAttrib.hNormalModeWnd, 0);
             lResult = 1;
         } else {
-            if (!(*GLI_DRV_bPrepareForGliWindowed)(p_stDev->stDevAttrib.hNormalModeWnd)) {
+            if (!GLI_DRV_g_bPrepareForGliWindowed(p_stDev->stDevAttrib.hNormalModeWnd)) {
                 g_bGLDSwapInProgress = 0;
                 return FALSE;
             }
@@ -863,10 +863,10 @@ BOOL GLD_bSwapToWindowedMode(short hDev, BOOL bRebuildMode)
         p_stDev->stDevAttrib.bFullScreen = 1;
 
         if (bRebuildMode == 0) {
-            (*GLI_DRV_vActivateGli)(p_stDev->stDevAttrib.hNormalModeWnd, 1);
+            GLI_DRV_g_vActivateGli(p_stDev->stDevAttrib.hNormalModeWnd, 1);
             lResult = 1;
         } else {
-            (*GLI_DRV_vPrepareForGliFullScreen)(p_stDev->stDevAttrib.hFullScreenModeWnd);
+            GLI_DRV_g_vPrepareForGliFullScreen(p_stDev->stDevAttrib.hFullScreenModeWnd);
             lResult = GLD_PC_bRecreateDevice(hDev, p_stDev);
         }
         g_bGLDSwapInProgress = 0;

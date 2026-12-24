@@ -124,7 +124,7 @@ void __cdecl GLI_fn_vDisplayMenuBackground(void *pvParam)
 
     pstFixVpt = (struct GLD_tdstViewportAttributes_ *)pvParam;
 
-    (*GLI_DRV_vSetClipWindow_PTR)(
+    GLI_DRV_g_vSetClipWindow(
         (float)pstFixVpt->dwClipLeftInPix,
         (float)pstFixVpt->dwClipRightInPix,
         (float)pstFixVpt->dwClipTopInPix,
@@ -156,5 +156,5 @@ void __cdecl GLI_fn_vDisplayMenuBackground(void *pvParam)
 
     GLI_fn_vComputeColorsForMenuBackground();
 
-    (*GLI_DRV_xSendElementTIToClip_TRIANGLES)(GLI_gp_stMenuBackgroundElement, GLI_BIG_GLOBALS);
+    GLI_DRV_g_xSendElementTIToClip_TRIANGLES(GLI_gp_stMenuBackgroundElement, GLI_BIG_GLOBALS);
 }

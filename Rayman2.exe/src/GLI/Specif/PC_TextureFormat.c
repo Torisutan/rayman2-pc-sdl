@@ -182,7 +182,7 @@ int __cdecl GLI_lComputeTexturesSize(void)
 
             if (p_stTex != NULL) {
                 /* 0x00504824 */
-                lTotal += (*GLI_DRV_lGetSizeOfTexture)(p_stTex);
+                lTotal += GLI_DRV_g_lGetSizeOfTexture(p_stTex);
             }
         }
     }

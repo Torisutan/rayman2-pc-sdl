@@ -282,19 +282,19 @@ void GLI_fnv_SetModeByString(char *szMode)
 /* 0x00421f90 */
 void __cdecl GLI_xClearViewingList(void)
 {
-    (*GLI_DRV_xClearViewingList)();
+    GLI_DRV_g_xClearViewingList();
 }
 
 /* 0x00421fa0 */
 void __cdecl GLI_xSendListToViewport(GLD_tdstViewportAttributes *p_stVpt)
 {
-    (*GLI_DRV_xSendListToViewport_)(p_stVpt);
+    GLI_DRV_g_xSendListToViewport(p_stVpt);
 }
 
 /* 0x00421fb0 */
 void __cdecl GLI_ClearZBufferRegion(long lXStart,long lXEnd,long lYStart,long lYEnd)
 {
-    (*GLI_DRV_vClearZBufferRegion)(lXStart, lXEnd, lYStart, lYEnd);
+    GLI_DRV_g_vClearZBufferRegion(lXStart, lXEnd, lYStart, lYEnd);
 }
 
 /* 0x00421fd0 */
@@ -304,7 +304,7 @@ void __cdecl GLI_vWrite16bBitmapToBackBuffer(void *p_vBuffer, long lPitch, long 
     /* the bitmap (vignette, 4:3) is squeezed into its 4:3 band; size and rect unchanged */
     if ( GLI_g_xSafeAreaRatio < MTH_C_ONE )
         p_vBuffer = GLI_fn_p_vSqueezeBitmapToSafeArea(p_vBuffer, lPitch, lHeight);
-    (*GLI_DRV_vWrite16bBitmapToBackBuffer)(p_vBuffer, lPitch, lHeight, lArg4, lArg5, lArg6, lArg7);
+    GLI_DRV_g_vWrite16bBitmapToBackBuffer(p_vBuffer, lPitch, lHeight, lArg4, lArg5, lArg6, lArg7);
 }
 
 /* 0x00422000 */
@@ -317,19 +317,19 @@ void __cdecl GLI_fn_vDrawMirror(int bDetected)
 int __cdecl GLI_fn_cWindowedModeIsOptimized(void)
 {
 
-    return (*GLI_DRV_bWindowedModeIsOptimized)() != 0;
+    return GLI_DRV_g_bWindowedModeIsOptimized() != 0;
 }
 
 /* 0x00422030 */
 void __cdecl GLI_fn_vOptimizedWindowedMode(void)
 {
-    (*GLI_DRV_vOptimizedWindowedMode)();
+    GLI_DRV_g_vOptimizedWindowedMode();
 }
 
 /* 0x00422040 */
 void __cdecl GLI_fn_vNonOptimizedWindowedMode(void)
 {
-    (*GLI_DRV_vNonOptimizedWindowedMode)();
+    GLI_DRV_g_vNonOptimizedWindowedMode();
 }
 
 void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize)

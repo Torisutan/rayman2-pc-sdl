@@ -341,7 +341,7 @@ long __cdecl GLI_PC_bInitDisplayModes(void)
     a3_xThreeModesArray[2].ucEnabled = 0;   /* 0x504310 */
 
     /* 0x00504850 */
-    if (!(*GLI_DRV_fnl_EnumModes)(
+    if (!GLI_DRV_g_fnl_EnumModes(
             (char *)GLI_PC_g_szEnumModesDriver, (char *)GLI_PC_g_szEnumModesDevice)) {
 
         sprintf(acTitle, "%s setup error",

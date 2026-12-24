@@ -933,7 +933,7 @@ void __cdecl GLI_vComputeTextures(void)
 /* 0x004269A0 */
 void __cdecl GLI_vUnloadTexture(void)
 {
-    (*GLI_DRV_vUnLoadTextures)();
+    GLI_DRV_g_vUnLoadTextures();
 }
 
 /* 0x004269B0 */
@@ -960,7 +960,7 @@ void __cdecl GLI_vDownLoadTexture(int bReload)
     GLI_vAllocLoadingBloc();
     FIL_fn_vInitGlobalHandleToFileInConcatFile();
     GLI_g_ulNumberOfLoadedTexture = 0;
-    (*GLI_DRV_vDownLoadTextures)(0, GLI_lGetTextureMode(), bReload);
+    GLI_DRV_g_vDownLoadTextures(0, GLI_lGetTextureMode(), bReload);
     GLI_vUnAllocLoadingBloc();
     FIL_fn_vFreeGlobalHandleToFileInConcatFile();
 }
