@@ -6,7 +6,7 @@
 
 SndBool SND_fn_bIsResourceSwitch(tduRefRes res);
 
-tduRefRes SND_fn_tdGetEffectiveResourceSwitch(tduRefRes res_switch,struct _SoundParam *par,unsigned char *pucScale_out)
+tduRefRes SND_fn_tdGetEffectiveResourceSwitch(tduRefRes res_switch,SoundParam *par,unsigned char *pucScale_out)
 {
 	tdstSwitchElement*	pSwitchElement;
 	tdstTypeSwitchMem*	pSwitchList;
@@ -303,7 +303,7 @@ SndBool SND_fn_bLoadResBinarySwitchOld(tdstBlockResourceDisk *_pBRDisk,tdstBlock
 }
 
 /* 0x0045AA00 */
-tduRefRes SND_fn_tduGetLowestResourceSwitch(tduRefRes uHighRes, struct _SoundParam *par, SndBool eval)
+tduRefRes SND_fn_tduGetLowestResourceSwitch(tduRefRes uHighRes, SoundParam *par, SndBool eval)
 {
 	unsigned char	ucScale;
 

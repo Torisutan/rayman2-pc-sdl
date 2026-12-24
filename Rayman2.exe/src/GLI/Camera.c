@@ -75,7 +75,7 @@ void __cdecl GLI_xSetViewportCamera ( GLD_tdhDevice hDevice, GLD_tdhViewport hVi
     }
 }
 
-void __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, struct GLI_tdstCamera_ **p_stCam)
+void __cdecl GLI_xGetViewportCamera(short hDevice, short hViewport, GLI_tdstCamera **p_stCam)
 {
     GLD_tdstViewportAttributes      stViewAttrib;
     GLI_tdstSpecificAttributesFor3D *p_stSpecAttrib3D;

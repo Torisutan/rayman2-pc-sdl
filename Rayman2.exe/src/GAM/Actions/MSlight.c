@@ -47,7 +47,7 @@ void __cdecl fn_vLightSavedValueSAI(MS_tdxHandleToMSLight _h_MSLight)
 static unsigned char g_bShowLight;   /* 0x004A7090 */
 
 /* 0x00407AA0 */
-struct GLI_tdstLight_ *fn_p_stMSLightGetLight(MS_tdxHandleToMSLight h_MSLight)
+GLI_tdstLight *fn_p_stMSLightGetLight(MS_tdxHandleToMSLight h_MSLight)
 {
     return(h_MSLight->p_stLight);
 }
@@ -288,12 +288,12 @@ void __cdecl fn_vMSLightSetColorRGBA(MS_tdxHandleToMSLight h_MSLight, GEO_tdxCol
     fn_vMSLightSetColor(h_MSLight, &stColor);
 }
 /* 0x004161F0 */
-struct GLI_tdstLight_ **__cdecl fn_pp_stMSLightGetLight(MS_tdxHandleToMSLight h_MSLight)
+GLI_tdstLight **__cdecl fn_pp_stMSLightGetLight(MS_tdxHandleToMSLight h_MSLight)
 {
     return(&(h_MSLight->p_stLight));
 }
 /* 0x00416200 */
-void __cdecl fn_vMSLightSetLight(MS_tdxHandleToMSLight h_MSLight, struct GLI_tdstLight_ *p_stLight)
+void __cdecl fn_vMSLightSetLight(MS_tdxHandleToMSLight h_MSLight, GLI_tdstLight *p_stLight)
 {
     h_MSLight->p_stLight = p_stLight;
 }
@@ -632,7 +632,7 @@ void __cdecl fn_vMSLightSetRLIParameter(MS_tdxHandleToMSLight hMSLight, long lNb
 }
 
 /* 0x00416DB0 */
-struct GLI_tdstLight_ *HIE_fn_hGetSuperObjectLight(HIE_tdstSuperObject *p_SuperObjPerso)
+GLI_tdstLight *HIE_fn_hGetSuperObjectLight(HIE_tdstSuperObject *p_SuperObjPerso)
 {
 	if ( HIE_fn_ulGetSuperObjectType(p_SuperObjPerso) == HIE_C_ulActor )
 	{

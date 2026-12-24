@@ -442,7 +442,7 @@ SndBool __stdcall SND_PC_fn_bCanFreeDataMidiDefault(void)                       
 long __stdcall SND_PC_fn_lGetNbVoiceWishedSxdDefault(void)                      { return 0; }  /* 0x00454F30 */
 
 /* 0x00454F40 */
-SND_tdxHandle SND_CALL SND_fn_lPlaySxd(tduRefRes res,struct _SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
+SND_tdxHandle SND_CALL SND_fn_lPlaySxd(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
     if (SND_M_g_pfnPlaySxd == NULL) DebugBreak();
     return SND_M_g_pfnPlaySxd(res, par, prio, fn_callback, par_callback);
@@ -458,7 +458,7 @@ SND_tdxHandle __stdcall SND_PC_fn_lPlayCDDefault(long a, long b, long c, long d,
 
 SND_tdxHandle __stdcall SND_PC_fn_lPlayTransitionMidiDefault(long a, long b, long c, long d, long e) { (void)a; (void)b; (void)c; (void)d; (void)e; return -1; }  /* 0x00454F80 */
 
-SndBool SND_CALL SND_fn_bSetParamSxd(SND_tdxHandle voice, struct _SoundParam *par)
+SndBool SND_CALL SND_fn_bSetParamSxd(SND_tdxHandle voice, SoundParam *par)
 {
     if (g_pfn_SND_SetParamSxd == NULL) DebugBreak();
     return g_pfn_SND_SetParamSxd(voice, par);
@@ -800,7 +800,7 @@ SndBool SND_CALL SND_fn_bLoadResBinaryMidi(tdstBlockResourceDisk *disk, tdstBloc
     return g_pfn_SND_LoadResBinaryMidi_s(disk, mem, pData);
 }
 
-SndBool SND_CALL SND_fn_bSetParamMidi(SND_tdxHandle voice, struct _SoundParam *par)
+SndBool SND_CALL SND_fn_bSetParamMidi(SND_tdxHandle voice, SoundParam *par)
 {
     if (g_pfn_SND_SetParamMidi == NULL) DebugBreak();
     return g_pfn_SND_SetParamMidi(voice, par);
@@ -819,7 +819,7 @@ int SND_CALL SND_fn_iInitMidi(SND_tdstInitStruct *pInitStruct)
 }
 
 /* 0x00455580 */
-SND_tdxHandle SND_CALL SND_fn_lPlayMidi(tduRefRes res,struct _SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
+SND_tdxHandle SND_CALL SND_fn_lPlayMidi(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)
 {
     if (SND_M_g_pfnPlayMidi == NULL) DebugBreak();
     return SND_M_g_pfnPlayMidi(res, par, prio, fn_callback, par_callback);
@@ -882,13 +882,13 @@ void SND_CALL SND_fn_vSynchroMidi(void)
 }
 
 SND_tdxHandle SND_CALL SND_fn_lPlayTransitionMidi(tduRefRes FirstRes, tduRefRes NextRes, SND_td_pfn_vSoundCallback transition_callback,
-                                          SND_tdxHandle param_callback, struct _SoundParam *par)
+                                          SND_tdxHandle param_callback, SoundParam *par)
 {
     if (g_pfn_SND_PlayTransitionMidi_s == NULL) DebugBreak();
     return g_pfn_SND_PlayTransitionMidi_s(FirstRes, NextRes, transition_callback, param_callback, par);
 }
 
-SndBool SND_CALL SND_fn_bSetParamTransitionMidi(SND_tdxHandle voice, struct _SoundParam *par)
+SndBool SND_CALL SND_fn_bSetParamTransitionMidi(SND_tdxHandle voice, SoundParam *par)
 {
     if (g_pfn_SND_SetParamTransitionMidi_s == NULL) DebugBreak();
     return g_pfn_SND_SetParamTransitionMidi_s(voice, par);

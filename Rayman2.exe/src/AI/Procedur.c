@@ -900,7 +900,7 @@ tdstNodeInterpret *__cdecl fn_p_stHitPointsProcedure(HIE_tdstSuperObject *p_Supe
 
 /* 0x00467E80 */
 tdstNodeInterpret *__cdecl fn_p_stSetHitPoints(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, struct tdstEngineObject_ *p_stObject)
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject)
 {
 	tdstGetSetParam stParam;
 	unsigned char ucValue;
@@ -914,7 +914,7 @@ tdstNodeInterpret *__cdecl fn_p_stSetHitPoints(
 
 /* 0x00467EE0 */
 tdstNodeInterpret *__cdecl fn_p_stAddHitPoints(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, struct tdstEngineObject_ *p_stObject)
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject)
 {
 	tdstGetSetParam stParam;
 	unsigned char ucValue;
@@ -929,7 +929,7 @@ tdstNodeInterpret *__cdecl fn_p_stAddHitPoints(
 
 /* 0x00467F40 */
 tdstNodeInterpret *__cdecl fn_p_stSubHitPoints(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, struct tdstEngineObject_ *p_stObject)
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject)
 {
 	tdstGetSetParam stParam;
 	unsigned char ucValue;
@@ -990,7 +990,7 @@ tdstNodeInterpret *__cdecl fn_p_stHitPointsMaxProcedure(HIE_tdstSuperObject *p_S
 
 /* 0x00468060 */
 tdstNodeInterpret *__cdecl fn_p_stSetHitPointsMax(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, struct tdstEngineObject_ *p_stObject)
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject)
 {
 	tdstGetSetParam stParam;
 	unsigned char ucValue;
@@ -1004,7 +1004,7 @@ tdstNodeInterpret *__cdecl fn_p_stSetHitPointsMax(
 
 /* 0x004680C0 */
 tdstNodeInterpret *__cdecl fn_p_stAddHitPointsMax(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, struct tdstEngineObject_ *p_stObject)
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject)
 {
 	tdstGetSetParam stParam;
 	unsigned char ucValue;
@@ -1020,7 +1020,7 @@ tdstNodeInterpret *__cdecl fn_p_stAddHitPointsMax(
 
 /* 0x00468120 */
 tdstNodeInterpret *__cdecl fn_p_stSubHitPointsMax(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, struct tdstEngineObject_ *p_stObject)
+    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject)
 {
 	tdstGetSetParam stParam;
 	unsigned char ucValue;

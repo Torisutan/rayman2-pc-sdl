@@ -45,12 +45,12 @@ void fn_vDynamSetDynamics(MS_tdxHandleToDynam h_Dynam,struct DNM_stDynamics *p_s
 	h_Dynam->p_stDynamics = p_stDynam;
 }
 
-struct DNM_stParsingDatas *fn_p_stDynamGetParsingDatas(MS_tdxHandleToDynam h_Dynam)
+DNM_tdstParsingDatas *fn_p_stDynamGetParsingDatas(MS_tdxHandleToDynam h_Dynam)
 {
 	return(h_Dynam->p_stParsingDatas);
 }
 
-void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,struct DNM_stParsingDatas *p_stParsingDatas)
+void fn_vDynamSetParsingDatas(MS_tdxHandleToDynam h_Dynam,DNM_tdstParsingDatas *p_stParsingDatas)
 {
 	h_Dynam->p_stParsingDatas = p_stParsingDatas;
 }

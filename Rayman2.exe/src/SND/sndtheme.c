@@ -364,7 +364,7 @@ SndBool SND_fn_bLoadResBinaryTheme(tdstBlockResourceDisk *_pBRDisk,tdstBlockReso
     return TRUE;
 }
 
-void raj_soundparam_theme(active_theme* theme,struct _SoundParam* par)
+void raj_soundparam_theme(active_theme* theme,SoundParam* par)
 {
 	int size;
 
@@ -397,7 +397,7 @@ void raj_soundparam_theme(active_theme* theme,struct _SoundParam* par)
 }
 
 /* 0x00459950 */
-SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct _SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
+SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
 {
 	tdstTypeThemeMem   *pstThemeRes;
 	SoundParam		*pstSoundPar;
@@ -484,7 +484,7 @@ SND_tdxHandle SND_fn_lPlayTheme(long canal,tduRefRes theme_res,struct _SoundPara
 		return C_PLAY_FAILED;
 }
 
-SndBool SND_CALL SND_fn_bSetParamTheme(SND_tdxHandle canal,struct _SoundParam* par)
+SndBool SND_CALL SND_fn_bSetParamTheme(SND_tdxHandle canal,SoundParam* par)
 {
     SoundParam *pstSoundPar;
 	active_theme *pTheme;

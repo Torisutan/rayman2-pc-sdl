@@ -93,8 +93,8 @@ static SndBool g_iInitCD;
 
 #define SND_C_NB_ZONE_MAX		10
 
-void __cdecl SND_fn_vCopySoundParam(struct _SoundParam *_pDest,
-                                    struct _SoundParam *_pSrc)
+void __cdecl SND_fn_vCopySoundParam(SoundParam *_pDest,
+                                    SoundParam *_pSrc)
 {
     memcpy(_pDest, _pSrc, SND_M_lGetSizeOfSoundParam(_pSrc));
 }
@@ -478,7 +478,7 @@ void __cdecl SND_fn_vInitRangeSplit(tdstRangeSplitMem *pRange)
 }
 
 /* 0x00457BF0 */
-void *__cdecl SND_PC_fn_lPlaySplit(tduRefRes res,struct _SoundParam *par,long prio,void *fn_callback,SND_tdxHandle par_callback,SndBool *valid)
+SND_tdxHandle SND_PC_fn_lPlaySplit(tduRefRes res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
 {
 	SND_tdstIndexedRequest	*pReq;
 	int		iNbMatch;
@@ -489,9 +489,9 @@ void *__cdecl SND_PC_fn_lPlaySplit(tduRefRes res,struct _SoundParam *par,long pr
 	if ((iNbMatch==0) && !res.pstPtr->uRes.stSplit.bStayActive)
 	{
 		SND_PC_fn_vReleaseIndexedRequest(pReq);
-		return (void *)-1;
+		return C_PLAY_FAILED;
 	}
-	return (void *)pReq;
+	return (SND_tdxHandle)pReq;
 }
 
 /* 0x00457C40 */
@@ -623,7 +623,7 @@ void SND_fn_vSetDopplerFactorSnd(SndReal factor)
     SND_fn_vSetDopplerFactorSxd(factor);
 }
 
-SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,struct _SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
+SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
 {
 	SND_tdxHandle voice_sxd;
 	SND_tdxHandle pre_voice_snd;
@@ -655,16 +655,16 @@ SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,struct _SoundParam* par,long prio,SN
 		voice_sxd = SND_fn_lPlaySeq(res, par, prio, fn_callback, par_callback, &((voice_description*)pre_voice_snd)->bValid);
 		break;
 	case TYPE_SPLIT:
-		voice_sxd = (SND_tdxHandle)SND_PC_fn_lPlaySplit(res, par, prio, (void *)fn_callback, par_callback, &((voice_description*)pre_voice_snd)->bValid);
+		voice_sxd = SND_PC_fn_lPlaySplit(res, par, prio, fn_callback, par_callback, &((voice_description*)pre_voice_snd)->bValid);
 		break;
 	case TYPE_THEME:
 		voice_sxd = SND_fn_lPlayTheme(C_PLAY_FAILED, res, par, prio, fn_callback, par_callback, &((voice_description*)pre_voice_snd)->bValid);
 		break;
 	case TYPE_RANDOM:
-		voice_sxd = SND_fn_lPlayRandom(res, par, prio, (void *)fn_callback, par_callback);
+		voice_sxd = SND_fn_lPlayRandom(res, par, prio, fn_callback, par_callback);
 		break;
 	case TYPE_SWITCH:
-		voice_sxd = SND_fn_lPlaySwitch(res, par, prio, (void *)fn_callback, par_callback);
+		voice_sxd = SND_fn_lPlaySwitch(res, par, prio, fn_callback, par_callback);
 		break;
 	case TYPE_THEME_OLD:
 	case TYPE_SWITCH_OLD:
@@ -828,7 +828,7 @@ void __cdecl SND_fn_vSetMicroParamSnd(SND_tdxHandle sndId, MicroParam *par)
     SND_fn_vSetMicroParamSxd(sndId, par);
 }
 
-SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,struct _SoundParam* par)
+SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par)
 {
     SND_tdxHandle voice_sxd;
     SND_tdxHandle pre_voice_snd;
@@ -860,7 +860,7 @@ SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND
     return associe_snd(pre_voice_snd,voice_sxd,FirstRes,0,NULL,TRUE);
 }
 
-SndBool SND_fn_bSetParamTransitionSnd(SND_tdxHandle voice,struct _SoundParam *par)
+SndBool SND_fn_bSetParamTransitionSnd(SND_tdxHandle voice,SoundParam *par)
 {
     SndBool ret;
 
@@ -1079,7 +1079,7 @@ void __cdecl SND_fn_vSynchroSnd(void)
 #endif
 }
 
-tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, struct _SoundParam *par, SndBool eval)
+tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, SoundParam *par, SndBool eval)
 {
 	if (uHighRes.pstPtr==SND_C_RES_FANTOME_PTR) return uHighRes;
 

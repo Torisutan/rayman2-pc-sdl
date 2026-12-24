@@ -55,12 +55,12 @@ void __cdecl GLI_PC_fn_vBlendLightAlpha(void);
 #include "ISI/Specif/PC_Func.h"
 
 /* 0x00487850 */
-MTH_tdxReal	GLI_fn_xFogGetFar(struct GLI_tdstLight_ *p_stLight)
+MTH_tdxReal	GLI_fn_xFogGetFar(GLI_tdstLight *p_stLight)
 {
 	return p_stLight->xFar;
 }
 
-long __cdecl GLI_lGetLightType(struct GLI_tdstLight_ *p_stLight)
+long __cdecl GLI_lGetLightType(GLI_tdstLight *p_stLight)
 {
   return( p_stLight->lTypeOfLight );
 }
@@ -115,7 +115,7 @@ unsigned char __cdecl GLI_bDoesLightAffectBV(struct GLI_tdstLight_ *p_stLight, M
 }
 
 void __cdecl GLI_vAddLightToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt,
-                                     struct GLI_tdstLight_ *p_stLight)
+                                     GLI_tdstLight *p_stLight)
 {
 	if( gs_CurrentNumberOfLightInViewport == C_lMaxLightInViewport )
 	{
@@ -148,7 +148,7 @@ void __cdecl GLI_xSetViewportLightsOnOff(unsigned char bOnOff)
     }
 }
 
-void __cdecl GLI_xCreateLight(struct GLI_tdstLight_ **h_stLight, long lTypeOfLight)
+void __cdecl GLI_xCreateLight(GLI_tdstLight **h_stLight, long lTypeOfLight)
 {
 	GEO_M_CPAMalloc(*h_stLight,struct GLI_tdstLight_ *,sizeof ( struct GLI_tdstLight_) ,E_uwGEONotEnoughtMemory );
 
@@ -213,46 +213,46 @@ void GLI_vSpecularOff()
 {
 }
 
-void __cdecl GLI_xSetLightState(struct GLI_tdstLight_ *p_stLight, long b_lOnOff)   /* 0x00426F40 */
+void __cdecl GLI_xSetLightState(GLI_tdstLight *p_stLight, long b_lOnOff)   /* 0x00426F40 */
 {
     p_stLight->b_lOnOff = b_lOnOff;
 }
 
-void __cdecl GLI_xGetLightState(struct GLI_tdstLight_ *p_stLight, long *pb_lOnOff) /* 0x00426F50 */
+void __cdecl GLI_xGetLightState(GLI_tdstLight *p_stLight, long *pb_lOnOff) /* 0x00426F50 */
 {
     *pb_lOnOff = p_stLight->b_lOnOff;
 }
 
-void __cdecl GLI_xSetLightColor(struct GLI_tdstLight_ *p_stLight, struct GEO_tdstColor_ *p_stColor) /* 0x00426F60 */
+void __cdecl GLI_xSetLightColor(GLI_tdstLight *p_stLight, struct GEO_tdstColor_ *p_stColor) /* 0x00426F60 */
 {
     p_stLight->stColor = *p_stColor;
 }
 
-void __cdecl GLI_xGetLightColor(struct GLI_tdstLight_ *p_stLight, struct GEO_tdstColor_ *p_stColor)
+void __cdecl GLI_xGetLightColor(GLI_tdstLight *p_stLight, struct GEO_tdstColor_ *p_stColor)
 {
 
     *p_stColor = p_stLight->stColor;
 }
 
-void __cdecl GLI_xSetLightMatrix(struct GLI_tdstLight_ *p_stLight, POS_tdstCompletePosition *p_stMatrix) /* 0x00426FC0 */
+void __cdecl GLI_xSetLightMatrix(GLI_tdstLight *p_stLight, POS_tdstCompletePosition *p_stMatrix) /* 0x00426FC0 */
 {
 
     p_stLight->stMatrix = *p_stMatrix;
 }
 
-void __cdecl GLI_vSetLightNearFar(struct GLI_tdstLight_ *p_stLight, MTH_tdxReal xNear, MTH_tdxReal xFar) /* 0x00426FE0 */
+void __cdecl GLI_vSetLightNearFar(GLI_tdstLight *p_stLight, MTH_tdxReal xNear, MTH_tdxReal xFar) /* 0x00426FE0 */
 {
     p_stLight->xNear = xNear;
     p_stLight->xFar = xFar;
 }
 
-void __cdecl GLI_vGetLightNearFar(struct GLI_tdstLight_ *p_stLight, MTH_tdxReal *p_xNear, MTH_tdxReal *p_xFar) /* 0x00427000 */
+void __cdecl GLI_vGetLightNearFar(GLI_tdstLight *p_stLight, MTH_tdxReal *p_xNear, MTH_tdxReal *p_xFar) /* 0x00427000 */
 {
     *p_xNear = p_stLight->xNear;
     *p_xFar  = p_stLight->xFar;
 }
 
-void __cdecl GLI_vSetLightAlphas(struct GLI_tdstLight_ *p_stLight, MTH_tdxReal xLittleAlpha, MTH_tdxReal xBigAlpha) /* 0x00427020 */
+void __cdecl GLI_vSetLightAlphas(GLI_tdstLight *p_stLight, MTH_tdxReal xLittleAlpha, MTH_tdxReal xBigAlpha) /* 0x00427020 */
 {
     p_stLight->xLittleAlpha = xLittleAlpha;
     p_stLight->xBigAlpha = xBigAlpha;
@@ -266,13 +266,13 @@ void __cdecl GLI_vGetLightAlphas(struct GLI_tdstLight_ *p_stLight, MTH_tdxReal *
     *p_xBigAlpha    = p_stLight->xBigAlpha;
 }
 
-void __cdecl GLI_vSetLightType(struct GLI_tdstLight_ *p_stLight, long lNewType) /* 0x00427080 */
+void __cdecl GLI_vSetLightType(GLI_tdstLight *p_stLight, long lNewType) /* 0x00427080 */
 {
 
     p_stLight->lTypeOfLight = lNewType;
 }
 
-void __cdecl GLI_xGetLightBackgroundColor(struct GLI_tdstLight_ *p_stLight, struct GEO_tdstColor_ *p_stColor)
+void __cdecl GLI_xGetLightBackgroundColor(GLI_tdstLight *p_stLight, struct GEO_tdstColor_ *p_stColor)
 {
 	*p_stColor = p_stLight->stBackgroundColor;
 	return;
@@ -288,22 +288,22 @@ void __cdecl GLI_vSetObjectLighted(struct GLI_tdstLight_ *p_stLight, unsigned ch
     p_stLight->ucObjectLighted = ucObjectLighted;
 }
 
-float __cdecl GLI_fn_xFogGetNear(struct GLI_tdstLight_ *p_stLight)       /* 0x004270E0 */
+float __cdecl GLI_fn_xFogGetNear(GLI_tdstLight *p_stLight)       /* 0x004270E0 */
 {
     return p_stLight->xNear;
 }
 
-float __cdecl GLI_fn_xFogGetInfinite(struct GLI_tdstLight_ *p_stLight)   /* 0x004270F0 */
+float __cdecl GLI_fn_xFogGetInfinite(GLI_tdstLight *p_stLight)   /* 0x004270F0 */
 {
     return p_stLight->xLittleAlpha;
 }
 
-float __cdecl GLI_fn_xFogGetBlendNear(struct GLI_tdstLight_ *p_stLight)  /* 0x00427100 */
+float __cdecl GLI_fn_xFogGetBlendNear(GLI_tdstLight *p_stLight)  /* 0x00427100 */
 {
     return p_stLight->xBigAlpha;
 }
 
-float __cdecl GLI_fn_xFogGetBlendFar(struct GLI_tdstLight_ *p_stLight)   /* 0x00427110 */
+float __cdecl GLI_fn_xFogGetBlendFar(GLI_tdstLight *p_stLight)   /* 0x00427110 */
 {
     return p_stLight->xIntensity_Min;
 }

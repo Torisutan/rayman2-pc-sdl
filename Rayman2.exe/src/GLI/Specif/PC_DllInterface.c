@@ -338,7 +338,7 @@ void __cdecl GLI_xClearViewingList(void)
 }
 
 /* 0x00421fa0 */
-void __cdecl GLI_xSendListToViewport(struct GLD_tdstViewportAttributes_ *p_stVpt)
+void __cdecl GLI_xSendListToViewport(GLD_tdstViewportAttributes *p_stVpt)
 {
     (*GLI_DRV_xSendListToViewport_)(p_stVpt);
 }

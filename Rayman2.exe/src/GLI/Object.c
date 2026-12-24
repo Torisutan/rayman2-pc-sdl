@@ -232,8 +232,8 @@ void __cdecl GLI_ComputeClippingMask(struct GLI_tdstInternalGlobalValuesFor3dEng
 /* 0x0042A8C0 */
 void __cdecl GLI_xSendObjectToViewport(
     GLD_tdstViewportAttributes        *p_stVpt,
-    struct GEO_tdstGeometricObject_   *p_stObj,
-    struct GLI_tdstLight_             *p_stLight,
+    GEO_tdstGeometricObject   *p_stObj,
+    GLI_tdstLight             *p_stLight,
     long                               lDrawModeMask)
 {
     struct GLI_tdstLight_ stAmbientLight;

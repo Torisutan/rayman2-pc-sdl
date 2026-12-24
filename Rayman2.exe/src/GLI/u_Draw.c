@@ -537,7 +537,7 @@ int GLI_vDrawWorldPlanarSprite(MTH3D_tdstVector *pPosition,
                                void *pVisualMaterial,
                                MTH_tdxReal fscaleX,
                                MTH_tdxReal fscaleY,
-                               struct GLD_tdstViewportAttributes_ *_p_stViewport,
+                               GLD_tdstViewportAttributes *_p_stViewport,
                                unsigned long AnimTime)
 {
     GLI_tdstCamera *p_stCam;
@@ -598,7 +598,7 @@ int GLI_vDrawWorldOrthoPlanarSprite(MTH3D_tdstVector *pPosition,
                                     void *pVisualMaterial,
                                     MTH_tdxReal fscaleX,
                                     MTH_tdxReal fscaleY,
-                                    struct GLD_tdstViewportAttributes_ *_p_stViewport,
+                                    GLD_tdstViewportAttributes *_p_stViewport,
                                     unsigned long AnimTime,
                                     MTH3D_tdstVector *p_stV1,
                                     MTH3D_tdstVector *p_stV2,
@@ -753,7 +753,7 @@ unsigned char __cdecl fn_bDisplaySky(void *hCamSector, void *hCamera, void *p_st
     return 1;
 }
 
-void GLI_vDisplayWorldTriangle(struct GLD_tdstViewportAttributes_ *_p_stViewport,
+void GLI_vDisplayWorldTriangle(GLD_tdstViewportAttributes *_p_stViewport,
                                float c[3][3],
                                float uvs[3][2],
                                void *pVisualMaterial)
