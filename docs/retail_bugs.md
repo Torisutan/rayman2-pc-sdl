@@ -5,7 +5,7 @@ the original binary that this decompilation keeps so the build stays byte-identi
 belong after the match (a source port fixes them in its own tree). Source of each row: a
 comment `RETAIL BUG: ...` at the given file:line.
 
-54 entries.
+55 entries.
 
 module | function | retail address | file:line | note
 ---|---|---|---|---
@@ -30,7 +30,7 @@ Rayman2.exe | FIL_PC_fn_bDestroyFileOrDirectory | 0x00493CC0 | Rayman2/src/FIL/S
 Rayman2.exe | fn_vComputeTempDataPath | 0x00492860 | Rayman2/src/FIL/Specif/PC_File.c:225 | RETAIL BUG: buf[len-1] is read with no empty-string guard; when GetTempPathA fails (len 0) it reads the byte before the buffer; kept until match.
 Rayman2.exe | GAM_fn_vReadUbiIniFileForGame | 0x00405A30 | Rayman2/src/GAM/Basic.c:1132 | RETAIL BUG: the ParticuleRate / SoundOnHD / Complete reads pass nSize MAX_PATH (260) for the 256-byte szValue; an ubi.ini value of 256..259 chars overruns the stack buffer; kept until match.
 Rayman2.exe | GAM_PC_fn_szFormatSaveSlotDate | 0x00410DB0 | Rayman2/src/GAM/GamSave.c:495 | RETAIL BUG: the date is formatted into the stack buffer szDir and szDir is returned (0x410DB0): a dangling pointer. Harmless in practice, the sole caller (fn_p_stNamesFunc GetSlotDate) strncpy's it at once; kept until match.
-Rayman2.exe | fn_vEngine | 0x0040ADA0 | Rayman2/src/GAM/GameEng.c:837 | RETAIL BUG: the magnet gate tests stack garbage, so magnets are treated or skipped at random; every engine frame; kept until match.
+Rayman2.exe | fn_vEngine | 0x0040ADA0 | Rayman2/src/GAM/GameEng.c:828 | RETAIL BUG: the magnet gate tests stack garbage, so magnets are treated or skipped at random; every engine frame; kept until match.
 Rayman2.exe | GAM_PC_fn_vCreateEngineThread | 0x00401510 | Rayman2/src/GAM/GameITF.c:1230 | Retail bug kept: a thread handle is passed to the process-priority API (the call fails, priority unchanged).
 Rayman2.exe | fn_vUpdateFrameMatrix | 0x0041A610 | Rayman2/src/GAM/PlayAnim/a3x_intn.c:456 | RETAIL BUG (kept): SEB_xTypeHierarchized is 0x0800 and ACP_tdxBool one byte, the cast always gives 0 and the interpolation with hierarchy is never used.
 Rayman2.exe | fn_v_InitInterpol | 0x00406820 | Rayman2/src/GAM/PlayAnim/a3x_mem.c:124 | The 72-char message overflows it on the zero-count path (broken Game.dsc only): a retail bug, kept.
@@ -61,5 +61,6 @@ Rayman2.exe | MGT_fn_bMorphMagnetModif | 0x004417A0 | Rayman2/src/MGT/MGTMain.c:
 Rayman2.exe | MGT_fn_bMorphMagnetModif | 0x004417A0 | Rayman2/src/MGT/MGTMain.c:667 | RETAIL BUG, kept: not set when the magnet is inactive
 Rayman2.exe | MGT_fn_bMorphMagnetModif | 0x004417A0 | Rayman2/src/MGT/MGTMain.c:739 | RETAIL BUG, kept: never read, the loop takes p_stPosition
 Rayman2.exe | (file level) | 0x0044F530 | Rayman2/src/MMG/Specif/PC_DscFile.c:158 | lMode 0 is not reached by any caller: retail skips the path build there and opens an uninitialised buffer, so the C here is not defined for it (RETAIL BUG: lMode 0 opens a path from an unset stack buffer; latent, no caller passes 0; kept until match). Caller: SNA_fn_vOpenDscFileForReading (this file, EXACT wrapper, passes lMode = its ulArg); SNA_fn_vOpenDscFileForReading is called with 1 from f...
+Rayman2.exe | MOR_fn_xCopyGeometricObjectForMorph | 0x004440D0 | Rayman2/src/MOR/u_morph.c:693 | RETAIL BUG: 0xC bytes are allocated and copied (iOS too), the size of one cone; the element GEO_tdstElementCones has 8 (both ports allocate 8), so 4 bytes behind it are read; every morph copy of an object with cones; kept until match.
 Rayman2.exe | SND_fn_vEnterCriticalSectionThreadSnd_ | 0x00454AD0 | Rayman2/src/SND/SndThrd.c:177 | NULL mutex handle reports E_uwSndThreadMultiThreadDetectedError(0x1C) passing the (still uninitialized) stack buffer — transcribed faithfully (RETAIL BUG: the error report gets an unset string; only when the sound mutex was never created; kept until match); a failed wait calls GetLastError() (result discarded by retail), formats the last recorded lock site and reports E_uwSndThreadDeadLockError...
 WAVMWBVR.dll | SND_pc_fn_ulWaveOutThread | 0x100093C0 | SndWav/src/sndwave.c:1041 | RETAIL BUG (kept): the second index is not wrapped, i can pass the end of the array

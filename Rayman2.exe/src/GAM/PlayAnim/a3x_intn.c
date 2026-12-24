@@ -448,9 +448,12 @@ MTH3D_tdstVector *__cdecl fn_p_stGetLinearSpeedVector(tdstAnim3d *_p_stAnim3d, u
 
     p_stCurrentOnlyFrame = &p_stOnlyFrames[p_stCurrentA3dGENERAL->uwNumOfFirstOnlyFrame + _uwFrame];
 
-    if (p_stCurrentOnlyFrame->uwNumOfSpeedVector == SEB_Invalid)
+    if (p_stCurrentOnlyFrame->uwNumOfSpeedVector == SEB_Invalid) {
         return NULL;
-    return (MTH3D_tdstVector *) &p_a3_xVectors[p_stCurrentOnlyFrame->uwNumOfSpeedVector];
+    }
+    else {
+        return (MTH3D_tdstVector *) &p_a3_xVectors[p_stCurrentOnlyFrame->uwNumOfSpeedVector];
+    }
 }
 
 MTH3D_tdstMatrix *__cdecl fn_p_stGetAngularSpeedMatrix(tdstAnim3d *_p_stAnim3d, unsigned short _uwFrame,

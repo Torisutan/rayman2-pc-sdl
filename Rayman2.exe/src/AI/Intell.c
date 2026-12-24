@@ -139,11 +139,25 @@ tdstNodeInterpret *__cdecl fn_p_stEvalField(
 tdstNodeInterpret *__cdecl fn_p_stEvalDsgVarRef(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
-    unsigned char ucId = (unsigned char)M_ucVarIdInterpret(p_stTree);
+  unsigned char ucId=(unsigned char) M_ucVarIdInterpret(p_stTree);
 
-    (void)fn_ucGetDsgVar(ucId, 0, AI_M_stGetMindOfSuperObj(p_SuperObjPerso), p_stValue);
+  if (fn_ucGetDsgVar(ucId,0,AI_M_stGetMindOfSuperObj(p_SuperObjPerso),p_stValue) == C_INVALID_GET)
+  {
+#if defined(__DEBUG_AI__)
+	fn_vTestGetDsgVarOrField(0,ucId,0,(tdeFieldId) 0,p_SuperObjPerso ,p_stValue);
+#endif
+  }
 
-    return ++p_stTree;
+#if defined(ACTIVE_AIDEBUG)
+  AIDebug_M_SetDsgVar
+	  (
+	   AI_M_stGetMindOfSuperObj(p_SuperObjPerso),
+	   p_stValue,
+	   p_stTree
+	  );
+#endif
+
+  return(++p_stTree);
 }
 
 /* 0x00480430 */

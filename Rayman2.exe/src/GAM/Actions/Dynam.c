@@ -179,14 +179,24 @@ void __cdecl fn_vDynamFree(struct tdstEngineObject_ *p_stObject)
     M_GameFreeInHLM(p_stObject->h_Dynam);
 }
 
-void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, tdeObjectTreeInit eObjIniType)
+void fn_vDynamInit(struct tdstEngineObject_ *p_stObject,enum tdeObjectTreeInit_ eObjectInit)
 {
+	switch(eObjectInit)
+	{
+	case OTI_PlayerDead:
+	case OTI_ReinitTheMap:
 
-    if (eObjIniType >= 0 && eObjIniType <= 4)
-    {
-        DNM_fn_vInitBaseMechanic (p_stObject->h_Dynam->p_stDynamics);
-        memset(p_stObject->h_Dynam->p_stParsingDatas,0,sizeof(struct DNM_stParsingDatas));
-    }
+	case OTI_LoadSavedGame:
+	case OTI_MapLoaded:
+	case OTI_WhenGameStart:
+		DNM_fn_vInitBaseMechanic (p_stObject->h_Dynam->p_stDynamics);
+		memset(p_stObject->h_Dynam->p_stParsingDatas,0,sizeof(struct DNM_stParsingDatas));
+		break;
+
+	case OTI_AlwaysCreated:
+		break;
+
+	}
 }
 
 void __cdecl fn_vDynamDesinit(struct tdstEngineObject_ *p_stObject, enum tdeObjectTreeInit_ eObjectInit)

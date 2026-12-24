@@ -30,6 +30,7 @@
 #include "AI/ActConst.h"
 #include "AI/ActTable.h"
 #include "AI/StrIntel.h"
+#include "AI/List.h"
 #include "AI/ConvVar.h"
 #include "SAI/SAI.h"
 #include "GAM.h"
@@ -335,12 +336,10 @@ void __cdecl fn_vReinitDesignerVariablesWithFlags(AI_tdstMind *p_stMind, tdeObje
 
                 if (eDsgVarType == eDsgVarType_List)
                 {
+                    tdstList *p_stDstList=(tdstList*) ( (char*) (ptrDst+M_GetDsgVarOffset(p_stMind,ucVarId)) );
+                    tdstList *p_stSrcList=(tdstList*) ( (char*) (ptrSrc+M_GetDsgVarOffset(p_stMind,ucVarId)) );
 
-                    char *p_cDstList = ptrDst + M_GetDsgVarOffset(p_stMind, ucVarId);
-                    char *p_cSrcList = ptrSrc + M_GetDsgVarOffset(p_stMind, ucVarId);
-
-                    p_cDstList[0] = 0;
-                    p_cDstList[1] = p_cSrcList[1];
+                    M_InitList(p_stDstList,M_ucGetMaxSizeOfList(p_stSrcList));
                 }
 
                 else

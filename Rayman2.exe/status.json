@@ -5796,6 +5796,13 @@
 "verdict": "EXACT"
 },
 {
+"addr": "0x0041EAD0",
+"name": "GEO_p_stAllocElementCones",
+"src": "src/GEO/Element.c",
+"len": 515,
+"verdict": "EXACT"
+},
+{
 "addr": "0x0041ECE0",
 "name": "GEO_vSetPointsOfIndexedCone",
 "src": "src/GEO/Element.c",

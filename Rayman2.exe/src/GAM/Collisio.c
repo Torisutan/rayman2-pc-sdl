@@ -70,80 +70,93 @@ long __cdecl COL_lHaveITakeSThgIntoTheMug(DNM_tdstMecObstacle *_a_stResultObstac
                                           POS_tdstCompletePosition *_p_stStartPosition,
                                           POS_tdstCompletePosition *_p_stEndPosition)
 {
-    static MTH_tdxReal xSlideCoef   = MTH_C_ZERO;
-    static MTH_tdxReal xReboundCoef = MTH_C_ZERO;
+   static MTH_tdxReal xSlideCoef   = MTH_C_ZERO;
+   static MTH_tdxReal xReboundCoef = MTH_C_ZERO;
 
-    ACP_tdxIndex i;
-    long lResult = 0;
-    long lParameter2 = 0;
+   ACP_tdxIndex               i;
+   MTH3D_tdstVector *         p_stAxis = DNM_M_p_stObstacleGetNorm(& _a_stResultObstacle [0]);
+   MTH3D_tdstVector           stDummy;
+   long                       lResult = 0;
+   long						  lParameter2 = 0;
 
-    if (g_ucIsEdInGhostMode && CAM_fn_bSuperObjectIsACamera(_p_stSupObj))
-    {
-        DNM_M_eObstacleSetType(&_a_stResultObstacle[0], 0);
-        return 0;
-    }
+   DNM_tdxHandleToMecMatCharacteristics hCollidedMechanicMaterial;
+   DNM_tdstMecMatCharacteristics *p_stMechanicMaterial;
 
-    if (M_GetMSHandle (_p_stSupObj , CollSet) && CS_fn_hGetZdxList (C_ucTypeZdm , _p_stSupObj))
-    {
-        DNM_tdstMecObstacle *p_stCurrentResultObstacle;
+   MTH3D_M_vSetVectorElements(&stDummy,MTH_C_ZERO,MTH_C_ZERO,MTH_M_xConstFloatToReal(0.1f));
 
-        COL_g_stCollisionCaseReal = (COL_tdstCollisionCase *)_a_stResultObstacle;
-        COL_g_lNbElementsInTable  = 0;
+   if(g_ucIsEdInGhostMode && CAM_fn_bSuperObjectIsACamera(_p_stSupObj))
+   {
 
-        COL_fn_vNewStaticCollisionForCharacter (_p_stSupObj, fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_p_stSupObj,SectInfo)), _p_stStartPosition, _p_stEndPosition);
+	  DNM_M_eObstacleSetType(& _a_stResultObstacle [0] ,0);
+	  return 0;
+   }
 
-        for (i = 0, p_stCurrentResultObstacle = _a_stResultObstacle;
-             i < COL_g_lNbElementsInTable;
-             i++, p_stCurrentResultObstacle++)
-        {
-            lParameter2 = ((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->sParameter2;
+   if (M_GetMSHandle (_p_stSupObj , CollSet) && CS_fn_hGetZdxList (C_ucTypeZdm , _p_stSupObj))
+   {
 
-            if ((lParameter2 & 0x1) == C_wMobileObject)
-                {
-                   HIE_tdxHandleToSuperObject hSOInCollision;
+			DNM_tdstMecObstacle *p_stCurrentResultObstacle;
 
-                   hSOInCollision = (HIE_tdxHandleToSuperObject)((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->p_vParameter1;
-                   DNM_M_eObstacleSetType(p_stCurrentResultObstacle, DNM_ObsType_Mobile);
+		COL_g_stCollisionCaseReal = (COL_tdstCollisionCase *)_a_stResultObstacle;
 
-                }
-            else
-                DNM_M_eObstacleSetType(p_stCurrentResultObstacle, DNM_ObsType_Scenery);
+	    COL_fn_vInitCollisionTable();
 
-            if (lParameter2 & 0x2)
-                DNM_M_eObstacleSetType(p_stCurrentResultObstacle,
-                    DNM_M_eObstacleGetType(p_stCurrentResultObstacle) | DNM_ObsType_DoubleEdge);
+	  COL_fn_vNewStaticCollisionForCharacter (_p_stSupObj, fn_h_SectInfoGetCurrentSector(M_GetMSHandle(_p_stSupObj,SectInfo)), _p_stStartPosition, _p_stEndPosition);
 
-            if (((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->hStaticMaterial != NULL)
-            {
-                DNM_tdxHandleToMecMatCharacteristics hCollidedMechanicMaterial =
-                    COL_M_hGetMechanicsMaterial(
-                        (GMT_tdxHandleToGameMaterial)((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->hStaticMaterial);
+	  for
+			(
+				i = 0,   p_stCurrentResultObstacle = _a_stResultObstacle;
+				i < COL_g_lNbElementsInTable;
+				i ++,   p_stCurrentResultObstacle ++
+			)
 
-                if (DNM_fn_bIsMatCharacteristicsValid(hCollidedMechanicMaterial))
-                {
-                    DNM_tdstMecMatCharacteristics *p_stMechanicMaterial =
-                        DNM_fn_p_stMecMatCharacteristicsGiveBackSemantic(hCollidedMechanicMaterial);
+		  {
 
-                    DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, DNM_M_xMatCharacteristicsGetSlide(p_stMechanicMaterial));
-                    DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, DNM_M_xMatCharacteristicsGetRebound(p_stMechanicMaterial));
-                }
-                else
-                {
-                    DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, xSlideCoef);
-                    DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, xReboundCoef);
-                }
-            }
-            else
-            {
-                DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, xSlideCoef);
-                DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, xReboundCoef);
-            }
+			lParameter2 = ((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->sParameter2;
 
-            lResult = i + 1;
-        }
-    }
+			 if( (lParameter2 & 0x1) == C_wMobileObject )
+			 {
+				HIE_tdxHandleToSuperObject hSOInCollision;
 
-    return lResult;
+				hSOInCollision = (HIE_tdxHandleToSuperObject)((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->p_vParameter1;
+				DNM_M_eObstacleSetType(p_stCurrentResultObstacle, DNM_ObsType_Mobile);
+
+			 }
+			 else DNM_M_eObstacleSetType(p_stCurrentResultObstacle, DNM_ObsType_Scenery);
+
+			 if ( lParameter2 & 0x2 )
+				DNM_M_eObstacleSetType ( p_stCurrentResultObstacle, DNM_M_eObstacleGetType(p_stCurrentResultObstacle) | DNM_ObsType_DoubleEdge );
+
+			 if(((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->hStaticMaterial != NULL)
+			 {
+				hCollidedMechanicMaterial = GMT_fn_hGetMechanicsMaterial( ((COL_tdstCollisionCase *)p_stCurrentResultObstacle)->hStaticMaterial );
+
+				if(DNM_fn_bIsMatCharacteristicsValid(hCollidedMechanicMaterial))
+				{
+				   p_stMechanicMaterial = DNM_fn_p_stMecMatCharacteristicsGiveBackSemantic(hCollidedMechanicMaterial);
+
+				   DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, DNM_M_xMatCharacteristicsGetSlide(p_stMechanicMaterial));
+				   DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, DNM_M_xMatCharacteristicsGetRebound(p_stMechanicMaterial));
+				}
+				else
+				{
+				   DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, xSlideCoef);
+				   DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, xReboundCoef);
+
+				}
+			 }
+			 else
+			 {
+				DNM_M_xObstacleSetSlide(p_stCurrentResultObstacle, xSlideCoef);
+				DNM_M_xObstacleSetRebound(p_stCurrentResultObstacle, xReboundCoef);
+
+			 }
+
+			 lResult = i + 1;
+		  }
+
+   }
+
+   return lResult;
 }
 
 /* 0x004943C0 */

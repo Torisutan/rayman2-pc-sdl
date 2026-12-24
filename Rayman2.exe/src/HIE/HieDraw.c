@@ -63,6 +63,25 @@ ACP_tdxBool bViewingInMirror;   /* 0x005115C9 */
 
 #include "GAM/Actions/3dData.h"
 
+#define SPO_M_UpdateLightsBeforeSending(_hSO,_hLight,_hVpt) \
+{                                                           \
+    if (HIE_fn_bGetSuperObjectExcluLight(_hSO))             \
+        GLI_xSetViewportLightsOnOff(0);                     \
+    _hLight=HIE_fn_hGetSuperObjectLight(_hSO);              \
+    if(_hLight)                                             \
+        GLI_vAddLightToViewport(_hVpt,_hLight);             \
+}
+
+#define SPO_M_UpdateLightsAfterSending(_hSO,_hLight,_hVpt)  \
+{                                                           \
+    if(_hLight)                                             \
+    {                                                       \
+        GLI_vPopLightsInViewport(_hVpt , 1);                \
+    }                                                       \
+    if (HIE_fn_bGetSuperObjectExcluLight(_hSO))             \
+        GLI_xSetViewportLightsOnOff(1);                     \
+}
+
 POS_tdstCompletePosition *HIE_hRetrieveCurrentMatrix(void)
 {
 #if defined(RAYMAN2_HIGH_FRAMERATE)
@@ -158,8 +177,9 @@ void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _h
                                              HIE_tdstSuperObject *_hSprObj,
                                              long _DrawMask)
 {
-    HIE_tdstSuperObject *hChild;
-    GLI_tdxHandleToLight hLight;
+	ACP_tdxIndex						i;
+	HIE_tdxHandleToSuperObject			hChild;
+	GLI_tdxHandleToLight				hLight;
 
     if (HIE_fn_SO_bIsSuperimposed(_hSprObj))
         {
@@ -169,58 +189,45 @@ void HIE_fn_vSendCharacterModulesToViewPort(GLD_tdxHandleToViewportAttributes _h
         PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
         PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
 
-    HIE_fn_vPushMatrix(_hSprObj);
-    HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
+#if !defined(U64_NO_PUSH_MATRIX)
+	HIE_fn_vPushMatrix (_hSprObj);
+#endif
+	HIE_fn_vPushOnCameraMatrixStack(_hSprObj);
 
-    if (HIE_fn_bGetSuperObjectExcluLight(_hSprObj))
-        GLI_xSetViewportLightsOnOff(0);
-    hLight = HIE_fn_hGetSuperObjectLight(_hSprObj);
-    if (hLight)
-        GLI_vAddLightToViewport(_hVpt, hLight);
+  PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+  PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
 
-    _DrawMask &= HIE_fn_lGetSuperObjectDrawMask(_hSprObj);
-    if (HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden(_hSprObj))
-        fn_vSendOneModuleToViewPort(_hVpt, _hSprObj, _DrawMask);
+  SPO_M_UpdateLightsBeforeSending(_hSprObj , hLight , _hVpt);
 
-    for (hChild = _hSprObj->hFirstElementDyn;
-         hChild != NULL;
-         hChild = hChild->hNextBrotherDyn)
-    {
-        if (HIE_fn_ulGetSuperObjectType(hChild) != HIE_C_ulActor)
-            HIE_fn_vSendCharacterModulesToViewPort(_hVpt, hChild, _DrawMask);
-    }
+  PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
+  PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 
-    if (hLight)
-        GLI_vPopLightsInViewport(_hVpt, 1);
-    if (HIE_fn_bGetSuperObjectExcluLight(_hSprObj))
-        GLI_xSetViewportLightsOnOff(1);
+  _DrawMask &= HIE_fn_lGetSuperObjectDrawMask(_hSprObj);
+  if ( HIE_M_MustBeDisplayed(_DrawMask) && !HIE_fn_SO_bIsHidden( _hSprObj ) )
+	  fn_vSendOneModuleToViewPort(_hVpt ,_hSprObj , _DrawMask);
 
-    HIE_fn_vPopMatrix();
-    HIE_fn_vPopOnCameraMatrixStack();
+	HIE_M_ForEachChildOf(_hSprObj, hChild, i)
+	if (HIE_fn_ulGetSuperObjectType(hChild)!=HIE_C_ulActor)
+		HIE_fn_vSendCharacterModulesToViewPort(_hVpt, hChild, _DrawMask );
+
+  PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
+  PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
+
+  SPO_M_UpdateLightsAfterSending(_hSprObj , hLight , _hVpt);
+
+  PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvLight );
+  PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
+
+#if !defined(U64_NO_PUSH_MATRIX)
+	HIE_fn_vPopMatrix ();
+#endif
+	HIE_fn_vPopOnCameraMatrixStack();
+
     PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvStack );
     PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon , PRF_C_pvSendToViewPort );
 }
 
 void HIE_vSetCharactereRLI ( unsigned char ucNbRLI, unsigned char ucIndex1, unsigned char ucIndex2, MTH_tdxReal xPercent);
-
-#define SPO_M_UpdateLightsBeforeSending(_hSO,_hLight,_hVpt) \
-{                                                           \
-    if (HIE_fn_bGetSuperObjectExcluLight(_hSO))             \
-        GLI_xSetViewportLightsOnOff(0);                     \
-    _hLight=HIE_fn_hGetSuperObjectLight(_hSO);              \
-    if(_hLight)                                             \
-        GLI_vAddLightToViewport(_hVpt,_hLight);             \
-}
-
-#define SPO_M_UpdateLightsAfterSending(_hSO,_hLight,_hVpt)  \
-{                                                           \
-    if(_hLight)                                             \
-    {                                                       \
-        GLI_vPopLightsInViewport(_hVpt , 1);                \
-    }                                                       \
-    if (HIE_fn_bGetSuperObjectExcluLight(_hSO))             \
-        GLI_xSetViewportLightsOnOff(1);                     \
-}
 
 extern struct GLI_tdstLight_ *gs_aDEF_p_CurrentListOfLight[C_lMaxLightInViewport];
 

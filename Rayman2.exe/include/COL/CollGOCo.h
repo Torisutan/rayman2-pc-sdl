@@ -186,6 +186,8 @@ extern COL_tdstCollisionCase COL_g_stCollisionCase [COL_C_xMaxNumberOfCollisions
 extern COL_tdstGVForCollision COL_g_stGVForCol;
 extern long COL_g_lNbElementsInTable;
 
+#define COL_fn_vInitCollisionTable() { COL_g_lNbElementsInTable = 0; }
+
 void __cdecl COL_fn_vAddInStaticCollisionTable(MTH_tdxReal       _xT,
                                                MTH3D_tdstVector *_p_stTranslation,
                                                MTH3D_tdstVector *_p_stHit,

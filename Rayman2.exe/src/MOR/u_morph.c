@@ -506,7 +506,7 @@ ACP_tdxHandleOfObject __cdecl MOR_fn_xCopyGeometricObjectForMorph(GEO_tdstGeomet
             break;
         case GEO_C_xElementCones:
 
-            MOR_M_CopyElement(GEO_tdstElementCones);
+            MOR_M_CopyElement(GEO_tdstIndexedCone);
             break;
         case GEO_C_xElementTMeshes:
             MOR_M_CopyElement(GEO_tdstElementTMeshes);

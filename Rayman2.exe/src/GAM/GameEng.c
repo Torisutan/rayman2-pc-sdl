@@ -188,6 +188,7 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
 {
     HIE_tdstSuperObject      *hChild, *hNextChild;
     tdstEngineObject * p_stObj;
+	long i;
     unsigned long             ulCustomBits;
     MTH3D_tdstVector          stDist;
 
@@ -243,19 +244,15 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
             HIE_fn_bPopMatrix();
             HIE_fn_vPushMatrix(hSuperObj);
 
-            if (hSuperObj == g_stEngineStructure.g_hMainActor)
-            {
-                hChild     = hSuperObj->hFirstElementDyn;
-                hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-                while (hChild != NULL)
-                {
-                    if ((HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
-                        && !CAM_fn_bSuperObjectIsACamera(hChild))
-                        fn_vTreatDynamicHierarchy(hChild, hMainChar, p_stMainCharTranslation);
-                    hChild     = hNextChild;
-                    hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-                }
-            }
+			if( hSuperObj == g_stEngineStructure.g_hMainActor )
+			{
+
+				HIE_M_ForEachMovingChildOf(hSuperObj,hChild,hNextChild,i)
+				{
+					if ((HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor) && !CAM_fn_bSuperObjectIsACamera(hChild))
+						fn_vTreatDynamicHierarchy(hChild, hMainChar, p_stMainCharTranslation);
+				}
+			}
         }
         else
         {
@@ -275,16 +272,11 @@ void fn_vTreatDynamicHierarchy(HIE_tdstSuperObject *hSuperObj,
     else
     {
         HIE_fn_vPushMatrix(hSuperObj);
-        hChild     = hSuperObj->hFirstElementDyn;
-        hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-        while (hChild != NULL)
-        {
-            if ((HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor)
-                && !CAM_fn_bSuperObjectIsACamera(hChild))
-                fn_vTreatDynamicHierarchy(hChild, hMainChar, p_stMainCharTranslation);
-            hChild     = hNextChild;
-            hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-        }
+		HIE_M_ForEachMovingChildOf(hSuperObj,hChild,hNextChild,i)
+		{
+			if ( (HIE_fn_ulGetSuperObjectType(hChild) == HIE_C_ulActor) && !CAM_fn_bSuperObjectIsACamera(hChild) )
+				fn_vTreatDynamicHierarchy(hChild, hMainChar, p_stMainCharTranslation);
+		}
     }
     HIE_fn_bPopMatrix();
 }
@@ -663,44 +655,42 @@ void fn_vReputCharacterSuperObjectAtTheWorld(HIE_tdxHandleToSuperObject h_SupObj
 
 void fn_vRecurseDestructChildLink(HIE_tdstSuperObject *_hSuperObjRoot)
 {
-    HIE_tdxHandleToSuperObject hChild,hNextChild,hPlatformChild,hPlatformNextChild;
+	HIE_tdxHandleToSuperObject hChild,hNextChild,hPlatformChild,hPlatformNextChild;
+	long xI, xJ;
 
-    for (hChild = _hSuperObjRoot->hFirstElementDyn,
-         hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-         hChild != (HIE_tdstSuperObject *)0;
-         hChild = hNextChild,
-         hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild))
-    {
-        if ( HIE_fn_ulGetSuperObjectType(hChild)==HIE_C_ulActor )
-        {
-            if (fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hChild, StandardGame)) == 0)
-                break;
+	HIE_M_ForEachMovingChildOf(_hSuperObjRoot,hChild,hNextChild,xI)
+	{
+		if( HIE_fn_ulGetSuperObjectType(hChild)==HIE_C_ulActor )
+		{
+			if( fn_ucStandardGameGetPlatFormType(M_GetMSHandle(hChild,StandardGame))!=0 )
+			{
 
-            for (hPlatformChild = hChild->hFirstElementDyn,
-                 hPlatformNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hPlatformChild);
-                 hPlatformChild != (HIE_tdstSuperObject *)0;
-                 hPlatformChild = hPlatformNextChild,
-                 hPlatformNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hPlatformChild))
-            {
-                if ( HIE_fn_ulGetSuperObjectType(hPlatformChild)==HIE_C_ulActor )
-                    HIE_fn_vChangeFather(hPlatformChild,_hSuperObjRoot, FALSE);
-            }
-        }
-    }
+				HIE_M_ForEachMovingChildOf(hChild,hPlatformChild,hPlatformNextChild,xJ)
+				{
+					if( HIE_fn_ulGetSuperObjectType(hPlatformChild)==HIE_C_ulActor )
+					{
+
+						HIE_fn_vChangeFather(hPlatformChild,_hSuperObjRoot, FALSE);
+					}
+				}
+			}
+			else
+			{
+				break;
+			}
+		}
+	}
 }
 
 /* 0x0040b0e0 */
 void fn_vDestructAllFatherSonLinks(void)
 {
     HIE_tdxHandleToSuperObject hChild,hNextChild,hMainCharacter;
+	long xI;
 
     hMainCharacter = g_stEngineStructure.g_hMainActor;
 
-    for (hChild = hMainCharacter->hFirstElementDyn,
-         hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild);
-         hChild != (HIE_tdstSuperObject *)0;
-         hChild = hNextChild,
-         hNextChild = HIE_fn_hForceGetSuperObjectNextBrother(hChild))
+	HIE_M_ForEachMovingChildOf(hMainCharacter,hChild,hNextChild,xI)
     {
         if ( HIE_fn_ulGetSuperObjectType(hChild)==HIE_C_ulActor )
             {
@@ -821,14 +811,11 @@ void fn_vClearDynamicHierarchy(HIE_tdstSuperObject *_hSOCurrentSector)
 
         ((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSOCurrentSector))->cCounter = cCounter;
 
-        for (i = LST2_M_StaticGetNumberOfElements(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSOCurrentSector))->stListOfSectorsInActivityInteraction),
-             hActivityList = LST2_M_StaticGetFirstElement(&((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(_hSOCurrentSector))->stListOfSectorsInActivityInteraction);
-             i > 0;
-             i--, hActivityList = LST2_M_StaticGetNextElement(hActivityList))
-        {
-            hChildSector = SECT_GetSectorInActivityList(hActivityList);
-            ((SECT_tdxHandleOfSectorObject)hChildSector->hLinkedObject.p_Void)->cCounter = cCounter;
-        }
+		SECT_M_ForEachActivityNodeInActivityInteractionList(_hSOCurrentSector,hActivityList,i)
+		{
+			hChildSector = SECT_GetSectorInActivityList(hActivityList);
+			((SECT_tdxHandleOfSectorObject)HIE_fn_hGetSuperObjectObject(hChildSector))->cCounter = cCounter;
+		}
     }
 }
 

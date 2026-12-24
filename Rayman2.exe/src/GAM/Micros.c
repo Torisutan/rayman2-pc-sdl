@@ -69,8 +69,7 @@ long RetObjetSonoreSwitchMusic(SND_tdxHandle indice,long toto)
 	return 0;
 }
 
-#define SIF_C_MATERIAL_INFO   1
-#define SIF_C_NB_INFO_TYPES   2
+#include "SIF/SifTypes.h"
 #include "MEC/DNMSurSt.h"
 
 #define ENGassert(param)
@@ -219,14 +218,14 @@ void __cdecl RetObjetSonoreExtraCoefAnim(SND_tdxHandle indice, SND_tduRefEvt evt
 /* 0x0040A180 */
 long __cdecl RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto)
 {
-    long eTypeId = toto;
-    HIE_tdstSuperObject *hCharacter;
+    SIF_eInfoTypeId eTypeId = (SIF_eInfoTypeId)toto;
+    HIE_tdxHandleToSuperObject hCharacter;
 
     hCharacter = (HIE_tdxHandleToSuperObject)indice;
-    switch (eTypeId)
+    switch( eTypeId )
     {
 
-    case SIF_C_MATERIAL_INFO:
+    case MATERIAL_INFO:
         {
             DNM_tdstReport   *p_stReport;
             struct DNM_stDynamics * p_stDynamics;
@@ -281,7 +280,7 @@ long __cdecl RetObjetSonoreSwitchAnim(SND_tdxHandle indice, long toto)
             }
         }
         break;
-    case SIF_C_NB_INFO_TYPES:
+    case NB_INFO_TYPES:
         return 0;
         break;
     default:

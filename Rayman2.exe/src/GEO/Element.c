@@ -11,6 +11,8 @@
 
 GEO_tdstElementSpheres *GEO_p_stAllocElementSpheres(ACP_tdxIndex xNbSpheres);
 
+GEO_tdstElementCones *GEO_p_stAllocElementCones(ACP_tdxIndex xNumberOfCones);
+
 /* 0x0042DB20 */
 void GEO_vSetHandleOfIndexedSprite(
     ACP_tdxHandleOfObject  hObject,
@@ -225,6 +227,23 @@ void GEO_vCreateElementSpheres(
     p_xObjectToSet->d_stListOfElements[xElementToBuild] = (void*) GEO_p_stAllocElementSpheres( xNbSpheres );
 }
 
+/* 0x0041ead0 */
+GEO_tdstElementSpheres *GEO_p_stAllocElementSpheres(ACP_tdxIndex xNbSpheres)
+{
+    GEO_tdstElementSpheres *p_stLocalElement;
+
+    GEO_M_CPAMalloc(p_stLocalElement, GEO_tdstElementSpheres *,
+        sizeof(GEO_tdstElementSpheres), E_uwGEONotEnoughtMemory);
+
+    GEO_M_CPAMalloc(p_stLocalElement->d_stListOfSpheres, GEO_tdstIndexedSphere *,
+        sizeof(GEO_tdstIndexedSphere) * xNbSpheres, E_uwGEONotEnoughtMemory);
+
+    p_stLocalElement->xNbSpheres = xNbSpheres;
+    p_stLocalElement->xIndexOfParallelBox = GEO_C_xNoParallelBox;
+
+    return p_stLocalElement;
+}
+
 void GEO_vSetCenterPointOfIndexedSphere(
     ACP_tdxHandleOfObject  hObject,
     ACP_tdxHandleOfElement hElement,
@@ -385,25 +404,30 @@ void GEO_vCreateElementCones(
 
     p_xObjectToSet->d_xListOfElementsTypes[xElementToBuild] = GEO_C_xElementCones;
     *p_hElement = xElementToBuild;
-
-    hObject->d_stListOfElements[xElementToBuild] = GEO_p_stAllocElementSpheres(xNbCones);
+    p_xObjectToSet->d_stListOfElements[xElementToBuild] = (void*) GEO_p_stAllocElementCones( xNbCones );
 }
 
 /* 0x0041ead0 */
-GEO_tdstElementSpheres *GEO_p_stAllocElementSpheres(ACP_tdxIndex xNbSpheres)
+GEO_tdstElementCones *GEO_p_stAllocElementCones( ACP_tdxIndex xNbCones )
 {
-    GEO_tdstElementSpheres *p_stLocalElement;
+  GEO_tdstElementCones *p_stLocalElement;
 
-    GEO_M_CPAMalloc(p_stLocalElement, GEO_tdstElementSpheres *,
-        sizeof(GEO_tdstElementSpheres), E_uwGEONotEnoughtMemory);
+  GEO_M_CPAMalloc (
+        p_stLocalElement ,
+		GEO_tdstElementCones * ,
+		sizeof ( GEO_tdstElementCones ) ,
+		E_uwGEONotEnoughtMemory ) ;
 
-    GEO_M_CPAMalloc(p_stLocalElement->d_stListOfSpheres, GEO_tdstIndexedSphere *,
-        sizeof(GEO_tdstIndexedSphere) * xNbSpheres, E_uwGEONotEnoughtMemory);
+  GEO_M_CPAMalloc (
+        p_stLocalElement->d_stListOfCones ,
+		GEO_tdstIndexedCone * ,
+		sizeof ( GEO_tdstIndexedCone ) * xNbCones ,
+		E_uwGEONotEnoughtMemory ) ;
 
-    p_stLocalElement->xNbSpheres = xNbSpheres;
-    p_stLocalElement->xIndexOfParallelBox = GEO_C_xNoParallelBox;
+  p_stLocalElement->xNbCones = xNbCones;
+  p_stLocalElement -> xIndexOfParallelBox = GEO_C_xNoParallelBox;
 
-    return p_stLocalElement;
+  return p_stLocalElement;
 }
 
 void GEO_vSetPointsOfIndexedCone(
