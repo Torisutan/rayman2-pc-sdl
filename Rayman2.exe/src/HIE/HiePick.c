@@ -46,7 +46,7 @@ static __inline void HiePick_vCopyTranslationVector(MTH3D_tdstVector *_p_stTrs, 
 #define HiePick_vGetTranslationVector(_hMatrix, _p_stTrs) \
     HiePick_vCopyTranslationVector((_p_stTrs), POS_fn_vGetTranslationVectorReadOnly(_hMatrix))
 
-static short fn_xIntersectSegmentWithRepositioningSuperObject( MTH3D_tdstVector *p_stVertexA, MTH3D_tdstVector *p_stVectAB, HIE_tdxHandleToSuperObject _hSprObj, HIE_tdstPickInfo *p_stPickInfo, short *p_xNbPickInfo);
+static ACP_tdxIndex fn_xIntersectSegmentWithRepositioningSuperObject( MTH3D_tdstVector *p_stVertexA, MTH3D_tdstVector *p_stVectAB, HIE_tdxHandleToSuperObject _hSprObj, HIE_tdstPickInfo *p_stPickInfo, ACP_tdxIndex *p_xNbPickInfo);
 
 ACP_tdxBool HIE_bIntersectSegmentWithFirstSuperObject( MTH3D_tdstVector *_p_stVertexA, MTH3D_tdstVector *_p_stVectAB, HIE_tdxHandleToSuperObject hSprObj, MTH3D_tdstVector *_p_stHit, MTH3D_tdstVector *_p_stNormal, HIE_tdxHandleToSuperObject *_p_hSprObjHit);
 

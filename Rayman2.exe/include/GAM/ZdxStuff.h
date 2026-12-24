@@ -82,7 +82,7 @@ extern CPA_EXPORT ACP_tdxHandleOfObject fn_hGetGeometricZdxOfTypeAtIndex(unsigne
 struct HIE_tdstSuperObject_;
 void fn_vGetAllCharactersInContactWithThisZde(HIE_tdxHandleToSuperObject _hSuperObj,unsigned char _ucModuleOrCharacter,unsigned char _ucChannelNumber,HIE_tdxHandleToSuperObject * _hSuperObjTable,unsigned short * _p_wNumber,GMT_tdxMask _wMaterialMask);
 
-struct GMT_tdstGameMaterial_ * fn_hIsTypeExistsInGeoObj(ACP_tdxHandleOfObject _hGeoObj,GMT_tdxMask _wMaterialMask);
+GMT_tdxHandleToGameMaterial fn_hIsTypeExistsInGeoObj(ACP_tdxHandleOfObject _hGeoObj,GMT_tdxMask _wMaterialMask);
 
 ACP_tdxBool fn_bThisZdeFromOneVsAllZdeFromTwo(
             HIE_tdxHandleToSuperObject _hCharacterONE,
@@ -163,7 +163,7 @@ extern ACP_tdxHandleOfObject g_hCollisionGeoObj;
 extern ACP_tdxHandleOfObject g_hStaticCollisionGeoObj;
 
 extern CPA_EXPORT void fn_vCorrectActivationList(
-   struct tdstCsaList_ * _p_stCsaList,long _lNumberOfState);
+   ZDX_tdxHandleToCsaList _p_stCsaList,long _lNumberOfState);
 
 #define ZDX_M_ForEachZdxIndexListOfTypeInZoneSet(_ZoneType,_hZoneSet,_hZdxIndexList,_i) \
 	LST2_M_StaticForEachElementOf(&_hZoneSet->hZdxIndexList, _hZdxIndexList, _i)

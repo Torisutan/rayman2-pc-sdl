@@ -58,7 +58,7 @@ unsigned char IPT_fn_bIsKeyWordValid_SequencePad(IPT_tdxHandleToKeyWordElement _
 unsigned char IPT_fn_bIsKeyWordValid_SequencePadEnd(IPT_tdxHandleToKeyWordElement _hKeyWordElement);
 
 /* 0x005002C0 */
-unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdstKeyWordElement *hKeyWordElement);
+unsigned char __cdecl IPT_fn_bIsKeyWordValid(IPT_tdxHandleToKeyWordElement hKeyWordElement);
 
 extern float IPT_KW_a_xCorrectionTable[46];	/* 0x004A0FE0 */
 
