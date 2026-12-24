@@ -604,7 +604,6 @@ static char GAM_PC_c_szGliLoadErrTitle[] = GLILOAD_ERR_TITLE;   /* 0x0049F3EC */
 
 long __cdecl GLI_fnl_InitDll(void);
 
-#ifdef RAYMAN2_NO_PROTECTION
 /* Only the protection gate needs the naked body below (label addresses, room for a decrypted
    body); without it the function is plain C. */
 void __cdecl GAM_fn_vTreatExeParameters(void)
@@ -618,58 +617,6 @@ void __cdecl GAM_fn_vTreatExeParameters(void)
     }
     GAM_fn_vGetDataDirectoryInStartPrgIni();
 }
-#else
-void *GAM_PC_g_pvGliLoadResume;   /* 0x00511414 */
-void *GAM_PC_g_pvGliLoadExit;     /* 0x00511334 */
-
-__declspec(naked) void __cdecl GAM_fn_vTreatExeParameters(void)
-{
-    __asm {
-        push    ebp
-        mov     ebp, esp
-        sub     esp, 0x28
-#ifndef RAYMAN2_NO_PROTECTION   /* protection gate */
-        mov     eax, dword ptr [SNA_g_lProtectionGate]
-        test    eax, eax
-        je      L_gate
-        mov     dword ptr [GAM_PC_g_pvGliLoadResume], offset L_body
-        mov     dword ptr [GAM_PC_g_pvGliLoadExit], offset L_epi
-        mov     esp, ebp
-        pop     ebp
-        ret
-L_gate:
-#endif /* RAYMAN2_NO_PROTECTION */
-        push    edi
-        mov     byte ptr [g_cIsLevelOk], 0
-#ifndef RAYMAN2_NO_PROTECTION   /* room for a decrypted body */
-L_body:
-        GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8
-        GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8
-        GAM_PC_M_vNop8 GAM_PC_M_vNop8 GAM_PC_M_vNop8
-        __asm _emit 0x90 __asm _emit 0x90
-L_epi:
-#endif /* RAYMAN2_NO_PROTECTION */
-        push    0
-        call    SNA_fn_vSetLoadDscType
-        add     esp, 4
-        call    GLI_fnl_InitDll
-        test    eax, eax
-        jne     L_ok
-        push    (MB_ICONERROR|MB_TOPMOST)
-        push    offset GAM_PC_c_szGliLoadErrTitle
-        push    offset GAM_PC_c_szGliLoadErrMsg
-        call    Erm_fn_iMessageBox
-        add     esp, 3*4
-        call    GLI_FatalExitOrSleep
-L_ok:
-        call    GAM_fn_vGetDataDirectoryInStartPrgIni
-        pop     edi
-        mov     esp, ebp
-        pop     ebp
-        ret
-    }
-}
-#endif /* RAYMAN2_NO_PROTECTION */
 #include "FIL/Specif/PC_Ini.h"
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
 

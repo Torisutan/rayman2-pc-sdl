@@ -237,17 +237,6 @@ HIE_tdxHandleToSuperObject __cdecl fn_p_stAllocateAlways(
                 fn_p_st3dDataGetCurrentFrame(p_stEngineObject->h_3dData)->p_stAnim = NULL;
             }
 
-#ifndef RAYMAN2_NO_PROTECTION   /* steps the random relocation-table copy selector */
-            {
-
-                int lStep;   /* 0x40C0A7 */
-
-                MMG_PC_M_vStepLcg();
-                lStep = (int)MMG_g_ulLCGState % 5 + 1;
-                GAM_PC_g_ucAlwaysSpawnCounter = (unsigned char)(GAM_PC_g_ucAlwaysSpawnCounter + lStep);
-            }
-#endif /* RAYMAN2_NO_PROTECTION */
-
             return(h_stSuperObject);
         }
     }

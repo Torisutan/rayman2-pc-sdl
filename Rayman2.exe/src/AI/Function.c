@@ -285,7 +285,6 @@ tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdxHandleToSuperObject p_SuperO
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 
-#ifdef RAYMAN2_NO_PROTECTION
 /* Copy protection removed. The AI functions of the original PC protection block
    (PRO_ExecuteVariable, ACT_ComputeProtectKey, MATH_Xor/.../MemoryValue, ACT_UpdateChecksum; the
    console versions of the engine have none of them) mark their calling actor as a protection
@@ -300,7 +299,6 @@ void __cdecl AI_fn_vSetProtectionActor(HIE_tdstSuperObject *p_SuperObjPerso)
             fn_ulStandardGameGetCustomBits(hStdGame) | GAM_C_CustBitProtection);
     }
 }
-#endif /* RAYMAN2_NO_PROTECTION */
 
 /* 0x0047AEB0 */
 typedef unsigned long (__cdecl *AI_tdpfnPcExecVar)(unsigned char *p_ucData, unsigned long *p_ulTable);
@@ -5060,61 +5058,6 @@ tdstNodeInterpret *__cdecl fn_p_stGetStdGameLimit(
 #include "MMG/Specif/PC_SNAReloc.h"
 #include "AI/Specif/PC_Procedur.h"
 
-#ifndef RAYMAN2_NO_PROTECTION   /* PRO_ExecuteVariable: runs code held in a DsgVar array */
-#pragma optimize("", off)
-
-tdstNodeInterpret *__cdecl fn_p_ExecuteVariable(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
-{
-
-    AI_tdstMind       *v1;
-    enum tdeFuncId_    v2;
-    unsigned long      v3 = 0;
-    unsigned long      v4;
-    unsigned long      v5[16];
-    AI_tdpfnPcExecVar  v6;
-    unsigned long      v7;
-    unsigned char     *v8;
-
-    if (SNA_g_lProtectionGate != 0)
-    {
-        __asm { mov dword ptr [AI_PC_g_pvExecVarResume], offset L_body }
-        __asm { mov dword ptr [AI_PC_g_pvExecVarExit], offset L_epi }
-        return (tdstNodeInterpret *)0;
-    }
-L_body:
-    v2 = M_eFuncIdInterpret(p_stTree-1);
-    if (v2 == eFunc_ExecuteVariable)
-    {
-        M_vEvalNextVarId(v1, v4);
-        v6 = (AI_tdpfnPcExecVar)((tdstArray *)M_GetDsgVarAddr(v1, v4))->d_ArrayElement;
-        if (*(unsigned char *)v6 != 0)
-        {
-            M_vEvalNextVarId(v1, v7);
-            v8 = (unsigned char *)((tdstArray *)M_GetDsgVarAddr(v1, v7))->d_ArrayElement;
-            MMG_PC_fn_vFillTamperApiTable(v5);
-            M_EvalNextParameter(p_stValue);
-            if (M_ReturnParam_lValue(p_stValue) != 0)
-            {
-                *v8 = (unsigned char)g_cCDROM;
-            }
-            v3 = v6(v8, v5);
-        }
-        else
-        {
-            p_stTree = fn_p_stSkipThisArgument(p_stTree);
-            p_stTree = fn_p_stSkipThisArgument(p_stTree);
-        }
-    }
-    M_Full_GetSetParam_Integer(p_stValue, v3);
-
-    __asm { mov eax, p_stTree }
-L_epi:
-    ;
-}
-
-#pragma optimize("", on)
-#else
 /* Copy protection removed: the code a DsgVar array holds is not executed. The function yields 0,
    as it does when the array holds no code. */
 tdstNodeInterpret *__cdecl fn_p_ExecuteVariable(
@@ -5133,7 +5076,6 @@ tdstNodeInterpret *__cdecl fn_p_ExecuteVariable(
     M_Full_GetSetParam_Integer(p_stValue, 0);
     return p_stTree;
 }
-#endif /* RAYMAN2_NO_PROTECTION */
 
 /* 0x0047B0E0 */
 static __inline unsigned long AI_PC_fn_ulProtectKey(unsigned long ulSeed)
@@ -5152,9 +5094,7 @@ tdstNodeInterpret *__cdecl fn_p_stComputeProtectKey(
 
     fn_vGetUltraOperatorPerso(
         fn_ucGetFunctionUltraOperator(eFuncId), p_SuperObjPerso, &hNewSuperObjPerso);
-#ifdef RAYMAN2_NO_PROTECTION
     AI_fn_vSetProtectionActor(p_SuperObjPerso);
-#endif /* RAYMAN2_NO_PROTECTION */
 
     M_EvalNextParameter(&stParam);
 
@@ -5175,19 +5115,12 @@ tdstNodeInterpret *__cdecl fn_p_stComputeXor(
     unsigned long         ulModule;
     unsigned long         ulValue1;
 
-#ifndef RAYMAN2_NO_PROTECTION
-    ulModule = (unsigned long)MMG_PC_fn_hGetModuleHandleA(NULL);
-#else
     AI_fn_vSetProtectionActor(p_SuperObjPerso);
-#endif /* RAYMAN2_NO_PROTECTION */
 
     M_EvalNextParameter(&stParam1);
     ulValue1 = (unsigned long)M_GetSetParam_lValue(&stParam1);
     if (eFuncId == eFunc_GetMemoryValue)
     {
-#ifndef RAYMAN2_NO_PROTECTION   /* MATH_MemoryValue: a dword of the running code image */
-        ulResult = *(unsigned long *)(ulModule + ulValue1);
-#endif /* RAYMAN2_NO_PROTECTION */
     }
     else
     {
@@ -5215,11 +5148,7 @@ tdstNodeInterpret *__cdecl fn_p_stComputeNot(
 {
     tdstGetSetParam    stParam;
 
-#ifndef RAYMAN2_NO_PROTECTION
-    MMG_PC_fn_hGetModuleHandleA(NULL);
-#else
     AI_fn_vSetProtectionActor(p_SuperObjPerso);
-#endif /* RAYMAN2_NO_PROTECTION */
 
     M_EvalNextParameter(&stParam);
     M_GetSetParam_lValue(p_stValue) = (long)~(unsigned long)M_GetSetParam_lValue(&stParam);

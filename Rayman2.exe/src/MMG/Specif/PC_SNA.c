@@ -16,13 +16,6 @@
 
 #define SNA_g_ucErrorMode       SNA_g_lProtectionGate
 
-#ifndef RAYMAN2_NO_PROTECTION
-unsigned char __cdecl SNA_fn_bPTCReadAndDecryptFromFile(void *_p_vBuffer, size_t _ulBytes,
-                                                   void *_p_stFile);
-unsigned char __cdecl SNA_fn_bPTCReadFromFile(void *_p_vBuffer, size_t _ulBytes,
-                                                  void *_p_stFile);
-#endif /* RAYMAN2_NO_PROTECTION */
-
 void * SNA_g_pErrorFrame1; /* 0x00510E1C */
 
 void * SNA_g_pErrorFrame2; /* 0x00510C5C */
@@ -41,24 +34,12 @@ void __cdecl SNA_fn_vInitFile(unsigned char _ucFlags, void *_p_stFile)
     if (SNA_fn_bFileUseEncryption(_p_stFile) != 0) {
         p_stStream->uKey.ulState  = SNA_PC_C_ulStreamSeed;
         p_stStream->ulZeroedWithKey = 0;
-#ifndef RAYMAN2_NO_PROTECTION
-        p_stStream->pfn_bRawRead  = SNA_fn_bFileUseProtection(_p_stFile)
-                                    ? SNA_fn_bPTCReadAndDecryptFromFile
-                                    : SNA_fn_bReadAndDecryptFromFile;
-#else
         /* Copy protection removed: flag bit 2 (read through the code-pool stubs) reads directly. */
         p_stStream->pfn_bRawRead  = SNA_fn_bReadAndDecryptFromFile;
-#endif /* RAYMAN2_NO_PROTECTION */
     } else {
         p_stStream->uKey.ulState  = 0;
         p_stStream->ulZeroedWithKey = 0;
-#ifndef RAYMAN2_NO_PROTECTION
-        p_stStream->pfn_bRawRead  = SNA_fn_bFileUseProtection(_p_stFile)
-                                    ? SNA_fn_bPTCReadFromFile
-                                    : SNA_fn_bReadFromFile;
-#else
         p_stStream->pfn_bRawRead  = SNA_fn_bReadFromFile;
-#endif /* RAYMAN2_NO_PROTECTION */
     }
 }
 
@@ -97,12 +78,6 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
         break;
     }
 
-#ifndef RAYMAN2_NO_PROTECTION   /* flag bit 2: CreateFileA through a code-pool stub */
-    if (SNA_fn_bFileUseProtection(_p_stFile) != 0) {
-        p_stStream->hFile = SNA_PC_fn_hCreateFileA(_szPath, ulAccess, 0, NULL, ulCreation,
-                                                   SNA_PC_C_ulAttributeNormal, NULL);
-    } else
-#endif /* RAYMAN2_NO_PROTECTION */
     {
         p_stStream->hFile = SNA_PC_M_hOpenFile(_szPath, ulAccess, ulCreation,
                                                SNA_PC_C_ulAttributeNormal);
@@ -118,11 +93,6 @@ unsigned char __cdecl SNA_fn_bFClose(void *_p_stFile)
     long bOk;
 
     p_stStream->ucCarryUsed = 0;
-#ifndef RAYMAN2_NO_PROTECTION
-    if (SNA_fn_bFileUseProtection(_p_stFile) != 0)
-        bOk = MMG_PC_fn_bCloseHandle(p_stStream->hFile);
-    else
-#endif /* RAYMAN2_NO_PROTECTION */
         bOk = SNA_PC_M_bCloseFile(p_stStream->hFile);
     p_stStream->hFile = SNA_PC_C_hInvalidFile;
     return (unsigned char)(bOk == 0);
@@ -133,14 +103,6 @@ size_t __cdecl SNA_fn_ulFRead(void   *_p_vBuffer,
                               size_t  _ulCount,
                               SNA_PC_tdstStream *_p_stFile)
 {
-#ifndef RAYMAN2_NO_PROTECTION   /* protection gate */
-    if (SNA_g_ucErrorMode != 0) {
-        __asm { mov dword ptr [SNA_g_pErrorFrame1], offset L_body }
-        __asm { mov dword ptr [SNA_g_pErrorFrame2], offset L_epi }
-        return 0;
-    }
-L_body:
-#endif /* RAYMAN2_NO_PROTECTION */
     if (_ulSize * _ulCount == 0)
         return 0;
     if (!_p_stFile->pfn_bRawRead(_p_vBuffer, _ulSize * _ulCount, _p_stFile))
@@ -182,9 +144,6 @@ L_body:
     }
 
     return _ulCount;
-#ifndef RAYMAN2_NO_PROTECTION
-L_epi:;
-#endif /* RAYMAN2_NO_PROTECTION */
 }
 
 /* 0x00450EB0 */
@@ -233,10 +192,6 @@ unsigned long __cdecl SNA_fn_bFseek(void *_p_stFile, long _lDistance, int _iOrig
     } else {
         ulOrigin = (_iOrigin == 2) ? SNA_PC_C_ulSeekEnd : SNA_PC_C_ulSeekCurrent;
     }
-#ifndef RAYMAN2_NO_PROTECTION
-    if (SNA_fn_bFileUseProtection(_p_stFile) != 0)
-        return SNA_PC_fn_dwSetFilePointer(p_stStream->hFile, _lDistance, NULL, ulOrigin);
-#endif /* RAYMAN2_NO_PROTECTION */
     return SNA_PC_M_ulSeekFile(p_stStream->hFile, _lDistance, ulOrigin);
 }
 
@@ -267,33 +222,6 @@ unsigned char __cdecl SNA_fn_bReadAndDecryptFromFile(void *_p_vBuffer, size_t _u
     return 1;
 }
 
-#ifndef RAYMAN2_NO_PROTECTION   /* reads through a code-pool stub (flag bit 2) */
-/* 0x00451110 */
-unsigned char __cdecl SNA_fn_bPTCReadAndDecryptFromFile(void *_p_vBuffer, size_t _ulBytes,
-                                                   void *_p_stFile)
-{
-    unsigned char *p_ucBuffer = (unsigned char *)_p_vBuffer;
-    unsigned char *p_ucEnd    = p_ucBuffer + _ulBytes;
-    SNA_PC_tdstStream *p_stStream = (SNA_PC_tdstStream *)_p_stFile;
-    DWORD          dwBytesRead;
-
-    p_stStream->ulValid = SNA_PC_fn_bReadFile(p_stStream->hFile, _p_vBuffer, _ulBytes, &dwBytesRead, NULL);
-    if (dwBytesRead != (DWORD)_ulBytes) {
-        return 0;
-    }
-
-    for (; p_ucBuffer < p_ucEnd; p_ucBuffer++) {
-        uint32_t s;
-        uint32_t q;
-        *p_ucBuffer ^= p_stStream->uKey.a_ucByte[1];
-        s = p_stStream->uKey.ulState ^ 0x075BD924u;
-        q = s / 127773u;
-        p_stStream->uKey.ulState = s * 16807u - q * 0x7FFFFFFFu;
-    }
-    return 1;
-}
-#endif /* RAYMAN2_NO_PROTECTION */
-
 /* 0x004512C0 */
 unsigned char __cdecl SNA_fn_bReadFromFile(void *_p_vBuffer, size_t _ulBytes,
                                            void *_p_stFile)
@@ -306,16 +234,3 @@ unsigned char __cdecl SNA_fn_bReadFromFile(void *_p_vBuffer, size_t _ulBytes,
     p_stStream->ulValid = (unsigned long)bOk;
     return (unsigned char)(ulBytesRead == (unsigned long)_ulBytes);
 }
-
-#ifndef RAYMAN2_NO_PROTECTION   /* reads through a code-pool stub (flag bit 2) */
-/* 0x00451300 */
-unsigned char __cdecl SNA_fn_bPTCReadFromFile(void *_p_vBuffer, size_t _ulBytes,
-                                                  void *_p_stFile)
-{
-    SNA_PC_tdstStream *p_stStream = (SNA_PC_tdstStream *)_p_stFile;
-    DWORD          dwBytesRead;
-
-    p_stStream->ulValid = SNA_PC_fn_bReadFile(p_stStream->hFile, _p_vBuffer, _ulBytes, &dwBytesRead, NULL);
-    return (unsigned char)(dwBytesRead == (DWORD)_ulBytes);
-}
-#endif /* RAYMAN2_NO_PROTECTION */

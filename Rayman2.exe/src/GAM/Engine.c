@@ -133,36 +133,12 @@ void fn_vChooseTheGoodInit(void)
     case EM_ModeEnterGame:
 
         {
-#ifndef RAYMAN2_NO_PROTECTION   /* random relocation-table load key */
-        int           lRNGCount = g_stEngineStructure.ucNumberOfLevels;
-        int           lSeed;
-
-        if (lRNGCount != 0)
-        {
-            lSeed = MMG_g_ulLCGState;
-            MMG_PC_M_vStepLcgSeed(lSeed);
-            lRNGCount = lSeed % lRNGCount;
-        }
-        else
-        {
-            lSeed = MMG_g_ulLCGState;
-            lRNGCount = 0;
-        }
-        SNA_g_ucNextRelocationTableToLoad = (unsigned char)lRNGCount;
-        MMG_PC_M_vStepLcgSeed(lSeed);
-        SNA_PC_g_ucNextRelocationTableKind = (unsigned char)(lSeed % 3);
-        MMG_g_ulLCGState = lSeed;
-        MMG_PC_M_vStepLcg();
-        SNA_g_dwNumberOfRelocationTableLoaded = 0;
-        GAM_PC_g_ucAlwaysSpawnCounter = (unsigned char)((int)MMG_g_ulLCGState % 20);
-#else
         /* Copy protection removed: every relocation table is read from its first copy in
            LEVELS0.DAT (load key byte 2 = 0); bytes 0 and 1 are set before each load. */
         SNA_g_ucNextRelocationTableToLoad = 0;
         SNA_PC_g_ucNextRelocationTableKind = 0;
         SNA_g_dwNumberOfRelocationTableLoaded = 0;
         GAM_PC_g_ucAlwaysSpawnCounter = 0;
-#endif /* RAYMAN2_NO_PROTECTION */
 
         GAM_fn_vActualizeAllGameViewportSize();
         fn_vInitGameLoop();                      /* 0x004030c0 */

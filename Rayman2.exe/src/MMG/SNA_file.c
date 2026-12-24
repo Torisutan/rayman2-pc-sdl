@@ -15,10 +15,6 @@
 
 #ifndef FILE_MODE_C_WIN95
 
-#ifndef RAYMAN2_NO_PROTECTION
-#error "C-ANSI file mode needs RAYMAN2_NO_PROTECTION: the protection calls the Win32 file API through its own stubs"
-#endif /* RAYMAN2_NO_PROTECTION */
-
 #include "MMG/Specif/PC_SnaFile.h"
 
 /* A failed seek (the Win32 branch gives INVALID_SET_FILE_POINTER; no caller tests it) */

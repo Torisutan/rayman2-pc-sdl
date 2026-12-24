@@ -138,10 +138,6 @@ void __cdecl fn_vLoadFix(void)
 
     hSavedLevelNameList = g_stEngineStructure.hLevelNameList;
     SNA_PC_vVerifyCdLevelsFile();
-#ifndef RAYMAN2_NO_PROTECTION
-    if (SNA_fn_bBigFileUsed() != 0)
-        SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
 
     sprintf(szFixSnaPath, "%s\\Fix.sna", fn_szGetLevelsDataPath());
     SNA_g_ucNextRelocationTableToLoad = 0xff;
@@ -154,10 +150,6 @@ void __cdecl fn_vLoadFix(void)
 #ifdef RAYMAN2_WIDE_LEVELS
     SNA_fn_bWideLoadFile(szFixSnaPath, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
 #endif /* RAYMAN2_WIDE_LEVELS */
-#ifndef RAYMAN2_NO_PROTECTION
-    if (SNA_fn_bBigFileUsed() != 0)
-        SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
 
 #ifdef RAYMAN2_WIDE_LEVELS
     /* R2_WIDE_NATIVE=3: the fix's globals from the native objects, without the relocated read */
@@ -252,10 +244,6 @@ void __cdecl fn_vLoadFix(void)
     GAM_fn_bWideLoadFixRoots(szFixGptPath);
     }
 #endif /* RAYMAN2_WIDE_LEVELS */
-#ifndef RAYMAN2_NO_PROTECTION
-    if (SNA_fn_bBigFileUsed() != 0)
-        SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
 
     sprintf(szFixSnaPath, "%s\\Fix.ptx", fn_szGetLevelsDataPath());
     TEX_SetNameOfBinaryFile(szFixSnaPath);
@@ -284,10 +272,6 @@ void __cdecl fn_vLoadFix(void)
 #ifdef RAYMAN2_WIDE_LEVELS
     }
 #endif /* RAYMAN2_WIDE_LEVELS */
-#ifndef RAYMAN2_NO_PROTECTION
-    if (SNA_fn_bBigFileUsed() != 0)
-        SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
 #ifdef RAYMAN2_DREAMCAST_LEVELS
     fn_vDCLoadFix();
 #endif
@@ -631,9 +615,7 @@ extern ACP_tdxHandleOfElement      g_p_hHandleOfElementForShadow[SHW_C_xNbMaxOfS
 extern ACP_tdxHandleOfObject       p_hHandleOfGeometricShadowObject[SHW_C_xNbMaxOfShadows];
 #include "GLI/Specif/PC_Texture.h"
 void __cdecl GAM_PC_fn_vReseedLoadTables(void);
-#ifdef RAYMAN2_NO_PROTECTION
 void __cdecl GAM_fn_vPassProtectionCodeChecks(void);
-#endif /* RAYMAN2_NO_PROTECTION */
 
 extern ACP_tdxBool g_bInGameMenu;
 
@@ -695,10 +677,6 @@ void fn_vInitLevelLoop(void)
         SNA_fn_vSetSaveLoadLevel();
         SNA_g_dwNumberOfRelocationTableLoaded = 0;
 
-#ifndef RAYMAN2_NO_PROTECTION
-        if (SNA_fn_bBigFileUsed() != 0)
-            SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 0;
 #ifdef RAYMAN2_WIDE_LEVELS
@@ -710,10 +688,6 @@ void fn_vInitLevelLoop(void)
         SNA_fn_bWideLoadFile(szSnaFileName, (unsigned char)(GAM_fn_ucWideNativeMode() != 3));
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-#ifndef RAYMAN2_NO_PROTECTION
-        if (SNA_fn_bBigFileUsed() != 0)
-            SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 1;
         sprintf(szFileName, "%s\\%s\\%s.gpt",fn_szGetLevelsDataPath(), fn_p_szGetLevelName(), fn_p_szGetLevelName());
@@ -985,10 +959,6 @@ void fn_vInitLevelLoop(void)
 #endif /* RAYMAN2_WIDE_LEVELS */
         GLI_vEndofGeometricLoad();
         VIG_fn_vAddToProgressBar(1);
-#ifndef RAYMAN2_NO_PROTECTION
-        if (SNA_fn_bBigFileUsed() != 0)
-            SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
 
         SNA_g_ucNextRelocationTableToLoad = (unsigned char)cTableId;
         SNA_PC_g_ucNextRelocationTableKind = 2;
@@ -1009,28 +979,16 @@ void fn_vInitLevelLoop(void)
         GAM_fn_vWideSwapLevel(fn_p_szGetLevelName());
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-#ifndef RAYMAN2_NO_PROTECTION
-        if (SNA_fn_bBigFileUsed() != 0)
-            SNA_PC_M_vRekeyRelocationTable();
-#endif /* RAYMAN2_NO_PROTECTION */
 #ifdef RAYMAN2_DREAMCAST_LEVELS
         fn_vDCLoadLevel();
 #endif
 
         SNA_fn_vSetLoadType(4);
-#ifndef RAYMAN2_NO_PROTECTION
-        GAM_PC_fn_vReseedLoadTables();
-#else
         GAM_fn_vPassProtectionCodeChecks();
-#endif /* RAYMAN2_NO_PROTECTION */
         fn_vInitAllObjectsWhenMapJustLoaded();   /* 0x4062f0 */
         VIG_fn_vAddToProgressBar(1);
         CAM_fn_vInitCameras();                        /* 0x40b8d0 */
 
-#ifndef RAYMAN2_NO_PROTECTION
-        MMG_PC_M_vStepLcg();
-        SNA_g_dwNumberOfRelocationTableLoaded = MMG_g_ulLCGState;
-#endif /* RAYMAN2_NO_PROTECTION */
         fn_vInitDeadLoop();                       /* 0x403150 */
 
         if ( g_stEngineStructure.eEngineMode==EM_ModeEnterLevel )
@@ -1136,97 +1094,7 @@ void fn_vDesinitEngineWhenLeaveApplication(void)
 {
     Mmg_fn_vStopMmgModule();
 }
-#ifndef RAYMAN2_NO_PROTECTION   /* level-load tamper pass over the protection actors */
 
-void __cdecl GAM_PC_fn_vProtectFlaggedObjects(int _bSkipTamper)
-{
-    ALW_tdxHandleToModelList hModel;
-    HIE_tdstSuperObject *p_stChild;
-    struct tdstEngineObject_ *p_stObj;
-    MS_tdxHandleToStandardGame hStdGame;
-    MS_tdxHandleToBrain hBrain;
-    AI_tdstMind *p_stMind;
-
-    hModel = LST2_M_DynamicGetFirstElement(&g_stAlways.ALW_h_LstAlwaysModel);
-    while (hModel != NULL)
-    {
-        p_stObj = hModel->p_stAlwaysObject;
-        hStdGame = p_stObj->h_StandardGame;
-        if (hStdGame != NULL && (hStdGame->ulCustomBits & GAM_C_CustBitProtection) != 0)
-        {
-            hBrain = p_stObj->h_Brain;
-            if (hBrain != NULL)
-            {
-                p_stMind = hBrain->p_stMind;
-                if (p_stMind != NULL && _bSkipTamper == 0)
-                {
-                    MMG_PC_fn_vInstallTableDsgVars(p_stMind);
-                    MMG_PC_fn_vRunTamperCodeBlock(p_stMind);
-                }
-            }
-        }
-        hModel = LST2_M_DynamicGetNextElement(hModel);
-    }
-
-    p_stChild = gp_stDynamicWorld->hFirstElementDyn;
-    while (p_stChild != NULL)
-    {
-        p_stObj = (struct tdstEngineObject_ *)HIE_fn_hGetSuperObjectObject(p_stChild);
-        hStdGame = p_stObj->h_StandardGame;
-        if (hStdGame != NULL && (hStdGame->ulCustomBits & GAM_C_CustBitProtection) != 0)
-        {
-            hBrain = p_stObj->h_Brain;
-            if (hBrain != NULL)
-            {
-                p_stMind = hBrain->p_stMind;
-                if (p_stMind != NULL && _bSkipTamper == 0)
-                {
-                    MMG_PC_fn_vInstallTableDsgVars(p_stMind);
-                    MMG_PC_fn_vRunTamperCodeBlock(p_stMind);
-                }
-            }
-        }
-        p_stChild = p_stChild->hNextBrotherDyn;
-    }
-}
-#endif /* RAYMAN2_NO_PROTECTION */
-
-#ifndef RAYMAN2_NO_PROTECTION   /* tamper pass, then re-keys the recorded relocation-table keys/states with the LCG */
-void __cdecl GAM_PC_fn_vReseedLoadTables(void)
-{
-    unsigned long ulCount;
-    unsigned long ulIdx;
-    unsigned int  uState;
-    unsigned int  uKey;
-    unsigned int  uS;
-
-    GAM_PC_fn_vProtectFlaggedObjects(0);
-
-    ulCount = SNA_g_dwNumberOfRelocationTableLoaded;
-    ulIdx   = 0;
-    if (ulCount <= 0)
-        return;
-    uState  = MMG_g_ulLCGState;
-    do
-    {
-
-        uS   = uState ^ 0x75bd924u;
-        uKey = uS * 0x41a7u + (unsigned int)((int)uS / 0x1f31d * -0x7fffffff);
-        if ((int)uKey < 0)
-            uKey += 0x7fffffffu;
-        SNA_PC_g_a_ulTableKey[ulIdx] = uKey;
-
-        uS     = uKey ^ 0x75bd924u;
-        uState = uS * 0x41a7u + (unsigned int)((int)uS / 0x1f31d * -0x7fffffff);
-        if ((int)uState < 0)
-            uState += 0x7fffffffu;
-        SNA_g_a_dwProtectKeyRelocationTableLoaded[ulIdx] = uState;
-    } while (++ulIdx < ulCount);
-    MMG_g_ulLCGState = uState;
-}
-#endif /* RAYMAN2_NO_PROTECTION */
-
-#ifdef RAYMAN2_NO_PROTECTION
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
 
@@ -1284,7 +1152,6 @@ void __cdecl GAM_fn_vPassProtectionCodeChecks(void)
         p_stChild = p_stChild->hNextBrotherDyn;
     }
 }
-#endif /* RAYMAN2_NO_PROTECTION */
 
 #include <stddef.h>
 #ifdef ACP_PC_RETAIL_LAYOUT
