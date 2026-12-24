@@ -385,11 +385,7 @@ void __cdecl VIG_fn_vAddToProgressBar(long lIncrement)
         &&  (VIG_g_stActualVignette.ulProgressBarCurPos - VIG_g_stActualVignette.ulProgressBarLastPos > ulSpan / 10 / 5))
         {
             VIG_fn_vRefreshBarToVignette(&VIG_g_stActualVignette, VIG_g_stActualVignette.ulProgressBarLastPos, VIG_g_stActualVignette.ulProgressBarCurPos);
-#ifdef RAYMAN2_FAST_LOADING
             GLI_fn_vRefreshProgressUiIfDue(&VIG_g_stActualVignette); /* bounded rate, the bar is in the buffer */
-#else
-            VIG_fn_vDisplayBarToVignette(&VIG_g_stActualVignette);
-#endif /* RAYMAN2_FAST_LOADING */
             VIG_g_stActualVignette.ulProgressBarLastPos = VIG_g_stActualVignette.ulProgressBarCurPos;
         }
     }

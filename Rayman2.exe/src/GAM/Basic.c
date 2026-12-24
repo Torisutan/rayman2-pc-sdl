@@ -625,8 +625,6 @@ void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _u
     char acPath[260];
 #if defined(RAYMAN2_USER_FOLDER)
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#elif !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(acPath, sizeof(acPath));
 #else
     strcpy(acPath, ".");
 #endif
@@ -639,8 +637,6 @@ void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer
     char acPath[260];
 #if defined(RAYMAN2_USER_FOLDER)
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#elif !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(acPath, sizeof(acPath));
 #else
     strcpy(acPath, ".");
 #endif
@@ -688,8 +684,6 @@ void GAM_fn_vReadUbiIniFileForGame(void)
 
 #if defined(RAYMAN2_USER_FOLDER)
     strcpy(szIniPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
-#elif !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(szIniPath, MAX_PATH);
 #else
     strcpy(szIniPath, ".");
 #endif

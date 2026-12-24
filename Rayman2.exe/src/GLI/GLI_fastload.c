@@ -11,7 +11,6 @@
   shows the full image again (VIG_fn_vRefreshActualVignette), so the last steps are never lost.
  =======================================================================================
  */
-#ifdef RAYMAN2_FAST_LOADING
 
 #ifdef WIN32
 #include <windows.h>
@@ -42,5 +41,3 @@ void __cdecl GLI_fn_vRefreshProgressUiIfDue(struct GLI_PC_stProgressUi *p_stUiOb
     gs_ulLastProgressRefresh = ulNow;
     gs_bProgressRefreshed    = 1;
 }
-
-#endif /* RAYMAN2_FAST_LOADING */

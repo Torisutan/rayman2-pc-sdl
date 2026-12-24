@@ -869,17 +869,8 @@ int __stdcall GAM_PC_fn_WinMain(HINSTANCE hInstance,
        folder's, which holds the renderer the installer chose */
     GAM_fn_vGetUserPath(GAM_C_lUserIni, "\\ubi.ini", szIniPath);
 #else
-#if defined(WIN32) && !defined(RAYMAN2_LOCAL_UBIINI)
-    GetWindowsDirectoryA(szIniPath, 0x104);
-    strcat(szIniPath, "\\UbiSoft");
-    if ( GAM_M_iAccess(szIniPath, 0) != 0 )
-    {
-        CreateDirectoryA(szIniPath, NULL);
-    }
-#else
     /* ubi.ini in the working directory (the game folder) */
     strcpy(szIniPath, ".");
-#endif /* WIN32 && !RAYMAN2_LOCAL_UBIINI */
     strcat(szIniPath, "\\ubi.ini");
 #endif /* RAYMAN2_USER_FOLDER */
     if ( GAM_M_iAccess(szIniPath, 0) != 0 )
