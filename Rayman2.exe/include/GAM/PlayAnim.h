@@ -17,7 +17,7 @@ extern "C" {
 #include "GAM/ia_dnm.h"
 
 /* 0x0040FAA0 */
-ACP_tdxBool __cdecl PLA_fn_bSetNewState(HIE_tdstSuperObject *p_stSuperObject,
+ACP_tdxBool __cdecl PLA_fn_bSetNewState(HIE_tdxHandleToSuperObject p_stSuperObject,
                                         tdxHandleToState h_WantedState,
                                         ACP_tdxBool _bForce,
                                         ACP_tdxBool _bHandleSkippedEventsIfRelevant,

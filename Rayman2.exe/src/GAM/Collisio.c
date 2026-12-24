@@ -465,7 +465,7 @@ void __cdecl COL_fn_vNewStaticCollisionForCharacter(HIE_tdxHandleToSuperObject _
 /* 0x004948A0 */
 void __cdecl COL_fn_vStaticCollisionWithPartOfTreeForSector(HIE_tdxHandleToSuperObject _p_stEngineObj,
                                                             HIE_tdxHandleToSuperObject _p_stSuperObj,
-                                                            ACP_tdxHandleOfObject _p_stDynamicGeoColl,
+                                                            GEO_tdstGeometricObject * _p_stDynamicGeoColl,
                                                             POS_tdstCompletePosition *_p_stStartMatrix,
                                                             POS_tdstCompletePosition *_p_stEndMatrix)
 {

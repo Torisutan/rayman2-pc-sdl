@@ -24,8 +24,7 @@ ACP_tdxIndex MOR_fn_xPrepareMorph (HIE_tdxHandleToSuperObject _hActorSuperObject
 								   int _iNbMillisecond , int _iStart , int _iEnd ,
                                    unsigned char _ucMorphType , ACP_tdxIndex _xChannelIndex);
 
-/* 0x00443890 */
-ACP_tdxIndex MOR_fn_xStopMorph    (HIE_tdxHandleToSuperObject _hActorSuperObject , unsigned short _xChannelNumber);
+ACP_tdxIndex MOR_fn_xStopMorph    (HIE_tdxHandleToSuperObject _hActorSuperObject , ACP_tdxIndex _xChannelNumber);
 
 ACP_tdxIndex MOR_fn_xMorphing (HIE_tdxHandleToSuperObject _hActorSuperObject ,
                                ACP_tdxIndex _xStartIndexInObjectTable , ACP_tdxIndex _xEndIndexInObjectTable   ,
@@ -37,7 +36,7 @@ void MOR_fn_vCleanMorph (MOR_tdstMorphStruct * _mp);
 /* 0x00443F30 */
 void MOR_fn_vRemoveAllMorphedObjects (void);
 
-ACP_tdxBool MOR_fn_bIsChannelMorphed (HIE_tdxHandleToSuperObject _hActorSuperObject , unsigned short _xChannelIndex);
+ACP_tdxBool MOR_fn_bIsChannelMorphed (HIE_tdxHandleToSuperObject _hActorSuperObject , ACP_tdxIndex _xChannelIndex);
 
 /* 0x004440B0 */
 void MOR_fn_vDoMorph(ACP_tdxIndex _xIndex);

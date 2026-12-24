@@ -70,7 +70,7 @@ ACP_tdxBool __cdecl MEC_fn_bCanCrashActor (DNM_tdstMecObstacle *p_stCollideObsta
 	return (fn_ulStandardGameGetCustomBitsSO(hSupObj) & C_ulDNM_NO_CRASH_CUSTOM_BIT) != C_ulDNM_NO_CRASH_CUSTOM_BIT;
 }
 
-ACP_tdxBool __cdecl MEC_fn_bDynamicsNeedCollide (struct DNM_stDynamics *p_stDynamic)
+BOOL __cdecl MEC_fn_bDynamicsNeedCollide (struct DNM_stDynamics *p_stDynamic)
 {
 	POS_tdxHandleToPosition hCurrentMatrix, hPreviousMatrix;
 	MTH3D_tdstVector *p_stCurrentPosition, *p_stPreviousPosition;

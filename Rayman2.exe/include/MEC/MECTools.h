@@ -160,7 +160,7 @@ MTH_tdxReal MEC_fn_xConvertScale(MTH_tdxReal xValue, ACP_tdxBool _bFrameComp);
 
 void __cdecl MEC_fn_vDeleteBaseBackFace (long lObstacle, DNM_tdstMecObstacle *p_stObstacle, DNM_tdstDynamics *p_stDynamic); /* 0x00437520 */
 
-ACP_tdxBool __cdecl MEC_fn_bDynamicsNeedCollide (DNM_tdstDynamics *p_stDynamic);                     /* 0x00435F80 */
+BOOL __cdecl MEC_fn_bDynamicsNeedCollide (DNM_tdstDynamics *p_stDynamic);                     /* 0x00435F80 */
 MTH_tdxReal __cdecl MEC_fn_xGetSlide (DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stObstacle); /* 0x004360B0 */
 MTH_tdxReal __cdecl MEC_fn_xGetRebound (DNM_tdstDynamics *p_stDynamic, DNM_tdstMecObstacle *p_stObstacle); /* 0x00436130 */
 

@@ -364,7 +364,7 @@ extern long gs_CurrentNumberOfLightInViewport;   /* 0x00503D4C */
 /* 0x0042AAE0 */
 void __cdecl GLI_xSendObjectToViewportWithLights(
     GLD_tdstViewportAttributes        *p_stVpt,
-    void                              *p_stObj,
+    GEO_tdstGeometricObject           *p_stObj,
     long                               lDrawModeMask)
 {
     GEO_tdstGeometricObject          *p_stGeo;

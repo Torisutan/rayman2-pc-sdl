@@ -13,7 +13,7 @@
 BOOL PIC_bIntersectSegmentWithGeometricObject(MTH3D_tdstVector *p_stCameraPos,
                                               MTH3D_tdstVector *p_stVertex12,
                                               GEO_tdstGeometricObject *p_stObject ,
-                                              GLI_tdstPickedObject *p_stPickedObject)
+                                              PIC_tdstPickedObject *p_stPickedObject)
 {
 
 	ACP_tdxIndex xNbElements;

@@ -45,8 +45,8 @@ COL_fn_vAddInStaticCollisionTable(MTH_tdxReal       _xT,
                                   MTH3D_tdstVector *_p_stTranslation,
                                   MTH3D_tdstVector *_p_stHit,
                                   MTH3D_tdstVector *_p_stNormal,
-                                  void             *_hDynMat,
-                                  void             *_hStatMat,
+                                  GMT_tdxHandleToGameMaterial _hDynMat,
+                                  GMT_tdxHandleToGameMaterial _hStatMat,
                                   ACP_tdxIndex      _xDynamicGeomEntity,
                                   ACP_tdxIndex      _xStaticGeomEntity,
                                   void             *_p_vParameter1,
@@ -59,11 +59,11 @@ COL_fn_vAddInStaticCollisionTable(MTH_tdxReal       _xT,
     COL_tdstCollisionCase *p_stCollisionCase;
     GMT_tdxHandleToCollideMaterial hCollideMaterial;
 
-    hCollideMaterial = GMT_fn_hGetCollideMaterial((GMT_tdxHandleToGameMaterial)_hDynMat);
+    hCollideMaterial = GMT_fn_hGetCollideMaterial(_hDynMat);
     if ((hCollideMaterial != GMT_C_InvalidCollideMaterial) &&
         (GMT_fn_hGetCollideMaterialIdentifier(hCollideMaterial) & (1 << 3)))
     {
-        hCollideMaterial = GMT_fn_hGetCollideMaterial((GMT_tdxHandleToGameMaterial)_hStatMat);
+        hCollideMaterial = GMT_fn_hGetCollideMaterial(_hStatMat);
         if ((hCollideMaterial == GMT_C_InvalidCollideMaterial) ||
             ((GMT_fn_hGetCollideMaterialIdentifier(hCollideMaterial) & 4) != 4))
             return;

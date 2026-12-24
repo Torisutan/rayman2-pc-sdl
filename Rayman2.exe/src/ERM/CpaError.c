@@ -15,7 +15,7 @@ void (*p_fn_ExitAppliCallBack)() = NULL;
 
 unsigned char g_ucErmModuleId = 0xFF;
 
-void Erm_fn_vSetCallBackForExit(void (*_p_fn_ExitAppliCallBack)(void))
+void Erm_fn_vSetCallBackForExit(void (*_p_fn_ExitAppliCallBack)())
 {
     p_fn_ExitAppliCallBack = _p_fn_ExitAppliCallBack;
 }

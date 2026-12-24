@@ -457,7 +457,7 @@ void __cdecl ReinitDesignerVariables(AI_tdxHandleToMind p_stMind)
 
 
 void __cdecl fn_vInsertDsgvarOneDsgVarInSAI(char *p_MyVarAddr,
-                                            enum tdeDsgVarTypeId_ eDsgVarType,
+                                            tdeDsgVarTypeId eDsgVarType,
                                             SAI_tdeFlags eFlags)
 {
     switch (eDsgVarType)

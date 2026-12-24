@@ -153,7 +153,7 @@ void Erm_fn_v_UpdateLastError(unsigned short uwStartOfWarningsId,
                              unsigned char  ucStopForDebug,
                              char          *szPersonalMsg);
 
-void Erm_fn_vSetCallBackForExit(void (*_p_fn_ExitAppliCallBack)(void));
+void Erm_fn_vSetCallBackForExit(void (*_p_fn_ExitAppliCallBack)());
 
 void Erm_fn_v_PrintModuleList(void);
 

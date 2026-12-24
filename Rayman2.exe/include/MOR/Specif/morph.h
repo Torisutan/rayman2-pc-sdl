@@ -31,7 +31,7 @@ typedef struct MOR_stMorphStruct_
 	int                        iEnd;
 	int                        iStep;
 	int                        iCurrent;
-	unsigned short             xChannelIndex;             /* 0x00443890 */
+	ACP_tdxIndex               xChannelIndex;
 	PO_tdxHandleToPhysicalObject hOriginalPhysicalObject;
 	PO_tdxHandleToPhysicalObject p_stMorphPO;
 } MOR_tdstMorphStruct;

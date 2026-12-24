@@ -116,9 +116,8 @@ ACP_tdxIndex __cdecl MOR_fn_xPrepareMorph(HIE_tdxHandleToSuperObject _hActorSupe
     return xFreePosition;
 }
 
-/* 0x00443890 */
 ACP_tdxIndex __cdecl MOR_fn_xStopMorph(HIE_tdxHandleToSuperObject _hActorSuperObject,
-                                       unsigned short _xChannelIndex)
+                                       ACP_tdxIndex _xChannelIndex)
 {
     ACP_tdxIndex          xMorphListIndex;
     short                 j;
@@ -374,9 +373,9 @@ void  fn_vLastDeinitMorphTaskList()
 	}
 }
 
-/* 0x00443F30 */
+/* 0x0045dc60 */
 ACP_tdxBool __cdecl MOR_fn_bIsChannelMorphed(HIE_tdxHandleToSuperObject _hActorSuperObject,
-                                             unsigned short _xChannelIndex)
+                                             ACP_tdxIndex _xChannelIndex)
 {
     short                 i;
     MOR_tdstMorphStruct  *mp;

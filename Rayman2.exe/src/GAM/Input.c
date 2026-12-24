@@ -63,8 +63,7 @@ void fnIncDeltaTime(void)
 /* 0x00413860 */
 void __cdecl fn_vAnalyse3DOSSpecialInputActions(void)
 {
-
-    unsigned char bSnapShot = ((unsigned char)IPT_fn_bIsJustValidated(g_st_3DOS_EntryActions.hScreenSnapShot) == IPT_C_TRUE);
+    unsigned char bSnapShot = (IPT_fn_bIsJustValidated(g_st_3DOS_EntryActions.hScreenSnapShot) == IPT_C_TRUE);
 
     if (bSnapShot)
     {

@@ -1275,7 +1275,7 @@ tdstNodeInterpret *__cdecl fn_p_stAlw_IsMine(
 
 /* 0x0048B000 */
 tdstNodeInterpret *__cdecl fn_p_stZDMCollideWithObstacle(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     tdstGetSetParam stParam;
     GMT_tdxMask xTestMask;
@@ -1326,7 +1326,7 @@ tdstNodeInterpret *__cdecl fn_p_stZDMCollideWithObstacle(
 
 /* 0x0048B0C0 */
 tdstNodeInterpret *__cdecl fn_p_stCustomBitsCond(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
@@ -1365,7 +1365,7 @@ tdstNodeInterpret *__cdecl fn_p_stCustomBitsCond(
 	return p_stTree;
 }
 tdstNodeInterpret *__cdecl fn_p_stCollisionWP(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam				stParam;
 	HIE_tdxHandleToSuperObject	hPerso;
@@ -1404,7 +1404,7 @@ tdstNodeInterpret *__cdecl fn_p_stCollisionWP(
 
 /* 0x0048B2D0 */
 tdstNodeInterpret *__cdecl fn_p_stNullVector(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
   tdstGetSetParam stParam;
 			MTH3D_tdstVector *p_stVector;
@@ -1420,7 +1420,7 @@ tdstNodeInterpret *__cdecl fn_p_stNullVector(
 
 /* 0x0048B380 */
 tdstNodeInterpret *__cdecl fn_p_stMechanicOption(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     struct DNM_stDynamics* pstDynamic;
     MS_tdxHandleToDynam h_Dynam;
@@ -1507,7 +1507,7 @@ return(p_stTree);
 
 /* 0x0048B620 */
 tdstNodeInterpret *__cdecl fn_p_stCheckAnimEnd(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     enum tdeCondId_      eCondId = M_eCondIdInterpret(p_stTree - 1);
     HIE_tdstSuperObject *hNewSuperObjPerso;
@@ -1539,7 +1539,7 @@ tdstNodeInterpret *__cdecl fn_p_stCheckAnimEnd(
 
 /* 0x0048B6E0 */
 tdstNodeInterpret *__cdecl fn_p_stHierarchySon(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	tdstGetSetParam stParam;
 	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
@@ -1583,7 +1583,7 @@ tdstNodeInterpret *__cdecl fn_p_stHierarchySon(
 
 /* 0x0048B7A0 */
 tdstNodeInterpret *__cdecl fn_p_stCheckCapabilities(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	enum tdeCondId_ eCondId = M_eCondIdInterpret(p_stTree-1);
   tdstGetSetParam stParam;
@@ -1668,7 +1668,7 @@ tdstNodeInterpret *__cdecl fn_p_stCheckCapabilities(
 
 /* 0x0048B920 */
 tdstNodeInterpret *__cdecl fn_p_stIsPersoActive(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 
 	  tdstGetSetParam stParam;
@@ -1688,7 +1688,7 @@ tdstNodeInterpret *__cdecl fn_p_stIsPersoActive(
 
 /* 0x0048B980 */
 tdstNodeInterpret *__cdecl fn_p_stIsCollisionFlag(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
     HIE_tdxHandleToSuperObject	hNewSuperObjPerso;
     enum tdeCondId_				eCondId = M_eCondIdInterpret(p_stTree-1);
@@ -1728,7 +1728,7 @@ tdstNodeInterpret *__cdecl fn_p_stIsCollisionFlag(
 
 /* 0x0048BA50 */
 tdstNodeInterpret *__cdecl fn_p_stIsOf(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	enum tdeCondId_ eCondId=M_eCondIdInterpret(p_stTree-1);
 	HIE_tdxHandleToSuperObject hNewSuperObjPerso;
@@ -1767,7 +1767,7 @@ tdstNodeInterpret *__cdecl fn_p_stIsOf(
 
 #if !defined(_AI_EXCLUDE_NEVER_USED_)
 tdstNodeInterpret *__cdecl fn_p_stAJoypadIsConnected(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 #ifdef USE_IPT_DX5
 	*p_lValue= IPT_fn_bIsJoystickControlAvailable();
@@ -1780,7 +1780,7 @@ tdstNodeInterpret *__cdecl fn_p_stAJoypadIsConnected(
 
 /* 0x0048BB30 */
 tdstNodeInterpret *__cdecl fn_p_stAKeyJustPressed(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	/* 0x0048BB30 */
 	*p_lValue= IPT_fn_bAKeyJustPressed();
@@ -1789,7 +1789,7 @@ tdstNodeInterpret *__cdecl fn_p_stAKeyJustPressed(
 
 /* 0x0048BB50 */
 tdstNodeInterpret *__cdecl fn_p_stAButtonPadJustPressed(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	*p_lValue= IPT_fn_bAButtonPadJustPressed();
 	return(p_stTree);
@@ -1797,7 +1797,7 @@ tdstNodeInterpret *__cdecl fn_p_stAButtonPadJustPressed(
 
 /* 0x0048BB70 */
 tdstNodeInterpret *__cdecl fn_p_stDemoCondition(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	*p_lValue=g_stEngineStructure.xDemoMode;
 	return(p_stTree);
@@ -1805,7 +1805,7 @@ tdstNodeInterpret *__cdecl fn_p_stDemoCondition(
 
 /* 0x0048BB90 */
 tdstNodeInterpret *__cdecl fn_p_stIsInStereoMode(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	*p_lValue = SND_fn_bGetStereoSound();
 	return(p_stTree);
@@ -1813,7 +1813,7 @@ tdstNodeInterpret *__cdecl fn_p_stIsInStereoMode(
 
 /* 0x0048BBA0 */
 tdstNodeInterpret *__cdecl fn_p_stIsMusicPlaying(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	*p_lValue = SND_fn_bIsMusicPlayingSound();
 	return(p_stTree);
@@ -1821,7 +1821,7 @@ tdstNodeInterpret *__cdecl fn_p_stIsMusicPlaying(
 
 /* 0x0048BBB0 */
 tdstNodeInterpret *__cdecl fn_p_stIsIsShapnessMax(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, long *p_lValue)
 {
 	*p_lValue = 1;
 	return(p_stTree);

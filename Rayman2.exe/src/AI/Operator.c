@@ -24,7 +24,7 @@ extern void __cdecl fn_vOperatorGetDsgVar(unsigned char ucVarId, unsigned char u
                                           HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stValue);
 #include "AI/EnumFild.h"
 /* 0x00481D70 */
-extern void __cdecl fn_vOperatorGetField(tdeFieldId eFieldId, HIE_tdstSuperObject *hSuperObjPerso, tdstGetSetParam *p_stValue);
+extern void __cdecl fn_vOperatorGetField(enum tdeFieldId_ eFieldId, HIE_tdxHandleToSuperObject hSuperObjPerso,tdstGetSetParam *p_stValue);
 
 /* 0x00482450 */
 extern void __cdecl fn_vGetFieldOrDsgVarForAffectOperator(HIE_tdstSuperObject *hSuperObjPerso,
@@ -313,7 +313,7 @@ tdstNodeInterpret *fn_p_stDotOperator(HIE_tdxHandleToSuperObject p_SuperObjPerso
 }
 
 /* 0x00481D70 */
-void __cdecl fn_vOperatorGetField(tdeFieldId eFieldId, HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stValue)
+void __cdecl fn_vOperatorGetField(enum tdeFieldId_ eFieldId, HIE_tdxHandleToSuperObject hSuperObjPerso, tdstGetSetParam *p_stValue)
 {
    if (fn_ucGetFieldValue(eFieldId, hSuperObjPerso, p_stValue) == C_INVALID_GET)
    {

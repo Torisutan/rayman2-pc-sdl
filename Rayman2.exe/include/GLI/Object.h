@@ -48,7 +48,7 @@ MTH_tdxReal GLI_vGetGlobalAlpha(void);
 /* 0x0042AAE0 */
 void __cdecl GLI_xSendObjectToViewportWithLights(
     GLD_tdstViewportAttributes        *p_stVpt,
-    void                              *p_stObj,
+    GEO_tdstGeometricObject           *p_stObj,
     long                               lDrawModeMask);
 
 /* 0x0042A410 */

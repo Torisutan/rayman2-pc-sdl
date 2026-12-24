@@ -176,7 +176,7 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
     } while (0)
 
 /* 0x00479220 */
-extern unsigned short __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle);
+extern GMT_tdxMask __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle);
 
 #include "HDL/GmtHandl.h"
 #include "MEC/hMecMatC.h"
@@ -444,7 +444,7 @@ void fn_vComputeCollideResult (HIE_tdxHandleToSuperObject hSender)
 
 /* 0x00474A00 */
 tdstNodeInterpret *__cdecl fn_p_stCode4VitessePadAnalogique(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
@@ -494,7 +494,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4VitessePadAnalogique(
 
 /* 0x00474B60 */
 tdstNodeInterpret *__cdecl fn_p_stCode4LitCentreZDx(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   tdstGetSetParam				stParam;
   HIE_tdxHandleToSuperObject	hPerso;
@@ -584,7 +584,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4LitCentreZDx(
 
 /* 0x00474D40 */
 tdstNodeInterpret *__cdecl fn_p_stCode4LitDimensionZDx(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   tdstGetSetParam				stParam;
   HIE_tdxHandleToSuperObject	hPerso;
@@ -675,7 +675,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4LitDimensionZDx(
 
 /* 0x00474EF0 */
 tdstNodeInterpret *__cdecl fn_p_stCode4LitAxeZDx(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   tdstGetSetParam				stParam;
   HIE_tdxHandleToSuperObject	hPerso;
@@ -799,7 +799,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4LitAxeZDx(
 
 /* 0x004750F0 */
 tdstNodeInterpret *__cdecl fn_p_stCode4VecteurPointAxe(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
     tdstGetSetParam    stParam1, stParam2, stParam3;
@@ -913,7 +913,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4VecteurPointAxe(
 
 /* 0x004754D0 */
 tdstNodeInterpret *__cdecl fn_p_stCode4LitPositionZDx(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   tdstGetSetParam				stParam;
   HIE_tdxHandleToSuperObject	hPerso;
@@ -985,7 +985,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4LitPositionZDx(
 
 /* 0x00475610 */
 tdstNodeInterpret *__cdecl fn_p_stCode4VitesseHorizontaleDuPerso(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   DNM_tdstReport *p_stDynamReport;
 
@@ -1034,7 +1034,7 @@ extern float	TEXT_gaf_FloatParameters[10];
 
 /* 0x00475680 */
 tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     tdstGetSetParam    stParam;
     long ulEvent = 0 ;
@@ -1367,7 +1367,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
 
 /* 0x00475F90 */
 tdstNodeInterpret *__cdecl fn_p_stCode4PointsDair(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	MTH_tdxReal		xValue = MTH_C_ZERO;
@@ -1441,7 +1441,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PointsDair(
 
 /* 0x00476130 */
 tdstNodeInterpret *__cdecl fn_p_stCode4PointsDeMagie(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   long lValue=0,
 	   lNumberOfMagicPoints;
@@ -1535,10 +1535,10 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PointsDeMagie(
 }
 
 /* 0x476300 */
-HIE_tdstSuperObject *fn_hGetClosestPersoInSector(
-    HIE_tdstSuperObject *_hCloserSO, MTH_tdxReal *_p_xBestDist, MTH_tdxReal *_p_xPrevWeight,
-    HIE_tdstSuperObject *_hMe, MTH3D_tdstVector *_p_stMyVector, MTH3D_tdstVector *_p_stActorSighting,
-    POS_tdstCompletePosition *_p_stGlobToPerso, HIE_tdstSuperObject *_hSector,
+HIE_tdxHandleToSuperObject fn_hGetClosestPersoInSector(
+    HIE_tdxHandleToSuperObject _hCloserSO, MTH_tdxReal *_p_xBestDist, MTH_tdxReal *_p_xPrevWeight,
+    HIE_tdxHandleToSuperObject _hMe, MTH3D_tdstVector *_p_stMyVector, MTH3D_tdstVector *_p_stActorSighting,
+    POS_tdstCompletePosition *_p_stGlobToPerso, HIE_tdxHandleToSuperObject _hSector,
     unsigned long _ulFilterCustomBits, MTH_tdxReal _xXWeight, MTH_tdxReal _x2DWeight,
     MTH_tdxReal _x3DWeight, GMT_tdxMask _xMask, MTH_tdxReal _xCosXoY, MTH_tdxReal _xSinYoZ,
     enum tdeFuncId_ _eFuncId)
@@ -1671,7 +1671,7 @@ HIE_tdstSuperObject *fn_hGetClosestPersoInSector(
 
 /* 0x00476630 */
 void fn_vInternGetZDxCenter(
-    HIE_tdstSuperObject *_hCharacter,
+    HIE_tdxHandleToSuperObject _hCharacter,
     GMT_tdxMask _xMask,
     unsigned char _ucZoneType,
     ACP_tdxBool _bInGlobalCoordinates,
@@ -1820,7 +1820,7 @@ ACP_tdxBool __cdecl fn_vGetZoneCenter(ACP_tdxHandleOfObject _hGeoObj, MTH3D_tdst
 
 /* 0x00476960 */
 tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     tdstGetSetParam    stParam;
     HIE_tdxHandleToSuperObject						hCurrentSectorPerso,hGraphicSectorSO, hCloserSO = NULL;
@@ -1982,7 +1982,7 @@ tdstNodeInterpret *__cdecl fn_p_stCode4PersoLePlusProche(
 
 /* 0x00476F20 */
 tdstNodeInterpret *__cdecl fn_p_stGraphFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
   WP_tdHandleOfGraph hGraph ;
@@ -2073,7 +2073,7 @@ break;
 
 /* 0x004770F0 */
 tdstNodeInterpret *__cdecl fn_p_stGraphToWayFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   enum tdeFuncId_ eFuncId;
   MS_tdxHandleToMSWay h_MSWay;
@@ -2210,7 +2210,7 @@ tdstNodeInterpret *__cdecl fn_p_stGraphToWayFunction(
 
 /* 0x00477300 */
 tdstNodeInterpret *__cdecl fn_p_stWayFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
   MS_tdxHandleToMSWay h_MSWay;
@@ -2407,7 +2407,7 @@ tdstNodeInterpret *__cdecl fn_p_stWayFunction(
 }
 
 /* 0x00477630 */
-tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_            eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	long                       lValue, lIndex, lNbWPInGraph, lTypeOfWPToTest = 0, lTypeOfWP;
@@ -2606,7 +2606,7 @@ tdstNodeInterpret *__cdecl fn_p_stCloserWPInGraph(HIE_tdstSuperObject *p_SuperOb
 
 /* 0x00477A80 */
 tdstNodeInterpret *__cdecl fn_p_stTravelOnAGraph(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_		         eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	long                       lIndex, lTypeOfWP;
@@ -2756,7 +2756,7 @@ tdstNodeInterpret *__cdecl fn_p_stTravelOnAGraph(
 
 /* 0x00477CC0 */
 tdstNodeInterpret *__cdecl fn_p_stMiscFuncOnTypeOfWP(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	long                       lTypeOfWP, lIndex;
 	WP_tdHandleOfGraph         hGraph;
@@ -2791,7 +2791,7 @@ tdstNodeInterpret *__cdecl fn_p_stMiscFuncOnTypeOfWP(
 
 /* 0x00477D20 */
 tdstNodeInterpret *__cdecl fn_p_stGetSituationOnRail(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_				eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	HIE_tdxHandleToSuperObject	hNewPerso;
@@ -2868,7 +2868,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetSituationOnRail(
 
 /* 0x00477E90 */
 tdstNodeInterpret *__cdecl fn_p_stPersoCapabilityFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
   unsigned long ubf32Capabilities = 0;
@@ -2889,7 +2889,7 @@ tdstNodeInterpret *__cdecl fn_p_stPersoCapabilityFunction(
 
 /* 0x00477EE0 */
 tdstNodeInterpret *__cdecl fn_p_stCapabilityFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     unsigned char ucBitNumber;
     unsigned long ubf32Capabilities;
@@ -2912,7 +2912,7 @@ tdstNodeInterpret *__cdecl fn_p_stCapabilityFunction(
 
 /* 0x00477F10 */
 tdstNodeInterpret *__cdecl fn_p_stGetScrollSpeed(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	tdstGetSetParam stParam		;
@@ -2937,7 +2937,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetScrollSpeed(
 
 /* 0x00477F90 */
 tdstNodeInterpret *__cdecl fn_p_stGetNbFrame(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 
@@ -2955,7 +2955,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetNbFrame(
 }
 
 /* 0x00478000 */
-tdstNodeInterpret *__cdecl fn_p_stVectorOperations(HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+tdstNodeInterpret *__cdecl fn_p_stVectorOperations(HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	MTH3D_tdstVector *p_stV = &M_GetSetParam_stVertexValue(p_stValue);
@@ -3002,7 +3002,7 @@ tdstNodeInterpret *__cdecl fn_p_stVectorOperations(HIE_tdstSuperObject *p_SuperO
 
 /* 0x00478180 */
 tdstNodeInterpret *__cdecl fn_p_stGetSPOCoordinates(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	tdstGetSetParam stParam		;
@@ -3030,7 +3030,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetSPOCoordinates(
 
 /* 0x00478220 */
 tdstNodeInterpret *__cdecl fn_p_stGetNbActivePerso(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree - 1);
 
@@ -3045,7 +3045,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetNbActivePerso(
 
 /* 0x00478260 */
 tdstNodeInterpret *__cdecl fn_p_stTractionFactorFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
   unsigned char ucTractionFactor = 0;
@@ -3075,7 +3075,7 @@ tdstNodeInterpret *__cdecl fn_p_stTractionFactorFunction(
 
 /* 0x004782C0 */
 tdstNodeInterpret *__cdecl fn_p_stGetZDxCenter(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	HIE_tdxHandleToSuperObject hCharacter;
@@ -3122,9 +3122,9 @@ tdstNodeInterpret *__cdecl fn_p_stGetZDxCenter(
 }
 
 /* 0x00478380 */
-HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
-  HIE_tdstSuperObject *_hMe,
-  HIE_tdstSuperObject *_hSector,
+HIE_tdxHandleToSuperObject fn_hGetNearestActorInSectorWithAnyCustombit(
+  HIE_tdxHandleToSuperObject _hMe,
+  HIE_tdxHandleToSuperObject _hSector,
   unsigned long _ulFilterCustomBits
 )
 {
@@ -3164,7 +3164,7 @@ HIE_tdstSuperObject *fn_hGetNearestActorInSectorWithAnyCustombit(
 
 /* 0x00478450 */
 tdstNodeInterpret *__cdecl fn_p_stGetNearestActorInCurrentSector(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	tdstGetSetParam								stParam;
 	HIE_tdxHandleToSuperObject					hCurrentSectorPerso,hCloserSO = NULL;
@@ -3194,7 +3194,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetNearestActorInCurrentSector(
 
 /* 0x004784F0 */
 tdstNodeInterpret *__cdecl fn_p_stDotProduct(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	MTH3D_tdstVector	stV1, *p_stV2;
@@ -3215,7 +3215,7 @@ tdstNodeInterpret *__cdecl fn_p_stDotProduct(
 
 /* 0x00478560 */
 tdstNodeInterpret *__cdecl fn_p_stGetCPUCounter(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
 	unsigned long		ulValue;
@@ -3228,7 +3228,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCPUCounter(
 
 /* 0x00478580 */
 tdstNodeInterpret *__cdecl fn_p_stGetDTFunction(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 
     M_Full_GetSetParam_Float(p_stValue, MTH_M_xLongToReal(g_stEngineStructure.stEngineTimer.ulUsefulDeltaTime));
@@ -3236,7 +3236,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetDTFunction(
 }
 /* 0x004785B0 */
 tdstNodeInterpret *__cdecl fn_p_stGetNormalCollideVector(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	MTH3D_tdstVector stNormalVector;
@@ -3346,7 +3346,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetNormalCollideVector(
 
 /* 0x004788E0 */
 tdstNodeInterpret *__cdecl fn_p_stCollideCommunicationFunc(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	short wIndex = 0;
@@ -3399,7 +3399,7 @@ break;
 
 /* 0x00478A20 */
 tdstNodeInterpret *__cdecl fn_p_stGetPersoSighting(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_      eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     MTH3D_tdstVector    *p_stTmpV0, *p_stTmpV1, *p_stTmpV2;
@@ -3419,7 +3419,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetPersoSighting(
 
 /* 0x00478AA0 */
 tdstNodeInterpret *__cdecl fn_p_st3DFunc(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
   enum tdeFuncId_ eFuncId = M_eFuncIdInterpret(p_stTree-1);
   unsigned char ucChannel;
@@ -3556,7 +3556,7 @@ break;
 
 /* 0x00478E10 */
 tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
-    HIE_tdstSuperObject *p_SuperObjPerso,
+    HIE_tdxHandleToSuperObject p_SuperObjPerso,
     tdstNodeInterpret *p_stTree,
     tdstGetSetParam *p_stValue)
 {
@@ -3704,7 +3704,7 @@ tdstNodeInterpret *__cdecl fn_p_stNamesFunc(
         break;
     }
 }
-unsigned short __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle)
+GMT_tdxMask __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle)
 {
 	if ( _p_stObstacle )
 	{
@@ -3721,7 +3721,7 @@ unsigned short __cdecl fn_xMaskOfObstacle(DNM_tdstObstacle *_p_stObstacle)
 
 /* 0x00479260 */
 tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     enum tdeFuncId_       eFuncId = M_eFuncIdInterpret(p_stTree - 1);
     DNM_tdstReport       *p_stDynamReport = NULL;
@@ -3953,7 +3953,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollidePoint(
 
 /* 0x00479680 */
 tdstNodeInterpret *__cdecl fn_p_stGetLastCollisionActor(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	HIE_tdxHandleToSuperObject p_SuperObjPersoTreated = NULL;
@@ -3980,7 +3980,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetLastCollisionActor(
 
 /* 0x00479720 */
 tdstNodeInterpret *__cdecl fn_p_stGetCollision(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	MTH3D_tdstVector *p_stPoint;
@@ -4050,7 +4050,7 @@ break;
 
 /* 0x00479910 */
 tdstNodeInterpret *__cdecl fn_p_stGetCollisionWithCollideMaterial(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	MTH3D_tdstVector *p_stPoint;
 	MTH3D_tdstVector *p_stVector,stVectorSave;
@@ -4103,7 +4103,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCollisionWithCollideMaterial(
 
 /* 0x00479AC0 */
 tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     MTH3D_tdstVector stNormalVector;
     MTH3D_tdstVector stInitVector;
@@ -4150,7 +4150,7 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
 
 /* 0x00479BE0 */
 tdstNodeInterpret *__cdecl fn_p_stVectorAndAngle(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_ eFuncId=M_eFuncIdInterpret(p_stTree-1);
 	unsigned char		ucPlan;
@@ -4297,7 +4297,7 @@ tdstNodeInterpret *__cdecl fn_p_stVectorAndAngle(
 
 /* 0x0047A150 */
 tdstNodeInterpret *__cdecl fn_p_GetMechanicParameter(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	struct DNM_stDynamics* pstDynamic;
 	MS_tdxHandleToDynam h_Dynam;
@@ -4471,7 +4471,7 @@ tdstNodeInterpret *__cdecl fn_p_GetMechanicParameter(
 
 /* 0x0047A3E0 */
 tdstNodeInterpret *__cdecl fn_p_GetHierarchyLink(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	struct DNM_stDynamics* pstDynamic;
 	MS_tdxHandleToDynam h_Dynam;
@@ -4515,7 +4515,7 @@ tdstNodeInterpret *__cdecl fn_p_GetHierarchyLink(
 
 /* 0x0047A490 */
 tdstNodeInterpret *__cdecl fn_p_GetPriviligedActivationZdx(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	tdstGetSetParam					stParam;
 	HIE_tdxHandleToSuperObject		hPerso;
@@ -4563,7 +4563,7 @@ tdstNodeInterpret *__cdecl fn_p_GetPriviligedActivationZdx(
 }
 
 tdstNodeInterpret *__cdecl fn_p_GetComputationFrequency(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdxHandleToSuperObject		hPerso;
     unsigned char        ucFrequency;
@@ -4602,7 +4602,7 @@ tdstNodeInterpret *__cdecl fn_p_GetComputationFrequency(
 }
 /* 0x0047A660 */
 tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	tdstGetSetParam					stParam;
 	HIE_tdxHandleToSuperObject		hPerso;
@@ -4718,7 +4718,7 @@ tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
 
 /* 0x0047A8E0 */
 tdstNodeInterpret *__cdecl fn_p_GetBooleanInArray(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_             eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	AI_tdstMind *               p_stMind;
@@ -4799,7 +4799,7 @@ tdstNodeInterpret *__cdecl fn_p_GetBooleanInArray(
 
 /* 0x0047AA70 */
 tdstNodeInterpret *__cdecl fn_p_stGetButtonName(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	tdstGetSetParam stParam;
 	IPT_tdxHandleToEntryElement IPT_xHandle;
@@ -4812,7 +4812,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetButtonName(
 }
 /* 0x0047AAB0 */
 tdstNodeInterpret *__cdecl fn_p_stGetDriversAvailable(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     long lDriver = 0;
 
@@ -4822,7 +4822,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetDriversAvailable(
 
 /* 0x0047AAD0 */
 tdstNodeInterpret *__cdecl fn_p_stGetCurrentLanguageId(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     M_Full_GetSetParam_Integer(p_stValue,(long)g_stEngineStructure.ucCurrentLanguage);
     return(p_stTree);
@@ -4830,7 +4830,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetCurrentLanguageId(
 
 /* 0x0047AAF0 */
 tdstNodeInterpret *__cdecl fn_p_stGetNbLanguages(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     M_Full_GetSetParam_Integer(p_stValue,(long)g_stEngineStructure.ucNbLanguages);
     return(p_stTree);
@@ -4838,7 +4838,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetNbLanguages(
 
 /* 0x0047AB10 */
 tdstNodeInterpret *__cdecl fn_p_stGetLanguageText(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	tdstGetSetParam stParam;
 	M_EvalNextParameter(&stParam);
@@ -4849,7 +4849,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetLanguageText(
 
 /* 0x0047AB50 */
 tdstNodeInterpret *__cdecl fn_p_stTextToInt(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     tdstGetSetParam stParam;
     char *pszString;
@@ -4864,7 +4864,7 @@ tdstNodeInterpret *__cdecl fn_p_stTextToInt(
 
 /* 0x0047ABA0 */
 tdstNodeInterpret *__cdecl fn_p_stOptionRecupererFunc(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	enum tdeFuncId_				eFuncId = M_eFuncIdInterpret(p_stTree-1);
 	long lValue;
@@ -4893,7 +4893,7 @@ tdstNodeInterpret *__cdecl fn_p_stOptionRecupererFunc(
 
 /* 0x0047ABF0 */
 tdstNodeInterpret *__cdecl fn_p_stOptionSlotIsValid(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	long lValue;
 
@@ -4906,7 +4906,7 @@ tdstNodeInterpret *__cdecl fn_p_stOptionSlotIsValid(
 
 /* 0x0047AC30 */
 tdstNodeInterpret *__cdecl fn_p_stGetNbAvailableResolution(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     M_Full_GetSetParam_Integer(p_stValue, GLI_fn_lGetNumberOfDisplayModes());
 
@@ -4915,7 +4915,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetNbAvailableResolution(
 
 /* 0x0047AC50 */
 tdstNodeInterpret *__cdecl fn_p_stGetCurrentResolution(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     M_Full_GetSetParam_Integer(p_stValue, GLI_fn_lGetCurrentDisplayMode());
 
@@ -4941,7 +4941,7 @@ tdstNodeInterpret *__cdecl fn_p_stIsDisplayModeAvailable(
 
 /* 0x0047ACD0 */
 tdstNodeInterpret *__cdecl fn_p_stGetNameResolution(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	long	lValue;
 	static char	szName[60];
@@ -4957,7 +4957,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetNameResolution(
 
 /* 0x0047AD10 */
 tdstNodeInterpret *__cdecl fn_p_stGetBrightness(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     M_Full_GetSetParam_Integer(p_stValue, GLI_fn_lGetBrightness());
     return(p_stTree);
@@ -4965,7 +4965,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetBrightness(
 
 /* 0x0047AD30 */
 tdstNodeInterpret *__cdecl fn_p_stGetNbSlotsAvailable(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     long lValue;
 
@@ -4979,14 +4979,14 @@ tdstNodeInterpret *__cdecl fn_p_stGetNbSlotsAvailable(
 
 /* 0x0047AD60 */
 tdstNodeInterpret *__cdecl fn_p_stGetVideoOptions(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     M_Full_GetSetParam_Integer(p_stValue, 1);
 
     return(p_stTree);
 }
 tdstNodeInterpret *__cdecl fn_p_stGetMSSoundValues(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
     HIE_tdxHandleToSuperObject	hPerso;
     enum tdeFuncId_				eFuncId = M_eFuncIdInterpret(p_stTree-1);
@@ -5022,7 +5022,7 @@ tdstNodeInterpret *__cdecl fn_p_stGetMSSoundValues(
 }
 
 tdstNodeInterpret *__cdecl fn_p_stGetStdGameLimit(
-    HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
+    HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstGetSetParam *p_stValue)
 {
 	HIE_tdxHandleToSuperObject	hPerso;
 	enum tdeFuncId_				eFuncId = M_eFuncIdInterpret(p_stTree-1);

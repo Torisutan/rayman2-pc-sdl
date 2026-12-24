@@ -127,7 +127,7 @@ void SCT_fn_vSendSectorWhereIAmToViewportWithMirror(MTH3D_tdstVector *_p_stAbsol
                                                     GLD_tdhDevice _hDevice,
                                                     GLD_tdhViewport _hViewport,
                                                     struct GLD_tdstViewportAttributes_ *_p_stVpt,
-                                                    HIE_tdstSuperObject *_hSprObjSector,
+                                                    HIE_tdxHandleToSuperObject _hSprObjSector,
                                                     long _lDrawMask)
 {
 
