@@ -53,7 +53,7 @@
 
 /* the PC reader's globals the Dreamcast level replaces (GAM/Initeng.c) */
 #include "MMG/Specif/PC_SNAReloc.h"
-extern void __cdecl fn_vDynamInit(struct tdstEngineObject_ *p_stObject, int eObjIniType);
+#include "GAM/Actions/Dynam.h"
 
 /* Dreamcast mode: chosen at start (the setting takes effect at the next start) */
 static unsigned char gs_bDCMode;
