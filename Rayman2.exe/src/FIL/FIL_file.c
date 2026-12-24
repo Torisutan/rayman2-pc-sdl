@@ -20,6 +20,8 @@
 
 #include "FIL/Specif/PC_File.h"
 #if defined(WIN32)
+#include <direct.h>
+#include <io.h>
 #include <sys/utime.h>
 #define FIL_M_bSetFileTimes(szPath, p_stTimes)  ( _utime( (szPath), (p_stTimes) ) == 0 )
 #define FIL_tdstFileTimes                       struct _utimbuf
