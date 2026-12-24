@@ -9,6 +9,7 @@ set(R2_GLI_DX6_SHARED
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_vSendSpriteToClip.c
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_vSendSpriteToClipWithColors.c
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_vSendSpriteToClipWithUV.c
+  ${R2_GLI_DX6_DIR}/clip/GLI_DRV_xSendSingleTriangleToClip_TRIANGLES.c
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_xClearViewingList.c
   ${R2_GLI_DX6_DIR}/clip/GLI_DRV_xSendListToViewport.c
   ${R2_GLI_DX6_DIR}/render/GLI_ApplyViewingListNodeRenderState.c
