@@ -39,21 +39,17 @@ static const unsigned long GLI_K_xOneOver100_bits = 0x3C23D70Au;
 #define GLI_K_x100         (100.0f)
 
 #include "GAM/Basic.h"
-#include "GAM/Specif/PC_WinMain.h"
-#include "GLI/GLD.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Camera.h"
 
 #include <ctype.h>
 #include <stdio.h>
-#include <string.h>
 #include "FIL/Specif/PC_Ini.h"
 #if defined(RAYMAN2_USER_FOLDER)
 #include "GAM/GAM_userdir.h"
 #endif
 
-#include "GLI/sprite.h"
-
+/* 0x00428f00 */
 typedef struct GLI_PC_tdstStandardDisplayMode_
 {
     unsigned char ucEnabled;
@@ -94,11 +90,7 @@ GLI_PC_tdstDisplayMode GLI_gs_a_stDisplayMode[GLI_C_lMaxDisplayModes];   /* 0x00
 
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
 
-#include "ERM/CpaError.h"
-
-#include "GLI/Init_Gli.h"
 #include "TEX.H"
-#include "GLD/GLD_Pub.h"
 #include "MMG/Specif/PC_SNAReloc.h"
 #include "GLI.h"
 

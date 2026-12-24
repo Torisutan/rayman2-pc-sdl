@@ -16,7 +16,6 @@
 #include "GAM/Specif/PC_WinMain.h"
 #include "TMP/Tmp_Ext.h"
 
-#include "GLI/Object.h"
 #include "GLI/Proj.h"
 #include "GLI/Texture.h"
 #include "GLI/PixFmt.h"
@@ -60,20 +59,15 @@ static void  GLI_PC_fn_vComputeFrameLength(void);
 #define GLI_K_xOneOver100  (*(const float *)&GLI_K_xOneOver100_bits)
 #define GLI_K_x100         (100.0f)
 
-#include "GAM/Specif/PC_WinMain.h"
-#include "GLI/GLD.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Camera.h"
 
 #include <ctype.h>
 #include <stdio.h>
-#include <string.h>
 #include "FIL/Specif/PC_Ini.h"
 #if defined(RAYMAN2_USER_FOLDER)
 #include "GAM/GAM_userdir.h"
 #endif
-
-#include "GLI/sprite.h"
 
 #include "acp_base.h"
 #include "HDL/HDL.h"
@@ -81,11 +75,7 @@ static void  GLI_PC_fn_vComputeFrameLength(void);
 
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
 
-#include "ERM/CpaError.h"
-
-#include "GLI/Init_Gli.h"
 #include "TEX.H"
-#include "GLD/GLD_Pub.h"
 #include "MMG/Specif/PC_SNAReloc.h"
 #include "GLI.h"
 
@@ -246,7 +236,6 @@ void __cdecl GLI_vKillMemoryChannel(unsigned char CurrentChannel)
 #define GLI_PC_M_ulPack1555Texel(x) \
     ((((x) & 0xf800ul) + ((x) & 0xf8ul) * 0x2000ul) * 0x400ul + ((x) & 0x80000000ul) + (((x) >> 3) & 0x1f0000ul))
 
-#include "acp_base.h"
 #ifdef ACP_PC_RETAIL_LAYOUT
 #include <stddef.h>
 #define GLI_M_BigGlobalsAt(f, o) \

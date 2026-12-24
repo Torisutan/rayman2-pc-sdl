@@ -18,7 +18,6 @@ void fn_vLastDesinitGameMemory(void)
 
 #include "GAM/ZeMem.h"
 #include "ERM/CpaError.h"
-#include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
 void GAM_fn_vSetGameMemoryInFix(void)
@@ -72,7 +71,6 @@ void __cdecl fn_vGameFreeInHLM(void *p_vPointer)
 #include "GEO/GeoMem.h"
 #include "AI/AI_Proto.h"
 #include "SAI/Sai_main.h"
-#include "GAM/STRUCTUR/MemGame.h"
 
 /* 0x00407920 */
 void fn_vFreeLevelAllowedMemory(void)

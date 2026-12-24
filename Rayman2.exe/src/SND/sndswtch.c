@@ -98,7 +98,6 @@ struct switch_voice_{
 	unsigned char	ucCachedScale;
 };
 
-#include "SND/sndmem.h"
 #include "SND/sndplay.h"
 
 SND_tdxHandle SND_fn_lPlaySwitch(tduRefRes num_res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)

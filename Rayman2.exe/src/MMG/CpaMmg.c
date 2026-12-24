@@ -41,28 +41,12 @@ void * fn_p_vStaRealloc			(void *p_vMemBlock, unsigned long ulSize, unsigned cha
 void fn_vSortMallocInfoTable	(tdstMallocInfo * p_stMyMallocInfo, unsigned long ulSizeTable);
 
 #include <string.h>
-#include <stdint.h>
-
-#include "ERM/CpaError.h"
-#include "MMG/CpaMmg.h"
-#include "MMG/PrivMmg.h"
 
 #include "TMP/TmpMem.h"
 unsigned char TMP_g_ucMemoryBlock;
 TypeCriticalSection g_csMmg;   /* 0x50B0C0 */
 
-#include <string.h>
-#include <stdint.h>
-
-#include "ERM/CpaError.h"
-#include "MMG/CpaMmg.h"
-#include "MMG/PrivMmg.h"
-
-#include <string.h>
-
-#include "ERM/CpaError.h"
-#include "MMG/CpaMmg.h"
-
+/* 0x0050B0C0 */
 void __cdecl Mmg_fn_vTestMallocIntegrityAt(void *p_vMemBlock)
 {
     (void)p_vMemBlock;

@@ -33,9 +33,6 @@ unsigned char __cdecl fn_ucStdGameCheckValidity(struct HIE_tdstSuperObject_ *_h_
 #include "MMG/ErrMmg.h"
 #include "ERM/CpaError.h"
 
-#include "GEO/GeoMem.h"
-#include <stdlib.h>
-#include <string.h>
 #include "LST/LstDef2.h"
 #include "SPO/HieDef.h"
 

@@ -46,17 +46,13 @@ static const unsigned long AI_OPER_xZero_bits = 0x00000000u;
 
 #include <stddef.h>
 
-#include <stddef.h>
 #include "MTH/MTH_flt.h"
 #include "MTH/MTH3D.h"
 
 #include "AI/EnumOper.h"
 
-#include "AI/StrIntel.h"
-
 #include "AI/ActConst.h"
 #include "AI/AI_Erm.h"
-#include "AI/StrIntel.h"
 #include "HIE/HieSpObj.h"
 
 #if defined(LINUX)

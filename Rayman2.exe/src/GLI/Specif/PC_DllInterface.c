@@ -113,20 +113,15 @@ typedef long (__cdecl *pfn_SetCommonFct_t)(char const *, void *);
 void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
 
 #include "GAM/Basic.h"
-#include "GAM/Specif/PC_WinMain.h"
-#include "GLI/GLD.h"
 #include "GLD/GLD_Pub.h"
 #include "GLI/Camera.h"
 
 #include <ctype.h>
 #include <stdio.h>
-#include <string.h>
 #include "FIL/Specif/PC_Ini.h"
 #if defined(RAYMAN2_USER_FOLDER)
 #include "GAM/GAM_userdir.h"
 #endif
-
-#include "GLI/sprite.h"
 
 #include "acp_base.h"
 #include "HDL/HDL.h"
@@ -134,11 +129,7 @@ void * __cdecl GLI_PC_fn_p_vTmpMallocSlot(uint32_t ulSize);
 
 #  define GLI_PC_UBIINI_NAME  "\\Ubi.ini"
 
-#include "ERM/CpaError.h"
-
-#include "GLI/Init_Gli.h"
 #include "TEX.H"
-#include "GLD/GLD_Pub.h"
 #include "MMG/Specif/PC_SNAReloc.h"
 #include "GLI.h"
 #include "GLI/GLI_ratio.h"

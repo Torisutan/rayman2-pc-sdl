@@ -22,7 +22,6 @@
 }
 
 #include "GAM/Actions/SectInfo.h"
-#include "GAM/Actions/CollSet.h"
 
 #include "AI/CAM_Vis.h"
 

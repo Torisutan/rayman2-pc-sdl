@@ -27,7 +27,6 @@
 #include <string.h>
 #include "GAM/Specif/PC_DrawLock.h"
 #include "AI/CAM_Tool.h"
-#include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
@@ -54,7 +53,6 @@
 #include "MMG/CpaMmg.h"
 #include "GLI/Init_Gli.h"
 #include "GAM/Basic.h"
-#include "FIL/Specif/PC_Ini.h"
 #include "FIL/Specif/PC_Ini.h"
 void fn_vFirstInitEngineClock(void)
 {

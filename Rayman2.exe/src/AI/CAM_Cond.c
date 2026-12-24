@@ -38,14 +38,11 @@
 /* 0x0042DE20 */
 typedef unsigned short AI_GMT_tdxMask;
 
-#include "GAM/ZdxStuff.h"
-
 #include "GAM/PlayAnim/PlayAnim.h"
 #include "GAM/PlayAnim/PlayEvts.h"
 
 #define AI_LME_INVALID  0xffff
 
-#include "GAM/PlayAnim/PlayAnim.h"
 #include "AI/AI_Erm.h"
 
 #include "GAM/Actions/MSlight.h"
@@ -59,8 +56,6 @@ typedef unsigned short AI_GMT_tdxMask;
 #define AI_MTH_C_EpsilonPlus  1.0e-5f
 
 #include "GAM/PlayAnim.h"
-
-#include "GAM/Actions/3dData.h"
 
 #include "GAM/Actions/3dData.h"
 

@@ -27,11 +27,9 @@ DNM_tdstReport *__cdecl DNM_p_stReportDefaultInit(DNM_tdstReport *_p_stReport)
 #include "MEC/dnmdynam.h"
 
 #include "MEC/mbase.h"
-#include "MEC/dnmdynam.h"
 
 #include "HDL/HDL.h"
 
-#include "acp_base.h"
 #include "MEC/DNMRepor.h"
 #ifdef ACP_PC_RETAIL_LAYOUT
 typedef char DNM_ct_assert_report_size[(sizeof(DNM_tdstReport) == 0x16C) ? 1 : -1];

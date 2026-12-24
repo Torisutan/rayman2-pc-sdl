@@ -34,8 +34,6 @@ unsigned char TMR_PC_g_aucCpuVendor[16];
 long TMR_PC_g_ulCpuSignature;   /* 0x00516160 */
 
 #include <string.h>
-#include "ERM/CpaError.h"
-#include "TMR/errTmr.h"
 #include "app/regress.h"
 
 #ifndef USE_SDL   /* the SDL counterpart of the PC timer functions: TMR/sdl_timer.c */
@@ -45,7 +43,6 @@ long TMR_PC_g_ulCpuSignature;   /* 0x00516160 */
 #ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <mmsystem.h>
 #endif
 
 void __cdecl fn_vAddTimerValues(stTimerCount* stOp1, stTimerCount* stOp2)

@@ -51,15 +51,12 @@ ACP_tdxBool bViewingInMirror;   /* 0x005115C9 */
 #include "ISI/ISI_Func.h"
 #include "ISI/Specif/PC_Func.h"
 
-#include "GLI/VisuSet.h"
-
 #include "GLI/VisuS_st.h"
 
 #include "GAM.h"
 #include "SPO/HieMtStk.h"
 
 #include "GAM/Actions/MSlight.h"
-#include "GLI/light.h"
 
 #include "GAM/Actions/3dData.h"
 

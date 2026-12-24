@@ -38,7 +38,6 @@ struct active_theme_{
 static SndBool		g_bWorkingTheme=FALSE;
 
 #include "SND/sndmem.h"
-#include "SND/sndmem.h"
 
 static active_theme	g_stTheme;
 

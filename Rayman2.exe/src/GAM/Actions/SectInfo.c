@@ -57,7 +57,6 @@ void __cdecl fn_vSectInfoCopyClone(struct tdstEngineObject_ *_p_stObjectDest, st
 #include "SCT/SectExt.h"
 
 #include "GAM/PlayAnim.h"
-#include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 
@@ -292,7 +291,6 @@ HIE_tdstSuperObject *__cdecl GAM_fn_hGetCurrentSector(HIE_tdstSuperObject *_hCha
 #include "SND/SND.h"
 #include "SND/sound3D.h"
 #include "GAM/Micros.h"
-#include "HIE/HieSpObj.h"
 
 void fn_vSectInfoLaunchEventsFromS1ToS2(HIE_tdxHandleToSuperObject _hSector1,HIE_tdxHandleToSuperObject _hSector2)
 {

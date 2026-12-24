@@ -41,8 +41,6 @@ ACP_tdxBool __cdecl fn_bTestTypeOfGameMaterial(GMT_tdxHandleToGameMaterial hGame
 /* 0x0042DE20 */
 typedef unsigned short AI_GMT_tdxMask;
 
-#include "GAM/ZdxStuff.h"
-
 /* 0x00500380 */
 ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_tdxMask xTestMask);
 
@@ -51,7 +49,6 @@ ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_td
 
 #define AI_LME_INVALID  0xffff
 
-#include "GAM/PlayAnim/PlayAnim.h"
 #include "AI/AI_Erm.h"
 
 #include "GAM/Actions/MSlight.h"
@@ -71,8 +68,6 @@ ACP_tdxBool __cdecl fn_bIsTypeOfGMT(HIE_tdstSuperObject *p_SuperObjPerso, GMT_td
 #include "FON/FonPub.h"
 #include "SPO/HieExt.h"
 #undef _WP_D_WAYPOINT_FRIEND_
-
-#include "GAM/Actions/3dData.h"
 
 #include "GAM/Actions/3dData.h"
 

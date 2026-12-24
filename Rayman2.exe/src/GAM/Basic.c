@@ -23,7 +23,6 @@ struct GLI_tdstCamera_;
 #include <string.h>
 #include "GAM/Specif/PC_DrawLock.h"
 #include "AI/CAM_Tool.h"
-#include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/GamSave.h"
 #include "GAM/Macros.h"
@@ -701,7 +700,6 @@ void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer
     strcat(acPath, GLI_PC_UBIINI_NAME);
     FIL_PC_M_bWriteProfileString(_szKey, _szID, _szBuffer, acPath);
 }
-#include "FIL/Specif/PC_Ini.h"
 #  define UBIINI_FILE        "\\Ubi.ini"        /* 0x0049f40c */
 #  define UBIINI_SEC_GLI     "Rayman2"          /* 0x0049f2f0 */
 #  define UBIINI_K_DLLFILE   "GLI_DllFile"      /* 0x0049f4ac */

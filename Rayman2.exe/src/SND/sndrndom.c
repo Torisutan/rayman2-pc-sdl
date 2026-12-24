@@ -118,7 +118,6 @@ struct random_voice_{
 	tduRefRes	res;
 };
 
-#include "SND/sndmem.h"
 #include "SND/sndplay.h"
 
 SND_tdxHandle SND_fn_lPlayRandom(tduRefRes num_res,struct _SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback)

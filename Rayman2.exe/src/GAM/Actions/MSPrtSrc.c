@@ -27,7 +27,6 @@
 
 extern ACP_tdxBool  fn_bIsInFix(struct tdstEngineObject_ *p_stObject);
 
-#include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 

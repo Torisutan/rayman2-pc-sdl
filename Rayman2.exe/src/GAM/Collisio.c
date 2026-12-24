@@ -46,8 +46,6 @@ void fn_vNewTestStaticCollideFor2Characters(HIE_tdstSuperObject *hCharacter,
 
 #include "SCT/SectExt.h"
 
-#include "GAM/ZdxStuff.h"
-
 #include "GAM/Always.h"
 
 /* 0x0042DE30 */

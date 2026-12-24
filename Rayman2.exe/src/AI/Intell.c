@@ -21,8 +21,6 @@ unsigned char g_ucAIModuleId = 0xFF;
 
 #include "AI/Action.h"
 
-#include "AI/Intell.h"
-
 #include "AI/Getset.h"
 
 #include "AI/DsgMem.h"

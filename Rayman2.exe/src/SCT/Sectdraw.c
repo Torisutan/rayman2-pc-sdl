@@ -269,8 +269,6 @@ long SCT_fn_lSendSectorToViewportStatic(
 	return lCullingResult;
 }
 
-#include "GLI/light.h"
-#include "GEO/Culling.h"
 #include "SHW/ShwFunct.h"
 
 #include "GLI/GLI_Defn.h"

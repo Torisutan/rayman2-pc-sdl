@@ -229,8 +229,7 @@ void __cdecl check_micro_fct(void)
 {
 }
 
-#include "SND/sound3D.h"
-
+/* 0x00457E40 */
 SndReal fn_rRetMicroSoundSndReal0Default(SND_tdxHandle indice);
 long fn_lRetMicroSoundFILTREDefault(SND_tdxHandle indice);
 

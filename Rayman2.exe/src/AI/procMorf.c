@@ -40,7 +40,6 @@
 #include "MEC/MECPfm.h"
 #include "AI/WPgraphe.h"
 #include "GAM/Actions/MSlight.h"
-#include "AI/CAM_Tool.h"
 #include "GEO/GeoObj.h"
 #include "MEC/DNMSurSt.h"
 #include "MEC/MECTools.h"
@@ -121,8 +120,6 @@
 
 #include "GAM/GamOpt.h"
 
-#include "AI/GSParam.h"
-
 #include "SND/sound3D.h"
 
 #include "GAM/Basic.h"
@@ -132,11 +129,7 @@
 
 #include "GEO/Element.h"
 
-#include "AI/AI_Struc.h"
-#include "AI/List.h"
-#include "GAM/PlayAnim.h"
 #include "AI/CAM_Base.h"
-#include "HIE/HieSpObj.h"
 
 #include "ISI/ISI_Ext.h"
 #include "GLI/VisuSet.h"
@@ -151,8 +144,6 @@
 
 #include "MEC/dnmdynam.h"
 
-#include "GAM/Micros.h"
-
 #include "SND/sndldbin.h"
 
 #define C_Pad_DefaultXMinCalibration -50
@@ -164,10 +155,6 @@
 
 #include "GAM/Specif/PC_SaveSlot.h"
 #include "GLI/Memory.h"
-
-#include "GAM/STRUCTUR/Engmode.h"
-
-#include "GAM/PlayAnim/PlayAnim.h"
 
 /* 0x00487FD0 */
 tdstNodeInterpret *__cdecl fn_p_stPrepareMorph(

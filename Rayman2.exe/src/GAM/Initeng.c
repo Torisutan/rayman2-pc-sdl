@@ -115,13 +115,6 @@ SND_tduRefEvt g_stBeginMapSoundEvent;   /* 0x005013CC */
 
 #include "GLI/GLI_Defn.h"
 
-#include "GAM/STRUCTUR/Engmode.h"
-
-#include "GAM/Micros.h"
-
-#include "IPT/IPT_Str.h"
-
-#include "GAM/Basic.h"
 #include "IPT/IPT_Main.h"
 
 /* 0x00510BA0 */
@@ -636,13 +629,11 @@ extern GLI_tdstTexture             *g_p_stTextureOfTextureShadow;
 
 extern ACP_tdxHandleOfElement      g_p_hHandleOfElementForShadow[SHW_C_xNbMaxOfShadows];
 extern ACP_tdxHandleOfObject       p_hHandleOfGeometricShadowObject[SHW_C_xNbMaxOfShadows];
-#include "SND/sndldbin.h"
 #include "GLI/Specif/PC_Texture.h"
 void __cdecl GAM_PC_fn_vReseedLoadTables(void);
 #ifdef RAYMAN2_NO_PROTECTION
 void __cdecl GAM_fn_vPassProtectionCodeChecks(void);
 #endif /* RAYMAN2_NO_PROTECTION */
-#include "GAM/GamSave.h"
 
 extern ACP_tdxBool g_bInGameMenu;
 
@@ -1295,7 +1286,6 @@ void __cdecl GAM_fn_vPassProtectionCodeChecks(void)
 }
 #endif /* RAYMAN2_NO_PROTECTION */
 
-#include "acp_base.h"
 #include <stddef.h>
 #ifdef ACP_PC_RETAIL_LAYOUT
 #define GAM_M_AssertEngineOffset(field, off) \

@@ -23,9 +23,7 @@
 
 #include "SND/SND.h"
 #include "MGT/MGT.h"
-#include "GAM/PlayAnim.h"
 #include "GAM/ChanList.h"
-#include "ERM/CpaError.h"
 #include "GAM/Micros.h"
 #include "MEC.h"
 
@@ -38,8 +36,6 @@
 
 #include "GAM/Actions/SectInfo.h"
 #include "SCT/SectExt.h"
-
-#include "GAM/Always.h"
 
 #define ENGassert(param)
 

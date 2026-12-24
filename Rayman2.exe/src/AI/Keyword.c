@@ -235,7 +235,6 @@ ComIf:
 }
 
 #include "GAM/ObjType.h"
-#include "GAM/Macros.h"
 #include "AI/AI_Struc.h"
 
 tdstNodeInterpret *__cdecl fn_p_stEngineGotoKeyWord(

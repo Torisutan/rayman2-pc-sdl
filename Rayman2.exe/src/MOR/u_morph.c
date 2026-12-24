@@ -25,8 +25,6 @@ int MaxMorphTask = -1;                                /* 0x004a11d4 */
 
 #include "GAM/PlayAnim.h"
 
-#include "GLI/VisuSet.h"
-
 /* 0x004435E0 */
 ACP_tdxIndex __cdecl MOR_fn_xPrepareMorph(HIE_tdstSuperObject *_hActorSuperObject,
                                           ACP_tdxIndex _xStartIndexInObjectTable,

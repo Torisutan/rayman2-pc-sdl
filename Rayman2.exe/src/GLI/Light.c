@@ -18,7 +18,6 @@ tdstFogParams	GLI_g_stSaveFog;   /* 0x00503D80 */
 #endif /* RAYMAN2_ADVANCED_SETTINGS */
 
 #include <math.h>
-#include <string.h>
 #include "GLI.h"
 #include "GAM.h"
 #include "SAI/SAI.h"
@@ -32,10 +31,6 @@ unsigned char g_ucTableOfActiveLightsForChar[C_lMaxLightInViewport];
 #include "GLI/Object.h"
 #include "GLI/Specif/PC_Globals.h"
 #include "GLI/GLI_BigGlobals.h"
-
-#include "GLI/light_st.h"
-#include "GLI/GLI_BigGlobals.h"
-#include "GLI/light.h"
 
 void        (*GLI_PC_g_pfnBlendLightColour)(void) = NULL;    /* 0x004A7288 */
 MTH3D_tdstVector GLI_PC_g_stLocalOrigin = { 0 };             /* 0x004A7290 */
@@ -55,7 +50,6 @@ void __cdecl GLI_PC_fn_vBlendLightAlpha(void);
 #include "GLI/Specif/PC_Proj.h"
 
 #include "GLI/watrplan.h"
-#include "GLI/Object.h"
 #include "GLI/Texture.h"
 #include "ISI/ISI_Ext.h"
 #include "ISI/Specif/PC_Func.h"
@@ -71,8 +65,6 @@ long __cdecl GLI_lGetLightType(struct GLI_tdstLight_ *p_stLight)
   return( p_stLight->lTypeOfLight );
 }
 
-#include "GLI/GLI_BigGlobals.h"
-
 /* 0x0044AE80 */
 void __cdecl GLI_vResetTableOfActiveLightsForChar(char _cValue)
 {
@@ -83,8 +75,6 @@ void __cdecl GLI_vSetLightActivityForChar(int iNum, unsigned char ucState)
 {
     g_ucTableOfActiveLightsForChar[iNum] = ucState;
 }
-
-#include "GLI/light_st.h"
 
 unsigned char __cdecl GLI_bDoesLightAffectBV(struct GLI_tdstLight_ *p_stLight, MTH3D_tdstVector *p_stCenter, MTH_tdxReal xRadius)
 {

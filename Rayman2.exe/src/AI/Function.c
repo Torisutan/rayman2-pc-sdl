@@ -53,17 +53,13 @@ char                 AI_PC_szSlotNameBuf[8];          /* 0x004E93F0 */
 
 #include "GAM/TextFrmt.h"
 
-#include <math.h>
 #include "GAM/HitPts.h"
 #include "GAM/Caps.h"
-#include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
 #include "POS.h"
 #include "GLI/Camera.h"
 #include "GAM/Actions/MSWay.h"
 #include "GEO.h"
-#include "GAM/PlayAnim.h"
 
 #include "SPO/HieDef.h"
 
@@ -86,15 +82,10 @@ static __inline unsigned long HIE_fn_ulGetSuperObjectType(struct HIE_tdstSuperOb
 struct WP_tdstGraph_;
 struct WP_tdstWayPoint_;
 
-#include "HIE/HieSpObj.h"
-
 #include "AI/WPgraphe.h"
 
-#include <string.h>
-#include <math.h>
 #include "acp_opfi.h"
 #include "MMG/Specif/PC_Stub.h"
-#include "AI/StrIntel.h"
 #include "AI/AITools.h"
 
 /* 0x4B9C0C */
@@ -159,12 +150,7 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
 #include "GEO/GeoObj.h"
 #include "GEO/Element.h"
 
-#include "GAM/ZdxStuff.h"
-
 #define AI_VPAX_xEpsilon  (1.0e-4f)
-
-#include "AI/GSParam.h"
-#include "AI/StrIntel.h"
 
 #include "GAM/Actions/3dData.h"
 
@@ -173,8 +159,6 @@ AI_fn_b_PersoIsRayTarget(HIE_tdstSuperObject *hCurrentPerso,
 #include "SND/SND.h"
 #include "GAM/Micros.h"
 #include "GAM/Basic.h"
-
-#include "AI/AITools.h"
 
 #define AI_C_WOT_ulNoObstacle  0x00000000UL
 #define AI_C_WOT_ulGround      0x00000001UL
@@ -222,23 +206,12 @@ long WPG_fn_lNumberOfWaypointOfGraph (WP_tdHandleOfGraph hGraph) {
 
 #include "GAM/Actions/SectInfo.h"
 
-#include "GAM/ia_dnm.h"
-
-#include "GEO/Element.h"
-#include "GEO/GeoObj.h"
-
-#include "GAM/ZdxStuff.h"
-
-#include "HIE/HieSpObj.h"
-
 #include "POS/PosProto.h"
 #include "PO/POProto.h"
 #include "PCS/PCS_Prt.h"
 
 #define AI_FR2_dColinearEps  (0.002)          /* 0x49ccd0 */
 #define AI_FR2_xInfinitMinus (-1.70141102e38f) /* 0x49ccc0 */
-
-#include "SCT/SectExt.h"
 
 #define AI_FR2_vCross(r, a, b) do {                  \
     float _cx = (a)[1] * (b)[2] - (a)[2] * (b)[1];   \
@@ -256,7 +229,6 @@ extern char		TEXT_gc_ViewportFixed;
 #define AI_TA_xInv480  (0.0020833334f)  /* 0x49cca8 */
 #define AI_TA_xHalf    (0.5f)           /* 0x49cc9c */
 
-#include "GAM/TextFrmt.h"
 #include "GAM/Always.h"
 #include "GAM/Macros.h"
 #include "MEC/MecBase.h"
@@ -270,9 +242,6 @@ static void *AI_fr2_p_stGetMindOfSuperObj(HIE_tdstSuperObject *p_stPerso)
     return AI_M_stGetMindOfSuperObj(p_stPerso);
 }
 
-#define _WP_D_WAYPOINT_FRIEND_
-#include "AI/WPWayPt.h"
-
 #define AI_FUNC_ulInfinitPlus   (0x7F7FFFF8u)
 
 static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
@@ -283,9 +252,6 @@ static unsigned long AI_fn_ulQuickSqrtBits(float xSq)
        + (int)MTH_g_a2048_fSquareRootTable[(ulBits & 0xffe000) >> 0xd]);
 }
 
-#include "GAM/HitPts.h"
-
-#include "HIE/HieSpObj.h"
 #include "AI/List.h"
 
 long __cdecl fn_lAddColor(long color1, long color2);
@@ -306,14 +272,7 @@ tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdstSuperObject *p_SuperObjPers
 #include "PRT/SegmtPrt.h"
 #include "PRT/SprtPrt.h"
 
-#include "GAM/Always.h"
-
-#include "HIE/HieSpObj.h"
-#include "GAM/Macros.h"
-
 #include "GAM/GamSave.h"
-
-#include "GAM/Specif/PC_SaveSlot.h"
 
 #include "GAM/GamOpt.h"
 
@@ -322,13 +281,9 @@ tdstNodeInterpret *__cdecl fn_p_stEvalAlpha( HIE_tdstSuperObject *p_SuperObjPers
 
 #define AI_GMT_C_ulInvalidHandle        ((unsigned long)0xCDCDCDCD)
 #define AI_GMT_C_InvalidCollideMaterial ((unsigned long)0xFFFFFFFF)
-#include "AI/GSParam.h"
-
-#include "GAM/STRUCTUR/Engmode.h"
 
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
-#include "AI/EnumType.h"
 
 #ifdef RAYMAN2_NO_PROTECTION
 /* Copy protection removed. The AI functions of the original PC protection block

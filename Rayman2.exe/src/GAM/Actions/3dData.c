@@ -18,7 +18,6 @@ typedef char GAM_PC_ct_3dData_sizeof[(sizeof(tdst3dData) == 0x118) ? 1 : -1];
 #include "TMP/Tmp_Ext.h"
 #include "GAM/InitEnum.h"
 
-#include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/ZeMem.h"

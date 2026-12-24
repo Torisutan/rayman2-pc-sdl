@@ -30,8 +30,6 @@ struct _tdstActiveSequence {
 static tdstActiveSequence stActiveSequence[NB_MAX_SEQUENCE];   /* 0x004B9620 */
 #include "SND/snderr.h"
 
-#include "SND/sndmem.h"
-
 #include "SND/sndplay.h"
 
 long get_SoundParam_member_size(SoundParam *par)

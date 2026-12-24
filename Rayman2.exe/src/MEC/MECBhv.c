@@ -50,7 +50,6 @@ extern MTH_tdxReal g_xZWater;
 
 #include "GAM/Actions/StdGame.h"
 
-#include "COL/CollGOCo.h"
 /* 0x4B72CC */
 long g_lCallCounter = 0;
 extern long COL_g_lMaxNumberOfCollisions;

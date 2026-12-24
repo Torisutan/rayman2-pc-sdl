@@ -9,7 +9,6 @@
 #include "GLI/matstack.h"
 #include "SAI/SAI.h"
 #include <string.h>
-#include "ERM/CpaError.h"
 #include "GAM/ErrGame.h"
 #include "GAM/Macros.h"
 #include "GAM/Actions/StdGame.h"

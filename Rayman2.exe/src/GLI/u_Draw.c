@@ -38,21 +38,13 @@ unsigned char g_GLI_ForcedAAAColor[3];	/* 0x00503748 */
 
 #include "GAM/GamOpt.h"
 
-#include <string.h>
-#include "GLI/GLI_BigGlobals.h"
 #include "GLI/Vpt3D.h"
 #include "GLI/mater_st.h"
-#include "GLI/Object.h"
-#include "GLI/Proj.h"
 #include "GLI/u_Draw.h"
-#include "MTH/MTH3D.h"
 #include "GLD/GLD_Pub.h"
 #ifdef RAYMAN2_WIDESCREEN
 #include "GLI/GLI_ratio.h"
 #endif /* RAYMAN2_WIDESCREEN */
-
-#include "GLI/Object.h"
-#include "GLI/mater_st.h"
 
 #include "GLI/Material.h"
 #include "GEO/color.h"
@@ -247,9 +239,7 @@ void __cdecl GLI_vDrawLensFlare(struct GLD_tdstViewportAttributes_ *p_stVpt,
     p_stGlobaleMT->lHierachDrawMask = lSavedDrawMode;
 }
 
-#include "GLD/GLD_Pub.h"
-
-#include "GLI/Vpt3D.h"
+/* 0x004291E0 */
 void GLI_vDrawIndexedSprite(struct GLD_tdstViewportAttributes_ *p_stVpt,
                             struct GEO_tdstGeometricObject_ *p_stObj,
                             struct GEO_tdstIndexedSprite_ *p_stISpr,
@@ -679,8 +669,6 @@ int GLI_vDrawWorldOrthoPlanarSprite(MTH3D_tdstVector *pPosition,
     return g_bHasTextureAnimationFinished;
 }
 #include "SCT/Sector.h"
-#include "GLI/Camera.h"
-#include "GLI/Texture.h"
 #include "HIE/HieSpObj.h"
 #include "GLI/Specif/PC_UDraw.h"
 

@@ -38,7 +38,6 @@
 #include "GAM/GAM_userdir.h"
 #endif
 
-#include "MMG/CpaMmg.h"
 #include "acp_base.h"
 #include "HDL/HDL.h"
 #include "HDL/GmtHandl.h"
@@ -60,8 +59,6 @@ unsigned char g_ucMemorySnapshot;    /* 0x005116EC */
 #include "GEO/GeoMem.h"
 #include "IPT/IPT_Main.h"
 #include "RND/RND_Main.h"
-
-#include "SAI/Sai_main.h"
 
 /* 0x00501420 */
 static char GAM_PC_szDirTail[16];

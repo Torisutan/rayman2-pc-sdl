@@ -66,8 +66,6 @@
 
 #include "GEO/GeoMem.h"
 
-#include "IPT/IPT_Str.h"
-
 #include "INO/INO.h"
 
 #include "GAM/Family.h"

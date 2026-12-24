@@ -78,5 +78,3 @@ void __cdecl GLI_vFogOff(void)
     /* 0x005036ac */
     GLI_BIG_GLOBALS->xFogIsOn = 0;
 }
-
-#include "GLI/light_st.h"

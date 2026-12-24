@@ -16,14 +16,11 @@
 
 long g_lTextureMode = 6;   /* 0x004a077c */
 
-#include "GLI/Texture.h"
 #include "GLI/Memory.h"
 #include "GLI/load.h"
 #include "GLI/GLD.h"
 #include "GEO/MMGGEO.h"
-#include "ERM/CpaError.h"
 #include "GEO/ErrGEO.h"
-#include <string.h>
 
 #include "GAM.h"
 #include "MMG/Specif/PC_DscFile.h"
@@ -195,12 +192,10 @@ static __inline uint32_t GLI_AveragePair32(uint32_t ulA, uint32_t ulB)
     if ((_ulPixel) & GLI_PC_C_ulAlphaMask)                                      \
         ulColor = (((_ulPixel) & GLI_PC_C_ulEvenChannelMask) >> 1) + ((ulColor & GLI_PC_C_ulEvenChannelMask) >> 1);
 
-#include "GLI/Cache.h"
 #include "GLI/PixFmt.h"
 #include "GLI/Specif/PC_TextureFormat.h"
 #include "TEX.H"
 #include "GLI/Specif/PC_TextureCompression.h"
-#include "GLI/Init_Gli.h"
 
 /* 0x00503D58 */
 long GLI_gs_lConvertBufferMipMappingSizeInBytes;

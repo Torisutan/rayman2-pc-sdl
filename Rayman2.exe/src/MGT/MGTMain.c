@@ -795,8 +795,6 @@ void __cdecl MGT_fn_vDeleteModifiedObject(short sModuleIdx)
     TMP_fn_vFree((void **)&p_stObj);
 }
 
-#include "GAM.h"
-
 /* 0x00442090 */
 void __cdecl MGT_fn_hDeleteIfExistsMagnetModification(short sModuleIdx, short sSubTag)
 {

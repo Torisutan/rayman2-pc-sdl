@@ -36,8 +36,6 @@
 #include "ISI/ISI_Ext.h"
 #include "ISI/ISI_Func.h"
 
-#include "GLI/VisuSet.h"
-
 #include "GLI/VisuS_st.h"
 
 #include "GAM.h"
@@ -196,7 +194,6 @@ ACP_tdxHandleToRadiosity ISI_hComputeBlendRLI(ACP_tdxHandleToRadiosity hRLI1, AC
 }
 
 #include "GAM/Actions/MSlight.h"
-#include "GLI/light.h"
 
 #include "GAM/Actions/3dData.h"
 
