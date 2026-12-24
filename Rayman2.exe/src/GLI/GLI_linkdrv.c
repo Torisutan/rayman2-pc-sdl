@@ -15,100 +15,13 @@
   GLI_DRV_* names stand for the engine's function pointers.
  =======================================================================================
  */
-#if defined(USE_GLI_DX6) || defined(LINUX)
+#if defined(LINUX)
 
 #include "GLI/GLI_linkdrv.h"
 #include <string.h>
 #if defined(LINUX)
 #include <SDL3/SDL_filesystem.h> /* SDL_GetBasePath */
 #endif /* LINUX */
-
-#ifdef USE_GLI_DX6
-
-#include "GliDX6vf/GliDX6vf.h"
-
-/* An entry point of any type: GLI_fn_pfnGetDriverProc hands it out as GLI_tdpfnDriverProc,
-   and the binding code casts it to the entry point's own type, as for GetProcAddress */
-typedef void (__cdecl *GLI_tdpfnLinkedProc)(void);
-
-/* One entry point of a linked-in driver */
-typedef struct GLI_tdstLinkedProc_
-{
-    const char          *szName;
-    GLI_tdpfnLinkedProc pfnProc;
-} GLI_tdstLinkedProc;
-
-/* A linked-in driver: the file name it replaces, what its DllMain does, its entry points */
-typedef struct GLI_tdstLinkedDriver_
-{
-    const char                  *szFileName;
-    void                        (__cdecl *p_fn_vAttach)(void);
-    const GLI_tdstLinkedProc *d_stProcs;
-} GLI_tdstLinkedDriver;
-
-#define GLI_M_LinkedProc(Name)  { #Name, (GLI_tdpfnLinkedProc)Name }
-
-static const GLI_tdstLinkedProc gs_a_stDX6Procs[] =
-{
-    GLI_M_LinkedProc(GLI_DRV_bBeginScene),
-    GLI_M_LinkedProc(GLI_DRV_bEndScene),
-    GLI_M_LinkedProc(GLI_DRV_bLockDevice),
-    GLI_M_LinkedProc(GLI_DRV_bPrepareForGliWindowed),
-    GLI_M_LinkedProc(GLI_DRV_bUnlockDevice),
-    GLI_M_LinkedProc(GLI_DRV_bWindowedModeIsOptimized),
-    GLI_M_LinkedProc(GLI_DRV_fn_lGetAllDisplayConfig),
-    GLI_M_LinkedProc(GLI_DRV_fnl_EnumModes),
-    GLI_M_LinkedProc(GLI_DRV_hChangeMode),
-    GLI_M_LinkedProc(GLI_DRV_lGetDllInfo),
-    GLI_M_LinkedProc(GLI_DRV_lGetSizeOfTexture),
-    GLI_M_LinkedProc(GLI_DRV_lSetCommonData),
-    GLI_M_LinkedProc(GLI_DRV_lSetCommonFct),
-    GLI_M_LinkedProc(GLI_DRV_vActivateGli),
-    GLI_M_LinkedProc(GLI_DRV_vAddBlackPolygon),
-    GLI_M_LinkedProc(GLI_DRV_vClearDevice),
-    GLI_M_LinkedProc(GLI_DRV_vClearZBufferRegion),
-    GLI_M_LinkedProc(GLI_DRV_vCloseDriver),
-    GLI_M_LinkedProc(GLI_DRV_vComputeFogEffect),
-    GLI_M_LinkedProc(GLI_DRV_vDoOpaqueTextureSelection),
-    GLI_M_LinkedProc(GLI_DRV_vDownLoadTextures),
-    GLI_M_LinkedProc(GLI_DRV_vFlipDevice),
-    GLI_M_LinkedProc(GLI_DRV_vFlipDeviceWithSyncro),
-    GLI_M_LinkedProc(GLI_DRV_vGetStats),
-    GLI_M_LinkedProc(GLI_DRV_vNoBlackPolygon),
-    GLI_M_LinkedProc(GLI_DRV_vNonOptimizedWindowedMode),
-    GLI_M_LinkedProc(GLI_DRV_vOptimizedWindowedMode),
-    GLI_M_LinkedProc(GLI_DRV_vPrepareForGliFullScreen),
-    GLI_M_LinkedProc(GLI_DRV_vReadaptDisplay),
-    GLI_M_LinkedProc(GLI_DRV_vSendSingleLineToClip),
-    GLI_M_LinkedProc(GLI_DRV_vSendSpriteToClip),
-    GLI_M_LinkedProc(GLI_DRV_vSendSpriteToClipWithColors),
-    GLI_M_LinkedProc(GLI_DRV_vSendSpriteToClipWithUV),
-    GLI_M_LinkedProc(GLI_DRV_vSetClipWindow),
-    GLI_M_LinkedProc(GLI_DRV_vSetZClip),
-    GLI_M_LinkedProc(GLI_DRV_vUnLoadTextures),
-    GLI_M_LinkedProc(GLI_DRV_vWrite16bBitmapToBackBuffer),
-    GLI_M_LinkedProc(GLI_DRV_xClearViewingList),
-    GLI_M_LinkedProc(GLI_DRV_xInitDriver),
-    GLI_M_LinkedProc(GLI_DRV_xSendElementTIToClip_TRIANGLES),
-    GLI_M_LinkedProc(GLI_DRV_xSendListToViewport),
-    GLI_M_LinkedProc(GLI_DRV_xSendSingleTriangleToClip_TRIANGLES),
-    { NULL, NULL }
-};
-
-#undef GLI_M_LinkedProc
-
-/* File names as GLI_fnv_SetDllFileName builds them ("dll/%s%s.dll") */
-static const GLI_tdstLinkedDriver gs_a_stLinkedDrivers[] =
-{
-    { "dll/GliDX6vf.dll", GLI_vInitDllInfo, gs_a_stDX6Procs }
-};
-
-#define C_lNbLinkedDrivers  ((long)(sizeof(gs_a_stLinkedDrivers) / sizeof(gs_a_stLinkedDrivers[0])))
-
-/* The driver GLI_fn_hLoadDriver returned last when it is linked in, else NULL */
-static const GLI_tdstLinkedDriver *gs_p_stLinkedDriver = NULL;
-
-#endif /* USE_GLI_DX6 */
 
 #ifdef LINUX
 /* The driver module's file name on this target: GLI_PC_g_szDllFileName's size, the suffix */
@@ -125,20 +38,6 @@ static const GLI_tdstLinkedDriver *gs_p_stLinkedDriver = NULL;
  */
 GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
 {
-#ifdef USE_GLI_DX6
-    long lDriver;
-
-    gs_p_stLinkedDriver = NULL;
-    for ( lDriver = 0 ; lDriver < C_lNbLinkedDrivers ; lDriver++ )
-    {
-        if ( _stricmp(szFileName, gs_a_stLinkedDrivers[lDriver].szFileName) == 0 )
-        {
-            gs_p_stLinkedDriver = &gs_a_stLinkedDrivers[lDriver];
-            gs_p_stLinkedDriver->p_fn_vAttach();
-            return GetModuleHandleA(NULL);
-        }
-    }
-#endif /* USE_GLI_DX6 */
 
 #if defined(WIN32)
     return LoadLibraryA(szFileName);
@@ -189,19 +88,6 @@ GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName)
  */
 GLI_tdpfnDriverProc __stdcall GLI_fn_pfnGetDriverProc(GLI_tdhDriver hDriver, const char *szName)
 {
-#ifdef USE_GLI_DX6
-    const GLI_tdstLinkedProc *p_stProc;
-
-    if ( gs_p_stLinkedDriver != NULL )
-    {
-        for ( p_stProc = gs_p_stLinkedDriver->d_stProcs ; p_stProc->szName != NULL ; p_stProc++ )
-        {
-            if ( strcmp(szName, p_stProc->szName) == 0 )
-                return (GLI_tdpfnDriverProc)p_stProc->pfnProc;
-        }
-        return NULL;
-    }
-#endif /* USE_GLI_DX6 */
 
 #if defined(WIN32)
     return GetProcAddress(hDriver, szName);
@@ -210,4 +96,4 @@ GLI_tdpfnDriverProc __stdcall GLI_fn_pfnGetDriverProc(GLI_tdhDriver hDriver, con
 #endif /* WIN32 */
 }
 
-#endif /* USE_GLI_DX6 || LINUX */
+#endif /* defined(LINUX) */

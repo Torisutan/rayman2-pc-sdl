@@ -11,11 +11,11 @@ and hashed.
       --jobs N (suite, sweep, all): N game instances at once, each in a sandbox of its own
       (build/run_par/OUTDIR_K, tools/run.py R2_RUN_BOX) on a hidden desktop of its own; a sweep batch
       stays one launch, so the results are those of the serial run. Measured on a 4-core laptop: the
-      GL3 driver 162 s -> 110 s with 2 (3 gains nothing more); the DX6 driver gains nothing.
+      GL3 driver 162 s -> 110 s with 2 (3 gains nothing more).
   python tools/regress.py run EXE OUT [--level Morb_00] [--frames 1800] [--input SCRIPT]
-                                      [--record SCRIPT] [--slot N] [--timeout 300] [--dx6 | --gl3 | --vk]
+                                      [--record SCRIPT] [--slot N] [--timeout 300] [--gl3 | --vk]
       run EXE in the sandbox (tools/run.py) and write the per-frame hash file OUT
-  python tools/regress.py suite EXE OUTDIR [--only NAME ...] [--suite FILE] [--dx6 | --gl3 | --vk]
+  python tools/regress.py suite EXE OUTDIR [--only NAME ...] [--suite FILE] [--gl3 | --vk]
       run every scenario of tools/regress/suite.txt (level, frames, input script) into
       OUTDIR/NAME.txt
   python tools/regress.py sweep EXE OUTDIR [--levels A,B,...] [--frames 900] [--input SCRIPT]
@@ -40,8 +40,7 @@ Runs are as fast as the machine allows: the clock is virtual, and the driver's f
 the display's refresh) is skipped (--present N: every Nth frame; harness R2_REGRESS_PRESENT).
 Sound is off (sandbox Snd_Cpa.ini; --sound keeps it): it plays in real time, and at more than 60 fps
 the sprite effects that follow it would differ from run to run.
---dx6: the Direct3D 6 driver (docs/PLAYTEST.md DX6 keys) instead of the install's ubi.ini driver.
---gl3: the OpenGL 3.3 driver module (GliGL3vf.dll, built into DLL/ beside the exe), same mode.
+--gl3: the OpenGL 3.3 driver module (GliGL3vf.dll, built into DLL/ beside the exe): the default.
 --vk: the Vulkan driver module (GliVKvf.dll, built into DLL/ beside the exe), same mode; its
 device is the first discrete GPU (GLI_Device names none of them).
 The display mode is part of the keys; --mode, given too, replaces it.
@@ -61,8 +60,6 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DX6_KEYS = [("GLI_DllFile", "GliDX6"), ("GLI_Dll", "DirectX6"), ("GLI_Driver", "display"),
-            ("GLI_Device", "Direct3D HAL"), ("GLI_Mode", "1 - 1920 x 1080 x 16")]
 GL3_KEYS = [("GLI_DllFile", "GliGL3"), ("GLI_Dll", "OpenGL3"), ("GLI_Driver", "display"),
             ("GLI_Device", "OpenGL 3.3"), ("GLI_Mode", "1 - 1920 x 1080 x 16")]
 VK_KEYS = [("GLI_DllFile", "GliVK"), ("GLI_Dll", "Vulkan"), ("GLI_Driver", "display"),
@@ -90,8 +87,7 @@ def launch(a, out, env_add, timeout):
     exe = run.build_sandbox(os.path.abspath(a.exe))
     if not a.sound:
         sound_off()
-    for key, value in (DX6_KEYS if a.dx6 else VK_KEYS if a.vk else GL3_KEYS if a.gl3 or not run.WINDOWS
-                       else []):
+    for key, value in (VK_KEYS if a.vk else GL3_KEYS):
         run.set_ini(os.path.join(run.BOX, "ubi.ini"), key, value)
     for kv in a.ini:
         key, value = kv.split("=", 1)
@@ -264,7 +260,7 @@ def do_suite(a):
             continue
         r = argparse.Namespace(exe=a.exe, out=os.path.join(a.outdir, name + ".txt"), level=level,
                                frames=frames, input=script, record=None, timeout=a.timeout, mode=a.mode,
-                               dx6=a.dx6, gl3=a.gl3, vk=a.vk, window=a.window, present=a.present, sound=a.sound,
+                               gl3=a.gl3, vk=a.vk, window=a.window, present=a.present, sound=a.sound,
                                ini=a.ini)
         rc |= do_run(r)
     return rc
@@ -372,7 +368,7 @@ def launch_argv(a):
     out = ["--timeout", str(a.timeout), "--present", str(a.present)]
     if a.mode:
         out += ["--mode", a.mode]
-    out += ["--" + f for f in ("dx6", "gl3", "vk", "window", "sound") if getattr(a, f)]
+    out += ["--" + f for f in ("gl3", "vk", "window", "sound") if getattr(a, f)]
     for kv in a.ini:
         out += ["--ini", kv]
     return out
@@ -556,7 +552,6 @@ def main():
     def launch_args(p, timeout):
         p.add_argument("--timeout", type=float, default=timeout)
         p.add_argument("--mode", help="display mode WxH (default: the install's ubi.ini, 1920x1080)")
-        p.add_argument("--dx6", action="store_true", help="the Direct3D 6 driver (docs/PLAYTEST.md DX6 keys)")
         p.add_argument("--gl3", action="store_true", help="the OpenGL 3.3 driver module (DLL/GliGL3vf.dll beside the exe)")
         p.add_argument("--vk", action="store_true", help="the Vulkan driver module (DLL/GliVKvf.dll beside the exe)")
         p.add_argument("--window", action="store_true", help="run on the user's desktop (runs are headless by default)")

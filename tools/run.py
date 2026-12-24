@@ -14,7 +14,7 @@ and started there (it expects the game folder as its own folder and working dire
   python tools/run.py EXE --shot 10,20          screen captures at those seconds (build/run/shots)
   python tools/run.py EXE --mode 1440x1080      display mode written into the sandbox's ubi.ini
   python tools/run.py EXE --keys 12:esc,13:down key presses at those seconds (DirectInput scancodes)
-  python tools/run.py EXE --ini GLI_DllFile=GliDX6  a key of the sandbox's ubi.ini set (repeatable)
+  python tools/run.py EXE --ini GLI_DllFile=GliVK   a key of the sandbox's ubi.ini set (repeatable)
 
 The direct level load writes the level-change request into the engine structure, as the engine's
 own level change does (GAM_fn_vAskToChangeLevel): szNextLevelName, the mode-6 save flag, then

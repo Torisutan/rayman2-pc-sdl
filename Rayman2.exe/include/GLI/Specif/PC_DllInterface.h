@@ -5,7 +5,7 @@
 extern void (*GLI_DRV_g_xInitDriver)(void *hWnd, unsigned long ulFullScreen, unsigned long ulWidth,
     unsigned long ulHeight, unsigned long ulBpp);
 
-#if defined(USE_GLI_DX6) || defined(LINUX)
+#if defined(LINUX)
 /* A driver linked into the exe answers GLI_fnl_InitDll's lookups; any other driver is
    still loaded from the driver folder: LoadLibraryA, SDL_LoadObject on LINUX
    (GLI/GLI_linkdrv.c, DEVIATIONS 13). GLI_linkdrv.h names the driver types. */
@@ -18,7 +18,7 @@ extern void (*GLI_DRV_g_xInitDriver)(void *hWnd, unsigned long ulFullScreen, uns
 
 #define GLI_PC_M_hLoadDriver(szDllPath)            LoadLibraryA(szDllPath)
 #define GLI_PC_M_pfnGetDriverProc(hDriver, szName) GetProcAddress((hDriver), (szName))
-#endif /* USE_GLI_DX6 || LINUX */
+#endif /* defined(LINUX) */
 
 void          __cdecl GLI_fn_vDrawMirror(int bDetected); /* 0x00422000 */
 

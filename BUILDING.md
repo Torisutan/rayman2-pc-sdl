@@ -39,31 +39,6 @@ layout matches.
 The crack step (`tools/crack.py`) reproduces each GOG crack patch at the owning function in our
 layout. It reads every byte it copies from your GOG exe at run time.
 
-## GliDX6vf.dll
-
-The Direct3D 6 renderer (`DLL/GliDX6vf.dll` in the game folder) is built on its own, with the same
-MSVC 5.0 SP3 compiler and LINK 5.10 (`/O2 /Gy /MD`, `/DLL`, base `0x10000000`). Its `ddraw.lib` comes
-from the DirectX 6 SDK; `tools/build_glidx6.py` rebuilds that library from VC6's `DDRAW.LIB`, so it
-needs `--vc6` too. The sources include the **DirectX 6 SDK**'s `d3d.h` and `ddraw.h` (not included here;
-VC5 and VC6 ship older ones): give their directory with `--dx6`. The clip file is compiled with its own
-flags (`/Ox /MD`, no `/Gy`; `tu.json`), because the original keeps its identical functions apart.
-
-```
-python tools/build_glidx6.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --dx6 <DirectX 6 SDK include dir> --gli <game>/DLL/GliDX6vf.dll --check
-```
-
-| Output | Contents |
-|---|---|
-| `build/GliDX6vf/GliDX6vf.dll` | The DLL. Copy it over `DLL/GliDX6vf.dll` in the game folder (keep a backup) to run it |
-| `build/GliDX6vf/GliDX6vf.map` | LINK map |
-
-`--check` compares every function of `GliDX6vf.dll/status.json` at its link address with your
-`GliDX6vf.dll`, relocated operands masked, and reports regressions of byte-exact functions.
-
-The default build is the original driver. Code under `#ifdef GLI_DX6_FIXES` holds fixes (Windows 10
-window handling, NULL guards, diagnostics) that are not part of the original; the byte-match build
-leaves `GLI_DX6_FIXES` undefined.
-
 ## WAVMWBVR.dll
 
 The sound driver (`DLL/WAVMWBVR.dll`) uses the same MSVC 5.0 SP3 compiler with the static C runtime
@@ -108,28 +83,3 @@ the assembler that matches the original: it does not record itself in the object
 header, the linker's list of the tools that built the objects, names no assembler) and aligns their
 sections to 16 bytes. A later `ml.exe` assembles the same sources, but adds itself to the Rich header.
 `--check` works as for `WAVMWBVR.dll`.
-
-## GliVd1vf.dll
-
-The 3dfx renderer (`DLL/GliVd1vf.dll`) builds with the same compiler (`/O2 /Gy /MD`) and LINK 5.10
-`/DLL`, base `0x10000000`; the clip file has its own flags, as in `GliDX6vf.dll`. It needs the
-**Glide 2.x SDK** headers: give the root of the 3dfx Glide source release with `--glide2x` (its
-`sst1/glide/src`, `sst1/init` and `swlibs/fxmisc` are searched after the repository's headers). The
-import library of `glide2x.dll` is made from `GliVd1vf.dll/glide2x.def` with Visual C++ 6.0's
-`lib.exe` (`--vc6`): VC5's `lib.exe` drops the leading `_` of the import names, while `glide2x.dll`
-exports them with it (`_grDrawTriangle@12`). One source is a `GliDX6vf.dll/src` file (one source,
-two drivers). `--dx5` is optional: with the **DirectX 5 SDK** (its `lib/ddraw.lib`) the import hint of
-`DirectDrawCreate` is the original's 5; VC5's own library gives 6, which makes no difference at run time.
-
-```
-python tools/build_glivd1.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --glide2x <Glide 2.x source root> --dx5 <DirectX 5 SDK dir> --glv <game>/DLL/GliVd1vf.dll --check
-```
-
-| Output | Contents |
-|---|---|
-| `build/GliVd1vf/GliVd1vf.dll` | The DLL. Copy it over `DLL/GliVd1vf.dll` in the game folder (keep a backup) to run it on a Voodoo board (or a Glide wrapper) |
-| `build/GliVd1vf/GliVd1vf.map` | LINK map |
-
-With `--glv`, the link time stamp is copied from your DLL after linking; nothing else is. `--check`
-works as for `WAVMWBVR.dll`. All functions link in the original order; the DLL is not yet
-byte-identical (see `GliVd1vf.dll/status.json`).

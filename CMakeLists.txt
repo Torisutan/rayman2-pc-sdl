@@ -9,10 +9,7 @@
 #         -DCMAKE_LINKER=lld-link
 #   cmake --build build-clang
 #
-# The translation units and their link order come from Rayman2.exe/tu.json, so TUs added upstream
-# build without edits here. Paths to the non-shipped inputs come from local.json (see BUILDING.md):
-#   vc6  Visual C++ 6.0, for DINPUT.LIB (DirectInputCreateA and the c_dfDI* data formats; current
-#        SDKs ship only the DirectInput 8 library)
+# The translation units and their link order come from Rayman2.exe/tu.json.
 #
 # SDL3 (window, events, input, timers, sound output) comes from vcpkg in manifest mode (vcpkg.json):
 #   -DVCPKG_TARGET_TRIPLET=x86-windows -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
@@ -20,7 +17,7 @@
 # Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): the SDL backend, the sound drivers linked in and
 # the OpenGL 3.3 renderer module; SDL3 from the system (libsdl3-dev:i386):
 #   cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
-#         -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON
+#         -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON
 #   cmake --build build-linux
 cmake_minimum_required(VERSION 3.20)
 option(R2_GLI_VK "Build the Vulkan renderer driver module (DLL/GliVKvf.dll)" OFF)
@@ -61,18 +58,6 @@ file(WRITE ${CMAKE_BINARY_DIR}/.gitignore "*
 ")
 
 set(R2_DIR ${CMAKE_SOURCE_DIR}/Rayman2.exe)
-
-# ---- local.json ---------------------------------------------------------------------------------
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${R2_DIR}/tu.json ${R2_DIR}/exports.txt)
-if(WIN32)
-  set(R2_LOCAL ${CMAKE_SOURCE_DIR}/local.json)
-  if(NOT EXISTS ${R2_LOCAL})
-    message(FATAL_ERROR "local.json missing: run `python tools/build.py --vc5 .. --vc6 .. --gog ..` once (BUILDING.md)")
-  endif()
-  file(READ ${R2_LOCAL} R2_LOCAL_JSON)
-  string(JSON R2_VC6 GET ${R2_LOCAL_JSON} vc6)
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${R2_LOCAL})
-endif()
 
 # ---- translation units, in link order ---------------------------------------------------------
 file(READ ${R2_DIR}/tu.json R2_TU_JSON)
@@ -145,8 +130,8 @@ endforeach()
 # both driver kinds), as the console projects of the original engine structure include theirs.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # (checked here, before the options below get their Windows defaults)
-  if(NOT R2_SND_LINKED OR NOT DEFINED R2_GLI_DX6 OR R2_GLI_DX6 OR NOT R2_GLI_GL3)
-    message(FATAL_ERROR "Linux builds with -DR2_SND_LINKED=ON -DR2_GLI_DX6=OFF -DR2_GLI_GL3=ON")
+  if(NOT R2_SND_LINKED OR NOT R2_GLI_GL3)
+    message(FATAL_ERROR "Linux builds with -DR2_SND_LINKED=ON -DR2_GLI_GL3=ON")
   endif()
   set(R2_TARGET_PREFIX -include ${R2_DIR}/include/Linux_Precomp.h)
   # The Linux target's C runtime names and Windows paths (LDR/Specif/u_script.h, u_files.h) and the
@@ -294,38 +279,6 @@ list(APPEND R2_SOURCES ${R2_DIR}/src/MTH/MTH_Debug.c)
 if(R2_C_RUNTIME)
   list(APPEND R2_FORK_DEFINES RAYMAN2_C_RUNTIME)
 endif()
-# The Direct3D 6 renderer driver is built from GliDX6vf.dll/ (its tu.json, in link order) and
-# linked in; ubi.ini's GLI_DllFile=GliDX6 then selects it instead of DLL/GliDX6vf.dll. Other
-# drivers are still loaded from the DLL folder (GLI/GLI_linkdrv.c, DEVIATIONS 13).
-option(R2_GLI_DX6 "Link the Direct3D 6 renderer driver into the exe (USE_GLI_DX6)" ON)
-if(R2_GLI_DX6)
-  set(R2_GLI_DIR ${CMAKE_SOURCE_DIR}/GliDX6vf.dll)
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${R2_GLI_DIR}/tu.json)
-  file(READ ${R2_GLI_DIR}/tu.json R2_GLI_TU_JSON)
-  string(JSON R2_GLI_TU_COUNT LENGTH ${R2_GLI_TU_JSON} link_order)
-  math(EXPR R2_GLI_TU_LAST "${R2_GLI_TU_COUNT} - 1")
-  set(R2_GLI_SOURCES)
-  foreach(i RANGE ${R2_GLI_TU_LAST})
-    string(JSON src GET ${R2_GLI_TU_JSON} link_order ${i} src)
-    list(APPEND R2_GLI_SOURCES ${R2_GLI_DIR}/src/${src})
-  endforeach()
-  add_library(GliDX6vf STATIC ${R2_GLI_SOURCES})
-  set_target_properties(GliDX6vf PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
-  # tu.json's include list (relative to the repo root, in search order): the driver's own headers,
-  # then the exe's (GLI/GLI_BigGlobals.h, shared with the engine).
-  string(JSON R2_GLI_INC_COUNT LENGTH ${R2_GLI_TU_JSON} include)
-  math(EXPR R2_GLI_INC_LAST "${R2_GLI_INC_COUNT} - 1")
-  foreach(i RANGE ${R2_GLI_INC_LAST})
-    string(JSON inc GET ${R2_GLI_TU_JSON} include ${i})
-    target_include_directories(GliDX6vf PRIVATE ${CMAKE_SOURCE_DIR}/${inc})
-  endforeach()
-  target_include_directories(GliDX6vf INTERFACE ${R2_GLI_DIR}/include)
-  # inline=__inline: as tu.json's base_flags and the Rayman2 target (the engine headers write inline).
-  target_compile_definitions(GliDX6vf PRIVATE inline=__inline)
-  target_compile_options(GliDX6vf PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS})
-  list(APPEND R2_SOURCES ${R2_DIR}/src/GLI/GLI_linkdrv.c)
-  list(APPEND R2_FORK_DEFINES USE_GLI_DX6)
-endif()
 # The sound drivers WAVMWBVR (samples, mixer, waveOut) and APMmxBVR (ADPCM streams) built from
 # their folders (tu.json, in link order, without the DLL glue snddll.c) and linked in, the original
 # engine's static form: without _DLL_COMPILATION_MODE the exe's SND calls them directly and loads no
@@ -452,9 +405,6 @@ if(WIN32)
       endif()
     endforeach()
   endif()
-  if(TARGET GliDX6vf)
-    target_compile_definitions(GliDX6vf PRIVATE WIN32 _CRT_SECURE_NO_WARNINGS)
-  endif()
   foreach(drv WAVMWBVR APMmxBVR)
     if(TARGET ${drv})
       target_compile_definitions(${drv} PRIVATE WIN32)
@@ -480,10 +430,6 @@ endif()
 # (docs/BUGS.md). /O2 would conflict with /RTC1.
 target_compile_options(Rayman2 PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS} ${R2_TARGET_PREFIX})
 if(WIN32)
-  if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
-    # DINPUT.LIB (VC6) has no SEH tables: link.exe then drops SAFESEH silently, lld-link stops.
-    target_link_options(Rayman2 PRIVATE /SAFESEH:NO)
-  endif()
   # /MANIFEST:NO: the linker's default manifest (UAC only) would clash with the one in Rayman2.rc,
   # which makes the exe DPI aware.
   target_link_options(Rayman2 PRIVATE /MAP /MANIFEST:NO)
@@ -495,15 +441,10 @@ if(WIN32)
     kernel32 user32 gdi32 winmm advapi32 shell32
     # The sources call some CRT functions through their import slots (_imp__fprintf, ...). The UCRT
     # inlines the printf family, so it has no fprintf slot; this library supplies one.
-    legacy_stdio_definitions
-    ${R2_VC6}/VC98/Lib/DINPUT.LIB dxguid)
+    legacy_stdio_definitions)
 else()
   # the C library's math functions (libm)
   target_link_libraries(Rayman2 PRIVATE m)
-endif()
-if(R2_GLI_DX6)
-  # ddraw: DirectDrawCreate and DirectDrawEnumerateExA, the driver's only imports beyond kernel32/user32.
-  target_link_libraries(Rayman2 PRIVATE GliDX6vf ddraw)
 endif()
 if(R2_SND_LINKED)
   target_link_libraries(Rayman2 PRIVATE WAVMWBVR APMmxBVR)

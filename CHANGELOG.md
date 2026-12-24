@@ -6,6 +6,9 @@ not listed here.
 
 ## Unreleased
 
+- **The Direct3D 6 renderer is gone**: OpenGL 3.3 (or Vulkan, where it is built) draws the game on
+  every system. An `ubi.ini` that names another renderer is switched to OpenGL at the start. The
+  Windows build needs no Visual C++ 6.0 library any more.
 - **Fix: particle bursts and spirals look as in the original game again**: some sprite bursts (seen
   in Learn_40, Vulca_10 and Whale_00) used their random numbers in the wrong order and slightly wrong
   axes, so the sprites flew to other places than in the original.

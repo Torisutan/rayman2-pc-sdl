@@ -6,7 +6,7 @@
                 the driver module loader of the targets without Win32 (LINUX: SDL)
  =======================================================================================
  */
-#if defined(USE_GLI_DX6) || defined(LINUX)
+#if defined(LINUX)
 
 /* A loaded driver module, and one of its entry points (any type: the binding code casts it
    to the entry point's own type); macros, as GLI/Specif/PC_DllInterface.h's Win32 branch */
@@ -33,4 +33,4 @@ GLI_tdhDriver __stdcall GLI_fn_hLoadDriver(const char *szFileName);
 /**********************************************************************************************/
 GLI_tdpfnDriverProc __stdcall GLI_fn_pfnGetDriverProc(GLI_tdhDriver hDriver, const char *szName);
 
-#endif /* USE_GLI_DX6 || LINUX */
+#endif /* defined(LINUX) */
