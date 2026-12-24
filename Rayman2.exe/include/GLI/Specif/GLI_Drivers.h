@@ -109,6 +109,12 @@ extern const GLI_tdstDriver *GLI_g_p_stDriver;
 /* The driver of ubi.ini's names: by GLI_DllFile, else by GLI_Dll, else the first of the list */
 const GLI_tdstDriver *GLI_fn_p_stFindDriver(const char *szDllFile, const char *szName);
 
+/* The engine's GLI_DRV_g_* pointers from a driver's table; no driver may be open */
+void GLI_fn_vBindDriver(const GLI_tdstDriver *p_stDriver);
+/* Another driver from the next frame on (GLI_PC_fn_bApplyDeferredMode): 1 when it is the bound one
+   or the change is asked for, 0 while an earlier request waits */
+long GLI_fn_lRequestNewDriver(const GLI_tdstDriver *p_stDriver);
+
 /* what the shared driver files take from the engine */
 long __cdecl GLI_DRV_lSetCommonData(char const *szName, void *p_vData);
 long __cdecl GLI_DRV_lSetCommonFct(char const *szName, int (__cdecl *p_fn_iCallback)());

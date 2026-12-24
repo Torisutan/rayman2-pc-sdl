@@ -27,6 +27,8 @@
  *   - R2_REGRESS_MODE="FRAME:SLOT[,FRAME:SLOT...]" asks for the display mode SLOT (0: 640 x 480,
  *     1: 800 x 600, 2: 1024 x 768) at that frame of every level, as the options menu's script does
  *     (GLI_fn_lRequestNewDisplayMode): the driver is closed and opened again;
+ *   - R2_REGRESS_DRIVER="FRAME:NAME[,FRAME:NAME...]" changes to the renderer driver NAME (ubi.ini's
+ *     GLI_DllFile: GliGL3, GliVK) at that frame of every level (GLI_fn_lRequestNewDriver);
  *
  * Output (R2_REGRESS_OUT): one line per frame, "frame hash field=value ...", the state the previous
  * frame left: engine structure fields (no pointers, handles or real-time counts), main actor
@@ -65,6 +67,7 @@
 #include "INO/INO.h"
 #include "GLI/Specif/PC_Globals.h"
 #include "GLI/Specif/InitRast.h"
+#include "GLI/Specif/GLI_Drivers.h"
 #include "AI.h"
 #include "AI/AI_Struc.h"
 #include "AI/DsgMem.h"
@@ -117,6 +120,8 @@ static REGRESS_tdstScriptLine gs_a_stScript[REGRESS_C_ulMaxScriptLines];
 static int            gs_iNbScript;
 static struct { long lFrame; long lSlot; } gs_a_stMode[REGRESS_C_lMaxModes];   /* R2_REGRESS_MODE */
 static int            gs_iNbMode;
+static struct { long lFrame; char szName[16]; } gs_a_stDriver[REGRESS_C_lMaxModes];  /* R2_REGRESS_DRIVER */
+static int            gs_iNbDriver;
 static INO_fn_wMethod gs_a_pfnRealRead[INO_C_wNbMaxDevice];
 
 static const struct { const char *szName; unsigned char ucCode; } s_a_stKeyName[] = {
@@ -231,6 +236,21 @@ static void fn_vReadModes(void)
     }
 }
 
+/* R2_REGRESS_DRIVER: FRAME:NAME pairs separated by commas. */
+static void fn_vReadDrivers(void)
+{
+    char  szList[REGRESS_C_lMaxPath];
+    char *szTok;
+    if (!fn_bEnv("R2_REGRESS_DRIVER", szList, sizeof(szList))) {
+        return;
+    }
+    for (szTok = strtok(szList, ","); szTok != NULL && gs_iNbDriver < REGRESS_C_lMaxModes; szTok = strtok(NULL, ",")) {
+        if (sscanf(szTok, "%ld:%15s", &gs_a_stDriver[gs_iNbDriver].lFrame, gs_a_stDriver[gs_iNbDriver].szName) == 2) {
+            gs_iNbDriver++;
+        }
+    }
+}
+
 int __cdecl REGRESS_fn_bActive(void)
 {
     char szBuf[REGRESS_C_lMaxPath];
@@ -247,6 +267,7 @@ int __cdecl REGRESS_fn_bActive(void)
     }
     fn_vReadLevels();
     fn_vReadModes();
+    fn_vReadDrivers();
     if (fn_bEnv("R2_REGRESS_SLOT", szBuf, sizeof(szBuf))) {
         gs_ulSlot = (unsigned long)atol(szBuf);
     }
@@ -888,13 +909,18 @@ static void fn_vScenario(void)
     }
 }
 
-/* The display modes of R2_REGRESS_MODE due at this frame of the level */
+/* The display modes and drivers of R2_REGRESS_MODE and R2_REGRESS_DRIVER due at this frame of the level */
 static void fn_vRequestMode(void)
 {
     int i;
     for (i = 0; gs_lLevelStart >= 0 && i < gs_iNbMode; i++) {
         if ((long)gs_ulFrame - gs_lLevelStart == gs_a_stMode[i].lFrame) {
             GLI_fn_lRequestNewDisplayMode(gs_a_stMode[i].lSlot);
+        }
+    }
+    for (i = 0; gs_lLevelStart >= 0 && i < gs_iNbDriver; i++) {
+        if ((long)gs_ulFrame - gs_lLevelStart == gs_a_stDriver[i].lFrame) {
+            GLI_fn_lRequestNewDriver(GLI_fn_p_stFindDriver(gs_a_stDriver[i].szName, ""));
         }
     }
 }

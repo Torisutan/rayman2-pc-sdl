@@ -30,9 +30,12 @@
 
 #include "GLI/GLI_BigGlobals.h"
 #include "GLI/GLI_hwdrv.h"
+#include "GLI/Specif/GLI_Drivers.h"
+#include "GAM/Specif/PC_GameITF.h"
 
 /* 0x004A0484 */
 static long GLI_gs_lRequestedDisplayMode = -1;
+static const GLI_tdstDriver *GLI_gs_p_stRequestedDriver = NULL;  /* GLI_fn_lRequestNewDriver */
 
 MTH_tdxReal GLI_g_xBrightness = 0.5f;            /* 0x4A0488 */
 static const unsigned long GLI_K_xOneOver100_bits = 0x3C23D70Au;
@@ -223,18 +226,42 @@ long __cdecl GLI_fn_lRequestNewDisplayMode(long lSlot)
 
     GAM_PC_fn_vPostResumeAfterFocus();
 }
+
+long GLI_fn_lRequestNewDriver(const GLI_tdstDriver *p_stDriver)
+{
+    if (GLI_gs_p_stRequestedDriver != NULL)
+        return 0;
+    if (p_stDriver == GLI_g_p_stDriver)
+        return 1;
+    GLI_gs_p_stRequestedDriver = p_stDriver;
+    GAM_PC_fn_vPostResumeAfterFocus();
+    return 1;
+}
+
 long __cdecl GLI_PC_fn_bApplyDeferredMode(void)
 {
     int idx = GLI_gs_lRequestedDisplayMode;            /* 0x004a0484 */
-    if (idx == -1 || idx > 2)
-        return 0;
-    if (a3_xThreeModesArray[idx].ucEnabled == 0)
-        return 0;
-    GLI_gs_lCurrentDisplayMode = a3_xThreeModesArray[idx].lModeIndex;
+    const GLI_tdstDriver *p_stDriver = GLI_gs_p_stRequestedDriver;
+
+    GLI_gs_p_stRequestedDriver = NULL;
+    if (idx == -1 || idx > 2 || a3_xThreeModesArray[idx].ucEnabled == 0) {
+        if (p_stDriver == NULL)
+            return 0;
+    }
+    else
+        GLI_gs_lCurrentDisplayMode = a3_xThreeModesArray[idx].lModeIndex;
 #ifdef RAYMAN2_WIDE_LEVELS
     GLI_fn_vHwReleaseTwins();
 #endif /* RAYMAN2_WIDE_LEVELS */
     GLI_vCloseGli();
+    if (p_stDriver != NULL) {
+        const GLI_tdstDriver *p_stPrevious = GLI_g_p_stDriver;
+
+        GLI_fn_vBindDriver(p_stDriver);
+        /* a window is made for one renderer interface; without one of the new kind the old driver goes on */
+        if (p_stDriver->eWindow != p_stPrevious->eWindow && !GAM_PC_fn_bReplaceMainWindow())
+            GLI_fn_vBindDriver(p_stPrevious);
+    }
     GLI_xInitGli();
     GLI_vComputeTextures();
 #ifdef RAYMAN2_WIDE_LEVELS

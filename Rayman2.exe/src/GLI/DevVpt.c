@@ -157,6 +157,17 @@ BOOL GLD_bSetFullScreenModeForDevice(GLD_tdhDevice hDev,
     return TRUE;
 }
 
+/* the game's window was replaced (GAM/sdl_main.c) */
+void GLD_vSetWindowOfDevice(GLD_tdhDevice hDev, HWND hWnd)
+{
+    GLD_tdpstDevice p_stDevice = GLD_pGetDevice(hDev);
+
+    if (p_stDevice != NULL) {
+        p_stDevice->stDevAttrib.hFullScreenModeWnd = hWnd;
+        p_stDevice->stDevAttrib.hNormalModeWnd = hWnd;
+    }
+}
+
 BOOL GLD_bCreateDevice(GLD_tdpstDeviceAttributes pstDevAttrib, GLD_tdhDevice *p_hDev)
 {
     short          sScan;

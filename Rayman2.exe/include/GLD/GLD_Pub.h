@@ -126,6 +126,7 @@ extern    CPA_EXPORT BOOL GLD_bSetNewWindowForDevice( GLD_tdhDevice, HWND );
 extern    CPA_EXPORT BOOL GLD_bClearDevice( GLD_tdhDevice );
 extern    CPA_EXPORT BOOL GLD_bClearDeviceWithChoice( GLD_tdhDevice, short );
 extern    CPA_EXPORT BOOL GLD_bSetFullScreenModeForDevice( GLD_tdhDevice, DWORD, DWORD, DWORD, HWND );
+void GLD_vSetWindowOfDevice(GLD_tdhDevice hDev, HWND hWnd);     /* the game's window was replaced */
 extern    CPA_EXPORT BOOL GLD_bSetBackgroundColorForDevice( GLD_tdhDevice, COLORREF );
 extern    CPA_EXPORT BOOL GLD_bHandleResolutionChange();
 #ifdef WIN32

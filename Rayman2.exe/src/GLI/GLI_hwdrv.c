@@ -60,16 +60,9 @@ static long GLI_gs_bHwShadowCaster = 0;   /* GLI_fn_vHwSetShadowCaster */
 static GLI_tdstHwMatrix GLI_gs_stHwShadow; /* GLI_fn_vHwSetShadowView; all 0: no map */
 static MTH_tdxReal GLI_gs_a_a4_xHwPointShadow[GLI_C_lHwNbPointShadows][4]; /* GLI_fn_vHwSetPointShadows */
 static MTH_tdxReal GLI_gs_a_xHwPointShadowNear[GLI_C_lHwNbPointShadows];
-#ifdef RAYMAN2_WIDE_LEVELS
-static void GLI_fn_vForgetTwins(void);
-#endif /* RAYMAN2_WIDE_LEVELS */
 
 void GLI_fn_vBindHardwareDriver(const struct GLI_tdstDriver_ *p_stDriver)
 {
-#ifdef RAYMAN2_WIDE_LEVELS
-    /* the twins were the previous driver's */
-    GLI_fn_vForgetTwins();
-#endif /* RAYMAN2_WIDE_LEVELS */
     GLI_DRV_g_xLoadElementIndexedTriangles = p_stDriver->xLoadElementIndexedTriangles;
     GLI_DRV_g_vFreeElement = p_stDriver->vFreeElement;
     GLI_DRV_g_vSetMaterial = p_stDriver->vSetMaterial;
@@ -202,14 +195,6 @@ static long GLI_fn_bTwinRoom(void)
     }
     free(d_stOld);
     return 1;
-}
-
-/* every twin dropped, the driver not asked (it is not the one that made them) */
-static void GLI_fn_vForgetTwins(void)
-{
-    free(GLI_gs_d_stTwin);
-    GLI_gs_d_stTwin = NULL;
-    GLI_gs_ulTwinSize = GLI_gs_ulTwinCount = GLI_gs_ulTwinUsed = 0;
 }
 
 /*----------------------------------------------------------------------------------------*/

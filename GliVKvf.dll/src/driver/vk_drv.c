@@ -91,6 +91,8 @@ static void fn_vEndOnInitError(void)
     exit(GAM_C_lExitRenderer);
 }
 
+static void fn_vForgetStretchedBitmap(void);
+
 void __cdecl
 GLI_VK_DRV_xInitDriver(void *hwnd, unsigned long fullscreen, unsigned long width, unsigned long height, unsigned long bpp)
 {
@@ -101,6 +103,7 @@ GLI_VK_DRV_xInitDriver(void *hwnd, unsigned long fullscreen, unsigned long width
         malloc(GLI_C_lZListeDataSize);
     GLI_g_GliBigGlobals->ulCurrentZTable = 0;
     GLI_DRV_xClearViewingList();
+    fn_vForgetStretchedBitmap();
 
     GLI_g_WindowHandle = hwnd;
     if ( !GLI_fn_bCreateVKDevice(hwnd) )
@@ -204,6 +207,12 @@ static long gs_lStretchSize = 0;        /* pixels each buffer holds */
 static long gs_lStretchLast = 0;        /* the buffer of the last bitmap drawn */
 static long gs_lStretchWidth = 0;       /* its size (0: the texture does not hold it) */
 static long gs_lStretchHeight = 0;
+
+/* a new device: its bitmap texture holds nothing yet */
+static void fn_vForgetStretchedBitmap(void)
+{
+    gs_lStretchWidth = 0;
+}
 
 /* the 16-bit blit through the kept stretches; 0 when the buffers cannot be had (the caller
    then takes the blit's own path) */

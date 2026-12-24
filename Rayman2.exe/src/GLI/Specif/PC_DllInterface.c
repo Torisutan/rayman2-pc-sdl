@@ -132,12 +132,6 @@ void *fn_hGetDrawSemaphore(void);
 
 long __cdecl GLI_fnl_InitDll(void)
 {
-    const GLI_tdstDriver *p_stDriver;
-
-    p_stDriver = GLI_fn_p_stFindDriver((char *)GLI_PC_g_szDllFileName, (char *)GLI_PC_g_szConfiguredDllName);
-    GLI_g_p_stDriver = p_stDriver;
-    GLI_DRV_vSetDevice(p_stDriver->p_stDevice);
-    SDL_Log("GLI: renderer driver %s", p_stDriver->szName);
 
     /* 0x005036ac */
     GLI_DRV_lSetCommonData("GliBigGlobals",           (void *)GLI_BIG_GLOBALS);
@@ -187,6 +181,16 @@ long __cdecl GLI_fnl_InitDll(void)
     GLI_DRV_lSetCommonFct("TimerTickPerSecond",               (int (__cdecl *)())&fn_ulTimerTickPerSecond);
     GLI_DRV_lSetCommonFct("AddToProgressBar",                 (int (__cdecl *)())&VIG_fn_vAddToProgressBar);
 
+    GLI_fn_vBindDriver(GLI_fn_p_stFindDriver((char *)GLI_PC_g_szDllFileName, (char *)GLI_PC_g_szConfiguredDllName));
+    return 1;
+}
+
+void GLI_fn_vBindDriver(const GLI_tdstDriver *p_stDriver)
+{
+    GLI_g_p_stDriver = p_stDriver;
+    GLI_DRV_vSetDevice(p_stDriver->p_stDevice);
+    SDL_Log("GLI: renderer driver %s", p_stDriver->szName);
+
     GLI_DRV_g_xInitDriver = p_stDriver->xInitDriver;
     GLI_DRV_g_vCloseDriver = p_stDriver->vCloseDriver;
     GLI_DRV_g_fnl_EnumModes = p_stDriver->fnl_EnumModes;
@@ -227,8 +231,6 @@ long __cdecl GLI_fnl_InitDll(void)
 
     /* the hardware transform-and-lighting branch, when the driver offers it (GLI/GLI_hwdrv.c) */
     GLI_fn_vBindHardwareDriver(p_stDriver);
-
-    return 1;
 }
 
 void __cdecl GLI_fnv_SetDllFileName(const char *szBaseName)

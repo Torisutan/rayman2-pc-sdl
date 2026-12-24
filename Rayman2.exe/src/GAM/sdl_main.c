@@ -705,26 +705,36 @@ static void fn_vErmExit(void)
                   message boxes come from the main thread.
  ----------------------------------------------------------------------------------------
  */
+static SDL_Window *fn_p_stCreateWindow(void)
+{
+    return SDL_CreateWindow(C_szWndTitle, 0x140, 200,
+                            SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | fn_ulDriverWindowFlags());
+}
+
+static HANDLE fn_hHandleOfWindow(SDL_Window *p_stWindow)
+{
+#ifdef WIN32
+    return (HANDLE)SDL_GetPointerProperty(SDL_GetWindowProperties(p_stWindow),
+                                          SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+#else
+    /* No Win32 window: the engine and its linked-in driver get SDL's window as their HWND,
+       which the target's types header declares (as the original's console headers do) */
+    return (HANDLE)p_stWindow;
+#endif /* WIN32 */
+}
+
 int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
 {
     (void)hInstance; (void)iShowCmd;
 
-    gs_p_stSDLWindow = SDL_CreateWindow(C_szWndTitle, 0x140, 200,
-                                             SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | fn_ulDriverWindowFlags());
+    gs_p_stSDLWindow = fn_p_stCreateWindow();
     if ( gs_p_stSDLWindow == NULL )
     {
         fn_iStartupError("Cannot create the game window", GAM_C_lExitWindow);
         return 0;
     }
 
-#ifdef WIN32
-    *g_hWnd = (HANDLE)SDL_GetPointerProperty(SDL_GetWindowProperties(gs_p_stSDLWindow),
-                                             SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
-#else
-    /* No Win32 window: the engine and its linked-in driver get SDL's window as their HWND,
-       which the target's types header declares (as the original's console headers do) */
-    *g_hWnd = (HANDLE)gs_p_stSDLWindow;
-#endif /* WIN32 */
+    *g_hWnd = fn_hHandleOfWindow(gs_p_stSDLWindow);
     if ( *g_hWnd == NULL )
     {
         fn_iStartupError("The game window has no handle", GAM_C_lExitWindow);
@@ -739,6 +749,38 @@ int GAM_fn_bCreateMainWindow(HINSTANCE hInstance, int iShowCmd)
         return 0;
     }
     SDL_ShowWindow(gs_p_stSDLWindow);
+    return 1;
+}
+
+/*
+ ----------------------------------------------------------------------------------------
+  Description   : The renderer driver changes while the game runs and its interface needs
+                  another kind of window. The old one goes once the new one exists; the
+                  driver shows it, as at the start. Losing the focus with the old window is
+                  no pause (GAM_PC_fn_vEnterPauseOnDeactivate's 2 s).
+ ----------------------------------------------------------------------------------------
+ */
+int GAM_PC_fn_bReplaceMainWindow(void)
+{
+    SDL_Window *p_stOld = gs_p_stSDLWindow;
+    SDL_Window *p_stNew = fn_p_stCreateWindow();
+    HANDLE      hNew    = p_stNew != NULL ? fn_hHandleOfWindow(p_stNew) : NULL;
+
+    if ( hNew == NULL )
+    {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "no window for the renderer: %s", SDL_GetError());
+        if ( p_stNew != NULL )
+        {
+            SDL_DestroyWindow(p_stNew);
+        }
+        return 0;
+    }
+    SDL_SetWindowTitle(p_stNew, SDL_GetWindowTitle(p_stOld));
+    gs_p_stSDLWindow = p_stNew;
+    *g_hWnd = hNew;
+    GLD_vSetWindowOfDevice((short)fn_hGetGLDDevice(0), (HWND)hNew);
+    gs_ulDebounce2s = fn_ulGetTime();
+    SDL_DestroyWindow(p_stOld);
     return 1;
 }
 
