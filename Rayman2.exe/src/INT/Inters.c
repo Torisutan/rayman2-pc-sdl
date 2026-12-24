@@ -150,7 +150,9 @@ INT_fn_bIntersectSphereWithBox(MTH3D_tdstVector *p_stCenter,
             xDist = MTH_M_xAdd ( xDist, MTH_M_xSqr ( MTH_M_xSub ( p_stCenter->xZ, p_stMinPoint->xZ ) ) );
         }
     else if (p_stCenter->xZ > p_stMaxPoint->xZ)
-        xDist = MTH_M_xAdd(xDist, MTH_M_xSqr(MTH_M_xSub(p_stCenter->xZ, p_stMaxPoint->xZ)));
+        {
+            xDist = MTH_M_xAdd ( xDist, MTH_M_xSqr ( MTH_M_xSub ( p_stCenter->xZ, p_stMaxPoint->xZ ) ) );
+        }
 
     return (MTH_M_bLess(xDist, MTH_M_xSqr(xRadius)));
 }

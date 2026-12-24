@@ -91,30 +91,31 @@ void __cdecl GLI_xCreateCamera(GLI_tdstCamera **h_stCam, long lCameraMode)
 {
 	GEO_M_CPAMalloc( *h_stCam, GLI_tdstCamera *, sizeof(GLI_tdstCamera), E_uwGEONotEnoughtMemory );
 
-    if (*h_stCam != NULL) {
+	if( (*h_stCam) == NULL )
+		return;
 
-        (*h_stCam)->lCameraMode = lCameraMode;
-        switch ((*h_stCam)->lCameraMode) {
-        case GLI_C_lIsoCamWithDistorsion :
-        case GLI_C_lIsoCamWithoutDistorsion :
-            (*h_stCam)->xAlphaX = GLI_M_LongToValue( 1 ) ;
-            (*h_stCam)->xAlphaY = GLI_M_LongToValue( 1 ) ;
-            break ;
+	(*h_stCam)->lCameraMode = lCameraMode;
+	switch( (*h_stCam)->lCameraMode )
+	{
+	case GLI_C_lIsoCamWithDistorsion :
+	case GLI_C_lIsoCamWithoutDistorsion :
+		(*h_stCam)->xAlphaX = GLI_M_LongToValue( 1 ) ;
+		(*h_stCam)->xAlphaY = GLI_M_LongToValue( 1 ) ;
+		break ;
 
-        case GLI_C_lPersCamWithDistorsion :
-        case GLI_C_lPersCamWithoutDistorsion :
-            (*h_stCam)->xAlphaX = GLI_M_PIO4 ;
-            (*h_stCam)->xAlphaY = GLI_M_PIO4 ;
-            break;
-        default:
-            break;
-        }
+	case GLI_C_lPersCamWithDistorsion :
+	case GLI_C_lPersCamWithoutDistorsion :
+		(*h_stCam)->xAlphaX = GLI_M_PIO4 ;
+		(*h_stCam)->xAlphaY = GLI_M_PIO4 ;
+		break;
+	default:
+		break;
+	}
 
-        (*h_stCam)->xNear = GLI_C_xZClippingNear;
+	(*h_stCam)->xNear = GLI_C_xZClippingNear;
 
-        (*h_stCam)->xFar = 10000.0f;
-        (*h_stCam)->xRatio = GLI_M_Div((*h_stCam)->xAlphaY , (*h_stCam)->xAlphaX );
-    }
+	(*h_stCam)->xFar = GLI_M_FloatToValue( 10000.0f );
+	(*h_stCam)->xRatio = GLI_M_Div ((*h_stCam)->xAlphaY , (*h_stCam)->xAlphaX );
 }
 
 static struct GLI_tdstCamera_ *p_stCamAntiBug;   /* 0x004A723C */

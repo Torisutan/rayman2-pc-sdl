@@ -27,7 +27,7 @@ struct active_theme_{
 	tduRefRes	uAskedThemeRes;
 	tduRefRes	uGoingToThemeRes;
 	tdstThemePart	*pTransitingPart;
-	void		*pfnFctCallback;
+	SND_td_pfn_vSoundCallback	pfnFctCallback;
 	SND_tdxHandle		lParCallback;
 	SndBool		*pbValid;
 
@@ -276,7 +276,7 @@ void SND_CALL fn_Transition(SND_tdxHandle par)
 		if (theme->pbValid!=NULL)
 			theme->pbValid=FALSE;
 		if (theme->pfnFctCallback!=NULL)
-			(*((SND_td_pfn_vSoundCallback)theme->pfnFctCallback))(theme->lParCallback);
+			(*(theme->pfnFctCallback))(theme->lParCallback);
 	}
 	else
 	{
@@ -544,7 +544,7 @@ void SND_CALL SND_fn_vStopTheme(SND_tdxHandle canal)
 		SND_fn_vStopTransitionSnd(pTheme->lVoice);
 
 	if (pTheme->pfnFctCallback)
-		(*((SND_td_pfn_vSoundCallback)pTheme->pfnFctCallback))(pTheme->lParCallback);
+		(*pTheme->pfnFctCallback)(pTheme->lParCallback);
 
 	pTheme->bActive=FALSE;
 	pTheme->bTransiting=FALSE;

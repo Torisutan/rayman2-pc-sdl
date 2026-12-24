@@ -43,16 +43,17 @@ unsigned char __cdecl fn_ucChangeComportIntell(
     tdstComport      *p_stComport)
 {
 
-    M_GetPrevComport(p_stIntelligence) = M_GetCurrentComport(p_stIntelligence);
-    M_GetCurrentComport(p_stIntelligence) = p_stComport;
-    fn_vInitActionTable(p_stIntelligence);
+    {
+		M_GetPrevComport(p_stIntelligence) = M_GetCurrentComport(p_stIntelligence);
+		M_GetCurrentComport(p_stIntelligence) = p_stComport;
+		fn_vInitActionTable(p_stIntelligence);
 
-    if (M_GetComportSchedule(p_stComport) == NULL)
-        M_GetCurrentSchedule(p_stIntelligence) = NULL;
-    else
-        M_GetCurrentSchedule(p_stIntelligence) = M_GetTreeComportSchedule(p_stComport);
-
-    return TRUE;
+		if (M_GetComportSchedule(p_stComport) == NULL)
+			M_GetCurrentSchedule(p_stIntelligence) = NULL;
+		else
+			M_GetCurrentSchedule(p_stIntelligence) = M_GetTreeComportSchedule(p_stComport);
+	}
+	return(TRUE);
 }
 
 /* 0x004810C0 */

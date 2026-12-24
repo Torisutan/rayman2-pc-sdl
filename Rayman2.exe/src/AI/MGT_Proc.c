@@ -37,9 +37,12 @@ tdstNodeInterpret *__cdecl MGT_fn_p_stDeactiveMagnet(
     if (hMagnet)
     {
         if ((fn_lMSMagnetGetStatus(hMagnet) == MAGNETGROWING) || (fn_lMSMagnetGetStatus(hMagnet) == MAGNETON))
+        {
             fn_vMSMagnetSetStatus(hMagnet, MAGNETRECOVERING);
+        }
     }
-    return p_stTree;
+
+    return (p_stTree);
 }
 
 /* 0x004882C0 */

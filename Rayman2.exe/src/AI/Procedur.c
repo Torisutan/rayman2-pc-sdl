@@ -2721,20 +2721,21 @@ tdstNodeInterpret *__cdecl fn_p_stChangePersoHorizSighting(
         POS_fn_vGetRotationVector ( HIE_fn_hGetSuperObjectGlobalMatrix ( hNewSuperObjPerso ) , & p_stTmpV0 , & p_stTmpV1 , & p_stTmpV2 );
         MTH3D_M_vNegVector ( &stSightVector , p_stTmpV1 ) ;
         stSightVector.xZ = MTH_C_ZERO ;
-        if (MTH3D_M_bIsNullVector(&stSightVector))
+
+        if ( MTH3D_M_bIsNullVector ( & stSightVector ) )
+        {
             stSightVector = *p_stTmpV2;
+        }
     }
 
-    {
 #if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
         /* the retail compiler keeps the sum of squares on the x87 stack (53 bits) and rounds it
          * once, at the float argument of the table function (MTH/MTH_def.h; docs/DEVIATIONS.md 54) */
         MTH3D_M_vMulScalarVector(&stSightVector, MTH_fn_fInvSquareRootOpt((MTH_tdxReal)( (double)stSightVector.xX * stSightVector.xX
             + (double)stSightVector.xY * stSightVector.xY + (double)stSightVector.xZ * stSightVector.xZ )), &stSightVector);
 #else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-        MTH3D_M_vMulScalarVector(&stSightVector, MTH_fn_fInvSquareRootOpt(MTH3D_M_xSqrVector(&stSightVector)), &stSightVector);
+    MTH3D_M_vQuickNormalizeVector(&stSightVector , &stSightVector );
 #endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    }
 
     stXvect.xZ = MTH_C_ZERO;
     MTH3D_M_vSetBaseKVector(&stZvect);
