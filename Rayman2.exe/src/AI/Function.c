@@ -2812,7 +2812,8 @@ tdstNodeInterpret *__cdecl fn_p_stCapabilityFunction(
         ubf32Capabilities = 0;
     }
 
-    ubf32Capabilities = 1<<ucBitNumber;
+    /* the x86 shift counts modulo 32, the C one leaves 32 and more open */
+    ubf32Capabilities = 1UL << (ucBitNumber & 31);
 
     M_Full_GetSetParam_Caps(p_stValue, ubf32Capabilities);
 

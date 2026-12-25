@@ -328,7 +328,7 @@ int __cdecl SND_PC_fn_lMatchIndexedZones(SND_tdstIndexedRequest *pReq, struct _S
 	SNDLST2_M_DynamicForEachMovingElementOf(&pReq->anchor,pCur,pNext,i)
 	{
 		k=0;
-		while ((pCur->pZone!=aZone[k]) && (k<iNbMatch))
+		while ((k<iNbMatch) && (pCur->pZone!=aZone[k]))   /* FIX(BUGS.md#47): the index first */
 			k++;
 		if (k==iNbMatch)
 		{

@@ -20,7 +20,7 @@
 #include "FIL/Specif/PC_Ini.h"
 
 /* 0x00408460 */
-extern int __cdecl GAM_PC_fn_ucSortSaveSlotsByDate();
+extern unsigned char __cdecl GAM_PC_fn_ucSortSaveSlotsByDate(void);
 
 #define GAM_SS_pszEmptyPrefix  ("")
 

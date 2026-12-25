@@ -895,6 +895,7 @@ long FUN_10002320(SND_pc_tdstVoiceADPCM **pp_stHandle,double *p_dPos,unsigned lo
 				*p_dPos = (double)ulPos / (double)p_stVoice->uwFreq - 240.0 / 22050.0;
 			else
 			{
+				*p_dPos = 0;   /* FIX(BUGS.md#47): an ended stream had no position */
 				if (p_stVoice->bActive)
 				{
 					if (ulPos > (unsigned long)(p_stVoice->uwFreq * 9 / 10))
