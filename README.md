@@ -33,6 +33,7 @@ You need your own copy of the game. This repository contains no game data and no
 - The Direct3D 6 renderer is gone
 - The renderer is part of the exe
 - The sound drivers are part of the exe on every system
+- Fix: sound can be switched off in `DLL/Snd_Cpa.ini` again
 - Fix: objects with wrong shapes after a change of the resolution
 - Fix: black loading screens in the 64-bit Linux game
 - Fix: a transparency left to chance in the 64-bit game

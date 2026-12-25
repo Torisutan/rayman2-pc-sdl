@@ -34,6 +34,7 @@ SND_tdxHandle __cdecl pre_associe_snd(void);
 #include "SND/sndswtch.h"
 #include "SND/sndrndom.h"
 #include "SND/sndtheme.h"
+#include "SND/Specif/PC_Drivers.h"
 SndBool __cdecl SND_fn_bLoadResBinarySplit(tdstBlockResourceDisk *_pBRDisk,tdstBlockResourceMem *_pBRMem,char *pDataBloc);
 
 tduRefRes SND_RES_FANTOME = {0};
@@ -367,6 +368,16 @@ int __cdecl SND_PC_fn_lMatchIndexedZones(SND_tdstIndexedRequest *pReq, struct _S
 	return iNbMatch;
 }
 
+/* FIX(BUGS.md#40) */
+/* The drivers Snd_Cpa.ini switches off (Sound_ON_OFF, WAV_ON_OFF, ADPCM_ON_OFF) answer as the original's
+   missing drivers: nothing is initialised or loaded, and every play fails, so no voice of theirs exists */
+static SndBool SND_fn_bIsSampleOn(tdeTypeZip eZip)
+{
+	if (eZip == SAMPLE_ADPCM || eZip == SAMPLE_ADPCM_TO_CONVERT)
+		return SND_PC_fn_bIsWavOn() && SND_PC_fn_bIsAdpcmOn();
+	return SND_PC_fn_bIsWavOn();
+}
+
 SndBool __cdecl SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk* disk,tdstBlockResourceMem* mem,char *pDataBloc)
 {
 
@@ -375,6 +386,11 @@ SndBool __cdecl SND_fn_bLoadResBinarySnd(tdstBlockResourceDisk* disk,tdstBlockRe
 	switch (disk->eType)
 	{
 	case TYPE_SAMPLE:
+	        if (!SND_fn_bIsSampleOn(disk->uRes.stSample.eZip))
+	        {
+	                mem->uRes.stSample.eZip=disk->uRes.stSample.eZip;
+	                return FALSE;
+	        }
 	        return(SND_fn_bLoadResBinarySxd(disk,mem,pDataBloc));
 	        break;
 	case TYPE_MIDI:
@@ -429,7 +445,8 @@ void __cdecl SND_fn_vUnLoadResSnd(tdstBlockResourceMem *mem)
     switch (mem->eType)
     {
         case TYPE_SAMPLE:
-            SND_fn_vUnLoadResSxd(mem);
+            if (SND_fn_bIsSampleOn(mem->uRes.stSample.eZip))
+                SND_fn_vUnLoadResSxd(mem);
             break;
         case TYPE_MIDI:
             break;
@@ -583,10 +600,11 @@ int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct)
 
     pre_initSnd();
 
-    g_iInitSxd = SND_fn_iInitSxd(pInitStruct);
+    g_iInitSxd = SND_PC_fn_bIsWavOn() ? SND_fn_iInitSxd(pInitStruct) : 0;
 
     SND_fn_vGetDefaultRollOff(&rolloff);
-    SND_fn_vSetDefaultRollOffSxd(&rolloff);
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vSetDefaultRollOffSxd(&rolloff);
 
 
 
@@ -600,7 +618,8 @@ int SND_fn_iInitSnd(SND_tdstInitStruct *pInitStruct)
 void SND_fn_vSetDopplerFactorSnd(SndReal factor)
 {
     SND_fn_vSetDopplerFactor(factor);
-    SND_fn_vSetDopplerFactorSxd(factor);
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vSetDopplerFactorSxd(factor);
 }
 
 SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,SoundParam* par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback,SndBool* valid)
@@ -615,7 +634,10 @@ SND_tdxHandle SND_fn_lPlaySnd(tduRefRes res,SoundParam* par,long prio,SND_td_pfn
 	switch (res.pstPtr->eType)
 	{
 	case TYPE_SAMPLE:
-		voice_sxd = SND_fn_lPlaySxd(res, par, prio, fn_callback, par_callback);
+		if (SND_fn_bIsSampleOn(res.pstPtr->uRes.stSample.eZip))
+			voice_sxd = SND_fn_lPlaySxd(res, par, prio, fn_callback, par_callback);
+		else
+			voice_sxd = C_PLAY_FAILED;
 		break;
 	case TYPE_MIDI:
 		voice_sxd = C_PLAY_FAILED;
@@ -739,13 +761,14 @@ void __cdecl SND_fn_vResumeAllSnd(void)
 
 void __cdecl SND_fn_vSetStereoSnd(SndBool active)
 {
-    SND_fn_vSetStereoSxd(active);
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vSetStereoSxd(active);
 }
 
 /* 0x00458180 */
 SndBool __cdecl SND_fn_bGetStereoSnd(void)
 {
-    return SND_fn_bGetStereoSxd();
+    return SND_PC_fn_bIsWavOn() ? SND_fn_bGetStereoSxd() : FALSE;
 }
 
 /* 0x00458190 */
@@ -765,24 +788,27 @@ void __cdecl SND_fn_vDesInitSnd(void)
 /* 0x004581E0 */
 void __cdecl SND_fn_vSetEffectSnd(long id)
 {
-    SND_fn_vSetEffectSxd(id);
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vSetEffectSxd(id);
 }
 
 SND_tdxHandle __cdecl SND_fn_lCreateMicroSnd(MicroParam *par)
 {
-    return SND_fn_lCreateMicroSxd(par);
+    return SND_PC_fn_bIsWavOn() ? SND_fn_lCreateMicroSxd(par) : 0;
 }
 
 /* 0x00458200 */
 void SND_fn_vDestroyMicroSnd(SND_tdxHandle sndId)
 {
-	SND_fn_vDestroyMicroSxd(sndId);
+	if (SND_PC_fn_bIsWavOn())
+		SND_fn_vDestroyMicroSxd(sndId);
 }
 
 /* 0x00458210 */
 void __cdecl SND_fn_vSetMicroParamSnd(SND_tdxHandle sndId, MicroParam *par)
 {
-    SND_fn_vSetMicroParamSxd(sndId, par);
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vSetMicroParamSxd(sndId, par);
 }
 
 SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND_td_pfn_vSoundCallback transition_callback,SND_tdxHandle param_callback,SoundParam* par)
@@ -797,7 +823,10 @@ SND_tdxHandle SND_fn_lPlayTransitionSnd(tduRefRes FirstRes,tduRefRes NextRes,SND
 	{
 	/* 0x00455280 */
 	case TYPE_SAMPLE:
-        voice_sxd=SND_fn_lPlayTransitionExSxd(FirstRes,NextRes,transition_callback,param_callback,par);
+        if (SND_fn_bIsSampleOn(FirstRes.pstPtr->uRes.stSample.eZip))
+            voice_sxd=SND_fn_lPlayTransitionExSxd(FirstRes,NextRes,transition_callback,param_callback,par);
+        else
+            voice_sxd=C_PLAY_FAILED;
 		break;
 #ifndef DISABLE_THEME_MIDI
 	case TYPE_MIDI:
@@ -967,12 +996,14 @@ void __cdecl SND_fn_vPauseTransitionSnd(SND_tdxHandle voice)
 
 void __cdecl SND_fn_vReleaseDriverSnd(void)
 {
-    SND_fn_vReleaseDriverSxd();
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vReleaseDriverSxd();
 }
 
 void __cdecl SND_fn_vRestoreDriverSnd(void)
 {
-    SND_fn_vRestoreDriverSxd();
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vRestoreDriverSxd();
 }
 
 SndReal SND_CALL SND_fn_rGetPosSnd(SND_tdxHandle voie)
@@ -986,7 +1017,8 @@ SndReal SND_CALL SND_fn_rGetPosSnd(SND_tdxHandle voie)
 /* 0x00458520 */
 void __cdecl SND_fn_vSynchroSnd(void)
 {
-    SND_fn_vSynchroSxd();
+    if (SND_PC_fn_bIsWavOn())
+        SND_fn_vSynchroSxd();
 }
 
 tduRefRes SND_fn_tduGetLowestResourceSnd(tduRefRes uHighRes, SoundParam *par, SndBool eval)
@@ -1023,6 +1055,8 @@ int __cdecl SND_PC_fn_iSetResourceVolumeByType(tdstBlockResourceMem *pRes, long 
         switch (pRes->eType)
         {
         case TYPE_SAMPLE:
+            if (!SND_fn_bIsSampleOn(pRes->uRes.stSample.eZip))
+                return FALSE;
             return SND_fn_bSetResourceStaticVolumeSxd((SND_tdxHandle)pRes, lVolume);
         case TYPE_MIDI:
             return FALSE;

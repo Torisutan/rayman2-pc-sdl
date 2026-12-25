@@ -96,13 +96,15 @@ void __cdecl SND_PC_fn_vLoadDriversFromIni(long *plAppInfo)
         {
             SND_PC_lCdOn = 1;
         }
+        /* the two drivers in the exe are on unless switched off: a game folder without Snd_Cpa.ini has
+           sound too (the original needs ON and the driver's file; docs/DEVIATIONS.md) */
         FIL_fn_ulGetProfileString("Options", "WAV_ON_OFF", "None", szValue, sizeof(szValue), SND_PC_szCpaIniPath);
-        if (strcmp(szValue, "ON") == 0)
+        if (strcmp(szValue, "OFF") != 0)
         {
             SND_PC_lWavOn = 1;
         }
         FIL_fn_ulGetProfileString("Options", "ADPCM_ON_OFF", "None", szValue, sizeof(szValue), SND_PC_szCpaIniPath);
-        if (strcmp(szValue, "ON") == 0)
+        if (strcmp(szValue, "OFF") != 0)
         {
             SND_PC_lAdpcmOn = 1;
         }
@@ -124,6 +126,16 @@ void __cdecl SND_PC_fn_vLoadDriversFromIni(long *plAppInfo)
     }
 }
 
+
+SndBool __cdecl SND_PC_fn_bIsWavOn(void)
+{
+    return (SndBool)(SND_PC_lWavOn != 0);
+}
+
+SndBool __cdecl SND_PC_fn_bIsAdpcmOn(void)
+{
+    return (SndBool)(SND_PC_lAdpcmOn != 0);
+}
 
 /* 0x004593C0 */
 SndBool __stdcall SND_fn_bGetOptions(LPCSTR pszSection, LPCSTR pszKey, char *pszValue, DWORD ulSize)

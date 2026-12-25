@@ -14,6 +14,8 @@ not listed here.
 - **The sound drivers are part of the exe on every system**: the 32-bit Windows game no longer loads
   `DLL/WAVMWBVR.dll` and `DLL/APMmxBVR.dll` from the game folder, and plays its sound through SDL as
   the 64-bit and Linux games do. `DLL/Snd_Cpa.ini` is still read.
+- **Fix: sound can be switched off in `DLL/Snd_Cpa.ini` again**: `Sound_ON_OFF`, `WAV_ON_OFF` and
+  `ADPCM_ON_OFF` had no effect in the 64-bit and Linux games.
 - **Fix: objects with wrong shapes after a change of the resolution**: after changing the resolution
   in a level, the game drew most objects the slow way, and in the next level some could take
   another object's shape (OpenGL and Vulkan).
