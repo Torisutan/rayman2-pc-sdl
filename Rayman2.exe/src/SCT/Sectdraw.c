@@ -383,6 +383,10 @@ void SCT_fn_vSendSectorWhereIAmToViewport(
 	PRF_fn_vStopChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvLight );
 	HIE_fn_bInitCameraMatrixStack(_p_stVpt);
 
+	/* FIX(BUGS.md#43): the in-game menu sends no static sector: its results were left to chance */
+	for (xI = 0; xI <= LST2_M_StaticGetNumberOfElements(&(hSectorObject->stListOfSectorsInGraphicInteraction)); xI++)
+		a_lCullingResultArray[xI] = GEO_C_lCullingIntersect;
+
 	if (!g_bInGameMenu)
 	{
 

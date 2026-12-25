@@ -16,6 +16,10 @@ not listed here.
   the 64-bit and Linux games do. `DLL/Snd_Cpa.ini` is still read.
 - **Fix: 64-bit and Linux games compute positions and rotations as the original does**: their vector and
   matrix maths rounded differently from the 32-bit game, and gave wrong results in a few places.
+- **Fix: scripts that filter a list of objects keep the right ones**: the original left the size of
+  a work list to chance, so entries could get lost.
+- **Fix: random values in the in-game menu and in mouse input**: whether an object behind the menu was
+  drawn, and the position of a mouse axis without an active mouse, were left to chance.
 - **Fix: sound can be switched off in `DLL/Snd_Cpa.ini` again**: `Sound_ON_OFF`, `WAV_ON_OFF` and
   `ADPCM_ON_OFF` had no effect in the 64-bit and Linux games.
 - **Fix: objects with wrong shapes after a change of the resolution**: after changing the resolution

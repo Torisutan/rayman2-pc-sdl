@@ -389,7 +389,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAxeValue(IPT_tdxHandleToKey
     unsigned long  ulJoyNumber;
     unsigned long  ulActionNumber;
     long           lMinValue, lMaxValue;
-    MTH_tdxReal dfPosition, dfTest;
+    MTH_tdxReal dfPosition = 0.0f, dfTest;
     INO_tdstDevice *hDev;
 
     IPT_g_hNextParameter = _hKeyWordElement + 1;
@@ -433,8 +433,8 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickAngularValue(IPT_tdstKeyWor
     unsigned long   ulActionNumberX;
     unsigned long   ulActionNumberY;
     long            lMinValue, lMaxValue;
-    float           fAxisA;
-    float           fAxisB;
+    float           fAxisA = 0.0f;
+    float           fAxisB = 0.0f;
     float           fAngle;
     long            lAngle;
     INO_tdstDevice *hDev;
@@ -499,8 +499,8 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickTrueNormValue(IPT_tdstKeyWo
     unsigned long   ulActionNumberX;
     unsigned long   ulActionNumberY;
     long            lMinValue, lMaxValue;
-    MTH_tdxReal     xAxisA;
-    MTH_tdxReal     xAxisB;
+    MTH_tdxReal     xAxisA = 0.0f;
+    MTH_tdxReal     xAxisB = 0.0f;
     double          dNorm;
     long            lNorm;
     INO_tdstDevice *hDev;
@@ -558,8 +558,8 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_JoystickCorrectedNormValue(IPT_tdst
     unsigned long   ulActionNumberX;
     unsigned long   ulActionNumberY;
     long            lMinValue, lMaxValue;
-    MTH_tdxReal     xAxisA;
-    MTH_tdxReal     xAxisB;
+    MTH_tdxReal     xAxisA = 0.0f;
+    MTH_tdxReal     xAxisB = 0.0f;
     double          dAngle;
     MTH_tdxReal     xNorm;
     MTH_tdxReal     xAngle;
@@ -1010,7 +1010,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_MouseAxeValue(IPT_tdstKeyWordElemen
     unsigned char ucReturn;
     INO_tdstDevice *hDevice;
     long lAxis, lMinValue, lMaxValue;
-    float dfPosition, dfTest;
+    float dfPosition = 0.0f, dfTest;
     long lTest;
     INO_PC_tdstMouseState *p_stMouse;
 
@@ -1068,7 +1068,7 @@ unsigned char __cdecl IPT_fn_bIsKeyWordValid_MouseAxePosition(IPT_tdstKeyWordEle
     unsigned char ucReturn = IPT_C_FALSE;
     INO_tdstDevice *hDevice;
     long lAxis;
-    float dfPosition;
+    float dfPosition = 0.0f;
     INO_PC_tdstMouseState *p_stMouse;
 
     if (IPT_PC_g_bMouseEnabled == 0)

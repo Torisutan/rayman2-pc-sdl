@@ -356,6 +356,8 @@ struct tdstNodeInterpret_ * fn_p_stListSelect(tdstList * p_List, char b_cInverse
 
     M_InitScanList(p_List, p_p_stPerso);
     M_ClearList (&stWorkList);
+    /* FIX(BUGS.md#44): left to chance, and copied to the list below */
+    stWorkList.ucMaxSize = p_List->ucMaxSize;
     while (M_EndingCondScanList(p_List, p_p_stPerso)){
 
 		M_EvalOneParameter(*p_p_stPerso,p_stTree,p_stTreeSv,&stParam);
