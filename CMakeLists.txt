@@ -70,10 +70,10 @@ else()
   # aarch64: other last bits)
   target_compile_options(r2_common INTERFACE $<$<NOT:$<CONFIG:Debug>>:-O2>
     -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -ffp-contract=off
-    -Wall -Wextra -Wno-unused-parameter -Wno-switch -Wno-implicit-fallthrough
+    -Wall -Wextra -Wundef -Wvla -Wno-unused-parameter -Wno-switch -Wno-implicit-fallthrough
     -Wno-missing-field-initializers -Wno-missing-braces -Wno-char-subscripts
     -Wno-misleading-indentation -Wno-unused-result -Wno-unused-but-set-variable
-    $<$<C_COMPILER_ID:GNU>:-Wno-old-style-declaration -Wno-stringop-truncation>
+    $<$<C_COMPILER_ID:GNU>:-Wlogical-op -Wduplicated-cond -Wno-old-style-declaration -Wno-stringop-truncation>
     $<$<C_COMPILER_ID:Clang>:-Wno-string-concatenation>)
 endif()
 
