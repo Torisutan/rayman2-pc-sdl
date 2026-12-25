@@ -333,3 +333,14 @@ uint GLI_fn_ulPackColor(vec4 stColor)
            | GLI_fn_ulChannel(stValue.b);
 }
 
+/* the start colour of a point for the per-pixel lighting: limited to what the point's packed colour
+   can show. The levels' colours go far outside of it; the PC branch limits them at the points and
+   interpolates then, so without a light a face keeps its colours */
+vec4 GLI_fn_vPixelStartColor(uint ulPoint)
+{
+    vec4 stStart = GLI_fn_vStartColor(ulPoint);
+    vec4 stValue = clamp(stStart * d.v_ColorsMul + d.v_ColorsAdd, vec4(0.0), vec4(255.0 / 512.0));
+
+    return mix(stStart, (stValue - d.v_ColorsAdd) / d.v_ColorsMul, notEqual(d.v_ColorsMul, vec4(0.0)));
+}
+

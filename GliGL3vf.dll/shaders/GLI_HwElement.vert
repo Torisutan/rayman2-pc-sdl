@@ -77,7 +77,7 @@ void main()
     v_Shadow = GLI_fn_vShadowPoint(d.m_Object, stPosition, stNormal);
 #endif
 #ifdef GLI_HW_PIXEL
-    v_Start = GLI_fn_vStartColor(a_Point);
+    v_Start = GLI_fn_vPixelStartColor(a_Point);
     v_Object = stPosition;
     v_Normal = stNormal;
     v_Camera = cam.xyz;
