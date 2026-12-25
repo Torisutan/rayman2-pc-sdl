@@ -27,19 +27,10 @@ You need your own copy of the game. This repository contains no game data and no
 - Frame rate decoupled from game logic, released in v0.6.0
 - Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends; strict compiler warnings, one build description, the renderer switchable while the game runs, released in v0.7.0
 - Advanced settings menu (now "Port Options"; replaces the website entry), released in v0.3.0
-- Port Options in pages: display, graphics, lighting, effects; with the renderer, Moving lights and Bloom, in the next release
+- Port Options in pages: display, graphics, lighting, effects; with the renderer, Moving lights and Bloom, released in v0.8.0
 - Language screen only at the first start, released in v0.3.0
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
-
-**New since v0.7.2** (in the next release):
-
-- Port Options in pages
-- Renderer in the menu
-- Moving lights and Bloom in the menu
-- RecompLauncher settings in the same groups
-- Fix: lens flares keep their own fade
-- Fix: erasing a save slot
 
 **In progress:**
 
@@ -56,15 +47,15 @@ Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 
-Latest release: **[v0.7.2](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.7.2)**
-(2026-12-25): A bugfix: opening the in-game menu could crash the game. Recommended for everyone. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
+Latest release: **[v0.8.0](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.8.0)**
+(2026-12-25): The new options menu: Port Options is sorted into pages, and the renderer, moving lights and bloom can now be set in the game. Settings and saves carry over. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
 | System | 64-bit | 32-bit |
 |---|---|---|
-| Windows | [`rayman2-pc-sdl-v0.7.2-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl-v0.7.2-win64.zip) | [`rayman2-pc-sdl-v0.7.2-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl-v0.7.2-win32.zip) |
-| Linux, any distribution | [`rayman2-pc-sdl-0.7.2-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl-0.7.2-x86_64.AppImage) | [`rayman2-pc-sdl-0.7.2-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl-0.7.2-i686.AppImage) |
-| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.7.2_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl_0.7.2_amd64.deb) | [`rayman2-pc-sdl_0.7.2_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl_0.7.2_i386.deb) |
-| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.7.2-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl-0.7.2-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.7.2-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.2/rayman2-pc-sdl-0.7.2-linux-i686.tar.xz) |
+| Windows | [`rayman2-pc-sdl-v0.8.0-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl-v0.8.0-win64.zip) | [`rayman2-pc-sdl-v0.8.0-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl-v0.8.0-win32.zip) |
+| Linux, any distribution | [`rayman2-pc-sdl-0.8.0-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl-0.8.0-x86_64.AppImage) | [`rayman2-pc-sdl-0.8.0-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl-0.8.0-i686.AppImage) |
+| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.8.0_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl_0.8.0_amd64.deb) | [`rayman2-pc-sdl_0.8.0_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl_0.8.0_i386.deb) |
+| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.8.0-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl-0.8.0-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.8.0-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.8.0/rayman2-pc-sdl-0.8.0-linux-i686.tar.xz) |
 
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
