@@ -33,8 +33,9 @@ On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
 - **Windows:** back up the game folder's `Rayman2.exe`, then copy the zip's contents
   (`Rayman2.exe`, `SDL3.dll`; up to v0.6.3 also `DLL/GliGL3vf.dll`) into the game folder. Needs the Visual C++
-  2015-2022 redistributable (x64 for `win64`, x86 for `win32`). The OpenGL 3.3 renderer is
-  part of the exe.
+  2015-2022 redistributable (x64 for `win64`, x86 for `win32`). The renderers
+  are part of the exe.
+- **Renderer:** OpenGL 3.3; for Vulkan 1.3 set `GLI_DllFile=GliVK` in `ubi.ini`.
 - **Linux:** the AppImage (any distribution; make it executable), the tarball (the AppImage's
   folder, start its `AppRun`) or the `.deb`; Arch: `tools/linux/PKGBUILD` (the release) or
   `tools/linux/git/PKGBUILD` (the newest commit, `rayman2-pc-sdl-git`). The `i686` builds need

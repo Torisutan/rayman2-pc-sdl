@@ -105,8 +105,8 @@ Priority: optional
 Homepage: https://github.com/Torisutan/rayman2-pc-sdl
 Description: engine for Rayman 2: The Great Escape (no game data)
  A portable build of the Rayman 2 engine, made from a decompilation of the
- PC version, with SDL3 and an OpenGL 3.3 renderer. It plays the data of your
- own copy of the game: run "rayman2-pc-sdl --setup" with an installed game
+ PC version, with SDL3, an OpenGL 3.3 and a Vulkan 1.3 renderer. It plays the
+ data of your own copy of the game: run "rayman2-pc-sdl --setup" with an installed game
  folder or the GOG offline installer (needs innoextract).
 EOF
         dpkg-deb --root-owner-group --build "$PKG" "$OUT/${ME}_${VERSION}_$DEBARCH.deb"

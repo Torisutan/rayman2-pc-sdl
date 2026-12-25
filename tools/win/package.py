@@ -1,4 +1,4 @@
-"""Windows release zip of an SDL3 + OpenGL 3.3 build.
+"""Windows release zip of an SDL3 build with the OpenGL and Vulkan renderers (R2_GLI_VK=ON).
 
   python tools/win/package.py VERSION BUILD_DIR [--out dist] [--config Release]
 
@@ -13,11 +13,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 KINDS = {
     0x014C: dict(tag="win32", bits="32-bit (x86)", redist="x86 (32-bit)",
-                 renderer="It is the only renderer: the install's own\n"
-                          "ones (Direct3D 6, Glide) are not used any more."),
+                 renderer="The install's own renderers (Direct3D 6, Glide)\n"
+                          "are not used any more."),
     0x8664: dict(tag="win64", bits="64-bit (x64)", redist="x64 (64-bit)",
-                 renderer="It is the 64-bit build's only renderer\n"
-                          "(the install's renderers are 32-bit), and its sound drivers are built in."),
+                 renderer="The install's own renderers (Direct3D 6, Glide)\n"
+                          "are not used."),
 }
 
 

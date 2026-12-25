@@ -42,7 +42,9 @@ AppImage, `tools/linux/PKGBUILD` the Arch package.
 ## Options
 
 Add them to the first line, e.g. `cmake --preset windows-x64 -DR2_GLI_VK=ON`. The list is in
-[README.md](README.md#building). The Vulkan renderer needs the Vulkan SDK.
+[README.md](README.md#building). The releases are built with
+`R2_GLI_VK`, the Vulkan renderer. It needs the Vulkan SDK, or on Linux the Vulkan headers and `glslc` (Debian, Ubuntu
+`libvulkan-dev glslc`, Arch `vulkan-headers shaderc`).
 
 Every compiler warning is an error. If a compiler newer than ours finds something new, add
 `--compile-no-warning-as-error` to the first line, and tell us.
