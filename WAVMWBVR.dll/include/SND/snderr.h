@@ -147,10 +147,6 @@ unsigned short SND_fn_vCheckError(unsigned long ulChannelId);
 
 #undef DLL_IMPEXP
 #undef CPA_EXPORT
-#ifdef _DLL_COMPILATION_MODE
-	#define DLL_IMPEXP __declspec(dllexport)
-	#define CPA_EXPORT
-#else
 	#define DLL_IMPEXP
 
 	#if defined(CPA_WANTS_IMPORT)
@@ -161,11 +157,7 @@ unsigned short SND_fn_vCheckError(unsigned long ulChannelId);
 	#define CPA_EXPORT
 	#endif
 
-#endif
 
-#if defined(_DLL_COMPILATION_MODE) && !defined(SNDDLL_MODULE)
-    #pragma message("-> snderr : pointeurs de fonctions definis dans SNDDLL.H")
-#else
 	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vInitErrorSnd(SND_tdstInitStruct *pInitStruct);
 	DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vDesInitErrorSnd();
     DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vDisplayError(unsigned short uwErrNum,char * message);
@@ -181,7 +173,6 @@ unsigned short SND_fn_vCheckError(unsigned long ulChannelId);
 
     DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vDisplayErrorEx(unsigned short uwErrNum,char * message,int flags);
 
-#endif
 
 
 #ifdef SND_DISPLAY_ERROR_MESSAGE

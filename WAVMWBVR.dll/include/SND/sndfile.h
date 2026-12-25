@@ -7,10 +7,6 @@ extern "C" {
 
 #undef DLL_IMPEXP
 #undef CPA_EXPORT
-#ifdef _DLL_COMPILATION_MODE
-	#define DLL_IMPEXP __declspec(dllexport)
-	#define CPA_EXPORT
-#else
 	#define DLL_IMPEXP
 
 	#if defined(CPA_WANTS_IMPORT)
@@ -21,7 +17,6 @@ extern "C" {
 	#define CPA_EXPORT
 	#endif
 
-#endif
 
 #ifdef FILE_MODE_C_WIN95
 #include <windows.h>
@@ -55,9 +50,6 @@ typedef struct {
 	unsigned char	second;
 }tdstTime;
 
-#if defined(_DLL_COMPILATION_MODE) && !defined(SNDDLL_MODULE)
-    #pragma message("-> sndfile : pointeurs de fonctions definis dans SNDDLL.H")
-#else
 DLL_IMPEXP CPA_EXPORT SndBool		SND_CALL SND_fn_bLoadDataInMem(void* adr,unsigned long ulNbBytes,char* czFileName,unsigned long ulOffset);
 DLL_IMPEXP CPA_EXPORT SndBool		SND_CALL SND_fn_bLoadDataInMemAndSwap(void* adr,unsigned long ulNbBytes,char* czFileName,unsigned long ulOffset,SndBool bSwap);
 DLL_IMPEXP CPA_EXPORT SndBool		SND_CALL SND_fn_bSetCurrentDirectory(char* czDir);
@@ -89,7 +81,6 @@ DLL_IMPEXP CPA_EXPORT void				SND_CALL SND_fn_vCloseFileAsyncSnd(tdhSndFileAsync
 DLL_IMPEXP CPA_EXPORT SndBool			SND_CALL SND_fn_bTestLastAsyncReadSnd(tdhSndFileAsync hSndFile);
 DLL_IMPEXP CPA_EXPORT void				SND_CALL SND_fn_vAbortLastAsyncReadSnd(tdhSndFileAsync hSndFile);
 
-#endif
 
 #ifdef __cplusplus
 }

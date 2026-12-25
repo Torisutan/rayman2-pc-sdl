@@ -12,11 +12,7 @@
 
 #include "SNDinc.h"
 
-#if defined(_DLL_COMPILATION_MODE)
-#include "snddll.h"
-#else
 #include "sndthrd.h"
-#endif
 #include "sndres.h"
 #define DLLWAV_MODULE
 #include "sndxd.h"
@@ -314,21 +310,9 @@ void SND_fn_vSetEffectSxdWave(long num)
 }
 
 
-#ifdef SUPERVISATER
-void SND_fn_vSetSoundVolumeSxdWave(unsigned char vol)
-{
-	SND_fn_vSetSoundVolumeSample(vol);
-}
-#endif
 
 
 
-#ifdef SUPERVISATER
-unsigned char SND_fn_ucGetSoundVolumeSxdWave(void)
-{
-	return SND_fn_ucGetSoundVolumeSample();
-}
-#endif
 
 
 

@@ -723,13 +723,6 @@
    "toolchain": "vc5sp3"
   },
   {
-   "src": "src/SND/Specif/PC_Snddll.c",
-   "flags": [
-    "MD"
-   ],
-   "toolchain": "vc5sp3"
-  },
-  {
    "src": "src/SND/sndplay.c",
    "flags": [
     "MD"

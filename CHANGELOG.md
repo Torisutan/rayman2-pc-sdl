@@ -11,6 +11,9 @@ not listed here.
   Windows build needs no Visual C++ 6.0 library any more.
 - **The renderer is part of the exe**: `DLL/GliGL3vf.dll` (Linux: `DLL/GliGL3vf.so`) is no longer
   needed. One left in the game folder by an earlier version is not used and can be deleted.
+- **The sound drivers are part of the exe on every system**: the 32-bit Windows game no longer loads
+  `DLL/WAVMWBVR.dll` and `DLL/APMmxBVR.dll` from the game folder, and plays its sound through SDL as
+  the 64-bit and Linux games do. `DLL/Snd_Cpa.ini` is still read.
 - **Fix: objects with wrong shapes after a change of the resolution**: after changing the resolution
   in a level, the game drew most objects the slow way, and in the next level some could take
   another object's shape (OpenGL and Vulkan).

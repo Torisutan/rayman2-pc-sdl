@@ -17,7 +17,7 @@ with a `pc_` infix are code that exists only in the PC build (window, threads, c
 |---|---|---|---|
 | GAM | Game engine: WinMain, window, engine thread, engine modes, level loading, per-object update, the object "mini-structures" (`GAM/Actions/`: Brain, Dynam, 3dData, StdGame, CollSet, MSSound, ...), animation player (`GAM/PlayAnim/`) | `GAM_pc_fn_WinMain`, `fn_uiEngineMainLoop`, `fn_vEngine`, `fn_vInitLevelLoop` | 760 |
 | AI | Script AI: tree interpreter (`Intell.c`), conditions, operators, functions, procedures, fields, camera behaviour (`CAM_*.c`), waypoints and graphs (`WParc.c`, `WPgraphe.c`) | `fn_bDoIntelligencePerso` (via `fn_vMakeCharacterThink`) | 703 |
-| SND | Sound system and the ~110 entry points exported to the sound DLLs | `SND_fn_iInitSound`, `SND_fn_vSynchroSound` | 557 |
+| SND | Sound system; its sample and ADPCM drivers are the modules WAVMWBVR and APMmxBVR | `SND_fn_iInitSound`, `SND_fn_vSynchroSound` | 557 |
 | GLI | Graphics interface: renderer DLL loading, device and viewport layer (`GLD.c`), cameras, materials, textures, matrix stack, lights, CD file loader | `GLI_xInitGli`, `GLD_bFlipDeviceWithSynchro`, `GLI_xSendListToViewport` | 347 |
 | MEC | Mechanics: base, camera, collision and platform mechanics | `MEC_p_stDynamicsBaseMechanics` | 118 |
 | MMG | Memory manager (channels, blocks, pools), SNA file reader and relocation (`PC_SNA.c`, `PC_SNAReloc.c`), PC copy protection (`PC_Init.c`, `pc_protect.c`) | `MMG_fn_vInit`, `Mmg_fn_vFirstInitMmgModule`, `SNA_pc_vLoadAndRelocate` | 91 |

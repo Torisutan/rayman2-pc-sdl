@@ -2,9 +2,8 @@
 //////////////////////////////////////////////////////////////
 //	SNDMIX_PC.C  (WAVMWBVR.dll)
 //////////////////////////////////////////////////////////////
-//	C branch of the sample driver's mixer: the 21 entry points
-//	of sndmix_pc.h, beside the MMX asm (mix1..mix5*.asm), which
-//	is built instead under OPTIMIZED_FOR_MMX_WITH_ASM.
+//	The sample driver's mixer: the 21 entry points of
+//	sndmix_pc.h, the C form of the retail driver's MMX asm.
 //////////////////////////////////////////////////////////////
 */
 /* Each function computes what its asm counterpart computes, buffer for buffer and byte for byte, quirks
@@ -21,7 +20,6 @@
  * sndwave.c's longs (role names of sndmix_pc.h). */
 #include "SNDinc.h"
 
-#if !defined(OPTIMIZED_FOR_MMX_WITH_ASM)
 
 #include "sndres.h"
 #include "sndwave.h"
@@ -1239,4 +1237,3 @@ void SND_pc_fn_vMixStereo16Step(struct _SND_pc_tdstSampleVoice *pVoice,char *pBu
 	pVoice->ulPos = ulPos;
 }
 
-#endif /* OPTIMIZED_FOR_MMX_WITH_ASM */

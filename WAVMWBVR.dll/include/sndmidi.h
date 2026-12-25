@@ -9,10 +9,6 @@ extern char SND_gszMidiMDXFakePartName[13];
 
 #undef DLL_IMPEXP
 #undef CPA_EXPORT
-#ifdef _DLL_COMPILATION_MODE
-	#define DLL_IMPEXP __declspec(dllexport)
-	#define CPA_EXPORT
-#else
 	#define DLL_IMPEXP
 
 	#if defined(CPA_WANTS_IMPORT)
@@ -23,11 +19,7 @@ extern char SND_gszMidiMDXFakePartName[13];
 	#define CPA_EXPORT
 	#endif
 
-#endif
 
-#if defined(_DLL_COMPILATION_MODE) && !defined(DLLCD_MODULE)
-    #pragma message("-> sndmidi : functions pointers defined in SNDDLL.H")
-#else
 
 DLL_IMPEXP SndBool  SND_CALL SND_fn_bLoadResScriptMidi(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem);
 DLL_IMPEXP SndBool  SND_CALL SND_fn_bLoadResBinaryMidi(tdstBlockResourceDisk *disk,tdstBlockResourceMem *mem,char *pDataBloc);
@@ -73,7 +65,6 @@ DLL_IMPEXP SndBool	SND_CALL  SND_fn_bDoTransitionWithFadeMidi(SND_tdxHandle voic
 DLL_IMPEXP SndBool	SND_CALL  SND_fn_bDoTransitionWithFadeMidi2( SND_tdxHandle voice, tduRefRes new_res, SndReal rDuration );
 
 DLL_IMPEXP SndBool SND_CALL  SND_fn_bCheckVersionResourceMidi(tdstBlockResourceDisk* disk);
-#endif
 
 #ifdef __cplusplus
 }

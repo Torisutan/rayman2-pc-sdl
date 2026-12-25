@@ -7,10 +7,6 @@ extern "C" {
 
 #undef DLL_IMPEXP
 #undef CPA_EXPORT
-#ifdef _DLL_COMPILATION_MODE
-	#define DLL_IMPEXP __declspec(dllexport)
-	#define CPA_EXPORT
-#else
 	#define DLL_IMPEXP
 
 	#if defined(CPA_WANTS_IMPORT)
@@ -21,7 +17,6 @@ extern "C" {
 	#define CPA_EXPORT
 	#endif
 
-#endif
 
 typedef enum e_ucSndStaticBlocks_{
 	E_ucSndBlockMain,
@@ -29,9 +24,6 @@ typedef enum e_ucSndStaticBlocks_{
 	E_ucSndMaxBlocksNb
 } e_ucSndStaticBlocks;
 
-#if defined(_DLL_COMPILATION_MODE) && !defined(SNDDLL_MODULE)
-    #pragma message("-> sndmem : pointeurs de fonctions definis dans SNDDLL.H")
-#else
     DLL_IMPEXP CPA_EXPORT void  SND_CALL SND_fn_vInitMallocSnd();
     DLL_IMPEXP CPA_EXPORT void  SND_CALL SND_fn_vDesInitMallocSnd();
 
@@ -52,7 +44,6 @@ typedef enum e_ucSndStaticBlocks_{
 #define SND_fn_vLockMemoryReadSnd(a)
 #define SND_fn_vUnLockMemoryWriteSnd(a)
 #define SND_fn_vUnLockMemoryReadSnd(a)
-#endif
 
 #ifdef __cplusplus
 }

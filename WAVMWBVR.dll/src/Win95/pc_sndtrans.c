@@ -1,8 +1,5 @@
 #include "SNDinc.h"
 
-#if defined(_DLL_COMPILATION_MODE)
-#include "snddll.h"
-#endif
 
 #include "sndres.h"
 #define DLLWAV_MODULE

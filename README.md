@@ -20,6 +20,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 - Modern Windows build, protection removed, DPI aware, widescreen, released in v0.1.0 - v0.1.2
 - Cleanup and original bugs fixed (mostly), released in v0.1.1 - v0.2.0
+- Own sound drivers (no retail sound DLLs), released in v0.5.0 (x64)
 - Platform layer and own renderer (no retail DLLs at all) (mostly), released in v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit)
 - Frame rate decoupled from game logic, released in v0.6.0
 - Advanced settings menu (now "Port Options"; replaces the website entry), released in v0.3.0
@@ -31,6 +32,7 @@ You need your own copy of the game. This repository contains no game data and no
 
 - The Direct3D 6 renderer is gone
 - The renderer is part of the exe
+- The sound drivers are part of the exe on every system
 - Fix: objects with wrong shapes after a change of the resolution
 - Fix: black loading screens in the 64-bit Linux game
 - Fix: a transparency left to chance in the 64-bit game
@@ -59,7 +61,6 @@ You need your own copy of the game. This repository contains no game data and no
 **In progress:**
 
 - Solid codebase, portability inventory
-- Own sound drivers (no retail sound DLLs): drivers can be linked in (`R2_SND_LINKED`), built in on Windows x64
 - Windows (32- and 64-bit) and Linux: builds released; per-target baselines open
 - Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends, strict compiler warnings: (since 2026-12-21)
 - Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); GPU transform and lighting done (2026-12-11); rest planned (2026-12-07; physics 2026-12-09)
@@ -157,8 +158,7 @@ Linux: gcc with 32-bit support, CMake, Ninja, 32-bit SDL3 (Debian/Ubuntu `gcc-mu
 `libsdl3-dev:i386`; Arch `lib32-sdl3`).
 
 ```
-cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release \
-      -DR2_SND_LINKED=ON
+cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build-linux
 tools/linux/package.sh VERSION build-linux OUT deb appimage   # optional packages
 ```
@@ -173,8 +173,6 @@ CMake options (default in brackets):
 | `R2_WIDE_LEVELS` | off | 32-bit x86: level data built by the loaders of the 64-bit builds, which always use them |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 | `R2_C_RUNTIME` | off | C runtime instead of the Win32 API for files, ini files and memory |
-| `R2_SND_LINKED` | off | Link the sound drivers into the exe |
-| `R2_SND_MMX_ASM` | off | Sound drivers' MMX asm instead of their C branches (32-bit x86 MSVC only) |
 
 The original-toolchain build (byte matching) is upstream's: [BUILDING.md](BUILDING.md).
 

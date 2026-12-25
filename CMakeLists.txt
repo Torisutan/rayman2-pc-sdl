@@ -14,10 +14,9 @@
 # SDL3 (window, events, input, timers, sound output) comes from vcpkg in manifest mode (vcpkg.json):
 #   -DVCPKG_TARGET_TRIPLET=x86-windows -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 #
-# Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): the sound drivers linked in; SDL3 from the system
+# Linux (i686, gcc; docs/PLAN.md Phase 5 step 8): SDL3 from the system
 # (libsdl3-dev:i386):
 #   cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
-#         -DR2_SND_LINKED=ON
 #   cmake --build build-linux
 cmake_minimum_required(VERSION 3.20)
 option(R2_GLI_VK "Vulkan renderer beside the OpenGL one (USE_GLI_VK; ubi.ini GLI_DllFile=GliVK)" OFF)
@@ -113,25 +112,11 @@ if(WIN32)
     "${R2_ICO};${R2_DIR}/src/app/Rayman2.manifest;${R2_DIR}/src/app/Version.rc2;${R2_VERSION_DIR}/R2_Version.h")
 endif()
 
-# ---- exports: the sound driver DLLs call back into these ---------------------------------------
-file(STRINGS ${R2_DIR}/exports.txt R2_EXPORTS)
-set(R2_EXPORT_FLAGS)
-foreach(e ${R2_EXPORTS})
-  string(STRIP "${e}" e)
-  if(e)
-    list(APPEND R2_EXPORT_FLAGS "/EXPORT:${e}")
-  endif()
-endforeach()
-
 # ---- Linux: the configuration it builds, and its files ------------------------------------------
 # One configuration (docs/PLAN.md Phase 5 step 8): window, input, timers and sound output through
-# SDL; the sound drivers linked in (no driver DLLs). The target prefix Linux_Precomp.h comes first
+# SDL. The target prefix Linux_Precomp.h comes first
 # in every file (exe and both driver kinds), as the console projects of the original engine structure include theirs.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  # (checked here, before the options below get their Windows defaults)
-  if(NOT R2_SND_LINKED)
-    message(FATAL_ERROR "Linux builds with -DR2_SND_LINKED=ON")
-  endif()
   set(R2_TARGET_PREFIX -include ${R2_DIR}/include/Linux_Precomp.h)
   # The Linux target's C runtime names and Windows paths (LDR/Specif/u_script.h, u_files.h).
   list(APPEND R2_SOURCES ${R2_DIR}/src/LDR/Specif/U_script.c ${R2_DIR}/src/LDR/Specif/U_files.c)
@@ -275,66 +260,27 @@ list(APPEND R2_SOURCES ${R2_DIR}/src/MTH/MTH_Debug.c)
 if(R2_C_RUNTIME)
   list(APPEND R2_FORK_DEFINES RAYMAN2_C_RUNTIME)
 endif()
-# The sound drivers WAVMWBVR (samples, mixer, waveOut) and APMmxBVR (ADPCM streams) built from
-# their folders (tu.json, in link order, without the DLL glue snddll.c) and linked in, the original
-# engine's static form: without _DLL_COMPILATION_MODE the exe's SND calls them directly and loads no
-# driver DLL. The retail DLL/Snd_Cpa.ini binds only these two (DLL_Sxd, DLL_Adpcm); MPEG, Midi, CD
-# and record have no driver section, so retail runs them on the no-module defaults. The original
-# engine's DISABLE_* switches drop those modules; their call sites give the same values.
-option(R2_SND_LINKED "Link the sound drivers into the exe (no _DLL_COMPILATION_MODE)" OFF)
-if(R2_SND_LINKED)
-  set(R2_SND_DISABLE DISABLE_MPEG DISABLE_MIDI DISABLE_CD DISABLE_RECORD)
-  list(APPEND R2_FORK_DEFINES ${R2_SND_DISABLE})
-  # The drivers' MMX asm (WAVMWBVR src/mixer/mix*.asm, APMmxBVR src/mmx/mmx*.asm) or their C branches
-  # (src/mixer/sndmix_pc.c, src/mmx/sndadpcm_mmx_pc.c): C by default, on every target. The asm only on
-  # request and only on 32-bit x86 with MSVC or clang-cl (OPTIMIZED_FOR_MMX_WITH_ASM), for comparison;
-  # the mixer's asm relies on the retail DLL's .bss layout, which this link does not reproduce (PLAN
-  # Sound item 14).
-  option(R2_SND_MMX_ASM "Sound drivers' MMX asm instead of their C branches (32-bit x86 MSVC only)" OFF)
-  if(R2_SND_MMX_ASM AND NOT (MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4))
-    message(FATAL_ERROR "R2_SND_MMX_ASM needs a 32-bit x86 MSVC or clang-cl build")
+# The sound drivers WAVMWBVR (samples, mixer, output through SDL) and APMmxBVR (ADPCM streams), static
+# libraries linked into the exe, whose SND calls them directly. The game's DLL/Snd_Cpa.ini binds only
+# these two: MPEG, Midi, CD and record have no driver.
+foreach(drv WAVMWBVR APMmxBVR)
+  set(dir ${CMAKE_SOURCE_DIR}/${drv}.dll/src)
+  if(drv STREQUAL "WAVMWBVR")
+    set(srcs ${dir}/Win95/Sndstrm2.c ${dir}/Win95/pc_sndtrans.c ${dir}/sndvirt.c ${dir}/sndwave.c ${dir}/Sndxd.c
+      ${dir}/sndxdwav.c ${dir}/mixer/sndmix_pc.c ${dir}/sdl_sndwave.c)
+  else()
+    set(srcs ${dir}/SndAdpcm.c ${dir}/pc_sndxdadpcm.c ${dir}/mmx/sndadpcm_mmx_pc.c)
   endif()
-  if(R2_SND_MMX_ASM)
-    enable_language(ASM_MASM)
+  add_library(${drv} STATIC ${srcs})
+  set_target_properties(${drv} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+  target_include_directories(${drv} PRIVATE ${CMAKE_SOURCE_DIR}/${drv}.dll/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include)
+  target_compile_definitions(${drv} PRIVATE VISUAL _CRT_SECURE_NO_WARNINGS
+    $<$<BOOL:${R2_C_RUNTIME}>:RAYMAN2_C_RUNTIME>)
+  target_compile_options(${drv} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS})
+  if(R2_TARGET_PREFIX)
+    target_compile_options(${drv} PRIVATE ${R2_TARGET_PREFIX} -idirafter ${R2_FWD_DIR})
   endif()
-  foreach(drv WAVMWBVR APMmxBVR)
-    set(dir ${CMAKE_SOURCE_DIR}/${drv}.dll)
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${dir}/tu.json)
-    file(READ ${dir}/tu.json json)
-    string(JSON n LENGTH ${json} link_order)
-    math(EXPR last "${n} - 1")
-    set(srcs)
-    foreach(i RANGE ${last})
-      string(JSON src GET ${json} link_order ${i} src)
-      if(NOT src MATCHES "(^|/)snddll\.c$|\.rc$" AND NOT src STREQUAL "pc_mixervol.c"
-         AND NOT (src MATCHES "^(mixer|mmx)/.*\.asm$" AND NOT R2_SND_MMX_ASM))
-        list(APPEND srcs ${dir}/src/${src})
-      endif()
-    endforeach()
-    if(drv STREQUAL "WAVMWBVR")
-      list(APPEND srcs ${dir}/src/mixer/sndmix_pc.c)
-    else()
-      list(APPEND srcs ${dir}/src/mmx/sndadpcm_mmx_pc.c)
-    endif()
-    if(drv STREQUAL "WAVMWBVR")
-      # Output and volume through SDL instead of waveOut and the system mixer (pc_mixervol.c).
-      list(APPEND srcs ${dir}/src/sdl_sndwave.c)
-    endif()
-    add_library(${drv} STATIC ${srcs})
-    set_target_properties(${drv} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
-    target_include_directories(${drv} PRIVATE ${dir}/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include)
-    target_compile_definitions(${drv} PRIVATE VISUAL ${R2_SND_DISABLE} _CRT_SECURE_NO_WARNINGS
-      $<$<BOOL:${R2_C_RUNTIME}>:RAYMAN2_C_RUNTIME>
-      $<$<BOOL:${R2_SND_MMX_ASM}>:OPTIMIZED_FOR_MMX_WITH_ASM>)
-    target_compile_options(${drv} PRIVATE $<$<AND:$<COMPILE_LANGUAGE:C>,$<NOT:$<CONFIG:Debug>>>:${R2_OPT_FLAGS}>
-      $<$<COMPILE_LANGUAGE:C>:${R2_LAX_FLAGS}>)
-    if(R2_TARGET_PREFIX)
-      target_compile_options(${drv} PRIVATE ${R2_TARGET_PREFIX} -idirafter ${R2_FWD_DIR})
-    endif()
-  endforeach()
-else()
-  list(APPEND R2_FORK_DEFINES _DLL_COMPILATION_MODE)
-endif()
+endforeach()
 find_package(SDL3 CONFIG REQUIRED)
 # Window, events and engine loop on the main thread; timer counters; input devices; the error
 # manager's message box; the sound module's locks, threads and driver tests.
@@ -397,8 +343,6 @@ target_include_directories(Rayman2 PRIVATE ${R2_DIR}/include
 # NO_STRICT: VC5-era windows.h typed handles as void * (STRICT was opt-in); the sources declare
 # Win32 APIs that way.
 # RAYMAN2_WINDOW_ICON: the window class loads icon group 1 of Rayman2.rc (DEVIATIONS 12).
-# _DLL_COMPILATION_MODE (R2_FORK_DEFINES unless R2_SND_LINKED): as tu.json, the retail exe's sound
-# binding layer (SND loads its drivers as DLLs).
 target_compile_definitions(Rayman2 PRIVATE inline=__inline RAYMAN2_STANDALONE ${R2_FORK_DEFINES})
 # WIN32: the Windows target macro (docs/PLAN.md "Platform macros"). MSVC got it only from CMake's
 # default flags, clang-cl did not.
@@ -411,15 +355,11 @@ if(WIN32)
     # WIN64: the Windows x64 target macro beside WIN32 (docs/PLAN.md "Platform macros")
     target_compile_definitions(Rayman2 PRIVATE WIN64)
     foreach(drv WAVMWBVR APMmxBVR)
-      if(TARGET ${drv})
-        target_compile_definitions(${drv} PRIVATE WIN64)
-      endif()
+      target_compile_definitions(${drv} PRIVATE WIN64)
     endforeach()
   endif()
   foreach(drv WAVMWBVR APMmxBVR)
-    if(TARGET ${drv})
-      target_compile_definitions(${drv} PRIVATE WIN32)
-    endif()
+    target_compile_definitions(${drv} PRIVATE WIN32)
   endforeach()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # LINUX: the Linux target macro (docs/PLAN.md "Platform macros").
@@ -432,9 +372,7 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 8)
   # 8 bytes (docs/PLAN.md "Platform macros")
   target_compile_definitions(Rayman2 PRIVATE WIDE_POINTERS)
   foreach(drv WAVMWBVR APMmxBVR)
-    if(TARGET ${drv})
-      target_compile_definitions(${drv} PRIVATE WIDE_POINTERS)
-    endif()
+    target_compile_definitions(${drv} PRIVATE WIDE_POINTERS)
   endforeach()
 endif()
 # Debug (--config Debug): CMake's /Od /RTC1 instead, to run the regression with run-time checks
@@ -444,10 +382,6 @@ if(WIN32)
   # /MANIFEST:NO: the linker's default manifest (UAC only) would clash with the one in Rayman2.rc,
   # which makes the exe DPI aware.
   target_link_options(Rayman2 PRIVATE /MAP /MANIFEST:NO)
-  if(NOT R2_SND_LINKED)
-    # Linked-in drivers call SND directly; only driver DLLs need the exports.
-    target_link_options(Rayman2 PRIVATE ${R2_EXPORT_FLAGS})
-  endif()
   target_link_libraries(Rayman2 PRIVATE
     kernel32 user32 gdi32 winmm advapi32 shell32
     # The sources call some CRT functions through their import slots (_imp__fprintf, ...). The UCRT
@@ -457,9 +391,7 @@ else()
   # the C library's math functions (libm)
   target_link_libraries(Rayman2 PRIVATE m)
 endif()
-if(R2_SND_LINKED)
-  target_link_libraries(Rayman2 PRIVATE WAVMWBVR APMmxBVR)
-endif()
+target_link_libraries(Rayman2 PRIVATE WAVMWBVR APMmxBVR)
 if(R2_PROFILER)
   target_link_libraries(Rayman2 PRIVATE TracyClient)
 endif()
@@ -467,14 +399,12 @@ target_link_libraries(Rayman2 PRIVATE GliGL3vf SDL3::SDL3)
 if(R2_GLI_VK)
   target_link_libraries(Rayman2 PRIVATE GliVKvf)
 endif()
-if(TARGET WAVMWBVR)
-  target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
-  if(R2_PROFILER)
-    # the output thread's feed step is a PRF chrono (Rayman2.exe/include/PRF.h); only that file
-    # sees it, through a folder holding PRF.h alone: the exe's other headers share names with
-    # the sound module's own (SND/sndtype.h), and gcc would take the exe's
-    configure_file(${CMAKE_SOURCE_DIR}/Rayman2.exe/include/PRF.h ${CMAKE_BINARY_DIR}/prf_include/PRF.h COPYONLY)
-    set_source_files_properties(${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/src/sdl_sndwave.c PROPERTIES
-      INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/prf_include COMPILE_DEFINITIONS USE_PROFILER)
-  endif()
+target_link_libraries(WAVMWBVR PRIVATE SDL3::SDL3)
+if(R2_PROFILER)
+  # the output thread's feed step is a PRF chrono (Rayman2.exe/include/PRF.h); only that file
+  # sees it, through a folder holding PRF.h alone: the exe's other headers share names with
+  # the sound module's own (SND/sndtype.h), and gcc would take the exe's
+  configure_file(${CMAKE_SOURCE_DIR}/Rayman2.exe/include/PRF.h ${CMAKE_BINARY_DIR}/prf_include/PRF.h COPYONLY)
+  set_source_files_properties(${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/src/sdl_sndwave.c PROPERTIES
+    INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/prf_include COMPILE_DEFINITIONS USE_PROFILER)
 endif()

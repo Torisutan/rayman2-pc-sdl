@@ -7,10 +7,6 @@ extern "C" {
 
 #undef DLL_IMPEXP
 #undef CPA_EXPORT
-#ifdef _DLL_COMPILATION_MODE
-	#define DLL_IMPEXP __declspec(dllexport)
-	#define CPA_EXPORT
-#else
 	#define DLL_IMPEXP
 
 	#if defined(CPA_WANTS_IMPORT)
@@ -21,11 +17,7 @@ extern "C" {
 	#define CPA_EXPORT
 	#endif
 
-#endif
 
-#if defined(_DLL_COMPILATION_MODE) && !defined(DLLWAV_MODULE)
-    #pragma message("-> sndxd : functions pointers defined in SNDDLL.H")
-#else
 	DLL_IMPEXP CPA_EXPORT SND_tdxHandle		SND_CALL SND_fn_lPlaySxd(tduRefRes res,SoundParam *par,long prio,SND_td_pfn_vSoundCallback fn_callback,SND_tdxHandle par_callback);
 	DLL_IMPEXP CPA_EXPORT void		SND_CALL SND_fn_vRemoveCallbackSxd(SND_tdxHandle voice);
 	DLL_IMPEXP CPA_EXPORT SndBool	SND_CALL SND_fn_bSetParamSxd(SND_tdxHandle voice,SoundParam *par);
@@ -121,7 +113,6 @@ extern "C" {
 	DLL_IMPEXP CPA_EXPORT tdeTypeZip	SND_CALL SND_fn_eGetMainFormatSxd();
 	/* 0x1000CE60 */
 	DLL_IMPEXP CPA_EXPORT SndBool	SND_CALL SND_fn_bSetResourceStaticVolumeSxd(tduRefRes res,unsigned char ucVolume);
-#endif
 
 #ifdef __cplusplus
 }

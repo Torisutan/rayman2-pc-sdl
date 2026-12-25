@@ -39,7 +39,7 @@ prepare() {
 
 build() {
     cmake -S "$_pkgname" -B build -G Ninja --toolchain "$srcdir/$_pkgname/tools/linux-i686.cmake" \
-        -DCMAKE_BUILD_TYPE=Release -DR2_SND_LINKED=ON
+        -DCMAKE_BUILD_TYPE=Release
     cmake --build build
 }
 

@@ -22,12 +22,8 @@
 #include "SND/Specif/WideBnk.h"
 #endif /* RAYMAN2_WIDE_LEVELS */
 
-#ifdef DISABLE_MPEG
 #define SND_fn_bCanFreeDataMPEG()   FALSE
-#endif
-#ifdef DISABLE_MIDI
 #define SND_fn_bCanFreeDataMidi()   FALSE
-#endif
 
 int __cdecl fn_bInitBinEvent(SND_tdstBlockEvent *pEvent2);
 

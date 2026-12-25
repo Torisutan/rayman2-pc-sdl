@@ -7,10 +7,6 @@ extern "C" {
 
 #undef DLL_IMPEXP
 #undef CPA_EXPORT
-#ifdef _DLL_COMPILATION_MODE
-	#define DLL_IMPEXP __declspec(dllexport)
-	#define CPA_EXPORT
-#else
 	#define DLL_IMPEXP
 
 	#if defined(CPA_WANTS_IMPORT)
@@ -21,11 +17,7 @@ extern "C" {
 	#define CPA_EXPORT
 	#endif
 
-#endif
 
-#if defined(_DLL_COMPILATION_MODE) && !defined(SNDDLL_MODULE)
-    #pragma message("-> sndload : pointeurs de fonctions definis dans SNDDLL.H")
-#else
 
 DLL_IMPEXP CPA_EXPORT int SND_CALL SND_fn_iGetNumberOfBanks(void);
 
@@ -51,7 +43,6 @@ DLL_IMPEXP CPA_EXPORT void SND_CALL SND_fn_vDesInitBankSnd(void);
 
 DLL_IMPEXP CPA_EXPORT SndBool SND_fn_bInitDataLoadSnd(const char *_szFileTitle);
 
-#endif
 
 #define BANK_ALL_LEVEL -1
 #define SND_INVALID_BINID 0xFFFFFFFF

@@ -10,7 +10,7 @@ change when measurements say so. Latest release: v0.6.3 (2026-12-11).
 | v0.1 | Modern Windows build, protection removed, DPI aware, widescreen | **done** | v0.1.0 - v0.1.2 |
 | v0.2 | Cleanup and original bugs fixed | mostly done | v0.1.1 - v0.2.0 |
 | v0.3 | Solid codebase, portability inventory | in progress | |
-| v0.4 | Own sound drivers (no retail sound DLLs) | in progress: drivers can be linked in (`R2_SND_LINKED`), built in on Windows x64 | v0.5.0 (x64) |
+| v0.4 | Own sound drivers (no retail sound DLLs) | done: the drivers are part of the exe on every system (unreleased) | v0.5.0 (x64) |
 | v0.5 | Platform layer and own renderer (no retail DLLs at all) | mostly done: SDL backends, OpenGL 3.3 renderer (standard since v0.4.0), Linux, 64-bit | v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit) |
 | v0.6 | Frame rate decoupled from game logic | **done** (2026-12-09) | v0.6.0 |
 | v1.0 | Windows (32- and 64-bit) and Linux | builds released; per-target baselines open | v0.5.0 |
