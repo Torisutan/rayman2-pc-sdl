@@ -136,7 +136,7 @@ void fn_vComputeTempDataPath(void)
 {
     char  *szTemp = FIL_PATH_BUFFER(10);   /* 0x004fb508 */
 
-    FIL_PC_M_ulGetTempPath(FIL_PATH_BUFFER_SIZE, szTemp);
+    FIL_fn_ulGetTempPath(FIL_PATH_BUFFER_SIZE, szTemp);
 
     /* FIX(BUGS.md#5) */
     /* an empty path (GetTempPathA failed) indexed the byte before the buffer */

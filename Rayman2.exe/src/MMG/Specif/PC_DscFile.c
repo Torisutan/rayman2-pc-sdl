@@ -181,7 +181,7 @@ void SNA_fn_vOpenDscFileForReading(unsigned long ulArg)
     /* 0x0044f530 */
     SNA_fn_vOpenDscFile((int)ulArg, "rb");
     g_stDscFile.ulValid =
-        (unsigned long)SNA_PC_M_bReadFile(g_stDscFile.hFile,
+        (unsigned long)SNA_fn_bReadFile(g_stDscFile.hFile,
                                           &g_stDscFile.uKey.ulState,
                                           4, &ulArg);
 }

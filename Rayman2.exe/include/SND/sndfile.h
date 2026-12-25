@@ -15,26 +15,12 @@ extern "C" {
 #define DLL_IMPEXP
 #define CPA_EXPORT
 
-#ifdef FILE_MODE_C_WIN95
-#include <windows.h>
-#endif
-
-#ifdef FILE_MODE_C_WIN95
-	#define OPENFILESND_READ		GENERIC_READ
-	#define OPENFILESND_WRITE		GENERIC_WRITE
-	#define OPENFILESND_FAILED		INVALID_HANDLE_VALUE
-	#define SEEKFILESND_BEGIN		FILE_BEGIN
-	#define SEEKFILESND_CURRENT		FILE_CURRENT
-#else
-		/* C-ANSI file mode (SND/SND_file.c): a handle is the C runtime's stream. The values keep the Win32
-		 * numbers of the other branch: the drivers test a failed open against INVALID_HANDLE_VALUE and seek
-		 * with 0 and 1 (sndldbin.c tests the open against -1 as well). The last error is SND/snddef.h's. */
+		/* a handle is a stream of the C runtime (SND/SND_file.c) */
 		#define OPENFILESND_READ		0x80000000UL
 		#define OPENFILESND_WRITE		0x40000000UL
 		#define OPENFILESND_FAILED		((tdhSndFile)(long)-1)
 		#define SEEKFILESND_BEGIN		0
 		#define SEEKFILESND_CURRENT		1
-#endif
 
 typedef struct {
 	unsigned char day;

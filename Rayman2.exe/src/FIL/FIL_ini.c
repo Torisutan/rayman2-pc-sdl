@@ -1,10 +1,10 @@
 /*
  =======================================================================================
   Name        : FIL_ini.c
-  Description : Ini files in C-ANSI file mode (FILE_MODE_C_WIN95 not set)
+  Description : Ini files in C-ANSI file mode
 
   GetPrivateProfileStringA and WritePrivateProfileStringA on the C runtime, behind
-  FIL_PC_M_ulGetProfileString and FIL_PC_M_bWriteProfileString (FIL/FIL_pc.h). The file is
+  FIL_fn_ulGetProfileString and FIL_fn_bWriteProfileString (FIL/FIL_pc.h). The file is
   read whole for every call, as the engine reads a few keys at start and writes one now
   and then. Lines are "[section]" or "key=value";
   names compare without case, blanks around names and values do not count, and a value
@@ -23,7 +23,6 @@
 #include <ctype.h>
 #include "SND/snddef.h"
 
-#ifndef FILE_MODE_C_WIN95
 
 #include "FIL/Specif/PC_Ini.h"
 
@@ -438,4 +437,3 @@ int __cdecl FIL_fn_bWriteProfileString(const char *szSection, const char *szKey,
     return bOk;
 }
 
-#endif /* FILE_MODE_C_WIN95 */

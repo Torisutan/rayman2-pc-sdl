@@ -13,6 +13,5 @@ extern TypeCriticalSection g_csMmg;   /* 0x0050B0C0 */
 
 /* The calling thread's id (MMG/sdl_mmg.c) */
 unsigned long __cdecl MMG_fn_ulGetCurrentThreadId(void);
-#define MMG_PC_M_ulGetCurrentThreadId() MMG_fn_ulGetCurrentThreadId()
 
 #endif

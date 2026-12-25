@@ -5,9 +5,7 @@
   Description : Input device backend through SDL
 
   INO/INO.c keeps the device layer (devices, historic records, key frames, demo
-  readers); this header, included by INO/INO.c, sends the device calls of the common code
-  to INO/sdl_ino.c. The functions whose names name no DirectInput (INO_fn_wGetNbDevices, INO_fn_wReadKeyboard, INO_PC_wAssignDeviceSlot, ...) keep their
-  names in INO/sdl_ino.c.
+  readers); INO/sdl_ino.c reads the devices.
 
   Key codes stay DirectInput key codes (DIK_, the PC set-1 scan codes, extended keys
   with bit 7) on every target: the key values in the level data and the options file
@@ -69,8 +67,3 @@ short __cdecl INO_fn_wReadMouseSDL(INO_tdstDevice *pDevice);
 /*       reads as a pad at rest */
 /**********************************************************************************************/
 short __cdecl INO_fn_wReadJoystickSDL(INO_tdstDevice *pDevice);
-
-#define INO_PC_M_bInitInput(hInstance, hWindow)    INO_fn_bInitSDLInput((hInstance), (hWindow))
-#define INO_PC_M_vReleaseInput()                   INO_fn_vReleaseSDLInput()
-#define INO_PC_M_wReadMouse(pDevice)               INO_fn_wReadMouseSDL(pDevice)
-#define INO_PC_M_wReadJoystick(pDevice)            INO_fn_wReadJoystickSDL(pDevice)

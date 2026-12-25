@@ -614,7 +614,7 @@ void GAM_fn_vReadStringInUbiIniFile( char *_szKey, char *_szID, unsigned long _u
     char acPath[260];
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
     strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_PC_M_ulGetProfileString(_szKey, _szID, _szBuffer, _szBuffer, _ulSize, acPath);
+    FIL_fn_ulGetProfileString(_szKey, _szID, _szBuffer, _szBuffer, _ulSize, acPath);
 }
 
 void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer )
@@ -622,7 +622,7 @@ void GAM_fn_vWriteStringInUbiIniFile( char *_szKey, char *_szID, char *_szBuffer
     char acPath[260];
     strcpy(acPath, GAM_fn_szGetUserFolder(GAM_C_lUserIni));
     strcat(acPath, GLI_PC_UBIINI_NAME);
-    FIL_PC_M_bWriteProfileString(_szKey, _szID, _szBuffer, acPath);
+    FIL_fn_bWriteProfileString(_szKey, _szID, _szBuffer, acPath);
 }
 #  define UBIINI_FILE        "\\Ubi.ini"        /* 0x0049f40c */
 #  define UBIINI_SEC_GLI     "Rayman2"          /* 0x0049f2f0 */
@@ -667,20 +667,20 @@ void GAM_fn_vReadUbiIniFileForGame(void)
     strcat(szIniPath, UBIINI_FILE);                              /* 0x0049f40c */
 
     /* 0x4a6abc */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLLFILE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDllFileName(szValue);   /* 0x00421e60 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DLL, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDllName(szValue);   /* 0x00421e80 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DRIVER, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDriverName(szValue);     /* 0x00421eb0 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_DEVICE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetDeviceName(szValue);     /* 0x00421ee0 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_MODE, UBIINI_EMPTY, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_fnv_SetModeByString(szValue);           /* 0x00421f10 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, sizeof(szValue) - 1, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GLI, UBIINI_K_TEXMEM, UBIINI_D_AGP, szValue, sizeof(szValue) - 1, szIniPath);
     GLI_PC_fn_vParseTexturesMemIni(szValue);    /* 0x00424ef0 */
 
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, UBIINI_C_GameValueSize, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_PARTRATE, UBIINI_D_MEDIUM, szValue, UBIINI_C_GameValueSize, szIniPath);
     if (_stricmp(szValue, UBIINI_V_NULL) == 0)                   /* 0x0049f450 */
         GAM_PC_fn_vMSPrtSrcSetParticuleRate(0.0f);   /* 0x00414e70 */
     if (_stricmp(szValue, UBIINI_V_LOW) == 0)                    /* 0x0049f44c */
@@ -691,9 +691,9 @@ void GAM_fn_vReadUbiIniFileForGame(void)
         GAM_PC_fn_vMSPrtSrcSetParticuleRate(3.0f);
 
     /* 0x0049f430 */
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, UBIINI_C_GameValueSize, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_SOUNDHD, UBIINI_D_ZERO, szValue, UBIINI_C_GameValueSize, szIniPath);
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lSoundOnHD);
-    FIL_PC_M_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, UBIINI_C_GameValueSize, szIniPath);
+    FIL_fn_ulGetProfileString(UBIINI_SEC_GAME, UBIINI_K_COMPLETE, UBIINI_D_ONE, szValue, UBIINI_C_GameValueSize, szIniPath);
     sscanf(szValue, "%d", (int *)&GAM_PC_g_lComplete);
 }
 

@@ -246,20 +246,11 @@ if(R2_PROFILER)
   list(APPEND R2_SOURCES ${R2_DIR}/src/PRF/Profile.c)
   list(APPEND R2_FORK_DEFINES USE_PROFILER)
 endif()
-# C runtime branches beside the Win32 ones: level data files (MMG/SNA_file.c), sound files
-# (SND/SND_file.c), ini files
-# (FIL/FIL_ini.c), the temp folder (FIL/FIL_path.c), the save code's copy and current folder
-# (FIL/FIL_file.c), memory (MMG/PrivMmg.h). Windows keeps the Win32 API (FILE_MODE_C_WIN95); this
-# option takes the C runtime there too, to check it against the regression run (docs/PLAN.md
-# Phase 5, step 3).
-option(R2_C_RUNTIME "C runtime instead of the Win32 API for files, ini files and memory (RAYMAN2_C_RUNTIME)" OFF)
+# Files, ini files, the temp folder and level data on the C runtime, on every target.
 list(APPEND R2_SOURCES ${R2_DIR}/src/MMG/SNA_file.c ${R2_DIR}/src/SND/SND_file.c ${R2_DIR}/src/FIL/FIL_ini.c
   ${R2_DIR}/src/FIL/FIL_path.c ${R2_DIR}/src/FIL/FIL_file.c)
 # The C branch of the MTH matrix product (MTH/MTH_Debug.c; MTH_C_DEV targets, docs/PLAN.md Phase 4).
 list(APPEND R2_SOURCES ${R2_DIR}/src/MTH/MTH_Debug.c)
-if(R2_C_RUNTIME)
-  list(APPEND R2_FORK_DEFINES RAYMAN2_C_RUNTIME)
-endif()
 # The sound drivers WAVMWBVR (samples, mixer, output through SDL) and APMmxBVR (ADPCM streams), static
 # libraries linked into the exe, whose SND calls them directly. The game's DLL/Snd_Cpa.ini binds only
 # these two: MPEG, Midi, CD and record have no driver.
@@ -274,8 +265,7 @@ foreach(drv WAVMWBVR APMmxBVR)
   add_library(${drv} STATIC ${srcs})
   set_target_properties(${drv} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
   target_include_directories(${drv} PRIVATE ${CMAKE_SOURCE_DIR}/${drv}.dll/include ${CMAKE_SOURCE_DIR}/WAVMWBVR.dll/include)
-  target_compile_definitions(${drv} PRIVATE VISUAL _CRT_SECURE_NO_WARNINGS
-    $<$<BOOL:${R2_C_RUNTIME}>:RAYMAN2_C_RUNTIME>)
+  target_compile_definitions(${drv} PRIVATE VISUAL _CRT_SECURE_NO_WARNINGS)
   target_compile_options(${drv} PRIVATE $<$<NOT:$<CONFIG:Debug>>:${R2_OPT_FLAGS}> ${R2_LAX_FLAGS})
   if(R2_TARGET_PREFIX)
     target_compile_options(${drv} PRIVATE ${R2_TARGET_PREFIX} -idirafter ${R2_FWD_DIR})

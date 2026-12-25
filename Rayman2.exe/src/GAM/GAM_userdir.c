@@ -290,7 +290,7 @@ static void fn_vCopyTree(const char *szFrom, const char *szTo)
     {
         /* the save code's copy (CopyFileA): it keeps the write time, by which the save
            slots are sorted (GAM_PC_fn_lCompareSaveSlotDates) */
-        FIL_PC_M_bCopyFile(szFrom, szTo, 1);
+        FIL_fn_bCopyFile(szFrom, szTo, 1);
     }
 }
 
@@ -321,18 +321,18 @@ static void fn_vAddMissingIniKeys(const char *szFrom, const char *szTo)
     char *p_cSection;
     char *p_cKey;
 
-    FIL_PC_M_ulGetProfileString(NULL, NULL, "", a_cSections, sizeof(a_cSections), szFrom);
+    FIL_fn_ulGetProfileString(NULL, NULL, "", a_cSections, sizeof(a_cSections), szFrom);
     for ( p_cSection = a_cSections ; *p_cSection != '\0' ; p_cSection += strlen(p_cSection) + 1 )
     {
-        FIL_PC_M_ulGetProfileString(p_cSection, NULL, "", a_cKeys, sizeof(a_cKeys), szFrom);
+        FIL_fn_ulGetProfileString(p_cSection, NULL, "", a_cKeys, sizeof(a_cKeys), szFrom);
         for ( p_cKey = a_cKeys ; *p_cKey != '\0' ; p_cKey += strlen(p_cKey) + 1 )
         {
             /* a key szTo has, even empty, stays as it is */
-            FIL_PC_M_ulGetProfileString(p_cSection, p_cKey, "\1", szValue, sizeof(szValue), szTo);
+            FIL_fn_ulGetProfileString(p_cSection, p_cKey, "\1", szValue, sizeof(szValue), szTo);
             if ( strcmp(szValue, "\1") != 0 )
                 continue;
-            FIL_PC_M_ulGetProfileString(p_cSection, p_cKey, "", szValue, sizeof(szValue), szFrom);
-            FIL_PC_M_bWriteProfileString(p_cSection, p_cKey, szValue, szTo);
+            FIL_fn_ulGetProfileString(p_cSection, p_cKey, "", szValue, sizeof(szValue), szFrom);
+            FIL_fn_bWriteProfileString(p_cSection, p_cKey, szValue, szTo);
         }
     }
 }

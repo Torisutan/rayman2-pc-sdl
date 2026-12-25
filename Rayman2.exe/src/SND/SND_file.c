@@ -1,13 +1,13 @@
 /*
  =======================================================================================
   Name        : SND_file.c
-  Description : Sound files in C-ANSI file mode (FILE_MODE_C_WIN95 not set)
+  Description : Sound files in C-ANSI file mode
 
-  The file calls of SND/sndfile.c (SND_PC_M_* in SND/sndfile.h), on the C runtime's streams.
+  The file calls of SND/sndfile.c on the C runtime's streams.
   A handle is the FILE pointer. The banks (sndldbin.c), the streams and transitions of the
   sample driver and APM's ADPCM streams reach the files only through sndfile.c's API, so a
   handle never leaves this module's functions. Each function gives what the Win32 call of
-  the other branch gives for the arguments sndfile.c passes: read or create-for-write opens,
+  the original gives for the arguments sndfile.c passes: read or create-for-write opens,
   32-bit signed seeks from the start or the current position, plain reads, writes and
   closes, the working directory.
  =======================================================================================
@@ -18,7 +18,6 @@
 #include <string.h>
 #include "SND/snddef.h"
 
-#ifndef FILE_MODE_C_WIN95
 
 #if defined(WIN32)
 #include <direct.h>
@@ -30,7 +29,7 @@
 #include "SND/sndtype.h"
 #include "SND/sndfile.h"
 
-/* A failed seek or size (the Win32 branch gives INVALID_SET_FILE_POINTER / INVALID_FILE_SIZE) */
+/* A failed seek or size (the original gives INVALID_SET_FILE_POINTER / INVALID_FILE_SIZE) */
 #define C_ulFileFailed					0xFFFFFFFFUL
 
 /* A handle that is no open file (NULL, failed open): the Win32 calls fail on it and do nothing,
@@ -154,28 +153,3 @@ unsigned long SND_fn_ulGetCurrentDirectorySnd(char *szDir,unsigned long ulMax)
 		return 0;
 	return (unsigned long)strlen(szDir);
 }
-
-/*
- ----------------------------------------------------------------------------------------
-  Description   : The text of the C runtime's last error into a new block (*pp_szText, free it
-                  with SND_fn_vFreeErrorTextSnd); its length, 0 when no block
- ----------------------------------------------------------------------------------------
- */
-unsigned long SND_fn_ulFormatErrorTextSnd(char **pp_szText)
-{
-	const char *szError = strerror(errno);
-	size_t ulLength = strlen(szError);
-
-	*pp_szText = (char *)malloc(ulLength + 1);
-	if (*pp_szText == NULL)
-		return 0;
-	memcpy(*pp_szText,szError,ulLength + 1);
-	return (unsigned long)ulLength;
-}
-
-void SND_fn_vFreeErrorTextSnd(char *szText)
-{
-	free(szText);
-}
-
-#endif /* FILE_MODE_C_WIN95 */

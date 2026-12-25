@@ -312,7 +312,7 @@ unsigned char SNA_fn_bWideLoadFile(char *_szFile, unsigned char _bEngineImage)
     if (p_stTable == NULL)
         bOk = 0;
     /* the file's layout, as SNA_fn_bReadAllMemoryBlocks reads it */
-    if (bOk && SNA_PC_M_bReadFile(stStream.hFile, &ulHeader, 4, &ulRead))
+    if (bOk && SNA_fn_bReadFile(stStream.hFile, &ulHeader, 4, &ulRead))
     {
         while (SNA_fn_ulFRead(&ucModule, 1, 1, &stStream) != 0)
         {
@@ -569,20 +569,20 @@ unsigned char SNA_fn_bWideOpenGpt(char *_szFile)
     free(gs_d_ucGpt);
     gs_d_ucGpt = NULL;
     gs_ulGptSize = gs_ulGptPos = 0;
-    hFile = SNA_PC_M_hOpenFile(_szFile, SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal);
+    hFile = SNA_fn_hOpenFile(_szFile, SNA_PC_C_ulAccessRead);
     if (hFile == SNA_PC_C_hInvalidFile)
         return 0;
-    gs_ulGptSize = SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
-    SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin);
+    gs_ulGptSize = SNA_fn_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
+    SNA_fn_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin);
     gs_d_ucGpt = (unsigned char *)malloc(gs_ulGptSize + 4);
-    if (gs_d_ucGpt == NULL || !SNA_PC_M_bReadFile(hFile, gs_d_ucGpt, gs_ulGptSize, &ulRead) || ulRead != gs_ulGptSize)
+    if (gs_d_ucGpt == NULL || !SNA_fn_bReadFile(hFile, gs_d_ucGpt, gs_ulGptSize, &ulRead) || ulRead != gs_ulGptSize)
     {
-        SNA_PC_M_bCloseFile(hFile);
+        SNA_fn_bCloseFile(hFile);
         free(gs_d_ucGpt);
         gs_d_ucGpt = NULL;
         return 0;
     }
-    SNA_PC_M_bCloseFile(hFile);
+    SNA_fn_bCloseFile(hFile);
     gs_p_stGptTable = SNA_fn_pLoadRelocationTable();
     gs_p_stGptCursor = gs_p_stGptEnd = NULL;
     if (gs_p_stGptTable != NULL && gs_p_stGptTable->ucNbRecords != 0)
@@ -685,19 +685,19 @@ unsigned char SNA_fn_bWideLoadSoundTable(char *_szFile)
     free(p_stSound->d_stSlot);
     free(p_stSound->d_ucReached);
     memset(p_stSound, 0, sizeof(tdstSoundTable));
-    hFile = SNA_PC_M_hOpenFile(_szFile, SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal);
+    hFile = SNA_fn_hOpenFile(_szFile, SNA_PC_C_ulAccessRead);
     if (hFile == SNA_PC_C_hInvalidFile)
         return 0;
-    ulSize = SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
-    SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin);
+    ulSize = SNA_fn_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
+    SNA_fn_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin);
     d_ucFile = (unsigned char *)malloc(ulSize + 8);
-    if (d_ucFile == NULL || !SNA_PC_M_bReadFile(hFile, d_ucFile, ulSize, &ulRead) || ulRead != ulSize)
+    if (d_ucFile == NULL || !SNA_fn_bReadFile(hFile, d_ucFile, ulSize, &ulRead) || ulRead != ulSize)
     {
-        SNA_PC_M_bCloseFile(hFile);
+        SNA_fn_bCloseFile(hFile);
         free(d_ucFile);
         return 0;
     }
-    SNA_PC_M_bCloseFile(hFile);
+    SNA_fn_bCloseFile(hFile);
     /* the table as SNA_fn_xReadOpenSoundTableFile reads it: the engine's key with the sound table's kind
        (read before the engine's, as the loaders need it; the read changes no load state
        without the protection) */

@@ -39,9 +39,6 @@
 #endif
 #endif
 
-/* Win32 file API (CreateFile), unless the SDL backend or RAYMAN2_C_RUNTIME asks for the C runtime:
-   the same condition as the exe's SND/snddef.h, so a sound file handle means the same in both */
-
 #define M_SET_ALIGNMENT 4
 
 #ifdef NO_ACP_ERROR

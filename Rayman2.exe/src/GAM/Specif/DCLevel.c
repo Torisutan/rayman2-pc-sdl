@@ -470,11 +470,10 @@ void fn_vDCLoadFix(void)
     gs_bDCMode = 0;
     if (strcmp(szValue, "1") != 0)
         return;
-    hFile = SNA_PC_M_hOpenFile(C_szDCFolder "/FIX.DAT", SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting,
-                               SNA_PC_C_ulAttributeNormal);
+    hFile = SNA_fn_hOpenFile(C_szDCFolder "/FIX.DAT", SNA_PC_C_ulAccessRead);
     if (hFile == SNA_PC_C_hInvalidFile)
         return;
-    SNA_PC_M_bCloseFile(hFile);
+    SNA_fn_bCloseFile(hFile);
     gs_bDCMode = 1;
 }
 

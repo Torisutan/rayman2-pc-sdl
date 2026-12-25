@@ -43,7 +43,6 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
 {
     SNA_PC_tdstStream *p_stStream;
     unsigned long ulAccess;
-    unsigned long ulCreation;
     unsigned long ulAttributes;
 
     p_stStream = (SNA_PC_tdstStream *)_p_stFile;
@@ -51,15 +50,13 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
 
     switch ((unsigned char)_cMode) {
     case 1:
-        ulCreation = SNA_PC_C_ulCreateAlways;
         ulAccess   = SNA_PC_C_ulAccessWrite;
-        ulAttributes = SNA_PC_M_ulGetFileAttributes(_szPath);
+        ulAttributes = SNA_fn_ulGetFileAttributes(_szPath);
         if ((ulAttributes & SNA_PC_C_ulAttributeReadOnly) != 0) {
-            SNA_PC_M_bSetFileAttributes(_szPath, ulAttributes & ~SNA_PC_C_ulAttributeReadOnly);
+            SNA_fn_bSetFileAttributes(_szPath, ulAttributes & ~SNA_PC_C_ulAttributeReadOnly);
         }
         break;
     case 2:
-        ulCreation = SNA_PC_C_ulOpenExisting;
         ulAccess   = SNA_PC_C_ulAccessRead;
         break;
     default:
@@ -72,10 +69,7 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
         break;
     }
 
-    {
-        p_stStream->hFile = SNA_PC_M_hOpenFile(_szPath, ulAccess, ulCreation,
-                                               SNA_PC_C_ulAttributeNormal);
-    }
+    p_stStream->hFile = SNA_fn_hOpenFile(_szPath, ulAccess);
     p_stStream->ulValid = (p_stStream->hFile != SNA_PC_C_hInvalidFile);
     return (unsigned char)p_stStream->ulValid;
 }
@@ -87,7 +81,7 @@ unsigned char __cdecl SNA_fn_bFClose(void *_p_stFile)
     long bOk;
 
     p_stStream->ucCarryUsed = 0;
-    bOk = SNA_PC_M_bCloseFile(p_stStream->hFile);
+    bOk = SNA_fn_bCloseFile(p_stStream->hFile);
     p_stStream->hFile = SNA_PC_C_hInvalidFile;
     return (unsigned char)(bOk == 0);
 }
@@ -180,7 +174,7 @@ unsigned long __cdecl SNA_fn_bFseek(void *_p_stFile, long _lDistance, int _iOrig
     } else {
         ulOrigin = (_iOrigin == 2) ? SNA_PC_C_ulSeekEnd : SNA_PC_C_ulSeekCurrent;
     }
-    return SNA_PC_M_ulSeekFile(p_stStream->hFile, _lDistance, ulOrigin);
+    return SNA_fn_ulSeekFile(p_stStream->hFile, _lDistance, ulOrigin);
 }
 
 /* 0x00451090 */
@@ -193,7 +187,7 @@ unsigned char __cdecl SNA_fn_bReadAndDecryptFromFile(void *_p_vBuffer, size_t _u
     unsigned long  ulBytesRead;
     long           bOk;
 
-    bOk = SNA_PC_M_bReadFile(p_stStream->hFile, _p_vBuffer, (unsigned long)_ulBytes, &ulBytesRead);
+    bOk = SNA_fn_bReadFile(p_stStream->hFile, _p_vBuffer, (unsigned long)_ulBytes, &ulBytesRead);
     p_stStream->ulValid = (unsigned long)bOk;
     if (ulBytesRead != (unsigned long)_ulBytes) {
         return 0;
@@ -218,7 +212,7 @@ unsigned char __cdecl SNA_fn_bReadFromFile(void *_p_vBuffer, size_t _ulBytes,
     unsigned long ulBytesRead;
     long      bOk;
 
-    bOk = SNA_PC_M_bReadFile(p_stStream->hFile, _p_vBuffer, (unsigned long)_ulBytes, &ulBytesRead);
+    bOk = SNA_fn_bReadFile(p_stStream->hFile, _p_vBuffer, (unsigned long)_ulBytes, &ulBytesRead);
     p_stStream->ulValid = (unsigned long)bOk;
     return (unsigned char)(ulBytesRead == (unsigned long)_ulBytes);
 }

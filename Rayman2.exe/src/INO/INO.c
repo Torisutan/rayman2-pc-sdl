@@ -82,7 +82,7 @@ short __cdecl INO_fn_wInit(HINSTANCE hInstance, HWND hWindow)
         for (i = 0; i < INO_C_wNbMaxDevice; i++) {
             INO_PC_g_a_hDevices[i] = (INO_tdhDevice)0;
         }
-        if (INO_PC_M_bInitInput(hInstance, hWindow) == 0) {
+        if (INO_fn_bInitSDLInput(hInstance, hWindow) == 0) {
             return 0;
         }
         INO_PC_g_bInited = 1;
@@ -103,7 +103,7 @@ void __cdecl INO_fn_vRelease(void)
                 INO_fn_wReleaseDevice(INO_PC_g_a_hDevices[i]);
             }
         }
-        INO_PC_M_vReleaseInput();
+        INO_fn_vReleaseSDLInput();
     }
     INO_PC_g_bInited = 0;
 }
@@ -322,7 +322,7 @@ short __cdecl INO_PC_ReadMouse(INO_tdstDevice *pDevice)
     short sRead;
 
     if (INO_PC_lGetStoredValue() != 0 && INO_PC_lGetStoredValue() != 1) {
-        INO_PC_M_wReadMouse(pDevice);
+        INO_fn_wReadMouseSDL(pDevice);
         if (((INO_PC_tdstMouseState *)pDevice->m_p_stState)->ulButtons != 0UL) {
             INO_PC_vSetStoredValue(1);
         }
@@ -331,7 +331,7 @@ short __cdecl INO_PC_ReadMouse(INO_tdstDevice *pDevice)
     if ((INO_PC_lGetStoredValue() & 0x3) == 0x3) {
         sRead = INO_PC_wReadMouseDemo(pDevice);
     } else {
-        sRead = INO_PC_M_wReadMouse(pDevice);
+        sRead = INO_fn_wReadMouseSDL(pDevice);
     }
     if (sRead != 0) {
         INO_PC_fn_vAccumulateMouseAxes(pDevice);
@@ -584,7 +584,7 @@ short __cdecl INO_PC_ReadJoystick(INO_tdstDevice *pDevice)
     if ((INO_PC_lGetStoredValue() & 0x5) == 0x5) {
         sRead = INO_PC_wReadJoystickDemo(pDevice);
     } else {
-        sRead = INO_PC_M_wReadJoystick(pDevice);
+        sRead = INO_fn_wReadJoystickSDL(pDevice);
     }
     if (sRead != 0) {
         INO_PC_fn_vUpdateAxisFlags(pDevice);

@@ -69,21 +69,21 @@ unsigned char *fn_p_ucDCReadFile(const char *szPath, unsigned long ulMinSize, un
     unsigned long ulRead = 0;
     unsigned char *p_ucData = NULL;
 
-    hFile = SNA_PC_M_hOpenFile(szPath, SNA_PC_C_ulAccessRead, SNA_PC_C_ulOpenExisting, SNA_PC_C_ulAttributeNormal);
+    hFile = SNA_fn_hOpenFile(szPath, SNA_PC_C_ulAccessRead);
     if (hFile == SNA_PC_C_hInvalidFile)
         return NULL;
-    ulSize = SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
-    if (ulSize != 0xFFFFFFFFUL && ulSize >= ulMinSize && SNA_PC_M_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin) == 0)
+    ulSize = SNA_fn_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekEnd);
+    if (ulSize != 0xFFFFFFFFUL && ulSize >= ulMinSize && SNA_fn_ulSeekFile(hFile, 0, SNA_PC_C_ulSeekBegin) == 0)
     {
         p_ucData = (unsigned char *)fn_p_vDCAlloc(ulSize);
         if (p_ucData != NULL
-            && (!SNA_PC_M_bReadFile(hFile, p_ucData, ulSize, &ulRead) || ulRead != ulSize))
+            && (!SNA_fn_bReadFile(hFile, p_ucData, ulSize, &ulRead) || ulRead != ulSize))
         {
             fn_vDCFree(p_ucData);
             p_ucData = NULL;
         }
     }
-    SNA_PC_M_bCloseFile(hFile);
+    SNA_fn_bCloseFile(hFile);
     *p_ulSize = ulSize;
     return p_ucData;
 }

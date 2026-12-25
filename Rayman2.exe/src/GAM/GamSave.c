@@ -117,7 +117,7 @@ int __cdecl GAM_PC_fn_bCopyDirectoryTree(char *pszSrc, char *pszDst)
     pDstEnd = &szDst[strlen(szDst)];
     strcpy(pSrcEnd, "\\*.*");   /* 0x0049F928 */
 
-    hFind = FIL_PC_M_hFindFirstFile(szSrc, &stFind);
+    hFind = _findfirst(szSrc, &stFind);
     if (hFind == FIL_PC_C_hInvalidFind)
         return 0;
     do {
@@ -126,7 +126,7 @@ int __cdecl GAM_PC_fn_bCopyDirectoryTree(char *pszSrc, char *pszDst)
         if (!FIL_PC_M_bFindIsDirectory(&stFind)) {
             strcpy(pSrcEnd + 1, FIL_PC_M_szFindName(&stFind));
             strcpy(pDstEnd + 1, FIL_PC_M_szFindName(&stFind));
-            if (!FIL_PC_M_bCopyFile(szSrc, szDst, FALSE))
+            if (!FIL_fn_bCopyFile(szSrc, szDst, FALSE))
                 return 0;
         }
         *pDstEnd = '\0';
@@ -153,7 +153,7 @@ int __cdecl GAM_PC_fn_bDeleteDirectoryTree(char *pszDir)
         pSuffix[-1] = '\0';
     strcpy(pSuffix, "\\*.*");   /* 0x0049F928 */
 
-    hFind = FIL_PC_M_hFindFirstFile(szPattern, &stFind);
+    hFind = _findfirst(szPattern, &stFind);
     if (hFind != FIL_PC_C_hInvalidFind) {
         do {
             if (!FIL_PC_M_bFindIsDirectory(&stFind)) {

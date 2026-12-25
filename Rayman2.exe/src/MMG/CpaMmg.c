@@ -17,16 +17,10 @@
 #include "MMG/PrivMmg.h"
 
 #include "SND/snddef.h"
-#ifndef FILE_MODE_C_WIN95
 /* System memory of the MMG blocks from the C runtime (docs/PLAN.md Phase 5, step 3) */
 #include <stdlib.h>
 #define CPA_MALLOC(size)	malloc(size)
 #define CPA_FREE(ptr)		free(ptr)
-#else /* original Win32 */
-#include <crtdbg.h>
-#define CPA_MALLOC(size)	GlobalAlloc(GMEM_FIXED,size)
-#define CPA_FREE(ptr)		GlobalFree(ptr)
-#endif /* FILE_MODE_C_WIN95 */
 
 void * fn_p_vDynAlloc			(unsigned long ulSize, unsigned char ucChannel);
 void fn_vDynFree				(void *p_vMemBlock, unsigned char ucChannel);

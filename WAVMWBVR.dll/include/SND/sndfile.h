@@ -17,26 +17,12 @@ extern "C" {
 	#define CPA_EXPORT
 	#endif
 
-
-#ifdef FILE_MODE_C_WIN95
-#include <windows.h>
-#endif
-
-#ifdef FILE_MODE_C_WIN95
-	#define OPENFILESND_READ		GENERIC_READ
-	#define OPENFILESND_WRITE		GENERIC_WRITE
-	#define OPENFILESND_FAILED		INVALID_HANDLE_VALUE
-	#define SEEKFILESND_BEGIN		FILE_BEGIN
-	#define SEEKFILESND_CURRENT		FILE_CURRENT
-#else
-		/* PC in C-ANSI file mode: the exe's SND/sndfile.h values (its handle is a C runtime
-		   stream, the numbers stay the Win32 ones) */
+		/* a handle is a stream of the C runtime (SND/SND_file.c) */
 		#define OPENFILESND_READ		0x80000000UL
 		#define OPENFILESND_WRITE		0x40000000UL
 		#define OPENFILESND_FAILED		((tdhSndFile)(long)-1)
 		#define SEEKFILESND_BEGIN		0
 		#define SEEKFILESND_CURRENT		1
-#endif
 
 typedef struct {
 	unsigned char day;

@@ -2,10 +2,9 @@
  =======================================================================================
   Name        : FIL_file.c
   Description : The save code's file copy and current folder in C-ANSI file mode
-                (FILE_MODE_C_WIN95 not set)
 
-  CopyFileA and GetCurrentDirectoryA on the C runtime, behind FIL_PC_M_bCopyFile and
-  FIL_PC_M_ulGetCurrentDirectory (FIL/File.h). The save slots copy their files with it
+  CopyFileA and GetCurrentDirectoryA on the C runtime, behind FIL_fn_bCopyFile and
+  FIL_fn_ulGetCurrentDirectory (FIL/File.h). The save slots copy their files with it
   (GAM_PC_fn_bCopyDirectoryTree) and later sort the slots by the write time of their
   General.sav, so the copy keeps the source's write time and read-only state, as
   CopyFileA does.
@@ -16,7 +15,6 @@
 #include <sys/stat.h>
 #include "SND/snddef.h"
 
-#ifndef FILE_MODE_C_WIN95
 
 #include "FIL/Specif/PC_File.h"
 #if defined(WIN32)
@@ -121,4 +119,3 @@ unsigned long __cdecl FIL_fn_ulGetCurrentDirectory(unsigned long ulSize, char *s
     return ulLen;
 }
 
-#endif /* FILE_MODE_C_WIN95 */

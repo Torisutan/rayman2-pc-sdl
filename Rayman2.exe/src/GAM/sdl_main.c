@@ -796,14 +796,14 @@ static void fn_vSetDefaultRenderer(const char *szIniPath)
     char szDllFile[64];
     const GLI_tdstDriver *p_stDriver;
 
-    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szDllFile, sizeof(szDllFile), szIniPath);
+    FIL_fn_ulGetProfileString("Rayman2", "GLI_DllFile", "", szDllFile, sizeof(szDllFile), szIniPath);
     if ( _stricmp(szDllFile, "GliGL3") == 0 || _stricmp(szDllFile, "GliVK") == 0 )
         return;     /* (GliVK also in an exe without the Vulkan renderer: the choice stays) */
     p_stDriver = GLI_fn_p_stFindDriver("", "");
-    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_DllFile", (char *)p_stDriver->szDllFile, szIniPath);
-    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Dll", (char *)p_stDriver->szName, szIniPath);
-    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Driver", "display", szIniPath);
-    FIL_PC_M_bWriteProfileString("Rayman2", "GLI_Device", (char *)p_stDriver->szDevice, szIniPath);
+    FIL_fn_bWriteProfileString("Rayman2", "GLI_DllFile", (char *)p_stDriver->szDllFile, szIniPath);
+    FIL_fn_bWriteProfileString("Rayman2", "GLI_Dll", (char *)p_stDriver->szName, szIniPath);
+    FIL_fn_bWriteProfileString("Rayman2", "GLI_Driver", "display", szIniPath);
+    FIL_fn_bWriteProfileString("Rayman2", "GLI_Device", (char *)p_stDriver->szDevice, szIniPath);
 }
 
 /*
@@ -821,10 +821,10 @@ static void fn_vReadReportSettings(const char *szIniPath)
     char szRenderer[160];
     int  bOn;
 
-    FIL_PC_M_ulGetProfileString("Rayman2", "CrashReport", "", szValue, sizeof(szValue), szIniPath);
+    FIL_fn_ulGetProfileString("Rayman2", "CrashReport", "", szValue, sizeof(szValue), szIniPath);
     if ( szValue[0] == 0 )
     {
-        FIL_PC_M_bWriteProfileString("Rayman2", "CrashReport", "1", szIniPath);
+        FIL_fn_bWriteProfileString("Rayman2", "CrashReport", "1", szIniPath);
         strcpy(szValue, "1");
     }
     bOn = (atoi(szValue) != 0);
@@ -832,8 +832,8 @@ static void fn_vReadReportSettings(const char *szIniPath)
     if ( REGRESS_fn_bActive() )
         bOn = 0;
 #endif /* RAYMAN2_REGRESS */
-    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_DllFile", "", szDll, sizeof(szDll), szIniPath);
-    FIL_PC_M_ulGetProfileString("Rayman2", "GLI_Device", "", szDevice, sizeof(szDevice), szIniPath);
+    FIL_fn_ulGetProfileString("Rayman2", "GLI_DllFile", "", szDll, sizeof(szDll), szIniPath);
+    FIL_fn_ulGetProfileString("Rayman2", "GLI_Device", "", szDevice, sizeof(szDevice), szIniPath);
     snprintf(szRenderer, sizeof(szRenderer), "%s (%s)", szDll, szDevice);
     GAM_fn_vSetReport(bOn, szRenderer);
 }

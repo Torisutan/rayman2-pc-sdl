@@ -91,11 +91,7 @@ typedef struct _tdstSndBankDescriptor	tdstSndBankDescriptor;
 typedef struct _tdstSndBankHeader tdstSndBankHeader;
 typedef struct _tdstSndBankHead tdstSndBankHead;
 
-#ifndef FILE_MODE_C_WIN95
 #define tdhSndFile				void *
-#else /* original Win32 */
-#define tdhSndFile				HANDLE
-#endif /* FILE_MODE_C_WIN95 */
 
 typedef long tdhSndFileAsync;
 

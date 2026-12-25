@@ -307,7 +307,7 @@ long __cdecl fn_lGetNbAvailableSlots(void)
     char szCwd[0x100];
     long lNbSlots;
 
-    FIL_PC_M_ulGetCurrentDirectory(sizeof(szCwd), szCwd);
+    FIL_fn_ulGetCurrentDirectory(sizeof(szCwd), szCwd);
     lNbSlots = GAM_PC_fn_lCountSaveSlotDirs(FIL_PC_fn_szGetDirectoryOfSaveGame());
     FIL_PC_M_bSetCurrentDirectory(szCwd);
     GAM_PC_fn_ucGrowSaveSlotList(lNbSlots);

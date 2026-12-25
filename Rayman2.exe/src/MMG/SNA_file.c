@@ -1,7 +1,7 @@
 /*
  =======================================================================================
   Name        : SNA_file.c
-  Description : Level data files in C-ANSI file mode (FILE_MODE_C_WIN95 not set)
+  Description : Level data files in C-ANSI file mode
 
   The file calls of SNA.c, SNA_reloc.c and GAM_init.c (SNA_pc_M_* in MMG/SNA_pc.h), on
   the C runtime's streams. A handle is the FILE pointer. Each function gives what the
@@ -13,7 +13,6 @@
 #include <stdio.h>
 #include "SND/snddef.h"
 
-#ifndef FILE_MODE_C_WIN95
 
 #include "MMG/Specif/PC_SnaFile.h"
 
@@ -123,4 +122,3 @@ int __cdecl SNA_fn_bSetFileAttributes(const char *szPath, unsigned long ulAttrib
     return 1;
 }
 
-#endif /* FILE_MODE_C_WIN95 */

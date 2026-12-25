@@ -88,12 +88,8 @@ typedef struct _tdstSndBankDescriptor	tdstSndBankDescriptor;
 typedef struct _tdstSndBankHeader tdstSndBankHeader;
 typedef struct _tdstSndBankHead tdstSndBankHead;
 
-#ifdef FILE_MODE_C_WIN95
-	typedef HANDLE tdhSndFile;
-#else
 		/* PC in C-ANSI file mode: the exe's C runtime stream (SND/sndfile.h) */
 		typedef void * tdhSndFile;
-#endif
 
 typedef long tdhSndFileAsync;
 
