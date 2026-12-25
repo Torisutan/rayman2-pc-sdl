@@ -935,10 +935,8 @@ static void fn_vWriteEntryStates(void)
 }
 
 /*----------------------------------------------------------------------------------------*/
-#ifdef WIN32
 extern tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree);
-#endif /* WIN32 */
 
 tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
@@ -1121,11 +1119,7 @@ tdstNodeInterpret *__cdecl fn_p_stAdvancedSettingsProcedure(
         IPT_fn_bStartPadBindWait(atol(szString + sizeof(C_szActionPadButton) - 1));
         return p_stNext;
     }
-#ifdef WIN32
     return fn_p_stShellExecuteProcedure(p_SuperObjPerso, p_stTree);
-#else
-    return p_stNext;
-#endif /* WIN32 */
 }
 
 /*----------------------------------------------------------------------------------------*/

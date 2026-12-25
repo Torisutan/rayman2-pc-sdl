@@ -144,10 +144,6 @@ void __cdecl SECT_fn_vSendFogToViewport(
 	GLI_vFogOff();
 }
 
-#if defined(_DEBUG)
-unsigned char g_ucWhatDoIDisplay = 0;
-#endif
-
 #define SCT_PC_C_xBorderEpsilon 0.01f
 
 /* 0x0044AF30 */
@@ -178,9 +174,6 @@ long SCT_fn_lSendSectorToViewportStatic(
 
 	PRF_fn_vStartChrono( PRF_C_ulFctDisplayCommon, PRF_C_pvSendToViewPort );
 
-#if defined(_DEBUG)
-	if( (g_ucWhatDoIDisplay == 0) || (g_ucWhatDoIDisplay == 1) )
-#endif
 	{
 		GEO_tdxHandleToParallelBox hParallelBox = (GEO_tdxHandleToParallelBox) HIE_fn_hGetSuperObjectBoundingVolume(_hSprObjSector);
 

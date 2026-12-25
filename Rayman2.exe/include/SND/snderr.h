@@ -5,14 +5,8 @@
 #define SNDERR_DISPLAY_ONLY_ONCE 2
 #define SNDERR_DISPLAY_IF_WANTED 3
 
-#define __FATAL_ERR_SND__
-#define __WARNING1_ERR_SND__
-#define __WARNING2_ERR_SND__
-#define __WARNING3_ERR_SND__
-
 typedef enum e_uwSndErrNumber_{
 	E_uwSndFatalErr,
-#ifdef __FATAL_ERR_SND__
 
 	E_uwSndMemoryBlockError,
 	E_uwSndThreadDeadLockError,
@@ -20,25 +14,19 @@ typedef enum e_uwSndErrNumber_{
     E_uwSndInitNotDoneError,
     E_uwSndBadHostConfiguration,
 	E_uwSndFatalError4,
-#endif
 	E_uwSndStartOfWarning,
-#ifdef __WARNING1_ERR_SND__
 
 	E_uwSndMemoryAllocError,
 	E_uwSndMemoryReAllocError,
 	E_uwSndCannotOpenFile,
 	E_uwSndErrorReadingFile,
 	E_uwSndINIFileNotFound,
-#endif
-#ifdef __WARNING2_ERR_SND__
 
 	E_uwSndScriptLoadError,
 
 	E_uwSndDLLCannotFindFunction,
 	E_uwSndDLLCannotLoadDLL,
 	E_uwSndEndOfWarningLevel2,
-#endif
-#ifdef __WARNING3_ERR_SND__
 
 	E_uwSndResourceMissing,
 	E_uwSndTooManyEvents,
@@ -96,7 +84,6 @@ typedef enum e_uwSndErrNumber_{
   E_uwSndEventUsesUnloadedBank,
 
 	E_uwSndEndOfWarningLevel3,
-#endif
 	E_uwSndErrNumber
 } e_uwSndErrNumber;
 

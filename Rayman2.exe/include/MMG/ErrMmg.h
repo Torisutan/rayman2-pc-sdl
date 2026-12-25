@@ -3,10 +3,6 @@
 
 #include "ERM/CpaError.h"
 
-#define __FATAL_DEBUG_ERR_MMG__
-#define __WARNING1_ERR_MMG__
-#define __WARNING2_ERR_MMG__
-
 typedef enum e_uwMmgErrNumber_{
 	E_uwMmgFatalErr,
 
@@ -32,25 +28,18 @@ typedef enum e_uwMmgErrNumber_{
 	E_uwMmgPbInFirstInitMmgModule,
 	E_uwMmgPbInInitMmg,
 	E_uwMmgPbInInitBlock,
-#ifdef __FATAL_DEBUG_ERR_MMG__
 
 	E_uwMmgPbCanNotInitMmg,
 	E_uwMmgPbCanNotUseDynMode,
 	E_uwMmgPbBagMode,
-#endif
 
 	E_uwMmgPbAlignmentAllocationRequested,
 	E_uwMmgPbOverFlowBeforeOnTheRemainTag,
 	E_uwMmgPbNoAvailableFunctionForBlockWithoutFree,
 
 	E_uwMmgStartOfWarning,
-#ifdef __WARNING1_ERR_MMG__
-
-#endif
-#ifdef __WARNING2_ERR_MMG__
 
 	E_uwMmgPbDynamicFree,
-#endif
 
 	E_uwMmgPbAllocateBlock,
 	E_uwMmgPbDynAllacateMemory,

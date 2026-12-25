@@ -45,15 +45,9 @@ typedef struct tdstNodeInterpret_
 
 } tdstNodeInterpret;
 
-#if defined(OPTIMIZE_NB_NODES)
 	#define M_GetNbNodeInterpret(p_Tree)        fn_uwGetNbNodeInterpret((p_Tree))
     #define M_SetNbNodeInterpret(p_Tree, NNode)
 	#define M_GetNodeInterpret(p_Tree)          ((p_Tree)->p_stNodeInterpret)
-#else
-	#define M_GetNbNodeInterpret(p_Tree)        ((p_Tree)->uwNbNode)
-    #define M_SetNbNodeInterpret(p_Tree, NNode) (M_GetNbNodeInterpret(p_Tree)=(NNode))
-	#define M_GetNodeInterpret(p_Tree)          ((p_Tree)->p_stNodeInterpret)
-#endif
 #define M_GetNodeInterpretN(p_Tree, NNode)  (&(M_GetNodeInterpret(p_Tree)[NNode]))
 
 #define M_GetMacroInitTree(p_stMacro)		((p_stMacro)->p_stInitTree)
@@ -142,9 +136,6 @@ typedef struct tdstNodeInterpret_
 typedef struct tdstTreeInterpret_
 {
 	struct tdstNodeInterpret_ *p_stNodeInterpret;
-#if !defined(OPTIMIZE_NB_NODES)
-	unsigned short uwNbNode;
-#endif
 } tdstTreeInterpret;
 
 typedef struct tdstMacro_
@@ -164,12 +155,6 @@ typedef struct tdstComport_
     struct tdstTreeInterpret_ *p_stRules;
 
 	struct tdstTreeInterpret_ *p_stSchedule;
-
-#ifndef D_THROW_CFAST_AI
-
-	long					CFast_lMyIndex;
-
-#endif
 
     unsigned char ucNbRules;
 } tdstComport;

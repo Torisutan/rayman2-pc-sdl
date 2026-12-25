@@ -7,10 +7,6 @@
 #include "AI/TypePtr.h"
 #include "AI/ConvCst.h"
 
-#ifndef _AI_LIB_
-#define _AI_LIB_
-#endif
-
 #define CFast_lMaxTreeDepth 20
 
 #define EXTERN_AI_DLL extern
@@ -29,10 +25,8 @@ typedef void (*CFast_EvalFunc)(void);
 #define C_MAX_FUNCTION_NB_OUT_PARAM 1
 typedef struct tdstFunctionEntry_
 {
-#if defined(_AI_LIB_)
 
     tdp_fn_p_stFunctionFunctionPtr p_fn_p_stFunctionFunction;
-#endif
 	unsigned char bUltraFunctionFlag;
 
 } tdstFunctionEntry;
@@ -43,20 +37,13 @@ extern tdstFunctionEntry a_stFunctionTable[] ;
 #define C_MAX_KEYWORD_NB_IN_PARAM  3
 #define C_MAX_KEYWORD_NB_OUT_PARAM 1
 
-#if defined(_AI_LIB_)
-
 typedef struct tdstKeyWordEntry_
 {
 
-#if defined(_AI_LIB_)
-
     tdp_fn_p_stKeyWordFunctionPtr p_fn_p_stKeyWordFunction;
-#endif
 } tdstKeyWordEntry;
 
 extern tdstKeyWordEntry a_stKeyWordTable[] ;
-
-#endif
 
 #define C_MAX_SIZE_CONDITION_EDITOR_NAME 50
 #define C_MAX_SIZE_CONDITION_SCRIPT_NAME 40
@@ -64,10 +51,8 @@ extern tdstKeyWordEntry a_stKeyWordTable[] ;
 
 typedef struct tdstConditionEntry_
 {
-#if defined(_AI_LIB_)
 
     tdp_fn_p_stConditionFunctionPtr p_fn_p_stConditionFunction;
-#endif
 
 	unsigned char bUltraCondtionFlag;
 
@@ -81,12 +66,10 @@ extern tdstConditionEntry a_stConditionTable[] ;
 
 typedef struct tdstMetaActionEntry_
 {
-#if defined(_AI_LIB_)
 
     tdp_fn_p_stMetaActionInitFunctionPtr p_fn_p_stMetaActionInitFunction;
 
     tdp_fn_ucMetaActionFunctionPtr p_fn_ucMetaActionFunction;
-#endif
 
     char szMetaActionTypeParam[C_MAX_NB_META_ACTION_PARAM+1];
 } tdstMetaActionEntry;
@@ -100,10 +83,8 @@ extern tdstMetaActionEntry a_stMetaActionTable[] ;
 
 typedef struct tdstProcedureEntry_
 {
-#if defined(_AI_LIB_)
 
     tdp_fn_p_stProcedureFunctionPtr p_fn_p_stProcedureFunction;
-#endif
 	unsigned char bUltraProcedureFlag;
 
 } tdstProcedureEntry;
@@ -115,19 +96,13 @@ extern tdstProcedureEntry a_stProcedureTable[] ;
 #define C_MAX_OPERATOR_NB_IN_PARAM 2
 #define C_MAX_OPERATOR_NB_OUT_PARAM 1
 
-#if defined(_AI_LIB_)
-
 typedef struct tdstOperatorEntry_
 {
-#if defined(_AI_LIB_)
 
     tdp_fn_p_stOperatorFunctionPtr p_fn_p_stOperatorFunction;
-#endif
 } tdstOperatorEntry;
 
 extern tdstOperatorEntry a_stOperatorTable[] ;
-
-#endif
 
 typedef struct tdstTypeEntry_
 {

@@ -232,12 +232,6 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
         /* the address, whole (unsigned long has 4 bytes on Windows x64) */
         unitAlloc ulMalloc;
 
-#ifdef _DEBUG
-		if (g_ucBLockedAllocation == C_ucTrue){
-			Mmg_M_UpdateLastErrorWithCurrentModeInfo(E_uwMmgPbAccessMemoryDenied, "Dynamic Allocation : -> denied <-", ucChannel);
-		}
-#endif _DEBUG
-
         if (ulSize == 0){
 
                 return NULL;
@@ -272,12 +266,6 @@ void * fn_p_vDynAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 void fn_vDynFree (void *p_vMemBlock, unsigned char ucChannel){
 
-#ifdef _DEBUG
-		if (g_ucBLockedAllocation == C_ucTrue){
-			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Dynamic Free : -> denied <-", ucChannel);
-		}
-#endif
-
 		Mmg_MEnterCriticalSection();
 
 		{
@@ -294,12 +282,6 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
 {
         unitAlloc *p_uaTmp, *p_uaSizeMalloc;
         long lDiffSize;
-
-#ifdef _DEBUG
-		if (g_ucBLockedAllocation == C_ucTrue){
-			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Dynamic Reallocation : -> denied <-", ucChannel);
-		}
-#endif
 
 		Mmg_MEnterCriticalSection();
 
@@ -361,12 +343,6 @@ void *__cdecl fn_p_vDynRealloc(void *p_vMemBlock, unsigned long ulSize, unsigned
 void *__cdecl fn_p_vStaAlloc (unsigned long ulSize, unsigned char ucChannel){
 
 		tdstBlockInfoPriv * p_stMyBlockInfo = (tdstBlockInfoPriv *) g_d_stCurrentModeInfo[ucChannel].p_vTdstBlockInfoOrTdstDynInfo;
-
-#ifdef _DEBUG
-		if (g_ucBLockedAllocation == C_ucTrue){
-			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Static Allocation : -> denied <-", ucChannel);
-		}
-#endif
 
         if (ulSize == 0){
 
@@ -513,12 +489,6 @@ void __cdecl fn_vStaFree (void *p_vMemBlock, unsigned char ucChannel){
         unitAlloc *p_uaAfterFreeSpace;
         unitAlloc *p_uaBeforeFreeSpace;
 
-#ifdef _DEBUG
-		if (g_ucBLockedAllocation == C_ucTrue){
-			Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Static Free : -> denied <-", ucChannel);
-		}
-#endif
-
 		if (p_stMyBlockInfo->p_cFirstFree == C_FirstFreeValueForBlockWithoutFree){
 			Mmg_M_UpdateLastError(E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, NULL)
 		}
@@ -591,12 +561,6 @@ void * fn_p_vStaRealloc (void *p_vMemBlock, unsigned long ulSize, unsigned char 
         unitAlloc uaBeforeFreeSize, uaAfterFreeSize;
         long lDiffSize;
         unsigned char b_ucFound = C_ucFalse;
-
-#ifdef _DEBUG
-        if (g_ucBLockedAllocation == C_ucTrue){
-            Mmg_M_UpdateLastErrorWithCurrentModeInfo (E_uwMmgPbAccessMemoryDenied, "Static Reallocation : -> denied <-", ucChannel);
-        }
-#endif
 
         if (p_stMyBlockInfo->p_cFirstFree == C_FirstFreeValueForBlockWithoutFree){
             Mmg_M_UpdateLastError(E_uwMmgPbNoAvailableFunctionForBlockWithoutFree, NULL)
@@ -1048,22 +1012,6 @@ void *__cdecl Mmg_fn_p_vGiveTheBeginingAddress(unsigned short uwModuleBlockId)
 	unsigned char ucModuleId = (unsigned char)(uwModuleBlockId>>8);
 	unsigned char ucBlockId = (unsigned char)(uwModuleBlockId & 0xFF);
 
-#if defined(_DEBUG)
-	if (ucModuleId >= g_ucErmNbOfModule){
-		char szTxt[50];
-		sprintf (szTxt, "ModuleId = %d, but only %d modules are initialized \n", ucModuleId, g_ucErmNbOfModule);
-		Mmg_M_UpdateLastError(E_uwMmgPbInvalidModuleId,szTxt);
-	}
-	if (g_a_p_stMmgModuleBlocksInfo[ucModuleId]== NULL){
-		Mmg_M_UpdateLastError(E_uwMmgPbNoStaticMemory,NULL);
-	}
-	if (ucBlockId >= g_a_ucBlocksNbInModule[ucModuleId]){
-		Mmg_M_UpdateLastError(E_uwMmgPbInvalidBlockId,NULL);
-	}
-	if ((g_a_p_stMmgModuleBlocksInfo[ucModuleId])[ucBlockId].p_cBeginBlock == C_p_cBlockNotValidKey){
-		Mmg_M_UpdateLastError(E_uwMmgPbInvalidBlockId,NULL);
-	}
-#endif
 	return ((g_a_p_stMmgModuleBlocksInfo[ucModuleId])[ucBlockId].p_cBeginBlock);
 
 }

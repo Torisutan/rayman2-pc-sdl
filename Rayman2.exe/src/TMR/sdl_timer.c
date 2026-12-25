@@ -109,15 +109,3 @@ unsigned long TMR_fn_ulFastGetInternalCounter(void)
 {
     return (unsigned long)SDL_GetPerformanceCounter();
 }
-
-#ifndef WIN32
-/*
- ----------------------------------------------------------------------------------------
-  Description   : GetTickCount: milliseconds since SDL's start
- ----------------------------------------------------------------------------------------
- */
-unsigned long GetTickCount(void)
-{
-    return (unsigned long)SDL_GetTicks();
-}
-#endif /* WIN32 */

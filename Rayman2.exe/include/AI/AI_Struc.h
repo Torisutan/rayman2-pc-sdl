@@ -11,15 +11,6 @@ typedef struct AI_tdstAIModel_
     struct tdstListOfMacro_ *p_stListOfMacro;
     unsigned char               ucSecondPassDone;
 
-#ifndef D_THROW_CFAST_AI
-
-    struct tdstNodeInterpret_ *CFast_dst_RefTreeArray;
-    unsigned short            uwNbNode;
-    struct tdstNodeInterpret_ *CFast_dst_ParamArray;
-    unsigned short            uwNbParamNode ;
-    int                       CFast_lFunction;
-    ACP_tdxBool               CFast_bIsC;
-#endif
 } AI_tdstAIModel;
 
 #define AI_M_p_stGetIntelligenceScriptAIModel(p_stModel)		    ((p_stModel)->p_stScriptAIIntell)
@@ -46,15 +37,6 @@ typedef struct AI_tdstMind_
 	struct tdstDsgMem_       *p_stDsgMem;
 
 	ACP_tdxBool              bDoingIntel;
-
-#ifndef D_THROW_CFAST_AI
-
-	long						CFast_lCmpMetaAction ;
-	long						CFast_lRfxMetaAction ;
-	long						CFast_lCmpMetaActionForMacro ;
-	long						CFast_lRfxMetaActionForMacro ;
-
-#endif
 
 } AI_tdstMind;
 

@@ -6,12 +6,6 @@
 
 #define	SEB_xReal	float
 
-#define	A3X_CacheIsUsed
-
-#ifndef	A3X_CacheIsUsed
-
-#endif
-
 #define A3X_REAL_TIME_LOAD
 #define FORCE_REAL_TIME_LOAD
 

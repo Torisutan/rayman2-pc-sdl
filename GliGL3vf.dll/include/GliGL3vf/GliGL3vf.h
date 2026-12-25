@@ -132,11 +132,7 @@ typedef ptrdiff_t       GLintptr;
 #define GL_POLYGON_OFFSET_FILL      0x8037
 #define GL_NONE                     0
 
-#if defined(WIN32)
-#define GLI_GL_CALL __stdcall
-#else
-#define GLI_GL_CALL
-#endif /* WIN32 */
+#define GLI_GL_CALL __stdcall   /* empty off Windows (cpa_std.h) */
 
 /* The GL functions the driver calls, looked up once the context exists (no loader library:
    SDL_GL_GetProcAddress). One list, expanded into the table and its lookup. */

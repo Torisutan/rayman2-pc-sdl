@@ -5,7 +5,6 @@
 
 typedef enum e_uwAIErrNumber_{
 	E_uwAIFatalErr = 0,
-#ifdef __FATAL_ERR_AI__
 
 		E_uwAIFatalNotAFatalError,
 		E_uwAIFatalTooMuchCond,
@@ -74,9 +73,7 @@ typedef enum e_uwAIErrNumber_{
 		E_uwAIFatalInvalidModelCast,
 		E_uwAIFatalInvalidDsgvarSaveType,
 
-#endif
 		E_uwAIStartOfWarning,
-#ifdef __WARNING_ERR_AI__
 
 		E_uwAIWarningCanNotFree,
 		E_uwAIWarningTruncateAffectation,
@@ -91,7 +88,6 @@ typedef enum e_uwAIErrNumber_{
 		E_uwAIWarningEngineGoto,
 		E_uwAIWarningChannelNotControlled,
 
-#endif
 		E_uwAIErrNumber
 } e_uwAIErrNumber;
 

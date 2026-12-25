@@ -258,19 +258,11 @@
  	M_DEFINE_PROCEDURE(eProc_SaveSoundEventInSlotMemory				,"SOUND_SauveRequeteCourante"					,"SOUND_SaveCurrentRequest"					 ,"Proc_SaveCurrentRequest"				,fn_p_stSaveCurrentSoundRequest,USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE   )
  	M_DEFINE_PROCEDURE(eProc_RestoreSoundEventInSlotMemory			,"SOUND_RestaureRequete"						,"SOUND_RestoreRequest"						 ,"Proc_RestoreRequest"					,fn_p_stSaveCurrentSoundRequest,USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE   )
 
-#if defined(WIN32) && defined(_DEBUG)
- 	M_DEFINE_PROCEDURE(eProc_DrawSegment							,"DEBUG_DessineSegment"							,"DEBUG_DrawSegment"						 ,"Proc_DrawSegment"					,fn_p_stDebugDrawSegment,USE_VECTOR_PARAM USE_VECTOR_PARAM USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE   )
-#else
 	M_DEFINE_PROCEDURE(eProc_DrawSegment							,"DEBUG_DessineSegment"							,"DEBUG_DrawSegment"						 ,"Proc_DrawSegment"					,fn_p_stDummy,USE_VECTOR_PARAM USE_VECTOR_PARAM USE_CONSTANT_PARAM,   NOT_ULTRA_ABLE   )
-#endif
 
 	M_DEFINE_PROCEDURE(eProc_UpdateChecksum							,"ACT_MetAJourChecksum"							,"ACT_UpdateChecksum"						,"Proc_UpdateChecksum"					,fn_p_stMiscProtectProcedure,	USE_VECTOR_PARAM USE_CONSTANT_PARAM, ULTRA_ABLE)
 
-#if defined(WIN32)
 	M_DEFINE_PROCEDURE(eProc_ShellExecute							,"ShellExecute"									,"ShellExecute"								,"Proc_ShellExecute"					,fn_p_stShellExecuteProcedure,	USE_STRING_PARAM , NOT_ULTRA_ABLE)
-#else
-	M_DEFINE_PROCEDURE(eProc_ShellExecute							,"ShellExecute"									,"ShellExecute"								,"Proc_ShellExecute"					,fn_p_stDummy,	USE_STRING_PARAM , NOT_ULTRA_ABLE)
-#endif
 
 #if 0
 	M_DEFINE_PROCEDURE(eProc_ForceVerticalUsingX				    ,"ACT_ForceVerticalUsingX"						,"ACT_ForceVerticalUsingX"                       ,"Proc_ForceVerticalUsingX"              ,fn_p_st3DProcVertical, USE_REAL_PARAM,   ULTRA_ABLE  )

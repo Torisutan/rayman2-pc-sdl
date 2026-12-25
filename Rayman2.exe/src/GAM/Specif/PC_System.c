@@ -9,6 +9,7 @@
 
 #include <wchar.h>
 #include "cpa_std.h"
+#include <shellapi.h>
 #include "GAM/GAM_errlog.h"
 #include "GAM/GAM_system.h"
 
@@ -111,6 +112,31 @@ HANDLE GAM_fn_hGetHandleOfWindow(SDL_Window *p_stWindow)
                                           SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 }
 
+SDL_Window *GAM_fn_p_stGetWindowOfHandle(HWND hWnd)
+{
+    SDL_Window **d_p_stWindows;
+    SDL_Window *p_stFound = NULL;
+    int iNbWindows = 0;
+    int i;
+
+    d_p_stWindows = SDL_GetWindows(&iNbWindows);
+    if ( d_p_stWindows == NULL )
+    {
+        return NULL;
+    }
+    for ( i = 0 ; i < iNbWindows ; i++ )
+    {
+        if ( SDL_GetPointerProperty(SDL_GetWindowProperties(d_p_stWindows[i]),
+                                    SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL) == (void *)hWnd )
+        {
+            p_stFound = d_p_stWindows[i];
+            break;
+        }
+    }
+    SDL_free(d_p_stWindows);
+    return p_stFound;
+}
+
 /* A fullscreen driver may have made the window a popup (GOG's OpenGL driver does). SDL is told:
    it puts its own style back when the window leaves the minimized state, and the game would
    return in a captioned window. */
@@ -124,6 +150,11 @@ int GAM_fn_bIsSecondGame(void)
 {
     CreateMutexA(NULL, TRUE, "RAYMAN2EXE");
     return GetLastError() == ERROR_ALREADY_EXISTS;
+}
+
+void GAM_fn_vShellExecute(const char *szFile)
+{
+    ShellExecuteA(NULL, NULL, szFile, NULL, NULL, 0);
 }
 
 void GAM_fn_vInitSystem(void)

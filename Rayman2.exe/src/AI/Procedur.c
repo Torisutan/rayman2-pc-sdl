@@ -82,9 +82,7 @@ tdstNodeInterpret *__cdecl fn_p_stAddHitPointsMax( HIE_tdxHandleToSuperObject p_
 tdstNodeInterpret *__cdecl fn_p_stSubHitPointsMax( HIE_tdxHandleToSuperObject p_SuperObjPerso, tdstNodeInterpret *p_stTree, tdstEngineObject *p_stObject);
 
 #include "cpa_std.h"
-#if defined(WIN32)
-#include <shellapi.h>
-#endif /* WIN32 */
+#include "GAM/GAM_system.h"
 
 #include "AI/List.h"
 #include "HIE/HieSpObj.h"
@@ -5791,7 +5789,6 @@ tdstNodeInterpret *__cdecl fn_p_stMiscProtectProcedure(
     return p_stTree;
 }
 
-#if defined(WIN32)   /* elsewhere the procedure table takes fn_p_stNoneProcedure (AI/ConvProc.c) */
 tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
     HIE_tdstSuperObject *p_SuperObjPerso, tdstNodeInterpret *p_stTree)
 {
@@ -5805,10 +5802,9 @@ tdstNodeInterpret *__cdecl fn_p_stShellExecuteProcedure(
     }
     M_EvalNextParameter(&stParam);
     szFile = fn_szGetStringFromTextOrStringParam(&stParam);
-    ShellExecuteA(NULL, NULL, szFile, NULL, NULL, 0);
+    GAM_fn_vShellExecute(szFile);
     return(p_stTree);
 }
-#endif /* WIN32 */
 
 /* 0x00470270 */
 tdstNodeInterpret *__cdecl fn_p_stTextSuperImposed(

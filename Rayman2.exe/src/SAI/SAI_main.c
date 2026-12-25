@@ -22,9 +22,6 @@ void __cdecl SAI_fn_vFirstInit(void)
     /* 0x403290 */
     Mmg_fn_cCheckAlignmentValidity();
 
-#ifdef _DEBUG
-    SAI_g_stInternalStructure . ulNumberOfEntries = 0;
-#endif
     SAI_g_stInternalStructure . p_stFirstEntry = NULL;
     SAI_g_stInternalStructure . p_stLastEntry = NULL;
 }

@@ -41,9 +41,6 @@
 typedef struct tdstLastErrorInfo_{
         unsigned short uwLastErr;
         unsigned char ucLastFailedModuleId;
-        #ifdef __DEBUG_ERROR__
-        long lDebugData;
-        #endif
         unsigned long ulChannelId;
 }tdstLastErrorInfo;
 

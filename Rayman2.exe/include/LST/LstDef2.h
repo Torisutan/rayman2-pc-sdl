@@ -1,17 +1,9 @@
 #ifndef __LSTDEF2_H__
 #define __LSTDEF2_H__
 
-#if defined(_DEBUG)
-
-	#undef LST2_StaticIsOptimised
-	#undef LST2_StaticIsSemiOptimised
-	#undef LST2_StaticIsSingleLink
-#else
-
 	#undef LST2_StaticIsOptimised
 	#undef LST2_StaticIsSemiOptimised
 	#define LST2_StaticIsSingleLink
-#endif
 
 #define LST2_C_DynamicInvalid									        LST2_C_DoubleLinkInvalid
 #define LST2_M_DynamicAnchorTo(TypeElement)						LST2_M_AnchorTo(Dyn, TypeElement)

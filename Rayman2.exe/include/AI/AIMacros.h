@@ -10,16 +10,7 @@ void fn_vOnAIErm_M_UpdateLastError(unsigned short FatalErrorNum,char *szMsg);
 #define M_AIFatalErrorMsg(FatalErrorNum,szMsg) fn_vOnAIErm_M_UpdateLastError(FatalErrorNum,szMsg)
 #define M_AIFatalError(FatalErrorNum) M_AIFatalErrorMsg(FatalErrorNum,NULL)
 
-
-
-
-
-#define MODE_STATIC_MEM_FOR_AI
-#ifdef MODE_STATIC_MEM_FOR_AI
   #define M_AIChooseMemoryBlock() Mmg_M_SetModeAlloc4Ch(AI,(unsigned char)AI_g_ucMemoryBlockUsed,C_ucMmgDefaultChannel)
-#else
-  #define M_AIChooseMemoryBlock() Mmg_M_SetModeAlloc4Ch(AI,E_ucDynamic,C_ucMmgDefaultChannel)
-#endif
 
 /* 0x00480FE0 */
 void __cdecl fn_vErrorOnAIAlloc(void);

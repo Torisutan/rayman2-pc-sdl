@@ -61,9 +61,6 @@ typedef SAI_tdstListEntry *SAI_tdxHandleToListEntry;
 
 typedef struct SAI_tdstInternalStructure_
 {
-#ifdef _DEBUG
- unsigned long ulNumberOfEntries;
-#endif
  struct SAI_tdstListEntry_ * p_stFirstEntry;
  struct SAI_tdstListEntry_ * p_stLastEntry;
 

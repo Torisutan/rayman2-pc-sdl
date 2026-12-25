@@ -30,8 +30,6 @@ extern void POS_fn_vInitPosMemory(unsigned long _ulMemorySize);
 
 #define POS_M_GameFree		GEO_M_CPAFree
 
-#define USE_POS_MACROS
-#ifdef USE_POS_MACROS
 static __inline
 void
 POS_fn_vGetTransformMatrixCol0 (POS_tdxHandleToPosition _hMatrix ,
@@ -68,8 +66,6 @@ static __inline MTH3D_tdstMatrix *POS_fn_vGetTransformMatrixReadOnly(POS_tdxHand
 {
 	return &((_hMatrix)->stTransformMatrixPriv);
 }
-
-#endif
 
 static __inline
 void POS_fn_vCopyMatrix (POS_tdxHandleToPosition _hDst, POS_tdxHandleToPosition _hSrc)

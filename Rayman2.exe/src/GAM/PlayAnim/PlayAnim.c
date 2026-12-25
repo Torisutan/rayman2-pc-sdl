@@ -1069,19 +1069,10 @@ void __cdecl PLA_fn_vInitMatrixHeap(void)
 {
 	unsigned long i;
 
-
-#ifdef _DEBUG
-	for(i=0; i<__PLA_LIM_SUPOBJ_ALLOC__ + 1; i++)
-	{
-		POS_fn_vSetIdentityMatrix(&PLA_g_d_stMatrixHeap[i]);
-	}
-
-#else
 	for(i=0; i<__PLA_NB_MAX_SUPOBJ__ + 1; i++)
 	{
 		POS_fn_vSetIdentityMatrix(&PLA_g_d_stMatrixHeap[i]);
 	}
-#endif
 }
 
 /* 0x0040EF80 */
@@ -1089,20 +1080,7 @@ void __cdecl PLA_fn_vInitMatrixHeap(void)
 void __cdecl PLA_fn_vCreateMatrixHeap(void)
 {
 
-
-#ifdef _DEBUG
-
-
-
-	GEO_M_CPAMalloc(PLA_g_d_stMatrixHeap,GEO_tdxHandleToMatrix,sizeof(POS_tdstCompletePosition)*(__PLA_LIM_SUPOBJ_ALLOC__+1),E_uwGEONotEnoughtMemory);
-
-#else
-
-
-
 	GEO_M_CPAMalloc(PLA_g_d_stMatrixHeap,GEO_tdxHandleToMatrix,sizeof(POS_tdstCompletePosition)*(__PLA_NB_MAX_SUPOBJ__+1),E_uwGEONotEnoughtMemory);
-
-#endif
 
 }
 
@@ -1120,17 +1098,6 @@ void __cdecl PLA_fn_vInitSupObjHeap(void)
 	p_stSO = PLA_g_d_stSupObjHeap;
 	p_stSOStop = p_stSO + __PLA_LIM_SUPOBJ_ALLOC__ +1;
 
-#ifdef _DEBUG
-	memset(PLA_g_a_wStateOfSupObjHeap, 0, sizeof(short) * __PLA_LIM_SUPOBJ_ALLOC__);
-
-	p_stSOStop = p_stSO + __PLA_LIM_SUPOBJ_ALLOC__ +1;
-	while (p_stSO != p_stSOStop)
-	{
-		p_stSO->hLocalMatrix = p_stMatrix;
-		p_stMatrix++;
-		p_stSO++;
-	}
-#else
 	memset(PLA_g_a_wStateOfSupObjHeap, 0, sizeof(short) * __PLA_NB_MAX_SUPOBJ__);
 
 	p_stSOStop = p_stSO + __PLA_NB_MAX_SUPOBJ__ +1;
@@ -1140,7 +1107,6 @@ void __cdecl PLA_fn_vInitSupObjHeap(void)
 		p_stMatrix++;
 		p_stSO++;
 	}
-#endif
 
 	PLA_g_ulCurrentPosInSupObjHeap = 0L;
 	PLA_g_ulNbAllocInSupObjHeap = 0L;
@@ -1149,11 +1115,7 @@ void __cdecl PLA_fn_vInitSupObjHeap(void)
 /* 0x0040F0E0 */
 void __cdecl PLA_fn_vCreateSupObjHeap(void)
 {
-#ifdef _DEBUG
-	PLA_g_d_stSupObjHeap = HIE_fn_p_stCreateSuperObjectTab(__PLA_LIM_SUPOBJ_ALLOC__ + 1);
-#else
 	PLA_g_d_stSupObjHeap = HIE_fn_p_stCreateSuperObjectTab(__PLA_NB_MAX_SUPOBJ__ + 1);
-#endif
 	g_Randomhandle = 0;
 }
 
@@ -1189,26 +1151,6 @@ HIE_tdxHandleToSuperObject __cdecl PLA_fn_hFindNextFreeSupObj(void)
 
 	PLA_g_ulNbAllocInSupObjHeap ++;
 
-
-
-#ifdef _DEBUG
-
-	if (PLA_g_ulNbAllocInSupObjHeap >= __PLA_LIM_SUPOBJ_ALLOC__)
-	{
-
-		p_stSO_Child = HIE_fn_hGetElementFromSuperObjectTab(PLA_g_d_stSupObjHeap,__PLA_LIM_SUPOBJ_ALLOC__);
-	}
-	else
-	{
-		while( PLA_g_a_wStateOfSupObjHeap[PLA_g_ulCurrentPosInSupObjHeap] )
-		{
-			PLA_g_ulCurrentPosInSupObjHeap ++;
-			if (PLA_g_ulCurrentPosInSupObjHeap == __PLA_LIM_SUPOBJ_ALLOC__)
-				PLA_g_ulCurrentPosInSupObjHeap = 0L;
-		}
-
-
-#else
 	if (PLA_g_ulNbAllocInSupObjHeap >= __PLA_NB_MAX_SUPOBJ__)
 	{
 
@@ -1222,9 +1164,6 @@ HIE_tdxHandleToSuperObject __cdecl PLA_fn_hFindNextFreeSupObj(void)
 			if (PLA_g_ulCurrentPosInSupObjHeap == __PLA_NB_MAX_SUPOBJ__)
 				PLA_g_ulCurrentPosInSupObjHeap = 0L;
 		}
-#endif
-
-
 
 		PLA_g_a_wStateOfSupObjHeap[PLA_g_ulCurrentPosInSupObjHeap] = 1;
 
@@ -1259,20 +1198,6 @@ void __cdecl PLA_fn_vReleaseSuperObjectInHeap(HIE_tdxHandleToSuperObject _hSupOb
 {
 	long lPos;
 
-
-#ifdef _DEBUG
-
-
-	if (_hSupObj != HIE_fn_hGetElementFromSuperObjectTab(PLA_g_d_stSupObjHeap,__PLA_LIM_SUPOBJ_ALLOC__))
-	{
-		lPos = HIE_fn_hGetIndexFromSuperObjectTabAndElement(PLA_g_d_stSupObjHeap, _hSupObj);
-		assert(lPos >= 0 && lPos < __PLA_LIM_SUPOBJ_ALLOC__ && PLA_g_a_wStateOfSupObjHeap[lPos] != 0) ;
-		PLA_g_a_wStateOfSupObjHeap[lPos] = 0;
-	}
-
-
-#else
-
 	if (_hSupObj != HIE_fn_hGetElementFromSuperObjectTab(PLA_g_d_stSupObjHeap,__PLA_NB_MAX_SUPOBJ__))
 	{
 		lPos = HIE_fn_hGetIndexFromSuperObjectTabAndElement(PLA_g_d_stSupObjHeap, _hSupObj);
@@ -1280,9 +1205,6 @@ void __cdecl PLA_fn_vReleaseSuperObjectInHeap(HIE_tdxHandleToSuperObject _hSupOb
 
 		PLA_g_a_wStateOfSupObjHeap[lPos] = 0;
 	}
-
-#endif
-
 
 	PLA_g_ulNbAllocInSupObjHeap--;
 

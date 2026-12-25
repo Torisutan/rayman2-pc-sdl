@@ -45,8 +45,6 @@
                 }
 #endif /* WIDE_POINTERS */
 
-#define ModifMmgV5_1_0
-
 #define C_ulDefaultMaxNbDynamicMalloc (100000)
 
 #define E_ucDynamic (0xFF)
@@ -81,14 +79,10 @@ void __cdecl MMG_fn_vDeleteCriticalSection(void);
 #define Mmg_MLeaveCriticalSection() MMG_fn_vLeaveCriticalSection()
 #define Mmg_MDeleteCriticalSection() MMG_fn_vDeleteCriticalSection()
 
-#ifdef ModifMmgV5_1_0
 #define Mmg_M_InitMmg(ModuleName) Mmg_M_InitMmgV5_1_0(ModuleName, C_ulDefaultMaxNbDynamicMalloc)
-#endif
 #define Mmg_M_InitMmgV5_1_0(ModuleName, ulMaxNbDynamicMalloc) Mmg_fn_v_InitMmg(g_uc##ModuleName##ModuleId, E_uc##ModuleName##MaxBlocksNb, ulMaxNbDynamicMalloc)
 
-#ifdef ModifMmgV5_1_0
 #define Mmg_M_InitBlock(ModuleAbreviation, ucBlockId, ulSize) Mmg_M_InitBlockV5_1_0(ModuleAbreviation, ucBlockId, ulSize, C_ulDefaultMaxNbStaticMalloc)
-#endif
 #define Mmg_M_InitBlockV5_1_0(ModuleAbreviation, ucBlockId, ulSize, ulMaxNbStaticMalloc) Mmg_fn_vInitSpecificBlock (ucBlockId, g_uc##ModuleAbreviation##ModuleId, g_a_p_stMmgModuleBlocksInfo[g_uc##ModuleAbreviation##ModuleId], ulSize, ulMaxNbStaticMalloc, C_NoAlignement, C_BlockWithFreeFlag)
 
 #define Mmg_M_InitSpecificBlock(ModuleAbreviation, ucBlockId, ulSize, ulMaxNbStaticMalloc, ucAlignment, ucMode) Mmg_fn_vInitSpecificBlock (ucBlockId, g_uc##ModuleAbreviation##ModuleId, g_a_p_stMmgModuleBlocksInfo[g_uc##ModuleAbreviation##ModuleId], ulSize, ulMaxNbStaticMalloc, ucAlignment, ucMode)

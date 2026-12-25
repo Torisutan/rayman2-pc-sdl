@@ -119,10 +119,6 @@ typedef struct tdst3dData_
 	MTH3D_tdstVector			stSHWDeformationVector;
 	MTH_tdxReal					xSHWHeight;
 
-#if defined(_DEBUG)
-	long lZdxMask;
-#endif
-
 } tdst3dData;
 
 #define C_Section3dDataDescription                "3dData"
@@ -709,22 +705,6 @@ MTH_tdxReal	*fn_p_x3dDataGetSHWHeightFromSO(HIE_tdxHandleToSuperObject _hSO)
 {
 	return &(M_GetMSHandle(_hSO,3dData)->xSHWHeight);
 }
-
-#if defined(_DEBUG)
-
-static __inline
-long fn_l3dDataGetZdxMask(MS_tdxHandleTo3dData _h3dData)
-{
-	return _h3dData->lZdxMask;
-}
-
-static __inline
-void fn_v3dDataSetZdxMask(MS_tdxHandleTo3dData _h3dData,long _lState)
-{
-	_h3dData->lZdxMask = _lState;
-}
-
-#endif
 
 static __inline
 void fn_v3dDataSetDrawMask(MS_tdxHandleTo3dData _h3dData,long _lDrawMask)

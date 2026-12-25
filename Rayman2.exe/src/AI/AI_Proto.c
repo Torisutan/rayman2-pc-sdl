@@ -169,9 +169,7 @@ void __cdecl fn_vInitAILevelMemory(unsigned long ulSize)
 
 void fn_vFreeAILevelMemory(void)
 {
-#ifdef MODE_STATIC_MEM_FOR_AI
 	Mmg_M_FreeBlock(AI, E_ucAIBlockLevel);
-#endif
 }
 
 
@@ -179,9 +177,7 @@ void fn_vFreeAILevelMemory(void)
 
 void fn_vDeleteAILevelMemory(void)
 {
-#ifdef MODE_STATIC_MEM_FOR_AI
 	Mmg_M_DeleteBlock(AI, E_ucAIBlockLevel);
-#endif
 }
 
 

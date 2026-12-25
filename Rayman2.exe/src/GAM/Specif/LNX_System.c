@@ -124,6 +124,11 @@ HANDLE GAM_fn_hGetHandleOfWindow(SDL_Window *p_stWindow)
     return (HANDLE)p_stWindow;
 }
 
+SDL_Window *GAM_fn_p_stGetWindowOfHandle(HWND hWnd)
+{
+    return (SDL_Window *)hWnd;
+}
+
 /* the window's style is SDL's */
 void GAM_fn_vKeepWindowStyle(SDL_Window *p_stWindow)
 {
@@ -134,6 +139,18 @@ void GAM_fn_vKeepWindowStyle(SDL_Window *p_stWindow)
 int GAM_fn_bIsSecondGame(void)
 {
     return 0;
+}
+
+/* the files the menus open are Windows programs */
+void GAM_fn_vShellExecute(const char *szFile)
+{
+    (void)szFile;
+}
+
+/* milliseconds since SDL's start */
+unsigned long GetTickCount(void)
+{
+    return (unsigned long)SDL_GetTicks();
 }
 
 void GAM_fn_vInitSystem(void)

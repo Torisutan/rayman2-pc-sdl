@@ -822,12 +822,7 @@ static void fn_vFinish(void)
     if (gs_p_stRecord != NULL) {
         fclose(gs_p_stRecord);
     }
-#ifdef WIN32
-    ExitProcess(0);
-#else
-    /* the engine registers no atexit handler: as ExitProcess, plus a stream flush */
     exit(0);
-#endif /* WIN32 */
 }
 
 /* The request GAM_fn_vAskToChangeLevel makes, for gs_szLevel. */

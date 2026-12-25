@@ -10,21 +10,11 @@
 #define M_ARRAY_TYPE(array)			((array)->eType)
 #define M_ARRAY_SIZE(array)			((array)->ucMaxSize)
 
-#define OPTIMIZED_ARRAY
-
-#if defined(OPTIMIZED_ARRAY)
   #define ARRAY_FACTOR 3
   #define C_TypeOfArrayElement	    tduGetSetParamForNode
   #define C_SizeOfArrayElement	    (sizeof(C_TypeOfArrayElement))
   #define M_ARRAY_ELEMENT(array,n)	(&((array)->d_ArrayElement[(M_ARRAY_TYPE(array)==eDsgVarType_Vector)?ARRAY_FACTOR*n:n]))
   #define M_ARRAY_CLEAR(array)      memset(&((array)->d_ArrayElement[0]),0, (M_ARRAY_TYPE(array)==eDsgVarType_Vector) ? ARRAY_FACTOR*M_ARRAY_SIZE(array)*C_SizeOfArrayElement : M_ARRAY_SIZE(array)*C_SizeOfArrayElement)
-
-#else
-  #define C_TypeOfArrayElement	tduGetSetParam
-  #define C_SizeOfArrayElement	(sizeof(C_TypeOfArrayElement))
-  #define M_ARRAY_ELEMENT(array,n)	(&((array)->d_ArrayElement[n]))
-  #define M_ARRAY_CLEAR(array)  memset(M_ARRAY_ELEMENT(array,0),0, M_ARRAY_SIZE(array)*C_SizeOfArrayElement)
-#endif
 
 #define M_ARRAY_COPY(pstDest,pstSource)				\
 {	M_ARRAY_SIZE (pstDest) = M_ARRAY_SIZE (pstSource);	\

@@ -16,10 +16,6 @@ extern void HUD_SetPlayerHealth(MTH_tdxReal xHealth, MTH_tdxReal xHealthMax, MTH
 extern void HUD_SetPlayerBreath(MTH_tdxReal xBreath, MTH_tdxReal xTransparency);
 extern void HUD_SetEnemyHealth(MTH_tdxReal xHealth, MTH_tdxReal xTransparency, int iIconIndex);
 
-#if defined (WIN32) && defined(_DEBUG)
-	extern void fn_RecupInfoTrameSecteur(void);
-#endif
-
 unsigned int fn_uiEngineMainLoop(void);
 
 #endif

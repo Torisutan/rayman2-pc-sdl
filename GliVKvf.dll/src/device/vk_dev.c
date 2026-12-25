@@ -20,6 +20,7 @@
   names, else the first discrete one, else the first.
  ----------------------------------------------------------------------------------------
  */
+#include "GAM/GAM_system.h"
 #include "GliVKvf/GliVKvf.h"
 #include "PRF.h"
 
@@ -48,42 +49,6 @@ char             GLI_g_szVKDeviceName[256];
 
 static long gs_bInstanceTried = 0;      /* the instance is made once, or never */
 static VkPhysicalDeviceMemoryProperties gs_stMemory;
-
-/*
- ----------------------------------------------------------------------------------------
-  Description : the SDL window behind the engine's window handle. On Windows the engine
-                hands the window's real HWND; elsewhere GAM/sdl_main.c puts the SDL window
-                itself in the HWND (as the original's console types headers declare it).
- ----------------------------------------------------------------------------------------
- */
-static SDL_Window *fn_p_stGetSDLWindow(HWND hWnd)
-{
-#ifdef WIN32
-    SDL_Window **d_p_stWindows;
-    SDL_Window *p_stFound = NULL;
-    int iNbWindows = 0;
-    int i;
-
-    d_p_stWindows = SDL_GetWindows(&iNbWindows);
-    if ( d_p_stWindows == NULL )
-    {
-        return NULL;
-    }
-    for ( i = 0 ; i < iNbWindows ; i++ )
-    {
-        if ( SDL_GetPointerProperty(SDL_GetWindowProperties(d_p_stWindows[i]),
-                                    SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL) == (void *)hWnd )
-        {
-            p_stFound = d_p_stWindows[i];
-            break;
-        }
-    }
-    SDL_free(d_p_stWindows);
-    return p_stFound;
-#else
-    return (SDL_Window *)hWnd;
-#endif /* WIN32 */
-}
 
 /*
  ----------------------------------------------------------------------------------------
@@ -403,7 +368,7 @@ long __cdecl GLI_fn_bCreateVKDevice(HWND hWnd)
     {
         return 1;
     }
-    GLI_VK_g_p_stSDLWindow = fn_p_stGetSDLWindow(hWnd);
+    GLI_VK_g_p_stSDLWindow = GAM_fn_p_stGetWindowOfHandle(hWnd);
     if ( GLI_VK_g_p_stSDLWindow == NULL )
     {
         SDL_SetError("no SDL window for the engine's window");

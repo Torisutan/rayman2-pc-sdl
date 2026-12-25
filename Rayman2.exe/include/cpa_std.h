@@ -18,6 +18,8 @@
 #include "TMR/Specif/u_define.h"
 #include "LDR/Specif/u_types.h"
 #include "LDR/Specif/u_script.h"
+/* milliseconds since the start (GAM/Specif/LNX_System.c) */
+unsigned long GetTickCount(void);
 #endif /* WIN32 */
 
 #include <stdio.h>

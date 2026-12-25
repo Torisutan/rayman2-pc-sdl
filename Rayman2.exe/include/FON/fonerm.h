@@ -14,12 +14,8 @@
 #define EXTERN
 #endif
 
-#define __FATAL_ERR_FON__
-#define __WARNING1_ERR_FON__
-
 enum e_uwFONErrNumber{
 	E_uwFONFatalErr,
-#ifdef __FATAL_ERR_FON__
 
  E_uwFONFatalNotAFatalError,
  E_uwFONWarningErrorIsNotAWarningError,
@@ -29,9 +25,7 @@ enum e_uwFONErrNumber{
  E_uwFONNotEnoughStringSpace,
  E_uwFontScriptBadNumberOfArg,
  E_uwTooManyCharactersInFont,
-#endif
 	E_uwFONStartOfWarning,
-#ifdef __WARNING1_ERR_FON__
  E_uwFONUnknownLetter,
  E_uwFONUnknownFON,
  E_uwFONUnknownFont,
@@ -39,7 +33,6 @@ enum e_uwFONErrNumber{
  E_uwFONTooManyCharacterInFont,
 
  E_uwFONWarningShouldNotHappen,
-#endif
 	E_uwFONErrNumber
 };
 
