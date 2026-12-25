@@ -586,7 +586,6 @@ void POS_fn_vGetTranslationVector(POS_tdxHandleToPosition _hMatrix, MTH3D_tdstVe
 }
 
 MTH_tdxReal POS_fn_xGetMaxScale(POS_tdxHandleToPosition _hMatrix)
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 /* The retail code's precision (MTH/MTH_def.h; docs/DEVIATIONS.md 82): the retail compiler keeps
  * the first column's square length on the x87 stack (53 bits) and stores the two others to float
  * locals, each rounded once; the larger value goes unrounded into the square root, which is
@@ -611,28 +610,9 @@ MTH_tdxReal POS_fn_xGetMaxScale(POS_tdxHandleToPosition _hMatrix)
 	dRet = MTH_M_xMax(dRet, (double)xL3);
 	return (MTH_tdxReal)sqrt(dRet);
 }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-{
-
-	MTH_tdxReal xRet;
-	MTH_tdxReal xL1,xL2,xL3;
-
-	if ( _hMatrix->ulType <= POS_C_ulRotationMatrixFlag )
-		return MTH_C_ONE;
-
-	xL1 = MTH3D_M_xSqrVector(&_hMatrix->stTransformMatrixPriv.stCol_0);
-	xL2 = MTH3D_M_xSqrVector(&_hMatrix->stTransformMatrixPriv.stCol_1);
-	xL3 = MTH3D_M_xSqrVector(&_hMatrix->stTransformMatrixPriv.stCol_2);
-	xRet = MTH_M_xMax(xL1, xL2);
-	xRet = MTH_M_xMax(xRet, xL3);
-	xRet = MTH_M_xSqrt(xRet);
-	return xRet;
-}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 void POS_fn_vQuatToMat(MTH3D_tdstMatrix *_p_stMatrix,
                        MTH_tdxReal _xX, MTH_tdxReal _xY, MTH_tdxReal _xZ, MTH_tdxReal _xW)
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 /* The retail code's precision (MTH/MTH_def.h; docs/DEVIATIONS.md 36): the retail compiler keeps
  * xWx, and xXy, xXz, xYz for one element each, on the x87 stack at 53 bits and stores the other
  * products to float locals; sums and differences at 53 bits, rounded at each element's store. */
@@ -666,35 +646,3 @@ void POS_fn_vQuatToMat(MTH3D_tdstMatrix *_p_stMatrix,
 	(_p_stMatrix->stCol_1).xZ = (MTH_tdxReal)( (double)(MTH_tdxReal)dYz - dWx );
 	(_p_stMatrix->stCol_2).xZ = (MTH_tdxReal)( 1.0 - ( (double)xYy + xXx ) );
 }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-{
-
-	MTH_tdxReal xXs,xYs,xZs,xWx,xWy,xWz,xXx,xXy,xXz,xYy,xYz,xZz;
-
-	xXs = MTH_M_xAdd(_xX,_xX);
-	xYs = MTH_M_xAdd(_xY,_xY);
-	xZs = MTH_M_xAdd(_xZ,_xZ);
-
-	xWx = MTH_M_xMul(_xW,xXs);
-	xWy = MTH_M_xMul(_xW,xYs);
-	xWz = MTH_M_xMul(_xW,xZs);
-	xXx = MTH_M_xMul(_xX,xXs);
-	xXy = MTH_M_xMul(_xX,xYs);
-	xXz = MTH_M_xMul(_xX,xZs);
-	xYy = MTH_M_xMul(_xY,xYs);
-	xYz = MTH_M_xMul(_xY,xZs);
-	xZz = MTH_M_xMul(_xZ,xZs);
-
-	(_p_stMatrix->stCol_0).xX =MTH_M_xSub(MTH_C_ONE,MTH_M_xAdd(xYy,xZz));
-	(_p_stMatrix->stCol_1).xX =MTH_M_xAdd(xXy,xWz);
-	(_p_stMatrix->stCol_2).xX =MTH_M_xSub(xXz,xWy);
-
-	(_p_stMatrix->stCol_0).xY =MTH_M_xSub(xXy,xWz);
-	(_p_stMatrix->stCol_1).xY =MTH_M_xSub(MTH_C_ONE,MTH_M_xAdd(xXx,xZz));
-	(_p_stMatrix->stCol_2).xY =MTH_M_xAdd(xYz,xWx);
-
-	(_p_stMatrix->stCol_0).xZ =MTH_M_xAdd(xXz,xWy);
-	(_p_stMatrix->stCol_1).xZ =MTH_M_xSub(xYz,xWx);
-	(_p_stMatrix->stCol_2).xZ =MTH_M_xSub(MTH_C_ONE,MTH_M_xAdd(xXx,xYy));
-}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */

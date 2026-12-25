@@ -2008,11 +2008,6 @@ its condition.
 | `USE_GLI_VK` | renderer | the Vulkan driver linked in beside the OpenGL one (`GLI_DllFile=GliVK`; CMake `R2_GLI_VK`); OpenGL is always there |
 | `USE_GLI_GX2` | renderer | Wii U driver linked in (`GliGX2`) |
 | `USE_GLI_GU` | renderer | PSP driver linked in (`GliGU`) |
-| `OPTIMIZED_FOR_PC_FLOATS_WITH_ASM` | feature | MTH asm branch: 32-bit x86 MSVC / clang-cl only, not with `WIN64` |
-| `OPTIMIZED_FOR_PC_FLOATS` | feature | MTH C branch: every other target (Phase 2) |
-| `MTH_C_DEV` | MTH target | set in `MTH/MTH_def.h` beside the original's `MTH_PC_DEV`/`MTH_U64_DEV`/`MTH_NITRO_DEV` when `WIN64`, `LINUX`, `OSX`, `PSP` or `WIIU` is defined: `OPTIMIZED_FOR_PC_FLOATS` without `..._WITH_ASM` (Phase 4 "MTH target selection") |
-| `OPTIMIZED_FOR_PC_FLOATS_LIKE_X87` | MTH precision | set in `MTH/MTH_def.h` for `MTH_PC_DEV` and `MTH_C_DEV` on every compiler but the retail ones (`_MSC_VER` above 1200 or not MSVC): shared forms whose retail code keeps every intermediate on the x87 stack compute them in `double` (Phase 2 "modern build regression reference", amendment) |
-| `NO_ASSEMBLY_IN_AI`, `NO_ASSEMBLY_IN_SNA` | feature | set by `MTH_C_DEV` in `MTH/MTH_def.h` beside the original's `NO_ASSEMBLY_IN_GLI` (which its non-PC targets set and `GLI` tests): the module's C form instead of its x86 inline assembly (`AI/FuncRay2.c` CPU counter, `MMG/Specif/PC_SNA.c` debugger stop; `GLI/timer_sub2.c` defines the counter AI's C form reads under `NO_ASSEMBLY_IN_AI`); the PC asm stays the `#else` |
 | `RAYMAN2_WIDE_LEVELS` | fork | level data read at the retail layout for wide pointers ("64-bit data"): always on for the 64-bit targets, their only load path; on 32-bit x86 the CMake option `R2_WIDE_LEVELS` (off) |
 
 - New code goes beside the original branch. Fence by what the code depends on: Win32-only code

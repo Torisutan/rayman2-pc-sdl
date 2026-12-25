@@ -1,4 +1,3 @@
-#include "MTH/MTH_def.h" /* target selection: NO_ASSEMBLY_IN_AI */
 #include "acp_base.h"
 #include "ERM/CpaError.h"
 

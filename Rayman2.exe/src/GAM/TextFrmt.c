@@ -34,16 +34,11 @@ static const unsigned long TFMT_C_xEpsilon_bits  = 0x38D1B717u;
 #define TFMT_C_xOne                   (1.0f)
 #define TFMT_C_xHalf                  (0.5f)
 #define TFMT_C_xEpsilon               (*(const float *)&TFMT_C_xEpsilon_bits)
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 /* the retail compiler divides by the constant 1000 as a product by its float inverse 0.001,
  * and keeps that product on the x87 stack (53 bits) for a further factor: rounded once, at the
  * store (MTH/MTH_def.h; docs/DEVIATIONS.md 85) */
 #define TFMT_M_xThousandthsToReal(_lValue)       ((MTH_tdxReal)( (double)(_lValue) * TFMT_C_xMmToUnit ))
 #define TFMT_M_xMulThousandths(_xFactor, _lValue) ((MTH_tdxReal)( (double)(_lValue) * TFMT_C_xMmToUnit * (_xFactor) ))
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-#define TFMT_M_xThousandthsToReal(_lValue)       MTH_M_xDiv(MTH_M_xLongToReal(_lValue), MTH_M_xLongToReal(1000))
-#define TFMT_M_xMulThousandths(_xFactor, _lValue) MTH_M_xMul((_xFactor), TFMT_M_xThousandthsToReal(_lValue))
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 /* 0x004FF940 */
 MTH_tdxReal TFMT_ga_fLetterSpacing[TFMT_MAX_WIDTHTABLEELMENT] ;
 
@@ -512,7 +507,6 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, tdstTfmtStatus *p_stS
                     xZoom = MTH_C_ONE;
             }
             lNbChar++;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             /* the retail compiler adds the product from the x87 stack (53 bits): the sum is
              * rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 85) */
             if (p_stStatus->xCharWidth)
@@ -524,17 +518,6 @@ void __cdecl TEXT_vComputeLengthOgString(char *p_szString, tdstTfmtStatus *p_stS
                 unsigned char ucTemp = fn_ucToTableElement(*p_szString);
                 p_stStatus->xScreenWidth = (MTH_tdxReal)( (double)xZoom * GetLetterSpacing(ucTemp) + p_stStatus->xScreenWidth );
             }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            if (p_stStatus->xCharWidth)
-            {
-                p_stStatus->xScreenWidth += MTH_M_xMul(xZoom, p_stStatus->xCharWidth);
-            }
-            else
-            {
-                unsigned char ucTemp = fn_ucToTableElement(*p_szString);
-                p_stStatus->xScreenWidth += MTH_M_xMul(xZoom, GetLetterSpacing(ucTemp));
-            }
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             p_szString++;
         }
     }

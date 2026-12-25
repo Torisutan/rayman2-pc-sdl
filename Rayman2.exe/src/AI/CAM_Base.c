@@ -348,11 +348,7 @@ char CAM_fn_cDynChangeTheta(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector 
 	MTH3D_tdstVector		stMove, stRef, stSightAxis;
 	MTH3D_tdstVector		stNormal;
 	MTH_tdxReal				xAngle, xThetaAngle;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	double					dAngle;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	MTH_tdxReal				xCos;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	if(!CAM_fn_bPersoOnFace(_p_stStruct->hCineinfoWork->hSuperObjectTargeted, &stNormal))
 		return 0;
@@ -363,7 +359,6 @@ char CAM_fn_cDynChangeTheta(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector 
 
 	MTH3D_M_vSetVectorElements(&stRef, MTH_C_ZERO, MTH_C_ZERO, MTH_C_ONE);
 	xAngle = CAM_fn_xComputeRotation(&stRef, &stMove, NULL);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps the angle minus pi/2, the cosine, their product and the
 	 * difference with theta on the x87 stack (53 bits): the new theta is rounded once, at its
 	 * store, and the comparison of the magnitudes uses the product rounded to float
@@ -393,37 +388,6 @@ char CAM_fn_cDynChangeTheta(CAM_tdstUpdateCamera *_p_stStruct, MTH3D_tdstVector 
 
 	_p_stStruct->hCineinfoWork->xAngleTheta = (MTH_tdxReal)( xThetaAngle + dAngle );
 	return 1;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	xAngle = MTH_M_xSub(xAngle, MTH_C_PiBy2);
-
-	MTH3D_M_vSubVector(&stRef, &_p_stStruct->stTargetedPersoPos, _p_stTestedPos);
-	MTH3D_M_vNormalizeVector(&stRef, &stRef);
-	xCos = MTH3D_M_xDotProductVector(&stRef, &stMove);
-	xAngle = MTH_M_xMul(xAngle, xCos);
-
-	if(_p_stStruct->hCineinfo->ucPerIAFlags & C_PerIAFlags_VisibilityCopied)
-		xThetaAngle = _p_stStruct->hCineinfoVisibility->xAngleTheta;
-	else
-
-		xThetaAngle = _p_stStruct->hCineinfoWork->xAngleTheta;
-
-	if(MTH_M_bLess(MTH_M_xMul(xThetaAngle, xAngle), MTH_C_ZERO))
-	{
-		xAngle = xAngle;
-	}
-	else if (MTH_M_bLessEqual(MTH_M_xAbs(xThetaAngle), MTH_M_xAbs(xAngle)))
-	{
-		xAngle = MTH_M_xSub(xAngle, xThetaAngle);
-	}
-	else
-	{
-		xAngle = MTH_C_ZERO;
-		return 0;
-	}
-
-	_p_stStruct->hCineinfoWork->xAngleTheta = MTH_M_xAdd(xThetaAngle, xAngle);
-	return 1;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 void CAM_fn_vTakeCareOfCameraAltitude(MS_tdxHandleToCineinfo _hCineinfo, MTH3D_tdstVector *_p_stNewCameraPosition)
@@ -563,7 +527,6 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 		if(!(_p_stStruct->hCineinfoWork->uwDNMFlags & DNM_CAM_C_NoLinearParsing))
 		{
 			MTH3D_M_vSubVector(&stTempVector, &_p_stStruct->stWantedCameraPos, &_p_stStruct->stCurrentCameraPos);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 			/* the retail compiler keeps each norm on the x87 stack (53 bits) through its product
 			 * with the factor and rounds the product once, at its store (MTH/MTH_def.h;
 			 * docs/DEVIATIONS.md 55); xNorm2 holds the product, as the retail stack slot does */
@@ -575,18 +538,6 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 			xNorm2 = (MTH_tdxReal)MTH_M_xMul(MTH3D_M_xNormVector(&stTempVector), CAM_C_xDynSpeed_LinearMulPerso);
 			if(MTH_M_bLess(xNorm, xNorm2))
 				xNorm = xNorm2;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-			xNorm = MTH3D_M_xNormVector(&stTempVector);
-
-			xNorm = MTH_M_xMul(xNorm, CAM_C_xDynSpeed_LinearFactNorm);
-			if(MTH_M_bGreater(xNorm, CAM_C_xDynSpeed_LinearMax))
-				xNorm = CAM_C_xDynSpeed_LinearMax;
-
-			CAM_fn_bPersoIsMoving(_p_stStruct, &stTempVector);
-			xNorm2 = MTH3D_M_xNormVector(&stTempVector);
-			if(MTH_M_bLess(xNorm, MTH_M_xMul(xNorm2, CAM_C_xDynSpeed_LinearMulPerso)))
-				xNorm = MTH_M_xMul(xNorm2, CAM_C_xDynSpeed_LinearMulPerso);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		}
 		_p_stStruct->stCptPos.xLinearSpeed = xNorm;
 
@@ -601,19 +552,12 @@ void CAM_fn_vComputeSpeed(CAM_tdstUpdateCamera *_p_stStruct)
 				MTH3D_M_vSubVector(&stTempVector1, &_p_stStruct->stTargetedPersoPos, &_p_stStruct->stWantedCameraPos);
 				if (!MTH3D_M_bIsNullVector(&stTempVector1))
 					MTH3D_M_vNormalizeVector(&stTempVector1, &stTempVector1);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 				/* the retail compiler multiplies the unrounded angle (x87 stack) by the factor and
 				 * rounds the product once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 68) */
 				xNorm = (MTH_tdxReal)( CAM_fn_dComputeRotation(&stTempVector, &stTempVector1, NULL) * CAM_C_xDynSpeed_AngularFactNorm );
 			}
 			else
 				xNorm = MTH_M_xMul(xNorm, CAM_C_xDynSpeed_AngularFactNorm);
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-				xNorm = CAM_fn_xComputeRotation(&stTempVector, &stTempVector1, NULL);
-			}
-
-			xNorm = MTH_M_xMul(xNorm, CAM_C_xDynSpeed_AngularFactNorm);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 			if(MTH_M_bGreater(xNorm, CAM_C_xDynSpeed_AngularMax))
 				xNorm = CAM_C_xDynSpeed_AngularMax;
 

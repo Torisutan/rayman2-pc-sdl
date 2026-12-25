@@ -364,7 +364,6 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( struct DNM_stDynamics *p_stDynamic, H
 
 						xV = xVExtrem;
 					}
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 					/* the retail compiler keeps the dot product xU on the x87 stack (53 bits) for its
 					 * product by stU: each component rounds once (MTH/MTH_def.h; docs/DEVIATIONS.md 84) */
 					{
@@ -375,10 +374,6 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( struct DNM_stDynamics *p_stDynamic, H
 						stResultantVector.xY = (MTH_tdxReal)(dU * stU.xY);
 						stResultantVector.xZ = (MTH_tdxReal)(dU * stU.xZ);
 					}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-					MTH3D_M_vMulScalarVector ( &stResultantVector, xU, &stU );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 					MTH3D_M_vMulScalarVector ( &stVector, xV, &stV );
 					MTH3D_M_vAddVector ( &stResultantVector, &stResultantVector, &stVector );
 					MTH3D_M_vMulScalarVector ( &stVector, xN, &stN );
@@ -417,7 +412,6 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( struct DNM_stDynamics *p_stDynamic, H
 			bWaterBlock = TRUE;
 		}
 	}
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps 1 - rate on the x87 stack (53 bits) for its products by the
 	 * resultant, then the norm and its inverse for the clamp to the zone radius: each component
 	 * is rounded once per store (MTH/MTH_def.h; docs/DEVIATIONS.md 88) */
@@ -444,22 +438,6 @@ void __cdecl MEC_fn_vCollideBaseMechanic ( struct DNM_stDynamics *p_stDynamic, H
 			stVector.xZ = (MTH_tdxReal)(dInvNorm * stVector.xZ * DNM_M_xObstacleGetZoneRadius(p_stObstacle));
 		}
 	}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-	if (MTH_M_bGreaterEqual (xRate, MTH_C_ZERO))
-		xOneMinusRate = MTH_M_xSub (MTH_C_ONE,xRate);
-	else
-
-			xOneMinusRate = MTH_C_ZERO;
-
-	MTH3D_M_vMulScalarVector (&stVector, xOneMinusRate,&stResultantVector);
-
-	if ( MTH_M_bGreater ( MTH3D_M_xNormVector(&stVector), DNM_M_xObstacleGetZoneRadius(p_stObstacle) ) )
-	{
-		MTH3D_M_vNormalizeVector ( &stVector, &stVector );
-		MTH3D_M_vMulScalarVector ( &stVector, DNM_M_xObstacleGetZoneRadius(p_stObstacle), &stVector );
-	}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	if (bWaterBlock)
 	{
@@ -530,7 +508,6 @@ void __cdecl MEC_fn_vWallObstacleManagement
 
 	MTH3D_M_vNormalizeVector (&stDirection,&stDirection);
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps the dot product, the factor and the last component of the result
 	 * on the x87 stack (53 bits): the factor is never rounded, the norm of the result squares the
 	 * unrounded z; in the angle limit the normalized move keeps its components unrounded, x
@@ -583,29 +560,6 @@ void __cdecl MEC_fn_vWallObstacleManagement
 		stWallNormalAdjust.xZ = (MTH_tdxReal)( dAdjust * pstWallNormal->xZ );
 		(void)stVector; (void)xFactor;
 	}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	xDotProd1 = MTH3D_M_xDotProductVector (&stDirection, pstMove);
-
-	if (bAngleLimit && (g_lCallCounter==1))
-	{
-		if (!MEC_fn_bIsNullVector(pstMove))
-		{	MTH3D_M_vNormalizeVector (&stVector,pstMove);	}
-		else
-			MTH3D_M_vNullVector(&stVector);
-
-		xDotProd2 = MTH_M_xNeg(MTH3D_M_xDotProductVector (&stVector,pstWallNormal));
-
-		xFactor = MTH_M_xMul(MTH3D_M_xNormVector(pstMove),MTH_M_xSign(xDotProd1));
-		if (MTH_M_bGreater(xDotProd2,C_xDNM_CLIMB_COS_ANGLE_LIMIT))
-			xFactor = MTH_M_xMul ( xFactor, MTH_M_xDiv(MTH_M_xSub(MTH_C_ONE,xDotProd2),MTH_M_xSub(MTH_C_ONE,C_xDNM_CLIMB_COS_ANGLE_LIMIT)) );
-	}
-	else
-		xFactor = xDotProd1;
-
-	MTH3D_M_vMulScalarVector ( pstResultMove, xFactor, &stDirection);
-
-	MTH3D_M_vMulScalarVector ( &stWallNormalAdjust, MTH_M_xMul(MTH3D_M_xNormVector(pstResultMove),MTH_M_xConstFloatToReal(0.01f)), pstWallNormal );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	MTH3D_M_vAddVector ( pstResultMove, pstResultMove, &stWallNormalAdjust );
 
 	MTH3D_M_vAddVector ( p_stCurrentTranslation, p_stCurrentTranslation, pstResultMove);
@@ -1400,7 +1354,6 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 			p_stNormal = &stVertical;
 		}
 	}
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps the dot product on the x87 stack (53 bits): only its products
 	 * by the normal are rounded, at their store (MTH/MTH_def.h; docs/DEVIATIONS.md 66) */
 	{
@@ -1411,11 +1364,6 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 		stNormalMove.xY = (MTH_tdxReal)(dDotProduct * p_stNormal->xY);
 		stNormalMove.xZ = (MTH_tdxReal)(dDotProduct * p_stNormal->xZ);
 	}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-	xDotProduct = MTH3D_M_xDotProductVector (&stMove,p_stNormal);
-	MTH3D_M_vMulScalarVector (&stNormalMove,xDotProduct,p_stNormal);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	MTH3D_M_vSubVector (&stTangentMove,&stMove,&stNormalMove);
 
 	xNormTangentMove = MTH3D_M_xNormVector(&stTangentMove);
@@ -1439,7 +1387,6 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 	if (DNM_M_bDynamicsIsComplexSize(p_stDynamic) && MEC_fn_bIsPlatform(p_stDynamic))
 	{
 		MTH3D_M_vSubVector (&stAbsoluteTangentMove,p_stCurrentTranslation,POS_fn_p_stGetTranslationVector(DNM_M_p_stDynamicsGetAbsolutePreviousMatrix(p_stDynamic)));
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 		/* x87 stack, as above (docs/DEVIATIONS.md 66) */
 		{
 			double dDotProduct = (double)stAbsoluteTangentMove.xX * p_stNormal->xX + (double)stAbsoluteTangentMove.xY * p_stNormal->xY
@@ -1449,10 +1396,6 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 			stVector.xY = (MTH_tdxReal)(dDotProduct * p_stNormal->xY);
 			stVector.xZ = (MTH_tdxReal)(dDotProduct * p_stNormal->xZ);
 		}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-		xDotProduct = MTH3D_M_xDotProductVector (&stAbsoluteTangentMove,p_stNormal);
-		MTH3D_M_vMulScalarVector (&stVector,xDotProduct,p_stNormal);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 		MTH3D_M_vSubVector (&stAbsoluteTangentMove,&stAbsoluteTangentMove,&stVector);
 	}
 	else
@@ -1594,7 +1537,6 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 					if (MEC_fn_bWallObstacle (p_stDynamic,p_stTmpObstacle))
 					{
 						MTH3D_M_vSubVector ( &stVector, DNM_M_p_stObstacleGetContact(p_stTmpObstacle), p_stPreviousTranslation );
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 						/* the retail compiler compares the square distance on the x87 stack (53 bits)
 						 * with the stored (rounded) nearest one and rounds it only at the store: of two walls
 						 * at the same contact the later one can win (MTH/MTH_def.h; docs/DEVIATIONS.md 42) */
@@ -1609,17 +1551,6 @@ void __cdecl MEC_fn_vGroundObstacleManagement ( struct DNM_stDynamics *p_stDynam
 								xWallDistance = (MTH_tdxReal)dWallDistance;
 							}
 						}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-						xTmpReal = MTH_M_xAdd ( MTH_M_xSqr(MTH3D_M_xGetXofVector(&stVector)),MTH_M_xSqr(MTH3D_M_xGetYofVector(&stVector)) );
-
-						if (MTH_M_bLess(xTmpReal,xWallDistance))
-						{
-							p_stWallObstacle = p_stTmpObstacle;
-							lObstacleCounter = lCounter;
-							xWallDistance = xTmpReal;
-						}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 					}
 					else
 					{

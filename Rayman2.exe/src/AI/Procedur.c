@@ -2472,14 +2472,10 @@ tdstNodeInterpret *__cdecl fn_p_stChangePersoHorizSighting(
         }
     }
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
         /* the retail compiler keeps the sum of squares on the x87 stack (53 bits) and rounds it
          * once, at the float argument of the table function (MTH/MTH_def.h; docs/DEVIATIONS.md 54) */
         MTH3D_M_vMulScalarVector(&stSightVector, MTH_fn_fInvSquareRootOpt((MTH_tdxReal)( (double)stSightVector.xX * stSightVector.xX
             + (double)stSightVector.xY * stSightVector.xY + (double)stSightVector.xZ * stSightVector.xZ )), &stSightVector);
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    MTH3D_M_vQuickNormalizeVector(&stSightVector , &stSightVector );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     stXvect.xZ = MTH_C_ZERO;
     MTH3D_M_vSetBaseKVector(&stZvect);
@@ -4990,7 +4986,6 @@ tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
             }
             else
             {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                 /* the retail compiler keeps the power and the blends on the x87 stack (53 bits) and
                  * rounds at each store (MTH/MTH_def.h; docs/DEVIATIONS.md 37) */
                 double dPow;
@@ -5012,27 +5007,6 @@ tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
                 }
                 xKbdX = (float)( ((double)xPrevKeyXValue - xKbdX) * dPow + xKbdX );
                 xKbdY = (float)( ((double)xPrevKeyYValue - xKbdY) * dPow + xKbdY );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                switch (iDeltaFrame)
-                {
-                case 1:
-                    xTmp = xCoeff;
-                    break;
-                case 2:
-                    xTmp = MTH_M_xMul(xCoeff, xCoeff);
-                    break;
-                case 3:
-                    xTmp = MTH_M_xMul(MTH_M_xMul(xCoeff, xCoeff), xCoeff);
-                    break;
-                default:
-                    xTmp = MTH_M_xMul(xCoeff, xCoeff);
-                    xTmp = MTH_M_xMul(xTmp, xTmp);
-                    break;
-                }
-                /* 0x0046E70B */
-                xKbdX = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(xPrevKeyXValue, xKbdX), xTmp), xKbdX);
-                xKbdY = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(xPrevKeyYValue, xKbdY), xTmp), xKbdY);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             }
             iXValue = (int)xKbdX;
             iYValue = (int)xKbdY;
@@ -5124,7 +5098,6 @@ tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
 
         if ( MTH_M_bGreaterZero(xJoystickInertia) )
         {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
         /* the retail compiler keeps the power and the blend on the x87 stack (53 bits) and
          * rounds once (MTH/MTH_def.h; docs/DEVIATIONS.md 37) */
         double dPow;
@@ -5145,26 +5118,6 @@ tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
             break;
         }
         xAnalogForce = (MTH_tdxReal)( ((double)xOldAnalogForce - xTrueAnalogForce) * dPow + xTrueAnalogForce );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-            switch (iDeltaFrame)
-            {
-            case 1:
-                xTmp = xJoystickInertia;
-                break;
-            case 2:
-                xTmp = MTH_M_xMul(xJoystickInertia, xJoystickInertia);
-                break;
-            case 3:
-                xTmp = MTH_M_xMul(MTH_M_xMul(xJoystickInertia, xJoystickInertia), xJoystickInertia);
-                break;
-            default:
-                xTmp = MTH_M_xMul(xJoystickInertia, xJoystickInertia);
-                xTmp = MTH_M_xMul(xTmp, xTmp);
-                break;
-            }
-            xAnalogForce = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(xOldAnalogForce, xTrueAnalogForce), xTmp), xTrueAnalogForce);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             if ( MTH_M_bGreater(MTH_M_xSub(xAnalogForce, xTrueAnalogForce), xCenterValue) )
             {
@@ -5322,14 +5275,10 @@ tdstNodeInterpret *__cdecl fn_p_stReadAnalogJoystickMario(
                     xDt = MTH_M_xMul(MTH_M_xLongToReal(iDt), MTH_M_xConstFloatToReal(0.0001f));
                     xTmp = xDynamicRotation;
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                     /* the retail code keeps xDt and the products on the x87 stack at 53 bits and rounds
                      * once (MTH/MTH_def.h; docs/DEVIATIONS.md 37) */
                     xDynamicRotation = (MTH_tdxReal)( (double)MTH_M_xLongToReal(iDt) * MTH_M_xConstFloatToReal(0.0001f)
                                                       * xRotationSpeed * xDynamicRotation * xAnalogForce );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                    xDynamicRotation = MTH_M_xMul4(xDynamicRotation,xAnalogForce,xRotationSpeed,xDt);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     if ( MTH_M_bGreater(MTH_M_xAbs(xDynamicRotation),MTH_M_xAbs(xTmp)) )
                         xDynamicRotation = xTmp;
 

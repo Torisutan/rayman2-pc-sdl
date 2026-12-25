@@ -62,7 +62,6 @@ void __cdecl COL_fn_vEnlargeSphereIfNecessary(COL_tdstGVForCollision *p_stGV)
     p_stGV->xSwapRadius = p_stGV->xDynamicRadius;
     MTH3D_M_vCopyVector(&p_stGV->stSwapDinST0Point, &p_stGV->stDinST0Point);
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the square length, the distance and the coefficient on the x87
      * stack (53 bits); the new radius and each component of the move round once, at their store
      * (MTH/MTH_def.h; docs/DEVIATIONS.md 83) */
@@ -97,29 +96,6 @@ void __cdecl COL_fn_vEnlargeSphereIfNecessary(COL_tdstGVForCollision *p_stGV)
 
         p_stGV->bUseEnlargeSphere = TRUE;
     }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    xSqrDistance = MTH3D_M_xSqrVector(&p_stGV->stDinST01Vector);
-
-    /* 0x0049D0AC */
-    if (MTH_M_bLess(xSqrDistance, (MTH_tdxReal)0.001f))
-    {
-        p_stGV->bUseEnlargeSphere = FALSE;
-        return;
-    }
-
-    xDistance  = MTH_M_xSqrt(xSqrDistance);
-
-    xNewRadius = MTH_M_xDiv(MTH_M_xAdd(xDistance, MTH_M_xMul(p_stGV->xDynamicRadius, MTH_C_2)), MTH_C_2);
-
-    xCoef      = MTH_M_xDiv(MTH_M_xSub(xNewRadius, p_stGV->xDynamicRadius), xDistance);
-
-    MTH3D_M_vMulScalarVector(&stDeplacement, xCoef, &p_stGV->stDinST01Vector);
-    MTH3D_M_vAddVector(&p_stGV->stDinST0Point, &p_stGV->stDinST0Point, &stDeplacement);
-
-    p_stGV->xDynamicRadius = xNewRadius;
-
-    p_stGV->bUseEnlargeSphere = TRUE;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 void __cdecl COL_fn_vUseInitialSphere(COL_tdstGVForCollision *p_stGV)

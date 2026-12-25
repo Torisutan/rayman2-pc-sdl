@@ -26,9 +26,7 @@ extern HIE_tdxHandleToSuperObject CAM_fn_hGetFather(HIE_tdxHandleToSuperObject )
 extern void			CAM_fn_vComputeProjection(MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *);
 /* 0x00473790 */
 extern MTH_tdxReal	CAM_fn_xComputeRotation(MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 extern double		CAM_fn_dComputeRotation(MTH3D_tdstVector *, MTH3D_tdstVector *, MTH3D_tdstVector *);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 /* 0x004739D0 */
 extern ACP_tdxBool	CAM_fn_bEqualVectorWithEpsilon(MTH3D_tdstVector	*, MTH3D_tdstVector *, MTH_tdxReal);
 /* 0x00473AC0 */

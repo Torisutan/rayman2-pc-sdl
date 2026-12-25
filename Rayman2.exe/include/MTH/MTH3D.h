@@ -17,35 +17,11 @@ typedef struct MTH3D_tdstMatrix_
     MTH3D_tdstVector stCol_2;
 }   MTH3D_tdstMatrix;
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vAddVector( VectDest, VectA, VectB)		MTH3D_M_vAddVectorASM( VectDest, VectA, VectB)
-	#else
 		#define MTH3D_M_vAddVector( VectDest, VectA, VectB)		MTH3D_M_vAddVectorC( VectDest, VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_vAddVector( VectDest, VectA, VectB)			MTH3D_M_vAddVectorORG(VectDest, VectA, VectB)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vSubVector( VectDest, VectA, VectB)		MTH3D_M_vSubVectorASM( VectDest, VectA, VectB)
-	#else
 		#define MTH3D_M_vSubVector( VectDest, VectA, VectB)		MTH3D_M_vSubVectorC( VectDest, VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_vSubVector( VectDest, VectA, VectB)			MTH3D_M_vSubVectorORG(VectDest, VectA, VectB)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vNegVector( VectDest, VectA)		MTH3D_M_vNegVectorASM( VectDest, VectA)
-	#else
 		#define MTH3D_M_vNegVector( VectDest, VectA)		MTH3D_M_vNegVectorC( VectDest, VectA)
-	#endif
-#else
-	#define MTH3D_M_vNegVector( VectDest, VectA)			MTH3D_M_vNegVectorORG(VectDest, VectA)
-#endif
 
 #define MTH3D_M_bEqualVector( VectA, VectB)                                     \
                 (                                                               \
@@ -70,74 +46,22 @@ typedef struct MTH3D_tdstMatrix_
 
 #define MTH3D_M_vAdd3( VectDest, VectA, x, y, z)
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vAdd3ScalarVector( VectDest, VectA, x, y, z) 		MTH3D_M_vAdd3ScalarVectorASM( VectDest, VectA, x, y, z)
-	#else
 		#define MTH3D_M_vAdd3ScalarVector( VectDest, VectA, x, y, z) 		MTH3D_M_vAdd3ScalarVectorC( VectDest, VectA, x, y, z)
-	#endif
-#else
-	#define MTH3D_M_vAdd3ScalarVector( VectDest, VectA, x, y, z) 			MTH3D_M_vAdd3ScalarVectorORG( VectDest, VectA, x, y, z)
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
 
 		#define MTH3D_M_vMulScalarVector( VectDest, a,VectA)		MTH3D_M_vMulScalarVectorC( VectDest, a, VectA)
-	#else
-		#define MTH3D_M_vMulScalarVector( VectDest, a,VectA)		MTH3D_M_vMulScalarVectorC( VectDest, a, VectA)
-	#endif
-#else
-	#define MTH3D_M_vMulScalarVector( VectDest, a, VectA)			MTH3D_M_vMulScalarVectorORG(VectDest, a,VectA)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vDivScalarVector( VectDest, VectA ,a)		MTH3D_M_vDivScalarVectorASM( VectDest, VectA, a)
-	#else
 		#define MTH3D_M_vDivScalarVector( VectDest, VectA, a)		MTH3D_M_vDivScalarVectorC( VectDest, VectA, a)
-	#endif
-#else
-	#define MTH3D_M_vDivScalarVector( VectDest, VectA, a)			MTH3D_M_vDivScalarVectorORG(VectDest, VectA, a)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail code's precision: products and sums at 53 bits, one rounding (MTH/MTH_def.h) */
 	#define MTH3D_M_xDotProductVector( VectA, VectB)                                 \
 		( (MTH_tdxReal)( (double)(VectA)->xX * (VectB)->xX + (double)(VectA)->xY * (VectB)->xY \
 		               + (double)(VectA)->xZ * (VectB)->xZ ) )
-#elif defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-
-		#define MTH3D_M_xDotProductVector( VectA, VectB)         MTH3D_M_xDotProductVectorC( VectA, VectB)
-	#else
-		#define MTH3D_M_xDotProductVector( VectA, VectB)         MTH3D_M_xDotProductVectorC( VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_xDotProductVector( VectA, VectB)             MTH3D_M_xDotProductVectorORG( VectA, VectB)
-#endif
 
 extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH3D_tdstVector *pVec2);
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vCrossProductVectorWithoutBuffer(VectDest, VectA, VectB)                MTH3D_M_vCrossProductVectorWithoutBufferASM(VectDest, VectA, VectB)
-	#else
 		#define MTH3D_M_vCrossProductVectorWithoutBuffer(VectDest, VectA, VectB)                MTH3D_M_vCrossProductVectorWithoutBufferC(VectDest, VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_vCrossProductVectorWithoutBuffer(VectDest, VectA, VectB)                    MTH3D_M_vCrossProductVectorWithoutBufferORG(VectDest, VectA, VectB)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vCrossProductVector(VectDest, VectA, VectB)                MTH3D_M_vCrossProductVectorASM(VectDest, VectA, VectB)
-	#else
 		#define MTH3D_M_vCrossProductVector(VectDest, VectA, VectB)                MTH3D_M_vCrossProductVectorC(VectDest, VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_vCrossProductVector(VectDest, VectA, VectB)                    MTH3D_M_vCrossProductVectorORG(VectDest, VectA, VectB)
-#endif
 
 #define MTH3D_M_xSqrVector( VectA)                                              \
                 MTH_M_xAdd(                                                     \
@@ -147,22 +71,16 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
                            ),                                                   \
                 MTH_M_xSqr((VectA)->xZ) )
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail code's precision: the sum of squares and its square root stay on the x87 stack
 	 * (53 bits) and are rounded at the store, or used unrounded by the enclosing expression
 	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 45) */
 #define MTH3D_M_xNormVector( VectA )                                            \
 		sqrt( (double)(VectA)->xX * (VectA)->xX + (double)(VectA)->xY * (VectA)->xY  \
 		    + (double)(VectA)->xZ * (VectA)->xZ )
-#else
-#define MTH3D_M_xNormVector( VectA )                                            \
-                        MTH_M_xSqrt( MTH3D_M_xSqrVector( VectA ) )
-#endif
 
 #define MTH3D_M_xInvNormVector( VectA )                                         \
                         MTH_M_xInvSqrt( MTH3D_M_xSqrVector( VectA ) )
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail code's precision: the sum of squares stays on the x87 stack (53 bits) and is
 	 * rounded once, at the float argument of the table function (MTH/MTH_def.h;
 	 * docs/DEVIATIONS.md 52) */
@@ -173,13 +91,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 #define MTH3D_M_xQuickInvNormVector( VectA )                                         \
 		MTH_M_xInvSqrtLow( (MTH_tdxReal)( (double)(VectA)->xX * (VectA)->xX      \
 		                 + (double)(VectA)->xY * (VectA)->xY + (double)(VectA)->xZ * (VectA)->xZ ) )
-#else
-#define MTH3D_M_xQuickNormVector( VectA )                                            \
-                        MTH_M_xSqrtLow( MTH3D_M_xSqrVector( VectA ) )
-
-#define MTH3D_M_xQuickInvNormVector( VectA )                                         \
-                        MTH_M_xInvSqrtLow( MTH3D_M_xSqrVector( VectA ) )
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #define MTH3D_M_xVectorGapSqr(VectA, VectB)                                     \
                         (MTH_M_xSqrAddSqrAddSqr(                                \
@@ -190,20 +101,10 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 #define MTH3D_M_xVectorGap(VectA, VectB)                                                \
                         (MTH_M_xSqrt( MTH3D_M_xVectorGapSqr(VectA, VectB) ))
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-
 #define MTH3D_M_vFillVector( VectDest, a)                                               \
         {   (VectDest)->xZ=(VectDest)->xY=(VectDest)->xX = (a);                         \
         }
-#else
-#define MTH3D_M_vFillVector( VectDest, a)                                               \
-        {   (VectDest)->xX = (a);														\
-			(VectDest)->xY = (a);														\
-			(VectDest)->xZ = (a);														\
-        }
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 /* The retail code's order and precision: sum of squares, square root and inverse norm at 53 bits,
  * each component rounded to float at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 35) */
 #define MTH3D_M_vNormalizeVector(VectDest, VectA)                                  \
@@ -215,13 +116,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 			(VectDest)->xY = (MTH_tdxReal)( (VectA)->xY * inv_norm );              \
 			(VectDest)->xZ = (MTH_tdxReal)( (VectA)->xZ * inv_norm );              \
          }
-#else
-#define MTH3D_M_vNormalizeVector(VectDest, VectA)                                  \
-         {																		   \
-			register MTH_tdxReal inv_norm= MTH3D_M_xInvNormVector( VectA);         \
-			MTH3D_M_vMulScalarVector(VectDest, (inv_norm), VectA );                \
-         }
-#endif
 
 #define MTH3D_M_vQuickNormalizeVector(VectDest, VectA)                                  \
          {																		   \
@@ -266,48 +160,17 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 	}
 #endif /* LINUX */
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
 #define MTH3D_M_vNullVector( VectDest)    { (VectDest)->xZ=(VectDest)->xY=(VectDest)->xX=MTH_C_ZERO; }
-#else
-#define MTH3D_M_vNullVector( VectDest)                                                  \
-        {         (VectDest)->xX = MTH_C_ZERO;                                          \
-                  (VectDest)->xY = MTH_C_ZERO;                                          \
-                  (VectDest)->xZ = MTH_C_ZERO; }
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vScaleVector( VectDest, VectA, VectB )		MTH3D_M_vScaleVectorASM( VectDest, VectA, VectB)
-	#else
 		#define MTH3D_M_vScaleVector( VectDest, VectA, VectB)		MTH3D_M_vScaleVectorC( VectDest, VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_vScaleVector( VectDest, VectA, VectB)			MTH3D_M_vScaleVectorORG(VectDest, VectA, VectB)
-#endif
 
 #define MTH3D_M_vMiddleVector( VectDest, VectA, VectB )                 \
         {       MTH3D_M_vAddVector( VectDest, VectA, VectB );           \
                 MTH3D_M_vMulScalarVector( VectDest, MTH_C_Inv2 , VectDest); }
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vLinearInterpolVector( VectDest, VectA, VectB, t)		MTH3D_M_vLinearInterpolVectorASM( VectDest, VectA, VectB, t)
-	#else
 		#define MTH3D_M_vLinearInterpolVector( VectDest, VectA, VectB, t)		MTH3D_M_vLinearInterpolVectorC( VectDest, VectA, VectB, t)
-	#endif
-#else
-	#define MTH3D_M_vLinearInterpolVector( VectDest, VectA, VectB,t)			MTH3D_M_vLinearInterpolVectorORG(VectDest, VectA, VectB, t)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vLinearScaleVector( VectDest, VectA, VectB, VectC)		MTH3D_M_vLinearScaleVectorASM( VectDest, VectA, VectB, VectC)
-	#else
 		#define MTH3D_M_vLinearScaleVector( VectDest, VectA, VectB, VectC)		MTH3D_M_vLinearScaleVectorC( VectDest, VectA, VectB, VectC)
-	#endif
-#else
-	#define MTH3D_M_vLinearScaleVector( VectDest, VectA, VectB, VectC)			MTH3D_M_vLinearScaleVectorORG(VectDest, VectA, VectB, VectC)
-#endif
 
 #define MTH3D_M_vMaxVector( VectDest, VectA, VectB)                     \
         {   (VectDest)->xX= MTH_M_xMax( (VectA)->xX, (VectB)->xX );     \
@@ -327,37 +190,13 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 
 #define MTH3D_M_bIsNullVector( VectA )          ( MTH_M_bEqualZero((VectA)->xX) && MTH_M_bEqualZero((VectA)->xY) && MTH_M_bEqualZero((VectA)->xZ) )
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vMulAddVector( VectDest, x,VectA, VectB )		MTH3D_M_vMulAddVectorASM( VectDest, x,VectA, VectB)
-	#else
 		#define MTH3D_M_vMulAddVector( VectDest, x,VectA, VectB)		MTH3D_M_vMulAddVectorC( VectDest, x,VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_vMulAddVector( VectDest, x,VectA, VectB)			MTH3D_M_vMulAddVectorORG(VectDest, x,VectA, VectB)
-#endif
 
 #define MTH3D_M_vMullAddVector MTH3D_M_vMulAddVector
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vMul3AddVector( VectDest, x,VectA, y,VectB, z,VectC)		MTH3D_M_vMul3AddVectorASM( VectDest, x,VectA, y,VectB, z,VectC)
-	#else
 		#define MTH3D_M_vMul3AddVector( VectDest, x,VectA, y,VectB, z,VectC)		MTH3D_M_vMul3AddVectorC( VectDest, x,VectA, y,VectB, z,VectC)
-	#endif
-#else
-	#define MTH3D_M_vMul3AddVector( VectDest, x,VectA, y,VectB, z,VectC)			MTH3D_M_vMul3AddVectorORG(VectDest, x,VectA, y,VectB, z,VectC)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vMul4AddVector( VectDest, x,VectA, y,VectB, z,VectC, w,VectD)		MTH3D_M_vMul4AddVectorASM( VectDest, x,VectA, y,VectB, z,VectC, w,VectD)
-	#else
 		#define MTH3D_M_vMul4AddVector( VectDest, x,VectA, y,VectB, z,VectC, w,VectD)		MTH3D_M_vMul4AddVectorC( VectDest, x,VectA, y,VectB, z,VectC, w,VectD)
-	#endif
-#else
-	#define MTH3D_M_vMul4AddVector( VectDest, x,VectA, y,VectB, z,VectC, w,VectD)			MTH3D_M_vMul4AddVectorORG(VectDest, x,VectA, y,VectB, z,VectC, w,VectD)
-#endif
 
 #define MTH3D_M_vSetBaseIVector( VectDest )     { (VectDest)->xX = MTH_C_ONE; (VectDest)->xZ = (VectDest)->xY = MTH_C_ZERO; }
 
@@ -367,17 +206,11 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 
 #define MTH3D_M_xNorm1Vector( VectA )     MTH_M_xAdd3( MTH_M_xAbs((VectA)->xX) , MTH_M_xAbs((VectA)->xY) , MTH_M_xAbs((VectA)->xZ) )
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-
 #define MTH3D_M_vCopyMatrix( MatDest, MatA)                             \
      {  MTH3D_M_vCopyVector(&((MatDest)->stCol_0),&((MatA)->stCol_0) ); \
 		MTH3D_M_vCopyVector(&((MatDest)->stCol_1),&((MatA)->stCol_1) ); \
 		MTH3D_M_vCopyVector(&((MatDest)->stCol_2),&((MatA)->stCol_2) ); \
 	 }
-#else
-#define MTH3D_M_vCopyMatrix( MatDest, MatA)                             \
-     {  memcpy(MatDest, MatA, sizeof(MTH3D_tdstMatrix)); }
-#endif
 
 #define MTH3D_M_vAddMatrix( MatDest, MatA, MatB)                                \
         {  MTH3D_M_vAddVector( &((MatDest)->stCol_0),                           \
@@ -403,25 +236,9 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
            MTH3D_M_vNegVector( &((MatDest)->stCol_2),           \
                                &((MatA)->stCol_2)); }
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vMulMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixWithoutBufferASM(MatDest, MatA, MatB)
-	#else
 		#define MTH3D_M_vMulMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixWithoutBufferC(MatDest, MatA, MatB)
-	#endif
-#else
-		#define MTH3D_M_vMulMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixWithoutBufferORG(MatDest, MatA, MatB)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vMulMatrixMatrix(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixASM(MatDest, MatA, MatB)
-	#else
 		#define MTH3D_M_vMulMatrixMatrix(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixC(MatDest, MatA, MatB)
-	#endif
-#else
-		#define MTH3D_M_vMulMatrixMatrix(MatDest, MatA, MatB)    MTH3D_M_vMulMatrixMatrixORG(MatDest, MatA, MatB)
-#endif
 
 #define MTH3D_M_vMulTranspMatrixMatrixWithoutBuffer(MatDest, MatA, MatB)                \
     {                                                                                   \
@@ -480,33 +297,14 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
                                               Mat_A,  Mat_B);           \
              }
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-
 #define MTH3D_M_vMulScalarMatrix(MatDest, a, MatA)											   \
    {	    register MTH_tdxReal xTempMTH3D_M_vMulScalarMatrix=(a);													   \
 		    MTH3D_M_vMulScalarVector( &((MatDest)->stCol_0), xTempMTH3D_M_vMulScalarMatrix, &((MatA)->stCol_0));       \
             MTH3D_M_vMulScalarVector( &((MatDest)->stCol_1), xTempMTH3D_M_vMulScalarMatrix, &((MatA)->stCol_1));       \
             MTH3D_M_vMulScalarVector( &((MatDest)->stCol_2), xTempMTH3D_M_vMulScalarMatrix, &((MatA)->stCol_2)); }
-#else
-#define MTH3D_M_vMulScalarMatrix(MatDest, a, MatA)											   \
-   {	    MTH3D_M_vMulScalarVector( &((MatDest)->stCol_0), (a), &((MatA)->stCol_0));         \
-            MTH3D_M_vMulScalarVector( &((MatDest)->stCol_1), (a), &((MatA)->stCol_1));         \
-            MTH3D_M_vMulScalarVector( &((MatDest)->stCol_2), (a), &((MatA)->stCol_2)); }
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
 
 #define MTH3D_M_vDivScalarMatrix(MatDest, MatA, a)											   \
 			MTH3D_M_vMulScalarMatrix(MatDest, MTH_M_xDiv(MTH_C_ONE,(a)), MatA);
-#else
-#define MTH3D_M_vDivScalarMatrix(MatDest, MatA, a)                              \
-   {                    MTH3D_M_vDivScalarVector( &((MatDest)->stCol_0),        \
-                                        &((MatA)->stCol_0), (a));               \
-                        MTH3D_M_vDivScalarVector( &((MatDest)->stCol_1),        \
-                                        &((MatA)->stCol_1), (a));               \
-                        MTH3D_M_vDivScalarVector( &((MatDest)->stCol_2),        \
-                                                  &((MatA)->stCol_2), (a)); }
-#endif
 
 #define MTH3D_M_vSqrMatrix(MatDest, MatA)       { MTH3D_M_vMulMatrixMatrix( MatDest, MatA, MatA); }
 
@@ -522,8 +320,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
             (MatDest)->stCol_2.xZ = (MatA)->stCol_2.xZ; }
 
 #define MTH3D_M_vTranpMatrixWithoutBuffer MTH3D_M_vTranspMatrixWithoutBuffer
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
 
 #if defined(LINUX)
 /* 4-byte integers (long has 8 bytes on x86_64 Linux) */
@@ -563,20 +359,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 	             MTH3D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A); \
             }
 #endif /* LINUX */
-#else
-#define MTH3D_M_vTranspMatrix(Mat_Dest, Mat_A)                    \
-            if( Mat_Dest==Mat_A )                                 \
-            {                                                     \
-              MTH3D_tdstMatrix Mtemp;                             \
-                                                                  \
-              MTH3D_M_vTranspMatrixWithoutBuffer(&Mtemp, Mat_A);  \
-              MTH3D_M_vCopyMatrix( Mat_Dest, &Mtemp);             \
-            }                                                     \
-            else                                                  \
-            {                                                     \
-	             MTH3D_M_vTranspMatrixWithoutBuffer(Mat_Dest, Mat_A); \
-            }
-#endif
 
 #define MTH3D_M_vTranpMatrix MTH3D_M_vTranspMatrix
 
@@ -619,32 +401,14 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
             MTH_M_bEqualWithEpsilon( (MatA)->stCol_2.xZ, (MatB)->stCol_2.xZ, eps)       \
             )
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-
 #define MTH3D_M_vFillMatrix(MatDest, b)																 \
     {		register MTH_tdxReal a=(b);															 \
             (MatDest)->stCol_0.xX = (a); (MatDest)->stCol_0.xY = (a); (MatDest)->stCol_0.xZ = (a);   \
             (MatDest)->stCol_1.xX = (a); (MatDest)->stCol_1.xY = (a); (MatDest)->stCol_1.xZ = (a);   \
             (MatDest)->stCol_2.xX = (a); (MatDest)->stCol_2.xY = (a); (MatDest)->stCol_2.xZ = (a);   \
     }
-#else
-#define MTH3D_M_vFillMatrix(MatDest, a)																 \
-    {       (MatDest)->stCol_0.xX = (a); (MatDest)->stCol_0.xY = (a); (MatDest)->stCol_0.xZ = (a);   \
-            (MatDest)->stCol_1.xX = (a); (MatDest)->stCol_1.xY = (a); (MatDest)->stCol_1.xZ = (a);   \
-			(MatDest)->stCol_2.xX = (a); (MatDest)->stCol_2.xY = (a); (MatDest)->stCol_2.xZ = (a);   }
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_xDetMatrix(MatA)				MTH3D_M_xDetMatrixASM(MatA)
-	#else
 		#define MTH3D_M_xDetMatrix(MatA)				MTH3D_M_xDetMatrixC(MatA)
-	#endif
-#else
-	#define MTH3D_M_xDetMatrix(MatA)					MTH3D_M_xDetMatrixORG(MatA)
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
 
 #define MTH3D_M_vComMatrixWithoutBuffer(MatDest, MatA)                                                                                         \
     {       (MatDest)->stCol_0.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xY);              \
@@ -656,20 +420,6 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 			(MatDest)->stCol_2.xX= MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_1.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_1.xY);              \
             (MatDest)->stCol_2.xY= MTH_M_xMulSubMul((MatA)->stCol_0.xZ,(MatA)->stCol_1.xX,(MatA)->stCol_0.xX,(MatA)->stCol_1.xZ);			   \
 			(MatDest)->stCol_2.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_1.xY,(MatA)->stCol_0.xY,(MatA)->stCol_1.xX); }
-#else
-#define MTH3D_M_vComMatrixWithoutBuffer(MatDest, MatA)                                                                                         \
-    {       (MatDest)->stCol_0.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xY);              \
-            (MatDest)->stCol_0.xY= MTH_M_xNeg( MTH_M_xMulSubMul((MatA)->stCol_1.xX,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xX)); \
-            (MatDest)->stCol_0.xZ= MTH_M_xMulSubMul((MatA)->stCol_1.xX,(MatA)->stCol_2.xY,(MatA)->stCol_1.xY,(MatA)->stCol_2.xX);              \
-            (MatDest)->stCol_1.xX= MTH_M_xNeg(MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_2.xY));  \
-            (MatDest)->stCol_1.xY= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_2.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_2.xX);              \
-            (MatDest)->stCol_1.xZ= MTH_M_xNeg(MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_2.xY,(MatA)->stCol_0.xY,(MatA)->stCol_2.xX));  \
-            (MatDest)->stCol_2.xX= MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_1.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_1.xY);              \
-            (MatDest)->stCol_2.xY= MTH_M_xNeg( MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_1.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_1.xX)); \
-            (MatDest)->stCol_2.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_1.xY,(MatA)->stCol_0.xY,(MatA)->stCol_1.xX); }
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
 
 #define MTH3D_M_vTransComMatrixWithoutBuffer(MatDest, MatA)                                                                                    \
     {       (MatDest)->stCol_0.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xY);              \
@@ -681,30 +431,10 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 			(MatDest)->stCol_2.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xX,(MatA)->stCol_2.xY,(MatA)->stCol_1.xY,(MatA)->stCol_2.xX);              \
 		    (MatDest)->stCol_2.xY= MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_2.xX,(MatA)->stCol_0.xX,(MatA)->stCol_2.xY);			   \
 			(MatDest)->stCol_2.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_1.xY,(MatA)->stCol_0.xY,(MatA)->stCol_1.xX); }
-#else
-#define MTH3D_M_vTransComMatrixWithoutBuffer(MatDest, MatA)                                                                                    \
-    {       (MatDest)->stCol_0.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xY);              \
-            (MatDest)->stCol_1.xX= MTH_M_xNeg( MTH_M_xMulSubMul((MatA)->stCol_1.xX,(MatA)->stCol_2.xZ,(MatA)->stCol_1.xZ,(MatA)->stCol_2.xX)); \
-            (MatDest)->stCol_2.xX= MTH_M_xMulSubMul((MatA)->stCol_1.xX,(MatA)->stCol_2.xY,(MatA)->stCol_1.xY,(MatA)->stCol_2.xX);              \
-            (MatDest)->stCol_0.xY= MTH_M_xNeg(MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_2.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_2.xY));  \
-            (MatDest)->stCol_1.xY= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_2.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_2.xX);              \
-            (MatDest)->stCol_2.xY= MTH_M_xNeg(MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_2.xY,(MatA)->stCol_0.xY,(MatA)->stCol_2.xX));  \
-            (MatDest)->stCol_0.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xY,(MatA)->stCol_1.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_1.xY);              \
-            (MatDest)->stCol_1.xZ= MTH_M_xNeg( MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_1.xZ,(MatA)->stCol_0.xZ,(MatA)->stCol_1.xX)); \
-            (MatDest)->stCol_2.xZ= MTH_M_xMulSubMul((MatA)->stCol_0.xX,(MatA)->stCol_1.xY,(MatA)->stCol_0.xY,(MatA)->stCol_1.xX); }
-#endif
 
 #define MTH3D_M_vTranspComMatrixWithoutBuffer(MatDest, MatA)   MTH3D_M_vTransComMatrixWithoutBuffer(MatDest, MatA)                                                                                      \
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vInverMatrix(MatDest, MatA)		MTH3D_M_vInverMatrixASM(MatDest, MatA)
-	#else
 		#define MTH3D_M_vInverMatrix(MatDest, MatA)		MTH3D_M_vInverMatrixC(MatDest, MatA)
-	#endif
-#else
-	#define MTH3D_M_vInverMatrix(MatDest, MatA)			MTH3D_M_vInverMatrixORG(MatDest, MatA)
-#endif
 
 #define MTH3D_M_vGetMatrixColumnElements( Vx, Vy, Vz, col, MatA)                            \
       if( (col)==0 )                                                                        \
@@ -778,25 +508,9 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 #define MTH3D_M_vGetMatrixLineZElements( V0, V1, V2, MatA)                                      \
             {V0= (MatA)->stCol_0.xZ; V1= (MatA)->stCol_1.xZ; V2= (MatA)->stCol_2.xZ; }
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorWithoutBufferASM(VectDest, MatA, VectA)
-	#else
 		#define MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorWithoutBufferC(VectDest, MatA, VectA)
-	#endif
-#else
-	#define MTH3D_M_vMulMatrixVectorWithoutBuffer( VectDest, MatA, VectA)		MTH3D_M_vMulMatrixVectorWithoutBufferORG(VectDest, MatA, VectA)
-#endif
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vMulMatrixVector( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorASM(VectDest, MatA, VectA)
-	#else
 		#define MTH3D_M_vMulMatrixVector( VectDest, MatA, VectA)	MTH3D_M_vMulMatrixVectorC(VectDest, MatA, VectA)
-	#endif
-#else
-	#define MTH3D_M_vMulMatrixVector( VectDest, MatA, VectA)		MTH3D_M_vMulMatrixVectorORG(VectDest, MatA, VectA)
-#endif
 
 #define MTH3D_M_vGetColumn0InMatrix( VectDest, MatA)                       \
             { (VectDest)->xX=(MatA)->stCol_0.xX;                                \
@@ -918,15 +632,7 @@ extern MTH_tdxReal MTH3D_M_xAngleBetweenUnitVectors(MTH3D_tdstVector *pVec1, MTH
 #define MTH3D_M_vPrintfReal( Name, RealA)                                     \
 	{   printf("%s = \n %e\n", (Name), (RealA) ); }
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS)
-	#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-		#define MTH3D_M_vTransformVectorWithoutBuffer( VectDest, MatA, VectA, VectB)	MTH3D_M_vTransformVectorWithoutBufferASM(VectDest, MatA, VectA, VectB)
-	#else
 		#define MTH3D_M_vTransformVectorWithoutBuffer( VectDest, MatA, VectA, VectB)	MTH3D_M_vTransformVectorWithoutBufferC(VectDest, MatA, VectA, VectB)
-	#endif
-#else
-	#define MTH3D_M_vTransformVectorWithoutBuffer( VectDest, MatA, VectA, VectB)		MTH3D_M_vTransformVectorWithoutBufferORG(VectDest, MatA, VectA, VectB)
-#endif
 
 #include "MTH/MTH3dopt.h"
 

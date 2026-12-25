@@ -227,7 +227,6 @@ void __cdecl DNM_fn_vDynamicsCameraPositionParsing (
 	{
 
 		xNorm = xNormSrc;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 		/* the retail compiler compares the unrounded product and quotient and the unrounded sum of
 		 * the last norm and the acceleration step, and rounds them only when it stores the wanted
 		 * norm (MTH/MTH_def.h; docs/DEVIATIONS.md 46) */
@@ -253,47 +252,17 @@ void __cdecl DNM_fn_vDynamicsCameraPositionParsing (
 				xNormWanted = (MTH_tdxReal)dTmpNorm;
 			}
 		}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-		if (!MTH_M_bIsNull(_xDecSpeed))
-		{
-			xInt = MTH_M_xMul(_xSpeed, _xDecSpeed);
-			if (MTH_M_bLess(xNorm, xInt))
-			{
-				xNorm = MTH_M_xDiv(xNorm, _xDecSpeed);
-				if (MTH_M_bGreater(xNorm, MTH_M_xConstFloatToReal(0.001f)) && MTH_M_bLess(xNorm, xNormWanted))
-				{
-					bNormWantedIsModified = TRUE;
-					xNormWanted = xNorm;
-				}
-			}
-		}
-
-		if (!MTH_M_bIsNull(_xIncSpeed))
-		{
-			xFactAccel = MTH_M_xDiv(_xSpeed, _xIncSpeed);
-			if (MTH_M_bGreater(xNormWanted, (xTmpNorm = MTH_M_xAdd(_xLastNorm, xFactAccel))))
-			{
-				bNormWantedIsModified = TRUE;
-				xNormWanted = xTmpNorm;
-			}
-		}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 
 	if (bNormWantedIsModified)
 	{
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 		/* the retail compiler keeps the scale on the x87 stack (53 bits) through the three products
 		 * (MTH/MTH_def.h; docs/DEVIATIONS.md 46) */
 		double dScale = (double)xNormWanted / xNormSrc;
 		_p_stShiftingResult->xX = (MTH_tdxReal)( _p_stShiftingResult->xX * dScale );
 		_p_stShiftingResult->xY = (MTH_tdxReal)( _p_stShiftingResult->xY * dScale );
 		_p_stShiftingResult->xZ = (MTH_tdxReal)( _p_stShiftingResult->xZ * dScale );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-		xScale = MTH_M_xDiv(xNormWanted, xNormSrc);
-		MTH3D_M_vMulScalarVector(_p_stShiftingResult, xScale, _p_stShiftingResult);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 
 	MTH3D_M_vAddVector(_p_stDestPos, _p_stActualPos, _p_stShiftingResult);
@@ -316,7 +285,6 @@ MTH_tdxReal __cdecl DNM_fn_xDynamicsCameraAngleParsing (
 	if (!_cIgnoreInertia)
 	{
 		xAngle = _xRequestAngle;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 		/* the retail compiler compares the angle with the unrounded product, and rounds the sum of
 		 * the last angle and the acceleration step once (MTH/MTH_def.h; docs/DEVIATIONS.md 46) */
 		if ( (double)xAngle < (double)_xSpeed * _xDecSpeed )
@@ -329,21 +297,6 @@ MTH_tdxReal __cdecl DNM_fn_xDynamicsCameraAngleParsing (
 		xAngle = (MTH_tdxReal)( (double)_xSpeed / _xIncSpeed + _xLastAngle );
 		if (MTH_M_bGreater(xRetAngle, xAngle))
 			xRetAngle = xAngle;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-		xInt = MTH_M_xMul(_xSpeed, _xDecSpeed);
-		if (MTH_M_bLess(xAngle, xInt))
-		{
-			xAngle = MTH_M_xDiv(xAngle, _xDecSpeed);
-			if (MTH_M_bGreater(xRetAngle, xAngle))
-				xRetAngle = xAngle;
-		}
-
-		xFactAccel = MTH_M_xDiv(_xSpeed, _xIncSpeed);
-		if (MTH_M_bGreater(xRetAngle, MTH_M_xAdd(_xLastAngle, xFactAccel)))
-			{
-				xRetAngle = MTH_M_xAdd(_xLastAngle, xFactAccel);
-			}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	}
 
 	return xRetAngle;
@@ -753,7 +706,6 @@ struct DNM_stMecObstacle * __cdecl DNM_p_stObstacleCameraObstacle (
 					MTH3D_M_vSubVector(p_stTempVector, p_stImpactVector, p_stComputedCurrentPosition);
 					if(!MEC_fn_bIsNullVector(p_stTempVector))
 					{
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 						/* the retail compiler subtracts the margin from the unrounded norm and keeps the
 						 * scale on the x87 stack (53 bits) through the three products
 						 * (MTH/MTH_def.h; docs/DEVIATIONS.md 50) */
@@ -773,17 +725,6 @@ struct DNM_stMecObstacle * __cdecl DNM_p_stObstacleCameraObstacle (
 								p_stTempVector->xZ = (MTH_tdxReal)( p_stTempVector->xZ * dScale );
 							}
 						}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-						xNormTempVector = MTH3D_M_xNormVector(p_stTempVector);
-						xNorm = MTH_M_xSub(xNormTempVector, MTH_M_xConstFloatToReal(0.02f));
-						if (MTH_M_bLessZero(xNorm))
-						{	MTH3D_M_vNullVector(p_stTempVector);	}
-						else
-							{
-
-								MTH3D_M_vMulScalarVector(p_stTempVector, MTH_M_xDiv(xNorm,xNormTempVector), p_stTempVector);
-							}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 						MTH3D_M_vCopyVector(p_stLastComputedCurrentPosition, p_stComputedCurrentPosition);
 						MTH3D_M_vAddVector(p_stComputedCurrentPosition, p_stComputedCurrentPosition, p_stTempVector);
 					}

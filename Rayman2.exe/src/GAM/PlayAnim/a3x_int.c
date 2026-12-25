@@ -52,24 +52,11 @@ void	fn_v_MatrixByVector(	tdxVector3	_a3_xVecD,
 								tdxMatrix33	_a3a3_xMtxS,
 								tdxVector3	_a3_xVecS )
 {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the products and the sums on the x87 stack (53 bits): each
      * component is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 65) */
     _a3_xVecD[0] = (float)((double)_a3_xVecS[0] * _a3a3_xMtxS[0][0] + ((double)_a3a3_xMtxS[1][0] * _a3_xVecS[1] + (double)_a3a3_xMtxS[2][0] * _a3_xVecS[2]));
     _a3_xVecD[1] = (float)((double)_a3_xVecS[0] * _a3a3_xMtxS[0][1] + ((double)_a3a3_xMtxS[1][1] * _a3_xVecS[1] + (double)_a3a3_xMtxS[2][1] * _a3_xVecS[2]));
     _a3_xVecD[2] = (float)((double)_a3a3_xMtxS[0][2] * _a3_xVecS[0] + ((double)_a3a3_xMtxS[1][2] * _a3_xVecS[1] + (double)_a3a3_xMtxS[2][2] * _a3_xVecS[2]));
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	/* 0x418BD0 */
-	_a3_xVecD[0]=	_a3a3_xMtxS[0][0] * _a3_xVecS[0] +
-					_a3a3_xMtxS[1][0] * _a3_xVecS[1] +
-					_a3a3_xMtxS[2][0] * _a3_xVecS[2];
-	_a3_xVecD[1]=	_a3a3_xMtxS[0][1] * _a3_xVecS[0] +
-					_a3a3_xMtxS[1][1] * _a3_xVecS[1] +
-					_a3a3_xMtxS[2][1] * _a3_xVecS[2];
-	_a3_xVecD[2]=	_a3a3_xMtxS[0][2] * _a3_xVecS[0] +
-					_a3a3_xMtxS[1][2] * _a3_xVecS[1] +
-					_a3a3_xMtxS[2][2] * _a3_xVecS[2];
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x00418C40 */
@@ -200,32 +187,20 @@ void __cdecl fn_v_QuatToMatrix(tdxMatrix33 _a3a3_xMtx, tdxQuater4 _a4_xQuat)
     xYY= _a4_xQuat[eQY] * xYS;  xYZ= _a4_xQuat[eQY] * xZS;  xZZ= _a4_xQuat[eQZ] * xZS;
 
     r_xOne= MTH_C_ONE;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the sums of the diagonal on the x87 stack (53 bits): each
      * element is rounded once, at its store; the first one takes ZZ before its store rounds it
      * (MTH/MTH_def.h; docs/DEVIATIONS.md 64) */
     _a3a3_xMtx[0][0]=   (SEB_xReal)((double)r_xOne - ((double)_a4_xQuat[eQZ] * (double)xZS + (double)xYY));
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    _a3a3_xMtx[0][0]=   r_xOne - (xYY + xZZ);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     _a3a3_xMtx[1][0]=   xXY  + xWZ;
     _a3a3_xMtx[2][0]=   xXZ  - xWY;
 
     _a3a3_xMtx[0][1]=   xXY  - xWZ;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     _a3a3_xMtx[1][1]=   (SEB_xReal)((double)r_xOne - ((double)xZZ + (double)xXX));
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    _a3a3_xMtx[1][1]=   r_xOne - (xXX + xZZ);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
     _a3a3_xMtx[2][1]=   xYZ  + xWX;
 
     _a3a3_xMtx[0][2]=   xXZ  + xWY;
     _a3a3_xMtx[1][2]=   xYZ  - xWX;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     _a3a3_xMtx[2][2]=   (SEB_xReal)((double)r_xOne - ((double)xYY + (double)xXX));
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-    _a3a3_xMtx[2][2]=   r_xOne - (xXX + xYY);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 /* 0x004190A0 */
@@ -234,16 +209,10 @@ void	fn_v_InterpolVect(	tdxVector3			_a3_xVecD,
 							tdxVector3			_a3_xVecS2,
 							register SEB_xReal	_xT )
 {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* x87 stack: one rounding per component, at its store (docs/DEVIATIONS.md 65) */
     _a3_xVecD[0] = (float)(((double)_a3_xVecS2[0] - _a3_xVecS1[0]) * _xT + _a3_xVecS1[0]);
     _a3_xVecD[1] = (float)(((double)_a3_xVecS2[1] - _a3_xVecS1[1]) * _xT + _a3_xVecS1[1]);
     _a3_xVecD[2] = (float)(((double)_a3_xVecS2[2] - _a3_xVecS1[2]) * _xT + _a3_xVecS1[2]);
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	_a3_xVecD[0] = MTH_M_xLinearInterpol(_a3_xVecS1[0], _a3_xVecS2[0], _xT);
-	_a3_xVecD[1] = MTH_M_xLinearInterpol(_a3_xVecS1[1], _a3_xVecS2[1], _xT);
-	_a3_xVecD[2] = MTH_M_xLinearInterpol(_a3_xVecS1[2], _a3_xVecS2[2], _xT);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }
 
 void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
@@ -268,7 +237,6 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 		a4_xQuatTmp[2]=	-a4_xQuatTmp[2];
 		a4_xQuatTmp[3]=	-a4_xQuatTmp[3];
 	}
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps the inverse, the second coefficient and each component's
 	 * products and sum on the x87 stack (53 bits) and truncates the unrounded product
 	 * t * omega; only the first coefficient is stored as a float; each component is rounded
@@ -302,33 +270,4 @@ void	fn_v_InterpolQuatWithOmega(	tdxQuater4				_a4_xQuatD,
 		_a4_xQuatD[eQW]= a4_xQuatTmp[eQZ];
 	}
 	(void)xSinOmega;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-	if	( swCosOmega > -lOneSubEps )
-	{	swCosOmega=	ax_SinTab[ _swOmega & lMaskNbSin ];
-		if	( swCosOmega != 0 )
-		{	xSinOmega = MTH_M_xInv(swCosOmega);
-			swTbyOmega=	(signed short) (_xT * _swOmega);
-			xCoef1=		ax_SinTab[ (_swOmega - swTbyOmega) & lMaskNbSin ] * xSinOmega;
-			xCoef2=		ax_SinTab[ swTbyOmega & lMaskNbSin ] * xSinOmega;
-		}
-		else
-		{	xCoef1 = MTH_M_xSub(xOne, _xT);
-			xCoef2=		_xT;
-		}
-		_a4_xQuatD[eQX] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQX], xCoef2, a4_xQuatTmp[eQX]);
-		_a4_xQuatD[eQY] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQY], xCoef2, a4_xQuatTmp[eQY]);
-		_a4_xQuatD[eQZ] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQZ], xCoef2, a4_xQuatTmp[eQZ]);
-		_a4_xQuatD[eQW] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQW], xCoef2, a4_xQuatTmp[eQW]);
-	}
-	else
-	{	swTbyOmega=	(signed short) (_xT * lNbSinDiv4);
-		xCoef1=		ax_SinTab[ (lNbSinDiv4 - swTbyOmega) & lMaskNbSin ];
-		xCoef2=		ax_SinTab[ swTbyOmega & lMaskNbSin ];
-		_a4_xQuatD[eQX] = MTH_M_xMulSubMul(xCoef1, _a4_xQuatS1[eQX], xCoef2, a4_xQuatTmp[eQY]);
-		_a4_xQuatD[eQY] = MTH_M_xMulAddMul(xCoef1, _a4_xQuatS1[eQY], xCoef2, a4_xQuatTmp[eQX]);
-		_a4_xQuatD[eQZ] = MTH_M_xMulSubMul(xCoef1, _a4_xQuatS1[eQZ], xCoef2, a4_xQuatTmp[eQW]);
-		_a4_xQuatD[eQW]= a4_xQuatTmp[eQZ];
-	}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 }

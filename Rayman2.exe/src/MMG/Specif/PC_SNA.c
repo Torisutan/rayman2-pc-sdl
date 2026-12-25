@@ -5,10 +5,6 @@
 #ifdef WIN32
 #include <windows.h>
 #endif
-#ifdef WIN32
-#include <intrin.h>
-#endif
-#include "MTH/MTH_def.h" /* target selection: NO_ASSEMBLY_IN_SNA */
 
 #include "MMG/Specif/PC_SNA.h"
 #include "MMG/Specif/PC_SnaFile.h"
@@ -60,12 +56,6 @@ unsigned char __cdecl SNA_fn_bFOpen(const char *_szPath, char _cMode,
         ulAccess   = SNA_PC_C_ulAccessRead;
         break;
     default:
-#ifdef NO_ASSEMBLY_IN_SNA
-        /* targets without x86 inline assembly (MTH/MTH_def.h): no stop for the
-         * debugger, as the original's Erm_M_StopForDebug without the error window */
-#else
-        __asm int 3
-#endif /* NO_ASSEMBLY_IN_SNA */
         break;
     }
 

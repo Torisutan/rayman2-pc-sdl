@@ -1227,35 +1227,21 @@ tdstNodeInterpret *__cdecl fn_p_stCode4TextAffiche(
                         float xScaleH = (float)g_stEngineStructure.stFixViewportAttr.dwHeight * AI_TA_xInv480;
 
                         HIE_fn_SO_vSetSuperimposedFlag(p_SuperObjPersoGenerated);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                         /* the retail compiler divides by the constant as a product by its
                          * inverse, the float 0.001 (MTH/MTH_def.h; docs/DEVIATIONS.md 63) */
                         xPosY = MTH_M_xMul( MTH_M_xLongToReal(lPosY), MTH_M_xConstFloatToReal(0.001f) ) ;
                         xPosZ = MTH_M_xMul( MTH_M_xLongToReal(lPosZ), MTH_M_xConstFloatToReal(0.001f) );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                        xPosY = MTH_M_xDiv( lPosY, MTH_M_xConstFloatToReal(1000.0f)) ;
-                        xPosZ = MTH_M_xDiv( lPosZ, MTH_M_xConstFloatToReal(1000.0f) );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                         if ( stStatus.cJustificationMode == 'c' )
                         {
                             xPosX = MTH_M_xDiv( MTH_M_xConstFloatToReal(500.0f), MTH_M_xConstFloatToReal(1000.0f) );
                             GLI_vGet3DVertexFromScreenPos( &g_stEngineStructure.stFixViewportAttr, &stVertex, xPosX, xPosY, xPosZ);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                             /* the retail compiler keeps the chain on the x87 stack (53 bits) and
                              * rounds once, at the store (MTH/MTH_def.h; docs/DEVIATIONS.md 85) */
                             stVertex.xX = (MTH_tdxReal)( ( (double)stVertex.xX - (double)stStatus.xScreenWidth * AI_TA_xHalf ) * xScaleW );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-                            stVertex.xX = (stVertex.xX - stStatus.xScreenWidth * AI_TA_xHalf) * xScaleW;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                         }
                         else
                         {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                             xPosX = MTH_M_xMul( MTH_M_xLongToReal(lPosX), MTH_M_xConstFloatToReal(0.001f) ) ;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                            xPosX = MTH_M_xDiv( lPosX, MTH_M_xConstFloatToReal(1000.0f) ) ;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                             GLI_vGet3DVertexFromScreenPos( &g_stEngineStructure.stFixViewportAttr, &stVertex, xPosX, xPosY, xPosZ);
                         }
 
@@ -4095,7 +4081,6 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
 
     M_EvalNextParameter(p_stValue);
     xCoefAbsorption = M_ReturnParam_xValue(p_stValue);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the dot product and the reaction norm on the x87 stack (53 bits):
      * each component of the reaction vector is rounded once, at its store (MTH/MTH_def.h;
      * docs/DEVIATIONS.md 57) */
@@ -4108,12 +4093,6 @@ tdstNodeInterpret *__cdecl fn_p_stComputeRebondVector(
         MTH3D_M_vSetYofVector(&stReactionVector, (MTH_tdxReal)(dReactionNorm * MTH3D_M_xGetYofVector(&stNormalVector)));
         MTH3D_M_vSetZofVector(&stReactionVector, (MTH_tdxReal)(dReactionNorm * MTH3D_M_xGetZofVector(&stNormalVector)));
     }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-    xReactionNorm = MTH_M_xMul(MTH_M_xConstFloatToReal(-2.0f),MTH3D_M_xDotProductVector(&stInitVector,&stNormalVector));
-
-    MTH3D_M_vMulScalarVector(&stReactionVector, xReactionNorm, &stNormalVector);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     MTH3D_M_vAddVector(&stReactionVector, &stReactionVector, &stInitVector);
 
@@ -4642,7 +4621,6 @@ tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
 		return (p_stTree);
 	}
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the product under the root, the discriminant, the time and the two
      * differences on the x87 stack (53 bits): z, x and y are rounded once at their store
      * (MTH/MTH_def.h; docs/DEVIATIONS.md 51) */
@@ -4667,25 +4645,6 @@ tdstNodeInterpret *__cdecl fn_p_ComputeJumpImpulsion(
 
         MTH3D_M_vSetYofVector(&stImpulsion, (MTH_tdxReal)(((double)MTH3D_M_xGetYofVector(&stEndPosition) - MTH3D_M_xGetYofVector(&stStartPosition)) / dTime));
     }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	MTH3D_M_vSetZofVector (&stImpulsion,MTH_M_xSqrt(MTH_M_xMul(MTH_M_xMul(MTH_M_xSub(xZmax,MTH3D_M_xGetZofVector(&stStartPosition)),MTH_C_2),xG)));
-
-	xa = MTH_M_xMul (xG,MTH_C_MinusInv2);
-	xb = MTH3D_M_xGetZofVector(&stImpulsion);
-	xc = MTH_M_xSub ( MTH3D_M_xGetZofVector(&stStartPosition), MTH3D_M_xGetZofVector(&stEndPosition) );
-	xDelta = MTH_M_xTrinomeDelta( xa, xb, xc);
-	if (MTH_M_bLess(xDelta,MTH_C_ZERO))
-	{
-		M_Full_GetSetParam_p_stVertex(p_stValue,&stNullVector);
-		return(p_stTree);
-	}
-
-	xt = MTH_M_xDiv ( MTH_M_xSub(MTH_M_xNeg(xb),MTH_M_xSqrt(xDelta)), MTH_M_xMul(MTH_C_2,xa) );
-
-	MTH3D_M_vSetXofVector ( &stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetXofVector(&stEndPosition),MTH3D_M_xGetXofVector(&stStartPosition)),xt) );
-
-	MTH3D_M_vSetYofVector ( &stImpulsion, MTH_M_xDiv(MTH_M_xSub(MTH3D_M_xGetYofVector(&stEndPosition),MTH3D_M_xGetYofVector(&stStartPosition)),xt) );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	M_Full_GetSetParam_p_stVertex(p_stValue,&stImpulsion);
 	return(p_stTree);
@@ -5315,13 +5274,9 @@ tdstNodeInterpret *__cdecl fn_p_stDistanceFunction(
 			xAngleEnd=fn_xComputeDirectionAngle(&stVector2);
 			xAngleEnd=fn_xRealModuloAround(MTH_C_ZERO,MTH_C_2Pi,xAngleEnd);
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 			/* the retail compiler multiplies the unrounded difference (x87 stack, 53 bits) and
 			 * rounds the angle once, at its store (0x47BAE1; docs/DEVIATIONS.md 87) */
 			xDeltaAngle=MTH_M_xRadToDeg(fn_dComputeBestEcartDirectionAngle(xAngleStart,xAngleEnd));
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-			xDeltaAngle=MTH_M_xRadToDeg(fn_xComputeBestEcartDirectionAngle(xAngleStart,xAngleEnd));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 			M_Full_GetSetParam_Float(p_stValue, xDeltaAngle);
 			return(p_stTree);
@@ -5496,7 +5451,6 @@ tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
     {
     case eFunc_Real:
         break;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the angle in radians on the x87 stack (53 bits) for fsin and
      * fcos: the result is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 59) */
     case eFunc_Sinus:
@@ -5506,16 +5460,6 @@ tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
     case eFunc_Cosinus:
         xFirstReal = (MTH_tdxReal)cos((double)xFirstReal * MTH_C_PiBy180);
         break;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-    case eFunc_Sinus:
-        xFirstReal = MTH_M_xSin(MTH_M_xDegToRad(xFirstReal));
-        break;
-
-    case eFunc_Cosinus:
-        xFirstReal = MTH_M_xCos(MTH_M_xDegToRad(xFirstReal));
-        break;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
     case eFunc_Square:
         xFirstReal = MTH_M_xSqr(xFirstReal);
@@ -5543,12 +5487,8 @@ tdstNodeInterpret *__cdecl fn_p_stMathFunctionReal(
         break;
 
     case eFunc_Cube:
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
         /* the retail code keeps the square on the x87 stack (docs/DEVIATIONS.md 59) */
         xFirstReal = (MTH_tdxReal)( (double)xFirstReal * xFirstReal * xFirstReal );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-        xFirstReal = MTH_M_xMul(MTH_M_xSqr(xFirstReal), xFirstReal);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
         break;
 
     case eFunc_Modulo:
@@ -5693,7 +5633,6 @@ tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdxHandleToSuperObject p_Su
 
                 M_EvalNextParameter(p_stValue);
                 SAF_M_AssertWithMsg(!MTH3D_M_bIsNullVector(p_stVector), "l'axe de rotation ne peut etre indetermine!");
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                 /* the retail compiler keeps the angle in radians and its sine on the x87 stack
                  * (53 bits); each component of the scaled axis and the cosine are rounded at
                  * their store (MTH/MTH_def.h; docs/DEVIATIONS.md 53) */
@@ -5706,12 +5645,6 @@ tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdxHandleToSuperObject p_Su
                     p_stVector->xZ = (MTH_tdxReal)( p_stVector->xZ * dSin );
                     POS_fn_vQuatToMat(&stMatrix,p_stVector->xX,p_stVector->xY,p_stVector->xZ,(MTH_tdxReal)cos(dAngle));
                 }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-
-                xAngle = MTH_M_xMul(MTH_M_xDegToRad(xAngle),MTH_M_xNeg(MTH_C_Inv2));
-                MTH3D_M_vMulScalarVector(p_stVector,MTH_M_xSin(xAngle),p_stVector);
-                POS_fn_vQuatToMat(&stMatrix,p_stVector->xX,p_stVector->xY,p_stVector->xZ,MTH_M_xCos(xAngle));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
                 MTH3D_M_vMulMatrixVector(p_stVector, &stMatrix, &stRotated);
             }
@@ -5810,7 +5743,6 @@ tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdxHandleToSuperObject p_Su
 
             if ( !MTH3D_M_bIsNullVector(p_stVector) )
             {
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                 /* the retail compiler keeps the inverse norm, z of the normalized vector and the
                  * dot product (y term first) on the x87 stack (53 bits); x and y of the normalized
                  * vector are stored, each component of the result is rounded at its store
@@ -5826,13 +5758,6 @@ tdstNodeInterpret *__cdecl fn_p_stVectorFunction(HIE_tdxHandleToSuperObject p_Su
                 p_stVector->xX = (MTH_tdxReal)( dDot * xNormX );
                 p_stVector->xY = (MTH_tdxReal)( dDot * xNormY );
                 p_stVector->xZ = (MTH_tdxReal)( dDot * dNormZ );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                MTH3D_M_vNormalizeVector(p_stVector, p_stVector);
-
-                xScalar = MTH3D_M_xDotProductVector(p_stVector, &stProjectedVector);
-
-                MTH3D_M_vMulScalarVector(p_stVector, xScalar, p_stVector);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             }
             else
@@ -5943,7 +5868,6 @@ tdstNodeInterpret *__cdecl fn_p_stRealFunction(
 		)
 	);
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
     /* the retail compiler keeps the power of the coefficient, the difference and the product on
      * the x87 stack (53 bits) and rounds the result once at its store (MTH/MTH_def.h;
      * docs/DEVIATIONS.md 48) */
@@ -5962,40 +5886,6 @@ tdstNodeInterpret *__cdecl fn_p_stRealFunction(
 
         xResult = (float)( ((double)xValue1 - xValue2) * dPow + xValue2 );
     }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	switch ( iNbFrames )
-	{
-	case 1:
-		xResult = xCoeff;
-		break;
-
-	case 2:
-		xResult = MTH_M_xMul(xCoeff, xCoeff);
-		break;
-
-	case 3:
-		xResult = MTH_M_xMul(MTH_M_xMul(xCoeff, xCoeff), xCoeff);
-		break;
-
-	case 4:
-		xTmp = MTH_M_xMul(xCoeff, xCoeff);
-		xResult = MTH_M_xMul(xTmp, xTmp);
-		break;
-
-	case 5:
-		xTmp = MTH_M_xMul(xCoeff, xCoeff);
-		xResult = MTH_M_xMul(MTH_M_xMul(xTmp, xTmp), xCoeff);
-		break;
-
-	default:
-		xTmp = MTH_M_xMul(MTH_M_xMul(xCoeff, xCoeff), xCoeff);
-		xResult = MTH_M_xMul(xTmp, xTmp);
-	}
-
-	xValue1 = MTH_M_xSub ( xValue1, xValue2 );
-	xResult = MTH_M_xMul ( xValue1,xResult );
-	xResult = MTH_M_xAdd ( xResult, xValue2 );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	M_Full_GetSetParam_Float ( p_stValue, xResult );
 	return p_stTree;
 }

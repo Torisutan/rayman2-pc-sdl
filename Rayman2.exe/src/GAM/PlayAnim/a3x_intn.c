@@ -164,7 +164,6 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                 if ((_p_stKey1->uwMask & SEB_xMaskZeroAngCentre) != 0x0000)
                 {
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                     /* the retail compiler keeps the distance on the x87 stack (53 bits): each
                      * component is rounded once, at its store (docs/DEVIATIONS.md 65) */
                     double dDist = ((double)_p_stKey2->xDistMaster - _p_stKey1->xDistMaster) * _xT + _p_stKey1->xDistMaster;
@@ -172,13 +171,6 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                     a3_xPosition[0] = (SEB_xReal)(dDist * (*p_Vect1)[0]);
                     a3_xPosition[1] = (SEB_xReal)(dDist * (*p_Vect1)[1]);
                     a3_xPosition[2] = (SEB_xReal)(dDist * (*p_Vect1)[2]);
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                    xSinOmega = (_p_stKey2->xDistMaster - _p_stKey1->xDistMaster) * _xT + _p_stKey1->xDistMaster;
-
-                    a3_xPosition[0] = (*p_Vect1)[0] * xSinOmega;
-                    a3_xPosition[1] = (*p_Vect1)[1] * xSinOmega;
-                    a3_xPosition[2] = (*p_Vect1)[2] * xSinOmega;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
                 }
                 else
@@ -187,7 +179,6 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                     swOmega = _p_stKey1->uwAngObjCentre;
 
                     swCosOmega = ax_SinTab[swOmega];
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
                     /* the retail compiler keeps the inverse, the second coefficient and the
                      * distance on the x87 stack (53 bits) and truncates the unrounded product
                      * t * omega; only the first coefficient is stored as a float before the
@@ -217,28 +208,6 @@ void __cdecl fn_v_InterpolBetweenKeys(tdstKeyFrame *_p_stKey1, tdstKeyFrame *_p_
                         a3_xPosition[1] = (SEB_xReal)(dCoef1 * (*p_Vect1)[1] + dCoef2 * (*p_Vect2)[1]);
                         a3_xPosition[2] = (SEB_xReal)(dCoef1 * (*p_Vect1)[2] + dCoef2 * (*p_Vect2)[2]);
                     }
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-                    if (swCosOmega != 0)
-                    {
-                        xSinOmega= MTH_M_xInv(swCosOmega);
-                        swTbyOmega=	(signed short) MTH_M_xMul(_xT, swOmega);
-                        xCoef1 = ax_SinTab[swOmega - swTbyOmega] * xSinOmega;
-                        xCoef2 = ax_SinTab[swTbyOmega] * xSinOmega;
-                    }
-                    else
-                    {
-                        xCoef1 = MTH_C_ONE - _xT;
-                        xCoef2 = _xT;
-                    }
-
-                    xSinOmega = MTH_M_xAdd(MTH_M_xMul(MTH_M_xSub(_p_stKey2->xDistMaster, _p_stKey1->xDistMaster), _xT), _p_stKey1->xDistMaster);
-                    xCoef1 *= xSinOmega;
-                    xCoef2 *= xSinOmega;
-
-                    a3_xPosition[0] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[0], xCoef2, (*p_Vect2)[0]);
-                    a3_xPosition[1] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[1], xCoef2, (*p_Vect2)[1]);
-                    a3_xPosition[2] = MTH_M_xMulAddMul(xCoef1, (*p_Vect1)[2], xCoef2, (*p_Vect2)[2]);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
                     POS_fn_vSetTranslationVector(_p_stCompletePosition, (MTH3D_tdstVector *)a3_xPosition);
                 }
             }

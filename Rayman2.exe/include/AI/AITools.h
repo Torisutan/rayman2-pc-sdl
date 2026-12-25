@@ -24,10 +24,8 @@ struct WP_tdstWayPoint_;
 MTH_tdxReal fn_xComputeDirectionAngle(struct MTH3D_tdstVector_ *p_stVector);
 
 MTH_tdxReal fn_xComputeBestEcartDirectionAngle(MTH_tdxReal xAngleFollowed,MTH_tdxReal xAngleToFollow);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 /* the difference unrounded, as the retail compiler leaves it on the x87 stack (docs/DEVIATIONS.md 87) */
 double __cdecl fn_dComputeBestEcartDirectionAngle(float xAngleFollowed, float xAngleToFollow);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 MTH_tdxReal fn_xDistanceBetweenPersoAndWP(HIE_tdxHandleToSuperObject p_SuperObjPerso, struct WP_tdstWayPoint_ *hWP);
 

@@ -48,30 +48,19 @@ void MEC_fn_vInertiaCoeff(struct DNM_stDynamics *p_stDynamic, MTH_tdxReal xDT,
 	MTH3D_M_vGetVectorElements ( &Ux, &Uy, &Uz, &stTranslation );
 	MTH3D_M_vGetVectorElements ( &Vx, &Vy, &Vz, &stPreviousTranslation );
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps each blend on the x87 stack (53 bits) and rounds at its store
 	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 38) */
 	Vx = (MTH_tdxReal)( ((double)Vx - Ux) * xInertiaX + Ux );
 	Vy = (MTH_tdxReal)( ((double)Vy - Uy) * xInertiaY + Uy );
 	Vz = (MTH_tdxReal)( ((double)Vz - Uz) * xInertiaZ + Uz );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	Vx = MTH_M_xAdd ( MTH_M_xMul(xInertiaX, MTH_M_xSub(Vx, Ux)), Ux);
-	Vy = MTH_M_xAdd ( MTH_M_xMul(xInertiaY, MTH_M_xSub(Vy, Uy)), Uy);
-	Vz = MTH_M_xAdd ( MTH_M_xMul(xInertiaZ, MTH_M_xSub(Vz, Uz)), Uz);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	MTH3D_M_vSetVectorElements ( &stMove, Vx, Vy, Vz );
 
 	/* 0x43DECD */
 	xFps = MTH_M_xDiv ( MTH_C_ONE, xDT );
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler divides by 140 with its rounded inverse */
 	xEpsilon = (MTH_tdxReal)( ((double)xFps - 60.0f) * 0.000001f * 0.0071428571f
 							  + ((double)200.0f - xFps) * 0.0001f * 0.0071428571f );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	xEpsilon = MTH_M_xAdd ( MTH_M_xDiv(MTH_M_xMul(MTH_M_xSub(xFps, 60.0f), 0.000001f), 140.0f),
-							MTH_M_xDiv(MTH_M_xMul(MTH_M_xSub(200.0f, xFps), 0.0001f), 140.0f) );
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	POS_fn_vRotateVector ( &stMove, hMatrix, &stMove );
 
@@ -100,18 +89,10 @@ void __cdecl MEC_fn_vGravitySpeed(struct DNM_stDynamics *p_stDynamic, MTH_tdxRea
 	p_stSpeed = DNM_M_pDynamicsGetPreviousSpeed ( p_stDynamic );
 
 	/* 0x0043DF40 */
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps the whole sum on the x87 stack (53 bits) and rounds once at
 	 * the store (MTH/MTH_def.h; docs/DEVIATIONS.md 38) */
 	xZ = (MTH_tdxReal)( ((double)xGravity * MTH_C_MinusONE * xDT + MTH3D_M_xGetZofVector(p_stSpeed)) * xDT
 	                   + MTH3D_M_xGetZofVector(p_stPreviousTranslation) );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	xGravity = MTH_M_xMul ( MTH_M_xMul ( xGravity, MTH_C_MinusONE ), xDT );
-	xGravity = MTH_M_xAdd ( xGravity, MTH3D_M_xGetZofVector(p_stSpeed) );
-	xGravity = MTH_M_xMul ( xGravity, xDT );
-
-	xZ = MTH_M_xAdd (MTH3D_M_xGetZofVector(p_stPreviousTranslation), xGravity);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	MTH3D_M_vSetZofVector ( p_stCurrentTranslation, xZ );
 }

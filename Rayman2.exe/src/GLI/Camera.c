@@ -151,23 +151,15 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 	MTH_tdxReal							xScreen;
 	MTH3D_tdstVector					stTemp ;
 	POS_tdstCompletePosition			stMatrix, stInvMatrix ;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	double								dRatioX;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	/* screen positions of superimposed objects are in the 4:3 band */
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the MSVC 5.0 build keeps the mapped ratio on the x87 stack (53 bits) for the product
 	 * (docs/DEVIATIONS.md 60) */
 	dRatioX = xRatioX;
 	if ( GLI_g_xSafeAreaRatio < MTH_C_ONE )
 		dRatioX = GLI_fn_dToSafeArea(xRatioX, MTH_C_ONE);
 	stPos2D.xX = (MTH_tdxReal)( MTH_M_xLongToReal(p_stVpt->dwWidth) * dRatioX );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	if ( GLI_g_xSafeAreaRatio < MTH_C_ONE )
-		xRatioX = GLI_fn_xToSafeArea(xRatioX, MTH_C_ONE);
-	stPos2D.xX = MTH_M_xLongToReal(p_stVpt->dwWidth) * xRatioX;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 	stPos2D.xY = MTH_M_xLongToReal(p_stVpt->dwHeight) * xRatioY;
 
 	p_stSpecAttrib3D = (GLI_tdstSpecificAttributesFor3D *)p_stVpt->p_vSpecificToXD;
@@ -192,7 +184,6 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 	stTrans.xX = p_stCam->stTrans.xX;
 	stTrans.xY = p_stCam->stTrans.xY;
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps each chain on the x87 stack (53 bits): every component is
 	 * rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 61) */
 	if ( xSize != 0.0 )
@@ -207,20 +198,6 @@ void __cdecl GLI_vGet3DVertexFromScreenPos(
 		stTemp.xY = (MTH_tdxReal)( ( (double)stPos2D.xY - stTrans.xY ) / p_stCam->stScale.xY );
 		stTemp.xZ = MTH_C_ZERO;
 	}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	if ( xSize != 0.0 )
-	{
-		stTemp.xX = MTH_M_xDiv(MTH_M_xDiv(MTH_M_xSub(stPos2D.xX, stTrans.xX), p_stCam->stScale.xX), xSize);
-		stTemp.xY = MTH_M_xDiv(MTH_M_xDiv(MTH_M_xSub(stPos2D.xY, stTrans.xY), p_stCam->stScale.xY), xSize);
-		stTemp.xZ = MTH_M_xMul(MTH_M_xDiv(MTH_M_xAdd(xSize, MTH_C_ONE), xSize), xScreen);
-	}
-	else
-	{
-		stTemp.xX = MTH_M_xDiv(MTH_M_xSub(stPos2D.xX, stTrans.xX), p_stCam->stScale.xX);
-		stTemp.xY = MTH_M_xDiv(MTH_M_xSub(stPos2D.xY, stTrans.xY), p_stCam->stScale.xY);
-		stTemp.xZ = MTH_C_ZERO;
-	}
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	GLI_xGetCameraMatrix ( p_stCam , &stMatrix );
 	POS_fn_vInvertMatrix ( &stInvMatrix , &stMatrix );
@@ -310,44 +287,27 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
 
             MTH_tdxStackReal xDist, xNorm;
             MTH_tdxReal xPos;
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             MTH_tdxReal xSqrDist;
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             /* the retail compiler keeps the cotangent on the x87 stack (docs/DEVIATIONS.md 62) */
             p_stCam->xScreen = (MTH_tdxReal)( MTH_M_xStack(MTH_M_xLongToReal(p_stVpt->dwWidth)) * p_stDev->xInvPixelDimensionX * MTH_C_Inv2
                                             * ( MTH_C_ONE / tan( MTH_M_xStack(p_stCam->xAlphaX) * MTH_C_Inv2 ) ) );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            p_stCam->xScreen = MTH_M_xMul(
-                MTH_M_xMul(MTH_M_xMul(MTH_M_xLongToReal(p_stVpt->dwWidth), p_stDev->xInvPixelDimensionX), MTH_C_Inv2),
-                MTH_M_xCoTan(MTH_M_xMul(p_stCam->xAlphaX, MTH_C_Inv2)));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             /* Hor+ : the camera keeps its 4:3 angles, a wider viewport sees more on the sides */
             xSafeAreaRatio = GLI_fn_xComputeSafeAreaRatio(xVptWidthInMeters, xVptHeightInMeters);
             if ( xSafeAreaRatio < MTH_C_ONE )
                 p_stCam->xScreen = MTH_M_xMul(p_stCam->xScreen, xSafeAreaRatio);
             p_stCam->stScale.xX = MTH_M_xMul(MTH_M_xNeg(MTH_M_xInv(p_stDev->xInvPixelDimensionX)),
                 (MTH_M_xDiv(xVptWidthInPix, MTH_M_xLongToReal(p_stVpt->dwWidth))));
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             /* the retail compiler stores the tangent, then keeps the chain on the x87 stack (53 bits):
              * the scale is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 62) */
             xHeightForAlphaY = MTH_M_xTan(MTH_M_xMul(p_stCam->xAlphaY, MTH_C_Inv2));
             p_stCam->stScale.xY = MTH_M_xNeg((MTH_tdxReal)( (double)xVptHeightInPix
                                              / ( ( (double)p_stCam->xScreen + p_stCam->xScreen ) * xHeightForAlphaY ) ));
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            xHeightForAlphaY = MTH_M_xMul(MTH_M_xMul(MTH_C_2, p_stCam->xScreen), MTH_M_xTan(MTH_M_xMul(p_stCam->xAlphaY, MTH_C_Inv2)));
-            p_stCam->stScale.xY = MTH_M_xNeg(MTH_M_xDiv(xVptHeightInPix, xHeightForAlphaY));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             xPos = MTH_M_xLongToReal((long)(p_stVpt->dwClipRightInPix - p_stVpt->iOffsetPosX - p_stVpt->dwWidth / 2));
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             /* the retail compiler keeps this tangent, the distance and the norms on the x87 stack; it
              * rounds the norm for the second component of the right plane only (docs/DEVIATIONS.md 62) */
             xDist = MTH_M_xLongToReal(p_stVpt->dwWidth / 2) / tan( MTH_M_xStack(p_stCam->xAlphaX) * MTH_C_Inv2 );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            xDist = MTH_M_xDiv(MTH_M_xLongToReal(p_stVpt->dwWidth / 2), MTH_M_xTan(MTH_M_xMul(p_stCam->xAlphaX, MTH_C_Inv2)));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             if ( xSafeAreaRatio < MTH_C_ONE )
                 xDist = MTH_M_xMul(xDist, xSafeAreaRatio);
             xNorm = MTH_M_xSqrAddSqr(MTH_M_xStack(xPos), xDist);
@@ -364,27 +324,18 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
             p_stCam->stNormPlaneRight.xZ = -xPos * (MTH_tdxReal)xNorm;
 
             xPos = MTH_M_xLongToReal((long)(p_stVpt->dwClipBottomInPix - p_stVpt->iOffsetPosY - p_stVpt->dwHeight / 2));
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             /* the square is the product of the unrounded and the rounded distance (docs/DEVIATIONS.md 62) */
             xDist = MTH_M_xLongToReal(p_stVpt->dwHeight / 2) / MTH_M_xStack(xHeightForAlphaY);
             xSqrDist = (MTH_tdxReal)( xDist * (MTH_tdxReal)xDist );
             xDist = (MTH_tdxReal)xDist;
             xNorm = MTH_M_xStack(xPos) * xPos + xSqrDist;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            xDist = MTH_M_xDiv(MTH_M_xLongToReal(p_stVpt->dwHeight / 2), MTH_M_xTan(MTH_M_xMul(p_stCam->xAlphaY, MTH_C_Inv2)));
-            xNorm = MTH_M_xSqrAddSqr(MTH_M_xStack(xPos), xDist);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             xNorm = MTH_C_ONE / MTH_M_xStackSqrt(xNorm);
             p_stCam->stNormPlaneDown.xX = MTH_C_ZERO;
             p_stCam->stNormPlaneDown.xY = -xDist * xNorm;
             p_stCam->stNormPlaneDown.xZ = -xPos * xNorm;
 
             xPos = MTH_M_xLongToReal((long)(p_stVpt->dwHeight / 2 - (p_stVpt->dwClipTopInPix - p_stVpt->iOffsetPosY)));
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             xNorm = MTH_M_xStack(xPos) * xPos + xSqrDist;
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            xNorm = MTH_M_xSqrAddSqr(MTH_M_xStack(xPos), xDist);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             xNorm = MTH_C_ONE / MTH_M_xStackSqrt(xNorm);
             p_stCam->stNormPlaneUp.xX = MTH_C_ZERO;
             p_stCam->stNormPlaneUp.xY = MTH_M_xMul(xDist, xNorm);
@@ -401,7 +352,6 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
         {
             MTH_tdxReal xNorm;
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             /* the retail compiler keeps the screen distance on the x87 stack up to the arc tangent and
              * the cosine of the upper plane up to the norm (docs/DEVIATIONS.md 62) */
             MTH_tdxStackReal xStack;
@@ -409,10 +359,6 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
             xStack = MTH_C_ONE / tan( MTH_M_xStack(p_stCam->xAlphaX) * MTH_C_Inv2 ) * ( xVptWidthInMeters * MTH_C_Inv2 );
             p_stCam->xScreen = (MTH_tdxReal)xStack;
             p_stCam->xAlphaY = (MTH_tdxReal)( atan( xVptHeightInMeters / ( xStack + xStack ) ) * MTH_C_2 );
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            p_stCam->xScreen = MTH_M_xMul(MTH_M_xMul(xVptWidthInMeters, MTH_C_Inv2), MTH_M_xCoTan(MTH_M_xMul(p_stCam->xAlphaX, MTH_C_Inv2)));
-            p_stCam->xAlphaY = MTH_M_xMul(MTH_C_2, MTH_M_xATan(MTH_M_xDiv(xVptHeightInMeters, MTH_M_xMul(MTH_C_2, p_stCam->xScreen))));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
             p_stCam->stScale.xX = MTH_M_xNeg(MTH_M_xInv(p_stDev->xInvPixelDimensionX));
             p_stCam->stScale.xY = MTH_M_xNeg(MTH_M_xInv(p_stDev->xInvPixelDimensionY));
 
@@ -428,18 +374,10 @@ void GLI_xAdjustCameraToViewport2 ( GLD_tdstDeviceAttributes *p_stDev,
             p_stCam->stNormPlaneDown.xY = -p_stCam->stNormPlaneUp.xY;
             p_stCam->stNormPlaneUp.xX = p_stCam->stNormPlaneDown.xX = MTH_C_ZERO;
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
             xStack = -MTH_M_xStackCos( MTH_M_xStack(p_stCam->xAlphaY) * 0.65f );
             xNorm = (MTH_tdxReal)( MTH_C_ONE / sqrt( xStack * xStack + MTH_M_xStack(p_stCam->stNormPlaneDown.xZ) * p_stCam->stNormPlaneDown.xZ ) );
             p_stCam->stNormPlaneDown.xY = (MTH_tdxReal)( xStack * xNorm );
             p_stCam->stNormPlaneDown.xZ = MTH_M_xMul(p_stCam->stNormPlaneDown.xZ, xNorm);
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-            xNorm = MTH_M_xDiv(MTH_C_ONE, MTH_M_xSqrt(MTH_M_xAdd(MTH_M_xAdd(MTH_M_xSqr(p_stCam->stNormPlaneDown.xX),
-                MTH_M_xSqr(p_stCam->stNormPlaneDown.xY)), MTH_M_xSqr(p_stCam->stNormPlaneDown.xZ))));
-            p_stCam->stNormPlaneDown.xX = MTH_M_xMul(p_stCam->stNormPlaneDown.xX, xNorm);
-            p_stCam->stNormPlaneDown.xY = MTH_M_xMul(p_stCam->stNormPlaneDown.xY, xNorm);
-            p_stCam->stNormPlaneDown.xZ = MTH_M_xMul(p_stCam->stNormPlaneDown.xZ, xNorm);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
             p_stCam->xDistPlaneUp = MTH_C_ZERO;
             p_stCam->xDistPlaneDown = MTH_C_ZERO;

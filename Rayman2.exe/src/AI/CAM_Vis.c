@@ -524,7 +524,6 @@ MTH_tdxReal	CAM_fnx_ComputePosPound(CAM_tdstUpdateCamera *_pst_Struct, MTH3D_tds
 	CAM_fn_vComputeCineinfoWorkForAPosition(_pst_Struct, &st_TempVector);
 	_pst_Struct->hCineinfoWork = pst_Memo;
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail compiler keeps the folded angles, the products by 100 and the three terms on the
 	 * x87 stack (53 bits): each difference is rounded once, at its store, the pound once, at the
 	 * caller's store (MTH/MTH_def.h; docs/DEVIATIONS.md 67) */
@@ -545,30 +544,6 @@ MTH_tdxReal	CAM_fnx_ComputePosPound(CAM_tdstUpdateCamera *_pst_Struct, MTH3D_tds
 		x_Pound = (MTH_tdxReal)(dPound + (double)MTH_M_xRealToLongRound(((double)x_P3 * 100)) * MTH_M_xConstFloatToReal(0.01f)
 		                                  * MTH_M_xConstFloatToReal(0.1f));
 	}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-	x_Angle = MTH_M_bGreater(gst_Ideal.xAngleAlpha, MTH_C_Pi) ? MTH_M_xSub(MTH_C_2Pi, gst_Ideal.xAngleAlpha) : gst_Ideal.xAngleAlpha;
-	x_Angle1 = MTH_M_bGreater(st_Temp.xAngleAlpha, MTH_C_Pi) ? MTH_M_xSub(MTH_C_2Pi, st_Temp.xAngleAlpha) : st_Temp.xAngleAlpha;
-	x_P1 = MTH_M_xAbs(MTH_M_xSub(x_Angle, x_Angle1));
-
-	x_P1 = MTH_M_xLongToReal(MTH_M_xRealToLongRound(MTH_M_xMul(x_P1, MTH_M_xLongToReal(100))));
-	x_P1 = MTH_M_xMul(x_P1, MTH_M_xConstFloatToReal(0.01f));
-
-	x_Angle = MTH_M_bGreater(gst_Ideal.xAngleTheta, MTH_C_Pi) ? MTH_M_xSub(MTH_C_2Pi, gst_Ideal.xAngleTheta) : gst_Ideal.xAngleTheta;
-	x_Angle1 = MTH_M_bGreater(st_Temp.xAngleTheta, MTH_C_Pi) ? MTH_M_xSub(st_Temp.xAngleTheta, MTH_C_2Pi) : st_Temp.xAngleTheta;
-	x_P2 = MTH_M_xAbs(MTH_M_xSub(x_Angle, x_Angle1));
-
-	x_P2 = MTH_M_xLongToReal(MTH_M_xRealToLongRound(MTH_M_xMul(x_P2, MTH_M_xLongToReal(100))));
-
-	x_P2 = MTH_M_xMul(x_P2, MTH_M_xConstFloatToReal(0.10f));
-
-	x_P3 = MTH_M_xAbs(MTH_M_xSub(gst_Ideal.xDistMin, st_Temp.xDistMin));
-
-	x_P3 = MTH_M_xLongToReal(MTH_M_xRealToLongRound(MTH_M_xMul(x_P3, MTH_M_xLongToReal(100))));
-	x_P3 = MTH_M_xMul(x_P3, MTH_M_xConstFloatToReal(0.01f));
-
-	x_Pound = MTH_M_xAdd(x_P1, x_P2);
-	x_Pound = MTH_M_xAdd(x_Pound, MTH_M_xMul(x_P3, MTH_M_xConstFloatToReal(0.1f)));
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 	return x_Pound;
 }
@@ -694,7 +669,6 @@ void CAM_fn_vFillVectorArray(CAM_tdstUpdateCamera *_p_stStruct, char _cMode)
 			{
 				p_stDir = &gast_VectorArrayCpt[ulCounter].stDir;
 				MTH3D_M_vSubVector(p_stDir, &stStruct.stWantedCameraPos, &stStruct.stTargetedPersoPos);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 				/* the retail compiler keeps the inverse norm and the scale on the x87 stack (53 bits):
 				 * each component is rounded once, at its store (MTH/MTH_def.h; docs/DEVIATIONS.md 67) */
 				{
@@ -706,17 +680,12 @@ void CAM_fn_vFillVectorArray(CAM_tdstUpdateCamera *_p_stStruct, char _cMode)
 					p_stDir->xY = (MTH_tdxReal)(dInvNorm * p_stDir->xY * dScale);
 					p_stDir->xZ = (MTH_tdxReal)(dInvNorm * p_stDir->xZ * dScale);
 				}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-				MTH3D_M_vNormalizeVector(p_stDir, p_stDir);
-				MTH3D_M_vMulScalarVector(p_stDir, MTH_M_xMul(xNormIdeal, MTH_C_Inv2), p_stDir);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 				gast_VectorArrayCpt[ulCounter].xPound = CAM_fnx_ComputePosPound(_p_stStruct, p_stDir);
 				ulCounter++;
 				if(_cMode & C_mode_MORE_CORRECT)
 				{
 					p_stDir = &gast_VectorArrayCpt[ulCounter].stDir;
 					MTH3D_M_vSubVector(p_stDir, &stStruct.stWantedCameraPos, &stStruct.stTargetedPersoPos);
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 					/* x87 stack, as above (docs/DEVIATIONS.md 67) */
 					{
 						double dInvNorm = 1.0 / sqrt((double)p_stDir->xX * p_stDir->xX + (double)p_stDir->xY * p_stDir->xY
@@ -727,10 +696,6 @@ void CAM_fn_vFillVectorArray(CAM_tdstUpdateCamera *_p_stStruct, char _cMode)
 						p_stDir->xY = (MTH_tdxReal)(dInvNorm * p_stDir->xY * dScale);
 						p_stDir->xZ = (MTH_tdxReal)(dInvNorm * p_stDir->xZ * dScale);
 					}
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-					MTH3D_M_vNormalizeVector(p_stDir, p_stDir);
-					MTH3D_M_vMulScalarVector(p_stDir, MTH_M_xMul(xNormIdeal, MTH_M_xConstFloatToReal(0.33f)), p_stDir);
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 					gast_VectorArrayCpt[ulCounter].xPound = CAM_fnx_ComputePosPound(_p_stStruct, p_stDir);
 					ulCounter++;
 				}

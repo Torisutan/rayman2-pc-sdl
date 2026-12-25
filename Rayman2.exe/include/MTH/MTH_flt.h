@@ -122,23 +122,14 @@ float MTH_M_xSqrOpt( MTH_tdxReal xA )
 
 /* =========== values kept on the x87 stack =============== */
 /* The retail compiler keeps some intermediates and locals on the x87 stack (53 bits) up to the store
- * of the result. These names mark them in a text shared by every compiler: a double with
- * OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 (MTH/MTH_def.h), the plain real otherwise.
+ * of the result. These names mark them; they are doubles (MTH/MTH_def.h).
  * MTH_M_xStack takes a single term: brackets of its own would change the order in which the retail
  * compiler evaluates the expression. */
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 #define MTH_tdxStackReal        MTH_tdxDouble
 #define MTH_M_xStack( A )       ( (MTH_tdxDouble)(A) )
 #define MTH_M_xStackSqrt( A )   ( sqrt( (double)(A) ) )
 #define MTH_M_xStackSin( A )    ( sin( (double)(A) ) )
 #define MTH_M_xStackCos( A )    ( cos( (double)(A) ) )
-#else /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
-#define MTH_tdxStackReal        MTH_tdxReal
-#define MTH_M_xStack( A )       A
-#define MTH_M_xStackSqrt( A )   MTH_M_xSqrt( A )
-#define MTH_M_xStackSin( A )    MTH_M_xSin( A )
-#define MTH_M_xStackCos( A )    MTH_M_xCos( A )
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #define MTH_M_xInvSqrt MTH_M_xInvSqrtOpt
 
@@ -239,16 +230,11 @@ MTH_tdxReal MTH_M_xNegAbs( MTH_tdxReal x)
 #define MTH_M_xMulSubMul(a, b, c, d)    \
         ((a)*(b) - (c)*(d))
 
-#if defined(OPTIMIZED_FOR_PC_FLOATS_LIKE_X87)
 	/* the retail code's precision: the three products and their sum stay on the x87 stack
 	 * (53 bits) and are rounded at the store, or used unrounded by the enclosing expression
 	 * (MTH/MTH_def.h; docs/DEVIATIONS.md 56) */
 #define MTH_M_xMulAddMulAddMul(a, b, c, d, e, f)        \
                 ((double)(a)*(b) + (double)(c)*(d) + (double)(e)*(f))
-#else
-#define MTH_M_xMulAddMulAddMul(a, b, c, d, e, f)        \
-                ((a)*(b) + (c)*(d) + (e)*(f))
-#endif /* OPTIMIZED_FOR_PC_FLOATS_LIKE_X87 */
 
 #define MTH_M_xSqrAddSqrAddSqr(a, b, c)                         \
                 (MTH_M_xSqr(a) + MTH_M_xSqr(b) + MTH_M_xSqr(c))
@@ -261,11 +247,6 @@ MTH_tdxReal MTH_M_xNegAbs( MTH_tdxReal x)
 
 #define MTH_M_xAdd3(a, b, c)    \
                 ((a)+(b)+(c))
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-	#define MTH_M_bEqualZero(a) (MTH_M_bEqualZeroAsm(a))
-
-#else
 
 INLINE
 unsigned char MTH_M_bEqualZeroOpt( MTH_tdxReal xA )
@@ -284,13 +265,6 @@ unsigned char MTH_M_bEqualZeroOpt( MTH_tdxReal xA )
 	}
 	#define MTH_M_bEqualZero(a) (MTH_M_bEqualZeroOpt(a))
 
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-	#define MTH_M_bDifferentZero(a) (MTH_M_bDifferentZeroAsm(a))
-
-#else
-
 INLINE
 long MTH_M_bDifferentZeroOpt( MTH_tdxReal xA )
 	{
@@ -308,39 +282,17 @@ long MTH_M_bDifferentZeroOpt( MTH_tdxReal xA )
 	}
 	#define MTH_M_bDifferentZero(a) (MTH_M_bDifferentZeroOpt(a))
 
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-	#define MTH_M_bGreaterZero(x) (MTH_M_bGreaterZeroAsm(x))
-#else
-
 	#define	MTH_M_bGreaterZero(x)   \
                  MTH_M_bGreater((x), MTH_C_ZERO)
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-	#define MTH_M_bLessZero(x) (MTH_M_bLessZeroAsm(x))
-#else
 
 	#define MTH_M_bLessZero(x)              \
                  MTH_M_bLess((x), MTH_C_ZERO)
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-	#define MTH_M_bGreaterEqualZero(x) (MTH_M_bGreaterEqualZeroAsm(x))
-#else
 
 	#define MTH_M_bGreaterEqualZero(x)              \
                  MTH_M_bGreaterEqual((x), MTH_C_ZERO)
-#endif
-
-#if defined(OPTIMIZED_FOR_PC_FLOATS_WITH_ASM)
-	#define MTH_M_bLessEqualZero(x) (MTH_M_bLessEqualZeroAsm(x))
-#else
 
 	#define MTH_M_bLessEqualZero(x)              \
                  MTH_M_bLessEqual((x), MTH_C_ZERO)
-#endif
 
 #define MTH_M_bInRangeEqual( x, a, b)   \
                 ( MTH_M_bGreaterEqual((x),(a)) && MTH_M_bLessEqual((x),(b)) )

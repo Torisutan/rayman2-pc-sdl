@@ -1,6 +1,6 @@
 #include <math.h>
 #include "acp_base.h"
-#include "MTH/MTH_def.h" /* target selection (MTH_C_DEV) before the fenced forms */
+#include "MTH/MTH_def.h"
 #include "MTH/MTH_flt.h"
 
 unsigned long MTH_g_a2048_fInvSquareRootTable[2048];   /* 0x0050BB60 */
