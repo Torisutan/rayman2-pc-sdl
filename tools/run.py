@@ -56,7 +56,7 @@ if WINDOWS:
 def game_dir():
     cfg = json.load(open(os.path.join(ROOT, "local.json")))
     if not cfg.get("gog"):
-        sys.exit("local.json has no gog entry (run tools/build.py --gog EXE once)")
+        sys.exit('local.json needs {"gog": "path of the exe in your game folder"}')
     path = cfg["gog"]
     if not WINDOWS and len(path) > 2 and path[1] == ":":     # C:\... under WSL
         path = "/mnt/%s/%s" % (path[0].lower(), path[3:].replace("\\", "/"))

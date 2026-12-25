@@ -146,27 +146,23 @@ Gamepad (SDL builds; Xbox layout, other pads by position):
 
 ## Building
 
-Windows: Visual Studio 2022+ with the C++ x86 tools, CMake 3.20+ and Python 3; SDL3 comes from
-Visual Studio's vcpkg (manifest mode).
+Windows: Visual Studio 2022 or newer with the C++ tools and vcpkg, and Python 3. In a "Developer
+PowerShell for VS":
 
 ```
-cmake -S . -B build-gl -A Win32 -DVCPKG_TARGET_TRIPLET=x86-windows ^
-      -DCMAKE_TOOLCHAIN_FILE="%VCINSTALLDIR%vcpkg\scripts\buildsystems\vcpkg.cmake"
-cmake --build build-gl --config Release
+cmake --preset windows-x64
+cmake --build --preset windows-x64
 ```
 
-Copy the exe and `SDL3.dll` into the game folder. The renderers are linked into the exe: OpenGL 3.3,
-and Vulkan 1.3 with `-DR2_GLI_VK=ON` (needs the Vulkan SDK); `GLI_DllFile=GliGL3` or `GliVK` in
-`ubi.ini` chooses.
-
-Linux: gcc with 32-bit support, CMake, Ninja, 32-bit SDL3 (Debian/Ubuntu `gcc-multilib`
-`libsdl3-dev:i386`; Arch `lib32-sdl3`).
+Linux: gcc or clang, CMake, Ninja and SDL3 (Debian/Ubuntu `libsdl3-dev`, Arch `sdl3`):
 
 ```
-cmake -S . -B build-linux -G Ninja --toolchain tools/linux-i686.cmake -DCMAKE_BUILD_TYPE=Release
-cmake --build build-linux
-tools/linux/package.sh VERSION build-linux OUT deb appimage   # optional packages
+cmake --preset linux
+cmake --build --preset linux
 ```
+
+`windows-x86` and `linux-i686` are the 32-bit builds. The program is in `build/PRESET/Release`; on
+Windows copy it and `SDL3.dll` into the game folder. More: [BUILDING.md](BUILDING.md).
 
 CMake options (default in brackets):
 
@@ -178,22 +174,18 @@ CMake options (default in brackets):
 | `R2_DREAMCAST_LEVELS` | off | Read the Dreamcast's levels (work in progress) |
 | `R2_PROFILER` | off | Profiler chronos sent to Tracy (needs R2_TRACY_DIR) |
 
-The original-toolchain build (byte matching) is upstream's: [BUILDING.md](BUILDING.md).
-
 ## Tools
 
 | Command | Purpose |
 |---|---|
 | `python tools/run.py EXE --level Morb_00 --shot 10` | run in a sandbox (the install is never written), load a level, take screenshots |
 | `python tools/regress.py run EXE OUT` / `diff A B` | regression run and comparison |
-| `python tools/build_ref.py --define ...` | original-toolchain build with the fork's defines |
 
 ## Documentation
 
 [docs/ROADMAP.md](docs/ROADMAP.md) milestones · [docs/PLAN.md](docs/PLAN.md) plan, rules,
 measurements · [docs/DEVIATIONS.md](docs/DEVIATIONS.md) departures from the original structure ·
-[docs/architecture.md](docs/architecture.md) engine structure · [BUILDING.md](BUILDING.md) upstream
-build
+[docs/architecture.md](docs/architecture.md) engine structure · [BUILDING.md](BUILDING.md)
 
 ## Credits
 

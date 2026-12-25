@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Regression run: same input, same engine state hash per frame, in any build.
 
-The exe must be built with the harness (RAYMAN2_REGRESS: CMake option R2_REGRESS, on by default;
-tools/build_ref.py for the VC5 reference). See Rayman2.exe/src/app/regress.c for what is pinned
+The exe must be built with the harness (RAYMAN2_REGRESS: CMake option R2_REGRESS, on by default). See Rayman2.exe/src/app/regress.c for what is pinned
 and hashed.
 
   python tools/regress.py all EXE OUTDIR [--base BASEDIR] [--frames 900] [--levels A,B,...]

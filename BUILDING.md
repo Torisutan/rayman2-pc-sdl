@@ -1,40 +1,69 @@
 # Building
 
-## Requirements (not included)
+You need your own copy of the game to play; building needs no game files.
 
-- **MSVC 5.0 SP3** (cl 11.00.7022, LINK 5.10), laid out as `bin/`, `include/`, `lib/`, `redist/`.
-- **Visual C++ 6.0** (`VC98/`). Provides `DINPUT.LIB` and `DXGUID.LIB`, which VC5 lacks, and the
-  compiler for the few TUs that `tu.json` marks `vc6-8168`.
-- **Your own GOG `Rayman2.exe`** (MD5 `ef4954015d8b67e3534c9dc40ca3ad6e`). It supplies the resources
-  for the link, the original code image for byte comparison, and the bytes for the crack step.
-- Python 3 with `capstone` (`pip install capstone`), on Windows (the toolchain is Win32).
+## Windows
 
-The three paths are given once and then remembered in `local.json`.
+- **Visual Studio 2022 or newer** with "Desktop development with C++", its CMake and its vcpkg
+- **Python 3** (makes the program's icon)
 
-## Build
+In a "Developer PowerShell for VS" (it sets `VCPKG_ROOT`; with a vcpkg of your own set it yourself):
 
 ```
-python tools/build.py --vc5 <MSVC5 dir> --vc6 <VC6 dir> --gog <path to GOG Rayman2.exe> --crack
+cmake --preset windows-x64
+cmake --build --preset windows-x64
 ```
 
-| Output | Contents |
+The first line also fetches and builds SDL3 (`vcpkg.json`). `windows-x86` is the 32-bit build. Copy
+`Rayman2.exe` and `SDL3.dll` from `build/windows-x64/Release` into the game folder.
+
+## Linux
+
+gcc or clang, CMake 3.24, Ninja and SDL3:
+
+| | Packages |
 |---|---|
-| `build/Rayman2.exe` | The original image, copy protection included (the byte-match target) |
-| `build/Rayman2_cracked.exe` | The same plus the GOG crack's behaviour (`--crack`). Copy it into the game folder to run it |
-| `build/Rayman2.map` | LINK map |
-
-## Byte matching
+| Debian, Ubuntu | `gcc cmake ninja-build libsdl3-dev` |
+| Arch | `gcc cmake ninja sdl3` |
+| 32-bit build on Debian, Ubuntu | also `gcc-multilib libsdl3-dev:i386` (after `dpkg --add-architecture i386`) |
+| 32-bit build on Arch | also `lib32-gcc-libs lib32-sdl3` |
 
 ```
-python tools/check.py                          # every function of status.json in the linked exe
-python tools/byte_match.py NAME                # compile one function's TU, diff it against retail
-python tools/byte_match.py NAME --asm          # side-by-side disassembly, retail | ours
-python tools/byte_match.py NAME --flags G6     # try other compiler flags for the TU
+cmake --preset linux
+cmake --build --preset linux
 ```
 
-`check.py` reports regressions of byte-exact functions and functions that became byte-exact.
-Relocated operands (calls, globals) are masked; they are compared by address only once the whole
-layout matches.
+`linux` builds for the machine's processor (x86_64, aarch64), `linux-i686` for 32-bit x86. Start the
+program with the game folder named in `RAYMAN2_GAME_DIR`; without it the game asks once.
 
-The crack step (`tools/crack.py`) reproduces each GOG crack patch at the owning function in our
-layout. It reads every byte it copies from your GOG exe at run time.
+Packages: `tools/linux/package.sh VERSION BUILD_DIR OUT_DIR deb appimage` makes the `.deb` and the
+AppImage, `tools/linux/PKGBUILD` the Arch package.
+
+## Options
+
+Add them to the first line, e.g. `cmake --preset windows-x64 -DR2_GLI_VK=ON`. The list is in
+[README.md](README.md#building). The Vulkan renderer needs the Vulkan SDK.
+
+Every compiler warning is an error. If a compiler newer than ours finds something new, add
+`--compile-no-warning-as-error` to the first line, and tell us.
+
+## Checking a change
+
+The regression run plays fixed input and hashes the engine's state in every frame. Record it before
+a change and compare after it. `local.json` in the repository's root names your game's exe:
+
+```
+{ "gog": "D:/Rayman 2/Rayman2.exe" }
+```
+
+```
+python tools/regress.py all EXE build/regress/before
+python tools/regress.py all EXE build/regress/after --base build/regress/before
+```
+
+`python tools/run.py EXE --level Morb_00 --shot 10` starts one level and takes a screenshot. Both run
+on a copy; the game folder is never written to.
+
+The byte-matching build with the original compiler belongs to the
+[decompilation](https://github.com/Torisutan/rayman2-pc-decomp); this repository's last state that
+still had it is the tag `pre-cleanup`.
