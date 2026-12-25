@@ -48,7 +48,7 @@ COL_CT_ASSERT(cs_off_stateltidx, offsetof(COL_tdstGVForCollision, xStaticElement
 COL_CT_ASSERT(cs_off_cases, offsetof(COL_tdstGVForCollision, ulSelectedCollisionCases) == 0x018);
 #endif
 
-#define COL_C_lUsesAllElements 0xFFFFFFFF
+#define COL_C_lUsesAllElements ((long)0xFFFFFFFF)
 #define COL_M_bIsSetBitOfLong(lValue, lBitNumber) ((lValue) & (1 << (lBitNumber)))
 
 void __cdecl COL_fn_vEnlargeSphereIfNecessary(COL_tdstGVForCollision *p_stGV)

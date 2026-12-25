@@ -7,7 +7,7 @@
 # The engine is Rayman2.exe/ (sources by module: Rayman2.exe/sources.cmake); the sound drivers
 # (WAVMWBVR.dll, APMmxBVR.dll) and the renderer drivers (GliShared, GliGL3vf.dll, GliVKvf.dll) are
 # static libraries linked into it.
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.20)   # the presets need 3.24, warnings as errors too (older: ignored)
 
 option(R2_GLI_VK "Vulkan renderer beside the OpenGL one (USE_GLI_VK; ubi.ini GLI_DllFile=GliVK)" OFF)
 option(R2_REGRESS "The regression harness (src/app/regress.c; inactive unless R2_REGRESS_OUT is set)" ON)

@@ -19,7 +19,8 @@ You need your own copy of the game. This repository contains no game data and no
 **Done:**
 
 - Modern Windows build, protection removed, DPI aware, widescreen, released in v0.1.0 - v0.1.2
-- Cleanup and original bugs fixed (mostly), released in v0.1.1 - v0.2.0
+- Cleanup and original bugs fixed, released in v0.1.1 - v0.2.0
+- Solid codebase, portability inventory
 - Own sound drivers (no retail sound DLLs), released in v0.5.0 (x64)
 - Platform layer and own renderer (no retail DLLs at all) (mostly), released in v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit)
 - Frame rate decoupled from game logic, released in v0.6.0
@@ -34,6 +35,7 @@ You need your own copy of the game. This repository contains no game data and no
 - The renderer is part of the exe
 - The sound drivers are part of the exe on every system
 - Fix: 64-bit and Linux games compute positions and rotations as the original does
+- Fix: level scripts no longer take 0 for "yes" on 64-bit systems
 - Fix: the camera picks the same view on Linux as on Windows
 - Fix: scripts that filter a list of objects keep the right ones
 - Fix: random values in the in-game menu and in mouse input
@@ -65,9 +67,8 @@ You need your own copy of the game. This repository contains no game data and no
 
 **In progress:**
 
-- Solid codebase, portability inventory
 - Windows (32- and 64-bit) and Linux: builds released; per-target baselines open
-- Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends, strict compiler warnings: (since 2026-12-21)
+- Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends; strict compiler warnings, one build description, the renderer switchable while the game runs: (since 2026-12-21)
 - Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); GPU transform and lighting done (2026-12-11); rest planned (2026-12-07; physics 2026-12-09)
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
