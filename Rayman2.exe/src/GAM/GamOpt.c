@@ -378,15 +378,21 @@ unsigned long __cdecl GAM_PC_fn_ulRemoveSaveSlotNode(long lSlotIndex)
             lWalk = lWalk + 1;
         }
 
+        /* FIX(BUGS.md#50) */
+        if (p_stCursor == NULL)
+            return 0;
         p_stPrev->pNext = p_stCursor->pNext;
         TMP_fn_vFree((void **)&p_stCursor);
         GAM_PC_g_lNbSaveSlots = GAM_PC_g_lNbSaveSlots - 1;
         return 1;
     }
 
+    /* FIX(BUGS.md#50): the next slot is read before the first one is freed */
     p_stHead = GAM_PC_g_p_stSaveSlotHead;
-    TMP_fn_vFree((void **)&GAM_PC_g_p_stSaveSlotHead);
+    if (p_stHead == NULL)
+        return 0;
     GAM_PC_g_p_stSaveSlotHead = p_stHead->pNext;   /* 0x408438 */
+    TMP_fn_vFree((void **)&p_stHead);
     GAM_PC_g_lNbSaveSlots = GAM_PC_g_lNbSaveSlots - 1;
     return 1;
 }

@@ -8,6 +8,8 @@ not listed here.
 
 - **Fix: lens flares keep their own fade**: when one of several lens flares ended, the others could go on
   with the wrong fade.
+- **Fix: erasing a save slot**: a slot that is not in the list can no longer crash the game, and the first
+  slot is no longer read after its memory was freed.
 
 ## v0.7.2 (2026-12-25)
 

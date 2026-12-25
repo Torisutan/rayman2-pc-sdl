@@ -34,6 +34,7 @@ You need your own copy of the game. This repository contains no game data and no
 **New since v0.7.2** (in the next release):
 
 - Fix: lens flares keep their own fade
+- Fix: erasing a save slot
 
 **In progress:**
 
