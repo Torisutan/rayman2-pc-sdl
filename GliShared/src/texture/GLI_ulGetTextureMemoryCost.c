@@ -8,6 +8,7 @@ unsigned long __cdecl GLI_ulGetTextureMemoryCost(char formatClass, char plane, u
 
     heightClass = (signed char)GLI_lFindFirstSetBit(height);
     widthClass = (signed char)GLI_lFindFirstSetBit(width);
-    return ((unsigned long *)GLI_g_TextureMemoryCostTable)[
+    /* FIX(BUGS.md#39) */
+    return (&GLI_g_TextureMemoryCostTable[0][0][0][0])[
         (int)plane * 0x51 + (int)formatClass * 0xa2 + (int)heightClass * 9 + (int)widthClass];
 }

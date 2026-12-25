@@ -264,7 +264,7 @@ extern DWORD GLI_g_DeviceDescFlags;
 extern unsigned char GLI_g_DeviceDesc[0xfc];
 extern HWND GLI_g_WindowHandle;
 extern GLI_tdstInternalGlobalValuesFor3dEngine *GLI_g_GliBigGlobals;
-extern DWORD *GLI_g_TextureMemoryChannels;
+extern unsigned long *GLI_g_TextureMemoryChannels;
 extern void **GLI_g_TextureAlreadyRead;
 extern void *GLI_g_ConvertBufferMipMapping;
 extern void *GLI_g_RenderingCounterPointer;

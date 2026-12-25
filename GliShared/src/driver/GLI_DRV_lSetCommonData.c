@@ -10,7 +10,7 @@ long __cdecl GLI_DRV_lSetCommonData(char const *name, void *data)
         return 1;
     }
     if (strcmp(name, "TextureMemoryChannels") == 0) {
-        GLI_g_TextureMemoryChannels = (DWORD *)data;
+        GLI_g_TextureMemoryChannels = (unsigned long *)data;
         return 1;
     }
     if (strcmp(name, "TextureAlreadyRead") == 0) {
