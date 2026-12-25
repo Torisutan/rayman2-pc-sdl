@@ -158,6 +158,7 @@ Windows: a zip per architecture (`tools/win/package.py`). Linux: AppImage, tarba
 ## Open decisions
 
 - Big-endian data (Wii U): swap at load time or convert offline.
-- The structure of the Port Options menu.
+- Loading without stutter (ROADMAP): which loads happen while the picture runs, and which of them can leave the
+  main thread. To measure with slowed file reads before anything is built.
 - License: none so far, as the decompilation.
 - Physically based lighting's defaults, once the extras get menu entries.

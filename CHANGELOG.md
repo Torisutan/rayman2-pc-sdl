@@ -6,14 +6,47 @@ not listed here.
 
 ## Unreleased
 
-- **The Direct3D 6 renderer is gone**: OpenGL 3.3 (or Vulkan, where it is built) draws the game on
-  every system. An `ubi.ini` that names another renderer is switched to OpenGL at the start. The
-  Windows build needs no Visual C++ 6.0 library any more.
-- **The renderer is part of the exe**: `DLL/GliGL3vf.dll` (Linux: `DLL/GliGL3vf.so`) is no longer
-  needed. One left in the game folder by an earlier version is not used and can be deleted.
-- **The sound drivers are part of the exe on every system**: the 32-bit Windows game no longer loads
-  `DLL/WAVMWBVR.dll` and `DLL/APMmxBVR.dll` from the game folder, and plays its sound through SDL as
-  the 64-bit and Linux games do. `DLL/Snd_Cpa.ini` is still read.
+## v0.7.0 (2026-12-25)
+
+The stability release: 32-bit Windows, 64-bit Windows and 64-bit Linux now play exactly alike, checked frame by
+frame over all 70 levels. Several crashes are fixed, renderers and sound are part of the exe, a
+Vulkan renderer comes with every download, and the picture has new options (HDR, bloom, per-pixel
+lighting, shadows, moving lights; with Vulkan also anti-aliasing, render scale and ray tracing), all
+off by default.
+
+### Downloads
+
+| System | 64-bit | 32-bit |
+|---|---|---|
+| Windows | `rayman2-pc-sdl-v0.7.0-win64.zip` | `rayman2-pc-sdl-v0.7.0-win32.zip` |
+| Linux, any distribution | `rayman2-pc-sdl-0.7.0-x86_64.AppImage` | `rayman2-pc-sdl-0.7.0-i686.AppImage` |
+| Debian 13 / Ubuntu 26.04+ | `rayman2-pc-sdl_0.7.0_amd64.deb` | `rayman2-pc-sdl_0.7.0_i386.deb` |
+| Linux, plain folder (start `AppRun`) | `rayman2-pc-sdl-0.7.0-linux-x86_64.tar.xz` | `rayman2-pc-sdl-0.7.0-linux-i686.tar.xz` |
+
+On a 64-bit system take the 64-bit file (Windows: the Visual C++ 2015-2022 x64
+redistributable; Linux AppImage and folder: glibc 2.35 or newer, OpenGL 3.3). RecompLauncher
+picks the right file by itself.
+
+### Crashes and blockers
+- **Fix: a crash with on-screen texts in the Fairy Glade** (Learn_30): when the game had no room
+  left for another text, a script went on using the text it did not get and the game crashed (after
+  a long time in the level). The text is now left out.
+- **Fix: a possible crash in the camera code**: a level script asking where a camera looks, while
+  that camera had nobody to look at, crashed the game.
+- **Fix: a crash in the sound code**: when a sound with several random variants could not start the
+  first time it was needed (no free voice), the game read a wrong place in memory and could crash.
+- **Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire** (issue #10): the list
+  of values to reset in a level ran out of memory in the sanctuary's last part, as its entries are
+  larger in 64-bit builds; it now has twice the room.
+
+### Fixes
+- **Linux 64-bit: music and voices play right** (issue #5): the `.apm` streams' header was read
+  with 8-byte fields, so the music did not play and voices came out garbled. The 32-bit Linux
+  build and Windows were not affected.
+- **64-bit builds: sounds in the levels play at their place**: the game and its sound driver
+  laid out a sound's parameters differently (position, listeners, fade distances), so the driver
+  read them from the wrong places and sounds could come out at the wrong loudness or side. The
+  32-bit builds were not affected.
 - **Fix: 64-bit and Linux games compute positions and rotations as the original does**: their vector and
   matrix maths rounded differently from the 32-bit game, and gave wrong results in a few places.
 - **Fix: level scripts no longer take 0 for "yes" on 64-bit systems**: a condition on a decimal
@@ -39,80 +72,74 @@ not listed here.
 - **Fix: particles and cameras round their numbers as in the original**: many sprite effects and
   some camera modes were off by the last digit of a number; they now give the same values as the
   original game.
-- **Fix: a crash with on-screen texts in the Fairy Glade** (Learn_30): when the game had no room
-  left for another text, a script went on using the text it did not get and the game crashed (after
-  a long time in the level). The text is now left out.
 - **Fix: with more than ten lens flares at once, one of them lost its fade**: the game wrote the
   eleventh one's values over the tenth one's.
-- **Fix: a possible crash in the camera code**: a level script asking where a camera looks, while
-  that camera had nobody to look at, crashed the game.
-- **Fix: a crash in the sound code**: when a sound with several random variants could not start the
-  first time it was needed (no free voice), the game read a wrong place in memory and could crash.
-- **Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire** (issue #10): the list
-  of values to reset in a level ran out of memory in the sanctuary's last part, as its entries are
-  larger in 64-bit builds; it now has twice the room.
 - **Fix: checkpoints could keep showing "Go, Rayman!"** (64-bit Windows builds): a checkpoint picks
   another of its messages after this one, but the comparison of the two texts could fail.
-- **The log says why the game closed by itself**: when the engine gives up on an error of its own,
-  the log now names the error and where it happened, and the next start offers to report it, as
-  after a crash. Before, the game just closed.
-- **Bloom** (ubi.ini `Bloom=1`, with `HDR=1`, Vulkan and OpenGL; default off): what shines above white
-  (the sun, lums, magic sparkles, beams) bleeds a soft glow into its surroundings.
-- **Moving lights** (ubi.ini `MovingLights=1`, default off): lums, fireballs, flames, lava
-  splashes, the fairy and shots (Rayman's own too) light the walls, floors and characters near
-  them, each lum in its own colour (yellow, red, blue, green, purple); with per-pixel lighting
-  each casts a soft local glow; with shadows on they cast shadows too (Vulkan with ray
-  tracing; otherwise, with per-pixel lighting, the two nearest the camera, OpenGL and Vulkan).
-  Hardware renderers (OpenGL, Vulkan).
-- **Anisotropic texture filtering** for the Vulkan renderer: ubi.ini `Anisotropy=2`, `4`, `8` or
-  `16` keeps textures seen at a slant sharp (default 1, the original's filter).
-- **Render scale** for the Vulkan renderer (Graphics page, ubi.ini `RenderScale` 50, 75, 100,
-  150, 200): the picture is drawn at 0.5x to 2x the window's size and filtered to it; above 1x
-  smooths jagged edges (supersampling), below 1x is lighter on weak graphics cards. Default 1x,
-  the original's picture.
-- **Anti-aliasing** for the Vulkan renderer (Graphics page, ubi.ini `AntiAliasing` 1, 2, 4, 8):
-  multisampling smooths the edges of polygons (off, 2x to 8x as far as the graphics card goes).
-- **HDR** for the Vulkan and OpenGL renderers (Graphics page, ubi.ini `HDR` 0, 1): the picture is drawn
+
+### Changed
+- **The Direct3D 6 renderer is gone**: OpenGL 3.3 or Vulkan draws the game on every system. An `ubi.ini` that names another renderer is switched to OpenGL at the start. The
+  Windows build needs no Visual C++ 6.0 library any more.
+- **The renderer is part of the exe**: `DLL/GliGL3vf.dll` (Linux: `DLL/GliGL3vf.so`) is no longer
+  needed. One left in the game folder by an earlier version is not used and can be deleted.
+- **The sound drivers are part of the exe on every system**: the 32-bit Windows game no longer loads
+  `DLL/WAVMWBVR.dll` and `DLL/APMmxBVR.dll` from the game folder, and plays its sound through SDL as
+  the 64-bit and Linux games do. `DLL/Snd_Cpa.ini` is still read.
+- OpenGL renderer, 64-bit builds: the levels' objects are moved and lit by the graphics card from
+  geometry kept on it, as the Vulkan renderer does; faces cut by the screen's edges keep their
+  exact shading (a few levels brighter than before).
+
+### Vulkan renderer
+- **A second renderer, Vulkan 1.3, is in every download**: it draws the same picture as OpenGL and has
+  picture options of its own. To use it, set `GLI_DllFile=GliVK` in `ubi.ini` (back to OpenGL:
+  `GLI_DllFile=GliGL3`); it needs a graphics driver with Vulkan 1.3. OpenGL stays the default.
+- **Render scale** (Graphics page, ubi.ini `RenderScale` 50, 75, 100, 150, 200): the picture is drawn at
+  0.5x to 2x the window's size and filtered to it; above 1x smooths jagged edges (supersampling),
+  below 1x is lighter on weak graphics cards. Default 1x, the original's picture.
+- **Anti-aliasing** (Graphics page, ubi.ini `AntiAliasing` 1, 2, 4, 8): multisampling smooths the edges
+  of polygons (off, 2x to 8x as far as the graphics card goes).
+- **Anisotropic texture filtering** (ubi.ini `Anisotropy=2`, `4`, `8` or `16`) keeps textures seen at a
+  slant sharp (default 1, the original's filter).
+- **Ray-traced shadows** with Per-pixel lighting (64-bit builds, graphics cards with ray tracing;
+  Lighting page; ubi.ini `Shadows` 0, 1): characters, objects and the scenery cast shadows from the game's lights,
+  traced per pixel. Lights the levels shine through walls on purpose keep lighting what they lit:
+  where most of a light's rays towards an object are blocked, that object stays unshadowed.
+  Without ray tracing the shadows are those of the OpenGL renderer. Off by default.
+- **Ambient occlusion** with Per-pixel lighting (64-bit builds, graphics cards with ray tracing;
+  Lighting page; ubi.ini `AmbientOcclusion` 0, 1): corners, crevices and the ground under overhangs are darkened
+  where short traced rays find nearby surfaces. Costs a few milliseconds a frame. Off by default.
+- **Global illumination** with Per-pixel lighting (64-bit builds, graphics cards with ray tracing;
+  Lighting page; ubi.ini `GlobalIllumination` 0, 1): light bouncing off nearby surfaces tints what is around them,
+  green off grass, red off a red wall. Costs a few milliseconds a frame. Off by default.
+
+### New picture options in both renderers
+- **HDR** (Graphics page, ubi.ini `HDR` 0, 1): the picture is drawn
   with more range, so overlapping glows, fire and light beams no longer burn to flat white,
   then brought back into the screen's range by a tone map that leaves colours below 80 %
   brightness as they are (whites come out about 10 % dimmer). Off by default.
-- **Per-pixel lighting** for the Vulkan renderer and, in 64-bit builds, the OpenGL renderer (Graphics, then Lighting page; ubi.ini `PixelLighting` 0, 1):
+- **Bloom** (ubi.ini `Bloom=1`, with `HDR=1`; default off): what shines above white
+  (the sun, lums, magic sparkles, beams) bleeds a soft glow into its surroundings.
+- **Per-pixel lighting** in the 64-bit builds (Graphics, then Lighting page; ubi.ini `PixelLighting` 0, 1):
   the game's lights are computed at every pixel of characters and objects instead of at their
   corners, so light pools and spots on large faces come out round and smooth; objects lit by many
   lights at once (more than 8) are included too, and so is the scenery of levels with box-shaped
   lights. Off by default.
   With Dynamic lighting on, the scenery's lights reach only as far as their real range, so
   some walls painted by small lights come out darker.
-- **Shadows** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini `Shadows` 0, 1;
-  graphics cards with ray tracing): characters, objects and the scenery cast shadows from the game's
-  lights, traced per pixel. Lights the levels shine through walls on purpose keep lighting what
-  they lit: where most of a light's rays towards an object are blocked, that object stays
-  unshadowed. Off by default.
-  The OpenGL renderer in 64-bit builds has them too, on any graphics card: Rayman and the other
-  characters near him cast soft shadows straight down onto the scenery and onto themselves,
-  sharp close to the ground and softer higher up. The Vulkan renderer does the same on graphics
-  cards without ray tracing, and with Per-pixel lighting off.
-  Shape-changing objects such as the butterflies' flapping wings and the waving flags now cast
-  the shadow-map shadows too, and Per-pixel lighting lights them like the rest. See-through parts
-  of characters and objects no longer cast solid shadows.
-- **Ambient occlusion** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini
-  `AmbientOcclusion` 0, 1; graphics cards with ray tracing): corners, crevices and the ground
-  under overhangs are darkened where short traced rays find nearby surfaces. Costs a few
-  milliseconds a frame. Off by default.
-- **Global illumination** for the Vulkan renderer with Per-pixel lighting (Lighting page; ubi.ini
-  `GlobalIllumination` 0, 1; graphics cards with ray tracing): light bouncing off nearby
-  surfaces tints what is around them, green off grass, red off a red wall. Costs a few
-  milliseconds a frame. Off by default.
-- **Linux 64-bit: music and voices play right** (issue #5): the `.apm` streams' header was read
-  with 8-byte fields, so the music did not play and voices came out garbled. The 32-bit Linux
-  build and Windows were not affected.
-- **64-bit builds: sounds in the levels play at their place**: the game and its sound driver
-  laid out a sound's parameters differently (position, listeners, fade distances), so the driver
-  read them from the wrong places and sounds could come out at the wrong loudness or side. The
-  32-bit builds were not affected.
-- OpenGL renderer, 64-bit builds: the levels' objects are moved and lit by the graphics card from
-  geometry kept on it, as the Vulkan renderer does; faces cut by the screen's edges keep their
-  exact shading (a few levels brighter than before).
+- **Shadows** in the 64-bit builds (Lighting page; ubi.ini `Shadows` 0, 1), on any graphics card: Rayman and the
+  other characters near him cast soft shadows straight down onto the scenery and onto themselves,
+  sharp close to the ground and softer higher up; shape-changing objects such as the butterflies'
+  wings and the waving flags cast them too. Off by default.
+- **Moving lights** (ubi.ini `MovingLights=1`, default off): lums, fireballs, flames, lava
+  splashes, the fairy and shots (Rayman's own too) light the walls, floors and characters near
+  them, each lum in its own colour (yellow, red, blue, green, purple); with per-pixel lighting
+  each casts a soft local glow, and with shadows on they cast shadows too (all of them with ray
+  tracing, otherwise the two nearest the camera).
+
+### Crash reports
+- **The log says why the game closed by itself**: when the engine gives up on an error of its own,
+  the log now names the error and where it happened, and the next start offers to report it, as
+  after a crash. Before, the game just closed.
 - Windows crash line (log and GitHub report): names the module and offset of the fault
   (`in GliGL3vf.dll+0x...`), a jump to an address holding no code as `executing` (was shown as
   `writing`), and for such a jump the caller (`called from Rayman2.exe+0x...`), so a report

@@ -20,56 +20,20 @@ You need your own copy of the game. This repository contains no game data and no
 
 - Modern Windows build, protection removed, DPI aware, widescreen, released in v0.1.0 - v0.1.2
 - Cleanup and original bugs fixed, released in v0.1.1 - v0.2.0
-- Solid codebase, portability inventory
-- Own sound drivers (no retail sound DLLs), released in v0.5.0 (x64)
+- Solid codebase, portability inventory, released in v0.7.0
+- Own sound drivers (no retail sound DLLs), released in v0.5.0 (x64), v0.7.0
 - Platform layer and own renderer (no retail DLLs at all) (mostly), released in v0.2.0 (Linux), v0.4.0, v0.5.0 (64-bit)
 - Frame rate decoupled from game logic, released in v0.6.0
+- Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends; strict compiler warnings, one build description, the renderer switchable while the game runs, released in v0.7.0
 - Advanced settings menu (now "Port Options"; replaces the website entry), released in v0.3.0
 - Language screen only at the first start, released in v0.3.0
 - Gamepad hotplug, released in v0.6.0
 - Gamepad rumble, released in v0.6.0
 
-**New since v0.6.3** (in the next release):
-
-- The Direct3D 6 renderer is gone
-- The renderer is part of the exe
-- The sound drivers are part of the exe on every system
-- Fix: 64-bit and Linux games compute positions and rotations as the original does
-- Fix: level scripts no longer take 0 for "yes" on 64-bit systems
-- Fix: the camera picks the same view on Linux as on Windows
-- Fix: scripts that filter a list of objects keep the right ones
-- Fix: random values in the in-game menu and in mouse input
-- Fix: sound can be switched off in `DLL/Snd_Cpa.ini` again
-- Fix: objects with wrong shapes after a change of the resolution
-- Fix: black loading screens in the 64-bit Linux game
-- Fix: a transparency left to chance in the 64-bit game
-- Fix: particle bursts and spirals look as in the original game again
-- Fix: particles and cameras round their numbers as in the original
-- Fix: a crash with on-screen texts in the Fairy Glade
-- Fix: with more than ten lens flares at once, one of them lost its fade
-- Fix: a possible crash in the camera code
-- Fix: a crash in the sound code
-- Fix: the 64-bit game closed by itself in the Sanctuary of Stone and Fire
-- Fix: checkpoints could keep showing "Go, Rayman!"
-- The log says why the game closed by itself
-- Bloom
-- Moving lights
-- Anisotropic texture filtering
-- Render scale
-- Anti-aliasing
-- HDR
-- Per-pixel lighting
-- Shadows
-- Ambient occlusion
-- Global illumination
-- Linux 64-bit: music and voices play right
-- 64-bit builds: sounds in the levels play at their place
-
 **In progress:**
 
 - Windows (32- and 64-bit) and Linux: builds released; all play identically (2026-12-25)
-- Code cleanup without new features: dead console and editor code, always-on options, DirectX 6 and the Windows sound backends; strict compiler warnings, one build description, the renderer switchable while the game runs: (since 2026-12-21)
-- Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: first step done (Vulkan driver module, 2026-12-09); GPU transform and lighting done (2026-12-11); rest planned (2026-12-07; physics 2026-12-09)
+- Vulkan renderer: GPU transform and lighting, physics for particles and debris, ray and path tracing: renderer, transform and lighting on the GPU, and ray-traced shadows, ambient occlusion and global illumination done (2026-12-25); physics and path tracing open
 - Reading the Dreamcast level files: inventory done (2026-11-29), loading open
 
 **Planned:** macOS; Homebrew ports (PSP, Wii U, the first Xbox).
@@ -81,15 +45,15 @@ Details: [CHANGELOG.md](CHANGELOG.md). Next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 
-Latest release: **[v0.6.3](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.6.3)**
-(2026-12-11): Fullscreen starts fixed (no small window first, no small picture in a corner of a black screen, desktop fullscreen when the display mode is refused), dynamic lighting for the scenery, and Port Options no longer switches High FPS off when opened from the pause menu. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
+Latest release: **[v0.7.0](https://github.com/Torisutan/rayman2-pc-sdl/releases/tag/v0.7.0)**
+(2026-12-25): The stability release: 32-bit Windows, 64-bit Windows and 64-bit Linux now play exactly alike, checked frame by frame over all 70 levels. Several crashes are fixed, renderers and sound are part of the exe, a Vulkan renderer comes with every download, and the picture has new options (HDR, bloom, per-pixel lighting, shadows, moving lights; with Vulkan also anti-aliasing, render scale and ray tracing), all off by default. Older ones: [Releases](https://github.com/Torisutan/rayman2-pc-sdl/releases).
 
 | System | 64-bit | 32-bit |
 |---|---|---|
-| Windows | [`rayman2-pc-sdl-v0.6.3-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-v0.6.3-win64.zip) | [`rayman2-pc-sdl-v0.6.3-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-v0.6.3-win32.zip) |
-| Linux, any distribution | [`rayman2-pc-sdl-0.6.3-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-x86_64.AppImage) | [`rayman2-pc-sdl-0.6.3-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-i686.AppImage) |
-| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.6.3_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl_0.6.3_amd64.deb) | [`rayman2-pc-sdl_0.6.3_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl_0.6.3_i386.deb) |
-| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.6.3-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.6.3-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.6.3/rayman2-pc-sdl-0.6.3-linux-i686.tar.xz) |
+| Windows | [`rayman2-pc-sdl-v0.7.0-win64.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl-v0.7.0-win64.zip) | [`rayman2-pc-sdl-v0.7.0-win32.zip`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl-v0.7.0-win32.zip) |
+| Linux, any distribution | [`rayman2-pc-sdl-0.7.0-x86_64.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl-0.7.0-x86_64.AppImage) | [`rayman2-pc-sdl-0.7.0-i686.AppImage`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl-0.7.0-i686.AppImage) |
+| Debian 13 / Ubuntu 26.04+ | [`rayman2-pc-sdl_0.7.0_amd64.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl_0.7.0_amd64.deb) | [`rayman2-pc-sdl_0.7.0_i386.deb`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl_0.7.0_i386.deb) |
+| Linux, plain folder (start `AppRun`) | [`rayman2-pc-sdl-0.7.0-linux-x86_64.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl-0.7.0-linux-x86_64.tar.xz) | [`rayman2-pc-sdl-0.7.0-linux-i686.tar.xz`](https://github.com/Torisutan/rayman2-pc-sdl/releases/download/v0.7.0/rayman2-pc-sdl-0.7.0-linux-i686.tar.xz) |
 
 On a 64-bit system take the 64-bit file: it needs no 32-bit libraries.
 
